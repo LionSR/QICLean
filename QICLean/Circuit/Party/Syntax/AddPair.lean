@@ -35,6 +35,8 @@ its configurations are pairs of a configuration of the fresh factors and a confi
   party.
 * `QuantumCircuit.Party.card_pairFactor`, `QuantumCircuit.Party.card_addPair` — the dimensions of
   the fresh factors and of the bases of `addPair`.
+* `QuantumCircuit.Party.addPairMatrix_of_ne` — party operations beside the fresh factors, away
+  from the pair.
 * `QuantumCircuit.Party.norm_addPairMatrix_le`, `QuantumCircuit.Party.piKronecker_addPairMatrix` —
   party operations beside the fresh factors.
 
@@ -273,6 +275,15 @@ def addPairMatrix [Fintype A] [Fintype B] (C : ∀ s, Matrix (Y' s) (Y s) ℂ) (
     Matrix (addPair Y' hpq A B s) (addPair Y hpq A B s) ℂ :=
   reindex (addPairSiteEquiv hpq A B Y' s).symm (addPairSiteEquiv hpq A B Y s).symm
     ((1 : Matrix (pairFactor hpq A B s) (pairFactor hpq A B s) ℂ) ⊗ₖ C s)
+
+/-- Away from the two parties of the pair, party operations run beside its fresh factors are the
+operations, read through the identification of the equal bases. -/
+theorem addPairMatrix_of_ne [Fintype A] [Fintype B] (C : ∀ s, Matrix (Y' s) (Y s) ℂ) {s : P}
+    (hp : s ≠ p) (hq : s ≠ q) :
+    addPairMatrix hpq A B C s = (C s).submatrix (Equiv.cast (addPair_of_ne hpq A B hp hq))
+      (Equiv.cast (addPair_of_ne hpq A B hp hq)) := by
+  ext y x
+  simp [addPairMatrix, addPairSiteEquiv, hp, hq, kroneckerMap_apply]
 
 /-- Running beside fresh factors keeps contractions. -/
 theorem norm_addPairMatrix_le [Fintype A] [Fintype B] [∀ s, Fintype (Y s)]

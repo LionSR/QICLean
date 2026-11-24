@@ -50,6 +50,7 @@ are merged.
 * `finFourArrowEquiv_symm_apply`: gives the ordered coordinates of the inverse map.
 * `Matrix.eq_vecCons_fin_two`, `Matrix.eq_vecCons_fin_three`, `Matrix.eq_vecCons_fin_four`:
   a function on two, three or four indices is the vector of its values.
+* `cast_cast_cast`: three casts in a row are one cast.
 * `cast_pi_apply`, `cast_pi_eq_iff`: a cast between two families of functions, read value by
   value.
 * `Equiv.piSigmaEquiv_apply`, `Equiv.piSigmaEquiv_symm_apply`: the two directions of
@@ -286,6 +287,12 @@ end Equiv
 section Cast
 
 universe u v
+
+/-- Three casts in a row are one cast, along any proof of the equality of the outer types. -/
+theorem cast_cast_cast {A B C D : Sort u} (h₁ : A = B) (h₂ : B = C) (h₃ : C = D) (h₄ : A = D)
+    (a : A) : cast h₃ (cast h₂ (cast h₁ a)) = cast h₄ a := by
+  subst h₁ h₂ h₃
+  rfl
 
 /-- A cast between two families of functions is the family of casts of their values. -/
 theorem cast_pi_apply {ι : Sort u} {A B : ι → Sort v} (hAB : A = B)
