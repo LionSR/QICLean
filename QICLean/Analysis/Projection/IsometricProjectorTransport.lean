@@ -16,7 +16,7 @@ space. It is the finite-dimensional algebra used for SCP10, Theorem 6.12.
 
 open scoped Matrix
 
-namespace ManyBody
+namespace Matrix
 
 variable {m n : Type*} [Fintype m] [Fintype n]
 
@@ -107,4 +107,4 @@ theorem range_smul_mul_mul_conjTranspose_of_gram
       Matrix.mulVec_mulVec, Matrix.mul_assoc, hQ.isIdempotentElem.eq]
     exact Matrix.mulVec_mulVec _ _ _ |>.symm
 
-end ManyBody
+end Matrix

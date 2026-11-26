@@ -34,7 +34,7 @@ The proofs below are independently written from the paper's interaction-chain ar
 no Lean declaration or proof is copied or adapted from OpenAI's implementation.
 -/
 
-namespace ManyBody
+namespace SimpleGraph
 
 variable {V : Type*} {G : SimpleGraph V} {X : Set V} {supports : List (Set V)}
   {x y : V} {R : ℕ}
@@ -151,4 +151,4 @@ theorem not_isChain_of_mul_lt_edist
     ¬ List.IsChain (fun A B : Set V ↦ (A ∩ B).Nonempty) (X :: supports) :=
   fun hchain ↦ (not_le_of_gt hdistance) (edist_le_mul_of_isChain hchain hrange hx hy)
 
-end ManyBody
+end SimpleGraph

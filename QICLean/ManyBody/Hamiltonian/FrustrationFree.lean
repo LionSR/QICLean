@@ -324,7 +324,7 @@ namespace ManyBody
 variable {Λ : Finset (ℤ × ℤ)} {q R : ℕ}
 
 /-- **The frustration-free model** (`eq:model` of the frustration-free area-law note,
-`docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Setting"): every term
+TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Setting"): every term
 satisfies `0 ≤ h_X ≤ J`, `Ω` is a unit vector, the Hamiltonian is gapped at energy zero with gap
 `Δ`, and the zero space of the interaction `ManyBody.Interaction.zeroSpace`, the common kernel of
 the terms, is the line through `Ω`. The terms then annihilate `Ω` (`mulVec_eq_zero`), the ground
@@ -379,7 +379,7 @@ theorem gap (hff : IsFrustrationFreeGapped h J Δ Ω) (hΔ : 0 < Δ) :
 
 /-- **Faithfulness of the model.** For `Δ > 0` the model is exactly `eq:model` of the note:
 `0 ≤ h_X ≤ J`, `h_X Ω = 0`, `‖Ω‖ = 1` and `H ≥ Δ (1 - |Ω⟩⟨Ω|)`. Source:
-`docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Setting". -/
+TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Setting". -/
 theorem iff_model (hΔ : 0 < Δ) :
     IsFrustrationFreeGapped h J Δ Ω ↔
       (∀ X, (h.term X).PosSemidef) ∧
@@ -407,8 +407,8 @@ theorem norm_term_le (hff : IsFrustrationFreeGapped h J Δ Ω) (hJ : 0 ≤ J) (X
 
 /-- **The range projections keep the gap.** With `Π_X` the range projection of `h_X`,
 `(Δ / J) (1 - |Ω⟩⟨Ω|) ≤ ∑_X Π_X`. Source:
-`docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Contraction in one sweep",
-where `∑_i k_i ≥ g (1 - P)` with `g = Δ / J`; here `Π_X ≥ h_X / J`. -/
+TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Contraction in one
+sweep", where `∑_i k_i ≥ g (1 - P)` with `g = Δ / J`; here `Π_X ≥ h_X / J`. -/
 theorem smul_sub_le_sum_supportProj (hff : IsFrustrationFreeGapped h J Δ Ω) (hJ : 0 < J)
     (hΔ : 0 < Δ) :
     ((Δ / J : ℝ) : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤

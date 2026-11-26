@@ -45,6 +45,7 @@ def assembleDependentRegionConfig (R : Finset V)
     (α : (w : {w : V // w ∈ R}) → Out w.1)
     (τ : (w : {w : V // w ∈ Finset.univ \ R}) → Out w.1) :
     (w : {w : V // w ∈ Finset.univ}) → Out w.1 :=
+  fun w => if h : w.1 ∈ R then α ⟨w.1, h⟩ else τ ⟨w.1, by simp [h]⟩
 
 end ManyBody
 end

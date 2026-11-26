@@ -26,7 +26,7 @@ constant `C₁` chosen from `B, C₀, c, g` alone.
   Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
-namespace ManyBody
+namespace Real
 
 /-- `K / 2 ≤ 2^K` for `K ≥ 0`. -/
 theorem half_le_two_rpow {K : ℝ} (hK : 0 ≤ K) : K / 2 ≤ (2 : ℝ) ^ K := by
@@ -126,4 +126,4 @@ theorem exists_truncationConstant {B C₀ c g : ℝ} (hB : 0 ≤ B) (hC₀ : 0 �
   ⟨_, truncationRadiusConstant_pos hB hC₀ hc hg, fun _ hn _ _ hsn =>
     mul_exp_neg_truncationRadiusConstant_le hB hC₀ hc hg hn hsn⟩
 
-end ManyBody
+end Real

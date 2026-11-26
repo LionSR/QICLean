@@ -44,7 +44,7 @@ Independently formalized from the manuscripts; no upstream Lean proof text is re
 
 noncomputable section
 
-namespace ManyBody
+namespace Real
 
 variable {f : ℝ → ℝ} {ρ Sstar : ℝ}
 
@@ -278,4 +278,4 @@ theorem forall_le_iterate_of_le_iterate
   rw [Nat.add_sub_cancel' hi] at this
   linarith
 
-end ManyBody
+end Real

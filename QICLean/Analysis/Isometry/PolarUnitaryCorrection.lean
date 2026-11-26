@@ -244,7 +244,7 @@ section
 section
 open Matrix
 open scoped Kronecker
-namespace ManyBody
+namespace Matrix
 section SameSpace
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 local notation "L" => toEuclideanCLM (n := ι) (𝕜 := ℂ)
@@ -280,7 +280,7 @@ theorem norm_sub_sq_le_of_adjoint_error (R : Matrix ι ι ℂ)
   nlinarith only [hinner, hφφ, hcs, hsq]
 
 end SameSpace
-end ManyBody
+end Matrix
 end
 end
 
@@ -288,7 +288,7 @@ section
 section
 open Matrix
 open scoped Kronecker
-namespace ManyBody
+namespace Matrix
 section Spectator
 variable {n : Type*} [Fintype n] [DecidableEq n]
 variable {m : Type*} [Fintype m] [DecidableEq m]
@@ -317,6 +317,6 @@ theorem exists_unitary_kronecker_sub_le (R : Matrix n n ℂ)
   linarith only [hcorr, hdirect, hadj]
 
 end Spectator
-end ManyBody
+end Matrix
 end
 end

@@ -39,8 +39,6 @@ vanishes for every unit vector.
 
 ## Main results
 
-* `regionEntropy_eq_zero_of_forall_subset_or_disjoint`: the cut does not
-  split any support.
 * `regionEntropy_eq_zero_of_edgeBoundary_eq_empty`: Lemma 2.2.
 * `regionEntropy_eq_zero_of_range_eq_zero`: the range-zero case.
 * `regionEntropy_eq_zero_of_q_eq_one`, `regionEntropy_eq_zero_of_domain_eq_empty`.
@@ -98,19 +96,6 @@ section ZeroBoundary
 
 variable {Λ : Finset (ℤ × ℤ)} {q R : ℕ} {J : ℝ}
 
-/-- **Zero entropy for a cut that splits no support.** Under the gapped
-ground-state hypothesis of Theorem 1.1, if every admissible support lies inside
-`A` or is disjoint from it, then `S_Ω(A) = 0`. -/
-theorem regionEntropy_eq_zero_of_forall_subset_or_disjoint (h : PlaneInteraction Λ q R)
-    (hh : ∀ X, (h.term X).IsHermitian)
-    {E₀ Δ : ℝ} (hΔ : 0 < Δ) {Ω : EuclideanSpace ℂ (↥Λ → Fin q)}
-    (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) (A : Finset ↥Λ)
-    (hsplit : ∀ X : AdmissibleSupport Λ R, X.1 ⊆ A ∨ Disjoint X.1 A) :
-    ManyBody.regionEntropy Ω A = 0 := by
-  exact ManyBody.Interaction.entropy_eq_zero_of_forall_subset_or_disjoint (Φ := h) hh hΔ hΩ hgap
-    hspan (B := A) hsplit
-
 /-- **A cut with no crossing edge** (area-law preprint, Lemma 2.2,
 `lem:zero-boundary`, `01-preliminaries.tex` lines 123–134). Under the
 hypotheses of Theorem 1.1, if `∂_Λ A = ∅`, then `S_Ω(A) = 0`.
@@ -123,7 +108,8 @@ theorem regionEntropy_eq_zero_of_edgeBoundary_eq_empty (h : PlaneInteraction Λ 
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) {A : Finset ↥Λ}
     (hA : edgeBoundary (planeDomainGraph Λ) A = ∅) : ManyBody.regionEntropy Ω A = 0 :=
-  regionEntropy_eq_zero_of_forall_subset_or_disjoint h hh hΔ hΩ hgap hspan A fun X ↦
+  Interaction.entropy_eq_zero_of_forall_subset_or_disjoint (Φ := h) hh hΔ hΩ hgap hspan (B := A)
+    fun X ↦
     ManyBody.subset_or_disjoint_of_edgeBoundary_eq_empty hA fun _ hx _ hy ↦ X.2.reachable hx hy
 
 /-- **Range zero** (area-law preprint, `01-preliminaries.tex` lines 118–120). For
@@ -135,7 +121,8 @@ theorem regionEntropy_eq_zero_of_range_eq_zero (h : PlaneInteraction Λ q 0)
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) (A : Finset ↥Λ) :
     ManyBody.regionEntropy Ω A = 0 := by
-  refine regionEntropy_eq_zero_of_forall_subset_or_disjoint h hh hΔ hΩ hgap hspan A fun X ↦ ?_
+  refine Interaction.entropy_eq_zero_of_forall_subset_or_disjoint (Φ := h) hh hΔ hΩ hgap hspan
+    (B := A) fun X ↦ ?_
   obtain ⟨x, hx⟩ := Finset.card_eq_one.mp ((isAdmissibleSupport_zero_iff Λ X.1).mp X.2)
   rw [hx]
   by_cases hxA : x ∈ A

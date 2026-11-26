@@ -136,7 +136,7 @@ theorem exists_finset_net_of_subset_closedBall {ε : ℝ} (hε : 0 < ε) {A : Se
 
 end Metric
 
-namespace ManyBody
+namespace Metric
 
 /-- Clipping a unit segment at its initial endpoint.
 Auxiliary to area-law Section 11, `geometry:repair-induction`, lines 501–511. -/
@@ -157,4 +157,4 @@ theorem segment_inter_closedBall_of_dist_eq_one
     Real.norm_eq_abs, abs_le]
   grind
 
-end ManyBody
+end Metric

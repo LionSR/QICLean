@@ -102,7 +102,7 @@ end Real
 
 open scoped Nat
 
-namespace ManyBody
+namespace Real
 
 /-- The bound `2^k max {1, m! / b^m}`, `m = ⌈k / α⌉`, on `(u + 1)^k e^{-b u^α}` for `u ≥ 0`.
 Source: area law, `03-quasilocal.tex`, lines 457–478. -/
@@ -247,4 +247,4 @@ theorem exists_sum_shell_le {c α : ℝ} (hc : 0 < c) (hα : 0 < α) :
         A * Real.exp (-(c / 2 * (r₀ : ℝ) ^ α)) :=
   ⟨_, shellSeriesConstant_nonneg c α, sum_shell_le hc hα⟩
 
-end ManyBody
+end Real

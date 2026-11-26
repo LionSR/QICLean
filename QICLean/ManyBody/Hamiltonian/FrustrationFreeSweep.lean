@@ -41,7 +41,7 @@ The note writes the factors as `(1 - h_X/J)^{1/2}`; the range projections are us
 ## References
 
 * Reading note *Entanglement across a cut in two-dimensional frustration-free ground states*,
-  November 18, 2026, `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`,
+  November 18, 2026, TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`,
   "Contraction in one sweep" and "Exact localization on the perturbed vector".
 -/
 
@@ -223,7 +223,8 @@ theorem mul_norm_sq_le_re_inner_sum_termProj (hJ : 0 < J) (hΔ : 0 < Δ)
 open scoped Classical in
 /-- **One sweep contracts `Ω^⊥`** (`eq:sweep` of the frustration-free area-law note): for every
 `v ⟂ Ω`, `‖D^t v‖ ≤ θ^t ‖v‖`. Source:
-`docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Contraction in one sweep".
+TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Contraction in one
+sweep".
 -/
 theorem norm_sweepOp_pow_apply_le (hJ : 0 < J) (hΔ : 0 < Δ)
     (c : SupportColouring Λ R) (t : ℕ)
@@ -289,8 +290,8 @@ theorem norm_sweepOp_pow_apply_le (hJ : 0 < J) (hΔ : 0 < Δ)
 every block of an operator `B` on the sites and a register acts on `U`, there is an operator `L`
 acting on `N_{R χ t}(U)`, `χ = d_R + 1`, with `L Ω = Ω`, `Lᴴ Ω = Ω` and
 `(D^t ⊗ 1) B (Ω ⊗ ξ) = (L ⊗ 1) B (Ω ⊗ ξ)`. Source:
-`docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Exact localization on the
-perturbed vector". -/
+TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Exact localization on
+the perturbed vector". -/
 theorem exists_sweepOp_pow_lightCone
     (c : SupportColouring Λ R) (t : ℕ)
     {α : Type*} [Fintype α] [DecidableEq α] {U : Finset ↥Λ}

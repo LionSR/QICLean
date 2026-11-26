@@ -23,7 +23,7 @@ or entropy hypothesis is used in this operator estimate.
 It also contains the following results.
 
 * `ManyBody.supported_gaussian_integral`,
-  `ManyBody.exists_supported_gaussian_integral`: a supported Gaussian approximation
+  `ManyBody.PlaneInteraction.exists_supported_gaussian_integral`: a supported Gaussian approximation
   between two Hamiltonians.
 
 ## References
@@ -354,7 +354,7 @@ approximation to every truncated two-Hamiltonian Gaussian filter.
 The same path works for all variances and nonnegative time cutoffs.
 Source: polynomial-PEPS, Section 2, eq:info-local-two-sided,
 lines 513–562. -/
-theorem exists_supported_gaussian_integral (q : ℕ) (hq : 1 ≤ q)
+theorem PlaneInteraction.exists_supported_gaussian_integral (q : ℕ) (hq : 1 ≤ q)
     (R : ℕ) (J : ℝ) :
     ∃ C v c : ℝ, 0 < C ∧ 0 < v ∧ 0 < c ∧
       ∀ (Λ : Finset (ℤ × ℤ)) (g : PlaneInteraction Λ q R) (_ : ∀ X, (g.term X).IsHermitian)
@@ -394,7 +394,6 @@ end ManyBody
 end SupportedGaussianIntegral
 
 section
-open ManyBody (reindex_physicalBuffer_eq_place)
 section
 open Matrix MeasureTheory ProbabilityTheory QuantumCircuit
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator NNReal

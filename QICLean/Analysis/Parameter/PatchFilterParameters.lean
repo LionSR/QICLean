@@ -30,7 +30,7 @@ states*, September 24, 2026, `03-patches.tex`, lines 338–343,
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
-namespace ManyBody
+namespace Real
 
 /-- The filter exponent `κ = min {1/2, √(Δ / (1024 C_E))}` of the patch
 construction, with `C_E = 36 q² J`. It depends only on the local dimension,
@@ -87,7 +87,7 @@ theorem mul_patchFilterExponent_sq_le {q : ℕ} {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ
   mul_sq_le_div_1024_of_le_patchFilterExponent hJ hΔ
     (le_min (by norm_num) (Real.sqrt_nonneg _)) le_rfl
 
-end ManyBody
+end Real
 
 /-!
 # An explicit logarithmic radius for patch approximation
@@ -105,7 +105,7 @@ states*, September 24, 2026, `03-patches.tex`, lines 534–563 and 595–603,
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
-namespace ManyBody
+namespace Real
 
 /-- The radius exponent depends on the fixed constants and the accuracy,
 before the system size or patch center is chosen.
@@ -170,4 +170,4 @@ theorem mul_rpow_le_succ_rpow_of_le_log {B₀ L α : ℝ} {m : ℕ}
       mul_le_mul_of_nonneg_right hcoef (Real.rpow_nonneg hLpos.le α)
     _ = _ := by rw [Real.rpow_add_one hLpos.ne']; ring
 
-end ManyBody
+end Real

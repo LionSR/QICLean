@@ -210,43 +210,25 @@ end Entropy
 section RegionalStates
 
 /-!
-## Regional density matrices of pure vectors
+## Regional entropy of a unit vector
 
-Partial trace preserves positivity and the squared-norm trace of a pure-state
-matrix. Consequently a unit vector gives trace-one regional density matrices and
-nonnegative regional entropy; the zero entropy of the empty and full regions is
-QICLean's `ManyBody.regionEntropy_empty` and `ManyBody.regionEntropy_univ`.
-The configuration splitting includes the one-dimensional empty tensor product.
-No gap or locality assumption is needed for these finite-dimensional identities.
-
-### References
-
-* OpenAI, *A two-dimensional area law from a global spectral gap*,
-  September 24, 2026, Section 2 (`sec:prelim`), lines 10–25.
-  Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
-
-Independently proved from the manuscript; no upstream Lean proof text is reused.
+The regional state of a unit vector is a density matrix, so its regional entropy is
+nonnegative. The zero entropy of the empty and full regions is
+`ManyBody.regionEntropy_empty` and `ManyBody.regionEntropy_univ`.
 -/
-
-open scoped ComplexOrder
 
 namespace ManyBody
 
-/-- The trace of a reduced pure-state matrix is the squared norm of its vector.
-Source: area-law `sec:prelim`, lines 10–25, normalization of density operators
-and the one-dimensional empty tensor product. -/
-theorem trace_regionState_eq_norm_sq (Λ : Finset (ℤ × ℤ)) (q : ℕ)
-    (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (A : Finset ↥Λ) :
-    (ManyBody.regionState Ω A).trace = (‖Ω‖ : ℂ) ^ 2 := by
-  rw [ManyBody.trace_regionState A Ω, Complex.ofReal_pow]
+variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
+  [∀ v, DecidableEq (X v)]
 
-/-- Regional entropy of a unit vector is nonnegative.
-Source: area-law `sec:prelim`, lines 10–25, entropy of normalized density operators. -/
-theorem regionEntropy_nonneg (Λ : Finset (ℤ × ℤ)) (q : ℕ)
-    (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩ : ‖Ω‖ = 1) (A : Finset ↥Λ) :
-    0 ≤ ManyBody.regionEntropy Ω A :=
-  vonNeumannEntropy_nonneg_of_posSemidef_trace_one
-    (ManyBody.regionState_posSemidef A Ω) (ManyBody.trace_regionState_eq_one hΩ (D := A))
+/-- The regional entropy of a unit vector is nonnegative, for every region of every finite
+system of sites. Source: area-law `sec:prelim`, lines 10–25, entropy of normalized density
+operators. -/
+theorem regionEntropy_nonneg {Ω : EuclideanSpace ℂ (Config X)} (hΩ : ‖Ω‖ = 1) (D : Finset V) :
+    0 ≤ regionEntropy Ω D :=
+  vonNeumannEntropy_nonneg_of_posSemidef_trace_one (regionState_posSemidef D Ω)
+    (trace_regionState_eq_one hΩ (D := D))
 
 end ManyBody
 

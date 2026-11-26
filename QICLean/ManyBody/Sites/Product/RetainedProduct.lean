@@ -42,7 +42,7 @@ All declarations are in the namespace `ManyBody.FrustrationFree`.
 ## References
 
 * Reading note *Entanglement across a cut in two-dimensional frustration-free ground states*,
-  November 18, 2026, `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`,
+  November 18, 2026, TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`,
   paragraph "Exact localization on the perturbed vector", `eq:cone`.
 -/
 
@@ -92,8 +92,8 @@ theorem submatrix_kronecker_one_mul (G : Matrix (Config X) (Config X) ℂ)
   simp
 
 /-- A factor fixing `Ω` and acting away from the blocks of `B` fixes `B (Ω ⊗ ξ)`. Source:
-`docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Exact localization on the
-perturbed vector": "Its factors missing `S₀` commute past `B₀` and fix `Ω`". -/
+TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Exact localization on
+the perturbed vector": "Its factors missing `S₀` commute past `B₀` and fix `Ω`". -/
 theorem kronecker_one_mulVec_eq_self {B : Matrix (Config X × α) (Config X × α) ℂ}
     {U D : Finset V}
     (hB : ∀ a b, B.submatrix (fun σ ↦ (σ, a)) (fun τ ↦ (τ, b)) ∈ supportedOperators X U)
@@ -206,8 +206,8 @@ theorem conjTranspose_retainedProd_mulVec_eq_self {Ω : Config X → ℂ}
 /-- **The exact light cone** (`eq:cone` of the frustration-free area-law note). If every factor
 acts on its region and fixes `Ω`, and every block of `B` acts on `U`, then the product of the
 factors of a word and the product of its kept factors agree on `B (Ω ⊗ ξ)`. Source:
-`docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Exact localization on the
-perturbed vector". -/
+TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Exact localization on
+the perturbed vector". -/
 theorem kronecker_one_mulVec_sweep_eq_retained (hf : ∀ k, f k ∈ supportedOperators X (T k))
     {Ω : Config X → ℂ} (hΩ : ∀ k, f k *ᵥ Ω = Ω) (ξ : α → ℂ) (l : List κ) :
     ∀ (U : Finset V) (B : Matrix (Config X × α) (Config X × α) ℂ),
@@ -241,8 +241,9 @@ omit [Fintype V] in
 meets `U`. If the regions of the factors of a word are pairwise disjoint, then processing the word
 from any `W` with `U ⊆ W ⊆ grow U`, whose regions avoid `W \ U`, ends inside `grow U`. In
 particular `retainedSet T U l ⊆ grow U`. Source:
-`docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Exact localization on the
-perturbed vector": "The factors retained enlarge the support of the perturbing operator by at most
+TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Exact localization on
+the perturbed vector": "The factors retained enlarge the support of the perturbing operator by at
+most
 `R` in graph distance". -/
 theorem retainedSet_subset_of_pairwise_disjoint {U G : Finset V}
     (hUG : U ⊆ G) {l : List κ} (hl : l.Pairwise fun k k' ↦ Disjoint (T k) (T k'))

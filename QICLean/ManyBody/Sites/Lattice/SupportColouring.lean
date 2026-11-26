@@ -33,7 +33,7 @@ frustration-free area-law note.
 ## References
 
 * Reading note *Entanglement across a cut in two-dimensional frustration-free ground states*,
-  November 18, 2026, `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`,
+  November 18, 2026, TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`,
   "Setting" (`v_R`, `μ_R`), "Contraction in one sweep" and "Exact localization on the perturbed
   vector".
 -/
@@ -46,8 +46,8 @@ variable {Λ : Finset (ℤ × ℤ)} {R : ℕ}
 
 /-- The degree bound `d_R = v_R μ_R` of the overlap graph of the supports, with
 `v_R = 1 + 2R(R + 1)` and `μ_R = 2^{v_R - 1}`. Source:
-`docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Contraction in one sweep":
-"for example `d = v_R μ_R`". -/
+TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Contraction in one
+sweep": "for example `d = v_R μ_R`". -/
 def overlapDegreeBound (R : ℕ) : ℕ := (1 + 2 * R * (R + 1)) * 2 ^ ((1 + 2 * R * (R + 1)) - 1)
 
 /-- The overlap graph of the supports of range `R`. -/
@@ -58,8 +58,8 @@ instance (Λ : Finset (ℤ × ℤ)) (R : ℕ) : DecidableRel (supportOverlapGrap
   inferInstanceAs (DecidableRel (overlapGraph _).Adj)
 
 /-- **Every support meets at most `d_R` others.** Source:
-`docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Setting" and "Contraction
-in one sweep". -/
+TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Setting" and
+"Contraction in one sweep". -/
 theorem degree_overlapGraph_le (X : AdmissibleSupport Λ R) :
     (supportOverlapGraph Λ R).degree X ≤ overlapDegreeBound R := by
   rw [← card_neighborFinset_eq_degree]
@@ -74,8 +74,8 @@ abbrev SupportColouring (Λ : Finset (ℤ × ℤ)) (R : ℕ) :=
   (supportOverlapGraph Λ R).Coloring (Fin (overlapDegreeBound R + 1))
 
 /-- **A colouring of the supports with `d_R + 1` colours.** Source:
-`docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Contraction in one sweep":
-"Color it in `χ ≤ d + 1` colors and order the terms by color". -/
+TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Contraction in one
+sweep": "Color it in `χ ≤ d + 1` colors and order the terms by color". -/
 theorem exists_overlapColoring :
     Nonempty (SupportColouring Λ R) :=
   colorable_succ_of_forall_degree_le _ degree_overlapGraph_le
@@ -149,8 +149,8 @@ theorem retainedSet_sweepWord_subset
 
 /-- **The light cone of `t` sweeps** lies in `N_{R χ t}(U)`, `χ = d_R + 1` (`eq:cone` of the
 frustration-free area-law note). Source:
-`docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Exact localization on the
-perturbed vector": "a physical product `L_t` supported on `N_{χ R t}(S₀)`". -/
+TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Exact localization on
+the perturbed vector": "a physical product `L_t` supported on `N_{χ R t}(S₀)`". -/
 theorem retainedSet_sweepWord_pow_subset
     (c : SupportColouring Λ R)
     (U : Finset ↥Λ) (t : ℕ) :

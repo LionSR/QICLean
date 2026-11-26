@@ -18,7 +18,7 @@ whose complements are the canonical parent interactions in SCP10.
 
 open scoped Matrix
 
-namespace ManyBody
+namespace Matrix
 
 variable {ι : Type*} [Fintype ι]
 
@@ -78,4 +78,4 @@ theorem eq_coordinateRangeProjector_of_range {P : Matrix ι ι ℂ}
   matrix_eq_of_isStarProjection_range_eq hP (coordinateRangeProjector_isStarProjection S)
     (hr.trans (range_coordinateRangeProjector S).symm)
 
-end ManyBody
+end Matrix

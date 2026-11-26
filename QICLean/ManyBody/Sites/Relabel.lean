@@ -7,7 +7,6 @@ import QICLean.ManyBody.Sites.RegionState
 import Mathlib.LinearAlgebra.Matrix.Permutation
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.ManyBody.Sites.RegionExpectation
-import QICLean.Entropy.Surprisal.FilterMoment
 
 /-!
 # Regional states under bijections of tensor factors
@@ -188,6 +187,7 @@ theorem reindex_siteConfigurationEquiv_regionExpectation (e : V ≃ V')
   refine Finset.sum_congr rfl fun y _ ↦ ?_
   rw [Matrix.reindex_apply, Matrix.submatrix_apply, hinv, hinv, hcut, hcut]
   rfl
+
 
 section SitePermutation
 
@@ -407,56 +407,5 @@ theorem sitePermOp_mul_mul_conjTranspose_regionExpectation (π : Equiv.Perm V) (
     (fun v ↦ by simp [π.injective.eq_iff]) A
 
 end SitePermutation
-
-end ManyBody
-
-namespace ManyBody
-
-/-- Configuration transport of a region preserved by a site bijection.
-Source: area-law `sec:prelim`, lines 10–25, finite tensor factors. -/
-def regionConfigurationEquiv {Λ Λ' : Finset (ℤ × ℤ)} (q : ℕ)
-    (A : Finset ↥Λ) (A' : Finset ↥Λ')
-    (e : ↥Λ ≃ ↥Λ') (hA : ∀ x, x ∈ A ↔ e x ∈ A') :
-    ({x : ↥Λ // x ∈ A} → Fin q) ≃ ({x : ↥Λ' // x ∈ A'} → Fin q) :=
-  ManyBody.regionConfigurationEquiv (X := fun _ ↦ Fin q) (X' := fun _ ↦ Fin q) A A' e hA
-    fun _ ↦ Equiv.refl _
-
-/-- The same physical vector written after relabelling its sites.
-Source: area-law `sec:prelim`, lines 10–25, finite tensor factors. -/
-noncomputable def relabelState {Λ Λ' : Finset (ℤ × ℤ)} (q : ℕ)
-    (e : ↥Λ ≃ ↥Λ') (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) : EuclideanSpace ℂ (↥Λ' → Fin q) :=
-  ManyBody.relabelVector (X := fun _ ↦ Fin q) (X' := fun _ ↦ Fin q) e (fun _ ↦ Equiv.refl _) Ω
-
-/-- A reduced pure-state matrix is covariant under a site relabelling that
-preserves the chosen region. No normalization or lattice-adjacency assumption
-is required. Source: area-law `sec:prelim`, lines 10–25, finite tensor-factor
-conventions. -/
-theorem regionState_relabelState {Λ Λ' : Finset (ℤ × ℤ)} (q : ℕ)
-    (A : Finset ↥Λ) (A' : Finset ↥Λ')
-    (e : ↥Λ ≃ ↥Λ') (hA : ∀ x, x ∈ A ↔ e x ∈ A')
-    (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) :
-    ManyBody.regionState (relabelState q e Ω) A' =
-      (ManyBody.regionState Ω A).submatrix
-        (regionConfigurationEquiv q A A' e hA).symm
-        (regionConfigurationEquiv q A A' e hA).symm := by
-  exact ManyBody.regionState_relabel (X := fun _ ↦ Fin q) (X' := fun _ ↦ Fin q) A A' e hA
-    (fun _ ↦ Equiv.refl _) Ω
-
-/-- Regional entropy is unchanged by relabelling the physical sites and region.
-Source: area-law `sec:prelim`, lines 10–25, finite tensor-factor conventions. -/
-theorem regionEntropy_relabelState {Λ Λ' : Finset (ℤ × ℤ)} (q : ℕ)
-    (A : Finset ↥Λ) (A' : Finset ↥Λ')
-    (e : ↥Λ ≃ ↥Λ') (hA : ∀ x, x ∈ A ↔ e x ∈ A')
-    (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) :
-    ManyBody.regionEntropy (relabelState q e Ω) A' = ManyBody.regionEntropy Ω A := by
-  exact ManyBody.regionEntropy_relabel (X := fun _ ↦ Fin q) (X' := fun _ ↦ Fin q) A A' e hA
-    (fun _ ↦ Equiv.refl _) Ω
-
-/-- Relabelling sites preserves the Euclidean norm of a physical vector.
-Source: area-law `sec:prelim`, lines 10–25, finite tensor factors. -/
-@[simp] theorem norm_relabelState {Λ Λ' : Finset (ℤ × ℤ)} (q : ℕ)
-    (e : ↥Λ ≃ ↥Λ') (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) :
-    ‖relabelState q e Ω‖ = ‖Ω‖ :=
-  ManyBody.norm_relabelVector (X := fun _ ↦ Fin q) (X' := fun _ ↦ Fin q) e _ Ω
 
 end ManyBody
