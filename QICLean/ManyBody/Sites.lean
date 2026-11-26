@@ -15,7 +15,6 @@ import QICLean.ManyBody.Sites.ConfigurationMap
 import QICLean.ManyBody.Sites.Cut
 import QICLean.ManyBody.Sites.CutMatrix
 import QICLean.ManyBody.Sites.Cylinder
-import QICLean.ManyBody.Sites.DependentRegionCoordinates
 import QICLean.ManyBody.Sites.Dyadic
 import QICLean.ManyBody.Sites.GraphBall
 import QICLean.ManyBody.Sites.GraphBoundary
@@ -27,8 +26,6 @@ import QICLean.ManyBody.Sites.OperatorSchmidtRank
 import QICLean.ManyBody.Sites.PairSwap
 import QICLean.ManyBody.Sites.PairSwapPermutation
 import QICLean.ManyBody.Sites.Partition
-import QICLean.ManyBody.Sites.PlaceAlong
-import QICLean.ManyBody.Sites.PlaceAlongMonomial
 import QICLean.ManyBody.Sites.PlacedConfiguration
 import QICLean.ManyBody.Sites.Placement
 import QICLean.ManyBody.Sites.Product

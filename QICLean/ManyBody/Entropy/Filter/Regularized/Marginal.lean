@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
-import QICLean.ManyBody.Sites.DependentRegionCoordinates
+import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 import QICLean.ManyBody.Entropy.Filter.Regularized.Coordinate
 import QICLean.ManyBody.Entropy.Filter.Stationarity
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers

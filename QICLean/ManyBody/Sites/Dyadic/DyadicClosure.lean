@@ -79,7 +79,7 @@ section
 namespace ManyBody
 section SideSubdivision
 
-private theorem dyadicCellCorner_mem_closure (o : ℝ × ℝ) (ℓ : ℕ)
+theorem dyadicCellCorner_mem_closure (o : ℝ × ℝ) (ℓ : ℕ)
     (z : ℤ × ℤ) (ε : Fin 2 × Fin 2) :
     dyadicCellCorner o ℓ z ε ∈ closure (dyadicCell o ℓ z) := by
   have hbound (a : ℝ) (i : ℤ) (e : Fin 2) :

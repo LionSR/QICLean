@@ -4,11 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.ManyBody.Sites.Placement
+import QICLean.ManyBody.Sites.Placement.RegionPlacement
 import QICLean.ManyBody.Sites.RegionMatrix
 import QICLean.ManyBody.Sites.Cut
 import QICLean.Entropy.Surprisal.FilterMoment
 import QICLean.ManyBody.Sites.RegionState
+import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Regional operators and marginals under local basis relabelling

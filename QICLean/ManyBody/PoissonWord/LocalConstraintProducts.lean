@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
-import QICLean.ManyBody.Sites.Lattice.Plane
+import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 import QICLean.Spectral.Gap.ContractionWordDecay
 import QICLean.Probability.PoissonWord.Partition
 import QICLean.Probability.PoissonWord.RealOccupation
