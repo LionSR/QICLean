@@ -202,11 +202,6 @@ theorem sum_card_cappedDyadicPartition (S : Finset (ℤ × ℤ)) (K : ℕ) :
   rw [← Finset.card_biUnion (pairwiseDisjoint_cappedDyadicPartition S K),
     biUnion_cappedDyadicPartition]
 
-/-- Equivalently, the sum of `4^k` over selected squares is exactly `|S|`. -/
-theorem sum_pow_cappedDyadicPartition (S : Finset (ℤ × ℤ)) (K : ℕ) :
-    ∑ c ∈ cappedDyadicPartition S K, 4 ^ c.1 = S.card := by
-  simpa using sum_card_cappedDyadicPartition S K
-
 /-- The number of cap-scale squares times their area is at most the total area.
 This includes cap zero and the empty set. -/
 theorem card_cappedDyadicPartition_at_cap_le (S : Finset (ℤ × ℤ)) (K : ℕ) :
@@ -218,7 +213,7 @@ theorem card_cappedDyadicPartition_at_cap_le (S : Finset (ℤ × ℤ)) (K : ℕ)
       Finset.sum_congr rfl fun c hc ↦ by rw [(Finset.mem_filter.mp hc).2]
     _ ≤ ∑ c ∈ cappedDyadicPartition S K, 4 ^ c.1 :=
       Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)
-    _ = S.card := sum_pow_cappedDyadicPartition S K
+    _ = S.card := by simpa using sum_card_cappedDyadicPartition S K
 
 /-- Indices of squares with both a site in `S` and a site outside `S`.
 Source: `scanner:mixed-piece` and `scanner:templates`, lines 622–649. -/

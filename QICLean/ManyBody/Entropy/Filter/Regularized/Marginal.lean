@@ -199,23 +199,23 @@ theorem inner_regularizedPatchInsertion_eq_trace_of_outer_commute
       (ξ : EuclideanSpace ℂ ((v : V) → Out v)) :
       dependentGlobalFinIsometry e (WithLp.toLp 2 (M *ᵥ ξ)) =
         Matrix.toEuclideanLin
-          (Matrix.reindexAlgEquiv ℂ ℂ (dependentGlobalFinEquiv e) M)
+          (Matrix.reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight e) M)
           (dependentGlobalFinIsometry e ξ) := by
     ext σ
-    change (M *ᵥ ξ) ((dependentGlobalFinEquiv e).symm σ) =
-      (M.submatrix (dependentGlobalFinEquiv e).symm (dependentGlobalFinEquiv e).symm *ᵥ
-        (fun τ ↦ ξ ((dependentGlobalFinEquiv e).symm τ))) σ
+    change (M *ᵥ ξ) ((Equiv.piCongrRight e).symm σ) =
+      (M.submatrix (Equiv.piCongrRight e).symm (Equiv.piCongrRight e).symm *ᵥ
+        (fun τ ↦ ξ ((Equiv.piCongrRight e).symm τ))) σ
     simpa only [Function.comp_def, Equiv.symm_symm, Equiv.symm_apply_apply] using
       (congrFun (Matrix.submatrix_mulVec_equiv M
-        (fun τ ↦ ξ ((dependentGlobalFinEquiv e).symm τ))
-        (dependentGlobalFinEquiv e).symm (dependentGlobalFinEquiv e).symm) σ).symm
+        (fun τ ↦ ξ ((Equiv.piCongrRight e).symm τ))
+        (Equiv.piCongrRight e).symm (Equiv.piCongrRight e).symm) σ).symm
   have hprod (t : List (Fin m)) :
-      Matrix.reindexAlgEquiv ℂ ℂ (dependentGlobalFinEquiv e) ((t.map L).prod) =
+      Matrix.reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight e) ((t.map L).prod) =
         Entropy.liftProd (t.map F) := by
     simpa only [Entropy.liftProd, List.map_map, Function.comp_def, L,
       regularizedPatchFilter, Matrix.coe_reindexAlgEquiv,
       reindex_place, F] using
-      map_list_prod (Matrix.reindexAlgEquiv ℂ ℂ (dependentGlobalFinEquiv e)) (t.map L)
+      map_list_prod (Matrix.reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight e)) (t.map L)
   have hinsU (K : Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ) :
       dependentGlobalFinIsometry e (regularizedPatchInsertion regions a b Ω x j K) =
         Matrix.toEuclideanLin
@@ -224,8 +224,8 @@ theorem inner_regularizedPatchInsertion_eq_trace_of_outer_commute
               (Matrix.reindexAlgEquiv ℂ ℂ (dependentRegionFinEquiv e (regions j)) K) *
             Entropy.liftProd ((ell.drop (ell.idxOf j + 1)).map F))
           (dependentGlobalFinIsometry e Ω) := by
-    rw [hins, hU, map_mul (Matrix.reindexAlgEquiv ℂ ℂ (dependentGlobalFinEquiv e)),
-      map_mul (Matrix.reindexAlgEquiv ℂ ℂ (dependentGlobalFinEquiv e)), hprod, hprod,
+    rw [hins, hU, map_mul (Matrix.reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight e)),
+      map_mul (Matrix.reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight e)), hprod, hprod,
       Matrix.coe_reindexAlgEquiv, reindex_place,
       Matrix.coe_reindexAlgEquiv]
   have houtU := (congrArg (dependentGlobalFinIsometry e)
@@ -282,7 +282,7 @@ theorem inner_regularizedPatchInsertion_eq_trace_of_outer_commute
   obtain ⟨σ, -⟩ :=
     Function.ne_iff.mp ((WithLp.ofLp_injective 2).ne hzero)
   have hstrip := Entropy.inner_liftProd_conj
-    (dependentGlobalFinEquiv e σ) hchain hsupport
+    (Equiv.piCongrRight e σ) hchain hsupport
   rw [← (dependentGlobalFinIsometry e).inner_map_map, hconj]
   simp only [hscale, map_smul, inner_smul_left, inner_smul_right, Complex.conj_ofReal]
   rw [hstrip]

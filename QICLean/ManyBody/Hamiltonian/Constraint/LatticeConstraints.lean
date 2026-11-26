@@ -8,6 +8,9 @@ import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
 import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
 import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Hamiltonian.Models
+import QICLean.ManyBody.Hamiltonian.PlaneLocality
+import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
 
 /-!
 # Positive constraints and truncation on an induced lattice domain

@@ -156,7 +156,7 @@ theorem exists_global_schmidtBellPrevector
       K.submatrix eₖ eₖ *ᵥ ξ = c • ξ.ofLp := by
     exact congrArg
       (fun v : EuclideanSpace ℂ
-        (Config k (addedSiteSpace (addedSiteSpace β (Fin d)) (Fin d))) => v.ofLp)
+        (TensorPower.Config k (addedSiteSpace (addedSiteSpace β (Fin d)) (Fin d))) => v.ofLp)
       ((toEuclideanLin_reindex_piLpCongrLeft eₖ.symm K
         (WithLp.toLp 2 u)).trans
         ((congrArg U (show toEuclideanLin K (WithLp.toLp 2 u) =
@@ -283,7 +283,7 @@ theorem exists_global_schmidtBellPrevector_rough_lower
               2 * Real.log 2 + Real.log (3 / 2))) / (k : ℝ)
           Tendsto ρ atTop (𝓝 0) ∧
           ∀ (k n : ℕ), 0 < k →
-            ∀ (Z : Matrix (Config k ι₀) (Fin n) ℂ),
+            ∀ (Z : Matrix (TensorPower.Config k ι₀) (Fin n) ℂ),
             Zᴴ * Z = 1 →
             Z * Zᴴ = symProj (copyPerm ((x : Option (Option ι)) → ι₀ x) k) →
             ∀ (J : Type) [Fintype J] [DecidableEq J]
@@ -438,7 +438,7 @@ theorem eventually_suppliedGlobalSchmidtBellPrevector_rough_upper
     ∃ c : ℝ, 0 ≤ c ∧
       Tendsto (Real.bellOverlapRemainder E.card c K) atTop (𝓝 0) ∧
       ∀ᶠ k : ℕ in atTop,
-        ∀ (n : ℕ) (Z : Matrix (Config k ι₀) (Fin n) ℂ),
+        ∀ (n : ℕ) (Z : Matrix (TensorPower.Config k ι₀) (Fin n) ℂ),
         Zᴴ * Z = 1 →
         Z * Zᴴ = symProj (copyPerm ((o : Option (Option ι)) → ι₀ o) k) →
         ∀ (U Y : J → Fin K → Finset ι),

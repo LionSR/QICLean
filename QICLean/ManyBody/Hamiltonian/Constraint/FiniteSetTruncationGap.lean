@@ -47,6 +47,9 @@ projectors), and `07-comparators.tex`, `comparator:prevector` and
 `comparator:high-label`, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+open Real (mul_exp_neg_truncationRadiusConstant_le shellSeriesConstant
+  shellSeriesConstant_nonneg sum_shell_le truncationRadiusConstant truncationRadiusConstant_pos)
+
 section
 
 open scoped Matrix Matrix.Norms.L2Operator MatrixOrder ComplexOrder

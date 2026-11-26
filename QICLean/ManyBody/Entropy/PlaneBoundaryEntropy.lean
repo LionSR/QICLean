@@ -44,7 +44,8 @@ vanishes for every unit vector.
 
 * `regionEntropy_eq_zero_of_edgeBoundary_eq_empty`: Lemma 2.2.
 * `regionEntropy_eq_zero_of_range_eq_zero`: the range-zero case.
-* `regionEntropy_eq_zero_of_q_eq_one`, `regionEntropy_eq_zero_of_domain_eq_empty`.
+* `regionEntropy_eq_zero_of_domain_eq_empty`; local dimension one is
+  `ManyBody.regionEntropy_eq_zero_of_localDimension_one`.
 * `edgeBoundary_connectedComponent_eq_empty`: a component has no crossing edge.
 
 The graph facts are QICLean's: `ManyBody.subset_or_disjoint_of_edgeBoundary_eq_empty` (a region
@@ -144,12 +145,6 @@ theorem regionEntropy_eq_zero_of_card_le_one (Ω : EuclideanSpace ℂ (↥Λ →
   classical
   exact vonNeumannEntropy_eq_zero_of_rank_le_one (ManyBody.regionState_posSemidef A Ω)
     (ManyBody.trace_regionState_eq_one hΩ (D := A)) ((rank_le_card_width _).trans hcard)
-
-/-- **Local dimension one** (area-law preprint, `01-preliminaries.tex`,
-line 116): for `q = 1` every regional entropy of every unit vector vanishes. -/
-theorem regionEntropy_eq_zero_of_q_eq_one {Ω : EuclideanSpace ℂ (↥Λ → Fin 1)} (hΩ : ‖Ω‖ = 1)
-    (A : Finset ↥Λ) : ManyBody.regionEntropy Ω A = 0 := by
-  exact ManyBody.regionEntropy_eq_zero_of_localDimension_one hΩ A
 
 /-- **Empty domain** (area-law preprint, `01-preliminaries.tex`, line 116): on
 the empty domain every regional entropy of every unit vector vanishes. -/

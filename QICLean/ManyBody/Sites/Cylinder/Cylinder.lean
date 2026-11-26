@@ -18,6 +18,9 @@ PEPS approximation manuscript, `03-patches.tex`, lines 563–603 at revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+open Matrix (coordinateRangeProjector coordinateRangeProjector_isStarProjection
+  eq_coordinateRangeProjector_of_range range_coordinateRangeProjector)
+
 open scoped BigOperators Matrix
 
 namespace ManyBody

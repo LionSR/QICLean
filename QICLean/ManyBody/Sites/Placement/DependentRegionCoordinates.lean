@@ -161,15 +161,10 @@ def dependentRegionFinEquiv (e : ∀ v, Out v ≃ Fin (n v)) (R : Finset V) :
     ((v : R) → Out v.1) ≃ (ManyBody.RegionConfig (fun v ↦ Fin (n v)) R) :=
   Equiv.piCongrRight fun v ↦ e v.1
 
-/-- Relabel each local alphabet in a global configuration. -/
-def dependentGlobalFinEquiv (e : ∀ v, Out v ≃ Fin (n v)) :
-    ((v : V) → Out v) ≃ (∀ v, Fin (n v)) :=
-  Equiv.piCongrRight e
-
 /-- The unitary basis relabelling of the global configuration space. -/
 noncomputable def dependentGlobalFinIsometry (e : ∀ v, Out v ≃ Fin (n v)) :
     EuclideanSpace ℂ ((v : V) → Out v) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (∀ v, Fin (n v)) :=
-  LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (dependentGlobalFinEquiv e)
+  LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (Equiv.piCongrRight e)
 
 omit [∀ v, DecidableEq (Out v)] in
 @[simp]
@@ -182,14 +177,14 @@ omit [∀ v, Fintype (Out v)] in
 relabelling on their input and output indices. -/
 theorem reindex_place (e : ∀ v, Out v ≃ Fin (n v))
     (R : Finset V) (K : Matrix ((v : R) → Out v.1) ((v : R) → Out v.1) ℂ) :
-    Matrix.reindex (dependentGlobalFinEquiv e) (dependentGlobalFinEquiv e)
+    Matrix.reindex (Equiv.piCongrRight e) (Equiv.piCongrRight e)
         (ManyBody.place R K) =
       ManyBody.place R
         (Matrix.reindex (dependentRegionFinEquiv e R) (dependentRegionFinEquiv e R) K) := by
   classical
   ext σ τ
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply,
-    ManyBody.place_apply, dependentGlobalFinEquiv, dependentRegionFinEquiv,
+    ManyBody.place_apply, dependentRegionFinEquiv,
     Equiv.piCongrRight_symm_apply, Pi.map_apply]
   by_cases h : ∀ v ∉ R, σ v = τ v
   · rw [ite_eq_left fun v hv ↦ by rw [h v hv], ite_eq_left h]
@@ -207,10 +202,10 @@ theorem dependentGlobalFinIsometry_place (e : ∀ v, Out v ≃ Fin (n v))
           (dependentGlobalFinIsometry e ξ) := by
   rw [← reindex_place]
   ext σ
-  change (ManyBody.place R K *ᵥ ξ) ((dependentGlobalFinEquiv e).symm σ) =
-    ((ManyBody.place R K).submatrix (dependentGlobalFinEquiv e).symm
-      (dependentGlobalFinEquiv e).symm *ᵥ
-        (fun τ ↦ ξ ((dependentGlobalFinEquiv e).symm τ))) σ
+  change (ManyBody.place R K *ᵥ ξ) ((Equiv.piCongrRight e).symm σ) =
+    ((ManyBody.place R K).submatrix (Equiv.piCongrRight e).symm
+      (Equiv.piCongrRight e).symm *ᵥ
+        (fun τ ↦ ξ ((Equiv.piCongrRight e).symm τ))) σ
   rw [Matrix.submatrix_mulVec_equiv]
   simp only [Function.comp_def, Equiv.symm_symm, Equiv.symm_apply_apply]
 
@@ -235,14 +230,14 @@ theorem reindex_reducedPure_eq_regionState (e : ∀ v, Out v ≃ Fin (n v))
   ext p q
   change ξ ((ManyBody.cutEquiv Out R).symm ((eR.prodCongr eC).symm p)) *
       star (ξ ((ManyBody.cutEquiv Out R).symm ((eR.prodCongr eC).symm q))) =
-    ξ ((dependentGlobalFinEquiv e).symm ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) R).symm p)) *
-      star (ξ ((dependentGlobalFinEquiv e).symm ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) R).symm q)))
+    ξ ((Equiv.piCongrRight e).symm ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) R).symm p)) *
+      star (ξ ((Equiv.piCongrRight e).symm ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) R).symm q)))
   have h (z : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) R) × ((v : {v // v ∉ R}) → Fin (n v))) :
       (ManyBody.cutEquiv Out R).symm ((eR.prodCongr eC).symm z) =
-        (dependentGlobalFinEquiv e).symm ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) R).symm z) := by
+        (Equiv.piCongrRight e).symm ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) R).symm z) := by
     funext v
     by_cases hv : v ∈ R <;>
-      simp [eR, eC, dependentRegionFinEquiv, dependentGlobalFinEquiv,
+      simp [eR, eC, dependentRegionFinEquiv,
         ManyBody.cutEquiv, Equiv.piEquivPiSubtypeProd, hv]
   rw [h p, h q]
 
