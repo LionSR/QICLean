@@ -15,15 +15,10 @@ finite orders. This module applies QICLean's source-faithful bound to the region
 entropy `ManyBody.regionEntropy` of the domain model.
 No geometric construction or Hamiltonian assumption enters the argument.
 
-The module also states Proposition 11.2 (`prop:two-families`) as the predicate
-`TwoFamilyDecomposition`: every cut has an ordered two-family partition whose pieces lie in
-separated templates. It is proved in `BirthRegions/FinalRegions/TwoFamilyAssembly`.
-
 ## References
 
 OpenAI, *A two-dimensional area law from a global spectral gap* (2026),
-Lemma 11.1 (`geometry:cancellation`) and Proposition 11.2 (`prop:two-families`),
-`10-geometry.tex` lines 98–140, source revision
+Lemma 11.1 (`geometry:cancellation`), `10-geometry.tex` lines 98–140, source revision
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 The proofs are independently written; no OpenAI Lean proof code is adapted.

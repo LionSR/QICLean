@@ -24,7 +24,7 @@ The weighted sum and entropy conclusions are separate results.
 
 The actual capped partition of a template has a bounded sum of side lengths
 to every power `1 + e`, for `e > 0`. The cap and lower-scale counts come from
-`TemplateCoreCounts`; the finite arithmetic comes from `DyadicWeightedSum`.
+the counts above; the finite arithmetic is in `Sites.Dyadic.CappedDyadicPartition`.
 No counting bound, separation or entropy conclusion is assumed.
 
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,

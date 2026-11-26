@@ -23,7 +23,7 @@ sets and empty local alphabets need no separate hypotheses.
 The expectation formula of a placed operator is owned here, together with the canonical
 identification `dependentGlobalConfigEquiv` of the full-region configurations of the regional
 contraction with the global configurations. Variational outputs and their normalization
-remain in `RegularizedPatchMarginal`; no optimization or commutation statement is used.
+remain in `Entropy.Filter.Regularized.Marginal`; no optimization or commutation statement is used.
 
 ## References
 

@@ -20,7 +20,10 @@ product of its roots in reverse list order, and the retained product of a full w
 the product over the filtered list of its letters.
 
 It also records that every chronological product of roots of positive contractions
-annihilating `Ω`, and its adjoint, fix `Ω` and the projection onto `Ω`.
+annihilating `Ω`, and its adjoint, fix `Ω` and the projection onto `Ω`; that such a product
+is a contraction, with the norm of the difference of two products bounded by the sum of the
+differences of their letters; and the resulting integrability and expectation bounds under a
+Poisson clock.
 
 ## Main statements
 

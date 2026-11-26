@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
-import QICLean.ManyBody.Sites.Lattice.Plane
+import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
 import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
 import QICLean.ManyBody.Hamiltonian.GroundSpace
@@ -18,9 +18,9 @@ graph, a family `h` of Hermitian terms indexed by the nonempty supports of induc
 diameter at most `R` with `‖hᵢ‖ ≤ J`, an anchor `aᵢ ∈ Xᵢ` for every support, and a gapped
 ground vector `Ω` of `H = ∑ᵢ hᵢ` with gap `Δ`. The graph counts that the general-graph
 versions take as hypotheses (support size `v_R`, site budget `μ_R J`, ball and sphere growth
-`2 (d + 1)²`, anchor multiplicity `μ_R`) are discharged by `LatticeCounts`. Every constant is
-chosen before the domain, the interaction, the anchors and the ground vector: the constants of
-Proposition 4.3 and Lemma 4.4 depend only on `p, R, J, Δ`, the constant `C₁` of
+`2 (d + 1)²`, anchor multiplicity `μ_R`) are discharged by the lattice counts of `IntegerRectangle`.
+Every constant is chosen before the domain, the interaction, the anchors and the ground vector: the
+constants of Proposition 4.3 and Lemma 4.4 depend only on `p, R, J, Δ`, the constant `C₁` of
 Proposition 4.5 only on `R, J, Δ, C₀`, and the crossing constant only on `q, R`; the source
 allows `q, R, J, Δ` (`03-quasilocal.tex`, lines 41–42).
 
@@ -36,8 +36,6 @@ allows `q, R, J, Δ` (`03-quasilocal.tex`, lines 41–42).
   `ManyBody.exists_latticeCutBudget_le_log`: Proposition 4.5, crossing count and
   cut budget; `ManyBody.latticeCutBudget_le_log` gives the cut budget with the
   explicit constant `latticeCutBudgetConstant`.
-* `ManyBody.latticeConstraintWord_excitedProjection_decay`: excited-state decay for the
-  exact lattice constraints.
 
 ## References
 

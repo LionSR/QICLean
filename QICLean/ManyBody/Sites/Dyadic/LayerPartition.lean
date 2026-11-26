@@ -25,12 +25,6 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 September 24, 2026, Section 11, `prop:two-families`, lines 154–181.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
-
-It also contains the following results.
-
-* `ManyBody.exists_unique_fineCell_of_not_mem_dyadicNeighborhood`,
-  `ManyBody.dyadicNeighborhood_union_iUnion_fineCells_eq_univ`: unique actual
-  fine-cell assignment outside the dummy region.
 -/
 
 section

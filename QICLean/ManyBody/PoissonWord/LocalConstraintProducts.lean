@@ -28,9 +28,10 @@ a finite spectator, `E‖(D - D_ret) B (Ω ⊗ ξ)‖ ≤ C' t |S| ‖B‖ e^{v 
 unit spectator vector `ξ`. All three products are read off the same full Poisson word,
 and the constants depend only on `C`, `c`, `α` and `μ`.
 
-The two estimates are proved in `ConstraintWordTruncation` and
-`LatticeChannelSpatialOmission`; here they are put on one clock realization through the
-list description of the retained product in `ConstraintWordLists`.
+The truncation estimate is proved below for any finite domain and on the lattice, and the
+omission estimate is `QICLean.ManyBody.PoissonWord.LatticeOmission`; they are put on one clock
+realization through the list description of the retained product in
+`QICLean.Probability.PoissonWord.ContractionWord`.
 
 ## Main statements
 

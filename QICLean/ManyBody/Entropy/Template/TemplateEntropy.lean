@@ -15,11 +15,9 @@ import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 Adding an arbitrary part of one template depth row changes the actual regional
 entropy by at most `n * log q`. This uses only purity, normalization and the
 geometric layer bound. Separation, a spectral gap and a safe-box estimate are
-not needed for this step.
-
-It also contains the following results.
-
-* `ManyBody.IntRect.partial_row_entropy_le`: entropy cost of part of a rectangle dilation layer.
+not needed for this step. The two regional-entropy bounds behind it,
+`abs_regionEntropy_union_sub_le` and `abs_regionEntropy_filter_union_sub_le`, hold for any
+pure vector of any finite domain.
 
 ## References
 

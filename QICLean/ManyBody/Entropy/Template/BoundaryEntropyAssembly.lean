@@ -86,7 +86,7 @@ theorem regionEntropy_le_boundary_of_partition_estimates
     (hE : (∑ i, ε i) ≤ cE * (edgeBoundary (planeDomainGraph Λ) A).card) :
     ManyBody.regionEntropy Ω A ≤
       (cD * Real.log q + cE / 2) * (edgeBoundary (planeDomainGraph Λ) A).card := by
-  have h := regionEntropy_le_residual_add_half_sum Λ q Ω hΩ A P ε hε
+  have h := P.entropy_le_residual_add_half_sum _ Ω hΩ ε hε
   have hdim := ManyBody.regionEntropy_le_card_mul_log hΩ P.residual
   have hlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
   have hD' := mul_le_mul_of_nonneg_right hD hlog

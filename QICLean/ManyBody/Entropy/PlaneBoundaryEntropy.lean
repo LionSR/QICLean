@@ -16,7 +16,10 @@ import QICLean.ManyBody.Sites.Lattice.Plane
 import QICLean.ManyBody.Sites.PlacedConfiguration
 
 /-!
-# A cut with no crossing edge
+# Regional entropy and the boundary of a cut in a planar domain
+
+Two facts relating the regional entropy of a gapped ground vector of a finite planar
+domain to the boundary of the cut.
 
 Lemma 2.2 (`lem:zero-boundary`) of the area-law preprint: under the hypotheses of
 Theorem 1.1, if no edge of the induced domain graph crosses the cut `A | Aᶜ`,
@@ -48,8 +51,12 @@ The graph facts are QICLean's: `ManyBody.subset_or_disjoint_of_edgeBoundary_eq_e
 without crossing edges splits no set of mutually reachable sites),
 `ManyBody.edgeBoundary_filter_connectedComponentMk_mem` (unions of components have no crossing
 edge) and `ManyBody.IsAdmissibleSupport.reachable` (supports lie in one component).
-* `ManyBody.trace_regionState_eq_norm_sq`, `ManyBody.regionEntropy_nonneg`:
-  regional density matrices of pure vectors.
+
+An edge-boundary entropy bound with a nonnegative constant implies the inner-boundary and
+endpoint-boundary forms, with factors four and two:
+`regionEntropy_le_four_mul_innerBoundary_card` and
+`regionEntropy_le_two_mul_endpointBoundary_card` (Corollary 1.2, `cor:rectangles`,
+`00-introduction.tex`, lines 59–85).
 
 ## References
 
