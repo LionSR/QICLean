@@ -254,20 +254,6 @@ private theorem toEuclideanCLM_conjTranspose (A : Matrix ι ι ℂ) :
     L Aᴴ = ContinuousLinearMap.adjoint (L A) := by
   rw [← star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint]
 
-end SameSpace
-end ManyBody
-end
-end
-
-section
-section
-open Matrix
-open scoped Kronecker
-namespace ManyBody
-section SameSpace
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-local notation "L" => toEuclideanCLM (n := ι) (𝕜 := ℂ)
-
 /-- **`eq:amplification-direct-error`.** For unit vectors `φ, η`, an adjoint error
 `‖R'ᴴ η - φ‖ ≤ a` and a direct bound `‖R' φ‖ ≤ 1 + b` give
 `‖R' φ - η‖² ≤ 2a + 2b + b²`. The real overlap `Re ⟨η, R' φ⟩` is at least `1 - a`.

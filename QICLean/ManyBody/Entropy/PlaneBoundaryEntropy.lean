@@ -63,14 +63,36 @@ edge) and `ManyBody.IsAdmissibleSupport.reachable` (supports lie in one componen
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
-section
 section ZeroBoundary
+
 open Matrix
+
 open ManyBody (IsGapped groundSpace PlaneInteraction)
 open scoped ComplexOrder Kronecker
+
 open ManyBody (AdmissibleSupport IsAdmissibleSupport isAdmissibleSupport_zero_iff planeDomainGraph)
+
 open ManyBody (edgeBoundary)
+
 namespace ManyBody
+
+/-! ### Walks, components and crossing edges -/
+
+section Graph
+
+variable {Λ : Finset (ℤ × ℤ)}
+
+open scoped Classical in
+/-- **A connected component has no crossing edge.** -/
+theorem edgeBoundary_connectedComponent_eq_empty
+    (c : (planeDomainGraph Λ).ConnectedComponent) :
+    edgeBoundary (planeDomainGraph Λ)
+        (Finset.univ.filter fun x ↦ (planeDomainGraph Λ).connectedComponentMk x = c) = ∅ := by
+  simpa using ManyBody.edgeBoundary_filter_connectedComponentMk_mem (G := planeDomainGraph Λ) {c}
+
+end Graph
+
+/-! ### Lemma 2.2 -/
 
 section ZeroBoundary
 
@@ -163,8 +185,8 @@ theorem regionEntropy_connectedComponents_eq_zero (h : PlaneInteraction Λ q R)
 end ZeroBoundary
 
 end ManyBody
+
 end ZeroBoundary
-end
 
 section
 open scoped Matrix.Norms.L2Operator

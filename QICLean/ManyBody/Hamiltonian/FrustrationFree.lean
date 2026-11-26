@@ -348,17 +348,6 @@ structure IsFrustrationFreeGapped (h : PlaneInteraction Λ q R) (J Δ : ℝ)
   `Ω`. -/
   zeroSpace_eq : h.zeroSpace = Submodule.span ℂ {Ω}
 
-end ManyBody
-end
-
-section
-open Matrix
-open scoped MatrixOrder ComplexOrder Matrix.Norms.L2Operator
-open ManyBody (IsGapped groundSpace PlaneInteraction)
-open ManyBody (planeDomainGraph edgeBoundary)
-namespace ManyBody
-variable {Λ : Finset (ℤ × ℤ)} {q R : ℕ}
-
 namespace IsFrustrationFreeGapped
 
 variable {h : PlaneInteraction Λ q R} {J Δ : ℝ} {Ω : EuclideanSpace ℂ (↥Λ → Fin q)}

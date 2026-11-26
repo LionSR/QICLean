@@ -71,14 +71,6 @@ def dyadicCellCorner (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
   (o.1 + (2 : ℝ) ^ ℓ * ((z.1 : ℝ) + ε.1.val),
     o.2 + (2 : ℝ) ^ ℓ * ((z.2 : ℝ) + ε.2.val))
 
-end SideSubdivision
-end ManyBody
-end
-
-section
-namespace ManyBody
-section SideSubdivision
-
 theorem dyadicCellCorner_mem_closure (o : ℝ × ℝ) (ℓ : ℕ)
     (z : ℤ × ℤ) (ε : Fin 2 × Fin 2) :
     dyadicCellCorner o ℓ z ε ∈ closure (dyadicCell o ℓ z) := by
@@ -105,14 +97,6 @@ and `b` selected by `ε`, where the coordinate `0` picks `a` and `1` picks `b`.
 Source: area-law Section 11, lines 299–316. -/
 def rectangleCorner (a b : ℝ × ℝ) (ε : Fin 2 × Fin 2) : ℝ × ℝ :=
   (if ε.1.val = 0 then a.1 else b.1, if ε.2.val = 0 then a.2 else b.2)
-
-end ElementarySideOpponents
-end ManyBody
-end
-
-section
-namespace ManyBody
-section ElementarySideOpponents
 
 /-- The lower-left corner of a dyadic cell lies strictly below and to the left
 of its upper-right corner. Source: area-law Section 11, lines 299–310. -/
