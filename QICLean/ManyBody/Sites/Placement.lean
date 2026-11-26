@@ -14,6 +14,9 @@ import QICLean.Analysis.Exponential.HermitianUnitaryPath
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import QICLean.ManyBody.Sites.Subregion
+import QICLean.Analysis.Isometry.FramePerturbation
+import Mathlib.Algebra.Star.StarProjection
 
 /-!
 # Placement of a regional matrix
@@ -652,5 +655,111 @@ theorem hermitianUnitaryPath_mem_supportedOperators {A : Matrix (Config X) (Conf
   exact exp_mem_supportedOperators (SMulMemClass.smul_mem _ (SMulMemClass.smul_mem _ hA))
 
 end Exponential
+
+end ManyBody
+
+open scoped BigOperators Matrix Kronecker Matrix.Norms.L2Operator
+open ManyBody (Config RegionConfig ComplConfig cutEquiv place)
+
+namespace ManyBody
+
+variable {V : Type*} [Fintype V] [LinearOrder V]
+variable {Out : V → Type*} [∀ v, DecidableEq (Out v)]
+
+/-- The slice of a global vector at a complementary configuration `τ`: the regional vector
+`α ↦ x (α, τ)` in the coordinates of the cut along `R`. -/
+abbrev placeSlice (R : Finset V) (τ : ComplConfig Out R) :
+    (Config Out → ℂ) →ₗ[ℂ] (RegionConfig Out R → ℂ) :=
+  LinearMap.funLeft ℂ ℂ fun α ↦ (cutEquiv Out R).symm (α, τ)
+
+/-- A placed regional matrix obeys the local Euclidean operator bound. -/
+theorem norm_place_mulVec_le [∀ v, Fintype (Out v)] (R : Finset V)
+    (K : Matrix (RegionConfig Out R) (RegionConfig Out R) ℂ)
+    (ξ : EuclideanSpace ℂ (Config Out)) :
+    ‖WithLp.toLp 2 (place R K *ᵥ ξ)‖ ≤ ‖K‖ * ‖ξ‖ :=
+  (Matrix.l2_opNorm_mulVec (place R K) ξ).trans
+    (mul_le_mul_of_nonneg_right (ManyBody.norm_place_le K) (norm_nonneg ξ))
+
+/-- Placing regional matrices is continuous. -/
+theorem continuous_place [∀ v, Finite (Out v)] (R : Finset V) :
+    Continuous (place (X := Out) R) := by
+  have := fun v ↦ Fintype.ofFinite (Out v)
+  exact (ManyBody.placeHom (X := Out) R).toLinearMap.continuous_of_finiteDimensional
+
+/-- Placement preserves orthogonal projections. -/
+theorem isStarProjection_place [∀ v, Fintype (Out v)] (R : Finset V)
+    {K : Matrix (RegionConfig Out R) (RegionConfig Out R) ℂ} (hK : IsStarProjection K) :
+    IsStarProjection (place R K) :=
+  hK.map (ManyBody.placeHom (X := Out) R)
+
+/-- Coefficients of a placed matrix in the coordinates of the cut along its region. -/
+theorem place_cutEquiv_symm_apply (R : Finset V)
+    (K : Matrix (RegionConfig Out R) (RegionConfig Out R) ℂ)
+    (α β : RegionConfig Out R) (τ ρ : ComplConfig Out R) :
+    place R K ((cutEquiv Out R).symm (α, τ)) ((cutEquiv Out R).symm (β, ρ)) =
+      if τ = ρ then K α β else 0 := by
+  classical
+  simp [place, Matrix.reindex_apply, Matrix.one_apply, mul_ite]
+
+/-- Every complementary slice sees exactly the original regional matrix. -/
+theorem placeSlice_mulVec_place [∀ v, Fintype (Out v)] (R : Finset V)
+    (K : Matrix (RegionConfig Out R) (RegionConfig Out R) ℂ)
+    (x : Config Out → ℂ) (τ : ComplConfig Out R) :
+    placeSlice R τ (place R K *ᵥ x) = K *ᵥ placeSlice R τ x := by
+  classical
+  funext α
+  change (∑ η, place R K ((cutEquiv Out R).symm (α, τ)) η * x η) = _
+  calc
+    _ = ∑ p : RegionConfig Out R × ComplConfig Out R,
+        place R K ((cutEquiv Out R).symm (α, τ)) ((cutEquiv Out R).symm p) *
+          x ((cutEquiv Out R).symm p) :=
+      (Equiv.sum_comp (cutEquiv Out R).symm _).symm
+    _ = _ := by
+      simp [Fintype.sum_prod_type, place_cutEquiv_symm_apply, Matrix.mulVec, dotProduct,
+        ite_mul]
+
+/-- A vector is fixed by a placed matrix exactly when every complementary slice is fixed. -/
+theorem place_mulVec_eq_self_iff [∀ v, Fintype (Out v)] (R : Finset V)
+    (K : Matrix (RegionConfig Out R) (RegionConfig Out R) ℂ) (x : Config Out → ℂ) :
+    place R K *ᵥ x = x ↔ ∀ τ, K *ᵥ placeSlice R τ x = placeSlice R τ x := by
+  constructor
+  · intro h τ
+    rw [← placeSlice_mulVec_place, h]
+  · intro h
+    funext η
+    obtain ⟨⟨α, τ⟩, rfl⟩ := (cutEquiv Out R).symm.surjective η
+    exact congrFun ((placeSlice_mulVec_place R K x τ).trans (h τ)) α
+
+/-- Products of placements are supported on the union of the regions. -/
+theorem exists_place_mul_union [∀ v, Fintype (Out v)] (R S : Finset V)
+    (K : Matrix (RegionConfig Out R) (RegionConfig Out R) ℂ)
+    (L : Matrix (RegionConfig Out S) (RegionConfig Out S) ℂ) :
+    ∃ M : Matrix (RegionConfig Out (R ∪ S)) (RegionConfig Out (R ∪ S)) ℂ,
+      place R K * place S L = place (R ∪ S) M :=
+  ⟨ManyBody.subregionPlace Finset.subset_union_left K *
+      ManyBody.subregionPlace Finset.subset_union_right L, by
+    rw [ManyBody.place_mul, ManyBody.place_subregionPlace, ManyBody.place_subregionPlace]⟩
+
+/-- Differences of placements are supported on the union of the regions. -/
+theorem exists_place_sub_union (R S : Finset V)
+    (K : Matrix (RegionConfig Out R) (RegionConfig Out R) ℂ)
+    (L : Matrix (RegionConfig Out S) (RegionConfig Out S) ℂ) :
+    ∃ M : Matrix (RegionConfig Out (R ∪ S)) (RegionConfig Out (R ∪ S)) ℂ,
+      place R K - place S L = place (R ∪ S) M :=
+  ⟨ManyBody.subregionPlace Finset.subset_union_left K -
+      ManyBody.subregionPlace Finset.subset_union_right L, by
+    rw [ManyBody.place_sub, ManyBody.place_subregionPlace, ManyBody.place_subregionPlace]⟩
+
+/-- Commutators of placements are supported on the union of the regions. -/
+theorem exists_place_commutator_union [∀ v, Fintype (Out v)] (R S : Finset V)
+    (K : Matrix (RegionConfig Out R) (RegionConfig Out R) ℂ)
+    (L : Matrix (RegionConfig Out S) (RegionConfig Out S) ℂ) :
+    ∃ M : Matrix (RegionConfig Out (R ∪ S)) (RegionConfig Out (R ∪ S)) ℂ,
+      place R K * place S L - place S L * place R K = place (R ∪ S) M := by
+  set K' := ManyBody.subregionPlace (X := Out) Finset.subset_union_left K
+  set L' := ManyBody.subregionPlace (X := Out) (Finset.subset_union_right (s₁ := R)) L
+  refine ⟨K' * L' - L' * K', ?_⟩
+  rw [ManyBody.place_sub, ManyBody.place_mul, ManyBody.place_mul,
+    ManyBody.place_subregionPlace, ManyBody.place_subregionPlace]
 
 end ManyBody
