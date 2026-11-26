@@ -104,14 +104,9 @@ theorem conjTranspose_contractionWord_mulVec_self (k : ι → Matrix n n ℂ)
 end Matrix
 
 section
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-open QuantumCircuit SpectralFilter Matrix MeasureTheory
+open MeasureTheory
 open scoped BigOperators NNReal Matrix.Norms.L2Operator MatrixOrder ComplexOrder
-open ManyBody (IsGapped groundSpace AdmissibleSupport graphBall graphNeighborhood
-  planeDomainGraph PlaneInteraction)
-namespace ManyBody
+namespace Matrix
 
 section Generic
 
@@ -234,5 +229,5 @@ theorem integrable_and_integral_norm_contractionWord_retained_sub_le
 
 end Generic
 
-end ManyBody
+end Matrix
 end

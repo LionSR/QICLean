@@ -862,9 +862,7 @@ end TensorPurification
 end Matrix
 
 section
-open Matrix
-open scoped Kronecker ComplexOrder MatrixOrder InnerProductSpace Matrix.Norms.L2Operator
-open ManyBody (IsGapped groundSpace PlaneInteraction)
+open scoped Kronecker
 namespace Matrix
 
 section PartialTrace

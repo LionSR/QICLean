@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Sites.Lattice.SupDistance
+import Mathlib.Combinatorics.SimpleGraph.Density
 import QICLean.ManyBody.Sites.Lattice.SupportCounting
 import QICLean.ManyBody.Sites.Cut
 
@@ -351,8 +352,6 @@ open ManyBody (AdmissibleSupport card_le_diamond_of_edist_le
 open ManyBody (card_admissibleSupport_containing_le)
 
 namespace ManyBody
-
-open QuantumCircuit
 
 variable {Λ : Finset (ℤ × ℤ)}
 

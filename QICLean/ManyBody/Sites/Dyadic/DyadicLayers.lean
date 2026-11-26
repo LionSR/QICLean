@@ -92,7 +92,7 @@ theorem dyadicParent_abs_sub_le (u v : ℤ × ℤ) (C : ℕ)
   simp only [dyadicParent, abs_le] at h ⊢
   omega
 
-private theorem mem_ambientDilation_iff (T : Finset (ℤ × ℤ)) (C : ℕ) (u : ℤ × ℤ) :
+private theorem mem_ambientDilation_iff_abs (T : Finset (ℤ × ℤ)) (C : ℕ) (u : ℤ × ℤ) :
     u ∈ ambientDilation T C ↔
       ∃ v ∈ T, |u.1 - v.1| ≤ (C : ℤ) ∧ |u.2 - v.2| ≤ (C : ℤ) := by
   have h (a b : ℤ) :
@@ -106,7 +106,7 @@ Section 11, `prop:two-families`, lines 151–185. -/
 theorem dyadicParent_mem_ambientDilation_image {T : Finset (ℤ × ℤ)} {C : ℕ}
     {u : ℤ × ℤ} (h : u ∈ ambientDilation T C) :
     dyadicParent u ∈ ambientDilation (T.image dyadicParent) C := by
-  rw [mem_ambientDilation_iff] at h ⊢
+  rw [mem_ambientDilation_iff_abs] at h ⊢
   obtain ⟨v, hv, huv⟩ := h
   exact ⟨dyadicParent v, Finset.mem_image.mpr ⟨v, hv, rfl⟩,
     dyadicParent_abs_sub_le u v C huv⟩

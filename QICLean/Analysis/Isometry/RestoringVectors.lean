@@ -467,8 +467,7 @@ end Entropy
 
 section
 open Matrix
-open scoped Kronecker ComplexOrder MatrixOrder InnerProductSpace Matrix.Norms.L2Operator
-open ManyBody (IsGapped groundSpace PlaneInteraction)
+open scoped Kronecker ComplexOrder InnerProductSpace Matrix.Norms.L2Operator
 namespace Matrix
 
 /-- The squared distance by which an orthogonal projection moves a vector is its squared
