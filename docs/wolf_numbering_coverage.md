@@ -1961,7 +1961,7 @@ In `QICLean.Channel.FixedPoint.Algebra.WedderburnDecomp`:
 * `Kraus.adjointFixedPoints_wedderburnDecomp` — existence of this
   decomposition data for the adjoint-fixed-point algebra.
 
-In `QICLean.Channel.FixedPoint.Algebra.BlockForm` (unital case, positive definite fixed
+In `QICLean.Channel.FixedPoint.Algebra.Algebra` (unital case, positive definite fixed
 point of the pre-dual, no zero block):
 
 * `Kraus.adjointFixedPoints_blockDiagonal_iff` — the unitary realization
@@ -1969,7 +1969,7 @@ point of the pre-dual, no zero block):
 * `Kraus.fixedPoints_blockDiagonal_iff` — the companion for the fixed points
   of a unital Kraus map.
 
-In `QICLean.Channel.FixedPoint.Weighted.CornerBlockForm` (corner-restricted case, any
+In `QICLean.Channel.FixedPoint.Weighted.CornerFixedPoints` (corner-restricted case, any
 positive semidefinite fixed point):
 
 * `Kraus.cornerFixedPoints_blockDiagonal_iff` — the corner-restricted

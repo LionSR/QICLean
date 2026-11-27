@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Representation.Permutation.MergeExponential
 import QICLean.Representation.TensorPower.SchurLabelCommutation
-import QICLean.Spectral.Projection.ProjectionIntertwiner
+import QICLean.Spectral.Projection.ShiftedDensityTruncation
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import QICLean.Analysis.TraceInequality.WeightedTraceHolder
 

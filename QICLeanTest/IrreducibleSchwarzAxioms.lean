@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Channel.Peripheral.Irreducible.CyclicGroupKraus
+import QICLean.Channel.Peripheral.Irreducible.ClosureFixedPointKraus
 import QICLean.Channel.Peripheral.Irreducible.PeripheralUnitary
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms

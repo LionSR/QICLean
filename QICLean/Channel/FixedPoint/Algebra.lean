@@ -10,7 +10,6 @@ Authors: QICLean contributors
 
 import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
 import QICLean.Channel.FixedPoint.Algebra.Algebra
-import QICLean.Channel.FixedPoint.Algebra.BlockForm
 import QICLean.Channel.FixedPoint.Algebra.ChoiEffros
 import QICLean.Channel.FixedPoint.Algebra.ConditionalExpectation
 import QICLean.Channel.FixedPoint.Algebra.FullRankFixedPointAlgebra

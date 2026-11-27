@@ -11,7 +11,6 @@ Authors: QICLean contributors
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import QICLean.Channel.Peripheral.Irreducible.ClosureFixedPointKraus
 import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
-import QICLean.Channel.Peripheral.Irreducible.CyclicGroupKraus
 import QICLean.Channel.Peripheral.Irreducible.CyclicProjections
 import QICLean.Channel.Peripheral.Irreducible.GroupStructure
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel

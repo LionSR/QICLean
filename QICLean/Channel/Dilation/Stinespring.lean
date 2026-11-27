@@ -10,6 +10,8 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 import QICLean.Algebra.Unitary.MatrixGramUnitary
 import QICLean.Channel.KrausMap.KrausFamilyEncoding
 import QICLean.Channel.KrausMap.KrausFamilyProd
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 
 /-!
 # Stinespring representation theorem (Wolf Section 2.1, Theorem 2.2)
@@ -38,11 +40,15 @@ for an explicit isometry `V` constructed from the Kraus operators (Wolf Eq. (2.1
   `ρ ↦ tr_Ω(VρVᴴ)`, the partial trace over the Kraus index `Ω = K.Index`
 * `KrausFamily.IsTP.exists_unitary_dilation`: the unitary dilation of a trace-preserving Kraus
   family.
+* `KrausFamily.IsTP.rectangularTraceNorm_map_le`: trace-norm contraction of trace-preserving Kraus
+  families.
 
 ## References
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 2.2][Wolf2012QChannels]
 -/
+
+section Stinespring
 
 section Stinespring
 
@@ -420,3 +426,42 @@ theorem IsTP.exists_unitary_dilation [Nonempty α] {K : KrausFamily α β} [Deci
 end KrausFamily
 
 end KrausFamilyDilation
+
+end Stinespring
+
+section KrausFamilyTraceNorm
+
+/-!
+## Trace-norm contraction of trace-preserving Kraus families
+
+A trace-preserving finite Kraus family `K` from `α` to `β` contracts the trace norm of every
+matrix, Hermitian or not, on any finite index types. The Stinespring matrix
+`B = stinespringVGen K.op`, with `B (b, i) a = (K.op i) b a`, is a contraction, since
+`Bᴴ B = ∑ᵢ Kᵢᴴ Kᵢ = 1`, and the map of `K` is `X ↦ Tr_K (B X Bᴴ)`; the partial trace of such
+a compression contracts the trace norm.
+
+### Main results
+
+* `KrausFamily.IsTP.rectangularTraceNorm_map_le` — `‖K.map X‖₁ ≤ ‖X‖₁`.
+-/
+
+open Matrix
+open scoped Matrix.Norms.L2Operator
+
+namespace KrausFamily
+
+variable {α β : Type} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+
+/-- A trace-preserving finite Kraus family contracts the trace norm of every matrix. -/
+theorem IsTP.rectangularTraceNorm_map_le {K : KrausFamily α β} (hK : K.IsTP)
+    (X : Matrix α α ℂ) : rectangularTraceNorm (K.map X) ≤ rectangularTraceNorm X := by
+  classical
+  have hB : ‖stinespringVGen K.op‖ ≤ 1 :=
+    l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one
+      ((stinespringVGen_conjTranspose_mul K).trans hK)
+  rw [map_eq_partialTraceRight]
+  exact rectangularTraceNorm_partialTraceRight_mul_conjTranspose_le X _ _ hB hB
+
+end KrausFamily
+
+end KrausFamilyTraceNorm

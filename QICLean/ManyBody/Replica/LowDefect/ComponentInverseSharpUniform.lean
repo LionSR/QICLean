@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Replica.LowDefect.ComponentInverseSharp
 import QICLean.Analysis.Real.ExcitationSubsetCounts
-import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonEntropy
+import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
 
 /-!
 # A sharp component rate uniform over the excitation subset

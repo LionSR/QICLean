@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Hamiltonian.PlaneLocality
-import QICLean.ManyBody.Dynamics.SupportedGaussianIntegral
+import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
 import QICLean.ManyBody.Sites.ReplicaSwap
 import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 import QICLean.ManyBody.Sites.Lattice.IntegerRectangle

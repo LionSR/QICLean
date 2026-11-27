@@ -49,7 +49,7 @@ The proof chain is:
 
 The concrete unitary block-diagonal embedding (Equation (1.39) of *Quantum Channels &
 Operations*, Wolf 2012) is carried out in
-`QICLean.Channel.FixedPoint.Algebra.BlockForm`, which conjugates the fixed-point algebra to the
+`QICLean.Channel.FixedPoint.Algebra.Algebra`, which conjugates the fixed-point algebra to the
 block algebra by a unitary. The conditional expectation form with density operators ρ_k
 (Equation (1.40) of *Quantum Channels & Operations*, Wolf 2012) remains future work.
 
@@ -182,7 +182,7 @@ adjoint-fixed-point algebra.
 
 The unitary block-diagonal refinement, exhibiting each summand as an identity on a
 multiplicity space tensored with a full matrix algebra, is
-`Kraus.fixedPoints_blockDiagonal_iff` in `QICLean.Channel.FixedPoint.Algebra.BlockForm`; the
+`Kraus.fixedPoints_blockDiagonal_iff` in `QICLean.Channel.FixedPoint.Algebra.Algebra`; the
 density-weighted form of Theorem 6.14 of *Quantum Channels & Operations* (Wolf 2012)
 is not formalized. -/
 theorem fixedPointsStarSubalgebra_exists_algEquiv_pi_matrix
@@ -240,7 +240,7 @@ structure IsWedderburnBlockDecomp
 -- The unitary conjugation this structure leaves out is available separately:
 -- `StarSubalgebra.exists_unitary_conj_blockDiagonal_iff` identifies every star-subalgebra
 -- of `M_D(ℂ)` with a conjugated block algebra, and
--- `QICLean.Channel.FixedPoint.Algebra.BlockForm` instantiates it with the fixed-point algebras.
+-- `QICLean.Channel.FixedPoint.Algebra.Algebra` instantiates it with the fixed-point algebras.
 
 -- TODO: This theorem is a general fact about arbitrary `StarSubalgebra ℂ Mat`,
 -- not specific to quantum channels or fixed-point algebras. It should
@@ -362,7 +362,7 @@ Wedderburn block decomposition.
 
 This records the product decomposition, multiplicities, and dimension bound; the unitary
 conjugation identity itself is `Kraus.adjointFixedPoints_blockDiagonal_iff` in
-`QICLean.Channel.FixedPoint.Algebra.BlockForm`. -/
+`QICLean.Channel.FixedPoint.Algebra.Algebra`. -/
 theorem adjointFixedPoints_wedderburnDecomp
     (K : Fin d → Mat) (h_tp : IsTP K) {ρ : Mat}
     (hρ : ρ.PosDef) (hρ_fix : map K ρ = ρ) :

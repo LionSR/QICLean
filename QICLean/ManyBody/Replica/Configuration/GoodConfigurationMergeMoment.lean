@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Replica.Configuration.GoodConfigurationMergeTransport
-import QICLean.ManyBody.Replica.Configuration.ComponentMergeMoment
+import QICLean.ManyBody.Replica.Configuration.JointDensity
 import QICLean.ManyBody.Replica.Configuration.GoodPairMarginal
 import QICLean.Representation.TensorPower.PairMergeDeficit
 import QICLean.Analysis.TraceInequality.WeightedTraceHolder
