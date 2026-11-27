@@ -15,11 +15,11 @@ Circuit/Party        14
 Entropy              8
 Kraus                9
 ManyBody/Dynamics    2
-ManyBody/Entropy     9
+ManyBody/Entropy     10
 ManyBody/Hamiltonian 2
 ManyBody/Replica     7
 ManyBody/Sites       2
 ManyBody/Subspace    1
-Probability          1
-Representation       3
+Probability          2
+Representation       4
 Spectral             16
