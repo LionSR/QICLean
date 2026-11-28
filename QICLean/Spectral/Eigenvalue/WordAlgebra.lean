@@ -24,11 +24,11 @@ import QICLean.Algebra.Module.Subquotient
 /-!
 # The word algebra of an alphabet
 
-This file introduces the free unital associative algebra `F = ℂ⟨x_i : i ∈ ι⟩` on an alphabet `ι`,
-realized as the monoid algebra of the free monoid on `ι`, so that the words are a basis, together with its
-augmentation ideal `F₊` of polynomials without constant term and the trace characters of its
-finite-dimensional modules (TNLean note on asymmetric compressions, §7.4, eq:p5-free-algebra and
-eq:p5-positive-ideal).
+This file introduces the free unital associative algebra `F = ℂ⟨x_i : i ∈ ι⟩` on an alphabet
+`ι`, realized as the monoid algebra of the free monoid on `ι`, so that the words are a basis,
+together with its augmentation ideal `F₊` of polynomials without constant term and the trace
+characters of its finite-dimensional modules (TNLean note on asymmetric compressions, §7.4,
+eq:p5-free-algebra and eq:p5-positive-ideal).
 
 A finite-dimensional module `M` over the word algebra is *nilpotent* when the trace of every
 nonempty word on `M` vanishes. Then every word of length at least `dim M` acts as zero;
