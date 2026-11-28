@@ -136,14 +136,22 @@ theorem QuantumInfo.traceNorm_coherence_four_term_le
   let b11 := ((x11 * R_ww * x11ᴴ).trace).re
   have hRvv_psd : R_vv.PosSemidef := hCN_cp.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star v)
   have hRww_psd : R_ww.PosSemidef := hCN_cp.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star w)
-  have ha00_nn : 0 ≤ a00 := (Complex.nonneg_iff.mp ((hRvv_psd.mul_mul_conjTranspose_same x00).trace_nonneg)).1
-  have ha01_nn : 0 ≤ a01 := (Complex.nonneg_iff.mp ((hRvv_psd.mul_mul_conjTranspose_same x01).trace_nonneg)).1
-  have ha10_nn : 0 ≤ a10 := (Complex.nonneg_iff.mp ((hRvv_psd.mul_mul_conjTranspose_same x10).trace_nonneg)).1
-  have ha11_nn : 0 ≤ a11 := (Complex.nonneg_iff.mp ((hRvv_psd.mul_mul_conjTranspose_same x11).trace_nonneg)).1
-  have hb00_nn : 0 ≤ b00 := (Complex.nonneg_iff.mp ((hRww_psd.mul_mul_conjTranspose_same x00).trace_nonneg)).1
-  have hb01_nn : 0 ≤ b01 := (Complex.nonneg_iff.mp ((hRww_psd.mul_mul_conjTranspose_same x01).trace_nonneg)).1
-  have hb10_nn : 0 ≤ b10 := (Complex.nonneg_iff.mp ((hRww_psd.mul_mul_conjTranspose_same x10).trace_nonneg)).1
-  have hb11_nn : 0 ≤ b11 := (Complex.nonneg_iff.mp ((hRww_psd.mul_mul_conjTranspose_same x11).trace_nonneg)).1
+  have ha00_nn : 0 ≤ a00 :=
+    (Complex.nonneg_iff.mp ((hRvv_psd.mul_mul_conjTranspose_same x00).trace_nonneg)).1
+  have ha01_nn : 0 ≤ a01 :=
+    (Complex.nonneg_iff.mp ((hRvv_psd.mul_mul_conjTranspose_same x01).trace_nonneg)).1
+  have ha10_nn : 0 ≤ a10 :=
+    (Complex.nonneg_iff.mp ((hRvv_psd.mul_mul_conjTranspose_same x10).trace_nonneg)).1
+  have ha11_nn : 0 ≤ a11 :=
+    (Complex.nonneg_iff.mp ((hRvv_psd.mul_mul_conjTranspose_same x11).trace_nonneg)).1
+  have hb00_nn : 0 ≤ b00 :=
+    (Complex.nonneg_iff.mp ((hRww_psd.mul_mul_conjTranspose_same x00).trace_nonneg)).1
+  have hb01_nn : 0 ≤ b01 :=
+    (Complex.nonneg_iff.mp ((hRww_psd.mul_mul_conjTranspose_same x01).trace_nonneg)).1
+  have hb10_nn : 0 ≤ b10 :=
+    (Complex.nonneg_iff.mp ((hRww_psd.mul_mul_conjTranspose_same x10).trace_nonneg)).1
+  have hb11_nn : 0 ≤ b11 :=
+    (Complex.nonneg_iff.mp ((hRww_psd.mul_mul_conjTranspose_same x11).trace_nonneg)).1
   have hp00_eq : p00 = a00 + b00 := by
     have h1 : (x00 * R_N * x00ᴴ).trace =
         (x00 * R_vv * x00ᴴ).trace + (x00 * R_ww * x00ᴴ).trace +
@@ -153,7 +161,8 @@ theorem QuantumInfo.traceNorm_coherence_four_term_le
       simpa [x00, R_wv, E₀, F₀, hpull] using (hcross 0).2.2.1
     have hcvw : (x00 * R_vw * x00ᴴ).trace = 0 := by
       simpa [x00, R_vw, E₀, F₀, hpull] using (hcross 0).1
-    have hsum : (x00 * R_N * x00ᴴ).trace = (x00 * R_vv * x00ᴴ).trace + (x00 * R_ww * x00ᴴ).trace := by
+    have hsum : (x00 * R_N * x00ᴴ).trace =
+        (x00 * R_vv * x00ᴴ).trace + (x00 * R_ww * x00ᴴ).trace := by
       rw [h1, hcwv, hcvw, add_zero, add_zero]
     exact congrArg Complex.re hsum
   have hp01_eq : p01 = a01 + b01 := by
@@ -165,7 +174,8 @@ theorem QuantumInfo.traceNorm_coherence_four_term_le
       simpa [x01, R_wv, E₀, F₁, hpull] using (hcross 1).2.2.1
     have hcvw : (x01 * R_vw * x01ᴴ).trace = 0 := by
       simpa [x01, R_vw, E₀, F₁, hpull] using (hcross 1).1
-    have hsum : (x01 * R_N * x01ᴴ).trace = (x01 * R_vv * x01ᴴ).trace + (x01 * R_ww * x01ᴴ).trace := by
+    have hsum : (x01 * R_N * x01ᴴ).trace =
+        (x01 * R_vv * x01ᴴ).trace + (x01 * R_ww * x01ᴴ).trace := by
       rw [h1, hcwv, hcvw, add_zero, add_zero]
     exact congrArg Complex.re hsum
   have hp10_eq : p10 = a10 + b10 := by
@@ -177,7 +187,8 @@ theorem QuantumInfo.traceNorm_coherence_four_term_le
       simpa [x10, R_wv, E₁, F₀, hpull] using (hcross 0).2.2.2
     have hcvw : (x10 * R_vw * x10ᴴ).trace = 0 := by
       simpa [x10, R_vw, E₁, F₀, hpull] using (hcross 0).2.1
-    have hsum : (x10 * R_N * x10ᴴ).trace = (x10 * R_vv * x10ᴴ).trace + (x10 * R_ww * x10ᴴ).trace := by
+    have hsum : (x10 * R_N * x10ᴴ).trace =
+        (x10 * R_vv * x10ᴴ).trace + (x10 * R_ww * x10ᴴ).trace := by
       rw [h1, hcwv, hcvw, add_zero, add_zero]
     exact congrArg Complex.re hsum
   have hp11_eq : p11 = a11 + b11 := by
@@ -189,7 +200,8 @@ theorem QuantumInfo.traceNorm_coherence_four_term_le
       simpa [x11, R_wv, E₁, F₁, hpull] using (hcross 1).2.2.2
     have hcvw : (x11 * R_vw * x11ᴴ).trace = 0 := by
       simpa [x11, R_vw, E₁, F₁, hpull] using (hcross 1).2.1
-    have hsum : (x11 * R_N * x11ᴴ).trace = (x11 * R_vv * x11ᴴ).trace + (x11 * R_ww * x11ᴴ).trace := by
+    have hsum : (x11 * R_N * x11ᴴ).trace =
+        (x11 * R_vv * x11ᴴ).trace + (x11 * R_ww * x11ᴴ).trace := by
       rw [h1, hcwv, hcvw, add_zero, add_zero]
     exact congrArg Complex.re hsum
   have ha11_le_a01 : a11 ≤ a01 := by
@@ -374,9 +386,11 @@ theorem QuantumInfo.traceNorm_coherence_pow_four_le_of_smul
   convert mul_le_mul_of_nonneg_left hbase (pow_nonneg (pow_nonneg hc N) 4) using 1
   ring
 
-private theorem trace_sqrt_sandwich {β : Type*} [Fintype β] [DecidableEq β]
+open scoped Classical in
+private theorem trace_sqrt_sandwich {β : Type*} [Fintype β]
     {D : Matrix β β ℂ} (hD : D.PosSemidef) (R : Matrix β β ℂ) :
     (CFC.sqrt D * R * (CFC.sqrt D)ᴴ).trace = (D * R).trace := by
+  classical
   rw [(Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg D)).isHermitian.eq,
     Matrix.trace_mul_cycle, CFC.sqrt_mul_sqrt_self D hD.nonneg]
 /-- Arbitrary PSD-filter version of the sharp coherence bound, for any nonnegative

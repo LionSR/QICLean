@@ -389,10 +389,11 @@ namespace Matrix
 
 /-- The off-diagonal block of a positive block matrix obeys a dimension-free trace bound. -/
 theorem rectangularTraceNorm_le_sqrt_trace_of_fromBlocks_posSemidef
-    {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
+    {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     {A : Matrix m m ℂ} {B : Matrix m n ℂ} {C : Matrix n n ℂ}
     (h : (fromBlocks A B Bᴴ C).PosSemidef) :
     rectangularTraceNorm B ≤ Real.sqrt A.trace.re * Real.sqrt C.trace.re := by
+  classical
   let M := fromBlocks A B Bᴴ C
   let S : Matrix (m ⊕ n) (m ⊕ n) ℂ := CFC.sqrt M
   have hS : Sᴴ = S :=
