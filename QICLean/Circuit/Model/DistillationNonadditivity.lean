@@ -45,15 +45,6 @@ theorem distillableEntanglement_eq_zero_of_partialTransposeFst_posSemidef
   distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable hP hρ htr
     (isFiniteCopyUndistillable_of_partialTransposeFst_posSemidef hppt)
 
-/-- The `Matrix.IsPPT` specialization, whose API uses `Fin` local bases. -/
-theorem distillableEntanglement_eq_zero_of_isPPT
-    {dA dB : ℕ} {P : BipartiteProtocolClass}
-    (hP : ClassLe P IsSeparableTPChannelClosure)
-    {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
-    (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hppt : Matrix.IsPPT ρ) :
-    distillableEntanglement P ρ = 0 :=
-  distillableEntanglement_eq_zero_of_partialTransposeFst_posSemidef hP hρ htr hppt
-
 /-- A positive achievable rate on the tensor product of two zero-rate factors
 violates additivity. The achievable-rate hypothesis must be discharged separately;
 operational single-pair distillability alone is not substituted for it. -/

@@ -456,7 +456,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 
 \begin{theorem}[Zero distillable entanglement of PPT states]
   \label{thm:distillable_entanglement_zero_ppt}
-  \lean{QuantumCircuit.distillableEntanglement_eq_zero_of_partialTransposeFst_posSemidef, QuantumCircuit.distillableEntanglement_eq_zero_of_isPPT}
+  \lean{QuantumCircuit.distillableEntanglement_eq_zero_of_partialTransposeFst_posSemidef}
   \uses{def:is_ppt}
   \leanok
   Let $A, B$ be finite index sets, let $\mathcal{P} \subseteq \overline{\mathrm{SEP}}$ be a bipartite protocol class contained in the pointwise closure of trace-preserving product Kraus channels, and let $\rho \in \C^{(A \times B) \times (A \times B)}$ satisfy $\rho \ge 0$, $\tr(\rho) = 1$, and $\rho^{T_1} \ge 0$ (in particular, when $A = \{0, \ldots, d_A - 1\}$, $B = \{0, \ldots, d_B - 1\}$, and $\rho$ is PPT). Then $E_D^{\mathcal{P}}(\rho) = 0$.
