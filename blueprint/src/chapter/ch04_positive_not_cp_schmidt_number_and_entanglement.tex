@@ -297,3 +297,113 @@ Section~\ref{sec:app_positive_not_cp_witness_choi}.
     would supply an $n$-positive $T\colon\MN{d}\to\MN{d'}$ for which the displayed
     ampliation is not positive semidefinite, contradicting the universal hypothesis.
 \end{proof}
+
+\subsection{Finite-copy distillability, witnesses, and operational LOCC equivalence}
+
+Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finite-copy distillability via partial-transpose witnesses of Schmidt rank at most $2$ on party-major tensor powers $\rho^{\otimes N}$, connect it to bipartite Choi operators, completely PPT-preserving maps, and entanglement witnesses \cite{Cirac2001Entangling, Kraus2002Characterization}, and establish equivalence with operational single-pair distillation across finite-round LOCC, its closure, and separable operations \cite{Dur2000Distillability, Lewenstein2000Primer, Piroli2021LOCC}.
+
+\begin{definition}[Finite-copy distillability]
+  \label{def:finite_copy_distillability}
+  \lean{QuantumInfo.IsNDistillable, QuantumInfo.IsNUndistillable, QuantumInfo.IsFiniteCopyDistillable, QuantumInfo.IsFiniteCopyUndistillable}
+  \leanok
+  A bipartite operator $\rho$ is \emph{$N$-copy distillable} if $N > 0$ and there exists a vector $\psi$ of Schmidt rank at most $2$ across the $N$-copy cut satisfying $\re\bra{\psi}(\rho^{\otimes N})^{T_1}\ket{\psi} < 0$. It is \emph{$N$-copy undistillable} (for any $N \ge 0$) if $\re\bra{\psi}(\rho^{\otimes N})^{T_1}\ket{\psi} \ge 0$ for every vector $\psi$ of Schmidt rank at most $2$. Furthermore, $\rho$ is \emph{finite-copy distillable} if it is $N$-copy distillable for some $N$, and \emph{finite-copy undistillable} if it is $N$-copy undistillable for all $N$.
+\end{definition}
+
+\begin{theorem}[Two-qubit reduction criteria]
+  \label{thm:finite_copy_filter_criterion}
+  \lean{QuantumInfo.isNDistillable_iff_exists_filter_twoQubit_nppt, QuantumInfo.isNDistillable_iff_exists_coisometry_twoQubit_nppt}
+  \uses{def:finite_copy_distillability}
+  \leanok
+  Let $N > 0$. If $\rho$ is Hermitian, then $\rho$ is $N$-copy distillable if and only if there exist rectangular local maps $A, B$ into $\C^2$ such that $((A \otimes B)\rho^{\otimes N}(A \otimes B)^\dagger)^{T_1}$ is not positive semidefinite. If $\rho$ is positive semidefinite, then $\rho$ is $N$-copy distillable if and only if there exist local coisometries $A, B$ into $\C^2$, satisfying $A A^\dagger = B B^\dagger = I_2$, with the same non-positivity property.
+\end{theorem}
+\begin{proof}
+  \leanok
+  A Hermitian matrix fails to be positive semidefinite if and only if it admits a vector with strictly negative real quadratic form. By the local partial-transpose identity $((A \otimes B)\sigma(A \otimes B)^\dagger)^{T_1} = (\overline{A} \otimes B)\sigma^{T_1}(\overline{A} \otimes B)^\dagger$, pulling back a negative quadratic witness from $\C^2 \otimes \C^2$ along $\overline{A}^\dagger \otimes B^\dagger$ yields a witness on $\rho^{\otimes N}$ of Schmidt rank at most $2$. Conversely, any rank-at-most-$2$ witness factors through $\C^2 \otimes \C^2$, constructing general filters $A, B$. When $\rho$ is positive semidefinite, every product vector has nonnegative partial-transpose quadratic form, so any negative witness must have exact Schmidt rank $2$. This forces both $N$-copy local spaces to have dimension at least $2$, and the spectral Schmidt decomposition provides orthonormal local pairs that define the coisometries $A$ and $B$.
+\end{proof}
+
+\begin{theorem}[PPT implies finite-copy undistillability]
+  \label{thm:finite_copy_ppt}
+  \lean{QuantumInfo.isFiniteCopyUndistillable_of_partialTransposeFst_posSemidef}
+  \uses{def:finite_copy_distillability}
+  \leanok
+  If $\rho^{T_1}$ is positive semidefinite, then $\rho$ is finite-copy undistillable.
+\end{theorem}
+\begin{proof}
+  \leanok
+  For $N = 0$, the party-major zero-copy partial transpose has nonnegative quadratic form automatically, and for every $N \ge 1$, partial transposition commutes with party-major tensor powers so $(\rho^{\otimes N})^{T_1} \simeq (\rho^{T_1})^{\otimes N}$ remains positive semidefinite, forcing all real quadratic forms to be nonnegative.
+\end{proof}
+
+\begin{theorem}[Tensor powers of separable operations]
+  \label{thm:finite_copy_tensor_operation}
+  \lean{QuantumInfo.SeparableOperation.map_tensorCopies_bipartiteCopies}
+  \leanok
+  For any finite-index product Kraus map $\mathcal{S}(\sigma) = \sum_i (A_i \otimes B_i)\sigma(A_i \otimes B_i)^\dagger$ without normalization or trace constraints and any $n \ge 0$, its $n$-fold shared-index tensor power acts on party-major copies by $\mathcal{S}^{\otimes n}(\rho^{\otimes n}) = (\mathcal{S}(\rho))^{\otimes n}$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  Expanding matrix entries in the $n$-copy product basis and rearranging finite sums and products identifies the multi-index Kraus expansion of $\mathcal{S}^{\otimes n}(\rho^{\otimes n})$ entrywise with $(\mathcal{S}(\rho))^{\otimes n}$, including the one-term $n = 0$ case.
+\end{proof}
+
+\begin{theorem}[Bell-fraction characterization and two-qubit recurrence]
+  \label{thm:two_qubit_bell_fraction_recurrence}
+  \lean{QuantumInfo.isNDistillable_iff_exists_localFilter_normalized_bellOverlap_gt_half, QuantumInfo.exists_iterate_qubitRecurrence_gt, QuantumInfo.exists_separableOperation_bellFraction_gt_of_isNDistillable}
+  \uses{thm:finite_copy_filter_criterion, thm:finite_copy_tensor_operation}
+  \leanok
+  Let $\rho$ be a positive semidefinite bipartite operator and $N > 0$. Then $\rho$ is $N$-copy distillable if and only if there exist local filters $A, B$ into $\C^2$ such that $\tau = (A \otimes B)\rho^{\otimes N}(A \otimes B)^\dagger$ satisfies $\re\tr(\tau) > 0$ and $\re\tr(\Omega_2 \tau) / \re\tr(\tau) > 1/2$, where $\Omega_2 = \ket{\Omega_2}\bra{\Omega_2}$ is the maximally entangled two-qubit projector. Moreover, under the $12$-element finite isotropic twirl and bilateral even-parity filtering, the isotropic fidelity obeys $g(f) = (f^2 + ((1-f)/3)^2) / (f^2 + 2f(1-f)/3 + 5((1-f)/3)^2)$, whose iterates converge to $1$ for every $f \in (1/2, 1]$, driving the normalized singlet fraction arbitrarily close to $1$ by separable operations.
+\end{theorem}
+\begin{proof}
+  \leanok
+  For a two-qubit operator $\tau$, the identity $\Id - F = 2\ket{\psi^-}\bra{\psi^-}$ links $\re\tr(\Omega_2 \tau) > \re\tr(\tau)/2$ to a negative expectation of $\tau^{T_1}$ on $\ket{\psi^-}$, which is equivalent to non-positivity of $\tau^{T_1}$ after local $\C^2$ filtering. The finite twirl formed by the $4$-element Pauli group and $3$-element tetrahedral subgroup projects any two-qubit state onto the isotropic line, and one bilateral even-parity step maps two copies of an isotropic state of fidelity $f$ to a scalar multiple of the isotropic state of fidelity $g(f)$. For $f \in (1/2, 1)$, the odds ratio $(g(f) - 1/2)/(1 - g(f))$ grows by a factor exceeding $1$, so iteration exceeds every $c < 1$.
+\end{proof}
+
+\begin{theorem}[Bipartite Choi isomorphism for separable and completely PPT-preserving maps]
+  \label{thm:bipartite_choi_cdkl}
+  \lean{QuantumInfo.isSeparableMap_iff_isSeparable_bipartiteChoiFin, QuantumInfo.isSeparableMap_iff_preserves_separable_with_local_ancillas, QuantumInfo.isCompletelyPPTPreserving_iff_posSemidef_and_isPPT_bipartiteChoiFin, QuantumInfo.bellFilterFin_bipartiteTensorFin_bipartiteChoiFin}
+  \leanok
+  Under the party-grouped Choi correspondence $\Phi \mapsto E_\Phi = (\Phi \otimes \Id)(d_A d_B \Omega_{d_A} \boxtimes \Omega_{d_B})$ of \cite{Cirac2001Entangling}:
+  \begin{enumerate}
+    \item $\Phi$ is a separable completely positive map if and only if $E_\Phi$ is separable across the $(A'A) : (B'B)$ cut, which holds if and only if $\Phi \otimes \Id_{A_2 B_2}$ preserves separability for all local ancilla dimensions;
+    \item $\Phi$ is completely PPT-preserving ($\Phi$ and $T_{A'} \circ \Phi \circ T_A$ are both completely positive) if and only if $E_\Phi \ge 0$ and $E_\Phi^{T_{A'A}} \ge 0$;
+    \item local Bell-basis filtering recovers the action of $\Phi$ on any input $X$ from $X \boxtimes E_\Phi$.
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  \leanok
+  Grouping the rectangular Choi matrix by parties identifies rank-one product Kraus terms $L \otimes R$ with product projectors $\ket{\operatorname{vec}(L)}\bra{\operatorname{vec}(L)} \boxtimes \ket{\operatorname{vec}(R)}\bra{\operatorname{vec}(R)}$, yielding equivalence between separable Kraus decompositions and separability of $E_\Phi$, and hence ancilla-assisted separability preservation by evaluating on local maximally entangled ancillas. Conjugating $\Phi$ by partial transposition on Alice's input and output spaces applies partial transposition across Alice's joint factor $A'A$ to $E_\Phi$, so complete positivity of both $\Phi$ and $T_{A'} \circ \Phi \circ T_A$ is equivalent to $E_\Phi \ge 0$ and $E_\Phi^{T_{A'A}} \ge 0$. Direct coordinate expansion verifies the local Bell-filter recovery identity.
+\end{proof}
+
+\begin{theorem}[Distillation witnesses, superactivation, and non-decomposable witnesses]
+  \label{thm:klc_witness_superactivation}
+  \lean{QuantumInfo.klcWitness_posSemidef_iff_isPPT, QuantumInfo.klcWitness_isDecomposableWitness_iff_posSemidef, QuantumInfo.isNDistillable_iff_exists_hasSchmidtRankLE_one_klcWitnessCopies_neg, QuantumInfo.isNActivable_iff_not_isDecomposableWitness_klcWitnessCopies, QuantumInfo.klcWitnessCopies_nonDecomposable_and_exists_ppt_entangled_superactivation}
+  \uses{def:finite_copy_distillability, thm:bipartite_choi_cdkl}
+  \leanok
+  For a bipartite operator $X$ on $\C^{d_A} \otimes \C^{d_B}$, define the Kraus--Lewenstein--Cirac operator $W_X = \Omega_2 \boxtimes X^{T_A}$ on $\C^{2 d_A} \otimes \C^{2 d_B}$ \cite{Kraus2002Characterization}. Then:
+  \begin{enumerate}
+    \item $W_X \ge 0$ if and only if $X$ is PPT, and $W_X$ is a decomposable witness ($W_X = R + Q^{T_A}$ with $R, Q \ge 0$) if and only if $W_X \ge 0$;
+    \item for every $N > 0$ and Hermitian $\rho$, $\rho$ is $N$-copy distillable if and only if $\re\tr(W_{\rho^{\otimes N}} \ket{\psi}\bra{\psi}) < 0$ for some product vector $\psi$;
+    \item for every $N > 0$ and positive semidefinite $\rho$, $\rho$ is $N$-activable by a PPT state $\sigma$ (meaning $\rho^{\otimes N} \boxtimes \sigma$ is $1$-distillable) if and only if $W_{\rho^{\otimes N}}$ is not a decomposable witness;
+    \item consequently, whenever $\rho \ge 0$ has positive trace, is NPPT, and is $N$-copy undistillable, $W_{\rho^{\otimes N}}$ is a non-decomposable entanglement witness and there exists a PPT entangled state $\sigma$ such that $\rho^{\otimes N} \boxtimes \sigma$ is $1$-distillable.
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  \leanok
+  Since $\Omega_2 \ge 0$ is rank one, positivity of $W_X = \Omega_2 \boxtimes X^{T_A}$ is equivalent to positivity of $X^{T_A}$. If $W_X = R + Q^{T_A}$ with $R, Q \ge 0$, then $W_X^{T_A} = \frac{1}{2} F \boxtimes X$ vanishes on every product vector $(e \otimes g) \otimes (e' \otimes f)$ with $\langle e, e' \rangle = 0$; since $R^{T_A}$ is nonnegative on product vectors, $Q$ annihilates these vectors, whose linear span is the whole space, forcing $Q = 0$ and $W_X = R \ge 0$. Trace duality $\tr(\Omega_2^{T_B} \Phi(\rho^{\otimes N})) = \tr(W_{\rho^{\otimes N}} E_\Phi^{T_B})$ translates two-qubit filtering and PPT-assisted activation via Theorem~\ref{thm:bipartite_choi_cdkl} into negative pairing of $W_{\rho^{\otimes N}}$ against separable or PPT Choi operators, while the Hahn--Banach separation theorem characterizes decomposable witnesses as the dual cone of PPT operators.
+\end{proof}
+
+\begin{theorem}[Operational LOCC distillability equivalence and zero-rate obstructions]
+  \label{thm:operational_locc_distillability}
+  \lean{Matrix.rectangularTraceNorm_sub_omegaProj_le_two_sqrt, QuantumCircuit.IsOperationallyDistillable, QuantumCircuit.exists_finiteRoundLOCC_isotropic_gt_of_isNDistillable, QuantumCircuit.isOperationallyDistillable_isBipartiteFiniteRoundLOCC_iff_isFiniteCopyDistillable, QuantumCircuit.isOperationallyDistillable_isBipartiteLOCCClosure_iff_isFiniteCopyDistillable, QuantumCircuit.isOperationallyDistillable_isSeparableTPChannel_iff_isFiniteCopyDistillable, QuantumCircuit.isOperationallyDistillable_isSeparableTPChannelClosure_iff_isFiniteCopyDistillable, QuantumCircuit.distillableEntanglement_isBipartiteLOCCClosure_eq_zero_of_uniformBellOverlapCap, QuantumCircuit.distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable}
+  \uses{def:finite_copy_distillability, thm:two_qubit_bell_fraction_recurrence}
+  \leanok
+  For every bipartite density operator $\rho$ and every protocol class $\mathcal{P}$ lying between finite-round adaptive LOCC ($\mathrm{LOCC}_{\mathbb{N}}$) and the topological closure of trace-preserving separable operations ($\overline{\mathrm{SEP}}$)---in particular for $\mathrm{LOCC}_{\mathbb{N}}$, $\overline{\mathrm{LOCC}}$, $\mathrm{SEP}$, and $\overline{\mathrm{SEP}}$---the following are equivalent:
+  \begin{enumerate}
+    \item $\rho$ is finite-copy distillable;
+    \item $\rho$ is operationally distillable under $\mathcal{P}$, meaning that for every $\varepsilon > 0$ there exists $N > 0$ such that the minimum single-pair distillation trace-norm error $\inf_{\Lambda \in \mathcal{P}} \|\Lambda(\rho^{\otimes N}) - \Omega_2\|_1$ is strictly less than $\varepsilon$;
+    \item for every $c < 1$ there exist $N > 0$ and $\Lambda \in \mathcal{P}$ with $\re\tr(\Omega_2 \Lambda(\rho^{\otimes N})) > c$.
+  \end{enumerate}
+  In particular, every finite-copy undistillable state---and every state whose separable two-qubit outputs have Bell overlap uniformly bounded away from $1$---has zero distillable entanglement $E_D^{\mathcal{P}}(\rho) = 0$ under every $\mathcal{P} \subseteq \overline{\mathrm{SEP}}$, including $\overline{\mathrm{LOCC}}$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  If $\rho$ is $N$-copy distillable, local filtering followed by a two-round adaptive finite-round LOCC realization of the $12$-element isotropic twirl and iterated trace-preserving parity measurements yields a finite-round LOCC protocol whose postselected success branch prepares an isotropic state of fidelity $f > 1 - \delta$ with strictly positive probability $p > 0$. Wrapping this protocol in an adaptive repeat-until-success finite-round LOCC circuit drives the failure probability $(1-p)^R$ arbitrarily close to $0$ without postselection, and the pure-target Fuchs--van de Graaf bound $\|\sigma - \Omega_2\|_1 \le 2\sqrt{1 - \re\tr(\Omega_2 \sigma)}$ translates fidelity arbitrarily close to $1$ into arbitrarily small trace-norm error. Conversely, approximating $\Omega_2$ in trace norm below $1/2$ under $\overline{\mathrm{SEP}}$ guarantees Bell overlap strictly above $1/2$ for an approximating trace-preserving separable operation, at least one product Kraus branch of which achieves Bell overlap exceeding half its trace and therefore witnesses finite-copy distillability by Theorem~\ref{thm:two_qubit_bell_fraction_recurrence}. Finally, if $\rho$ is finite-copy undistillable or satisfies a uniform Bell-overlap cap $c < 1$, passing to limits preserves the single-shot error lower bound across $\overline{\mathrm{SEP}}$, forcing $E_D^{\mathcal{P}}(\rho) = 0$.
+\end{proof}
