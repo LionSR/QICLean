@@ -31,8 +31,8 @@ theorem rectangularTraceNorm_eq_re_trace_sqrt_gram [DecidableEq n] (A : Matrix m
   exact ((posSemidef_conjTranspose_mul_self A).isHermitian.trace_cfc_eq_sum_re
     Real.sqrt).symm
 
-/-- Positive square roots commute with binary Kronecker products. -/
 open Classical in
+/-- Positive square roots commute with binary Kronecker products. -/
 theorem sqrt_kronecker {A : Matrix n n ℂ} {B : Matrix q q ℂ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) :
     CFC.sqrt (A ⊗ₖ B) = CFC.sqrt A ⊗ₖ CFC.sqrt B := by
@@ -80,8 +80,8 @@ theorem PosSemidef.piKronecker [∀ k, Finite (κ k)] {H : (k : ν) → Matrix (
   rw [← hgram]
   exact posSemidef_conjTranspose_mul_self _
 
-/-- Positive square roots commute with arbitrary finite Kronecker products. -/
 open Classical in
+/-- Positive square roots commute with arbitrary finite Kronecker products. -/
 theorem sqrt_piKronecker {H : (k : ν) → Matrix (κ k) (κ k) ℂ}
     (hH : ∀ k, (H k).PosSemidef) :
     CFC.sqrt (piKronecker H) = piKronecker (fun k ↦ CFC.sqrt (H k)) := by
