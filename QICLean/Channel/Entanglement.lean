@@ -8,10 +8,12 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Channel.Entanglement
 
+import QICLean.Channel.Entanglement.BellBasis
 import QICLean.Channel.Entanglement.BellOverlapBound
 import QICLean.Channel.Entanglement.BipartiteChoi
 import QICLean.Channel.Entanglement.BipartiteCopies
 import QICLean.Channel.Entanglement.ChoiCertificate
+import QICLean.Channel.Entanglement.ChoiDistillability
 import QICLean.Channel.Entanglement.CompletelyPPTPreserving
 import QICLean.Channel.Entanglement.DecomposableWitness
 import QICLean.Channel.Entanglement.DistillationNonadditivity

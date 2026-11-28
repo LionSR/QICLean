@@ -10,12 +10,15 @@ Authors: QICLean contributors
 
 import QICLean.Circuit.Model.Approximate
 import QICLean.Circuit.Model.AsymptoticPreparation
+import QICLean.Circuit.Model.BellHashing
 import QICLean.Circuit.Model.BipartiteCircuit
 import QICLean.Circuit.Model.Channel
 import QICLean.Circuit.Model.CleanWorkspace
 import QICLean.Circuit.Model.Conversion
 import QICLean.Circuit.Model.Distillation
 import QICLean.Circuit.Model.DistillationNonadditivity
+import QICLean.Circuit.Model.DistillationRateEquivalence
+import QICLean.Circuit.Model.HashingDistillation
 import QICLean.Circuit.Model.LOCC
 import QICLean.Circuit.Model.LOCCRecurrence
 import QICLean.Circuit.Model.Measurement
