@@ -18,6 +18,7 @@ import QICLean.Channel.Entanglement.CoherenceAmplification
 import QICLean.Channel.Entanglement.CoherenceCopies
 import QICLean.Channel.Entanglement.CompletelyPPTPreserving
 import QICLean.Channel.Entanglement.DecomposableWitness
+import QICLean.Channel.Entanglement.DistillationNonadditivity
 import QICLean.Channel.Entanglement.DistillationWitness
 import QICLean.Channel.Entanglement.EntanglementWitness
 import QICLean.Channel.Entanglement.FiniteCopyDistillability
