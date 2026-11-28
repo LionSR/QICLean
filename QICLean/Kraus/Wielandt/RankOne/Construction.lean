@@ -496,7 +496,8 @@ theorem exists_rankOne_mem_wordSpan_block [NeZero D]
     simpa using wordSpan_top_of_mul data.B hB1 N₀ hN₀pos
   exact ⟨σ₀, τ₀, φ, ψ, μ, ν, D + N₀ + D,
     hφ, hψ, hμ, hν, heigφ, heigψ, by
-      (wordSpan_eq_of_range_eq hr _) ▸ data.rankOne_mem_wordSpan_of_wordSpan_eq_top hBtop⟩
+      rw [← wordSpan_eq_of_range_eq hr]
+      exact data.rankOne_mem_wordSpan_of_wordSpan_eq_top hBtop⟩
 
 end ExtractionFull
 
