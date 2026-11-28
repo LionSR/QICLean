@@ -12,11 +12,14 @@ import QICLean.Channel.Entanglement.BellOverlapBound
 import QICLean.Channel.Entanglement.BipartiteChoi
 import QICLean.Channel.Entanglement.BipartiteCopies
 import QICLean.Channel.Entanglement.ChoiCertificate
+import QICLean.Channel.Entanglement.CoherenceAmplification
+import QICLean.Channel.Entanglement.CoherenceCopies
 import QICLean.Channel.Entanglement.CompletelyPPTPreserving
 import QICLean.Channel.Entanglement.DecomposableWitness
 import QICLean.Channel.Entanglement.DistillationWitness
 import QICLean.Channel.Entanglement.EntanglementWitness
 import QICLean.Channel.Entanglement.FiniteCopyDistillability
+import QICLean.Channel.Entanglement.GeneralCoherence
 import QICLean.Channel.Entanglement.LocalTensorCopies
 import QICLean.Channel.Entanglement.MaxEntangledOverlap
 import QICLean.Channel.Entanglement.PPTIndecomposable
@@ -32,4 +35,5 @@ import QICLean.Channel.Entanglement.SeparableOperation
 import QICLean.Channel.Entanglement.SeparableOperationPreservation
 import QICLean.Channel.Entanglement.SeparableOperationTensor
 import QICLean.Channel.Entanglement.Superactivation
+import QICLean.Channel.Entanglement.TraceNormCoherence
 import QICLean.Channel.Entanglement.TwoQubitDistillability
