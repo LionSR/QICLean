@@ -39,7 +39,8 @@ variable {ι : Type*} [Fintype ι] {D D₁ D₂ : ℕ}
 
 /-- Gauge a tensor by `S`, in MPS notation. -/
 noncomputable def gaugeTensor
-    {ι : Type*} [Fintype ι] {D : ℕ} (S : Matrix (Fin D) (Fin D) ℂ) (A : ι → Matrix (Fin D) (Fin D) ℂ) :
+    {ι : Type*} [Fintype ι] {D : ℕ} (S : Matrix (Fin D) (Fin D) ℂ)
+    (A : ι → Matrix (Fin D) (Fin D) ℂ) :
     ι → Matrix (Fin D) (Fin D) ℂ :=
   Kraus.gaugeFamily S A
 
@@ -52,7 +53,8 @@ noncomputable def gaugeEigenvector
   Kraus.gaugeMixedEigenvector SA SB X
 
 @[simp] lemma gaugeTensor_apply
-    {ι : Type*} [Fintype ι] {D : ℕ} (S : Matrix (Fin D) (Fin D) ℂ) (A : ι → Matrix (Fin D) (Fin D) ℂ)
+    {ι : Type*} [Fintype ι] {D : ℕ} (S : Matrix (Fin D) (Fin D) ℂ)
+    (A : ι → Matrix (Fin D) (Fin D) ℂ)
     (i : ι) :
     gaugeTensor S A i = S⁻¹ * A i * S :=
   rfl
@@ -64,6 +66,7 @@ noncomputable def gaugeEigenvector
     gaugeEigenvector SA SB X = SA⁻¹ * X * (SBᴴ)⁻¹ :=
   rfl
 
+omit [Fintype ι] in
 /-- If `ker X` is invariant under all generators `(B k)ᴴ` and `B` is injective, then `ker X`
 is invariant under every matrix of the source dimension. -/
 theorem ker_all_of_inj {D₁ D₂ : ℕ}
@@ -249,9 +252,10 @@ theorem gaugePhaseEquiv_of_gauged_intertwining [NeZero D]
     _ = μ • (Yinv * B i) := by rw [← hYinvB]
     _ = μ • Yinv * B i := (smul_mul_assoc μ Yinv (B i)).symm
 
+omit [Fintype ι] in
 /-- Generic rectangular dimension comparison: the two intertwining relations force equality of
 dimensions once both gauged tensor families are injective. -/
-theorem dim_eq_of_gauged_intertwining [NeZero D₁] [NeZero D₂]
+theorem dim_eq_of_gauged_intertwining [Finite ι] [NeZero D₁] [NeZero D₂]
     (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)
     (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ)
     (X : Matrix (Fin D₁) (Fin D₂) ℂ) (μ : ℂ)
@@ -260,6 +264,7 @@ theorem dim_eq_of_gauged_intertwining [NeZero D₁] [NeZero D₂]
     (hInter1 : ∀ k : ι, X * (B k)ᴴ = μ • ((A k)ᴴ * X))
     (hInter2 : ∀ k : ι, A k * X = μ • X * B k) :
     D₁ = D₂ := by
+  have : Fintype ι := Fintype.ofFinite ι
   have hker_X : ∀ k : ι, ∀ v, X *ᵥ v = 0 → X *ᵥ ((B k)ᴴ *ᵥ v) = 0 := by
     intro k v hv
     have : X *ᵥ ((B k)ᴴ *ᵥ v) = (X * (B k)ᴴ) *ᵥ v := by

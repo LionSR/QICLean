@@ -27,6 +27,7 @@ noncomputable def diagPart
     ι → Matrix (Fin D) (Fin D) ℂ :=
   fun i => P * K i * P + (1 - P) * K i * (1 - P)
 
+omit [Fintype ι] in
 /-- If each letter satisfies `(1-P) * K i * P = 0`, then every word evaluation satisfies
 `(1-P) * Kraus.evalWord K w * P = 0`.
 
@@ -65,6 +66,7 @@ lemma lowerZero_evalWord (K : ι → Matrix (Fin D) (Fin D) ℂ) (P : Matrix (Fi
         _ = 0 := by
                 simp
 
+omit [Fintype ι] in
 /-- Word evaluation of `diagPart K P` equals the sum of the two diagonal compressions of
 `Kraus.evalWord K w`.
 
@@ -75,12 +77,14 @@ The proof uses:
 * orthogonality relations `P*(1-P)=0` and `(1-P)*P=0` (from idempotence of `P`), and
 * stability of the “lower-left block is zero” condition under word evaluation
   (`lowerZero_evalWord`). -/
-lemma evalWord_diagPart_eq (K : ι → Matrix (Fin D) (Fin D) ℂ) (P : Matrix (Fin D) (Fin D) ℂ)
+lemma evalWord_diagPart_eq [Finite ι] (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (P : Matrix (Fin D) (Fin D) ℂ)
     (hP : IsOrthogonalProjection P)
     (hLower : ∀ i : ι, (1 - P) * K i * P = 0) :
     ∀ w : List (ι),
       Kraus.evalWord (diagPart (ι := ι) (D := D) K P) w =
         P * Kraus.evalWord K w * P + (1 - P) * Kraus.evalWord K w * (1 - P) := by
+  have : Fintype ι := Fintype.ofFinite ι
   classical
   intro w
   induction w with
@@ -259,14 +263,16 @@ namespace Kraus
 
 variable {ι : Type*} [Fintype ι] {D : ℕ}
 
+omit [Fintype ι] in
 /-- If a finite matrix family is block upper triangular with respect to an orthogonal projection,
 replacing each matrix by its diagonal compressions preserves the trace of every evaluated word. -/
-theorem trace_evalWord_diagPart_eq
+theorem trace_evalWord_diagPart_eq [Finite ι]
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (P : Matrix (Fin D) (Fin D) ℂ)
     (hP : IsOrthogonalProjection P)
     (hLower : ∀ i : ι, (1 - P) * K i * P = 0) (w : List (ι)) :
     Matrix.trace (Kraus.evalWord K w) =
       Matrix.trace (Kraus.evalWord (diagPart (ι := ι) (D := D) K P) w) := by
+  have : Fintype ι := Fintype.ofFinite ι
   have hEval : Kraus.evalWord (diagPart (ι := ι) (D := D) K P) w =
       P * Kraus.evalWord K w * P + (1 - P) * Kraus.evalWord K w * (1 - P) :=
     evalWord_diagPart_eq (ι := ι) (D := D) K P hP hLower w

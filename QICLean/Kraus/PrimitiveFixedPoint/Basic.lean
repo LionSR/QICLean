@@ -235,7 +235,8 @@ theorem Matrix.PosDef.inv_trace_smul {D : ℕ} [NeZero D]
 /-- Rescaling a positive-definite primitive fixed point to unit trace preserves the
 complementary fixed-point gap. Only the ray through the fixed point enters the gap
 certificate, so the normalized witness carries the same primitivity data. -/
-theorem Kraus.HasComplementaryFixedPointGap.smul_inv_trace {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
+theorem Kraus.HasComplementaryFixedPointGap.smul_inv_trace
+    {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
     {A : ι → Matrix (Fin D) (Fin D) ℂ} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) :
     Kraus.HasComplementaryFixedPointGap A ((Matrix.trace ρ)⁻¹ • ρ) := by

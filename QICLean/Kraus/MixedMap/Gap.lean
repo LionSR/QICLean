@@ -106,6 +106,7 @@ private lemma isUnit_det_of_self_mul_conjTranspose_scalar [NeZero D]
       _ = 1 := by simp only [smul_smul, inv_mul_cancel₀ hc, one_smul]
   exact Matrix.isUnit_det_of_right_inverse hX_right_inv
 
+omit [Fintype ι] in
 private theorem gaugePhaseEquiv_of_gauged_intertwining
     (A B : ι → Matrix (Fin D) (Fin D) ℂ)
     (SA SB X' : Matrix (Fin D) (Fin D) ℂ) (μ : ℂ)

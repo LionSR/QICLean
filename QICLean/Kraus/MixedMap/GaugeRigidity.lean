@@ -44,6 +44,7 @@ noncomputable def gaugeMixedEigenvector
     (X : Matrix (Fin D₁) (Fin D₂) ℂ) : Matrix (Fin D₁) (Fin D₂) ℂ :=
   SA⁻¹ * X * (SBᴴ)⁻¹
 
+omit [Fintype ι] in
 @[simp]
 theorem gaugeFamily_apply (S : Matrix (Fin D) (Fin D) ℂ)
     (A : ι → Matrix (Fin D) (Fin D) ℂ) (i : ι) :

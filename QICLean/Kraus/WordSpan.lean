@@ -112,7 +112,7 @@ open scoped Matrix
 
 namespace Kraus
 
-variable {ι : Type*} [Fintype ι] {D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-- If the length-\(p-1\) word span contains an invertible matrix, then the
 length-\(p\) word span has dimension at least the one-letter Kraus span.
