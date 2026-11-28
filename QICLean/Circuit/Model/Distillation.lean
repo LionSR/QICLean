@@ -31,8 +31,9 @@ zero-distillation criterion.
   minimal error `minDistillationError` is defined as an infimum in `ENNReal` (so an empty
   protocol class has error `⊤`, never `0`).
 * **LOCC scope:** `IsBipartiteFiniteRoundLOCC` models finite-round, finite-outcome LOCC via
-  `QuantumCircuit.IsFiniteRoundLOCC Bool` (conjugated along `boolConfigEquiv`). No claim
-  about infinite-round LOCC or topological closure is made here.
+  `QuantumCircuit.IsFiniteRoundLOCC Bool` (conjugated along `boolConfigEquiv`), while
+  `ClosureClass`, `IsBipartiteLOCCClosure`, and `IsSeparableTPChannelClosure` form the pointwise
+  topological closures covering limits of finite-round LOCC and separable channels.
 * **Layer discipline:** this module stays in `QICLean.Circuit.Model` with zero `Entropy`
   imports.
 
@@ -41,7 +42,10 @@ zero-distillation criterion.
 * `QuantumCircuit.BipartiteSuperoperator`, `QuantumCircuit.BipartiteProtocolClass`.
 * `QuantumCircuit.ClassLe`, `QuantumCircuit.IsTracePreservingClass`,
   `QuantumCircuit.IsContainedInSeparable`, `QuantumCircuit.IsSeparableTPChannel`,
-  `QuantumCircuit.IsBipartiteFiniteRoundLOCC`.
+  `QuantumCircuit.IsBipartiteFiniteRoundLOCC`, `QuantumCircuit.ClosureClass`,
+  `QuantumCircuit.IsBipartiteLOCCClosure`, `QuantumCircuit.IsSeparableTPChannelClosure`.
+* `QuantumCircuit.IsOperationallyDistillable` — operational single-pair trace-norm distillability
+  under a bipartite protocol class.
 * `QuantumCircuit.minDistillationError` — finite-blocklength `ENNReal` error infimum.
 * `QuantumCircuit.IsAchievableDistillationRate` — achievable operational distillation rate.
 * `QuantumCircuit.distillableEntanglement` — `ENNReal` distillable entanglement `E_D^P(ρ)`.
@@ -144,7 +148,7 @@ theorem IsContainedInSeparable.of_classLe {P Q : BipartiteProtocolClass}
   exact hQ (hPQ hP)
 
 /-- Two-party site-basis family `Bool → Type` assigning `A` to `false` and `B` to `true`. -/
-def bipartiteBasis (A B : Type) : Bool → Type
+abbrev bipartiteBasis (A B : Type) : Bool → Type
   | false => A
   | true => B
 
@@ -184,6 +188,72 @@ theorem classLe_isBipartiteFiniteRoundLOCC_isSeparableTPChannel :
   apply LinearMap.ext
   intro ρ
   exact (hSmap ρ).trans (hΦ ρ).symm
+
+/-- Pointwise (equivalently norm / Choi-space) topological closure of a bipartite protocol
+class `P`: a linear superoperator `Φ` belongs to `ClosureClass P` iff it is the limit of a
+sequence `Ψ m` in `P` on every input matrix `X`. In finite dimensions all Hausdorff vector-space
+topologies on superoperators coincide with pointwise convergence on inputs. -/
+def ClosureClass (P : BipartiteProtocolClass) : BipartiteProtocolClass :=
+  fun {A B Aout Bout _ _ _ _ _ _ _ _} Φ ↦
+    ∃ Ψ : ℕ → BipartiteSuperoperator A B Aout Bout,
+      (∀ m, P (Ψ m)) ∧
+      ∀ X : Matrix (A × B) (A × B) ℂ, Tendsto (fun m ↦ Ψ m X) atTop (𝓝 (Φ X))
+
+/-- Topological closure of finite-round bipartite LOCC (`cl(LOCC)`), covering infinite-round LOCC
+protocols obtained as limits of finite-round LOCC channels. -/
+def IsBipartiteLOCCClosure : BipartiteProtocolClass :=
+  ClosureClass IsBipartiteFiniteRoundLOCC
+
+/-- Topological closure of trace-preserving product-Kraus separable channels (`cl(SEP)`). -/
+def IsSeparableTPChannelClosure : BipartiteProtocolClass :=
+  ClosureClass IsSeparableTPChannel
+
+theorem classLe_closureClass (P : BipartiteProtocolClass) :
+    ClassLe P (ClosureClass P) := by
+  intro A B Aout Bout _ _ _ _ _ _ _ _ Φ hP
+  exact ⟨fun _ ↦ Φ, fun _ ↦ hP, fun _ ↦ tendsto_const_nhds⟩
+
+theorem classLe_closureClass_mono {P Q : BipartiteProtocolClass} (hPQ : ClassLe P Q) :
+    ClassLe (ClosureClass P) (ClosureClass Q) := by
+  intro A B Aout Bout _ _ _ _ _ _ _ _ Φ ⟨Ψ, hP, htend⟩
+  exact ⟨Ψ, fun m ↦ hPQ (hP m), htend⟩
+
+theorem classLe_isBipartiteFiniteRoundLOCC_isBipartiteLOCCClosure :
+    ClassLe IsBipartiteFiniteRoundLOCC IsBipartiteLOCCClosure :=
+  classLe_closureClass IsBipartiteFiniteRoundLOCC
+
+theorem classLe_isBipartiteLOCCClosure_isSeparableTPChannelClosure :
+    ClassLe IsBipartiteLOCCClosure IsSeparableTPChannelClosure :=
+  classLe_closureClass_mono classLe_isBipartiteFiniteRoundLOCC_isSeparableTPChannel
+
+theorem classLe_isSeparableTPChannel_isSeparableTPChannelClosure :
+    ClassLe IsSeparableTPChannel IsSeparableTPChannelClosure :=
+  classLe_closureClass IsSeparableTPChannel
+
+/-- Closure preserves the trace-preserving property of a protocol class. -/
+theorem isTracePreservingClass_closureClass {P : BipartiteProtocolClass}
+    (hP : IsTracePreservingClass P) :
+    IsTracePreservingClass (ClosureClass P) := by
+  intro A B Aout Bout _ _ _ _ _ _ _ _ Φ ⟨Ψ, hPm, htend⟩ X
+  have htr_cont : Continuous (Matrix.trace :
+      Matrix (Aout × Bout) (Aout × Bout) ℂ → ℂ) := by
+    change Continuous fun M : Matrix (Aout × Bout) (Aout × Bout) ℂ ↦ ∑ p, M p p
+    fun_prop
+  have h1 : Tendsto (fun m ↦ (Ψ m X).trace) atTop (𝓝 (Φ X).trace) :=
+    (htr_cont.tendsto _).comp (htend X)
+  have h2 : Tendsto (fun m ↦ (Ψ m X).trace) atTop (𝓝 X.trace) := by
+    simp_rw [fun m ↦ hP (hPm m) X]
+    exact tendsto_const_nhds
+  exact tendsto_nhds_unique h1 h2
+
+theorem isTracePreservingClass_isSeparableTPChannelClosure :
+    IsTracePreservingClass IsSeparableTPChannelClosure :=
+  isTracePreservingClass_closureClass isTracePreservingClass_isSeparableTPChannel
+
+theorem isTracePreservingClass_isBipartiteLOCCClosure :
+    IsTracePreservingClass IsBipartiteLOCCClosure :=
+  isTracePreservingClass_isSeparableTPChannelClosure.of_classLe
+    classLe_isBipartiteLOCCClosure_isSeparableTPChannelClosure
 
 /-! ### Finite-blocklength error, achievable distillation rates, and `E_D^P(ρ)` -/
 
@@ -409,6 +479,27 @@ theorem isAchievableDistillationRate_iff_tendsto_minDistillationError
   ⟨tendsto_minDistillationError_of_achievable,
     isAchievableDistillationRate_of_tendsto_minDistillationError⟩
 
+/-- Operational single-pair distillability (Lewenstein–Bruß–Cirac et al. 2000, Def. 6;
+Dür–Cirac–Lewenstein–Bruß 2000): under protocol class `P`, a bipartite matrix `ρ` is operationally
+distillable if for every positive tolerance there exists a positive copy number `N` whose
+single-pair minimal trace-norm error `minDistillationError P ρ N 1` is strictly below that
+tolerance. -/
+def IsOperationallyDistillable (P : BipartiteProtocolClass)
+    (ρ : Matrix (A × B) (A × B) ℂ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, 0 < N ∧ minDistillationError P ρ N 1 < ENNReal.ofReal ε
+
+theorem minDistillationError_anti {P Q : BipartiteProtocolClass} (hPQ : ClassLe P Q)
+    (ρ : Matrix (A × B) (A × B) ℂ) (n k : ℕ) :
+    minDistillationError Q ρ n k ≤ minDistillationError P ρ n k :=
+  sInf_le_sInf fun _ ⟨Φ, hP, he⟩ ↦ ⟨Φ, hPQ hP, he⟩
+
+theorem IsOperationallyDistillable.mono {P Q : BipartiteProtocolClass} (hPQ : ClassLe P Q)
+    {ρ : Matrix (A × B) (A × B) ℂ} (h : IsOperationallyDistillable P ρ) :
+    IsOperationallyDistillable Q ρ := by
+  intro ε hε
+  obtain ⟨N, hN, hlt⟩ := h ε hε
+  exact ⟨N, hN, (minDistillationError_anti hPQ ρ N 1).trans_lt hlt⟩
+
 end DistillationDefs
 
 /-! ### Uniform Bell-overlap-cap criterion -/
@@ -540,6 +631,114 @@ theorem distillableEntanglement_isBipartiteFiniteRoundLOCC_eq_zero_of_uniformBel
     distillableEntanglement IsBipartiteFiniteRoundLOCC ρ = 0 :=
   distillableEntanglement_eq_zero_of_classLe_isSeparableTPChannel
     classLe_isBipartiteFiniteRoundLOCC_isSeparableTPChannel hρ_tr hc hcap
+
+/-- Continuity of the linear map of any `SeparableOperation` on finite-dimensional matrices. -/
+private theorem continuous_separableOperation_map {A B Aout Bout : Type}
+    [Fintype A] [Fintype B]
+    (S : SeparableOperation A B Aout Bout) :
+    Continuous (S.map : Matrix (A × B) (A × B) ℂ → Matrix (Aout × Bout) (Aout × Bout) ℂ) := by
+  refine continuous_matrix fun p q ↦ ?_
+  have hentry : ∀ X : Matrix (A × B) (A × B) ℂ,
+      S.map X p q = ∑ i : S.Index, ∑ r : A × B, ∑ s : A × B,
+        (S.left i ⊗ₖ S.right i) p r * X r s * (S.left i ⊗ₖ S.right i)ᴴ s q := by
+    intro X
+    simp only [SeparableOperation.map_apply, Matrix.sum_apply, Matrix.mul_apply, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
+  simp_rw [hentry]
+  fun_prop
+
+/-- **Single-shot finite-blocklength obstruction for `IsSeparableTPChannelClosure` (`cl(SEP)`).**
+If `ρ` has trace `1` and satisfies `HasUniformBellOverlapCap ρ c`, then every channel
+`Φ ∈ IsSeparableTPChannelClosure` (in particular every `Φ ∈ IsBipartiteLOCCClosure`) mapping
+`n > 0` copies of `ρ` to `k ≥ 1` qubit pairs satisfies
+`1 - c ≤ ‖Φ(ρ^{⊗ n}) - Φ₂^{⊗ k}‖₁`. -/
+theorem one_sub_le_rectangularTraceNorm_sub_bellPairTarget_of_closure
+    {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    {ρ : Matrix (A × B) (A × B) ℂ} (hρ_tr : ρ.trace = 1) {c : ℝ}
+    (hcap : HasUniformBellOverlapCap ρ c)
+    {n k : ℕ} (hn : 0 < n) (hk : 1 ≤ k)
+    {Φ : BipartiteSuperoperator (Fin n → A) (Fin n → B) (Fin k → Fin 2) (Fin k → Fin 2)}
+    (hΦ : IsSeparableTPChannelClosure Φ) :
+    1 - c ≤ Matrix.rectangularTraceNorm (Φ (bipartiteCopies n ρ) - bellPairTarget k) := by
+  obtain ⟨Ψ, hΨsep, htend⟩ := hΦ
+  let D := keepFirstBellPair hk
+  have htendD : Tendsto (fun m ↦ Matrix.maxEntangledOverlap 2 (D.map (Ψ m (bipartiteCopies n ρ))))
+      atTop (𝓝 (Matrix.maxEntangledOverlap 2 (D.map (Φ (bipartiteCopies n ρ))))) :=
+    ((Matrix.continuous_maxEntangledOverlap 2).comp
+      (continuous_separableOperation_map D)).tendsto _ |>.comp (htend (bipartiteCopies n ρ))
+  have hle_m : ∀ m, Matrix.maxEntangledOverlap 2 (D.map (Ψ m (bipartiteCopies n ρ))) ≤ c := by
+    intro m
+    obtain ⟨S, hSTP, hSmap⟩ := hΨsep m
+    let T := D.comp S
+    have hTmap : T.map (bipartiteCopies n ρ) = D.map (Ψ m (bipartiteCopies n ρ)) := by
+      rw [← hSmap]
+      exact SeparableOperation.map_comp D S (bipartiteCopies n ρ)
+    have hStr : (S.map (bipartiteCopies n ρ)).trace = 1 := by
+      rw [SeparableOperation.map, KrausFamily.trace_map (K := S.toKrausFamily) hSTP,
+        trace_bipartiteCopies_eq_one n hρ_tr]
+    have hTtr : (T.map (bipartiteCopies n ρ)).trace = 1 := by
+      rw [SeparableOperation.map_comp, SeparableOperation.map,
+        KrausFamily.trace_map (K := D.toKrausFamily) (isTP_keepFirstBellPair hk), hStr]
+    have h := hcap n hn T
+    rw [hTtr, Complex.one_re, mul_one, hTmap] at h
+    exact h
+  have hov_le : Matrix.maxEntangledOverlap 2 (D.map (Φ (bipartiteCopies n ρ))) ≤ c :=
+    le_of_tendsto htendD (Eventually.of_forall hle_m)
+  have hov_ge : 1 - Matrix.rectangularTraceNorm (D.map (Φ (bipartiteCopies n ρ)) -
+      Matrix.omegaProj 2) ≤
+      Matrix.maxEntangledOverlap 2 (D.map (Φ (bipartiteCopies n ρ))) :=
+    Matrix.one_sub_rectangularTraceNorm_le_maxEntangledOverlap (d := 2) (by decide) _
+  have hcontract :=
+    rectangularTraceNorm_keepFirstBellPair_sub_omegaProj_le hk (Φ (bipartiteCopies n ρ))
+  linarith
+
+/-- **Zero distillable entanglement for `cl(SEP)` and `cl(LOCC)` under a uniform Bell-overlap cap.**
+If `ρ` has trace `1` and satisfies `HasUniformBellOverlapCap ρ c` with `c < 1`, then
+`distillableEntanglement P ρ = 0` for every protocol class `P` contained in
+`IsSeparableTPChannelClosure` (in particular `IsBipartiteLOCCClosure`, covering infinite-round
+LOCC, and `IsSeparableTPChannelClosure`). -/
+theorem distillableEntanglement_closure_eq_zero_of_uniformBellOverlapCap
+    {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    {P : BipartiteProtocolClass}
+    (hP : ClassLe P IsSeparableTPChannelClosure)
+    {ρ : Matrix (A × B) (A × B) ℂ} (hρ_tr : ρ.trace = 1)
+    {c : ℝ} (hc : c < 1) (hcap : HasUniformBellOverlapCap ρ c) :
+    distillableEntanglement P ρ = 0 := by
+  rw [distillableEntanglement_eq_zero_iff]
+  rintro r hr ⟨Λ, hP_ev, herr⟩
+  have hpos_gap : 0 < 1 - c := sub_pos.mpr hc
+  have hsmall : ∀ᶠ n : ℕ in atTop,
+      Matrix.rectangularTraceNorm
+        (Λ n (bipartiteCopies n ρ) - bellPairTarget (Nat.floor ((r : ℝ) * n))) < 1 - c :=
+    herr.eventually (gt_mem_nhds hpos_gap)
+  have hr_pos : (0 : ℝ) < (r : ℝ) := NNReal.coe_pos.mpr hr
+  have hfloor_ge : ∀ᶠ n : ℕ in atTop, 1 ≤ Nat.floor ((r : ℝ) * n) := by
+    rw [eventually_atTop]
+    refine ⟨Nat.ceil ((r : ℝ)⁻¹) + 1, fun n hn ↦ ?_⟩
+    apply Nat.le_floor
+    have hn1 : (r : ℝ)⁻¹ ≤ (n : ℝ) :=
+      (Nat.le_ceil _).trans (by exact_mod_cast (Nat.le_of_succ_le hn))
+    have hmul : (r : ℝ) * (r : ℝ)⁻¹ ≤ (r : ℝ) * (n : ℝ) :=
+      mul_le_mul_of_nonneg_left hn1 hr_pos.le
+    rw [mul_inv_cancel₀ hr_pos.ne'] at hmul
+    simpa using hmul
+  have hpos_n : ∀ᶠ n : ℕ in atTop, 0 < n := by
+    rw [eventually_atTop]
+    exact ⟨1, fun n hn ↦ hn⟩
+  obtain ⟨n, hPn, hε, hk, hn⟩ := (hP_ev.and (hsmall.and (hfloor_ge.and hpos_n))).exists
+  have hlower :=
+    one_sub_le_rectangularTraceNorm_sub_bellPairTarget_of_closure hρ_tr hcap hn hk (hP hPn)
+  linarith
+
+/-- Specialization of the uniform Bell-overlap-cap criterion to `IsBipartiteLOCCClosure`
+(`cl(LOCC)`, covering infinite-round LOCC). -/
+theorem distillableEntanglement_isBipartiteLOCCClosure_eq_zero_of_uniformBellOverlapCap
+    {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    {ρ : Matrix (A × B) (A × B) ℂ} (hρ_tr : ρ.trace = 1)
+    {c : ℝ} (hc : c < 1) (hcap : HasUniformBellOverlapCap ρ c) :
+    distillableEntanglement IsBipartiteLOCCClosure ρ = 0 :=
+  distillableEntanglement_closure_eq_zero_of_uniformBellOverlapCap
+    classLe_isBipartiteLOCCClosure_isSeparableTPChannelClosure hρ_tr hc hcap
 
 end UniformBellOverlapCap
 

@@ -453,3 +453,103 @@
     nonnegative terms with positive coefficients that equals zero, so
     $w-tu=0$.
 \end{proof}
+
+\begin{theorem}[Positivity from scaled fiber pullbacks]
+    \label{thm:pos_semidef_weight_blocks}
+    \lean{Matrix.posSemidef_of_weightBlocks}
+    \leanok
+    Let $R$ be a partially ordered $*$-ring with translation-invariant addition,
+    let $I$ be a finite index set, let $K$ and $T$ be arbitrary sets, and let
+    $B_t\in R^{J_t\times J_t}$ be a square matrix on an index set $J_t$ for each
+    $t\in T$. Let $M\in R^{I\times I}$ and $\omega\colon I\to K$ satisfy
+    $M_{ij}=0$ whenever $\omega(i)\ne\omega(j)$. Suppose there are a
+    representative map $r\colon K\to T$ and, for each $k\in K$ with fiber
+    $I_k=\{i\in I\mid \omega(i)=k\}$, an index map $f_k\colon I_k\to J_{r(k)}$
+    and a scalar family $s_k\colon I_k\to R$ such that for all $a,b\in I_k$,
+    \begin{align}
+        M_{a,b} & =s_k(a)\,(B_{r(k)})_{f_k(a),\,f_k(b)}\,s_k(b)^*.
+        \notag
+    \end{align}
+    If $B_{r(k)}$ is positive semidefinite for every reached label
+    $k\in\omega(I)$, then $M$ is positive semidefinite. Neither bijectivity of
+    $f_k$ nor invertibility of $s_k(a)$ is required.
+\end{theorem}
+
+\begin{proof}\leanok
+    Restricting $\omega$ to its image $\omega(I)$, the matrix $M$ vanishes
+    outside the fibers $I_k$ and is therefore positive semidefinite if and only
+    if each finite fiber block $M^{(k)}$ on $I_k$ is positive semidefinite. For
+    $k\in\omega(I)$, pulling back $B_{r(k)}$ along $f_k$ gives the matrix
+    $T_k\in R^{I_k\times I_k}$ with $(T_k)_{a,b}=(B_{r(k)})_{f_k(a),\,f_k(b)}$,
+    which remains positive semidefinite. With $D_k=\diag(s_k)$, the entry
+    relation reads $M^{(k)}=D_k T_k D_k^\dagger$, which is positive semidefinite
+    by congruence.
+\end{proof}
+
+\begin{theorem}[Positivity after removing a paired kernel Gram lift]
+    \label{thm:pos_semidef_paired_kernel_lift}
+    \lean{Matrix.posSemidef_of_paired_kernel_lift, Matrix.posSemidef_of_kernel_lift}
+    \leanok
+    Let $I$ and $J$ be finite index sets, let $M\in\C^{I\times I}$ and
+    $U,V\in\C^{I\times J}$, and let $c,t\in\C$ satisfy $c\ne0$ and
+    $\overline{t}=t$. If $V^\dagger U=c\Id_J$, $MU=0$, and
+    $M+tVV^\dagger\ge0$, then $M\ge0$. In particular, when $U=V$, the relations
+    $V^\dagger V=c\Id_J$, $MV=0$, and $M+tVV^\dagger\ge0$ imply $M\ge0$.
+\end{theorem}
+
+\begin{proof}\leanok
+    Set $P=\Id_I-c^{-1}UV^\dagger$. Since $\overline{t}=t$, the matrix
+    $tVV^\dagger$ is Hermitian, so Hermiticity of $M+tVV^\dagger$ implies
+    $M^\dagger=M$. Using $V^\dagger U=c\Id_J$ and $MU=0$ gives
+    $V^\dagger P=V^\dagger-c^{-1}(V^\dagger U)V^\dagger=0$ and
+    $MP=M-c^{-1}(MU)V^\dagger=M$; taking conjugate transposes of $MP=M$ gives
+    $P^\dagger M=M$. Consequently,
+    \begin{align}
+        P^\dagger(M+tVV^\dagger)P & =P^\dagger MP+tP^\dagger V(V^\dagger P)=M,
+        \notag
+    \end{align}
+    so congruence of $M+tVV^\dagger\ge0$ by $P$ yields $M\ge0$. Specializing to
+    $U=V$ gives the orthogonal case.
+\end{proof}
+
+\begin{definition}[Seed-kernel completion]
+    \label{def:seed_kernel_completion}
+    \lean{Matrix.seedComplement, Matrix.completeSeedKernel}
+    \leanok
+    Let $K$ be a field equipped with a ring involution $(\cdot)^*$, and write
+    $(X^\dagger)_{ji}=(X_{ij})^*$ for matrices over $K$. For finite index sets
+    $I,B$, a rectangular matrix $V\in K^{I\times B}$, a scalar $a\in K$, and
+    square matrices $J,Q\in K^{I\times I}$, set
+    \begin{align}
+        C_{V,a} & =a\Id_I-VV^\dagger,
+        \notag \\
+        \widetilde{Q} & =J-(a^{-1})^2\,C_{V,a}(J-Q)C_{V,a}.
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Annihilation and fixed-point properties of seed-kernel completion]
+    \label{thm:seed_kernel_completion}
+    \lean{Matrix.seedComplement_mul, Matrix.sub_completeSeedKernel_mul,
+        Matrix.completeSeedKernel_eq}
+    \leanok
+    \uses{def:seed_kernel_completion}
+    With the notation of Definition~\ref{def:seed_kernel_completion}:
+    \begin{enumerate}
+        \item if $V^\dagger V=a\Id_B$, then $C_{V,a}V=0$ and
+            $(J-\widetilde{Q})V=0$;
+        \item if $a\ne0$, $(J-Q)^\dagger=J-Q$, and $(J-Q)V=0$, then
+            $\widetilde{Q}=Q$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:seed_kernel_completion}
+    If $V^\dagger V=a\Id_B$, then $C_{V,a}V=aV-V(V^\dagger V)=0$, and hence
+    $(J-\widetilde{Q})V=(a^{-1})^2 C_{V,a}(J-Q)(C_{V,a}V)=0$. If $a\ne0$,
+    $(J-Q)^\dagger=J-Q$, and $(J-Q)V=0$, taking conjugate transposes gives
+    $V^\dagger(J-Q)=0$. Therefore $C_{V,a}(J-Q)=a(J-Q)$ and
+    $(J-Q)C_{V,a}=a(J-Q)$, so
+    $(a^{-1})^2 C_{V,a}(J-Q)C_{V,a}=(a^{-1})^2 a^2(J-Q)=J-Q$, whence
+    $\widetilde{Q}=J-(J-Q)=Q$.
+\end{proof}
