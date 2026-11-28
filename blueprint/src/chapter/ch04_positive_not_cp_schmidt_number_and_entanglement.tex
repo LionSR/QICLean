@@ -407,3 +407,51 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
   \leanok
   If $\rho$ is $N$-copy distillable, local filtering followed by a two-round adaptive finite-round LOCC realization of the $12$-element isotropic twirl and iterated trace-preserving parity measurements yields a finite-round LOCC protocol whose postselected success branch prepares an isotropic state of fidelity $f > 1 - \delta$ with strictly positive probability $p > 0$. Wrapping this protocol in an adaptive repeat-until-success finite-round LOCC circuit drives the failure probability $(1-p)^R$ arbitrarily close to $0$ without postselection, and the pure-target Fuchs--van de Graaf bound $\|\sigma - \Omega_2\|_1 \le 2\sqrt{1 - \re\tr(\Omega_2 \sigma)}$ translates fidelity arbitrarily close to $1$ into arbitrarily small trace-norm error. Conversely, approximating $\Omega_2$ in trace norm below $1/2$ under $\overline{\mathrm{SEP}}$ guarantees Bell overlap strictly above $1/2$ for an approximating trace-preserving separable operation, at least one product Kraus branch of which achieves Bell overlap exceeding half its trace and therefore witnesses finite-copy distillability by Theorem~\ref{thm:two_qubit_bell_fraction_recurrence}. Finally, if $\rho$ is finite-copy undistillable or satisfies a uniform Bell-overlap cap $c < 1$, passing to limits preserves the single-shot error lower bound across $\overline{\mathrm{SEP}}$, forcing $E_D^{\mathcal{P}}(\rho) = 0$.
 \end{proof}
+
+\begin{definition}[Choi witness]
+  \label{def:choi_witness}
+  \lean{QuantumInfo.ChoiWitness}
+  \leanok
+  Let $I$ and $O$ be finite index sets, let $J, Q \in \C^{(I \times O) \times (I \times O)}$, and let $u \in \C^I$. Write $Q^{T_1}$ for the first-factor partial transpose on $I \times O$, with entries $(Q^{T_1})_{(i,a),(j,b)} = Q_{(j,a),(i,b)}$, and write $\overline{u} \otimes \Id_O \in \C^{(I \times O) \times O}$ for the operator with entries $(\overline{u} \otimes \Id_O)_{(i,a),b} = \delta_{ab}\overline{u_i}$. The matrix $Q$ is a \emph{Choi witness} for $(J, u)$ when
+  \begin{align}
+    J + Q & \ge 0,
+    \notag \\
+    J - Q & \ge 0,
+    \notag \\
+    Q^{T_1} & \ge 0,
+    \notag \\
+    (J - Q)(\overline{u} \otimes \Id_O) & = 0.
+    \notag
+  \end{align}
+\end{definition}
+
+\begin{theorem}[All-copy Bell-overlap bound from a Choi witness]
+  \label{thm:bell_overlap_choi_witness}
+  \lean{QuantumInfo.bellOverlap_separableOperation_le_of_choiWitness}
+  \uses{def:is_kraus_cp, def:rectangular_choi, def:choi_witness, def:maximally_entangled}
+  \leanok
+  Let $A, B, D, E$ be finite index sets, let $\mathcal{L} \colon \C^{A \times A} \to \C^{D \times D}$ and $\mathcal{M} \colon \C^{B \times B} \to \C^{E \times E}$ be completely positive maps in rectangular Kraus form, and let $\mathcal{C} \colon \C^{(A \times B) \times (A \times B)} \to \C^{(D \times E) \times (D \times E)}$ be a complex-linear map satisfying $\mathcal{C}(X \otimes Y) = \mathcal{L}(X) \otimes \mathcal{M}(Y)$ for all $X, Y$. Suppose $Q$ is a Choi witness for $(J(\mathcal{C}), u)$ at $u \in \C^{A \times B}$, where $J(\mathcal{C})$ is the unnormalized input-first Choi matrix of $\mathcal{C}$ with entries $J(\mathcal{C})_{(i,a),(j,b)} = (\mathcal{C}(E_{ij}))_{ab}$, and let $\rho = c\,\mathcal{C}(\ketbra{u}{u})$ with $c \in \R$ and $c \ge 0$. Then for every $n \in \N$ and every finite shared-index product Kraus operation $\Lambda(\sigma) = \sum_r (K_r \otimes R_r)\sigma(K_r \otimes R_r)^\dagger$ from $n$ party-major copies on $(D^n) \times (E^n)$ to $\C^2 \otimes \C^2$,
+  \begin{align}
+    \re\tr\bigl(\Omega_2\,\Lambda(\rho^{\otimes n})\bigr) & \le \frac{1 + \sqrt{2}}{4}\,\re\tr\bigl(\Lambda(\rho^{\otimes n})\bigr),
+    \notag
+  \end{align}
+  where $\Omega_2 = \ketbra{\Omega_2}{\Omega_2}$ is the maximally entangled two-qubit state.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{def:choi_witness}
+  Applying the inverse of the unnormalized input-first Choi map to $Q$ yields a linear map $\mathcal{S}$ with $J(\mathcal{S}) = Q$. Positivity of $J(\mathcal{C}) \pm Q = J(\mathcal{C} \pm \mathcal{S})$ makes $\mathcal{C} + \mathcal{S}$ and $\mathcal{C} - \mathcal{S}$ completely positive in rectangular Kraus form, while $Q^{T_1} \ge 0$ makes $\mathcal{S}$ completely copositive. Because $J(\mathcal{C} - \mathcal{S}) \ge 0$, the kernel relation $(J(\mathcal{C}) - Q)(\overline{u} \otimes \Id_{D \times E}) = 0$ forces the compression $(\overline{u} \otimes \Id_{D \times E})^\dagger J(\mathcal{C} - \mathcal{S})(\overline{u} \otimes \Id_{D \times E}) = (\mathcal{C} - \mathcal{S})(\ketbra{u}{u})$ to vanish, so $\mathcal{C}(\ketbra{u}{u}) = \mathcal{S}(\ketbra{u}{u})$. On each product Kraus branch $\tau = (K_r \otimes R_r)\rho^{\otimes n}(K_r \otimes R_r)^\dagger$, the $n$-copy reverse-block positivity inequality yields $|\tau_{(0,0),(1,1)}|^4 \le \tau_{(0,0),(0,0)}\tau_{(0,1),(0,1)}\tau_{(1,0),(1,0)}\tau_{(1,1),(1,1)}$, from which weighted arithmetic--geometric mean estimates give $\re\tr(\Omega_2 \tau) \le \frac{1 + \sqrt{2}}{4}\re\tr(\tau)$; summing over $r$ completes the bound.
+\end{proof}
+
+\begin{theorem}[Finite-copy undistillability from a Choi witness]
+  \label{thm:finite_copy_undistillable_choi_witness}
+  \lean{QuantumInfo.finiteCopyUndistillable_of_choiWitness}
+  \uses{def:is_kraus_cp, def:rectangular_choi, def:choi_witness, def:finite_copy_distillability}
+  \leanok
+  Let $A, B, D, E$ be finite index sets, let $\mathcal{L} \colon \C^{A \times A} \to \C^{D \times D}$ and $\mathcal{M} \colon \C^{B \times B} \to \C^{E \times E}$ be completely positive maps in rectangular Kraus form, and let $\mathcal{C} \colon \C^{(A \times B) \times (A \times B)} \to \C^{(D \times E) \times (D \times E)}$ be a complex-linear map satisfying $\mathcal{C}(X \otimes Y) = \mathcal{L}(X) \otimes \mathcal{M}(Y)$ for all $X, Y$. If $Q$ is a Choi witness for $(J(\mathcal{C}), u)$ at $u \in \C^{A \times B}$ and $\rho = c\,\mathcal{C}(\ketbra{u}{u})$ with $c \in \R$, $c \ge 0$, and $\rho \ge 0$, then $\rho$ is finite-copy undistillable.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{thm:bell_overlap_choi_witness, thm:two_qubit_bell_fraction_recurrence}
+  If $\rho$ were $N$-copy distillable for some $N > 0$, Theorem~\ref{thm:two_qubit_bell_fraction_recurrence} would produce $n > 0$ and a finite product Kraus operation $\Lambda$ into $\C^2 \otimes \C^2$ satisfying $\re\tr(\Lambda(\rho^{\otimes n})) > 0$ and $\re\tr(\Omega_2\,\Lambda(\rho^{\otimes n})) / \re\tr(\Lambda(\rho^{\otimes n})) > \frac{1 + \sqrt{2}}{4}$, since $\frac{1 + \sqrt{2}}{4} < 1$. Multiplying by $\re\tr(\Lambda(\rho^{\otimes n}))$ contradicts Theorem~\ref{thm:bell_overlap_choi_witness}.
+\end{proof}
