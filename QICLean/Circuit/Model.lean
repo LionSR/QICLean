@@ -15,6 +15,7 @@ import QICLean.Circuit.Model.Channel
 import QICLean.Circuit.Model.CleanWorkspace
 import QICLean.Circuit.Model.Conversion
 import QICLean.Circuit.Model.Distillation
+import QICLean.Circuit.Model.DistillationNonadditivity
 import QICLean.Circuit.Model.LOCC
 import QICLean.Circuit.Model.LOCCRecurrence
 import QICLean.Circuit.Model.Measurement

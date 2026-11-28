@@ -407,3 +407,78 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
   \leanok
   If $\rho$ is $N$-copy distillable, local filtering followed by a two-round adaptive finite-round LOCC realization of the $12$-element isotropic twirl and iterated trace-preserving parity measurements yields a finite-round LOCC protocol whose postselected success branch prepares an isotropic state of fidelity $f > 1 - \delta$ with strictly positive probability $p > 0$. Wrapping this protocol in an adaptive repeat-until-success finite-round LOCC circuit drives the failure probability $(1-p)^R$ arbitrarily close to $0$ without postselection, and the pure-target Fuchs--van de Graaf bound $\|\sigma - \Omega_2\|_1 \le 2\sqrt{1 - \re\tr(\Omega_2 \sigma)}$ translates fidelity arbitrarily close to $1$ into arbitrarily small trace-norm error. Conversely, approximating $\Omega_2$ in trace norm below $1/2$ under $\overline{\mathrm{SEP}}$ guarantees Bell overlap strictly above $1/2$ for an approximating trace-preserving separable operation, at least one product Kraus branch of which achieves Bell overlap exceeding half its trace and therefore witnesses finite-copy distillability by Theorem~\ref{thm:two_qubit_bell_fraction_recurrence}. Finally, if $\rho$ is finite-copy undistillable or satisfies a uniform Bell-overlap cap $c < 1$, passing to limits preserves the single-shot error lower bound across $\overline{\mathrm{SEP}}$, forcing $E_D^{\mathcal{P}}(\rho) = 0$.
 \end{proof}
+
+\begin{definition}[Orthogonal local-flag embeddings and equally weighted mixture]
+  \label{def:flagged_half_mixture}
+  \lean{QuantumInfo.flagLeft, QuantumInfo.flagRight, QuantumInfo.flaggedHalf, QuantumInfo.flagLeftVec, QuantumInfo.flagRightVec, QuantumInfo.flag01}
+  \leanok
+  Let $A, B, C, D$ be index sets, with disjoint unions $A \sqcup C$ and $B \sqcup D$. For bipartite matrices $\rho \in \C^{(A \times B) \times (A \times B)}$ and $\sigma \in \C^{(C \times D) \times (C \times D)}$, define the orthogonal local-flag sector embeddings $\iota_0(\rho), \iota_1(\sigma) \in \C^{((A \sqcup C) \times (B \sqcup D)) \times ((A \sqcup C) \times (B \sqcup D))}$ by placing $\rho$ in the $(A \times B) \times (A \times B)$ block, placing $\sigma$ in the $(C \times D) \times (C \times D)$ block, and setting all remaining entries to zero, and define their equally weighted mixture
+  \begin{align}
+    \tau(\rho, \sigma) & = \frac{1}{2}\,\iota_0(\rho) + \frac{1}{2}\,\iota_1(\sigma).
+    \notag
+  \end{align}
+  For vectors $v \in \C^{A \times B}$ and $w \in \C^{C \times D}$, let $\iota_0(v), \iota_1(w) \in \C^{(A \sqcup C) \times (B \sqcup D)}$ denote their zero extensions to the $A \times B$ and $C \times D$ sectors. For $(a, c) \in A \times C$, define the two-copy flag-$01$ coordinate map $\eta_{01}(a, c) \in (A \sqcup C)^{\{0,1\}}$ by $\eta_{01}(a, c)(0) = a \in A \subseteq A \sqcup C$ and $\eta_{01}(a, c)(1) = c \in C \subseteq A \sqcup C$.
+\end{definition}
+
+\begin{theorem}[Trace, positivity, and exact two-copy flag-$01$ submatrix extraction]
+  \label{thm:flagged_half_two_copies_extract}
+  \lean{QuantumInfo.trace_flagLeft, QuantumInfo.trace_flagRight, QuantumInfo.trace_flaggedHalf, QuantumInfo.flagLeft_posSemidef, QuantumInfo.flagRight_posSemidef, QuantumInfo.flaggedHalf_posSemidef, QuantumInfo.flag01_injective, QuantumInfo.flaggedHalf_twoCopies_extract01}
+  \uses{def:flagged_half_mixture}
+  \leanok
+  With the notation of Definition~\ref{def:flagged_half_mixture}:
+  \begin{enumerate}
+    \item when $A, B, C, D$ are finite, $\tr(\iota_0(\rho)) = \tr(\rho)$ and $\tr(\iota_1(\sigma)) = \tr(\sigma)$; hence $\tr(\rho) = \tr(\sigma) = 1$ implies $\tr(\tau(\rho, \sigma)) = 1$;
+    \item when $A, B, C, D$ are finite, $\rho \ge 0$ implies $\iota_0(\rho) \ge 0$ and $\sigma \ge 0$ implies $\iota_1(\sigma) \ge 0$; hence $\rho \ge 0$ and $\sigma \ge 0$ imply $\tau(\rho, \sigma) \ge 0$;
+    \item for arbitrary sets $A, C$, the map $\eta_{01} \colon A \times C \to (A \sqcup C)^{\{0,1\}}$ is injective, and for arbitrary sets $A, B, C, D$ and arbitrary matrices $\rho \in \C^{(A \times B) \times (A \times B)}$ and $\sigma \in \C^{(C \times D) \times (C \times D)}$, pulling back the party-major two-copy tensor power $\tau(\rho, \sigma)^{\otimes 2}$ along $\eta_{01} \times \eta_{01}$ yields the exact matrix identity
+    \begin{align}
+      \bigl(\tau(\rho, \sigma)^{\otimes 2}\bigr)_{(\eta_{01}(a,c),\,\eta_{01}(b,d)),\,(\eta_{01}(a',c'),\,\eta_{01}(b',d'))} & = \frac{1}{4}\,(\rho \boxtimes \sigma)_{((a,c),(b,d)),\,((a',c'),(b',d'))},
+      \notag
+    \end{align}
+    where $\rho \boxtimes \sigma$ is the party-grouped tensor product on $(A \times C) \times (B \times D)$.
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{def:flagged_half_mixture}
+  Summing the diagonal entries over $(A \sqcup C) \times (B \sqcup D)$ leaves only the $A \times B$ diagonal entries for $\iota_0(\rho)$ and the $C \times D$ diagonal entries for $\iota_1(\sigma)$, giving the trace identities and $\tr(\tau(\rho, \sigma)) = \frac{1}{2}\tr(\rho) + \frac{1}{2}\tr(\sigma) = 1$. Decomposing $\rho = \sum_i \ketbra{v_i}{v_i}$ and $\sigma = \sum_j \ketbra{w_j}{w_j}$ gives $\iota_0(\rho) = \sum_i \ketbra{\iota_0(v_i)}{\iota_0(v_i)} \ge 0$ and $\iota_1(\sigma) = \sum_j \ketbra{\iota_1(w_j)}{\iota_1(w_j)} \ge 0$, so their convex combination $\tau(\rho, \sigma)$ is positive semidefinite. Evaluating $\eta_{01}(a, c)$ at $0$ and $1$ recovers $a$ and $c$, proving injectivity. In the party-major two-copy product over $\{0,1\}$, index $0$ selects the $A \times B$ sector with weight $1/2$ and index $1$ selects the $C \times D$ sector with weight $1/2$, so the two-copy entry factors as $\bigl(\frac{1}{2}\rho_{(a,b),(a',b')}\bigr)\bigl(\frac{1}{2}\sigma_{(c,d),(c',d')}\bigr) = \frac{1}{4}(\rho \boxtimes \sigma)_{((a,c),(b,d)),\,((a',c'),(b',d'))}$.
+\end{proof}
+
+\begin{theorem}[Positive distillable entanglement via achievable rates]
+  \label{thm:distillable_entanglement_pos_iff}
+  \lean{QuantumCircuit.distillableEntanglement_pos_iff}
+  \leanok
+  Let $A, B$ be finite index sets, $\mathcal{P}$ a bipartite protocol class, and $\rho \in \C^{(A \times B) \times (A \times B)}$. In $[0, \infty]$, one has $0 < E_D^{\mathcal{P}}(\rho)$ if and only if there exists an operationally achievable rate $r \in [0, \infty)$ for $\rho$ under $\mathcal{P}$ with $0 < r$, meaning a sequence of bipartite linear maps $\Lambda_n$ eventually in $\mathcal{P}$ such that $\|\Lambda_n(\rho^{\otimes n}) - \Omega_2^{\otimes \lfloor r n \rfloor}\|_1 \to 0$ as $n \to \infty$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  In $[0, \infty]$, the strict inequality $0 < E_D^{\mathcal{P}}(\rho)$ is equivalent to $E_D^{\mathcal{P}}(\rho) \ne 0$. Because $E_D^{\mathcal{P}}(\rho)$ is defined as the supremum of all operationally achievable rates $r \in [0, \infty)$, it equals $0$ if and only if no rate $r > 0$ is achievable; negating that characterization gives the equivalence.
+\end{proof}
+
+\begin{theorem}[Zero distillable entanglement of PPT states]
+  \label{thm:distillable_entanglement_zero_ppt}
+  \lean{QuantumCircuit.distillableEntanglement_eq_zero_of_partialTransposeFst_posSemidef, QuantumCircuit.distillableEntanglement_eq_zero_of_isPPT}
+  \uses{def:is_ppt}
+  \leanok
+  Let $A, B$ be finite index sets, let $\mathcal{P} \subseteq \overline{\mathrm{SEP}}$ be a bipartite protocol class contained in the pointwise closure of trace-preserving product Kraus channels, and let $\rho \in \C^{(A \times B) \times (A \times B)}$ satisfy $\rho \ge 0$, $\tr(\rho) = 1$, and $\rho^{T_1} \ge 0$ (in particular, when $A = \{0, \ldots, d_A - 1\}$, $B = \{0, \ldots, d_B - 1\}$, and $\rho$ is PPT). Then $E_D^{\mathcal{P}}(\rho) = 0$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{thm:finite_copy_ppt, thm:operational_locc_distillability}
+  By Theorem~\ref{thm:finite_copy_ppt}, $\rho^{T_1} \ge 0$ implies that $\rho$ is finite-copy undistillable. Combining finite-copy undistillability with $\rho \ge 0$, $\tr(\rho) = 1$, and $\mathcal{P} \subseteq \overline{\mathrm{SEP}}$ yields $E_D^{\mathcal{P}}(\rho) = 0$ by Theorem~\ref{thm:operational_locc_distillability}. On $\{0, \ldots, d_A - 1\} \times \{0, \ldots, d_B - 1\}$, the PPT predicate coincides with $\rho^{T_1} \ge 0$.
+\end{proof}
+
+\begin{theorem}[Conditional rate criterion for strict superadditivity of distillable entanglement]
+  \label{thm:distillable_entanglement_strict_superadditivity}
+  \lean{QuantumCircuit.sum_distillableEntanglement_lt_tensor_of_eq_zero_of_achievable}
+  \leanok
+  Let $A, B, C, D$ be finite index sets, $\mathcal{P}$ a bipartite protocol class, $\rho \in \C^{(A \times B) \times (A \times B)}$, and $\sigma \in \C^{(C \times D) \times (C \times D)}$. If $E_D^{\mathcal{P}}(\rho) = 0$, $E_D^{\mathcal{P}}(\sigma) = 0$, and there exists a rate $r \in [0, \infty)$ with $0 < r$ that is operationally achievable for the party-grouped tensor product $\rho \boxtimes \sigma$ under $\mathcal{P}$, then
+  \begin{align}
+    E_D^{\mathcal{P}}(\rho) + E_D^{\mathcal{P}}(\sigma) & < E_D^{\mathcal{P}}(\rho \boxtimes \sigma).
+    \notag
+  \end{align}
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{thm:distillable_entanglement_pos_iff}
+  Substituting $E_D^{\mathcal{P}}(\rho) = E_D^{\mathcal{P}}(\sigma) = 0$ reduces the left-hand side to $0$, and the operationally achievable rate $r > 0$ for $\rho \boxtimes \sigma$ gives $0 < E_D^{\mathcal{P}}(\rho \boxtimes \sigma)$ by Theorem~\ref{thm:distillable_entanglement_pos_iff}.
+\end{proof}
