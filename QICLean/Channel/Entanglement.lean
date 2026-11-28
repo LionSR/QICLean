@@ -16,6 +16,7 @@ import QICLean.Channel.Entanglement.ChoiCertificate
 import QICLean.Channel.Entanglement.ChoiDistillability
 import QICLean.Channel.Entanglement.CompletelyPPTPreserving
 import QICLean.Channel.Entanglement.DecomposableWitness
+import QICLean.Channel.Entanglement.DistillationNonadditivity
 import QICLean.Channel.Entanglement.DistillationWitness
 import QICLean.Channel.Entanglement.EntanglementWitness
 import QICLean.Channel.Entanglement.FiniteCopyDistillability
