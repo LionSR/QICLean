@@ -217,6 +217,40 @@ theorem isNDistillable_iff_exists_separableOperation_trace_omegaProjPT_neg
     exact (not_isPPT_twoQubit_iff_exists_localFilter_trace_omegaProjPT_neg hτ_herm).mpr
       ⟨1, 1, by simpa [Matrix.one_kronecker_one] using hi⟩
 
+/-- A single-copy product-Kraus separable operation preserves `N`-undistillability on
+positive semidefinite bipartite matrices. -/
+theorem SeparableOperation.isNUndistillable_map
+    {A B Aout Bout : Type} [Fintype A] [Fintype B] [Fintype Aout] [Fintype Bout]
+    (S : SeparableOperation A B Aout Bout)
+    {ρ : Matrix (A × B) (A × B) ℂ} (hρ : ρ.PosSemidef)
+    {N : ℕ} (hu : IsNUndistillable N ρ) :
+    IsNUndistillable N (S.map ρ) := by
+  rw [isNUndistillable_iff_not_isNDistillable] at hu ⊢
+  intro hdist
+  have hN := hdist.1
+  have hSρ : (S.map ρ).PosSemidef := by
+    rw [SeparableOperation.map_apply]
+    exact Matrix.posSemidef_sum Finset.univ fun i _ =>
+      hρ.mul_mul_conjTranspose_same (S.left i ⊗ₖ S.right i)
+  obtain ⟨T, hT⟩ :=
+    (isNDistillable_iff_exists_separableOperation_trace_omegaProjPT_neg hN
+      hSρ.isHermitian).mp hdist
+  apply hu
+  apply (isNDistillable_iff_exists_separableOperation_trace_omegaProjPT_neg hN
+    hρ.isHermitian).mpr
+  refine ⟨T.comp (S.tensorCopies N), ?_⟩
+  rwa [SeparableOperation.map_comp, SeparableOperation.map_tensorCopies_bipartiteCopies]
+
+/-- A single-copy product-Kraus separable operation preserves finite-copy undistillability on
+positive semidefinite bipartite matrices. -/
+theorem SeparableOperation.isFiniteCopyUndistillable_map
+    {A B Aout Bout : Type} [Fintype A] [Fintype B] [Fintype Aout] [Fintype Bout]
+    (S : SeparableOperation A B Aout Bout)
+    {ρ : Matrix (A × B) (A × B) ℂ} (hρ : ρ.PosSemidef)
+    (hu : IsFiniteCopyUndistillable ρ) :
+    IsFiniteCopyUndistillable (S.map ρ) :=
+  fun N => S.isNUndistillable_map hρ (hu N)
+
 end KLCLemma5
 
 /-! ## Section 2: `bipartiteCopies` PPT equivalence and the KLC witness `W_X` -/

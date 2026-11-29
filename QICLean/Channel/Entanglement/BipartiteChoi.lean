@@ -121,6 +121,23 @@ theorem partialTransposeFst_bipartiteTensor {A B C D : Type*}
   ext ⟨⟨a, c⟩, ⟨b, d⟩⟩ ⟨⟨a', c'⟩, ⟨b', d'⟩⟩
   rfl
 
+/-- The rectangular operator-Schmidt map of a party-grouped tensor product of Choi matrices
+acts factorwise on Kronecker products. -/
+theorem operatorSchmidtMap_bipartiteTensor {A B C D : Type*}
+    [Fintype A] [Fintype C]
+    (P : Matrix (A × B) (A × B) ℂ) (R : Matrix (C × D) (C × D) ℂ)
+    (X : Matrix A A ℂ) (Y : Matrix C C ℂ) :
+    Matrix.operatorSchmidtMap (bipartiteTensor P R) (X ⊗ₖ Y) =
+      Matrix.operatorSchmidtMap P X ⊗ₖ Matrix.operatorSchmidtMap R Y := by
+  ext ⟨b, d⟩ ⟨b', d'⟩
+  simp only [Matrix.operatorSchmidtMap_entry, Matrix.kroneckerMap_apply,
+    bipartiteTensor_apply, Fintype.sum_prod_type]
+  simp_rw [Finset.sum_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun a' _ =>
+    Finset.sum_congr rfl fun c' _ => by ring
+
 /-- Flattened `Fin`-indexed party-grouped tensor product on `Fin (dA * dC) × Fin (dB * dD)`. -/
 def bipartiteTensorFin {dA dB dC dD : ℕ}
     (O : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
