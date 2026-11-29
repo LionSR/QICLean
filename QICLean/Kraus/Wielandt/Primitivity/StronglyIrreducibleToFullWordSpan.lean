@@ -31,7 +31,7 @@ open Matrix Filter
 
 namespace Kraus
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-! ### Fixed-point projection computation
 
@@ -124,8 +124,8 @@ with `tr(M A_σ) = 0` for every word `σ` vanishes. Setting `B = M†` makes the
 left-hand side of the trace-pairing identity vanish, so `Q_{E^n}(B) = 0`,
 which contradicts positivity unless `M = 0`. -/
 private theorem wordSpan_eq_top_of_tracePairBilin_re_pos
-    [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ)
+    [Fintype ι] [NeZero D]
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ)
     (hpos : ∀ B : Matrix (Fin D) (Fin D) ℂ, B ≠ 0 →
       0 < (tracePairBilin
         (((mapLM K) ^ n : _)) B).re) :
@@ -136,7 +136,7 @@ private theorem wordSpan_eq_top_of_tracePairBilin_re_pos
   set B := Mᴴ with hBdef
   have hBne : B ≠ 0 :=
     fun h => hMne (Matrix.conjTranspose_eq_zero.mp h)
-  have hBvanish : ∀ σ : Fin n → Fin d,
+  have hBvanish : ∀ σ : Fin n → ι,
       Matrix.trace (Bᴴ * Kraus.evalWord K (List.ofFn σ)) = 0 := by
     intro σ
     rw [hBdef, Matrix.conjTranspose_conjTranspose]
@@ -147,7 +147,7 @@ private theorem wordSpan_eq_top_of_tracePairBilin_re_pos
   have hident :=
     sum_normSq_trace_conjTranspose_mul_evalWord K n B
   -- LHS = 0 since all traces vanish
-  have hlhs : (∑ σ : Fin n → Fin d,
+  have hlhs : (∑ σ : Fin n → ι,
       ‖Matrix.trace (Bᴴ * Kraus.evalWord K (List.ofFn σ))‖ ^ 2
         : ℝ) = 0 := by
     apply Finset.sum_eq_zero; intro σ _; simp [hBvanish σ]
@@ -458,8 +458,8 @@ private theorem norm_tracePairBilin_le_sq [NeZero D]
 channel-native form: a trace-preserving finite Kraus family whose map is both
 irreducible and primitive is normal: its word spans are full at every sufficiently large
 length. -/
-theorem isNormal_of_isIrreducibleMap_of_isPrimitive [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
+theorem isNormal_of_isIrreducibleMap_of_isPrimitive [Fintype ι] [NeZero D]
+    (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (hTP : IsTP K)
     (hIrr : IsIrreducibleMap (mapLM K))
     (hPrim : IsPrimitive (mapLM K)) :

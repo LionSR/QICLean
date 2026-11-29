@@ -317,7 +317,7 @@ open scoped Matrix
 
 namespace Matrix
 
-variable {o : Type*} [Fintype o] [DecidableEq o] {n : o → ℕ} {d r : ℕ} {b : o → Fin r}
+variable {o : Type*} [Fintype o] [DecidableEq o] {n : o → ℕ} {ι : Type*} {r : ℕ} {b : o → Fin r}
 
 /-- **The chain count** (proof of blueprint `lem:asym_uniq_long_words`, *Long words in a triangular
 form*). Let `T` be a family of block upper-triangular matrices for an injective labelling `b` of the
@@ -326,9 +326,9 @@ block in every letter, and the word is longer than the distance from the positio
 `y`, then the `(x, y)` entry of the word vanishes: every nondecreasing chain of positions from `x`
 to `y` has an equal step, whose factor is a zero diagonal block. -/
 theorem entry_evalWord_eq_zero_of_blockDiag'_eq_zero (hb : Function.Injective b)
-    {T : Fin d → Matrix (Σ k, Fin (n k)) (Σ k, Fin (n k)) ℂ}
+    {T : ι → Matrix (Σ k, Fin (n k)) (Σ k, Fin (n k)) ℂ}
     (hT : ∀ i, (T i).BlockTriangular fun x => b x.1) :
-    ∀ (w : List (Fin d)) (x y : Σ k, Fin (n k)),
+    ∀ (w : List ι) (x y : Σ k, Fin (n k)),
       (∀ k, b x.1 ≤ b k → b k ≤ b y.1 → ∀ i, (T i).blockDiag' k = 0) →
       (b y.1 : ℕ) < (b x.1 : ℕ) + w.length → Kraus.evalWord T w x y = 0 := by
   intro w

@@ -55,7 +55,7 @@ section StrictGrowthReduction
 
 open Matrix Module Wielandt
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-! ### Part 1: Combinatorial strict-growth-to-ceiling -/
 
@@ -109,7 +109,7 @@ This reduces the unconditional sharp D²-D+1 Lemma 2(b) to a single hypothesis
 about strict dimensional growth of the one-sided rectangular span. -/
 theorem rectSpan_nilpIndex_eq_range_of_strict_growth
     [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
     (hStrict : ∀ n,
       finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K n) <
         D * ((K i₀) ^ D).rank →
@@ -162,7 +162,7 @@ This is the rectangular span step that combines:
 -/
 theorem wielandt_unconditional_sharp_of_strict_growth
     [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
     (hNotInv : ¬ IsUnit (toLin' (K i₀)))
     {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)
     (heig : K i₀ *ᵥ φ = μ • φ)
@@ -194,7 +194,7 @@ through the `K i₀` direction modulo `ker(mulLeft P)`. If a later application e
 eventual fullness of the rectangular span, this invariance cannot persist below the ceiling
 `D · D'`. -/
 theorem rectSpan_leftStep_image_eq_of_finrank_eq
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d) (n : ℕ)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) (n : ℕ)
     (hfin : finrank ℂ (rectSpan ((K i₀) ^ D) K n) =
             finrank ℂ (rectSpan ((K i₀) ^ D) K (n + 1))) :
     ∀ Y ∈ rectSpan ((K i₀) ^ D) K (n + 1),
@@ -211,7 +211,7 @@ theorem rectSpan_leftStep_image_eq_of_finrank_eq
 When finrank stabilizes, rectSpan P K (n+1) = image of (K i₀) · on rectSpan P K n
 (as submodules). This is the set-level equality version of the surjectivity. -/
 theorem rectSpan_eq_mulLeft_image_of_finrank_eq
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d) (n : ℕ)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) (n : ℕ)
     (hfin : finrank ℂ (rectSpan ((K i₀) ^ D) K n) =
             finrank ℂ (rectSpan ((K i₀) ^ D) K (n + 1))) :
     rectSpan ((K i₀) ^ D) K (n + 1) =
@@ -237,7 +237,7 @@ These use the nilpIndex growth lemmas from Section 8f½. -/
 /-- **NilpIndex version of structural invariance**: when finrank stabilizes
 at the nilpIndex power, `rectSpan P K (n+1) = (K i₀) · rectSpan P K n`. -/
 theorem rectSpan_nilpIndex_eq_mulLeft_image_of_finrank_eq
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d) (n : ℕ)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) (n : ℕ)
     (hfin : finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K n) =
             finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K (n + 1))) :
     rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K (n + 1) =
@@ -307,12 +307,12 @@ section ExactPropagation
 
 open Module Matrix Wielandt
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-! ### Part 1: One-letter words -/
 
 /-- For a one-letter word \(\sigma\), its evaluation is \(K^{\sigma}=K_{\sigma(0)}\). -/
-private lemma evalWord_ofFn_one (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (σ : Fin 1 → Fin d) :
+private lemma evalWord_ofFn_one (K : ι → Matrix (Fin D) (Fin D) ℂ) (σ : Fin 1 → ι) :
     Kraus.evalWord K (List.ofFn σ) = K (σ 0) := by
   have h : List.ofFn σ = [σ 0] := by
     apply List.ext_getElem <;> simp
@@ -320,7 +320,7 @@ private lemma evalWord_ofFn_one (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (σ :
   simp [Kraus.evalWord]
 
 /-- Each generator `K j` lies in `wordSpan K 1`. -/
-private lemma gen_mem_wordSpan_one (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (j : Fin d) :
+private lemma gen_mem_wordSpan_one (K : ι → Matrix (Fin D) (Fin D) ℂ) (j : ι) :
     K j ∈ wordSpan K 1 :=
   Submodule.subset_span ⟨fun _ => j, evalWord_ofFn_one K (fun _ => j)⟩
 
@@ -332,9 +332,9 @@ over generators `j` of `map(mulRight(K j))(rectSpan P K n)`.
 This follows from `wordSpan K (n+1) = wordSpan K n * wordSpan K 1` and the
 fact that `mulLeft P` commutes with `mulRight(K j)` (matrix associativity). -/
 theorem rectSpan_succ_eq_iSup_mulRight
-    (P : Matrix (Fin D) (Fin D) ℂ) (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+    (P : Matrix (Fin D) (Fin D) ℂ) (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     rectSpan P K (n + 1) =
-      ⨆ j : Fin d,
+      ⨆ j : ι,
         Submodule.map (LinearMap.mulRight ℂ (K j)) (rectSpan P K n) := by
   apply le_antisymm
   · -- ≤: generators of rectSpan P K (n+1) decompose via right-multiplication
@@ -368,7 +368,7 @@ theorem rectSpan_succ_eq_iSup_mulRight
 /-- **Structural permanence**: if `finrank(R_n) = finrank(R_{n+1})` then
 `R_{n+2} = (K i₀) · R_{n+1}`. -/
 theorem rectSpan_nilpIndex_succ2_eq_mulLeft_of_finrank_eq
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d) (n : ℕ)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) (n : ℕ)
     (hfin : finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K n) =
             finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K (n + 1))) :
     rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K (n + 2) =
@@ -384,7 +384,7 @@ theorem rectSpan_nilpIndex_succ2_eq_mulLeft_of_finrank_eq
   have hexp2 := rectSpan_succ_eq_iSup_mulRight P K (n + 1)
   have hexp1 := rectSpan_succ_eq_iSup_mulRight P K n
   rw [hstab] at hexp2
-  have hmap_comm (j : Fin d) :
+  have hmap_comm (j : ι) :
       Submodule.map (LinearMap.mulRight ℂ (K j))
         (Submodule.map (LinearMap.mulLeft ℂ (K i₀)) (rectSpan P K n)) =
       Submodule.map (LinearMap.mulLeft ℂ (K i₀))
@@ -401,7 +401,7 @@ theorem rectSpan_nilpIndex_succ2_eq_mulLeft_of_finrank_eq
 /-- **Finrank chain**: once finrank stabilizes at level n, consecutive equality
 `finrank(R_m) = finrank(R_{m+1})` holds for all `m ≥ n`. -/
 private theorem rectSpan_nilpIndex_finrank_eq_at
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d) (n : ℕ)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) (n : ℕ)
     (hfin : finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K n) =
             finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K (n + 1)))
     (m : ℕ) (hm : n ≤ m) :
@@ -426,7 +426,7 @@ private theorem rectSpan_nilpIndex_finrank_eq_at
 /-- **Constant finrank**: if `finrank(R_n) = finrank(R_{n+1})` then
 `finrank(R_m) = finrank(R_n)` for all `m ≥ n`. -/
 theorem rectSpan_nilpIndex_finrank_constant'
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d) (n : ℕ)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) (n : ℕ)
     (hfin : finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K n) =
             finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K (n + 1))) :
     ∀ m, n ≤ m →
@@ -447,7 +447,7 @@ theorem rectSpan_nilpIndex_finrank_constant'
 
 /-- Monotonicity of finrank along `Nat.le`. -/
 theorem rectSpan_nilpIndex_finrank_mono_le
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d) {m n : ℕ} (h : m ≤ n) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) {m n : ℕ} (h : m ≤ n) :
     finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K m) ≤
       finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K n) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
@@ -469,11 +469,11 @@ This upgrades the `cumulativeSpan` result to an exact `wordSpan` result at the
 paper level `D² - D + 1`. -/
 
 /-- Left-multiplying by `K i₀` sends `wordSpan K n` into `wordSpan K (n+1)`. -/
-private theorem gen_mul_mem_wordSpan_succ (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d)
+private theorem gen_mul_mem_wordSpan_succ (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
     {M : Matrix (Fin D) (Fin D) ℂ} {n : ℕ} (hM : M ∈ wordSpan K n) :
     (K i₀) * M ∈ wordSpan K (n + 1) := by
   have hA : K i₀ ∈ wordSpan K 1 := by
-    simpa [Kraus.evalWord] using evalWord_mem_wordSpan K ([i₀] : List (Fin d))
+    simpa [Kraus.evalWord] using evalWord_mem_wordSpan K ([i₀] : List ι)
   have hmul : (K i₀) * M ∈ (wordSpan K 1) * (wordSpan K n) :=
     Submodule.mul_mem_mul hA hM
   simpa [Nat.add_comm] using (wordSpan_mul_le K 1 n) hmul
@@ -484,7 +484,7 @@ private theorem gen_mul_mem_wordSpan_succ (K : Fin d → Matrix (Fin D) (Fin D) 
 The proof uses `(K i₀) * vecMulVec φ ψ = μ • vecMulVec φ ψ`, so
 `vecMulVec φ ψ = μ⁻¹ • (...)` lies in `wordSpan K (n+1)`. -/
 theorem vecMulVec_eigenvector_pad_wordSpan
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
     {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)
     (heig : K i₀ *ᵥ φ = μ • φ)
     {ψ : Fin D → ℂ} {n : ℕ}
@@ -504,7 +504,7 @@ theorem vecMulVec_eigenvector_pad_wordSpan
 /-- **Iterated eigenvector padding**: if `vecMulVec φ ψ ∈ wordSpan K n`, then
 `vecMulVec φ ψ ∈ wordSpan K (n + k)` for all `k`. -/
 theorem vecMulVec_eigenvector_pad_wordSpan_add
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
     {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)
     (heig : K i₀ *ᵥ φ = μ • φ)
     {ψ : Fin D → ℂ} {n : ℕ}
@@ -520,7 +520,7 @@ theorem vecMulVec_eigenvector_pad_wordSpan_add
 /-- **Eigenvector padding monotonicity**: if `vecMulVec φ ψ ∈ wordSpan K n` and `n ≤ m`,
 then `vecMulVec φ ψ ∈ wordSpan K m`. -/
 theorem vecMulVec_eigenvector_mem_wordSpan_of_le
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
     {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)
     (heig : K i₀ *ᵥ φ = μ • φ)
     {ψ : Fin D → ℂ} {n m : ℕ} (hnm : n ≤ m)
@@ -552,7 +552,7 @@ open Matrix Module Wielandt
 
 namespace Kraus
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-- Eventual fullness rules out stabilization of the rectangular spans below
 the dimension of the corresponding left-multiplication range.
@@ -560,7 +560,7 @@ the dimension of the corresponding left-multiplication range.
 This is the strict-growth step in Wolf, Lemma 6.3(b), and
 arXiv:0909.5347, Lemma 2(b). -/
 theorem rectSpan_nilpIndex_strict_growth_of_isNormal
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
     (hFull : IsNormal K) (n : ℕ)
     (hlt : finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K n) <
       D * ((K i₀) ^ D).rank) :
@@ -597,7 +597,7 @@ Source: `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines
 1018--1067; arXiv:0909.5347, Lemma 2(b). -/
 theorem vecMulVec_eigenvector_mem_wordSpan_of_isNormal
     [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
     (hFull : IsNormal K)
     (hNotInv : ¬ IsUnit (toLin' (K i₀)))
     {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)

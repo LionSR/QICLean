@@ -233,7 +233,7 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace Matrix
 
-variable {r d s : ℕ} {dim : Fin r → ℕ}
+variable {r d : ℕ} {dim : Fin r → ℕ}
 
 /-- The block row whose sector indexed by `k` is the adjoint of `W k`.
 
@@ -342,9 +342,9 @@ block-row coisometry block diagonal.
 
 This is the identity $U\widetilde M_vU^\dagger=\bigoplus_k B_k^v$ in
 arXiv:1606.00608, Proposition 4.13, lines 1863--1870. -/
-theorem sigmaBlockRow_conjugation
-    (T : Fin s → Matrix (Fin d) (Fin d) ℂ)
-    (B : (k : Fin r) → Fin s → Matrix (Fin (dim k)) (Fin (dim k)) ℂ)
+theorem sigmaBlockRow_conjugation {α : Type*}
+    (T : α → Matrix (Fin d) (Fin d) ℂ)
+    (B : (k : Fin r) → α → Matrix (Fin (dim k)) (Fin (dim k)) ℂ)
     (W : (k : Fin r) → Matrix (Fin d) (Fin (dim k)) ℂ)
     (hiso : ∀ k, (W k)ᴴ * W k = 1)
     (horth : ∀ k l, k ≠ l → (W k)ᴴ * W l = 0)
@@ -378,9 +378,9 @@ block-row coisometry and the corresponding block-diagonal matrix.
 
 This conditional reverse identity follows directly from the assumed literal
 sector decomposition; it is not a separate assertion attributed to the source. -/
-theorem sigmaBlockRow_reconstruction
-    (T : Fin s → Matrix (Fin d) (Fin d) ℂ)
-    (B : (k : Fin r) → Fin s → Matrix (Fin (dim k)) (Fin (dim k)) ℂ)
+theorem sigmaBlockRow_reconstruction {α : Type*}
+    (T : α → Matrix (Fin d) (Fin d) ℂ)
+    (B : (k : Fin r) → α → Matrix (Fin (dim k)) (Fin (dim k)) ℂ)
     (W : (k : Fin r) → Matrix (Fin d) (Fin (dim k)) ℂ)
     (hreconstruct : ∀ v, T v = ∑ k, W k * B k v * (W k)ᴴ) :
     ∀ v, T v =

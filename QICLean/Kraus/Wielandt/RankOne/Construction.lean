@@ -35,25 +35,25 @@ section Construction
 
 namespace Kraus
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-- The pointwise transpose of a finite matrix family. -/
 noncomputable abbrev transposeFamily
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) :
-    Fin d → Matrix (Fin D) (Fin D) ℂ :=
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) :
+    ι → Matrix (Fin D) (Fin D) ℂ :=
   fun i ↦ (K i)ᵀ
 
 /-- Full fixed-length word span is preserved by pointwise transposition. -/
 theorem wordSpan_transposeFamily_eq_top_of_wordSpan_eq_top
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
     (h : wordSpan K N = ⊤) :
     wordSpan (transposeFamily K) N = ⊤ := by
   classical
   unfold wordSpan at h ⊢
   have hrange :
-      Set.range (fun σ : Fin N → Fin d =>
+      Set.range (fun σ : Fin N → ι =>
         Kraus.evalWord (transposeFamily K) (List.ofFn σ)) =
-        Set.range (fun σ : Fin N → Fin d =>
+        Set.range (fun σ : Fin N → ι =>
           (Kraus.evalWord K (List.ofFn σ))ᵀ) := by
     ext M
     constructor
@@ -75,28 +75,28 @@ theorem wordSpan_transposeFamily_eq_top_of_wordSpan_eq_top
       Submodule.map
           (e : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
           (Submodule.span ℂ
-            (Set.range fun σ : Fin N → Fin d => Kraus.evalWord K (List.ofFn σ))) =
+            (Set.range fun σ : Fin N → ι => Kraus.evalWord K (List.ofFn σ))) =
         Submodule.span ℂ
-          (Set.range fun σ : Fin N → Fin d =>
+          (Set.range fun σ : Fin N → ι =>
             (Kraus.evalWord K (List.ofFn σ))ᵀ) := by
     rw [Submodule.map_span]
     have hrange' :
         (fun M : Matrix (Fin D) (Fin D) ℂ => Mᵀ) ''
-            Set.range (fun σ : Fin N → Fin d => Kraus.evalWord K (List.ofFn σ)) =
-          Set.range fun σ : Fin N → Fin d =>
+            Set.range (fun σ : Fin N → ι => Kraus.evalWord K (List.ofFn σ)) =
+          Set.range fun σ : Fin N → ι =>
             (Kraus.evalWord K (List.ofFn σ))ᵀ := by
       simpa [Function.comp_def] using
         (Set.range_comp (fun M : Matrix (Fin D) (Fin D) ℂ => Mᵀ)
-          (fun σ : Fin N → Fin d => Kraus.evalWord K (List.ofFn σ))).symm
+          (fun σ : Fin N → ι => Kraus.evalWord K (List.ofFn σ))).symm
     simp [e, hrange']
   calc
     Submodule.span ℂ
-        (Set.range fun σ : Fin N → Fin d =>
+        (Set.range fun σ : Fin N → ι =>
           (Kraus.evalWord K (List.ofFn σ))ᵀ) =
         Submodule.map
           (e : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
           (Submodule.span ℂ
-            (Set.range fun σ : Fin N → Fin d => Kraus.evalWord K (List.ofFn σ))) := by
+            (Set.range fun σ : Fin N → ι => Kraus.evalWord K (List.ofFn σ))) := by
       symm
       exact hmap
     _ = Submodule.map
@@ -107,7 +107,7 @@ theorem wordSpan_transposeFamily_eq_top_of_wordSpan_eq_top
 
 /-- Full cumulative word span is preserved by pointwise transposition. -/
 theorem cumulativeSpan_transposeFamily_eq_top_of_cumulativeSpan_eq_top
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
     (h : cumulativeSpan K N = ⊤) :
     cumulativeSpan (transposeFamily K) N = ⊤ := by
   let e : Matrix (Fin D) (Fin D) ℂ ≃ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
@@ -121,8 +121,8 @@ theorem cumulativeSpan_transposeFamily_eq_top_of_cumulativeSpan_eq_top
     rw [Submodule.map_span]
     have hset :
         (fun M : Matrix (Fin D) (Fin D) ℂ => Mᵀ) ''
-            {M | ∃ w : List (Fin d), w.length ≤ N ∧ M = Kraus.evalWord K w} =
-          {M | ∃ w : List (Fin d), w.length ≤ N ∧
+            {M | ∃ w : List ι, w.length ≤ N ∧ M = Kraus.evalWord K w} =
+          {M | ∃ w : List ι, w.length ≤ N ∧
             M = Kraus.evalWord (transposeFamily K) w} := by
       ext M
       constructor
@@ -157,14 +157,14 @@ noncomputable def vecMulLinearMap (ψ : Fin D → ℂ) :
 
 /-- The span of row vectors obtained by right multiplication with words of length `n`. -/
 noncomputable def rowSpreadSpan
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (ψ : Fin D → ℂ) (n : ℕ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (ψ : Fin D → ℂ) (n : ℕ) :
     Submodule ℂ (Fin D → ℂ) :=
-  Submodule.span ℂ (Set.range fun σ : Fin n → Fin d =>
+  Submodule.span ℂ (Set.range fun σ : Fin n → ι =>
     Matrix.vecMul ψ (Kraus.evalWord K (List.ofFn σ)))
 
 private theorem vecMul_evalWord_ofFn_eq_evalWord_transposeFamily_mulVec
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (ψ : Fin D → ℂ)
-    {n : ℕ} (σ : Fin n → Fin d) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (ψ : Fin D → ℂ)
+    {n : ℕ} (σ : Fin n → ι) :
     Matrix.vecMul ψ (Kraus.evalWord K (List.ofFn σ)) =
       Kraus.evalWord (transposeFamily K) (List.ofFn (σ ∘ Fin.rev)) *ᵥ ψ := by
   calc
@@ -179,7 +179,7 @@ private theorem vecMul_evalWord_ofFn_eq_evalWord_transposeFamily_mulVec
 
 /-- Row spreading is vector spreading for the pointwise-transposed family. -/
 theorem rowSpreadSpan_eq_vectorSpreadSpan_transpose
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (ψ : Fin D → ℂ) (n : ℕ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (ψ : Fin D → ℂ) (n : ℕ) :
     rowSpreadSpan K ψ n = vectorSpreadSpan (transposeFamily K) ψ n := by
   classical
   unfold rowSpreadSpan vectorSpreadSpan
@@ -204,25 +204,25 @@ theorem rowSpreadSpan_eq_vectorSpreadSpan_transpose
 
 /-- Mapping `wordSpan` along `M ↦ ψ ᵥ* M` yields `rowSpreadSpan`. -/
 theorem map_wordSpan_eq_rowSpreadSpan
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (ψ : Fin D → ℂ) (n : ℕ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (ψ : Fin D → ℂ) (n : ℕ) :
     Submodule.map (vecMulLinearMap (D := D) ψ) (wordSpan K n) =
       rowSpreadSpan K ψ n := by
   classical
   unfold vecMulLinearMap wordSpan rowSpreadSpan
   rw [Submodule.map_span]
   have hrange :
-      (Set.range fun σ : Fin n → Fin d =>
+      (Set.range fun σ : Fin n → ι =>
         Matrix.vecMul ψ (Kraus.evalWord K (List.ofFn σ))) =
         (fun M : Matrix (Fin D) (Fin D) ℂ => Matrix.vecMul ψ M) ''
-          (Set.range fun σ : Fin n → Fin d => Kraus.evalWord K (List.ofFn σ)) := by
+          (Set.range fun σ : Fin n → ι => Kraus.evalWord K (List.ofFn σ)) := by
     simpa [Function.comp_def] using
       (Set.range_comp (fun M : Matrix (Fin D) (Fin D) ℂ => Matrix.vecMul ψ M)
-        (fun σ : Fin n → Fin d => Kraus.evalWord K (List.ofFn σ)))
+        (fun σ : Fin n → ι => Kraus.evalWord K (List.ofFn σ)))
   simp [hrange]
 
 /-- Full row spread realizes every standard basis row by a word-span matrix. -/
 theorem exists_wordSpan_vecMul_eq_pi_single
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (ψ : Fin D → ℂ) {n : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (ψ : Fin D → ℂ) {n : ℕ}
     (hRow : rowSpreadSpan K ψ n = ⊤) (j : Fin D) :
     ∃ M : Matrix (Fin D) (Fin D) ℂ,
       M ∈ wordSpan K n ∧ Matrix.vecMul ψ M = Pi.single j (1 : ℂ) := by
@@ -240,8 +240,8 @@ theorem exists_wordSpan_vecMul_eq_pi_single
 /-- Cumulative spanning and a nonzero transpose eigenvector imply full row spread. -/
 theorem rowSpreadSpan_eq_top_of_cumulativeSpan_eq_top_of_eigenvector_transpose
     [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (ψ : Fin D → ℂ) (hψ : ψ ≠ 0)
-    (i₁ : Fin d) (ν : ℂ) (hν : ν ≠ 0)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (ψ : Fin D → ℂ) (hψ : ψ ≠ 0)
+    (i₁ : ι) (ν : ℂ) (hν : ν ≠ 0)
     (heigψ : (K i₁)ᵀ *ᵥ ψ = ν • ψ)
     {N : ℕ} (hCum : cumulativeSpan K N = ⊤) :
     rowSpreadSpan K ψ (D - 1) = ⊤ := by
@@ -257,7 +257,7 @@ theorem rowSpreadSpan_eq_top_of_cumulativeSpan_eq_top_of_eigenvector_transpose
 
 /-- One rank-one word-span element and full row spread yield the rank-one basis. -/
 theorem vecMulVec_pi_single_mem_wordSpan_of_rankOne
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (φ ψ : Fin D → ℂ) {m k : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (φ ψ : Fin D → ℂ) {m k : ℕ}
     (hRankOne : Matrix.vecMulVec φ ψ ∈ wordSpan K m)
     (hRow : rowSpreadSpan K ψ k = ⊤) :
     ∀ j : Fin D,
@@ -271,7 +271,7 @@ theorem vecMulVec_pi_single_mem_wordSpan_of_rankOne
 
 /-- Vector spread, one rank-one element, and row spread imply full matrix span. -/
 theorem wordSpan_eq_top_of_vectorSpreadSpan_eq_top_of_rankOne
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (φ ψ : Fin D → ℂ) {n m k : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (φ ψ : Fin D → ℂ) {n m k : ℕ}
     (hVec : vectorSpreadSpan K φ n = ⊤)
     (hRankOne : Matrix.vecMulVec φ ψ ∈ wordSpan K m)
     (hRow : rowSpreadSpan K ψ k = ⊤) :
@@ -301,11 +301,11 @@ open Module
 
 namespace Kraus
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-- A power of an evaluated word belongs to the word span at the multiplied length. -/
 theorem evalWord_pow_mem_wordSpan
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (w : List (Fin d)) (k : ℕ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (w : List ι) (k : ℕ) :
     (Kraus.evalWord K w) ^ k ∈ wordSpan K (k * w.length) := by
   classical
   induction k with
@@ -336,14 +336,14 @@ A full exact word span contains a word with nonzero trace. The corresponding wor
 nonzero eigenvalue and a nonzero eigenvector.
 -/
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-- If `wordSpan K N = ⊤` and `[NeZero D]`, some word of length `N` has nonzero trace.
 
 Paper: arXiv:0909.5347, Theorem 1 proof, first paragraph. -/
 theorem exists_nonzero_trace_word_of_wordSpan_eq_top [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N : ℕ} (htop : wordSpan K N = ⊤) :
-    ∃ σ : Fin N → Fin d, (Kraus.evalWord K (List.ofFn σ)).trace ≠ 0 := by
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ} (htop : wordSpan K N = ⊤) :
+    ∃ σ : Fin N → ι, (Kraus.evalWord K (List.ofFn σ)).trace ≠ 0 := by
   by_contra hall
   push Not at hall
   have hI : (1 : Matrix (Fin D) (Fin D) ℂ) ∈ wordSpan K N :=
@@ -364,8 +364,8 @@ and a corresponding nonzero eigenvector.
 
 Paper: arXiv:0909.5347, Theorem 1 proof, first paragraph. -/
 theorem exists_eigenvector_of_wordSpan_eq_top [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N : ℕ} (htop : wordSpan K N = ⊤) :
-    ∃ (σ : Fin N → Fin d) (μ : ℂ) (φ : Fin D → ℂ),
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ} (htop : wordSpan K N = ⊤) :
+    ∃ (σ : Fin N → ι) (μ : ℂ) (φ : Fin D → ℂ),
       μ ≠ 0 ∧ φ ≠ 0 ∧
       Kraus.evalWord K (List.ofFn σ) *ᵥ φ = μ • φ := by
   obtain ⟨σ, hσ⟩ := exists_nonzero_trace_word_of_wordSpan_eq_top K htop
@@ -384,76 +384,63 @@ Wolf, and Cirac, arXiv:0909.5347, Lemma 2(b), for an arbitrary finite family of
 square matrices whose fixed-length word span is full.
 -/
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-- A power of one matrix in a finite family belongs to the corresponding word span. -/
 theorem pow_single_mem_wordSpan
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i : Fin d) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i : ι) :
     (K i) ^ D ∈ wordSpan K D := by
   have heq : K i = Kraus.evalWord K [i] := by simp [Kraus.evalWord]
   have hmem :
       (Kraus.evalWord K [i]) ^ D ∈
-        wordSpan K (D * ([i] : List (Fin d)).length) :=
+        wordSpan K (D * ([i] : List ι).length) :=
     evalWord_pow_mem_wordSpan K [i] D
-  rw [show D * ([i] : List (Fin d)).length = D from by simp] at hmem
+  rw [show D * ([i] : List ι).length = D from by simp] at hmem
   rwa [← heq] at hmem
 
 private structure BlockedTensorRangeData
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (L : ℕ)
-    (σ₀ τ₀ : Fin L → Fin d) (φ ψ : Fin D → ℂ) where
-  B : Fin (Kraus.blockPhysDim d L) → Matrix (Fin D) (Fin D) ℂ
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (L : ℕ)
+    (σ₀ τ₀ : Fin L → ι) (φ ψ : Fin D → ℂ) where
   P : Matrix (Fin D) (Fin D) ℂ
   Q : Matrix (Fin D) (Fin D) ℂ
-  hB : B = Kraus.reindexPhysical (Kraus.decodeBlockEquiv d L) (Kraus.block K L)
-  hP : P ∈ wordSpan B D
-  hQ : Q ∈ wordSpan B D
+  hP : P ∈ wordSpan (Kraus.block K L) D
+  hQ : Q ∈ wordSpan (Kraus.block K L) D
   hφ_range : φ ∈ LinearMap.range (Matrix.toLin' P)
   hψ_range : ψ ∈ LinearMap.range (Q.vecMulLinear)
 
 private noncomputable def blockedTensorRangeData
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (L : ℕ)
-    (σ₀ τ₀ : Fin L → Fin d) (φ ψ : Fin D → ℂ) (μ ν : ℂ)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (L : ℕ)
+    (σ₀ τ₀ : Fin L → ι) (φ ψ : Fin D → ℂ) (μ ν : ℂ)
     (hμ : μ ≠ 0) (hν : ν ≠ 0)
     (heigφ : Kraus.evalWord K (List.ofFn σ₀) *ᵥ φ = μ • φ)
     (heigψ : (Kraus.evalWord K (List.ofFn τ₀))ᵀ *ᵥ ψ = ν • ψ) :
     BlockedTensorRangeData K L σ₀ τ₀ φ ψ := by
-  let B := Kraus.reindexPhysical (Kraus.decodeBlockEquiv d L) (Kraus.block K L)
-  let i₀ : Fin (Kraus.blockPhysDim d L) :=
-    (Kraus.decodeBlockEquiv d L).symm σ₀
-  let i₁ : Fin (Kraus.blockPhysDim d L) :=
-    (Kraus.decodeBlockEquiv d L).symm τ₀
-  have hBi₀ : B i₀ = Kraus.evalWord K (List.ofFn σ₀) := by
-    simp [B, i₀, Kraus.reindexPhysical, Kraus.block_apply]
-  have hBi₁ : B i₁ = Kraus.evalWord K (List.ofFn τ₀) := by
-    simp [B, i₁, Kraus.reindexPhysical, Kraus.block_apply]
   refine
-    { B := B
-      P := (B i₀) ^ D
-      Q := (B i₁) ^ D
-      hB := rfl
-      hP := pow_single_mem_wordSpan B i₀
-      hQ := pow_single_mem_wordSpan B i₁
+    { P := (Kraus.block K L σ₀) ^ D
+      Q := (Kraus.block K L τ₀) ^ D
+      hP := pow_single_mem_wordSpan (Kraus.block K L) σ₀
+      hQ := pow_single_mem_wordSpan (Kraus.block K L) τ₀
       hφ_range := ?_
       hψ_range := ?_ }
-  · simpa [hBi₀] using
+  · simpa [Kraus.block_apply] using
       Matrix.mem_range_toLin'_pow_of_eigenvector
         (M := Kraus.evalWord K (List.ofFn σ₀)) (φ := φ) (μ := μ) hμ heigφ
-  · simpa [hBi₁] using
+  · simpa [Kraus.block_apply] using
       Matrix.mem_range_vecMulLinear_pow_of_transpose_eigenvector
         (M := Kraus.evalWord K (List.ofFn τ₀)) (ψ := ψ) (ν := ν) hν heigψ
 
 private theorem BlockedTensorRangeData.rankOne_mem_wordSpan_of_wordSpan_eq_top
-    {K : Fin d → Matrix (Fin D) (Fin D) ℂ} {L : ℕ}
-    {σ₀ τ₀ : Fin L → Fin d} {φ ψ : Fin D → ℂ}
+    {K : ι → Matrix (Fin D) (Fin D) ℂ} {L : ℕ}
+    {σ₀ τ₀ : Fin L → ι} {φ ψ : Fin D → ℂ}
     (data : BlockedTensorRangeData K L σ₀ τ₀ φ ψ)
-    {N : ℕ} (htop : wordSpan data.B N = ⊤) :
-    Matrix.vecMulVec φ ψ ∈ wordSpan data.B (D + N + D) := by
+    {N : ℕ} (htop : wordSpan (Kraus.block K L) N = ⊤) :
+    Matrix.vecMulVec φ ψ ∈ wordSpan (Kraus.block K L) (D + N + D) := by
   have hrange_le :
       LinearMap.range
           ((LinearMap.mulLeft ℂ data.P).comp (LinearMap.mulRight ℂ data.Q)) ≤
-        wordSpan data.B (D + N + D) := by
-    rw [← biRectSpan_eq_range_of_wordSpan_eq_top data.P data.Q data.B htop]
-    exact biRectSpan_le_wordSpan data.B data.P data.Q data.hP data.hQ
+        wordSpan (Kraus.block K L) (D + N + D) := by
+    rw [← biRectSpan_eq_range_of_wordSpan_eq_top data.P data.Q (Kraus.block K L) htop]
+    exact biRectSpan_le_wordSpan (Kraus.block K L) data.P data.Q data.hP data.hQ
   exact hrange_le (Matrix.vecMulVec_mem_range_mulLeft_mulRight
     data.P data.Q φ ψ data.hφ_range data.hψ_range)
 
@@ -463,9 +450,9 @@ A positive level at which a finite matrix family's word span is full yields
 nonzero right and transpose eigenvectors and a rank-one element in a bounded
 word span of the blocked family. -/
 theorem exists_rankOne_mem_wordSpan_block [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N₀ : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N₀ : ℕ}
     (hN₀ : wordSpan K N₀ = ⊤) (hN₀pos : 0 < N₀) :
-    ∃ (σ₀ τ₀ : Fin N₀ → Fin d)
+    ∃ (σ₀ τ₀ : Fin N₀ → ι)
       (φ ψ : Fin D → ℂ) (μ ν : ℂ) (m_blocked : ℕ),
       φ ≠ 0 ∧ ψ ≠ 0 ∧ μ ≠ 0 ∧ ν ≠ 0 ∧
       Kraus.evalWord K (List.ofFn σ₀) *ᵥ φ = μ • φ ∧
@@ -479,25 +466,21 @@ theorem exists_rankOne_mem_wordSpan_block [NeZero D]
     wordSpan_transposeFamily_eq_top_of_wordSpan_eq_top K hN₀
   obtain ⟨τ₀', ν, ψ, hν, hψ, heigψ'⟩ :=
     exists_eigenvector_of_wordSpan_eq_top (transposeFamily K) hN₀T
-  let τ₀ : Fin N₀ → Fin d := τ₀' ∘ Fin.rev
+  let τ₀ : Fin N₀ → ι := τ₀' ∘ Fin.rev
   have hτ₀_eq : List.ofFn τ₀ = (List.ofFn τ₀').reverse :=
     (List.ofFn_reverse τ₀').symm
   have heigψ : (Kraus.evalWord K (List.ofFn τ₀))ᵀ *ᵥ ψ = ν • ψ := by
     rw [hτ₀_eq, evalWord_transpose K (List.ofFn τ₀').reverse, List.reverse_reverse]
     exact heigψ'
   let data := blockedTensorRangeData K N₀ σ₀ τ₀ φ ψ μ ν hμ hν heigφ heigψ
-  have hr : Set.range data.B = Set.range (Kraus.block K N₀) := by
-    rw [data.hB]
-    exact (Kraus.decodeBlockEquiv d N₀).surjective.range_comp _
-  have hBtop : wordSpan data.B N₀ = ⊤ := by
-    have hB1 : wordSpan data.B 1 = ⊤ := by
-      rw [wordSpan_eq_of_range_eq hr, Kraus.wordSpan_block_one]
+  have hBtop : wordSpan (Kraus.block K N₀) N₀ = ⊤ := by
+    have hB1 : wordSpan (Kraus.block K N₀) 1 = ⊤ := by
+      rw [Kraus.wordSpan_block_one]
       exact hN₀
-    simpa using wordSpan_top_of_mul data.B hB1 N₀ hN₀pos
+    simpa using wordSpan_top_of_mul (Kraus.block K N₀) hB1 N₀ hN₀pos
   exact ⟨σ₀, τ₀, φ, ψ, μ, ν, D + N₀ + D,
-    hφ, hψ, hμ, hν, heigφ, heigψ, by
-      rw [← wordSpan_eq_of_range_eq hr]
-      exact data.rankOne_mem_wordSpan_of_wordSpan_eq_top hBtop⟩
+    hφ, hψ, hμ, hν, heigφ, heigψ,
+    data.rankOne_mem_wordSpan_of_wordSpan_eq_top hBtop⟩
 
 end ExtractionFull
 

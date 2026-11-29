@@ -31,31 +31,31 @@ open scoped Matrix ComplexOrder
 
 namespace Kraus
 
-variable {r D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-- Starting at word length `n`, every nonzero vector has full Kraus-word
 spread. This is the explicit-threshold form of Wolf, Theorem 6.8(2). -/
 def HasFullVectorSpreadFrom
-    (K : Fin r → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) : Prop :=
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) : Prop :=
   ∀ m, n ≤ m → ∀ φ : Fin D → ℂ, φ ≠ 0 → vectorSpreadSpan K φ m = ⊤
 
 /-- Starting at word length `q`, the degree-`m` Kraus words span the full
 matrix algebra. This is Wolf, Theorem 6.8(3). -/
 def HasFullWordSpanFrom
-    (K : Fin r → Matrix (Fin D) (Fin D) ℂ) (q : ℕ) : Prop :=
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (q : ℕ) : Prop :=
   ∀ m, q ≤ m → wordSpan K m = ⊤
 
 /-- Starting at iterate `q`, every Choi matrix of a Kraus-map power is positive
 definite. This is Wolf, Theorem 6.8(4). -/
-def HasPosDefChoiFrom
-    (K : Fin r → Matrix (Fin D) (Fin D) ℂ) (q : ℕ) : Prop :=
+def HasPosDefChoiFrom [Fintype ι]
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (q : ℕ) : Prop :=
   ∀ m, q ≤ m →
     (ChoiJamiolkowski.choiMatrix ((mapLM K) ^ m)).PosDef
 
 /-- Eventual full vector spread is equivalent to Wolf's explicit existence of
 a threshold `n` after which all lengths have full vector spread. -/
 theorem hasEventuallyFullVectorSpread_iff_exists_hasFullVectorSpreadFrom
-    (K : Fin r → Matrix (Fin D) (Fin D) ℂ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) :
     HasEventuallyFullVectorSpread K ↔ ∃ n, HasFullVectorSpreadFrom K n := by
   constructor
   · intro h
@@ -67,7 +67,7 @@ theorem hasEventuallyFullVectorSpread_iff_exists_hasFullVectorSpreadFrom
 explicit existence of a
 threshold `q` after which all word spans are the full matrix algebra. -/
 theorem isNormal_iff_exists_hasFullWordSpanFrom
-    (K : Fin r → Matrix (Fin D) (Fin D) ℂ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) :
     IsNormal K ↔ ∃ q, HasFullWordSpanFrom K q := by
   rw [isNormal_iff_eventually_isNBlkInjective]
   constructor
@@ -78,8 +78,8 @@ theorem isNormal_iff_exists_hasFullWordSpanFrom
 
 /-- Eventual positive definiteness of iterate Choi matrices is equivalent to
 Wolf's explicit existence of a threshold `q` valid at every later iterate. -/
-theorem eventually_choiMatrix_mapLM_pow_posDef_iff_exists_hasPosDefChoiFrom
-    (K : Fin r → Matrix (Fin D) (Fin D) ℂ) :
+theorem eventually_choiMatrix_mapLM_pow_posDef_iff_exists_hasPosDefChoiFrom [Fintype ι]
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) :
     (∀ᶠ m : ℕ in Filter.atTop,
       (ChoiJamiolkowski.choiMatrix ((mapLM K) ^ m)).PosDef) ↔
       ∃ q, HasPosDefChoiFrom K q := by
@@ -93,7 +93,7 @@ theorem eventually_choiMatrix_mapLM_pow_posDef_iff_exists_hasPosDefChoiFrom
 irreducibility and primitivity force the Choi matrices of all sufficiently
 large Kraus-map powers to be positive definite. -/
 theorem eventually_choiMatrix_mapLM_pow_posDef_of_isIrreducibleMap_of_isPrimitive
-    [NeZero D] (K : Fin r → Matrix (Fin D) (Fin D) ℂ)
+    [Fintype ι] [NeZero D] (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (hTP : IsTP K)
     (hIrr : IsIrreducibleMap (mapLM K))
     (hPrim : IsPrimitive (mapLM K)) :
@@ -108,8 +108,8 @@ includes irreducibility because Wolf's definition of "primitive" includes it,
 whereas the project predicate `IsPrimitive` controls only the peripheral
 spectrum. Clauses 2--4 retain Wolf's quantifiers over every `m` beyond a single
 threshold. -/
-theorem wolf_theorem_6_8_tfae [NeZero D]
-    (K : Fin r → Matrix (Fin D) (Fin D) ℂ) (hTP : IsTP K) :
+theorem wolf_theorem_6_8_tfae [Fintype ι] [NeZero D]
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (hTP : IsTP K) :
     List.TFAE [
       IsIrreducibleMap (mapLM K) ∧ IsPrimitive (mapLM K),
       ∃ n, HasFullVectorSpreadFrom K n,
@@ -147,8 +147,8 @@ full-vector-spread threshold `n` satisfies `n ≤ q`.
 
 The displayed minimality clauses make the source's phrase "chosen minimal"
 explicit. -/
-theorem wolf_theorem_6_8_minimal_indices [NeZero D]
-    (K : Fin r → Matrix (Fin D) (Fin D) ℂ) (hTP : IsTP K)
+theorem wolf_theorem_6_8_minimal_indices [Fintype ι] [NeZero D]
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (hTP : IsTP K)
     (hIrr : IsIrreducibleMap (mapLM K)) (hPrim : IsPrimitive (mapLM K)) :
     ∃ n q,
       HasFullVectorSpreadFrom K n ∧

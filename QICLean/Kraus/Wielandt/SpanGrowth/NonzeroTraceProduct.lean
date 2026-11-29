@@ -43,7 +43,7 @@ open scoped Matrix
 
 namespace Kraus
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-! ### The cumulative span reaches ⊤ by step D²
 
@@ -56,7 +56,7 @@ by stabilization, either T_n = ⊤ or the span never reaches ⊤
 /-- Auxiliary: either `cumulativeSpan` stabilizes by step `k`, or
 its dimension has grown by at least `k` compared to step 0. -/
 private theorem cumulativeSpan_dim_growth
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) :
     ∀ k : ℕ,
       (∃ j, j < k ∧
         cumulativeSpan K j = cumulativeSpan K (j + 1)) ∨
@@ -89,7 +89,7 @@ T_{D²−d+1}(K) = M_D(ℂ). We use the coarser bound D² to avoid
 natural number subtraction.
 (arXiv:0909.5347, Lemma 1 proof, paragraphs 1-3) -/
 theorem cumulativeSpan_eq_top_of_wordSpan_eq_top_bound [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
     (hN : wordSpan K N = ⊤) :
     cumulativeSpan K (D ^ 2) = ⊤ := by
   by_contra hne
@@ -128,7 +128,7 @@ T_n must reach ⊤ = M_D(ℂ) by step D².
 Paper: "If E_A is primitive, then T_{D²−d+1}(K) = M_D(ℂ)."
 We use the coarser bound D² instead of D²−d+1. -/
 theorem cumulativeSpan_eq_top [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
     (hN : wordSpan K N = ⊤) :
     cumulativeSpan K (D ^ 2) = ⊤ :=
   cumulativeSpan_eq_top_of_wordSpan_eq_top_bound K hN
@@ -144,9 +144,9 @@ Deviation: We use the coarser bound D² instead of D²−d+1 to
 simplify natural number arithmetic. We assume directly that one exact word span is full.
 (arXiv:0909.5347, Lemma 1) -/
 theorem exists_nonzero_trace_word [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
     (hN : wordSpan K N = ⊤) :
-    ∃ w : List (Fin d),
+    ∃ w : List ι,
       w.length ≤ D ^ 2 ∧ Matrix.trace (Kraus.evalWord K w) ≠ 0 :=
   exists_nonzero_trace_word_of_cumulativeSpan_eq_top K
     (cumulativeSpan_eq_top K hN)
@@ -158,13 +158,13 @@ which saves krausRank(K) − 1 steps in the dimension-counting argument. -/
 
 /-- `wordSpan K 1 ≤ cumulativeSpan K 1`: every length-1 word product
 is a word product of length ≤ 1. -/
-private theorem wordSpan_one_le_cumulativeSpan_one (K : Fin d → Matrix (Fin D) (Fin D) ℂ) :
+private theorem wordSpan_one_le_cumulativeSpan_one (K : ι → Matrix (Fin D) (Fin D) ℂ) :
     wordSpan K 1 ≤ cumulativeSpan K 1 :=
   wordSpan_le_cumulativeSpan K (le_refl 1)
 
 /-- The finrank of the cumulative span at step 1 is at least the finrank of
 the word span at step 1. This is `dim(T₁) ≥ dim(S₁) = krausRank(K)`. -/
-theorem finrank_cumulativeSpan_one_ge_wordSpan_one (K : Fin d → Matrix (Fin D) (Fin D) ℂ) :
+theorem finrank_cumulativeSpan_one_ge_wordSpan_one (K : ι → Matrix (Fin D) (Fin D) ℂ) :
     Module.finrank ℂ (cumulativeSpan K 1) ≥
     Module.finrank ℂ (wordSpan K 1) := by
   have : FiniteDimensional ℂ ↥(cumulativeSpan K 1) :=
@@ -178,7 +178,7 @@ to step 1.
 This is a shifted version of `cumulativeSpan_dim_growth` that starts
 from step 1 instead of step 0, enabling the sharper bound. -/
 private theorem cumulativeSpan_dim_growth_from_one
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) :
     ∀ k : ℕ,
       (∃ j, 1 ≤ j ∧ j < 1 + k ∧
         cumulativeSpan K j = cumulativeSpan K (j + 1)) ∨
@@ -225,7 +225,7 @@ Paper: "If E_A is primitive, then T_{D²−d+1}(K) = M_D(ℂ)."
 We use `dim(S₁)` instead of `d` since in general `dim(S₁) ≤ d` but
 `dim(S₁)` is the tight quantity. -/
 theorem cumulativeSpan_eq_top_of_wordSpan_eq_top_sharp [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
     (hN : wordSpan K N = ⊤) :
     cumulativeSpan K (D ^ 2 - Module.finrank ℂ (wordSpan K 1) + 1) = ⊤ := by
   -- Let r = dim(S₁(K)) = finrank of wordSpan K 1
@@ -325,9 +325,9 @@ notation) instead of the ambient alphabet size `d`, since in general
 `dim(S₁(K)) ≤ d` and `dim(S₁(K))` is the tight quantity.
 (arXiv:0909.5347, Lemma 1) -/
 theorem exists_nonzero_trace_word_sharp [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
     (hN : wordSpan K N = ⊤) :
-    ∃ w : List (Fin d),
+    ∃ w : List ι,
       w.length ≤ D ^ 2 - Module.finrank ℂ (wordSpan K 1) + 1 ∧
         Matrix.trace (Kraus.evalWord K w) ≠ 0 :=
   exists_nonzero_trace_word_of_cumulativeSpan_eq_top K
@@ -356,9 +356,9 @@ The proof shows that the positive-level cumulative span
 `V_{D²−d'+1} = span{Kraus.evalWord K w : 1 ≤ |w| ≤ D²−d'+1}`
 equals `M_D(ℂ)`, so it cannot be contained in `ker(trace)`. -/
 theorem exists_nonzero_trace_word_sharp_pos [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
     (hN : wordSpan K N = ⊤) (hNpos : 1 ≤ N) :
-    ∃ (w : List (Fin d)),
+    ∃ (w : List ι),
       1 ≤ w.length ∧
       w.length ≤ D ^ 2 - Module.finrank ℂ (wordSpan K 1) + 1 ∧
         Matrix.trace (Kraus.evalWord K w) ≠ 0 := by
@@ -369,7 +369,7 @@ theorem exists_nonzero_trace_word_sharp_pos [NeZero D]
   set bound := D ^ 2 - Module.finrank ℂ (wordSpan K 1) + 1 with hbound_def
   set V : ℕ → Submodule ℂ (Matrix (Fin D) (Fin D) ℂ) :=
     fun n => Submodule.span ℂ
-      {M | ∃ w : List (Fin d), 1 ≤ w.length ∧ w.length ≤ n ∧ M = Kraus.evalWord K w}
+      {M | ∃ w : List ι, 1 ≤ w.length ∧ w.length ≤ n ∧ M = Kraus.evalWord K w}
   -- Step 1: V 1 ≥ wordSpan K 1 (hence dim ≥ krausRank)
   have hV1_ge : wordSpan K 1 ≤ V 1 := by
     apply Submodule.span_le.mpr
@@ -403,7 +403,7 @@ theorem exists_nonzero_trace_word_sharp_pos [NeZero D]
               rfl⟩
           _ = V n := heq.symm
     -- Left multiplication by A_i sends V n into V n
-    have hleft : ∀ (i : Fin d) (x : Matrix (Fin D) (Fin D) ℂ),
+    have hleft : ∀ (i : ι) (x : Matrix (Fin D) (Fin D) ℂ),
         x ∈ V n → K i * x ∈ V n := by
       intro i x hx
       -- suffices to check on generators
@@ -430,7 +430,7 @@ theorem exists_nonzero_trace_word_sharp_pos [NeZero D]
           rw [hlen] at hmem; exact hmem
         exact hws this
     -- By induction: all word products of length ≥ 1 are in V n
-    have hword_all : ∀ (w : List (Fin d)),
+    have hword_all : ∀ (w : List ι),
         1 ≤ w.length → Kraus.evalWord K w ∈ V n := by
       intro w hw1
       by_cases hw2 : w.length ≤ n
@@ -563,7 +563,7 @@ theorem exists_nonzero_trace_word_sharp_pos [NeZero D]
   have hvanish : Set.EqOn
       (Matrix.traceLinearMap (Fin D) ℂ ℂ)
       (0 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] ℂ)
-      {M | ∃ w : List (Fin d), 1 ≤ w.length ∧ w.length ≤ bound ∧
+      {M | ∃ w : List ι, 1 ≤ w.length ∧ w.length ≤ bound ∧
         M = Kraus.evalWord K w} := by
     rintro M ⟨w, hw1, hw2, rfl⟩
     simp only [Matrix.traceLinearMap_apply, LinearMap.zero_apply]
