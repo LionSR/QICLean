@@ -474,7 +474,7 @@ theorem spinorMatrix_boostExpSL2 (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) (
 printed generators `Rᵢ`, the congruence action sends `exp(-i t n·σ/2)` to
 `exp(+t n·R)`, not to the printed negative exponential.
 
-**Local fix (Wolf Eq. (2.44), ch02 lines 1070–1077):** the printed minus sign
+**Corrected (false-source, Wolf Eq. (2.44), ch02 lines 1070–1077):** the printed minus sign
 on the Lorentz exponential conflicts with the Pauli and column-vector
 conventions.  See `docs/paper-gaps/wolf_ch2_spinor_rotation_sign.tex`. -/
 theorem spinorMatrix_rotationExpSL2 (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) (t : ℝ) :

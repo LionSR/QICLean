@@ -226,7 +226,7 @@ theorem isLeast_hypothesisTestError {ρ σ : Matrix n n ℂ} (hρ : ρ.IsHermiti
 Equation (8.41) iff it is the projection onto the positive part of `A`.
 
 Wolf, Theorem "Quantum Neyman–Pearson", `ch08_distance_measures.tex`,
-line 554. **Scope restriction (invertible difference):** without
+line 554. **Corrected (false-source, invertible difference):** without
 invertibility the clause fails; see
 `docs/paper-gaps/wolf_ch8_neyman_pearson_kernel.tex` and
 `Matrix.hypothesisTestError_half_self`. -/

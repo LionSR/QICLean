@@ -22,7 +22,7 @@ spectral approximate ground state projection `K = ∑_{i ≤ D²} L_i ⊗ A_i �
 eigenvectors, with eigenvalues `h j` of `H` and `k j` of `K`. The low-energy space
 `T = H_{[ε₀, η₀]}` is the span of the `b j` with `h j ≤ η₀`.
 
-**Local fix (closed spectral conditions; the printed lemma is false at `η₀`).** The printed
+**Corrected (false-source, closed spectral conditions):** The printed
 definition asks that eigenvalues of `H` below `η₀` give eigenvalues of `K` at least `1`, and
 eigenvalues above `η₁` give eigenvalues below `√Δ`. The lemma's target `T` contains the
 eigenvalue `η₀` itself, where the printed lemma fails even for positive definite `K`, and its
@@ -309,7 +309,7 @@ equal one, and squared high spectral suppression is raised to the same
 power. These facts support the repeated improvement in ALVV,
 arXiv:1602.08828v2, `def:spectral-AGSP`, lines 570–581, and `l:er`, lines 597–622.
 
-**Local fix (closed cutoffs and the sign of the filter):** These are powers
+**Corrected (false-source, closed cutoffs and the sign of the filter):** These are powers
 of the closed spectral conditions, without a positivity assumption on the
 unsquared filter. See `docs/paper-gaps/alvv16_spectral_projector_boundary.tex`
 and `docs/paper-gaps/alvv16_chebyshev_filter_positivity.tex`.

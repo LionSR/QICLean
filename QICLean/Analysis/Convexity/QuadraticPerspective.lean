@@ -121,7 +121,7 @@ private theorem inv_rpow_eq_neg {R : Matrix n n ℂ} (hR : R.PosDef) (p : ℝ) :
 `(L, R) ↦ Lᴴ R^(-p) L` is jointly operator convex for `p ∈ [0, 1]` and `R > 0`.
 No positivity, Hermitian, or invertibility assumption is needed on `L`.
 
-**Local fix (inverse domain):** The invertible denominator convention is recorded in
+**Corrected (false-source, inverse domain):** The invertible denominator convention is recorded in
 `docs/paper-gaps/wolf_ch5_quadratic_perspective_domain.tex`. -/
 theorem conjTranspose_rpow_neg_mul_convex {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1)
     (L₁ L₂ : Matrix n m ℂ) {R₁ R₂ : Matrix n n ℂ}
