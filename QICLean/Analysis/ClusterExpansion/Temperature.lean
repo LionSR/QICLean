@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import QICLean.Analysis.ClusterExpansion.ClusterPart
 import QICLean.Analysis.ClusterExpansion.Percolation
 import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # The truncated expansion at every temperature
@@ -278,6 +279,10 @@ terms of a large connected set, not on its diameter. Documented in
   `|Tr (O (e^{-βH} - ρ(β/n, l)^n))| ≤ ‖O‖ (exp(n ∑_C y^{n_C}) - 1) Tr e^{-βH}`.
 * `ClusterExpansion.norm_trace_mul_exp_sub_truncatedExp_pow_le_percolation`: the
   source's form `‖O‖ (exp(n N e^{-l/ξ}) - 1) Tr e^{-βH}` from the count of large connected sets.
+* `ClusterExpansion.norm_trace_mul_exp_sub_truncatedExp_pow_le_isLargeDiam`,
+  `norm_trace_mul_exp_sub_truncatedExp_pow_le_isLargeDiam_dist`,
+  `norm_trace_mul_exp_sub_truncatedExp_pow_le_isLargeDiam_add_two`: the same error bounds
+  specialized to the concrete diameter truncation `IsLargeDiam`.
 
 ### References
 
@@ -285,7 +290,7 @@ terms of a large connected set, not on its diameter. Documented in
   arXiv:cond-mat/0508554v3, Section IV, lines 1303–1347.
 -/
 
-open Finset Matrix
+open Finset Matrix SimpleGraph
 open scoped Matrix.Norms.L2Operator
 
 namespace ClusterExpansion
@@ -496,6 +501,122 @@ theorem norm_trace_mul_exp_sub_truncatedExp_pow_le_percolation_add_two
       (exp_evenTemperatureFactors_mul_sub_one_le hβ hβ₀
         (mul_nonneg hN (Real.exp_pos _).le)) (norm_nonneg O)) hZ
 
+open Classical in
+/-- **The error at every temperature for clusters of large diameter, in units of cluster size.**
+Let the terms `h_k` of the Hermitian `H = ∑_k h_k` be Hermitian with `‖h_k‖ ≤ J`, act on
+supports of diameter at most `2R` with `R > 0`, and overlap at most `Δ` other terms each. Let
+`β ≥ 0`, `n > 0`, `x = max(1, Δ²)`, `y = (e^{Jβ/n} - 1) e^{(Δ+1)Jβ/n}`, and `0 < x y ≤ 1/2`.
+Then the `n`-th power `ρ(β/n, l_proj)^n` of the diameter truncation satisfies
+`|Tr (O (e^{-βH} - ρ(β/n, l_proj)^n))| ≤ ‖O‖ (exp(n N e^{-l/ξ}) - 1) Tr e^{-βH}`, with `N`
+the number of terms, `l = ⌊l_proj/(2R)⌋`, and `ξ = 1/ln(1/(xy))`.
+Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1227–1254 and 1307–1347, eq. `perc2`,
+with the size-threshold and factor-count corrections recorded in
+`docs/paper-gaps/hastings05_percolation_cluster_size.tex` and
+`docs/paper-gaps/hastings05_temperature_factor_count.tex`. -/
+theorem norm_trace_mul_exp_sub_truncatedExp_pow_le_isLargeDiam
+    {σ : Type*} [PseudoMetricSpace σ] [DecidableEq σ]
+    {acts : κ → Finset σ} {R : ℝ} (hR0 : 0 < R)
+    (hR : ∀ k, ∀ a ∈ acts k, ∀ b ∈ acts k, dist a b ≤ 2 * R) {Δ : ℕ}
+    (hΔ : ∀ k, (overlapGraph acts).degree k ≤ Δ) (lproj : ℝ)
+    {H : Matrix ι ι ℂ} (hHerm : H.IsHermitian) {h : κ → Matrix ι ι ℂ} (hH : H = ∑ k, h k)
+    (hh : ∀ k, (h k).IsHermitian) {J : ℝ} (hJ : ∀ k, ‖h k‖ ≤ J) (O : Matrix ι ι ℂ)
+    {β : ℝ} (hβ : 0 ≤ β) {n : ℕ} (hn : 0 < n)
+    (hxy0 : 0 < ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+      ((Real.exp (β / n * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * (β / n))))
+    (hxy : ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+      ((Real.exp (β / n * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * (β / n))) ≤ 1 / 2) :
+    ‖(O * (NormedSpace.exp (-(β • H)) -
+        truncatedExp (overlapGraph acts) (IsLargeDiam acts lproj) h (β / n) ^ n)).trace‖ ≤
+      ‖O‖ * (Real.exp (n * (Fintype.card κ * Real.exp (-(⌊lproj / (2 * R)⌋₊ /
+          (Real.log (((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+            ((Real.exp (β / n * J) - 1) *
+              Real.exp (((Δ : ℝ) + 1) * J * (β / n))))⁻¹)⁻¹)))) - 1) *
+        (NormedSpace.exp (-(β • H))).trace.re := by
+  refine norm_trace_mul_exp_sub_truncatedExp_pow_le_percolation (overlapGraph acts)
+    (IsLargeDiam acts lproj) hHerm hH hh hJ O hβ
+    (fun C _ ↦ by exact_mod_cast card_add_card_boundary_le (overlapGraph acts) hΔ C)
+    hn (fun C hC ↦ card_ge_of_isLargeDiam hR0 hR hC) (fun k ↦ ?_)
+    (Nat.cast_nonneg _) (Nat.cast_nonneg _) hxy0 hxy
+  have hsub : ({C ∈ largeConnected (overlapGraph acts) (IsLargeDiam acts lproj) | #C = k} :
+      Finset (Finset κ)) ⊆
+      ({S : Finset κ | #S = k ∧ ((overlapGraph acts).induce (S : Set κ)).Connected} :
+        Finset (Finset κ)) := fun C hC ↦ by
+    obtain ⟨hCT, hCk⟩ := mem_filter.1 hC
+    exact mem_filter.2 ⟨mem_univ _, hCk, ((mem_largeConnected _).1 hCT).1⟩
+  exact_mod_cast (card_le_card hsub).trans
+    (SimpleGraph.card_connected_induce_le_exponential (overlapGraph acts) hΔ k)
+
+open Classical in
+/-- **The error at every temperature for clusters of large diameter, in units of distance.**
+Under the hypotheses of `norm_trace_mul_exp_sub_truncatedExp_pow_le_isLargeDiam`,
+`|Tr (O (e^{-βH} - ρ(β/n, l_proj)^n))| ≤ ‖O‖ (exp(n N (xy)⁻¹ e^{-l_proj/ξ_perc}) - 1) Tr e^{-βH}`
+with `ξ_perc = 2R/ln(1/(xy))`. Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`,
+lines 1246–1254 and 1307–1347. -/
+theorem norm_trace_mul_exp_sub_truncatedExp_pow_le_isLargeDiam_dist
+    {σ : Type*} [PseudoMetricSpace σ] [DecidableEq σ]
+    {acts : κ → Finset σ} {R : ℝ} (hR0 : 0 < R)
+    (hR : ∀ k, ∀ a ∈ acts k, ∀ b ∈ acts k, dist a b ≤ 2 * R) {Δ : ℕ}
+    (hΔ : ∀ k, (overlapGraph acts).degree k ≤ Δ) (lproj : ℝ)
+    {H : Matrix ι ι ℂ} (hHerm : H.IsHermitian) {h : κ → Matrix ι ι ℂ} (hH : H = ∑ k, h k)
+    (hh : ∀ k, (h k).IsHermitian) {J : ℝ} (hJ : ∀ k, ‖h k‖ ≤ J) (O : Matrix ι ι ℂ)
+    {β : ℝ} (hβ : 0 ≤ β) {n : ℕ} (hn : 0 < n)
+    (hxy0 : 0 < ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+      ((Real.exp (β / n * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * (β / n))))
+    (hxy : ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+      ((Real.exp (β / n * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * (β / n))) ≤ 1 / 2) :
+    ‖(O * (NormedSpace.exp (-(β • H)) -
+        truncatedExp (overlapGraph acts) (IsLargeDiam acts lproj) h (β / n) ^ n)).trace‖ ≤
+      ‖O‖ * (Real.exp (n * (Fintype.card κ *
+          ((((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+            ((Real.exp (β / n * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * (β / n))))⁻¹ *
+          Real.exp (-(lproj / (2 * R / Real.log (((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+            ((Real.exp (β / n * J) - 1) *
+              Real.exp (((Δ : ℝ) + 1) * J * (β / n))))⁻¹)))))) - 1) *
+        (NormedSpace.exp (-(β • H))).trace.re := by
+  refine (norm_trace_mul_exp_sub_truncatedExp_pow_le_isLargeDiam hR0 hR hΔ lproj
+    hHerm hH hh hJ O hβ hn hxy0 hxy).trans ?_
+  have hZ := (hHerm.smul (IsSelfAdjoint.all β)).neg.re_trace_exp_nonneg
+  have key := exp_neg_floor_div_le hxy0 (by linarith) hR0 lproj
+  gcongr
+
+open Classical in
+/-- For the least sufficient even factor count, the diameter-truncation error at every
+temperature has `β/β₀ + 2` in its exponent.
+Hastings, arXiv:cond-mat/0508554v3, lines 1227–1254 and 1307–1347;
+`docs/paper-gaps/hastings05_temperature_factor_count.tex`. -/
+theorem norm_trace_mul_exp_sub_truncatedExp_pow_le_isLargeDiam_add_two
+    {σ : Type*} [PseudoMetricSpace σ] [DecidableEq σ]
+    {acts : κ → Finset σ} {R : ℝ} (hR0 : 0 < R)
+    (hR : ∀ k, ∀ a ∈ acts k, ∀ b ∈ acts k, dist a b ≤ 2 * R) {Δ : ℕ}
+    (hΔ : ∀ k, (overlapGraph acts).degree k ≤ Δ) (lproj : ℝ)
+    {H : Matrix ι ι ℂ} (hHerm : H.IsHermitian) {h : κ → Matrix ι ι ℂ} (hH : H = ∑ k, h k)
+    (hh : ∀ k, (h k).IsHermitian) {J : ℝ} (hJ : ∀ k, ‖h k‖ ≤ J) (O : Matrix ι ι ℂ)
+    {β β₀ : ℝ} (hβ : 0 < β) (hβ₀ : 0 < β₀)
+    (hxy0 : 0 < ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+      ((Real.exp (β / evenTemperatureFactors β β₀ * J) - 1) *
+        Real.exp (((Δ : ℝ) + 1) * J * (β / evenTemperatureFactors β β₀))))
+    (hxy : ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+      ((Real.exp (β / evenTemperatureFactors β β₀ * J) - 1) *
+        Real.exp (((Δ : ℝ) + 1) * J * (β / evenTemperatureFactors β β₀))) ≤ 1 / 2) :
+    ‖(O * (NormedSpace.exp (-(β • H)) -
+        truncatedExp (overlapGraph acts) (IsLargeDiam acts lproj) h
+          (β / evenTemperatureFactors β β₀) ^ evenTemperatureFactors β β₀)).trace‖ ≤
+      ‖O‖ * (Real.exp ((β / β₀ + 2) * (Fintype.card κ * Real.exp (-(⌊lproj / (2 * R)⌋₊ /
+          (Real.log (((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+            ((Real.exp (β / evenTemperatureFactors β β₀ * J) - 1) *
+              Real.exp (((Δ : ℝ) + 1) * J * (β / evenTemperatureFactors β β₀))))⁻¹)⁻¹)))) - 1) *
+        (NormedSpace.exp (-(β • H))).trace.re := by
+  have hn : 0 < evenTemperatureFactors β β₀ := by
+    have := (evenTemperatureFactors_spec hβ hβ₀).2.1
+    omega
+  refine (norm_trace_mul_exp_sub_truncatedExp_pow_le_isLargeDiam hR0 hR hΔ lproj
+    hHerm hH hh hJ O hβ.le hn hxy0 hxy).trans ?_
+  have hZ := (hHerm.smul (IsSelfAdjoint.all β)).neg.re_trace_exp_nonneg
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left
+      (exp_evenTemperatureFactors_mul_sub_one_le hβ hβ₀
+        (mul_nonneg (Nat.cast_nonneg _) (Real.exp_pos _).le)) (norm_nonneg O)) hZ
+
 end ClusterExpansion
 
 /-!
@@ -517,6 +638,13 @@ decomposition. For Hermitian `D` this `Uᴴ` may be taken to be the source's sig
 
 * `ClusterExpansion.re_trace_sqrt_sub_le_of_forall_norm_trace_mul_sub_le`: the
   source's form, `|ρ − σ|₁ ≤ ε Tr ρ` from `|Tr O ρ − Tr O σ| ≤ ε ‖O‖ Tr ρ`, for `ε ≥ 0`.
+* `ClusterExpansion.re_trace_sqrt_normalized_sub_le`: for positive semidefinite `ρ, σ` with
+  `Re Tr ρ > 0`, `ε < 1`, and `‖ρ − σ‖₁ ≤ ε Re Tr ρ`, the normalized bound
+  `‖ρ / Tr ρ − σ / Tr σ‖₁ ≤ 2ε`.
+* `ClusterExpansion.re_trace_sqrt_exp_sub_truncatedExp_pow_le_isLargeDiam`,
+  `ClusterExpansion.re_trace_sqrt_normalized_exp_sub_truncatedExp_pow_le_isLargeDiam`:
+  the unnormalized and normalized trace-norm bounds at every temperature for the diameter
+  truncation.
 
 ### References
 
@@ -524,7 +652,7 @@ decomposition. For Hermitian `D` this `Uᴴ` may be taken to be the source's sig
   arXiv:cond-mat/0508554v3, Section IV, lines 1281–1301.
 -/
 
-open Matrix
+open Matrix SimpleGraph
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 namespace ClusterExpansion
@@ -548,5 +676,211 @@ theorem re_trace_sqrt_sub_le_of_forall_norm_trace_mul_sub_le {ρ σ : Matrix n n
   calc ‖(O * ρ).trace - (O * σ).trace‖ ≤ ε * ‖O‖ * ρ.trace.re := h O
     _ ≤ ε * 1 * ρ.trace.re := by gcongr
     _ = ε * ρ.trace.re := by ring
+
+-- The matrix functional calculus behind `CFC.sqrt` needs `DecidableEq n`.
+set_option linter.unusedDecidableInType false in
+/-- A relative trace-norm bound `‖ρ - σ‖₁ ≤ ε Re Tr ρ` bounds the trace difference
+`|Tr σ - Tr ρ| ≤ ε Re Tr ρ`. -/
+theorem norm_trace_sub_le_of_re_trace_sqrt_sub_le {ρ σ : Matrix n n ℂ} {ε : ℝ}
+    (h : (CFC.sqrt ((ρ - σ)ᴴ * (ρ - σ))).trace.re ≤ ε * ρ.trace.re) :
+    ‖σ.trace - ρ.trace‖ ≤ ε * ρ.trace.re := by
+  have h1 : ‖(1 : Matrix n n ℂ)‖ ≤ 1 :=
+    IsStarProjection.norm_le _ (IsStarProjection.one _)
+  calc ‖σ.trace - ρ.trace‖ = ‖(ρ - σ).trace‖ := by
+        rw [← norm_neg, neg_sub, Matrix.trace_sub]
+    _ = ‖((ρ - σ) * 1).trace‖ := by rw [Matrix.mul_one]
+    _ ≤ ‖(1 : Matrix n n ℂ)‖ * rectangularTraceNorm (ρ - σ) :=
+        norm_trace_mul_le_l2_opNorm_mul_rectangularTraceNorm (ρ - σ) 1
+    _ ≤ 1 * rectangularTraceNorm (ρ - σ) :=
+        mul_le_mul_of_nonneg_right h1 (rectangularTraceNorm_nonneg _)
+    _ = (CFC.sqrt ((ρ - σ)ᴴ * (ρ - σ))).trace.re := by
+        rw [one_mul, rectangularTraceNorm_eq_re_trace_abs]; rfl
+    _ ≤ ε * ρ.trace.re := h
+
+-- The matrix functional calculus behind `CFC.sqrt` needs `DecidableEq n`.
+set_option linter.unusedDecidableInType false in
+/-- A relative trace-norm bound `‖ρ - σ‖₁ ≤ ε Re Tr ρ` bounds the real-part trace difference
+`|Re Tr σ - Re Tr ρ| ≤ ε Re Tr ρ`. -/
+theorem abs_re_trace_sub_le_of_re_trace_sqrt_sub_le {ρ σ : Matrix n n ℂ} {ε : ℝ}
+    (h : (CFC.sqrt ((ρ - σ)ᴴ * (ρ - σ))).trace.re ≤ ε * ρ.trace.re) :
+    |σ.trace.re - ρ.trace.re| ≤ ε * ρ.trace.re :=
+  calc |σ.trace.re - ρ.trace.re| = |(σ.trace - ρ.trace).re| := by rw [Complex.sub_re]
+    _ ≤ ‖σ.trace - ρ.trace‖ := Complex.abs_re_le_norm _
+    _ ≤ ε * ρ.trace.re := norm_trace_sub_le_of_re_trace_sqrt_sub_le h
+
+-- The matrix functional calculus behind `CFC.sqrt` needs `DecidableEq n`.
+set_option linter.unusedDecidableInType false in
+/-- If `Re Tr ρ > 0`, `ε < 1`, and `‖ρ - σ‖₁ ≤ ε Re Tr ρ`, then `Re Tr σ > 0` and hence
+`Tr σ ≠ 0`. -/
+theorem re_trace_pos_of_re_trace_sqrt_sub_le {ρ σ : Matrix n n ℂ} {ε : ℝ}
+    (hρ : 0 < ρ.trace.re) (hε : ε < 1)
+    (h : (CFC.sqrt ((ρ - σ)ᴴ * (ρ - σ))).trace.re ≤ ε * ρ.trace.re) :
+    0 < σ.trace.re := by
+  have habs := abs_re_trace_sub_le_of_re_trace_sqrt_sub_le h
+  have hlow : (1 - ε) * ρ.trace.re ≤ σ.trace.re := by
+    linarith [(abs_le.mp habs).1]
+  exact lt_of_lt_of_le (mul_pos (sub_pos.mpr hε) hρ) hlow
+
+-- The matrix functional calculus behind `CFC.sqrt` needs `DecidableEq n`.
+set_option linter.unusedDecidableInType false in
+/-- If `Re Tr ρ > 0`, `ε < 1`, and `‖ρ - σ‖₁ ≤ ε Re Tr ρ`, then `Tr σ ≠ 0`. -/
+theorem trace_ne_zero_of_re_trace_sqrt_sub_le {ρ σ : Matrix n n ℂ} {ε : ℝ}
+    (hρ : 0 < ρ.trace.re) (hε : ε < 1)
+    (h : (CFC.sqrt ((ρ - σ)ᴴ * (ρ - σ))).trace.re ≤ ε * ρ.trace.re) :
+    σ.trace ≠ 0 := by
+  intro hzero
+  have hpos := re_trace_pos_of_re_trace_sqrt_sub_le hρ hε h
+  rw [hzero, Complex.zero_re] at hpos
+  exact lt_irrefl 0 hpos
+
+-- The matrix functional calculus behind `CFC.sqrt` needs `DecidableEq n`.
+set_option linter.unusedDecidableInType false in
+/-- **Normalized trace-norm bound for positive semidefinite matrices.** If `ρ, σ ≥ 0`,
+`Re Tr ρ > 0`, `ε < 1`, and `‖ρ - σ‖₁ ≤ ε Re Tr ρ`, then
+`‖ρ / Tr ρ - σ / Tr σ‖₁ ≤ 2 ε`. -/
+theorem re_trace_sqrt_normalized_sub_le {ρ σ : Matrix n n ℂ} {ε : ℝ}
+    (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (hρpos : 0 < ρ.trace.re) (hε : ε < 1)
+    (h : (CFC.sqrt ((ρ - σ)ᴴ * (ρ - σ))).trace.re ≤ ε * ρ.trace.re) :
+    (CFC.sqrt ((ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ)ᴴ *
+        (ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ))).trace.re ≤ 2 * ε := by
+  have hσpos : 0 < σ.trace.re := re_trace_pos_of_re_trace_sqrt_sub_le hρpos hε h
+  have hρtr : ρ.trace = (ρ.trace.re : ℂ) :=
+    Complex.ext rfl (by simpa using (Complex.nonneg_iff.mp hρ.trace_nonneg).2.symm)
+  have hσtr : σ.trace = (σ.trace.re : ℂ) :=
+    Complex.ext rfl (by simpa using (Complex.nonneg_iff.mp hσ.trace_nonneg).2.symm)
+  have hρne : ρ.trace ≠ 0 := by rw [hρtr]; exact Complex.ofReal_ne_zero.mpr hρpos.ne'
+  have hσne : σ.trace ≠ 0 := by rw [hσtr]; exact Complex.ofReal_ne_zero.mpr hσpos.ne'
+  have hρnorm : ‖ρ.trace‖ = ρ.trace.re := by
+    conv_lhs => rw [hρtr]
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hρpos.le]
+  have hσnorm : ‖σ.trace‖ = σ.trace.re := by
+    conv_lhs => rw [hσtr]
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hσpos.le]
+  have hsplit : ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ =
+      ρ.trace⁻¹ • (ρ - σ) + ((σ.trace - ρ.trace) / (ρ.trace * σ.trace)) • σ := by
+    have hc : ρ.trace⁻¹ - σ.trace⁻¹ = (σ.trace - ρ.trace) / (ρ.trace * σ.trace) := by
+      field_simp [hρne, hσne]
+    rw [← hc, smul_sub, sub_smul]
+    abel
+  have htrσ : rectangularTraceNorm σ = σ.trace.re := by
+    rw [rectangularTraceNorm_eq_re_trace_abs, CFC.abs_of_nonneg σ hσ.nonneg]
+  have hdiff_tr : ‖σ.trace - ρ.trace‖ ≤ ε * ρ.trace.re :=
+    norm_trace_sub_le_of_re_trace_sqrt_sub_le h
+  have htn : (CFC.sqrt ((ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ)ᴴ *
+      (ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ))).trace.re =
+      rectangularTraceNorm (ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ) := by
+    rw [rectangularTraceNorm_eq_re_trace_abs]; rfl
+  rw [htn, hsplit]
+  calc rectangularTraceNorm
+        (ρ.trace⁻¹ • (ρ - σ) + ((σ.trace - ρ.trace) / (ρ.trace * σ.trace)) • σ)
+      ≤ rectangularTraceNorm (ρ.trace⁻¹ • (ρ - σ)) +
+          rectangularTraceNorm (((σ.trace - ρ.trace) / (ρ.trace * σ.trace)) • σ) :=
+        rectangularTraceNorm_add_le _ _
+    _ = ‖ρ.trace⁻¹‖ * rectangularTraceNorm (ρ - σ) +
+          ‖(σ.trace - ρ.trace) / (ρ.trace * σ.trace)‖ * rectangularTraceNorm σ := by
+        rw [rectangularTraceNorm_smul, rectangularTraceNorm_smul]
+    _ = ρ.trace.re⁻¹ * (CFC.sqrt ((ρ - σ)ᴴ * (ρ - σ))).trace.re +
+          (‖σ.trace - ρ.trace‖ / (ρ.trace.re * σ.trace.re)) * σ.trace.re := by
+        rw [norm_inv, norm_div, norm_mul, hρnorm, hσnorm, htrσ,
+          rectangularTraceNorm_eq_re_trace_abs]
+        rfl
+    _ ≤ ρ.trace.re⁻¹ * (ε * ρ.trace.re) +
+          ((ε * ρ.trace.re) / (ρ.trace.re * σ.trace.re)) * σ.trace.re := by
+        gcongr
+    _ = 2 * ε := by
+        field_simp [hρpos.ne', hσpos.ne']
+        ring
+
+section ThermalTraceNorm
+
+variable {ι κ σ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+  [PseudoMetricSpace σ] [DecidableEq σ]
+
+open Classical in
+/-- **Trace-norm error of the diameter truncation at every temperature.** Composes
+`re_trace_sqrt_sub_le_of_forall_norm_trace_mul_sub_le` with
+`norm_trace_mul_exp_sub_truncatedExp_pow_le_isLargeDiam`, giving
+`‖e^{-βH} - ρ(β/n, l_proj)^n‖₁ ≤ (exp(n N e^{-l/ξ}) - 1) Tr e^{-βH}`.
+Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1281–1301 and 1307–1347. -/
+theorem re_trace_sqrt_exp_sub_truncatedExp_pow_le_isLargeDiam
+    {acts : κ → Finset σ} {R : ℝ} (hR0 : 0 < R)
+    (hR : ∀ k, ∀ a ∈ acts k, ∀ b ∈ acts k, dist a b ≤ 2 * R) {Δ : ℕ}
+    (hΔ : ∀ k, (overlapGraph acts).degree k ≤ Δ) (lproj : ℝ)
+    {H : Matrix ι ι ℂ} (hHerm : H.IsHermitian) {h : κ → Matrix ι ι ℂ} (hH : H = ∑ k, h k)
+    (hh : ∀ k, (h k).IsHermitian) {J : ℝ} (hJ : ∀ k, ‖h k‖ ≤ J)
+    {β : ℝ} (hβ : 0 ≤ β) {m : ℕ} (hm : 0 < m)
+    (hxy0 : 0 < ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+      ((Real.exp (β / m * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * (β / m))))
+    (hxy : ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+      ((Real.exp (β / m * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * (β / m))) ≤ 1 / 2) :
+    (CFC.sqrt ((NormedSpace.exp (-(β • H)) -
+        truncatedExp (overlapGraph acts) (IsLargeDiam acts lproj) h (β / m) ^ m)ᴴ *
+      (NormedSpace.exp (-(β • H)) -
+        truncatedExp (overlapGraph acts) (IsLargeDiam acts lproj) h (β / m) ^ m))).trace.re ≤
+      (Real.exp (m * (Fintype.card κ * Real.exp (-(⌊lproj / (2 * R)⌋₊ /
+          (Real.log (((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+            ((Real.exp (β / m * J) - 1) *
+              Real.exp (((Δ : ℝ) + 1) * J * (β / m))))⁻¹)⁻¹)))) - 1) *
+        (NormedSpace.exp (-(β • H))).trace.re := by
+  have hε0 : 0 ≤ Real.exp (m * (Fintype.card κ * Real.exp (-(⌊lproj / (2 * R)⌋₊ /
+      (Real.log (((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+        ((Real.exp (β / m * J) - 1) *
+          Real.exp (((Δ : ℝ) + 1) * J * (β / m))))⁻¹)⁻¹)))) - 1 :=
+    sub_nonneg.mpr (Real.one_le_exp (by positivity))
+  have hZ := (hHerm.smul (IsSelfAdjoint.all β)).neg.re_trace_exp_nonneg
+  refine re_trace_sqrt_sub_le_of_forall_norm_trace_mul_sub_le hε0 hZ fun O ↦ ?_
+  rw [← Matrix.trace_sub, ← Matrix.mul_sub]
+  have hO := norm_trace_mul_exp_sub_truncatedExp_pow_le_isLargeDiam hR0 hR hΔ lproj
+    hHerm hH hh hJ O hβ hm hxy0 hxy
+  simpa only [mul_comm ‖O‖] using hO
+
+open Classical in
+/-- **Normalized trace-norm error of the truncated thermal state at every temperature.**
+For a nonempty Hilbert space (`Nonempty ι`), an even positive factor count `m`, and error
+`ε = exp(m N e^{-l/ξ}) - 1 < 1`, the positive semidefinite truncated operator
+`σ = ρ(β/m, l_proj)^m` has nonzero trace with `|Re Tr σ - Z| ≤ ε Z`, and its normalized
+density matrix approximates the Gibbs state in trace norm:
+`‖e^{-βH}/Z - σ / Tr σ‖₁ ≤ 2 ε`. -/
+theorem re_trace_sqrt_normalized_exp_sub_truncatedExp_pow_le_isLargeDiam [Nonempty ι]
+    {acts : κ → Finset σ} {R : ℝ} (hR0 : 0 < R)
+    (hR : ∀ k, ∀ a ∈ acts k, ∀ b ∈ acts k, dist a b ≤ 2 * R) {Δ : ℕ}
+    (hΔ : ∀ k, (overlapGraph acts).degree k ≤ Δ) (lproj : ℝ)
+    {H : Matrix ι ι ℂ} (hHerm : H.IsHermitian) {h : κ → Matrix ι ι ℂ} (hH : H = ∑ k, h k)
+    (hh : ∀ k, (h k).IsHermitian) {J : ℝ} (hJ : ∀ k, ‖h k‖ ≤ J)
+    {β : ℝ} (hβ : 0 ≤ β) {m : ℕ} (hm : 0 < m) (hmeven : Even m)
+    (hxy0 : 0 < ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+      ((Real.exp (β / m * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * (β / m))))
+    (hxy : ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+      ((Real.exp (β / m * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * (β / m))) ≤ 1 / 2)
+    (hε : Real.exp (m * (Fintype.card κ * Real.exp (-(⌊lproj / (2 * R)⌋₊ /
+        (Real.log (((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+          ((Real.exp (β / m * J) - 1) *
+            Real.exp (((Δ : ℝ) + 1) * J * (β / m))))⁻¹)⁻¹)))) - 1 < 1) :
+    let ρ := NormedSpace.exp (-(β • H))
+    let σ' := truncatedExp (overlapGraph acts) (IsLargeDiam acts lproj) h (β / m) ^ m
+    let ε := Real.exp (m * (Fintype.card κ * Real.exp (-(⌊lproj / (2 * R)⌋₊ /
+        (Real.log (((max 1 (Δ ^ 2) : ℕ) : ℝ) *
+          ((Real.exp (β / m * J) - 1) *
+            Real.exp (((Δ : ℝ) + 1) * J * (β / m))))⁻¹)⁻¹)))) - 1
+    σ'.trace ≠ 0 ∧
+      |σ'.trace.re - ρ.trace.re| ≤ ε * ρ.trace.re ∧
+      (CFC.sqrt ((ρ.trace⁻¹ • ρ - σ'.trace⁻¹ • σ')ᴴ *
+        (ρ.trace⁻¹ • ρ - σ'.trace⁻¹ • σ'))).trace.re ≤ 2 * ε := by
+  have hA : (-(β • H)).IsHermitian := (hHerm.smul (IsSelfAdjoint.all β)).neg
+  have hρpsd : (NormedSpace.exp (-(β • H))).PosSemidef :=
+    Matrix.nonneg_iff_posSemidef.mp hA.isSelfAdjoint.exp_nonneg
+  have hρpos : 0 < (NormedSpace.exp (-(β • H))).trace.re := by
+    rw [hA.re_trace_exp_eq_sum]
+    exact Finset.sum_pos (fun i _ ↦ Real.exp_pos _) Finset.univ_nonempty
+  have hσpsd :
+      (truncatedExp (overlapGraph acts) (IsLargeDiam acts lproj) h (β / m) ^ m).PosSemidef :=
+    posSemidef_truncatedExp_pow (overlapGraph acts) (IsLargeDiam acts lproj) hh (β / m) hmeven
+  have htn := re_trace_sqrt_exp_sub_truncatedExp_pow_le_isLargeDiam hR0 hR hΔ lproj
+    hHerm hH hh hJ hβ hm hxy0 hxy
+  exact ⟨trace_ne_zero_of_re_trace_sqrt_sub_le hρpos hε htn,
+    abs_re_trace_sub_le_of_re_trace_sqrt_sub_le htn,
+    re_trace_sqrt_normalized_sub_le hρpsd hσpsd hρpos hε htn⟩
+
+end ThermalTraceNorm
 
 end ClusterExpansion
