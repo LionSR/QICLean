@@ -2427,3 +2427,17 @@ unitary norm arguments.
 - **Decision:** A lemma replaces the three copies. Finite tensor multiplication is
   also exposed in `Analysis/FiniteKroneckerPowers.lean`; `Entropy/IidSurprisal.lean`
   reuses it instead of its formerly private proof. No new tactic is needed.
+
+### Matrix absolute-value positivity and CFC trace reduction — promoted lemmas (2026-11-29)
+
+- **Pattern:** (a) Convert `CFC.abs_nonneg A` to `PosSemidef` via
+  `nonneg_iff_posSemidef.mp (CFC.abs_nonneg A)`; (b) evaluate `(cfc f P).trace.re`
+  via `rw [hP.cfc_eq]; exact hP.trace_cfc_eq_sum_re f`.
+- **Reuse:** Promoted `Matrix.abs_posSemidef` to `Analysis/Order/DensityMatrix.lean`
+  (reused in `DensityRetract.lean`, `TraceNormAbs.lean`, `TraceDistance.lean`,
+  `SchattenVariational.lean`, and `ConditionalContinuity.lean`) and
+  `Matrix.IsHermitian.re_trace_cfc` to `Analysis/FunctionalCalculus/TraceCFC.lean`
+  (reused in `SchattenVariational.lean`, `TraceHolderSchatten.lean`,
+  `EntropyContinuity.lean`, and `EntropySubadditivity.lean`).
+- **Decision:** Plain named lemmas at the lowest layer needed remove all duplicated
+  idioms without introducing custom tactics.

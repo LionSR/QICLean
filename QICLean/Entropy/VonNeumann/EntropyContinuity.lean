@@ -29,7 +29,7 @@ variable {m : Type*} [Fintype m] [DecidableEq m]
 
 theorem vonNeumannEntropy_eq_re_trace_cfc {ρ : Matrix m m ℂ} (hρ : ρ.IsHermitian) :
     vonNeumannEntropy ρ hρ = RCLike.re (cfc negMulLog ρ).trace := by
-  rw [hρ.cfc_eq, IsHermitian.trace_cfc_eq_sum_re]
+  rw [RCLike.re_eq_complex_re, hρ.re_trace_cfc]
   rfl
 
 /-- **Continuity of the entropy** along a continuous family of Hermitian matrices with

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Order.DensityMatrix
 import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import Mathlib.Analysis.Matrix.Order
@@ -139,7 +140,7 @@ theorem abs_mul_unitary {V : Matrix n n ℂ} (hV : V ∈ unitaryGroup n ℂ)
   rw [← star_eq_conjTranspose]
   have hVV : V * star V = 1 := mem_unitaryGroup_iff.mp hV
   have hb : (0 : Matrix n n ℂ) ≤ star V * CFC.abs A * V := by
-    have := (nonneg_iff_posSemidef.mp (CFC.abs_nonneg A)).conjTranspose_mul_mul_same V
+    have := (abs_posSemidef A).conjTranspose_mul_mul_same V
     rw [star_eq_conjTranspose]
     exact this.nonneg
   have hsq : (star V * CFC.abs A * V) * (star V * CFC.abs A * V) = star (A * V) * (A * V) := by

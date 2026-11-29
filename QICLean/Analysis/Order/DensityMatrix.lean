@@ -9,6 +9,7 @@ import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 import Mathlib.Analysis.RCLike.Lemmas
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Topology.Order.OrderClosed
@@ -251,6 +252,12 @@ namespace Matrix
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 open scoped Matrix.Norms.L2Operator
+
+-- The matrix functional calculus behind `CFC.abs` needs `DecidableEq n`.
+set_option linter.unusedDecidableInType false in
+/-- The absolute value `|A| = √(A†A)` is positive semidefinite. -/
+theorem abs_posSemidef (A : Matrix n n ℂ) : (CFC.abs A).PosSemidef :=
+  nonneg_iff_posSemidef.mp (CFC.abs_nonneg A)
 
 /-- The operator norm of a positive semidefinite matrix is at most its real trace. -/
 theorem PosSemidef.l2_opNorm_le_trace_re {A : Matrix n n ℂ} (hA : A.PosSemidef) :
