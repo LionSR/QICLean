@@ -422,6 +422,11 @@
     \label{thm:mpug_generalized_group_cohomology}
     \lean{GeneralizedCohomology.toMulOppositeCochain,
         GeneralizedCohomology.gaugeToMulOppositeCochain,
+        GeneralizedCohomology.toMulOppositeCochain_apply,
+        GeneralizedCohomology.toMulOppositeCochain_one,
+        GeneralizedCohomology.toMulOppositeCochain_mul,
+        GeneralizedCohomology.toMulOppositeCochain_div,
+        GeneralizedCohomology.toMulOppositeCochain_pow,
         GeneralizedCohomology.isGeneralizedCocycle_iff_isMulCocycle₂,
         GeneralizedCohomology.exists_coboundary_iff_isMulCoboundary₂,
         GeneralizedCohomology.isMulCoboundary₂_coboundary,
@@ -430,7 +435,7 @@
         GeneralizedCohomology.H2Class_eq_zero_iff_exists_coboundary,
         GeneralizedCohomology.card_nsmul_H2Class_eq_zero}
     \leanok
-    \uses{def:mpug_generalized_cocycle, thm:mpug_generalized_cocycle_power}
+    \uses{def:mpug_generalized_cocycle}
     Let the opposite group $G^{\mathrm{op}}$ act on the commutative group
     $M=(\mathsf X\to\C^\times)$ by $(\mathrm{op}(g)\cdot f)(x)=f(gx)$. Under
     the argument-reversing identification
@@ -448,18 +453,18 @@
     $|G|$-multiple of every class vanishes.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{def:mpug_generalized_cocycle, thm:mpug_generalized_coboundary_squared,
-        thm:mpug_generalized_cocycle_power}
+    \uses{def:mpug_generalized_cocycle, thm:mpug_generalized_cocycle_power}
     Evaluating the multiplicative $2$-cocycle equation
     $\widetilde\Omega(ab,c)\widetilde\Omega(a,b)=(a\cdot\widetilde\Omega(b,c))\widetilde\Omega(a,bc)$
     at $(a,b,c)=(\mathrm{op}(k),\mathrm{op}(h),\mathrm{op}(g))$ and $x\in\mathsf X$
     yields $\Omega^x_{g,hk}\Omega^x_{h,k}=\Omega^{kx}_{g,h}\Omega^x_{gh,k}$.
-    Similarly, evaluating the multiplicative $2$-coboundary formula
-    $(a\cdot\widetilde\chi(b))/\widetilde\chi(ab)\cdot\widetilde\chi(a)$ at
+    Similarly, evaluating the multiplicative $2$-coboundary equation
+    $\widetilde\Omega(a,b)=(a\cdot\widetilde\chi(b))/\widetilde\chi(ab)\cdot\widetilde\chi(a)$ at
     $(a,b)=(\mathrm{op}(h),\mathrm{op}(g))$ and $x$ yields
-    $\chi^{hx}_g\chi^x_h/\chi^x_{gh}=(d\chi)^x_{g,h}$. Two cocycles represent
-    the same class in $H^2(G^{\mathrm{op}},M)$ precisely when their quotient is
-    a coboundary, and applying Lemma~\ref{thm:mpug_generalized_cocycle_power}
-    shows that the $|G|$-th power of $\Omega$ is a coboundary, so
-    $|G|[\widetilde\Omega]=0$ in $H^2(G^{\mathrm{op}},M)$.
+    $\Omega^x_{g,h}=\chi^{hx}_g\chi^x_h/\chi^x_{gh}=(d\chi)^x_{g,h}$. Two
+    cocycles represent the same class in $H^2(G^{\mathrm{op}},M)$ precisely when
+    their quotient is a coboundary, and applying
+    Lemma~\ref{thm:mpug_generalized_cocycle_power} shows that the $|G|$-th power
+    of $\Omega$ is a coboundary, so $|G|[\widetilde\Omega]=0$ in
+    $H^2(G^{\mathrm{op}},M)$.
 \end{proof}
