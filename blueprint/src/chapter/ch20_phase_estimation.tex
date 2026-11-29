@@ -159,6 +159,34 @@ control qubits to the register that also holds the target.
 \section{Semiclassical phase estimation}
 \label{sec:phase_estimation_semiclassical}
 
+\begin{lemma}[Deferred measurement for a control-diagonal gate]
+    \label{lem:phase_estimation_deferred_measurement}
+    \lean{QuantumCircuit.Qubit.single_kronecker_one_mul_controlled,
+        QuantumCircuit.Qubit.controlled_deferred_measurement}
+    \leanok
+    \uses{def:qft_gates}
+    Let $V$ be a matrix on a finite basis $\beta$, let
+    $W=\lvert0\rangle\langle0\rvert\otimes1+\lvert1\rangle\langle1\rvert\otimes V$
+    be the controlled gate of $V$, and for $b\in\{0,1\}$ let
+    $P_b=\lvert b\rangle\langle b\rvert\otimes1$. Then
+    \begin{align}
+        P_b W & =(1\otimes V^b)P_b,
+        \notag
+    \end{align}
+    and for every operator $\rho$ on $\C^2\otimes\C^\beta$,
+    \begin{align}
+        P_b(W\rho W^\dagger)P_b & =(1\otimes V^b)(P_b\rho P_b)(1\otimes V^b)^\dagger
+        \notag
+    \end{align}
+    \cite{GriffithsNiu1996}, \cite[\S4.4]{NielsenChuang2010}.
+\end{lemma}
+\begin{proof}\leanok
+    Evaluating both products entrywise on $(c,y),(c',x)\in\{0,1\}\times\beta$
+    gives $\delta_{b,c}\delta_{c,c'}(V^b)_{y,x}$ in both cases $b=0$ and $b=1$,
+    proving $P_b W=(1\otimes V^b)P_b$. Using $P_b^\dagger=P_b$ then gives
+    $P_b W\rho W^\dagger P_b=(P_b W)\rho(P_b W)^\dagger=(1\otimes V^b)(P_b\rho P_b)(1\otimes V^b)^\dagger$.
+\end{proof}
+
 \begin{definition}[Semiclassical phase estimation]
     \label{def:phase_estimation_semiclassical}
     \lean{QuantumCircuit.PhaseEstimation.correction,
@@ -166,16 +194,15 @@ control qubits to the register that also holds the target.
         QuantumCircuit.PhaseEstimation.measureQubit, QuantumCircuit.PhaseEstimation.qubitOutcome,
         QuantumCircuit.PhaseEstimation.measureFrom, QuantumCircuit.PhaseEstimation.outcomesFrom,
         QuantumCircuit.PhaseEstimation.semiclassical,
-        QuantumCircuit.PhaseEstimation.semiclassicalReadout}
+        QuantumCircuit.PhaseEstimation.semiclassicalReadout,
+        QuantumCircuit.PhaseEstimation.measureFromReadout,
+        QuantumCircuit.PhaseEstimation.qftInvMeasureReadout,
+        QuantumCircuit.PhaseEstimation.bitRevControl}
     \leanok
     \uses{def:phase_estimation_circuit, def:circuits_circuit, def:circuits_outcome}
     Semiclassical phase estimation \cite{GriffithsNiu1996} replaces the inverse Fourier
     transform and the measurement by measurements of the control qubits one at a time,
-    in the order $0,1,\dots,t-1$. Griffiths and Niu show that the outcomes have the
-    distribution of the coherent circuit for every input; here this is proved for the
-    input of phase estimation, an eigenvector of the oracle on the
-    target~\cite{gap:gn96_semiclassical_general_input_scope}. Before the qubit $j$ is measured it
-    gets the phase
+    in the order $0,1,\dots,t-1$. Before the qubit $j$ is measured it gets the phase
     gate $\operatorname{diag}(1,e^{-2\pi i\theta_j})$ with
     $\theta_j=\sum_{i<j}b_i/2^{j-i+1}$, where $b_i$ is the outcome of the qubit $i$,
     and then the Hadamard gate. The circuit branches: the layer measuring the qubit $j$
@@ -183,6 +210,63 @@ control qubits to the register that also holds the target.
     chapters in which the continuation after a layer depends on its outcome. The
     readout is the integer whose bit at the site $t-1-j$ is $b_j$.
 \end{definition}
+
+\begin{theorem}[General-input equivalence of semiclassical phase estimation]
+    \label{thm:phase_estimation_semiclassical_general}
+    \lean{QuantumCircuit.PhaseEstimation.kraus_measureFrom_apply,
+        QuantumCircuit.PhaseEstimation.kraus_qftInv_measure_apply,
+        QuantumCircuit.PhaseEstimation.kraus_measureFrom_eq_submatrix_qftInv_measure,
+        QuantumCircuit.PhaseEstimation.kraus_measureFrom_conjTranspose_mul_self_eq,
+        QuantumCircuit.PhaseEstimation.measureFrom_outcomeProb_eq_qftInv_measure,
+        QuantumCircuit.PhaseEstimation.semiclassical_outcomeProb_eq_circuit}
+    \leanok
+    \uses{def:phase_estimation_semiclassical}
+    For every branch $q$ of the semiclassical measurement circuit with outcome bit string $B$
+    and the matching branch $p$ of the inverse Fourier transform followed by computational-basis
+    measurement with bit-reversed outcome string $B^{\mathrm{rev}}$ ($B^{\mathrm{rev}}_s=B_{t-1-s}$),
+    the Kraus operators satisfy
+    \begin{align}
+        K_{\mathrm{semi}}(q)_{\tau,\sigma}
+         & =K_{\mathrm{coh}}(p)_{\operatorname{rev}(\tau),\,\sigma},
+        \qquad
+        K_{\mathrm{semi}}(q)^\dagger K_{\mathrm{semi}}(q)
+        =K_{\mathrm{coh}}(p)^\dagger K_{\mathrm{coh}}(p),
+        \notag
+    \end{align}
+    where $\operatorname{rev}$ reverses the control register and leaves the target fixed.
+    Consequently, for every operator $\rho$ on the control register and the target, every
+    oracle matrix $U$, and every readout $k\in\{0,\dots,2^t-1\}$, the semiclassical
+    measurement circuit has the same outcome probability $k$ on $\rho$ as the inverse Fourier
+    transform followed by measurement, and semiclassical phase estimation has the same outcome
+    probability $k$ on $\rho$ as coherent phase estimation
+    \cite{GriffithsNiu1996}, \cite[\S5.2]{NielsenChuang2010},
+    \cite{gap:gn96_semiclassical_general_input_scope}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:qft_kraus, lem:qft_dft, def:circuits_outcome}
+    Evaluate $K_{\mathrm{semi}}(q)$ on each computational basis vector
+    $\lvert x\rangle\otimes\lvert a\rangle$. Along the branch with outcomes $B$, the
+    corrected measurement of qubit $j$ produces the entry
+    $(H\operatorname{diag}(1,e^{-2\pi i\theta_j}))_{B_j,x_j}\lvert B_j\rangle$. Writing
+    $k=\langle B^{\mathrm{rev}}\rangle=\sum_j B_j 2^j$, one has
+    $2^{t-1-j}k/2^t\equiv B_j/2+\theta_j\pmod 1$, so
+    \begin{align}
+        \prod_{j=0}^{t-1}(H\operatorname{diag}(1,e^{-2\pi i\theta_j}))_{B_j,x_j}
+         & =2^{-t/2}\exp\!\left(-2\pi i\frac{\langle x\rangle k}{2^t}\right)
+        =(F_t^\dagger)_{B^{\mathrm{rev}},\,x}.
+        \notag
+    \end{align}
+    Hence $K_{\mathrm{semi}}(q)_{\tau,\sigma}=\mathbf{1}_{\operatorname{ctrl}(\tau)=B,\,\tau_{\mathrm{tgt}}=\sigma_{\mathrm{tgt}}}(F_t^\dagger)_{B^{\mathrm{rev}},\,\operatorname{ctrl}(\sigma)}$,
+    whereas $K_{\mathrm{coh}}(p)_{\tau,\sigma}=\mathbf{1}_{\operatorname{ctrl}(\tau)=B^{\mathrm{rev}},\,\tau_{\mathrm{tgt}}=\sigma_{\mathrm{tgt}}}(F_t^\dagger)_{B^{\mathrm{rev}},\,\operatorname{ctrl}(\sigma)}$,
+    so $K_{\mathrm{semi}}(q)_{\tau,\sigma}=K_{\mathrm{coh}}(p)_{\operatorname{rev}(\tau),\,\sigma}$.
+    Summing over the bijection $\operatorname{rev}$ yields
+    $K_{\mathrm{semi}}(q)^\dagger K_{\mathrm{semi}}(q)=K_{\mathrm{coh}}(p)^\dagger K_{\mathrm{coh}}(p)$,
+    and cyclicity of the trace gives
+    $\operatorname{tr}(K_{\mathrm{semi}}(q)\rho K_{\mathrm{semi}}(q)^\dagger)=\operatorname{tr}(K_{\mathrm{coh}}(p)\rho K_{\mathrm{coh}}(p)^\dagger)$
+    for every $\rho$. Multiplying on the right by the unique Kraus operator of the preparation
+    gives the same identity for the full phase-estimation circuits, and bijectivity of both
+    readouts equates the outcome probabilities.
+\end{proof}
 
 \begin{theorem}[Semiclassical phase estimation]
     \label{thm:phase_estimation_semiclassical}
@@ -198,27 +282,12 @@ control qubits to the register that also holds the target.
     calls the oracle $2^t-1$ times.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:phase_estimation_success, thm:phase_estimation_query_count,
-        lem:circuits_prob_pure}
-    After the preparation the control register is the product state
-    $\bigotimes_j2^{-1/2}(\lvert0\rangle+e^{2\pi i\varphi2^{t-1-j}}\lvert1\rangle)$, tensored
-    with $u$. Along a branch, the corrected measurement of the qubit $j$ with outcome $b_j$
-    keeps a product state, replacing the factor of the qubit $j$ by
-    $\beta_j\lvert b_j\rangle$ with
-    \begin{align}
-        \beta_j&=\tfrac12\bigl(1+(-1)^{b_j}e^{-2\pi i\theta_j}e^{2\pi i\varphi2^{t-1-j}}\bigr),
-        \notag
-    \end{align}
-    so the branch has probability $\prod_j\lvert\beta_j\rvert^2$. For the readout
-    $k=\sum_jb_j2^j$ one has $k/2^{j+1}\equiv b_j/2+\theta_j$ modulo $1$, hence
-    $\beta_j=\tfrac12(1+z^{2^{t-1-j}})$ with $z=e^{2\pi i(\varphi-k/2^t)}$, and
-    \begin{align}
-        \prod_j\beta_j&=2^{-t}\prod_{s<t}\bigl(1+z^{2^s}\bigr)=2^{-t}\sum_{l<2^t}z^l=\alpha_k.
-        \notag
-    \end{align}
-    The outcomes of the branches are the bit strings, each once, so the readout $k$ has
-    probability $\lvert\alpha_k\rvert^2$. The rest follows from
-    Theorems~\ref{thm:phase_estimation_amplitude} and~\ref{thm:phase_estimation_success}.
+    \uses{thm:phase_estimation_semiclassical_general, thm:phase_estimation_amplitude,
+        thm:phase_estimation_success, thm:phase_estimation_query_count}
+    Specialize Theorem~\ref{thm:phase_estimation_semiclassical_general} to the pure input
+    $\rho=(\lvert0\cdots0\rangle\otimes u)(\lvert0\cdots0\rangle\otimes u)^\dagger$ and apply
+    Theorem~\ref{thm:phase_estimation_amplitude} to obtain probability $\lvert\alpha_k\rvert^2$.
+    The success probability then follows from Theorem~\ref{thm:phase_estimation_success}.
     The measurements contain no calls, so the number of calls is that of the
     preparation.
 \end{proof}

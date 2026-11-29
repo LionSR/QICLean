@@ -8,7 +8,7 @@
 \date{2026-11-20}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source theorem}
 Griffiths and Niu~\cite{GriffithsNiu1996} replace the inverse quantum Fourier
@@ -65,39 +65,52 @@ therefore $\prod_j\lvert\beta_j\rvert^2$, and this product is computed to be
 $\lvert\alpha_k\rvert^2$. For a general input the control register is
 entangled with the target after the calls, and no branch is a product state.
 
-\section{Elimination}
-The source-faithful statement is an identity of instruments that does not
-mention the input: for every operator $\rho$ on the control register and the
-target, the semiclassical circuit and the coherent circuit (the inverse
-Fourier transform followed by the measurement of the register) have the same
-outcome probabilities on $\rho$. It follows from two facts.
+\section{Resolution}
+The general-input identity is now formalized for every operator $\rho$ on the
+control register and the target, removing the eigenvector scope restriction.
 \begin{enumerate}
     \item \emph{Deferred measurement.} Let $P_0,P_1$ be the projections of a
           control qubit on $\lvert0\rangle$ and $\lvert1\rangle$, and let
           $W=P_0\otimes1+P_1\otimes V$ be a gate diagonal in the control. Then
-          for every $\rho$ and every outcome $b$,
+          $(P_b\otimes1)W=(1\otimes V^b)(P_b\otimes1)$, and for every operator
+          $\rho$ and every outcome $b\in\{0,1\}$,
           \begin{align}
-              (P_b\otimes1)\,W\rho W^*\,(P_b\otimes1)
-               & =(1\otimes V^b)(P_b\otimes1)\rho(P_b\otimes1)(1\otimes V^b)^*.
+              (P_b\otimes1)\,W\rho W^\dagger\,(P_b\otimes1)
+               & =(1\otimes V^b)(P_b\otimes1)\rho(P_b\otimes1)(1\otimes V^b)^\dagger.
               \label{eq:gn96_semiclassical_general_input_scope_deferred}
           \end{align}
-          Hence measuring the control after $W$ is the instrument
-          ``measure the control, then apply $V^b$''.
-    \item \emph{The Fourier circuit.} The inverse Fourier transform is the
-          product, over $j$, of the Hadamard gate on the qubit $j$ preceded by
-          the controlled phase gates whose controls are the qubits $i<j$ and
-          whose phases sum to $e^{-2\pi i\theta_j}$ on the outcomes $b_i$.
-          Applying~\eqref{eq:gn96_semiclassical_general_input_scope_deferred}
-          to every controlled phase gate, in the order of the measurements,
-          turns the measurement of the transformed register into the
-          semiclassical measurements, branch by branch.
+          This is formalized in both Kraus-operator and instrument
+          forms.\footnote{Formal declarations:
+              \leanid{QuantumCircuit.Qubit.single_kronecker_one_mul_controlled}
+              and
+              \leanid{QuantumCircuit.Qubit.controlled_deferred_measurement} in
+              \doclink{QICLean/Circuit/Core/Qudit}.}
+    \item \emph{General-input Kraus and outcome equivalence.} Evaluating the
+          Kraus operator of each branch $q$ of the semiclassical measurement
+          circuit with outcomes $B$ on the computational basis
+          $\lvert x\rangle\otimes\lvert a\rangle$ gives entry
+          $(F_t^\dagger)_{B^{\mathrm{rev}},x}$ whenever the output control
+          register equals $B$ and the target configuration is preserved, and
+          $0$ otherwise. Comparing with the inverse Fourier transform followed
+          by computational-basis measurement on the matching branch $p$ with
+          outcome string $B^{\mathrm{rev}}$ yields the exact branch-by-branch
+          Kraus identity
+          $K_{\mathrm{semi}}(q)_{\tau,\sigma}=K_{\mathrm{coh}}(p)_{\operatorname{rev}(\tau),\sigma}$,
+          hence $K_{\mathrm{semi}}(q)^\dagger K_{\mathrm{semi}}(q)=K_{\mathrm{coh}}(p)^\dagger K_{\mathrm{coh}}(p)$,
+          and identical outcome probabilities on every operator $\rho$ both for
+          the standalone inverse Fourier measurement and for the full
+          phase-estimation circuit.\footnote{Formal declarations:
+              \leanid{QuantumCircuit.PhaseEstimation.kraus_measureFrom_eq_submatrix_qftInv_measure},
+              \leanid{QuantumCircuit.PhaseEstimation.kraus_measureFrom_conjTranspose_mul_self_eq},
+              \leanid{QuantumCircuit.PhaseEstimation.measureFrom_outcomeProb_eq_qftInv_measure},
+              and
+              \leanid{QuantumCircuit.PhaseEstimation.semiclassical_outcomeProb_eq_circuit}
+              in \doclink{QICLean/Circuit/Algorithm/SemiclassicalPhaseEstimation}.}
 \end{enumerate}
-Both facts are identities of operators, so the induction runs over the
-measured qubits on an arbitrary operator, with no product structure. The
-eigenvector theorem is then the specialization of the general identity to the
-input $\lvert0\cdots0\rangle\otimes u$, composed with the coherent
-phase-estimation theorem.\footnote{Formal declaration:
-    \leanid{QuantumCircuit.PhaseEstimation.outcomeProb_eq} in
+The eigenvector theorem is now a one-line specialization of
+\leanid{QuantumCircuit.PhaseEstimation.semiclassical_outcomeProb_eq_circuit}
+composed with the coherent phase-estimation theorem.\footnote{Formal
+    declaration: \leanid{QuantumCircuit.PhaseEstimation.outcomeProb_eq} in
     \doclink{QICLean/Circuit/Algorithm/PhaseEstimation}.}
 
 \bibliographystyle{alpha}

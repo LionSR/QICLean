@@ -232,6 +232,10 @@ private theorem forall_isSingleIndex_unitary (V : Matrix (Fin 2 × Fin m) (Fin 2
     (Circuit.forall_seq _ _ (forall_isSingleIndex_queries _))).comp _
     (forall_isSingleIndex_qftInv V)
 
+/-- The inverse Fourier transform has one branch. -/
+theorem nonempty_unique_index_qftInv : Nonempty (Unique (qftInv t m).Index) :=
+  Circuit.nonempty_unique_index _ (forall_isSingleIndex_qftInv 0)
+
 /-- The unitary part has one branch. -/
 private theorem unique_index_unitary : Nonempty (Unique (unitary t m).Index) :=
   Circuit.nonempty_unique_index _ (forall_isSingleIndex_unitary 0)
@@ -417,7 +421,7 @@ private theorem query_mulVec {U : Matrix (Fin m) (Fin m) ℂ} {u : Fin m → ℂ
     ring
 
 /-- The outcomes of the measurement layer are the configurations of the control register. -/
-private def measuredEquiv : (measureLayer t m).Index ≃ Config (Qudits (Fin t) 2) where
+def measuredEquiv : (measureLayer t m).Index ≃ Config (Qudits (Fin t) 2) where
   toFun := measured t m
   invFun x := (fun b ↦ absurd b.2 (Finset.notMem_empty _), fun
     | ⟨.inl j, _⟩ => x j
@@ -429,7 +433,9 @@ private def measuredEquiv : (measureLayer t m).Index ≃ Config (Qudits (Fin t) 
     · rfl
   right_inv x := rfl
 
-private theorem measure_entry (ev : Interpretation (Gate t m)) (i : (measureLayer t m).Index)
+/-- The `(y, x)` entry of the measurement layer's Kraus operator is `1` when `y = x` and the
+control register equals the measured bit string, and `0` otherwise. -/
+theorem measure_entry (ev : Interpretation (Gate t m)) (i : (measureLayer t m).Index)
     (y x : Config (system t m)) : (measureLayer t m).kraus ev i y x =
       if y = x ∧ control t m y = measured t m i then 1 else 0 := by
   rw [Layer.kraus_ofOnsite, piKronecker_apply]
@@ -527,7 +533,7 @@ private theorem queries_eq :
   simp only [List.map_replicate]
 
 /-- The Kraus operator of the inverse Fourier transform on the register. -/
-private theorem kraus_qftInv (V : Matrix (Fin 2 × Fin m) (Fin 2 × Fin m) ℂ)
+theorem kraus_qftInv (V : Matrix (Fin 2 × Fin m) (Fin 2 × Fin m) ℂ)
     (p : (qftInv t m).Index) :
     (qftInv t m).kraus (Interpretation.sum KrausGate.ev (Oracle.ev V)) p =
       ((dft t)ᴴ ⊗ₖ (1 : Matrix (Unit → Fin m) (Unit → Fin m) ℂ)).submatrix
@@ -618,7 +624,7 @@ private theorem prob_eq {U : Matrix (Fin m) (Fin m) ℂ} {u : Fin m → ℂ} (hu
   simp
 
 /-- The readout is a bijection from the branches onto the integers below `2^t`. -/
-private theorem readout_bijective : Function.Bijective (readout t m) := by
+theorem readout_bijective : Function.Bijective (readout t m) := by
   obtain ⟨hu⟩ := unique_index_unitary (t := t) (m := m)
   let e : (circuit t m).Index ≃ Fin (2 ^ t) :=
     ((unitary t m).compIndexEquiv _).trans ((Equiv.uniqueProd _ _).trans

@@ -11,34 +11,29 @@ import QICLean.Circuit.Algorithm.PhaseEstimation
 The inverse Fourier transform followed by a measurement can be replaced by measurements of the
 qubits one at a time, each preceded by a phase correction chosen from the earlier outcomes
 (Griffiths–Niu, *Semiclassical Fourier transform for quantum computation*, PRL 76 (1996) 3228;
-Nielsen–Chuang, §5.2). Griffiths and Niu show this for every input state; here it is proved for
-the input of phase estimation, `|0…0⟩ ⊗ u` with an eigenvector `u`, where the control register
-is a product state after the calls. After the preparation, the control qubit `j` carries
-`(|0⟩ + e^{2πiφ 2^{t-1-j}} |1⟩)/√2`. The qubits are measured in the order `0, 1, …, t - 1`: the
-qubit `j` gets the phase gate `diag(1, e^{-2πiθ})`, with `θ = ∑_{i < j} bᵢ / 2^{j-i+1}` from the
-outcomes `bᵢ` of the qubits measured before it, then the Hadamard gate, and is measured. The
-outcome of the qubit `j` is the bit of the estimate `k` at the site `t - 1 - j`.
+Nielsen–Chuang, §5.2). The qubits are measured in the order `0, 1, …, t - 1`: the qubit `j` gets
+the phase gate `diag(1, e^{-2πiθ})`, with `θ = ∑_{i < j} bᵢ / 2^{j-i+1}` from the outcomes `bᵢ`
+of the qubits measured before it, then the Hadamard gate, and is measured. The outcome of the
+qubit `j` is the bit of the estimate `k` at the site `t - 1 - j`.
 
 This is a circuit with classical feedback: the layer measuring the qubit `j` depends on the
 outcomes of the earlier layers. It is the first circuit here whose continuation `next i` in
-`Circuit.step` depends on the outcome `i`. On the eigenvector input its outcomes have the
-distribution of the coherent circuit, so the success probability and the number of calls are
-those of phase estimation; the circuit has no two-qubit gates after the calls.
+`Circuit.step` depends on the outcome `i`. For every operator `ρ` on the control register and the
+target — not only eigenvector product inputs — the Kraus operator on each branch of the
+semiclassical measurements agrees with the corresponding branch of the coherent inverse Fourier
+transform followed by measurement up to bit-reversing the post-measurement control register. Hence
+the two instruments share the same POVM effects `Kᴴ K` and identical outcome distributions on
+every input `ρ`, so the success probability and the number of calls are those of phase estimation;
+the circuit has no two-qubit gates after the calls.
 
-**Scope restriction (eigenvector input):** `semiclassical_outcomeProb_eq` and
-`semiclassical_accurate_prob_ge` assume the input `|0…0⟩ ⊗ u` with `U u = e^{2πiφ} u`, while
-Griffiths and Niu prove that the semiclassical measurements reproduce the outcome distribution
-of the coherent circuit for every input. Documented in
-`docs/paper-gaps/gn96_semiclassical_general_input_scope.tex`, with the elimination by deferred
-measurement, an identity of instruments valid on every input.
-
-The proof follows a branch. After the preparation the control register is the product state
-`∏ⱼ 2^{-1/2} (|0⟩ + e^{2πiφ 2^{t-1-j}} |1⟩)`. The corrected measurement of the qubit `j` with
-the outcome `bⱼ` keeps a product state, the qubit `j` replaced by `βⱼ |bⱼ⟩` with
-`βⱼ = (1 + (-1)^{bⱼ} e^{-2πiθⱼ} e^{2πiφ 2^{t-1-j}})/2`. Writing `k = ∑ⱼ bⱼ 2^j` for the readout,
-`k/2^{j+1} ≡ bⱼ/2 + θⱼ` modulo `1`, so `βⱼ = (1 + z^{2^{t-1-j}})/2` with `z = e^{2πi(φ - k/2^t)}`,
-and `∏ⱼ βⱼ = 2^{-t} ∑_{l < 2^t} z^l = αₖ`. The outcomes of the branches are the bit strings,
-each once.
+The proof evaluates the Kraus operator of a branch of `measureFrom` on every computational basis
+vector `|x⟩ ⊗ |a⟩` (which is a product state). Along a branch with outcomes `B`, the corrected
+measurement of the qubit `j` produces the entry `((H D_{θⱼ})(Bⱼ, xⱼ)) |Bⱼ⟩`, whose product over
+`j` equals `(F_tᴴ)(B^rev, x)` because `k / 2^{j+1} ≡ Bⱼ/2 + θⱼ` modulo `1` for `k = ∑ⱼ Bⱼ 2^j`.
+This matches the Kraus operator of `qftInv` followed by `measureLayer` with outcome `B^rev`, up to
+bit-reversing the control register on the output. The general-input identity for `semiclassical`
+and `circuit` follows by composing with the single-branch preparation, and the eigenvector theorem
+specializes directly from `PhaseEstimation.outcomeProb_eq`.
 
 ## Main definitions
 
@@ -46,17 +41,28 @@ each once.
 * `QuantumCircuit.PhaseEstimation.measureQubit` — the corrected measurement of one qubit.
 * `QuantumCircuit.PhaseEstimation.semiclassical` — the circuit, with its readout
   `semiclassicalReadout`.
+* `QuantumCircuit.PhaseEstimation.bitRevControl` — bit-reversal on the control register.
+* `QuantumCircuit.PhaseEstimation.measureFromReadout`,
+  `QuantumCircuit.PhaseEstimation.qftInvMeasureReadout` — readouts of the standalone semiclassical
+  and coherent measurement instruments.
 
 ## Main results
 
-* `QuantumCircuit.PhaseEstimation.semiclassical_outcomeProb_eq` — the outcome `k` has the
-  probability `|αₖ|²` of the coherent circuit.
+* `QuantumCircuit.PhaseEstimation.kraus_measureFrom_eq_submatrix_qftInv_measure` — branch-by-branch
+  Kraus-operator equivalence up to control-register bit-reversal.
+* `QuantumCircuit.PhaseEstimation.measureFrom_outcomeProb_eq_qftInv_measure` — for every operator
+  `ρ`, the semiclassical measurement circuit has the same outcome distribution as `qftInv`
+  followed by `measureLayer`.
+* `QuantumCircuit.PhaseEstimation.semiclassical_outcomeProb_eq_circuit` — for every operator `ρ`
+  and every oracle `U`, `semiclassical` has the same outcome distribution as `circuit`.
+* `QuantumCircuit.PhaseEstimation.semiclassical_outcomeProb_eq` — on the eigenvector input, the
+  outcome `k` has the probability `|αₖ|²` of the coherent circuit.
 * `QuantumCircuit.PhaseEstimation.semiclassical_accurate_prob_ge` — the success probability.
 * `QuantumCircuit.PhaseEstimation.queryCount_semiclassical` — the number of calls.
 -/
 
 open Matrix ManyBody Complex
-open QuantumCircuit.Qubit (encode hadamard controlled)
+open QuantumCircuit.Qubit (encode hadamard controlled dft)
 
 namespace QuantumCircuit
 
@@ -112,6 +118,37 @@ noncomputable abbrev semiclassical : Circuit (geometry t) (Gate t m) (system t m
 /-- The measured integer: the outcome of the qubit `j` is the bit at the site `t - 1 - j`. -/
 noncomputable def semiclassicalReadout (p : (semiclassical t m).Index) : Fin (2 ^ t) :=
   encode t fun s ↦ outcomesFrom t m (List.finRange t) 0 ((prepare t m).compIndexEquiv _ p).2 s.rev
+
+/-- The readout of the standalone semiclassical measurement circuit: the outcome of qubit `j`
+gives bit `t - 1 - j` of the encoded integer. -/
+noncomputable def measureFromReadout (q : (measureFrom t m (List.finRange t) 0).Index) :
+    Fin (2 ^ t) :=
+  encode t fun s ↦ outcomesFrom t m (List.finRange t) 0 q s.rev
+
+/-- The readout of the coherent inverse Fourier transform followed by computational-basis
+measurement of the control register. -/
+noncomputable def qftInvMeasureReadout
+    (p : ((qftInv t m).comp (Circuit.ofLayer (measureLayer t m))).Index) : Fin (2 ^ t) :=
+  encode t (measured t m ((qftInv t m).compIndexEquiv _ p).2.1)
+
+/-- Bit-reversal on the control register, leaving the target register unchanged. -/
+def bitRevControl : Config (system t m) ≃ Config (system t m) where
+  toFun σ
+    | .inl j => σ (.inl j.rev)
+    | .inr u => σ (.inr u)
+  invFun σ
+    | .inl j => σ (.inl j.rev)
+    | .inr u => σ (.inr u)
+  left_inv σ := by
+    funext s
+    rcases s with j | u
+    · exact congrArg (fun k : Fin t ↦ (σ (.inl k) : Fin 2)) (Fin.rev_rev j)
+    · rfl
+  right_inv σ := by
+    funext s
+    rcases s with j | u
+    · exact congrArg (fun k : Fin t ↦ (σ (.inl k) : Fin 2)) (Fin.rev_rev j)
+    · rfl
 
 variable {t m}
 
@@ -295,29 +332,7 @@ private theorem finalFactors_eq : ∀ (l : List (Fin t)), l.Pairwise (· < ·) �
             congrArg (fun θ ↦ beta θ (qubitOutcome t m q) (F i)) hc]
       · rw [ih2 i hi, Function.update_of_ne (hl.1 i hi).ne']
 
-/-! ### The probabilities -/
-
-/-- The factor of the qubit `i` after the preparation:
-`2^{-1/2} (|0⟩ + e^{2πiφ 2^{t-1-i}} |1⟩)`. -/
-private noncomputable def preparedFactor (φ : ℝ) (i : Fin t) (y : Fin 2) : ℂ :=
-  invSqrtTwo * exp (2 * Real.pi * I * φ) ^ ((y : ℕ) * 2 ^ (t - 1 - (i : ℕ)))
-
-private theorem prepared_eq (φ : ℝ) (x : Config (Qudits (Fin t) 2)) :
-    invSqrtTwo ^ t * exp (2 * Real.pi * I * φ) ^ (encode t x : ℕ) =
-      prodState (preparedFactor φ) x := by
-  rw [prodState, Qudit.encode_apply]
-  simp only [preparedFactor, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
-    Fintype.card_fin, Finset.prod_pow_eq_pow_sum]
-
-/-- `∑_{j < 2^t} z^j = ∏_{s < t} (1 + z^{2^s})`. -/
-private theorem geom_sum_two_pow (z : ℂ) (t : ℕ) :
-    ∑ j ∈ Finset.range (2 ^ t), z ^ j = ∏ s ∈ Finset.range t, (1 + z ^ 2 ^ s) := by
-  induction t with
-  | zero => simp
-  | succ t ih =>
-    rw [pow_succ, mul_two, Finset.sum_range_add, Finset.prod_range_succ, ← ih]
-    simp only [pow_add, ← Finset.mul_sum]
-    ring
+/-! ### General-input Kraus operator equivalence -/
 
 /-- The digits of `k = ∑ B_{i'} 2^{i'}` around the position `i`. -/
 private theorem digits_split (t : ℕ) (B : Fin t → Fin 2) (i : Fin t) :
@@ -355,22 +370,13 @@ private theorem digits_split (t : ℕ) (B : Fin t → Fin 2) (i : Fin t) :
   rw [Finset.sum_congr rfl h1, Finset.sum_congr rfl h2]
   ring
 
-private theorem beta_preparedFactor (θ φ : ℝ) (c : Fin 2) (i : Fin t) :
-    beta θ c (preparedFactor φ i) = 2⁻¹ * (1 + (-1) ^ (c : ℕ) *
-      exp (-(2 * Real.pi * I * θ)) * exp (2 * Real.pi * I * φ) ^ 2 ^ (t - 1 - (i : ℕ))) := by
-  simp only [beta, correctedHadamard, Fin.sum_univ_two, mul_diagonal, Qubit.hadamard_apply,
-    preparedFactor, Fin.val_zero, Fin.val_one, mul_zero, pow_zero, Nat.cast_zero, Nat.cast_one,
-    mul_one, zero_mul, neg_zero, Complex.exp_zero, one_mul]
-  linear_combination (1 + (-1) ^ (c : ℕ) * exp (-(2 * Real.pi * I * θ)) *
-    exp (2 * Real.pi * I * φ) ^ 2 ^ (t - 1 - (i : ℕ))) * invSqrtTwo_mul_self
-
-/-- The phase of the qubit `i` after the corrections is that of `z^{2^{t-1-i}}`,
-`z = e^{2πi(φ - k/2^t)}`, because `k/2^{i+1} ≡ bᵢ/2 + θᵢ` modulo `1`. -/
-private theorem phase_eq (φ : ℝ) (B : Fin t → Fin 2) (i : Fin t) :
-    (-1) ^ (B i : ℕ) * exp (-(2 * Real.pi * I * correction t B i)) *
-      exp (2 * Real.pi * I * φ) ^ 2 ^ (t - 1 - (i : ℕ)) =
-      exp (2 * Real.pi * I * (φ - (encode t fun s ↦ B s.rev : ℕ) / 2 ^ t)) ^
-        2 ^ (t - 1 - (i : ℕ)) := by
+/-- The phase factor on qubit `i` from `(-1)^{Bᵢ} e^{-2πiθᵢ}` equals
+`e^{-2πi (2^{t-1-i} k / 2^t)}` where `k = ⟨B^rev⟩ = ∑ B_{i'} 2^{i'}`, because
+`k / 2^{i+1} ≡ Bᵢ/2 + θᵢ` modulo `1`. -/
+private theorem phase_factor_eq (B : Fin t → Fin 2) (i : Fin t) :
+    (-1) ^ (B i : ℕ) * exp (-(2 * Real.pi * I * correction t B i)) =
+      exp (-(2 * Real.pi * I *
+        (((2 ^ (t - 1 - (i : ℕ)) : ℕ) : ℂ) * ((encode t fun s ↦ B s.rev : ℕ) : ℂ)) / 2 ^ t)) := by
   set k : ℕ := ((encode t fun s ↦ B s.rev : Fin (2 ^ t)) : ℕ)
   set M : ℕ := ∑ i' ∈ Finset.univ.filter (i < ·), (B i' : ℕ) * 2 ^ ((i' : ℕ) - i - 1)
   have hk : (k : ℝ) = ∑ i', ((B i' : ℕ) : ℝ) * 2 ^ (i' : ℕ) := by
@@ -397,51 +403,259 @@ private theorem phase_eq (φ : ℝ) (B : Fin t → Fin 2) (i : Fin t) :
     exact this
   have hB : exp (Real.pi * I * ((B i : ℕ) : ℂ)) = (-1) ^ (B i : ℕ) := by
     rcases Fin.exists_fin_two.mp ⟨B i, rfl⟩ with h | h <;> rw [h] <;> simp [Complex.exp_pi_mul_I]
-  rw [← Complex.exp_nat_mul, ← Complex.exp_nat_mul]
-  push_cast
-  rw [show (2 : ℂ) ^ (t - 1 - (i : ℕ)) * (2 * Real.pi * I * (φ - k / 2 ^ t)) =
-      2 ^ (t - 1 - (i : ℕ)) * (2 * Real.pi * I * φ) -
-        2 * Real.pi * I * (2 ^ (t - 1 - (i : ℕ)) * k / 2 ^ t) by ring, hw',
-    Complex.exp_sub, show 2 * Real.pi * I * (M + ((B i : ℕ) : ℂ) / 2 + correction t B i) =
-      M * (2 * Real.pi * I) + Real.pi * I * ((B i : ℕ) : ℂ) +
-        2 * Real.pi * I * correction t B i by ring, Complex.exp_add, Complex.exp_add,
-    Complex.exp_nat_mul_two_pi_mul_I, hB, Complex.exp_neg]
+  have hexp :
+      -(2 * Real.pi * I *
+        (((2 ^ (t - 1 - (i : ℕ)) : ℕ) : ℂ) * (k : ℂ)) / 2 ^ t) =
+      -(2 * Real.pi * I * (2 ^ (t - 1 - (i : ℕ)) * k / 2 ^ t)) := by
+    push_cast; ring
+  rw [hexp, hw',
+    show -(2 * Real.pi * I * (M + ((B i : ℕ) : ℂ) / 2 + correction t B i)) =
+      -(M * (2 * Real.pi * I) + Real.pi * I * ((B i : ℕ) : ℂ) +
+        2 * Real.pi * I * correction t B i) by ring,
+    Complex.exp_neg, Complex.exp_neg, Complex.exp_add, Complex.exp_add,
+    Complex.exp_nat_mul_two_pi_mul_I, hB]
   rcases Fin.exists_fin_two.mp ⟨B i, rfl⟩ with h | h <;> rw [h] <;> field_simp <;> norm_num
 
-/-- The product of the amplitudes of the corrected measurements is the amplitude of the
-readout. -/
-private theorem prod_beta (φ : ℝ) (B : Fin t → Fin 2) :
-    ∏ i, beta (correction t B i) (B i) (preparedFactor φ i) =
-      amplitude t φ (encode t fun s ↦ B s.rev) := by
-  set z := exp (2 * Real.pi * I * (φ - (encode t fun s ↦ B s.rev : ℕ) / 2 ^ t))
-  rw [amplitude_eq_geom_sum, geom_sum_two_pow, ← Finset.prod_range_reflect,
-    ← Fin.prod_univ_eq_prod_range (fun s ↦ 1 + z ^ 2 ^ (t - 1 - s)),
-    show ((2 : ℂ) ^ t)⁻¹ = ∏ _i : Fin t, (2 : ℂ)⁻¹ by simp, ← Finset.prod_mul_distrib]
-  refine Finset.prod_congr rfl fun i _ ↦ ?_
-  rw [beta_preparedFactor, phase_eq]
+/-- Each single-qubit corrected Hadamard matrix entry matches the corresponding factor of
+`F_tᴴ(B^rev, x)`. -/
+private theorem correctedHadamard_eq_factor (B x : Config (Qudits (Fin t) 2)) (i : Fin t) :
+    correctedHadamard (correction t B i) (B i) (x i) =
+      invSqrtTwo * exp (-(2 * Real.pi * I *
+        ((((x i : ℕ) * 2 ^ (t - 1 - (i : ℕ)) : ℕ) : ℂ) *
+          ((encode t fun s ↦ B s.rev : ℕ) : ℂ)) / 2 ^ t)) := by
+  simp only [correctedHadamard, mul_diagonal, Qubit.hadamard_apply]
+  rcases Fin.exists_fin_two.mp ⟨x i, rfl⟩ with hx | hx
+  · rw [hx]
+    simp
+  · rw [hx]
+    simp only [Fin.val_one, mul_one, Nat.cast_one, one_mul]
+    rw [mul_assoc]
+    congr 1
+    exact phase_factor_eq B i
 
-private theorem prob_semiclassical {U : Matrix (Fin m) (Fin m) ℂ} {u : Fin m → ℂ}
-    (hu : star u ⬝ᵥ u = 1) {φ : ℝ} (huφ : U *ᵥ u = exp (2 * Real.pi * I * φ) • u)
-    (p : (semiclassical t m).Index) :
-    (semiclassical t m).prob (Interpretation.sum KrausGate.ev (Oracle.ev (controlled U)))
-      (vecMulVec (input t m u) (star (input t m u))) p =
-      ‖amplitude t φ (semiclassicalReadout t m p)‖ ^ 2 := by
-  rw [Circuit.prob_vecMulVec, Circuit.kraus_comp, ← mulVec_mulVec, kraus_prepare_mulVec huφ,
-    show (fun x ↦ invSqrtTwo ^ t * exp (2 * Real.pi * I * φ) ^ (encode t x : ℕ)) =
-      prodState (preparedFactor φ) from funext (prepared_eq φ), kraus_measureFrom_mulVec,
-    sum_norm_sq_registerState hu, semiclassicalReadout, ← prod_beta]
-  generalize ((prepare t m).compIndexEquiv _ p).2 = q
-  obtain ⟨-, h⟩ := finalFactors_eq (List.finRange t) (List.pairwise_lt_finRange t) 0
-    (preparedFactor φ) q
-  simp only [prodState, norm_prod, ← Finset.prod_pow]
-  rw [← Fintype.prod_sum fun i y ↦
-    ‖finalFactors (List.finRange t) 0 (preparedFactor φ) q i y‖ ^ 2]
-  refine Finset.prod_congr rfl fun i _ ↦ ?_
-  rw [h i (List.mem_finRange i)]
-  simp only [apply_ite (fun z : ℂ ↦ ‖z‖ ^ 2), norm_zero, ne_eq, OfNat.ofNat_ne_zero,
-    not_false_eq_true, zero_pow]
-  rw [Finset.sum_ite_eq']
-  simp
+/-- The product of single-qubit corrected Hadamard entries over all control qubits equals the
+inverse Fourier transform entry `(dft t)ᴴ (B^rev) x`. -/
+private theorem prod_correctedHadamard_eq_dft_conjTranspose
+    (B x : Config (Qudits (Fin t) 2)) :
+    ∏ i : Fin t, correctedHadamard (correction t B i) (B i) (x i) =
+      (dft t)ᴴ (fun s ↦ B s.rev) x := by
+  simp_rw [correctedHadamard_eq_factor B x]
+  rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+    ← Complex.exp_sum]
+  have hsum :
+      ∑ i : Fin t, -(2 * Real.pi * I *
+        ((((x i : ℕ) * 2 ^ (t - 1 - (i : ℕ)) : ℕ) : ℂ) *
+          ((encode t fun s ↦ B s.rev : ℕ) : ℂ)) / 2 ^ t) =
+      -(2 * Real.pi * I *
+        (((encode t x : ℕ) : ℂ) * ((encode t fun s ↦ B s.rev : ℕ) : ℂ)) / 2 ^ t) := by
+    have hx : ((encode t x : ℕ) : ℂ) =
+        ∑ i : Fin t, (((x i : ℕ) * 2 ^ (t - 1 - (i : ℕ)) : ℕ) : ℂ) := by
+      rw [Qudit.encode_apply]
+      push_cast
+      rfl
+    rw [hx, Finset.sum_mul, Finset.mul_sum, Finset.sum_div, ← Finset.sum_neg_distrib]
+  rw [hsum, conjTranspose_apply, Qubit.dft_apply, star_mul',
+    show star (invSqrtTwo ^ t) = invSqrtTwo ^ t by simp, Complex.star_def, ← Complex.exp_conj]
+  congr 1
+  congr 1
+  simp only [map_div₀, map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I, map_pow,
+    map_natCast]
+  ring
+
+/-- The configuration of the target register. -/
+private def target (σ : Config (system t m)) : Fin m :=
+  σ (.inr ())
+
+/-- Every computational basis vector `|σ⟩` is a product state `|control σ⟩ ⊗ |σ(target)⟩`. -/
+private theorem single_eq_registerState (σ : Config (system t m)) :
+    Pi.single σ (1 : ℂ) =
+      registerState (fun a : Fin m ↦ if a = target σ then (1 : ℂ) else 0)
+        (prodState fun i b ↦ if b = control t m σ i then (1 : ℂ) else 0) := by
+  funext τ
+  rw [Pi.single_apply, registerState, prodState]
+  by_cases h : τ = σ
+  · subst h
+    simp only [ite_true]
+    change (1 : ℂ) = (∏ _ : Fin t, (1 : ℂ)) * (if target τ = target τ then 1 else 0)
+    simp
+  · simp only [h, ite_false]
+    obtain ⟨s, hs⟩ := Function.ne_iff.mp h
+    rcases s with i | u
+    · have hne : control t m τ i ≠ control t m σ i := hs
+      have h0 : (∏ j : Fin t, if control t m τ j = control t m σ j then (1 : ℂ) else 0) = 0 :=
+        Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hne])
+      simp [h0]
+    · cases u
+      have hne : target τ ≠ target σ := hs
+      change (0 : ℂ) = _ * (if target τ = target σ then (1 : ℂ) else 0)
+      simp [hne]
+
+/-- Exact matrix entries of the Kraus operator on branch `q` of `measureFrom`: projecting onto the
+measured outcome string `B` on the control register with amplitude `(dft t)ᴴ (B^rev) (control σ)`,
+and acting as the identity on the target register. -/
+theorem kraus_measureFrom_apply (ev : Interpretation (Oracle (Fin 2 × Fin m)))
+    (q : (measureFrom t m (List.finRange t) 0).Index) (τ σ : Config (system t m)) :
+    (measureFrom t m (List.finRange t) 0).kraus (Interpretation.sum KrausGate.ev ev) q τ σ =
+      if control t m τ = outcomesFrom t m (List.finRange t) 0 q ∧ τ (.inr ()) = σ (.inr ())
+      then (dft t)ᴴ (fun s ↦ outcomesFrom t m (List.finRange t) 0 q s.rev) (control t m σ)
+      else 0 := by
+  set B := outcomesFrom t m (List.finRange t) 0 q
+  have hcol :
+      (measureFrom t m (List.finRange t) 0).kraus (Interpretation.sum KrausGate.ev ev) q τ σ =
+        ((measureFrom t m (List.finRange t) 0).kraus (Interpretation.sum KrausGate.ev ev) q *ᵥ
+          Pi.single σ (1 : ℂ)) τ := by
+    simp [mulVec, dotProduct, Pi.single_apply]
+  rw [hcol, single_eq_registerState, kraus_measureFrom_mulVec, registerState, prodState]
+  obtain ⟨-, hfac⟩ := finalFactors_eq (List.finRange t) (List.pairwise_lt_finRange t) 0
+    (fun i b ↦ if b = control t m σ i then (1 : ℂ) else 0) q
+  have hbeta : ∀ i : Fin t,
+      beta (correction t B i) (B i) (fun b ↦ if b = control t m σ i then (1 : ℂ) else 0) =
+        correctedHadamard (correction t B i) (B i) (control t m σ i) := fun i ↦ by
+    simp [beta]
+  by_cases h : control t m τ = B ∧ τ (.inr ()) = σ (.inr ())
+  · simp only [h, and_self, ite_true]
+    obtain ⟨hctrl, htgt⟩ := h
+    have htgt' : target τ = target σ := htgt
+    change _ * (if target τ = target σ then (1 : ℂ) else 0) = _
+    simp only [htgt', ite_true, mul_one]
+    rw [← prod_correctedHadamard_eq_dft_conjTranspose]
+    refine Finset.prod_congr rfl fun i _ ↦ ?_
+    rw [hfac i (List.mem_finRange i)]
+    simpa [B] using hbeta i
+  · simp only [h, ite_false]
+    by_cases htgt : τ (.inr ()) = σ (.inr ())
+    · have hne : control t m τ ≠ B := fun hctrl ↦ h ⟨hctrl, htgt⟩
+      obtain ⟨i, hi⟩ := Function.ne_iff.mp hne
+      have h0 : (∏ j : Fin t,
+          finalFactors (List.finRange t) 0
+            (fun j b ↦ if b = control t m σ j then (1 : ℂ) else 0) q j
+            (control t m τ j)) = 0 := by
+        refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
+        rw [hfac i (List.mem_finRange i)]
+        change (if control t m τ i = B i then _ else 0) = 0
+        simp [hi]
+      simp [h0]
+    · have htgt' : target τ ≠ target σ := htgt
+      change _ * (if target τ = target σ then (1 : ℂ) else 0) = 0
+      simp [htgt']
+
+/-- Exact matrix entries of the Kraus operator on branch `p` of `qftInv` followed by
+`measureLayer`: projecting onto the measured outcome string `B'` on the control register with
+amplitude `(dft t)ᴴ B' (control σ)`, and acting as the identity on the target register. -/
+theorem kraus_qftInv_measure_apply (V : Matrix (Fin 2 × Fin m) (Fin 2 × Fin m) ℂ)
+    (p : ((qftInv t m).comp (Circuit.ofLayer (measureLayer t m))).Index)
+    (τ σ : Config (system t m)) :
+    ((qftInv t m).comp (Circuit.ofLayer (measureLayer t m))).kraus
+        (Interpretation.sum KrausGate.ev (Oracle.ev V)) p τ σ =
+      if control t m τ = measured t m ((qftInv t m).compIndexEquiv _ p).2.1 ∧
+          τ (.inr ()) = σ (.inr ())
+      then (dft t)ᴴ (measured t m ((qftInv t m).compIndexEquiv _ p).2.1) (control t m σ)
+      else 0 := by
+  set E := extendConfigEquiv (Equiv.refl (Fin t ⊕ Unit)) (fun _ : Unit ↦ Fin m) (Qudits (Fin t) 2)
+  have hE1 : ∀ x, (E x).1 = control t m x := fun _ ↦ rfl
+  have hE2 : ((E τ).2 = (E σ).2) ↔ τ (.inr ()) = σ (.inr ()) :=
+    ⟨fun h ↦ congrFun h (), fun h ↦ funext fun _ ↦ h⟩
+  rw [Circuit.kraus_comp, Circuit.kraus_ofLayer, Matrix.mul_apply]
+  simp only [measure_entry, kraus_qftInv, submatrix_apply, kroneckerMap_apply, one_apply]
+  rw [Finset.sum_eq_single τ]
+  · change (if τ = τ ∧ control t m τ = measured t m ((qftInv t m).compIndexEquiv _ p).2.1
+        then (1 : ℂ) else 0) *
+      ((dft t)ᴴ (E τ).1 (E σ).1 * if (E τ).2 = (E σ).2 then 1 else 0) = _
+    simp only [true_and, hE1, hE2]
+    by_cases hctrl : control t m τ = measured t m ((qftInv t m).compIndexEquiv _ p).2.1 <;>
+      by_cases htgt : τ (.inr ()) = σ (.inr ()) <;>
+      simp [hctrl, htgt]
+  · intro ρ _ hρ
+    simp [Ne.symm hρ]
+  · simp
+
+/-- **Semiclassical QFT Kraus identity:** on every branch `q` of `measureFrom` and the matching
+branch `p` of `qftInv` followed by `measureLayer` (whose measured bit string is the bit-reversal
+of `q`'s outcomes), the two Kraus operators agree up to bit-reversing the post-measurement control
+register (Griffiths–Niu, PRL 76 (1996) 3228). -/
+theorem kraus_measureFrom_eq_submatrix_qftInv_measure
+    (V : Matrix (Fin 2 × Fin m) (Fin 2 × Fin m) ℂ)
+    (q : (measureFrom t m (List.finRange t) 0).Index)
+    (p : ((qftInv t m).comp (Circuit.ofLayer (measureLayer t m))).Index)
+    (hp : measured t m ((qftInv t m).compIndexEquiv _ p).2.1 =
+      fun s ↦ outcomesFrom t m (List.finRange t) 0 q s.rev) :
+    (measureFrom t m (List.finRange t) 0).kraus
+        (Interpretation.sum KrausGate.ev (Oracle.ev V)) q =
+      (((qftInv t m).comp (Circuit.ofLayer (measureLayer t m))).kraus
+        (Interpretation.sum KrausGate.ev (Oracle.ev V)) p).submatrix
+        (bitRevControl t m) (Equiv.refl _) := by
+  ext τ σ
+  have h1 := kraus_measureFrom_apply (Oracle.ev V) q τ σ
+  have h2 := kraus_qftInv_measure_apply V p (bitRevControl t m τ) σ
+  rw [submatrix_apply, Equiv.refl_apply, h1, h2]
+  have hctrl :
+      (control t m (bitRevControl t m τ) = fun s ↦ outcomesFrom t m (List.finRange t) 0 q s.rev) ↔
+        control t m τ = outcomesFrom t m (List.finRange t) 0 q := by
+    constructor
+    · intro h
+      funext s
+      have hs := congrFun h s.rev
+      simp only [control, bitRevControl, Equiv.coe_fn_mk, Fin.rev_rev] at hs
+      exact (congrArg (fun k : Fin t ↦ (τ (.inl k) : Fin 2)) (Fin.rev_rev s)).symm.trans hs
+    · intro h
+      funext s
+      simpa [control, bitRevControl] using congrFun h s.rev
+  have htgt : (bitRevControl t m τ) (.inr ()) = τ (.inr ()) := rfl
+  simp only [hp, hctrl, htgt]
+
+/-- Left row-permutation of a matrix preserves `Kᴴ K`, hence preserves `tr(K ρ Kᴴ)`. -/
+private theorem submatrix_conjTranspose_mul_self {α : Type*} [Fintype α]
+    (K : Matrix α α ℂ) (e : α ≃ α) :
+    (K.submatrix e (Equiv.refl _))ᴴ * K.submatrix e (Equiv.refl _) = Kᴴ * K := by
+  ext σ₁ σ₂
+  simp only [Matrix.mul_apply, conjTranspose_apply, submatrix_apply, Equiv.refl_apply]
+  exact e.sum_comp fun τ ↦ star (K τ σ₁) * K τ σ₂
+
+/-- Left row-permutation of a Kraus operator preserves `Re tr(K ρ Kᴴ)` for every operator `ρ`. -/
+private theorem re_trace_submatrix_mul_conjTranspose {α : Type*} [Fintype α]
+    (K ρ : Matrix α α ℂ) (e : α ≃ α) :
+    (K.submatrix e (Equiv.refl _) * ρ * (K.submatrix e (Equiv.refl _))ᴴ).trace.re =
+      (K * ρ * Kᴴ).trace.re := by
+  have htr :
+      (K.submatrix e (Equiv.refl _) * ρ * (K.submatrix e (Equiv.refl _))ᴴ).trace =
+        (K * ρ * Kᴴ).trace := by
+    rw [Matrix.trace_mul_cycle, submatrix_conjTranspose_mul_self, ← Matrix.trace_mul_cycle]
+  exact congrArg Complex.re htr
+
+/-- **POVM-effect equivalence:** on matching branches, the semiclassical measurement circuit and
+`qftInv` followed by `measureLayer` have the same POVM effect `Kᴴ K`. -/
+theorem kraus_measureFrom_conjTranspose_mul_self_eq
+    (V : Matrix (Fin 2 × Fin m) (Fin 2 × Fin m) ℂ)
+    (q : (measureFrom t m (List.finRange t) 0).Index)
+    (p : ((qftInv t m).comp (Circuit.ofLayer (measureLayer t m))).Index)
+    (hp : measured t m ((qftInv t m).compIndexEquiv _ p).2.1 =
+      fun s ↦ outcomesFrom t m (List.finRange t) 0 q s.rev) :
+    ((measureFrom t m (List.finRange t) 0).kraus
+        (Interpretation.sum KrausGate.ev (Oracle.ev V)) q)ᴴ *
+      (measureFrom t m (List.finRange t) 0).kraus
+        (Interpretation.sum KrausGate.ev (Oracle.ev V)) q =
+      (((qftInv t m).comp (Circuit.ofLayer (measureLayer t m))).kraus
+          (Interpretation.sum KrausGate.ev (Oracle.ev V)) p)ᴴ *
+        ((qftInv t m).comp (Circuit.ofLayer (measureLayer t m))).kraus
+          (Interpretation.sum KrausGate.ev (Oracle.ev V)) p := by
+  rw [kraus_measureFrom_eq_submatrix_qftInv_measure V q p hp, submatrix_conjTranspose_mul_self]
+
+/-! ### General-input outcome distributions -/
+
+private theorem measureFromReadout_bijective :
+    Function.Bijective (measureFromReadout t m) := by
+  have h₂ : Function.Bijective fun B : Fin t → Fin 2 ↦ fun s : Fin t ↦ B s.rev :=
+    (Equiv.arrowCongr Fin.revPerm (Equiv.refl (Fin 2))).bijective
+  exact (encode t).bijective.comp (h₂.comp outcomesFrom_bijective)
+
+private theorem qftInvMeasureReadout_bijective :
+    Function.Bijective (qftInvMeasureReadout t m) := by
+  obtain ⟨hu⟩ := nonempty_unique_index_qftInv (t := t) (m := m)
+  let e : ((qftInv t m).comp (Circuit.ofLayer (measureLayer t m))).Index ≃ Fin (2 ^ t) :=
+    ((qftInv t m).compIndexEquiv _).trans ((Equiv.uniqueProd _ _).trans
+      ((Equiv.sigmaEquivProd (measureLayer t m).Index Unit).trans
+        ((Equiv.prodPUnit _).trans (measuredEquiv.trans (encode t)))))
+  exact (show qftInvMeasureReadout t m = e from rfl) ▸ e.bijective
 
 private theorem semiclassicalReadout_bijective :
     Function.Bijective (semiclassicalReadout t m) := by
@@ -449,9 +663,118 @@ private theorem semiclassicalReadout_bijective :
   have h₁ : Function.Bijective fun p : (semiclassical t m).Index ↦
       ((prepare t m).compIndexEquiv _ p).2 :=
     (((prepare t m).compIndexEquiv _).trans (Equiv.uniqueProd _ _)).bijective
-  have h₂ : Function.Bijective fun B : Fin t → Fin 2 ↦ fun s : Fin t ↦ B s.rev :=
-    (Equiv.arrowCongr Fin.revPerm (Equiv.refl (Fin 2))).bijective
-  exact (encode t).bijective.comp (h₂.comp (outcomesFrom_bijective.comp h₁))
+  exact measureFromReadout_bijective.comp h₁
+
+/-- **Semiclassical inverse Fourier measurement equivalence (Griffiths–Niu, PRL 76 (1996) 3228):**
+for every operator `ρ` on the control register and the target and every outcome `k`, measuring the
+control qubits one at a time with classical phase feedback has the same outcome probability as
+applying `qftInv` and then measuring the control register. -/
+theorem measureFrom_outcomeProb_eq_qftInv_measure
+    (V : Matrix (Fin 2 × Fin m) (Fin 2 × Fin m) ℂ)
+    (ρ : Matrix (Config (system t m)) (Config (system t m)) ℂ) (k : Fin (2 ^ t)) :
+    (measureFrom t m (List.finRange t) 0).outcomeProb
+        (Interpretation.sum KrausGate.ev (Oracle.ev V)) (measureFromReadout t m) ρ k =
+      ((qftInv t m).comp (Circuit.ofLayer (measureLayer t m))).outcomeProb
+        (Interpretation.sum KrausGate.ev (Oracle.ev V)) (qftInvMeasureReadout t m) ρ k := by
+  obtain ⟨q, rfl⟩ := (measureFromReadout_bijective (t := t) (m := m)).2 k
+  obtain ⟨p, hp⟩ := (qftInvMeasureReadout_bijective (t := t) (m := m)).2 (measureFromReadout t m q)
+  have hmeas : measured t m ((qftInv t m).compIndexEquiv _ p).2.1 =
+      fun s ↦ outcomesFrom t m (List.finRange t) 0 q s.rev :=
+    (encode t).injective hp
+  have hq_prob :
+      (measureFrom t m (List.finRange t) 0).outcomeProb
+          (Interpretation.sum KrausGate.ev (Oracle.ev V)) (measureFromReadout t m) ρ
+          (measureFromReadout t m q) =
+        (measureFrom t m (List.finRange t) 0).prob
+          (Interpretation.sum KrausGate.ev (Oracle.ev V)) ρ q := by
+    rw [Circuit.outcomeProb, Finset.sum_eq_single q
+      (fun q' hq' hne ↦ absurd
+        ((measureFromReadout_bijective (t := t) (m := m)).1 (Finset.mem_filter.mp hq').2) hne)
+      (by simp)]
+  have hp_prob :
+      ((qftInv t m).comp (Circuit.ofLayer (measureLayer t m))).outcomeProb
+          (Interpretation.sum KrausGate.ev (Oracle.ev V)) (qftInvMeasureReadout t m) ρ
+          (measureFromReadout t m q) =
+        ((qftInv t m).comp (Circuit.ofLayer (measureLayer t m))).prob
+          (Interpretation.sum KrausGate.ev (Oracle.ev V)) ρ p := by
+    rw [← hp, Circuit.outcomeProb, Finset.sum_eq_single p
+      (fun p' hp' hne ↦ absurd
+        ((qftInvMeasureReadout_bijective (t := t) (m := m)).1 (Finset.mem_filter.mp hp').2) hne)
+      (by simp)]
+  rw [hq_prob, hp_prob, Circuit.prob, Circuit.prob,
+    kraus_measureFrom_eq_submatrix_qftInv_measure V q p hmeas,
+    re_trace_submatrix_mul_conjTranspose]
+
+/-- **General-input semiclassical phase estimation (Griffiths–Niu, PRL 76 (1996) 3228;
+Nielsen–Chuang, §5.2):** for every oracle `U`, every operator `ρ` on the control register and the
+target, and every outcome `k`, semiclassical phase estimation has the same outcome probability as
+coherent phase estimation. -/
+theorem semiclassical_outcomeProb_eq_circuit (U : Matrix (Fin m) (Fin m) ℂ)
+    (ρ : Matrix (Config (system t m)) (Config (system t m)) ℂ) (k : Fin (2 ^ t)) :
+    (semiclassical t m).outcomeProb
+        (Interpretation.sum KrausGate.ev (Oracle.ev (controlled U)))
+        (semiclassicalReadout t m) ρ k =
+      (circuit t m).outcomeProb
+        (Interpretation.sum KrausGate.ev (Oracle.ev (controlled U)))
+        (readout t m) ρ k := by
+  let ev : Interpretation (Gate t m) := Interpretation.sum KrausGate.ev (Oracle.ev (controlled U))
+  obtain ⟨p, rfl⟩ := (semiclassicalReadout_bijective (t := t) (m := m)).2 k
+  obtain ⟨r, hr⟩ := (readout_bijective (t := t) (m := m)).2 (semiclassicalReadout t m p)
+  obtain ⟨hup⟩ := nonempty_unique_index_prepare (t := t) (m := m)
+  obtain ⟨huq⟩ := nonempty_unique_index_qftInv (t := t) (m := m)
+  set p1 := ((prepare t m).compIndexEquiv _ p).1
+  set q := ((prepare t m).compIndexEquiv _ p).2
+  set r1 := ((unitary t m).compIndexEquiv _ r).1
+  set r2 := ((unitary t m).compIndexEquiv _ r).2
+  set r11 := ((prepare t m).compIndexEquiv _ r1).1
+  set r12 := ((prepare t m).compIndexEquiv _ r1).2
+  let pm : ((qftInv t m).comp (Circuit.ofLayer (measureLayer t m))).Index :=
+    ((qftInv t m).compIndexEquiv _).symm (r12, r2)
+  have hmeas : measured t m ((qftInv t m).compIndexEquiv _ pm).2.1 =
+      fun s ↦ outcomesFrom t m (List.finRange t) 0 q s.rev := by
+    have hpm : ((qftInv t m).compIndexEquiv _ pm).2 = r2 := by
+      simp [pm]
+    rw [hpm]
+    exact (encode t).injective hr
+  have hk_semi :
+      (semiclassical t m).kraus ev p =
+        (((qftInv t m).comp (Circuit.ofLayer (measureLayer t m))).kraus ev pm *
+          (prepare t m).kraus ev r11).submatrix (bitRevControl t m) (Equiv.refl _) := by
+    have hp1 : p1 = r11 := Subsingleton.elim p1 r11
+    rw [Circuit.kraus_comp]
+    change (measureFrom t m (List.finRange t) 0).kraus ev q * (prepare t m).kraus ev p1 = _
+    rw [hp1, kraus_measureFrom_eq_submatrix_qftInv_measure (controlled U) q pm hmeas]
+    ext τ σ
+    simp only [Matrix.mul_apply, submatrix_apply, Equiv.refl_apply]
+    rfl
+  have hk_coh :
+      (circuit t m).kraus ev r =
+        ((qftInv t m).comp (Circuit.ofLayer (measureLayer t m))).kraus ev pm *
+          (prepare t m).kraus ev r11 := by
+    rw [Circuit.kraus_comp, Circuit.kraus_comp]
+    change (Circuit.ofLayer (measureLayer t m)).kraus ev r2 *
+        ((qftInv t m).kraus ev r12 * (prepare t m).kraus ev r11) = _
+    rw [← Matrix.mul_assoc]
+    congr 1
+    rw [Circuit.kraus_comp]
+    simp [pm]
+  have hp_prob :
+      (semiclassical t m).outcomeProb ev (semiclassicalReadout t m) ρ
+          (semiclassicalReadout t m p) =
+        (semiclassical t m).prob ev ρ p := by
+    rw [Circuit.outcomeProb, Finset.sum_eq_single p
+      (fun p' hp' hne ↦ absurd
+        ((semiclassicalReadout_bijective (t := t) (m := m)).1 (Finset.mem_filter.mp hp').2) hne)
+      (by simp)]
+  have hr_prob :
+      (circuit t m).outcomeProb ev (readout t m) ρ (semiclassicalReadout t m p) =
+        (circuit t m).prob ev ρ r := by
+    rw [← hr, Circuit.outcomeProb, Finset.sum_eq_single r
+      (fun r' hr' hne ↦ absurd
+        ((readout_bijective (t := t) (m := m)).1 (Finset.mem_filter.mp hr').2) hne)
+      (by simp)]
+  rw [hp_prob, hr_prob, Circuit.prob, Circuit.prob, hk_semi, hk_coh,
+    re_trace_submatrix_mul_conjTranspose]
 
 /-- Semiclassical phase estimation has the outcome distribution of phase estimation: on the
 input `|0…0⟩ ⊗ u` for an eigenvector `U u = e^{2πiφ} u` of norm `1`, the outcome `k` has the
@@ -461,9 +784,8 @@ theorem semiclassical_outcomeProb_eq {U : Matrix (Fin m) (Fin m) ℂ} {u : Fin m
     (k : Fin (2 ^ t)) :
     (semiclassical t m).outcomeProb (Interpretation.sum KrausGate.ev (Oracle.ev (controlled U)))
       (semiclassicalReadout t m) (vecMulVec (input t m u) (star (input t m u))) k =
-      ‖amplitude t φ k‖ ^ 2 :=
-  Circuit.outcomeProb_of_bijective _ _ semiclassicalReadout_bijective
-    (f := fun k ↦ ‖amplitude t φ k‖ ^ 2) (prob_semiclassical hu huφ) k
+      ‖amplitude t φ k‖ ^ 2 := by
+  rw [semiclassical_outcomeProb_eq_circuit, outcomeProb_eq hu huφ]
 
 /-- Semiclassical phase estimation with `t = n + ⌈log₂(2 + 1/(2ε))⌉` control qubits returns an
 estimate within `2^{-n}` of `φ` modulo `1` with probability at least `1 - ε`. -/
