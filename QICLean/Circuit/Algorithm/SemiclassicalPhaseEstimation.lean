@@ -607,9 +607,8 @@ theorem kraus_measureFrom_eq_submatrix_qftInv_measure
 private theorem submatrix_conjTranspose_mul_self {α : Type*} [Fintype α]
     (K : Matrix α α ℂ) (e : α ≃ α) :
     (K.submatrix e (Equiv.refl _))ᴴ * K.submatrix e (Equiv.refl _) = Kᴴ * K := by
-  ext σ₁ σ₂
-  simp only [Matrix.mul_apply, conjTranspose_apply, submatrix_apply, Equiv.refl_apply]
-  exact e.sum_comp fun τ ↦ star (K τ σ₁) * K τ σ₂
+  rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv, Equiv.coe_refl,
+    Matrix.submatrix_id_id]
 
 /-- Left row-permutation of a Kraus operator preserves `Re tr(K ρ Kᴴ)` for every operator `ρ`. -/
 private theorem re_trace_submatrix_mul_conjTranspose {α : Type*} [Fintype α]

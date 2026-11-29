@@ -93,13 +93,23 @@ control register and the target, removing the eigenvector scope restriction.
           register equals $B$ and the target configuration is preserved, and
           $0$ otherwise. Comparing with the inverse Fourier transform followed
           by computational-basis measurement on the matching branch $p$ with
-          outcome string $B^{\mathrm{rev}}$ yields the exact branch-by-branch
-          Kraus identity
-          $K_{\mathrm{semi}}(q)_{\tau,\sigma}=K_{\mathrm{coh}}(p)_{\operatorname{rev}(\tau),\sigma}$,
-          hence $K_{\mathrm{semi}}(q)^\dagger K_{\mathrm{semi}}(q)=K_{\mathrm{coh}}(p)^\dagger K_{\mathrm{coh}}(p)$,
-          and identical outcome probabilities on every operator $\rho$ both for
-          the standalone inverse Fourier measurement and for the full
-          phase-estimation circuit.\footnote{Formal declarations:
+          outcome string $B^{\mathrm{rev}}$ yields the branch-by-branch Kraus
+          identity~\eqref{eq:gn96_semiclassical_general_input_scope_kraus_identity}
+          and the resulting POVM-effect
+          identity~\eqref{eq:gn96_semiclassical_general_input_scope_povm_identity}:
+          \begin{align}
+              K_{\mathrm{semi}}(q)_{\tau,\sigma}
+               & = K_{\mathrm{coh}}(p)_{\operatorname{rev}(\tau),\,\sigma},
+              \label{eq:gn96_semiclassical_general_input_scope_kraus_identity} \\
+              K_{\mathrm{semi}}(q)^\dagger K_{\mathrm{semi}}(q)
+               & = K_{\mathrm{coh}}(p)^\dagger K_{\mathrm{coh}}(p).
+              \label{eq:gn96_semiclassical_general_input_scope_povm_identity}
+          \end{align}
+          From~\eqref{eq:gn96_semiclassical_general_input_scope_povm_identity}
+          and cyclicity of the trace, the two procedures have identical outcome
+          probabilities on every operator $\rho$, both for the standalone
+          inverse Fourier measurement and for the full phase-estimation
+          circuit.\footnote{Formal declarations:
               \leanid{QuantumCircuit.PhaseEstimation.kraus_measureFrom_eq_submatrix_qftInv_measure},
               \leanid{QuantumCircuit.PhaseEstimation.kraus_measureFrom_conjTranspose_mul_self_eq},
               \leanid{QuantumCircuit.PhaseEstimation.measureFrom_outcomeProb_eq_qftInv_measure},

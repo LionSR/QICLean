@@ -196,8 +196,7 @@ control qubits to the register that also holds the target.
         QuantumCircuit.PhaseEstimation.semiclassical,
         QuantumCircuit.PhaseEstimation.semiclassicalReadout,
         QuantumCircuit.PhaseEstimation.measureFromReadout,
-        QuantumCircuit.PhaseEstimation.qftInvMeasureReadout,
-        QuantumCircuit.PhaseEstimation.bitRevControl}
+        QuantumCircuit.PhaseEstimation.qftInvMeasureReadout}
     \leanok
     \uses{def:phase_estimation_circuit, def:circuits_circuit, def:circuits_outcome}
     Semiclassical phase estimation \cite{GriffithsNiu1996} replaces the inverse Fourier
@@ -213,7 +212,8 @@ control qubits to the register that also holds the target.
 
 \begin{theorem}[General-input equivalence of semiclassical phase estimation]
     \label{thm:phase_estimation_semiclassical_general}
-    \lean{QuantumCircuit.PhaseEstimation.kraus_measureFrom_apply,
+    \lean{QuantumCircuit.PhaseEstimation.bitRevControl,
+        QuantumCircuit.PhaseEstimation.kraus_measureFrom_apply,
         QuantumCircuit.PhaseEstimation.kraus_qftInv_measure_apply,
         QuantumCircuit.PhaseEstimation.kraus_measureFrom_eq_submatrix_qftInv_measure,
         QuantumCircuit.PhaseEstimation.kraus_measureFrom_conjTranspose_mul_self_eq,
@@ -228,9 +228,9 @@ control qubits to the register that also holds the target.
     \begin{align}
         K_{\mathrm{semi}}(q)_{\tau,\sigma}
          & =K_{\mathrm{coh}}(p)_{\operatorname{rev}(\tau),\,\sigma},
-        \qquad
+        \notag                                                       \\
         K_{\mathrm{semi}}(q)^\dagger K_{\mathrm{semi}}(q)
-        =K_{\mathrm{coh}}(p)^\dagger K_{\mathrm{coh}}(p),
+         & =K_{\mathrm{coh}}(p)^\dagger K_{\mathrm{coh}}(p),
         \notag
     \end{align}
     where $\operatorname{rev}$ reverses the control register and leaves the target fixed.
