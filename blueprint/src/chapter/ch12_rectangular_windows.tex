@@ -10,12 +10,16 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
 
 \begin{definition}[Ordered rectangular interval]
     \label{def:rectangular_channel_interval}
-    \lean{Matrix.channelInterval,Kraus.rectangularEval,Kraus.rectangularTransfer}
+    \lean{Matrix.channelInterval,Kraus.rectangularEval,Kraus.rectangularTransfer,
+        Kraus.Chain.eval,Kraus.Chain.transfer}
     \leanok
     For $a\le b$, set $F_{a:b}=E_a\circ\cdots\circ E_{b-1}$,
     with $F_{a:a}=\Id_{\MN{D_a}}$.
-    For successive rectangular Kraus families $A_i^{s_i}$, set
-    $A^{\boldsymbol s}=A_a^{s_a}\cdots A_{b-1}^{s_{b-1}}$.
+    More generally, given site-dependent alphabets $\alpha_i$ and finite bond
+    bases $\beta_i$ with successive rectangular Kraus families
+    $A_i^{s_i}:\mathbb C^{\beta_{i+1}}\to\mathbb C^{\beta_i}$ ($s_i\in\alpha_i$),
+    set $A^{\boldsymbol s}=A_0^{s_0}\cdots A_{n-1}^{s_{n-1}}$ and let the chain
+    transfer map be the ordered composition of the site Kraus maps.
 \end{definition}
 
 \begin{theorem}[Composition on the actual matrix spaces]
@@ -25,15 +29,23 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
         Matrix.channelInterval_comp,Matrix.channelInterval_shift,
         Matrix.channelInterval_isKrausCP,Matrix.channelInterval_isKrausCPTP,
         Kraus.rectangularTransfer_apply,Kraus.rectangularTransfer_eq_channelInterval,
+        Kraus.rectangularEval_eq_chain_eval,Kraus.rectangularTransfer_eq_chain_transfer,
+        Kraus.Chain.eval_zero,Kraus.Chain.eval_succ,
+        Kraus.Chain.eval_const_eq_evalWord,Kraus.Chain.eval_congr,
+        Kraus.Chain.eval_smul,Kraus.Chain.transfer_apply,
         Matrix.isKrausCPTP_rectangularKrausMap_finCast}
     \leanok
     \uses{def:rectangular_channel_interval}
     For $a\le b\le c$, one has $F_{a:c}=F_{a:b}\circ F_{b:c}$.
     Complete positivity, and trace preservation when present, are retained.
-    For Kraus maps $E_i(X)=\sum_s A_i^sX(A_i^s)^\dagger$,
+    For Kraus maps $E_i(X)=\sum_{s\in\alpha_i} A_i^sX(A_i^s)^\dagger$,
     \begin{align}
-        F_{a:b}(X)=\sum_{\boldsymbol s}A^{\boldsymbol s}X(A^{\boldsymbol s})^\dagger.
+        F_{0:n}(X)=\sum_{\boldsymbol s}A^{\boldsymbol s}X(A^{\boldsymbol s})^\dagger.
     \end{align}
+    When the bases and Kraus family are independent of the site, the chain
+    product agrees with ordinary word evaluation; scaling site $i$ by $c_i$
+    scales the product by $\prod_i c_i$, and sitewise equal matrices yield equal
+    products.
     Shifting all cut indices by one common offset shifts the selected interval.
     Identifying equal dimensions does not change the channel property.
 \end{theorem}

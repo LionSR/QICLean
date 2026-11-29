@@ -25,19 +25,19 @@ open scoped Matrix BigOperators
 
 namespace Kraus
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-- Wolf, Theorem 6.8, item 2: at every sufficiently large length, the Kraus
 words send each nonzero vector onto a spanning family of the whole vector space. -/
 def HasEventuallyFullVectorSpread
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) : Prop :=
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) : Prop :=
   ∀ᶠ N : ℕ in Filter.atTop,
     ∀ φ : Fin D → ℂ, φ ≠ 0 → vectorSpreadSpan K φ N = ⊤
 
 /-- Wolf, Theorem 6.8, item 3 implies item 2 at a fixed length: a full matrix
 word span has full vector spread from every nonzero vector. -/
 theorem vectorSpreadSpan_eq_top_of_wordSpan_eq_top
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
     (htop : wordSpan K N = ⊤) (φ : Fin D → ℂ) (hφ : φ ≠ 0) :
     vectorSpreadSpan K φ N = ⊤ := by
   let f : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] (Fin D → ℂ) :=
@@ -66,7 +66,7 @@ theorem vectorSpreadSpan_eq_top_of_wordSpan_eq_top
 /-- Wolf, Theorem 6.8, item 3 implies item 2: normality, that is eventual fullness of the
 matrix word spans, gives eventual full vector spread. -/
 theorem hasEventuallyFullVectorSpread_of_isNormal
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (hK : IsNormal K) :
     HasEventuallyFullVectorSpread K := by
   filter_upwards [hK.eventually_isNBlkInjective] with N hN

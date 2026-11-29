@@ -33,11 +33,11 @@ open scoped Matrix BigOperators
 
 namespace Kraus
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-- A trace-preserving Kraus family cannot have a nonzero common kernel vector. -/
-theorem eq_zero_of_isTP_of_forall_mulVec_eq_zero
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (hTP : IsTP K)
+theorem eq_zero_of_isTP_of_forall_mulVec_eq_zero [Fintype ι]
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (hTP : IsTP K)
     {v : Fin D → ℂ} (hv : ∀ i, K i *ᵥ v = 0) : v = 0 := by
   have h := congrArg (fun M : Matrix (Fin D) (Fin D) ℂ ↦ M *ᵥ v) hTP
   simp_rw [Matrix.sum_mulVec, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_zero] at h
@@ -94,8 +94,8 @@ Wolf's corollary is therefore not needed for this first conclusion when
 Source: Wolf, Chapter 6, corollary at lines 1110–1126.  Wolf leaves the
 nilpotent-subspace classification implicit; the proof here uses
 `QICLean.exists_common_ker_of_isNilpotent_submodule_fin_two`. -/
-theorem exists_nonzero_eigenvector_mem_wordSpan_one_fin_two
-    (K : Fin d → Matrix (Fin 2) (Fin 2) ℂ) (hTP : IsTP K) :
+theorem exists_nonzero_eigenvector_mem_wordSpan_one_fin_two [Fintype ι]
+    (K : ι → Matrix (Fin 2) (Fin 2) ℂ) (hTP : IsTP K) :
     ∃ (M : Matrix (Fin 2) (Fin 2) ℂ) (μ : ℂ) (φ : Fin 2 → ℂ),
       M ∈ wordSpan K 1 ∧ μ ≠ 0 ∧ φ ≠ 0 ∧ M *ᵥ φ = μ • φ := by
   by_contra h
@@ -118,8 +118,8 @@ theorem exists_nonzero_eigenvector_mem_wordSpan_one_fin_two
 /-- A trace-preserving Kraus family on `M₃(ℂ)` cannot have a square-zero
 one-step span.  This eliminates the square-zero branch of the
 three-dimensional nilpotent-subspace classification. -/
-theorem exists_mem_wordSpan_one_sq_ne_zero_fin_three
-    (K : Fin d → Matrix (Fin 3) (Fin 3) ℂ) (hTP : IsTP K) :
+theorem exists_mem_wordSpan_one_sq_ne_zero_fin_three [Fintype ι]
+    (K : ι → Matrix (Fin 3) (Fin 3) ℂ) (hTP : IsTP K) :
     ∃ M : Matrix (Fin 3) (Fin 3) ℂ, M ∈ wordSpan K 1 ∧ M ^ 2 ≠ 0 := by
   by_contra h
   push Not at h
@@ -143,8 +143,8 @@ with eigenvalue `-1`. Hence the channel is not primitive.
 Source: Wolf, Chapter 6, corollary at lines 1110--1126: the exceptional two-dimensional nilpotent
 space only leads to channels with a degenerate peripheral spectrum. The classification is
 `QICLean.exists_grading_of_isNilpotent_submodule_fin_three`. -/
-theorem not_isPrimitive_of_isTP_of_forall_isNilpotent_fin_three
-    (K : Fin d → Matrix (Fin 3) (Fin 3) ℂ) (hTP : IsTP K)
+theorem not_isPrimitive_of_isTP_of_forall_isNilpotent_fin_three [Fintype ι]
+    (K : ι → Matrix (Fin 3) (Fin 3) ℂ) (hTP : IsTP K)
     (hnil : ∀ M ∈ wordSpan K 1, IsNilpotent M) : ¬ IsPrimitive (mapLM K) := by
   intro hPrim
   have hmemK : ∀ i, K i ∈ wordSpan K 1 := fun i ↦ by
@@ -177,8 +177,8 @@ theorem not_isPrimitive_of_isTP_of_forall_isNilpotent_fin_three
 /-- **Wolf's low-dimensional Kraus-span conclusion in dimension three.** For a primitive
 trace-preserving Kraus family on `M₃(ℂ)`, its one-step span contains a matrix that is not
 nilpotent. Source: Wolf, Chapter 6, corollary at lines 1110--1126. -/
-theorem exists_not_isNilpotent_mem_wordSpan_one_fin_three
-    (K : Fin d → Matrix (Fin 3) (Fin 3) ℂ) (hTP : IsTP K) (hPrim : IsPrimitive (mapLM K)) :
+theorem exists_not_isNilpotent_mem_wordSpan_one_fin_three [Fintype ι]
+    (K : ι → Matrix (Fin 3) (Fin 3) ℂ) (hTP : IsTP K) (hPrim : IsPrimitive (mapLM K)) :
     ∃ M ∈ wordSpan K 1, ¬ IsNilpotent M := by
   by_contra h
   push Not at h
@@ -219,8 +219,8 @@ theorem exists_nonzero_eigenvector_of_not_isNilpotent {D : ℕ}
 primitive trace-preserving Kraus family on `M₃(ℂ)`, the one-step span contains a matrix with a
 nonzero eigenvalue, and the Wielandt index is at most `3² = 9`. Source: Wolf, Chapter 6,
 corollary at lines 1110--1126. -/
-theorem wielandtIndex_le_nine_fin_three
-    (K : Fin d → Matrix (Fin 3) (Fin 3) ℂ) (hTP : IsTP K) (hIrr : IsIrreducibleMap (mapLM K))
+theorem wielandtIndex_le_nine_fin_three [Fintype ι]
+    (K : ι → Matrix (Fin 3) (Fin 3) ℂ) (hTP : IsTP K) (hIrr : IsIrreducibleMap (mapLM K))
     (hPrim : IsPrimitive (mapLM K)) : wielandtIndex K ≤ 3 ^ 2 := by
   obtain ⟨M, hM, hMnil⟩ := exists_not_isNilpotent_mem_wordSpan_one_fin_three K hTP hPrim
   obtain ⟨μ, φ, hμ, hφ, heig⟩ := exists_nonzero_eigenvector_of_not_isNilpotent M hMnil
@@ -229,8 +229,8 @@ theorem wielandtIndex_le_nine_fin_three
 /-- **Wolf's low-dimensional quantum Wielandt corollary in dimension two.** For an irreducible
 primitive trace-preserving Kraus family on `M₂(ℂ)`, the Wielandt index is at most `2² = 4`.
 Source: Wolf, Chapter 6, corollary at lines 1110--1126. -/
-theorem wielandtIndex_le_four_fin_two
-    (K : Fin d → Matrix (Fin 2) (Fin 2) ℂ) (hTP : IsTP K) (hIrr : IsIrreducibleMap (mapLM K))
+theorem wielandtIndex_le_four_fin_two [Fintype ι]
+    (K : ι → Matrix (Fin 2) (Fin 2) ℂ) (hTP : IsTP K) (hIrr : IsIrreducibleMap (mapLM K))
     (hPrim : IsPrimitive (mapLM K)) : wielandtIndex K ≤ 2 ^ 2 := by
   obtain ⟨M, μ, φ, hM, hμ, hφ, heig⟩ := exists_nonzero_eigenvector_mem_wordSpan_one_fin_two K hTP
   exact wielandtIndex_le_of_mem_wordSpan_one_of_nonzero_eigenvalue K hTP hIrr hPrim hM hμ hφ heig

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Channel.KrausMap.OrderedRectangular
+import QICLean.Kraus.Word
 
 /-!
 # Ordered rectangular Kraus products
@@ -38,6 +39,115 @@ end Matrix
 
 namespace Kraus
 
+namespace Chain
+
+universe u v
+
+/-- Ordered matrix product along a chain with site-dependent physical alphabets `α`
+and bond basis types `β`. -/
+def eval : {n : ℕ} → (α : ℕ → Type u) → (β : ℕ → Type v) →
+    [∀ i, Fintype (β i)] → [∀ i, DecidableEq (β i)] →
+    (∀ i : Fin n, α i.val → Matrix (β i.val) (β (i.val + 1)) ℂ) →
+    (∀ i : Fin n, α i.val) → Matrix (β 0) (β n) ℂ
+  | 0, _, _, _, _, _, _ => 1
+  | _n + 1, α, β, _, _, A, s =>
+      A ⟨0, Nat.succ_pos _⟩ (s ⟨0, Nat.succ_pos _⟩) *
+        eval (fun i => α (i + 1)) (fun i => β (i + 1))
+          (fun i => A i.succ) (fun i => s i.succ)
+
+/-- Evaluating an empty chain yields the identity matrix on `β 0`. -/
+@[simp] theorem eval_zero (α : ℕ → Type u) (β : ℕ → Type v)
+    [∀ i, Fintype (β i)] [∀ i, DecidableEq (β i)]
+    (A : ∀ i : Fin 0, α i.val → Matrix (β i.val) (β (i.val + 1)) ℂ)
+    (s : ∀ i : Fin 0, α i.val) :
+    eval α β A s = 1 := rfl
+
+/-- Evaluating a nonempty chain peels off the leftmost site matrix. -/
+@[simp] theorem eval_succ {n : ℕ} (α : ℕ → Type u) (β : ℕ → Type v)
+    [∀ i, Fintype (β i)] [∀ i, DecidableEq (β i)]
+    (A : ∀ i : Fin (n + 1), α i.val → Matrix (β i.val) (β (i.val + 1)) ℂ)
+    (s : ∀ i : Fin (n + 1), α i.val) :
+    eval α β A s =
+      A ⟨0, Nat.succ_pos _⟩ (s ⟨0, Nat.succ_pos _⟩) *
+        eval (fun i => α (i + 1)) (fun i => β (i + 1))
+          (fun i => A i.succ) (fun i => s i.succ) := rfl
+
+/-- For constant physical and bond bases and a constant Kraus family, chain evaluation
+agrees with `Kraus.evalWord` on `List.ofFn s`. -/
+theorem eval_const_eq_evalWord {n : ℕ} {α : Type u} {β : Type v}
+    [Fintype β] [DecidableEq β]
+    (A : α → Matrix β β ℂ) (s : Fin n → α) :
+    eval (fun _ => α) (fun _ => β) (fun _ => A) s = Kraus.evalWord A (List.ofFn s) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [eval_succ, List.ofFn_succ, Kraus.evalWord_cons, ih]
+    rfl
+
+/-- Two chains whose selected site matrices agree at every site evaluate to the same matrix. -/
+theorem eval_congr {n : ℕ} (α : ℕ → Type u) (β : ℕ → Type v)
+    [∀ i, Fintype (β i)] [∀ i, DecidableEq (β i)]
+    {A B : ∀ i : Fin n, α i.val → Matrix (β i.val) (β (i.val + 1)) ℂ}
+    {s t : ∀ i : Fin n, α i.val}
+    (h : ∀ i : Fin n, A i (s i) = B i (t i)) :
+    eval α β A s = eval α β B t := by
+  induction n generalizing α β with
+  | zero => rfl
+  | succ n ih =>
+    rw [eval_succ, eval_succ, h ⟨0, Nat.succ_pos _⟩,
+      ih (fun i => α (i + 1)) (fun i => β (i + 1)) (fun i => h i.succ)]
+
+/-- Scaling each site matrix by `c i` scales the chain product by `∏ i, c i`. -/
+theorem eval_smul {n : ℕ} (α : ℕ → Type u) (β : ℕ → Type v)
+    [∀ i, Fintype (β i)] [∀ i, DecidableEq (β i)]
+    (c : Fin n → ℂ)
+    (A : ∀ i : Fin n, α i.val → Matrix (β i.val) (β (i.val + 1)) ℂ)
+    (s : ∀ i : Fin n, α i.val) :
+    eval α β (fun i x => c i • A i x) s = (∏ i, c i) • eval α β A s := by
+  induction n generalizing α β with
+  | zero => simp
+  | succ n ih =>
+    rw [eval_succ, eval_succ, Matrix.smul_mul, Fin.prod_univ_succ, mul_smul]
+    congr 1
+    rw [← Matrix.mul_smul]
+    congr 1
+    exact ih (fun i => α (i + 1)) (fun i => β (i + 1)) (fun i => c i.succ)
+      (fun i => A i.succ) (fun i => s i.succ)
+
+/-- Ordered composition of the rectangular site transfer maps on arbitrary physical
+and bond basis types. -/
+noncomputable def transfer : {n : ℕ} → (α : ℕ → Type u) → (β : ℕ → Type v) →
+    [∀ i, Fintype (α i)] → [∀ i, Fintype (β i)] →
+    (∀ i : Fin n, α i.val → Matrix (β i.val) (β (i.val + 1)) ℂ) →
+    (Matrix (β n) (β n) ℂ →ₗ[ℂ] Matrix (β 0) (β 0) ℂ)
+  | 0, _, _, _, _, _ => LinearMap.id
+  | _n + 1, α, β, _, _, A =>
+      (Matrix.rectangularKrausMap (A ⟨0, Nat.succ_pos _⟩)).comp
+        (transfer (fun i => α (i + 1)) (fun i => β (i + 1)) (fun i => A i.succ))
+
+/-- The ordered chain transfer map expands as a Kraus sum over all chain configurations. -/
+theorem transfer_apply {n : ℕ} (α : ℕ → Type u) (β : ℕ → Type v)
+    [∀ i, Fintype (α i)] [∀ i, Fintype (β i)] [∀ i, DecidableEq (β i)]
+    (A : ∀ i : Fin n, α i.val → Matrix (β i.val) (β (i.val + 1)) ℂ)
+    (X : Matrix (β n) (β n) ℂ) :
+    transfer α β A X = ∑ s, eval α β A s * X * (eval α β A s)ᴴ := by
+  induction n generalizing α β with
+  | zero => simp [transfer, eval, Finset.univ_unique]
+  | succ n ih =>
+    rw [transfer, LinearMap.comp_apply, ih]
+    simp only [map_sum, Matrix.rectangularKrausMap, LinearMap.coe_mk, AddHom.coe_mk]
+    rw [Finset.sum_comm, ← (Fin.consEquiv (fun i : Fin (n + 1) => α i.val)).sum_comp,
+      Fintype.sum_prod_type]
+    congr 1
+    funext i
+    apply Finset.sum_congr rfl
+    intro s _
+    dsimp only [eval, Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ]
+    simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+    rfl
+
+end Chain
+
 /-- Ordered multiplication on the actual bond spaces of a rectangular chain. -/
 def rectangularEval {d : ℕ} : {n : ℕ} → (b : ℕ → ℕ) →
     (∀ i : Fin n, Fin d → Matrix (Fin (b i.val)) (Fin (b (i.val + 1))) ℂ) →
@@ -45,6 +155,16 @@ def rectangularEval {d : ℕ} : {n : ℕ} → (b : ℕ → ℕ) →
   | 0, _, _, _ => 1
   | _n + 1, b, A, s => A ⟨0, Nat.succ_pos _⟩ (s ⟨0, Nat.succ_pos _⟩) *
       rectangularEval (fun i => b (i + 1)) (fun i => A i.succ) (fun i => s i.succ)
+
+/-- `rectangularEval` is the finite-index specialization of `Chain.eval`. -/
+theorem rectangularEval_eq_chain_eval {d n : ℕ} (b : ℕ → ℕ)
+    (A : ∀ i : Fin n, Fin d → Matrix (Fin (b i.val)) (Fin (b (i.val + 1))) ℂ)
+    (s : Fin n → Fin d) :
+    rectangularEval b A s = Chain.eval (fun _ => Fin d) (fun i => Fin (b i)) A s := by
+  induction n generalizing b with
+  | zero => rfl
+  | succ n ih =>
+    rw [rectangularEval, Chain.eval_succ, ih]
 
 /-- The ordered composition of the actual rectangular transfer maps. -/
 noncomputable def rectangularTransfer {d : ℕ} : {n : ℕ} → (b : ℕ → ℕ) →
@@ -55,25 +175,22 @@ noncomputable def rectangularTransfer {d : ℕ} : {n : ℕ} → (b : ℕ → ℕ
   | _n + 1, b, A => (Matrix.rectangularKrausMap (A ⟨0, Nat.succ_pos _⟩)).comp
       (rectangularTransfer (fun i => b (i + 1)) (fun i => A i.succ))
 
+/-- `rectangularTransfer` is the finite-index specialization of `Chain.transfer`. -/
+theorem rectangularTransfer_eq_chain_transfer {d n : ℕ} (b : ℕ → ℕ)
+    (A : ∀ i : Fin n, Fin d → Matrix (Fin (b i.val)) (Fin (b (i.val + 1))) ℂ) :
+    rectangularTransfer b A = Chain.transfer (fun _ => Fin d) (fun i => Fin (b i)) A := by
+  induction n generalizing b with
+  | zero => rfl
+  | succ n ih =>
+    rw [rectangularTransfer, Chain.transfer, ih]
+
 /-- The actual rectangular product has exactly the ordered site transfer map. -/
 theorem rectangularTransfer_apply {d n : ℕ} (b : ℕ → ℕ)
     (A : ∀ i : Fin n, Fin d → Matrix (Fin (b i.val)) (Fin (b (i.val + 1))) ℂ)
     (X : Matrix (Fin (b n)) (Fin (b n)) ℂ) :
     rectangularTransfer b A X = ∑ s, rectangularEval b A s * X * (rectangularEval b A s)ᴴ := by
-  induction n generalizing b with
-  | zero => simp [rectangularTransfer, rectangularEval, Finset.univ_unique]
-  | succ n ih =>
-    rw [rectangularTransfer, LinearMap.comp_apply, ih]
-    simp only [map_sum, Matrix.rectangularKrausMap, LinearMap.coe_mk, AddHom.coe_mk]
-    rw [Finset.sum_comm, ← (Fin.consEquiv (fun _ : Fin (n + 1) => Fin d)).sum_comp,
-      Fintype.sum_prod_type]
-    congr 1
-    funext i
-    apply Finset.sum_congr rfl
-    intro s _
-    dsimp only [rectangularEval, Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ]
-    simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-    rfl
+  rw [rectangularTransfer_eq_chain_transfer, Chain.transfer_apply]
+  simp_rw [rectangularEval_eq_chain_eval]
 
 /-- The recursive rectangular Kraus transfer equals the ordered interval of the actual
 site channels. This identifies two descriptions of the same finite composition. -/

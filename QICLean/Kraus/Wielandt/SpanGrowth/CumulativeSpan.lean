@@ -25,11 +25,11 @@ open scoped Matrix
 
 namespace Kraus
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-- Evaluation of a nonempty word splits into its first letter and remaining suffix. -/
-theorem evalWord_ofFn_succ (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
-    (σ : Fin (n + 1) → Fin d) :
+theorem evalWord_ofFn_succ (K : ι → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
+    (σ : Fin (n + 1) → ι) :
     Kraus.evalWord K (List.ofFn σ) =
       K (σ 0) * Kraus.evalWord K (List.ofFn (σ ∘ Fin.succ)) := by
   rw [List.ofFn_succ]
@@ -37,34 +37,34 @@ theorem evalWord_ofFn_succ (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
 
 /-- Every word of length `n + 1` belongs to the product of the one-letter span
 and the length-`n` word span. -/
-theorem wordSpan_succ_le_mul (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+theorem wordSpan_succ_le_mul (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     wordSpan K (n + 1) ≤
       Submodule.span ℂ (Set.range K) * wordSpan K n := by
   rw [← wordSpan_one K, ← wordSpan_add K 1 n, Nat.one_add]
 
 /-- The length-`n + 1` word span factors by its first letter. -/
 theorem wordSpan_succ_eq_mul_left
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     wordSpan K (n + 1) =
       Submodule.span ℂ (Set.range K) * wordSpan K n := by
   rw [← wordSpan_one K, ← wordSpan_add K 1 n, Nat.one_add]
 
 /-- The span of all products of at most `n` matrices from a finite Kraus family. -/
-def cumulativeSpan (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+def cumulativeSpan (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     Submodule ℂ (Matrix (Fin D) (Fin D) ℂ) :=
   Submodule.span ℂ
-    {X | ∃ w : List (Fin d), w.length ≤ n ∧ X = Kraus.evalWord K w}
+    {X | ∃ w : List ι, w.length ≤ n ∧ X = Kraus.evalWord K w}
 
 /-- An evaluated word of length at most `n` belongs to `cumulativeSpan K n`. -/
 theorem mem_cumulativeSpan_generator
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
-    {w : List (Fin d)} (hw : w.length ≤ n) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
+    {w : List ι} (hw : w.length ≤ n) :
     Kraus.evalWord K w ∈ cumulativeSpan K n :=
   Submodule.subset_span ⟨w, hw, rfl⟩
 
 /-- An exact word span is contained in every sufficiently large cumulative span. -/
 theorem wordSpan_le_cumulativeSpan
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {m n : ℕ} (h : m ≤ n) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {m n : ℕ} (h : m ≤ n) :
     wordSpan K m ≤ cumulativeSpan K n := by
   apply Submodule.span_le.mpr
   rintro X ⟨σ, rfl⟩
@@ -74,7 +74,7 @@ theorem wordSpan_le_cumulativeSpan
 
 /-- Cumulative word spans increase with the length bound. -/
 theorem cumulativeSpan_mono
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     cumulativeSpan K n ≤ cumulativeSpan K (n + 1) := by
   apply Submodule.span_mono
   rintro X ⟨w, hw, rfl⟩
@@ -82,7 +82,7 @@ theorem cumulativeSpan_mono
 
 /-- Cumulative word spans are monotone in their length bound. -/
 theorem cumulativeSpan_mono'
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {n m : ℕ} (h : n ≤ m) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {n m : ℕ} (h : n ≤ m) :
     cumulativeSpan K n ≤ cumulativeSpan K m := by
   apply Submodule.span_mono
   rintro X ⟨w, hw, rfl⟩
@@ -91,9 +91,9 @@ theorem cumulativeSpan_mono'
 /-- If all words of length `n + 1` already lie in `cumulativeSpan K n`, then
 left multiplication by a Kraus matrix preserves that space. -/
 theorem left_mul_mem_cumulativeSpan
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
     (hstab : wordSpan K (n + 1) ≤ cumulativeSpan K n)
-    (i : Fin d) (X : Matrix (Fin D) (Fin D) ℂ)
+    (i : ι) (X : Matrix (Fin D) (Fin D) ℂ)
     (hX : X ∈ cumulativeSpan K n) :
     K i * X ∈ cumulativeSpan K n := by
   have hmul : Submodule.map (LinearMap.mulLeft ℂ (K i))
@@ -118,7 +118,7 @@ theorem left_mul_mem_cumulativeSpan
 /-- Once two consecutive cumulative word spans agree, every later cumulative
 word span agrees with them. -/
 theorem cumulativeSpan_stable
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
     (h : cumulativeSpan K n = cumulativeSpan K (n + 1)) :
     ∀ m, n ≤ m → cumulativeSpan K m = cumulativeSpan K n := by
   have hstab : wordSpan K (n + 1) ≤ cumulativeSpan K n := by
@@ -126,7 +126,7 @@ theorem cumulativeSpan_stable
       wordSpan K (n + 1) ≤ cumulativeSpan K (n + 1) :=
         wordSpan_le_cumulativeSpan K le_rfl
       _ = cumulativeSpan K n := h.symm
-  have hword_all : ∀ w : List (Fin d), n < w.length →
+  have hword_all : ∀ w : List ι, n < w.length →
       Kraus.evalWord K w ∈ cumulativeSpan K n := by
     intro w hw
     induction w with
@@ -149,7 +149,7 @@ theorem cumulativeSpan_stable
 
 /-- The dimension of a cumulative word span is at most `D ^ 2`. -/
 theorem cumulativeSpan_finrank_le
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     Module.finrank ℂ (cumulativeSpan K n) ≤ D ^ 2 := by
   calc
     Module.finrank ℂ (cumulativeSpan K n) ≤
@@ -161,7 +161,7 @@ theorem cumulativeSpan_finrank_le
 
 /-- Strict growth of cumulative word spans gives strict growth of dimensions. -/
 theorem cumulativeSpan_finrank_strict_mono
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
     (h : cumulativeSpan K n < cumulativeSpan K (n + 1)) :
     Module.finrank ℂ (cumulativeSpan K n) <
       Module.finrank ℂ (cumulativeSpan K (n + 1)) := by
@@ -171,13 +171,13 @@ theorem cumulativeSpan_finrank_strict_mono
 
 /-- The identity matrix belongs to every cumulative word span. -/
 theorem one_mem_cumulativeSpan
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     (1 : Matrix (Fin D) (Fin D) ℂ) ∈ cumulativeSpan K n :=
   Submodule.subset_span ⟨[], by simp, by simp [Kraus.evalWord]⟩
 
 /-- Zero-length words do not span the full matrix algebra when `2 ≤ D`. -/
 theorem wordSpan_zero_ne_top_of_two_le [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (hD : 2 ≤ D) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (hD : 2 ≤ D) :
     wordSpan K 0 ≠ (⊤ : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) := by
   intro h
   have h1 : Module.finrank ℂ (wordSpan K 0) = 1 := by

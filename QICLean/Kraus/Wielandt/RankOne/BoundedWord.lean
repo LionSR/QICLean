@@ -30,12 +30,12 @@ namespace Kraus
 
 section BoundedWord
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-- The image of `wordSpan K n` under the map $X \mapsto PXQ$. -/
 noncomputable def biRectSpan
     (P Q : Matrix (Fin D) (Fin D) ℂ)
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     Submodule ℂ (Matrix (Fin D) (Fin D) ℂ) :=
   Submodule.map ((LinearMap.mulLeft ℂ P).comp (LinearMap.mulRight ℂ Q))
     (wordSpan K n)
@@ -44,7 +44,7 @@ noncomputable def biRectSpan
 $X \mapsto PXQ$. -/
 theorem biRectSpan_eq_range_of_wordSpan_eq_top
     (P Q : Matrix (Fin D) (Fin D) ℂ)
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
     (htop : wordSpan K n = ⊤) :
     biRectSpan P Q K n =
       LinearMap.range ((LinearMap.mulLeft ℂ P).comp (LinearMap.mulRight ℂ Q)) := by
@@ -52,7 +52,7 @@ theorem biRectSpan_eq_range_of_wordSpan_eq_top
 
 private theorem mem_biRectSpan_iff
     (P Q : Matrix (Fin D) (Fin D) ℂ)
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
     {M : Matrix (Fin D) (Fin D) ℂ} :
     M ∈ biRectSpan P Q K n ↔
       ∃ X, X ∈ wordSpan K n ∧ P * X * Q = M := by
@@ -72,7 +72,7 @@ private theorem mem_biRectSpan_iff
 then the two-sided span generated from words of length `n` lies in the word
 span of length `m₁ + n + m₂`. -/
 theorem biRectSpan_le_wordSpan
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {m₁ m₂ n : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {m₁ m₂ n : ℕ}
     (P Q : Matrix (Fin D) (Fin D) ℂ)
     (hP : P ∈ wordSpan K m₁) (hQ : Q ∈ wordSpan K m₂) :
     biRectSpan P Q K n ≤ wordSpan K (m₁ + n + m₂) := by
@@ -95,7 +95,7 @@ A full exact word span supplies a bounded word product with nonzero trace. Such 
 nonzero eigenvalue and a corresponding nonzero eigenvector.
 -/
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-- If an exact word span is full, some word of length at most `D ^ 2` evaluates to a matrix with
 a nonzero eigenvalue and a corresponding nonzero eigenvector.
@@ -105,9 +105,9 @@ The coarse length bound and exact-span hypothesis are inherited from
 
 Paper: arXiv:0909.5347, Theorem 1 proof, first paragraph. -/
 theorem exists_word_eigenvector [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
     (hN : wordSpan K N = ⊤) :
-    ∃ (w₀ : List (Fin d)) (μ : ℂ) (φ : Fin D → ℂ),
+    ∃ (w₀ : List ι) (μ : ℂ) (φ : Fin D → ℂ),
       w₀.length ≤ D ^ 2 ∧
       μ ≠ 0 ∧
       φ ≠ 0 ∧

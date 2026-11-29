@@ -13,7 +13,7 @@ import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 /-!
 # Fixed-length vector spreading implies primitive Kraus dynamics
 
-Let `K = (K_i)_{i ∈ Fin d}` be a trace-preserving finite Kraus family. Suppose
+Let `K = (K_i)_{i ∈ ι}` be a trace-preserving finite Kraus family. Suppose
 there is a length `q` such that the words of length `q` applied to every nonzero
 vector span the whole space. Then the associated Kraus map is primitive: its
 only peripheral eigenvalue is `1`.
@@ -43,7 +43,7 @@ open Matrix
 
 namespace Kraus
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
@@ -141,8 +141,8 @@ theorem exists_hermitian_ne_zero_trace_zero_pow_fixedPoint
 
 /-- Fixed-length full vector spreading makes the nonzero positive-semidefinite
 fixed points of every positive power proportional. -/
-theorem posSemidef_pow_fixedPoint_unique
-    (K : Fin d → Mat) {q : ℕ}
+theorem posSemidef_pow_fixedPoint_unique [Fintype ι]
+    (K : ι → Mat) {q : ℕ}
     (hq : ∀ φ : Fin D → ℂ, φ ≠ 0 → vectorSpreadSpan K φ q = ⊤)
     (ρ σ : Mat) (hρ : ρ.PosSemidef) (hρ_ne : ρ ≠ 0)
     (hσ : σ.PosSemidef) (hσ_ne : σ ≠ 0)
@@ -171,8 +171,8 @@ theorem isChannel_pow (E : Mat →ₗ[ℂ] Mat) (hE : IsChannel E) (p : ℕ) :
 
 /-- Under fixed-length full vector spreading, every Hermitian trace-zero fixed
 point of a positive power of the Kraus map vanishes. -/
-theorem hermitian_pow_fixedPoint_eq_zero [NeZero D]
-    (K : Fin d → Mat) (hTP : IsTP K) {q : ℕ}
+theorem hermitian_pow_fixedPoint_eq_zero [Fintype ι] [NeZero D]
+    (K : ι → Mat) (hTP : IsTP K) {q : ℕ}
     (hq : ∀ φ : Fin D → ℂ, φ ≠ 0 → vectorSpreadSpan K φ q = ⊤)
     {H : Mat} (hH_herm : H.IsHermitian) (hH_tr : H.trace = 0)
     {p : ℕ} (hp : 0 < p) (hH_fix : ((mapLM K) ^ p) H = H) :
@@ -217,8 +217,8 @@ theorem hermitian_pow_fixedPoint_eq_zero [NeZero D]
 spread has a positive-definite fixed point. This is the fixed-point ingredient
 in Proposition 3(a) to (c) of Sanz, Pérez-García, Wolf, and Cirac,
 arXiv:0909.5347; see also Wolf, Theorem 6.7. -/
-theorem exists_posDef_fixedPoint_of_isTP_of_vectorSpreadSpan_eq_top [NeZero D]
-    (K : Fin d → Mat) (hTP : IsTP K) {q : ℕ}
+theorem exists_posDef_fixedPoint_of_isTP_of_vectorSpreadSpan_eq_top [Fintype ι] [NeZero D]
+    (K : ι → Mat) (hTP : IsTP K) {q : ℕ}
     (hq : ∀ φ : Fin D → ℂ, φ ≠ 0 → vectorSpreadSpan K φ q = ⊤) :
     ∃ ρ : Mat, ρ.PosDef ∧ mapLM K ρ = ρ := by
   have hCh := isChannel_mapLM K hTP
@@ -230,8 +230,8 @@ theorem exists_posDef_fixedPoint_of_isTP_of_vectorSpreadSpan_eq_top [NeZero D]
 spread has primitive Kraus dynamics. This is Proposition 3(a) to (c) of Sanz,
 Pérez-García, Wolf, and Cirac, arXiv:0909.5347, in finite-Kraus notation; see
 also Wolf, Theorem 6.7. -/
-theorem isPrimitive_mapLM_of_isTP_of_vectorSpreadSpan_eq_top [NeZero D]
-    (K : Fin d → Mat) (hTP : IsTP K) {q : ℕ}
+theorem isPrimitive_mapLM_of_isTP_of_vectorSpreadSpan_eq_top [Fintype ι] [NeZero D]
+    (K : ι → Mat) (hTP : IsTP K) {q : ℕ}
     (hq : ∀ φ : Fin D → ℂ, φ ≠ 0 → vectorSpreadSpan K φ q = ⊤) :
     IsPrimitive (mapLM K) := by
   let E := mapLM K
