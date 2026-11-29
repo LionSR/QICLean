@@ -9,7 +9,7 @@
 \date{2026-11-20}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{local-correction}{resolved}
 
 \section{The printed lemma}
 
@@ -73,37 +73,35 @@ and the binomial series
 $\sum_m r(r+1)\cdots(r+m-1)x^m/m!=(1-x)^{-r}$, with $r=R/(gk)$ and
 $x=gks$, gives \eqref{eq:akl14_hadamard_bound}.
 
-\section{The restricted form used for hard truncation}
+\section{The short imaginary-time form and hard truncation}
 
-A second formal statement\footnote{Formal declaration:
-    \leanid{ManyBody.Interaction.norm_exp_conjugation_shift_le_two} in
-    \doclink{QICLean/ManyBody/Dynamics/BoundedDegreeImaginaryTime}.}
-assumes:
-\begin{enumerate}
-    \item every term satisfies $0\le h_X\le1$;
-    \item every site lies in the supports of at most $g$ terms;
-    \item the observable $O$ is supported on at most $k$ sites.
-\end{enumerate}
-It concludes, for every $z\in\C$ and $0\le s$ with $2gks\le1$,
+For an observable $O$ supported on at most $k$ sites under the norm-weighted
+degree~\eqref{eq:akl14_hadamard_degree}, the terms meeting the support of $O$
+form a set $E_A$ satisfying~\eqref{eq:akl14_hadamard_commuting} with $R\le gk$.
+For $0\le s$ with $2gks\le1$ and every $z\in\C$, the scalar shift does not
+change the commutators and $(1-gks)^{-R/(gk)}\le(1-gks)^{-1}\le2$, giving
 \begin{align}
-    \lVert e^{s(H-z)}Oe^{-s(H-z)}\rVert\le2\lVert O\rVert.
+    \lVert e^{s(H-z)}Oe^{-s(H-z)}\rVert\le2\lVert O\rVert,
     \label{eq:akl14_hadamard_formal}
 \end{align}
-Under the first two assumptions, \eqref{eq:akl14_hadamard_degree} holds,
-since every term meeting a site has norm at most one. Under the third,
-the terms meeting the support of $O$ form a set $E_A$ satisfying
-\eqref{eq:akl14_hadamard_commuting} with $R\le gk$. For $gks\le1/2$ this gives
-$(1-gks)^{-R/(gk)}\le(1-gks)^{-1}\le2$, so
-\eqref{eq:akl14_hadamard_formal} is the specialization of
-\eqref{eq:akl14_hadamard_bound} to these hypotheses; the scalar shift $z$
-does not change the commutators. The hard truncation of a
+and by the triangle inequality
+$\lVert e^{s(H-z)}(\sum_{j\in J}h_j)e^{-s(H-z)}\rVert\le2\sum_{j\in J}\lVert h_j\rVert$
+for any finite set $J$ of terms.\footnote{Formal declarations:
+    \leanid{ManyBody.Interaction.norm_exp_conjugation_shift_le_two_weighted} and
+    \leanid{ManyBody.Interaction.norm_exp_conjugation_shift_sum_le_weighted} in
+    \doclink{QICLean/ManyBody/Dynamics/BoundedDegreeImaginaryTime}.}
+The positive-contraction count-degree versions\footnote{Formal declarations:
+    \leanid{ManyBody.Interaction.norm_exp_conjugation_shift_le_two} and
+    \leanid{ManyBody.Interaction.norm_exp_conjugation_shift_sum_le} in
+    \doclink{QICLean/ManyBody/Dynamics/BoundedDegreeImaginaryTime}.}
+are retained as specializations for chain interactions where $0\le h_X\le1$ and
+every site lies in at most $g$ supports. The hard truncation of a
 region\footnote{Formal declaration:
     \leanid{ManyBody.Interaction.exists_region_hard_truncation_spectral_comparison}
     in \doclink{QICLean/ManyBody/Hamiltonian/HardTruncation}.}
-uses \eqref{eq:akl14_hadamard_formal} only for terms supported on at most
-$k$ sites, and is itself stated for contractions and a degree that counts
-terms. That restriction of the hard truncation remains: its elimination is a
-restatement with the norm-weighted degree \eqref{eq:akl14_hadamard_degree},
-through \eqref{eq:akl14_hadamard_bound} in place of
-\eqref{eq:akl14_hadamard_formal}.
+now uses the norm-weighted-degree form directly, with $h_X\ge0$,
+$\sum_{X\ni i}\lVert h_X\rVert\le g$, and
+$b=\sum_{X\in\mathrm{crossing}}\lVert h_X\rVert$, so the contraction and
+count-degree restriction is eliminated; only the local
+correction~\eqref{eq:akl14_hadamard_commuting} on $E_A$ remains.
 \end{document}
