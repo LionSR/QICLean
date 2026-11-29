@@ -136,4 +136,30 @@ theorem exists_rectangular_factors_of_rank_eq_one
   · intro b a b' a'
     simpa [W, V, Matrix.vecMulVec_apply] using congrFun (congrFun hM (b, a)) (b', a')
 
+/-- Every two-by-two minor of a matrix of rank at most one vanishes. -/
+theorem cross_mul_eq_of_rank_le_one {α β : Type*} [Fintype β]
+    (C : Matrix α β K) (hr : C.rank ≤ 1) (a a₀ : α) (b b₀ : β) :
+    C a b * C a₀ b₀ = C a b₀ * C a₀ b := by
+  classical
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hr with h0 | h1
+  · have hrange : LinearMap.range C.mulVecLin = ⊥ :=
+      Submodule.finrank_eq_zero.mp (by simpa [Matrix.rank] using h0)
+    have hzero : ∀ x y, C x y = 0 := fun x y => by
+      have hmem : C.mulVecLin (Pi.single y 1) ∈ (⊥ : Submodule K (α → K)) :=
+        hrange ▸ LinearMap.mem_range_self C.mulVecLin (Pi.single y 1)
+      have hvec : C *ᵥ Pi.single y 1 = 0 := by simpa using hmem
+      simpa [Matrix.mulVec_single_one] using congrFun hvec x
+    rw [hzero, hzero, hzero, zero_mul, zero_mul]
+  · obtain ⟨φ, y, _, _, _, _, _, hfac⟩ :=
+      LinearMap.exists_smulRight_of_finrank_range_eq_one C.mulVecLin
+        (by simpa [Matrix.rank] using h1)
+    have hentry : ∀ x z, C x z = φ (Pi.single z 1) * y x := fun x z => by
+      have h := congrFun (LinearMap.congr_fun hfac (Pi.single z 1)) x
+      simpa [Matrix.mulVecLin_apply, Matrix.mulVec_single_one, smul_eq_mul] using h
+    rw [hentry, hentry, hentry, hentry]
+    calc φ (Pi.single b 1) * y a * (φ (Pi.single b₀ 1) * y a₀)
+        = (φ (Pi.single b 1) * φ (Pi.single b₀ 1)) * (y a * y a₀) := mul_mul_mul_comm _ _ _ _
+      _ = (φ (Pi.single b₀ 1) * φ (Pi.single b 1)) * (y a * y a₀) := by rw [mul_comm (φ _)]
+      _ = φ (Pi.single b₀ 1) * y a * (φ (Pi.single b 1) * y a₀) := (mul_mul_mul_comm _ _ _ _).symm
+
 end Matrix

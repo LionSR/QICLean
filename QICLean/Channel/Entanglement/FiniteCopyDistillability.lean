@@ -271,19 +271,6 @@ theorem hasSchmidtRankLE_two_of_hasDCLBTwoTermForm [Fintype X] [Fintype Y]
   rw [Matrix.HasSchmidtRankLE, Matrix.schmidtRank, hfac]
   exact (Matrix.rank_mul_le_left P Q).trans (by simpa using Matrix.rank_le_card_width P)
 
-/-- Scaling a vector by a scalar does not increase its Schmidt rank. -/
-theorem hasSchmidtRankLE_smul [Fintype Y] {k : ℕ} {ψ : X × Y → ℂ}
-    (hψ : Matrix.HasSchmidtRankLE k ψ) (c : ℂ) :
-    Matrix.HasSchmidtRankLE k (c • ψ) := by
-  rw [Matrix.hasSchmidtRankLE_iff, Matrix.schmidtRank]
-  have hcoeff : Matrix.schmidtCoeffMatrix (c • ψ) = c • Matrix.schmidtCoeffMatrix ψ := by
-    ext x y; rfl
-  rw [hcoeff]
-  rcases eq_or_ne c 0 with rfl | hc
-  · simp
-  · exact (Matrix.rank_smul_of_mem_nonZeroDivisors (Matrix.schmidtCoeffMatrix ψ)
-      (mem_nonZeroDivisors_of_ne_zero hc)).le.trans hψ
-
 /-- Every bipartite vector of exact Schmidt rank `2` admits a DCLB Eq. (3) orthonormal two-term
 decomposition (with positive real Schmidt coefficients). -/
 theorem hasDCLBTwoTermForm_of_schmidtRank_eq_two
@@ -480,7 +467,7 @@ theorem exists_unit_schmidtRankLE_two_neg_iff (M : Matrix (X × Y) (X × Y) ℂ)
     have hr_pos : 0 < r := Real.sqrt_pos.mpr hnorm_pos
     let c : ℂ := (r : ℂ)⁻¹
     have hstar_c : star c = c := by simp [c, Complex.conj_ofReal]
-    refine ⟨c • ψ, ?_, hasSchmidtRankLE_smul hsr c, ?_⟩
+    refine ⟨c • ψ, ?_, Matrix.hasSchmidtRankLE_smul hsr c, ?_⟩
     · rw [star_smul, hstar_c, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul]
       have hdot_eq : star ψ ⬝ᵥ ψ = ((star ψ ⬝ᵥ ψ).re : ℂ) :=
         Complex.ext rfl (by simp [hnorm_im])

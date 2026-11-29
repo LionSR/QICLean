@@ -10,4 +10,5 @@ Authors: QICLean contributors
 
 import QICLean.Channel.Gluing.BoundaryDensitySelection
 import QICLean.Channel.Gluing.BoundaryGluing
+import QICLean.Channel.Gluing.CompressedBoundary
 import QICLean.Channel.Gluing.LeadingEigenvectorBounds

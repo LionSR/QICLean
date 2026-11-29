@@ -190,3 +190,51 @@ map $T$.
     Apply Lemma~\ref{thm:finite_sector_projection_estimate} and squeeze the
     nonnegative joint defect between zero and its vanishing upper bound.
 \end{proof}
+
+\begin{lemma}[Expectation bounds for approximate rank-one projector factorizations]
+    \label{lem:approximate_projector_factorization_expectations}
+    \lean{Matrix.norm_inner_sub_le_of_projector_factorization,
+        Matrix.norm_groundProjector_mul_sub_le,
+        Matrix.norm_toEuclideanCLM_mul_sub_le,
+        Matrix.one_sub_le_norm_toEuclideanCLM,
+        Matrix.norm_toEuclideanCLM_one_sub_le,
+        Matrix.one_sub_two_mul_le_norm_toEuclideanCLM,
+        Matrix.sq_one_sub_two_mul_le_re_inner_conjTranspose_mul,
+        Matrix.one_sub_sq_le_norm_sq,
+        Matrix.norm_sq_le_re_inner_left,
+        Matrix.one_sub_sq_le_re_inner_left,
+        Matrix.norm_sq_le_re_inner_right,
+        Matrix.one_sub_sq_le_re_inner_right}
+    \leanok
+    Let $\Psi$ be a unit vector in a finite-dimensional complex Euclidean
+    space and set $P_\Psi=\ketbra{\Psi}{\Psi}$.
+    \begin{enumerate}
+        \item If $O$ is self-adjoint with $\|(I-P_\Psi)O\Psi\|\le\delta$,
+              then $\|P_\Psi O-\langle\Psi,O\Psi\rangle P_\Psi\|\le\delta$.
+        \item If $\|O_B Z-P_\Psi\|\le\varepsilon$ with $\|O_B\|\le1$, then
+              $\|O_B Z\Psi-\Psi\|\le\varepsilon$ and $\|Z\Psi\|\ge1-\varepsilon$.
+              When $Z$ is an orthogonal projection, $\|(I-Z)\Psi\|\le\varepsilon$,
+              $\|O_B\Psi\|\ge1-2\varepsilon$, and
+              $\operatorname{Re}\langle\Psi,O_B^\dagger O_B\Psi\rangle\ge(1-2\varepsilon)^2$
+              (for $2\varepsilon\le1$).
+        \item When $Z=O_LO_R$ for commuting orthogonal projections $O_L,O_R$,
+              $\|O_LO_R\Psi\|^2\ge1-\varepsilon^2$ implies both
+              $\operatorname{Re}\langle\Psi,O_L\Psi\rangle\ge1-\varepsilon^2$
+              and $\operatorname{Re}\langle\Psi,O_R\Psi\rangle\ge1-\varepsilon^2$.
+        \item For a factored approximation of $P_\Psi$ by a middle contraction
+              and commuting positive outer contractions, inner products against
+              $\Psi$ are perturbed by the operator-norm factorization defect
+              plus the outer expectation defects~\cite{Hastings2007AreaLaw}.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    For the first statement, self-adjointness gives
+    $(P_\Psi O-\langle\Psi,O\Psi\rangle P_\Psi)^\dagger=(I-P_\Psi)OP_\Psi$,
+    whose norm is $\|(I-P_\Psi)O\Psi\|$. For the second, apply
+    $O_BZ-P_\Psi$ to $\Psi$, use the triangle inequality and contractivity of
+    $O_B$, and note that for an orthogonal projection $Z$ one has
+    $\|(I-Z)\Psi\|^2=1-\|Z\Psi\|^2$. For commuting orthogonal projections
+    $O_L,O_R$, both $O_L-O_LO_R$ and $O_R-O_LO_R$ are positive semidefinite.
+    The factored inner-product estimate follows by inserting intermediate
+    contractions and applying the triangle and Cauchy--Schwarz inequalities.
+\end{proof}

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Analysis.Norm.RootChannel
 import QICLean.Algebra.PartialTrace
 
@@ -51,6 +52,19 @@ theorem rectangularTraceNorm_partialTraceRight_le
   rw [trace_partialTraceRight_conjTranspose_mul]
   exact norm_trace_conjTranspose_mul_le_rectangularTraceNorm H _
     ((l2_opNorm_kronecker_one_le M).trans hM)
+
+/-- Tracing out the first factor does not increase the rectangular trace norm. -/
+theorem rectangularTraceNorm_partialTraceLeft_le
+    (X : Matrix (a × b) (a × b) ℂ) :
+    rectangularTraceNorm (partialTraceLeft X) ≤ rectangularTraceNorm X := by
+  let e : a × b ≃ b × a := Equiv.prodComm a b
+  have heq : partialTraceLeft X = partialTraceRight (reindex e e X) := by
+    ext i j
+    simp only [partialTraceLeft_apply, partialTraceRight_apply, reindex_apply, e]
+    rfl
+  rw [heq]
+  exact (rectangularTraceNorm_partialTraceRight_le _).trans_eq
+    (rectangularTraceNorm_reindex e e X)
 
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 

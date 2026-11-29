@@ -538,3 +538,18 @@ Hilbert--Schmidt square.
     For correction sums, Theorem~\ref{thm:random_expected_corrections}
     supplies the required expectation bound.
 \end{proof}
+
+\begin{lemma}[Partial trace over the left factor contracts trace norm]
+    \label{lem:partial_trace_left_trace_norm_contraction}
+    \lean{Matrix.rectangularTraceNorm_partialTraceLeft_le}
+    \leanok
+    \uses{thm:random_trace_duality}
+    For any complex matrix $X$ on a bipartite product space
+    $\mathcal A\otimes\mathcal B$,
+    $\|\operatorname{tr}_{\mathcal A}X\|_1\le\|X\|_1$.
+\end{lemma}
+\begin{proof}\leanok
+    Swapping the two tensor factors conjugates $X$ by a coordinate
+    permutation, preserving the rectangular trace norm and reducing the left
+    partial trace to the right partial trace.
+\end{proof}

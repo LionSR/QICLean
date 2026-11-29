@@ -396,4 +396,33 @@ theorem exists_mem_range_re_inner_sum_le_add {Q : Matrix ι ι ℂ} (hQ : IsStar
     nlinarith
   linarith
 
+/-- Perturbing a unit vector by distance at most `ζ` increases its energy expectation by at most
+`2 ‖H‖ ζ` and decreases its overlap with a fixed unit vector by at most `ζ`. -/
+theorem nearby_unit_vector_energy_and_overlap_bounds
+    {n : Type*} [Fintype n] [DecidableEq n] (H : Matrix n n ℂ)
+    {Γ v v' : EuclideanSpace ℂ n} {E a ζ : ℝ}
+    (hΓ : ‖Γ‖ = 1) (hv : ‖v‖ = 1) (hv' : ‖v'‖ = 1)
+    (hE : (⟪v, toEuclideanLin H v⟫_ℂ).re ≤ E)
+    (ha : a ≤ ‖⟪Γ, v⟫_ℂ‖) (hdist : ‖v' - v‖ ≤ ζ) :
+    (⟪v', toEuclideanLin H v'⟫_ℂ).re ≤ E + 2 * ‖H‖ * ζ ∧
+      a - ζ ≤ ‖⟪Γ, v'⟫_ℂ‖ := by
+  constructor
+  · have henergy := abs_re_inner_sub_re_inner_le H hv' hv
+    rw [abs_le] at henergy
+    have hscaled : 2 * ‖H‖ * ‖v' - v‖ ≤ 2 * ‖H‖ * ζ :=
+      mul_le_mul_of_nonneg_left hdist (mul_nonneg (by norm_num) (norm_nonneg H))
+    linarith only [henergy.2, hE, hscaled]
+  · have hinner : ‖⟪Γ, v⟫_ℂ‖ ≤ ‖⟪Γ, v'⟫_ℂ‖ + ‖v' - v‖ := by
+      calc
+        ‖⟪Γ, v⟫_ℂ‖ = ‖⟪Γ, v'⟫_ℂ + ⟪Γ, v - v'⟫_ℂ‖ := by
+          rw [inner_sub_right]
+          congr 2
+          abel
+        _ ≤ ‖⟪Γ, v'⟫_ℂ‖ + ‖⟪Γ, v - v'⟫_ℂ‖ := norm_add_le _ _
+        _ ≤ ‖⟪Γ, v'⟫_ℂ‖ + ‖v - v'‖ := by
+          gcongr
+          simpa only [hΓ, one_mul] using norm_inner_le_norm (𝕜 := ℂ) Γ (v - v')
+        _ = ‖⟪Γ, v'⟫_ℂ‖ + ‖v' - v‖ := by rw [norm_sub_rev]
+    linarith only [ha, hinner, hdist]
+
 end Matrix

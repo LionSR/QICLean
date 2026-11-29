@@ -1,0 +1,225 @@
+\section{Finite rational certificate search, soundness, completeness and bit cost}
+\label{sec:boundary_sdp_search}
+
+Combining the semidefinite-repair bounds of
+Section~\ref{sec:compressed_boundary_sdp} with the rational grids and input
+encodings of Section~\ref{sec:boundary_sdp_rational_meshes} yields a finite
+decidable search procedure over rational certificate codes, together with
+complete soundness, completeness, and schoolbook bit-cost guarantees.
+
+\begin{theorem}[Stability of approximate certificates and finite Gram search]
+    \label{thm:boundary_sdp_approximate_certificates}
+    \lean{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.mono,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_gram_factors,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.entry_norm_bounds,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of_fixed_data_approximation,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.to_fixed_data_approximation,
+        BoundarySDP.exists_rational_fixed_matrices_for_approximate_sdp,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of_coordinate_approximation,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.to_coordinate_approximation,
+        BoundarySDP.exists_rational_coordinate_map_for_approximate_sdp,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_explicit_primary_search,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_finite_gram_search,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_explicit_gram_search,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_rational_gram_search}
+    \leanok
+    \uses{thm:all_spectral_approx_sdp_recovery, thm:boundary_sdp_meshes_and_input_encoding}
+    All-spectral approximate compressed boundary SDP feasibility is monotone
+    in the error tolerances, admits explicit entry bounds and shifted Gram
+    factorizations for $(\sigma,P,N)$, and transfers bidirectionally under
+    entrywise approximations of $(K,X)$ and the coordinate map $Z$. In
+    particular, whenever an approximate certificate exists, a rounded
+    certificate with rational Gram factors exists inside an explicit finite
+    product of rational matrix and Gram grids.
+\end{theorem}
+\begin{proof}\leanok
+    Shifted positive semidefiniteness supplies Gram factors with controlled
+    entry bounds. Perturbation of $K,X,Z$ shifts the energy and boundary
+    residuals by the Lipschitz estimates of
+    Theorem~\ref{thm:compressed_boundary_sdp_basic}, and rounding each
+    matrix and Gram factor to the rational meshes of
+    Theorem~\ref{thm:boundary_sdp_meshes_and_input_encoding} yields a
+    rational certificate in the finite grid.
+\end{proof}
+
+\begin{definition}[Uniform certificate rounding and rational code search grids]
+    \label{def:boundary_sdp_certificate_search_grid}
+    \lean{BoundarySDP.uniformCertificateRoundingMesh,
+        BoundarySDP.uniformCertificateRoundingMesh_pos,
+        BoundarySDP.uniformCertificateRoundingMesh_bounds,
+        BoundarySDP.approxCertificateComparisonCount,
+        BoundarySDP.approxCertificateComparisonCount_eq,
+        BoundarySDP.approxCertificateDenseProductTermCount,
+        BoundarySDP.approxCertificateDenseProductTermCount_eq,
+        BoundarySDP.matrixCoordinateGridCardBound,
+        BoundarySDP.uniformCertificateSearchGrid,
+        BoundarySDP.RationalCertificateCode.decode,
+        BoundarySDP.RationalCertificateCode.decode_injective,
+        BoundarySDP.rationalCompressedBoundaryCode,
+        BoundarySDP.RationalCertificateCode.testValues,
+        BoundarySDP.RationalCertificateCode.testValues_correct,
+        BoundarySDP.RationalCertificateCode.testValues_accepts_of_bounds,
+        BoundarySDP.firstAcceptedRationalCertificateCode,
+        BoundarySDP.rationalNatCeil,
+        BoundarySDP.rationalNatCeil_cast_real,
+        BoundarySDP.rationalGramCertificateBound,
+        BoundarySDP.rationalApproxSDPDensityEntryBound,
+        BoundarySDP.rationalApproxSDPAuxEntryBound,
+        BoundarySDP.rationalUniformCertificateRoundingMesh,
+        BoundarySDP.rationalMatrixGridOrderQ,
+        BoundarySDP.rationalGramCertificateRadiusQ,
+        BoundarySDP.rationalGramCertificateOrderQ,
+        BoundarySDP.rationalGramCertificateBound_cast,
+        BoundarySDP.rationalApproxSDPDensityEntryBound_cast,
+        BoundarySDP.rationalApproxSDPAuxEntryBound_cast,
+        BoundarySDP.rationalUniformCertificateRoundingMesh_cast,
+        BoundarySDP.rationalMatrixGridOrder_ratCast,
+        BoundarySDP.rationalGramCertificateRadius_ratCast,
+        BoundarySDP.rationalGramCertificateOrder_ratCast,
+        BoundarySDP.rationalCertificateGridParameters,
+        BoundarySDP.rationalCertificateCodeGrid,
+        BoundarySDP.rationalCertificateCodeGridOfTolerances,
+        BoundarySDP.RationalCertificateCode.primary_isHermitian_of_mem_grid,
+        BoundarySDP.searchRationalCertificateCodeGrid,
+        BoundarySDP.searchRationalCertificateCodeGridOfTolerances,
+        BoundarySDP.searchRationalCertificateCodeGridOfTolerances_eq,
+        BoundarySDP.searchRationalCertificateCodeGridOfTolerances_complete,
+        BoundarySDP.searchRationalCertificateCodeGrid_sound,
+        BoundarySDP.searchRationalCertificateCodeGrid_complete,
+        BoundarySDP.uniformCertificateCodeSearchGrid,
+        BoundarySDP.uniformCertificateCodeSearchGrid_eq_rationalCertificateCodeGrid,
+        BoundarySDP.uniformCertificateCodeSearchGrid_eq_of_rational_tolerances,
+        BoundarySDP.RationalCertificateCode.decode_mem_uniformCertificateSearchGrid,
+        BoundarySDP.exists_code_of_mem_uniformCertificateSearchGrid,
+        BoundarySDP.mem_uniformCertificateSearchGrid_iff_exists_code,
+        BoundarySDP.uniformCertificateCodeSearchGrid_card_eq,
+        BoundarySDP.uniformCertificateCandidateEntryHeight,
+        BoundarySDP.uniformCertificateSearchGrid_entries_height_le,
+        BoundarySDP.uniformCertificateTestExpressionHeight,
+        BoundarySDP.matrixProductHeight_mono,
+        BoundarySDP.matrixTraceHeight_mono,
+        BoundarySDP.shiftedGramResidualHeight_mono_shift,
+        BoundarySDP.compressedBoundaryResidualHeight_mono_fixedData,
+        BoundarySDP.uniformCertificateTestExpressionHeight_mono_fixedData,
+        BoundarySDP.certificateTestOperandBitLength,
+        BoundarySDP.certificateTestOperandBitLength_mono_fixedData}
+    \leanok
+    \uses{lem:boundary_sdp_rational_tests, lem:boundary_sdp_rational_matrix_codes}
+    Fixing a uniform rounding mesh determined purely by rational grid
+    parameters defines a finite product grid of rational certificate codes
+    $(\sigma,P,N,F_\sigma,F_P,F_N)$ whose decoded primary matrices are
+    Hermitian and whose candidate entries and test-expression numerators and
+    denominators have explicit height and operand bit-length bounds.
+    Evaluating the decidable rational test values of each code and scanning
+    the grid selects the first accepted rational certificate code, with
+    exact agreement between the rational-parameter and real-parameter grid
+    definitions.
+\end{definition}
+
+\begin{theorem}[Explicit cardinality and schoolbook bit-cost bounds]
+    \label{thm:boundary_sdp_search_cost}
+    \lean{BoundarySDP.uniformCertificateSearchGrid_testExpressions_height_le,
+        BoundarySDP.RationalCompressedSDPInputEncoding.testExpressions_height_le,
+        BoundarySDP.uniformCertificateOperandBitLength,
+        BoundarySDP.uniformCertificateOperandBitLength_mono_height,
+        BoundarySDP.rationalCertificateThresholdHeight,
+        BoundarySDP.rationalCertificateThresholdHeight_bounds,
+        BoundarySDP.rationalCertificateOperandBitLength,
+        BoundarySDP.rationalCertificateOperandBitLength_mono_height,
+        BoundarySDP.uniformCertificateSearchComparisonCount,
+        BoundarySDP.uniformCertificateSearchDenseProductTermCount,
+        BoundarySDP.rationalSchoolbookOperationCost,
+        BoundarySDP.rationalSchoolbookOperationCost_mono,
+        BoundarySDP.uniformCertificateSearchSchoolbookBitCost,
+        BoundarySDP.uniformCertificateSearchSchoolbookBitCost_mono_operand,
+        BoundarySDP.uniformCertificateSearchComparisonCount_le_of_card_le,
+        BoundarySDP.uniformCertificateSearchDenseProductTermCount_le_of_card_le,
+        BoundarySDP.uniformCertificateSearchSchoolbookBitCost_le_of_card_le,
+        BoundarySDP.uniformCertificateSearchCardBound,
+        BoundarySDP.uniformCertificateSearchGrid_card_le,
+        BoundarySDP.uniformCertificateSearchGrid_card_le_explicitBound,
+        BoundarySDP.uniformCertificateCodeSearchGrid_card_le_explicitBound,
+        BoundarySDP.uniformCertificateSearchComparisonCount_le_explicitBound,
+        BoundarySDP.uniformCertificateSearchDenseProductTermCount_le_explicitBound,
+        BoundarySDP.uniformCertificateSearchSchoolbookBitCost_le_explicitBound,
+        BoundarySDP.uniformCertificateSearchSchoolbookBitCost_le_uniformOperandBound,
+        BoundarySDP.RationalCompressedSDPInputEncoding.searchSchoolbookBitCost_le}
+    \leanok
+    \uses{def:boundary_sdp_certificate_search_grid, thm:boundary_sdp_meshes_and_input_encoding}
+    For every candidate in the uniform certificate search grid, every
+    rational test expression has height bounded explicitly in terms of the
+    input height and grid parameters. Multiplying the explicit search-grid
+    cardinality bound by the per-candidate comparison and dense-product term
+    counts and the quadratic schoolbook arithmetic cost at the uniform
+    operand bit length yields an explicit upper bound on the total schoolbook
+    bit cost of scanning the certificate grid.
+\end{theorem}
+\begin{proof}\leanok
+    Combine the coordinate-grid cardinality bounds on the six matrix blocks
+    with the height bounds for products, traces, shifted Gram residuals, and
+    compressed boundary residuals, then apply monotonicity of the schoolbook
+    operation cost in the operand bit length.
+\end{proof}
+
+\begin{theorem}[Soundness, completeness and canonical search over approximate rational data]
+    \label{thm:boundary_sdp_soundness_completeness_canonical}
+    \lean{BoundarySDP.uniformCertificateSearchGrid_entries_rational,
+        BoundarySDP.uniformCertificateSearchGrid_testExpressions_rational,
+        BoundarySDP.exists_rationalApproxCertificateTestValues_of_mem_searchGrid,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_explicit_rounded_certificate,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_uniformly_rounded_certificate,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_accepted_rational_code,
+        BoundarySDP.exists_accepted_rational_code_of_grid_certificate,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_search_result,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_search_result_and_cost_le,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_rational_data_grid_certificate,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_accepted_approx_data_code,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_approx_data_search_result,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of_entrywise_residual,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of_gershgorin,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of_gram_factors,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of_approx_gram_factors,
+        BoundarySDP.RationalApproxCertificateTestValues.sound,
+        BoundarySDP.RationalCertificateCode.testValues_sound,
+        BoundarySDP.searchRationalCertificateCodeGrid_sdp_sound,
+        BoundarySDP.searchRationalCertificateCodeGridOfTolerances_sdp_sound,
+        BoundarySDP.searchRationalCertificateCodeGridOfTolerances_exact_data_sdp_sound,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_approx_data_search_result_and_exact_certificate,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_approx_data_search_result_and_cost_le,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_fixed_data_codes_search_result_and_cost_le,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_fixed_data_codes_search_result_and_cost_le_canonical_thresholds,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_fixed_data_codes_and_search_result_canonical_thresholds}
+    \leanok
+    \uses{thm:boundary_sdp_approximate_certificates, thm:boundary_sdp_search_cost}
+    The finite rational certificate search is simultaneously sound, complete,
+    and cost-bounded on approximate rational SDP data:
+    \begin{enumerate}
+        \item \emph{Soundness.} Any certificate code accepted by the rational
+              entrywise, trace, energy, and shifted-Gram residual tests
+              decodes to an all-spectral approximate compressed boundary SDP
+              certificate for the rational data, and hence (after adding the
+              data-approximation margin) for the exact data as well.
+        \item \emph{Completeness.} Whenever an exact or approximate
+              compressed boundary SDP certificate exists, rounding it onto
+              the uniform rational code grid produces a code accepted by the
+              decidable search, both for exact rational data and for
+              canonical rational approximations of $(Z,K,X)$.
+        \item \emph{Canonical combined guarantee.} From any feasible exact
+              instance there exist rational fixed-data codes at canonical
+              thresholds such that the finite grid search succeeds, returns a
+              certificate that repairs to an exact compressed density matrix,
+              and runs within the explicit schoolbook bit-cost bound of
+              Theorem~\ref{thm:boundary_sdp_search_cost}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    Soundness converts accepted shifted-Gram residual bounds into lower
+    bounds on the minimum eigenvalues via Gershgorin's inequality and bounds
+    the boundary trace norm by the entrywise residual bound. Completeness
+    rounds the exact or approximate certificate and its Gram factors onto the
+    uniform mesh and checks that the rounding perturbation stays inside the
+    enlarged rational thresholds. Combining the input-encoding height bounds
+    of Theorem~\ref{thm:boundary_sdp_meshes_and_input_encoding} with
+    Theorem~\ref{thm:boundary_sdp_search_cost} yields the canonical search
+    existence and bit-cost theorem.
+\end{proof}

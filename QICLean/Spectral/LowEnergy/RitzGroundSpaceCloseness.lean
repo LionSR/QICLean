@@ -7,6 +7,7 @@ import QICLean.Analysis.Projection.ProjectedPositiveEnergy
 import QICLean.Analysis.Order.LowEnergyPerturbation
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Matrix.Order
+import QICLean.Spectral.Perturbation.GroundEnergyResidual
 import QICLean.Spectral.Eigenvalue.RitzCompression
 import QICLean.Analysis.Subspace.ViableSubspace
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
@@ -264,6 +265,76 @@ theorem ritzSubspace_isCloseTo_ground_of_isCloseTo
     (x : EuclideanSpace ℂ σ)).re - mu * ‖(x : EuclideanSpace ℂ σ)‖ ^ 2 ≤
       (‖H‖ - mu) * rho / (1 - rho) * ‖(x : EuclideanSpace ℂ σ)‖ ^ 2 at hh
   nlinarith only [hh]
+
+/-- For a matrix whose kernel is the line spanned by `Γ`, the kernel of its Euclidean operator
+is that line. Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2, Theorem `t:unique`,
+lines 1829–1855. -/
+theorem _root_.Matrix.ker_toEuclideanCLM_eq_span_singleton {σ : Type*} [Fintype σ] [DecidableEq σ]
+    {H : Matrix σ σ ℂ} (Γ : EuclideanSpace ℂ σ) (hΓ : H *ᵥ Γ.ofLp = 0)
+    (huniq : ∀ x : EuclideanSpace ℂ σ, H *ᵥ x.ofLp = 0 → x ∈ ℂ ∙ Γ) :
+    LinearMap.ker (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) H).toLinearMap = ℂ ∙ Γ := by
+  have hzero (x : EuclideanSpace ℂ σ) :
+      Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) H x = 0 ↔ H *ᵥ x.ofLp = 0 := by
+    rw [← WithLp.ofLp_eq_zero, Matrix.ofLp_toEuclideanCLM]
+  apply le_antisymm
+  · intro x hx
+    exact huniq x ((hzero x).mp (LinearMap.mem_ker.mp hx))
+  · rw [Submodule.span_singleton_le_iff_mem]
+    exact LinearMap.mem_ker.mpr ((hzero Γ).mpr hΓ)
+
+/-- For a positive Hermitian matrix whose kernel is the line spanned by `Γ`, the closed spectral
+span at energy `0` is that line, provided no eigenvalue lies strictly between `0` and a
+positive `γ`. Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2, Theorem `t:unique`,
+lines 1829–1855. -/
+theorem spectralSpanLE_zero_eq_span_singleton {σ : Type*} [Fintype σ] [DecidableEq σ]
+    {H : Matrix σ σ ℂ} (hH : H.IsHermitian) {gamma : ℝ} (hgamma : 0 < gamma)
+    (Γ : EuclideanSpace ℂ σ) (hΓ : H *ᵥ Γ.ofLp = 0)
+    (huniq : ∀ x : EuclideanSpace ℂ σ, H *ᵥ x.ofLp = 0 → x ∈ ℂ ∙ Γ)
+    (hgap : ∀ z ∈ spectrum ℝ H, z = 0 ∨ gamma ≤ z) :
+    Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues 0 = ℂ ∙ Γ := by
+  have hlow : ∀ z ∈ spectrum ℝ H, (0 : ℝ) ≤ z := fun z hz ↦
+    (hgap z hz).elim (fun h ↦ h.ge) (fun h ↦ hgamma.le.trans h)
+  apply le_antisymm
+  · intro x hx
+    apply huniq
+    have h0 := hH.sub_ground_smul_one_eq_zero_on_spectralSpanLE hlow x hx
+    rw [zero_smul, sub_zero] at h0
+    simpa only [Matrix.ofLp_toEuclideanCLM, WithLp.ofLp_zero] using
+      congrArg WithLp.ofLp h0
+  · rw [Submodule.span_singleton_le_iff_mem]
+    refine Submodule.mem_spectralSpanLE_of_eigenvector hH.eigenvectorBasis hH.eigenvalues
+      (Matrix.toEuclideanLin H) (fun j ↦ ?_) Γ 0 0 ?_ le_rfl
+    · apply WithLp.ofLp_injective 2
+      simp [Matrix.ofLp_toLpLin, hH.mulVec_eigenvectorBasis]
+    · apply WithLp.ofLp_injective 2
+      simp [Matrix.ofLp_toLpLin, hΓ]
+
+/-- A nonzero vector of the kernel of a gapped positive Hermitian matrix puts `0` in its real
+spectrum. Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2, Theorem `t:unique`,
+lines 1829–1855. -/
+theorem zero_mem_spectrum_of_mulVec_eq_zero {σ : Type*} [Fintype σ] [DecidableEq σ]
+    {H : Matrix σ σ ℂ} (hH : H.IsHermitian) {gamma : ℝ} (hgamma : 0 < gamma)
+    (Γ : EuclideanSpace ℂ σ) (hΓ0 : Γ ≠ 0) (hΓ : H *ᵥ Γ.ofLp = 0)
+    (hgap : ∀ z ∈ spectrum ℝ H, z = 0 ∨ gamma ≤ z) :
+    (0 : ℝ) ∈ spectrum ℝ H := by
+  by_contra hnot
+  have hpos : ∀ j, 0 < hH.eigenvalues j := fun j ↦ by
+    rcases hgap _ (hH.eigenvalues_mem_spectrum_real j) with h | h
+    · exact absurd (h ▸ hH.eigenvalues_mem_spectrum_real j) hnot
+    · exact hgamma.trans_le h
+  have hmem : Γ ∈ Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues 0 := by
+    refine Submodule.mem_spectralSpanLE_of_eigenvector hH.eigenvectorBasis hH.eigenvalues
+      (Matrix.toEuclideanLin H) (fun j ↦ ?_) Γ 0 0 ?_ le_rfl
+    · apply WithLp.ofLp_injective 2
+      simp [Matrix.ofLp_toLpLin, hH.mulVec_eigenvectorBasis]
+    · apply WithLp.ofLp_injective 2
+      simp [Matrix.ofLp_toLpLin, hΓ]
+  have hempty : {j | hH.eigenvalues j ≤ 0} = ∅ :=
+    Set.eq_empty_of_forall_notMem fun j hj ↦ (hpos j).not_ge hj
+  have hbot : Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues 0 = ⊥ := by
+    rw [Submodule.spectralSpanLE, hempty, Set.image_empty, Submodule.span_empty]
+  rw [hbot, Submodule.mem_bot] at hmem
+  exact hΓ0 hmem
 
 end Matrix.IsHermitian
 

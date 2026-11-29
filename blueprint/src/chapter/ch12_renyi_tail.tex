@@ -116,3 +116,25 @@
     $D+1$ positive entries by monotonicity. For a positive semidefinite
     matrix the number of nonzero eigenvalues equals its rank.
 \end{proof}
+
+\begin{theorem}[Ky Fan tail bound from R\'enyi entropy]
+    \label{thm:ky_fan_tail_from_renyi}
+    \lean{Matrix.one_sub_kyFanNorm_le_of_renyiEntropy_le}
+    \leanok
+    \uses{thm:matrix_renyi_tail}
+    Let $\rho$ be a density matrix ($\rho\ge0$, $\operatorname{tr}\rho=1$)
+    with $S_\alpha(\rho)\le B$ for some $0<\alpha<1$. For every positive
+    integer $D$, the Ky Fan $D$-norm satisfies
+    \begin{align}
+        1-\|\rho\|_{(D)}
+        \le\left(\frac{(1-\alpha)e^B}{D}\right)^{(1-\alpha)/\alpha}.
+        \notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:matrix_renyi_tail}
+    Since $\rho$ has trace one, $1-\|\rho\|_{(D)}$ is the tail sum of its
+    ordered eigenvalues beyond $D$. Monotonicity of the right-hand side of
+    Theorem~\ref{thm:matrix_renyi_tail} in $S_\alpha(\rho)\le B$ yields the
+    estimate.
+\end{proof}

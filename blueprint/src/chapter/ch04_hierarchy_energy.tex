@@ -1,0 +1,91 @@
+\section{Hierarchical window energies, closing links and edge partitions}
+\label{sec:hierarchy_energy}
+
+In hierarchical low-energy constructions, a Hermitian operator is partitioned
+across scales or edges, and the energy of a state approximated by window
+projections or a closing-link window is tracked by telescoping sums and
+rank-trace counts \cite{Arad2016RigorousRG,Hastings2007AreaLaw}.
+
+\begin{definition}[Hierarchical level sums and nearby-vector energy bounds]
+    \label{def:hierarchy_sum_and_levels}
+    \lean{Matrix.hierarchySum,
+        Matrix.hierarchySum_zero,
+        Matrix.hierarchySum_succ,
+        Matrix.map_hierarchySum,
+        Matrix.hierarchySum_one,
+        Matrix.exists_mem_range_re_inner_sum_le_add,
+        Matrix.nearby_unit_vector_energy_and_overlap_bounds}
+    \leanok
+    For a sequence of elements $(T_k)$ in an additive commutative monoid,
+    their $L$-level hierarchy sum is $\sum_{k=0}^{L-1}T_k$, satisfying the
+    standard zero, successor, unit-length, and additive-homomorphism
+    identities. Given a Hermitian sum whose projection onto a subspace admits
+    a low-energy witness, there exists a unit vector in the range attaining
+    the additive energy bound, and any unit vector close to a low-energy
+    vector inherits explicit energy and ground-state overlap bounds.
+\end{definition}
+
+\begin{theorem}[Window-projection and closing-link hierarchical energy bounds]
+    \label{thm:hierarchy_energy_and_closing_link}
+    \lean{Matrix.abs_re_inner_sub_le_of_windowProjection,
+        Matrix.abs_re_inner_sub_le_of_compressedWindowProjection,
+        Matrix.abs_re_inner_hierarchySum_sub_le,
+        Matrix.re_inner_hierarchySum_le_add,
+        Matrix.card_le_two_mul_re_trace_of_hierarchy,
+        Matrix.norm_sub_closingLinkWindow_le,
+        Matrix.re_inner_hierarchySum_add_le_add,
+        Matrix.card_le_two_mul_re_trace_of_closingLink,
+        Matrix.abs_re_inner_sub_le_norm_sub,
+        Matrix.abs_re_inner_sub_le_of_norm_sub_le,
+        Matrix.card_le_two_mul_re_trace_of_approximation}
+    \leanok
+    \uses{def:hierarchy_sum_and_levels}
+    Let $A$ be a Hermitian matrix and $v$ a unit vector.
+    \begin{enumerate}
+        \item Approximating $A$ on a window projection or compressed window
+              projection perturbs $\operatorname{Re}\langle v,Av\rangle$ by
+              at most the operator-norm residual times the complementary
+              projection defect; summing over $L$ hierarchy levels bounds the
+              total hierarchy expectation and yields a trace count bound for
+              orthonormal families of low-energy states.
+        \item Adding a closing-link term whose window approximation controls
+              the boundary norm error preserves both the additive energy
+              bound and the factor-of-two trace count bound.
+        \item For any two unit vectors or Hermitian operators within an
+              explicit norm tolerance, the difference of real expectations is
+              bounded by the norm discrepancy, transferring the trace count
+              bound to the approximating operator.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    Decompose the quadratic form along the window projection and its
+    complement using Cauchy--Schwarz and operator-norm submultiplicativity.
+    Summing level by level bounds the hierarchical sum and the closing-link
+    addition, and summing over an orthonormal family of unit vectors converts
+    individual energy bounds into a trace lower bound.
+\end{proof}
+
+\begin{lemma}[Edge partitions of finite Hermitian sums]
+    \label{lem:hierarchy_edge_partition}
+    \lean{Matrix.edgePartition,
+        Matrix.sum_edgePartition,
+        Matrix.norm_edgePartition_le,
+        Matrix.isHermitian_edgePartition,
+        Matrix.centered_edgePartition,
+        Matrix.residual_edgePartition_le,
+        Matrix.centeredNorm_edgePartition_le,
+        Matrix.centeredNorm_edgePartition_le_two_mul}
+    \leanok
+    Given a finite family of Hermitian matrices $(H_e)$ indexed by edges and
+    a partition of the edge set into blocks, summing $H_e$ over each block
+    defines an edge partition whose total sum equals $\sum_e H_e$. Each block
+    is Hermitian, its operator norm is bounded by the sum of the norms of its
+    edges, subtracting scalar shifts centers each block compatibly with the
+    partition, and both the residual norm and centered operator norm satisfy
+    the corresponding triangle-inequality bounds.
+\end{lemma}
+\begin{proof}\leanok
+    The partition sum identity follows from decomposing a finite sum over a
+    disjoint union of subsets. Hermiticity, centering, and operator-norm
+    bounds follow termwise from the triangle inequality.
+\end{proof}

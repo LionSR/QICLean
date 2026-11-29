@@ -410,3 +410,106 @@ theorem norm_rTensor_cyclicInsertion_sub_ideal_le {η : EuclideanSpace ℂ ι} (
   (ContinuousLinearMap.norm_rTensor_le _ _).trans (norm_cyclicInsertion_sub_ideal_le hη hm)
 
 end CyclicInsertion
+
+namespace EuclideanSpace
+
+/-- Join the first `n` block coordinates of `x` to the remaining coordinates of `y`. -/
+def spliceBlocks {K : ℕ} {α : Type*} (n : ℕ) (x y : Fin K → α) : Fin K → α :=
+  fun i ↦ if i.val < n then x i else y i
+
+/-- Raw product factors are obtained by changing one coordinate of a fixed configuration with
+nonzero coefficient. -/
+theorem factors_of_cross_mul {K : ℕ} {α : Type*}
+    (f : (Fin K → α) → ℂ) (x₀ : Fin K → α) (hx₀ : f x₀ ≠ 0)
+    (hcross : ∀ n x y,
+      f x * f y = f (spliceBlocks n x y) * f (spliceBlocks n y x))
+    (x : Fin K → α) :
+    f x = f x₀ * ∏ i : Fin K, f (Function.update x₀ i (x i)) / f x₀ := by
+  have hpartial : ∀ n (hn : n ≤ K),
+      f (spliceBlocks n x x₀) = f x₀ *
+        ∏ i : Fin n, f (Function.update x₀ ⟨i.val, lt_of_lt_of_le i.isLt hn⟩
+          (x ⟨i.val, lt_of_lt_of_le i.isLt hn⟩)) / f x₀ := by
+    intro n
+    induction n with
+    | zero =>
+      intro hn
+      have hz : spliceBlocks 0 x x₀ = x₀ := by funext i; simp [spliceBlocks]
+      rw [hz]
+      simp
+    | succ n ih =>
+      intro hn
+      let i : Fin K := ⟨n, by omega⟩
+      have hleft : spliceBlocks n (spliceBlocks (n + 1) x x₀) x₀ =
+          spliceBlocks n x x₀ := by
+        funext j
+        by_cases hj : j.val < n
+        · simp [spliceBlocks, hj, show j.val < n + 1 by omega]
+        · simp [spliceBlocks, hj]
+      have hright : spliceBlocks n x₀ (spliceBlocks (n + 1) x x₀) =
+          Function.update x₀ i (x i) := by
+        funext j
+        by_cases hji : j = i
+        · subst j
+          simp [spliceBlocks, i]
+        · have hjn : j.val ≠ n := fun h ↦ hji (Fin.ext h)
+          by_cases hj : j.val < n
+          · simp [spliceBlocks, hj, hji]
+          · simp [spliceBlocks, hj, show ¬j.val < n + 1 by omega, hji]
+      have hc := hcross n (spliceBlocks (n + 1) x x₀) x₀
+      rw [hleft, hright, ih (by omega)] at hc
+      rw [Fin.prod_univ_castSucc]
+      apply mul_right_cancel₀ hx₀
+      rw [hc]
+      simp [i, mul_assoc, hx₀]
+  have hfull : spliceBlocks K x x₀ = x := by
+    funext i
+    simp [spliceBlocks, i.isLt]
+  simpa only [hfull] using hpartial K le_rfl
+
+/-- Normalizing every factor of a unit product vector preserves that vector. -/
+theorem exists_unit_factors_of_piTensor_norm_one {K : ℕ} {α : Type*} [Fintype α]
+    (v : Fin K → EuclideanSpace ℂ α) (hv : ‖EuclideanSpace.piTensor v‖ = 1) :
+    ∃ u : Fin K → EuclideanSpace ℂ α,
+      (∀ i, ‖u i‖ = 1) ∧ EuclideanSpace.piTensor u = EuclideanSpace.piTensor v := by
+  have hprod : (∏ i, ‖v i‖) = 1 := by rw [← EuclideanSpace.norm_piTensor, hv]
+  have hnonzero : ∀ i, ‖v i‖ ≠ 0 := by
+    intro i
+    exact (Finset.prod_ne_zero_iff.mp (by rw [hprod]; norm_num)) i (Finset.mem_univ i)
+  let u : Fin K → EuclideanSpace ℂ α := fun i ↦ (‖v i‖ : ℂ)⁻¹ • v i
+  refine ⟨u, ?_, ?_⟩
+  · intro i
+    simp [u, norm_smul, hnonzero i]
+  · have hprodC : (∏ i, (‖v i‖ : ℂ)) = 1 := by exact_mod_cast hprod
+    have hprodInv : (∏ i, (‖v i‖ : ℂ)⁻¹) = 1 := by
+      rw [Finset.prod_inv_distrib, hprodC, inv_one]
+    change EuclideanSpace.piTensorMultilinear (fun i ↦ (‖v i‖ : ℂ)⁻¹ • v i) = _
+    rw [EuclideanSpace.piTensorMultilinear.map_smul_univ, hprodInv, one_smul]
+    rfl
+
+/-- Prefix rank-one identities force a normalized vector to be a product of normalized block
+factors. The first factor carries the global phase. -/
+theorem exists_unit_factors_of_cross_mul {K : ℕ} {α : Type*} [Fintype α]
+    (hK : 0 < K) (Ψ : EuclideanSpace ℂ (Fin K → α)) (hΨ : ‖Ψ‖ = 1)
+    (hcross : ∀ n x y, Ψ x * Ψ y =
+      Ψ (spliceBlocks n x y) * Ψ (spliceBlocks n y x)) :
+    ∃ u : Fin K → EuclideanSpace ℂ α,
+      (∀ i, ‖u i‖ = 1) ∧ EuclideanSpace.piTensor u = Ψ := by
+  classical
+  obtain ⟨x₀, hx₀⟩ := Function.ne_iff.mp
+    ((WithLp.ofLp_eq_zero (x := Ψ)).not.mpr (norm_ne_zero_iff.mp (by simp [hΨ])))
+  let v : Fin K → EuclideanSpace ℂ α := fun i ↦
+    WithLp.toLp 2 fun a ↦ Ψ (Function.update x₀ i a) / Ψ x₀
+  have hfactor : Ψ = Ψ x₀ • EuclideanSpace.piTensor v := by
+    ext x
+    change Ψ x = Ψ x₀ * ∏ i, Ψ (Function.update x₀ i (x i)) / Ψ x₀
+    exact factors_of_cross_mul (fun x ↦ Ψ x) x₀ hx₀ hcross x
+  let i₀ : Fin K := ⟨0, hK⟩
+  let w : Fin K → EuclideanSpace ℂ α := Function.update v i₀ (Ψ x₀ • v i₀)
+  have hw : EuclideanSpace.piTensor w = Ψ := by
+    change EuclideanSpace.piTensorMultilinear (Function.update v i₀ (Ψ x₀ • v i₀)) = Ψ
+    rw [EuclideanSpace.piTensorMultilinear.map_update_smul, Function.update_eq_self]
+    exact hfactor.symm
+  obtain ⟨u, hu, hprod⟩ := exists_unit_factors_of_piTensor_norm_one w (by rw [hw, hΨ])
+  exact ⟨u, hu, hprod.trans hw⟩
+
+end EuclideanSpace

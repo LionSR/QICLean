@@ -1197,3 +1197,39 @@ chapter.
     $xe^{-x}\le e^{-1}$. The second bound follows from the first after
     splitting off $e^{-rl}$.
 \end{proof}
+
+\section{Interaction-picture averages and ground-projector estimates}
+\label{sec:interaction_picture_averages}
+
+\begin{lemma}[Interaction-picture propagators and Gaussian time averages]
+    \label{lem:interaction_picture_gaussian_averages}
+    \lean{Matrix.norm_interactionAverage_mul_mul_sub_le,
+        Matrix.norm_gaussianTimeAverage_mul_sub_groundProjector_le,
+        Matrix.norm_gaussianTimeAverage_mul_mul_sub_groundProjector_le,
+        Matrix.norm_interactionPropagator_sub_le,
+        Matrix.interactionAverage_add_smul_one}
+    \leanok
+    Let $H,H_0$ be Hermitian matrices on a finite index set, let
+    $U(t)=e^{itH_0}e^{-itH}$ be the interaction-picture propagator, and let
+    $f$ be a real-valued probability density on $\mathbb R$.
+    \begin{enumerate}
+        \item Shifting both $H$ and $H_0$ by a common real multiple $cI$
+              leaves the interaction average $\int f(t)U(t)\,dt$ unchanged.
+        \item If $\|U(t)-W(t)\|\le\eta$ for $|t|\le T$ with $U,W$ unitary,
+              then comparing interaction averages against a cut-off Gaussian
+              weight incurs error at most $\eta$ plus twice the Gaussian tail.
+        \item If $H\Omega=E_0\Omega$ with spectral gap $\Delta>0$ above $E_0$
+              and $P_\Omega=\ketbra{\Omega}{\Omega}$, then Gaussian time
+              averages $\int g_\alpha(t)e^{-itH}\,dt$ approximate $P_\Omega$
+              in operator norm, and multiplying on the right by an operator
+              that nearly preserves $\Omega$ transmits this estimate to the
+              product~\cite{Hastings2007AreaLaw}.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    The common phase $e^{\pm itc}$ cancels in $e^{it(H_0+cI)}e^{-it(H+cI)}$.
+    The propagator comparison splits the integral into $|t|\le T$ and
+    $|t|>T$, using unitarity outside $[-T,T]$. Spectral diagonalization of
+    $H$ evaluates the Gaussian Fourier transform on each eigenvalue, yielding
+    $1$ on $E_0$ and exponential suppression above $E_0+\Delta$.
+\end{proof}

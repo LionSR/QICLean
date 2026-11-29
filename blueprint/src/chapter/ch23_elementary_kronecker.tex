@@ -221,3 +221,29 @@ All matrices in this section are complex and indexed by finite sets.
     $W_k^\dagger W_k$. For a projection onto the coordinates of $S_k$, only
     $\tau=\tau'$ with every $\tau_k\in S_k$ contributes.
 \end{proof}
+
+\begin{lemma}[Multilinear trace expansion and flattened Kronecker families]
+    \label{lem:flattened_kronecker_family}
+    \lean{Matrix.trace_mul_prod_ofFn_sum_smul,
+        Matrix.exists_flattened_kronecker_family}
+    \leanok
+    For complex matrices $X$ and $B_{l,j}$ with scalars $f_{l,j}$,
+    \begin{align}
+        \operatorname{tr}\!\left(X\prod_{l=0}^{L-1}\sum_{j\in J}f_{l,j}B_{l,j}\right)
+        =\sum_{c:\{0,\dots,L-1\}\to J}\left(\prod_{l=0}^{L-1}f_{l,c(l)}\right)
+        \operatorname{tr}\!\left(X\prod_{l=0}^{L-1}B_{l,c(l)}\right).
+        \notag
+    \end{align}
+    Moreover, given a finite family of index sizes $(n_a)_{a\in\alpha}$ and
+    matrices $W_{a,i}$ ($0\le i<n_a$), enumerating the disjoint union of the
+    families yields a single family $(W_j)_{0\le j<N}$ with $N=\sum_a n_a$
+    whose entries all come from the original families, such that for any
+    complementary matrices $M_{a,i}$ and scalars $c_a$ there exist matrices
+    $M_j$ with $\sum_a c_a\sum_i M_{a,i}\otimes W_{a,i}=\sum_j M_j\otimes W_j$.
+\end{lemma}
+\begin{proof}\leanok
+    The trace identity follows by expanding the product of finite sums and
+    using linearity of matrix multiplication and the trace. For the
+    flattening, reindex the sigma type $\Sigma_a\{0,\dots,n_a-1\}$ by
+    $\{0,\dots,N-1\}$ and absorb $c_a$ into the left Kronecker factor $M_{a,i}$.
+\end{proof}

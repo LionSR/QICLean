@@ -172,4 +172,28 @@ theorem exists_finset_rectangularTraceNorm_net {η : ℝ} (hη : 0 < η) :
           rw [div_le_iff₀ hη] at hMge
           linarith
 
+/-- A chosen trace-norm `η`-net on the unit ball of `n × n` complex matrices for positive `η`,
+and empty otherwise. Landau, Vazirani and Vidick, arXiv:1307.5143v1, Lemma 2.4, `algo53.tex`,
+lines 451–460. -/
+noncomputable def rectangularTraceNormNet (n : Type*) [Fintype n] [DecidableEq n] (η : ℝ) :
+    Finset (Matrix n n ℂ) :=
+  if hη : 0 < η then
+    Classical.choose (exists_finset_rectangularTraceNorm_net (n := n) hη)
+  else ∅
+
+/-- The cardinality bound of `rectangularTraceNormNet`. -/
+theorem card_rectangularTraceNormNet_le {η : ℝ} (hη : 0 < η) :
+    (rectangularTraceNormNet n η).card ≤
+      (2 * ⌈(Fintype.card n : ℝ) ^ 2 / η⌉₊ + 1) ^ (2 * Fintype.card n ^ 2) := by
+  simp only [rectangularTraceNormNet, hη, ↓reduceDIte]
+  exact (Classical.choose_spec (exists_finset_rectangularTraceNorm_net (n := n) hη)).1
+
+/-- Every matrix of trace norm at most one is within `η` of a point of
+`rectangularTraceNormNet`. -/
+theorem exists_mem_rectangularTraceNormNet {η : ℝ} (hη : 0 < η)
+    (Y : Matrix n n ℂ) (hY : rectangularTraceNorm Y ≤ 1) :
+    ∃ X ∈ rectangularTraceNormNet n η, rectangularTraceNorm (Y - X) ≤ η := by
+  simp only [rectangularTraceNormNet, hη, ↓reduceDIte]
+  exact (Classical.choose_spec (exists_finset_rectangularTraceNorm_net (n := n) hη)).2 Y hY
+
 end Matrix

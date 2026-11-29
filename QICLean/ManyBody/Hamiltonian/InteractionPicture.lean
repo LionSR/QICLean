@@ -4,8 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Analysis.Exponential.ProjectedEvolution
+import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
 import QICLean.ManyBody.Hamiltonian.GaussianFilter
+import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The interaction picture in step five of Hastings' Lemma 1
@@ -249,5 +251,83 @@ theorem norm_interactionAverage_mul_mul_sub_le (h : ℝ≥0) {A B : Matrix n n �
   rw [mul_assoc]
   refine (norm_interactionAverage_mul_sub_le h hA hB (O_L * O_R) P₀).trans ?_
   gcongr
+
+/-- **Eq. `moved` for one projection.** Let `Ω` be a gapped ground vector of the Hermitian
+matrix `H`, with energy `0` and gap `ΔE > 0`, let `M` be Hermitian with `‖M - H‖ ≤ δ`, and
+let `O` be an orthogonal projection that moves `Ω` by at most `η`. Then for every real `q`,
+`‖P_q(M) O - |Ω⟩⟨Ω|‖ ≤ exp(-q/2) + √q / ΔE · δ + η`.
+Hastings, arXiv:0705.2024v4, `law16.tex`, lines 865–876. -/
+theorem norm_gaussianTimeAverage_mul_sub_groundProjector_le {M H O : Matrix n n ℂ}
+    (hM : M.IsHermitian) (hH : H.IsHermitian) {ΔE : ℝ} {Ω : EuclideanSpace ℂ n}
+    (hΩ : ‖Ω‖ = 1) (hgap : ManyBody.IsGapped H 0 ΔE)
+    (hspan : ManyBody.groundSpace H 0 = Submodule.span ℂ {Ω}) (hΔ : 0 < ΔE)
+    (hO : IsStarProjection O) (q : ℝ)
+    {δ η : ℝ} (hδ : ‖M - H‖ ≤ δ) (hη : ‖Ω - toEuclideanLin O Ω‖ ≤ η) :
+    ‖GaussianFilter.gaussianTimeAverage q ΔE M * O - vecMulVec (WithLp.ofLp Ω) (star
+      (WithLp.ofLp Ω))‖ ≤
+      Real.exp (-q / 2) + Real.sqrt q / ΔE * δ + η := by
+  set P₀ := vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))
+  have hsplit : GaussianFilter.gaussianTimeAverage q ΔE M * O - P₀ =
+      (GaussianFilter.gaussianTimeAverage q ΔE M - P₀) * O + (P₀ * O - P₀) := by
+    rw [sub_mul]
+    abel
+  have hfirst : ‖(GaussianFilter.gaussianTimeAverage q ΔE M - P₀) * O‖ ≤
+      Real.exp (-q / 2) + Real.sqrt q / ΔE * δ := by
+    refine (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
+      (IsStarProjection.norm_le O hO)).trans ?_)
+    refine (ManyBody.norm_gaussianTimeAverage_sub_groundProjector_le_add hM hH hΩ
+      hgap hspan hΔ q).trans ?_
+    gcongr
+  rw [hsplit]
+  exact (norm_add_le _ _).trans (add_le_add hfirst
+    ((norm_groundProjector_mul_sub_le hO.isSelfAdjoint
+      hΩ).trans hη))
+
+/-- **Eq. `moved` for two commuting projections.**
+Hastings, arXiv:0705.2024v4, `law16.tex`, lines 865–876. -/
+theorem norm_gaussianTimeAverage_mul_mul_sub_groundProjector_le {M H O_L O_R : Matrix n n ℂ}
+    (hM : M.IsHermitian) (hH : H.IsHermitian) {ΔE : ℝ} {Ω : EuclideanSpace ℂ n}
+    (hΩ : ‖Ω‖ = 1) (hgap : ManyBody.IsGapped H 0 ΔE)
+    (hspan : ManyBody.groundSpace H 0 = Submodule.span ℂ {Ω}) (hΔ : 0 < ΔE)
+    (hO_L : IsStarProjection O_L)
+    (hO_R : IsStarProjection O_R) (hc : Commute O_L O_R) (q : ℝ) {δ η : ℝ}
+    (hδ : ‖M - H‖ ≤ δ) (hη : ‖Ω - toEuclideanLin (O_L * O_R) Ω‖ ≤ η) :
+    ‖GaussianFilter.gaussianTimeAverage q ΔE M * (O_L * O_R) -
+        vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤
+      Real.exp (-q / 2) + Real.sqrt q / ΔE * δ + η :=
+  norm_gaussianTimeAverage_mul_sub_groundProjector_le hM hH hΩ hgap hspan hΔ (hO_L.mul hO_R hc) q
+    hδ hη
+
+/-- Comparing the interaction-picture propagator `U(t) = e^{i(A+B)t} e^{-iAt}` with
+`e^{iHt} e^{-iH₀t}` costs at most `|t| (‖(A + B) - H‖ + ‖A - H₀‖)`.
+Hastings, arXiv:0705.2024v4, `law16.tex`, lines 891–897. -/
+theorem norm_interactionPropagator_sub_le {A B H H₀ : Matrix n n ℂ} (hA : A.IsHermitian)
+    (hB : B.IsHermitian) (hH : H.IsHermitian) (hH₀ : H₀.IsHermitian) (t : ℝ) :
+    ‖interactionPropagator A B t - hermitianUnitaryPath H t * hermitianUnitaryPath H₀ (-t)‖ ≤
+      |t| * (‖A + B - H‖ + ‖A - H₀‖) := by
+  have hsplit : interactionPropagator A B t -
+        hermitianUnitaryPath H t * hermitianUnitaryPath H₀ (-t) =
+      (hermitianUnitaryPath (A + B) t - hermitianUnitaryPath H t) *
+          hermitianUnitaryPath A (-t) +
+        hermitianUnitaryPath H t *
+          (hermitianUnitaryPath A (-t) - hermitianUnitaryPath H₀ (-t)) := by
+    simp only [interactionPropagator, sub_mul, mul_sub]
+    abel
+  rw [hsplit]
+  refine (norm_add_le _ _).trans ?_
+  rw [CStarRing.norm_mul_mem_unitary _ (SpectralFilter.hermitianUnitaryPath_mem_unitary hA _),
+    CStarRing.norm_mem_unitary_mul _ (SpectralFilter.hermitianUnitaryPath_mem_unitary hH _)]
+  have h1 := norm_hermitianUnitaryPath_sub_le (hA.add hB) hH t
+  have h2 := norm_hermitianUnitaryPath_sub_le hA hH₀ (-t)
+  rw [abs_neg] at h2
+  rw [mul_add]
+  linarith [mul_comm ‖A + B - H‖ |t|, mul_comm ‖A - H₀‖ |t|]
+
+/-- The interaction-picture average is unchanged when `A` is shifted by a real scalar. -/
+theorem interactionAverage_add_smul_one (η : ℝ≥0) (A B : Matrix n n ℂ) (c : ℝ) :
+    interactionAverage η (A + (c : ℂ) • 1) B = interactionAverage η A B := by
+  unfold interactionAverage
+  rw [show A + (c : ℂ) • 1 + B = A + B + (c : ℂ) • 1 by abel]
+  exact GaussianFilter.gaussianIntertwiner_add_smul_one η (A + B) A 1 c
 
 end Matrix

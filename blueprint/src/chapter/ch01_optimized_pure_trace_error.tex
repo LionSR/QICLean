@@ -278,3 +278,27 @@ proof of \cite{Schuch2008Entropy}, arXiv:0705.0292v2, lines 436--470.
     Rescaling the vector by $\phi\mapsto\lambda\phi$ instead produces
     density coefficient $|\lambda|^2$. Zero is among the allowed coefficients.
 \end{proof}
+
+\begin{lemma}[Retained-density and unscaled pure-state error bounds]
+    \label{lem:optimized_pure_trace_error_actual_bounds}
+    \lean{Matrix.rectangularTraceNorm_sub_pure_le_of_retained_density,
+        Matrix.optimizedError_le_actualError,
+        Matrix.approximant_ne_zero_of_actualError_lt_one}
+    \leanok
+    \uses{thm:optimized_pure_trace_minimum, thm:pure_density_trace_norm}
+    Let $\eta$ be a unit vector. If $\|\sigma-\rho\|_1\le\kappa$ and
+    $\|\rho-\ketbra{\eta}{\eta}\|_1\le\eta_0$, then
+    $\|\sigma-\ketbra{\eta}{\eta}\|_1\le\kappa+\eta_0$ and
+    $|\operatorname{tr}\rho-1|\le\eta_0$. For any nonzero vector $\psi$, the
+    optimized pure-state trace error at fidelity
+    $|\langle\eta,\psi/\|\psi\|\rangle|^2$ is at most
+    $\|\ketbra{\eta}{\eta}-\ketbra{\psi}{\psi}\|_1$; moreover, if
+    $\|\ketbra{\eta}{\eta}-\ketbra{\psi}{\psi}\|_1<1$, then $\psi\ne0$.
+\end{lemma}
+\begin{proof}\leanok
+    The retained-density inequalities follow from the triangle inequality and
+    $|\operatorname{tr}X|\le\|X\|_1$. Evaluating the infimum of
+    Theorem~\ref{thm:optimized_pure_trace_minimum} at $\alpha=1$ yields the
+    comparison with the actual error, and $\psi=0$ gives error
+    $\|\ketbra{\eta}{\eta}\|_1=1$.
+\end{proof}

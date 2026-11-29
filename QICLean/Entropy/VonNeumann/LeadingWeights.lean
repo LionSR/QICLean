@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Spectral.Eigenvalue.KyFanNorm
 
 /-!
 # Mass of the leading weights of a distribution with bounded entropy
@@ -111,5 +112,42 @@ theorem one_half_le_sum_eigenvalues_of_exp_two_mul_vonNeumannEntropy_le
   have h := hρ.isHermitian.trace_eq_sum_eigenvalues
   rw [htr] at h
   simpa using (congrArg Complex.re h).symm
+
+/-- **Leading weight from the entropy, in Ky Fan form.** If `k ≥ exp(2 S(ρ))/2` for a density
+matrix `ρ`, the `k` largest eigenvalues of `ρ` add up to at least `1/2`.
+Hastings, arXiv:0705.2024v4, lines 526–535 (eq. `k0Ent`). -/
+theorem one_half_le_kyFanNorm_of_exp_two_mul_vonNeumannEntropy_le
+    {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) {k : ℕ}
+    (hk : Real.exp (2 * vonNeumannEntropy ρ hρ.isHermitian) / 2 ≤ k) :
+    1 / 2 ≤ hρ.isHermitian.kyFanNorm k := by
+  classical
+  set hA := hρ.isHermitian with hAdef
+  set p : Fin (Fintype.card n) → ℝ := fun a ↦ hA.eigenvalues₀ a with hp
+  have hp0 : ∀ a, 0 ≤ p a := by
+    intro a
+    have h := hρ.eigenvalues_nonneg ((Fintype.equivOfCardEq (Fintype.card_fin _)) a)
+    unfold Matrix.IsHermitian.eigenvalues at h
+    simpa [hp] using h
+  have hpsum : ∑ a, p a = 1 := by
+    have h := hA.sum_eigenvalues₀_filter_le 0
+    simp only [zero_le, Finset.filter_true, Matrix.IsHermitian.kyFanNorm_zero, sub_zero, htr,
+      Complex.one_re] at h
+    exact h
+  by_cases hkc : k ≤ Fintype.card n
+  · set T := Finset.univ.filter (fun a : Fin (Fintype.card n) ↦ (a : ℕ) < k) with hT
+    have hTcard : T.card = k := by
+      rw [hT, Fin.card_filter_val_lt, min_eq_right hkc]
+    have hTanti : ∀ a ∈ T, ∀ b ∉ T, p b ≤ p a := by
+      intro a ha b hb
+      simp only [hT, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at ha hb
+      exact hA.eigenvalues₀_antitone (Fin.le_iff_val_le_val.mpr (by omega))
+    have hhalf := Entropy.one_half_le_sum_of_exp_two_mul_probabilityEntropy_le p hp0 hpsum T
+      hTanti (by rw [hTcard, ← vonNeumannEntropy_eq_probabilityEntropy_eigenvalues₀]; exact hk)
+    rw [hA.kyFanNorm_eq_sum_fin, ← Finset.sum_filter]
+    exact hhalf
+  · push Not at hkc
+    have h := hρ.kyFanNorm_mono hkc.le
+    rw [hA.kyFanNorm_card_eq_trace_re, htr, Complex.one_re] at h
+    linarith
 
 end Matrix

@@ -4,6 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Order.LowEnergyPerturbation
+import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
 import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
@@ -130,5 +134,65 @@ theorem PosSemidef.finrank_eigenspace_eq_one_of_gap {H : Matrix n n ℂ} {E₀ �
   apply finrank_span_singleton
   intro hzero
   simp [hzero] at hΩ
+
+/-- An eigenvalue gap above `hB.eigenvalues j₀` yields the canonical rank-one operator gap
+inequality against the corresponding eigenvector of `hB.eigenvectorBasis`. -/
+theorem IsHermitian.canonical_rankOne_gap {B : Matrix n n ℂ} (hB : B.IsHermitian)
+    (j0 : n) (g : ℝ)
+    (hgap : ∀ j, j ≠ j0 → hB.eigenvalues j0 + g ≤ hB.eigenvalues j) :
+    (B - (hB.eigenvalues j0 : ℂ) • 1 - (g : ℂ) •
+      (1 - vecMulVec (WithLp.ofLp (hB.eigenvectorBasis j0))
+        (star (WithLp.ofLp (hB.eigenvectorBasis j0))))).PosSemidef := by
+  let b := hB.eigenvectorBasis
+  let D := B - (hB.eigenvalues j0 : ℂ) • 1 - (g : ℂ) •
+    (1 - vecMulVec (WithLp.ofLp (b j0)) (star (WithLp.ofLp (b j0))))
+  let d := fun j ↦ if j = j0 then 0 else hB.eigenvalues j - hB.eigenvalues j0 - g
+  have hd (j : n) : 0 ≤ d j := by
+    dsimp only [d]
+    split_ifs with hj
+    · exact le_rfl
+    · linarith [hgap j hj]
+  have hdiag (j : n) : toEuclideanLin D (b j) = (d j : ℂ) • b j := by
+    have heigen : toEuclideanLin B (b j) = (hB.eigenvalues j : ℂ) • b j :=
+      hB.toEuclideanCLM_eigenvectorBasis j
+    simp only [D, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, toLpLin_one,
+      LinearMap.id_apply, toEuclideanLin_vecMulVec_star_self_apply, heigen]
+    by_cases hj : j = j0
+    · subst j
+      rw [b.inner_eq_one]
+      simp only [one_smul, sub_self, smul_zero, d, ite_true, Complex.ofReal_zero, zero_smul]
+    · rw [b.inner_eq_zero (Ne.symm hj)]
+      simp only [zero_smul, sub_zero, d, ite_eq_right hj]
+      push_cast
+      module
+  change D.PosSemidef
+  rw [← isPositive_toEuclideanLin_iff]
+  refine ⟨isSymmetric_toEuclideanLin_iff.mpr (hB.gap _ _ _), fun x ↦ ?_⟩
+  rw [inner_re_symm, RCLike.re_to_complex,
+    b.re_inner_apply_eq_sum_of_eigen d (toEuclideanLin D) hdiag x]
+  exact Finset.sum_nonneg fun j _ ↦ mul_nonneg (hd j) (sq_nonneg _)
+
+/-- Any unit eigenvector at a strictly gapped eigenvalue `hB.eigenvalues j₀` satisfies the
+rank-one operator gap inequality. -/
+theorem IsHermitian.rankOne_gap_of_canonical_gap {B : Matrix n n ℂ} (hB : B.IsHermitian)
+    (j0 : n) {g : ℝ} (hg : 0 < g)
+    (hgap : ∀ j, j ≠ j0 → hB.eigenvalues j0 + g ≤ hB.eigenvalues j)
+    (φ : EuclideanSpace ℂ n) (hφ : ‖φ‖ = 1)
+    (heigen : B *ᵥ WithLp.ofLp φ = (hB.eigenvalues j0 : ℂ) • WithLp.ofLp φ) :
+    (B - (hB.eigenvalues j0 : ℂ) • 1 - (g : ℂ) •
+      (1 - vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)))).PosSemidef := by
+  have hcan := hB.canonical_rankOne_gap j0 g hgap
+  have hφeq := hcan.eq_inner_smul_of_gap hg
+    (hB.eigenvectorBasis.norm_eq_one j0) heigen
+  have hcoeff : ‖inner ℂ (hB.eigenvectorBasis j0) φ‖ = 1 := by
+    have hn := (congrArg norm hφeq.symm).trans hφ
+    simpa only [norm_smul, hB.eigenvectorBasis.norm_eq_one, mul_one] using hn
+  have hproj : vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)) =
+      vecMulVec (WithLp.ofLp (hB.eigenvectorBasis j0))
+        (star (WithLp.ofLp (hB.eigenvectorBasis j0))) := by
+    conv_lhs => rw [hφeq]
+    rw [vecMulVec_ofLp_smul_self, hcoeff, one_pow, one_smul]
+  rw [hproj]
+  exact hcan
 
 end Matrix

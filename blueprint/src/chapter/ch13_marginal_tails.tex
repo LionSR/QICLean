@@ -258,11 +258,16 @@ depend on the common values there.
 
 \begin{lemma}[Typical sets]
     \label{lem:typical_set}
-    \lean{Entropy.one_sub_surprisalTail_le_typicalMass, Entropy.exp_le_of_mem_typicalSet}
+    \lean{Entropy.one_sub_surprisalTail_le_typicalMass,
+        Entropy.exp_le_of_mem_typicalSet,
+        Entropy.surprisalTail_nonneg,
+        Entropy.surprisalTail_submatrix_equiv}
     \leanok
     Let $E$ be the set of indices with $p_i>0$ and $|-\log p_i-S|\le w$, and
     let $z=\sum_{i\in E}p_i$. Then $z\ge1-\Pr\{|K-S|>w\}$, and
-    $\mathrm e^{-S-w}\le p_i\le\mathrm e^{-S+w}$ for $i\in E$.
+    $\mathrm e^{-S-w}\le p_i\le\mathrm e^{-S+w}$ for $i\in E$. Moreover,
+    the surprisal tail probability of a positive semidefinite matrix is
+    nonnegative and invariant under relabelling coordinates along a bijection.
 \end{lemma}
 \begin{proof}\leanok
     The indices outside $E$ with positive weight are exactly those in the
