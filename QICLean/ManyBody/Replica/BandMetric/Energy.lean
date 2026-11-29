@@ -697,6 +697,9 @@ theorem exists_energy_le_of_splitSkewBound (hskew : SplitSkewBound.{u}) :
 
 end TransportData
 
+@[deprecated TensorPower.realCoherentIntegral_nonneg (since := "2026-11-29")]
+alias realCoherentIntegral_nonneg := TensorPower.realCoherentIntegral_nonneg
+
 end TensorPower.ReplicaTransport
 
 end

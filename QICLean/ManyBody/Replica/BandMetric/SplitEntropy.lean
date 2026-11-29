@@ -23,18 +23,17 @@ This file proves:
 * the sum of the entropies of the two moves of `B ∩ Y`, each counted when `B` meets both `Y`
   and the receiving side, is the split entropy when `B` is split and zero when `B` lies in
   one part;
-* at a terminal leaf, the split entropy of a term is continuous in the one-copy vector,
-  measurable on the unit sphere, zero when the leaf is not a split leaf of the term,
-  nonnegative, and bounded by `2ℓ` when every split support has logarithmic dimension at
-  most `ℓ`.
+* at a terminal leaf, the split entropy of a term is measurable on the unit sphere (via
+  `TensorPower.ReplicaTransport.TransportData.continuous_splitEta` in `BandMetric/Energy.lean`),
+  zero when the leaf is not a split leaf of the term, nonnegative, and bounded by `2ℓ` when every
+  split support has logarithmic dimension at most `ℓ`.
 
 ## Main statements
 
 * `TensorPower.ReplicaTransport.splitBandEta_nonneg`,
   `TensorPower.ReplicaTransport.splitBandEta_le_two_mul_logDim`
 * `TensorPower.ReplicaTransport.incidence_sum_eq_splitBandEta`
-* `TensorPower.ReplicaTransport.TransportData.continuous_splitEta`,
-  `TensorPower.ReplicaTransport.TransportData.measurable_splitEta_sphere`
+* `TensorPower.ReplicaTransport.TransportData.measurable_splitEta_sphere`
 * `TensorPower.ReplicaTransport.TransportData.splitEta_eq_zero_of_not_mem_splitLeaves`,
   `TensorPower.ReplicaTransport.TransportData.splitEta_nonneg`,
   `TensorPower.ReplicaTransport.TransportData.splitEta_le_two_mul_of_logDim_le`

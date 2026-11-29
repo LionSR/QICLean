@@ -332,7 +332,7 @@ theorem splitSkewBoundAt : SplitSkewBoundAt.{u} (1 / 8) splitSkewConst 4 := by
       symProj (copyPerm (∀ v, Fin (n v)) k) * ρ = ρ}
   have hmain : ∀ k (ρ : S k), 0 ≤ main k ρ.1 := fun k ρ => by
     have hD1 := one_le_logDim (n := n) D
-    have := realCoherentIntegral_nonneg (k := k) (TransportData.base n) ρ.2.1
+    have := TensorPower.realCoherentIntegral_nonneg (k := k) (TransportData.base n) ρ.2.1
       (f := fun θ => splitBandEta n π D ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ))
       fun θ => rpow_one_div_eight_nonneg _
     have := skewConst_nonneg

@@ -92,8 +92,9 @@ theorem integrable_leafFourierCoherentIntegral (t : ℝ) (k : ℕ)
     (coherentAverage k (base n) f)).congr (Filter.Eventually.of_forall fun u => ?_)
   simp only [trace_mul_coherentAverage k (base n) hf]
 
-/-- The leaf Fourier–coherent integral is monotone on continuous symbols: `f ≤ g` pointwise gives
-monotonicity at every terminal leaf `j`. -/
+/-- Pointwise `f ≤ g` on continuous symbols gives
+`D.leafFourierCoherentIntegral n t k pre p j f ≤ D.leafFourierCoherentIntegral n t k pre p j g`
+at every terminal leaf `j`. -/
 theorem leafFourierCoherentIntegral_mono (hD : D.IsAdmissible)
     {t : ℝ} (ht : 0 ≤ t) {k : ℕ} (hcomm : D.CrossBandCommute n t k)
     (pre : Config k (fun v => Fin (n v)) → ℂ) (p : ℝ) (j : Σ h, Option (C h))
@@ -108,7 +109,7 @@ theorem leafFourierCoherentIntegral_mono (hD : D.IsAdmissible)
     (realCoherentIntegral_mono k (base n) (D.posSemidef_state hD ht hcomm pre p j u)
       hf hg hfg) (Real.sinhRatioDensity_pos (by norm_num) u).le
 
-/-- The leaf Fourier–coherent integral is nonnegative for a nonnegative symbol `f`: the Fourier
+/-- `0 ≤ D.leafFourierCoherentIntegral n t k pre p j f` for a nonnegative symbol `f`: the Fourier
 weight is positive and the transport state is positive semidefinite. -/
 theorem leafFourierCoherentIntegral_nonneg (hD : D.IsAdmissible)
     {t : ℝ} (ht : 0 ≤ t) {k : ℕ} (hcomm : D.CrossBandCommute n t k)
@@ -116,7 +117,8 @@ theorem leafFourierCoherentIntegral_nonneg (hD : D.IsAdmissible)
     {f : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf0 : ∀ θ, 0 ≤ f θ) :
     0 ≤ D.leafFourierCoherentIntegral n t k pre p j f :=
   integral_nonneg fun u => mul_nonneg (Real.sinhRatioDensity_pos (by norm_num) u).le
-    (realCoherentIntegral_nonneg (base n) (D.posSemidef_state hD ht hcomm pre p j u) hf0)
+    (TensorPower.realCoherentIntegral_nonneg (base n)
+      (D.posSemidef_state hD ht hcomm pre p j u) hf0)
 
 /-- The leaf Fourier–coherent integral of a finite sum of continuous symbols is the sum of the
 integrals. -/
@@ -131,7 +133,8 @@ theorem leafFourierCoherentIntegral_sum (t : ℝ) (k : ℕ)
   exact integral_finsetSum _ fun i hi =>
     D.integrable_leafFourierCoherentIntegral n t k pre p j (hf i hi)
 
-/-- The leaf Fourier–coherent integral is homogeneous in the symbol. -/
+/-- `D.leafFourierCoherentIntegral n t k pre p j (fun θ => c * f θ) =`
+`c * D.leafFourierCoherentIntegral n t k pre p j f` for every scalar `c` and symbol `f`. -/
 theorem leafFourierCoherentIntegral_const_mul (t : ℝ) (k : ℕ)
     (pre : Config k (fun v => Fin (n v)) → ℂ) (p : ℝ) (j : Σ h, Option (C h))
     (c : ℝ) (f : ((∀ v, Fin (n v)) → ℂ) → ℝ) :
@@ -168,8 +171,8 @@ theorem leafFourierCoherentIntegral_one (hD : D.IsAdmissible)
   D.leafFourierCoherentIntegral_one_of_weight_ne_zero n hD ht hcomm hsym hpre
     (D.weight_tree_pos hD hp j).ne'
 
-/-- The leaf Fourier–coherent integral vanishes for the zero vector at every leaf and every
-interpolation parameter. -/
+/-- `D.leafFourierCoherentIntegral n t k 0 p j F = 0` at every leaf `j` and interpolation
+parameter `p`. -/
 @[simp] theorem leafFourierCoherentIntegral_zero_pre (t : ℝ) (k : ℕ) (p : ℝ)
     (j : Σ h, Option (C h)) (F : ((∀ v, Fin (n v)) → ℂ) → ℝ) :
     D.leafFourierCoherentIntegral n t k 0 p j F = 0 := by
