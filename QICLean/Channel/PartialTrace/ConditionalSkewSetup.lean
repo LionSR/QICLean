@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Analysis.Order.ProjectionQuadraticBound
 import QICLean.Analysis.Support.Power
 import QICLean.Analysis.Resolvent.Defect
 import QICLean.Algebra.PartialTrace
@@ -356,12 +357,11 @@ theorem norm_skewFun_imag_le (hθ : star θ ⬝ᵥ θ = 1) (hh0 : 0 ≤ h) (hh1 
     (liftY (P₀ := P₀) (P₁ := P₁) (F := F) (cfcC (margY θ) (suppPowFun ((y : ℂ) * Complex.I))) *ᵥ θ)
   have hv : star v ⬝ᵥ v = 1 := by rw [dotProduct_star_imag_vector, hθ]
   have hH0 := posSemidef_liftH (P₁ := P₁) (U := U) (F := F) (nonneg_iff_posSemidef.1 hh0)
-  have hH1 : (1 - liftH (P₁ := P₁) (U := U) (F := F) h).PosSemidef := by
-    rw [← liftH_one, ← liftH_sub]; exact posSemidef_liftH (le_iff.1 hh1)
+  have hH1 : liftH (P₁ := P₁) (U := U) (F := F) h ≤ 1 := by
+    rw [le_iff, ← liftH_one, ← liftH_sub]
+    exact posSemidef_liftH (le_iff.1 hh1)
   refine norm_le_one_of_nonneg_le_one (hH0.dotProduct_mulVec_nonneg v) ?_
-  have := hH1.dotProduct_mulVec_nonneg v
-  rw [sub_mulVec, one_mulVec, dotProduct_sub, hv, sub_nonneg] at this
-  exact this
+  simpa only [one_mulVec, hv] using Matrix.dotProduct_mulVec_le_of_le hH1 v
 
 /-- `f(0) = ⟨θ, h θ⟩ ≥ 0`. -/
 theorem skewFun_zero_nonneg (hh0 : 0 ≤ h) : 0 ≤ skewFun θ h 0 := by

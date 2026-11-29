@@ -7,6 +7,7 @@ import QICLean.Channel.Basic
 import QICLean.Channel.KrausMap.KrausRank
 import QICLean.Channel.Dilation.Stinespring
 import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Analysis.Order.ProjectionQuadraticBound
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.LinearAlgebra.Matrix.Kronecker
@@ -161,25 +162,15 @@ theorem Matrix.sqNorm_mulVec_le_of_conjTranspose_mul_le
     (A : Matrix r₁ n ℂ) (B : Matrix r₂ n ℂ)
     (hAB : Aᴴ * A ≤ Bᴴ * B) (x : n → ℂ) :
     star (A.mulVec x) ⬝ᵥ A.mulVec x ≤ star (B.mulVec x) ⬝ᵥ B.mulVec x := by
-  have hq := (Matrix.le_iff.mp hAB).dotProduct_mulVec_nonneg x
   have hA : star x ⬝ᵥ ((Aᴴ * A).mulVec x) =
       star (A.mulVec x) ⬝ᵥ A.mulVec x := by
-    calc
-      star x ⬝ᵥ ((Aᴴ * A).mulVec x) =
-          star x ⬝ᵥ (Aᴴ.mulVec (A.mulVec x)) := by
-            rw [Matrix.mulVec_mulVec]
-      _ = star (A.mulVec x) ⬝ᵥ A.mulVec x := by
-        simpa using Matrix.star_dotProduct_mulVec Aᴴ x (A.mulVec x)
+    rw [← Matrix.mulVec_mulVec]
+    simpa using Matrix.star_dotProduct_mulVec Aᴴ x (A.mulVec x)
   have hB : star x ⬝ᵥ ((Bᴴ * B).mulVec x) =
       star (B.mulVec x) ⬝ᵥ B.mulVec x := by
-    calc
-      star x ⬝ᵥ ((Bᴴ * B).mulVec x) =
-          star x ⬝ᵥ (Bᴴ.mulVec (B.mulVec x)) := by
-            rw [Matrix.mulVec_mulVec]
-      _ = star (B.mulVec x) ⬝ᵥ B.mulVec x := by
-        simpa using Matrix.star_dotProduct_mulVec Bᴴ x (B.mulVec x)
-  rw [Matrix.sub_mulVec, dotProduct_sub, hB, hA] at hq
-  exact sub_nonneg.mp hq
+    rw [← Matrix.mulVec_mulVec]
+    simpa using Matrix.star_dotProduct_mulVec Bᴴ x (B.mulVec x)
+  simpa only [hA, hB] using Matrix.dotProduct_mulVec_le_of_le hAB x
 
 /-- Rectangular contraction factorization stated from Wolf's norm comparison
 (Equation (2.13), in squared form). -/
