@@ -973,7 +973,7 @@ of~\cite[lines 1334--1341]{Hastings2006Solving}.
         ClusterExpansion.norm_trace_mul_exp_sub_truncatedExp_pow_le_isLargeDiam_add_two}
     \leanok
     \uses{thm:hastings_temperature_error_percolation,
-        thm:hastings_large_diameter_count, thm:hastings_percolation_connected,
+        thm:hastings_large_diameter_count, thm:hastings_connected_set_count,
         thm:hastings_percolation_large_diameter,
         thm:hastings_even_temperature_factors}
     In the setting of Lemma~\ref{thm:hastings_large_diameter_count}, let
@@ -998,14 +998,14 @@ of~\cite[lines 1334--1341]{Hastings2006Solving}.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:hastings_temperature_error_percolation,
-        thm:hastings_large_diameter_count, thm:hastings_percolation_connected,
+        thm:hastings_large_diameter_count, thm:hastings_connected_set_count,
         thm:hastings_percolation_large_diameter,
         thm:hastings_even_temperature_factors}
     Supply Theorem~\ref{thm:hastings_temperature_error_percolation} with the
     boundary count $S=\Delta+1$ and size threshold
     $l=\lfloor l_{\mathrm{proj}}/(2R)\rfloor$ from
     Lemma~\ref{thm:hastings_large_diameter_count} and the connected-set count
-    $Nx^k$ from Lemma~\ref{thm:hastings_percolation_connected}. Passing from
+    $Nx^k$ from Lemma~\ref{thm:hastings_connected_set_count}. Passing from
     cluster size to distance via $l\ge l_{\mathrm{proj}}/(2R)-1$ gives the
     second inequality, and Lemma~\ref{thm:hastings_even_temperature_factors}
     replaces $n$ by $\beta/\beta_0+2$.
