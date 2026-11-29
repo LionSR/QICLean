@@ -23,7 +23,7 @@ open scoped Matrix
 
 namespace Kraus
 
-variable {d D : ℕ}
+variable {d D : ℕ} {ι : Type*}
 
 /-- If `cumulativeSpan K N = ⊤` and `D` is nonzero, some word of length at most
 `N` has nonzero trace. -/
@@ -66,7 +66,7 @@ theorem exists_eigenvector_of_cumulativeSpan_eq_top [NeZero D]
 /-- If the identity belongs to the length-`L` word span, then multiplication by
 that identity embeds every length-`n` word span into the length-`n + L` span. -/
 theorem wordSpan_mono_of_one_mem_wordSpan
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {L : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {L : ℕ}
     (hone : (1 : Matrix (Fin D) (Fin D) ℂ) ∈ wordSpan K L) :
     ∀ n, wordSpan K n ≤ wordSpan K (n + L) := by
   intro n M hM
@@ -79,7 +79,7 @@ theorem wordSpan_mono_of_one_mem_wordSpan
 /-- If the identity belongs to the one-letter span, each word span is contained
 in its successor. -/
 theorem wordSpan_mono_succ_of_one_mem_wordSpan_one
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (hone : (1 : Matrix (Fin D) (Fin D) ℂ) ∈ wordSpan K 1) :
     ∀ n, wordSpan K n ≤ wordSpan K (n + 1) :=
   wordSpan_mono_of_one_mem_wordSpan K hone
@@ -87,7 +87,7 @@ theorem wordSpan_mono_succ_of_one_mem_wordSpan_one
 /-- If the identity belongs to the one-letter span, exact word spans are
 monotone in their length. -/
 theorem wordSpan_mono'_of_one_mem_wordSpan_one
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (hone : (1 : Matrix (Fin D) (Fin D) ℂ) ∈ wordSpan K 1)
     {n m : ℕ} (hnm : n ≤ m) :
     wordSpan K n ≤ wordSpan K m := by
@@ -106,25 +106,25 @@ theorem wordSpan_mono'_of_one_mem_wordSpan_one
 
 /-- If a Kraus family is unital and its length-`n` word span is full, then its
 length-`n + 1` word span is full. -/
-theorem wordSpan_succ_eq_top_of_unital_of_wordSpan_eq_top
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (hUnital : ∑ a : Fin d, K a * (K a)ᴴ = 1)
+theorem wordSpan_succ_eq_top_of_unital_of_wordSpan_eq_top [Fintype ι]
+    (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (hUnital : ∑ a : ι, K a * (K a)ᴴ = 1)
     {n : ℕ} (hTop : wordSpan K n = ⊤) :
     wordSpan K (n + 1) = ⊤ := by
   rw [eq_top_iff]
   intro X _
-  have hdecomp : X = ∑ a : Fin d, K a * ((K a)ᴴ * X) := by
+  have hdecomp : X = ∑ a : ι, K a * ((K a)ᴴ * X) := by
     calc
       X = (1 : Matrix (Fin D) (Fin D) ℂ) * X := by simp
-      _ = (∑ a : Fin d, K a * (K a)ᴴ) * X := by rw [hUnital]
-      _ = ∑ a : Fin d, K a * ((K a)ᴴ * X) := by
+      _ = (∑ a : ι, K a * (K a)ᴴ) * X := by rw [hUnital]
+      _ = ∑ a : ι, K a * ((K a)ᴴ * X) := by
         rw [Finset.sum_mul]
         exact Finset.sum_congr rfl fun a _ => by rw [Matrix.mul_assoc]
   rw [hdecomp]
   refine Submodule.sum_mem _ fun a _ => ?_
   have hLeft : K a ∈ wordSpan K 1 := by
     simpa [Kraus.evalWord] using
-      evalWord_mem_wordSpan K ([a] : List (Fin d))
+      evalWord_mem_wordSpan K ([a] : List ι)
   have hRight : (K a)ᴴ * X ∈ wordSpan K n := by
     rw [hTop]
     exact Submodule.mem_top
@@ -135,9 +135,9 @@ theorem wordSpan_succ_eq_top_of_unital_of_wordSpan_eq_top
 
 /-- For a unital Kraus family, fullness at length `L` propagates to every
 length `m ≥ L`. -/
-theorem wordSpan_eq_top_of_ge_of_unital
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (hUnital : ∑ a : Fin d, K a * (K a)ᴴ = 1)
+theorem wordSpan_eq_top_of_ge_of_unital [Fintype ι]
+    (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (hUnital : ∑ a : ι, K a * (K a)ᴴ = 1)
     {L m : ℕ} (hL : wordSpan K L = ⊤) (hm : L ≤ m) :
     wordSpan K m = ⊤ := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hm

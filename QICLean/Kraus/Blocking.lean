@@ -28,7 +28,6 @@ blocked family on that numbering is the reindexing of the general one.
 * `Kraus.block` groups products of $L$ matrices into one family indexed by words.
 * `Kraus.blockPhysDim` is the number of words of length $L$ over `Fin d`.
 * `Kraus.decodeBlockEquiv` numbers the words of length $L$ over `Fin d`.
-* `Kraus.blockTensor` is `Kraus.block` on that numbering.
 * `Kraus.flattenBlockedWord` concatenates a word of numbered blocks.
 
 ## Main results
@@ -206,29 +205,6 @@ noncomputable def decodeBlockEquiv (d L : ℕ) :
     decodeBlock d L ((decodeBlockEquiv d L).symm w) = w := by
   rw [← decodeBlockEquiv_apply, Equiv.apply_symm_apply]
 
-/-- The family blocked at length `L`, with the words numbered by `Fin (blockPhysDim d L)`
-through `decodeBlockEquiv`. -/
-noncomputable def blockTensor (A : Fin d → Matrix n n ℂ) (L : ℕ) :
-    Fin (blockPhysDim d L) → Matrix n n ℂ :=
-  reindexPhysical (decodeBlockEquiv d L) (block A L)
-
-/-- Numbering the words does not change the set of blocked matrices. -/
-theorem range_blockTensor (A : Fin d → Matrix n n ℂ) (L : ℕ) :
-    Set.range (blockTensor A L) = Set.range (block A L) :=
-  (decodeBlockEquiv d L).surjective.range_comp _
-
-@[simp] lemma blockTensor_one_apply (A : Fin d → Matrix n n ℂ)
-    (i : Fin (blockPhysDim d 1)) :
-    blockTensor A 1 i = A (singleBlockEquiv d i) := by
-  change evalWord A (wordOfBlock d 1 i) = _
-  simp [evalWord]
-
-/-- Equivalence between `N`-block injectivity and injectivity of the blocked
-tensor `blockTensor A N`. -/
-lemma isNBlkInjective_iff_blockTensor_isInjective (A : Fin d → Matrix n n ℂ) (N : ℕ) :
-    IsNBlkInjective A N ↔ IsInjective (blockTensor A N) := by
-  rw [isNBlkInjective_iff_isInjective_block, IsInjective, IsInjective, range_blockTensor]
-
 /-- Flatten a word in blocked indices into an ordinary word in `Fin d` (list-level). -/
 noncomputable def flattenBlockedWord (d L : ℕ) : List (Fin (blockPhysDim d L)) → List (Fin d)
   | w => (w.map (wordOfBlock d L)).flatten
@@ -246,32 +222,6 @@ lemma flattenBlockedWord_cons (d L : ℕ) (i : Fin (blockPhysDim d L))
   induction w with
   | nil => simp [flattenBlockedWord]
   | cons i w ih => simp [flattenBlockedWord_cons, ih]
-
-lemma evalWord_blockTensor (A : Fin d → Matrix n n ℂ) (L : ℕ)
-    (w : List (Fin (blockPhysDim d L))) :
-    evalWord (blockTensor A L) w = evalWord A (flattenBlockedWord d L w) := by
-  rw [blockTensor, evalWord_reindexPhysical, evalWord_block, flattenBlockedWord,
-    List.flatMap_def, List.map_map]
-  rfl
-
-/-- The one-letter span of a blocked family is the length-`L` word span of the
-original family. -/
-@[simp] theorem wordSpan_blockTensor_one (A : Fin d → Matrix n n ℂ) (L : ℕ) :
-    wordSpan (blockTensor A L) 1 = wordSpan A L := by
-  rw [wordSpan_one, range_blockTensor, ← wordSpan_one, wordSpan_block_one]
-
-/-- Blocking identifies words of length `k` in the blocked family with words
-of length `k * L` in the original family. -/
-theorem wordSpan_blockTensor (A : Fin d → Matrix n n ℂ) (L k : ℕ) :
-    wordSpan (blockTensor A L) k = wordSpan A (k * L) := by
-  rw [wordSpan_eq_of_range_eq (range_blockTensor A L), wordSpan_block]
-
-/-- Normality is preserved by blocking at a positive length. -/
-theorem IsNormal.blockTensor {A : Fin d → Matrix n n ℂ}
-    (hA : IsNormal A) (hL : 0 < L) :
-    IsNormal (Kraus.blockTensor A L) := by
-  simpa only [IsNormal, IsNBlkInjective, wordSpan_eq_of_range_eq (range_blockTensor A L)]
-    using hA.block hL
 
 /-- Length of a flattened blocked word. -/
 lemma length_flattenBlockedWord (d L : ℕ) :

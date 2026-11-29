@@ -25,7 +25,7 @@ It also contains the following results.
 * `Kraus.evalWord_pow_mem_wordSpan`: bounded word powers in a finite Kraus family.
 * `Kraus.exists_nonzero_trace_word_of_wordSpan_eq_top`,
   `Kraus.exists_eigenvector_of_wordSpan_eq_top`: eigenvectors from a full exact word span.
-* `Kraus.pow_single_mem_wordSpan`, `Kraus.exists_rankOne_mem_wordSpan_blockTensor`: full rank-one
+* `Kraus.pow_single_mem_wordSpan`, `Kraus.exists_rankOne_mem_wordSpan_block`: full rank-one
   extraction for finite matrix families.
 -/
 
@@ -404,7 +404,7 @@ private structure BlockedTensorRangeData
   B : Fin (Kraus.blockPhysDim d L) → Matrix (Fin D) (Fin D) ℂ
   P : Matrix (Fin D) (Fin D) ℂ
   Q : Matrix (Fin D) (Fin D) ℂ
-  hB : B = Kraus.blockTensor K L
+  hB : B = Kraus.reindexPhysical (Kraus.decodeBlockEquiv d L) (Kraus.block K L)
   hP : P ∈ wordSpan B D
   hQ : Q ∈ wordSpan B D
   hφ_range : φ ∈ LinearMap.range (Matrix.toLin' P)
@@ -417,15 +417,15 @@ private noncomputable def blockedTensorRangeData
     (heigφ : Kraus.evalWord K (List.ofFn σ₀) *ᵥ φ = μ • φ)
     (heigψ : (Kraus.evalWord K (List.ofFn τ₀))ᵀ *ᵥ ψ = ν • ψ) :
     BlockedTensorRangeData K L σ₀ τ₀ φ ψ := by
-  let B := Kraus.blockTensor K L
+  let B := Kraus.reindexPhysical (Kraus.decodeBlockEquiv d L) (Kraus.block K L)
   let i₀ : Fin (Kraus.blockPhysDim d L) :=
     (Kraus.decodeBlockEquiv d L).symm σ₀
   let i₁ : Fin (Kraus.blockPhysDim d L) :=
     (Kraus.decodeBlockEquiv d L).symm τ₀
   have hBi₀ : B i₀ = Kraus.evalWord K (List.ofFn σ₀) := by
-    simp [B, i₀, Kraus.blockTensor, Kraus.reindexPhysical]
+    simp [B, i₀, Kraus.reindexPhysical, Kraus.block_apply]
   have hBi₁ : B i₁ = Kraus.evalWord K (List.ofFn τ₀) := by
-    simp [B, i₁, Kraus.blockTensor, Kraus.reindexPhysical]
+    simp [B, i₁, Kraus.reindexPhysical, Kraus.block_apply]
   refine
     { B := B
       P := (B i₀) ^ D
@@ -462,7 +462,7 @@ private theorem BlockedTensorRangeData.rankOne_mem_wordSpan_of_wordSpan_eq_top
 A positive level at which a finite matrix family's word span is full yields
 nonzero right and transpose eigenvectors and a rank-one element in a bounded
 word span of the blocked family. -/
-theorem exists_rankOne_mem_wordSpan_blockTensor [NeZero D]
+theorem exists_rankOne_mem_wordSpan_block [NeZero D]
     (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N₀ : ℕ}
     (hN₀ : wordSpan K N₀ = ⊤) (hN₀pos : 0 < N₀) :
     ∃ (σ₀ τ₀ : Fin N₀ → Fin d)
@@ -471,7 +471,7 @@ theorem exists_rankOne_mem_wordSpan_blockTensor [NeZero D]
       Kraus.evalWord K (List.ofFn σ₀) *ᵥ φ = μ • φ ∧
       (Kraus.evalWord K (List.ofFn τ₀))ᵀ *ᵥ ψ = ν • ψ ∧
       Matrix.vecMulVec φ ψ ∈
-        wordSpan (Kraus.blockTensor K N₀) m_blocked := by
+        wordSpan (Kraus.block K N₀) m_blocked := by
   classical
   obtain ⟨σ₀, μ, φ, hμ, hφ, heigφ⟩ :=
     exists_eigenvector_of_wordSpan_eq_top K hN₀
@@ -486,16 +486,18 @@ theorem exists_rankOne_mem_wordSpan_blockTensor [NeZero D]
     rw [hτ₀_eq, evalWord_transpose K (List.ofFn τ₀').reverse, List.reverse_reverse]
     exact heigψ'
   let data := blockedTensorRangeData K N₀ σ₀ τ₀ φ ψ μ ν hμ hν heigφ heigψ
+  have hr : Set.range data.B = Set.range (Kraus.block K N₀) := by
+    rw [data.hB]
+    exact (Kraus.decodeBlockEquiv d N₀).surjective.range_comp _
   have hBtop : wordSpan data.B N₀ = ⊤ := by
-    have hInjective : Kraus.IsInjective (Kraus.blockTensor K N₀) :=
-      (Kraus.isNBlkInjective_iff_blockTensor_isInjective K N₀).mp hN₀
     have hB1 : wordSpan data.B 1 = ⊤ := by
-      rw [wordSpan_one, data.hB]
-      exact hInjective
+      rw [wordSpan_eq_of_range_eq hr, Kraus.wordSpan_block_one]
+      exact hN₀
     simpa using wordSpan_top_of_mul data.B hB1 N₀ hN₀pos
   exact ⟨σ₀, τ₀, φ, ψ, μ, ν, D + N₀ + D,
     hφ, hψ, hμ, hν, heigφ, heigψ, by
-      simpa [data.hB] using data.rankOne_mem_wordSpan_of_wordSpan_eq_top hBtop⟩
+      rw [← wordSpan_eq_of_range_eq hr]
+      exact data.rankOne_mem_wordSpan_of_wordSpan_eq_top hBtop⟩
 
 end ExtractionFull
 
