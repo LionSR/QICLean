@@ -19,11 +19,11 @@ are split by `A`, so `‖[H, H_L]‖ ≤ cutCommutatorConst R * J²`. The same a
 right part, and `[H, H_B] = -([H, H_L] + [H, H_R])` because `[H, H] = 0`. The commutators are
 supported within `2R` sites of the edges of the buffer.
 
-**Local fix (constant at line 794):** the source states `‖[H, H_L]‖ ≤ J²`, which fails already
-for nearest-neighbour terms: on three qubits with `H_{12} = X₂` and `H_{23} = Z₂`, so `J = 1`,
-the cut between the two terms gives `‖[H, H_L]‖ = ‖[Z₂, X₂]‖ = 2`. The bound proved here is
-`cutCommutatorConst R * J²`, a constant depending only on the range; only the constants of the
-later estimates change. Documented in `docs/paper-gaps/hastings07_commutator_constant.tex`.
+**Corrected (false-source, constant at line 794):** the source states `‖[H, H_L]‖ ≤ J²`, which
+fails already for nearest-neighbour terms: on three qubits with `H_{12} = X₂` and `H_{23} = Z₂`,
+so `J = 1`, the cut between the two terms gives `‖[H, H_L]‖ = ‖[Z₂, X₂]‖ = 2`. The bound proved
+here is `cutCommutatorConst R * J²`, a constant depending only on the range; only the constants of
+the later estimates change. Documented in `docs/paper-gaps/hastings07_commutator_constant.tex`.
 
 ## Main definitions
 

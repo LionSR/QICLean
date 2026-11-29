@@ -23,9 +23,10 @@ normalization point, through the monotonicity of `sinh (n s) / sinh s`. The expl
 of ALVV, Definition `def:Cheby-AGSP`, shows that this slope cannot carry the exponentially small
 factor printed in Theorem `thm:Cheby-AGSP`, item 2.
 
-**Local fix (slope of item 2):** the printed decrease `O(k |λ - η₀| √Δ / (γ ‖H‖))` of ALVV,
-arXiv:1602.08828v2, lines 822–824, is replaced by `k |λ - η₀| / √(γ (‖H‖ - η₀))`; the printed form
-fails for large `k` (`eval_T_div_eval_T_le_two_mul_exp`). Documented in
+**Corrected (false-source, slope of item 2):** the printed decrease
+`O(k |λ - η₀| √Δ / (γ ‖H‖))` of ALVV, arXiv:1602.08828v2, lines 822–824, is replaced by
+`k |λ - η₀| / √(γ (‖H‖ - η₀))`; the printed form fails for large `k`
+(`eval_T_div_eval_T_le_two_mul_exp`). Documented in
 `docs/paper-gaps/alvv16_chebyshev_near_ground_slope.tex`.
 
 References: AKLV, arXiv:1301.1162v1, lines 561–571; ALVV, arXiv:1602.08828v2,

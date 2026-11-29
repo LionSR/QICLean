@@ -16,10 +16,11 @@ identity on the low-energy compression and contracts the high-energy subspace.
 For an isolated energy, the same filter approximates its full spectral projection
 without restricting its multiplicity.
 
-**Local fix (positivity):** ALVV's positive-semidefinite spectral-AGSP definition
-is not satisfied by every unsquared normalized Chebyshev filter. The statements
-here give Hermiticity and the spectral estimates, with the source error recorded
-in `docs/paper-gaps/alvv16_chebyshev_filter_positivity.tex`.
+**Corrected (false-source, positivity):** ALVV's positive-semidefinite
+spectral-AGSP definition is not satisfied by every unsquared normalized
+Chebyshev filter. The statements here give Hermiticity and the spectral
+estimates, with the source error recorded in
+`docs/paper-gaps/alvv16_chebyshev_filter_positivity.tex`.
 
 Sources: AKLV, arXiv:1301.1162v1, lines 296–325 and 541–583; ALVV,
 arXiv:1602.08828v2, the eigenspace, low-energy order and contraction assertions

@@ -56,9 +56,9 @@ of dimension \(N+1\). Keeping the vacuum coordinate keeps every ground space
 \(\mathcal G_{\Lambda_n}=\ker H_{\Lambda_n}\) of the chain nontrivial, as C2
 requires, and in particular \(\mathcal G_{\Lambda_N}\) is the line it spans.
 
-**Local fix (lower endpoint of Theorem 2.1(i)):** The printed statement is
-repaired by requiring the martingale differences below the C2--C3 onset to
-annihilate \(\psi\). The repaired theorem is
+**Corrected (false-source, lower endpoint of Theorem 2.1(i)):** The printed
+statement is repaired by requiring the martingale differences below the C2--C3
+onset to annihilate \(\psi\). The repaired theorem is
 `energy_lower_bound_of_nachtergaele_c1_c3_of_martingaleDifference_below_eq_zero`
 in `QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate`.
 The source defect and the repair are recorded in

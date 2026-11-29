@@ -154,9 +154,9 @@ private lemma PosSemidef.mul_eq_zero_of_re_trace_mul_eq_zero {X Y : Matrix n n �
 is unconstrained.
 
 Wolf, proof of Theorem "Quantum Neyman–Pearson",
-`ch08_distance_measures.tex`, lines 562–563. **Local fix (kernel freedom in
-the equality clause):** the printed statement (line 554) asserts that `P`
-must be the projection onto the positive part; see
+`ch08_distance_measures.tex`, lines 562–563. **Corrected (false-source, kernel
+freedom in the equality clause):** the printed statement (line 554) asserts
+that `P` must be the projection onto the positive part; see
 `docs/paper-gaps/wolf_ch8_neyman_pearson_kernel.tex`. -/
 theorem hypothesisTestError_eq_iff {ρ σ P : Matrix n n ℂ} (hρ : ρ.IsHermitian)
     (hσ : σ.IsHermitian) (hρ1 : ρ.trace = 1) (hσ1 : σ.trace = 1) (p : ℝ)
@@ -226,7 +226,7 @@ theorem isLeast_hypothesisTestError {ρ σ : Matrix n n ℂ} (hρ : ρ.IsHermiti
 Equation (8.41) iff it is the projection onto the positive part of `A`.
 
 Wolf, Theorem "Quantum Neyman–Pearson", `ch08_distance_measures.tex`,
-line 554. **Corrected (false-source, invertible difference):** without
+line 554. **Scope restriction (invertible difference):** without
 invertibility the clause fails; see
 `docs/paper-gaps/wolf_ch8_neyman_pearson_kernel.tex` and
 `Matrix.hypothesisTestError_half_self`. -/
