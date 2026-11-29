@@ -555,16 +555,13 @@ and the basis bounds below are the corrected statements under
     is false\cite{gap:hastings05_tree_basis_counterexample}.
 \end{lemma}
 \begin{proof}\leanok
-    Set $w_i=\|h_i\|$ and $D_i=w_i^{-1}A_i$, with $D_i=0$ for zero terms.
-    Choose $D_j$ with maximal spectral spread $\rho$ and diagonalize it.
-    If $\rho=0$, all off-diagonal parts vanish. Otherwise, for an off-diagonal
-    entry of magnitude $z_i$, the spectral-spread and commutator bounds give
-    $z_i\le w_i\rho$ and
-    $\rho z_i\le Ce^{\gamma(2R+1)}w_i e^{-\gamma d(a_j,a_i)}$.
-    Multiplying yields
-    $z_i\le\sqrt{Ce^{\gamma(2R+1)}}w_i e^{-\gamma d(a_j,a_i)/2}$.
-    Group the terms by their anchors, use the norm budget, and sum the graph
-    spheres at rate $\gamma/2$.
+    \uses{thm:hastings05_uniform_ground_basis}
+    The ground-space statement follows directly as the $n=2$ specialization of
+    Lemma~\ref{thm:hastings05_uniform_ground_basis}, where $(n-1)^2=1$,
+    $D_2(C)=\sqrt{C}$, and $\gamma/2^{n-1}=\gamma/2$. Directly in dimension two,
+    setting $w_i=\|h_i\|$, $D_i=w_i^{-1}A_i$ ($D_i=0$ for $w_i=0$), and
+    diagonalizing a term $D_j$ of maximal spectral spread $\rho$ yields the same
+    half-rate bound $z_i\le\sqrt{Ce^{\gamma(2R+1)}}w_ie^{-\gamma d(a_j,a_i)/2}$.
 \end{proof}
 
 \begin{definition}[Projection onto selected basis vectors]
@@ -600,17 +597,18 @@ and the basis bounds below are the corrected statements under
     Let $A$ be a nonscalar Hermitian operator on a space of dimension
     $m\ge2$, with spectral spread $\rho>0$. There is a proper nonzero
     orthogonal spectral projection $P$ such that
-    $\|PB(1-P)\|\le m^2(m-1)\|[A,B]\|/\rho$ for every $B$.
+    $\|PB(1-P)\|\le(m-1)^3\|[A,B]\|/\rho$ for every $B$.
     Also, $\|A-\lambda_{\min}(A)1\|\le\rho$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_offdiagonal_commutator,def:hastings05_basis_split_projection}
     The sum of the $m-1$ adjacent gaps of the ordered spectrum is $\rho$,
     so one gap is at least $\rho/(m-1)$. Split the eigenbasis across this
-    gap. The identity
+    gap into nonempty complementary sets $S$ and $S^c$. The identity
     $\langle v_a,[A,B]v_c\rangle=(\lambda_a-\lambda_c)\langle v_a,Bv_c\rangle$
-    bounds each cross coefficient; there are at most $m^2$ such coefficients.
-    In the same eigenbasis every eigenvalue of
+    bounds each cross coefficient; since both sides are proper subsets,
+    $|S|\le m-1$ and $|S^c|\le m-1$, giving at most $(m-1)^2$ cross
+    coefficients. In the same eigenbasis every eigenvalue of
     $A-\lambda_{\min}(A)1$ lies in $[0,\rho]$.
 \end{proof}
 
@@ -626,14 +624,14 @@ and the basis bounds below are the corrected statements under
     and $f$ is symmetric and nonnegative. Either all terms are scalar,
     or there are an original index $j$ and a proper nonzero orthogonal
     projection $P$ with
-    $\|PD_i(1-P)\|,\|(1-P)D_iP\|\le\sqrt{m^3C}\sqrt{f(i,j)}$ for every $i$.
+    $\|PD_i(1-P)\|,\|(1-P)D_iP\|\le\sqrt{(m-1)^3C}\sqrt{f(i,j)}$ for every $i$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_spectral_split}
     Choose a term of maximal spectral spread $\rho$. If $\rho=0$, every
     term is scalar. Otherwise the selected spectral projection satisfies
     $\|PD_i(1-P)\|\le\rho$ and
-    $\rho\|PD_i(1-P)\|\le m^3Cf(i,j)$. Multiplying these estimates and
+    $\rho\|PD_i(1-P)\|\le(m-1)^3Cf(i,j)$. Multiplying these estimates and
     taking square roots proves the result. The reverse block is the adjoint.
 \end{proof}
 
@@ -752,9 +750,10 @@ and the basis bounds below are the corrected statements under
     \leanok
     For a total dimension bound $N$ and commutator coefficient $C\ge0$, put
     \begin{align*}
-        M_N=1+2N^3,\qquad C_t=CM_N^t,\qquad
-        D_N(C)=\sqrt{N^3CM_N^N}.
+        M_N=1+2(N-1)^3,\qquad C_t=CM_N^t,\qquad
+        D_N(C)=\sqrt{(N-1)^3CM_N^{\max(N-2,0)}}.
     \end{align*}
+    In particular $D_2(C)=\sqrt{C}$.
 \end{definition}
 
 \begin{lemma}[A uniform basis in every finite dimension]
@@ -773,7 +772,7 @@ and the basis bounds below are the corrected statements under
     There are an orthonormal basis $v_1,\ldots,v_n$ and a list $s$ of at most
     $n-1$ original anchors such that, for $a\ne b$,
     \begin{align*}
-        |\langle v_a,A_iv_b\rangle|\le D_n(C)\sum_{j\in s}k_n(i,j).
+        |\langle v_a,A_iv_b\rangle|\le D_n(C)\sum_{j\in s}k_{n-1}(i,j).
     \end{align*}
     No inverse spectral gap or separation of scalar eigenspaces is assumed.
     This constructs the basis in~\cite[lines 1695--1708]{Hastings2006Solving}
@@ -782,12 +781,13 @@ and the basis bounds below are the corrected statements under
 \begin{proof}\leanok
     Fix the total dimension $N=n$. At depth $t$ and current dimension $m$, maintain
     $t+m\le N$ and commutator coefficient $C_t$ with kernel $k_t$.
-    A non-scalar family admits a proper binary spectral split with cross-block
-    coefficient $\sqrt{m^3C_t}$ and kernel $k_{t+1}$.
-    Both compression cross terms give the child coefficient
-    $C_t+2m^3C_t\le C_{t+1}$. The child dimensions $p,q$ are positive and satisfy
-    $p+q=m$, so both strictly decrease. At every allowed depth,
-    $\sqrt{m^3C_t}\le D_N(C)$ and $k_{t+1}\le k_N$.
+    If $m\le1$ the off-diagonal condition is vacuous. Otherwise $m\ge2$, so
+    $t\le N-2$ and $t+1\le N-1$. A non-scalar family admits a proper binary
+    spectral split with cross-block coefficient $\sqrt{(m-1)^3C_t}$ and kernel
+    $k_{t+1}$. Both compression cross terms give the child coefficient
+    $C_t+2(m-1)^3C_t\le C_{t+1}$. The child dimensions $p,q$ are positive and
+    satisfy $p+q=m$, so both strictly decrease. At every split node,
+    $\sqrt{(m-1)^3C_t}\le D_N(C)$ and $k_{t+1}\le k_{N-1}$.
     Apply induction on each child, combine their bases, and concatenate their
     lists with the new anchor. The length is at most
     $(p-1)+(q-1)+1=m-1$, and the three matrix-element bounds add by
@@ -815,13 +815,15 @@ and the basis bounds below are the corrected statements under
     orthonormal ground-space basis for which
     \begin{align}
         \sum_i o(h_i)
-         & \le(n-1)^2D_n(C)\,|b_0||K_g|S_{\gamma/2^n,k_g}.
+         & \le(n-1)^2D_n(C)\,|b_0||K_g|S_{\gamma/2^{n-1},k_g}.
         \label{eq:hastings05_uniform_ground_basis}
     \end{align}
     The same basis and bound apply to their Gaussian filters for every
     nonnegative variance. All displayed constants are independent of the
     number of sites when the sphere-growth constants are fixed; no
-    spectral-separation or conditioning hypothesis is used. Polynomial
+    spectral-separation or conditioning hypothesis is used. At $n=2$,
+    $(n-1)^2=1$, $D_2(C)=\sqrt{C}$, and $\gamma/2^{n-1}=\gamma/2$, recovering
+    Lemma~\ref{thm:hastings05_two_dim_uniform_sum} directly. Polynomial
     sphere growth is additional to the source setting, so this is a
     restricted form of (oibu)\cite{gap:hastings05_geometric_growth_scope}.
 \end{lemma}
@@ -832,7 +834,7 @@ and the basis bounds below are the corrected statements under
     zero terms. Apply the recursive basis theorem, then restore the weights.
     Its anchor list has at most $n-1$ entries. Each matrix element is bounded
     by $D_n(C)\|h_i\|$ times the sum of the corresponding graph kernels at
-    rate $\gamma/2^n$. The norm of the off-diagonal part is at most $n-1$
+    rate $\gamma/2^{n-1}$. The norm of the off-diagonal part is at most $n-1$
     times its largest matrix element. Sum each anchor row using the local
     norm budget and polynomial sphere growth. Gaussian filtering preserves
     every ground-space compression.

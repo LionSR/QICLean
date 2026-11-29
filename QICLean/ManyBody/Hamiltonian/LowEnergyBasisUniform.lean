@@ -15,8 +15,9 @@ Hastings, arXiv:cond-mat/0508554v3, eq. `oibu` and lines 1695–1708: the recurs
 kernel of the low-energy commutators, bounds the summed off-diagonal parts uniformly in the
 system size.
 
-* `exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le_of_commutator_le` and
-  `exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le_uniform`.
+* `exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le_of_commutator_le`,
+  `exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le_uniform`, and its `n = 2` corollary
+  `exists_twoDimensional_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le`.
 
 Moved from TNLean (`e113e005`): the Hamiltonian part of
 `TNLean/Lattice/LowEnergyBasisUniformGeneral.lean`. Changes as in `LowEnergyCommutator`.
@@ -45,7 +46,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Finty
 `‖M_i‖ ≤ ‖h_i‖`, where the weights `‖h_i‖` obey the support budget `b₀`, and let the ground-space
 compressions `B_i = P M_i P` satisfy `‖[B_i, B_j]‖ ≤ C ‖h_i‖ ‖h_j‖ k(a_i, a_j)` for the graph
 decay kernel `k` of rate `γ > 0`. Then some orthonormal basis of the ground space bounds the summed
-off-diagonal parts of the `P M_i P` by `(n - 1)² c_n(C) |b₀| |K_g| S_{γ/2ⁿ,k}`. This is the
+off-diagonal parts of the `P M_i P` by `(n - 1)² c_n(C) |b₀| |K_g| S_{γ/2^(n-1),k}`. This is the
 common part of the plain and the truncated basis estimates.
 Hastings, arXiv:cond-mat/0508554v3, eq. `oibu` and lines 1698–1708. -/
 theorem exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le_of_commutator_le
@@ -65,7 +66,7 @@ theorem exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le_of_commutator_
       ∑ i, ‖offDiagonalPartFamily (fun c ↦ (b c : EuclideanSpace ℂ (Config X)))
         (groundCompression H E₀ (M i))‖ ≤
         ((n - 1 : ℕ) : ℝ) ^ 2 * recursiveBasisCoeff n C *
-          (|b₀| * (|Kg| * Real.shellSumConst (γ / 2 ^ n) kg)) := by
+          (|b₀| * (|Kg| * Real.shellSumConst (γ / 2 ^ (n - 1)) kg)) := by
   classical
   let K := groundSpace H E₀
   let n := Module.finrank ℂ K
@@ -90,42 +91,43 @@ theorem exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le_of_commutator_
   have hterm (i : κ) :
       ‖offDiagonalPartFamily (fun c ↦ (b c : EuclideanSpace ℂ (Config X)))
         (groundCompression H E₀ (M i))‖ ≤
-      (n - 1 : ℕ) * (recursiveBasisCoeff n C * ‖h i‖ * listKernelSum (sqrtKernel k n) s i) :=
+      (n - 1 : ℕ) *
+        (recursiveBasisCoeff n C * ‖h i‖ * listKernelSum (sqrtKernel k (n - 1)) s i) :=
     norm_offDiagonalPartFamily_le hv _
       (mul_nonneg (mul_nonneg (recursiveBasisCoeff_nonneg n C) (norm_nonneg _))
-        (listKernelSum_nonneg (sqrtKernel_nonneg hk0 n) s i))
+        (listKernelSum_nonneg (sqrtKernel_nonneg hk0 (n - 1)) s i))
       (fun c e hce ↦ by
         have h := hb i c e hce
         rwa [Submodule.coe_inner, coe_groundSpaceCompression_apply] at h)
-  have hβ : 0 < γ / 2 ^ n := div_pos hγ (pow_pos (by norm_num) n)
+  have hβ : 0 < γ / 2 ^ (n - 1) := div_pos hγ (pow_pos (by norm_num) (n - 1))
   have hBudget' : ∀ x, ∑ i ∈ Finset.univ.filter (fun i ↦ a i = x), ‖h i‖ ≤ |b₀| :=
     fun x ↦ (sum_weight_anchor_le_of_support_budget T a ha
       (fun i ↦ ‖h i‖) (fun i ↦ norm_nonneg _) b₀ hBudget x).trans (le_abs_self b₀)
-  have hkpow (i j : κ) : sqrtKernel k n i j =
-      graphDecayKernel G (γ / 2 ^ n) (a i) (a j) := by
+  have hkpow (i j : κ) : sqrtKernel k (n - 1) i j =
+      graphDecayKernel G (γ / 2 ^ (n - 1)) (a i) (a j) := by
     rw [show k = (fun i j ↦ graphDecayKernel G γ (a i) (a j)) from rfl,
       sqrtKernel_comp, sqrtKernel_graphDecayKernel]
-  have hrow : ∑ i, ‖h i‖ * listKernelSum (sqrtKernel k n) s i ≤
-      (s.length : ℝ) * (|b₀| * (|Kg| * Real.shellSumConst (γ / 2 ^ n) kg)) := by
-    rw [show sqrtKernel k n = (fun i j ↦ graphDecayKernel G (γ / 2 ^ n) (a i) (a j))
+  have hrow : ∑ i, ‖h i‖ * listKernelSum (sqrtKernel k (n - 1)) s i ≤
+      (s.length : ℝ) * (|b₀| * (|Kg| * Real.shellSumConst (γ / 2 ^ (n - 1)) kg)) := by
+    rw [show sqrtKernel k (n - 1) = (fun i j ↦ graphDecayKernel G (γ / 2 ^ (n - 1)) (a i) (a j))
       from funext fun i ↦ funext fun j ↦ hkpow i j]
     exact sum_weight_list_graphDecayKernel_le G a
       (fun i ↦ ‖h i‖) (fun i ↦ norm_nonneg _) |b₀| hBudget' |Kg| kg hGrow hβ s
   have hlen : (s.length : ℝ) ≤ (n - 1 : ℕ) := by exact_mod_cast hs
-  have hrow0 : 0 ≤ |b₀| * (|Kg| * Real.shellSumConst (γ / 2 ^ n) kg) :=
+  have hrow0 : 0 ≤ |b₀| * (|Kg| * Real.shellSumConst (γ / 2 ^ (n - 1)) kg) :=
     mul_nonneg (abs_nonneg _) (mul_nonneg (abs_nonneg _) (Real.shellSumConst_nonneg hβ kg))
   calc
     _ ≤ ∑ i, (n - 1 : ℕ) *
-        (recursiveBasisCoeff n C * ‖h i‖ * listKernelSum (sqrtKernel k n) s i) :=
+        (recursiveBasisCoeff n C * ‖h i‖ * listKernelSum (sqrtKernel k (n - 1)) s i) :=
       Finset.sum_le_sum fun i _ ↦ hterm i
     _ = (n - 1 : ℕ) * recursiveBasisCoeff n C *
-        ∑ i, ‖h i‖ * listKernelSum (sqrtKernel k n) s i := by
+        ∑ i, ‖h i‖ * listKernelSum (sqrtKernel k (n - 1)) s i := by
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro i _
       ring
     _ ≤ (n - 1 : ℕ) * recursiveBasisCoeff n C *
-        ((n - 1 : ℕ) * (|b₀| * (|Kg| * Real.shellSumConst (γ / 2 ^ n) kg))) :=
+        ((n - 1 : ℕ) * (|b₀| * (|Kg| * Real.shellSumConst (γ / 2 ^ (n - 1)) kg))) :=
       mul_le_mul_of_nonneg_left (hrow.trans (mul_le_mul_of_nonneg_right hlen hrow0))
         (mul_nonneg (Nat.cast_nonneg _) (recursiveBasisCoeff_nonneg n C))
     _ = _ := by ring
@@ -153,7 +155,7 @@ theorem exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le_uniform
       ∑ i, ‖offDiagonalPartFamily (fun c ↦ (b c : EuclideanSpace ℂ (Config X)))
         (groundCompression Φ.hamiltonian E₀ (gaussianFilteredTerm q ΔE Φ.hamiltonian (Φ.term i)))‖ ≤
         ((n - 1 : ℕ) : ℝ) ^ 2 * recursiveBasisCoeff n C *
-          (|b₀| * (|Kg| * Real.shellSumConst (γ / 2 ^ n) kg)) := by
+          (|b₀| * (|Kg| * Real.shellSumConst (γ / 2 ^ (n - 1)) kg)) := by
   have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
   have : NeZero (Module.finrank ℂ (groundSpace Φ.hamiltonian E₀)) :=
     ⟨fun h0 ↦ hgap.1 (Submodule.finrank_eq_zero.mp h0)⟩
@@ -169,6 +171,51 @@ theorem exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le_uniform
     Φ.term hHerm (fun _ ↦ le_rfl) b₀ hBudget Kg kg hGrowth _ E₀ hγ hC
     (norm_groundSpaceCompression_commutator_le_graphDecayKernel G a ha Φ hHerm R hDiam vR hCard
       b₀ hBudget Kg kg hGrowth hΔE hgap)
+
+/-- There is an orthonormal basis of a two-dimensional ground space for which the
+sum of the off-diagonal parts is bounded only by the local norm budget, range, gap and
+graph growth. Obtained directly as the `n = 2` specialization of
+`exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le_uniform`, where the rate
+`γ / 2 ^ (n - 1)` is `γ / 2` and `recursiveBasisCoeff 2 C = √C`.
+Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, eq. `oibu`, lines 1678–1694;
+see `docs/paper-gaps/hastings05_two_dim_ground_basis.tex`. -/
+theorem exists_twoDimensional_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le
+    (G : SimpleGraph V) {T : κ → Finset V} (a : κ → V) (ha : ∀ k, a k ∈ T k)
+    (Φ : Interaction X T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
+    (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
+    (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR) (b₀ : ℝ)
+    (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j ↦ x ∈ T j), ‖Φ.term j‖ ≤ b₀)
+    (Kg : ℝ) (kg : ℕ) (hGrowth : ∀ x (r : ℕ),
+      ((Finset.univ.filter fun y ↦ G.edist x y = r).card : ℝ) ≤ Kg * ((r : ℝ) + 1) ^ kg)
+    {q ΔE : ℝ} (hq : 0 ≤ q) (hΔE : 0 < ΔE) {E₀ : ℝ}
+    (hgap : IsGapped Φ.hamiltonian E₀ ΔE)
+    (hdim : Module.finrank ℂ (groundSpace Φ.hamiltonian E₀) = 2) :
+    ∃ b : OrthonormalBasis (Fin 2) ℂ (groundSpace Φ.hamiltonian E₀),
+      ∑ i, ‖offDiagonalPartFamily (fun c ↦ (b c : EuclideanSpace ℂ (Config X)))
+        (groundCompression Φ.hamiltonian E₀ (gaussianFilteredTerm q ΔE Φ.hamiltonian (Φ.term i)))‖ ≤
+        Real.sqrt (commutatorConst R vR b₀ |Kg| kg *
+          Real.exp (commutatorRate R vR b₀ ΔE * (2 * R + 1))) *
+          (|b₀| * (|Kg| * Real.shellSumConst (commutatorRate R vR b₀ ΔE / 2) kg)) := by
+  have : NeZero (Module.finrank ℂ (groundSpace Φ.hamiltonian E₀)) := ⟨by omega⟩
+  obtain ⟨b, hb⟩ := exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le_uniform
+    G a ha Φ hHerm R hDiam vR hCard b₀ hBudget Kg kg hGrowth hq hΔE hgap
+  refine ⟨b.reindex (finCongr hdim), ?_⟩
+  have hoff : ∀ (m : ℕ) [NeZero m] (hm : m = 2) (v : Fin m → EuclideanSpace ℂ (Config X))
+      (B : EuclideanSpace ℂ (Config X) →L[ℂ] EuclideanSpace ℂ (Config X)),
+      offDiagonalPartFamily (fun c ↦ v ((finCongr hm).symm c)) B =
+        offDiagonalPartFamily v B := by
+    rintro _ _ rfl _ _; rfl
+  have hL (i : κ) :
+      offDiagonalPartFamily (fun c ↦ ((b.reindex (finCongr hdim)) c : EuclideanSpace ℂ (Config X)))
+        (groundCompression Φ.hamiltonian E₀ (gaussianFilteredTerm q ΔE Φ.hamiltonian (Φ.term i))) =
+      offDiagonalPartFamily (fun c ↦ (b c : EuclideanSpace ℂ (Config X)))
+        (groundCompression Φ.hamiltonian E₀ (gaussianFilteredTerm q ΔE Φ.hamiltonian (Φ.term i))) := by
+    simp only [OrthonormalBasis.reindex_apply]
+    exact hoff _ hdim (fun c ↦ (b c : EuclideanSpace ℂ (Config X))) _
+  simp only [hL]
+  refine hb.trans_eq ?_
+  simp only [hdim, recursiveBasisCoeff, Nat.reduceSub, Nat.cast_one, one_pow, one_mul, pow_zero,
+    mul_one, pow_one]
 
 end Graph
 

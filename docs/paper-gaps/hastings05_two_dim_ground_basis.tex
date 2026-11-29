@@ -242,11 +242,13 @@ above this gap and put $Q=1-P$. Both projections have nonzero range.
 Every $D_i$ differs from its least eigenvalue times the identity by norm at
 most its spread, which is at most $\rho$. Hence $\|PD_iQ\|\le\rho$.
 Across the selected gap the commutator identity gives each matrix coefficient
-of $PD_iQ$ a bound $(m-1)C f(i,j)/\rho$. Expanding in rank-one operators
-there are at most $m^2$ coefficients, so
+of $PD_iQ$ a bound $(m-1)C f(i,j)/\rho$. Because both sides of the cut are
+nonempty proper subsets of an $m$-element basis, each has size at most $m-1$,
+so expanding in rank-one operators gives at most $(m-1)^2$ cross coefficients
+and
 \begin{align}
- \rho\|PD_iQ\|\le m^3 C f(i,j),\qquad
- \|PD_iQ\|\le\sqrt{m^3 C}\sqrt{f(i,j)}.
+ \rho\|PD_iQ\|\le (m-1)^3 C f(i,j),\qquad
+ \|PD_iQ\|\le\sqrt{(m-1)^3 C}\sqrt{f(i,j)}.
  \label{eq:hastings05_basis_split_cross}
 \end{align}
 The reverse block has the same norm by Hermitian adjunction. These
@@ -265,7 +267,7 @@ If $0\le f\le1$ and $f(i,j)f(j,k)\le f(i,k)$, the exact identity
 gives
 \begin{align}
  \|[PD_iP,PD_kP]\|
- &\le C(1+2m^3)\sqrt{f(i,k)}.
+ &\le C(1+2(m-1)^3)\sqrt{f(i,k)}.
  \label{eq:hastings05_basis_split_child}
 \end{align}
 For $f(i,k)=e^{-\gamma d(i,k)}$ the new rate is $\gamma/2$.
@@ -292,30 +294,31 @@ $\|[D_i,D_j]\|\le C_*k_0(i,j)$, where
 $C_*=Ce^{\gamma(2R+1)}$ and $C$ is evaluated at $|K_g|$.
 For total ground-space dimension $N=n$, put
 \begin{align}
- M_N=1+2N^3,\qquad C_t=C_*M_N^t,\qquad
- D_N(C_*)=\sqrt{N^3C_*M_N^N}.
+ M_N=1+2(N-1)^3,\qquad C_t=C_*M_N^t,\qquad
+ D_N(C_*)=\sqrt{(N-1)^3C_*M_N^{\max(N-2,0)}}.
  \label{eq:hastings05_basis_recursive_coeff}
 \end{align}
 At a node of depth $t$ and dimension $m$, maintain $t+m\le N$ and the
-commutator bound $C_tk_t$. If the compressed family is scalar, choose any
-orthonormal basis of that subspace and stop; its dimension need not be one.
-Otherwise the proved binary spectral split gives a proper subspace $K$ and an
-original anchor $j$ such that both cross-block norms are at most
-$\sqrt{m^3C_t}\,k_{t+1}(i,j)$. Retaining both compression cross terms gives,
-on either child subspace, the commutator coefficient
-$C_t+2m^3C_t\le C_{t+1}$ with kernel $k_{t+1}$.
+commutator bound $C_tk_t$. If $m\le1$ the off-diagonal condition is vacuous.
+If $m\ge2$ and the compressed family is scalar, choose any orthonormal basis of
+that subspace and stop; its dimension need not be one. Otherwise $m\ge2$ implies
+$t\le N-2$ and $t+1\le N-1$, and the proved binary spectral split gives a proper
+subspace $K$ and an original anchor $j$ such that both cross-block norms are at
+most $\sqrt{(m-1)^3C_t}\,k_{t+1}(i,j)$. Retaining both compression cross terms
+gives, on either child subspace, the commutator coefficient
+$C_t+2(m-1)^3C_t\le C_{t+1}$ with kernel $k_{t+1}$.
 
 The two child dimensions $p,q$ are positive, satisfy $p+q=m$, and strictly
 decrease. Apply induction and combine the two orthonormal bases. Concatenating
 the child anchor lists and the new anchor gives at most
-$(p-1)+(q-1)+1=m-1$ entries. At every node,
-$\sqrt{m^3C_t}\le D_N(C_*)$ and $k_{t+1}\le k_N$.
+$(p-1)+(q-1)+1=m-1$ entries. At every split node,
+$\sqrt{(m-1)^3C_t}\le D_N(C_*)$ and $k_{t+1}\le k_{N-1}$.
 The constructed orthonormal basis and a list $s$ of at most $n-1$ original
 anchors therefore satisfy, for $a\ne b$,
 \begin{align}
  |\langle v_a,A_iv_b\rangle|
  \le D_n(C_*)\,\|h_i\|\sum_{j\in s}e^{-\lambda d(a_i,a_j)},
- \qquad \lambda=\gamma/2^n.
+ \qquad \lambda=\gamma/2^{n-1}.
  \label{eq:hastings05_basis_recursive_entries}
 \end{align}
 The list counts repeated choices at different nodes. Its length bound is
@@ -323,7 +326,7 @@ independent of the number of sites and terms.
 
 Using the norm budget and summing graph spheres at rate $\lambda$ gives
 \begin{align}
- \sum_i o(i)\le(n-1)^2D_n(C_*)\,|b_0|\,|K_g|S_{\gamma/2^n,k}.
+ \sum_i o(i)\le(n-1)^2D_n(C_*)\,|b_0|\,|K_g|S_{\gamma/2^{n-1},k}.
  \label{eq:hastings05_basis_recursive_sum}
 \end{align}
 One factor $n-1$ bounds an off-diagonal operator by its largest entry, and the
@@ -331,9 +334,10 @@ other bounds the number of selected anchors. Every factor on the right is
 controlled by the fixed ground-space dimension and the original local and
 geometric parameters. No uniform conditioning of a finite-dimensional quotient,
 no lower bound on a compressed spectral gap, and no separation hypothesis is
-used. For the original terms and their first Gaussian filters, the separate
-two-dimensional estimate (\ref{eq:hastings05_basis_uniform_two}) retains the
-sharper rate $\gamma/2$.
+used. At $n=2$ one has $(n-1)^2=1$, $D_2(C_*)=\sqrt{C_*}$, and
+$\gamma/2^{n-1}=\gamma/2$, so the two-dimensional estimate
+(\ref{eq:hastings05_basis_uniform_two}) is a direct specialization of
+(\ref{eq:hastings05_basis_recursive_sum}).
 
 \section{The actual truncated operators}
 
@@ -378,7 +382,7 @@ unweighted commutator hypothesis as in the recursive construction, with
 $C_*=C_{\rm obs}$. The original norm budget still bounds the weights at the
 original anchors. Consequently an actual orthonormal ground-space basis satisfies
 \begin{align}
- \sum_i o(M_i)\le(n-1)^2D_n(C_{\rm obs})\,|b_0|\,|K_g|S_{\gamma/2^n,k}.
+ \sum_i o(M_i)\le(n-1)^2D_n(C_{\rm obs})\,|b_0|\,|K_g|S_{\gamma/2^{n-1},k}.
  \label{eq:hastings05_basis_actual_truncated_sum}
 \end{align}
 This conclusion has no cumulative approximation term $N\varepsilon$ and does

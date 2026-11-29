@@ -74,7 +74,7 @@ theorem exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_truncated_le
         (groundCompression Φ.hamiltonian E₀ (gaussianFilteredTerm r ΔE (∑ k' ∈ s i, Φ.term k')
             (Φ.term i)))‖ ≤
         ((n - 1 : ℕ) : ℝ) ^ 2 * recursiveBasisCoeff n C *
-          (|b₀| * (|Kg| * Real.shellSumConst (γ / 2 ^ n) kg)) := by
+          (|b₀| * (|Kg| * Real.shellSumConst (γ / 2 ^ (n - 1)) kg)) := by
   have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
   have : NeZero (Module.finrank ℂ (groundSpace Φ.hamiltonian E₀)) :=
     ⟨fun h0 ↦ hgap.1 (Submodule.finrank_eq_zero.mp h0)⟩
@@ -148,7 +148,7 @@ theorem exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_truncated_perturb
           (groundCompression Φ.hamiltonian E₀ (gaussianFilteredTerm r ΔE (∑ k' ∈ s i, Φ.term k')
               (Φ.term i)))‖ ≤
           ((n - 1 : ℕ) : ℝ) ^ 2 * recursiveBasisCoeff n C *
-              (|b₀| * (|Kg| * Real.shellSumConst (γ / 2 ^ n) kg)) +
+              (|b₀| * (|Kg| * Real.shellSumConst (γ / 2 ^ (n - 1)) kg)) +
             (n - 1 : ℕ) * ∑ i,
               ‖gaussianFilteredTerm r ΔE Φ.hamiltonian (Φ.term i) - gaussianFilteredTerm r ΔE
                   (∑ k' ∈ s i, Φ.term k') (Φ.term i)‖ := by

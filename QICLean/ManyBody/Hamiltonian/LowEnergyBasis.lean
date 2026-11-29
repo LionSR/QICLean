@@ -23,10 +23,8 @@ constructions themselves are in `Analysis/LowEnergyBasis/Construction`.
 * `exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le`: eq. `oibu` with the condition
   number of the commutator map.
 * `norm_groundSpaceCompression_commutator_le_graphDecayKernel`: eq. `blecm` for the
-  ground-space compressions of two terms, in the form of the graph decay kernel that both
-  basis constructions take.
-* `exists_twoDimensional_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le`: a
-  two-dimensional ground space.
+  ground-space compressions of two terms, in the form of the graph decay kernel that the
+  uniform basis construction takes.
 
 Moved from TNLean (`e113e005`): `TNLean/Lattice/LowEnergyBasisConstruction.lean`,
 `LowEnergyBasisTwoDimensional.lean` and `LowEnergyBasisUniform.lean`, their Hamiltonian parts.
@@ -173,90 +171,6 @@ theorem norm_groundSpaceCompression_commutator_le_graphDecayKernel
     (norm_groundCompression_commutator_le_exp_edist G a ha Φ hHerm R hDiam vR hCard b₀ hBudget
       |Kg| kg (fun x r => (hGrowth x r).trans
         (mul_le_mul_of_nonneg_right (le_abs_self Kg) (by positivity))) hΔE hgap j i)
-
-/-- There is an orthonormal basis of a two-dimensional ground space for which the
-sum of the off-diagonal parts is bounded only by the local norm budget, range, gap and
-graph growth. The rate is half
-the commutator decay rate. This proves the qualitative size independence of Hastings,
-arXiv:cond-mat/0508554v3, `proj3new.tex`, eq. `oibu`, lines 1678–1694, with an explicit
-corrected constant; see `docs/paper-gaps/hastings05_two_dim_ground_basis.tex`. -/
-theorem exists_twoDimensional_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le
-    (G : SimpleGraph V) {T : κ → Finset V} (a : κ → V) (ha : ∀ k, a k ∈ T k)
-    (Φ : Interaction X T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
-    (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
-    (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR) (b₀ : ℝ)
-    (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀)
-    (Kg : ℝ) (kg : ℕ) (hGrowth : ∀ x (r : ℕ),
-      ((Finset.univ.filter fun y => G.edist x y = r).card : ℝ) ≤ Kg * ((r : ℝ) + 1) ^ kg)
-    {q ΔE : ℝ} (hq : 0 ≤ q) (hΔE : 0 < ΔE) {E₀ : ℝ}
-    (hgap : IsGapped Φ.hamiltonian E₀ ΔE)
-    (hdim : Module.finrank ℂ (groundSpace Φ.hamiltonian E₀) = 2) :
-    ∃ b : OrthonormalBasis (Fin 2) ℂ (groundSpace Φ.hamiltonian E₀),
-      ∑ i, ‖offDiagonalPartFamily (fun c => (b c : EuclideanSpace ℂ (Config X)))
-        (groundCompression Φ.hamiltonian E₀ (gaussianFilteredTerm q ΔE Φ.hamiltonian (Φ.term i)))‖ ≤
-        Real.sqrt (commutatorConst R vR b₀ |Kg| kg *
-          Real.exp (commutatorRate R vR b₀ ΔE * (2 * R + 1))) *
-          (|b₀| * (|Kg| * Real.shellSumConst (commutatorRate R vR b₀ ΔE / 2) kg)) := by
-  have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
-  classical
-  let K := groundSpace Φ.hamiltonian E₀
-  let B := fun i => groundSpaceCompression Φ.hamiltonian E₀ (Φ.term i)
-  let γ := commutatorRate R vR b₀ ΔE
-  have hγ : 0 < γ := commutatorRate_pos hΔE R vR b₀
-  let C := commutatorConst R vR b₀ |Kg| kg * Real.exp (γ * (2 * R + 1))
-  have hC : 0 ≤ C := mul_nonneg
-    (le_trans (by norm_num) (six_le_commutatorConst R vR b₀ (abs_nonneg Kg) kg))
-    (Real.exp_pos _).le
-  have hGrow : ∀ x (r : ℕ),
-      ((Finset.univ.filter fun y => G.edist x y = r).card : ℝ) ≤ |Kg| * ((r : ℝ) + 1) ^ kg :=
-    fun x r => (hGrowth x r).trans
-      (mul_le_mul_of_nonneg_right (le_abs_self Kg) (by positivity))
-  let f := fun j i => graphDecayKernel G (γ / 2) (a j) (a i)
-  have hf (j i : κ) : 0 ≤ f j i := graphDecayKernel_nonneg G _ _ _
-  have hnorm (i : κ) : ‖B i‖ ≤ ‖Φ.term i‖ := norm_subspaceCompression_le _ _
-  have hcomm (i j : κ) : ‖B j * B i - B i * B j‖ ≤ C * ‖Φ.term j‖ * ‖Φ.term i‖ * (f j i) ^ 2 := by
-    have hsq := sqrtKernel_succ_sq (graphDecayKernel_nonneg G γ) 0 (a j) (a i)
-    rw [sqrtKernel_graphDecayKernel, zero_add, pow_one, sqrtKernel_zero] at hsq
-    rw [hsq]
-    exact norm_groundSpaceCompression_commutator_le_graphDecayKernel G a ha Φ hHerm R hDiam vR
-      hCard b₀ hBudget Kg kg hGrowth hΔE hgap j i
-  obtain ⟨b, hb⟩ := exists_orthonormalBasis_norm_inner_le_sqrt_commutator_decay B
-    (fun i => isSelfAdjoint_subspaceCompression _ _
-      ((hHerm i).isSelfAdjoint.map toEuclideanCLM)) hdim
-    (fun i => ‖Φ.term i‖) (fun i => norm_nonneg _) hnorm hC f hf hcomm
-  refine ⟨b, ?_⟩
-  simp only [groundCompression_gaussianFilteredTerm hq hH]
-  have hv : Orthonormal ℂ (fun c => (b c : EuclideanSpace ℂ (Config X))) :=
-    b.orthonormal.comp_linearIsometry K.subtypeₗᵢ
-  have hbound0 : 0 ≤ Real.sqrt C * (|b₀| * (|Kg| * Real.shellSumConst (γ / 2) kg)) := by
-    have := Real.shellSumConst_nonneg (show 0 < γ / 2 by positivity) kg
-    positivity
-  rcases hb with hzero | ⟨j, hb⟩
-  · refine (show ∑ i, ‖offDiagonalPartFamily _ _‖ ≤ 0 from ?_).trans hbound0
-    apply Finset.sum_nonpos
-    intro i _
-    simpa only [mul_zero] using norm_offDiagonalPartFamily_le hv
-      (groundCompression Φ.hamiltonian E₀ (Φ.term i)) le_rfl (fun c e hce => by
-        have heq := hzero i c e hce
-        rw [Submodule.coe_inner, coe_groundSpaceCompression_apply] at heq
-        simpa only [heq, norm_zero] using (le_rfl : (0 : ℝ) ≤ 0))
-  · have hterm (i : κ) :
-        ‖offDiagonalPartFamily (fun c => (b c : EuclideanSpace ℂ (Config X)))
-          (groundCompression Φ.hamiltonian E₀ (Φ.term i))‖ ≤ Real.sqrt C * ‖Φ.term i‖ * f j i := by
-      simpa only [Nat.reduceSub, Nat.cast_one, one_mul] using norm_offDiagonalPartFamily_le hv
-        (groundCompression Φ.hamiltonian E₀ (Φ.term i))
-        (mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg _)) (hf j i))
-        (fun c e hce => by
-          have h := hb i c e hce
-          rwa [Submodule.coe_inner, coe_groundSpaceCompression_apply] at h)
-    calc _ ≤ ∑ i, Real.sqrt C * ‖Φ.term i‖ * f j i := Finset.sum_le_sum fun i _ => hterm i
-      _ = Real.sqrt C * ∑ i, ‖Φ.term i‖ * f j i := by simp only [← mul_assoc, Finset.mul_sum]
-      _ ≤ _ := by
-        apply mul_le_mul_of_nonneg_left _ (Real.sqrt_nonneg _)
-        apply sum_weight_mul_exp_neg_edist_le G a (fun i => ‖Φ.term i‖) (fun i => norm_nonneg _)
-          |b₀| _ (a j) |Kg| kg (hGrow (a j)) (by positivity : 0 < γ / 2)
-        exact fun x ↦ (sum_weight_anchor_le_of_support_budget T a ha
-          (fun i ↦ ‖Φ.term i‖) (fun i ↦ norm_nonneg _) b₀ hBudget x).trans (le_abs_self b₀)
 
 end Graph
 
