@@ -51,11 +51,8 @@ theorem commute_permOp_subsystemPerm_tensorPow_localLift {k : ℕ} (Q : Finset V
     Commute (permOp (subsystemPerm k (fun v => Fin (n v)) Q) π)
       (tensorPow (k := k) (ManyBody.place Q M)) := by
   set e := splitEquiv (fun v => Fin (n v)) k Q
-  have hmul : ∀ A B : Matrix (Config k fun v => Fin (n v)) (Config k fun v => Fin (n v)) ℂ,
-      reindex e e (A * B) = reindex e e A * reindex e e B := fun A B => by
-    simp [reindex_apply, submatrix_mul_equiv]
   apply (reindex e e).injective
-  rw [hmul, hmul, reindex_permOp_subsystemPerm, reindex_tensorPow_localLift,
+  rw [reindex_mul, reindex_mul, reindex_permOp_subsystemPerm, reindex_tensorPow_localLift,
     ← mul_kronecker_mul, ← mul_kronecker_mul, (commute_permOp_copyPerm_tensorPow M π).eq]
 
 theorem commute_permOp_subsystemPerm_tensorPow_of_subset {k : ℕ} {Q R : Finset V}

@@ -344,9 +344,6 @@ theorem regional_physicalBuffer_filter {Δ r : ℝ} (hΔ : 0 < Δ) (hr : 0 ≤ r
     rw [Matrix.l2_opNorm_reindex_equiv]
     exact hW
   obtain ⟨-, -, -, hM, hfwd, hrev⟩ := hfil L hL
-  have hmul (X Y : Matrix ((_ × _) × (_ × _)) ((_ × _) × (_ × _)) ℂ) :
-      reindex G G (X * Y) = reindex G G X * reindex G G Y := by
-    simpa only [coe_reindexAlgEquiv] using map_mul (reindexAlgEquiv ℂ ℂ G) X Y
   set B := 1 + b + Real.log L
   set M₀ := gaussianIntertwinerTruncated (Real.toNNReal (resetVariance Δ r * B))
     (resetCutoff Δ r * B)
@@ -359,7 +356,8 @@ theorem regional_physicalBuffer_filter {Δ r : ℝ} (hΔ : 0 < Δ) (hr : 0 ≤ r
       (Real.toNNReal (resetVariance Δ r * B)) (resetCutoff Δ r * B) (F * K * Fᴴ) K
       (place (((R ∪ C)ᶜ).disjSum (R ∪ C)ᶜ)
         (reindex (bufferPairEquiv R C) (bufferPairEquiv R C) W)) := by
-    rw [reindex_gaussianIntertwinerTruncated, hmul, hmul, ← conjTranspose_reindex, hS, hK, hV]
+    rw [reindex_gaussianIntertwinerTruncated, reindex_mul, reindex_mul, ← conjTranspose_reindex,
+      hS, hK, hV]
   have hvec (A : Matrix ((_ × _) × (_ × _)) ((_ × _) × (_ × _)) ℂ) (u : _ → ℂ) :
       reindex G G A *ᵥ (u ∘ G.symm) = (A *ᵥ u) ∘ G.symm := by
     rw [Matrix.reindex_mulVec]

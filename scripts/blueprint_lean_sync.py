@@ -158,39 +158,69 @@ class SyncReport:
 # Parse Lean source tree
 # ---------------------------------------------------------------------------
 
+def _drop_last(kinds: list[str], kind: str) -> None:
+    """Remove the innermost occurrence of `kind` from the scope record."""
+    for j in range(len(kinds) - 1, -1, -1):
+        if kinds[j] == kind:
+            del kinds[j]
+            return
+
+
 def collect_file_lean_decls(lean_file: Path, lean_root: Path) -> list[LeanDecl]:
     """Parse one Lean file and return its declarations with approximate spans."""
     text = lean_file.read_text(errors="replace")
     lines = text.splitlines()
     rel = str(lean_file.relative_to(lean_root.parent))
 
-    # Track namespace and section stacks separately.
+    # Track namespace and section stacks separately, and the order in which
+    # the scopes were opened: `end X` closes the innermost scope, so a section
+    # and a namespace of the same name are told apart by their nesting.
     ns_stack: list[str] = []
     section_stack: list[str] = []
+    scope_kinds: list[str] = []
     decls: list[LeanDecl] = []
 
     for i, line in enumerate(lines, 1):
         m = _NAMESPACE_OPEN_RE.match(line)
         if m:
             ns_stack.append(m.group(1))
+            scope_kinds.append("namespace")
             continue
 
         m = _SECTION_OPEN_RE.match(line)
         if m:
             section_stack.append(m.group(1))
+            scope_kinds.append("section")
             continue
 
         m = _NAMESPACE_CLOSE_RE.match(line)
         if m:
             closed = m.group(1)
+            innermost = scope_kinds[-1] if scope_kinds else None
+            if (innermost == "section" and section_stack
+                    and section_stack[-1] == closed):
+                section_stack.pop()
+                scope_kinds.pop()
+                continue
+            if (innermost == "namespace" and ns_stack
+                    and ns_stack[-1] == closed):
+                ns_stack.pop()
+                scope_kinds.pop()
+                continue
+            # Unbalanced input: fall back to the innermost stack whose top
+            # matches, and drop the matching scope kind from the record.
             if section_stack and section_stack[-1] == closed:
                 section_stack.pop()
+                _drop_last(scope_kinds, "section")
                 continue
             if ns_stack and ns_stack[-1] == closed:
                 ns_stack.pop()
+                _drop_last(scope_kinds, "namespace")
             elif ns_stack:
                 for j in range(len(ns_stack) - 1, -1, -1):
                     if ns_stack[j] == closed:
+                        for _ in range(len(ns_stack) - j):
+                            _drop_last(scope_kinds, "namespace")
                         ns_stack = ns_stack[:j]
                         break
             continue
