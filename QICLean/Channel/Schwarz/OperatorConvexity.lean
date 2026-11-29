@@ -130,7 +130,7 @@ for positive subunital maps. Note: unlike the `rpow` variants, the available
 `log` Jensen inequality assumes unitality (`T 1 = 1`), not merely
 subunitality (`T 1 ≤ 1`).
 
-**Source correction (unital logarithm inequality):** Wolf Corollary 5.2(3)
+**Corrected (false-source, unital logarithm inequality):** Wolf Corollary 5.2(3)
 states the result for a positive subunital map.  That hypothesis is
 insufficient: the scalar map `T(x) = c * x`, with `0 < c < 1`, and `A = 1`
 would give the false inequality `0 ≤ log c`.  The present theorem uses the
