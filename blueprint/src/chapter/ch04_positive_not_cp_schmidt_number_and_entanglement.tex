@@ -555,7 +555,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \end{theorem}
 \begin{proof}
   \leanok
-  \uses{def:bell_basis_tensor}
+  \uses{def:bell_basis_tensor, def:maximally_entangled}
   Evaluating the entries of $\sum_b w_f(b)\,P_b$ on the $16$ computational-basis pairs $(a, b'; c, d')$ matches the isotropic operator $f\,\Omega_2 + \frac{1-f}{3}(\Id - \Omega_2)$ directly. Taking the $n$-fold party-major tensor product and expanding the product of sums over $x \in (\mathbb{F}_2^2)^n$ gives the $n$-copy Bell-diagonal decomposition.
 \end{proof}
 
@@ -597,7 +597,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{theorem}[Finite-round LOCC realization of the $12$-element isotropic twirl]
   \label{thm:finite_round_locc_isotropic_twirl12}
   \lean{QuantumInfo.isotropicTwirl12_map_of_posSemidef, QuantumCircuit.exists_finiteRoundLOCC_isotropicTwirl12}
-  \uses{def:maximally_entangled}
+  \uses{thm:isotropic_bell_diagonal, def:maximally_entangled}
   \leanok
   Let $\mathcal{T}_{12}$ be the unnormalized $12$-element finite isotropic twirl on $\C^2 \otimes \C^2$ obtained by summing $(\overline{U} \otimes U)\,\cdot\,(\overline{U} \otimes U)^\dagger$ over the $12$ products $U = T P$ of the $3$-element tetrahedral Clifford family and the $4$-element Pauli family. Then:
   \begin{enumerate}
@@ -620,7 +620,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{theorem}[Hashing distillation at rate $1/2$]
   \label{thm:hashing_distillation_rate_half}
   \lean{QuantumCircuit.isAchievableDistillationRate_half_isotropicState2, QuantumCircuit.isAchievableDistillationRate_half_of_maxEntangledOverlap_ge}
-  \uses{def:maximally_entangled}
+  \uses{thm:isotropic_bell_diagonal, def:maximally_entangled}
   \leanok
   For every $f \in [99/100, 1]$, the asymptotic distillation rate $1/2$ is operationally achievable under finite-round adaptive LOCC ($\mathrm{LOCC}_{\mathbb{N}}$) for the two-qubit isotropic state $\rho_f$. More generally, for every two-qubit density operator $\tau$ ($\tau \ge 0$, $\tr(\tau) = 1$) whose maximally entangled overlap satisfies $\re\tr(\Omega_2 \tau) \ge 99/100$, the rate $1/2$ is operationally achievable for $\tau$ under $\mathrm{LOCC}_{\mathbb{N}}$.
 \end{theorem}
@@ -666,8 +666,8 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \end{theorem}
 \begin{proof}
   \leanok
-  \uses{thm:klc_witness_superactivation, thm:operational_locc_distillability, thm:positive_rate_distillability_equivalence, thm:distillable_entanglement_zero_ppt}
-  Since $\rho$ is NPT and $N$-copy undistillable, Theorem~\ref{thm:klc_witness_superactivation} produces a PPT entangled density operator $\sigma$ on $\C^{d_C} \otimes \C^{d_D}$ such that $\rho^{\otimes N} \boxtimes \sigma$ is $1$-copy (hence finite-copy) distillable. Blocking $N$ copies preserves finite-copy undistillability of $\rho$, so Theorem~\ref{thm:operational_locc_distillability} gives $E_D^{\mathcal{P}}(\rho^{\otimes N}) = 0$, while Theorem~\ref{thm:distillable_entanglement_zero_ppt} gives $E_D^{\mathcal{P}}(\sigma) = 0$. On the other hand, Theorem~\ref{thm:positive_rate_distillability_equivalence} yields $0 < E_D^{\mathcal{P}}(\rho^{\otimes N} \boxtimes \sigma)$, establishing strict superadditivity.
+  \uses{thm:klc_witness_superactivation, thm:finite_copy_ppt, thm:operational_locc_distillability, thm:positive_rate_distillability_equivalence}
+  Since $\rho$ is NPT and $N$-copy undistillable, Theorem~\ref{thm:klc_witness_superactivation} produces a PPT entangled density operator $\sigma$ on $\C^{d_C} \otimes \C^{d_D}$ such that $\rho^{\otimes N} \boxtimes \sigma$ is $1$-copy (hence finite-copy) distillable. Blocking $N$ copies preserves finite-copy undistillability of $\rho$ and Theorem~\ref{thm:finite_copy_ppt} makes the PPT state $\sigma$ finite-copy undistillable, so Theorem~\ref{thm:operational_locc_distillability} gives $E_D^{\mathcal{P}}(\rho^{\otimes N}) = E_D^{\mathcal{P}}(\sigma) = 0$. On the other hand, Theorem~\ref{thm:positive_rate_distillability_equivalence} yields $0 < E_D^{\mathcal{P}}(\rho^{\otimes N} \boxtimes \sigma)$, establishing strict superadditivity.
 \end{proof}
 
 \begin{theorem}[Unconditional Shor--Smolin--Terhal nonconvexity]
@@ -688,6 +688,6 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \end{theorem}
 \begin{proof}
   \leanok
-  \uses{thm:klc_witness_superactivation, thm:operational_locc_distillability, thm:positive_rate_distillability_equivalence, thm:distillable_entanglement_zero_ppt, thm:flagged_half_two_copies_extract}
-  Applying Theorem~\ref{thm:klc_witness_superactivation} at $N = 1$ yields a PPT entangled density operator $\sigma$ on $\C^{d_C} \otimes \C^{d_D}$ with $\rho \boxtimes \sigma$ $1$-copy distillable. Embed $\rho$ and $\sigma$ into orthogonal local sectors of $\C^{d_A + d_C} \otimes \C^{d_B + d_D}$ as $\rho_1 = \iota_0(\rho)$ and $\rho_2 = \iota_1(\sigma)$ (Definition~\ref{def:flagged_half_mixture}). Then $\rho_1$ remains NPT and finite-copy undistillable while $\rho_2$ remains PPT and entangled, so $E_D^{\mathcal{P}}(\rho_1) = E_D^{\mathcal{P}}(\rho_2) = 0$ by Theorems~\ref{thm:operational_locc_distillability} and~\ref{thm:distillable_entanglement_zero_ppt}. By Theorem~\ref{thm:flagged_half_two_copies_extract}, two copies of the mixture $\frac{1}{2}\rho_1 + \frac{1}{2}\rho_2$ contain $\frac{1}{4}(\rho \boxtimes \sigma)$ as a local-flag submatrix, making the mixture $2$-copy (hence finite-copy) distillable. Theorem~\ref{thm:positive_rate_distillability_equivalence} therefore gives $0 < E_D^{\mathcal{P}}(\frac{1}{2}\rho_1 + \frac{1}{2}\rho_2)$.
+  \uses{thm:klc_witness_superactivation, thm:two_qubit_bell_fraction_recurrence, thm:finite_copy_ppt, thm:operational_locc_distillability, thm:positive_rate_distillability_equivalence}
+  Applying Theorem~\ref{thm:klc_witness_superactivation} at $N = 1$ yields a PPT entangled density operator $\sigma$ on $\C^{d_C} \otimes \C^{d_D}$ with $\rho \boxtimes \sigma$ $1$-copy distillable. Let $V_A \colon \C^{d_A} \hookrightarrow \C^{d_A + d_C}$ and $W_A \colon \C^{d_C} \hookrightarrow \C^{d_A + d_C}$ be the canonical orthogonal isometric inclusions onto the first $d_A$ and last $d_C$ coordinates (satisfying $V_A^\dagger V_A = \Id$, $W_A^\dagger W_A = \Id$, $V_A^\dagger W_A = 0$), with $V_B, W_B$ defined analogously on $\C^{d_B + d_D}$, and set $\rho_1 = (V_A \otimes V_B)\rho(V_A \otimes V_B)^\dagger$ and $\rho_2 = (W_A \otimes W_B)\sigma(W_A \otimes W_B)^\dagger$. Because $V_A, V_B, W_A, W_B$ are real isometries, $\rho_1$ remains NPT and finite-copy undistillable while $\rho_2$ remains PPT and entangled, so $E_D^{\mathcal{P}}(\rho_1) = E_D^{\mathcal{P}}(\rho_2) = 0$ by Theorems~\ref{thm:finite_copy_ppt} and~\ref{thm:operational_locc_distillability}. On two copies of the mixture $\tau_{\mathrm{mix}} = \frac{1}{2}\rho_1 + \frac{1}{2}\rho_2$, the local projection filters $P_A = V_A^\dagger \otimes W_A^\dagger$ and $P_B = V_B^\dagger \otimes W_B^\dagger$ extract the exact cross-term $(P_A \otimes P_B)\tau_{\mathrm{mix}}^{\otimes 2}(P_A \otimes P_B)^\dagger = \frac{1}{4}(\rho \boxtimes \sigma)$. Composing $P_A, P_B$ with the $1$-copy two-qubit distillation filters of $\rho \boxtimes \sigma$ from Theorem~\ref{thm:two_qubit_bell_fraction_recurrence} yields two-copy local filters achieving Bell overlap strictly exceeding half the trace, so $\tau_{\mathrm{mix}}$ is $2$-copy (hence finite-copy) distillable. Theorem~\ref{thm:positive_rate_distillability_equivalence} therefore gives $0 < E_D^{\mathcal{P}}(\tau_{\mathrm{mix}})$.
 \end{proof}
