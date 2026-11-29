@@ -206,11 +206,6 @@ open Matrix PermutationRepresentation
 
 namespace TensorPower
 
-local instance subsystemLabelCommutation_decidableEqConfig
-    {V : Type*} [Fintype V] [DecidableEq V] (ι : V → Type*)
-    [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)] (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
-
 /-- Central label observables of nested or disjoint subsystems commute
 under the same restricted copy action. No injectivity of the restriction
 or nonempty local-space hypothesis is needed.

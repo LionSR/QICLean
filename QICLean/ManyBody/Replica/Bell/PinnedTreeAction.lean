@@ -6,7 +6,6 @@ Authors: QICLean contributors
 import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
 import QICLean.Analysis.OperatorMean.FiniteTree
 import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
-import QICLean.ManyBody.Replica.Bell.PinnedMetricCoordinates
 import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
 import Mathlib.Data.List.Forall2
 import QICLean.ManyBody.Replica.Metric.CutoffNorm

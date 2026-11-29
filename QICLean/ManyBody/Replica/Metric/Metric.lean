@@ -145,18 +145,13 @@ theorem commute_replicaMetric_permOp (t : ℝ) (k : ℕ) (Q : Finset F) (σ : Eq
 
 /-- Metrics of nested subsystems commute (`05-replicas.tex`, lines 101 and 469). -/
 theorem commute_replicaMetric_of_subset (t : ℝ) (k : ℕ) {Q Q' : Finset F} (h : Q ⊆ Q') :
-    Commute (replicaMetric ι t k Q) (replicaMetric ι t k Q') := by
-  rw [replicaMetric, replicaMetric, labelObservable_eq_groupAlgebraRep,
-    labelObservable_eq_groupAlgebraRep]
-  exact commute_groupAlgebraRep_subsystemPerm_of_subset ι k h
-    (sum_smul_centralIdem_mem_center _) _
+    Commute (replicaMetric ι t k Q) (replicaMetric ι t k Q') :=
+  commute_labelObservables_subsystemPerm_of_laminar ι k (Or.inl h) _ _
 
 /-- Metrics of disjoint subsystems commute (`05-replicas.tex`, lines 101 and 469). -/
 theorem commute_replicaMetric_of_disjoint (t : ℝ) (k : ℕ) {Q Q' : Finset F}
-    (h : Disjoint Q Q') : Commute (replicaMetric ι t k Q) (replicaMetric ι t k Q') := by
-  rw [replicaMetric, replicaMetric, labelObservable_eq_groupAlgebraRep,
-    labelObservable_eq_groupAlgebraRep]
-  exact commute_groupAlgebraRep_subsystemPerm_of_disjoint ι k h _ _
+    (h : Disjoint Q Q') : Commute (replicaMetric ι t k Q) (replicaMetric ι t k Q') :=
+  commute_labelObservables_subsystemPerm_of_laminar ι k (Or.inr (Or.inr h)) _ _
 
 /-- On the symmetric subspace `𝒮_k`, a label function of the subsystem `Q` acts as the same
 label function of the complementary subsystem `Qᶜ`: `∑_λ g(λ) π^λ_{Q,k} Π_k =

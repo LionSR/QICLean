@@ -52,27 +52,6 @@ open scoped BigOperators ComplexOrder Matrix.Norms.L2Operator
 
 namespace TensorPower
 
-section ComplementaryLabels
-
-variable {F : Type*} [Fintype F] [DecidableEq F]
-  (ι : F → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)] (k : ℕ)
-
-private theorem commute_labelObservables_of_subset_or_disjoint (A B : Finset F)
-    (hAB : A ⊆ B ∨ Disjoint A B)
-    (f g : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
-    Commute (labelObservable (subsystemPerm k ι A) f)
-      (labelObservable (subsystemPerm k ι B) g) := by
-  unfold labelObservable
-  refine Commute.sum_left _ _ _ fun l _ =>
-    (Commute.sum_right _ _ _ fun l' _ =>
-      (?_ : Commute (labelProj (subsystemPerm k ι A) l)
-        (labelProj (subsystemPerm k ι B) l')).smul_right _).smul_left _
-  exact hAB.elim
-    (fun h => commute_labelProj_subsystemPerm_of_subset ι k h l l')
-    (fun h => commute_labelProj_subsystemPerm_of_disjoint ι k h l l')
-
-end ComplementaryLabels
-
 section Physical
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)] (k : ℕ)
@@ -99,11 +78,12 @@ private theorem commute_physicalMergeDeficit_labelObservable_of_subset_or_disjoi
     (hY : ({1} : Finset (Fin 5)) ⊆ B ∨ Disjoint ({1} : Finset (Fin 5)) B)
     (g : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
     Commute (physicalMergeDeficit ι k) (labelObservable (subsystemPerm k ι B) g) := by
-  exact ((commute_labelObservables_of_subset_or_disjoint
-    ι k {0} B hQ (fun l => Real.log l.dim) g).add_left
-    (commute_labelObservables_of_subset_or_disjoint
-      ι k {2} B hV (fun l => Real.log l.dim) g)).sub_left
-    (commute_labelObservables_of_subset_or_disjoint ι k {1} B hY (fun l => Real.log l.dim) g)
+  exact ((commute_labelObservables_subsystemPerm_of_laminar
+    ι k (hQ.elim Or.inl (Or.inr ∘ Or.inr)) (fun l => Real.log l.dim) g).add_left
+    (commute_labelObservables_subsystemPerm_of_laminar
+      ι k (hV.elim Or.inl (Or.inr ∘ Or.inr)) (fun l => Real.log l.dim) g)).sub_left
+    (commute_labelObservables_subsystemPerm_of_laminar
+      ι k (hY.elim Or.inl (Or.inr ∘ Or.inr)) (fun l => Real.log l.dim) g)
 
 private theorem posSemidef_qvMergeDeficit :
     (labelEntropy (subsystemPerm k ι {0}) + labelEntropy (subsystemPerm k ι {2}) -
@@ -270,24 +250,6 @@ reused.
 open scoped BigOperators ComplexOrder Matrix.Norms.Operator
 namespace TensorPower
 
-private theorem commute_labelObservables_laminar
-    {F : Type*} [Fintype F] [DecidableEq F]
-    (ι : F → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
-    (m : ℕ) (A B : Finset F) (h : A ⊆ B ∨ B ⊆ A ∨ Disjoint A B)
-    (f g : IrrepLabel (Equiv.Perm (Fin m)) → ℝ) :
-    Commute (labelObservable (subsystemPerm m ι A) f)
-      (labelObservable (subsystemPerm m ι B) g) := by
-  unfold labelObservable
-  refine Commute.sum_left _ _ _ fun l _ =>
-    (Commute.sum_right _ _ _ fun l' _ =>
-      (?_ : Commute (labelProj (subsystemPerm m ι A) l)
-        (labelProj (subsystemPerm m ι B) l')).smul_right _).smul_left _
-  exact h.elim
-    (fun h => commute_labelProj_subsystemPerm_of_subset ι m h l l')
-    (fun h => h.elim
-      (fun h => (commute_labelProj_subsystemPerm_of_subset ι m h l' l).symm)
-      (fun h => commute_labelProj_subsystemPerm_of_disjoint ι m h l l'))
-
 private def labelSets : Fin 7 → Finset (Fin 5) :=
   ![{0}, {1}, {2}, {3}, {4}, {0, 3}, {2, 4}]
 
@@ -315,11 +277,11 @@ variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι 
 
 private theorem commute_seven_labels (i j : Fin 7) :
     Commute (labelEntropy (subsystemPerm m ι (labelSets i)))
-      (labelEntropy (subsystemPerm m ι (labelSets j))) := by
-  apply commute_labelObservables_laminar
-  exact (by decide : ∀ i j : Fin 7,
-    labelSets i ⊆ labelSets j ∨ labelSets j ⊆ labelSets i ∨
-      Disjoint (labelSets i) (labelSets j)) i j
+      (labelEntropy (subsystemPerm m ι (labelSets j))) :=
+  commute_labelObservables_subsystemPerm_of_laminar ι m
+    ((by decide : ∀ i j : Fin 7,
+      labelSets i ⊆ labelSets j ∨ labelSets j ⊆ labelSets i ∨
+        Disjoint (labelSets i) (labelSets j)) i j) _ _
 
 /-
 Original formalization, no upstream Lean proof text reused.

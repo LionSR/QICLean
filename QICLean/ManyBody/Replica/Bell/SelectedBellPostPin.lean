@@ -6,7 +6,6 @@ Authors: QICLean contributors
 import QICLean.ManyBody.Replica.Bell.SelectedBellPostMass
 import QICLean.ManyBody.Replica.Bell.SchmidtBellPrevectorOverlap
 import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessRange
-import QICLean.ManyBody.Replica.Bell.PinnedMetricCoordinates
 import QICLean.ManyBody.Replica.Bell.PinnedCompressedPowers
 import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
 import QICLean.Analysis.Isometry.IsometricDomainExtension
