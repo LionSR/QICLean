@@ -534,7 +534,7 @@ theorem exists_selfAdjoint_spectral_split [FiniteDimensional ℂ E]
     ∃ P : E →L[ℂ] E, IsStarProjection P ∧ ‖P‖ ≤ 1 ∧ ‖1 - P‖ ≤ 1 ∧
       P ≠ 0 ∧ P ≠ 1 ∧ ∀ B : E →L[ℂ] E,
         ‖P * B * (1 - P)‖ ≤
-          ((n + 1 : ℕ) : ℝ) ^ 2 * n * ‖A * B - B * A‖ /
+          (n : ℝ) ^ 3 * ‖A * B - B * A‖ /
             (hA.isSymmetric.eigenvalues hdim 0 -
               hA.isSymmetric.eigenvalues hdim (Fin.last n)) := by
   classical
@@ -574,20 +574,27 @@ theorem exists_selfAdjoint_spectral_split [FiniteDimensional ℂ E]
       exact (hcut a c ha' hc').trans (le_abs_self _)
     have hb := norm_basisSplitProjection_cross_le_commutator hA b r
       (hA.isSymmetric.apply_eigenvectorBasis hdim) s hδ hg B
-    have hs : (s.card : ℝ) ≤ n + 1 := by
-      exact_mod_cast (show s.card ≤ n + 1 by simpa using s.card_le_univ)
-    have hsc : (sᶜ.card : ℝ) ≤ n + 1 := by
-      exact_mod_cast (show sᶜ.card ≤ n + 1 by simpa using sᶜ.card_le_univ)
+    have hs_lt : s.card < n + 1 := by
+      have hss : s ⊂ Finset.univ := Finset.ssubset_univ_iff.mpr fun h ↦ by
+        rw [h] at hlast
+        exact hlast (Finset.mem_univ _)
+      simpa only [Finset.card_univ, Fintype.card_fin] using Finset.card_lt_card hss
+    have hsc_lt : sᶜ.card < n + 1 := by
+      have hss : sᶜ ⊂ Finset.univ := Finset.ssubset_univ_iff.mpr fun h ↦ by
+        have : (0 : Fin (n + 1)) ∈ sᶜ := by rw [h]; exact Finset.mem_univ _
+        exact (Finset.mem_compl.mp this) h0
+      simpa only [Finset.card_univ, Fintype.card_fin] using Finset.card_lt_card hss
+    have hs : (s.card : ℝ) ≤ n := by exact_mod_cast Nat.le_of_lt_succ hs_lt
+    have hsc : (sᶜ.card : ℝ) ≤ n := by exact_mod_cast Nat.le_of_lt_succ hsc_lt
     have hd : 0 < r 0 - r (Fin.last n) := sub_pos.mpr hspread
     have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
     calc
       _ ≤ (s.card : ℝ) * (sᶜ.card : ℝ) * (‖A * B - B * A‖ / ((r 0 - r (Fin.last n)) / n)) := hb
-      _ ≤ (n + 1 : ℝ) ^ 2 * (‖A * B - B * A‖ / ((r 0 - r (Fin.last n)) / n)) := by
+      _ ≤ (n : ℝ) ^ 2 * (‖A * B - B * A‖ / ((r 0 - r (Fin.last n)) / n)) := by
         gcongr
-        nlinarith [mul_le_mul hs hsc (Nat.cast_nonneg sᶜ.card) (by positivity : (0 : ℝ) ≤ n + 1)]
+        nlinarith [mul_le_mul hs hsc (Nat.cast_nonneg sᶜ.card) (Nat.cast_nonneg n)]
       _ = _ := by
         dsimp only [r]
-        push_cast
         field_simp
 
 omit [CompleteSpace E] in
@@ -644,9 +651,9 @@ theorem exists_family_spectral_split [FiniteDimensional ℂ E]
       ∃ (P : E →L[ℂ] E) (j : κ), IsStarProjection P ∧ ‖P‖ ≤ 1 ∧ ‖1 - P‖ ≤ 1 ∧
         P ≠ 0 ∧ P ≠ 1 ∧ ∀ i,
           ‖P * B i * (1 - P)‖ ≤
-            Real.sqrt (((n + 1 : ℕ) : ℝ) ^ 3 * C) * Real.sqrt (f i j) ∧
+            Real.sqrt ((n : ℝ) ^ 3 * C) * Real.sqrt (f i j) ∧
           ‖(1 - P) * B i * P‖ ≤
-            Real.sqrt (((n + 1 : ℕ) : ℝ) ^ 3 * C) * Real.sqrt (f i j) := by
+            Real.sqrt ((n : ℝ) ^ 3 * C) * Real.sqrt (f i j) := by
   classical
   let _ : Fintype κ := Fintype.ofFinite κ
   by_cases hκ : Nonempty κ
@@ -663,7 +670,7 @@ theorem exists_family_spectral_split [FiniteDimensional ℂ E]
         exists_selfAdjoint_spectral_split (hB j) hn hdim (sub_pos.mp hρ)
       have hPP : P * P = P := hP.isIdempotentElem.eq
       have hbound (i : κ) : ‖P * B i * (1 - P)‖ ≤
-          Real.sqrt (((n + 1 : ℕ) : ℝ) ^ 3 * C) * Real.sqrt (f i j) := by
+          Real.sqrt ((n : ℝ) ^ 3 * C) * Real.sqrt (f i j) := by
         have hc : P * ((r i (Fin.last n) : ℂ) • 1) * (1 - P) = 0 := by
           ext x
           have hPx : P (P x) = P x := congrArg (fun T : E →L[ℂ] E ↦ T x) hPP
@@ -672,20 +679,15 @@ theorem exists_family_spectral_split [FiniteDimensional ℂ E]
         have hsmall := norm_crossBlock_le_of_center P (1 - P) (B i)
           ((r i (Fin.last n) : ℂ) • 1) hPn hQn hc (hcenter i)
         have hlarge : spread j * ‖P * B i * (1 - P)‖ ≤
-            (((n + 1 : ℕ) : ℝ) ^ 3 * C) * f i j := by
+            ((n : ℝ) ^ 3 * C) * f i j := by
           have h := (le_div_iff₀ hρ).mp (hcross (B i))
           have hcomm' := hcomm j i
           rw [hsymm j i] at hcomm'
-          have hdim' : ((n + 1 : ℕ) : ℝ) ^ 2 * n ≤ ((n + 1 : ℕ) : ℝ) ^ 3 := by
-            push_cast
-            nlinarith [sq_nonneg (n : ℝ)]
           calc
-            _ ≤ ((n + 1 : ℕ) : ℝ) ^ 2 * n * ‖B j * B i - B i * B j‖ := by
+            _ ≤ (n : ℝ) ^ 3 * ‖B j * B i - B i * B j‖ := by
               simpa only [mul_comm, spread, r] using h
-            _ ≤ (((n + 1 : ℕ) : ℝ) ^ 2 * n) * (C * f i j) :=
+            _ ≤ (n : ℝ) ^ 3 * (C * f i j) :=
               mul_le_mul_of_nonneg_left hcomm' (by positivity)
-            _ ≤ ((n + 1 : ℕ) : ℝ) ^ 3 * (C * f i j) :=
-              mul_le_mul_of_nonneg_right hdim' (mul_nonneg hC (hf i j))
             _ = _ := by ring
         apply le_sqrt_mul_of_le_spread (norm_nonneg _) (by positivity) (Real.sqrt_nonneg _)
           hsmall

@@ -190,12 +190,13 @@ open scoped InnerProductSpace
 refinement of total dimension at most `N`. Hastings, arXiv:cond-mat/0508554v3,
 `proj3new.tex`, lines 1695–1708, with compression cross terms retained. -/
 noncomputable def recursiveCommutatorCoeff (N : ℕ) (C : ℝ) (t : ℕ) : ℝ :=
-  C * (1 + 2 * (N : ℝ) ^ 3) ^ t
+  C * (1 + 2 * ((N - 1 : ℕ) : ℝ) ^ 3) ^ t
 
 /-- One coefficient dominating all cross-block errors in the recursive basis construction.
-Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1695–1708. -/
+At `N = 2`, `recursiveBasisCoeff 2 C = √C`. Hastings, arXiv:cond-mat/0508554v3,
+`proj3new.tex`, lines 1695–1708. -/
 noncomputable def recursiveBasisCoeff (N : ℕ) (C : ℝ) : ℝ :=
-  Real.sqrt ((N : ℝ) ^ 3 * C * (1 + 2 * (N : ℝ) ^ 3) ^ N)
+  Real.sqrt (((N - 1 : ℕ) : ℝ) ^ 3 * C * (1 + 2 * ((N - 1 : ℕ) : ℝ) ^ 3) ^ (N - 2))
 
 theorem recursiveCommutatorCoeff_nonneg (N t : ℕ) {C : ℝ} (hC : 0 ≤ C) :
     0 ≤ recursiveCommutatorCoeff N C t := by
@@ -206,20 +207,24 @@ theorem recursiveBasisCoeff_nonneg (N : ℕ) (C : ℝ) : 0 ≤ recursiveBasisCoe
   Real.sqrt_nonneg _
 
 /-- The dimension-dependent coefficient bounds the cross-block coefficient at every
-allowed depth. Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1695–1708. -/
-theorem sqrt_recursiveCommutatorCoeff_le {m N t : ℕ} (hm : m ≤ N) (ht : t ≤ N)
+allowed split depth `t ≤ N - 2`. Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`,
+lines 1695–1708. -/
+theorem sqrt_recursiveCommutatorCoeff_le {m N t : ℕ} (hm : m ≤ N) (ht : t ≤ N - 2)
     {C : ℝ} (hC : 0 ≤ C) :
-    Real.sqrt ((m : ℝ) ^ 3 * recursiveCommutatorCoeff N C t) ≤ recursiveBasisCoeff N C := by
+    Real.sqrt (((m - 1 : ℕ) : ℝ) ^ 3 * recursiveCommutatorCoeff N C t) ≤
+      recursiveBasisCoeff N C := by
   apply Real.sqrt_le_sqrt
   unfold recursiveCommutatorCoeff
-  have hbase : (1 : ℝ) ≤ 1 + 2 * (N : ℝ) ^ 3 :=
+  have hbase : (1 : ℝ) ≤ 1 + 2 * ((N - 1 : ℕ) : ℝ) ^ 3 :=
     le_add_of_nonneg_right (by positivity)
   have hpow := pow_le_pow_right₀ hbase ht
-  have hmR : (m : ℝ) ≤ N := by exact_mod_cast hm
-  have hm3 : (m : ℝ) ^ 3 ≤ (N : ℝ) ^ 3 := pow_le_pow_left₀ (Nat.cast_nonneg _) hmR _
-  calc (m : ℝ) ^ 3 * (C * (1 + 2 * (N : ℝ) ^ 3) ^ t)
-      = ((m : ℝ) ^ 3 * C) * (1 + 2 * (N : ℝ) ^ 3) ^ t := by ring
-    _ ≤ ((N : ℝ) ^ 3 * C) * (1 + 2 * (N : ℝ) ^ 3) ^ N :=
+  have hmR : ((m - 1 : ℕ) : ℝ) ≤ ((N - 1 : ℕ) : ℝ) := by
+    exact_mod_cast Nat.sub_le_sub_right hm 1
+  have hm3 : ((m - 1 : ℕ) : ℝ) ^ 3 ≤ ((N - 1 : ℕ) : ℝ) ^ 3 :=
+    pow_le_pow_left₀ (Nat.cast_nonneg _) hmR _
+  calc ((m - 1 : ℕ) : ℝ) ^ 3 * (C * (1 + 2 * ((N - 1 : ℕ) : ℝ) ^ 3) ^ t)
+      = (((m - 1 : ℕ) : ℝ) ^ 3 * C) * (1 + 2 * ((N - 1 : ℕ) : ℝ) ^ 3) ^ t := by ring
+    _ ≤ (((N - 1 : ℕ) : ℝ) ^ 3 * C) * (1 + 2 * ((N - 1 : ℕ) : ℝ) ^ 3) ^ (N - 2) :=
       mul_le_mul (mul_le_mul_of_nonneg_right hm3 hC) hpow (by positivity) (by positivity)
     _ = _ := rfl
 
@@ -227,14 +232,16 @@ theorem sqrt_recursiveCommutatorCoeff_le {m N t : ℕ} (hm : m ≤ N) (ht : t �
 Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1695–1708. -/
 theorem recursiveCommutatorCoeff_step {m N t : ℕ} (hm : m ≤ N) {C : ℝ} (hC : 0 ≤ C) :
     recursiveCommutatorCoeff N C t +
-      2 * (Real.sqrt ((m : ℝ) ^ 3 * recursiveCommutatorCoeff N C t)) ^ 2 ≤
+      2 * (Real.sqrt (((m - 1 : ℕ) : ℝ) ^ 3 * recursiveCommutatorCoeff N C t)) ^ 2 ≤
         recursiveCommutatorCoeff N C (t + 1) := by
   have hCt := recursiveCommutatorCoeff_nonneg N t hC
   rw [Real.sq_sqrt (mul_nonneg (by positivity) hCt)]
-  have hmR : (m : ℝ) ≤ N := by exact_mod_cast hm
-  have hm3 : (m : ℝ) ^ 3 ≤ (N : ℝ) ^ 3 := pow_le_pow_left₀ (Nat.cast_nonneg _) hmR _
-  calc _ = (1 + 2 * (m : ℝ) ^ 3) * recursiveCommutatorCoeff N C t := by ring
-    _ ≤ (1 + 2 * (N : ℝ) ^ 3) * recursiveCommutatorCoeff N C t := by gcongr
+  have hmR : ((m - 1 : ℕ) : ℝ) ≤ ((N - 1 : ℕ) : ℝ) := by
+    exact_mod_cast Nat.sub_le_sub_right hm 1
+  have hm3 : ((m - 1 : ℕ) : ℝ) ^ 3 ≤ ((N - 1 : ℕ) : ℝ) ^ 3 :=
+    pow_le_pow_left₀ (Nat.cast_nonneg _) hmR _
+  calc _ = (1 + 2 * ((m - 1 : ℕ) : ℝ) ^ 3) * recursiveCommutatorCoeff N C t := by ring
+    _ ≤ (1 + 2 * ((N - 1 : ℕ) : ℝ) ^ 3) * recursiveCommutatorCoeff N C t := by gcongr
     _ = _ := by simp only [recursiveCommutatorCoeff, pow_succ]; ring
 
 universe u
@@ -254,7 +261,7 @@ theorem exists_orthonormalBasis_uniform_kernel_aux {κ : Type*} [Finite κ]
         (∀ i j, ‖B i * B j - B j * B i‖ ≤ recursiveCommutatorCoeff N C t * sqrtKernel k t i j) →
         ∃ (b : OrthonormalBasis (Fin m) ℂ E) (s : List κ), s.length ≤ m - 1 ∧
           ∀ i a c, a ≠ c → ‖⟪b a, B i (b c)⟫_ℂ‖ ≤
-            recursiveBasisCoeff N C * listKernelSum (sqrtKernel k N) s i := by
+            recursiveBasisCoeff N C * listKernelSum (sqrtKernel k (N - 1)) s i := by
   classical
   intro m
   induction m using Nat.strong_induction_on with
@@ -265,11 +272,10 @@ theorem exists_orthonormalBasis_uniform_kernel_aux {κ : Type*} [Finite κ]
       refine ⟨b, [], by simp, fun i a c hac => ?_⟩
       exact False.elim (hac (Fin.ext (by omega)))
     have hmN : m ≤ N := by omega
-    have htN : t ≤ N := by omega
+    have htN : t ≤ N - 2 := by omega
     have hdim' : Module.finrank ℂ E = (m - 1) + 1 := by omega
-    have hm' : (m - 1) + 1 = m := by omega
     let Ct := recursiveCommutatorCoeff N C t
-    let D := Real.sqrt ((m : ℝ) ^ 3 * Ct)
+    let D := Real.sqrt (((m - 1 : ℕ) : ℝ) ^ 3 * Ct)
     have hCt : 0 ≤ Ct := recursiveCommutatorCoeff_nonneg N t hC
     have hD : 0 ≤ D := Real.sqrt_nonneg _
     have hDmax : D ≤ recursiveBasisCoeff N C := sqrt_recursiveCommutatorCoeff_le hmN htN hC
@@ -315,9 +321,9 @@ theorem exists_orthonormalBasis_uniform_kernel_aux {κ : Type*} [Finite κ]
       have hpp : p < m := by omega
       have hqq : q < m := by omega
       have hc0 (i : κ) : ‖K.starProjection * B i * (1 - K.starProjection)‖ ≤
-          D * Real.sqrt (f i j) := by simpa only [hm'] using (hcross i).1
+          D * Real.sqrt (f i j) := (hcross i).1
       have hc1 (i : κ) : ‖(1 - K.starProjection) * B i * K.starProjection‖ ≤
-          D * Real.sqrt (f i j) := by simpa only [hm'] using (hcross i).2
+          D * Real.sqrt (f i j) := (hcross i).2
       have hPP : K.starProjection * K.starProjection = K.starProjection :=
         hP.isIdempotentElem.eq
       have hQQ : (1 - K.starProjection) * (1 - K.starProjection) = 1 - K.starProjection := by
@@ -355,17 +361,17 @@ theorem exists_orthonormalBasis_uniform_kernel_aux {κ : Type*} [Finite κ]
       · simp only [List.length_cons, List.length_append]
         omega
       · have hnew : ‖K.starProjection * B i * Kᗮ.starProjection‖ ≤
-            recursiveBasisCoeff N C * sqrtKernel k N i j := by
+            recursiveBasisCoeff N C * sqrtKernel k (N - 1) i j := by
           rw [K.starProjection_orthogonal']
           exact (hc0 i).trans (mul_le_mul hDmax
-            (sqrtKernel_mono hk0 hk1 i j (by omega : t + 1 ≤ N))
+            (sqrtKernel_mono hk0 hk1 i j (by omega : t + 1 ≤ N - 1))
             (Real.sqrt_nonneg _) (recursiveBasisCoeff_nonneg N C))
         have h := norm_inner_le_of_orthogonal_sum K u v b hl hr (B i) (hB i).isSymmetric
           (mul_nonneg (recursiveBasisCoeff_nonneg N C)
-            (listKernelSum_nonneg (sqrtKernel_nonneg hk0 N) sL i))
+            (listKernelSum_nonneg (sqrtKernel_nonneg hk0 (N - 1)) sL i))
           (mul_nonneg (recursiveBasisCoeff_nonneg N C)
-            (listKernelSum_nonneg (sqrtKernel_nonneg hk0 N) sR i))
-          (mul_nonneg (recursiveBasisCoeff_nonneg N C) (sqrtKernel_nonneg hk0 N i j))
+            (listKernelSum_nonneg (sqrtKernel_nonneg hk0 (N - 1)) sR i))
+          (mul_nonneg (recursiveBasisCoeff_nonneg N C) (sqrtKernel_nonneg hk0 (N - 1) i j))
           (hu i) (hv i) hnew (fun heq => hac (e.symm.injective heq))
         simpa only [OrthonormalBasis.reindex_apply, listKernelSum_cons, listKernelSum_append,
           mul_add, add_comm, add_left_comm, add_assoc] using h
@@ -384,7 +390,7 @@ theorem exists_orthonormalBasis_uniform_kernel {κ E : Type*} [Finite κ]
     ∃ (b : OrthonormalBasis (Fin (Module.finrank ℂ E)) ℂ E) (s : List κ),
       s.length ≤ Module.finrank ℂ E - 1 ∧
       ∀ i a c, a ≠ c → ‖⟪b a, B i (b c)⟫_ℂ‖ ≤ recursiveBasisCoeff (Module.finrank ℂ E) C *
-        listKernelSum (sqrtKernel k (Module.finrank ℂ E)) s i := by
+        listKernelSum (sqrtKernel k (Module.finrank ℂ E - 1)) s i := by
   exact exists_orthonormalBasis_uniform_kernel_aux k hk0 hk1 hksymm hktri
     (Module.finrank ℂ E) hC (Module.finrank ℂ E) E rfl 0 (by omega) B hB
     (by simpa only [recursiveCommutatorCoeff, pow_zero, mul_one, sqrtKernel_zero] using hcomm)
@@ -449,7 +455,7 @@ theorem exists_orthonormalBasis_uniform_weighted_kernel [FiniteDimensional ℂ E
       s.length ≤ Module.finrank ℂ E - 1 ∧
       ∀ i a c, a ≠ c → ‖⟪b a, B i (b c)⟫_ℂ‖ ≤
         recursiveBasisCoeff (Module.finrank ℂ E) C * w i *
-          listKernelSum (sqrtKernel k (Module.finrank ℂ E)) s i := by
+          listKernelSum (sqrtKernel k (Module.finrank ℂ E - 1)) s i := by
   let _ : Fintype κ := Fintype.ofFinite κ
   let D : κ → E →L[ℂ] E := fun i ↦ (w i)⁻¹ • B i
   have hD (i : κ) : IsSelfAdjoint (D i) := (IsSelfAdjoint.all ((w i)⁻¹)).smul (hB i)
