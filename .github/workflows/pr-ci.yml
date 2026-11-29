@@ -228,9 +228,9 @@ jobs:
       # docs/project_conventions.md.
       - name: Reject test fixture files
         run: |
-          files=$(git ls-files -- QICLeanTest scripts/Tests)
-          if [ -n "$files" ]; then
-            printf '::error file=%s::No test fixtures; see docs/project_conventions.md.\n' $files
+          mapfile -t files < <(git ls-files -- QICLeanTest scripts/Tests)
+          if [ "${#files[@]}" -gt 0 ]; then
+            printf '::error file=%s::No test fixtures; see docs/project_conventions.md.\n' "${files[@]}"
             exit 1
           fi
 
