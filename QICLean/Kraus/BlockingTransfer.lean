@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Kraus.Blocking
 import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Channel.Irreducible.InvariantProjection
 
 /-!
 # Transfer maps of blocked and relabelled families
@@ -19,12 +20,10 @@ preservation.
 
 * `Kraus.transferMap_reindexPhysical_equiv`, `Kraus.isTP_reindexPhysical_iff`: relabelling
   by a bijection preserves the transfer map and trace preservation.
-* `Kraus.sum_evalWord_conjTranspose_mul_evalWord`, `Kraus.IsTP.blockTensor`: blocking
+* `Kraus.hasInvariantProj_reindexPhysical_equiv`, `Kraus.isIrreducibleFamily_reindexPhysical_equiv`:
+  relabelling by a bijection preserves invariant projections and irreducibility.
+* `Kraus.sum_evalWord_conjTranspose_mul_evalWord`, `Kraus.IsTP.block`: blocking
   preserves trace preservation.
-* `Kraus.transferMap_blockTensor`, `Kraus.transferMap_blockTensor_apply`: the transfer map
-  of the blocked family is $E_A^L$.
-* `Kraus.transferMap_blockTensor_fixedPoint`: fixed points of $E_A$ are fixed by the
-  transfer map of every blocked family.
 
 ## References
 
@@ -58,6 +57,29 @@ theorem isTP_reindexPhysical_iff (e : ι' ≃ ι) (A : ι → Matrix n n ℂ) :
 
 end Relabel
 
+section RelabelInvariantProjection
+
+variable {ι ι' n : Type*} [Fintype n] [DecidableEq n]
+
+/-- Relabelling the index set of a finite family by a bijection preserves invariant
+projections. -/
+theorem hasInvariantProj_reindexPhysical_equiv (e : ι' ≃ ι) (A : ι → Matrix n n ℂ) :
+    HasInvariantProj (reindexPhysical e A) ↔ HasInvariantProj A := by
+  constructor
+  · rintro ⟨P, hPproj, hP0, hP1, hLower⟩
+    refine ⟨P, hPproj, hP0, hP1, ?_⟩
+    intro i
+    simpa [reindexPhysical] using hLower (e.symm i)
+  · rintro ⟨P, hPproj, hP0, hP1, hLower⟩
+    exact ⟨P, hPproj, hP0, hP1, fun i => hLower (e i)⟩
+
+/-- Relabelling the index set of a finite family by a bijection preserves irreducibility. -/
+theorem isIrreducibleFamily_reindexPhysical_equiv (e : ι' ≃ ι) (A : ι → Matrix n n ℂ) :
+    IsIrreducibleFamily (reindexPhysical e A) ↔ IsIrreducibleFamily A := by
+  rw [IsIrreducibleFamily, IsIrreducibleFamily, hasInvariantProj_reindexPhysical_equiv e A]
+
+end RelabelInvariantProjection
+
 section Blocking
 
 /-- Trace preservation passes from a family to its products along words of every fixed
@@ -81,32 +103,12 @@ theorem sum_evalWord_conjTranspose_mul_evalWord {ι n : Type*} [Fintype ι] [Fin
             Finset.sum_mul, Matrix.mul_assoc]
         _ = _ := by rw [hA, Matrix.mul_one]
 
-variable {d : ℕ} {n : Type*} [Fintype n] [DecidableEq n]
+variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Blocking at any length preserves trace preservation. -/
-theorem IsTP.blockTensor {A : Fin d → Matrix n n ℂ} (hA : IsTP A) (L : ℕ) :
-    IsTP (Kraus.blockTensor A L) :=
-  (isTP_reindexPhysical_iff _ _).2 (sum_evalWord_conjTranspose_mul_evalWord A hA L)
-
-/-- The transfer map of the family blocked at length `L` is the `L`-th power of the
-transfer map. -/
-theorem transferMap_blockTensor (A : Fin d → Matrix n n ℂ) (L : ℕ) :
-    transferMap (blockTensor A L) = transferMap A ^ L := by
-  rw [blockTensor, transferMap_reindexPhysical_equiv, transferMap_block]
-
-/-- The transfer map of the family blocked at length `L` is the `L`-th power of the
-transfer map, applied to a matrix. -/
-theorem transferMap_blockTensor_apply (A : Fin d → Matrix n n ℂ) (L : ℕ)
-    (X : Matrix n n ℂ) :
-    transferMap (blockTensor A L) X = (transferMap A ^ L) X := by
-  rw [transferMap_blockTensor]
-
-/-- A fixed point of the transfer map is a fixed point of the transfer map of every
-blocked family. -/
-theorem transferMap_blockTensor_fixedPoint (A : Fin d → Matrix n n ℂ) (L : ℕ)
-    (X : Matrix n n ℂ) (hX : transferMap A X = X) :
-    transferMap (blockTensor A L) X = X := by
-  rw [transferMap_blockTensor_apply, Module.End.pow_apply, Function.iterate_fixed hX]
+theorem IsTP.block {ι : Type*} [Fintype ι] {A : ι → Matrix n n ℂ} (hA : IsTP A) (L : ℕ) :
+    IsTP (Kraus.block A L) :=
+  sum_evalWord_conjTranspose_mul_evalWord A hA L
 
 end Blocking
 

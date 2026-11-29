@@ -8,6 +8,7 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Algebra.Matrix
 
+import QICLean.Algebra.Matrix.BlockCongruence
 import QICLean.Algebra.Matrix.ComplexOfRing
 import QICLean.Algebra.Matrix.DependentBlockDiagonal
 import QICLean.Algebra.Matrix.EisensteinInt
@@ -36,5 +37,6 @@ import QICLean.Algebra.Matrix.MonomialFixedSubspace
 import QICLean.Algebra.Matrix.MonomialMatrix
 import QICLean.Algebra.Matrix.RankOneFactorization
 import QICLean.Algebra.Matrix.RankOneSandwich
+import QICLean.Algebra.Matrix.SeedKernelCompletion
 import QICLean.Algebra.Matrix.SkewSymmetricMatrix
 import QICLean.Algebra.Matrix.TraceFormDuality

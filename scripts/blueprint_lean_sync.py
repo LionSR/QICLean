@@ -158,6 +158,14 @@ class SyncReport:
 # Parse Lean source tree
 # ---------------------------------------------------------------------------
 
+def _drop_last(kinds: list[str], kind: str) -> None:
+    """Remove the innermost occurrence of `kind` from the scope record."""
+    for j in range(len(kinds) - 1, -1, -1):
+        if kinds[j] == kind:
+            del kinds[j]
+            return
+
+
 def collect_file_lean_decls(lean_file: Path, lean_root: Path) -> list[LeanDecl]:
     """Parse one Lean file and return its declarations with approximate spans."""
     text = lean_file.read_text(errors="replace")
@@ -199,14 +207,20 @@ def collect_file_lean_decls(lean_file: Path, lean_root: Path) -> list[LeanDecl]:
                 ns_stack.pop()
                 scope_kinds.pop()
                 continue
+            # Unbalanced input: fall back to the innermost stack whose top
+            # matches, and drop the matching scope kind from the record.
             if section_stack and section_stack[-1] == closed:
                 section_stack.pop()
+                _drop_last(scope_kinds, "section")
                 continue
             if ns_stack and ns_stack[-1] == closed:
                 ns_stack.pop()
+                _drop_last(scope_kinds, "namespace")
             elif ns_stack:
                 for j in range(len(ns_stack) - 1, -1, -1):
                     if ns_stack[j] == closed:
+                        for _ in range(len(ns_stack) - j):
+                            _drop_last(scope_kinds, "namespace")
                         ns_stack = ns_stack[:j]
                         break
             continue

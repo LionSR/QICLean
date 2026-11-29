@@ -44,9 +44,9 @@ theorem rectangularKrausMap_comp
 
 /-- The rectangular Kraus map of all words of length `n` of a square Kraus
 family is the `n`-th power of its Kraus map. -/
-theorem rectangularKrausMap_evalWord_ofFn {d D : ℕ}
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
-    rectangularKrausMap (fun σ : Fin n → Fin d ↦ Kraus.evalWord K (List.ofFn σ)) =
+theorem rectangularKrausMap_evalWord_ofFn {ι : Type*} [Fintype ι] {D : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+    rectangularKrausMap (fun σ : Fin n → ι ↦ Kraus.evalWord K (List.ofFn σ)) =
       Kraus.mapLM K ^ n := by
   apply LinearMap.ext
   intro X

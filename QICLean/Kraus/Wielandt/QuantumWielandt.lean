@@ -288,13 +288,17 @@ theorem wielandtIndex_le_general [NeZero D]
   obtain ⟨w, hwpos, hwlen, hwtr⟩ := wolf_lemma_6_2 K hTP hIrr hPrim
   obtain ⟨μ, φ, hμ, hφ, heig⟩ :=
     exists_eigenvector_of_trace_ne_zero (evalWord K w) hwtr
-  let B := blockTensor K w.length
-  have hFullB : IsNormal B := hFull.blockTensor hwpos
+  -- The Fin-indexed Wielandt lemmas below number the blocked letters.
+  let B := reindexPhysical (decodeBlockEquiv r w.length) (block K w.length)
+  have hr : Set.range B = Set.range (block K w.length) :=
+    (decodeBlockEquiv r w.length).surjective.range_comp _
+  have hFullB : IsNormal B := by
+    obtain ⟨N, hN, h⟩ := hFull.block hwpos
+    exact ⟨N, hN, (wordSpan_eq_of_range_eq hr N).trans h⟩
   let i₀ : Fin (blockPhysDim r w.length) :=
     (decodeBlockEquiv r w.length).symm w.get
   have hBi : B i₀ = evalWord K w := by
-    simp only [B, i₀, blockTensor, reindexPhysical, Equiv.apply_symm_apply, block_apply,
-      List.ofFn_get]
+    simp only [B, i₀, reindexPhysical, Equiv.apply_symm_apply, block_apply, List.ofFn_get]
   have heigB : B i₀ *ᵥ φ = μ • φ := by
     rw [hBi]
     exact heig
@@ -302,8 +306,7 @@ theorem wielandtIndex_le_general [NeZero D]
     wordSpan_eq_top_of_mem_wordSpan_one_of_nonzero_eigenvalue
       B hFullB (apply_mem_wordSpan_one B i₀) hμ hφ heigB
   have hKtop : wordSpan K (D ^ 2 * w.length) = ⊤ := by
-    change wordSpan (blockTensor K w.length) (D ^ 2) = ⊤ at hBtop
-    rw [wordSpan_blockTensor] at hBtop
+    rw [wordSpan_eq_of_range_eq hr, wordSpan_block] at hBtop
     exact hBtop
   have hIndex : wielandtIndex K ≤ D ^ 2 * w.length :=
     wielandtIndex_le_of_wordSpan_eq_top_of_isTP K hTP hKtop
