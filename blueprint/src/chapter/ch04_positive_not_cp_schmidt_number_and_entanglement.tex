@@ -594,23 +594,46 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
   Local trace preservation follows by induction on $r$, since each bilateral Clifford--CNOT--$Z$-measurement layer and the final local Pauli layer are trace-preserving. For the Bell-projector identity, after the local Cliffords and bilateral CNOT fan-in transform $x$ into $z$, measuring the pivot pair in the computational basis maps $P_x$ to the sum over the two outcomes $(a, b) \in \{0, 1\}^2$ satisfying $a \oplus b = z_{\mathrm{pivot}, 2}$, each weighted by $1/2$ and leaving the updated residual Bell state on the remaining pairs. When $s \neq 0$, the pivot bit satisfies $z_{\mathrm{pivot}, 2} = s \cdot x$, so the classical feed-forward supplies $a \oplus b = s \cdot x$; when $s = 0$, the measurement outcomes instead satisfy $a \oplus b = x_{\mathrm{pivot}, 2}$ on the last pair, and the classical post-processing explicitly outputs the constant syndrome bit $0 = 0 \cdot x$ regardless of $(a, b)$. In both cases the two branches recombine with total weight $1$ and pass $s \cdot x$ to the remaining $r - 1$ rounds, and the final local Pauli layer shifts the residual Bell string by $D(\operatorname{syn}_S(x))$. For the collision bound, induct on $r$: when $x \neq y$, the nonzero difference $d = x \oplus y$ has $s \cdot d = 0$ on exactly half of all first-step check vectors $s$, and each step maps equal pairs to equal pairs, so the induction hypothesis halves the collision fraction at every round.
 \end{proof}
 
+\begin{theorem}[Finite-round LOCC realization of the $12$-element isotropic twirl]
+  \label{thm:finite_round_locc_isotropic_twirl12}
+  \lean{QuantumInfo.isotropicTwirl12_map_of_posSemidef, QuantumCircuit.exists_finiteRoundLOCC_isotropicTwirl12}
+  \uses{def:maximally_entangled}
+  \leanok
+  Let $\mathcal{T}_{12}$ be the unnormalized $12$-element finite isotropic twirl on $\C^2 \otimes \C^2$ obtained by summing $(\overline{U} \otimes U)\,\cdot\,(\overline{U} \otimes U)^\dagger$ over the $12$ products $U = T P$ of the $3$-element tetrahedral Clifford family and the $4$-element Pauli family. Then:
+  \begin{enumerate}
+    \item for every positive-semidefinite two-qubit operator $\tau$ with $\re\tr(\tau) > 0$,
+    \begin{align}
+      \mathcal{T}_{12}(\tau) & = 12\,\re\tr(\tau)\,\rho_F,
+      &
+      F & = \frac{\re\tr(\Omega_2 \tau)}{\re\tr(\tau)};
+      \notag
+    \end{align}
+    \item there exists a locally trace-preserving finite-round adaptive bipartite LOCC circuit on $\C^2 \otimes \C^2$ whose induced separable operation equals the normalized twirl $\frac{1}{12}\mathcal{T}_{12}$ on every two-qubit operator $\sigma$.
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{thm:two_qubit_bell_fraction_recurrence}
+  Because $\tau \ge 0$, both $\tr(\tau)$ and $\tr(\Omega_2 \tau)$ are nonnegative real numbers; composing the $4$-element Pauli twirl (which projects onto X-shaped matrices) with the $3$-element tetrahedral twirl yields $\mathcal{T}_{12}(\tau) = 12\,\re\tr(\tau)\,\rho_F$. A two-round adaptive finite-round LOCC circuit realizes $\frac{1}{12}\mathcal{T}_{12}$ by having Alice apply the $12$-outcome trace-preserving Kraus family $\bigl\{\frac{1}{\sqrt{12}}\overline{U}\bigr\}$ in round $1$ while Bob applies $\Id$, and communicating the outcome so Bob applies $U$ in round $2$ while Alice applies $\Id$.
+\end{proof}
+
 \begin{theorem}[Hashing distillation at rate $1/2$]
   \label{thm:hashing_distillation_rate_half}
   \lean{QuantumCircuit.isAchievableDistillationRate_half_isotropicState2, QuantumCircuit.isAchievableDistillationRate_half_of_maxEntangledOverlap_ge}
-  \uses{thm:isotropic_bell_diagonal, thm:bdsw_hashing_action_and_collision}
+  \uses{def:maximally_entangled}
   \leanok
   For every $f \in [99/100, 1]$, the asymptotic distillation rate $1/2$ is operationally achievable under finite-round adaptive LOCC ($\mathrm{LOCC}_{\mathbb{N}}$) for the two-qubit isotropic state $\rho_f$. More generally, for every two-qubit density operator $\tau$ ($\tau \ge 0$, $\tr(\tau) = 1$) whose maximally entangled overlap satisfies $\re\tr(\Omega_2 \tau) \ge 99/100$, the rate $1/2$ is operationally achievable for $\tau$ under $\mathrm{LOCC}_{\mathbb{N}}$.
 \end{theorem}
 \begin{proof}
   \leanok
-  \uses{thm:isotropic_bell_diagonal, thm:bdsw_hashing_action_and_collision, thm:operational_locc_distillability}
-  For $f \in [99/100, 1]$ and block length $n \ge 1$, write $\rho_f^{\otimes n}$ in the Bell basis by Theorem~\ref{thm:isotropic_bell_diagonal}, set $m = \lfloor n/2 \rfloor$ and $r = n - m$, and restrict to the typical Hamming ball $T_n$ of Bell strings with at most $\lfloor n/50 \rfloor$ non-trivial pairs (i.e.\ $50\,\operatorname{wt}(x) \le n$). Since the Hamming weight under i.i.d.\ weights $w_f$ has mean $n(1 - f) \le n/100$ and exact variance $n(1 - f)f$, Chebyshev's inequality bounds the atypical probability mass outside $T_n$ by $100 / n \to 0$. Weighting each string by $(1/16)^{\operatorname{wt}(x)}$ yields $|T_n|(1/16)^{\lfloor n/50 \rfloor} \le \sum_x (1/16)^{\operatorname{wt}(x)} = (1 + 3/16)^n = (19/16)^n$, so $|T_n| \le (19/16)^n \cdot 16^{\lfloor n/50 \rfloor}$ and hence $|T_n| / 2^r \le (9/10)^n \to 0$ (since $(19/16)^{50} \cdot 16 \le (9/10)^{50} \cdot 2^{25}$). Averaging the typical-set collision probability over all hashing schedules via Theorem~\ref{thm:bdsw_hashing_action_and_collision} bounds the expected decoding failure probability on $T_n$ by $|T_n| / 2^r \le (9/10)^n$, so there exists a concrete schedule and decoder whose finite-round LOCC hashing circuit achieves vanishing trace-norm error against $\Omega_2^{\otimes \lfloor n/2 \rfloor}$. For a general two-qubit density operator $\tau$ with $\re\tr(\Omega_2 \tau) = f \ge 99/100$, tensoring the finite-round LOCC $12$-element isotropic twirl independently across $n$ pairs maps $\tau^{\otimes n}$ to $\rho_f^{\otimes n}$, reducing to the isotropic case.
+  \uses{thm:isotropic_bell_diagonal, thm:bdsw_hashing_action_and_collision, thm:finite_round_locc_isotropic_twirl12}
+  For $f \in [99/100, 1]$ and block length $n \ge 1$, write $\rho_f^{\otimes n}$ in the Bell basis by Theorem~\ref{thm:isotropic_bell_diagonal}, set $m = \lfloor n/2 \rfloor$ and $r = n - m$, and restrict to the typical Hamming ball $T_n$ of Bell strings with at most $\lfloor n/50 \rfloor$ non-trivial pairs (i.e.\ $50\,\operatorname{wt}(x) \le n$). Since the Hamming weight under i.i.d.\ weights $w_f$ has mean $n(1 - f) \le n/100$ and exact variance $n(1 - f)f$, Chebyshev's inequality bounds the atypical probability mass outside $T_n$ by $100 / n \to 0$. Weighting each string by $(1/16)^{\operatorname{wt}(x)}$ yields $|T_n|(1/16)^{\lfloor n/50 \rfloor} \le \sum_x (1/16)^{\operatorname{wt}(x)} = (1 + 3/16)^n = (19/16)^n$, so $|T_n| \le (19/16)^n \cdot 16^{\lfloor n/50 \rfloor}$ and hence $|T_n| / 2^r \le (9/10)^n \to 0$ (since $(19/16)^{50} \cdot 16 \le (9/10)^{50} \cdot 2^{25}$). Averaging the typical-set collision probability over all hashing schedules via Theorem~\ref{thm:bdsw_hashing_action_and_collision} bounds the expected decoding failure probability on $T_n$ by $|T_n| / 2^r \le (9/10)^n$, so there exists a concrete schedule and decoder whose finite-round LOCC hashing circuit achieves vanishing trace-norm error against $\Omega_2^{\otimes \lfloor n/2 \rfloor}$. For a general two-qubit density operator $\tau$ with $\re\tr(\Omega_2 \tau) = f \ge 99/100$, tensoring the finite-round LOCC $12$-element isotropic twirl of Theorem~\ref{thm:finite_round_locc_isotropic_twirl12} independently across $n$ pairs maps $\tau^{\otimes n}$ to $\rho_f^{\otimes n}$, reducing to the isotropic case.
 \end{proof}
 
 \begin{theorem}[Positive-rate distillability equivalence across protocol classes]
   \label{thm:positive_rate_distillability_equivalence}
   \lean{QuantumCircuit.distillableEntanglement_pos_isBipartiteFiniteRoundLOCC_of_isFiniteCopyDistillable, QuantumCircuit.distillableEntanglement_pos_iff_isFiniteCopyDistillable_of_sandwiched, QuantumCircuit.distillableEntanglement_pos_iff_isOperationallyDistillable_of_sandwiched}
-  \uses{def:finite_copy_distillability, thm:operational_locc_distillability, thm:distillable_entanglement_pos_iff, thm:hashing_distillation_rate_half}
+  \uses{def:finite_copy_distillability, thm:operational_locc_distillability}
   \leanok
   Let $A, B$ be finite index sets, let $\rho \in \C^{(A \times B) \times (A \times B)}$ be a density operator ($\rho \ge 0$, $\tr(\rho) = 1$), and let $\mathcal{P}$ be any bipartite protocol class satisfying $\mathrm{LOCC}_{\mathbb{N}} \subseteq \mathcal{P} \subseteq \overline{\mathrm{SEP}}$. Then:
   \begin{enumerate}
@@ -628,7 +651,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{theorem}[Unconditional Shor--Smolin--Terhal nonadditivity]
   \label{thm:sst_nonadditivity}
   \lean{QuantumCircuit.exists_ppt_entangled_distillableEntanglement_superadditive_of_npt_undistillable}
-  \uses{thm:klc_witness_superactivation, thm:positive_rate_distillability_equivalence, thm:distillable_entanglement_zero_ppt}
+  \uses{def:finite_copy_distillability, def:is_ppt}
   \leanok
   Let $d_A, d_B, N \in \N$ with $N > 0$, and let $\rho$ be a density operator ($\rho \ge 0$, $\tr(\rho) = 1$) on $\C^{d_A} \otimes \C^{d_B}$ that is NPT and finite-copy undistillable. Then there exist $d_C, d_D \in \N$ and a PPT entangled density operator $\sigma$ on $\C^{d_C} \otimes \C^{d_D}$ ($\sigma \ge 0$, $\tr(\sigma) = 1$, $\sigma^{T_1} \ge 0$, $\sigma$ not separable) such that for every bipartite protocol class $\mathcal{P}$ with $\mathrm{LOCC}_{\mathbb{N}} \subseteq \mathcal{P} \subseteq \overline{\mathrm{SEP}}$,
   \begin{align}
@@ -650,7 +673,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{theorem}[Unconditional Shor--Smolin--Terhal nonconvexity]
   \label{thm:sst_nonconvexity}
   \lean{QuantumCircuit.exists_sameSpace_distillableEntanglement_nonconvex_of_npt_undistillable}
-  \uses{thm:klc_witness_superactivation, thm:positive_rate_distillability_equivalence, thm:distillable_entanglement_zero_ppt, thm:flagged_half_two_copies_extract}
+  \uses{def:finite_copy_distillability, def:is_ppt}
   \leanok
   Let $d_A, d_B \in \N$, and let $\rho$ be a density operator ($\rho \ge 0$, $\tr(\rho) = 1$) on $\C^{d_A} \otimes \C^{d_B}$ that is NPT and finite-copy undistillable. Then there exist $d_1, d_2 \in \N$ and two density operators $\rho_1, \rho_2$ on the same bipartite space $\C^{d_1} \otimes \C^{d_2}$---with $\rho_1$ NPT and finite-copy undistillable, $\rho_2$ PPT and entangled, and $\frac{1}{2}\rho_1 + \frac{1}{2}\rho_2$ a density operator---such that for every bipartite protocol class $\mathcal{P}$ with $\mathrm{LOCC}_{\mathbb{N}} \subseteq \mathcal{P} \subseteq \overline{\mathrm{SEP}}$,
   \begin{align}
