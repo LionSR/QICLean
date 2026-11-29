@@ -7,6 +7,7 @@ import Mathlib.Analysis.MeanInequalities
 import Mathlib.Order.Interval.Finset.Fin
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import Mathlib.Analysis.Matrix.PosDef
+import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Spectral.Eigenvalue.TailTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Entropy.Renyi.Defs
@@ -371,6 +372,32 @@ theorem PosSemidef.renyiEntropy_add_log_error_le_log_rank_of_rectangularTraceNor
   simpa only [renyiEntropy, ite_eq_right (show α ≠ 0 by linarith),
     ite_eq_right (ne_of_gt hα), ← IsHermitian.cfc_eq, cfc_submatrix_equiv hρ.isHermitian _ e,
     trace_submatrix_equiv] using hb
+
+/-- Verstraete–Cirac, arXiv:cond-mat/0505140v6, Lemma 2, in terms of the Rényi entropy and the
+Ky Fan tail of a density matrix. -/
+theorem one_sub_kyFanNorm_le_of_renyiEntropy_le
+    {ι : Type*} [Fintype ι] [DecidableEq ι] {ρ : Matrix ι ι ℂ}
+    (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) {a T : ℝ} {D : ℕ}
+    (ha : 0 < a) (ha1 : a < 1) (hD : 0 < D) (hT : 0 < T)
+    (hS : renyiEntropy ρ hρ.isHermitian a ≤
+      Real.log ((D : ℝ) / (1 - a)) + a / (1 - a) * Real.log T) :
+    1 - hρ.isHermitian.kyFanNorm D ≤ T := by
+  have heq : (∑ i ∈ Finset.univ.filter
+      (fun i : Fin (Fintype.card ι) ↦ D ≤ i.val), hρ.isHermitian.eigenvalues₀ i) =
+      1 - hρ.isHermitian.kyFanNorm D := by
+    simpa [htr] using hρ.isHermitian.sum_eigenvalues₀_filter_le D
+  rw [← heq]
+  by_cases ht : 0 < ∑ i ∈ Finset.univ.filter
+      (fun i : Fin (Fintype.card ι) ↦ D ≤ i.val), hρ.isHermitian.eigenvalues₀ i
+  · apply (Real.log_le_log_iff ht hT).mp
+    have hb : 0 < 1 - a := sub_pos.mpr ha1
+    have hbound := hρ.log_eigenvalue_tail_le hD ha ha1 ht
+    simp only [renyiEntropy, ha.ne', ha1.ne, ↓reduceIte, inv_mul_eq_div] at hS
+    calc
+      _ ≤ (1 - a) / a * (a / (1 - a) * Real.log T) := hbound.trans
+        (mul_le_mul_of_nonneg_left (by linarith) (div_nonneg hb.le ha.le))
+      _ = _ := by field_simp
+  · exact (le_of_not_gt ht).trans hT.le
 
 end Matrix
 

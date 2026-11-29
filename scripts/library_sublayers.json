@@ -251,6 +251,9 @@
       ],
       "Gluing": [
         "ChoiTypeMap"
+      ],
+      "BoundarySDP": [
+        "Gluing"
       ]
     },
     "QICLean.Kraus": {

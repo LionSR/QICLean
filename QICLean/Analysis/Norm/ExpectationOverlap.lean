@@ -52,3 +52,37 @@ lemma norm_inner_mul_norm_sub_le {E : Type*} [NormedAddCommGroup E]
     _ = ‖T φ - a • φ‖ + ‖T ψ - b • ψ‖ := by rw [hφ, hψ]; ring
 
 end LinearMap.IsSymmetric
+
+/-- **Overlap under a perturbation.** Let `Γ` be a unit vector and `x` a vector with
+`‖x‖ ≥ c > 0` and `|⟨Γ, x⟩| ≥ (1 - ε) ‖x‖`, `ε ≥ 0`. If `‖y - x‖ ≤ η`, then
+`|⟨Γ, y⟩| ≥ (1 - ε - 2 η / c) ‖y‖`. This is the perturbation step in Landau, Vazirani and Vidick,
+arXiv:1307.5143v1, `algo53.tex`, Claim `c:errorreduction`, line 589. -/
+theorem mul_norm_le_norm_inner_of_norm_sub_le {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] {Γ x y : E} {ε η c : ℝ} (hΓ : ‖Γ‖ = 1) (hε : 0 ≤ ε) (hη : 0 ≤ η)
+    (hc : 0 < c) (hcx : c ≤ ‖x‖) (hx : (1 - ε) * ‖x‖ ≤ ‖⟪Γ, x⟫_ℂ‖) (hxy : ‖y - x‖ ≤ η) :
+    (1 - ε - 2 * η / c) * ‖y‖ ≤ ‖⟪Γ, y⟫_ℂ‖ := by
+  have hin : ‖⟪Γ, x⟫_ℂ‖ - η ≤ ‖⟪Γ, y⟫_ℂ‖ := by
+    have h1 : ‖⟪Γ, y - x⟫_ℂ‖ ≤ η := by
+      refine (norm_inner_le_norm (𝕜 := ℂ) Γ (y - x)).trans ?_
+      rw [hΓ, one_mul]
+      exact hxy
+    have h2 : ⟪Γ, x⟫_ℂ = ⟪Γ, y⟫_ℂ - ⟪Γ, y - x⟫_ℂ := by
+      rw [inner_sub_right]
+      ring
+    have h3 := norm_sub_le ⟪Γ, y⟫_ℂ ⟪Γ, y - x⟫_ℂ
+    rw [← h2] at h3
+    linarith
+  have hy : ‖y‖ ≤ ‖x‖ + η := by
+    have e : x + (y - x) = y := by abel
+    have h := norm_add_le x (y - x)
+    rw [e] at h
+    linarith
+  rcases le_or_gt (1 - ε - 2 * η / c) 0 with ht | ht
+  · have h0 := mul_le_mul_of_nonneg_right ht (norm_nonneg y)
+    rw [zero_mul] at h0
+    exact h0.trans (norm_nonneg _)
+  · have hq : 2 * η ≤ 2 * η / c * ‖x‖ := by
+      rw [div_mul_eq_mul_div, le_div_iff₀ hc]
+      nlinarith [mul_le_mul_of_nonneg_left hcx hη]
+    have hq2 : 0 ≤ 2 * η / c * η := by positivity
+    nlinarith [mul_le_mul_of_nonneg_left hy ht.le, mul_nonneg hε hη]

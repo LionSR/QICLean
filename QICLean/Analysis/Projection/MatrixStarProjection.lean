@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Algebra.Star.StarProjection
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
@@ -84,5 +85,54 @@ theorem isSymmetricProjection_toEuclideanLin_iff {A : Matrix n n 𝕜} :
   rw [← LinearMap.isStarProjection_iff_isSymmetricProjection]
   exact LinearMap.isStarProjection_toContinuousLinearMap_iff.symm.trans
     isStarProjection_toEuclideanCLM_iff
+
+/-- The rank-one outer product of a unit vector is a star projection. -/
+theorem isStarProjection_vecMulVec_of_norm_eq_one {m : Type*} [Fintype m]
+    {Ω : EuclideanSpace ℂ m} (hΩ : ‖Ω‖ = 1) :
+    IsStarProjection (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) := by
+  have hdot : WithLp.ofLp Ω ⬝ᵥ star (WithLp.ofLp Ω) = 1 := by
+    have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) Ω
+    rw [hΩ, EuclideanSpace.inner_eq_star_dotProduct] at h
+    simpa [dotProduct_comm] using h
+  refine ⟨?_, ?_⟩
+  · rw [IsIdempotentElem, vecMulVec_mul_vecMulVec, dotProduct_comm (star _), hdot, one_smul]
+  · rw [IsSelfAdjoint, star_eq_conjTranspose, conjTranspose_vecMulVec, star_star]
+
+/-- Reindexing the projection matrix of a subspace transports its range by the corresponding
+coordinate isometry. -/
+theorem range_reindex_projectionMatrix {σ β : Type*} [Fintype σ] [DecidableEq σ]
+    [Fintype β] [DecidableEq β] (e : β ≃ σ) (W : Submodule ℂ (EuclideanSpace ℂ σ)) :
+    LinearMap.range (toEuclideanLin
+      (((toEuclideanCLM (n := σ) (𝕜 := ℂ)).symm W.starProjection).reindex
+        e.symm e.symm)) =
+      W.map (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).symm.toLinearMap := by
+  let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e
+  let P : Matrix σ σ ℂ := (toEuclideanCLM (n := σ) (𝕜 := ℂ)).symm W.starProjection
+  have hlin : toEuclideanLin (P.reindex e.symm e.symm) =
+      U.symm.toLinearMap.comp ((toEuclideanLin P).comp U.toLinearMap) := by
+    ext x b
+    show (toEuclideanLin (P.reindex e.symm e.symm) x) b = U.symm (toEuclideanLin P (U x)) b
+    simp only [U, LinearIsometryEquiv.piLpCongrLeft_symm, LinearIsometryEquiv.piLpCongrLeft_apply,
+      toEuclideanLin, toLpLin_apply, WithLp.ofLp_toLp, reindex_apply, submatrix_apply,
+      Equiv.symm_symm, mulVec, dotProduct, Function.comp_apply]
+    exact (Finset.sum_congr rfl fun b' _ => by simp).trans
+      (Equiv.sum_comp e fun s => P (e b) s * x.ofLp (e.symm s))
+  have hP : toEuclideanLin P = W.starProjection.toLinearMap := by
+    change ((toEuclideanCLM (n := σ) (𝕜 := ℂ)) P).toLinearMap = W.starProjection.toLinearMap
+    simp [P]
+  rw [hlin, hP, LinearMap.range_comp, LinearMap.range_comp,
+    LinearEquiv.range U.toLinearEquiv, Submodule.map_top, Submodule.range_starProjection]
+
+/-- Reindexing the projection matrix of a subspace preserves its matrix rank, which equals the
+dimension of the subspace. -/
+theorem rank_reindex_projectionMatrix {σ β : Type*} [Fintype σ] [DecidableEq σ]
+    [Fintype β] (e : β ≃ σ) (W : Submodule ℂ (EuclideanSpace ℂ σ)) :
+    (((toEuclideanCLM (n := σ) (𝕜 := ℂ)).symm W.starProjection).reindex
+      e.symm e.symm).rank = Module.finrank ℂ W := by
+  classical
+  rw [Matrix.rank_eq_finrank_range_toLin _
+      (EuclideanSpace.basisFun β ℂ).toBasis (EuclideanSpace.basisFun β ℂ).toBasis,
+    ← Matrix.toEuclideanLin_eq_toLin_orthonormal, range_reindex_projectionMatrix e W,
+    (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).symm.toLinearEquiv.finrank_map_eq]
 
 end Matrix

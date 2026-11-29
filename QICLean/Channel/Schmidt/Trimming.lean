@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Analysis.Isometry.IsometricDomainExtension
 
 /-!
 # Trimming a bipartite vector to its leading Schmidt terms
@@ -770,6 +771,50 @@ theorem leftMarginal_leftApply {m n : Type*} [Fintype m] [Fintype n]
   classical
   simp only [leftMarginal, schmidtCoeffMatrix_ofLp_leftApply, conjTranspose_mul,
     Matrix.mul_assoc]
+
+open scoped InnerProductSpace Kronecker in
+/-- Applying a column isometry on the second tensor factor preserves the Euclidean norm. -/
+theorem norm_rightApply_eq_of_isometry
+    {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ] [DecidableEq β]
+    (W : Matrix γ β ℂ) (hW : Wᴴ * W = 1) (u : EuclideanSpace ℂ (α × β)) :
+    ‖rightApply W u‖ = ‖u‖ := by
+  classical
+  let J := (1 : Matrix α α ℂ) ⊗ₖ W
+  have hJ : Jᴴ * J = 1 := by
+    simp only [J, conjTranspose_kronecker, conjTranspose_one,
+      ← mul_kronecker_mul, Matrix.one_mul, hW, one_kronecker_one]
+  have h : rightApply W u = WithLp.toLp 2 (J *ᵥ WithLp.ofLp u) := by
+    ext ⟨x, a⟩
+    exact (congrFun (congrFun
+      (schmidtCoeffMatrix_one_kronecker_mulVec W (WithLp.ofLp u)) x) a).symm
+  rw [h]
+  exact norm_toLp_mulVec_of_isometry J hJ u
+
+open scoped InnerProductSpace Kronecker Matrix.Norms.L2Operator in
+/-- Applying the conjugate transpose of a column isometry on the second tensor factor does not
+increase the Euclidean norm. -/
+theorem norm_rightApply_conjTranspose_le_of_isometry
+    {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ] [DecidableEq β]
+    (W : Matrix γ β ℂ) (hW : Wᴴ * W = 1) (v : EuclideanSpace ℂ (α × γ)) :
+    ‖rightApply Wᴴ v‖ ≤ ‖v‖ := by
+  classical
+  let J := (1 : Matrix α α ℂ) ⊗ₖ W
+  have hJ : Jᴴ * J = 1 := by
+    simp only [J, conjTranspose_kronecker, conjTranspose_one,
+      ← mul_kronecker_mul, Matrix.one_mul, hW, one_kronecker_one]
+  have hJhn : ‖Jᴴ‖ ≤ 1 := by
+    simpa only [l2_opNorm_conjTranspose] using l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hJ
+  have h : rightApply Wᴴ v = WithLp.toLp 2 (Jᴴ *ᵥ WithLp.ofLp v) := by
+    have hJh : Jᴴ = (1 : Matrix α α ℂ) ⊗ₖ Wᴴ := by
+      simp only [J, conjTranspose_kronecker, conjTranspose_one]
+    rw [hJh]
+    ext ⟨x, a⟩
+    exact (congrFun (congrFun
+      (schmidtCoeffMatrix_one_kronecker_mulVec Wᴴ (WithLp.ofLp v)) x) a).symm
+  rw [h]
+  calc ‖WithLp.toLp 2 (Jᴴ *ᵥ WithLp.ofLp v)‖ ≤ ‖Jᴴ‖ * ‖v‖ := l2_opNorm_mulVec Jᴴ v
+    _ ≤ 1 * ‖v‖ := mul_le_mul_of_nonneg_right hJhn (norm_nonneg v)
+    _ = ‖v‖ := one_mul _
 
 end Matrix
 

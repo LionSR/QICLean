@@ -15,6 +15,7 @@ import QICLean.Spectral.LowEnergy.Coordinates
 import QICLean.Spectral.LowEnergy.DominantEigenvector
 import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
 import QICLean.Spectral.LowEnergy.HierarchicalProjection
+import QICLean.Spectral.LowEnergy.HierarchyEnergy
 import QICLean.Spectral.LowEnergy.HierarchyLevels
 import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
 import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness

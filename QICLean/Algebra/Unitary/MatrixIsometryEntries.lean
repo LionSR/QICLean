@@ -51,6 +51,40 @@ theorem sum_mul_star_eq_ite_of_conjTranspose_mul_eq_one
   simpa only [mul_comm, eq_comm] using
     sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one V hV j i
 
+/-- Every entry of a rectangular isometry has modulus at most one. -/
+theorem norm_apply_le_one_of_conjTranspose_mul_self_eq_one
+    (Z : Matrix m n ℂ) (hZ : Zᴴ * Z = 1) (i : m) (j : n) :
+    ‖Z i j‖ ≤ 1 := by
+  have hcol := sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one Z hZ j j
+  have hsum : ∑ k, ‖Z k j‖ ^ 2 = 1 := by
+    simp_rw [← Complex.normSq_eq_norm_sq]
+    have hre := congrArg Complex.reAddGroupHom hcol
+    simpa only [ite_true, map_sum, Complex.coe_reAddGroupHom, Complex.star_def,
+      Complex.mul_re, Complex.conj_re, Complex.conj_im, neg_mul, sub_neg_eq_add,
+      Complex.one_re, Complex.normSq_apply] using hre
+  have hentry : ‖Z i j‖ ^ 2 ≤ ∑ k, ‖Z k j‖ ^ 2 :=
+    Finset.single_le_sum (f := fun k ↦ ‖Z k j‖ ^ 2) (fun _ _ ↦ sq_nonneg _)
+      (Finset.mem_univ i)
+  rw [hsum] at hentry
+  exact (abs_of_nonneg (norm_nonneg (Z i j))) ▸ (sq_le_one_iff_abs_le_one _).mp hentry
+
+/-- Every entry of a family of rectangular matrices whose stacked columns are
+orthonormal has modulus at most one. -/
+theorem norm_apply_le_one_of_sum_conjTranspose_mul_eq_one
+    {d : Type*} [Fintype d]
+    (A : d → Matrix m n ℂ) (hA : ∑ i, (A i)ᴴ * A i = 1)
+    (i : d) (a : m) (c : n) :
+    ‖A i a c‖ ≤ 1 := by
+  let Z : Matrix (d × m) n ℂ := fun ia c ↦ A ia.1 ia.2 c
+  have hZ : Zᴴ * Z = 1 := by
+    ext c c'
+    have hentry := congrArg (fun M : Matrix n n ℂ ↦ M c c') hA
+    simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
+      Matrix.one_apply] at hentry ⊢
+    rw [Fintype.sum_prod_type]
+    exact hentry
+  exact norm_apply_le_one_of_conjTranspose_mul_self_eq_one Z hZ (i, a) c
+
 end Columns
 
 section Rows

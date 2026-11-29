@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
@@ -23,7 +24,7 @@ approximation of gapped square-grid ground states*, Theorem 5.2,
 No OpenAI Lean code is copied or adapted.
 -/
 
-open scoped Matrix Matrix.Norms.L2Operator Kronecker
+open scoped Matrix Matrix.Norms.L2Operator Kronecker ComplexOrder
 
 noncomputable section
 
@@ -231,5 +232,152 @@ theorem norm_trace_mul_le_l2_opNorm_mul_rectangularTraceNorm (Y K : Matrix n n �
   rw [conjTranspose_conjTranspose, rectangularTraceNorm_conjTranspose, Matrix.mul_smul,
     trace_smul, norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpos] at h
   rwa [inv_mul_le_iff₀ hpos] at h
+
+/-- The Hermitian part of a square complex matrix, on an arbitrary finite coordinate type. -/
+def matrixHermitianPart {k : Type*} [Fintype k] (A : Matrix k k ℂ) : Matrix k k ℂ :=
+  (1 / 2 : ℂ) • (A + Aᴴ)
+
+/-- The Hermitian part is Hermitian. -/
+theorem matrixHermitianPart_isHermitian {k : Type*} [Fintype k]
+    (A : Matrix k k ℂ) : (matrixHermitianPart A).IsHermitian := by
+  classical
+  simp [matrixHermitianPart, Matrix.IsHermitian, Matrix.conjTranspose_add,
+    Matrix.conjTranspose_smul, add_comm]
+
+/-- Taking the Hermitian part does not increase the rectangular trace norm. -/
+theorem rectangularTraceNorm_matrixHermitianPart_le (A : Matrix n n ℂ) :
+    rectangularTraceNorm (matrixHermitianPart A) ≤ rectangularTraceNorm A := by
+  rw [matrixHermitianPart, rectangularTraceNorm_smul]
+  have htri := rectangularTraceNorm_add_le A Aᴴ
+  rw [rectangularTraceNorm_conjTranspose] at htri
+  norm_num
+  linarith only [htri]
+
+/-- Relative to a Hermitian target, replacing an arbitrary matrix by its Hermitian part
+does not increase trace-norm distance. -/
+theorem rectangularTraceNorm_sub_matrixHermitianPart_le (Y X : Matrix n n ℂ) (hY : Y.IsHermitian) :
+    rectangularTraceNorm (Y - matrixHermitianPart X) ≤ rectangularTraceNorm (Y - X) := by
+  have heq : Y - matrixHermitianPart X = matrixHermitianPart (Y - X) := by
+    simp only [matrixHermitianPart, Matrix.conjTranspose_sub, hY.eq]
+    module
+  rw [heq]
+  exact rectangularTraceNorm_matrixHermitianPart_le (Y - X)
+
+open scoped MatrixOrder in
+/-- For a positive semidefinite matrix, the rectangular trace norm is its real trace. -/
+theorem rectangularTraceNorm_eq_re_trace_of_posSemidef {A : Matrix n n ℂ} (hA : A.PosSemidef) :
+    rectangularTraceNorm A = A.trace.re := by
+  classical
+  rw [Matrix.rectangularTraceNorm_eq_re_trace_abs, CFC.abs_of_nonneg _ hA.nonneg]
+
+/-- Total trace normalization of a positive matrix changes it in trace norm by exactly its
+trace defect. -/
+theorem rectangularTraceNorm_normalizePosSemidef_sub (x₀ : n)
+    {A : Matrix n n ℂ} (hA : A.PosSemidef) :
+    rectangularTraceNorm (Matrix.normalizePosSemidef x₀ A - A) = |1 - A.trace.re| := by
+  classical
+  let A₀ := Matrix.normalizePosSemidef x₀ A
+  have hscale : (A.trace.re : ℂ) • A₀ = A := by
+    simpa only [A₀] using Matrix.trace_re_smul_normalizePosSemidef x₀ hA
+  have hA₀psd : A₀.PosSemidef := Matrix.normalizePosSemidef_posSemidef x₀ hA
+  have hA₀trace : A₀.trace = 1 := Matrix.normalizePosSemidef_trace x₀ hA
+  have heq : A₀ - A = ((1 - A.trace.re : ℝ) : ℂ) • A₀ := by
+    calc
+      A₀ - A = A₀ - (A.trace.re : ℂ) • A₀ :=
+        congrArg (fun B : Matrix n n ℂ ↦ A₀ - B) hscale.symm
+      _ = ((1 - A.trace.re : ℝ) : ℂ) • A₀ := by
+        ext i j
+        simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Complex.ofReal_sub,
+          Complex.ofReal_one]
+        ring
+  rw [heq, Matrix.rectangularTraceNorm_smul, Complex.norm_real, Real.norm_eq_abs,
+    rectangularTraceNorm_eq_re_trace_of_posSemidef hA₀psd, hA₀trace, Complex.one_re, mul_one]
+
+/-- Trace-norm accuracy of a compressed density controls both its normalization error and
+the error in every linear energy objective. -/
+theorem compressedDensity_trace_energy_perturbation (τ σ K : Matrix n n ℂ) (ε : ℝ)
+    (hε : Matrix.rectangularTraceNorm (σ - τ) ≤ ε) :
+    ‖σ.trace - τ.trace‖ ≤ ε ∧
+      |(σ * K).trace.re - (τ * K).trace.re| ≤ ‖K‖ * ε := by
+  have htrace := Matrix.norm_trace_mul_le_l2_opNorm_mul_rectangularTraceNorm
+    (σ - τ) (1 : Matrix n n ℂ)
+  rw [Matrix.mul_one, Matrix.trace_sub] at htrace
+  have hone : ‖(1 : Matrix n n ℂ)‖ ≤ 1 := (IsStarProjection.one _).norm_le
+  have htrace' : ‖σ.trace - τ.trace‖ ≤ ε :=
+    htrace.trans ((mul_le_mul hone hε (Matrix.rectangularTraceNorm_nonneg _) (by norm_num)).trans
+      (one_mul ε).le)
+  refine ⟨htrace', ?_⟩
+  have henergy := Matrix.norm_trace_mul_le_l2_opNorm_mul_rectangularTraceNorm (σ - τ) K
+  have heq : ((σ - τ) * K).trace = (σ * K).trace - (τ * K).trace := by
+    rw [Matrix.sub_mul, Matrix.trace_sub]
+  rw [heq] at henergy
+  calc
+    |(σ * K).trace.re - (τ * K).trace.re| = |((σ * K).trace - (τ * K).trace).re| := by
+      rw [Complex.sub_re]
+    _ ≤ ‖(σ * K).trace - (τ * K).trace‖ := Complex.abs_re_le_norm _
+    _ ≤ ‖K‖ * Matrix.rectangularTraceNorm (σ - τ) := henergy
+    _ ≤ ‖K‖ * ε := mul_le_mul_of_nonneg_left hε (norm_nonneg K)
+
+/-- A positive approximate solution can be repaired to an exact density at trace-norm cost
+at most twice its error from any trace-one target. -/
+theorem exists_normalizedPositiveMatrix_close_of_close (x₀ : n) (τ σ : Matrix n n ℂ) (ε : ℝ)
+    (hτtrace : τ.trace = 1) (hσpsd : σ.PosSemidef)
+    (hclose : rectangularTraceNorm (σ - τ) ≤ ε) :
+    ∃ σ₀ : Matrix n n ℂ, σ₀.PosSemidef ∧ σ₀.trace = 1 ∧
+      rectangularTraceNorm (σ₀ - τ) ≤ 2 * ε := by
+  let σ₀ := Matrix.normalizePosSemidef x₀ σ
+  have htrace := (compressedDensity_trace_energy_perturbation τ σ 0 ε hclose).1
+  have hdefect : |1 - σ.trace.re| ≤ ε := by
+    calc
+      |1 - σ.trace.re| = |(σ.trace - τ.trace).re| := by
+        rw [hτtrace, Complex.sub_re, Complex.one_re, abs_sub_comm]
+      _ ≤ ‖σ.trace - τ.trace‖ := Complex.abs_re_le_norm _
+      _ ≤ ε := htrace
+  have hnorm : rectangularTraceNorm (σ₀ - σ) = |1 - σ.trace.re| :=
+    rectangularTraceNorm_normalizePosSemidef_sub x₀ hσpsd
+  refine ⟨σ₀, Matrix.normalizePosSemidef_posSemidef x₀ hσpsd,
+    Matrix.normalizePosSemidef_trace x₀ hσpsd, ?_⟩
+  have heq : σ₀ - τ = (σ₀ - σ) + (σ - τ) := by abel
+  rw [heq]
+  exact (Matrix.rectangularTraceNorm_add_le _ _).trans (by linarith)
+
+open scoped MatrixOrder in
+/-- The trace norm of a Hermitian matrix is the sum of the traces of its positive and
+negative spectral parts. -/
+theorem IsHermitian.rectangularTraceNorm_eq_re_trace_posPart_add_negPart
+    {H : Matrix n n ℂ} (hH : H.IsHermitian) :
+    rectangularTraceNorm H = ((H⁺).trace).re + ((H⁻).trace).re := by
+  rw [rectangularTraceNorm_eq_re_trace_abs,
+    ← CFC.posPart_add_negPart H (isSelfAdjoint_iff.mpr hH), trace_add,
+    Complex.add_re]
+
+open scoped MatrixOrder in
+/-- A Hermitian trace-norm bound is equivalent to a semidefinite decomposition into positive
+and negative matrix variables. Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation
+`eq:conv`, `algo53.tex`, lines 472–476. -/
+theorem hermitian_rectangularTraceNorm_le_iff_exists_posSemidef_sub
+    {H : Matrix n n ℂ} (hH : H.IsHermitian) (η : ℝ) :
+    rectangularTraceNorm H ≤ η ↔
+      ∃ P N : Matrix n n ℂ,
+        P.PosSemidef ∧ N.PosSemidef ∧ H = P - N ∧ P.trace.re + N.trace.re ≤ η := by
+  constructor
+  · intro hnorm
+    refine ⟨H⁺, H⁻, Matrix.nonneg_iff_posSemidef.mp (CFC.posPart_nonneg H),
+      Matrix.nonneg_iff_posSemidef.mp (CFC.negPart_nonneg H), ?_, ?_⟩
+    · exact (CFC.posPart_sub_negPart H (isSelfAdjoint_iff.mpr hH)).symm
+    · rwa [← hH.rectangularTraceNorm_eq_re_trace_posPart_add_negPart]
+  · rintro ⟨P, N, hP, hN, rfl, htrace⟩
+    calc
+      rectangularTraceNorm (P - N) ≤
+          rectangularTraceNorm P + rectangularTraceNorm (-N) := by
+        simpa only [sub_eq_add_neg] using rectangularTraceNorm_add_le P (-N)
+      _ = P.trace.re + N.trace.re := by
+        rw [show -N = (-1 : ℂ) • N by module, rectangularTraceNorm_smul,
+          rectangularTraceNorm_eq_re_trace_abs,
+          CFC.abs_of_nonneg _ hP.nonneg,
+          rectangularTraceNorm_eq_re_trace_abs,
+          CFC.abs_of_nonneg _ hN.nonneg]
+        norm_num
+      _ ≤ η := htrace
 
 end Matrix

@@ -634,3 +634,57 @@ theorem spectralSpanLE_eigenvectorBasis_eq {M : Matrix n n ℂ} (hM : M.IsHermit
 end Matrix.IsHermitian
 
 end OrderedSpectralSpan
+
+section EnergyMinimizer
+
+open scoped InnerProductSpace
+
+namespace Matrix
+
+/-- A unit vector of least energy in a nonzero finite-dimensional subspace exists.
+Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, lines 672–677. -/
+theorem exists_energy_minimizer {n : Type*} [Fintype n] [DecidableEq n]
+    (H : Matrix n n ℂ) (U : Submodule ℂ (EuclideanSpace ℂ n)) (hU : U ≠ ⊥) :
+    ∃ v ∈ U, ‖v‖ = 1 ∧ ∀ w ∈ U, ‖w‖ = 1 →
+      (⟪v, toEuclideanLin H v⟫_ℂ).re ≤ (⟪w, toEuclideanLin H w⟫_ℂ).re := by
+  obtain ⟨x, hxU, hx0⟩ := (Submodule.ne_bot_iff U).mp hU
+  have hK : IsCompact ((U : Set (EuclideanSpace ℂ n)) ∩ Metric.sphere 0 1) :=
+    (isCompact_sphere (0 : EuclideanSpace ℂ n) 1).inter_left U.closed_of_finiteDimensional
+  have hne : ((U : Set (EuclideanSpace ℂ n)) ∩ Metric.sphere 0 1).Nonempty :=
+    ⟨((‖x‖⁻¹ : ℝ) : ℂ) • x, U.smul_mem _ hxU, by
+      rw [mem_sphere_zero_iff_norm, norm_smul, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (inv_nonneg.mpr (norm_nonneg x)),
+        inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx0)]⟩
+  have hcont : Continuous fun w : EuclideanSpace ℂ n ↦ (⟪w, toEuclideanLin H w⟫_ℂ).re :=
+    Complex.continuous_re.comp
+      (continuous_id.inner (LinearMap.continuous_of_finiteDimensional (toEuclideanLin H)))
+  obtain ⟨v, ⟨hvU, hv1⟩, hmin⟩ := hK.exists_isMinOn hne hcont.continuousOn
+  exact ⟨v, hvU, mem_sphere_zero_iff_norm.mp hv1,
+    fun w hwU hw1 ↦ hmin ⟨hwU, mem_sphere_zero_iff_norm.mpr hw1⟩⟩
+
+open Classical in
+/-- A chosen unit vector of least energy in the span of a finite family `S`, and `0` when the
+span is trivial. Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, lines 672–677. -/
+noncomputable def energyMinimizer {n : Type*} [Fintype n] [DecidableEq n]
+    (H : Matrix n n ℂ) (S : Finset (EuclideanSpace ℂ n)) : EuclideanSpace ℂ n :=
+  if hU : Submodule.span ℂ (S : Set (EuclideanSpace ℂ n)) ≠ ⊥ then
+    Classical.choose (exists_energy_minimizer H _ hU)
+  else 0
+
+/-- When the span of `S` is nonzero, `energyMinimizer H S` is a unit vector of the span of least
+energy among the unit vectors of the span. Landau, Vazirani and Vidick, arXiv:1307.5143v1,
+`algo53.tex`, lines 672–677. -/
+theorem energyMinimizer_spec {n : Type*} [Fintype n] [DecidableEq n]
+    (H : Matrix n n ℂ) (S : Finset (EuclideanSpace ℂ n))
+    (hU : Submodule.span ℂ (S : Set (EuclideanSpace ℂ n)) ≠ ⊥) :
+    energyMinimizer H S ∈ Submodule.span ℂ (S : Set (EuclideanSpace ℂ n)) ∧
+      ‖energyMinimizer H S‖ = 1 ∧
+      ∀ w ∈ Submodule.span ℂ (S : Set (EuclideanSpace ℂ n)), ‖w‖ = 1 →
+        (⟪energyMinimizer H S, toEuclideanLin H (energyMinimizer H S)⟫_ℂ).re ≤
+          (⟪w, toEuclideanLin H w⟫_ℂ).re := by
+  simp only [energyMinimizer, ne_eq, hU, not_false_eq_true, ↓reduceDIte]
+  exact Classical.choose_spec (exists_energy_minimizer H _ hU)
+
+end Matrix
+
+end EnergyMinimizer

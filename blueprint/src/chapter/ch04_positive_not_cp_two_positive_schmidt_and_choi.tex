@@ -127,12 +127,14 @@ rank-$k$ projection forms of the same condition.
 \begin{theorem}[Basic bounds for Schmidt rank]\label{thm:schmidt_rank_basic_bounds}
     \lean{Matrix.schmidtRank_zero, Matrix.schmidtRank_le_left,
         Matrix.schmidtRank_le_right, Matrix.schmidtRank_le_min,
-        Matrix.schmidtRank_product_le_one, Matrix.hasSchmidtRankLE_one_product}
+        Matrix.schmidtRank_product_le_one, Matrix.hasSchmidtRankLE_one_product,
+        Matrix.hasSchmidtRankLE_smul}
     \leanok
     \uses{def:schmidt_rank}
     The zero vector has Schmidt rank zero, every vector satisfies
-    $\SR(\psi)\le \min(D,k)$, and every product vector $u\otimes v$ has
-    Schmidt rank at most one.
+    $\SR(\psi)\le \min(D,k)$, scalar multiplication preserves every Schmidt
+    rank upper bound $\SR(c\psi)\le r$ when $\SR(\psi)\le r$, and every
+    product vector $u\otimes v$ has Schmidt rank at most one.
 \end{theorem}
 
 \begin{proof}

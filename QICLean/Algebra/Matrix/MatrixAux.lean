@@ -926,3 +926,10 @@ theorem Continuous.matrix_kronecker {X l m p q : Type*} [TopologicalSpace X]
     Continuous fun x => (A x) ⊗ₖ (B x) := by
   refine continuous_matrix fun i j => ?_
   exact (hA.matrix_elem i.1 j.1).mul (hB.matrix_elem i.2 j.2)
+
+/-- Scalar energy shifts preserve pairwise commutation of complex matrices. -/
+theorem Matrix.commute_sub_smul_one {n : Type*} [Fintype n] [DecidableEq n]
+    {X Y : Matrix n n ℂ} (hXY : Commute X Y) (x y : ℝ) :
+    Commute (X - (x : ℂ) • 1) (Y - (y : ℂ) • 1) :=
+  (hXY.sub_left ((Commute.one_left Y).smul_left (x : ℂ))).sub_right
+    ((Commute.one_right _).smul_right (y : ℂ))

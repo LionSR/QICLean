@@ -364,3 +364,32 @@ theorem re_inner_sub_eigenvalue_le_of_overlap (hB : (B : E →ₗ[ℂ] E).IsSymm
 end LinearMap.IsSymmetric
 
 end OverlapEnergy
+
+section GapTransfer
+
+open Matrix
+open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
+
+/-- An operator-norm perturbation transfers a rank-one operator gap inequality by shifting the
+ground-energy floor down by the perturbation bound. -/
+theorem Matrix.norm_error_gap_transfer {α : Type*} [Fintype α] [DecidableEq α]
+    {H M : Matrix α α ℂ} (hH : H.IsHermitian) (hM : M.IsHermitian)
+    {E₀ Δ ε : ℝ} {Ω : EuclideanSpace ℂ α}
+    (hgap : (H - (E₀ : ℂ) • 1 - (Δ : ℂ) •
+      (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
+    (herr : ‖M - H‖ ≤ ε) :
+    (M - ((E₀ - ε : ℝ) : ℂ) • 1 - (Δ : ℂ) •
+      (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef := by
+  have hlo : -((‖M - H‖ : ℝ) • (1 : Matrix α α ℂ)) ≤ M - H := by
+    simpa only [Algebra.algebraMap_eq_smul_one] using
+      (hM.sub hH).isSelfAdjoint.neg_algebraMap_norm_le_self
+  have hnorm : (M - H + ((‖M - H‖ : ℝ) : ℂ) • 1).PosSemidef := by
+    apply Matrix.nonneg_iff_posSemidef.mp
+    simpa only [Complex.coe_smul] using (neg_le_iff_add_nonneg.mp hlo)
+  have hscalar : (((ε - ‖M - H‖ : ℝ) : ℂ) • (1 : Matrix α α ℂ)).PosSemidef :=
+    Matrix.PosSemidef.one.smul (by exact_mod_cast sub_nonneg.mpr herr)
+  convert (hgap.add hnorm).add hscalar using 1
+  push_cast
+  module
+
+end GapTransfer

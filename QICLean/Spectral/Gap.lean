@@ -22,6 +22,7 @@ import QICLean.Spectral.Gap.IsometricGapTransfer
 import QICLean.Spectral.Gap.PositiveComparisonGap
 import QICLean.Spectral.Gap.PositiveGapUniqueness
 import QICLean.Spectral.Gap.ReducingProjectionGap
+import QICLean.Spectral.Gap.RegionalReplacementGap
 import QICLean.Spectral.Gap.SeparatedQuadraticForms
 import QICLean.Spectral.Gap.SupportedParentProjection
 import QICLean.Spectral.Gap.WeightedPositiveKernel

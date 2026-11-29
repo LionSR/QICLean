@@ -553,3 +553,55 @@
     $(a^{-1})^2 C_{V,a}(J-Q)C_{V,a}=(a^{-1})^2 a^2(J-Q)=J-Q$, whence
     $\widetilde{Q}=J-(J-Q)=Q$.
 \end{proof}
+
+\begin{lemma}[Scalar shifts, Hermiticity and Kronecker continuity]
+    \label{lem:matrix_scalar_shift_hermitian_kronecker}
+    \lean{Matrix.trace_smul_one, Matrix.isHermitian_of_posSemidef_sub_smul,
+        Continuous.matrix_kronecker, Matrix.commute_sub_smul_one}
+    \leanok
+    On a finite index set of cardinality $n$, $\operatorname{tr}(a\Id)=an$.
+    If $M-c\Id\ge0$ for a real scalar $c$, then $M$ is Hermitian. If two
+    matrices $A,B$ commute, then $A$ commutes with $B-c\Id$. Finally, the
+    Kronecker product of two continuous matrix-valued maps is continuous.
+\end{lemma}
+\begin{proof}\leanok
+    The first three statements follow from linearity of trace, addition of
+    the Hermitian matrix $c\Id$, and commutation with scalar multiples of the
+    identity. Continuity of the Kronecker product holds coordinatewise.
+\end{proof}
+
+\begin{lemma}[Column orthonormality and entry bounds of isometries]
+    \label{lem:matrix_isometry_entry_bounds}
+    \lean{Matrix.sum_mul_star_eq_ite_of_conjTranspose_mul_eq_one,
+        Matrix.norm_apply_le_one_of_conjTranspose_mul_self_eq_one,
+        Matrix.norm_apply_le_one_of_sum_conjTranspose_mul_eq_one}
+    \leanok
+    If $V^\dagger V=\Id$, then $\sum_k V_{ki}\overline{V_{kj}}=\delta_{ij}$
+    and every entry satisfies $|V_{ij}|\le1$. More generally, if a family of
+    matrices $(A_s)$ satisfies $\sum_s A_s^\dagger A_s=\Id$, then every entry
+    of every $A_s$ has modulus at most one.
+\end{lemma}
+\begin{proof}\leanok
+    Taking the $(j,j)$ entry of $V^\dagger V=\Id$ or $\sum_s A_s^\dagger A_s=\Id$
+    yields a sum of nonnegative squared moduli equal to one, so each individual
+    squared modulus is at most one.
+\end{proof}
+
+\begin{lemma}[Rank-one projections and coordinate reindexing of projections]
+    \label{lem:matrix_star_projection_reindex}
+    \lean{Matrix.isStarProjection_vecMulVec_of_norm_eq_one,
+        Matrix.range_reindex_projectionMatrix,
+        Matrix.rank_reindex_projectionMatrix}
+    \leanok
+    For any unit vector $v$, the rank-one matrix $\ketbra{v}{v}$ is a
+    self-adjoint projection. If $P$ is a matrix representing the orthogonal
+    projection onto a subspace $S$ and $e$ is a bijection between index sets,
+    the reindexed matrix $P_e$ has range equal to the isometric image of $S$
+    under $e$ and satisfies $\operatorname{rank}P_e=\dim S$.
+\end{lemma}
+\begin{proof}\leanok
+    When $\|v\|=1$, $\ketbra{v}{v}^2=\|v\|^2\ketbra{v}{v}=\ketbra{v}{v}$ and
+    $\ketbra{v}{v}^\dagger=\ketbra{v}{v}$. Reindexing along $e$ conjugates
+    the Euclidean action by the coordinate linear isometry induced by $e$,
+    transporting the range and preserving its dimension.
+\end{proof}

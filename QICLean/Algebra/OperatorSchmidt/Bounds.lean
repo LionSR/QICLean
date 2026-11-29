@@ -730,6 +730,27 @@ theorem operatorSchmidtRank_middle_coeff_coeff_pow_le
         ((k + j + 1).choose (2 * j + 1) * rV ^ j) := Nat.mul_le_mul hL hR
     _ = _ := by ac_rfl
 
+/-- Every bipartite operator has operator Schmidt rank at most the square of the dimension of
+its first factor. -/
+theorem operatorSchmidtRank_le_card_sq {m n : Type*} [Fintype m] [Finite n]
+    (ρ : Matrix (m × n) (m × n) ℂ) : operatorSchmidtRank ρ ≤ Fintype.card m ^ 2 := by
+  simpa only [Fintype.card_prod, sq] using operatorSchmidtRank_le_card_of_blocks_mem_span ρ
+    (fun ij : m × m ↦ operatorBlock ρ ij.1 ij.2)
+    (fun i j ↦ Submodule.subset_span ⟨(i, j), rfl⟩)
+
+/-- Operator Schmidt rank is submultiplicative along powers, including the zeroth power.
+Supporting algebra for ALVV, arXiv:1602.08828v2, Theorem `thm:Cheby-AGSP`, item 4,
+lines 825–826 and 848. -/
+theorem operatorSchmidtRank_pow_le
+    {l n : Type*} [Fintype l] [Fintype n] [DecidableEq l] [DecidableEq n]
+    (M : Matrix (l × n) (l × n) ℂ) (r : ℕ) :
+    operatorSchmidtRank (M ^ r) ≤ operatorSchmidtRank M ^ r := by
+  induction r with
+  | zero => simpa only [pow_zero] using operatorSchmidtRank_one_le
+  | succ r ih =>
+    rw [pow_succ, pow_succ]
+    exact (operatorSchmidtRank_mul_le _ _).trans (Nat.mul_le_mul_right _ ih)
+
 end Matrix
 
 end

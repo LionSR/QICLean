@@ -304,9 +304,9 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 
 \begin{definition}[Finite-copy distillability]
   \label{def:finite_copy_distillability}
-  \lean{QuantumInfo.IsNDistillable, QuantumInfo.IsNUndistillable, QuantumInfo.IsFiniteCopyDistillable, QuantumInfo.IsFiniteCopyUndistillable}
+  \lean{QuantumInfo.IsNDistillable, QuantumInfo.IsNUndistillable, QuantumInfo.IsFiniteCopyDistillable, QuantumInfo.IsFiniteCopyUndistillable, QuantumInfo.exists_unit_schmidtRankLE_two_neg_iff}
   \leanok
-  A bipartite operator $\rho$ is \emph{$N$-copy distillable} if $N > 0$ and there exists a vector $\psi$ of Schmidt rank at most $2$ across the $N$-copy cut satisfying $\re\bra{\psi}(\rho^{\otimes N})^{T_1}\ket{\psi} < 0$. It is \emph{$N$-copy undistillable} (for any $N \ge 0$) if $\re\bra{\psi}(\rho^{\otimes N})^{T_1}\ket{\psi} \ge 0$ for every vector $\psi$ of Schmidt rank at most $2$. Furthermore, $\rho$ is \emph{finite-copy distillable} if it is $N$-copy distillable for some $N$, and \emph{finite-copy undistillable} if it is $N$-copy undistillable for all $N$.
+  A bipartite operator $\rho$ is \emph{$N$-copy distillable} if $N > 0$ and there exists a vector $\psi$ of Schmidt rank at most $2$ across the $N$-copy cut satisfying $\re\bra{\psi}(\rho^{\otimes N})^{T_1}\ket{\psi} < 0$; equivalently, since scaling preserves Schmidt rank bounds and the sign of quadratic forms, such a witness may be chosen with unit norm. It is \emph{$N$-copy undistillable} (for any $N \ge 0$) if $\re\bra{\psi}(\rho^{\otimes N})^{T_1}\ket{\psi} \ge 0$ for every vector $\psi$ of Schmidt rank at most $2$. Furthermore, $\rho$ is \emph{finite-copy distillable} if it is $N$-copy distillable for some $N$, and \emph{finite-copy undistillable} if it is $N$-copy undistillable for all $N$.
 \end{definition}
 
 \begin{theorem}[Two-qubit reduction criteria]

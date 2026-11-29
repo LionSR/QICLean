@@ -1262,3 +1262,19 @@ $\lambda_1(M)\ge\lambda_2(M)\ge\cdots$ in decreasing order.
 
 For an interval $\Lambda$ of a nearest-neighbour chain at most two terms cross the
 cut, so $b\le2$ and the cutoff condition reads $t\ge\eta+7$.
+
+\begin{lemma}[Existence and selection of a unit energy minimizer]
+    \label{lem:hermitian_energy_minimizer}
+    \lean{Matrix.exists_energy_minimizer, Matrix.energyMinimizer,
+        Matrix.energyMinimizer_spec}
+    \leanok
+    Let $H$ be a Hermitian matrix on a nonempty finite index set. There
+    exists a unit vector $\psi$ minimizing the quadratic form
+    $\operatorname{Re}\langle v,Hv\rangle$ over all unit vectors $v$; choosing
+    such a minimizer gives a unit vector whose Rayleigh quotient is at most
+    that of every unit vector.
+\end{lemma}
+\begin{proof}\leanok
+    Any eigenvector of $H$ associated with its minimum eigenvalue attains the
+    variational minimum of the quadratic form over the unit sphere.
+\end{proof}

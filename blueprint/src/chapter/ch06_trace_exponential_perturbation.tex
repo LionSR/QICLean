@@ -28,10 +28,14 @@ operator norm.
 
 \begin{theorem}[A Hermitian perturbation in the exponent]
     \label{thm:trace_exp_add_le}
-    \lean{Matrix.exp_add_smul_one, Matrix.IsHermitian.re_trace_exp_add_le}
+    \lean{Matrix.exp_add_smul_one, Matrix.heat_shift_to_fixed_center,
+        Matrix.IsHermitian.re_trace_exp_add_le}
     \leanok
     \uses{thm:trace_exp_monotone}
-    Let $X$ and $V$ be Hermitian matrices. Then
+    For any complex matrix $A$ and real scalars $c,e,p,t$ and $a\in\mathbb N$,
+    $e^{A+c\mathbb{1}}=e^ce^A$, and in particular
+    $e^{-(a/t)(A-p\mathbb{1})}=(e^{(p-e)/t})^a e^{-(a/t)(A-e\mathbb{1})}$.
+    Consequently, for Hermitian matrices $X$ and $V$,
     $\operatorname{tr}e^{X+V}\le e^{\|V\|}\operatorname{tr}e^{X}$.
 \end{theorem}
 \begin{proof}\leanok

@@ -30,7 +30,7 @@ contraction, and products of contractions are contractions.
 Moved from TNLean, `TNLean/Algebra/MatrixL2Contraction.lean` at commit `49b78ed821` (Apache-2.0).
 -/
 
-open scoped Kronecker Matrix.Norms.L2Operator
+open scoped Kronecker Matrix.Norms.L2Operator InnerProductSpace
 
 namespace Matrix
 
@@ -109,6 +109,81 @@ theorem l2_opNorm_le_of_blocks {α β U : Type*} [Fintype α] [Fintype β] [Deci
           exact mul_le_mul_of_nonneg_right (hblock z)
             (Finset.sum_nonneg fun b _ => sq_nonneg _)
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp hYv
+
+/-- The operator `∑ α, O α |ψ(α)⟩⟨ψ(α)|`, diagonal in the family `ψ`. With `ψ` a Schmidt
+family of one side of a cut, this is the one-sided diagonal operator of Hastings,
+arXiv:0705.2024v4, `law16.tex`, lines 635–640. -/
+noncomputable def schmidtDiagonal {κ : Type*} [Fintype κ] (O : κ → ℂ)
+    (ψ : κ → EuclideanSpace ℂ m) : Matrix m m ℂ :=
+  ∑ α, O α • vecMulVec (WithLp.ofLp (ψ α)) (star (WithLp.ofLp (ψ α)))
+
+/-- An operator diagonal in an orthonormal family with coefficients of modulus at most one is a
+contraction, by Bessel's inequality. Hastings, arXiv:0705.2024v4, `law16.tex`, line 641. -/
+theorem l2_opNorm_schmidtDiagonal_le_one {κ : Type*} [Fintype κ] [DecidableEq m]
+    {O : κ → ℂ} (hO : ∀ α, ‖O α‖ ≤ 1)
+    {ψ : κ → EuclideanSpace ℂ m} (hψ : Orthonormal ℂ ψ) : ‖schmidtDiagonal O ψ‖ ≤ 1 := by
+  rw [l2_opNorm_def]
+  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ ?_
+  change ‖toEuclideanLin (schmidtDiagonal O ψ) v‖ ≤ 1 * ‖v‖
+  have hvec (u : EuclideanSpace ℂ m) :
+      toEuclideanLin (vecMulVec (WithLp.ofLp u) (star (WithLp.ofLp u))) v = ⟪u, v⟫_ℂ • u := by
+    ext i
+    simp only [toEuclideanLin, toLpLin_apply, WithLp.ofLp_toLp, mulVec, vecMulVec_apply,
+      dotProduct, Pi.star_apply, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul,
+      EuclideanSpace.inner_eq_star_dotProduct]
+    rw [Finset.sum_mul]
+    exact Finset.sum_congr rfl fun j _ ↦ by ring
+  have happ : toEuclideanLin (schmidtDiagonal O ψ) v = ∑ α, (O α * ⟪ψ α, v⟫_ℂ) • ψ α := by
+    simp only [schmidtDiagonal, map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply,
+      hvec, smul_smul]
+  rw [happ, one_mul]
+  have hsq : ‖∑ α, (O α * ⟪ψ α, v⟫_ℂ) • ψ α‖ ^ 2 ≤ ‖v‖ ^ 2 := by
+    rw [← @inner_self_eq_norm_sq ℂ, hψ.inner_sum]
+    calc (∑ α, (starRingEnd ℂ) (O α * ⟪ψ α, v⟫_ℂ) * (O α * ⟪ψ α, v⟫_ℂ)).re
+        = ∑ α, ‖O α‖ ^ 2 * ‖⟪ψ α, v⟫_ℂ‖ ^ 2 := by
+          rw [Complex.re_sum]
+          refine Finset.sum_congr rfl fun α _ ↦ ?_
+          rw [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, norm_mul,
+            mul_pow]
+          norm_cast
+      _ ≤ ∑ α, ‖⟪ψ α, v⟫_ℂ‖ ^ 2 := by
+          refine Finset.sum_le_sum fun α _ ↦ ?_
+          have : ‖O α‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg _) (hO α)
+          nlinarith [sq_nonneg ‖⟪ψ α, v⟫_ℂ‖]
+      _ ≤ ‖v‖ ^ 2 := Orthonormal.sum_inner_products_le v hψ
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp hsq
+
+/-- Compression by a column isometry does not increase the Euclidean operator norm. -/
+theorem l2_opNorm_isometricCompression_le [DecidableEq m]
+    (Z : Matrix m n ℂ) (hZ : Zᴴ * Z = 1) (H : Matrix m m ℂ) :
+    ‖Zᴴ * H * Z‖ ≤ ‖H‖ := by
+  have hZn : ‖Z‖ ≤ 1 := l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hZ
+  have hZstar : ‖Zᴴ‖ ≤ 1 := by simpa only [l2_opNorm_conjTranspose] using hZn
+  calc
+    ‖Zᴴ * H * Z‖ ≤ ‖Zᴴ‖ * ‖H‖ * ‖Z‖ :=
+      (l2_opNorm_mul _ _).trans (mul_le_mul_of_nonneg_right (l2_opNorm_mul _ _) (norm_nonneg _))
+    _ ≤ 1 * ‖H‖ * 1 := by gcongr
+    _ = ‖H‖ := by ring
+
+/-- Every entry of an isometric compression is bounded by the operator norm of the
+uncompressed observable. -/
+theorem norm_isometricCompression_apply_le [DecidableEq m]
+    (Z : Matrix m n ℂ) (hZ : Zᴴ * Z = 1) (H : Matrix m m ℂ) (i j : n) :
+    ‖(Zᴴ * H * Z) i j‖ ≤ ‖H‖ := by
+  let M : Matrix n n ℂ := Zᴴ * H * Z
+  let ej : EuclideanSpace ℂ n := WithLp.toLp 2 (Pi.single j (1 : ℂ))
+  have hej : ‖ej‖ = 1 := by
+    have hsq : ‖ej‖ ^ 2 = 1 := by
+      simp [ej, EuclideanSpace.norm_sq_eq, Pi.single_apply]
+    nlinarith [norm_nonneg ej]
+  have hmul : WithLp.toLp 2 (M *ᵥ ej.ofLp) i = M i j := by
+    change (M *ᵥ Pi.single j (1 : ℂ)) i = M i j
+    simp [Matrix.mulVec_single_one]
+  calc ‖M i j‖ = ‖WithLp.toLp 2 (M *ᵥ ej.ofLp) i‖ := by rw [hmul]
+    _ ≤ ‖WithLp.toLp 2 (M *ᵥ ej.ofLp)‖ := PiLp.norm_apply_le _ i
+    _ ≤ ‖M‖ * ‖ej‖ := l2_opNorm_mulVec M ej
+    _ = ‖M‖ := by rw [hej, mul_one]
+    _ ≤ ‖H‖ := l2_opNorm_isometricCompression_le Z hZ H
 
 end Matrix
 

@@ -187,3 +187,38 @@ statement, which does not assume that the matrices are Hermitian.
     Each spectral truncation is Hermitian. Real scalar shifts,
     finite sums and addition preserve Hermiticity.
 \end{proof}
+
+\begin{theorem}[Exterior energy clipping preserves a spectral gap]
+    \label{thm:exterior_clipping_gap_bounds}
+    \lean{Matrix.exists_ground_gap_twoSidedEnergyTruncation,
+        Matrix.posSemidef_gap_twoSidedEnergyTruncation_of_quadratic,
+        Matrix.orthogonal_clipped_energy_ge_of_inverse_gap_cutoff,
+        Matrix.exists_ground_gap_twoSidedEnergyTruncation_of_inverse_gap_cutoff,
+        Matrix.IsHermitian.norm_lowProjection_residual_le}
+    \leanok
+    \uses{def:energy_truncation}
+    Let $H=H_L+H_R+B$ be a Hermitian decomposition where $H_L,H_R\ge0$
+    commute and have zero ground energy on a unit ground vector $\Omega$ of
+    $H$, and let $\widetilde H=\min(H_L,t)+\min(H_R,t)+B$ be the two-sided
+    energy truncation at cutoff $t$.
+    \begin{enumerate}
+        \item Any uniform quadratic lower bound on the orthogonal complement
+              of the ground line yields the corresponding positive-semidefinite
+              gap inequality for $\widetilde H$.
+        \item For sufficiently large cutoff $t$ (in particular, scaling
+              inversely with the spectral gap and linearly with $\|B\|$),
+              $\widetilde H$ retains a positive spectral gap above its ground
+              energy, and vectors orthogonal to the low-energy ground state
+              have clipped energy bounded below explicitly~\cite{Arad2013AreaLaw}.
+        \item For any Hermitian matrix $A$, the residual norm of a vector
+              under the orthogonal complement of a low-energy spectral
+              projection is controlled by its energy excess above the cutoff.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    Decompose vectors along the spectral subspaces of $H_L$ and $H_R$ below
+    and above the cutoff $t$, controlling cross terms of $B$ by the
+    Cauchy--Schwarz inequality and the exponential decay of high-energy
+    matrix elements. The low-projection residual estimate follows from
+    Markov's inequality applied to the spectral weights of $A$.
+\end{proof}

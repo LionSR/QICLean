@@ -247,7 +247,8 @@
 \begin{lemma}[Leading weights of a distribution with bounded entropy]
     \label{lem:leading_weights_of_bounded_entropy}
     \lean{Entropy.one_half_le_sum_of_exp_two_mul_probabilityEntropy_le,
-        Matrix.one_half_le_sum_eigenvalues_of_exp_two_mul_vonNeumannEntropy_le}
+        Matrix.one_half_le_sum_eigenvalues_of_exp_two_mul_vonNeumannEntropy_le,
+        Matrix.one_half_le_kyFanNorm_of_exp_two_mul_vonNeumannEntropy_le}
     \leanok
     \uses{def:finite_classical_mutual_information}
     Let $p=(p_z)_{z\in Z}$ be a probability distribution on a finite set $Z$
@@ -259,7 +260,9 @@
         \notag
     \end{align}
     The same holds for the eigenvalues of a density matrix $\rho$, with $H(p)$
-    replaced by the von Neumann entropy $S(\rho)$. Applied to the squared
+    replaced by the von Neumann entropy $S(\rho)$; equivalently, if
+    $\exp(2S(\rho))/2\leq D$, then the Ky Fan $D$-norm satisfies
+    $\|\rho\|_{(D)}\ge1/2$. Applied to the squared
     Schmidt coefficients of a pure state, this is the bound in the section
     on matrix product states of \cite{Hastings2007AreaLaw} on the number of
     leading Schmidt coefficients that carry half of the norm.
@@ -1887,4 +1890,20 @@ logarithmic divergence, or a comparison with relative entropy.
     \uses{thm:operator_schmidt_realignment_rank}
     Exchanging the two factors transposes the realigned matrix,
     and matrix rank is invariant under transposition.
+\end{proof}
+
+\begin{lemma}[Dimension and power bounds for operator Schmidt rank]
+    \label{lem:operator_schmidt_rank_card_and_pow}
+    \lean{Matrix.operatorSchmidtRank_le_card_sq,
+        Matrix.operatorSchmidtRank_pow_le}
+    \leanok
+    \uses{thm:operator_schmidt_realignment_rank}
+    For any bipartite matrix $K$ on $\mathbb C^m\otimes\mathbb C^n$,
+    $\operatorname{OSR}(K)\le|m|^2$. Moreover, for any integer $k\ge0$,
+    $\operatorname{OSR}(K^k)\le\operatorname{OSR}(K)^k$.
+\end{lemma}
+\begin{proof}\leanok
+    The realigned matrix has $|m|^2$ rows, bounding its rank by $|m|^2$.
+    For powers, induct on $k$ using submultiplicativity of operator Schmidt
+    rank under matrix multiplication and $\operatorname{OSR}(I)\le1$.
 \end{proof}
