@@ -536,6 +536,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{definition}[Two-qubit Bell basis and party-major tensor powers]
   \label{def:bell_basis_tensor}
   \lean{QuantumInfo.bellVec, QuantumInfo.bellProj, QuantumInfo.bellTensorVec, QuantumInfo.bellTensorProj}
+  \uses{def:maximally_entangled}
   \leanok
   For each two-bit label $b = (u, v) \in \mathbb{F}_2^2$, define the normalized two-qubit Bell ket $\ket{\Phi_{u,v}} = (Z^u X^v \otimes \Id)\ket{\Omega_2} \in \C^2 \otimes \C^2$, whose entry at $(a, b') \in \{0, 1\}^2$ is $\frac{1}{\sqrt{2}}(-1)^{u a}$ when $a = b' \oplus v$ and $0$ otherwise, together with its rank-one projector $P_b = \ketbra{\Phi_b}{\Phi_b}$. For $n \in \N$ and a string $x \in (\mathbb{F}_2^2)^n$, define the party-major $n$-pair Bell ket $\ket{\Phi_x} = \bigotimes_{j=0}^{n-1} \ket{\Phi_{x_j}}$ and its rank-one projector $P_x = \ketbra{\Phi_x}{\Phi_x}$ on $(\C^2)^{\otimes n} \otimes (\C^2)^{\otimes n}$.
 \end{definition}
@@ -613,7 +614,6 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \end{theorem}
 \begin{proof}
   \leanok
-  \uses{thm:two_qubit_bell_fraction_recurrence}
   Because $\tau \ge 0$, both $\tr(\tau)$ and $\tr(\Omega_2 \tau)$ are nonnegative real numbers; composing the $4$-element Pauli twirl (which projects onto X-shaped matrices) with the $3$-element tetrahedral twirl yields $\mathcal{T}_{12}(\tau) = 12\,\re\tr(\tau)\,\rho_F$. A two-round adaptive finite-round LOCC circuit realizes $\frac{1}{12}\mathcal{T}_{12}$ by having Alice apply the $12$-outcome trace-preserving Kraus family $\bigl\{\frac{1}{\sqrt{12}}\overline{U}\bigr\}$ in round $1$ while Bob applies $\Id$, and communicating the outcome so Bob applies $U$ in round $2$ while Alice applies $\Id$.
 \end{proof}
 
@@ -644,8 +644,8 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \end{theorem}
 \begin{proof}
   \leanok
-  \uses{thm:operational_locc_distillability, thm:distillable_entanglement_pos_iff, thm:hashing_distillation_rate_half}
-  If $\rho$ is finite-copy distillable, Theorem~\ref{thm:operational_locc_distillability} yields $M > 0$ and a finite-round LOCC protocol preparing from $\rho^{\otimes M}$ a two-qubit density operator $\tau$ with $\re\tr(\Omega_2 \tau) \ge 99/100$. By Theorem~\ref{thm:hashing_distillation_rate_half}, $\tau$ achieves distillation rate $1/2$ under $\mathrm{LOCC}_{\mathbb{N}}$; blocking $n$ copies into $\lfloor n / M \rfloor$ blocks of size $M$ transfers this to an achievable rate $(4M)^{-1} > 0$ for $\rho$ under $\mathrm{LOCC}_{\mathbb{N}}$, giving $0 < E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\rho) \le E_D^{\mathcal{P}}(\rho)$ by Theorem~\ref{thm:distillable_entanglement_pos_iff} and monotonicity in $\mathcal{P}$. Conversely, if $\rho$ is finite-copy undistillable then $E_D^{\mathcal{P}}(\rho) = 0$ by Theorem~\ref{thm:operational_locc_distillability} since $\mathcal{P} \subseteq \overline{\mathrm{SEP}}$. Combining the first biconditional with Theorem~\ref{thm:operational_locc_distillability} yields the second.
+  \uses{thm:operational_locc_distillability, thm:hashing_distillation_rate_half}
+  If $\rho$ is finite-copy distillable, Theorem~\ref{thm:operational_locc_distillability} yields $M > 0$ and a finite-round LOCC protocol preparing from $\rho^{\otimes M}$ a two-qubit density operator $\tau$ with $\re\tr(\Omega_2 \tau) \ge 99/100$. By Theorem~\ref{thm:hashing_distillation_rate_half}, $\tau$ achieves distillation rate $1/2$ under $\mathrm{LOCC}_{\mathbb{N}}$; blocking $n$ copies into $\lfloor n / M \rfloor$ blocks of size $M$ transfers this to an achievable rate $(4M)^{-1} > 0$ for $\rho$ under $\mathrm{LOCC}_{\mathbb{N}}$, giving $0 < (4M)^{-1} \le E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\rho) \le E_D^{\mathcal{P}}(\rho)$ by definition of the supremum $E_D$ and monotonicity in $\mathcal{P}$. Conversely, if $\rho$ is finite-copy undistillable then $E_D^{\mathcal{P}}(\rho) = 0$ by Theorem~\ref{thm:operational_locc_distillability} since $\mathcal{P} \subseteq \overline{\mathrm{SEP}}$. Combining the first biconditional with Theorem~\ref{thm:operational_locc_distillability} yields the second.
 \end{proof}
 
 \begin{theorem}[Unconditional Shor--Smolin--Terhal nonadditivity]
