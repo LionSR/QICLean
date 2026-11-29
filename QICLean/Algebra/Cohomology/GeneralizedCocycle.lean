@@ -302,11 +302,12 @@ the commutative coefficient group `X → Units ℂ` by `(op g • f) x = f (g �
 namespace GeneralizedCohomology
 
 set_option warn.classDefReducibility false in
-/-- The left action of the opposite group `Gᵐᵒᵖ` on `X → Units ℂ` induced by a left action of `G`
-on `X`: `(op g • f) x = f (g • x)`. It is scoped so it does not compete with other actions on
-functions into `Units ℂ`. -/
-scoped instance mulOppositeAction {G : Type*} {X : Type*} [Group G] [MulAction G X] :
-    MulDistribMulAction Gᵐᵒᵖ (X → Units ℂ) where
+/-- The left action of the opposite group `Gᵐᵒᵖ` on `X → M` induced by a left action of `G` on `X`,
+for any commutative coefficient group `M`: `(op g • f) x = f (g • x)`. It is scoped so it does not
+compete with other actions on functions into `M`. -/
+scoped instance mulOppositeAction {G : Type*} {X : Type*} {M : Type*}
+    [Group G] [MulAction G X] [CommGroup M] :
+    MulDistribMulAction Gᵐᵒᵖ (X → M) where
   smul a f x := f (MulOpposite.unop a • x)
   one_smul f := funext fun x => by
     change f ((1 : G) • x) = f x
@@ -317,8 +318,6 @@ scoped instance mulOppositeAction {G : Type*} {X : Type*} [Group G] [MulAction G
     rw [mul_smul]
   smul_one _ := rfl
   smul_mul _ _ _ := rfl
-
-open scoped GeneralizedCohomology
 
 /-- Reindex a label-dependent two-cochain `Ω : LSymbol G X` as a two-cochain on `Gᵐᵒᵖ` with
 coefficients in `X → Units ℂ`, reversing the two group arguments:
@@ -408,6 +407,10 @@ theorem isMulCoboundary₂_coboundary (χ : ActionTensorGauge G X) :
     groupCohomology.IsMulCoboundary₂ (toMulOppositeCochain (ActionTensorGauge.coboundary χ)) :=
   (exists_coboundary_iff_isMulCoboundary₂ _).mp ⟨χ, rfl⟩
 
+/-! Mathlib's `Rep.ofMulDistribMulAction` and low-degree cohomology comparison theorems place the
+acting group `Gᵐᵒᵖ` and the coefficient module `X → Units ℂ` in the same universe (`Type`), so the
+`H2` theorems below fix `X : Type` (matching `G : Type` at the top of the file). -/
+
 section H2
 
 variable {X : Type} [MulAction G X]
@@ -440,16 +443,13 @@ generalized coboundary. -/
 theorem H2Class_eq_zero_iff_exists_coboundary {Ω : LSymbol G X}
     (hΩ : LSymbol.IsGeneralizedCocycle Ω) :
     H2Class hΩ = 0 ↔ ∃ χ : ActionTensorGauge G X, Ω = ActionTensorGauge.coboundary χ := by
-  have h1 : LSymbol.IsGeneralizedCocycle (1 : LSymbol G X) := by
-    intro x g h k
-    simp
-  have hzero : H2Class h1 = 0 := by
-    have h0 : groupCohomology.cocyclesOfIsMulCocycle₂
-        ((isGeneralizedCocycle_iff_isMulCocycle₂ (1 : LSymbol G X)).mp h1) = 0 := by
-      ext p x
-      rfl
-    rw [H2Class, h0, map_zero]
-  rw [← hzero, H2Class_eq_iff_exists_coboundary_div hΩ h1, div_one]
+  rw [H2Class, groupCohomology.H2π_eq_zero_iff, exists_coboundary_iff_isMulCoboundary₂]
+  constructor
+  · intro h
+    exact groupCohomology.isMulCoboundary₂_of_mem_coboundaries₂
+      (G := Gᵐᵒᵖ) (M := X → Units ℂ) _ h
+  · intro h
+    exact (groupCohomology.coboundariesOfIsMulCoboundary₂ h).property
 
 /-- In `H²(Gᵐᵒᵖ, X → Units ℂ)`, the `|G|`-multiple of the class of every generalized 2-cocycle
 for a finite group vanishes (`LSymbol.pow_card_eq_coboundary`). -/
@@ -459,9 +459,19 @@ theorem card_nsmul_H2Class_eq_zero [Fintype G] {Ω : LSymbol G X}
   have hpow : LSymbol.IsGeneralizedCocycle (Ω ^ Fintype.card G) := by
     rw [LSymbol.pow_card_eq_coboundary hΩ]
     exact ActionTensorGauge.isGeneralizedCocycle_coboundary _
+  have hcocycles :
+      Fintype.card G •
+          groupCohomology.cocyclesOfIsMulCocycle₂
+            ((isGeneralizedCocycle_iff_isMulCocycle₂ Ω).mp hΩ) =
+        groupCohomology.cocyclesOfIsMulCocycle₂
+          ((isGeneralizedCocycle_iff_isMulCocycle₂ (Ω ^ Fintype.card G)).mp hpow) := by
+    ext a b
+    change Additive.ofMul (toMulOppositeCochain Ω (a, b) ^ Fintype.card G) =
+      Additive.ofMul (toMulOppositeCochain (Ω ^ Fintype.card G) (a, b))
+    rw [toMulOppositeCochain_pow]
+    rfl
   have hsmul : Fintype.card G • H2Class hΩ = H2Class hpow := by
-    rw [H2Class, H2Class, ← map_nsmul]
-    congr 1
+    rw [H2Class, H2Class, ← map_nsmul, hcocycles]
   rw [hsmul, H2Class_eq_zero_iff_exists_coboundary hpow]
   exact ⟨LSymbol.determinantCochain Ω, LSymbol.pow_card_eq_coboundary hΩ⟩
 
