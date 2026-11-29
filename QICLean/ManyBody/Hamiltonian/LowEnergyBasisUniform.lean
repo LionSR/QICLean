@@ -206,10 +206,13 @@ theorem exists_twoDimensional_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le
         offDiagonalPartFamily v B := by
     rintro _ _ rfl _ _; rfl
   have hL (i : κ) :
-      offDiagonalPartFamily (fun c ↦ ((b.reindex (finCongr hdim)) c : EuclideanSpace ℂ (Config X)))
-        (groundCompression Φ.hamiltonian E₀ (gaussianFilteredTerm q ΔE Φ.hamiltonian (Φ.term i))) =
+      offDiagonalPartFamily
+        (fun c ↦ ((b.reindex (finCongr hdim)) c : EuclideanSpace ℂ (Config X)))
+        (groundCompression Φ.hamiltonian E₀
+          (gaussianFilteredTerm q ΔE Φ.hamiltonian (Φ.term i))) =
       offDiagonalPartFamily (fun c ↦ (b c : EuclideanSpace ℂ (Config X)))
-        (groundCompression Φ.hamiltonian E₀ (gaussianFilteredTerm q ΔE Φ.hamiltonian (Φ.term i))) := by
+        (groundCompression Φ.hamiltonian E₀
+          (gaussianFilteredTerm q ΔE Φ.hamiltonian (Φ.term i))) := by
     simp only [OrthonormalBasis.reindex_apply]
     exact hoff _ hdim (fun c ↦ (b c : EuclideanSpace ℂ (Config X))) _
   simp only [hL]
