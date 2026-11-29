@@ -7,6 +7,7 @@ import QICLean.Channel.OperatorMean.EnergyBlock
 import QICLean.ManyBody.Replica.BandMetric.Prerequisites
 import QICLean.ManyBody.Replica.BandMetric.States
 import QICLean.ManyBody.Replica.BandMetric.EntropyGain
+import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import QICLean.Analysis.Isometry.IsometricCompression
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
@@ -213,17 +214,6 @@ theorem rpow_one_div_eight_nonneg (x : ℝ) : 0 ≤ x ^ (1 / 8 : ℝ) := by
   · rw [Real.rpow_def_of_neg hx]
     refine mul_nonneg (Real.exp_pos _).le (Real.cos_nonneg_of_mem_Icc ⟨?_, ?_⟩) <;>
       nlinarith [Real.pi_pos]
-
-/-- The coherent integral of a nonnegative function against a positive semidefinite
-matrix is nonnegative. -/
-theorem realCoherentIntegral_nonneg {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ} (a : Ω)
-    {ρ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ} (hρ : ρ.PosSemidef) {f : (Ω → ℂ) → ℝ}
-    (hf : ∀ θ, 0 ≤ f θ) : 0 ≤ realCoherentIntegral k a ρ f := by
-  unfold realCoherentIntegral
-  refine mul_nonneg (Nat.cast_nonneg _) (MeasureTheory.integral_nonneg fun U =>
-    mul_nonneg (hf _) ?_)
-  rw [coherentProj, Matrix.mul_vecMulVec, Matrix.trace_vecMulVec, dotProduct_comm]
-  exact (Complex.nonneg_iff.mp (hρ.dotProduct_mulVec_nonneg _)).1
 
 omit [DecidableEq V] [∀ v, NeZero (n v)] in
 /-- The copy mean of a positive semidefinite operator is positive semidefinite. -/
@@ -491,15 +481,28 @@ theorem exists_trace_skewSquare_le_of_splitSkewBound (hskew : SplitSkewBound.{u}
   obtain ⟨_, _, _, hc, h⟩ := hskew
   exact ⟨_, _, _, lt_min hc (by norm_num), exists_trace_skewSquare_le_of_splitSkewBoundAt h⟩
 
+section ContinuousSplitEta
+
+omit [∀ v, NeZero (n v)] [Fintype H] [DecidableEq H] [∀ h, Fintype (C h)] [∀ h, DecidableEq (C h)]
+  [Fintype ι] in
+/-- The split entropy `η_{i,j}` of a term at a terminal leaf is continuous in the one-copy
+vector (`06-transport.tex`, lines 342–347). -/
+theorem continuous_splitEta (D : TransportData V K H C) (n : V → ℕ)
+    (E : EnergyTerms V n ι) (i : ι) (j : Σ h, Option (C h)) :
+    Continuous fun θ : (∀ v, Fin (n v)) → ℂ =>
+      D.splitEta E i j ((EuclideanSpace.equiv _ ℂ).symm θ) := by
+  unfold splitEta
+  exact continuous_finsetSum _ fun g _ => continuous_splitBandEta _ _
+
 omit [∀ v, NeZero (n v)] [Fintype H] [DecidableEq H] [∀ h, Fintype (C h)] [∀ h, DecidableEq (C h)]
   [Fintype ι] in
 /-- `η_{i,j}^{1/8}` is continuous in the one-copy vector. -/
 theorem continuous_splitEta_rpow (i : ι) (j : Σ h, Option (C h)) :
     Continuous fun θ : (∀ v, Fin (n v)) → ℂ =>
-      D.splitEta E i j ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ) := by
-  refine Continuous.rpow_const ?_ fun _ => Or.inr (by norm_num)
-  unfold splitEta
-  exact continuous_finsetSum _ fun g _ => continuous_splitBandEta _ _
+      D.splitEta E i j ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ) :=
+  (D.continuous_splitEta n E i j).rpow_const fun _ => Or.inr (by norm_num)
+
+end ContinuousSplitEta
 
 /-- **Energy estimate at explicit constants** (area-law paper, Proposition 7.4, display
 `transport:energy`, `06-transport.tex` lines 417--426 and 588--766). From the split case of

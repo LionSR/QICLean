@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import Mathlib.Basic.Real.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -148,5 +149,17 @@ theorem sharp_lower_coefficient_div {K : ℕ} (a k S L τ h δ gm C₀ B C' r Nl
         K / 2 * r := by
     rw [hP]; ring
   linarith [hmul, hb, hbound]
+
+/-- For `Cf ≥ 0`, `|log ((k + 2)^(-Cf) / 2)| = Cf log (k + 2) + log 2`. Auxiliary to the
+floor remainder in the rough and sharp lower comparisons (`07-comparators.tex`, lines 585–651). -/
+theorem abs_log_rpow_neg_div_two (k : ℕ) {Cf : ℝ} (hCf : 0 ≤ Cf) :
+    |Real.log (((k : ℝ) + 2) ^ (-Cf) / 2)| =
+      Cf * Real.log ((k : ℝ) + 2) + Real.log 2 := by
+  have hk2 : (0 : ℝ) < (k : ℝ) + 2 := add_pos_of_nonneg_of_pos (Nat.cast_nonneg k) zero_lt_two
+  have hlog : 0 ≤ Real.log ((k : ℝ) + 2) :=
+    Real.log_nonneg (one_le_two.trans (le_add_of_nonneg_left (Nat.cast_nonneg k)))
+  rw [Real.log_div (Real.rpow_pos_of_pos hk2 (-Cf)).ne' two_ne_zero, Real.log_rpow hk2,
+    neg_mul, sub_eq_add_neg, ← neg_add, abs_neg,
+    abs_of_nonneg (add_nonneg (mul_nonneg hCf hlog) (Real.log_nonneg one_le_two))]
 
 end Real

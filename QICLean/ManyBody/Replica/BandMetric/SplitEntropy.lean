@@ -146,15 +146,6 @@ namespace TransportData
 
 variable {K : ℕ} {H : Type*} {C : H → Type*} {ι : Type*}
 
-/-- The split entropy `η_{i,j}` of a term at a terminal leaf is continuous in the one-copy
-vector (`06-transport.tex`, lines 342–347). -/
-theorem continuous_splitEta (D : TransportData V K H C) (n : V → ℕ)
-    (E : EnergyTerms V n ι) (i : ι) (j : Σ h, Option (C h)) :
-    Continuous fun θ : (∀ v, Fin (n v)) → ℂ =>
-      D.splitEta E i j ((EuclideanSpace.equiv _ ℂ).symm θ) := by
-  unfold splitEta
-  exact continuous_finsetSum _ fun g _ => continuous_splitBandEta _ _
-
 /-- At a terminal leaf that is not a split leaf of a term, the split entropy of the term
 vanishes identically: the sum over exceptional bands is empty (`06-transport.tex`,
 lines 342–347). -/
