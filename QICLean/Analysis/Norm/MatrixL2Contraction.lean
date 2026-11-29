@@ -165,25 +165,36 @@ theorem l2_opNorm_isometricCompression_le [DecidableEq m]
     _ ≤ 1 * ‖H‖ * 1 := by gcongr
     _ = ‖H‖ := by ring
 
+omit [Fintype n] in
 /-- Every entry of an isometric compression is bounded by the operator norm of the
 uncompressed observable. -/
 theorem norm_isometricCompression_apply_le [DecidableEq m]
     (Z : Matrix m n ℂ) (hZ : Zᴴ * Z = 1) (H : Matrix m m ℂ) (i j : n) :
     ‖(Zᴴ * H * Z) i j‖ ≤ ‖H‖ := by
-  let M : Matrix n n ℂ := Zᴴ * H * Z
-  let ej : EuclideanSpace ℂ n := WithLp.toLp 2 (Pi.single j (1 : ℂ))
-  have hej : ‖ej‖ = 1 := by
-    have hsq : ‖ej‖ ^ 2 = 1 := by
-      simp [ej, EuclideanSpace.norm_sq_eq, Pi.single_apply]
-    nlinarith [norm_nonneg ej]
-  have hmul : WithLp.toLp 2 (M *ᵥ ej.ofLp) i = M i j := by
-    change (M *ᵥ Pi.single j (1 : ℂ)) i = M i j
-    simp [Matrix.mulVec_single_one]
-  calc ‖M i j‖ = ‖WithLp.toLp 2 (M *ᵥ ej.ofLp) i‖ := by rw [hmul]
-    _ ≤ ‖WithLp.toLp 2 (M *ᵥ ej.ofLp)‖ := PiLp.norm_apply_le _ i
-    _ ≤ ‖M‖ * ‖ej‖ := l2_opNorm_mulVec M ej
-    _ = ‖M‖ := by rw [hej, mul_one]
-    _ ≤ ‖H‖ := l2_opNorm_isometricCompression_le Z hZ H
+  let ui : EuclideanSpace ℂ m := WithLp.toLp 2 (fun a => Z a i)
+  let uj : EuclideanSpace ℂ m := WithLp.toLp 2 (fun a => Z a j)
+  have hcol : ∀ k : n, ‖WithLp.toLp 2 (fun a => Z a k)‖ = 1 := fun k => by
+    have hdiag := congrFun (congrFun hZ k) k
+    have hsq : ‖WithLp.toLp 2 (fun a => Z a k)‖ ^ 2 = 1 := by
+      rw [EuclideanSpace.norm_sq_eq]
+      have hre := congrArg Complex.re hdiag
+      simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply_eq,
+        Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, ← Complex.ofReal_sum,
+        Complex.ofReal_re, Complex.one_re] using hre
+    nlinarith [norm_nonneg (WithLp.toLp 2 (fun a => Z a k))]
+  have hentry : (Zᴴ * H * Z) i j = ⟪ui, WithLp.toLp 2 (H *ᵥ uj.ofLp)⟫_ℂ := by
+    simp only [ui, uj, Matrix.mul_apply, Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply,
+      EuclideanSpace.inner_eq_star_dotProduct, Finset.sum_mul, Pi.star_apply, Complex.star_def]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+  rw [hentry]
+  calc
+    ‖⟪ui, WithLp.toLp 2 (H *ᵥ uj.ofLp)⟫_ℂ‖ ≤ ‖ui‖ * ‖WithLp.toLp 2 (H *ᵥ uj.ofLp)‖ :=
+      norm_inner_le_norm _ _
+    _ ≤ ‖ui‖ * (‖H‖ * ‖uj‖) := by
+      gcongr
+      exact l2_opNorm_mulVec H uj
+    _ = ‖H‖ := by rw [hcol i, hcol j]; ring
 
 end Matrix
 

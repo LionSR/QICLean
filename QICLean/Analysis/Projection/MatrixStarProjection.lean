@@ -111,10 +111,10 @@ theorem range_reindex_projectionMatrix {σ β : Type*} [Fintype σ] [DecidableEq
   have hlin : toEuclideanLin (P.reindex e.symm e.symm) =
       U.symm.toLinearMap.comp ((toEuclideanLin P).comp U.toLinearMap) := by
     ext x b
-    show (toEuclideanLin (P.reindex e.symm e.symm) x) b = U.symm (toEuclideanLin P (U x)) b
+    change (toEuclideanLin (P.reindex e.symm e.symm) x) b = U.symm (toEuclideanLin P (U x)) b
     simp only [U, LinearIsometryEquiv.piLpCongrLeft_symm, LinearIsometryEquiv.piLpCongrLeft_apply,
       toEuclideanLin, toLpLin_apply, WithLp.ofLp_toLp, reindex_apply, submatrix_apply,
-      Equiv.symm_symm, mulVec, dotProduct, Function.comp_apply]
+      Equiv.symm_symm, mulVec, dotProduct]
     exact (Finset.sum_congr rfl fun b' _ => by simp).trans
       (Equiv.sum_comp e fun s => P (e b) s * x.ofLp (e.symm s))
   have hP : toEuclideanLin P = W.starProjection.toLinearMap := by

@@ -151,7 +151,8 @@ theorem cross_mul_eq_of_rank_le_one {α β : Type*} [Fintype β]
       simpa [Matrix.mulVec_single_one] using congrFun hvec x
     rw [hzero, hzero, hzero, zero_mul, zero_mul]
   · obtain ⟨φ, y, _, _, _, _, _, hfac⟩ :=
-      LinearMap.exists_smulRight_of_finrank_range_eq_one C.mulVecLin (by simpa [Matrix.rank] using h1)
+      LinearMap.exists_smulRight_of_finrank_range_eq_one C.mulVecLin
+        (by simpa [Matrix.rank] using h1)
     have hentry : ∀ x z, C x z = φ (Pi.single z 1) * y x := fun x z => by
       have h := congrFun (LinearMap.congr_fun hfac (Pi.single z 1)) x
       simpa [Matrix.mulVecLin_apply, Matrix.mulVec_single_one, smul_eq_mul] using h
