@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import Mathlib.LinearAlgebra.Matrix.Permutation
+import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 import QICLean.Algebra.Cohomology.LSymbol
 
 /-!
@@ -51,6 +52,13 @@ Moved from TNLean, `TNLean/Algebra/GeneralizedCocycle.lean` at commit `49b78ed82
 * `GeneralizedThreeCochain.coboundary_coboundary`: `d(df) = 1`.
 * `LSymbol.regularMatrix_mul`: `X^{h • x}_g Xˣ_h = Ωˣ_{g,h} Xˣ_{gh}`.
 * `LSymbol.pow_card_eq_coboundary`: `Ω ^ |G| = dχ`.
+* `GeneralizedCohomology.isGeneralizedCocycle_iff_isMulCocycle₂`,
+  `GeneralizedCohomology.exists_coboundary_iff_isMulCoboundary₂`: identification of
+  `LSymbol.IsGeneralizedCocycle` and `ActionTensorGauge.coboundary` with Mathlib's
+  `groupCohomology.IsMulCocycle₂` / `IsMulCoboundary₂` on `Gᵐᵒᵖ` acting on `X → ℂˣ`.
+* `GeneralizedCohomology.H2Class_eq_iff_exists_coboundary_div`,
+  `GeneralizedCohomology.card_nsmul_H2Class_eq_zero`: classes in
+  `groupCohomology.H2 (Rep.ofMulDistribMulAction Gᵐᵒᵖ (X → ℂˣ))`.
 -/
 
 variable {G : Type} {X : Type*} [Group G] [MulAction G X]
@@ -282,4 +290,182 @@ theorem pow_card_eq_coboundary [Fintype G] {Ω : LSymbol G X}
   exact pow_card_eq_coboundary_apply hΩ x g h
 
 end LSymbol
+
+/-! ### Identification with Mathlib's group cohomology on `Gᵐᵒᵖ`
+
+The generalized cocycle equation
+`Ωˣ_{g,hk} Ωˣ_{h,k} = Ω^{k • x}_{g,h} Ωˣ_{gh,k}` and coboundary
+`(dχ)ˣ_{g,h} = χ^{h • x}_g χˣ_h / χˣ_{gh}` are Mathlib's multiplicative
+2-cocycle and 2-coboundary equations for the opposite group `Gᵐᵒᵖ` acting on
+the commutative coefficient group `X → Units ℂ` by `(op g • f) x = f (g • x)`. -/
+
+namespace GeneralizedCohomology
+
+set_option warn.classDefReducibility false in
+/-- The left action of the opposite group `Gᵐᵒᵖ` on `X → Units ℂ` induced by a left action of `G`
+on `X`: `(op g • f) x = f (g • x)`. It is scoped so it does not compete with other actions on
+functions into `Units ℂ`. -/
+scoped instance mulOppositeAction {G : Type*} {X : Type*} [Group G] [MulAction G X] :
+    MulDistribMulAction Gᵐᵒᵖ (X → Units ℂ) where
+  smul a f x := f (MulOpposite.unop a • x)
+  one_smul f := funext fun x => by
+    change f ((1 : G) • x) = f x
+    rw [one_smul]
+  mul_smul a b f := funext fun x => by
+    change f ((MulOpposite.unop b * MulOpposite.unop a) • x) =
+      f (MulOpposite.unop b • (MulOpposite.unop a • x))
+    rw [mul_smul]
+  smul_one _ := rfl
+  smul_mul _ _ _ := rfl
+
+open scoped GeneralizedCohomology
+
+/-- Reindex a label-dependent two-cochain `Ω : LSymbol G X` as a two-cochain on `Gᵐᵒᵖ` with
+coefficients in `X → Units ℂ`, reversing the two group arguments:
+`toMulOppositeCochain Ω (op h, op g) x = Ω x g h`. -/
+def toMulOppositeCochain (Ω : LSymbol G X) : Gᵐᵒᵖ × Gᵐᵒᵖ → (X → Units ℂ) :=
+  fun p x => Ω x (MulOpposite.unop p.2) (MulOpposite.unop p.1)
+
+/-- Reindex a label-dependent one-cochain `χ : ActionTensorGauge G X` as a one-cochain on `Gᵐᵒᵖ`
+with coefficients in `X → Units ℂ`. -/
+def gaugeToMulOppositeCochain (χ : ActionTensorGauge G X) : Gᵐᵒᵖ → (X → Units ℂ) :=
+  fun a x => χ (MulOpposite.unop a) x
+
+omit [Group G] [MulAction G X] in
+@[simp]
+theorem toMulOppositeCochain_apply (Ω : LSymbol G X) (a b : Gᵐᵒᵖ) (x : X) :
+    toMulOppositeCochain Ω (a, b) x = Ω x (MulOpposite.unop b) (MulOpposite.unop a) :=
+  rfl
+
+omit [Group G] [MulAction G X] in
+@[simp]
+theorem toMulOppositeCochain_one :
+    toMulOppositeCochain (1 : LSymbol G X) = 1 :=
+  rfl
+
+omit [Group G] [MulAction G X] in
+@[simp]
+theorem toMulOppositeCochain_mul (Ω₁ Ω₂ : LSymbol G X) :
+    toMulOppositeCochain (Ω₁ * Ω₂) =
+      toMulOppositeCochain Ω₁ * toMulOppositeCochain Ω₂ :=
+  rfl
+
+omit [Group G] [MulAction G X] in
+@[simp]
+theorem toMulOppositeCochain_div (Ω₁ Ω₂ : LSymbol G X) :
+    toMulOppositeCochain (Ω₁ / Ω₂) =
+      toMulOppositeCochain Ω₁ / toMulOppositeCochain Ω₂ :=
+  rfl
+
+omit [Group G] [MulAction G X] in
+@[simp]
+theorem toMulOppositeCochain_pow (Ω : LSymbol G X) (n : ℕ) :
+    toMulOppositeCochain (Ω ^ n) = toMulOppositeCochain Ω ^ n :=
+  rfl
+
+/-- `LSymbol.IsGeneralizedCocycle` is equivalent to Mathlib's `groupCohomology.IsMulCocycle₂`
+for the opposite-group action of `Gᵐᵒᵖ` on `X → Units ℂ`. -/
+theorem isGeneralizedCocycle_iff_isMulCocycle₂ (Ω : LSymbol G X) :
+    LSymbol.IsGeneralizedCocycle Ω ↔
+      groupCohomology.IsMulCocycle₂ (toMulOppositeCochain Ω) := by
+  constructor
+  · intro hΩ a b c
+    funext x
+    change Ω x (MulOpposite.unop c) (MulOpposite.unop b * MulOpposite.unop a) *
+        Ω x (MulOpposite.unop b) (MulOpposite.unop a) =
+      Ω (MulOpposite.unop a • x) (MulOpposite.unop c) (MulOpposite.unop b) *
+        Ω x (MulOpposite.unop c * MulOpposite.unop b) (MulOpposite.unop a)
+    simpa only [one_mul] using
+      hΩ x (MulOpposite.unop c) (MulOpposite.unop b) (MulOpposite.unop a)
+  · intro hΩ x g h k
+    have hEq := congrFun (hΩ (MulOpposite.op k) (MulOpposite.op h) (MulOpposite.op g)) x
+    change Ω x g (h * k) * Ω x h k = Ω (k • x) g h * Ω x (g * h) k at hEq
+    simpa only [one_mul] using hEq
+
+/-- Being a generalized coboundary `Ω = ActionTensorGauge.coboundary χ` is equivalent to
+Mathlib's `groupCohomology.IsMulCoboundary₂` on `Gᵐᵒᵖ` with coefficients in `X → Units ℂ`. -/
+theorem exists_coboundary_iff_isMulCoboundary₂ (Ω : LSymbol G X) :
+    (∃ χ : ActionTensorGauge G X, Ω = ActionTensorGauge.coboundary χ) ↔
+      groupCohomology.IsMulCoboundary₂ (toMulOppositeCochain Ω) := by
+  constructor
+  · rintro ⟨χ, rfl⟩
+    refine ⟨gaugeToMulOppositeCochain χ, fun a b => funext fun x => ?_⟩
+    change χ (MulOpposite.unop b) (MulOpposite.unop a • x) /
+        χ (MulOpposite.unop b * MulOpposite.unop a) x * χ (MulOpposite.unop a) x =
+      (χ (MulOpposite.unop b) (MulOpposite.unop a • x) * χ (MulOpposite.unop a) x) /
+        χ (MulOpposite.unop b * MulOpposite.unop a) x
+    rw [div_mul_eq_mul_div]
+  · rintro ⟨φ, hφ⟩
+    refine ⟨fun g x => φ (MulOpposite.op g) x, funext fun x => funext fun g => funext fun h => ?_⟩
+    have hEq := congrFun (hφ (MulOpposite.op h) (MulOpposite.op g)) x
+    change φ (MulOpposite.op g) (h • x) / φ (MulOpposite.op (g * h)) x *
+        φ (MulOpposite.op h) x = Ω x g h at hEq
+    rw [div_mul_eq_mul_div] at hEq
+    exact hEq.symm
+
+/-- Every generalized coboundary defines a Mathlib multiplicative 2-coboundary on `Gᵐᵒᵖ`. -/
+theorem isMulCoboundary₂_coboundary (χ : ActionTensorGauge G X) :
+    groupCohomology.IsMulCoboundary₂ (toMulOppositeCochain (ActionTensorGauge.coboundary χ)) :=
+  (exists_coboundary_iff_isMulCoboundary₂ _).mp ⟨χ, rfl⟩
+
+section H2
+
+variable {X : Type} [MulAction G X]
+
+/-- The class of a generalized 2-cocycle in Mathlib's degree-two group cohomology
+`H²(Gᵐᵒᵖ, X → Units ℂ)`. -/
+noncomputable def H2Class {Ω : LSymbol G X} (hΩ : LSymbol.IsGeneralizedCocycle Ω) :
+    groupCohomology.H2 (Rep.ofMulDistribMulAction Gᵐᵒᵖ (X → Units ℂ)) :=
+  groupCohomology.H2π (Rep.ofMulDistribMulAction Gᵐᵒᵖ (X → Units ℂ))
+    (groupCohomology.cocyclesOfIsMulCocycle₂
+      ((isGeneralizedCocycle_iff_isMulCocycle₂ Ω).mp hΩ))
+
+/-- Two generalized 2-cocycles have the same class in `H²(Gᵐᵒᵖ, X → Units ℂ)` if and only if
+their ratio is a generalized coboundary. -/
+theorem H2Class_eq_iff_exists_coboundary_div {Ω₁ Ω₂ : LSymbol G X}
+    (h₁ : LSymbol.IsGeneralizedCocycle Ω₁) (h₂ : LSymbol.IsGeneralizedCocycle Ω₂) :
+    H2Class h₁ = H2Class h₂ ↔
+      ∃ χ : ActionTensorGauge G X, Ω₁ / Ω₂ = ActionTensorGauge.coboundary χ := by
+  rw [H2Class, H2Class, groupCohomology.H2π_eq_iff, exists_coboundary_iff_isMulCoboundary₂,
+    toMulOppositeCochain_div]
+  constructor
+  · intro h
+    exact groupCohomology.isMulCoboundary₂_of_mem_coboundaries₂
+      (G := Gᵐᵒᵖ) (M := X → Units ℂ) _ h
+  · intro h
+    exact (groupCohomology.coboundariesOfIsMulCoboundary₂ h).property
+
+/-- A generalized 2-cocycle has zero class in `H²(Gᵐᵒᵖ, X → Units ℂ)` if and only if it is a
+generalized coboundary. -/
+theorem H2Class_eq_zero_iff_exists_coboundary {Ω : LSymbol G X}
+    (hΩ : LSymbol.IsGeneralizedCocycle Ω) :
+    H2Class hΩ = 0 ↔ ∃ χ : ActionTensorGauge G X, Ω = ActionTensorGauge.coboundary χ := by
+  have h1 : LSymbol.IsGeneralizedCocycle (1 : LSymbol G X) := by
+    intro x g h k
+    simp
+  have hzero : H2Class h1 = 0 := by
+    have h0 : groupCohomology.cocyclesOfIsMulCocycle₂
+        ((isGeneralizedCocycle_iff_isMulCocycle₂ (1 : LSymbol G X)).mp h1) = 0 := by
+      ext p x
+      rfl
+    rw [H2Class, h0, map_zero]
+  rw [← hzero, H2Class_eq_iff_exists_coboundary_div hΩ h1, div_one]
+
+/-- In `H²(Gᵐᵒᵖ, X → Units ℂ)`, the `|G|`-multiple of the class of every generalized 2-cocycle
+for a finite group vanishes (`LSymbol.pow_card_eq_coboundary`). -/
+theorem card_nsmul_H2Class_eq_zero [Fintype G] {Ω : LSymbol G X}
+    (hΩ : LSymbol.IsGeneralizedCocycle Ω) :
+    Fintype.card G • H2Class hΩ = 0 := by
+  have hpow : LSymbol.IsGeneralizedCocycle (Ω ^ Fintype.card G) := by
+    rw [LSymbol.pow_card_eq_coboundary hΩ]
+    exact ActionTensorGauge.isGeneralizedCocycle_coboundary _
+  have hsmul : Fintype.card G • H2Class hΩ = H2Class hpow := by
+    rw [H2Class, H2Class, ← map_nsmul]
+    congr 1
+  rw [hsmul, H2Class_eq_zero_iff_exists_coboundary hpow]
+  exact ⟨LSymbol.determinantCochain Ω, LSymbol.pow_card_eq_coboundary hΩ⟩
+
+end H2
+
+end GeneralizedCohomology
 
