@@ -594,7 +594,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
   Local trace preservation follows by induction on $r$, since each bilateral Clifford--CNOT--$Z$-measurement layer and the final local Pauli layer are trace-preserving. For the Bell-projector identity, after the local Cliffords and bilateral CNOT fan-in transform $x$ into $z$, measuring the pivot pair in the computational basis maps $P_x$ to the sum over the two outcomes $(a, b) \in \{0, 1\}^2$ satisfying $a \oplus b = z_{\mathrm{pivot}, 2}$, each weighted by $1/2$ and leaving the updated residual Bell state on the remaining pairs. When $s \neq 0$, the pivot bit satisfies $z_{\mathrm{pivot}, 2} = s \cdot x$, so the classical feed-forward supplies $a \oplus b = s \cdot x$; when $s = 0$, the measurement outcomes instead satisfy $a \oplus b = x_{\mathrm{pivot}, 2}$ on the last pair, and the classical post-processing explicitly outputs the constant syndrome bit $0 = 0 \cdot x$ regardless of $(a, b)$. In both cases the two branches recombine with total weight $1$ and pass $s \cdot x$ to the remaining $r - 1$ rounds, and the final local Pauli layer shifts the residual Bell string by $D(\operatorname{syn}_S(x))$. For the collision bound, induct on $r$: when $x \neq y$, the nonzero difference $d = x \oplus y$ has $s \cdot d = 0$ on exactly half of all first-step check vectors $s$, and each step maps equal pairs to equal pairs, so the induction hypothesis halves the collision fraction at every round.
 \end{proof}
 
-\begin{theorem}[Rate-$1/2$ hashing distillation bridge]
+\begin{theorem}[Hashing distillation at rate $1/2$]
   \label{thm:hashing_distillation_rate_half}
   \lean{QuantumCircuit.isAchievableDistillationRate_half_isotropicState2, QuantumCircuit.isAchievableDistillationRate_half_of_maxEntangledOverlap_ge}
   \uses{thm:isotropic_bell_diagonal, thm:bdsw_hashing_action_and_collision}
@@ -628,7 +628,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{theorem}[Unconditional Shor--Smolin--Terhal nonadditivity]
   \label{thm:sst_nonadditivity}
   \lean{QuantumCircuit.exists_ppt_entangled_distillableEntanglement_superadditive_of_npt_undistillable}
-  \uses{thm:klc_witness_superactivation, thm:positive_rate_distillability_equivalence, thm:distillable_entanglement_zero_ppt, thm:distillable_entanglement_strict_superadditivity}
+  \uses{thm:klc_witness_superactivation, thm:positive_rate_distillability_equivalence, thm:distillable_entanglement_zero_ppt}
   \leanok
   Let $d_A, d_B, N \in \N$ with $N > 0$, and let $\rho$ be a density operator ($\rho \ge 0$, $\tr(\rho) = 1$) on $\C^{d_A} \otimes \C^{d_B}$ that is NPT and finite-copy undistillable. Then there exist $d_C, d_D \in \N$ and a PPT entangled density operator $\sigma$ on $\C^{d_C} \otimes \C^{d_D}$ ($\sigma \ge 0$, $\tr(\sigma) = 1$, $\sigma^{T_1} \ge 0$, $\sigma$ not separable) such that for every bipartite protocol class $\mathcal{P}$ with $\mathrm{LOCC}_{\mathbb{N}} \subseteq \mathcal{P} \subseteq \overline{\mathrm{SEP}}$,
   \begin{align}
