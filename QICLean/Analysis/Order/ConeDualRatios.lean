@@ -17,7 +17,8 @@ positive functional that vanishes on the denominator can be added to
 one that is strictly positive there.
 -/
 
-open scoped ENNReal
+open Filter
+open scoped ENNReal Topology
 
 namespace ProperCone
 
@@ -174,5 +175,104 @@ theorem upperRatio_eq_inv_lowerRatio
       rw [← hr] at hle
       exact (not_le_of_gt (inv_pos.mpr hp)) hle
     rw [upperRatio, hemp, sInf_empty, ← hr, ENNReal.ofReal_zero, ENNReal.inv_zero]
+
+/-- The product of the attained lower scales controls all two-functional
+cross products, and conversely. This formulation makes sense at the
+boundary without requiring that any particular dual ratio be attained. -/
+theorem one_le_mul_lowerRatios_iff_dual_cross
+    (hC : (C : ConvexCone ℝ E).Salient) (ha : a ∈ C) (ha₀ : a ≠ 0)
+    (hb : b ∈ C) (hb₀ : b ≠ 0) {k : ℝ} (hk : 0 < k) :
+    1 ≤ k * (C.lowerRatio a b * C.lowerRatio b a) ↔
+      ∀ f g : StrongDual ℝ E, (∀ z ∈ C, 0 ≤ f z) → (∀ z ∈ C, 0 ≤ g z) →
+        f a * g b ≤ k * (f b * g a) := by
+  obtain ⟨hm, hma⟩ := lowerRatio_mem_of_salient hC ha hb hb₀
+  obtain ⟨hn, hnb⟩ := lowerRatio_mem_of_salient hC hb ha ha₀
+  constructor
+  · intro h f g hf hg
+    have hf' := hf _ hnb
+    have hg' := hg _ hma
+    rw [map_sub, map_smul, smul_eq_mul, sub_nonneg] at hf' hg'
+    calc
+      f a * g b ≤ (k * (C.lowerRatio a b * C.lowerRatio b a)) * (f a * g b) :=
+        le_mul_of_one_le_left (mul_nonneg (hf _ ha) (hg _ hb)) h
+      _ = k * ((C.lowerRatio b a * f a) * (C.lowerRatio a b * g b)) := by ring
+      _ ≤ k * (f b * g a) :=
+        mul_le_mul_of_nonneg_left
+          (mul_le_mul hf' hg' (mul_nonneg hm (hg _ hb)) (hf _ hb)) hk.le
+  · intro h
+    obtain ⟨f₀, hf₀, hf₀b⟩ := exists_positive_functional_of_salient hC hb hb₀
+    obtain ⟨g₀, hg₀, hg₀a⟩ := exists_positive_functional_of_salient hC ha ha₀
+    have hlo {r s : ℝ} (hr : r ∈ C.positiveDualRatios a b)
+        (hs : s ∈ C.positiveDualRatios b a) : 1 ≤ k * (r * s) := by
+      obtain ⟨f, hf, hfb, rfl⟩ := hr
+      obtain ⟨g, hg, hga, rfl⟩ := hs
+      rw [div_mul_div_comm, ← mul_div_assoc, le_div_iff₀ (mul_pos hfb hga), one_mul]
+      simpa only [mul_comm] using h g f hg hf
+    have hrnon : (C.positiveDualRatios a b).Nonempty := ⟨_, f₀, hf₀, hf₀b, rfl⟩
+    have hsnon : (C.positiveDualRatios b a).Nonempty := ⟨_, g₀, hg₀, hg₀a, rfl⟩
+    have hp {s : ℝ} (hs : s ∈ C.positiveDualRatios b a) :
+        1 ≤ k * (C.lowerRatio a b * s) := by
+      have hspos : 0 < s := by
+        have hsn : 0 ≤ s := by
+          obtain ⟨g, hg, hga, rfl⟩ := hs
+          exact div_nonneg (hg _ hb) hga.le
+        rcases hsn.lt_or_eq with hp | hz
+        · exact hp
+        · have hf := hlo (r := f₀ a / f₀ b) ⟨f₀, hf₀, hf₀b, rfl⟩ hs
+          rw [← hz, mul_zero, mul_zero] at hf
+          linarith
+      have hbnd : 1 / (k * s) ≤ C.lowerRatio a b := by
+        rw [lowerRatio_eq_sInf_positiveDualRatios hC ha hb hb₀]
+        apply le_csInf hrnon
+        intro r hr
+        exact (div_le_iff₀ (mul_pos hk hspos)).2 (by
+          simpa only [mul_left_comm, mul_comm, mul_assoc] using hlo hr hs)
+      have hprod := (div_le_iff₀ (mul_pos hk hspos)).1 hbnd
+      linarith only [hprod, show C.lowerRatio a b * (k * s) =
+        k * (C.lowerRatio a b * s) by ring]
+    have hmpos : 0 < C.lowerRatio a b := by
+      rcases hm.lt_or_eq with hp' | hz
+      · exact hp'
+      · have hh := hp (s := g₀ b / g₀ a) ⟨g₀, hg₀, hg₀a, rfl⟩
+        rw [← hz, zero_mul, mul_zero] at hh
+        linarith
+    have hbnd : 1 / (k * C.lowerRatio a b) ≤ C.lowerRatio b a := by
+      rw [lowerRatio_eq_sInf_positiveDualRatios hC hb ha ha₀]
+      apply le_csInf hsnon
+      intro s hs
+      exact (div_le_iff₀ (mul_pos hk hmpos)).2 (by
+        simpa only [mul_left_comm, mul_comm, mul_assoc] using hp hs)
+    have hprod := (div_le_iff₀ (mul_pos hk hmpos)).1 hbnd
+    linarith only [hprod, show C.lowerRatio b a * (k * C.lowerRatio a b) =
+      k * (C.lowerRatio a b * C.lowerRatio b a) by ring]
+
+/-- The universal two-functional cross inequalities define a closed set
+of pairs. This closed set includes zero coordinates, but the order-scale
+characterization is used only on nonzero cone vectors. -/
+theorem isClosed_dual_cross (C : ProperCone ℝ E) (k : ℝ) :
+    IsClosed {p : E × E | ∀ f g : StrongDual ℝ E,
+      (∀ z ∈ C, 0 ≤ f z) → (∀ z ∈ C, 0 ≤ g z) →
+      f p.1 * g p.2 ≤ k * (f p.2 * g p.1)} := by
+  simp only [Set.ofPred_forall]
+  refine isClosed_iInter fun f => isClosed_iInter fun g =>
+    isClosed_iInter fun _ => isClosed_iInter fun _ => ?_
+  apply isClosed_le <;> fun_prop
+
+/-- A fixed finite projective bound passes to nonzero cone limits, even
+when the limits lie on the boundary. The approximating pairs need not
+stay a uniform distance from zero. -/
+theorem one_le_mul_lowerRatios_of_tendsto
+    (hC : (C : ConvexCone ℝ E).Salient) (ha : a ∈ C) (ha₀ : a ≠ 0)
+    (hb : b ∈ C) (hb₀ : b ≠ 0) {k : ℝ} (hk : 0 < k)
+    {ι : Type*} {l : Filter ι} [l.NeBot] {u v : ι → E}
+    (hu : Tendsto u l (𝓝 a)) (hv : Tendsto v l (𝓝 b))
+    (h : ∀ᶠ i in l, u i ∈ C ∧ u i ≠ 0 ∧ v i ∈ C ∧ v i ≠ 0 ∧
+      1 ≤ k * (C.lowerRatio (u i) (v i) * C.lowerRatio (v i) (u i))) :
+    1 ≤ k * (C.lowerRatio a b * C.lowerRatio b a) := by
+  apply (one_le_mul_lowerRatios_iff_dual_cross hC ha ha₀ hb hb₀ hk).2
+  apply (C.isClosed_dual_cross k).mem_of_tendsto (hu.prodMk_nhds hv)
+  filter_upwards [h] with i hi
+  exact (one_le_mul_lowerRatios_iff_dual_cross hC hi.1 hi.2.1 hi.2.2.1 hi.2.2.2.1 hk).1
+    hi.2.2.2.2
 
 end ProperCone

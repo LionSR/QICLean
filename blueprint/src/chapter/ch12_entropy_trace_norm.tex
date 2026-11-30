@@ -1486,6 +1486,39 @@ Theorem~\ref{thm:trace_norm_abs}.
     hence $x=0$.
 \end{proof}
 
+\begin{theorem}[Closed dual test for a finite projective bound]
+    \label{thm:dual_cross_projective_bound}
+    \lean{ProperCone.one_le_mul_lowerRatios_iff_dual_cross,ProperCone.isClosed_dual_cross,
+        ProperCone.one_le_mul_lowerRatios_of_tendsto}
+    \leanok
+    \uses{def:lower_cone_ratio,def:dual_order_ratios}
+    Let $C$ be closed and salient, let $a,b\in C\setminus\{0\}$, and
+    fix $k>0$. Write $m=\inf(a/b)$ and $n=\inf(b/a)$. Then $1\le kmn$ if
+    and only if all continuous linear functionals $f,g$ nonnegative on
+    $C$ satisfy
+    \begin{align}
+        f(a)g(b) &\le k f(b)g(a).
+    \end{align}
+    These inequalities define a closed set of pairs. Thus the fixed
+    bound $1\le kmn$ passes to limits whose two coordinates remain
+    nonzero, including boundary pairs.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,lem:dual_order_ratio_comparison,
+        thm:dual_variational_projective_scales}
+    The attained residuals give $n f(a)\le f(b)$ and
+    $m g(b)\le g(a)$. Multiplying gives the forward implication.
+    Conversely, for $r=f(a)/f(b)$ and $s=g(b)/g(a)$ with both
+    denominators positive, the inequality with $f$ and $g$ exchanged
+    gives $1\le krs$. Both ratio sets are nonempty by separation, so
+    each such $s$ is positive. Taking the infimum over $r$ yields
+    $m\ge 1/(ks)$. In particular $m>0$, and taking the infimum over
+    $s$ in $s\ge 1/(km)$ gives $1\le kmn$. No attaining dual
+    functional is needed. For fixed $f,g$, each side of the cross
+    inequality is continuous in the pair, and arbitrary intersections
+    of closed sets are closed.
+\end{proof}
+
 \begin{lemma}[Attainment and bounds for cone ratios]
     \label{lem:lower_cone_ratio_bounds}
     \lean{ProperCone.lowerRatio_bddAbove, ProperCone.lowerRatio_mem,
