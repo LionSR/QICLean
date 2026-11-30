@@ -2441,20 +2441,26 @@ unitary norm arguments.
 - **Decision:** Plain named lemmas at the lowest layer needed remove all duplicated
   idioms without introducing custom tactics.
 
-### Candidate: Kronecker/diagonal sandwich by injective reindexing maps (2026-11-30)
+### Kronecker/diagonal sandwich by single-column-supported maps — promoted lemmas (2026-11-30)
 
-- **Pattern:** Evaluate an entry of `(K₁ ⊗ₖ K₂) * X * (K₁ ⊗ₖ K₂)ᴴ` when `K₁`, `K₂`
-  are indicator/single-entry reindexing matrices (`if g = f p then 1 else 0`) by
-  expanding `Matrix.mul_apply`, `Matrix.kroneckerMap_apply`, and collapsing two
-  finite sums via `Finset.sum_eq_single`.
-- **Seen:** `Circuit/Model/FlagSelectionCircuit.lean` (`flag01ExtractMat_sandwich_flaggedHalf`,
-  `toSeparableOperation_map_bipartiteConstPrep`),
-  `Circuit/Model/BipartiteRateTransfer.lean` (`toSeparableOperation_map_discardRightBipartiteCircuit`),
-  and `Circuit/Model/FlagSelectionDistillation.lean` (`multiPairFlagProj_sandwich_flaggedHalf`).
-- **Decision:** Recorded as a candidate for promotion to a shared injective-reindexing
-  sandwich lemma in `Circuit/Model/` or `Algebra/`. Also factored the two same-file
-  flag-01 branch patterns (`isTP_of_flag01_branch`, `flag01_complement_mul_proj_eq_zero`,
-  `flag01_branch01_sum_eq`) in `FlagSelectionCircuit.lean`.
+- **Pattern:** Evaluate an entry of `(K₁ ⊗ₖ K₂) * X * (K₁ ⊗ₖ K₂)ᴴ` when each row of
+  `K₁`, `K₂` is supported on at most one column (`K₁ a b = if b = f₁ a then w₁ a else 0`),
+  including indicator reindexing maps, matrix-unit constant preparations, and diagonal
+  projectors, by expanding `Matrix.mul_apply`/`Matrix.kroneckerMap_apply` and collapsing
+  two finite sums via `Finset.sum_eq_single`.
+- **Reuse:** Promoted `Matrix.kronecker_singleCol_sandwich_apply` and
+  `Matrix.diagonal_kronecker_sandwich_apply` in
+  `QICLean/Algebra/Kronecker/KroneckerSandwich.lean`, replacing all call sites across
+  `Circuit/Model/FlagSelectionCircuit.lean` (`flag01ExtractMat_sandwich_flaggedHalf`,
+  `toSeparableOperation_map_bipartiteConstPrep`, `twoCopyFlagProj_sandwich_flaggedHalf_eq_zero_of_ne`,
+  `trace_twoCopyFlagProj_sandwich_flaggedHalf`),
+  `Circuit/Model/BipartiteRateTransfer.lean`
+  (`toSeparableOperation_map_discardRightBipartiteCircuit`), and
+  `Circuit/Model/FlagSelectionDistillation.lean`
+  (`multiPairFlagProj_sandwich_flaggedHalf`).
+- **Decision:** Two plain entrywise lemmas in `Algebra/Kronecker/KroneckerSandwich.lean`
+  remove the cross-file duplication and also eliminate the private
+  `diagonal_kronecker_sandwich_apply` duplicate in `FlagSelectionCircuit.lean`.
 
 ### Ring offset distinctness and parallel teleportation conjugation — promoted lemmas (2026-11-30)
 

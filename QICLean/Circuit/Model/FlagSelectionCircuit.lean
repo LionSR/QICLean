@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Algebra.Kronecker.KroneckerSandwich
 import QICLean.Channel.Entanglement.DistillationNonadditivity
 import QICLean.Circuit.Model.BipartiteCircuit
 
@@ -185,25 +186,9 @@ theorem flag01ExtractMat_sandwich_flaggedHalf
       (1 / 4 : ℂ) • bipartiteTensor ρ σ := by
   rw [← flaggedHalf_twoCopies_extract01 ρ σ]
   ext ⟨pA, pB⟩ ⟨qA, qB⟩
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
-    flag01ExtractMat, Matrix.of_apply, Matrix.submatrix_apply, Prod.map_apply]
-  rw [Finset.sum_eq_single (flag01 qA, flag01 qB)]
-  · rw [Finset.sum_eq_single (flag01 pA, flag01 pB)]
-    · simp
-    · rintro ⟨fA, fB⟩ _ hne
-      by_cases h1 : fA = flag01 pA
-      · by_cases h2 : fB = flag01 pB
-        · exact absurd (Prod.ext h1 h2) hne
-        · simp [h2]
-      · simp [h1]
-    · simp
-  · rintro ⟨gA, gB⟩ _ hne
-    by_cases h1 : gA = flag01 qA
-    · by_cases h2 : gB = flag01 qB
-      · exact absurd (Prod.ext h1 h2) hne
-      · simp [h2]
-    · simp [h1]
-  · simp
+  rw [Matrix.kronecker_singleCol_sandwich_apply (flag01ExtractMat A C) (flag01ExtractMat B D)
+    flag01 flag01 (fun _ ↦ 1) (fun _ ↦ 1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)]
+  simp [Matrix.submatrix_apply]
 
 /-- Trace-preserving local Kraus family discarding an input register `X` and preparing the
 computational basis state `|y₀⟩⟨y₀|` on `Y`. -/
@@ -485,22 +470,15 @@ theorem toSeparableOperation_map_bipartiteConstPrep {X Y Xout Yout : Type}
         (Matrix.single x₀ x (1 : ℂ) ⊗ₖ Matrix.single y₀ y (1 : ℂ))ᴴ =
       ρ (x, y) (x, y) • Matrix.single (x₀, y₀) (x₀, y₀) 1 := by
     intro x y
-    have hkron : Matrix.single x₀ x (1 : ℂ) ⊗ₖ Matrix.single y₀ y (1 : ℂ) =
-        Matrix.single (x₀, y₀) (x, y) (1 : ℂ) := by
-      ext ⟨a, b⟩ ⟨c, d⟩
-      simp [Matrix.kroneckerMap_apply, Matrix.single_apply, Prod.mk.injEq]
-      split_ifs <;> simp_all
-    rw [hkron, Matrix.conjTranspose_single, star_one]
     ext ⟨a, b⟩ ⟨a', b'⟩
-    simp only [Matrix.mul_apply, Matrix.single_apply, Matrix.smul_apply, smul_eq_mul]
-    rw [Finset.sum_eq_single (x, y)]
-    · rw [Finset.sum_eq_single (x, y)]
-      · by_cases h1 : (x₀, y₀) = (a, b) <;> by_cases h2 : (x₀, y₀) = (a', b') <;>
-          simp [h1, h2]
-      · intro p _ hp; simp [Ne.symm hp]
-      · simp
-    · intro q _ hq; simp [Ne.symm hq]
-    · simp
+    rw [Matrix.kronecker_singleCol_sandwich_apply (Matrix.single x₀ x (1 : ℂ))
+      (Matrix.single y₀ y (1 : ℂ)) (fun _ ↦ x) (fun _ ↦ y)
+      (fun a ↦ if x₀ = a then (1 : ℂ) else 0) (fun b ↦ if y₀ = b then (1 : ℂ) else 0)
+      (fun a c ↦ by simp only [Matrix.single_apply]; split_ifs <;> simp_all)
+      (fun b d ↦ by simp only [Matrix.single_apply]; split_ifs <;> simp_all)]
+    by_cases ha : x₀ = a <;> by_cases hb : y₀ = b <;>
+      by_cases ha' : x₀ = a' <;> by_cases hb' : y₀ = b' <;>
+      subst_vars <;> simp_all [Matrix.single_apply]
   simp_rw [hterm, ← Finset.sum_smul]
   congr 1
   simp [Matrix.trace, Matrix.diag, Fintype.sum_prod_type]
@@ -513,20 +491,6 @@ private theorem flaggedHalf_apply_eq_zero_of_isRight_ne
   cases x <;> cases y <;> cases x' <;> cases y' <;>
     simp [flaggedHalf, flagLeft, flagRight] at h ⊢
 
-private theorem diagonal_kronecker_sandwich_apply {X Y : Type} [Fintype X] [DecidableEq X]
-    [Fintype Y] [DecidableEq Y] (dA : X → ℂ) (dB : Y → ℂ) (M : Matrix (X × Y) (X × Y) ℂ)
-    (p q : X × Y) :
-    ((Matrix.diagonal dA ⊗ₖ Matrix.diagonal dB) * M *
-        (Matrix.diagonal dA ⊗ₖ Matrix.diagonal dB)ᴴ) p q =
-      dA p.1 * dB p.2 * M p q * star (dA q.1 * dB q.2) := by
-  have hk : Matrix.diagonal dA ⊗ₖ Matrix.diagonal dB =
-      Matrix.diagonal fun r : X × Y ↦ dA r.1 * dB r.2 := by
-    ext ⟨a, b⟩ ⟨a', b'⟩
-    simp only [Matrix.kroneckerMap_apply, Matrix.diagonal_apply, Prod.mk.injEq]
-    split_ifs <;> simp_all
-  rw [hk, Matrix.diagonal_conjTranspose, Matrix.mul_diagonal, Matrix.diagonal_mul]
-  rfl
-
 /-- On `bipartiteCopies 2 (flaggedHalf ρ σ)`, every mismatched flag outcome `bA ≠ bB` produces
 the zero branch matrix. -/
 theorem twoCopyFlagProj_sandwich_flaggedHalf_eq_zero_of_ne
@@ -538,7 +502,8 @@ theorem twoCopyFlagProj_sandwich_flaggedHalf_eq_zero_of_ne
         bipartiteCopies 2 (flaggedHalf ρ σ) *
       (twoCopyFlagProj A C bA ⊗ₖ twoCopyFlagProj B D bB)ᴴ = 0 := by
   ext ⟨fA, fB⟩ ⟨gA, gB⟩
-  rw [twoCopyFlagProj, twoCopyFlagProj, diagonal_kronecker_sandwich_apply, Matrix.zero_apply]
+  rw [twoCopyFlagProj, twoCopyFlagProj, Matrix.diagonal_kronecker_sandwich_apply,
+    Matrix.zero_apply]
   by_cases hA : (fA 0).isRight = bA.1 ∧ (fA 1).isRight = bA.2
   · by_cases hB : (fB 0).isRight = bB.1 ∧ (fB 1).isRight = bB.2
     · have hdiff : (fA 0).isRight ≠ (fB 0).isRight ∨ (fA 1).isRight ≠ (fB 1).isRight := by
@@ -602,7 +567,7 @@ theorem trace_twoCopyFlagProj_sandwich_flaggedHalf
         (if (p.1 1).isRight = b.2 ∧ (p.2 1).isRight = b.2 then
           flaggedHalf ρ σ (p.1 1, p.2 1) (p.1 1, p.2 1) else 0) := by
     intro ⟨fA, fB⟩
-    rw [diagonal_kronecker_sandwich_apply, bipartiteCopies_apply, Fin.prod_univ_two]
+    rw [Matrix.diagonal_kronecker_sandwich_apply, bipartiteCopies_apply, Fin.prod_univ_two]
     by_cases hA0 : (fA 0).isRight = b.1 <;> by_cases hA1 : (fA 1).isRight = b.2 <;>
       by_cases hB0 : (fB 0).isRight = b.1 <;> by_cases hB1 : (fB 1).isRight = b.2 <;>
       simp [hA0, hA1, hB0, hB1]

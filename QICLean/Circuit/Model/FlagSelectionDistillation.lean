@@ -234,56 +234,28 @@ private theorem multiPairFlagProj_sandwich_flaggedHalf {A B C D : Type}
   have hdiag_proj : ∀ {X Y : Type} [DecidableEq X] [DecidableEq Y] (b : Fin M → Bool × Bool)
       (u v : Fin M → Fin 2 → X ⊕ Y),
       multiPairFlagProj X Y M b u v =
-        if u = v then ∏ j : Fin M,
+        if v = u then ∏ j : Fin M,
           (if (u j 0).isRight = (b j).1 ∧ (u j 1).isRight = (b j).2 then (1 : ℂ) else 0)
         else 0 := by
     intro X Y _ _ b u v
     simp only [multiPairFlagProj, Matrix.piKronecker_apply, twoCopyFlagProj,
       Matrix.diagonal_apply]
-    by_cases huv : u = v
+    by_cases huv : v = u
     · subst huv; simp
     · simp only [huv, ↓reduceIte]
-      obtain ⟨j₀, hj₀⟩ := Function.ne_iff.mp huv
+      obtain ⟨j₀, hj₀⟩ := Function.ne_iff.mp (Ne.symm huv)
       exact Finset.prod_eq_zero (Finset.mem_univ j₀) (by simp [hj₀])
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
-    hdiag_proj, bipartitePiProd, Matrix.of_apply]
-  rw [Finset.sum_eq_single (gA, gB)]
-  · rw [Finset.sum_eq_single (fA, fB)]
-    · simp only [↓reduceIte, star_prod, bipartiteCopies_apply, ← Finset.prod_mul_distrib]
-      refine Finset.prod_congr rfl fun j _ ↦ ?_
-      simp only [pairFlagBranch, Matrix.mul_apply, Matrix.conjTranspose_apply,
-        Matrix.kroneckerMap_apply, twoCopyFlagProj, Matrix.diagonal_apply]
-      rw [Finset.sum_eq_single (gA j, gB j)]
-      · rw [Finset.sum_eq_single (fA j, fB j)]
-        · simp
-        · rintro ⟨pA, pB⟩ _ hp
-          by_cases h1 : fA j = pA
-          · by_cases h2 : fB j = pB
-            · exact absurd (Prod.ext h1.symm h2.symm) hp
-            · simp [h2]
-          · simp [h1]
-        · simp
-      · rintro ⟨qA, qB⟩ _ hq
-        by_cases h1 : gA j = qA
-        · by_cases h2 : gB j = qB
-          · exact absurd (Prod.ext h1.symm h2.symm) hq
-          · simp [h2]
-        · simp [h1]
-      · simp
-    · rintro ⟨pA, pB⟩ _ hp
-      by_cases h1 : fA = pA
-      · by_cases h2 : fB = pB
-        · exact absurd (Prod.ext h1.symm h2.symm) hp
-        · simp [h2]
-      · simp [h1]
-    · simp
-  · rintro ⟨qA, qB⟩ _ hq
-    by_cases h1 : gA = qA
-    · by_cases h2 : gB = qB
-      · exact absurd (Prod.ext h1.symm h2.symm) hq
-      · simp [h2]
-    · simp [h1]
-  · simp
+  rw [Matrix.kronecker_singleCol_sandwich_apply _ _ id id
+    (fun u ↦ ∏ j : Fin M,
+      if (u j 0).isRight = (bA j).1 ∧ (u j 1).isRight = (bA j).2 then (1 : ℂ) else 0)
+    (fun v ↦ ∏ j : Fin M,
+      if (v j 0).isRight = (bB j).1 ∧ (v j 1).isRight = (bB j).2 then (1 : ℂ) else 0)
+    (hdiag_proj bA) (hdiag_proj bB)]
+  simp only [id_eq, star_mul', star_prod, bipartiteCopies_apply, bipartitePiProd, Matrix.of_apply,
+    ← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl fun j _ ↦ ?_
+  rw [pairFlagBranch, twoCopyFlagProj, twoCopyFlagProj, Matrix.diagonal_kronecker_sandwich_apply]
+  simp only [star_mul', bipartiteCopies_apply]
 
 private theorem keepPrefixCopies_permute_pairFlagBranch {A B C D : Type}
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]

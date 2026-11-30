@@ -88,26 +88,11 @@ theorem toSeparableOperation_map_discardRightBipartiteCircuit {A B C D : Type}
   simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.trace, Matrix.diag,
     Fintype.sum_prod_type, Finset.sum_mul]
   refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun d _ ↦ ?_
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
-    Matrix.basisInclusion, Matrix.submatrix_apply, Matrix.one_apply, id_eq,
-    Function.Embedding.sectL_apply]
-  rw [Finset.sum_eq_single ((a', c), (b', d))]
-  · rw [Finset.sum_eq_single ((a, c), (b, d))]
-    · simp [bipartiteTensor_apply]; ring
-    · rintro ⟨⟨pA, pC⟩, ⟨pB, pD⟩⟩ _ hp
-      by_cases h1 : (pA, pC) = (a, c)
-      · by_cases h2 : (pB, pD) = (b, d)
-        · exact absurd (Prod.ext h1 h2) hp
-        · simp [h2]
-      · simp [h1]
-    · simp
-  · rintro ⟨⟨qA, qC⟩, ⟨qB, qD⟩⟩ _ hq
-    by_cases h1 : (qA, qC) = (a', c)
-    · by_cases h2 : (qB, qD) = (b', d)
-      · exact absurd (Prod.ext h1 h2) hq
-      · simp [h2]
-    · simp [h1]
-  · simp
+  rw [Matrix.kronecker_singleCol_sandwich_apply _ _ (fun x ↦ (x, c)) (fun y ↦ (y, d))
+    (fun _ ↦ 1) (fun _ ↦ 1)
+    (fun x p ↦ by simp [Matrix.basisInclusion, Matrix.one_apply, eq_comm])
+    (fun y q ↦ by simp [Matrix.basisInclusion, Matrix.one_apply, eq_comm])]
+  simp [bipartiteTensor_apply]; ring
 
 /-- Equivalence splitting `Fin (k + rem) → X` into prefix and suffix copy tuples. -/
 def splitAddCopiesEquiv (k rem : ℕ) (X : Type) :
