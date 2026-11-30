@@ -251,6 +251,20 @@ theorem IsKrausCP.add
   rw [LinearMap.add_apply, hA X, hB X, Fin.sum_univ_add]
   simp
 
+/-- A nonnegative real multiple of a rectangular Kraus map is completely positive. -/
+theorem IsKrausCP.nonneg_smul
+    {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsKrausCP T)
+    {c : ℝ} (hc : 0 ≤ c) : IsKrausCP ((c : ℂ) • T) := by
+  obtain ⟨r, K, hK⟩ := hT
+  refine ⟨r, (fun i => (Real.sqrt c : ℂ) • K i), ?_⟩
+  intro X
+  rw [LinearMap.smul_apply, hK, Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  simp only [Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, Matrix.smul_mul,
+    Matrix.mul_smul, smul_smul, ← Complex.ofReal_mul, Real.mul_self_sqrt hc]
+
 /-- The identity map is trace-preserving completely positive; the single Kraus
 operator is the identity matrix. -/
 theorem isKrausCPTP_id {α : Type*} [Fintype α] [DecidableEq α] :

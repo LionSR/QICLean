@@ -14,6 +14,11 @@ effect determines the failure probability. For equal input and output matrix
 sizes the defect square root itself is the failure Kraus operator. With
 different sizes, one can discard its output and prepare a fixed output state.
 The success block and its probability are unchanged.
+
+**Local fix (rectangular failure space):** The failure matrix in Eq. (8.97)
+belongs to the input algebra. Its trace times an output density matrix
+gives a failure operation in the required output algebra.
+See docs/paper-gaps/wolf_eq897_rectangular_failure.tex.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator
@@ -112,18 +117,6 @@ theorem flaggedDefectCompletion_spec
   simpa only [LinearMap.comp_apply, tracePrepareMap_trace, hτtr, mul_one] using
     trace_defect_kraus_add S hle X
 
-private theorem isKrausCP_nonneg_smul
-    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsKrausCP T)
-    {c : ℝ} (hc : 0 ≤ c) : IsKrausCP ((c : ℂ) • T) := by
-  obtain ⟨r, K, hK⟩ := hT
-  refine ⟨r, (fun i => (Real.sqrt c : ℂ) • K i), ?_⟩
-  intro X
-  rw [LinearMap.smul_apply, hK, Finset.smul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  simp only [conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, Matrix.smul_mul,
-    Matrix.mul_smul, smul_smul, ← Complex.ofReal_mul, Real.mul_self_sqrt hc]
-
 private theorem norm_inv_smul_trace_effect_le_one
     {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsKrausCP T)
     (hE : traceAdjointMap T 1 ≠ 0) :
@@ -150,7 +143,7 @@ theorem flaggedChannel_square_of_isKrausCP
     let S := (c : ℂ) • T
     IsKrausCPTP (flaggedOperations S
       (singleKrausMap (CFC.sqrt (1 - traceAdjointMap S 1)))) :=
-  flaggedDefectSquare_isKrausCPTP (isKrausCP_nonneg_smul hT (inv_nonneg.mpr (norm_nonneg _)))
+  flaggedDefectSquare_isKrausCPTP (hT.nonneg_smul (inv_nonneg.mpr (norm_nonneg _)))
     (norm_inv_smul_trace_effect_le_one hT hE)
 
 /-- Wolf Eq. (8.97) for rectangular maps: every specified transformation with
@@ -169,7 +162,7 @@ theorem exists_flaggedChannel_of_isKrausCP
   let c := ‖traceAdjointMap T 1‖⁻¹
   have hc : 0 < c := inv_pos.mpr (norm_pos_iff.mpr hE)
   let S := (c : ℂ) • T
-  obtain ⟨hU, hS⟩ := flaggedDefectCompletion_spec (isKrausCP_nonneg_smul hT hc.le)
+  obtain ⟨hU, hS⟩ := flaggedDefectCompletion_spec (hT.nonneg_smul hc.le)
     (norm_inv_smul_trace_effect_le_one hT hE) hτ hτtr
   refine ⟨flaggedDefectCompletion S τ, hU, ?_⟩
   intro X Y r hr heq htr

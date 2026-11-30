@@ -1,0 +1,64 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Failure Operation in Wolf's Flagged Channel}
+\author{}
+\date{2026-11-30}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Dimensions of the displayed operation}
+
+In \cite[Eq.~(8.97)]{Wolf2012Quantum}, let
+$T:\MN{d}\to\MN{d'}$ be completely positive and put
+\begin{align}
+    E&=T^*(\Id_{d'}),&
+    c&=\|E\|_\infty^{-1},&
+    B&=(\Id_d-cE)^{1/2}.
+\end{align}
+The flagged map is meant to take values in
+$\MN{d'}\otimes\MN{2}$, with $cT(X)$ as its flag-one block.
+The displayed flag-zero block is $BXB^\dagger$, which belongs to
+$\MN{d}$ because $E,B\in\MN{d}$. It therefore has the required output
+dimension only when $d=d'$.
+
+\section{Rectangular completion}
+
+Choose a density matrix $\tau\in\MN{d'}$ and replace the flag-zero block by
+\begin{align}
+    F(X)=\tr(BXB^\dagger)\tau.
+    \label{eq:wolf_eq897_rectangular_failure}
+\end{align}
+This is completely positive, since the single-Kraus operation with
+operator $B$ and the trace-and-prepare operation are completely positive.
+Cyclicity and $\tr(\tau)=1$ give
+\begin{align}
+    \tr(F(X))
+      &=\tr((\Id_d-cE)X)=\tr(X)-c\tr(T(X)).
+\end{align}
+As in the square case, the two flag traces sum to $\tr(X)$, and
+the success block remains $cT(X)$. If $T(X)=rY$ for a density
+matrix $Y$ and $r>0$, its success probability is $cr$.
+Such an identity implies $E\ne0$ since $\tr(EX)=r$.
+
+The rectangular map and its operational property are proved as
+\leanid{Matrix.flaggedDefectCompletion_spec} and
+\leanid{Matrix.exists_flaggedChannel_of_isKrausCP_family} in
+\doclink{QICLean/Channel/KrausMap/FlaggedCompletion}.
+The theorem \leanid{Matrix.flaggedChannel_square_of_isKrausCP} formalizes
+the displayed square construction without changing its flag-zero block.
+The replacement in \eqref{eq:wolf_eq897_rectangular_failure} is
+a local correction of the failure term, not a restriction of the
+operational conclusion to square maps.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

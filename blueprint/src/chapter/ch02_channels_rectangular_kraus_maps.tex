@@ -71,6 +71,20 @@
     their sum.
 \end{proof}
 
+\begin{lemma}[Nonnegative scaling of rectangular Kraus maps]
+    \label{lem:is_kraus_cp_nonnegative_smul}
+    \lean{IsKrausCP.nonneg_smul}
+    \leanok
+    \uses{def:is_kraus_cp}
+    If $T$ is completely positive and $c\ge0$, then $cT$ is completely positive.
+\end{lemma}
+\begin{proof}\leanok
+    Replace each Kraus operator $A_i$ of $T$ by $\sqrt c\,A_i$. Then
+    \begin{align}
+        \sum_i(\sqrt c\,A_i)X(\sqrt c\,A_i)^\dagger=cT(X).
+    \end{align}
+\end{proof}
+
 \begin{definition}[Trace-preserving completely positive map]
     \label{def:is_kraus_cptp}
     \lean{IsKrausCPTP}
@@ -719,7 +733,7 @@ the input factor is written $\tr_B$.
     For linear maps $S,F$ between the same two matrix algebras define
     \begin{align}
         \Phi_{S,F}(X)
-            &= S(X)\otimes |1\rangle\langle1|+F(X)\otimes |0\rangle\langle0|,\\
+            &= S(X)\otimes \ketbra{1}{1}+F(X)\otimes \ketbra{0}{0},\\
         Y[j]_{ab}&=Y_{(a,j),(b,j)},\qquad j\in\{0,1\}.
     \end{align}
 \end{definition}
@@ -739,8 +753,11 @@ the input factor is written $\tr_B$.
     \uses{lem:mpdo_state_preparation_cp, lem:is_kraus_cp_comp,
         lem:is_kraus_cp_add, thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving}
     Selecting a diagonal flag entry eliminates the other summand.
-    The flag projectors are positive with unit trace, so tensoring with
-    each projector preserves complete positivity and the trace.
+    Tensoring with each positive flag projector $P_j$ preserves complete
+    positivity. Since $\tr(P_j)=1$,
+    \begin{align}
+        \tr(A\otimes P_j)=\tr(A)\tr(P_j)=\tr(A).
+    \end{align}
 \end{proof}
 
 \begin{definition}[Flagged completion in rectangular dimensions]
@@ -781,7 +798,7 @@ the input factor is written $\tr_B$.
     Thus the two flagged traces sum to the input trace. The square failure
     term in \cite[Eq.~(8.97)]{Wolf2012Quantum} acts on the input space;
     the trace-and-prepare failure term belongs to the output space even
-    when the dimensions differ.
+    when the dimensions differ \cite{gap:wolf_eq897_rectangular_failure}.
 \end{proof}
 
 \begin{theorem}[Probabilistic realization of prescribed state transformations]
@@ -807,7 +824,7 @@ the input factor is written $\tr_B$.
 
 \begin{proof}\leanok
     \uses{thm:kraus_flagged_defect_completion, thm:trace_pairing_adjoint_identity,
-        lem:is_kraus_cp_basic}
+        lem:is_kraus_cp_basic,lem:is_kraus_cp_nonnegative_smul}
     Positivity of the adjoint gives $0\le E\le\|E\|_\infty I$, so
     $(cT)^*(I)\le I$. Scaling the Kraus operators by $\sqrt c$ shows that
     $cT$ is still completely positive. Apply the square or rectangular
