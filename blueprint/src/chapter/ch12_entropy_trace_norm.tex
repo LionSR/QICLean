@@ -1289,6 +1289,184 @@ Theorem~\ref{thm:trace_norm_abs}.
     the logarithm.
 \end{proof}
 
+\begin{theorem}[Sharp scalar estimate for the Birkhoff coefficient]
+    \label{thm:birkhoff_scalar_log_ratio}
+    \lean{Real.birkhoff_endpoint_log_ratio_le}
+    \leanok
+    Let $0<\alpha\le\beta$, $0<m\le M$, and $\log(\beta/\alpha)\le\Delta$.
+    The fractional-linear endpoints obey
+    \[
+        \log\frac{(M\beta+m)/(1+\beta)}{(M\alpha+m)/(1+\alpha)}
+        \le \tanh(\Delta/4)\log(M/m).
+    \]
+    This is the scalar estimate used in the finite-diameter case of
+    \cite[Theorem~8.18]{Wolf2012Quantum}; no cone transport is asserted here.
+\end{theorem}
+\begin{proof}\leanok
+    Put $r=M/m$ and
+    $F(t)=\log\frac{1+\beta e^t}{1+\beta}
+          -\log\frac{1+\alpha e^t}{1+\alpha}$.
+    Since
+    \[
+        \frac{Ma+m}{1+a}=m\frac{1+ar}{1+a},
+    \]
+    the factor $m$ cancels from the endpoint ratio. Its logarithm is
+    $F(\log r)$, and $F(0)=0$.
+    For $x=e^t$ the derivative is
+    $\frac{\beta x}{1+\beta x}-\frac{\alpha x}{1+\alpha x}$.
+    It is nonnegative. To bound it above by
+    $(\sqrt\beta-\sqrt\alpha)/(\sqrt\beta+\sqrt\alpha)$, clear the
+    positive denominators and use
+    $(\sqrt\beta-\sqrt\alpha)(1-x\sqrt{\alpha\beta})^2\ge0$.
+    Equality occurs at $x=1/\sqrt{\alpha\beta}$.
+    The mean-value bound gives the result because the square-root ratio
+    is $\tanh(\log(\beta/\alpha)/4)$ and this coefficient increases
+    with the diameter.
+\end{proof}
+
+\begin{theorem}[Birkhoff order bounds from the two residuals]
+    \label{thm:birkhoff_order_sandwich_from_residuals}
+    \lean{ProperCone.birkhoff_endpoints_mem_of_residual_order,
+        ProperCone.exists_birkhoff_order_sandwich}
+    \leanok
+    Write $x\le_C y$ for $y-x\in C$, and let $u=x-my$ and $v=My-x$.
+    If $\alpha v\le_C u\le_C\beta v$ with $\alpha,\beta\ge0$, then
+    \begin{align}
+        Ly\le_C x\le_C Uy,\qquad
+        L=\frac{M\alpha+m}{1+\alpha},\qquad
+        U=\frac{M\beta+m}{1+\beta}.
+    \end{align}
+    If additionally $0<\alpha\le\beta$, $0<m\le M$, and
+    $\log(\beta/\alpha)\le\Delta$, then $0<L\le U$ and
+    \begin{align}
+        \log(U/L)\le\tanh(\Delta/4)\log(M/m).
+    \end{align}
+    This is the residual comparison in the proof of
+    \href{https://arxiv.org/pdf/1102.5170}{Reeb, Kastoryano and Wolf, Theorem~4}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:birkhoff_scalar_log_ratio}
+    Clearing positive denominators gives
+    \begin{align}
+        (1+\alpha)(x-Ly)&=u-\alpha v\in C,\\
+        (1+\beta)(Uy-x)&=\beta v-u\in C.
+    \end{align}
+    Multiplying by the positive reciprocals proves the order bounds.
+    With the additional hypotheses $L>0$, and the numerator of $U-L$
+    over the common denominator is $(M-m)(\beta-\alpha)\ge0$.
+    Theorem~\ref{thm:birkhoff_scalar_log_ratio} bounds the logarithm.
+\end{proof}
+
+\begin{theorem}[Interior cone residuals after relaxing the interval]
+    \label{thm:birkhoff_relaxed_interior_residuals}
+    \lean{ProperCone.add_pos_smul_mem_interior,
+        ProperCone.birkhoff_relaxed_residuals_mem_interior}
+    \leanok
+    If $z\in C$, $y\in\operatorname{int}C$, and $\epsilon>0$, then
+    $z+\epsilon y\in\operatorname{int}C$.
+    Thus if $my\le_C x\le_C My$, both $x-(m-\epsilon)y$ and
+    $(M+\epsilon)y-x$ lie in $\operatorname{int}C$.
+\end{theorem}
+\begin{proof}\leanok
+    The continuous map $w\mapsto\epsilon^{-1}(w-z)$ takes
+    $z+\epsilon y$ to $y$. Its inverse image of $\operatorname{int}C$
+    is an open neighborhood inside $C$: if $\epsilon^{-1}(w-z)\in C$,
+    then $w=z+\epsilon(\epsilon^{-1}(w-z))\in C$.
+    For the two relaxed residuals,
+    \begin{align}
+        x-(m-\epsilon)y&=(x-my)+\epsilon y,\\
+        (M+\epsilon)y-x&=(My-x)+\epsilon y.
+    \end{align}
+\end{proof}
+
+\begin{definition}[Finite projective distance]
+    \label{def:finite_projective_distance}
+    \lean{ProperCone.finiteProjectiveDistance}
+    \leanok
+    \uses{def:lower_cone_ratio}
+    Write $D_C(x,y)=-\log(\inf(x/y)\inf(y/x))$ for the real formula
+    representing Hilbert's projective distance when both ratios are positive.
+    This is not a definition of the distance for incomparable vectors.
+\end{definition}
+
+\begin{definition}[Finite interior diameter bound]
+    \label{def:finite_interior_diameter_bound}
+    \lean{ProperCone.HasFiniteProjectiveDiameter}
+    \leanok
+    \uses{def:finite_projective_distance}
+    A linear map $T$ has finite interior diameter bound $\Delta$ from $C$ to
+    $K$ if for every $u,v\in\operatorname{int} C$, both lower ratios of
+    $Tu,Tv$ in $K$ are positive and $D_K(Tu,Tv)\le\Delta$.
+    This is the upper-bound condition on the supremum in
+    \cite[Equation~(8.88)]{Wolf2012Quantum}.
+\end{definition}
+
+\begin{theorem}[Images of interior vectors under a nonzero positive map]
+    \label{thm:positive_map_interior_ne_zero}
+    \lean{ProperCone.map_ne_zero_of_mem_interior}
+    \leanok
+    Let $T\ne0$ be positive from $C$ to a closed salient cone $K$.
+    If $x\in\operatorname{int} C$, then $Tx\ne0$.
+\end{theorem}
+\begin{proof}\leanok
+    If $Tx=0$, take any vector $v$ and choose $e>0$ small enough that
+    $x\pm e v\in C$. The images of both perturbed points are in $K$:
+    \begin{align}
+        T(x+ev)=eTv,\qquad T(x-ev)=-eTv.
+    \end{align}
+    Salience forces $Tv=0$ for every $v$, contradicting $T\ne0$.
+\end{proof}
+
+\begin{theorem}[Finite projective distance from an order sandwich]
+    \label{thm:finite_projective_distance_le_sandwich}
+    \lean{ProperCone.finiteProjectiveDistance_le_of_sandwich}
+    \leanok
+    \uses{def:finite_projective_distance}
+    If $x,y$ are nonzero in a closed salient cone $C$ and
+    $ly\le_C x\le_C uy$ with $0<l\le u$, then $D_C(x,y)\le\log(u/l)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios}
+    The lower ratio $\inf(x/y)$ is at least $l$, and
+    $y-u^{-1}x\in C$ gives $\inf(y/x)\ge u^{-1}$.
+    Taking the negative logarithm of their product gives
+    \begin{align}
+        D_C(x,y)\le -\log(lu^{-1})=\log(u/l).
+    \end{align}
+\end{proof}
+
+\begin{theorem}[Birkhoff contraction under a finite interior diameter bound]
+    \label{thm:birkhoff_finite_interior_diameter}
+    \lean{ProperCone.finiteProjectiveDistance_map_le_tanh_mul}
+    \leanok
+    \uses{def:finite_interior_diameter_bound}
+    Let $C,K$ be closed salient cones in real normed spaces and $T\ne0$
+    a positive linear map from $C$ to $K$ with finite interior diameter bound
+    $\Delta$. For $x,y\in\operatorname{int} C$,
+    \begin{align}
+        D_K(Tx,Ty)\le \tanh(\Delta/4) D_C(x,y).
+    \end{align}
+    This is the pointwise finite-diameter form of
+    \cite[Equation~(8.89)]{Wolf2012Quantum}, including pairs on the same ray.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero, lem:salient_cone_ratios,
+        thm:birkhoff_relaxed_interior_residuals,
+        thm:birkhoff_order_sandwich_from_residuals,
+        thm:finite_projective_distance_le_sandwich}
+    The attained input scales are $m=\inf(x/y)>0$ and
+    $M=1/\inf(y/x)\ge m$. For $e_n=m/(2(n+1))$, set $m_n=m-e_n>0$ and
+    $M_n=M+e_n$. Then $u_n=x-m_n y$ and $v_n=M_n y-x$ are interior.
+    Their images are nonzero. Their two output ratios give a positive
+    residual sandwich with $\log(\beta_n/\alpha_n)\le\Delta$ by the
+    interior diameter hypothesis. The endpoint and order-sandwich bounds give
+    \begin{align}
+        D_K(Tx,Ty)\le\log(U_n/L_n)
+            \le\tanh(\Delta/4)\log(M_n/m_n).
+    \end{align}
+    The left side is fixed, and $\log(M_n/m_n)\to\log(M/m)=D_C(x,y)$.
+\end{proof}
+
 \begin{definition}[Expanding diagonal map on the quadrant]
     \label{def:expanding_quadrant_map}
     \lean{ProjectiveDiameterCounterexample.quadrant,
