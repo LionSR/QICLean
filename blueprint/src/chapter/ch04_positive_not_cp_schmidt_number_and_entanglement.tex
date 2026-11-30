@@ -760,7 +760,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
   \begin{enumerate}
     \item Every gate of $\mathcal{T}_{\mathrm{disc}}$ and $\mathcal{T}_{n \to k}$ ($k \le n$) is trace-preserving; $\mathcal{T}_{\mathrm{disc}}$ acts as $\Phi_{\mathcal{T}_{\mathrm{disc}}}(\rho \boxtimes \sigma) = \tr(\sigma)\,\rho$, $\mathcal{T}_{n \to k}$ maps $\rho^{\otimes n} \mapsto \rho^{\otimes k}$ whenever $\tr(\rho) = 1$, and tensoring any bipartite circuit on the left with the identity on $C \times D$ maps $\rho \boxtimes \sigma \mapsto \Phi(\rho) \boxtimes \sigma$.
     \item Rate $0$ is operationally achievable under $\mathrm{LOCC}_{\mathbb{N}}$ for every $\rho$ with $\tr(\rho) = 1$.
-    \item If $\rho \ge 0$, $\tr(\rho) = 1$, $\rho$ achieves rate $r_1 \in [0, \infty)$ under $\mathrm{LOCC}_{\mathbb{N}}$, and $\sigma$ achieves rate $r_2 \in [0, \infty)$ under $\mathrm{LOCC}_{\mathbb{N}}$, then every rate $r' \in [0, \infty)$ with $r' < r_1 + r_2$ is achievable for $\rho \boxtimes \sigma$ under $\mathrm{LOCC}_{\mathbb{N}}$. Consequently, whenever $\rho \ge 0$ and $\tr(\rho) = \tr(\sigma) = 1$,
+    \item If $\rho \ge 0$, $\tr(\rho) = 1$, $\rho$ achieves rate $r_1 \ge 0$ under $\mathrm{LOCC}_{\mathbb{N}}$, and $\sigma$ achieves rate $r_2 \ge 0$ under $\mathrm{LOCC}_{\mathbb{N}}$, then every rate $r' \ge 0$ with $r' < r_1 + r_2$ is achievable for $\rho \boxtimes \sigma$ under $\mathrm{LOCC}_{\mathbb{N}}$. Consequently, whenever $\rho \ge 0$ and $\tr(\rho) = \tr(\sigma) = 1$,
     \begin{align}
       E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\rho) + E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\sigma) & \le E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\rho \boxtimes \sigma).
       \notag
@@ -787,7 +787,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
   \leanok
   Let $A, B, C, D$ be finite index sets, and let $\rho \in \C^{(A \times B) \times (A \times B)}$ and $\sigma \in \C^{(C \times D) \times (C \times D)}$ satisfy $\tr(\rho) = \tr(\sigma) = 1$.
   \begin{enumerate}
-    \item If $\rho \boxtimes \sigma$ achieves distillation rate $r \in [0, \infty)$ under $\mathrm{LOCC}_{\mathbb{N}}$, then every rate $r' \in [0, \infty)$ with $r' < r / 8$ is operationally achievable for the flagged mixture $\tau(\rho, \sigma) = \frac{1}{2}\iota_0(\rho) + \frac{1}{2}\iota_1(\sigma)$ under $\mathrm{LOCC}_{\mathbb{N}}$. Consequently,
+    \item If $\rho \boxtimes \sigma$ achieves distillation rate $r \ge 0$ under $\mathrm{LOCC}_{\mathbb{N}}$, then every rate $r' \ge 0$ with $r' < r / 8$ is operationally achievable for the flagged mixture $\tau(\rho, \sigma) = \frac{1}{2}\iota_0(\rho) + \frac{1}{2}\iota_1(\sigma)$ under $\mathrm{LOCC}_{\mathbb{N}}$. Consequently,
     \begin{align}
       \frac{1}{8}\,E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\rho \boxtimes \sigma) & \le E_D^{\mathrm{LOCC}_{\mathbb{N}}}\bigl(\tau(\rho, \sigma)\bigr).
       \notag
