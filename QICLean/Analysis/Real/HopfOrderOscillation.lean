@@ -11,10 +11,10 @@ import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 The Birkhoff endpoint formulas contract the width of an order interval
 around a fixed vector. The interval endpoints may be signed. A finite
 diameter bounds the distance between the two nonzero residual images
-even when the fixed vector lies on the cone boundary.
+even when the fixed vector lies on the cone boundary. These estimates
+prepare Wolf's Theorem 8.20, Eq. (8.91); see
+`docs/paper-gaps/wolf_ch8_projective_spectral_bound.tex` for the scope.
 -/
-
-open scoped ENNReal
 
 namespace ProperCone
 
