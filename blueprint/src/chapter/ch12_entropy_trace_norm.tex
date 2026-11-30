@@ -1250,10 +1250,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Sharp scalar estimate for the Birkhoff coefficient]
     \label{thm:birkhoff_scalar_log_ratio}
-    \lean{Real.birkhoff_logistic_derivative_bounds,
-        Real.birkhoff_logistic_derivative_attains, Real.birkhoff_sqrt_ratio_eq_tanh,
-        Real.birkhoff_log_ratio_le, Real.birkhoff_tanh_quarter_mono,
-        Real.birkhoff_endpoint_log_ratio_le}
+    \lean{Real.birkhoff_endpoint_log_ratio_le}
     \leanok
     Let $0<\alpha\le\beta$, $0<m\le M$, and $\log(\beta/\alpha)\le\Delta$.
     The fractional-linear endpoints obey
@@ -1268,7 +1265,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     Put $r=M/m$ and
     $F(t)=\log\frac{1+\beta e^t}{1+\beta}
           -\log\frac{1+\alpha e^t}{1+\alpha}$.
-    The log ratio on the left is $F(\log r)$ and $F(0)=0$.
+    Since
+    \[
+        \frac{Ma+m}{1+a}=m\frac{1+ar}{1+a},
+    \]
+    the factor $m$ cancels from the endpoint ratio. Its logarithm is
+    $F(\log r)$, and $F(0)=0$.
     For $x=e^t$ the derivative is
     $\frac{\beta x}{1+\beta x}-\frac{\alpha x}{1+\alpha x}$.
     It is nonnegative. To bound it above by
