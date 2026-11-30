@@ -17,4 +17,6 @@ import QICLean.Analysis.Support.MatrixFamilySupportProjection
 import QICLean.Analysis.Support.PSDConeFace
 import QICLean.Analysis.Support.Power
 import QICLean.Analysis.Support.ProjectionOrder
+import QICLean.Analysis.Support.ProjectiveChiSquared
+import QICLean.Analysis.Support.ProjectiveUpperScale
 import QICLean.Analysis.Support.ReducedProjection

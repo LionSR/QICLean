@@ -355,6 +355,15 @@ theorem traceAdjointMap_sub {n m : Type*} [Fintype m]
   ext ρ i j
   simp [traceAdjointMap, Matrix.mul_sub]
 
+/-- The trace-pairing adjoint preserves scalar multiplication of linear maps. -/
+@[simp]
+theorem traceAdjointMap_smul {n m : Type*} [Fintype m]
+    (c : ℂ) (E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ) :
+    traceAdjointMap (c • E) = c • traceAdjointMap E := by
+  classical
+  ext ρ i j
+  simp [traceAdjointMap]
+
 /-- The trace-pairing adjoint of a map precomposed with a reindexing is the trace-pairing adjoint
 of the map followed by the inverse reindexing. -/
 theorem traceAdjointMap_comp_reindexAlgEquiv {m n k : Type*} [Fintype m] [Fintype n] [Fintype k]

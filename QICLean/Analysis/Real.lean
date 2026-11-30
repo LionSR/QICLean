@@ -10,6 +10,13 @@ Authors: QICLean contributors
 
 import QICLean.Analysis.Real.BellOverlapLogBound
 import QICLean.Analysis.Real.BernsteinScalar
+import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
+import QICLean.Analysis.Real.BirkhoffContractionScalar
+import QICLean.Analysis.Real.BirkhoffFiniteDiameter
+import QICLean.Analysis.Real.BirkhoffOrderTransport
+import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+import QICLean.Analysis.Real.BirkhoffProjectiveSegment
 import QICLean.Analysis.Real.CappedGeometricSum
 import QICLean.Analysis.Real.ChebyshevFilter
 import QICLean.Analysis.Real.ComplexSqrt
@@ -23,6 +30,8 @@ import QICLean.Analysis.Real.FiniteExponentialRetainedMass
 import QICLean.Analysis.Real.GammaRatio
 import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 import QICLean.Analysis.Real.HarmonicWeights
+import QICLean.Analysis.Real.HopfOrderOscillation
+import QICLean.Analysis.Real.HopfProjectiveSpectrum
 import QICLean.Analysis.Real.InformationResetScalar
 import QICLean.Analysis.Real.IteratedPowerDepth
 import QICLean.Analysis.Real.LogClipping

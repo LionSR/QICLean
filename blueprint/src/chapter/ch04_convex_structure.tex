@@ -196,6 +196,7 @@ This chapter follows the convex-optimization framework of
         SemidefiniteProgram.HermitianMatrix,
         SemidefiniteProgram.HermitianMatrix.toMatrix,
         SemidefiniteProgram.HermitianMatrix.toMatrix_isHermitian,
+        SemidefiniteProgram.HermitianMatrix.toMatrix_injective,
         SemidefiniteProgram.HermitianMatrix.ofMatrix,
         SemidefiniteProgram.HermitianMatrix.toMatrix_ofMatrix,
         SemidefiniteProgram.HermitianMatrix.toMatrix_zero,
@@ -213,8 +214,9 @@ This chapter follows the convex-optimization framework of
         SemidefiniteProgram.HermitianMatrix.mem_interior_psdCone_iff_posDef}
     \leanok
     The Hermitian $n\times n$ matrices form a finite-dimensional real Hilbert
-    space for Wolf's trace pairing
-    $\langle A|B\rangle=\operatorname{Re}\tr(AB)$.  Its positive-semidefinite
+    space with an injective representation in the ambient matrix space.
+    Wolf's trace pairing is
+    $\langle A|B\rangle=\operatorname{Re}\tr(AB)$. The positive-semidefinite
     matrices form a closed proper cone $K_{\mathrm{psd}}$ satisfying
     $K_{\mathrm{psd}}^*=K_{\mathrm{psd}}$, and
     $\operatorname{int}K_{\mathrm{psd}}=\{A:A>0\}$.  The last identity also
