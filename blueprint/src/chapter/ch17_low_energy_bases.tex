@@ -1754,7 +1754,7 @@ matrix and its one-particle bound are not part of these statements.
     \lean{ManyBody.HardCore.RootedTree.siteGraph,
         ManyBody.HardCore.RootedTree.graphMetric}
     \leanok
-    \uses{def:hastings_tree_local_interaction}
+    \uses{def:hastings_tree_sites}
     Join each vertex to its children by undirected edges. The distance is
     the minimum length of a walk in this graph.
     \cite[Sections~4 and~6]{gap:hastings05_tree_basis_counterexample}.
@@ -1769,7 +1769,8 @@ matrix and its one-particle bound are not part of these statements.
         ManyBody.HardCore.RootedTree.localSupport_subset_metricRangeBall_one,
         ManyBody.HardCore.RootedTree.card_metricRangeBall_one_le}
     \leanok
-    \uses{def:hastings_tree_graph_metric}
+    \uses{def:hastings_tree_graph_metric, def:hastings_tree_local_interaction,
+        def:hastings05_metric_interaction_graph}
     The graph is a tree. Its closed radius-one ball at each vertex contains
     that vertex, its children, and its parent if it has one. There are at most
     $258$ sites in any such ball for branching number $256$.
@@ -1797,13 +1798,14 @@ matrix and its one-particle bound are not part of these statements.
     \label{thm:hastings_tree_truncated_filter_exact}
     \lean{ManyBody.HardCore.RootedTree.hastings_truncated_filter_eq}
     \leanok
-    \uses{def:hastings_tree_metric_interaction}
+    \uses{def:hastings_tree_metric_interaction, def:hastings_gaussian_filtered_term}
     At $\ell=R=1$, the normalized Gaussian filter under the retained
     Hamiltonian fixes $h_v$. In Hastings' notation, $M_v=h_v$.
     \cite[Section~6]{gap:hastings05_tree_basis_counterexample}.
 \end{theorem}
 \begin{proof}\leanok
+    \uses{thm:hastings_gaussian_filtered_spectral}
     The retained Hamiltonian is the sum of $h_w$ over
-    $d(v,w)\le\ell-R=0$, hence it is just $h_v$. Filtering $h_v$
-    under itself fixes it.
+    $d(v,w)\le\ell-R=0$, hence it is just $h_v$. Self-filtering gives
+    $\widetilde{h_v}=h_v$, so $M_v=h_v$.
 \end{proof}

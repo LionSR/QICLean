@@ -19,8 +19,6 @@ filtered, so the normalized Gaussian filter leaves that term unchanged.
 Source: Sections 4 and 6 of `docs/paper-gaps/hastings05_tree_basis_counterexample.tex`.
 -/
 
-open Matrix
-
 namespace ManyBody.HardCore.RootedTree
 
 variable {b L : ℕ}
