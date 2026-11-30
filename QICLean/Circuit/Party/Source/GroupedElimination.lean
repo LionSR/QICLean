@@ -20,7 +20,12 @@ monomials.
 
 ## Main results
 
-* `QuantumCircuit.Party.WeightedGate.partyPairEffectElimination_with_grouped_sources`.
+* `QuantumCircuit.Party.WeightedGate.partyPairEffectElimination_with_grouped_sources` — Lemma 5.1
+  `lem:effects` with every resulting word factored into at most one normalized source per
+  unordered pair of parties followed by a source-free allowed word.
+* `QuantumCircuit.Party.WeightedGate.prepGate_exists_grouped_source_preparation` — the common
+  garbage preparation word `prepGate` likewise factors into at most one normalized source per
+  unordered pair of parties followed by a source-free allowed word.
 
 ## References
 
@@ -74,6 +79,20 @@ theorem partyPairEffectElimination_with_grouped_sources {m r : ℕ} (hm : m ≠ 
         v.IsAllowed ∧ v.sources = [] ∧ q.2.op = v.op * (S.prepare A).op := by
   have h := partyPairEffectElimination hm L hL
   exact ⟨h, fun q hq ↦ Word.exists_grouped_source_preparation q.2 (h.2.2.2.2.2.1 q hq)⟩
+
+/-- **Grouped-source preparation of the common garbage vector**: the preparation word
+`prepGate m L` of `Γ_m` factors as a preparation with at most one normalized source on each
+unordered pair of parties, followed by an allowed word with no sources. Source: Lemma 5.1
+`lem:effects`, `04-compression.tex`, lines 68–70 and 125–127. -/
+theorem prepGate_exists_grouped_source_preparation (m : ℕ) (L : List (ℂ × Monomial D A B))
+    (hL : ∀ t ∈ L, t.2.IsAllowed chainEv ChainGate.IsAllowed) :
+    ∃ S : SourceInventory ↥D, S.IsNormalized ∧
+      (S.map PairSource.partyPair).Nodup ∧
+      (∀ k, k ∈ S.map PairSource.partyPair ↔
+        k ∈ (prepGate m L).sources.map PairSource.partyPair) ∧
+      ∃ v : Word (S.system B) (gateOut m L),
+        v.IsAllowed ∧ v.sources = [] ∧ (prepGate m L).op = v.op * (S.prepare B).op :=
+  Word.exists_grouped_source_preparation (prepGate m L) (isAllowed_prepGate m L hL)
 
 end WeightedGate
 
