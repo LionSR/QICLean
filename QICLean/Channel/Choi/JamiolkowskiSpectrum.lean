@@ -27,6 +27,9 @@ Prop. 8.6 and Thm. 8.23. The shared traceless spectral argument gives
 the conclusion directly:
 $|z|^n \|X\|_1 = \|T^n(X)\|_1$ is at most
 $2(1-d^2 c)^n \|X\|_1$ for an eigenvector $X$ at $z\ne1$.
+Writing $q=1-d^2 c$, if $|z|>q$ then dividing by $|z|^n\|X\|_1$ gives
+$1\le 2(q/|z|)^n$ for every $n$. The right side tends to zero, a
+contradiction, so $|z|\le q$.
 
 ## Main results
 

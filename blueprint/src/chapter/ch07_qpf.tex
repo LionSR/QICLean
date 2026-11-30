@@ -1249,7 +1249,7 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
 \end{proof}
 
 \begin{theorem}[Stationary states --- nonlinear]\label{thm:stationary_states}
-    \lean{IsStationaryMap.exists_stationaryState,IsStationaryMap.exists_stationaryState_of_channel}
+    \lean{IsStationaryMap.exists_stationaryState}
     \lean{IsStationaryMap, IsStationaryMap.IsPositive, IsStationaryMap.IsTracePreserving}
     \leanok
     \uses{def:density_matrices, thm:brouwer_density_matrices}
@@ -1274,6 +1274,34 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
     $\rho\in\mathcal D_D$; continuity of $T$ gives continuity on $\mathcal D_D$.
     Theorem~\ref{thm:brouwer_density_matrices} applied to the restriction
     $T|_{\mathcal D_D}$ yields $\rho\in\mathcal D_D$ with $T(\rho)=\rho$.
+\end{proof}
+
+\begin{corollary}[Stationary state of a positive trace-preserving linear map]
+    \label{cor:stationary_state_of_positive_linear_map}
+    \lean{IsStationaryMap.exists_stationaryState_of_linear}
+    \leanok
+    \uses{def:density_matrices}
+    Let $D\ge 1$. A positive trace-preserving linear map
+    $T\colon M_D(\mathbb C)\to M_D(\mathbb C)$ has a fixed density matrix.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:stationary_states}
+    A linear map on this finite-dimensional space is continuous, so the
+    nonlinear stationary-state theorem applies.
+\end{proof}
+
+\begin{corollary}[Stationary state of a quantum channel]
+    \label{cor:stationary_state_of_channel}
+    \lean{IsStationaryMap.exists_stationaryState_of_channel}
+    \leanok
+    \uses{def:density_matrices,def:channel}
+    Let $D\ge 1$. Every quantum channel on $M_D(\mathbb C)$ has a fixed
+    density matrix.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{cor:stationary_state_of_positive_linear_map}
+    Complete positivity implies positivity, so the positive linear
+    stationary-state result applies.
 \end{proof}
 
 \section{Fixed-point decomposition and span}
