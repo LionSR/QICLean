@@ -275,16 +275,15 @@ radius is asserted here.
 
 \section{Formalization status and corrected statement}
 
-The positive Hamiltonian, its two-dimensional zero-energy space, and its
-uniform gap in Sections~2--3 are formalized. Section~4's local decomposition,
-cancellation, Hermiticity, support on the vertex and its children, and term
-norm bound are also formalized. The tree graph metric and radius-one ball
-bound are formalized, and the localized Gaussian terms are identified
-exactly at $R=l_{\rm proj}=1$. The exact ground-space compressions at the
-root, internal vertices, and leaves are formalized, as is the maximum
-spectral spread at the root. The lower bound in every basis remains to
-be formalized.
-The full counterexample is not yet formalized.
+The operator construction and the counterexample proposition are
+formalized in Lean. The theorem
+\path{ManyBody.HardCore.RootedTree.hastings_tree_counterexample}
+uses depth $L=n+2$ and proves the $2^n$ lower bound for the actual localized
+Gaussian terms in every ground-space basis. It combines the graph metric
+and norm bounds, the uniform gap and orthonormal ground coordinates,
+the maximal spread at the root, and the exact identity $M_v=h_v$.
+The additional comparison with $N_L^{1/8}$ above is not needed for the
+formalized counterexample.
 The separately verified construction of a basis under polynomial
 sphere growth remains valid. That additional hypothesis makes the
 exponential anchor sums finite uniformly in system size, as recorded in

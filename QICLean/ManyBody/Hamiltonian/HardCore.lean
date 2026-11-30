@@ -15,6 +15,7 @@ import QICLean.ManyBody.Hamiltonian.HardCore.OneParticle
 import QICLean.ManyBody.Hamiltonian.HardCore.PositiveLift
 import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeAdjoint
 import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeCompression
+import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeEveryBasis
 import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeGap
 import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeHamiltonian
 import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeInteraction

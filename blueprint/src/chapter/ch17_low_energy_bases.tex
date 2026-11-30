@@ -6,8 +6,9 @@ For a Hamiltonian with a spectral gap above its ground space, Hastings
 ground space and bounds the commutators of these compressions by the
 distance between the supports. This chapter chooses a basis of the ground
 space in which the compressions are nearly diagonal, with off-diagonal parts
-summable over the terms, and records the counterexample of
-\cite[Appendix B]{Hastings2006Solving} to a sharper bound.
+summable over the terms. Theorem~\ref{thm:hastings_tree_full_counterexample}
+formalizes the tree counterexample to the unrestricted bound in
+\cite[Appendix B]{Hastings2006Solving}.
 
 
 The estimates of this chapter on a graph assume the polynomial sphere bound
@@ -1910,4 +1911,68 @@ matrix and its one-particle bound are not part of these statements.
     The root has $|z|=2\psi_r$. At all other sites, the triangle
     inequality gives $|z|\le3\psi_v\le3\psi_r/128$, so no other term
     has a greater spread. The normalized root amplitude is in $[3/4,1]$.
+\end{proof}
+
+\begin{lemma}[Two alternating Pauli matrices in any basis]
+    \label{lem:hastings_tree_pauli_basis_bound}
+    \lean{ManyBody.HardCore.RootedTree.offDiagonalEntry,
+        ManyBody.HardCore.RootedTree.one_le_norm_offDiagonalEntry_paulis,
+        ManyBody.HardCore.RootedTree.two_thirds_le_last_two_coefficients}
+    \leanok
+    The sum of the magnitudes of the lower-left entries of the two Pauli
+    matrices in any unitary basis is at least one. If $x$ is the corresponding
+    magnitude for the last-depth Pauli $P$, and $z$ is that for $Q-2P$, where
+    $Q$ is the preceding-depth Pauli, then $2x+z\ge2/3$.
+\end{lemma}
+\begin{proof}\leanok
+    Write the unitary columns as $(a,b)$ and $(c,d)$ and let
+    $t=\overline{c}b$, $s=\overline{d}a$. The entries are $t+s$ and $i(s-t)$.
+    The row and column norms imply $|t|+|s|=1$. The triangle inequality gives
+    $|t+s|+|s-t|\ge2\max(|t|,|s|)\ge1$. If $y$ is the magnitude for $Q$,
+    then $y\le z+2x$ and $x+y\ge1$. Thus $3(2x+z)\ge2$.
+\end{proof}
+
+\begin{theorem}[The last two levels force growth in every basis]
+    \label{thm:hastings_tree_offdiag_growth}
+    \lean{ManyBody.HardCore.RootedTree.pow_le_sum_norm_offDiagonalEntry_localTerm,
+        ManyBody.HardCore.RootedTree.offDiagonalInBasis,
+        ManyBody.HardCore.RootedTree.norm_offDiagonalEntry_le_offDiagonalInBasis,
+        ManyBody.HardCore.RootedTree.pow_le_sum_norm_offDiagonalInBasis_localTerm}
+    \leanok
+    \uses{thm:hastings_tree_compressed_local_terms}
+    For a tree of depth $n+2$, the sum of the off-diagonal operator norms of the
+    compressed $h_v$ in any unitary ground-space basis is at least $2^n$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hastings_tree_pauli_basis_bound, thm:hastings_tree_max_spread}
+    There are $256^j$ vertices at depth $j$, each with amplitude
+    $\psi_r(1/128)^j$. Keeping only the last two levels gives
+    $\psi_r 2^{n+1}(2x+z)\ge2^n$ since $\psi_r\ge3/4$.
+    Each operator norm is at least the magnitude of its lower-left entry.
+\end{proof}
+
+\begin{theorem}[The Hastings tree counterexample]
+    \label{thm:hastings_tree_full_counterexample}
+    \lean{ManyBody.HardCore.RootedTree.hastings_tree_counterexample}
+    \leanok
+    For every depth $L=n+2$, the qubit tree Hamiltonian has Hermitian
+    radius-one terms of norm at most $769$, radius-one balls of size at most
+    $258$, a two-dimensional ground space of energy zero, and gap at least
+    $735/2048$. The largest compressed spectral spread is in $[3,4]$.
+    At $\ell=R=1$ the normalized truncated terms equal $h_v$ and in every
+    orthonormal ground-space basis their summed off-diagonal norm is at
+    least $2^n$.
+    \cite{gap:hastings05_tree_basis_counterexample}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:hastings_tree_full_gap, thm:hastings_tree_ground_space,
+        thm:hastings_tree_local_interaction, thm:hastings_tree_local_term_bounds,
+        thm:hastings_tree_metric_balls, thm:hastings_tree_truncated_filter_exact,
+        thm:hastings_tree_compressed_fields, thm:hastings_tree_max_spread,
+        thm:hastings_tree_offdiag_growth}
+    The metric interaction has the same Hamiltonian as the hard-core lift.
+    The two ground columns give orthonormal coordinates onto its ground
+    space, so every orthonormal basis is a unitary change of those coordinates.
+    The metric truncation fixes every local term, and the two-level norm
+    bound therefore applies to the actual truncated terms.
 \end{proof}
