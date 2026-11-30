@@ -1268,6 +1268,49 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
 \end{proof}
 
+\begin{theorem}[Trace distance from two-sided matrix order]
+    \label{thm:trace_distance_sandwich_ratios}
+    \lean{Matrix.traceDistance_le_sandwich_fraction,
+        Matrix.traceDistance_le_sandwich_reciprocal_sub,
+        Matrix.traceDistance_le_sandwich_sqrt_ratio}
+    \leanok
+    \uses{def:trace_distance, def:density_matrices}
+    Let $\rho,\sigma$ be density matrices with $m\sigma\le\rho\le M\sigma$.
+    If $m<M$, then
+    \begin{align}
+        \delta(\rho,\sigma)\le\frac{(M-1)(1-m)}{M-m}.
+    \end{align}
+    For $m\ge0$ one also has
+    \begin{align}
+        \delta(\rho,\sigma)
+        \le\frac1{1+m}-\frac1{1+M},
+    \end{align}
+    and for $m>0$ $\delta(\rho,\sigma)$ is at most
+    $(\sqrt M-\sqrt m)/(\sqrt M+\sqrt m)$.
+    These are the finite-scale bounds of
+    \cite[Equations~(8.70)--(8.74)]{Wolf2012Quantum},
+    with the sharper first bound from
+    \cite[Equations~(28)--(30)]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:trace_distance_jordan, lem:positive_part_support_projection,
+        lem:psd_trace_pairing_bounds}
+    Let $A=(M-1)(\rho-m\sigma)$ and $B=(1-m)(M\sigma-\rho)$.
+    Taking traces in the order inequalities gives $m\le1\le M$;
+    hence $A,B\ge0$. Since $A-B=(M-m)(\rho-\sigma)$, the projection
+    $P$ onto the positive part of $\rho-\sigma$ gives
+    \begin{align}
+        (M-m)\delta(\rho,\sigma)
+        =\operatorname{tr}(PA)-\operatorname{tr}(PB)
+        \le\operatorname{tr}A=(M-1)(1-m).
+    \end{align}
+    If $m=M$, both equal one and $\rho=\sigma$.
+    For $m<M$ and $m\ge0$, the first comparison, after clearing
+    positive denominators, is $(1-mM)^2\ge0$.
+    For $m>0$ the second comparison follows from
+    $(1+m)(1+M)-(\sqrt M+\sqrt m)^2=(1-\sqrt{mM})^2\ge0$.
+\end{proof}
+
 \begin{theorem}[Cone ratios under positive maps]
     \label{thm:cone_ratio_positive_map}
     \lean{ProperCone.lowerRatio_le_map, ProperCone.neg_log_lowerRatio_map_le}
@@ -1513,6 +1556,53 @@ Theorem~\ref{thm:trace_norm_abs}.
     This is the diameter in \cite[Equation~(8.88)]{Wolf2012Quantum};
     the second branch uses $\tanh(+\infty)=1$.
 \end{definition}
+
+\begin{lemma}[Order and salience in the Hermitian matrix cone]
+    \label{lem:hermitian_psd_projective_order}
+    \lean{SemidefiniteProgram.HermitianMatrix.sub_smul_mem_psdCone_iff,
+        SemidefiniteProgram.HermitianMatrix.psdCone_salient}
+    \leanok
+    \uses{def:hermitian_psd_cone}
+    If $C$ is the positive-semidefinite cone of Hermitian matrices and
+    $A,B$ are Hermitian, then for real $r$,
+    \begin{align}
+        A-rB\in C \quad\Longleftrightarrow\quad rB\le A .
+    \end{align}
+    The cone is salient.
+\end{lemma}
+\begin{proof}\leanok
+    The comparison is the definition of Löwner order. If $A$ and
+    $-A$ are both positive semidefinite, then $0\le A\le 0$ and $A=0$.
+\end{proof}
+
+\begin{theorem}[Trace distance from Hilbert's projective distance]
+    \label{thm:trace_distance_from_extended_projective_distance}
+    \lean{SemidefiniteProgram.HermitianMatrix.traceDistance_le_projectiveContractionFactor}
+    \leanok
+    \uses{def:hermitian_psd_cone,def:extended_projective_diameter,def:trace_distance,
+        def:density_matrices}
+    Let $C$ be the positive-semidefinite cone of finite-dimensional
+    Hermitian matrices. For density matrices $A,B$,
+    \begin{align}
+        \delta(A,B)\le k\bigl(\overline D_C(A,B)\bigr),
+    \end{align}
+    where $\delta$ is half the trace norm of $A-B$, and $k$ equals
+    $\tanh(\overline D_C(A,B)/4)$ at finite distance and $1$ at infinite
+    distance \cite[Equation~(8.70)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hermitian_psd_projective_order,thm:extended_projective_distance_finite,
+        thm:trace_distance_sandwich_ratios,lem:salient_cone_ratios}
+    If the distance is infinite, use $\delta(A,B)\le 1$.
+    Otherwise the trace-one matrices are nonzero and the lower scale
+    $m=\inf(A/B)$ and upper scale $M=1/\inf(B/A)$ are positive and
+    attained. Thus $mB\le A\le MB$ and the trace sandwich estimate gives
+    \begin{align}
+        \delta(A,B)\le\frac{\sqrt M-\sqrt m}{\sqrt M+\sqrt m}
+            =\tanh\bigl(\log(M/m)/4\bigr).
+    \end{align}
+    The logarithm is precisely the finite projective distance.
+\end{proof}
 
 \begin{theorem}[Diameter and coefficient of the zero map]
     \label{thm:zero_projective_diameter}
