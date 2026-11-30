@@ -1237,11 +1237,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     Let $\rho,\sigma$ be density matrices with $m\sigma\le\rho\le M\sigma$.
     Then $m\le1\le M$. If $m<M$, then
     \[
-        \tfrac12\|\rho-\sigma\|_1\le\frac{(M-1)(1-m)}{M-m}.
+        \tfrac12\lVert\rho-\sigma\rVert_1\le\frac{(M-1)(1-m)}{M-m}.
     \]
     For $m\ge0$ one also has
     \[
-        \tfrac12\|\rho-\sigma\|_1
+        \tfrac12\lVert\rho-\sigma\rVert_1
         \le\frac1{1+m}-\frac1{1+M},
     \]
     and for $m>0$ the trace distance is at most
@@ -1259,7 +1259,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     hence $A,B\ge0$. Since $A-B=(M-m)(\rho-\sigma)$, the projection
     $P$ onto the positive part of $\rho-\sigma$ gives
     \[
-        (M-m)\tfrac12\|\rho-\sigma\|_1
+        (M-m)\tfrac12\lVert\rho-\sigma\rVert_1
         =\operatorname{tr}(PA)-\operatorname{tr}(PB)
         \le\operatorname{tr}A=(M-1)(1-m).
     \]
