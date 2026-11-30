@@ -885,7 +885,17 @@ Apply integral assembly to the two assumed representations.
     Sign reversal commutes with functional calculus and reverses the Loewner
     order. Reindexing by a bijection preserves Hermiticity, spectrum, order,
     and functional calculus. Spectral diagonalization yields the diagonal
-    spectrum, negation composition, and entrywise limit as $k\to\infty$.
+    spectrum and negation composition. For~(5), diagonalizing
+    $Z=U\operatorname{diag}(\lambda_i)U^\dagger$ with $\lambda_i\ge 0$ gives
+    \begin{align*}
+        h\bigl(Z+(k+1)^{-1}\Id\bigr)
+          &= U\operatorname{diag}\bigl(h(\lambda_i+(k+1)^{-1})\bigr)U^\dagger
+          \;\longrightarrow\;
+          U\operatorname{diag}\bigl(h(\lambda_i)\bigr)U^\dagger
+          = h(Z)
+    \end{align*}
+    as $k\to\infty$, by continuity of $h$ on $[0,\infty)$ and continuity of
+    conjugation.
 \end{proof}
 
 \begin{lemma}[Spectral isometric dilation for positive subunital maps]
@@ -920,8 +930,7 @@ Apply integral assembly to the two assumed representations.
     \label{thm:wolf_thm_5_12_unital_jensen}
     \lean{Matrix.IsOperatorConvexOn.jensen_unital}
     \leanok
-    \uses{def:operator_convex_monotone, def:positive_map,
-        lem:subunital_spectral_dilation}
+    \uses{def:operator_convex_monotone, def:positive_map}
     Let $f$ be operator convex on $I\subseteq\R$, let $T\colon\MN m\to\MN n$ be
     positive and unital ($T(\Id)=\Id$), and let $A\in\MN m$ be Hermitian with
     $\operatorname{spec}(A)\subseteq I$. Then
@@ -933,15 +942,16 @@ Apply integral assembly to the two assumed representations.
     $f(0)\le 0$ is assumed.
 \end{theorem}
 \begin{proof}\leanok
-    Unitality eliminates the zero-padded block in
-    Lemma~\ref{lem:subunital_spectral_dilation}, yielding an isometry $W$ and
-    diagonal $D$ with $\operatorname{spec}(D)\subseteq\operatorname{spec}(A)\subseteq I$
+    Writing $A=\sum_i\lambda_i Q_i$ in its spectral rank-one decomposition and
+    stacking the rows of $\sqrt{T(Q_i)}$ yields directly an isometry $W$ on
+    $m\times n$ and a real diagonal matrix $D$ with
+    $\operatorname{spec}(D)\subseteq\operatorname{spec}(A)\subseteq I$
     satisfying $T(A)=W^\dagger DW$ and $T(f(A))=W^\dagger f(D)W$. Set
     $P=WW^\dagger$ and $U=2P-\Id$ (unitary involution). Then
-    $PDP+P^\perp D P^\perp = \tfrac12(D+UDU^\dagger)$, so operator convexity
-    gives $f(PDP+P^\perp DP^\perp)\le\tfrac12(f(D)+Uf(D)U^\dagger)=
-    Pf(D)P+P^\perp f(D)P^\perp$. Compressing by $W$ gives
-    $f(W^\dagger DW)\le W^\dagger f(D)W$.
+    $Y:=\tfrac12(D+UDU^\dagger)$ intertwines $W$ via $YW=W(W^\dagger DW)$, so
+    functional calculus and operator convexity give
+    $f(W^\dagger DW)=W^\dagger f(Y)W\le\tfrac12 W^\dagger(f(D)+Uf(D)U^\dagger)W
+    =W^\dagger f(D)W$.
 \end{proof}
 
 \begin{theorem}[Projection compression and subunital operator Jensen]
@@ -952,7 +962,7 @@ Apply integral assembly to the two assumed representations.
     \leanok
     \uses{def:operator_convex_monotone, def:positive_map,
         lem:subunital_spectral_dilation}
-    Let $f$ be operator convex on $I\ni 0$.
+    Let $f$ be operator convex on $I\subseteq\R$.
     \begin{enumerate}
         \item For every Hermitian $A$ with $\operatorname{spec}(A)\subseteq I$
               and every orthogonal projection $P$ ($P^\dagger=P=P^2$),
@@ -961,31 +971,32 @@ Apply integral assembly to the two assumed representations.
                     &\le Pf(A)P + f(0)\,P^\perp.
                   \label{eq:wolf_5_25}
               \end{align}
-        \item For every positive subunital map $T\colon\MN m\to\MN n$ and
-              Hermitian $A$ with $\operatorname{spec}(A)\subseteq I$,
+        \item Assume $0\in I$. For every positive subunital map
+              $T\colon\MN m\to\MN n$ and Hermitian $A$ with
+              $\operatorname{spec}(A)\subseteq I$,
               \begin{align}
                   f(T(A))
                     &\le T(f(A)) + f(0)\bigl(\Id-T(\Id)\bigr).
                   \label{eq:wolf_subunital_defect}
               \end{align}
-        \item In particular, if $f(0)\le 0$, then $f(T(A))\le T(f(A))$.
+        \item In particular, if $0\in I$ and $f(0)\le 0$, then
+              $f(T(A))\le T(f(A))$.
     \end{enumerate}
     Parts~(1) and~(3) are \cite[Theorem~5.11, Equations~(5.25)--(5.26)]{Wolf2012Quantum},
     and part~(2) gives the exact subunital defect identity following
     \cite[Corollary~5.1]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
-    For (1), form the $2\times 2$ block matrices
-    $X=\operatorname{diag}(PAP,0)$ and $Y=\operatorname{diag}(A,0)$ on
-    $n\oplus n$ (whose spectra lie in $I$ since $0\in I$). Setting
-    $U=\begin{pmatrix}P&P^\perp\\P^\perp&P\end{pmatrix}$ and
-    $V=\begin{pmatrix}P&-P^\perp\\-P^\perp&P\end{pmatrix}$, both $U$ and $V$
-    are unitary and $X=\tfrac12(UYU^\dagger+VYV^\dagger)$. Operator convexity
-    gives $f(X)\le\tfrac12(Uf(Y)U^\dagger+Vf(Y)V^\dagger)$, whose $(1,1)$
-    block is (\ref{eq:wolf_5_25}). Applying the isometric Jensen step to the
-    spectral dilation of Lemma~\ref{lem:subunital_spectral_dilation} gives
-    (\ref{eq:wolf_subunital_defect}), and $f(0)\le 0$ with $\Id-T(\Id)\ge 0$
-    drops the defect term.
+    For~(1), set $U=2P-\Id$ (unitary involution) and
+    $X=\tfrac12(A+UAU^\dagger)=PAP+P^\perp AP^\perp$. Since $P$ commutes with
+    $X$ and $PX=PAP$, functional calculus yields $f(PAP)=Pf(X)P+f(0)P^\perp$.
+    Operator convexity of $f$ on $I$ gives
+    $f(X)\le\tfrac12(f(A)+Uf(A)U^\dagger)$, and compressing by $P$ (using
+    $PU=P=UP$) yields $Pf(X)P\le Pf(A)P$, establishing~(\ref{eq:wolf_5_25}).
+    For~(2), applying the isometric Jensen step to the spectral dilation of
+    Lemma~\ref{lem:subunital_spectral_dilation} gives
+    (\ref{eq:wolf_subunital_defect}), and for~(3), $f(0)\le 0$ with
+    $\Id-T(\Id)\ge 0$ drops the defect term.
 \end{proof}
 
 \begin{theorem}[Converse from the projection compression inequality]

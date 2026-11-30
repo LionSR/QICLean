@@ -48,7 +48,7 @@ noncomputable section
 
 namespace Matrix
 
-/-! ### Local order and spectral helpers -/
+/-! ### Local order and spectral lemmas -/
 
 private lemma posSemidef_fromBlocks_diag {m n : Type*} [Finite m] [Finite n]
     {A : Matrix m m ℂ} {B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :

@@ -32,7 +32,7 @@ of Wolf's *Quantum Channels & Operations*, Section 5.4:
 * Wolf Corollary 5.3(2) (`Matrix.IsOperatorConvexOn.jensen_sum_subunital`): finite-family
   operator Jensen inequality (Equation (5.38)) for positive maps satisfying `∑ i, T i 1 ≤ 1`.
 
-Shared spectral-dilation and block-diagonal helpers are exported for the companion module
+Shared spectral-dilation and block-diagonal lemmas are exported for the companion module
 `QICLean.Channel.Convexity.OperatorMonotoneJensen`.
 -/
 
