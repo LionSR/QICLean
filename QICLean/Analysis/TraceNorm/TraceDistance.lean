@@ -89,9 +89,8 @@ difference. Area-law preprint, `01-preliminaries.tex`, lines 27–28. -/
 def traceDistance (ρ σ : Matrix n n ℂ) : ℝ :=
   (CFC.abs (ρ - σ)).trace.re / 2
 
-theorem traceDistance_nonneg (ρ σ : Matrix n n ℂ) : 0 ≤ traceDistance ρ σ := by
-  have hp : (CFC.abs (ρ - σ)).PosSemidef := nonneg_iff_posSemidef.mp (CFC.abs_nonneg _)
-  exact div_nonneg (RCLike.nonneg_iff.mp hp.trace_nonneg).1 (by norm_num)
+theorem traceDistance_nonneg (ρ σ : Matrix n n ℂ) : 0 ≤ traceDistance ρ σ :=
+  div_nonneg (RCLike.nonneg_iff.mp (abs_posSemidef (ρ - σ)).trace_nonneg).1 (by norm_num)
 
 /-- On `Fin D` the trace distance is half the trace norm of the difference. -/
 theorem traceDistance_eq_traceNorm {D : ℕ} (ρ σ : Matrix (Fin D) (Fin D) ℂ) :

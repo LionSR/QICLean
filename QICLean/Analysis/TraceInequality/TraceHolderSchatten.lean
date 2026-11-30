@@ -685,9 +685,8 @@ private theorem IsHermitian.re_trace_cfc_rpow_add_smul_one {X : Matrix n n ℂ}
     rw [h, cfc_id' ℝ X, Algebra.algebraMap_eq_smul_one]
   have hpow : ContinuousOn (fun x : ℝ ↦ x ^ p) ((fun x : ℝ ↦ x + ε) '' spectrum ℝ X) :=
     (Real.continuous_rpow_const hp).continuousOn
-  rw [hshift, ← cfc_comp (fun x : ℝ ↦ x ^ p) (fun x : ℝ ↦ x + ε) X hX.isSelfAdjoint hpow,
-    hX.cfc_eq]
-  exact hX.trace_cfc_eq_sum_re _
+  rw [hshift, ← cfc_comp (fun x : ℝ ↦ x ^ p) (fun x : ℝ ↦ x + ε) X hX.isSelfAdjoint hpow]
+  exact hX.re_trace_cfc _
 
 /-- For Hermitian `X`, the Schatten weight of `X + ε 1` depends continuously on `ε`, provided
 the weight `θ` is nonnegative. -/

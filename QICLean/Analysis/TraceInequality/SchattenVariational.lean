@@ -45,24 +45,11 @@ namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
--- The matrix functional calculus behind `CFC.abs` needs `DecidableEq n`.
-set_option linter.unusedDecidableInType false in
-/-- The absolute value `|A| = √(A†A)` is positive semidefinite. -/
-theorem abs_posSemidef (A : Matrix n n ℂ) : (CFC.abs A).PosSemidef :=
-  nonneg_iff_posSemidef.mp (CFC.abs_nonneg A)
-
 /-- The **Schatten `p`-norm** `‖A‖_p = (tr |A|^p)^{1/p}`, `|A| = √(A†A)`, computed by the
 functional calculus; this is `(∑ᵢ sᵢ(A)^p)^{1/p}` over the singular values.
 Wolf §8.1, `ch08_distance_measures.tex` lines 65--69. -/
 noncomputable def schattenNorm (A : Matrix n n ℂ) (p : ℝ) : ℝ :=
   (cfc (fun x : ℝ ↦ x ^ p) (CFC.abs A)).trace.re ^ p⁻¹
-
-
-/-- The real trace of a functional calculus is the sum over the eigenvalues. -/
-theorem IsHermitian.re_trace_cfc {P : Matrix n n ℂ} (hP : P.IsHermitian) (f : ℝ → ℝ) :
-    (cfc f P).trace.re = ∑ i, f (hP.eigenvalues i) := by
-  rw [hP.cfc_eq]
-  exact hP.trace_cfc_eq_sum_re f
 
 /-- `‖A‖_p = (∑ᵢ μᵢ^p)^{1/p}` over the eigenvalues `μᵢ` of `|A|`, the singular values. -/
 theorem schattenNorm_eq_sum (A : Matrix n n ℂ) (p : ℝ) :

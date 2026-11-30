@@ -101,6 +101,13 @@ theorem trace_cfc_eq_sum_re {A : Matrix n n 𝕜} (hA : A.IsHermitian) (f : ℝ 
   rw [trace_cfc_eq_sum hA f]
   simp [RCLike.ofReal_re]
 
+/-- The real part of the trace of the continuous functional calculus `cfc f P`
+is the sum of `f` over the eigenvalues of `P`. -/
+theorem re_trace_cfc {P : Matrix n n ℂ} (hP : P.IsHermitian) (f : ℝ → ℝ) :
+    (cfc f P).trace.re = ∑ i, f (hP.eigenvalues i) := by
+  rw [hP.cfc_eq]
+  exact hP.trace_cfc_eq_sum_re f
+
 end IsHermitian
 end Matrix
 

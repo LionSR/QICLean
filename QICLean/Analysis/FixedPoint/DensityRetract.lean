@@ -74,8 +74,7 @@ theorem cfcAbs_add_self_posSemidef_of_isHermitian
 theorem trace_cfcAbs_add_self_ne_zero_of_trace_one
     {B : Matrix (Fin D) (Fin D) ℂ} (htr : Matrix.trace B = 1) :
     Matrix.trace (CFC.abs B + B) ≠ 0 := by
-  have habs_psd : (CFC.abs B).PosSemidef :=
-    Matrix.nonneg_iff_posSemidef.mp (CFC.abs_nonneg B)
+  have habs_psd : (CFC.abs B).PosSemidef := Matrix.abs_posSemidef B
   intro h0
   have habs_nonneg : 0 ≤ Matrix.trace (CFC.abs B) := habs_psd.trace_nonneg
   have hre : (Matrix.trace (CFC.abs B)).re + 1 = 0 := by

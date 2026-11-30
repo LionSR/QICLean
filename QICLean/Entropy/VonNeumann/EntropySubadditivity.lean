@@ -110,7 +110,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 continuous functional calculus, `S(A) = Re tr η(A)`. -/
 theorem vonNeumannEntropy_eq_re_trace_cfc (A : Matrix n n ℂ) (hA : A.IsHermitian) :
     vonNeumannEntropy A hA = (cfc negMulLog A).trace.re := by
-  rw [hA.cfc_eq, ← RCLike.re_eq_complex_re, hA.trace_cfc_eq_sum_re]
+  rw [hA.re_trace_cfc]
   rfl
 
 /-- The real part of the trace of a Hermitian matrix is the sum of its
@@ -128,8 +128,8 @@ theorem vonNeumannEntropy_real_smul (t : ℝ) {A : Matrix n n ℂ} (hA : A.IsHer
       t * vonNeumannEntropy A hA + negMulLog t * A.trace.re := by
   have hc : cfc (fun x : ℝ ↦ negMulLog (t * x)) A = cfc negMulLog (t • A) :=
     cfc_comp_const_mul t negMulLog A continuous_negMulLog.continuousOn hA
-  rw [hA.re_trace_eq_sum_eigenvalues, vonNeumannEntropy_eq_re_trace_cfc, ← hc, hA.cfc_eq,
-    ← RCLike.re_eq_complex_re, hA.trace_cfc_eq_sum_re, vonNeumannEntropy]
+  rw [hA.re_trace_eq_sum_eigenvalues, vonNeumannEntropy_eq_re_trace_cfc, ← hc,
+    hA.re_trace_cfc, vonNeumannEntropy]
   simp only [negMulLog_mul, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul]
   ring
 
@@ -192,8 +192,7 @@ theorem continuous_vonNeumannEntropy_add_smul_one (A : Matrix n n ℂ) (hA : A.I
       have hid : cfc (fun x : ℝ ↦ x) A = A := cfc_id' ℝ A hA
       rw [hid, Algebra.algebraMap_eq_smul_one] at h
       exact h
-    rw [← hr, ← cfc_comp negMulLog (fun x : ℝ ↦ x + c * t) A, hA.cfc_eq,
-      ← RCLike.re_eq_complex_re, hA.trace_cfc_eq_sum_re]
+    rw [← hr, ← cfc_comp negMulLog (fun x : ℝ ↦ x + c * t) A, hA.re_trace_cfc]
     rfl
   simp_rw [heq]
   fun_prop
