@@ -210,10 +210,20 @@ teleported. -/
 def near : Fin (3 * M) :=
   dataSite g.a + ((3 * g.sep - 1 : ℕ) : Fin (3 * M))
 
+/-- Distinct offsets within `[0, g.sep]` from `g.a` give distinct logical ring sites. -/
+theorem a_add_ne {j k : ℕ} (h : j ≤ g.sep ∧ k ≤ g.sep ∧ j ≠ k) :
+    g.a + (j : Fin M) ≠ g.a + (k : Fin M) :=
+  add_natCast_ne g.a (by have := g.sep_lt; omega) (by have := g.sep_lt; omega) h.2.2
+
+/-- Distinct offsets within `[0, 3 * g.sep]` from `dataSite g.a` give distinct physical ring
+sites. -/
+theorem dataSite_add_ne {j k : ℕ} (h : j ≤ 3 * g.sep ∧ k ≤ 3 * g.sep ∧ j ≠ k) :
+    dataSite g.a + (j : Fin (3 * M)) ≠ dataSite g.a + (k : Fin (3 * M)) :=
+  add_natCast_ne (dataSite g.a) (by have := g.sep_lt; omega) (by have := g.sep_lt; omega) h.2.2
+
 theorem a_ne_far : g.a ≠ g.far := by
   intro h
-  refine add_natCast_ne g.a (j := 0) (k := g.sep) (by have := g.sep_lt; omega) g.sep_lt
-    (by have := g.sep_pos; omega) ?_
+  refine g.a_add_ne (j := 0) (k := g.sep) (by have := g.sep_pos; omega) ?_
   rw [Nat.cast_zero, add_zero]
   exact h
 
@@ -227,8 +237,7 @@ theorem near_add_one : g.near + 1 = dataSite g.far := by
 
 theorem near_ne_dataSite_far : g.near ≠ dataSite g.far := by
   rw [near, far, dataSite_add_natCast]
-  exact add_natCast_ne (dataSite g.a) (by have := g.sep_pos; have := g.sep_lt; omega)
-    (by have := g.sep_lt; omega) (by have := g.sep_pos; omega)
+  exact g.dataSite_add_ne (by have := g.sep_pos; omega)
 
 /-- The gate placed on the physical data sites `dataSite g.a` and `dataSite g.far`. -/
 noncomputable def op :
@@ -313,12 +322,9 @@ def fwdHop (j : ℕ) (hj : j < g.sep) : TeleportHop (Geometry.subsets (Fin (3 * 
   c := g.fwdSrc j
   e := g.fwdMid j
   f := g.fwdDst j
-  c_ne_e := add_natCast_ne (dataSite g.a) (by have := srcOff_lt_mid j; have := g.sep_lt; omega)
-    (by have := g.sep_lt; omega) (by have := srcOff_lt_mid j; omega)
-  c_ne_f := add_natCast_ne (dataSite g.a) (by have := srcOff_lt_mid j; have := g.sep_lt; omega)
-    (by have := g.sep_lt; omega) (by have := srcOff_lt_mid j; omega)
-  e_ne_f := add_natCast_ne (dataSite g.a) (by have := g.sep_lt; omega)
-    (by have := g.sep_lt; omega) (by omega)
+  c_ne_e := g.dataSite_add_ne (by have := srcOff_lt_mid j; omega)
+  c_ne_f := g.dataSite_add_ne (by have := srcOff_lt_mid j; omega)
+  e_ne_f := g.dataSite_add_ne (by omega)
   b₁ := {g.fwdMid j, g.fwdDst j}
   b₂ := {g.fwdSrc j, g.fwdMid j}
   cell_b₁ := rfl
@@ -329,12 +335,9 @@ def bwdHop (j : ℕ) (hj : j < g.sep) : TeleportHop (Geometry.subsets (Fin (3 * 
   c := g.fwdDst j
   e := g.fwdMid j
   f := g.fwdSrc j
-  c_ne_e := add_natCast_ne (dataSite g.a) (by have := g.sep_lt; omega)
-    (by have := g.sep_lt; omega) (by omega)
-  c_ne_f := add_natCast_ne (dataSite g.a) (by have := g.sep_lt; omega)
-    (by have := srcOff_lt_mid j; have := g.sep_lt; omega) (by have := srcOff_lt_mid j; omega)
-  e_ne_f := add_natCast_ne (dataSite g.a) (by have := g.sep_lt; omega)
-    (by have := srcOff_lt_mid j; have := g.sep_lt; omega) (by have := srcOff_lt_mid j; omega)
+  c_ne_e := g.dataSite_add_ne (by omega)
+  c_ne_f := g.dataSite_add_ne (by have := srcOff_lt_mid j; omega)
+  e_ne_f := g.dataSite_add_ne (by have := srcOff_lt_mid j; omega)
   b₁ := {g.fwdMid j, g.fwdSrc j}
   b₂ := {g.fwdDst j, g.fwdMid j}
   cell_b₁ := rfl
@@ -460,26 +463,20 @@ theorem valid_thereAux (m : ℕ) (hm : m ≤ g.sep) : Valid (g.thereAux m hm) :=
   induction m with
   | zero => exact valid_nil
   | succ m ih =>
-    have hlt := g.sep_lt
     refine ⟨ih (by omega), ?_, ?_, fun h' hh' ↦ ?_⟩
     · intro hmem
       obtain ⟨r, hr, heq⟩ := Finset.mem_image.mp (g.allSites_thereAux_subset m (by omega) hmem)
       rw [Finset.mem_range] at hr
-      exact add_natCast_ne (dataSite g.a) (by omega) (by omega) (by omega) heq
+      exact g.dataSite_add_ne (by omega) heq
     · intro hmem
       obtain ⟨r, hr, heq⟩ := Finset.mem_image.mp (g.allSites_thereAux_subset m (by omega) hmem)
       rw [Finset.mem_range] at hr
-      exact add_natCast_ne (dataSite g.a) (by omega) (by omega) (by omega) heq
+      exact g.dataSite_add_ne (by omega) heq
     · obtain ⟨j, hj, rfl⟩ := g.mem_thereAux.mp hh'
-      have hsrc_lt : srcOff j < srcOff m := by
-        unfold srcOff; split_ifs <;> omega
-      have hmid_lt : 3 * j + 1 < srcOff m := by
-        unfold srcOff; split_ifs <;> omega
-      refine ⟨?_, ?_⟩
-      · exact add_natCast_ne (dataSite g.a) (by have := srcOff_lt_mid m; omega)
-          (by have := srcOff_lt_mid j; omega) (by omega)
-      · exact add_natCast_ne (dataSite g.a) (by have := srcOff_lt_mid m; omega)
-          (by omega) (by omega)
+      have hsrc_lt : srcOff j < srcOff m := by unfold srcOff; split_ifs <;> omega
+      have hmid_lt : 3 * j + 1 < srcOff m := by unfold srcOff; split_ifs <;> omega
+      refine ⟨g.dataSite_add_ne (by have := srcOff_lt_mid m; have := srcOff_lt_mid j; omega),
+        g.dataSite_add_ne (by have := srcOff_lt_mid m; omega)⟩
 
 theorem valid_there : Valid g.there := g.valid_thereAux g.sep le_rfl
 
@@ -487,7 +484,6 @@ theorem valid_backAux (m : ℕ) (hm : m ≤ g.sep) : Valid (g.backAux m hm) := b
   induction m with
   | zero => exact valid_nil
   | succ m ih =>
-    have hlt := g.sep_lt
     rw [backAux, valid_iff_pairwise, List.pairwise_append]
     refine ⟨valid_iff_pairwise.mp (ih (by omega)), List.pairwise_singleton _ _, ?_⟩
     intro h' hh' h'' hh''
@@ -498,18 +494,14 @@ theorem valid_backAux (m : ℕ) (hm : m ≤ g.sep) : Valid (g.backAux m hm) := b
     have hsm : srcOff m < 3 * m + 1 := srcOff_lt_mid m
     refine ⟨?_, ?_, ?_, ?_⟩
     · simp only [sites, bwdHop, Finset.mem_insert, Finset.mem_singleton, not_or]
-      refine ⟨add_natCast_ne (dataSite g.a) (by omega) (by omega) (by omega),
-        add_natCast_ne (dataSite g.a) (by omega) (by omega) (by omega),
-        add_natCast_ne (dataSite g.a) (by omega) (by omega) (by omega)⟩
+      exact ⟨g.dataSite_add_ne (by omega), g.dataSite_add_ne (by omega),
+        g.dataSite_add_ne (by omega)⟩
     · simp only [sites, bwdHop, Finset.mem_insert, Finset.mem_singleton, not_or]
-      refine ⟨add_natCast_ne (dataSite g.a)
-          (by have := srcOff_lt_mid j; omega) (by omega) (by omega),
-        add_natCast_ne (dataSite g.a)
-          (by have := srcOff_lt_mid j; omega) (by omega) (by omega),
-        add_natCast_ne (dataSite g.a)
-          (by have := srcOff_lt_mid j; omega) (by omega) (by omega)⟩
-    · exact add_natCast_ne (dataSite g.a) (by omega) (by omega) (by omega)
-    · exact add_natCast_ne (dataSite g.a) (by omega) (by omega) (by omega)
+      have hsj := srcOff_lt_mid j
+      exact ⟨g.dataSite_add_ne (by omega), g.dataSite_add_ne (by omega),
+        g.dataSite_add_ne (by omega)⟩
+    · exact g.dataSite_add_ne (by omega)
+    · exact g.dataSite_add_ne (by omega)
 
 theorem valid_back : Valid g.back := g.valid_backAux g.sep le_rfl
 
@@ -552,8 +544,7 @@ theorem sitePerm_there_dataSite_far : sitePerm g.there (dataSite g.far) = dataSi
   obtain ⟨r, hr, heq⟩ := Finset.mem_image.mp (g.allSites_thereAux_subset g.sep le_rfl hi)
   rw [Finset.mem_range] at hr
   rw [far, dataSite_add_natCast] at heq
-  exact add_natCast_ne (dataSite g.a) (by have := g.sep_lt; omega) (by have := g.sep_lt; omega)
-    (by omega) heq
+  exact g.dataSite_add_ne (by omega) heq
 
 theorem sitePerm_back_near : sitePerm g.back g.near = dataSite g.a := by
   rw [sitePerm_back_eq_inv, Equiv.Perm.inv_eq_iff_eq]
@@ -577,12 +568,8 @@ theorem sitePerm_back_mem_ancillaSites_of_mem_pairSites {i : Fin (3 * M)}
     | succ m ih =>
       rw [thereAux, sitePerm, Equiv.Perm.mul_apply, ih (by omega)]
       have hne1 : g.fwdMid j ≠ g.fwdSrc m :=
-        add_natCast_ne (dataSite g.a) (by have := g.sep_lt; omega)
-          (by have := srcOff_lt_mid m; have := g.sep_lt; omega) (by
-            unfold srcOff; split_ifs <;> omega)
-      have hne2 : g.fwdMid j ≠ g.fwdDst m :=
-        add_natCast_ne (dataSite g.a) (by have := g.sep_lt; omega)
-          (by have := g.sep_lt; omega) (by omega)
+        g.dataSite_add_ne (by have := srcOff_lt_mid m; unfold srcOff; split_ifs <;> omega)
+      have hne2 : g.fwdMid j ≠ g.fwdDst m := g.dataSite_add_ne (by omega)
       exact Equiv.swap_apply_of_ne_of_ne hne1 hne2
   have hdst_map : ∀ (m : ℕ) (hm : m ≤ g.sep), j < m →
       sitePerm (g.thereAux m hm) (g.fwdDst j) = g.fwdSrc j := by
@@ -594,20 +581,17 @@ theorem sitePerm_back_mem_ancillaSites_of_mem_pairSites {i : Fin (3 * M)}
       rcases Nat.lt_succ_iff_lt_or_eq.mp hjm with hjm | rfl
       · rw [ih (by omega) hjm]
         have hne1 : g.fwdSrc j ≠ g.fwdSrc m :=
-          add_natCast_ne (dataSite g.a) (by have := srcOff_lt_mid j; have := g.sep_lt; omega)
-            (by have := srcOff_lt_mid m; have := g.sep_lt; omega) (by
-              unfold srcOff; split_ifs <;> omega)
+          g.dataSite_add_ne (by
+            have := srcOff_lt_mid j; have := srcOff_lt_mid m; unfold srcOff; split_ifs <;> omega)
         have hne2 : g.fwdSrc j ≠ g.fwdDst m :=
-          add_natCast_ne (dataSite g.a) (by have := srcOff_lt_mid j; have := g.sep_lt; omega)
-            (by have := g.sep_lt; omega) (by have := srcOff_lt_mid j; omega)
+          g.dataSite_add_ne (by have := srcOff_lt_mid j; omega)
         exact Equiv.swap_apply_of_ne_of_ne hne1 hne2
       · have hfix : sitePerm (g.thereAux j (by omega)) (g.fwdDst j) = g.fwdDst j := by
           refine sitePerm_apply_of_notMem fun hmem' ↦ ?_
           obtain ⟨r, hr, heq⟩ :=
             Finset.mem_image.mp (g.allSites_thereAux_subset j (by omega) hmem')
           rw [Finset.mem_range] at hr
-          exact add_natCast_ne (dataSite g.a) (by have := g.sep_lt; omega)
-            (by have := g.sep_lt; omega) (by omega) heq
+          exact g.dataSite_add_ne (by omega) heq
         rw [hfix]
         exact Equiv.swap_apply_right _ _
   simp only [bwdHop, Finset.mem_insert, Finset.mem_singleton] at hi
@@ -632,17 +616,15 @@ theorem disjoint_pairSites_back_cell_near :
   obtain ⟨j, hj, rfl⟩ := g.mem_backAux.mp hh
   rw [Geometry.ring_cell, g.near_add_one, Finset.mem_insert, Finset.mem_singleton] at hi'
   simp only [bwdHop, Finset.mem_insert, Finset.mem_singleton] at hi
-  have hlt := g.sep_lt
   have hpos := g.sep_pos
+  have hsj := srcOff_lt_mid j
   rcases hi with rfl | rfl <;> rcases hi' with hi' | hi'
-  · exact add_natCast_ne (dataSite g.a) (by omega) (by omega) (by omega) hi'
+  · exact g.dataSite_add_ne (by omega) hi'
   · rw [far, dataSite_add_natCast] at hi'
-    exact add_natCast_ne (dataSite g.a) (by omega) (by omega) (by omega) hi'
-  · exact add_natCast_ne (dataSite g.a) (by have := srcOff_lt_mid j; omega) (by omega)
-      (by have := srcOff_lt_mid j; omega) hi'
+    exact g.dataSite_add_ne (by omega) hi'
+  · exact g.dataSite_add_ne (by omega) hi'
   · rw [far, dataSite_add_natCast] at hi'
-    exact add_natCast_ne (dataSite g.a) (by have := srcOff_lt_mid j; omega) (by omega)
-      (by have := srcOff_lt_mid j; omega) hi'
+    exact g.dataSite_add_ne (by omega) hi'
 
 /-! ### Bridge swaps on `Geometry.ring (3 * M)` -/
 
@@ -668,7 +650,6 @@ theorem pairwise_disjoint_bridgeCells :
   rw [bridgeCells, List.pairwise_map]
   refine List.pairwise_lt_range.imp_of_mem fun {k₁ k₂} hk₁ hk₂ hlt ↦ ?_
   rw [List.mem_range] at hk₁ hk₂
-  have hM := g.sep_lt
   rw [Geometry.ring_cell, Geometry.ring_cell, Finset.disjoint_left]
   intro i hi₁ hi₂
   simp only [Finset.mem_insert, Finset.mem_singleton] at hi₁ hi₂
@@ -676,13 +657,13 @@ theorem pairwise_disjoint_bridgeCells :
       dataSite g.a + ((3 * k + 3 : ℕ) : Fin (3 * M)) := by
     rw [add_assoc, ← Nat.cast_one, ← Nat.cast_add]
   rcases hi₁ with rfl | rfl <;> rcases hi₂ with hi₂ | hi₂
-  · exact add_natCast_ne (dataSite g.a) (by omega) (by omega) (by omega) hi₂
+  · exact g.dataSite_add_ne (by omega) hi₂
   · rw [hstep] at hi₂
-    exact add_natCast_ne (dataSite g.a) (by omega) (by omega) (by omega) hi₂
+    exact g.dataSite_add_ne (by omega) hi₂
   · rw [hstep] at hi₂
-    exact add_natCast_ne (dataSite g.a) (by omega) (by omega) (by omega) hi₂
+    exact g.dataSite_add_ne (by omega) hi₂
   · rw [hstep, hstep] at hi₂
-    exact add_natCast_ne (dataSite g.a) (by omega) (by omega) (by omega) hi₂
+    exact g.dataSite_add_ne (by omega) hi₂
 
 /-- The nearest-neighbour transposition `(c, c + 1)` on the ring of `3M` sites. -/
 def bridgeSwap (c : Fin (3 * M)) : Equiv.Perm (Fin (3 * M)) :=

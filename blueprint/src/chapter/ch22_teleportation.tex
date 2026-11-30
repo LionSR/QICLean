@@ -315,19 +315,31 @@ $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
         QuantumCircuit.TeleportHop.valid_flatMap,
         QuantumCircuit.TeleportHop.sitePerm_flatMap_apply,
         QuantumCircuit.TeleportHop.sitePerm_flatMap_apply_of_notMem,
+        QuantumCircuit.TeleportHop.sitePerm_flatMap_there_eq_symm,
+        QuantumCircuit.TeleportHop.sitePermOp_flatMap_back_mul_localGates_mul_there,
         Equiv.Perm.apply_mem_of_forall_notMem}
     \leanok
-    \uses{def:teleport_valid, lem:teleport_chains}
+    \uses{def:teleport_valid, lem:teleport_chains, def:sites_place_along}
     If valid lists of hops $\mathcal L_g$ have their sites in pairwise disjoint
     sets $S_g$, their concatenation is valid, and its permutation of sites
     agrees with that of $\mathcal L_g$ on $S_g$ and fixes every site outside
-    $\bigcup_gS_g$.
+    $\bigcup_gS_g$. In particular, when paired forward and backward lists
+    $\mathcal T_g,\mathcal B_g$ in $S_g$ have mutually inverse permutations, the
+    concatenated permutations satisfy
+    $\pi_{\mathcal T}=\pi_{\mathcal B}^{-1}$ and conjugate any product of
+    local two-site gates placed on $\{\mathrm{near}_g,\mathrm{far}_g\}\subseteq S_g$
+    to the product placed on $\{\pi_{\mathcal B_g}(\mathrm{near}_g),\mathrm{far}_g\}$
+    whenever $\pi_{\mathcal B_g}$ fixes $\mathrm{far}_g$.
 \end{lemma}
 \begin{proof}
     \leanok
+    \uses{lem:sites_place_along_permutation}
     Hops on disjoint sets of sites satisfy the validity condition in either
     order, and the permutation of sites of each $\mathcal L_g$ maps $S_g$ into
-    itself and fixes the other sites.
+    itself and fixes the other sites. Applying this pointwise gives
+    $\pi_{\mathcal B}\circ\pi_{\mathcal T}=\mathrm{id}$ and conjugates each
+    factor by $P_{\pi_{\mathcal B}}(\cdot)P_{\pi_{\mathcal B}}^\dagger$ via
+    Lemma~\ref{lem:sites_place_along_permutation}.
 \end{proof}
 
 \begin{theorem}[A layer of distant gates in depth five with measurements]
@@ -688,6 +700,8 @@ $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
         QuantumCircuit.DataLongRangeGate.logicalSpan,
         QuantumCircuit.DataLongRangeGate.physSpan,
         QuantumCircuit.DataLongRangeGate.near,
+        QuantumCircuit.DataLongRangeGate.a_add_ne,
+        QuantumCircuit.DataLongRangeGate.dataSite_add_ne,
         QuantumCircuit.DataLongRangeGate.a_ne_far,
         QuantumCircuit.DataLongRangeGate.dataSite_a_ne_far,
         QuantumCircuit.DataLongRangeGate.near_add_one,

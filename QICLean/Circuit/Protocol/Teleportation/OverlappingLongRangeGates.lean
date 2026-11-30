@@ -180,14 +180,11 @@ theorem bridgePerm_fwdSrc {g : DataLongRangeGate d M} (hg : g ∈ gs) {j : ℕ} 
       obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hc'
       rw [List.mem_range] at hr
       rw [Geometry.ring_cell, Finset.mem_insert, Finset.mem_singleton] at hmem
-      have hlt := g.sep_lt
       rcases hmem with hmem | hmem
-      · refine add_natCast_ne (dataSite g.a) (j := 0) (k := 3 * r + 2)
-          (by omega) (by omega) (by omega) ?_
+      · refine g.dataSite_add_ne (j := 0) (k := 3 * r + 2) (by omega) ?_
         simpa using hmem
       · rw [add_assoc, ← Nat.cast_one, ← Nat.cast_add] at hmem
-        refine add_natCast_ne (dataSite g.a) (j := 0) (k := 3 * r + 2 + 1)
-          (by omega) (by omega) (by omega) ?_
+        refine g.dataSite_add_ne (j := 0) (k := 3 * r + 2 + 1) (by omega) ?_
         simpa using hmem
     · have h0 : dataSite g.a ∈ g.physSpan := by
         simpa using g.dataSite_add_mem_physSpan (r := 0) (by omega)
@@ -256,7 +253,7 @@ private theorem pairwise_blockOf_e_thereAux (g : DataLongRangeGate d M) (m : ℕ
     change blockOf (g.fwdMid m) ≠ blockOf (g.fwdMid j)
     rw [fwdMid, fwdMid, blockOf_dataSite_add g.a m 1 (by omega),
       blockOf_dataSite_add g.a j 1 (by omega)]
-    exact add_natCast_ne g.a (by have := g.sep_lt; omega) (by have := g.sep_lt; omega) (by omega)
+    exact g.a_add_ne (by omega)
 
 private theorem pairwise_blockOf_e_backAux (g : DataLongRangeGate d M) (m : ℕ) (hm : m ≤ g.sep) :
     (g.backAux m hm).Pairwise fun h h' ↦ blockOf h.e ≠ blockOf h'.e := by
@@ -270,7 +267,7 @@ private theorem pairwise_blockOf_e_backAux (g : DataLongRangeGate d M) (m : ℕ)
     change blockOf (g.fwdMid j) ≠ blockOf (g.fwdMid m)
     rw [fwdMid, fwdMid, blockOf_dataSite_add g.a j 1 (by omega),
       blockOf_dataSite_add g.a m 1 (by omega)]
-    exact add_natCast_ne g.a (by have := g.sep_lt; omega) (by have := g.sep_lt; omega) (by omega)
+    exact g.a_add_ne (by omega)
 
 private theorem blockOf_eq_of_mem_ring_cell_mid {g : DataLongRangeGate d M} {j : ℕ}
     {i : Fin (3 * M)} :
@@ -522,30 +519,57 @@ private theorem op_ofLayer_ofList {α : Type} (l : List α)
   rw [UnitaryCircuit.op_ofLayer _ _ i, Layer.kraus_ofList _ _ _ _
     (fun x _ ↦ by rw [Geometry.ring_cell]; exact Finset.insert_nonempty _ _) _ i]
 
+omit [NeZero d] in
+include hgs in
+private theorem sitePermOp_bridgePerm_sq :
+    sitePermOp (α := Fin d) (bridgePerm gs) * sitePermOp (α := Fin d) (bridgePerm gs) = 1 := by
+  rw [sitePermOp_mul, bridgePerm_mul_self hgs, sitePermOp_one]
+
+omit [NeZero d] in
+include hgs in
+private theorem conjTranspose_sitePermOp_bridgePerm :
+    (sitePermOp (α := Fin d) (bridgePerm gs))ᴴ = sitePermOp (α := Fin d) (bridgePerm gs) := by
+  rw [conjTranspose_sitePermOp, bridgePerm_inv hgs]
+
+private theorem op_bridgeLayer :
+    (UnitaryCircuit.ofLayer (bridgeLayer (d := d) hgs)
+      (forall_isUnitary_bridgeLayer hgs)).op = sitePermOp (α := Fin d) (bridgePerm gs) := by
+  obtain ⟨i⟩ := (Layer.nonempty_unique_index_of_forall_isUnitary
+    (forall_isUnitary_bridgeLayer (d := d) hgs)).map fun u ↦ u.default
+  rw [UnitaryCircuit.op_ofLayer _ _ i, kraus_bridgeLayer]
+
+omit [NeZero d] in
+include hgs in
+private theorem prod_map_conj_bridgePerm {ι : Type*} (l : List ι)
+    (gate : ι → Matrix (Config (Qudits (Fin (3 * M)) d)) (Config (Qudits (Fin (3 * M)) d)) ℂ) :
+    (l.map fun x ↦ sitePermOp (α := Fin d) (bridgePerm gs) * gate x *
+        (sitePermOp (α := Fin d) (bridgePerm gs))ᴴ).prod =
+      sitePermOp (α := Fin d) (bridgePerm gs) * (l.map gate).prod *
+        sitePermOp (α := Fin d) (bridgePerm gs) := by
+  have hSS := sitePermOp_bridgePerm_sq (d := d) hgs
+  have hSstar := conjTranspose_sitePermOp_bridgePerm (d := d) hgs
+  rw [List.mul_prod_mul_of_mul_eq_one hSS hSS, List.map_map]
+  refine congrArg List.prod (List.map_congr_left fun x _ ↦ ?_)
+  change sitePermOp (bridgePerm gs) * gate x * (sitePermOp (bridgePerm gs))ᴴ =
+    sitePermOp (bridgePerm gs) * gate x * sitePermOp (bridgePerm gs)
+  rw [hSstar]
+
 theorem op_thereUnitary :
     (thereUnitary (d := d) hgs).op =
       ((gs.flatMap there).map fun h ↦ h.gate₂ (d := d)).prod *
         ((gs.flatMap there).map fun h ↦ h.gate₁ (d := d)).prod * 1 := by
   set S := sitePermOp (α := Fin d) (bridgePerm gs)
-  have hSS : S * S = 1 := by rw [sitePermOp_mul, bridgePerm_mul_self hgs, sitePermOp_one]
-  have hSstar : Sᴴ = S := by rw [conjTranspose_sitePermOp, bridgePerm_inv hgs]
-  have hB : (UnitaryCircuit.ofLayer (bridgeLayer (d := d) hgs)
-      (forall_isUnitary_bridgeLayer hgs)).op = S := by
-    obtain ⟨i⟩ := (Layer.nonempty_unique_index_of_forall_isUnitary
-      (forall_isUnitary_bridgeLayer (d := d) hgs)).map fun u ↦ u.default
-    rw [UnitaryCircuit.op_ofLayer _ _ i, kraus_bridgeLayer]
+  have hSS : S * S = 1 := sitePermOp_bridgePerm_sq (d := d) hgs
+  have hB := op_bridgeLayer (d := d) hgs
   have hL1 : (UnitaryCircuit.ofLayer (thereLayerOne (d := d) hgs)
       (forall_isUnitary_thereLayerOne hgs)).op =
       ((gs.flatMap there).map fun h ↦ h.gate₁ (d := d)).prod :=
     op_ofLayer_ofList _ _ _ _ _ (forall_isUnitary_thereLayerOne hgs)
   have hL2 : (UnitaryCircuit.ofLayer (thereLayerTwoShifted (d := d) hgs)
       (forall_isUnitary_thereLayerTwoShifted hgs)).op =
-      S * ((gs.flatMap there).map fun h ↦ h.gate₂ (d := d)).prod * S := by
-    refine (op_ofLayer_ofList _ _ _ _ _ (forall_isUnitary_thereLayerTwoShifted hgs)).trans ?_
-    rw [List.mul_prod_mul_of_mul_eq_one hSS hSS, List.map_map]
-    refine congrArg List.prod (List.map_congr_left fun h _ ↦ ?_)
-    change S * h.gate₂ (d := d) * Sᴴ = S * h.gate₂ (d := d) * S
-    rw [hSstar]
+      S * ((gs.flatMap there).map fun h ↦ h.gate₂ (d := d)).prod * S :=
+    (op_ofLayer_ofList _ _ _ _ _ (forall_isUnitary_thereLayerTwoShifted hgs)).trans
+      (prod_map_conj_bridgePerm hgs _ _)
   rw [thereUnitary, UnitaryCircuit.op_comp, UnitaryCircuit.op_comp, UnitaryCircuit.op_comp,
     hB, hL1, hL2, Matrix.mul_one]
   calc S * (S * ((gs.flatMap there).map fun h ↦ h.gate₂ (d := d)).prod * S) *
@@ -562,24 +586,16 @@ theorem op_backUnitary :
       ((gs.flatMap back).map fun h ↦ h.gate₂ (d := d)).prod *
         ((gs.flatMap back).map fun h ↦ h.gate₁ (d := d)).prod * (gs.map localGate).prod := by
   set S := sitePermOp (α := Fin d) (bridgePerm gs)
-  have hSS : S * S = 1 := by rw [sitePermOp_mul, bridgePerm_mul_self hgs, sitePermOp_one]
-  have hSstar : Sᴴ = S := by rw [conjTranspose_sitePermOp, bridgePerm_inv hgs]
-  have hB : (UnitaryCircuit.ofLayer (bridgeLayer (d := d) hgs)
-      (forall_isUnitary_bridgeLayer hgs)).op = S := by
-    obtain ⟨i⟩ := (Layer.nonempty_unique_index_of_forall_isUnitary
-      (forall_isUnitary_bridgeLayer (d := d) hgs)).map fun u ↦ u.default
-    rw [UnitaryCircuit.op_ofLayer _ _ i, kraus_bridgeLayer]
+  have hSS : S * S = 1 := sitePermOp_bridgePerm_sq (d := d) hgs
+  have hB := op_bridgeLayer (d := d) hgs
   have hLoc : (UnitaryCircuit.ofLayer (localLayer (d := d) hgs)
       (forall_isUnitary_localLayer hgs)).op = (gs.map localGate).prod :=
     op_ofLayer_ofList _ _ _ _ _ (forall_isUnitary_localLayer hgs)
   have hL1 : (UnitaryCircuit.ofLayer (backLayerOneShifted (d := d) hgs)
       (forall_isUnitary_backLayerOneShifted hgs)).op =
-      S * ((gs.flatMap back).map fun h ↦ h.gate₁ (d := d)).prod * S := by
-    refine (op_ofLayer_ofList _ _ _ _ _ (forall_isUnitary_backLayerOneShifted hgs)).trans ?_
-    rw [List.mul_prod_mul_of_mul_eq_one hSS hSS, List.map_map]
-    refine congrArg List.prod (List.map_congr_left fun h _ ↦ ?_)
-    change S * h.gate₁ (d := d) * Sᴴ = S * h.gate₁ (d := d) * S
-    rw [hSstar]
+      S * ((gs.flatMap back).map fun h ↦ h.gate₁ (d := d)).prod * S :=
+    (op_ofLayer_ofList _ _ _ _ _ (forall_isUnitary_backLayerOneShifted hgs)).trans
+      (prod_map_conj_bridgePerm hgs _ _)
   have hL2 : (UnitaryCircuit.ofLayer (backLayerTwo (d := d) hgs)
       (forall_isUnitary_backLayerTwo hgs)).op =
       ((gs.flatMap back).map fun h ↦ h.gate₂ (d := d)).prod :=
@@ -644,54 +660,23 @@ theorem forall_disjointRounds :
 omit [NeZero d] in
 include hgs in
 private theorem sitePerm_there_eq_symm :
-    sitePerm (gs.flatMap there) = (sitePerm (gs.flatMap back)).symm := by
-  have hphys := pairwise_disjoint_physSpan hgs
-  refine Equiv.ext fun i ↦ ?_
-  rw [Equiv.eq_symm_apply]
-  by_cases hi : ∃ g ∈ gs, i ∈ g.physSpan
-  · obtain ⟨g, hg, hi⟩ := hi
-    have hmem : sitePerm g.there i ∈ g.physSpan :=
-      Equiv.Perm.apply_mem_of_forall_notMem (S := (g.physSpan : Set (Fin (3 * M))))
-        (fun j hj ↦ sitePerm_apply_of_notMem fun hj' ↦ hj (g.allSites_there_subset_physSpan hj')) hi
-    rw [sitePerm_flatMap_apply (fun g _ ↦ g.allSites_there_subset_physSpan) hphys hg hi,
-      sitePerm_flatMap_apply (fun g _ ↦ g.allSites_back_subset_physSpan) hphys hg hmem,
-      g.sitePerm_back_eq_inv]
-    simp
-  · push Not at hi
-    rw [sitePerm_flatMap_apply_of_notMem (fun g _ ↦ g.allSites_there_subset_physSpan) hi,
-      sitePerm_flatMap_apply_of_notMem (fun g _ ↦ g.allSites_back_subset_physSpan) hi]
+    sitePerm (gs.flatMap there) = (sitePerm (gs.flatMap back)).symm :=
+  sitePerm_flatMap_there_eq_symm (fun g _ ↦ g.allSites_there_subset_physSpan)
+    (fun g _ ↦ g.allSites_back_subset_physSpan) (pairwise_disjoint_physSpan hgs)
+    (fun g _ i ↦ by rw [g.sitePerm_back_eq_inv]; simp)
 
 omit [NeZero d] in
 include hgs in
 private theorem sitePermOp_back_mul_localGates_mul_there :
     sitePermOp (α := Fin d) (sitePerm (gs.flatMap back)) * (gs.map localGate).prod *
-      sitePermOp (α := Fin d) (sitePerm (gs.flatMap there)) = (gs.map op).prod := by
-  have hphys := pairwise_disjoint_physSpan hgs
-  set σ := sitePerm (gs.flatMap back)
-  have hPQ : sitePermOp (α := Fin d) σ * sitePermOp σ⁻¹ = 1 := by
-    rw [sitePermOp_mul, mul_inv_cancel, sitePermOp_one]
-  have hQP : sitePermOp (α := Fin d) σ⁻¹ * sitePermOp σ = 1 := by
-    rw [sitePermOp_mul, inv_mul_cancel, sitePermOp_one]
-  rw [sitePerm_there_eq_symm hgs, show σ.symm = σ⁻¹ from rfl,
-    List.mul_prod_mul_of_mul_eq_one hQP hPQ, List.map_map]
-  refine congrArg List.prod (List.map_congr_left fun g hg ↦ ?_)
-  rw [Function.comp_apply, localGate, ← conjTranspose_sitePermOp,
-    sitePermOp_mul_placeAlong_mul_conjTranspose, op]
-  have hback : ∀ {i}, i ∈ g.physSpan → σ i = sitePerm g.back i := fun hi ↦
-    sitePerm_flatMap_apply (fun g _ ↦ g.allSites_back_subset_physSpan) hphys hg hi
-  have hσ : ∀ t, ((Function.Embedding.embFinTwo g.near_ne_dataSite_far).trans
-      (Equiv.toEmbedding σ)) t = Function.Embedding.embFinTwo g.dataSite_a_ne_far t := by
-    intro t
-    fin_cases t
-    · change σ g.near = dataSite g.a
-      rw [hback (g.cell_near_subset_physSpan (by rw [Geometry.ring_cell]; simp)),
-        g.sitePerm_back_near]
-    · change σ (dataSite g.far) = dataSite g.far
-      have hfar_mem : dataSite g.far ∈ g.physSpan := by
-        rw [far, dataSite_add_natCast]
-        exact g.dataSite_add_mem_physSpan le_rfl
-      rw [hback hfar_mem, g.sitePerm_back_dataSite_far]
-  rw [Function.Embedding.ext hσ]
+      sitePermOp (α := Fin d) (sitePerm (gs.flatMap there)) = (gs.map op).prod :=
+  sitePermOp_flatMap_back_mul_localGates_mul_there (fun g ↦ g.near_ne_dataSite_far)
+    (fun g ↦ g.dataSite_a_ne_far) (fun g _ ↦ g.allSites_there_subset_physSpan)
+    (fun g _ ↦ g.allSites_back_subset_physSpan) (pairwise_disjoint_physSpan hgs)
+    (fun g _ i ↦ by rw [g.sitePerm_back_eq_inv]; simp)
+    (fun g _ ↦ g.cell_near_subset_physSpan (by rw [Geometry.ring_cell]; simp))
+    (fun g _ ↦ by rw [far, dataSite_add_natCast]; exact g.dataSite_add_mem_physSpan le_rfl)
+    (fun g _ ↦ g.sitePerm_back_near) (fun g _ ↦ g.sitePerm_back_dataSite_far)
 
 /-- **Constant-depth implementation of disjoint logical stretches preserving intermediate data.**
 On `Geometry.ring (3 * M)`, `disjointRounds` (depth at most `9`) implements `(gs.map op).prod` on

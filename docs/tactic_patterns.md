@@ -2440,3 +2440,21 @@ unitary norm arguments.
   `EntropyContinuity.lean`, and `EntropySubadditivity.lean`).
 - **Decision:** Plain named lemmas at the lowest layer needed remove all duplicated
   idioms without introducing custom tactics.
+
+### Ring offset distinctness and parallel teleportation conjugation — promoted lemmas (2026-11-30)
+
+- **Pattern:** (a) Prove `a + (j : Fin N) ≠ a + (k : Fin N)` via `add_natCast_ne`
+  with three repeated `(by have := ...; omega)` bound arguments; (b) prove that
+  concatenated forward and backward parallel teleportation chains invert one another
+  and conjugate a product of two-site local gates to target pairs.
+- **Reuse:** Promoted `DataLongRangeGate.a_add_ne` and
+  `DataLongRangeGate.dataSite_add_ne` in
+  `Circuit/Protocol/Teleportation/BridgedChains.lean` (replacing 27 three-way
+  `add_natCast_ne` calls across `BridgedChains.lean` and
+  `OverlappingLongRangeGates.lean`) and
+  `TeleportHop.sitePerm_flatMap_there_eq_symm` /
+  `TeleportHop.sitePermOp_flatMap_back_mul_localGates_mul_there` in
+  `Circuit/Protocol/Teleportation/LongRangeGates.lean` (shared by `LongRangeGate`
+  and `DataLongRangeGate`).
+- **Decision:** Plain mathematical lemmas remove the duplication across files
+  without introducing custom tactics.
