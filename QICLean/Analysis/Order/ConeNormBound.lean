@@ -39,6 +39,7 @@ For a nonzero denominator in the cone the supremum is finite under salience
 or a cone-monotone norm. -/
 def lowerRatio (a b : E) : ℝ := sSup {t : ℝ | 0 ≤ t ∧ a - t • b ∈ C}
 
+/-- A nonempty bounded lower-scale set is closed, so it contains its supremum. -/
 private lemma lowerRatio_mem_of_bddAbove {C : ProperCone ℝ E} {a b : E}
     (ha : a ∈ C)
     (h : BddAbove {t : ℝ | 0 ≤ t ∧ a - t • b ∈ C}) :
@@ -47,6 +48,13 @@ private lemma lowerRatio_mem_of_bddAbove {C : ProperCone ℝ E} {a b : E}
     isClosed_Ici.inter (C.isClosed.preimage (continuous_const.sub
       (continuous_id.smul continuous_const)))
   exact hclosed.csSup_mem ⟨0, by simpa using ha⟩ h
+
+/-- A cone-monotone norm rules out nonzero opposite rays. -/
+lemma NormMonotone.salient {C : ProperCone ℝ E} (hm : C.NormMonotone) :
+    (C : ConvexCone ℝ E).Salient := by
+  intro x hx hx0 hnx
+  have h : ‖x‖ ≤ 0 := by simpa using hm hx hnx
+  exact hx0 (norm_eq_zero.mp (le_antisymm h (norm_nonneg x)))
 
 section SalientCone
 
@@ -140,19 +148,15 @@ end SalientCone
 variable {C} (hm : C.NormMonotone) {a b : E}
 include hm
 
-/-- Admissible nonnegative scales are bounded above by the ratio of norms. -/
+/-- Admissible scales are bounded above when the cone has a monotone norm. -/
 lemma lowerRatio_bddAbove (hb : b ∈ C) (hb0 : b ≠ 0) :
-    BddAbove {t : ℝ | 0 ≤ t ∧ a - t • b ∈ C} := by
-  refine ⟨‖a‖ / ‖b‖, ?_⟩
-  intro t ht
-  have h := hm (C.smul_mem hb ht.1) ht.2
-  simp only [add_sub_cancel, norm_smul, Real.norm_eq_abs, abs_of_nonneg ht.1] at h
-  exact (le_div_iff₀ (norm_pos_iff.mpr hb0)).mpr h
+    BddAbove {t : ℝ | 0 ≤ t ∧ a - t • b ∈ C} :=
+  lowerRatio_bddAbove_of_salient hm.salient hb hb0
 
 /-- The lower cone ratio is attained, including when it is zero. -/
 lemma lowerRatio_mem (ha : a ∈ C) (hb : b ∈ C) (hb0 : b ≠ 0) :
-    0 ≤ C.lowerRatio a b ∧ a - C.lowerRatio a b • b ∈ C := by
-  exact lowerRatio_mem_of_bddAbove ha (lowerRatio_bddAbove hm hb hb0)
+    0 ≤ C.lowerRatio a b ∧ a - C.lowerRatio a b • b ∈ C :=
+  lowerRatio_mem_of_salient hm.salient ha hb hb0
 
 /-- Every admissible nonnegative scale is bounded by the lower ratio. -/
 lemma le_lowerRatio (hb : b ∈ C) (hb0 : b ≠ 0)
@@ -259,13 +263,8 @@ lemma lowerRatio_le_norm_div (ha : a ∈ C) (hb : b ∈ C) (hb0 : b ≠ 0) :
 
 /-- The product of the two lower ratios lies below one. -/
 lemma lowerRatio_mul_le_one (ha : a ∈ C) (hb : b ∈ C)
-    (ha0 : a ≠ 0) (hb0 : b ≠ 0) : C.lowerRatio a b * C.lowerRatio b a ≤ 1 := by
-  have h := mul_le_mul (lowerRatio_le_norm_div hm ha hb hb0)
-    (lowerRatio_le_norm_div hm hb ha ha0) (lowerRatio_mem hm hb ha ha0).1
-    (div_nonneg (norm_nonneg a) (norm_nonneg b))
-  have heq : ‖a‖ / ‖b‖ * (‖b‖ / ‖a‖) = 1 := by
-    field_simp
-  rwa [heq] at h
+    (ha0 : a ≠ 0) (hb0 : b ≠ 0) : C.lowerRatio a b * C.lowerRatio b a ≤ 1 :=
+  lowerRatio_mul_le_one_of_salient hm.salient ha hb ha0 hb0
 
 /-- Positive linear maps cannot increase the finite logarithmic projective distance.
 No strict positivity of the vectors, or finite-dimensionality of either space,

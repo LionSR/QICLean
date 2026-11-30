@@ -1157,7 +1157,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     For a closed convex cone $C$ in a real normed space, put
     $\inf(a/b)=\sup\{t\ge0:a-tb\in C\}$. A norm is monotone on $C$ if
     $\lVert x\rVert\le\lVert x+y\rVert$ for $x,y\in C$.
-    The supremum will be finite under the hypotheses below.
+    The supremum is finite under the hypotheses of Lemma~\ref{lem:salient_cone_ratios}
+    or Lemma~\ref{lem:lower_cone_ratio_bounds}.
     Here the source notation is defined by the order description in
     \cite[Chapter~8, Equation~(8.61)]{Wolf2012Quantum}.
 \end{definition}
@@ -1179,16 +1180,16 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{lemma}
 \begin{proof}\leanok
     If $a-t_n b\in C$ for $t_n>n+1$, closedness would give
-    \[
+    \begin{align}
         t_n^{-1}(a-t_n b)=t_n^{-1}a-b \longrightarrow -b\in C,
-    \]
+    \end{align}
     contradicting salience. For $a\in C$ the admissible set is closed and
     contains zero, so it contains its finite supremum. If $a$ is interior,
     then $a-(n+1)^{-1}b\in C$ for all sufficiently large $n$.
     Writing $r=\inf(b/a)$, one has
-    \[
+    \begin{align}
         (b-ra)+r(a-mb)=(1-rm)b\in C.
-    \]
+    \end{align}
     If $rm>1$, scaling this vector would put $-b$ in $C$.
     Finally, when $r>0$, one has $r^{-1}b-a=r^{-1}(b-ra)\in C$,
     and each feasible $tb-a\in C$ with $t>0$ gives
@@ -1203,17 +1204,23 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:lower_cone_ratio}
     Let $b\in C$ with $b\ne0$, and let $a$ be any vector in the ambient space.
-    The admissible set $S=\{t\ge0:a-tb\in C\}$ is bounded above by
-    $\|a\|/\|b\|$. Every $t\in S$ satisfies $t\le\inf(a/b)$.
+    The admissible set $S=\{t\ge0:a-tb\in C\}$ is bounded above. Every $t\in S$ satisfies $t\le\inf(a/b)$.
     If additionally $a\in C$, then $S$ contains zero, its supremum is attained,
     and $0\le\inf(a/b)\le\|a\|/\|b\|$.
     If also $a\ne0$, then $\inf(a/b)\inf(b/a)\le1$.
 \end{lemma}
 \begin{proof}\leanok
-    Monotonicity gives $t\|b\|\le\|a\|$ for each admissible $t$.
-    The supremum bounds every admissible scale. When $a\in C$, zero is
-    admissible, and closedness gives attainment. When also $a\ne0$,
-    multiplying the norm bounds in both directions gives the product bound.
+    \uses{lem:salient_cone_ratios}
+    A monotone norm implies salience. Indeed, for $x,-x\in C$,
+    \begin{align}
+        \lVert x\rVert\le\lVert x+(-x)\rVert=0.
+    \end{align}
+    Lemma~\ref{lem:salient_cone_ratios} gives boundedness, attainment, and the
+    product bound. For each admissible $t$, norm monotonicity also gives
+    \begin{align}
+        t\lVert b\rVert\le\lVert tb+(a-tb)\rVert=\lVert a\rVert,
+    \end{align}
+    so the supremum is at most $\lVert a\rVert/\lVert b\rVert$.
 \end{proof}
 
 \begin{theorem}[Norm comparison from cone ratios]
