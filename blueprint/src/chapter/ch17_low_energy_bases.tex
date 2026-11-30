@@ -205,13 +205,15 @@ and the basis bounds below are the corrected statements under
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hastings_tree_adjoint_bound, thm:hastings_tree_incidence_kernel,
-        thm:hastings_tree_mode_tail}
+        thm:hastings_tree_mode_tail, thm:hastings_tree_profile_weight,
+        thm:matrix_support_projection_gap}
     If $D^*Dx=\mu x$ for $\mu\ne0$ and $x\ne0$, then $Dx\ne0$ and
     $DD^*(Dx)=\mu Dx$. The edge-space quadratic-form bound gives
-    $(49/64)\|Dx\|_2^2\le\mu\|Dx\|_2^2$. Diagonalizing $A$ yields
-    $A\ge(49/64)P$.
-    Since $\ker(D^*D)=\ker D$, the incidence recurrence identifies the
-    kernel with the span of the normalized mode. The complementary
+    $(49/64)\|Dx\|_2^2\le\mu\|Dx\|_2^2$. Apply
+    Theorem~\ref{thm:matrix_support_projection_gap} to obtain $A\ge(49/64)P$.
+    The normalization is nonzero because the squared profile weight is at
+    least one. Since $\ker(D^*D)=\ker D$, the incidence recurrence identifies
+    the kernel with the span of the normalized mode. The complementary
     projection fixes $\psi$ and maps every $x$ to a multiple of $\psi$.
     By self-adjointness that coefficient is $\langle\psi,x\rangle$.
 \end{proof}
