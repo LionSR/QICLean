@@ -2755,6 +2755,138 @@ Theorem~\ref{thm:trace_norm_abs}.
     cone vector and a positive multiple of an interior vector is interior.
 \end{proof}
 
+\subsection{Optimality of the Birkhoff contraction factor}
+
+\begin{theorem}[Projective distance between two mixtures]
+    \label{thm:projective_distance_two_mixtures}
+    \lean{ProperCone.finiteProjectiveDistance_mixtures}
+    \leanok
+    \uses{def:finite_projective_distance,lem:salient_cone_ratios}
+    Let $u,v$ be comparable nonzero vectors in a closed salient cone, with
+    $\alpha=\inf(u/v)>0$ and $\beta=\inf(v/u)^{-1}>0$. If $0<a<b$, then
+    \begin{align}
+        D_C(v+au,v+bu)
+        =\log\frac{1+\beta b}{1+\beta a}
+        -\log\frac{1+\alpha b}{1+\alpha a}.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projective_segment_ratios}
+    First use the segment ratios for $v+au$, then view $v+bu$ as
+    $(v+au)+(b-a)u$. The two positive lower ratios between the mixtures
+    are $(1+\alpha b)/(1+\alpha a)$ and $(1+\beta a)/(1+\beta b)$.
+    Taking the negative logarithm of their product proves the identity.
+\end{proof}
+
+\begin{theorem}[Lower bound from the optimal mixture slope]
+    \label{thm:birkhoff_mixture_slope_lower_bound}
+    \lean{Real.birkhoff_tanh_quarter_le_of_mixture_bound}
+    \leanok
+    Let $\alpha,\beta>0$ and $a=(\sqrt{\alpha}\sqrt{\beta})^{-1}$.
+    If for every $s>0$,
+    \begin{align}
+        \log\frac{1+\beta a e^s}{1+\beta a}
+        -\log\frac{1+\alpha a e^s}{1+\alpha a}
+        \le c s,
+    \end{align}
+    then $\tanh(\log(\beta/\alpha)/4)\le c$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:birkhoff_scalar_logistic_bound}
+    The left side vanishes at zero and is differentiable. Divide by $s$ and
+    let $s\downarrow 0$. The derivative at zero is
+    $\beta a/(1+\beta a)-\alpha a/(1+\alpha a)$, which at this value of $a$
+    equals the hyperbolic tangent in the conclusion.
+\end{proof}
+
+\begin{theorem}[Passing pairwise factor bounds to the diameter]
+    \label{thm:birkhoff_pairwise_bounds_diameter_factor}
+    \lean{ProperCone.projectiveContractionFactor_diameter_le_of_pair_bounds}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    If $k(\overline D_K(Tu,Tv))\le q$ for every interior pair $u,v$,
+    then $k(\Delta(T))\le q$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projective_contraction_factor_monotone}
+    If $q\ge 1$ the result holds because the factor is at most one.
+    Otherwise write $q=\tanh r$ with $r\ge 0$. The hypotheses then
+    force every output distance to be finite and at most $4r$, by strict
+    monotonicity of the hyperbolic tangent. The same bound holds for their
+    supremum, giving $k(\Delta(T))\le\tanh r=q$.
+\end{proof}
+
+\begin{theorem}[An interior pair gives a lower bound on every factor]
+    \label{thm:birkhoff_pairwise_factor_lower_bound}
+    \lean{ProperCone.projectiveContractionFactor_pair_le_of_contracts}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $T$ be a nonzero positive linear map between closed salient cones.
+    If $\overline D_K(Tx,Ty)$ is at most $q\,\overline D_C(x,y)$ for every
+    interior pair $x,y$, then every interior pair $u,v$ satisfies
+    $k(\overline D_K(Tu,Tv))\le q$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero,thm:projective_distance_two_mixtures,
+        thm:birkhoff_mixture_slope_lower_bound,thm:extended_projective_distance_finite}
+    The images of $u,v$ are nonzero and comparable, with optimal scales
+    $\alpha,\beta$ as in the two-mixture formula. Choose
+    $a=(\sqrt{\alpha}\sqrt{\beta})^{-1}$ and $b=ae^s$ for $s>0$.
+    For the interior mixtures $x=v+au$ and $y=v+bu$,
+    $y-x=(b-a)u$ and $e^s x-y=(e^s-1)v$ are cone elements,
+    so $D_C(x,y)\le s$. Applying $T$ and the exact mixture formula
+    yields the hypothesis of the slope bound with $c=q$ when $q$ is finite;
+    the case $q=+\infty$ is immediate. The slope bound gives the claim.
+\end{proof}
+
+\begin{theorem}[Sharp Birkhoff--Hopf factor on interior pairs]
+    \label{thm:birkhoff_hopf_least_interior_factor}
+    \lean{ProperCone.isLeast_projectiveContractionFactor}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    For a positive linear map $T$ between closed salient cones,
+    $k(\Delta(T))$ is the least $q\in[0,+\infty]$ such that
+    \begin{align}
+        \overline D_K(Tx,Ty)\le q\,\overline D_C(x,y)
+        \qquad\text{for all }x,y\in\operatorname{int}C.
+    \end{align}
+    In particular, infinite interior diameter forces the least factor to be
+    one. This is the interior-distance sharpness form of
+    \cite[Theorem~4, Equation~(12)]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:birkhoff_extended_interior_diameter,thm:birkhoff_pairwise_factor_lower_bound,
+        thm:birkhoff_pairwise_bounds_diameter_factor,thm:zero_projective_diameter}
+    The Birkhoff estimate supplies this factor as a valid one.
+    If $T=0$, the diameter and its factor are zero. Otherwise every valid
+    factor dominates all the output-pair factors by the mixture argument, and
+    therefore dominates the diameter factor by the supremum argument.
+\end{proof}
+
+\begin{theorem}[Supremum of interior contraction ratios]
+    \label{thm:birkhoff_hopf_interior_ratio_supremum}
+    \lean{ProperCone.iSup_projectiveEDist_ratio_eq_projectiveContractionFactor}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    For a positive linear map $T$ between closed salient cones,
+    \begin{align}
+        \sup_{\substack{x,y\in\operatorname{int}C\\\overline D_C(x,y)>0}}
+            \frac{\overline D_K(Tx,Ty)}{\overline D_C(x,y)}
+        =k(\Delta(T)),
+    \end{align}
+    with supremum zero for an empty family.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:birkhoff_hopf_least_interior_factor,thm:positive_map_interior_ne_zero,
+        thm:extended_projective_distance_finite}
+    For the zero map all ratios vanish. Otherwise a nonzero interior
+    distance is finite, so the bound on each ratio follows by division.
+    Conversely the supremum is a valid uniform contraction factor:
+    multiply by the positive input distance when it is nonzero.
+    At zero input distance the output distance is zero by the Birkhoff
+    bound. Leastness gives equality.
+\end{proof}
+
 \begin{definition}[Signed order scales and oscillation]
     \label{def:hopf_order_oscillation}
     \lean{ProperCone.orderIntervalLowerScale,ProperCone.orderIntervalUpperScale,
