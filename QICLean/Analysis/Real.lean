@@ -44,6 +44,8 @@ import QICLean.Analysis.Real.MinimumEnvelope
 import QICLean.Analysis.Real.OptimizedPureTraceError
 import QICLean.Analysis.Real.OptimizerStability
 import QICLean.Analysis.Real.PowerExponential
+import QICLean.Analysis.Real.ProjectiveDiameterConventions
+import QICLean.Analysis.Real.ProjectiveSquareZero
 import QICLean.Analysis.Real.RecurrenceAmplification
 import QICLean.Analysis.Real.RenyiSlack
 import QICLean.Analysis.Real.SampleCount
