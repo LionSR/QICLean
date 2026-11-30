@@ -29,8 +29,8 @@ stacks (`gateOut_of_forall_ne`, `card_gateOut`).
 The last clause of Lemma 5.1, that all sources on one pair of parties combine into one normalized
 pair source, is proved on top of this module in `QICLean.Circuit.Party.Source.GroupedElimination`
 (`WeightedGate.partyPairEffectElimination_with_grouped_sources`,
-`WeightedGate.prepGate_exists_grouped_source_preparation`), built from
-`EuclideanSpace.norm_pairCombine` and `EuclideanSpace.norm_pairCombinePi`.
+`WeightedGate.prepGate_exists_grouped_source_preparation`), built from pairwise source combination
+via `EuclideanSpace.norm_pairCombine`.
 
 The section *Rescaling* multiplies all coefficients of a weighted gate by `(1 + δ)⁻¹`, which
 makes a gate of norm at most `1 + δ` a contraction.
