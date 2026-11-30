@@ -125,3 +125,55 @@ for (const [event, base] of [['push', '0'.repeat(40)], ['workflow_dispatch', '']
     assert.ok(!result.calls.includes('--base-'));
   });
 }
+
+// Exercise the sanitize-github-text composite action script directly.
+const sanitizeAction = readFileSync(
+  `${__dirname}/../.github/actions/sanitize-github-text/action.yml`,
+  'utf8'
+);
+const sanitizeScript = sanitizeAction.split('        script: |\n')[1]
+  .split('\n').map(line => line.startsWith('          ') ? line.slice(10) : line).join('\n');
+const runSanitize = new Function('core', 'process', sanitizeScript);
+
+function exerciseSanitize(envOverrides) {
+  const outputs = {};
+  let failed = null;
+  const core = {
+    setOutput: (k, v) => { outputs[k] = v; },
+    setFailed: (msg) => { failed = msg; },
+  };
+  runSanitize(core, { env: envOverrides });
+  return { outputs, failed };
+}
+
+test('sanitize-github-text control mode preserves Unicode math and strips control/bidi chars', () => {
+  const { outputs, failed } = exerciseSanitize({
+    INPUT_TITLE: 'Wolf\u0000 Ch8: ‖A‖ ≤ \u202E1',
+    INPUT_BODY: '```lean\nsorry\n```\nρ ≻ T(ρ)\u0007\u0085',
+    INPUT_MAX_TITLE_LENGTH: '200',
+    INPUT_MAX_BODY_LENGTH: '5000',
+    INPUT_CHARSET: 'control',
+  });
+  assert.equal(failed, null);
+  assert.equal(outputs.title, 'Wolf Ch8: ‖A‖ ≤ 1');
+  assert.equal(outputs.body, '\u200B`\u200B`\u200B`lean\nsorry\n\u200B`\u200B`\u200B`\nρ ≻ T(ρ)');
+});
+
+test('sanitize-github-text printable-ascii mode strips non-ASCII and truncates', () => {
+  const { outputs, failed } = exerciseSanitize({
+    INPUT_TITLE: 'αβγabcdef',
+    INPUT_BODY: 'line1\nline2\tρ',
+    INPUT_MAX_TITLE_LENGTH: '4',
+    INPUT_MAX_BODY_LENGTH: '12',
+    INPUT_CHARSET: 'printable-ascii',
+  });
+  assert.equal(failed, null);
+  assert.equal(outputs.title, 'abcd');
+  assert.equal(outputs.body, 'line1\nline2\t');
+});
+
+test('sanitize-github-text rejects unknown charset or invalid lengths', () => {
+  assert.match(exerciseSanitize({ INPUT_CHARSET: 'bogus' }).failed, /Unsupported charset/);
+  assert.match(exerciseSanitize({ INPUT_MAX_TITLE_LENGTH: '10px' }).failed, /non-negative integers/);
+  assert.match(exerciseSanitize({ INPUT_MAX_BODY_LENGTH: '-5' }).failed, /non-negative integers/);
+});

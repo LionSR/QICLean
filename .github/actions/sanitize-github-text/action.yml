@@ -1,0 +1,76 @@
+name: 'Sanitize GitHub Text'
+description: 'Strip control characters, defang fenced code blocks, and truncate untrusted GitHub issue or PR text.'
+
+inputs:
+  title:
+    description: 'Untrusted title text to sanitize.'
+    required: false
+    default: ''
+  body:
+    description: 'Untrusted body text to sanitize.'
+    required: false
+    default: ''
+  max-title-length:
+    description: 'Maximum length of the sanitized title.'
+    required: false
+    default: '200'
+  max-body-length:
+    description: 'Maximum length of the sanitized body.'
+    required: false
+    default: '5000'
+  charset:
+    description: >-
+      Character-stripping mode: "control" removes ASCII C0/DEL, C1, and
+      Unicode bidi control characters while preserving mathematical Unicode;
+      "printable-ascii" keeps only printable ASCII plus newline/CR/tab.
+    required: false
+    default: 'control'
+
+outputs:
+  title:
+    description: 'Sanitized title.'
+    value: ${{ steps.sanitize.outputs.title }}
+  body:
+    description: 'Sanitized body.'
+    value: ${{ steps.sanitize.outputs.body }}
+
+runs:
+  using: composite
+  steps:
+    - name: Sanitize text
+      id: sanitize
+      uses: actions/github-script@v9
+      env:
+        INPUT_TITLE: ${{ inputs.title }}
+        INPUT_BODY: ${{ inputs.body }}
+        INPUT_MAX_TITLE_LENGTH: ${{ inputs.max-title-length }}
+        INPUT_MAX_BODY_LENGTH: ${{ inputs.max-body-length }}
+        INPUT_CHARSET: ${{ inputs.charset }}
+      with:
+        script: |
+          const charset = process.env.INPUT_CHARSET || 'control';
+          const patterns = {
+            control: /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/g,
+            'printable-ascii': /[^\x20-\x7E\n\r\t]/g,
+          };
+          const stripRe = patterns[charset];
+          if (!stripRe) {
+            core.setFailed(`Unsupported charset mode: ${charset}`);
+            return;
+          }
+          const parseLength = (raw, fallback) => {
+            const text = (raw === undefined || raw === '') ? fallback : raw;
+            return /^\d+$/.test(text) ? Number(text) : NaN;
+          };
+          const maxTitle = parseLength(process.env.INPUT_MAX_TITLE_LENGTH, '200');
+          const maxBody = parseLength(process.env.INPUT_MAX_BODY_LENGTH, '5000');
+          if (!Number.isSafeInteger(maxTitle) || !Number.isSafeInteger(maxBody)) {
+            core.setFailed('max-title-length and max-body-length must be non-negative integers');
+            return;
+          }
+          const sanitize = (s, maxLen) => (s || '')
+            .replace(stripRe, '')
+            .replace(/```/g, '\u200B`\u200B`\u200B`')
+            .substring(0, maxLen);
+          core.setOutput('title', sanitize(process.env.INPUT_TITLE, maxTitle));
+          core.setOutput('body', sanitize(process.env.INPUT_BODY, maxBody));

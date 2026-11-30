@@ -1,0 +1,177 @@
+name: Claude Agent Job
+
+# Reusable workflow backing trusted-automation Claude jobs in pr-review.yml and
+# issue-automation.yml. Centralizes the provider/model environment block,
+# optional provider-token check, repository + `.trusted-actions` checkouts,
+# optional no-cache Lean setup, and LionSR/agent-ci-actions@v1 invocation.
+#
+# Caller jobs must declare their own least-privilege `permissions:` block; this
+# workflow intentionally omits `permissions:` so it inherits the caller's exact
+# ceiling without elevating any caller. Because this file is resolved at the
+# caller workflow's ref (the default branch for `workflow_run` and `issues`,
+# and the merged base for merged `pull_request` events), checking out
+# `.trusted-actions` here never executes actions from an untrusted PR head.
+
+on:
+  workflow_call:
+    inputs:
+      provider:
+        description: 'Provider name override; defaults to vars.CLAUDE_CODE_PROVIDER or anthropic.'
+        required: false
+        type: string
+        default: ''
+      check-provider-token:
+        description: 'Skip gracefully when the selected provider token secret is not configured.'
+        required: false
+        type: boolean
+        default: false
+      checkout-ref:
+        description: 'Optional ref/SHA to check out into the workspace root.'
+        required: false
+        type: string
+        default: ''
+      checkout-fetch-depth:
+        description: 'Fetch depth for the workspace checkout.'
+        required: false
+        type: number
+        default: 1
+      trusted-ref:
+        description: 'Trusted branch/ref to check out into .trusted-actions (empty skips it).'
+        required: false
+        type: string
+        default: ''
+      setup-lean:
+        description: 'Set up the Lean toolchain without saving a GitHub Actions .lake cache.'
+        required: false
+        type: boolean
+        default: false
+      model-tier:
+        description: 'Model tier passed to LionSR/agent-ci-actions@v1.'
+        required: false
+        type: string
+        default: 'sonnet'
+      claude-sonnet-model:
+        description: 'Optional explicit claude-sonnet-model input override.'
+        required: false
+        type: string
+        default: ''
+      allowed-bots:
+        description: 'Allowed bots override for LionSR/agent-ci-actions@v1.'
+        required: false
+        type: string
+        default: 'claude,chatgpt-codex-connector,cursor[bot],cursor,copilot-pull-request-reviewer'
+      allowed-tools-env:
+        description: 'Optional CLAUDE_ALLOWED_TOOLS environment variable value.'
+        required: false
+        type: string
+        default: ''
+      allowed-tools-preset:
+        description: 'Preset name in allowed-tools-preset-map-file.'
+        required: false
+        type: string
+        default: ''
+      allowed-tools-preset-map-file:
+        description: 'Path to the JSON preset map file.'
+        required: false
+        type: string
+        default: ''
+      plugin-marketplaces:
+        description: 'Newline-separated plugin marketplace URLs.'
+        required: false
+        type: string
+        default: ''
+      plugins:
+        description: 'Newline-separated plugins to load into Claude Code.'
+        required: false
+        type: string
+        default: ''
+      system-prompt-file:
+        description: 'Path to the system prompt file.'
+        required: false
+        type: string
+        default: ''
+      claude-prompt-file:
+        description: 'Path to the prompt file.'
+        required: true
+        type: string
+      claude-prompt-context:
+        description: 'Prompt context appended to claude-prompt-file.'
+        required: false
+        type: string
+        default: ''
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    env:
+      CLAUDE_CODE_PROVIDER: ${{ inputs.provider || vars.CLAUDE_CODE_PROVIDER || 'anthropic' }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      ANTHROPIC_BASE_URL: ${{ vars.ANTHROPIC_BASE_URL }}
+      CLAUDE_OPUS_MODEL: ${{ vars.CLAUDE_OPUS_MODEL }}
+      CLAUDE_SONNET_MODEL: ${{ vars.CLAUDE_SONNET_MODEL }}
+      DEEPSEEK_BASE_URL: https://api.deepseek.com/anthropic
+      CLAUDE_ALLOWED_TOOLS: ${{ inputs.allowed-tools-env }}
+
+    steps:
+      - name: Check provider token
+        if: inputs.check-provider-token
+        id: provider-token
+        run: |
+          set -euo pipefail
+          case "$CLAUDE_CODE_PROVIDER" in
+            anthropic) provider_token="$CLAUDE_CODE_OAUTH_TOKEN" ;;
+            deepseek) provider_token="$DEEPSEEK_API_KEY" ;;
+            *)
+              echo "::error::Unsupported review provider: $CLAUDE_CODE_PROVIDER"
+              exit 1
+              ;;
+          esac
+          if [ -n "$provider_token" ]; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "reason=$CLAUDE_CODE_PROVIDER token is not configured" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.provider-token.outputs.skip != 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.checkout-ref }}
+          fetch-depth: ${{ inputs.checkout-fetch-depth }}
+          persist-credentials: false
+
+      - name: Checkout trusted automation
+        if: steps.provider-token.outputs.skip != 'true' && inputs.trusted-ref != ''
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.trusted-ref }}
+          path: .trusted-actions
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Lean toolchain and cache
+        if: steps.provider-token.outputs.skip != 'true' && inputs.setup-lean
+        uses: texra-ai/lean-env-action@v1
+        with:
+          # Do not save a GitHub cache of .lake: per-run ~2.4 GB entries
+          # evict the main-branch build cache from the 10 GB repository
+          # budget within minutes. Mathlib comes from `lake exe cache get`.
+          use-github-cache: false
+
+      - name: Run Claude agent
+        if: steps.provider-token.outputs.skip != 'true'
+        uses: LionSR/agent-ci-actions@v1
+        with:
+          provider: ${{ env.CLAUDE_CODE_PROVIDER }}
+          model-tier: ${{ inputs.model-tier }}
+          claude-sonnet-model: ${{ inputs.claude-sonnet-model }}
+          allowed-bots: ${{ inputs.allowed-bots }}
+          allowed_tools_preset: ${{ inputs.allowed-tools-preset }}
+          allowed_tools_preset_map_file: ${{ inputs.allowed-tools-preset-map-file }}
+          plugin_marketplaces: ${{ inputs.plugin-marketplaces }}
+          plugins: ${{ inputs.plugins }}
+          system-prompt-file: ${{ inputs.system-prompt-file }}
+          claude-prompt-file: ${{ inputs.claude-prompt-file }}
+          claude-prompt-context: ${{ inputs.claude-prompt-context }}
