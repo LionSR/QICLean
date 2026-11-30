@@ -20,6 +20,7 @@ import QICLean.Channel.Schwarz.MultiplicativeDomainFull
 import QICLean.Channel.Schwarz.MultiplicativeDomainPowers
 import QICLean.Channel.Schwarz.OperatorConvexity
 import QICLean.Channel.Schwarz.PetzOverlapDataProcessing
+import QICLean.Channel.Schwarz.PetzOverlapReverse
 import QICLean.Channel.Schwarz.PositiveMapProperties
 import QICLean.Channel.Schwarz.PositiveOnAbelian
 import QICLean.Channel.Schwarz.PositiveOnAbelian.Basic

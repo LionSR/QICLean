@@ -1,0 +1,115 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+\title{Support-Domain Convention for Negative-Exponent Petz Overlaps,
+Equation~(8.55), and Hiai--Petz Pinching}
+\author{}
+\date{2026-11-30}
+\begin{document}
+\maketitle
+\gapnote{clarification}{resolved}
+
+\section{Source statements}
+In Chapter~8 of \cite{Wolf2012Quantum}%
+\footnote{\path{Notes/WolfNoteTexSource/ch08_distance_measures.tex},
+lines~466--489, 597--639, and 660--679.}, Wolf states:
+\begin{enumerate}
+\item Reverse data processing for the Petz overlap
+\begin{align}
+    \tr\bigl[T(\rho)^\alpha T(\sigma)^{1-\alpha}\bigr]
+    &\le \tr\bigl[\rho^\alpha \sigma^{1-\alpha}\bigr]
+    \qquad (\alpha\in[-1,0])
+    \label{eq:wolf_8_35_reverse_source}
+\end{align}
+for every quantum channel $T$ and positive semidefinite $\rho,\sigma$
+(Equation~(8.35), negative-exponent branch).
+\item The positive-part inequality (Equation~(8.55))
+\begin{align}
+    \tr\bigl[(A-B)_+\bigr]
+    &\le \tr\bigl[A^{1+s}B^{-s}\bigr]
+    \qquad (s\in[0,1])
+    \label{eq:wolf_8_55_source}
+\end{align}
+for positive semidefinite $A,B$.
+\item The Hiai--Petz pinching bounds (Equations~(8.46) and~(8.49))
+\begin{align}
+    S\bigl(T_n(\rho^{\otimes n})\,\|\,\sigma^{\otimes n}\bigr)
+    &\le n\,S(\rho|\sigma)
+    \le S\bigl(T_n(\rho^{\otimes n})\,\|\,\sigma^{\otimes n}\bigr)
+      + d\log(n+1)
+    \label{eq:wolf_8_46_source}
+\end{align}
+for density operators $\rho,\sigma\in M_d(\mathbb C)$, and the Quantum Stein
+Lemma (Equation~(8.50))
+\begin{align}
+    \lim_{n\to\infty}-\frac{1}{n}\log\beta_n(\varepsilon)
+    &= S(\rho|\sigma)
+    \qquad (\varepsilon\in(0,1)).
+    \label{eq:wolf_8_50_source}
+\end{align}
+\end{enumerate}
+
+\section{Finite-value support domains}
+In Wolf's convention (footnote on line~474), a negative power $X^{-\gamma}$
+($\gamma>0$) denotes the pseudoinverse on the support of $X$, and an expression
+$\tr[X^{-\gamma}Y^{1+\gamma}]$ or $S(\rho|\sigma)$ is assigned $+\infty$
+whenever the kernel of the inverted operator is not contained in the kernel of
+the other operator. In particular, the ordinary real-valued trace formulas in
+(\ref{eq:wolf_8_35_reverse_source}), (\ref{eq:wolf_8_55_source}), and
+(\ref{eq:wolf_8_46_source}) represent the finite regime:
+\begin{itemize}
+\item $\ker\rho\subseteq\ker\sigma$ for (\ref{eq:wolf_8_35_reverse_source})
+  with $\alpha\in[-1,0]$ (equivalently $\ker B\subseteq\ker A$ in the swapped
+  form $\tr[A^{1+s}B^{-s}]$ for $s\in[0,1]$);
+\item $\ker B\subseteq\ker A$ for (\ref{eq:wolf_8_55_source});
+\item $\ker\sigma\subseteq\ker\rho$ for (\ref{eq:wolf_8_46_source}) and for
+  the finite real-valued version of (\ref{eq:wolf_8_50_source}).
+\end{itemize}
+
+When the support condition fails, totalizing $0^{-\gamma}=0$ violates
+(\ref{eq:wolf_8_35_reverse_source}) and (\ref{eq:wolf_8_55_source}) in
+dimension one: for $A=1$, $B=0$, and $s=1$, the left side of
+(\ref{eq:wolf_8_55_source}) is $\tr[(1-0)_+]=1$ whereas the totalized
+support-inverse right side is $\tr[1^2\cdot 0^{-1}]=0$. Similarly, for
+$\rho=\operatorname{diag}(1,0)$, $\sigma=\operatorname{diag}(0,1)$,
+$\alpha=-1$, and the depolarizing channel $T(X)=\tfrac12(\tr X)\mathbb 1$,
+the totalized overlap satisfies $Q_{-1}(T(\rho),T(\sigma))=1>0=Q_{-1}(\rho,\sigma)$.
+Under Wolf's extended-real convention, the right-hand side in both cases is
+$+\infty$ and the inequalities hold trivially.
+
+\section{Formalization}
+\begin{itemize}
+\item \doclink{QICLean/Channel/Schwarz/PetzOverlapReverse} formalizes
+  (\ref{eq:wolf_8_35_reverse_source}) and (\ref{eq:wolf_8_55_source}) on their
+  exact maximal finite domains $\ker\rho\subseteq\ker\sigma$ and
+  $\ker B\subseteq\ker A$, including singular matrices and endpoints
+  $\alpha\in\{-1,0\}$ and $s\in\{0,1\}$, without requiring positive
+  definiteness.
+\item \doclink{QICLean/Entropy/Relative/TensorAdditivity} and
+  \doclink{QICLean/Entropy/Relative/HiaiPetz} formalize data processing,
+  tensor additivity, and (\ref{eq:wolf_8_46_source}) on the exact finite
+  relative-entropy domain $\ker\sigma\subseteq\ker\rho$, with no positive
+  definiteness requirement.
+\item \doclink{QICLean/Entropy/Relative/QuantumSteinConverse} and
+  \doclink{QICLean/Entropy/Relative/QuantumStein} formalize
+  (\ref{eq:wolf_8_50_source}) unconditionally for all density matrices
+  $\rho,\sigma$ (both $\ker\sigma\subseteq\ker\rho$ and
+  $\ker\sigma\not\subseteq\ker\rho$) in the extended reals via
+  \leanid{Matrix.tendsto_quantumSteinErrorRate}, together with the finite
+  real limit \leanid{Matrix.tendsto_neg_inv_mul_log_quantumSteinError} on
+  $\ker\sigma\subseteq\ker\rho$ and exact vanishing
+  \leanid{Matrix.exists_quantumSteinError_eq_zero_of_not_ker_le} otherwise.
+\end{itemize}
+
+\section{Verdict}
+Clarification of the source's implicit finite-value support domains for
+Equations~(8.35 reverse), (8.46), and~(8.55), resolved on the maximal finite
+domains with singular inputs allowed; Equation~(8.50) is formalized
+unconditionally in the extended reals for all density matrices.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

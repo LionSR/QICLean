@@ -9,10 +9,13 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Entropy.Relative
 
 import QICLean.Entropy.Relative.EffectRelativeEntropy
+import QICLean.Entropy.Relative.HiaiPetz
 import QICLean.Entropy.Relative.KleinInequality
 import QICLean.Entropy.Relative.LiebTraceExponential
 import QICLean.Entropy.Relative.MarginalPhaseSupport
 import QICLean.Entropy.Relative.PauliDissipation
+import QICLean.Entropy.Relative.QuantumStein
+import QICLean.Entropy.Relative.QuantumSteinConverse
 import QICLean.Entropy.Relative.Relations
 import QICLean.Entropy.Relative.RelativeEntropyConvexity
 import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
@@ -25,3 +28,4 @@ import QICLean.Entropy.Relative.SupportLeftRightRelativeModular
 import QICLean.Entropy.Relative.SupportRelativeEntropyGap
 import QICLean.Entropy.Relative.SupportRelativeModular
 import QICLean.Entropy.Relative.SupportSourceDefect
+import QICLean.Entropy.Relative.TensorAdditivity
