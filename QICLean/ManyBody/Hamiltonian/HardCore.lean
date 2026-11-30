@@ -21,3 +21,4 @@ import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeInteraction
 import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeMetric
 import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeMode
 import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeSpectrum
+import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeSpread

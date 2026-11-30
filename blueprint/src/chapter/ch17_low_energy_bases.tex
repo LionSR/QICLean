@@ -1874,3 +1874,40 @@ matrix and its one-particle bound are not part of these statements.
     The parent field is omitted at the root and the sum of child fields
     is empty at a leaf. The edge squares contribute zero in all cases.
 \end{proof}
+
+\begin{lemma}[Spectral spread of a squared scalar operator in dimension two]
+    \label{lem:two_dim_spread_square}
+    \lean{LowEnergyBasis.twoDimensionalSpectralSpread_eq_two_mul_of_sq}
+    \leanok
+    \uses{thm:hastings05_two_dim_basis_construction}
+    Let $A$ be self-adjoint on a two-dimensional space and $A^2=r^2I$ with
+    $r\ge0$. If $A$ is not scalar whenever $r\ne0$, its spread is $2r$.
+\end{lemma}
+\begin{proof}\leanok
+    Each eigenvalue $\lambda$ obeys $\lambda^2=r^2$. If $r=0$, both
+    eigenvalues are zero. Otherwise equal eigenvalues would make $A$
+    scalar, so the two values are $r$ and $-r$.
+\end{proof}
+
+\begin{theorem}[Maximal spread of the compressed Hastings interaction]
+    \label{thm:hastings_tree_max_spread}
+    \lean{ManyBody.HardCore.RootedTree.localTermSpectralSpread,
+        ManyBody.HardCore.RootedTree.localTermSpectralSpread_eq,
+        ManyBody.HardCore.RootedTree.hastingsMode_nonneg,
+        ManyBody.HardCore.RootedTree.hastingsMode_root_bounds,
+        ManyBody.HardCore.RootedTree.hastingsMode_le_root_div_of_ne,
+        ManyBody.HardCore.RootedTree.localTermSpectralSpread_root,
+        ManyBody.HardCore.RootedTree.localTermSpectralSpread_le_nonroot,
+        ManyBody.HardCore.RootedTree.localTermSpectralSpread_max}
+    \leanok
+    \uses{thm:hastings_tree_compressed_local_terms, lem:two_dim_spread_square}
+    For each positive depth the root term attains the maximum spectral
+    spread of the compressed local terms. Its spread is $4\psi_r\in[3,4]$.
+\end{theorem}
+\begin{proof}\leanok
+    Each compressed term is Hermitian with zero diagonal. For its
+    off-diagonal entry $z$, the square is $|z|^2I$, so the spread is $2|z|$.
+    The root has $|z|=2\psi_r$. At all other sites, the triangle
+    inequality gives $|z|\le3\psi_v\le3\psi_r/128$, so no other term
+    has a greater spread. The normalized root amplitude is in $[3/4,1]$.
+\end{proof}
