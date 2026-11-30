@@ -49,6 +49,8 @@ images of neighbouring pairs.
 * `QuantumCircuit.Layer.place`, `QuantumCircuit.UnitaryCircuit.place` — placement on a region.
 * `QuantumCircuit.Layer.relabel`, `QuantumCircuit.UnitaryCircuit.relabel` — relabelling along a
   bijection of sites.
+* `QuantumCircuit.Layer.relabelBasis`, `QuantumCircuit.UnitaryCircuit.relabelBasis` — relabelling
+  local site bases on the same geometry.
 
 ## Main results
 
@@ -460,6 +462,117 @@ theorem IsUnitaryCircuit.relabel (hV : IsUnitaryCircuit Δ T' V) :
   exact ⟨c.relabel h, (c.depth_relabel h hcost).trans_le hc, c.op_relabel h⟩
 
 end RelabelClasses
+
+/-! ### Relabelling local site bases -/
+
+namespace Layer
+
+variable {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S} {X Y : S → Type}
+  [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
+
+omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+  [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] in
+/-- A layer whose local site bases are relabelled along `f`, keeping the sites and cells fixed. -/
+def relabelBasis (f : ∀ s, X s ≃ Y s) (L : Layer Γ KrausGate X X) :
+    Layer Γ KrausGate Y Y where
+  cells := L.cells
+  pairwiseDisjoint := L.pairwiseDisjoint
+  gate b := (L.gate b).reindex
+    (regionConfigurationEquiv (Γ.cell b.1) (Γ.cell b.1) (Equiv.refl S) (fun _ ↦ Iff.rfl) f).symm
+    (regionConfigurationEquiv (Γ.cell b.1) (Γ.cell b.1) (Equiv.refl S) (fun _ ↦ Iff.rfl) f).symm
+  onsite s := (L.onsite s).reindex (f s.1).symm (f s.1).symm
+
+omit [Fintype S] in
+theorem forall_isUnitary_relabelBasis (f : ∀ s, X s ≃ Y s) {L : Layer Γ KrausGate X X}
+    (hu : L.Forall KrausGate.ev KrausFamily.IsUnitary) :
+    (L.relabelBasis f).Forall KrausGate.ev KrausFamily.IsUnitary :=
+  ⟨fun b ↦ (hu.1 b).reindex _ _, fun s ↦ (hu.2 s).reindex _ _⟩
+
+omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+  [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] in
+theorem gateCount_relabelBasis (f : ∀ s, X s ≃ Y s) (L : Layer Γ KrausGate X X) :
+    (L.relabelBasis f).gateCount = L.gateCount :=
+  rfl
+
+omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+  [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] in
+theorem depth_relabelBasis (f : ∀ s, X s ≃ Y s) (L : Layer Γ KrausGate X X) :
+    (L.relabelBasis f).depth = L.depth :=
+  rfl
+
+/-- The Kraus operator of a layer whose local bases are relabelled along `f` is its Kraus
+operator on the relabelled configurations. -/
+theorem kraus_relabelBasis (f : ∀ s, X s ≃ Y s) (L : Layer Γ KrausGate X X) (i : L.Index) :
+    (L.relabelBasis f).kraus KrausGate.ev i =
+      reindex (siteConfigurationEquiv (Equiv.refl S) f)
+        (siteConfigurationEquiv (Equiv.refl S) f) (L.kraus KrausGate.ev i) := by
+  ext y x
+  rfl
+
+end Layer
+
+namespace UnitaryCircuit
+
+variable {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S} {X Y : S → Type}
+  [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
+
+/-- **Relabelling local site bases.** A unitary circuit on `X` carried along local basis
+bijections `f` to a unitary circuit on `Y` on the same geometry, with the same phase. -/
+def relabelBasis (f : ∀ s, X s ≃ Y s) (c : UnitaryCircuit Γ X) : UnitaryCircuit Γ Y :=
+  ⟨c.layers.map (Layer.relabelBasis f), fun L hL ↦ by
+    obtain ⟨L', hL', rfl⟩ := List.mem_map.mp hL
+    exact Layer.forall_isUnitary_relabelBasis f (c.isUnitary L' hL'), c.phase, c.norm_phase⟩
+
+/-- The operator of a basis-relabelled circuit is its operator on the relabelled configurations. -/
+theorem op_relabelBasis (f : ∀ s, X s ≃ Y s) (c : UnitaryCircuit Γ X) :
+    (c.relabelBasis f).op = reindex (siteConfigurationEquiv (Equiv.refl S) f)
+      (siteConfigurationEquiv (Equiv.refl S) f) c.op :=
+  op_eq_of_forall₂ (fun A ↦ reindex (siteConfigurationEquiv (Equiv.refl S) f)
+      (siteConfigurationEquiv (Equiv.refl S) f) A)
+    (by rw [reindex_apply, submatrix_one_equiv])
+    (fun A B ↦ by simp only [reindex_apply, submatrix_mul_equiv])
+    (fun μ A ↦ by ext; rfl) rfl <|
+    List.forall₂_map_right_iff.mpr <| List.forall₂_same.mpr fun L hL i i' ↦ by
+      have := (Layer.nonempty_unique_index_of_forall_isUnitary (c.isUnitary L hL)).some
+      have hi : i' = i := Subsingleton.elim (α := L.Index) i' i
+      rw [hi]
+      exact Layer.kraus_relabelBasis f L i
+
+theorem depth_relabelBasis (f : ∀ s, X s ≃ Y s) (c : UnitaryCircuit Γ X) :
+    (c.relabelBasis f).depth = c.depth := by
+  simp only [depth_eq_sum, relabelBasis, List.map_map, Function.comp_def,
+    Layer.depth_relabelBasis]
+
+theorem gateCount_relabelBasis (f : ∀ s, X s ≃ Y s) (c : UnitaryCircuit Γ X) :
+    (c.relabelBasis f).gateCount = c.gateCount := by
+  simp only [gateCount_eq_sum, relabelBasis, List.map_map, Function.comp_def,
+    Layer.gateCount_relabelBasis]
+
+end UnitaryCircuit
+
+section RelabelBasisClasses
+
+variable {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S} {X Y : S → Type}
+  [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
+  {T K : ℕ} {V : Matrix (Config X) (Config X) ℂ}
+
+/-- A product of gates whose local bases are relabelled along `f` is a product of gates of the
+same cost. -/
+theorem IsGateProduct.relabelBasis (f : ∀ s, X s ≃ Y s) (hV : IsGateProduct Γ K V) :
+    IsGateProduct Γ K (reindex (siteConfigurationEquiv (Equiv.refl S) f)
+      (siteConfigurationEquiv (Equiv.refl S) f) V) := by
+  obtain ⟨c, hc, rfl⟩ := hV
+  exact ⟨c.relabelBasis f, (c.gateCount_relabelBasis f).trans_le hc, c.op_relabelBasis f⟩
+
+/-- A unitary circuit whose local bases are relabelled along `f` is a unitary circuit of the
+same depth. -/
+theorem IsUnitaryCircuit.relabelBasis (f : ∀ s, X s ≃ Y s) (hV : IsUnitaryCircuit Γ T V) :
+    IsUnitaryCircuit Γ T (reindex (siteConfigurationEquiv (Equiv.refl S) f)
+      (siteConfigurationEquiv (Equiv.refl S) f) V) := by
+  obtain ⟨c, hc, rfl⟩ := hV
+  exact ⟨c.relabelBasis f, (c.depth_relabelBasis f).trans_le hc, c.op_relabelBasis f⟩
+
+end RelabelBasisClasses
 
 /-! ### A circuit on a graph placed as a block -/
 
