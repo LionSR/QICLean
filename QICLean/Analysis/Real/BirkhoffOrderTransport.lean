@@ -56,8 +56,8 @@ theorem birkhoff_endpoints_mem_of_residual_order (C : ProperCone ℝ E)
   exact ⟨hLo, hHi⟩
 
 /-- The explicit positive order scales have a contracted logarithmic ratio.
-For mapped pairs, the two hypotheses compare the images of the two input
-residuals by linearity. No choice of optimal scales is required. -/
+The hypotheses compare the two scaled residuals in the cone order.
+The scales need not be optimal. -/
 theorem exists_birkhoff_order_sandwich (C : ProperCone ℝ E)
     {x y : E} {m M α β Δ : ℝ} (hα : 0 < α) (hαβ : α ≤ β)
     (hm : 0 < m) (hmM : m ≤ M) (hΔ : Real.log (β / α) ≤ Δ)

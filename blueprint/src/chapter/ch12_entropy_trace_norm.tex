@@ -1301,7 +1301,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         \log(U/L)\le\tanh(\Delta/4)\log(M/m).
     \end{align}
     This is the residual comparison in the proof of
-    \href{https://arxiv.org/pdf/1102.5170}{Reeb, Kastoryano and Wolf, Theorem~4}.
+    \cite[Theorem~4]{ReebKastoryanoWolf2011Hilbert}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:birkhoff_scalar_log_ratio}
@@ -1311,9 +1311,12 @@ Theorem~\ref{thm:trace_norm_abs}.
         (1+\beta)(Uy-x)&=\beta v-u\in C.
     \end{align}
     Multiplying by the positive reciprocals proves the order bounds.
-    With the additional hypotheses $L>0$, and the numerator of $U-L$
-    over the common denominator is $(M-m)(\beta-\alpha)\ge0$.
-    Theorem~\ref{thm:birkhoff_scalar_log_ratio} bounds the logarithm.
+    Under the additional hypotheses, $L>0$ and
+    \begin{align}
+        U-L&=\frac{(M-m)(\beta-\alpha)}{(1+\alpha)(1+\beta)}\ge0.
+    \end{align}
+    Thus $L\le U$, and Theorem~\ref{thm:birkhoff_scalar_log_ratio} bounds
+    the logarithm.
 \end{proof}
 
 \begin{theorem}[Interior cone residuals after relaxing the interval]
