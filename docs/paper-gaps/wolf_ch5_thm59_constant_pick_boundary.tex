@@ -1,0 +1,87 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\input{command}
+
+\title{Constant-Function Boundary in Wolf Theorem~5.9}
+\author{}
+\date{2026-11-30}
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{The source assertion}
+
+Wolf's Theorem~5.9 \cite[Theorem~5.9, Equation~(5.19)]{Wolf2012Quantum} states
+L\"owner's theorem as a three-way equivalence for continuous functions
+$f\colon(0,\infty)\to\mathbb R$:
+\begin{enumerate}
+    \item $f$ is operator monotone on $(0,\infty)$;
+    \item $f$ admits an analytic continuation $F$ to $\operatorname{Im} z\neq 0$
+          mapping the open upper half-plane $\{z\in\mathbb C\mid\operatorname{Im} z>0\}$
+          strictly into itself, i.e.\ $\operatorname{Im} F(z)>0$ whenever
+          $\operatorname{Im} z>0$;
+    \item there exist $a\in\mathbb R$, $b\geq 0$ (printed with the minor symbol
+          typo $\beta\geq 0$ in \cite[Equation~(5.19)]{Wolf2012Quantum}), and a
+          finite positive Borel measure $\mu$ on $(-\infty,0]$ such that
+          \begin{align}
+              f(x)
+              &=a+bx+\int_{-\infty}^0\frac{1+xy}{y-x}\,d\mu(y)
+              \label{eq:wolf_ch5_thm59_rep}
+          \end{align}
+          for all $x>0$.
+\end{enumerate}
+
+\section{The constant-function boundary}
+
+Item~(2) as printed requires the strict inequality $\operatorname{Im} F(z)>0$ on
+the open upper half-plane. This fails for every constant function $f(x)=c$
+($c\in\mathbb R$): constant functions are operator monotone on $(0,\infty)$ and
+satisfy Equation~\ref{eq:wolf_ch5_thm59_rep} with $a=c$, $b=0$, and $\mu=0$,
+whereas any analytic continuation $F$ agreeing with $f$ on $(0,\infty)$ is
+identically $c$, so $\operatorname{Im} F(z)=0$ everywhere.
+
+In addition, continuity of $f$ on $(0,\infty)$ need not be assumed separately
+in item~(1): every operator-monotone function on $(0,\infty)$ is automatically
+continuous on $(0,\infty)$, and both items~(2) and~(3) imply real-analyticity on
+$(0,\infty)$.
+
+\section{Corrected statements and formalization}
+
+Analytic continuation of $f$ from $(0,\infty)$ to $\operatorname{Im} z\neq 0$
+is encoded as holomorphicity on the connected slit plane
+$\mathbb C\setminus(-\infty,0]=\{z\in\mathbb C\mid\operatorname{Im} z\neq 0\text{ or }\operatorname{Re} z>0\}$
+agreeing with $f$ on $(0,\infty)$. Both formulations are formalized in
+\doclink{QICLean/Channel/Convexity/LoewnerTheorem}:
+\begin{itemize}
+    \item \leanid{Matrix.loewner_tfae}: the unrestricted three-way equivalence
+          for arbitrary $f\colon\mathbb R\to\mathbb R$ replacing strict
+          positivity in item~(2) by $\operatorname{Im} F(z)\geq 0$
+          (\leanid{Matrix.HasPickContinuation}).
+    \item \leanid{Matrix.loewner_tfae_of_not_const}: the strict-Pick
+          equivalence with $\operatorname{Im} F(z)>0$
+          (\leanid{Matrix.HasStrictPickContinuation}) for every function that is
+          not constant on $(0,\infty)$.
+    \item \leanid{Matrix.not_hasStrictPickContinuation_const}: explicit
+          refutation of strict Pick positivity for every constant function
+          $f(x)=c$.
+\end{itemize}
+Automatic continuity on $(0,\infty)$ is proved in
+\leanid{Matrix.IsOperatorMonotoneOn.continuousOn_Ioi_of_Ioi}
+(\doclink{QICLean/Channel/Convexity/OperatorMonotoneSplitting}).
+
+\section{Verdict}
+
+The printed strict inequality $\operatorname{Im} F(z)>0$ in Wolf Theorem~5.9(2)
+excludes constant functions; this is a local boundary correction resolved by
+weakening to $\operatorname{Im} F(z)\geq 0$ in the unrestricted equivalence and
+retaining $\operatorname{Im} F(z)>0$ under the hypothesis that $f$ is not
+constant on $(0,\infty)$.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}
