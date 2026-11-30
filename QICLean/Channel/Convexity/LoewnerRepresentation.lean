@@ -395,7 +395,8 @@ theorem IsOperatorMonotoneOn.exists_loewner_integral_representation {f : ℝ →
           (ρ : Measure _) {v : Set.Icc (0 : ℝ) 1 | c < v.1} = 0 := by
         intro c hc
         let φ : C(Set.Icc (0 : ℝ) 1, ℝ) :=
-          ⟨fun v ↦ max 0 (v.1 - c), continuous_const.max (continuous_subtype_val.sub continuous_const)⟩
+          ⟨fun v ↦ max 0 (v.1 - c),
+            continuous_const.max (continuous_subtype_val.sub continuous_const)⟩
         have hev0 : ∀ᶠ k in atTop, ∫ v, φ v ∂(ρSeq k : Measure _) = 0 := by
           have hlim_inv : Tendsto (fun k ↦ (2 - aSeq k)⁻¹) atTop (𝓝 (1 / 2)) := by
             have h2 : Tendsto (fun k ↦ 2 - aSeq k) atTop (𝓝 2) := by
@@ -496,8 +497,8 @@ theorem IsOperatorMonotoneOn.exists_loewner_integral_representation {f : ℝ →
         convert hρ_supp using 2
         ext v; simp [not_le]
       rw [hrestrict]
-      have hae_eq : (fun v : Set.Icc (0 : ℝ) 1 ↦ (x - 1) / ((1 - 2 * v.1) + v.1 * x)) =ᵐ[(ρ : Measure _)]
-          φx := by
+      have hae_eq : (fun v : Set.Icc (0 : ℝ) 1 ↦ (x - 1) / ((1 - 2 * v.1) + v.1 * x))
+          =ᵐ[(ρ : Measure _)] φx := by
         have hae_le : ∀ᵐ v ∂(ρ : Measure (Set.Icc (0 : ℝ) 1)), v.1 ≤ 1 / 2 := by
           rw [ae_iff]
           convert hρ_supp using 2
