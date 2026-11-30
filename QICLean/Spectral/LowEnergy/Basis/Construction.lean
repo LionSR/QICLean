@@ -293,6 +293,44 @@ theorem eq_smul_one_of_twoDimensionalSpectralSpread_eq_zero (A : E →L[ℂ] E)
       simp only [map_sum, map_smul, hAb, Finset.smul_sum, smul_smul, mul_comm]
     _ = ((r 0 : ℂ) • (1 : E →L[ℂ] E)) x := by rw [b.sum_repr']; rfl
 
+/-- A self-adjoint operator whose square is a nonnegative multiple `r ^ 2` of the identity, and
+which is not already a real scalar multiple of the identity when `r ≠ 0`, has spectral spread
+`2 * r`. -/
+theorem twoDimensionalSpectralSpread_eq_two_mul_of_sq
+    (A : E →L[ℂ] E) (hA : IsSelfAdjoint A) (hn : Module.finrank ℂ E = 2)
+    {r : ℝ} (hr : 0 ≤ r) (hsq : A * A = ((r ^ 2 : ℝ) : ℂ) • 1)
+    (hns : r ≠ 0 → ∀ c : ℝ, A ≠ (c : ℂ) • 1) :
+    twoDimensionalSpectralSpread A hA hn = 2 * r := by
+  let b := hA.isSymmetric.eigenvectorBasis hn
+  let eVal := hA.isSymmetric.eigenvalues hn
+  have he (i : Fin 2) : A (b i) = (eVal i : ℂ) • b i :=
+    hA.isSymmetric.apply_eigenvectorBasis hn i
+  have hval (i : Fin 2) : eVal i = r ∨ eVal i = -r := by
+    apply sq_eq_sq_iff_eq_or_eq_neg.mp
+    have hc := congrArg (fun M : E →L[ℂ] E ↦ M (b i)) hsq
+    change A (A (b i)) = ((r ^ 2 : ℝ) : ℂ) • b i at hc
+    rw [he i, map_smul, he i, smul_smul,
+      ← pow_two] at hc
+    exact_mod_cast (smul_left_injective ℂ (b.orthonormal.ne_zero i) hc)
+  by_cases hz : r = 0
+  · rcases hval 0 with h₀ | h₀ <;> rcases hval 1 with h₁ | h₁ <;>
+      change |eVal 0 - eVal 1| = 2 * r <;> simp [h₀, h₁, hz]
+  have hne : eVal 0 ≠ eVal 1 := by
+    intro heq
+    have hzero : twoDimensionalSpectralSpread A hA hn = 0 := by
+      change |eVal 0 - eVal 1| = _
+      simp [heq]
+    obtain ⟨c, hc⟩ := eq_smul_one_of_twoDimensionalSpectralSpread_eq_zero A hA hn hzero
+    exact hns hz c hc
+  change |eVal 0 - eVal 1| = 2 * r
+  rcases hval 0 with h₀ | h₀ <;> rcases hval 1 with h₁ | h₁
+  · exact False.elim (hne (h₀.trans h₁.symm))
+  · rw [h₀, h₁, abs_of_nonneg (by linarith : 0 ≤ r - -r)]
+    ring
+  · rw [h₀, h₁, abs_of_nonpos (by linarith : -r - r ≤ 0)]
+    ring
+  · exact False.elim (hne (h₀.trans h₁.symm))
+
 /-- A two-dimensional Hermitian operator differs from a real scalar by an operator whose
 norm is its spectral spread. This gives the estimate complementary to division by the
 spectral spread in Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1683–1694. -/

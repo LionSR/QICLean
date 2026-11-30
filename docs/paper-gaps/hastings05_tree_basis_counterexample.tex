@@ -275,9 +275,15 @@ radius is asserted here.
 
 \section{Formalization status and corrected statement}
 
-The family and its many-body gap proof above are mathematical arguments;
-they have not been formalized in Lean. The verdict records the failure of
-the unrestricted printed claim, not a kernel-verified counterexample.
+The operator construction and the counterexample proposition are
+formalized in Lean. The theorem
+\path{ManyBody.HardCore.RootedTree.hastings_tree_counterexample}
+uses depth $L=n+2$ and proves the $2^n$ lower bound for the actual localized
+Gaussian terms in every ground-space basis. It combines the graph metric
+and norm bounds, the uniform gap and orthonormal ground coordinates,
+the maximal spread at the root, and the exact identity $M_v=h_v$.
+The additional comparison with $N_L^{1/8}$ above is not needed for the
+formalized counterexample.
 The separately verified construction of a basis under polynomial
 sphere growth remains valid. That additional hypothesis makes the
 exponential anchor sums finite uniformly in system size, as recorded in
