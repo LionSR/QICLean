@@ -15,6 +15,7 @@ import QICLean.Analysis.Real.BirkhoffFiniteDiameter
 import QICLean.Analysis.Real.BirkhoffOrderTransport
 import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+import QICLean.Analysis.Real.BirkhoffProjectiveSegment
 import QICLean.Analysis.Real.CappedGeometricSum
 import QICLean.Analysis.Real.ChebyshevFilter
 import QICLean.Analysis.Real.ComplexSqrt

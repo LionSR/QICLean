@@ -58,7 +58,8 @@ theorem projectiveEDist_zero_right (C : ProperCone ℝ E) (hx₀ : x ≠ 0) :
     C.projectiveEDist x 0 = ⊤ := by
   rw [projectiveEDist_comm, projectiveEDist_zero_left C hx₀]
 
-private theorem finiteProjectiveDistance_nonneg_of_salient
+/-- For comparable nonzero cone vectors, the finite Hilbert distance is nonnegative. -/
+theorem finiteProjectiveDistance_nonneg_of_salient
     (hC : (C : ConvexCone ℝ E).Salient) (hx : x ∈ C) (hy : y ∈ C)
     (hx₀ : x ≠ 0) (hy₀ : y ≠ 0) (hxy : 0 < C.lowerRatio x y) (hyx : 0 < C.lowerRatio y x) :
     0 ≤ C.finiteProjectiveDistance x y :=
