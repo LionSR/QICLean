@@ -690,18 +690,17 @@ matrix-order tools used independently of the Fundamental Theorem.
 
 \subsection{Special functions and the general inequalities}
 
-The power and logarithm inequalities above are special cases of the
-function-theoretic results in Wolf's Section~5.4.  For an operator-convex
-function $f$ with $f(0)\le 0$ and a positive map $T$ satisfying
-$T(\Id)\le\Id$, Wolf's Theorems~5.10--5.11 give
-$f(T(A))\le T(f(A))$; Theorem~5.12 removes the condition $f(0)\le0$ when
-$T$ is unital.  For an operator-monotone function $f$ with
-$f(0)\ge 0$, Theorem~5.13 gives the reverse inequality
-$T(f(A))\le f(T(A))$.  These assertions concern arbitrary functions in the
-respective classes, whereas Corollary~5.2 specializes them to powers and the
-logarithm.  The distinction is recorded in
-\cite{gap:wolf_ch5_operator_convexity_scope}; the correction to the logarithmic
-clause is recorded separately in \cite{gap:wolf_ch5_operator_jensen_lieb}.
+The power, logarithm, and entropic inequalities above are special cases of the
+general function-theoretic results in Wolf's Section~5.4.  The general
+positive-map Jensen and projection-characterization theorems (Theorems~5.10--5.13
+and Corollary~5.3) are established below directly for arbitrary operator-convex
+and operator-monotone functions without relying on integral representations;
+the correction to the logarithmic clause is recorded in
+\cite{gap:wolf_ch5_operator_jensen_lieb}, the half-line domain correction for
+Theorem~5.13 and Corollary~5.3(1) is recorded in
+\cite{gap:wolf_ch5_thm513_and_perspective_domain}, and the remaining open
+integral-representation characterizations (Theorems~5.8--5.9) are recorded in
+\cite{gap:wolf_ch5_operator_convexity_scope}.
 
 The finite-measure representation in Theorem~5.8 requires a further
 correction: writing $M=\mu((0,\infty))<\infty$, its kernel satisfies
@@ -831,6 +830,387 @@ Then $f(T(A))\leq T(f(A))$. No finite-measure assumption is required.
 The positive-map integrand inequality gives
 $k_{s(t)}(T(A))\leq T(k_{s(t)}(A))$ almost everywhere.
 Apply integral assembly to the two assumed representations.
+\end{proof}
+
+\section{General operator convexity, operator monotonicity, and positive-map Jensen inequalities}
+
+\begin{definition}[Operator convexity, operator monotonicity, and anti-monotonicity]
+    \label{def:operator_convex_monotone}
+    \lean{Matrix.IsOperatorConvexOn, Matrix.IsOperatorMonotoneOn,
+        Matrix.IsOperatorAntitoneOn}
+    \leanok
+    Let $I\subseteq\R$ and $f\colon\R\to\R$.
+    \begin{enumerate}
+        \item $f$ is \emph{operator convex on $I$} if for every $d\in\N$,
+              every pair of Hermitian $A,B\in\MN d$ with
+              $\operatorname{spec}(A),\operatorname{spec}(B)\subseteq I$, and
+              every $t\in[0,1]$,
+              \begin{align}
+                  f\bigl(tA+(1-t)B\bigr)
+                    &\le t\,f(A)+(1-t)\,f(B).
+                  \label{eq:def_operator_convex}
+              \end{align}
+        \item $f$ is \emph{operator monotone on $I$} if for every $d\in\N$ and
+              every pair of Hermitian $A,B\in\MN d$ with
+              $\operatorname{spec}(A),\operatorname{spec}(B)\subseteq I$ and
+              $A\le B$, one has $f(A)\le f(B)$.
+        \item $f$ is \emph{operator anti-monotone on $I$} if $A\le B$ implies
+              $f(B)\le f(A)$ on the same domain.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Basic transport and functional-calculus identities]
+    \label{lem:operator_convex_monotone_basic}
+    \lean{Matrix.isOperatorAntitoneOn_iff_neg,
+        Matrix.IsOperatorConvexOn.apply, Matrix.IsOperatorMonotoneOn.apply,
+        Matrix.IsOperatorAntitoneOn.apply, Matrix.spectrum_real_diagonal_ofReal,
+        Matrix.isHermitian_diagonal_ofReal, Matrix.cfc_comp_neg_eq,
+        Matrix.tendsto_cfc_add_inv_nat}
+    \leanok
+    \uses{def:operator_convex_monotone}
+    \begin{enumerate}
+        \item A function $f$ is operator anti-monotone on $I$ if and only if
+              $-f$ is operator monotone on $I$.
+        \item Operator convexity, monotonicity, and anti-monotonicity transport
+              to arbitrary finite coordinate spaces by coordinate reindexing.
+        \item A real diagonal matrix $\operatorname{diag}(g)$ is Hermitian with
+              real spectrum equal to the range of $g$.
+        \item For any Hermitian $Z$ and any $f\colon\R\to\R$,
+              $(f\circ(-\operatorname{id}))(Z)=f(-Z)$.
+        \item If $h$ is continuous on $[0,\infty)$ and $Z\ge 0$, then
+              $h(Z+(k+1)^{-1}\Id)\to h(Z)$ as $k\to\infty$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Sign reversal commutes with functional calculus and reverses the Loewner
+    order. Reindexing by a bijection preserves Hermiticity, spectrum, order,
+    and functional calculus. Spectral diagonalization yields the diagonal
+    spectrum and negation composition. For~(5), diagonalizing
+    $Z=U\operatorname{diag}(\lambda_i)U^\dagger$ with $\lambda_i\ge 0$ gives
+    \begin{align*}
+        h\bigl(Z+(k+1)^{-1}\Id\bigr)
+          &= U\operatorname{diag}\bigl(h(\lambda_i+(k+1)^{-1})\bigr)U^\dagger
+          \;\longrightarrow\;
+          U\operatorname{diag}\bigl(h(\lambda_i)\bigr)U^\dagger
+          = h(Z)
+    \end{align*}
+    as $k\to\infty$, by continuity of $h$ on $[0,\infty)$ and continuity of
+    conjugation.
+\end{proof}
+
+\begin{lemma}[Spectral isometric dilation for positive subunital maps]
+    \label{lem:subunital_spectral_dilation}
+    \lean{Matrix.exists_subunital_spectral_dilation}
+    \leanok
+    \uses{def:positive_map}
+    Let $T\colon\MN m\to\MN n$ be a positive linear map with $T(\Id)\le\Id$,
+    and let $A\in\MN m$ be Hermitian. Then there exist a real diagonal matrix
+    $D=\operatorname{diag}(d)$ on $(m\times n)\oplus n$ and an isometry
+    $W$ ($W^\dagger W=\Id_n$) such that every diagonal entry $d_k$ lies in
+    $\operatorname{spec}(A)\cup\{0\}$, $T(A)=W^\dagger D W$, and for every
+    $f\colon\R\to\R$,
+    \begin{align}
+        W^\dagger f(D)W
+          &= T(f(A))+f(0)\bigl(\Id-T(\Id)\bigr).
+        \label{eq:subunital_spectral_dilation}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Write $A=\sum_i \lambda_i\ketbra{u_i}{u_i}$ in an orthonormal eigenbasis.
+    Each $T(\ketbra{u_i}{u_i})\ge 0$ decomposes as a sum of $n$ rank-one
+    matrices $\ketbra{v_{ij}}{v_{ij}}$; similarly
+    $\Id-T(\Id)=\sum_r \ketbra{w_r}{w_r}$. Stacking the rows
+    $\bra{v_{ij}}$ (paired with $\lambda_i$) and $\bra{w_r}$ (paired with $0$)
+    forms $W$ with $W^\dagger W=\sum_{i,j}\ketbra{v_{ij}}{v_{ij}}+
+    \sum_r\ketbra{w_r}{w_r}=T(\Id)+(\Id-T(\Id))=\Id$, and evaluating
+    $W^\dagger f(D)W$ recovers (\ref{eq:subunital_spectral_dilation}).
+\end{proof}
+
+\begin{theorem}[Operator Jensen inequality for unital positive maps]
+    \label{thm:wolf_thm_5_12_unital_jensen}
+    \lean{Matrix.IsOperatorConvexOn.jensen_unital}
+    \leanok
+    \uses{def:operator_convex_monotone, def:positive_map}
+    Let $f$ be operator convex on $I\subseteq\R$, let $T\colon\MN m\to\MN n$ be
+    positive and unital ($T(\Id)=\Id$), and let $A\in\MN m$ be Hermitian with
+    $\operatorname{spec}(A)\subseteq I$. Then
+    \begin{align}
+        f(T(A))&\le T(f(A)).
+        \label{eq:wolf_thm_5_12}
+    \end{align}
+    This is \cite[Theorem~5.12]{Wolf2012Quantum}. Neither $0\in I$ nor
+    $f(0)\le 0$ is assumed.
+\end{theorem}
+\begin{proof}\leanok
+    Writing $A=\sum_i\lambda_i Q_i$ in its spectral rank-one decomposition and
+    stacking the rows of $\sqrt{T(Q_i)}$ yields directly an isometry $W$ on
+    $m\times n$ and a real diagonal matrix $D$ with
+    $\operatorname{spec}(D)\subseteq\operatorname{spec}(A)\subseteq I$
+    satisfying $T(A)=W^\dagger DW$ and $T(f(A))=W^\dagger f(D)W$. Set
+    $P=WW^\dagger$ and $U=2P-\Id$ (unitary involution). Then
+    $Y:=\tfrac12(D+UDU^\dagger)$ intertwines $W$ via $YW=W(W^\dagger DW)$, so
+    functional calculus and operator convexity give
+    $f(W^\dagger DW)=W^\dagger f(Y)W\le\tfrac12 W^\dagger(f(D)+Uf(D)U^\dagger)W
+    =W^\dagger f(D)W$.
+\end{proof}
+
+\begin{theorem}[Projection compression and subunital operator Jensen]
+    \label{thm:wolf_thm_5_11_subunital_jensen}
+    \lean{Matrix.IsOperatorConvexOn.cfc_proj_le,
+        Matrix.IsOperatorConvexOn.jensen_subunital_add_defect,
+        Matrix.IsOperatorConvexOn.jensen_subunital}
+    \leanok
+    \uses{def:operator_convex_monotone, def:positive_map,
+        lem:subunital_spectral_dilation}
+    Let $f$ be operator convex on $I\subseteq\R$.
+    \begin{enumerate}
+        \item For every Hermitian $A$ with $\operatorname{spec}(A)\subseteq I$
+              and every orthogonal projection $P$ ($P^\dagger=P=P^2$),
+              \begin{align}
+                  f(PAP)
+                    &\le Pf(A)P + f(0)\,P^\perp.
+                  \label{eq:wolf_5_25}
+              \end{align}
+        \item Assume $0\in I$. For every positive subunital map
+              $T\colon\MN m\to\MN n$ and Hermitian $A$ with
+              $\operatorname{spec}(A)\subseteq I$,
+              \begin{align}
+                  f(T(A))
+                    &\le T(f(A)) + f(0)\bigl(\Id-T(\Id)\bigr).
+                  \label{eq:wolf_subunital_defect}
+              \end{align}
+        \item In particular, if $0\in I$ and $f(0)\le 0$, then
+              $f(T(A))\le T(f(A))$.
+    \end{enumerate}
+    Parts~(1) and~(3) are \cite[Theorem~5.11, Equations~(5.25)--(5.26)]{Wolf2012Quantum},
+    and part~(2) gives the exact subunital defect identity following
+    \cite[Corollary~5.1]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    For~(1), set $U=2P-\Id$ (unitary involution) and
+    $X=\tfrac12(A+UAU^\dagger)=PAP+P^\perp AP^\perp$. Since $P$ commutes with
+    $X$ and $PX=PAP$, functional calculus yields $f(PAP)=Pf(X)P+f(0)P^\perp$.
+    Operator convexity of $f$ on $I$ gives
+    $f(X)\le\tfrac12(f(A)+Uf(A)U^\dagger)$, and compressing by $P$ (using
+    $PU=P=UP$) yields $Pf(X)P\le Pf(A)P$, establishing~(\ref{eq:wolf_5_25}).
+    For~(2), applying the isometric Jensen step to the spectral dilation of
+    Lemma~\ref{lem:subunital_spectral_dilation} gives
+    (\ref{eq:wolf_subunital_defect}), and for~(3), $f(0)\le 0$ with
+    $\Id-T(\Id)\ge 0$ drops the defect term.
+\end{proof}
+
+\begin{theorem}[Converse from the projection compression inequality]
+    \label{thm:wolf_thm_5_10_proj_converse}
+    \lean{Matrix.eval_zero_nonpos_of_proj_le,
+        Matrix.jensen_subunital_of_proj_le,
+        Matrix.isOperatorConvexOn_of_proj_le}
+    \leanok
+    \uses{def:operator_convex_monotone, def:positive_map,
+        lem:subunital_spectral_dilation}
+    Let $f\colon\R\to\R$ on $I\ni 0$ satisfy $f(PAP)\le Pf(A)P$ for every
+    dimension $d$, every Hermitian $A\in\MN d$ with
+    $\operatorname{spec}(A)\subseteq I$, and every orthogonal projection
+    $P\in\MN d$. Then:
+    \begin{enumerate}
+        \item $f(0)\le 0$;
+        \item $f(T(A))\le T(f(A))$ for every positive subunital map $T$ and
+              Hermitian $A$ with $\operatorname{spec}(A)\subseteq I$;
+        \item $f$ is operator convex on $I$.
+    \end{enumerate}
+    This is \cite[Theorem~5.10, Equations~(5.22)--(5.23)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    Taking $d=1$, $A=0$, and $P=0$ gives $f(0)\le 0$. For (2), embed the
+    spectral dilation $(W,D)$ of Lemma~\ref{lem:subunital_spectral_dilation}
+    into a block space via the projection $P=WW^\dagger$, apply the assumed
+    compression inequality, and drop $f(0)(\Id-T(\Id))\le 0$. For (3), apply
+    (2) to the positive unital map
+    $T\begin{pmatrix}X&*\\ *&Y\end{pmatrix}=tX+(1-t)Y$ on
+    $\operatorname{diag}(A,B)$.
+\end{proof}
+
+\begin{definition}[Block-diagonal map assembly]
+    \label{def:sum_block_map}
+    \lean{Matrix.sumBlockMap}
+    \leanok
+    For a finite family of linear maps $T_i\colon\MN m\to\MN n$, define
+    $\widetilde T\colon\MN{m\times\iota}\to\MN n$ by
+    $\widetilde T(X)=\sum_i T_i(X_{ii})$, where $X_{ii}$ is the $i$-th
+    diagonal block of $X$.
+\end{definition}
+
+\begin{lemma}[Properties of block-diagonal matrices and map assembly]
+    \label{lem:sum_block_map_props}
+    \lean{Matrix.sumBlockMap_isPositive, Matrix.sumBlockMap_one,
+        Matrix.isHermitian_blockDiagonal, Matrix.cfc_blockDiagonal,
+        Matrix.spectrum_blockDiagonal_subset, Matrix.sumBlockMap_blockDiagonal}
+    \leanok
+    \uses{def:sum_block_map, def:positive_map}
+    For any finite family of positive maps $T_i\colon\MN m\to\MN n$ and
+    matrices $A_i\in\MN m$:
+    \begin{enumerate}
+        \item $\widetilde T$ is positive, $\widetilde T(\Id)=\sum_i T_i(\Id)$,
+              and $\widetilde T(\operatorname{blockDiag}(A))=\sum_i T_i(A_i)$;
+        \item if each $A_i$ is Hermitian, then $\operatorname{blockDiag}(A)$ is
+              Hermitian and
+              $f(\operatorname{blockDiag}(A))=\operatorname{blockDiag}(f\circ A)$;
+        \item if $\operatorname{spec}(A_i)\subseteq I$ for all $i$, then
+              $\operatorname{spec}(\operatorname{blockDiag}(A))\subseteq I$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Principal submatrices of positive semidefinite matrices are positive
+    semidefinite, so $\widetilde T$ is positive. Block-diagonal unitary
+    diagonalization gives the functional calculus formula, and blockwise
+    inversion gives the spectrum inclusion.
+\end{proof}
+
+\begin{corollary}[Finite-family operator-convex Jensen inequality]
+    \label{cor:wolf_cor_5_3_convex}
+    \lean{Matrix.IsOperatorConvexOn.jensen_sum_subunital}
+    \leanok
+    \uses{thm:wolf_thm_5_11_subunital_jensen, lem:sum_block_map_props}
+    Let $f$ be operator convex on $I\ni 0$ with $f(0)\le 0$, let
+    $T_i\colon\MN m\to\MN n$ be finitely many positive maps with
+    $\sum_i T_i(\Id)\le\Id$, and let $A_i\in\MN m$ be Hermitian with
+    $\operatorname{spec}(A_i)\subseteq I$. Then
+    \begin{align}
+        f\!\left(\sum_i T_i(A_i)\right)
+          &\le \sum_i T_i\bigl(f(A_i)\bigr).
+        \label{eq:wolf_5_38}
+    \end{align}
+    This is \cite[Corollary~5.3(2), Equation~(5.38)]{Wolf2012Quantum}.
+\end{corollary}
+\begin{proof}\leanok
+    Apply Theorem~\ref{thm:wolf_thm_5_11_subunital_jensen}(3) to
+    $\widetilde T$ and $\operatorname{blockDiag}(A)$ using
+    Lemma~\ref{lem:sum_block_map_props}.
+\end{proof}
+
+\begin{lemma}[Contraction Jensen inequality and automatic regularity on $(0,\infty)$]
+    \label{lem:wolf_eq_5_36_and_regularity}
+    \lean{Matrix.IsOperatorMonotoneOn.jensen_contraction_add_eps,
+        Matrix.IsOperatorMonotoneOn.concaveOn_Ioi,
+        Matrix.IsOperatorMonotoneOn.continuousOn_Ioi}
+    \leanok
+    \uses{def:operator_convex_monotone, lem:operator_convex_monotone_basic}
+    Let $f$ be operator monotone on $[0,\infty)$ (with no continuity assumption).
+    \begin{enumerate}
+        \item For every square contraction $X$ ($X^\dagger X\le\Id$), every
+              $A\ge 0$, and every $\varepsilon>0$,
+              \begin{align}
+                  X^\dagger f(A)X + f(0)\bigl(\Id-X^\dagger X\bigr)
+                    &\le f\bigl(X^\dagger AX+\varepsilon\Id\bigr).
+                  \label{eq:wolf_5_36}
+              \end{align}
+        \item $f$ is concave and continuous on $(0,\infty)$.
+    \end{enumerate}
+    Part~(1) is \cite[Equation~(5.36)]{Wolf2012Quantum} with the defect factor
+    $\Id-X^\dagger X$.
+\end{lemma}
+\begin{proof}\leanok
+    Form the unitary dilation
+    $U=\begin{pmatrix}X&D_L\\D_R&-X^\dagger\end{pmatrix}$ with
+    $D_L=(\Id-XX^\dagger)^{1/2}$ and $D_R=(\Id-X^\dagger X)^{1/2}$. By Schur
+    complements, $U^\dagger\operatorname{diag}(A,0)U\le
+    \operatorname{diag}(X^\dagger AX+\varepsilon\Id,\delta\Id)$ for
+    sufficiently large $\delta>0$. Applying operator monotonicity of $f$ on
+    $[0,\infty)$ and taking the $(1,1)$ block gives (\ref{eq:wolf_5_36}).
+    Evaluating (\ref{eq:wolf_5_36}) on $2\times 2$ diagonal matrices gives
+    $t f(x)+(1-t)f(y)\le f(tx+(1-t)y+\varepsilon)$ for all $\varepsilon>0$, so
+    the right limit $f_+(u)=\inf_{v>u}f(v)$ is concave on $[0,\infty)$, hence
+    continuous on $(0,\infty)$, forcing $f_+=f$ on $(0,\infty)$.
+\end{proof}
+
+\begin{theorem}[Operator Jensen inequality for operator-monotone functions]
+    \label{thm:wolf_thm_5_13_monotone_jensen}
+    \lean{Matrix.IsOperatorMonotoneOn.jensen_subunital,
+        Matrix.IsOperatorAntitoneOn.jensen_subunital,
+        Matrix.IsOperatorMonotoneOn.jensen_subunital_Iic}
+    \leanok
+    \uses{def:operator_convex_monotone, def:positive_map,
+        lem:subunital_spectral_dilation, lem:wolf_eq_5_36_and_regularity}
+    Let $T\colon\MN m\to\MN n$ be positive and subunital ($T(\Id)\le\Id$).
+    \begin{enumerate}
+        \item If $f$ is operator monotone on $[0,\infty)$ with $f(0)\ge 0$ and
+              $A\ge 0$, then $T(f(A))\le f(T(A))$.
+        \item If $f$ is operator anti-monotone on $[0,\infty)$ with $f(0)\le 0$
+              and $A\ge 0$, then $f(T(A))\le T(f(A))$.
+        \item If $f$ is operator monotone on $(-\infty,0]$ with $f(0)\le 0$ and
+              $-A\ge 0$, then $f(T(A))\le T(f(A))$.
+    \end{enumerate}
+    Part~(1) is \cite[Theorem~5.13, Equation~(5.34)]{Wolf2012Quantum} on the
+    corrected domain $[0,\infty)$; see
+    \cite{gap:wolf_ch5_thm513_and_perspective_domain}.
+\end{theorem}
+\begin{proof}\leanok
+    Put $c_0=\inf_{v>0}f(v)\ge f(0)$ and
+    $h(x)=(f(x)-c_0)\mathbf 1_{x>0}$. By
+    Lemma~\ref{lem:wolf_eq_5_36_and_regularity}, $h$ is continuous and operator
+    monotone on $[0,\infty)$ with $h(0)=0$. Embedding the spectral dilation
+    $(W,D)$ of Lemma~\ref{lem:subunital_spectral_dilation} into a contraction
+    $X=\begin{pmatrix}0&W\\0&0\end{pmatrix}$, applying (\ref{eq:wolf_5_36}),
+    and letting $\varepsilon\to 0^+$ yields $T(h(A))\le h(T(A))$. Since
+    $f(M)=h(M)+f(0)\Id+(c_0-f(0))P_M$ for every $M\ge 0$ and
+    $T(P_A)\le P_{T(A)}$, adding $f(0)T(\Id)\le f(0)\Id$ and
+    $(c_0-f(0))T(P_A)\le (c_0-f(0))P_{T(A)}$ yields (1). Replacing $f$ by $-f$
+    and by $x\mapsto -f(-x)$ yields (2) and (3).
+\end{proof}
+
+\begin{corollary}[Finite-family operator-monotone Jensen inequalities]
+    \label{cor:wolf_cor_5_3_monotone}
+    \lean{Matrix.IsOperatorMonotoneOn.jensen_sum_subunital,
+        Matrix.IsOperatorAntitoneOn.jensen_sum_subunital,
+        Matrix.IsOperatorMonotoneOn.jensen_sum_subunital_Iic}
+    \leanok
+    \uses{thm:wolf_thm_5_13_monotone_jensen, lem:sum_block_map_props}
+    Let $T_i\colon\MN m\to\MN n$ be finitely many positive maps with
+    $\sum_i T_i(\Id)\le\Id$.
+    \begin{enumerate}
+        \item If $f$ is operator monotone on $[0,\infty)$ with $f(0)\ge 0$ and
+              $A_i\ge 0$, then
+              $\sum_i T_i(f(A_i))\le f(\sum_i T_i(A_i))$.
+        \item If $f$ is operator anti-monotone on $[0,\infty)$ with $f(0)\le 0$
+              and $A_i\ge 0$, then
+              $f(\sum_i T_i(A_i))\le\sum_i T_i(f(A_i))$.
+        \item If $f$ is operator monotone on $(-\infty,0]$ with $f(0)\le 0$ and
+              $-A_i\ge 0$, then
+              $f(\sum_i T_i(A_i))\le\sum_i T_i(f(A_i))$.
+    \end{enumerate}
+    Part~(1) is \cite[Corollary~5.3(1), Equation~(5.37)]{Wolf2012Quantum} on
+    the corrected half-line domain $[0,\infty)$; see
+    \cite{gap:wolf_ch5_thm513_and_perspective_domain}.
+\end{corollary}
+\begin{proof}\leanok
+    Apply Theorem~\ref{thm:wolf_thm_5_13_monotone_jensen} to $\widetilde T$ and
+    $\operatorname{blockDiag}(A)$ using Lemma~\ref{lem:sum_block_map_props}.
+\end{proof}
+
+\begin{theorem}[Domain counterexamples to printed Theorem~5.13 and Corollary~5.3(1)]
+    \label{thm:wolf_ch5_jensen_domain_counterexamples}
+    \lean{Matrix.not_jensen_subunital_operatorMonotoneOn_Icc,
+        Matrix.not_jensen_subunital_operatorMonotoneOn_Iic}
+    \leanok
+    \uses{def:operator_convex_monotone, def:positive_map}
+    \begin{enumerate}
+        \item For every $a>0$, there exist an operator-monotone function $f$ on
+              $[0,a]$ with $f(0)\ge 0$, a positive subunital map $T$ on
+              $\MN 1$, and a Hermitian $A\in\MN 1$ with
+              $\operatorname{spec}(A)\subseteq[0,a]$ such that
+              $T(f(A))\not\le f(T(A))$.
+        \item There exist an operator-monotone function $f$ on $(-\infty,0]$
+              with $f(0)\ge 0$, a positive subunital map $T$ on $\MN 1$, and
+              $A\in\MN 1$ with $\operatorname{spec}(A)\subseteq(-\infty,0]$
+              such that $T(f(A))\not\le f(T(A))$.
+    \end{enumerate}
+    See \cite{gap:wolf_ch5_thm513_and_perspective_domain}.
+\end{theorem}
+\begin{proof}\leanok
+    Take $T(X)=\tfrac12 X$ on $\MN 1$. For (1), put
+    $f(x)=(2a-x)^{-1}-(2a)^{-1}$ and $A=a\Id$, giving
+    $T(f(A))=\tfrac{1}{4a}\Id>\tfrac{1}{6a}\Id=f(T(A))$. For (2), put
+    $f(x)=(1-x)^{-1}-1$ and $A=-\Id$, giving
+    $T(f(A))=-\tfrac14\Id>-\tfrac13\Id=f(T(A))$.
 \end{proof}
 
 \section{Source boundary for Wolf's unitary comparison}

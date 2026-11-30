@@ -205,14 +205,43 @@ lines.\footnote{Formal declarations:
 Constructing representing measures and proving that every operator-convex
 function has such a representation remain open.
 
+\section{General Jensen theorems and remaining scope}
+
+The general operator-convexity and operator-monotonicity Jensen theorems of
+Section~5.4 have now been formalized directly for arbitrary functions, without
+relying on integral representations:
+\begin{itemize}
+\item Wolf Theorems~5.10, 5.11, and~5.12, the subunital defect inequality
+following Corollary~5.1, and Corollary~5.3(2) are proved for arbitrary
+operator-convex functions on any domain $I\subseteq\mathbb R$.\footnote{Formal
+declarations in \doclink{QICLean/Channel/Convexity/OperatorConvexJensen}:
+\leanid{Matrix.IsOperatorConvexOn.jensen_unital},
+\leanid{Matrix.IsOperatorConvexOn.cfc_proj_le},
+\leanid{Matrix.IsOperatorConvexOn.jensen_subunital_add_defect},
+\leanid{Matrix.IsOperatorConvexOn.jensen_subunital},
+\leanid{Matrix.eval_zero_nonpos_of_proj_le},
+\leanid{Matrix.jensen_subunital_of_proj_le},
+\leanid{Matrix.isOperatorConvexOn_of_proj_le}, and
+\leanid{Matrix.IsOperatorConvexOn.jensen_sum_subunital}.}
+\item Wolf Theorem~5.13 and Corollary~5.3(1) are proved on the corrected
+half-line domain $[0,\infty)$ (with no continuity assumption on $f$), together
+with explicit one-dimensional counterexamples refuting the printed bounded
+domain $[0,a]$ and the negative half-line case of Corollary~5.3(1); see
+\cite{gap:wolf_ch5_thm513_and_perspective_domain}.\footnote{Formal declarations
+in \doclink{QICLean/Channel/Convexity/OperatorMonotoneJensen} and
+\doclink{QICLean/Channel/Convexity/OperatorConvexCounterexamples}.}
+\end{itemize}
+
 \section{Verdict}
 
-The proved power, logarithm, and entropic inequalities form a proper special-function
-restriction of the results in Section~5.4 of Ref.~\cite{Wolf2012Quantum}. The
-general operator-convexity and operator-monotonicity assertions remain an open
-scope gap. No theorem for an arbitrary function $f$ follows from these
-special cases alone. The gap is resolved only by proving the general source
-assertions themselves or source-faithful theorems that imply them.
+Wolf's general Jensen and projection-characterization theorems
+(Theorems~5.10--5.13 and Corollary~5.3) are now formalized for arbitrary
+functions (with the domain correction of
+\cite{gap:wolf_ch5_thm513_and_perspective_domain}). Only the integral
+representation characterizations of operator-convex and operator-monotone
+functions (Theorem~5.8, after correcting the finite-measure error of
+\cite{gap:wolf_ch5_finite_measure_representation}, and L\"owner's Theorem~5.9)
+remain open under this scope-restriction note.
 
 \bibliographystyle{alpha}
 \bibliography{references}

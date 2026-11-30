@@ -1,0 +1,145 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+\title{Domains of Wolf Theorem~5.13, Corollary~5.3(1), and Theorem~5.14(1)}
+\author{}
+\date{2026-11-30}
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{The printed assertions}
+Three results in Chapter~5 of Ref.~\cite{Wolf2012Quantum} state domain hypotheses
+that are too broad in dimension one.\footnote{Local transcription:
+\path{Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex}, lines 714--721
+(Theorem~5.13), 783--789 (Corollary~5.3(1)), and 849--869 (Theorem~5.14(1)).}
+
+\begin{enumerate}
+\item Wolf's Theorem~5.13 (Equation~(5.34)) asserts that if
+$f\colon[0,a]\to\mathbb R$ is operator monotone with $f(0)\geq 0$, then every
+positive subunital map $T$ ($T(\Id)\leq\Id$) and every Hermitian $A$ with
+$\operatorname{spec}(A)\subseteq[0,a]$ satisfy
+\begin{align}
+    T(f(A))&\leq f(T(A)).
+    \label{eq:wolf_ch5_thm513_printed}
+\end{align}
+\item Wolf's Corollary~5.3(1) (Equation~(5.37)) states the finite-family
+extension
+\begin{align}
+    \sum_{i=1}^n T_i(f(A_i))&\leq f\!\left(\sum_{i=1}^n T_i(A_i)\right)
+    \label{eq:wolf_ch5_cor53_printed}
+\end{align}
+for positive maps with $\sum_{i=1}^n T_i(\Id)\leq\Id$ and an operator-monotone
+function $f$ on an arbitrary interval $I\ni 0$ with $f(0)\geq 0$.
+\item Wolf's Theorem~5.14(1) (Equation~(5.41)) considers the operator perspective
+\begin{align}
+    F(L,R)&=g(R)^{1/2}\,f\!\left(g(R)^{-1/2}h(L)g(R)^{-1/2}\right)g(R)^{1/2}
+    \label{eq:wolf_ch5_thm514_def}
+\end{align}
+for concave $g(R)>0$, concave $h$ with either $h(L)\geq 0$ or $h(L)\leq 0$, and
+operator anti-monotone $f$ on the corresponding half-line with $f(0)\leq 0$,
+and asserts that $F$ is jointly operator convex in both cases.
+\end{enumerate}
+
+\section{One-dimensional counterexamples}
+All three domain issues are purely scalar and already arise for $1\times 1$
+matrices.\footnote{Formal counterexamples in
+\doclink{QICLean/Channel/Convexity/OperatorConvexCounterexamples}:
+\leanid{Matrix.not_jensen_subunital_operatorMonotoneOn_Icc},
+\leanid{Matrix.not_jensen_subunital_operatorMonotoneOn_Iic}, and
+\leanid{Matrix.not_convexOn_operatorPerspective_antitoneOn_Iic}.}
+
+\paragraph{Theorem~5.13 on every bounded interval $[0,a]$ ($a>0$).}
+Set $f(x)=(2a-x)^{-1}-(2a)^{-1}$. On $[0,a]$ every Hermitian matrix $X$ with
+spectrum in $[0,a]$ satisfies $2a\Id-X>0$, and Loewner antitonicity of matrix
+inversion makes $f$ operator monotone on $[0,a]$ with $f(0)=0$. Take $d=1$,
+$T(X)=\frac12 X$, and $A=a\Id$. Then
+\begin{align}
+    T(f(A))&=\frac{1}{2}f(a)\Id=\frac{1}{4a}\Id
+    >\frac{1}{6a}\Id=f\!\left(\frac{a}{2}\right)\Id=f(T(A)),
+\end{align}
+violating (\ref{eq:wolf_ch5_thm513_printed}). The source proof's step
+$X^\dagger A X + \varepsilon\Id \geq 0$ requires $f$ to be defined and operator
+monotone at arbitrarily large positive spectra $\delta\Id$ introduced in the
+block upper bound $R=\operatorname{diag}(X^\dagger A X+\varepsilon\Id,\delta\Id)$,
+which leaves any bounded interval $[0,a]$.
+
+\paragraph{Corollary~5.3(1) on $(-\infty,0]$.}
+Set $f(x)=(1-x)^{-1}-1=x/(1-x)$, which is operator monotone on $(-\infty,0]$
+with $f(0)=0$. For $d=1$, $T(X)=\frac12 X$, and $A=-\Id$,
+\begin{align}
+    T(f(A))&=\frac{1}{2}f(-1)\Id=-\frac{1}{4}\Id
+    >-\frac{1}{3}\Id=f\!\left(-\frac{1}{2}\right)\Id=f(T(A)),
+\end{align}
+violating (\ref{eq:wolf_ch5_cor53_printed}). On $(-\infty,0]$, a subunital
+contraction scales a negative number toward zero, reversing the sign of the
+concavity comparison.
+
+\paragraph{Theorem~5.14(1) on $(-\infty,0]$.}
+Take $d=1$, $g(R)=\Id$ (concave and positive definite), $h(L)=-L$ on
+$\{L\geq 0\}$ (concave and negative semidefinite), and
+$f(x)=1-(1-x)^{-1}$ on $(-\infty,0]$ (operator anti-monotone with $f(0)=0$).
+Then $F(L,R)=f(-L)=1-(1+L)^{-1}$, which is strictly concave in $L$: at
+$L_1=0$, $L_2=2$, and equal weights $1/2$,
+\begin{align}
+    F(1,1)&=\frac{1}{2}
+    >\frac{1}{3}=\frac{1}{2}F(0,1)+\frac{1}{2}F(2,1),
+\end{align}
+refuting joint convexity of $F$.
+
+\section{Corrected statements}
+\begin{enumerate}
+\item \textbf{Theorem~5.13 on $[0,\infty)$:} for every operator-monotone
+function $f$ on $[0,\infty)$ with $f(0)\geq 0$ (with no extra continuity
+assumption), every positive subunital map $T$, and every $A\geq 0$,
+$T(f(A))\leq f(T(A))$. The proof follows Wolf's $2\times 2$ unitary dilation
+(Equations~(5.35)--(5.36)) with the corrected defect term
+$f(0)(\Id-X^\dagger X)$, deduces automatic concavity and continuity of $f$ on
+$(0,\infty)$, applies the continuous case to $h(x)=(f(x)-f(0^+))\mathbf 1_{x>0}$,
+and handles a possible jump at $0$ via support-projection monotonicity
+$T(P_A)\leq P_{T(A)}$. The anti-monotone dual on $[0,\infty)$ gives
+$f(T(A))\leq T(f(A))$ under $f(0)\leq 0$, and the symmetric companion on
+$(-\infty,0]$ gives $f(T(A))\leq T(f(A))$ for operator-monotone $f$ with
+$f(0)\leq 0$ and $A\leq 0$.\footnote{Formal declarations in
+\doclink{QICLean/Channel/Convexity/OperatorMonotoneJensen}:
+\leanid{Matrix.IsOperatorMonotoneOn.jensen_contraction_add_eps},
+\leanid{Matrix.IsOperatorMonotoneOn.jensen_subunital},
+\leanid{Matrix.IsOperatorAntitoneOn.jensen_subunital}, and
+\leanid{Matrix.IsOperatorMonotoneOn.jensen_subunital_Iic}.}
+\item \textbf{Corollary~5.3(1) on $[0,\infty)$:} assembling the family
+$(T_i)$ on block-diagonal matrices yields
+$\sum_i T_i(f(A_i))\leq f(\sum_i T_i(A_i))$ for operator-monotone $f$ on
+$[0,\infty)$ with $f(0)\geq 0$ and $A_i\geq 0$, together with the anti-monotone
+dual on $[0,\infty)$ and the reversed negative-half-line companion on
+$(-\infty,0]$.\footnote{Formal declarations:
+\leanid{Matrix.IsOperatorMonotoneOn.jensen_sum_subunital},
+\leanid{Matrix.IsOperatorAntitoneOn.jensen_sum_subunital}, and
+\leanid{Matrix.IsOperatorMonotoneOn.jensen_sum_subunital_Iic}.}
+\item \textbf{Theorem~5.14(1) on $[0,\infty)$ and $(-\infty,0]$:} on
+$[0,\infty)$, the printed hypotheses (concave $g>0$, concave $h\geq 0$,
+operator anti-monotone $f$ on $[0,\infty)$ with $f(0)\leq 0$) give joint
+operator convexity of $F$. On $(-\infty,0]$, the true companion replaces
+$(h\text{ concave},\,f\text{ anti-monotone})$ by
+$(h\text{ convex},\,f\text{ monotone})$ with $h\leq 0$ and $f(0)\leq 0$,
+obtained by substituting $h'=-h$ and $f'(x)=f(-x)$. Theorem~5.14(2) (affine
+$h$, operator-convex $f$ on any domain $I\ni 0$ with $f(0)\leq 0$) holds
+without change.\footnote{Formal declarations in
+\doclink{QICLean/Channel/Convexity/OperatorPerspective}:
+\leanid{Matrix.convexOn_operatorPerspective_of_antitoneOn_Ici},
+\leanid{Matrix.convexOn_operatorPerspective_of_monotoneOn_Iic}, and
+\leanid{Matrix.convexOn_operatorPerspective_of_convexOn}.}
+\end{enumerate}
+
+\section{Disposition}
+The three printed domain assertions are false and refuted by explicit $1\times 1$
+counterexamples. The corrected half-line theorems (Theorem~5.13,
+Corollary~5.3(1), and Theorem~5.14(1) on both $[0,\infty)$ and $(-\infty,0]$)
+and the unrestricted Theorem~5.14(2) are all formally proved, together with
+Corollaries~5.4(2--3) and~5.5(2).
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}

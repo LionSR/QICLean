@@ -144,3 +144,188 @@
     every vector. Transpose preserves positive definiteness, so all inverse
     powers are defined on the required domain.
 \end{proof}
+
+\section{General operator perspectives and multi-factor tensor powers}
+
+\begin{definition}[Operator perspective]
+    \label{def:operator_perspective}
+    \lean{Matrix.operatorPerspective}
+    \leanok
+    For $f\colon\R\to\R$ and matrix-valued maps $g\colon E_2\to\MN n$,
+    $h\colon E_1\to\MN n$, define the \emph{operator perspective}
+    $F\colon E_1\times E_2\to\MN n$ by
+    \begin{align}
+        F(L,R)
+          &= g(R)^{1/2}\,f\!\left(g(R)^{-1/2}h(L)g(R)^{-1/2}\right)g(R)^{1/2}.
+        \label{eq:wolf_5_41}
+    \end{align}
+    This is \cite[Equation~(5.41)]{Wolf2012Quantum}.
+\end{definition}
+
+\begin{theorem}[Joint operator convexity of monotone operator perspectives]
+    \label{thm:wolf_thm_5_14_monotone}
+    \lean{Matrix.convexOn_operatorPerspective_of_antitoneOn_Ici,
+        Matrix.convexOn_operatorPerspective_of_monotoneOn_Iic,
+        Matrix.not_convexOn_operatorPerspective_antitoneOn_Iic}
+    \leanok
+    \uses{def:operator_perspective, def:operator_convex_monotone,
+        cor:wolf_cor_5_3_monotone}
+    Let $D_1\subseteq E_1$ and $D_2\subseteq E_2$ be convex, and let
+    $g\colon E_2\to\MN n$ be operator concave on $D_2$ with $g(R)>0$ for all
+    $R\in D_2$.
+    \begin{enumerate}
+        \item If $h\colon E_1\to\MN n$ is operator concave on $D_1$ with
+              $h(L)\ge 0$ for all $L\in D_1$, and $f$ is operator anti-monotone
+              on $[0,\infty)$ with $f(0)\le 0$, then $F$ in
+              (\ref{eq:wolf_5_41}) is jointly operator convex on
+              $D_1\times D_2$.
+        \item If $h\colon E_1\to\MN n$ is operator convex on $D_1$ with
+              $-h(L)\ge 0$ for all $L\in D_1$, and $f$ is operator monotone on
+              $(-\infty,0]$ with $f(0)\le 0$, then $F$ is jointly operator
+              convex on $D_1\times D_2$.
+        \item The printed negative-half-line clause of
+              \cite[Theorem~5.14(1)]{Wolf2012Quantum} (concave $h\le 0$ and
+              operator anti-monotone $f$ on $(-\infty,0]$ with $f(0)\le 0$) is
+              false already on $\MN 1$; see
+              \cite{gap:wolf_ch5_thm513_and_perspective_domain}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    For (1), given $(L_1,R_1),(L_2,R_2)\in D_1\times D_2$ and convex weights
+    $a,b\ge 0$ ($a+b=1$), set $G_i=g(R_i)$, $G=g(aR_1+bR_2)$, $H_i=h(L_i)$,
+    $H=h(aL_1+bL_2)$, and
+    $K_1=\sqrt a\,G_1^{1/2}G^{-1/2}$, $K_2=\sqrt b\,G_2^{1/2}G^{-1/2}$.
+    Concavity of $g$ gives $K_1^\dagger K_1+K_2^\dagger K_2=
+    G^{-1/2}(aG_1+bG_2)G^{-1/2}\le\Id$. Putting
+    $X_i=G_i^{-1/2}H_iG_i^{-1/2}\ge 0$, concavity of $h$ and anti-monotonicity
+    of $f$ together with Corollary~\ref{cor:wolf_cor_5_3_monotone}(2) give
+    \begin{align}
+        f(G^{-1/2}HG^{-1/2})
+          &\le f\!\left(G^{-1/2}(aH_1+bH_2)G^{-1/2}\right)
+           = f\!\left(\sum_{i=1}^2 K_i^\dagger X_i K_i\right)
+           \le \sum_{i=1}^2 K_i^\dagger f(X_i)K_i.
+    \end{align}
+    Conjugating by $G^{1/2}$ yields $F(aL_1+bL_2,aR_1+bR_2)\le
+    aF(L_1,R_1)+bF(L_2,R_2)$. Part~(2) follows from (1) via $h'=-h$ and
+    $f'(x)=f(-x)$. For (3), $g(R)=1$, $h(L)=-L$ on $\{L\ge 0\}$, and
+    $f(x)=1-(1-x)^{-1}$ on $(-\infty,0]$ give $F(L,R)=1-(1+L)^{-1}$, which
+    violates convexity at $L_1=0$, $L_2=2$, $a=b=\tfrac12$.
+\end{proof}
+
+\begin{theorem}[Joint operator convexity of convex operator perspectives]
+    \label{thm:wolf_thm_5_14_convex}
+    \lean{Matrix.convexOn_operatorPerspective_of_convexOn,
+        Matrix.convexOn_operatorPerspective_of_convexOn_Ici}
+    \leanok
+    \uses{def:operator_perspective, def:operator_convex_monotone,
+        cor:wolf_cor_5_3_convex}
+    Let $D_1\subseteq E_1$ and $D_2\subseteq E_2$ be convex, let
+    $g\colon E_2\to\MN n$ be operator concave on $D_2$ with $g(R)>0$ for all
+    $R\in D_2$, and let $h\colon E_1\to\MN n$ be affine with Hermitian values
+    on $D_1$ such that
+    $\operatorname{spec}(g(R)^{-1/2}h(L)g(R)^{-1/2})\subseteq I$ for all
+    $(L,R)\in D_1\times D_2$, where $0\in I$. If $f$ is operator convex on $I$
+    with $f(0)\le 0$, then $F$ in (\ref{eq:wolf_5_41}) is jointly operator
+    convex on $D_1\times D_2$. In particular, this holds on $I=[0,\infty)$
+    whenever $h(L)\ge 0$ on $D_1$. This is
+    \cite[Theorem~5.14(2), Equation~(5.41)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    With the same $K_1,K_2,X_1,X_2$ as in Theorem~\ref{thm:wolf_thm_5_14_monotone},
+    affinity of $h$ gives $h(aL_1+bL_2)=aH_1+bH_2$, so
+    $G^{-1/2}h(aL_1+bL_2)G^{-1/2}=K_1^\dagger X_1 K_1+K_2^\dagger X_2 K_2$.
+    Applying Corollary~\ref{cor:wolf_cor_5_3_convex} and conjugating by
+    $G^{1/2}$ yields joint operator convexity.
+\end{proof}
+
+\begin{lemma}[Standard operator-monotone and operator-convex functions]
+    \label{lem:standard_operator_monotone_convex}
+    \lean{Matrix.isOperatorMonotoneOn_rpow,
+        Matrix.isOperatorAntitoneOn_neg_rpow, Matrix.isOperatorConvexOn_rpow,
+        Matrix.isOperatorConvexOn_mul_log}
+    \leanok
+    \uses{def:operator_convex_monotone}
+    On $[0,\infty)$: $x\mapsto x^p$ is operator monotone and $x\mapsto -x^p$ is
+    operator anti-monotone for $p\in[0,1]$; $x\mapsto x^p$ is operator convex
+    for $p\in[1,2]$; and $x\mapsto x\log x$ (with $0\log 0=0$) is operator
+    convex.
+\end{lemma}
+\begin{proof}\leanok
+    The power statements follow from operator monotonicity of $X\mapsto X^p$
+    ($p\in[0,1]$) and operator convexity of $X\mapsto X^p$ ($p\in[1,2]$). For
+    $x\log x$, pass to the limit $p\to 1^+$ in the difference quotient
+    $(p-1)^{-1}(X^p-X)$.
+\end{proof}
+
+\begin{corollary}[Operator-perspective power and sum corollaries]
+    \label{cor:wolf_cor_5_4_general}
+    \lean{Matrix.concaveOn_rpow_conj_rpow_rpow,
+        Matrix.convexOn_rpow_conj_sum_cfc}
+    \leanok
+    \uses{thm:wolf_thm_5_14_monotone, thm:wolf_thm_5_14_convex,
+        lem:standard_operator_monotone_convex}
+    \begin{enumerate}
+        \item For $\alpha,\beta,\gamma\in[0,1]$, the map
+              \begin{align}
+                  (L,R)
+                    &\mapsto R^{\beta/2}\bigl(R^{-\beta/2}L^\gamma R^{-\beta/2}\bigr)^\alpha R^{\beta/2}
+                  \label{eq:wolf_cor_5_4_2}
+              \end{align}
+              is jointly operator concave on $\{L\ge 0\}\times\{R>0\}$.
+        \item For $\beta\in[0,1]$, any finite index set $\iota$, and any
+              operator-convex $f$ on $[0,\infty)$ with $f(0)\le 0$, the map
+              \begin{align}
+                  \bigl((L_i)_{i\in\iota},R\bigr)
+                    &\mapsto R^{\beta/2}\,f\!\left(\sum_{i\in\iota} R^{-\beta/2}L_i R^{-\beta/2}\right)R^{\beta/2}
+                  \label{eq:wolf_cor_5_4_3}
+              \end{align}
+              is jointly operator convex on
+              $\{L_i\ge 0\text{ for all }i\}\times\{R>0\}$.
+    \end{enumerate}
+    These are \cite[Corollary~5.4(2,3)]{Wolf2012Quantum} on the positive-definite
+    denominator domain $R>0$; see \cite{gap:wolf_ch5_quadratic_perspective_domain}.
+\end{corollary}
+\begin{proof}\leanok
+    For (1), apply Theorem~\ref{thm:wolf_thm_5_14_monotone}(1) to
+    $g(R)=R^\beta$, $h(L)=L^\gamma$, and $f(x)=-x^\alpha$
+    (Lemma~\ref{lem:standard_operator_monotone_convex}) and negate. For (2),
+    apply Theorem~\ref{thm:wolf_thm_5_14_convex} to $g(R)=R^\beta$ and the
+    linear map $h(L)=\sum_i L_i$.
+\end{proof}
+
+\begin{corollary}[Multi-factor tensor-power joint operator concavity]
+    \label{cor:wolf_cor_5_5_multi_factor}
+    \lean{Matrix.rpow_kronecker_rpow_concave_general,
+        Matrix.concaveOn_piKronecker_rpow}
+    \leanok
+    \uses{cor:wolf_cor_5_4_general, lem:operator_convex_monotone_basic}
+    \begin{enumerate}
+        \item For arbitrary finite coordinate spaces $m,n$ and $x,y\ge 0$ with
+              $x+y\le 1$, $(A,B)\mapsto A^x\otimes B^y$ is jointly operator
+              concave on positive semidefinite pairs.
+        \item For any $N\in\N$, arbitrary finite coordinate spaces
+              $I_0,\dots,I_{N-1}$, and exponents $x_i\ge 0$ with
+              $\sum_{i=0}^{N-1}x_i\le 1$, the map
+              \begin{align}
+                  (A_0,\dots,A_{N-1})
+                    &\mapsto \bigotimes_{i=0}^{N-1} A_i^{x_i}
+                  \label{eq:wolf_cor_5_5_2}
+              \end{align}
+              is jointly operator concave on tuples of positive semidefinite
+              matrices.
+    \end{enumerate}
+    Part~(2) is \cite[Corollary~5.5(2)]{Wolf2012Quantum} for arbitrary
+    heterogeneous finite dimensions and singular positive semidefinite inputs.
+\end{corollary}
+\begin{proof}\leanok
+    For (1), when $x=1$ we have $y=0$ and the map is affine. For $x<1$, put
+    $\beta=y/(1-x)\in[0,1]$, apply Corollary~\ref{cor:wolf_cor_5_4_general}(1)
+    to $L=A\otimes\Id$ and $R=\Id\otimes(B+\varepsilon\Id)$ on $m\times n$,
+    and let $\varepsilon\to 0^+$ via
+    Lemma~\ref{lem:operator_convex_monotone_basic}(5). For (2), induct on $N$:
+    split factor~$0$ from the remaining $N$ factors via coordinate reindexing,
+    let $s=\sum_{j\ge 1}x_j$, handle $s=0$ directly, and for $s>0$ write
+    $\bigotimes_{j\ge 1}A_j^{x_j}=(\bigotimes_{j\ge 1}A_j^{x_j/s})^s$,
+    combining part~(1) with the induction hypothesis and operator monotonicity
+    of $X\mapsto X^s$.
+\end{proof}
