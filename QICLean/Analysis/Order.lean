@@ -12,6 +12,7 @@ import QICLean.Analysis.Order.CommonCompressionEnergy
 import QICLean.Analysis.Order.ComplexPhasePositivity
 import QICLean.Analysis.Order.ConeDualRatios
 import QICLean.Analysis.Order.ConeNormBound
+import QICLean.Analysis.Order.ConePairInterpolation
 import QICLean.Analysis.Order.DensityMatrix
 import QICLean.Analysis.Order.FiniteKroneckerOrder
 import QICLean.Analysis.Order.FloorPin
