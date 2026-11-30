@@ -44,9 +44,9 @@ open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 namespace Matrix
 
-/-! ### Closedness of the PSD cone and spectral interval helpers -/
+/-! ### Closedness of the positive semidefinite cone and spectral bounds -/
 
-section Helpers
+section SpectralBounds
 
 /-- The limit of positive semidefinite matrices along a nontrivial filter is positive
 semidefinite. -/
@@ -99,7 +99,7 @@ private theorem ofReal_smul_eq_real_smul {m : Type*} (t : ℝ) (H : Matrix m m �
     (t : ℂ) • H = t • H := by
   ext i j; simp [Complex.real_smul]
 
-end Helpers
+end SpectralBounds
 
 /-! ### Loewner matrix positivity implies operator monotonicity -/
 

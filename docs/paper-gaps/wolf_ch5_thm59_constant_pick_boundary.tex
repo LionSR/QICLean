@@ -41,7 +41,7 @@ $f\colon(0,\infty)\to\mathbb R$:
 Item~(2) as printed requires the strict inequality $\operatorname{Im} F(z)>0$ on
 the open upper half-plane. This fails for every constant function $f(x)=c$
 ($c\in\mathbb R$): constant functions are operator monotone on $(0,\infty)$ and
-satisfy Equation~(\ref{eq:wolf_ch5_thm59_rep}) with $a=c$, $b=0$, and $\mu=0$,
+satisfy Equation~\ref{eq:wolf_ch5_thm59_rep} with $a=c$, $b=0$, and $\mu=0$,
 whereas any analytic continuation $F$ agreeing with $f$ on $(0,\infty)$ is
 identically $c$, so $\operatorname{Im} F(z)=0$ everywhere.
 
@@ -52,7 +52,11 @@ $(0,\infty)$.
 
 \section{Corrected statements and formalization}
 
-Both formulations are formalized in \doclink{QICLean/Channel/Convexity/LoewnerTheorem}:
+Analytic continuation of $f$ from $(0,\infty)$ to $\operatorname{Im} z\neq 0$
+is encoded as holomorphicity on the connected slit plane
+$\mathbb C\setminus(-\infty,0]=\{z\in\mathbb C\mid\operatorname{Im} z\neq 0\text{ or }\operatorname{Re} z>0\}$
+agreeing with $f$ on $(0,\infty)$. Both formulations are formalized in
+\doclink{QICLean/Channel/Convexity/LoewnerTheorem}:
 \begin{itemize}
     \item \leanid{Matrix.loewner_tfae}: the unrestricted three-way equivalence
           for arbitrary $f\colon\mathbb R\to\mathbb R$ replacing strict

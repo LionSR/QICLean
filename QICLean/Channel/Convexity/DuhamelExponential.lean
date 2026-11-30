@@ -24,8 +24,8 @@ exponential paths `Matrix.hermitianUnitaryPath` together with first divided diff
 
 * `Matrix.cfc_eq_tsum_hermitianUnitaryPath`: Hermitian functional calculus of a Fourier-represented
   function expressed as a series of unitary exponential paths.
-* `Matrix.hasDerivAt_hermitianUnitaryPath_add_smul`, `Matrix.norm_duhamel_first_le`: first-order
-  Duhamel derivative and uniform operator-norm bound `|ξ| * |t| * ‖H‖`.
+* `Matrix.hasDerivAt_hermitianUnitaryPath_add_smul`, `Matrix.duhamel_first`: first-order
+  Duhamel formula and directional derivative for `t ↦ hermitianUnitaryPath (A + t H) ξ`.
 * `Matrix.norm_duhamel_second_even_le`, `Matrix.tendsto_duhamel_second_even`: second-order even
   difference quotient bound `ξ ^ 2 * ‖H‖ ^ 2` and limit as `t → 0`.
 
@@ -45,15 +45,6 @@ namespace Matrix
 /-- The first divided difference of `g : ℝ → ℝ`, extended by `deriv g x` on the diagonal. -/
 noncomputable def dividedDiff (g : ℝ → ℝ) (x y : ℝ) : ℝ :=
   if x = y then deriv g x else (g x - g y) / (x - y)
-
-/-- Divided differences are symmetric in their two arguments. -/
-theorem dividedDiff_comm (g : ℝ → ℝ) (x y : ℝ) : dividedDiff g x y = dividedDiff g y x := by
-  by_cases h : x = y
-  · simp [dividedDiff, h]
-  · have h' : y ≠ x := Ne.symm h
-    simp only [dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq h),
-      ite_eq_right_iff.mpr (fun heq ↦ absurd heq h')]
-    rw [← neg_sub (g x) (g y), ← neg_sub x y, neg_div_neg_eq]
 
 /-! ### Spectral representation and norm bounds for unitary exponential paths -/
 
@@ -247,32 +238,6 @@ theorem duhamel_first_add_smul (A H : Matrix n n ℂ) (t ξ : ℝ) :
   simp only [add_sub_cancel_left, Matrix.mul_smul, Matrix.smul_mul,
     intervalIntegral.integral_smul, smul_smul] at h
   exact h
-
-/-- Uniform Lipschitz bound for `t ↦ hermitianUnitaryPath (A + t H) ξ`. -/
-theorem norm_duhamel_first_le {A H : Matrix n n ℂ} (hA : A.IsHermitian) (hH : H.IsHermitian)
-    (t ξ : ℝ) :
-    ‖hermitianUnitaryPath (A + (t : ℂ) • H) ξ - hermitianUnitaryPath A ξ‖ ≤
-      |ξ| * |t| * ‖H‖ := by
-  rw [duhamel_first_add_smul, norm_smul]
-  have hHerm : (A + (t : ℂ) • H).IsHermitian := isHermitian_add_ofReal_smul hA hH t
-  have hint_le : ‖∫ s in (0 : ℝ)..1,
-      hermitianUnitaryPath (A + (t : ℂ) • H) (s * ξ) * H *
-        hermitianUnitaryPath A ((1 - s) * ξ)‖ ≤ ‖H‖ * |1 - (0 : ℝ)| := by
-    refine intervalIntegral.norm_integral_le_of_norm_le_const fun s _ ↦ ?_
-    have h1 := norm_hermitianUnitaryPath_le_one hHerm (s * ξ)
-    have h2 := norm_hermitianUnitaryPath_le_one hA ((1 - s) * ξ)
-    calc ‖hermitianUnitaryPath (A + (t : ℂ) • H) (s * ξ) * H *
-            hermitianUnitaryPath A ((1 - s) * ξ)‖
-        ≤ ‖hermitianUnitaryPath (A + (t : ℂ) • H) (s * ξ)‖ * ‖H‖ *
-            ‖hermitianUnitaryPath A ((1 - s) * ξ)‖ :=
-          (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
-      _ ≤ 1 * ‖H‖ * 1 := by gcongr
-      _ = ‖H‖ := by ring
-  have h10 : |1 - (0 : ℝ)| = 1 := by norm_num
-  rw [h10, mul_one] at hint_le
-  have hc : ‖(Complex.I * (ξ : ℂ) * (t : ℂ))‖ = |ξ| * |t| := by simp [Complex.norm_real]
-  rw [hc]
-  exact mul_le_mul_of_nonneg_left hint_le (by positivity)
 
 /-- Derivative of `t ↦ hermitianUnitaryPath (A + t H) ξ` at `t₀`. -/
 theorem hasDerivAt_hermitianUnitaryPath_add_smul (A H : Matrix n n ℂ) (ξ t₀ : ℝ) :

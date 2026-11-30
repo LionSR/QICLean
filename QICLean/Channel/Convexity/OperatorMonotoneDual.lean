@@ -255,11 +255,6 @@ theorem isOperatorMonotoneOn_id (I : Set ℝ) : IsOperatorMonotoneOn I id := by
   rw [cfc_id_eq hA, cfc_id_eq hB]
   exact hAB
 
-/-- Every constant function is operator monotone on any set `I`. -/
-theorem isOperatorMonotoneOn_const (I : Set ℝ) (c : ℝ) : IsOperatorMonotoneOn I (fun _ ↦ c) := by
-  intro m A B hA hB _ _ _
-  rw [cfc_const_eq hA, cfc_const_eq hB]
-
 end ClosureProps
 
 /-! ### Operator concavity of operator-monotone functions -/

@@ -691,7 +691,7 @@ matrix-order tools used independently of the Fundamental Theorem.
 \subsection{Special functions and the general inequalities}
 
 The power, logarithm, and entropic inequalities above are special cases of the
-general function-theoretic results in Wolf's Section~5.4.  The general
+general function-theoretic results in Wolf's Section~5.3.  The general
 positive-map Jensen and projection-characterization theorems (Theorems~5.10--5.13
 and Corollary~5.3) are established below directly for arbitrary operator-convex
 and operator-monotone functions without relying on integral representations,
@@ -702,7 +702,7 @@ half-line domain correction for Theorem~5.13 and Corollary~5.3(1) is recorded
 in \cite{gap:wolf_ch5_thm513_and_perspective_domain}, the constant-function
 Pick boundary in Theorem~5.9 is recorded in
 \cite{gap:wolf_ch5_thm59_constant_pick_boundary}, and the scope audit of
-Section~5.4 is recorded in \cite{gap:wolf_ch5_operator_convexity_scope}.
+Section~5.3 is recorded in \cite{gap:wolf_ch5_operator_convexity_scope}.
 
 The finite-measure representation in Theorem~5.8 requires a further
 correction: writing $M=\mu((0,\infty))<\infty$, its kernel satisfies
@@ -1233,11 +1233,13 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
 
 \subsection{Duhamel expansions and Kraus's divided-difference theorem}
 
-\begin{lemma}[First- and second-order Duhamel identities for unitary exponentials]
+\begin{lemma}[Divided differences and Duhamel identities for unitary exponentials]
     \label{lem:duhamel_exponential}
     \lean{Matrix.dividedDiff, Matrix.duhamel_first, Matrix.duhamel_second_even,
         Matrix.tendsto_duhamel_second_even}
     \leanok
+    For $g\colon\R\to\R$, define its first divided difference $g^{[1]}(x,y)$ by
+    $g^{[1]}(x,y)=(g(x)-g(y))/(x-y)$ for $x\neq y$ and $g^{[1]}(x,x)=g'(x)$.
     Let $A,H\in\MN n$ and $\xi\in\R$, and write $U_\xi(X)=e^{i\xi X}$.
     \begin{enumerate}
         \item For any $A,B\in\MN n$,
@@ -1260,10 +1262,11 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
 \begin{proof}\leanok
     Apply the fundamental theorem of calculus to
     $s\mapsto e^{i\xi sB}e^{i\xi(1-s)A}$ to obtain the first-order Duhamel
-    formula. Differentiating $t\mapsto U_\xi(A+tH)$ and applying the
-    first-order formula to the difference quotient of the derivative yields the
-    symmetric second-order Duhamel identity; dominated convergence gives the
-    limit as $t\to 0$.
+    formula. Applying the first-order formula to $A\pm tH$ against $A$,
+    cancelling the opposite linear terms, and applying the first-order formula
+    a second time to $U_\xi(A\pm tH;s\xi)-U_\xi(A;s\xi)$ inside the integrand
+    yields the symmetric second-order Duhamel identity; continuity of
+    parametric interval integrals on $[0,1]$ gives the limit as $t\to 0$.
 \end{proof}
 
 \begin{lemma}[Fourier representation of divided differences]
@@ -1277,10 +1280,11 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
     interval $[a,b]\subseteq I$, $f$ coincides with an absolutely convergent
     Fourier series $\sum_{n\in\Z}c_n e^{in\omega x}$ whose coefficients satisfy
     $\sum_{n\in\Z}\lvert c_n\rvert n^2<\infty$. Moreover, termwise integration
-    of the exponential kernels identifies the first divided difference
-    $f^{[1]}(x,y)$ and the second divided difference of $g(x)=f(x)/x$
-    (when $0\in I$ and $f(0)=0$) with the corresponding convergent sums of
-    exponential divided differences.
+    of the exponential kernels identifies, for $x,y\in(a,b)$, the first divided
+    difference $f^{[1]}(x,y)$ and (when $0\in(a,b)$ and $f(0)=0$) the first
+    divided difference $g^{[1]}(x,y)$ of $g(x)=f^{[1]}(x,0)$ (i.e.\ the second
+    divided difference of $f$ at $(x,y,0)$) with the corresponding convergent
+    sums of exponential divided differences.
 \end{lemma}
 \begin{proof}\leanok
     Multiply $f$ by a smooth bump function supported in a padded compact
@@ -1295,7 +1299,7 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
     \lean{Matrix.isOperatorMonotoneOn_of_loewnerMatrix_posSemidef,
         Matrix.isOperatorMonotoneOn_div_of_isOperatorConvexOn}
     \leanok
-    \uses{def:operator_convex_monotone, lem:duhamel_exponential, lem:fourier_divided_diff}
+    \uses{def:operator_convex_monotone, lem:duhamel_exponential}
     Let $I\subseteq\R$ be an open interval.
     \begin{enumerate}
         \item If $q\in C^4(I)$ has positive semidefinite L\"owner matrix
@@ -1306,6 +1310,7 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
+    \uses{lem:fourier_divided_diff}
     For (1), let $A\le B$ have spectra in $I$ and set $A_s=(1-s)A+sB$. By the
     Fourier series representation and the first-order Duhamel identity, the
     directional derivative $\frac{d}{ds}q(A_s)$ is the Schur product of the
@@ -1314,9 +1319,11 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
     theorem. Integrating from $0$ to $1$ gives $q(A)\le q(B)$.
     For (2), applying operator convexity to $A\pm tH$ and letting $t\to 0$
     via the second-order Duhamel formula shows that the second derivative
-    quadratic form of $f$ is positive semidefinite; taking $H$ to be a rank-one
-    perturbation coupling $0$ to an arbitrary finite tuple $(\lambda_i)$ yields
-    positivity of the L\"owner matrix of $q$, and (1) concludes the proof.
+    quadratic form of $f$ is positive semidefinite; taking $H$ to be the
+    rank-two star-graph perturbation
+    $H=\begin{pmatrix}0&\mathbf 1^\top\\\mathbf 1&0\end{pmatrix}$ coupling $0$
+    to an arbitrary finite tuple $(\lambda_i)$ yields positivity of the
+    L\"owner matrix of $q$, and (1) concludes the proof.
 \end{proof}
 
 \subsection{Duality, Hansen's splitting lemma, and the Krein--Milman representation}
@@ -1328,8 +1335,7 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
         Matrix.opMon_Ici_of_Ioi_continuousOn,
         Matrix.IsOperatorMonotoneOn.exists_dividedDiff_split}
     \leanok
-    \uses{def:operator_convex_monotone, thm:wolf_thm_5_13_monotone_jensen,
-        thm:kraus_divided_diff}
+    \uses{def:operator_convex_monotone}
     \begin{enumerate}
         \item Every operator-monotone function $q$ on $(0,\infty)$ is
               continuous on $(0,\infty)$; if it extends continuously to
@@ -1347,19 +1353,27 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:wolf_eq_5_36_and_regularity, lem:operator_convex_monotone_basic,
+        thm:wolf_thm_5_13_monotone_jensen, thm:kraus_divided_diff}
     Part~(1) follows from shifting by $u/2>0$ and invoking automatic continuity
     on $(0,\infty)$ (Lemma~\ref{lem:wolf_eq_5_36_and_regularity}), together
     with continuity of functional calculus under $A+\varepsilon\Id\to A$.
-    Part~(2) follows from Theorem~\ref{thm:wolf_thm_5_13_monotone_jensen} via
-    $B^{-1/2}h(B)B^{-1/2}\le A^{-1/2}h(A)A^{-1/2}$ after conjugating by
-    $A^{1/2}B^{-1/2}$ and taking inverses.
+    For Part~(2), given positive definite $A\le B$, set $V=A^{1/2}B^{-1/2}$;
+    then $V^\dagger V\le\Id$ and $V^\dagger A^{-1}V=B^{-1}$. Applying
+    Theorem~\ref{thm:wolf_thm_5_13_monotone_jensen} to the positive subunital
+    map $T(X)=V^\dagger X V$ at $A^{-1}$ gives
+    $V^\dagger h(A^{-1})V\le h(B^{-1})$, and conjugating by $B^{1/2}$ yields
+    $A^{1/2}h(A^{-1})A^{1/2}\le B^{1/2}h(B^{-1})B^{1/2}$; extending to
+    positive semidefinite $A\le B$ via $A+(k+1)^{-1}\Id\to A$ concludes
+    Part~(2).
     For Part~(3), convolving $h$ with compactly supported smooth nonnegative
     mollifiers gives $C^\infty$ approximations $f_k$ that are operator monotone
     on $(-\varepsilon_k,\infty)$ with $f_k(0)=0$ and $f_k(1)=1$. Applying
     Theorem~\ref{thm:kraus_divided_diff}(2) to $s\mapsto 1-f_k(s+1)$ and to
     $s\mapsto 1-f_k^*(s+1)$ (combined with duality) shows that both
     $1-f_k^{[1]}(\cdot,1)$ and $t\,f_k^{[1]}(t,1)$ are operator monotone on
-    $[0,\infty)$ with $f_k'(1)\in[0,1]$. Passing to a convergent subsequence of
+    $[0,\infty)$, while
+    $f_k'(1)\in[0,1]$. Passing to a convergent subsequence of
     $f_k'(1)$ yields $\alpha\in[0,1]$.
 \end{proof}
 
@@ -1369,28 +1383,27 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
         Matrix.loewnerSlice, Matrix.exists_loewnerElem_integral_of_mem_loewnerSlice,
         Matrix.IsOperatorMonotoneOn.exists_loewner_integral_representation}
     \leanok
-    \uses{lem:hansen_duality_splitting}
+    \uses{def:operator_convex_monotone}
     \begin{enumerate}
         \item Every function $h$ in the normalized operator-monotone slice
               $K=\{h\text{ operator monotone on }[0,\infty)\mid h(0)=0,\,h(1)=1,\,
               h|_{(-\infty,0)}=0\}$ admits a Borel probability measure $\nu$ on
-              $[0,1]$ such that
+              $[0,1]$ such that for all $t>0$,
               \begin{align}
-                  h(t)&=\int_{[0,1]}\frac{t}{(1-u)+ut}\,d\nu(u)
-                  \qquad(t>0).
+                  h(t)&=\int_{[0,1]}\frac{t}{(1-u)+ut}\,d\nu(u).
                   \notag
               \end{align}
         \item Every operator-monotone function $f$ on $(0,\infty)$ admits
               $a\in\R$, $b\ge 0$, and a finite positive Borel measure $\mu$
-              supported on $(-\infty,0]$ such that
+              supported on $(-\infty,0]$ such that for all $x>0$,
               \begin{align}
-                  f(x)&=a+bx+\int_{(-\infty,0]}\frac{1+xy}{y-x}\,d\mu(y)
-                  \qquad(x>0).
+                  f(x)&=a+bx+\int_{(-\infty,0]}\frac{1+xy}{y-x}\,d\mu(y).
                   \label{eq:wolf_5_19_bp}
               \end{align}
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
+    \uses{lem:hansen_duality_splitting}
     In the product topology on $\R^\R$, $K$ is convex and compact (bounded by
     $0\le h(x)\le\max(1,x)$). Separating any jump at $0$ and applying
     Lemma~\ref{lem:hansen_duality_splitting}(3) shows that every extreme point
@@ -1418,12 +1431,13 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
               with $\re g\ge 0$ admits a Borel probability measure $\rho$ on
               $[0,2\pi]$ such that for all $w\in\mathbb D$,
               \begin{align}
-                  g(w)&=i\im g(0)+\re g(0)\int_{[0,2\pi]}
+                  g(w)&=i\operatorname{Im} g(0)+\re g(0)\int_{[0,2\pi]}
                   \frac{e^{i\theta}+w}{e^{i\theta}-w}\,d\rho(\theta).
                   \notag
               \end{align}
         \item Every holomorphic function $F$ on the open upper half-plane
-              $\mathbb H=\{z\in\C\mid\im z>0\}$ with $\im F\ge 0$ admits
+              $\mathbb H=\{z\in\C\mid\operatorname{Im} z>0\}$ with
+              $\operatorname{Im} F\ge 0$ admits
               $a\in\R$, $b\ge 0$, and a finite positive Borel measure $\mu$ on
               $\R$ such that for all $z\in\mathbb H$,
               \begin{align}
@@ -1456,47 +1470,52 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
         Matrix.loewner_tfae,
         Matrix.loewner_tfae_of_not_const, Matrix.not_hasStrictPickContinuation_const}
     \leanok
-    \uses{def:operator_convex_monotone, lem:ordered-integral-linear-map,
-        thm:loewner_krein_milman, thm:herglotz_nevanlinna}
+    \uses{def:operator_convex_monotone}
     For any function $f\colon\R\to\R$, the following are equivalent:
     \begin{enumerate}
         \item $f$ is operator monotone on $(0,\infty)$;
         \item $f$ extends to a holomorphic function $F$ on the slit plane
-              $\C\setminus(-\infty,0]$ with $\im F(z)\ge 0$ whenever
-              $\im z>0$;
+              $\C\setminus(-\infty,0]$ with $\operatorname{Im} F(z)\ge 0$
+              whenever $\operatorname{Im} z>0$;
         \item there exist $a\in\R$, $b\ge 0$, and a finite positive Borel
               measure $\mu$ supported on $(-\infty,0]$ such that
               (\ref{eq:wolf_5_19_bp}) holds for all $x>0$.
     \end{enumerate}
     If in addition $f$ is not constant on $(0,\infty)$, then item~(2) may be
-    strengthened to strict positivity $\im F(z)>0$ for all $z$ with $\im z>0$;
+    strengthened to strict positivity $\operatorname{Im} F(z)>0$ for all $z$
+    with $\operatorname{Im} z>0$;
     conversely, no constant function admits such a strict Pick continuation.
     This is \cite[Theorem~5.9, Equation~(5.19)]{Wolf2012Quantum} with the
     constant-function boundary correction recorded in
     \cite{gap:wolf_ch5_thm59_constant_pick_boundary}.
 \end{theorem}
 \begin{proof}\leanok
+    \uses{lem:ordered-integral-linear-map, lem:finite-spectrum-integral,
+        thm:loewner_krein_milman, thm:herglotz_nevanlinna}
     $(1)\Rightarrow(3)$ is Theorem~\ref{thm:loewner_krein_milman}(2).
     For $(3)\Rightarrow(1)$, each kernel
     $(1+xy)/(y-x)=-y-(1+y^2)(x-y)^{-1}$ ($y\le 0$) is operator monotone on
     $(0,\infty)$ by inverse antitonicity, and ordered integration
-    (Lemma~\ref{lem:ordered-integral-linear-map}) assembles the integral.
+    (Lemma~\ref{lem:ordered-integral-linear-map}) together with
+    Lemma~\ref{lem:finite-spectrum-integral} assembles the integral.
     For $(3)\Rightarrow(2)$, differentiating under the integral sign gives
     holomorphicity of $F(z)=a+bz+\int_{(-\infty,0]}(1+zy)/(y-z)\,d\mu(y)$ on
     $\C\setminus(-\infty,0]$, with
-    $\im F(z)=b\im z+\int_{(-\infty,0]}(1+y^2)\im z\,\lvert y-z\rvert^{-2}\,d\mu(y)\ge 0$,
+    $\operatorname{Im} F(z)=b\operatorname{Im} z+\int_{(-\infty,0]}(1+y^2)\operatorname{Im} z\,\lvert y-z\rvert^{-2}\,d\mu(y)\ge 0$,
     strictly positive whenever $b>0$ or $\mu\neq 0$ (i.e.\ whenever $f$ is not
     constant).
     For $(2)\Rightarrow(3)$, Theorem~\ref{thm:herglotz_nevanlinna}(2) represents
     $F$ on $\mathbb H$ by a finite measure $\mu$ on $\R$. For any
-    $0<c<d$, uniform continuity of $\im F$ on $[c,d]\times[0,1]$ gives
-    $\int_c^d \im F(x+i\varepsilon)\,dx\to 0$ as $\varepsilon\downarrow 0$,
+    $0<c<d$, uniform continuity of $\operatorname{Im} F$ on $[c,d]\times[0,1]$
+    gives
+    $\int_c^d \operatorname{Im} F(x+i\varepsilon)\,dx\to 0$ as
+    $\varepsilon\downarrow 0$,
     while Fubini's theorem bounds this integral from below by
     $\int_{(c,d)}(\arctan((d-y)/\varepsilon)-\arctan((c-y)/\varepsilon))\,d\mu(y)
     \to\pi\mu((c,d))$, forcing $\mu((0,\infty))=0$; dominated convergence as
     $\varepsilon\downarrow 0$ yields (\ref{eq:wolf_5_19_bp}). If $f\equiv c$ is
     constant, taking $x=2$ minus $x=1$ forces $b=0$ and $\mu=0$, hence
-    $\im F(i)=0$.
+    $\operatorname{Im} F(i)=0$.
 \end{proof}
 
 \subsection{Integral characterization of operator-convex functions on ${[0,\infty)}$}
@@ -1510,16 +1529,15 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
         Matrix.isOperatorConvexOn_of_wolf_eq518,
         Matrix.not_wolf_thm58_finite_measure_rpow_three_halves}
     \leanok
-    \uses{def:operator_convex_monotone, thm:wolf_thm_5_11_subunital_jensen,
-        thm:wolf_thm_5_9_loewner, thm:operator_convexOn_rpow}
+    \uses{def:operator_convex_monotone}
     Define $K(0,s)=0$ and $K(x,s)=x(sx-1)/(s+x)$ for $x>0$ and $s\ge 0$.
     \begin{enumerate}
         \item A function $f\colon\R\to\R$ is operator convex on $[0,\infty)$ if
               and only if there exist $a,b,c\in\R$ with $c\ge 0$ and a finite
               positive Borel measure $\nu$ supported on $[0,\infty)$ such that
+              for all $x\ge 0$,
               \begin{align}
-                  f(x)&=a+bx+cx^2+\int_{[0,\infty)}K(x,s)\,d\nu(s)
-                  \qquad(x\ge 0).
+                  f(x)&=a+bx+cx^2+\int_{[0,\infty)}K(x,s)\,d\nu(s).
                   \label{eq:wolf_5_18_corrected}
               \end{align}
         \item In (\ref{eq:wolf_5_18_corrected}), $f$ is right-continuous at $0$
@@ -1537,18 +1555,23 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
     \cite{HansenPedersen1982Jensen}.
 \end{theorem}
 \begin{proof}\leanok
+    \uses{lem:ordered-integral-linear-map, lem:finite-spectrum-integral,
+        thm:wolf_thm_5_11_subunital_jensen, thm:wolf_thm_5_9_loewner,
+        thm:operator_convexOn_rpow}
     For the forward direction of (1), set $f_0(x)=f(x)-f(0)$. For positive
-    definite $A\le B$, the operator $K=A^{1/2}B^{-1/2}$ is a contraction
-    ($K^\dagger K\le\Id$, hence $KK^\dagger\le\Id$) with $KBK^\dagger=A$.
+    definite $A\le B$, the operator $V=A^{1/2}B^{-1/2}$ is a contraction
+    ($V^\dagger V\le\Id$, hence $VV^\dagger\le\Id$) with $VBV^\dagger=A$.
     Applying subunital operator Jensen
     (Theorem~\ref{thm:wolf_thm_5_11_subunital_jensen}(3)) to
-    $T(X)=KXK^\dagger$ and conjugating by $A^{-1/2}$ shows that
+    $T(X)=VXV^\dagger$ and conjugating by $A^{-1/2}$ shows that
     $x\mapsto(f(x)-f(0))/x$ is operator monotone on $(0,\infty)$. Applying
     Theorem~\ref{thm:wolf_thm_5_9_loewner} and pushing the measure forward by
     $s=-y$ yields (\ref{eq:wolf_5_18_corrected}). Conversely, for $s=0$ we have
     $K(x,0)=-\mathbf 1_{x>0}$ (operator convex) and for $s>0$ we have
     $K(x,s)=sx-(1+s^2)+s(1+s^2)(x+s)^{-1}$ (operator convex); ordered
-    integration assembles (\ref{eq:wolf_5_18_corrected}), and the same
+    integration (Lemma~\ref{lem:ordered-integral-linear-map}) and
+    Lemma~\ref{lem:finite-spectrum-integral} assemble
+    (\ref{eq:wolf_5_18_corrected}), and the same
     decomposition $yx^2/(y+x)=yx-y^2+y^3(x+y)^{-1}$ proves (3).
     For (2), $\lvert K(x,s)\rvert\le x^2+1\le 2$ for $x\in(0,1]$ and
     $K(x,s)\to -\mathbf 1_{s=0}$ as $x\downarrow 0$, so dominated convergence

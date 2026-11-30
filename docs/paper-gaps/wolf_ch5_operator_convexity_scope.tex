@@ -17,8 +17,8 @@
 
 \section{The source assertions}
 
-Wolf's Section~5.4 develops general results about operator-convex and
-operator-monotone functions \cite[Section~5.4]{Wolf2012Quantum}. All operators
+Wolf's Section~5.3 develops general results about operator-convex and
+operator-monotone functions \cite[Section~5.3]{Wolf2012Quantum}. All operators
 below act on finite-dimensional Hilbert spaces. The relation $A\leq B$ denotes
 the Loewner order. A linear map $T$ is positive if it preserves positive
 semidefiniteness, subunital if $T(\Id)\leq\Id$, and unital if
@@ -116,15 +116,15 @@ case gives the reverse inequality.
 
 The finite-measure necessity assertion in Wolf Theorem~5.8 is false,
 as witnessed by the operator-convex function $x^{3/2}$. This source error is
-classified separately in \cite{gap:wolf_ch5_finite_measure_representation}.
-It is distinct from this note's open restriction of the formal development;
-a corrected general representation theorem remains to be supplied.
+classified separately in \cite{gap:wolf_ch5_finite_measure_representation},
+where both the counterexample and the exact replacement integral
+characterization (Section~6 below) are now formalized.
 
-\section{The special-function restriction}
+\section{The initial special-function stage}
 
-The formal development proves Jensen inequalities only for the functions
-$x\mapsto x^p$ and $x\mapsto\log x$. For a positive subunital map $T$ and a
-positive semidefinite operator $A$, it proves
+Initially, the formal development proved Jensen inequalities only for the
+functions $x\mapsto x^p$ and $x\mapsto\log x$. For a positive subunital map $T$
+and a positive semidefinite operator $A$, it proved
 \begin{align}
     T(A^p)&\leq(T(A))^p,
     &
@@ -173,10 +173,11 @@ Formal declarations:
 Equations~\ref{eq:wolf_ch5_operator_convexity_scope_power_concavity},
 \ref{eq:wolf_ch5_operator_convexity_scope_power_convexity},
 and~\ref{eq:wolf_ch5_operator_convexity_scope_logarithm_concavity} are
-instances of Wolf's general Jensen inequalities. They do not imply the
-integral characterization of every operator-convex function, L\"owner's
-theorem, the projection equivalences, the arbitrary-function Jensen
-inequalities, or the finite-family corollary.
+instances of Wolf's general Jensen inequalities. By themselves, they did not
+yield the integral characterization of every operator-convex function,
+L\"owner's theorem, the projection equivalences, the arbitrary-function Jensen
+inequalities, or the finite-family corollary; those general results were
+supplied in the subsequent stages recorded in Sections~5 and~6 below.
 
 \section{Integral assembly prerequisite}
 
@@ -202,13 +203,14 @@ lines.\footnote{Formal declarations:
 \leanid{Matrix.IsHermitian.cfc_integral_of_eigenvalues} in
 \doclink{QICLean/Analysis/FunctionalCalculus/TraceCFC};
 \leanid{Matrix.cfc_jensen_of_scalar_integral} combines this with Jensen assembly.}
-Constructing representing measures and proving that every operator-convex
-function has such a representation remain open.
+At that stage, constructing representing measures and proving that every
+operator-convex function has such a representation remained open; those
+constructions are now completed in Section~6.
 
-\section{General Jensen theorems and remaining scope}
+\section{General Jensen theorems}
 
 The general operator-convexity and operator-monotonicity Jensen theorems of
-Section~5.4 have now been formalized directly for arbitrary functions, without
+Section~5.3 have now been formalized directly for arbitrary functions, without
 relying on integral representations:
 \begin{itemize}
 \item Wolf Theorems~5.10, 5.11, and~5.12, the subunital defect inequality
@@ -263,7 +265,7 @@ proved in \doclink{QICLean/Channel/Convexity/OperatorConvexIntegral}; see
 
 \section{Verdict}
 
-All operator-convexity and operator-monotonicity results of Wolf Section~5.4
+All operator-convexity and operator-monotonicity results of Wolf Section~5.3
 tracked by this scope note---Theorems~5.8--5.13 and Corollaries~5.1--5.3---are
 now formalized for arbitrary functions, with the documented source corrections
 recorded in \cite{gap:wolf_ch5_operator_jensen_lieb},
