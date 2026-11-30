@@ -59,6 +59,17 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 noncomputable def lowering (v : ι) : Matrix (ι → Fin 2) (ι → Fin 2) ℂ :=
   ManyBody.placeAt (X := fun _ ↦ Fin 2) v qubitLowering
 
+/-- A site lowering annihilates the basis vector of the empty occupation configuration. -/
+theorem lowering_mulVec_zero_config (v : ι) :
+    (lowering v).mulVec (Pi.single (0 : ι → Fin 2) (1 : ℂ)) = 0 := by
+  funext σ
+  rw [Matrix.mulVec_single_one, Matrix.col_apply, lowering, ManyBody.placeAt_apply]
+  change (if _ then qubitLowering (σ v) 0 else 0) = 0
+  have hz : qubitLowering (σ v) 0 = 0 := by
+    generalize σ v = i
+    fin_cases i <;> simp [qubitLowering]
+  simp [hz]
+
 /-- The physical total particle number. -/
 noncomputable def numberOperator : Matrix (ι → Fin 2) (ι → Fin 2) ℂ :=
   ∑ v : ι, (lowering v)ᴴ * lowering v

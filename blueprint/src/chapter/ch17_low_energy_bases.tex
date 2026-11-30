@@ -216,6 +216,73 @@ and the basis bounds below are the corrected statements under
     By self-adjointness that coefficient is $\langle\psi,x\rangle$.
 \end{proof}
 
+\begin{definition}[The tree Hamiltonian on hard-core qubits]
+    \label{def:hastings_tree_hamiltonian}
+    \lean{ManyBody.HardCore.RootedTree.Configuration,
+        ManyBody.HardCore.RootedTree.hastingsEdgeLowering,
+        ManyBody.HardCore.RootedTree.hastingsHamiltonian}
+    \leanok
+    \uses{def:hastings_vertex_gram}
+    The occupation configurations are functions from vertices to $\{0,1\}$.
+    With $s_v=|0\rangle\langle1|_v$, define $d_c=s_c-s_{p(c)}/128$.
+    The Hamiltonian $H_L$ is the quadratic lift of $A$ by the family $s_v$,
+    that is, $H_L=\sum_{u,v}A_{uv}s_u^*s_v$.
+    \cite[Sections~2--3]{gap:hastings05_tree_basis_counterexample}.
+\end{definition}
+
+\begin{theorem}[Edge squares for the tree Hamiltonian]
+    \label{thm:hastings_tree_hamiltonian_squares}
+    \lean{ManyBody.HardCore.RootedTree.hastingsHamiltonian_eq_sum_edges,
+        ManyBody.HardCore.RootedTree.hastingsHamiltonian_posSemidef}
+    \leanok
+    \uses{def:hastings_tree_hamiltonian}
+    The Hamiltonian is positive semidefinite and $H_L=\sum_c d_c^*d_c$.
+\end{theorem}
+\begin{proof}\leanok
+    Inserting $A=D^*D$ in the quadratic lift gives
+    $H_L=\sum_c(\sum_u D_{cu}s_u)^*(\sum_v D_{cv}s_v)$.
+    The row of $D$ reduces the inner sum to $s_c-s_{p(c)}/128$.
+\end{proof}
+
+\begin{theorem}[Site lowering of the empty occupation vector]
+    \label{thm:hard_core_lowering_vacuum}
+    \lean{ManyBody.HardCore.lowering_mulVec_zero_config}
+    \leanok
+    On any finite set of qubit sites, $s_v|0,\ldots,0\rangle=0$ at every site $v$.
+\end{theorem}
+\begin{proof}\leanok
+    In the empty occupation configuration the input bit at $v$ is $0$;
+    the first column of $|0\rangle\langle1|$ is zero.
+\end{proof}
+
+\begin{theorem}[The empty occupation in the tree kernel]
+    \label{thm:hastings_tree_vacuum}
+    \lean{ManyBody.HardCore.RootedTree.hastingsHamiltonian_mulVec_vacuum}
+    \leanok
+    \uses{def:hastings_tree_hamiltonian}
+    The empty occupation vector has zero energy: $H_L|0,\ldots,0\rangle=0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:hard_core_lowering_vacuum, thm:hastings_tree_hamiltonian_squares}
+    Every difference $d_c$ annihilates the vector because both lowerings do.
+    Apply the sum of edge squares.
+\end{proof}
+
+\begin{theorem}[Energy on the higher occupation sectors]
+    \label{thm:hastings_tree_high_sector_energy}
+    \lean{ManyBody.HardCore.RootedTree.hastingsHamiltonian_sector_energy_ge}
+    \leanok
+    \uses{def:hastings_tree_hamiltonian}
+    For any occupation-sector vector $\phi$ with particle number $m\ge2$,
+    $\operatorname{Re}\langle\phi,H_L\phi\rangle\ge(735/2048)\|\phi\|_2^2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:hastings_tree_mode_tail, thm:hastings_tree_vertex_gap}
+    The depth mode is real and has unit norm and squared mass at most
+    $1/64$ off the root. Apply the hard-core sector inequality to
+    $A\ge(49/64)(I-|\psi\rangle\langle\psi|)$.
+\end{proof}
+
 \section{Low-energy commutators and ground-space bases}
 \label{sec:low_energy_bases}
 
