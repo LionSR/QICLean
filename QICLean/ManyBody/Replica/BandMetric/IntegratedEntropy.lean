@@ -7,21 +7,23 @@ import QICLean.Channel.OperatorMean.LeafDerivative
 import QICLean.ManyBody.Replica.BandMetric.Proposition
 
 /-!
-# Integrability of the entropy gain in the interpolation parameter
+# Measurability and uniform bounds for the entropy-gain integrand
 
 Proposition 7.4 of the area-law paper asserts that the entropy estimate can be integrated over
 a closed subinterval of `[0, 1]` (`06-transport.tex` lines 427--429), and its proof notes that
-the entropy integrand is uniformly bounded (lines 769--779). Integration also needs the
-entropy-gain term to be measurable in the interpolation parameter `p`, which the source does
-not discuss. This file proves it.
+the entropy integrand is uniformly bounded (lines 769--779). Integration also needs each
+summand of the entropy gain to be measurable in the interpolation parameter `p`, which the
+source does not discuss. This file proves that measurability and uniform bound.
 
 Each summand of the entropy gain is a transport-state expectation
 `G(p) = ∫ m_{1/4}(u) Tr(σ_{h,u} Q) du` with `Q` Hermitian. Perturbing the old input `A_h` along
 `A_h^{1/2} e^{δ Q} A_h^{1/2}` changes `-log N(p)²` at rate `(1 - p) w_h G(p)`
 (`Matrix.Transport.hasDerivAt_neg_log_filteredNormSq_leafPerturbation`). For fixed `δ` the
 perturbed norm is continuous in `p`, so `(1 - p) w_h G(p)` is a pointwise limit of continuous
-functions on `(0, 1)` and hence measurable there. The states are density matrices, so
-`|G(p)| ≤ ‖Q‖ / 2`, and the entropy gain is integrable on `[0, 1]`.
+functions on `(0, 1)` and hence measurable there (`aestronglyMeasurable_integral_state`). The
+states are density matrices, so `|G(p)| ≤ ‖Q‖ / 2` (`abs_integral_state_le`). The resulting
+`IntervalIntegrable` statement for the entropy gain itself (`intervalIntegrable_entropyGain`)
+is proved in `QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral`.
 
 The proofs are written from the paper; no Lean source was adapted.
 
