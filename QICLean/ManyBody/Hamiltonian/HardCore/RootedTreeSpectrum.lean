@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import Mathlib.Analysis.Matrix.PosDef
 import QICLean.Analysis.Projection.PosSemidefSupport
 import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeAdjoint
+import QICLean.Spectral.Gap.MatrixSupportGap
 
 /-!
 # The vertex-space spectral gap of the rooted-tree incidence
@@ -63,40 +64,19 @@ theorem hastingsVertexGram_posSemidef (L : ℕ) : (hastingsVertexGram L).PosSemi
 /-- The vertex Gram matrix dominates `49/64` times its support projection. -/
 theorem hastingsVertexGram_gap_on_support (L : ℕ) :
     (49 / 64 : ℝ) • (hastingsVertexGram_posSemidef L).supportProj ≤ hastingsVertexGram L := by
-  classical
-  let A := hastingsVertexGram L
   let hA := (hastingsVertexGram_posSemidef L).isHermitian
-  let U : Matrix (Site 256 L) (Site 256 L) ℂ := hA.eigenvectorUnitary
-  let s : Site 256 L → ℂ := fun i ↦ if hA.eigenvalues i ≠ 0 then 1 else 0
-  have hdiag (i : Site 256 L) :
-      0 ≤ (hA.eigenvalues i : ℂ) - (49 / 64 : ℝ) • s i := by
-    by_cases h0 : hA.eigenvalues i = 0
-    · simp [s, h0]
-    have hv : (⇑(hA.eigenvectorBasis i) : Site 256 L → ℂ) ≠ 0 := by
-      intro hz
+  apply hA.smul_supportProj_le_of_spectral_gap
+  intro μ hμ
+  rw [hA.spectrum_real_eq_range_eigenvalues] at hμ
+  obtain ⟨i, rfl⟩ := hμ
+  by_cases hz : hA.eigenvalues i = 0
+  · exact Or.inl hz
+  · have hv : (⇑(hA.eigenvectorBasis i) : Site 256 L → ℂ) ≠ 0 := by
+      intro hv
       apply hA.eigenvectorBasis.orthonormal.ne_zero i
       apply WithLp.ofLp_injective 2
-      exact hz
-    have hμ := hastings_vertexGram_eigenvalue_ge h0 hv (hA.mulVec_eigenvectorBasis i)
-    change 0 ≤ (hA.eigenvalues i : ℂ) - (49 / 64 : ℝ) •
-      (if hA.eigenvalues i ≠ 0 then (1 : ℂ) else 0)
-    rw [ite_eq_left h0]
-    change 0 ≤ (hA.eigenvalues i : ℂ) - ((49 / 64 : ℝ) : ℂ) * 1
-    rw [mul_one, ← Complex.ofReal_sub]
-    exact Complex.nonneg_iff.mpr ⟨sub_nonneg.mpr hμ, by simp⟩
-  let spec : Site 256 L → ℂ := RCLike.ofReal ∘ hA.eigenvalues
-  have hspec : A = U * Matrix.diagonal spec * Uᴴ := by
-    simpa only [Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose]
-      using hA.spectral_theorem
-  have hp : hA.supportProj = U * Matrix.diagonal s * Uᴴ := rfl
-  apply Matrix.le_iff.mpr
-  change (A - (49 / 64 : ℝ) • hA.supportProj).PosSemidef
-  rw [hspec, hp]
-  have hd : (Matrix.diagonal spec - (49 / 64 : ℝ) • Matrix.diagonal s).PosSemidef := by
-    rw [← Matrix.diagonal_smul, Matrix.diagonal_sub]
-    exact Matrix.PosSemidef.diagonal hdiag
-  simpa only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul]
-    using hd.mul_mul_conjTranspose_same U
+      exact hv
+    exact Or.inr (hastings_vertexGram_eigenvalue_ge hz hv (hA.mulVec_eigenvectorBasis i))
 
 /-- The normalized real depth profile regarded as a complex site vector. -/
 noncomputable def hastingsComplexMode (L : ℕ) : Site 256 L → ℂ :=

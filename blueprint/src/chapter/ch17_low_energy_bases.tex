@@ -205,13 +205,15 @@ and the basis bounds below are the corrected statements under
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hastings_tree_adjoint_bound, thm:hastings_tree_incidence_kernel,
-        thm:hastings_tree_mode_tail}
+        thm:hastings_tree_mode_tail, thm:hastings_tree_profile_weight,
+        thm:matrix_support_projection_gap}
     If $D^*Dx=\mu x$ for $\mu\ne0$ and $x\ne0$, then $Dx\ne0$ and
     $DD^*(Dx)=\mu Dx$. The edge-space quadratic-form bound gives
-    $(49/64)\|Dx\|_2^2\le\mu\|Dx\|_2^2$. Diagonalizing $A$ yields
-    $A\ge(49/64)P$.
-    Since $\ker(D^*D)=\ker D$, the incidence recurrence identifies the
-    kernel with the span of the normalized mode. The complementary
+    $(49/64)\|Dx\|_2^2\le\mu\|Dx\|_2^2$. Apply
+    Theorem~\ref{thm:matrix_support_projection_gap} to obtain $A\ge(49/64)P$.
+    The normalization is nonzero because the squared profile weight is at
+    least one. Since $\ker(D^*D)=\ker D$, the incidence recurrence identifies
+    the kernel with the span of the normalized mode. The complementary
     projection fixes $\psi$ and maps every $x$ to a multiple of $\psi$.
     By self-adjointness that coefficient is $\langle\psi,x\rangle$.
 \end{proof}
@@ -222,11 +224,11 @@ and the basis bounds below are the corrected statements under
         ManyBody.HardCore.RootedTree.hastingsEdgeLowering,
         ManyBody.HardCore.RootedTree.hastingsHamiltonian}
     \leanok
-    \uses{def:hastings_vertex_gram}
+    \uses{def:hastings_vertex_gram, def:hardcore_number, def:hardcore_quadratic_lift}
     The occupation configurations are functions from vertices to $\{0,1\}$.
     With $s_v=|0\rangle\langle1|_v$, define $d_c=s_c-s_{p(c)}/128$.
     The Hamiltonian $H_L$ is the quadratic lift of $A$ by the family $s_v$,
-    that is, $H_L=\sum_{u,v}A_{uv}s_u^*s_v$.
+    that is, $H_L=\sum_{u,v}A_{uv}s_u^\dagger s_v$.
     \cite[Sections~2--3]{gap:hastings05_tree_basis_counterexample}.
 \end{definition}
 
@@ -236,11 +238,12 @@ and the basis bounds below are the corrected statements under
         ManyBody.HardCore.RootedTree.hastingsHamiltonian_posSemidef}
     \leanok
     \uses{def:hastings_tree_hamiltonian}
-    The Hamiltonian is positive semidefinite and $H_L=\sum_c d_c^*d_c$.
+    The Hamiltonian is positive semidefinite and $H_L=\sum_c d_c^\dagger d_c$.
 \end{theorem}
 \begin{proof}\leanok
+    \uses{thm:hardcore_quadratic_lift_positive}
     Inserting $A=D^*D$ in the quadratic lift gives
-    $H_L=\sum_c(\sum_u D_{cu}s_u)^*(\sum_v D_{cv}s_v)$.
+    $H_L=\sum_c(\sum_u D_{cu}s_u)^\dagger(\sum_v D_{cv}s_v)$.
     The row of $D$ reduces the inner sum to $s_c-s_{p(c)}/128$.
 \end{proof}
 
@@ -264,20 +267,25 @@ and the basis bounds below are the corrected statements under
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hard_core_lowering_vacuum, thm:hastings_tree_hamiltonian_squares}
-    Every difference $d_c$ annihilates the vector because both lowerings do.
-    Apply the sum of edge squares.
+    Write $|\mathrm{vac}\rangle=|0,\ldots,0\rangle$. By
+    Theorem~\ref{thm:hard_core_lowering_vacuum},
+    $d_c|\mathrm{vac}\rangle=s_c|\mathrm{vac}\rangle
+        -\tfrac1{128}s_{p(c)}|\mathrm{vac}\rangle=0$.
+    Thus $H_L|\mathrm{vac}\rangle
+        =\sum_c d_c^\dagger(d_c|\mathrm{vac}\rangle)=0$ by
+    Theorem~\ref{thm:hastings_tree_hamiltonian_squares}.
 \end{proof}
 
 \begin{theorem}[Energy on the higher occupation sectors]
     \label{thm:hastings_tree_high_sector_energy}
     \lean{ManyBody.HardCore.RootedTree.hastingsHamiltonian_sector_energy_ge}
     \leanok
-    \uses{def:hastings_tree_hamiltonian}
+    \uses{def:hastings_tree_hamiltonian, def:hardcore_number}
     For any occupation-sector vector $\phi$ with particle number $m\ge2$,
     $\operatorname{Re}\langle\phi,H_L\phi\rangle\ge(735/2048)\|\phi\|_2^2$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:hastings_tree_mode_tail, thm:hastings_tree_vertex_gap}
+    \uses{thm:hastings_tree_mode_tail, thm:hastings_tree_vertex_gap, thm:hardcore_sector_energy}
     The depth mode is real and has unit norm and squared mass at most
     $1/64$ off the root. Apply the hard-core sector inequality to
     $A\ge(49/64)(I-|\psi\rangle\langle\psi|)$.
