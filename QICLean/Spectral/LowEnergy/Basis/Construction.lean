@@ -293,8 +293,9 @@ theorem eq_smul_one_of_twoDimensionalSpectralSpread_eq_zero (A : E →L[ℂ] E)
       simp only [map_sum, map_smul, hAb, Finset.smul_sum, smul_smul, mul_comm]
     _ = ((r 0 : ℂ) • (1 : E →L[ℂ] E)) x := by rw [b.sum_repr']; rfl
 
-/-- A nonscalar self-adjoint involution scaled by a nonnegative radius has spectral spread
-twice the radius. -/
+/-- A self-adjoint operator whose square is a nonnegative multiple `r ^ 2` of the identity, and
+which is not already a real scalar multiple of the identity when `r ≠ 0`, has spectral spread
+`2 * r`. -/
 theorem twoDimensionalSpectralSpread_eq_two_mul_of_sq
     (A : E →L[ℂ] E) (hA : IsSelfAdjoint A) (hn : Module.finrank ℂ E = 2)
     {r : ℝ} (hr : 0 ≤ r) (hsq : A * A = ((r ^ 2 : ℝ) : ℂ) • 1)

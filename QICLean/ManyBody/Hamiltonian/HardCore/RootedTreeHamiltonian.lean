@@ -15,6 +15,24 @@ The coefficient gap and depth-mode tail give uniform positive energy in
 every sector with at least two particles.
 
 Source: Sections 2 and 3 of `docs/paper-gaps/hastings05_tree_basis_counterexample.tex`.
+
+## Main definitions
+
+* `ManyBody.HardCore.RootedTree.Configuration` — the qubit occupation basis on the tree vertices.
+* `ManyBody.HardCore.RootedTree.hastingsEdgeLowering` — the weighted edge lowering difference
+  `a_c - (1 / 128) • a_{p(c)}`.
+* `ManyBody.HardCore.RootedTree.hastingsHamiltonian` — the hard-core quadratic lift of the vertex
+  incidence Gram matrix.
+
+## Main results
+
+* `ManyBody.HardCore.RootedTree.hastingsHamiltonian_eq_sum_edges` — sum-of-squares expansion over
+  tree edges.
+* `ManyBody.HardCore.RootedTree.hastingsHamiltonian_posSemidef` — positive semidefiniteness.
+* `ManyBody.HardCore.RootedTree.hastingsHamiltonian_sector_energy_ge` — uniform `735/2048` energy
+  lower bound on every sector with at least two particles.
+* `ManyBody.HardCore.RootedTree.hastingsHamiltonian_mulVec_vacuum` — the vacuum is a zero-energy
+  state.
 -/
 
 open Matrix

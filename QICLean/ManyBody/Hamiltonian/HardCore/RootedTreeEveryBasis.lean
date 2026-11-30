@@ -54,16 +54,7 @@ private theorem unitary_column_sq (U : unitaryGroup (Fin 2) ℂ) (i : Fin 2) :
 private theorem unitary_row_sq (U : unitaryGroup (Fin 2) ℂ) (i : Fin 2) :
     ‖(U : Matrix (Fin 2) (Fin 2) ℂ) i 0‖ ^ 2 +
       ‖(U : Matrix (Fin 2) (Fin 2) ℂ) i 1‖ ^ 2 = 1 := by
-  let M : Matrix (Fin 2) (Fin 2) ℂ := U
-  have h : M * Mᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp U.property
-  have h' := congrArg (fun A : Matrix (Fin 2) (Fin 2) ℂ ↦ A i i) h
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two, Matrix.one_apply,
-    ite_true] at h'
-  have hs (z : ℂ) : z * star z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
-    rw [← Complex.normSq_eq_norm_sq]
-    exact Complex.mul_conj _
-  rw [hs, hs, ← Complex.ofReal_add, ← Complex.ofReal_one] at h'
-  exact Complex.ofReal_injective h'
+  simpa [Matrix.conjTranspose_apply] using unitary_column_sq (star U) i
 
 /-- No unitary change of basis makes both alternating Pauli matrices nearly diagonal. -/
 theorem one_le_norm_offDiagonalEntry_paulis (U : unitaryGroup (Fin 2) ℂ) :

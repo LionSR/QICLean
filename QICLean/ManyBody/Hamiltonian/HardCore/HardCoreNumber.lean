@@ -34,6 +34,8 @@ namespace `ManyBody.HardCore` in place of `TNLean.Lattice.TreeBasisCounterexampl
 
 ## Main results
 
+* `ManyBody.HardCore.lowering_mulVec_zero_config` — a site lowering annihilates the all-zero
+  occupation vector.
 * `ManyBody.HardCore.numberOperator_eq_diagonal` — the particle number counts occupied qubits.
 * `ManyBody.HardCore.sum_norm_lowering_sq_of_sector` — `∑_v ‖a_v φ‖² = m ‖φ‖²` on the sector of
   `m` particles.

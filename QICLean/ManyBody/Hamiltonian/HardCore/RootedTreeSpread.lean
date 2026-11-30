@@ -85,6 +85,7 @@ theorem localTermSpectralSpread_eq (v : Site 256 L) :
     rw [he]
     simp
 
+/-- The real unit mode is nonnegative. -/
 theorem hastingsMode_nonneg (v : Site 256 L) : 0 ≤ hastingsMode v := by
   unfold hastingsMode mode
   positivity

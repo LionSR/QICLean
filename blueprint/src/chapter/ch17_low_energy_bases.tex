@@ -242,8 +242,10 @@ and the basis bounds below are the corrected statements under
     The Hamiltonian is positive semidefinite and $H_L=\sum_c d_c^\dagger d_c$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:hardcore_quadratic_lift_positive}
-    Inserting $A=D^*D$ in the quadratic lift gives
+    \uses{thm:hardcore_quadratic_lift_positive, thm:hastings_tree_vertex_gap}
+    Since $A=D^*D\ge0$ by Theorem~\ref{thm:hastings_tree_vertex_gap},
+    Theorem~\ref{thm:hardcore_quadratic_lift_positive} gives
+    $H_L=\Lambda_s(A)\ge0$ and
     $H_L=\sum_c(\sum_u D_{cu}s_u)^\dagger(\sum_v D_{cv}s_v)$.
     The row of $D$ reduces the inner sum to $s_c-s_{p(c)}/128$.
 \end{proof}
@@ -252,11 +254,15 @@ and the basis bounds below are the corrected statements under
     \label{thm:hard_core_lowering_vacuum}
     \lean{ManyBody.HardCore.lowering_mulVec_zero_config}
     \leanok
+    \uses{def:hardcore_number}
     On any finite set of qubit sites, $s_v|0,\ldots,0\rangle=0$ at every site $v$.
 \end{theorem}
 \begin{proof}\leanok
-    In the empty occupation configuration the input bit at $v$ is $0$;
-    the first column of $|0\rangle\langle1|$ is zero.
+    Since the empty occupation configuration has bit $0$ at site $v$ and
+    $|0\rangle\langle1|$ has zero first column,
+    \[
+        s_v|0,\ldots,0\rangle = |0\rangle\langle1|\,e_0 = 0.
+    \]
 \end{proof}
 
 \begin{theorem}[The empty occupation in the tree kernel]
@@ -1581,11 +1587,18 @@ matrix and its one-particle bound are not part of these statements.
 \begin{proof}\leanok
     \uses{lem:hardcore_number_diagonal}
     A nonzero entry of $a_v$ changes the input bit at $v$ from $1$ to $0$
-    and leaves all other bits fixed. Every nonzero summand of
-    $(a_u^\dagger a_v)_{\sigma\tau}$ therefore has an intermediate
-    configuration of occupation one below both $\sigma$ and $\tau$.
-    Linear combinations retain this support. The diagonal entries of $N$
-    are the occupations, so any matrix with that support commutes with $N$.
+    and leaves all other bits fixed. Expanding the matrix product gives
+    \[
+        (a_u^\dagger a_v)_{\sigma\tau}
+        =\sum_\eta\overline{(a_u)_{\eta\sigma}}\,(a_v)_{\eta\tau},
+    \]
+    so every nonzero summand satisfies $|\sigma|=|\eta|+1=|\tau|$, and
+    linear combinations retain this support. Since $N=\operatorname{diag}(|\sigma|)$
+    and $A_{\sigma\tau}=0$ whenever $|\sigma|\ne|\tau|$, every
+    occupation-preserving matrix $A$ satisfies
+    \[
+        (AN)_{\sigma\tau}=|\tau|\,A_{\sigma\tau}=|\sigma|\,A_{\sigma\tau}=(NA)_{\sigma\tau}.
+    \]
 \end{proof}
 
 \begin{theorem}[Exact restriction to a number sector]
@@ -1623,9 +1636,9 @@ matrix and its one-particle bound are not part of these statements.
     \lean{ManyBody.HardCore.oneParticleConfig, ManyBody.HardCore.oneParticleBasis,
         ManyBody.HardCore.oneParticleEmbedding, ManyBody.HardCore.oneParticleIsometry}
     \leanok
-    On a finite site set, write $\sigma_v$ for the occupation configuration
+    On a finite site set, write $e_v$ for the occupation configuration
     with a $1$ just at site $v$. The coordinate embedding is
-    $Jx=\sum_v x_v|\sigma_v\rangle$.
+    $Jx=\sum_v x_v|e_v\rangle$.
 \end{definition}
 
 \begin{theorem}[Coordinates and range of the one-particle embedding]
@@ -1640,20 +1653,24 @@ matrix and its one-particle bound are not part of these statements.
         ManyBody.HardCore.isParticleSector_one_iff}
     \leanok
     \uses{def:hardcore_one_particle_embedding, def:hardcore_number}
-    The configurations $\sigma_v$ are distinct and are exactly the
+    The configurations $e_v$ are distinct and are exactly the
     configurations with occupation number one. The amplitude of $Jx$
-    at $\sigma_v$ is $x_v$, and it vanishes on every other configuration.
+    at $e_v$ is $x_v$, and it vanishes on every other configuration.
     Thus $J$ is injective and $\|Jx\|_2=\|x\|_2$. A vector $y$ satisfies
     $N y=y$ precisely when it is $Jx$ for some $x$.
 \end{theorem}
 \begin{proof}\leanok
-    A sum of bits equals one if and only if one site is occupied. The
-    coefficient of $Jx$ at that configuration is $x_v$, so summing
-    the squares over configurations gives the site sum.
-    Since $N$ is diagonal in the occupation basis,
-    $N y=y$ implies $y_\sigma=0$ unless $\sigma=\sigma_v$.
-    Then take $x_v=y_{\sigma_v}$; the converse follows from the same
-    diagonal action.
+    A sum of bits equals one if and only if one site is occupied. Since
+    $(Jx)(e_v)=x_v$ and $(Jx)(\sigma)=0$ for every other configuration $\sigma$,
+    \[
+        \sum_\sigma|(Jx)(\sigma)|^2=\sum_v|x_v|^2.
+    \]
+    Since $N=\operatorname{diag}(|\sigma|)$, the equation $N y=y$ forces
+    $y_\sigma=0$ unless $\sigma=e_v$ for some $v$, in which case $y=Jx$ with
+    $x_v=y_{e_v}$. Conversely, since $N|e_v\rangle=|e_v\rangle$,
+    \[
+        N(Jx)=\sum_v x_v\,N|e_v\rangle=\sum_v x_v|e_v\rangle=Jx.
+    \]
 \end{proof}
 
 \begin{theorem}[Site lowering and raising on the one-particle coordinates]
@@ -1664,14 +1681,14 @@ matrix and its one-particle bound are not part of these statements.
     \leanok
     \uses{def:hardcore_one_particle_embedding, def:hardcore_number}
     Let $|\mathrm{vac}\rangle$ denote the empty occupation vector. Then
-    $a_u|\sigma_v\rangle=\delta_{uv}|\mathrm{vac}\rangle$,
-    $a_u^\dagger|\mathrm{vac}\rangle=|\sigma_u\rangle$,
+    $a_u|e_v\rangle=\delta_{uv}|\mathrm{vac}\rangle$,
+    $a_u^\dagger|\mathrm{vac}\rangle=|e_u\rangle$,
     and $a_uJx=x_u|\mathrm{vac}\rangle$.
 \end{theorem}
 \begin{proof}\leanok
     The matrix at site $u$ lowers the occupied bit and leaves every other
     site unchanged. Its adjoint raises the empty bit. Thus
-    $a_uJx=\sum_v x_v\,a_u|\sigma_v\rangle
+    $a_uJx=\sum_v x_v\,a_u|e_v\rangle
         =\sum_v x_v\delta_{uv}|\mathrm{vac}\rangle=x_u|\mathrm{vac}\rangle$.
 \end{proof}
 
@@ -1686,15 +1703,18 @@ matrix and its one-particle bound are not part of these statements.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hardcore_one_particle_ladder}
-    The ladder identities give $a_u^\dagger a_vJx=x_v|\sigma_u\rangle$.
-    Thus the coefficient at $|\sigma_u\rangle$ in $\Lambda_a(A)Jx$
+    The ladder identities give $a_u^\dagger a_vJx=x_v|e_u\rangle$.
+    Thus the coefficient at $|e_u\rangle$ in $\Lambda_a(A)Jx$
     is $\sum_v A_{uv}x_v=(Ax)_u$, and all other coefficients vanish.
 \end{proof}
 
 \begin{definition}[Cancelling fields on the rooted tree]
     \label{def:hastings_tree_local_interaction}
     \lean{ManyBody.HardCore.RootedTree.outgoing,
+        ManyBody.HardCore.RootedTree.mem_outgoing,
         ManyBody.HardCore.RootedTree.localSupport,
+        ManyBody.HardCore.RootedTree.self_mem_localSupport,
+        ManyBody.HardCore.RootedTree.child_mem_localSupport,
         ManyBody.HardCore.RootedTree.depthPauli,
         ManyBody.HardCore.RootedTree.siteField,
         ManyBody.HardCore.RootedTree.cancellingField,
@@ -1721,10 +1741,15 @@ matrix and its one-particle bound are not part of these statements.
     The fields sum to zero, so $\sum_v h_v=H_L$.
 \end{theorem}
 \begin{proof}\leanok
-    Each nonroot vertex occurs as the child endpoint of exactly one edge.
-    Reindex the sum of outgoing child fields as a sum over the nonroot
-    vertices to cancel the positive field contributions. The remaining
-    sum counts each edge square once, at its parent.
+    \uses{thm:hastings_tree_edge_fibers}
+    By Theorem~\ref{thm:hastings_tree_edge_fibers}, the child map bijects edges
+    onto nonroot vertices, so $\sum_v\sum_{c:p(c)=v}V_c=\sum_c V_c=\sum_{v\ne r}V_v$
+    and therefore
+    \[
+        \sum_v T_v=\sum_{v\ne r}V_v-\sum_c V_c=\sum_{v\ne r}V_v-\sum_{v\ne r}V_v=0.
+    \]
+    The remaining sum counts each edge square once, at its parent, giving
+    $\sum_v h_v=\sum_c d_c^\dagger d_c+\sum_v T_v=H_L$.
 \end{proof}
 
 \begin{theorem}[Hermiticity, support and norm of a local term]
@@ -1743,7 +1768,9 @@ matrix and its one-particle bound are not part of these statements.
     (the vertex and its children), with $\|h_v\|\le769$.
 \end{theorem}
 \begin{proof}\leanok
-    A vertex has at most $256$ outgoing edges. Their endpoint lowerings,
+    \uses{thm:hastings_tree_edge_fibers}
+    By Theorem~\ref{thm:hastings_tree_edge_fibers}, a vertex has at most $256$
+    outgoing edges. Their endpoint lowerings,
     and the placed Pauli fields, belong to the algebra of operators
     supported at the vertex and its children. Each Pauli field has norm
     at most one. Each edge square has norm at most $(1+1/128)^2<2$,
@@ -1771,7 +1798,7 @@ matrix and its one-particle bound are not part of these statements.
         ManyBody.HardCore.RootedTree.card_metricRangeBall_one_le}
     \leanok
     \uses{def:hastings_tree_graph_metric, def:hastings_tree_local_interaction,
-        def:hastings05_metric_interaction_graph}
+        def:hastings05_metric_interaction_graph, thm:hastings_tree_edge_fibers}
     The graph is a tree. Its closed radius-one ball at each vertex contains
     that vertex, its children, and its parent if it has one. There are at most
     $258$ sites in any such ball for branching number $256$.
@@ -1790,7 +1817,8 @@ matrix and its one-particle bound are not part of these statements.
     \label{def:hastings_tree_metric_interaction}
     \lean{ManyBody.HardCore.RootedTree.hastingsMetricInteraction}
     \leanok
-    \uses{def:hastings_tree_local_interaction, thm:hastings_tree_metric_balls}
+    \uses{def:hastings_tree_local_interaction, thm:hastings_tree_metric_balls,
+        thm:hastings_tree_local_term_bounds}
     Use the local terms $h_v$ with the closed graph-metric balls of radius
     $R=1$ as supports. Each ball contains the support of its term.
 \end{definition}
@@ -1841,7 +1869,7 @@ matrix and its one-particle bound are not part of these statements.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hastings_tree_ground_space, thm:hardcore_one_particle_ladder,
-        thm:hastings_tree_incidence_kernel}
+        thm:hastings_tree_incidence_kernel, thm:hastings_tree_mode_tail}
     The two columns are orthonormal and span the ground space.
     The relations $s_v|\mathrm{vac}\rangle=0$ and
     $s_v J\psi=\psi_v|\mathrm{vac}\rangle$ determine both columns of
@@ -1901,7 +1929,8 @@ matrix and its one-particle bound are not part of these statements.
         ManyBody.HardCore.RootedTree.localTermSpectralSpread_le_nonroot,
         ManyBody.HardCore.RootedTree.localTermSpectralSpread_max}
     \leanok
-    \uses{thm:hastings_tree_compressed_local_terms, lem:two_dim_spread_square}
+    \uses{thm:hastings_tree_compressed_local_terms, lem:two_dim_spread_square,
+        thm:hastings_tree_mode_tail, thm:hastings_tree_incidence_kernel}
     For each positive depth the root term attains the maximum spectral
     spread of the compressed local terms. Its spread is $4\psi_r\in[3,4]$.
 \end{theorem}
