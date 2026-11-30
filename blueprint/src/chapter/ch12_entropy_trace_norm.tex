@@ -1233,18 +1233,18 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.traceDistance_le_sandwich_reciprocal_sub,
         Matrix.traceDistance_le_sandwich_sqrt_ratio}
     \leanok
-    \uses{def:trace_distance}
+    \uses{def:trace_distance, def:density_matrices}
     Let $\rho,\sigma$ be density matrices with $m\sigma\le\rho\le M\sigma$.
-    Then $m\le1\le M$. If $m<M$, then
-    \[
-        \tfrac12\lVert\rho-\sigma\rVert_1\le\frac{(M-1)(1-m)}{M-m}.
-    \]
+    If $m<M$, then
+    \begin{align}
+        \delta(\rho,\sigma)\le\frac{(M-1)(1-m)}{M-m}.
+    \end{align}
     For $m\ge0$ one also has
-    \[
-        \tfrac12\lVert\rho-\sigma\rVert_1
+    \begin{align}
+        \delta(\rho,\sigma)
         \le\frac1{1+m}-\frac1{1+M},
-    \]
-    and for $m>0$ the trace distance is at most
+    \end{align}
+    and for $m>0$ $\delta(\rho,\sigma)$ is at most
     $(\sqrt M-\sqrt m)/(\sqrt M+\sqrt m)$.
     These are the finite-scale bounds of
     \cite[Equations~(8.70)--(8.74)]{Wolf2012Quantum},
@@ -1258,11 +1258,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     Taking traces in the order inequalities gives $m\le1\le M$;
     hence $A,B\ge0$. Since $A-B=(M-m)(\rho-\sigma)$, the projection
     $P$ onto the positive part of $\rho-\sigma$ gives
-    \[
-        (M-m)\tfrac12\lVert\rho-\sigma\rVert_1
+    \begin{align}
+        (M-m)\delta(\rho,\sigma)
         =\operatorname{tr}(PA)-\operatorname{tr}(PB)
         \le\operatorname{tr}A=(M-1)(1-m).
-    \]
+    \end{align}
     If $m=M$, both equal one and $\rho=\sigma$.
     For $m<M$ and $m\ge0$, the first comparison, after clearing
     positive denominators, is $(1-mM)^2\ge0$.
