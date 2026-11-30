@@ -1179,6 +1179,65 @@ Theorem~\ref{thm:trace_norm_abs}.
     kernel inclusion no positive $t$ can satisfy the inequality.
 \end{proof}
 
+\begin{definition}[Half-parameter quantum chi-squared divergence]
+    \label{def:matrix_chi_squared_half}
+    \lean{Matrix.PosSemidef.chiSquaredHalf}
+    \leanok
+    Let $A,B$ be density matrices, and let $K=B^{-1/2}_{\mathrm{supp}}$.
+    The half-parameter quantum chi-squared divergence is
+    \begin{align}
+        \chi^2_{1/2}(A\mid B)
+        &=
+        \begin{cases}
+            \operatorname{tr}[AKAK]-1, & \ker B\subseteq\ker A,\\
+            +\infty, & \text{otherwise}.
+        \end{cases}
+    \end{align}
+    The finite expression uses the support inverse in
+    \cite[Equation~(8.32)]{Wolf2012Quantum}.
+\end{definition}
+
+\begin{theorem}[Centered expression on the support]
+    \label{thm:chi_squared_half_centered}
+    \lean{Matrix.PosSemidef.trace_centered_supportInvSqrt,
+        Matrix.PosSemidef.chiSquaredHalf_toReal_eq_trace}
+    \leanok
+    \uses{def:matrix_chi_squared_half}
+    If $\ker B\subseteq\ker A$, the finite expression equals
+    \begin{align}
+        \operatorname{tr}[(A-B)K(A-B)K]
+        &=\operatorname{tr}[AKAK]-1\ge 0.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    Since $KBK=P_B$ is the support projection, $AP_B=A$ and $BP_B=B$.
+    Cyclicity of trace reduces the cross terms in the centered
+    expression to traces of $A$ and $B$, both equal to one.
+    For $Y=K^{1/2}(A-B)K^{1/2}$, cyclicity identifies the centered trace
+    with $\operatorname{tr}[Y^\ast Y]$, so the finite value is
+    nonnegative.
+\end{proof}
+
+\begin{corollary}[Upper projective scale bounds the chi-squared divergence]
+    \label{cor:chi_squared_half_upper_scale}
+    \lean{Matrix.PosSemidef.chiSquaredHalf_le_upperOrderScale_sub_one}
+    \leanok
+    \uses{def:matrix_chi_squared_half,def:matrix_upper_order_scale}
+    For density matrices $A,B$,
+    \begin{align}
+        \chi^2_{1/2}(A\mid B)\le \sup(A/B)-1
+    \end{align}
+    as an inequality in the extended nonnegative reals
+    \cite[Equation~(8.78)]{Wolf2012Quantum}.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:psd_projective_optimal_scales}
+    Without support inclusion both sides are infinite. Otherwise put
+    $W=KAK$ and $M=\lVert W\rVert_\infty=\sup(A/B)$. The trace pairing of
+    $A$ with $M I-W$ is nonnegative, so
+    $\operatorname{tr}[AW]\le M\operatorname{tr}[A]=M$.
+\end{proof}
+
 \section{Projective pinching}
 
 \begin{theorem}[Projective pinching inequality]
