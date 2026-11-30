@@ -5,10 +5,10 @@
 \input{command}
 \title{Teleportation and Long-Range Gates with Measurements: Rounds and Separations}
 \author{}
-\date{2026-11-21}
+\date{2026-11-30}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{What the source states}
 The paragraph ``Tree-RG circuit with measurements'' of~\cite{Malz2024Preparation}
@@ -20,7 +20,7 @@ measurement outcomes''. The source fixes no model of circuits with
 measurements and no restriction on the positions of the sites joined by a
 gate.
 
-\section{What is formalized}
+\section{Original formalized scope}
 \begin{enumerate}
     \item \emph{The model.} A measurement circuit has unitary gates, onsite
           unitaries and measurements in the computational basis, and its later
@@ -39,29 +39,109 @@ gate.
           registers is moved along chains of hops of any length in one round of
           depth $2$; for every outcome the round acts as $d^{-H}$ times the
           permutation of sites, $H$ the number of hops.
-    \item \emph{Long-range gates.} On the ring, two-site gates on pairwise
-          disjoint stretches $a,\dots,a+2L+1$, with the sites strictly inside
-          each stretch in $\ket0$, are applied by two rounds of total depth at
-          most $5$, whatever $L$. A gate joins the sites $a$ and $a+2L+1$, at odd
+    \item \emph{Core odd-separation layer.} On the ring of $N$ sites, two-site
+          gates on pairwise disjoint stretches $a,\dots,a+2L+1$, with the $2L$
+          interior sites in $\ket0$, are applied by two rounds of total depth at
+          most $5$, whatever $L$. A gate joins $a$ and $a+2L+1$ at odd
           separation. Gates on two registers of $s$ consecutive sites at the two
-          ends of such stretches are applied in depth at most $4s+K$, with $K$ the
-          gate count of the register gate on the open chain of $2s$ sites.
+          ends of such stretches are applied in depth at most $4s+K$, with $K$
+          the gate count of the register gate on the open chain of $2s$ sites.
 \end{enumerate}
 
 \section{The deviation}
-Gates at even separation, and gates on overlapping stretches, are not covered,
-whereas the cited paragraph speaks of spatially separated sites in general.
-The sites strictly inside a stretch must carry $\ket0$ before the gates. The
-restriction is a scope restriction: the statements proved are correct as
-stated, and the uses of the construction in the source need only odd
-separations on disjoint stretches.
+The core layer above covered only gates at odd separation $2L+1$ on pairwise
+disjoint stretches whose interior sites all carry $\ket0$, whereas the cited
+paragraph of~\cite{Malz2024Preparation} speaks of spatially separated sites in
+general.
 
-\section{Elimination plan}
-An even separation is reduced to an odd one by one swap of a neighbouring pair
-at either end, at an additional depth of $1$; overlapping stretches are
-scheduled in a bounded number of layers of disjoint stretches when every site
-lies in a bounded number of stretches. Both are compositions of the results
-above and need no change to the model.
+\section{Resolution}
+Both restrictions have been eliminated without changing the measurement-circuit
+model.
+
+\begin{enumerate}
+    \item \emph{Arbitrary separations (odd and even) on the ring of $N$ sites.}
+          Let $g_r=(a_r,s_r,u_r)$ ($r=1,\dots,n$) be two-site unitaries on pairs
+          $\{a_r,a_r+s_r\}$ at arbitrary separations $1\le s_r<N$, with stretches
+          $S_r=\{a_r,\dots,a_r+s_r\}$ and interiors
+          $I_r=\{a_r+1,\dots,a_r+s_r-1\}$. For each gate $g_r$, form an
+          odd-separation gate $g_r^{\mathrm{odd}}=(a_r^{\mathrm{odd}},s_r^{\mathrm{odd}},u_r)$
+          equal to $(a_r,s_r,u_r)$ when $s_r$ is odd and shifted to
+          $(a_r+1,s_r-1,u_r)$ when $s_r$ is even, with reduced interior
+          $I_r^{\mathrm{odd}}\subseteq I_r$. Let
+          $U_{\mathrm{odd}}=\prod_{r=1}^n (u_r)_{\{a_r^{\mathrm{odd}},a_r+s_r\}}$
+          be the product of the reduced gates, and let $P_\sigma$ be the
+          site-permutation operator of the involution
+          $\sigma=\prod_{r:\,s_r\text{ even}}(a_r\;\;a_r+1)$ (so
+          $P_\sigma^\dagger=P_\sigma$ and $P_\sigma^2=1$). When the stretches
+          $S_r$ are pairwise disjoint, $P_\sigma$ is a single unitary layer of
+          depth at most $1$ on the ring, fixes every $I_r^{\mathrm{odd}}$
+          pointwise, and conjugates $U_{\mathrm{odd}}$ (implemented in depth at
+          most $5$) to the original gate product:
+          \begin{align}
+              P_\sigma U_{\mathrm{odd}} P_\sigma
+              &= \prod_{r=1}^n \bigl(P_\sigma (u_r)_{\{a_r^{\mathrm{odd}},a_r+s_r\}} P_\sigma^\dagger\bigr)
+              \notag \\
+              &= \prod_{r=1}^n (u_r)_{\{a_r,a_r+s_r\}}.
+              \label{eq:mswc24_parity_conj}
+          \end{align}
+          Applying $P_\sigma$ before and after the odd-separation rounds yields a
+          measurement circuit of total depth at most $1+5+1=7$ (returning the
+          logical content of $a_r+1$ back to $a_r$ requires the second swap layer,
+          so the swap overhead is $2$ rather than $1$). Moreover, any sequence of
+          $m$ pairwise-disjoint-stretch layers $\mathcal L_1,\dots,\mathcal L_m$
+          in which no earlier layer's endpoints meet a later layer's interiors
+          (covering both nested tree-RG layers run outer-to-inner and
+          endpoint-sharing stretches) composes sequentially in depth at most $7m$.
+    \item \emph{Circular-arc scheduling.} For any finite list of ring arcs
+          $A_g=\{a_g,\dots,a_g+s_g\}$ such that every site $i$ lies in at most
+          $k$ arcs, splitting into the at most $k$ arcs containing $0$ (each as a
+          singleton layer) and the remaining non-wrapping arcs (greedily coloured
+          in non-increasing order of starting site into $k$ buckets) partitions
+          the list into $m\le 2k$ pairwise-disjoint layers, and $m\le k$ when no
+          arc contains $0$.
+    \item \emph{Arbitrarily overlapping, crossing, and nested stretches via
+          two ancillas per data site.} On a bare single-qudit-per-site ring, two
+          genuinely crossing stretches (such as $\{0,\dots,4\}$ and $\{2,\dots,6\}$)
+          cannot preserve the interior-$\ket0$ precondition for arbitrary unitaries
+          in either sequential order, because each gate acts on a site inside the
+          other gate's interior. Interleaving two $\ket0$ ancillas beside each
+          logical site on the ring of $3M$ sites---placing logical site
+          $j\in\mathbb{Z}/M\mathbb{Z}$ at physical data site $3j$ and ancillas at
+          $A=\{i\in\mathbb{Z}/3M\mathbb{Z}:i\not\equiv0\pmod3\}$---removes this
+          obstruction completely. For any list of two-site unitaries
+          $u_1,\dots,u_n$ joining logical sites $a_r$ and $a_r+s_r$
+          ($1\le s_r<M$), the forward bridged hops
+          $(c_{r,j},3a_r+3j+1,3a_r+3j+2)$ ($0\le j<s_r$, with $c_{r,0}=3a_r$ and
+          $c_{r,j}=3a_r+3j-1$ for $j\ge1$) use only ancilla sites in $A$ and skip
+          all intermediate data sites $3(a_r+1),\dots,3(a_r+s_r-1)$. When the
+          logical stretches $\{a_r,\dots,a_r+s_r\}$ are pairwise disjoint, let
+          $L_1,L_2$ be the Bell-pair and Bell-measurement gate products of the
+          forward chains, let $L_1',L_2'$ be those of the reversed backward
+          chains, let
+          $G_{\mathrm{loc}}=\prod_{r=1}^n (u_r)_{\{3a_r+3s_r-1,3(a_r+s_r)\}}$ be
+          the adjacent gate layer, and let $S$ be the depth-$1$ bridge-swap
+          involution ($S^2=1$) on the disjoint ring cells
+          $\{3a_r+3k+2,3a_r+3k+3\}$ ($0\le k<s_r-1$). Conjugation by $S$ moves
+          every non-adjacent factor of $L_2$ and $L_1'$ onto an adjacent ring
+          cell, realising the exact pre-measurement operators on the
+          nearest-neighbour ring:
+          \begin{align}
+              S(S L_2 S)S L_1 &= L_2 L_1,
+              \label{eq:mswc24_bridge_fwd} \\
+              L_2' S(S L_1' S)S G_{\mathrm{loc}} &= L_2' L_1' G_{\mathrm{loc}}.
+              \label{eq:mswc24_bridge_bwd}
+          \end{align}
+          Composing both rounds implements
+          $\prod_{r=1}^n (u_r)_{\{3a_r,3(a_r+s_r)\}}$ in depth at most $4+5=9$ on
+          all vectors with $\ket0$ on $A$, leaving all intermediate data states
+          unchanged and preserving $\ket0$ on $A$. Because every gate acts only on
+          data sites outside $A$, combining~\eqref{eq:mswc24_bridge_fwd}
+          and~\eqref{eq:mswc24_bridge_bwd} with the circular-arc schedule
+          implements any family of two-site gates on pairwise disjoint data-site
+          pairs with stretch multiplicity at most $k$ (allowing arbitrary
+          parities, crossings, nestings, and wrapping) in constant depth at most
+          $18k$, and at most $9k$ when no stretch wraps past $0$.
+\end{enumerate}
 
 \bibliographystyle{alpha}
 \bibliography{references}

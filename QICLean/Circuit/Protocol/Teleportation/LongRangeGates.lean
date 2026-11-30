@@ -28,12 +28,13 @@ backward chain. On the vectors with `|0⟩` at the `2L` sites strictly between `
 post-selected, and the depth does not depend on the distances `2L + 1` nor on the number of
 gates.
 
-**Scope restriction (odd separations, disjoint stretches):** a gate joins the sites `a` and
-`a + 2L + 1`, at odd separation, the stretches of the gates of a layer are pairwise disjoint, and
-the `2L` sites strictly between `a` and `a + 2L + 1` carry `|0⟩`; gates at even separation or on
-overlapping stretches are not covered, whereas the cited paragraph of arXiv:2307.01696 speaks of
-teleporting spatially separated sites in general. Documented in
-`docs/paper-gaps/mswc24_teleportation_scope.tex`.
+The odd-separation and disjoint-stretch restrictions of this core layer are lifted in
+`QICLean/Circuit/Protocol/Teleportation/GeneralLongRangeGates.lean` (arbitrary odd or even
+separations on `Geometry.ring N` in depth at most `7`, plus sequential composition of
+non-interfering layers and circular-arc scheduling) and in
+`QICLean/Circuit/Protocol/Teleportation/OverlappingLongRangeGates.lean` (arbitrarily overlapping,
+crossing, or nested bounded-multiplicity layers in constant depth with two ancillas per data site;
+see `docs/paper-gaps/mswc24_teleportation_scope.tex`).
 
 ## Main definitions
 
@@ -157,6 +158,67 @@ theorem sitePerm_flatMap_apply_of_notMem {ι : Type*} {l : List ι}
   obtain ⟨g, hg, hi'⟩ := mem_allSites_flatMap.mp hi'
   exact hi g hg (hD g hg hi')
 
+/-- For parallel forward and backward chains lying in pairwise disjoint sets `D g` whose
+individual permutations invert one another, the concatenated backward permutation inverts the
+concatenated forward permutation. -/
+theorem sitePerm_flatMap_there_eq_symm {ι : Type*} {gs : List ι} {D : ι → Finset S}
+    {there back : ι → List (TeleportHop Γ)}
+    (hthere : ∀ g ∈ gs, allSites (there g) ⊆ D g)
+    (hback : ∀ g ∈ gs, allSites (back g) ⊆ D g)
+    (hgs : gs.Pairwise fun g g' ↦ Disjoint (D g) (D g'))
+    (hinv : ∀ g ∈ gs, ∀ i, sitePerm (back g) (sitePerm (there g) i) = i) :
+    sitePerm (gs.flatMap there) = (sitePerm (gs.flatMap back)).symm := by
+  refine Equiv.ext fun i ↦ ?_
+  rw [Equiv.eq_symm_apply]
+  by_cases hi : ∃ g ∈ gs, i ∈ D g
+  · obtain ⟨g, hg, hi⟩ := hi
+    have hmem : sitePerm (there g) i ∈ D g :=
+      Equiv.Perm.apply_mem_of_forall_notMem (S := (D g : Set S))
+        (fun j hj ↦ sitePerm_apply_of_notMem fun hj' ↦ hj (hthere g hg hj')) hi
+    rw [sitePerm_flatMap_apply hthere hgs hg hi, sitePerm_flatMap_apply hback hgs hg hmem,
+      hinv g hg i]
+  · simp only [not_exists, not_and] at hi
+    rw [sitePerm_flatMap_apply_of_notMem hthere hi, sitePerm_flatMap_apply_of_notMem hback hi]
+
+/-- Conjugating a product of local two-site gates by the parallel backward and forward chain
+permutations moves every gate from `{near g, far g}` to `{a g, far g}`. -/
+theorem sitePermOp_flatMap_back_mul_localGates_mul_there {ι : Type*} [Fintype S] {d : ℕ}
+    {gs : List ι} {D : ι → Finset S} {there back : ι → List (TeleportHop Γ)}
+    {u : ι → Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ}
+    {a near far : ι → S}
+    (hne_near : ∀ g, near g ≠ far g) (hne_a : ∀ g, a g ≠ far g)
+    (hthere : ∀ g ∈ gs, allSites (there g) ⊆ D g)
+    (hback : ∀ g ∈ gs, allSites (back g) ⊆ D g)
+    (hgs : gs.Pairwise fun g g' ↦ Disjoint (D g) (D g'))
+    (hinv : ∀ g ∈ gs, ∀ i, sitePerm (back g) (sitePerm (there g) i) = i)
+    (hnear_mem : ∀ g ∈ gs, near g ∈ D g) (hfar_mem : ∀ g ∈ gs, far g ∈ D g)
+    (hback_near : ∀ g ∈ gs, sitePerm (back g) (near g) = a g)
+    (hback_far : ∀ g ∈ gs, sitePerm (back g) (far g) = far g) :
+    sitePermOp (α := Fin d) (sitePerm (gs.flatMap back)) *
+        (gs.map fun g ↦ placeAlong (Function.Embedding.embFinTwo (hne_near g)) (u g)).prod *
+        sitePermOp (α := Fin d) (sitePerm (gs.flatMap there)) =
+      (gs.map fun g ↦ placeAlong (Function.Embedding.embFinTwo (hne_a g)) (u g)).prod := by
+  set σ := sitePerm (gs.flatMap back)
+  have hPQ : sitePermOp (α := Fin d) σ * sitePermOp σ⁻¹ = 1 := by
+    rw [sitePermOp_mul, mul_inv_cancel, sitePermOp_one]
+  have hQP : sitePermOp (α := Fin d) σ⁻¹ * sitePermOp σ = 1 := by
+    rw [sitePermOp_mul, inv_mul_cancel, sitePermOp_one]
+  rw [sitePerm_flatMap_there_eq_symm hthere hback hgs hinv, show σ.symm = σ⁻¹ from rfl,
+    List.mul_prod_mul_of_mul_eq_one hQP hPQ, List.map_map]
+  refine congrArg List.prod (List.map_congr_left fun g hg ↦ ?_)
+  rw [Function.comp_apply, ← conjTranspose_sitePermOp, sitePermOp_mul_placeAlong_mul_conjTranspose]
+  have hσ_back : ∀ {i}, i ∈ D g → σ i = sitePerm (back g) i := fun hi ↦
+    sitePerm_flatMap_apply hback hgs hg hi
+  have hσ : ∀ t, ((Function.Embedding.embFinTwo (hne_near g)).trans (Equiv.toEmbedding σ)) t =
+      Function.Embedding.embFinTwo (hne_a g) t := by
+    intro t
+    fin_cases t
+    · change σ (near g) = a g
+      rw [hσ_back (hnear_mem g hg), hback_near g hg]
+    · change σ (far g) = far g
+      rw [hσ_back (hfar_mem g hg), hback_far g hg]
+  rw [Function.Embedding.ext hσ]
+
 end Parallel
 
 end TeleportHop
@@ -224,7 +286,8 @@ theorem a_ne_far : g.a ≠ g.far := by
   exact h
 
 omit [NeZero N] in
-private theorem map_embFinTwo {k k' : Fin N} (h : k ≠ k') :
+/-- The image of `Finset.univ` under `Function.Embedding.embFinTwo h` is `{k, k'}`. -/
+theorem map_embFinTwo {k k' : Fin N} (h : k ≠ k') :
     Finset.univ.map (Function.Embedding.embFinTwo h) = {k, k'} := by
   ext i
   simp only [Finset.mem_map, Finset.mem_univ, true_and, Fin.exists_fin_two,
@@ -415,20 +478,9 @@ omit [NeZero d] in
 include hgs in
 /-- The backward chains invert the forward chains. -/
 theorem sitePerm_there_eq_symm :
-    sitePerm (gs.flatMap there) = (sitePerm (gs.flatMap back)).symm := by
-  refine Equiv.ext fun i ↦ ?_
-  rw [Equiv.eq_symm_apply]
-  by_cases hi : ∃ g ∈ gs, i ∈ g.span
-  · obtain ⟨g, hg, hi⟩ := hi
-    have hmem : sitePerm g.there i ∈ g.span :=
-      Equiv.Perm.apply_mem_of_forall_notMem (S := (g.span : Set (Fin N)))
-        (fun j hj ↦ sitePerm_apply_of_notMem fun hj' ↦ hj (g.allSites_there_subset_span hj')) hi
-    rw [sitePerm_flatMap_apply (fun g _ ↦ g.allSites_there_subset_span) hgs hg hi,
-      sitePerm_flatMap_apply (fun g _ ↦ g.allSites_back_subset_span) hgs hg hmem,
-      sitePerm_back_sitePerm_there]
-  · simp only [not_exists, not_and] at hi
-    rw [sitePerm_flatMap_apply_of_notMem (fun g _ ↦ g.allSites_there_subset_span) hi,
-      sitePerm_flatMap_apply_of_notMem (fun g _ ↦ g.allSites_back_subset_span) hi]
+    sitePerm (gs.flatMap there) = (sitePerm (gs.flatMap back)).symm :=
+  sitePerm_flatMap_there_eq_symm (fun g _ ↦ g.allSites_there_subset_span)
+    (fun g _ ↦ g.allSites_back_subset_span) hgs (fun g _ ↦ g.sitePerm_back_sitePerm_there)
 
 omit [NeZero d] in
 include hgs in
@@ -436,28 +488,12 @@ include hgs in
 pairs, and the forward chains compose to the product of the long-range gates. -/
 theorem sitePermOp_back_mul_localGates_mul_sitePermOp_there :
     sitePermOp (sitePerm (gs.flatMap back)) * (gs.map localGate).prod *
-        sitePermOp (sitePerm (gs.flatMap there)) = (gs.map op).prod := by
-  set σ := sitePerm (gs.flatMap back)
-  have hPQ : sitePermOp (α := Fin d) σ * sitePermOp σ⁻¹ = 1 := by
-    rw [sitePermOp_mul, mul_inv_cancel, sitePermOp_one]
-  have hQP : sitePermOp (α := Fin d) σ⁻¹ * sitePermOp σ = 1 := by
-    rw [sitePermOp_mul, inv_mul_cancel, sitePermOp_one]
-  rw [sitePerm_there_eq_symm hgs, show σ.symm = σ⁻¹ from rfl,
-    List.mul_prod_mul_of_mul_eq_one hQP hPQ, List.map_map]
-  refine congrArg List.prod (List.map_congr_left fun g hg ↦ ?_)
-  rw [Function.comp_apply, localGate, ← conjTranspose_sitePermOp,
-    sitePermOp_mul_placeAlong_mul_conjTranspose, op]
-  have hback : ∀ {i}, i ∈ g.span → σ i = sitePerm g.back i := fun hi ↦
-    sitePerm_flatMap_apply (fun g _ ↦ g.allSites_back_subset_span) hgs hg hi
-  have hσ : ∀ t, ((Function.Embedding.embFinTwo g.near_ne_far).trans (Equiv.toEmbedding σ)) t =
-      Function.Embedding.embFinTwo g.a_ne_far t := by
-    intro t
-    fin_cases t
-    · change σ g.near = g.a
-      rw [hback (g.cell_near_subset_span (by rw [Geometry.ring_cell]; simp)), sitePerm_back_near]
-    · change σ g.far = g.far
-      rw [hback g.far_mem_span, sitePerm_back_far]
-  rw [Function.Embedding.ext hσ]
+        sitePermOp (sitePerm (gs.flatMap there)) = (gs.map op).prod :=
+  sitePermOp_flatMap_back_mul_localGates_mul_there (fun g ↦ g.near_ne_far) (fun g ↦ g.a_ne_far)
+    (fun g _ ↦ g.allSites_there_subset_span) (fun g _ ↦ g.allSites_back_subset_span) hgs
+    (fun g _ ↦ g.sitePerm_back_sitePerm_there)
+    (fun g _ ↦ g.cell_near_subset_span (by rw [Geometry.ring_cell]; simp))
+    (fun g _ ↦ g.far_mem_span) (fun g _ ↦ g.sitePerm_back_near) (fun g _ ↦ g.sitePerm_back_far)
 
 /-- The two teleportation rounds applying a layer of long-range gates: teleport the content of
 the site `a` of every gate along its forward chain to `a + 2L`; then apply the gates `u` to the
