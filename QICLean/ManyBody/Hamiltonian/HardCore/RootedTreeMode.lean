@@ -71,6 +71,7 @@ def mode (a : R) (v : Site b L) : R :=
 def incidence (a : R) (f : Site b L → R) (e : Edge b L) : R :=
   f (child e) - a * f (parent e)
 
+/-- The depth profile is `1` at the root. -/
 @[simp] theorem mode_root (a : R) : mode a (root : Site b L) = 1 := by
   simp [mode, root]
 
@@ -141,7 +142,7 @@ theorem sum_mode_sq (a : ℝ) :
   apply Finset.sum_congr rfl
   intro d _
   rw [nsmul_eq_mul, Nat.cast_pow, mul_pow, ← pow_mul, ← pow_mul]
-  rw [Nat.mul_comm]
+  rw [mul_comm d.val 2]
 
 /-- The total squared weight is at least the contribution from the root. -/
 theorem one_le_sum_mode_sq (a : ℝ) : 1 ≤ ∑ v : Site b L, mode a v ^ 2 := by
