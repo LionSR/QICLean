@@ -1264,7 +1264,7 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
     $s\mapsto e^{i\xi sB}e^{i\xi(1-s)A}$ to obtain the first-order Duhamel
     formula. Applying the first-order formula to $A\pm tH$ against $A$,
     cancelling the opposite linear terms, and applying the first-order formula
-    a second time to $U_\xi(A\pm tH;s\xi)-U_\xi(A;s\xi)$ inside the integrand
+    a second time to $U_{s\xi}(A\pm tH)-U_{s\xi}(A)$ inside the integrand
     yields the symmetric second-order Duhamel identity; continuity of
     parametric interval integrals on $[0,1]$ gives the limit as $t\to 0$.
 \end{proof}
@@ -1332,7 +1332,7 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
     \label{lem:hansen_duality_splitting}
     \lean{Matrix.dualOpMon, Matrix.IsOperatorMonotoneOn.dual,
         Matrix.IsOperatorMonotoneOn.continuousOn_Ioi_of_Ioi,
-        Matrix.opMon_Ici_of_Ioi_continuousOn,
+        Matrix.IsOperatorMonotoneOn.Ici_of_Ioi_continuousOn,
         Matrix.IsOperatorMonotoneOn.exists_dividedDiff_split}
     \leanok
     \uses{def:operator_convex_monotone}

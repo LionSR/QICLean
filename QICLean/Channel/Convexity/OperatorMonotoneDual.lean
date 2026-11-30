@@ -261,11 +261,6 @@ end ClosureProps
 
 section OperatorConcavity
 
-private theorem isHermitian_real_smul {n : Type*} {A : Matrix n n ℂ} (hA : A.IsHermitian)
-    (t : ℝ) : (t • A).IsHermitian := by
-  have : t • A = (t : ℂ) • A := by ext i j; simp [Complex.real_smul]
-  rw [this, IsHermitian, conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, hA.eq]
-
 /-- Every operator-monotone function on `[0, ∞)` is operator concave on `[0, ∞)`, i.e.,
 `x ↦ -h x` is operator convex on `[0, ∞)`. -/
 theorem IsOperatorMonotoneOn.isOperatorConvexOn_neg {h : ℝ → ℝ}
@@ -309,7 +304,7 @@ theorem IsOperatorMonotoneOn.isOperatorConvexOn_neg {h : ℝ → ℝ}
   simp only [T, X, Matrix.cons_val_zero, Matrix.cons_val_one, LinearMap.smul_apply,
     LinearMap.id_apply, hsmul_eq] at hj
   have hAB_herm : (t • A + (1 - t) • B).IsHermitian :=
-    (isHermitian_real_smul hA t).add (isHermitian_real_smul hB (1 - t))
+    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
   have hrew : ∀ (M : Matrix (Fin m) (Fin m) ℂ), M.IsHermitian →
       cfc h0 M = cfc h M + algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) (-h 0) := fun M hM ↦ by
     change cfc (fun x ↦ h x + (-h 0)) M = _
@@ -399,7 +394,7 @@ theorem IsOperatorMonotoneOn.isOperatorConvexOn_neg_Ioi {ε : ℝ} {h : ℝ → 
     have : x + c + (-ε + δ) = x := by dsimp [c]; ring
     rw [this]
   have hAB_herm : (t • A + (1 - t) • B).IsHermitian :=
-    (isHermitian_real_smul hA t).add (isHermitian_real_smul hB (1 - t))
+    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
   rwa [hrew (t • A + (1 - t) • B) hAB_herm, hrew A hA, hrew B hB] at happ
 
 end OperatorConcavity

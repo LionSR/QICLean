@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import QICLean.Analysis.Exponential.HermitianUnitaryPath
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Channel.Convexity.OperatorConvexJensen
 
 /-!
 # Duhamel identities for unitary matrix exponential paths
@@ -51,11 +51,6 @@ noncomputable def dividedDiff (g : ℝ → ℝ) (x y : ℝ) : ℝ :=
 section ExponentialPath
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
-
-private theorem isHermitian_add_ofReal_smul {n : Type*} {A H : Matrix n n ℂ}
-    (hA : A.IsHermitian) (hH : H.IsHermitian) (t : ℝ) : (A + (t : ℂ) • H).IsHermitian := by
-  rw [IsHermitian, conjTranspose_add, conjTranspose_smul, Complex.star_def,
-    Complex.conj_ofReal, hA.eq, hH.eq]
 
 /-- A Hermitian exponential path `exp (i t H)` has L2 operator norm at most `1`. -/
 theorem norm_hermitianUnitaryPath_le_one {H : Matrix n n ℂ} (hH : H.IsHermitian) (t : ℝ) :
@@ -455,9 +450,9 @@ theorem norm_duhamel_second_even_le {A H : Matrix n n ℂ} (hA : A.IsHermitian)
         hermitianUnitaryPath (A + (-t : ℂ) • H) ξ - 2 • hermitianUnitaryPath A ξ)‖ ≤
       ξ ^ 2 * ‖H‖ ^ 2 := by
   rw [duhamel_second_even A H t ξ ht, norm_smul]
-  have htp : (A + (t : ℂ) • H).IsHermitian := isHermitian_add_ofReal_smul hA hH t
-  have htm : (A + (-t : ℂ) • H).IsHermitian := by
-    simpa [Complex.ofReal_neg] using isHermitian_add_ofReal_smul hA hH (-t)
+  have htp : (A + (t : ℂ) • H).IsHermitian := hA.add (hH.smul (Complex.conj_ofReal t))
+  have htm : (A + (-t : ℂ) • H).IsHermitian :=
+    hA.add (hH.smul (IsSelfAdjoint.neg (Complex.conj_ofReal t)))
   have hbound : ∀ s ∈ Set.Ioc (0 : ℝ) 1,
       ‖(s : ℂ) • ((∫ u in (0 : ℝ)..1,
           (hermitianUnitaryPath (A + (t : ℂ) • H) (u * (s * ξ)) +

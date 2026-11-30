@@ -15,8 +15,8 @@ This file proves the smooth-approximation and extreme-point splitting steps in H
 Krein--Milman proof of Loewner's theorem:
 
 1. Extending operator monotonicity from `(0, ∞)` to `[0, ∞)` when the function is continuous on
-   `[0, ∞)` (`Matrix.opMon_Ici_of_Ioi_continuousOn`), and continuity on `(0, ∞)` of every
-   operator-monotone function on `(0, ∞)`.
+   `[0, ∞)` (`Matrix.IsOperatorMonotoneOn.Ici_of_Ioi_continuousOn`), and continuity on `(0, ∞)` of
+   every operator-monotone function on `(0, ∞)`.
 2. Smooth `C^∞` mollification of a normalized operator-monotone function on `[0, ∞)` continuous
    at `0`, preserving operator monotonicity on `(-ε, ∞)` and converging pointwise on `[0, ∞)`.
 3. Hansen's splitting lemma (`Matrix.IsOperatorMonotoneOn.exists_dividedDiff_split`): for
@@ -29,8 +29,8 @@ Krein--Milman proof of Loewner's theorem:
 
 * `Matrix.IsOperatorMonotoneOn.continuousOn_Ioi_of_Ioi`: every operator-monotone function on
   `(0, ∞)` is continuous on `(0, ∞)`.
-* `Matrix.opMon_Ici_of_Ioi_continuousOn`: continuous extension from `(0, ∞)` to `[0, ∞)` preserves
-  operator monotonicity.
+* `Matrix.IsOperatorMonotoneOn.Ici_of_Ioi_continuousOn`: continuous extension from `(0, ∞)` to
+  `[0, ∞)` preserves operator monotonicity.
 * `Matrix.IsOperatorMonotoneOn.exists_dividedDiff_split`: Hansen's extreme-point splitting lemma.
 
 ## References
@@ -71,7 +71,7 @@ theorem IsOperatorMonotoneOn.continuousOn_Ioi_of_Ioi {q : ℝ → ℝ}
 
 /-- If `q` is operator monotone on `(0, ∞)` and continuous on `[0, ∞)`, then `q` is operator
 monotone on `[0, ∞)`. -/
-theorem opMon_Ici_of_Ioi_continuousOn {q : ℝ → ℝ}
+theorem IsOperatorMonotoneOn.Ici_of_Ioi_continuousOn {q : ℝ → ℝ}
     (hq : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ)) q)
     (hcont : ContinuousOn q (Set.Ici (0 : ℝ))) :
     IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) q := by
@@ -299,23 +299,14 @@ end SmoothMollification
 
 section HansenSplitting
 
-private theorem isHermitian_real_smul' {n : Type*} {A : Matrix n n ℂ} (hA : A.IsHermitian)
-    (t : ℝ) : (t • A).IsHermitian := by
-  have : t • A = (t : ℂ) • A := by ext i j; simp [Complex.real_smul]
-  rw [this, IsHermitian, conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, hA.eq]
-
 private theorem isOperatorConvexOn_comp_add_const {I J : Set ℝ} {f : ℝ → ℝ} {c : ℝ}
     (hf : IsOperatorConvexOn J f) (hshift : ∀ x ∈ I, x + c ∈ J) :
     IsOperatorConvexOn I (fun x ↦ f (x + c)) := by
   intro m A B hA hB hspecA hspecB t ht
-  have hAc : (A + (c : ℂ) • 1).IsHermitian := by
-    rw [IsHermitian, conjTranspose_add, conjTranspose_smul, conjTranspose_one, Complex.star_def,
-      Complex.conj_ofReal, hA.eq]
-  have hBc : (B + (c : ℂ) • 1).IsHermitian := by
-    rw [IsHermitian, conjTranspose_add, conjTranspose_smul, conjTranspose_one, Complex.star_def,
-      Complex.conj_ofReal, hB.eq]
+  have hAc : (A + (c : ℂ) • 1).IsHermitian := hA.add (isHermitian_one.smul (Complex.conj_ofReal c))
+  have hBc : (B + (c : ℂ) • 1).IsHermitian := hB.add (isHermitian_one.smul (Complex.conj_ofReal c))
   have hAB_herm : (t • A + (1 - t) • B).IsHermitian :=
-    (isHermitian_real_smul' hA t).add (isHermitian_real_smul' hB (1 - t))
+    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
   have hcomb : t • (A + (c : ℂ) • 1) + (1 - t) • (B + (c : ℂ) • 1) =
       (t • A + (1 - t) • B) + (c : ℂ) • 1 := by
     ext i j; simp [Complex.real_smul]; ring
@@ -327,7 +318,7 @@ private theorem isOperatorConvexOn_add_const {I : Set ℝ} {f : ℝ → ℝ}
     (hf : IsOperatorConvexOn I f) (c : ℝ) : IsOperatorConvexOn I (fun x ↦ f x + c) := by
   intro m A B hA hB hspecA hspecB t ht
   have hAB_herm : (t • A + (1 - t) • B).IsHermitian :=
-    (isHermitian_real_smul' hA t).add (isHermitian_real_smul' hB (1 - t))
+    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
   have hrew : ∀ M : Matrix (Fin m) (Fin m) ℂ, M.IsHermitian →
       cfc (fun x ↦ f x + c) M = cfc f M + algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c := by
     intro M hM
@@ -545,10 +536,10 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
           filter_upwards [isOpen_Ioi.mem_nhds hupos] with v hv
           exact ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr hv))
         exact (hca.congr hev.symm).continuousWithinAt
+    have hqExt_mon_Ioi : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ)) qExt :=
+      hq_mon_Ioi.congr fun u hu ↦ by simp [qExt, not_le.mpr (show (0 : ℝ) < u from hu)]
     have hqExt_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) qExt :=
-      opMon_Ici_of_Ioi_continuousOn
-        (hq_mon_Ioi.congr fun u hu ↦ by simp [qExt, not_le.mpr (show (0 : ℝ) < u from hu)])
-        hqExt_cont
+      hqExt_mon_Ioi.Ici_of_Ioi_continuousOn hqExt_cont
     let r : ℝ → ℝ := fun u ↦ qExt u + (-L)
     have hr_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) r := hqExt_mon.add_const (-L)
     have hr0 : r 0 = 0 := by simp [r, qExt]

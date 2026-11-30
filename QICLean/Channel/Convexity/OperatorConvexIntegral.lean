@@ -92,22 +92,12 @@ private theorem abs_opConvexKernel_le {x s : ℝ} (hx : 0 ≤ x) (hs : 0 ≤ s) 
       mul_le_mul_of_nonneg_left habs hxpos.le
     nlinarith [sq_nonneg x]
 
-private theorem isHermitian_convex_comb {d : ℕ} {A B : Matrix (Fin d) (Fin d) ℂ}
-    (hA : A.IsHermitian) (hB : B.IsHermitian) (t : ℝ) :
-    (t • A + (1 - t) • B).IsHermitian := by
-  have h1 : (t • A).IsHermitian := by
-    have : t • A = (t : ℂ) • A := by ext i j; simp [Complex.real_smul]
-    rw [this, IsHermitian, conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, hA.eq]
-  have h2 : ((1 - t) • B).IsHermitian := by
-    have : (1 - t) • B = ((1 - t : ℝ) : ℂ) • B := by ext i j; simp [Complex.real_smul]
-    rw [this, IsHermitian, conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, hB.eq]
-  exact h1.add h2
-
 private theorem isOperatorConvexOn_const_mul {I : Set ℝ} {f : ℝ → ℝ} {c : ℝ}
     (hf : IsOperatorConvexOn I f) (hc : 0 ≤ c) :
     IsOperatorConvexOn I (fun x ↦ c * f x) := by
   intro d A B hA hB hspA hspB t ht
-  have hAB : (t • A + (1 - t) • B).IsHermitian := isHermitian_convex_comb hA hB t
+  have hAB : (t • A + (1 - t) • B).IsHermitian :=
+    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
   have hcfc : ∀ M : Matrix (Fin d) (Fin d) ℂ, M.IsHermitian →
       cfc (fun x ↦ c * f x) M = c • cfc f M := fun M hM ↦ by
     rw [hM.cfc_eq, hM.cfc_form, hM.cfc_eq, hM.cfc_form]
@@ -124,7 +114,8 @@ private theorem isOperatorConvexOn_add {I : Set ℝ} {f g : ℝ → ℝ}
     (hf : IsOperatorConvexOn I f) (hg : IsOperatorConvexOn I g) :
     IsOperatorConvexOn I (fun x ↦ f x + g x) := by
   intro d A B hA hB hspA hspB t ht
-  have hAB : (t • A + (1 - t) • B).IsHermitian := isHermitian_convex_comb hA hB t
+  have hAB : (t • A + (1 - t) • B).IsHermitian :=
+    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
   have hcfc : ∀ M : Matrix (Fin d) (Fin d) ℂ, M.IsHermitian →
       cfc (fun x ↦ f x + g x) M = cfc f M + cfc g M := fun M hM ↦ by
     rw [hM.cfc_eq, hM.cfc_form, hM.cfc_eq, hM.cfc_form, hM.cfc_eq, hM.cfc_form]
@@ -149,7 +140,8 @@ private theorem isOperatorConvexOn_add {I : Set ℝ} {f g : ℝ → ℝ}
 private theorem isOperatorConvexOn_affine (I : Set ℝ) (a b : ℝ) :
     IsOperatorConvexOn I (fun x ↦ a + b * x) := by
   intro d A B hA hB _ _ t _
-  have hAB : (t • A + (1 - t) • B).IsHermitian := isHermitian_convex_comb hA hB t
+  have hAB : (t • A + (1 - t) • B).IsHermitian :=
+    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
   have hcfc : ∀ M : Matrix (Fin d) (Fin d) ℂ, M.IsHermitian →
       cfc (fun x ↦ a + b * x) M = (a : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) + b • M := by
     intro M hM
@@ -184,7 +176,8 @@ private theorem isOperatorConvexOn_affine (I : Set ℝ) (a b : ℝ) :
 private theorem isOperatorConvexOn_sq (I : Set ℝ) :
     IsOperatorConvexOn I (fun x : ℝ ↦ x ^ 2) := by
   intro d A B hA hB _ _ t ht
-  have hAB : (t • A + (1 - t) • B).IsHermitian := isHermitian_convex_comb hA hB t
+  have hAB : (t • A + (1 - t) • B).IsHermitian :=
+    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
   have hcfc : ∀ M : Matrix (Fin d) (Fin d) ℂ, M.IsHermitian →
       cfc (fun x : ℝ ↦ x ^ 2) M = M * M := fun M hM ↦ by
     rw [hM.cfc_eq, hM.cfc_form]

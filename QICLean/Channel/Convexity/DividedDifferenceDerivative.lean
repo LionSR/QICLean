@@ -8,6 +8,7 @@ import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Normed.Group.Tannery
 import QICLean.Channel.Convexity.FourierDividedDiff
+import QICLean.Channel.Convexity.OperatorConvexJensen
 
 /-!
 # Loewner matrix positivity and Kraus's theorem
@@ -90,11 +91,6 @@ private theorem spectrum_subset_Icc_of_bounds {m : Type*} [Fintype m] [Decidable
   ⟨(algebraMap_le_iff_le_spectrum hA.isSelfAdjoint).mp ha x hx,
     (le_algebraMap_iff_spectrum_le hA.isSelfAdjoint).mp hb x hx⟩
 
-private theorem isHermitian_add_ofReal_smul' {m : Type*} {A H : Matrix m m ℂ}
-    (hA : A.IsHermitian) (hH : H.IsHermitian) (t : ℝ) : (A + (t : ℂ) • H).IsHermitian := by
-  rw [IsHermitian, conjTranspose_add, conjTranspose_smul, Complex.star_def,
-    Complex.conj_ofReal, hA.eq, hH.eq]
-
 private theorem ofReal_smul_eq_real_smul {m : Type*} (t : ℝ) (H : Matrix m m ℂ) :
     (t : ℂ) • H = t • H := by
   ext i j; simp [Complex.real_smul]
@@ -172,16 +168,16 @@ theorem isOperatorMonotoneOn_of_loewnerMatrix_posSemidef {I : Set ℝ} (hI_open 
       (fun k r ↦ (hasDerivAt_hermitianUnitaryPath_add_smul A H (k * ω) r).const_smul (c k))
       (fun k r ↦ ?_) ?_ t
     · rw [norm_smul]
-      have hbd := norm_duhamel_deriv_le (isHermitian_add_ofReal_smul' hA hH r) (H := H) (k * ω)
+      have hbd := norm_duhamel_deriv_le (hA.add (hH.smul (Complex.conj_ofReal r))) (H := H) (k * ω)
       rw [abs_mul, abs_of_pos hω] at hbd
       exact mul_le_mul_of_nonneg_left hbd (norm_nonneg (c k))
     · refine Summable.of_norm_bounded hc_norm fun k ↦ ?_
       rw [norm_smul]
       exact mul_le_of_le_one_right (norm_nonneg _)
-        (norm_hermitianUnitaryPath_le_one (isHermitian_add_ofReal_smul' hA hH 0) _)
+        (norm_hermitianUnitaryPath_le_one (hA.add (hH.smul (Complex.conj_ofReal 0))) _)
   have hCt_spec : ∀ t ∈ Set.Icc (0 : ℝ) 1, spectrum ℝ (C t) ⊆ Set.Icc a b := by
     intro t ht
-    have hCt_herm : (C t).IsHermitian := isHermitian_add_ofReal_smul' hA hH t
+    have hCt_herm : (C t).IsHermitian := hA.add (hH.smul (Complex.conj_ofReal t))
     have hlo : A ≤ C t := by
       rw [Matrix.le_iff]
       have : C t - A = t • H := by rw [← ofReal_smul_eq_real_smul]; simp [C]
@@ -196,13 +192,13 @@ theorem isOperatorMonotoneOn_of_loewnerMatrix_posSemidef {I : Set ℝ} (hI_open 
     exact spectrum_subset_Icc_of_bounds hCt_herm (hspecA_lo.trans hlo) (hhi.trans hspecB_hi)
   have hF_eq_cfc : ∀ t ∈ Set.Icc (0 : ℝ) 1, F t = cfc g (C t) := by
     intro t ht
-    have hCt_herm : (C t).IsHermitian := isHermitian_add_ofReal_smul' hA hH t
+    have hCt_herm : (C t).IsHermitian := hA.add (hH.smul (Complex.conj_ofReal t))
     refine (cfc_eq_tsum_hermitianUnitaryPath hCt_herm (Summable.of_norm hc_norm) fun i ↦ ?_).symm
     have hi := hCt_spec t ht (hCt_herm.eigenvalues_mem_spectrum_real i)
     exact hrep _ ⟨by linarith [hi.1], by linarith [hi.2]⟩
   have hF'_psd : ∀ t ∈ Set.Icc (0 : ℝ) 1, (F' t).PosSemidef := by
     intro t ht
-    have hCt_herm : (C t).IsHermitian := isHermitian_add_ofReal_smul' hA hH t
+    have hCt_herm : (C t).IsHermitian := hA.add (hH.smul (Complex.conj_ofReal t))
     let U : Matrix (Fin m) (Fin m) ℂ := (hCt_herm.eigenvectorUnitary : Matrix (Fin m) (Fin m) ℂ)
     let μ : Fin m → ℝ := hCt_herm.eigenvalues
     have hμ_mem : ∀ i, μ i ∈ Set.Icc a b := fun i ↦
@@ -464,7 +460,7 @@ theorem isOperatorMonotoneOn_div_of_isOperatorConvexOn {I : Set ℝ} (hI_open : 
   have hspec_pert : ∀ t : ℝ, |t| * ‖H‖ ≤ δ →
       spectrum ℝ (A + (t : ℂ) • H) ⊆ Set.Icc (a - δ) (b + δ) := by
     intro t ht
-    have hAt : (A + (t : ℂ) • H).IsHermitian := isHermitian_add_ofReal_smul' hA hH t
+    have hAt : (A + (t : ℂ) • H).IsHermitian := hA.add (hH.smul (Complex.conj_ofReal t))
     have hδ_le : algebraMap ℝ (Matrix (Option (Fin n)) (Option (Fin n)) ℂ) (|t| * ‖H‖) ≤
         algebraMap ℝ (Matrix (Option (Fin n)) (Option (Fin n)) ℂ) δ := by
       rw [Matrix.le_iff, Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, ← sub_smul]
@@ -506,9 +502,9 @@ theorem isOperatorMonotoneOn_div_of_isOperatorConvexOn {I : Set ℝ} (hI_open : 
     exact ⟨h1.le, h2⟩
   have hQ_psd : ∀ᶠ t : ℝ in 𝓝[≠] 0, (Q t).PosSemidef := by
     filter_upwards [hsmall] with t ⟨ht, _⟩
-    have htp : (A + (t : ℂ) • H).IsHermitian := isHermitian_add_ofReal_smul' hA hH t
-    have htm : (A + (-t : ℂ) • H).IsHermitian := by
-      simpa [Complex.ofReal_neg] using isHermitian_add_ofReal_smul' hA hH (-t)
+    have htp : (A + (t : ℂ) • H).IsHermitian := hA.add (hH.smul (Complex.conj_ofReal t))
+    have htm : (A + (-t : ℂ) • H).IsHermitian :=
+      hA.add (hH.smul (IsSelfAdjoint.neg (Complex.conj_ofReal t)))
     have hsp : spectrum ℝ (A + (t : ℂ) • H) ⊆ I :=
       (hspec_pert t ht).trans (fun x hx ↦ hpad ⟨by linarith [hx.1], by linarith [hx.2]⟩)
     have hsm : spectrum ℝ (A + (-t : ℂ) • H) ⊆ I := by
@@ -534,9 +530,9 @@ theorem isOperatorMonotoneOn_div_of_isOperatorConvexOn {I : Set ℝ} (hI_open : 
     exact hdiff_psd.smul (inv_nonneg.mpr (sq_nonneg t))
   have hQ_eq : ∀ᶠ t : ℝ in 𝓝[≠] 0, Q t = Qseries t := by
     filter_upwards [hsmall] with t ⟨ht, _⟩
-    have htp : (A + (t : ℂ) • H).IsHermitian := isHermitian_add_ofReal_smul' hA hH t
-    have htm : (A + (-t : ℂ) • H).IsHermitian := by
-      simpa [Complex.ofReal_neg] using isHermitian_add_ofReal_smul' hA hH (-t)
+    have htp : (A + (t : ℂ) • H).IsHermitian := hA.add (hH.smul (Complex.conj_ofReal t))
+    have htm : (A + (-t : ℂ) • H).IsHermitian :=
+      hA.add (hH.smul (IsSelfAdjoint.neg (Complex.conj_ofReal t)))
     have h1 := cfc_eq_tsum_hermitianUnitaryPath htp (Summable.of_norm hc_norm) fun o ↦ by
       have ho := hspec_pert t ht (htp.eigenvalues_mem_spectrum_real o)
       exact hrep _ ⟨by linarith [ho.1], by linarith [ho.2]⟩

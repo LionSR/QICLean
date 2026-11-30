@@ -566,7 +566,7 @@ private theorem extremePoints_loewnerSlice_subset :
         · exact (hh₂_Ioi.continuousOn_Ioi_of_Ioi.continuousAt
             (isOpen_Ioi.mem_nhds hxpos)).continuousWithinAt
       have hh₂_mem : h₂ ∈ loewnerSlice :=
-        ⟨opMon_Ici_of_Ioi_continuousOn hh₂_Ioi hh₂_cont, by simp [h₂],
+        ⟨hh₂_Ioi.Ici_of_Ioi_continuousOn hh₂_cont, by simp [h₂],
           by simp [h₂, show ¬((1 : ℝ) ≤ 0) by norm_num, hh1,
             div_self (sub_pos.mpr hc₀_lt).ne'],
           fun x hx ↦ by simp [h₂, hx.le]⟩

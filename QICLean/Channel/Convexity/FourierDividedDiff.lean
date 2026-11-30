@@ -97,6 +97,24 @@ private theorem fourierCoeffOn_iteratedDeriv_step {A B : ℝ} (hAB : A < B) {g :
     sub_self, mul_zero, zero_sub]
   ring
 
+private theorem summable_of_nonneg_of_le_ne_zero {f g : ℤ → ℝ}
+    (hf0 : ∀ n, 0 ≤ f n) (hg : Summable g) (hfg : ∀ n ≠ 0, f n ≤ g n) : Summable f := by
+  refine Summable.of_nonneg_of_le hf0 (fun n ↦ ?_)
+    (hg.add (summable_of_ne_finset_zero (s := {0}) (f := fun n : ℤ ↦ if n = 0 then f 0 - g 0 else 0)
+      (fun n hn ↦ by simp at hn; simp [hn])))
+  by_cases hn : n = 0
+  · subst hn; simp
+  · simp only [hn, ↓reduceIte, add_zero]; exact hfg n hn
+
+/-- `Summable (fun n ↦ ‖c n‖ * n ^ 2)` implies `Summable (fun n ↦ ‖c n‖)`. -/
+theorem summable_norm_of_summable_mul_sq {c : ℤ → ℂ}
+    (hc : Summable (fun n : ℤ ↦ ‖c n‖ * (n : ℝ) ^ 2)) : Summable (fun n : ℤ ↦ ‖c n‖) := by
+  refine summable_of_nonneg_of_le_ne_zero (fun _ ↦ norm_nonneg _) hc fun n hn ↦ ?_
+  have h1 : (1 : ℝ) ≤ (n : ℝ) ^ 2 := by
+    have : (1 : ℤ) ≤ n ^ 2 := by have := sq_pos_of_ne_zero hn; omega
+    exact_mod_cast this
+  nlinarith [norm_nonneg (c n)]
+
 /-- Every `C^4` function on an open set `I ⊆ ℝ` admits a Fourier series representation on any
 compact subinterval `[a, b] ⊆ I` whose coefficients satisfy `Summable (fun n ↦ ‖c n‖ * n ^ 2)`. -/
 theorem exists_fourier_rep_of_contDiffOn {I : Set ℝ} (hI : IsOpen I) {f : ℝ → ℝ}
@@ -208,29 +226,8 @@ theorem exists_fourier_rep_of_contDiffOn {I : Set ℝ} (hI : IsOpen I) {f : ℝ 
   have hsumm2 : Summable (fun n : ℤ ↦ ‖c n‖ * (n : ℝ) ^ 2) := by
     have hdom : Summable (fun n : ℤ ↦ ((T / (2 * π)) ^ 4 * M) * (1 / (n : ℝ) ^ 2)) :=
       (Real.summable_one_div_int_pow.mpr (by norm_num : 1 < 2)).mul_left _
-    refine Summable.of_nonneg_of_le (fun n ↦ by positivity) (fun n ↦ ?_)
-      (hdom.add (summable_of_ne_finset_zero (s := {0}) (f := fun n : ℤ ↦
-        if n = 0 then ‖c 0‖ * (0 : ℝ) ^ 2 else 0) (fun n hn ↦ by simp at hn; simp [hn])))
-    by_cases hn : n = 0
-    · subst hn; simp
-    · simp only [hn, ↓reduceIte, add_zero]
-      exact hdecay n hn
-  have hsumm_c : Summable c := by
-    refine Summable.of_norm_bounded (g := fun n : ℤ ↦ ‖c n‖ * (n : ℝ) ^ 2 +
-        if n = 0 then ‖c 0‖ else 0)
-      (hsumm2.add (summable_of_ne_finset_zero (s := {0})
-        (f := fun n : ℤ ↦ if n = 0 then ‖c 0‖ else 0)
-        (fun n hn ↦ by simp at hn; simp [hn])))
-      fun n ↦ ?_
-    by_cases hn : n = 0
-    · subst hn; simp
-    · simp only [hn, ↓reduceIte, add_zero]
-      have h1 : (1 : ℝ) ≤ (n : ℝ) ^ 2 := by
-        have h1' : (1 : ℤ) ≤ n ^ 2 := by
-          have : 0 < n ^ 2 := sq_pos_of_ne_zero hn
-          omega
-        exact_mod_cast h1'
-      nlinarith [norm_nonneg (c n)]
+    exact summable_of_nonneg_of_le_ne_zero (fun n ↦ by positivity) hdom hdecay
+  have hsumm_c : Summable c := (summable_norm_of_summable_mul_sq hsumm2).of_norm
   refine ⟨ω, c, hω, hsumm2, fun x hx ↦ ?_⟩
   have hgAB : g A = g (A + T) := by
     rw [show A + T = B by dsimp [T]; ring]
@@ -265,20 +262,6 @@ theorem exists_fourier_rep_of_contDiffOn {I : Set ℝ} (hI : IsOpen I) {f : ℝ 
   rw [hcoeff n, smul_eq_mul, fourier_coe_apply]
   congr 2
   dsimp [ω]; push_cast; ring
-
-/-- `Summable (fun n ↦ ‖c n‖ * n ^ 2)` implies `Summable (fun n ↦ ‖c n‖)`. -/
-theorem summable_norm_of_summable_mul_sq {c : ℤ → ℂ}
-    (hc : Summable (fun n : ℤ ↦ ‖c n‖ * (n : ℝ) ^ 2)) : Summable (fun n : ℤ ↦ ‖c n‖) := by
-  refine Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun n ↦ ?_)
-    (hc.add (summable_of_ne_finset_zero (s := {0}) (f := fun n : ℤ ↦ if n = 0 then ‖c 0‖ else 0)
-      (fun n hn ↦ by simp at hn; simp [hn])))
-  by_cases hn : n = 0
-  · subst hn; simp
-  · simp only [hn, ↓reduceIte, add_zero]
-    have h1 : (1 : ℝ) ≤ (n : ℝ) ^ 2 := by
-      have : (1 : ℤ) ≤ n ^ 2 := by have := sq_pos_of_ne_zero hn; omega
-      exact_mod_cast this
-    nlinarith [norm_nonneg (c n)]
 
 /-- `Summable (fun n ↦ ‖c n‖ * n ^ 2)` implies `Summable (fun n ↦ ‖c n‖ * |n|)`. -/
 theorem summable_norm_mul_abs_of_summable_mul_sq {c : ℤ → ℂ}
