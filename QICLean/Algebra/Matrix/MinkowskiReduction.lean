@@ -10,13 +10,12 @@ import QICLean.Algebra.Matrix.MinkowskiCanonicalPair
 
 These are algebraic implications used in the proof of VDDM Theorem 3,
 arXiv:quant-ph/0011111v1. The input canonical pair, metric normalization, and square root
-are explicit hypotheses. No canonical-pair existence or inertia classification is asserted.
-The exact GLR Theorem 5.3 source gate remains open; see
-`docs/paper-gaps/qiclean_minkowski_canonical_pair_dependency.tex`.
-
-The Gram factor recovery below assumes an invertible square factor. It does not supply the
-Witt extension needed for singular factors, nor properness or time orientation.
--/
+are explicit hypotheses here; the unconditional four-dimensional canonical-pair existence
+theorem and future-cone Gram normal form are proved in
+`QICLean.Algebra.Matrix.MinkowskiCanonicalPairExistence` and
+`QICLean.Algebra.Matrix.MinkowskiConeExclusion`, and the full two-sided Lorentz SVD
+(including singular and non-diagonal normal forms with properness and time orientation)
+is proved in `QICLean.Channel.LorentzNormalForm.LorentzSVD`. -/
 
 namespace Matrix
 
@@ -96,9 +95,9 @@ theorem reverse_transpose_canonical_pair {C H J P S W : Matrix n n ℝ}
         _ = P := hP)
 
 /-- An invertible square Gram factor determines a right isometry explicitly.
-**Scope restriction (VDDM Theorem 3):** this is the invertible-factor case only; the
-singular nondegenerate-row-space extension remains open, as recorded in
-`docs/paper-gaps/qiclean_minkowski_canonical_pair_dependency.tex`. -/
+For singular and non-diagonal four-dimensional Gram matrices, see
+`Wolf.exists_lorentz_transfer_normal_form_of_isChannel` in
+`QICLean.Channel.LorentzNormalForm.LorentzSVD`. -/
 theorem exists_right_isometry_of_gram_eq_of_isUnit {A B H : Matrix n n ℝ}
     (hB : IsUnit B) (hGram : A * H * A.transpose = B * H * B.transpose) :
     ∃ L : Matrix n n ℝ, L.transpose * H * L = H ∧ A = B * L.transpose := by
@@ -177,11 +176,10 @@ theorem gram_eq_of_normalized_similarity {H R D Y sigma : Matrix n n ℝ}
         _ = _ := by simp only [mul_assoc]
 
 /-- Conditional decomposition from a given canonical pair, metric normalization and invertible
-square root. Both factors preserve the involutory metric. No sign, time orientation, positivity,
-block classification or existence of the input data is asserted.
-
-**Scope restriction (VDDM Theorem 3):** the invertible-square-root hypothesis excludes singular
-normal forms. See `docs/paper-gaps/qiclean_minkowski_canonical_pair_dependency.tex`. -/
+square root. Both factors preserve the involutory metric. For the unconditional four-dimensional
+canonical-pair existence, cone exclusion, and Lorentz SVD covering singular normal forms, see
+`Matrix.exists_minkowskiCanonicalPair`, `Matrix.exists_lorentz_gram_normal_form_of_cone_nonneg`,
+and `Wolf.exists_lorentz_transfer_normal_form_of_isChannel`. -/
 theorem exists_decomposition_of_canonical_pair_of_isUnit
     {H R J N X O sigma : Matrix n n ℝ}
     (hH : H * H = 1) (hX : IsUnit X)

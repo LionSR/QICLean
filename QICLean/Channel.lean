@@ -36,8 +36,11 @@ import QICLean.Channel.LorentzNormalForm.Basic
 import QICLean.Channel.LorentzNormalForm.CanonicalQubitChannels
 import QICLean.Channel.LorentzNormalForm.Infimum
 import QICLean.Channel.LorentzNormalForm.InvertibleFilter
+import QICLean.Channel.LorentzNormalForm.LorentzFrame
+import QICLean.Channel.LorentzNormalForm.LorentzSVD
 import QICLean.Channel.LorentzNormalForm.NormalForm
 import QICLean.Channel.LorentzNormalForm.PauliBlockTruncation
+import QICLean.Channel.LorentzNormalForm.QubitClassification
 import QICLean.Channel.LorentzNormalForm.QubitNormalForm
 import QICLean.Channel.LorentzNormalForm.SpinorAction
 import QICLean.Channel.LorentzNormalForm.SpinorCover

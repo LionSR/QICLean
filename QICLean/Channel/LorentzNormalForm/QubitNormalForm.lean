@@ -11,9 +11,11 @@ import QICLean.Channel.Basic
 This module collects the Pauli-basis definitions and the three canonical-form
 predicates for qubit channels of Wolf Proposition 2.11
 (`Notes/WolfNoteTexSource/ch02_representations.tex`, Section 2.4): the
-diagonal, non-diagonal, and singular Lorentz normal forms.  The existence
-result is pending; see
-`docs/paper-gaps/wolf_prop2_11_lorentz_scalar_filtering_gap.tex`.
+diagonal, non-diagonal, and singular Lorentz normal forms.  The full
+classification theorem is proved in
+`QICLean.Channel.LorentzNormalForm.QubitClassification`
+(`Wolf.exists_lorentzNormalForm_qubit` and
+`Wolf.exists_lorentzNormalForm_qubit_canonical`).
 
 ## Main definitions
 
@@ -95,8 +97,9 @@ form** (Wolf Proposition 2.11, case 1) if its Pauli-basis transfer matrix is dia
 `T'(1) = 1` (unital) and all off-diagonal entries of `T̂` vanish
 (i.e., `v = 0` and `Δ = diag(λ₁, λ₂, λ₃)`).
 
-Furthermore, the singular values satisfy the complete-positivity condition
-`λ₁ + λ₂ ≤ 1 + λ₃` (not checked here; future refinement). -/
+For the explicit Bell-diagonal weight inequalities and Choi/Kraus rank formula,
+see `Wolf.exists_lorentzNormalForm_qubit_canonical` in
+`QICLean.Channel.LorentzNormalForm.QubitClassification`. -/
 def IsLorentzDiagonal
     (T' : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ) : Prop :=
   IsChannel T' ∧ T' 1 = (1 : Matrix (Fin 2) (Fin 2) ℂ) ∧
@@ -131,28 +134,15 @@ def IsLorentzSingular
     pauliTransferEntry T' 3 0 = 1 ∧
     ∀ (i j : Fin 4), (i, j) ≠ (0, 0) ∧ (i, j) ≠ (3, 0) → pauliTransferEntry T' i j = 0
 
-/- **Pending: Lorentz normal form for qubit channels (Wolf Proposition 2.11).**
+/-! ### Existence and classification (Wolf Proposition 2.11)
 
-Wolf's theorem says that every qubit channel can be brought to one of the three
-Lorentz normal forms above by invertible completely positive maps of Kraus rank
-one. These filtering maps come from general invertible matrices and therefore
-include scalar freedom; they are not, in general, `SLFiltering`s with determinant
-one.
-
-A former declaration in this file incorrectly restricted both filters to
-`SLFiltering 2` while also requiring the filtered map to remain a normalized
-channel. That statement is false: determinant-one filters cannot supply the
-scalar normalization required for all channels, so the declaration was removed.
-The correctly formulated theorem remains to be formalized. Its proof will need:
-- The compactness and minimization results above, with the required normalization;
-- The Lorentz group classification of the filtering orbits;
-- The complete-positivity condition `λ₁ + λ₂ ≤ 1 + λ₃`.
-
-The general filtering type, its exact Kraus-rank-one property, and its
-scalar/determinant-one decomposition are provided by
-`Wolf.InvertibleFilter` in `LorentzNormalForm.InvertibleFilter`.
-
-See Wolf Section 2.4 for the complete proof. -/
+The existence theorem bringing every qubit channel into one of the three
+canonical forms above via general invertible Kraus-rank-one filters
+`Wolf.InvertibleFilter 2` (which include the scalar normalization absent from
+`SLFiltering 2`) is proved in
+`QICLean.Channel.LorentzNormalForm.QubitClassification` as
+`Wolf.exists_lorentzNormalForm_qubit` and
+`Wolf.exists_lorentzNormalForm_qubit_canonical`. -/
 
 end LorentzNormalFormQubit
 

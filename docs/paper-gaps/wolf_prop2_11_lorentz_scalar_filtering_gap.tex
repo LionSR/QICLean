@@ -13,7 +13,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{open-gap}{open}
+\gapnote{open-gap}{resolved}
 
 \section{The assertion}
 
@@ -324,9 +324,12 @@ A source-faithful proof requires the following steps.
     The two-filter scalar identity is
     \leanid{Wolf.InvertibleFilter.filteredMap_eq_normSq_smul}.
 
-    \item Apply the minimization argument of Propositions~2.8 and~2.9 in
-    Ref.~\cite{Wolf2012Quantum} to the full-Kraus-rank case while retaining
-    the proportionality constants of both marginals.
+    \item[$\checkmark$] Future-cone positivity of the Pauli-transfer Minkowski
+    Gram matrix $\widehat T M \widehat T^{\mathsf T}$ for positive qubit maps
+    is proved directly in
+    \doclink{QICLean/Channel/LorentzNormalForm/LorentzFrame.lean}
+    (\leanid{Wolf.pauliTransferMatrixReal_gram_cone_nonneg}), avoiding any
+    detour through determinant-one minimization or partial-transpose signs.
 
     \item[$\checkmark$] The Hermitian congruence
     \begin{align}
@@ -348,24 +351,37 @@ A source-faithful proof requires the following steps.
     cover without extrapolating from the $\operatorname{SU}(2)$ rotation
     case.
 
-    \item Classify the diagonal, non-diagonal, and singular Lorentz orbits
-    using the source decomposition and its signed canonical-pair data.
+    \item[$\checkmark$] The four-dimensional Minkowski canonical-pair theorem
+    (\leanid{Matrix.exists_minkowskiCanonicalPair}) and cone-positivity
+    exclusion (\leanid{Matrix.exists_lorentz_gram_normal_form_of_cone_nonneg})
+    reduce $\widehat T$ via two-sided $\operatorname{SO}^{+}(1,3)$ action and
+    a positive scalar factor $s^{-1}$ into the diagonal, non-diagonal
+    $(2/3,1/3)$, or singular $(1,0)$ transfer matrix
+    (\leanid{Wolf.exists_lorentz_transfer_normal_form_of_isChannel} in
+    \doclink{QICLean/Channel/LorentzNormalForm/LorentzSVD.lean}).
 
-    \item Choose scalar factors that make each canonical representative trace
-    preserving, and derive the parameter bounds from the positive two-qubit
-    normal forms. Once the Bell-diagonal eigenvalues are nonnegative and
-    $x\in[0,1]$ is supplied, the exact Kraus constructions, complete
-    positivity, transfer data, and rank calculations are already formalized.
+    \item[$\checkmark$] Lifting $(L_1,L_2,s)$ to general invertible
+    Kraus-rank-one filters $\Phi_1,\Phi_2\in\text{\leanid{Wolf.InvertibleFilter}}\;2$
+    yields a completely positive, trace-preserving canonical channel whose
+    Choi matrix enforces the Bell-diagonal weight inequalities in the diagonal
+    case and $\alpha=\beta$, $|\alpha|\le 1/\sqrt{3}$ (hence $x\in[0,1]$
+    after a $z$-axis $\pi$-rotation when $\alpha<0$) in the non-diagonal case.
 
-    \item Prove the three-case existence theorem with general invertible
-    filters and connect it to the existing canonical-form predicates.
+    \item[$\checkmark$] The full classification into the three canonical
+    representatives with exact complete-positivity bounds and Choi/Kraus ranks
+    (\leanid{Wolf.exists_lorentzNormalForm_qubit_canonical}) and the
+    three-predicate statement matching Proposition~2.11 of
+    Ref.~\cite{Wolf2012Quantum} (\leanid{Wolf.exists_lorentzNormalForm_qubit})
+    are formalized in
+    \doclink{QICLean/Channel/LorentzNormalForm/QubitClassification.lean}.
 \end{enumerate}
 
-The discrepancy remains open. The canonical predicates, exact representatives
-and ranks, square full-Kraus-rank minimization theorem, determinant-one
-Lorentz action, and full spinor cover are available. The scalar-normalized
-Lorentz-orbit classification and the necessity of the parameter range in
-Proposition~2.11 of Ref.~\cite{Wolf2012Quantum} have not been formalized.
+The gap is now resolved. Every qubit quantum channel admits general invertible
+Kraus-rank-one filters $\Phi_1,\Phi_2$ bringing it to one of the three
+canonical Lorentz normal forms of Proposition~2.11 of
+Ref.~\cite{Wolf2012Quantum} and Theorem~8 of
+Ref.~\cite{VerstraeteVerschelde2002QuantumChannels}, with all parameter ranges
+and Choi/Kraus ranks proved without extra hypotheses.
 
 \bibliographystyle{alpha}
 \bibliography{references}
