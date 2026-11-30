@@ -1809,3 +1809,68 @@ matrix and its one-particle bound are not part of these statements.
     $d(v,w)\le\ell-R=0$, hence it is just $h_v$. Self-filtering gives
     $\widetilde{h_v}=h_v$, so $M_v=h_v$.
 \end{proof}
+
+\begin{definition}[Ground-space coordinates for the Hastings tree]
+    \label{def:hastings_tree_compression}
+    \lean{ManyBody.HardCore.RootedTree.groundColumns,
+        ManyBody.HardCore.RootedTree.compressGround}
+    \leanok
+    \uses{def:hastings_tree_ground_vectors}
+    Let $B$ have columns $|\mathrm{vac}\rangle$ and $J\psi$. The compression
+    of an operator $W$ in these coordinates is $B^\dagger W B$.
+\end{definition}
+
+\begin{theorem}[Exact ground-space coordinates and compressed fields]
+    \label{thm:hastings_tree_compressed_fields}
+    \lean{ManyBody.HardCore.RootedTree.groundColumns_isometry,
+        ManyBody.HardCore.RootedTree.range_groundColumns,
+        ManyBody.HardCore.RootedTree.hastingsComplexMode_child,
+        ManyBody.HardCore.RootedTree.compressGround_lowering,
+        ManyBody.HardCore.RootedTree.edgeLowering_mul_groundColumns,
+        ManyBody.HardCore.RootedTree.compressGround_edgeSquare,
+        ManyBody.HardCore.RootedTree.compressGround_siteField}
+    \leanok
+    \uses{def:hastings_tree_compression, def:hastings_tree_hamiltonian,
+        def:hastings_tree_local_interaction}
+    The matrix $B$ is an isometry onto the ground space. For a site $v$ of
+    depth $j$, one has $B^\dagger s_v B=\psi_v |0\rangle\langle 1|$.
+    Every edge lowering $d_c$ annihilates $B$, and
+    $B^\dagger V_v B=\psi_v\sigma_j$, where $\sigma_j$ alternates between
+    Pauli $X$ and Pauli $Y$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:hastings_tree_ground_space, thm:hardcore_one_particle_ladder,
+        thm:hastings_tree_incidence_kernel}
+    The two columns are orthonormal and span the ground space.
+    The relations $s_v|\mathrm{vac}\rangle=0$ and
+    $s_v J\psi=\psi_v|\mathrm{vac}\rangle$ determine both columns of
+    $s_v B$. For an edge, $\psi_c-\psi_{p(c)}/128=0$, hence $d_cB=0$
+    and $B^\dagger d_c^\dagger d_cB=0$. Use $X=s+s^\dagger$ and
+    $Y=i(s^\dagger-s)$ and the reality of $\psi_v$ for the field.
+\end{proof}
+
+\begin{theorem}[Compressed terms at the root, internal vertices, and leaves]
+    \label{thm:hastings_tree_compressed_local_terms}
+    \lean{ManyBody.HardCore.RootedTree.card_outgoing_of_lt,
+        ManyBody.HardCore.RootedTree.outgoing_eq_empty_of_depth_eq,
+        ManyBody.HardCore.RootedTree.compressGround_localTerm,
+        ManyBody.HardCore.RootedTree.compressGround_localTerm_root,
+        ManyBody.HardCore.RootedTree.compressGround_localTerm_internal,
+        ManyBody.HardCore.RootedTree.compressGround_localTerm_leaf}
+    \leanok
+    \uses{def:hastings_tree_compression, def:hastings_tree_local_interaction}
+    For positive tree depth $L$, the compressed terms are
+    \[
+        B^\dagger h_r B=-2\psi_r\sigma_1,\qquad
+        B^\dagger h_v B=\psi_v(\sigma_j-2\sigma_{j+1})\ (0<j<L),
+        \qquad B^\dagger h_v B=\psi_v\sigma_L\ (j=L).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:hastings_tree_compressed_fields, thm:hastings_tree_edge_fibers}
+    An internal vertex has exactly $256$ children, one for each appended
+    letter. They all have amplitude $\psi_v/128$ and depth $j+1$, so
+    their compressed fields sum to $2\psi_v\sigma_{j+1}$.
+    The parent field is omitted at the root and the sum of child fields
+    is empty at a leaf. The edge squares contribute zero in all cases.
+\end{proof}
