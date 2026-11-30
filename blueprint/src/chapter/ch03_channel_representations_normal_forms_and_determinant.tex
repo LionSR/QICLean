@@ -1403,9 +1403,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \leanok
     \uses{thm:pauli_minkowski_determinant, def:spinor_action_minkowski}
     For every positive qubit linear map $T:\MN{2}\to\MN{2}$, its real Pauli
-    transfer matrix $\widehat T$ maps $\mathcal C_+$ into $\mathcal C_+$,
-    its transpose $\widehat T^{\mathsf T}$ preserves $\mathcal C_+$, and the
-    Minkowski Gram matrix $\widehat T M \widehat T^{\mathsf T}$ satisfies
+    transfer matrix $\widehat T$ satisfies $\langle x,\widehat T y\rangle\ge 0$
+    for all $x,y\in\mathcal C_+$, its transpose $\widehat T^{\mathsf T}$
+    preserves $\mathcal C_+$, and the Minkowski Gram matrix
+    $\widehat T M \widehat T^{\mathsf T}$ satisfies
     $v^{\mathsf T}(\widehat T M \widehat T^{\mathsf T})v\ge 0$ for all
     $v\in\mathcal C_+$. Given any unit future timelike vector $u_0$ and three
     pairwise $M$-orthogonal vectors $v_1,v_2,v_3\in u_0^{\perp_M}$ with
