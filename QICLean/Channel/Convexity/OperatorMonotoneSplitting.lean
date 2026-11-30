@@ -320,8 +320,8 @@ private theorem isOperatorConvexOn_comp_add_const {I J : Set ℝ} {f : ℝ → �
       (t • A + (1 - t) • B) + (c : ℂ) • 1 := by
     ext i j; simp [Complex.real_smul]; ring
   rw [cfc_comp_add_const hAB_herm, cfc_comp_add_const hA, cfc_comp_add_const hB, ← hcomb]
-  exact hf m _ _ hAc hBc (spectrum_add_smul_one_subset hA hspecA hshift)
-    (spectrum_add_smul_one_subset hB hspecB hshift) t ht
+  exact hf m _ _ hAc hBc (spectrum_add_smul_one_subset hspecA hshift)
+    (spectrum_add_smul_one_subset hspecB hshift) t ht
 
 private theorem isOperatorConvexOn_add_const {I : Set ℝ} {f : ℝ → ℝ}
     (hf : IsOperatorConvexOn I f) (c : ℝ) : IsOperatorConvexOn I (fun x ↦ f x + c) := by

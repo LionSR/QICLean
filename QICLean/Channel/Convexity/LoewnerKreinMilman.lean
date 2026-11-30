@@ -61,7 +61,7 @@ private theorem posDef_add_const_smul_one {d : ℕ} {M : Matrix (Fin d) (Fin d) 
   intro i
   have hmem : hH.eigenvalues i ∈ spectrum ℝ (M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ)) :=
     hH.eigenvalues_mem_spectrum_real i
-  have hspec := spectrum_add_smul_one_subset hM (I := spectrum ℝ M) Set.Subset.rfl
+  have hspec := spectrum_add_smul_one_subset (A := M) (I := spectrum ℝ M) Set.Subset.rfl
     (J := {y : ℝ | 0 < y}) (fun x hx ↦ hpos x hx)
   exact hspec hmem
 

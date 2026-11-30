@@ -1251,8 +1251,8 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
               explicit double-integral Duhamel representation whose limit as
               $t\to 0$ is
               \begin{align}
-                  -2\xi^2\int_0^1\int_0^{1-s}
-                  e^{i\xi(1-s-u)A} H e^{i\xi u A} H e^{i\xi s A}\,du\,ds.
+                  -2\xi^2\int_0^1 s\int_0^1
+                  e^{i\xi u s A} H e^{i\xi(1-u)s A} H e^{i\xi(1-s)A}\,du\,ds.
                   \notag
               \end{align}
     \end{enumerate}
@@ -1273,7 +1273,7 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
         Matrix.tsum_expDiv1_eq_dividedDiff, Matrix.tsum_expDiv2_eq_dividedDiff}
     \leanok
     \uses{lem:duhamel_exponential}
-    Let $I\subseteq\R$ be open and let $f\in C^k(I)$ ($k\ge 4$). On any compact
+    Let $I\subseteq\R$ be open and let $f\in C^4(I)$. On any compact
     interval $[a,b]\subseteq I$, $f$ coincides with an absolutely convergent
     Fourier series $\sum_{n\in\Z}c_n e^{in\omega x}$ whose coefficients satisfy
     $\sum_{n\in\Z}\lvert c_n\rvert n^2<\infty$. Moreover, termwise integration
@@ -1284,8 +1284,8 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
 \end{lemma}
 \begin{proof}\leanok
     Multiply $f$ by a smooth bump function supported in a padded compact
-    subinterval of $I$ to obtain a $C^k$ periodic function, and bound its
-    Fourier coefficients by integrating by parts $k$ times. Explicit evaluation
+    subinterval of $I$ to obtain a $C^4$ periodic function, and bound its
+    Fourier coefficients by integrating by parts four times. Explicit evaluation
     of the one- and two-dimensional exponential integrals produces the divided
     difference kernels, and absolute convergence permits termwise summation.
 \end{proof}
@@ -1298,7 +1298,7 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
     \uses{def:operator_convex_monotone, lem:duhamel_exponential, lem:fourier_divided_diff}
     Let $I\subseteq\R$ be an open interval.
     \begin{enumerate}
-        \item If $q\in C^3(I)$ has positive semidefinite L\"owner matrix
+        \item If $q\in C^4(I)$ has positive semidefinite L\"owner matrix
               $\bigl(q^{[1]}(\lambda_i,\lambda_j)\bigr)_{i,j}$ for every finite
               family $(\lambda_i)$ in $I$, then $q$ is operator monotone on $I$.
         \item If $0\in I$, $f\in C^5(I)$ is operator convex on $I$, and
@@ -1448,7 +1448,12 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
 \begin{theorem}[L\"owner's theorem]
     \label{thm:wolf_thm_5_9_loewner}
     \lean{Matrix.LoewnerIntegralRep, Matrix.HasPickContinuation,
-        Matrix.HasStrictPickContinuation, Matrix.loewner_tfae,
+        Matrix.HasStrictPickContinuation,
+        Matrix.LoewnerIntegralRep.isOperatorMonotoneOn,
+        Matrix.LoewnerIntegralRep.hasPickContinuation,
+        Matrix.LoewnerIntegralRep.hasStrictPickContinuation,
+        Matrix.HasPickContinuation.loewnerIntegralRep,
+        Matrix.loewner_tfae,
         Matrix.loewner_tfae_of_not_const, Matrix.not_hasStrictPickContinuation_const}
     \leanok
     \uses{def:operator_convex_monotone, lem:ordered-integral-linear-map,
@@ -1498,7 +1503,7 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
 
 \begin{theorem}[Integral characterization of operator-convex functions on ${[0,\infty)}$]
     \label{thm:wolf_thm_5_8_operator_convex}
-    \lean{Matrix.opConvexKernel,
+    \lean{Matrix.opConvexKernel, Matrix.opConvexKernel_zero,
         Matrix.IsOperatorConvexOn.isOperatorMonotoneOn_div_of_Ici,
         Matrix.isOperatorConvexOn_Ici_iff_integral_representation,
         Matrix.isOperatorConvexOn_Ici_continuousWithinAt_zero_iff,

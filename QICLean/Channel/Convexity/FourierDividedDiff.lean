@@ -239,7 +239,8 @@ theorem exists_fourier_rep_of_contDiffOn {I : Set ℝ} (hI : IsOpen I) {f : ℝ 
     ⟨AddCircle.liftIco T A g, AddCircle.liftIco_continuous hgAB hg_smooth.continuous.continuousOn⟩
   have hcoeff : ∀ n : ℤ, fourierCoeff G n = c n := fun n ↦ by
     change fourierCoeff (AddCircle.liftIco T A g) n = fourierCoeffOn hAB g n
-    rw [fourierCoeff_liftIco_eq (hT := ⟨hT⟩), fourierCoeffOn_eq_integral, fourierCoeffOn_eq_integral]
+    rw [fourierCoeff_liftIco_eq (hT := ⟨hT⟩), fourierCoeffOn_eq_integral,
+      fourierCoeffOn_eq_integral]
     have hAB' : A + T = B := by dsimp [T]; ring
     simp only [hAB']
     congr 1

@@ -131,7 +131,7 @@ private theorem cfc_diagonal_real {n : Type*} [Fintype n] [DecidableEq n]
     cfc f (diagonal (fun i ↦ (d i : ℂ))) = diagonal (fun i ↦ (f (d i) : ℂ)) :=
   Matrix.cfc_diagonal d f ((Set.finite_range d).continuousOn _)
 
-private theorem le_add_right_matrix {n : Type*} [Fintype n] [DecidableEq n]
+private theorem le_add_right_matrix {n : Type*}
     {A B C : Matrix n n ℂ} (hAB : A ≤ B) : A + C ≤ B + C := by
   rw [Matrix.le_iff] at hAB ⊢
   simpa [add_sub_add_right_eq_sub] using hAB
@@ -159,7 +159,7 @@ theorem IsOperatorMonotoneOn.monotoneOn {I : Set ℝ} {f : ℝ → ℝ}
     (Matrix.le_iff.mp (hf 1 A B hA hB hspA hspB hAB))).2 (fun _ ↦ 1)
   have hre := (Complex.nonneg_iff.mp hle).1
   rw [cfc_diagonal_real (fun _ : Fin 1 ↦ x) f, cfc_diagonal_real (fun _ : Fin 1 ↦ y) f] at hre
-  simp [dotProduct, Matrix.mulVec, Fin.sum_univ_one] at hre
+  simp [dotProduct, Matrix.mulVec] at hre
   linarith
 
 /-- Congruence of `IsOperatorMonotoneOn` for functions agreeing on `I`. -/
@@ -194,9 +194,9 @@ theorem cfc_comp_add_const {n : Type*} [Fintype n] [DecidableEq n]
     rw [hAc_diag, cfc_conj_unitary hD_herm f hA.eigenvectorUnitary, cfc_diagonal_real]
   rw [hA.cfc_eq, hA.cfc_form, hcfc_rhs]
 
-/-- Adding a real scalar shifts the spectrum of a Hermitian matrix by that scalar. -/
+/-- Adding a real scalar shifts the spectrum of a matrix by that scalar. -/
 theorem spectrum_add_smul_one_subset {n : Type*} [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℂ} (hA : A.IsHermitian) {I J : Set ℝ} {c : ℝ}
+    {A : Matrix n n ℂ} {I J : Set ℝ} {c : ℝ}
     (hspec : spectrum ℝ A ⊆ I) (hshift : ∀ x ∈ I, x + c ∈ J) :
     spectrum ℝ (A + (c : ℂ) • 1) ⊆ J := by
   intro x hx
@@ -224,8 +224,8 @@ theorem IsOperatorMonotoneOn.comp_add_const {I J : Set ℝ} {f : ℝ → ℝ} {c
   have hBc : (B + (c : ℂ) • 1).IsHermitian := by
     rw [IsHermitian, conjTranspose_add, conjTranspose_smul, conjTranspose_one, Complex.star_def,
       Complex.conj_ofReal, hB.eq]
-  exact hf m _ _ hAc hBc (spectrum_add_smul_one_subset hA hspecA hshift)
-    (spectrum_add_smul_one_subset hB hspecB hshift) (le_add_right_matrix hAB)
+  exact hf m _ _ hAc hBc (spectrum_add_smul_one_subset hspecA hshift)
+    (spectrum_add_smul_one_subset hspecB hshift) (le_add_right_matrix hAB)
 
 /-- Adding a constant preserves operator monotonicity. -/
 theorem IsOperatorMonotoneOn.add_const {I : Set ℝ} {f : ℝ → ℝ} (hf : IsOperatorMonotoneOn I f)
@@ -384,11 +384,11 @@ theorem IsOperatorMonotoneOn.isOperatorConvexOn_neg_Ioi {ε : ℝ} {h : ℝ → 
     rw [IsHermitian, conjTranspose_add, conjTranspose_smul, conjTranspose_one, Complex.star_def,
       Complex.conj_ofReal, hB.eq]
   have hspAc : spectrum ℝ (A + (c : ℂ) • 1) ⊆ Set.Ici 0 :=
-    spectrum_add_smul_one_subset hA hspA fun x hx ↦ by
+    spectrum_add_smul_one_subset hspA fun x hx ↦ by
       have hx' : -ε + δA ≤ x := hx
       change 0 ≤ x + (ε - δ); linarith [min_le_left δA δB]
   have hspBc : spectrum ℝ (B + (c : ℂ) • 1) ⊆ Set.Ici 0 :=
-    spectrum_add_smul_one_subset hB hspB fun x hx ↦ by
+    spectrum_add_smul_one_subset hspB fun x hx ↦ by
       have hx' : -ε + δB ≤ x := hx
       change 0 ≤ x + (ε - δ); linarith [min_le_right δA δB]
   have hcomb : t • (A + (c : ℂ) • 1) + (1 - t) • (B + (c : ℂ) • 1) =
@@ -442,7 +442,7 @@ theorem slope_antitone_of_opMon {h : ℝ → ℝ}
       ext i j; fin_cases i; fin_cases j; simp [Complex.real_smul]
     rw [hcomb, cfc_diagonal_real, cfc_diagonal_real, cfc_diagonal_real] at hle
     have hre := (Complex.nonneg_iff.mp hle).1
-    simp [dotProduct, Matrix.mulVec, Fin.sum_univ_one, Complex.real_smul] at hre
+    simp [dotProduct, Matrix.mulVec, Complex.real_smul] at hre
     simpa [smul_eq_mul] using show a * h x + b * h y ≤ h (a * x + b * y) by linarith
   intro x hx y hy hxy
   have hx' : 0 < x := hx
