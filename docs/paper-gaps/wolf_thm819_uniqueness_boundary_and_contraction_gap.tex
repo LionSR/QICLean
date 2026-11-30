@@ -1,0 +1,208 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\title{Interior Domain and Uniform Contraction in Wolf's Uniqueness of Hilbert's Projective Metric}
+\author{}
+\date{2026-11-30}
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{resolved}
+
+\section{The printed statement}
+Wolf's uniqueness theorem for Hilbert's projective metric~\cite[Theorem~8.19, Equation~(8.90)]{Wolf2012Quantum}, local source
+\path{Notes/WolfNoteTexSource/ch08_distance_measures.tex}, lines 1011--1024,
+introduces a projective metric as a symmetric functional
+$D'\colon C\times C\to \mathbb R_+\cup\{\infty\}$ on a proper cone $C$ in a
+finite-dimensional real vector space obeying the triangle inequality on $C$ and
+vanishing if and only if $a=\lambda b$ for some $\lambda>0$. The theorem assumes
+that every strictly positive linear map $T\colon C\to C^\circ$ is a strict
+contraction with respect to $D'$, and asserts that there exists a continuous,
+strictly increasing function $f\colon\mathbb R_+\to\mathbb R_+$ with $D'=f(D)$,
+together with the contraction-coefficient comparison
+\begin{align}
+    \sup_{a,b\in C^\circ}\frac{D(T(a),T(b))}{D(a,b)}
+    \le
+    \sup_{a,b\in C^\circ}\frac{D'(T(a),T(b))}{D'(a,b)}.
+    \label{eq:wolf_thm819_contraction_coeff}
+\end{align}
+
+Two precision gaps appear in the printed wording:
+\begin{enumerate}
+    \item The representation $D'=f(D)$ is written without restricting the
+    domain to the interior $C^\circ\times C^\circ$, even though $D'$ is
+    introduced on $C\times C$ and strictly positive maps send every nonzero
+    vector of $C$ into $C^\circ$.
+    \item The hypothesis ``strict contraction with respect to $D'$'' does not
+    distinguish a uniform Banach contraction ($\exists k<1$ with
+    $D'(Tx,Ty)\le k\,D'(x,y)$) from pointwise strict decrease
+    ($D'(Tx,Ty)<D'(x,y)$ for non-proportional $x,y$).
+\end{enumerate}
+Both literal readings fail.
+
+\section{Boundary counterexample on the three-dimensional orthant}
+Take the proper cone $C=\mathbb R_+^3$ in $\mathbb R^3$, with interior
+$C^\circ={(0,\infty)}^3$ and nonzero boundary $\partial C\setminus\{0\}$.
+Let $D$ denote Hilbert's extended projective metric on $C$, and define
+$D'\colon (C\setminus\{0\})\times(C\setminus\{0\})\to [0,\infty]$ by
+\begin{align}
+    D'(x,y) &=
+    \begin{cases}
+        D(x,y), & x,y\in C^\circ,\\
+        2D(x,y), & x,y\in \partial C\setminus\{0\},\\
+        \infty, & \text{otherwise}.
+    \end{cases}
+    \label{eq:wolf_thm819_boundary_metric}
+\end{align}
+(If zero is included in the domain, setting $D'(0,0)=0$ and
+$D'(0,x)=D'(x,0)=\infty$ for $x\ne0$ preserves all metric axioms on $C$.)
+
+The functional (\ref{eq:wolf_thm819_boundary_metric}) is a projective metric on
+$C\setminus\{0\}$. Symmetry is immediate from the symmetry of $D$. Because
+positive scaling preserves both $C^\circ$ and $\partial C\setminus\{0\}$,
+$D'(x,y)=0$ holds if and only if $x=\lambda y$ for some $\lambda>0$. For the
+triangle inequality $D'(x,z)\le D'(x,y)+D'(y,z)$ on $C\setminus\{0\}$, a finite
+right-hand side forces $x,y,z$ to lie in the same stratum ($C^\circ$ or
+$\partial C\setminus\{0\}$), where $D'$ equals $D$ or $2D$ and inherits the
+triangle inequality from $D$.
+
+Every strictly positive linear map $T\colon C\setminus\{0\}\to C^\circ$ is a
+uniform contraction for (\ref{eq:wolf_thm819_boundary_metric}) on all of
+$C\setminus\{0\}$. Because the unit section of $C$ in $\mathbb R^3$ is compact
+and maps into the open set $C^\circ$, the interior projective diameter
+$\Delta(T)$ is finite, so $k=\tanh(\Delta(T)/4)<1$. For any
+$x,y\in C\setminus\{0\}$, the images $Tx,Ty$ lie in $C^\circ$, hence
+$D'(Tx,Ty)=D(Tx,Ty)$. Also $D(x,y)\le D'(x,y)$ in every case of
+(\ref{eq:wolf_thm819_boundary_metric}). When $D(x,y)<\infty$, Birkhoff's
+contraction theorem for finite-distance cone pairs (including boundary faces)
+gives
+\begin{align}
+    D'(Tx,Ty) = D(Tx,Ty) \le k\,D(x,y) \le k\,D'(x,y).
+    \label{eq:wolf_thm819_boundary_contraction}
+\end{align}
+When $D(x,y)=\infty$, we have $D'(x,y)=\infty$. If $k>0$, the right-hand side of
+(\ref{eq:wolf_thm819_boundary_contraction}) is infinite; if $k=0$, then
+$\Delta(T)=0$, and the boundary diameter bound gives $D(Tx,Ty)=0$, so
+(\ref{eq:wolf_thm819_boundary_contraction}) holds in all cases.
+
+Yet $D'$ is not a function of $D$ on $(C\setminus\{0\})\times(C\setminus\{0\})$.
+Consider the interior pair $a_1=(1,1,1)$, $b_1=(1,2,1)\in C^\circ$ and the
+boundary-face pair $a_2=(1,1,0)$, $b_2=(1,2,0)\in\partial C\setminus\{0\}$.
+Both pairs have optimal lower ratios $\inf(a_j/b_j)=1/2$ and $\inf(b_j/a_j)=1$,
+so
+\begin{align}
+    D(a_1,b_1) &= D(a_2,b_2) = \log 2,
+    \label{eq:wolf_thm819_boundary_same_hilbert}
+\end{align}
+whereas (\ref{eq:wolf_thm819_boundary_metric}) yields
+\begin{align}
+    D'(a_1,b_1) = \log 2 \ne 2\log 2 = D'(a_2,b_2).
+    \label{eq:wolf_thm819_boundary_diff_metric}
+\end{align}
+Comparing (\ref{eq:wolf_thm819_boundary_same_hilbert}) and
+(\ref{eq:wolf_thm819_boundary_diff_metric}) shows that no function $f$ satisfies
+$D'=f(D)$ on $(C\setminus\{0\})\times(C\setminus\{0\})$. Three dimensions is
+minimal among positive orthants: the boundary $\partial\mathbb R_+^2\setminus\{0\}$
+consists solely of two extremal rays and has no non-proportional comparable
+pairs.
+
+\section{Pointwise strict decrease without uniform contraction}
+Let $C$ be any closed salient cone in a finite-dimensional real normed space
+whose interior contains two non-proportional vectors $x_0,y_0$. Define
+$D'\colon C^\circ\times C^\circ\to [0,\infty]$ by
+\begin{align}
+    D'(x,y) &= \mathbf{1}_{D(x,y)>0} + D(x,y) =
+    \begin{cases}
+        0, & D(x,y)=0,\\
+        1+D(x,y), & D(x,y)>0.
+    \end{cases}
+    \label{eq:wolf_thm819_pointwise_metric}
+\end{align}
+Symmetry and the characterization of zero distance pass directly from $D$ to
+$D'$. For the triangle inequality on $C^\circ$, if $D(x,z)=0$ then $D'(x,z)=0$;
+if $D(x,z)>0$, then the triangle inequality for $D$ forces at least one of
+$D(x,y)$ or $D(y,z)$ to be positive, so
+$\mathbf{1}_{D(x,z)>0}=1\le\mathbf{1}_{D(x,y)>0}+\mathbf{1}_{D(y,z)>0}$, and
+adding $D(x,z)\le D(x,y)+D(y,z)$ yields $D'(x,z)\le D'(x,y)+D'(y,z)$.
+
+For every strictly positive linear map $T\colon C\setminus\{0\}\to C^\circ$,
+finite interior diameter gives $k=\tanh(\Delta(T)/4)<1$. For any interior pair
+$x,y\in C^\circ$ with $D'(x,y)\ne 0$, we have $0<D(x,y)<\infty$ and therefore
+$D(Tx,Ty)\le k\,D(x,y)<D(x,y)$. Whether $D(Tx,Ty)$ vanishes or stays positive,
+(\ref{eq:wolf_thm819_pointwise_metric}) gives
+\begin{align}
+    D'(Tx,Ty) < 1+D(x,y) = D'(x,y).
+    \label{eq:wolf_thm819_pointwise_decrease}
+\end{align}
+Thus (\ref{eq:wolf_thm819_pointwise_decrease}) shows that every strictly positive
+linear map strictly decreases $D'$ pointwise on all non-proportional interior
+pairs.
+
+Suppose now that $D'(x,y)=f(D(x,y))$ on $C^\circ\times C^\circ$ for some real
+function $f$. Evaluating at $(y_0,y_0)$ gives $f(0)=0$. Setting
+$b=x_0-\inf(x_0/y_0)y_0\in C\setminus\{0\}$ and
+$u_t=b+{\bigl(\inf(y_0/b)(e^t-1)\bigr)}^{-1}y_0\in C^\circ$ attains
+$D(u_t,y_0)=t$ for every $t>0$. Hence $f(t)=1+t$ for all $t>0$, so
+\begin{align}
+    \lim_{t\to 0^+} f(t) = 1 \ne 0 = f(0).
+    \label{eq:wolf_thm819_discontinuity}
+\end{align}
+By (\ref{eq:wolf_thm819_discontinuity}), no function $f$ representing
+(\ref{eq:wolf_thm819_pointwise_metric}) is continuous at $0$.
+
+\section{Corrected scope}
+Both obstructions disappear when the theorem is stated on the interior
+$C^\circ\times C^\circ$ under the uniform Banach contraction hypothesis,
+matching Kohlberg and Pratt (1982, \emph{Mathematics of Operations Research}
+7(2):198--210, Section~4). Let $C$ be a closed salient cone in a
+finite-dimensional real normed space, and let $D'$ be an extended-real
+projective metric on $C^\circ$. Assume that for every strictly positive linear
+map $T\colon C\setminus\{0\}\to C^\circ$ there exists $k<1$ such that, for all
+$x,y\in C^\circ$,
+\begin{align}
+    D'(Tx,Ty) &\le k\,D'(x,y),
+    \label{eq:wolf_thm819_uniform_contraction}
+\end{align}
+and whenever $x,y\in C^\circ$ satisfy $D'(x,y)\ne 0$,
+\begin{align}
+    D'(Tx,Ty) &< D'(x,y).
+    \label{eq:wolf_thm819_strict_decrease}
+\end{align}
+The pointwise strict decrease (\ref{eq:wolf_thm819_strict_decrease}) rules out
+the degenerate possibility $D'(x,y)=\infty$ on $C^\circ\times C^\circ$, where
+$\infty\le k\cdot\infty$ would hold trivially in $[0,\infty]$ for $0<k<1$.
+
+Under~(\ref{eq:wolf_thm819_uniform_contraction}) and~(\ref{eq:wolf_thm819_strict_decrease}),
+rank-two strictly positive interpolation sends any interior pair $(x,y)$ to a
+positive rescaling of any strictly shorter interior pair $(u,v)$, yielding
+$D'(u,v)<D'(x,y)$ whenever $D(u,v)<D(x,y)$ and forcing $D'$ to be finite on
+$C^\circ\times C^\circ$. Applying (\ref{eq:wolf_thm819_uniform_contraction}) to
+an injective strictly positive map $T(z)=z+h(z)x_0$ (with $h$ strictly positive
+on $C\setminus\{0\}$) forces $\inf_{D(u,v)>0}D'(u,v)=0$, after which projective
+segment subdivision collapses the left and right limits at every $t>0$. This
+produces a continuous, strictly increasing, subadditive function
+$f\colon\mathbb R\to\mathbb R$ with $f(0)=0$ satisfying $D'(x,y)=f(D(x,y))$ for
+all $x,y\in C^\circ$.
+
+Finally, for any strictly positive linear map
+$T\colon C\setminus\{0\}\to C^\circ$ and any constant $L$ with
+$D'(Tx,Ty)\le L\,D'(x,y)$ on $C^\circ\times C^\circ$, $n$-step projective
+segment subdivision yields interior pairs $(u_n,v_n)$ at distance $d/n$ whose
+images have distance at least $D(Ta,Tb)/n$. Combining $D'=f(D)$ with
+subadditivity of $f$ forces $D(Ta,Tb)\le L\,D(a,b)$ for all $a,b\in C^\circ$,
+establishing (\ref{eq:wolf_thm819_contraction_coeff}).
+
+\section{Formal verification}
+\doclink{QICLean/Analysis/Real/HilbertMetricUniqueness} formalizes the interior
+uniqueness theorem and the contraction-coefficient comparison
+(\ref{eq:wolf_thm819_contraction_coeff}).
+\doclink{QICLean/Analysis/Real/HilbertMetricCounterexamples} proves that every
+strictly positive linear map on a finite-dimensional closed salient cone has
+finite projective diameter and formalizes both counterexamples
+(\ref{eq:wolf_thm819_boundary_metric}) and
+(\ref{eq:wolf_thm819_pointwise_metric}).
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
