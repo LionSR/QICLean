@@ -19,7 +19,6 @@ import QICLean.Spectral.Gap.FiniteRangeKnabe
 import QICLean.Spectral.Gap.IsometricCompressionGap
 import QICLean.Spectral.Gap.IsometricConjugationGap
 import QICLean.Spectral.Gap.IsometricGapTransfer
-import QICLean.Spectral.Gap.MatrixSupportGap
 import QICLean.Spectral.Gap.PositiveComparisonGap
 import QICLean.Spectral.Gap.PositiveGapUniqueness
 import QICLean.Spectral.Gap.ReducingProjectionGap

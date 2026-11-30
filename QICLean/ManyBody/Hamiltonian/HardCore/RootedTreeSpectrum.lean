@@ -6,7 +6,7 @@ Authors: QICLean contributors
 import Mathlib.Analysis.Matrix.PosDef
 import QICLean.Analysis.Projection.PosSemidefSupport
 import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeAdjoint
-import QICLean.Spectral.Gap.MatrixSupportGap
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # The vertex-space spectral gap of the rooted-tree incidence
