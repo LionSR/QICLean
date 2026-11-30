@@ -1524,10 +1524,13 @@ Theorem~\ref{thm:trace_norm_abs}.
     diameter, both as an extended nonnegative real and as a real number.
 \end{lemma}
 \begin{proof}\leanok
-    For finite $\Delta$, monotonicity follows from that of
-    $\tanh(\Delta/4)$, whose values do not exceed $1$.
-    The coefficient is finite also at $\Delta=+\infty$, where it equals
-    $1$, so the order is unchanged when it is read as a real number.
+    For $a\le b<+\infty$, monotonicity of $\tanh$ gives
+    \begin{align}
+        k(a)=\tanh(a/4)\le\tanh(b/4)=k(b).
+    \end{align}
+    If $a<+\infty=b$, then $k(a)=\tanh(a/4)<1=k(b)$.
+    At $a=b=+\infty$ both values are one. All coefficient values are
+    finite, so reading them as real numbers preserves these comparisons.
 \end{proof}
 
 \begin{theorem}[Diameter and coefficient of the zero map]
