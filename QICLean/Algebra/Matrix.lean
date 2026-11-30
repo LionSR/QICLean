@@ -32,6 +32,9 @@ import QICLean.Algebra.Matrix.MatrixStabilization
 import QICLean.Algebra.Matrix.MatrixSubspaceFactorization
 import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Algebra.Matrix.MinkowskiCanonicalPair
+import QICLean.Algebra.Matrix.MinkowskiCanonicalPairExistence
+import QICLean.Algebra.Matrix.MinkowskiConeExclusion
+import QICLean.Algebra.Matrix.MinkowskiForm
 import QICLean.Algebra.Matrix.MinkowskiReduction
 import QICLean.Algebra.Matrix.MonomialFixedSubspace
 import QICLean.Algebra.Matrix.MonomialMatrix

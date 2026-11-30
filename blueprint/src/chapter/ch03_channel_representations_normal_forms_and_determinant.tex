@@ -238,18 +238,139 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
     real one-dimensional block.
 \end{definition}
 
-The load-bearing existence statement is still open.  It must construct, for
-every $M$-selfadjoint $C$, an invertible $X$, a real canonical Jordan matrix
-$J$, and its signed metric $N_J$ satisfying
-\begin{align}
-    C&=X^{-1}JX,
-    &XMX^{\mathsf T}&=N_J,
-\end{align}
-and then derive exhaustiveness of the four patterns from inertia $(1,3)$.
-The present library has neither real Jordan-form existence nor the simultaneous
-similarity--congruence theorem controlling the sign characteristic.  The exact
-formalization boundary and the required transpose and inverse translations are
-recorded in \cite{gap:qiclean_minkowski_canonical_pair_dependency}.
+\begin{definition}[Minkowski bilinear form and canonical-pair data]
+    \label{def:minkowski_form_and_canonical_data}
+    \lean{Matrix.minkowskiForm, Matrix.minkowskiForm_eq, Matrix.minkowskiForm_symm,
+        Matrix.minkowskiForm_zero_left, Matrix.minkowskiForm_zero_right,
+        Matrix.minkowskiForm_add_left, Matrix.minkowskiForm_add_right,
+        Matrix.minkowskiForm_sub_left, Matrix.minkowskiForm_sub_right,
+        Matrix.minkowskiForm_smul_left, Matrix.minkowskiForm_smul_right,
+        Matrix.minkowskiForm_sum_left, Matrix.minkowskiForm_sum_right,
+        Matrix.minkowskiForm_selfAdjoint, Matrix.minkowskiForm_neg_of_orth_timelike,
+        Matrix.not_exists_two_dim_nonneg, Matrix.not_exists_two_dim_isotropic,
+        Matrix.minkowskiOrth, Matrix.mem_minkowskiOrth,
+        Matrix.finrank_minkowskiOrth_of_gram_isUnit,
+        Matrix.blockDiag211, Matrix.blockDiag31,
+        Matrix.MinkowskiCanonicalData, Matrix.MinkowskiCanonicalData.pattern,
+        Matrix.MinkowskiCanonicalData.jordan, Matrix.MinkowskiCanonicalData.metric,
+        Matrix.MinkowskiCanonicalData.metric_mul_self,
+        Matrix.MinkowskiCanonicalData.metric_isUnit,
+        Matrix.exists_neg_orthonormal_eigenbasis,
+        Matrix.minkowskiForm_eq_zero_of_mem_genEigenspace_ne,
+        Matrix.minkowskiForm_eq_zero_of_mem_maxGenEigenspace_ne,
+        Matrix.iSup_maxGenEigenspace_eq_top_of_forall_eigenvalue_im_eq_zero,
+        Matrix.exists_canonical_pair_of_column_basis}
+    \leanok
+    \uses{def:four_dimensional_minkowski_selfadjoint, def:vddm_four_block_patterns}
+    The Minkowski bilinear form on $\mathbb R^4$ is
+    \begin{align}
+        \langle u,v\rangle_M
+        &=u^{\mathsf T}Mv
+         =u_0v_0-u_1v_1-u_2v_2-u_3v_3.
+    \end{align}
+    Because $M$ has signature $(1,3)$, every nonzero vector $M$-orthogonal to a
+    timelike vector is strictly spacelike, and no two-dimensional subspace of
+    $\mathbb R^4$ is positive semidefinite or totally isotropic. On any
+    negative-definite $C$-invariant subspace of an $M$-selfadjoint matrix $C$,
+    the restriction of $C$ is symmetric with respect to $-\langle\cdot,\cdot\rangle_M$
+    and admits an $M$-orthonormal eigenbasis. Generalized eigenspaces for
+    distinct real eigenvalues are pairwise $M$-orthogonal, and when every complex
+    eigenvalue of $C$ is real, $\mathbb R^4$ decomposes as the direct sum of
+    its real generalized eigenspaces.
+\end{definition}
+
+\begin{theorem}[Four-dimensional real Minkowski canonical-pair existence]
+    \label{thm:four_dimensional_minkowski_canonical_pair}
+    \lean{Matrix.exists_minkowskiCanonicalPair}
+    \leanok
+    \uses{def:minkowski_form_and_canonical_data,
+        thm:canonical_blocks_selfadjoint}
+    For every real $4\times4$ matrix $C$ that is $M$-selfadjoint
+    ($C^{\mathsf T}M=MC$), there exist an invertible real matrix $X\in\mathrm{GL}(4,\mathbb R)$
+    and canonical data $(J,N_J)$ belonging to one of the four signature-$(1,3)$
+    block patterns of Definition~\ref{def:vddm_four_block_patterns} such that
+    \begin{align}
+        C&=X^{-1}JX,
+        &XMX^{\mathsf T}&=N_J.
+    \end{align}
+    This is the four-dimensional signature-$(1,3)$ specialization of
+    Gohberg--Lancaster--Rodman Theorem~5.3 invoked in
+    \cite[Theorem~3]{VerstraeteDehaeneDeMoor2001LocalFiltering}; see
+    \cite{gap:qiclean_minkowski_canonical_pair_dependency}.
+\end{theorem}
+
+\begin{proof}\leanok
+    Consider the complexified operator $C_{\mathbb C}$ on $\mathbb C^4$.
+    If $C_{\mathbb C}$ has a non-real eigenvalue $\mu=a+i\tau$ ($\tau\neq0$),
+    its real and imaginary eigenvector components span a two-dimensional
+    $C$-invariant plane on which $M$ has signature $(1,1)$; its
+    $M$-orthogonal complement is negative definite and yields two real
+    $M$-orthonormal eigenvectors, realizing the conjugate-pair pattern.
+    Otherwise all eigenvalues of $C$ are real, so $\mathbb R^4$ splits as a
+    pairwise $M$-orthogonal direct sum of generalized eigenspaces
+    $V_\lambda$. Signature $(1,3)$ implies that at most one $V_\lambda$ fails
+    to be negative definite. On every negative-definite summand, $C$
+    diagonalizes in an $M$-orthonormal basis. On the unique indefinite
+    summand $V_\lambda$ of signature $(1,k)$ ($k\le 3$), the nilpotent shift
+    $N=C-\lambda I$ satisfies $N^3=0$ because a chain of length $4$ would force
+    a two-dimensional isotropic subspace; selecting a chain of maximal length
+    $m\in\{1,2,3\}$ whose endpoint pairs nondegenerately with the starting
+    vector, normalizing its $M$-Gram matrix to $\pm P_m$, and diagonalizing the
+    negative-definite $M$-orthogonal complement produces a column basis
+    $S$ for $C^{\mathsf T}$ whose inverse transpose $X=S^{-\mathsf T}$
+    satisfies $C=X^{-1}JX$ and $XMX^{\mathsf T}=N_J$.
+\end{proof}
+
+\begin{theorem}[Cone-positivity reduction of Minkowski Gram matrices]
+    \label{thm:lorentz_gram_normal_form_of_cone_nonneg}
+    \lean{Matrix.nonDiagonalGramBlock,
+        Matrix.not_exists_two_pos_of_gram_eq,
+        Matrix.exists_lorentz_gram_normal_form_of_cone_nonneg}
+    \leanok
+    \uses{thm:four_dimensional_minkowski_canonical_pair,
+        thm:minkowski_gram_selfadjoint}
+    Let $R\in M_4(\mathbb R)$ satisfy $v^{\mathsf T}(RMR^{\mathsf T})v\ge 0$
+    for every vector $v$ in the closed future light cone
+    $\{v\in\mathbb R^4:v_0\ge 0,\ v^{\mathsf T}Mv\ge 0\}$. Then there exists
+    $L\in\mathrm{SO}^+(1,3)$ such that $(L^{-1}R)M(L^{-1}R)^{\mathsf T}$ is
+    either:
+    \begin{enumerate}
+        \item diagonal, $\operatorname{diag}(d_0,-d_1,-d_2,-d_3)$, with
+              $d_0\ge 0$, $d_k\le d_0$ for $k=1,2,3$, and $d_k\ge 0$ whenever
+              $d_0>0$; or
+        \item the $(0,3)$ Jordan-2 Gram block
+              \begin{align}
+                  G(a,d_2,d_3)
+                  &=\begin{pmatrix}
+                      a+\tfrac12 & 0 & 0 & -\tfrac12\\
+                      0 & -d_2 & 0 & 0\\
+                      0 & 0 & -d_3 & 0\\
+                      -\tfrac12 & 0 & 0 & -a+\tfrac12
+                    \end{pmatrix}
+              \end{align}
+              with $0\le d_2,d_3\le a$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    By Theorem~\ref{thm:minkowski_gram_selfadjoint}, $C=MRMR^{\mathsf T}$ is
+    $M$-selfadjoint, so Theorem~\ref{thm:four_dimensional_minkowski_canonical_pair}
+    provides $(J,N_J)$ and invertible $X$ with $C=X^{-1}JX$ and
+    $XMX^{\mathsf T}=N_J$. Evaluating the future-cone nonnegativity of
+    $G=RMR^{\mathsf T}=MC$ on light-cone test vectors built from the columns of
+    $X^{\mathsf T}$ rules out every non-real conjugate-pair block, every real
+    Jordan block of size $3$, and every real Jordan block of size $2$ with
+    negative sign characteristic. In the diagonalizable case, normalizing the
+    sign-characteristic basis to $M$ and adjusting determinant and time
+    orientation gives $L\in\mathrm{SO}^+(1,3)$ diagonalizing $G$; the cone
+    inequality on $e_0\pm e_k$ gives $d_0\ge 0$ and $d_k\le d_0$, and when
+    $d_0>0$, signature $(1,3)$ prevents any second positive diagonal entry
+    because $RMR^{\mathsf T}$ has at most one positive eigenvalue. In the
+    remaining size-$2$ Jordan case with positive sign characteristic, rotating
+    the $2\times2$ reversal metric into coordinates $(0,3)$ and adjusting
+    orientation produces $L\in\mathrm{SO}^+(1,3)$ with Gram matrix
+    $G(a,d_2,d_3)$, and future-cone positivity yields $0\le d_2,d_3\le a$.
+\end{proof}
 
 For real square matrices $H$ and $C$ of the same size, $C$ is
 $H$-selfadjoint when $C^{\mathsf T}H=HC$.
@@ -1117,9 +1238,119 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     cannot account for its printed all-minus constraint.
 \end{theorem}
 
-% Pending Lean formalization: there is currently no declaration for this theorem.
+\begin{theorem}[Future-cone Gram positivity and Lorentz frame assembly]
+    \label{thm:lorentz_frame_and_cone_positivity}
+    \lean{Wolf.wolf_minkowskiMetric_eq, Wolf.wolf_minkowskiBilinear_eq,
+        Wolf.wolf_minkowskiQuadratic_eq,
+        Wolf.isSpecialOrthochronousLorentz_iff_matrix,
+        Wolf.lorentz_conj_metric_isSpecialOrthochronousLorentz,
+        Wolf.lorentzFlipYZ, Wolf.lorentzFlipYZ_isSpecialOrthochronousLorentz,
+        Wolf.lorentzFlipXY, Wolf.lorentzFlipXY_isSpecialOrthochronousLorentz,
+        Wolf.lorentzZBoost, Wolf.lorentzZBoost_isSpecialOrthochronousLorentz,
+        Wolf.strict_future_of_lorentz_mulVec, Wolf.isPositiveMap_of_isCPMap,
+        Wolf.pauliMatrixOfMinkowski_pauliTransferMatrixReal_mulVec,
+        Wolf.dotProduct_pauliTransferMatrixReal_mulVec_nonneg,
+        Wolf.inFutureCone_of_forall_dotProduct_nonneg,
+        Wolf.inFutureCone_pauliTransferMatrixReal_transpose_mulVec,
+        Wolf.pauliTransferMatrixReal_gram_cone_nonneg,
+        Wolf.lorentzRotationBlock_isSpecialOrthochronousLorentz,
+        Wolf.lorentz_preserves_minkowskiForm,
+        Wolf.row_lorentz_mul_apply, Wolf.metric_mulVec_single,
+        Wolf.row_minkowskiForm_eq_gram,
+        Wolf.lorentz_frame_of_boost_and_spatial}
+    \leanok
+    \uses{thm:pauli_minkowski_determinant, def:spinor_action_minkowski}
+    For every positive qubit linear map $T:\MN{2}\to\MN{2}$, its real Pauli
+    transfer matrix $\widehat T$ maps $\mathcal C_+$ into $\mathcal C_+$,
+    its transpose $\widehat T^{\mathsf T}$ preserves $\mathcal C_+$, and the
+    Minkowski Gram matrix $\widehat T M \widehat T^{\mathsf T}$ satisfies
+    $v^{\mathsf T}(\widehat T M \widehat T^{\mathsf T})v\ge 0$ for all
+    $v\in\mathcal C_+$. Given any unit future timelike vector $u_0$ and three
+    pairwise $M$-orthogonal vectors $v_1,v_2,v_3\in u_0^{\perp_M}$ with
+    Minkowski norms $-d_1,-d_2,-d_3\le 0$, there exist $L\in\mathrm{SO}^+(1,3)$
+    and signs $\sigma_1,\sigma_2\in\{\pm 1\}$ aligning $Le_0=u_0$,
+    $v_1=\sigma_1\sqrt{d_1}\,Le_1$, $v_2=\sigma_2\sqrt{d_2}\,Le_2$, and
+    $v_3=\sqrt{d_3}\,Le_3$.
+\end{theorem}
+
+\begin{proof}\leanok
+    By Theorem~\ref{thm:pauli_minkowski_determinant}, $x,y\in\mathcal C_+$
+    gives $M(x),M(y)\ge 0$. Positivity of $T$ implies $T(M(y))\ge 0$, so
+    \begin{align*}
+        2\,\langle x,\widehat T y\rangle
+        &=\Re\tr\!\bigl(M(x)T(M(y))\bigr)\ge 0.
+    \end{align*}
+    Since $\mathcal C_+$ is self-dual under the Euclidean inner product on
+    $\R^4$, this shows $\widehat T^{\mathsf T}v\in\mathcal C_+$ for every
+    $v\in\mathcal C_+$, hence
+    $v^{\mathsf T}(\widehat T M\widehat T^{\mathsf T})v
+    =q(\widehat T^{\mathsf T}v)\ge 0$. For frame assembly, applying the
+    inverse of the pure boost mapping $e_0$ to $u_0$ sends $v_1,v_2,v_3$ into
+    the Euclidean spatial hyperplane $\{0\}\times\R^3$, where completing
+    pairwise orthogonal vectors to an orthonormal basis in $\mathrm{SO}(3)$
+    and adjusting the last sign by $\diag(-1,1,-1)\in\mathrm{SO}(3)$ yields
+    $L\in\mathrm{SO}^+(1,3)$.
+\end{proof}
+
+\begin{theorem}[Lorentz singular value decomposition of qubit transfer matrices]
+    \label{thm:lorentz_svd_qubit_transfer}
+    \lean{Wolf.exists_lorentz_transfer_normal_form_of_isChannel}
+    \leanok
+    \uses{thm:lorentz_gram_normal_form_of_cone_nonneg,
+        thm:lorentz_frame_and_cone_positivity}
+    For every qubit channel $T:\MN{2}\to\MN{2}$, there exist
+    $L_1,L_2\in\mathrm{SO}^+(1,3)$ and $s>0$ such that
+    $s^{-1}L_1\widehat T L_2$ takes one of three forms:
+    \begin{enumerate}
+        \item $\diag(1,s_1,s_2,s_3)$ for some $s_1,s_2,s_3\in\R$;
+        \item $\begin{pmatrix}
+                1 & 0 & 0 & 0\\
+                0 & \alpha & 0 & 0\\
+                0 & 0 & \beta & 0\\
+                2/3 & 0 & 0 & 1/3
+              \end{pmatrix}$ for some $\alpha,\beta\in\R$; or
+        \item $\begin{pmatrix}
+                1 & 0 & 0 & 0\\
+                0 & 0 & 0 & 0\\
+                0 & 0 & 0 & 0\\
+                1 & 0 & 0 & 0
+              \end{pmatrix}$.
+    \end{enumerate}
+    This is the channel-transfer Lorentz singular value decomposition of
+    \cite[Theorem~3]{VerstraeteDehaeneDeMoor2001LocalFiltering} and
+    \cite[Theorem~8]{VerstraeteVerschelde2002QuantumChannels}.
+\end{theorem}
+
+\begin{proof}\leanok
+    Theorem~\ref{thm:lorentz_frame_and_cone_positivity} verifies future-cone
+    positivity of $\widehat T M\widehat T^{\mathsf T}$, so
+    Theorem~\ref{thm:lorentz_gram_normal_form_of_cone_nonneg} supplies
+    $L\in\mathrm{SO}^+(1,3)$ putting $A=L^{-1}\widehat T$ into either the
+    diagonal Gram form or the $(0,3)$ Jordan-2 Gram form $G(a,d_2,d_3)$.
+    In the diagonal case, trace preservation ($\widehat T_{0j}=\delta_{0j}$)
+    forces $d_0>0$; normalizing the first row $r_0$ of $A$ to $u_0=d_0^{-1/2}r_0$
+    and invoking Theorem~\ref{thm:lorentz_frame_and_cone_positivity} constructs
+    $L_2=ML_{20}M\in\mathrm{SO}^+(1,3)$ diagonalizing $d_0^{-1/2}AL_2$.
+    In the $(0,3)$ Jordan-2 case with $a=0$, we have $d_2=d_3=0$, the row
+    combination $r_0-r_3$ is future timelike, and $M$-orthogonality forces
+    $r_0+r_3=r_1=r_2=0$; boosting $u_0=\sqrt{2}\,r_0$ and applying a
+    $\pi$-rotation around the $x$-axis gives the singular form.
+    When $a>0$, applying a $z$-axis Lorentz boost with parameter
+    $t=(2\sqrt{a})^{-1}$ followed by the $x$-axis $\pi$-rotation produces
+    rows $r'_0,r'_3$ with Gram entries $(3a,2a,a)$; setting
+    $s=\sqrt{3a}$, $u_0=s^{-1}r'_0$, and
+    $u_3=3(s^{-1}r'_3-\tfrac23 u_0)$ gives an $M$-orthonormal pair
+    $M$-orthogonal to $r'_1,r'_2$, and Theorem~\ref{thm:lorentz_frame_and_cone_positivity}
+    constructs $L_2\in\mathrm{SO}^+(1,3)$ yielding the non-diagonal $(2/3,1/3)$
+    transfer matrix.
+\end{proof}
+
 \begin{theorem}[Lorentz normal form for qubit channels]\label{thm:lorentz_normal_form_qubit}
-    \uses{thm:exists_normal_form_generic,
+    \lean{Wolf.pauliTransferMatrix_injective,
+        Wolf.exists_lorentzNormalForm_qubit_canonical,
+        Wolf.exists_lorentzNormalForm_qubit}
+    \leanok
+    \uses{thm:lorentz_svd_qubit_transfer,
         def:invertible_filtering, def:lorentz_diagonal,
         def:lorentz_non_diagonal, def:lorentz_singular,
         thm:lorentz_displayed_qubit_representatives}
@@ -1127,15 +1358,40 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     completely positive maps $\Phi_{1},\Phi_{2}$, both of Kraus rank one, such
     that the filtered channel $T'=\Phi_{2}\circ T\circ\Phi_{1}$ is in one
     of the three Lorentz normal forms: diagonal, non-diagonal, or singular.
-    These general filters include scalar freedom and are not restricted to
-    determinant-one $\SL(2,\C)$ filterings. Indeed, writing $X_i=c_iS_i$
-    with $S_i\in\SL(2,\C)$ separates the Lorentz action from the positive
-    map scalar $|c_1c_2|^2$; only the latter can normalize the resulting
-    representative to a channel. A proof still requires this scalar
-    normalization and the classification of Lorentz orbits.  The displayed
-    diagonal, non-diagonal, and singular representatives and their ranks are already
-    supplied by Theorem~\ref{thm:lorentz_displayed_qubit_representatives}.
+    Specifically, $T'$ coincides with one of the three canonical
+    representatives of Theorem~\ref{thm:lorentz_displayed_qubit_representatives}:
+    either a Bell-diagonal channel with all four Bell weights nonnegative and
+    Choi rank equal to the number of nonzero weights, a non-diagonal channel
+    with parameter $x\in[0,1]$ and Choi rank $3$ for $x<1$ or $2$ for $x=1$,
+    or the singular trace-to-state channel of Choi rank $2$.
+    These general filters include the positive scalar factor $|c_1c_2|^2$
+    needed to normalize the filtered map to a trace-preserving channel,
+    resolving \cite{gap:wolf_prop2_11_lorentz_scalar_filtering_gap}.
 \end{theorem}
+
+\begin{proof}\leanok
+    By Theorem~\ref{thm:lorentz_svd_qubit_transfer}, there exist
+    $L_1,L_2\in\mathrm{SO}^+(1,3)$ and $s>0$ bringing
+    $s^{-1}L_1\widehat T L_2$ to the diagonal, non-diagonal $(2/3,1/3)$, or
+    singular $(1,0)$ transfer matrix. Surjectivity of the spinor cover
+    $\SL(2,\C)\to\mathrm{SO}^+(1,3)$ lifts $L_1,L_2$ to matrices
+    $X_2,X_1\in\SL(2,\C)$, and scaling $X_2$ by $s^{-1/2}$ produces invertible
+    Kraus-rank-one filters $\Phi_1,\Phi_2$ whose filtered map
+    $T'=\Phi_2\circ T\circ\Phi_1$ is completely positive and has real Pauli
+    transfer matrix $s^{-1}L_1\widehat T L_2$.
+    In the diagonal case, positive semidefiniteness of the Choi matrix of $T'$
+    evaluated on the four Bell vectors proves that all four Bell-diagonal
+    weights are nonnegative. In the non-diagonal case, positive
+    semidefiniteness of the Choi matrix forces $\alpha=\beta$ (since the
+    $(1,0),(1,0)$ entry vanishes while the $(0,1),(1,0)$ entry is
+    $(\alpha-\beta)/4$) and the principal $\{(0,0),(1,1)\}$ minor yields
+    $|\alpha|\le 1/\sqrt{3}$; post-multiplying $L_2$ by the $z$-axis
+    $\pi$-rotation when $\alpha<0$ sets $x=\sqrt{3}|\alpha|\in[0,1]$.
+    In all three cases, injectivity of the Pauli transfer map identifies $T'$
+    with the corresponding canonical representative of
+    Theorem~\ref{thm:lorentz_displayed_qubit_representatives}, giving the
+    canonical-form predicate and exact Choi rank.
+\end{proof}
 
 \begin{definition}[Pauli--Minkowski identification]
     \label{def:pauli_minkowski_identification}

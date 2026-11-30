@@ -13,7 +13,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{open-gap}{wip}
+\gapnote{open-gap}{resolved}
 
 \section{The required assertion}
 
@@ -271,13 +271,41 @@ clause in the cited edition must also be transcribed verbatim. The present
 translation of conventions is a high-confidence reconstruction from the
 statement context and proof, not a verbatim quotation.
 
-\section{Conclusion}
+\section{Resolution}
 
-This note records an open formalization dependency, not a correction to either
-cited source. The canonical blocks and all currently asserted algebraic
-identities are proved. The simultaneous similarity--congruence existence
-theorem remains the load-bearing missing result. Numerical orbit enumeration,
-Euclidean singular value decomposition, or a generic indefinite-SVD assumption
-would bypass rather than close the gap.
+The four-dimensional Minkowski canonical-pair existence theorem is now proved
+directly in signature $(1,3)$ without additional hypotheses.
+\begin{enumerate}
+    \item The bilinear-form geometry of signature $(1,3)$, negative-definite
+    $M$-orthonormal eigenbases, generalized-eigenspace $M$-orthogonality, and
+    the column-basis assembly lemma are formalized in
+    \doclink{QICLean/Algebra/Matrix/MinkowskiForm.lean}.\footnote{Key
+    declarations: \leanid{Matrix.minkowskiForm},
+    \leanid{Matrix.minkowskiForm_neg_of_orth_timelike},
+    \leanid{Matrix.not_exists_two_dim_nonneg},
+    \leanid{Matrix.not_exists_two_dim_isotropic},
+    \leanid{Matrix.exists_neg_orthonormal_eigenbasis},
+    \leanid{Matrix.iSup_maxGenEigenspace_eq_top_of_forall_eigenvalue_im_eq_zero},
+    and \leanid{Matrix.exists_canonical_pair_of_column_basis}.}
+    \item The simultaneous similarity--congruence theorem in signature $(1,3)$
+    is formalized as \leanid{Matrix.exists_minkowskiCanonicalPair} in
+    \doclink{QICLean/Algebra/Matrix/MinkowskiCanonicalPairExistence.lean}. For
+    every real $4\times4$ matrix $C$ with $C^{\mathsf T}M=MC$, it constructs
+    an invertible real matrix $X$ and one of the four canonical data families
+    \leanid{Matrix.MinkowskiCanonicalData} (matching the four patterns in
+    \leanid{Matrix.GLRFourDimensionalPattern}) such that
+    $C=X^{-1}JX$ and $XMX^{\mathsf T}=N_J$.
+    \item Future-cone positivity of the Minkowski Gram matrix $RMR^{\mathsf T}$
+    excludes every pattern incompatible with the closed future cone and reduces
+    $(L^{-1}R)M(L^{-1}R)^{\mathsf T}$ for some $L\in\operatorname{SO}^{+}(1,3)$
+    to either the diagonal Gram matrix or the $(0,3)$ Jordan-2 Gram matrix
+    \leanid{Matrix.nonDiagonalGramBlock}. This is formalized as
+    \leanid{Matrix.exists_lorentz_gram_normal_form_of_cone_nonneg} in
+    \doclink{QICLean/Algebra/Matrix/MinkowskiConeExclusion.lean}.
+\end{enumerate}
+The downstream Lorentz singular value decomposition and qubit channel
+classification are proved in
+\doclink{QICLean/Channel/LorentzNormalForm/LorentzSVD.lean} and
+\doclink{QICLean/Channel/LorentzNormalForm/QubitClassification.lean}.
 
 \end{document}

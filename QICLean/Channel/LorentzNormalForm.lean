@@ -7,8 +7,11 @@ import QICLean.Channel.LorentzNormalForm.Basic
 import QICLean.Channel.LorentzNormalForm.CanonicalQubitChannels
 import QICLean.Channel.LorentzNormalForm.Infimum
 import QICLean.Channel.LorentzNormalForm.InvertibleFilter
+import QICLean.Channel.LorentzNormalForm.LorentzFrame
+import QICLean.Channel.LorentzNormalForm.LorentzSVD
 import QICLean.Channel.LorentzNormalForm.NormalForm
 import QICLean.Channel.LorentzNormalForm.PauliBlockTruncation
+import QICLean.Channel.LorentzNormalForm.QubitClassification
 import QICLean.Channel.LorentzNormalForm.QubitNormalForm
 import QICLean.Channel.LorentzNormalForm.SpinorAction
 import QICLean.Channel.LorentzNormalForm.SpinorCover
@@ -18,7 +21,7 @@ import QICLean.Channel.LorentzNormalForm.SpinorExponential
 # Lorentz normal form for quantum channels (Wolf Section 2.4, Propositions 2.8–2.11)
 
 Thin module assembling the normal-form development for quantum channels under
-filtering operations from eight focused submodules.
+filtering operations from focused submodules.
 
 * `QICLean.Channel.LorentzNormalForm.Basic` — SL-filtering operations, the
   doubly-stochastic predicates, and the shared Kronecker-conjugation and
@@ -32,14 +35,23 @@ filtering operations from eight focused submodules.
 * `QICLean.Channel.LorentzNormalForm.InvertibleFilter` — the general
   invertible Kraus-rank-one filters used in Wolf Proposition 2.11, including
   their scalar/determinant-one decomposition.
+* `QICLean.Channel.LorentzNormalForm.LorentzFrame` — Minkowski-metric bridges,
+  explicit `SO⁺(1,3)` elements, future-cone positivity of `T̂ M T̂ᵀ`, and
+  `SO⁺(1,3)` Lorentz frame assembly.
+* `QICLean.Channel.LorentzNormalForm.LorentzSVD` — Lorentz singular value
+  decomposition of the real Pauli transfer matrix of a qubit channel
+  (Verstraete--Dehaene--De Moor Theorem 3; Verstraete--Verschelde Theorem 8).
 * `QICLean.Channel.LorentzNormalForm.NormalForm` — Wolf Proposition 2.9, the
   generic normal form for CP maps with full Kraus rank, in square and
   rectangular forms.
 * `QICLean.Channel.LorentzNormalForm.PauliBlockTruncation` — the valid forward
   implications of Wolf Proposition 2.10 for Pauli-block truncation.
+* `QICLean.Channel.LorentzNormalForm.QubitClassification` — Wolf Proposition 2.11
+  and Verstraete--Verschelde Theorem 8: existence of invertible Kraus-rank-one
+  filters reducing every qubit channel to one of the three canonical Lorentz
+  normal forms with exact complete-positivity bounds and Choi/Kraus ranks.
 * `QICLean.Channel.LorentzNormalForm.QubitNormalForm` — the Pauli-basis
-  predicates for the qubit Lorentz normal form (Wolf Proposition 2.11;
-  existence pending).
+  predicates for the qubit Lorentz normal form (Wolf Proposition 2.11).
 * `QICLean.Channel.LorentzNormalForm.SpinorAction` — the four-dimensional
   Hermitian congruence action of `SL(2,ℂ)` and its action on Pauli transfer
   matrices (Wolf Equations (2.41)--(2.43)).
