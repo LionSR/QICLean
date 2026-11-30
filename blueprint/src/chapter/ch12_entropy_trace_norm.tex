@@ -1606,6 +1606,29 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
 \end{proof}
 
+\begin{lemma}[Trace distance from a lower matrix order bound]
+    \label{lem:trace_distance_one_sided_scale}
+    \lean{Matrix.traceDistance_le_one_sub_of_lower_smul}
+    \leanok
+    \uses{def:trace_distance,def:density_matrices}
+    For density matrices $\rho,\sigma$ and a real $m$ with $m\sigma\le\rho$,
+    \begin{align}
+        \delta(\rho,\sigma)&\le 1-m.
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:trace_distance_jordan,lem:positive_part_support_projection,
+        lem:psd_trace_pairing_bounds}
+    The trace of the lower order bound gives $m\le1$. Thus
+    \begin{align}
+        \rho-\sigma&=(\rho-m\sigma)-(1-m)\sigma
+    \end{align}
+    is a difference of two positive matrices. If $P$ projects onto
+    the positive part of the difference, then
+    $\delta(\rho,\sigma)\le\operatorname{tr}(P(\rho-m\sigma))
+    \le\operatorname{tr}(\rho-m\sigma)=1-m$.
+\end{proof}
+
 \begin{theorem}[Trace distance from two-sided matrix order]
     \label{thm:trace_distance_sandwich_ratios}
     \lean{Matrix.traceDistance_le_sandwich_fraction,
@@ -1938,34 +1961,57 @@ Theorem~\ref{thm:trace_norm_abs}.
     $-A$ are both positive semidefinite, then $0\le A\le 0$ and $A=0$.
 \end{proof}
 
-\begin{theorem}[Trace distance from Hilbert's projective distance]
+\begin{definition}[Reciprocal difference at the optimal cone scales]
+    \label{def:optimal_trace_reciprocal_difference}
+    \lean{SemidefiniteProgram.HermitianMatrix.projectiveTraceReciprocal}
+    \leanok
+    \uses{def:hermitian_psd_cone,def:lower_cone_ratio,def:dual_order_ratios}
+    For Hermitian matrices $A,B$ in the positive cone $C$, set
+    \begin{align}
+        R_C(A,B)&=\frac{1}{1+\inf(A/B)}-\frac{1}{1+M(A,B)}.
+    \end{align}
+    Here $M(A,B)$ is the extended upper scale. The second reciprocal
+    is zero when $M(A,B)=+\infty$.
+\end{definition}
+
+\begin{theorem}[Trace distance from the optimal scales and Hilbert distance]
     \label{thm:trace_distance_from_extended_projective_distance}
-    \lean{SemidefiniteProgram.HermitianMatrix.traceDistance_le_projectiveContractionFactor,
+    \lean{SemidefiniteProgram.HermitianMatrix.traceDistance_le_projectiveTraceReciprocal_le_factor,
+        SemidefiniteProgram.HermitianMatrix.traceDistance_le_projectiveContractionFactor,
         SemidefiniteProgram.HermitianMatrix.ne_zero_of_toMatrix_trace_eq_one}
     \leanok
     \uses{def:hermitian_psd_cone,def:extended_projective_diameter,def:trace_distance,
-        def:density_matrices}
+        def:density_matrices,def:optimal_trace_reciprocal_difference}
     Let $C$ be the positive-semidefinite cone of finite-dimensional
     Hermitian matrices. For density matrices $A,B$,
     \begin{align}
-        \delta(A,B)\le k\bigl(\overline D_C(A,B)\bigr),
+        \delta(A,B)&\le R_C(A,B)\le k\bigl(\overline D_C(A,B)\bigr).
     \end{align}
-    where $\delta$ is half the trace norm of $A-B$, and $k$ equals
-    $\tanh(\overline D_C(A,B)/4)$ at finite distance and $1$ at infinite
-    distance \cite[Equation~(8.70)]{Wolf2012Quantum}.
+    The coefficient $k$ equals $\tanh(\overline D_C(A,B)/4)$ at finite
+    distance and $1$ at infinite distance. This is the chain in
+    \cite[Proposition~8.3, Equations~(8.70)--(8.71)]{Wolf2012Quantum}.
+    There is no invertibility or common-support hypothesis.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:hermitian_psd_projective_order,thm:extended_projective_distance_finite,
-        thm:trace_distance_sandwich_ratios,lem:salient_cone_ratios,lem:trace_distance_jordan}
-    If the distance is infinite, use $\delta(A,B)\le 1$.
-    Otherwise the trace-one matrices are nonzero and the lower scale
-    $m=\inf(A/B)$ and upper scale $M=1/\inf(B/A)$ are positive and
-    attained. Thus $mB\le A\le MB$ and the trace sandwich estimate gives
+        thm:trace_distance_sandwich_ratios,lem:trace_distance_one_sided_scale,
+        lem:salient_cone_ratios,thm:dual_variational_projective_scales,
+        lem:finite_projective_distance_nonnegative,lem:birkhoff_scalar_logistic_bound}
+    Trace one makes both matrices nonzero. Put $m=\inf(A/B)$ and
+    $M=1/\inf(B/A)$ in the extended sense. The lower scale is
+    attained. If $M=+\infty$, then $R_C(A,B)=(1+m)^{-1}$ and
     \begin{align}
-        \delta(A,B)\le\frac{\sqrt M-\sqrt m}{\sqrt M+\sqrt m}
-            =\tanh\bigl(\log(M/m)/4\bigr).
+        \delta(A,B)&\le1-m\le(1+m)^{-1}\le1.
     \end{align}
-    The logarithm is precisely the finite projective distance.
+    For finite $M$, $mB\le A\le MB$ gives the first inequality by
+    the reciprocal sandwich estimate. If $m=0$, the distance is
+    infinite, and $R_C(A,B)\le1$. Otherwise $0<m\le M$ and
+    \begin{align}
+        R_C(A,B)&=\frac{M}{1+M}-\frac{m}{1+m}
+        \le\tanh\bigl(\log(M/m)/4\bigr).
+    \end{align}
+    The bound is the scalar logistic inequality at one, and
+    $\log(M/m)$ is the finite projective distance.
 \end{proof}
 
 \begin{lemma}[Closure of finite extended projective bounds at nonzero pairs]

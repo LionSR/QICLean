@@ -37,6 +37,47 @@ private lemma sandwichScales_le_one_le
     Complex.smul_re, smul_eq_mul, mul_one] at h₁ h₂
   exact ⟨sub_nonneg.mp h₁, sub_nonneg.mp h₂⟩
 
+private theorem scale_traceDistance_le_trace_of_psd_difference
+    {ρ σ A B : Matrix n n ℂ} {s : ℝ} (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian)
+    (ht : ρ.trace = σ.trace) (hA : A.PosSemidef) (hB : B.PosSemidef)
+    (hAB : A - B = s • (ρ - σ)) :
+    s * traceDistance ρ σ ≤ A.trace.re := by
+  have hX := hρ.sub hσ
+  let P := hX.posPartSupportProj
+  have hP : P * (ρ - σ) = (ρ - σ)⁺ := hX.posPartSupportProj_mul_self
+  have hpos := (re_trace_posPart_eq_traceDistance hρ hσ ht).1
+  have hscale : s * traceDistance ρ σ = (P * A).trace.re - (P * B).trace.re := by
+    have h := congrArg (fun X : Matrix n n ℂ ↦ (P * X).trace.re) hAB
+    simpa only [mul_sub, mul_smul_comm, hP, trace_sub, Complex.sub_re, trace_smul,
+      Complex.smul_re, smul_eq_mul, hpos] using h.symm
+  have hupper := hA.re_trace_mul_le_of_le_one hX.posPartSupportProj_le_one
+  have hlower := hX.posPartSupportProj_posSemidef.re_trace_mul_nonneg hB
+  rw [hscale]
+  exact (sub_le_self _ hlower).trans hupper
+
+/-- An attained lower order bound controls trace distance even when the
+upper cone scale is infinite. -/
+theorem traceDistance_le_one_sub_of_lower_smul
+    {ρ σ : Matrix n n ℂ} {m : ℝ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
+    (hρ1 : ρ.trace = 1) (hσ1 : σ.trace = 1) (hlo : m • σ ≤ ρ) :
+    traceDistance ρ σ ≤ 1 - m := by
+  let A := ρ - m • σ
+  have hA : A.PosSemidef := Matrix.le_iff.mp hlo
+  have hta : A.trace.re = 1 - m := by simp [A, trace_sub, trace_smul, hρ1, hσ1]
+  have hm : m ≤ 1 := by
+    have h := (RCLike.nonneg_iff.mp hA.trace_nonneg).1
+    change 0 ≤ A.trace.re at h
+    rw [hta] at h
+    linarith
+  let B := (1 - m) • σ
+  have hB : B.PosSemidef := hσ.smul (sub_nonneg.mpr hm)
+  have hAB : A - B = (1 : ℝ) • (ρ - σ) := by
+    dsimp only [A, B]
+    module
+  have h := scale_traceDistance_le_trace_of_psd_difference hρ.isHermitian hσ.isHermitian
+    (hρ1.trans hσ1.symm) hA hB hAB
+  simpa only [one_mul, hta] using h
+
 /-- The positive pieces from a two-sided sandwich give the sharper rational
 bound preceding Wolf's (8.70), as in Reeb–Kastoryano–Wolf (28). -/
 theorem traceDistance_le_sandwich_fraction
@@ -55,20 +96,11 @@ theorem traceDistance_le_sandwich_fraction
     module
   have hta : A.trace.re = (M - 1) * (1 - m) := by
     simp [A, trace_smul, trace_sub, hρ1, hσ1]
-  have hX := hρ.isHermitian.sub hσ.isHermitian
-  let P := hX.posPartSupportProj
-  have hP : P * (ρ - σ) = (ρ - σ)⁺ := hX.posPartSupportProj_mul_self
-  have hpos := (re_trace_posPart_eq_traceDistance hρ.isHermitian hσ.isHermitian
-    (hρ1.trans hσ1.symm)).1
-  have hscale : (M - m) * traceDistance ρ σ = (P * A).trace.re - (P * B).trace.re := by
-    have h := congrArg (fun X : Matrix n n ℂ ↦ (P * X).trace.re) hAB
-    simpa only [mul_sub, mul_smul_comm, hP, trace_sub, Complex.sub_re, trace_smul,
-      Complex.smul_re, smul_eq_mul, hpos] using h.symm
-  have hupper := hA.re_trace_mul_le_of_le_one hX.posPartSupportProj_le_one
-  have hlower := hX.posPartSupportProj_posSemidef.re_trace_mul_nonneg hB
+  have h := scale_traceDistance_le_trace_of_psd_difference hρ.isHermitian hσ.isHermitian
+    (hρ1.trans hσ1.symm) hA hB hAB
   apply (le_div_iff₀ (sub_pos.mpr hlt)).2
-  rw [mul_comm, hscale, ← hta]
-  linarith
+  rw [mul_comm, ← hta]
+  exact h
 
 /-- Wolf (8.70) for any nonnegative two-sided order scales. The right-hand
 side is zero when both scales coincide, in which case the states coincide. -/
