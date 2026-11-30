@@ -1115,6 +1115,68 @@ Theorem~\ref{thm:trace_norm_abs}.
     $X\mapsto\langle\psi|X|\psi\rangle\Id$ works for any unit $\psi$.
 \end{proof}
 
+\section{Optimal projective scales for positive matrices}
+
+\begin{definition}[Upper order scale]
+    \label{def:matrix_upper_order_scale}
+    \lean{Matrix.PosSemidef.upperOrderScale}
+    \leanok
+    For matrices $A,B$, take the infimum of the nonnegative real numbers $r$
+    for which $A\le rB$, in the extended nonnegative reals.
+    The infimum is $+\infty$ when no such $r$ exists.
+\end{definition}
+
+\begin{theorem}[Support-normalized order comparison]
+    \label{thm:psd_upper_scale_iff}
+    \lean{Matrix.PosSemidef.le_smul_iff_kernel_le_and_norm_supportInvSqrt,
+        Matrix.PosSemidef.isLeast_upperScale_norm_supportInvSqrt}
+    \leanok
+    Let $A,B$ be positive semidefinite, $r\ge0$, and let $K=B^{-1/2}_{\mathrm{supp}}$.
+    Then $A\le rB$ if and only if $\ker B\subseteq\ker A$ and
+    $\lVert KAK\rVert_\infty\le r$.
+    When $\ker B\subseteq\ker A$, $\lVert KAK\rVert_\infty$ is the least
+    admissible nonnegative scale.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:support_inverse_kernel, lem:support_inverse_square_root_sandwich,
+        thm:support_inverse_square_root_tensor_product}
+    The order bound gives kernel inclusion, and congruence gives
+    $KAK\le rKBK=rP_B\le r\Id$. This is equivalent to the operator norm
+    bound because $KAK\ge0$. Conversely, write $S=B^{1/2}$.
+    Since $SK=KS=P_B$ and kernel inclusion gives $P_BAP_B=A$, congruence
+    of $KAK\le r\Id$ gives
+    \begin{align}
+        A=P_BAP_B=S(KAK)S\le rS^2=rB.
+    \end{align}
+    Under inclusion, taking $r=\lVert KAK\rVert_\infty$ attains the least scale.
+\end{proof}
+
+\begin{theorem}[Upper and lower projective scales]
+    \label{thm:psd_projective_optimal_scales}
+    \lean{Matrix.PosSemidef.upperOrderScale_eq_norm_or_top,
+        Matrix.PosSemidef.isGreatest_lowerScale_inv_norm_or_zero}
+    \leanok
+    \uses{def:matrix_upper_order_scale}
+    Let $A,B$ be positive semidefinite. The upper scale is
+    $\lVert B^{-1/2}_{\mathrm{supp}}AB^{-1/2}_{\mathrm{supp}}\rVert_\infty$
+    when $\ker B\subseteq\ker A$, and $+\infty$ otherwise.
+    If $B\ne0$, the largest nonnegative $t$ with $tB\le A$ is
+    $\lVert A^{-1/2}_{\mathrm{supp}}BA^{-1/2}_{\mathrm{supp}}\rVert_\infty^{-1}$
+    when $\ker A\subseteq\ker B$, and zero otherwise. These are
+    \cite[Equations~(8.76)--(8.77)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:psd_upper_scale_iff}
+    The admissible upper scales are either nonempty and contain their
+    least element, or empty if kernel inclusion fails. For $t>0$,
+    \begin{align}
+        tB\le A \quad\Longleftrightarrow\quad B\le t^{-1}A.
+    \end{align}
+    The least reverse upper scale is strictly positive when $B\ne0$,
+    so its reciprocal gives the greatest lower scale. Without reverse
+    kernel inclusion no positive $t$ can satisfy the inequality.
+\end{proof}
+
 \section{Projective pinching}
 
 \begin{theorem}[Projective pinching inequality]
@@ -1154,12 +1216,47 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{def:lower_cone_ratio}
     \lean{ProperCone.lowerRatio, ProperCone.NormMonotone}
     \leanok
-    Let $C$ be a closed convex cone in a real normed space, and suppose
-    $\|x\|\le\|x+y\|$ for $x,y\in C$. For $a,b\in C$ with $b\ne0$, put
-    $\inf(a/b)=\sup\{t\ge0:a-tb\in C\}$.
+    For a closed convex cone $C$ in a real normed space, put
+    $\inf(a/b)=\sup\{t\ge0:a-tb\in C\}$. A norm is monotone on $C$ if
+    $\lVert x\rVert\le\lVert x+y\rVert$ for $x,y\in C$.
+    The supremum is finite under the hypotheses of Lemma~\ref{lem:salient_cone_ratios}
+    or Lemma~\ref{lem:lower_cone_ratio_bounds}.
     Here the source notation is defined by the order description in
     \cite[Chapter~8, Equation~(8.61)]{Wolf2012Quantum}.
 \end{definition}
+
+\begin{lemma}[Cone ratios without a monotone norm]
+    \label{lem:salient_cone_ratios}
+    \lean{ProperCone.lowerRatio_bddAbove_of_salient, ProperCone.lowerRatio_mem_of_salient,
+        ProperCone.lowerRatio_pos_of_mem_interior, ProperCone.lowerRatio_mul_le_one_of_salient,
+        ProperCone.inv_lowerRatio_isLeast_upperScale_of_salient}
+    \leanok
+    \uses{def:lower_cone_ratio}
+    Let $C$ be a closed cone containing no opposite nonzero rays.
+    For $b\in C\setminus\{0\}$ the set $\{t\ge0:a-tb\in C\}$ is bounded above.
+    If $a\in C$, then the supremum $m=\inf(a/b)$ is attained, and if
+    $a\in\operatorname{int}C$ then $m>0$.
+    If also $a\ne0$, then $\inf(a/b)\inf(b/a)\le1$.
+    For nonzero $a\in C$ with $\inf(b/a)>0$, its reciprocal is the least positive $t$
+    with $tb-a\in C$, as in \cite[Equations~(8.60)--(8.61)]{Wolf2012Quantum}.
+\end{lemma}
+\begin{proof}\leanok
+    If $a-t_n b\in C$ for $t_n>n+1$, closedness would give
+    \begin{align}
+        t_n^{-1}(a-t_n b)=t_n^{-1}a-b \longrightarrow -b\in C,
+    \end{align}
+    contradicting salience. For $a\in C$ the admissible set is closed and
+    contains zero, so it contains its finite supremum. If $a$ is interior,
+    then $a-(n+1)^{-1}b\in C$ for all sufficiently large $n$.
+    Writing $r=\inf(b/a)$, one has
+    \begin{align}
+        (b-ra)+r(a-mb)=(1-rm)b\in C.
+    \end{align}
+    If $rm>1$, scaling this vector would put $-b$ in $C$.
+    Finally, when $r>0$, one has $r^{-1}b-a=r^{-1}(b-ra)\in C$,
+    and each feasible $tb-a\in C$ with $t>0$ gives
+    $b-t^{-1}a\in C$, hence $t^{-1}\le r$.
+\end{proof}
 
 \begin{lemma}[Attainment and bounds for cone ratios]
     \label{lem:lower_cone_ratio_bounds}
@@ -1169,17 +1266,23 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:lower_cone_ratio}
     Let $b\in C$ with $b\ne0$, and let $a$ be any vector in the ambient space.
-    The admissible set $S=\{t\ge0:a-tb\in C\}$ is bounded above by
-    $\|a\|/\|b\|$. Every $t\in S$ satisfies $t\le\inf(a/b)$.
+    The admissible set $S=\{t\ge0:a-tb\in C\}$ is bounded above. Every $t\in S$ satisfies $t\le\inf(a/b)$.
     If additionally $a\in C$, then $S$ contains zero, its supremum is attained,
     and $0\le\inf(a/b)\le\|a\|/\|b\|$.
     If also $a\ne0$, then $\inf(a/b)\inf(b/a)\le1$.
 \end{lemma}
 \begin{proof}\leanok
-    Monotonicity gives $t\|b\|\le\|a\|$ for each admissible $t$.
-    The supremum bounds every admissible scale. When $a\in C$, zero is
-    admissible, and closedness gives attainment. When also $a\ne0$,
-    multiplying the norm bounds in both directions gives the product bound.
+    \uses{lem:salient_cone_ratios}
+    A monotone norm implies salience. Indeed, for $x,-x\in C$,
+    \begin{align}
+        \lVert x\rVert\le\lVert x+(-x)\rVert=0.
+    \end{align}
+    Lemma~\ref{lem:salient_cone_ratios} gives boundedness, attainment, and the
+    product bound. For each admissible $t$, norm monotonicity also gives
+    \begin{align}
+        t\lVert b\rVert\le\lVert tb+(a-tb)\rVert=\lVert a\rVert,
+    \end{align}
+    so the supremum is at most $\lVert a\rVert/\lVert b\rVert$.
 \end{proof}
 
 \begin{theorem}[Norm comparison from cone ratios]
@@ -1289,6 +1392,551 @@ Theorem~\ref{thm:trace_norm_abs}.
     Apply $T$ to $a-\inf(a/b)b\in C$ and use the supremum property in $K$.
     Multiply the inequalities in both directions and use monotonicity of
     the logarithm.
+\end{proof}
+
+\begin{theorem}[Sharp scalar estimate for the Birkhoff coefficient]
+    \label{thm:birkhoff_scalar_log_ratio}
+    \lean{Real.birkhoff_endpoint_log_ratio_le}
+    \leanok
+    Let $0<\alpha\le\beta$, $0<m\le M$, and $\log(\beta/\alpha)\le\Delta$.
+    The fractional-linear endpoints obey
+    \[
+        \log\frac{(M\beta+m)/(1+\beta)}{(M\alpha+m)/(1+\alpha)}
+        \le \tanh(\Delta/4)\log(M/m).
+    \]
+    This is the scalar estimate used in the finite-diameter case of
+    \cite[Theorem~8.18]{Wolf2012Quantum}; no cone transport is asserted here.
+\end{theorem}
+\begin{proof}\leanok
+    Put $r=M/m$ and
+    $F(t)=\log\frac{1+\beta e^t}{1+\beta}
+          -\log\frac{1+\alpha e^t}{1+\alpha}$.
+    Since
+    \[
+        \frac{Ma+m}{1+a}=m\frac{1+ar}{1+a},
+    \]
+    the factor $m$ cancels from the endpoint ratio. Its logarithm is
+    $F(\log r)$, and $F(0)=0$.
+    For $x=e^t$ the derivative is
+    $\frac{\beta x}{1+\beta x}-\frac{\alpha x}{1+\alpha x}$.
+    It is nonnegative. To bound it above by
+    $(\sqrt\beta-\sqrt\alpha)/(\sqrt\beta+\sqrt\alpha)$, clear the
+    positive denominators and use
+    $(\sqrt\beta-\sqrt\alpha)(1-x\sqrt{\alpha\beta})^2\ge0$.
+    Equality occurs at $x=1/\sqrt{\alpha\beta}$.
+    The mean-value bound gives the result because the square-root ratio
+    is $\tanh(\log(\beta/\alpha)/4)$ and this coefficient increases
+    with the diameter.
+\end{proof}
+
+\begin{theorem}[Birkhoff order bounds from the two residuals]
+    \label{thm:birkhoff_order_sandwich_from_residuals}
+    \lean{ProperCone.birkhoff_endpoints_mem_of_residual_order,
+        ProperCone.exists_birkhoff_order_sandwich}
+    \leanok
+    Write $x\le_C y$ for $y-x\in C$, and let $u=x-my$ and $v=My-x$.
+    If $\alpha v\le_C u\le_C\beta v$ with $\alpha,\beta\ge0$, then
+    \begin{align}
+        Ly\le_C x\le_C Uy,\qquad
+        L=\frac{M\alpha+m}{1+\alpha},\qquad
+        U=\frac{M\beta+m}{1+\beta}.
+    \end{align}
+    If additionally $0<\alpha\le\beta$, $0<m\le M$, and
+    $\log(\beta/\alpha)\le\Delta$, then $0<L\le U$ and
+    \begin{align}
+        \log(U/L)\le\tanh(\Delta/4)\log(M/m).
+    \end{align}
+    This is the residual comparison in the proof of
+    \href{https://arxiv.org/pdf/1102.5170}{Reeb, Kastoryano and Wolf, Theorem~4}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:birkhoff_scalar_log_ratio}
+    Clearing positive denominators gives
+    \begin{align}
+        (1+\alpha)(x-Ly)&=u-\alpha v\in C,\\
+        (1+\beta)(Uy-x)&=\beta v-u\in C.
+    \end{align}
+    Multiplying by the positive reciprocals proves the order bounds.
+    With the additional hypotheses $L>0$, and the numerator of $U-L$
+    over the common denominator is $(M-m)(\beta-\alpha)\ge0$.
+    Theorem~\ref{thm:birkhoff_scalar_log_ratio} bounds the logarithm.
+\end{proof}
+
+\begin{theorem}[Interior cone residuals after relaxing the interval]
+    \label{thm:birkhoff_relaxed_interior_residuals}
+    \lean{ProperCone.add_pos_smul_mem_interior,
+        ProperCone.birkhoff_relaxed_residuals_mem_interior}
+    \leanok
+    If $z\in C$, $y\in\operatorname{int}C$, and $\epsilon>0$, then
+    $z+\epsilon y\in\operatorname{int}C$.
+    Thus if $my\le_C x\le_C My$, both $x-(m-\epsilon)y$ and
+    $(M+\epsilon)y-x$ lie in $\operatorname{int}C$.
+\end{theorem}
+\begin{proof}\leanok
+    The continuous map $w\mapsto\epsilon^{-1}(w-z)$ takes
+    $z+\epsilon y$ to $y$. Its inverse image of $\operatorname{int}C$
+    is an open neighborhood inside $C$: if $\epsilon^{-1}(w-z)\in C$,
+    then $w=z+\epsilon(\epsilon^{-1}(w-z))\in C$.
+    For the two relaxed residuals,
+    \begin{align}
+        x-(m-\epsilon)y&=(x-my)+\epsilon y,\\
+        (M+\epsilon)y-x&=(My-x)+\epsilon y.
+    \end{align}
+\end{proof}
+
+\begin{definition}[Finite projective distance]
+    \label{def:finite_projective_distance}
+    \lean{ProperCone.finiteProjectiveDistance}
+    \leanok
+    \uses{def:lower_cone_ratio}
+    Write $D_C(x,y)=-\log(\inf(x/y)\inf(y/x))$ for the real formula
+    representing Hilbert's projective distance when both ratios are positive.
+    This is not a definition of the distance for incomparable vectors.
+\end{definition}
+
+\begin{definition}[Finite interior diameter bound]
+    \label{def:finite_interior_diameter_bound}
+    \lean{ProperCone.HasFiniteProjectiveDiameter}
+    \leanok
+    \uses{def:finite_projective_distance}
+    A linear map $T$ has finite interior diameter bound $\Delta$ from $C$ to
+    $K$ if for every $u,v\in\operatorname{int} C$, both lower ratios of
+    $Tu,Tv$ in $K$ are positive and $D_K(Tu,Tv)\le\Delta$.
+    This is the upper-bound condition on the supremum in
+    \cite[Equation~(8.88)]{Wolf2012Quantum}.
+\end{definition}
+
+\begin{theorem}[Images of interior vectors under a nonzero positive map]
+    \label{thm:positive_map_interior_ne_zero}
+    \lean{ProperCone.map_ne_zero_of_mem_interior}
+    \leanok
+    Let $T\ne0$ be positive from $C$ to a closed salient cone $K$.
+    If $x\in\operatorname{int} C$, then $Tx\ne0$.
+\end{theorem}
+\begin{proof}\leanok
+    If $Tx=0$, take any vector $v$ and choose $e>0$ small enough that
+    $x\pm e v\in C$. The images of both perturbed points are in $K$:
+    \begin{align}
+        T(x+ev)=eTv,\qquad T(x-ev)=-eTv.
+    \end{align}
+    Salience forces $Tv=0$ for every $v$, contradicting $T\ne0$.
+\end{proof}
+
+\begin{theorem}[Finite projective distance from an order sandwich]
+    \label{thm:finite_projective_distance_le_sandwich}
+    \lean{ProperCone.finiteProjectiveDistance_le_of_sandwich}
+    \leanok
+    \uses{def:finite_projective_distance}
+    If $x,y$ are nonzero in a closed salient cone $C$ and
+    $ly\le_C x\le_C uy$ with $0<l\le u$, then $D_C(x,y)\le\log(u/l)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios}
+    The lower ratio $\inf(x/y)$ is at least $l$, and
+    $y-u^{-1}x\in C$ gives $\inf(y/x)\ge u^{-1}$.
+    Taking the negative logarithm of their product gives
+    \begin{align}
+        D_C(x,y)\le -\log(lu^{-1})=\log(u/l).
+    \end{align}
+\end{proof}
+
+\begin{theorem}[Birkhoff contraction under a finite interior diameter bound]
+    \label{thm:birkhoff_finite_interior_diameter}
+    \lean{ProperCone.finiteProjectiveDistance_map_le_tanh_mul}
+    \leanok
+    \uses{def:finite_interior_diameter_bound}
+    Let $C,K$ be closed salient cones in real normed spaces and $T$
+    a positive linear map from $C$ to $K$ with finite interior diameter bound
+    $\Delta$. For $x,y\in\operatorname{int} C$,
+    \begin{align}
+        D_K(Tx,Ty)\le \tanh(\Delta/4) D_C(x,y).
+    \end{align}
+    This is the pointwise finite-diameter form of
+    \cite[Equation~(8.89)]{Wolf2012Quantum}, including pairs on the same ray.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero, lem:salient_cone_ratios,
+        thm:birkhoff_relaxed_interior_residuals,
+        thm:birkhoff_order_sandwich_from_residuals,
+        thm:finite_projective_distance_le_sandwich}
+    The finite-diameter hypothesis for $(x,x)$ excludes $T=0$: for the
+    zero pair, $\{t\ge0:0-t0\in K\}=[0,\infty)$ is unbounded, so its
+    real supremum has the default value zero, not a positive ratio.
+    The attained input scales are $m=\inf(x/y)>0$ and
+    $M=1/\inf(y/x)\ge m$. For $e_n=m/(2(n+1))$, set $m_n=m-e_n>0$ and
+    $M_n=M+e_n$. Then $u_n=x-m_n y$ and $v_n=M_n y-x$ are interior.
+    Their images are nonzero. Their two output ratios give a positive
+    residual sandwich with $\log(\beta_n/\alpha_n)\le\Delta$ by the
+    interior diameter hypothesis. The endpoint and order-sandwich bounds give
+    \begin{align}
+        D_K(Tx,Ty)\le\log(U_n/L_n)
+            \le\tanh(\Delta/4)\log(M_n/m_n).
+    \end{align}
+    The left side is fixed, and $\log(M_n/m_n)\to\log(M/m)=D_C(x,y)$.
+\end{proof}
+
+\begin{definition}[Extended projective distance]
+    \label{def:extended_projective_distance}
+    \lean{ProperCone.projectiveEDist, ProperCone.projectiveEDist_zero_zero}
+    \leanok
+    \uses{def:finite_projective_distance}
+    For two nonzero vectors, the extended distance is $D_C(x,y)$ when
+    both lower ratios are strictly positive and $+\infty$ otherwise.
+    Two zero vectors have distance zero; a mixed pair has distance $+\infty$.
+    The zero-pair value is a convention, not a projective ray.
+\end{definition}
+
+\begin{theorem}[Finite branch of the extended projective distance]
+    \label{thm:extended_projective_distance_finite}
+    \lean{ProperCone.projectiveEDist_ne_top_iff, ProperCone.projectiveEDist_eq_ofReal}
+    \leanok
+    \uses{def:extended_projective_distance}
+    For nonzero $x,y$, the extended distance is finite if and only if
+    the two lower ratios are positive. In that case it is the real
+    formula $D_C(x,y)$ embedded in the extended nonnegative reals.
+\end{theorem}
+\begin{proof}\leanok
+    In the finite branch the embedding of a real number into the extended
+    nonnegative reals is never infinite; the other branch is $+\infty$.
+\end{proof}
+
+\begin{definition}[Interior projective diameter and contraction coefficient]
+    \label{def:extended_projective_diameter}
+    \lean{ProperCone.projectiveDiameter, ProperCone.projectiveContractionFactor}
+    \leanok
+    \uses{def:extended_projective_distance}
+    Let $\overline D_C$ denote the extended distance. The diameter and
+    coefficient are
+    \begin{align}
+        \Delta(T)&=\sup_{x,y\in\operatorname{int}C}\overline D_K(Tx,Ty),\\
+        k(\Delta)&=
+        \begin{cases}
+            \tanh(\Delta/4), & \Delta<+\infty,\\
+            1, & \Delta=+\infty.
+        \end{cases}
+    \end{align}
+    This is the diameter in \cite[Equation~(8.88)]{Wolf2012Quantum};
+    the second branch uses $\tanh(+\infty)=1$.
+\end{definition}
+
+\begin{lemma}[Order and salience in the Hermitian matrix cone]
+    \label{lem:hermitian_psd_projective_order}
+    \lean{SemidefiniteProgram.HermitianMatrix.sub_smul_mem_psdCone_iff,
+        SemidefiniteProgram.HermitianMatrix.psdCone_salient}
+    \leanok
+    \uses{def:hermitian_psd_cone}
+    If $C$ is the positive-semidefinite cone of Hermitian matrices and
+    $A,B$ are Hermitian, then for real $r$,
+    \begin{align}
+        A-rB\in C \quad\Longleftrightarrow\quad rB\le A .
+    \end{align}
+    The cone is salient.
+\end{lemma}
+\begin{proof}\leanok
+    The comparison is the definition of Löwner order. If $A$ and
+    $-A$ are both positive semidefinite, then $0\le A\le 0$ and $A=0$.
+\end{proof}
+
+\begin{theorem}[Trace distance from Hilbert's projective distance]
+    \label{thm:trace_distance_from_extended_projective_distance}
+    \lean{SemidefiniteProgram.HermitianMatrix.traceDistance_le_projectiveContractionFactor,
+        SemidefiniteProgram.HermitianMatrix.ne_zero_of_toMatrix_trace_eq_one}
+    \leanok
+    \uses{def:hermitian_psd_cone,def:extended_projective_diameter,def:trace_distance,
+        def:density_matrices}
+    Let $C$ be the positive-semidefinite cone of finite-dimensional
+    Hermitian matrices. For density matrices $A,B$,
+    \begin{align}
+        \delta(A,B)\le k\bigl(\overline D_C(A,B)\bigr),
+    \end{align}
+    where $\delta$ is half the trace norm of $A-B$, and $k$ equals
+    $\tanh(\overline D_C(A,B)/4)$ at finite distance and $1$ at infinite
+    distance \cite[Equation~(8.70)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hermitian_psd_projective_order,thm:extended_projective_distance_finite,
+        thm:trace_distance_sandwich_ratios,lem:salient_cone_ratios,lem:trace_distance_jordan}
+    If the distance is infinite, use $\delta(A,B)\le 1$.
+    Otherwise the trace-one matrices are nonzero and the lower scale
+    $m=\inf(A/B)$ and upper scale $M=1/\inf(B/A)$ are positive and
+    attained. Thus $mB\le A\le MB$ and the trace sandwich estimate gives
+    \begin{align}
+        \delta(A,B)\le\frac{\sqrt M-\sqrt m}{\sqrt M+\sqrt m}
+            =\tanh\bigl(\log(M/m)/4\bigr).
+    \end{align}
+    The logarithm is precisely the finite projective distance.
+\end{proof}
+
+\begin{theorem}[Diameter and coefficient of the zero map]
+    \label{thm:zero_projective_diameter}
+    \lean{ProperCone.projectiveDiameter_zero_and_factor_zero}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    The zero map has diameter zero, and $k(0)=0$.
+\end{theorem}
+\begin{proof}\leanok
+    Every image pair is $(0,0)$ and has distance zero. Thus the supremum
+    is zero, and $\tanh(0/4)=0$.
+\end{proof}
+
+\begin{theorem}[Positive maps do not increase the extended projective distance]
+    \label{thm:extended_projective_distance_nonexpansive}
+    \lean{ProperCone.projectiveEDist_map_le_of_images_ne_zero}
+    \leanok
+    \uses{def:extended_projective_distance}
+    Let $C,K$ be closed salient cones and $T$ positive from $C$ to $K$.
+    If $x,y\in C$ and $Tx,Ty$ are nonzero, then
+    $\overline D_K(Tx,Ty)\le\overline D_C(x,y)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,thm:extended_projective_distance_finite}
+    The claim is immediate if the input distance is infinite. Otherwise
+    each attained input lower scale remains admissible after applying $T$:
+    \begin{align}
+        x-\inf(x/y)y\in C
+        \quad\Longrightarrow\quad
+        Tx-\inf(x/y)Ty\in K.
+    \end{align}
+    Both ratios increase, so the negative logarithm of their product decreases.
+\end{proof}
+
+\begin{theorem}[Birkhoff contraction at finite or infinite diameter]
+    \label{thm:birkhoff_extended_interior_diameter}
+    \lean{ProperCone.projectiveEDist_map_le_diameter_factor}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $T$ be a positive linear map from a closed salient cone $C$ to a
+    closed salient cone $K$. For $x,y\in\operatorname{int}C$,
+    \begin{align}
+        \overline D_K(Tx,Ty)\le k(\Delta(T))\,\overline D_C(x,y).
+    \end{align}
+    This is the pointwise form of \cite[Equation~(8.89)]{Wolf2012Quantum}
+    with the explicit zero-pair convention.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero,thm:extended_projective_distance_finite,
+        thm:extended_projective_distance_nonexpansive,
+        thm:birkhoff_finite_interior_diameter,lem:salient_cone_ratios}
+    If $T=0$, the left side is zero. Otherwise interior images are
+    nonzero. Infinite diameter is the nonexpansive case $k=1$.
+    At finite diameter, each output distance is at most $\Delta(T)$,
+    so each output pair has two positive ratios and
+    \begin{align}
+        D_K(Tx,Ty)\le\Delta(T).
+    \end{align}
+    The input ratios are also positive by interiority; the finite
+    contraction theorem gives the bound on both real distances before
+    embedding them into the extended nonnegative reals.
+\end{proof}
+
+\begin{lemma}[Lower ratios and support containment]
+    \label{lem:hermitian_lower_ratio_support}
+    \lean{SemidefiniteProgram.HermitianMatrix.lowerRatio_eq_inv_norm_supportInvSqrt_or_zero,
+        SemidefiniteProgram.HermitianMatrix.lowerRatio_pos_iff_kernel_le}
+    \leanok
+    \uses{def:hermitian_psd_cone,lem:salient_cone_ratios}
+    Let $A,B$ be positive semidefinite with $B\ne0$, and write
+    $U_A(B)=\lVert A^{-1/2}_{\mathrm{supp}}BA^{-1/2}_{\mathrm{supp}}\rVert_\infty$.
+    The lower ratio in the Hermitian cone satisfies
+    \begin{align}
+        \inf(A/B)
+        &=
+        \begin{cases}
+            U_A(B)^{-1}, & \ker A\subseteq\ker B,\\
+            0, & \text{otherwise}.
+        \end{cases}
+    \end{align}
+    In particular the ratio is positive exactly on the first branch.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:hermitian_psd_projective_order,thm:psd_projective_optimal_scales}
+    The cone residual $A-tB$ is positive semidefinite exactly when
+    $tB\le A$. Thus the lower ratio equals the greatest admissible
+    scale. On the containment branch $B\le U_A(B)A$ and $B\ne0$,
+    so $U_A(B)>0$.
+\end{proof}
+
+\begin{theorem}[Support formula for matrix projective distance]
+    \label{thm:matrix_extended_projective_distance_support}
+    \lean{SemidefiniteProgram.HermitianMatrix.projectiveEDist_eq_log_norm_supportInvSqrt_or_top,
+        SemidefiniteProgram.HermitianMatrix.one_le_mul_norm_supportInvSqrt_of_kernel_eq}
+    \leanok
+    \uses{def:extended_projective_distance,lem:hermitian_lower_ratio_support}
+    For nonzero positive-semidefinite matrices,
+    \begin{align}
+        \overline D(A,B)&=
+        \begin{cases}
+            \log\bigl(U_A(B)U_B(A)\bigr), & \ker A=\ker B,\\
+            +\infty, & \text{otherwise}.
+        \end{cases}
+    \end{align}
+    If the supports agree, $U_A(B)U_B(A)\ge1$, so the real logarithm
+    is nonnegative. This is the distance formula following
+    \cite[Equations~(8.76)--(8.77)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:extended_projective_distance_finite,lem:salient_cone_ratios}
+    The two lower ratios are positive exactly when each kernel is
+    contained in the other. In that case their product is
+    $\bigl(U_A(B)U_B(A)\bigr)^{-1}$, which is at most one.
+    Taking the negative logarithm gives the finite formula.
+\end{proof}
+
+\begin{definition}[Support normalization of a positive matrix pair]
+    \label{def:projective_pair_normalization}
+    \lean{Matrix.projectivePairNormalize}
+    \leanok
+    \uses{def:support_inverse_square_root,def:hermitian_support_projection,
+        def:trace_prepare_map}
+    Let $A\ge0$, let $P_A$ be its support projection, and set
+    $K_A=A^{-1/2}_{\mathrm{supp}}$. The normalization is
+    \begin{align}
+        F_A(X)=K_AXK_A+\operatorname{tr}(X)(I-P_A).
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Complete positivity of support normalization]
+    \label{lem:projective_pair_normalization_cp}
+    \lean{Matrix.projectivePairNormalize_isKrausCP}
+    \leanok
+    \uses{def:projective_pair_normalization,def:is_kraus_cp}
+    For $A\ge0$, $F_A$ is completely positive.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mpdo_single_kraus_map_cp,lem:is_kraus_cp_add,def:trace_prepare_map}
+    The map $X\mapsto K_AXK_A$ has one Kraus operator, and
+    $X\mapsto\operatorname{tr}(X)(I-P_A)$ is completely positive because
+    $I-P_A\ge0$.
+\end{proof}
+
+\begin{lemma}[Recovery and order scales of the normalized pair]
+    \label{lem:projective_pair_order_recovery}
+    \lean{Matrix.projectivePairNormalize_apply_reference,Matrix.singleKrausMap_cfc_sqrt_apply_one,
+        Matrix.singleKrausMap_cfc_sqrt_projectivePairNormalize,
+        Matrix.projectivePairNormalize_order_iff}
+    \leanok
+    \uses{def:projective_pair_normalization}
+    Let $A,B\ge0$, $\operatorname{tr}A=1$, and
+    $\ker A\subseteq\ker B$. With $E=F_A(B)$ and
+    $G_A(X)=A^{1/2}XA^{1/2}$, one has
+    \begin{align}
+        F_A(A)=I,\qquad G_A(I)=A,\qquad G_A(E)=B.
+    \end{align}
+    Completely positive maps preserve Löwner order. Hence for every real $r$,
+    \begin{align}
+        rA\le B &\quad\Longleftrightarrow\quad rI\le E,\\
+        B\le rA &\quad\Longleftrightarrow\quad E\le rI.
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:support_inverse_square_root_sandwich,thm:support_inverse_square_root_tensor_product,
+        thm:support_projection_absorption_kernel_inclusion,lem:projective_pair_normalization_cp,
+        thm:positive_map_monotone}
+    The identity $K_AAK_A=P_A$ gives $F_A(A)=I$.
+    For recovery, $A^{1/2}K_A=P_A$ and
+    $A^{1/2}(I-P_A)=0$, so $G_A(E)=P_ABP_A=B$.
+    For the lower comparison, positivity gives
+    \begin{align}
+        B-rA\ge0 &\Longrightarrow F_A(B-rA)=E-rI\ge0,\\
+        E-rI\ge0 &\Longrightarrow G_A(E-rI)=B-rA\ge0.
+    \end{align}
+    Apply the same two maps to $rA-B$ and $rI-E$ for the upper comparison.
+\end{proof}
+
+\begin{lemma}[Condition number after support normalization]
+    \label{lem:projective_pair_condition_number}
+    \lean{Matrix.projectivePairNormalize_posDef_and_conditionNumber}
+    \leanok
+    \uses{def:condition_number,def:projective_pair_normalization}
+    Let $A,B\ge0$, $\operatorname{tr}A=1$, and $\ker A=\ker B$.
+    Then $E=F_A(B)$ is positive definite and
+    \begin{align}
+        \kappa(E)
+        =\lVert K_ABK_A\rVert_\infty\,\lVert K_BAK_B\rVert_\infty .
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:projective_pair_order_recovery,thm:psd_projective_optimal_scales,
+        thm:psd_upper_scale_iff,lem:pos_def_extremal_eigenvalues}
+    The optimal bounds $mA\le B\le MA$ give the same optimal bounds
+    $mI\le E\le MI$. Equal support gives $m>0$, so $E$ is positive
+    definite. Its largest and smallest eigenvalues are $M$ and $m$,
+    hence $\kappa(E)=M/m$.
+\end{proof}
+
+\begin{definition}[Matrix extended projective distance]
+    \label{def:psd_matrix_extended_projective_distance}
+    \lean{Matrix.psdProjectiveEDist}
+    \leanok
+    \uses{def:hermitian_psd_cone,def:extended_projective_distance}
+    The distance $\overline D_C(A,B)$ between positive semidefinite
+    matrices is the extended projective distance of their representatives
+    in the real Hermitian positive semidefinite cone $C$.
+\end{definition}
+
+\begin{lemma}[Distance from the completed condition number]
+    \label{lem:projective_pair_distance_condition_number}
+    \lean{Matrix.psdProjectiveEDist_eq_log_conditionNumber_or_top}
+    \leanok
+    \uses{def:psd_matrix_extended_projective_distance,def:projective_pair_normalization,
+        def:condition_number,def:density_matrices}
+    For density matrices $A,B$,
+    \begin{align}
+        \overline D_C(A,B)
+        &=
+        \begin{cases}
+            \log\kappa(F_A(B)), & \ker A=\ker B,\\
+            +\infty, & \text{otherwise}.
+        \end{cases}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:matrix_extended_projective_distance_support,lem:projective_pair_condition_number}
+    On equal supports,
+    \begin{align}
+        \overline D_C(A,B)
+         &=\log\!\left(\lVert K_ABK_A\rVert_\infty\lVert K_BAK_B\rVert_\infty\right)
+          =\log\kappa(F_A(B)).
+    \end{align}
+    For unequal supports the extended distance is infinite.
+\end{proof}
+
+\begin{theorem}[Completely positive interpolation of two states]
+    \label{thm:cp_two_state_projective_interpolation}
+    \lean{Matrix.exists_isKrausCP_map_pair_smul_iff_projectiveEDist_le}
+    \leanok
+    \uses{def:psd_matrix_extended_projective_distance,def:density_matrices,def:is_kraus_cp}
+    Let $A,B\in\MN{d}$ and $A',B'\in\MN{d'}$ be density matrices, with
+    $\ker A=\ker B$. There is a completely positive linear map $T$
+    with $T(A)=aA'$ and $T(B)=bB'$ for some $a,b>0$ if and only if
+    \begin{align}
+        \overline D_{C'}(A',B')\le \overline D_C(A,B).
+    \end{align}
+    This is \cite[Theorem~8.22, Equation~(8.96)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projective_pair_distance_condition_number,lem:projective_pair_condition_number,
+        lem:projective_pair_order_recovery,thm:cp_unital_interpolation_condition_number,
+        lem:is_kraus_cp_comp,thm:psd_upper_scale_iff,thm:positive_map_monotone}
+    Write $E=F_A(B)$ and $E'=F_{A'}(B')$. If the distance inequality
+    holds, the target distance is finite, hence $\ker A'=\ker B'$.
+    The two distances are $\log\kappa(E)$ and $\log\kappa(E')$.
+    The condition-number criterion gives a completely positive unital $U$
+    with $U(E)=\lambda E'$ for $\lambda>0$. Then
+    \begin{align}
+        T=G_{A'}\circ U\circ F_A,\qquad T(A)=A',\qquad T(B)=\lambda B'.
+    \end{align}
+    Conversely, if $T$ has the stated action, then
+    \begin{align}
+        B\le rA
+         &\Longrightarrow T(B)\le rT(A)
+          \Longrightarrow bB'\le raA'
+          \Longrightarrow \ker A'\subseteq\ker B'.
+    \end{align}
+    The reverse scale bound gives $\ker B'\subseteq\ker A'$.
+    The positive unital map $a^{-1}F_{A'}\circ T\circ G_A$
+    sends $E$ to $(b/a)E'$. Its condition-number inequality implies
+    the required distance inequality.
 \end{proof}
 
 \begin{definition}[Expanding diagonal map on the quadrant]

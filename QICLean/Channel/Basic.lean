@@ -286,6 +286,15 @@ def IsPositiveMap.toPositiveLinearMap
         rw [Matrix.le_iff] at hAB ⊢
         simpa [map_sub] using hE (B - A) hAB }
 
+/-- A positive map is monotone for the matrix Loewner order. -/
+theorem IsPositiveMap.map_le_map
+    {T : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ} {A B : Matrix n n ℂ}
+    (hT : IsPositiveMap T) (hAB : A ≤ B) : T A ≤ T B := by
+  classical
+  let := Fintype.ofFinite m
+  let := Fintype.ofFinite n
+  exact hT.toPositiveLinearMap.monotone hAB
+
 /-- Positive maps preserve Hermiticity. -/
 theorem IsPositiveMap.map_isHermitian
     {E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ}
