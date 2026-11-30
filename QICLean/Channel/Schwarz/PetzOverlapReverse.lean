@@ -270,23 +270,6 @@ private lemma petzOverlap_partialTraceRight_le_posDef [Nonempty n]
 
 /-! ### Extension to the singular support domain `ker ρ ⊆ ker σ` -/
 
-private lemma rpow_one_sub_mulVec_zero {σ : Matrix m m ℂ} (hσ : σ.PosSemidef)
-    {α : ℝ} (hα : α ≤ 0) {v : m → ℂ} (hv : σ *ᵥ v = 0) :
-    (σ ^ (1 - α)) *ᵥ v = 0 := by
-  have hsplit : σ ^ (1 - α) = σ ^ (-α) * σ := by
-    conv_rhs => rhs; rw [← CFC.rpow_one σ hσ.nonneg]
-    rw [CFC.rpow_eq_cfc_real hσ.nonneg, CFC.rpow_eq_cfc_real hσ.nonneg,
-      CFC.rpow_eq_cfc_real hσ.nonneg,
-      ← cfc_mul _ _ σ (σ.finite_real_spectrum.continuousOn _)
-        (σ.finite_real_spectrum.continuousOn _)]
-    refine cfc_congr fun x hx ↦ ?_
-    have hx0 : 0 ≤ x := spectrum_nonneg_of_nonneg hσ.nonneg hx
-    have h1 : x ^ (-α) * x ^ (1 : ℝ) = x ^ (1 - α) := by
-      rw [← Real.rpow_add_of_nonneg hx0 (by linarith) zero_le_one]
-      ring_nf
-    exact h1.symm
-  rw [hsplit, ← mulVec_mulVec, hv, mulVec_zero]
-
 private lemma re_trace_rpow_add_smul_one_eq_sum {ρ σ : Matrix m m ℂ}
     (hρ : ρ.PosSemidef) (α ε : ℝ) (hε : 0 ≤ ε) :
     petzOverlap α (ρ + ε • (1 : Matrix m m ℂ)) σ =
@@ -369,7 +352,7 @@ theorem tendsto_petzOverlap_add_smul_one {α : ℝ} (hα : α ∈ Set.Icc (-1 : 
       have hρv : ρ *ᵥ (⇑(hρ.isHermitian.eigenvectorBasis j)) = 0 := by
         rw [hρ.isHermitian.mulVec_eigenvectorBasis j, ← hj0, zero_smul]
       have hσv : (σ ^ (1 - α)) *ᵥ (⇑(hρ.isHermitian.eigenvectorBasis j)) = 0 :=
-        rpow_one_sub_mulVec_zero hσ hα.2 (hsupp _ hρv)
+        hσ.rpow_mulVec_zero (by linarith [hα.2]) (hsupp _ hρv)
       have hcol : ∀ k, U k j = hρ.isHermitian.eigenvectorBasis j k := fun _ ↦ rfl
       have hdiag : (Uᴴ * σ ^ (1 - α) * U) j j = 0 := by
         have hmul : (σ ^ (1 - α) * U) *ᵥ Pi.single j 1 = 0 := by
