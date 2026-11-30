@@ -1878,13 +1878,16 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{lem:dual_order_ratio_comparison}
     Choose a nonnegative dual functional $f$ with $f(c)>0$.
-    All lower endpoints are at most $f(a)/f(c)$, and all upper
-    endpoints are at least that value. Both sets are nonempty and
-    closed, so their finite extrema are attained. If the extrema
-    coincide, the two residuals at the common endpoint are opposite.
-    Salience forces both residuals to vanish. Conversely, if
-    $a=sc$, then $s$ is admissible as both endpoints; their ordering
-    forces both extrema to equal $s$.
+    Applying $f$ to the residuals gives the bounds for all admissible
+    $m,M$:
+    \begin{align}
+        m\le f(a)/f(c)\le M.
+    \end{align}
+    Both endpoint sets are nonempty and closed, so their finite extrema
+    are attained, with $q_c(a)\le p_c(a)$. If the extrema agree, then
+    $a-q_c(a)c$ and its negative belong to $C$; salience forces that
+    residual to vanish. If $a=sc$, the scalar $s$ is admissible on
+    both sides, giving $s\le q_c(a)\le p_c(a)\le s$.
 \end{proof}
 
 \begin{theorem}[Birkhoff contraction of signed interval widths]
@@ -1938,7 +1941,12 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{lem:hopf_order_scales_extremal,thm:birkhoff_signed_order_interval_width}
     Use $q_c(a)$ and $p_c(a)$ as input endpoints in the signed interval
-    estimate. The optimal output width is at most the produced width.
+    estimate, and let $\ell,r$ denote its output endpoints. Attainment
+    and optimality give
+    \begin{align}
+        \omega_c(Ta)
+        &=p_c(Ta)-q_c(Ta)\le r-\ell\le k(\Delta(T))\,\omega_c(a).
+    \end{align}
 \end{proof}
 
 \begin{definition}[Principal order ideal]
@@ -1956,9 +1964,9 @@ Theorem~\ref{thm:trace_norm_abs}.
         ProperCone.orderOscillation_smul}
     \leanok
     \uses{def:projective_principal_order_ideal,def:hopf_order_oscillation}
-    The order ideal is closed under addition and real scaling. For
-    $c\in C\setminus\{0\}$, its oscillation is nonnegative, subadditive,
-    and absolutely homogeneous.
+    The order ideal is closed under addition and real scaling. If $C$
+    is closed and salient and $c\in C\setminus\{0\}$, the oscillation on
+    this ideal is nonnegative, subadditive, and absolutely homogeneous.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:hopf_order_scales_extremal}
@@ -2000,8 +2008,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:projective_principal_order_ideal,def:extended_projective_diameter}
     Let $T$ be a continuous positive endomorphism of a closed salient
-    cone of nonempty interior and fix $c\in C\setminus\{0\}$. Let $a,b$
-    lie in the order ideal of $c$, not both multiples of $c$, with
+    cone $C$ of nonempty interior and assume $Tc=c\in C\setminus\{0\}$.
+    Let $a,b$ lie in the order ideal of $c$, not both multiples of $c$, with
     $Ta=pa-qb$ and $Tb=qa+pb$. Then $\sqrt{p^2+q^2}\le k(\Delta(T))$.
 \end{lemma}
 \begin{proof}\leanok
