@@ -85,14 +85,25 @@ control register and the target, removing the eigenvector scope restriction.
               and
               \leanid{QuantumCircuit.Qubit.controlled_deferred_measurement} in
               \doclink{QICLean/Circuit/Core/Qudit}.}
-    \item \emph{General-input Kraus and outcome equivalence.} Evaluating the
-          Kraus operator of each branch $q$ of the semiclassical measurement
-          circuit with outcomes $B$ on the computational basis
-          $\lvert x\rangle\otimes\lvert a\rangle$ gives entry
+    \item \emph{General-input Kraus and outcome equivalence.} Let $F_t$ denote the
+          $t$-qubit discrete Fourier transform matrix,
+          $(F_t)_{y,x}=2^{-t/2}e^{2\pi i\langle y\rangle\langle x\rangle/2^t}$ for
+          $t$-bit strings $x,y\in\{0,1\}^t$, and for a bit string $B\in\{0,1\}^t$
+          write $B^{\mathrm{rev}}_s=B_{t-1-s}$ for its bit reversal. Let
+          $\tau,\sigma$ range over computational-basis configurations of the
+          joint control-and-target register, written as pairs $(x,a)$ with
+          control bit string $x\in\{0,1\}^t$ and target basis state $a$, and let
+          $\operatorname{rev}(\tau)$ denote the configuration obtained from
+          $\tau$ by bit-reversing the control register while leaving the target
+          configuration fixed. Evaluating the Kraus operator
+          $K_{\mathrm{semi}}(q)$ of a branch $q$ of the semiclassical
+          measurement circuit with outcomes $B$ on the computational basis
+          vector $\lvert x\rangle\otimes\lvert a\rangle$ gives entry
           $(F_t^\dagger)_{B^{\mathrm{rev}},x}$ whenever the output control
           register equals $B$ and the target configuration is preserved, and
-          $0$ otherwise. Comparing with the inverse Fourier transform followed
-          by computational-basis measurement on the matching branch $p$ with
+          $0$ otherwise. Comparing with the Kraus operator $K_{\mathrm{coh}}(p)$
+          of the coherent inverse Fourier transform followed by
+          computational-basis measurement on the matching branch $p$ with
           outcome string $B^{\mathrm{rev}}$ yields the branch-by-branch Kraus
           identity~\eqref{eq:gn96_semiclassical_general_input_scope_kraus_identity}
           and the resulting POVM-effect
