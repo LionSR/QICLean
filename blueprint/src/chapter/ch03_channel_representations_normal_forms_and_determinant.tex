@@ -246,38 +246,135 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
         Matrix.minkowskiForm_sub_left, Matrix.minkowskiForm_sub_right,
         Matrix.minkowskiForm_smul_left, Matrix.minkowskiForm_smul_right,
         Matrix.minkowskiForm_sum_left, Matrix.minkowskiForm_sum_right,
-        Matrix.minkowskiForm_selfAdjoint, Matrix.minkowskiForm_neg_of_orth_timelike,
-        Matrix.not_exists_two_dim_nonneg, Matrix.not_exists_two_dim_isotropic,
+        Matrix.minkowskiForm_selfAdjoint,
         Matrix.minkowskiOrth, Matrix.mem_minkowskiOrth,
-        Matrix.finrank_minkowskiOrth_of_gram_isUnit,
         Matrix.blockDiag211, Matrix.blockDiag31,
         Matrix.MinkowskiCanonicalData, Matrix.MinkowskiCanonicalData.pattern,
         Matrix.MinkowskiCanonicalData.jordan, Matrix.MinkowskiCanonicalData.metric,
         Matrix.MinkowskiCanonicalData.metric_mul_self,
-        Matrix.MinkowskiCanonicalData.metric_isUnit,
-        Matrix.exists_neg_orthonormal_eigenbasis,
-        Matrix.minkowskiForm_eq_zero_of_mem_genEigenspace_ne,
-        Matrix.minkowskiForm_eq_zero_of_mem_maxGenEigenspace_ne,
-        Matrix.iSup_maxGenEigenspace_eq_top_of_forall_eigenvalue_im_eq_zero,
-        Matrix.exists_canonical_pair_of_column_basis}
+        Matrix.MinkowskiCanonicalData.metric_isUnit}
     \leanok
     \uses{def:four_dimensional_minkowski_selfadjoint, def:vddm_four_block_patterns}
-    The Minkowski bilinear form on $\mathbb R^4$ is
+    The \emph{Minkowski bilinear form} on $\mathbb R^4$ is
     \begin{align}
         \langle u,v\rangle_M
         &=u^{\mathsf T}Mv
          =u_0v_0-u_1v_1-u_2v_2-u_3v_3.
     \end{align}
-    Because $M$ has signature $(1,3)$, every nonzero vector $M$-orthogonal to a
-    timelike vector is strictly spacelike, and no two-dimensional subspace of
-    $\mathbb R^4$ is positive semidefinite or totally isotropic. On any
-    negative-definite $C$-invariant subspace of an $M$-selfadjoint matrix $C$,
-    the restriction of $C$ is symmetric with respect to $-\langle\cdot,\cdot\rangle_M$
-    and admits an $M$-orthonormal eigenbasis. Generalized eigenspaces for
-    distinct real eigenvalues are pairwise $M$-orthogonal, and when every complex
-    eigenvalue of $C$ is real, $\mathbb R^4$ decomposes as the direct sum of
-    its real generalized eigenspaces.
+    It is symmetric and bilinear, and an $M$-selfadjoint matrix $C$ satisfies
+    $\langle Cu,v\rangle_M=\langle u,Cv\rangle_M$ for all $u,v\in\mathbb R^4$.
+    For a finite family $v_1,\dots,v_k\in\mathbb R^4$, its
+    \emph{$M$-orthogonal complement} is the subspace
+    \begin{align}
+        \{v_1,\dots,v_k\}^{\perp_M}
+        &=\{x\in\mathbb R^4:\langle v_i,x\rangle_M=0\text{ for all }i\}.
+    \end{align}
+    The \emph{canonical-pair data} $(J,N_J)$ associated with the four patterns
+    of Definition~\ref{def:vddm_four_block_patterns} consist of the
+    corresponding block-diagonal real Jordan matrix $J\in M_4(\mathbb R)$ and
+    its involutory signed reversal metric $N_J\in M_4(\mathbb R)$
+    ($N_J^2=I_4$).
 \end{definition}
+
+\begin{lemma}[Signature-$(1,3)$ subspace geometry]
+    \label{lem:minkowski_signature_geometry}
+    \lean{Matrix.minkowskiForm_neg_of_orth_timelike,
+        Matrix.not_exists_two_dim_nonneg,
+        Matrix.not_exists_two_dim_isotropic,
+        Matrix.finrank_minkowskiOrth_of_gram_isUnit}
+    \leanok
+    \uses{def:minkowski_form_and_canonical_data}
+    For the Minkowski bilinear form $\langle\cdot,\cdot\rangle_M$ on
+    $\mathbb R^4$:
+    \begin{enumerate}
+        \item Every nonzero vector $v\in\mathbb R^4$ satisfying
+              $\langle u,v\rangle_M=0$ for some timelike vector $u$
+              ($\langle u,u\rangle_M>0$) is strictly spacelike
+              ($\langle v,v\rangle_M<0$).
+        \item No two linearly independent vectors $u,v\in\mathbb R^4$ span a
+              positive-semidefinite plane
+              ($\langle au+bv,au+bv\rangle_M\ge 0$ for all $a,b\in\mathbb R$);
+              in particular, no two linearly independent vectors are mutually
+              $M$-orthogonal and isotropic.
+        \item If $v_1,\dots,v_k\in\mathbb R^4$ have invertible $M$-Gram matrix
+              $G=(\langle v_i,v_j\rangle_M)_{i,j=1}^k$, then
+              $\dim\{v_1,\dots,v_k\}^{\perp_M}=4-k$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    For (1), $\langle u,u\rangle_M>0$ implies $u_0\neq 0$, and $v\neq 0$ with
+    $u_0v_0=\sum_{r=1}^3 u_rv_r$ implies $v_1^2+v_2^2+v_3^2>0$. Expanding by
+    Lagrange's identity gives
+    \begin{align*}
+        u_0^2\bigl(v_1^2+v_2^2+v_3^2-v_0^2\bigr)
+        &=\langle u,u\rangle_M\bigl(v_1^2+v_2^2+v_3^2\bigr)
+          +\sum_{1\le r<s\le 3}(u_rv_s-u_sv_r)^2>0,
+    \end{align*}
+    so $\langle v,v\rangle_M<0$. For (2), the linear combination
+    $w=v_0u-u_0v$ has $w_0=0$, so $0\le\langle w,w\rangle_M=-(w_1^2+w_2^2+w_3^2)$
+    forces $w=0$. Linear independence yields $u_0=v_0=0$, whence
+    $0\le\langle u,u\rangle_M=-(u_1^2+u_2^2+u_3^2)$ forces $u=0$, a
+    contradiction; the isotropic-plane statement is the special case
+    $\langle u,u\rangle_M=\langle u,v\rangle_M=\langle v,v\rangle_M=0$.
+    For (3), the linear map $\varphi:\mathbb R^4\to\mathbb R^k$ defined by
+    $\varphi(x)_i=\langle v_i,x\rangle_M$ has kernel
+    $\{v_1,\dots,v_k\}^{\perp_M}$ and is surjective because
+    $\varphi\bigl(\sum_{j=1}^k (G^{-1}y)_jv_j\bigr)=y$ for every
+    $y\in\mathbb R^k$; rank--nullity yields
+    $\dim\{v_1,\dots,v_k\}^{\perp_M}=4-k$.
+\end{proof}
+
+\begin{theorem}[Spectral reductions and column-basis conversion for $M$-selfadjoint matrices]
+    \label{thm:minkowski_spectral_reductions}
+    \lean{Matrix.exists_neg_orthonormal_eigenbasis,
+        Matrix.minkowskiForm_eq_zero_of_mem_genEigenspace_ne,
+        Matrix.minkowskiForm_eq_zero_of_mem_maxGenEigenspace_ne,
+        Matrix.iSup_maxGenEigenspace_eq_top_of_forall_eigenvalue_im_eq_zero,
+        Matrix.exists_canonical_pair_of_column_basis}
+    \leanok
+    \uses{def:minkowski_form_and_canonical_data}
+    Let $C\in M_4(\mathbb R)$ be $M$-selfadjoint.
+    \begin{enumerate}
+        \item Every $k$-dimensional $C$-invariant subspace $W\subseteq\mathbb R^4$
+              on which $\langle\cdot,\cdot\rangle_M$ is negative definite admits
+              a real eigenbasis $u_1,\dots,u_k\in W$ of $C$ satisfying
+              $\langle u_i,u_j\rangle_M=-\delta_{ij}$.
+        \item Generalized eigenspaces of $C$ for distinct real eigenvalues
+              $a\neq b$ are $M$-orthogonal: $\langle x,y\rangle_M=0$ whenever
+              $(C-aI)^mx=0$ and $(C-bI)^ny=0$.
+        \item If every complex eigenvalue of the complexification
+              $C_{\mathbb C}$ is real, then $\mathbb R^4$ is spanned by the
+              real generalized eigenspaces of $C$.
+        \item Given canonical-pair data $(J,N_J)$ and four vectors
+              $v_0,\dots,v_3\in\mathbb R^4$ with $Cv_j=\sum_{i=0}^3 J_{ij}v_i$
+              and $\langle v_i,v_j\rangle_M=(N_J)_{ij}$, there exists
+              $X\in\mathrm{GL}(4,\mathbb R)$ such that $C=X^{-1}JX$ and
+              $XMX^{\mathsf T}=N_J$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    For (1), Gram--Schmidt with respect to the positive-definite inner product
+    $-\langle\cdot,\cdot\rangle_M$ on $W$ produces a basis $e_1,\dots,e_k$ of
+    $W$ with $\langle e_i,e_j\rangle_M=-\delta_{ij}$. In this basis $C|_W$ is
+    represented by the real symmetric matrix $A_{ij}=-\langle e_i,Ce_j\rangle_M$,
+    whose orthonormal eigenvector matrix transforms $(e_i)$ into a real
+    $M$-orthonormal eigenbasis of $C$ on $W$. For (2), induction on $m$ and $n$
+    applies the induction hypothesis to $(C-aI)x$ and $(C-bI)y$ together with
+    $\langle Cx,y\rangle_M=\langle x,Cy\rangle_M$ to obtain
+    $(b-a)\langle x,y\rangle_M=0$, hence $\langle x,y\rangle_M=0$. For (3),
+    every $x\in\mathbb R^4\subseteq\mathbb C^4$ decomposes as a sum of
+    generalized eigenvectors $w_\mu$ of $C_{\mathbb C}$; each nonzero $w_\mu$
+    generates an eigenvector for $\mu$, so $\mu\in\mathbb R$ by hypothesis, and
+    taking real parts yields $x=\sum_\mu \operatorname{Re}(w_\mu)$ with
+    $\operatorname{Re}(w_\mu)$ in the real generalized eigenspace for $\mu$.
+    For (4), the matrix $S$ with columns $v_0,\dots,v_3$ satisfies
+    $S^{\mathsf T}MS=N_J$ and $CS=SJ$. Since $N_J$ is invertible, $S$ is
+    invertible; setting $X=S^{-1}$ gives $C=X^{-1}JX$, and multiplying the
+    identity $(S^{\mathsf T}MS)(S^{-1}MS^{-\mathsf T})=I_4$ on the left by
+    $N_J$ (using $N_J^2=I_4$) yields $XMX^{\mathsf T}=N_J$.
+\end{proof}
 
 \begin{theorem}[Four-dimensional real Minkowski canonical-pair existence]
     \label{thm:four_dimensional_minkowski_canonical_pair}
@@ -288,6 +385,8 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
         Matrix.exists_minkowskiCanonicalPair}
     \leanok
     \uses{def:minkowski_form_and_canonical_data,
+        lem:minkowski_signature_geometry,
+        thm:minkowski_spectral_reductions,
         thm:canonical_blocks_selfadjoint}
     For every real $4\times4$ matrix $C$ that is $M$-selfadjoint
     ($C^{\mathsf T}M=MC$), there exist an invertible real matrix $X\in\mathrm{GL}(4,\mathbb R)$
@@ -308,21 +407,31 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
     If $C_{\mathbb C}$ has a non-real eigenvalue $\mu=a+i\tau$ ($\tau\neq0$),
     its real and imaginary eigenvector components span a two-dimensional
     $C$-invariant plane on which $M$ has signature $(1,1)$; its
-    $M$-orthogonal complement is negative definite and yields two real
-    $M$-orthonormal eigenvectors, realizing the conjugate-pair pattern.
-    Otherwise all eigenvalues of $C$ are real, so $\mathbb R^4$ splits as a
-    pairwise $M$-orthogonal direct sum of generalized eigenspaces
-    $V_\lambda$. Signature $(1,3)$ implies that at most one $V_\lambda$ fails
-    to be negative definite. On every negative-definite summand, $C$
-    diagonalizes in an $M$-orthonormal basis. On the unique indefinite
-    summand $V_\lambda$ of signature $(1,k)$ ($k\le 3$), the nilpotent shift
-    $N=C-\lambda I$ satisfies $N^3=0$ because a chain of length $4$ would force
-    a two-dimensional isotropic subspace; selecting a chain of maximal length
-    $m\in\{1,2,3\}$ whose endpoint pairs nondegenerately with the starting
-    vector, normalizing its $M$-Gram matrix to $\pm P_m$, and diagonalizing the
-    negative-definite $M$-orthogonal complement produces a column basis
-    $S$ for $C^{\mathsf T}$ whose inverse transpose $X=S^{-\mathsf T}$
-    satisfies $C=X^{-1}JX$ and $XMX^{\mathsf T}=N_J$.
+    $M$-orthogonal complement is negative definite by
+    Lemma~\ref{lem:minkowski_signature_geometry} and yields two real
+    $M$-orthonormal eigenvectors by Theorem~\ref{thm:minkowski_spectral_reductions},
+    realizing the conjugate-pair pattern.
+    Otherwise all eigenvalues of $C$ are real, so by
+    Theorem~\ref{thm:minkowski_spectral_reductions} the space $\mathbb R^4$
+    splits as a pairwise $M$-orthogonal direct sum of generalized eigenspaces
+    $V_\lambda$. Expanding $e_0$ across this sum gives a unique summand
+    $V_\lambda$ containing a timelike vector. On $V_\lambda$, the nilpotent
+    shift $N=C-\lambda I$ satisfies $N^4=0$ (as $\dim\mathbb R^4=4$) and in
+    fact $N^3=0$: if $N^3x\neq 0$ for some $x\in V_\lambda$, set $u=N^2x$ and
+    $v=N^3x$; then $Nu=v$ and $Nv=0$, so $u,v$ are linearly independent, while
+    $M$-selfadjointness of $N$ yields
+    \begin{align*}
+        \langle u,u\rangle_M&=\langle Nx,Nu\rangle_M=\langle x,Nv\rangle_M=0,
+        &\langle u,v\rangle_M&=\langle Nx,Nv\rangle_M=0,
+        &\langle v,v\rangle_M&=\langle u,Nv\rangle_M=0,
+    \end{align*}
+    contradicting Lemma~\ref{lem:minkowski_signature_geometry}.
+    Selecting a chain of maximal length $m\in\{1,2,3\}$ whose endpoint pairs
+    nondegenerately with the starting vector, normalizing its $M$-Gram matrix
+    to $\pm P_m$, and diagonalizing its negative-definite $M$-orthogonal
+    complement produces a canonical column basis $S$ satisfying $CS=SJ$ and
+    $S^{\mathsf T}MS=N_J$, whence Theorem~\ref{thm:minkowski_spectral_reductions}
+    gives $X=S^{-1}$ satisfying $C=X^{-1}JX$ and $XMX^{\mathsf T}=N_J$.
 \end{proof}
 
 \begin{theorem}[Cone-positivity reduction of Minkowski Gram matrices]
@@ -360,20 +469,49 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
     By Theorem~\ref{thm:minkowski_gram_selfadjoint}, $C=MRMR^{\mathsf T}$ is
     $M$-selfadjoint, so Theorem~\ref{thm:four_dimensional_minkowski_canonical_pair}
     provides $(J,N_J)$ and invertible $X$ with $C=X^{-1}JX$ and
-    $XMX^{\mathsf T}=N_J$. Evaluating the future-cone nonnegativity of
-    $G=RMR^{\mathsf T}=MC$ on light-cone test vectors built from the columns of
-    $X^{\mathsf T}$ rules out every non-real conjugate-pair block, every real
-    Jordan block of size $3$, and every real Jordan block of size $2$ with
-    negative sign characteristic. In the diagonalizable case, normalizing the
-    sign-characteristic basis to $M$ and adjusting determinant and time
-    orientation gives $L\in\mathrm{SO}^+(1,3)$ diagonalizing $G$; the cone
-    inequality on $e_0\pm e_k$ gives $d_0\ge 0$ and $d_k\le d_0$, and when
-    $d_0>0$, signature $(1,3)$ prevents any second positive diagonal entry
-    because $RMR^{\mathsf T}$ has at most one positive eigenvalue. In the
-    remaining size-$2$ Jordan case with positive sign characteristic, rotating
-    the $2\times2$ reversal metric into coordinates $(0,3)$ and adjusting
-    orientation produces $L\in\mathrm{SO}^+(1,3)$ with Gram matrix
-    $G(a,d_2,d_3)$, and future-cone positivity yields $0\le d_2,d_3\le a$.
+    $XMX^{\mathsf T}=N_J$. For each canonical pattern, choosing a fixed real
+    matrix $O$ with $ON_JO^{\mathsf T}=M$ and choosing the sign $\pm OX$ so
+    that $K\in\mathrm{O}^+(1,3)$ transports $G=RMR^{\mathsf T}=MC$ to a
+    future-cone-nonnegative form $B=KGK^{\mathsf T}=O(N_JJ)O^{\mathsf T}$,
+    allowing direct light-cone tests:
+    \begin{itemize}
+        \item For a conjugate-pair block ($\sigma\pm i\tau$, $\tau\neq 0$),
+              taking $O=\operatorname{diag}\bigl(\tfrac{1}{\sqrt 2}
+              \bigl(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\bigr),1,1\bigr)$
+              yields top-left $2\times 2$ block
+              $\bigl(\begin{smallmatrix}\sigma&-\tau\\-\tau&-\sigma\end{smallmatrix}\bigr)$
+              in $B$. Evaluating $v^{\mathsf T}Bv\ge 0$ on the future null
+              vectors $v=(1,1,0,0)^{\mathsf T}$ and $v=(1,-1,0,0)^{\mathsf T}$
+              gives $-2\tau\ge 0$ and $2\tau\ge 0$, contradicting $\tau\neq 0$.
+        \item For a size-$3$ real Jordan block with eigenvalue $a$, rotating
+              the $(0,2)$ reversal metric by $\tfrac{1}{\sqrt 2}
+              \bigl(\begin{smallmatrix}1&-1\\1&1\end{smallmatrix}\bigr)$ yields
+              top-left $3\times 3$ block
+              $\bigl(\begin{smallmatrix}a&r&0\\r&-a&-r\\0&-r&-a\end{smallmatrix}\bigr)$
+              in $B$ with $r=1/\sqrt 2$. Evaluating on the future null vector
+              $v=(1,-1,0,0)^{\mathsf T}$ gives $v^{\mathsf T}Bv=-2r=-\sqrt 2<0$,
+              a contradiction.
+        \item For a size-$2$ real Jordan block with sign characteristic
+              $s\in\{\pm 1\}$, rotating the $(0,1)$ reversal metric into
+              coordinates $(0,3)$ gives
+              $v^{\mathsf T}Bv=(a+\tfrac{s}{2})v_0^2-sv_0v_3+(-a+\tfrac{s}{2})v_3^2-d_2v_1^2-d_3v_2^2$.
+              Testing $v=(1,0,0,-1)^{\mathsf T}$ yields $v^{\mathsf T}Bv=2s\ge 0$,
+              ruling out $s=-1$ and forcing $s=+1$.
+    \end{itemize}
+    In the diagonalizable case, adjusting determinant and time orientation
+    gives $L\in\mathrm{SO}^+(1,3)$ diagonalizing $G$; the cone inequality on
+    $e_0\pm e_k$ gives $d_0\ge 0$ and $d_k\le d_0$, and when $d_0>0$,
+    signature $(1,3)$ prevents any second positive diagonal entry because
+    $RMR^{\mathsf T}$ has at most one positive eigenvalue. In the remaining
+    size-$2$ Jordan case with $s=+1$, adjusting spatial parity produces
+    $L\in\mathrm{SO}^+(1,3)$ with Gram matrix $G(a,d_2,d_3)$. Testing
+    $v=(t+1,0,0,t-1)^{\mathsf T}$ ($t>0$) gives $4at+2\ge 0$, forcing
+    $a\ge 0$; testing the future null vectors
+    $v=(t^2+1,2t,0,t^2-1)^{\mathsf T}$ and $v=(t^2+1,0,2t,t^2-1)^{\mathsf T}$
+    gives $4(a-d_k)t^2+2\ge 0$, forcing $d_2,d_3\le a$; and since
+    $(1,0,0,-1)^{\mathsf T}$ already achieves $v^{\mathsf T}Bv=2>0$, signature
+    $(1,3)$ rules out a second positive direction $e_1$ or $e_2$, forcing
+    $d_2,d_3\ge 0$.
 \end{proof}
 
 For real square matrices $H$ and $C$ of the same size, $C$ is
