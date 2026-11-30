@@ -28,7 +28,7 @@ Theorem `thm:Cheby-AGSP`, lines 789–853, Lemma `l:er`, lines 597–622, and
 Proposition 5.7, lines 1311–1333. The polynomial decomposition is supplied
 explicitly; no physical representation or algorithmic bound is asserted.
 
-**Local fix (closed spectral conditions and the sign of the filter).** The three
+**Corrected (false-source, closed spectral conditions and the sign of the filter):** The three
 consequences in this module use the closed low/high spectral conditions and
 `δ < 1` from the error-reduction estimate. They do not assert positivity of the
 unsquared Chebyshev filter. These points are documented in
@@ -343,7 +343,7 @@ Theorem `t:aisgapless`, lines 1037–1041. The polynomial-family decomposition
 is an explicit hypothesis here; the physical chain construction derives it
 separately from the original supported interactions.
 
-**Local fix (spectral boundaries):** The closed cutoffs and `delta < 1`
+**Corrected (false-source, spectral boundaries):** The closed cutoffs and `delta < 1`
 are the conventions of `docs/paper-gaps/alvv16_spectral_projector_boundary.tex`.
 The squared contraction allows oscillating values of the polynomial.
 -/
@@ -452,7 +452,7 @@ common retained family then give the powered cardinality and suppression
 bounds for one fixed original cluster. This supports ALVV,
 arXiv:1602.08828v2, `thm:Cheby-AGSP`, lines 789–853, and `l:er`, lines 597–622.
 
-**Local fix (closed cutoffs and the sign of the filter):** The closed
+**Corrected (false-source, closed cutoffs and the sign of the filter):** The closed
 spectral convention and unsquared Chebyshev filter are those documented in
 `docs/paper-gaps/alvv16_spectral_projector_boundary.tex` and
 `docs/paper-gaps/alvv16_chebyshev_filter_positivity.tex`.

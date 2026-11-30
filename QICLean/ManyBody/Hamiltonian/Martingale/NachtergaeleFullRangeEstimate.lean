@@ -564,8 +564,8 @@ onwards. The source's onset is
 recovered from these: its upper bound by subtracting the nonnegative sum below
 \(n_0\), and its nonnegativity clause termwise from C2.
 
-**Local fix (lower endpoint of Theorem 2.1(i)):** That hypothesis is the
-minimal repair of the printed statement. It is what the threshold estimate
+**Corrected (false-source, lower endpoint of Theorem 2.1(i)):** That hypothesis
+is the minimal repair of the printed statement. It is what the threshold estimate
 needs and no more: its two below-threshold terms, the omitted martingale mass
 \(\sum_{n<n_0}\lVert E_n\psi\rVert^2\) and the window correction
 \(\sum_{m=n_0-l}^{n_0-1}\lVert E_m\psi\rVert^2\), enter the printed conclusion

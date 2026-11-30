@@ -421,11 +421,11 @@ theorem ker_conjTranspose_subset_of_schurComplement_posSemidef
 the off-diagonal block obeys the left-support condition and its support
 normalization is a contraction.
 
-**Local fix (Wolf Theorem 5.2, condition (3)):** The printed condition (3) at
-`Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, line 116 omits
-`ker(P) ⊆ ker(Q†)`. Without this condition the implication to block positivity
-is false. The deviation and the scalar counterexample are recorded in
-`docs/paper-gaps/wolf_schur_complement_tfae.tex`. -/
+**Corrected (false-source, Wolf Theorem 5.2, condition (3)):** The printed
+condition (3) at `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`,
+line 116 omits `ker(P) ⊆ ker(Q†)`. Without this condition the implication to
+block positivity is false. The deviation and the scalar counterexample are
+recorded in `docs/paper-gaps/wolf_schur_complement_tfae.tex`. -/
 theorem schurComplement_posSemidef_iff_contraction
     (P : Matrix (Fin D₁) (Fin D₁) ℂ) (Q : Matrix (Fin D₁) (Fin D₂) ℂ)
     (R : Matrix (Fin D₂) (Fin D₂) ℂ) (hP : P.PosSemidef) (hR : R.PosSemidef)
@@ -475,10 +475,11 @@ theorem schurComplement_posSemidef_iff_contraction
 contraction criterion, with support conditions on both sides of the
 off-diagonal block.
 
-**Local fix (Wolf Theorem 5.2, condition (3)):** The printed condition (3) at
-`Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, line 116 contains only
-the right-support condition. The left-support condition displayed here is
-necessary, as documented in `docs/paper-gaps/wolf_schur_complement_tfae.tex`. -/
+**Corrected (false-source, Wolf Theorem 5.2, condition (3)):** The printed
+condition (3) at `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`,
+line 116 contains only the right-support condition. The left-support condition
+displayed here is necessary, as documented in
+`docs/paper-gaps/wolf_schur_complement_tfae.tex`. -/
 theorem blockMatrix_posSemidef_iff_contraction
     (P : Matrix (Fin D₁) (Fin D₁) ℂ) (Q : Matrix (Fin D₁) (Fin D₂) ℂ)
     (R : Matrix (Fin D₂) (Fin D₂) ℂ) (hP : P.PosSemidef) (hR : R.PosSemidef) :
@@ -503,7 +504,7 @@ theorem blockMatrix_posSemidef_iff_contraction
 block positivity in the singular case: take the scalar blocks
 `P = 0`, `Q = 1`, and `R = 1`.
 
-**Local fix (Wolf Theorem 5.2, condition (3)):** At
+**Corrected (false-source, Wolf Theorem 5.2, condition (3)):** At
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, line 116, the printed
 condition lacks `ker(P) ⊆ ker(Q†)`. The normalized matrix is zero in this
 example, whereas the block quadratic form at `(1, -1)` equals `-1`. See

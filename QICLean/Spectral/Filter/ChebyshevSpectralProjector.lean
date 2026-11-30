@@ -96,9 +96,9 @@ theorem isSpectralProjector_aeval {m : ℕ} (H : E →L[𝕜] E)
 With `a = η₀`, `b = η₁` and `u = ‖H‖`, the last clause is item 2 for eigenvalues near `η₀`, on
 the whole range `λ ≤ η₁`, which contains the printed range `λ ≤ η₀ + γ / k`.
 
-**Local fix (slope of item 2):** the printed decrease `O(k |λ - η₀| √Δ / (γ ‖H‖))` is replaced
-by `k |λ - η₀| / √(γ (‖H‖ - η₀))`; the printed form fails for large `k`
-(`Polynomial.Chebyshev.eval_T_div_eval_T_le_two_mul_exp`). Documented in
+**Corrected (false-source, slope of item 2):** the printed decrease
+`O(k |λ - η₀| √Δ / (γ ‖H‖))` is replaced by `k |λ - η₀| / √(γ (‖H‖ - η₀))`; the printed form
+fails for large `k` (`Polynomial.Chebyshev.eval_T_div_eval_T_le_two_mul_exp`). Documented in
 `docs/paper-gaps/alvv16_chebyshev_near_ground_slope.tex`. -/
 theorem exists_isSpectralProjector_chebyshev_one_sub_le {m : ℕ} (H : E →L[𝕜] E)
     (hH : (H : E →ₗ[𝕜] E).IsSymmetric) (hn : finrank 𝕜 E = m) (n : ℕ) {a b u : ℝ}
