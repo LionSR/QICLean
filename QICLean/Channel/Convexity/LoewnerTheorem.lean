@@ -269,8 +269,10 @@ theorem LoewnerIntegralRep.isOperatorMonotoneOn {f : ℝ → ℝ} (hf : LoewnerI
         field_simp [hne1, hne2]
         ring
       exact hmon_y d A B hA hB hspA hspB hAB
-    rw [hA.cfc_integral_of_eigenvalues K (fun i ↦ hK_int _ (hspA (hA.eigenvalues_mem_spectrum_real i))),
-      hB.cfc_integral_of_eigenvalues K (fun i ↦ hK_int _ (hspB (hB.eigenvalues_mem_spectrum_real i)))]
+    rw [hA.cfc_integral_of_eigenvalues K
+        (fun i ↦ hK_int _ (hspA (hA.eigenvalues_mem_spectrum_real i))),
+      hB.cfc_integral_of_eigenvalues K
+        (fun i ↦ hK_int _ (hspB (hB.eigenvalues_mem_spectrum_real i)))]
     exact Matrix.integral_le_map_integral LinearMap.id
       (hK_mat_int B hB hspB) (hK_mat_int A hA hspA)
       ((ae_restrict_iff' measurableSet_Iic).mpr (Eventually.of_forall hK_le))
