@@ -26,6 +26,113 @@ assertion (oibu) is false \cite{gap:hastings05_tree_basis_counterexample},
 and the basis bounds below are the corrected statements under
 (\ref{eq:hastings05_polynomial_sphere_scope}).
 
+\section{The incidence mode of the rooted-tree example}
+
+\begin{definition}[Finite regular rooted tree]
+    \label{def:hastings_tree_sites}
+    \lean{ManyBody.HardCore.RootedTree.Site, ManyBody.HardCore.RootedTree.Edge,
+        ManyBody.HardCore.RootedTree.root, ManyBody.HardCore.RootedTree.child,
+        ManyBody.HardCore.RootedTree.parent}
+    \leanok
+    The vertices of the complete $b$-ary tree of depth $L$ are the words of
+    length at most $L$ on $b$ letters. The root $r$ is the empty word. Each
+    nonempty word $c$ indexes an edge with child $c$ and parent $p(c)$ obtained
+    by deleting its final letter.
+\end{definition}
+
+\begin{theorem}[Summation by depth]
+    \label{thm:hastings_tree_depth_sum}
+    \lean{ManyBody.HardCore.RootedTree.sum_depth}
+    \leanok
+    \uses{def:hastings_tree_sites}
+    For $g$ from the depths $0,\ldots,L$ into an additive commutative monoid,
+    $\sum_v g(\operatorname{depth}(v))=\sum_{d=0}^L b^d\cdot g(d)$, where
+    $m\cdot z$ denotes $m$ repeated additions of $z$.
+\end{theorem}
+\begin{proof}\leanok
+    The words of length $d$ are functions from $d$ positions to $b$ letters,
+    so they have cardinality $b^d$.
+\end{proof}
+
+\begin{definition}[Weighted incidence and depth profile]
+    \label{def:hastings_tree_incidence}
+    \lean{ManyBody.HardCore.RootedTree.incidence, ManyBody.HardCore.RootedTree.incidenceMatrix,
+        ManyBody.HardCore.RootedTree.mode}
+    \leanok
+    \uses{def:hastings_tree_sites}
+    Over a commutative ring, let $a$ be the edge weight. The depth profile is
+    $w(v)=a^{\operatorname{depth}(v)}$. The incidence matrix $D$ has row $c$
+    with entries $D_{cv}=\delta_{v,c}-a\delta_{v,p(c)}$.
+    Its associated difference is $f(c)-af(p(c))$.
+    \cite[Section~2]{gap:hastings05_tree_basis_counterexample}.
+\end{definition}
+
+\begin{theorem}[Incidence recurrence and its kernel]
+    \label{thm:hastings_tree_incidence_kernel}
+    \lean{ManyBody.HardCore.RootedTree.mode_root, ManyBody.HardCore.RootedTree.mode_child,
+        ManyBody.HardCore.RootedTree.eq_mode_mul_of_incidence_eq_zero,
+        ManyBody.HardCore.RootedTree.incidence_eq_zero_iff,
+        ManyBody.HardCore.RootedTree.incidenceMatrix_mulVec,
+        ManyBody.HardCore.RootedTree.incidenceMatrix_mulVec_eq_zero_iff}
+    \leanok
+    \uses{def:hastings_tree_incidence}
+    The matrix acts by $(Df)(c)=f(c)-af(p(c))$. The profile has $w(r)=1$
+    and $w(c)=aw(p(c))$. The differences vanish on all edges if and only if
+    $Df=0$, equivalently $f(v)=w(v)t$ for all $v$ and a scalar $t$.
+    In this case $t=f(r)$.
+\end{theorem}
+\begin{proof}\leanok
+    In the row sum defining $(Df)(c)$, the two delta terms give $f(c)$
+    and $af(p(c))$. Vanishing forces $f(c)=af(p(c))$; induction on word
+    length gives $f(v)=a^{\operatorname{depth}(v)}f(r)$.
+    Conversely, every multiple of the depth profile satisfies the recurrence.
+\end{proof}
+
+\begin{theorem}[Squared weight of the depth profile]
+    \label{thm:hastings_tree_profile_weight}
+    \lean{ManyBody.HardCore.RootedTree.sum_mode_sq,
+        ManyBody.HardCore.RootedTree.one_le_sum_mode_sq,
+        ManyBody.HardCore.RootedTree.sum_mode_sq_le,
+        ManyBody.HardCore.RootedTree.hastings_sum_mode_sq_le}
+    \leanok
+    \uses{def:hastings_tree_incidence}
+    For real $a$, put $S=\sum_v w(v)^2=\sum_{d=0}^L(ba^2)^d$.
+    Then $1\le S$, and if $ba^2<1$ then $S\le(1-ba^2)^{-1}$.
+    In particular $S\le64/63$ for $b=256$ and $a=1/128$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:hastings_tree_depth_sum}
+    The depth sum gives the geometric series; the root contributes $1$.
+    For $0\le q=ba^2<1$, multiplying the sum by $1-q$ gives
+    $1-q^{L+1}\le1$. The special parameters give $q=1/64$.
+\end{proof}
+
+\begin{definition}[Normalized Hastings depth mode]
+    \label{def:hastings_tree_unit_mode}
+    \lean{ManyBody.HardCore.RootedTree.hastingsMode}
+    \leanok
+    \uses{def:hastings_tree_incidence}
+    For $b=256$ and $a=1/128$, set $\psi(v)=w(v)/\sqrt{\sum_u w(u)^2}$.
+\end{definition}
+
+\begin{theorem}[Normalization and tail of the Hastings mode]
+    \label{thm:hastings_tree_mode_tail}
+    \lean{ManyBody.HardCore.RootedTree.incidenceMatrix_mulVec_hastingsMode,
+        ManyBody.HardCore.RootedTree.sum_hastingsMode_sq,
+        ManyBody.HardCore.RootedTree.hastingsMode_root_sq_ge,
+        ManyBody.HardCore.RootedTree.hastingsMode_tail_sq_le}
+    \leanok
+    \uses{def:hastings_tree_unit_mode}
+    The normalized profile obeys $D\psi=0$, $\sum_v\psi(v)^2=1$,
+    $\psi(r)^2\ge63/64$, and $\sum_{v\ne r}\psi(v)^2\le1/64$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:hastings_tree_incidence_kernel, thm:hastings_tree_profile_weight}
+    The profile is a multiple of the kernel vector. Dividing by $\sqrt S$
+    gives squared norm $1$. The root squared coefficient is $1/S\ge63/64$;
+    the squared mass away from the root is $1-1/S$.
+\end{proof}
+
 \section{Low-energy commutators and ground-space bases}
 \label{sec:low_energy_bases}
 

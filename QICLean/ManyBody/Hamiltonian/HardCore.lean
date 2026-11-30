@@ -11,3 +11,4 @@ Authors: QICLean contributors
 import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
 import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreSectorGap
 import QICLean.ManyBody.Hamiltonian.HardCore.PositiveLift
+import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeMode
