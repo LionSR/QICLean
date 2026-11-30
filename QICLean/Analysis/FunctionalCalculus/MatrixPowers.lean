@@ -36,6 +36,7 @@ commuting positive definite matrices.
 * `Matrix.MeanTree.posDef_listProd_ofFn` — an ordered product of pairwise commuting
   positive definite matrices is positive definite.
 * `Matrix.PosSemidef.rpow_intertwine`: rectangular intertwining of real matrix powers.
+* `Matrix.PosSemidef.rpow_mulVec_zero`: kernel inclusion under a positive real matrix power.
 * `Matrix.cfc_log_listProd_ofFn`: the logarithm of an ordered commuting product.
 * `Matrix.PosDef.cfc_log_mul`, `Matrix.IsHermitian.cfc_neg_log_eq`: logarithm of a product of
   commuting positive definite matrices.
@@ -312,6 +313,21 @@ theorem PosSemidef.rpow_intertwine
   simpa only [CFC.rpow_eq_cfc_real hA.nonneg, CFC.rpow_eq_cfc_real hB.nonneg] using
     ConditionalMovement.QuantumSSA.cfc_intertwine
       hA.isHermitian hB.isHermitian J hAJ (fun x : ℝ ↦ x ^ s)
+
+/-- The kernel of a positive semidefinite matrix is contained in the kernel of every
+positive real power `A ^ s` (`0 < s`). -/
+theorem PosSemidef.rpow_mulVec_zero
+    {A : Matrix n n ℂ} (hA : A.PosSemidef) {s : ℝ} (hs : 0 < s)
+    {v : n → ℂ} (hv : A *ᵥ v = 0) : (A ^ s) *ᵥ v = 0 := by
+  let J : Matrix n Unit ℂ := Matrix.of fun i _ ↦ v i
+  have hAJ : A * J = J * (0 : Matrix Unit Unit ℂ) := by
+    ext i _
+    simpa [J, Matrix.mul_apply, Matrix.mulVec, dotProduct] using congrFun hv i
+  have h := hA.rpow_intertwine PosSemidef.zero J hAJ s
+  have h0 : (0 : Matrix Unit Unit ℂ) ^ s = 0 := CFC.zero_rpow hs.ne'
+  rw [h0, Matrix.mul_zero] at h
+  ext i
+  simpa [J, Matrix.mul_apply, Matrix.mulVec, dotProduct] using congrFun (congrFun h i) ()
 
 end Matrix
 

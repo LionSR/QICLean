@@ -450,6 +450,18 @@ The functional calculus of Hermitian matrices preserves rectangular
 intertwining. Apply it to the real spectral function $x\mapsto x^s$.
 \end{proof}
 
+\begin{theorem}[Kernel inclusion under a positive real power]
+\label{thm:posSemidef_rpow_kernel}
+\lean{Matrix.PosSemidef.rpow_mulVec_zero}
+\leanok
+\uses{thm:mean_intertwiner_power}
+Let $A\ge0$, $s>0$, and $Av=0$. Then $A^sv=0$.
+\end{theorem}
+\begin{proof}\leanok
+Apply Theorem~\ref{thm:mean_intertwiner_power} with $B=0\in M_1(\C)$ and the
+column matrix $J=v$, using $0^s=0$ for $s>0$.
+\end{proof}
+
 \begin{theorem}[Geometric means and tree roots along an intertwiner]
 \label{thm:mean_intertwiner_root}
 \lean{Matrix.geomMean_intertwine, Matrix.MeanTree.eval_intertwine}
