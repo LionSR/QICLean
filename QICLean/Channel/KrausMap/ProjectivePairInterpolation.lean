@@ -110,7 +110,8 @@ private theorem kernel_le_of_cp_maps {T : Mat[d] →ₗ[ℂ] Mat[d']} (hT : IsKr
     {a b : ℝ} (hb : 0 < b) (hTA : T A = a • A') (hTB : T B = b • B') :
     ∀ v : Fin d' → ℂ, A' *ᵥ v = 0 → B' *ᵥ v = 0 := by
   intro v hv
-  have hord := IsKrausCP.monotone hT (hB.isLeast_upperScale_norm_supportInvSqrt hA hk).1.2
+  have hTmono : Monotone T := fun _ _ h => hT.isPositiveMap.toPositiveLinearMap.monotone h
+  have hord := hTmono (hB.isLeast_upperScale_norm_supportInvSqrt hA hk).1.2
   rw [hTB, LinearMap.map_smul_of_tower, hTA] at hord
   have hz := (hB'.smul hb.le).mulVec_eq_zero_of_le hord v (by simp only [smul_mulVec, hv,
     smul_zero])

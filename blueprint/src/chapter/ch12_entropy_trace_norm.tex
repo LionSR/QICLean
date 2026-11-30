@@ -1784,22 +1784,35 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{definition}[Support normalization of a positive matrix pair]
     \label{def:projective_pair_normalization}
-    \lean{Matrix.projectivePairNormalize,Matrix.projectivePairNormalize_isKrausCP}
+    \lean{Matrix.projectivePairNormalize}
     \leanok
     \uses{def:support_inverse_square_root,def:hermitian_support_projection,
-        def:trace_prepare_map,def:is_kraus_cp}
+        def:trace_prepare_map}
     Let $A\ge0$, let $P_A$ be its support projection, and set
-    $K_A=A^{-1/2}_{\mathrm{supp}}$. The completely positive normalization
-    is
+    $K_A=A^{-1/2}_{\mathrm{supp}}$. The normalization is
     \begin{align}
         F_A(X)=K_AXK_A+\operatorname{tr}(X)(I-P_A).
     \end{align}
 \end{definition}
 
+\begin{lemma}[Complete positivity of support normalization]
+    \label{lem:projective_pair_normalization_cp}
+    \lean{Matrix.projectivePairNormalize_isKrausCP}
+    \leanok
+    \uses{def:projective_pair_normalization,def:is_kraus_cp}
+    For $A\ge0$, $F_A$ is completely positive.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mpdo_single_kraus_map_cp,lem:is_kraus_cp_add,def:trace_prepare_map}
+    The map $X\mapsto K_AXK_A$ has one Kraus operator, and
+    $X\mapsto\operatorname{tr}(X)(I-P_A)$ is completely positive because
+    $I-P_A\ge0$.
+\end{proof}
+
 \begin{lemma}[Recovery and order scales of the normalized pair]
     \label{lem:projective_pair_order_recovery}
     \lean{Matrix.projectivePairNormalize_apply_reference,Matrix.singleKrausMap_cfc_sqrt_apply_one,
-        Matrix.singleKrausMap_cfc_sqrt_projectivePairNormalize,IsKrausCP.monotone,
+        Matrix.singleKrausMap_cfc_sqrt_projectivePairNormalize,
         Matrix.projectivePairNormalize_order_iff}
     \leanok
     \uses{def:projective_pair_normalization}
@@ -1817,7 +1830,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:support_inverse_square_root_sandwich,thm:support_inverse_square_root_tensor_product,
-        thm:support_projection_absorption_kernel_inclusion,lem:is_kraus_cp_basic}
+        thm:support_projection_absorption_kernel_inclusion,lem:projective_pair_normalization_cp,
+        def:positive_map_is_positive_linear_map}
     The identity $K_AAK_A=P_A$ gives $F_A(A)=I$.
     For recovery, $A^{1/2}K_A=P_A$ and
     $A^{1/2}(I-P_A)=0$, so $G_A(E)=P_ABP_A=B$.

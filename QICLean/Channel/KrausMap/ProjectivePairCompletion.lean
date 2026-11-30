@@ -74,16 +74,6 @@ theorem singleKrausMap_cfc_sqrt_projectivePairNormalize {A B : Mat}
     simp only [mul_assoc]
   rw [hreg, hSK, hKS, hPB, hBP, hzero, zero_mul, smul_zero, add_zero]
 
-/-- Completely positive maps preserve Löwner order, including between
-different matrix dimensions. -/
-theorem _root_.IsKrausCP.monotone {α β : Type*} [Fintype α] [DecidableEq α]
-    [Fintype β] [DecidableEq β] {F : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ}
-    (hF : IsKrausCP F) : Monotone F := by
-  intro X Y hXY
-  apply Matrix.le_iff.mpr
-  rw [← map_sub]
-  exact hF.map_posSemidef (Matrix.le_iff.mp hXY)
-
 /-- Both order comparisons transfer in both directions under normalization,
 so the admissible upper and lower scales are unchanged. -/
 theorem projectivePairNormalize_order_iff {A B : Mat}
@@ -93,9 +83,10 @@ theorem projectivePairNormalize_order_iff {A B : Mat}
       (projectivePairNormalize hA B ≤ r • (1 : Mat) ↔ B ≤ r • A) := by
   let F := projectivePairNormalize hA
   let G := singleKrausMap (hA.isHermitian.cfc Real.sqrt)
-  have hF : Monotone F := IsKrausCP.monotone (projectivePairNormalize_isKrausCP hA)
-  have hG : Monotone G :=
-    IsKrausCP.monotone (singleKrausMap_isKrausCP (hA.isHermitian.cfc Real.sqrt))
+  have hF : Monotone F := fun _ _ h =>
+    (projectivePairNormalize_isKrausCP hA).isPositiveMap.toPositiveLinearMap.monotone h
+  have hGcp : IsKrausCP G := singleKrausMap_isKrausCP _
+  have hG : Monotone G := fun _ _ h => hGcp.isPositiveMap.toPositiveLinearMap.monotone h
   have hFA : F A = 1 := projectivePairNormalize_apply_reference hA htA
   have hG1 : G 1 = A := singleKrausMap_cfc_sqrt_apply_one hA
   have hGFB : G (F B) = B := singleKrausMap_cfc_sqrt_projectivePairNormalize hA hB hk
