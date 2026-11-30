@@ -90,8 +90,8 @@ theorem toSeparableOperation_map_discardRightBipartiteCircuit {A B C D : Type}
   refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun d _ ↦ ?_
   rw [Matrix.kronecker_singleCol_sandwich_apply _ _ (fun x ↦ (x, c)) (fun y ↦ (y, d))
     (fun _ ↦ 1) (fun _ ↦ 1)
-    (fun x p ↦ by simp [Matrix.basisInclusion, Matrix.one_apply, eq_comm])
-    (fun y q ↦ by simp [Matrix.basisInclusion, Matrix.one_apply, eq_comm])]
+    (fun x p ↦ by simp [Matrix.basisInclusion, Matrix.one_apply])
+    (fun y q ↦ by simp [Matrix.basisInclusion, Matrix.one_apply])]
   simp [bipartiteTensor_apply]; ring
 
 /-- Equivalence splitting `Fin (k + rem) → X` into prefix and suffix copy tuples. -/

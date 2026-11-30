@@ -478,7 +478,7 @@ theorem toSeparableOperation_map_bipartiteConstPrep {X Y Xout Yout : Type}
       (fun b d ↦ by simp only [Matrix.single_apply]; split_ifs <;> simp_all)]
     by_cases ha : x₀ = a <;> by_cases hb : y₀ = b <;>
       by_cases ha' : x₀ = a' <;> by_cases hb' : y₀ = b' <;>
-      subst_vars <;> simp_all [Matrix.single_apply]
+      subst_vars <;> simp_all
   simp_rw [hterm, ← Finset.sum_smul]
   congr 1
   simp [Matrix.trace, Matrix.diag, Fintype.sum_prod_type]
