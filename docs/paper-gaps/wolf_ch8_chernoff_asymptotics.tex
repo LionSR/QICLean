@@ -3,12 +3,12 @@
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \input{command}
-\title{Quantum Chernoff: Finite-Copy Bounds and the Missing Converse}
+\title{Quantum Chernoff: Finite-Copy Bounds and the Asymptotic Converse}
 \author{}
-\date{2026-11-16}
+\date{2026-11-30}
 \begin{document}
 \maketitle
-\gapnote{open-gap}{open}
+\gapnote{open-gap}{resolved}
 
 \section{Source assertion}
 For density matrices $\rho,\sigma$ and $0<p<1$, Wolf asserts~\cite[Equation~(8.44)]{Wolf2012Quantum}
@@ -43,28 +43,86 @@ If $q<1$, then $e_N\to0$.\footnote{Declarations in
 \leanid{Matrix.optimalHypothesisTestError_iid_le} and
 \leanid{Matrix.optimalHypothesisTestError_iid_le_exp}.}
 
-\section{Remaining work}
-An upper bound on the error gives the direct bound on its exponent; it does not
-bound the exponent from above. The matching asymptotic converse, existence of
-the optimal logarithmic-rate limit, and its equality to the infimum expression
-are not proved by (\ref{eq:wolf_ch8_chernoff_asymptotics_finite_bound}). No conclusion equivalent to the
-converse is assumed in the finite-copy results.
+\section{Resolution}
+The missing converse and exact asymptotic rate equality have now been
+formalized for arbitrary finite-dimensional density matrices $\rho,\sigma$ and
+every prior $p\in(0,1)$, with no invertibility, commutativity, or common-support
+restrictions. Let $\rho=U\operatorname{diag}(\lambda)U^\dagger$ and
+$\sigma=V\operatorname{diag}(\mu)V^\dagger$ be spectral decompositions on a
+finite index set $m$, and define the classical Nussbaum--Szko\l{}a distributions
+on $m\times m$ by
+\begin{align}
+ P_{\mathrm{NS}}(i,j)
+   &=\lambda_i\bigl|(U^\dagger V)_{i,j}\bigr|^2,
+ &
+ Q_{\mathrm{NS}}(i,j)
+   &=\mu_j\bigl|(U^\dagger V)_{i,j}\bigr|^2.
+ \label{eq:wolf_ch8_chernoff_asymptotics_ns_dist}
+\end{align}
+Their classical overlap agrees identically with the ordinary quantum overlap
+for every $s\in[0,1]$,
+\begin{align}
+ Q_s(\rho,\sigma)
+   &=\sum_{(i,j)\in m\times m}
+     P_{\mathrm{NS}}(i,j)^s Q_{\mathrm{NS}}(i,j)^{1-s},
+ \label{eq:wolf_ch8_chernoff_asymptotics_ns_overlap}
+\end{align}
+and because $Q_s(\rho,\sigma)$ coincides on $(0,1)$ with the continuous
+common-support classical overlap $Q_{\mathrm{cl}}(P_{\mathrm{NS}},Q_{\mathrm{NS}};s)$
+while dominating it at $s\in\{0,1\}$, the infimum
+$q_*(\rho,\sigma)=\inf_{s\in[0,1]}Q_s(\rho,\sigma)$ equals
+$q_{\mathrm{cl}}(P_{\mathrm{NS}},Q_{\mathrm{NS}})=\inf_{s\in[0,1]}Q_{\mathrm{cl}}(P_{\mathrm{NS}},Q_{\mathrm{NS}};s)$
+even for singular states where $A^0=\mathbb{1}$ causes endpoint jumps.
 
-Singular states require care when expressing the full theorem: orthogonal
-supports can give $e_N=0$, so the exponent is infinite. A real-valued logarithm
-totalized at zero cannot express that case. One must use extended values or
-state and justify separate zero-error cases. The powers here take $A^0=\mathbb1$
-even for singular $A$; negative scalar powers vanish at zero. Any comparison
-with endpoint support-projection conventions must also be justified when
-passing to the infimum.
+For any orthogonal projection $E$ on the $N$-copy space and $F=\mathbb{1}-E$,
+inserting the $N$-copy tensor spectral decompositions gives the finite-copy
+Nussbaum--Szko\l{}a lower bound
+\begin{align}
+ e_N
+   &\ge \frac{1}{2}\min(p,1-p)
+     \sum_{\omega\in(m\times m)^N}
+     \min\left(\prod_{t=1}^N P_{\mathrm{NS}}(\omega_t),\;
+       \prod_{t=1}^N Q_{\mathrm{NS}}(\omega_t)\right).
+ \label{eq:wolf_ch8_chernoff_asymptotics_ns_lower}
+\end{align}
+When $q_*(\rho,\sigma)>0$, the classical finite-alphabet Chernoff converse on
+the common support of $(P_{\mathrm{NS}},Q_{\mathrm{NS}})$ (via a tilted
+distribution at a minimizer $s_0\in[0,1]$ and Chebyshev's inequality) implies
+that for every $\varepsilon>0$ and all sufficiently large $N$,
+\begin{align}
+ e_N
+   &\ge \frac{1}{4}\min(p,1-p)
+     \exp\bigl(N(\log q_*(\rho,\sigma)-\varepsilon)\bigr).
+ \label{eq:wolf_ch8_chernoff_asymptotics_converse}
+\end{align}
+Combining~\eqref{eq:wolf_ch8_chernoff_asymptotics_finite_bound}
+and~\eqref{eq:wolf_ch8_chernoff_asymptotics_converse} establishes
+$\lim_{N\to\infty}-(1/N)\log e_N=-\log q_*(\rho,\sigma)$ in $\mathbb{R}$. When
+$q_*(\rho,\sigma)=0$, the common support is empty, hence $Q_{1/2}(\rho,\sigma)=0$
+and $e_N=0$ identically for all $N\ge 1$. Using extended-real values
+$\operatorname{nlog}(x)\in[-\infty,+\infty]$ (with $\operatorname{nlog}(x)=+\infty$
+for $x\le 0$) and $r(e,N)=+\infty$ for $e\le 0$, both regimes unify into
+\begin{align}
+ \lim_{N\to\infty} r(e_N,N)
+   &=\operatorname{nlog}\bigl(q_*(\rho,\sigma)\bigr),
+ \label{eq:wolf_ch8_chernoff_asymptotics_resolved_limit}
+\end{align}
+closing~\eqref{eq:wolf_ch8_chernoff_asymptotics_source_limit}.\footnote{Formalized
+in \path{QICLean/Channel/Positive/ClassicalChernoffConverse.lean}
+(\leanid{QuantumInfo.ClassicalChernoff.exists_min_iid_ge_exp}) and
+\path{QICLean/Channel/Positive/QuantumChernoffConverse.lean}
+(\leanid{Matrix.petzOverlap_eq_sum_nussbaumSzkola},
+\leanid{Matrix.optimalHypothesisTestError_iid_ge_nussbaumSzkola},
+\leanid{Matrix.exists_optimalHypothesisTestError_iid_ge_exp},
+\leanid{Matrix.optimalHypothesisTestError_iid_eq_zero_of_chernoffOverlapInf_eq_zero},
+\leanid{Matrix.tendsto_neg_inv_mul_log_optimalHypothesisTestError_iid}, and
+\leanid{Matrix.tendsto_chernoffErrorRate_iid}).}
 
-To close the source theorem, formalize the quantum Chernoff converse and
-combine it with the finite-copy estimate using an appropriate treatment of
-infinite exponents. The Hiai--Petz and Stein theorems, inverse-power trace
-inequality (8.55)~\cite[Equation~(8.55)]{Wolf2012Quantum}, and the remaining quasi-relative-entropy range are separate
-open tasks. In particular, (8.55) cannot use totalized negative powers without
-a support condition: $A=1$, $B=0$, $s=1$ would assert $\tr1\le0$.
-These observations do not add hypotheses to the finite-copy estimate.
+The Hiai--Petz and Stein theorems, the inverse-power trace inequality
+(8.55)~\cite[Equation~(8.55)]{Wolf2012Quantum}, and the remaining
+quasi-relative-entropy range remain separate open tasks. In particular, (8.55)
+cannot use totalized negative powers without a support condition: $A=1$, $B=0$,
+$s=1$ would assert $\tr 1\le 0$.
 
 \bibliographystyle{plain}
 \bibliography{references}

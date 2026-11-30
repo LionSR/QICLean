@@ -417,3 +417,80 @@
     which proves
     (\ref{eq:mpug_positive_hat_witness_identity}).
 \end{proof}
+
+\begin{definition}[Opposite-group cochains and cohomology class of a generalized cocycle]
+    \label{def:mpug_generalized_group_cohomology}
+    \lean{GeneralizedCohomology.mulOppositeAction,
+        GeneralizedCohomology.toMulOppositeCochain,
+        GeneralizedCohomology.gaugeToMulOppositeCochain,
+        GeneralizedCohomology.H2Class}
+    \leanok
+    \uses{def:mpug_generalized_cocycle}
+    For any commutative group $A$, let the opposite group $G^{\mathrm{op}}$ act
+    by automorphisms on the function group $(\mathsf X\to A)$ via
+    $(\mathrm{op}(g)\cdot f)(x)=f(gx)$. Write $M=(\mathsf X\to\C^\times)$. For
+    a label-dependent $2$-cochain $\Omega$ and $1$-cochain $\chi$ with values
+    in $\C^\times$, define the argument-reversing cochains
+    $\widetilde\Omega\colon G^{\mathrm{op}}\times G^{\mathrm{op}}\to M$ and
+    $\widetilde\chi\colon G^{\mathrm{op}}\to M$ by
+    \begin{align}
+        \widetilde\Omega(\mathrm{op}(h),\mathrm{op}(g))(x)
+          &=\Omega^x_{g,h},
+        &
+        \widetilde\chi(\mathrm{op}(g))(x)
+          &=\chi^x_g.
+    \end{align}
+    For any generalized $2$-cocycle $\Omega$, define its cohomology class
+    $[\widetilde\Omega]\in H^2(G^{\mathrm{op}},M)$ to be the class of the
+    multiplicative $2$-cocycle $\widetilde\Omega$ in the second group
+    cohomology of $G^{\mathrm{op}}$ with coefficients in $M$.
+\end{definition}
+
+\begin{theorem}[Generalized cocycles as group cohomology of the opposite group]
+    \label{thm:mpug_generalized_group_cohomology}
+    \lean{GeneralizedCohomology.toMulOppositeCochain_apply,
+        GeneralizedCohomology.toMulOppositeCochain_one,
+        GeneralizedCohomology.toMulOppositeCochain_mul,
+        GeneralizedCohomology.toMulOppositeCochain_div,
+        GeneralizedCohomology.toMulOppositeCochain_pow,
+        GeneralizedCohomology.isGeneralizedCocycle_iff_isMulCocycle₂,
+        GeneralizedCohomology.exists_coboundary_iff_isMulCoboundary₂,
+        GeneralizedCohomology.isMulCoboundary₂_coboundary,
+        GeneralizedCohomology.H2Class_eq_iff_exists_coboundary_div,
+        GeneralizedCohomology.H2Class_eq_zero_iff_exists_coboundary,
+        GeneralizedCohomology.card_nsmul_H2Class_eq_zero}
+    \leanok
+    \uses{def:mpug_generalized_cocycle, def:mpug_generalized_group_cohomology}
+    The map $\Omega\mapsto\widetilde\Omega$ preserves pointwise identities,
+    products, quotients, and integer powers. A label-dependent $2$-cochain
+    $\Omega$ satisfies the generalized cocycle
+    equation~(\ref{eq:mpug_generalized_cocycle}) if and only if
+    $\widetilde\Omega$ is a multiplicative $2$-cocycle of $G^{\mathrm{op}}$
+    with coefficients in $M$, and $\Omega=d\chi$ for some $\chi$ if and only if
+    $\widetilde\Omega$ is a multiplicative $2$-coboundary (in particular, every
+    generalized coboundary $d\chi$ maps to a multiplicative $2$-coboundary).
+    Two generalized $2$-cocycles determine the same class
+    $[\widetilde\Omega]\in H^2(G^{\mathrm{op}},M)$ if and only if their ratio
+    is a generalized coboundary; in particular, $[\widetilde\Omega]=0$ if and
+    only if $\Omega$ is a generalized coboundary, and when $G$ is finite the
+    $|G|$-multiple $|G|[\widetilde\Omega]$ vanishes.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:mpug_generalized_cocycle, def:mpug_generalized_group_cohomology,
+        thm:mpug_generalized_cocycle_power}
+    Pointwise compatibility of $\Omega\mapsto\widetilde\Omega$ with $1$,
+    multiplication, division, and powers is immediate from the definition.
+    Evaluating the multiplicative $2$-cocycle equation
+    $\widetilde\Omega(ab,c)\widetilde\Omega(a,b)=(a\cdot\widetilde\Omega(b,c))\widetilde\Omega(a,bc)$
+    at $(a,b,c)=(\mathrm{op}(k),\mathrm{op}(h),\mathrm{op}(g))$ and $x\in\mathsf X$
+    yields $\Omega^x_{g,hk}\Omega^x_{h,k}=\Omega^{kx}_{g,h}\Omega^x_{gh,k}$.
+    Similarly, evaluating the multiplicative $2$-coboundary equation
+    $\widetilde\Omega(a,b)=(a\cdot\widetilde\chi(b))/\widetilde\chi(ab)\cdot\widetilde\chi(a)$ at
+    $(a,b)=(\mathrm{op}(h),\mathrm{op}(g))$ and $x$ yields
+    $\Omega^x_{g,h}=\chi^{hx}_g\chi^x_h/\chi^x_{gh}=(d\chi)^x_{g,h}$. Two
+    cocycles represent the same class in $H^2(G^{\mathrm{op}},M)$ precisely when
+    their quotient is a coboundary, and applying
+    Lemma~\ref{thm:mpug_generalized_cocycle_power} shows that the $|G|$-th power
+    of $\Omega$ is a coboundary, so $|G|[\widetilde\Omega]=0$ in
+    $H^2(G^{\mathrm{op}},M)$.
+\end{proof}
