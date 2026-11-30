@@ -36,7 +36,7 @@ commuting positive definite matrices.
 * `Matrix.MeanTree.posDef_listProd_ofFn` — an ordered product of pairwise commuting
   positive definite matrices is positive definite.
 * `Matrix.PosSemidef.rpow_intertwine`: rectangular intertwining of real matrix powers.
-* `Matrix.PosSemidef.rpow_mulVec_zero`: kernel invariance of positive real matrix powers.
+* `Matrix.PosSemidef.rpow_mulVec_zero`: kernel inclusion under a positive real matrix power.
 * `Matrix.cfc_log_listProd_ofFn`: the logarithm of an ordered commuting product.
 * `Matrix.PosDef.cfc_log_mul`, `Matrix.IsHermitian.cfc_neg_log_eq`: logarithm of a product of
   commuting positive definite matrices.
