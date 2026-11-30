@@ -2077,6 +2077,75 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
 \end{proof}
 
+\begin{lemma}[Composition of lower projective scales]
+    \label{lem:lower_projective_scale_composition}
+    \lean{ProperCone.lowerRatio_mul_le_lowerRatio_of_salient}
+    \leanok
+    \uses{lem:salient_cone_ratios}
+    For $x,y,z$ in a closed salient cone with $y,z\ne 0$,
+    the lower scales $m(x,y)=\inf(x/y)$ satisfy
+    \begin{align}
+        m(x,y)m(y,z)\le m(x,z).
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Put $a=m(x,y)$ and $b=m(y,z)$. The residual
+    $x-abz=(x-ay)+a(y-bz)$ belongs to the cone.
+\end{proof}
+
+\begin{theorem}[Geometry of the extended projective distance]
+    \label{thm:extended_projective_distance_geometry}
+    \lean{ProperCone.projectiveEDist_comm,ProperCone.projectiveEDist_zero_left,
+        ProperCone.projectiveEDist_zero_right,ProperCone.projectiveEDist_triangle,
+        ProperCone.projectiveEDist_eq_zero_iff_exists_pos_smul,
+        ProperCone.projectiveEDist_self,ProperCone.projectiveEDist_pos_smul_pos_smul}
+    \leanok
+    \uses{def:extended_projective_distance}
+    On a closed salient cone, $\overline D$ is symmetric, vanishes on
+    the diagonal and satisfies the triangle inequality. Nonzero $x,y$
+    have distance zero exactly when $x=ty$ for some $t>0$. Independent
+    positive rescaling preserves distance between nonzero vectors;
+    mixed pairs involving zero have infinite distance. In particular,
+    the nonzero rays carry the extended metric from
+    \cite[Equation~(8.62)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:lower_projective_scale_composition,lem:salient_cone_ratios,
+        thm:extended_projective_distance_finite}
+    Symmetry follows from the product of the two ratios. For the
+    triangle inequality only a finite right-hand side needs proof. The
+    three points are either all zero or all nonzero. In the latter case
+    composition in both directions and the negative logarithm give
+    \begin{align}
+        \overline D(x,z)\le \overline D(x,y)+\overline D(y,z).
+    \end{align}
+    A nonzero pair has zero distance only if the ratio product is one.
+    The two cone residuals then become negatives of one another after
+    positive scaling, so salience makes both zero. Conversely, a
+    positive multiple supplies two reciprocal admissible scales, forcing
+    their optimal product to be one. Rescaling invariance follows by
+    inserting the rescaled points into the triangle inequality.
+\end{proof}
+
+\begin{theorem}[Nonexpansiveness including vanishing images]
+    \label{thm:extended_projective_distance_map_le}
+    \lean{ProperCone.projectiveEDist_map_le}
+    \leanok
+    \uses{def:extended_projective_distance}
+    A positive linear map $T$ between closed salient cones satisfies
+    $\overline D_K(Tx,Ty)\le\overline D_C(x,y)$ for all $x,y\in C$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:extended_projective_distance_nonexpansive,
+        thm:extended_projective_distance_geometry,
+        thm:extended_projective_distance_finite,lem:salient_cone_ratios}
+    For finite input distance and nonzero inputs, the positive lower
+    scales in both directions imply $Tx=0$ exactly when $Ty=0$:
+    if $Tx=0$, the image residual is a negative multiple of $Ty$ in
+    the cone, so salience forces $Ty=0$. In the remaining nonzero-image
+    case apply order monotonicity of the ratios.
+\end{proof}
+
 \begin{definition}[Expanding diagonal map on the quadrant]
     \label{def:expanding_quadrant_map}
     \lean{ProjectiveDiameterCounterexample.quadrant,
@@ -2113,4 +2182,108 @@ Theorem~\ref{thm:trace_norm_abs}.
     Their lower cone ratios are $1$ and $1/t$. Hence their logarithmic
     distance is $\log t$, which exceeds $R$ when
     $t=\exp(\max\{R,0\}+1)$.
+\end{proof}
+
+\section{Segments in Hilbert's projective metric}
+
+\begin{lemma}[Nonnegativity of the finite distance]
+    \label{lem:finite_projective_distance_nonnegative}
+    \lean{ProperCone.finiteProjectiveDistance_nonneg_of_salient}
+    \leanok
+    \uses{def:finite_projective_distance,lem:salient_cone_ratios}
+    For nonzero $x,y$ in a closed salient cone with both lower ratios
+    positive, $D_C(x,y)\ge 0$.
+\end{lemma}
+\begin{proof}\leanok
+    The product of the two lower ratios lies in $(0,1]$.
+    Taking its negative logarithm gives the inequality.
+\end{proof}
+
+\begin{lemma}[Lower order ratios on a cone segment]
+    \label{lem:projective_segment_ratios}
+    \lean{ProperCone.lowerRatio_smul_add_smul_right_of_salient,
+        ProperCone.lowerRatios_projectiveSegment}
+    \leanok
+    \uses{def:lower_cone_ratio,lem:salient_cone_ratios}
+    Let $x,y$ belong to a closed salient cone $C$, and write $m(x,y)$
+    for its lower order ratio. If $y\ne 0$, $a>0$, and $b\ge0$, then
+    $m(ax+by,y)=a\,m(x,y)+b$. For nonzero $x,y$ and $t>0$, put
+    $m=m(x,y)$, $n=m(y,x)$, and $z=x+ty$. The lower ratios satisfy
+    \begin{align}
+       m(z,y)&=m+t, & m(z,x)&=1+tn,\\
+       m(x,z)&=\frac{m}{m+t}, & m(y,z)&=\frac{n}{1+tn}.
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:lower_projective_scale_composition,lem:salient_cone_ratios}
+    For the affine formula use
+    \begin{align}
+       ax+by-ry=a\left(x-\frac{r-b}{a}y\right).
+    \end{align}
+    The proposed optimum $r=am+b$ is attained, while any larger $r$
+    would give an admissible scale $(r-b)/a>m$.
+    For the reverse formulas, composing scales gives
+    $m(x,z)m(z,y)\le m$ and $m(y,z)m(z,x)\le n$.
+    The upper bounds are attained because
+    \begin{align}
+        x-\frac{m}{m+t}z&=\frac{t}{m+t}(x-my),\\
+        y-\frac{n}{1+tn}z&=\frac{1}{1+tn}(y-nx),
+    \end{align}
+    and the residuals on the right belong to $C$.
+\end{proof}
+
+\begin{theorem}[Additivity on a projective segment]
+    \label{thm:projective_segment_additive}
+    \lean{ProperCone.finiteProjectiveDistance_projectiveSegment,
+        ProperCone.projectiveEDist_projectiveSegment}
+    \leanok
+    \uses{def:finite_projective_distance,def:extended_projective_distance}
+    Let $x,y$ be nonzero vectors in a closed salient cone. For $z=x+ty$
+    with $t>0$,
+    \begin{align}
+        \overline D_C(x,z)+\overline D_C(z,y)=\overline D_C(x,y).
+    \end{align}
+    For comparable vectors the same identity holds for the real-valued
+    distance $D_C$. This is the segment additivity used in
+    \cite[Lemma~3.16]{KohlbergPratt1982Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projective_segment_ratios,thm:extended_projective_distance_finite,
+        lem:finite_projective_distance_nonnegative}
+    With $m=m(x,y)$ and $n=m(y,x)$, multiplication gives
+    \begin{align}
+        \frac{m}{m+t}(1+tn)(m+t)\frac{n}{1+tn}=mn.
+    \end{align}
+    If $m,n>0$, negative logarithms give the identity and all three
+    real distances are nonnegative. If $m=0$, the first subdistance is
+    infinite; if $n=0$, the second is infinite. In either case their
+    extended sum equals the infinite endpoint distance.
+\end{proof}
+
+\begin{theorem}[Subdivision at any prescribed finite distance]
+    \label{thm:projective_segment_subdivision}
+    \lean{ProperCone.exists_projectiveSegment_at_finiteProjectiveDistance,
+        ProperCone.exists_mem_interior_projectiveSegment_at_distance}
+    \leanok
+    \uses{def:finite_projective_distance}
+    For comparable nonzero vectors $x,y$ in a closed salient cone and
+    $0<d<D_C(x,y)$ there is $t>0$ such that $z=x+ty$ satisfies
+    \begin{align}
+        D_C(z,y)=d,\qquad D_C(x,z)=D_C(x,y)-d.
+    \end{align}
+    For nonzero interior endpoints, the subdivision also lies in the
+    interior. These subdivisions are used in
+    \cite[Lemmas~4.9 and~4.11]{KohlbergPratt1982Hilbert};
+    they do not assert uniqueness of the metric.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projective_segment_ratios,thm:projective_segment_additive,
+        lem:salient_cone_ratios,thm:birkhoff_relaxed_interior_residuals}
+    Set $q=\exp(-d)$, so $mn<q<1$. The value
+    \begin{align}
+        t=\frac{q-mn}{n(1-q)}>0
+    \end{align}
+    solves $(m+t)n/(1+tn)=q$. Taking the negative logarithm gives
+    the first distance and additivity gives the second. The sum of a
+    cone vector and a positive multiple of an interior vector is interior.
 \end{proof}
