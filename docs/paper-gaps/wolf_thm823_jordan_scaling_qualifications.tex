@@ -9,11 +9,11 @@
 
 \title{Wolf Theorem ``Asymptotic Convergence I'' --- Jordan-Scaling Qualifications}
 \author{}
-\date{2026-10-29}
+\date{2026-11-30}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source statement}
 
@@ -44,19 +44,25 @@ Ref.~\cite{Wolf2012Quantum}.
 
 If $T$ has no eigenvalue in the open unit disc, neither the largest modulus
 $\mu$ nor the associated block size $d_\mu$ is defined in the printed
-statement of Ref.~\cite{Wolf2012Quantum}. The formal definition totalizes only
-the modulus by setting
+statement of Ref.~\cite{Wolf2012Quantum}. The formal definitions totalize both
+quantities on an empty subperipheral spectrum by setting
 \begin{align}
     \mu
+        &= 0,
+    \label{eq:wolf_thm823_jordan_scaling_qualifications_empty_modulus}\\
+    d_\mu
         &= 0.
-    \label{eq:wolf_thm823_jordan_scaling_qualifications_empty_modulus}
+    \label{eq:wolf_thm823_jordan_scaling_qualifications_empty_dim}
 \end{align}
-On a nonempty subperipheral spectrum, finiteness shows that the defining
-supremum is an attained maximum strictly below one.\footnote{Formal
+On a nonempty subperipheral spectrum, finiteness shows that both defining
+suprema are attained, with $\mu<1$ and $1\le d_\mu$.\footnote{Formal
 declarations:
 \leanid{Module.End.subperipheralModulus},
-\leanid{Module.End.exists_norm_eq_subperipheralModulus}, and
-\leanid{Module.End.subperipheralModulus_lt_one} in
+\leanid{Module.End.exists_norm_eq_subperipheralModulus},
+\leanid{Module.End.subperipheralModulus_lt_one},
+\leanid{Module.End.subperipheralMaxJordanDim},
+\leanid{Module.End.exists_mem_subperipheralSpectrum_maxGenEigenspaceIndex_eq}, and
+\leanid{Module.End.one_le_subperipheralMaxJordanDim} in
 \doclink{QICLean/Spectral/Radius/SubperipheralSpectrum.lean}.}
 
 The equality in
@@ -195,7 +201,8 @@ smaller positive powers vanish.\footnote{Formal declarations:
 These results concern an actual sum of the defined Jordan blocks; they do
 not assume an arbitrary matrix has already been brought into that form.
 Constructing a Jordan decomposition of the channel and identifying its
-subperipheral block data remain open.
+subperipheral block data are carried out separately in the resolution section
+below.
 
 \section{The Jordan condition infimum}
 
@@ -250,9 +257,9 @@ $\kappa_T^{-1}r\le s\le\kappa_T r$.\footnote{Formal declaration:
 that all admissible normalized Jordan representatives have the same power
 norm.}
 For the channel difference in Equation~(8.108), invariance of the
-subperipheral Jordan-power norm still needs a proof from Jordan-form
-uniqueness. The limiting theorem does not assume this missing algebraic fact
-implicitly, and does not assume a minimizing basis.
+subperipheral Jordan-power norm is proved from Jordan-form uniqueness in the
+resolution section below; the limiting theorem itself does not assume a
+minimizing basis.
 
 For supplied block data and an explicit similarity, the polynomial estimates
 are already assembled: the lower constant is the printed single-block
@@ -307,24 +314,92 @@ definiteness of the weight, and the detailed-balance equation. They include
 dimension zero. The previously proved evaluation at the identity supplies
 the fixed-point observation under $T^*(1)=1$.
 
+\section{Resolution: Jordan normal form and Equations~(8.106)--(8.109)}
+
+The missing global Jordan-normal-form infrastructure and channel theorems are
+now formalized:
+\begin{enumerate}
+    \item \emph{Existence of complex Jordan normal form:} every nilpotent
+          complex endomorphism admits a Jordan basis (by strong induction on
+          dimension pulling back a Jordan basis of its range and extending a
+          basis of the kernel intersection), so every finite-dimensional
+          complex endomorphism admits a Jordan basis and every complex square
+          matrix admits a similarity $X=PJQ$ to a normalized Jordan matrix. In
+          particular, $\mathcal C_X\neq\varnothing$ unconditionally and
+          $\kappa_X\ge1$ on nonzero spaces.\footnote{Formal declarations:
+          \leanid{Module.End.exists_jordanBasis_of_isNilpotent},
+          \leanid{Module.End.exists_jordanBasis},
+          \leanid{Matrix.exists_jordanNormalForm},
+          \leanid{Matrix.jordanConditionFactors_nonempty}, and
+          \leanid{Matrix.one_le_jordanConditionNumber_of_nonempty} in
+          \doclink{QICLean/Spectral/Jordan/JordanBasis.lean}.}
+    \item \emph{Uniqueness, norm invariance, and maximal block dimension:}
+          computing the Weyr characteristic
+          $\nu_X(\lambda,m)=\dim\ker((X-\lambda I)^m)
+          =\sum_{i:\lambda_i=\lambda}\min(d_i,m)$ recovers the count of
+          $(\lambda,d)$ Jordan blocks uniquely via the second finite
+          difference. Hence $\lVert J^n\rVert_\infty$ (and likewise the
+          subperipheral power norm $\lVert J_{\mathrm{sub}}^n\rVert_\infty$ for
+          $n\ge1$) is invariant across all admissible Jordan forms of $X$,
+          discharging the invariance hypothesis of
+          \leanid{Matrix.l2_opNorm_pow_jordanConditionNumber_bounds}. Moreover,
+          the stabilization index of $\ker((X-\lambda I)^m)$ equals
+          $\max\{d_i:\lambda_i=\lambda\}$, identifying the intrinsic definition
+          of $d_\mu$.\footnote{Formal declarations:
+          \leanid{Module.End.subperipheralMaxJordanDim} in
+          \doclink{QICLean/Spectral/Radius/SubperipheralSpectrum.lean};
+          \leanid{Matrix.jordanBlock_count_eq_of_similar},
+          \leanid{Matrix.l2_opNorm_pow_eq_of_isJordanMatrix_similar},
+          \leanid{Matrix.l2_opNorm_pow_jordanConditionNumber_bounds_of_isJordanMatrix},
+          \leanid{Matrix.maxGenEigenspaceIndex_eq_sup_jordanBlock_dim}, and
+          \leanid{Matrix.exists_diagonal_similarity_iff_forall_maxGenEigenspace_eq_eigenspace}
+          in \doclink{QICLean/Spectral/Jordan/JordanUniqueness.lean}.}
+    \item \emph{Channel theorems for positive trace-preserving maps:} in any
+          normalized Jordan basis of $\widehat T$, removing the phase-weighted
+          peripheral map $T_\phi=TT_\varphi$ zeroes precisely the peripheral
+          blocks ($|\lambda_i|=1$) and retains all subperipheral blocks
+          ($|\lambda_i|<1$), yielding Equation~(8.108) with the actual infimum
+          $\kappa_T$. For $\mu>0$ and $n\ge1$, combining Equation~(8.108) with
+          the block-direct-sum estimates proves Equations~(8.106)--(8.107),
+          including both the displayed explicit constant
+          $C_1=\kappa_T^{-1}(\mu(d_\mu-1))^{-(d_\mu-1)}$ for $d_\mu-1\le n$
+          (reducing to $\kappa_T^{-1}$ at $d_\mu=1$) and an existential $C_1>0$
+          for all $n\ge1$. For $\mu=0$, exact vanishing
+          $\widehat T^n-\widehat T_\phi^n=0$ is proved for all $n\ge1$ with
+          $d_\mu\le n$ (covering both empty subperipheral spectra and nilpotent
+          zero-eigenvalue blocks). Finally, whenever $\widehat T$ is
+          diagonalizable, Equation~(8.109) with $C_1=\kappa_T^{-1}$ and
+          $C_2=\kappa_T$ holds for all $n\ge1$, including $\mu=0$ and empty
+          subperipheral spectra.\footnote{Formal declarations:
+          \leanid{Matrix.subperipheralJordanMatrix},
+          \leanid{IsPositiveMap.transferMatrix_sub_peripheralWeightedProjection_eq_conj_subperipheralJordan},
+          \leanid{IsPositiveMap.l2_opNorm_pow_sub_peripheralWeightedProjection_jordanConditionNumber_bounds},
+          \leanid{IsPositiveMap.asymptotic_convergence_jordan},
+          \leanid{IsPositiveMap.pow_sub_peripheralWeightedProjection_pow_eq_zero_of_subperipheralModulus_eq_zero},
+          \leanid{IsPositiveMap.l2_opNorm_pow_sub_peripheralWeightedProjection_of_diagonalizable},
+          and
+          \leanid{IsPositiveMap.l2_opNorm_pow_sub_peripheralWeightedProjection_of_diagonal_similarity}
+          in \doclink{QICLean/Channel/Peripheral/Asymptotic/JordanAsymptoticConvergence.lean}.}
+\end{enumerate}
+
 \section{Verdict}
 
-\textbf{Verdict: source qualifications and missing Jordan-form
-infrastructure.} The shared modulus, the basis-level similarity inequalities
-in
-(\ref{eq:wolf_thm823_jordan_scaling_qualifications_similarity_lower}) and
-(\ref{eq:wolf_thm823_jordan_scaling_qualifications_similarity_upper}), and the
-positive-modulus single-block scaling are proved. The finite genuine
-Jordan-sum maximum, eventual dominance, polynomial scaling, and zero-modulus
-nilpotence range are also proved. The full statement for
-$\widehat T^n-\widehat T_\varphi^n$ still requires a constructive Jordan
-decomposition, identification of the channel's largest-block data $d_\mu$
-and nilpotence range, assembly over explicit positive exponents, and invariance of the subperipheral power norm across admissible Jordan
-forms. The infimum and the uniform limiting argument are proved; the latter
-does not discharge that invariance requirement. Until these dependencies are supplied,
-Equations~(8.106)--(8.109) of Ref.~\cite{Wolf2012Quantum} should not be marked
-formalized. The remaining work is tracked in
-\href{https://github.com/LionSR/QICLean/issues/297}{QICLean issue \#297}.
+\textbf{Verdict: source qualifications recorded and Jordan-scaling theorems
+resolved.} The printed statement of Equations~(8.106)--(8.107) in
+Ref.~\cite{Wolf2012Quantum} requires three explicit mathematical
+qualifications documented above: (i) the exponent range is positive integers
+$n\ge1$ (excluding $n=0$); (ii) the polynomial-exponential bounds
+(\ref{eq:wolf_thm823_jordan_scaling_qualifications_source_comparison}) require
+$\mu>0$, whereas $\mu=0$ yields exact vanishing $\widehat T^n-\widehat T_\phi^n=0$
+from the nilpotence index $n\ge d_\mu$ onward (with $d_\mu=0$ for an empty
+subperipheral spectrum, and nontrivial initial powers $1\le n<d_\mu$ when zero
+has a block of size $d_\mu>1$); and (iii) the passage to the infimum $\kappa_T$
+in Equation~(8.108) uses Jordan-form uniqueness of
+$\lVert J_{\mathrm{sub}}^n\rVert_\infty$ rather than assuming a minimizing
+Jordan basis. With these qualifications made explicit, complex Jordan normal
+form existence and uniqueness and Wolf's Equations~(8.106)--(8.109) are fully
+formalized (closing \href{https://github.com/LionSR/QICLean/issues/297}{QICLean
+issue \#297}).
 
 \bibliographystyle{alpha}
 \bibliography{references}

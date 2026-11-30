@@ -27,6 +27,58 @@
     subperipheral eigenvalue.
 \end{proof}
 
+\begin{definition}[Maximal subperipheral Jordan-block dimension]
+    \label{def:wolf_subperipheral_max_jordan_dim}
+    \lean{Module.End.subperipheralMaxJordanDim}
+    \uses{def:wolf_subperipheral_modulus}
+    \leanok
+    For a finite-dimensional complex endomorphism $T$, let $\nu_T(\lambda)$
+    denote the stabilization index of the ascending chain
+    $\ker(T-\lambda I)^m$ (the largest Jordan-block dimension for eigenvalue
+    $\lambda$). Define
+    \begin{align}
+      d_\mu(T)
+        &=\sup\bigl\{\nu_T(\lambda):
+          \lambda\in\operatorname{spec}_{<1}(T),\ |\lambda|=\mu(T)\bigr\},
+    \end{align}
+    with the explicit convention $d_\mu(T)=0$ when
+    $\operatorname{spec}_{<1}(T)=\varnothing$.
+\end{definition}
+
+\begin{lemma}[Properties of the maximal subperipheral Jordan-block dimension]
+    \label{lem:wolf_subperipheral_max_jordan_dim}
+    \lean{Module.End.subperipheralSpectrum_nonempty_of_subperipheralModulus_pos,
+      Module.End.subperipheralMaxJordanDim_eq_zero_of_empty,
+      Module.End.exists_mem_subperipheralSpectrum_maxGenEigenspaceIndex_eq,
+      Module.End.maxGenEigenspaceIndex_le_subperipheralMaxJordanDim,
+      Module.End.one_le_subperipheralMaxJordanDim}
+    \uses{def:wolf_subperipheral_modulus, def:wolf_subperipheral_max_jordan_dim}
+    \leanok
+    Let $T$ be a linear endomorphism of a finite-dimensional complex vector
+    space.
+    \begin{enumerate}
+      \item If $\mu(T)>0$, then $\operatorname{spec}_{<1}(T)\neq\varnothing$.
+      \item If $\operatorname{spec}_{<1}(T)=\varnothing$, then $d_\mu(T)=0$.
+      \item If $\operatorname{spec}_{<1}(T)\neq\varnothing$, then there exists
+            $\lambda\in\operatorname{spec}_{<1}(T)$ with $|\lambda|=\mu(T)$
+            and $\nu_T(\lambda)=d_\mu(T)$, every
+            $\lambda\in\operatorname{spec}_{<1}(T)$ with $|\lambda|=\mu(T)$
+            satisfies $\nu_T(\lambda)\le d_\mu(T)$, and $1\le d_\mu(T)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:wolf_subperipheral_modulus, def:wolf_subperipheral_max_jordan_dim}
+    When $\operatorname{spec}_{<1}(T)$ is empty, both suprema over the empty
+    set vanish, giving (1) by contraposition and (2) directly. When
+    $\operatorname{spec}_{<1}(T)$ is nonempty, finiteness makes the subset
+    $S=\{\lambda\in\operatorname{spec}_{<1}(T):|\lambda|=\mu(T)\}$ finite and
+    nonempty, so $\nu_T$ attains its maximum $d_\mu(T)$ on $S$. For an
+    attaining eigenvalue $\lambda\in S$, $\nu_T(\lambda)=0$ would force
+    $\ker(T-\lambda I)\subseteq\ker(T-\lambda I)^0=\{0\}$, contradicting that
+    $\lambda$ is an eigenvalue; hence $1\le d_\mu(T)$.
+\end{proof}
+
 \begin{lemma}[Similarity comparison for powers]
     \label{lem:wolf_jordan_similarity_comparison}
     \lean{Matrix.l2_opNorm_pow_similarity_bounds}

@@ -99,9 +99,8 @@
     Multiply the finite-sum upper constant by $c$. Multiply its lower
     estimate by $c^{-1}$ and apply the similarity comparison.
 \end{proof}
-% The channel decomposition, identification of the subperipheral blocks and
-% invariance of their power norm over all admissible forms remain separate
-% obligations. This is not a completion of Wolf Theorem 8.23.
+% The full channel theorem (Wolf Eqs. (8.106)--(8.109)) is proved below after
+% establishing Jordan normal form existence, uniqueness, and norm invariance.
 
 
 \begin{theorem}[Nilpotence after a supplied Jordan similarity]
@@ -117,4 +116,343 @@
     \uses{thm:wolf_finite_jordan_sum_nilpotence, lem:wolf_jordan_similarity_comparison}
     The finite-sum nilpotence theorem gives $J^n=0$. The similarity upper
     bound gives $\lVert X^n\rVert_\infty\le0$, hence $X^n=0$.
+\end{proof}
+
+\begin{theorem}[Existence of complex Jordan normal form]
+    \label{thm:wolf_jordan_normal_form_existence}
+    \lean{Module.End.exists_jordanBasis_of_isNilpotent,
+      Module.End.exists_jordanBasis,
+      Matrix.exists_jordanNormalForm,
+      Matrix.jordanConditionFactors_nonempty,
+      Matrix.one_le_jordanConditionNumber_of_nonempty}
+    \uses{def:wolf_finite_jordan_sum, def:wolf_jordan_condition_number}
+    \leanok
+    Every nilpotent endomorphism $N$ of a finite-dimensional complex vector
+    space $V$ admits a Jordan basis in which its matrix is a direct sum of
+    positive-dimensional zero-eigenvalue Jordan blocks. Consequently, every
+    endomorphism of $V$ admits a Jordan basis, every complex square matrix $X$
+    admits invertible $P,Q$ ($PQ=QP=I$) and a normalized Jordan matrix $J$ with
+    $X=PJQ$, the admissible family $\mathcal C_X$ is always nonempty, and
+    $1\le\kappa_X$ whenever the underlying space has positive dimension.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:wolf_jordan_condition_infimum}
+    For a nilpotent endomorphism $N$ on $V$, strong induction on $\dim V$
+    applies to the restriction of $N$ to $W=\operatorname{ran} N$ (which is
+    proper whenever $\dim V>0$, as surjectivity of $N$ would force surjectivity
+    of $N^k=0$). Pulling back the top vector of each Jordan chain in $W$
+    extends every chain by one step; extending the resulting linearly
+    independent chain-bottom family in $\ker N\cap W$ to a basis of $\ker N$
+    adds one-dimensional chains. Rank--nullity gives
+    $\dim W+\dim\ker N=\dim V$, and applying $N$ to any linear relation
+    eliminates all positive-index coefficients before complementarity in
+    $\ker N$ eliminates the rest. For a general complex endomorphism $f$,
+    algebraic closure of $\mathbb C$ decomposes $V=\bigoplus_{\lambda}V_\lambda$
+    into maximal generalized eigenspaces on which $f-\lambda I$ is nilpotent;
+    concatenating nilpotent Jordan bases yields $X=PJQ$, proving
+    $\mathcal C_X\neq\varnothing$ and hence $1\le\kappa_X$ on nonzero spaces.
+\end{proof}
+
+\begin{theorem}[Weyr characteristic and uniqueness of Jordan blocks]
+    \label{thm:wolf_jordan_normal_form_uniqueness}
+    \lean{Matrix.jordanBlockDirectSum_sub_smul,
+      Matrix.finrank_ker_jordanBlock_sub_smul_pow,
+      Matrix.finrank_ker_jordanBlockDirectSum_sub_smul_pow,
+      Matrix.finrank_ker_sub_smul_pow_of_jordanSimilarity,
+      Matrix.jordanBlock_count_eq_of_similar,
+      Matrix.jordanBlock_mem_iff_of_similar}
+    \uses{def:wolf_finite_jordan_sum}
+    \leanok
+    For any normalized Jordan similarity
+    $X=P\bigl(\bigoplus_i J_{d_i}(\lambda_i)\bigr)_{\sigma}Q$ with $PQ=QP=I$,
+    every $\lambda\in\mathbb C$, and every $m\in\mathbb N$,
+    \begin{align}
+      \dim\ker\bigl((X-\lambda I)^m\bigr)
+        &=\sum_{i:\lambda_i=\lambda}\min(d_i,m).
+    \end{align}
+    Consequently, for every $\lambda\in\mathbb C$ and $d\ge1$, the count
+    $\#\{i:\lambda_i=\lambda\text{ and }d_i=d\}$ is uniquely determined by $X$
+    and agrees across all normalized Jordan forms similar to $X$; in
+    particular, the set of $(\lambda_i,d_i)$ block pairs is similarity-invariant.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:jordan_block_power}
+    For a single block $J_d(a)$, if $a\neq\lambda$ then $J_d(a)-\lambda I$ is
+    upper triangular with determinant $(a-\lambda)^d\neq0$, so
+    $\dim\ker((J_d(a)-\lambda I)^m)=0$; if $a=\lambda$ then
+    $J_d(\lambda)-\lambda I=N_d$ satisfies $(N_d^m)_{ij}=\mathbf 1_{j=i+m}$, so
+    $\ker(N_d^m)=\operatorname{span}\{e_0,\dots,e_{\min(d,m)-1}\}$ has
+    dimension $\min(d,m)$. Blockwise subtraction
+    $\bigl(\bigoplus_i J_{d_i}(\lambda_i)\bigr)-\lambda I
+      =\bigoplus_i(J_{d_i}(\lambda_i)-\lambda I)$,
+    coordinate reindexing, and conjugation by $P,Q$ preserve kernel dimensions,
+    yielding $\nu_X(\lambda,m):=\dim\ker((X-\lambda I)^m)
+      =\sum_{i:\lambda_i=\lambda}\min(d_i,m)$. For each $d\ge1$,
+    \begin{align}
+      \#\{i:\lambda_i=\lambda,\ d_i=d\}
+        +\nu_X(\lambda,d+1)+\nu_X(\lambda,d-1)
+        &=2\nu_X(\lambda,d),
+    \end{align}
+    uniquely determining every block multiplicity.
+\end{proof}
+
+\begin{theorem}[Invariance of Jordan-power norms and infimum similarity comparison]
+    \label{thm:wolf_jordan_power_norm_invariance}
+    \lean{Matrix.l2_opNorm_pow_eq_of_isJordanMatrix_similar,
+      Matrix.l2_opNorm_pow_jordanConditionNumber_bounds_of_isJordanMatrix}
+    \uses{def:wolf_jordan_condition_number}
+    \leanok
+    If $X=P_1J_1Q_1=P_2J_2Q_2$ are two similarities to normalized Jordan
+    matrices ($P_k Q_k=Q_k P_k=I$), then
+    $\lVert J_1^n\rVert_\infty=\lVert J_2^n\rVert_\infty$ for every
+    $n\in\mathbb N$. On a nonzero space, every normalized Jordan similarity
+    $X=PJQ$ therefore satisfies
+    \begin{align}
+      \kappa_X^{-1}\lVert J^n\rVert_\infty
+        &\le\lVert X^n\rVert_\infty
+        \le\kappa_X\lVert J^n\rVert_\infty.
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:wolf_jordan_normal_form_existence,
+      thm:wolf_jordan_normal_form_uniqueness,
+      thm:wolf_jordan_infimum_comparison,
+      thm:wolf_finite_block_diagonal_norm_maximum}
+    Coordinate reindexing preserves $\lVert\cdot\rVert_\infty$, so
+    $\lVert J_k^n\rVert_\infty=\max_i\lVert J_{d_i}(\lambda_i)^n\rVert_\infty$
+    depends only on the set of $(\lambda_i,d_i)$ block pairs, which is
+    invariant by Theorem~\ref{thm:wolf_jordan_normal_form_uniqueness}.
+    Nonemptiness from Theorem~\ref{thm:wolf_jordan_normal_form_existence} and
+    Theorem~\ref{thm:wolf_jordan_infimum_comparison} yield the two-sided
+    infimum comparison.
+\end{proof}
+
+\begin{lemma}[Jordan block dimensions, eigenvalues, and diagonalizability]
+    \label{lem:wolf_jordan_block_dim_and_diagonalizability}
+    \lean{Matrix.maxGenEigenspaceIndex_eq_sup_jordanBlock_dim,
+      Matrix.hasEigenvalue_iff_exists_jordanBlock,
+      Matrix.forall_jordanBlock_dim_eq_one_of_forall_maxGenEigenspace_eq_eigenspace,
+      Matrix.exists_diagonal_similarity_iff_forall_maxGenEigenspace_eq_eigenspace}
+    \uses{def:wolf_finite_jordan_sum}
+    \leanok
+    Let $X=P\bigl(\bigoplus_i J_{d_i}(\lambda_i)\bigr)_{\sigma}Q$ with
+    $PQ=QP=I$ and $d_i>0$.
+    \begin{enumerate}
+      \item For every $\lambda\in\mathbb C$, the stabilization index
+            $\nu_X(\lambda)$ of $\ker((X-\lambda I)^m)$ equals
+            $\max\{d_i:\lambda_i=\lambda\}$ (and $0$ if no block has eigenvalue
+            $\lambda$).
+      \item $\lambda$ is an eigenvalue of $X$ if and only if $\lambda_i=\lambda$
+            for some $i$.
+      \item $X$ is similar to a diagonal matrix if and only if every maximal
+            generalized eigenspace equals the corresponding eigenspace, which
+            forces $d_i=1$ for every block $i$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:wolf_jordan_normal_form_existence,
+      thm:wolf_jordan_normal_form_uniqueness}
+    By Theorem~\ref{thm:wolf_jordan_normal_form_uniqueness},
+    $m\mapsto\dim\ker((X-\lambda I)^m)=\sum_{i:\lambda_i=\lambda}\min(d_i,m)$
+    stabilizes at $M=\max\{d_i:\lambda_i=\lambda\}$ and strictly increases at
+    every $n<M$, proving (1). Setting $m=1$ gives
+    $\dim\ker(X-\lambda I)=\#\{i:\lambda_i=\lambda\}$, proving (2). If
+    $X=P\,\mathrm{diag}(d)\,Q$, then $\ker((X-\lambda I)^m)=\ker(X-\lambda I)$
+    for all $m\ge1$; conversely, if every maximal generalized eigenspace
+    coincides with its eigenspace, then $\nu_X(\lambda_i)\le 1$, so (1) forces
+    $d_i=1$ for every block in a Jordan form of $X$, making the Jordan form
+    diagonal.
+\end{proof}
+
+\begin{definition}[Subperipheral Jordan matrix]
+    \label{def:wolf_subperipheral_jordan_matrix}
+    \lean{Matrix.subperipheralJordanMatrix}
+    \uses{def:wolf_finite_jordan_sum}
+    \leanok
+    Given block dimensions $d_i>0$, eigenvalues $\lambda_i\in\mathbb C$, and a
+    coordinate equivalence $\sigma$, the \emph{subperipheral Jordan matrix}
+    $J_{\mathrm{sub}}$ is obtained from the normalized Jordan matrix
+    $\bigl(\bigoplus_i J_{d_i}(\lambda_i)\bigr)_{\sigma}$ by retaining every
+    block with $|\lambda_i|<1$ and replacing every remaining block by the zero
+    matrix of the same dimension.
+\end{definition}
+
+\begin{theorem}[Subperipheral Jordan similarity comparison (Wolf Eq.~(8.108))]
+    \label{thm:wolf_eq_108_subperipheral_jordan_similarity}
+    \lean{IsPositiveMap.transferMatrix_sub_peripheralWeightedProjection_eq_conj_subperipheralJordan,
+      IsPositiveMap.l2_opNorm_pow_sub_peripheralWeightedProjection_jordanConditionNumber_bounds}
+    \uses{def:wolf_jordan_condition_number, def:wolf_subperipheral_jordan_matrix}
+    \leanok
+    Let $D\ge1$ and let $T:M_D(\mathbb C)\to M_D(\mathbb C)$ be a positive and
+    trace-preserving linear map with phase-weighted peripheral map
+    $T_\phi=TT_\varphi$. For any normalized Jordan similarity
+    $\widehat T=P\bigl(\bigoplus_i J_{d_i}(\lambda_i)\bigr)_\sigma Q$ with
+    $PQ=QP=I$ and $d_i>0$, the subperipheral Jordan matrix $J_{\mathrm{sub}}$
+    satisfies
+    \begin{align}
+      \widehat T-\widehat T_\phi &= P J_{\mathrm{sub}} Q,
+    \end{align}
+    and for every positive integer $n\ge1$,
+    \begin{align}
+      \kappa_T^{-1}\lVert J_{\mathrm{sub}}^n\rVert_\infty
+        &\le\lVert\widehat T^n-\widehat T_\phi^n\rVert_\infty
+        \le\kappa_T\lVert J_{\mathrm{sub}}^n\rVert_\infty,
+    \end{align}
+    where $\kappa_T=\kappa_{\widehat T}$ is Wolf's Jordan condition number~\cite[Chapter~8, Eq.~(8.108)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:wolf_positive_power_nonperipheral_identity,
+      thm:wolf_jordan_normal_form_existence,
+      thm:wolf_jordan_normal_form_uniqueness,
+      thm:wolf_jordan_infimum_comparison,
+      lem:wolf_jordan_block_dim_and_diagonalizability,
+      lem:wolf_jordan_similarity_comparison,
+      thm:wolf_finite_block_diagonal_norm_maximum}
+    Each basis column $w_p=Pe_p$ with $\sigma(p)=(k,r)$ satisfies
+    $(\widehat T-\lambda_k I)^{d_k}w_p=0$, placing its de-vectorized matrix in
+    the maximal generalized $\lambda_k$-eigenspace of $T$. Positivity and trace
+    preservation imply $|\lambda_k|\le1$. If $|\lambda_k|<1$, then $T_\varphi$
+    annihilates that vector, so $(\widehat T-\widehat T_\phi)w_p=\widehat Tw_p
+    =PJ_{\mathrm{sub}}e_p$; if $|\lambda_k|=1$, then $T_\varphi$ fixes it, so
+    $(\widehat T-\widehat T_\phi)w_p=0=PJ_{\mathrm{sub}}e_p$. Thus
+    $\widehat T-\widehat T_\phi=PJ_{\mathrm{sub}}Q$. For $n\ge1$,
+    $\widehat T^n-\widehat T_\phi^n=(\widehat T-\widehat T_\phi)^n$ and
+    $\lVert J_{\mathrm{sub}}^n\rVert_\infty
+      =\max_{|\lambda_i|<1}\lVert J_{d_i}(\lambda_i)^n\rVert_\infty$
+    depends only on the similarity-invariant set of subperipheral block pairs
+    (Theorem~\ref{thm:wolf_jordan_normal_form_uniqueness}). Applying
+    Theorem~\ref{thm:wolf_jordan_infimum_comparison} over all admissible
+    similarities of $\widehat T$ gives Equation~(8.108).
+\end{proof}
+
+\begin{theorem}[Asymptotic convergence I: positive subperipheral modulus (Wolf Eqs.~(8.106)--(8.107))]
+    \label{thm:wolf_asymptotic_convergence_i}
+    \lean{IsPositiveMap.le_l2_opNorm_pow_sub_peripheralWeightedProjection_explicit,
+      IsPositiveMap.exists_pos_le_l2_opNorm_pow_sub_peripheralWeightedProjection,
+      IsPositiveMap.exists_pos_l2_opNorm_pow_sub_peripheralWeightedProjection_le,
+      IsPositiveMap.asymptotic_convergence_jordan}
+    \uses{def:wolf_subperipheral_modulus,
+      def:wolf_subperipheral_max_jordan_dim,
+      def:wolf_jordan_condition_number}
+    \leanok
+    Let $D\ge1$ and let $T:M_D(\mathbb C)\to M_D(\mathbb C)$ be a positive and
+    trace-preserving linear map with $\mu=\mu(T)>0$ and $d_\mu=d_\mu(T)$. Then:
+    \begin{enumerate}
+      \item For every integer $n\ge1$ with $d_\mu-1\le n$,
+            \begin{align}
+              \kappa_T^{-1}\bigl(\mu(d_\mu-1)\bigr)^{-(d_\mu-1)}
+                \mu^n n^{d_\mu-1}
+                &\le\lVert\widehat T^n-\widehat T_\phi^n\rVert_\infty,
+            \end{align}
+            where the zeroth-power factor equals $1$ when $d_\mu=1$
+            (giving $\kappa_T^{-1}\mu^n$).
+      \item There exists $C_1>0$ such that for every integer $n\ge1$,
+            \begin{align}
+              C_1\mu^n n^{d_\mu-1}
+                &\le\lVert\widehat T^n-\widehat T_\phi^n\rVert_\infty.
+            \end{align}
+      \item There exists $C_2>0$ such that for every integer $n\ge1$,
+            \begin{align}
+              \lVert\widehat T^n-\widehat T_\phi^n\rVert_\infty
+                &\le C_2\mu^n n^{d_\mu-1}.
+            \end{align}
+    \end{enumerate}
+    This is Wolf's Theorem ``Asymptotic convergence I'', Equations~(8.106)--(8.107)~\cite[Chapter~8, lines~1225--1267]{Wolf2012Quantum}, in the positive-modulus
+    regime $\mu>0$ with explicit positive exponent range $n\ge1$
+    (see the qualification note for $\mu=0$).
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:wolf_jordan_normal_form_existence,
+      thm:wolf_eq_108_subperipheral_jordan_similarity,
+      lem:wolf_subperipheral_max_jordan_dim,
+      lem:wolf_jordan_block_dim_and_diagonalizability,
+      thm:wolf_finite_jordan_sum_polynomial_scaling,
+      thm:jordan_block_power_norm}
+    Take a normalized Jordan similarity of $\widehat T$
+    (Theorem~\ref{thm:wolf_jordan_normal_form_existence}). By
+    Lemma~\ref{lem:wolf_subperipheral_max_jordan_dim} and
+    Lemma~\ref{lem:wolf_jordan_block_dim_and_diagonalizability}, the
+    subperipheral blocks contain a lexicographically maximal block of modulus
+    $\mu$ and dimension $d_\mu$, and for $n\ge1$,
+    $\lVert J_{\mathrm{sub}}^n\rVert_\infty$ equals the power norm of the
+    direct sum of subperipheral blocks. Combining
+    Theorem~\ref{thm:wolf_eq_108_subperipheral_jordan_similarity} with
+    Theorem~\ref{thm:wolf_finite_jordan_sum_polynomial_scaling} yields (1) and
+    (3) directly. For (2), the explicit constant in (1) covers $n\ge d_\mu-1$,
+    while for $1\le n<d_\mu-1$ the $k_0=0$ case of
+    Theorem~\ref{thm:jordan_block_power_norm} gives
+    $\mu^n\le\lVert J_{\mathrm{sub}}^n\rVert_\infty$ and
+    $n^{d_\mu-1}\le(d_\mu-1)^{d_\mu-1}$, so
+    $C_1=\min\bigl(\kappa_T^{-1}(\mu(d_\mu-1))^{-(d_\mu-1)},
+      \kappa_T^{-1}(d_\mu-1)^{-(d_\mu-1)}\bigr)>0$ works for all $n\ge1$.
+\end{proof}
+
+\begin{theorem}[Asymptotic convergence I: zero subperipheral modulus]
+    \label{thm:wolf_asymptotic_convergence_i_zero_modulus}
+    \lean{IsPositiveMap.pow_sub_peripheralWeightedProjection_pow_eq_zero_of_subperipheralModulus_eq_zero}
+    \uses{def:wolf_subperipheral_modulus,
+      def:wolf_subperipheral_max_jordan_dim}
+    \leanok
+    Let $D\ge1$ and let $T:M_D(\mathbb C)\to M_D(\mathbb C)$ be a positive and
+    trace-preserving linear map with $\mu(T)=0$. Then for every integer $n\ge1$
+    satisfying $d_\mu(T)\le n$,
+    \begin{align}
+      \widehat T^n-\widehat T_\phi^n &= 0.
+    \end{align}
+    This covers both an empty subperipheral spectrum ($d_\mu(T)=0$, vanishing
+    for all $n\ge1$) and nilpotent zero-eigenvalue blocks ($d_\mu(T)\ge1$,
+    vanishing from the largest block dimension onward).
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:wolf_jordan_normal_form_existence,
+      thm:wolf_eq_108_subperipheral_jordan_similarity,
+      thm:wolf_finite_jordan_sum_nilpotence,
+      lem:wolf_jordan_block_dim_and_diagonalizability}
+    In a normalized Jordan form of $\widehat T$, if
+    $\operatorname{spec}_{<1}(T)=\varnothing$ then $J_{\mathrm{sub}}=0$;
+    otherwise all subperipheral blocks have eigenvalue $0$ and dimension at
+    most $d_\mu(T)$, so $J_{\mathrm{sub}}^n=0$ for $n\ge d_\mu(T)$ by
+    Theorem~\ref{thm:wolf_finite_jordan_sum_nilpotence}. The upper bound of
+    Theorem~\ref{thm:wolf_eq_108_subperipheral_jordan_similarity} then forces
+    $\lVert\widehat T^n-\widehat T_\phi^n\rVert_\infty=0$.
+\end{proof}
+
+\begin{corollary}[Asymptotic convergence I: diagonalizable case (Wolf Eq.~(8.109))]
+    \label{cor:wolf_asymptotic_convergence_i_diagonalizable}
+    \lean{IsPositiveMap.l2_opNorm_pow_sub_peripheralWeightedProjection_of_diagonalizable,
+      IsPositiveMap.l2_opNorm_pow_sub_peripheralWeightedProjection_of_diagonal_similarity}
+    \uses{def:wolf_subperipheral_modulus, def:wolf_jordan_condition_number}
+    \leanok
+    Let $D\ge1$ and let $T:M_D(\mathbb C)\to M_D(\mathbb C)$ be a positive and
+    trace-preserving linear map whose transfer matrix $\widehat T$ is
+    diagonalizable (equivalently, every maximal generalized eigenspace of $T$
+    equals its eigenspace). Then for every positive integer $n\ge1$ (including
+    $\mu(T)=0$ and an empty subperipheral spectrum),
+    \begin{align}
+      \kappa_T^{-1}\mu(T)^n
+        &\le\lVert\widehat T^n-\widehat T_\phi^n\rVert_\infty
+        \le\kappa_T\mu(T)^n,
+    \end{align}
+    giving $C_1=\kappa_T^{-1}$ and $C_2=\kappa_T$~\cite[Chapter~8, Eq.~(8.109)]{Wolf2012Quantum}.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:wolf_jordan_normal_form_existence,
+      thm:wolf_eq_108_subperipheral_jordan_similarity,
+      lem:wolf_jordan_block_dim_and_diagonalizability}
+    By Lemma~\ref{lem:wolf_jordan_block_dim_and_diagonalizability}, every
+    Jordan block in a normalized Jordan form of $\widehat T$ has dimension $1$,
+    so $\lVert J_1(\lambda_i)^n\rVert_\infty=|\lambda_i|^n$ and hence
+    $\lVert J_{\mathrm{sub}}^n\rVert_\infty=\max_{|\lambda_i|<1}|\lambda_i|^n
+      =\mu(T)^n$ for every $n\ge1$ (including the empty/zero case since
+    $0^n=0$). Substituting into
+    Theorem~\ref{thm:wolf_eq_108_subperipheral_jordan_similarity} yields
+    Equation~(8.109).
 \end{proof}
