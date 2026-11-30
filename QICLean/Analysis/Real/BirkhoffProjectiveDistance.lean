@@ -29,7 +29,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 open scoped Classical in
 /-- Hilbert's extended projective distance, with an explicit value for
-zero pairs. The finite branch uses the two positive order ratios. -/
+zero pairs. For comparable nonzero vectors, use the two positive order ratios. -/
 noncomputable def projectiveEDist (C : ProperCone ℝ E) (x y : E) : ℝ≥0∞ :=
   if x = 0 ∧ y = 0 then 0 else
     if x ≠ 0 ∧ y ≠ 0 ∧ 0 < C.lowerRatio x y ∧ 0 < C.lowerRatio y x then
@@ -73,26 +73,29 @@ and one at infinite diameter. -/
 noncomputable def projectiveContractionFactor (δ : ℝ≥0∞) : ℝ≥0∞ :=
   if δ = ⊤ then 1 else ENNReal.ofReal (Real.tanh (δ.toReal / 4))
 
-/-- The real-valued projective contraction coefficient is nondecreasing,
-including its value one at infinite diameter. -/
+/-- The extended projective contraction coefficient is nondecreasing. -/
+theorem projectiveContractionFactor_mono :
+    Monotone projectiveContractionFactor := by
+  intro a b h
+  by_cases hb : b = ⊤
+  · subst b
+    by_cases ha : a = ⊤
+    · simp [ha]
+    · simp only [projectiveContractionFactor, ha, ite_false, ite_true]
+      rw [← ENNReal.ofReal_one]
+      exact ENNReal.ofReal_le_ofReal (Real.tanh_lt_one _).le
+  · have ha : a ≠ ⊤ := fun ha => hb (top_unique (ha ▸ h))
+    simp only [projectiveContractionFactor, ha, hb, ite_false]
+    exact ENNReal.ofReal_le_ofReal (Real.birkhoff_tanh_quarter_mono (ENNReal.toReal_mono hb h))
+
+/-- The real-valued coefficient is nondecreasing since the extended
+coefficient is always finite. -/
 theorem projectiveContractionFactor_toReal_mono :
     Monotone (fun d : ℝ≥0∞ ↦ (projectiveContractionFactor d).toReal) := by
   intro a b h
-  by_cases ha : a = ⊤
-  · have hb : b = ⊤ := top_unique (ha ▸ h)
-    simp [ha, hb]
-  have hnonneg (d : ℝ≥0∞) : 0 ≤ Real.tanh (d.toReal / 4) := by
-    simpa only [zero_div, Real.tanh_zero] using Real.birkhoff_tanh_quarter_mono
-      (ENNReal.toReal_nonneg (a := d))
-  change (projectiveContractionFactor a).toReal ≤
-    (projectiveContractionFactor b).toReal
-  by_cases hb : b = ⊤
-  · simp only [projectiveContractionFactor, ha, hb, ite_true, ite_false,
-      ENNReal.toReal_ofReal (hnonneg a), ENNReal.toReal_one]
-    exact (Real.tanh_lt_one _).le
-  simp only [projectiveContractionFactor, ha, hb, ite_false,
-    ENNReal.toReal_ofReal (hnonneg a), ENNReal.toReal_ofReal (hnonneg b)]
-  exact Real.birkhoff_tanh_quarter_mono (ENNReal.toReal_mono hb h)
+  have hb : projectiveContractionFactor b ≠ ⊤ := by
+    by_cases h : b = ⊤ <;> simp [projectiveContractionFactor, h]
+  exact ENNReal.toReal_mono hb (projectiveContractionFactor_mono h)
 
 /-- The zero map has diameter zero and contraction coefficient zero. -/
 theorem projectiveDiameter_zero_and_factor_zero (C : ProperCone ℝ E) (K : ProperCone ℝ F) :

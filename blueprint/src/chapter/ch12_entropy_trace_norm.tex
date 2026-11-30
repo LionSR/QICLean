@@ -1847,7 +1847,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     The zero-pair value is a convention, not a projective ray.
 \end{definition}
 
-\begin{theorem}[Finite branch of the extended projective distance]
+\begin{theorem}[When the extended projective distance is finite]
     \label{thm:extended_projective_distance_finite}
     \lean{ProperCone.projectiveEDist_ne_top_iff, ProperCone.projectiveEDist_eq_ofReal}
     \leanok
@@ -1857,14 +1857,13 @@ Theorem~\ref{thm:trace_norm_abs}.
     formula $D_C(x,y)$ embedded in the extended nonnegative reals.
 \end{theorem}
 \begin{proof}\leanok
-    In the finite branch the embedding of a real number into the extended
-    nonnegative reals is never infinite; the other branch is $+\infty$.
+    The embedding of a real number into the extended nonnegative reals
+    is finite. If either lower ratio is zero, the distance is $+\infty$.
 \end{proof}
 
 \begin{definition}[Interior projective diameter and contraction coefficient]
     \label{def:extended_projective_diameter}
-    \lean{ProperCone.projectiveDiameter, ProperCone.projectiveContractionFactor,
-        ProperCone.projectiveContractionFactor_toReal_mono}
+    \lean{ProperCone.projectiveDiameter, ProperCone.projectiveContractionFactor}
     \leanok
     \uses{def:extended_projective_distance}
     Let $\overline D_C$ denote the extended distance. The diameter and
@@ -1878,7 +1877,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         \end{cases}
     \end{align}
     This is the diameter in \cite[Equation~(8.88)]{Wolf2012Quantum};
-    the second branch uses $\tanh(+\infty)=1$. The coefficient is nondecreasing.
+    at infinite diameter the coefficient is the limit $\tanh(+\infty)=1$.
 \end{definition}
 
 \begin{lemma}[Order and salience in the Hermitian matrix cone]
@@ -1927,6 +1926,99 @@ Theorem~\ref{thm:trace_norm_abs}.
             =\tanh\bigl(\log(M/m)/4\bigr).
     \end{align}
     The logarithm is precisely the finite projective distance.
+\end{proof}
+
+\begin{lemma}[Closure of finite extended projective bounds at nonzero pairs]
+    \label{lem:closed_finite_projective_sublevel}
+    \lean{ProperCone.projectiveEDist_le_ofReal_iff_one_le_mul_lowerRatios,
+        ProperCone.projectiveEDist_le_of_tendsto}
+    \leanok
+    \uses{def:extended_projective_distance,def:lower_cone_ratio}
+    For nonzero $x,y$ in a closed salient cone, write $m=\inf(x/y)$ and
+    $n=\inf(y/x)$. For a finite $d\ge0$,
+    \begin{align}
+        \overline D_C(x,y)\le d &\quad\Longleftrightarrow\quad
+        1\le e^d mn.
+    \end{align}
+    A finite upper bound on the extended distances of a converging family
+    of nonzero cone pairs passes to the limit if both coordinates
+    of the limit are nonzero.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:extended_projective_distance_finite,thm:dual_cross_projective_bound,
+        lem:salient_cone_ratios}
+    Both inequalities require $m,n>0$. With positive ratios the
+    equivalence follows by exponentiating $-\log(mn)\le d$. Apply the
+    closed dual test with $k=e^d$ to pass to the limit.
+\end{proof}
+
+\begin{theorem}[Interior diameter bounds nonzero boundary images]
+    \label{thm:projective_diameter_bounds_boundary_images}
+    \lean{ProperCone.projectiveEDist_map_le_diameter_of_cone}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $T$ be continuous and map $C$ into a closed salient cone $K$.
+    Suppose $C$ has nonempty interior. For $x,y\in C$ with $Tx,Ty\ne0$,
+    the diameter $\Delta(T)$ over interior inputs bounds
+    $\overline D_K(Tx,Ty)$ even when the output vectors are on the
+    boundary of $K$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:closed_finite_projective_sublevel,thm:birkhoff_relaxed_interior_residuals}
+    An infinite diameter is automatic. Otherwise fix $u\in\operatorname{int}C$.
+    As $t$ decreases to zero through positive values, $x+tu$ and $y+tu$
+    lie in the interior, and continuity gives
+    \begin{align}
+        (T(x+tu),T(y+tu)) &\longrightarrow (Tx,Ty).
+    \end{align}
+    The approximating images are eventually nonzero because their
+    limits are nonzero. Their distances are bounded by definition
+    of the diameter, so that bound passes to the limit.
+\end{proof}
+
+\begin{corollary}[Range of a finite-diameter map is order bounded along each image direction]
+    \label{cor:finite_diameter_range_order_bounds}
+    \lean{ProperCone.exists_order_bounds_map_of_projectiveDiameter_ne_top}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $T$ be as in the boundary diameter theorem, with finite diameter.
+    If $w\in C$ and $Tw\ne0$, then every real image $Tz$ admits
+    $s>0$ with $sTw-Tz\in K$ and $sTw+Tz\in K$. In particular this
+    applies to a nonzero fixed point, even if it is on the boundary.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:projective_diameter_bounds_boundary_images,
+        thm:extended_projective_distance_finite,lem:salient_cone_ratios}
+    Every nonzero positive image is at finite distance from $Tw$,
+    so is dominated by a positive multiple of $Tw$. A zero image is
+    trivially dominated. Let $u\in\operatorname{int}C$ and choose
+    $t>0$ with $u+tz\in C$. Take $r,q>0$ with $rTw-T(u+tz)\in K$
+    and $qTw-Tu\in K$. Then
+    \begin{align}
+        rTw-tTz &= (rTw-T(u+tz))+Tu \in K,\\
+        qTw+tTz &= (qTw-Tu)+T(u+tz)\in K.
+    \end{align}
+    Adding $qTw$ to the first and $rTw$ to the second and dividing
+    by $t$ gives the common bound $s=(r+q)/t$.
+\end{proof}
+
+\begin{lemma}[Monotonicity of the projective contraction coefficient]
+    \label{lem:projective_contraction_factor_monotone}
+    \lean{ProperCone.projectiveContractionFactor_mono,
+        ProperCone.projectiveContractionFactor_toReal_mono}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    The coefficient is nondecreasing as a function of the extended
+    diameter, both as an extended nonnegative real and as a real number.
+\end{lemma}
+\begin{proof}\leanok
+    For $a\le b<+\infty$, monotonicity of $\tanh$ gives
+    \begin{align}
+        k(a)=\tanh(a/4)\le\tanh(b/4)=k(b).
+    \end{align}
+    If $a<+\infty=b$, then $k(a)=\tanh(a/4)<1=k(b)$.
+    At $a=b=+\infty$ both values are one. All coefficient values are
+    finite, so reading them as real numbers preserves these comparisons.
 \end{proof}
 
 \begin{theorem}[Diameter and coefficient of the zero map]
@@ -2341,6 +2433,41 @@ Theorem~\ref{thm:trace_norm_abs}.
     if $Tx=0$, the image residual is a negative multiple of $Ty$ in
     the cone, so salience forces $Ty=0$. In the remaining nonzero-image
     case apply order monotonicity of the ratios.
+\end{proof}
+
+\begin{theorem}[Birkhoff contraction for finite-distance cone pairs]
+    \label{thm:birkhoff_contraction_finite_distance_boundary}
+    \lean{ProperCone.projectiveEDist_map_le_diameter_factor_of_cone_finite}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $C$ and $K$ be closed salient cones, with $C$ of nonempty
+    interior, and let $T$ be a continuous positive linear map.
+    For nonzero $x,y\in C$ at finite extended projective distance,
+    including boundary points, one has
+    \begin{align}
+        \overline D_K(Tx,Ty)\le k(\Delta(T))\,\overline D_C(x,y).
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,thm:extended_projective_distance_finite,
+        thm:extended_projective_distance_nonexpansive,
+        thm:birkhoff_relaxed_interior_residuals,thm:finite_projective_distance_le_sandwich,
+        thm:birkhoff_extended_interior_diameter,lem:closed_finite_projective_sublevel}
+    The positive lower bounds in both directions imply that if one
+    image is zero, so is the other, by salience. Infinite diameter
+    gives coefficient one and ordinary nonexpansiveness. Otherwise
+    take the attained scales $m=\inf(x/y)$ and $M=1/\inf(y/x)$, so
+    $0<m\le M$. For $u\in\operatorname{int}C$ and $t>0$, set
+    $x_t=x+tmu$ and $y_t=y+tu$. Their residuals satisfy
+    \begin{align}
+        x_t-my_t &= x-my\in C,\\
+        My_t-x_t &= My-x+t(M-m)u\in C.
+    \end{align}
+    Both perturbed vectors are interior, and the retained sandwich
+    gives $\overline D_C(x_t,y_t)\le\log(M/m)=\overline D_C(x,y)$.
+    Apply the interior contraction bound and let $t$ decrease to zero.
+    The output bound is finite, so it passes to the nonzero limiting
+    images.
 \end{proof}
 
 \begin{definition}[Expanding diagonal map on the quadrant]
