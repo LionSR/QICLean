@@ -20,6 +20,7 @@ import QICLean.Channel.Positive.NPositivityChainStrict
 import QICLean.Channel.Positive.PositiveConditionalExpectation
 import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
 import QICLean.Channel.Positive.PositiveSkolemNoether
+import QICLean.Channel.Positive.ProjectiveTraceContraction
 import QICLean.Channel.Positive.PureStateTraceNorm
 import QICLean.Channel.Positive.QuantumChernoff
 import QICLean.Channel.Positive.QuantumChernoffConverse
