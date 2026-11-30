@@ -26,12 +26,13 @@ sequences of terms, with `X_{j+1}` in `E` or meeting `X_1 ∪ ⋯ ∪ X_j`. A co
 positive term costs at most its norm, and the norms of the terms meeting `j` supports of at
 most `k` sites sum to at most `j g k`.
 
-For terms that are positive contractions, every site in the supports of at most `g` terms, and
-an observable `O` on at most `k` sites, the terms meeting the support of `O` are a set `E` with
-`R ≤ g k`; this gives `‖ad_H^m O‖ ≤ (g k)^m m! ‖O‖` and
+For an observable `O` on at most `k` sites, the terms meeting the support of `O` are a set `E`
+with `R ≤ g k`; this gives `‖ad_H^m O‖ ≤ (g k)^m m! ‖O‖` and
 `‖e^{t(H - z)} O e^{-t(H - z)}‖ ≤ 2 ‖O‖` for every `z ∈ ℂ` and `0 ≤ t` with `2 g k t ≤ 1`. The
-same conjugation of a sum of `J` terms of `Φ` has norm at most `2 |J|`. The Hamiltonian
-`Φ.hamiltonian` is the case `s = univ`.
+same conjugation of a sum of terms `∑_{j ∈ J} h_j` of `Φ` has norm at most `2 ∑_{j ∈ J} ‖h_j‖`.
+When every term is a positive contraction `0 ≤ hᵢ ≤ 1` and every site lies in at most `g`
+supports, the norm-weighted degree is at most `g` and the sum bound specializes to `2 |J|`. The
+Hamiltonian `Φ.hamiltonian` is the case `s = univ`.
 
 **Local fix (the set `E_A`):** in `norm_exp_conjugation_le` and the commutator growth behind
 it, every term outside `E` commutes with the operator, where the printed lemma assumes only
@@ -50,10 +51,13 @@ dropped. The norm-weighted degree, the set `E` and the binomial bound are added 
 * `ManyBody.Interaction.exists_commutator_iterate_decomposition` — the commutator iterate as
   a sum of nested commutators of bounded total norm.
 * `ManyBody.Interaction.norm_commutator_iterate_le_prod`,
+  `ManyBody.Interaction.norm_commutator_iterate_le_weighted`,
   `ManyBody.Interaction.norm_commutator_iterate_le` — growth of commutator iterates.
 * `ManyBody.Interaction.norm_exp_conjugation_le` — the Hadamard bound.
-* `ManyBody.Interaction.norm_exp_conjugation_shift_le_two` — the short imaginary-time bound.
-* `ManyBody.Interaction.norm_exp_conjugation_shift_sum_le` — its sum over a set of terms.
+* `ManyBody.Interaction.norm_exp_conjugation_shift_le_two_weighted`,
+  `ManyBody.Interaction.norm_exp_conjugation_shift_le_two` — the short imaginary-time bound.
+* `ManyBody.Interaction.norm_exp_conjugation_shift_sum_le_weighted`,
+  `ManyBody.Interaction.norm_exp_conjugation_shift_sum_le` — its sum over a set of terms.
 
 ## References
 
@@ -233,37 +237,32 @@ theorem norm_commutator_iterate_le_prod (Φ : Interaction X T) (s : Finset ι)
   rw [hsum]
   exact (norm_sum_le _ _).trans hnorm
 
-/-- Let the terms of `Φ` be positive contractions on at most `k` sites, and let every site lie
-in the supports of at most `g` terms with index in `s`. If `O` is supported on at most `k`
-sites, then `‖ad_H^m O‖ ≤ (g k)^m m! ‖O‖` for `H = ∑_{i ∈ s} hᵢ`.
+/-- Let the terms of `Φ` be positive on at most `k` sites, and let the norms of the terms with
+index in `s` whose support contains any given site sum to at most `g ≥ 0`. If `O` is supported on
+at most `k` sites, then `‖ad_H^m O‖ ≤ (g k)^m m! ‖O‖` for `H = ∑_{i ∈ s} hᵢ`.
 AKL14, arXiv:1406.3898, proof of `lem:Hadamard-bound`, `low70.tex`, lines 804–877, with
-`R ≤ g k`: the case of `norm_commutator_iterate_le_prod` where the terms meeting the support
-of `O` are taken for `E`. -/
-theorem norm_commutator_iterate_le (Φ : Interaction X T) (s : Finset ι)
-    {k g : ℕ} (hpos : ∀ i, 0 ≤ Φ.term i) (hle : ∀ i, Φ.term i ≤ 1)
-    (hk : ∀ i, (T i).card ≤ k) (hg : ∀ v, (s.filter fun i ↦ v ∈ T i).card ≤ g)
+`R ≤ g k`: the case of `norm_commutator_iterate_le_prod` where the terms meeting the support of
+`O` are taken for `E`. -/
+theorem norm_commutator_iterate_le_weighted (Φ : Interaction X T) (s : Finset ι)
+    {k : ℕ} {g : ℝ} (hpos : ∀ i, 0 ≤ Φ.term i) (hk : ∀ i, (T i).card ≤ k)
+    (hg : ∀ v, ∑ i ∈ s with v ∈ T i, ‖Φ.term i‖ ≤ g) (hg0 : 0 ≤ g)
     {O : Matrix (Config X) (Config X) ℂ} {S₀ : Finset V} (hO : O ∈ supportedOperators X S₀)
     (hS₀ : S₀.card ≤ k) (m : ℕ) :
     ‖(GaussianFilter.commutatorCLM (∑ i ∈ s, Φ.term i) ^ m) O‖ ≤
-      ((g * k : ℕ) : ℝ) ^ m * (m.factorial : ℝ) * ‖O‖ := by
+      (g * k) ^ m * (m.factorial : ℝ) * ‖O‖ := by
   classical
   set E := s.filter fun i ↦ ¬Disjoint (T i) S₀
-  have hgw (v : V) : ∑ i ∈ s with v ∈ T i, ‖Φ.term i‖ ≤ g := by
-    calc
-      _ ≤ ∑ i ∈ s with v ∈ T i, (1 : ℝ) :=
-        Finset.sum_le_sum fun i _ ↦ norm_le_one_of_nonneg_le_one (hpos i) (hle i)
-      _ ≤ g := by simpa using (Nat.cast_le (α := ℝ)).mpr (hg v)
   have hE : ∀ i ∈ s, i ∉ E → Commute (Φ.term i) O := fun i hi hiE ↦
     commute_of_mem_supportedOperators_of_disjoint (Φ.mem i) hO
       (not_not.mp fun hd ↦ hiE (Finset.mem_filter.mpr ⟨hi, hd⟩))
   have hR : ∑ i ∈ E, ‖Φ.term i‖ ≤ g * k := by
-    refine (Finset.sum_filter_not_disjoint_le T (fun i ↦ norm_nonneg _) hgw S₀).trans ?_
+    refine (Finset.sum_filter_not_disjoint_le T (fun i ↦ norm_nonneg _) hg S₀).trans ?_
     have : (S₀.card : ℝ) ≤ k := by exact_mod_cast hS₀
-    nlinarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)]
-  refine (norm_commutator_iterate_le_prod Φ s hpos hk hgw (Nat.cast_nonneg g) E hE m).trans
+    nlinarith
+  refine (norm_commutator_iterate_le_prod Φ s hpos hk hg hg0 E hE m).trans
     (mul_le_mul_of_nonneg_right ?_ (norm_nonneg O))
-  have hprod : ∏ j ∈ Finset.range m, ((g : ℝ) * k + j * (g * k)) =
-      ((g * k : ℕ) : ℝ) ^ m * m.factorial := by
+  have hprod : ∏ j ∈ Finset.range m, (g * k + j * (g * k)) =
+      (g * k) ^ m * m.factorial := by
     induction m with
     | zero => simp
     | succ m ih =>
@@ -272,6 +271,27 @@ theorem norm_commutator_iterate_le (Φ : Interaction X T) (s : Finset ι)
       ring
   rw [← hprod]
   exact Finset.prod_le_prod₀ (fun j _ ↦ by positivity) fun j _ ↦ by linarith
+
+/-- Let the terms of `Φ` be positive contractions on at most `k` sites, and let every site lie
+in the supports of at most `g` terms with index in `s`. If `O` is supported on at most `k`
+sites, then `‖ad_H^m O‖ ≤ (g k)^m m! ‖O‖` for `H = ∑_{i ∈ s} hᵢ`.
+AKL14, arXiv:1406.3898, proof of `lem:Hadamard-bound`, `low70.tex`, lines 804–877:
+specialization of `norm_commutator_iterate_le_weighted` to contractions and count degree. -/
+theorem norm_commutator_iterate_le (Φ : Interaction X T) (s : Finset ι)
+    {k g : ℕ} (hpos : ∀ i, 0 ≤ Φ.term i) (hle : ∀ i, Φ.term i ≤ 1)
+    (hk : ∀ i, (T i).card ≤ k) (hg : ∀ v, (s.filter fun i ↦ v ∈ T i).card ≤ g)
+    {O : Matrix (Config X) (Config X) ℂ} {S₀ : Finset V} (hO : O ∈ supportedOperators X S₀)
+    (hS₀ : S₀.card ≤ k) (m : ℕ) :
+    ‖(GaussianFilter.commutatorCLM (∑ i ∈ s, Φ.term i) ^ m) O‖ ≤
+      ((g * k : ℕ) : ℝ) ^ m * (m.factorial : ℝ) * ‖O‖ := by
+  classical
+  have hgw (v : V) : ∑ i ∈ s with v ∈ T i, ‖Φ.term i‖ ≤ g := by
+    calc
+      _ ≤ ∑ i ∈ s with v ∈ T i, (1 : ℝ) :=
+        Finset.sum_le_sum fun i _ ↦ norm_le_one_of_nonneg_le_one (hpos i) (hle i)
+      _ ≤ g := by simpa using (Nat.cast_le (α := ℝ)).mpr (hg v)
+  simpa only [Nat.cast_mul] using
+    norm_commutator_iterate_le_weighted Φ s hpos hk hgw (Nat.cast_nonneg g) hO hS₀ m
 
 /-- **The Hadamard bound** (AKL14, Lemma `lem:Hadamard-bound`). Let the terms of `Φ` be
 positive and supported on at most `k` sites, and let the norms of the terms with index in `s`
@@ -304,23 +324,22 @@ theorem norm_exp_conjugation_le (Φ : Interaction X T) (s : Finset ι)
     (by rw [lt_div_iff₀ hgk] at ht; linarith)
     (norm_commutator_iterate_le_prod Φ s hpos hk hg hg0 E hE)
 
-/-- **Short imaginary-time conjugation for bounded support and degree.** Let the terms of `Φ`
-be positive contractions on at most `k` sites, and let every site lie in the supports of at
-most `g` terms with index in `s`. If `O` is supported on at most `k` sites, then for every
-`z ∈ ℂ` and `0 ≤ t` with `2 g k t ≤ 1`, with `H = ∑_{i ∈ s} hᵢ`,
+/-- **Short imaginary-time conjugation for bounded support and norm-weighted degree.** Let the
+terms of `Φ` be positive on at most `k` sites, and let the norms of the terms with index in `s`
+whose support contains any given site sum to at most `g ≥ 0`. If `O` is supported on at most `k`
+sites, then for every `z ∈ ℂ` and `0 ≤ t` with `2 g k t ≤ 1`, with `H = ∑_{i ∈ s} hᵢ`,
 `‖e^{t(H - z)} O e^{-t(H - z)}‖ ≤ 2 ‖O‖`.
 AKL14, arXiv:1406.3898, `lem:Hadamard-bound`, `low70.tex`, lines 795–880, in the case
 `R ≤ g k`, through the factorial growth `(g k)^m m!`. -/
-theorem norm_exp_conjugation_shift_le_two (Φ : Interaction X T) (s : Finset ι)
-    {k g : ℕ} (hpos : ∀ i, 0 ≤ Φ.term i) (hle : ∀ i, Φ.term i ≤ 1)
-    (hk : ∀ i, (T i).card ≤ k) (hg : ∀ v, (s.filter fun i ↦ v ∈ T i).card ≤ g)
+theorem norm_exp_conjugation_shift_le_two_weighted (Φ : Interaction X T) (s : Finset ι)
+    {k : ℕ} {g : ℝ} (hpos : ∀ i, 0 ≤ Φ.term i) (hk : ∀ i, (T i).card ≤ k)
+    (hg : ∀ v, ∑ i ∈ s with v ∈ T i, ‖Φ.term i‖ ≤ g) (hg0 : 0 ≤ g)
     {O : Matrix (Config X) (Config X) ℂ} {S₀ : Finset V} (hO : O ∈ supportedOperators X S₀)
-    (hS₀ : S₀.card ≤ k) (z : ℂ) {t : ℝ} (ht0 : 0 ≤ t) (ht : 2 * ((g * k : ℕ) : ℝ) * t ≤ 1) :
+    (hS₀ : S₀.card ≤ k) (z : ℂ) {t : ℝ} (ht0 : 0 ≤ t) (ht : 2 * (g * k) * t ≤ 1) :
     ‖NormedSpace.exp ((t : ℂ) • ((∑ i ∈ s, Φ.term i) - z • 1)) * O *
       NormedSpace.exp (-((t : ℂ) • ((∑ i ∈ s, Φ.term i) - z • 1)))‖ ≤ 2 * ‖O‖ := by
   set H := ∑ i ∈ s, Φ.term i
-  apply Matrix.norm_exp_conjugation_le_two_of_growth (H - z • 1) O ((g * k : ℕ) : ℝ) t ht0
-    (by linarith)
+  apply Matrix.norm_exp_conjugation_le_two_of_growth (H - z • 1) O (g * k) t ht0 (by linarith)
   intro m
   have had : GaussianFilter.commutatorCLM (H - z • 1) = GaussianFilter.commutatorCLM H := by
     refine ContinuousLinearMap.ext fun Z ↦ ?_
@@ -328,7 +347,45 @@ theorem norm_exp_conjugation_shift_le_two (Φ : Interaction X T) (s : Finset ι)
       mul_smul_comm, one_mul, mul_one]
     abel
   rw [had]
-  exact norm_commutator_iterate_le Φ s hpos hle hk hg hO hS₀ m
+  exact norm_commutator_iterate_le_weighted Φ s hpos hk hg hg0 hO hS₀ m
+
+/-- In the setting of `norm_exp_conjugation_shift_le_two_weighted`, the conjugation of the sum
+of the terms with index in a finite set `J` has norm at most `2 ∑_{j ∈ J} ‖h_j‖`.
+AKL14, arXiv:1406.3898, `lem:Hadamard-bound`, `low70.tex`, lines 795–880, applied to each
+term. -/
+theorem norm_exp_conjugation_shift_sum_le_weighted (Φ : Interaction X T) (s J : Finset ι)
+    {k : ℕ} {g : ℝ} (hpos : ∀ i, 0 ≤ Φ.term i) (hk : ∀ i, (T i).card ≤ k)
+    (hg : ∀ v, ∑ i ∈ s with v ∈ T i, ‖Φ.term i‖ ≤ g) (hg0 : 0 ≤ g)
+    (z : ℂ) {t : ℝ} (ht0 : 0 ≤ t) (ht : 2 * (g * k) * t ≤ 1) :
+    ‖NormedSpace.exp ((t : ℂ) • ((∑ i ∈ s, Φ.term i) - z • 1)) * (∑ j ∈ J, Φ.term j) *
+      NormedSpace.exp (-((t : ℂ) • ((∑ i ∈ s, Φ.term i) - z • 1)))‖ ≤
+      2 * ∑ j ∈ J, ‖Φ.term j‖ := by
+  rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
+  exact (norm_sum_le _ _).trans <| Finset.sum_le_sum fun j _ ↦
+    norm_exp_conjugation_shift_le_two_weighted Φ s hpos hk hg hg0 (Φ.mem j) (hk j) z ht0 ht
+
+/-- **Short imaginary-time conjugation for bounded support and degree.** Let the terms of `Φ`
+be positive contractions on at most `k` sites, and let every site lie in the supports of at
+most `g` terms with index in `s`. If `O` is supported on at most `k` sites, then for every
+`z ∈ ℂ` and `0 ≤ t` with `2 g k t ≤ 1`, with `H = ∑_{i ∈ s} hᵢ`,
+`‖e^{t(H - z)} O e^{-t(H - z)}‖ ≤ 2 ‖O‖`.
+AKL14, arXiv:1406.3898, `lem:Hadamard-bound`, `low70.tex`, lines 795–880: specialization of
+`norm_exp_conjugation_shift_le_two_weighted` to contractions and count degree. -/
+theorem norm_exp_conjugation_shift_le_two (Φ : Interaction X T) (s : Finset ι)
+    {k g : ℕ} (hpos : ∀ i, 0 ≤ Φ.term i) (hle : ∀ i, Φ.term i ≤ 1)
+    (hk : ∀ i, (T i).card ≤ k) (hg : ∀ v, (s.filter fun i ↦ v ∈ T i).card ≤ g)
+    {O : Matrix (Config X) (Config X) ℂ} {S₀ : Finset V} (hO : O ∈ supportedOperators X S₀)
+    (hS₀ : S₀.card ≤ k) (z : ℂ) {t : ℝ} (ht0 : 0 ≤ t) (ht : 2 * ((g * k : ℕ) : ℝ) * t ≤ 1) :
+    ‖NormedSpace.exp ((t : ℂ) • ((∑ i ∈ s, Φ.term i) - z • 1)) * O *
+      NormedSpace.exp (-((t : ℂ) • ((∑ i ∈ s, Φ.term i) - z • 1)))‖ ≤ 2 * ‖O‖ := by
+  classical
+  have hgw (v : V) : ∑ i ∈ s with v ∈ T i, ‖Φ.term i‖ ≤ g := by
+    calc
+      _ ≤ ∑ i ∈ s with v ∈ T i, (1 : ℝ) :=
+        Finset.sum_le_sum fun i _ ↦ norm_le_one_of_nonneg_le_one (hpos i) (hle i)
+      _ ≤ g := by simpa using (Nat.cast_le (α := ℝ)).mpr (hg v)
+  exact norm_exp_conjugation_shift_le_two_weighted Φ s hpos hk hgw (Nat.cast_nonneg g) hO hS₀ z
+    ht0 (by simpa only [Nat.cast_mul] using ht)
 
 /-- In the setting of `norm_exp_conjugation_shift_le_two`, the conjugation of the sum of the
 terms with index in a finite set `J` has norm at most `2 |J|`.
@@ -340,22 +397,19 @@ theorem norm_exp_conjugation_shift_sum_le (Φ : Interaction X T) (s J : Finset �
     (z : ℂ) {t : ℝ} (ht0 : 0 ≤ t) (ht : 2 * ((g * k : ℕ) : ℝ) * t ≤ 1) :
     ‖NormedSpace.exp ((t : ℂ) • ((∑ i ∈ s, Φ.term i) - z • 1)) * (∑ j ∈ J, Φ.term j) *
       NormedSpace.exp (-((t : ℂ) • ((∑ i ∈ s, Φ.term i) - z • 1)))‖ ≤ 2 * (J.card : ℝ) := by
-  have hnorm1 : ‖(1 : Matrix (Config X) (Config X) ℂ)‖ ≤ 1 :=
-    IsStarProjection.norm_le _ (IsStarProjection.one _)
-  have hterm (j : ι) :
-      ‖NormedSpace.exp ((t : ℂ) • ((∑ i ∈ s, Φ.term i) - z • 1)) * Φ.term j *
-        NormedSpace.exp (-((t : ℂ) • ((∑ i ∈ s, Φ.term i) - z • 1)))‖ ≤ 2 := by
-    have hj : ‖Φ.term j‖ ≤ 1 :=
-      (CStarAlgebra.norm_le_norm_of_le_of_nonneg (hle j) (hpos j)).trans hnorm1
+  classical
+  have hgw (v : V) : ∑ i ∈ s with v ∈ T i, ‖Φ.term i‖ ≤ g := by
     calc
-      _ ≤ 2 * ‖Φ.term j‖ :=
-        norm_exp_conjugation_shift_le_two Φ s hpos hle hk hg (Φ.mem j) (hk j) z ht0 ht
-      _ ≤ 2 := by linarith
-  rw [Finset.mul_sum, Finset.sum_mul]
-  calc
-    _ ≤ ∑ j ∈ J, ‖NormedSpace.exp ((t : ℂ) • ((∑ i ∈ s, Φ.term i) - z • 1)) * Φ.term j *
-        NormedSpace.exp (-((t : ℂ) • ((∑ i ∈ s, Φ.term i) - z • 1)))‖ := norm_sum_le _ _
-    _ ≤ ∑ _j ∈ J, (2 : ℝ) := Finset.sum_le_sum fun j _ ↦ hterm j
-    _ = 2 * (J.card : ℝ) := by rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
+      _ ≤ ∑ i ∈ s with v ∈ T i, (1 : ℝ) :=
+        Finset.sum_le_sum fun i _ ↦ norm_le_one_of_nonneg_le_one (hpos i) (hle i)
+      _ ≤ g := by simpa using (Nat.cast_le (α := ℝ)).mpr (hg v)
+  refine (norm_exp_conjugation_shift_sum_le_weighted Φ s J hpos hk hgw (Nat.cast_nonneg g) z ht0
+    (by simpa only [Nat.cast_mul] using ht)).trans ?_
+  have hsum : ∑ j ∈ J, ‖Φ.term j‖ ≤ (J.card : ℝ) := by
+    calc
+      _ ≤ ∑ _j ∈ J, (1 : ℝ) :=
+        Finset.sum_le_sum fun j _ ↦ norm_le_one_of_nonneg_le_one (hpos j) (hle j)
+      _ = (J.card : ℝ) := by simp
+  linarith
 
 end ManyBody.Interaction

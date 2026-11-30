@@ -1201,18 +1201,20 @@ $\lambda_1(M)\ge\lambda_2(M)\ge\cdots$ in decreasing order.
     \leanok
     \uses{def:dynamics_interaction, def:sites_crossing_terms, def:energy_truncation,
         def:subspace_close, def:spectral_span_le}
-    Let every basis set $X_v$ be nonempty, let $k,g\in\N$ with $gk>0$, and let
-    the terms $h_i$ of an interaction with supports $T$ satisfy $0\le h_i\le1$
-    and $|T_i|\le k$, every site lying in at most $g$ of the $T_i$. For a region
-    $\Lambda$, let $H_{\rm in}$ be the sum of the terms with $T_i\subseteq\Lambda$,
-    $H_{\rm out}$ the sum of the terms with $T_i\cap\Lambda=\emptyset$ and
-    $T_i\not\subseteq\Lambda$, and $Y$ the sum of the $b$ terms crossing the cut
-    at $\Lambda$. There are the least eigenvalues $e_{\rm in},e_{\rm out}\ge0$ of
-    $H_{\rm in}$ and $H_{\rm out}$ and one unit vector attaining both. Put
+    Let every basis set $X_v$ be nonempty, let $k\in\N$ and $g\in\R$ with $gk>0$,
+    and let the terms $h_i$ of an interaction with supports $T$ satisfy $h_i\ge0$,
+    $|T_i|\le k$, and $\sum_{i,\,v\in T_i}\lVert h_i\rVert\le g$ at every site $v$.
+    For a region $\Lambda$, let $H_{\rm in}$ be the sum of the terms with
+    $T_i\subseteq\Lambda$, $H_{\rm out}$ the sum of the terms with
+    $T_i\cap\Lambda=\emptyset$ and $T_i\not\subseteq\Lambda$, $Y$ the sum of the
+    terms crossing the cut at $\Lambda$, and
+    $b=\sum_{i\in\text{crossing}}\lVert h_i\rVert$ their total norm. There are the
+    least eigenvalues $e_{\rm in},e_{\rm out}\ge0$ of $H_{\rm in}$ and
+    $H_{\rm out}$ and one unit vector attaining both. Put
     $H=\sum_ih_i-e_{\rm in}-e_{\rm out}$; its ground energy $E$ lies in $[0,b]$.
     For $\eta>0$ and $t\ge\eta+3b+1$, put
     \begin{align}
-        F   & =\min(H_{\rm in},e_{\rm in}+t)+H_{\rm out}+Y-e_{\rm in}-e_{\rm out},\\
+        F   & =\min(H_{\rm in},e_{\rm in}+t)+H_{\rm out}+Y-e_{\rm in}-e_{\rm out}, \\
         \xi & =4gk(b+1)\exp\Bigl(-\frac{t-\eta-3b-1}{2gk}\Bigr).
     \end{align}
     Then $F\le H$, the ground energy $E'$ of $F$ lies in $[0,b]$, and
@@ -1228,25 +1230,35 @@ $\lambda_1(M)\ge\lambda_2(M)\ge\cdots$ in decreasing order.
     $\delta$-close to $T_F(E'+\eta)$. The ground space may be degenerate. This is
     the truncation of~\cite[Definition~2.5 and Theorem~2.6]{Arad2014Connecting},
     quoted in~\cite[Definition~4.3, Proposition~4.4 and
-    Lemma~4.5]{Arad2016RigorousRG}, for terms that are contractions and a degree
-    that counts terms~\cite{gap:akl14_hadamard_bound_scope}, with an explicit
-    sufficient cutoff, explicit constants and the window count corrected
-    in~\cite{gap:alvv16_hard_truncation_windows}.
+    Lemma~4.5]{Arad2016RigorousRG}, with the norm-weighted degree of
+    \cite{Arad2014Connecting} and the explicit sufficient cutoff, constants, and
+    window count recorded in~\cite{gap:alvv16_hard_truncation_windows}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:disjoint_regional_clipping, thm:bounded_degree_imaginary_time,
-        thm:regional_truncation_low_from_conjugation, thm:canonical_spectral_span,
-        thm:positive_unit_sum_budget, lem:attained_canonical_ground_energy,
-        thm:low_spectral_eigenvalue_comparison, thm:relative_low_energy_spaces_close,
-        thm:weyl_monotonicity_loewner, thm:energy_truncation,
-        thm:normalized_eigenvector_energies, lem:sites_supported_commute}
-    The inner and outer sums are supported on $\Lambda$ and its complement, and
-    each is positive and bounded by its number of terms
-    (Theorem~\ref{thm:positive_unit_sum_budget}), so
-    Theorem~\ref{thm:disjoint_regional_clipping} gives the common vector, and the
-    crossing sum $0\le Y\le b$ gives both ground energies in $[0,b]$. With
-    $s=1/(2gk)$ and $u=\eta+3b+1$,
-    Lemma~\ref{thm:bounded_degree_imaginary_time} bounds the conjugation of $Y$
+    \uses{thm:hamiltonians_disjoint_common_ground,
+        thm:partial_clipping_common_vector,
+        thm:hamiltonians_least_eigenvector,
+        thm:positive_boundary_ground_energy,
+        thm:bounded_degree_imaginary_time,
+        thm:regional_truncation_low_from_conjugation,
+        thm:canonical_spectral_span,
+        lem:attained_canonical_ground_energy,
+        thm:low_spectral_eigenvalue_comparison,
+        thm:relative_low_energy_spaces_close,
+        thm:weyl_monotonicity_loewner,
+        thm:energy_truncation,
+        thm:normalized_eigenvector_energies,
+        lem:sites_supported_commute}
+    The inner and outer sums are positive and supported on $\Lambda$ and its
+    complement, so Theorem~\ref{thm:hamiltonians_disjoint_common_ground} gives a
+    common unit vector attaining $e_{\rm in}$ and $e_{\rm out}$. For every
+    partial clipping, Theorem~\ref{thm:partial_clipping_common_vector} shows that
+    the centered sum is positive and annihilates that vector, and since
+    $0\le h_i\le\lVert h_i\rVert$ gives $0\le Y\le b$,
+    Theorems~\ref{thm:hamiltonians_least_eigenvector}
+    and~\ref{thm:positive_boundary_ground_energy} place both ground energies
+    $E,E'$ in $[0,b]$. With $s=1/(2gk)$ and $u=\eta+3b+1$,
+    Theorem~\ref{thm:bounded_degree_imaginary_time} bounds the conjugation of $Y$
     by $e^{s(H_{\rm in}-e_{\rm in}-u)}$ by $2b$. Apply
     Theorem~\ref{thm:regional_truncation_low_from_conjugation} to the original and
     to the inner-clipped family with $\varepsilon=E+\eta$; the denominator
@@ -1260,8 +1272,9 @@ $\lambda_1(M)\ge\lambda_2(M)\ge\cdots$ in decreasing order.
     applied to both errors, gives the closeness statements.
 \end{proof}
 
-For an interval $\Lambda$ of a nearest-neighbour chain at most two terms cross the
-cut, so $b\le2$ and the cutoff condition reads $t\ge\eta+7$.
+For an interval $\Lambda$ of a nearest-neighbour chain with contraction terms, at
+most two terms cross the cut, so $b\le2$ and the cutoff condition reads
+$t\ge\eta+7$.
 
 \begin{lemma}[Existence and selection of a unit energy minimizer]
     \label{lem:hermitian_energy_minimizer}
