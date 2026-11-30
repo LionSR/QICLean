@@ -100,9 +100,10 @@
     $\lVert A\rVert_\infty\lVert B\rVert_\infty$ is positive because it is at
     least the norm of $AB=I$.
 
-% This is Equation (8.108) for a chosen basis.  Replacing the condition factor
-% by Wolf's infimum \kappa_T requires attainment or a compatible limiting
-% argument; the full Jordan-scaling theorem is therefore not marked \leanok.
+% This is Equation (8.108) for a chosen basis; passage to Wolf's infimum
+% \kappa_T via Jordan uniqueness is proved in
+% thm:wolf_jordan_power_norm_invariance and
+% thm:wolf_eq_108_subperipheral_jordan_similarity.
 \end{proof}
 
 \begin{theorem}[Single-block polynomial scaling prerequisite]
@@ -137,11 +138,10 @@
     $|\lambda|\le1$, and $\binom nk\le n^k\le n^{D-1}$.  Finally factor
     $|\lambda|^{n-D+1}=|\lambda|^{-(D-1)}|\lambda|^n$.
 
-% This theorem is only the single-block prerequisite.  A formalization of
-% the channel statement with \widehat T^n-\widehat T_\varphi^n still needs a
-% Jordan-form existence theorem and a justified passage from a chosen
-% similarity to Wolf's infimum
-% \kappa_T; see the associated paper-gap note.
+% This single-block prerequisite is combined with Jordan normal form existence
+% (thm:wolf_jordan_normal_form_existence) and the passage to Wolf's infimum
+% \kappa_T (thm:wolf_eq_108_subperipheral_jordan_similarity) in
+% thm:wolf_asymptotic_convergence_i.
 \end{proof}
 
 \begin{theorem}[Finite block-diagonal norm maximum]
@@ -329,9 +329,9 @@
     so no waiting is needed. For the upper estimate enlarge the constant
     to cover the finitely many initial positive powers; their scale
     $\mu^n n^{d-1}$ is strictly positive.
-% This entry covers the finite genuine Jordan sum only. Constructing a
-% Jordan decomposition for the channel and passing to Wolf's condition-number
-% infimum remain separate obligations.
+% This finite Jordan-sum estimate is lifted to the channel transfer matrix and
+% Wolf's condition-number infimum \kappa_T in
+% thm:wolf_asymptotic_convergence_i.
 \end{proof}
 
 \begin{theorem}[Noncommutative upper-triangular word bound]
