@@ -1154,12 +1154,46 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{def:lower_cone_ratio}
     \lean{ProperCone.lowerRatio, ProperCone.NormMonotone}
     \leanok
-    Let $C$ be a closed convex cone in a real normed space, and suppose
-    $\|x\|\le\|x+y\|$ for $x,y\in C$. For $a,b\in C$ with $b\ne0$, put
-    $\inf(a/b)=\sup\{t\ge0:a-tb\in C\}$.
+    For a closed convex cone $C$ in a real normed space, put
+    $\inf(a/b)=\sup\{t\ge0:a-tb\in C\}$. A norm is monotone on $C$ if
+    $\lVert x\rVert\le\lVert x+y\rVert$ for $x,y\in C$.
+    The supremum will be finite under the hypotheses below.
     Here the source notation is defined by the order description in
     \cite[Chapter~8, Equation~(8.61)]{Wolf2012Quantum}.
 \end{definition}
+
+\begin{lemma}[Cone ratios without a monotone norm]
+    \label{lem:salient_cone_ratios}
+    \lean{ProperCone.lowerRatio_bddAbove_of_salient, ProperCone.lowerRatio_mem_of_salient,
+        ProperCone.lowerRatio_pos_of_mem_interior, ProperCone.lowerRatio_mul_le_one_of_salient,
+        ProperCone.inv_lowerRatio_isLeast_upperScale_of_salient}
+    \leanok
+    \uses{def:lower_cone_ratio}
+    Let $C$ be a closed cone containing no opposite nonzero rays.
+    For $b\in C\setminus\{0\}$ the set $\{t\ge0:a-tb\in C\}$ is bounded above.
+    If $a\in C$, then the supremum $m=\inf(a/b)$ is attained, and if
+    $a\in\operatorname{int}C$ then $m>0$.
+    If also $a\ne0$, then $\inf(a/b)\inf(b/a)\le1$.
+    For nonzero $a\in C$ with $\inf(b/a)>0$, its reciprocal is the least positive $t$
+    with $tb-a\in C$, as in \cite[Equations~(8.60)--(8.61)]{Wolf2012Quantum}.
+\end{lemma}
+\begin{proof}\leanok
+    If $a-t_n b\in C$ for $t_n>n+1$, closedness would give
+    \[
+        t_n^{-1}(a-t_n b)=t_n^{-1}a-b \longrightarrow -b\in C,
+    \]
+    contradicting salience. For $a\in C$ the admissible set is closed and
+    contains zero, so it contains its finite supremum. If $a$ is interior,
+    then $a-(n+1)^{-1}b\in C$ for all sufficiently large $n$.
+    Writing $r=\inf(b/a)$, one has
+    \[
+        (b-ra)+r(a-mb)=(1-rm)b\in C.
+    \]
+    If $rm>1$, scaling this vector would put $-b$ in $C$.
+    Finally, when $r>0$, one has $r^{-1}b-a=r^{-1}(b-ra)\in C$,
+    and each feasible $tb-a\in C$ with $t>0$ gives
+    $b-t^{-1}a\in C$, hence $t^{-1}\le r$.
+\end{proof}
 
 \begin{lemma}[Attainment and bounds for cone ratios]
     \label{lem:lower_cone_ratio_bounds}
