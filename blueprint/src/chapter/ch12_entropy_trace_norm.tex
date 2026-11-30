@@ -1190,10 +1190,29 @@ Theorem~\ref{thm:trace_norm_abs}.
     \begin{align}
         (b-ra)+r(a-mb)=(1-rm)b\in C.
     \end{align}
-    If $rm>1$, scaling this vector would put $-b$ in $C$.
+    If $rm>1$, the positive scale $(rm-1)^{-1}$ gives
+    \begin{align}
+        (rm-1)^{-1}(1-rm)b=-b\in C,
+    \end{align}
+    contradicting salience.
     Finally, when $r>0$, one has $r^{-1}b-a=r^{-1}(b-ra)\in C$,
     and each feasible $tb-a\in C$ with $t>0$ gives
     $b-t^{-1}a\in C$, hence $t^{-1}\le r$.
+\end{proof}
+
+\begin{lemma}[A monotone cone norm implies salience]
+    \label{lem:monotone_cone_norm_implies_salience}
+    \lean{ProperCone.NormMonotone.salient}
+    \leanok
+    \uses{def:lower_cone_ratio}
+    If the norm is monotone on $C$, then $C$ contains no opposite nonzero rays.
+\end{lemma}
+\begin{proof}\leanok
+    For $x,-x\in C$, monotonicity gives
+    \begin{align}
+        \lVert x\rVert\le\lVert x+(-x)\rVert=0,
+    \end{align}
+    hence $x=0$.
 \end{proof}
 
 \begin{lemma}[Attainment and bounds for cone ratios]
@@ -1210,13 +1229,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     If also $a\ne0$, then $\inf(a/b)\inf(b/a)\le1$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:salient_cone_ratios}
-    A monotone norm implies salience. Indeed, for $x,-x\in C$,
-    \begin{align}
-        \lVert x\rVert\le\lVert x+(-x)\rVert=0.
-    \end{align}
-    Lemma~\ref{lem:salient_cone_ratios} gives boundedness, attainment, and the
-    product bound. For each admissible $t$, norm monotonicity also gives
+    \uses{lem:salient_cone_ratios,lem:monotone_cone_norm_implies_salience}
+    Lemma~\ref{lem:monotone_cone_norm_implies_salience} supplies salience;
+    Lemma~\ref{lem:salient_cone_ratios} gives boundedness, attainment, and
+    the product bound. For each admissible $t$, norm monotonicity also gives
     \begin{align}
         t\lVert b\rVert\le\lVert tb+(a-tb)\rVert=\lVert a\rVert,
     \end{align}
