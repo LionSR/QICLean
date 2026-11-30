@@ -401,5 +401,282 @@ by one measurement, and bounds the trace distance below by the overlap.
     the bound in~(\ref{eq:finite_copy_chernoff}).
 \end{proof}
 
-% Wolf (8.44) is not marked complete: its asymptotic converse is still missing.
-% See docs/paper-gaps/wolf_ch8_chernoff_asymptotics.tex.
+\begin{definition}[Classical common-support Chernoff overlap]
+    \label{def:classical_chernoff_overlap}
+    \lean{QuantumInfo.ClassicalChernoff.commonSupp,
+        QuantumInfo.ClassicalChernoff.overlap,
+        QuantumInfo.ClassicalChernoff.overlapInf}
+    \leanok
+    For real-valued functions $P,Q$ on a finite alphabet $\alpha$, define their
+    common strictly positive support, their common-support overlap for
+    $s\in\R$, and its infimum over $[0,1]$ by
+    \begin{align}
+        S(P,Q)
+          &=\{x\in\alpha : P(x)>0 \text{ and } Q(x)>0\},\\
+        Q_{\mathrm{cl}}(P,Q;s)
+          &=\sum_{x\in S(P,Q)} P(x)^s Q(x)^{1-s},\\
+        q_{\mathrm{cl}}(P,Q)
+          &=\inf_{s\in[0,1]} Q_{\mathrm{cl}}(P,Q;s).
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Classical finite-alphabet Chernoff converse]
+    \label{thm:classical_chernoff_converse}
+    \lean{QuantumInfo.ClassicalChernoff.overlap_nonneg,
+        QuantumInfo.ClassicalChernoff.overlap_pos,
+        QuantumInfo.ClassicalChernoff.hasDerivAt_overlap,
+        QuantumInfo.ClassicalChernoff.continuous_overlap,
+        QuantumInfo.ClassicalChernoff.exists_min_iid_ge_exp}
+    \leanok
+    \uses{def:classical_chernoff_overlap}
+    Let $P,Q\colon\alpha\to\R$ on a finite alphabet $\alpha$. For every $s\in\R$,
+    $Q_{\mathrm{cl}}(P,Q;s)\ge 0$, with strict inequality whenever
+    $S(P,Q)\neq\emptyset$. Moreover, $s\mapsto Q_{\mathrm{cl}}(P,Q;s)$ is
+    continuous and differentiable on $\R$ with derivative
+    \begin{align}
+        \frac{\mathrm{d}}{\mathrm{d}s}Q_{\mathrm{cl}}(P,Q;s)
+          &=\sum_{x\in S(P,Q)} P(x)^s Q(x)^{1-s}\log\frac{P(x)}{Q(x)}.
+    \end{align}
+    If $P,Q\ge 0$ everywhere and $S(P,Q)\neq\emptyset$, then for every
+    $\varepsilon>0$ there exists $N_0\in\mathbb{N}$ such that for all $N\ge N_0$,
+    \begin{align}
+        \sum_{\omega\in\alpha^N}
+            \min\left(\prod_{t=1}^N P(\omega_t),\;\prod_{t=1}^N Q(\omega_t)\right)
+          &\ge \tfrac12\exp\bigl(N(\log q_{\mathrm{cl}}(P,Q)-\varepsilon)\bigr).
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    On $S(P,Q)$ each summand satisfies $P(x)^s Q(x)^{1-s}=Q(x)(P(x)/Q(x))^s$,
+    giving the stated derivative and continuity on $\R$. By compactness of
+    $[0,1]$, $Q_{\mathrm{cl}}(P,Q;\cdot)$ attains its minimum
+    $q^*=q_{\mathrm{cl}}(P,Q)>0$ at some $s_0\in[0,1]$. Define the tilted
+    probability distribution on $\alpha$ supported on $S(P,Q)$ by
+    \begin{align}
+        R(x)
+          &=\frac{P(x)^{s_0}Q(x)^{1-s_0}}{q^*}
+            \quad(x\in S(P,Q)),
+    \end{align}
+    and $R(x)=0$ outside $S(P,Q)$. Writing $g'=Q'_{\mathrm{cl}}(P,Q;s_0)$,
+    first-order optimality at $s_0\in[0,1]$ yields $g'\ge 0$ if $s_0<1$ and
+    $g'\le 0$ if $s_0>0$. Hence
+    \begin{align}
+        \sum_{x\in S(P,Q)} R(x)\log\frac{P(x)}{R(x)}
+          &=\log q^* + (1-s_0)\frac{g'}{q^*}\\
+          &\ge \log q^*,\\
+        \sum_{x\in S(P,Q)} R(x)\log\frac{Q(x)}{R(x)}
+          &=\log q^* - s_0\frac{g'}{q^*}\\
+          &\ge \log q^*.
+    \end{align}
+    Under the product distribution $R^{\otimes N}$ on $\alpha^N$, the sample
+    averages of $\log(P/R)$ and $\log(Q/R)$ have variance $O(1/N)$. By
+    Chebyshev's inequality, for all sufficiently large $N$ the typical set
+    \begin{align}
+        \mathcal{G}_N
+          &=\left\{\omega\in S(P,Q)^N :
+              \sum_{t=1}^N \log\frac{P(\omega_t)}{R(\omega_t)}\ge N(\log q^*-\varepsilon),\;
+              \sum_{t=1}^N \log\frac{Q(\omega_t)}{R(\omega_t)}\ge N(\log q^*-\varepsilon)
+            \right\}
+    \end{align}
+    has $R^{\otimes N}(\mathcal{G}_N)\ge\tfrac12$. Every $\omega\in\mathcal{G}_N$
+    satisfies $\min(P^{\otimes N}(\omega),Q^{\otimes N}(\omega))\ge
+    R^{\otimes N}(\omega)\exp(N(\log q^*-\varepsilon))$; summing over
+    $\mathcal{G}_N$ yields the claim.
+\end{proof}
+
+\begin{definition}[Nussbaum--Szko\l{}a distributions]
+    \label{def:nussbaum_szkola}
+    \lean{Matrix.nussbaumSzkolaP, Matrix.nussbaumSzkolaQ}
+    \leanok
+    Given positive semidefinite matrices $\rho,\sigma$ on a finite index set $m$
+    with spectral decompositions $\rho=U\operatorname{diag}(\lambda)U^\dagger$
+    and $\sigma=V\operatorname{diag}(\mu)V^\dagger$, define the classical
+    Nussbaum--Szko\l{}a distributions on $m\times m$ by
+    \begin{align}
+        P_{\mathrm{NS}}(i,j)
+          &=\lambda_i\bigl|(U^\dagger V)_{i,j}\bigr|^2,\\
+        Q_{\mathrm{NS}}(i,j)
+          &=\mu_j\bigl|(U^\dagger V)_{i,j}\bigr|^2.
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Nussbaum--Szko\l{}a overlap identity and finite-copy lower bound]
+    \label{thm:nussbaum_szkola_lower_bound}
+    \lean{Matrix.nussbaumSzkolaP_nonneg,
+        Matrix.nussbaumSzkolaQ_nonneg,
+        Matrix.petzOverlap_eq_sum_nussbaumSzkola,
+        Matrix.spectral_proj_error_ge_half_sum_min,
+        Matrix.optimalHypothesisTestError_iid_ge_nussbaumSzkola}
+    \leanok
+    \uses{def:nussbaum_szkola, def:optimal_testing_error}
+    Let $\rho,\sigma$ be positive semidefinite matrices on a finite index set
+    $m$. Then $P_{\mathrm{NS}},Q_{\mathrm{NS}}\ge 0$, and for every
+    $s\in[0,1]$,
+    \begin{align}
+        Q_s(\rho,\sigma)
+          &=\sum_{(i,j)\in m\times m}
+            P_{\mathrm{NS}}(i,j)^s Q_{\mathrm{NS}}(i,j)^{1-s}.
+        \label{eq:nussbaum_szkola_overlap}
+    \end{align}
+    For any unitaries $U,V$ on a finite index set $k$, nonnegative eigenvalues
+    $\lambda,\mu\colon k\to\R_{\ge 0}$, and any orthogonal projection $E$,
+    \begin{align}
+        \operatorname{Re}\tr\bigl[U\operatorname{diag}(\lambda)U^\dagger(\Id-E)\bigr]
+          +\operatorname{Re}\tr\bigl[V\operatorname{diag}(\mu)V^\dagger E\bigr]
+          &\ge \tfrac12\sum_{i,j\in k}
+            \min\bigl(\lambda_i|(U^\dagger V)_{i,j}|^2,\;
+              \mu_j|(U^\dagger V)_{i,j}|^2\bigr).
+        \label{eq:spectral_proj_error_lower}
+    \end{align}
+    Consequently, for density matrices $\rho,\sigma$, prior $p\in[0,1]$, and
+    every $N\in\mathbb{N}$,
+    \begin{align}
+        e_*\bigl(p;\rho^{\otimes N},\sigma^{\otimes N}\bigr)
+          &\ge \tfrac12\min(p,1-p)
+            \sum_{\omega\in(m\times m)^N}
+            \min\left(\prod_{t=1}^N P_{\mathrm{NS}}(\omega_t),\;
+              \prod_{t=1}^N Q_{\mathrm{NS}}(\omega_t)\right).
+        \label{eq:iid_nussbaum_szkola_lower}
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:optimal_testing_error, thm:quantum_neyman_pearson,
+        thm:testing_tensor_calculus}
+    Spectral functional calculus yields
+    $\rho^s=U\operatorname{diag}(\lambda^s)U^\dagger$ and
+    $\sigma^{1-s}=V\operatorname{diag}(\mu^{1-s})V^\dagger$. By cyclicity of the
+    trace with $W=U^\dagger V$,
+    \begin{align}
+        Q_s(\rho,\sigma)
+          &=\sum_{i,j}\lambda_i^s\mu_j^{1-s}|W_{i,j}|^2\\
+          &=\sum_{i,j}\bigl(\lambda_i|W_{i,j}|^2\bigr)^s
+            \bigl(\mu_j|W_{i,j}|^2\bigr)^{1-s},
+    \end{align}
+    proving~\eqref{eq:nussbaum_szkola_overlap}. For an orthogonal projection $E$
+    and $F=\Id-E$, set $A=U^\dagger FV$ and $B=U^\dagger EV$. Since $F^2=F$ and
+    $E^2=E$, inserting $VV^\dagger=\Id$ and $UU^\dagger=\Id$ gives
+    \begin{align}
+        \operatorname{Re}\tr\bigl[U\operatorname{diag}(\lambda)U^\dagger F\bigr]
+          &=\sum_{i,j}\lambda_i|A_{i,j}|^2,\\
+        \operatorname{Re}\tr\bigl[V\operatorname{diag}(\mu)V^\dagger E\bigr]
+          &=\sum_{i,j}\mu_j|B_{i,j}|^2.
+    \end{align}
+    Because $A+B=U^\dagger V$, the scalar inequality
+    $|A_{i,j}+B_{i,j}|^2\le 2(|A_{i,j}|^2+|B_{i,j}|^2)$ implies
+    \begin{align}
+        \tfrac12\min(\lambda_i,\mu_j)\bigl|(U^\dagger V)_{i,j}\bigr|^2
+          &\le \min(\lambda_i,\mu_j)\bigl(|A_{i,j}|^2+|B_{i,j}|^2\bigr)\\
+          &\le \lambda_i|A_{i,j}|^2+\mu_j|B_{i,j}|^2,
+    \end{align}
+    and summing over $i,j$ gives~\eqref{eq:spectral_proj_error_lower}. Finally,
+    on $N$ identical copies the optimal error is attained by the positive-part
+    support projection $E$ of $p\rho^{\otimes N}-(1-p)\sigma^{\otimes N}$, whose
+    weighted error is at least $\min(p,1-p)$ times the unweighted sum. Applying
+    \eqref{eq:spectral_proj_error_lower} to the tensor-product spectral
+    decompositions $U^{\otimes N}\operatorname{diag}(\lambda^{\otimes N})(U^{\otimes N})^\dagger$
+    and $V^{\otimes N}\operatorname{diag}(\mu^{\otimes N})(V^{\otimes N})^\dagger$
+    gives~\eqref{eq:iid_nussbaum_szkola_lower}.
+\end{proof}
+
+\begin{definition}[Optimal Chernoff overlap and extended error rate]
+    \label{def:chernoff_overlap_inf}
+    \lean{Matrix.chernoffOverlapInf,
+        Matrix.extendedNegLog,
+        Matrix.chernoffErrorRate}
+    \leanok
+    For matrices $\rho,\sigma$ on a finite index set, define the optimal
+    one-copy Chernoff overlap
+    \begin{align}
+        q_*(\rho,\sigma)
+          &=\inf_{s\in[0,1]} Q_s(\rho,\sigma).
+    \end{align}
+    In the extended reals $[-\infty,+\infty]$, define the extended negative
+    logarithm $\operatorname{nlog}(x)$ and per-copy error exponent $r(e,N)$ by
+    \begin{align}
+        \operatorname{nlog}(x)
+          &=\begin{cases}
+              +\infty, & x\le 0,\\
+              -\log x, & x>0,
+            \end{cases}
+        &
+        r(e,N)
+          &=\begin{cases}
+              +\infty, & e\le 0,\\
+              -\frac{1}{N}\log e, & e>0.
+            \end{cases}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Quantum Chernoff theorem]
+    \label{thm:quantum_chernoff_asymptotics}
+    \lean{Matrix.chernoffOverlapInf_nonneg,
+        Matrix.chernoffOverlapInf_le_petzOverlap,
+        Matrix.exists_optimalHypothesisTestError_iid_ge_exp,
+        Matrix.optimalHypothesisTestError_iid_eq_zero_of_chernoffOverlapInf_eq_zero,
+        Matrix.tendsto_neg_inv_mul_log_optimalHypothesisTestError_iid,
+        Matrix.tendsto_chernoffErrorRate_iid}
+    \leanok
+    \uses{def:chernoff_overlap_inf, def:optimal_testing_error}
+    For any matrices $\rho,\sigma$ and $s\in[0,1]$,
+    $0\le q_*(\rho,\sigma)\le Q_s(\rho,\sigma)$. Let $\rho,\sigma$ be density
+    matrices on a finite index set, and write
+    $e_N=e_*(p;\rho^{\otimes N},\sigma^{\otimes N})$.
+    \begin{enumerate}
+        \item If $p\in(0,1)$ and $q_*(\rho,\sigma)>0$, then for every
+        $\varepsilon>0$ there exists $N_0\in\mathbb{N}$ such that for all
+        $N\ge N_0$,
+        \begin{align}
+            e_N
+              &\ge \tfrac14\min(p,1-p)
+                \exp\bigl(N(\log q_*(\rho,\sigma)-\varepsilon)\bigr),
+        \end{align}
+        and the real-valued per-copy error exponent converges:
+        \begin{align}
+            \lim_{N\to\infty}-\frac{1}{N}\log e_N
+              &=-\log q_*(\rho,\sigma).
+        \end{align}
+        \item If $p\in[0,1]$ and $q_*(\rho,\sigma)=0$, then $e_N=0$ for every
+        $N\ge 1$.
+        \item Unconditionally for every $p\in(0,1)$ and arbitrary density
+        matrices $\rho,\sigma$ (including singular states and orthogonal
+        supports), the extended-real error exponent converges:
+        \begin{align}
+            \lim_{N\to\infty} r(e_N,N)
+              &=\operatorname{nlog}\bigl(q_*(\rho,\sigma)\bigr),
+            \label{eq:wolf_8_44}
+        \end{align}
+        establishing \cite[Equation~(8.44)]{Wolf2012Quantum}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:classical_chernoff_converse, thm:nussbaum_szkola_lower_bound,
+        thm:finite_copy_chernoff, thm:chernoff_overlap_decay,
+        thm:optimal_testing_error}
+    By~\eqref{eq:nussbaum_szkola_overlap}, $Q_s(\rho,\sigma)$ coincides with
+    $Q_{\mathrm{cl}}(P_{\mathrm{NS}},Q_{\mathrm{NS}};s)$ on $(0,1)$ and
+    dominates it at the endpoints $s=0,1$. Continuity of
+    $Q_{\mathrm{cl}}(P_{\mathrm{NS}},Q_{\mathrm{NS}};\cdot)$ on $[0,1]$
+    therefore implies $q_*(\rho,\sigma)=q_{\mathrm{cl}}(P_{\mathrm{NS}},Q_{\mathrm{NS}})$.
+
+    When $q_*(\rho,\sigma)>0$, the common support
+    $S(P_{\mathrm{NS}},Q_{\mathrm{NS}})$ is nonempty. Combining
+    \eqref{eq:iid_nussbaum_szkola_lower} with the classical Chernoff converse
+    gives the eventual lower bound
+    $e_N\ge\tfrac14\min(p,1-p)\exp(N(\log q_*(\rho,\sigma)-\varepsilon))$,
+    yielding $\limsup_{N\to\infty}-(1/N)\log e_N\le-\log q_*(\rho,\sigma)$.
+    Conversely, for any $\varepsilon>0$ choose $s_1\in[0,1]$ with
+    $Q_{s_1}(\rho,\sigma)<q_*(\rho,\sigma)e^\varepsilon$; the finite-copy
+    exponential upper bound gives
+    $e_N\le\exp(N\log Q_{s_1}(\rho,\sigma))$, hence
+    $-(1/N)\log e_N>-\log q_*(\rho,\sigma)-\varepsilon$. Together these prove
+    $-(1/N)\log e_N\to-\log q_*(\rho,\sigma)$ in $\R$, and hence in
+    $[-\infty,+\infty]$ since $e_N>0$ eventually.
+
+    When $q_*(\rho,\sigma)=0$, positivity of $Q_{\mathrm{cl}}$ on nonempty
+    common support forces $S(P_{\mathrm{NS}},Q_{\mathrm{NS}})=\emptyset$, so
+    $Q_{1/2}(\rho,\sigma)=0$. The finite-copy upper bound with $s=1/2$ then
+    gives $0\le e_N\le p^{1/2}(1-p)^{1/2}\cdot 0^N=0$ for every $N\ge 1$, so
+    $r(e_N,N)=+\infty=\operatorname{nlog}(0)$ for all $N\ge 1$.
+\end{proof}
