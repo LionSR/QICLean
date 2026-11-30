@@ -121,7 +121,7 @@ private noncomputable def cellMatrix (b : (l.map key).toFinset) :
   (exists_eq_place_of_mem_supportedOperators (mem_supportedOperators_index l key G hG b)).choose
 
 private theorem place_cellMatrix (b : (l.map key).toFinset) :
-    place (Γ.cell b) (cellMatrix l key G hG b) = G (index l key b) :=
+    ManyBody.place (Γ.cell b) (cellMatrix l key G hG b) = G (index l key b) :=
   (exists_eq_place_of_mem_supportedOperators
     (mem_supportedOperators_index l key G hG b)).choose_spec.symm
 
