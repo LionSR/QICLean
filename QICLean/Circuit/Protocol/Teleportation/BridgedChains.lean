@@ -3,8 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Circuit.Geometry.RingArcScheduling
 import QICLean.Circuit.Geometry.Subsets
-import QICLean.Circuit.Protocol.Teleportation.GeneralLongRangeGates
+import QICLean.Circuit.Protocol.Teleportation.LongRangeGates
 
 /-!
 # Bridged skip-data teleportation chains on the ancilla-interleaved ring
