@@ -550,9 +550,14 @@ kernel, either from the quadratic form or from the norm.
     then one $\delta>0$ and one $N$ satisfy $P(\delta,N,x)$ for all $x\in S$.
 \end{lemma}
 \begin{proof}\leanok
-    Choosing a finite subcover of the neighborhoods, taking the minimum of the
-    finitely many constants and the maximum of the finitely many thresholds
-    gives the uniform pair.
+    For each $\delta>0$ and $N\in\mathbb N$, let $U_{\delta,N}$ be the interior
+    of $\{y : P(\delta,N,y)\}$. By hypothesis the open sets $U_{\delta,N}$ cover
+    $S$, and by monotonicity they form a directed family under inclusion, with
+    $U_{\delta_1,N_1}\cup U_{\delta_2,N_2}\subseteq
+    U_{\min(\delta_1,\delta_2),\max(N_1,N_2)}$. Since $S$ is compact and the
+    index set is nonempty, $S\subseteq U_{\delta,N}$ for a single pair
+    $(\delta,N)$, and since $U_{\delta,N}\subseteq\{y : P(\delta,N,y)\}$, this
+    gives $P(\delta,N,x)$ for all $x\in S$.
 \end{proof}
 
 \begin{theorem}[A uniform gap on a compact parameter set]
