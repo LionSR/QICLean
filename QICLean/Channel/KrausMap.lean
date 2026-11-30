@@ -28,6 +28,8 @@ import QICLean.Channel.KrausMap.KrausSupportAbsorption
 import QICLean.Channel.KrausMap.KrausUnitaryFreedom
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 import QICLean.Channel.KrausMap.OrderedRectangular
+import QICLean.Channel.KrausMap.ProjectivePairCompletion
+import QICLean.Channel.KrausMap.ProjectivePairInterpolation
 import QICLean.Channel.KrausMap.ProjectiveResolution
 import QICLean.Channel.KrausMap.SingleKrausMap
 import QICLean.Channel.KrausMap.SingleKrausPositivity

@@ -1782,6 +1782,134 @@ Theorem~\ref{thm:trace_norm_abs}.
     Taking the negative logarithm gives the finite formula.
 \end{proof}
 
+\begin{definition}[Support normalization of a positive matrix pair]
+    \label{def:projective_pair_normalization}
+    \lean{Matrix.projectivePairNormalize,Matrix.projectivePairNormalize_isKrausCP}
+    \leanok
+    \uses{def:support_inverse_square_root,def:hermitian_support_projection,
+        def:trace_prepare_map,def:is_kraus_cp}
+    Let $A\ge0$, let $P_A$ be its support projection, and set
+    $K_A=A^{-1/2}_{\mathrm{supp}}$. The completely positive normalization
+    is
+    \begin{align}
+        F_A(X)=K_AXK_A+\operatorname{tr}(X)(I-P_A).
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Recovery and order scales of the normalized pair]
+    \label{lem:projective_pair_order_recovery}
+    \lean{Matrix.projectivePairNormalize_apply_reference,Matrix.singleKrausMap_cfc_sqrt_apply_one,
+        Matrix.singleKrausMap_cfc_sqrt_projectivePairNormalize,IsKrausCP.monotone,
+        Matrix.projectivePairNormalize_order_iff}
+    \leanok
+    \uses{def:projective_pair_normalization}
+    Let $A,B\ge0$, $\operatorname{tr}A=1$, and
+    $\ker A\subseteq\ker B$. With $E=F_A(B)$ and
+    $G_A(X)=A^{1/2}XA^{1/2}$, one has
+    \begin{align}
+        F_A(A)=I,\qquad G_A(I)=A,\qquad G_A(E)=B.
+    \end{align}
+    Completely positive maps preserve Löwner order. Hence for every real $r$,
+    \begin{align}
+        rA\le B &\quad\Longleftrightarrow\quad rI\le E,\\
+        B\le rA &\quad\Longleftrightarrow\quad E\le rI.
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:support_inverse_square_root_sandwich,lem:support_inverse_square_root_tensor_product,
+        thm:support_projection_absorption_kernel_inclusion,lem:is_kraus_cp_basic}
+    The identity $K_AAK_A=P_A$ gives $F_A(A)=I$.
+    For recovery, $A^{1/2}K_A=P_A$ and
+    $A^{1/2}(I-P_A)=0$, so $G_A(E)=P_ABP_A=B$.
+    Apply $F_A$ to the original comparisons and $G_A$ to the normalized
+    comparisons; positivity applied to each difference preserves order.
+\end{proof}
+
+\begin{lemma}[Condition number after support normalization]
+    \label{lem:projective_pair_condition_number}
+    \lean{Matrix.projectivePairNormalize_posDef_and_conditionNumber}
+    \leanok
+    \uses{def:condition_number,def:projective_pair_normalization}
+    Let $A,B\ge0$, $\operatorname{tr}A=1$, and $\ker A=\ker B$.
+    Then $E=F_A(B)$ is positive definite and
+    \begin{align}
+        \kappa(E)
+        =\lVert K_ABK_A\rVert_\infty\,\lVert K_BAK_B\rVert_\infty .
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:projective_pair_order_recovery,thm:psd_projective_optimal_scales,
+        thm:psd_upper_scale_iff,lem:pos_def_extremal_eigenvalues}
+    The optimal bounds $mA\le B\le MA$ give the same optimal bounds
+    $mI\le E\le MI$. Equal support gives $m>0$, so $E$ is positive
+    definite. Its largest and smallest eigenvalues are $M$ and $m$,
+    hence $\kappa(E)=M/m$.
+\end{proof}
+
+\begin{definition}[Matrix extended projective distance]
+    \label{def:psd_matrix_extended_projective_distance}
+    \lean{Matrix.psdProjectiveEDist}
+    \leanok
+    \uses{def:hermitian_psd_cone,def:extended_projective_distance}
+    The distance $\overline D_C(A,B)$ between positive semidefinite
+    matrices is the extended projective distance of their representatives
+    in the real Hermitian positive semidefinite cone $C$.
+\end{definition}
+
+\begin{lemma}[Distance from the completed condition number]
+    \label{lem:projective_pair_distance_condition_number}
+    \lean{Matrix.psdProjectiveEDist_eq_log_conditionNumber_or_top}
+    \leanok
+    \uses{def:psd_matrix_extended_projective_distance,def:projective_pair_normalization,
+        def:condition_number,def:density_matrices}
+    For density matrices $A,B$,
+    \begin{align}
+        \overline D_C(A,B)
+        &=
+        \begin{cases}
+            \log\kappa(F_A(B)), & \ker A=\ker B,\\
+            +\infty, & \text{otherwise}.
+        \end{cases}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:matrix_extended_projective_distance_support,lem:projective_pair_condition_number}
+    Substitute the condition number of the completed pair into the
+    support formula for the distance.
+\end{proof}
+
+\begin{theorem}[Completely positive interpolation of two states]
+    \label{thm:cp_two_state_projective_interpolation}
+    \lean{Matrix.exists_isKrausCP_map_pair_smul_iff_projectiveEDist_le}
+    \leanok
+    \uses{def:psd_matrix_extended_projective_distance,def:density_matrices,def:is_kraus_cp}
+    Let $A,B\in\MN{d}$ and $A',B'\in\MN{d'}$ be density matrices, with
+    $\ker A=\ker B$. There is a completely positive linear map $T$
+    with $T(A)=aA'$ and $T(B)=bB'$ for some $a,b>0$ if and only if
+    \begin{align}
+        \overline D_{C'}(A',B')\le \overline D_C(A,B).
+    \end{align}
+    This is \cite[Theorem~8.22, Equation~(8.96)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projective_pair_distance_condition_number,lem:projective_pair_condition_number,
+        lem:projective_pair_order_recovery,thm:cp_unital_interpolation_condition_number,
+        lem:is_kraus_cp_comp,thm:psd_upper_scale_iff}
+    Write $E=F_A(B)$ and $E'=F_{A'}(B')$. If the distance inequality
+    holds, the target distance is finite, hence $\ker A'=\ker B'$.
+    The two distances are $\log\kappa(E)$ and $\log\kappa(E')$.
+    The condition-number criterion gives a completely positive unital $U$
+    with $U(E)=\lambda E'$ for $\lambda>0$. Then
+    \begin{align}
+        T=G_{A'}\circ U\circ F_A,\qquad T(A)=A',\qquad T(B)=\lambda B'.
+    \end{align}
+    Conversely, a map $T$ with the stated action transports the two
+    positive scale bounds from $A,B$ to $aA',bB'$, so their target
+    supports agree. The positive unital map $a^{-1}F_{A'}\circ T\circ G_A$
+    sends $E$ to $(b/a)E'$. Its condition-number inequality implies
+    the required distance inequality.
+\end{proof}
+
 \begin{definition}[Expanding diagonal map on the quadrant]
     \label{def:expanding_quadrant_map}
     \lean{ProjectiveDiameterCounterexample.quadrant,
