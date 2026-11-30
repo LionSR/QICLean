@@ -22,6 +22,13 @@ positive scaling into one of three exact real transfer matrices: diagonal, non-d
 
 ## Main results
 
+* `Wolf.pauliTransferMatrixReal_tp_row0` — first row of the real Pauli transfer matrix of any
+  trace-preserving qubit map is `(1, 0, 0, 0)`
+* `Wolf.lorentz_transfer_case_diagonal` — diagonal Gram reduction to a diagonal transfer matrix
+* `Wolf.lorentz_transfer_case_singular` — zero-parameter `(0, 3)` Gram reduction to the singular
+  transfer matrix
+* `Wolf.lorentz_transfer_case_nondiagonal` — positive-parameter `(0, 3)` Gram reduction to the
+  non-diagonal `(2/3, 1/3)` transfer matrix
 * `Wolf.exists_lorentz_transfer_normal_form_of_isChannel` — Lorentz SVD reduction of the real Pauli
   transfer matrix of a qubit channel into the three Wolf Proposition 2.11 normal forms
 
@@ -43,7 +50,9 @@ namespace Wolf
 private abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
 private abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
 
-private theorem pauliTransferMatrixReal_tp_row0 {T : QubitMap} (hTP : IsTracePreservingMap T) :
+/-- The first row of the real Pauli transfer matrix of a trace-preserving qubit map is
+`(1, 0, 0, 0)`. -/
+theorem pauliTransferMatrixReal_tp_row0 {T : QubitMap} (hTP : IsTracePreservingMap T) :
     ∀ j : Fin 4, pauliTransferMatrixReal T 0 j = if j = 0 then 1 else 0 := by
   intro j
   simp only [pauliTransferMatrixReal, pauliTransferEntry, pauliMatrices_zero, Matrix.one_mul,
@@ -67,7 +76,10 @@ private theorem row_lorentz_mul_of_eq_smul {A L : Matrix (Fin 4) (Fin 4) ℝ}
     lorentz_basis_minkowskiForm hL a j]
   fin_cases a <;> fin_cases j <;> simp
 
-private theorem lorentz_transfer_case_diagonal {T : QubitMap} (hT : IsChannel T)
+/-- Diagonal branch of the qubit channel Lorentz SVD: a diagonal Minkowski Gram matrix with
+nonnegative leading entry reduces to a diagonal real Pauli transfer matrix `diag(1, s₁, s₂, s₃)`
+under two-sided `SO⁺(1, 3)` action and positive scaling. -/
+theorem lorentz_transfer_case_diagonal {T : QubitMap} (hT : IsChannel T)
     {L : Matrix (Fin 4) (Fin 4) ℝ} (hL : IsSpecialOrthochronousLorentz L)
     {d₀ d₁ d₂ d₃ : ℝ} (hd₀ : 0 ≤ d₀) (hpos_nn : 0 < d₀ → 0 ≤ d₁ ∧ 0 ≤ d₂ ∧ 0 ≤ d₃)
     (hRe0 : InFutureCone (pauliTransferMatrixReal T *ᵥ Pi.single 0 1))
@@ -189,7 +201,9 @@ private theorem nonDiagonalGram_rPos_rNeg {A : Matrix (Fin 4) (Fin 4) ℝ} {a d�
       Matrix.head_cons, Matrix.tail_cons]
     ring
 
-private theorem lorentz_transfer_case_singular {T : QubitMap}
+/-- Singular branch of the qubit channel Lorentz SVD: a `(0, 3)` non-diagonal Gram block with
+vanishing parameter `a = 0` reduces to the rank-1 singular transfer matrix. -/
+theorem lorentz_transfer_case_singular {T : QubitMap}
     {L : Matrix (Fin 4) (Fin 4) ℝ} (hL : IsSpecialOrthochronousLorentz L)
     {d₂ d₃ : ℝ} (hd₂0 : 0 ≤ d₂) (hd₂le : d₂ ≤ 0) (hd₃0 : 0 ≤ d₃) (hd₃le : d₃ ≤ 0)
     (hAT_cone : ∀ v : Fin 4 → ℝ, InFutureCone v →
@@ -297,7 +311,9 @@ private theorem lorentz_transfer_case_singular {T : QubitMap}
     simp [lorentzFlipYZ, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_four, hAL₂,
       hs_pos.ne']
 
-private theorem lorentz_transfer_case_nondiagonal {T : QubitMap}
+/-- Non-diagonal branch of the qubit channel Lorentz SVD: a `(0, 3)` non-diagonal Gram block with
+positive parameter `a > 0` reduces to the `(2/3, 1/3)` non-diagonal transfer matrix. -/
+theorem lorentz_transfer_case_nondiagonal {T : QubitMap}
     {L : Matrix (Fin 4) (Fin 4) ℝ} (hL : IsSpecialOrthochronousLorentz L)
     {a d₂ d₃ : ℝ} (ha_pos : 0 < a) (hd₂0 : 0 ≤ d₂) (hd₃0 : 0 ≤ d₃)
     (hAT_cone : ∀ v : Fin 4 → ℝ, InFutureCone v →

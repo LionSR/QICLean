@@ -16,6 +16,14 @@ Verstraete--Dehaene--De Moor Theorem 3.
 
 ## Main results
 
+* `Matrix.exists_minkowskiCanonicalPair_of_nonreal` — canonical-pair reduction when `C` has a
+  non-real complex eigenvalue
+* `Matrix.exists_minkowskiCanonicalPair_of_timelike_eigenvector` — diagonal canonical-pair
+  reduction when `C` has a timelike real eigenvector
+* `Matrix.exists_minkowskiCanonicalPair_of_nilpotent_order3` — size-3 Jordan-block reduction when
+  `(C - a • 1)` has a chain of length 3
+* `Matrix.exists_minkowskiCanonicalPair_of_nilpotent_order2` — size-2 Jordan-block reduction when
+  `(C - a • 1)` has a nondegenerate chain of length 2
 * `Matrix.exists_minkowskiCanonicalPair` — existence of an invertible `X` and
   `data : MinkowskiCanonicalData` satisfying `C = X⁻¹ * data.jordan * X` and
   `X * minkowskiMetric * Xᵀ = data.metric`
@@ -39,7 +47,10 @@ private theorem isMinkowskiSelfAdjoint_sub_smul_one {C : Matrix (Fin 4) (Fin 4) 
     smul_mul_assoc, mul_smul_comm, one_mul, mul_one,
     show C.transpose * minkowskiMetric = minkowskiMetric * C from hC]
 
-private theorem exists_minkowskiCanonicalPair_of_nonreal {C : Matrix (Fin 4) (Fin 4) ℝ}
+/-- Canonical-pair reduction when the complexification of `C` admits a non-real eigenvalue `μ`:
+real and imaginary eigenvector components span a signature-`(1, 1)` invariant plane, and its
+negative-definite `M`-orthogonal complement yields two real `M`-orthonormal eigenvectors. -/
+theorem exists_minkowskiCanonicalPair_of_nonreal {C : Matrix (Fin 4) (Fin 4) ℝ}
     (hC : IsMinkowskiSelfAdjoint C) {μ : ℂ} (hμim : μ.im ≠ 0)
     (hμ : Module.End.HasEigenvalue (C.map (algebraMap ℝ ℂ)).toLin' μ) :
     ∃ (data : MinkowskiCanonicalData) (X : Matrix (Fin 4) (Fin 4) ℝ),
@@ -191,7 +202,10 @@ private theorem exists_minkowskiCanonicalPair_of_nonreal {C : Matrix (Fin 4) (Fi
         minkowskiForm_symm (e 1) u₁, minkowskiForm_symm (e 1) u₂, heorth])
   exact ⟨data, X, hXu, hCX, hXM⟩
 
-private theorem exists_minkowskiCanonicalPair_of_timelike_eigenvector {C : Matrix (Fin 4) (Fin 4) ℝ}
+/-- Diagonal canonical-pair reduction when `C` admits a timelike real eigenvector `v`:
+normalizing `v` and diagonalizing `C` on its negative-definite `M`-orthogonal complement yields
+the four-real-block canonical pair. -/
+theorem exists_minkowskiCanonicalPair_of_timelike_eigenvector {C : Matrix (Fin 4) (Fin 4) ℝ}
     (hC : IsMinkowskiSelfAdjoint C) {a : ℝ} {v : Fin 4 → ℝ}
     (hv : C *ᵥ v = a • v) (htl : 0 < minkowskiForm v v) :
     ∃ (data : MinkowskiCanonicalData) (X : Matrix (Fin 4) (Fin 4) ℝ),
@@ -235,7 +249,9 @@ private theorem exists_minkowskiCanonicalPair_of_timelike_eigenvector {C : Matri
         minkowskiForm_symm (e 1) u₀, minkowskiForm_symm (e 2) u₀, heorth])
   exact ⟨data, X, hXu, hCX, hXM⟩
 
-private theorem exists_minkowskiCanonicalPair_of_nilpotent_order3 {C : Matrix (Fin 4) (Fin 4) ℝ}
+/-- Size-3 real Jordan-block canonical-pair reduction when `C - a • 1` has a generalized
+eigenvector chain of length 3. -/
+theorem exists_minkowskiCanonicalPair_of_nilpotent_order3 {C : Matrix (Fin 4) (Fin 4) ℝ}
     (hC : IsMinkowskiSelfAdjoint C) {a : ℝ} {x : Fin 4 → ℝ}
     (hx3 : ((C - a • 1) ^ 3) *ᵥ x = 0) (hx2 : ((C - a • 1) ^ 2) *ᵥ x ≠ 0) :
     ∃ (data : MinkowskiCanonicalData) (X : Matrix (Fin 4) (Fin 4) ℝ),
@@ -434,7 +450,9 @@ private theorem exists_minkowskiCanonicalPair_of_nilpotent_order3 {C : Matrix (F
         minkowskiForm_symm (e 0) v₁, minkowskiForm_symm (e 0) v₂, heorth])
   exact ⟨data, X, hXu, hCX, hXM⟩
 
-private theorem exists_minkowskiCanonicalPair_of_nilpotent_order2 {C : Matrix (Fin 4) (Fin 4) ℝ}
+/-- Size-2 real Jordan-block canonical-pair reduction when `C - a • 1` has a chain of length 2
+with nondegenerate Minkowski pairing `minkowskiForm y ((C - a • 1) *ᵥ y) ≠ 0`. -/
+theorem exists_minkowskiCanonicalPair_of_nilpotent_order2 {C : Matrix (Fin 4) (Fin 4) ℝ}
     (hC : IsMinkowskiSelfAdjoint C) {a : ℝ} {y : Fin 4 → ℝ}
     (hy2 : ((C - a • 1) ^ 2) *ᵥ y = 0)
     (hbeta : minkowskiForm y ((C - a • 1) *ᵥ y) ≠ 0) :

@@ -281,7 +281,11 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
 
 \begin{theorem}[Four-dimensional real Minkowski canonical-pair existence]
     \label{thm:four_dimensional_minkowski_canonical_pair}
-    \lean{Matrix.exists_minkowskiCanonicalPair}
+    \lean{Matrix.exists_minkowskiCanonicalPair_of_nonreal,
+        Matrix.exists_minkowskiCanonicalPair_of_timelike_eigenvector,
+        Matrix.exists_minkowskiCanonicalPair_of_nilpotent_order3,
+        Matrix.exists_minkowskiCanonicalPair_of_nilpotent_order2,
+        Matrix.exists_minkowskiCanonicalPair}
     \leanok
     \uses{def:minkowski_form_and_canonical_data,
         thm:canonical_blocks_selfadjoint}
@@ -1294,7 +1298,11 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 
 \begin{theorem}[Lorentz singular value decomposition of qubit transfer matrices]
     \label{thm:lorentz_svd_qubit_transfer}
-    \lean{Wolf.exists_lorentz_transfer_normal_form_of_isChannel}
+    \lean{Wolf.pauliTransferMatrixReal_tp_row0,
+        Wolf.lorentz_transfer_case_diagonal,
+        Wolf.lorentz_transfer_case_singular,
+        Wolf.lorentz_transfer_case_nondiagonal,
+        Wolf.exists_lorentz_transfer_normal_form_of_isChannel}
     \leanok
     \uses{thm:lorentz_gram_normal_form_of_cone_nonneg,
         thm:lorentz_frame_and_cone_positivity}
