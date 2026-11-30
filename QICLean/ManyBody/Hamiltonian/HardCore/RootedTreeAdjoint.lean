@@ -11,8 +11,9 @@ import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeMode
 /-!
 # A lower bound for the adjoint rooted-tree incidence map
 
-The adjoint is the difference of an isometric inclusion and a scaled sum
-over child fibers. Each fiber has at most the branching number of elements.
+The adjoint is the difference of isometric extension along the child map and
+a scaled sum over edges with the same parent. Each parent fiber has at most
+the branching number of elements.
 
 Source: Section 2 of `docs/paper-gaps/hastings05_tree_basis_counterexample.tex`.
 -/
@@ -147,9 +148,7 @@ theorem hastings_incidenceMatrix_adjoint_gram_ge (y : Edge 256 L → ℂ) :
     let D : Matrix (Edge 256 L) (Site 256 L) ℂ := incidenceMatrix (1 / 128)
     (49 / 64 : ℝ) * ‖WithLp.toLp 2 y‖ ^ 2 ≤
       (star y ⬝ᵥ ((D * Dᴴ).mulVec y)).re := by
-  dsimp only
-  let D : Matrix (Edge 256 L) (Site 256 L) ℂ := incidenceMatrix (1 / 128)
-  change (49 / 64 : ℝ) * ‖WithLp.toLp 2 y‖ ^ 2 ≤ (star y ⬝ᵥ ((D * Dᴴ).mulVec y)).re
+  intro D
   rw [← Matrix.mulVec_mulVec, Matrix.star_dotProduct_mulVec D]
   have hsq : (star (Dᴴ.mulVec y) ⬝ᵥ Dᴴ.mulVec y).re =
       ‖WithLp.toLp 2 (Dᴴ.mulVec y)‖ ^ 2 := Matrix.re_star_dotProduct_self_eq_norm_sq _
