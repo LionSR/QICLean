@@ -263,11 +263,11 @@ theorem IsGapped.of_le {A C : Matrix n n ℂ} {Δ : ℝ} (hA : A.PosSemidef) (hA
   exact ⟨groundSpace_zero_eq_of_le hA hAC hker ▸ h.1, forall_hasEigenvalue_of_le hA hAC hker h.2⟩
 
 /-- **Gap transfer along a comparison.** If positive semidefinite matrices satisfy
-`κ A ≤ B ≤ C A` with `κ, C > 0` and every eigenvalue of `A` other than `0` is at least
-`γ > 0`, then every eigenvalue of `B` other than `0` is at least `κ γ`. CPGSV21,
-arXiv:2011.12127, Section IV.C, lines 1995–2007 and 2183–2187. -/
+`κ A ≤ B ≤ C A` with `κ, C > 0` and every eigenvalue of `A` other than `0` is at least `γ`, then
+every eigenvalue of `B` other than `0` is at least `κ γ`. CPGSV21, arXiv:2011.12127,
+Section IV.C, lines 1995–2007 and 2183–2187. -/
 theorem forall_hasEigenvalue_of_smul_le_of_le_smul {A B : Matrix n n ℂ} (hA : A.PosSemidef)
-    (hB : B.PosSemidef) {κ C γ : ℝ} (hκ : 0 < κ) (hC : 0 < C) (hγ : 0 < γ)
+    (hB : B.PosSemidef) {κ C γ : ℝ} (hκ : 0 < κ) (hC : 0 < C)
     (hLower : (κ : ℂ) • A ≤ B) (hUpper : B ≤ (C : ℂ) • A)
     (hGap : ∀ μ : ℂ, Module.End.HasEigenvalue (toEuclideanLin A) μ → μ = 0 ∨ (γ : ℂ) ≤ μ) :
     ∀ μ : ℂ, Module.End.HasEigenvalue (toEuclideanLin B) μ →
@@ -277,7 +277,7 @@ theorem forall_hasEigenvalue_of_smul_le_of_le_smul {A B : Matrix n n ℂ} (hA : 
   rw [map_smul] at h1 h2
   simpa only [div_one] using
     (isPositive_toEuclideanLin_iff.mpr hA).forall_hasEigenvalue_of_smul_le_of_le_smul
-      (isPositive_toEuclideanLin_iff.mpr hB) (b := 1) hκ zero_lt_one hC hγ
+      (isPositive_toEuclideanLin_iff.mpr hB) (b := 1) hκ zero_lt_one hC
       (by simpa only [Complex.ofReal_one, one_smul] using h1)
       (by simpa only [Complex.ofReal_one, one_smul] using h2) hGap
 

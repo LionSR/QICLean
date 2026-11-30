@@ -88,11 +88,10 @@ theorem forall_hasEigenvalue_of_scaled_comparison [FiniteDimensional ℂ E]
 
 /-- **A gap transfers through a two-sided positive comparison, eigenvalue form.** If
 `a P ≤ b Q ≤ c P` for positive operators with `a, b, c > 0` and every eigenvalue of `P` other
-than `0` is at least `γ > 0`, then every eigenvalue of `Q` other than `0` is at least
-`a γ / b`. -/
+than `0` is at least `γ`, then every eigenvalue of `Q` other than `0` is at least `a γ / b`. -/
 theorem forall_hasEigenvalue_of_smul_le_of_le_smul [FiniteDimensional ℂ E]
     {P Q : E →ₗ[ℂ] E} (hP : P.IsPositive) (hQ : Q.IsPositive)
-    {a b c γ : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (_hγ : 0 < γ)
+    {a b c γ : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hLower : (a : ℂ) • P ≤ (b : ℂ) • Q) (hUpper : (b : ℂ) • Q ≤ (c : ℂ) • P)
     (hGap : ∀ μ : ℂ, Module.End.HasEigenvalue P μ → μ = 0 ∨ (γ : ℂ) ≤ μ) :
     ∀ μ : ℂ, Module.End.HasEigenvalue Q μ → μ = 0 ∨ ((a * γ / b : ℝ) : ℂ) ≤ μ :=
