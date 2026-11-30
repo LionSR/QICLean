@@ -38,7 +38,10 @@ No continuity in the interpolation parameter is asserted.
 
 ## Main definitions
 
-* `TensorPower.ReplicaTransport.TransportData.oldFourierCoherentIntegral`: `J_h(f)`.
+* `TensorPower.ReplicaTransport.TransportData.leafFourierCoherentIntegral`: the Fourier–coherent
+  integral at an arbitrary terminal leaf `j`.
+* `TensorPower.ReplicaTransport.TransportData.oldFourierCoherentIntegral`: `J_h(f)`, the value
+  at the old terminal leaf `⟨h, none⟩`.
 * `TensorPower.ReplicaTransport.TransportData.choiceEntropySymbol`: `G_h`.
 
 ## Main statements
@@ -66,6 +69,155 @@ namespace TensorPower.ReplicaTransport.TransportData
 variable {V : Type*} [Fintype V] [DecidableEq V] {K : ℕ}
 variable {H : Type*} [DecidableEq H] {C : H → Type*} [∀ h, DecidableEq (C h)]
 
+section LeafIntegral
+
+variable (D : TransportData V K H C) (n : V → ℕ) [∀ v, NeZero (n v)]
+
+/-- The Fourier–coherent integral `∫ m_{1/4}(u) ℋ_{σ_{j,u}}(f) du` of a symbol `f`, where
+`σ_{j,u}` is the transport state at an arbitrary terminal leaf `j`. -/
+def leafFourierCoherentIntegral (t : ℝ) (k : ℕ)
+    (pre : Config k (fun v => Fin (n v)) → ℂ) (p : ℝ) (j : Σ h, Option (C h))
+    (f : ((∀ v, Fin (n v)) → ℂ) → ℝ) : ℝ :=
+  ∫ u, Matrix.Transport.fourierWeight u *
+    realCoherentIntegral k (base n) (D.state n t k pre p j u) f
+
+/-- For a continuous symbol, the integrand of the leaf Fourier–coherent integral is integrable in
+the Fourier variable. -/
+theorem integrable_leafFourierCoherentIntegral (t : ℝ) (k : ℕ)
+    (pre : Config k (fun v => Fin (n v)) → ℂ) (p : ℝ) (j : Σ h, Option (C h))
+    {f : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf : Continuous f) :
+    Integrable fun u => Matrix.Transport.fourierWeight u *
+      realCoherentIntegral k (base n) (D.state n t k pre p j u) f := by
+  refine (D.integrable_fourierWeight_mul_trace_state t k pre p j
+    (coherentAverage k (base n) f)).congr (Filter.Eventually.of_forall fun u => ?_)
+  simp only [trace_mul_coherentAverage k (base n) hf]
+
+/-- Pointwise `f ≤ g` on continuous symbols gives
+`D.leafFourierCoherentIntegral n t k pre p j f ≤ D.leafFourierCoherentIntegral n t k pre p j g`
+at every terminal leaf `j`. -/
+theorem leafFourierCoherentIntegral_mono (hD : D.IsAdmissible)
+    {t : ℝ} (ht : 0 ≤ t) {k : ℕ} (hcomm : D.CrossBandCommute n t k)
+    (pre : Config k (fun v => Fin (n v)) → ℂ) (p : ℝ) (j : Σ h, Option (C h))
+    {f g : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf : Continuous f) (hg : Continuous g)
+    (hfg : ∀ θ, f θ ≤ g θ) :
+    D.leafFourierCoherentIntegral n t k pre p j f ≤
+      D.leafFourierCoherentIntegral n t k pre p j g := by
+  apply integral_mono (D.integrable_leafFourierCoherentIntegral n t k pre p j hf)
+    (D.integrable_leafFourierCoherentIntegral n t k pre p j hg)
+  intro u
+  exact mul_le_mul_of_nonneg_left
+    (realCoherentIntegral_mono k (base n) (D.posSemidef_state hD ht hcomm pre p j u)
+      hf hg hfg) (Real.sinhRatioDensity_pos (by norm_num) u).le
+
+/-- `0 ≤ D.leafFourierCoherentIntegral n t k pre p j f` for a nonnegative symbol `f`: the Fourier
+weight is positive and the transport state is positive semidefinite. -/
+theorem leafFourierCoherentIntegral_nonneg (hD : D.IsAdmissible)
+    {t : ℝ} (ht : 0 ≤ t) {k : ℕ} (hcomm : D.CrossBandCommute n t k)
+    (pre : Config k (fun v => Fin (n v)) → ℂ) (p : ℝ) (j : Σ h, Option (C h))
+    {f : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf0 : ∀ θ, 0 ≤ f θ) :
+    0 ≤ D.leafFourierCoherentIntegral n t k pre p j f :=
+  integral_nonneg fun u => mul_nonneg (Real.sinhRatioDensity_pos (by norm_num) u).le
+    (TensorPower.realCoherentIntegral_nonneg (base n)
+      (D.posSemidef_state hD ht hcomm pre p j u) hf0)
+
+/-- The leaf Fourier–coherent integral of a finite sum of continuous symbols is the sum of the
+integrals. -/
+theorem leafFourierCoherentIntegral_sum (t : ℝ) (k : ℕ)
+    (pre : Config k (fun v => Fin (n v)) → ℂ) (p : ℝ) (j : Σ h, Option (C h))
+    {ι : Type*} (s : Finset ι) (f : ι → ((∀ v, Fin (n v)) → ℂ) → ℝ)
+    (hf : ∀ i ∈ s, Continuous (f i)) :
+    D.leafFourierCoherentIntegral n t k pre p j (fun θ => ∑ i ∈ s, f i θ) =
+      ∑ i ∈ s, D.leafFourierCoherentIntegral n t k pre p j (f i) := by
+  unfold leafFourierCoherentIntegral
+  simp_rw [realCoherentIntegral_sum k (base n) _ s f hf, Finset.mul_sum]
+  exact integral_finsetSum _ fun i hi =>
+    D.integrable_leafFourierCoherentIntegral n t k pre p j (hf i hi)
+
+/-- `D.leafFourierCoherentIntegral n t k pre p j (fun θ => c * f θ) =`
+`c * D.leafFourierCoherentIntegral n t k pre p j f` for every scalar `c` and symbol `f`. -/
+theorem leafFourierCoherentIntegral_const_mul (t : ℝ) (k : ℕ)
+    (pre : Config k (fun v => Fin (n v)) → ℂ) (p : ℝ) (j : Σ h, Option (C h))
+    (c : ℝ) (f : ((∀ v, Fin (n v)) → ℂ) → ℝ) :
+    D.leafFourierCoherentIntegral n t k pre p j (fun θ => c * f θ) =
+      c * D.leafFourierCoherentIntegral n t k pre p j f := by
+  unfold leafFourierCoherentIntegral
+  simp_rw [realCoherentIntegral_const_mul, mul_left_comm _ c]
+  exact integral_const_mul _ _
+
+/-- For a nonzero symmetric vector and an active (nonzero-weight) terminal leaf, the leaf
+Fourier–coherent integral of the constant `1` is `1/2`. -/
+theorem leafFourierCoherentIntegral_one_of_weight_ne_zero (hD : D.IsAdmissible)
+    {t : ℝ} (ht : 0 ≤ t) {k : ℕ} (hcomm : D.CrossBandCommute n t k)
+    {pre : Config k (fun v => Fin (n v)) → ℂ}
+    (hsym : pre ∈ symmetricSubspace k (fun v => Fin (n v))) (hpre : pre ≠ 0)
+    {p : ℝ} {j : Σ h, Option (C h)}
+    (hw : (D.tree (projIcc (0 : ℝ) 1 zero_le_one p)).weight j ≠ 0) :
+    D.leafFourierCoherentIntegral n t k pre p j (fun _ => 1) = 1 / 2 := by
+  have hmass (u : ℝ) :
+      realCoherentIntegral k (base n) (D.state n t k pre p j u) (fun _ => 1) = 1 :=
+    realCoherentIntegral_one (base n) (D.trace_state_of_weight_ne_zero hD ht hcomm hpre hw u)
+      (D.symProj_mul_state hD ht hcomm hsym p j u)
+  simp only [leafFourierCoherentIntegral, hmass, mul_one]
+  exact Matrix.Transport.integral_fourierWeight
+
+/-- For a nonzero symmetric vector and an interpolation parameter in `(0, 1)`, the leaf
+Fourier–coherent integral of `1` is `1/2` at every terminal leaf. -/
+theorem leafFourierCoherentIntegral_one (hD : D.IsAdmissible)
+    {t : ℝ} (ht : 0 ≤ t) {k : ℕ} (hcomm : D.CrossBandCommute n t k)
+    {pre : Config k (fun v => Fin (n v)) → ℂ}
+    (hsym : pre ∈ symmetricSubspace k (fun v => Fin (n v))) (hpre : pre ≠ 0)
+    {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) (j : Σ h, Option (C h)) :
+    D.leafFourierCoherentIntegral n t k pre p j (fun _ => 1) = 1 / 2 :=
+  D.leafFourierCoherentIntegral_one_of_weight_ne_zero n hD ht hcomm hsym hpre
+    (D.weight_tree_pos hD hp j).ne'
+
+/-- `D.leafFourierCoherentIntegral n t k 0 p j F = 0` at every leaf `j` and interpolation
+parameter `p`. -/
+@[simp] theorem leafFourierCoherentIntegral_zero_pre (t : ℝ) (k : ℕ) (p : ℝ)
+    (j : Σ h, Option (C h)) (F : ((∀ v, Fin (n v)) → ℂ) → ℝ) :
+    D.leafFourierCoherentIntegral n t k 0 p j F = 0 := by
+  simp [leafFourierCoherentIntegral, realCoherentIntegral]
+
+/-- For a continuous symbol `F`, the leaf Fourier–coherent integral equals
+`∫ m_{1/4}(u) Re Tr(σ_{j,u} herm(𝒬_k F)) du`, for every terminal leaf `j` and every
+interpolation parameter `p`. -/
+theorem leafFourierCoherentIntegral_eq_integral_hermPart (hD : D.IsAdmissible)
+    {t : ℝ} (ht : 0 ≤ t) {k : ℕ} (hcomm : D.CrossBandCommute n t k)
+    (pre : Config k (fun v => Fin (n v)) → ℂ) (p : ℝ) (j : Σ h, Option (C h))
+    {F : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hF : Continuous F) :
+    D.leafFourierCoherentIntegral n t k pre p j F =
+      ∫ u, Matrix.Transport.fourierWeight u *
+        (D.state n t k pre p j u *
+          hermPart (coherentAverage k (base n) F)).trace.re := by
+  unfold leafFourierCoherentIntegral
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall fun u => by
+    change Matrix.Transport.fourierWeight u *
+        realCoherentIntegral k (base n) (D.state n t k pre p j u) F =
+      Matrix.Transport.fourierWeight u *
+        (D.state n t k pre p j u *
+          hermPart (coherentAverage k (base n) F)).trace.re
+    rw [re_trace_mul_hermPart (D.posSemidef_state hD ht hcomm pre p j u).isHermitian,
+      trace_mul_coherentAverage k (base n) hF]
+
+/-- For a continuous symbol and an interpolation parameter in `(0, 1)`, the leaf
+Fourier–coherent integral is bounded in absolute value by `‖herm(𝒬_k F)‖ / 2`. The vector `pre`
+may be zero. -/
+theorem abs_leafFourierCoherentIntegral_le (hD : D.IsAdmissible)
+    {t : ℝ} (ht : 0 ≤ t) {k : ℕ} (hcomm : D.CrossBandCommute n t k)
+    (pre : Config k (fun v => Fin (n v)) → ℂ) {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1)
+    (j : Σ h, Option (C h)) {F : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hF : Continuous F) :
+    |D.leafFourierCoherentIntegral n t k pre p j F| ≤
+      ‖hermPart (coherentAverage k (base n) F)‖ / 2 := by
+  by_cases hpre : pre = 0
+  · subst pre
+    rw [leafFourierCoherentIntegral_zero_pre, abs_zero]
+    positivity
+  · rw [D.leafFourierCoherentIntegral_eq_integral_hermPart n hD ht hcomm pre p j hF]
+    exact D.abs_integral_state_le hD ht hcomm hpre hp j (isHermitian_hermPart _)
+
+end LeafIntegral
+
 section OldLeaf
 
 variable (D : TransportData V K H C) (n : V → ℕ) [∀ v, NeZero (n v)]
@@ -79,16 +231,23 @@ def oldFourierCoherentIntegral (t : ℝ) (k : ℕ)
   ∫ u, Matrix.Transport.fourierWeight u *
     realCoherentIntegral k (base n) (D.state n t k pre p ⟨h, none⟩ u) f
 
+/-- `oldFourierCoherentIntegral` is the specialization of `leafFourierCoherentIntegral` to the
+old terminal leaf `⟨h, none⟩`. -/
+theorem oldFourierCoherentIntegral_eq_leafFourierCoherentIntegral (t : ℝ) (k : ℕ)
+    (pre : Config k (fun v => Fin (n v)) → ℂ) (p : ℝ) (h : H)
+    (f : ((∀ v, Fin (n v)) → ℂ) → ℝ) :
+    D.oldFourierCoherentIntegral n t k pre p h f =
+      D.leafFourierCoherentIntegral n t k pre p ⟨h, none⟩ f :=
+  rfl
+
 /-- For a continuous symbol, the integrand of `J_h(f)` is integrable in the Fourier
 variable. -/
 theorem integrable_oldFourierCoherentIntegral (t : ℝ) (k : ℕ)
     (pre : Config k (fun v => Fin (n v)) → ℂ) (p : ℝ) (h : H)
     {f : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf : Continuous f) :
     Integrable fun u => Matrix.Transport.fourierWeight u *
-      realCoherentIntegral k (base n) (D.state n t k pre p ⟨h, none⟩ u) f := by
-  refine (D.integrable_fourierWeight_mul_trace_state t k pre p ⟨h, none⟩
-    (coherentAverage k (base n) f)).congr (Filter.Eventually.of_forall fun u => ?_)
-  simp only [trace_mul_coherentAverage k (base n) hf]
+      realCoherentIntegral k (base n) (D.state n t k pre p ⟨h, none⟩ u) f :=
+  D.integrable_leafFourierCoherentIntegral n t k pre p ⟨h, none⟩ hf
 
 /-- `J_h` is monotone on continuous symbols: `f ≤ g` pointwise gives `J_h(f) ≤ J_h(g)`. -/
 theorem oldFourierCoherentIntegral_mono (hD : D.IsAdmissible)
@@ -97,13 +256,8 @@ theorem oldFourierCoherentIntegral_mono (hD : D.IsAdmissible)
     {f g : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf : Continuous f) (hg : Continuous g)
     (hfg : ∀ θ, f θ ≤ g θ) :
     D.oldFourierCoherentIntegral n t k pre p h f ≤
-      D.oldFourierCoherentIntegral n t k pre p h g := by
-  apply integral_mono (D.integrable_oldFourierCoherentIntegral n t k pre p h hf)
-    (D.integrable_oldFourierCoherentIntegral n t k pre p h hg)
-  intro u
-  exact mul_le_mul_of_nonneg_left
-    (realCoherentIntegral_mono k (base n) (D.posSemidef_state hD ht hcomm pre p _ u)
-      hf hg hfg) (Real.sinhRatioDensity_pos (by norm_num) u).le
+      D.oldFourierCoherentIntegral n t k pre p h g :=
+  D.leafFourierCoherentIntegral_mono n hD ht hcomm pre p ⟨h, none⟩ hf hg hfg
 
 /-- `J_h(f) ≥ 0` for a nonnegative symbol `f`: the Fourier weight is positive and the
 transport state is positive semidefinite. -/
@@ -112,8 +266,7 @@ theorem oldFourierCoherentIntegral_nonneg (hD : D.IsAdmissible)
     (pre : Config k (fun v => Fin (n v)) → ℂ) (p : ℝ) (h : H)
     {f : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf0 : ∀ θ, 0 ≤ f θ) :
     0 ≤ D.oldFourierCoherentIntegral n t k pre p h f :=
-  integral_nonneg fun u => mul_nonneg (Real.sinhRatioDensity_pos (by norm_num) u).le
-    (realCoherentIntegral_nonneg (base n) (D.posSemidef_state hD ht hcomm pre p _ u) hf0)
+  D.leafFourierCoherentIntegral_nonneg n hD ht hcomm pre p ⟨h, none⟩ hf0
 
 /-- `J_h` of a finite sum of continuous symbols is the sum of the integrals. -/
 theorem oldFourierCoherentIntegral_sum (t : ℝ) (k : ℕ)
@@ -121,21 +274,16 @@ theorem oldFourierCoherentIntegral_sum (t : ℝ) (k : ℕ)
     {ι : Type*} (s : Finset ι) (f : ι → ((∀ v, Fin (n v)) → ℂ) → ℝ)
     (hf : ∀ i ∈ s, Continuous (f i)) :
     D.oldFourierCoherentIntegral n t k pre p h (fun θ => ∑ i ∈ s, f i θ) =
-      ∑ i ∈ s, D.oldFourierCoherentIntegral n t k pre p h (f i) := by
-  unfold oldFourierCoherentIntegral
-  simp_rw [realCoherentIntegral_sum k (base n) _ s f hf, Finset.mul_sum]
-  exact integral_finsetSum _ fun i hi =>
-    D.integrable_oldFourierCoherentIntegral n t k pre p h (hf i hi)
+      ∑ i ∈ s, D.oldFourierCoherentIntegral n t k pre p h (f i) :=
+  D.leafFourierCoherentIntegral_sum n t k pre p ⟨h, none⟩ s f hf
 
 /-- `J_h(c f) = c J_h(f)` for every symbol `f`. -/
 theorem oldFourierCoherentIntegral_const_mul (t : ℝ) (k : ℕ)
     (pre : Config k (fun v => Fin (n v)) → ℂ) (p : ℝ) (h : H)
     (c : ℝ) (f : ((∀ v, Fin (n v)) → ℂ) → ℝ) :
     D.oldFourierCoherentIntegral n t k pre p h (fun θ => c * f θ) =
-      c * D.oldFourierCoherentIntegral n t k pre p h f := by
-  unfold oldFourierCoherentIntegral
-  simp_rw [realCoherentIntegral_const_mul, mul_left_comm _ c]
-  exact integral_const_mul _ _
+      c * D.oldFourierCoherentIntegral n t k pre p h f :=
+  D.leafFourierCoherentIntegral_const_mul n t k pre p ⟨h, none⟩ c f
 
 /-- For a nonzero symmetric vector and an interpolation parameter in `(0, 1)`,
 `J_h(1) = 1/2`: the transport state has trace one and the Fourier weight has mass one
@@ -145,13 +293,8 @@ theorem oldFourierCoherentIntegral_one (hD : D.IsAdmissible)
     {pre : Config k (fun v => Fin (n v)) → ℂ}
     (hsym : pre ∈ symmetricSubspace k (fun v => Fin (n v))) (hpre : pre ≠ 0)
     {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) (h : H) :
-    D.oldFourierCoherentIntegral n t k pre p h (fun _ => 1) = 1 / 2 := by
-  have hmass (u : ℝ) :
-      realCoherentIntegral k (base n) (D.state n t k pre p ⟨h, none⟩ u) (fun _ => 1) = 1 :=
-    realCoherentIntegral_one (base n) (D.trace_state hD ht hcomm hpre hp _ u)
-      (D.symProj_mul_state hD ht hcomm hsym p _ u)
-  simp only [oldFourierCoherentIntegral, hmass, mul_one]
-  exact Matrix.Transport.integral_fourierWeight
+    D.oldFourierCoherentIntegral n t k pre p h (fun _ => 1) = 1 / 2 :=
+  D.leafFourierCoherentIntegral_one n hD ht hcomm hsym hpre hp ⟨h, none⟩
 
 /-! ### Dependence on the interpolation parameter -/
 
@@ -159,17 +302,8 @@ theorem oldFourierCoherentIntegral_one (hD : D.IsAdmissible)
 copies: its transport state is zero. -/
 @[simp] theorem oldFourierCoherentIntegral_zero_pre (t : ℝ) (k : ℕ) (p : ℝ) (h : H)
     (F : ((∀ v, Fin (n v)) → ℂ) → ℝ) :
-    D.oldFourierCoherentIntegral n t k 0 p h F = 0 := by
-  have hv : Matrix.Transport.filteredVector (D.rootPath n t k p) 0 = 0 := by
-    simp [Matrix.Transport.filteredVector, Matrix.Transport.filteredRaw]
-  have hrank : vecMulVec (0 : Config k (fun v => Fin (n v)) → ℂ)
-      (star (0 : Config k (fun v => Fin (n v)) → ℂ)) = 0 := by
-    ext a b
-    simp [Matrix.vecMulVec]
-  have hstate (u : ℝ) : D.state n t k 0 p ⟨h, none⟩ u = 0 := by
-    simp only [state, Matrix.Transport.transportState, hv, Matrix.mulVec_zero,
-      hrank, map_zero]
-  simp [oldFourierCoherentIntegral, hstate, realCoherentIntegral]
+    D.oldFourierCoherentIntegral n t k 0 p h F = 0 :=
+  D.leafFourierCoherentIntegral_zero_pre n t k p ⟨h, none⟩ F
 
 /-- For a continuous symbol `F`, `J_h(F) = ∫ m_{1/4}(u) Re Tr(σ_u herm(𝒬_k F)) du`, where
 `herm(𝒬_k F)` is the Hermitian part of the coherent average of `F`. The interpolation
@@ -181,17 +315,8 @@ theorem oldFourierCoherentIntegral_eq_integral_hermPart (hD : D.IsAdmissible)
     D.oldFourierCoherentIntegral n t k pre p h F =
       ∫ u, Matrix.Transport.fourierWeight u *
         (D.state n t k pre p ⟨h, none⟩ u *
-          hermPart (coherentAverage k (base n) F)).trace.re := by
-  unfold oldFourierCoherentIntegral
-  apply integral_congr_ae
-  exact Filter.Eventually.of_forall fun u => by
-    change Matrix.Transport.fourierWeight u *
-        realCoherentIntegral k (base n) (D.state n t k pre p ⟨h, none⟩ u) F =
-      Matrix.Transport.fourierWeight u *
-        (D.state n t k pre p ⟨h, none⟩ u *
-          hermPart (coherentAverage k (base n) F)).trace.re
-    rw [re_trace_mul_hermPart (D.posSemidef_state hD ht hcomm pre p _ u).isHermitian,
-      trace_mul_coherentAverage k (base n) hF]
+          hermPart (coherentAverage k (base n) F)).trace.re :=
+  D.leafFourierCoherentIntegral_eq_integral_hermPart n hD ht hcomm pre p ⟨h, none⟩ hF
 
 /-- For a continuous symbol, `p ↦ J_h(F)` is almost everywhere strongly measurable on
 `(0, 1)`. The vector `pre` may be zero. -/
@@ -218,14 +343,8 @@ theorem abs_oldFourierCoherentIntegral_le (hD : D.IsAdmissible)
     (pre : Config k (fun v => Fin (n v)) → ℂ) {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1)
     (h : H) {F : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hF : Continuous F) :
     |D.oldFourierCoherentIntegral n t k pre p h F| ≤
-      ‖hermPart (coherentAverage k (base n) F)‖ / 2 := by
-  by_cases hpre : pre = 0
-  · subst pre
-    rw [oldFourierCoherentIntegral_zero_pre, abs_zero]
-    positivity
-  · rw [D.oldFourierCoherentIntegral_eq_integral_hermPart n hD ht hcomm pre p h hF]
-    exact D.abs_integral_state_le hD ht hcomm hpre hp ⟨h, none⟩
-      (isHermitian_hermPart _)
+      ‖hermPart (coherentAverage k (base n) F)‖ / 2 :=
+  D.abs_leafFourierCoherentIntegral_le n hD ht hcomm pre hp ⟨h, none⟩ hF
 
 /-- For a continuous symbol, `p ↦ J_h(F)` is integrable on `(0, 1)`. -/
 theorem integrableOn_Ioo_oldFourierCoherentIntegral (hD : D.IsAdmissible)

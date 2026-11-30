@@ -23,18 +23,17 @@ This file proves:
 * the sum of the entropies of the two moves of `B ∩ Y`, each counted when `B` meets both `Y`
   and the receiving side, is the split entropy when `B` is split and zero when `B` lies in
   one part;
-* at a terminal leaf, the split entropy of a term is continuous in the one-copy vector,
-  measurable on the unit sphere, zero when the leaf is not a split leaf of the term,
-  nonnegative, and bounded by `2ℓ` when every split support has logarithmic dimension at
-  most `ℓ`.
+* at a terminal leaf, the split entropy of a term is measurable on the unit sphere (via
+  `TensorPower.ReplicaTransport.TransportData.continuous_splitEta` in `BandMetric/Energy.lean`),
+  zero when the leaf is not a split leaf of the term, nonnegative, and bounded by `2ℓ` when every
+  split support has logarithmic dimension at most `ℓ`.
 
 ## Main statements
 
 * `TensorPower.ReplicaTransport.splitBandEta_nonneg`,
   `TensorPower.ReplicaTransport.splitBandEta_le_two_mul_logDim`
 * `TensorPower.ReplicaTransport.incidence_sum_eq_splitBandEta`
-* `TensorPower.ReplicaTransport.TransportData.continuous_splitEta`,
-  `TensorPower.ReplicaTransport.TransportData.measurable_splitEta_sphere`
+* `TensorPower.ReplicaTransport.TransportData.measurable_splitEta_sphere`
 * `TensorPower.ReplicaTransport.TransportData.splitEta_eq_zero_of_not_mem_splitLeaves`,
   `TensorPower.ReplicaTransport.TransportData.splitEta_nonneg`,
   `TensorPower.ReplicaTransport.TransportData.splitEta_le_two_mul_of_logDim_le`
@@ -145,15 +144,6 @@ end SplitBand
 namespace TransportData
 
 variable {K : ℕ} {H : Type*} {C : H → Type*} {ι : Type*}
-
-/-- The split entropy `η_{i,j}` of a term at a terminal leaf is continuous in the one-copy
-vector (`06-transport.tex`, lines 342–347). -/
-theorem continuous_splitEta (D : TransportData V K H C) (n : V → ℕ)
-    (E : EnergyTerms V n ι) (i : ι) (j : Σ h, Option (C h)) :
-    Continuous fun θ : (∀ v, Fin (n v)) → ℂ =>
-      D.splitEta E i j ((EuclideanSpace.equiv _ ℂ).symm θ) := by
-  unfold splitEta
-  exact continuous_finsetSum _ fun g _ => continuous_splitBandEta _ _
 
 /-- At a terminal leaf that is not a split leaf of a term, the split entropy of the term
 vanishes identically: the sum over exceptional bands is empty (`06-transport.tex`,

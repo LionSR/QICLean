@@ -116,13 +116,7 @@ theorem exists_rough_lower [∀ v, Nonempty (β v)]
   refine ⟨norm_pos_iff.mpr hw, fun τ hτ hτ1 ↦ ?_⟩
   have h1 := hτb τ hτ hτ1.le
   simp only [Fintype.card_fin] at h1
-  have hb : |Real.log (((k : ℝ) + 2) ^ (-Cf) / 2)| =
-      Cf * Real.log ((k : ℝ) + 2) + Real.log 2 := by
-    have hlog : 0 ≤ Real.log ((k : ℝ) + 2) := Real.log_nonneg (by linarith)
-    rw [Real.log_div (by positivity) two_ne_zero, Real.log_rpow (by positivity),
-      abs_of_nonpos (by nlinarith [Real.log_pos (one_lt_two : (1 : ℝ) < 2)])]
-    ring
-  rw [hb] at h1
+  rw [Real.abs_log_rpow_neg_div_two k hCf] at h1
   have hrem : roughLowerRemainderAtWeight K a c Cf ell Sent k =
       (K / 2 * (2 * |Real.log ((k : ℝ) + 1) + c * Real.log ((k : ℝ) + 2) +
         2 * (a / 2) * labelDimensionDefect ell Sent k| +
@@ -423,13 +417,7 @@ theorem exists_sharp_lower [∀ v, Nonempty (β v)]
       S ((X ∪ U j l ∪ Y j l)ᶜ) - S (Y j l))).trans
         (Finset.sum_congr rfl fun j _ ↦ by simp only [gpre, hfam.far_eq_compl])
   have hgm : gmax' = gmax := by simp only [gmax', gmax, gpre, hfam.far_eq_compl]
-  have hb : |Real.log (((k : ℝ) + 2) ^ (-Cf) / 2)| =
-      Cf * Real.log ((k : ℝ) + 2) + Real.log 2 := by
-    have hlog : 0 ≤ Real.log ((k : ℝ) + 2) := Real.log_nonneg (by linarith)
-    rw [Real.log_div (by positivity) two_ne_zero, Real.log_rpow (by positivity),
-      abs_of_nonpos (by nlinarith [Real.log_pos (one_lt_two : (1 : ℝ) < 2)])]
-    ring
-  simp only [hsum, hgm, hb, Fintype.card_fin] at h1'
+  simp only [hsum, hgm, Real.abs_log_rpow_neg_div_two k hCf, Fintype.card_fin] at h1'
   have hrem : roughLowerRemainderAtWeight K a c Cf ell Sent k =
       (K / 2 * (2 * |Real.log ((k : ℝ) + 1) + c * Real.log ((k : ℝ) + 2) +
         2 * (a / 2) * labelDimensionDefect ell Sent k| +

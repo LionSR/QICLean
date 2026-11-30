@@ -143,14 +143,28 @@ theorem posSemidef_state (hD : D.IsAdmissible) {t : ℝ} (ht : 0 ≤ t) {k : ℕ
   Transport.posSemidef_transportState (D.posDef_input hD ht hcomm) _ _ _
 
 omit [Fintype H] [∀ h, Fintype (C h)] in
+/-- The transport state of the zero vector vanishes at every leaf and every parameter. -/
+@[simp] theorem state_zero_pre (n : V → ℕ) [∀ v, NeZero (n v)] (t : ℝ) (k : ℕ) (p : ℝ)
+    (j : Σ h, Option (C h)) (u : ℝ) : D.state n t k 0 p j u = 0 := by
+  simp [state, Transport.transportState, Transport.filteredVector, Transport.filteredRaw]
+
+omit [Fintype H] [∀ h, Fintype (C h)] in
+/-- A nonzero-weight terminal leaf of a nonzero vector has trace one. -/
+theorem trace_state_of_weight_ne_zero (hD : D.IsAdmissible) {t : ℝ} (ht : 0 ≤ t) {k : ℕ}
+    (hcomm : D.CrossBandCommute n t k) {pre : Config k (fun v => Fin (n v)) → ℂ}
+    (hpre : pre ≠ 0) {p : ℝ} {j : Σ h, Option (C h)}
+    (hw : (D.tree (projIcc (0 : ℝ) 1 zero_le_one p)).weight j ≠ 0) (u : ℝ) :
+    (D.state n t k pre p j u).trace = 1 := by
+  rw [state, Transport.trace_transportState (D.posDef_input hD ht hcomm) hw]
+  exact Transport.star_dotProduct_filteredVector
+    (MeanTree.posDef_eval (D.posDef_input hD ht hcomm) _) hpre
+
+omit [Fintype H] [∀ h, Fintype (C h)] in
 theorem trace_state (hD : D.IsAdmissible) {t : ℝ} (ht : 0 ≤ t) {k : ℕ}
     (hcomm : D.CrossBandCommute n t k) {pre : Config k (fun v => Fin (n v)) → ℂ}
     (hpre : pre ≠ 0) {p : ℝ} (hp : p ∈ Ioo 0 1) (j : Σ h, Option (C h)) (u : ℝ) :
-    (D.state n t k pre p j u).trace = 1 := by
-  rw [state, Transport.trace_transportState (D.posDef_input hD ht hcomm)
-    (D.weight_tree_pos hD hp j).ne']
-  exact Transport.star_dotProduct_filteredVector
-    (MeanTree.posDef_eval (D.posDef_input hD ht hcomm) _) hpre
+    (D.state n t k pre p j u).trace = 1 :=
+  D.trace_state_of_weight_ne_zero hD ht hcomm hpre (D.weight_tree_pos hD hp j).ne' u
 
 omit [Fintype H] [∀ h, Fintype (C h)] in
 theorem symProj_mul_state (hD : D.IsAdmissible) {t : ℝ} (ht : 0 ≤ t) {k : ℕ}

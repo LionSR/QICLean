@@ -117,13 +117,20 @@ theorem continuous_coherentDensity : Continuous (coherentDensity k a ρ) := by
     ((continuous_const : Continuous fun _ : unitaryGroup Ω ℂ => ρ).matrix_mul hP).matrix_trace
   exact continuous_const.mul (Complex.continuous_re.comp htr)
 
+omit [DecidableEq Ω] in
+/-- The real trace pairing of a positive semidefinite matrix with a coherent projector is
+nonnegative. -/
+theorem re_trace_mul_coherentProj_nonneg {k : ℕ}
+    {ρ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ} (hρ : ρ.PosSemidef) (θ : Ω → ℂ) :
+    0 ≤ (ρ * coherentProj k θ).trace.re := by
+  rw [coherentProj, Matrix.mul_vecMulVec, Matrix.trace_vecMulVec, dotProduct_comm]
+  exact (Complex.nonneg_iff.mp (hρ.dotProduct_mulVec_nonneg _)).1
+
 /-- Positivity of the density follows from the quadratic-form characterization of
 positive semidefiniteness, without requiring the two matrix factors to commute. -/
 theorem coherentDensity_nonneg (hρ : ρ.PosSemidef) (U : unitaryGroup Ω ℂ) :
-    0 ≤ coherentDensity k a ρ U := by
-  apply mul_nonneg (Nat.cast_nonneg _)
-  rw [coherentProj, Matrix.mul_vecMulVec, Matrix.trace_vecMulVec, dotProduct_comm]
-  exact (Complex.nonneg_iff.mp (hρ.dotProduct_mulVec_nonneg _)).1
+    0 ≤ coherentDensity k a ρ U :=
+  mul_nonneg (Nat.cast_nonneg _) (re_trace_mul_coherentProj_nonneg hρ _)
 
 /-- Compactness gives absolute integrability for every matrix, without positivity. -/
 theorem integrable_coherentDensity : Integrable (coherentDensity k a ρ) (unitaryHaar Ω) :=
@@ -211,6 +218,14 @@ namespace TensorPower
 
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
 
+/-- The coherent integral of a nonnegative function against a positive semidefinite
+matrix is nonnegative. -/
+theorem realCoherentIntegral_nonneg {k : ℕ} (a : Ω)
+    {ρ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ} (hρ : ρ.PosSemidef) {f : (Ω → ℂ) → ℝ}
+    (hf : ∀ θ, 0 ≤ f θ) : 0 ≤ realCoherentIntegral k a ρ f :=
+  mul_nonneg (Nat.cast_nonneg _) (MeasureTheory.integral_nonneg fun _ =>
+    mul_nonneg (hf _) (re_trace_mul_coherentProj_nonneg hρ _))
+
 /-- The coherent integral against a positive semidefinite matrix is monotone in the symbol:
 if `f ≤ g` pointwise for continuous `f` and `g`, then `ℋ_ρ(f) ≤ ℋ_ρ(g)`. The operator form is
 `TensorPower.coherentAverage_mono`. -/
@@ -224,9 +239,7 @@ theorem realCoherentIntegral_mono (k : ℕ) (a : Ω)
   apply integral_mono (integrable_realCoherentIntegral_integrand k a ρ hf)
     (integrable_realCoherentIntegral_integrand k a ρ hg)
   intro U
-  apply mul_le_mul_of_nonneg_right (hfg _) ?_
-  rw [coherentProj, Matrix.mul_vecMulVec, Matrix.trace_vecMulVec, dotProduct_comm]
-  exact (Complex.nonneg_iff.mp (hρ.dotProduct_mulVec_nonneg _)).1
+  exact mul_le_mul_of_nonneg_right (hfg _) (re_trace_mul_coherentProj_nonneg hρ _)
 
 /-- The coherent integral of a finite sum of continuous symbols is the sum of the coherent
 integrals, for every matrix. The complex-valued form, with symbols on the unitary group, is
