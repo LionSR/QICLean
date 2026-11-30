@@ -1131,6 +1131,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.PosSemidef.le_smul_iff_kernel_le_and_norm_supportInvSqrt,
         Matrix.PosSemidef.isLeast_upperScale_norm_supportInvSqrt}
     \leanok
+    \uses{def:support_inverse_square_root}
     Let $A,B$ be positive semidefinite, $r\ge0$, and let $K=B^{-1/2}_{\mathrm{supp}}$.
     Then $A\le rB$ if and only if $\ker B\subseteq\ker A$ and
     $\lVert KAK\rVert_\infty\le r$.
@@ -1138,16 +1139,17 @@ Theorem~\ref{thm:trace_norm_abs}.
     admissible nonnegative scale.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:support_inverse_kernel, lem:support_inverse_square_root_sandwich,
-        thm:support_inverse_square_root_tensor_product}
-    The order bound gives kernel inclusion, and congruence gives
-    $KAK\le rKBK=rP_B\le r\Id$. This is equivalent to the operator norm
-    bound because $KAK\ge0$. Conversely, write $S=B^{1/2}$.
-    Since $SK=KS=P_B$ and kernel inclusion gives $P_BAP_B=A$, congruence
-    of $KAK\le r\Id$ gives
+    \uses{thm:support_inverse_kernel,thm:support_inverse_square_root_tensor_product,
+        lem:sub_smul_posSemidef_iff}
+    The order bound implies kernel inclusion. Under kernel inclusion and
+    for $r>0$, convert the order comparison to $B-r^{-1}A\ge0$.
+    The support-normalized comparison for the difference yields
     \begin{align}
-        A=P_BAP_B=S(KAK)S\le rS^2=rB.
+        B-r^{-1}A\ge 0
+        \quad\Longleftrightarrow\quad r^{-1}\lVert KAK\rVert_\infty\le1.
     \end{align}
+    At $r=0$, the order comparison forces $A=0$. Conversely, kernel
+    inclusion makes $A=B^{1/2}(KAK)B^{1/2}$, so a zero norm forces $A=0$.
     Under inclusion, taking $r=\lVert KAK\rVert_\infty$ attains the least scale.
 \end{proof}
 
@@ -1156,7 +1158,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.PosSemidef.upperOrderScale_eq_norm_or_top,
         Matrix.PosSemidef.isGreatest_lowerScale_inv_norm_or_zero}
     \leanok
-    \uses{def:matrix_upper_order_scale}
+    \uses{def:matrix_upper_order_scale,def:support_inverse_square_root}
     Let $A,B$ be positive semidefinite. The upper scale is
     $\lVert B^{-1/2}_{\mathrm{supp}}AB^{-1/2}_{\mathrm{supp}}\rVert_\infty$
     when $\ker B\subseteq\ker A$, and $+\infty$ otherwise.
@@ -1734,7 +1736,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{SemidefiniteProgram.HermitianMatrix.lowerRatio_eq_inv_norm_supportInvSqrt_or_zero,
         SemidefiniteProgram.HermitianMatrix.lowerRatio_pos_iff_kernel_le}
     \leanok
-    \uses{def:hermitian_psd_cone,lem:salient_cone_ratios}
+    \uses{def:hermitian_psd_cone,lem:salient_cone_ratios,def:support_inverse_square_root}
     Let $A,B$ be positive semidefinite with $B\ne0$, and write
     $U_A(B)=\lVert A^{-1/2}_{\mathrm{supp}}BA^{-1/2}_{\mathrm{supp}}\rVert_\infty$.
     The lower ratio in the Hermitian cone satisfies
@@ -1749,7 +1751,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     In particular the ratio is positive exactly on the first branch.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:hermitian_psd_projective_order,thm:psd_projective_optimal_scales}
+    \uses{lem:hermitian_psd_projective_order,thm:psd_projective_optimal_scales,
+        thm:psd_upper_scale_iff}
     The cone residual $A-tB$ is positive semidefinite exactly when
     $tB\le A$. Thus the lower ratio equals the greatest admissible
     scale. On the containment branch $B\le U_A(B)A$ and $B\ne0$,
@@ -1764,7 +1767,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:extended_projective_distance,lem:hermitian_lower_ratio_support}
     For nonzero positive-semidefinite matrices,
     \begin{align}
-        \overline D(A,B)&=
+        \overline D_C(A,B)&=
         \begin{cases}
             \log\bigl(U_A(B)U_B(A)\bigr), & \ker A=\ker B,\\
             +\infty, & \text{otherwise}.
@@ -1775,9 +1778,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \cite[Equations~(8.76)--(8.77)]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:extended_projective_distance_finite,lem:salient_cone_ratios}
-    The two lower ratios are positive exactly when each kernel is
-    contained in the other. In that case their product is
+    \uses{thm:extended_projective_distance_finite,lem:salient_cone_ratios,
+        lem:hermitian_lower_ratio_support,lem:hermitian_psd_projective_order,thm:psd_upper_scale_iff}
+    The two lower ratios are positive exactly when
+    $\ker A\subseteq\ker B$ and $\ker B\subseteq\ker A$. In that case their product is
     $\bigl(U_A(B)U_B(A)\bigr)^{-1}$, which is at most one.
     Taking the negative logarithm gives the finite formula.
 \end{proof}

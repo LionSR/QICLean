@@ -30,43 +30,39 @@ theorem le_smul_iff_kernel_le_and_norm_supportInvSqrt
       (∀ v : n → ℂ, B *ᵥ v = 0 → A *ᵥ v = 0) ∧
         ‖hB.supportInvSqrt * A * hB.supportInvSqrt‖ ≤ r := by
   let K := hB.supportInvSqrt
-  let P := hB.supportProj
-  have hK : K.IsHermitian := hB.supportInvSqrt_isHermitian
-  have hKAK : 0 ≤ K * A * K := Matrix.nonneg_iff_posSemidef.mpr <| by
-    simpa only [hK.eq] using hA.mul_mul_conjTranspose_same K
-  have hnorm : ‖K * A * K‖ ≤ r ↔ K * A * K ≤ r • (1 : Matrix n n ℂ) := by
-    simpa only [Algebra.algebraMap_eq_smul_one] using
-      CStarAlgebra.norm_le_iff_le_algebraMap _ hr hKAK
-  change A ≤ r • B ↔ (∀ v, B *ᵥ v = 0 → A *ᵥ v = 0) ∧ ‖K * A * K‖ ≤ r
+  have hkernel {s : ℝ} (h : A ≤ s • B) (v : n → ℂ) (hv : B *ᵥ v = 0) : A *ᵥ v = 0 :=
+    hA.mulVec_eq_zero_of_le h v (by rw [Matrix.smul_mulVec, hv, smul_zero])
+  have hpos {s : ℝ} (hs : 0 < s) (hk : ∀ v : n → ℂ, B *ᵥ v = 0 → A *ᵥ v = 0) :
+      A ≤ s • B ↔ ‖K * A * K‖ ≤ s := by
+    calc
+      A ≤ s • B ↔ s⁻¹ • A ≤ B := by
+        simpa only [inv_inv] using
+          (le_inv_smul_iff_of_pos (b₁ := A) (b₂ := B) (inv_pos.mpr hs))
+      _ ↔ s⁻¹ * ‖K * A * K‖ ≤ 1 := by
+        rw [Matrix.le_iff]
+        exact hB.sub_smul_posSemidef_iff hA (inv_pos.mpr hs) hk
+      _ ↔ ‖K * A * K‖ ≤ s := by rw [inv_mul_le_iff₀ hs, mul_one]
+  rcases hr.lt_or_eq with hr | hr
+  · exact ⟨fun h ↦ ⟨hkernel h, (hpos hr (hkernel h)).1 h⟩, fun h ↦ (hpos hr h.1).2 h.2⟩
+  subst r
   constructor
   · intro h
-    refine ⟨fun v hv ↦ hA.mulVec_eq_zero_of_le h v (by rw [Matrix.smul_mulVec, hv, smul_zero]),
-      hnorm.2 ?_⟩
-    have hK₀ := (Matrix.le_iff.mp h).mul_mul_conjTranspose_same K
-    have hK₁ : K * A * K ≤ r • P := Matrix.le_iff.mpr (by
-      simpa only [hK.eq, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul,
-        Matrix.smul_mul, hB.supportInvSqrt_mul_self_mul_supportInvSqrt, K, P,
-        PosSemidef.supportProj] using hK₀)
-    exact hK₁.trans (smul_le_smul_of_nonneg_left
-      (Matrix.le_iff.mpr hB.one_sub_supportProj_posSemidef) hr)
-  · rintro ⟨hker, hbound⟩
+    have hz : A = 0 := le_antisymm (by simpa only [zero_smul] using h) hA.nonneg
+    simp [hz]
+  · rintro ⟨hk, hn⟩
+    have hKA : K * A * K = 0 := norm_eq_zero.mp (le_antisymm hn (norm_nonneg _))
+    have hAB : A ≤ B := by
+      simpa only [one_smul] using (hpos one_pos hk).2 (by rw [hKA, norm_zero]; exact zero_le_one)
     let S := hB.isHermitian.cfc Real.sqrt
-    have hS : S.IsHermitian := hB.cfc_sqrt_isHermitian
-    have hSS : S * S = B := hB.cfc_sqrt_mul_self
-    have hSK : S * K = P := hB.cfc_sqrt_mul_supportInvSqrt
-    have hKS : K * S = P := hB.supportInvSqrt_mul_cfc_sqrt
-    have hAP : A * P = A := hB.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-    have hPA : P * A = A := by
-      simpa only [Matrix.conjTranspose_mul, hB.supportProj_isHermitian.eq,
-        hA.isHermitian.eq, P] using congrArg Matrix.conjTranspose hAP
-    have hrecover : S * (K * A * K) * S = A := by
+    have hSK : S * K = hB.supportProj := hB.cfc_sqrt_mul_supportInvSqrt
+    have hKS : K * S = hB.supportProj := hB.supportInvSqrt_mul_cfc_sqrt
+    have hrec : S * (K * A * K) * S = A := by
       calc
-        S * (K * A * K) * S = (S * K) * A * (K * S) := by simp only [mul_assoc]
-        _ = A := by rw [hSK, hKS, hPA, hAP]
-    have hg := (Matrix.le_iff.mp (hnorm.1 hbound)).mul_mul_conjTranspose_same S
-    exact Matrix.le_iff.mpr (by
-      simpa only [hS.eq, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul,
-        Matrix.smul_mul, Matrix.mul_one, hSS, hrecover] using hg)
+        _ = (S * K) * A * (K * S) := by simp only [mul_assoc]
+        _ = A := by rw [hSK, hKS, hA.supportProj_mul_eq_self_of_le hB hAB,
+          hA.mul_supportProj_eq_self_of_le hB hAB]
+    simp only [hKA, mul_zero, zero_mul] at hrec
+    simp [← hrec]
 
 /-- When the support condition holds, the norm is an attained least real
 nonnegative scale. -/
