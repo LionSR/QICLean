@@ -1940,3 +1940,115 @@ Theorem~\ref{thm:trace_norm_abs}.
     Use $q_c(a)$ and $p_c(a)$ as input endpoints in the signed interval
     estimate. The optimal output width is at most the produced width.
 \end{proof}
+
+\begin{definition}[Principal order ideal]
+    \label{def:projective_principal_order_ideal}
+    \lean{ProperCone.HasOrderInterval}
+    \leanok
+    A real vector $a$ is in the order ideal of $c$ if there exist
+    signed bounds $m,M\in\mathbb R$ with $a-mc,Mc-a\in C$.
+\end{definition}
+
+\begin{lemma}[Oscillation algebra on the order ideal]
+    \label{lem:hopf_order_oscillation_algebra}
+    \lean{ProperCone.HasOrderInterval.add,ProperCone.HasOrderInterval.smul,
+        ProperCone.orderOscillation_nonneg,ProperCone.orderOscillation_add_le,
+        ProperCone.orderOscillation_smul}
+    \leanok
+    \uses{def:projective_principal_order_ideal,def:hopf_order_oscillation}
+    The order ideal is closed under addition and real scaling. For
+    $c\in C\setminus\{0\}$, its oscillation is nonnegative, subadditive,
+    and absolutely homogeneous.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:hopf_order_scales_extremal}
+    Add the lower residuals and the upper residuals of two intervals
+    separately. For a scalar $s\ge0$, multiply both residuals by $s$.
+    For $s<0$, multiply them by $-s$ and interchange the endpoints.
+    Thus
+    \begin{align}
+        \omega_c(a+b)&\le \omega_c(a)+\omega_c(b),&
+        \omega_c(sa)&\le |s|\omega_c(a).
+    \end{align}
+    For $s\ne0$ apply the scaling inequality to $sa$ with multiplier
+    $1/s$ to get the reverse inequality. At $s=0$, nonnegativity and
+    the upper bound give equality.
+\end{proof}
+
+\begin{lemma}[Order intervals from interiority or finite diameter]
+    \label{lem:projective_order_ideal_membership}
+    \lean{ProperCone.hasOrderInterval_of_mem_interior,
+        ProperCone.hasOrderInterval_map_of_projectiveDiameter_ne_top}
+    \leanok
+    \uses{def:projective_principal_order_ideal,def:extended_projective_diameter}
+    If $c\in\operatorname{int}C$, then every ambient vector belongs to
+    its order ideal. For a continuous positive endomorphism of finite
+    projective diameter on a closed salient cone of nonempty interior,
+    if $Tc=c\in C\setminus\{0\}$, every vector in the real range of $T$
+    belongs to the order ideal of $c$, even when $c$ is on the boundary.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{cor:finite_diameter_range_order_bounds}
+    In the interior case, for an arbitrary $a$ choose $t>0$ small enough
+    that $c\pm ta\in C$ and take $m=-1/t$, $M=1/t$. In the finite-diameter
+    case, apply the two-sided range estimate with reference image $Tc=c$.
+\end{proof}
+
+\begin{lemma}[Complex modulus bound on the order ideal]
+    \label{lem:complex_modulus_from_order_oscillation}
+    \lean{ProperCone.sqrt_sq_add_sq_le_diameter_factor_of_eigenpair}
+    \leanok
+    \uses{def:projective_principal_order_ideal,def:extended_projective_diameter}
+    Let $T$ be a continuous positive endomorphism of a closed salient
+    cone of nonempty interior and fix $c\in C\setminus\{0\}$. Let $a,b$
+    lie in the order ideal of $c$, not both multiples of $c$, with
+    $Ta=pa-qb$ and $Tb=qa+pb$. Then $\sqrt{p^2+q^2}\le k(\Delta(T))$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:hopf_order_scales_extremal,lem:hopf_order_oscillation_algebra,
+        cor:hopf_order_oscillation_contraction}
+    Set $d=\sqrt{p^2+q^2}$. The case $d=0$ is immediate. For $d>0$ let
+    $R$ be the supremum of $\omega_c(ra+sb)$ over $r^2+s^2=1$.
+    It is finite by subadditivity and homogeneity, and positive by
+    evaluating $(1,0)$ and $(0,1)$. For each unit pair $(r,s)$ the pair
+    \begin{align}
+        (A,B)&=\left(\frac{pr-qs}{d},\frac{qr+ps}{d}\right)
+    \end{align}
+    is also a unit pair. The eigenvector equations give
+    $T(Aa+Bb)=d(ra+sb)$. Apply oscillation contraction to get
+    $d\,\omega_c(ra+sb)\le k(\Delta(T))R$. Taking the supremum and
+    cancelling the positive $R$ gives the claim.
+\end{proof}
+
+\begin{theorem}[Projective spectral bound with a sufficient scope]
+    \label{thm:corrected_projective_spectral_bound}
+    \lean{ProperCone.norm_le_diameter_factor_of_complex_eigenpair}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $T$ be a continuous positive endomorphism of a closed salient
+    cone $C$ with nonempty interior, and let $Tc=c\in C\setminus\{0\}$.
+    Suppose either $\Delta(T)<\infty$ or $c\in\operatorname{int}C$.
+    If $a+ib$ is a complex eigenvector not in the complex line through
+    $c$, with eigenvalue $\lambda$, then
+    \begin{align}
+        |\lambda| &\le k(\Delta(T)).
+    \end{align}
+    For finite diameter this is the bound in
+    \cite[Theorem~8.20, Equation~(8.91)]{Wolf2012Quantum}, with no
+    interiority requirement on the fixed vector. For infinite diameter
+    the coefficient is one and the fixed vector must be interior for
+    this version of the statement.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projective_order_ideal_membership,lem:hopf_order_oscillation_algebra,
+        lem:complex_modulus_from_order_oscillation}
+    The result is trivial for $\lambda=0$. Write $p=\operatorname{Re}\lambda$,
+    $q=\operatorname{Im}\lambda$, and $w=p^2+q^2>0$. An interior $c$ makes
+    both $a$ and $b$ order bounded. At finite diameter $Ta$ and $Tb$
+    are order bounded, and inversion of the eigenvector equations gives
+    \begin{align}
+        a &= (pTa+qTb)/w,& b &= (-qTa+pTb)/w.
+    \end{align}
+    Thus both components are in the order ideal in either case.
+    The preceding lemma gives $|\lambda|=\sqrt w\le k(\Delta(T))$.
+\end{proof}
