@@ -1115,6 +1115,68 @@ Theorem~\ref{thm:trace_norm_abs}.
     $X\mapsto\langle\psi|X|\psi\rangle\Id$ works for any unit $\psi$.
 \end{proof}
 
+\section{Optimal projective scales for positive matrices}
+
+\begin{definition}[Upper order scale]
+    \label{def:matrix_upper_order_scale}
+    \lean{Matrix.PosSemidef.upperOrderScale}
+    \leanok
+    For matrices $A,B$, take the infimum of the nonnegative real numbers $r$
+    for which $A\le rB$, in the extended nonnegative reals.
+    The infimum is $+\infty$ when no such $r$ exists.
+\end{definition}
+
+\begin{theorem}[Support-normalized order comparison]
+    \label{thm:psd_upper_scale_iff}
+    \lean{Matrix.PosSemidef.le_smul_iff_kernel_le_and_norm_supportInvSqrt,
+        Matrix.PosSemidef.isLeast_upperScale_norm_supportInvSqrt}
+    \leanok
+    Let $A,B$ be positive semidefinite, $r\ge0$, and let $K=B^{-1/2}_{\mathrm{supp}}$.
+    Then $A\le rB$ if and only if $\ker B\subseteq\ker A$ and
+    $\lVert KAK\rVert_\infty\le r$.
+    When $\ker B\subseteq\ker A$, $\lVert KAK\rVert_\infty$ is the least
+    admissible nonnegative scale.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:support_inverse_kernel, lem:support_inverse_square_root_sandwich,
+        thm:support_inverse_square_root_tensor_product}
+    The order bound gives kernel inclusion, and congruence gives
+    $KAK\le rKBK=rP_B\le r\Id$. This is equivalent to the operator norm
+    bound because $KAK\ge0$. Conversely, write $S=B^{1/2}$.
+    Since $SK=KS=P_B$ and kernel inclusion gives $P_BAP_B=A$, congruence
+    of $KAK\le r\Id$ gives
+    \[
+        A=P_BAP_B=S(KAK)S\le rS^2=rB.
+    \]
+    Under inclusion, taking $r=\lVert KAK\rVert_\infty$ attains the least scale.
+\end{proof}
+
+\begin{theorem}[Upper and lower projective scales]
+    \label{thm:psd_projective_optimal_scales}
+    \lean{Matrix.PosSemidef.upperOrderScale_eq_norm_or_top,
+        Matrix.PosSemidef.isGreatest_lowerScale_inv_norm_or_zero}
+    \leanok
+    \uses{def:matrix_upper_order_scale}
+    Let $A,B$ be positive semidefinite. The upper scale is
+    $\lVert B^{-1/2}_{\mathrm{supp}}AB^{-1/2}_{\mathrm{supp}}\rVert_\infty$
+    when $\ker B\subseteq\ker A$, and $+\infty$ otherwise.
+    If $B\ne0$, the largest nonnegative $t$ with $tB\le A$ is
+    $\lVert A^{-1/2}_{\mathrm{supp}}BA^{-1/2}_{\mathrm{supp}}\rVert_\infty^{-1}$
+    when $\ker A\subseteq\ker B$, and zero otherwise. These are
+    \cite[Equations~(8.76)--(8.77)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:psd_upper_scale_iff}
+    The admissible upper scales are either nonempty and contain their
+    least element, or empty if kernel inclusion fails. For $t>0$,
+    \[
+        tB\le A \quad\Longleftrightarrow\quad B\le t^{-1}A.
+    \]
+    The least reverse upper scale is strictly positive when $B\ne0$,
+    so its reciprocal gives the greatest lower scale. Without reverse
+    kernel inclusion no positive $t$ can satisfy the inequality.
+\end{proof}
+
 \section{Projective pinching}
 
 \begin{theorem}[Projective pinching inequality]
