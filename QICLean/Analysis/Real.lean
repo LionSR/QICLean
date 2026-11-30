@@ -30,6 +30,8 @@ import QICLean.Analysis.Real.FiniteExponentialRetainedMass
 import QICLean.Analysis.Real.GammaRatio
 import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 import QICLean.Analysis.Real.HarmonicWeights
+import QICLean.Analysis.Real.HilbertMetricCounterexamples
+import QICLean.Analysis.Real.HilbertMetricUniqueness
 import QICLean.Analysis.Real.HopfOrderOscillation
 import QICLean.Analysis.Real.HopfProjectiveSpectrum
 import QICLean.Analysis.Real.InformationResetScalar

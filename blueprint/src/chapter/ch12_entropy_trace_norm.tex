@@ -1581,8 +1581,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
     If also $\mu\nu>0$, the square-root term equals
     $\sqrt{\|a\|\|b\|}\exp(\log(\mu\nu)/2)$.
-    These are \cite[Chapter~8, Equations~(8.63), (8.68)--(8.69)]{Wolf2012Quantum},
-    with the last expression written directly in terms of the lower ratios.
+    These are~\cite[Chapter~8, Equations~(8.63), (8.68)--(8.69)]{Wolf2012Quantum},
+    with the last expression written directly in terms of the lower ratios;
+    the identification with Hilbert's projective distance in Equation~(8.67)
+    appears in Corollary~\ref{cor:norm_vs_projective_distance}.
 \end{theorem}
 \begin{proof}\leanok
     Put $p=b-\nu a$ and $q=a-\mu b$. Both belong to $C$, and
@@ -1901,6 +1903,39 @@ Theorem~\ref{thm:trace_norm_abs}.
     is finite. If either lower ratio is zero, the distance is $+\infty$.
 \end{proof}
 
+\begin{corollary}[Norms versus Hilbert's projective metric]
+    \label{cor:norm_vs_projective_distance}
+    \lean{ProperCone.norm_sub_le_finiteProjectiveDistance,
+        ProperCone.norm_sub_le_projectiveEDist}
+    \leanok
+    \uses{def:lower_cone_ratio,def:finite_projective_distance,def:extended_projective_distance}
+    Let $C$ be a closed convex cone in a real normed space whose norm is
+    monotone on $C$. For nonzero $a,b\in C$ with $\nu=\inf(b/a)\le 1$ and
+    $\mu=\inf(a/b)\le 1$, if $\mu,\nu>0$ then
+    \begin{align}
+        \|a-b\|\le 3\left(\frac{\|a\|+\|b\|}{2}
+            -\sqrt{\|a\|\|b\|}\,e^{-D_C(a,b)/2}\right).
+    \end{align}
+    Without assuming positivity of $\mu$ and $\nu$, the same estimate holds
+    for the extended projective distance $\overline D_C(a,b)$ with
+    $e^{-\overline D_C(a,b)/2}$ interpreted as $0$ when
+    $\overline D_C(a,b)=+\infty$.
+    This is~\cite[Corollary~8.2, Equation~(8.67)]{Wolf2012Quantum}.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:cone_ratio_norm_bound,thm:extended_projective_distance_finite,
+        lem:monotone_cone_norm_implies_salience,lem:finite_projective_distance_nonnegative}
+    When $\mu,\nu>0$, Theorem~\ref{thm:cone_ratio_norm_bound} gives the bound
+    with exponent $\log(\mu\nu)/2=-D_C(a,b)/2$. For the extended version, if
+    $\overline D_C(a,b)=+\infty$, dropping the nonnegative square-root term in
+    Theorem~\ref{thm:cone_ratio_norm_bound} yields
+    $\|a-b\|\le 3(\|a\|+\|b\|)/2$; if $\overline D_C(a,b)<+\infty$, then both
+    lower ratios are positive and $\overline D_C(a,b)=D_C(a,b)\ge 0$ by
+    Theorem~\ref{thm:extended_projective_distance_finite} and
+    Lemma~\ref{lem:finite_projective_distance_nonnegative}, reducing to the
+    finite case.
+\end{proof}
+
 \begin{definition}[Interior projective diameter and contraction coefficient]
     \label{def:extended_projective_diameter}
     \lean{ProperCone.projectiveDiameter, ProperCone.projectiveContractionFactor}
@@ -1940,32 +1975,73 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Trace distance from Hilbert's projective distance]
     \label{thm:trace_distance_from_extended_projective_distance}
-    \lean{SemidefiniteProgram.HermitianMatrix.traceDistance_le_projectiveContractionFactor,
+    \lean{SemidefiniteProgram.HermitianMatrix.traceDistance_le_reciprocal_sub_upperRatio,
+        SemidefiniteProgram.HermitianMatrix.reciprocal_sub_upperRatio_le_projectiveContractionFactor,
+        SemidefiniteProgram.HermitianMatrix.traceDistance_le_projectiveContractionFactor,
+        SemidefiniteProgram.HermitianMatrix.traceNorm_le_half_projectiveEDist,
         SemidefiniteProgram.HermitianMatrix.ne_zero_of_toMatrix_trace_eq_one}
     \leanok
-    \uses{def:hermitian_psd_cone,def:extended_projective_diameter,def:trace_distance,
+    \uses{def:hermitian_psd_cone,def:lower_cone_ratio,def:dual_order_ratios,
+        def:extended_projective_diameter,def:trace_distance,def:trace_norm,
         def:density_matrices}
     Let $C$ be the positive-semidefinite cone of finite-dimensional
-    Hermitian matrices. For density matrices $A,B$,
+    Hermitian matrices. For density matrices $A,B$ (each nonzero in $C$),
+    with lower scale $\inf(B/A)$ and extended upper scale $\sup(B/A)$,
     \begin{align}
-        \delta(A,B)\le k\bigl(\overline D_C(A,B)\bigr),
+        \delta(A,B)
+        &\le {\bigl(1+\inf(B/A)\bigr)}^{-1}-{\bigl(1+\sup(B/A)\bigr)}^{-1}
+        \le k\bigl(\overline D_C(A,B)\bigr),
+        \label{eq:trace_distance_wolf_870_871}
     \end{align}
-    where $\delta$ is half the trace norm of $A-B$, and $k$ equals
+    where $\delta$ is half the trace norm of $A-B$, the term
+    ${(1+\sup(B/A))}^{-1}$ vanishes when $\sup(B/A)=+\infty$, and $k$ equals
     $\tanh(\overline D_C(A,B)/4)$ at finite distance and $1$ at infinite
-    distance \cite[Equation~(8.70)]{Wolf2012Quantum}.
+    distance. For density matrices in $\MN{D}$,
+    \begin{align}
+        \lVert A-B\rVert_1 \le \frac{\overline D_C(A,B)}{2}.
+        \label{eq:trace_norm_wolf_875}
+    \end{align}
+    These are~\cite[Proposition~8.3, Equations~(8.70)--(8.71) and Equation~(8.75)]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:hermitian_psd_projective_order,thm:extended_projective_distance_finite,
-        thm:trace_distance_sandwich_ratios,lem:salient_cone_ratios,lem:trace_distance_jordan}
-    If the distance is infinite, use $\delta(A,B)\le 1$.
-    Otherwise the trace-one matrices are nonzero and the lower scale
-    $m=\inf(A/B)$ and upper scale $M=1/\inf(B/A)$ are positive and
-    attained. Thus $mB\le A\le MB$ and the trace sandwich estimate gives
+    \uses{lem:hermitian_psd_projective_order,thm:dual_variational_projective_scales,
+        thm:extended_projective_distance_finite,thm:trace_distance_sandwich_ratios,
+        lem:salient_cone_ratios,lem:trace_distance_jordan,
+        lem:positive_part_support_projection,lem:psd_trace_pairing_bounds,
+        lem:birkhoff_scalar_logistic_bound}
+    Trace-one matrices are nonzero. Put $m=\inf(B/A)\ge 0$, so $mA\le B$.
+    For the first inequality in~(\ref{eq:trace_distance_wolf_870_871}),
+    suppose first that $\sup(B/A)<+\infty$. By
+    Theorem~\ref{thm:dual_variational_projective_scales},
+    $\sup(B/A)=M={\inf(A/B)}^{-1}>0$ with $mA\le B\le MA$, and
+    Theorem~\ref{thm:trace_distance_sandwich_ratios} together with symmetry
+    of $\delta$ gives $\delta(A,B)\le {(1+m)}^{-1}-{(1+M)}^{-1}$. If instead
+    $\sup(B/A)=+\infty$, then ${(1+\sup(B/A))}^{-1}=0$, and taking traces in
+    $mA\le B$ yields $m\le 1$. Writing $A-B=(1-m)A-(B-mA)$ and pairing with
+    the positive-part support projection $P$ of $A-B$ gives
     \begin{align}
-        \delta(A,B)\le\frac{\sqrt M-\sqrt m}{\sqrt M+\sqrt m}
-            =\tanh\bigl(\log(M/m)/4\bigr).
+        \delta(A,B)
+        = (1-m)\tr(PA)-\tr\bigl(P(B-mA)\bigr)
+        \le 1-m \le {(1+m)}^{-1},
     \end{align}
-    The logarithm is precisely the finite projective distance.
+    since $(1-m)(1+m)=1-m^2\le 1$.
+
+    For the second inequality in~(\ref{eq:trace_distance_wolf_870_871}), if
+    $\overline D_C(A,B)=+\infty$, then $k(+\infty)=1\ge {(1+m)}^{-1}$ bounds
+    the reciprocal difference. Otherwise both $m=\inf(B/A)$ and $\inf(A/B)$
+    are positive, with $M={\inf(A/B)}^{-1}\ge m$ and
+    $\log(M/m)=D_C(A,B)$. Rewriting
+    ${(1+m)}^{-1}-{(1+M)}^{-1}=M/(1+M)-m/(1+m)$ and applying
+    Lemma~\ref{lem:birkhoff_scalar_logistic_bound} at $x=1$ gives the upper
+    bound $(\sqrt M-\sqrt m)/(\sqrt M+\sqrt m)=\tanh(D_C(A,B)/4)$.
+
+    Chaining the two bounds of~(\ref{eq:trace_distance_wolf_870_871}) gives
+    $\delta(A,B)\le k(\overline D_C(A,B))$. For~(\ref{eq:trace_norm_wolf_875}),
+    infinite distance is immediate. At finite distance
+    $d=\overline D_C(A,B)\ge 0$, differentiating
+    $t\mapsto t(e^t+e^{-t})-(e^t-e^{-t})$ on $[0,\infty)$ gives
+    $\tanh(x)\le x$ for $x\ge 0$, whence
+    $\lVert A-B\rVert_1=2\delta(A,B)\le 2\tanh(d/4)\le d/2$.
 \end{proof}
 
 \begin{lemma}[Closure of finite extended projective bounds at nonzero pairs]
@@ -2895,4 +2971,245 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
     Thus both components are in the order ideal in either case.
     The preceding lemma gives $|\lambda|=\sqrt w\le k(\Delta(T))$.
+\end{proof}
+
+\section{Uniqueness of Hilbert's projective metric}
+
+\begin{definition}[Interior projective metric]
+    \label{def:interior_projective_metric}
+    \lean{ProperCone.InteriorProjectiveMetric,
+        ProperCone.InteriorProjectiveMetric.edist_self,
+        ProperCone.InteriorProjectiveMetric.edist_pos_smul_pos_smul}
+    \leanok
+    Let $C$ be a closed convex cone in a real normed space $E$. An
+    \emph{interior projective metric} on $C$ is an extended-real function
+    $D'\colon E\times E\to[0,\infty]$ that on $C^\circ=\operatorname{int}C$
+    is symmetric, satisfies the triangle inequality
+    $D'(x,z)\le D'(x,y)+D'(y,z)$ for all $x,y,z\in C^\circ$, and obeys
+    \begin{align}
+        D'(x,y)=0 \quad\Longleftrightarrow\quad \exists t>0,\; x=ty
+    \end{align}
+    for all $x,y\in C^\circ$. In particular $D'(x,x)=0$ on $C^\circ$, and
+    since positive scaling preserves $C^\circ$, the triangle inequality yields
+    $D'(ax,by)=D'(x,y)$ for all $x,y\in C^\circ$ and $a,b>0$.
+    This is the interior restriction of the projective-metric notion preceding~\cite[Theorem~8.19]{Wolf2012Quantum}.
+\end{definition}
+
+\begin{lemma}[Surjectivity of Hilbert's projective distance on the interior]
+    \label{lem:hilbert_metric_interior_surjective}
+    \lean{ProperCone.eq_zero_of_zero_mem_interior,
+        ProperCone.exists_mem_interior_finiteProjectiveDistance_eq}
+    \leanok
+    \uses{def:extended_projective_distance}
+    Let $C$ be a closed salient cone in a real normed space $E$. If
+    $0\in C^\circ$, then $E=\{0\}$. Whenever $C^\circ$ contains two
+    non-proportional vectors $x_0,y_0\in C^\circ$, every $d\ge 0$ is attained
+    as $\overline D_C(u,v)=d$ for some $u,v\in C^\circ$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,thm:birkhoff_relaxed_interior_residuals,
+        lem:projective_segment_ratios,thm:extended_projective_distance_finite,
+        thm:extended_projective_distance_geometry}
+    If $0\in C^\circ$, then some open ball around $0$ lies in $C$, so any
+    nonzero $v\in E$ has $\pm tv\in C$ for small $t>0$, contradicting salience.
+    For $d=0$ take $u=v=y_0$. For $d>0$, put $m=\inf(x_0/y_0)>0$ and
+    $b=x_0-my_0\in C$. Non-proportionality gives $b\ne 0$; optimality of $m$
+    gives $\inf(b/y_0)=0$, while interiority of $y_0$ gives
+    $n=\inf(y_0/b)>0$. Setting $\varepsilon={\bigl(n(e^d-1)\bigr)}^{-1}>0$ and
+    $u=b+\varepsilon y_0\in C^\circ$, Lemma~\ref{lem:projective_segment_ratios}
+    gives $\inf(u/y_0)=\varepsilon$ and $\inf(y_0/u)=n/(1+\varepsilon n)$,
+    whose product is $e^{-d}$; hence $\overline D_C(u,y_0)=d$.
+\end{proof}
+
+\begin{theorem}[Uniqueness of Hilbert's projective metric]
+    \label{thm:hilbert_metric_uniqueness}
+    \lean{ProperCone.exists_continuous_strictMono_edist_eq_projectiveEDist,
+        ProperCone.projectiveEDist_map_le_of_edist_map_le,
+        ProperCone.projectiveEDist_contractionCoeff_le}
+    \leanok
+    \uses{def:interior_projective_metric,def:extended_projective_distance}
+    Let $C$ be a closed salient cone in a finite-dimensional real normed space
+    $E$, and let $D'$ be an interior projective metric on $C$. Assume that
+    every strictly positive linear map $T\colon E\to E$ sending
+    $C\setminus\{0\}$ into $C^\circ$ is a uniform strict contraction for $D'$
+    on $C^\circ$: there exists $k<1$ such that $D'(Tx,Ty)\le k\,D'(x,y)$ for
+    all $x,y\in C^\circ$ and $D'(Tx,Ty)<D'(x,y)$ whenever $D'(x,y)\ne 0$.
+    Then:
+    \begin{enumerate}
+        \item There exists a continuous, strictly increasing, subadditive
+        function $f\colon\mathbb R\to\mathbb R$ with $f(0)=0$ such that
+        \begin{align}
+            D'(x,y)=f\bigl(\overline D_C(x,y)\bigr)
+            \label{eq:hilbert_uniqueness_rep}
+        \end{align}
+        for all $x,y\in C^\circ$.
+        \item For every strictly positive linear map $T$ sending
+        $C\setminus\{0\}$ into $C^\circ$, every constant $L\in[0,\infty]$
+        satisfying $D'(Tx,Ty)\le L\,D'(x,y)$ for all $x,y\in C^\circ$ also
+        satisfies $\overline D_C(Tx,Ty)\le L\,\overline D_C(x,y)$ for all
+        $x,y\in C^\circ$. In particular,
+        \begin{align}
+            \sup_{\substack{x,y\in C^\circ\\\overline D_C(x,y)\ne 0}}
+                \frac{\overline D_C(Tx,Ty)}{\overline D_C(x,y)}
+            \le
+            \sup_{\substack{x,y\in C^\circ\\D'(x,y)\ne 0}}
+                \frac{D'(Tx,Ty)}{D'(x,y)}.
+            \label{eq:hilbert_uniqueness_contraction_coeff}
+        \end{align}
+    \end{enumerate}
+    This formalizes~\cite[Theorem~8.19, Equation~(8.90)]{Wolf2012Quantum} on
+    the interior domain $C^\circ\times C^\circ$ under the uniform strict
+    contraction hypothesis, following~\cite[Section~4]{KohlbergPratt1982Hilbert};
+    see~\cite{gap:wolf_thm819_uniqueness_boundary_and_contraction_gap}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hilbert_metric_interior_surjective,thm:strict_shorter_projective_pair,
+        lem:strict_dual_functional_compact_cone,thm:projective_segment_subdivision,
+        thm:extended_projective_distance_geometry,thm:extended_projective_distance_finite,
+        thm:extended_projective_distance_map_le,thm:birkhoff_relaxed_interior_residuals,
+        lem:salient_cone_ratios}
+    If every pair in $C^\circ$ is proportional, both distances vanish on
+    $C^\circ\times C^\circ$ and $f(t)=t$ satisfies~(\ref{eq:hilbert_uniqueness_rep}).
+    Otherwise fix non-proportional $x_0,y_0\in C^\circ$. Whenever
+    $u,v,x,y\in C^\circ$ satisfy $\overline D_C(u,v)<\overline D_C(x,y)$,
+    Theorem~\ref{thm:strict_shorter_projective_pair} gives a strictly positive
+    linear map $T$ sending $x$ to a positive multiple of $u$ and $y$ to $v$;
+    projective invariance and strict contractivity give $D'(u,v)<D'(x,y)$.
+    Together with Lemma~\ref{lem:hilbert_metric_interior_surjective}, this
+    forces $D'$ to be finite on $C^\circ\times C^\circ$.
+
+    Define $f^+(t)=\inf\{D'(u,v):u,v\in C^\circ,\,\overline D_C(u,v)>t\}$ for
+    $t\ge 0$ and $f^-(t)=\sup\{D'(u,v):u,v\in C^\circ,\,\overline D_C(u,v)<t\}$
+    for $t>0$. Lemma~\ref{lem:strict_dual_functional_compact_cone} yields a
+    continuous functional $h>0$ on $C\setminus\{0\}$, and the map
+    $T(z)=z+h(z)x_0$ is injective and strictly positive, with contraction
+    factor $k<1$. If $f^+(0)>0$, choosing $(a,b)$ with $0<\overline D_C(a,b)$
+    and $D'(a,b)<f^+(0)/k$ gives
+    $f^+(0)\le D'(Ta,Tb)\le k\,D'(a,b)<f^+(0)$, a contradiction; hence
+    $f^+(0)=0$. For each $t>0$ and $\varepsilon>0$, take $(w_1,w_2)$ with
+    $0<\overline D_C(w_1,w_2)$ and $D'(w_1,w_2)<\varepsilon$, set
+    $\delta=\min\bigl(t/2,\overline D_C(w_1,w_2)/2\bigr)$, choose $(u,v)$ at
+    distance $t+\delta/2$ by Lemma~\ref{lem:hilbert_metric_interior_surjective},
+    and subdivide via Theorem~\ref{thm:projective_segment_subdivision} to find
+    $z\in C^\circ$ with $\overline D_C(z,v)=\delta$ and
+    $\overline D_C(u,z)=t-\delta/2$. The triangle inequality yields
+    $f^+(t)\le D'(u,v)\le D'(u,z)+D'(z,v)\le f^-(t)+\varepsilon$, so
+    $f^+(t)=f^-(t)$ and $D'(u,v)=f^+(t)$ whenever $\overline D_C(u,v)=t>0$.
+    Setting $f(t)=f^+(t)$ for $t>0$ and $f(t)=t$ for $t\le 0$ gives
+    (\ref{eq:hilbert_uniqueness_rep}). Strict monotonicity follows from the
+    strict order comparison, subadditivity on $[0,\infty)$ follows from
+    Theorem~\ref{thm:projective_segment_subdivision} and the triangle
+    inequality for $D'$, and continuity follows from $f^+(0)=0$ together with
+    $|f(x)-f(y)|\le f(|x-y|)$ for $x,y\ge 0$.
+
+    For the Lipschitz transfer, take $a,b\in C^\circ$ with
+    $d=\overline D_C(a,b)>0$ and put $d_T=\overline D_C(Ta,Tb)$,
+    $\alpha=d_T/d\in(0,1]$. For every integer $n\ge 1$, iterating
+    Theorem~\ref{thm:projective_segment_subdivision} decomposes $(a,b)$ into
+    $n$ interior steps of distance $d/n$; by the triangle inequality, some step
+    $(u_n,v_n)$ satisfies $\overline D_C(Tu_n,Tv_n)\ge d_T/n=\alpha d/n$. By
+    (\ref{eq:hilbert_uniqueness_rep}) and monotonicity of $f$,
+    \begin{align}
+        f(\alpha d/n)\le L\,f(d/n)
+        \label{eq:hilbert_uniqueness_step_ratio}
+    \end{align}
+    for all $n\ge 1$. If $L<\alpha$, pick $M>L/(1-L/\alpha)$ and define
+    $n_0=M$, $n_{k+1}=\lceil n_k/\alpha\rceil$; iterating
+    (\ref{eq:hilbert_uniqueness_step_ratio}) and applying subadditivity of $f$
+    yields $1\le r^k+L^k$ with $r=L(\alpha^{-1}+M^{-1})<1$, contradicting
+    $r^k+L^k\to 0$. Thus $\alpha\le L$, proving
+    $\overline D_C(Ta,Tb)\le L\,\overline D_C(a,b)$. Taking $L$ to be the
+    right-hand supremum in~(\ref{eq:hilbert_uniqueness_contraction_coeff})
+    establishes~(\ref{eq:hilbert_uniqueness_contraction_coeff}).
+\end{proof}
+
+\begin{lemma}[Finite projective diameter of strictly positive maps]
+    \label{lem:strictly_positive_finite_diameter}
+    \lean{ProperCone.projectiveDiameter_lt_top_of_strictlyPositive}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $C$ be a closed salient cone in a finite-dimensional real normed space
+    $E$ with a nonzero interior point $u_0\in C^\circ$. Every linear map
+    $T\colon E\to E$ mapping $C\setminus\{0\}$ into $C^\circ$ has finite
+    interior projective diameter $\Delta(T)<+\infty$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:hilbert_metric_interior_surjective,lem:salient_cone_ratios,
+        thm:birkhoff_relaxed_interior_residuals,
+        thm:finite_projective_distance_le_sandwich,
+        thm:extended_projective_distance_finite}
+    The unit section $S=\{x\in C:\lVert x\rVert=1\}$ is compact in finite
+    dimensions. For each $x\in S$, $Tx\in C^\circ$ admits $0<m_x\le M_x$ with
+    $Tx-m_x\,Tu_0,M_x\,Tu_0-Tx\in C^\circ$; by continuity of $T$, these open
+    neighborhoods cover $S$, and a finite subcover supplies uniform constants
+    $0<m_0\le M_0$ with
+    \begin{align}
+        m_0\lVert z\rVert Tu_0 \le_C Tz \le_C M_0\lVert z\rVert Tu_0
+    \end{align}
+    for all $z\in C\setminus\{0\}$. Comparing any two interior images $Tx,Ty$
+    through $Tu_0$ yields $\overline D_C(Tx,Ty)\le 2\log(M_0/m_0)$, so
+    $\Delta(T)\le 2\log(M_0/m_0)<+\infty$.
+\end{proof}
+
+\begin{proposition}[Obstructions to boundary and pointwise readings of uniqueness]
+    \label{prop:hilbert_metric_uniqueness_counterexamples}
+    \lean{ProperCone.pointwise_strictContraction_not_continuous_at_zero,
+        ProperCone.boundary_uniformContraction_not_function_of_projectiveEDist}
+    \leanok
+    \uses{def:interior_projective_metric,def:extended_projective_distance}
+    Both scope restrictions in Theorem~\ref{thm:hilbert_metric_uniqueness} are
+    necessary~\cite{gap:wolf_thm819_uniqueness_boundary_and_contraction_gap}:
+    \begin{enumerate}
+        \item On any closed salient cone $C$ in a finite-dimensional real
+        normed space whose interior contains two non-proportional vectors,
+        there exists an interior projective metric $D'$ such that every
+        strictly positive linear map $T$ sending $C\setminus\{0\}$ into
+        $C^\circ$ satisfies $D'(Tx,Ty)<D'(x,y)$ whenever $D'(x,y)\ne 0$, yet no
+        real function $f$ continuous at $0$ satisfies
+        $D'(x,y)=f(\overline D_C(x,y))$ on $C^\circ\times C^\circ$.
+        \item On the nonnegative orthant $C=\mathbb R_+^3$, there exists an
+        extended-real projective metric $D'$ on $C\setminus\{0\}$ for which
+        every strictly positive linear map $T$ sending $C\setminus\{0\}$ into
+        $C^\circ$ admits $k<1$ with $D'(Tx,Ty)\le k\,D'(x,y)$ for all
+        $x,y\in C\setminus\{0\}$, yet no function
+        $f\colon[0,\infty]\to[0,\infty]$ satisfies
+        $D'(x,y)=f(\overline D_C(x,y))$ on
+        $(C\setminus\{0\})\times(C\setminus\{0\})$.
+    \end{enumerate}
+\end{proposition}
+\begin{proof}\leanok
+    \uses{lem:hilbert_metric_interior_surjective,
+        lem:strictly_positive_finite_diameter,
+        thm:extended_projective_distance_geometry,
+        thm:extended_projective_distance_finite,
+        thm:birkhoff_extended_interior_diameter,
+        thm:birkhoff_contraction_finite_distance_boundary,
+        thm:projective_diameter_bounds_boundary_images,
+        lem:salient_cone_ratios}
+    For the first claim, set $D'(x,y)=0$ when $\overline D_C(x,y)=0$ and
+    $D'(x,y)=1+\overline D_C(x,y)$ otherwise. By
+    Lemma~\ref{lem:strictly_positive_finite_diameter}, every strictly positive
+    linear map $T$ has finite interior diameter $\Delta(T)<\infty$, so
+    Theorem~\ref{thm:birkhoff_extended_interior_diameter} gives
+    $\overline D_C(Tx,Ty)\le\tanh(\Delta(T)/4)\overline D_C(x,y)<\overline D_C(x,y)$
+    for non-proportional $x,y\in C^\circ$, hence $D'(Tx,Ty)<D'(x,y)$. Any
+    representation $D'=f(\overline D_C)$ on $C^\circ\times C^\circ$ forces
+    $f(0)=0$, while Lemma~\ref{lem:hilbert_metric_interior_surjective} forces
+    $f(t)=1+t$ for all $t>0$, violating continuity at $0$.
+
+    For the second claim on $C=\mathbb R_+^3$, set $D'(x,y)=\overline D_C(x,y)$
+    for $x,y\in C^\circ$, $D'(x,y)=2\overline D_C(x,y)$ for
+    $x,y\in\partial C\setminus\{0\}$, and $D'(x,y)=+\infty$ for mixed pairs.
+    Any finite right-hand side in the triangle inequality forces all three
+    points into the same stratum, so $D'$ inherits the triangle inequality from
+    $\overline D_C$. By Lemma~\ref{lem:strictly_positive_finite_diameter},
+    every strictly positive map $T$ has $\Delta(T)<\infty$, so
+    $k=k(\Delta(T))<1$ obeys
+    $D'(Tx,Ty)=\overline D_C(Tx,Ty)\le k\,\overline D_C(x,y)\le k\,D'(x,y)$
+    on $(C\setminus\{0\})\times(C\setminus\{0\})$ by
+    Theorem~\ref{thm:birkhoff_contraction_finite_distance_boundary} at finite
+    distance and Theorem~\ref{thm:projective_diameter_bounds_boundary_images}
+    when $k=0$. The interior pair $(1,1,1),(1,2,1)$ and the boundary pair
+    $(1,1,0),(1,2,0)$ both have Hilbert distance $\log 2$, while $D'$ equals
+    $\log 2$ and $2\log 2$ respectively, ruling out $D'=f(\overline D_C)$.
 \end{proof}

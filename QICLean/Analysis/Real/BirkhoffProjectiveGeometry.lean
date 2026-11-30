@@ -223,4 +223,42 @@ theorem projectiveEDist_map_le
 
 end PositiveMap
 
+section NormComparison
+
+/-- Wolf Corollary 8.2, Eq. (8.67), in finite projective distance: for nonzero
+cone vectors with both lower ratios in `(0, 1]` and a cone-monotone norm,
+`‖a - b‖ ≤ 3 * ((‖a‖ + ‖b‖) / 2 - √(‖a‖ * ‖b‖) * exp(-D(a, b) / 2))`. -/
+theorem norm_sub_le_finiteProjectiveDistance (hm : C.NormMonotone)
+    {a b : E} (ha : a ∈ C) (hb : b ∈ C) (ha0 : a ≠ 0) (hb0 : b ≠ 0)
+    (hν : C.lowerRatio b a ≤ 1) (hμ : C.lowerRatio a b ≤ 1)
+    (hνpos : 0 < C.lowerRatio b a) (hμpos : 0 < C.lowerRatio a b) :
+    ‖a - b‖ ≤ 3 * ((‖a‖ + ‖b‖) / 2 - Real.sqrt (‖a‖ * ‖b‖) *
+      Real.exp (-C.finiteProjectiveDistance a b / 2)) := by
+  have h := norm_sub_le_lowerRatio_log hm ha hb ha0 hb0 hν hμ hνpos hμpos
+  simpa only [finiteProjectiveDistance, neg_neg, mul_comm (C.lowerRatio a b)] using h
+
+/-- Wolf Corollary 8.2, Eq. (8.67), in extended projective distance: for any
+nonzero cone vectors with `inf(b/a) ≤ 1` and `inf(a/b) ≤ 1` under a
+cone-monotone norm, the bound holds unconditionally, with `exp(-∞ / 2) = 0` at
+infinite distance. -/
+theorem norm_sub_le_projectiveEDist (hm : C.NormMonotone)
+    {a b : E} (ha : a ∈ C) (hb : b ∈ C) (ha0 : a ≠ 0) (hb0 : b ≠ 0)
+    (hν : C.lowerRatio b a ≤ 1) (hμ : C.lowerRatio a b ≤ 1) :
+    ‖a - b‖ ≤ 3 * ((‖a‖ + ‖b‖) / 2 - Real.sqrt (‖a‖ * ‖b‖) *
+      if C.projectiveEDist a b = ⊤ then 0
+      else Real.exp (-(C.projectiveEDist a b).toReal / 2)) := by
+  by_cases hTop : C.projectiveEDist a b = ⊤
+  · rw [ite_eq_left hTop, mul_zero, sub_zero]
+    have hsqrt := norm_sub_le_lowerRatio_sqrt hm ha hb ha0 hb0 hν hμ
+    have hnonneg : 0 ≤ Real.sqrt (C.lowerRatio b a * ‖a‖ * (C.lowerRatio a b * ‖b‖)) :=
+      Real.sqrt_nonneg _
+    linarith
+  · rw [ite_eq_right hTop]
+    obtain ⟨hμpos, hνpos⟩ := (projectiveEDist_ne_top_iff ha0 hb0).1 hTop
+    have hnn := finiteProjectiveDistance_nonneg_of_salient hm.salient ha hb ha0 hb0 hμpos hνpos
+    rw [projectiveEDist_eq_ofReal ha0 hb0 hμpos hνpos, ENNReal.toReal_ofReal hnn]
+    exact norm_sub_le_finiteProjectiveDistance hm ha hb ha0 hb0 hν hμ hνpos hμpos
+
+end NormComparison
+
 end ProperCone
