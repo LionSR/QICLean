@@ -114,7 +114,8 @@ theorem hasDerivAt_overlap (P Q : α → ℝ) (s : ℝ) :
 theorem continuous_overlap (P Q : α → ℝ) : Continuous (overlap P Q) :=
   continuous_iff_continuousAt.mpr fun s ↦ (hasDerivAt_overlap P Q s).continuousAt
 
-private theorem sum_prod_eq_one {R : α → ℝ} (hR1 : ∑ x : α, R x = 1) (N : ℕ) :
+/-- Product weights of a normalized distribution sum to `1` over `Fin N → α`. -/
+theorem sum_prod_eq_one {R : α → ℝ} (hR1 : ∑ x : α, R x = 1) (N : ℕ) :
     ∑ ω : Fin N → α, ∏ t : Fin N, R (ω t) = 1 := by
   rw [← Fintype.prod_sum (fun _ : Fin N ↦ R)]
   simp [hR1]
@@ -210,7 +211,8 @@ private theorem sum_prod_mul_sq_sum {R : α → ℝ} (hR1 : ∑ x : α, R x = 1)
   simp_rw [hinner]
   simp
 
-private theorem chebyshev_tail_le {R : α → ℝ}
+/-- **Chebyshev lower-tail bound for i.i.d. sums on a finite alphabet.** -/
+theorem chebyshev_tail_le {R : α → ℝ}
     (hR0 : ∀ x, 0 ≤ R x) (hR1 : ∑ x : α, R x = 1) (f : α → ℝ)
     {μ ε : ℝ} (hμ : μ ≤ ∑ x : α, R x * f x) (hε : 0 < ε) {N : ℕ} (hN : 0 < N) :
     ∑ ω ∈ Finset.univ.filter (fun ω : Fin N → α ↦ ∑ t : Fin N, f (ω t) < (N : ℝ) * (μ - ε)),

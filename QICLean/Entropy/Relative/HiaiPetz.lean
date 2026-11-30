@@ -118,7 +118,8 @@ private lemma spectralProj_isHermitian {A : Matrix m m ℂ} (hA : A.IsHermitian)
   rw [star_eq_conjTranspose, conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose,
     hd.eq, Matrix.mul_assoc]
 
-private lemma spectralProj_mul_spectralProj {A : Matrix m m ℂ} (hA : A.IsHermitian) (μ ν : ℝ) :
+private lemma spectralProj_mul_spectralProj {A : Matrix m m ℂ}
+    (hA : A.IsHermitian) (μ ν : ℝ) :
     spectralProj A μ * spectralProj A ν = if μ = ν then spectralProj A μ else 0 := by
   unfold spectralProj
   rw [← cfc_mul _ _ A (A.finite_real_spectrum.continuousOn _)
@@ -133,7 +134,8 @@ private lemma spectralProj_mul_spectralProj {A : Matrix m m ℂ} (hA : A.IsHermi
         by_cases hi : hA.eigenvalues i = μ <;> simp [hi, h],
       cfc_const_zero ℝ A]
 
-private lemma cfc_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ → ℝ) (A : Matrix m m ℂ) :
+private lemma cfc_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ → ℝ)
+    (A : Matrix m m ℂ) :
     ∑ i ∈ s, cfc (f i) A = cfc (fun x ↦ ∑ i ∈ s, f i x) A := by
   classical
   induction s using Finset.induction_on with
@@ -259,7 +261,9 @@ theorem spectralPinch_commute_self {A : Matrix m m ℂ} (hA : A.IsHermitian)
       (spectralPinch_commute_spectralProj hA X μ hμ).smul_right μ
   rwa [← hA_sum] at hcomm
 
-private lemma spectralPinch_trace_fixed {A : Matrix m m ℂ} (hA : A.IsHermitian)
+/-- Trace pairing invariance under spectral pinching: if `spectralPinch hA Y = Y`,
+then `tr(X Y) = tr(T_A(X) Y)`. -/
+theorem spectralPinch_trace_fixed {A : Matrix m m ℂ} (hA : A.IsHermitian)
     (X Y : Matrix m m ℂ) (hY : spectralPinch hA Y = Y) :
     (X * Y).trace = (spectralPinch hA X * Y).trace := by
   have h1 : ∀ M N : Matrix m m ℂ,
@@ -277,7 +281,9 @@ private lemma spectralPinch_trace_fixed {A : Matrix m m ℂ} (hA : A.IsHermitian
   calc (X * Y).trace = (X * spectralPinch hA Y).trace := by rw [hY]
     _ = (spectralPinch hA X * Y).trace := h1 X Y
 
-private lemma spectralPinch_fixed_of_commute {A : Matrix m m ℂ} (hA : A.IsHermitian)
+/-- Any matrix commuting with every spectral projection of `A` is fixed by
+`spectralPinch hA`. -/
+theorem spectralPinch_fixed_of_commute {A : Matrix m m ℂ} (hA : A.IsHermitian)
     (Y : Matrix m m ℂ) (hY : ∀ μ ∈ distinctEigenvalues hA, Commute Y (spectralProj A μ)) :
     spectralPinch hA Y = Y := by
   simp only [spectralPinch, LinearMap.coe_mk, AddHom.coe_mk]
@@ -300,7 +306,8 @@ theorem spectralPinch_pinching_le {A : Matrix m m ℂ} (hA : A.IsHermitian)
     have hne : ρ.trace ≠ 0 := by
       intro h0
       have hsqrt := hρ.cfc_sqrt_mul_self
-      have hsq0 : ((hρ.isHermitian.cfc Real.sqrt)ᴴ * hρ.isHermitian.cfc Real.sqrt).trace = 0 := by
+      have hsq0 :
+          ((hρ.isHermitian.cfc Real.sqrt)ᴴ * hρ.isHermitian.cfc Real.sqrt).trace = 0 := by
         rw [hρ.cfc_sqrt_isHermitian.eq, hsqrt, h0]
       have hR0 := Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp hsq0
       exact hρ0 (by rw [← hsqrt, hR0, Matrix.zero_mul])
@@ -356,7 +363,8 @@ theorem spectralPinch_pinching_le {A : Matrix m m ℂ} (hA : A.IsHermitian)
   have hdiff_sub : (((distinctEigenvalues hA).card : ℝ) • spectralPinch hA ρ - ρ).submatrix
       e.symm e.symm =
       ρ.trace.re • (((distinctEigenvalues hA).card : ℂ) •
-        (((ρ.trace.re)⁻¹ : ℝ) • (spectralPinch hA ρ).submatrix e.symm e.symm) - ρ₁) := by
+        (((ρ.trace.re)⁻¹ : ℝ) •
+          (spectralPinch hA ρ).submatrix e.symm e.symm) - ρ₁) := by
     rw [smul_sub, ← Complex.coe_smul, smul_comm (ρ.trace.re : ℝ),
       smul_smul, mul_inv_cancel₀ htr_pos.ne', one_smul]
     simp only [ρ₁, smul_smul, mul_inv_cancel₀ htr_pos.ne', one_smul]
@@ -375,7 +383,8 @@ The number of distinct eigenvalues of `σ^{⊗n}` on a `d`-dimensional space is 
 most `(n + 1)^d`.
 
 Wolf, proof of Theorem "Hiai–Petz", `ch08_distance_measures.tex`, line 620. -/
-theorem card_distinctEigenvalues_piKronecker_le {σ : Matrix m m ℂ} (hσ : σ.PosSemidef) (n : ℕ) :
+theorem card_distinctEigenvalues_piKronecker_le {σ : Matrix m m ℂ}
+    (hσ : σ.PosSemidef) (n : ℕ) :
     (distinctEigenvalues (piKronecker_posSemidef (fun _ : Fin n ↦ σ)
       (fun _ ↦ hσ)).isHermitian).card ≤ (n + 1) ^ Fintype.card m := by
   let σn := piKronecker (fun _ : Fin n ↦ σ)
@@ -464,7 +473,8 @@ theorem card_distinctEigenvalues_piKronecker_le {σ : Matrix m m ℂ} (hσ : σ.
     obtain ⟨ω, hω⟩ : ∃ ω, w ω ≠ 0 := Function.ne_iff.mp hw_ne
     have heig_v : σn *ᵥ v = (hσn_h.eigenvalues ω₀ : ℂ) • v := by
       simpa [v, Complex.real_smul] using hσn_h.mulVec_eigenvectorBasis ω₀
-    have hdw : diagonal (fun x ↦ (Λ x : ℂ)) *ᵥ w = (hσn_h.eigenvalues ω₀ : ℂ) • w := by
+    have hdw :
+        diagonal (fun x ↦ (Λ x : ℂ)) *ᵥ w = (hσn_h.eigenvalues ω₀ : ℂ) • w := by
       calc diagonal (fun x ↦ (Λ x : ℂ)) *ᵥ w
           = (Unᴴ * Un * diagonal (fun x ↦ (Λ x : ℂ)) * Unᴴ) *ᵥ v := by
             rw [hUn_l, Matrix.one_mul, ← mulVec_mulVec]
@@ -479,7 +489,8 @@ theorem card_distinctEigenvalues_piKronecker_le {σ : Matrix m m ℂ} (hσ : σ.
   let count : (Fin n → m) → (m → Fin (n + 1)) := fun ω j ↦
     ⟨(Finset.univ.filter fun t : Fin n ↦ ω t = j).card,
       Nat.lt_succ_of_le ((Finset.card_filter_le _ _).trans (by simp))⟩
-  let val : (m → Fin (n + 1)) → ℝ := fun c ↦ ∏ j : m, hσ.isHermitian.eigenvalues j ^ (c j : ℕ)
+  let val : (m → Fin (n + 1)) → ℝ :=
+    fun c ↦ ∏ j : m, hσ.isHermitian.eigenvalues j ^ (c j : ℕ)
   have hfactor : ∀ ω : Fin n → m, Λ ω = val (count ω) := fun ω ↦ by
     simp only [Λ, val, count]
     rw [← Finset.prod_fiberwise_of_maps_to (t := Finset.univ) (g := ω)
@@ -530,7 +541,8 @@ private lemma tendsto_re_trace_mul_log_add_smul_one {X : Matrix m m ℂ} (hX : X
       (X * CFC.log (X + ε • (1 : Matrix m m ℂ))).trace.re =
         ∑ i : m, ev i * Real.log (ev i + ε) := by
     intro ε
-    have hdiag_const : diagonal (fun _ : m ↦ (ε : ℂ)) = (ε : ℂ) • (1 : Matrix m m ℂ) := by
+    have hdiag_const :
+        diagonal (fun _ : m ↦ (ε : ℂ)) = (ε : ℂ) • (1 : Matrix m m ℂ) := by
       ext i j; simp [diagonal_apply, Matrix.one_apply]
     have hXε : X + ε • (1 : Matrix m m ℂ) =
         U * diagonal (fun i ↦ ((ev i + ε : ℝ) : ℂ)) * Uᴴ := by
@@ -611,7 +623,8 @@ theorem quantumRelativeEntropy_le_spectralPinch_add_log [Nonempty m]
     have hpd_R : (T ρ + ε • (1 : Matrix m m ℂ)).PosDef := by
       have h := (PosDef.one.smul hε).add_posSemidef hTρ_psd
       rwa [add_comm] at h
-    have hle : ρ + ε • (1 : Matrix m m ℂ) ≤ (k : ℝ) • (T ρ + ε • (1 : Matrix m m ℂ)) := by
+    have hle : ρ + ε • (1 : Matrix m m ℂ) ≤
+        (k : ℝ) • (T ρ + ε • (1 : Matrix m m ℂ)) := by
       rw [smul_add, Matrix.le_iff]
       have hdiff : (k : ℝ) • T ρ + (k : ℝ) • (ε • (1 : Matrix m m ℂ)) -
           (ρ + ε • (1 : Matrix m m ℂ)) =
@@ -630,25 +643,29 @@ theorem quantumRelativeEntropy_le_spectralPinch_add_log [Nonempty m]
       have hfact : (k : ℝ) • (T ρ + ε • (1 : Matrix m m ℂ)) =
           (T ρ + ε • (1 : Matrix m m ℂ)) * ((k : ℝ) • (1 : Matrix m m ℂ)) := by
         rw [Matrix.mul_smul, Matrix.mul_one]
-      have hcomm : Commute (T ρ + ε • (1 : Matrix m m ℂ)) ((k : ℝ) • (1 : Matrix m m ℂ)) :=
+      have hcomm :
+          Commute (T ρ + ε • (1 : Matrix m m ℂ)) ((k : ℝ) • (1 : Matrix m m ℂ)) :=
         (Commute.one_right _).smul_right _
       have hk_pd : ((k : ℝ) • (1 : Matrix m m ℂ)).PosDef :=
         PosDef.one.smul (by positivity)
       rw [hfact, PosDef.cfc_log_mul hpd_R hk_pd hcomm]
       congr 1
-      have hdiag : (k : ℝ) • (1 : Matrix m m ℂ) = diagonal (fun _ : m ↦ ((k : ℝ) : ℂ)) := by
+      have hdiag :
+          (k : ℝ) • (1 : Matrix m m ℂ) = diagonal (fun _ : m ↦ ((k : ℝ) : ℂ)) := by
         ext i j; simp [Matrix.one_apply, diagonal_apply]
       rw [hdiag, CFC.log, cfc_diagonal (fun _ : m ↦ (k : ℝ)) Real.log
         ((Set.finite_range _).continuousOn _)]
       ext i j; simp [Matrix.one_apply, diagonal_apply]
     rw [hlog_smul] at hlog_le
     have hpair : 0 ≤ (ρ * (CFC.log (T ρ + ε • (1 : Matrix m m ℂ)) +
-        Real.log (k : ℝ) • (1 : Matrix m m ℂ) - CFC.log (ρ + ε • (1 : Matrix m m ℂ)))).trace.re :=
+        Real.log (k : ℝ) • (1 : Matrix m m ℂ) -
+          CFC.log (ρ + ε • (1 : Matrix m m ℂ)))).trace.re :=
       (Complex.le_def.mp (hρ.trace_mul_nonneg (Matrix.le_iff.mp hlog_le))).1
     rw [Matrix.mul_sub, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one, trace_sub, trace_add,
       trace_smul, Complex.sub_re, Complex.add_re, Complex.smul_re, smul_eq_mul] at hpair
     have hcomm_proj : ∀ μ ∈ distinctEigenvalues hA,
-        Commute (CFC.log (T ρ + ε • (1 : Matrix m m ℂ))) (spectralProj A μ) := fun μ hμ ↦ by
+        Commute (CFC.log (T ρ + ε • (1 : Matrix m m ℂ))) (spectralProj A μ) :=
+      fun μ hμ ↦ by
       have hc : Commute (T ρ + ε • (1 : Matrix m m ℂ)) (spectralProj A μ) :=
         (spectralPinch_commute_spectralProj hA ρ μ hμ).add_left
           ((Commute.one_left _).smul_left ε)
@@ -677,7 +694,8 @@ theorem quantumRelativeEntropy_le_spectralPinch_add_log [Nonempty m]
 /-- **Hiai–Petz inequality (Wolf, Equation (8.46)).** For density matrices
 `ρ, σ` on a finite space `m` with `ker σ ⊆ ker ρ`, any `n : ℕ`, and the
 spectral pinching channel `T_n = spectralPinch hσn` of `σ^{⊗n}`,
-`D(T_n(ρ^{⊗n}) ‖ σ^{⊗n}) ≤ n D(ρ ‖ σ) ≤ D(T_n(ρ^{⊗n}) ‖ σ^{⊗n}) + d log(n + 1)`.
+`D(T_n(ρ^{⊗n}) ‖ σ^{⊗n}) ≤ n D(ρ ‖ σ)` and
+`n D(ρ ‖ σ) ≤ D(T_n(ρ^{⊗n}) ‖ σ^{⊗n}) + d log(n + 1)`.
 
 Wolf, Theorem "Hiai–Petz", Equation (8.46),
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 597–621. -/
@@ -687,7 +705,8 @@ theorem hiai_petz {ρ σ : Matrix m m ℂ}
     let ρn := piKronecker (fun _ : Fin n ↦ ρ)
     let σn := piKronecker (fun _ : Fin n ↦ σ)
     let hσn := (piKronecker_posSemidef (fun _ : Fin n ↦ σ) (fun _ ↦ hσ)).isHermitian
-    quantumRelativeEntropy (spectralPinch hσn ρn) σn ≤ (n : ℝ) * quantumRelativeEntropy ρ σ ∧
+    quantumRelativeEntropy (spectralPinch hσn ρn) σn ≤
+      (n : ℝ) * quantumRelativeEntropy ρ σ ∧
       (n : ℝ) * quantumRelativeEntropy ρ σ ≤
         quantumRelativeEntropy (spectralPinch hσn ρn) σn +
           (Fintype.card m : ℝ) * Real.log ((n : ℝ) + 1) := by
@@ -732,14 +751,16 @@ theorem tendsto_hiai_petz {ρ σ : Matrix m m ℂ}
           (piKronecker (fun _ : Fin n ↦ ρ)))
         (piKronecker (fun _ : Fin n ↦ σ)))
       atTop (𝓝 (quantumRelativeEntropy ρ σ)) := by
-  have hlog_div : Tendsto (fun n : ℕ ↦ Real.log ((n : ℝ) + 1) / (n : ℝ)) atTop (𝓝 0) := by
+  have hlog_div :
+      Tendsto (fun n : ℕ ↦ Real.log ((n : ℝ) + 1) / (n : ℝ)) atTop (𝓝 0) := by
     have hshift : Tendsto (fun n : ℕ ↦ (n : ℝ) + 1) atTop atTop :=
       tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
     have hcomp := (Real.tendsto_pow_log_div_mul_add_atTop 1 (-1) 1 one_ne_zero).comp hshift
     refine hcomp.congr' (Eventually.of_forall fun n ↦ ?_)
     simp only [Function.comp_def, pow_one, one_mul, add_neg_cancel_right]
   have hlow : Tendsto (fun n : ℕ ↦
-      quantumRelativeEntropy ρ σ - (Fintype.card m : ℝ) * (Real.log ((n : ℝ) + 1) / (n : ℝ)))
+      quantumRelativeEntropy ρ σ -
+        (Fintype.card m : ℝ) * (Real.log ((n : ℝ) + 1) / (n : ℝ)))
       atTop (𝓝 (quantumRelativeEntropy ρ σ)) := by
     simpa using tendsto_const_nhds.sub (hlog_div.const_mul (Fintype.card m : ℝ))
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds ?_ ?_

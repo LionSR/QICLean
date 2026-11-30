@@ -420,6 +420,34 @@ by one measurement, and bounds the trace distance below by the overlap.
     \end{align}
 \end{definition}
 
+\begin{lemma}[Product normalization and Chebyshev lower tail]
+    \label{lem:classical_chebyshev_tail}
+    \lean{QuantumInfo.ClassicalChernoff.sum_prod_eq_one,
+        QuantumInfo.ClassicalChernoff.chebyshev_tail_le}
+    \leanok
+    Let $R\colon\alpha\to\R$ be a probability distribution on a finite alphabet
+    $\alpha$ ($R(x)\ge 0$ and $\sum_{x\in\alpha} R(x)=1$), and let
+    $f\colon\alpha\to\R$. For every $N\in\mathbb{N}$,
+    $\sum_{\omega\in\alpha^N}\prod_{t=1}^N R(\omega_t)=1$. For every $N\ge 1$,
+    $\varepsilon>0$, and $\mu\le\sum_{x\in\alpha} R(x)f(x)$,
+    \begin{align}
+        \sum_{\substack{\omega\in\alpha^N\\ \sum_{t=1}^N f(\omega_t)<N(\mu-\varepsilon)}}
+            \prod_{t=1}^N R(\omega_t)
+          &\le \frac{\sum_{x\in\alpha} R(x)\bigl(f(x)-\sum_{y\in\alpha} R(y)f(y)\bigr)^2}{N\varepsilon^2}.
+        \label{eq:classical_chebyshev_tail}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Factoring $\sum_{\omega}\prod_t R(\omega_t)=(\sum_x R(x))^N=1$ proves
+    normalization. Setting $m=\sum_x R(x)f(x)$ and $g(x)=f(x)-m$, independence
+    gives $\sum_x R(x)g(x)=0$ and
+    $\sum_\omega (\prod_t R(\omega_t))(\sum_t g(\omega_t))^2=N\sum_x R(x)g(x)^2$.
+    Every $\omega$ in the lower-tail set satisfies $\sum_t g(\omega_t)<-N\varepsilon$,
+    hence $(N\varepsilon)^2\le (\sum_t g(\omega_t))^2$; summing and dividing by
+    $N^2\varepsilon^2$ gives (\ref{eq:classical_chebyshev_tail}).
+\end{proof}
+
 \begin{theorem}[Classical finite-alphabet Chernoff converse]
     \label{thm:classical_chernoff_converse}
     \lean{QuantumInfo.ClassicalChernoff.overlap_nonneg,
@@ -428,7 +456,7 @@ by one measurement, and bounds the trace distance below by the overlap.
         QuantumInfo.ClassicalChernoff.continuous_overlap,
         QuantumInfo.ClassicalChernoff.exists_min_iid_ge_exp}
     \leanok
-    \uses{def:classical_chernoff_overlap}
+    \uses{def:classical_chernoff_overlap, lem:classical_chebyshev_tail}
     Let $P,Q\colon\alpha\to\R$ on a finite alphabet $\alpha$. For every $s\in\R$,
     $Q_{\mathrm{cl}}(P,Q;s)\ge 0$, with strict inequality whenever
     $S(P,Q)\neq\emptyset$. Moreover, $s\mapsto Q_{\mathrm{cl}}(P,Q;s)$ is
@@ -679,4 +707,384 @@ by one measurement, and bounds the trace distance below by the overlap.
     $Q_{1/2}(\rho,\sigma)=0$. The finite-copy upper bound with $s=1/2$ then
     gives $0\le e_N\le p^{1/2}(1-p)^{1/2}\cdot 0^N=0$ for every $N\ge 1$, so
     $r(e_N,N)=+\infty=\operatorname{nlog}(0)$ for all $N\ge 1$.
+\end{proof}
+
+\section{Hiai--Petz pinching and the Quantum Stein lemma}
+\label{sec:hiai_petz_and_quantum_stein}
+
+\begin{theorem}[CPTP data processing and tensor additivity for relative entropy]
+    \label{thm:relative_entropy_cptp_and_tensor_additivity}
+    \lean{Matrix.quantumRelativeEntropy_map_le_of_ker_le,
+        Matrix.ker_kronecker_le,
+        Matrix.ker_piKronecker_le,
+        Matrix.quantumRelativeEntropy_kronecker_of_ker_le,
+        Matrix.quantumRelativeEntropy_piKronecker_of_ker_le}
+    \leanok
+    \uses{def:quantum_relative_entropy,
+        thm:relative_entropy_data_processing_support,
+        lem:trace_function_double_sum}
+    Let $\rho,\sigma,\rho_1,\sigma_1,\rho_2,\sigma_2$ be positive semidefinite
+    matrices on finite coordinate spaces.
+    \begin{enumerate}
+        \item For any rectangular completely positive, trace-preserving map
+              $T:\MN d\to\MN{d'}$ ($d\ge 1$) and $\ker\sigma\subseteq\ker\rho$,
+              \begin{align}
+                  D\bigl(T(\rho)\Vert T(\sigma)\bigr)
+                    &\le D(\rho\Vert\sigma).
+                  \label{eq:relative_entropy_cptp_dpi}
+              \end{align}
+        \item If $\ker\sigma_1\subseteq\ker\rho_1$ and
+              $\ker\sigma_2\subseteq\ker\rho_2$, then
+              $\ker(\sigma_1\otimes\sigma_2)\subseteq\ker(\rho_1\otimes\rho_2)$
+              and, for every $n\in\mathbb{N}$,
+              $\ker\sigma^{\otimes n}\subseteq\ker\rho^{\otimes n}$ whenever
+              $\ker\sigma\subseteq\ker\rho$.
+        \item Under $\ker\sigma_1\subseteq\ker\rho_1$ and
+              $\ker\sigma_2\subseteq\ker\rho_2$,
+              \begin{align}
+                  D(\rho_1\otimes\rho_2\Vert\sigma_1\otimes\sigma_2)
+                    &= (\operatorname{Re}\tr\rho_2)\,D(\rho_1\Vert\sigma_1)
+                      + (\operatorname{Re}\tr\rho_1)\,D(\rho_2\Vert\sigma_2),
+                  \label{eq:relative_entropy_kronecker_add}
+              \end{align}
+              and if $\tr\rho=1$ and $\ker\sigma\subseteq\ker\rho$, then
+              $D(\rho^{\otimes n}\Vert\sigma^{\otimes n})=n\,D(\rho\Vert\sigma)$
+              for all $n\in\mathbb{N}$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    For (1), Stinespring dilation $T(X)=\tr_E(VXV^\dagger)$ preserves
+    $D(\cdot\Vert\cdot)$ under the isometric embedding $V$ (since
+    $x\log x$ vanishes at $0$ and $\ker(V\sigma V^\dagger)\subseteq\ker(V\rho V^\dagger)$),
+    and partial-trace data processing
+    (Theorem~\ref{thm:relative_entropy_data_processing_support}) gives
+    (\ref{eq:relative_entropy_cptp_dpi}).
+    For (2), $\ker\sigma_k\subseteq\ker\rho_k$ implies $\rho_k\le c_k\sigma_k$
+    for some $c_k\ge 0$, whence $\rho_1\otimes\rho_2\le (c_1c_2)(\sigma_1\otimes\sigma_2)$
+    and $\ker(\sigma_1\otimes\sigma_2)\subseteq\ker(\rho_1\otimes\rho_2)$; induction
+    on $n$ gives the $n$-fold statement.
+    For (3), using Lemma~\ref{lem:trace_function_double_sum} in the product
+    eigenbases of $\rho_1\otimes\rho_2$ and $\sigma_1\otimes\sigma_2$, the
+    logarithm splits on strictly positive eigenvalue products as
+    $\log(\lambda_1\lambda_2)=\log\lambda_1+\log\lambda_2$ and
+    $\log(\mu_1\mu_2)=\log\mu_1+\log\mu_2$, while kernel inclusion kills every
+    cross term with $\mu_1\mu_2=0$ and $\lambda_1\lambda_2>0$. Factoring the
+    unitary overlap sums yields (\ref{eq:relative_entropy_kronecker_add}), and
+    induction on $n$ with $\tr\rho=1$ gives $D(\rho^{\otimes n}\Vert\sigma^{\otimes n})=nD(\rho\Vert\sigma)$.
+\end{proof}
+
+\begin{definition}[Spectral pinching channel]
+    \label{def:spectral_pinch}
+    \lean{Matrix.distinctEigenvalues,
+        Matrix.spectralProj,
+        Matrix.spectralPinch}
+    \leanok
+    For a Hermitian matrix $A\in\MN d$, let $\operatorname{spec}(A)$ be its
+    finite set of distinct real eigenvalues, let
+    $P_\mu=\mathbf{1}_{\{\mu\}}(A)$ be the orthogonal projection onto the
+    $\mu$-eigenspace of $A$, and define the \emph{spectral pinching map}
+    $T_A:\MN d\to\MN d$ by
+    \begin{align}
+        T_A(X)
+          &= \sum_{\mu\in\operatorname{spec}(A)} P_\mu X P_\mu.
+        \label{eq:spectral_pinch_def}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Properties of spectral pinching]
+    \label{lem:spectral_pinch_properties}
+    \lean{Matrix.spectralPinch_isKrausCPTP,
+        Matrix.spectralPinch_self,
+        Matrix.spectralPinch_commute_self,
+        Matrix.spectralPinch_trace_fixed,
+        Matrix.spectralPinch_fixed_of_commute,
+        Matrix.spectralPinch_pinching_le,
+        Matrix.card_distinctEigenvalues_piKronecker_le}
+    \leanok
+    \uses{def:spectral_pinch, thm:projective_povm_pinching}
+    Let $A\in\MN d$ be Hermitian and $X,Y\in\MN d$.
+    \begin{enumerate}
+        \item $T_A$ is a completely positive, trace-preserving Kraus map with
+              $T_A(A)=A$ and $T_A(X)A=AT_A(X)$.
+        \item If $Y$ commutes with every $P_\mu$ ($\mu\in\operatorname{spec}(A)$),
+              then $T_A(Y)=Y$; whenever $T_A(Y)=Y$, $\tr[XY]=\tr[T_A(X)Y]$.
+        \item For every positive semidefinite $\rho\in\MN d$,
+              $\rho\le \lvert\operatorname{spec}(A)\rvert\,T_A(\rho)$.
+        \item For any positive semidefinite $\sigma\in\MN d$ and $n\in\mathbb{N}$,
+              \begin{align}
+                  \lvert\operatorname{spec}(\sigma^{\otimes n})\rvert
+                    &\le (n+1)^d.
+                  \label{eq:distinct_eigenvalues_bound}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    The spectral projections $P_\mu$ are Hermitian, pairwise orthogonal, and
+    sum to $\Id$, so $T_A$ is Kraus CPTP. Since each $P_\mu$ commutes with
+    $A$, $T_A(A)=\sum_\mu P_\mu A P_\mu = A\sum_\mu P_\mu = A$, and
+    $T_A(X)P_\mu=P_\mu X P_\mu=P_\mu T_A(X)$ gives $[T_A(X),A]=0$. Cyclicity
+    of the trace yields $\tr[X T_A(Y)]=\tr[T_A(X)Y]$. Part~(3) follows from
+    Theorem~\ref{thm:projective_povm_pinching} after normalizing $\rho$ by its
+    trace (and is trivial at $\rho=0$). For (4), every eigenvalue of
+    $\sigma^{\otimes n}$ is a product $\prod_{t=1}^n \mu_{\omega(t)} =
+    \prod_{j=1}^d \mu_j^{c_j(\omega)}$ determined by the multiplicity tuple
+    $(c_1,\dots,c_d)\in\{0,\dots,n\}^d$, giving at most $(n+1)^d$ distinct values.
+\end{proof}
+
+\begin{theorem}[Hiai--Petz pinching inequality]
+    \label{thm:hiai_petz}
+    \lean{Matrix.quantumRelativeEntropy_spectralPinch_le,
+        Matrix.quantumRelativeEntropy_le_spectralPinch_add_log,
+        Matrix.hiai_petz,
+        Matrix.tendsto_hiai_petz}
+    \leanok
+    \uses{def:spectral_pinch, lem:spectral_pinch_properties,
+        thm:relative_entropy_cptp_and_tensor_additivity}
+    For any Hermitian $A\in\MN d$ ($d\ge 1$) and positive semidefinite
+    $\rho\in\MN d$,
+    \begin{align}
+        D(\rho\Vert A)
+          &\le D(T_A(\rho)\Vert A)
+            + \log\lvert\operatorname{spec}(A)\rvert\cdot\operatorname{Re}\tr\rho,
+        \label{eq:one_shot_hiai_petz}
+    \end{align}
+    and if $A\ge 0$ with $\ker A\subseteq\ker\rho$, then
+    $D(T_A(\rho)\Vert A)\le D(\rho\Vert A)$.
+    In particular, for density matrices $\rho,\sigma\in\MN d$ with
+    $\ker\sigma\subseteq\ker\rho$, every $n\in\mathbb{N}$, and
+    $T_n=T_{\sigma^{\otimes n}}$,
+    \begin{align}
+        D\bigl(T_n(\rho^{\otimes n})\Vert\sigma^{\otimes n}\bigr)
+          &\le n\,D(\rho\Vert\sigma)
+           \le D\bigl(T_n(\rho^{\otimes n})\Vert\sigma^{\otimes n}\bigr)
+             + d\log(n+1),
+        \label{eq:wolf_8_46}
+    \end{align}
+    and therefore
+    \begin{align}
+        \lim_{n\to\infty}\frac{1}{n}
+          D\bigl(T_n(\rho^{\otimes n})\Vert\sigma^{\otimes n}\bigr)
+          &= D(\rho\Vert\sigma).
+        \label{eq:wolf_8_49}
+    \end{align}
+    This establishes \cite[Equations~(8.46) and~(8.49)]{Wolf2012Quantum} on the
+    finite relative-entropy domain $\ker\sigma\subseteq\ker\rho$; see
+    \cite{gap:wolf_ch8_petz_reverse_and_stein_domain}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    The lower bound $D(T_A(\rho)\Vert A)\le D(\rho\Vert A)$ follows directly
+    from Theorem~\ref{thm:relative_entropy_cptp_and_tensor_additivity} and
+    $T_A(A)=A$. For (\ref{eq:one_shot_hiai_petz}), let $k=\lvert\operatorname{spec}(A)\rvert\ge 1$.
+    For every $\varepsilon>0$, part~(3) of Lemma~\ref{lem:spectral_pinch_properties}
+    gives $\rho+\varepsilon\Id\le k(T_A(\rho)+\varepsilon\Id)$ between positive
+    definite matrices. Operator monotonicity of the logarithm yields
+    $\log(\rho+\varepsilon\Id)\le\log(T_A(\rho)+\varepsilon\Id)+(\log k)\Id$.
+    Pairing with $\rho\ge 0$, using that $\log(T_A(\rho)+\varepsilon\Id)$
+    commutes with every $P_\mu$ so that
+    $\tr[\rho\log(T_A(\rho)+\varepsilon\Id)]=\tr[T_A(\rho)\log(T_A(\rho)+\varepsilon\Id)]$,
+    and letting $\varepsilon\to 0^+$ yields
+    $\operatorname{Re}\tr[\rho\log\rho]\le\operatorname{Re}\tr[T_A(\rho)\log T_A(\rho)]
+    +(\log k)\operatorname{Re}\tr\rho$. Subtracting
+    $\operatorname{Re}\tr[\rho\log A]=\operatorname{Re}\tr[T_A(\rho)\log A]$
+    gives (\ref{eq:one_shot_hiai_petz}). Applying both one-shot bounds to
+    $(\rho^{\otimes n},\sigma^{\otimes n})$ with tensor additivity
+    (Theorem~\ref{thm:relative_entropy_cptp_and_tensor_additivity}) and
+    (\ref{eq:distinct_eigenvalues_bound}) yields (\ref{eq:wolf_8_46}), and
+    dividing by $n$ with $\log(n+1)/n\to 0$ gives (\ref{eq:wolf_8_49}).
+\end{proof}
+
+\begin{definition}[Asymmetric testing error and Stein error exponent]
+    \label{def:quantum_stein_error}
+    \lean{Matrix.quantumSteinError,
+        Matrix.quantumSteinErrorRate}
+    \leanok
+    For $n\in\mathbb{N}$, matrices $\rho,\sigma\in\MN d$, and $\varepsilon\in\R$,
+    define the minimum type-II error probability
+    \begin{align}
+        \beta_n(\varepsilon)
+          &= \inf\Bigl\{\operatorname{Re}\tr\bigl[\sigma^{\otimes n}P\bigr]
+            :\; 0\le P\le\Id,\;
+            \operatorname{Re}\tr\bigl[\rho^{\otimes n}(\Id-P)\bigr]\le\varepsilon\Bigr\},
+        \label{eq:wolf_8_45}
+    \end{align}
+    which is \cite[Equation~(8.45)]{Wolf2012Quantum}. In $[-\infty,+\infty]$,
+    define the per-copy Stein error exponent
+    \begin{align}
+        r_{\mathrm{Stein}}(n;\rho,\sigma,\varepsilon)
+          &= \begin{cases}
+               +\infty, & \beta_n(\varepsilon)\le 0,\\
+               -\frac{1}{n}\log\beta_n(\varepsilon), & \beta_n(\varepsilon)>0.
+             \end{cases}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Basic bounds and cumulant derivative for Stein testing]
+    \label{lem:quantum_stein_basic}
+    \lean{Matrix.quantumSteinError_nonneg,
+        Matrix.quantumSteinError_le_one,
+        Matrix.quantumSteinError_le_of_effect,
+        Matrix.petzOverlap_one_add_pos_of_ker_le,
+        Matrix.hasDerivAt_log_petzOverlap_one_add}
+    \leanok
+    \uses{def:quantum_stein_error, def:petz_overlap,
+        lem:trace_function_double_sum}
+    Let $\rho,\sigma\in\MN d$ be positive semidefinite with $\tr\rho=\tr\sigma=1$.
+    \begin{enumerate}
+        \item For every $n\in\mathbb{N}$ and $\varepsilon\ge 0$,
+              $0\le\beta_n(\varepsilon)\le 1$, and any effect $0\le P\le\Id$
+              satisfying $\operatorname{Re}\tr[\rho^{\otimes n}(\Id-P)]\le\varepsilon$
+              gives $\beta_n(\varepsilon)\le\operatorname{Re}\tr[\sigma^{\otimes n}P]$.
+        \item If $\ker\sigma\subseteq\ker\rho$, then $Q_{1+s}(\rho,\sigma)>0$
+              for all $s>-1$, and the cumulant generating function
+              $f(s)=\log Q_{1+s}(\rho,\sigma)$ is differentiable at $s=0$ with
+              \begin{align}
+                  f(0) &= 0, & f'(0) &= D(\rho\Vert\sigma).
+                  \label{eq:stein_cumulant_deriv}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Nonnegativity holds because $\tr[\sigma^{\otimes n}P]\ge 0$ for every
+    $P\ge 0$; the feasible effect $P=\Id$ witnesses $\beta_n(\varepsilon)\le 1$.
+    Under $\ker\sigma\subseteq\ker\rho$, Lemma~\ref{lem:trace_function_double_sum}
+    eliminates every cross term with $\lambda_i>0$ and $\mu_j=0$, giving
+    \begin{align}
+        Q_{1+s}(\rho,\sigma)
+          &= \sum_{\lambda_i>0,\,\mu_j>0} \lambda_i(\lambda_i/\mu_j)^s P_{ij}
+          \qquad (s>-1).
+    \end{align}
+    At $s=0$ this sum equals $\tr\rho=1$, so at least one term is strictly
+    positive and $Q_{1+s}(\rho,\sigma)>0$ for all $s>-1$. Termwise
+    differentiation at $s=0$ gives
+    $\sum_{\lambda_i>0,\,\mu_j>0}\lambda_i(\log\lambda_i-\log\mu_j)P_{ij}=D(\rho\Vert\sigma)$,
+    and dividing by $Q_1(\rho,\sigma)=1$ yields (\ref{eq:stein_cumulant_deriv}).
+\end{proof}
+
+\begin{theorem}[Quantum Stein converse]
+    \label{thm:quantum_stein_converse}
+    \lean{Matrix.quantumSteinError_ge_exp_sub,
+        Matrix.exists_quantumSteinError_ge_exp}
+    \leanok
+    \uses{def:quantum_stein_error, lem:quantum_stein_basic,
+        thm:posPart_rpow_mul_rpow_neg_bound, thm:testing_tensor_calculus}
+    Let $\rho,\sigma\in\MN d$ be density matrices with $\ker\sigma\subseteq\ker\rho$.
+    For every $\varepsilon\ge 0$, $s\in[0,1]$, $\lambda\in\R$, and
+    $n\in\mathbb{N}$, writing $f(s)=\log Q_{1+s}(\rho,\sigma)$,
+    \begin{align}
+        \beta_n(\varepsilon)
+          &\ge e^{-\lambda n}\Bigl((1-\varepsilon)-e^{-(\lambda s-f(s))n}\Bigr).
+        \label{eq:wolf_8_53}
+    \end{align}
+    Consequently, for every $\varepsilon\in(0,1)$ and $\delta>0$, there exists
+    $N_0\in\mathbb{N}$ such that for all $n\ge N_0$,
+    \begin{align}
+        \beta_n(\varepsilon)
+          &\ge \tfrac12(1-\varepsilon)\,e^{-n(D(\rho\Vert\sigma)+\delta)}.
+        \label{eq:stein_asymptotic_converse}
+    \end{align}
+    This establishes \cite[Equations~(8.51)--(8.53)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    For any feasible effect $0\le P\le\Id$ with
+    $\operatorname{Re}\tr[\rho^{\otimes n}(\Id-P)]\le\varepsilon$, apply
+    Theorem~\ref{thm:posPart_rpow_mul_rpow_neg_bound} to $A=\rho^{\otimes n}$
+    and $B=e^{\lambda n}\sigma^{\otimes n}$ (whose kernel inclusion follows
+    from Theorem~\ref{thm:relative_entropy_cptp_and_tensor_additivity}):
+    \begin{align}
+        (1-\varepsilon)-e^{\lambda n}\operatorname{Re}\tr[\sigma^{\otimes n}P]
+          &\le \operatorname{Re}\tr\bigl[(A-B)P\bigr]
+           \le \operatorname{Re}\tr\bigl[(A-B)_+\bigr]\\
+          &\le \operatorname{Re}\tr\bigl[A^{1+s}B^{-s}\bigr]
+           = e^{-s\lambda n}\,Q_{1+s}(\rho,\sigma)^n
+           = e^{-(\lambda s-f(s))n}.
+    \end{align}
+    Multiplying by $e^{-\lambda n}$ and taking the infimum over feasible $P$
+    yields (\ref{eq:wolf_8_53}). For (\ref{eq:stein_asymptotic_converse}), set
+    $\lambda=D(\rho\Vert\sigma)+\delta$. Since $f(0)=0$ and
+    $f'(0)=D(\rho\Vert\sigma)<\lambda$ by Lemma~\ref{lem:quantum_stein_basic},
+    there exists $s\in(0,1)$ with $\lambda s-f(s)>0$; for all sufficiently
+    large $n$, $e^{-(\lambda s-f(s))n}\le (1-\varepsilon)/2$, and
+    (\ref{eq:wolf_8_53}) gives (\ref{eq:stein_asymptotic_converse}).
+\end{proof}
+
+\begin{theorem}[Quantum Stein lemma]
+    \label{thm:quantum_stein_lemma}
+    \lean{Matrix.exists_quantumSteinError_le_exp,
+        Matrix.tendsto_neg_inv_mul_log_quantumSteinError,
+        Matrix.exists_quantumSteinError_eq_zero_of_not_ker_le,
+        Matrix.tendsto_quantumSteinErrorRate}
+    \leanok
+    \uses{def:quantum_stein_error, def:extended_relative_entropy,
+        thm:quantum_stein_converse, thm:hiai_petz,
+        lem:classical_chebyshev_tail}
+    Let $\rho,\sigma\in\MN d$ be arbitrary density matrices and let
+    $\varepsilon\in(0,1)$.
+    \begin{enumerate}
+        \item If $\ker\sigma\subseteq\ker\rho$, then for every $\delta>0$ there
+              exists $N_0\in\mathbb{N}$ such that
+              $\beta_n(\varepsilon)\le e^{-n(D(\rho\Vert\sigma)-\delta)}$ for
+              all $n\ge N_0$, and the real-valued error exponent converges:
+              \begin{align}
+                  \lim_{n\to\infty}-\frac{1}{n}\log\beta_n(\varepsilon)
+                    &= D(\rho\Vert\sigma).
+                  \label{eq:wolf_8_50_finite}
+              \end{align}
+        \item If $\ker\sigma\not\subseteq\ker\rho$, then there exists
+              $N_0\in\mathbb{N}$ such that $\beta_n(\varepsilon)=0$ for all
+              $n\ge N_0$.
+        \item Unconditionally for arbitrary density matrices $\rho,\sigma$
+              (including singular states), the extended-real error exponent
+              converges in $[-\infty,+\infty]$:
+              \begin{align}
+                  \lim_{n\to\infty} r_{\mathrm{Stein}}(n;\rho,\sigma,\varepsilon)
+                    &= \widehat{D}(\rho\Vert\sigma),
+                  \label{eq:wolf_8_50}
+              \end{align}
+              establishing \cite[Equation~(8.50)]{Wolf2012Quantum}; see
+              \cite{gap:wolf_ch8_petz_reverse_and_stein_domain}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    For (1), if $D(\rho\Vert\sigma)-\delta\le 0$ then
+    $\beta_n(\varepsilon)\le 1\le e^{-n(D-\delta)}$ holds for all $n$.
+    Otherwise put $\eta=\delta/3>0$. By Theorem~\ref{thm:hiai_petz}, choose a
+    block length $b\ge 1$ with
+    $b(D-\eta)<D(T_b(\rho^{\otimes b})\Vert\sigma^{\otimes b})$. Since
+    $T_b(\rho^{\otimes b})$ and $\sigma^{\otimes b}$ commute, simultaneously
+    diagonalize them by a unitary $U$ with eigenvalue distributions $p,q$, so
+    that $\sum_x p(x)f(x)=D(T_b(\rho^{\otimes b})\Vert\sigma^{\otimes b})\ge b(D-\eta)$
+    for $f(x)=\log p(x)-\log q(x)$ and $q(x)=0\implies p(x)=0$. Each rank-one
+    projection $E_x=U E_{xx} U^\dagger$ commutes with $\sigma^{\otimes b}$, so
+    Lemma~\ref{lem:spectral_pinch_properties} gives
+    $\tr[\rho^{\otimes b} E_x]=\tr[T_b(\rho^{\otimes b})E_x]=p(x)$ and
+    $\tr[\sigma^{\otimes b} E_x]=q(x)$. For $n=kb+r$ ($k=\lfloor n/b\rfloor$,
+    $0\le r<b$), let
+    $A_k=\{\omega : \forall t,\; p(\omega_t)>0 \text{ and } \sum_{t=1}^k f(\omega_t)\ge k b(D-2\eta)\}$,
+    set $Q_k=\sum_{\omega\in A_k}\bigotimes_{t=1}^k E_{\omega_t}$, and lift
+    $P_n=Q_k\otimes\Id^{\otimes r}$. Lemma~\ref{lem:classical_chebyshev_tail}
+    gives $\operatorname{Re}\tr[\rho^{\otimes n}(\Id-P_n)]=1-p^{\otimes k}(A_k)\le\varepsilon$
+    for large $k$, while on $A_k$ every term satisfies
+    $\prod_t q(\omega_t)=(\prod_t p(\omega_t))e^{-\sum_t f(\omega_t)}
+    \le (\prod_t p(\omega_t))e^{-kb(D-2\eta)}$, giving
+    $\operatorname{Re}\tr[\sigma^{\otimes n}P_n]\le e^{-kb(D-2\eta)}\le e^{-n(D-\delta)}$
+    for large $n$. Combining this upper bound with
+    Theorem~\ref{thm:quantum_stein_converse} yields (\ref{eq:wolf_8_50_finite}).
+
+    For (2), choose a unit vector $u\in\ker\sigma$ with $\rho u\neq 0$, set
+    $P_1=\ketbra{u}{u}$ and $Q_1=\Id-P_1$, and define
+    $P_n=\Id-Q_1^{\otimes n}$. Then $0\le P_n\le\Id$, $\sigma Q_1=\sigma$ gives
+    $\sigma^{\otimes n}P_n=0$, and
+    $\operatorname{Re}\tr[\rho^{\otimes n}(\Id-P_n)]=(\operatorname{Re}\tr[\rho Q_1])^n
+    =(1-\braket{u}{\rho u})^n\to 0$, so $\beta_n(\varepsilon)=0$ for all large $n$.
+
+    Part~(3) follows immediately from (1) (where $\beta_n(\varepsilon)>0$
+    eventually by Theorem~\ref{thm:quantum_stein_converse}) and (2) (where
+    $r_{\mathrm{Stein}}(n;\rho,\sigma,\varepsilon)=+\infty=\widehat{D}(\rho\Vert\sigma)$
+    eventually).
 \end{proof}

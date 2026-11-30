@@ -177,7 +177,8 @@ private lemma partialTraceRight_ker_le {S C : Type} [Fintype S] [Fintype C]
 
 private lemma petzOverlap_convex_nonpos {α : ℝ} (hα : α ∈ Set.Icc (-1 : ℝ) 0)
     {ρ₁ ρ₂ σ₁ σ₂ : Matrix m m ℂ} (hρ₁ : ρ₁.PosDef) (hρ₂ : ρ₂.PosDef)
-    (hσ₁ : σ₁.PosSemidef) (hσ₂ : σ₂.PosSemidef) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    (hσ₁ : σ₁.PosSemidef) (hσ₂ : σ₂.PosSemidef) {t : ℝ}
+    (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     petzOverlap α (t • ρ₁ + (1 - t) • ρ₂) (t • σ₁ + (1 - t) • σ₂) ≤
       t * petzOverlap α ρ₁ σ₁ + (1 - t) * petzOverlap α ρ₂ σ₂ := by
   let e := Fintype.equivFin m
@@ -284,7 +285,8 @@ private lemma petzOverlap_partialTraceRight_le_posDef [Nonempty n]
     simpa only [smul_eq_mul] using hJ
   have hσ_marg : (partialTraceRight σ).PosSemidef :=
     partialTraceRightLM_isKrausCPTP.map_posSemidef hσ
-  rw [havg1, havg2, petzOverlap_tensor_posDef α (partialTraceRight_posDef_of_nonempty hρ).posSemidef
+  rw [havg1, havg2,
+    petzOverlap_tensor_posDef α (partialTraceRight_posDef_of_nonempty hρ).posSemidef
     hσ_marg hτ_pd hτ_tr] at hJ'
   have hrhs : ∀ p, petzOverlap α (P p).1 (P p).2 = petzOverlap α ρ σ := fun p ↦
     petzOverlap_conj_unitary α hρ.posSemidef hσ (U p)
@@ -323,7 +325,8 @@ private lemma re_trace_rpow_add_smul_one_eq_sum {ρ σ : Matrix m m ℂ}
   have hdiag_const : diagonal (fun _ : m ↦ (ε : ℂ)) = (ε : ℂ) • (1 : Matrix m m ℂ) := by
     ext i j
     simp [diagonal_apply, Matrix.one_apply]
-  have hdecomp : ρ + ε • (1 : Matrix m m ℂ) = U * diagonal (fun j ↦ (d j : ℂ)) * Uᴴ := by
+  have hdecomp :
+      ρ + ε • (1 : Matrix m m ℂ) = U * diagonal (fun j ↦ (d j : ℂ)) * Uᴴ := by
     have hspec : ρ = U * diagonal (fun j ↦ (hρ.isHermitian.eigenvalues j : ℂ)) * Uᴴ := by
       conv_lhs => rw [hρ.isHermitian.spectral_theorem]
       rfl
@@ -389,7 +392,8 @@ theorem tendsto_petzOverlap_add_smul_one {α : ℝ} (hα : α ∈ Set.Icc (-1 : 
   have h0 : petzOverlap α ρ σ = ∑ j : m, hρ.isHermitian.eigenvalues j ^ α * c j := by
     simpa [c, U] using re_trace_rpow_add_smul_one_eq_sum (σ := σ) hρ α 0 le_rfl
   rw [h0]
-  have hcongr : (fun ε : ℝ ↦ petzOverlap α (ρ + ε • (1 : Matrix m m ℂ)) σ) =ᶠ[𝓝[>] 0]
+  have hcongr :
+      (fun ε : ℝ ↦ petzOverlap α (ρ + ε • (1 : Matrix m m ℂ)) σ) =ᶠ[𝓝[>] 0]
       (fun ε : ℝ ↦ ∑ j : m, (hρ.isHermitian.eigenvalues j + ε) ^ α * c j) := by
     filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
     exact re_trace_rpow_add_smul_one_eq_sum (σ := σ) hρ α ε hε.le
@@ -437,7 +441,8 @@ theorem petzOverlap_partialTraceRight_le_of_ker_le [Nonempty n]
     petzOverlap_partialTraceRight_le_posDef hα
       ((PosDef.one.smul hε).add_posSemidef hρ |> fun h ↦ by rwa [add_comm] at h) hσ
   have hrhs := tendsto_petzOverlap_add_smul_one hα hρ hσ hsupp
-  have hmarg_supp : ∀ w : m → ℂ, partialTraceRight ρ *ᵥ w = 0 → partialTraceRight σ *ᵥ w = 0 :=
+  have hmarg_supp :
+      ∀ w : m → ℂ, partialTraceRight ρ *ᵥ w = 0 → partialTraceRight σ *ᵥ w = 0 :=
     fun _ hw ↦ partialTraceRight_ker_le hρ hsupp hw
   have hlhs_raw := tendsto_petzOverlap_add_smul_one hα
     (partialTraceRightLM_isKrausCPTP.map_posSemidef hρ)
@@ -542,7 +547,8 @@ theorem petzOverlap_map_le_of_ker_le [Nonempty m] {α : ℝ} (hα : α ∈ Set.I
     rw [hK X]
     ext i j
     exact stinespring_schrodinger_representation K X i j
-  have hsuppV : ∀ v : n × Fin r → ℂ, (V * ρ * Vᴴ) *ᵥ v = 0 → (V * σ * Vᴴ) *ᵥ v = 0 := by
+  have hsuppV :
+      ∀ v : n × Fin r → ℂ, (V * ρ * Vᴴ) *ᵥ v = 0 → (V * σ * Vᴴ) *ᵥ v = 0 := by
     intro v hv
     have h1 : ρ *ᵥ (Vᴴ *ᵥ v) = 0 := by
       have := congrArg (Vᴴ *ᵥ ·) hv
@@ -648,7 +654,8 @@ theorem re_trace_posPart_le_rpow_mul_rpow_neg {A B : Matrix m m ℂ}
       rw [← Matrix.mul_assoc Uᴴ U, hU_l, Matrix.one_mul,
         ← Matrix.mul_assoc (single _ _ _), single_mul_single_same, mul_one]
     simp_rw [hK_sq, K, ← Finset.sum_mul, ← Finset.mul_sum]
-    have hsum_single : ∑ k : Fin (Fintype.card m), single (e.symm k) (e.symm k) (1 : ℂ) = 1 := by
+    have hsum_single :
+        ∑ k : Fin (Fintype.card m), single (e.symm k) (e.symm k) (1 : ℂ) = 1 := by
       ext i j
       simp only [Matrix.sum_apply, single_apply, Matrix.one_apply]
       rw [Finset.sum_eq_single (e i)]

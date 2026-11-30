@@ -74,7 +74,8 @@ theorem quantumRelativeEntropy_map_le_of_ker_le [Nonempty m]
     rw [hK X]
     ext i j
     exact stinespring_schrodinger_representation K X i j
-  have hsuppV : ∀ v : n × Fin r → ℂ, (V * σ * Vᴴ) *ᵥ v = 0 → (V * ρ * Vᴴ) *ᵥ v = 0 := by
+  have hsuppV :
+      ∀ v : n × Fin r → ℂ, (V * σ * Vᴴ) *ᵥ v = 0 → (V * ρ * Vᴴ) *ᵥ v = 0 := by
     intro v hv
     have h1 : σ *ᵥ (Vᴴ *ᵥ v) = 0 := by
       have := congrArg (Vᴴ *ᵥ ·) hv
@@ -220,17 +221,20 @@ private lemma posSemidef_exists_le_smul_of_ker_le {ρ σ : Matrix m m ℂ}
 omit [DecidableEq m] [DecidableEq n] in
 /-- Tensor products preserve kernel inclusions of positive semidefinite matrices. -/
 theorem ker_kronecker_le {ρ₁ σ₁ : Matrix m m ℂ} {ρ₂ σ₂ : Matrix n n ℂ}
-    (hρ₁ : ρ₁.PosSemidef) (hσ₁ : σ₁.PosSemidef) (hρ₂ : ρ₂.PosSemidef) (hσ₂ : σ₂.PosSemidef)
+    (hρ₁ : ρ₁.PosSemidef) (hσ₁ : σ₁.PosSemidef)
+    (hρ₂ : ρ₂.PosSemidef) (hσ₂ : σ₂.PosSemidef)
     (h₁ : ∀ v : m → ℂ, σ₁ *ᵥ v = 0 → ρ₁ *ᵥ v = 0)
     (h₂ : ∀ w : n → ℂ, σ₂ *ᵥ w = 0 → ρ₂ *ᵥ w = 0) :
-    ∀ v : m × n → ℂ, (σ₁ ⊗ₖ σ₂) *ᵥ v = 0 → (ρ₁ ⊗ₖ ρ₂) *ᵥ v = 0 := by
+    ∀ v : m × n → ℂ,
+      (σ₁ ⊗ₖ σ₂) *ᵥ v = 0 → (ρ₁ ⊗ₖ ρ₂) *ᵥ v = 0 := by
   classical
   obtain ⟨c₁, hc₁, hle₁⟩ := posSemidef_exists_le_smul_of_ker_le hρ₁ hσ₁ h₁
   obtain ⟨c₂, hc₂, hle₂⟩ := posSemidef_exists_le_smul_of_ker_le hρ₂ hσ₂ h₂
   have hle : ρ₁ ⊗ₖ ρ₂ ≤ (c₁ * c₂) • (σ₁ ⊗ₖ σ₂) := by
     rw [Matrix.le_iff]
     have hdiff : (c₁ * c₂) • (σ₁ ⊗ₖ σ₂) - ρ₁ ⊗ₖ ρ₂ =
-        (c₁ • σ₁ - ρ₁) ⊗ₖ (c₂ • σ₂) + ρ₁ ⊗ₖ (c₂ • σ₂ - ρ₂) := by
+        (c₁ • σ₁ - ρ₁) ⊗ₖ (c₂ • σ₂) +
+          ρ₁ ⊗ₖ (c₂ • σ₂ - ρ₂) := by
       ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
       simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, kronecker_apply,
         Complex.real_smul, Complex.ofReal_mul]
@@ -244,7 +248,9 @@ theorem ker_kronecker_le {ρ₁ σ₁ : Matrix m m ℂ} {ρ₂ σ₂ : Matrix n 
   have hq_le : star v ⬝ᵥ ((ρ₁ ⊗ₖ ρ₂) *ᵥ v) ≤ 0 := by
     have hnn := (Matrix.le_iff.mp hle).dotProduct_mulVec_nonneg v
     have hsm : ((c₁ * c₂) • (σ₁ ⊗ₖ σ₂)) *ᵥ v = 0 := by
-      have hpull : ((c₁ * c₂) • (σ₁ ⊗ₖ σ₂)) *ᵥ v = (c₁ * c₂) • ((σ₁ ⊗ₖ σ₂) *ᵥ v) := by
+      have hpull :
+          ((c₁ * c₂) • (σ₁ ⊗ₖ σ₂)) *ᵥ v =
+            (c₁ * c₂) • ((σ₁ ⊗ₖ σ₂) *ᵥ v) := by
         ext p
         simp only [Matrix.mulVec, dotProduct, Matrix.smul_apply, Pi.smul_apply, Complex.real_smul,
           Finset.mul_sum, mul_assoc]
@@ -286,7 +292,9 @@ theorem ker_piKronecker_le {ρ σ : Matrix m m ℂ} (hρ : ρ.PosSemidef) (hσ :
       have h := congrFun hv (e p)
       change ∑ q, (piKronecker (fun _ : Fin (N + 1) ↦ σ)) (e p) (e q) * v (e q) = 0
       rw [Fintype.sum_equiv e (fun q ↦ (piKronecker (fun _ : Fin (N + 1) ↦ σ)) (e p) (e q) *
-        v (e q)) (fun y ↦ (piKronecker (fun _ : Fin (N + 1) ↦ σ)) (e p) y * v y) (fun _ ↦ rfl)]
+        v (e q))
+        (fun y ↦ (piKronecker (fun _ : Fin (N + 1) ↦ σ)) (e p) y * v y)
+        (fun _ ↦ rfl)]
       exact h
     have hρv' := ker_kronecker_le hρ hσ (piKronecker_posSemidef _ fun _ ↦ hρ)
       (piKronecker_posSemidef _ fun _ ↦ hσ) hsupp ih (v ∘ e) hv'
@@ -294,7 +302,8 @@ theorem ker_piKronecker_le {ρ σ : Matrix m m ℂ} (hρ : ρ.PosSemidef) (hσ :
     funext x
     have h := congrFun hρv' (e.symm x)
     change ∑ y, (piKronecker (fun _ : Fin (N + 1) ↦ ρ)) x y * v y = 0
-    rw [← Fintype.sum_equiv e (fun q ↦ (piKronecker (fun _ : Fin (N + 1) ↦ ρ)) x (e q) * v (e q))
+    rw [← Fintype.sum_equiv e
+        (fun q ↦ (piKronecker (fun _ : Fin (N + 1) ↦ ρ)) x (e q) * v (e q))
       (fun y ↦ (piKronecker (fun _ : Fin (N + 1) ↦ ρ)) x y * v y) (fun _ ↦ rfl)]
     simpa [Matrix.mulVec, dotProduct] using h
 
@@ -303,7 +312,8 @@ theorem ker_piKronecker_le {ρ σ : Matrix m m ℂ} (hρ : ρ.PosSemidef) (hσ :
 private lemma log_conj_unitary_diagonal {k : Type*} [Fintype k] [DecidableEq k]
     (U : unitaryGroup k ℂ) (d : k → ℝ) :
     CFC.log ((U : Matrix k k ℂ) * diagonal (fun i ↦ (d i : ℂ)) * (U : Matrix k k ℂ)ᴴ) =
-      (U : Matrix k k ℂ) * diagonal (fun i ↦ (Real.log (d i) : ℂ)) * (U : Matrix k k ℂ)ᴴ := by
+      (U : Matrix k k ℂ) * diagonal (fun i ↦ (Real.log (d i) : ℂ)) *
+        (U : Matrix k k ℂ)ᴴ := by
   have hd_h : (diagonal (fun i ↦ (d i : ℂ))).IsHermitian :=
     isHermitian_diagonal_iff.mpr fun i ↦ Complex.conj_ofReal (d i)
   rw [CFC.log, ← star_eq_conjTranspose, cfc_conj_unitary hd_h Real.log U,
@@ -346,7 +356,8 @@ private lemma sum_normSq_unitary_mul_row {k : Type*} [Fintype k] [DecidableEq k]
 `ker σᵢ ⊆ ker ρᵢ`.** Positive definiteness is not required. -/
 theorem quantumRelativeEntropy_kronecker_of_ker_le
     {ρ₁ σ₁ : Matrix m m ℂ} {ρ₂ σ₂ : Matrix n n ℂ}
-    (hρ₁ : ρ₁.PosSemidef) (hσ₁ : σ₁.PosSemidef) (hρ₂ : ρ₂.PosSemidef) (hσ₂ : σ₂.PosSemidef)
+    (hρ₁ : ρ₁.PosSemidef) (hσ₁ : σ₁.PosSemidef)
+    (hρ₂ : ρ₂.PosSemidef) (hσ₂ : σ₂.PosSemidef)
     (h₁ : ∀ v : m → ℂ, σ₁ *ᵥ v = 0 → ρ₁ *ᵥ v = 0)
     (h₂ : ∀ w : n → ℂ, σ₂ *ᵥ w = 0 → ρ₂ *ᵥ w = 0) :
     quantumRelativeEntropy (ρ₁ ⊗ₖ ρ₂) (σ₁ ⊗ₖ σ₂) =
@@ -384,7 +395,8 @@ theorem quantumRelativeEntropy_kronecker_of_ker_le
       by_cases hi : i₁ = j₁ <;> by_cases hj : i₂ = j₂ <;>
         simp [dρ, hi, hj]
     conv_lhs => rw [h1, h2]
-    change _ = ((U₁ : Matrix m m ℂ) ⊗ₖ (U₂ : Matrix n n ℂ)) * diagonal (fun p ↦ (dρ p : ℂ)) *
+    change _ = ((U₁ : Matrix m m ℂ) ⊗ₖ (U₂ : Matrix n n ℂ)) *
+        diagonal (fun p ↦ (dρ p : ℂ)) *
       ((U₁ : Matrix m m ℂ) ⊗ₖ (U₂ : Matrix n n ℂ))ᴴ
     rw [hdρ, conjTranspose_kronecker, ← mul_kronecker_mul, ← mul_kronecker_mul]
   have hspec_σ : σ₁ ⊗ₖ σ₂ = (V : Matrix (m × n) (m × n) ℂ) *
@@ -403,7 +415,8 @@ theorem quantumRelativeEntropy_kronecker_of_ker_le
       by_cases hi : i₁ = j₁ <;> by_cases hj : i₂ = j₂ <;>
         simp [dσ, hi, hj]
     conv_lhs => rw [h1, h2]
-    change _ = ((V₁ : Matrix m m ℂ) ⊗ₖ (V₂ : Matrix n n ℂ)) * diagonal (fun q ↦ (dσ q : ℂ)) *
+    change _ = ((V₁ : Matrix m m ℂ) ⊗ₖ (V₂ : Matrix n n ℂ)) *
+        diagonal (fun q ↦ (dσ q : ℂ)) *
       ((V₁ : Matrix m m ℂ) ⊗ₖ (V₂ : Matrix n n ℂ))ᴴ
     rw [hdσ, conjTranspose_kronecker, ← mul_kronecker_mul, ← mul_kronecker_mul]
   have hUl : (U : Matrix (m × n) (m × n) ℂ)ᴴ * (U : Matrix (m × n) (m × n) ℂ) = 1 := by
@@ -414,7 +427,8 @@ theorem quantumRelativeEntropy_kronecker_of_ker_le
     rw [hspec_ρ, log_conj_unitary_diagonal U dρ]
     have hcyc : ((U : Matrix (m × n) (m × n) ℂ) * diagonal (fun p ↦ (dρ p : ℂ)) *
         (U : Matrix (m × n) (m × n) ℂ)ᴴ * ((U : Matrix (m × n) (m × n) ℂ) *
-        diagonal (fun p ↦ (Real.log (dρ p) : ℂ)) * (U : Matrix (m × n) (m × n) ℂ)ᴴ)).trace =
+        diagonal (fun p ↦ (Real.log (dρ p) : ℂ)) *
+          (U : Matrix (m × n) (m × n) ℂ)ᴴ)).trace =
         (diagonal (fun p ↦ ((dρ p * Real.log (dρ p) : ℝ) : ℂ))).trace := by
       calc _ = ((U : Matrix (m × n) (m × n) ℂ) * (diagonal (fun p ↦ (dρ p : ℂ)) *
               ((U : Matrix (m × n) (m × n) ℂ)ᴴ * (U : Matrix (m × n) (m × n) ℂ)) *
@@ -429,7 +443,8 @@ theorem quantumRelativeEntropy_kronecker_of_ker_le
             congr 1; ext p q; simp [diagonal_apply]
     rw [hcyc, trace_diagonal, Complex.re_sum, Fintype.sum_prod_type]
     have hsplit : ∀ i₁ i₂, ((dρ (i₁, i₂) * Real.log (dρ (i₁, i₂)) : ℝ) : ℂ).re =
-        evρ₂ i₂ * (evρ₁ i₁ * Real.log (evρ₁ i₁)) + evρ₁ i₁ * (evρ₂ i₂ * Real.log (evρ₂ i₂)) := by
+        evρ₂ i₂ * (evρ₁ i₁ * Real.log (evρ₁ i₁)) +
+          evρ₁ i₁ * (evρ₂ i₂ * Real.log (evρ₂ i₂)) := by
       intro i₁ i₂
       rw [Complex.ofReal_re]
       simp only [dρ]
@@ -440,7 +455,8 @@ theorem quantumRelativeEntropy_kronecker_of_ker_le
         · rw [Real.log_mul h1 h2]; ring
     simp_rw [hsplit, Finset.sum_add_distrib]
     rw [re_trace_mul_log_eq_sum_eigenvalues hρ₁, re_trace_mul_log_eq_sum_eigenvalues hρ₂,
-      re_trace_eq_sum_eigenvalues hρ₁.isHermitian, re_trace_eq_sum_eigenvalues hρ₂.isHermitian]
+      re_trace_eq_sum_eigenvalues hρ₁.isHermitian,
+      re_trace_eq_sum_eigenvalues hρ₂.isHermitian]
     simp only [Finset.sum_mul, Finset.mul_sum]
     congr 1
     rw [Finset.sum_comm]
@@ -454,8 +470,10 @@ theorem quantumRelativeEntropy_kronecker_of_ker_le
     rw [conjTranspose_kronecker, ← mul_kronecker_mul]
   let P₁ : m → m → ℝ := fun i j ↦ Complex.normSq (W₁ i j)
   let P₂ : n → n → ℝ := fun i j ↦ Complex.normSq (W₂ i j)
-  have hP₁_row : ∀ i, ∑ j : m, P₁ i j = 1 := fun i ↦ sum_normSq_unitary_mul_row U₁ V₁ i
-  have hP₂_row : ∀ i, ∑ j : n, P₂ i j = 1 := fun i ↦ sum_normSq_unitary_mul_row U₂ V₂ i
+  have hP₁_row : ∀ i, ∑ j : m, P₁ i j = 1 :=
+    fun i ↦ sum_normSq_unitary_mul_row U₁ V₁ i
+  have hP₂_row : ∀ i, ∑ j : n, P₂ i j = 1 :=
+    fun i ↦ sum_normSq_unitary_mul_row U₂ V₂ i
   have hlog₁ : (ρ₁ * CFC.log σ₁).trace.re =
       ∑ i : m, ∑ j : m, evρ₁ i * Real.log (evσ₁ j) * P₁ i j := by
     have h := re_trace_cfc_mul_cfc_eq_double_sum hρ₁.isHermitian hσ₁.isHermitian id Real.log
@@ -470,7 +488,8 @@ theorem quantumRelativeEntropy_kronecker_of_ker_le
     rw [hspec_ρ, hspec_σ, log_conj_unitary_diagonal V dσ]
     have hcyc : ((U : Matrix (m × n) (m × n) ℂ) * diagonal (fun p ↦ (dρ p : ℂ)) *
         (U : Matrix (m × n) (m × n) ℂ)ᴴ * ((V : Matrix (m × n) (m × n) ℂ) *
-        diagonal (fun q ↦ (Real.log (dσ q) : ℂ)) * (V : Matrix (m × n) (m × n) ℂ)ᴴ)).trace =
+        diagonal (fun q ↦ (Real.log (dσ q) : ℂ)) *
+          (V : Matrix (m × n) (m × n) ℂ)ᴴ)).trace =
         (diagonal (fun p ↦ (dρ p : ℂ)) * W *
           diagonal (fun q ↦ (Real.log (dσ q) : ℂ)) * Wᴴ).trace := by
       calc _ = ((U : Matrix (m × n) (m × n) ℂ) * (diagonal (fun p ↦ (dρ p : ℂ)) *
@@ -487,7 +506,8 @@ theorem quantumRelativeEntropy_kronecker_of_ker_le
     rw [hcyc]
     have hdiag_sum : (diagonal (fun p ↦ (dρ p : ℂ)) * W *
         diagonal (fun q ↦ (Real.log (dσ q) : ℂ)) * Wᴴ).trace.re =
-        ∑ p : m × n, ∑ q : m × n, dρ p * Real.log (dσ q) * (P₁ p.1 q.1 * P₂ p.2 q.2) := by
+        ∑ p : m × n, ∑ q : m × n,
+          dρ p * Real.log (dσ q) * (P₁ p.1 q.1 * P₂ p.2 q.2) := by
       simp only [Matrix.trace, Matrix.diag]
       rw [Complex.re_sum]
       refine Finset.sum_congr rfl fun p _ ↦ ?_
@@ -539,12 +559,15 @@ theorem quantumRelativeEntropy_kronecker_of_ker_le
       re_trace_eq_sum_eigenvalues hρ₂.isHermitian]
     have hsumA : ∑ p : m × n, ∑ q : m × n,
         (evρ₂ p.2 * P₂ p.2 q.2) * (evρ₁ p.1 * Real.log (evσ₁ q.1) * P₁ p.1 q.1) =
-        (∑ i₂ : n, evρ₂ i₂) * ∑ i₁ : m, ∑ j₁ : m, evρ₁ i₁ * Real.log (evσ₁ j₁) * P₁ i₁ j₁ := by
+        (∑ i₂ : n, evρ₂ i₂) *
+          ∑ i₁ : m, ∑ j₁ : m, evρ₁ i₁ * Real.log (evσ₁ j₁) * P₁ i₁ j₁ := by
       simp only [Fintype.sum_prod_type]
       calc ∑ i₁ : m, ∑ i₂ : n, ∑ j₁ : m, ∑ j₂ : n,
-              (evρ₂ i₂ * P₂ i₂ j₂) * (evρ₁ i₁ * Real.log (evσ₁ j₁) * P₁ i₁ j₁)
+              (evρ₂ i₂ * P₂ i₂ j₂) *
+                (evρ₁ i₁ * Real.log (evσ₁ j₁) * P₁ i₁ j₁)
           = ∑ i₁ : m, ∑ i₂ : n, ∑ j₁ : m,
-              (evρ₂ i₂ * ∑ j₂ : n, P₂ i₂ j₂) * (evρ₁ i₁ * Real.log (evσ₁ j₁) * P₁ i₁ j₁) := by
+              (evρ₂ i₂ * ∑ j₂ : n, P₂ i₂ j₂) *
+                (evρ₁ i₁ * Real.log (evσ₁ j₁) * P₁ i₁ j₁) := by
             refine Finset.sum_congr rfl fun i₁ _ ↦ Finset.sum_congr rfl fun i₂ _ ↦
               Finset.sum_congr rfl fun j₁ _ ↦ ?_
             rw [← Finset.sum_mul, ← Finset.mul_sum]
@@ -556,10 +579,12 @@ theorem quantumRelativeEntropy_kronecker_of_ker_le
             simp only [← Finset.mul_sum, ← Finset.sum_mul]
     have hsumB : ∑ p : m × n, ∑ q : m × n,
         (evρ₁ p.1 * P₁ p.1 q.1) * (evρ₂ p.2 * Real.log (evσ₂ q.2) * P₂ p.2 q.2) =
-        (∑ i₁ : m, evρ₁ i₁) * ∑ i₂ : n, ∑ j₂ : n, evρ₂ i₂ * Real.log (evσ₂ j₂) * P₂ i₂ j₂ := by
+        (∑ i₁ : m, evρ₁ i₁) *
+          ∑ i₂ : n, ∑ j₂ : n, evρ₂ i₂ * Real.log (evσ₂ j₂) * P₂ i₂ j₂ := by
       simp only [Fintype.sum_prod_type]
       calc ∑ i₁ : m, ∑ i₂ : n, ∑ j₁ : m, ∑ j₂ : n,
-              (evρ₁ i₁ * P₁ i₁ j₁) * (evρ₂ i₂ * Real.log (evσ₂ j₂) * P₂ i₂ j₂)
+              (evρ₁ i₁ * P₁ i₁ j₁) *
+                (evρ₂ i₂ * Real.log (evσ₂ j₂) * P₂ i₂ j₂)
           = ∑ i₁ : m, ∑ i₂ : n,
               (evρ₁ i₁ * ∑ j₁ : m, P₁ i₁ j₁) *
                 ∑ j₂ : n, evρ₂ i₂ * Real.log (evσ₂ j₂) * P₂ i₂ j₂ := by
@@ -567,7 +592,8 @@ theorem quantumRelativeEntropy_kronecker_of_ker_le
             simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
             rw [← Finset.mul_sum]
         _ = ∑ i₁ : m, ∑ i₂ : n,
-              evρ₁ i₁ * ∑ j₂ : n, evρ₂ i₂ * Real.log (evσ₂ j₂) * P₂ i₂ j₂ := by
+              evρ₁ i₁ *
+                ∑ j₂ : n, evρ₂ i₂ * Real.log (evσ₂ j₂) * P₂ i₂ j₂ := by
             simp_rw [hP₁_row, mul_one]
         _ = _ := by
             simp only [← Finset.mul_sum, ← Finset.sum_mul]
