@@ -1689,3 +1689,63 @@ matrix and its one-particle bound are not part of these statements.
     Thus the coefficient at $|\sigma_u\rangle$ in $\Lambda_a(A)Jx$
     is $\sum_v A_{uv}x_v=(Ax)_u$, and all other coefficients vanish.
 \end{proof}
+
+\begin{definition}[Cancelling fields on the rooted tree]
+    \label{def:hastings_tree_local_interaction}
+    \lean{ManyBody.HardCore.RootedTree.outgoing,
+        ManyBody.HardCore.RootedTree.localSupport,
+        ManyBody.HardCore.RootedTree.depthPauli,
+        ManyBody.HardCore.RootedTree.siteField,
+        ManyBody.HardCore.RootedTree.cancellingField,
+        ManyBody.HardCore.RootedTree.localTerm,
+        ManyBody.HardCore.RootedTree.hastingsInteraction}
+    \leanok
+    \uses{def:hastings_tree_hamiltonian}
+    At an even depth let $V_v=X_v$ and at an odd depth let $V_v=Y_v$.
+    The field $T_v$ is $V_v$ minus the sum of the child fields, except that
+    its first summand is omitted at the root. The local term $h_v$ is
+    $T_v$ plus the squares $d_c^\dagger d_c$ of its outgoing edges.
+    The support consists of the vertex and its children.
+    \cite[Section~4]{gap:hastings05_tree_basis_counterexample}.
+\end{definition}
+
+\begin{theorem}[The local interaction realizes the tree Hamiltonian]
+    \label{thm:hastings_tree_local_interaction}
+    \lean{ManyBody.HardCore.RootedTree.range_child,
+        ManyBody.HardCore.RootedTree.sum_child_eq_sum_erase_root,
+        ManyBody.HardCore.RootedTree.sum_cancellingField,
+        ManyBody.HardCore.RootedTree.sum_localTerm,
+        ManyBody.HardCore.RootedTree.hastingsInteraction_hamiltonian}
+    \leanok
+    \uses{def:hastings_tree_local_interaction}
+    The fields sum to zero, so $\sum_v h_v=H_L$.
+\end{theorem}
+\begin{proof}\leanok
+    Each nonroot vertex occurs as the child endpoint of exactly one edge.
+    Reindex the sum of outgoing child fields as a sum over the nonroot
+    vertices to cancel the positive field contributions. The remaining
+    sum counts each edge square once, at its parent.
+\end{proof}
+
+\begin{theorem}[Hermiticity, support and norm of a local term]
+    \label{thm:hastings_tree_local_term_bounds}
+    \lean{ManyBody.HardCore.RootedTree.card_localSupport_le,
+        ManyBody.HardCore.RootedTree.depthPauli_isHermitian,
+        ManyBody.HardCore.RootedTree.norm_depthPauli,
+        ManyBody.HardCore.RootedTree.siteField_isHermitian,
+        ManyBody.HardCore.RootedTree.norm_siteField_le_one,
+        ManyBody.HardCore.RootedTree.localTerm_isHermitian,
+        ManyBody.HardCore.RootedTree.localTerm_mem_supportedOperators,
+        ManyBody.HardCore.RootedTree.norm_localTerm_le}
+    \leanok
+    \uses{def:hastings_tree_local_interaction}
+    Each $h_v$ is Hermitian and supported on at most $257$ vertices
+    (the vertex and its children), with $\|h_v\|\le769$.
+\end{theorem}
+\begin{proof}\leanok
+    A vertex has at most $256$ outgoing edges. Their endpoint lowerings,
+    and the placed Pauli fields, belong to the algebra of operators
+    supported at the vertex and its children. Each Pauli field has norm
+    at most one. Each edge square has norm at most $(1+1/128)^2<2$,
+    so the triangle inequality yields $2\cdot256+257=769$.
+\end{proof}
