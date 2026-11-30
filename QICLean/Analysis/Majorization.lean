@@ -8,9 +8,15 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Analysis.Majorization
 
+import QICLean.Analysis.Majorization.CompoundMatrix
+import QICLean.Analysis.Majorization.ConcaveNormInequalities
 import QICLean.Analysis.Majorization.DensityMatrixMajorization
 import QICLean.Analysis.Majorization.DoublySubstochastic
 import QICLean.Analysis.Majorization.KyFanDominance
+import QICLean.Analysis.Majorization.LidskiiInequalities
+import QICLean.Analysis.Majorization.MultiplicativeNormInequalities
+import QICLean.Analysis.Majorization.PiecewiseLinearBounds
+import QICLean.Analysis.Majorization.SchattenAndRussoDye
 import QICLean.Analysis.Majorization.VectorMajorization
 import QICLean.Analysis.Majorization.VectorMajorizationOrthostochastic
 import QICLean.Analysis.Majorization.VectorSubmajorization
