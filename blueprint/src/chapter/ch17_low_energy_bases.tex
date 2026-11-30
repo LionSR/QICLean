@@ -1202,3 +1202,66 @@ matrix and its one-particle bound are not part of these statements.
     $\tfrac{49}{64}\cdot\tfrac{15}{64}\,m\lVert\varphi\rVert^2\ge
         \tfrac{735}{2048}\lVert\varphi\rVert^2$ for $m\ge2$.
 \end{proof}
+
+\begin{definition}[Occupation-preserving matrices and sector projections]
+    \label{def:hardcore_sector_part}
+    \lean{ManyBody.HardCore.PreservesOccupation, ManyBody.HardCore.numberSectorPart}
+    \leanok
+    \uses{def:hardcore_number}
+    A matrix preserves occupation if its entries vanish between configurations
+    with different occupation numbers. For $m\in\mathbb N$, let $P_m$ keep
+    exactly the coordinates with occupation number $m$ and set the others to zero.
+\end{definition}
+
+\begin{theorem}[Number conservation of the quadratic lift]
+    \label{thm:hardcore_occupation_preservation}
+    \lean{ManyBody.HardCore.occupation_eq_add_one_of_lowering_apply_ne_zero,
+        ManyBody.HardCore.preservesOccupation_lowering_adjoint_mul,
+        ManyBody.HardCore.preservesOccupation_quadraticLift,
+        ManyBody.HardCore.PreservesOccupation.commute_numberOperator}
+    \leanok
+    \uses{def:hardcore_number, def:hardcore_quadratic_lift, def:hardcore_sector_part}
+    A nonzero entry of the lowering $a_v$ goes from a configuration of
+    occupation $m+1$ to one of occupation $m$. Consequently every
+    $a_u^\dagger a_v$, and hence the physical lift $\Lambda_a(A)$ of any
+    coefficient matrix $A$, preserves occupation. Every occupation-preserving
+    matrix commutes with the number operator $N$.
+    \cite[Sections~2--3]{gap:hastings05_tree_basis_counterexample}.
+\end{theorem}
+\begin{proof}\leanok
+    A nonzero entry of $a_v$ changes the input bit at $v$ from $1$ to $0$
+    and leaves all other bits fixed. Every nonzero summand of
+    $(a_u^\dagger a_v)_{\sigma\tau}$ therefore has an intermediate
+    configuration of occupation one below both $\sigma$ and $\tau$.
+    Linear combinations retain this support. The diagonal entries of $N$
+    are the occupations, so any matrix with that support commutes with $N$.
+\end{proof}
+
+\begin{theorem}[Exact restriction to a number sector]
+    \label{thm:hardcore_number_sector_restriction}
+    \lean{ManyBody.HardCore.numberSectorPart_ne_zero_of_apply_ne_zero,
+        ManyBody.HardCore.exists_numberSectorPart_ne_zero,
+        ManyBody.HardCore.occupation_eq_zero_iff,
+        ManyBody.HardCore.numberSectorPart_zero,
+        ManyBody.HardCore.numberOperator_mulVec_numberSectorPart,
+        ManyBody.HardCore.isParticleSector_numberSectorPart,
+        ManyBody.HardCore.PreservesOccupation.mulVec_numberSectorPart,
+        ManyBody.HardCore.PreservesOccupation.mulVec_numberSectorPart_of_eigen}
+    \leanok
+    \uses{def:hardcore_sector_part}
+    Each $P_m x$ obeys $NP_m x=mP_m x$. If $x_\sigma\ne0$, the projection for
+    the occupation of $\sigma$ is nonzero, so every nonzero vector has a
+    nonzero component in some sector. Occupation zero occurs only at the
+    empty configuration, whose basis vector is $|\mathrm{vac}\rangle$;
+    thus $P_0x=x_{\mathrm{vac}}|\mathrm{vac}\rangle$.
+    If $B$ preserves occupation, then $BP_m=P_m B$, and if $Bx=\mu x$
+    then $B(P_m x)=\mu P_m x$.
+\end{theorem}
+\begin{proof}\leanok
+    The occupation mask selects the diagonal eigenvalue $m$ of $N$.
+    A sum of nonnegative occupation bits is zero only if each bit is zero.
+    For the commutation, the coefficient of $BP_m x$ at $\sigma$ is
+    $\sum_{\tau:\,\operatorname{occ}(\tau)=m}B_{\sigma\tau}x_\tau$.
+    This equals $(Bx)_\sigma$ if $\operatorname{occ}(\sigma)=m$ and is
+    zero otherwise, because $B_{\sigma\tau}$ vanishes between sectors.
+\end{proof}
