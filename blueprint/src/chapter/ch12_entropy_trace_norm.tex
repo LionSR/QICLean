@@ -1190,10 +1190,177 @@ Theorem~\ref{thm:trace_norm_abs}.
     \begin{align}
         (b-ra)+r(a-mb)=(1-rm)b\in C.
     \end{align}
-    If $rm>1$, scaling this vector would put $-b$ in $C$.
+    If $rm>1$, the positive scale $(rm-1)^{-1}$ gives
+    \begin{align}
+        (rm-1)^{-1}(1-rm)b=-b\in C,
+    \end{align}
+    contradicting salience.
     Finally, when $r>0$, one has $r^{-1}b-a=r^{-1}(b-ra)\in C$,
     and each feasible $tb-a\in C$ with $t>0$ gives
     $b-t^{-1}a\in C$, hence $t^{-1}\le r$.
+\end{proof}
+
+\begin{definition}[Dual ratios and the extended upper order scale]
+    \label{def:dual_order_ratios}
+    \lean{ProperCone.positiveDualRatios,ProperCone.upperRatio}
+    \leanok
+    For a closed cone $C$ and $a,b\in C$, let $R(a,b)$ be the set of
+    ratios $f(a)/f(b)$ of continuous real linear functionals $f\ge0$ on
+    $C$ with $f(b)>0$. The extended upper order scale is
+    \begin{align}
+        M(a,b)&=\inf\{t\ge0:tb-a\in C\}.
+    \end{align}
+    In the extended nonnegative reals the infimum of the empty set is
+    $+\infty$.
+\end{definition}
+
+\begin{lemma}[Order comparison by dual ratios]
+    \label{lem:dual_order_ratio_comparison}
+    \lean{ProperCone.exists_positive_functional_of_salient,
+        ProperCone.sub_smul_mem_iff_le_positiveDualRatios,
+        ProperCone.smul_sub_mem_iff_positiveDualRatios_le}
+    \leanok
+    \uses{def:dual_order_ratios}
+    Suppose $C$ is closed and salient, and $a,b\in C$ with $b\ne0$.
+    There is a nonnegative functional on $C$ with $f(b)>0$.
+    For $s\ge0$ the dual ratios characterize both comparisons:
+    \begin{align}
+        a-sb\in C &\quad\Longleftrightarrow\quad s\le r\text{ for all }r\in R(a,b),\\
+        sb-a\in C &\quad\Longleftrightarrow\quad r\le s\text{ for all }r\in R(a,b).
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    By salience, $-b$ is outside the cone, so separating $-b$ gives a
+    positive functional $g$ with $g(b)>0$. Applying a nonnegative
+    functional to an admissible residual gives the corresponding ratio
+    inequality. In the converse directions, separate the residual from
+    the cone. A separator of $a-sb$ has strictly positive value on $b$.
+    A separator $f$ of $sb-a$ might vanish on $b$; then $f(a)>0$ and
+    \begin{align}
+        t&=\frac{sg(b)+1}{f(a)},&
+        (g+tf)(b)&=g(b)>0,&
+        (g+tf)(a)&=g(a)+sg(b)+1>sg(b).
+    \end{align}
+    The ratio of $g+tf$ therefore violates the proposed upper bound.
+\end{proof}
+
+\begin{theorem}[Dual variational formulas for the projective scales]
+    \label{thm:dual_variational_projective_scales}
+    \lean{ProperCone.lowerRatio_eq_sInf_positiveDualRatios,
+        ProperCone.upperRatio_eq_sSup_positiveDualRatios,ProperCone.upperRatio_eq_inv_lowerRatio}
+    \leanok
+    \uses{def:lower_cone_ratio,def:dual_order_ratios}
+    If $C$ is closed and salient and $a,b\in C\setminus\{0\}$, then
+    \begin{align}
+        \inf(a/b)&=\inf R(a,b),&
+        M(a,b)&=\sup R(a,b)=\inf(b/a)^{-1},
+    \end{align}
+    with the inverse of zero interpreted as $+\infty$. These are
+    \cite[Equations~(8.59)--(8.61)]{Wolf2012Quantum}, with strictly
+    positive denominators and the unbounded branch made explicit.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:dual_order_ratio_comparison,lem:salient_cone_ratios}
+    The attained lower scale is the greatest lower bound of the dual
+    ratios. Each finite upper scale bounds all ratios. Conversely, if
+    their supremum is finite, it is itself an admissible upper scale.
+    A finite upper scale $t$ is strictly positive by salience and
+    $a\ne0$, and $tb-a\in C$ holds exactly when $b-t^{-1}a\in C$.
+    The attained reverse lower scale is therefore the reciprocal of the
+    least upper scale, or zero when no finite upper scale exists.
+\end{proof}
+
+\begin{lemma}[A dual functional strictly positive away from zero]
+    \label{lem:strict_dual_functional_compact_cone}
+    \lean{ProperCone.exists_strictlyPositive_functional_of_compact,
+        ProperCone.exists_strictlyPositive_functional}
+    \leanok
+    A closed salient cone with compact unit section admits a continuous
+    linear functional $h$ with $h(z)>0$ for every nonzero $z\in C$.
+    The unit section is compact in finite dimensions.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dual_order_ratio_comparison}
+    Every point of the unit section has a nonnegative dual functional
+    strictly positive at that point. Their positivity sets form an
+    open cover. Take the functionals $f_1,\dots,f_N$ of a finite subcover
+    and define $h=\sum_{i=1}^N f_i$. On the section at least one summand
+    is positive and none is negative. For $z\in C\setminus\{0\}$,
+    \begin{align}
+        h(z)&=\lVert z\rVert h(z/\lVert z\rVert)>0.
+    \end{align}
+\end{proof}
+
+\begin{lemma}[Two-term interpolation for nested order intervals]
+    \label{lem:strict_rank_two_cone_interpolation}
+    \lean{ProperCone.exists_strictlyPositive_map_pair_of_nested_scales}
+    \leanok
+    \uses{def:lower_cone_ratio,def:dual_order_ratios,lem:strict_dual_functional_compact_cone}
+    Let $C,K$ be closed cones with $C$ salient and admitting a continuous
+    functional strictly positive on $C\setminus\{0\}$. Let $x,y$ be
+    nonzero in $C$, and let $v\in\operatorname{int}K$. Suppose
+    $u-av,bv-u\in K$ with $\inf(x/y)<a\le b<M(x,y)$ and $M(x,y)$ finite.
+    There is a continuous linear map of rank at most two sending $x$ to
+    $u$, $y$ to $v$, and every nonzero point of $C$ into $\operatorname{int}K$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios}
+    Separate $x-ay$ and $by-x$ from $C$. Add a sufficiently small
+    positive multiple of the strictly positive functional to each
+    separator. The resulting functionals $f,g$ are strictly positive on
+    nonzero cone vectors and still negative on the respective
+    residuals. Thus $r=f(x)/f(y)<a\le b<s=g(x)/g(y)$. Define
+    \begin{align}
+        T(z)&=\frac{f(z)}{(s-r)f(y)}(sv-u)
+             +\frac{g(z)}{(s-r)g(y)}(u-rv).
+    \end{align}
+    Each output direction is the sum of a target residual and a
+    positive multiple of $v$, so both lie in the interior. Substitution
+    gives $T(x)=u$ and $T(y)=v$.
+\end{proof}
+
+\begin{theorem}[Interpolation of a strictly shorter projective pair]
+    \label{thm:strict_shorter_projective_pair}
+    \lean{ProperCone.exists_strictlyPositive_map_pair_of_lowerRatio_mul_lt}
+    \leanok
+    \uses{def:lower_cone_ratio}
+    Let the domain and target cones $C$ and $K$ be closed and salient,
+    with $C$ finite-dimensional. Consider nonzero vectors $x,y\in C$
+    with $n=\inf(y/x)>0$ and nonzero $u,v\in\operatorname{int}K$. Write
+    $m=\inf(x/y)$, $\ell=\inf(u/v)$, and $k=\inf(v/u)$.
+    If $mn<\ell k$, a strictly positive continuous linear map sends
+    $x$ to a positive multiple of $u$ and $y$ to $v$.
+    For interior pairs the hypothesis says that $(u,v)$ has strictly
+    smaller Hilbert distance than $(x,y)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,lem:strict_dual_functional_compact_cone,
+        lem:strict_rank_two_cone_interpolation}
+    The target scales $\ell,k$ are positive. Since $mn<\ell k$, take
+    $c=(m/\ell+k/n)/2>0$. This gives
+    \begin{align}
+        m &< c\ell \le c/k < 1/n,\\
+        cu-c\ell v &= c(u-\ell v)\in K,&
+        (c/k)v-cu &= c(v/k-u)\in K.
+    \end{align}
+    Apply the nested-interval lemma using the strictly positive
+    functional from compactness. This proves the interpolation step
+    used in the uniqueness theorem of \cite[Theorem~8.19]{Wolf2012Quantum}.
+\end{proof}
+
+\begin{lemma}[A monotone cone norm implies salience]
+    \label{lem:monotone_cone_norm_implies_salience}
+    \lean{ProperCone.NormMonotone.salient}
+    \leanok
+    \uses{def:lower_cone_ratio}
+    If the norm is monotone on $C$, then $C$ contains no opposite nonzero rays.
+\end{lemma}
+\begin{proof}\leanok
+    For $x,-x\in C$, monotonicity gives
+    \begin{align}
+        \lVert x\rVert\le\lVert x+(-x)\rVert=0,
+    \end{align}
+    hence $x=0$.
 \end{proof}
 
 \begin{lemma}[Attainment and bounds for cone ratios]
@@ -1210,13 +1377,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     If also $a\ne0$, then $\inf(a/b)\inf(b/a)\le1$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:salient_cone_ratios}
-    A monotone norm implies salience. Indeed, for $x,-x\in C$,
-    \begin{align}
-        \lVert x\rVert\le\lVert x+(-x)\rVert=0.
-    \end{align}
-    Lemma~\ref{lem:salient_cone_ratios} gives boundedness, attainment, and the
-    product bound. For each admissible $t$, norm monotonicity also gives
+    \uses{lem:salient_cone_ratios,lem:monotone_cone_norm_implies_salience}
+    Lemma~\ref{lem:monotone_cone_norm_implies_salience} supplies salience;
+    Lemma~\ref{lem:salient_cone_ratios} gives boundedness, attainment, and
+    the product bound. For each admissible $t$, norm monotonicity also gives
     \begin{align}
         t\lVert b\rVert\le\lVert tb+(a-tb)\rVert=\lVert a\rVert,
     \end{align}
@@ -1786,4 +1950,143 @@ Theorem~\ref{thm:trace_norm_abs}.
     solves $(m+t)n/(1+tn)=q$. Taking the negative logarithm gives
     the first distance and additivity gives the second. The sum of a
     cone vector and a positive multiple of an interior vector is interior.
+\end{proof}
+
+\begin{definition}[Finite metrics on interior rays]
+    \label{def:finite_interior_ray_metric}
+    \lean{ProperCone.InteriorRayPoint,ProperCone.InteriorRayPoint.hilbert,
+        ProperCone.InteriorRayMetric}
+    \leanok
+    \uses{def:finite_projective_distance}
+    Use nonzero interior vectors as representatives of positive rays.
+    Their Hilbert length is $D_C(x,y)$. A finite competing projective
+    metric $d$ on these representatives is nonnegative, symmetric,
+    satisfies the triangle inequality, and vanishes exactly when
+    $x=s y$ for some $s>0$.
+\end{definition}
+
+\begin{lemma}[Zero length on interior rays]
+    \label{lem:hilbert_interior_zero}
+    \lean{ProperCone.interior_ne_zero_of_rayPoint,
+        ProperCone.InteriorRayPoint.hilbert_nonneg,ProperCone.InteriorRayPoint.hilbert_eq_zero_iff}
+    \leanok
+    \uses{def:finite_interior_ray_metric}
+    If a closed salient cone has a nonzero interior point, every interior
+    point is nonzero. The Hilbert length of two such points is nonnegative
+    and is zero exactly when they lie on the same positive ray.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,lem:finite_projective_distance_nonnegative,
+        thm:extended_projective_distance_finite,thm:extended_projective_distance_geometry}
+    For any nonzero interior $u$, interiority of $0$ would give
+    $0-tu\in C$ for some $t>0$, contradicting salience. The two
+    lower ratios for interior points are strictly positive. Apply
+    nonnegativity and the zero criterion for the extended distance,
+    which embeds the real distance on these pairs.
+\end{proof}
+
+\begin{definition}[Uniform strict contraction for each strictly positive map]
+    \label{def:uniform_strict_ray_contractions}
+    \lean{ProperCone.IsStrictlyPositiveRayMap,ProperCone.interiorRayMap,
+        ProperCone.InteriorRayMetric.HasStrictContractions}
+    \leanok
+    \uses{def:finite_interior_ray_metric}
+    A strictly positive map sends every nonzero cone point into the
+    nonzero interior. A competing metric admits uniform strict
+    contractions if each such continuous linear endomorphism $T$ has
+    some $0\le q_T<1$ with
+    \begin{align}
+        d(Tx,Ty)&\le q_T\,d(x,y)
+    \end{align}
+    for all interior ray representatives. The coefficient may depend on
+    $T$ but not on the pair.
+\end{definition}
+
+\begin{theorem}[Strict comparison of lengths]
+    \label{thm:strict_hilbert_metric_order}
+    \lean{ProperCone.InteriorRayMetric.dist_lt_of_hilbert_lt}
+    \leanok
+    \uses{def:finite_interior_ray_metric,def:uniform_strict_ray_contractions}
+    Let $C$ be a closed salient cone in a finite-dimensional real space,
+    and let $d$ admit uniform strict contractions. For nonzero interior
+    pairs, $D_C(u,v)<D_C(x,y)$ implies $d(u,v)<d(x,y)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,lem:hilbert_interior_zero,thm:strict_shorter_projective_pair}
+    Strict comparison of the negative logarithms reverses the comparison
+    of the two positive ratio products. Strict interpolation gives a
+    map with $Tx=su$, $Ty=v$, $s>0$. The triangle inequality and zero
+    distance on a common ray give $d(su,v)=d(u,v)$. The longer pair has
+    $d(x,y)>0$, so
+    \begin{align}
+        d(u,v)&=d(Tx,Ty)\le q_T d(x,y)<d(x,y).
+    \end{align}
+\end{proof}
+
+\begin{lemma}[An injective strictly positive endomorphism]
+    \label{lem:injective_strictly_positive_cone_endomorphism}
+    \lean{ProperCone.exists_injective_strictlyPositiveRayMap}
+    \leanok
+    \uses{def:uniform_strict_ray_contractions}
+    A closed salient finite-dimensional cone with a nonzero interior
+    point admits an injective strictly positive continuous linear map.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:strict_dual_functional_compact_cone,thm:birkhoff_relaxed_interior_residuals}
+    For an interior $u$ and a functional $h$ strictly positive on
+    nonzero cone vectors, set $A z=z+h(z)u$. This maps nonzero cone
+    points to the interior, and
+    \begin{align}
+        h(Az)&=(1+h(u))h(z).
+    \end{align}
+    Equality of two images implies equality of the functional values
+    and hence equality of the inputs. In particular only zero maps to zero.
+\end{proof}
+
+\begin{theorem}[Uniform smallness at zero Hilbert length]
+    \label{thm:uniform_smallness_at_zero_hilbert_length}
+    \lean{ProperCone.InteriorRayMetric.uniformly_small_of_hilbert_small}
+    \leanok
+    \uses{def:finite_interior_ray_metric,def:uniform_strict_ray_contractions}
+    Under the hypotheses of strict comparison, for each $\epsilon>0$
+    there is $\delta>0$ so that $D_C(x,y)<\delta$ implies
+    $d(x,y)<\epsilon$ for every nonzero interior pair.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hilbert_interior_zero,lem:injective_strictly_positive_cone_endomorphism,
+        thm:strict_hilbert_metric_order}
+    If all Hilbert lengths are zero, so are all $d$ lengths. Otherwise
+    choose $(a,b)$ on distinct interior rays and an injective strictly
+    positive $A$. Injectivity keeps the iterated rays distinct, while
+    \begin{align}
+        d(A^n a,A^n b)&\le q_A^n d(a,b)\longrightarrow0.
+    \end{align}
+    Choose $n$ with this length below $\epsilon$ and take the positive
+    $\delta=D_C(A^n a,A^n b)$. Strict comparison gives the result.
+\end{proof}
+
+\begin{theorem}[Equal Hilbert lengths give equal competing lengths]
+    \label{thm:projective_metric_constant_on_hilbert_lengths}
+    \lean{ProperCone.InteriorRayMetric.dist_le_of_hilbert_le,
+        ProperCone.InteriorRayMetric.dist_eq_of_hilbert_eq}
+    \leanok
+    \uses{def:finite_interior_ray_metric,def:uniform_strict_ray_contractions}
+    Under the same hypotheses, weak comparison of Hilbert lengths
+    implies weak comparison of the corresponding $d$ lengths. Thus
+    $d$ is constant on each fiber of $D_C$. This is the ordering step
+    toward the uniqueness in \cite[Theorem~8.19]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hilbert_interior_zero,thm:strict_hilbert_metric_order,
+        thm:uniform_smallness_at_zero_hilbert_length,thm:projective_segment_subdivision}
+    The strict case has already been proved, and zero lengths agree.
+    Suppose $D_C(x,y)=D_C(u,v)=L>0$. For each $\epsilon>0$, take
+    $0<s<L$ small enough that segments of Hilbert length $s$ have
+    $d$ length less than $\epsilon$. Cut the segment from $x$ to $y$
+    at $z$ with $D_C(x,z)=s$ and $D_C(z,y)=L-s$. Then
+    \begin{align}
+        d(x,y)&\le d(x,z)+d(z,y)<\epsilon+d(u,v).
+    \end{align}
+    Letting $\epsilon$ decrease to zero gives the weak comparison.
+    Interchanging the pairs gives equality.
 \end{proof}
