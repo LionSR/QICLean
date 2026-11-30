@@ -1577,7 +1577,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Trace distance from Hilbert's projective distance]
     \label{thm:trace_distance_from_extended_projective_distance}
-    \lean{SemidefiniteProgram.HermitianMatrix.traceDistance_le_projectiveContractionFactor}
+    \lean{SemidefiniteProgram.HermitianMatrix.traceDistance_le_projectiveContractionFactor,
+        SemidefiniteProgram.HermitianMatrix.ne_zero_of_toMatrix_trace_eq_one}
     \leanok
     \uses{def:hermitian_psd_cone,def:extended_projective_diameter,def:trace_distance,
         def:density_matrices}
@@ -1592,7 +1593,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:hermitian_psd_projective_order,thm:extended_projective_distance_finite,
-        thm:trace_distance_sandwich_ratios,lem:salient_cone_ratios}
+        thm:trace_distance_sandwich_ratios,lem:salient_cone_ratios,lem:trace_distance_jordan}
     If the distance is infinite, use $\delta(A,B)\le 1$.
     Otherwise the trace-one matrices are nonzero and the lower scale
     $m=\inf(A/B)$ and upper scale $M=1/\inf(B/A)$ are positive and
