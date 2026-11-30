@@ -300,6 +300,30 @@ adaptive conversion of their density matrices in the sense of Chapter~\ref{ch:pr
     region gives $P_m=\mathbf{1}$.
 \end{proof}
 
+\begin{lemma}[Relabelling local site bases]
+    \label{lem:measurement_relabel_basis}
+    \lean{QuantumCircuit.IsMeasurementConversion.relabelBasis,
+        QuantumCircuit.IsOneRoundConversion.relabelBasis}
+    \leanok
+    \uses{def:measurement_conversion, def:measurement_one_round,
+        thm:measurement_conversion_comp, thm:unitary_relabel_basis}
+    Fixing the sites and geometry, relabelling the input local bases along bijections
+    $f_s\colon X_s\to X'_s$ and the output local bases along $g_s\colon Z_s\to Z'_s$ carries
+    every deterministic conversion with measurements of depth at most $T$ between $\varphi$
+    and $\psi$ to one of the same depth between the relabelled vectors. Similarly, relabelling
+    the local bases along $f_s\colon X_s\to Y_s$ preserves conversions with one round of
+    measurements in depths $(T_1,T_2)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Each local basis bijection defines an onsite unitary layer of depth $0$; prepending the
+    inverse input relabelling and appending the output relabelling preserves measurement
+    conversions and depth by Theorem~\ref{thm:measurement_conversion_comp}. For a one-round
+    conversion, relabelling both unitary circuits by Theorem~\ref{thm:unitary_relabel_basis},
+    the onsite corrections sitewise, and the measurement outcomes along the induced region
+    bijection conjugates the branch operators and preserves both depths.
+\end{proof}
+
 \input{chapter/ch22_ghz}
 
 \input{chapter/ch22_teleportation}

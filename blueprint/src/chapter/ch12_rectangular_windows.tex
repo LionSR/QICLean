@@ -30,9 +30,13 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
         Matrix.channelInterval_isKrausCP,Matrix.channelInterval_isKrausCPTP,
         Kraus.rectangularTransfer_apply,Kraus.rectangularTransfer_eq_channelInterval,
         Kraus.rectangularEval_eq_chain_eval,Kraus.rectangularTransfer_eq_chain_transfer,
-        Kraus.Chain.eval_zero,Kraus.Chain.eval_succ,
+        Kraus.Chain.eval_zero,Kraus.Chain.eval_succ,Kraus.Chain.eval_succ',
+        Kraus.Chain.eval_add,Kraus.Chain.eval_append,
         Kraus.Chain.eval_const_eq_evalWord,Kraus.Chain.eval_congr,
-        Kraus.Chain.eval_smul,Kraus.Chain.transfer_apply,
+        Kraus.Chain.eval_smul,Kraus.Chain.eval_constBond_eq_prod_ofFn,
+        Kraus.Chain.eval_constBond_eq_finProd,Kraus.Chain.transfer_apply,
+        Kraus.Chain.rectangularKrausMap_eval,Kraus.Chain.transfer_constBond_eq_prod_ofFn,
+        Kraus.Chain.eval_row_isometry,Kraus.Chain.transfer_eq_channelInterval,
         Matrix.isKrausCPTP_rectangularKrausMap_finCast}
     \leanok
     \uses{def:rectangular_channel_interval}
@@ -40,8 +44,16 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
     Complete positivity, and trace preservation when present, are retained.
     For Kraus maps $E_i(X)=\sum_{s\in\alpha_i} A_i^sX(A_i^s)^\dagger$,
     \begin{align}
-        F_{0:n}(X)=\sum_{\boldsymbol s}A^{\boldsymbol s}X(A^{\boldsymbol s})^\dagger.
+        F_{0:n}(X)=\sum_{\boldsymbol s}A^{\boldsymbol s}X(A^{\boldsymbol s})^\dagger,
     \end{align}
+    so the chain transfer map agrees with the rectangular Kraus map of the chain
+    product and with the ordered interval of site channels on finite bond spaces.
+    The chain product peels from the right, splits at any cut $m$ into the product
+    of the prefix and suffix chains (in particular along concatenated configurations
+    for a constant alphabet), preserves the unital condition
+    $\sum_s A_i^s(A_i^s)^\dagger = \Id$ across the chain, and reduces for a constant
+    bond space to the ordered product of the selected site matrices and of the site
+    transfer maps.
     When the bases and Kraus family are independent of the site, the chain
     product agrees with ordinary word evaluation; scaling site $i$ by $c_i$
     scales the product by $\prod_i c_i$, and sitewise equal matrices yield equal
@@ -51,7 +63,40 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
 \end{theorem}
 \begin{proof}\leanok
     Induct on the right cut, adjoining its channel on the right.
-    The Kraus expansion follows by summing over successive indices.
+    The Kraus expansion follows by summing over successive indices; peeling from
+    the right, splitting at a cut, the constant-bond product formulas, and the
+    unital row-isometry identity follow by induction on the chain length.
+\end{proof}
+
+\begin{theorem}[Path expansion, cyclic traces, and zero padding]
+    \label{thm:rectangular_chain_paths}
+    \lean{Kraus.Chain.eval_apply_eq_sum_path,
+        Kraus.Chain.eval_apply_unique_endpoints,
+        Kraus.Chain.sum_diag_eval_eq_sum_cyclic,
+        Kraus.Chain.trace_eval_constBond_eq_sum_cyclic,
+        Kraus.Chain.zeroPad_eval}
+    \leanok
+    \uses{def:rectangular_channel_interval,thm:rectangular_channel_composition}
+    For any endpoint indices $a\in\beta_0$ and $b\in\beta_n$, the $(a,b)$-entry of
+    $A^{\boldsymbol s}$ is the sum over all virtual paths
+    $g=(g_0,\dots,g_n)\in\prod_{k=0}^n\beta_k$ with $g_0=a$ and $g_n=b$ of the
+    entry product $\prod_{k=0}^{n-1}(A_k^{s_k})_{g_k,g_{k+1}}$. When $\beta_0$ and
+    $\beta_n$ have at most one element, the endpoint constraint is vacuous. For
+    $n\ge 1$ and a bijection $e\colon\beta_0\to\beta_n$, the diagonal sum
+    $\sum_{a\in\beta_0}(A^{\boldsymbol s})_{a,e(a)}$ equals the sum over cyclic
+    paths $(g_0,\dots,g_{n-1})\in\prod_{k=0}^{n-1}\beta_k$ closed by $e(g_0)$; for
+    a constant bond space $\gamma$, this yields
+    $\tr(A^{\boldsymbol s})=\sum_{g}\prod_{k=0}^{n-1}(A_k^{s_k})_{g_k,g_{k+1}}$
+    with indices taken cyclically modulo $n$. Finally, for $n\ge 1$ and finite bond
+    dimensions $b_i\le D$ ($0\le i\le n$), zero padding to $D\times D$ matrices
+    commutes with chain evaluation.
+\end{theorem}
+\begin{proof}\leanok
+    The path expansion follows by induction on $n$, expanding the leading matrix
+    product and splitting paths at the first bond. Summing over $a\in\beta_0$
+    enforces $g_n=e(g_0)$ and removes the last coordinate of the path. Zero padding
+    commutes with each intermediate multiplication whenever $b_i\le D$, giving the
+    padded chain formula by induction on $n\ge 1$.
 \end{proof}
 
 \begin{theorem}[Compatible cyclic densities]
