@@ -243,30 +243,23 @@ def flag01HeraldedExtractKraus (A C : Type)
         if (f₀ 0).isRight = false ∧ (f₀ 1).isRight = true then 0
         else Matrix.single none f₀ 1
 
-theorem isTP_flag01HeraldedExtractKraus (A C : Type)
-    [Fintype A] [DecidableEq A] [Fintype C] [DecidableEq C] :
-    (flag01HeraldedExtractKraus A C).IsTP := by
-  rw [KrausFamily.isTP_iff_effect_eq_one, KrausFamily.effect]
-  change (∑ i : Option (Fin 2 → A ⊕ C),
-      ((flag01HeraldedExtractKraus A C).op i)ᴴ * (flag01HeraldedExtractKraus A C).op i) = 1
-  rw [Fintype.sum_option]
-  have hnone :
-      ((flag01HeraldedExtractKraus A C).op none)ᴴ * (flag01HeraldedExtractKraus A C).op none =
-        twoCopyFlagProj A C (false, true) := by
-    rw [← flag01ExtractMat_conjTranspose_mul_self A C]
-    ext f g
-    simp [flag01HeraldedExtractKraus, Matrix.mul_apply, Fintype.sum_option]
-  have hsome : ∀ f₀ : Fin 2 → A ⊕ C,
-      ((flag01HeraldedExtractKraus A C).op (some f₀))ᴴ *
-          (flag01HeraldedExtractKraus A C).op (some f₀) =
+private theorem isTP_of_flag01_branch {A C Z : Type}
+    [Fintype A] [DecidableEq A] [Fintype C] [DecidableEq C] [Fintype Z] [DecidableEq Z]
+    (op : Option (Fin 2 → A ⊕ C) → Matrix Z (Fin 2 → A ⊕ C) ℂ) (z₀ : Z)
+    (hnone : (op none)ᴴ * op none = twoCopyFlagProj A C (false, true))
+    (hsome : ∀ f₀ : Fin 2 → A ⊕ C, op (some f₀) =
+      if (f₀ 0).isRight = false ∧ (f₀ 1).isRight = true then 0 else Matrix.single z₀ f₀ 1) :
+    (∑ i : Option (Fin 2 → A ⊕ C), (op i)ᴴ * op i) = 1 := by
+  rw [Fintype.sum_option, hnone]
+  have hsome_mul : ∀ f₀ : Fin 2 → A ⊕ C,
+      (op (some f₀))ᴴ * op (some f₀) =
         if (f₀ 0).isRight = false ∧ (f₀ 1).isRight = true then 0
         else Matrix.single f₀ f₀ 1 := fun f₀ ↦ by
-    simp only [flag01HeraldedExtractKraus]
+    rw [hsome f₀]
     split_ifs
     · simp
     · rw [Matrix.conjTranspose_single, star_one, Matrix.single_mul_single_same, one_mul]
-  rw [hnone]
-  simp_rw [hsome]
+  simp_rw [hsome_mul]
   ext f g
   simp only [Matrix.add_apply, Matrix.sum_apply, twoCopyFlagProj, Matrix.diagonal_apply,
     Matrix.one_apply]
@@ -300,6 +293,90 @@ theorem isTP_flag01HeraldedExtractKraus (A C : Type)
       by_cases hf : f₀ = f
       · subst hf; simp [hfg]
       · simp [hf]
+
+private theorem flag01_complement_mul_proj_eq_zero {X Y Z : Type}
+    [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y] [DecidableEq Z]
+    (z₀ : Z) (f₀ : Fin 2 → X ⊕ Y) :
+    (if (f₀ 0).isRight = false ∧ (f₀ 1).isRight = true then (0 : Matrix Z (Fin 2 → X ⊕ Y) ℂ)
+      else Matrix.single z₀ f₀ 1) * twoCopyFlagProj X Y (false, true) = 0 := by
+  split_ifs with h01
+  · simp
+  · ext z g
+    rw [twoCopyFlagProj, Matrix.mul_diagonal]
+    simp only [Matrix.single_apply, Matrix.zero_apply]
+    by_cases hg : g = f₀
+    · subst hg
+      have hite : (if (g 0).isRight = (false, true).1 ∧ (g 1).isRight = (false, true).2
+          then (1 : ℂ) else 0) = 0 := by
+        split_ifs with hc
+        · exact absurd hc h01
+        · rfl
+      rw [hite, mul_zero]
+    · simp [Ne.symm hg]
+
+private theorem flag01_branch01_sum_eq
+    {A B C D ZA ZB : Type}
+    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
+    (opA : Option (Fin 2 → A ⊕ C) → Matrix ZA (Fin 2 → A ⊕ C) ℂ)
+    (opB : Option (Fin 2 → B ⊕ D) → Matrix ZB (Fin 2 → B ⊕ D) ℂ)
+    (MA : Matrix ZA (Fin 2 → A ⊕ C) ℂ) (MB : Matrix ZB (Fin 2 → B ⊕ D) ℂ)
+    (hA0 : ∀ f₀, opA (some f₀) * twoCopyFlagProj A C (false, true) = 0)
+    (hB0 : ∀ f₀, opB (some f₀) * twoCopyFlagProj B D (false, true) = 0)
+    (hAn : opA none * twoCopyFlagProj A C (false, true) = MA)
+    (hBn : opB none * twoCopyFlagProj B D (false, true) = MB)
+    (X : Matrix ((Fin 2 → A ⊕ C) × (Fin 2 → B ⊕ D))
+      ((Fin 2 → A ⊕ C) × (Fin 2 → B ⊕ D)) ℂ) :
+    (∑ i : Option (Fin 2 → A ⊕ C), ∑ j : Option (Fin 2 → B ⊕ D),
+      (opA i ⊗ₖ opB j) *
+        ((twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true)) * X *
+          (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ) *
+        (opA i ⊗ₖ opB j)ᴴ) =
+    (MA ⊗ₖ MB) * X * (MA ⊗ₖ MB)ᴴ := by
+  rw [Fintype.sum_option]
+  have htail1 :
+      ∑ i : Fin 2 → A ⊕ C, ∑ j : Option (Fin 2 → B ⊕ D),
+        (opA (some i) ⊗ₖ opB j) *
+          ((twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true)) * X *
+            (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ) *
+          (opA (some i) ⊗ₖ opB j)ᴴ = 0 := by
+    refine Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ ?_
+    simp only [← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, hA0,
+      Matrix.zero_kronecker, Matrix.zero_mul]
+  rw [htail1, add_zero, Fintype.sum_option]
+  have htail2 :
+      ∑ j : Fin 2 → B ⊕ D,
+        (opA none ⊗ₖ opB (some j)) *
+          ((twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true)) * X *
+            (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ) *
+          (opA none ⊗ₖ opB (some j))ᴴ = 0 := by
+    refine Finset.sum_eq_zero fun j _ ↦ ?_
+    simp only [← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, hB0,
+      Matrix.kronecker_zero, Matrix.zero_mul]
+  rw [htail2, add_zero]
+  have hL :
+      (opA none ⊗ₖ opB none) *
+        (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true)) = MA ⊗ₖ MB := by
+    rw [← Matrix.mul_kronecker_mul, hAn, hBn]
+  have hR :
+      (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ *
+        (opA none ⊗ₖ opB none)ᴴ = (MA ⊗ₖ MB)ᴴ := by
+    rw [← Matrix.conjTranspose_mul, hL]
+  calc _ = ((opA none ⊗ₖ opB none) *
+              (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))) * X *
+              ((twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ *
+                (opA none ⊗ₖ opB none)ᴴ) := by
+          simp only [Matrix.mul_assoc]
+    _ = (MA ⊗ₖ MB) * X * (MA ⊗ₖ MB)ᴴ := by rw [hL, hR]
+
+theorem isTP_flag01HeraldedExtractKraus (A C : Type)
+    [Fintype A] [DecidableEq A] [Fintype C] [DecidableEq C] :
+    (flag01HeraldedExtractKraus A C).IsTP := by
+  rw [KrausFamily.isTP_iff_effect_eq_one, KrausFamily.effect]
+  refine isTP_of_flag01_branch (flag01HeraldedExtractKraus A C).op none ?_ (fun _ ↦ rfl)
+  rw [← flag01ExtractMat_conjTranspose_mul_self A C]
+  ext f g
+  simp [flag01HeraldedExtractKraus, Matrix.mul_apply, Fintype.sum_option]
 
 /-- Embed a bipartite matrix on `(A × C) × (B × D)` into the heralded `some`-sector of
 `Option (A × C) × Option (B × D)`. -/
@@ -607,26 +684,6 @@ theorem toSeparableOperation_map_flag01HeraldedCircuit_flaggedHalf
           bipartiteCopies 2 (flaggedHalf ρ σ) *
           (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ) =
       (1 / 4 : ℂ) • embedSomeBipartite (bipartiteTensor ρ σ) := by
-    rw [toSeparableOperation_map_bipartiteOnsiteLayer]
-    have hmul_zero : ∀ {X Y : Type} [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
-        (f₀ : Fin 2 → X ⊕ Y),
-        (flag01HeraldedExtractKraus X Y).op (some f₀) * twoCopyFlagProj X Y (false, true) = 0 := by
-      intro X Y _ _ _ _ f₀
-      simp only [flag01HeraldedExtractKraus]
-      split_ifs with h01
-      · simp
-      · ext o g
-        rw [twoCopyFlagProj, Matrix.mul_diagonal]
-        simp only [Matrix.single_apply, Matrix.zero_apply]
-        by_cases hg : g = f₀
-        · subst hg
-          have hite : (if (g 0).isRight = (false, true).1 ∧ (g 1).isRight = (false, true).2
-              then (1 : ℂ) else 0) = 0 := by
-            split_ifs with hc
-            · exact absurd hc h01
-            · rfl
-          rw [hite, mul_zero]
-        · simp [Ne.symm hg]
     have hmul_none : ∀ {X Y : Type} [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y],
         (flag01HeraldedExtractKraus X Y).op none * twoCopyFlagProj X Y (false, true) =
           (flag01HeraldedExtractKraus X Y).op none := by
@@ -640,67 +697,12 @@ theorem toSeparableOperation_map_flag01HeraldedCircuit_flaggedHalf
         by_cases hgp : g = flag01 p
         · subst hgp; simp [flag01]
         · simp [hgp]
-    change (∑ i : Option (Fin 2 → A ⊕ C), ∑ j : Option (Fin 2 → B ⊕ D), _) = _
-    rw [Fintype.sum_option]
-    have htail :
-        ∑ i : Fin 2 → A ⊕ C, ∑ j : Option (Fin 2 → B ⊕ D),
-          ((flag01HeraldedExtractKraus A C).op (some i) ⊗ₖ
-              (flag01HeraldedExtractKraus B D).op j) *
-            ((twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true)) *
-              bipartiteCopies 2 (flaggedHalf ρ σ) *
-              (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ) *
-            ((flag01HeraldedExtractKraus A C).op (some i) ⊗ₖ
-              (flag01HeraldedExtractKraus B D).op j)ᴴ = 0 := by
-      refine Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ ?_
-      simp only [← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, hmul_zero,
-        Matrix.zero_kronecker, Matrix.zero_mul]
-    rw [htail, add_zero, Fintype.sum_option]
-    have htail2 :
-        ∑ j : Fin 2 → B ⊕ D,
-          ((flag01HeraldedExtractKraus A C).op none ⊗ₖ
-              (flag01HeraldedExtractKraus B D).op (some j)) *
-            ((twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true)) *
-              bipartiteCopies 2 (flaggedHalf ρ σ) *
-              (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ) *
-            ((flag01HeraldedExtractKraus A C).op none ⊗ₖ
-              (flag01HeraldedExtractKraus B D).op (some j))ᴴ = 0 := by
-      refine Finset.sum_eq_zero fun j _ ↦ ?_
-      simp only [← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, hmul_zero,
-        Matrix.kronecker_zero, Matrix.zero_mul]
-    rw [htail2, add_zero]
-    have hL :
-        ((flag01HeraldedExtractKraus A C).op none ⊗ₖ (flag01HeraldedExtractKraus B D).op none) *
-          (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true)) =
-        ((flag01HeraldedExtractKraus A C).op none ⊗ₖ
-          (flag01HeraldedExtractKraus B D).op none) := by
-      rw [← Matrix.mul_kronecker_mul, hmul_none, hmul_none]
-    have hR :
-        (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ *
-          ((flag01HeraldedExtractKraus A C).op none ⊗ₖ
-            (flag01HeraldedExtractKraus B D).op none)ᴴ =
-        ((flag01HeraldedExtractKraus A C).op none ⊗ₖ
-          (flag01HeraldedExtractKraus B D).op none)ᴴ := by
-      rw [← Matrix.conjTranspose_mul, hL]
-    have hcollapse :
-        ((flag01HeraldedExtractKraus A C).op none ⊗ₖ (flag01HeraldedExtractKraus B D).op none) *
-          ((twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true)) *
-            bipartiteCopies 2 (flaggedHalf ρ σ) *
-            (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ) *
-          ((flag01HeraldedExtractKraus A C).op none ⊗ₖ (flag01HeraldedExtractKraus B D).op none)ᴴ =
-        ((flag01HeraldedExtractKraus A C).op none ⊗ₖ (flag01HeraldedExtractKraus B D).op none) *
-          bipartiteCopies 2 (flaggedHalf ρ σ) *
-          ((flag01HeraldedExtractKraus A C).op none ⊗ₖ
-            (flag01HeraldedExtractKraus B D).op none)ᴴ := by
-      calc _ = (((flag01HeraldedExtractKraus A C).op none ⊗ₖ
-                  (flag01HeraldedExtractKraus B D).op none) *
-                (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))) *
-                bipartiteCopies 2 (flaggedHalf ρ σ) *
-                ((twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ *
-                  ((flag01HeraldedExtractKraus A C).op none ⊗ₖ
-                    (flag01HeraldedExtractKraus B D).op none)ᴴ) := by
-              simp only [Matrix.mul_assoc]
-        _ = _ := by rw [hL, hR]
-    rw [hcollapse]
+    rw [toSeparableOperation_map_bipartiteOnsiteLayer]
+    refine (flag01_branch01_sum_eq
+      (flag01HeraldedExtractKraus A C).op (flag01HeraldedExtractKraus B D).op
+      ((flag01HeraldedExtractKraus A C).op none) ((flag01HeraldedExtractKraus B D).op none)
+      (flag01_complement_mul_proj_eq_zero none) (flag01_complement_mul_proj_eq_zero none)
+      hmul_none hmul_none _).trans ?_
     ext ⟨oA, oB⟩ ⟨oA', oB'⟩
     cases oA with
     | none => simp [embedSomeBipartite, flag01HeraldedExtractKraus, Matrix.mul_apply,
@@ -833,57 +835,8 @@ theorem isTP_flag01ExtractOrFallbackKraus (A C : Type)
     [Fintype A] [DecidableEq A] [Fintype C] [DecidableEq C] (a₀ : A) (c₀ : C) :
     (flag01ExtractOrFallbackKraus A C a₀ c₀).IsTP := by
   rw [KrausFamily.isTP_iff_effect_eq_one, KrausFamily.effect]
-  change (∑ i : Option (Fin 2 → A ⊕ C),
-      ((flag01ExtractOrFallbackKraus A C a₀ c₀).op i)ᴴ *
-        (flag01ExtractOrFallbackKraus A C a₀ c₀).op i) = 1
-  rw [Fintype.sum_option]
-  have hnone : ((flag01ExtractOrFallbackKraus A C a₀ c₀).op none)ᴴ *
-      (flag01ExtractOrFallbackKraus A C a₀ c₀).op none = twoCopyFlagProj A C (false, true) :=
-    flag01ExtractMat_conjTranspose_mul_self A C
-  have hsome : ∀ f₀ : Fin 2 → A ⊕ C,
-      ((flag01ExtractOrFallbackKraus A C a₀ c₀).op (some f₀))ᴴ *
-          (flag01ExtractOrFallbackKraus A C a₀ c₀).op (some f₀) =
-        if (f₀ 0).isRight = false ∧ (f₀ 1).isRight = true then 0
-        else Matrix.single f₀ f₀ 1 := fun f₀ ↦ by
-    simp only [flag01ExtractOrFallbackKraus]
-    split_ifs
-    · simp
-    · rw [Matrix.conjTranspose_single, star_one, Matrix.single_mul_single_same, one_mul]
-  rw [hnone]
-  simp_rw [hsome]
-  ext f g
-  simp only [Matrix.add_apply, Matrix.sum_apply, twoCopyFlagProj, Matrix.diagonal_apply,
-    Matrix.one_apply]
-  by_cases hfg : f = g
-  · subst hfg
-    simp only [↓reduceIte]
-    by_cases h01 : (f 0).isRight = false ∧ (f 1).isRight = true
-    · simp only [h01, and_self, ↓reduceIte]
-      have hz : (∑ f₀ : Fin 2 → A ⊕ C,
-          (if (f₀ 0).isRight = false ∧ (f₀ 1).isRight = true then
-            (0 : Matrix (Fin 2 → A ⊕ C) (Fin 2 → A ⊕ C) ℂ)
-          else Matrix.single f₀ f₀ 1) f f) = 0 := by
-        refine Finset.sum_eq_zero fun f₀ _ ↦ ?_
-        split_ifs with hf₀
-        · simp
-        · have hne : f₀ ≠ f := fun h ↦ hf₀ (h ▸ h01)
-          simp [hne]
-      rw [hz, add_zero]
-    · simp only [h01, ↓reduceIte, zero_add]
-      rw [Finset.sum_eq_single f]
-      · split_ifs
-        simp
-      · intro f₀ _ hf₀
-        split_ifs <;> simp [hf₀]
-      · simp
-  · simp only [hfg, ↓reduceIte, zero_add]
-    refine Finset.sum_eq_zero fun f₀ _ ↦ ?_
-    split_ifs
-    · simp
-    · simp only [Matrix.single_apply]
-      by_cases hf : f₀ = f
-      · subst hf; simp [hfg]
-      · simp [hf]
+  exact isTP_of_flag01_branch (flag01ExtractOrFallbackKraus A C a₀ c₀).op (a₀, c₀)
+    (flag01ExtractMat_conjTranspose_mul_self A C) (fun _ ↦ rfl)
 
 /-- On the flag-`01` post-measurement branch of `bipartiteCopies 2 (flaggedHalf ρ σ)`, applying
 `flag01ExtractOrFallbackKraus` on both parties extracts `(1 / 4) • bipartiteTensor ρ σ`. -/
@@ -899,27 +852,6 @@ theorem toSeparableOperation_map_flag01ExtractOrFallback_branch01
         bipartiteCopies 2 (flaggedHalf ρ σ) *
         (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ) =
       (1 / 4 : ℂ) • bipartiteTensor ρ σ := by
-  rw [toSeparableOperation_map_bipartiteOnsiteLayer]
-  have hmul_zero : ∀ {X Y : Type} [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
-      (x₀ : X) (y₀ : Y) (f₀ : Fin 2 → X ⊕ Y),
-      (flag01ExtractOrFallbackKraus X Y x₀ y₀).op (some f₀) *
-        twoCopyFlagProj X Y (false, true) = 0 := by
-    intro X Y _ _ _ _ x₀ y₀ f₀
-    simp only [flag01ExtractOrFallbackKraus]
-    split_ifs with h01
-    · simp
-    · ext p g
-      rw [twoCopyFlagProj, Matrix.mul_diagonal]
-      simp only [Matrix.single_apply, Matrix.zero_apply]
-      by_cases hg : g = f₀
-      · subst hg
-        have hite : (if (g 0).isRight = (false, true).1 ∧ (g 1).isRight = (false, true).2
-            then (1 : ℂ) else 0) = 0 := by
-          split_ifs with hc
-          · exact absurd hc h01
-          · rfl
-        rw [hite, mul_zero]
-      · simp [Ne.symm hg]
   have hmul_none : ∀ {X Y : Type} [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
       (x₀ : X) (y₀ : Y),
       (flag01ExtractOrFallbackKraus X Y x₀ y₀).op none * twoCopyFlagProj X Y (false, true) =
@@ -931,58 +863,12 @@ theorem toSeparableOperation_map_flag01ExtractOrFallback_branch01
     by_cases hgp : g = flag01 p
     · subst hgp; simp [flag01]
     · simp [hgp]
-  change (∑ i : Option (Fin 2 → A ⊕ C), ∑ j : Option (Fin 2 → B ⊕ D), _) = _
-  rw [Fintype.sum_option]
-  have htail1 :
-      ∑ i : Fin 2 → A ⊕ C, ∑ j : Option (Fin 2 → B ⊕ D),
-        ((flag01ExtractOrFallbackKraus A C a₀ c₀).op (some i) ⊗ₖ
-            (flag01ExtractOrFallbackKraus B D b₀ d₀).op j) *
-          ((twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true)) *
-            bipartiteCopies 2 (flaggedHalf ρ σ) *
-            (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ) *
-          ((flag01ExtractOrFallbackKraus A C a₀ c₀).op (some i) ⊗ₖ
-            (flag01ExtractOrFallbackKraus B D b₀ d₀).op j)ᴴ = 0 := by
-    refine Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ ?_
-    simp only [← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, hmul_zero,
-      Matrix.zero_kronecker, Matrix.zero_mul]
-  rw [htail1, add_zero, Fintype.sum_option]
-  have htail2 :
-      ∑ j : Fin 2 → B ⊕ D,
-        ((flag01ExtractOrFallbackKraus A C a₀ c₀).op none ⊗ₖ
-            (flag01ExtractOrFallbackKraus B D b₀ d₀).op (some j)) *
-          ((twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true)) *
-            bipartiteCopies 2 (flaggedHalf ρ σ) *
-            (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ) *
-          ((flag01ExtractOrFallbackKraus A C a₀ c₀).op none ⊗ₖ
-            (flag01ExtractOrFallbackKraus B D b₀ d₀).op (some j))ᴴ = 0 := by
-    refine Finset.sum_eq_zero fun j _ ↦ ?_
-    simp only [← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, hmul_zero,
-      Matrix.kronecker_zero, Matrix.zero_mul]
-  rw [htail2, add_zero]
-  have hL :
-      ((flag01ExtractOrFallbackKraus A C a₀ c₀).op none ⊗ₖ
-          (flag01ExtractOrFallbackKraus B D b₀ d₀).op none) *
-        (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true)) =
-      flag01ExtractMat A C ⊗ₖ flag01ExtractMat B D := by
-    rw [← Matrix.mul_kronecker_mul, hmul_none, hmul_none]
-  have hR :
-      (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ *
-        ((flag01ExtractOrFallbackKraus A C a₀ c₀).op none ⊗ₖ
-          (flag01ExtractOrFallbackKraus B D b₀ d₀).op none)ᴴ =
-      (flag01ExtractMat A C ⊗ₖ flag01ExtractMat B D)ᴴ := by
-    rw [← Matrix.conjTranspose_mul, hL]
-  calc _ = (((flag01ExtractOrFallbackKraus A C a₀ c₀).op none ⊗ₖ
-              (flag01ExtractOrFallbackKraus B D b₀ d₀).op none) *
-            (twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))) *
-            bipartiteCopies 2 (flaggedHalf ρ σ) *
-            ((twoCopyFlagProj A C (false, true) ⊗ₖ twoCopyFlagProj B D (false, true))ᴴ *
-              ((flag01ExtractOrFallbackKraus A C a₀ c₀).op none ⊗ₖ
-                (flag01ExtractOrFallbackKraus B D b₀ d₀).op none)ᴴ) := by
-          simp only [Matrix.mul_assoc]
-    _ = (flag01ExtractMat A C ⊗ₖ flag01ExtractMat B D) *
-          bipartiteCopies 2 (flaggedHalf ρ σ) *
-          (flag01ExtractMat A C ⊗ₖ flag01ExtractMat B D)ᴴ := by rw [hL, hR]
-    _ = (1 / 4 : ℂ) • bipartiteTensor ρ σ := flag01ExtractMat_sandwich_flaggedHalf ρ σ
+  rw [toSeparableOperation_map_bipartiteOnsiteLayer]
+  exact (flag01_branch01_sum_eq
+    (flag01ExtractOrFallbackKraus A C a₀ c₀).op (flag01ExtractOrFallbackKraus B D b₀ d₀).op
+    (flag01ExtractMat A C) (flag01ExtractMat B D)
+    (flag01_complement_mul_proj_eq_zero (a₀, c₀)) (flag01_complement_mul_proj_eq_zero (b₀, d₀))
+    (hmul_none a₀ c₀) (hmul_none b₀ d₀) _).trans (flag01ExtractMat_sandwich_flaggedHalf ρ σ)
 
 end Flag01Circuit
 

@@ -2440,3 +2440,18 @@ unitary norm arguments.
   `EntropyContinuity.lean`, and `EntropySubadditivity.lean`).
 - **Decision:** Plain named lemmas at the lowest layer needed remove all duplicated
   idioms without introducing custom tactics.
+
+### Candidate: Kronecker/diagonal sandwich by injective reindexing maps (2026-11-30)
+
+- **Pattern:** Evaluate an entry of `(K₁ ⊗ₖ K₂) * X * (K₁ ⊗ₖ K₂)ᴴ` when `K₁`, `K₂`
+  are indicator/single-entry reindexing matrices (`if g = f p then 1 else 0`) by
+  expanding `Matrix.mul_apply`, `Matrix.kroneckerMap_apply`, and collapsing two
+  finite sums via `Finset.sum_eq_single`.
+- **Seen:** `Circuit/Model/FlagSelectionCircuit.lean` (`flag01ExtractMat_sandwich_flaggedHalf`,
+  `toSeparableOperation_map_bipartiteConstPrep`),
+  `Circuit/Model/BipartiteRateTransfer.lean` (`toSeparableOperation_map_discardRightBipartiteCircuit`),
+  and `Circuit/Model/FlagSelectionDistillation.lean` (`multiPairFlagProj_sandwich_flaggedHalf`).
+- **Decision:** Recorded as a candidate for promotion to a shared injective-reindexing
+  sandwich lemma in `Circuit/Model/` or `Algebra/`. Also factored the two same-file
+  flag-01 branch patterns (`isTP_of_flag01_branch`, `flag01_complement_mul_proj_eq_zero`,
+  `flag01_branch01_sum_eq`) in `FlagSelectionCircuit.lean`.
