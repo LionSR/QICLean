@@ -230,15 +230,6 @@ theorem near_ne_dataSite_far : g.near ≠ dataSite g.far := by
   exact add_natCast_ne (dataSite g.a) (by have := g.sep_pos; have := g.sep_lt; omega)
     (by have := g.sep_lt; omega) (by have := g.sep_pos; omega)
 
-omit [NeZero M] in
-private theorem map_embFinTwo {N : ℕ} {k k' : Fin N} (h : k ≠ k') :
-    Finset.univ.map (Function.Embedding.embFinTwo h) = {k, k'} := by
-  ext i
-  simp only [Finset.mem_map, Finset.mem_univ, true_and, Fin.exists_fin_two,
-    Function.Embedding.embFinTwo_apply_zero, Function.Embedding.embFinTwo_apply_one,
-    Finset.mem_insert, Finset.mem_singleton]
-  tauto
-
 /-- The gate placed on the physical data sites `dataSite g.a` and `dataSite g.far`. -/
 noncomputable def op :
     Matrix (Config (Qudits (Fin (3 * M)) d)) (Config (Qudits (Fin (3 * M)) d)) ℂ :=
@@ -258,13 +249,13 @@ theorem localGate_mem_unitaryGroup :
 
 theorem op_mem_supportedOperators :
     g.op ∈ supportedOperators (Qudits (Fin (3 * M)) d) {dataSite g.a, dataSite g.far} := by
-  rw [← map_embFinTwo g.dataSite_a_ne_far]
+  rw [← LongRangeGate.map_embFinTwo g.dataSite_a_ne_far]
   exact placeAlong_mem_supportedOperators _ _
 
 theorem localGate_mem_supportedOperators :
     g.localGate ∈
       supportedOperators (Qudits (Fin (3 * M)) d) ((Geometry.ring (3 * M)).cell g.near) := by
-  rw [Geometry.ring_cell, g.near_add_one, ← map_embFinTwo g.near_ne_dataSite_far]
+  rw [Geometry.ring_cell, g.near_add_one, ← LongRangeGate.map_embFinTwo g.near_ne_dataSite_far]
   exact placeAlong_mem_supportedOperators _ _
 
 theorem disjoint_endpoints_ancillaSites :

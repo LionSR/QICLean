@@ -389,15 +389,6 @@ theorem a_ne_far : g.a ≠ g.far := by
   rw [Nat.cast_zero, add_zero]
   exact h
 
-omit [NeZero N] in
-private theorem map_embFinTwo {k k' : Fin N} (h : k ≠ k') :
-    Finset.univ.map (Function.Embedding.embFinTwo h) = {k, k'} := by
-  ext i
-  simp only [Finset.mem_map, Finset.mem_univ, true_and, Fin.exists_fin_two,
-    Function.Embedding.embFinTwo_apply_zero, Function.Embedding.embFinTwo_apply_one,
-    Finset.mem_insert, Finset.mem_singleton]
-  tauto
-
 /-- The gate on the ring: `u` at the sites `a` and `a + sep`. -/
 noncomputable def op : Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ :=
   placeAlong (Function.Embedding.embFinTwo g.a_ne_far) g.u
@@ -408,7 +399,7 @@ theorem op_mem_unitaryGroup : g.op ∈ unitaryGroup (Config (Qudits (Fin N) d)) 
 /-- The gate acts on its two sites `a` and `a + sep`. -/
 theorem op_mem_supportedOperators :
     g.op ∈ supportedOperators (Qudits (Fin N) d) {g.a, g.far} := by
-  rw [← map_embFinTwo g.a_ne_far]
+  rw [← LongRangeGate.map_embFinTwo g.a_ne_far]
   exact placeAlong_mem_supportedOperators _ _
 
 theorem a_mem_span : g.a ∈ g.span :=

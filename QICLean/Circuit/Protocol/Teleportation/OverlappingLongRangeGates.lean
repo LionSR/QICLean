@@ -80,6 +80,9 @@ variable {g}
 
 section DisjointLayer
 
+private instance : Std.Symm fun g₁ g₂ : DataLongRangeGate d M ↦ Disjoint g₁.physSpan g₂.physSpan :=
+  ⟨fun _ _ h ↦ h.symm⟩
+
 variable {gs : List (DataLongRangeGate d M)}
   (hgs : gs.Pairwise fun g g' ↦ Disjoint g.logicalSpan g'.logicalSpan)
 
@@ -186,9 +189,7 @@ theorem bridgePerm_fwdSrc {g : DataLongRangeGate d M} (hg : g ∈ gs) {j : ℕ} 
         refine add_natCast_ne (dataSite g.a) (j := 0) (k := 3 * r + 2 + 1)
           (by omega) (by omega) (by omega) ?_
         simpa using hmem
-    · have : Std.Symm fun g₁ g₂ : DataLongRangeGate d M ↦ Disjoint g₁.physSpan g₂.physSpan :=
-        ⟨fun _ _ h ↦ h.symm⟩
-      have h0 : dataSite g.a ∈ g.physSpan := by
+    · have h0 : dataSite g.a ∈ g.physSpan := by
         simpa using g.dataSite_add_mem_physSpan (r := 0) (by omega)
       exact Finset.disjoint_left.mp ((pairwise_disjoint_physSpan hgs).forall hg hg' hgg)
         h0 (g'.cell_bridge_subset_physSpan hc' hmem)
@@ -731,8 +732,6 @@ theorem isImplementationOn_disjointRounds :
       rw [hx_eq]
       exact g.sitePerm_back_mem_ancillaSites_of_mem_pairSites hmem_g
     -- Next show `(gs.map localGate).prod` is supported outside `pairSites (gs.flatMap back)`.
-    have : Std.Symm fun g g' : DataLongRangeGate d M ↦ Disjoint g.physSpan g'.physSpan :=
-      ⟨fun _ _ h ↦ h.symm⟩
     refine hzero.mulVec_of_mem_supportedOperators disjoint_compl_right
       (list_prod_mem fun A hA ↦ ?_)
     obtain ⟨g', hg', rfl⟩ := List.mem_map.mp hA

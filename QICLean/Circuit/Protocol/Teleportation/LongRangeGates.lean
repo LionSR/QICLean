@@ -225,7 +225,8 @@ theorem a_ne_far : g.a ≠ g.far := by
   exact h
 
 omit [NeZero N] in
-private theorem map_embFinTwo {k k' : Fin N} (h : k ≠ k') :
+/-- The image of `Finset.univ` under `Function.Embedding.embFinTwo h` is `{k, k'}`. -/
+theorem map_embFinTwo {k k' : Fin N} (h : k ≠ k') :
     Finset.univ.map (Function.Embedding.embFinTwo h) = {k, k'} := by
   ext i
   simp only [Finset.mem_map, Finset.mem_univ, true_and, Fin.exists_fin_two,
