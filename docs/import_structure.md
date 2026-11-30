@@ -3,6 +3,10 @@
 QICLean implements the lower layers of the adopted
 [TNLean many-body/circuit architecture](https://github.com/LionSR/TNLean/blob/7e8438a32f1f0435e3acec579a89656de1b3f07b/docs/many_body_circuit_architecture.md#layers),
 tracked in [TNLean #10718](https://github.com/LionSR/TNLean/issues/10718).
+The declaration-level circuit model migration map and simulation resource
+acceptance table live in
+[`docs/circuit_models_and_resource_acceptance.md`](circuit_models_and_resource_acceptance.md)
+([QICLean #1061](https://github.com/LionSR/QICLean/issues/1061)).
 This check implements [QICLean #1053](https://github.com/LionSR/QICLean/issues/1053),
 steps 0.4 and 0.6. The source document, rather than the migration-era location
 of a theorem, determines its intended layer.
