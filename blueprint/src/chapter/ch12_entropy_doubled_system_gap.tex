@@ -267,12 +267,13 @@ at $E_0$ has dimension two.
     \label{thm:matrix_support_projection_gap}
     \lean{Matrix.IsHermitian.smul_supportProj_le_of_spectral_gap}
     \leanok
+    \uses{def:hermitian_support_projection}
     Let $A$ be Hermitian and let $P$ be the orthogonal projection onto
     $(\ker A)^\perp$. If every nonzero eigenvalue of $A$ is at least
     $\gamma\in\mathbb R$, then $\gamma P\leq A$ in matrix order.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:quadratic_gap_off_kernel}
+    \uses{thm:quadratic_gap_off_kernel,def:hermitian_support_projection}
     Apply Theorem~\ref{thm:quadratic_gap_off_kernel} to $Px$.
     Since $PA=AP=A$ and $P^2=P=P^\dagger$,
     \begin{align*}
