@@ -11,6 +11,7 @@ Authors: QICLean contributors
 import QICLean.Channel.KrausMap.ChoiResidual
 import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 import QICLean.Channel.KrausMap.ConditionNumberInterpolation
+import QICLean.Channel.KrausMap.FlaggedCompletion
 import QICLean.Channel.KrausMap.KrausAction
 import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Channel.KrausMap.KrausCornerCompression

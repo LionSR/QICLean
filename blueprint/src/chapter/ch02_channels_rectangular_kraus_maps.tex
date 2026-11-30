@@ -71,6 +71,20 @@
     their sum.
 \end{proof}
 
+\begin{lemma}[Nonnegative scaling of rectangular Kraus maps]
+    \label{lem:is_kraus_cp_nonnegative_smul}
+    \lean{IsKrausCP.nonneg_smul}
+    \leanok
+    \uses{def:is_kraus_cp}
+    If $T$ is completely positive and $c\ge0$, then $cT$ is completely positive.
+\end{lemma}
+\begin{proof}\leanok
+    Replace each Kraus operator $A_i$ of $T$ by $\sqrt c\,A_i$. Then
+    \begin{align}
+        \sum_i(\sqrt c\,A_i)X(\sqrt c\,A_i)^\dagger=cT(X).
+    \end{align}
+\end{proof}
+
 \begin{definition}[Trace-preserving completely positive map]
     \label{def:is_kraus_cptp}
     \lean{IsKrausCPTP}
@@ -707,4 +721,114 @@ the input factor is written $\tr_B$.
     $\sum_k R_k\operatorname{diag}(\lambda_j)R_k^\dagger
       =\operatorname{diag}(\alpha_i)$.
     Set $K_k=UR_kV^\dagger S^\dagger$ and use these two identities.
+\end{proof}
+
+\section{Flagged trace-preserving completion}
+
+\begin{definition}[Two flagged operations]
+    \label{def:kraus_flagged_operations}
+    \lean{Matrix.flagBlock, Matrix.flaggedOperations}
+    \leanok
+    \uses{def:mpdo_state_preparation_map}
+    For linear maps $S,F$ between the same two matrix algebras define
+    \begin{align}
+        \Phi_{S,F}(X)
+            &= S(X)\otimes \ketbra{1}{1}+F(X)\otimes \ketbra{0}{0},\\
+        Y[j]_{ab}&=Y_{(a,j),(b,j)},\qquad j\in\{0,1\}.
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Flag blocks and trace preservation]
+    \label{lem:kraus_flagged_operations}
+    \lean{Matrix.flaggedOperations_blocks, Matrix.flaggedOperations_isKrausCPTP}
+    \leanok
+    \uses{def:kraus_flagged_operations, def:is_kraus_cp, def:is_kraus_cptp}
+    For every $X$, $\Phi_{S,F}(X)[1]=S(X)$ and $\Phi_{S,F}(X)[0]=F(X)$.
+    If $S,F$ are completely positive and
+    $\tr(S(X))+\tr(F(X))=\tr(X)$ for every $X$, then $\Phi_{S,F}$ is
+    completely positive and trace-preserving.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:mpdo_state_preparation_cp, lem:is_kraus_cp_comp,
+        lem:is_kraus_cp_add, thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving}
+    Selecting a diagonal flag entry eliminates the other summand.
+    Tensoring with each positive flag projector $P_j$ preserves complete
+    positivity. Since $\tr(P_j)=1$,
+    \begin{align}
+        \tr(A\otimes P_j)=\tr(A)\tr(P_j)=\tr(A).
+    \end{align}
+\end{proof}
+
+\begin{definition}[Flagged completion in rectangular dimensions]
+    \label{def:kraus_flagged_defect_completion}
+    \lean{Matrix.flaggedDefectCompletion}
+    \leanok
+    \uses{def:kraus_flagged_operations, def:trace_pairing_adjoint,
+        def:trace_prepare_map, def:mpdo_single_kraus_map}
+    Given a linear map $S$ and a matrix $\tau$ in its output algebra, put
+    $B=(I-S^*(I))^{1/2}$ and define
+    \begin{align}
+        \Phi(X)=\Phi_{S,F}(X),\qquad
+        F(X)=\tr(BXB^\dagger)\tau.
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Rectangular and square flagged completions]
+    \label{thm:kraus_flagged_defect_completion}
+    \lean{Matrix.flaggedDefectCompletion_spec, Matrix.flaggedDefectSquare_isKrausCPTP}
+    \leanok
+    \uses{def:kraus_flagged_defect_completion, def:is_kraus_cp, def:is_kraus_cptp}
+    Suppose $S$ is completely positive and $S^*(I)\le I$. For any output
+    density matrix $\tau$, the rectangular completion is completely positive
+    and trace-preserving with $\Phi(X)[1]=S(X)$. If the input and output
+    algebras agree, using $F(X)=BXB^\dagger$ instead also gives a
+    completely positive trace-preserving map.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:kraus_flagged_operations, thm:trace_pairing_adjoint_identity,
+        lem:mpdo_single_kraus_map_cp, lem:is_kraus_cp_comp}
+    Since $B$ is the positive square root of $I-S^*(I)$, both failure
+    operations are completely positive and have trace
+    \begin{align}
+        \tr(BXB^\dagger)
+         &=\tr((I-S^*(I))X)=\tr(X)-\tr(S(X)).
+    \end{align}
+    Thus the two flagged traces sum to the input trace. The square failure
+    term in \cite[Eq.~(8.97)]{Wolf2012Quantum} acts on the input space;
+    the trace-and-prepare failure term belongs to the output space even
+    when the dimensions differ \cite{gap:wolf_eq897_rectangular_failure}.
+\end{proof}
+
+\begin{theorem}[Probabilistic realization of prescribed state transformations]
+    \label{thm:kraus_flagged_probabilistic_realization}
+    \lean{Matrix.flaggedChannel_square_of_isKrausCP,
+        Matrix.exists_flaggedChannel_of_isKrausCP,
+        Matrix.exists_flaggedChannel_of_isKrausCP_family}
+    \leanok
+    \uses{def:kraus_flagged_defect_completion, def:is_kraus_cp, def:is_kraus_cptp}
+    Let $T$ be completely positive and let $E=T^*(I)\ne0$.
+    With $c=\|E\|_\infty^{-1}$, the square completion with $S=cT$ is
+    completely positive and trace-preserving. For arbitrary input and output
+    dimensions, and any output density matrix $\tau$, there is a channel
+    $\Phi$ such that whenever $T(X)=rY$ with $r>0$ and $\tr(Y)=1$,
+    \begin{align}
+         \Phi(X)[1]=pY,\qquad \tr(\Phi(X)[1])=p,\qquad p=cr>0.
+    \end{align}
+    For a nonempty family of specified transformations with density outputs,
+    one channel works for the whole family, without separately assuming
+    $E\ne0$ or supplying $\tau$. For density inputs $p$ is the probability
+    of flag one, and the conditional output is $Y$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:kraus_flagged_defect_completion, thm:trace_pairing_adjoint_identity,
+        lem:is_kraus_cp_basic,lem:is_kraus_cp_nonnegative_smul}
+    Positivity of the adjoint gives $0\le E\le\|E\|_\infty I$, so
+    $(cT)^*(I)\le I$. Scaling the Kraus operators by $\sqrt c$ shows that
+    $cT$ is still completely positive. Apply the square or rectangular
+    completion and read off the flag-one block. For any transformation in
+    a nonempty family, $\tr(E X)=\tr(T(X))=r>0$ forces $E\ne0$, and its
+    output state may also serve as $\tau$.
 \end{proof}
