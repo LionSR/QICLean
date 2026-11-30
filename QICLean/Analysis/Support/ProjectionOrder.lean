@@ -8,6 +8,8 @@ import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Algebra.Matrix.MatrixAux
 import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Normed.Group.Bounded
+import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Order comparison with the spectral support projection
@@ -118,5 +120,137 @@ theorem IsHermitian.supportProj_transpose {A : Matrix n n ℂ} (hA : A.IsHermiti
   let f : ℝ → ℝ := fun x ↦ if x ≠ 0 then 1 else 0
   rw [hA.transpose.supportProj_eq_cfc, hA.supportProj_eq_cfc]
   exact (cfc_transpose hA f).symm
+
+section CommonSupport
+
+omit [DecidableEq n]
+
+open Set
+
+private def quadRe (A : Matrix n n ℂ) (z : n → ℂ) : ℝ :=
+  (star z ⬝ᵥ A *ᵥ z).re
+
+private theorem continuous_quadRe :
+    Continuous (fun t : Matrix n n ℂ × (n → ℂ) ↦ quadRe t.1 t.2) := by
+  unfold quadRe dotProduct Matrix.mulVec
+  fun_prop
+
+private theorem quadRe_pos_of_mulVec_ne_zero {A : Matrix n n ℂ}
+    (hA : A.PosSemidef) {z : n → ℂ} (hz : A *ᵥ z ≠ 0) : 0 < quadRe A z := by
+  have hnon := hA.dotProduct_mulVec_nonneg z
+  have hre : 0 ≤ (star z ⬝ᵥ A *ᵥ z).re := hnon.1
+  apply lt_of_le_of_ne hre
+  intro h
+  apply hz
+  apply hA.dotProduct_mulVec_zero_iff.mp
+  apply Complex.ext
+  · exact h.symm
+  · exact hnon.2.symm
+
+private theorem quadRe_mulVec_support {A P : Matrix n n ℂ} (hP : P.IsHermitian)
+    (hPA : P * A = A) (hAP : A * P = A) (z : n → ℂ) :
+    quadRe A (P *ᵥ z) = quadRe A z := by
+  simp only [quadRe, Matrix.star_mulVec, hP.eq, Matrix.mulVec_mulVec, hAP,
+    ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, hPA]
+
+/-- Every pair in a compact nonempty family of nonzero positive semidefinite
+matrices with one common kernel admits the same positive lower scale. -/
+theorem exists_pos_sub_smul_posSemidef_of_isCompact_of_common_kernel
+    {K : Set (Matrix n n ℂ)} (hc : IsCompact K) (hn : K.Nonempty)
+    (hp : ∀ A ∈ K, A.PosSemidef) (hnz : ∀ A ∈ K, A ≠ 0)
+    (hk : ∀ A ∈ K, ∀ B ∈ K, ∀ z, A *ᵥ z = 0 ↔ B *ᵥ z = 0) :
+    ∃ a : ℝ, 0 < a ∧ ∀ A ∈ K, ∀ B ∈ K, (A - a • B).PosSemidef := by
+  classical
+  obtain ⟨R, hR⟩ := hn
+  let P := (hp R hR).supportProj
+  have hP : P.IsHermitian := (hp R hR).supportProj_isHermitian
+  have hid : P * P = P := (hp R hR).supportProj_idem
+  have hright (A : Matrix n n ℂ) (hA : A ∈ K) : A * P = A :=
+    (hp R hR).isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le
+      (fun z hz ↦ (hk R hR A hA z).mp hz)
+  have hleft (A : Matrix n n ℂ) (hA : A ∈ K) : P * A = A := by
+    simpa only [Matrix.conjTranspose_mul, hP.eq, (hp A hA).isHermitian.eq] using
+      congrArg Matrix.conjTranspose (hright A hA)
+  let U := Metric.sphere (0 : n → ℂ) 1 ∩ {z | P *ᵥ z = z}
+  have hPcont : Continuous (fun z : n → ℂ ↦ P *ᵥ z) := by
+    unfold Matrix.mulVec dotProduct
+    fun_prop
+  have hU : IsCompact U := (isCompact_sphere _ _).inter_right
+    (isClosed_eq hPcont continuous_id)
+  have hunit (z : n → ℂ) (hz : z ≠ 0) (hfix : P *ᵥ z = z) :
+      ((‖z‖ : ℂ)⁻¹ • z) ∈ U := by
+    refine ⟨?_, ?_⟩
+    · simp [norm_smul, norm_ne_zero_iff.mpr hz]
+    · change P *ᵥ ((‖z‖ : ℂ)⁻¹ • z) = (‖z‖ : ℂ)⁻¹ • z
+      rw [Matrix.mulVec_smul, hfix]
+  have hproj (z : n → ℂ) : P *ᵥ (P *ᵥ z) = P *ᵥ z := by
+    rw [Matrix.mulVec_mulVec, hid]
+  have hU_ne : U.Nonempty := by
+    have hP₀ : P ≠ 0 := by
+      intro hzero
+      apply hnz R hR
+      simpa [hzero] using (hright R hR).symm
+    obtain ⟨z, hz⟩ : ∃ z, P *ᵥ z ≠ 0 := by
+      by_contra! h
+      exact hP₀ (Matrix.ext_iff_mulVec.mpr (by simpa using h))
+    exact ⟨_, hunit _ hz (hproj z)⟩
+  have hUpos (A : Matrix n n ℂ) (hA : A ∈ K) (z : n → ℂ) (hz : z ∈ U) :
+      0 < quadRe A z := by
+    apply quadRe_pos_of_mulVec_ne_zero (hp A hA)
+    intro hzero
+    have hRz := (hk A hA R hR z).mp hzero
+    have hPz := (hp R hR).supportProj_mulVec_eq_zero_of_mulVec_eq_zero z hRz
+    have hz0 : z = 0 := hz.2.symm.trans hPz
+    simpa [hz0] using hz.1
+  let V := K ×ˢ K ×ˢ U
+  let f (t : Matrix n n ℂ × (Matrix n n ℂ × (n → ℂ))) :=
+    quadRe t.1 t.2.2 / quadRe t.2.1 t.2.2
+  have hf : ContinuousOn f V := by
+    apply (continuous_quadRe.comp (continuous_fst.prodMk
+      (continuous_snd.snd))).continuousOn.div
+    · exact (continuous_quadRe.comp (continuous_snd.fst.prodMk
+        (continuous_snd.snd))).continuousOn
+    · exact fun t ht ↦ (hUpos _ ht.2.1 _ ht.2.2).ne'
+  obtain ⟨z₀, hz₀⟩ := hU_ne
+  have hV : V.Nonempty := ⟨(R, R, z₀), hR, hR, hz₀⟩
+  obtain ⟨t, ht, hmin⟩ := (hc.prod (hc.prod hU)).exists_isMinOn hV hf
+  let a := f t
+  have ha : 0 < a := div_pos (hUpos _ ht.1 _ ht.2.2) (hUpos _ ht.2.1 _ ht.2.2)
+  refine ⟨a, ha, fun A hA B hB ↦ ?_⟩
+  apply Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
+    ((hp A hA).isHermitian.sub ((hp B hB).isHermitian.smul (IsSelfAdjoint.all a)))
+  intro z
+  let w := P *ᵥ z
+  have hqa := quadRe_mulVec_support hP (hleft A hA) (hright A hA) z
+  have hqb := quadRe_mulVec_support hP (hleft B hB) (hright B hB) z
+  have hreal : 0 ≤ quadRe A z - a * quadRe B z := by
+    rw [← hqa, ← hqb]
+    by_cases hw : w = 0
+    · change 0 ≤ quadRe A w - a * quadRe B w
+      simp [hw, quadRe]
+    have hmin' := hmin (show (A, B, (‖w‖ : ℂ)⁻¹ • w) ∈ V from
+      ⟨hA, hB, hunit _ hw (hproj z)⟩)
+    have hpos := hUpos B hB _ (hunit _ hw (hproj z))
+    have hle := (le_div_iff₀ hpos).1 hmin'
+    have hscale (M : Matrix n n ℂ) :
+        quadRe M ((‖w‖ : ℂ)⁻¹ • w) = (‖w‖⁻¹ * ‖w‖⁻¹) * quadRe M w := by
+      simp [quadRe, Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul,
+        ← Complex.ofReal_inv, ← Complex.ofReal_mul, ← mul_assoc]
+    change a * quadRe B _ ≤ quadRe A _ at hle
+    rw [hscale, hscale] at hle
+    have hfac : 0 < ‖w‖⁻¹ * ‖w‖⁻¹ := by positivity
+    have hm : a * quadRe B w ≤ quadRe A w := by
+      apply (mul_le_mul_iff_right₀ hfac).1
+      simpa only [mul_assoc, mul_comm, mul_left_comm] using hle
+    exact sub_nonneg.mpr hm
+  have hAq := (hp A hA).dotProduct_mulVec_nonneg z
+  have hBq := (hp B hB).dotProduct_mulVec_nonneg z
+  rw [Matrix.sub_mulVec, Matrix.smul_mulVec, dotProduct_sub, dotProduct_smul,
+    ← Complex.coe_smul, smul_eq_mul]
+  constructor
+  · simpa [quadRe, Complex.sub_re, Complex.re_ofReal_mul] using hreal
+  · simp [Complex.sub_im, ← hAq.2, ← hBq.2]
+
+end CommonSupport
 
 end Matrix
