@@ -1666,6 +1666,70 @@ Theorem~\ref{thm:trace_norm_abs}.
     embedding them into the extended nonnegative reals.
 \end{proof}
 
+\begin{definition}[Projective diameter of a positive matrix map]
+    \label{def:positive_matrix_map_projective_diameter}
+    \lean{Matrix.positiveMapProjectiveDiameter}
+    \leanok
+    \uses{def:hermitian_psd_cone,def:extended_projective_diameter}
+    A positive linear map $T$ sends Hermitian matrices to Hermitian
+    matrices. Its projective diameter is the diameter of the resulting
+    real-linear map between the Hermitian positive-semidefinite cones.
+    Equivalently, it is the supremum of $\overline D(TA,TB)$ over
+    positive-definite input matrices $A,B$.
+\end{definition}
+
+\begin{lemma}[Uniform output trace distance]
+    \label{lem:trace_distance_output_projective_diameter}
+    \lean{Matrix.traceDistance_map_le_projectiveDiameter}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:trace_distance,def:density_matrices}
+    For a positive trace-preserving linear map $T$ and density matrices
+    $A,B$, the output trace distance obeys
+    \begin{align}
+        \delta(TA,TB)\le k(\Delta(T)).
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:trace_distance_from_extended_projective_distance}
+    For positive-definite inputs, the output projective distance is at
+    most the diameter, and $k$ is nondecreasing. For arbitrary density
+    matrices, let $\tau=I/d$ be the maximally mixed input and set
+    $A_\varepsilon=(1-\varepsilon)A+\varepsilon\tau$ and
+    $B_\varepsilon=(1-\varepsilon)B+\varepsilon\tau$. For
+    $0<\varepsilon<1$ these have trace one and are positive definite:
+    \begin{align}
+        (1-\varepsilon)\delta(TA,TB)
+          =\delta(TA_\varepsilon,TB_\varepsilon)\le k(\Delta(T)).
+    \end{align}
+    Take the limit as $\varepsilon\downarrow 0$.
+\end{proof}
+
+\begin{theorem}[Trace-norm contraction from projective diameter]
+    \label{thm:trace_norm_contraction_projective_diameter}
+    \lean{Matrix.traceNorm_map_sub_le_projectiveDiameter}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
+    For a positive trace-preserving linear map $T$ and density matrices
+    $A,B$,
+    \begin{align}
+        \lVert TA-TB\rVert_1
+        \le \lVert A-B\rVert_1\,k(\Delta(T)),
+    \end{align}
+    where $k(\Delta)=\tanh(\Delta/4)$ at finite diameter and
+    $k(+\infty)=1$. This is
+    \cite[Equation~(8.92)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:trace_norm_jordan,lem:trace_distance_output_projective_diameter}
+    Equal inputs give zero. Otherwise the Jordan normalization gives
+    $A-B=t(P-Q)$ for density matrices $P,Q$ of orthogonal supports
+    and $t=\lVert A-B\rVert_1/2>0$. Thus
+    \begin{align}
+        \lVert TA-TB\rVert_1
+        &=2t\,\delta(TP,TQ)\le \lVert A-B\rVert_1\,k(\Delta(T)).
+    \end{align}
+\end{proof}
+
 \begin{definition}[Expanding diagonal map on the quadrant]
     \label{def:expanding_quadrant_map}
     \lean{ProjectiveDiameterCounterexample.quadrant,
