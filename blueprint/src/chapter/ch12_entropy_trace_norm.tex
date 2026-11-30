@@ -1248,8 +1248,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     the logarithm.
 \end{proof}
 
-\begin{lemma}[Sharp scalar estimate for the Birkhoff coefficient]
-    \label{lem:birkhoff_scalar_log_ratio}
+\begin{theorem}[Sharp scalar estimate for the Birkhoff coefficient]
+    \label{thm:birkhoff_scalar_log_ratio}
     \lean{Real.birkhoff_logistic_derivative_bounds,
         Real.birkhoff_logistic_derivative_attains, Real.birkhoff_sqrt_ratio_eq_tanh,
         Real.birkhoff_log_ratio_le, Real.birkhoff_tanh_quarter_mono,
@@ -1263,7 +1263,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \]
     This is the scalar estimate used in the finite-diameter case of
     \cite[Theorem~8.18]{Wolf2012Quantum}; no cone transport is asserted here.
-\end{lemma}
+\end{theorem}
 \begin{proof}\leanok
     Put $r=M/m$ and
     $F(t)=\log\frac{1+\beta e^t}{1+\beta}
