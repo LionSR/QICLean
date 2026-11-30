@@ -1821,8 +1821,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
     Both perturbed vectors are interior, and the retained sandwich
     gives $\overline D_C(x_t,y_t)\le\log(M/m)=\overline D_C(x,y)$.
-    Apply the interior contraction bound and let $t$ decrease to zero.
-    The output bound is finite, so it passes to the nonzero limiting
+    Apply the interior contraction bound. As $t$ decreases to zero,
+    \begin{align}
+        (Tx_t,Ty_t)&\longrightarrow(Tx,Ty).
+    \end{align}
+    The resulting finite upper bound passes to this pair of nonzero
     images.
 \end{proof}
 
