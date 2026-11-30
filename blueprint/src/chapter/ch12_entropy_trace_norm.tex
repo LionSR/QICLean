@@ -1652,6 +1652,27 @@ Theorem~\ref{thm:trace_norm_abs}.
     the logarithm.
 \end{proof}
 
+\begin{lemma}[Scalar logistic bound]
+    \label{lem:birkhoff_scalar_logistic_bound}
+    \lean{Real.birkhoff_logistic_derivative_bounds,Real.birkhoff_sqrt_ratio_eq_tanh,
+        Real.birkhoff_tanh_quarter_mono}
+    \leanok
+    If $0<\alpha\le\beta$ and $x\ge0$, then
+    \begin{align}
+        0&\le\frac{\beta x}{1+\beta x}-\frac{\alpha x}{1+\alpha x}
+         \le\frac{\sqrt\beta-\sqrt\alpha}{\sqrt\beta+\sqrt\alpha}
+         =\tanh\bigl(\log(\beta/\alpha)/4\bigr).
+    \end{align}
+    The function $d\mapsto\tanh(d/4)$ is nondecreasing.
+\end{lemma}
+\begin{proof}\leanok
+    The lower bound follows by subtracting the fractions. For the
+    upper bound, clear the positive denominators and use
+    $(\sqrt\beta-\sqrt\alpha)(1-x\sqrt{\alpha\beta})^2\ge0$.
+    The identity follows from the exponential formula for $\tanh$,
+    which also gives its monotonicity.
+\end{proof}
+
 \begin{theorem}[Sharp scalar estimate for the Birkhoff coefficient]
     \label{thm:birkhoff_scalar_log_ratio}
     \lean{Real.birkhoff_endpoint_log_ratio_le}
@@ -1666,6 +1687,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \cite[Theorem~8.18]{Wolf2012Quantum}; no cone transport is asserted here.
 \end{theorem}
 \begin{proof}\leanok
+    \uses{lem:birkhoff_scalar_logistic_bound}
     Put $r=M/m$ and
     $F(t)=\log\frac{1+\beta e^t}{1+\beta}
           -\log\frac{1+\alpha e^t}{1+\alpha}$.
@@ -2610,4 +2632,206 @@ Theorem~\ref{thm:trace_norm_abs}.
     solves $(m+t)n/(1+tn)=q$. Taking the negative logarithm gives
     the first distance and additivity gives the second. The sum of a
     cone vector and a positive multiple of an interior vector is interior.
+\end{proof}
+
+\begin{definition}[Signed order scales and oscillation]
+    \label{def:hopf_order_oscillation}
+    \lean{ProperCone.orderIntervalLowerScale,ProperCone.orderIntervalUpperScale,
+        ProperCone.orderOscillation}
+    \leanok
+    For a reference vector $c$ in a closed cone $C$, let
+    \begin{align}
+        q_c(a)&=\sup\{m\in\mathbb R:a-mc\in C\},&
+        p_c(a)&=\inf\{M\in\mathbb R:Mc-a\in C\}.
+    \end{align}
+    When $a$ admits both bounds relative to $c$, its oscillation is
+    $\omega_c(a)=p_c(a)-q_c(a)$.
+\end{definition}
+
+\begin{lemma}[Attained order bounds and zero oscillation]
+    \label{lem:hopf_order_scales_extremal}
+    \lean{ProperCone.orderInterval_scales_extremal,ProperCone.orderOscillation_eq_zero_iff}
+    \leanok
+    \uses{def:hopf_order_oscillation}
+    Let $C$ be closed and salient, $c\in C\setminus\{0\}$, and suppose
+    $a-mc,Mc-a\in C$ for some real $m,M$. Then the two optimal
+    endpoints are finite and attained with $q_c(a)\le p_c(a)$.
+    The oscillation vanishes exactly when $a$ is a real multiple of $c$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dual_order_ratio_comparison}
+    Choose a nonnegative dual functional $f$ with $f(c)>0$.
+    All lower endpoints are at most $f(a)/f(c)$, and all upper
+    endpoints are at least that value. Both sets are nonempty and
+    closed, so their finite extrema are attained. If the extrema
+    coincide, the two residuals at the common endpoint are opposite.
+    Salience forces both residuals to vanish. Conversely, if
+    $a=sc$, then $s$ is admissible as both endpoints; their ordering
+    forces both extrema to equal $s$.
+\end{proof}
+
+\begin{theorem}[Birkhoff contraction of signed interval widths]
+    \label{thm:birkhoff_signed_order_interval_width}
+    \lean{ProperCone.exists_order_interval_map_width_le_diameter_factor}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $C$ be a closed salient cone with nonempty interior, and let
+    $T$ be a continuous positive linear endomorphism fixing $c$.
+    If $m\le M$ and $a-mc,Mc-a\in C$, then there are $\ell\le r$
+    with $Ta-\ell c,rc-Ta\in C$ and
+    \begin{align}
+        r-\ell &\le k(\Delta(T))(M-m).
+    \end{align}
+    The reference vector need not be interior.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:projective_diameter_bounds_boundary_images,
+        thm:extended_projective_distance_finite,lem:salient_cone_ratios,
+        thm:birkhoff_order_sandwich_from_residuals,lem:birkhoff_scalar_logistic_bound}
+    At infinite diameter one may use the original interval, since
+    positivity preserves it and the coefficient is one. At finite
+    diameter set $x=a-mc$ and $y=Mc-a$. If $Tx$ or $Ty$ is zero,
+    then $Ta$ equals an endpoint multiple of $c$, so its interval
+    can have width zero. Otherwise write
+    $\alpha=\inf(Tx/Ty)>0$ and $\beta=1/\inf(Ty/Tx)\ge\alpha$.
+    The boundary diameter estimate gives $\log(\beta/\alpha)\le\Delta(T)$.
+    The residual comparison gives
+    \begin{align}
+        \ell&=\frac{M\alpha+m}{1+\alpha},&
+        r&=\frac{M\beta+m}{1+\beta},\\
+        r-\ell&=(M-m)\left(\frac{\beta}{1+\beta}
+                             -\frac{\alpha}{1+\alpha}\right).
+    \end{align}
+    The last bracket is at most
+    $(\sqrt{\beta}-\sqrt{\alpha})/(\sqrt{\beta}+\sqrt{\alpha})
+    =\tanh(\log(\beta/\alpha)/4)$ by the scalar logistic bound at one.
+\end{proof}
+
+\begin{corollary}[Contraction of the order oscillation]
+    \label{cor:hopf_order_oscillation_contraction}
+    \lean{ProperCone.orderOscillation_map_le_diameter_factor}
+    \leanok
+    \uses{def:hopf_order_oscillation,def:extended_projective_diameter}
+    Under the hypotheses of the signed interval theorem, if
+    $c\in C\setminus\{0\}$ and $a$ admits signed bounds relative to $c$, then
+    \begin{align}
+        \omega_c(Ta)&\le k(\Delta(T))\,\omega_c(a).
+    \end{align}
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:hopf_order_scales_extremal,thm:birkhoff_signed_order_interval_width}
+    Use $q_c(a)$ and $p_c(a)$ as input endpoints in the signed interval
+    estimate. The optimal output width is at most the produced width.
+\end{proof}
+
+\begin{definition}[Principal order ideal]
+    \label{def:projective_principal_order_ideal}
+    \lean{ProperCone.HasOrderInterval}
+    \leanok
+    A real vector $a$ is in the order ideal of $c$ if there exist
+    signed bounds $m,M\in\mathbb R$ with $a-mc,Mc-a\in C$.
+\end{definition}
+
+\begin{lemma}[Oscillation algebra on the order ideal]
+    \label{lem:hopf_order_oscillation_algebra}
+    \lean{ProperCone.HasOrderInterval.add,ProperCone.HasOrderInterval.smul,
+        ProperCone.orderOscillation_nonneg,ProperCone.orderOscillation_add_le,
+        ProperCone.orderOscillation_smul}
+    \leanok
+    \uses{def:projective_principal_order_ideal,def:hopf_order_oscillation}
+    The order ideal is closed under addition and real scaling. For
+    $c\in C\setminus\{0\}$, its oscillation is nonnegative, subadditive,
+    and absolutely homogeneous.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:hopf_order_scales_extremal}
+    Add the lower residuals and the upper residuals of two intervals
+    separately. For a scalar $s\ge0$, multiply both residuals by $s$.
+    For $s<0$, multiply them by $-s$ and interchange the endpoints.
+    Thus
+    \begin{align}
+        \omega_c(a+b)&\le \omega_c(a)+\omega_c(b),&
+        \omega_c(sa)&\le |s|\omega_c(a).
+    \end{align}
+    For $s\ne0$ apply the scaling inequality to $sa$ with multiplier
+    $1/s$ to get the reverse inequality. At $s=0$, nonnegativity and
+    the upper bound give equality.
+\end{proof}
+
+\begin{lemma}[Order intervals from interiority or finite diameter]
+    \label{lem:projective_order_ideal_membership}
+    \lean{ProperCone.hasOrderInterval_of_mem_interior,
+        ProperCone.hasOrderInterval_map_of_projectiveDiameter_ne_top}
+    \leanok
+    \uses{def:projective_principal_order_ideal,def:extended_projective_diameter}
+    If $c\in\operatorname{int}C$, then every ambient vector belongs to
+    its order ideal. For a continuous positive endomorphism of finite
+    projective diameter on a closed salient cone of nonempty interior,
+    if $Tc=c\in C\setminus\{0\}$, every vector in the real range of $T$
+    belongs to the order ideal of $c$, even when $c$ is on the boundary.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{cor:finite_diameter_range_order_bounds}
+    In the interior case, for an arbitrary $a$ choose $t>0$ small enough
+    that $c\pm ta\in C$ and take $m=-1/t$, $M=1/t$. In the finite-diameter
+    case, apply the two-sided range estimate with reference image $Tc=c$.
+\end{proof}
+
+\begin{lemma}[Complex modulus bound on the order ideal]
+    \label{lem:complex_modulus_from_order_oscillation}
+    \lean{ProperCone.sqrt_sq_add_sq_le_diameter_factor_of_eigenpair}
+    \leanok
+    \uses{def:projective_principal_order_ideal,def:extended_projective_diameter}
+    Let $T$ be a continuous positive endomorphism of a closed salient
+    cone of nonempty interior and fix $c\in C\setminus\{0\}$. Let $a,b$
+    lie in the order ideal of $c$, not both multiples of $c$, with
+    $Ta=pa-qb$ and $Tb=qa+pb$. Then $\sqrt{p^2+q^2}\le k(\Delta(T))$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:hopf_order_scales_extremal,lem:hopf_order_oscillation_algebra,
+        cor:hopf_order_oscillation_contraction}
+    Set $d=\sqrt{p^2+q^2}$. The case $d=0$ is immediate. For $d>0$ let
+    $R$ be the supremum of $\omega_c(ra+sb)$ over $r^2+s^2=1$.
+    It is finite by subadditivity and homogeneity, and positive by
+    evaluating $(1,0)$ and $(0,1)$. For each unit pair $(r,s)$ the pair
+    \begin{align}
+        (A,B)&=\left(\frac{pr-qs}{d},\frac{qr+ps}{d}\right)
+    \end{align}
+    is also a unit pair. The eigenvector equations give
+    $T(Aa+Bb)=d(ra+sb)$. Apply oscillation contraction to get
+    $d\,\omega_c(ra+sb)\le k(\Delta(T))R$. Taking the supremum and
+    cancelling the positive $R$ gives the claim.
+\end{proof}
+
+\begin{theorem}[Projective spectral bound with a sufficient scope]
+    \label{thm:corrected_projective_spectral_bound}
+    \lean{ProperCone.norm_le_diameter_factor_of_complex_eigenpair}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $T$ be a continuous positive endomorphism of a closed salient
+    cone $C$ with nonempty interior, and let $Tc=c\in C\setminus\{0\}$.
+    Suppose either $\Delta(T)<\infty$ or $c\in\operatorname{int}C$.
+    If $a+ib$ is a complex eigenvector not in the complex line through
+    $c$, with eigenvalue $\lambda$, then
+    \begin{align}
+        |\lambda| &\le k(\Delta(T)).
+    \end{align}
+    For finite diameter this is the bound in
+    \cite[Theorem~8.20, Equation~(8.91)]{Wolf2012Quantum}, with no
+    interiority requirement on the fixed vector. For infinite diameter
+    the coefficient is one and the fixed vector must be interior for
+    this version of the statement.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projective_order_ideal_membership,lem:hopf_order_oscillation_algebra,
+        lem:complex_modulus_from_order_oscillation}
+    The result is trivial for $\lambda=0$. Write $p=\operatorname{Re}\lambda$,
+    $q=\operatorname{Im}\lambda$, and $w=p^2+q^2>0$. An interior $c$ makes
+    both $a$ and $b$ order bounded. At finite diameter $Ta$ and $Tb$
+    are order bounded, and inversion of the eigenvector equations gives
+    \begin{align}
+        a &= (pTa+qTb)/w,& b &= (-qTa+pTb)/w.
+    \end{align}
+    Thus both components are in the order ideal in either case.
+    The preceding lemma gives $|\lambda|=\sqrt w\le k(\Delta(T))$.
 \end{proof}

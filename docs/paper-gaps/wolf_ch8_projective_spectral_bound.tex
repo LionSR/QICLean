@@ -3,12 +3,12 @@
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \input{command}
-\title{A Boundary Fixed Point in Wolf's Projective Spectral Bound}
+\title{Scope of Wolf's Projective Spectral Bound}
 \author{}
 \date{2026-11-16}
 \begin{document}
 \maketitle
-\gapnote{clarification}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The proposed extension}
 Wolf's spectral bound on projective diameter
@@ -54,15 +54,50 @@ allowing both a boundary fixed point and infinite diameter with
 $\tanh(+\infty)=1$. It does not refute the finite-diameter or
 interior-fixed-point theorem.
 
-\section{Formal verification and remaining scope}
-\doclink{QICLean/Analysis/Order/ProjectiveDiameterCounterexample} verifies positivity,
-the nonzero fixed vector, the eigenvector, their nonproportionality, and the
-failure of every spectral coefficient at most one. It also calculates the
-two lower ratios and proves that output logarithmic distances on strictly
-positive inputs exceed every real bound. This uses the order description
-of cone ratios; an extended-valued projective-diameter definition is not
-introduced. No corrected spectral-diameter theorem is claimed, and the example is not
-a counterexample under the finite-diameter/interior hypotheses.
+\section{A sufficient corrected scope}
+Let $C$ be closed and salient with nonempty interior, and let $T$ be a
+continuous positive endomorphism fixing $c\in C\setminus\{0\}$. The
+complex eigenvalue estimate holds when either the projective diameter is
+finite or $c$ is interior. In the infinite-diameter case the coefficient
+is one. Thus finite diameter alone suffices, even when $c$ lies on the
+boundary.
+
+Write $\omega_c(a)$ for the least width of a signed interval
+$m c\le_C a\le_C M c$. At finite diameter, the interior diameter
+bounds the distance between nonzero images of all cone points by
+approximation and the closed two-functional test for a finite distance
+bound. In particular every positive image lies below a multiple of
+$c=Tc$. Writing an ambient vector as a scaled difference of cone
+vectors then gives signed bounds for every real image relative to $c$.
+
+For $x=a-mc$ and $y=Mc-a$, let $0<\alpha\le\beta$ be the optimal
+scales for the pair $(Tx,Ty)$ when both images are nonzero. Their
+finite distance satisfies $\log(\beta/\alpha)\le\Delta(T)$.
+The endpoint formulas give an output interval of width
+\begin{align}
+    (M-m)\left(\frac{\beta}{1+\beta}-\frac{\alpha}{1+\alpha}\right)
+      &\le (M-m)\tanh(\Delta(T)/4).
+\end{align}
+If either image is zero, $Ta$ is an endpoint multiple of $c$ and has
+oscillation zero. At infinite diameter positivity preserves every
+interval, giving the coefficient one directly.
+
+For a complex eigenvector $a+ib$, an interior $c$ makes both real
+components order bounded. With finite diameter the images $Ta,Tb$
+are order bounded, and for $\lambda\ne0$ the two eigenvector
+equations can be inverted to put $a,b$ in the same order ideal.
+The supremum of $\omega_c(ra+sb)$ on $r^2+s^2=1$ is positive unless
+both components lie in the fixed line. The eigenvector equations
+rotate this circle and multiply it by $|\lambda|$, so contracting
+the oscillation and cancelling the positive supremum gives the
+claimed modulus bound. The zero eigenvalue needs no comparison.
+
+\section{Formal verification}
+\doclink{QICLean/Analysis/Order/ProjectiveDiameterCounterexample}
+proves the expanding eigenvalue and the unbounded logarithmic distances
+in the counterexample above.
+\doclink{QICLean/Analysis/Real/HopfProjectiveSpectrum} proves the
+corrected estimate, using the real and imaginary eigenvector equations.
 
 The example does not challenge Birkhoff's contraction theorem or the
 trace-preserving matrix-channel bound (8.92): $T$ here does not preserve
