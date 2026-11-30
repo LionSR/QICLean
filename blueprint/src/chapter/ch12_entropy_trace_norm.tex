@@ -1200,6 +1200,76 @@ Theorem~\ref{thm:trace_norm_abs}.
     $b-t^{-1}a\in C$, hence $t^{-1}\le r$.
 \end{proof}
 
+\begin{definition}[Dual ratios and the extended upper order scale]
+    \label{def:dual_order_ratios}
+    \lean{ProperCone.positiveDualRatios,ProperCone.upperRatio}
+    \leanok
+    For a closed cone $C$ and $a,b\in C$, let $R(a,b)$ be the set of
+    ratios $f(a)/f(b)$ of continuous real linear functionals $f\ge0$ on
+    $C$ with $f(b)>0$. The extended upper order scale is
+    \begin{align}
+        M(a,b)&=\inf\{t\ge0:tb-a\in C\}.
+    \end{align}
+    In the extended nonnegative reals the infimum of the empty set is
+    $+\infty$.
+\end{definition}
+
+\begin{lemma}[Order comparison by dual ratios]
+    \label{lem:dual_order_ratio_comparison}
+    \lean{ProperCone.exists_positive_functional_of_salient,
+        ProperCone.sub_smul_mem_iff_le_positiveDualRatios,
+        ProperCone.smul_sub_mem_iff_positiveDualRatios_le}
+    \leanok
+    \uses{def:dual_order_ratios}
+    Suppose $C$ is closed and salient, and $a,b\in C$ with $b\ne0$.
+    There is a nonnegative functional on $C$ with $f(b)>0$.
+    For $s\ge0$ the dual ratios characterize both comparisons:
+    \begin{align}
+        a-sb\in C &\quad\Longleftrightarrow\quad s\le r\text{ for all }r\in R(a,b),\\
+        sb-a\in C &\quad\Longleftrightarrow\quad r\le s\text{ for all }r\in R(a,b).
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    By salience, $-b$ is outside the cone, so separating $-b$ gives a
+    positive functional $g$ with $g(b)>0$. Applying a nonnegative
+    functional to an admissible residual gives the corresponding ratio
+    inequality. In the converse directions, separate the residual from
+    the cone. A separator of $a-sb$ has strictly positive value on $b$.
+    A separator $f$ of $sb-a$ might vanish on $b$; then $f(a)>0$ and
+    \begin{align}
+        t&=\frac{sg(b)+1}{f(a)},&
+        (g+tf)(b)&=g(b)>0,&
+        (g+tf)(a)&=g(a)+sg(b)+1>sg(b).
+    \end{align}
+    The ratio of $g+tf$ therefore violates the proposed upper bound.
+\end{proof}
+
+\begin{theorem}[Dual variational formulas for the projective scales]
+    \label{thm:dual_variational_projective_scales}
+    \lean{ProperCone.lowerRatio_eq_sInf_positiveDualRatios,
+        ProperCone.upperRatio_eq_sSup_positiveDualRatios,ProperCone.upperRatio_eq_inv_lowerRatio}
+    \leanok
+    \uses{def:lower_cone_ratio,def:dual_order_ratios}
+    If $C$ is closed and salient and $a,b\in C\setminus\{0\}$, then
+    \begin{align}
+        \inf(a/b)&=\inf R(a,b),&
+        M(a,b)&=\sup R(a,b)=\inf(b/a)^{-1},
+    \end{align}
+    with the inverse of zero interpreted as $+\infty$. These are
+    \cite[Equations~(8.59)--(8.61)]{Wolf2012Quantum}, with strictly
+    positive denominators and the unbounded branch made explicit.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:dual_order_ratio_comparison,lem:salient_cone_ratios}
+    The attained lower scale is the greatest lower bound of the dual
+    ratios. Each finite upper scale bounds all ratios. Conversely, if
+    their supremum is finite, it is itself an admissible upper scale.
+    A finite upper scale $t$ is strictly positive by salience and
+    $a\ne0$, and $tb-a\in C$ holds exactly when $b-t^{-1}a\in C$.
+    The attained reverse lower scale is therefore the reciprocal of the
+    least upper scale, or zero when no finite upper scale exists.
+\end{proof}
+
 \begin{lemma}[A monotone cone norm implies salience]
     \label{lem:monotone_cone_norm_implies_salience}
     \lean{ProperCone.NormMonotone.salient}
