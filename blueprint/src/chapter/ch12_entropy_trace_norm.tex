@@ -1689,11 +1689,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{lem:finite_projective_distance_nonnegative}
     \lean{ProperCone.finiteProjectiveDistance_nonneg_of_salient}
     \leanok
-    \uses{def:finite_projective_distance,lem:salient_cone_ratios}
+    \uses{def:finite_projective_distance}
     For nonzero $x,y$ in a closed salient cone with both lower ratios
     positive, $D_C(x,y)\ge 0$.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:salient_cone_ratios}
     The product of the two lower ratios lies in $(0,1]$.
     Taking its negative logarithm gives the inequality.
 \end{proof}
@@ -1703,7 +1704,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{ProperCone.lowerRatio_smul_add_smul_right_of_salient,
         ProperCone.lowerRatios_projectiveSegment}
     \leanok
-    \uses{def:lower_cone_ratio,lem:salient_cone_ratios}
+    \uses{def:lower_cone_ratio}
     Let $x,y$ belong to a closed salient cone $C$, and write $m(x,y)$
     for its lower order ratio. If $y\ne 0$, $a>0$, and $b\ge0$, then
     $m(ax+by,y)=a\,m(x,y)+b$. For nonzero $x,y$ and $t>0$, put
@@ -1748,7 +1749,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:projective_segment_ratios,thm:extended_projective_distance_finite,
-        lem:finite_projective_distance_nonnegative}
+        lem:finite_projective_distance_nonnegative,lem:salient_cone_ratios}
     With $m=m(x,y)$ and $n=m(y,x)$, multiplication gives
     \begin{align}
         \frac{m}{m+t}(1+tn)(m+t)\frac{n}{1+tn}=mn.
