@@ -178,15 +178,17 @@ def pairCombinePi {ι : Type*} [Fintype ι] {α β : ι → Type*}
 
 Polynomial-PEPS manuscript (September 24, 2026), Lemma 5.1 `lem:effects`, `04-compression.tex`,
 lines 68–70 and 125–127. -/
-theorem norm_pairCombinePi {ι : Type*} [Fintype ι] [DecidableEq ι] {α β : ι → Type*}
+theorem norm_pairCombinePi {ι : Type*} [Fintype ι] {α β : ι → Type*}
     [∀ i, Fintype (α i)] [∀ i, Fintype (β i)]
+    [Fintype (∀ i, α i)] [Fintype (∀ i, β i)]
     (η : ∀ i, EuclideanSpace ℂ (α i × β i)) :
     ‖pairCombinePi η‖ = ∏ i, ‖η i‖ := by
+  classical
   have h : ‖pairCombinePi η‖ ^ 2 = (∏ i, ‖η i‖) ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, ← Finset.prod_pow]
     simp_rw [EuclideanSpace.norm_sq_eq]
     rw [Fintype.prod_sum]
-    refine Fintype.sum_equiv (Equiv.arrowProdEquivProdArrow ι α β).symm _ _ fun x ↦ ?_
+    convert Fintype.sum_equiv (Equiv.arrowProdEquivProdArrow ι α β).symm _ _ fun x ↦ ?_
     simp only [pairCombinePi, PiLp.toLp_apply, norm_prod, ← Finset.prod_pow,
       Equiv.arrowProdEquivProdArrow_symm_apply]
   exact (pow_left_inj₀ (norm_nonneg _)
@@ -197,8 +199,9 @@ pair source.
 
 Polynomial-PEPS manuscript (September 24, 2026), Lemma 5.1 `lem:effects`, `04-compression.tex`,
 lines 68–70 and 125–127. -/
-theorem norm_pairCombinePi_eq_one {ι : Type*} [Fintype ι] [DecidableEq ι] {α β : ι → Type*}
+theorem norm_pairCombinePi_eq_one {ι : Type*} [Fintype ι] {α β : ι → Type*}
     [∀ i, Fintype (α i)] [∀ i, Fintype (β i)]
+    [Fintype (∀ i, α i)] [Fintype (∀ i, β i)]
     {η : ∀ i, EuclideanSpace ℂ (α i × β i)} (hη : ∀ i, ‖η i‖ = 1) :
     ‖pairCombinePi η‖ = 1 := by
   rw [norm_pairCombinePi]
