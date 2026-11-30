@@ -451,7 +451,7 @@ theorem smul_orthogonal_ker_projection_le_of_norm_gap {H : E →ₗ[ℂ] E} (hH 
 `H` other than `0` is at least `γ`, then `γ P ≤ H` for the orthogonal projection `P` onto the
 orthogonal complement of the kernel. -/
 theorem smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue {H : E →ₗ[ℂ] E}
-    (hH : H.IsPositive) {γ : ℝ} (_hγ : 0 ≤ γ)
+    (hH : H.IsPositive) {γ : ℝ}
     (hGap : ∀ μ : ℂ, Module.End.HasEigenvalue H μ → μ = 0 ∨ (γ : ℂ) ≤ μ) :
     (γ : ℂ) • (LinearMap.ker H)ᗮ.starProjection.toLinearMap ≤ H :=
   (hH.smul_starProjection_orthogonal_le_iff le_rfl).mpr fun _ hv ↦

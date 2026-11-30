@@ -175,17 +175,17 @@ theorem smul_orthogonal_ker_projection_le_of_conj_rightFiberwiseMap
 
 /-- **The gap under a fiberwise conjugacy.** Let an isometric coordinate change `U` turn `G` into
 the extension of a positive operator `H` over the spectator fibers `S`. If every eigenvalue of
-`H` other than `0` is at least `κ > 0`, then so is every eigenvalue of `G` other than `0`. -/
+`H` other than `0` is at least `κ`, then so is every eigenvalue of `G` other than `0`. -/
 theorem forall_hasEigenvalue_of_conj_rightFiberwiseMap
     (U : E ≃ₗᵢ[ℂ] EuclideanSpace ℂ (I × S)) (G : E →ₗ[ℂ] E)
     (H : EuclideanSpace ℂ I →ₗ[ℂ] EuclideanSpace ℂ I) {κ : ℝ}
-    (hκ : 0 < κ) (hPos : H.IsPositive)
+    (hPos : H.IsPositive)
     (hConj : U.toLinearEquiv.conj G =
       (rightFiberwiseMap (S := S) H.toContinuousLinearMap).toLinearMap)
     (hGap : ∀ μ : ℂ, Module.End.HasEigenvalue H μ → μ = 0 ∨ (κ : ℂ) ≤ μ) :
     ∀ μ : ℂ, Module.End.HasEigenvalue G μ → μ = 0 ∨ (κ : ℂ) ≤ μ :=
   LinearMap.forall_hasEigenvalue_of_smul_orthogonal_ker_projection_le G
     (smul_orthogonal_ker_projection_le_of_conj_rightFiberwiseMap U G H hConj
-      (hPos.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue hκ.le hGap))
+      (hPos.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue hGap))
 
 end ContinuousLinearMap
