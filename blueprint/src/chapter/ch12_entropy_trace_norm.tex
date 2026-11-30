@@ -2134,6 +2134,18 @@ Theorem~\ref{thm:trace_norm_abs}.
     by $t$ gives the common bound $s=(r+q)/t$.
 \end{proof}
 
+\begin{lemma}[Finiteness of the projective contraction coefficient]
+    \label{lem:projective_contraction_factor_finite}
+    \lean{ProperCone.projectiveContractionFactor_ne_top}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    The coefficient $k(\delta)$ is finite for every extended diameter $\delta$.
+\end{lemma}
+\begin{proof}\leanok
+    At $\delta=+\infty$ the coefficient is one; otherwise it is the embedding
+    of the real number $\tanh(\delta/4)$.
+\end{proof}
+
 \begin{lemma}[Monotonicity of the projective contraction coefficient]
     \label{lem:projective_contraction_factor_monotone}
     \lean{ProperCone.projectiveContractionFactor_mono,
@@ -2144,6 +2156,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     diameter, both as an extended nonnegative real and as a real number.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:projective_contraction_factor_finite}
     For $a\le b<+\infty$, monotonicity of $\tanh$ gives
     \begin{align}
         k(a)=\tanh(a/4)\le\tanh(b/4)=k(b).
@@ -2846,7 +2859,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{thm:positive_map_interior_ne_zero,thm:projective_distance_two_mixtures,
         thm:birkhoff_mixture_slope_lower_bound,thm:extended_projective_distance_finite,
         lem:salient_cone_ratios,thm:extended_projective_distance_nonexpansive,
-        thm:finite_projective_distance_le_sandwich,lem:finite_projective_distance_nonnegative}
+        thm:finite_projective_distance_le_sandwich,lem:finite_projective_distance_nonnegative,
+        thm:birkhoff_relaxed_interior_residuals,thm:extended_projective_distance_geometry}
     The images of $u,v$ are nonzero and comparable, with optimal scales
     $\alpha,\beta$ as in the two-mixture formula. Choose
     $a=(\sqrt{\alpha}\sqrt{\beta})^{-1}$ and $b=ae^s$ for $s>0$.
@@ -3185,7 +3199,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:order_oscillation_transported_reference_upper,
-        thm:order_oscillation_interior_pair_lower,thm:birkhoff_pairwise_bounds_diameter_factor}
+        thm:order_oscillation_interior_pair_lower,thm:birkhoff_pairwise_bounds_diameter_factor,
+        lem:projective_contraction_factor_finite}
     Interval transport makes $k(\Delta(T))$ admissible. Every admissible $q$
     bounds the factor of each interior output pair, so the diameter cutoff
     yields $k(\Delta(T))\le q$, including when $\Delta(T)=+\infty$.

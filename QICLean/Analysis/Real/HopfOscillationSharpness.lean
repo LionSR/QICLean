@@ -15,7 +15,6 @@ of the optimal mixture realizes the sharp lower bound for each output
 pair without an infinitesimal limit.
 -/
 
-open Set
 open scoped ENNReal
 
 namespace ProperCone
@@ -125,9 +124,6 @@ theorem orderOscillation_at_image_le_diameter_factor
     (hT c (interior_subset hc)) hTc₀ hl' hr'
   exact (sub_le_sub (hhi.2 hr') (hlo.2 hl')).trans hwidth
 
-private theorem factor_ne_top (δ : ℝ≥0∞) : projectiveContractionFactor δ ≠ ⊤ := by
-  by_cases h : δ = ⊤ <;> simp [projectiveContractionFactor, h]
-
 /-- Every variable-reference oscillation bound dominates the Birkhoff
 factor of each interior output pair. -/
 theorem projectiveContractionFactor_pair_le_of_orderOscillation_contracts
@@ -193,7 +189,7 @@ theorem isLeast_orderOscillationContractionFactor
   · intro c hc w hw
     let k := projectiveContractionFactor (C.projectiveDiameter K T.toLinearMap)
     change _ ≤ k * _
-    have hk : k ≠ ⊤ := factor_ne_top _
+    have hk : k ≠ ⊤ := projectiveContractionFactor_ne_top _
     rw [← ENNReal.ofReal_toReal hk,
       ← ENNReal.ofReal_mul ENNReal.toReal_nonneg]
     exact ENNReal.ofReal_le_ofReal (orderOscillation_at_image_le_diameter_factor hC hK hT₀ hT hc hw)
