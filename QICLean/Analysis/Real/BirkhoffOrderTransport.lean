@@ -101,7 +101,7 @@ theorem add_pos_smul_mem_interior (C : ProperCone ℝ E) {z y : E} {ε : ℝ}
   exact C.add_mem hwz hz
 
 /-- Enlarging an admissible order interval by a strictly positive amount at
-both ends puts both residuals in the interior if the denominator is interior. -/
+both ends puts both residuals in the interior if $y$ is interior. -/
 theorem birkhoff_relaxed_residuals_mem_interior (C : ProperCone ℝ E)
     {x y : E} {m M ε : ℝ} (hy : y ∈ interior (C : Set E)) (hε : 0 < ε)
     (hl : x - m • y ∈ C) (hu : M • y - x ∈ C) :
