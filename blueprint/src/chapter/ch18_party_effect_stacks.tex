@@ -633,9 +633,10 @@ local contractions and normalized pair sources, the bound $Km^r$ on the number o
 monomials, the coefficient sum, here with equality, and the ownership of the
 additional registers by the endpoint parties of the eliminated effects, which are
 parties of the cell. The hypothesis that $G$ is a contraction is not used. The last
-clause of the manuscript's lemma, that all sources on one pair of parties may be
-combined into one normalized pair source, is not part of this theorem; for two pair
-vectors the norm of the combined vector is Lemma~\ref{thm:peps_pair_combine}.
+clause of the manuscript's lemma, that all sources on one pair of parties combine into
+one normalized pair source, is completed in
+Theorem~\ref{thm:party_pair_effect_elimination_grouped} below via pairwise combination
+(Lemma~\ref{thm:peps_pair_combine}).
 
 \begin{proof}\leanok
     \uses{thm:party_replace_gate, def:party_weighted_expansion,
@@ -651,6 +652,113 @@ vectors the norm of the combined vector is Lemma~\ref{thm:peps_pair_combine}.
     $\Gamma_m$, source-only terms and ownership, and
     Definition~\ref{def:party_replaced_gate_output} gives that the words are
     allowed.
+\end{proof}
+
+\begin{definition}[Preparation and expansion of source inventories]
+    \label{def:party_source_inventory_prepare}
+    \lean{QuantumCircuit.Party.SourceInventory.system,
+        QuantumCircuit.Party.SourceInventory.prepare,
+        QuantumCircuit.Party.SourceInventory.Expands}
+    \uses{def:party_pair_gates, def:party_word}
+    \leanok
+    Let $P$ be a set of parties and $S$ a finite list of pair sources on $P$.
+    \begin{enumerate}
+        \item For any party system $X$, the augmented system $S(X)$ prepends the
+              fresh left and right basis factors of the sources in $S$ onto their
+              endpoint parties, and the preparation word $\mathrm{prep}_S(X)$ from
+              $X$ to $S(X)$ prepares the sources of $S$ in order from back to front.
+        \item When $P$ is finite, a source inventory $G$ \emph{expands} to $S$ if,
+              for every finite spectator system $X$, there exists an allowed word
+              $v$ from $G(X)$ to $S(X)$ with no pair sources such that
+              $\mathrm{op}(\mathrm{prep}_S(X))=\mathrm{op}(v)\,\mathrm{op}(\mathrm{prep}_G(X))$.
+    \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Grouping pair sources by unordered pair of parties]
+    \label{thm:party_source_grouping}
+    \lean{QuantumCircuit.Party.SourceInventory.exists_combined,
+        QuantumCircuit.Party.SourceInventory.exists_grouped,
+        QuantumCircuit.Party.Word.exists_grouped_source_preparation}
+    \uses{def:party_pair_gates, def:party_word, def:party_source_inventory_prepare}
+    \leanok
+    Let $P$ be a finite set of parties.
+    \begin{enumerate}
+        \item Any two normalized pair sources $s,t$ on the same unordered pair of
+              parties combine into a single normalized pair source $u$ on that pair
+              such that prepending $u$ to any inventory $T$ expands to prepending
+              $s$ and $t$ to $T$.
+        \item Every normalized source inventory $S$ is expanded from a normalized
+              source inventory $G$ having at most one source on each unordered pair of
+              parties and the same set of unordered endpoint pairs as $S$.
+        \item Every allowed word $w$ from a finite system $X$ to a finite system $Y$
+              factors as $\mathrm{op}(w)=\mathrm{op}(v)\,\mathrm{op}(\mathrm{prep}_S(X))$,
+              where $S$ is a normalized source inventory with at most one source per
+              unordered pair of parties (on the exact unordered pairs appearing in
+              $w$) and $v$ is an allowed word from $S(X)$ to $Y$ containing no pair
+              sources~\cite[Lemma~5.1]{OpenAI2026PolynomialPEPS}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_pair_combine, def:party_source_inventory_prepare}
+    If $s$ and $t$ share the same unordered pair of parties, let $t'=t$ if their
+    ordered endpoints agree and $t'=t^{\mathrm{rev}}$ otherwise (so $\|t'\|=\|t\|=1$
+    and $\mathrm{op}(\mathrm{prep}_{t::T}(X))=\mathrm{op}(v_{\mathrm{rev}})\,\mathrm{op}(\mathrm{prep}_{t'::T}(X))$
+    for the local factor-swapping relabeling $v_{\mathrm{rev}}$). Combining the pair
+    vectors of $s$ and $t'$ via Lemma~\ref{thm:peps_pair_combine} yields a pair source
+    $u$ with $\|u\|=\|s\|\,\|t'\|=1$ and a source-free local coordinate-reindexing
+    word $v_{\mathrm{comb}}$ satisfying
+    \[
+        \mathrm{op}(\mathrm{prep}_{s::t'::T}(X))
+        = \mathrm{op}(v_{\mathrm{comb}})\,\mathrm{op}(\mathrm{prep}_{u::T}(X))
+    \]
+    for every finite spectator system $X$; composing with the relabeling for $t'$
+    when $t'=t^{\mathrm{rev}}$ shows that $u::T$ expands to $s::t::T$. Inducting
+    along a normalized inventory $S$, each source is inserted into the
+    already-grouped inventory either as a new pair or by combining with the existing
+    source on its unordered pair. Finally, factoring an allowed word $w$ into the
+    preparation of its sources followed by its source-free local part and replacing
+    its source inventory by the grouped inventory $G$ absorbs the expansion word
+    into the local part, yielding
+    $\mathrm{op}(w)=\mathrm{op}(v)\,\mathrm{op}(\mathrm{prep}_G(X))$.
+\end{proof}
+
+\begin{theorem}[Pair-effect elimination on parties with grouped sources]
+    \label{thm:party_pair_effect_elimination_grouped}
+    \lean{QuantumCircuit.Party.WeightedGate.partyPairEffectElimination_with_grouped_sources,
+        QuantumCircuit.Party.WeightedGate.prepGate_exists_grouped_source_preparation}
+    \uses{thm:party_pair_effect_elimination, def:party_replaced_gate_output,
+        def:party_weighted_expansion, def:party_gate_expansion, def:party_word,
+        def:party_pair_gates, def:party_source_inventory_prepare}
+    \leanok
+    \begin{enumerate}
+        \item Under the hypotheses of Theorem~\ref{thm:party_pair_effect_elimination},
+              all conclusions of Theorem~\ref{thm:party_pair_effect_elimination} hold,
+              and every word $w$ in the expansion of the replaced gate $G'_m$
+              factors as $\mathrm{op}(w)=\mathrm{op}(v)\,\mathrm{op}(\mathrm{prep}_S(A))$
+              where $S$ is a normalized source inventory with at most one source on
+              each unordered pair of parties (matching the unordered source pairs of
+              $w$) and $v$ is an allowed source-free word from $S(A)$ to $B^m_L$.
+        \item More generally, for any $m\in\mathbb{N}$ and any finite list $L$ of
+              allowed monomials (without requiring $m\ge 1$ or a uniform bound $r$
+              on pair effects per monomial), the preparation word $\pi_L$ of the
+              common garbage vector $\Gamma_m$ factors as
+              $\mathrm{op}(\pi_L)=\mathrm{op}(v)\,\mathrm{op}(\mathrm{prep}_S(B))$
+              where $S$ is a normalized source inventory with at most one source on
+              each unordered pair of parties (matching the unordered source pairs of
+              $\pi_L$) and $v$ is an allowed source-free word from $S(B)$ to $B^m_L$.
+    \end{enumerate}
+    This completes~\cite[Lemma~5.1]{OpenAI2026PolynomialPEPS} on parties, including
+    its source-combination clause.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:party_pair_effect_elimination, thm:party_source_grouping}
+    For the first clause, Theorem~\ref{thm:party_pair_effect_elimination} proves all
+    conclusions of pair-effect elimination and ensures that every word $w$ in the
+    expansion of $G'_m$ is allowed. For the second clause, allowedness of the
+    monomials in $L$ alone ensures that $\pi_L$ is an allowed word from $B$ to
+    $B^m_L$. Applying Theorem~\ref{thm:party_source_grouping} to each such word
+    yields the grouped normalized source inventory $S$ and the source-free allowed
+    word $v$.
 \end{proof}
 
 \begin{definition}[Rescaling a weighted gate]

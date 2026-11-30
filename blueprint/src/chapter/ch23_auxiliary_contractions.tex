@@ -290,6 +290,42 @@ and let $m\ge1$.
     $\|\eta\otimes\eta'\|^2=\|\eta\|^2\|\eta'\|^2$.
 \end{proof}
 
+\begin{definition}[Combining finitely many pair vectors]
+    \label{def:peps_pair_combine_pi}
+    \lean{EuclideanSpace.pairCombinePi}
+    \leanok
+    Let $I$ be a finite index set, let $\mathcal U_i=\mathbb C^{\alpha_i}$ and
+    $\mathcal V_i=\mathbb C^{\beta_i}$ be finite-dimensional Hilbert spaces for each
+    $i\in I$, and let $\eta_i\in\mathcal U_i\otimes\mathcal V_i$. Define the combined
+    pair vector
+    $\bigotimes_{i\in I}\eta_i\in\bigl(\bigotimes_{i\in I}\mathcal U_i\bigr)\otimes\bigl(\bigotimes_{i\in I}\mathcal V_i\bigr)$
+    coordinatewise by
+    $\bigl(\bigotimes_{i\in I}\eta_i\bigr)_{(x,y)}=\prod_{i\in I}(\eta_i)_{(x_i,y_i)}$
+    for $x\in\prod_{i\in I}\alpha_i$ and $y\in\prod_{i\in I}\beta_i$.
+\end{definition}
+
+\begin{lemma}[Norm of a finite product of pair vectors]
+    \label{lem:peps_pair_combine_pi}
+    \lean{EuclideanSpace.norm_pairCombinePi, EuclideanSpace.norm_pairCombinePi_eq_one}
+    \uses{def:peps_pair_combine_pi}
+    \leanok
+    With the notation of Definition~\ref{def:peps_pair_combine_pi},
+    \begin{align}
+        \Bigl\|\bigotimes_{i\in I}\eta_i\Bigr\|
+         & =\prod_{i\in I}\|\eta_i\|.
+        \notag
+    \end{align}
+    In particular, if $\|\eta_i\|=1$ for every $i\in I$, then
+    $\bigl\|\bigotimes_{i\in I}\eta_i\bigr\|=1$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:peps_pair_combine_pi}
+    Reindexing $\bigl(\prod_i\alpha_i\bigr)\times\bigl(\prod_i\beta_i\bigr)\simeq\prod_i(\alpha_i\times\beta_i)$
+    factors the squared Euclidean norm as
+    $\bigl\|\bigotimes_i\eta_i\bigr\|^2=\sum_{(x,y)}\prod_i|(\eta_i)_{(x_i,y_i)}|^2=\prod_i\sum_{(a,b)}|(\eta_i)_{(a,b)}|^2=\prod_i\|\eta_i\|^2$.
+    Taking square roots gives the norm identity, and setting $\|\eta_i\|=1$ yields norm~$1$.
+\end{proof}
+
 \begin{lemma}[Block-product factorization from prefix rank-one identities]
     \label{lem:product_factors_of_cross_mul}
     \lean{EuclideanSpace.spliceBlocks,

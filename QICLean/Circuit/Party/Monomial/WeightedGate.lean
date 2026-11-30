@@ -27,7 +27,10 @@ vector with a product of pair sources (`op_prepGate`), and the additional regist
 stacks (`gateOut_of_forall_ne`, `card_gateOut`).
 
 The last clause of Lemma 5.1, that all sources on one pair of parties combine into one normalized
-pair source, is not treated here; for two pair vectors it is `EuclideanSpace.norm_pairCombine`.
+pair source, is proved on top of this module in `QICLean.Circuit.Party.Source.GroupedElimination`
+(`WeightedGate.partyPairEffectElimination_with_grouped_sources`,
+`WeightedGate.prepGate_exists_grouped_source_preparation`), built from pairwise source combination
+via `EuclideanSpace.norm_pairCombine`.
 
 The section *Rescaling* multiplies all coefficients of a weighted gate by `(1 + δ)⁻¹`, which
 makes a gate of norm at most `1 + δ` a contraction.
@@ -50,8 +53,8 @@ makes a gate of norm at most `1 + δ` a contraction.
 * `QuantumCircuit.Party.WeightedGate.gateOut_of_forall_ne`,
   `QuantumCircuit.Party.WeightedGate.card_gateOut` : the additional registers are owned by the
   endpoint parties of the effects.
-* `QuantumCircuit.Party.WeightedGate.partyPairEffectElimination` : Lemma 5.1 `lem:effects`,
-  except the clause on combining sources.
+* `QuantumCircuit.Party.WeightedGate.partyPairEffectElimination` : Lemma 5.1 `lem:effects`
+  (combined with source grouping in `QICLean.Circuit.Party.Source.GroupedElimination`).
 
 ## References
 
@@ -334,8 +337,11 @@ the common garbage vector `Γ_m = inventoryVector`:
 * at every party that is no endpoint of an effect, the output system of `G'_m` is that of `G`:
   the additional registers are owned by the endpoint parties of the effects.
 
-The clause that all sources on one pair of parties combine into one is not stated here. The
-hypothesis that `G` is a contraction is not needed.
+The clause that all sources on one pair of parties combine into one normalized pair source is
+added in `QICLean.Circuit.Party.Source.GroupedElimination`
+(`partyPairEffectElimination_with_grouped_sources` and
+`prepGate_exists_grouped_source_preparation`). The hypothesis that `G` is a contraction is not
+needed.
 
 Polynomial-PEPS manuscript (September 24, 2026), Lemma 5.1 `lem:effects`,
 `04-compression.tex`, lines 53–127. -/

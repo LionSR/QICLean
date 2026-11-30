@@ -30,6 +30,8 @@ factorization through `(ℂ^{α × β})^{⊗ κ} ≅ (ℂ^α)^{⊗ κ} ⊗ (ℂ^
 
 * `EuclideanSpace.piTensor` : the product vector `⊗ⱼ vⱼ` on configurations `κ → ι`.
 * `EuclideanSpace.tensorPower` : the tensor power `η^{⊗ κ}`.
+* `EuclideanSpace.pairCombine`, `EuclideanSpace.pairCombinePi` : combining two or finitely many
+  pair vectors on one pair of parties into one pair vector.
 * `CyclicInsertion.insertAt` : insertion of a vector at one position among copies of `η`.
 * `CyclicInsertion.registerPerm` : a permutation of the registers of `(ℂ^ι)^{⊗ κ}`.
 * `CyclicInsertion.cyclicInsertion` : the average `T_m` of the `m` insertions.
@@ -38,6 +40,8 @@ factorization through `(ℂ^{α × β})^{⊗ κ} ≅ (ℂ^α)^{⊗ κ} ⊗ (ℂ^
 ## Main results
 
 * `EuclideanSpace.inner_piTensor` : `⟪⊗ⱼ vⱼ, ⊗ⱼ wⱼ⟫ = ∏ⱼ ⟪vⱼ, wⱼ⟫`.
+* `EuclideanSpace.norm_pairCombine`, `EuclideanSpace.norm_pairCombinePi`,
+  `EuclideanSpace.norm_pairCombinePi_eq_one` : combining pair vectors multiplies their norms.
 * `CyclicInsertion.inner_insertAt_insertAt` : insertions of one vector at two positions are
   orthogonal when the vector is orthogonal to `η`.
 * `CyclicInsertion.insertAt_perm` : moving the insertion position is a register permutation.
@@ -158,6 +162,50 @@ theorem norm_pairCombine (η : EuclideanSpace ℂ (α × β)) (η' : EuclideanSp
     simp only [pairCombine, PiLp.toLp_apply, norm_mul, mul_pow]
     exact Fintype.sum_equiv (Equiv.prodProdProdComm α α' β β') _ _ fun _ => rfl
   exact (pow_left_inj₀ (norm_nonneg _) (by positivity) two_ne_zero).1 h
+
+/-- A finite family of pair vectors `η i ∈ ℂ^{α i} ⊗ ℂ^{β i}` on the same two parties combines
+into a single pair vector `⨂ i, η i` on `(∀ i, α i) × (∀ i, β i)`.
+
+Polynomial-PEPS manuscript (September 24, 2026), Lemma 5.1 `lem:effects`, last sentence of
+the statement and of the proof, `04-compression.tex`, lines 68–70 and 125–127. -/
+def pairCombinePi {ι : Type*} [Fintype ι] {α β : ι → Type*}
+    [∀ i, Fintype (α i)] [∀ i, Fintype (β i)]
+    (η : ∀ i, EuclideanSpace ℂ (α i × β i)) :
+    EuclideanSpace ℂ ((∀ i, α i) × (∀ i, β i)) :=
+  WithLp.toLp 2 fun x ↦ ∏ i, η i (x.1 i, x.2 i)
+
+/-- Combining a finite family of pair vectors multiplies their norms.
+
+Polynomial-PEPS manuscript (September 24, 2026), Lemma 5.1 `lem:effects`, `04-compression.tex`,
+lines 68–70 and 125–127. -/
+theorem norm_pairCombinePi {ι : Type*} [Fintype ι] {α β : ι → Type*}
+    [∀ i, Fintype (α i)] [∀ i, Fintype (β i)]
+    [Fintype (∀ i, α i)] [Fintype (∀ i, β i)]
+    (η : ∀ i, EuclideanSpace ℂ (α i × β i)) :
+    ‖pairCombinePi η‖ = ∏ i, ‖η i‖ := by
+  classical
+  have h : ‖pairCombinePi η‖ ^ 2 = (∏ i, ‖η i‖) ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq, ← Finset.prod_pow]
+    simp_rw [EuclideanSpace.norm_sq_eq]
+    rw [Fintype.prod_sum]
+    convert Fintype.sum_equiv (Equiv.arrowProdEquivProdArrow ι α β).symm _ _ fun x ↦ ?_
+    simp only [pairCombinePi, PiLp.toLp_apply, norm_prod, ← Finset.prod_pow,
+      Equiv.arrowProdEquivProdArrow_symm_apply]
+  exact (pow_left_inj₀ (norm_nonneg _)
+    (Finset.prod_nonneg fun _ _ ↦ norm_nonneg _) two_ne_zero).1 h
+
+/-- Combining finitely many normalized pair sources on one pair of parties yields a normalized
+pair source.
+
+Polynomial-PEPS manuscript (September 24, 2026), Lemma 5.1 `lem:effects`, `04-compression.tex`,
+lines 68–70 and 125–127. -/
+theorem norm_pairCombinePi_eq_one {ι : Type*} [Fintype ι] {α β : ι → Type*}
+    [∀ i, Fintype (α i)] [∀ i, Fintype (β i)]
+    [Fintype (∀ i, α i)] [Fintype (∀ i, β i)]
+    {η : ∀ i, EuclideanSpace ℂ (α i × β i)} (hη : ∀ i, ‖η i‖ = 1) :
+    ‖pairCombinePi η‖ = 1 := by
+  rw [norm_pairCombinePi]
+  exact Finset.prod_eq_one fun i _ ↦ hη i
 
 end PairCombine
 
