@@ -10,7 +10,7 @@ import QICLean.Analysis.Real.BirkhoffOrderTransport
 # Birkhoff contraction with an interior finite diameter bound
 
 The projective distance is represented by the negative log of the two lower
-ratios on comparable nonzero vectors. For a nonzero positive map, a finite
+ratios on comparable nonzero vectors. For a positive map, a finite
 bound on the distances of images of interior pairs gives the coefficient
 \(\tanh(\Delta/4)\). We relax the two input scales and take a real scalar
 limit; the optimal scales of the varying residuals need not converge.
@@ -91,16 +91,29 @@ theorem finiteProjectiveDistance_le_of_sandwich {C : ProperCone ℝ E}
       rw [← div_eq_mul_inv, Real.log_div hl.ne' hu.ne', Real.log_div hu.ne' hl.ne']
       ring
 
+private theorem lowerRatio_zero_zero (K : ProperCone ℝ F) :
+    K.lowerRatio 0 0 = 0 := by
+  apply Real.sSup_of_not_bddAbove
+  apply not_bddAbove_iff.mpr
+  intro r
+  refine ⟨max r 0 + 1, ⟨by positivity, by simp⟩, ?_⟩
+  linarith [le_max_left r 0]
+
 /-- Birkhoff's finite-diameter contraction for arbitrary interior pairs.
 This includes pairs on the same ray, since no division by input distance is
 used. The parameter \(\Delta\) bounds only images of interior pairs. -/
 theorem finiteProjectiveDistance_map_le_tanh_mul {C : ProperCone ℝ E} {K : ProperCone ℝ F}
     (hC : (C : ConvexCone ℝ E).Salient) (hK : (K : ConvexCone ℝ F).Salient)
-    {T : E →ₗ[ℝ] F} (hT₀ : T ≠ 0) (hT : ∀ x ∈ C, T x ∈ K)
+    {T : E →ₗ[ℝ] F} (hT : ∀ x ∈ C, T x ∈ K)
     {Δ : ℝ} (hD : C.HasFiniteProjectiveDiameter K T Δ)
     {x y : E} (hx : x ∈ interior (C : Set E)) (hy : y ∈ interior (C : Set E)) :
     K.finiteProjectiveDistance (T x) (T y) ≤
       Real.tanh (Δ / 4) * C.finiteProjectiveDistance x y := by
+  have hT₀ : T ≠ 0 := by
+    intro h
+    have hself := (hD x hx x hx).1
+    rw [h, LinearMap.zero_apply, lowerRatio_zero_zero] at hself
+    exact (lt_irrefl 0) hself
   have hxC : x ∈ C := interior_subset hx
   have hyC : y ∈ C := interior_subset hy
   have hTx₀ := map_ne_zero_of_mem_interior hK hT₀ hT hx

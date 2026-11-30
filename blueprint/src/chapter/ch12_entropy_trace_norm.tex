@@ -1440,7 +1440,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{ProperCone.finiteProjectiveDistance_map_le_tanh_mul}
     \leanok
     \uses{def:finite_interior_diameter_bound}
-    Let $C,K$ be closed salient cones in real normed spaces and $T\ne0$
+    Let $C,K$ be closed salient cones in real normed spaces and $T$
     a positive linear map from $C$ to $K$ with finite interior diameter bound
     $\Delta$. For $x,y\in\operatorname{int} C$,
     \begin{align}
@@ -1454,6 +1454,9 @@ Theorem~\ref{thm:trace_norm_abs}.
         thm:birkhoff_relaxed_interior_residuals,
         thm:birkhoff_order_sandwich_from_residuals,
         thm:finite_projective_distance_le_sandwich}
+    The finite-diameter hypothesis for $(x,x)$ excludes $T=0$: for the
+    zero pair, $\{t\ge0:0-t0\in K\}=[0,\infty)$ is unbounded, so its
+    real supremum has the default value zero, not a positive ratio.
     The attained input scales are $m=\inf(x/y)>0$ and
     $M=1/\inf(y/x)\ge m$. For $e_n=m/(2(n+1))$, set $m_n=m-e_n>0$ and
     $M_n=M+e_n$. Then $u_n=x-m_n y$ and $v_n=M_n y-x$ are interior.
