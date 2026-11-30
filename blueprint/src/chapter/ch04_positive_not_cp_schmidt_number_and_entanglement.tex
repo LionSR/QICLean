@@ -691,3 +691,123 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
   \uses{thm:klc_witness_superactivation, thm:two_qubit_bell_fraction_recurrence, thm:finite_copy_ppt, thm:operational_locc_distillability, thm:positive_rate_distillability_equivalence}
   Applying Theorem~\ref{thm:klc_witness_superactivation} at $N = 1$ yields a PPT entangled density operator $\sigma$ on $\C^{d_C} \otimes \C^{d_D}$ with $\rho \boxtimes \sigma$ $1$-copy distillable. Let $V_A \colon \C^{d_A} \hookrightarrow \C^{d_A + d_C}$ and $W_A \colon \C^{d_C} \hookrightarrow \C^{d_A + d_C}$ be the canonical orthogonal isometric inclusions onto the first $d_A$ and last $d_C$ coordinates (satisfying $V_A^\dagger V_A = \Id$, $W_A^\dagger W_A = \Id$, $V_A^\dagger W_A = 0$), with $V_B, W_B$ defined analogously on $\C^{d_B + d_D}$, and set $\rho_1 = (V_A \otimes V_B)\rho(V_A \otimes V_B)^\dagger$ and $\rho_2 = (W_A \otimes W_B)\sigma(W_A \otimes W_B)^\dagger$. Because $V_A, V_B, W_A, W_B$ are real isometries, $\rho_1$ remains NPT and finite-copy undistillable while $\rho_2$ remains PPT and entangled, so $E_D^{\mathcal{P}}(\rho_1) = E_D^{\mathcal{P}}(\rho_2) = 0$ by Theorems~\ref{thm:finite_copy_ppt} and~\ref{thm:operational_locc_distillability}. On two copies of the mixture $\tau_{\mathrm{mix}} = \frac{1}{2}\rho_1 + \frac{1}{2}\rho_2$, the local projection filters $P_A = V_A^\dagger \otimes W_A^\dagger$ and $P_B = V_B^\dagger \otimes W_B^\dagger$ extract the exact cross-term $(P_A \otimes P_B)\tau_{\mathrm{mix}}^{\otimes 2}(P_A \otimes P_B)^\dagger = \frac{1}{4}(\rho \boxtimes \sigma)$. Composing $P_A, P_B$ with the $1$-copy two-qubit distillation filters of $\rho \boxtimes \sigma$ from Theorem~\ref{thm:two_qubit_bell_fraction_recurrence} yields two-copy local filters achieving Bell overlap strictly exceeding half the trace, so $\tau_{\mathrm{mix}}$ is $2$-copy (hence finite-copy) distillable. Theorem~\ref{thm:positive_rate_distillability_equivalence} therefore gives $0 < E_D^{\mathcal{P}}(\tau_{\mathrm{mix}})$.
 \end{proof}
+
+\subsection{Two-copy flag-$01$ LOCC extraction and asymptotic rate transfer}
+
+\begin{definition}[Two-copy flag-$01$ local measurements and heralded extraction circuits]
+  \label{def:flag01_locc_circuits}
+  \lean{QuantumCircuit.twoCopyFlagProj, QuantumCircuit.twoCopyFlagMeasureKraus, QuantumCircuit.flag01ExtractMat, QuantumCircuit.constPrepKraus, QuantumCircuit.flag01HeraldedExtractKraus, QuantumCircuit.embedSomeBipartite, QuantumCircuit.flag01HeraldedCircuit, QuantumCircuit.multiPairFlagProj, QuantumCircuit.multiPairFlagMeasureKraus, QuantumCircuit.flag01ExtractOrFallbackKraus}
+  \uses{def:flagged_half_mixture}
+  \leanok
+  Let $A, B, C, D$ be finite index sets, and write $\chi \colon A \sqcup C \to \{0, 1\}$ for the sector indicator sending $A$ to $0$ and $C$ to $1$ (and similarly on $B \sqcup D$).
+  \begin{enumerate}
+    \item For each two-bit label $b = (b_0, b_1) \in \{0, 1\}^2$, define the diagonal projector $\Pi_b$ on $\C^{(A \sqcup C)^{\{0,1\}}}$ selecting basis tuples $f$ with $(\chi(f(0)), \chi(f(1))) = b$, and let $\mathcal{M}_{\mathrm{flag}} = \{\Pi_b\}_{b \in \{0,1\}^2}$ be the four-outcome local projective flag measurement. For $M \in \N$ and $b = (b_0, \ldots, b_{M-1}) \in (\{0, 1\}^2)^M$, define the parallel $M$-pair projector $\Pi_b^{(M)} = \bigotimes_{j=0}^{M-1} \Pi_{b_j}$ and the parallel measurement family $\mathcal{M}_{\mathrm{flag}}^{(M)} = \{\Pi_b^{(M)}\}_b$.
+    \item Define the local co-isometry $V_{01} \colon \C^{(A \sqcup C)^{\{0,1\}}} \to \C^{A \times C}$ by $(V_{01})_{p, f} = 1$ if $f = \eta_{01}(p)$ and $0$ otherwise. For finite sets $X, Y$ and $y_0 \in Y$, define the constant-state preparation Kraus family $\mathcal{K}_{\mathrm{const}}(y_0) = \{\ketbra{y_0}{x}\}_{x \in X}$.
+    \item Augment the target basis with a heralded abort symbol $\bot$, forming $(A \times C) \sqcup \{\bot\}$ and $(B \times D) \sqcup \{\bot\}$, and let $\iota_{\mathrm{ok}}$ embed matrices on $(A \times C) \times (B \times D)$ into the heralded success sector. Define the heralded extraction Kraus family $\mathcal{E}_{\mathrm{her}}$ sending the $(0, 1)$-sector via $V_{01}$ into $A \times C$ and sending every orthogonal basis state $f$ to $\ket{\bot}$, and for fixed fallback points $a_0 \in A, c_0 \in C$ define the fallback extraction family $\mathcal{E}_{\mathrm{fb}}(a_0, c_0)$ sending the $(0, 1)$-sector via $V_{01}$ and every orthogonal basis state to $\ket{a_0, c_0}$.
+    \item Define the two-round adaptive bipartite circuit $\mathcal{C}_{01}$ on $(A \sqcup C)^{\{0,1\}} \times (B \sqcup D)^{\{0,1\}}$ as follows: in Round~1, Alice and Bob locally perform $\mathcal{M}_{\mathrm{flag}}$ and exchange their two-bit outcomes $(b_A, b_B)$; in Round~2, if $b_A = b_B = (0, 1)$ both parties apply $\mathcal{E}_{\mathrm{her}}$, and otherwise both parties apply $\mathcal{K}_{\mathrm{const}}(\bot)$.
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Heralded two-copy flag-$01$ extraction by a two-round LOCC circuit]
+  \label{thm:flag01_heralded_locc_extraction}
+  \lean{QuantumCircuit.isTP_twoCopyFlagMeasureKraus, QuantumCircuit.flag01ExtractMat_sandwich_flaggedHalf, QuantumCircuit.isTP_constPrepKraus, QuantumCircuit.isTP_flag01HeraldedExtractKraus, QuantumCircuit.forall_isTP_flag01HeraldedCircuit, QuantumCircuit.isBipartiteFiniteRoundLOCC_flag01HeraldedCircuit, QuantumCircuit.toSeparableOperation_map_bipartiteOnsiteLayer, QuantumCircuit.toSeparableOperation_map_bipartiteConstPrep, QuantumCircuit.twoCopyFlagProj_sandwich_flaggedHalf_eq_zero_of_ne, QuantumCircuit.trace_twoCopyFlagProj_sandwich_flaggedHalf, QuantumCircuit.toSeparableOperation_map_flag01HeraldedCircuit_flaggedHalf, QuantumCircuit.isTP_multiPairFlagMeasureKraus, QuantumCircuit.isTP_flag01ExtractOrFallbackKraus, QuantumCircuit.toSeparableOperation_map_flag01ExtractOrFallback_branch01}
+  \uses{def:flagged_half_mixture, def:flag01_locc_circuits}
+  \leanok
+  With the notation of Definitions~\ref{def:flagged_half_mixture} and~\ref{def:flag01_locc_circuits}, let $\rho \in \C^{(A \times B) \times (A \times B)}$ and $\sigma \in \C^{(C \times D) \times (C \times D)}$.
+  \begin{enumerate}
+    \item The local Kraus families $\mathcal{M}_{\mathrm{flag}}$, $\mathcal{M}_{\mathrm{flag}}^{(M)}$, $\mathcal{K}_{\mathrm{const}}(y_0)$, $\mathcal{E}_{\mathrm{her}}$, and $\mathcal{E}_{\mathrm{fb}}(a_0, c_0)$ are all trace-preserving; every gate of $\mathcal{C}_{01}$ is trace-preserving, so the bipartite channel $\Phi_{\mathcal{C}_{01}}$ realized by $\mathcal{C}_{01}$ lies in $\mathrm{LOCC}_{\mathbb{N}}$. Moreover, a single onsite bipartite layer with local Kraus families $\{K_i\}, \{L_j\}$ acts as $X \mapsto \sum_{i,j} (K_i \otimes L_j) X (K_i \otimes L_j)^\dagger$, and the onsite constant-preparation layer for $(x_0, y_0)$ maps $X \mapsto \tr(X)\ketbra{x_0, y_0}{x_0, y_0}$.
+    \item On two copies of the flagged mixture $\tau(\rho, \sigma) = \frac{1}{2}\iota_0(\rho) + \frac{1}{2}\iota_1(\sigma)$:
+    \begin{align}
+      (V_{01}^A \otimes V_{01}^B)\,\tau(\rho, \sigma)^{\otimes 2}\,(V_{01}^A \otimes V_{01}^B)^\dagger & = \frac{1}{4}\,(\rho \boxtimes \sigma),
+      \notag \\
+      (\Pi_{b_A}^A \otimes \Pi_{b_B}^B)\,\tau(\rho, \sigma)^{\otimes 2}\,(\Pi_{b_A}^A \otimes \Pi_{b_B}^B)^\dagger & = 0 \qquad (b_A \neq b_B),
+      \notag \\
+      \tr\bigl((\Pi_b^A \otimes \Pi_b^B)\,\tau(\rho, \sigma)^{\otimes 2}\,(\Pi_b^A \otimes \Pi_b^B)^\dagger\bigr) & = \frac{1}{4} \qquad (\tr(\rho) = \tr(\sigma) = 1),
+      \notag
+    \end{align}
+    and applying $\mathcal{E}_{\mathrm{fb}}(a_0, c_0) \otimes \mathcal{E}_{\mathrm{fb}}(b_0, d_0)$ to the $(0, 1)$-post-measurement branch $(\Pi_{(0,1)}^A \otimes \Pi_{(0,1)}^B)\,\tau(\rho, \sigma)^{\otimes 2}\,(\Pi_{(0,1)}^A \otimes \Pi_{(0,1)}^B)^\dagger$ likewise yields $\frac{1}{4}\,(\rho \boxtimes \sigma)$.
+    \item Whenever $\tr(\rho) = \tr(\sigma) = 1$, the two-round adaptive finite-round LOCC circuit $\mathcal{C}_{01}$ satisfies
+    \begin{align}
+      \Phi_{\mathcal{C}_{01}}\bigl(\tau(\rho, \sigma)^{\otimes 2}\bigr) & = \frac{1}{4}\,\iota_{\mathrm{ok}}(\rho \boxtimes \sigma) + \frac{3}{4}\,\ketbra{\bot, \bot}{\bot, \bot}.
+      \notag
+    \end{align}
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{thm:flagged_half_two_copies_extract}
+  The projectors $\Pi_b$ are orthogonal idempotents summing to $\Id$, so $\mathcal{M}_{\mathrm{flag}}$ and its $M$-fold tensor product $\mathcal{M}_{\mathrm{flag}}^{(M)}$ are trace-preserving. For $V_{01}$, injectivity of $\eta_{01}$ (Theorem~\ref{thm:flagged_half_two_copies_extract}) yields $V_{01}^\dagger V_{01} = \Pi_{(0,1)}$, so adding rank-one Kraus operators mapping each basis vector outside the $(0, 1)$-subspace to $\ket{\bot}$ or $\ket{a_0, c_0}$ completes the resolution of the identity and proves trace preservation of $\mathcal{E}_{\mathrm{her}}$ and $\mathcal{E}_{\mathrm{fb}}$; similarly $\sum_x \ketbra{x}{y_0}\ketbra{y_0}{x} = \Id$ proves trace preservation of $\mathcal{K}_{\mathrm{const}}(y_0)$. Evaluating $(V_{01}^A \otimes V_{01}^B)\tau(\rho, \sigma)^{\otimes 2}(V_{01}^A \otimes V_{01}^B)^\dagger$ entrywise reduces directly to the submatrix identity of Theorem~\ref{thm:flagged_half_two_copies_extract}. Because $\tau(\rho, \sigma)$ has vanishing entries whenever Alice's and Bob's local flags disagree, every branch $b_A \neq b_B$ vanishes; on each matched branch $b_A = b_B = b$, the diagonal sum factors over the two copies as $\frac{1}{2}\cdot\frac{1}{2} = \frac{1}{4}$ when $\tr(\rho) = \tr(\sigma) = 1$. On the $(0, 1)$-branch, all complement Kraus operators of $\mathcal{E}_{\mathrm{her}}$ or $\mathcal{E}_{\mathrm{fb}}$ are annihilated by $\Pi_{(0,1)}$, collapsing the branch to $\frac{1}{4}\iota_{\mathrm{ok}}(\rho \boxtimes \sigma)$ (or $\frac{1}{4}(\rho \boxtimes \sigma)$), while the three remaining matched branches $(0,0)$, $(1,0)$, $(1,1)$ each have trace $1/4$ and are mapped by $\mathcal{K}_{\mathrm{const}}(\bot)$ to $\frac{1}{4}\ketbra{\bot,\bot}{\bot,\bot}$, summing to $\frac{3}{4}\ketbra{\bot,\bot}{\bot,\bot}$.
+\end{proof}
+
+\begin{definition}[Bipartite copy-truncation and partial-trace LOCC circuits]
+  \label{def:bipartite_copy_combinators}
+  \lean{QuantumCircuit.discardRightBipartiteCircuit, QuantumCircuit.splitAddCopiesEquiv, QuantumCircuit.keepPrefixCopiesCircuit}
+  \leanok
+  Let $A, B, C, D$ be finite index sets.
+  \begin{enumerate}
+    \item Define the single-layer local partial-trace circuit $\mathcal{T}_{\mathrm{disc}}$ on $(A \times C) \times (B \times D)$ whose onsite Kraus families trace out $C$ on Alice's side and $D$ on Bob's side.
+    \item For $k, r \in \N$ and a set $X$, define the canonical bijection $X^{k + r} \simeq X^k \times X^r$ separating the first $k$ coordinates from the trailing $r$ coordinates.
+    \item For $k \le n$, define the copy-truncation circuit $\mathcal{T}_{n \to k}$ on $A^n \times B^n$ by locally reindexing $A^n \simeq A^k \times A^{n - k}$ and $B^n \simeq B^k \times B^{n - k}$ and applying $\mathcal{T}_{\mathrm{disc}}$ to trace out the trailing $n - k$ copies.
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Parallel rate transfer and superadditivity under finite-round LOCC]
+  \label{thm:bipartite_parallel_rate_transfer}
+  \lean{QuantumCircuit.forall_isTP_discardRightBipartiteCircuit, QuantumCircuit.toSeparableOperation_map_discardRightBipartiteCircuit, QuantumCircuit.forall_isTP_keepPrefixCopiesCircuit, QuantumCircuit.toSeparableOperation_map_keepPrefixCopiesCircuit, QuantumCircuit.toSeparableOperation_map_bipartiteTensorRight, QuantumCircuit.isAchievableDistillationRate_zero_isBipartiteFiniteRoundLOCC, QuantumCircuit.isAchievableDistillationRate_bipartiteTensor_of_lt_add, QuantumCircuit.add_le_distillableEntanglement_bipartiteTensor, QuantumCircuit.isAchievableDistillationRate_one_isBipartiteFiniteRoundLOCC_omegaProj_two, QuantumCircuit.isAchievableDistillationRate_bipartiteTensor_omegaProj_two}
+  \uses{def:bipartite_copy_combinators, def:maximally_entangled}
+  \leanok
+  Let $A, B, C, D$ be finite index sets, and let $\rho \in \C^{(A \times B) \times (A \times B)}$ and $\sigma \in \C^{(C \times D) \times (C \times D)}$.
+  \begin{enumerate}
+    \item Every gate of $\mathcal{T}_{\mathrm{disc}}$ and $\mathcal{T}_{n \to k}$ ($k \le n$) is trace-preserving; $\mathcal{T}_{\mathrm{disc}}$ acts as $\Phi_{\mathcal{T}_{\mathrm{disc}}}(\rho \boxtimes \sigma) = \tr(\sigma)\,\rho$, $\mathcal{T}_{n \to k}$ maps $\rho^{\otimes n} \mapsto \rho^{\otimes k}$ whenever $\tr(\rho) = 1$, and tensoring any bipartite circuit on the left with the identity on $C \times D$ maps $\rho \boxtimes \sigma \mapsto \Phi(\rho) \boxtimes \sigma$.
+    \item Rate $0$ is operationally achievable under $\mathrm{LOCC}_{\mathbb{N}}$ for every $\rho$ with $\tr(\rho) = 1$.
+    \item If $\rho \ge 0$, $\tr(\rho) = 1$, $\rho$ achieves rate $r_1 \in [0, \infty)$ under $\mathrm{LOCC}_{\mathbb{N}}$, and $\sigma$ achieves rate $r_2 \in [0, \infty)$ under $\mathrm{LOCC}_{\mathbb{N}}$, then every rate $r' \in [0, \infty)$ with $r' < r_1 + r_2$ is achievable for $\rho \boxtimes \sigma$ under $\mathrm{LOCC}_{\mathbb{N}}$. Consequently, whenever $\rho \ge 0$ and $\tr(\rho) = \tr(\sigma) = 1$,
+    \begin{align}
+      E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\rho) + E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\sigma) & \le E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\rho \boxtimes \sigma).
+      \notag
+    \end{align}
+    \item In particular, the two-qubit maximally entangled state $\Omega_2$ achieves rate $1$ under $\mathrm{LOCC}_{\mathbb{N}}$, and $\Omega_2 \boxtimes \Omega_2$ achieves every rate $r < 2$ under $\mathrm{LOCC}_{\mathbb{N}}$.
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{thm:flag01_heralded_locc_extraction}
+  Direct calculation of the local partial-trace Kraus sum gives $\Phi_{\mathcal{T}_{\mathrm{disc}}}(\rho \boxtimes \sigma) = \tr(\sigma)\,\rho$; splitting $\rho^{\otimes n}$ into $\rho^{\otimes k} \boxtimes \rho^{\otimes (n - k)}$ and using $\tr(\rho^{\otimes(n-k)}) = \tr(\rho)^{n-k} = 1$ yields $\Phi_{\mathcal{T}_{n \to k}}(\rho^{\otimes n}) = \rho^{\otimes k}$. Rate $0$ is realized by constant-state preparation onto the $0$-copy space (Theorem~\ref{thm:flag01_heralded_locc_extraction}). Given finite-round LOCC distillation protocols $\Lambda_{1,n}, \Lambda_{2,n}$ for $\rho, \sigma$ at rates $r_1, r_2$ and any $r' < r_1 + r_2$, for all sufficiently large $n$ one has $\lfloor r' n \rfloor \le \lfloor r_1 n \rfloor + \lfloor r_2 n \rfloor$. Running $\Lambda_{1,n}$ on the $n$ copies of $\rho$ and $\Lambda_{2,n}$ in parallel on the $n$ copies of $\sigma$, concatenating the resulting two-qubit registers, and truncating via $\mathcal{T}_{k_1 + k_2 \to \lfloor r' n \rfloor}$ gives a finite-round LOCC circuit whose trace-norm error is bounded by
+  \begin{align}
+    \bigl\|\Lambda_{1,n}(\rho^{\otimes n}) \boxtimes \Lambda_{2,n}(\sigma^{\otimes n}) - \Omega_2^{\otimes k_1} \boxtimes \Omega_2^{\otimes k_2}\bigr\|_1
+    & \le \bigl\|\Lambda_{1,n}(\rho^{\otimes n}) - \Omega_2^{\otimes k_1}\bigr\|_1 + \bigl\|\Lambda_{2,n}(\sigma^{\otimes n}) - \Omega_2^{\otimes k_2}\bigr\|_1
+    \notag
+  \end{align}
+  using trace-norm contractivity of $\mathcal{T}_{k_1 + k_2 \to \lfloor r' n \rfloor}$, positivity and unit trace of $\Lambda_{1,n}(\rho^{\otimes n})$ and $\Omega_2^{\otimes k_2}$, and multiplicativity of trace norm under Kronecker products. Taking suprema over achievable rates $r_1, r_2$ proves superadditivity. For $\Omega_2$, the identity reindexing circuit achieves zero error at rate $1$, and parallel composition transfers this to every $r < 2$ on $\Omega_2 \boxtimes \Omega_2$.
+\end{proof}
+
+\begin{theorem}[Asymptotic rate transfer and nonconvexity via two-copy flag-$01$ LOCC extraction]
+  \label{thm:flag01_rate_transfer}
+  \lean{QuantumCircuit.isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor, QuantumCircuit.eighth_mul_distillableEntanglement_bipartiteTensor_le_flaggedHalf, QuantumCircuit.isAchievableDistillationRate_flaggedHalf_omegaProj_two, QuantumCircuit.exists_ppt_flagSelection_superadditive_and_nonconvex_of_npt_undistillable}
+  \uses{def:flagged_half_mixture, def:flag01_locc_circuits, def:finite_copy_distillability, def:is_ppt, def:maximally_entangled}
+  \leanok
+  Let $A, B, C, D$ be finite index sets, and let $\rho \in \C^{(A \times B) \times (A \times B)}$ and $\sigma \in \C^{(C \times D) \times (C \times D)}$ satisfy $\tr(\rho) = \tr(\sigma) = 1$.
+  \begin{enumerate}
+    \item If $\rho \boxtimes \sigma$ achieves distillation rate $r \in [0, \infty)$ under $\mathrm{LOCC}_{\mathbb{N}}$, then every rate $r' \in [0, \infty)$ with $r' < r / 8$ is operationally achievable for the flagged mixture $\tau(\rho, \sigma) = \frac{1}{2}\iota_0(\rho) + \frac{1}{2}\iota_1(\sigma)$ under $\mathrm{LOCC}_{\mathbb{N}}$. Consequently,
+    \begin{align}
+      \frac{1}{8}\,E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\rho \boxtimes \sigma) & \le E_D^{\mathrm{LOCC}_{\mathbb{N}}}\bigl(\tau(\rho, \sigma)\bigr).
+      \notag
+    \end{align}
+    \item Unconditionally, the flagged Bell mixture $\tau(\Omega_2, \Omega_2)$ achieves rate $1 / 8$ under $\mathrm{LOCC}_{\mathbb{N}}$.
+    \item For every $d_A, d_B, N \in \N$ with $N > 0$ and every NPT finite-copy undistillable density operator $\rho$ on $\C^{d_A} \otimes \C^{d_B}$, there exist $d_C, d_D \in \N$, a PPT entangled density operator $\sigma$ on $\C^{d_C} \otimes \C^{d_D}$, and a strictly positive rate $r > 0$ achievable under $\mathrm{LOCC}_{\mathbb{N}}$ on $\rho^{\otimes N} \boxtimes \sigma$ such that $r / 16$ is achievable under $\mathrm{LOCC}_{\mathbb{N}}$ on $\tau(\rho^{\otimes N}, \sigma)$, and for every bipartite protocol class $\mathcal{P}$ with $\mathrm{LOCC}_{\mathbb{N}} \subseteq \mathcal{P} \subseteq \overline{\mathrm{SEP}}$,
+    \begin{align}
+      E_D^{\mathcal{P}}(\rho^{\otimes N}) + E_D^{\mathcal{P}}(\sigma) & < E_D^{\mathcal{P}}(\rho^{\otimes N} \boxtimes \sigma),
+      \notag \\
+      E_D^{\mathcal{P}}\bigl(\iota_0(\rho^{\otimes N})\bigr) & = 0,
+      \notag \\
+      E_D^{\mathcal{P}}\bigl(\iota_1(\sigma)\bigr) & = 0,
+      \notag \\
+      0 & < E_D^{\mathcal{P}}\bigl(\tau(\rho^{\otimes N}, \sigma)\bigr).
+      \notag
+    \end{align}
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{thm:flag01_heralded_locc_extraction, thm:bipartite_parallel_rate_transfer, thm:flagged_half_two_copies_extract, thm:distillable_entanglement_pos_iff, thm:distillable_entanglement_zero_ppt, thm:distillable_entanglement_strict_superadditivity, thm:operational_locc_distillability, thm:sst_nonadditivity}
+  Given $r' < r / 8$, choose an intermediate threshold $c = \frac{1}{2}\bigl(\frac{1}{4} + \frac{2 r'}{r}\bigr) \in \bigl(\frac{2 r'}{r}, \frac{1}{4}\bigr)$. On $n$ copies of $\tau(\rho, \sigma)$, set $M = \lfloor n / 2 \rfloor$, $m = \lfloor c M \rfloor$, $k = \lfloor r' n \rfloor$, and $k_m = \lfloor r m \rfloor$; for all sufficiently large $n$, $k \le k_m$. The adaptive finite-round LOCC protocol truncates to $2 M$ copies via $\mathcal{T}_{n \to 2M}$, groups them into $M$ pairs, and performs the parallel flag measurement $\mathcal{M}_{\mathrm{flag}}^{(M)}$ on both parties. Every mismatched outcome string $b_A \neq b_B$ vanishes by Theorem~\ref{thm:flag01_heralded_locc_extraction}, while every matched string $b \in (\{0, 1\}^2)^M$ occurs with weight $4^{-M}$. If $b$ contains at least $m$ occurrences of $(0, 1)$, Alice and Bob classically agree on a permutation moving $m$ such pairs to the prefix, discard the remaining $M - m$ pairs via $\mathcal{T}_{M \to m}$, apply $\mathcal{E}_{\mathrm{fb}}^{\otimes m}$ to recover $m$ exact copies of $\rho \boxtimes \sigma$ (Theorem~\ref{thm:flag01_heralded_locc_extraction}), execute the finite-round LOCC distillation circuit for $\rho \boxtimes \sigma$ on $m$ copies, and truncate via $\mathcal{T}_{k_m \to k}$; on the remaining strings they prepare a fixed computational basis state on $(\C^2)^{\otimes k} \otimes (\C^2)^{\otimes k}$. By Chebyshev's inequality for the count of $(0, 1)$ symbols in a uniform string over $\{0, 1\}^2$ (mean $M/4$, variance $3M/16$), the abort weight is at most $\frac{3}{16 M (1/4 - c)^2}$, contributing at most $\frac{3}{8 M (1/4 - c)^2}$ in trace norm, while the good branches contribute at most the $m$-copy distillation error of $\rho \boxtimes \sigma$. Both vanish as $n \to \infty$, proving achievability of $r'$ and, by taking the supremum over $r$, the inequality $\frac{1}{8}E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\rho \boxtimes \sigma) \le E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\tau(\rho, \sigma))$. Applying this at $r = 3/2$ to $\Omega_2 \boxtimes \Omega_2$ (Theorem~\ref{thm:bipartite_parallel_rate_transfer}) gives rate $1/8$ for $\tau(\Omega_2, \Omega_2)$. Finally, for any NPT finite-copy undistillable $\rho$, Theorem~\ref{thm:sst_nonadditivity} and Theorem~\ref{thm:distillable_entanglement_pos_iff} supply a PPT entangled partner $\sigma$ and a positive $\mathrm{LOCC}_{\mathbb{N}}$-achievable rate $r > 0$ on $\rho^{\otimes N} \boxtimes \sigma$, which discharges Theorem~\ref{thm:distillable_entanglement_strict_superadditivity} and transfers rate $r / 16 > 0$ to $\tau(\rho^{\otimes N}, \sigma)$; meanwhile $\iota_0(\rho^{\otimes N})$ inherits finite-copy undistillability via the local isometric embedding $A \hookrightarrow A \sqcup C$, $B \hookrightarrow B \sqcup D$ and $\iota_1(\sigma)$ preserves partial-transpose positivity, so both have zero distillable entanglement across $\mathrm{LOCC}_{\mathbb{N}} \subseteq \mathcal{P} \subseteq \overline{\mathrm{SEP}}$ by Theorems~\ref{thm:operational_locc_distillability} and~\ref{thm:distillable_entanglement_zero_ppt}.
+\end{proof}
