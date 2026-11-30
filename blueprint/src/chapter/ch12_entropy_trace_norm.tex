@@ -1131,6 +1131,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.PosSemidef.le_smul_iff_kernel_le_and_norm_supportInvSqrt,
         Matrix.PosSemidef.isLeast_upperScale_norm_supportInvSqrt}
     \leanok
+    \uses{def:support_inverse_square_root}
     Let $A,B$ be positive semidefinite, $r\ge0$, and let $K=B^{-1/2}_{\mathrm{supp}}$.
     Then $A\le rB$ if and only if $\ker B\subseteq\ker A$ and
     $\lVert KAK\rVert_\infty\le r$.
@@ -1138,16 +1139,16 @@ Theorem~\ref{thm:trace_norm_abs}.
     admissible nonnegative scale.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:support_inverse_kernel, lem:support_inverse_square_root_sandwich,
-        thm:support_inverse_square_root_tensor_product}
-    The order bound gives kernel inclusion, and congruence gives
-    $KAK\le rKBK=rP_B\le r\Id$. This is equivalent to the operator norm
-    bound because $KAK\ge0$. Conversely, write $S=B^{1/2}$.
-    Since $SK=KS=P_B$ and kernel inclusion gives $P_BAP_B=A$, congruence
-    of $KAK\le r\Id$ gives
+    \uses{thm:support_inverse_kernel,thm:support_inverse_square_root_tensor_product,\n        lem:sub_smul_posSemidef_iff}
+    The order bound implies kernel inclusion. Under kernel inclusion and
+    for $r>0$, convert the order comparison to $B-r^{-1}A\ge0$.
+    The support-normalized comparison for the difference yields
     \begin{align}
-        A=P_BAP_B=S(KAK)S\le rS^2=rB.
+        B-r^{-1}A\ge 0
+        \quad\Longleftrightarrow\quad r^{-1}\lVert KAK\rVert_\infty\le1.
     \end{align}
+    At $r=0$, the order comparison forces $A=0$. Conversely, kernel
+    inclusion makes $A=B^{1/2}(KAK)B^{1/2}$, so a zero norm forces $A=0$.
     Under inclusion, taking $r=\lVert KAK\rVert_\infty$ attains the least scale.
 \end{proof}
 
@@ -1156,7 +1157,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.PosSemidef.upperOrderScale_eq_norm_or_top,
         Matrix.PosSemidef.isGreatest_lowerScale_inv_norm_or_zero}
     \leanok
-    \uses{def:matrix_upper_order_scale}
+    \uses{def:matrix_upper_order_scale,def:support_inverse_square_root}
     Let $A,B$ be positive semidefinite. The upper scale is
     $\lVert B^{-1/2}_{\mathrm{supp}}AB^{-1/2}_{\mathrm{supp}}\rVert_\infty$
     when $\ker B\subseteq\ker A$, and $+\infty$ otherwise.
