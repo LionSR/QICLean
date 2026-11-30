@@ -471,40 +471,36 @@ private theorem forall_isUnitary_localLayer :
     (localLayer (d := d) hgs).Forall KrausGate.ev KrausFamily.IsUnitary :=
   Layer.forall_isUnitary_ofList _ _ _ _ _ fun g _ ↦ g.localGate_mem_unitaryGroup
 
-private noncomputable def layerToUnitary
-    (L : Layer (Geometry.ring (3 * M)) KrausGate (Qudits (Fin (3 * M)) d) (Qudits (Fin (3 * M)) d))
-    (hL : L.Forall KrausGate.ev KrausFamily.IsUnitary) :
-    UnitaryCircuit (Geometry.ring (3 * M)) (Qudits (Fin (3 * M)) d) :=
-  UnitaryCircuit.ofLayer L hL
-
 /-- Depth-at-most-`4` unitary circuit on `Geometry.ring (3 * M)` implementing the pre-measurement
 unitary of the forward bridged chains. -/
 noncomputable def thereUnitary :
     UnitaryCircuit (Geometry.ring (3 * M)) (Qudits (Fin (3 * M)) d) :=
-  ((layerToUnitary (thereLayerOne hgs) (forall_isUnitary_thereLayerOne hgs)).comp
-    (layerToUnitary (bridgeLayer hgs) (forall_isUnitary_bridgeLayer hgs))).comp
-    ((layerToUnitary (thereLayerTwoShifted hgs) (forall_isUnitary_thereLayerTwoShifted hgs)).comp
-      (layerToUnitary (bridgeLayer hgs) (forall_isUnitary_bridgeLayer hgs)))
+  ((UnitaryCircuit.ofLayer (thereLayerOne hgs) (forall_isUnitary_thereLayerOne hgs)).comp
+    (UnitaryCircuit.ofLayer (bridgeLayer hgs) (forall_isUnitary_bridgeLayer hgs))).comp
+    ((UnitaryCircuit.ofLayer (thereLayerTwoShifted hgs)
+        (forall_isUnitary_thereLayerTwoShifted hgs)).comp
+      (UnitaryCircuit.ofLayer (bridgeLayer hgs) (forall_isUnitary_bridgeLayer hgs)))
 
 /-- Depth-at-most-`5` unitary circuit on `Geometry.ring (3 * M)` implementing the local gates
 followed by the pre-measurement unitary of the backward bridged chains. -/
 noncomputable def backUnitary :
     UnitaryCircuit (Geometry.ring (3 * M)) (Qudits (Fin (3 * M)) d) :=
-  (((layerToUnitary (localLayer hgs) (forall_isUnitary_localLayer hgs)).comp
-    (layerToUnitary (bridgeLayer hgs) (forall_isUnitary_bridgeLayer hgs))).comp
-    ((layerToUnitary (backLayerOneShifted hgs) (forall_isUnitary_backLayerOneShifted hgs)).comp
-      (layerToUnitary (bridgeLayer hgs) (forall_isUnitary_bridgeLayer hgs)))).comp
-    (layerToUnitary (backLayerTwo hgs) (forall_isUnitary_backLayerTwo hgs))
+  (((UnitaryCircuit.ofLayer (localLayer hgs) (forall_isUnitary_localLayer hgs)).comp
+    (UnitaryCircuit.ofLayer (bridgeLayer hgs) (forall_isUnitary_bridgeLayer hgs))).comp
+    ((UnitaryCircuit.ofLayer (backLayerOneShifted hgs)
+        (forall_isUnitary_backLayerOneShifted hgs)).comp
+      (UnitaryCircuit.ofLayer (bridgeLayer hgs) (forall_isUnitary_bridgeLayer hgs)))).comp
+    (UnitaryCircuit.ofLayer (backLayerTwo hgs) (forall_isUnitary_backLayerTwo hgs))
 
 theorem depth_thereUnitary_le : (thereUnitary (d := d) hgs).depth ≤ 4 := by
-  simp only [thereUnitary, layerToUnitary, UnitaryCircuit.depth_comp, UnitaryCircuit.depth_ofLayer]
+  simp only [thereUnitary, UnitaryCircuit.depth_comp, UnitaryCircuit.depth_ofLayer]
   have h1 := Layer.depth_le_one (thereLayerOne (d := d) hgs)
   have h2 := Layer.depth_le_one (bridgeLayer (d := d) hgs)
   have h3 := Layer.depth_le_one (thereLayerTwoShifted (d := d) hgs)
   omega
 
 theorem depth_backUnitary_le : (backUnitary (d := d) hgs).depth ≤ 5 := by
-  simp only [backUnitary, layerToUnitary, UnitaryCircuit.depth_comp, UnitaryCircuit.depth_ofLayer]
+  simp only [backUnitary, UnitaryCircuit.depth_comp, UnitaryCircuit.depth_ofLayer]
   have h1 := Layer.depth_le_one (localLayer (d := d) hgs)
   have h2 := Layer.depth_le_one (bridgeLayer (d := d) hgs)
   have h3 := Layer.depth_le_one (backLayerOneShifted (d := d) hgs)
@@ -512,7 +508,7 @@ theorem depth_backUnitary_le : (backUnitary (d := d) hgs).depth ≤ 5 := by
   omega
 
 omit [NeZero d] in
-private theorem op_layerToUnitary_ofList {α : Type} (l : List α)
+private theorem op_ofLayer_ofList {α : Type} (l : List α)
     (cell : α → (Geometry.ring (3 * M)).Cell)
     (gate : α → Matrix (Config (Qudits (Fin (3 * M)) d)) (Config (Qudits (Fin (3 * M)) d)) ℂ)
     (hpw : l.Pairwise fun x y ↦
@@ -520,9 +516,9 @@ private theorem op_layerToUnitary_ofList {α : Type} (l : List α)
     (hsupp : ∀ x ∈ l, gate x ∈ supportedOperators (Qudits (Fin (3 * M)) d)
       ((Geometry.ring (3 * M)).cell (cell x)))
     (hU : (Layer.ofList l cell gate hpw hsupp).Forall KrausGate.ev KrausFamily.IsUnitary) :
-    (layerToUnitary (Layer.ofList l cell gate hpw hsupp) hU).op = (l.map gate).prod := by
+    (UnitaryCircuit.ofLayer (Layer.ofList l cell gate hpw hsupp) hU).op = (l.map gate).prod := by
   obtain ⟨i⟩ := (Layer.nonempty_unique_index_of_forall_isUnitary hU).map fun u ↦ u.default
-  rw [layerToUnitary, UnitaryCircuit.op_ofLayer _ _ i, Layer.kraus_ofList _ _ _ _
+  rw [UnitaryCircuit.op_ofLayer _ _ i, Layer.kraus_ofList _ _ _ _
     (fun x _ ↦ by rw [Geometry.ring_cell]; exact Finset.insert_nonempty _ _) _ i]
 
 theorem op_thereUnitary :
@@ -532,19 +528,19 @@ theorem op_thereUnitary :
   set S := sitePermOp (α := Fin d) (bridgePerm gs)
   have hSS : S * S = 1 := by rw [sitePermOp_mul, bridgePerm_mul_self hgs, sitePermOp_one]
   have hSstar : Sᴴ = S := by rw [conjTranspose_sitePermOp, bridgePerm_inv hgs]
-  have hB : (layerToUnitary (bridgeLayer (d := d) hgs) (forall_isUnitary_bridgeLayer hgs)).op =
-      S := by
+  have hB : (UnitaryCircuit.ofLayer (bridgeLayer (d := d) hgs)
+      (forall_isUnitary_bridgeLayer hgs)).op = S := by
     obtain ⟨i⟩ := (Layer.nonempty_unique_index_of_forall_isUnitary
       (forall_isUnitary_bridgeLayer (d := d) hgs)).map fun u ↦ u.default
-    rw [layerToUnitary, UnitaryCircuit.op_ofLayer _ _ i, kraus_bridgeLayer]
-  have hL1 : (layerToUnitary (thereLayerOne (d := d) hgs)
+    rw [UnitaryCircuit.op_ofLayer _ _ i, kraus_bridgeLayer]
+  have hL1 : (UnitaryCircuit.ofLayer (thereLayerOne (d := d) hgs)
       (forall_isUnitary_thereLayerOne hgs)).op =
       ((gs.flatMap there).map fun h ↦ h.gate₁ (d := d)).prod :=
-    op_layerToUnitary_ofList _ _ _ _ _ (forall_isUnitary_thereLayerOne hgs)
-  have hL2 : (layerToUnitary (thereLayerTwoShifted (d := d) hgs)
+    op_ofLayer_ofList _ _ _ _ _ (forall_isUnitary_thereLayerOne hgs)
+  have hL2 : (UnitaryCircuit.ofLayer (thereLayerTwoShifted (d := d) hgs)
       (forall_isUnitary_thereLayerTwoShifted hgs)).op =
       S * ((gs.flatMap there).map fun h ↦ h.gate₂ (d := d)).prod * S := by
-    refine (op_layerToUnitary_ofList _ _ _ _ _ (forall_isUnitary_thereLayerTwoShifted hgs)).trans ?_
+    refine (op_ofLayer_ofList _ _ _ _ _ (forall_isUnitary_thereLayerTwoShifted hgs)).trans ?_
     rw [List.mul_prod_mul_of_mul_eq_one hSS hSS, List.map_map]
     refine congrArg List.prod (List.map_congr_left fun h _ ↦ ?_)
     change S * h.gate₂ (d := d) * Sᴴ = S * h.gate₂ (d := d) * S
@@ -567,26 +563,26 @@ theorem op_backUnitary :
   set S := sitePermOp (α := Fin d) (bridgePerm gs)
   have hSS : S * S = 1 := by rw [sitePermOp_mul, bridgePerm_mul_self hgs, sitePermOp_one]
   have hSstar : Sᴴ = S := by rw [conjTranspose_sitePermOp, bridgePerm_inv hgs]
-  have hB : (layerToUnitary (bridgeLayer (d := d) hgs) (forall_isUnitary_bridgeLayer hgs)).op =
-      S := by
+  have hB : (UnitaryCircuit.ofLayer (bridgeLayer (d := d) hgs)
+      (forall_isUnitary_bridgeLayer hgs)).op = S := by
     obtain ⟨i⟩ := (Layer.nonempty_unique_index_of_forall_isUnitary
       (forall_isUnitary_bridgeLayer (d := d) hgs)).map fun u ↦ u.default
-    rw [layerToUnitary, UnitaryCircuit.op_ofLayer _ _ i, kraus_bridgeLayer]
-  have hLoc : (layerToUnitary (localLayer (d := d) hgs)
+    rw [UnitaryCircuit.op_ofLayer _ _ i, kraus_bridgeLayer]
+  have hLoc : (UnitaryCircuit.ofLayer (localLayer (d := d) hgs)
       (forall_isUnitary_localLayer hgs)).op = (gs.map localGate).prod :=
-    op_layerToUnitary_ofList _ _ _ _ _ (forall_isUnitary_localLayer hgs)
-  have hL1 : (layerToUnitary (backLayerOneShifted (d := d) hgs)
+    op_ofLayer_ofList _ _ _ _ _ (forall_isUnitary_localLayer hgs)
+  have hL1 : (UnitaryCircuit.ofLayer (backLayerOneShifted (d := d) hgs)
       (forall_isUnitary_backLayerOneShifted hgs)).op =
       S * ((gs.flatMap back).map fun h ↦ h.gate₁ (d := d)).prod * S := by
-    refine (op_layerToUnitary_ofList _ _ _ _ _ (forall_isUnitary_backLayerOneShifted hgs)).trans ?_
+    refine (op_ofLayer_ofList _ _ _ _ _ (forall_isUnitary_backLayerOneShifted hgs)).trans ?_
     rw [List.mul_prod_mul_of_mul_eq_one hSS hSS, List.map_map]
     refine congrArg List.prod (List.map_congr_left fun h _ ↦ ?_)
     change S * h.gate₁ (d := d) * Sᴴ = S * h.gate₁ (d := d) * S
     rw [hSstar]
-  have hL2 : (layerToUnitary (backLayerTwo (d := d) hgs)
+  have hL2 : (UnitaryCircuit.ofLayer (backLayerTwo (d := d) hgs)
       (forall_isUnitary_backLayerTwo hgs)).op =
       ((gs.flatMap back).map fun h ↦ h.gate₂ (d := d)).prod :=
-    op_layerToUnitary_ofList _ _ _ _ _ (forall_isUnitary_backLayerTwo hgs)
+    op_ofLayer_ofList _ _ _ _ _ (forall_isUnitary_backLayerTwo hgs)
   rw [backUnitary, UnitaryCircuit.op_comp, UnitaryCircuit.op_comp, UnitaryCircuit.op_comp,
     UnitaryCircuit.op_comp, hB, hLoc, hL1, hL2]
   calc ((gs.flatMap back).map fun h ↦ h.gate₂ (d := d)).prod *
