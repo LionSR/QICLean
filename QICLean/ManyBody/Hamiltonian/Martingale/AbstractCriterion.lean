@@ -312,7 +312,7 @@ theorem forall_hasEigenvalue_of_two_ground_projection_bounds (H : E →ₗ[ℂ] 
     ((LinearMap.nonneg_iff_isPositive.mpr
       (hSumPos.smul_of_nonneg (Complex.zero_le_real.mpr hκ))).trans hLower)
   refine hH.forall_hasEigenvalue_iff_re_inner.mpr fun v hv ↦ ?_
-  have hEnergy := hSumPos.re_inner_ge_of_norm_gap (sub_nonneg.mpr hc.le) hSumGap v
+  have hEnergy := hSumPos.re_inner_ge_of_norm_gap hSumGap v
     (by simpa only [sum_excitation_ker, ← hInter] using hv)
   have hComparison : κ * (⟪(Uᗮ.starProjection.toLinearMap +
       Vᗮ.starProjection.toLinearMap) v, v⟫_ℂ).re ≤ (⟪H v, v⟫_ℂ).re := by

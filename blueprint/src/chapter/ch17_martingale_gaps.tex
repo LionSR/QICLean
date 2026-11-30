@@ -163,7 +163,7 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     orthogonal projection onto $(\ker H)^\perp$, and let $\gamma\in\R$. If
     $\gamma P\le H$, then every eigenvalue of $H$ other than $0$ is at least $\gamma$.
     Conversely, if $H\ge0$ and every eigenvalue of $H$ other than $0$ is at least
-    $\gamma$, or $\gamma\ge0$ is a norm gap of $H$, then $\gamma P\le H$. For $H\ge0$
+    $\gamma$, or $\gamma$ is a norm gap of $H$, then $\gamma P\le H$. For $H\ge0$
     there are $\gamma>0$ and $C>0$ with $\gamma P\le H\le CP$.
 \end{lemma}
 \begin{proof}\leanok
@@ -293,7 +293,7 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     $\tfrac12\lVert v\rVert^2\le\operatorname{Re}\langle Hv,v\rangle$ for every $v$ with
     $Qv=0$. Suppose in addition that the space is finite-dimensional, $H,K\ge0$, $Q$ is an
     orthogonal projection commuting with $H$, $H\le K$, $HQ=KQ$, and $K$ has gap
-    $\delta\ge0$ above its kernel. Then $H$ has gap $\min(\delta,1/2)$ above its kernel.
+    $\delta\in\R$ above its kernel. Then $H$ has gap $\min(\delta,1/2)$ above its kernel.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:gap_reducing_projection_kernel, lem:gap_eigenvalue_forms}
@@ -303,7 +303,7 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     $v\perp\ker H$ and write $v=x+y$ with $x=Qv$ and $y=(1-Q)v$. Then $x\perp\ker K$,
     since $\langle x,w\rangle=\langle v,Qw\rangle=\langle v,w\rangle=0$ for
     $w\in\ker K$, and the cross terms vanish because $Q$ commutes with $H$. Since
-    $Hx=HQv=KQv=Kx$ and the gap $\delta\ge0$ of $K\ge0$ above its kernel bounds its
+    $Hx=HQv=KQv=Kx$ and the gap $\delta$ of $K\ge0$ above its kernel bounds its
     quadratic form on $(\ker K)^\perp$ (Lemma~\ref{lem:gap_eigenvalue_forms}),
     \begin{align*}
         \operatorname{Re}\langle Hv,v\rangle

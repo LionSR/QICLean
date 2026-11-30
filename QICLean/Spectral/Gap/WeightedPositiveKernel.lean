@@ -374,8 +374,7 @@ theorem deformedConstraintProjection_comparison
   · have hgap := hP.isPositive.norm_gap_adjoint_congruence_of_inverse_bound
       e (by norm_num : (0 : ℝ) ≤ 1) hC hInverse hunitGap
     simpa only [hGproj] using
-      hG.smul_orthogonal_ker_projection_le_of_norm_gap
-        (show 0 ≤ (1 : ℝ) / C ^ 2 by positivity) hgap
+      hG.smul_orthogonal_ker_projection_le_of_norm_gap hgap
   · have hbound (w : E) : (⟪G w, w⟫_ℂ).re ≤ B ^ 2 * ‖w‖ ^ 2 := by
       change (⟪e.toLinearMap.adjoint (P (e w)), w⟫_ℂ).re ≤ _
       rw [LinearMap.adjoint_inner_left]

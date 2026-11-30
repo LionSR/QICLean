@@ -163,7 +163,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 /-- For a positive operator, a norm lower bound on the orthogonal complement
 of its kernel implies the same quadratic-form lower bound. -/
 theorem re_inner_ge_of_norm_gap {P : E →ₗ[ℂ] E} (hP : P.IsPositive)
-    {γ : ℝ} (_hγ : 0 ≤ γ)
+    {γ : ℝ}
     (hGap : ∀ v ∈ (LinearMap.ker P)ᗮ, γ * ‖v‖ ≤ ‖P v‖)
     (v : E) (hv : v ∈ (LinearMap.ker P)ᗮ) :
     γ * ‖v‖ ^ 2 ≤ (⟪P v, v⟫_ℂ).re := by
@@ -227,13 +227,13 @@ theorem re_inner_ge_of_norm_gap {P : E →ₗ[ℂ] E} (hP : P.IsPositive)
 /-- An operator \(Q\) inherits the norm gap of a positive operator \(P\)
 when \(P \leq Q\) in Loewner order and their kernels agree. -/
 theorem norm_gap_of_le_of_ker_eq {P Q : E →ₗ[ℂ] E}
-    (hP : P.IsPositive) {γ : ℝ} (hγ : 0 ≤ γ)
+    (hP : P.IsPositive) {γ : ℝ}
     (hPQ : P ≤ Q) (hker : LinearMap.ker P = LinearMap.ker Q)
     (hGap : ∀ v ∈ (LinearMap.ker P)ᗮ, γ * ‖v‖ ≤ ‖P v‖) :
     ∀ v ∈ (LinearMap.ker Q)ᗮ, γ * ‖v‖ ≤ ‖Q v‖ := by
   intro v hv
   have hvP : v ∈ (LinearMap.ker P)ᗮ := by simpa [hker] using hv
-  have henergyP := hP.re_inner_ge_of_norm_gap hγ hGap v hvP
+  have henergyP := hP.re_inner_ge_of_norm_gap hGap v hvP
   have henergyPQ : (⟪P v, v⟫_ℂ).re ≤ (⟪Q v, v⟫_ℂ).re := by
     have hnonneg := hPQ.re_inner_nonneg_left v
     simpa [sub_apply, inner_sub_left] using hnonneg
@@ -350,10 +350,7 @@ theorem forall_hasEigenvalue_iff_norm {H : E →ₗ[ℂ] E} (hH : H.IsPositive) 
       _ ≤ (⟪v, H v⟫_ℂ).re := hq v hv
       _ ≤ ‖v‖ * ‖H v‖ := re_inner_le_norm (𝕜 := ℂ) _ _
       _ = ‖H v‖ * ‖v‖ := mul_comm _ _
-  rcases lt_or_ge Δ 0 with hΔ | hΔ
-  · exact (mul_nonpos_of_nonpos_of_nonneg hΔ.le (sq_nonneg _)).trans
-      (hH.re_inner_nonneg_right v)
-  · exact (hH.re_inner_ge_of_norm_gap hΔ hn v hv).trans_eq (inner_re_symm (𝕜 := ℂ) _ _)
+  exact (hH.re_inner_ge_of_norm_gap hn v hv).trans_eq (inner_re_symm (𝕜 := ℂ) _ _)
 
 /-- **The quadratic-form inequality `H² ≥ γ H` from the gap.** If every eigenvalue of a positive
 operator `H` on a finite-dimensional space other than `0` is at least `γ ≥ 0`, then
@@ -439,13 +436,13 @@ theorem smul_starProjection_orthogonal_le_iff {H : E →ₗ[ℂ] E} (hH : H.IsPo
     Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
     hnorm, hform, sub_nonneg] using h
 
-/-- A norm gap `γ ≥ 0` of a positive operator gives the lower order bound `γ P ≤ H` by the
+/-- A norm gap `γ` of a positive operator gives the lower order bound `γ P ≤ H` by the
 orthogonal projection `P` onto the orthogonal complement of its kernel. -/
 theorem smul_orthogonal_ker_projection_le_of_norm_gap {H : E →ₗ[ℂ] E} (hH : H.IsPositive)
-    {γ : ℝ} (hγ : 0 ≤ γ)
+    {γ : ℝ}
     (hGap : ∀ v ∈ (LinearMap.ker H)ᗮ, γ * ‖v‖ ≤ ‖H v‖) :
     (γ : ℂ) • (LinearMap.ker H)ᗮ.starProjection.toLinearMap ≤ H :=
-  (hH.smul_starProjection_orthogonal_le_iff le_rfl).mpr (hH.re_inner_ge_of_norm_gap hγ hGap)
+  (hH.smul_starProjection_orthogonal_le_iff le_rfl).mpr (hH.re_inner_ge_of_norm_gap hGap)
 
 /-- **The gap above the kernel in operator form.** If every eigenvalue of a positive operator
 `H` other than `0` is at least `γ`, then `γ P ≤ H` for the orthogonal projection `P` onto the
@@ -464,7 +461,7 @@ theorem exists_pos_smul_orthogonal_ker_projection_le {H : E →ₗ[ℂ] E} (hH :
     ∃ γ : ℝ, 0 < γ ∧
       (γ : ℂ) • (LinearMap.ker H)ᗮ.starProjection.toLinearMap ≤ H := by
   obtain ⟨γ, hγ, hGap⟩ := H.exists_pos_mul_norm_le_of_mem_orthogonal_ker
-  exact ⟨γ, hγ, hH.smul_orthogonal_ker_projection_le_of_norm_gap hγ.le hGap⟩
+  exact ⟨γ, hγ, hH.smul_orthogonal_ker_projection_le_of_norm_gap hGap⟩
 
 /-- A positive operator on a finite-dimensional space is bounded above by a positive multiple of
 the orthogonal projection onto the orthogonal complement of its kernel. -/
@@ -648,7 +645,7 @@ theorem norm_gap_adjoint_congruence_of_inverse_bound
     (δ / C ^ 2) * ‖v‖ ^ 2 ≤ (δ / C ^ 2) * (C ^ 2 * ‖w‖ ^ 2) :=
       mul_le_mul_of_nonneg_left hnormSq (by positivity)
     _ = δ * ‖w‖ ^ 2 := by field_simp [ne_of_gt hC]
-    _ ≤ (⟪P w, w⟫_ℂ).re := hP.re_inner_ge_of_norm_gap hδ hGap w
+    _ ≤ (⟪P w, w⟫_ℂ).re := hP.re_inner_ge_of_norm_gap hGap w
       (Submodule.starProjection_apply_mem _ _)
     _ = (⟪Q v, v⟫_ℂ).re := henergy.symm
     _ ≤ ‖Q v‖ * ‖v‖ := re_inner_le_norm (𝕜 := ℂ) _ _
