@@ -28,12 +28,13 @@ backward chain. On the vectors with `|0⟩` at the `2L` sites strictly between `
 post-selected, and the depth does not depend on the distances `2L + 1` nor on the number of
 gates.
 
-**Scope restriction (odd separations, disjoint stretches):** a gate joins the sites `a` and
-`a + 2L + 1`, at odd separation, the stretches of the gates of a layer are pairwise disjoint, and
-the `2L` sites strictly between `a` and `a + 2L + 1` carry `|0⟩`; gates at even separation or on
-overlapping stretches are not covered, whereas the cited paragraph of arXiv:2307.01696 speaks of
-teleporting spatially separated sites in general. Documented in
-`docs/paper-gaps/mswc24_teleportation_scope.tex`.
+The odd-separation and disjoint-stretch restrictions of this core layer are lifted in
+`QICLean/Circuit/Protocol/Teleportation/GeneralLongRangeGates.lean` (arbitrary odd or even
+separations on `Geometry.ring N` in depth at most `7`, plus sequential composition of
+non-interfering layers and circular-arc scheduling) and in
+`QICLean/Circuit/Protocol/Teleportation/OverlappingLongRangeGates.lean` (arbitrarily overlapping,
+crossing, or nested bounded-multiplicity layers in constant depth with two ancillas per data site;
+see `docs/paper-gaps/mswc24_teleportation_scope.tex`).
 
 ## Main definitions
 

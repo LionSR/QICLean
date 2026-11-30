@@ -8,8 +8,11 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Circuit.Protocol.Teleportation
 
+import QICLean.Circuit.Protocol.Teleportation.BridgedChains
 import QICLean.Circuit.Protocol.Teleportation.Chains
+import QICLean.Circuit.Protocol.Teleportation.GeneralLongRangeGates
 import QICLean.Circuit.Protocol.Teleportation.Hop
 import QICLean.Circuit.Protocol.Teleportation.LongRangeGates
+import QICLean.Circuit.Protocol.Teleportation.OverlappingLongRangeGates
 import QICLean.Circuit.Protocol.Teleportation.RegisterGates
 import QICLean.Circuit.Protocol.Teleportation.Round

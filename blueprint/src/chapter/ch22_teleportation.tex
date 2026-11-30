@@ -536,3 +536,339 @@ $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
     most $K$ inside them, and circuits inside pairwise disjoint regions run in
     the same layers.
 \end{proof}
+
+\begin{lemma}[Circular-arc scheduling on the ring]
+    \label{lem:teleport_arc_scheduling}
+    \lean{QuantumCircuit.ringArc, QuantumCircuit.mem_ringArc,
+        QuantumCircuit.start_mem_ringArc,
+        QuantumCircuit.val_add_lt_of_zero_notMem_ringArc,
+        QuantumCircuit.mem_ringArc_iff_of_val_add_lt,
+        QuantumCircuit.exists_disjoint_arc_layers_of_notMem_zero,
+        QuantumCircuit.exists_disjoint_arc_layers}
+    \leanok
+    \uses{def:circuits_ring_geometry}
+    On the ring of $N$ sites, associate to each index $g$ of a finite list a
+    starting site $a_g\in\mathbb{Z}/N\mathbb{Z}$ and a separation $s_g\in\mathbb{N}$,
+    defining the arc $A_g=\{a_g,a_g+1,\dots,a_g+s_g\}$. Suppose that every site
+    $i\in\mathbb{Z}/N\mathbb{Z}$ lies in at most $k$ of the arcs $A_g$.
+    \begin{enumerate}
+        \item If $0\notin A_g$ for every $g$, the list partitions into at most $k$
+              layers of pairwise disjoint arcs.
+        \item In general, the list partitions into at most $2k$ layers of pairwise
+              disjoint arcs.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    If $0\notin A_g$, then the representative $a_g\in\{0,\dots,N-1\}$ satisfies
+    $a_g+s_g<N$, so $i\in A_g$ is equivalent to $a_g\le i\le a_g+s_g$ in
+    $\mathbb{N}$. Sort the non-wrapping arcs in non-increasing order of $a_g$.
+    When placing an arc $g$ after placing all arcs $g'$ with $a_{g'}\le a_g$,
+    any $g'$ whose arc intersects $A_g$ satisfies $a_{g'}\le a_g\le a_{g'}+s_{g'}$
+    and therefore contains $a_g$. Because $a_g\in A_g$ and at most $k$ arcs
+    contain $a_g$ in total, at most $k-1$ already-placed arcs conflict with $g$,
+    so by pigeonhole at least one of $k$ buckets contains no arc intersecting
+    $A_g$. For general arcs, split the list into the at most $k$ arcs containing
+    $0$ (placed in singleton layers) and the remaining non-wrapping arcs (placed
+    in at most $k$ layers), giving at most $2k$ layers in all.
+\end{proof}
+
+\begin{theorem}[Long-range gates at arbitrary separations in depth seven]
+    \label{thm:teleport_general_long_range}
+    \lean{QuantumCircuit.GeneralLongRangeGate,
+        QuantumCircuit.GeneralLongRangeGate.far,
+        QuantumCircuit.GeneralLongRangeGate.span,
+        QuantumCircuit.GeneralLongRangeGate.interior,
+        QuantumCircuit.GeneralLongRangeGate.mem_span,
+        QuantumCircuit.GeneralLongRangeGate.mem_interior,
+        QuantumCircuit.GeneralLongRangeGate.a_ne_far,
+        QuantumCircuit.GeneralLongRangeGate.op,
+        QuantumCircuit.GeneralLongRangeGate.op_mem_unitaryGroup,
+        QuantumCircuit.GeneralLongRangeGate.op_mem_supportedOperators,
+        QuantumCircuit.GeneralLongRangeGate.a_mem_span,
+        QuantumCircuit.GeneralLongRangeGate.far_mem_span,
+        QuantumCircuit.GeneralLongRangeGate.cell_a_subset_span,
+        QuantumCircuit.GeneralLongRangeGate.oddGate,
+        QuantumCircuit.GeneralLongRangeGate.oddGate_span_subset,
+        QuantumCircuit.GeneralLongRangeGate.oddGate_interior_subset,
+        QuantumCircuit.GeneralLongRangeGate.swapOf,
+        QuantumCircuit.GeneralLongRangeGate.swapOf_mul_self,
+        QuantumCircuit.GeneralLongRangeGate.swapOf_apply_of_notMem_cell,
+        QuantumCircuit.GeneralLongRangeGate.swapOf_apply_of_notMem_span,
+        QuantumCircuit.GeneralLongRangeGate.sitePermOp_swapOf_mem_supportedOperators,
+        QuantumCircuit.GeneralLongRangeGate.swapOf_oddGate_a,
+        QuantumCircuit.GeneralLongRangeGate.swapOf_oddGate_far,
+        QuantumCircuit.GeneralLongRangeGate.swapOf_apply_of_mem_oddGate_interior,
+        QuantumCircuit.GeneralLongRangeGate.swapPerm,
+        QuantumCircuit.GeneralLongRangeGate.pairwise_disjoint_oddGate,
+        QuantumCircuit.GeneralLongRangeGate.pairwise_disjoint_cell_a,
+        QuantumCircuit.GeneralLongRangeGate.swapPerm_apply_of_notMem,
+        QuantumCircuit.GeneralLongRangeGate.swapPerm_apply_of_mem,
+        QuantumCircuit.GeneralLongRangeGate.swapPerm_mul_self,
+        QuantumCircuit.GeneralLongRangeGate.swapPerm_inv,
+        QuantumCircuit.GeneralLongRangeGate.swapLayer,
+        QuantumCircuit.GeneralLongRangeGate.kraus_swapLayer,
+        QuantumCircuit.GeneralLongRangeGate.forall_isUnitary_swapLayer,
+        QuantumCircuit.GeneralLongRangeGate.swapCircuit,
+        QuantumCircuit.GeneralLongRangeGate.op_swapCircuit,
+        QuantumCircuit.GeneralLongRangeGate.depth_swapCircuit_le,
+        QuantumCircuit.GeneralLongRangeGate.rounds,
+        QuantumCircuit.GeneralLongRangeGate.depth_rounds_le,
+        QuantumCircuit.GeneralLongRangeGate.forall_rounds,
+        QuantumCircuit.GeneralLongRangeGate.sitePermOp_swapPerm_mul_oddGates_mul,
+        QuantumCircuit.GeneralLongRangeGate.isImplementationOn_rounds,
+        QuantumCircuit.GeneralLongRangeGate.layerRounds,
+        QuantumCircuit.GeneralLongRangeGate.depth_layerRounds_le,
+        QuantumCircuit.GeneralLongRangeGate.forall_layerRounds,
+        QuantumCircuit.GeneralLongRangeGate.isImplementationOn_layerRounds}
+    \leanok
+    \uses{def:circuits_ring_geometry, def:measurement_circuit,
+        def:measurement_implementation, def:sites_place_along}
+    On the ring of $N$ sites, let $u_1,\dots,u_n$ be two-site unitaries on pairs
+    $\{a_r,a_r+s_r\}$ at arbitrary separations $1\le s_r<N$ (odd or even), with
+    stretches $S_r=\{a_r,\dots,a_r+s_r\}$ and interiors
+    $I_r=\{a_r+1,\dots,a_r+s_r-1\}$.
+    \begin{enumerate}
+        \item If the stretches $S_r$ are pairwise disjoint, a measurement circuit
+              of depth at most $7$ implements $\prod_r(u_r)_{\{a_r,a_r+s_r\}}$ on
+              the vectors with $\ket0$ on every interior $I_r$, without
+              postselection.
+        \item If a sequence of $m$ pairwise-disjoint-stretch layers
+              $\mathcal L_1,\dots,\mathcal L_m$ satisfies that no gate in an
+              earlier layer has an endpoint in the interior of a gate in a later
+              layer (covering both nested tree-RG layers ordered outer-to-inner
+              and endpoint-sharing stretches), their sequential composition has
+              depth at most $7m$ and implements the product of all layers on
+              vectors with $\ket0$ on every gate's interior.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:teleport_long_range, lem:measurement_implementation_comp,
+        lem:sites_place_along_permutation, def:teleport_list_layer,
+        lem:teleport_site_operators}
+    For each gate $g_r=(a_r,s_r,u_r)$, form an odd-separation gate
+    $g_r^{\mathrm{odd}}=(a_r^{\mathrm{odd}},s_r^{\mathrm{odd}},u_r)$ equal to
+    $(a_r,s_r,u_r)$ when $s_r$ is odd and shifted to $(a_r+1,s_r-1,u_r)$ when
+    $s_r$ is even, with reduced interior $I_r^{\mathrm{odd}}\subseteq I_r$.
+    Define the left-end involution $\tau_r=(a_r\;\;a_r+1)$ for even $s_r$ and
+    $\tau_r=1$ for odd $s_r$. Because the stretches $S_r$ are pairwise disjoint,
+    the cells $\{a_r,a_r+1\}\subseteq S_r$ are pairwise disjoint, so the parallel
+    swap layer implementing $P_\sigma$ for $\sigma=\prod_r\tau_r$ has depth at
+    most $1$ and satisfies $\sigma^2=1$ (hence $P_\sigma^\dagger=P_\sigma$). For
+    every $r$, $\sigma$ fixes $I_r^{\mathrm{odd}}$ pointwise, maps
+    $a_r^{\mathrm{odd}}\mapsto a_r$, and fixes $a_r+s_r$. Hence $P_\sigma$ sends
+    vectors with $\ket0$ on all $I_r$ into vectors with $\ket0$ on all
+    $I_r^{\mathrm{odd}}$, and conjugating the depth-at-most-$5$ circuit of
+    Theorem~\ref{thm:teleport_long_range} by $P_\sigma$ yields depth at most
+    $1+5+1=7$ and operator
+    \begin{align}
+        P_\sigma\Bigl(\prod_r(u_r)_{\{a_r^{\mathrm{odd}},a_r+s_r\}}\Bigr)P_\sigma
+        &= \prod_r\bigl(P_\sigma(u_r)_{\{a_r^{\mathrm{odd}},a_r+s_r\}}P_\sigma^\dagger\bigr) \\
+        &= \prod_r(u_r)_{\{a_r,a_r+s_r\}}.
+    \end{align}
+    For sequential layers $\mathcal L_1,\dots,\mathcal L_m$, each earlier layer's
+    gate operators are supported outside every later layer's interiors and thus
+    preserve $\ket0$ there; Lemma~\ref{lem:measurement_implementation_comp}
+    composes the $m$ layers in depth at most $7m$.
+\end{proof}
+
+\begin{lemma}[Bridged skip-data teleportation chains]
+    \label{lem:teleport_bridged_chains}
+    \lean{QuantumCircuit.TeleportHop.isImplementationOn_comp_measureCorrect_of_op,
+        QuantumCircuit.dataSite, QuantumCircuit.blockOf,
+        QuantumCircuit.ancillaSites, QuantumCircuit.dataSite_injective,
+        QuantumCircuit.blockOf_dataSite,
+        QuantumCircuit.dataSite_notMem_ancillaSites,
+        QuantumCircuit.val_mod_three_dataSite_add,
+        QuantumCircuit.dataSite_add_natCast,
+        QuantumCircuit.blockOf_dataSite_add,
+        QuantumCircuit.DataLongRangeGate, QuantumCircuit.DataLongRangeGate.far,
+        QuantumCircuit.DataLongRangeGate.logicalSpan,
+        QuantumCircuit.DataLongRangeGate.physSpan,
+        QuantumCircuit.DataLongRangeGate.near,
+        QuantumCircuit.DataLongRangeGate.a_ne_far,
+        QuantumCircuit.DataLongRangeGate.dataSite_a_ne_far,
+        QuantumCircuit.DataLongRangeGate.near_add_one,
+        QuantumCircuit.DataLongRangeGate.near_ne_dataSite_far,
+        QuantumCircuit.DataLongRangeGate.op,
+        QuantumCircuit.DataLongRangeGate.localGate,
+        QuantumCircuit.DataLongRangeGate.op_mem_unitaryGroup,
+        QuantumCircuit.DataLongRangeGate.localGate_mem_unitaryGroup,
+        QuantumCircuit.DataLongRangeGate.op_mem_supportedOperators,
+        QuantumCircuit.DataLongRangeGate.localGate_mem_supportedOperators,
+        QuantumCircuit.DataLongRangeGate.disjoint_endpoints_ancillaSites,
+        QuantumCircuit.DataLongRangeGate.dataSite_add_mem_physSpan,
+        QuantumCircuit.DataLongRangeGate.cell_near_subset_physSpan,
+        QuantumCircuit.DataLongRangeGate.srcOff,
+        QuantumCircuit.DataLongRangeGate.fwdSrc,
+        QuantumCircuit.DataLongRangeGate.fwdMid,
+        QuantumCircuit.DataLongRangeGate.fwdDst,
+        QuantumCircuit.DataLongRangeGate.srcOff_lt_mid,
+        QuantumCircuit.DataLongRangeGate.fwdSrc_zero,
+        QuantumCircuit.DataLongRangeGate.fwdSrc_succ,
+        QuantumCircuit.DataLongRangeGate.fwdHop,
+        QuantumCircuit.DataLongRangeGate.bwdHop,
+        QuantumCircuit.DataLongRangeGate.thereAux,
+        QuantumCircuit.DataLongRangeGate.backAux,
+        QuantumCircuit.DataLongRangeGate.there,
+        QuantumCircuit.DataLongRangeGate.back,
+        QuantumCircuit.DataLongRangeGate.mem_thereAux,
+        QuantumCircuit.DataLongRangeGate.mem_backAux,
+        QuantumCircuit.DataLongRangeGate.allSites_thereAux_subset,
+        QuantumCircuit.DataLongRangeGate.allSites_backAux_subset,
+        QuantumCircuit.DataLongRangeGate.allSites_there_subset_physSpan,
+        QuantumCircuit.DataLongRangeGate.allSites_back_subset_physSpan,
+        QuantumCircuit.DataLongRangeGate.pairSites_subset_allSites,
+        QuantumCircuit.DataLongRangeGate.pairSites_there_subset_ancillaSites,
+        QuantumCircuit.DataLongRangeGate.valid_thereAux,
+        QuantumCircuit.DataLongRangeGate.valid_there,
+        QuantumCircuit.DataLongRangeGate.valid_backAux,
+        QuantumCircuit.DataLongRangeGate.valid_back,
+        QuantumCircuit.DataLongRangeGate.sitePerm_backAux_eq_inv,
+        QuantumCircuit.DataLongRangeGate.sitePerm_back_eq_inv,
+        QuantumCircuit.DataLongRangeGate.sitePerm_thereAux_dataSite_a,
+        QuantumCircuit.DataLongRangeGate.sitePerm_there_dataSite_a,
+        QuantumCircuit.DataLongRangeGate.sitePerm_there_dataSite_far,
+        QuantumCircuit.DataLongRangeGate.sitePerm_back_near,
+        QuantumCircuit.DataLongRangeGate.sitePerm_back_dataSite_far,
+        QuantumCircuit.DataLongRangeGate.sitePerm_back_mem_ancillaSites_of_mem_pairSites,
+        QuantumCircuit.DataLongRangeGate.disjoint_pairSites_back_cell_near,
+        QuantumCircuit.DataLongRangeGate.bridgeCells,
+        QuantumCircuit.DataLongRangeGate.cell_bridge_subset_physSpan,
+        QuantumCircuit.DataLongRangeGate.pairwise_disjoint_bridgeCells,
+        QuantumCircuit.DataLongRangeGate.bridgeSwap,
+        QuantumCircuit.DataLongRangeGate.sitePermOp_bridgeSwap_mem_supportedOperators}
+    \leanok
+    \uses{def:teleport_valid, def:circuits_ring_geometry, def:sites_place_along}
+    On the ring of $3M$ sites, embed each logical site $j\in\mathbb{Z}/M\mathbb{Z}$
+    at the physical data site $3j$, and let
+    $A=\{i\in\mathbb{Z}/3M\mathbb{Z}:i\not\equiv0\pmod3\}$ be the set of ancilla
+    sites (two ancillas $3j+1,3j+2$ per logical block $\lfloor i/3\rfloor=j$).
+    For a gate joining logical sites $a$ and $a+s$ with $1\le s<M$, the forward
+    hops $h_j=(c_j,3a+3j+1,3a+3j+2)$ ($0\le j<s$, where $c_0=3a$ and
+    $c_j=3a+3j-1$ for $j\ge1$) and their reversed backward hops $h_j'$ form valid
+    hop lists $\mathcal T,\mathcal B$ in the all-subsets geometry whose sites lie
+    in the physical stretch $\{i:\lfloor i/3\rfloor\in\{a,\dots,a+s\}\}$ and skip
+    every intermediate data site $3(a+1),\dots,3(a+s-1)$. The forward permutation
+    $\pi_{\mathcal T}$ maps $3a$ to $3a+3s-1$ and fixes $3(a+s)$, the backward
+    permutation is $\pi_{\mathcal B}=\pi_{\mathcal T}^{-1}$, all Bell-pair sites
+    of $\mathcal T$ lie in $A$, and $\pi_{\mathcal B}$ maps all Bell-pair sites of
+    $\mathcal B$ into $A$ while disjoint from $\{3a+3s-1,3(a+s)\}$. The bridge
+    cells $\{3a+3k+2,3a+3k+3\}$ ($0\le k<s-1$) are pairwise disjoint ring cells
+    inside the physical stretch. Moreover, any unitary circuit on a target
+    geometry whose operator equals $(\prod G_{2,h})(\prod G_{1,h})U$ for a valid
+    hop list $\mathcal H$, followed by measurement and frame correction,
+    implements $P_{\mathcal H}U$ on vectors with $Uv$ carrying $\ket0$ on the
+    Bell-pair sites of $\mathcal H$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:teleport_chain_pre, lem:measurement_round_implementation,
+        lem:teleport_chains}
+    The block projection $\lfloor(3a+3j+r)/3\rfloor=a+j$ ($0\le r<3$) separates
+    distinct logical blocks, and the offset inequalities $c_j<3j+1<3j+2<3s<3M$
+    establish distinctness, validity of both chains by induction on the chain
+    length, and disjointness of the bridge cells. Tracking the transpositions
+    $(c_j\;\;3a+3j+2)$ shows that $\pi_{\mathcal T}$ sends $3a\mapsto3a+3s-1$,
+    $3a+3j+2\mapsto c_j$, and fixes $3a+3j+1$ and $3(a+s)$, whence
+    $\pi_{\mathcal B}=\pi_{\mathcal T}^{-1}$ maps every Bell-pair site of
+    $\mathcal B$ into $A$. The target-geometry implementation identity follows
+    directly from Lemma~\ref{lem:teleport_chain_pre} and
+    Lemma~\ref{lem:measurement_round_implementation}.
+\end{proof}
+
+\begin{theorem}[Overlapping and crossing long-range gates in constant depth]
+    \label{thm:teleport_overlapping_long_range}
+    \lean{QuantumCircuit.DataLongRangeGate.bridgePerm,
+        QuantumCircuit.DataLongRangeGate.pairwise_disjoint_physSpan,
+        QuantumCircuit.DataLongRangeGate.pairwise_disjoint_bridgeCells_flatMap,
+        QuantumCircuit.DataLongRangeGate.bridgePerm_mul_self,
+        QuantumCircuit.DataLongRangeGate.bridgePerm_inv,
+        QuantumCircuit.DataLongRangeGate.bridgePerm_fwdSrc,
+        QuantumCircuit.DataLongRangeGate.bridgePerm_fwdMid,
+        QuantumCircuit.DataLongRangeGate.bridgeLayer,
+        QuantumCircuit.DataLongRangeGate.kraus_bridgeLayer,
+        QuantumCircuit.DataLongRangeGate.forall_isUnitary_bridgeLayer,
+        QuantumCircuit.DataLongRangeGate.valid_there_flatMap,
+        QuantumCircuit.DataLongRangeGate.valid_back_flatMap,
+        QuantumCircuit.DataLongRangeGate.thereLayerOne,
+        QuantumCircuit.DataLongRangeGate.thereLayerTwoShifted,
+        QuantumCircuit.DataLongRangeGate.backLayerOneShifted,
+        QuantumCircuit.DataLongRangeGate.backLayerTwo,
+        QuantumCircuit.DataLongRangeGate.localLayer,
+        QuantumCircuit.DataLongRangeGate.thereUnitary,
+        QuantumCircuit.DataLongRangeGate.backUnitary,
+        QuantumCircuit.DataLongRangeGate.depth_thereUnitary_le,
+        QuantumCircuit.DataLongRangeGate.depth_backUnitary_le,
+        QuantumCircuit.DataLongRangeGate.op_thereUnitary,
+        QuantumCircuit.DataLongRangeGate.op_backUnitary,
+        QuantumCircuit.DataLongRangeGate.disjointRounds,
+        QuantumCircuit.DataLongRangeGate.depth_disjointRounds_le,
+        QuantumCircuit.DataLongRangeGate.forall_disjointRounds,
+        QuantumCircuit.DataLongRangeGate.isImplementationOn_disjointRounds,
+        QuantumCircuit.DataLongRangeGate.layerRounds,
+        QuantumCircuit.DataLongRangeGate.depth_layerRounds_le,
+        QuantumCircuit.DataLongRangeGate.forall_layerRounds,
+        QuantumCircuit.DataLongRangeGate.isImplementationOn_layerRounds,
+        QuantumCircuit.DataLongRangeGate.exists_overlapping_rounds_of_notMem_zero,
+        QuantumCircuit.DataLongRangeGate.exists_overlapping_rounds}
+    \leanok
+    \uses{lem:teleport_bridged_chains, def:circuits_ring_geometry,
+        def:measurement_circuit, def:measurement_implementation}
+    On the ring of $3M$ sites with logical data sites $3j$ ($j\in\mathbb{Z}/M\mathbb{Z}$)
+    and ancilla set $A=\{i:i\not\equiv0\pmod3\}$, let $u_1,\dots,u_n$ be two-site
+    unitaries on logical pairs $\{a_r,a_r+s_r\}$ at arbitrary separations
+    $1\le s_r<M$ (odd or even).
+    \begin{enumerate}
+        \item If the logical stretches $\{a_r,\dots,a_r+s_r\}$ are pairwise
+              disjoint, a measurement circuit on the nearest-neighbour ring of
+              depth at most $9$ implements $\prod_r(u_r)_{\{3a_r,3(a_r+s_r)\}}$
+              on all vectors carrying $\ket0$ on $A$ (with arbitrary quantum
+              states on all logical data sites), without postselection.
+        \item If the logical endpoint pairs $\{a_r,a_r+s_r\}$ are pairwise
+              disjoint and every logical site $j\in\mathbb{Z}/M\mathbb{Z}$ lies
+              in at most $k$ stretches (allowing arbitrary crossings, nestings,
+              and wrapping), a measurement circuit on the nearest-neighbour ring
+              implements $\prod_r(u_r)_{\{3a_r,3(a_r+s_r)\}}$ on all vectors
+              carrying $\ket0$ on $A$ in depth at most $18k$ — and at most $9k$
+              when no stretch contains $0$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:teleport_parallel, lem:teleport_arc_scheduling,
+        lem:measurement_implementation_comp, lem:sites_place_along_permutation,
+        def:teleport_list_layer, lem:teleport_site_operators}
+    For pairwise disjoint logical stretches, the physical stretches are pairwise
+    disjoint, so the concatenated forward and backward bridged chains
+    $\mathcal T,\mathcal B$ are valid by Lemma~\ref{lem:teleport_parallel} and
+    all bridge cells $\{3a_r+3k+2,3a_r+3k+3\}$ ($0\le k<s_r-1$) are pairwise
+    disjoint, defining a depth-at-most-$1$ involution layer $S=P_\beta$
+    ($\beta^2=1$, $S^2=1$). Let $L_1,L_2$ be the first and second gate products
+    of $\mathcal T$, let $L_1',L_2'$ be those of $\mathcal B$, and let
+    $G_{\mathrm{loc}}=\prod_r(u_r)_{\{3a_r+3s_r-1,3(a_r+s_r)\}}$. Conjugation by
+    $S$ sends every non-adjacent Bell-measurement pair $\{c_{r,j},3a_r+3j+1\}$ of
+    $\mathcal T$ (and symmetrically every Bell-pair cell of $\mathcal B$) onto
+    the adjacent ring cell $\{3a_r+3j,3a_r+3j+1\}$. Thus the depth-at-most-$4$
+    ring unitary circuit $S(S L_2 S)S L_1$ and the depth-at-most-$5$ ring unitary
+    circuit $L_2' S(S L_1' S)S G_{\mathrm{loc}}$ satisfy
+    \begin{align}
+        S(S L_2 S)S L_1 &= L_2 L_1, \\
+        L_2' S(S L_1' S)S G_{\mathrm{loc}} &= L_2' L_1' G_{\mathrm{loc}}.
+    \end{align}
+    Applying Lemma~\ref{lem:teleport_bridged_chains} to both rounds and
+    composing by Lemma~\ref{lem:measurement_implementation_comp} implements
+    $P_{\mathcal B}G_{\mathrm{loc}}P_{\mathcal T}=\prod_r(u_r)_{\{3a_r,3(a_r+s_r)\}}$
+    on vectors with $\ket0$ on $A$ in depth at most $4+5=9$.
+
+    Because every gate acts only on data sites $\{3a_r,3(a_r+s_r)\}$ disjoint
+    from $A$, any sequence of $m$ disjoint-stretch layers preserves $\ket0$ on
+    $A$ and composes in depth at most $9m$. Finally, for an arbitrary
+    bounded-multiplicity family with pairwise disjoint endpoint pairs,
+    Lemma~\ref{lem:teleport_arc_scheduling} partitions the list into $m\le 2k$
+    (or $m\le k$ if $0$ lies in no stretch) pairwise-disjoint layers; because
+    gates on disjoint endpoint pairs commute, the product of the scheduled layers
+    equals $\prod_r(u_r)_{\{3a_r,3(a_r+s_r)\}}$, yielding total depth at most
+    $9m\le 18k$ (respectively $9k$).
+\end{proof}
