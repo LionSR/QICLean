@@ -12,6 +12,7 @@ import QICLean.Analysis.TraceNorm.ColumnSelection
 import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
 import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
 import QICLean.Analysis.TraceNorm.PowerBound
+import QICLean.Analysis.TraceNorm.ProjectiveTraceBound
 import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
