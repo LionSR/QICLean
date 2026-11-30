@@ -36,9 +36,6 @@ variable {F : Type*} [Fintype F] [DecidableEq F]
   (ι : F → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
   [∀ f, Nonempty (ι f)]
 
-local instance replicaLaminarBandMetrics_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
-
 omit [Fintype F] in
 /-- Successive disjoint bands form a laminar family, including their inner
 regions and inner-region unions.
@@ -81,26 +78,6 @@ theorem replicaBandRegions_subset_or_disjoint {K : ℕ} (U Y : Fin K → Finset 
     · exact Or.inr (Or.inl hSR)
     · exact Or.inl hRS
     · exact Or.inr (Or.inr hd.symm)
-
-omit [∀ f, Nonempty (ι f)] in
-/-- Central label functions commute for nested or disjoint subsystems.
-Source: OpenAI area-law manuscript, `05-replicas.tex`, lines 101–102,
-and `07-comparators.tex`, `comparator:nesting`, lines 367–373. -/
-theorem commute_labelObservables_subsystemPerm_of_laminar (k : ℕ) {R S : Finset F}
-    (hRS : R ⊆ S ∨ S ⊆ R ∨ Disjoint R S)
-    (f g : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
-    Commute (labelObservable (subsystemPerm k ι R) f)
-      (labelObservable (subsystemPerm k ι S) g) := by
-  rcases hRS with hRS | hSR | hd
-  · simpa only [MonoidHom.comp_id] using
-      commute_subgroup_labelObservables_of_subset_or_disjoint ι
-        (MonoidHom.id (Equiv.Perm (Fin k))) R S (Or.inl hRS) f g
-  · simpa only [MonoidHom.comp_id] using
-      (commute_subgroup_labelObservables_of_subset_or_disjoint ι
-        (MonoidHom.id (Equiv.Perm (Fin k))) S R (Or.inl hSR) g f).symm
-  · simpa only [MonoidHom.comp_id] using
-      commute_subgroup_labelObservables_of_subset_or_disjoint ι
-        (MonoidHom.id (Equiv.Perm (Fin k))) R S (Or.inr hd) f g
 
 /-- The actual ordered pinned leaf is positive definite. Positivity of each
 metric, inverse, and product is derived from the replica weights and the
@@ -277,23 +254,15 @@ theorem replicaMetric_factors_symProj {t : ℝ} (ht : 0 ≤ t) (k : ℕ)
   have hinv (Z : Finset F) : (W Z)⁻¹ =
       labelObservable (subsystemPerm k ι Z) (fun l ↦ (w l)⁻¹) :=
     labelObservable_inv _ (fun l ↦ (replicaLabelWeight_pos ι ht l).ne')
-  have hc (Z : Finset F) : Commute (W Z) Pe := by
-    simpa only [MonoidHom.comp_id, subsystemPerm_univ, W, Pe, w, replicaMetric] using
-      commute_subgroup_labelObservable_symProj_of_subset ι
-        (MonoidHom.id (Equiv.Perm (Fin k))) Z Finset.univ (Finset.subset_univ Z) w
+  have hc (Z : Finset F) : Commute (W Z) Pe :=
+    commute_labelObservable_symProj ι k Z w
   have hci (Z : Finset F) : Commute (W Z)⁻¹ Pe := by
     rw [hinv]
-    simpa only [MonoidHom.comp_id, subsystemPerm_univ] using
-      commute_subgroup_labelObservable_symProj_of_subset ι
-        (MonoidHom.id (Equiv.Perm (Fin k))) Z Finset.univ (Finset.subset_univ Z)
-        (fun l ↦ (w l)⁻¹)
+    exact commute_labelObservable_symProj ι k Z (fun l ↦ (w l)⁻¹)
   have hcompl (Z : Finset F) : (W Zᶜ)⁻¹ * Pe = (W Z)⁻¹ * Pe := by
     rw [hinv, hinv]
-    simp only [labelObservable, Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro l hl
-    rw [smul_mul_assoc, smul_mul_assoc, labelProj_mul_symProj_compl]
-    simp only [compl_compl, Pe]
+    simpa only [compl_compl] using
+      labelObservable_subsystemPerm_mul_symProj_compl ι k Zᶜ (fun l ↦ (w l)⁻¹)
   have hQ : SemiconjBy Pe (W Q)⁻¹ (W Q)⁻¹ := (hci Q).symm
   have hY : SemiconjBy Pe (W Y) (W Y) := (hc Y).symm
   have hF : SemiconjBy Pe (W (Q ∪ Y))⁻¹ (W (Q ∪ Y)ᶜ)⁻¹ :=

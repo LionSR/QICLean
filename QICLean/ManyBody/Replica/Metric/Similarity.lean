@@ -185,7 +185,7 @@ theorem commute_replicaMetric_of_disjoint' (k : ℕ) {Q Q' : Finset V}
     (h : Disjoint Q Q') (f f' : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
     Commute (labelObservable (subsystemPerm k (fun v => Fin (n v)) Q) f)
       (labelObservable (subsystemPerm k (fun v => Fin (n v)) Q') f') :=
-  commute_labelObservable_of_commute _ _ (commute_subsystemPerm_of_disjoint k _ h) f f'
+  commute_labelObservables_subsystemPerm_of_laminar (fun v => Fin (n v)) k (Or.inr (Or.inr h)) f f'
 
 theorem posDef_leafRoot {t : ℝ} (ht : 0 ≤ t) (k : ℕ) {P Y F : Finset V} (hPY : Disjoint P Y)
     (hPF : Disjoint P F) (hYF : Disjoint Y F) : (leafRoot n t k P Y F).PosDef := by

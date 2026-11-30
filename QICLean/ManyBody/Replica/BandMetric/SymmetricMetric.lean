@@ -346,21 +346,6 @@ private theorem product_mul_projection_congr {ι : Type*} [Fintype ι]
     _ = (A' * E) * B' := by rw [hA]
     _ = (A' * B') * E := by rw [mul_assoc, hB'.eq, mul_assoc]
 
-private theorem commute_labelObservable_of_subset (k : ℕ) {Q Q' : Finset V}
-    (h : Q ⊆ Q') (f f' : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
-    Commute (labelObservable (subsystemPerm k (fun v => Fin (n v)) Q) f)
-      (labelObservable (subsystemPerm k (fun v => Fin (n v)) Q') f') := by
-  rw [labelObservable_eq_groupAlgebraRep, labelObservable_eq_groupAlgebraRep]
-  exact commute_groupAlgebraRep_subsystemPerm_of_subset _ k h
-    (sum_smul_centralIdem_mem_center _) _
-
-private theorem commute_symProj_labelObservable (k : ℕ) (Q : Finset V)
-    (f : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
-    Commute (symProj (copyPerm (∀ v, Fin (n v)) k))
-      (labelObservable (subsystemPerm k (fun v => Fin (n v)) Q) f) :=
-  commute_symProj_of_forall_commute_permOp fun s =>
-    commute_copyPerm_labelObservable k Q f s
-
 variable [∀ v, NeZero (n v)] {t : ℝ}
 
 private theorem commute_labelObservable_bandMetric (ht : 0 ≤ t) (k : ℕ)
@@ -368,13 +353,13 @@ private theorem commute_labelObservable_bandMetric (ht : 0 ≤ t) (k : ℕ)
     (f : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
     Commute (labelObservable (subsystemPerm k (fun v => Fin (n v)) Q) f)
       (bandMetric n t k π) := by
-  have hP := commute_labelObservable_of_subset (n := n) k hQ f
+  have hP := commute_labelObservables_subsystemPerm_of_laminar (fun v => Fin (n v)) k (Or.inl hQ) f
     (fun l => (replicaLabelWeight (fun v => Fin (n v)) t l)⁻¹)
-  have hF := commute_replicaMetric_of_disjoint' (n := n) k
-    (hπ.2.1.mono_left hQ) f
+  have hF := commute_labelObservables_subsystemPerm_of_laminar (fun v => Fin (n v)) k
+    (Or.inr (Or.inr (hπ.2.1.mono_left hQ))) f
     (fun l => (replicaLabelWeight (fun v => Fin (n v)) t l)⁻¹)
-  have hY := commute_replicaMetric_of_disjoint' (n := n) k
-    (hπ.1.mono_left hQ) f (replicaLabelWeight (fun v => Fin (n v)) t)
+  have hY := commute_labelObservables_subsystemPerm_of_laminar (fun v => Fin (n v)) k
+    (Or.inr (Or.inr (hπ.1.mono_left hQ))) f (replicaLabelWeight (fun v => Fin (n v)) t)
   unfold bandMetric leafMetric leafRoot
   rw [replicaMetric_inv_eq ht, replicaMetric_inv_eq ht]
   exact ((hP.mul_right hF).mul_right hY).pow_right 2
@@ -427,15 +412,16 @@ theorem bandMetric_commute_on_symmetric_of_nested (ht : 0 ≤ t) (k : ℕ)
       unfold leafRoot
       simp only [replicaMetric_inv_eq ht]
       exact product_mul_projection_congr
-        (product_mul_projection_congr rfl hi (commute_symProj_labelObservable k _ _))
-        rfl (commute_symProj_labelObservable k _ _)
+        (product_mul_projection_congr rfl hi
+          (commute_labelObservable_symProj (fun v => Fin (n v)) k _ _).symm)
+        rfl (commute_labelObservable_symProj (fun v => Fin (n v)) k _ _).symm
     have hc : Commute (symProj (copyPerm (∀ v, Fin (n v)) k))
         (leafRoot n t k π.P π.Y π.Fᶜ) := by
       unfold leafRoot
       simp only [replicaMetric_inv_eq ht]
-      exact ((commute_symProj_labelObservable k _ _).mul_right
-        (commute_symProj_labelObservable k _ _)).mul_right
-        (commute_symProj_labelObservable k _ _)
+      exact (((commute_labelObservable_symProj (fun v => Fin (n v)) k _ _).symm).mul_right
+        (commute_labelObservable_symProj (fun v => Fin (n v)) k _ _).symm).mul_right
+        (commute_labelObservable_symProj (fun v => Fin (n v)) k _ _).symm
     simpa only [bandMetric, leafMetric, πm, pow_two] using
       product_mul_projection_congr hroot hroot hc
   intro w hw
