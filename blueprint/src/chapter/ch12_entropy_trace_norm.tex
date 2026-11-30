@@ -1248,6 +1248,39 @@ Theorem~\ref{thm:trace_norm_abs}.
     the logarithm.
 \end{proof}
 
+\begin{lemma}[Sharp scalar estimate for the Birkhoff coefficient]
+    \label{lem:birkhoff_scalar_log_ratio}
+    \lean{Real.birkhoff_logistic_derivative_bounds,
+        Real.birkhoff_logistic_derivative_attains, Real.birkhoff_sqrt_ratio_eq_tanh,
+        Real.birkhoff_log_ratio_le, Real.birkhoff_tanh_quarter_mono,
+        Real.birkhoff_endpoint_log_ratio_le}
+    \leanok
+    Let $0<\alpha\le\beta$, $0<m\le M$, and $\log(\beta/\alpha)\le\Delta$.
+    The fractional-linear endpoints obey
+    \[
+        \log\frac{(M\beta+m)/(1+\beta)}{(M\alpha+m)/(1+\alpha)}
+        \le \tanh(\Delta/4)\log(M/m).
+    \]
+    This is the scalar estimate used in the finite-diameter case of
+    \cite[Theorem~8.18]{Wolf2012Quantum}; no cone transport is asserted here.
+\end{lemma}
+\begin{proof}\leanok
+    Put $r=M/m$ and
+    $F(t)=\log\frac{1+\beta e^t}{1+\beta}
+          -\log\frac{1+\alpha e^t}{1+\alpha}$.
+    The log ratio on the left is $F(\log r)$ and $F(0)=0$.
+    For $x=e^t$ the derivative is
+    $\frac{\beta x}{1+\beta x}-\frac{\alpha x}{1+\alpha x}$.
+    It is nonnegative. To bound it above by
+    $(\sqrt\beta-\sqrt\alpha)/(\sqrt\beta+\sqrt\alpha)$, clear the
+    positive denominators and use
+    $(\sqrt\beta-\sqrt\alpha)(1-x\sqrt{\alpha\beta})^2\ge0$.
+    Equality occurs at $x=1/\sqrt{\alpha\beta}$.
+    The mean-value bound gives the result because the square-root ratio
+    is $\tanh(\log(\beta/\alpha)/4)$ and this coefficient increases
+    with the diameter.
+\end{proof}
+
 \begin{definition}[Expanding diagonal map on the quadrant]
     \label{def:expanding_quadrant_map}
     \lean{ProjectiveDiameterCounterexample.quadrant,
