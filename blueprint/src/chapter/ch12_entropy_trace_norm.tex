@@ -1408,6 +1408,27 @@ Theorem~\ref{thm:trace_norm_abs}.
     the logarithm.
 \end{proof}
 
+\begin{lemma}[Scalar logistic bound]
+    \label{lem:birkhoff_scalar_logistic_bound}
+    \lean{Real.birkhoff_logistic_derivative_bounds,Real.birkhoff_sqrt_ratio_eq_tanh,
+        Real.birkhoff_tanh_quarter_mono}
+    \leanok
+    If $0<\alpha\le\beta$ and $x\ge0$, then
+    \begin{align}
+        0&\le\frac{\beta x}{1+\beta x}-\frac{\alpha x}{1+\alpha x}
+         \le\frac{\sqrt\beta-\sqrt\alpha}{\sqrt\beta+\sqrt\alpha}
+         =\tanh\bigl(\log(\beta/\alpha)/4\bigr).
+    \end{align}
+    The function $d\mapsto\tanh(d/4)$ is nondecreasing.
+\end{lemma}
+\begin{proof}\leanok
+    The lower bound follows by subtracting the fractions. For the
+    upper bound, clear the positive denominators and use
+    $(\sqrt\beta-\sqrt\alpha)(1-x\sqrt{\alpha\beta})^2\ge0$.
+    The identity follows from the exponential formula for $\tanh$,
+    which also gives its monotonicity.
+\end{proof}
+
 \begin{theorem}[Sharp scalar estimate for the Birkhoff coefficient]
     \label{thm:birkhoff_scalar_log_ratio}
     \lean{Real.birkhoff_endpoint_log_ratio_le}
@@ -1422,6 +1443,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \cite[Theorem~8.18]{Wolf2012Quantum}; no cone transport is asserted here.
 \end{theorem}
 \begin{proof}\leanok
+    \uses{lem:birkhoff_scalar_logistic_bound}
     Put $r=M/m$ and
     $F(t)=\log\frac{1+\beta e^t}{1+\beta}
           -\log\frac{1+\alpha e^t}{1+\alpha}$.
@@ -1827,4 +1849,94 @@ Theorem~\ref{thm:trace_norm_abs}.
     Their lower cone ratios are $1$ and $1/t$. Hence their logarithmic
     distance is $\log t$, which exceeds $R$ when
     $t=\exp(\max\{R,0\}+1)$.
+\end{proof}
+
+\begin{definition}[Signed order scales and oscillation]
+    \label{def:hopf_order_oscillation}
+    \lean{ProperCone.orderIntervalLowerScale,ProperCone.orderIntervalUpperScale,
+        ProperCone.orderOscillation}
+    \leanok
+    For a reference vector $c$ in a closed cone $C$, let
+    \begin{align}
+        q_c(a)&=\sup\{m\in\mathbb R:a-mc\in C\},&
+        p_c(a)&=\inf\{M\in\mathbb R:Mc-a\in C\}.
+    \end{align}
+    When $a$ admits both bounds relative to $c$, its oscillation is
+    $\omega_c(a)=p_c(a)-q_c(a)$.
+\end{definition}
+
+\begin{lemma}[Attained order bounds and zero oscillation]
+    \label{lem:hopf_order_scales_extremal}
+    \lean{ProperCone.orderInterval_scales_extremal,ProperCone.orderOscillation_eq_zero_iff}
+    \leanok
+    \uses{def:hopf_order_oscillation}
+    Let $C$ be closed and salient, $c\in C\setminus\{0\}$, and suppose
+    $a-mc,Mc-a\in C$ for some real $m,M$. Then the two optimal
+    endpoints are finite and attained with $q_c(a)\le p_c(a)$.
+    The oscillation vanishes exactly when $a$ is a real multiple of $c$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dual_order_ratio_comparison}
+    Choose a nonnegative dual functional $f$ with $f(c)>0$.
+    All lower endpoints are at most $f(a)/f(c)$, and all upper
+    endpoints are at least that value. Both sets are nonempty and
+    closed, so their finite extrema are attained. If the extrema
+    coincide, the two residuals at the common endpoint are opposite.
+    Salience forces both residuals to vanish. Conversely, if
+    $a=sc$, then $s$ is admissible as both endpoints; their ordering
+    forces both extrema to equal $s$.
+\end{proof}
+
+\begin{theorem}[Birkhoff contraction of signed interval widths]
+    \label{thm:birkhoff_signed_order_interval_width}
+    \lean{ProperCone.exists_order_interval_map_width_le_diameter_factor}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $C$ be a closed salient cone with nonempty interior, and let
+    $T$ be a continuous positive linear endomorphism fixing $c$.
+    If $m\le M$ and $a-mc,Mc-a\in C$, then there are $\ell\le r$
+    with $Ta-\ell c,rc-Ta\in C$ and
+    \begin{align}
+        r-\ell &\le k(\Delta(T))(M-m).
+    \end{align}
+    The reference vector need not be interior.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:projective_diameter_bounds_boundary_images,
+        thm:extended_projective_distance_finite,lem:salient_cone_ratios,
+        thm:birkhoff_order_sandwich_from_residuals,lem:birkhoff_scalar_logistic_bound}
+    At infinite diameter one may use the original interval, since
+    positivity preserves it and the coefficient is one. At finite
+    diameter set $x=a-mc$ and $y=Mc-a$. If $Tx$ or $Ty$ is zero,
+    then $Ta$ equals an endpoint multiple of $c$, so its interval
+    can have width zero. Otherwise write
+    $\alpha=\inf(Tx/Ty)>0$ and $\beta=1/\inf(Ty/Tx)\ge\alpha$.
+    The boundary diameter estimate gives $\log(\beta/\alpha)\le\Delta(T)$.
+    The residual comparison gives
+    \begin{align}
+        \ell&=\frac{M\alpha+m}{1+\alpha},&
+        r&=\frac{M\beta+m}{1+\beta},\\
+        r-\ell&=(M-m)\left(\frac{\beta}{1+\beta}
+                             -\frac{\alpha}{1+\alpha}\right).
+    \end{align}
+    The last bracket is at most
+    $(\sqrt{\beta}-\sqrt{\alpha})/(\sqrt{\beta}+\sqrt{\alpha})
+    =\tanh(\log(\beta/\alpha)/4)$ by the scalar logistic bound at one.
+\end{proof}
+
+\begin{corollary}[Contraction of the order oscillation]
+    \label{cor:hopf_order_oscillation_contraction}
+    \lean{ProperCone.orderOscillation_map_le_diameter_factor}
+    \leanok
+    \uses{def:hopf_order_oscillation,def:extended_projective_diameter}
+    Under the hypotheses of the signed interval theorem, if
+    $c\in C\setminus\{0\}$ and $a$ admits signed bounds relative to $c$, then
+    \begin{align}
+        \omega_c(Ta)&\le k(\Delta(T))\,\omega_c(a).
+    \end{align}
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:hopf_order_scales_extremal,thm:birkhoff_signed_order_interval_width}
+    Use $q_c(a)$ and $p_c(a)$ as input endpoints in the signed interval
+    estimate. The optimal output width is at most the produced width.
 \end{proof}
