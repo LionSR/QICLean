@@ -15,8 +15,6 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
 This file states two basic consequences of positivity used in Wolf's discussion
 of Schwarz inequalities:
 
-* `IsPositiveMap.map_le_map`: positivity implies monotonicity for the matrix
-  Loewner order;
 * `IsPositiveMap.map_mul_eq_zero_of_map_projection_eq_zero`: a positive map that
   annihilates an orthogonal projection also annihilates both products with that projection;
 * `IsPositiveMap.image_bounded`: if `T(1) ≤ 1` and `0 ∈ [a,b]`, then order bounds
@@ -34,16 +32,6 @@ open Matrix
 variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
-
-/-- A positive map is monotone for the matrix Loewner order. -/
-theorem IsPositiveMap.map_le_map
-    {m n : Type*} [Finite m] [Finite n]
-    {T : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ} {A B : Matrix n n ℂ}
-    (hT : IsPositiveMap T) (hAB : A ≤ B) : T A ≤ T B := by
-  classical
-  let := Fintype.ofFinite m
-  let := Fintype.ofFinite n
-  exact hT.toPositiveLinearMap.monotone hAB
 
 /-- Positive maps preserve adjoints. -/
 theorem IsPositiveMap.map_conjTranspose

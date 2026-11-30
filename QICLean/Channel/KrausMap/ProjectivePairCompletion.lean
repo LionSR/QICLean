@@ -83,10 +83,9 @@ theorem projectivePairNormalize_order_iff {A B : Mat}
       (projectivePairNormalize hA B ≤ r • (1 : Mat) ↔ B ≤ r • A) := by
   let F := projectivePairNormalize hA
   let G := singleKrausMap (hA.isHermitian.cfc Real.sqrt)
-  have hF : Monotone F := fun _ _ h =>
-    (projectivePairNormalize_isKrausCP hA).isPositiveMap.toPositiveLinearMap.monotone h
+  have hF : IsPositiveMap F := (projectivePairNormalize_isKrausCP hA).isPositiveMap
   have hGcp : IsKrausCP G := singleKrausMap_isKrausCP _
-  have hG : Monotone G := fun _ _ h => hGcp.isPositiveMap.toPositiveLinearMap.monotone h
+  have hG : IsPositiveMap G := hGcp.isPositiveMap
   have hFA : F A = 1 := projectivePairNormalize_apply_reference hA htA
   have hG1 : G 1 = A := singleKrausMap_cfc_sqrt_apply_one hA
   have hGFB : G (F B) = B := singleKrausMap_cfc_sqrt_projectivePairNormalize hA hB hk
@@ -94,14 +93,14 @@ theorem projectivePairNormalize_order_iff {A B : Mat}
   constructor
   · constructor
     · intro h
-      simpa only [LinearMap.map_smul_of_tower, hG1, hGFB] using hG h
+      simpa only [LinearMap.map_smul_of_tower, hG1, hGFB] using hG.map_le_map h
     · intro h
-      simpa only [LinearMap.map_smul_of_tower, hFA] using hF h
+      simpa only [LinearMap.map_smul_of_tower, hFA] using hF.map_le_map h
   · constructor
     · intro h
-      simpa only [LinearMap.map_smul_of_tower, hG1, hGFB] using hG h
+      simpa only [LinearMap.map_smul_of_tower, hG1, hGFB] using hG.map_le_map h
     · intro h
-      simpa only [LinearMap.map_smul_of_tower, hFA] using hF h
+      simpa only [LinearMap.map_smul_of_tower, hFA] using hF.map_le_map h
 
 /-- With equal supports the completion is positive definite, and its
 condition number is the product of the two support-normalized norms. -/

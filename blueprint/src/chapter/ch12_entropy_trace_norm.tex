@@ -1831,12 +1831,16 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{lem:support_inverse_square_root_sandwich,thm:support_inverse_square_root_tensor_product,
         thm:support_projection_absorption_kernel_inclusion,lem:projective_pair_normalization_cp,
-        def:positive_map_is_positive_linear_map}
+        thm:positive_map_monotone}
     The identity $K_AAK_A=P_A$ gives $F_A(A)=I$.
     For recovery, $A^{1/2}K_A=P_A$ and
     $A^{1/2}(I-P_A)=0$, so $G_A(E)=P_ABP_A=B$.
-    Apply $F_A$ to the original comparisons and $G_A$ to the normalized
-    comparisons; positivity applied to each difference preserves order.
+    For the lower comparison, positivity gives
+    \begin{align}
+        B-rA\ge0 &\Longrightarrow F_A(B-rA)=E-rI\ge0,\\
+        E-rI\ge0 &\Longrightarrow G_A(E-rI)=B-rA\ge0.
+    \end{align}
+    Apply the same two maps to $rA-B$ and $rI-E$ for the upper comparison.
 \end{proof}
 
 \begin{lemma}[Condition number after support normalization]
@@ -1888,8 +1892,13 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:matrix_extended_projective_distance_support,lem:projective_pair_condition_number}
-    Substitute the condition number of the completed pair into the
-    support formula for the distance.
+    On equal supports,
+    \begin{align}
+        \overline D_C(A,B)
+         &=\log\!\left(\lVert K_ABK_A\rVert_\infty\lVert K_BAK_B\rVert_\infty\right)
+          =\log\kappa(F_A(B)).
+    \end{align}
+    For unequal supports the extended distance is infinite.
 \end{proof}
 
 \begin{theorem}[Completely positive interpolation of two states]
@@ -1908,7 +1917,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{lem:projective_pair_distance_condition_number,lem:projective_pair_condition_number,
         lem:projective_pair_order_recovery,thm:cp_unital_interpolation_condition_number,
-        lem:is_kraus_cp_comp,thm:psd_upper_scale_iff}
+        lem:is_kraus_cp_comp,thm:psd_upper_scale_iff,thm:positive_map_monotone}
     Write $E=F_A(B)$ and $E'=F_{A'}(B')$. If the distance inequality
     holds, the target distance is finite, hence $\ker A'=\ker B'$.
     The two distances are $\log\kappa(E)$ and $\log\kappa(E')$.
@@ -1917,9 +1926,15 @@ Theorem~\ref{thm:trace_norm_abs}.
     \begin{align}
         T=G_{A'}\circ U\circ F_A,\qquad T(A)=A',\qquad T(B)=\lambda B'.
     \end{align}
-    Conversely, a map $T$ with the stated action transports the two
-    positive scale bounds from $A,B$ to $aA',bB'$, so their target
-    supports agree. The positive unital map $a^{-1}F_{A'}\circ T\circ G_A$
+    Conversely, if $T$ has the stated action, then
+    \begin{align}
+        B\le rA
+         &\Longrightarrow T(B)\le rT(A)
+          \Longrightarrow bB'\le raA'
+          \Longrightarrow \ker A'\subseteq\ker B'.
+    \end{align}
+    The reverse scale bound gives $\ker B'\subseteq\ker A'$.
+    The positive unital map $a^{-1}F_{A'}\circ T\circ G_A$
     sends $E$ to $(b/a)E'$. Its condition-number inequality implies
     the required distance inequality.
 \end{proof}
