@@ -1470,6 +1470,112 @@ Theorem~\ref{thm:trace_norm_abs}.
     The left side is fixed, and $\log(M_n/m_n)\to\log(M/m)=D_C(x,y)$.
 \end{proof}
 
+\begin{definition}[Extended projective distance]
+    \label{def:extended_projective_distance}
+    \lean{ProperCone.projectiveEDist, ProperCone.projectiveEDist_zero_zero}
+    \leanok
+    \uses{def:finite_projective_distance}
+    For two nonzero vectors, the extended distance is $D_C(x,y)$ when
+    both lower ratios are strictly positive and $+\infty$ otherwise.
+    Two zero vectors have distance zero; a mixed pair has distance $+\infty$.
+    The zero-pair value is a convention, not a projective ray.
+\end{definition}
+
+\begin{theorem}[Finite branch of the extended projective distance]
+    \label{thm:extended_projective_distance_finite}
+    \lean{ProperCone.projectiveEDist_ne_top_iff, ProperCone.projectiveEDist_eq_ofReal}
+    \leanok
+    \uses{def:extended_projective_distance}
+    For nonzero $x,y$, the extended distance is finite if and only if
+    the two lower ratios are positive. In that case it is the real
+    formula $D_C(x,y)$ embedded in the extended nonnegative reals.
+\end{theorem}
+\begin{proof}\leanok
+    In the finite branch the embedding of a real number into the extended
+    nonnegative reals is never infinite; the other branch is $+\infty$.
+\end{proof}
+
+\begin{definition}[Interior projective diameter and contraction coefficient]
+    \label{def:extended_projective_diameter}
+    \lean{ProperCone.projectiveDiameter, ProperCone.projectiveContractionFactor}
+    \leanok
+    \uses{def:extended_projective_distance}
+    Let $\overline D_C$ denote the extended distance. The diameter and
+    coefficient are
+    \begin{align}
+        \Delta(T)&=\sup_{x,y\in\operatorname{int}C}\overline D_K(Tx,Ty),\\
+        k(\Delta)&=
+        \begin{cases}
+            \tanh(\Delta/4), & \Delta<+\infty,\\
+            1, & \Delta=+\infty.
+        \end{cases}
+    \end{align}
+    This is the diameter in \cite[Equation~(8.88)]{Wolf2012Quantum};
+    the second branch uses $\tanh(+\infty)=1$.
+\end{definition}
+
+\begin{theorem}[Diameter and coefficient of the zero map]
+    \label{thm:zero_projective_diameter}
+    \lean{ProperCone.projectiveDiameter_zero_and_factor_zero}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    The zero map has diameter zero, and $k(0)=0$.
+\end{theorem}
+\begin{proof}\leanok
+    Every image pair is $(0,0)$ and has distance zero. Thus the supremum
+    is zero, and $\tanh(0/4)=0$.
+\end{proof}
+
+\begin{theorem}[Positive maps do not increase the extended projective distance]
+    \label{thm:extended_projective_distance_nonexpansive}
+    \lean{ProperCone.projectiveEDist_map_le_of_images_ne_zero}
+    \leanok
+    \uses{def:extended_projective_distance}
+    Let $C,K$ be closed salient cones and $T$ positive from $C$ to $K$.
+    If $x,y\in C$ and $Tx,Ty$ are nonzero, then
+    $\overline D_K(Tx,Ty)\le\overline D_C(x,y)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,thm:extended_projective_distance_finite}
+    The claim is immediate if the input distance is infinite. Otherwise
+    each attained input lower scale remains admissible after applying $T$:
+    \begin{align}
+        x-\inf(x/y)y\in C
+        \quad\Longrightarrow\quad
+        Tx-\inf(x/y)Ty\in K.
+    \end{align}
+    Both ratios increase, so the negative logarithm of their product decreases.
+\end{proof}
+
+\begin{theorem}[Birkhoff contraction at finite or infinite diameter]
+    \label{thm:birkhoff_extended_interior_diameter}
+    \lean{ProperCone.projectiveEDist_map_le_diameter_factor}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $T$ be a positive linear map from a closed salient cone $C$ to a
+    closed salient cone $K$. For $x,y\in\operatorname{int}C$,
+    \begin{align}
+        \overline D_K(Tx,Ty)\le k(\Delta(T))\,\overline D_C(x,y).
+    \end{align}
+    This is the pointwise form of \cite[Equation~(8.89)]{Wolf2012Quantum}
+    with the explicit zero-pair convention.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero,thm:extended_projective_distance_finite,
+        thm:extended_projective_distance_nonexpansive,
+        thm:birkhoff_finite_interior_diameter,lem:salient_cone_ratios}
+    If $T=0$, the left side is zero. Otherwise interior images are
+    nonzero. Infinite diameter is the nonexpansive case $k=1$.
+    At finite diameter, each output distance is at most $\Delta(T)$,
+    so each output pair has two positive ratios and
+    \begin{align}
+        D_K(Tx,Ty)\le\Delta(T).
+    \end{align}
+    The input ratios are also positive by interiority; the finite
+    contraction theorem gives the bound on both real distances before
+    embedding them into the extended nonnegative reals.
+\end{proof}
+
 \begin{definition}[Expanding diagonal map on the quadrant]
     \label{def:expanding_quadrant_map}
     \lean{ProjectiveDiameterCounterexample.quadrant,
