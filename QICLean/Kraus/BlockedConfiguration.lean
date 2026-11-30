@@ -3,32 +3,26 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Blocking
-
+import Mathlib.Data.List.OfFn
 import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Configurations of a blocked chain
 
-Blocking `L` consecutive sites of a chain of `N * L` sites with local dimension `d` gives a
-chain of `N` sites whose local labels are the numbered words of length `L`
-(`Kraus.decodeBlockEquiv`). A configuration of the blocked chain is the same as a
-configuration of the original chain: the blocked site `i` carries the word read on the original
-sites `i * L, …, i * L + L - 1`.
+Blocking $L$ consecutive sites of a chain of $N L$ sites over an alphabet $\iota$ gives a chain of
+$N$ sites whose local labels are words of length $L$ over $\iota$. A configuration of the blocked
+chain is the same as a configuration of the original chain: the blocked site $i$ carries the word
+read on the original sites $i L, \ldots, i L + L - 1$.
 
 ## Main definitions
 
-* `Kraus.blockConfigEquiv` identifies the configurations of `N` blocks of length `L` over an
-  alphabet `ι` with the configurations of `N * L` sites.
-* `Kraus.blockedConfigEquiv` is its composite with `Kraus.decodeBlockEquiv` on the numbered
-  alphabet `Fin (blockPhysDim d L)`.
+* `Kraus.blockConfigEquiv` identifies the configurations of $N$ blocks of length $L$ over an
+  alphabet $\iota$ with the configurations of $N L$ sites.
 
 ## Main results
 
 * `Kraus.blockConfigEquiv_apply`, `Kraus.ofFn_blockConfigEquiv`: an original site is read
   through the block containing it, and a configuration of blocks reads as their concatenation.
-* `Kraus.blockedConfigEquiv_eq` unfolds the numbered form; `Kraus.blockedConfigEquiv_apply`
-  and `Kraus.ofFn_blockedConfigEquiv` follow from the generic statements.
 
 ## References
 
@@ -82,35 +76,6 @@ theorem ofFn_blockConfigEquiv {ι : Type*} (N L : ℕ) (σ : Fin N → Fin L →
     change (i : ℕ) * L + (j : ℕ) = (j : ℕ) + L * (i : ℕ)
     rw [Nat.mul_comm L (i : ℕ), Nat.add_comm]
   simp only [hsymm]
-  rfl
-
-/-- Blocked configurations on the numbered alphabet `Fin (blockPhysDim d L)`: the composite of
-`decodeBlockEquiv` on every block with `blockConfigEquiv`. -/
-noncomputable def blockedConfigEquiv (d N L : ℕ) :
-    (Fin N → Fin (blockPhysDim d L)) ≃ (Fin (N * L) → Fin d) :=
-  (Equiv.arrowCongr (Equiv.refl (Fin N)) (decodeBlockEquiv d L)).trans
-    (blockConfigEquiv (Fin d) N L)
-
-/-- `blockedConfigEquiv` decodes every block and applies `blockConfigEquiv`. -/
-theorem blockedConfigEquiv_eq (d N L : ℕ) (σ : Fin N → Fin (blockPhysDim d L)) :
-    blockedConfigEquiv d N L σ = blockConfigEquiv (Fin d) N L fun i => decodeBlock d L (σ i) :=
-  rfl
-
-/-- The original site `k` is read from the blocked site `k / L`, at position `k % L` of its
-word (through `finProdFinEquiv`). -/
-theorem blockedConfigEquiv_apply (d N L : ℕ) (σ : Fin N → Fin (blockPhysDim d L))
-    (k : Fin (N * L)) :
-    blockedConfigEquiv d N L σ k =
-      decodeBlock d L (σ (finProdFinEquiv.symm k).1) (finProdFinEquiv.symm k).2 := by
-  rw [blockedConfigEquiv_eq, blockConfigEquiv_apply]
-
-/-- Reading a blocked configuration through `blockedConfigEquiv` gives the flattened blocked
-word. This is the word-level identification used in the blocking step of arXiv:1606.00608,
-lines 318–344. -/
-theorem ofFn_blockedConfigEquiv (d N L : ℕ) (σ : Fin N → Fin (blockPhysDim d L)) :
-    List.ofFn (blockedConfigEquiv d N L σ) = flattenBlockedWord d L (List.ofFn σ) := by
-  rw [blockedConfigEquiv_eq, ofFn_blockConfigEquiv, flattenBlockedWord, List.flatMap_def,
-    List.map_ofFn, List.map_ofFn]
   rfl
 
 end Kraus

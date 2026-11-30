@@ -10,8 +10,7 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
 
 \begin{definition}[Ordered rectangular interval]
     \label{def:rectangular_channel_interval}
-    \lean{Matrix.channelInterval,Kraus.rectangularEval,Kraus.rectangularTransfer,
-        Kraus.Chain.eval,Kraus.Chain.transfer}
+    \lean{Matrix.channelInterval,Kraus.Chain.eval,Kraus.Chain.transfer}
     \leanok
     For $a\le b$, set $F_{a:b}=E_a\circ\cdots\circ E_{b-1}$,
     with $F_{a:a}=\Id_{\MN{D_a}}$.
@@ -28,8 +27,6 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
         Matrix.channelInterval_single,Matrix.channelInterval_succ_left,
         Matrix.channelInterval_comp,Matrix.channelInterval_shift,
         Matrix.channelInterval_isKrausCP,Matrix.channelInterval_isKrausCPTP,
-        Kraus.rectangularTransfer_apply,Kraus.rectangularTransfer_eq_channelInterval,
-        Kraus.rectangularEval_eq_chain_eval,Kraus.rectangularTransfer_eq_chain_transfer,
         Kraus.Chain.eval_zero,Kraus.Chain.eval_succ,Kraus.Chain.eval_succ',
         Kraus.Chain.eval_add,Kraus.Chain.eval_append,
         Kraus.Chain.eval_const_eq_evalWord,Kraus.Chain.eval_congr,
