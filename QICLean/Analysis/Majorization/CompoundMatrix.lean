@@ -342,9 +342,8 @@ private lemma finset_prod_rpow {ι : Type*} (s : Finset ι) (f : ι → ℝ)
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
 
 /-- The `k`-th compound matrix commutes with real powers of positive semidefinite
-matrices: `compoundMatrix k (A ^ p) = (compoundMatrix k A) ^ p` for `0 < p`. -/
-theorem compoundMatrix_rpow (k : ℕ) {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.PosSemidef)
-    {p : ℝ} (_hp : 0 < p) :
+matrices: `compoundMatrix k (A ^ p) = (compoundMatrix k A) ^ p`. -/
+theorem compoundMatrix_rpow (k : ℕ) {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.PosSemidef) (p : ℝ) :
     compoundMatrix k (A ^ p) = (compoundMatrix k A) ^ p := by
   let U : Matrix (Fin d) (Fin d) ℂ := hA.isHermitian.eigenvectorUnitary
   have hUmem : compoundMatrix k U ∈ unitaryGroup (CompoundIndex d k) ℂ :=

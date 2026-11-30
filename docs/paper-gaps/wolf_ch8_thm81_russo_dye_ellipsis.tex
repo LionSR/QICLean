@@ -12,23 +12,24 @@
 \gapnote{clarification}{resolved}
 
 \section{The printed text}
-In Chapter~8 of Ref.~\cite{Wolf2012Quantum} (local transcription
-\path{Notes/WolfNoteTexSource/ch08_distance_measures.tex}, lines~40--42),
-Theorem~8.1 appears only as a placeholder:
+In Chapter~8 of Ref.~\cite{Wolf2012Quantum}
+(\path{Notes/WolfNotePDF/ch08_distance_measures.pdf}, page~131; local
+transcription \path{Notes/WolfNoteTexSource/ch08_distance_measures.tex},
+lines~40--42), Theorem~8.1 appears only as an ellipsis placeholder:
 \begin{quote}
-\textbf{Theorem (Russo--Dye).} $\ldots$
+\textbf{Theorem~8.1 (Russo--Dye).} $\ldots$
 \end{quote}
 No statement or proof is printed in the lecture notes.
 
 \section{Completed finite-dimensional statement}
-For the matrix algebra $M_d(\mathbb{C})$ equipped with the operator norm
-$\|\cdot\|_\infty$, the finite-dimensional Russo--Dye theorem states three
-closely related facts:
+Following Russo and Dye \cite{RussoDye1966}, for the matrix algebra
+$M_d(\mathbb{C})$ equipped with the operator norm $\|\cdot\|_\infty$, the
+finite-dimensional Russo--Dye theorem states three closely related facts:
 \begin{enumerate}
     \item Every contraction $A\in M_d(\mathbb{C})$ ($\|A\|_\infty\le 1$) is
     the midpoint $A=\frac{1}{2}(U_1+U_2)$ of two unitary matrices
     $U_1,U_2\in U(d)$ (obtained from a singular value decomposition
-    $A=U\operatorname{diag}(s_1,\dots,s_d)V$ by setting
+    $A=U\operatorname{diag}(s_0,\ldots,s_{d-1})V$ by setting
     $U_{1,2}=U\operatorname{diag}(e^{\pm i\arccos s_j})V$).
     \item The closed unit ball $\{A\in M_d(\mathbb{C})\mid \|A\|_\infty\le 1\}$
     equals the real convex hull of the unitary group $U(d)$.
@@ -43,7 +44,9 @@ All three statements are proved without extra hypotheses in
 \doclink{QICLean/Analysis/Majorization/SchattenAndRussoDye}
 (\leanid{Matrix.exists_eq_midpoint_unitary_of_l2_opNorm_le_one},
 \leanid{Matrix.convexHull_unitaryGroup_eq_closedBall}, and
-\leanid{Matrix.norm_map_le_of_unitaryGroup}).
+\leanid{Matrix.norm_map_le_of_unitaryGroup}). The positive-map corollary
+$\|T\|_{\infty\to\infty}=\|T(I)\|_\infty$ invoked earlier in Wolf's Chapter~5
+is formalized separately in \doclink{QICLean/Channel/Schwarz/RussoDye}.
 
 \bibliographystyle{plain}
 \bibliography{references}

@@ -54,7 +54,7 @@ lemma IsHermitian.decreasingSort_eigenvalues_cfc_monotone {A : Matrix (Fin d) (F
     hA.decreasingSort_eigenvalues_eq_eigenvalues₀]
   exact hA.eigenvalues₀_cfc_monotone f hf _
 
-lemma IsHermitian.decreasingSort_eigenvalues_add_algebraMap {A : Matrix (Fin d) (Fin d) ℂ}
+private lemma IsHermitian.decreasingSort_eigenvalues_add_algebraMap {A : Matrix (Fin d) (Fin d) ℂ}
     (hA : A.IsHermitian) (r : ℝ) (i : Fin d) :
     TNLean.decreasingSort
         (hA.add ((IsSelfAdjoint.all r).algebraMap
@@ -86,8 +86,8 @@ lemma IsHermitian.decreasingSort_eigenvalues_eq_of_charpoly {A B : Matrix (Fin d
 
 /-- If `M` is Hermitian with characteristic polynomial `∏ i, (X - C (x i))`, its decreasing
 eigenvalues equal `TNLean.decreasingSort x`. -/
-lemma IsHermitian.decreasingSort_eigenvalues_eq_of_charpoly_prod {M : Matrix (Fin d) (Fin d) ℂ}
-    (hM : M.IsHermitian) (x : Fin d → ℝ)
+private lemma IsHermitian.decreasingSort_eigenvalues_eq_of_charpoly_prod
+    {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian) (x : Fin d → ℝ)
     (hcp : M.charpoly = ∏ i : Fin d, (Polynomial.X - Polynomial.C (x i : ℂ))) :
     TNLean.decreasingSort hM.eigenvalues = TNLean.decreasingSort x := by
   have hroots : M.charpoly.roots =
@@ -241,10 +241,11 @@ theorem IsHermitian.re_trace_proj_mul_le_vectorPrefix {H P : Matrix (Fin d) (Fin
     linarith
 
 /-- Attainment in the Ky Fan eigenvalue maximum principle: for every Hermitian `H` and `k ≤ d`,
-there is an orthogonal projection `P` of trace `k` with `Re tr(P * H) = ∑_{i < k} λ_i↓(H)`. -/
+there is an orthogonal projection `P` (`0 ≤ P ≤ 1`, `P * P = P`) of trace `k` with
+`Re tr(P * H) = ∑_{i < k} λ_i↓(H)`. -/
 theorem IsHermitian.exists_proj_re_trace_mul_eq_vectorPrefix {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) {k : ℕ} (hk : k ≤ d) :
-    ∃ P : Matrix (Fin d) (Fin d) ℂ, P.PosSemidef ∧ (1 - P).PosSemidef ∧
+    ∃ P : Matrix (Fin d) (Fin d) ℂ, P.PosSemidef ∧ (1 - P).PosSemidef ∧ P * P = P ∧
       P.trace.re = (k : ℝ) ∧
       (P * H).trace.re = TNLean.vectorPrefix (TNLean.decreasingSort hH.eigenvalues) k := by
   obtain ⟨U, hU, hHU⟩ := hH.exists_unitary_mul_diagonal_decreasingSort
@@ -264,12 +265,19 @@ theorem IsHermitian.exists_proj_re_trace_mul_eq_vectorPrefix {H : Matrix (Fin d)
       split_ifs <;> simp
   have hUU : U * Uᴴ = 1 := by simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hU
   have hU'U : Uᴴ * U = 1 := by simpa [star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hU
+  have hDD : D * D = D := by
+    rw [diagonal_mul_diagonal]; ext i j; by_cases hij : i = j
+    · subst hij; by_cases hik : i.1 < k <;> simp [D, hik]
+    · simp [D, hij]
   refine ⟨P, by simpa [P, conjTranspose_conjTranspose] using hD0.conjTranspose_mul_mul_same Uᴴ,
-    ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_⟩
   · have heq : 1 - P = U * (1 - D) * Uᴴ := by
       rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hUU]
     rw [heq]
     simpa [conjTranspose_conjTranspose] using hD1.conjTranspose_mul_mul_same Uᴴ
+  · calc P * P = U * D * (Uᴴ * U) * D * Uᴴ := by simp only [P, Matrix.mul_assoc]
+      _ = U * (D * D) * Uᴴ := by rw [hU'U, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+      _ = P := by rw [hDD]
   · have htr : P.trace = D.trace := by
       rw [Matrix.trace_mul_cycle, hU'U, Matrix.one_mul]
     rw [htr, Matrix.trace]
@@ -301,7 +309,7 @@ theorem IsHermitian.vectorPrefix_decreasingSort_eigenvalues_add_le
     TNLean.vectorPrefix (TNLean.decreasingSort (hA.add hB).eigenvalues) k ≤
       TNLean.vectorPrefix (TNLean.decreasingSort hA.eigenvalues) k +
         TNLean.vectorPrefix (TNLean.decreasingSort hB.eigenvalues) k := by
-  obtain ⟨P, hP0, hP1, hPtr, hPeq⟩ := (hA.add hB).exists_proj_re_trace_mul_eq_vectorPrefix hk
+  obtain ⟨P, hP0, hP1, _, hPtr, hPeq⟩ := (hA.add hB).exists_proj_re_trace_mul_eq_vectorPrefix hk
   rw [← hPeq, Matrix.mul_add, Matrix.trace_add, Complex.add_re]
   exact add_le_add (hA.re_trace_proj_mul_le_vectorPrefix hP0 hP1 hk hPtr)
     (hB.re_trace_proj_mul_le_vectorPrefix hP0 hP1 hk hPtr)
@@ -576,7 +584,7 @@ theorem IsUnitarilyInvariantNorm.sub_le_diagonal_decreasingSort_sub_increasingSo
 /-- **Lidskii's inequality for a positive semidefinite perturbation:** for Hermitian `H`,
 positive semidefinite `P`, and any subset `I ⊆ Fin d`,
 `∑_{j ∈ I} (λ_j↓(H + P) - λ_j↓(H)) ≤ ∑_{r < |I|} λ_r↓(P)`. -/
-theorem IsHermitian.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix_of_posSemidef
+private theorem IsHermitian.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix_of_posSemidef
     {H P : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian) (hP : P.PosSemidef)
     (I : Finset (Fin d)) :
     ∑ j ∈ I, (TNLean.decreasingSort (hH.add hP.isHermitian).eigenvalues j -

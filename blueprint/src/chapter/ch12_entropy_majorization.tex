@@ -381,8 +381,6 @@ stochastic and doubly substochastic matrices.
     \label{thm:doubly_stochastic_positive_maps}
     \lean{IsPositiveMap.tracePreserving_and_unital_tfae}
     \leanok
-    \uses{thm:concave_trace_positive_map, thm:density_matrix_majorization,
-        thm:entropy_increasing_maps}
     Let $T\colon M_d(\mathbb C)\to M_d(\mathbb C)$ be a positive linear map.
     The following are equivalent:
     \begin{enumerate}
@@ -393,12 +391,11 @@ stochastic and doubly substochastic matrices.
         for every density matrix $\rho\in M_d(\mathbb C)$ and every convex
         function $f\colon\R\to\R$.
     \end{enumerate}
-    Wolf \cite[Theorem~8.8]{Wolf2012Quantum} writes
-    $T\colon M_d(\mathbb C)\to M_{d'}(\mathbb C)$, whereas all three
-    conditions force $d=d'$; the equal-dimension correction is recorded
-    in~\cite{gap:wolf_ch8_thm88_equal_dimensions}.
+    This is \cite[Theorem~8.8]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
+    \uses{thm:concave_trace_positive_map, thm:density_matrix_majorization,
+        thm:entropy_increasing_maps}
     The equivalence of~(2) and~(3) follows from
     Theorem~\ref{thm:density_matrix_majorization}.
     Applying Theorem~\ref{thm:concave_trace_positive_map} to the concave

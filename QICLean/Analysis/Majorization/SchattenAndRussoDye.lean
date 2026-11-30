@@ -16,9 +16,10 @@ This module completes the remaining Section 8.1 results of Wolf Chapter 8:
 * **Wolf Theorem 8.1 (Russo--Dye):** every contraction `A ∈ M_d(ℂ)` (`‖A‖ ≤ 1`) is the midpoint of
   two unitary matrices; hence the closed unit ball of `M_d(ℂ)` equals the real convex hull of
   `unitaryGroup (Fin d) ℂ`, and every linear map attains its operator norm on unitaries.
-  **Source completion (ellipsis):** Wolf's local TeX source prints `\ldots` inside the statement of
-  the Russo--Dye theorem; we formalize the standard finite-dimensional Russo--Dye theorem on
-  `M_d(ℂ)`. Documented in `docs/paper-gaps/wolf_ch8_thm81_russo_dye_ellipsis.tex`.
+  **Source completion (ellipsis):** Wolf's lecture notes (`Wolf2012Quantum`, p. 131) print an
+  ellipsis placeholder inside the statement of the Russo--Dye theorem; we formalize the standard
+  finite-dimensional Russo--Dye theorem on `M_d(ℂ)`. Documented in
+  `docs/paper-gaps/wolf_ch8_thm81_russo_dye_ellipsis.tex`.
 * **Wolf Equations (8.1) and (8.7) (Schatten norm comparisons):** monotonicity
   `‖A‖_∞ ≤ ‖A‖_{p'} ≤ ‖A‖_p ≤ ‖A‖_1` for `1 ≤ p ≤ p'`, strict inequality
   `‖A‖_{p'} < ‖A‖_p ↔ 2 ≤ A.rank` for `1 ≤ p < p'`, and dimension comparison
@@ -126,7 +127,7 @@ theorem convexHull_unitaryGroup_eq_closedBall :
     rwa [← heq]
 
 /-- **Wolf Theorem 8.1 (Russo--Dye), operator norm bound:** a complex-linear map `Φ` on `M_d(ℂ)`
-satisfies `‖Φ A‖ ≤ ‖A‖ * M` whenever `‖Φ U‖ ≤ M` for every unitary `U`. -/
+satisfies `‖Φ A‖ ≤ M * ‖A‖` whenever `‖Φ U‖ ≤ M` for every unitary `U`. -/
 theorem norm_map_le_of_unitaryGroup {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℂ E]
     (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] E) {M : ℝ}
     (hM : ∀ U ∈ unitaryGroup (Fin d) ℂ, ‖Φ U‖ ≤ M) (A : Matrix (Fin d) (Fin d) ℂ) :

@@ -22,11 +22,6 @@ Corollary 8.1 (Entropy increasing maps, Eq. (8.22)).
 * `IsPositiveMap.tracePreserving_and_unital_tfae`: Wolf Theorem 8.8, equivalence of trace
   preservation plus unitality, density-matrix majorization `ρ ≻ T(ρ)`, and convex trace decrease
   `tr f(T(ρ)) ≤ tr f(ρ)` on `M_d(ℂ)`.
-
-**Corrected (equal dimensions):** Wolf Theorem 8.8 writes a rectangular positive map
-`T : M_d(ℂ) → M_{d'}(ℂ)` while using same-dimensional majorization `ρ ≻ T(ρ)` and simultaneous
-unitality plus trace preservation, which forces `d = d'`. We formalize the same-dimensional
-statement on `M_d(ℂ) → M_d(ℂ)`. Documented in `docs/paper-gaps/wolf_ch8_thm88_equal_dimensions.tex`.
 -/
 
 open scoped BigOperators ComplexOrder MatrixOrder
@@ -335,11 +330,7 @@ endomorphism `T : M_d(ℂ) → M_d(ℂ)`, the following are equivalent:
 1. `T` is trace preserving and unital;
 2. `ρ ≻ T(ρ)` for every density operator `ρ ∈ M_d(ℂ)`;
 3. `Re tr(f(T(ρ))) ≤ Re tr(f(ρ))` for every density operator `ρ ∈ M_d(ℂ)` and globally convex
-   `f : ℝ → ℝ`.
-
-**Corrected (equal dimensions):** Wolf Theorem 8.8 states `T : M_d(ℂ) → M_{d'}(ℂ)` while using
-same-dimensional majorization and simultaneous trace preservation plus unitality, which forces
-`d = d'`. Documented in `docs/paper-gaps/wolf_ch8_thm88_equal_dimensions.tex`. -/
+   `f : ℝ → ℝ`. -/
 theorem IsPositiveMap.tracePreserving_and_unital_tfae {d : ℕ}
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ} (hT : IsPositiveMap T) :
     List.TFAE

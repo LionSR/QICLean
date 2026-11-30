@@ -647,12 +647,12 @@ private lemma l2_opNorm_compoundMatrix_rpow_conj_le {A B : Matrix (Fin d) (Fin d
     rw [h1, show (fun x : ℝ ↦ x) = id from rfl, cfc_id ℝ M hM.isHermitian.isSelfAdjoint]
   have hstep := l2_opNorm_conj_rpow_le (compoundMatrix_posSemidef k hAp)
     (compoundMatrix_posSemidef k hBp) hq0 hq1
-  rw [← compoundMatrix_rpow k hAp hq0, ← compoundMatrix_rpow k hBp hq0,
+  rw [← compoundMatrix_rpow k hAp p⁻¹, ← compoundMatrix_rpow k hBp p⁻¹,
     hrpow_inv A hA, hrpow_inv B hB, ← compoundMatrix_mul, ← compoundMatrix_mul,
-    ← compoundMatrix_mul, ← compoundMatrix_mul, ← compoundMatrix_rpow k hBpApBp hq0,
-    compoundMatrix_rpow k hBpApBp hq0,
+    ← compoundMatrix_mul, ← compoundMatrix_mul, ← compoundMatrix_rpow k hBpApBp p⁻¹,
+    compoundMatrix_rpow k hBpApBp p⁻¹,
     posSemidef_l2_opNorm_rpow (compoundMatrix_posSemidef k hBpApBp) hq0] at hstep
-  rw [compoundMatrix_rpow k hBAB hp0,
+  rw [compoundMatrix_rpow k hBAB p,
     posSemidef_l2_opNorm_rpow (compoundMatrix_posSemidef k hBAB) hp0]
   calc ‖compoundMatrix k (B * A * B)‖ ^ p
       ≤ (‖compoundMatrix k (B ^ p * A ^ p * B ^ p)‖ ^ p⁻¹) ^ p :=
@@ -670,8 +670,8 @@ theorem IsUnitarilyInvariantNorm.conj_rpow_le_rpow_conj
   have hBAB : (B * A * B).PosSemidef := by
     simpa [hB.isHermitian.eq] using hA.conjTranspose_mul_mul_same B
   refine hN.le_of_l2_opNorm_compoundMatrix_le fun k _ ↦ ?_
-  rw [compoundMatrix_mul, compoundMatrix_mul, compoundMatrix_rpow k hB hp0,
-    compoundMatrix_rpow k hA hp0, compoundMatrix_rpow k hBAB hp0,
+  rw [compoundMatrix_mul, compoundMatrix_mul, compoundMatrix_rpow k hB p,
+    compoundMatrix_rpow k hA p, compoundMatrix_rpow k hBAB p,
     compoundMatrix_mul, compoundMatrix_mul]
   exact l2_opNorm_conj_rpow_le (compoundMatrix_posSemidef k hA)
     (compoundMatrix_posSemidef k hB) hp0 hp1
@@ -783,8 +783,8 @@ theorem IsUnitarilyInvariantNorm.mul_rpow_le_rpow_abs_mul
   obtain ⟨hL, hR⟩ := l2_opNorm_compoundMatrix_abs_rpow_sq hA hB hp0 k
   have hsq : ‖compoundMatrix k (B ^ p * A ^ p)‖ ^ 2 ≤
       ‖compoundMatrix k (CFC.abs (B * A) ^ p)‖ ^ 2 := by
-    rw [hL, hR, compoundMatrix_mul, compoundMatrix_mul, compoundMatrix_rpow k hA hp0,
-      compoundMatrix_rpow k hB2 hp0, compoundMatrix_rpow k hABA hp0,
+    rw [hL, hR, compoundMatrix_mul, compoundMatrix_mul, compoundMatrix_rpow k hA p,
+      compoundMatrix_rpow k hB2 p, compoundMatrix_rpow k hABA p,
       compoundMatrix_mul, compoundMatrix_mul]
     exact l2_opNorm_conj_rpow_le (compoundMatrix_posSemidef k hB2)
       (compoundMatrix_posSemidef k hA) hp0 hp1

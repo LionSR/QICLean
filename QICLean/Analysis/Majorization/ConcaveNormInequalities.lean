@@ -477,7 +477,7 @@ private lemma vectorPrefix_sum_smul_le {m : ℕ} (c : Fin m → ℝ) (hc : ∀ r
           (isHermitian_sum Finset.univ (fun r ↦ c r • X r) fun r _ ↦
             (hX r).smul (IsSelfAdjoint.all (c r))).eigenvalues) k ≤
       ∑ r : Fin m, c r * TNLean.vectorPrefix (TNLean.decreasingSort (hX r).eigenvalues) k := by
-  obtain ⟨P, hP0, hP1, hPtr, hPeq⟩ :=
+  obtain ⟨P, hP0, hP1, _, hPtr, hPeq⟩ :=
     (isHermitian_sum Finset.univ (fun r ↦ c r • X r) fun r _ ↦
       (hX r).smul (IsSelfAdjoint.all (c r))).exists_proj_re_trace_mul_eq_vectorPrefix hk
   rw [← hPeq, Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum]
@@ -675,7 +675,7 @@ theorem IsUnitarilyInvariantNorm.cfc_add_le_cfc_add_cfc_of_concaveOn
   refine hN.le_of_kyFanNorm_le fun k _ hk ↦ ?_
   rw [kyFanNorm, kyFanNorm, (hfA_psd.add hfB_psd).decreasingSort_singularValues_eq_eigenvalues,
     hfAB_psd.decreasingSort_singularValues_eq_eigenvalues]
-  obtain ⟨P, hP0, hP1, hPtr, hPeq⟩ :=
+  obtain ⟨P, hP0, hP1, _, hPtr, hPeq⟩ :=
     (hA.add hB).isHermitian.exists_proj_re_trace_mul_eq_vectorPrefix hk
   have htop : (P * (cfc f A + cfc f B)).trace.re ≤
       TNLean.vectorPrefix
