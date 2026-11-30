@@ -1313,10 +1313,177 @@ Theorem~\ref{thm:trace_norm_abs}.
     \begin{align}
         (b-ra)+r(a-mb)=(1-rm)b\in C.
     \end{align}
-    If $rm>1$, scaling this vector would put $-b$ in $C$.
+    If $rm>1$, the positive scale $(rm-1)^{-1}$ gives
+    \begin{align}
+        (rm-1)^{-1}(1-rm)b=-b\in C,
+    \end{align}
+    contradicting salience.
     Finally, when $r>0$, one has $r^{-1}b-a=r^{-1}(b-ra)\in C$,
     and each feasible $tb-a\in C$ with $t>0$ gives
     $b-t^{-1}a\in C$, hence $t^{-1}\le r$.
+\end{proof}
+
+\begin{definition}[Dual ratios and the extended upper order scale]
+    \label{def:dual_order_ratios}
+    \lean{ProperCone.positiveDualRatios,ProperCone.upperRatio}
+    \leanok
+    For a closed cone $C$ and $a,b\in C$, let $R(a,b)$ be the set of
+    ratios $f(a)/f(b)$ of continuous real linear functionals $f\ge0$ on
+    $C$ with $f(b)>0$. The extended upper order scale is
+    \begin{align}
+        M(a,b)&=\inf\{t\ge0:tb-a\in C\}.
+    \end{align}
+    In the extended nonnegative reals the infimum of the empty set is
+    $+\infty$.
+\end{definition}
+
+\begin{lemma}[Order comparison by dual ratios]
+    \label{lem:dual_order_ratio_comparison}
+    \lean{ProperCone.exists_positive_functional_of_salient,
+        ProperCone.sub_smul_mem_iff_le_positiveDualRatios,
+        ProperCone.smul_sub_mem_iff_positiveDualRatios_le}
+    \leanok
+    \uses{def:dual_order_ratios}
+    Suppose $C$ is closed and salient, and $a,b\in C$ with $b\ne0$.
+    There is a nonnegative functional on $C$ with $f(b)>0$.
+    For $s\ge0$ the dual ratios characterize both comparisons:
+    \begin{align}
+        a-sb\in C &\quad\Longleftrightarrow\quad s\le r\text{ for all }r\in R(a,b),\\
+        sb-a\in C &\quad\Longleftrightarrow\quad r\le s\text{ for all }r\in R(a,b).
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    By salience, $-b$ is outside the cone, so separating $-b$ gives a
+    positive functional $g$ with $g(b)>0$. Applying a nonnegative
+    functional to an admissible residual gives the corresponding ratio
+    inequality. In the converse directions, separate the residual from
+    the cone. A separator of $a-sb$ has strictly positive value on $b$.
+    A separator $f$ of $sb-a$ might vanish on $b$; then $f(a)>0$ and
+    \begin{align}
+        t&=\frac{sg(b)+1}{f(a)},&
+        (g+tf)(b)&=g(b)>0,&
+        (g+tf)(a)&=g(a)+sg(b)+1>sg(b).
+    \end{align}
+    The ratio of $g+tf$ therefore violates the proposed upper bound.
+\end{proof}
+
+\begin{theorem}[Dual variational formulas for the projective scales]
+    \label{thm:dual_variational_projective_scales}
+    \lean{ProperCone.lowerRatio_eq_sInf_positiveDualRatios,
+        ProperCone.upperRatio_eq_sSup_positiveDualRatios,ProperCone.upperRatio_eq_inv_lowerRatio}
+    \leanok
+    \uses{def:lower_cone_ratio,def:dual_order_ratios}
+    If $C$ is closed and salient and $a,b\in C\setminus\{0\}$, then
+    \begin{align}
+        \inf(a/b)&=\inf R(a,b),&
+        M(a,b)&=\sup R(a,b)=\inf(b/a)^{-1},
+    \end{align}
+    with the inverse of zero interpreted as $+\infty$. These are
+    \cite[Equations~(8.59)--(8.61)]{Wolf2012Quantum}, with strictly
+    positive denominators and the unbounded branch made explicit.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:dual_order_ratio_comparison,lem:salient_cone_ratios}
+    The attained lower scale is the greatest lower bound of the dual
+    ratios. Each finite upper scale bounds all ratios. Conversely, if
+    their supremum is finite, it is itself an admissible upper scale.
+    A finite upper scale $t$ is strictly positive by salience and
+    $a\ne0$, and $tb-a\in C$ holds exactly when $b-t^{-1}a\in C$.
+    The attained reverse lower scale is therefore the reciprocal of the
+    least upper scale, or zero when no finite upper scale exists.
+\end{proof}
+
+\begin{lemma}[A dual functional strictly positive away from zero]
+    \label{lem:strict_dual_functional_compact_cone}
+    \lean{ProperCone.exists_strictlyPositive_functional_of_compact,
+        ProperCone.exists_strictlyPositive_functional}
+    \leanok
+    A closed salient cone with compact unit section admits a continuous
+    linear functional $h$ with $h(z)>0$ for every nonzero $z\in C$.
+    The unit section is compact in finite dimensions.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dual_order_ratio_comparison}
+    Every point of the unit section has a nonnegative dual functional
+    strictly positive at that point. Their positivity sets form an
+    open cover. Take the functionals $f_1,\dots,f_N$ of a finite subcover
+    and define $h=\sum_{i=1}^N f_i$. On the section at least one summand
+    is positive and none is negative. For $z\in C\setminus\{0\}$,
+    \begin{align}
+        h(z)&=\lVert z\rVert h(z/\lVert z\rVert)>0.
+    \end{align}
+\end{proof}
+
+\begin{lemma}[Two-term interpolation for nested order intervals]
+    \label{lem:strict_rank_two_cone_interpolation}
+    \lean{ProperCone.exists_strictlyPositive_map_pair_of_nested_scales}
+    \leanok
+    \uses{def:lower_cone_ratio,def:dual_order_ratios,lem:strict_dual_functional_compact_cone}
+    Let $C,K$ be closed cones with $C$ salient and admitting a continuous
+    functional strictly positive on $C\setminus\{0\}$. Let $x,y$ be
+    nonzero in $C$, and let $v\in\operatorname{int}K$. Suppose
+    $u-av,bv-u\in K$ with $\inf(x/y)<a\le b<M(x,y)$ and $M(x,y)$ finite.
+    There is a continuous linear map of rank at most two sending $x$ to
+    $u$, $y$ to $v$, and every nonzero point of $C$ into $\operatorname{int}K$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios}
+    Separate $x-ay$ and $by-x$ from $C$. Add a sufficiently small
+    positive multiple of the strictly positive functional to each
+    separator. The resulting functionals $f,g$ are strictly positive on
+    nonzero cone vectors and still negative on the respective
+    residuals. Thus $r=f(x)/f(y)<a\le b<s=g(x)/g(y)$. Define
+    \begin{align}
+        T(z)&=\frac{f(z)}{(s-r)f(y)}(sv-u)
+             +\frac{g(z)}{(s-r)g(y)}(u-rv).
+    \end{align}
+    Each output direction is the sum of a target residual and a
+    positive multiple of $v$, so both lie in the interior. Substitution
+    gives $T(x)=u$ and $T(y)=v$.
+\end{proof}
+
+\begin{theorem}[Interpolation of a strictly shorter projective pair]
+    \label{thm:strict_shorter_projective_pair}
+    \lean{ProperCone.exists_strictlyPositive_map_pair_of_lowerRatio_mul_lt}
+    \leanok
+    \uses{def:lower_cone_ratio}
+    Let the domain and target cones $C$ and $K$ be closed and salient,
+    with $C$ finite-dimensional. Consider nonzero vectors $x,y\in C$
+    with $n=\inf(y/x)>0$ and nonzero $u,v\in\operatorname{int}K$. Write
+    $m=\inf(x/y)$, $\ell=\inf(u/v)$, and $k=\inf(v/u)$.
+    If $mn<\ell k$, a strictly positive continuous linear map sends
+    $x$ to a positive multiple of $u$ and $y$ to $v$.
+    For interior pairs the hypothesis says that $(u,v)$ has strictly
+    smaller Hilbert distance than $(x,y)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,lem:strict_dual_functional_compact_cone,
+        lem:strict_rank_two_cone_interpolation}
+    The target scales $\ell,k$ are positive. Since $mn<\ell k$, take
+    $c=(m/\ell+k/n)/2>0$. This gives
+    \begin{align}
+        m &< c\ell \le c/k < 1/n,\\
+        cu-c\ell v &= c(u-\ell v)\in K,&
+        (c/k)v-cu &= c(v/k-u)\in K.
+    \end{align}
+    Apply the nested-interval lemma using the strictly positive
+    functional from compactness. This proves the interpolation step
+    used in the uniqueness theorem of \cite[Theorem~8.19]{Wolf2012Quantum}.
+\end{proof}
+
+\begin{lemma}[A monotone cone norm implies salience]
+    \label{lem:monotone_cone_norm_implies_salience}
+    \lean{ProperCone.NormMonotone.salient}
+    \leanok
+    \uses{def:lower_cone_ratio}
+    If the norm is monotone on $C$, then $C$ contains no opposite nonzero rays.
+\end{lemma}
+\begin{proof}\leanok
+    For $x,-x\in C$, monotonicity gives
+    \begin{align}
+        \lVert x\rVert\le\lVert x+(-x)\rVert=0,
+    \end{align}
+    hence $x=0$.
 \end{proof}
 
 \begin{lemma}[Attainment and bounds for cone ratios]
@@ -1333,13 +1500,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     If also $a\ne0$, then $\inf(a/b)\inf(b/a)\le1$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:salient_cone_ratios}
-    A monotone norm implies salience. Indeed, for $x,-x\in C$,
-    \begin{align}
-        \lVert x\rVert\le\lVert x+(-x)\rVert=0.
-    \end{align}
-    Lemma~\ref{lem:salient_cone_ratios} gives boundedness, attainment, and the
-    product bound. For each admissible $t$, norm monotonicity also gives
+    \uses{lem:salient_cone_ratios,lem:monotone_cone_norm_implies_salience}
+    Lemma~\ref{lem:monotone_cone_norm_implies_salience} supplies salience;
+    Lemma~\ref{lem:salient_cone_ratios} gives boundedness, attainment, and
+    the product bound. For each admissible $t$, norm monotonicity also gives
     \begin{align}
         t\lVert b\rVert\le\lVert tb+(a-tb)\rVert=\lVert a\rVert,
     \end{align}
