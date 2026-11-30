@@ -48,25 +48,6 @@ noncomputable def positiveMapProjectiveDiameter (T : Mat[D] →ₗ[ℂ] Mat[D'])
     (hT : ∀ A, A.PosSemidef → (T A).PosSemidef) : ℝ≥0∞ :=
   Cone[D].projectiveDiameter Cone[D'] (positiveHermitianLift T hT)
 
-private theorem projectiveFactorReal_mono :
-    Monotone (fun d : ℝ≥0∞ ↦ (ProperCone.projectiveContractionFactor d).toReal) := by
-  intro a b h
-  by_cases ha : a = ⊤
-  · have hb : b = ⊤ := top_unique (ha ▸ h)
-    simp [ha, hb]
-  have hnonneg (d : ℝ≥0∞) : 0 ≤ Real.tanh (d.toReal / 4) := by
-    simpa only [zero_div, Real.tanh_zero] using Real.birkhoff_tanh_quarter_mono
-      (ENNReal.toReal_nonneg (a := d))
-  change (ProperCone.projectiveContractionFactor a).toReal ≤
-    (ProperCone.projectiveContractionFactor b).toReal
-  by_cases hb : b = ⊤
-  · simp only [ProperCone.projectiveContractionFactor, ha, hb, ite_true, ite_false,
-      ENNReal.toReal_ofReal (hnonneg a), ENNReal.toReal_one]
-    exact (Real.tanh_lt_one _).le
-  simp only [ProperCone.projectiveContractionFactor, ha, hb, ite_false,
-    ENNReal.toReal_ofReal (hnonneg a), ENNReal.toReal_ofReal (hnonneg b)]
-  exact Real.birkhoff_tanh_quarter_mono (ENNReal.toReal_mono hb h)
-
 private theorem traceDistance_map_le_of_posDef
     {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace)
@@ -93,7 +74,7 @@ private theorem traceDistance_map_le_of_posDef
   have htrace := HermitianMatrix.traceDistance_le_projectiveContractionFactor hSa₀ hSb₀
     (by rw [hSa, htr, htA]) (by rw [hSb, htr, htB])
   rw [hSa, hSb] at htrace
-  apply htrace.trans (projectiveFactorReal_mono ?_)
+  apply htrace.trans (ProperCone.projectiveContractionFactor_toReal_mono ?_)
   exact le_iSup_of_le ⟨a, ha⟩ (le_iSup_of_le ⟨b, hb⟩ le_rfl)
 
 /-- The trace distance of any two channel outputs is bounded by the
@@ -156,12 +137,12 @@ theorem traceNorm_map_sub_le_projectiveDiameter
   · simp [hAB]
   have hZ : (A - B).IsHermitian := hA.isHermitian.sub hB.isHermitian
   have htZ : (A - B).trace = 0 := by rw [trace_sub, htA, htB, sub_self]
-  obtain ⟨t, ht, P, Q, hP, htP, hQ, htQ, _, hPQ, hnorm⟩ :=
+  obtain ⟨t, ht, P, Q, hP, htP, hQ, htQ, _, hscale, hnorm⟩ :=
     exists_orthogonal_density_jordan_normalization hZ htZ (sub_ne_zero.mpr hAB)
   have hb := traceDistance_map_le_projectiveDiameter hT htr hP hQ htP htQ
   rw [traceDistance_eq_traceNorm] at hb
   have htNorm : ‖(t : ℂ)‖ = t := by simp [abs_of_pos ht]
-  rw [hnorm, ← map_sub, hPQ, map_smul, map_sub, traceNorm_smul, htNorm]
+  rw [hnorm, ← map_sub, hscale, map_smul, map_sub, traceNorm_smul, htNorm]
   nlinarith only [mul_le_mul_of_nonneg_left hb ht.le]
 
 end Matrix

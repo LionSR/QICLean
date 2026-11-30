@@ -143,6 +143,18 @@ lemma inv_lowerRatio_isLeast_upperScale_of_salient (hs : (C : ConvexCone ℝ E).
       le_csSup (lowerRatio_bddAbove_of_salient hs ha ha0) ⟨htp.le, htC⟩
     simpa only [inv_inv] using inv_anti₀ htp hle
 
+/-- A positive map preserves every admissible lower scale when the
+input and output denominators are nonzero. -/
+theorem lowerRatio_le_map_of_salient {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {K : ProperCone ℝ F}
+    (hC : (C : ConvexCone ℝ E).Salient) (hK : (K : ConvexCone ℝ F).Salient)
+    {T : E →ₗ[ℝ] F} (hT : ∀ x ∈ C, T x ∈ K)
+    {x y : E} (hx : x ∈ C) (hy : y ∈ C) (hy₀ : y ≠ 0) (hTy₀ : T y ≠ 0) :
+    C.lowerRatio x y ≤ K.lowerRatio (T x) (T y) := by
+  obtain ⟨h₀, hmem⟩ := lowerRatio_mem_of_salient hC hx hy hy₀
+  apply le_csSup (lowerRatio_bddAbove_of_salient hK (hT _ hy) hTy₀)
+  exact ⟨h₀, by simpa only [map_sub, map_smul] using hT _ hmem⟩
+
 end SalientCone
 
 variable {C} (hm : C.NormMonotone) {a b : E}
@@ -249,9 +261,7 @@ theorem lowerRatio_le_map {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {K : ProperCone ℝ F} (hK : K.NormMonotone) (T : E →ₗ[ℝ] F)
     (hT : ∀ x ∈ C, T x ∈ K) (ha : a ∈ C) (hb : b ∈ C) (hb0 : b ≠ 0)
     (hTb : T b ≠ 0) : C.lowerRatio a b ≤ K.lowerRatio (T a) (T b) := by
-  obtain ⟨hr, hmem⟩ := lowerRatio_mem hm ha hb hb0
-  apply le_lowerRatio hK (hT b hb) hTb hr
-  simpa only [map_sub, map_smul] using hT _ hmem
+  exact lowerRatio_le_map_of_salient hm.salient hK.salient hT ha hb hb0 hTb
 
 /-- Lower cone ratios are bounded by the ratio of norms. -/
 lemma lowerRatio_le_norm_div (ha : a ∈ C) (hb : b ∈ C) (hb0 : b ≠ 0) :

@@ -1540,7 +1540,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{definition}[Interior projective diameter and contraction coefficient]
     \label{def:extended_projective_diameter}
-    \lean{ProperCone.projectiveDiameter, ProperCone.projectiveContractionFactor}
+    \lean{ProperCone.projectiveDiameter, ProperCone.projectiveContractionFactor,
+        ProperCone.projectiveContractionFactor_toReal_mono}
     \leanok
     \uses{def:extended_projective_distance}
     Let $\overline D_C$ denote the extended distance. The diameter and
@@ -1554,7 +1555,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         \end{cases}
     \end{align}
     This is the diameter in \cite[Equation~(8.88)]{Wolf2012Quantum};
-    the second branch uses $\tanh(+\infty)=1$.
+    the second branch uses $\tanh(+\infty)=1$. The coefficient is nondecreasing.
 \end{definition}
 
 \begin{lemma}[Order and salience in the Hermitian matrix cone]
@@ -1618,11 +1619,14 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Positive maps do not increase the extended projective distance]
     \label{thm:extended_projective_distance_nonexpansive}
-    \lean{ProperCone.projectiveEDist_map_le_of_images_ne_zero}
+    \lean{ProperCone.lowerRatio_le_map_of_salient,
+        ProperCone.projectiveEDist_map_le_of_images_ne_zero}
     \leanok
     \uses{def:extended_projective_distance}
     Let $C,K$ be closed salient cones and $T$ positive from $C$ to $K$.
-    If $x,y\in C$ and $Tx,Ty$ are nonzero, then
+    If $x,y\in C$ and $y,Ty$ are nonzero, then
+    $\inf(x/y)\le\inf(Tx/Ty)$.
+    If $Tx,Ty$ are both nonzero, then
     $\overline D_K(Tx,Ty)\le\overline D_C(x,y)$.
 \end{theorem}
 \begin{proof}\leanok
@@ -1670,11 +1674,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{def:positive_matrix_map_projective_diameter}
     \lean{Matrix.positiveMapProjectiveDiameter}
     \leanok
-    \uses{def:hermitian_psd_cone,def:extended_projective_diameter}
+    \uses{def:hermitian_psd_cone,def:extended_projective_diameter,lem:positive_map_hermitian}
     A positive linear map $T$ sends Hermitian matrices to Hermitian
     matrices. Its projective diameter is the diameter of the resulting
     real-linear map between the Hermitian positive-semidefinite cones.
-    Equivalently, it is the supremum of $\overline D(TA,TB)$ over
+    Equivalently, it is the supremum of $\overline D_{C'}(TA,TB)$ in the output cone $C'$, over
     positive-definite input matrices $A,B$.
 \end{definition}
 
@@ -1701,7 +1705,11 @@ Theorem~\ref{thm:trace_norm_abs}.
         (1-\varepsilon)\delta(TA,TB)
           =\delta(TA_\varepsilon,TB_\varepsilon)\le k(\Delta(T)).
     \end{align}
-    Take the limit as $\varepsilon\downarrow 0$.
+    Since $(1-\varepsilon)\delta(TA,TB)\to\delta(TA,TB)$ as
+    $\varepsilon\downarrow0$, this yields
+    \begin{align}
+        \delta(TA,TB)\le k(\Delta(T)).
+    \end{align}
 \end{proof}
 
 \begin{theorem}[Trace-norm contraction from projective diameter]
