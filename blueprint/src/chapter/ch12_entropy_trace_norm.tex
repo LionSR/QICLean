@@ -1281,27 +1281,30 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:dual_order_ratio_comparison}
-    Each point of the unit section has a nonnegative dual functional
-    strictly positive at that point. Their strict positivity sets form
-    an open cover of the section. Sum the functionals from a finite
-    subcover. The sum is positive on the section, and rescaling
-    extends positivity to all nonzero cone vectors.
+    Every point of the unit section has a nonnegative dual functional
+    strictly positive at that point. Their positivity sets form an
+    open cover. Take the functionals $f_1,\dots,f_N$ of a finite subcover
+    and define $h=\sum_{i=1}^N f_i$. On the section at least one summand
+    is positive and none is negative. For $z\in C\setminus\{0\}$,
+    \begin{align}
+        h(z)&=\lVert z\rVert h(z/\lVert z\rVert)>0.
+    \end{align}
 \end{proof}
 
 \begin{lemma}[Two-term interpolation for nested order intervals]
     \label{lem:strict_rank_two_cone_interpolation}
     \lean{ProperCone.exists_strictlyPositive_map_pair_of_nested_scales}
     \leanok
-    \uses{def:lower_cone_ratio,lem:strict_dual_functional_compact_cone}
+    \uses{def:lower_cone_ratio,def:dual_order_ratios,lem:strict_dual_functional_compact_cone}
     Let $C,K$ be closed cones with $C$ salient and admitting a continuous
     functional strictly positive on $C\setminus\{0\}$. Let $x,y$ be
-    nonzero in $C$, and let $v\in K^\circ$. Suppose $u-av,bv-u\in K$ with
-    $m_C(x,y)<a\le b<M_C(x,y)$ and $0<b$, where $M_C(x,y)$ is finite.
+    nonzero in $C$, and let $v\in\operatorname{int}K$. Suppose
+    $u-av,bv-u\in K$ with $\inf(x/y)<a\le b<M(x,y)$ and $M(x,y)$ finite.
     There is a continuous linear map of rank at most two sending $x$ to
-    $u$, $y$ to $v$, and every nonzero point of $C$ into $K^\circ$.
+    $u$, $y$ to $v$, and every nonzero point of $C$ into $\operatorname{int}K$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:salient_cone_ratios,lem:dual_order_ratio_comparison}
+    \uses{lem:salient_cone_ratios}
     Separate $x-ay$ and $by-x$ from $C$. Add a sufficiently small
     positive multiple of the strictly positive functional to each
     separator. The resulting functionals $f,g$ are strictly positive on
@@ -1323,8 +1326,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:lower_cone_ratio}
     Let the domain and target cones $C$ and $K$ be closed and salient,
     with $C$ finite-dimensional. Consider nonzero vectors $x,y\in C$
-    with $n=m_C(y,x)>0$ and nonzero $u,v\in K^\circ$. Write
-    $m=m_C(x,y)$, $\ell=m_K(u,v)$, and $k=m_K(v,u)$.
+    with $n=\inf(y/x)>0$ and nonzero $u,v\in\operatorname{int}K$. Write
+    $m=\inf(x/y)$, $\ell=\inf(u/v)$, and $k=\inf(v/u)$.
     If $mn<\ell k$, a strictly positive continuous linear map sends
     $x$ to a positive multiple of $u$ and $y$ to $v$.
     For interior pairs the hypothesis says that $(u,v)$ has strictly
@@ -1333,11 +1336,14 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{lem:salient_cone_ratios,lem:strict_dual_functional_compact_cone,
         lem:strict_rank_two_cone_interpolation}
-    The target scales $\ell,k$ are positive, and its finite upper scale
-    is $1/k$. Since $mn<\ell k$, choose $c$ strictly between
-    $m/\ell$ and $k/n$. The attained scales of $(cu,v)$ are
-    $c\ell$ and $c/k$, hence its interval is strictly contained in
-    $(m,1/n)$. Apply the nested-interval lemma using the strictly positive
+    The target scales $\ell,k$ are positive. Since $mn<\ell k$, take
+    $c=(m/\ell+k/n)/2>0$. This gives
+    \begin{align}
+        m &< c\ell \le c/k < 1/n,\\
+        cu-c\ell v &= c(u-\ell v)\in K,&
+        (c/k)v-cu &= c(v/k-u)\in K.
+    \end{align}
+    Apply the nested-interval lemma using the strictly positive
     functional from compactness. This proves the interpolation step
     used in the uniqueness theorem of \cite[Theorem~8.19]{Wolf2012Quantum}.
 \end{proof}

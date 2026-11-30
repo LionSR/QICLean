@@ -66,6 +66,7 @@ theorem exists_strictlyPositive_functional [FiniteDimensional ℝ E]
   exists_strictlyPositive_functional_of_compact hC
     ((isCompact_sphere (0 : E) 1).inter_left C.isClosed)
 
+/-- Translation by a cone vector preserves interior membership. -/
 private theorem cone_add_mem_interior (z : F) (hz : z ∈ K)
     {w : F} (hw : w ∈ interior (K : Set F)) : z + w ∈ interior (K : Set F) := by
   apply interior_maximal (t := (z + ·) '' interior (K : Set F)) _ _ ⟨w, hw, rfl⟩
@@ -73,6 +74,7 @@ private theorem cone_add_mem_interior (z : F) (hz : z ∈ K)
     exact K.add_mem hz (interior_subset hu)
   · exact (isOpenMap_add_left z) _ isOpen_interior
 
+/-- Positive scaling preserves interior membership of cone vectors. -/
 private theorem cone_pos_smul_mem_interior {w : F} (hw : w ∈ interior (K : Set F))
     {r : ℝ} (hr : 0 < r) : r • w ∈ interior (K : Set F) := by
   have h : r • (K : Set F) ⊆ (K : Set F) := by
@@ -115,12 +117,13 @@ theorem exists_strictlyPositive_map_pair_of_nested_scales
     {x y : E} (hx : x ∈ C) (hx₀ : x ≠ 0) (hy : y ∈ C) (hy₀ : y ≠ 0)
     {u v : F} (hv : v ∈ interior (K : Set F))
     {a b : ℝ} (ha : C.lowerRatio x y < a) (hab : a ≤ b)
-    (hb : b < (C.lowerRatio y x)⁻¹) (hb₀ : 0 < b)
+    (hb : b < (C.lowerRatio y x)⁻¹)
     (hlo : u - a • v ∈ K) (hhi : b • v - u ∈ K) :
     ∃ f g : StrongDual ℝ E, ∃ p q : F,
       let T := f.smulRight p + g.smulRight q
       T x = u ∧ T y = v ∧ ∀ z ∈ C, z ≠ 0 → T z ∈ interior (K : Set F) := by
   have ha₀ := (lowerRatio_mem_of_salient hC hx hy hy₀).1.trans_lt ha
+  have hb₀ := ha₀.trans_le hab
   have hn₀ := (lowerRatio_mem_of_salient hC hy hx hx₀).1
   have hn : 0 < C.lowerRatio y x := by
     rcases hn₀.lt_or_eq with hpos | hz
@@ -239,7 +242,7 @@ theorem exists_strictlyPositive_map_pair_of_lowerRatio_mul_lt [FiniteDimensional
   obtain ⟨h, hh⟩ := exists_strictlyPositive_functional hC
   obtain ⟨f, g, p, q, hT⟩ :=
     exists_strictlyPositive_map_pair_of_nested_scales hC h hh hx hx₀ hy hy₀ hv ha
-      (mul_le_mul_of_nonneg_left hle hc.le) hb (mul_pos hc (inv_pos.mpr hk)) hlow hhigh
+      (mul_le_mul_of_nonneg_left hle hc.le) hb hlow hhigh
   exact ⟨c, hc, f.smulRight p + g.smulRight q, hT⟩
 
 end ProperCone
