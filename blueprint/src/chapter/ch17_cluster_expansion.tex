@@ -1011,31 +1011,63 @@ of~\cite[lines 1334--1341]{Hastings2006Solving}.
     replaces $n$ by $\beta/\beta_0+2$ in the first bound.
 \end{proof}
 
-\begin{lemma}[Normalized trace-norm error of positive semidefinite operators]
-    \label{lem:hastings_normalized_trace_norm_error}
+\begin{theorem}[Trace differences from a relative trace-norm bound]
+    \label{thm:hastings_trace_differences}
     \lean{ClusterExpansion.norm_trace_sub_le_of_re_trace_sqrt_sub_le,
-        ClusterExpansion.abs_re_trace_sub_le_of_re_trace_sqrt_sub_le,
-        ClusterExpansion.re_trace_pos_of_re_trace_sqrt_sub_le,
-        ClusterExpansion.trace_ne_zero_of_re_trace_sqrt_sub_le,
-        ClusterExpansion.re_trace_sqrt_normalized_sub_le}
+        ClusterExpansion.abs_re_trace_sub_le_of_re_trace_sqrt_sub_le}
+    \leanok
+    Let $\rho$ and $\sigma$ be square complex matrices of the same size and
+    let $\epsilon$ be real. If
+    $\|\rho-\sigma\|_1\le\epsilon\operatorname{Re}\operatorname{Tr}\rho$, then
+    \begin{align*}
+        |\operatorname{Tr}\sigma-\operatorname{Tr}\rho|
+         & \le\epsilon\operatorname{Re}\operatorname{Tr}\rho, \\
+        |\operatorname{Re}\operatorname{Tr}\sigma-\operatorname{Re}\operatorname{Tr}\rho|
+         & \le\epsilon\operatorname{Re}\operatorname{Tr}\rho.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    Trace-norm duality against the identity gives
+    $|\operatorname{Tr}(\rho-\sigma)|\le\|\rho-\sigma\|_1$.
+    The absolute value of the real part of a complex number is at most its modulus.
+\end{proof}
+
+\begin{theorem}[Positive real trace under a relative trace-norm error]
+    \label{thm:hastings_positive_perturbed_trace}
+    \lean{ClusterExpansion.re_trace_pos_of_re_trace_sqrt_sub_le,
+        ClusterExpansion.trace_ne_zero_of_re_trace_sqrt_sub_le}
+    \leanok
+    Let $\rho$ and $\sigma$ be square complex matrices of the same size with
+    $\operatorname{Re}\operatorname{Tr}\rho>0$, and let $\epsilon<1$.
+    If $\|\rho-\sigma\|_1\le\epsilon\operatorname{Re}\operatorname{Tr}\rho$, then
+    $\operatorname{Re}\operatorname{Tr}\sigma>0$ and $\operatorname{Tr}\sigma\neq0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:hastings_trace_differences}
+    The real-part bound in Theorem~\ref{thm:hastings_trace_differences} gives
+    $\operatorname{Re}\operatorname{Tr}\sigma
+        \ge(1-\epsilon)\operatorname{Re}\operatorname{Tr}\rho>0$,
+    so the trace is nonzero.
+\end{proof}
+
+\begin{theorem}[Normalized trace-norm error of positive semidefinite operators]
+    \label{thm:hastings_normalized_trace_norm_error}
+    \lean{ClusterExpansion.re_trace_sqrt_normalized_sub_le}
     \leanok
     Let $\rho$ and $\sigma$ be positive semidefinite square complex matrices
-    with $\operatorname{Re}\operatorname{Tr}\rho>0$, and let $\epsilon<1$. If
+    of the same size with $\operatorname{Re}\operatorname{Tr}\rho>0$, and let
+    $\epsilon<1$. If
     $\|\rho-\sigma\|_1\le\epsilon\operatorname{Re}\operatorname{Tr}\rho$, then
-    $|\operatorname{Tr}\sigma-\operatorname{Tr}\rho|\le\epsilon\operatorname{Re}\operatorname{Tr}\rho$,
-    $|\operatorname{Re}\operatorname{Tr}\sigma-\operatorname{Re}\operatorname{Tr}\rho|\le\epsilon\operatorname{Re}\operatorname{Tr}\rho$,
-    $\operatorname{Re}\operatorname{Tr}\sigma>0$ (so $\operatorname{Tr}\sigma\neq0$),
-    and
     \begin{align}
         \left\|\frac{\rho}{\operatorname{Tr}\rho}-\frac{\sigma}{\operatorname{Tr}\sigma}\right\|_1
         \le2\epsilon.
         \label{eq:hastings_normalized_trace_norm_error}
     \end{align}
-\end{lemma}
+\end{theorem}
 \begin{proof}\leanok
-    Since $\|1\|\le1$, trace-norm duality gives
-    $|\operatorname{Tr}\sigma-\operatorname{Tr}\rho|=|\operatorname{Tr}(\rho-\sigma)|\le\|\rho-\sigma\|_1\le\epsilon\operatorname{Re}\operatorname{Tr}\rho$,
-    hence $\operatorname{Re}\operatorname{Tr}\sigma\ge(1-\epsilon)\operatorname{Re}\operatorname{Tr}\rho>0$.
+    \uses{thm:hastings_trace_differences, thm:hastings_positive_perturbed_trace}
+    Theorem~\ref{thm:hastings_positive_perturbed_trace} ensures that both traces
+    are nonzero. Theorem~\ref{thm:hastings_trace_differences} bounds their difference.
     Writing
     \begin{align*}
         \frac{\rho}{\operatorname{Tr}\rho}-\frac{\sigma}{\operatorname{Tr}\sigma}
@@ -1052,9 +1084,7 @@ of~\cite[lines 1334--1341]{Hastings2006Solving}.
     \lean{ClusterExpansion.re_trace_sqrt_exp_sub_truncatedExp_pow_le_isLargeDiam,
         ClusterExpansion.re_trace_sqrt_normalized_exp_sub_truncatedExp_pow_le_isLargeDiam}
     \leanok
-    \uses{cor:hastings_temperature_error_large_diameter,
-        thm:hastings_thermal_trace_norm, thm:hastings_truncated_positivity,
-        lem:hastings_normalized_trace_norm_error}
+    \uses{cor:hastings_temperature_error_large_diameter}
     In the setting of
     Corollary~\ref{cor:hastings_temperature_error_large_diameter}, set
     $\sigma=\rho(\beta/m,l_{\mathrm{proj}})^m$ for $m\ge1$ and
@@ -1079,15 +1109,18 @@ of~\cite[lines 1334--1341]{Hastings2006Solving}.
 \begin{proof}\leanok
     \uses{cor:hastings_temperature_error_large_diameter,
         thm:hastings_thermal_trace_norm, thm:hastings_truncated_positivity,
-        lem:hastings_normalized_trace_norm_error}
+        thm:hastings_trace_differences, thm:hastings_positive_perturbed_trace,
+        thm:hastings_normalized_trace_norm_error}
     Combine Corollary~\ref{cor:hastings_temperature_error_large_diameter} with
     Theorem~\ref{thm:hastings_thermal_trace_norm} to obtain
     (\ref{eq:hastings_thermal_trace_norm_large_diameter}). For a nonempty space
     and even $m$, $e^{-\beta H}$ is positive semidefinite with $Z>0$ and
     $\sigma$ is positive semidefinite by
     Lemma~\ref{thm:hastings_truncated_positivity}, so
-    Lemma~\ref{lem:hastings_normalized_trace_norm_error} yields the remaining
-    claims.
+    Theorems~\ref{thm:hastings_trace_differences},
+    \ref{thm:hastings_positive_perturbed_trace}, and
+    \ref{thm:hastings_normalized_trace_norm_error} give the trace-difference,
+    nonvanishing, and normalized bounds, respectively.
 \end{proof}
 
 \section{Cluster truncation on a chain of interaction labels}
