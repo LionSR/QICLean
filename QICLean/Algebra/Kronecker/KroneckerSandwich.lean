@@ -27,6 +27,10 @@ have orthonormal columns or span their row spaces.
 
 * `Matrix.kroneckerSandwich_kronecker`: the image of a Kronecker product.
 * `Matrix.kroneckerSandwich_eq_sum_vecMulVec`: the expansion in rank-one matrices.
+* `Matrix.kronecker_singleCol_sandwich_apply`: entrywise evaluation of
+  `(K₁ ⊗ₖ K₂) * X * (K₁ ⊗ₖ K₂)ᴴ` when each row of `K₁` and `K₂` is supported on at most one column.
+* `Matrix.diagonal_kronecker_sandwich_apply`: specialization to a Kronecker product of diagonal
+  matrices.
 
 ## References
 
@@ -114,6 +118,49 @@ theorem intertwiner_of_slices
     ∑ t : X, B x t * U (e, t) (f, j) at hs
   simpa [Matrix.mul_apply, Matrix.kronecker_apply, Fintype.sum_prod_type,
     Matrix.one_apply, mul_ite] using hs
+
+/-- Entrywise evaluation of a Kronecker sandwich `(K₁ ⊗ₖ K₂) * X * (K₁ ⊗ₖ K₂)ᴴ` when each row of
+`K₁` and `K₂` is supported on at most one column: `K₁ a b = if b = f₁ a then w₁ a else 0` and
+`K₂ a b = if b = f₂ a then w₂ a else 0`. -/
+theorem kronecker_singleCol_sandwich_apply
+    {α₁ β₁ α₂ β₂ : Type*} [Fintype β₁] [Fintype β₂] [DecidableEq β₁] [DecidableEq β₂]
+    (K₁ : Matrix α₁ β₁ ℂ) (K₂ : Matrix α₂ β₂ ℂ)
+    (f₁ : α₁ → β₁) (f₂ : α₂ → β₂) (w₁ : α₁ → ℂ) (w₂ : α₂ → ℂ)
+    (hK₁ : ∀ a b, K₁ a b = if b = f₁ a then w₁ a else 0)
+    (hK₂ : ∀ a b, K₂ a b = if b = f₂ a then w₂ a else 0)
+    (X : Matrix (β₁ × β₂) (β₁ × β₂) ℂ) (p q : α₁ × α₂) :
+    ((K₁ ⊗ₖ K₂) * X * (K₁ ⊗ₖ K₂)ᴴ) p q =
+      w₁ p.1 * w₂ p.2 * X (f₁ p.1, f₂ p.2) (f₁ q.1, f₂ q.2) * star (w₁ q.1 * w₂ q.2) := by
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, hK₁, hK₂]
+  rw [Finset.sum_eq_single (f₁ q.1, f₂ q.2)]
+  · rw [Finset.sum_eq_single (f₁ p.1, f₂ p.2)]
+    · simp
+    · rintro ⟨b₁, b₂⟩ _ hne
+      by_cases h1 : b₁ = f₁ p.1
+      · by_cases h2 : b₂ = f₂ p.2
+        · exact absurd (Prod.ext h1 h2) hne
+        · simp [h2]
+      · simp [h1]
+    · simp
+  · rintro ⟨c₁, c₂⟩ _ hne
+    by_cases h1 : c₁ = f₁ q.1
+    · by_cases h2 : c₂ = f₂ q.2
+      · exact absurd (Prod.ext h1 h2) hne
+      · simp [h2]
+    · simp [h1]
+  · simp
+
+/-- Entrywise evaluation of a Kronecker sandwich by diagonal matrices
+`(Matrix.diagonal d₁ ⊗ₖ Matrix.diagonal d₂) * X * (Matrix.diagonal d₁ ⊗ₖ Matrix.diagonal d₂)ᴴ`. -/
+theorem diagonal_kronecker_sandwich_apply
+    {α₁ α₂ : Type*} [Fintype α₁] [Fintype α₂] [DecidableEq α₁] [DecidableEq α₂]
+    (d₁ : α₁ → ℂ) (d₂ : α₂ → ℂ) (X : Matrix (α₁ × α₂) (α₁ × α₂) ℂ) (p q : α₁ × α₂) :
+    ((Matrix.diagonal d₁ ⊗ₖ Matrix.diagonal d₂) * X *
+        (Matrix.diagonal d₁ ⊗ₖ Matrix.diagonal d₂)ᴴ) p q =
+      d₁ p.1 * d₂ p.2 * X p q * star (d₁ q.1 * d₂ q.2) :=
+  kronecker_singleCol_sandwich_apply (Matrix.diagonal d₁) (Matrix.diagonal d₂) id id d₁ d₂
+    (fun a b ↦ by simp only [Matrix.diagonal_apply, id_eq, eq_comm])
+    (fun a b ↦ by simp only [Matrix.diagonal_apply, id_eq, eq_comm]) X p q
 
 end Matrix
 
