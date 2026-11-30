@@ -1576,6 +1576,75 @@ Theorem~\ref{thm:trace_norm_abs}.
     embedding them into the extended nonnegative reals.
 \end{proof}
 
+\begin{lemma}[Composition of lower projective scales]
+    \label{lem:lower_projective_scale_composition}
+    \lean{ProperCone.lowerRatio_mul_le_lowerRatio_of_salient}
+    \leanok
+    \uses{lem:salient_cone_ratios}
+    For $x,y,z$ in a closed salient cone with $y,z\ne 0$,
+    the lower scales $m(x,y)=\inf(x/y)$ satisfy
+    \begin{align}
+        m(x,y)m(y,z)\le m(x,z).
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Put $a=m(x,y)$ and $b=m(y,z)$. The residual
+    $x-abz=(x-ay)+a(y-bz)$ belongs to the cone.
+\end{proof}
+
+\begin{theorem}[Geometry of the extended projective distance]
+    \label{thm:extended_projective_distance_geometry}
+    \lean{ProperCone.projectiveEDist_comm,ProperCone.projectiveEDist_zero_left,
+        ProperCone.projectiveEDist_zero_right,ProperCone.projectiveEDist_triangle,
+        ProperCone.projectiveEDist_eq_zero_iff_exists_pos_smul,
+        ProperCone.projectiveEDist_self,ProperCone.projectiveEDist_pos_smul_pos_smul}
+    \leanok
+    \uses{def:extended_projective_distance}
+    On a closed salient cone, $\overline D$ is symmetric, vanishes on
+    the diagonal and satisfies the triangle inequality. Nonzero $x,y$
+    have distance zero exactly when $x=ty$ for some $t>0$. Independent
+    positive rescaling preserves distance between nonzero vectors;
+    mixed pairs involving zero have infinite distance. In particular,
+    the nonzero rays carry the extended metric from
+    \cite[Equation~(8.62)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:lower_projective_scale_composition,lem:salient_cone_ratios,
+        thm:extended_projective_distance_finite}
+    Symmetry follows from the product of the two ratios. For the
+    triangle inequality only a finite right-hand side needs proof. The
+    three points are either all zero or all nonzero. In the latter case
+    composition in both directions and the negative logarithm give
+    \begin{align}
+        \overline D(x,z)\le \overline D(x,y)+\overline D(y,z).
+    \end{align}
+    A nonzero pair has zero distance only if the ratio product is one.
+    The two cone residuals then become negatives of one another after
+    positive scaling, so salience makes both zero. Conversely, a
+    positive multiple supplies two reciprocal admissible scales, forcing
+    their optimal product to be one. Rescaling invariance follows by
+    inserting the rescaled points into the triangle inequality.
+\end{proof}
+
+\begin{theorem}[Nonexpansiveness including vanishing images]
+    \label{thm:extended_projective_distance_map_le}
+    \lean{ProperCone.projectiveEDist_map_le}
+    \leanok
+    \uses{def:extended_projective_distance}
+    A positive linear map $T$ between closed salient cones satisfies
+    $\overline D_K(Tx,Ty)\le\overline D_C(x,y)$ for all $x,y\in C$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:extended_projective_distance_nonexpansive,
+        thm:extended_projective_distance_geometry,
+        thm:extended_projective_distance_finite,lem:salient_cone_ratios}
+    For finite input distance and nonzero inputs, the positive lower
+    scales in both directions imply $Tx=0$ exactly when $Ty=0$:
+    if $Tx=0$, the image residual is a negative multiple of $Ty$ in
+    the cone, so salience forces $Ty=0$. In the remaining nonzero-image
+    case apply order monotonicity of the ratios.
+\end{proof}
+
 \begin{definition}[Expanding diagonal map on the quadrant]
     \label{def:expanding_quadrant_map}
     \lean{ProjectiveDiameterCounterexample.quadrant,
