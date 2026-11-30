@@ -164,7 +164,7 @@ theorem forall_hasEigenvalue_of_reducing_projection [FiniteDimensional ℂ E]
     {H K Q : E →ₗ[ℂ] E} (hH : H.IsPositive) (hK : K.IsPositive)
     (hQ : Q.IsSymmetricProjection) (hComm : Commute Q H)
     (hHK : H ≤ K) (hActive : H * Q = K * Q)
-    (hPenalty : 1 - Q ≤ (2 : ℂ) • H) {δ : ℝ} (hδ : 0 ≤ δ)
+    (hPenalty : 1 - Q ≤ (2 : ℂ) • H) {δ : ℝ}
     (hGap : ∀ μ : ℂ, Module.End.HasEigenvalue K μ → μ = 0 ∨ (δ : ℂ) ≤ μ) :
     ∀ μ : ℂ, Module.End.HasEigenvalue H μ → μ = 0 ∨ ((min δ (1 / 2) : ℝ) : ℂ) ≤ μ := by
   replace hGap := hK.forall_hasEigenvalue_iff_norm.mp hGap
@@ -214,7 +214,7 @@ theorem forall_hasEigenvalue_of_reducing_projection [FiniteDimensional ℂ E]
       _ = _ := by
         simpa only [pow_two] using
           norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero x y (horth v)
-  have hactive := hK.re_inner_ge_of_norm_gap hδ hGap x hx
+  have hactive := hK.re_inner_ge_of_norm_gap hGap x hx
   have hinactive := re_inner_ge_half_of_one_sub_le_twice hPenalty y hQy
   have hquadratic : min δ (1 / 2) * ‖v‖ ^ 2 ≤ (⟪H v, v⟫_ℂ).re := by
     rw [hnorm, henergy, mul_add]
