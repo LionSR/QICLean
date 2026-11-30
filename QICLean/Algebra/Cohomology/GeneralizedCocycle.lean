@@ -312,7 +312,7 @@ set_option warn.classDefReducibility false in
 /-- The left action of the opposite group `Gᵐᵒᵖ` on `X → M` induced by a left action of `G` on `X`,
 for any commutative coefficient group `M`: `(op g • f) x = f (g • x)`. It is scoped so it does not
 compete with other actions on functions into `M`. -/
-scoped instance mulOppositeAction {G : Type*} {X : Type*} {M : Type*}
+@[scoped instance] def mulOppositeAction {G : Type*} {X : Type*} {M : Type*}
     [Group G] [MulAction G X] [CommGroup M] :
     MulDistribMulAction Gᵐᵒᵖ (X → M) where
   smul a f x := f (MulOpposite.unop a • x)
