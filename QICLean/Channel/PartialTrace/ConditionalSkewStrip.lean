@@ -61,9 +61,7 @@ theorem norm_dotProduct_mulVec_le_of_nonneg_le_one {n : Type*} [Fintype n] [Deci
     intro w
     refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
     rw [norm_toLp_sq_eq_re', norm_toLp_sq_eq_re', star_mulVec_dotProduct, mulVec_mulVec, ← hHB]
-    have := (le_iff.1 h1).dotProduct_mulVec_nonneg w
-    rw [sub_mulVec, one_mulVec, dotProduct_sub, sub_nonneg, Complex.le_def] at this
-    exact this.1
+    simpa only [one_mulVec] using Matrix.re_dotProduct_mulVec_le_of_le h1 w
   rw [hHB, ← mulVec_mulVec, ← star_mulVec_dotProduct]
   exact (norm_star_dotProduct_le _ _).trans (mul_le_mul (hBw u) (hBw v) (norm_nonneg _)
     (norm_nonneg _))

@@ -167,9 +167,7 @@ theorem norm_quadForm_sub_le {H : Matrix n n ℂ} (h0 : 0 ≤ H) (h1 : H ≤ 1) 
     intro x
     refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
     rw [norm_toLp_sq_eq_re', norm_toLp_sq_eq_re', ← hform]
-    have := (le_iff.1 h1).dotProduct_mulVec_nonneg x
-    rw [sub_mulVec, one_mulVec, dotProduct_sub, sub_nonneg, Complex.le_def] at this
-    exact this.1
+    simpa only [one_mulVec] using Matrix.re_dotProduct_mulVec_le_of_le h1 x
   set e := w - w₀
   have hw : w = w₀ + e := by simp [e]
   have hexp : star w ⬝ᵥ (H *ᵥ w) - star w₀ ⬝ᵥ (H *ᵥ w₀) =
