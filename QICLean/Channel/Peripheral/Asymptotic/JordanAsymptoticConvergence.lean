@@ -216,11 +216,6 @@ private def vecLinearEquiv (D : ℕ) :
   left_inv X := by ext i j; rfl
   right_inv v := by ext ⟨j, i⟩; rfl
 
-private theorem transferMatrix_toLin'_vecLinearEquiv
-    (T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (X : Matrix (Fin D) (Fin D) ℂ) :
-    (transferMatrix T).toLin' (vecLinearEquiv D X) = vecLinearEquiv D (T X) := by
-  exact transferMatrix_mulVec_eq T X
-
 private theorem transferMatrix_toLin'_sub_smul_pow_vecLinearEquiv
     (T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (lam : ℂ) (m : ℕ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
@@ -232,7 +227,8 @@ private theorem transferMatrix_toLin'_sub_smul_pow_vecLinearEquiv
   | succ k ih =>
     rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply, ih]
     simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
-      transferMatrix_toLin'_vecLinearEquiv, map_sub, map_smul]
+      Matrix.toLin'_apply, map_sub, map_smul]
+    exact congrArg (· - lam • vecLinearEquiv D _) (transferMatrix_mulVec_eq T _)
 
 private theorem mem_genEigenspace_transferMatrix_iff
     (T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (lam : ℂ) (m : ℕ)
@@ -298,8 +294,10 @@ private theorem forall_maxGenEigenspace_eq_eigenspace_transferMatrix_iff
       vecLinearEquiv D X ∈ Module.End.eigenspace (transferMatrix T).toLin' lam ↔
         X ∈ T.eigenspace lam := by
     intro lam X
-    rw [Module.End.mem_eigenspace_iff, Module.End.mem_eigenspace_iff,
-      transferMatrix_toLin'_vecLinearEquiv, ← map_smul]
+    rw [Module.End.mem_eigenspace_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    have hmul : transferMatrix T *ᵥ vecLinearEquiv D X = vecLinearEquiv D (T X) :=
+      transferMatrix_mulVec_eq T X
+    rw [hmul, ← map_smul]
     exact (vecLinearEquiv D).injective.eq_iff
   constructor
   · intro h lam
