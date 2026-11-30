@@ -143,12 +143,6 @@ theorem sum_cancellingField (L : ℕ) : ∑ v : Site 256 L, cancellingField v = 
 noncomputable def localTerm (v : Site 256 L) : Matrix (Configuration L) (Configuration L) ℂ :=
   (∑ e ∈ outgoing v, (hastingsEdgeLowering e)ᴴ * hastingsEdgeLowering e) + cancellingField v
 
-/-- Summing the local terms recovers the original positive Hamiltonian. -/
-theorem sum_localTerm (L : ℕ) : ∑ v : Site 256 L, localTerm v = hastingsHamiltonian L := by
-  simp only [localTerm, Finset.sum_add_distrib, sum_cancellingField, add_zero]
-  rw [hastingsHamiltonian_eq_sum_edges]
-  exact Finset.sum_fiberwise Finset.univ parent _
-
 theorem localTerm_isHermitian (v : Site 256 L) : (localTerm v).IsHermitian := by
   classical
   have hp : (if v = root then 0 else siteField v : Matrix _ _ ℂ).IsHermitian := by
@@ -195,8 +189,11 @@ noncomputable def hastingsInteraction (L : ℕ) :
 
 /-- The physical Hamiltonian of the supported interaction is the hard-core lift. -/
 theorem hastingsInteraction_hamiltonian (L : ℕ) :
-    (hastingsInteraction L).hamiltonian = hastingsHamiltonian L :=
-  sum_localTerm L
+    (hastingsInteraction L).hamiltonian = hastingsHamiltonian L := by
+  change (∑ v : Site 256 L, localTerm v) = hastingsHamiltonian L
+  simp only [localTerm, Finset.sum_add_distrib, sum_cancellingField, add_zero]
+  rw [hastingsHamiltonian_eq_sum_edges]
+  exact Finset.sum_fiberwise Finset.univ parent _
 
 private theorem norm_edgeSquare_le_two (e : Edge 256 L) :
     ‖(hastingsEdgeLowering e)ᴴ * hastingsEdgeLowering e‖ ≤ 2 := by
