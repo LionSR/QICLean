@@ -72,7 +72,6 @@ theorem projectiveContractionFactor_diameter_le_of_pair_bounds
   rw [ite_eq_right ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal (by positivity),
     show 4 * r / 4 = r by ring, hr, ENNReal.ofReal_toReal hqfin]
 
-
 /-- The factor calculated from one interior output pair is a lower bound
 on every uniform contraction coefficient on the interior. -/
 theorem projectiveContractionFactor_pair_le_of_contracts
@@ -192,7 +191,6 @@ theorem isLeast_projectiveContractionFactor
     exact bot_le
   exact projectiveContractionFactor_diameter_le_of_pair_bounds fun _ hu _ hv =>
     projectiveContractionFactor_pair_le_of_contracts hC hK hT₀ hT hq hu hv
-
 
 /-- The supremum of nonzero interior-pair distance ratios is the
 Birkhoff–Hopf coefficient, with zero for an empty family of such pairs. -/

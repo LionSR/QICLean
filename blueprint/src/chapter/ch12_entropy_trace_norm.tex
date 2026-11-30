@@ -2808,7 +2808,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     then $k(\Delta(T))\le q$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:projective_contraction_factor_monotone}
+    \uses{lem:projective_contraction_factor_monotone,lem:birkhoff_scalar_logistic_bound}
     If $q\ge 1$ the result holds because the factor is at most one.
     Otherwise write $q=\tanh r$ with $r\ge 0$. The hypotheses then
     force every output distance to be finite and at most $4r$, by strict
@@ -2828,7 +2828,9 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:positive_map_interior_ne_zero,thm:projective_distance_two_mixtures,
-        thm:birkhoff_mixture_slope_lower_bound,thm:extended_projective_distance_finite}
+        thm:birkhoff_mixture_slope_lower_bound,thm:extended_projective_distance_finite,
+        lem:salient_cone_ratios,thm:extended_projective_distance_nonexpansive,
+        thm:finite_projective_distance_le_sandwich,lem:finite_projective_distance_nonnegative}
     The images of $u,v$ are nonzero and comparable, with optimal scales
     $\alpha,\beta$ as in the two-mixture formula. Choose
     $a=(\sqrt{\alpha}\sqrt{\beta})^{-1}$ and $b=ae^s$ for $s>0$.
@@ -2858,9 +2860,13 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{thm:birkhoff_extended_interior_diameter,thm:birkhoff_pairwise_factor_lower_bound,
         thm:birkhoff_pairwise_bounds_diameter_factor,thm:zero_projective_diameter}
     The Birkhoff estimate supplies this factor as a valid one.
-    If $T=0$, the diameter and its factor are zero. Otherwise every valid
-    factor dominates all the output-pair factors by the mixture argument, and
-    therefore dominates the diameter factor by the supremum argument.
+    If $T=0$, the diameter and its factor are zero. Otherwise the mixture
+    argument and the diameter cutoff give every valid factor $q$ the bound
+    \begin{align}
+        k(\overline D_K(Tu,Tv))\le q
+        \quad\text{for all }u,v\in\operatorname{int}C
+        \quad\Longrightarrow\quad k(\Delta(T))\le q.
+    \end{align}
 \end{proof}
 
 \begin{theorem}[Supremum of interior contraction ratios]
@@ -2878,13 +2884,18 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:birkhoff_hopf_least_interior_factor,thm:positive_map_interior_ne_zero,
-        thm:extended_projective_distance_finite}
+        thm:extended_projective_distance_finite,thm:zero_projective_diameter,
+        lem:salient_cone_ratios}
     For the zero map all ratios vanish. Otherwise a nonzero interior
-    distance is finite, so the bound on each ratio follows by division.
-    Conversely the supremum is a valid uniform contraction factor:
-    multiply by the positive input distance when it is nonzero.
-    At zero input distance the output distance is zero by the Birkhoff
-    bound. Leastness gives equality.
+    distance is finite. Write $d=\overline D_C(x,y)>0$ and
+    $d'=\overline D_K(Tx,Ty)$; writing $L$ for the supremum, we have
+    \begin{align}
+        d'\le k(\Delta(T))d &\quad\Longrightarrow\quad d'/d\le k(\Delta(T)),\\
+        d'/d\le L          &\quad\Longrightarrow\quad d'\le Ld.
+    \end{align}
+    The first implication gives $L\le k(\Delta(T))$. At zero input
+    distance, the Birkhoff bound gives $d'=0$; together with the second
+    implication, this makes $L$ a valid factor. Leastness gives equality.
 \end{proof}
 
 \begin{definition}[Signed order scales and oscillation]
