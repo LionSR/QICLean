@@ -36,6 +36,8 @@ noncomputable def projectiveEDist (C : ProperCone ℝ E) (x y : E) : ℝ≥0∞ 
       ENNReal.ofReal (C.finiteProjectiveDistance x y)
     else ⊤
 
+/-- A pair of zero vectors has distance zero, without treating zero as a
+projective ray. -/
 @[simp] theorem projectiveEDist_zero_zero (C : ProperCone ℝ E) :
     C.projectiveEDist 0 0 = 0 := by
   simp [projectiveEDist]
