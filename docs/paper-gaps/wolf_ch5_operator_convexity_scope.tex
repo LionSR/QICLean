@@ -9,11 +9,11 @@
 
 \title{Scope of Wolf Chapter~5 Operator Convexity and Monotonicity Results}
 \author{}
-\date{2026-08-24}
+\date{2026-11-30}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source assertions}
 
@@ -232,16 +232,45 @@ in \doclink{QICLean/Channel/Convexity/OperatorMonotoneJensen} and
 \doclink{QICLean/Channel/Convexity/OperatorConvexCounterexamples}.}
 \end{itemize}
 
+\section{Integral representation characterizations}
+
+The integral representation characterizations of Wolf Theorems~5.8 and~5.9 are
+now formalized in full:
+\begin{itemize}
+\item L\"owner's theorem (Wolf Theorem~5.9, Equation~(5.19)) is formalized in
+\doclink{QICLean/Channel/Convexity/LoewnerTheorem} via Hansen's
+Krein--Milman proof (\doclink{QICLean/Channel/Convexity/DuhamelExponential},
+\doclink{QICLean/Channel/Convexity/ExpDividedDiff},
+\doclink{QICLean/Channel/Convexity/FourierDividedDiff},
+\doclink{QICLean/Channel/Convexity/DividedDifferenceDerivative},
+\doclink{QICLean/Channel/Convexity/OperatorMonotoneDual},
+\doclink{QICLean/Channel/Convexity/OperatorMonotoneSplitting},
+\doclink{QICLean/Channel/Convexity/LoewnerKreinMilman}, and
+\doclink{QICLean/Channel/Convexity/LoewnerRepresentation}) together with the
+Herglotz--Nevanlinna representation
+(\doclink{QICLean/Channel/Convexity/HerglotzNevanlinna}). Both the unrestricted
+equivalence \leanid{Matrix.loewner_tfae} and the non-constant strict-Pick
+equivalence \leanid{Matrix.loewner_tfae_of_not_const} (with constant-function
+refutation \leanid{Matrix.not_hasStrictPickContinuation_const}) are proved; see
+\cite{gap:wolf_ch5_thm59_constant_pick_boundary}.
+\item The exact integral characterization of operator-convex functions on
+$[0,\infty)$ (replacing the false finite-measure necessity in Wolf Theorem~5.8,
+Equation~(5.18)), its endpoint continuity criterion at $0$, the sufficiency of
+Wolf's printed Equation~(5.18), and the formalized $x^{3/2}$ counterexample are
+proved in \doclink{QICLean/Channel/Convexity/OperatorConvexIntegral}; see
+\cite{gap:wolf_ch5_finite_measure_representation}.
+\end{itemize}
+
 \section{Verdict}
 
-Wolf's general Jensen and projection-characterization theorems
-(Theorems~5.10--5.13 and Corollary~5.3) are now formalized for arbitrary
-functions (with the domain correction of
-\cite{gap:wolf_ch5_thm513_and_perspective_domain}). Only the integral
-representation characterizations of operator-convex and operator-monotone
-functions (Theorem~5.8, after correcting the finite-measure error of
-\cite{gap:wolf_ch5_finite_measure_representation}, and L\"owner's Theorem~5.9)
-remain open under this scope-restriction note.
+All operator-convexity and operator-monotonicity results of Wolf Section~5.4
+tracked by this scope note---Theorems~5.8--5.13 and Corollaries~5.1--5.3---are
+now formalized for arbitrary functions, with the documented source corrections
+recorded in \cite{gap:wolf_ch5_operator_jensen_lieb},
+\cite{gap:wolf_ch5_thm513_and_perspective_domain},
+\cite{gap:wolf_ch5_finite_measure_representation}, and
+\cite{gap:wolf_ch5_thm59_constant_pick_boundary}. This scope-restriction note
+is resolved.
 
 \bibliographystyle{alpha}
 \bibliography{references}

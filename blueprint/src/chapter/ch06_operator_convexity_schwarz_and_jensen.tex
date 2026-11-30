@@ -694,19 +694,22 @@ The power, logarithm, and entropic inequalities above are special cases of the
 general function-theoretic results in Wolf's Section~5.4.  The general
 positive-map Jensen and projection-characterization theorems (Theorems~5.10--5.13
 and Corollary~5.3) are established below directly for arbitrary operator-convex
-and operator-monotone functions without relying on integral representations;
-the correction to the logarithmic clause is recorded in
-\cite{gap:wolf_ch5_operator_jensen_lieb}, the half-line domain correction for
-Theorem~5.13 and Corollary~5.3(1) is recorded in
-\cite{gap:wolf_ch5_thm513_and_perspective_domain}, and the remaining open
-integral-representation characterizations (Theorems~5.8--5.9) are recorded in
-\cite{gap:wolf_ch5_operator_convexity_scope}.
+and operator-monotone functions without relying on integral representations,
+followed by L\"owner's theorem (Theorem~5.9) and the integral characterization of
+operator-convex functions on $[0,\infty)$ (Theorem~5.8); the correction to the
+logarithmic clause is recorded in \cite{gap:wolf_ch5_operator_jensen_lieb}, the
+half-line domain correction for Theorem~5.13 and Corollary~5.3(1) is recorded
+in \cite{gap:wolf_ch5_thm513_and_perspective_domain}, the constant-function
+Pick boundary in Theorem~5.9 is recorded in
+\cite{gap:wolf_ch5_thm59_constant_pick_boundary}, and the scope audit of
+Section~5.4 is recorded in \cite{gap:wolf_ch5_operator_convexity_scope}.
 
 The finite-measure representation in Theorem~5.8 requires a further
 correction: writing $M=\mu((0,\infty))<\infty$, its kernel satisfies
 $0\leq yx^2/(y+x)\leq x^2$ for $x,y>0$, and hence
 $0\leq f(x)-a-bx\leq(c+M)x^2$ near zero. The operator-convex
-function $x^{3/2}$ violates this bound; see
+function $x^{3/2}$ violates this bound; both the counterexample and the exact
+corrected integral characterization are proved below and recorded in
 \cite{gap:wolf_ch5_finite_measure_representation}.
 
 \begin{lemma}[Ordered integration through a linear map]
@@ -1211,6 +1214,345 @@ Apply integral assembly to the two assumed representations.
     $T(f(A))=\tfrac{1}{4a}\Id>\tfrac{1}{6a}\Id=f(T(A))$. For (2), put
     $f(x)=(1-x)^{-1}-1$ and $A=-\Id$, giving
     $T(f(A))=-\tfrac14\Id>-\tfrac13\Id=f(T(A))$.
+\end{proof}
+
+\section{L\"owner's theorem and integral representations}
+
+This section establishes L\"owner's characterization of operator-monotone
+functions on $(0,\infty)$ \cite[Theorem~5.9, Equation~(5.19)]{Wolf2012Quantum}
+and the integral characterization of operator-convex functions on $[0,\infty)$
+associated with \cite[Theorem~5.8, Equation~(5.18)]{Wolf2012Quantum}. The
+implication from operator monotonicity to the integral representation follows
+Hansen's Krein--Milman argument \cite{Hansen2013FastTrack}: Duhamel expansions
+and Fourier divided-difference formulas yield Kraus's theorem for smooth
+operator-convex functions; operator-monotone duality and smooth mollification
+produce Hansen's splitting lemma; Krein--Milman and Prokhorov compactness yield
+the integral representation on $[0,\infty)$; and a shift-and-limit argument
+passes to $(0,\infty)$. The converse from Pick analytic continuations uses the
+Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
+
+\subsection{Duhamel expansions and Kraus's divided-difference theorem}
+
+\begin{lemma}[First- and second-order Duhamel identities for unitary exponentials]
+    \label{lem:duhamel_exponential}
+    \lean{Matrix.dividedDiff, Matrix.duhamel_first, Matrix.duhamel_second_even,
+        Matrix.tendsto_duhamel_second_even}
+    \leanok
+    Let $A,H\in\MN n$ and $\xi\in\R$, and write $U_\xi(X)=e^{i\xi X}$.
+    \begin{enumerate}
+        \item For any $A,B\in\MN n$,
+              \begin{align}
+                  U_\xi(B)-U_\xi(A)
+                  &=i\xi\int_0^1 e^{i\xi s B}(B-A)e^{i\xi(1-s)A}\,ds.
+                  \notag
+              \end{align}
+        \item For $t\neq 0$, the symmetric second difference quotient
+              $t^{-2}\bigl(U_\xi(A+tH)+U_\xi(A-tH)-2U_\xi(A)\bigr)$ admits an
+              explicit double-integral Duhamel representation whose limit as
+              $t\to 0$ is
+              \begin{align}
+                  -2\xi^2\int_0^1\int_0^{1-s}
+                  e^{i\xi(1-s-u)A} H e^{i\xi u A} H e^{i\xi s A}\,du\,ds.
+                  \notag
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Apply the fundamental theorem of calculus to
+    $s\mapsto e^{i\xi sB}e^{i\xi(1-s)A}$ to obtain the first-order Duhamel
+    formula. Differentiating $t\mapsto U_\xi(A+tH)$ and applying the
+    first-order formula to the difference quotient of the derivative yields the
+    symmetric second-order Duhamel identity; dominated convergence gives the
+    limit as $t\to 0$.
+\end{proof}
+
+\begin{lemma}[Fourier representation of divided differences]
+    \label{lem:fourier_divided_diff}
+    \lean{Matrix.expDiv1, Matrix.expDiv2, Matrix.integral_exp_first,
+        Matrix.integral_exp_second_diag, Matrix.exists_fourier_rep_of_contDiffOn,
+        Matrix.tsum_expDiv1_eq_dividedDiff, Matrix.tsum_expDiv2_eq_dividedDiff}
+    \leanok
+    \uses{lem:duhamel_exponential}
+    Let $I\subseteq\R$ be open and let $f\in C^k(I)$ ($k\ge 4$). On any compact
+    interval $[a,b]\subseteq I$, $f$ coincides with an absolutely convergent
+    Fourier series $\sum_{n\in\Z}c_n e^{in\omega x}$ whose coefficients satisfy
+    $\sum_{n\in\Z}\lvert c_n\rvert n^2<\infty$. Moreover, termwise integration
+    of the exponential kernels identifies the first divided difference
+    $f^{[1]}(x,y)$ and the second divided difference of $g(x)=f(x)/x$
+    (when $0\in I$ and $f(0)=0$) with the corresponding convergent sums of
+    exponential divided differences.
+\end{lemma}
+\begin{proof}\leanok
+    Multiply $f$ by a smooth bump function supported in a padded compact
+    subinterval of $I$ to obtain a $C^k$ periodic function, and bound its
+    Fourier coefficients by integrating by parts $k$ times. Explicit evaluation
+    of the one- and two-dimensional exponential integrals produces the divided
+    difference kernels, and absolute convergence permits termwise summation.
+\end{proof}
+
+\begin{theorem}[Kraus's theorem and L\"owner matrix criterion]
+    \label{thm:kraus_divided_diff}
+    \lean{Matrix.isOperatorMonotoneOn_of_loewnerMatrix_posSemidef,
+        Matrix.isOperatorMonotoneOn_div_of_isOperatorConvexOn}
+    \leanok
+    \uses{def:operator_convex_monotone, lem:duhamel_exponential, lem:fourier_divided_diff}
+    Let $I\subseteq\R$ be an open interval.
+    \begin{enumerate}
+        \item If $q\in C^3(I)$ has positive semidefinite L\"owner matrix
+              $\bigl(q^{[1]}(\lambda_i,\lambda_j)\bigr)_{i,j}$ for every finite
+              family $(\lambda_i)$ in $I$, then $q$ is operator monotone on $I$.
+        \item If $0\in I$, $f\in C^5(I)$ is operator convex on $I$, and
+              $f(0)=0$, then $q(x)=f^{[1]}(x,0)$ is operator monotone on $I$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    For (1), let $A\le B$ have spectra in $I$ and set $A_s=(1-s)A+sB$. By the
+    Fourier series representation and the first-order Duhamel identity, the
+    directional derivative $\frac{d}{ds}q(A_s)$ is the Schur product of the
+    L\"owner matrix of $q$ at the eigenvalues of $A_s$ with $B-A$ in the
+    eigenbasis of $A_s$, which is positive semidefinite by the Schur product
+    theorem. Integrating from $0$ to $1$ gives $q(A)\le q(B)$.
+    For (2), applying operator convexity to $A\pm tH$ and letting $t\to 0$
+    via the second-order Duhamel formula shows that the second derivative
+    quadratic form of $f$ is positive semidefinite; taking $H$ to be a rank-one
+    perturbation coupling $0$ to an arbitrary finite tuple $(\lambda_i)$ yields
+    positivity of the L\"owner matrix of $q$, and (1) concludes the proof.
+\end{proof}
+
+\subsection{Duality, Hansen's splitting lemma, and the Krein--Milman representation}
+
+\begin{lemma}[Operator-monotone duality and Hansen's splitting lemma]
+    \label{lem:hansen_duality_splitting}
+    \lean{Matrix.dualOpMon, Matrix.IsOperatorMonotoneOn.dual,
+        Matrix.IsOperatorMonotoneOn.continuousOn_Ioi_of_Ioi,
+        Matrix.opMon_Ici_of_Ioi_continuousOn,
+        Matrix.IsOperatorMonotoneOn.exists_dividedDiff_split}
+    \leanok
+    \uses{def:operator_convex_monotone, thm:wolf_thm_5_13_monotone_jensen,
+        thm:kraus_divided_diff}
+    \begin{enumerate}
+        \item Every operator-monotone function $q$ on $(0,\infty)$ is
+              continuous on $(0,\infty)$; if it extends continuously to
+              $[0,\infty)$, then the extension is operator monotone on
+              $[0,\infty)$.
+        \item If $h$ is operator monotone on $[0,\infty)$ with $h(0)=0$, then
+              its dual $h^*(t)=t\,h(t^{-1})$ for $t>0$ (with
+              $h^*(0)=\lim_{s\to\infty}h(s)/s$) is operator monotone on
+              $[0,\infty)$.
+        \item If $h$ is operator monotone on $[0,\infty)$, right-continuous at
+              $0$, with $h(0)=0$ and $h(1)=1$, then there exists $\alpha\in[0,1]$
+              such that $g(t)=\alpha$ for $t=1$ and $g(t)=(h(t)-1)/(t-1)$ for
+              $t\neq 1$ satisfies that both $t\mapsto 1-g(t)$ and
+              $t\mapsto t\,g(t)$ are operator monotone on $[0,\infty)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Part~(1) follows from shifting by $u/2>0$ and invoking automatic continuity
+    on $(0,\infty)$ (Lemma~\ref{lem:wolf_eq_5_36_and_regularity}), together
+    with continuity of functional calculus under $A+\varepsilon\Id\to A$.
+    Part~(2) follows from Theorem~\ref{thm:wolf_thm_5_13_monotone_jensen} via
+    $B^{-1/2}h(B)B^{-1/2}\le A^{-1/2}h(A)A^{-1/2}$ after conjugating by
+    $A^{1/2}B^{-1/2}$ and taking inverses.
+    For Part~(3), convolving $h$ with compactly supported smooth nonnegative
+    mollifiers gives $C^\infty$ approximations $f_k$ that are operator monotone
+    on $(-\varepsilon_k,\infty)$ with $f_k(0)=0$ and $f_k(1)=1$. Applying
+    Theorem~\ref{thm:kraus_divided_diff}(2) to $s\mapsto 1-f_k(s+1)$ and to
+    $s\mapsto 1-f_k^*(s+1)$ (combined with duality) shows that both
+    $1-f_k^{[1]}(\cdot,1)$ and $t\,f_k^{[1]}(t,1)$ are operator monotone on
+    $[0,\infty)$ with $f_k'(1)\in[0,1]$. Passing to a convergent subsequence of
+    $f_k'(1)$ yields $\alpha\in[0,1]$.
+\end{proof}
+
+\begin{theorem}[Krein--Milman representation on ${[0,\infty)}$ and shift-and-limit on $(0,\infty)$]
+    \label{thm:loewner_krein_milman}
+    \lean{Matrix.loewnerElem, Matrix.isOperatorMonotoneOn_loewnerElem,
+        Matrix.loewnerSlice, Matrix.exists_loewnerElem_integral_of_mem_loewnerSlice,
+        Matrix.IsOperatorMonotoneOn.exists_loewner_integral_representation}
+    \leanok
+    \uses{lem:hansen_duality_splitting}
+    \begin{enumerate}
+        \item Every function $h$ in the normalized operator-monotone slice
+              $K=\{h\text{ operator monotone on }[0,\infty)\mid h(0)=0,\,h(1)=1,\,
+              h|_{(-\infty,0)}=0\}$ admits a Borel probability measure $\nu$ on
+              $[0,1]$ such that
+              \begin{align}
+                  h(t)&=\int_{[0,1]}\frac{t}{(1-u)+ut}\,d\nu(u)
+                  \qquad(t>0).
+                  \notag
+              \end{align}
+        \item Every operator-monotone function $f$ on $(0,\infty)$ admits
+              $a\in\R$, $b\ge 0$, and a finite positive Borel measure $\mu$
+              supported on $(-\infty,0]$ such that
+              \begin{align}
+                  f(x)&=a+bx+\int_{(-\infty,0]}\frac{1+xy}{y-x}\,d\mu(y)
+                  \qquad(x>0).
+                  \label{eq:wolf_5_19_bp}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    In the product topology on $\R^\R$, $K$ is convex and compact (bounded by
+    $0\le h(x)\le\max(1,x)$). Separating any jump at $0$ and applying
+    Lemma~\ref{lem:hansen_duality_splitting}(3) shows that every extreme point
+    of $K$ is one of the elementary kernels $t\mapsto t/((1-u)+ut)$ for
+    $u\in[0,1]$ (or $\mathbf 1_{(0,\infty)}$ at $u=1$). By the Krein--Milman
+    theorem and Prokhorov compactness of probability measures on $[0,1]$, this
+    gives (1). For (2), if $f(1)=f(2)$ then applying (1) to shifted slices
+    forces $f$ to be constant on $(0,\infty)$. Otherwise, applying (1) to
+    $t\mapsto(f(t+a_k)-f(a_k))/(f(1+a_k)-f(a_k))$ with $a_k=(k+3)^{-1}\downarrow 0$,
+    re-normalizing at $x=1,2$, taking a weak-$*$ cluster point $\rho$ on
+    $[0,1]$ (supported on $[0,1/2]$), splitting off the atom at $0$ into $bx$,
+    and pulling back $(0,1/2]$ via $y=2-v^{-1}\in(-\infty,0]$ produces
+    (\ref{eq:wolf_5_19_bp}).
+\end{proof}
+
+\subsection{Herglotz--Nevanlinna representation and L\"owner's theorem}
+
+\begin{theorem}[Herglotz and Nevanlinna--Pick integral representations]
+    \label{thm:herglotz_nevanlinna}
+    \lean{Matrix.eq_const_of_re_eq_zero_on_ball, Matrix.herglotz_representation_ball,
+        Matrix.nevanlinna_representation_upperHalfPlane}
+    \leanok
+    \begin{enumerate}
+        \item Every holomorphic function $g$ on the open unit disk $\mathbb D$
+              with $\re g\ge 0$ admits a Borel probability measure $\rho$ on
+              $[0,2\pi]$ such that for all $w\in\mathbb D$,
+              \begin{align}
+                  g(w)&=i\im g(0)+\re g(0)\int_{[0,2\pi]}
+                  \frac{e^{i\theta}+w}{e^{i\theta}-w}\,d\rho(\theta).
+                  \notag
+              \end{align}
+        \item Every holomorphic function $F$ on the open upper half-plane
+              $\mathbb H=\{z\in\C\mid\im z>0\}$ with $\im F\ge 0$ admits
+              $a\in\R$, $b\ge 0$, and a finite positive Borel measure $\mu$ on
+              $\R$ such that for all $z\in\mathbb H$,
+              \begin{align}
+                  F(z)&=a+bz+\int_{\R}\frac{1+zy}{y-z}\,d\mu(y).
+                  \notag
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    For (1), on each smaller disk $B(0,R_k)$ with $R_k=1-(k+2)^{-1}\uparrow 1$,
+    the Poisson--Herglotz integral has the same real part as $g$ and agrees
+    with $g$ at $0$, hence equals $g$ on $B(0,R_k)$ because holomorphic
+    functions with zero real part are constant. Extracting a weak-$*$ cluster
+    point of the normalized boundary densities on $[0,2\pi]$ yields the
+    representation on $\mathbb D$. For (2), pull back $g(w)=-i F(i(1+w)/(1-w))$
+    by the Cayley transform $w=(z-i)/(z+i)$: the boundary atoms at
+    $\theta\in\{0,2\pi\}$ yield $bz$, and on $(0,2\pi)$ the substitution
+    $y=-\cot(\theta/2)$ transforms $i(e^{i\theta}+w)/(e^{i\theta}-w)$ directly
+    into $(1+zy)/(y-z)$.
+\end{proof}
+
+\begin{theorem}[L\"owner's theorem]
+    \label{thm:wolf_thm_5_9_loewner}
+    \lean{Matrix.LoewnerIntegralRep, Matrix.HasPickContinuation,
+        Matrix.HasStrictPickContinuation, Matrix.loewner_tfae,
+        Matrix.loewner_tfae_of_not_const, Matrix.not_hasStrictPickContinuation_const}
+    \leanok
+    \uses{def:operator_convex_monotone, lem:ordered-integral-linear-map,
+        thm:loewner_krein_milman, thm:herglotz_nevanlinna}
+    For any function $f\colon\R\to\R$, the following are equivalent:
+    \begin{enumerate}
+        \item $f$ is operator monotone on $(0,\infty)$;
+        \item $f$ extends to a holomorphic function $F$ on the slit plane
+              $\C\setminus(-\infty,0]$ with $\im F(z)\ge 0$ whenever
+              $\im z>0$;
+        \item there exist $a\in\R$, $b\ge 0$, and a finite positive Borel
+              measure $\mu$ supported on $(-\infty,0]$ such that
+              (\ref{eq:wolf_5_19_bp}) holds for all $x>0$.
+    \end{enumerate}
+    If in addition $f$ is not constant on $(0,\infty)$, then item~(2) may be
+    strengthened to strict positivity $\im F(z)>0$ for all $z$ with $\im z>0$;
+    conversely, no constant function admits such a strict Pick continuation.
+    This is \cite[Theorem~5.9, Equation~(5.19)]{Wolf2012Quantum} with the
+    constant-function boundary correction recorded in
+    \cite{gap:wolf_ch5_thm59_constant_pick_boundary}.
+\end{theorem}
+\begin{proof}\leanok
+    $(1)\Rightarrow(3)$ is Theorem~\ref{thm:loewner_krein_milman}(2).
+    For $(3)\Rightarrow(1)$, each kernel
+    $(1+xy)/(y-x)=-y-(1+y^2)(x-y)^{-1}$ ($y\le 0$) is operator monotone on
+    $(0,\infty)$ by inverse antitonicity, and ordered integration
+    (Lemma~\ref{lem:ordered-integral-linear-map}) assembles the integral.
+    For $(3)\Rightarrow(2)$, differentiating under the integral sign gives
+    holomorphicity of $F(z)=a+bz+\int_{(-\infty,0]}(1+zy)/(y-z)\,d\mu(y)$ on
+    $\C\setminus(-\infty,0]$, with
+    $\im F(z)=b\im z+\int_{(-\infty,0]}(1+y^2)\im z\,\lvert y-z\rvert^{-2}\,d\mu(y)\ge 0$,
+    strictly positive whenever $b>0$ or $\mu\neq 0$ (i.e.\ whenever $f$ is not
+    constant).
+    For $(2)\Rightarrow(3)$, Theorem~\ref{thm:herglotz_nevanlinna}(2) represents
+    $F$ on $\mathbb H$ by a finite measure $\mu$ on $\R$. For any
+    $0<c<d$, uniform continuity of $\im F$ on $[c,d]\times[0,1]$ gives
+    $\int_c^d \im F(x+i\varepsilon)\,dx\to 0$ as $\varepsilon\downarrow 0$,
+    while Fubini's theorem bounds this integral from below by
+    $\int_{(c,d)}(\arctan((d-y)/\varepsilon)-\arctan((c-y)/\varepsilon))\,d\mu(y)
+    \to\pi\mu((c,d))$, forcing $\mu((0,\infty))=0$; dominated convergence as
+    $\varepsilon\downarrow 0$ yields (\ref{eq:wolf_5_19_bp}). If $f\equiv c$ is
+    constant, taking $x=2$ minus $x=1$ forces $b=0$ and $\mu=0$, hence
+    $\im F(i)=0$.
+\end{proof}
+
+\subsection{Integral characterization of operator-convex functions on ${[0,\infty)}$}
+
+\begin{theorem}[Integral characterization of operator-convex functions on ${[0,\infty)}$]
+    \label{thm:wolf_thm_5_8_operator_convex}
+    \lean{Matrix.opConvexKernel,
+        Matrix.IsOperatorConvexOn.isOperatorMonotoneOn_div_of_Ici,
+        Matrix.isOperatorConvexOn_Ici_iff_integral_representation,
+        Matrix.isOperatorConvexOn_Ici_continuousWithinAt_zero_iff,
+        Matrix.isOperatorConvexOn_of_wolf_eq518,
+        Matrix.not_wolf_thm58_finite_measure_rpow_three_halves}
+    \leanok
+    \uses{def:operator_convex_monotone, thm:wolf_thm_5_11_subunital_jensen,
+        thm:wolf_thm_5_9_loewner, thm:operator_convexOn_rpow}
+    Define $K(0,s)=0$ and $K(x,s)=x(sx-1)/(s+x)$ for $x>0$ and $s\ge 0$.
+    \begin{enumerate}
+        \item A function $f\colon\R\to\R$ is operator convex on $[0,\infty)$ if
+              and only if there exist $a,b,c\in\R$ with $c\ge 0$ and a finite
+              positive Borel measure $\nu$ supported on $[0,\infty)$ such that
+              \begin{align}
+                  f(x)&=a+bx+cx^2+\int_{[0,\infty)}K(x,s)\,d\nu(s)
+                  \qquad(x\ge 0).
+                  \label{eq:wolf_5_18_corrected}
+              \end{align}
+        \item In (\ref{eq:wolf_5_18_corrected}), $f$ is right-continuous at $0$
+              on $[0,\infty)$ if and only if $\nu(\{0\})=0$.
+        \item Sufficiency of \cite[Theorem~5.8, Equation~(5.18)]{Wolf2012Quantum}:
+              every function of the form
+              $a+bx+cx^2+\int_{(0,\infty)}yx^2/(y+x)\,d\mu(y)$ with $c\ge 0$
+              and finite $\mu$ is operator convex on $[0,\infty)$.
+        \item Failure of finite-measure necessity in
+              \cite[Theorem~5.8, Equation~(5.18)]{Wolf2012Quantum}: the function
+              $x\mapsto x^{3/2}$ is operator convex on $[0,\infty)$, yet admits
+              no representation of the printed finite-measure form in (3).
+    \end{enumerate}
+    See \cite{gap:wolf_ch5_finite_measure_representation} and
+    \cite{HansenPedersen1982Jensen}.
+\end{theorem}
+\begin{proof}\leanok
+    For the forward direction of (1), set $f_0(x)=f(x)-f(0)$. For positive
+    definite $A\le B$, the operator $K=A^{1/2}B^{-1/2}$ is a contraction
+    ($K^\dagger K\le\Id$, hence $KK^\dagger\le\Id$) with $KBK^\dagger=A$.
+    Applying subunital operator Jensen
+    (Theorem~\ref{thm:wolf_thm_5_11_subunital_jensen}(3)) to
+    $T(X)=KXK^\dagger$ and conjugating by $A^{-1/2}$ shows that
+    $x\mapsto(f(x)-f(0))/x$ is operator monotone on $(0,\infty)$. Applying
+    Theorem~\ref{thm:wolf_thm_5_9_loewner} and pushing the measure forward by
+    $s=-y$ yields (\ref{eq:wolf_5_18_corrected}). Conversely, for $s=0$ we have
+    $K(x,0)=-\mathbf 1_{x>0}$ (operator convex) and for $s>0$ we have
+    $K(x,s)=sx-(1+s^2)+s(1+s^2)(x+s)^{-1}$ (operator convex); ordered
+    integration assembles (\ref{eq:wolf_5_18_corrected}), and the same
+    decomposition $yx^2/(y+x)=yx-y^2+y^3(x+y)^{-1}$ proves (3).
+    For (2), $\lvert K(x,s)\rvert\le x^2+1\le 2$ for $x\in(0,1]$ and
+    $K(x,s)\to -\mathbf 1_{s=0}$ as $x\downarrow 0$, so dominated convergence
+    gives $\lim_{x\downarrow 0}f(x)=a-\nu(\{0\})$.
+    For (4), $x\mapsto x^{3/2}$ is operator convex by
+    Theorem~\ref{thm:operator_convexOn_rpow}, whereas any finite-measure
+    representation of the form (3) satisfies $0\le f(x)-a-bx\le(c+\mu((0,\infty)))x^2$
+    for all $x>0$, forcing $a=b=0$ and $x^{-1/2}\le c+\mu((0,\infty))$, a
+    contradiction for $x=(c+\mu((0,\infty))+1)^{-2}$.
 \end{proof}
 
 \section{Source boundary for Wolf's unitary comparison}

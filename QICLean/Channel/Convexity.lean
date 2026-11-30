@@ -9,12 +9,23 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Channel.Convexity
 
 import QICLean.Channel.Convexity.ConvexFunctionalMonotonicity
+import QICLean.Channel.Convexity.DividedDifferenceDerivative
+import QICLean.Channel.Convexity.DuhamelExponential
+import QICLean.Channel.Convexity.ExpDividedDiff
+import QICLean.Channel.Convexity.FourierDividedDiff
+import QICLean.Channel.Convexity.HerglotzNevanlinna
 import QICLean.Channel.Convexity.IntegralJensen
 import QICLean.Channel.Convexity.LiebConcavity
 import QICLean.Channel.Convexity.LiebConvexity
+import QICLean.Channel.Convexity.LoewnerKreinMilman
+import QICLean.Channel.Convexity.LoewnerRepresentation
+import QICLean.Channel.Convexity.LoewnerTheorem
 import QICLean.Channel.Convexity.OperatorConvexCounterexamples
+import QICLean.Channel.Convexity.OperatorConvexIntegral
 import QICLean.Channel.Convexity.OperatorConvexJensen
 import QICLean.Channel.Convexity.OperatorJensenAux
+import QICLean.Channel.Convexity.OperatorMonotoneDual
 import QICLean.Channel.Convexity.OperatorMonotoneJensen
+import QICLean.Channel.Convexity.OperatorMonotoneSplitting
 import QICLean.Channel.Convexity.OperatorPerspective
 import QICLean.Channel.Convexity.TensorPowerConvexity

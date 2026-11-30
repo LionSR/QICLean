@@ -9,10 +9,10 @@
 
 \title{The Finite-Measure Obstruction in Wolf Theorem 5.8}
 \author{}
-\date{2026-11-17}
+\date{2026-11-30}
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 \section{A finite-measure obstruction in Theorem 5.8}
 
@@ -51,23 +51,65 @@ Equation~\ref{eq:wolf_ch5_finite_measure_representation_tangent_remainder} would
 contradiction. This obstruction concerns the representation itself, not
 merely the proof of the Jensen consequences.
 
-A corrected characterization must change the measure condition or the
-kernel and normalization, and must specify the endpoint regularity. Merely
-dropping finiteness without specifying convergence is not a replacement
-theorem. The general integral characterization remains open pending that
-precise replacement. Its necessity direction must not be used as a
-prerequisite for arbitrary-function Jensen in its present form. The
-sufficiency direction with a finite positive measure is not contradicted
-by this example.
+A corrected characterization changes the kernel normalization so that a finite
+positive Borel measure suffices without imposing any smoothness or continuity
+assumption at zero. Writing
+\begin{align}
+  K(x,s)&:=\begin{cases}
+    0, & x=0,\\
+    \dfrac{x(sx-1)}{s+x}, & x>0,
+  \end{cases}
+  \label{eq:wolf_ch5_finite_measure_representation_corrected_kernel}
+\end{align}
+a function $f\colon[0,\infty)\to\mathbb R$ is operator convex on $[0,\infty)$ if
+and only if there exist $a,b,c\in\mathbb R$ with $c\geq 0$ and a finite positive
+Borel measure $\nu$ supported on $[0,\infty)$ such that
+\begin{align}
+  f(x)&=a+bx+cx^2+\int_{[0,\infty)}K(x,s)\,d\nu(s)
+  \label{eq:wolf_ch5_finite_measure_representation_corrected_rep}
+\end{align}
+for all $x\geq 0$. Moreover, $f$ is right-continuous at $0$ if and only if
+$\nu(\{0\})=0$. (Indeed, for $s>0$ we have $K(x,s)\to 0$ as $x\downarrow 0$,
+whereas $K(x,0)=-1$ for all $x>0$, so $\lim_{x\downarrow 0}f(x)=a-\nu(\{0\})$.)
+The kernel $K(x,s)$ is obtained by multiplying L\"owner's kernel
+$(1+xy)/(y-x)$ for $g(x)=(f(x)-f(0))/x$ by $x$ and substituting $s=-y\geq 0$;
+it satisfies $|K(x,s)|\leq x^2+1$ uniformly in $s\geq 0$, ensuring integrability
+for every finite measure $\nu$ while accommodating $x^{3/2}$, $x\log x$, and
+jump discontinuities at $0$.
 
+The sufficiency direction of the printed finite-measure representation
+Equation~\ref{eq:wolf_ch5_finite_measure_representation_source} remains valid
+and is formalized separately.
+
+\section{Formalization}
+
+All four parts are formalized in \doclink{QICLean/Channel/Convexity/OperatorConvexIntegral}:
+\begin{itemize}
+  \item \leanid{Matrix.not_wolf_thm58_finite_measure_rpow_three_halves}:
+        formalized proof that $x\mapsto x^{3/2}$ is operator convex on
+        $[0,\infty)$ and admits no representation of the printed finite-measure
+        form Equation~\ref{eq:wolf_ch5_finite_measure_representation_source}.
+  \item \leanid{Matrix.isOperatorConvexOn_of_wolf_eq518}: sufficiency of the
+        printed finite-measure representation
+        Equation~\ref{eq:wolf_ch5_finite_measure_representation_source}.
+  \item \leanid{Matrix.isOperatorConvexOn_Ici_iff_integral_representation}:
+        exact unrestricted characterization
+        Equation~\ref{eq:wolf_ch5_finite_measure_representation_corrected_rep}
+        using \leanid{Matrix.opConvexKernel}.
+  \item \leanid{Matrix.isOperatorConvexOn_Ici_continuousWithinAt_zero_iff}:
+        right-continuity of $f$ at $0$ on $[0,\infty)$ is equivalent to
+        $\nu(\{0\})=0$.
+\end{itemize}
 
 \section{Verdict}
-The necessity direction of the printed characterization is false. The
-counterexample is a mathematical argument, not a formalized counterexample.
-The classification remains open because a corrected replacement
-characterization, with precise convergence and endpoint hypotheses, has not
-been supplied. This is distinct from the open general formalization scope
-recorded in \path{docs/paper-gaps/wolf_ch5_operator_convexity_scope.tex}.
+The necessity direction of the printed characterization is false, as witnessed
+by the formalized counterexample $x\mapsto x^{3/2}$. The gap is resolved by
+formalizing the counterexample, the sufficiency of the printed finite-measure
+formula, and the exact corrected characterization
+Equation~\ref{eq:wolf_ch5_finite_measure_representation_corrected_rep} together
+with its endpoint continuity criterion $\nu(\{0\})=0$. The general Chapter~5
+scope note \path{docs/paper-gaps/wolf_ch5_operator_convexity_scope.tex} is
+likewise resolved.
 
 \bibliographystyle{alpha}
 \bibliography{references}
