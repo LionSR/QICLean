@@ -1791,6 +1791,41 @@ Theorem~\ref{thm:trace_norm_abs}.
     embedding them into the extended nonnegative reals.
 \end{proof}
 
+\begin{theorem}[Birkhoff contraction for finite-distance cone pairs]
+    \label{thm:birkhoff_contraction_finite_distance_boundary}
+    \lean{ProperCone.projectiveEDist_map_le_diameter_factor_of_cone_finite}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $C$ and $K$ be closed salient cones, with $C$ of nonempty
+    interior, and let $T$ be a continuous positive linear map.
+    For nonzero $x,y\in C$ at finite extended projective distance,
+    including boundary points, one has
+    \begin{align}
+        \overline D_K(Tx,Ty)\le k(\Delta(T))\,\overline D_C(x,y).
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,thm:extended_projective_distance_finite,
+        thm:extended_projective_distance_nonexpansive,
+        thm:birkhoff_relaxed_interior_residuals,thm:finite_projective_distance_le_sandwich,
+        thm:birkhoff_extended_interior_diameter,lem:closed_finite_projective_sublevel}
+    The positive lower bounds in both directions imply that if one
+    image is zero, so is the other, by salience. Infinite diameter
+    gives coefficient one and ordinary nonexpansiveness. Otherwise
+    take the attained scales $m=\inf(x/y)$ and $M=1/\inf(y/x)$, so
+    $0<m\le M$. For $u\in\operatorname{int}C$ and $t>0$, set
+    $x_t=x+tmu$ and $y_t=y+tu$. Their residuals satisfy
+    \begin{align}
+        x_t-my_t &= x-my\in C,\\
+        My_t-x_t &= My-x+t(M-m)u\in C.
+    \end{align}
+    Both perturbed vectors are interior, and the retained sandwich
+    gives $\overline D_C(x_t,y_t)\le\log(M/m)=\overline D_C(x,y)$.
+    Apply the interior contraction bound and let $t$ decrease to zero.
+    The output bound is finite, so it passes to the nonzero limiting
+    images.
+\end{proof}
+
 \begin{definition}[Expanding diagonal map on the quadrant]
     \label{def:expanding_quadrant_map}
     \lean{ProjectiveDiameterCounterexample.quadrant,

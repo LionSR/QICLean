@@ -152,4 +152,92 @@ theorem exists_order_bounds_map_of_projectiveDiameter_ne_top
       smul_add, smul_smul, smul_smul, inv_mul_cancel₀ hε.ne', one_smul] at h
     exact h
 
+/-- The Birkhoff coefficient also bounds contraction on every nonzero
+cone pair of finite input distance. Both outputs may vanish, but
+comparability rules out a mixed zero and nonzero output. -/
+theorem projectiveEDist_map_le_diameter_factor_of_cone_finite
+    (hC : (C : ConvexCone ℝ E).Salient) (hK : (K : ConvexCone ℝ F).Salient)
+    {T : E →L[ℝ] F} (hT : ∀ z ∈ C, T z ∈ K)
+    {u : E} (hu : u ∈ interior (C : Set E))
+    (hx : x ∈ C) (hx₀ : x ≠ 0) (hy : y ∈ C) (hy₀ : y ≠ 0)
+    (hf : C.projectiveEDist x y ≠ ⊤) :
+    K.projectiveEDist (T x) (T y) ≤
+      projectiveContractionFactor (C.projectiveDiameter K T.toLinearMap) *
+        C.projectiveEDist x y := by
+  obtain ⟨hm, hn⟩ := (projectiveEDist_ne_top_iff hx₀ hy₀).1 hf
+  obtain ⟨_, hlo⟩ := lowerRatio_mem_of_salient hC hx hy hy₀
+  obtain ⟨_, hrev⟩ := lowerRatio_mem_of_salient hC hy hx hx₀
+  have hvanish {a b : E} {r : ℝ} (hr : 0 < r) (hab : a - r • b ∈ C)
+      (hb : b ∈ C) (hTa : T a = 0) : T b = 0 := by
+    have h := hT _ hab
+    rw [map_sub, map_smul, hTa, zero_sub, ← smul_neg] at h
+    have h' := K.smul_mem h (inv_nonneg.mpr hr.le)
+    rw [smul_smul, inv_mul_cancel₀ hr.ne', one_smul] at h'
+    by_contra hne
+    exact hK _ (hT _ hb) hne h'
+  by_cases hxz : T x = 0
+  · rw [hxz, hvanish hm hlo hy hxz, projectiveEDist_zero_zero]
+    exact bot_le
+  have hyz : T y ≠ 0 := fun h => hxz (hvanish hn hrev hx h)
+  let δ := C.projectiveDiameter K T.toLinearMap
+  change K.projectiveEDist (T x) (T y) ≤ projectiveContractionFactor δ * C.projectiveEDist x y
+  by_cases hδ : δ = ⊤
+  · rw [projectiveContractionFactor, ite_eq_left hδ, one_mul]
+    exact projectiveEDist_map_le_of_images_ne_zero hC hK hT hx hy hxz hyz
+  have hd : projectiveContractionFactor δ * C.projectiveEDist x y ≠ ⊤ := by
+    apply ENNReal.mul_ne_top ?_ hf
+    simp [projectiveContractionFactor, hδ]
+  let m := C.lowerRatio x y
+  let M := (C.lowerRatio y x)⁻¹
+  have hmM : m ≤ M := by
+    rw [show M = 1 / C.lowerRatio y x by simp [M]]
+    apply (le_div_iff₀ hn).2
+    exact lowerRatio_mul_le_one_of_salient hC hx hy hx₀ hy₀
+  have hhi : M • y - x ∈ C :=
+    (inv_lowerRatio_isLeast_upperScale_of_salient hC hx hy hx₀ hn).1.2
+  have hdist : Real.log (M / m) = C.finiteProjectiveDistance x y := by
+    change Real.log ((C.lowerRatio y x)⁻¹ / m) = -Real.log (m * C.lowerRatio y x)
+    rw [div_eq_mul_inv, ← mul_inv_rev, Real.log_inv]
+  let X (t : ℝ) := x + (t * m) • u
+  let Y (t : ℝ) := y + t • u
+  let l : Filter ℝ := 𝓝[>] (0 : ℝ)
+  have hX : Tendsto (fun t => T (X t)) l (𝓝 (T x)) := by
+    have hc : Continuous (fun t => T (X t)) := by unfold X; fun_prop
+    simpa only [l, ContinuousWithinAt, X, zero_mul, zero_smul, add_zero] using
+      hc.continuousWithinAt (s := Set.Ioi 0) (x := 0)
+  have hY : Tendsto (fun t => T (Y t)) l (𝓝 (T y)) := by
+    have hc : Continuous (fun t => T (Y t)) := by unfold Y; fun_prop
+    simpa only [l, ContinuousWithinAt, Y, zero_smul, add_zero] using
+      hc.continuousWithinAt (s := Set.Ioi 0) (x := 0)
+  have hXne : ∀ᶠ t in l, T (X t) ≠ 0 := hX.eventually (isOpen_compl_singleton.mem_nhds hxz)
+  have hYne : ∀ᶠ t in l, T (Y t) ≠ 0 := hY.eventually (isOpen_compl_singleton.mem_nhds hyz)
+  have hpos : ∀ᶠ t in l, 0 < t := self_mem_nhdsWithin
+  apply projectiveEDist_le_of_tendsto hK (hT _ hx) hxz (hT _ hy) hyz hd hX hY
+  filter_upwards [hXne, hYne, hpos] with t hXt hYt ht
+  have hXi : X t ∈ interior (C : Set E) := C.add_pos_smul_mem_interior hx hu (mul_pos ht hm)
+  have hYi : Y t ∈ interior (C : Set E) := C.add_pos_smul_mem_interior hy hu ht
+  have hXC := interior_subset hXi
+  have hYC := interior_subset hYi
+  have hX₀ : X t ≠ 0 := fun e => hXt (by rw [e, map_zero])
+  have hY₀ : Y t ≠ 0 := fun e => hYt (by rw [e, map_zero])
+  have hlow : X t - m • Y t ∈ C := by
+    unfold X Y
+    rwa [smul_add, smul_smul, mul_comm m t, add_sub_add_right_eq_sub]
+  have hhigh : M • Y t - X t ∈ C := by
+    have heq : M • Y t - X t = (M • y - x) + ((M - m) * t) • u := by
+      unfold X Y
+      rw [smul_add, smul_smul, sub_mul, sub_smul, mul_comm m t]
+      abel
+    rw [heq]
+    exact C.add_mem hhi (C.smul_mem (interior_subset hu)
+      (mul_nonneg (sub_nonneg.mpr hmM) ht.le))
+  have hbound := finiteProjectiveDistance_le_of_sandwich hC hXC hYC hX₀ hY₀ hm hmM hlow hhigh
+  have hmono : C.projectiveEDist (X t) (Y t) ≤ C.projectiveEDist x y := by
+    rw [projectiveEDist_eq_ofReal hX₀ hY₀ (lowerRatio_pos_of_mem_interior hC hXi hYC hY₀)
+      (lowerRatio_pos_of_mem_interior hC hYi hXC hX₀), projectiveEDist_eq_ofReal hx₀ hy₀ hm hn]
+    exact ENNReal.ofReal_le_ofReal (hbound.trans_eq hdist)
+  refine ⟨hT _ hXC, hXt, hT _ hYC, hYt, ?_⟩
+  refine (projectiveEDist_map_le_diameter_factor hC hK hT hXi hYi).trans ?_
+  gcongr
+
 end ProperCone
