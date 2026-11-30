@@ -1292,7 +1292,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:lower_cone_ratio,def:dual_order_ratios}
     Let $C$ be closed and salient, let $a,b\in C\setminus\{0\}$, and
-    fix $k>0$. Write $m=m_C(a,b)$ and $n=m_C(b,a)$. Then $1\le kmn$ if
+    fix $k>0$. Write $m=\inf(a/b)$ and $n=\inf(b/a)$. Then $1\le kmn$ if
     and only if all continuous linear functionals $f,g$ nonnegative on
     $C$ satisfy
     \begin{align}
@@ -1639,8 +1639,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         ProperCone.projectiveEDist_le_of_tendsto}
     \leanok
     \uses{def:extended_projective_distance,def:lower_cone_ratio}
-    For nonzero $x,y$ in a closed salient cone, write $m=m_C(x,y)$ and
-    $n=m_C(y,x)$. For a finite $d\ge0$,
+    For nonzero $x,y$ in a closed salient cone, write $m=\inf(x/y)$ and
+    $n=\inf(y/x)$. For a finite $d\ge0$,
     \begin{align}
         \overline D_C(x,y)\le d &\quad\Longleftrightarrow\quad
         1\le e^d mn.
@@ -1650,7 +1650,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     of the limit are nonzero.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:extended_projective_distance_finite,thm:dual_cross_projective_bound}
+    \uses{thm:extended_projective_distance_finite,thm:dual_cross_projective_bound,
+        lem:salient_cone_ratios}
     Both inequalities require $m,n>0$. With positive ratios the
     equivalence follows by exponentiating $-\log(mn)\le d$. Apply the
     closed dual test with $k=e^d$ to pass to the limit.
@@ -1669,9 +1670,12 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:closed_finite_projective_sublevel,thm:birkhoff_relaxed_interior_residuals}
-    An infinite diameter is automatic. Otherwise fix $u\in C^\circ$.
+    An infinite diameter is automatic. Otherwise fix $u\in\operatorname{int}C$.
     As $t$ decreases to zero through positive values, $x+tu$ and $y+tu$
-    are interior and their images converge to $Tx$ and $Ty$.
+    lie in the interior, and continuity gives
+    \begin{align}
+        (T(x+tu),T(y+tu)) &\longrightarrow (Tx,Ty).
+    \end{align}
     The approximating images are eventually nonzero because their
     limits are nonzero. Their distances are bounded by definition
     of the diameter, so that bound passes to the limit.
@@ -1692,11 +1696,15 @@ Theorem~\ref{thm:trace_norm_abs}.
         thm:extended_projective_distance_finite,lem:salient_cone_ratios}
     Every nonzero positive image is at finite distance from $Tw$,
     so is dominated by a positive multiple of $Tw$. A zero image is
-    trivially dominated. For $u\in C^\circ$, choose $t>0$ small
-    enough that $u+tz\in C$. Both $T(u+tz)$ and $Tu$ are positive and
-    dominated by multiples of $Tw$. Subtracting these images and
-    dividing by $t$ gives the two bounds, with a common multiple
-    obtained by adding the two positive constants.
+    trivially dominated. Let $u\in\operatorname{int}C$ and choose
+    $t>0$ with $u+tz\in C$. Take $r,q>0$ with $rTw-T(u+tz)\in K$
+    and $qTw-Tu\in K$. Then
+    \begin{align}
+        rTw-tTz &= (rTw-T(u+tz))+Tu \in K,\\
+        qTw+tTz &= (qTw-Tu)+T(u+tz)\in K.
+    \end{align}
+    Adding $qTw$ to the first and $rTw$ to the second and dividing
+    by $t$ gives the common bound $s=(r+q)/t$.
 \end{proof}
 
 \begin{lemma}[Monotonicity of the projective contraction coefficient]
