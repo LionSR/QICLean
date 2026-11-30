@@ -1,0 +1,188 @@
+\section{Compressed boundary semidefinite programs and density repair}
+\label{sec:compressed_boundary_sdp}
+
+In the size-trimming step of Landau, Vazirani and
+Vidick~\cite[lines 472--476]{Landau2013PolynomialTime}, the left density
+matrix is restricted to the range of a column isometry $Z$ and constrained in
+trace norm after tracing out the leftmost register. This section formulates
+the resulting finite-dimensional compressed boundary semidefinite program,
+its entrywise and Gershgorin perturbation bounds, and the repair of
+approximately semidefinite certificates into exact density matrices.
+
+\begin{definition}[Compressed boundary contraction map]
+    \label{def:compressed_boundary_lm}
+    \lean{Matrix.compressedBoundaryLM,
+        Matrix.compressedBoundaryLM_apply,
+        Matrix.isometricDensityExpansion_boundary_distance,
+        Matrix.compressedBoundaryLM_distance_le,
+        Matrix.compressedDensity_program_perturbation,
+        Matrix.exists_normalizedPositiveMatrix_approximate_program,
+        Matrix.isometricDensityExpansion_program_perturbation,
+        Matrix.exists_normalized_isometricDensityExpansion_program_perturbation}
+    \leanok
+    \uses{def:boundary_contraction, lem:boundary_trace_norm_algebra}
+    For a column isometry $Z$ mapping $\mathbb C^n$ into
+    $(\mathcal A\otimes\mathcal S)\otimes\mathcal B$, the compressed boundary
+    linear map sends a matrix $\sigma$ on $\mathbb C^n$ to
+    $\Phi_Z(\sigma)=\operatorname{tr}_{\mathcal A}(Z\sigma Z^\dagger)$ on
+    $\mathcal S\otimes\mathcal B$. It is contractive in rectangular trace
+    norm: $\|\Phi_Z(\sigma)-\Phi_Z(\tau)\|_1\le\|\sigma-\tau\|_1$.
+    Consequently, perturbing a compressed density matrix $\sigma$ in trace
+    norm perturbs both its boundary contraction and its compressed energy
+    linearly, and any approximately normalized positive matrix close to a
+    feasible solution can be normalized to an exact compressed density matrix
+    and expanded via $Z(\cdot)Z^\dagger$ with explicit boundary and energy
+    perturbation bounds.
+\end{definition}
+
+\begin{theorem}[Entrywise, Gershgorin and SDP feasibility bounds]
+    \label{thm:compressed_boundary_sdp_basic}
+    \lean{BoundarySDP.rectangularTraceNorm_le_card_sq_mul_of_entry_norm_le,
+        BoundarySDP.rectangularTraceNorm_le_of_entry_norm_le,
+        BoundarySDP.norm_sq_apply_le_re_trace_mul_conjTranspose,
+        BoundarySDP.norm_mul_apply_le_card_mul_of_entry_norm_le,
+        BoundarySDP.norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le,
+        BoundarySDP.norm_trace_mul_le_card_sq_mul_of_entry_norm_le,
+        BoundarySDP.abs_re_trace_mul_sub_le_of_entry_norm_le,
+        BoundarySDP.norm_mul_conjTranspose_apply_le_card_mul_of_sq_entry_norm_le,
+        BoundarySDP.norm_gram_sub_apply_le_of_entry_norm_le,
+        BoundarySDP.neg_le_minEigenvalue_of_gershgorin,
+        BoundarySDP.neg_card_add_one_mul_le_minEigenvalue_of_entry_norm_le,
+        BoundarySDP.neg_le_minEigenvalue_of_add_smul_one_posSemidef,
+        BoundarySDP.neg_le_minEigenvalue_of_add_smul_one_eq_mul_conjTranspose,
+        BoundarySDP.compressedBoundaryLM_isHermitian,
+        BoundarySDP.norm_compressedBoundaryLM_sub_apply_le_of_entry_norm_le,
+        BoundarySDP.norm_compressedBoundaryLM_sub_apply_le_of_entry_norm_le',
+        BoundarySDP.compressedBoundaryResidual_entry_norm_le_of_coordinate_approximation,
+        BoundarySDP.rectangularTraceNorm_compressedBoundaryLM_sub_le_of_entry_norm_le,
+        BoundarySDP.compressedBoundaryResidual_rectangularTraceNorm_le_of_coordinate_approximation,
+        BoundarySDP.compressedBoundaryResidual_rectangularTraceNorm_le_of_coordinate_approximation_rev,
+        BoundarySDP.compressedBoundaryResidual_rectangularTraceNorm_le_of_boundary_center_approximation,
+        BoundarySDP.compressedBoundary_rectangularTraceNorm_le_iff_exists_posSemidef_sub,
+        BoundarySDP.IsCompressedBoundarySDPFeasibleAtEnergy,
+        BoundarySDP.IsCompressedBoundarySDPFeasibleAtEnergy.rectangularTraceNorm_bounds,
+        BoundarySDP.IsCompressedBoundarySDPFeasibleAtEnergy.entry_norm_bounds}
+    \leanok
+    \uses{def:compressed_boundary_lm, lem:boundary_trace_norm_algebra}
+    For finite complex matrices, entrywise bounds control the rectangular
+    trace norm, matrix products, Gram differences, trace pairings, and
+    minimum eigenvalues via Gershgorin's circle theorem and shifted Gram
+    factorizations $M+\varepsilon I=FF^\dagger$. The compressed boundary map
+    preserves Hermiticity and is entrywise and trace-norm Lipschitz in the
+    matrix entries and in the coordinate map $Z$. For Hermitian $X$, the
+    trace-norm boundary constraint $\|\Phi_Z(\sigma)-X\|_1\le\eta$ is
+    equivalent to the existence of positive semidefinite slack matrices
+    $P,N\ge0$ with $\Phi_Z(\sigma)-X=P-N$ and
+    $\operatorname{Re}\operatorname{tr}(P+N)\le\eta$. A triple
+    $(\sigma,P,N)$ satisfying these constraints together with
+    $\sigma\ge0$, $\operatorname{tr}\sigma=1$, and
+    $\operatorname{Re}\operatorname{tr}(\sigma K)\le E$ is called feasible
+    at energy $E$, and every feasible triple has explicit trace-norm and
+    entrywise bounds.
+\end{theorem}
+\begin{proof}\leanok
+    Entrywise bounds on products, Gram matrices, and traces follow from the
+    triangle inequality over finite sums. Gershgorin's theorem bounds the
+    minimum eigenvalue of a Hermitian matrix from its diagonal and off-diagonal
+    entry bounds, and $M+\varepsilon I\ge0$ is equivalent to
+    $-\varepsilon\le\lambda_{\min}(M)$. The slack-matrix reformulation of
+    $\|\Phi_Z(\sigma)-X\|_1\le\eta$ follows directly from
+    Lemma~\ref{lem:boundary_trace_norm_algebra}.
+\end{proof}
+
+\begin{theorem}[SDP minimization, finite nets and semidefinite repair]
+    \label{thm:compressed_boundary_sdp_repair}
+    \lean{BoundarySDP.gramCertificateMesh,
+        BoundarySDP.gramCertificateBound,
+        BoundarySDP.approxSDPDensityEntryBound,
+        BoundarySDP.approxSDPAuxEntryBound,
+        BoundarySDP.gramCertificateNetCard,
+        BoundarySDP.gramCertificateGridOrder,
+        BoundarySDP.gramCertificateGrid,
+        BoundarySDP.gramCertificateBound_pos,
+        BoundarySDP.le_gramCertificateBound,
+        BoundarySDP.approxSDPDensityEntryBound_pos,
+        BoundarySDP.approxSDPAuxEntryBound_pos,
+        BoundarySDP.gramCertificateMesh_pos,
+        BoundarySDP.gramCertificateMesh_error_le,
+        BoundarySDP.gramCertificateGridOrder_pos,
+        BoundarySDP.gramCertificateGrid_card_le,
+        BoundarySDP.exists_mem_gramCertificateGrid,
+        BoundarySDP.exists_finset_bounded_gram_certificate_net_at_error,
+        BoundarySDP.exists_finset_density_rectangularTraceNorm_net,
+        BoundarySDP.compressedBoundarySDPRealCoordinateCount,
+        BoundarySDP.compressedBoundarySDPTotalConeOrder,
+        BoundarySDP.compressedBoundarySDPRealCoordinateCount_le,
+        BoundarySDP.compressedBoundarySDPTotalConeOrder_le,
+        BoundarySDP.exists_compressed_boundary_density_iff_exists_sdp_feasible_at_energy,
+        BoundarySDP.exists_compressed_boundary_sdp_minimizer_of_nonempty,
+        BoundarySDP.exists_finset_approx_compressed_boundary_minimizer,
+        BoundarySDP.exists_finset_approx_compressed_boundary_solution_at_energy,
+        BoundarySDP.exists_finset_minimizing_approx_compressed_boundary_solution_at_energy,
+        BoundarySDP.exists_compressed_boundary_sdp_minimizer_of_feasible,
+        BoundarySDP.rectangularTraceNorm_sub_le_re_trace_add_of_posSemidef,
+        BoundarySDP.rectangularTraceNorm_le_add_of_approx_posSemidef_sub,
+        BoundarySDP.IsApproxCompressedBoundarySDPFeasibleAtEnergy,
+        BoundarySDP.compressed_boundary_density_of_approx_sdp_feasible_at_energy,
+        BoundarySDP.Matrix.IsHermitian.add_smul_one_posSemidef_of_neg_le_minEigenvalue,
+        BoundarySDP.neg_le_minEigenvalue_of_approx_gram_factor,
+        BoundarySDP.Matrix.IsHermitian.exists_add_smul_one_eq_mul_conjTranspose_of_neg_le_minEigenvalue,
+        BoundarySDP.Matrix.IsHermitian.neg_le_minEigenvalue_iff_exists_gram_factor,
+        BoundarySDP.exists_density_rectangularTraceNorm_sub_le_of_neg_le_minEigenvalue,
+        BoundarySDP.exists_density_rectangularTraceNorm_sub_le_of_trace_defect_of_minEigenvalue,
+        BoundarySDP.exists_density_program_of_neg_le_minEigenvalue,
+        BoundarySDP.exists_density_program_of_trace_defect_of_minEigenvalue,
+        BoundarySDP.exists_density_of_spectral_approx_sdp_certificate,
+        BoundarySDP.exists_density_of_fully_approx_sdp_certificate,
+        BoundarySDP.exists_posSemidef_pair_same_sub_of_neg_le_minEigenvalue}
+    \leanok
+    \uses{thm:compressed_boundary_sdp_basic, thm:trace_norm_net}
+    Every nonempty compressed boundary SDP attains its minimum energy and
+    admits finite-net approximate solutions with controlled real coordinate
+    dimension and total cone order. Moreover, a Hermitian matrix $M$
+    satisfies $-\varepsilon\le\lambda_{\min}(M)$ if and only if
+    $M+\varepsilon I=FF^\dagger$ for a square factor $F$, and explicit Gram
+    meshes provide finite nets of bounded Gram certificates at any prescribed
+    entry error. Conversely, any approximately feasible certificate
+    $(\sigma,P,N)$ whose matrices have minimum eigenvalues at least
+    $-\varepsilon$, whose trace is within a small defect of one, and whose
+    boundary residual is bounded in trace norm can be repaired by spectral
+    truncation and renormalization into an exact compressed density matrix
+    with explicitly controlled energy and boundary-contraction tolerances.
+\end{theorem}
+\begin{proof}\leanok
+    Compactness of the set of density matrices together with continuity of
+    $\Phi_Z$ and the energy functional yields existence of an exact
+    minimizer. Given an approximately semidefinite Hermitian matrix $\sigma$
+    with $\lambda_{\min}(\sigma)\ge-\varepsilon$, replacing $\sigma$ by its
+    positive part (or shifting by $\varepsilon I$) and renormalizing produces
+    a density matrix at trace-norm distance $O(n\varepsilon)$ plus the trace
+    defect; applying the same repair to the slack pair $(P,N)$ yields exact
+    positive semidefinite matrices with controlled trace sum and boundary
+    residual.
+\end{proof}
+
+\begin{theorem}[All-spectral approximate SDP certificates and density recovery]
+    \label{thm:all_spectral_approx_sdp_recovery}
+    \lean{BoundarySDP.IsCompressedBoundarySDPFeasibleAtEnergy.toAllSpectralApprox,
+        BoundarySDP.exists_allSpectralApproxCompressedBoundarySDPFeasibleAtEnergy_zero,
+        BoundarySDP.exists_density_of_all_spectral_approx_sdp_certificate,
+        BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_density}
+    \leanok
+    \uses{thm:compressed_boundary_sdp_repair}
+    Every exact compressed boundary SDP certificate is an all-spectral
+    approximate certificate at zero error parameters. Conversely, any
+    all-spectral approximate certificate with nonnegative tolerances
+    $(\varepsilon_{\mathrm{spec}},\varepsilon_{\mathrm{tr}},\varepsilon_{\mathrm{res}},\varepsilon_{\mathrm{obj}})$
+    satisfying the nondegeneracy budget repairs to an exact compressed
+    density matrix whose boundary contraction lies within an explicit
+    additive enlargement of $\eta$ and whose compressed energy lies within an
+    explicit additive enlargement of $E$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:compressed_boundary_sdp_repair}
+    Exact feasibility gives zero spectral, trace, residual, and objective
+    defects. Density recovery applies the semidefinite-repair estimates of
+    Theorem~\ref{thm:compressed_boundary_sdp_repair} simultaneously to the
+    primary matrix $\sigma$ and the slack pair $(P,N)$.
+\end{proof}

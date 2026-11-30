@@ -11,7 +11,7 @@ Circuit/Compile      2
 Circuit/Core         1
 Circuit/Model        1
 Circuit/Party        14
-Entropy              8
+Entropy              7
 Kraus                5
 ManyBody/Dynamics    3
 ManyBody/Entropy     7

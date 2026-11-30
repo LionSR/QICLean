@@ -26,8 +26,8 @@ namespace Kraus
 /-- A normalized trace factor is fixed by the adjoint Kraus map.
 This is the left fixed-point equation used in CPSV17, Proposition IV.5,
 lines 747–752 and 798–802. -/
-theorem mapLM_conjTranspose_eq_self_of_eq_trace_smul {d D : ℕ}
-    (A : Fin d → Matrix (Fin D) (Fin D) ℂ)
+theorem mapLM_conjTranspose_eq_self_of_eq_trace_smul {ι : Type*} [Fintype ι] {D : ℕ}
+    (A : ι → Matrix (Fin D) (Fin D) ℂ)
     (L R : Matrix (Fin D) (Fin D) ℂ)
     (htr : Matrix.trace (L * R) = 1)
     (hmap : ∀ X, Kraus.mapLM A X = Matrix.trace (L * X) • R) :
@@ -38,8 +38,8 @@ theorem mapLM_conjTranspose_eq_self_of_eq_trace_smul {d D : ℕ}
 
 /-- The square-root gauge of the left trace factor is trace preserving.
 Source: CPSV17, Proposition IV.5, lines 798–802. -/
-theorem tpGauge_isTP_of_mapLM_eq_trace_smul {d D : ℕ}
-    (A : Fin d → Matrix (Fin D) (Fin D) ℂ)
+theorem tpGauge_isTP_of_mapLM_eq_trace_smul {ι : Type*} [Fintype ι] {D : ℕ}
+    (A : ι → Matrix (Fin D) (Fin D) ℂ)
     (L R : Matrix (Fin D) (Fin D) ℂ) (hL : L.PosDef)
     (htr : Matrix.trace (L * R) = 1)
     (hmap : ∀ X, Kraus.mapLM A X = Matrix.trace (L * X) • R) :

@@ -40,13 +40,12 @@ only after at least three genuine occurrences across two files.
   and rewrite with `sub_mulVec`, `dotProduct_sub`, `sub_nonneg` to compare
   `star v ⬝ᵥ (A *ᵥ v)` with `star v ⬝ᵥ (B *ᵥ v)`.
 - **Reuse:** `Matrix.dotProduct_mulVec_le_of_le` in
-  `Analysis/ProjectionQuadraticBound.lean`, stated for an arbitrary finite
+  `Analysis/Order/ProjectionQuadraticBound.lean`, stated for an arbitrary finite
   index type. The real-part sibling `Matrix.re_dotProduct_mulVec_le_of_le`
-  now delegates to it, and `Channel/ConditionNumberInterpolation.lean` uses it.
-- **Remaining inline copies:** `Channel/OrderedCP.lean:164`,
-  `Entropy/ConditionalSkewPhase.lean:177`, `Entropy/ConditionalSkewStrip.lean:64`
-  and `Entropy/ConditionalSkewSetup.lean:352–353`. These can switch to the
-  shared lemma in a later cleanup.
+  delegates to it, and `Channel/KrausMap/ConditionNumberInterpolation.lean`,
+  `Channel/Dilation/OrderedCP.lean`, `Channel/PartialTrace/ConditionalSkewSetup.lean`,
+  `Channel/PartialTrace/ConditionalSkewStrip.lean`, and
+  `Entropy/Conditional/SkewPhase.lean` all use the shared lemma.
 - **Decision:** A lemma suffices; no tactic is needed.
 
 ### Dimension of a half-sample image — unconditional helper (2026-11-03)
@@ -2427,3 +2426,17 @@ unitary norm arguments.
 - **Decision:** A lemma replaces the three copies. Finite tensor multiplication is
   also exposed in `Analysis/FiniteKroneckerPowers.lean`; `Entropy/IidSurprisal.lean`
   reuses it instead of its formerly private proof. No new tactic is needed.
+
+### Matrix absolute-value positivity and CFC trace reduction — promoted lemmas (2026-11-29)
+
+- **Pattern:** (a) Convert `CFC.abs_nonneg A` to `PosSemidef` via
+  `nonneg_iff_posSemidef.mp (CFC.abs_nonneg A)`; (b) evaluate `(cfc f P).trace.re`
+  via `rw [hP.cfc_eq]; exact hP.trace_cfc_eq_sum_re f`.
+- **Reuse:** Promoted `Matrix.abs_posSemidef` to `Analysis/Order/DensityMatrix.lean`
+  (reused in `DensityRetract.lean`, `TraceNormAbs.lean`, `TraceDistance.lean`,
+  `SchattenVariational.lean`, and `ConditionalContinuity.lean`) and
+  `Matrix.IsHermitian.re_trace_cfc` to `Analysis/FunctionalCalculus/TraceCFC.lean`
+  (reused in `SchattenVariational.lean`, `TraceHolderSchatten.lean`,
+  `EntropyContinuity.lean`, and `EntropySubadditivity.lean`).
+- **Decision:** Plain named lemmas at the lowest layer needed remove all duplicated
+  idioms without introducing custom tactics.

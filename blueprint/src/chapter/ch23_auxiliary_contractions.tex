@@ -118,19 +118,58 @@ most one.
         Matrix.norm_toEuclideanCLM_le_of_norm_le_one,
         Matrix.toEuclideanLin_one_apply,
         Matrix.toEuclideanLin_mul_apply,
-        Matrix.schmidtCoeffMatrix_kronecker_one_mulVec}
+        Matrix.toEuclideanLin_diagonal_apply,
+        Matrix.trace_vecMulVec_self_star,
+        Matrix.norm_inner_le_norm_toEuclideanLin_of_fixed,
+        Matrix.norm_euclidean_prod_slice_le,
+        Matrix.aeval_toEuclideanCLM,
+        Matrix.schmidtCoeffMatrix_kronecker_one_mulVec,
+        Matrix.schmidtCoeffMatrix_kronecker_mulVec}
     \leanok
     For a square complex matrix $A$ and vectors $x,y$, the inner product
     $\langle x,Ay\rangle$ is the sum $\sum_i\overline{x_i}(Ay)_i$, and
     $\lVert Ax\rVert\le\lVert x\rVert$ when $\lVert A\rVert\le1$. The identity
-    matrix acts as the identity and a product $AB$ acts as the composition.
-    For a vector $\psi$ on a product $\alpha\times\beta$ with coefficient
-    matrix $\Psi_{ab}=\psi_{(a,b)}$ and a matrix $K$ with columns indexed by
-    $\alpha$, the vector $(K\otimes I)\psi$ has coefficient matrix $K\Psi$.
+    matrix acts as the identity, a product $AB$ acts as the composition, a
+    diagonal matrix multiplies coordinates entrywise, polynomial evaluation
+    commutes with the Euclidean action, and
+    $\operatorname{tr}(\ketbra{x}{x})=\|x\|^2$. If $Ax=x$ and $\|y\|\le1$,
+    then $|\langle x,y\rangle|\le\|Ay\|$. The norm of any slice of a vector on
+    a product index set is at most the norm of the vector. For a vector $\psi$
+    on a product $\alpha\times\beta$ with coefficient matrix
+    $\Psi_{ab}=\psi_{(a,b)}$ and matrices $K,L$ on the two factors, the vector
+    $(K\otimes L)\psi$ has coefficient matrix $K\Psi L^{\mathsf T}$ (and in
+    particular $(K\otimes I)\psi$ has coefficient matrix $K\Psi$).
 \end{lemma}
 
 \begin{proof}\leanok
-    Each statement is a direct computation in coordinates.
+    The action identities, trace formula, slice bound, and Kronecker
+    coefficient formulas are direct computations in coordinates, and
+    polynomial compatibility follows by induction on polynomials. If $Ax=x$,
+    then $|\langle x,y\rangle|=|\langle A^\dagger x,y\rangle|$ (or via
+    $x=Ax$ when $A$ is Hermitian) is bounded by $\|Ay\|$ using Cauchy--Schwarz.
+\end{proof}
+
+\begin{lemma}[Orthonormal diagonal contractions and isometric compressions]
+    \label{lem:schmidt_diagonal_and_isometric_compression}
+    \lean{Matrix.schmidtDiagonal, Matrix.l2_opNorm_schmidtDiagonal_le_one,
+        Matrix.l2_opNorm_isometricCompression_le,
+        Matrix.norm_isometricCompression_apply_le}
+    \leanok
+    \uses{lem:matrix_l2_contractions}
+    For a finite orthonormal family $(\psi_\alpha)$ and complex scalars
+    $O_\alpha$ with $|O_\alpha|\le1$, the operator
+    $D=\sum_\alpha O_\alpha\ketbra{\psi_\alpha}{\psi_\alpha}$ has operator
+    norm at most one. For any column isometry $Z$ ($Z^\dagger Z=\Id$) and
+    square matrix $H$, the compression $Z^\dagger HZ$ satisfies
+    $\|Z^\dagger HZ\|\le\|H\|$ and every matrix entry satisfies
+    $|(Z^\dagger HZ)_{ij}|\le\|H\|$.
+\end{lemma}
+\begin{proof}\leanok
+    Bessel's inequality bounds
+    $\|Dv\|^2=\sum_\alpha|O_\alpha|^2|\langle\psi_\alpha,v\rangle|^2\le\|v\|^2$.
+    For an isometry $Z$, submultiplicativity with $\|Z\|=\|Z^\dagger\|\le1$
+    gives $\|Z^\dagger HZ\|\le\|H\|$, and every entry is bounded by the
+    operator norm applied to a standard basis vector.
 \end{proof}
 
 \begin{lemma}[Rescaling an approximate contraction]
@@ -249,4 +288,33 @@ and let $m\ge1$.
 \begin{proof}\leanok
     Regrouping the product coordinates factors
     $\|\eta\otimes\eta'\|^2=\|\eta\|^2\|\eta'\|^2$.
+\end{proof}
+
+\begin{lemma}[Block-product factorization from prefix rank-one identities]
+    \label{lem:product_factors_of_cross_mul}
+    \lean{EuclideanSpace.spliceBlocks,
+        EuclideanSpace.factors_of_cross_mul,
+        EuclideanSpace.exists_unit_factors_of_piTensor_norm_one,
+        EuclideanSpace.exists_unit_factors_of_cross_mul}
+    \leanok
+    For $0\le n\le K$ and configurations $x,y\in\alpha^K$, let
+    $\operatorname{splice}_n(x,y)$ agree with $x$ on coordinates $<n$ and with
+    $y$ on coordinates $\ge n$. If $f:\alpha^K\to\mathbb C$ satisfies
+    $f(x_0)\ne0$ and $f(x)f(y)=f(\operatorname{splice}_n(x,y))f(\operatorname{splice}_n(y,x))$
+    for all $n,x,y$, then
+    \begin{align}
+        f(x)=f(x_0)\prod_{i=0}^{K-1}\frac{f(x_0[i\mapsto x_i])}{f(x_0)}.
+        \notag
+    \end{align}
+    Consequently, if $K>0$ and a unit vector $\Psi\in\mathbb C^{\alpha^K}$
+    satisfies this cross-multiplication identity for every prefix cut $n$,
+    then $\Psi=\bigotimes_{i=0}^{K-1}u_i$ for unit vectors
+    $u_i\in\mathbb C^\alpha$; moreover, any unit product vector
+    $\bigotimes_i v_i$ admits normalized factors $u_i$ with the same product.
+\end{lemma}
+\begin{proof}\leanok
+    Induct on $n\le K$ using the cross-multiplication relation to peel off one
+    updated coordinate at a time. When $\|\bigotimes_i v_i\|=1$, the product
+    of norms $\prod_i\|v_i\|=1$, so rescaling each $v_i$ by $\|v_i\|^{-1}$
+    preserves the product vector and normalizes every factor.
 \end{proof}

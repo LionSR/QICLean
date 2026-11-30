@@ -262,3 +262,24 @@ at $E_0$ has dimension two.
         \geq\gamma\sum_j|c_j|^2=\gamma\|x\|^2.
     \end{align}
 \end{proof}
+
+\begin{theorem}[Canonical rank-one gap equivalence]
+    \label{thm:canonical_rank_one_gap}
+    \lean{Matrix.IsHermitian.canonical_rankOne_gap,
+        Matrix.IsHermitian.rankOne_gap_of_canonical_gap}
+    \leanok
+    Let $H$ be a Hermitian matrix on a finite index set with unit vector
+    $\Omega$, $H\Omega=E_0\Omega$, and $\Delta>0$. If
+    $H-E_0I\ge\Delta(I-\ketbra{\Omega}{\Omega})$, then the canonical ground
+    energy equals $E_0$, the ground space is $\mathbb C\Omega$, and the
+    spectral gap above $E_0$ is at least $\Delta$. Conversely, if $H$ has
+    canonical ground energy $E_0$, ground space $\mathbb C\Omega$, and gap
+    at least $\Delta$, then $H-E_0I\ge\Delta(I-\ketbra{\Omega}{\Omega})$.
+\end{theorem}
+\begin{proof}\leanok
+    Diagonalizing $H$ in an orthonormal eigenbasis, the inequality
+    $H-E_0I\ge\Delta(I-\ketbra{\Omega}{\Omega})$ is equivalent to every
+    eigenvalue orthogonal to $\Omega$ being at least $E_0+\Delta$, while
+    $H\Omega=E_0\Omega$ identifies the unique ground line and minimum
+    eigenvalue.
+\end{proof}

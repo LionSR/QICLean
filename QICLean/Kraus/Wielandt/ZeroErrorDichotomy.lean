@@ -180,7 +180,8 @@ Source: Sanz, Pérez-García, Wolf and Cirac, arXiv:0909.5347, Theorem 2 (`thm:z
 its threshold is the positivity-improving index `q(E)`. This theorem uses the potentially
 larger full-word-span index `i(A)` (Proposition 1: `q(E) ≤ i(A)`), and does not prove the
 source threshold or regularized capacity. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`. -/
-theorem zeroError_dichotomy_eventually [NeZero D] {r : ℕ} (K : Fin r → Mat) (hTP : IsTP K)
+theorem zeroError_dichotomy_eventually [NeZero D] {ι : Type*} [Fintype ι]
+    (K : ι → Mat) (hTP : IsTP K)
     {ρ : Mat} (hρ : IsUnit ρ) (hρfix : mapLM K ρ = ρ) :
     (∀ n : ℕ, HasOneShotZeroErrorBit ((mapLM K) ^ n)) ∨
       ∀ n ≥ wielandtIndex K, ¬ HasOneShotZeroErrorBit ((mapLM K) ^ n) := by
@@ -297,7 +298,7 @@ theorem zeroError_dichotomy_eventually [NeZero D] {r : ℕ} (K : Fin r → Mat) 
 **Scope restriction (capacity and threshold):** the index is the full-word-span threshold,
 not the source positivity-improving index; capacity is one-shot. See
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`. -/
-theorem zeroError_dichotomy [NeZero D] {r : ℕ} (K : Fin r → Mat) (hTP : IsTP K)
+theorem zeroError_dichotomy [NeZero D] {ι : Type*} [Fintype ι] (K : ι → Mat) (hTP : IsTP K)
     {ρ : Mat} (hρ : IsUnit ρ) (hρfix : mapLM K ρ = ρ) :
     (∀ n : ℕ, HasOneShotZeroErrorBit ((mapLM K) ^ n)) ∨
       ¬ HasOneShotZeroErrorBit ((mapLM K) ^ wielandtIndex K) := by

@@ -198,25 +198,15 @@ private theorem isLeast_rectangularTraceNorm_pure_density_sub_nonneg [DecidableE
     Real.optimizedPureTraceError] using
       isLeast_re_trace_abs_pure_density_sub_nonneg ψ φ hψ hφ
 
-private theorem rectangularTraceNorm_hermitianPart_le [DecidableEq n]
-    (A : Matrix n n ℂ) :
-    rectangularTraceNorm ((1 / 2 : ℂ) • (A + Aᴴ)) ≤ rectangularTraceNorm A := by
-  rw [rectangularTraceNorm_smul]
-  have htri := rectangularTraceNorm_add_le A Aᴴ
-  rw [rectangularTraceNorm_conjTranspose] at htri
-  norm_num
-  linarith only [htri]
-
 private theorem rectangularTraceNorm_sub_re_smul_le [DecidableEq n]
     (P Q : Matrix n n ℂ) (hP : P.IsHermitian) (hQ : Q.IsHermitian) (z : ℂ) :
     rectangularTraceNorm (P - (z.re : ℂ) • Q) ≤ rectangularTraceNorm (P - z • Q) := by
   have hre : (z.re : ℂ) = (z + star z) / 2 := RCLike.re_eq_add_conj z
-  have hid : (1 / 2 : ℂ) • ((P - z • Q) + (P - z • Q)ᴴ) =
-      P - (z.re : ℂ) • Q := by
-    simp only [conjTranspose_sub, conjTranspose_smul, hP.eq, hQ.eq]
+  have hid : matrixHermitianPart (P - z • Q) = P - (z.re : ℂ) • Q := by
+    simp only [matrixHermitianPart, conjTranspose_sub, conjTranspose_smul, hP.eq, hQ.eq]
     rw [hre]
     module
-  simpa only [hid] using rectangularTraceNorm_hermitianPart_le (P - z • Q)
+  simpa only [hid] using rectangularTraceNorm_matrixHermitianPart_le (P - z • Q)
 
 open scoped Matrix.Norms.L2Operator in
 /-- The modulus of the trace of a square matrix is at most its trace norm. -/
@@ -309,5 +299,34 @@ theorem rectangularTraceNorm_sub_pure_le_of_retained_density [DecidableEq n]
       ‖ρ.trace - 1‖ = ‖(ρ - euclideanOuterProduct Ω Ω).trace‖ := by
         rw [trace_sub, htrace]
       _ ≤ η := (norm_trace_le_rectangularTraceNorm _).trans hpure
+
+/-- The optimized scalar error is bounded by the actual full density error, with only the target
+vector assumed to be a unit vector. -/
+theorem optimizedError_le_actualError [DecidableEq n] (η ψ : EuclideanSpace ℂ n)
+    (hη : ‖η‖ = 1) (hψ : ψ ≠ 0) :
+    Real.optimizedPureTraceError (‖⟪η, (‖ψ‖⁻¹ : ℂ) • ψ⟫_ℂ‖ ^ 2) ≤
+      rectangularTraceNorm
+        (euclideanOuterProduct η η - euclideanOuterProduct ψ ψ) := by
+  have hη0 : η ≠ 0 := norm_ne_zero_iff.mp (by
+    simpa only [hη] using (one_ne_zero : (1 : ℝ) ≠ 0))
+  have hmin := (isLeast_optimizedPureTraceError η ψ hη0 hψ).2 ⟨1, rfl⟩
+  simp only [one_smul, rectangularTraceNorm_euclideanOuterProduct_self,
+    hη, one_pow, one_mul, div_one] at hmin
+  simpa only [inner_smul_right, norm_mul, norm_inv, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_nonneg (norm_nonneg ψ), mul_pow, inv_pow,
+    div_eq_mul_inv, mul_comm] using hmin
+
+/-- A trace-norm error strictly below one from a unit target excludes the zero approximant. -/
+theorem approximant_ne_zero_of_actualError_lt_one [DecidableEq n] (η ψ : EuclideanSpace ℂ n)
+    (hη : ‖η‖ = 1)
+    (herror : rectangularTraceNorm
+      (euclideanOuterProduct η η - euclideanOuterProduct ψ ψ) < 1) :
+    ψ ≠ 0 := by
+  intro hψ
+  have hzero : euclideanOuterProduct ψ ψ = 0 := by
+    simp [hψ, euclideanOuterProduct]
+  have hone : rectangularTraceNorm (euclideanOuterProduct η η) = 1 := by
+    simp only [rectangularTraceNorm_euclideanOuterProduct_self, hη, one_pow]
+  simp only [hzero, sub_zero, hone, lt_self_iff_false] at herror
 
 end Matrix

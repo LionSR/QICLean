@@ -22,13 +22,13 @@ namespace Kraus
 
 open Module
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-! ## One-sided rectangular span growth -/
 
 namespace RectSpanGrowth
 
-variable (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d)
+variable (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
 
 /-- Left multiplication by `K i₀` sends the rectangular span associated with
 `(K i₀) ^ D` at length `n` into the span at length `n + 1`. -/
@@ -44,7 +44,7 @@ theorem mulLeft_mem_rectSpan_pow_succ
       _ = (M₀ ^ D) * M₀ := by simp [pow_succ]
   have hM₀ : M₀ ∈ wordSpan K 1 := by
     simpa [M₀, Kraus.evalWord] using
-      evalWord_mem_wordSpan K ([i₀] : List (Fin d))
+      evalWord_mem_wordSpan K ([i₀] : List ι)
   have hM₀M : M₀ * M ∈ wordSpan K (n + 1) := by
     have : M₀ * M ∈ (wordSpan K 1) * (wordSpan K n) := Submodule.mul_mem_mul hM₀ hM
     simpa [Nat.add_comm] using (wordSpan_mul_le K 1 n) this
@@ -117,7 +117,7 @@ end RectSpanGrowth
 /-- Every rectangular span is contained in the range of left multiplication by
 its fixed matrix. -/
 theorem rectSpan_le_range (P : Matrix (Fin D) (Fin D) ℂ)
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     rectSpan P K n ≤ LinearMap.range (LinearMap.mulLeft ℂ P) := by
   rw [rectSpan, ← Submodule.map_top (f := LinearMap.mulLeft ℂ P)]
   exact Submodule.map_mono le_top
@@ -125,7 +125,7 @@ theorem rectSpan_le_range (P : Matrix (Fin D) (Fin D) ℂ)
 /-- If a fixed-length word span is the full matrix algebra, then every rectangular
 span with that length is the full range of left multiplication. -/
 theorem rectSpan_eq_range_of_wordSpan_eq_top
-    (P : Matrix (Fin D) (Fin D) ℂ) (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
+    (P : Matrix (Fin D) (Fin D) ℂ) (K : ι → Matrix (Fin D) (Fin D) ℂ)
     {n : ℕ} (htop : wordSpan K n = ⊤) :
     rectSpan P K n = LinearMap.range (LinearMap.mulLeft ℂ P) := by
   simp [rectSpan, htop, Submodule.map_top]
@@ -133,7 +133,7 @@ theorem rectSpan_eq_range_of_wordSpan_eq_top
 /-- A rectangular span equals the range of left multiplication when the two
 submodules have the same finrank. -/
 theorem rectSpan_eq_range_of_finrank_eq_range
-    (P : Matrix (Fin D) (Fin D) ℂ) (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
+    (P : Matrix (Fin D) (Fin D) ℂ) (K : ι → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
     (hfin : finrank ℂ (rectSpan P K n) =
             finrank ℂ (LinearMap.range (LinearMap.mulLeft ℂ P))) :
     rectSpan P K n = LinearMap.range (LinearMap.mulLeft ℂ P) := by

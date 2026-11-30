@@ -26,13 +26,18 @@ contractions by a finite net in trace norm.
 
 \begin{theorem}[A trace-norm net]
     \label{thm:trace_norm_net}
-    \lean{Matrix.exists_finset_rectangularTraceNorm_net}
+    \lean{Matrix.exists_finset_rectangularTraceNorm_net,
+        Matrix.rectangularTraceNormNet,
+        Matrix.card_rectangularTraceNormNet_le,
+        Matrix.exists_mem_rectangularTraceNormNet}
     \leanok
     \uses{thm:trace_norm_entries}
-    Let $c$ be the size of a square matrix and $\eta>0$. There is a set of at
-    most $(2\lceil c^2/\eta\rceil+1)^{2c^2}$ complex $c\times c$ matrices such
+    Let $c$ be the size of a square matrix and $\eta>0$. There is a chosen
+    finite set $\mathcal N_{c,\eta}$ of at most
+    $(2\lceil c^2/\eta\rceil+1)^{2c^2}$ complex $c\times c$ matrices such
     that every matrix of trace norm at most $1$ is within trace-norm distance
-    $\eta$ of one of them. This is Lemma~l:constantbondapprox
+    $\eta$ of an element of $\mathcal N_{c,\eta}$. This is
+    Lemma~l:constantbondapprox
     of~\cite[lines 451--460]{Landau2013PolynomialTime} for $c=Bd$, with the
     printed grid step, net and size corrected as recorded
     in~\cite{gap:lvv13_trace_norm_net}.

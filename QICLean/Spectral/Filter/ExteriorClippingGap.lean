@@ -5,6 +5,8 @@ Authors: QICLean contributors
 -/
 import QICLean.Spectral.Filter.EnergyTruncation
 import QICLean.Spectral.Gap.CodimensionOneGap
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Spectral.Projection.ExponentialDrop
 import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
 import QICLean.Analysis.Projection.DetectabilityLemma
 
@@ -581,5 +583,238 @@ theorem exists_ground_gap_twoSidedEnergyTruncation
   exists_ground_gap_twoSidedEnergyTruncation_of_orthogonal L N R A hL hN hR hA Ω hΩ e g t hg
     ht.le heig (orthogonal_clipped_energy_ge L N R A hL hN hR hA hLN hLR hNR hAcap
       Ω hΩ e g t he0 he6 hg hg1 ht hcut hgap)
+
+/-- The quadratic gap bound of a two-sided clipping is the operator gap inequality
+`K - e' I ≥ g' (I - |φ⟩⟨φ|)`. Auxiliary to AKLV, arXiv:1301.1162v1, Theorem 6.1. -/
+theorem posSemidef_gap_twoSidedEnergyTruncation_of_quadratic {n : Type*} [Fintype n]
+    [DecidableEq n] (X N Y A : Matrix n n ℂ) (hN : N.IsHermitian) (hA : A.IsHermitian)
+    (t e' g' : ℝ) (φ : EuclideanSpace ℂ n)
+    (hquad : ∀ v : EuclideanSpace ℂ n,
+      g' * (‖v‖ ^ 2 - ‖⟪φ, v⟫_ℂ‖ ^ 2) ≤
+        (⟪v, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)
+          (Matrix.twoSidedEnergyTruncation X (N + A) Y t) v⟫_ℂ).re - e' * ‖v‖ ^ 2) :
+    (Matrix.twoSidedEnergyTruncation X (N + A) Y t - (e' : ℂ) • 1 - (g' : ℂ) •
+      (1 - Matrix.vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)))).PosSemidef := by
+  have hKHerm : (Matrix.twoSidedEnergyTruncation X (N + A) Y t).IsHermitian :=
+    ((Matrix.isHermitian_energyTruncation X t).add (hN.add hA)).add
+      (Matrix.isHermitian_energyTruncation Y t)
+  apply (hKHerm.posSemidef_gap_iff e' g' φ).mpr
+  intro v
+  rw [← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin (Matrix.twoSidedEnergyTruncation X (N + A) Y t)]
+  exact hquad v
+
+/-- Completing the square absorbs the boundary cross term while retaining the high-energy
+diagonal. Refinement of AKLV, arXiv:1301.1162v1, Lemma 6.5(2). -/
+private theorem boundary_cross_le (g p q : ℝ) (hg : 0 < g) :
+    4 * p * q ≤ (g / 2) * p ^ 2 + (8 / g) * q ^ 2 := by
+  apply le_of_mul_le_mul_left (a := 2 * g) _ (by positivity)
+  have hcancel : (2 * g) * ((g / 2) * p ^ 2 + (8 / g) * q ^ 2) =
+      g ^ 2 * p ^ 2 + 16 * q ^ 2 := by field_simp; ring
+  rw [hcancel]
+  nlinarith [sq_nonneg (g * p - 4 * q)]
+
+/-- Retaining the high-energy diagonal gives the excited-energy threshold `e + g/2` at cutoff
+`e + 3g/2 + 8/g`. Refinement of AKLV, arXiv:1301.1162v1, Theorem 6.1(a). -/
+theorem orthogonal_clipped_energy_ge_of_inverse_gap_cutoff
+    {n : Type*} [Fintype n] [DecidableEq n]
+    (L N R A : Matrix n n ℂ) (hL : L.PosSemidef) (hN : N.PosSemidef)
+    (hR : R.PosSemidef) (hA : A.PosSemidef)
+    (hLN : Commute L N) (hLR : Commute L R) (hNR : Commute N R)
+    (hAcap : A ≤ (2 : ℂ) • 1) (Ω : EuclideanSpace ℂ n) (hΩ : ‖Ω‖ = 1)
+    (e g t : ℝ) (hg : 0 < g) (ht : 0 ≤ t)
+    (hcut : e + 3 * g / 2 + 8 / g ≤ t)
+    (hgap : ∀ y : EuclideanSpace ℂ n,
+      g * (‖y‖ ^ 2 - ‖⟪Ω, y⟫_ℂ‖ ^ 2) ≤
+        (⟪y, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) (L + (N + A) + R) y⟫_ℂ).re -
+          e * ‖y‖ ^ 2) :
+    let ι := Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)
+    let K := Matrix.twoSidedEnergyTruncation L (N + A) R t
+    ∀ x : EuclideanSpace ℂ n, ⟪Ω, x⟫_ℂ = 0 →
+      (e + g / 2) * ‖x‖ ^ 2 ≤ (⟪x, ι K x⟫_ℂ).re := by
+  intro ι K x horth
+  let Q := Matrix.spectralProjectionGE (L + N + R) t
+  let P := 1 - Q
+  let p := ι P x
+  let q := ι Q x
+  have hQ : IsStarProjection (ι Q) :=
+    (((hL.isHermitian.add hN.isHermitian).add hR.isHermitian)
+      |>.isStarProjection_spectralProjectionGE t).map ι
+  have hP : IsStarProjection (ι P) := by
+    simpa only [P, map_sub, map_one] using hQ.one_sub
+  have hsplit : p + q = x := by
+    dsimp only [p, q, P]
+    rw [← _root_.add_apply, ← map_add, sub_add_cancel, map_one, one_apply_eq_self]
+  have hnorm : ‖x‖ ^ 2 = ‖p‖ ^ 2 + ‖q‖ ^ 2 := by
+    have h := ContinuousLinearMap.IsStarProjection.norm_sq_eq hQ x
+    have hPx : x - ι Q x = p := by
+      simp only [p, P, map_sub, map_one, _root_.sub_apply, one_apply_eq_self]
+    rw [hPx] at h
+    change ‖x‖ ^ 2 = ‖q‖ ^ 2 + ‖p‖ ^ 2 at h
+    linarith
+  have hinner : ⟪Ω, p⟫_ℂ = -⟪Ω, q⟫_ℂ := by
+    have h := congrArg (fun y ↦ ⟪Ω, y⟫_ℂ) hsplit
+    rw [inner_add_right, horth] at h
+    exact eq_neg_of_add_eq_zero_left h
+  have hover : ‖⟪Ω, p⟫_ℂ‖ ^ 2 ≤ ‖q‖ ^ 2 := by
+    rw [hinner, norm_neg]
+    apply pow_le_pow_left₀ (norm_nonneg _)
+    simpa only [hΩ, one_mul] using norm_inner_le_norm (𝕜 := ℂ) Ω q
+  have hlow : ι (L + (N + A) + R) p = ι K p := by
+    dsimp only [p]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
+    exact congrArg (fun M : Matrix n n ℂ ↦ ι M x)
+      (Matrix.twoSidedEnergyTruncation_mul_lowProjection_eq_of_commuting
+        L N R A hL hN hR hLN hLR hNR t).symm
+  have hlowenergy : (e + g) * ‖p‖ ^ 2 - g * ‖q‖ ^ 2 ≤ (⟪p, ι K p⟫_ℂ).re := by
+    have h := hgap p
+    rw [hlow] at h
+    have hmul := mul_le_mul_of_nonneg_left hover hg.le
+    nlinarith
+  have hhighenergy : t * ‖q‖ ^ 2 ≤ (⟪q, ι K q⟫_ℂ).re := by
+    have h := Matrix.cutoff_mul_sq_norm_highProjection_le_energy
+      L N R A hL hN hR hA hLN hLR hNR t ht q
+    have hQq : ι Q q = q := by
+      dsimp only [q]
+      exact congrArg (fun f : EuclideanSpace ℂ n →L[ℂ] EuclideanSpace ℂ n ↦ f x)
+        hQ.isIdempotentElem.eq
+    change t * ‖ι Q q‖ ^ 2 ≤ (⟪q, ι K q⟫_ℂ).re at h
+    rw [hQq] at h
+    exact h
+  have hcross : ⟪p, ι K q⟫_ℂ = ⟪p, ι A q⟫_ℂ := by
+    dsimp only [p, q]
+    rw [ContinuousLinearMap.IsStarProjection.inner_apply_left hP,
+      ContinuousLinearMap.IsStarProjection.inner_apply_left hP]
+    simp only [← mul_apply_eq_comp, ← map_mul]
+    rw [← Matrix.mul_assoc, Matrix.lowProjection_mul_clipped_mul_highProjection_eq
+      L N R A hL.isHermitian hN.isHermitian hR.isHermitian hLN hLR hNR t]
+    simp only [Matrix.mul_assoc]
+    rfl
+  have hnormA : ‖A‖ ≤ 2 := hA.norm_le_of_le_smul_one (by norm_num) (by simpa using hAcap)
+  have hbound : ‖⟪p, ι K q⟫_ℂ‖ ≤ 2 * ‖p‖ * ‖q‖ := by
+    rw [hcross]
+    calc
+      _ ≤ ‖p‖ * ‖ι A q‖ := norm_inner_le_norm _ _
+      _ ≤ ‖p‖ * (2 * ‖q‖) := mul_le_mul_of_nonneg_left
+        (((ι A).le_opNorm q).trans
+          (mul_le_mul_of_nonneg_right hnormA (norm_nonneg q))) (norm_nonneg p)
+      _ = _ := by ring
+  have hKpos : (ι K).IsPositive :=
+    (Matrix.twoSidedEnergyTruncation_posSemidef_le L (N + A) R hL (hN.add hA) hR t ht).1
+      |>.isPositive_toEuclideanCLM
+  have hsym : (⟪q, ι K p⟫_ℂ).re = (⟪p, ι K q⟫_ℂ).re := by
+    calc
+      _ = (⟪ι K p, q⟫_ℂ).re := by
+        simpa only [RCLike.re_to_complex] using inner_re_symm (𝕜 := ℂ) q (ι K p)
+      _ = _ := congrArg Complex.re (hKpos.isSymmetric p q)
+  have henergy : (⟪x, ι K x⟫_ℂ).re =
+      (⟪p, ι K p⟫_ℂ).re + (⟪q, ι K q⟫_ℂ).re +
+        2 * (⟪p, ι K q⟫_ℂ).re := by
+    conv_lhs => rw [← hsplit]
+    simp only [map_add, inner_add_left, inner_add_right, Complex.add_re, hsym]
+    ring
+  have hnegative : -‖⟪p, ι K q⟫_ℂ‖ ≤ (⟪p, ι K q⟫_ℂ).re :=
+    (neg_le_neg (Complex.abs_re_le_norm _)).trans (neg_abs_le _)
+  have hcrossbudget := boundary_cross_le g ‖p‖ ‖q‖ hg
+  have hcutbudget := mul_le_mul_of_nonneg_right hcut (sq_nonneg ‖q‖)
+  rw [hnorm, henergy]
+  nlinarith
+
+/-- The clipped Hamiltonian has a unit ground vector, and all directions orthogonal to it have
+energy at least `e + g/2`, at the inverse-gap cutoff `e + 3g/2 + 8/g`.
+Refinement of AKLV, arXiv:1301.1162v1, Theorem 6.1(a). -/
+theorem exists_ground_gap_twoSidedEnergyTruncation_of_inverse_gap_cutoff
+    {n : Type*} [Fintype n] [DecidableEq n]
+    (L N R A : Matrix n n ℂ) (hL : L.PosSemidef) (hN : N.PosSemidef)
+    (hR : R.PosSemidef) (hA : A.PosSemidef)
+    (hLN : Commute L N) (hLR : Commute L R) (hNR : Commute N R)
+    (hAcap : A ≤ (2 : ℂ) • 1) (Ω : EuclideanSpace ℂ n) (hΩ : ‖Ω‖ = 1)
+    (e g t : ℝ) (hg : 0 < g) (ht : 0 ≤ t)
+    (hcut : e + 3 * g / 2 + 8 / g ≤ t)
+    (heig : Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) (L + (N + A) + R) Ω = (e : ℂ) • Ω)
+    (hgap : ∀ y : EuclideanSpace ℂ n,
+      g * (‖y‖ ^ 2 - ‖⟪Ω, y⟫_ℂ‖ ^ 2) ≤
+        (⟪y, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) (L + (N + A) + R) y⟫_ℂ).re -
+          e * ‖y‖ ^ 2) :
+    let ι := Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)
+    let K := Matrix.twoSidedEnergyTruncation L (N + A) R t
+    ∃ (e' : ℝ) (φ : EuclideanSpace ℂ n), ‖φ‖ = 1 ∧ ι K φ = (e' : ℂ) • φ ∧
+      0 ≤ e' ∧ e' ≤ e ∧
+      (∀ x : EuclideanSpace ℂ n,
+        (e + g / 2 - e') * (‖x‖ ^ 2 - ‖⟪φ, x⟫_ℂ‖ ^ 2) ≤
+          (⟪x, ι K x⟫_ℂ).re - e' * ‖x‖ ^ 2) ∧
+      (∀ x : EuclideanSpace ℂ n, ⟪φ, x⟫_ℂ = 0 →
+        (e + g / 2) * ‖x‖ ^ 2 ≤ (⟪x, ι K x⟫_ℂ).re) :=
+  Matrix.exists_ground_gap_twoSidedEnergyTruncation_of_orthogonal L N R A hL hN hR hA Ω hΩ e g t hg
+    ht heig (orthogonal_clipped_energy_ge_of_inverse_gap_cutoff L N R A hL hN hR hA hLN hLR hNR
+      hAcap Ω hΩ e g t hg ht hcut hgap)
+
+/-- The low spectral projection of an eigenvector is an approximate eigenvector for any operator
+agreeing with the original Hamiltonian on that low subspace. Auxiliary to AKLV,
+arXiv:1301.1162v1, Theorem 6.1(b). -/
+theorem IsHermitian.norm_lowProjection_residual_le {n : Type*} [Fintype n] [DecidableEq n]
+    {B : Matrix n n ℂ} (hB : B.IsHermitian) (A K : Matrix n n ℂ)
+    (hA : ‖A‖ ≤ 2) (Ω : EuclideanSpace ℂ n) (e t u δ : ℝ) (hut : u ≤ t)
+    (heig : toEuclideanCLM (n := n) (𝕜 := ℂ) (B + A) Ω = (e : ℂ) • Ω)
+    (hagree : K * (1 - spectralProjectionGE B t) =
+      (B + A) * (1 - spectralProjectionGE B t))
+    (hoff : ‖spectralProjectionGE B t * A * (1 - spectralProjectionGE B u)‖ ≤ δ) :
+    let ι := toEuclideanCLM (n := n) (𝕜 := ℂ)
+    let Pt := 1 - spectralProjectionGE B t
+    ‖ι K (ι Pt Ω) - (e : ℂ) • ι Pt Ω‖ ≤
+      δ * ‖Ω‖ + 2 * ‖ι (spectralProjectionGE B u) Ω‖ +
+        2 * ‖ι (spectralProjectionGE B t) Ω‖ := by
+  intro ι Pt
+  let Qt := spectralProjectionGE B t
+  let Pu := 1 - spectralProjectionGE B u
+  let Qu := spectralProjectionGE B u
+  have hQnorm : ‖Qt‖ ≤ 1 := (hB.isStarProjection_spectralProjectionGE t).norm_le _
+  have hPnorm : ‖Pt‖ ≤ 1 := (hB.isStarProjection_spectralProjectionGE t).one_sub.norm_le _
+  have hPA : ‖Pt * A‖ ≤ 2 :=
+    (norm_mul_le _ _).trans ((mul_le_mul hPnorm hA (norm_nonneg _) zero_le_one).trans (by norm_num))
+  have hQA : ‖Qt * A‖ ≤ 2 :=
+    (norm_mul_le _ _).trans ((mul_le_mul hQnorm hA (norm_nonneg _) zero_le_one).trans (by norm_num))
+  have hQAP : ‖Qt * A * Pt‖ ≤ 2 :=
+    (norm_mul_le _ _).trans
+      ((mul_le_mul hQA hPnorm (norm_nonneg _) (by norm_num)).trans (by norm_num))
+  have hPtPu : Pt * Pu = Pu := by
+    change (1 - Qt) * Pu = Pu
+    rw [sub_mul, one_mul, hB.spectralProjectionGE_mul_one_sub_eq_zero hut, sub_zero]
+  have hPt : Pt = Pu + Pt * Qu := by
+    calc
+      Pt = Pt * (Pu + Qu) := by simp only [Pu, Qu, sub_add_cancel, mul_one]
+      _ = _ := by rw [mul_add, hPtPu]
+  have hblock : Qt * A * Pt = Qt * A * Pu + (Qt * A * Pt) * Qu := by
+    conv_lhs => rhs; rw [hPt]
+    noncomm_ring
+  have hfirst : ‖ι (Qt * A * Pt) Ω‖ ≤ δ * ‖Ω‖ + 2 * ‖ι Qu Ω‖ := by
+    rw [hblock, map_add, _root_.add_apply]
+    refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+    · exact ((ι (Qt * A * Pu)).le_opNorm Ω).trans
+        (mul_le_mul_of_nonneg_right hoff (norm_nonneg _))
+    · rw [map_mul, mul_apply_eq_comp]
+      exact ((ι (Qt * A * Pt)).le_opNorm _).trans
+        (mul_le_mul_of_nonneg_right hQAP (norm_nonneg _))
+  have hsecond : ‖ι (Pt * A * Qt) Ω‖ ≤ 2 * ‖ι Qt Ω‖ := by
+    rw [map_mul, mul_apply_eq_comp]
+    exact ((ι (Pt * A)).le_opNorm _).trans
+      (mul_le_mul_of_nonneg_right hPA (norm_nonneg _))
+  have hcomm : Commute B Pt :=
+    (Commute.one_right B).sub_right (hB.commute_spectralProjectionGE t)
+  have hmatrix : K * Pt - Pt * (B + A) = Qt * A * Pt - Pt * A * Qt := by
+    rw [hagree]
+    calc
+      (B + A) * Pt - Pt * (B + A) = (B * Pt - Pt * B) + (A * Pt - Pt * A) := by
+        noncomm_ring
+      _ = A * Pt - Pt * A := by rw [hcomm.eq, sub_self, zero_add]
+      _ = _ := by dsimp [Pt]; noncomm_ring
+  have hres : ι K (ι Pt Ω) - (e : ℂ) • ι Pt Ω =
+      ι (Qt * A * Pt - Pt * A * Qt) Ω := by
+    calc
+      _ = ι (K * Pt) Ω - ι (Pt * (B + A)) Ω := by
+        rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, heig, map_smul]
+      _ = ι (K * Pt - Pt * (B + A)) Ω := by rw [map_sub]; rfl
+      _ = _ := congrArg (fun M : Matrix n n ℂ ↦ ι M Ω) hmatrix
+  rw [hres, map_sub]
+  exact (norm_sub_le _ _).trans (add_le_add hfirst hsecond)
 
 end Matrix

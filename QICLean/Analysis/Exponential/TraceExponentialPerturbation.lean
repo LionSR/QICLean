@@ -89,6 +89,20 @@ theorem exp_add_smul_one (A : Matrix ι ι ℂ) (c : ℝ) :
     ← NormedSpace.algebraMap_exp_comm, Real.exp_eq_exp_ℝ, Algebra.algebraMap_eq_smul_one,
     Matrix.mul_smul, Matrix.mul_one]
 
+/-- Shifting the energy center of a heat-kernel exponential extracts an explicit scalar power. -/
+theorem heat_shift_to_fixed_center (A : Matrix ι ι ℂ) (e p t : ℝ) (a : ℕ) :
+    NormedSpace.exp (-(((a : ℝ) / t) • (A - (p : ℂ) • 1))) =
+      (Real.exp ((p - e) / t)) ^ a •
+        NormedSpace.exp (-(((a : ℝ) / t) • (A - (e : ℂ) • 1))) := by
+  have harg : -(((a : ℝ) / t) • (A - (p : ℂ) • 1)) =
+      -(((a : ℝ) / t) • (A - (e : ℂ) • 1)) +
+        ((a : ℝ) / t * (p - e)) • (1 : Matrix ι ι ℂ) := by
+    simp only [smul_sub, neg_sub, ← Complex.coe_smul]
+    module
+  rw [harg, Matrix.exp_add_smul_one, ← Real.exp_nat_mul]
+  congr 2
+  ring
+
 /-- A Hermitian perturbation `V` raises the trace of the exponential by at most `e^{‖V‖}`:
 `Tr e^{X + V} ≤ e^{‖V‖} Tr e^X`, with `‖V‖` the operator norm. -/
 theorem IsHermitian.re_trace_exp_add_le {X V : Matrix ι ι ℂ} (hX : X.IsHermitian)

@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Analysis.Matrix.Order
@@ -372,6 +373,53 @@ theorem Matrix.toEuclideanLin_diagonal_apply {ι : Type*} [Fintype ι]
     [DecidableEq ι] (f : ι → ℂ) (v : EuclideanSpace ℂ ι) (i : ι) :
     Matrix.toEuclideanLin (Matrix.diagonal f) v i = f i * v i := by
   simp [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec_diagonal]
+
+/-- The trace of a rank-one outer product `|ψ⟩⟨ψ|` is the squared norm of `ψ`. -/
+theorem Matrix.trace_vecMulVec_self_star {m : Type*} [Fintype m] (ψ : EuclideanSpace ℂ m) :
+    (Matrix.vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))).trace = (‖ψ‖ : ℂ) ^ 2 := by
+  rw [Matrix.trace_vecMulVec]
+  exact (EuclideanSpace.inner_eq_star_dotProduct ψ ψ).symm.trans (inner_self_eq_norm_sq_to_K ψ)
+
+/-- An operator that is Hermitian and fixes a unit vector `Γ` does not shrink the overlap with
+`Γ`: `‖A₀ v‖ ≥ |⟨v, Γ⟩|`. Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`,
+line 602. -/
+theorem Matrix.norm_inner_le_norm_toEuclideanLin_of_fixed {m : Type*} [Fintype m] [DecidableEq m]
+    {A₀ : Matrix m m ℂ} (hA₀ : A₀.IsHermitian) {Γ : EuclideanSpace ℂ m} (hΓ : ‖Γ‖ = 1)
+    (hfix : Matrix.toEuclideanLin A₀ Γ = Γ) (v : EuclideanSpace ℂ m) :
+    ‖⟪v, Γ⟫_ℂ‖ ≤ ‖Matrix.toEuclideanLin A₀ v‖ := by
+  have hsym := Matrix.isSymmetric_toEuclideanLin_iff.mpr hA₀
+  have h1 : ⟪Γ, Matrix.toEuclideanLin A₀ v⟫_ℂ = ⟪Γ, v⟫_ℂ := by
+    rw [← hsym Γ v, hfix]
+  calc ‖⟪v, Γ⟫_ℂ‖ = ‖⟪Γ, Matrix.toEuclideanLin A₀ v⟫_ℂ‖ := by rw [h1, norm_inner_symm]
+    _ ≤ ‖Γ‖ * ‖Matrix.toEuclideanLin A₀ v‖ := norm_inner_le_norm (𝕜 := ℂ) _ _
+    _ = ‖Matrix.toEuclideanLin A₀ v‖ := by rw [hΓ, one_mul]
+
+/-- Fixing one coordinate in a Euclidean vector on a finite product cannot increase its norm. -/
+theorem Matrix.norm_euclidean_prod_slice_le
+    {α β : Type*} [Fintype α] [Fintype β]
+    (u : EuclideanSpace ℂ (α × β)) (b : β) :
+    ‖(WithLp.toLp 2 (fun a ↦ u (a, b)) : EuclideanSpace ℂ α)‖ ≤ ‖u‖ := by
+  have hsingle := Finset.single_le_sum
+    (fun b _ ↦ sq_nonneg
+      ‖(WithLp.toLp 2 (fun a ↦ u (a, b)) : EuclideanSpace ℂ α)‖)
+    (Finset.mem_univ b)
+  have hsum :
+      ∑ b : β, ‖(WithLp.toLp 2 (fun a ↦ u (a, b)) : EuclideanSpace ℂ α)‖ ^ 2 =
+        ‖u‖ ^ 2 := by
+    simp only [EuclideanSpace.norm_sq_eq]
+    change (∑ b, ∑ a, ‖u (a, b)‖ ^ 2) = ∑ p, ‖u p‖ ^ 2
+    rw [Fintype.sum_prod_type]
+    exact Finset.sum_comm
+  rw [hsum] at hsingle
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _)
+    (by norm_num : 2 ≠ 0)).mp hsingle
+
+/-- Polynomial evaluation commutes with `Matrix.toEuclideanCLM`. -/
+theorem Matrix.aeval_toEuclideanCLM {n : Type*} [Fintype n] [DecidableEq n]
+    (X : Matrix n n ℂ) (Q : Polynomial ℂ) :
+    Polynomial.aeval (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := n) X) Q =
+      Matrix.toEuclideanCLM (𝕜 := ℂ) (n := n) (Polynomial.aeval X Q) :=
+  Polynomial.aeval_algHom_apply (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := n)).toAlgEquiv.toAlgHom X Q
 
 end
 

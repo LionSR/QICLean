@@ -20,8 +20,8 @@ Hermitian `Xᵢ` with spectra in `I`, and positive semidefinite `C`,
 
 provided either `∑ᵢ Tᵢ(1) = 1`, or `∑ᵢ Tᵢ(1) ≤ 1` and `f(0) ≤ 0`.
 
-**Local fix (commutation hypothesis):** the printed statement asks that `C` commute with
-`f(∑ᵢ Tᵢ(Xᵢ))`. The proof, however, evaluates `f` at an eigenvalue of `∑ᵢ Tᵢ(Xᵢ)` itself:
+**Corrected (false-source, commutation hypothesis):** the printed statement asks that `C` commute
+with `f(∑ᵢ Tᵢ(Xᵢ))`. The proof, however, evaluates `f` at an eigenvalue of `∑ᵢ Tᵢ(Xᵢ)` itself:
 Equation (5.52) needs `ψ` to be an eigenvector of `∑ᵢ Tᵢ(Xᵢ)`, not merely of its image under
 `f`. With the printed hypothesis the theorem is false:
 `Matrix.trace_jensen_commute_cfc_counterexample` gives positive maps from `M₁` to `M₂` with
@@ -152,9 +152,9 @@ Let `Tᵢ` be finitely many positive maps, `f` convex on `I`, `Xᵢ` Hermitian w
 
 `Re tr[C f(∑ᵢ Tᵢ(Xᵢ))] ≤ ∑ᵢ Re tr[C Tᵢ(f(Xᵢ))]`.
 
-**Local fix (commutation hypothesis):** Wolf, Chapter 5, lines 1039–1078, asks only that `C`
-commute with `f(∑ᵢ Tᵢ(Xᵢ))`; `Matrix.trace_jensen_commute_cfc_counterexample` shows that this
-is insufficient, and the proof's Equation (5.52) uses commutation with `∑ᵢ Tᵢ(Xᵢ)`. The
+**Corrected (false-source, commutation hypothesis):** Wolf, Chapter 5, lines 1039–1078, asks only
+that `C` commute with `f(∑ᵢ Tᵢ(Xᵢ))`; `Matrix.trace_jensen_commute_cfc_counterexample` shows that
+this is insufficient, and the proof's Equation (5.52) uses commutation with `∑ᵢ Tᵢ(Xᵢ)`. The
 condition `0 ∈ I` makes the source's `f(0)` meaningful. See
 `docs/paper-gaps/wolf_ch5_trace_jensen_commutation.tex`. -/
 theorem re_trace_mul_cfc_sum_map_le_of_commute {ι : Type*} [Fintype ι]

@@ -11,7 +11,6 @@ Authors: QICLean contributors
 import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
 import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
 import QICLean.ManyBody.Replica.Bell.PinnedCompressedPowers
-import QICLean.ManyBody.Replica.Bell.PinnedMetricCoordinates
 import QICLean.ManyBody.Replica.Bell.PinnedSharpLeaf
 import QICLean.ManyBody.Replica.Bell.PinnedSharpTree
 import QICLean.ManyBody.Replica.Bell.PinnedTreeAction

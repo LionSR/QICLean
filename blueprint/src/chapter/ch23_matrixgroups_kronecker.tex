@@ -423,3 +423,22 @@ realignment of a bipartite matrix, and rank-one factorizations.
     and identical labels of the covariance of supported operators under
     relabelling of sites and labels.
 \end{proof}
+
+\begin{lemma}[Vanishing two-by-two minors of matrices of rank at most one]
+    \label{lem:cross_mul_rank_le_one}
+    \lean{Matrix.cross_mul_eq_of_rank_le_one}
+    \leanok
+    \uses{thm:rank_one_factorizations}
+    Let $M$ be a matrix over a field with $\operatorname{rank}M\le1$. For
+    all row indices $i_1,i_2$ and column indices $j_1,j_2$,
+    \begin{align}
+        M_{i_1,j_1}M_{i_2,j_2}=M_{i_1,j_2}M_{i_2,j_1}.
+        \notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:rank_one_factorizations}
+    If $\operatorname{rank}M=0$ then $M=0$ and both sides vanish. Otherwise
+    $\operatorname{rank}M=1$, so $M_{i,j}=u_iv_j$ is an outer product and
+    both products equal $u_{i_1}u_{i_2}v_{j_1}v_{j_2}$.
+\end{proof}

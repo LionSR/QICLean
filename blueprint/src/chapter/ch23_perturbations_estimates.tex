@@ -151,3 +151,35 @@
     Convergence along this selection gives $e(i,x_i)<\varepsilon$ eventually.
     The choice of $x_i$ then implies $e(i,x)\leq\varepsilon$ for every $x$.
 \end{proof}
+
+\begin{lemma}[Filtered indexed unions]
+    \label{lem:finset_biUnion_ite_empty}
+    \lean{Finset.biUnion_ite_empty}
+    \leanok
+    For a finite set $s$, a decidable predicate $p$, and a set-valued map
+    $f$, the union over $a\in s$ of $f(a)$ when $p(a)$ holds and $\emptyset$
+    otherwise equals $\bigcup_{a\in s:\,p(a)}f(a)$.
+\end{lemma}
+\begin{proof}\leanok
+    An element lies in the conditional union if and only if there is
+    $a\in s$ satisfying $p(a)$ with the element in $f(a)$.
+\end{proof}
+
+\begin{lemma}[Overlap stability under vector perturbation]
+    \label{lem:overlap_under_vector_perturbation}
+    \lean{mul_norm_le_norm_inner_of_norm_sub_le}
+    \leanok
+    Let $\Gamma$ be a unit vector in a complex inner-product space and let
+    $x,y$ be vectors with $\|x\|\ge c>0$, $|\langle\Gamma,x\rangle|\ge(1-\varepsilon)\|x\|$,
+    and $\|y-x\|\le\eta$, where $\varepsilon,\eta\ge0$. Then
+    \begin{align}
+        (1-\varepsilon-2\eta/c)\|y\|\le|\langle\Gamma,y\rangle|.
+        \notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    The Cauchy--Schwarz inequality gives
+    $|\langle\Gamma,y\rangle|\ge|\langle\Gamma,x\rangle|-\eta$ and
+    $\|y\|\le\|x\|+\eta$. When $1-\varepsilon-2\eta/c\le0$ the bound is
+    trivial; otherwise $2\eta\le(2\eta/c)\|x\|$ combines the two estimates.
+\end{proof}

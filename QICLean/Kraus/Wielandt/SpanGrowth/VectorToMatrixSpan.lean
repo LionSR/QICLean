@@ -31,7 +31,7 @@ open scoped Matrix
 
 namespace Kraus
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-! ## Main results
 
@@ -49,7 +49,7 @@ noncomputable def mulVecLinearMap (φ : Fin D → ℂ) :
 
 /-- Mapping `wordSpan` along `M ↦ M *ᵥ φ` yields `vectorSpreadSpan`. -/
 theorem map_wordSpan_eq_vectorSpreadSpan
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (φ : Fin D → ℂ) (n : ℕ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (φ : Fin D → ℂ) (n : ℕ) :
     Submodule.map (mulVecLinearMap (D := D) φ) (wordSpan K n) =
       vectorSpreadSpan K φ n := by
   classical
@@ -60,9 +60,9 @@ theorem map_wordSpan_eq_vectorSpreadSpan
   -- Rewrite the RHS as an image of a range (so both sides match).
   -- (`Set.range (g ∘ f) = g '' Set.range f`)
   have hrange :
-      (Set.range fun σ : Fin n → Fin d => Kraus.evalWord K (List.ofFn σ) *ᵥ φ) =
+      (Set.range fun σ : Fin n → ι => Kraus.evalWord K (List.ofFn σ) *ᵥ φ) =
         (fun M : Matrix (Fin D) (Fin D) ℂ => M *ᵥ φ) ''
-          (Set.range fun σ : Fin n → Fin d => Kraus.evalWord K (List.ofFn σ)) := by
+          (Set.range fun σ : Fin n → ι => Kraus.evalWord K (List.ofFn σ)) := by
     ext v
     constructor
     · rintro ⟨σ, rfl⟩
@@ -76,17 +76,15 @@ theorem map_wordSpan_eq_vectorSpreadSpan
 
 /-- Products of length-`m` and length-`n` word spans lie in the length-`m+n` word span. -/
 theorem wordSpan_mul_le
-    {ι : Type*} [Finite ι] (K : ι → Matrix (Fin D) (Fin D) ℂ) (m n : ℕ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (m n : ℕ) :
     wordSpan K m * wordSpan K n ≤ wordSpan K (m + n) := by
-  have := Fintype.ofFinite ι
   rw [wordSpan_add]
 
 /-- If `wordSpan K N = ⊤`, then `wordSpan K (k * N) = ⊤` for any `k ≥ 1`. -/
 theorem wordSpan_top_of_mul
-    {ι : Type*} [Finite ι] (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
     (htop : wordSpan K N = ⊤) :
     ∀ k : ℕ, 1 ≤ k → wordSpan K (k * N) = ⊤ := by
-  have := Fintype.ofFinite ι
   intro k hk
   induction k with
   | zero => omega
@@ -134,8 +132,8 @@ up to length `n` without changing the spanned subspace (up to a nonzero scalar).
 
 Concretely, this proves `cumulativeVectorSpan K φ n ≤ vectorSpreadSpan K φ n`. -/
 theorem cumulativeVectorSpan_le_vectorSpreadSpan_of_eigenvector
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (φ : Fin D → ℂ) (n : ℕ)
-    (i₀ : Fin d) (μ : ℂ) (hμ : μ ≠ 0)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (φ : Fin D → ℂ) (n : ℕ)
+    (i₀ : ι) (μ : ℂ) (hμ : μ ≠ 0)
     (heig : K i₀ *ᵥ φ = μ • φ) :
     cumulativeVectorSpan K φ n ≤ vectorSpreadSpan K φ n := by
   classical
@@ -145,7 +143,7 @@ theorem cumulativeVectorSpan_le_vectorSpreadSpan_of_eigenvector
   rintro v ⟨w, hw, rfl⟩
   -- Let `k = n - w.length` and pad `w` to length `n` by appending `i₀`'s.
   set k : ℕ := n - w.length
-  set w' : List (Fin d) := w ++ List.replicate k i₀
+  set w' : List ι := w ++ List.replicate k i₀
   have hw' : w'.length = n := by
     -- `w.length + (n - w.length) = n` since `w.length ≤ n`.
     have : w.length + (n - w.length) = n := Nat.add_sub_of_le hw
@@ -215,8 +213,8 @@ theorem cumulativeVectorSpan_le_vectorSpreadSpan_of_eigenvector
 
 /-- Under the eigenvector hypothesis, cumulative and fixed-length vector spans coincide. -/
 theorem cumulativeVectorSpan_eq_vectorSpreadSpan_of_eigenvector
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (φ : Fin D → ℂ) (n : ℕ)
-    (i₀ : Fin d) (μ : ℂ) (hμ : μ ≠ 0)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (φ : Fin D → ℂ) (n : ℕ)
+    (i₀ : ι) (μ : ℂ) (hμ : μ ≠ 0)
     (heig : K i₀ *ᵥ φ = μ • φ) :
     cumulativeVectorSpan K φ n = vectorSpreadSpan K φ n := by
   apply le_antisymm
@@ -229,8 +227,8 @@ theorem cumulativeVectorSpan_eq_vectorSpreadSpan_of_eigenvector
 /-- If `cumulativeVectorSpan K φ n = ⊤` and `K i₀ *ᵥ φ = μ • φ` with `μ ≠ 0`,
 then already `vectorSpreadSpan K φ n = ⊤`. -/
 theorem vectorSpreadSpan_eq_top_of_cumulativeVectorSpan_eq_top_of_eigenvector
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (φ : Fin D → ℂ) (n : ℕ)
-    (i₀ : Fin d) (μ : ℂ) (hμ : μ ≠ 0)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (φ : Fin D → ℂ) (n : ℕ)
+    (i₀ : ι) (μ : ℂ) (hμ : μ ≠ 0)
     (heig : K i₀ *ᵥ φ = μ • φ)
     (htop : cumulativeVectorSpan K φ n = ⊤) :
     vectorSpreadSpan K φ n = ⊤ := by
@@ -255,7 +253,7 @@ spanning into full matrix spanning. The rank-one hypothesis is supplied by
 `Kraus.vecMulVec_eigenvector_mem_wordSpan_of_isNormal`.
 -/
 theorem wordSpan_eq_top_of_vectorSpreadSpan_eq_top_of_rankOneBasis
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (φ : Fin D → ℂ) {n m : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (φ : Fin D → ℂ) {n m : ℕ}
     (hVec : vectorSpreadSpan K φ n = ⊤)
     (hRankOne : ∀ j : Fin D,
       Matrix.vecMulVec φ (Pi.single j (1 : ℂ)) ∈ wordSpan K m) :

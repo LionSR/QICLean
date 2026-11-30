@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Algebra.PartialTrace
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 
 /-!
 # Gluing a left state to a right half through its boundary contraction
@@ -183,5 +184,14 @@ theorem re_trace_gluing_le (W : Matrix r b ℂ) (hW : Wᴴ * W = 1)
   rw [← hdiff, Complex.sub_re] at hre
   rw [Matrix.mul_add, trace_add, Complex.add_re, hleft]
   linarith
+
+/-- The boundary partial trace `partialTraceFirst` is contractive in the rectangular trace norm. -/
+theorem rectangularTraceNorm_partialTraceFirst_le {a s b : Type*}
+    [Fintype a] [Fintype s] [Fintype b] [DecidableEq a] [DecidableEq s] [DecidableEq b]
+    (X : Matrix ((a × s) × b) ((a × s) × b) ℂ) :
+    rectangularTraceNorm (partialTraceFirst X) ≤ rectangularTraceNorm X := by
+  unfold partialTraceFirst
+  exact (rectangularTraceNorm_partialTraceLeft_le _).trans_eq
+    (rectangularTraceNorm_reindex (Equiv.prodAssoc a s b) (Equiv.prodAssoc a s b) X)
 
 end Matrix

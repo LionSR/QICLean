@@ -335,3 +335,81 @@ $v$ of Schmidt rank $B$.
     $\mu Qu=Q\sigma u=\sigma u=\mu u$.
     Since $\mu\ne0$, cancellation gives $Qu=u$.
 \end{proof}
+
+\begin{lemma}[Trace-norm algebra for Hermitian parts and boundary perturbations]
+    \label{lem:boundary_trace_norm_algebra}
+    \lean{Matrix.matrixHermitianPart,
+        Matrix.matrixHermitianPart_isHermitian,
+        Matrix.rectangularTraceNorm_matrixHermitianPart_le,
+        Matrix.rectangularTraceNorm_sub_matrixHermitianPart_le,
+        Matrix.rectangularTraceNorm_eq_re_trace_of_posSemidef,
+        Matrix.rectangularTraceNorm_normalizePosSemidef_sub,
+        Matrix.compressedDensity_trace_energy_perturbation,
+        Matrix.exists_normalizedPositiveMatrix_close_of_close,
+        Matrix.IsHermitian.rectangularTraceNorm_eq_re_trace_posPart_add_negPart,
+        Matrix.hermitian_rectangularTraceNorm_le_iff_exists_posSemidef_sub,
+        Matrix.rectangularTraceNorm_partialTraceFirst_le}
+    \leanok
+    \uses{def:boundary_contraction, thm:random_trace_duality}
+    For any square complex matrix $A$, its Hermitian part
+    $A_{\mathrm H}=\tfrac12(A+A^\dagger)$ is Hermitian and satisfies
+    $\|A_{\mathrm H}\|_1\le\|A\|_1$ and
+    $\|A-A_{\mathrm H}\|_1\le\|A-X\|_1$ for every Hermitian matrix $X$.
+    \begin{enumerate}
+        \item If $A\ge0$, then $\|A\|_1=\operatorname{Re}\operatorname{tr}A$,
+              and normalizing a nonzero positive matrix $A$ near a trace-one
+              matrix changes it in trace norm by at most twice its trace
+              defect; in particular, any matrix close to a density matrix
+              admits a nearby density matrix, and compressed energy
+              expectations change by at most the operator norm times the
+              trace-norm distance.
+        \item For a Hermitian matrix $H$,
+              $\|H\|_1=\operatorname{Re}\operatorname{tr}(H_++H_-)$, and
+              $\|H\|_1\le\eta$ if and only if there exist positive
+              semidefinite matrices $P,N$ with $H=P-N$ and
+              $\operatorname{Re}\operatorname{tr}(P+N)\le\eta$.
+        \item The partial trace $\operatorname{tr}_{\mathcal A}$ over the
+              first factor is a contraction in the rectangular trace norm.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    The Hermitian-part bounds follow from $\|A^\dagger\|_1=\|A\|_1$ and the
+    triangle inequality. For $A\ge0$, singular values coincide with
+    eigenvalues, giving $\|A\|_1=\operatorname{Re}\operatorname{tr}A$.
+    Decomposing a Hermitian matrix $H=H_+-H_-$ into positive and negative
+    spectral parts gives the characterization via $P,N\ge0$. Contractivity
+    of $\operatorname{tr}_{\mathcal A}$ follows from contractivity of the
+    left partial trace after reassociating $(\mathcal A\otimes\mathcal S)\otimes\mathcal C$.
+\end{proof}
+
+\begin{lemma}[Isometric density expansion and leading eigenvectors with objective slack]
+    \label{lem:isometric_density_expansion_and_slack}
+    \lean{Matrix.isometricDensityExpansion_trace_and_energy,
+        Matrix.isometricDensityExpansion_eigenvector_coordinates,
+        Matrix.isometricDensityExpansion_eigenresidual_norm,
+        Matrix.exists_leading_eigenvector_of_gluing_with_objective_slack,
+        Matrix.maxEigenvalue_lower_bound_of_gluing_with_objective_slack}
+    \leanok
+    \uses{thm:leading_eigenvector_gluing, thm:density_max_eigenvector}
+    Let $Z$ be a column isometry ($Z^\dagger Z=I$) and let $\sigma$ be a
+    compressed density matrix with expansion $\widetilde\sigma=Z\sigma Z^\dagger$.
+    Then $\operatorname{tr}\widetilde\sigma=\operatorname{tr}\sigma$,
+    $\operatorname{Re}\operatorname{tr}(\widetilde\sigma H)
+    =\operatorname{Re}\operatorname{tr}(\sigma Z^\dagger HZ)$, and mapping a
+    vector $u$ to $Zu$ preserves eigenvectors and eigenresidual norms between
+    $\sigma$ and $\widetilde\sigma$. Moreover, Theorem~\ref{thm:leading_eigenvector_gluing}
+    extends to any density matrix $\sigma$ whose left energy exceeds that of
+    $\ketbra{x}{x}$ by at most an objective slack $\varepsilon_{\mathrm{obj}}\ge0$:
+    when $4(e+\varepsilon_{\mathrm{obj}}+\|K\|\tau)<\Delta$, $\sigma$ has a
+    dominant unit eigenvector with eigenvalue exceeding $1/2$ (and in fact
+    bounded below explicitly by the energy slack) whose glued extension
+    satisfies the corresponding energy and ground-state overlap bounds.
+\end{lemma}
+\begin{proof}\leanok
+    Cyclicity of the trace and $Z^\dagger Z=I$ give the trace, energy,
+    coordinate, and residual identities for $Z\sigma Z^\dagger$. For the
+    objective-slack variant, add $\varepsilon_{\mathrm{obj}}$ to the energy
+    budget $e+\|K\|\tau$ in the proof of
+    Theorem~\ref{thm:leading_eigenvector_gluing} and apply
+    Theorem~\ref{thm:dominant_low_energy_eigenvector}.
+\end{proof}

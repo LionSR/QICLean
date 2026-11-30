@@ -242,21 +242,6 @@ open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 namespace Matrix
 
-/-- The exact floor remainder. Source:07-comparators.tex585–651, adc7f124. -/
-private theorem abs_log_rough_lower_floor (k : ℕ) (Cf : ℝ) (hCf : 0 ≤ Cf) :
-    |Real.log (((k : ℝ) + 2) ^ (-Cf) / 2)| =
-      Cf * Real.log ((k : ℝ) + 2) + Real.log 2 := by
-  rw [Real.log_div
-        (Real.rpow_pos_of_pos
-          (add_pos_of_nonneg_of_pos (Nat.cast_nonneg k) zero_lt_two) (-Cf)).ne'
-        two_ne_zero,
-      Real.log_rpow (add_pos_of_nonneg_of_pos (Nat.cast_nonneg k) zero_lt_two),
-      neg_mul, sub_eq_add_neg, ← neg_add, abs_neg,
-      abs_of_nonneg (add_nonneg
-        (mul_nonneg hCf (Real.log_nonneg
-          (one_le_two.trans (le_add_of_nonneg_left (Nat.cast_nonneg k)))))
-        (Real.log_nonneg one_le_two))]
-
 /-- Numerical normalization of the same explicit lower expression.
 Source:07-comparators.tex153–169,585–651;08-scanner.tex755–769,adc7f124. -/
 private theorem rough_lower_three_of_explicit
@@ -280,7 +265,7 @@ private theorem rough_lower_three_of_explicit
   have haHalf : 4 / (K : ℝ) ≤ 1 / 2 := (div_le_iff₀ hKpos).2 (by linarith only [hKreal])
   have hcoefficient := Real.rough_lower_coefficient_three S D h delta tau (4 / (K : ℝ))
     hD hh hdelta htau ha haHalf
-  rw [abs_log_rough_lower_floor k Cf hCf] at hraw
+  rw [Real.abs_log_rpow_neg_div_two k hCf] at hraw
   have htwot : 2 * (2 / (K : ℝ)) = 4 / (K : ℝ) := by ring
   rw [htwot] at hraw
   have hnormalization (u R : ℝ) :

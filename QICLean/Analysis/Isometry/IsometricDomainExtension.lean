@@ -117,6 +117,65 @@ theorem norm_toLp_mulVec_of_isometry [Fintype p] [DecidableEq n]
       _ ≤ 1 * ‖v‖ := mul_le_mul_of_nonneg_right hJhn (norm_nonneg v)
       _ = ‖v‖ := one_mul _
 
+/-- Isometric compression preserves the trace and transports a linear energy objective to the
+compressed matrix. Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, equation
+`eq:conv`, lines 472–476. -/
+theorem isometricDensityExpansion_trace_and_energy [Fintype p] [DecidableEq n]
+    (Z : Matrix p n ℂ) (hZ : Zᴴ * Z = 1)
+    (ρ : Matrix p p ℂ) (τ : Matrix n n ℂ) (hρ : ρ = Z * τ * Zᴴ)
+    (H : Matrix p p ℂ) :
+    τ.trace = ρ.trace ∧
+      (ρ * H).trace = (τ * (Zᴴ * H * Z)).trace := by
+  subst ρ
+  constructor
+  · rw [Matrix.trace_mul_cycle, hZ, Matrix.one_mul]
+  · calc
+      ((Z * τ * Zᴴ) * H).trace = ((Zᴴ * H * Z) * τ).trace := by
+        simpa only [Matrix.mul_assoc] using Matrix.trace_mul_cycle Z τ (Zᴴ * H)
+      _ = (τ * (Zᴴ * H * Z)).trace := Matrix.trace_mul_comm _ _
+
+/-- A supported eigenvector of an isometrically expanded density has normalized coordinates in
+the compressed space, and its eigenvalue equation is exactly the compressed eigenvalue equation.
+Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, lines 477–478. -/
+theorem isometricDensityExpansion_eigenvector_coordinates [Fintype p] [DecidableEq n]
+    (Z : Matrix p n ℂ) (hZ : Zᴴ * Z = 1)
+    (ρ : Matrix p p ℂ) (τ : Matrix n n ℂ) (hρ : ρ = Z * τ * Zᴴ)
+    (u : EuclideanSpace ℂ p) (μ : ℂ)
+    (hsupp : (Z * Zᴴ) *ᵥ WithLp.ofLp u = WithLp.ofLp u)
+    (heigen : ρ *ᵥ WithLp.ofLp u = μ • WithLp.ofLp u) :
+    let v : EuclideanSpace ℂ n := WithLp.toLp 2 (Zᴴ *ᵥ WithLp.ofLp u)
+    ‖v‖ = ‖u‖ ∧
+      WithLp.toLp 2 (Z *ᵥ WithLp.ofLp v) = u ∧
+      τ *ᵥ WithLp.ofLp v = μ • WithLp.ofLp v := by
+  intro v
+  have hvraw : WithLp.ofLp v = Zᴴ *ᵥ WithLp.ofLp u := rfl
+  have hreconstruct : WithLp.toLp 2 (Z *ᵥ WithLp.ofLp v) = u := by
+    apply WithLp.ofLp_injective 2
+    change Z *ᵥ WithLp.ofLp v = WithLp.ofLp u
+    rw [hvraw, Matrix.mulVec_mulVec, hsupp]
+  have hvnorm : ‖v‖ = ‖u‖ := by
+    rw [← hreconstruct, norm_toLp_mulVec_of_isometry Z hZ]
+  refine ⟨hvnorm, hreconstruct, ?_⟩
+  have hcompressed := congrArg (fun x ↦ Zᴴ *ᵥ x) heigen
+  rw [hρ, Matrix.mulVec_mulVec, ← Matrix.mul_assoc Zᴴ (Z * τ) Zᴴ,
+    ← Matrix.mul_assoc Zᴴ Z τ, hZ, Matrix.one_mul, ← Matrix.mulVec_mulVec,
+    Matrix.mulVec_smul] at hcompressed
+  simpa only [hvraw] using hcompressed
+
+/-- Isometric density expansion preserves an eigenvalue residual exactly. -/
+theorem isometricDensityExpansion_eigenresidual_norm [Fintype p] [DecidableEq n]
+    (Z : Matrix p n ℂ) (hZ : Zᴴ * Z = 1)
+    (ρ : Matrix p p ℂ) (τ : Matrix n n ℂ) (hρ : ρ = Z * τ * Zᴴ)
+    (v : EuclideanSpace ℂ n) (μ : ℂ) :
+    ‖WithLp.toLp 2 (ρ *ᵥ (Z *ᵥ WithLp.ofLp v) - μ • (Z *ᵥ WithLp.ofLp v))‖ =
+      ‖WithLp.toLp 2 (τ *ᵥ WithLp.ofLp v - μ • WithLp.ofLp v)‖ := by
+  have hresidual :
+      ρ *ᵥ (Z *ᵥ WithLp.ofLp v) - μ • (Z *ᵥ WithLp.ofLp v) =
+        Z *ᵥ (τ *ᵥ WithLp.ofLp v - μ • WithLp.ofLp v) := by
+    rw [hρ, Matrix.mulVec_mulVec, Matrix.mul_assoc (Z * τ) Zᴴ Z, hZ,
+      Matrix.mul_one, ← Matrix.mulVec_mulVec, Matrix.mulVec_sub, Matrix.mulVec_smul]
+  rw [hresidual, norm_toLp_mulVec_of_isometry Z hZ]
+
 section Branches
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]

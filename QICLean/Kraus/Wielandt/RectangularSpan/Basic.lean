@@ -21,7 +21,7 @@ open scoped Matrix
 
 namespace Kraus
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-! ## Rectangular spans -/
 
@@ -29,13 +29,13 @@ variable {d D : ℕ}
 by a fixed matrix `P`. -/
 noncomputable def rectSpan
     (P : Matrix (Fin D) (Fin D) ℂ)
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     Submodule ℂ (Matrix (Fin D) (Fin D) ℂ) :=
   Submodule.map (LinearMap.mulLeft ℂ P) (wordSpan K n)
 
 /-- `rectSpan P K n ≤ wordSpan K (m + n)` when `P ∈ wordSpan K m`. -/
 theorem rectSpan_le_wordSpan
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {m n : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {m n : ℕ}
     (P : Matrix (Fin D) (Fin D) ℂ) (hP : P ∈ wordSpan K m) :
     rectSpan P K n ≤ wordSpan K (m + n) := by
   intro M hM
@@ -47,7 +47,7 @@ theorem rectSpan_le_wordSpan
 
 /-- Transposition identifies the fixed-length word spans of a family and its transpose. -/
 private theorem map_transpose_wordSpan
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     Submodule.map
         (Matrix.transposeLinearEquiv (Fin D) (Fin D) ℂ ℂ :
           Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
@@ -83,12 +83,12 @@ span, then a fixed-length word span is the full matrix algebra.
 
 This is the conditional algebraic step in arXiv:0909.5347, Lemma 2(b). -/
 theorem wielandt_lemma2b_conditional [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (hNormal : Kraus.IsNormal K)
-    (i₀ : Fin d) (μ : ℂ) (hμ : μ ≠ 0)
+    (i₀ : ι) (μ : ℂ) (hμ : μ ≠ 0)
     (φ : Fin D → ℂ) (hφ : φ ≠ 0)
     (heigφ : K i₀ *ᵥ φ = μ • φ)
-    (i₁ : Fin d) (ν : ℂ) (hν : ν ≠ 0)
+    (i₁ : ι) (ν : ℂ) (hν : ν ≠ 0)
     (ψ : Fin D → ℂ) (hψ : ψ ≠ 0)
     (heigψ : (K i₁)ᵀ *ᵥ ψ = ν • ψ)
     {m : ℕ} (hRankOne : Matrix.vecMulVec φ ψ ∈ wordSpan K m) :
@@ -105,7 +105,7 @@ theorem wielandt_lemma2b_conditional [NeZero D]
   have hVec : vectorSpreadSpan K φ (D - 1) = ⊤ :=
     vectorSpreadSpan_eq_top_of_cumulativeVectorSpan_eq_top_of_eigenvector
       K φ (D - 1) i₀ μ hμ heigφ hCumVec
-  let KT : Fin d → Matrix (Fin D) (Fin D) ℂ := fun i ↦ (K i)ᵀ
+  let KT : ι → Matrix (Fin D) (Fin D) ℂ := fun i ↦ (K i)ᵀ
   have hWordT : wordSpan KT N = ⊤ := by
     have hmap := map_transpose_wordSpan K N
     rw [hWord, Submodule.map_top] at hmap

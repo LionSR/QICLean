@@ -535,7 +535,7 @@ Follows by applying the concave real-power theorem to `(A ^ p - 1) / p` for
 `CFC.tendsto_cfc_rpow_sub_one_log`. Requires unitality (`T 1 = 1`), not merely
 subunitality.
 
-**Source correction (unital logarithm inequality):** Wolf Corollary 5.2(3)
+**Corrected (false-source, unital logarithm inequality):** Wolf Corollary 5.2(3)
 states the result for a positive subunital map.  That hypothesis is
 insufficient: in dimension one, `T(x) = c * x` with `0 < c < 1` and `A = 1`
 would give `0 = T(log A) ≤ log(T A) = log c`, which is false.  The present

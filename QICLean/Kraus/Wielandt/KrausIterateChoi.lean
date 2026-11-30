@@ -30,12 +30,12 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace Kraus
 
-variable {r D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 private theorem span_normalized_uncurry_words_eq_top_iff
-    [NeZero D] (K : Fin r → Matrix (Fin D) (Fin D) ℂ) (m : ℕ) :
+    [NeZero D] (K : ι → Matrix (Fin D) (Fin D) ℂ) (m : ℕ) :
     Submodule.span ℂ
-        (Set.range fun σ : Fin m → Fin r =>
+        (Set.range fun σ : Fin m → ι =>
           fun p : Fin D × Fin D =>
             ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) *
               Kraus.evalWord K (List.ofFn σ) p.1 p.2) = ⊤ ↔
@@ -51,10 +51,10 @@ private theorem span_normalized_uncurry_words_eq_top_iff
   have hc : c ≠ 0 := one_div_ne_zero hsqrtC
   have hscale :
       Submodule.span ℂ
-          (Set.range fun σ : Fin m → Fin r =>
+          (Set.range fun σ : Fin m → ι =>
             c • e (Kraus.evalWord K (List.ofFn σ))) =
         Submodule.span ℂ
-          (Set.range fun σ : Fin m → Fin r =>
+          (Set.range fun σ : Fin m → ι =>
             e (Kraus.evalWord K (List.ofFn σ))) := by
     apply le_antisymm
     · apply Submodule.span_le.mpr
@@ -68,14 +68,14 @@ private theorem span_normalized_uncurry_words_eq_top_iff
   have hmap :
       Submodule.map e.toLinearMap (wordSpan K m) =
         Submodule.span ℂ
-          (Set.range fun σ : Fin m → Fin r =>
+          (Set.range fun σ : Fin m → ι =>
             e (Kraus.evalWord K (List.ofFn σ))) := by
     rw [wordSpan, Submodule.map_span]
     congr 1
     ext v
     simp
   change Submodule.span ℂ
-      (Set.range fun σ : Fin m → Fin r =>
+      (Set.range fun σ : Fin m → ι =>
         c • e (Kraus.evalWord K (List.ofFn σ))) = ⊤ ↔ _
   rw [hscale, ← hmap]
   exact Submodule.map_eq_top_iff
@@ -84,11 +84,12 @@ private theorem span_normalized_uncurry_words_eq_top_iff
 finite Kraus-map iterate is positive definite exactly when the Kraus words of
 that length span the full matrix algebra. -/
 theorem choiMatrix_mapLM_pow_posDef_iff_wordSpan_eq_top
-    [NeZero D] (K : Fin r → Matrix (Fin D) (Fin D) ℂ) (m : ℕ) :
+    [Fintype ι] [NeZero D] (K : ι → Matrix (Fin D) (Fin D) ℂ) (m : ℕ) :
     (ChoiJamiolkowski.choiMatrix ((mapLM K) ^ m)).PosDef ↔
       wordSpan K m = ⊤ := by
-  let wordEquiv := Fintype.equivFin (Fin m → Fin r)
-  let W : Fin (Fintype.card (Fin m → Fin r)) → Matrix (Fin D) (Fin D) ℂ :=
+  classical
+  let wordEquiv := Fintype.equivFin (Fin m → ι)
+  let W : Fin (Fintype.card (Fin m → ι)) → Matrix (Fin D) (Fin D) ℂ :=
     fun j => Kraus.evalWord K (List.ofFn (wordEquiv.symm j))
   have hW : ∀ X : Matrix (Fin D) (Fin D) ℂ,
       ((mapLM K) ^ m) X = ∑ j, W j * X * (W j)ᴴ := by
@@ -102,7 +103,7 @@ theorem choiMatrix_mapLM_pow_posDef_iff_wordSpan_eq_top
       Set.range (fun j =>
           fun p : Fin D × Fin D =>
             ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) * W j p.1 p.2) =
-        Set.range (fun σ : Fin m → Fin r =>
+        Set.range (fun σ : Fin m → ι =>
           fun p : Fin D × Fin D =>
             ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) *
               Kraus.evalWord K (List.ofFn σ) p.1 p.2) := by
@@ -120,7 +121,7 @@ theorem choiMatrix_mapLM_pow_posDef_iff_wordSpan_eq_top
 has eventually full word span exactly when the Choi matrices of all sufficiently
 large iterates are positive definite, that is, exactly when it is normal. -/
 theorem eventually_choiMatrix_mapLM_pow_posDef_iff_isNormal
-    [NeZero D] (K : Fin r → Matrix (Fin D) (Fin D) ℂ) :
+    [Fintype ι] [NeZero D] (K : ι → Matrix (Fin D) (Fin D) ℂ) :
     (∀ᶠ m : ℕ in Filter.atTop,
       (ChoiJamiolkowski.choiMatrix ((mapLM K) ^ m)).PosDef) ↔
       IsNormal K := by
@@ -136,7 +137,7 @@ theorem eventually_choiMatrix_mapLM_pow_posDef_iff_isNormal
 /-- Wolf, Theorem 6.8, item 4 implies item 2: eventual positive definiteness of
 Kraus-map Choi matrices gives eventual full vector spread. -/
 theorem hasEventuallyFullVectorSpread_of_eventually_choiMatrix_mapLM_pow_posDef
-    [NeZero D] (K : Fin r → Matrix (Fin D) (Fin D) ℂ)
+    [Fintype ι] [NeZero D] (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (hK : ∀ᶠ m : ℕ in Filter.atTop,
       (ChoiJamiolkowski.choiMatrix ((mapLM K) ^ m)).PosDef) :
     HasEventuallyFullVectorSpread K :=

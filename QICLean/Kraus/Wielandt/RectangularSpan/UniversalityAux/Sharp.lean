@@ -36,7 +36,7 @@ section SharpDirectRoute
 
 open Matrix Module Wielandt
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 private theorem nilpIndex_le_D'
     (f : End ℂ (Fin D → ℂ)) : nilpIndex f ≤ D := by
@@ -45,8 +45,8 @@ private theorem nilpIndex_le_D'
     _ = D := by simp [Fintype.card_fin]
 
 /-- **Rank equality**: `rank((K i₀)^r) = rank((K i₀)^D)`. -/
-theorem rank_pow_nilpIndex_eq (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (i₀ : Fin d) :
+theorem rank_pow_nilpIndex_eq (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (i₀ : ι) :
     ((K i₀) ^ nilpIndex (toLin' (K i₀))).rank =
       ((K i₀) ^ D).rank := by
   set f := toLin' (K i₀)
@@ -67,8 +67,8 @@ theorem rank_pow_nilpIndex_eq (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
   rw [hr, hD, hrange]
 
 /-- **Rank identity**: `rank((K i₀)^D) + dim(V₀) = D`. -/
-theorem rank_pow_D_add_dimV0 (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (i₀ : Fin d) :
+theorem rank_pow_D_add_dimV0 (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (i₀ : ι) :
     ((K i₀) ^ D).rank +
       finrank ℂ ↥(End.maxGenEigenspace
         (toLin' (K i₀)) 0) = D := by
@@ -87,7 +87,7 @@ theorem rank_pow_D_add_dimV0 (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
 
 /-- **Range equality**: `range(mulLeft ((K i₀)^r)) = range(mulLeft ((K i₀)^D))`. -/
 theorem range_mulLeft_pow_nilpIndex_eq
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) :
     LinearMap.range (LinearMap.mulLeft ℂ
       ((K i₀) ^ nilpIndex (toLin' (K i₀)))) =
     LinearMap.range
@@ -105,7 +105,7 @@ theorem range_mulLeft_pow_nilpIndex_eq
 
 /-- Eigenvector in range of `toLin' ((K i₀)^r)`. -/
 theorem eigenvector_mem_range_toLin_pow_nilpIndex
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
     {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)
     (heig : K i₀ *ᵥ φ = μ • φ) :
     φ ∈ LinearMap.range (toLin'
@@ -117,7 +117,7 @@ theorem eigenvector_mem_range_toLin_pow_nilpIndex
 Given rectSpan stabilization at the nilpIndex power, places the
 rank-one matrix in `wordSpan` at cost `r + n` instead of `D + n`. -/
 theorem vecMulVec_eigenvector_mem_wordSpan_nilpIndex
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d) {n : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) {n : ℕ}
     {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)
     (heig : K i₀ *ᵥ φ = μ • φ)
     (hstab : rectSpan
@@ -143,8 +143,8 @@ theorem vecMulVec_eigenvector_mem_wordSpan_nilpIndex
 
 /-- **Sharp bound**: `D * rank((K i₀)^D) + r ≤ D² - D + 1`
 when `K i₀` is not invertible. -/
-theorem sharp_bound_le (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (i₀ : Fin d)
+theorem sharp_bound_le (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (i₀ : ι)
     (hNotInv : ¬ IsUnit (toLin' (K i₀))) :
     D * ((K i₀) ^ D).rank +
       nilpIndex (toLin' (K i₀)) ≤
@@ -197,7 +197,7 @@ theorem sharp_bound_le (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
 stabilization within `D * D'` steps,
 `∀ ψ, vecMulVec φ ψ ∈ cumulativeSpan K (D²-D+1)`. -/
 theorem vecMulVec_eigenvector_sharp_of_rectSpan
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
     (hNotInv : ¬ IsUnit (toLin' (K i₀)))
     {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)
     (heig : K i₀ *ᵥ φ = μ • φ)

@@ -196,4 +196,70 @@ theorem window_extraction_of_isCloseTo {σ : Type*} [Fintype σ] [DecidableEq σ
     exact hx
   exact R.re_inner_apply_le_of_mem_ritzSubspace _ V' (minEigenvalue hH + e) htrial hx'
 
+/-- Parameter choice turning window extraction accuracy into an additive energy tolerance `δ`.
+ALVV, arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878. -/
+theorem low_density_output_accuracy {x A δ : ℝ} (hx : 0 ≤ x) (hA : 0 ≤ A) (hδ : 0 < δ) :
+    let ρ := 3 * x / δ + 1
+    let d := min (1 / 2) (δ / (3 * ((1 + ρ) * A + x + δ + 1)))
+    0 < ρ ∧ 0 < d ∧ d < 1 ∧ ((1 + 1 / ρ) * x + (1 + ρ) * A * d) / (1 - d) ≤ x + δ := by
+  intro ρ d
+  have hρ1 : 1 ≤ ρ := by
+    have : 0 ≤ 3 * x / δ := by positivity
+    dsimp only [ρ]; linarith
+  have hρ : 0 < ρ := by linarith
+  have hden : 0 < 3 * ((1 + ρ) * A + x + δ + 1) := by positivity
+  have hd0 : 0 < d := lt_min (by norm_num) (by positivity)
+  have hdhalf : d ≤ 1 / 2 := min_le_left _ _
+  have hd1 : d < 1 := by linarith
+  refine ⟨hρ, hd0, hd1, ?_⟩
+  have hdle : d ≤ δ / (3 * ((1 + ρ) * A + x + δ + 1)) := min_le_right _ _
+  have hdmul : d * (3 * ((1 + ρ) * A + x + δ + 1)) ≤ δ := by
+    rwa [le_div_iff₀ hden] at hdle
+  have hxρ : x / ρ ≤ δ / 3 := by
+    have h3 : 3 * x / δ ≤ ρ := by dsimp only [ρ]; linarith
+    have h3' : 3 * x ≤ ρ * δ := (div_le_iff₀ hδ).mp h3
+    rw [div_le_iff₀ hρ]
+    linarith
+  have hp1 : 0 ≤ d * ((1 + ρ) * A + 1) := by positivity
+  have hp2 : 0 ≤ d * (x + δ + 1) := by positivity
+  have hA' : (1 + ρ) * A * d ≤ δ / 3 := by linarith
+  have hxd : (x + δ) * d ≤ δ / 3 := by linarith
+  rw [div_le_iff₀ (by linarith)]
+  have h1 : (1 + 1 / ρ) * x = x + x / ρ := by ring
+  rw [h1]
+  nlinarith
+
+/-- If a subspace `R` is `d`-close to the window `G_c` of a Hermitian matrix `H` at the accuracy
+of `low_density_output_accuracy`, then the Ritz space of `H` compressed to `R` of dimension
+`dim G_c` has an orthonormal basis of vectors of energy at most `minEigenvalue hH + c + δ`.
+ALVV, arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878. -/
+theorem exists_orthonormal_ritz_energy_le {σ : Type*} [Fintype σ] [DecidableEq σ] [Nonempty σ]
+    {H : Matrix σ σ ℂ} (hH : H.IsHermitian) {c δ : ℝ} (hc : 0 ≤ c) (hδ : 0 < δ)
+    (R : Submodule ℂ (EuclideanSpace ℂ σ)) :
+    let Gc := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH + c)
+    let A := ‖Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) (H - (minEigenvalue hH : ℂ) • 1)‖
+    let ρ := 3 * c / δ + 1
+    let d := min (1 / 2) (δ / (3 * ((1 + ρ) * A + c + δ + 1)))
+    Submodule.IsCloseTo d R Gc →
+    ∃ ψ : Fin (Module.finrank ℂ Gc) → EuclideanSpace ℂ σ,
+      Orthonormal ℂ ψ ∧
+      (∀ i, ψ i ∈ R.ritzSubspace (Matrix.isSymmetric_toEuclideanLin_iff.mpr hH)
+        (Module.finrank ℂ Gc)) ∧
+      ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin H (ψ i))).re ≤ minEigenvalue hH + c + δ := by
+  intro Gc A ρ d hR
+  obtain ⟨hρ, hd0, hd1, hbound⟩ := low_density_output_accuracy hc (norm_nonneg _ : 0 ≤ A) hδ
+  obtain ⟨-, -, -, -, -, hRzdim, henergy⟩ :=
+    Matrix.window_extraction_of_isCloseTo hH hc hd0.le hd1 R hR
+  set Rz := R.ritzSubspace (Matrix.isSymmetric_toEuclideanLin_iff.mpr hH) (Module.finrank ℂ Gc)
+  let b := stdOrthonormalBasis ℂ Rz
+  let ψ : Fin (Module.finrank ℂ Gc) → EuclideanSpace ℂ σ :=
+    fun i ↦ Rz.subtypeₗᵢ (b (Fin.cast hRzdim.symm i))
+  have hψ : Orthonormal ℂ ψ :=
+    (b.orthonormal.comp_linearIsometry Rz.subtypeₗᵢ).comp _ (Fin.cast_injective _)
+  have hψmem (i) : ψ i ∈ Rz := (b (Fin.cast hRzdim.symm i)).property
+  refine ⟨ψ, hψ, hψmem, fun i ↦ ?_⟩
+  have hE := henergy ρ hρ (ψ i) (hψmem i)
+  rw [hψ.1 i, one_pow, mul_one] at hE
+  linarith only [hE, hbound]
+
 end Matrix

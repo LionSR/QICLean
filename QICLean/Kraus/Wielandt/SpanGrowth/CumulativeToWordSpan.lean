@@ -23,14 +23,14 @@ open scoped Matrix
 
 namespace Kraus
 
-variable {d D : ℕ} {ι : Type*}
+variable {ι : Type*} {D : ℕ}
 
 /-- If `cumulativeSpan K N = ⊤` and `D` is nonzero, some word of length at most
 `N` has nonzero trace. -/
 theorem exists_nonzero_trace_word_of_cumulativeSpan_eq_top [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
     (hcs : cumulativeSpan K N = ⊤) :
-    ∃ w : List (Fin d), w.length ≤ N ∧ Matrix.trace (Kraus.evalWord K w) ≠ 0 := by
+    ∃ w : List ι, w.length ≤ N ∧ Matrix.trace (Kraus.evalWord K w) ≠ 0 := by
   by_contra hall
   push Not at hall
   set trMap : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] ℂ :=
@@ -53,9 +53,9 @@ eigenvalue is nonzero.
 
 Paper anchor: proof of Theorem 1, case (1) in arXiv:0909.5347. -/
 theorem exists_eigenvector_of_cumulativeSpan_eq_top [NeZero D]
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
     (hcs : cumulativeSpan K N = ⊤) :
-    ∃ (w : List (Fin d)) (μ : ℂ) (φ : Fin D → ℂ),
+    ∃ (w : List ι) (μ : ℂ) (φ : Fin D → ℂ),
       w.length ≤ N ∧ μ ≠ 0 ∧ φ ≠ 0 ∧
       Kraus.evalWord K w *ᵥ φ = μ • φ := by
   obtain ⟨w, hw, htr⟩ := exists_nonzero_trace_word_of_cumulativeSpan_eq_top K hcs
@@ -151,7 +151,7 @@ theorem wordSpan_eq_top_of_ge_of_unital [Fintype ι]
 /-- If the identity belongs to the one-letter span, the cumulative span at each
 length equals the exact word span at that length. -/
 theorem cumulativeSpan_eq_wordSpan_of_one_mem_wordSpan_one
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (hone : (1 : Matrix (Fin D) (Fin D) ℂ) ∈ wordSpan K 1) :
     ∀ n, cumulativeSpan K n = wordSpan K n := by
   intro n

@@ -9,6 +9,7 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Channel
 
 import QICLean.Channel.Basic
+import QICLean.Channel.BoundarySDP
 import QICLean.Channel.Choi
 import QICLean.Channel.ChoiTypeMap
 import QICLean.Channel.CompletelyPositiveBridge

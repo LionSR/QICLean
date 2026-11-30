@@ -332,6 +332,23 @@ the statement smuggles an unwarranted hypothesis). The lighter markers
 are for deviations that are mathematically correct as stated, just
 narrower or differently phrased than the source.
 
+#### Permanently corrected false-source theorems
+
+When a printed source claim or hypothesis has been refuted by a counterexample
+and replaced by a permanent, faithful corrected statement — backed by a
+paper-gap note classified `\gapnote{false-source}{resolved}` — neither
+`**Unfaithful:**` (which requires an elimination plan toward a missing faithful
+substitute) nor `**Local fix (...):**` (small typo/off-by-one/constant
+adjustments) fits. Use:
+
+- `**Corrected (false-source):**` or `**Corrected (false-source, <brief topic>):**`
+
+naming the refuted printed claim or hypothesis, the permanent corrected
+statement, and the `docs/paper-gaps/<note>.tex` file (plus any formalized
+counterexample declaration). Because the correction is permanent, no
+elimination plan is attached and the marker does not propagate as an
+unfaithfulness defect.
+
 A paper-realignment PR may:
 
 - Delete fields, hypotheses, or whole theorems that are documented as

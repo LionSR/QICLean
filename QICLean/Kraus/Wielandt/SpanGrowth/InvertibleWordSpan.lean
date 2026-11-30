@@ -47,7 +47,7 @@ open Matrix
 
 namespace Kraus
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-! ## Basic ambient dimension bound for wordSpan -/
 
@@ -55,7 +55,7 @@ variable {d D : ℕ}
 
 This is the ambient dimension bound used in the proof of arXiv:0909.5347,
 Theorem 1 case (2); Wolf, Theorem 6.9. -/
-theorem wordSpan_finrank_le (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+theorem wordSpan_finrank_le (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     Module.finrank ℂ (wordSpan K n) ≤ D ^ 2 := by
   calc Module.finrank ℂ (wordSpan K n)
       ≤ Module.finrank ℂ (Matrix (Fin D) (Fin D) ℂ) :=
@@ -66,7 +66,7 @@ theorem wordSpan_finrank_le (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ)
 
 /-- A length-one word evaluates to the corresponding tensor entry. -/
 theorem evalWord_ofFn_one_eq
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (σ : Fin 1 → Fin d) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (σ : Fin 1 → ι) :
     Kraus.evalWord K (List.ofFn σ) = K (σ 0) := by
   have h : List.ofFn σ = [σ 0] := by
     apply List.ext_getElem <;> simp
@@ -74,42 +74,41 @@ theorem evalWord_ofFn_one_eq
   simp [Kraus.evalWord]
 
 /-- Every family element belongs to the one-step word span `S₁(K)`. -/
-theorem apply_mem_wordSpan_one (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i : Fin d) :
+theorem apply_mem_wordSpan_one (K : ι → Matrix (Fin D) (Fin D) ℂ) (i : ι) :
     K i ∈ wordSpan K 1 := by
-  simpa [Kraus.evalWord] using evalWord_mem_wordSpan K ([i] : List (Fin d))
+  simpa [Kraus.evalWord] using evalWord_mem_wordSpan K ([i] : List ι)
 
 /-- Add a one-step span element as a redundant first generator.
 
 If `X ∈ wordSpan K 1`, then `oneStepAugment K X` has the same exact word spans
 as `K`; see `wordSpan_oneStepAugment_eq`. This is a convenient way to reuse
 single-generator Wielandt theorems for arbitrary elements of `S₁(K)`. -/
-def oneStepAugment (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
+def oneStepAugment (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    Fin (d + 1) → Matrix (Fin D) (Fin D) ℂ :=
-  Fin.cases X K
+    Option ι → Matrix (Fin D) (Fin D) ℂ :=
+  Option.elim' X K
 
-@[simp] theorem oneStepAugment_zero (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
+@[simp] theorem oneStepAugment_none (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    oneStepAugment K X 0 = X := rfl
+    oneStepAugment K X none = X := rfl
 
-@[simp] theorem oneStepAugment_succ (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (X : Matrix (Fin D) (Fin D) ℂ) (i : Fin d) :
-    oneStepAugment K X i.succ = K i := rfl
+@[simp] theorem oneStepAugment_some (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (X : Matrix (Fin D) (Fin D) ℂ) (i : ι) :
+    oneStepAugment K X (some i) = K i := rfl
 
 /-- Every entry of the augmented tensor lies in the original one-step span,
 provided the new first entry does. -/
-theorem oneStepAugment_apply_mem_wordSpan_one (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
+theorem oneStepAugment_apply_mem_wordSpan_one (K : ι → Matrix (Fin D) (Fin D) ℂ)
     {X : Matrix (Fin D) (Fin D) ℂ} (hX : X ∈ wordSpan K 1)
-    (i : Fin (d + 1)) :
+    (i : Option ι) :
     oneStepAugment K X i ∈ wordSpan K 1 := by
-  refine Fin.cases ?_ ?_ i
-  · simpa [oneStepAugment] using hX
-  · intro j
-    simpa [oneStepAugment] using apply_mem_wordSpan_one K j
+  cases i with
+  | none => simpa [oneStepAugment] using hX
+  | some j => simpa [oneStepAugment] using apply_mem_wordSpan_one K j
 
 /-- Adding an element already in `S₁(K)` as a redundant generator does not change
 `S₁(K)`. -/
-theorem wordSpan_oneStepAugment_one (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
+theorem wordSpan_oneStepAugment_one (K : ι → Matrix (Fin D) (Fin D) ℂ)
     {X : Matrix (Fin D) (Fin D) ℂ} (hX : X ∈ wordSpan K 1) :
     wordSpan (oneStepAugment K X) 1 = wordSpan K 1 := by
   apply le_antisymm
@@ -119,14 +118,14 @@ theorem wordSpan_oneStepAugment_one (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
       oneStepAugment_apply_mem_wordSpan_one K hX (σ 0)
   · apply Submodule.span_le.mpr
     rintro M ⟨σ, rfl⟩
-    have hmem : oneStepAugment K X (Fin.succ (σ 0)) ∈
+    have hmem : oneStepAugment K X (some (σ 0)) ∈
         wordSpan (oneStepAugment K X) 1 :=
-      apply_mem_wordSpan_one (oneStepAugment K X) (Fin.succ (σ 0))
+      apply_mem_wordSpan_one (oneStepAugment K X) (some (σ 0))
     simpa [evalWord_ofFn_one_eq] using hmem
 
 /-- Adding an element already in `S₁(K)` as a redundant generator does not change
 any exact word span. -/
-theorem wordSpan_oneStepAugment_eq (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
+theorem wordSpan_oneStepAugment_eq (K : ι → Matrix (Fin D) (Fin D) ℂ)
     {X : Matrix (Fin D) (Fin D) ℂ} (hX : X ∈ wordSpan K 1) (n : ℕ) :
     wordSpan (oneStepAugment K X) n = wordSpan K n := by
   induction n with
@@ -142,8 +141,8 @@ theorem wordSpan_oneStepAugment_eq (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
 
 This is an auxiliary step for arXiv:0909.5347, Theorem 1 case (2); Wolf,
 Theorem 6.9. -/
-theorem mulLeft_image_wordSpan_le_succ (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (i₀ : Fin d) (n : ℕ) :
+theorem mulLeft_image_wordSpan_le_succ (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (i₀ : ι) (n : ℕ) :
     Submodule.map (LinearMap.mulLeft ℂ (K i₀)) (wordSpan K n) ≤
       wordSpan K (n + 1) := by
   apply Submodule.map_le_iff_le_comap.mpr
@@ -160,8 +159,8 @@ theorem mulLeft_image_wordSpan_le_succ (K : Fin d → Matrix (Fin D) (Fin D) ℂ
 
 This is an auxiliary step for arXiv:0909.5347, Theorem 1 case (2); Wolf,
 Theorem 6.9. -/
-theorem mulLeft_pow_image_wordSpan_le (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (i₀ : Fin d) (n k : ℕ) :
+theorem mulLeft_pow_image_wordSpan_le (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (i₀ : ι) (n k : ℕ) :
     Submodule.map (LinearMap.mulLeft ℂ (K i₀ ^ k)) (wordSpan K n) ≤
       wordSpan K (n + k) := by
   induction k with
@@ -189,8 +188,8 @@ theorem mulLeft_pow_image_wordSpan_le (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
 Left multiplication by an invertible matrix is injective, so its image in
 `S_{n+1}` has the same dimension as `S_n`. This is an auxiliary step for
 arXiv:0909.5347, Theorem 1 case (2); Wolf, Theorem 6.9. -/
-theorem wordSpan_finrank_mono_of_isUnit (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (i₀ : Fin d) (hU : IsUnit (K i₀)) (n : ℕ) :
+theorem wordSpan_finrank_mono_of_isUnit (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (i₀ : ι) (hU : IsUnit (K i₀)) (n : ℕ) :
     Module.finrank ℂ (wordSpan K n) ≤
     Module.finrank ℂ (wordSpan K (n + 1)) := by
   have hle := mulLeft_image_wordSpan_le_succ K i₀ n
@@ -225,8 +224,8 @@ is invertible.
 
 This is an auxiliary step for arXiv:0909.5347, Theorem 1 case (2); Wolf,
 Theorem 6.9. -/
-theorem wordSpan_finrank_mono_of_isUnit' (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (i₀ : Fin d) (hU : IsUnit (K i₀)) {m n : ℕ} (h : m ≤ n) :
+theorem wordSpan_finrank_mono_of_isUnit' (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (i₀ : ι) (hU : IsUnit (K i₀)) {m n : ℕ} (h : m ≤ n) :
     Module.finrank ℂ (wordSpan K m) ≤
     Module.finrank ℂ (wordSpan K n) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
@@ -249,8 +248,8 @@ for all `m ≥ N`.
 
 This is the permanence step used in arXiv:0909.5347, Theorem 1 case (2);
 Wolf, Theorem 6.9. -/
-theorem wordSpan_eq_top_of_ge_of_isUnit (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (i₀ : Fin d) (hU : IsUnit (K i₀)) {N : ℕ}
+theorem wordSpan_eq_top_of_ge_of_isUnit (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (i₀ : ι) (hU : IsUnit (K i₀)) {N : ℕ}
     (hN : wordSpan K N = ⊤) {m : ℕ} (hm : N ≤ m) :
     wordSpan K m = ⊤ := by
   rw [eq_top_iff]
@@ -288,8 +287,8 @@ private theorem finrank_eq_finrank_map_mulRight_of_isUnit
 
 This is an auxiliary step for arXiv:0909.5347, Theorem 1 case (2); Wolf,
 Theorem 6.9. -/
-theorem mulRight_image_wordSpan_le_succ (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (i₀ : Fin d) (n : ℕ) :
+theorem mulRight_image_wordSpan_le_succ (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (i₀ : ι) (n : ℕ) :
     Submodule.map (LinearMap.mulRight ℂ (K i₀)) (wordSpan K n) ≤
       wordSpan K (n + 1) := by
   intro X hX
@@ -304,8 +303,8 @@ right-multiplication image of `S_r` by the invertible generator `K i₀`.
 This is an auxiliary step for arXiv:0909.5347, Theorem 1 case (2); Wolf,
 Theorem 6.9. -/
 theorem wordSpan_succ_eq_mulRight_image_of_finrank_eq
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (i₀ : Fin d) (hU : IsUnit (K i₀)) (r : ℕ)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (i₀ : ι) (hU : IsUnit (K i₀)) (r : ℕ)
     (hfin : Module.finrank ℂ (wordSpan K r) =
       Module.finrank ℂ (wordSpan K (r + 1))) :
     wordSpan K (r + 1) =
@@ -350,8 +349,8 @@ the right-multiplication image of `S_r` by powers of the invertible generator.
 
 This is an auxiliary step for arXiv:0909.5347, Theorem 1 case (2); Wolf,
 Theorem 6.9. -/
-theorem wordSpan_le_mulRight_pow_image (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (i₀ : Fin d) (hU : IsUnit (K i₀)) (r k : ℕ)
+theorem wordSpan_le_mulRight_pow_image (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (i₀ : ι) (hU : IsUnit (K i₀)) (r k : ℕ)
     (hfin : Module.finrank ℂ (wordSpan K r) =
       Module.finrank ℂ (wordSpan K (r + 1))) :
     wordSpan K (r + k) ≤
@@ -389,7 +388,7 @@ theorem wordSpan_le_mulRight_pow_image (K : Fin d → Matrix (Fin D) (Fin D) ℂ
                 rw [pow_succ']
 
 private theorem wordSpan_finrank_constant_of_finrank_eq
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d) (hU : IsUnit (K i₀))
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) (hU : IsUnit (K i₀))
     (r k : ℕ)
     (hfin : Module.finrank ℂ (wordSpan K r) =
       Module.finrank ℂ (wordSpan K (r + 1))) :
@@ -416,7 +415,7 @@ dimensions of word spans strictly increase until they reach the ceiling `D²`.
 This is the strict-growth step behind arXiv:0909.5347, Theorem 1 case (2);
 Wolf, Theorem 6.9. -/
 theorem wordSpan_finrank_strict_mono_of_isUnit_of_isNormal
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (i₀ : Fin d)
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
     (hU : IsUnit (K i₀)) (hFull : IsNormal K) (n : ℕ)
     (hlt : Module.finrank ℂ (wordSpan K n) < D ^ 2) :
     Module.finrank ℂ (wordSpan K n) <
@@ -442,7 +441,7 @@ theorem wordSpan_finrank_strict_mono_of_isUnit_of_isNormal
   omega
 
 private theorem wordSpan_finrank_lt_of_ne_top
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) (hneq : wordSpan K n ≠ ⊤) :
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) (hneq : wordSpan K n ≠ ⊤) :
     Module.finrank ℂ (wordSpan K n) < D ^ 2 := by
   have hle := wordSpan_finrank_le K n
   by_contra h
@@ -458,8 +457,8 @@ word spans are eventually full, then the exact word span at level
 
 Paper: arXiv:0909.5347, Theorem 1 case (2); Wolf, Theorem 6.9. -/
 theorem wordSpan_eq_top_of_isNormal_of_isUnit
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (i₀ : Fin d) (hU : IsUnit (K i₀))
+    (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (i₀ : ι) (hU : IsUnit (K i₀))
     (hFull : IsNormal K) :
     wordSpan K (D ^ 2 - Module.finrank ℂ (wordSpan K 1) + 1) = ⊤ := by
   let k : ℕ := D ^ 2 - Module.finrank ℂ (wordSpan K 1) + 1

@@ -1,0 +1,94 @@
+\section{Regional replacement and collapsed-layer frustration-free gaps}
+\label{sec:regional_replacement_gap}
+
+Let $\mathcal H$ be a finite-dimensional complex Hilbert space and let
+$(Q_i)_{i\in I}$ be a family of orthogonal projections on $\mathcal H$,
+corresponding to local terms $P_i=I-Q_i$ of a frustration-free projector
+Hamiltonian. Replacing the terms on a subset of indices by the single
+orthogonal projection onto their joint kernel preserves the frustration-free
+ground space and bounds the spectral gap via the detectability lemma
+\cite{Anshu2016Simple,Arad2013AreaLaw}.
+
+\begin{definition}[Restricted terms, regional projections and regional replacement]
+    \label{def:regional_replacement}
+    \lean{ContinuousLinearMap.restrictedTerm,
+        ContinuousLinearMap.isStarProjection_restrictedTerm,
+        ContinuousLinearMap.commute_restrictedTerm,
+        ContinuousLinearMap.regionalProjection,
+        ContinuousLinearMap.isStarProjection_regionalProjection,
+        ContinuousLinearMap.sub_regionalProjection_apply_eq_zero_iff,
+        ContinuousLinearMap.regionalReplacement,
+        ContinuousLinearMap.regionalReplacement_apply_eq_zero_iff,
+        ContinuousLinearMap.ker_regionalReplacement,
+        ContinuousLinearMap.regionalReplacement_frustrationFree,
+        ContinuousLinearMap.isPositive_regionalReplacement,
+        ContinuousLinearMap.regionalProjection_mul_complement}
+    \leanok
+    Given a finite family of orthogonal projections $(Q_i)$ and a subset $R$
+    of indices, the restricted term for $i$ sets $Q_i$ on $R$ and $I$ outside
+    $R$, remaining an orthogonal projection and inheriting commutation from
+    $(Q_i)$. The regional projection $P_R$ is the orthogonal projection onto
+    $\bigcap_{i\in R}\operatorname{ran}Q_i$, so $(I-P_R)v=0$ if and only if
+    $Q_iv=v$ for all $i\in R$. The regional replacement replaces the sum of
+    the terms $I-Q_i$ over $R$ by $I-P_R$ while leaving the remaining terms
+    unchanged; it is positive semidefinite, frustration-free, has the same
+    kernel as the original sum, and satisfies $P_R(I-Q_i)=0$ for every
+    $i\in R$.
+\end{definition}
+
+\begin{theorem}[Collapsed layers and parity-ordered detectability gap]
+    \label{thm:collapsed_layer_gap}
+    \lean{ContinuousLinearMap.collapsedLayer,
+        ContinuousLinearMap.isStarProjection_collapsedLayer,
+        ContinuousLinearMap.commute_collapsedLayer,
+        ContinuousLinearMap.complementProd_collapsedLayer,
+        ContinuousLinearMap.sum_collapsedLayer,
+        ContinuousLinearMap.collapsedLayer_converse,
+        ContinuousLinearMap.parityOrderedTerm,
+        ContinuousLinearMap.isStarProjection_parityOrderedTerm,
+        ContinuousLinearMap.complementProd_parityOrderedTerm,
+        ContinuousLinearMap.sum_parityOrderedTerm,
+        ContinuousLinearMap.complementProd_mem_orthogonal,
+        ContinuousLinearMap.collapsedLayer_gap,
+        ContinuousLinearMap.gap_ratio_le}
+    \leanok
+    \uses{def:regional_replacement}
+    When a finite family of orthogonal projections is partitioned into layers
+    of mutually commuting projections (in particular, two parity-ordered
+    layers of commuting projections), collapsing each layer into the product
+    of its projections produces commuting orthogonal projections whose
+    complement product and sum control the original Hamiltonian. Every vector
+    orthogonal to the common ground space remains orthogonal after applying
+    the complement product, and the converse detectability inequality yields
+    a spectral-gap lower bound and explicit gap-ratio estimate for the
+    collapsed-layer replacement.
+\end{theorem}
+\begin{proof}\leanok
+    Within each layer, mutually commuting orthogonal projections multiply to
+    an orthogonal projection onto the intersection of their ranges, whose sum
+    and complement product compare directly with the original terms. Applying
+    the detectability lemma and its converse to the parity-ordered layers
+    yields the spectral-gap lower bound and ratio inequality.
+\end{proof}
+
+\begin{lemma}[Union of regional projections and quadratic complement bounds]
+    \label{lem:regional_projection_union_bounds}
+    \lean{ContinuousLinearMap.regionalProjection_union,
+        ContinuousLinearMap.re_inner_one_sub_mul_le,
+        ContinuousLinearMap.re_inner_one_sub_mul_mul_le}
+    \leanok
+    \uses{def:regional_replacement}
+    For two subsets $R_1,R_2$ of indices, the regional projection of
+    $R_1\cup R_2$ is the orthogonal projection onto
+    $\operatorname{ran}P_{R_1}\cap\operatorname{ran}P_{R_2}$. Moreover, for
+    orthogonal projections $P,Q$ (and $P,Q,R$), the real quadratic form of
+    $I-PQ$ (respectively $I-PQR$) is bounded above by the corresponding
+    positive linear combinations of the complement quadratic forms of $I-P$,
+    $I-Q$ (and $I-R$).
+\end{lemma}
+\begin{proof}\leanok
+    The intersection of two intersections of ranges equals the intersection
+    over their union. Expanding $I-PQ=(I-P)+P(I-Q)$ (and iterating for a
+    triple product) and applying the Cauchy--Schwarz inequality with
+    $\|P\|\le1$ bounds the quadratic form by the complement energies.
+\end{proof}

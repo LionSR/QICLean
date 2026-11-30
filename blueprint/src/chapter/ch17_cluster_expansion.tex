@@ -966,6 +966,130 @@ of~\cite[lines 1334--1341]{Hastings2006Solving}.
     factors and $Ne^{-l/\xi}$ are nonnegative.
 \end{proof}
 
+\begin{corollary}[The error at every temperature for clusters of large diameter]
+    \label{cor:hastings_temperature_error_large_diameter}
+    \lean{ClusterExpansion.norm_trace_mul_exp_sub_truncatedExp_pow_le_isLargeDiam,
+        ClusterExpansion.norm_trace_mul_exp_sub_truncatedExp_pow_le_isLargeDiam_dist,
+        ClusterExpansion.norm_trace_mul_exp_sub_truncatedExp_pow_le_isLargeDiam_add_two}
+    \leanok
+    \uses{thm:hastings_temperature_error_percolation,
+        thm:hastings_large_diameter_count, thm:hastings_connected_set_count,
+        thm:hastings_percolation_large_diameter,
+        thm:hastings_even_temperature_factors}
+    In the setting of Lemma~\ref{thm:hastings_large_diameter_count}, let
+    $H=\sum_kH_k$ have $N$ Hermitian terms with $\|H_k\|\le J$, $\beta\ge0$,
+    $n\ge1$, $x=\max(1,\Delta^2)$,
+    $y=(e^{J\beta/n}-1)e^{(\Delta+1)J\beta/n}$, and $0<xy\le1/2$. With
+    $Z=\operatorname{tr}e^{-\beta H}$, $l=\lfloor l_{\mathrm{proj}}/(2R)\rfloor$,
+    $\xi=1/\ln(1/(xy))$, and $\xi_{\mathrm{perc}}=2R/\ln(1/(xy))$, for every
+    operator $O$,
+    \begin{align}
+        \bigl|\operatorname{tr}\bigl(O(e^{-\beta H}-\rho(\beta/n,l_{\mathrm{proj}})^n)\bigr)\bigr|
+         & \le\|O\|\bigl(\exp(nNe^{-l/\xi})-1\bigr)Z
+        \notag                                                                                 \\
+         & \le\|O\|\bigl(\exp(nN(xy)^{-1}e^{-l_{\mathrm{proj}}/\xi_{\mathrm{perc}}})-1\bigr)Z.
+        \label{eq:hastings_temperature_error_large_diameter}
+    \end{align}
+    For $\beta>0$, $\beta_0>0$, and the least even factor count
+    $n=2\lceil\beta/(2\beta_0)\rceil$, the factor $n$ in the first exponent
+    above is bounded above by $\beta/\beta_0+2$
+    \cite[lines 1227--1254, 1307--1347]{Hastings2006Solving},
+    \cite{gap:hastings05_percolation_cluster_size,gap:hastings05_temperature_factor_count}.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:hastings_temperature_error_percolation,
+        thm:hastings_large_diameter_count, thm:hastings_connected_set_count,
+        thm:hastings_percolation_large_diameter,
+        thm:hastings_even_temperature_factors}
+    Supply Theorem~\ref{thm:hastings_temperature_error_percolation} with the
+    boundary count $S=\Delta+1$ and size threshold
+    $l=\lfloor l_{\mathrm{proj}}/(2R)\rfloor$ from
+    Lemma~\ref{thm:hastings_large_diameter_count} and the connected-set count
+    $Nx^k$ from Lemma~\ref{thm:hastings_connected_set_count}. Passing from
+    cluster size to distance via $l\ge l_{\mathrm{proj}}/(2R)-1$ gives the
+    second inequality, and Lemma~\ref{thm:hastings_even_temperature_factors}
+    replaces $n$ by $\beta/\beta_0+2$ in the first bound.
+\end{proof}
+
+\begin{lemma}[Normalized trace-norm error of positive semidefinite operators]
+    \label{lem:hastings_normalized_trace_norm_error}
+    \lean{ClusterExpansion.norm_trace_sub_le_of_re_trace_sqrt_sub_le,
+        ClusterExpansion.abs_re_trace_sub_le_of_re_trace_sqrt_sub_le,
+        ClusterExpansion.re_trace_pos_of_re_trace_sqrt_sub_le,
+        ClusterExpansion.trace_ne_zero_of_re_trace_sqrt_sub_le,
+        ClusterExpansion.re_trace_sqrt_normalized_sub_le}
+    \leanok
+    Let $\rho$ and $\sigma$ be positive semidefinite square complex matrices
+    with $\operatorname{Re}\operatorname{Tr}\rho>0$, and let $\epsilon<1$. If
+    $\|\rho-\sigma\|_1\le\epsilon\operatorname{Re}\operatorname{Tr}\rho$, then
+    $|\operatorname{Tr}\sigma-\operatorname{Tr}\rho|\le\epsilon\operatorname{Re}\operatorname{Tr}\rho$,
+    $|\operatorname{Re}\operatorname{Tr}\sigma-\operatorname{Re}\operatorname{Tr}\rho|\le\epsilon\operatorname{Re}\operatorname{Tr}\rho$,
+    $\operatorname{Re}\operatorname{Tr}\sigma>0$ (so $\operatorname{Tr}\sigma\neq0$),
+    and
+    \begin{align}
+        \left\|\frac{\rho}{\operatorname{Tr}\rho}-\frac{\sigma}{\operatorname{Tr}\sigma}\right\|_1
+        \le2\epsilon.
+        \label{eq:hastings_normalized_trace_norm_error}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Since $\|1\|\le1$, trace-norm duality gives
+    $|\operatorname{Tr}\sigma-\operatorname{Tr}\rho|=|\operatorname{Tr}(\rho-\sigma)|\le\|\rho-\sigma\|_1\le\epsilon\operatorname{Re}\operatorname{Tr}\rho$,
+    hence $\operatorname{Re}\operatorname{Tr}\sigma\ge(1-\epsilon)\operatorname{Re}\operatorname{Tr}\rho>0$.
+    Writing
+    \begin{align*}
+        \frac{\rho}{\operatorname{Tr}\rho}-\frac{\sigma}{\operatorname{Tr}\sigma}
+        =\frac{\rho-\sigma}{\operatorname{Tr}\rho}
+        +\frac{\operatorname{Tr}\sigma-\operatorname{Tr}\rho}{\operatorname{Tr}\rho\operatorname{Tr}\sigma}\sigma
+    \end{align*}
+    and using the triangle inequality together with $\|\sigma\|_1=\operatorname{Tr}\sigma$
+    for $\sigma\ge0$ yields
+    $\|\rho/\operatorname{Tr}\rho-\sigma/\operatorname{Tr}\sigma\|_1\le\epsilon+\epsilon=2\epsilon$.
+\end{proof}
+
+\begin{theorem}[Trace-norm and normalized errors of the diameter truncation]
+    \label{thm:hastings_thermal_trace_norm_large_diameter}
+    \lean{ClusterExpansion.re_trace_sqrt_exp_sub_truncatedExp_pow_le_isLargeDiam,
+        ClusterExpansion.re_trace_sqrt_normalized_exp_sub_truncatedExp_pow_le_isLargeDiam}
+    \leanok
+    \uses{cor:hastings_temperature_error_large_diameter,
+        thm:hastings_thermal_trace_norm, thm:hastings_truncated_positivity,
+        lem:hastings_normalized_trace_norm_error}
+    In the setting of
+    Corollary~\ref{cor:hastings_temperature_error_large_diameter}, set
+    $\sigma=\rho(\beta/m,l_{\mathrm{proj}})^m$ for $m\ge1$ and
+    $\epsilon=\exp(mNe^{-l/\xi})-1$. Then
+    \begin{align}
+        \|e^{-\beta H}-\sigma\|_1\le\epsilon Z.
+        \label{eq:hastings_thermal_trace_norm_large_diameter}
+    \end{align}
+    If in addition the Hilbert space is nonempty, $m$ is even, and $\epsilon<1$,
+    then $\operatorname{Tr}\sigma\neq0$,
+    $|\operatorname{Re}\operatorname{Tr}\sigma-Z|\le\epsilon Z$, and
+    \begin{align}
+        \left\|\frac{e^{-\beta H}}{Z}-\frac{\sigma}{\operatorname{Tr}\sigma}\right\|_1
+        \le2\epsilon.
+        \label{eq:hastings_thermal_normalized_trace_norm_large_diameter}
+    \end{align}
+    Equation~(\ref{eq:hastings_thermal_trace_norm_large_diameter}) is the
+    trace-norm form of \cite[lines 1281--1301, 1307--1347]{Hastings2006Solving};
+    equation~(\ref{eq:hastings_thermal_normalized_trace_norm_large_diameter}) is
+    the normalized density-matrix consequence.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{cor:hastings_temperature_error_large_diameter,
+        thm:hastings_thermal_trace_norm, thm:hastings_truncated_positivity,
+        lem:hastings_normalized_trace_norm_error}
+    Combine Corollary~\ref{cor:hastings_temperature_error_large_diameter} with
+    Theorem~\ref{thm:hastings_thermal_trace_norm} to obtain
+    (\ref{eq:hastings_thermal_trace_norm_large_diameter}). For a nonempty space
+    and even $m$, $e^{-\beta H}$ is positive semidefinite with $Z>0$ and
+    $\sigma$ is positive semidefinite by
+    Lemma~\ref{thm:hastings_truncated_positivity}, so
+    Lemma~\ref{lem:hastings_normalized_trace_norm_error} yields the remaining
+    claims.
+\end{proof}
+
 \section{Cluster truncation on a chain of interaction labels}
 \label{sec:interval_cluster_truncation}
 

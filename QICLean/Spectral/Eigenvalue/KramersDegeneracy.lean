@@ -198,7 +198,7 @@ is exactly what Wolf's calculation needs and cannot be dropped (the eigenvalue `
 `H = diag (0, 1, 1)` with `A` the antisymmetric unit of the `1`-eigenspace is simple —
 see the paper-gap note).
 
-**Local fix (Wolf ch03, lines 527–530):** the nonvanishing hypothesis
+**Corrected (false-source, Wolf ch03, lines 527–530):** the nonvanishing hypothesis
 `A *ᵥ star ψ ≠ 0` is added to the original statement.  Counterexample and corrected
 statement: `docs/paper-gaps/wolf_ch3_kramers_theorem_ii.tex`. -/
 theorem two_le_finrank_eigenspace_of_intertwiner_mulVec_star_ne_zero {H A : Matrix n n ℂ}
@@ -228,7 +228,7 @@ matrix can be invertible only in even dimension (`Aᵀ = -A` gives
 `det A = (-1)^n det A`), matching Wolf's remark (lines 523–525) that antisymmetric
 unitaries exist only in even dimensions.
 
-**Local fix (Wolf ch03, lines 527–530):** the printed hypothesis `A ≠ 0` is
+**Corrected (false-source, Wolf ch03, lines 527–530):** the printed hypothesis `A ≠ 0` is
 strengthened to invertibility of `A`, a convenient uniform hypothesis under which
 Wolf's calculation closes for every eigenvalue at once.  Documented in
 `docs/paper-gaps/wolf_ch3_kramers_theorem_ii.tex`. -/

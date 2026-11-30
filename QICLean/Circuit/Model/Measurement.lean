@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import Mathlib.LinearAlgebra.Center
 import QICLean.Circuit.Model.Protocol
 import QICLean.Circuit.Model.Unitary
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Measurement circuits
@@ -83,6 +84,8 @@ without measurements, as in the preparations of arXiv:2307.01696.
 * `QuantumCircuit.Circuit.rounds_comp`, `QuantumCircuit.Circuit.rounds_measureCorrect_le`,
   `QuantumCircuit.UnitaryCircuit.rounds_toCircuit` — counting rounds.
 * `QuantumCircuit.IsOneRoundConversion.mulVec` — a unitary circuit after one round.
+* `QuantumCircuit.IsMeasurementConversion.relabelBasis`,
+  `QuantumCircuit.IsOneRoundConversion.relabelBasis` — relabelling local site bases.
 
 The declarations restate, as restrictions of `Circuit`, the measurement-assisted protocols and the
 measurement rounds of `TNLean/Circuit/Measurement/Protocol.lean`,
@@ -664,6 +667,73 @@ theorem Circuit.isAdaptiveProtocol_map [∀ s, Fintype (Z s)] {T : ℕ}
     (hd : c.depth ≤ T) : IsAdaptiveProtocol Γ T (c.map KrausGate.ev) :=
   ⟨c, hc.mono fun _ hK ↦ hK.isTP, hd, rfl⟩
 
+omit [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
+  [∀ s, Finite (Z s)] in
+/-- Relabelling every local site basis along a bijection is a depth-`0` onsite unitary
+conversion. -/
+private theorem isMeasurementConversion_relabelBasis {A B : S → Type}
+    [∀ s, Fintype (A s)] [∀ s, DecidableEq (A s)]
+    (f : ∀ s, A s ≃ B s) {φ : Config A → ℂ} (hφ : φ ≠ 0) :
+    IsMeasurementConversion Γ 0 φ (fun σ ↦ φ (fun s ↦ (f s).symm (σ s))) := by
+  classical
+  let : ∀ s, Fintype (B s) := fun s ↦ Fintype.ofEquiv (A s) (f s)
+  let L : Layer Γ KrausGate A B :=
+    Layer.ofOnsite fun s ↦
+      (KrausFamily.single (1 : Matrix (A s) (A s) ℂ)).reindex (Equiv.refl _) (f s).symm
+  refine ⟨hφ, Circuit.ofLayer L, ⟨⟨fun b ↦ absurd b.2 (Finset.notMem_empty _),
+    fun s ↦ Or.inl ((KrausFamily.isUnitary_single (one_mem _)).reindex _ _)⟩,
+    fun _ ↦ trivial⟩, by rw [Circuit.depth_ofLayer, Layer.depth_ofOnsite], fun p ↦ ⟨1, ?_⟩⟩
+  rw [Circuit.kraus_ofLayer, Layer.kraus_ofOnsite, one_smul]
+  ext σ
+  simp only [mulVec, dotProduct, piKronecker_apply]
+  have hprod (τ : Config A) :
+      (∏ s : S,
+          ((KrausFamily.single (1 : Matrix (A s) (A s) ℂ)).reindex
+            (Equiv.refl _) (f s).symm).op (p.1.2 ⟨s, by simp [L, Layer.ofOnsite]⟩) (σ s) (τ s)) =
+        if (fun s ↦ (f s).symm (σ s)) = τ then 1 else 0 := by
+    have hentry (s : S) :
+        ((KrausFamily.single (1 : Matrix (A s) (A s) ℂ)).reindex
+          (Equiv.refl _) (f s).symm).op (p.1.2 ⟨s, by simp [L, Layer.ofOnsite]⟩) (σ s) (τ s) =
+          if (f s).symm (σ s) = τ s then 1 else 0 :=
+      one_apply
+    simp_rw [hentry, Fintype.prod_boole]
+    exact if_congr ⟨fun h ↦ funext h, fun h s ↦ congrFun h s⟩ rfl rfl
+  have hsum : (∑ τ : Config A,
+        (∏ s : S,
+          ((KrausFamily.single (1 : Matrix (A s) (A s) ℂ)).reindex
+            (Equiv.refl _) (f s).symm).op (p.1.2 ⟨s, by simp [L, Layer.ofOnsite]⟩)
+            (σ s) (τ s)) * φ τ) =
+      ∑ τ : Config A, (if (fun s ↦ (f s).symm (σ s)) = τ then 1 else 0) * φ τ :=
+    Finset.sum_congr rfl fun τ _ ↦ congrArg (· * φ τ) (hprod τ)
+  rw [hsum]
+  simp_rw [ite_mul, one_mul, zero_mul]
+  rw [Finset.sum_ite_eq Finset.univ (fun s ↦ (f s).symm (σ s))]
+  exact ite_eq_left (Finset.mem_univ _)
+
+omit [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] in
+/-- **Relabelling local site bases.** Relabelling the input bases along `f` and the output bases
+along `g` preserves deterministic conversions with measurements without changing the depth: each
+relabelling is an onsite unitary layer of depth `0`. -/
+theorem IsMeasurementConversion.relabelBasis {X' Z' : S → Type}
+    [∀ s, Fintype (X' s)] [∀ s, DecidableEq (X' s)]
+    {T : ℕ} {φ : Config X → ℂ} {ψ : Config Z → ℂ}
+    (h : IsMeasurementConversion Γ T φ ψ)
+    (f : ∀ s, X s ≃ X' s) (g : ∀ s, Z s ≃ Z' s) :
+    IsMeasurementConversion Γ T
+      (fun σ ↦ φ (fun s ↦ (f s).symm (σ s)))
+      (fun σ ↦ ψ (fun s ↦ (g s).symm (σ s))) := by
+  classical
+  let : ∀ s, Fintype (Z s) := fun s ↦ Fintype.ofFinite (Z s)
+  have hφ' : (fun σ : Config X' ↦ φ (fun s ↦ (f s).symm (σ s))) ≠ 0 := by
+    intro h0
+    apply h.1
+    ext σ
+    simpa using congrFun h0 (fun s ↦ f s (σ s))
+  have h₁ : IsMeasurementConversion Γ 0 (fun σ ↦ φ (fun s ↦ (f s).symm (σ s))) φ := by
+    simpa using isMeasurementConversion_relabelBasis (Γ := Γ) (fun s ↦ (f s).symm) hφ'
+  have h₂ := isMeasurementConversion_relabelBasis (Γ := Γ) g h.ne_zero
+  simpa only [zero_add, add_zero] using (h₁.trans h).trans h₂
+
 end Conversion
 
 /-! ### One round of measurements -/
@@ -776,6 +846,54 @@ theorem IsUnitaryCircuit.isOneRoundConversion {T : ℕ} {U : Matrix (Config X) (
     · rw [ite_eq_right_iff.mpr fun h ↦ absurd (funext fun v ↦ h v (by simp)) hxy,
         ite_eq_right_iff.mpr fun h ↦ absurd h hxy]
   rw [hplace, Matrix.piKronecker_one, Matrix.one_mul, Matrix.one_mul, Matrix.one_mul, one_smul]
+
+/-- **Relabelling local site bases.** Relabelling the local site bases along `f` preserves
+one-round measurement conversions with the same pre- and post-measurement depths. -/
+theorem IsOneRoundConversion.relabelBasis {Y : S → Type}
+    [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
+    {T₁ T₂ : ℕ} {φ ψ : Config X → ℂ}
+    (h : IsOneRoundConversion Γ T₁ T₂ φ ψ) (f : ∀ s, X s ≃ Y s) :
+    IsOneRoundConversion Γ T₁ T₂
+      (fun σ ↦ φ (fun s ↦ (f s).symm (σ s)))
+      (fun σ ↦ ψ (fun s ↦ (f s).symm (σ s))) := by
+  obtain ⟨hφ, U, U', D, V, hU, hU', hV, hψ⟩ := h
+  let e : Config X ≃ Config Y := siteConfigurationEquiv (Equiv.refl S) f
+  let r : RegionConfig X D ≃ RegionConfig Y D :=
+    regionConfigurationEquiv D D (Equiv.refl S) (fun _ ↦ Iff.rfl) f
+  have hφ' : (fun σ : Config Y ↦ φ (fun s ↦ (f s).symm (σ s))) ≠ 0 := by
+    intro h0
+    apply hφ
+    ext σ
+    simpa using congrFun h0 (fun s ↦ f s (σ s))
+  refine ⟨hφ', reindex e e U, reindex e e U', D,
+    fun m s ↦ reindex (f s) (f s) (V (r.symm m) s),
+    hU.relabelBasis f, hU'.relabelBasis f,
+    fun m s ↦ submatrix_equiv_mem_unitary.mpr (hV (r.symm m) s), fun m ↦ ?_⟩
+  obtain ⟨z, hz⟩ := hψ (r.symm m)
+  refine ⟨z, ?_⟩
+  have hpi : piKronecker (fun s ↦ reindex (f s) (f s) (V (r.symm m) s)) =
+      reindex e e (piKronecker (V (r.symm m))) := rfl
+  have hplace : place D (single m m (1 : ℂ)) =
+      reindex e e (place D (single (r.symm m) (r.symm m) (1 : ℂ))) := by
+    ext y x
+    simp only [place_apply, reindex_apply, submatrix_apply, single_apply]
+    refine if_congr (forall_congr' fun v ↦ imp_congr_right fun _ ↦ ?_) ?_ rfl
+    · exact (f v).symm.injective.eq_iff.symm
+    · exact if_congr (and_congr (r.symm.injective.eq_iff.symm)
+        (r.symm.injective.eq_iff.symm)) rfl rfl
+  have hmulVec (M : Matrix (Config X) (Config X) ℂ) :
+      reindex e e M *ᵥ (fun σ ↦ φ (fun s ↦ (f s).symm (σ s))) =
+        fun σ ↦ (M *ᵥ φ) (fun s ↦ (f s).symm (σ s)) := by
+    ext y
+    simp only [reindex_apply]
+    exact e.symm.sum_comp fun x ↦ M (e.symm y) x * φ x
+  rw [hpi, hplace]
+  simp only [reindex_apply, submatrix_mul_equiv]
+  change reindex e e (U' * piKronecker (V (r.symm m)) *
+      place D (single (r.symm m) (r.symm m) (1 : ℂ)) * U) *ᵥ _ = _
+  rw [hmulVec]
+  ext σ
+  exact congrFun hz (e.symm σ)
 
 end OneRound
 

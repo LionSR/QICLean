@@ -170,6 +170,19 @@ theorem hasSchmidtRankLE_one_product (u : m → ℂ) (v : n → ℂ) :
     HasSchmidtRankLE 1 (fun p : m × n => u p.1 * v p.2) :=
   schmidtRank_product_le_one u v
 
+/-- Scaling a bipartite vector by a scalar does not increase its Schmidt rank. -/
+theorem hasSchmidtRankLE_smul {k : ℕ} {ψ : m × n → ℂ}
+    (hψ : HasSchmidtRankLE k ψ) (c : ℂ) :
+    HasSchmidtRankLE k (c • ψ) := by
+  rw [hasSchmidtRankLE_iff, schmidtRank]
+  have hcoeff : schmidtCoeffMatrix (c • ψ) = c • schmidtCoeffMatrix ψ := by
+    ext x y; rfl
+  rw [hcoeff]
+  rcases eq_or_ne c 0 with rfl | hc
+  · simp
+  · exact (Matrix.rank_smul_of_mem_nonZeroDivisors (schmidtCoeffMatrix ψ)
+      (mem_nonZeroDivisors_of_ne_zero hc)).le.trans hψ
+
 /-! ## Schmidt singular values -/
 
 /-- The Schmidt singular values of a bipartite vector, defined as the singular
@@ -280,7 +293,7 @@ namespace Matrix
 
 /-- The coefficient matrix uses the original product-index order. The right
 factor acts by ordinary transpose, not conjugate transpose. -/
-private theorem schmidtCoeffMatrix_kronecker_mulVec
+theorem schmidtCoeffMatrix_kronecker_mulVec
     {m n : Type*} [Fintype m] [Fintype n]
     (A : Matrix m m ℂ) (B : Matrix n n ℂ) (ψ : m × n → ℂ) :
     schmidtCoeffMatrix ((A ⊗ₖ B) *ᵥ ψ) =

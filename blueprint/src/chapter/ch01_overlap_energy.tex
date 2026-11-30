@@ -32,3 +32,19 @@ factor of two; see \cite{gap:lvv13_witness_energy}.
     (\ref{eq:energy_bound_from_eigenvector_overlap}). Finally,
     $0\le|a|\le1$ implies $1-|a|^2=(1-|a|)(1+|a|)\le2\delta$.
 \end{proof}
+
+\begin{lemma}[Transferring a spectral gap along an operator-norm approximation]
+    \label{lem:norm_error_gap_transfer}
+    \lean{Matrix.norm_error_gap_transfer}
+    \leanok
+    Let $A,B$ be Hermitian matrices on the same space with $\|A-B\|\le\varepsilon$.
+    If $A-eI\ge\gamma(I-P)$ for a real scalar $e$, $\gamma\in\mathbb R$, and
+    an orthogonal projection $P$, then
+    $B-(e-\varepsilon)I\ge\gamma(I-P)$ (up to the corresponding operator-norm
+    shift on the quadratic form).
+\end{lemma}
+\begin{proof}\leanok
+    For every vector $v$,
+    $|\operatorname{Re}\langle v,(A-B)v\rangle|\le\|A-B\|\|v\|^2\le\varepsilon\|v\|^2$,
+    which transfers the lower bound on the quadratic form from $A$ to $B$.
+\end{proof}

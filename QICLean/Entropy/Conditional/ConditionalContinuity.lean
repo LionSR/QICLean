@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Analysis.Order.DensityMatrix
 import QICLean.Entropy.Conditional.PureEntropy
 
 /-!
@@ -293,9 +294,8 @@ theorem mixing_modulus_le (x : ℝ) (hx : 0 ≤ x) :
 variable {m n k : Type*} [Fintype m] [Fintype n] [Fintype k]
   [DecidableEq m] [DecidableEq n] [DecidableEq k]
 
-theorem traceDistance_nonneg (A B : Matrix n n ℂ) : 0 ≤ traceDistance A B := by
-  have hp : (CFC.abs (A - B)).PosSemidef := Matrix.nonneg_iff_posSemidef.mp (CFC.abs_nonneg _)
-  exact div_nonneg ((RCLike.nonneg_iff.mp hp.trace_nonneg).1) (by norm_num)
+theorem traceDistance_nonneg (A B : Matrix n n ℂ) : 0 ≤ traceDistance A B :=
+  div_nonneg (RCLike.nonneg_iff.mp (Matrix.abs_posSemidef (A - B)).trace_nonneg).1 (by norm_num)
 
 omit [DecidableEq k] in
 theorem conditional_gram_modulus [Nonempty m] [Nonempty n]

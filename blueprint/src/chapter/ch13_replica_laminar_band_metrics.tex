@@ -15,9 +15,11 @@ This is the laminar form of \cite[Lemma~6.1(2)]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{thm:subgroup_subsystem_label_commutation}
-Apply restricted-copy commutation to the identity homomorphism, reversing
-the order of the two observables in the second inclusion case.
+\uses{thm:schur_label_commutation}
+Each label projector $\pi^\lambda_{R,k}$ commutes with each $\pi^\mu_{S,k}$
+by Theorem~\ref{thm:schur_label_commutation} (when $R\subseteq S$, $S\subseteq R$,
+or $R\cap S=\varnothing$). Multiply by $f(\lambda)$ and $g(\mu)$ and sum over
+$\lambda,\mu$.
 \end{proof}
 
 Assume henceforth that every local space is nonzero and $t\ge0$.

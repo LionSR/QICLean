@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
 import QICLean.ManyBody.Replica.AddedSite.TensorInsertionNorm
 import QICLean.ManyBody.Replica.AddedSite.TensorInsertionSymmetry
+import QICLean.ManyBody.Replica.Metric.Similarity
 import QICLean.Representation.Permutation.TrivialLabel
 import QICLean.Algebra.Hermitian.OrthogonalProjection
 
@@ -28,6 +29,10 @@ It also contains the following results.
 
 * `TensorPower.isStarProjection_bellInsertion_symProj`: the symmetric projection after the actual
   Bell insertion.
+* `TensorPower.labelObservable_mul_bellInsertion_symProj_far`: the far-region label on the
+  Bell-inserted symmetric range.
+* `TensorPower.replicaMetric_factor_mul_bellInsertion_symProj`: the metric factor on the
+  Bell-inserted symmetric range.
 
 ## References
 
@@ -259,3 +264,144 @@ end TensorPower
 end
 
 end SymmetricPinProjection
+
+section PinnedMetricCoordinates
+
+/-!
+## The metric factor on the pinned symmetric range
+
+On the inserted symmetric range, complementary labels identify the far region `R`
+together with the physical complement of `X ∪ U` with the exterior part of `U`.
+Consequently the original squared three-factor metric acts on this range as the product
+involving the exterior `U`, `U ∪ Y`, and `Y` regions, with every replica metric defined on
+the original full family (`07-comparators.tex`, lines 283–308, `comparator:pinned-metric`).
+-/
+
+universe u
+
+noncomputable section
+
+namespace TensorPower
+
+/-- Append an invariant symmetry projection to a rectangular intertwining. -/
+private theorem intertwine_mul_projection
+    {m n : Type*} [Fintype m] [Fintype n]
+    {A : Matrix m m ℂ} {B P : Matrix n n ℂ} {J : Matrix m n ℂ}
+    (h : A * J = J * B) (hP : Commute B P) :
+    A * (J * P) = (J * P) * B := by
+  rw [← Matrix.mul_assoc, h, Matrix.mul_assoc, hP.eq, ← Matrix.mul_assoc]
+
+/-- Rectangular intertwinings multiply without any commutation assumption. -/
+private theorem intertwine_mul
+    {m n : Type*} [Fintype m] [Fintype n]
+    {A B : Matrix m m ℂ} {A' B' : Matrix n n ℂ} {K : Matrix m n ℂ}
+    (hA : A * K = K * A') (hB : B * K = K * B') :
+    (A * B) * K = K * (A' * B') := by
+  rw [Matrix.mul_assoc, hB, ← Matrix.mul_assoc, hA, Matrix.mul_assoc]
+
+variable {V : Type u} [Fintype V] [DecidableEq V]
+variable (β : V → Type u) (X : Finset V) (C R : Type u)
+variable [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
+variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
+
+local notation "ι₀" => addedSiteSpace (addedSiteSpace β C) R
+local notation "ιe" => ManyBody.compressedSiteSpace β X R
+local notation "B" => ManyBody.RegionConfig β X × C
+
+/-- The far region consists of `R` and the physical complement of `X ∪ U`. -/
+private theorem bellFarRegion_eq_compl (U : Finset V) :
+    insert none (((X ∪ U)ᶜ).image fun v ↦ some (some v)) =
+      (insert (some none) ((X ∪ U).image fun v ↦ some (some v)))ᶜ := by
+  ext o
+  cases o with
+  | none => simp
+  | some o => cases o <;> simp [Finset.mem_image]
+
+/-- On the Bell-inserted symmetric range, the far-region label is the exterior-`U` label:
+full-system complementarity transported through the Bell insertion for every `f`.
+
+Source: area-law manuscript, `07-comparators.tex`, lines 299–308,
+`comparator:pinned-metric`. -/
+theorem labelObservable_mul_bellInsertion_symProj_far (k : ℕ) (U : Finset V)
+    (f : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) (b : B → ℂ) :
+    let e := bellInsertionCopyEquiv β X C R k
+    let J := (addedSiteInsertion ιe B k b).submatrix e id
+    let Pe := symProj (copyPerm ((v : Option {v // v ∉ X}) → ιe v) k)
+    labelObservable (subsystemPerm k ι₀
+        (insert none (((X ∪ U)ᶜ).image fun v ↦ some (some v)))) f * (J * Pe) =
+      (J * Pe) * labelObservable (subsystemPerm k ιe (ManyBody.exteriorRegion X U)) f := by
+  intro e J Pe
+  let P := insert (some none) ((X ∪ U).image fun v ↦ some (some v))
+  let P₀ := symProj (copyPerm ((v : Option (Option V)) → ι₀ v) k)
+  have hsym : P₀ * J = J * Pe := symProj_mul_bellInsertion β X C R k b
+  have hcompl : labelObservable (subsystemPerm k ι₀ Pᶜ) f * P₀ =
+      labelObservable (subsystemPerm k ι₀ P) f * P₀ := by
+    simpa only [compl_compl, P₀] using
+      labelObservable_subsystemPerm_mul_symProj_compl ι₀ k Pᶜ f
+  rw [bellFarRegion_eq_compl X U]
+  calc
+    labelObservable (subsystemPerm k ι₀ Pᶜ) f * (J * Pe) =
+        labelObservable (subsystemPerm k ι₀ P) f * (J * Pe) := by
+      rw [← hsym, ← Matrix.mul_assoc, hcompl, Matrix.mul_assoc, hsym]
+    _ = _ := intertwine_mul_projection
+      (labelObservable_mul_bellInsertion_withPin β X C R k U f b)
+      (commute_labelObservable_symProj ιe k (ManyBody.exteriorRegion X U) f)
+
+/-- The original metric factor agrees on the Bell-inserted symmetric range with the exterior
+`U`, `U ∪ Y`, `Y` product. All six replica metrics in this identity use the same full-system
+family and hence the same weights. The far region is `R` together with the physical
+complement of `X ∪ U ∪ Y`.
+
+Source: area-law manuscript, `07-comparators.tex`, lines 299–308,
+`comparator:pinned-metric`. -/
+theorem replicaMetric_factor_mul_bellInsertion_symProj
+    [∀ v, Nonempty (ι₀ v)] {t : ℝ} (ht : 0 ≤ t) (k : ℕ)
+    (U Y : Finset V) (b : B → ℂ) :
+    let e := bellInsertionCopyEquiv β X C R k
+    let J := (addedSiteInsertion ιe B k b).submatrix e id
+    let Pe := symProj (copyPerm ((v : Option {v // v ∉ X}) → ιe v) k)
+    let W := replicaMetric ι₀ t k
+    let P := insert (some none) ((X ∪ U).image fun v ↦ some (some v))
+    let F := insert none (((X ∪ (U ∪ Y))ᶜ).image fun v ↦ some (some v))
+    let E := fun Q : Finset V ↦ (Q \ X).image fun v ↦ some (some v)
+    ((W P)⁻¹ * (W F)⁻¹ * W (E Y)) ^ 2 * (J * Pe) =
+      ((W (E U))⁻¹ * (W (E (U ∪ Y)))⁻¹ * W (E Y)) ^ 2 * (J * Pe) := by
+  intro e J Pe W P F E
+  let K := J * Pe
+  let w : IrrepLabel (Equiv.Perm (Fin k)) → ℝ := replicaLabelWeight ι₀ t
+  let w' := fun l ↦ (w l)⁻¹
+  let L := fun Q f ↦ labelObservable (subsystemPerm k ιe (ManyBody.exteriorRegion X Q)) f
+  have hinv (Q : Finset (Option (Option V))) : (W Q)⁻¹ =
+      labelObservable (subsystemPerm k ι₀ Q) w' :=
+    labelObservable_inv _ (fun l ↦ (replicaLabelWeight_pos ι₀ ht l).ne')
+  have hext (Q : Finset V) (f : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
+      labelObservable (subsystemPerm k ι₀ (E Q)) f * K = K * L Q f :=
+    intertwine_mul_projection
+      (labelObservable_mul_bellInsertion_exterior β X C R k Q f b)
+      (commute_labelObservable_symProj ιe k (ManyBody.exteriorRegion X Q) f)
+  have hP : (W P)⁻¹ * K = K * L U w' := by
+    rw [hinv]
+    exact intertwine_mul_projection
+      (labelObservable_mul_bellInsertion_withPin β X C R k U w' b)
+      (commute_labelObservable_symProj ιe k (ManyBody.exteriorRegion X U) w')
+  have hF : (W F)⁻¹ * K = K * L (U ∪ Y) w' := by
+    rw [hinv]
+    exact labelObservable_mul_bellInsertion_symProj_far β X C R k (U ∪ Y) w' b
+  have hY : W (E Y) * K = K * L Y w := hext Y w
+  have hU : (W (E U))⁻¹ * K = K * L U w' := by
+    rw [hinv]
+    exact hext U w'
+  have hUY : (W (E (U ∪ Y)))⁻¹ * K = K * L (U ∪ Y) w' := by
+    rw [hinv]
+    exact hext (U ∪ Y) w'
+  have horiginal := intertwine_mul (intertwine_mul hP hF) hY
+  have hexterior := intertwine_mul (intertwine_mul hU hUY) hY
+  have hsquareOriginal := intertwine_mul horiginal horiginal
+  have hsquareExterior := intertwine_mul hexterior hexterior
+  simpa only [pow_two] using hsquareOriginal.trans hsquareExterior.symm
+
+end TensorPower
+
+end
+
+end PinnedMetricCoordinates

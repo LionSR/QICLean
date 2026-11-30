@@ -179,6 +179,24 @@ theorem labelEntropy_mul_symProj_union (A B : Finset F) (hAB : Disjoint A B) :
   simp_rw [labelEntropy, labelObservable, Finset.sum_mul, smul_mul_assoc]
   simp_rw [labelProj_mul_symProj_union ι k A B hAB]
 
+/-- Central label observables commute for nested or disjoint subsystems.
+OpenAI, September 24, 2026, `05-replicas.tex`, lines 101–102, and
+`07-comparators.tex`, `comparator:nesting`, lines 367–373. -/
+theorem commute_labelObservables_subsystemPerm_of_laminar {R S : Finset F}
+    (hRS : R ⊆ S ∨ S ⊆ R ∨ Disjoint R S)
+    (f g : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
+    Commute (labelObservable (subsystemPerm k ι R) f)
+      (labelObservable (subsystemPerm k ι S) g) := by
+  unfold labelObservable
+  refine Commute.sum_left (R := Matrix (Config k ι) (Config k ι) ℂ) _ _ _ fun l _ =>
+    Commute.sum_right (R := Matrix (Config k ι) (Config k ι) ℂ) _ _ _ fun l' _ =>
+      ((?_ : Commute (labelProj (subsystemPerm k ι R) l)
+        (labelProj (subsystemPerm k ι S) l')).smul_right _).smul_left _
+  rcases hRS with h | h | h
+  · exact commute_labelProj_subsystemPerm_of_subset ι k h l l'
+  · exact (commute_labelProj_subsystemPerm_of_subset ι k h l' l).symm
+  · exact commute_labelProj_subsystemPerm_of_disjoint ι k h l l'
+
 /-- Every real label observable of a subsystem commutes with the symmetric
 projection of a containing subsystem. OpenAI, September 24, 2026,
 `05-replicas.tex`, Lemma 6.1(2), lines 172–175. -/
@@ -192,6 +210,17 @@ theorem commute_labelObservable_symProj_of_subset
   simpa only [labelProj, groupAlgebraRep_single, one_smul] using
     commute_groupAlgebraRep_subsystemPerm_of_subset ι k hAB
       (IrrepLabel.centralIdem_mem_center l) (MonoidAlgebra.single σ (1 : ℂ))
+
+/-- Every real label observable of a subsystem commutes with the global symmetric
+projection. OpenAI, September 24, 2026, `05-replicas.tex`, lines 101–102, and
+`07-comparators.tex`, lines 299–308. -/
+theorem commute_labelObservable_symProj (Q : Finset F)
+    (f : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
+    Commute (labelObservable (subsystemPerm k ι Q) f)
+      (symProj (copyPerm ((v : F) → ι v) k)) := by
+  simpa only [subsystemPerm_univ k ι] using
+    commute_labelObservable_symProj_of_subset ι k Q Finset.univ
+      (Finset.subset_univ Q) f
 
 end ComplementarySubsystemLabels
 

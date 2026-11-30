@@ -219,3 +219,44 @@ its derivation by physical filtering and collective trimming is separate.
     $b$, so the compressed minimum is at most $b$. Positivity of $K-aI$
     bounds every eigenvalue of the compression below by $a$.
 \end{proof}
+
+\begin{lemma}[Kernel lines and zero spectral spans]
+    \label{lem:kernel_and_zero_spectral_span}
+    \lean{Matrix.ker_toEuclideanCLM_eq_span_singleton,
+        Matrix.IsHermitian.spectralSpanLE_zero_eq_span_singleton,
+        Matrix.IsHermitian.zero_mem_spectrum_of_mulVec_eq_zero}
+    \leanok
+    Let $H$ be a positive semidefinite matrix with a nonzero kernel vector
+    $v$ ($Hv=0$). Then $0$ belongs to the real spectrum of $H$. If moreover
+    every vector orthogonal to $v$ has strictly positive energy (or kernel is
+    one-dimensional), then both $\ker H$ and the zero spectral span
+    $T_H(0)$ coincide with the line $\mathbb C v$.
+\end{lemma}
+\begin{proof}\leanok
+    A nonzero vector in $\ker H$ witnesses $0\in\operatorname{spec}(H)$.
+    Since $H\ge0$, its zero spectral span equals its kernel, and any
+    orthogonality lower bound off $\mathbb Cv$ forces $\ker H=\mathbb Cv$.
+\end{proof}
+
+\begin{theorem}[Ritz window extraction from close subspaces]
+    \label{thm:ritz_window_extraction_output}
+    \lean{Matrix.window_extraction_of_isCloseTo,
+        Matrix.low_density_output_accuracy,
+        Matrix.exists_orthonormal_ritz_energy_le}
+    \leanok
+    Let $H$ be a Hermitian matrix with minimum eigenvalue $E_0$ and low-energy
+    window $G_c=T_H(E_0+c)$ ($c\ge0$). If a subspace $R$ is $d$-close to
+    $G_c$ ($0\le d<1$), then the Ritz subspace of $H$ compressed to $R$ of
+    dimension $\dim G_c$ has every vector bounded in energy by an explicit
+    function of $(c,d,\|H-E_0I\|)$. Choosing $d$ according to the output
+    accuracy trade-off yields an orthonormal basis of this Ritz subspace
+    whose vectors all have energy at most
+    $E_0+c+\delta$~\cite[Theorem~t:alg2]{Arad2016RigorousRG}.
+\end{theorem}
+\begin{proof}\leanok
+    Projecting $G_c$ orthogonally onto $R$ gives a trial subspace of
+    dimension $\dim G_c$ inside $R$ whose maximal Rayleigh quotient bounds
+    the $\dim G_c$ lowest Ritz eigenvalues by the minimax principle. Picking
+    the explicit trade-off parameter $\rho=3c/\delta+1$ and accuracy $d$
+    reduces the energy overhead below $\delta$.
+\end{proof}

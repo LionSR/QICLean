@@ -20,24 +20,24 @@ open scoped Matrix
 
 namespace Kraus
 
-variable {d D : ℕ}
+variable {ι : Type*} {D : ℕ}
 
 /-- Every word evaluation lies in the algebra span. -/
-theorem evalWord_mem_algSpan (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (w : List (Fin d)) :
+theorem evalWord_mem_algSpan (K : ι → Matrix (Fin D) (Fin D) ℂ) (w : List ι) :
     Kraus.evalWord K w ∈ Matrix.algSpan K := by
   induction w with
   | nil => exact (Matrix.algSpan K).one_mem
   | cons i w ih => exact (Matrix.algSpan K).mul_mem (Matrix.algSpan_mem K i) ih
 
 /-- The word span at any length is contained in the algebra span (as submodules). -/
-theorem wordSpan_le_algSpan_toSubmodule (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+theorem wordSpan_le_algSpan_toSubmodule (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     Kraus.wordSpan K n ≤ (Matrix.algSpan K).toSubmodule := by
   apply Submodule.span_le.mpr
   rintro M ⟨σ, rfl⟩
   exact evalWord_mem_algSpan K (List.ofFn σ)
 
 /-- The cumulative span is contained in the algebra span. -/
-theorem cumulativeSpan_le_algSpan_toSubmodule (K : Fin d → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+theorem cumulativeSpan_le_algSpan_toSubmodule (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     Kraus.cumulativeSpan K n ≤ (Matrix.algSpan K).toSubmodule := by
   apply Submodule.span_le.mpr
   rintro M ⟨w, _, rfl⟩
@@ -47,8 +47,8 @@ theorem cumulativeSpan_le_algSpan_toSubmodule (K : Fin d → Matrix (Fin D) (Fin
 
 /-- Product of generators lands in the right cumulative span. -/
 theorem evalWord_mul_evalWord_mem_cumulativeSpan
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    {w₁ w₂ : List (Fin d)} {m n : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    {w₁ w₂ : List ι} {m n : ℕ}
     (hw₁ : w₁.length ≤ m) (hw₂ : w₂.length ≤ n) :
     Kraus.evalWord K w₁ * Kraus.evalWord K w₂ ∈ Kraus.cumulativeSpan K (m + n) := by
   rw [← Kraus.evalWord_append]
@@ -57,15 +57,15 @@ theorem evalWord_mul_evalWord_mem_cumulativeSpan
   omega
 
 /-- The cumulative span is closed under multiplication (adding lengths). -/
-theorem mul_mem_cumulativeSpan_add (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {m n : ℕ}
+theorem mul_mem_cumulativeSpan_add (K : ι → Matrix (Fin D) (Fin D) ℂ) {m n : ℕ}
     {x y : Matrix (Fin D) (Fin D) ℂ}
     (hx : x ∈ Kraus.cumulativeSpan K m) (hy : y ∈ Kraus.cumulativeSpan K n) :
     x * y ∈ Kraus.cumulativeSpan K (m + n) := by
   -- Matrix multiplication is bilinear, so generator closure extends to both spans.
   apply LinearMap.BilinMap.apply_apply_mem_of_mem_span
     (P' := Kraus.cumulativeSpan K (m + n))
-    (s := {M | ∃ w : List (Fin d), w.length ≤ m ∧ M = Kraus.evalWord K w})
-    (t := {M | ∃ w : List (Fin d), w.length ≤ n ∧ M = Kraus.evalWord K w})
+    (s := {M | ∃ w : List ι, w.length ≤ m ∧ M = Kraus.evalWord K w})
+    (t := {M | ∃ w : List ι, w.length ≤ n ∧ M = Kraus.evalWord K w})
     (B := LinearMap.mul ℂ (Matrix (Fin D) (Fin D) ℂ))
   · intro x hx y hy
     rcases hx with ⟨w₁, hw₁, rfl⟩
@@ -77,7 +77,7 @@ theorem mul_mem_cumulativeSpan_add (K : Fin d → Matrix (Fin D) (Fin D) ℂ) {m
 /-- Every element of the algebra span lies in some cumulative span.
 
 Proven via `Algebra.adjoin_induction`. -/
-theorem mem_cumulativeSpan_of_mem_algSpan (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
+theorem mem_cumulativeSpan_of_mem_algSpan (K : ι → Matrix (Fin D) (Fin D) ℂ)
     {x : Matrix (Fin D) (Fin D) ℂ} (hx : x ∈ Matrix.algSpan K) :
     ∃ N : ℕ, x ∈ Kraus.cumulativeSpan K N := by
   induction hx using Algebra.adjoin_induction with
@@ -106,7 +106,7 @@ theorem mem_cumulativeSpan_of_mem_algSpan (K : Fin d → Matrix (Fin D) (Fin D) 
 is all of `M_D(ℂ)`, then the cumulative span reaches ⊤ at some finite level.
 
 Uses the Noetherian property of finite-dimensional modules. -/
-lemma exists_cumulativeSpan_eq_top_of_algSpan_eq_top (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
+lemma exists_cumulativeSpan_eq_top_of_algSpan_eq_top (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (h : Matrix.algSpan K = ⊤) :
     ∃ N : ℕ, Kraus.cumulativeSpan K N = ⊤ := by
   -- Every matrix is in the algebra span, hence in some cumulative span.

@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
 import QICLean.ManyBody.Replica.BandMetric.States
+import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
 import QICLean.Channel.OperatorMean.ErrorFourier
 import Mathlib.MeasureTheory.Integral.Prod
 
@@ -239,11 +240,7 @@ theorem transportLeafMeasure_eq_zero_of_weight_eq_zero
 /-- The measure associated with the zero supplied vector is zero. -/
 @[simp] theorem transportLeafMeasure_zero_pre :
     D.transportLeafMeasure n t k 0 p j = 0 := by
-  have hz : ∀ u, D.state n t k 0 p j u = 0 := by
-    intro u
-    simp [state, Matrix.Transport.transportState, Matrix.Transport.filteredVector,
-      Matrix.Transport.filteredRaw]
-  simp [transportLeafMeasure, transportLeafDensity, hz, coherentDensity]
+  simp [transportLeafMeasure, transportLeafDensity, coherentDensity]
 
 /-- A nonzero-weight leaf of a nonzero symmetric vector has Fourier mass `1/2`.
 The assertion includes active leaves at clamped interpolation parameters. -/
@@ -252,18 +249,11 @@ theorem transportLeafMeasure_real_univ_of_weight_ne_zero (hD : D.IsAdmissible) (
     (hsym : pre ∈ symmetricSubspace k (fun v => Fin (n v))) (hpre : pre ≠ 0)
     (hw : (D.tree (projIcc (0 : ℝ) 1 zero_le_one p)).weight j ≠ 0) :
     (D.transportLeafMeasure n t k pre p j).real univ = 1 / 2 := by
-  have htr : ∀ u, (D.state n t k pre p j u).trace = 1 := by
-    intro u
-    rw [state, Matrix.Transport.trace_transportState (D.posDef_input hD ht hcomm) hw]
-    exact Matrix.Transport.star_dotProduct_filteredVector
-      (MeanTree.posDef_eval (D.posDef_input hD ht hcomm) _) hpre
   have hint := D.integral_transportLeafMeasure n t k pre p j hD ht hcomm
     (f := fun _ => 1) continuous_const
   simp only [integral_const, smul_eq_mul, mul_one] at hint
   rw [hint]
-  simp_rw [realCoherentIntegral_one (base n) (htr _)
-    (D.symProj_mul_state hD ht hcomm hsym p j _), mul_one]
-  exact Matrix.Transport.integral_fourierWeight
+  exact D.leafFourierCoherentIntegral_one_of_weight_ne_zero n hD ht hcomm hsym hpre hw
 
 /-- Every interior leaf has Fourier mass `1/2`, including when there are zero copies. -/
 theorem transportLeafMeasure_real_univ (hD : D.IsAdmissible) (ht : 0 ≤ t)

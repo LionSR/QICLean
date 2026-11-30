@@ -661,6 +661,33 @@ of two sites is the operator of the transposition of the sites.
     sites, and Theorem~\ref{thm:unitary_place} applies.
 \end{proof}
 
+\begin{theorem}[Relabelling local site bases]
+    \label{thm:unitary_relabel_basis}
+    \lean{QuantumCircuit.Layer.relabelBasis,
+        QuantumCircuit.Layer.forall_isUnitary_relabelBasis,
+        QuantumCircuit.Layer.gateCount_relabelBasis,
+        QuantumCircuit.Layer.depth_relabelBasis,
+        QuantumCircuit.Layer.kraus_relabelBasis,
+        QuantumCircuit.UnitaryCircuit.relabelBasis,
+        QuantumCircuit.UnitaryCircuit.op_relabelBasis,
+        QuantumCircuit.UnitaryCircuit.depth_relabelBasis,
+        QuantumCircuit.UnitaryCircuit.gateCount_relabelBasis,
+        QuantumCircuit.IsGateProduct.relabelBasis,
+        QuantumCircuit.IsUnitaryCircuit.relabelBasis}
+    \leanok
+    \uses{def:unitary_classes, lem:sites-regional-relabel}
+    Fixing the sites $V$ and geometry $\Gamma$, a family of local basis bijections
+    $f_v\colon X_v\to Y_v$ carries every unitary layer and unitary circuit on $X$ to one on
+    $Y$ with the relabelled operator and the same depth and gate count. In particular,
+    relabelling the local site bases preserves both products of gates of cost $K$ and unitary
+    circuits of depth $T$.
+\end{theorem}
+\begin{proof}\leanok
+    Each layer keeps its cells and reindexes each gate and onsite family along the local basis
+    bijections, leaving unitarity, depth, and gate count unchanged and relabelling its Kraus
+    operator entrywise. Composing layer by layer gives the relabelled circuit operator.
+\end{proof}
+
 \begin{theorem}[Gates on windows through neighbouring gates]
     \label{thm:unitary_window}
     \lean{QuantumCircuit.isGateProduct_pathGraph_of_mem_supportedOperators_interval,

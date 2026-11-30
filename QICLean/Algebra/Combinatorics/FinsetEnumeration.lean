@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import Mathlib.Data.Finset.Union
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Logic.Equiv.Fin.Basic
@@ -35,5 +36,20 @@ theorem exists_equiv_val_lt_card_iff_mem {α : Type*} [Fintype α] (S : Finset �
     · simpa [e, Nat.not_lt.mpr (Nat.le_add_right S.card j)] using
         Finset.mem_compl.mp (Sᶜ.equivFin.symm j).2
   exact ⟨(finCongr hc.symm).trans e, fun x => he (finCongr hc.symm x)⟩
+
+/-- A finite union over the elements of a set satisfying a predicate, written as a union of
+conditional sets. -/
+theorem biUnion_ite_empty {α β : Type*} [DecidableEq β] (s : Finset α) (p : α → Prop)
+    [DecidablePred p] (g : α → Finset β) :
+    (s.biUnion fun x ↦ if p x then g x else ∅) = (s.filter p).biUnion g := by
+  ext v
+  simp only [Finset.mem_biUnion, Finset.mem_filter]
+  constructor
+  · rintro ⟨x, hx, hv⟩
+    split_ifs at hv with hp
+    · exact ⟨x, ⟨hx, hp⟩, hv⟩
+    · exact absurd hv (Finset.notMem_empty v)
+  · rintro ⟨x, ⟨hx, hp⟩, hv⟩
+    exact ⟨x, hx, by simpa only [hp, ↓reduceIte] using hv⟩
 
 end Finset

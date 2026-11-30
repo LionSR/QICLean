@@ -5,6 +5,8 @@ Authors: QICLean contributors
 -/
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
 /-!
 # Moment-generating functions of surprisal and their tails
@@ -257,5 +259,23 @@ theorem surprisalTail_le_one {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hs : ∑ 
 theorem surprisalTail_nonneg {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (S w : ℝ) :
     0 ≤ surprisalTail p S w :=
   Finset.sum_nonneg fun i _ ↦ by split_ifs <;> simp [hp i]
+
+/-- Surprisal tails of the eigenvalues of a Hermitian matrix are invariant under a bijective
+reindexing of the coordinates. -/
+theorem surprisalTail_submatrix_equiv
+    {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+    {ρ : Matrix α α ℂ} (hρ : ρ.IsHermitian) (e : β ≃ α) (S u : ℝ) :
+    surprisalTail (hρ.submatrix e).eigenvalues S u =
+      surprisalTail hρ.eigenvalues S u := by
+  have hc : (ρ.submatrix e e).charpoly = ρ.charpoly :=
+    Matrix.charpoly_reindex e.symm ρ
+  have he : Multiset.map ((RCLike.ofReal : ℝ → ℂ) ∘ (hρ.submatrix e).eigenvalues) Finset.univ.val =
+      Multiset.map ((RCLike.ofReal : ℝ → ℂ) ∘ hρ.eigenvalues) Finset.univ.val := by
+    rw [← (hρ.submatrix e).roots_charpoly_eq_eigenvalues,
+      ← hρ.roots_charpoly_eq_eigenvalues, hc]
+  have hf := congrArg (fun t : Multiset ℂ ↦
+    (t.map fun z ↦ if u < |-Real.log z.re - S| then z.re else 0).sum) he
+  simpa only [surprisalTail, Finset.sum, Multiset.map_map, Function.comp_def,
+    RCLike.ofReal_eq_complex_ofReal, Complex.ofReal_re] using hf
 
 end Entropy

@@ -57,8 +57,8 @@ namespace Kraus
 /-- A Kraus family whose map has positive-definite trace factors spans the full
 matrix algebra. This is the algebraic implication used in the full-support
 step of CPSV17, arXiv:1703.09188, Proposition IV.5, lines 775–783. -/
-theorem isInjective_of_mapLM_eq_trace_smul {d D : ℕ} [NeZero D]
-    (A : Fin d → Matrix (Fin D) (Fin D) ℂ)
+theorem isInjective_of_mapLM_eq_trace_smul {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
+    (A : ι → Matrix (Fin D) (Fin D) ℂ)
     (L R : Matrix (Fin D) (Fin D) ℂ) (hL : L.PosDef) (hR : R.PosDef)
     (hA : ∀ X, mapLM A X = Matrix.trace (L * X) • R) :
     IsInjective A :=

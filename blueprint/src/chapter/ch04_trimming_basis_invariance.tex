@@ -88,3 +88,19 @@ of~\cite[lines 648--655]{Arad2016RigorousRG}.
     agree. Since each basis spans $S$, the span of its images under the
     common product is exactly $Q_jS$.
 \end{proof}
+
+\begin{lemma}[Right isometric actions on bipartite vectors]
+    \label{lem:right_apply_isometry_norm}
+    \lean{Matrix.norm_rightApply_eq_of_isometry,
+        Matrix.norm_rightApply_conjTranspose_le_of_isometry}
+    \leanok
+    Let $W$ be a column isometry ($W^\dagger W=I$). Acting on the right
+    factor of a bipartite vector $v$ by $I\otimes W$ preserves the Euclidean
+    norm, $\|(I\otimes W)v\|=\|v\|$, while acting by its adjoint
+    $I\otimes W^\dagger$ is contractive, $\|(I\otimes W^\dagger)v\|\le\|v\|$.
+\end{lemma}
+\begin{proof}\leanok
+    Since $(I\otimes W)^\dagger(I\otimes W)=I\otimes(W^\dagger W)=I$,
+    $I\otimes W$ is an isometry and its adjoint $I\otimes W^\dagger$ has
+    operator norm at most one.
+\end{proof}

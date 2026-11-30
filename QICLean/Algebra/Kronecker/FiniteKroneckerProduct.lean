@@ -68,7 +68,7 @@ end Matrix
 
 section
 
-open scoped Matrix ComplexOrder BigOperators
+open scoped Matrix ComplexOrder BigOperators Kronecker
 
 namespace Matrix
 
@@ -81,6 +81,31 @@ theorem trace_mul_prod_ofFn_sum_smul {n J : Type*} [Fintype n] [DecidableEq n]
         trace (X * (List.ofFn fun l => B l (ch l)).prod) := by
   rw [List.prod_ofFn_sum, Matrix.mul_sum, trace_sum]
   simp only [List.prod_ofFn_smul, Matrix.mul_smul, trace_smul, smul_eq_mul]
+
+/-- Enumerating a finite union of matrix families does not change its members, and scalar weights
+in a linear combination can be absorbed into the left Kronecker factors.
+Supporting algebra for ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
+theorem exists_flattened_kronecker_family
+    {α μ ν : Type*} [Fintype α]
+    (n : α → ℕ) (Wnode : (a : α) → Fin (n a) → Matrix ν ν ℂ) :
+    ∃ (N : ℕ) (W : Fin N → Matrix ν ν ℂ),
+      N = ∑ a, n a ∧
+      (∀ j, ∃ a i, W j = Wnode a i) ∧
+      ∀ (Mnode : (a : α) → Fin (n a) → Matrix μ μ ℂ) (c : α → ℂ),
+        ∃ M : Fin N → Matrix μ μ ℂ,
+          (∑ a, c a • (∑ i, Mnode a i ⊗ₖ Wnode a i)) = ∑ j, M j ⊗ₖ W j := by
+  classical
+  let N := ∑ a, n a
+  let e : (Σ a : α, Fin (n a)) ≃ Fin N := Fintype.equivFinOfCardEq (by simp [N])
+  let W := fun j : Fin N ↦ Wnode (e.symm j).1 (e.symm j).2
+  refine ⟨N, W, rfl, fun j ↦ ⟨(e.symm j).1, (e.symm j).2, rfl⟩, ?_⟩
+  intro Mnode c
+  refine ⟨fun j ↦ c (e.symm j).1 • Mnode (e.symm j).1 (e.symm j).2, ?_⟩
+  calc
+    (∑ a, c a • (∑ i, Mnode a i ⊗ₖ Wnode a i)) =
+        ∑ s : Σ a : α, Fin (n a), (c s.1 • Mnode s.1 s.2) ⊗ₖ Wnode s.1 s.2 := by
+      simp only [Fintype.sum_sigma, Matrix.smul_kronecker, Finset.smul_sum]
+    _ = _ := (Fintype.sum_equiv e.symm _ _ (fun _ ↦ rfl)).symm
 
 end Matrix
 
