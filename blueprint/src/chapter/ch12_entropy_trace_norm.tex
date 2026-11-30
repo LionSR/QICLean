@@ -2689,12 +2689,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     Let $T$ be a nonzero continuous positive map into a salient cone,
     with nonempty interior of the source cone. If $T$ kills no nonzero
     cone input, then $\Delta_*(T)=\Delta(T)$. In particular,
-    \begin{align}
-        \Delta_*(T)<+\infty
-        \quad\Longleftrightarrow\quad
-        \Delta(T)<+\infty
-        \text{ and }Tx\ne0\text{ for all }x\in C\setminus\{0\}.
-    \end{align}
+    $\Delta_*(T)<+\infty$ if and only if $\Delta(T)<+\infty$ and
+    $T$ kills no nonzero point of $C$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:projective_diameter_nonzero_inputs_bounds,thm:positive_map_interior_ne_zero,
@@ -2741,7 +2737,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     then $Tx\ne0$, since otherwise both $ax$ and $-ax$ would be in
     $C$ with $ax\ne0$. Moreover,
     $T^2 x-aTx=T(Tx-ax)\in C$, so $x\mapsto Tx/e(Tx)$ is a continuous
-    self-map of $S$. Use finite-dimensional coordinates and Brouwer
+    self-map of $S$. Apply Brouwer in the normed space
     to obtain a fixed point, with $q=e(Tx)>0$.
 \end{proof}
 
@@ -2762,7 +2758,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         thm:positive_eigenvector_from_subinvariance}
     A positive eigenpair gives $T^2x=q^2x\ne0$. Conversely, for interior
     $u$ the nonzero positive map $T^2$ has $T^2u\ne0$, hence $Tu\ne0$.
-    The boundary diameter estimate gives $D(T^2u,Tu)\le\Delta(T)<+\infty$.
+    The boundary diameter estimate gives $\overline D_C(T^2u,Tu)\le\Delta(T)<+\infty$.
     Thus the attained lower scale $a=\inf(T^2u/Tu)$ is positive and
     $T^2u-aTu\in C$. Apply the preceding theorem with $y=Tu$.
 \end{proof}
@@ -2801,8 +2797,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         thm:extended_projective_distance_geometry,thm:birkhoff_contraction_finite_distance_boundary}
     For eigenvectors $x,y$ with positive eigenvalues, scale invariance gives
     \begin{align}
-        D(x,y)=D(Tx,Ty)&\le\Delta(T)<+\infty,\\
-        D(x,y)=D(Tx,Ty)&\le k(\Delta(T))D(x,y).
+        \overline D_C(x,y)=\overline D_C(Tx,Ty)&\le\Delta(T)<+\infty,\\
+        \overline D_C(x,y)=\overline D_C(Tx,Ty)&\le k(\Delta(T))\overline D_C(x,y).
     \end{align}
     Since $k(\Delta(T))<1$, the distance is zero, so the vectors are
     positively proportional. The ray can lie on the boundary.
@@ -2863,7 +2859,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     All interior images are nonzero and lie in the ray of $(1,0)$.
     Thus the interior supremum is zero. But $N(1,0)=0$ and
     $N(0,1)=(1,0)$, so the all-nonzero-input supremum includes
-    $D(0,(1,0))=+\infty$.
+    $\overline D_C(0,(1,0))=+\infty$.
 \end{proof}
 
 \section{Segments in Hilbert's projective metric}

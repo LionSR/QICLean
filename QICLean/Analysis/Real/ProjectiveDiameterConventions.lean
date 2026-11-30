@@ -23,11 +23,14 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 variable {C : ProperCone ℝ E} {K : ProperCone ℝ F}
 
+/-- The projective diameter over all nonzero cone inputs in Reeb–Kastoryano–Wolf,
+Definition 3 and Equation (11). The inputs may lie on the boundary. -/
 noncomputable def projectiveDiameterNonzeroInputs (C : ProperCone ℝ E) (K : ProperCone ℝ F)
     (T : E →ₗ[ℝ] F) : ℝ≥0∞ :=
   ⨆ x : {x // x ∈ C ∧ x ≠ 0}, ⨆ y : {y // y ∈ C ∧ y ≠ 0},
     K.projectiveEDist (T x) (T y)
 
+/-- Every pair of nonzero cone inputs contributes an image distance to the diameter. -/
 theorem projectiveEDist_map_le_diameter_nonzero_inputs {T : E →ₗ[ℝ] F}
     {x y : E} (hx : x ∈ C) (hx₀ : x ≠ 0) (hy : y ∈ C) (hy₀ : y ≠ 0) :
     K.projectiveEDist (T x) (T y) ≤ C.projectiveDiameterNonzeroInputs K T := by

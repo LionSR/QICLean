@@ -324,4 +324,24 @@ theorem brouwer_fixedPoint_compactConvex
   apply e.symm.injective
   simpa [T'] using hfixed
 
+/-- Brouwer's theorem transported by a continuous linear coordinate equivalence
+to any finite-dimensional real normed space, including dimension zero. -/
+theorem brouwer_fixedPoint_compactConvex_of_finiteDimensional
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {S : Set E} (hne : S.Nonempty) (hcomp : IsCompact S) (hconv : Convex ℝ S)
+    {f : E → E} (hcont : ContinuousOn f S) (hmaps : Set.MapsTo f S S) :
+    ∃ x ∈ S, f x = x := by
+  let e : E ≃L[ℝ] (Fin (Module.finrank ℝ E) → ℝ) :=
+    ContinuousLinearEquiv.ofFinrankEq (by simp)
+  have he : Set.MapsTo e.symm (e '' S) S := by
+    rintro _ ⟨x, hx, rfl⟩
+    simpa using hx
+  have hcont' : ContinuousOn (fun y ↦ e (f (e.symm y))) (e '' S) :=
+    e.continuous.comp_continuousOn (hcont.comp e.symm.continuous.continuousOn he)
+  have hmaps' : Set.MapsTo (fun y ↦ e (f (e.symm y))) (e '' S) (e '' S) :=
+    fun _ hy ↦ Set.mem_image_of_mem _ (hmaps (he hy))
+  obtain ⟨y, hy, hfixed⟩ := brouwer_fixedPoint_compactConvex
+    (hne.image e) (hcomp.image e.continuous) (hconv.linear_image e.toLinearMap) hcont' hmaps'
+  exact ⟨e.symm y, he hy, e.injective (hfixed.trans (e.apply_symm_apply y).symm)⟩
+
 end CompactConvexFixedPoint

@@ -61,28 +61,6 @@ theorem isCompact_functional_one_slice [FiniteDimensional ℝ E] {e : StrongDual
   rw [← hbase]
   exact hU.image_of_continuousOn hf
 
-private theorem fixedPoint_on_compact_convex [FiniteDimensional ℝ E]
-    {S : Set E} (hne : S.Nonempty) (hcomp : IsCompact S) (hconv : Convex ℝ S)
-    {f : E → E} (hcont : ContinuousOn f S) (hmaps : MapsTo f S S) :
-    ∃ x ∈ S, f x = x := by
-  by_cases hd : Module.finrank ℝ E = 0
-  · have : Subsingleton E := Module.finrank_zero_iff.mp hd
-    obtain ⟨x, hx⟩ := hne
-    exact ⟨x, hx, Subsingleton.elim _ _⟩
-  let : NeZero (Module.finrank ℝ E) := ⟨hd⟩
-  let e : E ≃L[ℝ] (Fin (Module.finrank ℝ E) → ℝ) :=
-    ContinuousLinearEquiv.ofFinrankEq (by simp)
-  have he : MapsTo e.symm (e '' S) S := by
-    rintro _ ⟨x, hx, rfl⟩
-    simpa using hx
-  have hcont' : ContinuousOn (fun y ↦ e (f (e.symm y))) (e '' S) :=
-    e.continuous.comp_continuousOn (hcont.comp e.symm.continuous.continuousOn he)
-  have hmaps' : MapsTo (fun y ↦ e (f (e.symm y))) (e '' S) (e '' S) :=
-    fun _ hy ↦ mem_image_of_mem _ (hmaps (he hy))
-  obtain ⟨y, hy, hfixed⟩ := brouwer_fixedPoint_compactConvex
-    (hne.image e) (hcomp.image e.continuous) (hconv.linear_image e.toLinearMap) hcont' hmaps'
-  exact ⟨e.symm y, he hy, e.injective (hfixed.trans (e.apply_symm_apply y).symm)⟩
-
 /-- A nonzero positive subeigenvector with positive lower bound gives a
 positive eigenvector. The invariant compact set retains the same lower
 bound, so normalization does not encounter a zero image. -/
@@ -127,7 +105,8 @@ theorem exists_pos_eigenvector_of_subinvariant [FiniteDimensional ℝ E]
     change T (T x - a • x) ∈ C at h
     rw [map_sub, map_smul] at h
     exact h
-  obtain ⟨x, hx, hfixed⟩ := fixedPoint_on_compact_convex hne hcomp hconv hcont hmaps
+  obtain ⟨x, hx, hfixed⟩ :=
+    brouwer_fixedPoint_compactConvex_of_finiteDimensional hne hcomp hconv hcont hmaps
   refine ⟨x, hx.1.1, hx₀ hx, e (T x), hp x hx, ?_⟩
   calc
     T x = e (T x) • f x := by simp [f, smul_smul, (hp x hx).ne']
