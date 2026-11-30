@@ -6,6 +6,36 @@
 
 \section{Unitarily invariant norms}
 
+\begin{theorem}[Russo--Dye]
+    \label{thm:russo_dye}
+    \lean{Matrix.exists_eq_midpoint_unitary_of_l2_opNorm_le_one,
+        Matrix.convexHull_unitaryGroup_eq_closedBall,
+        Matrix.norm_map_le_of_unitaryGroup}
+    \leanok
+    Every contraction $A\in M_d(\C)$ ($\|A\|_\infty\le 1$) is the midpoint
+    $A=\frac12(U_1+U_2)$ of two unitary matrices $U_1,U_2\in U(d)$.
+    Consequently, the closed unit ball of $M_d(\C)$ in the operator norm
+    equals the real convex hull of $U(d)$, and every complex-linear map
+    $\Phi\colon M_d(\C)\to E$ into a seminormed complex space satisfies
+    $\|\Phi(A)\|\le M\|A\|_\infty$ whenever $\|\Phi(U)\|\le M$ for all
+    $U\in U(d)$. Wolf's lecture notes \cite[Theorem~8.1, p.~131]{Wolf2012Quantum}
+    print an ellipsis placeholder for this theorem; the completed
+    finite-dimensional statement is recorded
+    in~\cite{gap:wolf_ch8_thm81_russo_dye_ellipsis}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:singular_value_decomposition_diagonal}
+    Write $A=U\operatorname{diag}(s_0,\ldots,s_{d-1})V$ by
+    Lemma~\ref{lem:singular_value_decomposition_diagonal}. Since
+    $0\le s_j\le\|A\|_\infty\le 1$, set $\theta_j=\arccos(s_j)$ and
+    $D_\pm=\operatorname{diag}(e^{\pm i\theta_j})$. Then $UD_\pm V\in U(d)$
+    and $\frac12(UD_+V+UD_-V)=A$. Because every unitary has operator norm at
+    most~$1$ and the closed unit ball is convex, the real convex hull of
+    $U(d)$ equals the closed unit ball. Rescaling any nonzero $A$ to
+    $B=\|A\|_\infty^{-1}A$ and applying the triangle inequality to
+    $\Phi(B)=\frac12(\Phi(U_1)+\Phi(U_2))$ yields the operator-norm bound.
+\end{proof}
+
 \begin{definition}[Unitarily invariant norm]
     \label{def:unitarily_invariant_norm}
     \lean{Matrix.IsUnitarilyInvariantNorm}
@@ -84,6 +114,445 @@
     $0\le s(B)\le z$ gives $\|B\|=f(s(B))\le f(z)$.
 \end{proof}
 
+\section{Inequalities for unitarily invariant norms}
+
+\begin{definition}[Compound matrix]
+    \label{def:compound_matrix}
+    \lean{Matrix.CompoundIndex, Matrix.compoundEmb, Matrix.compoundMatrix}
+    \leanok
+    For $0\le k\le d$, let $\mathcal{I}_{d,k}$ be the set of $k$-element
+    subsets of $\{0,\ldots,d-1\}$, each identified with its strictly
+    increasing enumeration $\iota_I\colon\{0,\ldots,k-1\}\hookrightarrow
+    \{0,\ldots,d-1\}$. The $k$-th compound matrix $C_k(A)$ of
+    $A\in M_d(\C)$ is the matrix indexed by $\mathcal{I}_{d,k}$ with entries
+    $(C_k(A))_{I,J}=\det\bigl(A_{\iota_I(r),\iota_J(s)}\bigr)_{r,s<k}$.
+\end{definition}
+
+\begin{theorem}[Compound matrix functoriality and norm]
+    \label{thm:compound_matrix_properties}
+    \lean{Matrix.compoundMatrix_mul, Matrix.compoundMatrix_one,
+        Matrix.compoundMatrix_conjTranspose,
+        Matrix.compoundMatrix_mem_unitaryGroup, Matrix.compoundMatrix_diagonal,
+        Matrix.compoundMatrix_posSemidef, Matrix.compoundMatrix_rpow,
+        Matrix.l2_opNorm_compoundMatrix}
+    \leanok
+    \uses{def:compound_matrix}
+    For $A,B\in M_d(\C)$ and $0\le k\le d$:
+    \begin{enumerate}
+        \item $C_k(AB)=C_k(A)C_k(B)$ (Cauchy--Binet), $C_k(I)=I$,
+        $C_k(A^\dagger)=C_k(A)^\dagger$, and $C_k(U)$ is unitary whenever
+        $U\in U(d)$;
+        \item $C_k(\operatorname{diag}(x))=\operatorname{diag}\bigl(
+        \prod_{i\in I}x_i\bigr)_{I\in\mathcal{I}_{d,k}}$;
+        \item if $A\ge 0$, then $C_k(A)\ge 0$ and $C_k(A^t)=C_k(A)^t$ for all
+        $t\in\R$;
+        \item $\|C_k(A)\|_\infty=\prod_{i=0}^{k-1}s_i^\downarrow(A)$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:singular_value_decomposition_diagonal}
+    Expanding $\det\bigl((AB)_{\iota_I(r),\iota_J(s)}\bigr)$ by
+    multilinearity in the columns and grouping over $k$-tuples with distinct
+    images in $\{0,\ldots,d-1\}$ via permutations of $\{0,\ldots,k-1\}$
+    gives Cauchy--Binet. The identities for $I$, $A^\dagger$, unitaries, and
+    diagonal matrices follow directly from determinant rules. Spectral
+    diagonalization of $A\ge 0$ reduces positivity and real powers to the
+    diagonal case. Taking a singular value decomposition
+    $A=U\operatorname{diag}(s(A))V$ gives
+    $\|C_k(A)\|_\infty=\|C_k(\operatorname{diag}(s(A)))\|_\infty
+    =\max_{I\in\mathcal{I}_{d,k}}\prod_{i\in I}s_i(A)
+    =\prod_{i=0}^{k-1}s_i^\downarrow(A)$.
+\end{proof}
+
+\begin{theorem}[Weak log-majorization and compound-matrix dominance]
+    \label{thm:weak_log_majorization_dominance}
+    \lean{Matrix.vectorSubmajorized_of_prod_decreasingSort_le,
+        Matrix.IsUnitarilyInvariantNorm.le_of_l2_opNorm_compoundMatrix_le}
+    \leanok
+    \uses{def:compound_matrix, def:unitarily_invariant_norm}
+    If $x,y\in[0,\infty)^d$ satisfy
+    $\prod_{i<k}x_i^\downarrow\le\prod_{i<k}y_i^\downarrow$ for every
+    $k\le d$, then $x\prec_w y$. Consequently, if $A,B\in M_d(\C)$ satisfy
+    $\|C_k(A)\|_\infty\le\|C_k(B)\|_\infty$ for every $k\le d$, then
+    $\|A\|\le\|B\|$ for every unitarily invariant norm.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:compound_matrix_properties, thm:ky_fan_dominance}
+    Fix $k\le d$ and let $m\le k$ be the number of strictly positive entries
+    among $x_0^\downarrow,\ldots,x_{k-1}^\downarrow$. For every $r\le m$,
+    $0<\prod_{i<r}x_i^\downarrow\le\prod_{i<r}y_i^\downarrow$, so
+    $y_0^\downarrow,\ldots,y_{m-1}^\downarrow$ are also strictly positive.
+    Restricting both decreasing tuples to their positive prefixes of length
+    $m$ and taking logarithms gives
+    $(\log x_0^\downarrow,\ldots,\log x_{m-1}^\downarrow)\prec_w
+    (\log y_0^\downarrow,\ldots,\log y_{m-1}^\downarrow)$. By submajorization
+    there exists $z\in\R^m$ majorized by
+    $(\log y_0^\downarrow,\ldots,\log y_{m-1}^\downarrow)$ with
+    $\log x_i^\downarrow\le z_i$ for $i<m$. Convexity of $\exp$ yields
+    $\sum_{i<k}x_i^\downarrow=\sum_{i<m}x_i^\downarrow\le\sum_{i<m}e^{z_i}
+    \le\sum_{i<m}y_i^\downarrow\le\sum_{i<k}y_i^\downarrow$. The norm
+    conclusion follows from Theorem~\ref{thm:compound_matrix_properties}(4)
+    and Ky Fan dominance (Theorem~\ref{thm:ky_fan_dominance}).
+\end{proof}
+
+\begin{lemma}[Decreasing eigenvalue tuples of Hermitian matrices]
+    \label{lem:decreasing_eigenvalues_properties}
+    \lean{Matrix.IsHermitian.decreasingSort_eigenvalues_eq_eigenvalues₀,
+        Matrix.IsHermitian.decreasingSort_eigenvalues_mono,
+        Matrix.IsHermitian.decreasingSort_eigenvalues_cfc_monotone,
+        Matrix.IsHermitian.decreasingSort_eigenvalues_smul,
+        Matrix.IsHermitian.decreasingSort_eigenvalues_eq_of_charpoly,
+        Matrix.IsHermitian.exists_unitary_mul_diagonal_decreasingSort}
+    \leanok
+    Let $A,B\in M_d(\C)$ be Hermitian with decreasing eigenvalue tuples
+    $\lambda^\downarrow(A),\lambda^\downarrow(B)$.
+    \begin{enumerate}
+        \item $\lambda^\downarrow(A)$ agrees with the canonical decreasing
+        eigenvalue enumeration $\lambda_0(A)$.
+        \item If $A\le B$, then $\lambda_i^\downarrow(A)\le\lambda_i^\downarrow(B)$
+        for every $i<d$; if $f\colon\R\to\R$ is monotone, then
+        $\lambda_i^\downarrow(f(A))=f(\lambda_i^\downarrow(A))$; and for
+        $r\ge 0$, $\lambda_i^\downarrow(rA)=r\lambda_i^\downarrow(A)$.
+        \item If $\det(XI-A)=\det(XI-B)$, then
+        $\lambda^\downarrow(A)=\lambda^\downarrow(B)$.
+        \item There exists $U\in U(d)$ with
+        $A=U\operatorname{diag}(\lambda^\downarrow(A))U^\dagger$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Part~(1) identifies the two decreasing reorderings of the same eigenvalue
+    multiset, and parts~(2)--(3) transport Weyl monotonicity, monotone
+    functional calculus, nonnegative scaling, and characteristic-polynomial
+    uniqueness through~(1). Composing the spectral eigenvector unitary with
+    the permutation matrix sorting the eigenvalues yields~(4).
+\end{proof}
+
+\begin{theorem}[Horn product inequality for singular values]
+    \label{thm:horn_singular_values}
+    \lean{Matrix.PosSemidef.decreasingSort_singularValues_eq_eigenvalues,
+        Matrix.decreasingSort_singularValues_abs_rpow,
+        Matrix.prod_decreasingSort_singularValues_mul_le}
+    \leanok
+    \uses{def:singular_value_ky_fan_norm}
+    For all $A,B\in M_d(\C)$ and $k\le d$,
+    \begin{align*}
+        \prod_{i=0}^{k-1}s_i^\downarrow(AB)
+        \le\prod_{i=0}^{k-1}s_i^\downarrow(A)\,s_i^\downarrow(B).
+    \end{align*}
+    In addition, $s_i^\downarrow(P)=\lambda_i^\downarrow(P)$ for $P\ge 0$, and
+    $s_i^\downarrow(|A|^r)=s_i^\downarrow(A)^r$ for $r>0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:compound_matrix_properties, lem:decreasing_eigenvalues_properties}
+    By Theorem~\ref{thm:compound_matrix_properties}(1,4) and
+    submultiplicativity of the operator norm,
+    $\prod_{i<k}s_i^\downarrow(AB)=\|C_k(AB)\|_\infty
+    =\|C_k(A)C_k(B)\|_\infty\le\|C_k(A)\|_\infty\|C_k(B)\|_\infty
+    =\prod_{i<k}s_i^\downarrow(A)s_i^\downarrow(B)$. For $P\ge 0$,
+    $P^\dagger P=P^2$ has eigenvalues $\lambda_i(P)^2$, so the singular
+    values coincide with the eigenvalues; the power formula follows from the
+    functional calculus on $|A|$.
+\end{proof}
+
+\begin{theorem}[Hölder inequality for unitarily invariant norms]
+    \label{thm:unitarily_invariant_holder}
+    \lean{Matrix.IsUnitarilyInvariantNorm.mul_le_rpow_abs_mul_rpow_abs,
+        Matrix.IsUnitarilyInvariantNorm.mul_le_abs_mul_opNorm}
+    \leanok
+    \uses{def:unitarily_invariant_norm}
+    Let $\|\cdot\|$ be a unitarily invariant norm on $M_d(\C)$ and
+    $A,B\in M_d(\C)$. For $1<p,q<\infty$ with $p^{-1}+q^{-1}=1$,
+    \begin{align*}
+        \|AB\|\le\bigl\||A|^p\bigr\|^{1/p}\,\bigl\||B|^q\bigr\|^{1/q},
+    \end{align*}
+    and at the endpoint $(p,q)=(1,\infty)$,
+    $\|AB\|\le\||A|\|\,\|B\|_\infty$.
+    This is \cite[Theorem~8.2(1), Equation~(8.2)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:horn_singular_values, thm:compound_matrix_properties,
+        thm:weak_log_majorization_dominance, thm:ky_fan_dominance}
+    If either factor on the right vanishes, then $A=0$ or $B=0$ and both
+    sides are~$0$. Otherwise normalize by $\alpha=\||A|^p\|^{1/p}>0$ and
+    $\beta=\||B|^q\|^{1/q}>0$. For every $k\le d$,
+    Theorem~\ref{thm:horn_singular_values} gives
+    $\prod_{i<k}s_i^\downarrow(AB/(\alpha\beta))
+    \le(\prod_{i<k}s_i^\downarrow(|A/\alpha|^p))^{1/p}
+    (\prod_{i<k}s_i^\downarrow(|B/\beta|^q))^{1/q}$,
+    so weak log-majorization and scalar Young's inequality yield
+    $\|AB/(\alpha\beta)\|_{(k)}\le\frac1p\||A/\alpha|^p\|_{(k)}
+    +\frac1q\||B/\beta|^q\|_{(k)}$.
+    Applying Theorem~\ref{thm:ky_fan_dominance} to the matrix
+    $\frac1p\operatorname{diag}(s^\downarrow(|A/\alpha|^p))
+    +\frac1q\operatorname{diag}(s^\downarrow(|B/\beta|^q))$ and the
+    triangle inequality gives $\|AB/(\alpha\beta)\|\le 1$. For the endpoint
+    $(1,\infty)$, Theorem~\ref{thm:compound_matrix_properties}(1,4) gives
+    $\|C_k(AB)\|_\infty\le\|C_k(A)\|_\infty\|C_k(B)\|_\infty
+    \le\|C_k(A)\|_\infty\|B\|_\infty^k=\|C_k(\|B\|_\infty A)\|_\infty$ for
+    every $k\le d$, so
+    Theorem~\ref{thm:weak_log_majorization_dominance} yields
+    $\|AB\|\le\|B\|_\infty\|A\|=\||A|\|\,\|B\|_\infty$.
+\end{proof}
+
+\begin{theorem}[Normality and product reversal]
+    \label{thm:unitarily_invariant_normal_commute}
+    \lean{Matrix.IsUnitarilyInvariantNorm.mul_le_mul_comm_of_isStarNormal}
+    \leanok
+    \uses{def:unitarily_invariant_norm}
+    Let $\|\cdot\|$ be a unitarily invariant norm on $M_d(\C)$ and
+    $A,B\in M_d(\C)$. If $AB$ is normal, then $\|AB\|\le\|BA\|$.
+    This is \cite[Theorem~8.2(3)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:compound_matrix_properties, thm:weak_log_majorization_dominance}
+    Because $AB$ is normal, each compound matrix $C_k(AB)$ is normal, so its
+    operator norm equals its spectral radius $\rho(C_k(AB))$. Since
+    $C_k(AB)=C_k(A)C_k(B)$ and $C_k(BA)=C_k(B)C_k(A)$ share the same
+    characteristic polynomial, they have identical spectra and spectral
+    radii. Hence $\|C_k(AB)\|_\infty=\rho(C_k(AB))=\rho(C_k(BA))
+    \le\|C_k(BA)\|_\infty$ for every $k\le d$, and
+    Theorem~\ref{thm:weak_log_majorization_dominance} yields $\|AB\|\le\|BA\|$.
+\end{proof}
+
+\begin{theorem}[Araki--Lieb--Thirring inequalities]
+    \label{thm:araki_lieb_thirring}
+    \lean{Matrix.IsUnitarilyInvariantNorm.conj_rpow_le_rpow_conj,
+        Matrix.IsUnitarilyInvariantNorm.rpow_conj_le_conj_rpow,
+        Matrix.IsUnitarilyInvariantNorm.rpow_abs_mul_le_mul_rpow,
+        Matrix.IsUnitarilyInvariantNorm.mul_rpow_le_rpow_abs_mul}
+    \leanok
+    \uses{def:unitarily_invariant_norm}
+    Let $\|\cdot\|$ be a unitarily invariant norm on $M_d(\C)$ and let
+    $A,B\in M_d(\C)$ be positive semidefinite. For $p\ge 1$,
+    \begin{align*}
+        \bigl\|(BAB)^p\bigr\|\le\|B^pA^pB^p\|,
+        \qquad
+        \bigl\||BA|^p\bigr\|\le\|B^pA^p\|,
+    \end{align*}
+    and both inequalities reverse for $0<p\le 1$.
+    This is \cite[Theorem~8.2(6), Equation~(8.5)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:compound_matrix_properties, thm:weak_log_majorization_dominance}
+    First establish the operator-norm inequality
+    $\|X^p Y^p X^p\|_\infty\le\|X Y X\|_\infty^p$ for $X,Y\ge 0$ and
+    $p\in(0,1]$. When $X>0$ and $c=\|X Y X\|_\infty>0$, conjugating
+    $X Y X\le c I$ by $X^{-1}$ yields $c^{-1}Y\le X^{-2}$. Operator
+    monotonicity of $t\mapsto t^p$ on $[0,\infty)$ for $p\in(0,1]$ gives
+    $c^{-p}Y^p\le X^{-2p}$, and conjugating by $X^p$ yields
+    $X^p Y^p X^p\le c^p I$. Replacing $X$ by $X+\varepsilon I$ and letting
+    $\varepsilon\downarrow 0$ extends the inequality to all $X\ge 0$.
+    Applying this bound to the compound matrices $C_k(B)$ and $C_k(A)$ via
+    Theorem~\ref{thm:compound_matrix_properties}(1,3) gives
+    $\|C_k(B^p A^p B^p)\|_\infty\le\|C_k((BAB)^p)\|_\infty$, so
+    Theorem~\ref{thm:weak_log_majorization_dominance} yields
+    $\|B^p A^p B^p\|\le\|(BAB)^p\|$ for $0<p\le 1$. For $p\ge 1$, applying
+    the $0<p^{-1}\le 1$ inequality to $A^p$ and $B^p$ reverses the bound on
+    compound-matrix norms and yields $\|(BAB)^p\|\le\|B^p A^p B^p\|$.
+    For the second pair, the $C^*$-identity
+    $\|C_k(M)\|_\infty^2=\|C_k(M^\dagger M)\|_\infty$ yields
+    $\|C_k(|BA|^p)\|_\infty^2=\|C_k((AB^2A)^p)\|_\infty$ and
+    $\|C_k(B^pA^p)\|_\infty^2=\|C_k(A^p(B^2)^pA^p)\|_\infty$, reducing
+    both regimes directly to the compound-matrix bounds for $(B^2,A)$
+    before taking square roots and applying
+    Theorem~\ref{thm:weak_log_majorization_dominance}.
+\end{proof}
+
+\begin{theorem}[Ky Fan eigenvalue maximum principle]
+    \label{thm:ky_fan_eigenvalue_variational}
+    \lean{Matrix.IsHermitian.re_trace_proj_mul_le_vectorPrefix,
+        Matrix.IsHermitian.exists_proj_re_trace_mul_eq_vectorPrefix,
+        Matrix.IsHermitian.vectorPrefix_decreasingSort_eigenvalues_add_le}
+    \leanok
+    For every Hermitian $H\in M_d(\C)$ and $0\le k\le d$,
+    \begin{align*}
+        \sum_{i=0}^{k-1}\lambda_i^\downarrow(H)
+        =\max\bigl\{\operatorname{Re}\tr(PH)\ \big|\ 0\le P\le I,\
+        \operatorname{Re}\tr(P)=k\bigr\},
+    \end{align*}
+    attained by an orthogonal projection $P$ ($0\le P\le I$, $P^2=P$,
+    $\operatorname{Re}\tr(P)=k$).
+    In particular, for Hermitian $A,B\in M_d(\C)$ and $k\le d$,
+    $\sum_{i<k}\lambda_i^\downarrow(A+B)\le
+    \sum_{i<k}\lambda_i^\downarrow(A)+\sum_{i<k}\lambda_i^\downarrow(B)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decreasing_eigenvalues_properties}
+    Diagonalizing $H=U\operatorname{diag}(\lambda^\downarrow(H))U^\dagger$
+    by Lemma~\ref{lem:decreasing_eigenvalues_properties}(4)
+    and setting $q_i=(U^\dagger P U)_{ii}\in[0,1]$ with $\sum_i q_i=k$, the
+    identity
+    $\sum_i q_i\lambda_i^\downarrow-\sum_{i<k}\lambda_i^\downarrow
+    =\sum_{i<k}(q_i-1)(\lambda_i^\downarrow-\lambda_k^\downarrow)
+    +\sum_{i\ge k}q_i(\lambda_i^\downarrow-\lambda_k^\downarrow)\le 0$
+    gives the upper bound; the top-$k$ diagonal projection
+    $P=U\operatorname{diag}(\mathbf{1}_{i<k})U^\dagger$ satisfies
+    $0\le P\le I$, $P^2=P$, $\operatorname{Re}\tr(P)=k$, and attains
+    equality.
+    Evaluating $\operatorname{Re}\tr(P(A+B))=\operatorname{Re}\tr(PA)
+    +\operatorname{Re}\tr(PB)$ on the maximizer $P$ for $A+B$ gives
+    subadditivity.
+\end{proof}
+
+\begin{theorem}[Lidskii inequalities]
+    \label{thm:lidskii_inequalities}
+    \lean{Matrix.IsUnitarilyInvariantNorm.sub_le_diagonal_decreasingSort_sub_increasingSort,
+        Matrix.IsUnitarilyInvariantNorm.diagonal_sub_decreasingSort_le}
+    \leanok
+    \uses{def:unitarily_invariant_norm}
+    Let $\|\cdot\|$ be a unitarily invariant norm on $M_d(\C)$ and let
+    $A,B\in M_d(\C)$ be Hermitian. Denote by $E^\downarrow(A)$ and
+    $E^\uparrow(A)$ the diagonal matrices with the eigenvalues of $A$ in
+    decreasing and increasing order. Then
+    \begin{align*}
+        \bigl\|E^\downarrow(A)-E^\downarrow(B)\bigr\|
+        \le\|A-B\|
+        \le\bigl\|E^\downarrow(A)-E^\uparrow(B)\bigr\|.
+    \end{align*}
+    This is \cite[Theorem~8.2(2), Equation~(8.3)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:ky_fan_eigenvalue_variational, thm:ky_fan_dominance}
+    For the upper bound, for each $k\le d$ pick a $k$-element subset
+    $S\subseteq\{0,\ldots,d-1\}$ attaining
+    $\|A-B\|_{(k)}=\sum_{i\in S}|\lambda_i^\downarrow(A-B)|$ and partition
+    $S=S_1\sqcup S_2$ according to whether $\lambda_i^\downarrow(A-B)\ge 0$
+    or $<0$, with $|S_1|=p$, $|S_2|=q$, $p+q=k$. Then
+    $\|A-B\|_{(k)}\le\sum_{i<p}\lambda_i^\downarrow(A-B)
+    +\sum_{j<q}\lambda_j^\downarrow(B-A)$, which is bounded by
+    $\sum_{i<p}(\lambda_i^\downarrow(A)-\lambda_{d-1-i}^\downarrow(B))
+    +\sum_{j<q}(\lambda_j^\downarrow(B)-\lambda_{d-1-j}^\downarrow(A))$ via
+    Theorem~\ref{thm:ky_fan_eigenvalue_variational}; this sum is bounded by
+    the $k$-th Ky Fan norm of $E^\downarrow(A)-E^\uparrow(B)$. For the lower
+    bound, first prove Lidskii's perturbation inequality
+    $\sum_{i\in I}(\lambda_i^\downarrow(H+P)-\lambda_i^\downarrow(H))
+    \le\sum_{r<|I|}\lambda_r^\downarrow(P)$ for $P\ge 0$: when $|I|<d$,
+    put $t=\lambda_{|I|}^\downarrow(P)$ and $R=\max(P-tI,0)\ge 0$, so that
+    $P\le R+tI$ and $H\le H+R$; Weyl monotonicity gives
+    $\lambda_i^\downarrow(H+P)-\lambda_i^\downarrow(H)
+    \le(\lambda_i^\downarrow(H+R)-\lambda_i^\downarrow(H))+t$, and summing
+    over $I$ and bounding the nonnegative sum over $I$ by the full trace
+    $\operatorname{Re}\tr(R)+|I|t=\sum_{r<|I|}\lambda_r^\downarrow(P)$
+    proves the perturbation bound. Writing $A-B=P_+-P_-$ with $P_\pm\ge 0$
+    and putting $C=B+P_+=A+P_-$ gives
+    $\sum_{i\in I}|\lambda_i^\downarrow(A)-\lambda_i^\downarrow(B)|
+    \le\sum_{i\in I_+}(\lambda_i^\downarrow(C)-\lambda_i^\downarrow(B))
+    +\sum_{i\in I_-}(\lambda_i^\downarrow(C)-\lambda_i^\downarrow(A))
+    \le\|P_+\|_{(|I_+|)}+\|P_-\|_{(|I_-|)}\le\|A-B\|_{(|I|)}$ when $I$ is
+    split into the indices where
+    $\lambda_i^\downarrow(A)\ge\lambda_i^\downarrow(B)$ and their complement.
+    Ky Fan dominance (Theorem~\ref{thm:ky_fan_dominance}) concludes both
+    bounds.
+\end{proof}
+
+\begin{theorem}[Finite hinge and cap representations]
+    \label{thm:piecewise_linear_bounds}
+    \lean{ConvexOn.monotoneOn_of_nonneg_zero,
+        ConcaveOn.monotoneOn_of_nonneg,
+        ConvexOn.exists_hinge_representation,
+        ConcaveOn.exists_cap_representation}
+    \leanok
+    Let $S\subset[0,\infty)$ be finite.
+    \begin{enumerate}
+        \item Every nonnegative convex function $f\colon[0,\infty)\to\R$ with
+        $f(0)=0$ is monotone on $[0,\infty)$ and agrees on $S$ with a finite
+        nonnegative linear combination
+        $x\mapsto\sum_{r=0}^{m-1} c_r\max(x-t_r,0)$ with $t_r\ge 0$.
+        \item Every nonnegative concave function $f\colon[0,\infty)\to\R$ is
+        monotone on $[0,\infty)$ and agrees on $S$ with
+        $x\mapsto f(0)+\sum_{r=0}^{m-1} c_r\min(x,t_r)$ for nonnegative weights
+        $c_r\ge 0$ and thresholds $t_r\ge 0$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    Monotonicity follows from convexity with base point $0$ in the first case
+    and from nonnegativity as $z\to\infty$ in the second case. Enumerate
+    $S\cup\{0\}$ in strictly increasing order $0=x_0<x_1<\cdots<x_m$ and form
+    the successive slopes $\alpha_r=(f(x_{r+1})-f(x_r))/(x_{r+1}-x_r)\ge 0$
+    for $0\le r<m$.
+    For convex $f$, the slopes increase, so setting $c_0=\alpha_0$ and
+    $c_r=\alpha_r-\alpha_{r-1}\ge 0$ for $1\le r<m$ telescopes to the hinge
+    sum. For concave $f$, the slopes decrease, so setting
+    $c_r=\alpha_r-\alpha_{r+1}\ge 0$ for $r<m-1$ and
+    $c_{m-1}=\alpha_{m-1}\ge 0$ telescopes to $f(0)$ plus the cap sum.
+\end{proof}
+
+\begin{theorem}[Rotfel'd trace inequality and Kosem hinge bound]
+    \label{thm:rotfeld_kosem_hinge}
+    \lean{Matrix.PosSemidef.trace_cfc_add_le_of_convexOn,
+        Matrix.PosSemidef.vectorPrefix_cfc_hinge_add_le}
+    \leanok
+    Let $A,B\in M_d(\C)$ be positive semidefinite.
+    \begin{enumerate}
+        \item For every globally convex $h\colon\R\to\R$ with $h(0)=0$,
+        $\operatorname{Re}\tr(h(A))+\operatorname{Re}\tr(h(B))
+        \le\operatorname{Re}\tr(h(A+B))$.
+        \item For every $t\ge 0$ and $0\le k\le d$, writing
+        $h_t(x)=\max(x-t,0)$,
+        \begin{align*}
+            \sum_{i=0}^{k-1}\lambda_i^\downarrow\bigl(h_t(A)+h_t(B)\bigr)
+            \le\sum_{i=0}^{k-1}\lambda_i^\downarrow\bigl(h_t(A+B)\bigr).
+        \end{align*}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:density_matrix_majorization, thm:ky_fan_eigenvalue_variational}
+    Set $X=\left(\begin{smallmatrix}\sqrt{A}&0\\\sqrt{B}&0\end{smallmatrix}
+    \right)\in M_{2d}(\C)$, $Z=XX^\dagger$, and $W=X^\dagger X
+    =\operatorname{diag}(A+B,0)$. Pinching $Z$ with the unitary
+    $J=\operatorname{diag}(I,-I)$ shows that $D=\operatorname{diag}(A,B)
+    =\frac12(Z+JZJ^\dagger)$ is a random unitary image of $Z$, so
+    Theorem~\ref{thm:density_matrix_majorization} gives
+    $\tr h(D)\le\tr h(Z)=\tr h(W)=\tr h(A+B)$, proving~(1). For~(2), if
+    $k=d$ or $s=\lambda_k^\downarrow(A+B)\le t$, the bound reduces directly
+    to~(1) because $h_t(\lambda_i^\downarrow(A+B))=0$ for all $i\ge k$. If
+    $t<s$, put $\alpha=(s-t)/s$ and $\beta=t/s$; then
+    $h_t(x)\le\alpha x+\beta h_s(x)$ for all $x\ge 0$, with equality for
+    $x\ge s$. Operator monotonicity of functional calculus,
+    Theorem~\ref{thm:ky_fan_eigenvalue_variational}, and the tail case at $s$
+    yield~(2).
+\end{proof}
+
+\begin{theorem}[Bourin--Uchiyama and Kosem inequalities]
+    \label{thm:bourin_uchiyama_kosem}
+    \lean{Matrix.IsUnitarilyInvariantNorm.cfc_add_cfc_le_cfc_add_of_convexOn,
+        Matrix.IsUnitarilyInvariantNorm.cfc_add_le_cfc_add_cfc_of_concaveOn}
+    \leanok
+    \uses{def:unitarily_invariant_norm}
+    Let $\|\cdot\|$ be a unitarily invariant norm on $M_d(\C)$ and let
+    $A,B\in M_d(\C)$ be positive semidefinite.
+    \begin{enumerate}
+        \item For every nonnegative convex $f\colon[0,\infty)\to\R$ with
+        $f(0)=0$, $\|f(A)+f(B)\|\le\|f(A+B)\|$.
+        \item For every nonnegative concave $f\colon[0,\infty)\to\R$,
+        $\|f(A+B)\|\le\|f(A)+f(B)\|$.
+    \end{enumerate}
+    This is \cite[Theorem~8.2(4), Equation~(8.4)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:piecewise_linear_bounds, thm:rotfeld_kosem_hinge,
+        thm:ky_fan_eigenvalue_variational, thm:ky_fan_dominance}
+    Set $S=\operatorname{spec}(A)\cup\operatorname{spec}(B)\cup
+    \operatorname{spec}(A+B)\subset[0,\infty)$. For convex $f$ with
+    $f(0)=0$, Theorem~\ref{thm:piecewise_linear_bounds}(1) expands $f$ on $S$
+    as $\sum_r c_r h_{t_r}$ with $c_r,t_r\ge 0$; combining Ky Fan
+    subadditivity (Theorem~\ref{thm:ky_fan_eigenvalue_variational}) with
+    Theorem~\ref{thm:rotfeld_kosem_hinge}(2) gives
+    $\|f(A)+f(B)\|_{(k)}\le\|f(A+B)\|_{(k)}$ for all $k$, and
+    Theorem~\ref{thm:ky_fan_dominance} yields~(1). For concave $f$,
+    Theorem~\ref{thm:piecewise_linear_bounds}(2) writes
+    $f(x)=f(0)+\sum_r c_r\min(x,t_r)$ on $S$. Let $P$ be the top-$k$
+    spectral projection of $A+B$ from
+    Theorem~\ref{thm:ky_fan_eigenvalue_variational}. Writing
+    $\min(x,t_r)=x-h_{t_r}(x)$ and applying
+    Theorem~\ref{thm:rotfeld_kosem_hinge}(2) gives
+    $\sum_{i<k}\min(\lambda_i^\downarrow(A+B),t_r)
+    \le\operatorname{Re}\tr(P(\min(A,t_r)+\min(B,t_r)))$. Summing with
+    weights $c_r\ge 0$ and adding $k f(0)\le 2k f(0)$ yields
+    $\|f(A+B)\|_{(k)}\le\operatorname{Re}\tr(P(f(A)+f(B)))
+    \le\|f(A)+f(B)\|_{(k)}$, so Theorem~\ref{thm:ky_fan_dominance} gives~(2).
+\end{proof}
+
 \section{Variational formulas for Schatten norms}
 
 \begin{definition}[Schatten norm]
@@ -94,6 +563,54 @@
     with $|A|=\sqrt{A^\dagger A}$; $\|A\|_\infty$ is the operator norm.
     See \cite[Section~8.1]{Wolf2012Quantum}.
 \end{definition}
+
+\begin{theorem}[Schatten norm comparisons]
+    \label{thm:schatten_norm_comparisons}
+    \lean{Matrix.schattenNorm_antitone, Matrix.l2_opNorm_le_schattenNorm,
+        Matrix.schattenNorm_lt_iff_two_le_rank,
+        Matrix.schattenNorm_le_card_rpow_mul}
+    \leanok
+    \uses{def:schatten_norm}
+    For every $A\in M_d(\C)$ and $1\le p\le p'$,
+    \begin{align*}
+        \|A\|_\infty\le\|A\|_{p'}\le\|A\|_p\le d^{\frac1p-\frac1{p'}}\|A\|_{p'}.
+    \end{align*}
+    When $1\le p<p'$, strict inequality $\|A\|_{p'}<\|A\|_p$ holds if and
+    only if $\operatorname{rank}(A)\ge 2$.
+    These are \cite[Equations~(8.1) and~(8.7)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    With $S=\|A\|_p>0$, each ratio $s_i(A)/S$ lies in $[0,1]$, so
+    $(s_i(A)/S)^{p'}\le(s_i(A)/S)^p$; summing yields $\|A\|_{p'}\le\|A\|_p$,
+    with strict inequality when $p<p'$ if and only if at least two singular
+    values are strictly positive, which is equivalent to
+    $\operatorname{rank}(A)\ge 2$. The lower bound $\|A\|_\infty\le\|A\|_p$
+    follows from $s_i(A)^p\le\sum_j s_j(A)^p$. The reverse dimension bound
+    follows from scalar Hölder's inequality with exponents $r=p'/p$ and
+    $s=r/(r-1)$ applied to $(s_i(A)^p)$ and the all-ones vector.
+\end{proof}
+
+\begin{theorem}[Moment inequalities]
+    \label{thm:moment_inequalities}
+    \lean{Matrix.PosSemidef.re_trace_mul_rpow_le}
+    \leanok
+    Let $\rho,X\in M_d(\C)$ satisfy $\rho\ge 0$, $\tr\rho=1$, and $X\ge 0$.
+    For all $1\le p\le p'$,
+    \begin{align*}
+        \bigl(\operatorname{Re}\tr[\rho X^p]\bigr)^{p'}
+        \le\bigl(\operatorname{Re}\tr[\rho X^{p'}]\bigr)^p.
+    \end{align*}
+    This is \cite[Proposition~8.1, Equation~(8.8)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    Diagonalize $X=U\operatorname{diag}(\lambda_i)U^\dagger$ and put
+    $w_i=(U^\dagger\rho U)_{ii}\ge 0$. Then $\sum_i w_i=\tr\rho=1$ and
+    $\operatorname{Re}\tr[\rho X^r]=\sum_i w_i\lambda_i^r$ for all $r>0$.
+    Applying Jensen's inequality to the convex map $t\mapsto t^{p'/p}$ on
+    $[0,\infty)$ with weights $w_i$ at $\lambda_i^p$ gives
+    $(\sum_i w_i\lambda_i^p)^{p'/p}\le\sum_i w_i\lambda_i^{p'}$; raising both
+    sides to the power $p>0$ concludes the proof.
+\end{proof}
 
 \begin{theorem}[Hölder inequality for Schatten norms]
     \label{thm:schatten_holder}
@@ -106,13 +623,40 @@
     \begin{align*}
         \bigl|\tr[A^\dagger B]\bigr|\le\|A\|_p\,\|B\|_q.
     \end{align*}
-    This is \cite[Eq.~(8.6)]{Wolf2012Quantum}.
+    This is \cite[Equation~(8.6)]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
     With polar decompositions $A=U|A|$, $B=W|B|$ one has
     $\tr[A^\dagger B]=\tr[|A|\,U^\dagger W\,|B|]$. Apply
     Theorem~\ref{thm:trace_holder_schatten} with weights $1/p$ and $1/q$ and
     $\|U^\dagger W\|\le1$.
+\end{proof}
+
+\begin{theorem}[Variational formula for Ky Fan norms]
+    \label{thm:ky_fan_variational}
+    \lean{Matrix.isGreatest_norm_trace_conjTranspose_mul_kyFanNorm,
+        Matrix.kyFanNorm_eq_sSup_norm_trace_conjTranspose_mul}
+    \leanok
+    \uses{def:singular_value_ky_fan_norm}
+    For $A\in M_d(\C)$ and $0\le k\le d$,
+    \begin{align*}
+        \|A\|_{(k)}=\max\bigl\{\bigl|\tr[A^\dagger B]\bigr|\ \big|\
+        B^\dagger B\le I,\ \operatorname{rank}(B)\le k\bigr\}.
+    \end{align*}
+    This is \cite[Equation~(8.9)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:schatten_holder}
+    Write $A=U\operatorname{diag}(s^\downarrow(A))V$ and put
+    $C=U^\dagger B V^\dagger$ so that
+    $|\tr[A^\dagger B]|\le\sum_i |C_{ii}|s_i^\downarrow(A)$. Since
+    $B^\dagger B\le I$ implies $\|C\|_\infty=\|B\|_\infty\le 1$, each
+    $q_i=|C_{ii}|$ lies in $[0,1]$, and multiplying $C$ by a diagonal phase
+    unitary gives $\sum_i q_i\le\|C\|_1=\|B\|_1\le\operatorname{rank}(B)\le k$
+    by Theorem~\ref{thm:schatten_holder}. Splitting the sum at the $k$-th
+    singular value $s_k^\downarrow(A)$ yields
+    $\sum_i q_i s_i^\downarrow(A)\le\sum_{i<k}s_i^\downarrow(A)=\|A\|_{(k)}$.
+    Equality is attained by $B=U\operatorname{diag}(\mathbf{1}_{i<k})V$.
 \end{proof}
 
 \begin{theorem}[Variational formula for Schatten norms]

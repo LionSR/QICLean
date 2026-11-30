@@ -5,17 +5,26 @@ Authors: QICLean contributors
 -/
 import Mathlib.Analysis.Convex.Jensen
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Majorization.DensityMatrixMajorization
 import QICLean.Channel.Basic
 
 /-!
-# Entropy increasing positive maps
+# Entropy increasing positive maps and doubly stochastic majorization
 
-Wolf, Eq. (8.22), characterizes unital positive trace-preserving maps by increase of the
-trace of any globally strictly concave function on density matrices. Positivity suffices;
-neither complete positivity nor invertibility of the density matrix is required.
+This module formalizes Wolf Theorem 8.8 (Majorization and doubly stochastic positive maps) and
+Corollary 8.1 (Entropy increasing maps, Eq. (8.22)).
+
+* `IsPositiveMap.trace_concave_le`: a positive unital trace-preserving endomorphism increases the
+  trace of every globally concave function on positive semidefinite matrices.
+* `IsPositiveMap.unital_iff_trace_strictConcave_increasing`: Wolf Corollary 8.1 (Eq. (8.22)),
+  characterizing unitality of a positive trace-preserving endomorphism by increase of any globally
+  strictly concave trace functional on density matrices.
+* `IsPositiveMap.tracePreserving_and_unital_tfae`: Wolf Theorem 8.8, equivalence of trace
+  preservation plus unitality, density-matrix majorization `ρ ≻ T(ρ)`, and convex trace decrease
+  `tr f(T(ρ)) ≤ tr f(ρ)` on `M_d(ℂ)`.
 -/
 
-open scoped BigOperators ComplexOrder
+open scoped BigOperators ComplexOrder MatrixOrder
 open Matrix
 
 noncomputable section
@@ -232,3 +241,149 @@ theorem IsPositiveMap.unital_iff_trace_strictConcave_increasing
         ((htr A).trans hA1) hh (by simpa [trace_smul, trace_one, mul_comm] using hb)
       have hscale := congrArg (fun X : Matrix n n ℂ ↦ (Fintype.card n : ℝ) • X) hmax
       simpa [A, LinearMap.map_smul_of_tower, smul_smul, ne_of_gt hN] using hscale
+
+private lemma isTracePreserving_of_density_trace_eq {d : ℕ}
+    {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
+    (hden : ∀ (ρ : Matrix (Fin d) (Fin d) ℂ), ρ.PosSemidef → ρ.trace = 1 → (T ρ).trace = 1) :
+    IsTracePreservingMap T := by
+  have hpsd : ∀ P : Matrix (Fin d) (Fin d) ℂ, P.PosSemidef → (T P).trace = P.trace := by
+    intro P hP
+    by_cases hP0 : P = 0
+    · simp [hP0]
+    · have htr_pos : 0 < P.trace.re := by
+        have htr_re : P.trace.re = ∑ i, hP.isHermitian.eigenvalues i := by
+          have h1 := congrArg Complex.re hP.isHermitian.trace_eq_sum_eigenvalues
+          simpa using h1
+        have hnn : 0 ≤ P.trace.re := by
+          rw [htr_re]; exact Finset.sum_nonneg fun i _ ↦ hP.eigenvalues_nonneg i
+        refine lt_of_le_of_ne hnn fun heq ↦ hP0 ?_
+        have hall : ∀ i, hP.isHermitian.eigenvalues i = 0 := fun i ↦
+          (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ hP.eigenvalues_nonneg j).mp
+            (htr_re ▸ heq.symm) i (Finset.mem_univ i)
+        have hspec := hP.isHermitian.spectral_form
+        have hd0 : diagonal (fun i ↦ (hP.isHermitian.eigenvalues i : ℂ)) = 0 := by
+          ext i j; by_cases hij : i = j <;> simp [hij, hall]
+        simpa [hd0] using hspec
+      have htr_eq : P.trace = (P.trace.re : ℂ) := by
+        have h1 := hP.isHermitian.trace_eq_sum_eigenvalues
+        have h2 := congrArg Complex.re h1
+        simp only [Complex.re_sum, RCLike.ofReal_eq_complex_ofReal, Complex.ofReal_re] at h2
+        rw [h2, Complex.ofReal_sum]
+        simpa [RCLike.ofReal_eq_complex_ofReal] using h1
+      let c : ℝ := P.trace.re
+      let ρ : Matrix (Fin d) (Fin d) ℂ := c⁻¹ • P
+      have hρ : ρ.PosSemidef := hP.smul (inv_nonneg.mpr htr_pos.le)
+      have hρ1 : ρ.trace = 1 := by
+        rw [Matrix.trace_smul, Complex.real_smul, htr_eq, ← Complex.ofReal_mul,
+          inv_mul_cancel₀ htr_pos.ne', Complex.ofReal_one]
+      have hTρ := hden ρ hρ hρ1
+      have hsc : T P = (c : ℂ) • T ρ := by
+        have hPeq : P = (c : ℂ) • ρ := by
+          simp only [ρ]
+          rw [RCLike.real_smul_eq_coe_smul (K := ℂ), smul_smul, RCLike.ofReal_eq_complex_ofReal,
+            ← Complex.ofReal_mul, mul_inv_cancel₀ htr_pos.ne', Complex.ofReal_one, one_smul]
+        conv_lhs => rw [hPeq]
+        exact map_smul T (c : ℂ) ρ
+      rw [hsc, Matrix.trace_smul, hTρ, smul_eq_mul, mul_one, htr_eq]
+  have hherm : ∀ H : Matrix (Fin d) (Fin d) ℂ, H.IsHermitian → (T H).trace = H.trace := by
+    intro H hH
+    let Hp : Matrix (Fin d) (Fin d) ℂ := cfc (fun x : ℝ ↦ max x 0) H
+    let Hm : Matrix (Fin d) (Fin d) ℂ := cfc (fun x : ℝ ↦ max (-x) 0) H
+    have hHp : Hp.PosSemidef := nonneg_iff_posSemidef.mp (cfc_nonneg fun x _ ↦ le_max_right x 0)
+    have hHm : Hm.PosSemidef := nonneg_iff_posSemidef.mp (cfc_nonneg fun x _ ↦ le_max_right (-x) 0)
+    have hHsplit : H = Hp - Hm := by
+      have h1 : Hp - Hm = cfc (fun x : ℝ ↦ max x 0 - max (-x) 0) H :=
+        (cfc_sub (fun x : ℝ ↦ max x 0) (fun x : ℝ ↦ max (-x) 0) H
+          (H.finite_real_spectrum.continuousOn _) (H.finite_real_spectrum.continuousOn _)).symm
+      have h2 : cfc (fun x : ℝ ↦ max x 0 - max (-x) 0) H = cfc (fun x : ℝ ↦ x) H := by
+        refine cfc_congr fun x _ ↦ ?_
+        by_cases hx : 0 ≤ x
+        · rw [max_eq_left hx, max_eq_right (by linarith), sub_zero]
+        · rw [max_eq_right (by linarith), max_eq_left (by linarith), zero_sub, neg_neg]
+      rw [h1, h2, show (fun x : ℝ ↦ x) = id from rfl, _root_.cfc_id ℝ H hH.isSelfAdjoint]
+    rw [hHsplit, map_sub, Matrix.trace_sub, Matrix.trace_sub, hpsd Hp hHp, hpsd Hm hHm]
+  intro X
+  let H₁ : Matrix (Fin d) (Fin d) ℂ := ((1 / 2 : ℂ)) • (X + Xᴴ)
+  let H₂ : Matrix (Fin d) (Fin d) ℂ := (-(Complex.I / 2)) • (X - Xᴴ)
+  have hH₁ : H₁.IsHermitian := by
+    rw [IsHermitian, conjTranspose_smul, conjTranspose_add, conjTranspose_conjTranspose]
+    simp only [H₁, RCLike.star_def, map_div₀, map_one, map_ofNat, add_comm]
+  have hH₂ : H₂.IsHermitian := by
+    rw [IsHermitian, conjTranspose_smul, conjTranspose_sub, conjTranspose_conjTranspose]
+    ext i j
+    simp only [H₂, Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul, RCLike.star_def, map_neg,
+      map_div₀, Complex.conj_I, map_ofNat]
+    ring
+  have hX : X = H₁ + Complex.I • H₂ := by
+    ext i j
+    simp only [H₁, H₂, Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul]
+    linear_combination (X i j - Xᴴ i j) / 2 * Complex.I_sq
+  calc (T X).trace = (T (H₁ + Complex.I • H₂)).trace := by rw [← hX]
+    _ = (T H₁).trace + Complex.I • (T H₂).trace := by
+        rw [map_add, Matrix.trace_add, map_smul T Complex.I H₂, Matrix.trace_smul]
+    _ = H₁.trace + Complex.I • H₂.trace := by rw [hherm H₁ hH₁, hherm H₂ hH₂]
+    _ = (H₁ + Complex.I • H₂).trace := by rw [Matrix.trace_add, Matrix.trace_smul Complex.I H₂]
+    _ = X.trace := by rw [← hX]
+
+/-- **Wolf Theorem 8.8 (Majorization and doubly stochastic positive maps):** for a positive linear
+endomorphism `T : M_d(ℂ) → M_d(ℂ)`, the following are equivalent:
+1. `T` is trace preserving and unital;
+2. `ρ ≻ T(ρ)` for every density operator `ρ ∈ M_d(ℂ)`;
+3. `Re tr(f(T(ρ))) ≤ Re tr(f(ρ))` for every density operator `ρ ∈ M_d(ℂ)` and globally convex
+   `f : ℝ → ℝ`. -/
+theorem IsPositiveMap.tracePreserving_and_unital_tfae {d : ℕ}
+    {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ} (hT : IsPositiveMap T) :
+    List.TFAE
+      [IsTracePreservingMap T ∧ T 1 = 1,
+       ∀ (ρ : Matrix (Fin d) (Fin d) ℂ) (hρ : ρ.PosSemidef), ρ.trace = 1 →
+         hρ.isHermitian.Majorizes (hT ρ hρ).isHermitian,
+       ∀ (ρ : Matrix (Fin d) (Fin d) ℂ), ρ.PosSemidef → ρ.trace = 1 →
+         ∀ (f : ℝ → ℝ), ConvexOn ℝ Set.univ f →
+           (cfc f (T ρ)).trace.re ≤ (cfc f ρ).trace.re] := by
+  tfae_have 1 → 3 := by
+    rintro ⟨htr, hT1⟩ ρ hρ _ f hf
+    have hconc := hT.trace_concave_le hT1 htr hf.neg hρ
+    rw [← hρ.isHermitian.cfc_eq, ← (hT ρ hρ).isHermitian.cfc_eq] at hconc
+    have hneg (M : Matrix (Fin d) (Fin d) ℂ) : (cfc (-f) M).trace.re = -(cfc f M).trace.re := by
+      change (cfc (fun x ↦ -f x) M).trace.re = _
+      rw [cfc_neg f M, Matrix.trace_neg, Complex.neg_re]
+    rw [hneg ρ, hneg (T ρ)] at hconc
+    linarith
+  tfae_have 3 → 2 := fun h ρ hρ hρ1 ↦
+    (hρ.isHermitian.majorizes_iff_trace_convex (hT ρ hρ).isHermitian).mpr (h ρ hρ hρ1)
+  tfae_have 2 → 3 := fun h ρ hρ hρ1 ↦
+    (hρ.isHermitian.majorizes_iff_trace_convex (hT ρ hρ).isHermitian).mp (h ρ hρ hρ1)
+  tfae_have 2 → 1 := by
+    intro hmaj
+    have htr : IsTracePreservingMap T := by
+      refine isTracePreserving_of_density_trace_eq fun ρ hρ hρ1 ↦ ?_
+      have hsum := (hmaj ρ hρ hρ1).2
+      have h1 := (hT ρ hρ).isHermitian.trace_eq_sum_eigenvalues
+      have h2 := hρ.isHermitian.trace_eq_sum_eigenvalues
+      rw [h1, ← hρ1, h2]
+      simp only [RCLike.ofReal_eq_complex_ofReal, ← Complex.ofReal_sum, hsum]
+    have hsc : StrictConcaveOn ℝ Set.univ (fun x : ℝ ↦ -(x ^ 2)) := by
+      refine ⟨convex_univ, fun x _ y _ hxy a b ha hb hab ↦ ?_⟩
+      simp only [smul_eq_mul]
+      have hsq : 0 < a * b * (x - y) ^ 2 :=
+        mul_pos (mul_pos ha hb) (sq_pos_of_ne_zero (sub_ne_zero.mpr hxy))
+      have hid : -((a * x + b * y) ^ 2) - (a * -(x ^ 2) + b * -(y ^ 2)) =
+          a * b * (x - y) ^ 2 := by
+        have hb' : b = 1 - a := by linarith
+        subst hb'; ring
+      linarith
+    have hT1 : T 1 = 1 := by
+      refine (hT.unital_iff_trace_strictConcave_increasing htr hsc).mpr fun ρ hρ hρ1 ↦ ?_
+      have hconv : ConvexOn ℝ Set.univ (fun x : ℝ ↦ x ^ 2) := by
+        have h := hsc.concaveOn.neg
+        simpa [Pi.neg_def] using h
+      have hle := (hρ.isHermitian.majorizes_iff_trace_convex (hT ρ hρ).isHermitian).mp
+        (hmaj ρ hρ hρ1) (fun x ↦ x ^ 2) hconv
+      rw [← hρ.isHermitian.cfc_eq, ← (hT ρ hρ).isHermitian.cfc_eq]
+      have hneg (M : Matrix (Fin d) (Fin d) ℂ) :
+          (cfc (fun x : ℝ ↦ -(x ^ 2)) M).trace.re = -(cfc (fun x : ℝ ↦ x ^ 2) M).trace.re := by
+        rw [cfc_neg (fun x : ℝ ↦ x ^ 2) M, Matrix.trace_neg, Complex.neg_re]
+      rw [hneg ρ, hneg (T ρ)]
+      linarith
+    exact ⟨htr, hT1⟩
+  tfae_finish

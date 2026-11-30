@@ -376,7 +376,38 @@ stochastic and doubly substochastic matrices.
     linearity implies $T(I)=I$.
     When $d=0$, all matrices are equal and unitality is automatic.
 \end{proof}
-\endinput
+
+\begin{theorem}[Majorization and doubly stochastic positive maps]
+    \label{thm:doubly_stochastic_positive_maps}
+    \lean{IsPositiveMap.tracePreserving_and_unital_tfae}
+    \leanok
+    Let $T\colon M_d(\mathbb C)\to M_d(\mathbb C)$ be a positive linear map.
+    The following are equivalent:
+    \begin{enumerate}
+        \item $T$ is trace preserving and unital;
+        \item $\rho\succ T(\rho)$ for every density matrix
+        $\rho\in M_d(\mathbb C)$;
+        \item $\operatorname{Re}\tr[f(T(\rho))]\le\operatorname{Re}\tr[f(\rho)]$
+        for every density matrix $\rho\in M_d(\mathbb C)$ and every convex
+        function $f\colon\R\to\R$.
+    \end{enumerate}
+    This is \cite[Theorem~8.8]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:concave_trace_positive_map, thm:density_matrix_majorization,
+        thm:entropy_increasing_maps}
+    The equivalence of~(2) and~(3) follows from
+    Theorem~\ref{thm:density_matrix_majorization}.
+    Applying Theorem~\ref{thm:concave_trace_positive_map} to the concave
+    function $-f$ gives $(1)\Rightarrow(3)$.
+    Conversely, assuming~(2), the trace-equality condition in
+    $\rho\succ T(\rho)$ yields $\tr(T(\rho))=\tr(\rho)$ on all density
+    matrices, and therefore on all of $M_d(\mathbb C)$ by scaling, splitting
+    Hermitian matrices into positive and negative parts, and Cartesian
+    decomposition $X=H_1+iH_2$. Applying~(2) to the strictly concave function
+    $h(x)=-x^2$ (via $-h(x)=x^2$) and invoking
+    Theorem~\ref{thm:entropy_increasing_maps} yields $T(I)=I$.
+\end{proof}
 
 \begin{theorem}[Measurements and convex functions]
     \label{thm:measurement_convexity}
