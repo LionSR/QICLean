@@ -48,6 +48,7 @@ No continuity in the interpolation parameter is asserted.
 
 * `TensorPower.ReplicaTransport.TransportData.entropyGain_eq_sum_oldFourierCoherentIntegral`
 * `TensorPower.ReplicaTransport.TransportData.entropyGain_nonneg`
+* `TensorPower.ReplicaTransport.TransportData.intervalIntegrable_entropyGain`
 * `TensorPower.ReplicaTransport.TransportData.choiceEntropySymbol_le_of_logDim_move_le`
 * `TensorPower.ReplicaTransport.TransportData.intervalIntegrable_sum_oldFourierCoherentIntegral`
 
@@ -509,6 +510,20 @@ theorem entropyGain_nonneg (hD : D.IsAdmissible)
       (D.choiceEntropySymbol_nonneg n hD h))
 
 end OldLeaf
+
+/-- **The entropy gain is integrable on `[0, 1]`** (`06-transport.tex` lines 427--429 and
+769--779): it is measurable in `p` and bounded uniformly in `0 < p < 1`. The vector `pre` may
+vanish. -/
+theorem intervalIntegrable_entropyGain {n : V → ℕ} [∀ v, NeZero (n v)] [Fintype H]
+    [∀ h, Fintype (C h)] (D : TransportData V K H C) (hD : D.IsAdmissible) {t : ℝ} (ht : 0 ≤ t)
+    {k : ℕ} (hcomm : D.CrossBandCommute n t k) (pre : Config k (fun v => Fin (n v)) → ℂ) :
+    IntervalIntegrable (D.entropyGain n t k pre) volume 0 1 := by
+  have hsum := D.intervalIntegrable_sum_oldFourierCoherentIntegral n hD ht hcomm pre
+    (fun _ => True) D.histTree.weight (fun h => D.choiceEntropySymbol n h)
+    (fun h => D.continuous_choiceEntropySymbol n h)
+  convert hsum using 1
+  ext p
+  simp only [↓reduceIte, D.entropyGain_eq_sum_oldFourierCoherentIntegral n t k pre p]
 
 /-- The choice-averaged move entropy is at most `2Kℓ` on unit vectors when every move has
 logarithmic dimension at most `ℓ`: each of the `K` bands contributes one probability average

@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Replica.BandMetric.SplitSkewBound
 import QICLean.ManyBody.Replica.BandMetric.IntegratedEntropy
+import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
 import QICLean.Analysis.Real.LogPowerAbsorption
 
 /-!
@@ -141,7 +142,7 @@ theorem transport_explicit :
   have hL : IntervalIntegrable (fun p => (k : ℝ) * a * D.entropyGain n (a / 2) k pre p -
       transportEntropyConst * k * a * K * a ^ (1 / 4 : ℝ) * ℓ ^ transportEntropyExponent -
         β k) volume 0 1 :=
-    (((D.intervalIntegrable_entropyGain hD ht (hcomm k) hne).const_mul _).sub
+    (((D.intervalIntegrable_entropyGain hD ht (hcomm k) pre).const_mul _).sub
       intervalIntegrable_const).sub intervalIntegrable_const
   exact D.integral_le_log_filteredNormSq_sub hD ht (hcomm k) hne hL
     (fun p hp => (hpt k pre hpre hne p hp).2.1) h0 h01 h1
@@ -313,7 +314,7 @@ theorem transport_finite_family_explicit :
         (fun p => (k : ℝ) * a * (D j).entropyGain n (a / 2) k pre p -
           transportEntropyConst * k * a * K * a ^ (1 / 4 : ℝ) *
             ℓ ^ transportEntropyExponent - B k) volume 0 1 :=
-      ((((D j).intervalIntegrable_entropyGain (hD j) ht (hcomm j k) hne).const_mul _).sub
+      ((((D j).intervalIntegrable_entropyGain (hD j) ht (hcomm j k) pre).const_mul _).sub
         intervalIntegrable_const).sub intervalIntegrable_const
     exact (D j).integral_le_log_filteredNormSq_sub (hD j) ht (hcomm j k) hne hL hent
       h0 h01 h1
