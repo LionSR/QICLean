@@ -1748,3 +1748,62 @@ matrix and its one-particle bound are not part of these statements.
     at most one. Each edge square has norm at most $(1+1/128)^2<2$,
     so the triangle inequality yields $2\cdot256+257=769$.
 \end{proof}
+
+\begin{definition}[The tree graph metric]
+    \label{def:hastings_tree_graph_metric}
+    \lean{ManyBody.HardCore.RootedTree.siteGraph,
+        ManyBody.HardCore.RootedTree.graphMetric}
+    \leanok
+    \uses{def:hastings_tree_local_interaction}
+    Join each vertex to its children by undirected edges. The distance is
+    the minimum length of a walk in this graph.
+    \cite[Sections~4 and~6]{gap:hastings05_tree_basis_counterexample}.
+\end{definition}
+
+\begin{theorem}[The tree and its radius-one balls]
+    \label{thm:hastings_tree_metric_balls}
+    \lean{ManyBody.HardCore.RootedTree.siteGraph_adj_parent_child,
+        ManyBody.HardCore.RootedTree.siteGraph_connected,
+        ManyBody.HardCore.RootedTree.siteGraph_isTree,
+        ManyBody.HardCore.RootedTree.mem_metricRangeBall_one_iff,
+        ManyBody.HardCore.RootedTree.localSupport_subset_metricRangeBall_one,
+        ManyBody.HardCore.RootedTree.card_metricRangeBall_one_le}
+    \leanok
+    \uses{def:hastings_tree_graph_metric}
+    The graph is a tree. Its closed radius-one ball at each vertex contains
+    that vertex, its children, and its parent if it has one. There are at most
+    $258$ sites in any such ball for branching number $256$.
+\end{theorem}
+\begin{proof}\leanok
+    Every vertex can be reached from the root by successively adding letters
+    to the empty word. The undirected edges correspond to nonroot vertices:
+    the orientation is recovered from the depths, and the deeper endpoint
+    determines the edge. Thus there is one fewer edge than vertices, and
+    connectedness implies that the graph is a tree. An integer distance
+    at most one is zero or one; these cases give the centre and its graph
+    neighbours. The centre has at most $256$ children and at most one parent.
+\end{proof}
+
+\begin{definition}[The interaction on metric balls]
+    \label{def:hastings_tree_metric_interaction}
+    \lean{ManyBody.HardCore.RootedTree.hastingsMetricInteraction}
+    \leanok
+    \uses{def:hastings_tree_local_interaction, thm:hastings_tree_metric_balls}
+    Use the local terms $h_v$ with the closed graph-metric balls of radius
+    $R=1$ as supports. Each ball contains the support of its term.
+\end{definition}
+
+\begin{theorem}[Exact Hastings truncation at radius one]
+    \label{thm:hastings_tree_truncated_filter_exact}
+    \lean{ManyBody.HardCore.RootedTree.hastings_truncated_filter_eq}
+    \leanok
+    \uses{def:hastings_tree_metric_interaction}
+    At $\ell=R=1$, the normalized Gaussian filter under the retained
+    Hamiltonian fixes $h_v$. In Hastings' notation, $M_v=h_v$.
+    \cite[Section~6]{gap:hastings05_tree_basis_counterexample}.
+\end{theorem}
+\begin{proof}\leanok
+    The retained Hamiltonian is the sum of $h_w$ over
+    $d(v,w)\le\ell-R=0$, hence it is just $h_v$. Filtering $h_v$
+    under itself fixes it.
+\end{proof}
