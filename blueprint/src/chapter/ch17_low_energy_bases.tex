@@ -1229,14 +1229,14 @@ matrix and its one-particle bound are not part of these statements.
     configurations with occupation number one. The amplitude of $Jx$
     at $\sigma_v$ is $x_v$, and it vanishes on every other configuration.
     Thus $J$ is injective and $\|Jx\|_2=\|x\|_2$. A vector $y$ satisfies
-    $\widehat N y=y$ precisely when it is $Jx$ for some $x$.
+    $N y=y$ precisely when it is $Jx$ for some $x$.
 \end{theorem}
 \begin{proof}\leanok
     A sum of bits equals one if and only if one site is occupied. The
     coefficient of $Jx$ at that configuration is $x_v$, so summing
     the squares over configurations gives the site sum.
-    Since $\widehat N$ is diagonal in the occupation basis,
-    $\widehat N y=y$ implies $y_\sigma=0$ unless $\sigma=\sigma_v$.
+    Since $N$ is diagonal in the occupation basis,
+    $N y=y$ implies $y_\sigma=0$ unless $\sigma=\sigma_v$.
     Then take $x_v=y_{\sigma_v}$; the converse follows from the same
     diagonal action.
 \end{proof}
@@ -1249,14 +1249,15 @@ matrix and its one-particle bound are not part of these statements.
     \leanok
     \uses{def:hardcore_one_particle_embedding, def:hardcore_number}
     Let $|\mathrm{vac}\rangle$ denote the empty occupation vector. Then
-    $s_u|\sigma_v\rangle=\delta_{uv}|\mathrm{vac}\rangle$,
-    $s_u^\dagger|\mathrm{vac}\rangle=|\sigma_u\rangle$,
-    and $s_uJx=x_u|\mathrm{vac}\rangle$.
+    $a_u|\sigma_v\rangle=\delta_{uv}|\mathrm{vac}\rangle$,
+    $a_u^\dagger|\mathrm{vac}\rangle=|\sigma_u\rangle$,
+    and $a_uJx=x_u|\mathrm{vac}\rangle$.
 \end{theorem}
 \begin{proof}\leanok
     The matrix at site $u$ lowers the occupied bit and leaves every other
-    site unchanged. Its adjoint raises the empty bit. Summing the first
-    identity with coefficients $x_v$ gives the last one.
+    site unchanged. Its adjoint raises the empty bit. Thus
+    $a_uJx=\sum_v x_v\,a_u|\sigma_v\rangle
+        =\sum_v x_v\delta_{uv}|\mathrm{vac}\rangle=x_u|\mathrm{vac}\rangle$.
 \end{proof}
 
 \begin{theorem}[Quadratic lifting on the one-particle sector]
@@ -1264,13 +1265,13 @@ matrix and its one-particle bound are not part of these statements.
     \lean{ManyBody.HardCore.quadraticLift_mulVec_oneParticleEmbedding,
         ManyBody.HardCore.toEuclideanLin_quadraticLift_oneParticleIsometry}
     \leanok
-    \uses{def:hardcore_one_particle_embedding, def:hardcore_quadratic_lift}
-    For the site lowerings $s$ and any coefficient matrix $A$, the
-    hard-core quadratic lift satisfies $\Lambda_s(A)Jx=J(Ax)$.
+    \uses{def:hardcore_one_particle_embedding, def:hardcore_number, def:hardcore_quadratic_lift}
+    For the physical qubit lowerings $(a_v)$ and any coefficient matrix $A$, the
+    hard-core quadratic lift satisfies $\Lambda_a(A)Jx=J(Ax)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hardcore_one_particle_ladder}
-    The ladder identities give $s_u^\dagger s_vJx=x_v|\sigma_u\rangle$.
-    Thus the coefficient at $|\sigma_u\rangle$ in $\Lambda_s(A)Jx$
+    The ladder identities give $a_u^\dagger a_vJx=x_v|\sigma_u\rangle$.
+    Thus the coefficient at $|\sigma_u\rangle$ in $\Lambda_a(A)Jx$
     is $\sum_v A_{uv}x_v=(Ax)_u$, and all other coefficients vanish.
 \end{proof}
