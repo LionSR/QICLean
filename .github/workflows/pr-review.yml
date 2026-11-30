@@ -3,7 +3,8 @@ name: PR Review
 # Model-backed pull-request review, chained after CI instead of racing it.
 # Ported from TNLean's pr-review.yml (LionSR/TNLean). Reviewing on PR CI
 # completion spends review effort on code that at least compiles; the
-# code-review and prose-review jobs share the run. The gate also skips
+# code-review and prose-review jobs share the run and delegate setup and
+# provider wiring to _claude-agent-job.yml. The gate also skips
 # `[claude|codex]-(auto|review)-fix` commits, so the behaviour stays correct
 # if an auto-fix loop is ported later.
 #
@@ -63,142 +64,65 @@ jobs:
       matrix:
         provider: ${{ fromJson(vars.CLAUDE_CODE_REVIEW_PROVIDERS || format('["{0}"]', vars.CLAUDE_CODE_PROVIDER || 'anthropic')) }}
     if: "!cancelled() && needs.gate.result == 'success' && needs.gate.outputs.skip != 'true'"
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
       actions: read
       issues: write
       id-token: write
-
-    env:
-      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-      ANTHROPIC_BASE_URL: ${{ vars.ANTHROPIC_BASE_URL }}
-      CLAUDE_OPUS_MODEL: ${{ vars.CLAUDE_OPUS_MODEL }}
-      CLAUDE_SONNET_MODEL: ${{ vars.CLAUDE_SONNET_MODEL }}
-      DEEPSEEK_BASE_URL: https://api.deepseek.com/anthropic
-      CLAUDE_ALLOWED_TOOLS: >
+    uses: ./.github/workflows/_claude-agent-job.yml
+    with:
+      provider: ${{ matrix.provider }}
+      check-provider-token: true
+      checkout-ref: ${{ needs.gate.outputs.head_sha }}
+      trusted-ref: ${{ github.event.repository.default_branch }}
+      setup-lean: true
+      model-tier: sonnet
+      claude-sonnet-model: claude-sonnet-5
+      allowed-tools-env: >
         Read,Glob,Grep,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*),Bash(gh api graphql:*),Bash(lake build),Bash(lake exe cache get),Bash(lake update),Bash(lake env),Bash(lean *),Bash(elan *),Bash(grep *),mcp__github__*
-
-    steps:
-      - name: Check review provider token
-        id: provider-token
-        env:
-          REVIEW_PROVIDER: ${{ matrix.provider }}
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-        run: |
-          set -euo pipefail
-          case "$REVIEW_PROVIDER" in
-            anthropic) provider_token="$CLAUDE_CODE_OAUTH_TOKEN" ;;
-            deepseek) provider_token="$DEEPSEEK_API_KEY" ;;
-            *)
-              echo "::error::Unsupported review provider: $REVIEW_PROVIDER"
-              exit 1
-              ;;
-          esac
-          if [ -n "$provider_token" ]; then
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "reason=$REVIEW_PROVIDER token is not configured" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Checkout repository under review
-        if: steps.provider-token.outputs.skip != 'true'
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.gate.outputs.head_sha }}
-          fetch-depth: 1
-
-      - name: Checkout trusted automation
-        if: steps.provider-token.outputs.skip != 'true'
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          path: .trusted-actions
-          fetch-depth: 1
-
-      - name: Set up Lean toolchain and cache
-        if: steps.provider-token.outputs.skip != 'true'
-        uses: texra-ai/lean-env-action@v1
-        with:
-          use-github-cache: false
-
-      - name: Run Claude Code Review
-        if: steps.provider-token.outputs.skip != 'true'
-        id: claude-review
-        uses: LionSR/agent-ci-actions@v1
-        with:
-          provider: ${{ matrix.provider }}
-          model-tier: sonnet
-          claude-sonnet-model: claude-sonnet-5
-          allowed-bots: 'claude,chatgpt-codex-connector,cursor[bot],cursor,copilot-pull-request-reviewer'
-          plugin_marketplaces: |
-            https://github.com/anthropics/claude-code.git
-            https://github.com/leanprover/skills.git
-            https://github.com/texra-ai/texra-lean-skills.git
-          plugins: |
-            code-review@claude-code-plugins
-            lean@leanprover
-            texra-lean-skills@texra-lean-skills
-          claude-prompt-file: .trusted-actions/.github/prompts/claude-code-review-prompt.md
-          claude-prompt-context: |
-            PR number: ${{ needs.gate.outputs.pr_number }}
-            Repository: ${{ github.repository }}
-            Repository owner: ${{ github.repository_owner }}
-            Repository name: ${{ github.event.repository.name }}
-            Review this Lean 4 pull request: ${{ github.repository }}/pull/${{ needs.gate.outputs.pr_number }}
-            Review provider: ${{ matrix.provider }}
-            Trigger event: PR CI completed (${{ github.event.workflow_run.conclusion }})
-          system-prompt-file: .trusted-actions/.github/prompts/claude-code-review-system-prompt.md
+      plugin-marketplaces: |
+        https://github.com/anthropics/claude-code.git
+        https://github.com/leanprover/skills.git
+        https://github.com/texra-ai/texra-lean-skills.git
+      plugins: |
+        code-review@claude-code-plugins
+        lean@leanprover
+        texra-lean-skills@texra-lean-skills
+      system-prompt-file: .trusted-actions/.github/prompts/claude-code-review-system-prompt.md
+      claude-prompt-file: .trusted-actions/.github/prompts/claude-code-review-prompt.md
+      claude-prompt-context: |
+        PR number: ${{ needs.gate.outputs.pr_number }}
+        Repository: ${{ github.repository }}
+        Repository owner: ${{ github.repository_owner }}
+        Repository name: ${{ github.event.repository.name }}
+        Review this Lean 4 pull request: ${{ github.repository }}/pull/${{ needs.gate.outputs.pr_number }}
+        Review provider: ${{ matrix.provider }}
+        Trigger event: PR CI completed (${{ github.event.workflow_run.conclusion }})
+    secrets: inherit
 
   prose-review:
     needs: gate
     if: "!cancelled() && needs.gate.result == 'success' && needs.gate.outputs.skip != 'true'"
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
       actions: read
       issues: write
       id-token: write
-    env:
-      CLAUDE_CODE_PROVIDER: ${{ vars.CLAUDE_CODE_PROVIDER || 'anthropic' }}
-      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-      ANTHROPIC_BASE_URL: ${{ vars.ANTHROPIC_BASE_URL }}
-      CLAUDE_OPUS_MODEL: ${{ vars.CLAUDE_OPUS_MODEL }}
-      CLAUDE_SONNET_MODEL: ${{ vars.CLAUDE_SONNET_MODEL }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.gate.outputs.head_sha }}
-          fetch-depth: 1
-
-      - name: Checkout trusted automation
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          path: .trusted-actions
-          fetch-depth: 1
-
-      - name: Run Blueprint Sync & Prose Review
-        id: blueprint-prose-review
-        uses: LionSR/agent-ci-actions@v1
-        with:
-          provider: ${{ env.CLAUDE_CODE_PROVIDER }}
-          model-tier: sonnet
-          system-prompt-file: .trusted-actions/.github/prompts/blueprint-prose-review-system-prompt.md
-          allowed_tools_preset: blueprint-prose-review
-          allowed_tools_preset_map_file: .trusted-actions/.github/allowed-tools.json
-          allowed-bots: 'claude,chatgpt-codex-connector,cursor[bot],cursor,copilot-pull-request-reviewer'
-          claude-prompt-file: .trusted-actions/.github/prompts/blueprint-prose-review-prompt.md
-          claude-prompt-context: |
-            PR number: ${{ needs.gate.outputs.pr_number }}
-            Repository: ${{ github.repository }}
-            Repository owner: ${{ github.repository_owner }}
-            Repository name: ${{ github.event.repository.name }}
-            Event: PR CI completed (${{ github.event.workflow_run.conclusion }})
+    uses: ./.github/workflows/_claude-agent-job.yml
+    with:
+      checkout-ref: ${{ needs.gate.outputs.head_sha }}
+      trusted-ref: ${{ github.event.repository.default_branch }}
+      model-tier: sonnet
+      allowed-tools-preset: blueprint-prose-review
+      allowed-tools-preset-map-file: .trusted-actions/.github/allowed-tools.json
+      system-prompt-file: .trusted-actions/.github/prompts/blueprint-prose-review-system-prompt.md
+      claude-prompt-file: .trusted-actions/.github/prompts/blueprint-prose-review-prompt.md
+      claude-prompt-context: |
+        PR number: ${{ needs.gate.outputs.pr_number }}
+        Repository: ${{ github.repository }}
+        Repository owner: ${{ github.repository_owner }}
+        Repository name: ${{ github.event.repository.name }}
+        Event: PR CI completed (${{ github.event.workflow_run.conclusion }})
+    secrets: inherit
