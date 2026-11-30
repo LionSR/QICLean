@@ -1202,3 +1202,75 @@ matrix and its one-particle bound are not part of these statements.
     $\tfrac{49}{64}\cdot\tfrac{15}{64}\,m\lVert\varphi\rVert^2\ge
         \tfrac{735}{2048}\lVert\varphi\rVert^2$ for $m\ge2$.
 \end{proof}
+
+\begin{definition}[The one-particle occupation embedding]
+    \label{def:hardcore_one_particle_embedding}
+    \lean{ManyBody.HardCore.oneParticleConfig, ManyBody.HardCore.oneParticleBasis,
+        ManyBody.HardCore.oneParticleEmbedding, ManyBody.HardCore.oneParticleIsometry}
+    \leanok
+    On a finite site set, write $\sigma_v$ for the occupation configuration
+    with a $1$ just at site $v$. The coordinate embedding is
+    $Jx=\sum_v x_v|\sigma_v\rangle$.
+\end{definition}
+
+\begin{theorem}[Coordinates and range of the one-particle embedding]
+    \label{thm:hardcore_one_particle_coordinates}
+    \lean{ManyBody.HardCore.oneParticleConfig_injective,
+        ManyBody.HardCore.oneParticleEmbedding_apply_oneParticleConfig,
+        ManyBody.HardCore.oneParticleEmbedding_injective,
+        ManyBody.HardCore.occupation_eq_one_iff,
+        ManyBody.HardCore.oneParticleEmbedding_apply_eq_zero_of_occupation_ne_one,
+        ManyBody.HardCore.norm_toLp_oneParticleEmbedding,
+        ManyBody.HardCore.numberOperator_mulVec_eq_self_iff,
+        ManyBody.HardCore.isParticleSector_one_iff}
+    \leanok
+    \uses{def:hardcore_one_particle_embedding, def:hardcore_number}
+    The configurations $\sigma_v$ are distinct and are exactly the
+    configurations with occupation number one. The amplitude of $Jx$
+    at $\sigma_v$ is $x_v$, and it vanishes on every other configuration.
+    Thus $J$ is injective and $\|Jx\|_2=\|x\|_2$. A vector $y$ satisfies
+    $\widehat N y=y$ precisely when it is $Jx$ for some $x$.
+\end{theorem}
+\begin{proof}\leanok
+    A sum of bits equals one if and only if one site is occupied. The
+    coefficient of $Jx$ at that configuration is $x_v$, so summing
+    the squares over configurations gives the site sum.
+    Since $\widehat N$ is diagonal in the occupation basis,
+    $\widehat N y=y$ implies $y_\sigma=0$ unless $\sigma=\sigma_v$.
+    Then take $x_v=y_{\sigma_v}$; the converse follows from the same
+    diagonal action.
+\end{proof}
+
+\begin{theorem}[Site lowering and raising on the one-particle coordinates]
+    \label{thm:hardcore_one_particle_ladder}
+    \lean{ManyBody.HardCore.lowering_mulVec_oneParticleBasis,
+        ManyBody.HardCore.lowering_adjoint_mulVec_vacuum,
+        ManyBody.HardCore.lowering_mulVec_oneParticleEmbedding}
+    \leanok
+    \uses{def:hardcore_one_particle_embedding, def:hardcore_number}
+    Let $|\mathrm{vac}\rangle$ denote the empty occupation vector. Then
+    $s_u|\sigma_v\rangle=\delta_{uv}|\mathrm{vac}\rangle$,
+    $s_u^\dagger|\mathrm{vac}\rangle=|\sigma_u\rangle$,
+    and $s_uJx=x_u|\mathrm{vac}\rangle$.
+\end{theorem}
+\begin{proof}\leanok
+    The matrix at site $u$ lowers the occupied bit and leaves every other
+    site unchanged. Its adjoint raises the empty bit. Summing the first
+    identity with coefficients $x_v$ gives the last one.
+\end{proof}
+
+\begin{theorem}[Quadratic lifting on the one-particle sector]
+    \label{thm:hardcore_one_particle_lift}
+    \lean{ManyBody.HardCore.quadraticLift_mulVec_oneParticleEmbedding,
+        ManyBody.HardCore.toEuclideanLin_quadraticLift_oneParticleIsometry}
+    \leanok
+    \uses{def:hardcore_one_particle_embedding, def:hardcore_quadratic_lift}
+    For the site lowerings $s$ and any coefficient matrix $A$, the
+    hard-core quadratic lift satisfies $\Lambda_s(A)Jx=J(Ax)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:hardcore_one_particle_ladder}
+    The ladder identities give $s_u^\dagger s_vJx=x_v|\sigma_u\rangle$.
+    Thus the coefficient at $|\sigma_u\rangle$ in $\Lambda_s(A)Jx$
+    is $\sum_v A_{uv}x_v=(Ax)_u$, and all other coefficients vanish.
+\end{proof}
