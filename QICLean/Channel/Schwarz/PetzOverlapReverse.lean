@@ -37,8 +37,9 @@ the negative-exponent quantity in Wolf's footnote (lines 473–475) is assigned
 which Equation (8.55) fails (e.g. `A = 1`, `B = 0`, `s = 1`).
 
 **Scope restriction (finite support domain):** The reverse data-processing
-inequality (`Matrix.petzOverlap_map_le_of_ker_le`,
-`Matrix.petzOverlap_data_processing_nonpos`) and Equation (8.55)
+inequalities (`Matrix.petzOverlap_map_le_of_ker_le`,
+`Matrix.petzOverlap_data_processing_nonpos`,
+`Matrix.re_trace_rpow_one_add_mul_rpow_neg_map_le`) and Equation (8.55)
 (`Matrix.re_trace_posPart_le_rpow_mul_rpow_neg`) assume `ker ρ ⊆ ker σ`
 (respectively `ker B ⊆ ker A`), the exact domain where the source quantities
 are finite. See `docs/paper-gaps/wolf_ch8_petz_reverse_and_stein_domain.tex`.
@@ -132,23 +133,6 @@ private lemma dotProduct_mulVec_partialTraceRight {S C : Type} [Fintype S] [Fint
   refine Finset.sum_congr rfl fun s _ ↦ ?_
   rw [Finset.sum_comm]
 
-private lemma partialTraceRight_posDef_of_nonempty {S C : Type} [Finite S] [Fintype C]
-    [Nonempty C] {A : Matrix (S × C) (S × C) ℂ} (hA : A.PosDef) :
-    (partialTraceRight A).PosDef := by
-  classical
-  have := Fintype.ofFinite S
-  refine posDef_iff_dotProduct_mulVec.mpr ⟨partialTraceRight_isHermitian hA.isHermitian,
-    fun w hw ↦ ?_⟩
-  rw [dotProduct_mulVec_partialTraceRight]
-  obtain ⟨c₀⟩ := ‹Nonempty C›
-  refine Finset.sum_pos' (fun c _ ↦ hA.posSemidef.dotProduct_mulVec_nonneg _)
-    ⟨c₀, Finset.mem_univ c₀, (posDef_iff_dotProduct_mulVec.mp hA).2 ?_⟩
-  intro hzero
-  apply hw
-  funext s
-  have h := congrFun hzero (s, c₀)
-  simpa [liftRightVec] using h
-
 private lemma partialTraceRight_ker_le {S C : Type} [Fintype S] [Fintype C]
     {ρ σ : Matrix (S × C) (S × C) ℂ} (hρ : ρ.PosSemidef)
     (hsupp : ∀ v : S × C → ℂ, ρ *ᵥ v = 0 → σ *ᵥ v = 0)
@@ -230,15 +214,6 @@ private lemma convexOn_petzOverlap_nonpos {α : ℝ} (hα : α ∈ Set.Icc (-1 :
     simpa only [hb', Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd, smul_eq_mul] using
       petzOverlap_convex_nonpos hα hp.1 hq.1 hp.2 hq.2 ht
 
-private lemma posDef_conj_unitary_local {k : Type} [Fintype k] [DecidableEq k]
-    {A : Matrix k k ℂ} (hA : A.PosDef) (U : unitaryGroup k ℂ) :
-    ((U : Matrix k k ℂ) * A * (U : Matrix k k ℂ)ᴴ).PosDef := by
-  have hUr : (U : Matrix k k ℂ) * (U : Matrix k k ℂ)ᴴ = 1 := by
-    simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem U.property
-  refine hA.mul_mul_conjTranspose_same fun v w hvw ↦ ?_
-  have h := congrArg (· ᵥ* (U : Matrix k k ℂ)ᴴ) hvw
-  simpa only [Matrix.vecMul_vecMul, hUr, Matrix.vecMul_one] using h
-
 private lemma petzOverlap_partialTraceRight_le_posDef [Nonempty n]
     {α : ℝ} (hα : α ∈ Set.Icc (-1 : ℝ) 0) {ρ σ : Matrix (m × n) (m × n) ℂ}
     (hρ : ρ.PosDef) (hσ : σ.PosSemidef) :
@@ -261,7 +236,8 @@ private lemma petzOverlap_partialTraceRight_le_posDef [Nonempty n]
   have hmem : ∀ p ∈ (Finset.univ : Finset (ZMod d × ZMod d)),
       P p ∈ {q : Matrix (m × n) (m × n) ℂ × Matrix (m × n) (m × n) ℂ |
         q.1.PosDef ∧ q.2.PosSemidef} := fun p _ ↦
-    ⟨posDef_conj_unitary_local hρ (U p),
+    ⟨hρ.mul_mul_conjTranspose_same
+        (Matrix.vecMul_injective_iff_isUnit.mpr ⟨Unitary.toUnits (U p), rfl⟩),
       hσ.mul_mul_conjTranspose_same (U p : Matrix (m × n) (m × n) ℂ)⟩
   have hJ := (convexOn_petzOverlap_nonpos (m := m × n) hα).map_sum_le
     (fun _ _ ↦ by positivity) hw hmem
@@ -286,7 +262,7 @@ private lemma petzOverlap_partialTraceRight_le_posDef [Nonempty n]
   have hσ_marg : (partialTraceRight σ).PosSemidef :=
     partialTraceRightLM_isKrausCPTP.map_posSemidef hσ
   rw [havg1, havg2,
-    petzOverlap_tensor_posDef α (partialTraceRight_posDef_of_nonempty hρ).posSemidef
+    petzOverlap_tensor_posDef α hρ.partialTraceRight.posSemidef
     hσ_marg hτ_pd hτ_tr] at hJ'
   have hrhs : ∀ p, petzOverlap α (P p).1 (P p).2 = petzOverlap α ρ σ := fun p ↦
     petzOverlap_conj_unitary α hρ.posSemidef hσ (U p)
@@ -362,17 +338,6 @@ private lemma re_trace_rpow_add_smul_one_eq_sum {ρ σ : Matrix m m ℂ}
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
 
-private lemma tendsto_sum_local {ι α : Type*} {l : Filter α} (s : Finset ι)
-    {f : ι → α → ℝ} {a : ι → ℝ} (h : ∀ i ∈ s, Tendsto (f i) l (𝓝 (a i))) :
-    Tendsto (fun x ↦ ∑ i ∈ s, f i x) l (𝓝 (∑ i ∈ s, a i)) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using tendsto_const_nhds
-  | @insert k s hks ih =>
-    simp_rw [Finset.sum_insert hks]
-    exact (h k (Finset.mem_insert_self k s)).add
-      (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi))
-
 /-- Regularizing the inverted positive semidefinite argument by `ρ + ε • 1`
 converges to `petzOverlap α ρ σ` as `ε → 0⁺` whenever `ker ρ ⊆ ker σ` and
 `α ∈ [-1, 0]`. -/
@@ -398,7 +363,7 @@ theorem tendsto_petzOverlap_add_smul_one {α : ℝ} (hα : α ∈ Set.Icc (-1 : 
     filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
     exact re_trace_rpow_add_smul_one_eq_sum (σ := σ) hρ α ε hε.le
   refine Filter.Tendsto.congr' (hcongr.mono fun _ h ↦ h.symm) ?_
-  refine tendsto_sum_local Finset.univ fun j _ ↦ ?_
+  refine tendsto_finsetSum Finset.univ fun j _ ↦ ?_
   rcases (hρ.eigenvalues_nonneg j).eq_or_lt with hj0 | hjpos
   · have hcj : c j = 0 := by
       have hρv : ρ *ᵥ (⇑(hρ.isHermitian.eigenvectorBasis j)) = 0 := by
@@ -580,12 +545,19 @@ theorem petzOverlap_data_processing_nonpos {α : ℝ} (hα : α ∈ Set.Icc (-1 
 /-- Swapped-exponent form of Wolf Equation (8.35) reverse data processing: for
 `s ∈ [0, 1]` and positive semidefinite `A, B` with `ker B ⊆ ker A`,
 `Re tr[T(A)^(1 + s) T(B)^(-s)] ≤ Re tr[A^(1 + s) B^(-s)]`. -/
-theorem re_trace_rpow_one_add_mul_rpow_neg_map_le [Nonempty m]
+theorem re_trace_rpow_one_add_mul_rpow_neg_map_le
     {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1)
     {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsKrausCPTP T)
     {A B : Matrix m m ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
     (hsupp : ∀ v : m → ℂ, B *ᵥ v = 0 → A *ᵥ v = 0) :
     (T A ^ (1 + s) * T B ^ (-s)).trace.re ≤ (A ^ (1 + s) * B ^ (-s)).trace.re := by
+  by_cases hm : IsEmpty m
+  · have hA0 : A = 0 := by ext i; exact hm.elim i
+    have hs1 : (1 : ℝ) + s ≠ 0 := by linarith [hs.1]
+    have h0 : (0 : Matrix n n ℂ) ^ (1 + s) = 0 := CFC.zero_rpow hs1
+    rw [hA0, map_zero, h0, Matrix.zero_mul, trace_zero, Complex.zero_re]
+    simp [Matrix.trace, Finset.univ_eq_empty]
+  have : Nonempty m := not_isEmpty_iff.mp hm
   have h := petzOverlap_map_le_of_ker_le (α := -s) ⟨by linarith [hs.2], by linarith [hs.1]⟩
     hT hB hA hsupp
   unfold petzOverlap at h

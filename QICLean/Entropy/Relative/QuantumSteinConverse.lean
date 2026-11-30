@@ -28,6 +28,20 @@ Equation (8.55) (`re_trace_posPart_le_rpow_mul_rpow_neg`) to `A = ρ^{⊗n}` and
 `s > 0` yields the asymptotic lower bound on `β_n(ε)`
 (`exists_quantumSteinError_ge_exp`).
 
+## Scope and support conventions
+
+**Scope restriction (finite support domain):** `quantumRelativeEntropy` uses
+the totalized logarithm `log 0 = 0`, which equals the Umegaki relative entropy
+`S(ρ | σ)` precisely when `ker σ ⊆ ker ρ`. The cumulant-derivative and converse
+theorems in this module (`Matrix.petzOverlap_one_add_pos_of_ker_le`,
+`Matrix.hasDerivAt_log_petzOverlap_one_add`, `Matrix.quantumSteinError_ge_exp_sub`,
+and `Matrix.exists_quantumSteinError_ge_exp`) restrict to `ker σ ⊆ ker ρ`, the
+exact domain where the source relative entropy is finite; `Matrix.quantumSteinError`
+and its basic bounds (`Matrix.quantumSteinError_nonneg`,
+`Matrix.quantumSteinError_le_one`, `Matrix.quantumSteinError_le_of_effect`) carry
+no support restriction. See
+`docs/paper-gaps/wolf_ch8_petz_reverse_and_stein_domain.tex`.
+
 ## Main definitions
 
 * `Matrix.quantumSteinError` — minimum type-II error `β_n(ε)` (Wolf Eq. 8.45).

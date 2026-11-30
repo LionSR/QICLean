@@ -776,10 +776,9 @@ by one measurement, and bounds the trace distance below by the overlap.
 
 \begin{definition}[Spectral pinching channel]
     \label{def:spectral_pinch}
-    \lean{Matrix.distinctEigenvalues,
-        Matrix.spectralProj,
-        Matrix.spectralPinch}
+    \lean{Matrix.spectralPinch}
     \leanok
+    \uses{lem:orthogonal_resolution}
     For a Hermitian matrix $A\in\MN d$, let $\operatorname{spec}(A)$ be its
     finite set of distinct real eigenvalues, let
     $P_\mu=\mathbf{1}_{\{\mu\}}(A)$ be the orthogonal projection onto the
@@ -800,7 +799,7 @@ by one measurement, and bounds the trace distance below by the overlap.
         Matrix.spectralPinch_trace_fixed,
         Matrix.spectralPinch_fixed_of_commute,
         Matrix.spectralPinch_pinching_le,
-        Matrix.card_distinctEigenvalues_piKronecker_le}
+        Matrix.card_eigenvalueSet_piKronecker_le}
     \leanok
     \uses{def:spectral_pinch, thm:projective_povm_pinching}
     Let $A\in\MN d$ be Hermitian and $X,Y\in\MN d$.

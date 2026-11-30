@@ -24,6 +24,18 @@ assumptions:
   `Matrix.quantumRelativeEntropy_piKronecker_of_ker_le`), together with kernel
   inclusion transport (`Matrix.ker_kronecker_le`, `Matrix.ker_piKronecker_le`).
 
+## Scope and support conventions
+
+**Scope restriction (finite support domain):** `quantumRelativeEntropy` uses
+the totalized logarithm `log 0 = 0`, which equals the Umegaki relative entropy
+`S(ρ | σ)` precisely when `ker σ ⊆ ker ρ`. The relative-entropy inequalities
+and identities in this module (`Matrix.quantumRelativeEntropy_map_le_of_ker_le`,
+`Matrix.quantumRelativeEntropy_kronecker_of_ker_le`, and
+`Matrix.quantumRelativeEntropy_piKronecker_of_ker_le`) assume `ker σ ⊆ ker ρ`
+(with no invertibility assumption on `ρ` or `σ`), the exact domain where the
+source quantities are finite. See
+`docs/paper-gaps/wolf_ch8_petz_reverse_and_stein_domain.tex`.
+
 ## Main results
 
 * `Matrix.quantumRelativeEntropy_map_le_of_ker_le` — CPTP data processing for

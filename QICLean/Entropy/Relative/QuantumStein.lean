@@ -36,6 +36,20 @@ Section 8.5, Theorem "Quantum Stein Lemma", Equation (8.50),
    vanishing type-I error (`exists_quantumSteinError_eq_zero_of_not_ker_le`),
    so the extended-real rate converges to `⊤ = extendedRelativeEntropy ρ σ`.
 
+## Scope and support conventions
+
+**Scope restriction (finite support domain):** The real-valued achievability
+and convergence theorems in this module
+(`Matrix.exists_quantumSteinError_le_exp` and
+`Matrix.tendsto_neg_inv_mul_log_quantumSteinError`) restrict to `ker σ ⊆ ker ρ`,
+the exact domain where the Umegaki relative entropy is finite and agrees with
+the totalized functional calculus `quantumRelativeEntropy`. The remaining
+declarations (`Matrix.quantumSteinErrorRate`,
+`Matrix.exists_quantumSteinError_eq_zero_of_not_ker_le`, and the full
+extended-real Quantum Stein Lemma `Matrix.tendsto_quantumSteinErrorRate`) are
+unconditional for arbitrary density matrices. See
+`docs/paper-gaps/wolf_ch8_petz_reverse_and_stein_domain.tex`.
+
 ## Main definitions
 
 * `Matrix.quantumSteinErrorRate` — extended-real per-copy error exponent in `EReal`.
@@ -193,9 +207,8 @@ theorem exists_quantumSteinError_le_exp {ρ σ : Matrix m m ℂ}
       ← Matrix.mul_assoc (single x x 1), (diagonal_single_commute _ x).eq,
       Matrix.mul_assoc (diagonal _), ← Matrix.mul_assoc Uᴴ U, hUl, Matrix.one_mul]
   have hE_pinch : ∀ x : α, spectralPinch hσm.isHermitian (E x) = E x := fun x ↦
-    spectralPinch_fixed_of_commute hσm.isHermitian (E x) fun μ _ ↦ by
-      unfold spectralProj
-      exact ((hE_comm_σm x).symm.cfc_real _).symm
+    spectralPinch_fixed_of_commute hσm.isHermitian (E x) fun μ _ ↦
+      (hσm.isHermitian.commute_spectralProj (hE_comm_σm x).symm μ).symm
   have htr_ρm_E : ∀ x : α, (ρm * E x).trace = (p x : ℂ) := fun x ↦ by
     rw [spectralPinch_trace_fixed hσm.isHermitian ρm (E x) (hE_pinch x)]
     change (ρT * E x).trace = (p x : ℂ)
