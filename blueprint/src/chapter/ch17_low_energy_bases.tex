@@ -173,6 +173,49 @@ and the basis bounds below are the corrected statements under
     and use $\langle y,DD^*y\rangle=\|D^*y\|_2^2$.
 \end{proof}
 
+\begin{definition}[Vertex Gram matrix and its normalized mode]
+    \label{def:hastings_vertex_gram}
+    \lean{ManyBody.HardCore.RootedTree.hastingsVertexGram,
+        ManyBody.HardCore.RootedTree.hastingsComplexMode}
+    \leanok
+    \uses{def:hastings_tree_incidence, def:hastings_tree_unit_mode}
+    Set $A=D^*D$ for the tree with $b=256$ and $a=1/128$.
+    Regard the real unit mode $\psi$ as a complex vertex vector.
+\end{definition}
+
+\begin{theorem}[The kernel and gap of the vertex Gram matrix]
+    \label{thm:hastings_tree_vertex_gap}
+    \lean{ManyBody.HardCore.RootedTree.hastings_vertexGram_eigenvalue_ge,
+        ManyBody.HardCore.RootedTree.hastingsVertexGram_posSemidef,
+        ManyBody.HardCore.RootedTree.hastingsVertexGram_gap_on_support,
+        ManyBody.HardCore.RootedTree.hastingsComplexMode_self_dotProduct,
+        ManyBody.HardCore.RootedTree.hastingsVertexGram_mulVec_eq_zero_iff,
+        ManyBody.HardCore.RootedTree.hastingsVertexGram_support_compl,
+        ManyBody.HardCore.RootedTree.hastingsVertexGram_gap}
+    \leanok
+    \uses{def:hastings_vertex_gram}
+    The matrix $A$ is positive semidefinite, $\langle\psi,\psi\rangle=1$,
+    and $\ker A=\mathbb C\psi$. Every nonzero eigenvalue is at least $49/64$.
+    If $P$ is the support projection of $A$, then $A\ge(49/64)P$ and
+    $I-P=|\psi\rangle\langle\psi|$. In particular
+    \begin{align*}
+        D^*D\ge\frac{49}{64}\bigl(I-|\psi\rangle\langle\psi|\bigr).
+    \end{align*}
+    \cite[Section~2]{gap:hastings05_tree_basis_counterexample}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:hastings_tree_adjoint_bound, thm:hastings_tree_incidence_kernel,
+        thm:hastings_tree_mode_tail}
+    If $D^*Dx=\mu x$ for $\mu\ne0$ and $x\ne0$, then $Dx\ne0$ and
+    $DD^*(Dx)=\mu Dx$. The edge-space quadratic-form bound gives
+    $(49/64)\|Dx\|_2^2\le\mu\|Dx\|_2^2$. Diagonalizing $A$ yields
+    $A\ge(49/64)P$.
+    Since $\ker(D^*D)=\ker D$, the incidence recurrence identifies the
+    kernel with the span of the normalized mode. The complementary
+    projection fixes $\psi$ and maps every $x$ to a multiple of $\psi$.
+    By self-adjointness that coefficient is $\langle\psi,x\rangle$.
+\end{proof}
+
 \section{Low-energy commutators and ground-space bases}
 \label{sec:low_energy_bases}
 
