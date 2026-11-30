@@ -3153,8 +3153,14 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{thm:positive_map_interior_ne_zero,lem:hopf_order_scales_extremal,
         thm:birkhoff_signed_interval_image_reference}
     The image reference is nonzero. Apply interval transport to the attained
-    interval of $w$ around $c$.
-    The optimal width of $Tw$ around $Tc$ is at most that transported width.
+    interval $[m,M]$ of $w$ around $c$ to obtain an interval $[\ell,r]$ for
+    $Tw$ around $Tc$. Optimality of the endpoints gives
+    \begin{align}
+        \omega_{Tc}(Tw)=p_{Tc}(Tw)-q_{Tc}(Tw)
+        &\le r-\ell
+        \le k(\Delta(T))(M-m)
+        = k(\Delta(T))\,\omega_c(w).
+    \end{align}
 \end{proof}
 
 \begin{theorem}[An interior pair bounds every order-oscillation coefficient]
