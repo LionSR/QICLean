@@ -13,7 +13,7 @@ Proposition 7.4 of the area-law paper asserts that the entropy estimate can be i
 a closed subinterval of `[0, 1]` (`06-transport.tex` lines 427--429), and its proof notes that
 the entropy integrand is uniformly bounded (lines 769--779). Integration also needs each
 summand of the entropy gain to be measurable in the interpolation parameter `p`, which the
-source does not discuss. This file proves that measurability and uniform bound.
+source does not discuss. This file proves the measurability and the uniform bound.
 
 Each summand of the entropy gain is a transport-state expectation
 `G(p) = ∫ m_{1/4}(u) Tr(σ_{h,u} Q) du` with `Q` Hermitian. Perturbing the old input `A_h` along

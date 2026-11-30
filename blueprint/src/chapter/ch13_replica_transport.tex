@@ -296,8 +296,9 @@ which gives the proposition without hypotheses beyond those of the source.
     the leaf identity. For fixed $\delta$ the perturbed norm is continuous in $p$, so
     $(1-p)w_hG(p)$ is a pointwise limit of continuous functions on $(0,1)$ and hence
     measurable. The states are density matrices, so $|G(p)|\le\|Q\|/2$. Writing the entropy
-    gain as a weighted sum of old-leaf integrals gives integrability on $[0,1]$ for every $x$,
-    with the $x=0$ case vanishing identically. The source asserts the integration
+    gain as $\sum_h w_h\,G_h(p)$, where $G_h(p)$ is the analogous integral at the old leaf of
+    $h$, each summand is integrable on $[0,1]$ for every $x$ (vanishing identically when
+    $x=0$), hence so is the finite sum. The source asserts the integration
     (\texttt{06-transport.tex} lines 427--429) and bounds the integrand (lines 769--779);
     measurability is the remaining point.
 \end{proof}
