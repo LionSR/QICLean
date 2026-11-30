@@ -12,4 +12,5 @@ import QICLean.Spectral.Radius.NonnegativeSpectralRadius
 import QICLean.Spectral.Radius.PowerDecay
 import QICLean.Spectral.Radius.SpectralRadius
 import QICLean.Spectral.Radius.SubperipheralSpectrum
+import QICLean.Spectral.Radius.TraceNormEigenvalueBound
 import QICLean.Spectral.Radius.UpperTriangularBound

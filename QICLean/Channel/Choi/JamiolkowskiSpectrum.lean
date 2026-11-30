@@ -3,8 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Radius.SubperipheralSpectrum
-import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Spectral.Radius.TraceNormEigenvalueBound
 import QICLean.Analysis.TraceNorm.TraceNormContractivity
 import QICLean.Channel.Choi.Rectangular
 
@@ -24,11 +23,10 @@ $S = T - c d \operatorname{tr}[\,\cdot\,]\mathbf 1$ completely positive with tra
 scaling $1 - d^2 c$, so $T$ contracts traceless Hermitian matrices in trace
 norm by $1 - d^2 c$, and so does every power $T^n$ by the factor
 $(1 - d^2 c)^n$. Wolf concludes by citing the asymptotic lower bound of
-Prop. 8.6 and Thm. 8.23. Here the conclusion is drawn directly from an
-eigenvector $X$ for a subperipheral eigenvalue $z$: $X$ is traceless, its
-Hermitian and anti-Hermitian parts are traceless Hermitian, and
-$|z|^n \|X\|_1 = \|T^n(X)\|_1$ is bounded by a constant times
-$(1 - d^2 c)^n$, which forces $|z| \le 1 - d^2 c$.
+Prop. 8.6 and Thm. 8.23. The shared traceless spectral argument gives
+the conclusion directly:
+$|z|^n \|X\|_1 = \|T^n(X)\|_1$ is at most
+$2(1-d^2 c)^n \|X\|_1$ for an eigenvector $X$ at $z\ne1$.
 
 ## Main results
 
@@ -236,8 +234,6 @@ end Doeblin
 
 section JamiolkowskiSpectrum
 
-open Filter Topology
-
 noncomputable section
 
 namespace Matrix
@@ -329,118 +325,9 @@ theorem subperipheralModulus_le_of_smul_one_le_choiMatrix
     simpa using Module.End.subperipheralModulus_le_one T
   have : NeZero D := ⟨hDpos.ne'⟩
   obtain ⟨hq, hcontr⟩ := traceNorm_map_le_of_smul_one_le_choiMatrix htr hc
-  set q : ℝ := 1 - (D : ℝ) ^ 2 * c
-  -- Powers of `T` preserve Hermiticity and tracelessness.
-  have hherm_pow : ∀ (n : ℕ) (H : Matrix (Fin D) (Fin D) ℂ), H.IsHermitian →
-      ((T ^ n) H).IsHermitian := by
-    intro n H hH
-    induction n with
-    | zero => simpa using hH
-    | succ m ihm =>
-      rw [pow_succ', Module.End.mul_apply]
-      unfold Matrix.IsHermitian
-      rw [← isKrausCP_map_conjTranspose hCP, ihm.eq]
-  have htr_pow : ∀ (n : ℕ) (H : Matrix (Fin D) (Fin D) ℂ), H.trace = 0 →
-      ((T ^ n) H).trace = 0 := by
-    intro n H hH0
-    induction n with
-    | zero => simpa using hH0
-    | succ m ihm => rw [pow_succ', Module.End.mul_apply, htr, ihm]
-  -- Powers of `T` contract traceless Hermitian matrices by `q ^ n`.
-  have hpow : ∀ (n : ℕ) (H : Matrix (Fin D) (Fin D) ℂ), H.IsHermitian → H.trace = 0 →
-      traceNorm ((T ^ n) H) ≤ q ^ n * traceNorm H := by
-    intro n
-    induction n with
-    | zero => intro H _ _; simp
-    | succ n ih =>
-      intro H hH hH0
-      rw [pow_succ', Module.End.mul_apply]
-      calc traceNorm (T ((T ^ n) H))
-          ≤ q * traceNorm ((T ^ n) H) := hcontr _ (hherm_pow n H hH) (htr_pow n H hH0)
-        _ ≤ q * (q ^ n * traceNorm H) := mul_le_mul_of_nonneg_left (ih H hH hH0) hq
-        _ = q ^ (n + 1) * traceNorm H := by ring
-  -- Every subperipheral eigenvalue has modulus at most `q`.
-  have hzle : ∀ z ∈ Module.End.subperipheralSpectrum T, ‖z‖ ≤ q := by
-    intro z hz
-    obtain ⟨X, hX⟩ := hz.1.exists_hasEigenvector
-    have hTX : T X = z • X := hX.apply_eq_smul
-    have hX0 : X ≠ 0 := hX.2
-    have hz1 : z ≠ 1 := by
-      rintro rfl
-      have h := hz.2
-      rw [norm_one] at h
-      exact lt_irrefl _ h
-    have htrX : X.trace = 0 := by
-      have h := htr X
-      rw [hTX, Matrix.trace_smul, smul_eq_mul] at h
-      have : (z - 1) * X.trace = 0 := by rw [sub_mul, h, one_mul, sub_self]
-      exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hz1)
-    set H : Matrix (Fin D) (Fin D) ℂ := (1 / 2 : ℂ) • (X + Xᴴ) with hH_def
-    set K : Matrix (Fin D) (Fin D) ℂ := (-Complex.I / 2) • (X - Xᴴ) with hK_def
-    have hHherm : H.IsHermitian := by
-      unfold Matrix.IsHermitian
-      rw [hH_def, conjTranspose_smul, conjTranspose_add, conjTranspose_conjTranspose,
-        add_comm]
-      congr 1
-      simp
-    have hKherm : K.IsHermitian := by
-      unfold Matrix.IsHermitian
-      rw [hK_def, conjTranspose_smul, conjTranspose_sub, conjTranspose_conjTranspose]
-      ext i j
-      simp only [smul_apply, sub_apply, smul_eq_mul]
-      have : star (-Complex.I / 2) = Complex.I / 2 := by
-        simp [Complex.conj_I, div_eq_mul_inv]
-      rw [this]
-      ring
-    have htrH : H.trace = 0 := by
-      rw [hH_def, Matrix.trace_smul, Matrix.trace_add, Matrix.trace_conjTranspose, htrX]
-      simp
-    have htrK : K.trace = 0 := by
-      rw [hK_def, Matrix.trace_smul, Matrix.trace_sub, Matrix.trace_conjTranspose, htrX]
-      simp
-    have hXHK : X = H + Complex.I • K := by
-      ext i j
-      simp only [hH_def, hK_def, add_apply, smul_apply, sub_apply, smul_eq_mul]
-      ring_nf
-      rw [Complex.I_sq]
-      ring
-    set C : ℝ := traceNorm H + traceNorm K with hC
-    have hbound : ∀ n : ℕ, ‖z‖ ^ n * traceNorm X ≤ q ^ n * C := by
-      intro n
-      have hTnX : (T ^ n) X = z ^ n • X := hX.pow_apply n
-      calc ‖z‖ ^ n * traceNorm X = traceNorm ((T ^ n) X) := by
-            rw [hTnX, traceNorm_smul, norm_pow]
-        _ = traceNorm ((T ^ n) H + Complex.I • (T ^ n) K) := by
-            congr 1
-            rw [← map_smul, ← map_add, ← hXHK]
-        _ ≤ traceNorm ((T ^ n) H) + traceNorm (Complex.I • (T ^ n) K) :=
-            traceNorm_add_le _ _
-        _ = traceNorm ((T ^ n) H) + traceNorm ((T ^ n) K) := by
-            rw [traceNorm_smul, Complex.norm_I, one_mul]
-        _ ≤ q ^ n * traceNorm H + q ^ n * traceNorm K :=
-            add_le_add (hpow n H hHherm htrH) (hpow n K hKherm htrK)
-        _ = q ^ n * C := by rw [hC]; ring
-    by_contra hlt
-    replace hlt := not_le.mp hlt
-    have hzpos : 0 < ‖z‖ := lt_of_le_of_lt hq hlt
-    have hr0 : 0 ≤ q / ‖z‖ := div_nonneg hq hzpos.le
-    have hr1 : q / ‖z‖ < 1 := (div_lt_one hzpos).mpr hlt
-    have hle : ∀ n : ℕ, traceNorm X ≤ (q / ‖z‖) ^ n * C := by
-      intro n
-      have hzn : 0 < ‖z‖ ^ n := pow_pos hzpos n
-      rw [div_pow, div_mul_eq_mul_div, le_div_iff₀ hzn, mul_comm]
-      exact hbound n
-    have htend : Tendsto (fun n : ℕ => (q / ‖z‖) ^ n * C) atTop (𝓝 0) := by
-      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hr0 hr1).mul_const C
-    have hX_le : traceNorm X ≤ 0 := ge_of_tendsto' htend hle
-    exact hX0 ((traceNorm_eq_zero_iff X).mp (le_antisymm hX_le (traceNorm_nonneg X)))
-  by_cases hne : (Module.End.subperipheralSpectrum T).Nonempty
-  · obtain ⟨z, hz, hnorm⟩ := Module.End.exists_norm_eq_subperipheralModulus T hne
-    rw [← hnorm]
-    exact hzle z hz
-  · rw [Module.End.subperipheralModulus_eq_zero_of_empty T
-      (Set.not_nonempty_iff_eq_empty.mp hne)]
-    exact hq
+  exact subperipheralModulus_le_of_traceNorm_contracts
+    (fun X hX => isHermitian_map_of_positive (fun A hA => hCP.map_posSemidef hA) hX)
+    htr hq (by simpa only [rectangularTraceNorm_square] using hcontr)
 
 /-- The Choi matrix of a map with a Kraus representation is positive
 semidefinite, in every input dimension. -/
