@@ -2896,3 +2896,280 @@ Theorem~\ref{thm:trace_norm_abs}.
     Thus both components are in the order ideal in either case.
     The preceding lemma gives $|\lambda|=\sqrt w\le k(\Delta(T))$.
 \end{proof}
+
+\begin{definition}[Finite metrics on interior rays]
+    \label{def:finite_interior_ray_metric}
+    \lean{ProperCone.InteriorRayPoint,ProperCone.InteriorRayPoint.hilbert,
+        ProperCone.InteriorRayMetric}
+    \leanok
+    \uses{def:finite_projective_distance}
+    Use nonzero interior vectors as representatives of positive rays.
+    Their Hilbert length is $D_C(x,y)$. A finite competing projective
+    metric $d$ on these representatives is nonnegative, symmetric,
+    satisfies the triangle inequality, and vanishes exactly when
+    $x=s y$ for some $s>0$.
+\end{definition}
+
+\begin{lemma}[Zero length on interior rays]
+    \label{lem:hilbert_interior_zero}
+    \lean{ProperCone.interior_ne_zero_of_rayPoint,
+        ProperCone.InteriorRayPoint.hilbert_nonneg,ProperCone.InteriorRayPoint.hilbert_eq_zero_iff}
+    \leanok
+    \uses{def:finite_interior_ray_metric}
+    If a closed salient cone has a nonzero interior point, every interior
+    point is nonzero. The Hilbert length of two such points is nonnegative
+    and is zero exactly when they lie on the same positive ray.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,lem:finite_projective_distance_nonnegative,
+        thm:extended_projective_distance_finite,thm:extended_projective_distance_geometry}
+    For any nonzero interior $u$, interiority of $0$ would give
+    $0-tu\in C$ for some $t>0$, contradicting salience. The two
+    lower ratios for interior points are strictly positive. Apply
+    nonnegativity and the zero criterion for the extended distance,
+    which embeds the real distance on these pairs.
+\end{proof}
+
+\begin{definition}[Uniform strict contraction for each strictly positive map]
+    \label{def:uniform_strict_ray_contractions}
+    \lean{ProperCone.IsStrictlyPositiveRayMap,ProperCone.interiorRayMap,
+        ProperCone.InteriorRayMetric.HasStrictContractions}
+    \leanok
+    \uses{def:finite_interior_ray_metric}
+    A strictly positive map sends every nonzero cone point into the
+    nonzero interior. A competing metric admits uniform strict
+    contractions if each such continuous linear endomorphism $T$ has
+    some $0\le q_T<1$ with
+    \begin{align}
+        d(Tx,Ty)&\le q_T\,d(x,y)
+    \end{align}
+    for all interior ray representatives. The coefficient may depend on
+    $T$ but not on the pair.
+\end{definition}
+
+\begin{theorem}[Strict comparison of lengths]
+    \label{thm:strict_hilbert_metric_order}
+    \lean{ProperCone.InteriorRayMetric.dist_lt_of_hilbert_lt}
+    \leanok
+    \uses{def:finite_interior_ray_metric,def:uniform_strict_ray_contractions}
+    Let $C$ be a closed salient cone in a finite-dimensional real space,
+    and let $d$ admit uniform strict contractions. For nonzero interior
+    pairs, $D_C(u,v)<D_C(x,y)$ implies $d(u,v)<d(x,y)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,lem:hilbert_interior_zero,thm:strict_shorter_projective_pair}
+    Strict comparison of the negative logarithms reverses the comparison
+    of the two positive ratio products. Strict interpolation gives a
+    map with $Tx=su$, $Ty=v$, $s>0$. The triangle inequality and zero
+    distance on a common ray give $d(su,v)=d(u,v)$. The longer pair has
+    $d(x,y)>0$, so
+    \begin{align}
+        d(u,v)&=d(Tx,Ty)\le q_T d(x,y)<d(x,y).
+    \end{align}
+\end{proof}
+
+\begin{lemma}[An injective strictly positive endomorphism]
+    \label{lem:injective_strictly_positive_cone_endomorphism}
+    \lean{ProperCone.exists_injective_strictlyPositiveRayMap}
+    \leanok
+    \uses{def:uniform_strict_ray_contractions}
+    A closed salient finite-dimensional cone with a nonzero interior
+    point admits an injective strictly positive continuous linear map.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:strict_dual_functional_compact_cone,thm:birkhoff_relaxed_interior_residuals}
+    For an interior $u$ and a functional $h$ strictly positive on
+    nonzero cone vectors, set $A z=z+h(z)u$. This maps nonzero cone
+    points to the interior, and
+    \begin{align}
+        h(Az)&=(1+h(u))h(z).
+    \end{align}
+    Equality of two images implies equality of the functional values
+    and hence equality of the inputs. In particular only zero maps to zero.
+\end{proof}
+
+\begin{theorem}[Uniform smallness at zero Hilbert length]
+    \label{thm:uniform_smallness_at_zero_hilbert_length}
+    \lean{ProperCone.InteriorRayMetric.uniformly_small_of_hilbert_small}
+    \leanok
+    \uses{def:finite_interior_ray_metric,def:uniform_strict_ray_contractions}
+    Under the hypotheses of strict comparison, for each $\epsilon>0$
+    there is $\delta>0$ so that $D_C(x,y)<\delta$ implies
+    $d(x,y)<\epsilon$ for every nonzero interior pair.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hilbert_interior_zero,lem:injective_strictly_positive_cone_endomorphism,
+        thm:strict_hilbert_metric_order}
+    If all Hilbert lengths are zero, so are all $d$ lengths. Otherwise
+    choose $(a,b)$ on distinct interior rays and an injective strictly
+    positive $A$. Injectivity keeps the iterated rays distinct, while
+    \begin{align}
+        d(A^n a,A^n b)&\le q_A^n d(a,b)\longrightarrow0.
+    \end{align}
+    Choose $n$ with this length below $\epsilon$ and take the positive
+    $\delta=D_C(A^n a,A^n b)$. Strict comparison gives the result.
+\end{proof}
+
+\begin{theorem}[Equal Hilbert lengths give equal competing lengths]
+    \label{thm:projective_metric_constant_on_hilbert_lengths}
+    \lean{ProperCone.InteriorRayMetric.dist_le_of_hilbert_le,
+        ProperCone.InteriorRayMetric.dist_eq_of_hilbert_eq}
+    \leanok
+    \uses{def:finite_interior_ray_metric,def:uniform_strict_ray_contractions}
+    Under the same hypotheses, weak comparison of Hilbert lengths
+    implies weak comparison of the corresponding $d$ lengths. Thus
+    $d$ is constant on each fiber of $D_C$. This is the ordering step
+    toward the uniqueness in \cite[Theorem~8.19]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hilbert_interior_zero,thm:strict_hilbert_metric_order,
+        thm:uniform_smallness_at_zero_hilbert_length,thm:projective_segment_subdivision}
+    The strict case has already been proved, and zero lengths agree.
+    Suppose $D_C(x,y)=D_C(u,v)=L>0$. For each $\epsilon>0$, take
+    $0<s<L$ small enough that segments of Hilbert length $s$ have
+    $d$ length less than $\epsilon$. Cut the segment from $x$ to $y$
+    at $z$ with $D_C(x,z)=s$ and $D_C(z,y)=L-s$. Then
+    \begin{align}
+        d(x,y)&\le d(x,z)+d(z,y)<\epsilon+d(u,v).
+    \end{align}
+    Letting $\epsilon$ decrease to zero gives the weak comparison.
+    Interchanging the pairs gives equality.
+\end{proof}
+
+\begin{theorem}[Every nonnegative Hilbert length is attained]
+    \label{thm:every_hilbert_length_attained}
+    \lean{ProperCone.InteriorRayPoint.exists_hilbert_eq_of_positive}
+    \leanok
+    \uses{def:finite_interior_ray_metric}
+    In a closed salient cone, if there are two nonzero interior points
+    at positive Hilbert distance, every $d\ge0$ is the Hilbert
+    distance of some nonzero interior pair.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hilbert_interior_zero,lem:salient_cone_ratios,lem:projective_segment_ratios,
+        lem:dual_order_ratio_comparison,thm:birkhoff_relaxed_interior_residuals}
+    A pair of equal points realizes zero. For positive $d$, start with
+    $x,y$ at positive distance and write $m=\inf(x/y)$ and
+    $M=1/\inf(y/x)$, so $M>m>0$. Put $w=x-my\in C$. Attainment of
+    the lower scale of $(x,y)$ gives $\inf(w/y)=0$. For $t>0$,
+    $z=w+ty$ lies in the interior and
+    \begin{align}
+        \inf(z/y)&=t,&
+        (t+M-m)y-z&=My-x\in C.
+    \end{align}
+    If $ry-z\in C$ for $r>0$, then $(r+m-t)y-x\in C$.
+    A nonnegative functional with positive value on $y$ shows
+    $r+m-t\ge m>0$, so optimality of $M$ gives $r\ge t+M-m$.
+    Hence the upper scale of $(z,y)$ is $t+M-m$. Setting
+    \begin{align}
+        t&=\frac{M-m}{e^d-1}
+    \end{align}
+    gives $D_C(z,y)=\log((t+M-m)/t)=d$.
+\end{proof}
+
+\begin{theorem}[Continuous scalar representation of a contractive projective metric]
+    \label{thm:continuous_hilbert_metric_representation}
+    \lean{ProperCone.InteriorRayMetric.exists_continuous_strictMono_representation}
+    \leanok
+    \uses{def:finite_interior_ray_metric,def:uniform_strict_ray_contractions}
+    Let $C$ be a closed salient cone in a finite-dimensional real
+    space. If a finite interior projective metric $d$ admits uniform
+    strict contractions, there is a continuous strictly increasing
+    $f:\mathbb R_+\to\mathbb R_+$, with $f(0)=0$, such that
+    \begin{align}
+        d(x,y)&=f(D_C(x,y)).
+    \end{align}
+    The function $f$ is subadditive. This proves the scalar
+    representation in \cite[Theorem~8.19]{Wolf2012Quantum}, with the
+    competing metric assumed finite on nonzero interior rays.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hilbert_interior_zero,thm:every_hilbert_length_attained,
+        thm:projective_metric_constant_on_hilbert_lengths,thm:strict_hilbert_metric_order,
+        thm:projective_segment_subdivision,thm:uniform_smallness_at_zero_hilbert_length}
+    If all lengths are zero, use $f(r)=r$. Otherwise all nonnegative
+    Hilbert lengths are attained. Define $f(r)$ as the common $d$
+    length of pairs with Hilbert length $r$; strict comparison makes
+    $f$ strictly increasing. Subdivide a segment of Hilbert length $r+s$
+    into lengths $r,s$ and apply the triangle inequality to obtain
+    $f(r+s)\le f(r)+f(s)$. For $0\le r\le s$,
+    \begin{align}
+        0\le f(s)-f(r)&\le f(s-r).
+    \end{align}
+    Uniform smallness at zero gives $f(t)\to0$ as $t\downarrow0$, so
+    the last inequality gives continuity everywhere.
+\end{proof}
+
+\begin{lemma}[Subadditivity prevents uniform loss at small scales]
+    \label{lem:subadditive_rescale_smallness}
+    \lean{NNReal.exists_small_lt_rescale_of_subadditive}
+    \leanok
+    Let $f:\mathbb R_+\to\mathbb R_+$ be strictly increasing and
+    subadditive with $f(0)=0$. If $0\le q<k<1$, then for arbitrarily
+    small $t>0$,
+    \begin{align}
+        qf(t)&<f(kt).
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Otherwise there is $a>0$ small enough that $f(kt)\le qf(t)$
+    for $0<t\le a$. Iterating gives $f(k^na)\le q^n f(a)$.
+    Let $N_n=\lceil k^{-n}\rceil$. Monotonicity and repeated
+    subadditivity give
+    \begin{align}
+        f(a)&\le f(N_nk^na)\le N_n f(k^na)
+               \le N_nq^n f(a).
+    \end{align}
+    Because $f(a)>0$, this implies $1\le (q/k)^n+q^n$, a
+    contradiction as $n\to\infty$.
+\end{proof}
+
+\begin{definition}[Contraction coefficient of a nonnegative distance]
+    \label{def:ray_contraction_coefficient}
+    \lean{ProperCone.rayContractionCoefficient}
+    \leanok
+    For a map $T$ and a nonnegative distance $d$, its contraction
+    coefficient is the supremum of the output/input ratios.
+    A zero denominator contributes zero, which does not affect
+    the supremum of ratios from positive denominators.
+\end{definition}
+
+\begin{theorem}[Hilbert distance has the smaller contraction coefficient]
+    \label{thm:hilbert_optimal_contraction_coefficient}
+    \lean{ProperCone.InteriorRayMetric.hilbert_contracts_of_uniform_factor,
+        ProperCone.InteriorRayMetric.hilbert_coefficient_le}
+    \leanok
+    \uses{def:finite_interior_ray_metric,def:uniform_strict_ray_contractions,
+        def:ray_contraction_coefficient}
+    Under the hypotheses of continuous scalar representation,
+    a uniform contraction factor of a strictly positive linear map
+    in the competing metric $d$ is also a factor in Hilbert distance.
+    Equivalently,
+    \begin{align}
+        \sup_{x,y}\frac{D_C(Tx,Ty)}{D_C(x,y)}
+        &\le \sup_{x,y}\frac{d(Tx,Ty)}{d(x,y)}.
+    \end{align}
+    This is \cite[Theorem~8.19, Equation~(8.90)]{Wolf2012Quantum}
+    for competing metrics finite on interior rays.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:continuous_hilbert_metric_representation,lem:subadditive_rescale_smallness,
+        lem:hilbert_interior_zero,thm:projective_segment_subdivision,
+        thm:extended_projective_distance_geometry,thm:extended_projective_distance_finite,
+        lem:salient_cone_ratios}
+    Take a uniform factor $q<1$. For any $q<k<1$, choose a small $t>0$
+    with $qf(t)<f(kt)$. An input segment of Hilbert length at most $t$
+    then has output length at most $kt$, since $f$ is strictly
+    increasing and the competing metric contracts by $q$.
+    A pair of Hilbert length $L>0$ can be split into at most
+    $\lceil L/t\rceil$ such segments, so the triangle inequality gives
+    \begin{align}
+        D_C(Tx,Ty)&\le kt\lceil L/t\rceil\le k(L+t).
+    \end{align}
+    The available $t$ are arbitrarily small; let $t$ tend to zero and
+    then $k$ decrease to $q$. A pair on the same ray has output length
+    zero. If the proposed factor is at least one, first use the
+    strict factor of $T$ supplied by the hypothesis.
+    Taking the supremum of the competing ratios gives a uniform
+    factor, so the coefficient inequality follows.
+\end{proof}
