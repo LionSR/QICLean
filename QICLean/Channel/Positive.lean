@@ -10,6 +10,7 @@ Authors: QICLean contributors
 
 import QICLean.Channel.Positive.BreuerHallIndecomposable
 import QICLean.Channel.Positive.BreuerHallMap
+import QICLean.Channel.Positive.ClassicalChernoffConverse
 import QICLean.Channel.Positive.DecomposablePPT
 import QICLean.Channel.Positive.EnsembleEquivalence
 import QICLean.Channel.Positive.EntropyIncreasingMaps
@@ -21,5 +22,6 @@ import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
 import QICLean.Channel.Positive.PositiveSkolemNoether
 import QICLean.Channel.Positive.PureStateTraceNorm
 import QICLean.Channel.Positive.QuantumChernoff
+import QICLean.Channel.Positive.QuantumChernoffConverse
 import QICLean.Channel.Positive.ReductionCriterion
 import QICLean.Channel.Positive.TraceNormContractionCoefficient
