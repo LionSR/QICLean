@@ -1578,6 +1578,7 @@ matrix and its one-particle bound are not part of these statements.
     \cite[Sections~2--3]{gap:hastings05_tree_basis_counterexample}.
 \end{theorem}
 \begin{proof}\leanok
+    \uses{lem:hardcore_number_diagonal}
     A nonzero entry of $a_v$ changes the input bit at $v$ from $1$ to $0$
     and leaves all other bits fixed. Every nonzero summand of
     $(a_u^\dagger a_v)_{\sigma\tau}$ therefore has an intermediate
@@ -1597,7 +1598,7 @@ matrix and its one-particle bound are not part of these statements.
         ManyBody.HardCore.PreservesOccupation.mulVec_numberSectorPart,
         ManyBody.HardCore.PreservesOccupation.mulVec_numberSectorPart_of_eigen}
     \leanok
-    \uses{def:hardcore_sector_part}
+    \uses{def:hardcore_number, def:hardcore_sector_part}
     Each $P_m x$ obeys $NP_m x=mP_m x$. If $x_\sigma\ne0$, the projection for
     the occupation of $\sigma$ is nonzero, so every nonzero vector has a
     nonzero component in some sector. Occupation zero occurs only at the
@@ -1607,6 +1608,7 @@ matrix and its one-particle bound are not part of these statements.
     then $B(P_m x)=\mu P_m x$.
 \end{theorem}
 \begin{proof}\leanok
+    \uses{lem:hardcore_number_diagonal}
     The occupation mask selects the diagonal eigenvalue $m$ of $N$.
     A sum of nonnegative occupation bits is zero only if each bit is zero.
     For the commutation, the coefficient of $BP_m x$ at $\sigma$ is

@@ -113,22 +113,14 @@ theorem exists_numberSectorPart_ne_zero {x : (ι → Fin 2) → ℂ} (h : x ≠ 
 
 /-- The all-zero configuration is the only configuration with no particles. -/
 theorem occupation_eq_zero_iff (σ : ι → Fin 2) : occupation σ = 0 ↔ σ = 0 := by
-  constructor
-  · intro h
-    funext v
-    apply Fin.ext
-    change (σ v : ℕ) = 0
-    have hsum : (σ v : ℕ) ≤ occupation σ :=
-      Finset.single_le_sum (f := fun u ↦ (σ u : ℕ)) (fun _ _ ↦ Nat.zero_le _)
-        (Finset.mem_univ v)
-    omega
-  · rintro rfl
-    simp [occupation]
+  rw [occupation, Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ Nat.zero_le _)]
+  refine ⟨fun h ↦ funext fun v ↦ Fin.ext (h v (Finset.mem_univ v)), ?_⟩
+  rintro rfl v _
+  rfl
 
 /-- The zero-particle component is the vacuum times its input amplitude. -/
 theorem numberSectorPart_zero (x : (ι → Fin 2) → ℂ) :
-    numberSectorPart 0 x = x 0 • (open scoped Classical in Pi.single (0 : ι → Fin 2) (1 : ℂ)) := by
-  classical
+    numberSectorPart 0 x = x 0 • Pi.single (0 : ι → Fin 2) (1 : ℂ) := by
   funext σ
   by_cases hσ : σ = 0
   · subst σ
