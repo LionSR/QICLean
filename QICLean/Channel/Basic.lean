@@ -295,6 +295,14 @@ theorem IsPositiveMap.map_le_map
   let := Fintype.ofFinite n
   exact hT.toPositiveLinearMap.monotone hAB
 
+/-- A completely positive map in rectangular Kraus form is monotone for the
+matrix Loewner order. -/
+theorem IsKrausCP.map_le_map
+    {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+    {F : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} {A B : Matrix α α ℂ}
+    (hF : IsKrausCP F) (hAB : A ≤ B) : F A ≤ F B :=
+  hF.isPositiveMap.map_le_map hAB
+
 /-- Positive maps preserve Hermiticity. -/
 theorem IsPositiveMap.map_isHermitian
     {E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ}

@@ -9,6 +9,19 @@
     $(A,B)\mapsto \tr(AB)$.
 \end{definition}
 
+\begin{theorem}[Scalar linearity of the trace-pairing adjoint]
+    \label{thm:trace_adjoint_smul}
+    \lean{Matrix.traceAdjointMap_smul}
+    \leanok
+    \uses{def:trace_pairing_adjoint}
+    For every scalar $c\in\C$ and linear map $E : \MN{D} \to \MN{D'}$,
+    $(cE)^* = cE^*$.
+\end{theorem}
+\begin{proof}\leanok
+    For every $\rho\in\MN{D'}$ and $i,j$, linearity of the trace gives
+    $\tr(\rho\,(cE(e_{ji})))=c\tr(\rho E(e_{ji}))$, so $(cE)^*(\rho)=cE^*(\rho)$.
+\end{proof}
+
 \begin{lemma}[Trace-pairing adjoint after a reindexing]
     \label{lem:trace_adjoint_reindex}
     \lean{Matrix.traceAdjointMap_comp_reindexAlgEquiv}
@@ -49,12 +62,13 @@
 
 \begin{lemma}[Basic properties of rectangular Kraus complete positivity]
     \label{lem:is_kraus_cp_basic}
-    \lean{IsKrausCP.map_posSemidef, IsKrausCPTP.isKrausCP}
+    \lean{IsKrausCP.map_posSemidef, IsKrausCP.map_le_map, IsKrausCPTP.isKrausCP}
     \leanok
     \uses{def:is_kraus_cp, def:is_kraus_cptp}
     A map in rectangular Kraus form sends positive semidefinite matrices to
-    positive semidefinite matrices. Every trace-preserving completely positive
-    Kraus map is a completely positive Kraus map.
+    positive semidefinite matrices and preserves the L\"owner order. Every
+    trace-preserving completely positive Kraus map is a completely positive
+    Kraus map.
 \end{lemma}
 
 \begin{lemma}[Sum of rectangular Kraus maps]
@@ -788,7 +802,8 @@ the input factor is written $\tr_B$.
 
 \begin{proof}\leanok
     \uses{lem:kraus_flagged_operations, thm:trace_pairing_adjoint_identity,
-        lem:mpdo_single_kraus_map_cp, lem:is_kraus_cp_comp}
+        lem:mpdo_single_kraus_map_cp, lem:is_kraus_cp_comp,
+        def:trace_prepare_map}
     Since $B$ is the positive square root of $I-S^*(I)$, both failure
     operations are completely positive and have trace
     \begin{align}
@@ -824,9 +839,10 @@ the input factor is written $\tr_B$.
 
 \begin{proof}\leanok
     \uses{thm:kraus_flagged_defect_completion, thm:trace_pairing_adjoint_identity,
-        lem:is_kraus_cp_basic,lem:is_kraus_cp_nonnegative_smul}
+        thm:trace_adjoint_smul, lem:is_kraus_cp_basic,
+        lem:is_kraus_cp_nonnegative_smul}
     Positivity of the adjoint gives $0\le E\le\|E\|_\infty I$, so
-    $(cT)^*(I)\le I$. Scaling the Kraus operators by $\sqrt c$ shows that
+    $(cT)^*(I)=cE\le I$. Scaling the Kraus operators by $\sqrt c$ shows that
     $cT$ is still completely positive. Apply the square or rectangular
     completion and read off the flag-one block. For any transformation in
     a nonempty family, $\tr(E X)=\tr(T(X))=r>0$ forces $E\ne0$, and its

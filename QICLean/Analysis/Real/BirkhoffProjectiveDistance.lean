@@ -19,7 +19,6 @@ A finite diameter uses the finite estimate; an infinite diameter gives
 coefficient one and uses order preservation directly (Eq. 8.89).
 -/
 
-open Set
 open scoped ENNReal
 
 namespace ProperCone
@@ -123,9 +122,8 @@ theorem projectiveEDist_map_le_of_images_ne_zero
   have h₂ := lowerRatio_le_map_of_salient hC hK hT hy hx hx₀ hTx₀
   rw [projectiveEDist_eq_ofReal hTx₀ hTy₀ (hxy.trans_le h₁) (hyx.trans_le h₂),
     projectiveEDist_eq_ofReal hx₀ hy₀ hxy hyx]
-  apply ENNReal.ofReal_le_ofReal
-  exact neg_le_neg (Real.log_le_log (mul_pos hxy hyx)
-    (mul_le_mul h₁ h₂ hyx.le (hxy.le.trans h₁)))
+  exact ENNReal.ofReal_le_ofReal
+    (neg_log_lowerRatio_map_le_of_salient hC hK hT hx hy hx₀ hy₀ hTx₀ hTy₀ hxy hyx)
 
 /-- Wolf's diameter contraction on all interior pairs, including
 infinite diameter and the zero map under the explicit zero-pair convention. -/

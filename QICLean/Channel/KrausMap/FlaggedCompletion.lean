@@ -129,10 +129,8 @@ private theorem norm_inv_smul_trace_effect_le_one
   have hnorm : ‖E‖ ≠ 0 := norm_ne_zero_iff.mpr hE
   have h := smul_le_smul_of_nonneg_left hEbound (inv_nonneg.mpr (norm_nonneg E))
   rw [smul_smul, inv_mul_cancel₀ hnorm, one_smul] at h
-  convert h using 1
-  apply ext_iff_trace_mul_right.mpr
-  intro X
-  simp [trace_traceAdjointMap_mul, E, trace_smul, ← Complex.coe_smul]
+  rw [traceAdjointMap_smul, LinearMap.smul_apply, Complex.coe_smul]
+  exact h
 
 /-- The inverse-effect-norm scaling in Wolf Eq. (8.97) gives the stated
 single-Kraus failure operation when the input and output spaces agree. -/

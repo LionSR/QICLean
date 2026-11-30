@@ -210,41 +210,38 @@ theorem one_le_mul_lowerRatios_iff_dual_cross
       simpa only [mul_comm] using h g f hg hf
     have hrnon : (C.positiveDualRatios a b).Nonempty := ⟨_, f₀, hf₀, hf₀b, rfl⟩
     have hsnon : (C.positiveDualRatios b a).Nonempty := ⟨_, g₀, hg₀, hg₀a, rfl⟩
+    have bound_lowerRatio {x y : E} (hx : x ∈ C) (hy : y ∈ C) (hy0 : y ≠ 0)
+        (hnon : (C.positiveDualRatios x y).Nonempty) {c : ℝ} (hc : 0 < c)
+        (hge : ∀ r ∈ C.positiveDualRatios x y, 1 ≤ c * r) :
+        1 ≤ c * C.lowerRatio x y := by
+      have hbnd : 1 / c ≤ C.lowerRatio x y := by
+        rw [lowerRatio_eq_sInf_positiveDualRatios hC hx hy hy0]
+        exact le_csInf hnon fun r hr =>
+          (div_le_iff₀ hc).2 (by simpa only [mul_comm] using hge r hr)
+      simpa only [mul_comm] using (div_le_iff₀ hc).1 hbnd
     have hp {s : ℝ} (hs : s ∈ C.positiveDualRatios b a) :
         1 ≤ k * (C.lowerRatio a b * s) := by
       have hspos : 0 < s := by
         have hsn : 0 ≤ s := by
           obtain ⟨g, hg, hga, rfl⟩ := hs
           exact div_nonneg (hg _ hb) hga.le
-        rcases hsn.lt_or_eq with hp | hz
-        · exact hp
+        rcases hsn.lt_or_eq with hspos' | hz
+        · exact hspos'
         · have hf := hlo (r := f₀ a / f₀ b) ⟨f₀, hf₀, hf₀b, rfl⟩ hs
           rw [← hz, mul_zero, mul_zero] at hf
           linarith
-      have hbnd : 1 / (k * s) ≤ C.lowerRatio a b := by
-        rw [lowerRatio_eq_sInf_positiveDualRatios hC ha hb hb₀]
-        apply le_csInf hrnon
-        intro r hr
-        exact (div_le_iff₀ (mul_pos hk hspos)).2 (by
-          simpa only [mul_left_comm, mul_comm, mul_assoc] using hlo hr hs)
-      have hprod := (div_le_iff₀ (mul_pos hk hspos)).1 hbnd
-      linarith only [hprod, show C.lowerRatio a b * (k * s) =
-        k * (C.lowerRatio a b * s) by ring]
+      simpa only [mul_left_comm, mul_comm, mul_assoc] using
+        bound_lowerRatio ha hb hb₀ hrnon (mul_pos hk hspos) fun r hr => by
+          simpa only [mul_left_comm, mul_comm, mul_assoc] using hlo hr hs
     have hmpos : 0 < C.lowerRatio a b := by
       rcases hm.lt_or_eq with hp' | hz
       · exact hp'
       · have hh := hp (s := g₀ b / g₀ a) ⟨g₀, hg₀, hg₀a, rfl⟩
         rw [← hz, zero_mul, mul_zero] at hh
         linarith
-    have hbnd : 1 / (k * C.lowerRatio a b) ≤ C.lowerRatio b a := by
-      rw [lowerRatio_eq_sInf_positiveDualRatios hC hb ha ha₀]
-      apply le_csInf hsnon
-      intro s hs
-      exact (div_le_iff₀ (mul_pos hk hmpos)).2 (by
-        simpa only [mul_left_comm, mul_comm, mul_assoc] using hp hs)
-    have hprod := (div_le_iff₀ (mul_pos hk hmpos)).1 hbnd
-    linarith only [hprod, show C.lowerRatio b a * (k * C.lowerRatio a b) =
-      k * (C.lowerRatio a b * C.lowerRatio b a) by ring]
+    simpa only [mul_assoc] using
+      bound_lowerRatio hb ha ha₀ hsnon (mul_pos hk hmpos) fun s hs => by
+        simpa only [mul_assoc] using hp hs
 
 /-- The universal two-functional cross inequalities define a closed set
 of pairs. This closed set includes zero coordinates, but the order-scale

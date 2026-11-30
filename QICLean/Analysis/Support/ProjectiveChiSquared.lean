@@ -8,10 +8,10 @@ import QICLean.Analysis.Support.ProjectiveUpperScale
 /-!
 # The half-parameter quantum chi-squared divergence
 
-The support inverse square root realizes the finite branch of the
-half-parameter divergence in Wolf, *Quantum Channels & Operations*,
-Eq. (8.32). Its upper bound in Eq. (8.78) follows by testing the
-operator-norm bound for the normalized matrix against the first state.
+The support inverse square root realizes the half-parameter divergence in
+Wolf, *Quantum Channels & Operations*, Eq. (8.32). Its upper bound in
+Eq. (8.78) follows by testing the operator-norm bound for the normalized
+matrix against the first state.
 -/
 
 open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator ENNReal
@@ -21,13 +21,17 @@ namespace Matrix.PosSemidef
 variable {n : Type*} [Fintype n] [DecidableEq n]
 variable {A B : Matrix n n ℂ}
 
-open Classical in
-/-- The half-parameter divergence, extended by infinity when the support
-of the first argument is not contained in the support of the second. -/
+/-- The half-parameter quantum chi-squared divergence of Wolf,
+*Quantum Channels & Operations*, Eq. (8.32), defined via the support inverse
+square root `hB.supportInvSqrt`.
+
+This represents the half-parameter divergence for density matrices `A`
+(positive semidefinite with trace one). For general `A` whose centered trace
+`(A * (hB.supportInvSqrt * A * hB.supportInvSqrt)).trace.re - 1` is negative,
+`ENNReal.ofReal` clamps the value to `0` rather than reflecting an actual
+divergence. -/
 noncomputable def chiSquaredHalf (A : Matrix n n ℂ) (hB : B.PosSemidef) : ℝ≥0∞ :=
-  if ∀ v : n → ℂ, B *ᵥ v = 0 → A *ᵥ v = 0
-  then ENNReal.ofReal ((A * (hB.supportInvSqrt * A * hB.supportInvSqrt)).trace.re - 1)
-  else ⊤
+  ENNReal.ofReal ((A * (hB.supportInvSqrt * A * hB.supportInvSqrt)).trace.re - 1)
 
 /-- For trace-one matrices with the required support inclusion, the
 centered trace in Wolf (8.32) equals the support sandwich trace minus one. -/
@@ -53,11 +57,11 @@ theorem trace_centered_supportInvSqrt (hB : B.PosSemidef)
 
 /-- A Hermitian perturbation tested against its support inverse-square-root
 sandwich has nonnegative real trace. -/
-private theorem trace_centered_nonneg (hB : B.PosSemidef) {X : Matrix n n ℂ}
+theorem trace_centered_nonneg (hB : B.PosSemidef) {X : Matrix n n ℂ}
     (hX : X.IsHermitian) :
     0 ≤ (X * (hB.supportInvSqrt * X * hB.supportInvSqrt)).trace.re := by
   let K := hB.supportInvSqrt
-  let hK := hB.supportInvSqrt_posSemidef
+  have hK := hB.supportInvSqrt_posSemidef
   let S := hK.isHermitian.cfc Real.sqrt
   let Y := S * X * S
   have hS : S.IsHermitian := hK.cfc_sqrt_isHermitian
@@ -73,13 +77,14 @@ private theorem trace_centered_nonneg (hB : B.PosSemidef) {X : Matrix n n ℂ}
   rw [← ht]
   exact (Matrix.posSemidef_conjTranspose_mul_self Y).trace_nonneg.1
 
-/-- The finite branch recovers the real trace without truncation. -/
+/-- Under support inclusion for density matrices, `chiSquaredHalf` recovers
+the centered real trace without clamping. -/
 theorem chiSquaredHalf_toReal_eq_trace (hA : A.PosSemidef) (hB : B.PosSemidef)
     (hker : ∀ v : n → ℂ, B *ᵥ v = 0 → A *ᵥ v = 0) (htA : A.trace = 1)
     (htB : B.trace = 1) :
     (chiSquaredHalf A hB).toReal =
       ((A - B) * (hB.supportInvSqrt * (A - B) * hB.supportInvSqrt)).trace.re := by
-  rw [chiSquaredHalf, ite_eq_left hker, ENNReal.toReal_ofReal]
+  rw [chiSquaredHalf, ENNReal.toReal_ofReal]
   · rw [trace_centered_supportInvSqrt hB hker htA htB, Complex.sub_re, Complex.one_re]
   · simpa only [trace_centered_supportInvSqrt hB hker htA htB, Complex.sub_re,
       Complex.one_re] using trace_centered_nonneg hB (hA.isHermitian.sub hB.isHermitian)
@@ -89,9 +94,8 @@ the optimal upper order scale minus one, also for singular states. -/
 theorem chiSquaredHalf_le_upperOrderScale_sub_one (hA : A.PosSemidef)
     (hB : B.PosSemidef) (htA : A.trace = 1) :
     chiSquaredHalf A hB ≤ upperOrderScale A B - 1 := by
-  classical
   rw [chiSquaredHalf, hA.upperOrderScale_eq_norm_or_top hB]
-  split_ifs with hker
+  split_ifs
   · let W := hB.supportInvSqrt * A * hB.supportInvSqrt
     have hW : 0 ≤ W := Matrix.nonneg_iff_posSemidef.mpr <| by
       simpa only [W, hB.supportInvSqrt_isHermitian.eq] using

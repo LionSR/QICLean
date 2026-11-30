@@ -77,9 +77,9 @@ private theorem traceDistance_map_le_of_posDef
   apply htrace.trans (ProperCone.projectiveContractionFactor_toReal_mono ?_)
   exact le_iSup_of_le ⟨a, ha⟩ (le_iSup_of_le ⟨b, hb⟩ le_rfl)
 
-/-- The trace distance of any two channel outputs is bounded by the
-tanh coefficient of the interior projective diameter. The inputs may
-be singular, and no faithfulness of the outputs is required. -/
+/-- The trace distance of two outputs of a positive trace-preserving map is
+bounded by the tanh coefficient of the interior projective diameter. The inputs
+may be singular, and no faithfulness of the outputs is required. -/
 theorem traceDistance_map_le_projectiveDiameter
     {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace)

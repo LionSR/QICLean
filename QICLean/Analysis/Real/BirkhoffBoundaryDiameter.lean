@@ -69,6 +69,13 @@ theorem projectiveEDist_le_of_tendsto
   exact ⟨hui, hui₀, hvi, hvi₀, (projectiveEDist_le_ofReal_iff_one_le_mul_lowerRatios
     hC hui hui₀ hvi hvi₀ ENNReal.toReal_nonneg).1 hdi⟩
 
+private theorem tendsto_add_smul_nhdsWithin_zero {G : Type*} [NormedAddCommGroup G]
+    [NormedSpace ℝ G] (f : E → G) (hf : Continuous f) (p q : E) :
+    Tendsto (fun t : ℝ => f (p + t • q)) (𝓝[>] (0 : ℝ)) (𝓝 (f p)) := by
+  have hc : Continuous (fun t : ℝ => f (p + t • q)) := by fun_prop
+  simpa only [ContinuousWithinAt, zero_smul, add_zero] using
+    hc.continuousWithinAt (s := Set.Ioi 0) (x := 0)
+
 /-- A continuous positive map's diameter over interior points also bounds
 the distance between nonzero images of arbitrary cone points. Its image
 is allowed to lie in a proper face of the target cone. -/
@@ -81,14 +88,10 @@ theorem projectiveEDist_map_le_diameter_of_cone
   · rw [hd]
     exact le_top
   let l : Filter ℝ := 𝓝[>] (0 : ℝ)
-  have hxlim : Tendsto (fun t : ℝ => T (x + t • u)) l (𝓝 (T x)) := by
-    have hc : Continuous (fun t : ℝ => T (x + t • u)) := by fun_prop
-    simpa only [l, ContinuousWithinAt, zero_smul, add_zero] using
-      hc.continuousWithinAt (s := Set.Ioi 0) (x := 0)
-  have hylim : Tendsto (fun t : ℝ => T (y + t • u)) l (𝓝 (T y)) := by
-    have hc : Continuous (fun t : ℝ => T (y + t • u)) := by fun_prop
-    simpa only [l, ContinuousWithinAt, zero_smul, add_zero] using
-      hc.continuousWithinAt (s := Set.Ioi 0) (x := 0)
+  have hxlim : Tendsto (fun t : ℝ => T (x + t • u)) l (𝓝 (T x)) :=
+    tendsto_add_smul_nhdsWithin_zero T T.continuous x u
+  have hylim : Tendsto (fun t : ℝ => T (y + t • u)) l (𝓝 (T y)) :=
+    tendsto_add_smul_nhdsWithin_zero T T.continuous y u
   have hxne : ∀ᶠ t in l, T (x + t • u) ≠ 0 :=
     hxlim.eventually (isOpen_compl_singleton.mem_nhds hx₀)
   have hyne : ∀ᶠ t in l, T (y + t • u) ≠ 0 :=
@@ -119,10 +122,8 @@ theorem exists_order_bounds_map_of_projectiveDiameter_ne_top
     obtain ⟨hm, _⟩ := inv_lowerRatio_isLeast_upperScale_of_salient hK (hT _ hv) hwK hTv hpos
     exact ⟨_, hm⟩
   have huC := interior_subset hu
-  have hl : Tendsto (fun t : ℝ => u + t • z) (𝓝[>] (0 : ℝ)) (𝓝 u) := by
-    have hc : Continuous (fun t : ℝ => u + t • z) := by fun_prop
-    simpa only [ContinuousWithinAt, zero_smul, add_zero] using
-      hc.continuousWithinAt (s := Set.Ioi 0) (x := 0)
+  have hl : Tendsto (fun t : ℝ => u + t • z) (𝓝[>] (0 : ℝ)) (𝓝 u) :=
+    tendsto_add_smul_nhdsWithin_zero id continuous_id u z
   have hmem : ∀ᶠ t in 𝓝[>] (0 : ℝ), u + t • z ∈ C :=
     hl.eventually (mem_interior_iff_mem_nhds.mp hu)
   have hpos : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin
@@ -202,13 +203,9 @@ theorem projectiveEDist_map_le_diameter_factor_of_cone_finite
   let Y (t : ℝ) := y + t • u
   let l : Filter ℝ := 𝓝[>] (0 : ℝ)
   have hX : Tendsto (fun t => T (X t)) l (𝓝 (T x)) := by
-    have hc : Continuous (fun t => T (X t)) := by unfold X; fun_prop
-    simpa only [l, ContinuousWithinAt, X, zero_mul, zero_smul, add_zero] using
-      hc.continuousWithinAt (s := Set.Ioi 0) (x := 0)
-  have hY : Tendsto (fun t => T (Y t)) l (𝓝 (T y)) := by
-    have hc : Continuous (fun t => T (Y t)) := by unfold Y; fun_prop
-    simpa only [l, ContinuousWithinAt, Y, zero_smul, add_zero] using
-      hc.continuousWithinAt (s := Set.Ioi 0) (x := 0)
+    simpa only [X, mul_smul] using tendsto_add_smul_nhdsWithin_zero T T.continuous x (m • u)
+  have hY : Tendsto (fun t => T (Y t)) l (𝓝 (T y)) :=
+    tendsto_add_smul_nhdsWithin_zero T T.continuous y u
   have hXne : ∀ᶠ t in l, T (X t) ≠ 0 := hX.eventually (isOpen_compl_singleton.mem_nhds hxz)
   have hYne : ∀ᶠ t in l, T (Y t) ≠ 0 := hY.eventually (isOpen_compl_singleton.mem_nhds hyz)
   have hpos : ∀ᶠ t in l, 0 < t := self_mem_nhdsWithin

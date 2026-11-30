@@ -12,9 +12,13 @@ The Birkhoff endpoint formulas contract the width of an order interval
 around a fixed vector. The interval endpoints may be signed. A finite
 diameter bounds the distance between the two nonzero residual images
 even when the fixed vector lies on the cone boundary.
--/
 
-open scoped ENNReal
+This oscillation contraction is the real-variable step toward the spectral
+bound on projective diameter in Wolf, *Quantum Channels & Operations*,
+Eq. (8.91) (`Notes/WolfNoteTexSource/ch08_distance_measures.tex`,
+lines 1026–1037). For the scope of Eq. (8.91) at boundary fixed points
+and infinite diameter, see `docs/paper-gaps/wolf_ch8_projective_spectral_bound.tex`.
+-/
 
 namespace ProperCone
 

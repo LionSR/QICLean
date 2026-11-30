@@ -1183,59 +1183,76 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{def:matrix_chi_squared_half}
     \lean{Matrix.PosSemidef.chiSquaredHalf}
     \leanok
-    Let $A,B$ be density matrices, and let $K=B^{-1/2}_{\mathrm{supp}}$.
-    The half-parameter quantum chi-squared divergence is
+    \uses{def:density_matrices, def:support_inverse_square_root}
+    Let $A,B$ be density matrices, and let $K=B^{-1/2}_{\mathrm{supp}}$
+    be the generalized inverse square root of $B$ on its support.
+    The half-parameter quantum chi-squared divergence of
+    \cite[Equation~(8.32)]{Wolf2012Quantum} is the finite extended
+    nonnegative real
     \begin{align}
         \chi^2_{1/2}(A\mid B)
-        &=
-        \begin{cases}
-            \operatorname{tr}[AKAK]-1, & \ker B\subseteq\ker A,\\
-            +\infty, & \text{otherwise}.
-        \end{cases}
+        &= \max\bigl(\operatorname{Re}\operatorname{tr}[AKAK]-1,\,0\bigr).
     \end{align}
-    The finite expression uses the support inverse in
-    \cite[Equation~(8.32)]{Wolf2012Quantum}.
+    Agreement with the centered trace under support inclusion is
+    established in Theorem~\ref{thm:chi_squared_half_centered}.
 \end{definition}
 
 \begin{theorem}[Centered expression on the support]
     \label{thm:chi_squared_half_centered}
     \lean{Matrix.PosSemidef.trace_centered_supportInvSqrt,
+        Matrix.PosSemidef.trace_centered_nonneg,
         Matrix.PosSemidef.chiSquaredHalf_toReal_eq_trace}
     \leanok
     \uses{def:matrix_chi_squared_half}
-    If $\ker B\subseteq\ker A$, the finite expression equals
+    For any Hermitian matrix $X$,
+    $\operatorname{Re}\operatorname{tr}[XKXK]\ge 0$.
+    If $A,B$ are density matrices with $\ker B\subseteq\ker A$, then
     \begin{align}
-        \operatorname{tr}[(A-B)K(A-B)K]
-        &=\operatorname{tr}[AKAK]-1\ge 0.
+        \chi^2_{1/2}(A\mid B)
+        &= \operatorname{tr}[(A-B)K(A-B)K]
+        = \operatorname{tr}[AKAK]-1\ge 0.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    Since $KBK=P_B$ is the support projection, $AP_B=A$ and $BP_B=B$.
-    Cyclicity of trace reduces the cross terms in the centered
-    expression to traces of $A$ and $B$, both equal to one.
-    For $Y=K^{1/2}(A-B)K^{1/2}$, cyclicity identifies the centered trace
-    with $\operatorname{tr}[Y^\ast Y]$, so the finite value is
-    nonnegative.
+    \uses{thm:support_inverse_kernel, lem:support_inverse_square_root_sandwich,
+        thm:support_projection_absorption_kernel_inclusion}
+    For any Hermitian matrix $X$, put $Y=K^{1/2}XK^{1/2}$; cyclicity of the
+    trace identifies $\operatorname{tr}[XKXK]$ with
+    $\operatorname{tr}[Y^\ast Y]$, whose real part is nonnegative.
+    Under $\ker B\subseteq\ker A$, the identity $KBK=P_B$ gives $AP_B=A$
+    and $BP_B=B$. Cyclicity of the trace reduces the cross terms in the
+    centered expression to traces of $A$ and $B$, both equal to one, and
+    applying the nonnegativity bound to $X=A-B$ shows that
+    $\chi^2_{1/2}(A\mid B)$ equals the centered real trace without truncation.
 \end{proof}
 
 \begin{corollary}[Upper projective scale bounds the chi-squared divergence]
     \label{cor:chi_squared_half_upper_scale}
     \lean{Matrix.PosSemidef.chiSquaredHalf_le_upperOrderScale_sub_one}
     \leanok
-    \uses{def:matrix_chi_squared_half,def:matrix_upper_order_scale}
-    For density matrices $A,B$,
+    \uses{def:matrix_chi_squared_half,def:matrix_upper_order_scale,
+        def:support_inverse_square_root}
+    For density matrices $A,B$, let $u$ be the upper order scale of
+    Definition~\ref{def:matrix_upper_order_scale}, so
+    $u=\lVert B^{-1/2}_{\mathrm{supp}}AB^{-1/2}_{\mathrm{supp}}\rVert_\infty$
+    when $\ker B\subseteq\ker A$ and $u=+\infty$ otherwise. Then
     \begin{align}
-        \chi^2_{1/2}(A\mid B)\le \sup(A/B)-1
+        \chi^2_{1/2}(A\mid B)\le u-1
     \end{align}
     as an inequality in the extended nonnegative reals
     \cite[Equation~(8.78)]{Wolf2012Quantum}.
+    In particular, when $\ker B\not\subseteq\ker A$ the right-hand side is
+    $+\infty$ and the inequality holds trivially.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:psd_projective_optimal_scales}
-    Without support inclusion both sides are infinite. Otherwise put
-    $W=KAK$ and $M=\lVert W\rVert_\infty=\sup(A/B)$. The trace pairing of
-    $A$ with $M I-W$ is nonnegative, so
-    $\operatorname{tr}[AW]\le M\operatorname{tr}[A]=M$.
+    When $\ker B\not\subseteq\ker A$,
+    Theorem~\ref{thm:psd_projective_optimal_scales} gives $u=+\infty$, so
+    $u-1=+\infty$ and the inequality is immediate. Otherwise put
+    $W=B^{-1/2}_{\mathrm{supp}}AB^{-1/2}_{\mathrm{supp}}$ and
+    $M=\lVert W\rVert_\infty=u$. The trace pairing of $A$ with $MI-W\ge 0$
+    is nonnegative, so $\operatorname{tr}[AW]\le M\operatorname{tr}[A]=M$
+    and hence $\operatorname{Re}\operatorname{tr}[AW]-1\le M-1$.
 \end{proof}
 
 \section{Projective pinching}
@@ -1280,8 +1297,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     For a closed convex cone $C$ in a real normed space, put
     $\inf(a/b)=\sup\{t\ge0:a-tb\in C\}$. A norm is monotone on $C$ if
     $\lVert x\rVert\le\lVert x+y\rVert$ for $x,y\in C$.
-    The supremum is finite under the hypotheses of Lemma~\ref{lem:salient_cone_ratios}
-    or Lemma~\ref{lem:lower_cone_ratio_bounds}.
+    Finiteness of the supremum is established below
+    (Lemmas~\ref{lem:salient_cone_ratios} and~\ref{lem:lower_cone_ratio_bounds}).
     Here the source notation is defined by the order description in
     \cite[Chapter~8, Equation~(8.61)]{Wolf2012Quantum}.
 \end{definition}
@@ -1308,7 +1325,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
     contradicting salience. For $a\in C$ the admissible set is closed and
     contains zero, so it contains its finite supremum. If $a$ is interior,
-    then $a-(n+1)^{-1}b\in C$ for all sufficiently large $n$.
+    then $a-(n+1)^{-1}b\in C$ for all sufficiently large $n$, so
+    $(n+1)^{-1}\le m$ and hence $m>0$.
     Writing $r=\inf(b/a)$, one has
     \begin{align}
         (b-ra)+r(a-mb)=(1-rm)b\in C.
@@ -2058,13 +2076,16 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{theorem}[Positive maps do not increase the extended projective distance]
     \label{thm:extended_projective_distance_nonexpansive}
     \lean{ProperCone.lowerRatio_le_map_of_salient,
+        ProperCone.neg_log_lowerRatio_map_le_of_salient,
         ProperCone.projectiveEDist_map_le_of_images_ne_zero}
     \leanok
     \uses{def:extended_projective_distance}
     Let $C,K$ be closed salient cones and $T$ positive from $C$ to $K$.
     If $x,y\in C$ and $y,Ty$ are nonzero, then
     $\inf(x/y)\le\inf(Tx/Ty)$.
-    If $Tx,Ty$ are both nonzero, then
+    If also $x,Tx$ are nonzero and both input ratios are positive, then
+    $-\log(\inf(Tx/Ty)\inf(Ty/Tx))\le-\log(\inf(x/y)\inf(y/x))$.
+    Whenever $Tx,Ty$ are both nonzero,
     $\overline D_K(Tx,Ty)\le\overline D_C(x,y)$.
 \end{theorem}
 \begin{proof}\leanok
@@ -2212,7 +2233,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{lem:support_inverse_square_root_sandwich,thm:support_inverse_square_root_tensor_product,
         thm:support_projection_absorption_kernel_inclusion,lem:projective_pair_normalization_cp,
-        thm:positive_map_monotone}
+        lem:is_kraus_cp_basic,thm:positive_map_monotone}
     The identity $K_AAK_A=P_A$ gives $F_A(A)=I$.
     For recovery, $A^{1/2}K_A=P_A$ and
     $A^{1/2}(I-P_A)=0$, so $G_A(E)=P_ABP_A=B$.
@@ -2298,7 +2319,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{lem:projective_pair_distance_condition_number,lem:projective_pair_condition_number,
         lem:projective_pair_order_recovery,thm:cp_unital_interpolation_condition_number,
-        lem:is_kraus_cp_comp,thm:psd_upper_scale_iff,thm:positive_map_monotone}
+        lem:is_kraus_cp_comp,thm:psd_upper_scale_iff,lem:is_kraus_cp_basic,
+        thm:positive_map_monotone}
     Write $E=F_A(B)$ and $E'=F_{A'}(B')$. If the distance inequality
     holds, the target distance is finite, hence $\ker A'=\ker B'$.
     The two distances are $\log\kappa(E)$ and $\log\kappa(E')$.
@@ -2344,7 +2366,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:trace_distance_from_extended_projective_distance}
+    \uses{thm:trace_distance_from_extended_projective_distance,
+        lem:projective_contraction_factor_monotone,thm:maximally_mixed_trace}
     For positive-definite inputs, the output projective distance is at
     most the diameter, and $k$ is nondecreasing. For arbitrary density
     matrices, let $\tau=I/d$ be the maximally mixed input and set
@@ -2392,15 +2415,16 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{lem:lower_projective_scale_composition}
     \lean{ProperCone.lowerRatio_mul_le_lowerRatio_of_salient}
     \leanok
-    \uses{lem:salient_cone_ratios}
+    \uses{def:lower_cone_ratio}
     For $x,y,z$ in a closed salient cone with $y,z\ne 0$,
-    the lower scales $m(x,y)=\inf(x/y)$ satisfy
+    the lower scales satisfy
     \begin{align}
-        m(x,y)m(y,z)\le m(x,z).
+        \inf(x/y)\inf(y/z)\le \inf(x/z).
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Put $a=m(x,y)$ and $b=m(y,z)$. The residual
+    \uses{lem:salient_cone_ratios}
+    Put $a=\inf(x/y)$ and $b=\inf(y/z)$. The residual
     $x-abz=(x-ay)+a(y-bz)$ belongs to the cone.
 \end{proof}
 
@@ -2412,30 +2436,40 @@ Theorem~\ref{thm:trace_norm_abs}.
         ProperCone.projectiveEDist_self,ProperCone.projectiveEDist_pos_smul_pos_smul}
     \leanok
     \uses{def:extended_projective_distance}
-    On a closed salient cone, $\overline D$ is symmetric, vanishes on
-    the diagonal and satisfies the triangle inequality. Nonzero $x,y$
-    have distance zero exactly when $x=ty$ for some $t>0$. Independent
-    positive rescaling preserves distance between nonzero vectors;
-    mixed pairs involving zero have infinite distance. In particular,
-    the nonzero rays carry the extended metric from
+    For all vectors $x,y$ in the ambient space, $\overline D$ is symmetric
+    and every mixed pair involving zero has infinite distance (requiring
+    neither salience nor cone membership). On a closed salient cone $C$,
+    for $x,y,z\in C$, $\overline D$ vanishes on the diagonal and satisfies
+    the triangle inequality; nonzero $x,y\in C$ have distance zero if and
+    only if $x=ty$ for some $t>0$; and independent positive rescaling
+    preserves distance between nonzero $x,y\in C$. In particular, the
+    nonzero rays of $C$ carry the extended metric from
     \cite[Equation~(8.62)]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:lower_projective_scale_composition,lem:salient_cone_ratios,
         thm:extended_projective_distance_finite}
-    Symmetry follows from the product of the two ratios. For the
-    triangle inequality only a finite right-hand side needs proof. The
-    three points are either all zero or all nonzero. In the latter case
-    composition in both directions and the negative logarithm give
+    Symmetry follows from commutativity of the product of the two ratios,
+    and mixed pairs have distance $+\infty$ by definition. For the
+    triangle inequality on $x,y,z\in C$, only a finite right-hand side
+    needs proof, in which case the three points are either all zero or
+    all nonzero. In the latter case, composition in both directions gives
     \begin{align}
-        \overline D(x,z)\le \overline D(x,y)+\overline D(y,z).
+        \inf(x/y)\inf(y/x)\cdot\inf(y/z)\inf(z/y)
+        &\le \inf(x/z)\inf(z/x),
     \end{align}
-    A nonzero pair has zero distance only if the ratio product is one.
-    The two cone residuals then become negatives of one another after
-    positive scaling, so salience makes both zero. Conversely, a
-    positive multiple supplies two reciprocal admissible scales, forcing
-    their optimal product to be one. Rescaling invariance follows by
-    inserting the rescaled points into the triangle inequality.
+    and taking $-\log$ gives $\overline D(x,z)\le\overline D(x,y)+\overline D(y,z)$.
+    A nonzero pair $x,y\in C$ has zero distance only if
+    $\inf(x/y)\inf(y/x)=1$, in which case the scaled residuals satisfy
+    \begin{align}
+        \inf(x/y)\bigl(y-\inf(y/x)\,x\bigr)
+        &= -\bigl(x-\inf(x/y)\,y\bigr).
+    \end{align}
+    Both $x-\inf(x/y)\,y$ and its opposite belong to $C$, so salience
+    forces both residuals to vanish. Conversely, a positive multiple
+    supplies two reciprocal admissible scales, forcing their optimal
+    product to be one. Rescaling invariance follows by inserting the
+    rescaled points into the triangle inequality.
 \end{proof}
 
 \begin{theorem}[Nonexpansiveness including vanishing images]
@@ -2451,10 +2485,15 @@ Theorem~\ref{thm:trace_norm_abs}.
         thm:extended_projective_distance_geometry,
         thm:extended_projective_distance_finite,lem:salient_cone_ratios}
     For finite input distance and nonzero inputs, the positive lower
-    scales in both directions imply $Tx=0$ exactly when $Ty=0$:
-    if $Tx=0$, the image residual is a negative multiple of $Ty$ in
-    the cone, so salience forces $Ty=0$. In the remaining nonzero-image
-    case apply order monotonicity of the ratios.
+    scales in both directions imply $Tx=0$ exactly when $Ty=0$: applying
+    $T$ to $x-\inf(x/y)\,y\in C$ gives
+    \begin{align}
+        Tx-\inf(x/y)\,Ty &\in K,\\
+        Tx=0 &\Longrightarrow -\inf(x/y)\,Ty\in K,
+    \end{align}
+    so salience of $K$ forces $Ty=0$ (and symmetrically if $Ty=0$).
+    In the remaining nonzero-image case apply order monotonicity of the
+    ratios.
 \end{proof}
 
 \begin{theorem}[Birkhoff contraction for finite-distance cone pairs]
@@ -2487,9 +2526,14 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
     Both perturbed vectors are interior, and the retained sandwich
     gives $\overline D_C(x_t,y_t)\le\log(M/m)=\overline D_C(x,y)$.
-    Apply the interior contraction bound and let $t$ decrease to zero.
-    The output bound is finite, so it passes to the nonzero limiting
-    images.
+    Applying the interior contraction bound for each $t>0$ and letting $t$
+    decrease to zero through positive values, continuity yields
+    \begin{align}
+        \overline D_K(Tx_t,Ty_t) &\le k(\Delta(T))\,\overline D_C(x,y),\\
+        (Tx_t,Ty_t) &\longrightarrow (Tx,Ty).
+    \end{align}
+    The right-hand side is finite and both limiting images are nonzero,
+    so the bound passes to the limit.
 \end{proof}
 
 \begin{definition}[Expanding diagonal map on the quadrant]
@@ -2536,11 +2580,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{lem:finite_projective_distance_nonnegative}
     \lean{ProperCone.finiteProjectiveDistance_nonneg_of_salient}
     \leanok
-    \uses{def:finite_projective_distance,lem:salient_cone_ratios}
+    \uses{def:finite_projective_distance}
     For nonzero $x,y$ in a closed salient cone with both lower ratios
     positive, $D_C(x,y)\ge 0$.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:salient_cone_ratios}
     The product of the two lower ratios lies in $(0,1]$.
     Taking its negative logarithm gives the inequality.
 \end{proof}
@@ -2550,7 +2595,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{ProperCone.lowerRatio_smul_add_smul_right_of_salient,
         ProperCone.lowerRatios_projectiveSegment}
     \leanok
-    \uses{def:lower_cone_ratio,lem:salient_cone_ratios}
+    \uses{def:lower_cone_ratio}
     Let $x,y$ belong to a closed salient cone $C$, and write $m(x,y)$
     for its lower order ratio. If $y\ne 0$, $a>0$, and $b\ge0$, then
     $m(ax+by,y)=a\,m(x,y)+b$. For nonzero $x,y$ and $t>0$, put
@@ -2595,7 +2640,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:projective_segment_ratios,thm:extended_projective_distance_finite,
-        lem:finite_projective_distance_nonnegative}
+        lem:finite_projective_distance_nonnegative,lem:salient_cone_ratios}
     With $m=m(x,y)$ and $n=m(y,x)$, multiplication gives
     \begin{align}
         \frac{m}{m+t}(1+tn)(m+t)\frac{n}{1+tn}=mn.
@@ -2661,13 +2706,20 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{lem:dual_order_ratio_comparison}
     Choose a nonnegative dual functional $f$ with $f(c)>0$.
-    All lower endpoints are at most $f(a)/f(c)$, and all upper
-    endpoints are at least that value. Both sets are nonempty and
-    closed, so their finite extrema are attained. If the extrema
-    coincide, the two residuals at the common endpoint are opposite.
-    Salience forces both residuals to vanish. Conversely, if
-    $a=sc$, then $s$ is admissible as both endpoints; their ordering
-    forces both extrema to equal $s$.
+    All lower bounds are at most $f(a)/f(c)$, and all upper
+    bounds are at least that value. Both sets are nonempty and
+    closed, so their finite extrema are attained. If $q_c(a)=p_c(a)=s$,
+    then
+    \begin{align}
+        u := a-sc\in C \quad\text{and}\quad -u = sc-a\in C
+        &\Longrightarrow u=0
+    \end{align}
+    by salience ($C\cap(-C)=\{0\}$), so $a=sc$. Conversely, if $a=sc$,
+    then $s$ is admissible as both a lower and an upper bound, giving
+    \begin{align}
+        s \le q_c(a) \le p_c(a) \le s,
+    \end{align}
+    so $q_c(a)=p_c(a)=s$ and hence $\omega_c(a)=0$.
 \end{proof}
 
 \begin{theorem}[Birkhoff contraction of signed interval widths]
@@ -2720,8 +2772,17 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{corollary}
 \begin{proof}\leanok
     \uses{lem:hopf_order_scales_extremal,thm:birkhoff_signed_order_interval_width}
-    Use $q_c(a)$ and $p_c(a)$ as input endpoints in the signed interval
-    estimate. The optimal output width is at most the produced width.
+    Apply Theorem~\ref{thm:birkhoff_signed_order_interval_width} with the
+    attained input bounds $m=q_c(a)$ and $M=p_c(a)$ to obtain
+    $\ell\le r$ with $Ta-\ell c,rc-Ta\in C$ and
+    $r-\ell\le k(\Delta(T))(M-m)$. Optimality of $q_c(Ta)$ and $p_c(Ta)$
+    then gives
+    \begin{align}
+        \omega_c(Ta) = p_c(Ta) - q_c(Ta)
+        \le r - \ell
+        \le k(\Delta(T))(M - m)
+        = k(\Delta(T))\,\omega_c(a).
+    \end{align}
 \end{proof}
 
 \begin{definition}[Principal order ideal]
@@ -2739,9 +2800,9 @@ Theorem~\ref{thm:trace_norm_abs}.
         ProperCone.orderOscillation_smul}
     \leanok
     \uses{def:projective_principal_order_ideal,def:hopf_order_oscillation}
-    The order ideal is closed under addition and real scaling. For
-    $c\in C\setminus\{0\}$, its oscillation is nonnegative, subadditive,
-    and absolutely homogeneous.
+    The order ideal is closed under addition and real scaling. Let $C$ be
+    closed and salient. For $c\in C\setminus\{0\}$, its oscillation is
+    nonnegative, subadditive, and absolutely homogeneous.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:hopf_order_scales_extremal}
@@ -2783,7 +2844,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:projective_principal_order_ideal,def:extended_projective_diameter}
     Let $T$ be a continuous positive endomorphism of a closed salient
-    cone of nonempty interior and fix $c\in C\setminus\{0\}$. Let $a,b$
+    cone $C$ of nonempty interior and let $Tc=c\in C\setminus\{0\}$. Let $a,b$
     lie in the order ideal of $c$, not both multiples of $c$, with
     $Ta=pa-qb$ and $Tb=qa+pb$. Then $\sqrt{p^2+q^2}\le k(\Delta(T))$.
 \end{lemma}

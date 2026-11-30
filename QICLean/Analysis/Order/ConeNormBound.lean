@@ -155,6 +155,23 @@ theorem lowerRatio_le_map_of_salient {F : Type*}
   apply le_csSup (lowerRatio_bddAbove_of_salient hK (hT _ hy) hTy₀)
   exact ⟨h₀, by simpa only [map_sub, map_smul] using hT _ hmem⟩
 
+/-- Positive linear maps between salient cones cannot increase the finite
+logarithmic projective distance when both images are nonzero and both input
+lower ratios are positive. -/
+theorem neg_log_lowerRatio_map_le_of_salient {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {K : ProperCone ℝ F}
+    (hC : (C : ConvexCone ℝ E).Salient) (hK : (K : ConvexCone ℝ F).Salient)
+    {T : E →ₗ[ℝ] F} (hT : ∀ x ∈ C, T x ∈ K)
+    {x y : E} (hx : x ∈ C) (hy : y ∈ C)
+    (hx₀ : x ≠ 0) (hy₀ : y ≠ 0) (hTx₀ : T x ≠ 0) (hTy₀ : T y ≠ 0)
+    (hxy : 0 < C.lowerRatio x y) (hyx : 0 < C.lowerRatio y x) :
+    -Real.log (K.lowerRatio (T x) (T y) * K.lowerRatio (T y) (T x)) ≤
+      -Real.log (C.lowerRatio x y * C.lowerRatio y x) := by
+  have h₁ := lowerRatio_le_map_of_salient hC hK hT hx hy hy₀ hTy₀
+  have h₂ := lowerRatio_le_map_of_salient hC hK hT hy hx hx₀ hTx₀
+  exact neg_le_neg (Real.log_le_log (mul_pos hxy hyx)
+    (mul_le_mul h₁ h₂ hyx.le (hxy.le.trans h₁)))
+
 end SalientCone
 
 variable {C} (hm : C.NormMonotone) {a b : E}
@@ -285,10 +302,7 @@ theorem neg_log_lowerRatio_map_le {F : Type*} [NormedAddCommGroup F] [NormedSpac
     (ha0 : a ≠ 0) (hb0 : b ≠ 0) (hTa : T a ≠ 0) (hTb : T b ≠ 0)
     (hab : 0 < C.lowerRatio a b) (hba : 0 < C.lowerRatio b a) :
     -Real.log (K.lowerRatio (T a) (T b) * K.lowerRatio (T b) (T a)) ≤
-      -Real.log (C.lowerRatio a b * C.lowerRatio b a) := by
-  have h₁ := lowerRatio_le_map hm hK T hT ha hb hb0 hTb
-  have h₂ := lowerRatio_le_map hm hK T hT hb ha ha0 hTa
-  exact neg_le_neg (Real.log_le_log (mul_pos hab hba)
-    (mul_le_mul h₁ h₂ hba.le (hab.le.trans h₁)))
+      -Real.log (C.lowerRatio a b * C.lowerRatio b a) :=
+  neg_log_lowerRatio_map_le_of_salient hm.salient hK.salient hT ha hb ha0 hb0 hTa hTb hab hba
 
 end ProperCone

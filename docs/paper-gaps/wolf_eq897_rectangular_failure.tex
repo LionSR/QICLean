@@ -22,6 +22,7 @@ $T:\MN{d}\to\MN{d'}$ be completely positive and put
     E&=T^*(\Id_{d'}),&
     c&=\|E\|_\infty^{-1},&
     B&=(\Id_d-cE)^{1/2}.
+    \label{eq:wolf_eq897_rectangular_failure_operators}
 \end{align}
 The flagged map is meant to take values in
 $\MN{d'}\otimes\MN{2}$, with $cT(X)$ as its flag-one block.
@@ -42,19 +43,21 @@ Cyclicity and $\tr(\tau)=1$ give
 \begin{align}
     \tr(F(X))
       &=\tr((\Id_d-cE)X)=\tr(X)-c\tr(T(X)).
+    \label{eq:wolf_eq897_rectangular_failure_trace}
 \end{align}
-As in the square case, the two flag traces sum to $\tr(X)$, and
-the success block remains $cT(X)$. If $T(X)=rY$ for a density
-matrix $Y$ and $r>0$, its success probability is $cr$.
-Such an identity implies $E\ne0$ since $\tr(EX)=r$.
+By (\ref{eq:wolf_eq897_rectangular_failure_trace}), as in the square case,
+the two flag traces sum to $\tr(X)$, and the success block remains $cT(X)$.
+If $T(X)=rY$ for a density matrix $Y$ and $r>0$, its success probability is
+$cr$. Such an identity implies $E\ne0$ since $\tr(EX)=r$.
 
-The rectangular map and its operational property are proved as
-\leanid{Matrix.flaggedDefectCompletion_spec} and
-\leanid{Matrix.exists_flaggedChannel_of_isKrausCP_family} in
-\doclink{QICLean/Channel/KrausMap/FlaggedCompletion}.
-The theorem \leanid{Matrix.flaggedChannel_square_of_isKrausCP} formalizes
-the displayed square construction without changing its flag-zero block.
-The replacement in \eqref{eq:wolf_eq897_rectangular_failure} is
+The rectangular map and its operational property hold for arbitrary input
+and output dimensions, while the displayed square construction with
+flag-zero block $BXB^\dagger$ remains valid whenever $d=d'$.\footnote{Formal
+declarations: \leanid{Matrix.flaggedDefectCompletion_spec},
+\leanid{Matrix.exists_flaggedChannel_of_isKrausCP_family}, and
+\leanid{Matrix.flaggedChannel_square_of_isKrausCP} in
+\doclink{QICLean/Channel/KrausMap/FlaggedCompletion}.}
+The replacement in (\ref{eq:wolf_eq897_rectangular_failure}) is
 a local correction of the failure term, not a restriction of the
 operational conclusion to square maps.
 
