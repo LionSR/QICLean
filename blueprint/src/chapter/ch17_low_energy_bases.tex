@@ -133,6 +133,46 @@ and the basis bounds below are the corrected statements under
     the squared mass away from the root is $1-1/S$.
 \end{proof}
 
+\begin{theorem}[Sizes of the child and parent fibers]
+    \label{thm:hastings_tree_edge_fibers}
+    \lean{ManyBody.HardCore.RootedTree.child_injective,
+        ManyBody.HardCore.RootedTree.card_parent_fiber_le}
+    \leanok
+    \uses{def:hastings_tree_sites}
+    Each vertex is the child of at most one edge and is the parent of at
+    most $b$ edges.
+\end{theorem}
+\begin{proof}\leanok
+    The child word is the edge label. If the parent is fixed, edges are
+    determined by their final letter, which takes at most $b$ values.
+\end{proof}
+
+\begin{theorem}[Lower bound for the adjoint incidence map]
+    \label{thm:hastings_tree_adjoint_bound}
+    \lean{ManyBody.HardCore.RootedTree.incidenceMatrix_adjoint_norm_ge,
+        ManyBody.HardCore.RootedTree.hastings_incidenceMatrix_adjoint_norm_ge,
+        ManyBody.HardCore.RootedTree.hastings_incidenceMatrix_adjoint_gram_ge}
+    \leanok
+    \uses{def:hastings_tree_incidence}
+    For real edge weight $a$ and a complex vector $y$ indexed by edges,
+    \begin{align*}
+        \|D^*y\|_2 \ge (1-|a|\sqrt b)\|y\|_2.
+    \end{align*}
+    If $b=256$ and $a=1/128$, the factor is $7/8$, and
+    $\operatorname{Re}\langle y,DD^*y\rangle\ge(49/64)\|y\|_2^2$.
+    \cite[Section~2]{gap:hastings05_tree_basis_counterexample}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:hastings_tree_edge_fibers}
+    Write $D^*y=Jy-aPy$, with $(Jy)_v$ the sum over edges with child $v$
+    and $(Py)_v$ the sum over edges with parent $v$.
+    By Theorem~\ref{thm:hastings_tree_edge_fibers}, the first sum has at
+    most one term, so $\|Jy\|_2=\|y\|_2$. Cauchy--Schwarz gives
+    $|(Py)_v|^2\le b\sum_{c:p(c)=v}|y_c|^2$. Summing over $v$ gives
+    $\|Py\|_2\le\sqrt b\|y\|_2$. Apply the reverse triangle inequality,
+    and use $\langle y,DD^*y\rangle=\|D^*y\|_2^2$.
+\end{proof}
+
 \section{Low-energy commutators and ground-space bases}
 \label{sec:low_energy_bases}
 
