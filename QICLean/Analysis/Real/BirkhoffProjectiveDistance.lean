@@ -27,11 +27,11 @@ namespace ProperCone
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+open scoped Classical in
 /-- Hilbert's extended projective distance, with an explicit value for
 zero pairs. The finite branch uses the two positive order ratios. -/
-noncomputable def projectiveEDist (C : ProperCone ℝ E) (x y : E) : ℝ≥0∞ := by
-  classical
-  exact if x = 0 ∧ y = 0 then 0 else
+noncomputable def projectiveEDist (C : ProperCone ℝ E) (x y : E) : ℝ≥0∞ :=
+  if x = 0 ∧ y = 0 then 0 else
     if x ≠ 0 ∧ y ≠ 0 ∧ 0 < C.lowerRatio x y ∧ 0 < C.lowerRatio y x then
       ENNReal.ofReal (C.finiteProjectiveDistance x y)
     else ⊤
@@ -73,6 +73,27 @@ and one at infinite diameter. -/
 noncomputable def projectiveContractionFactor (δ : ℝ≥0∞) : ℝ≥0∞ :=
   if δ = ⊤ then 1 else ENNReal.ofReal (Real.tanh (δ.toReal / 4))
 
+/-- The real-valued projective contraction coefficient is nondecreasing,
+including its value one at infinite diameter. -/
+theorem projectiveContractionFactor_toReal_mono :
+    Monotone (fun d : ℝ≥0∞ ↦ (projectiveContractionFactor d).toReal) := by
+  intro a b h
+  by_cases ha : a = ⊤
+  · have hb : b = ⊤ := top_unique (ha ▸ h)
+    simp [ha, hb]
+  have hnonneg (d : ℝ≥0∞) : 0 ≤ Real.tanh (d.toReal / 4) := by
+    simpa only [zero_div, Real.tanh_zero] using Real.birkhoff_tanh_quarter_mono
+      (ENNReal.toReal_nonneg (a := d))
+  change (projectiveContractionFactor a).toReal ≤
+    (projectiveContractionFactor b).toReal
+  by_cases hb : b = ⊤
+  · simp only [projectiveContractionFactor, ha, hb, ite_true, ite_false,
+      ENNReal.toReal_ofReal (hnonneg a), ENNReal.toReal_one]
+    exact (Real.tanh_lt_one _).le
+  simp only [projectiveContractionFactor, ha, hb, ite_false,
+    ENNReal.toReal_ofReal (hnonneg a), ENNReal.toReal_ofReal (hnonneg b)]
+  exact Real.birkhoff_tanh_quarter_mono (ENNReal.toReal_mono hb h)
+
 /-- The zero map has diameter zero and contraction coefficient zero. -/
 theorem projectiveDiameter_zero_and_factor_zero (C : ProperCone ℝ E) (K : ProperCone ℝ F) :
     C.projectiveDiameter K (0 : E →ₗ[ℝ] F) = 0 ∧ projectiveContractionFactor 0 = 0 := by
@@ -80,15 +101,6 @@ theorem projectiveDiameter_zero_and_factor_zero (C : ProperCone ℝ E) (K : Prop
   · apply le_antisymm _ bot_le
     exact iSup_le fun _ ↦ iSup_le fun _ ↦ by simp
   · simp [projectiveContractionFactor, Real.tanh_zero]
-
-private theorem lowerRatio_le_map_of_salient {C : ProperCone ℝ E} {K : ProperCone ℝ F}
-    (hC : (C : ConvexCone ℝ E).Salient) (hK : (K : ConvexCone ℝ F).Salient)
-    {T : E →ₗ[ℝ] F} (hT : ∀ x ∈ C, T x ∈ K)
-    {x y : E} (hx : x ∈ C) (hy : y ∈ C) (hy₀ : y ≠ 0) (hTy₀ : T y ≠ 0) :
-    C.lowerRatio x y ≤ K.lowerRatio (T x) (T y) := by
-  obtain ⟨h₀, hmem⟩ := lowerRatio_mem_of_salient hC hx hy hy₀
-  apply le_csSup (lowerRatio_bddAbove_of_salient hK (hT _ hy) hTy₀)
-  exact ⟨h₀, by simpa only [map_sub, map_smul] using hT _ hmem⟩
 
 /-- A positive linear map cannot increase the extended distance when both
 images are nonzero. Input pairs with infinite distance require no bound. -/

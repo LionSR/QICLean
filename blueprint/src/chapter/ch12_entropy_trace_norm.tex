@@ -1497,7 +1497,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{definition}[Interior projective diameter and contraction coefficient]
     \label{def:extended_projective_diameter}
-    \lean{ProperCone.projectiveDiameter, ProperCone.projectiveContractionFactor}
+    \lean{ProperCone.projectiveDiameter, ProperCone.projectiveContractionFactor,
+        ProperCone.projectiveContractionFactor_toReal_mono}
     \leanok
     \uses{def:extended_projective_distance}
     Let $\overline D_C$ denote the extended distance. The diameter and
@@ -1511,7 +1512,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         \end{cases}
     \end{align}
     This is the diameter in \cite[Equation~(8.88)]{Wolf2012Quantum};
-    the second branch uses $\tanh(+\infty)=1$.
+    the second branch uses $\tanh(+\infty)=1$. The coefficient is nondecreasing.
 \end{definition}
 
 \begin{theorem}[Diameter and coefficient of the zero map]
@@ -1528,11 +1529,14 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Positive maps do not increase the extended projective distance]
     \label{thm:extended_projective_distance_nonexpansive}
-    \lean{ProperCone.projectiveEDist_map_le_of_images_ne_zero}
+    \lean{ProperCone.lowerRatio_le_map_of_salient,
+        ProperCone.projectiveEDist_map_le_of_images_ne_zero}
     \leanok
     \uses{def:extended_projective_distance}
     Let $C,K$ be closed salient cones and $T$ positive from $C$ to $K$.
-    If $x,y\in C$ and $Tx,Ty$ are nonzero, then
+    If $x,y\in C$ and $y,Ty$ are nonzero, then
+    $\inf(x/y)\le\inf(Tx/Ty)$.
+    If $Tx,Ty$ are both nonzero, then
     $\overline D_K(Tx,Ty)\le\overline D_C(x,y)$.
 \end{theorem}
 \begin{proof}\leanok
