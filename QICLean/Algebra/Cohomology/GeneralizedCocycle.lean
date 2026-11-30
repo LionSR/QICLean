@@ -44,6 +44,13 @@ Moved from TNLean, `TNLean/Algebra/GeneralizedCocycle.lean` at commit `49b78ed82
 * `LSymbol.IsGeneralizedCocycle`: the equation `dΩ = 1`.
 * `LSymbol.regularMatrix`: the regular-action matrix `Xˣ_g`.
 * `LSymbol.determinantCochain`: the cochain `χˣ_g = det Xˣ_g`.
+* `GeneralizedCohomology.mulOppositeAction`: scoped `MulDistribMulAction` of `Gᵐᵒᵖ`
+  on `X → M` induced by a left action of `G` on `X`.
+* `GeneralizedCohomology.toMulOppositeCochain`,
+  `GeneralizedCohomology.gaugeToMulOppositeCochain`: argument-reversing reindexings
+  of label-dependent 2- and 1-cochains to `Gᵐᵒᵖ`.
+* `GeneralizedCohomology.H2Class`: the class of a generalized 2-cocycle in Mathlib's
+  `groupCohomology.H2 (Rep.ofMulDistribMulAction Gᵐᵒᵖ (X → Units ℂ))`.
 
 ## Main results
 
