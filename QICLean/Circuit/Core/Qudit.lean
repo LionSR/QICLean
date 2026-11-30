@@ -42,6 +42,9 @@ controlled gate of the phase gate `R_k = diag(1, e^{2πi/2^k})`.
 * `QuantumCircuit.Qubit.hadamard_apply` — the entries `(−1)^{xy}/√2` of the Hadamard gate.
 * `QuantumCircuit.Qubit.controlled_phaseShift` — the controlled phase gate of qubits is the
   controlled phase of `Fin 2`.
+* `QuantumCircuit.Qubit.single_kronecker_one_mul_controlled` and
+  `QuantumCircuit.Qubit.controlled_deferred_measurement` — the principle of deferred measurement
+  for a control-diagonal gate `|0⟩⟨0| ⊗ 1 + |1⟩⟨1| ⊗ V`.
 -/
 
 open Matrix ManyBody Complex
@@ -201,6 +204,47 @@ theorem controlled_phaseShift (k : ℕ) : controlled (phaseShift k) = Qudit.cont
   rw [controlled_apply]
   fin_cases c <;> fin_cases c' <;> fin_cases t <;> fin_cases t' <;>
     simp [phaseShift, Qudit.controlledPhase, one_apply]
+
+/-- **Deferred measurement (Kraus-operator form):** projecting the control qubit onto `|b⟩⟨b|`
+after `W = |0⟩⟨0| ⊗ 1 + |1⟩⟨1| ⊗ V` equals projecting the control qubit first and then applying
+`V ^ (b : ℕ)` on the target (Griffiths–Niu, PRL 76 (1996) 3228; Nielsen–Chuang, §4.4). -/
+theorem single_kronecker_one_mul_controlled {β : Type} [Fintype β] [DecidableEq β]
+    (V : Matrix β β ℂ) (b : Fin 2) :
+    (Matrix.single b b (1 : ℂ) ⊗ₖ (1 : Matrix β β ℂ)) * controlled V =
+      ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ V ^ (b : ℕ)) *
+        (Matrix.single b b (1 : ℂ) ⊗ₖ (1 : Matrix β β ℂ)) := by
+  ext ⟨c, y⟩ ⟨c', x⟩
+  simp only [Matrix.mul_apply, Fintype.sum_prod_type, kroneckerMap_apply, Matrix.single_apply,
+    one_apply, controlled_apply]
+  fin_cases b <;> fin_cases c <;> fin_cases c' <;> simp [one_apply]
+
+/-- **Deferred measurement (instrument form):** for any operator `ρ` on the control qubit and
+target and any outcome `b : Fin 2`, with `P_b = |b⟩⟨b| ⊗ 1` and
+`W = |0⟩⟨0| ⊗ 1 + |1⟩⟨1| ⊗ V`,
+`P_b (W ρ Wᴴ) P_b = (1 ⊗ V^b) (P_b ρ P_b) (1 ⊗ V^b)ᴴ`
+(Griffiths–Niu, PRL 76 (1996) 3228; Nielsen–Chuang, §4.4). -/
+theorem controlled_deferred_measurement {β : Type} [Fintype β] [DecidableEq β]
+    (V : Matrix β β ℂ) (ρ : Matrix (Fin 2 × β) (Fin 2 × β) ℂ) (b : Fin 2) :
+    let P : Matrix (Fin 2 × β) (Fin 2 × β) ℂ :=
+      Matrix.single b b (1 : ℂ) ⊗ₖ (1 : Matrix β β ℂ)
+    P * (controlled V * ρ * (controlled V)ᴴ) * P =
+      ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ V ^ (b : ℕ)) * (P * ρ * P) *
+        ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ V ^ (b : ℕ))ᴴ := by
+  intro P
+  have hP : Pᴴ = P := by
+    ext ⟨c, y⟩ ⟨c', x⟩
+    simp only [P, conjTranspose_apply, kroneckerMap_apply, Matrix.single_apply, one_apply]
+    by_cases hc : b = c <;> by_cases hc' : b = c' <;> by_cases hy : y = x <;>
+      simp [hc, hc', hy, eq_comm]
+  have h := single_kronecker_one_mul_controlled V b
+  calc P * (controlled V * ρ * (controlled V)ᴴ) * P
+      = (P * controlled V) * ρ * (P * controlled V)ᴴ := by
+          simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc, hP]
+    _ = (((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ V ^ (b : ℕ)) * P) * ρ *
+          (((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ V ^ (b : ℕ)) * P)ᴴ := by rw [h]
+    _ = ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ V ^ (b : ℕ)) * (P * ρ * P) *
+          ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ V ^ (b : ℕ))ᴴ := by
+          simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc, hP]
 
 end Qubit
 
