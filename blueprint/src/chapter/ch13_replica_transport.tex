@@ -283,19 +283,24 @@ which gives the proposition without hypotheses beyond those of the source.
       TensorPower.ReplicaTransport.TransportData.intervalIntegrable_entropyGain}
     \leanok
     \uses{lem:replica_transport_states}
-    For fixed $k$ and nonzero $x\in\mathcal S_k$, the entropy-gain term of
-    \cite[Proposition~7.4]{OpenAI2026AreaLaw} is integrable in $p$ on $[0,1]$.
+    For fixed $k$ and nonzero $x\in\mathcal S_k$, each summand
+    $G(p)=\int m_{1/4}(u)\operatorname{Tr}(\sigma_{h,u}Q)\,du$ (for Hermitian $Q$) is
+    measurable in $p$ and bounded by $\|Q\|/2$ on $(0,1)$; moreover, for every $x$ (including
+    $x=0$), the entropy-gain term of \cite[Proposition~7.4]{OpenAI2026AreaLaw} is integrable in
+    $p$ on $[0,1]$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each summand is $G(p)=\int m_{1/4}(u)\operatorname{Tr}(\sigma_{h,u}Q)\,du$ with $Q$
-    Hermitian. Replacing the old input $A_h$ by $A_h^{1/2}e^{\delta Q}A_h^{1/2}$ changes
+    Replacing the old input $A_h$ by $A_h^{1/2}e^{\delta Q}A_h^{1/2}$ changes
     $-\log N(p)^2$ at $\delta=0$ at rate $(1-p)w_hG(p)$, by the norm-derivative formula and
     the leaf identity. For fixed $\delta$ the perturbed norm is continuous in $p$, so
     $(1-p)w_hG(p)$ is a pointwise limit of continuous functions on $(0,1)$ and hence
-    measurable. The states are density matrices, so $|G(p)|\le\|Q\|/2$. The source asserts
-    the integration (\texttt{06-transport.tex} lines 427--429) and bounds the integrand
-    (lines 769--779); measurability is the remaining point.
+    measurable. The states are density matrices, so $|G(p)|\le\|Q\|/2$. Writing the entropy
+    gain as $\sum_h w_h\,G_h(p)$, where $G_h(p)$ is the analogous integral at the old leaf of
+    $h$, each summand is integrable on $[0,1]$ for every $x$ (vanishing identically when
+    $x=0$), hence so is the finite sum. The source asserts the integration
+    (\texttt{06-transport.tex} lines 427--429) and bounds the integrand (lines 769--779);
+    measurability is the remaining point.
 \end{proof}
 
 \begin{theorem}[The skew bound at a split leaf]\label{thm:replica_split_skew_bound}

@@ -3,26 +3,27 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.BandMetric.EntropyGain
 import QICLean.Channel.OperatorMean.LeafDerivative
 import QICLean.ManyBody.Replica.BandMetric.Proposition
 
 /-!
-# Integrability of the entropy gain in the interpolation parameter
+# Measurability and uniform bounds for the entropy-gain integrand
 
 Proposition 7.4 of the area-law paper asserts that the entropy estimate can be integrated over
 a closed subinterval of `[0, 1]` (`06-transport.tex` lines 427--429), and its proof notes that
-the entropy integrand is uniformly bounded (lines 769--779). Integration also needs the
-entropy-gain term to be measurable in the interpolation parameter `p`, which the source does
-not discuss. This file proves it.
+the entropy integrand is uniformly bounded (lines 769--779). Integration also needs each
+summand of the entropy gain to be measurable in the interpolation parameter `p`, which the
+source does not discuss. This file proves the measurability and the uniform bound.
 
 Each summand of the entropy gain is a transport-state expectation
 `G(p) = ∫ m_{1/4}(u) Tr(σ_{h,u} Q) du` with `Q` Hermitian. Perturbing the old input `A_h` along
 `A_h^{1/2} e^{δ Q} A_h^{1/2}` changes `-log N(p)²` at rate `(1 - p) w_h G(p)`
 (`Matrix.Transport.hasDerivAt_neg_log_filteredNormSq_leafPerturbation`). For fixed `δ` the
 perturbed norm is continuous in `p`, so `(1 - p) w_h G(p)` is a pointwise limit of continuous
-functions on `(0, 1)` and hence measurable there. The states are density matrices, so
-`|G(p)| ≤ ‖Q‖ / 2`, and the entropy gain is integrable on `[0, 1]`.
+functions on `(0, 1)` and hence measurable there (`aestronglyMeasurable_integral_state`). The
+states are density matrices, so `|G(p)| ≤ ‖Q‖ / 2` (`abs_integral_state_le`). The resulting
+`IntervalIntegrable` statement for the entropy gain itself (`intervalIntegrable_entropyGain`)
+is proved in `QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral`.
 
 The proofs are written from the paper; no Lean source was adapted.
 
@@ -184,51 +185,6 @@ theorem re_trace_mul_hermPart {m : Type*} [Fintype m] {ρ : Matrix m m ℂ} (hρ
     Complex.conj_im]
   norm_num
   ring
-
-/-- **The entropy gain is integrable on `[0, 1]`** (`06-transport.tex` lines 427--429 and
-769--779): it is measurable in `p` and bounded uniformly in `0 < p < 1`. -/
-theorem intervalIntegrable_entropyGain (hD : D.IsAdmissible) {t : ℝ} (ht : 0 ≤ t) {k : ℕ}
-    (hcomm : D.CrossBandCommute n t k) {pre : Config k (fun v => Fin (n v)) → ℂ}
-    (hpre : pre ≠ 0) : IntervalIntegrable (D.entropyGain n t k pre) volume 0 1 := by
-  set F : ∀ h, Fin K → ((∀ v, Fin (n v)) → ℂ) → ℝ := fun h g θ => ∑ c, (D.choiceTree h).weight c *
-    moveEta n (D.old h g) (D.move h c g) ((EuclideanSpace.equiv _ ℂ).symm θ)
-  have hFc : ∀ h g, Continuous (F h g) := fun h g =>
-    continuous_finsetSum _ fun c _ => continuous_const.mul (continuous_moveEta _ _)
-  set Q : H → Fin K → Matrix (Config k fun v => Fin (n v)) (Config k fun v => Fin (n v)) ℂ :=
-    fun h g => hermPart (coherentAverage k (base n) (F h g))
-  have hQ : ∀ h g, (Q h g).IsHermitian := fun h g => isHermitian_hermPart _
-  have hstate : ∀ p ∈ Ioo (0 : ℝ) 1, ∀ h g u,
-      realCoherentIntegral k (base n) (D.state n t k pre p ⟨h, none⟩ u) (F h g) =
-        (D.state n t k pre p ⟨h, none⟩ u * Q h g).trace.re := fun p hp h g u => by
-    rw [re_trace_mul_hermPart (D.posSemidef_state hD ht hcomm pre p _ u).isHermitian,
-      trace_mul_coherentAverage k (base n) (hFc h g)]
-  have heq : ∀ p ∈ Ioo (0 : ℝ) 1, D.entropyGain n t k pre p = ∑ h, ∑ g,
-      D.histTree.weight h * ∫ u, Transport.fourierWeight u *
-        (D.state n t k pre p ⟨h, none⟩ u * Q h g).trace.re := fun p hp => by
-    unfold entropyGain
-    refine Finset.sum_congr rfl fun h _ => Finset.sum_congr rfl fun g _ => ?_
-    congr 1
-    refine integral_congr_ae (Eventually.of_forall fun u => ?_)
-    simp only
-    rw [hstate p hp h g u]
-  rw [intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one]
-  set B : ℝ := ∑ h, ∑ g, D.histTree.weight h * (‖Q h g‖ / 2)
-  have hmeas : AEStronglyMeasurable (fun p => ∑ h, ∑ g, D.histTree.weight h *
-      ∫ u, Transport.fourierWeight u * (D.state n t k pre p ⟨h, none⟩ u * Q h g).trace.re)
-      (volume.restrict (Ioo 0 1)) :=
-    Finset.aestronglyMeasurable_fun_sum _ fun h _ =>
-      Finset.aestronglyMeasurable_fun_sum _ fun g _ => aestronglyMeasurable_const.mul
-        (D.aestronglyMeasurable_integral_state hD ht hcomm hpre h (hQ h g))
-  refine (show IntegrableOn _ (Ioo (0 : ℝ) 1) volume from
-    ⟨hmeas, HasFiniteIntegral.restrict_of_bounded (C := B) (by simp) ?_⟩).congr_fun
-    (fun p hp => (heq p hp).symm) measurableSet_Ioo
-  filter_upwards [ae_restrict_mem measurableSet_Ioo] with p hp
-  rw [Real.norm_eq_abs]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun h _ =>
-    (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun g _ => ?_))
-  rw [abs_mul, abs_of_pos (hD.histWeight_pos h)]
-  exact mul_le_mul_of_nonneg_left (D.abs_integral_state_le hD ht hcomm hpre hp _ (hQ h g))
-    (hD.histWeight_pos h).le
 
 end TensorPower.ReplicaTransport.TransportData
 
