@@ -11,6 +11,7 @@ Authors: QICLean contributors
 import QICLean.Analysis.Real.BellOverlapLogBound
 import QICLean.Analysis.Real.BernsteinScalar
 import QICLean.Analysis.Real.BirkhoffContractionScalar
+import QICLean.Analysis.Real.BirkhoffOrderTransport
 import QICLean.Analysis.Real.CappedGeometricSum
 import QICLean.Analysis.Real.ChebyshevFilter
 import QICLean.Analysis.Real.ComplexSqrt

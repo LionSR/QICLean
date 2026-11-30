@@ -1283,6 +1283,61 @@ Theorem~\ref{thm:trace_norm_abs}.
     with the diameter.
 \end{proof}
 
+\begin{theorem}[Birkhoff order bounds from the two residuals]
+    \label{thm:birkhoff_order_sandwich_from_residuals}
+    \lean{ProperCone.birkhoff_endpoints_mem_of_residual_order,
+        ProperCone.exists_birkhoff_order_sandwich}
+    \leanok
+    Write $x\le_C y$ for $y-x\in C$, and let $u=x-my$ and $v=My-x$.
+    If $\alpha v\le_C u\le_C\beta v$ with $\alpha,\beta\ge0$, then
+    \begin{align}
+        Ly\le_C x\le_C Uy,\qquad
+        L=\frac{M\alpha+m}{1+\alpha},\qquad
+        U=\frac{M\beta+m}{1+\beta}.
+    \end{align}
+    If additionally $0<\alpha\le\beta$, $0<m\le M$, and
+    $\log(\beta/\alpha)\le\Delta$, then $0<L\le U$ and
+    \begin{align}
+        \log(U/L)\le\tanh(\Delta/4)\log(M/m).
+    \end{align}
+    This is the residual comparison in the proof of
+    \href{https://arxiv.org/pdf/1102.5170}{Reeb, Kastoryano and Wolf, Theorem~4}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:birkhoff_scalar_log_ratio}
+    Clearing positive denominators gives
+    \begin{align}
+        (1+\alpha)(x-Ly)&=u-\alpha v\in C,\\
+        (1+\beta)(Uy-x)&=\beta v-u\in C.
+    \end{align}
+    Multiplying by the positive reciprocals proves the order bounds.
+    With the additional hypotheses $L>0$, and the numerator of $U-L$
+    over the common denominator is $(M-m)(\beta-\alpha)\ge0$.
+    Theorem~\ref{thm:birkhoff_scalar_log_ratio} bounds the logarithm.
+\end{proof}
+
+\begin{theorem}[Interior cone residuals after relaxing the interval]
+    \label{thm:birkhoff_relaxed_interior_residuals}
+    \lean{ProperCone.add_pos_smul_mem_interior,
+        ProperCone.birkhoff_relaxed_residuals_mem_interior}
+    \leanok
+    If $z\in C$, $y\in\operatorname{int}C$, and $\epsilon>0$, then
+    $z+\epsilon y\in\operatorname{int}C$.
+    Thus if $my\le_C x\le_C My$, both $x-(m-\epsilon)y$ and
+    $(M+\epsilon)y-x$ lie in $\operatorname{int}C$.
+\end{theorem}
+\begin{proof}\leanok
+    The continuous map $w\mapsto\epsilon^{-1}(w-z)$ takes
+    $z+\epsilon y$ to $y$. Its inverse image of $\operatorname{int}C$
+    is an open neighborhood inside $C$: if $\epsilon^{-1}(w-z)\in C$,
+    then $w=z+\epsilon(\epsilon^{-1}(w-z))\in C$.
+    For the two relaxed residuals,
+    \begin{align}
+        x-(m-\epsilon)y&=(x-my)+\epsilon y,\\
+        (M+\epsilon)y-x&=(My-x)+\epsilon y.
+    \end{align}
+\end{proof}
+
 \begin{definition}[Expanding diagonal map on the quadrant]
     \label{def:expanding_quadrant_map}
     \lean{ProjectiveDiameterCounterexample.quadrant,
