@@ -110,17 +110,6 @@ theorem upperOrderScale_eq_norm_or_top (hA : A.PosSemidef) (hB : B.PosSemidef) :
       exact hker ((hA.le_smul_iff_kernel_le_and_norm_supportInvSqrt hB ht).1 hle).1
     rw [hempty, sInf_empty]
 
-private theorem inv_smul_le_iff {E : Type*} [AddCommMonoid E] [PartialOrder E]
-    [Module ℝ E] [PosSMulMono ℝ E] {X Y : E} {r : ℝ} (hr : 0 < r) :
-    r • X ≤ Y ↔ X ≤ r⁻¹ • Y := by
-  constructor
-  · intro h
-    simpa only [smul_smul, inv_mul_cancel₀ hr.ne', one_smul] using
-      smul_le_smul_of_nonneg_left h (inv_nonneg.mpr hr.le)
-  · intro h
-    simpa only [smul_smul, mul_inv_cancel₀ hr.ne', one_smul] using
-      smul_le_smul_of_nonneg_left h hr.le
-
 open Classical in
 /-- Wolf (8.77): the lower scale is attained at the inverse of the reverse
 support-normalized norm when the reverse support condition holds. If that
@@ -143,17 +132,17 @@ theorem isGreatest_lowerScale_inv_norm_or_zero (hA : A.PosSemidef) (hB : B.PosSe
       exact le_antisymm (by simpa only [hz, zero_smul] using hmin.1.2)
         (Matrix.nonneg_iff_posSemidef.mpr hB)
     have hi := inv_pos.mpr hpos
-    refine ⟨⟨hi.le, (inv_smul_le_iff hi).2 (by simpa only [inv_inv] using hmin.1.2)⟩, ?_⟩
+    refine ⟨⟨hi.le, (le_inv_smul_iff_of_pos hi).1 (by simpa only [inv_inv] using hmin.1.2)⟩, ?_⟩
     rintro r ⟨hr, hle⟩
     rcases hr.lt_or_eq with hr' | hr'
-    · have h := hmin.2 ⟨inv_nonneg.mpr hr, (inv_smul_le_iff hr').1 hle⟩
+    · have h := hmin.2 ⟨inv_nonneg.mpr hr, (le_inv_smul_iff_of_pos hr').2 hle⟩
       simpa only [inv_inv] using inv_anti₀ hpos h
     · simpa only [← hr'] using hi.le
   · rw [ite_eq_right hker]
     refine ⟨⟨le_rfl, by simpa only [zero_smul] using Matrix.nonneg_iff_posSemidef.mpr hA⟩, ?_⟩
     rintro r ⟨hr, hle⟩
     by_contra! h
-    have hupper := (inv_smul_le_iff h).1 hle
+    have hupper := (le_inv_smul_iff_of_pos h).2 hle
     exact hker ((hB.le_smul_iff_kernel_le_and_norm_supportInvSqrt hA
       (inv_nonneg.mpr hr)).1 hupper).1
 
