@@ -29,6 +29,8 @@ Moved from TNLean, `TNLean/Algebra/CocycleCohomology.lean` at commit `49b78ed821
 * `groupCohomology.IsMulCocycle₂` : the multiplicative 2-cocycle condition
 * `groupCohomology.IsMulCoboundary₂` : the multiplicative 2-coboundary condition
 * `ScalarCohomology.trivialMulDistribMulAction` : the trivial action on a coefficient group
+* `ScalarCohomology.scalarRepresentationEquiv` : additive equivalence between `Additive ℂˣ`
+  and the trivial representation `Rep.ofMulDistribMulAction G ℂˣ`
 * `scalarRepresentationRes` : restriction of the trivial representation on `ℂˣ`
   along a group homomorphism, the coefficient map of Mathlib's restriction
 * `ScalarCocycle.commPhase` : the commutator phase `ω(g,h) ω(h,g)⁻¹`
@@ -77,6 +79,17 @@ scoped instance trivialMulDistribMulAction {A : Type} [CommGroup A] :
 theorem ofMulDistribMulAction_ρ_apply (a : G) (x : Rep.ofMulDistribMulAction G ℂˣ) :
     (Rep.ofMulDistribMulAction G ℂˣ).ρ a x = x :=
   rfl
+
+/-- The underlying additive group of the trivial representation on `ℂˣ`
+(notation for `Units ℂ`) is `Additive ℂˣ`. -/
+noncomputable def scalarRepresentationEquiv (G : Type) [Group G] :
+    Additive (Units ℂ) ≃+ Rep.ofMulDistribMulAction G ℂˣ :=
+  (Rep.toAdditive (M := G) (G := Units ℂ)).symm
+
+@[simp]
+theorem scalarRepresentationEquiv_ofMul_eq_zero_iff (z : Units ℂ) :
+    scalarRepresentationEquiv G (Additive.ofMul z) = 0 ↔ z = 1 := by
+  rw [AddEquivClass.map_eq_zero_iff, ofMul_eq_zero]
 
 end ScalarCohomology
 

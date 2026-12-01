@@ -248,6 +248,83 @@ following Franco-Rubio, Bochniak and Cirac~\cite{FrancoRubio2025MPUGauging}.
     makes each identity-axis value of $(d\beta)\omega$ equal to one.
 \end{proof}
 
+\begin{definition}[Third group cohomology with a coefficient action]
+    \label{def:mpug_h3_coefficient_action}
+    \lean{groupCohomology.cochainsIso₄,
+        groupCohomology.d₃₄,
+        groupCohomology.comp_d₃₄_eq,
+        groupCohomology.eq_d₃₄_comp_inv,
+        groupCohomology.d₂₃_comp_d₃₄,
+        groupCohomology.shortComplexH3,
+        groupCohomology.cocycles₃,
+        groupCohomology.cocycles₃.coe_mk,
+        groupCohomology.cocycles₃.val_eq_coe,
+        groupCohomology.cocycles₃_ext,
+        groupCohomology.mem_cocycles₃_def,
+        groupCohomology.mem_cocycles₃_iff,
+        groupCohomology.d₂₃_apply_mem_cocycles₃,
+        groupCohomology.cocycles₃.d₃₄_apply,
+        groupCohomology.coboundaries₃,
+        groupCohomology.coboundaries₃_le_cocycles₃,
+        groupCohomology.IsMulCocycle₃,
+        groupCohomology.IsMulCoboundary₃,
+        groupCohomology.cocyclesOfIsMulCocycle₃,
+        groupCohomology.isMulCocycle₃_of_mem_cocycles₃,
+        groupCohomology.coboundariesOfIsMulCoboundary₃,
+        groupCohomology.isMulCoboundary₃_of_mem_coboundaries₃,
+        groupCohomology.d₂₃_toMul,
+        groupCohomology.isoShortComplexH3,
+        groupCohomology.isoCocycles₃,
+        groupCohomology.isoCocycles₃_hom_comp_i,
+        groupCohomology.isoCocycles₃_inv_comp_iCocycles,
+        groupCohomology.H3,
+        groupCohomology.H3π}
+    \leanok
+    Let $A$ be a module over a commutative ring, equipped with a linear action
+    $\rho$ of a group $G$. On cochains $f\colon G^3\to A$, set
+    \begin{align}
+        (d^3f)(a,b,c,d)
+         & =\rho(a)f(b,c,d)-f(ab,c,d)+f(a,bc,d)-f(a,b,cd)+f(a,b,c).
+        \label{eq:mpug_h3_general_d3}
+    \end{align}
+    Write $Z^3=\ker d^3$ and $B^3=\operatorname{im}d^2$. Since $d^3d^2=0$,
+    the short complex $(d^2,d^3)$ is isomorphic to the degree-three short
+    complex of the inhomogeneous cochain complex, defining
+    $H^3(G,A)=Z^3/B^3$ together with its projection
+    $\pi_3\colon Z^3\to H^3(G,A)$. For a multiplicative abelian group $M$
+    with a group action of $G$ by automorphisms, the same definitions on the
+    underlying additive group give
+    \begin{align}
+        f(ab,c,d)\,f(a,b,cd)
+         & =(a\cdot f(b,c,d))\,f(a,bc,d)\,f(a,b,c),
+        \label{eq:mpug_h3_mul_cocycle}                                       \\
+        (d^2\beta)(a,b,c)
+         & =\frac{(a\cdot\beta(b,c))\,\beta(a,bc)}{\beta(ab,c)\,\beta(a,b)}.
+        \label{eq:mpug_h3_mul_coboundary}
+    \end{align}
+    Neither the cochains nor the coboundaries are required to be normalized.
+\end{definition}
+
+\begin{theorem}[Equality of third cohomology classes]
+    \label{thm:mpug_h3_coefficient_action_eq}
+    \lean{groupCohomology.H3π_eq_zero_iff,
+        groupCohomology.H3π_eq_iff,
+        groupCohomology.H3_induction_on}
+    \leanok
+    \uses{def:mpug_h3_coefficient_action}
+    For $x,y\in Z^3$, one has $\pi_3(x)=\pi_3(y)$ if and only if
+    $x-y\in B^3$. In particular, $\pi_3(x)=0$ if and only if $x\in B^3$,
+    and every class in $H^3(G,A)$ is represented by an element of $Z^3$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:mpug_h3_coefficient_action}
+    The isomorphism between the tuple short complex and the degree-three
+    inhomogeneous short complex transfers $\pi_3$ to the quotient projection
+    $Z^3\to Z^3/B^3$, which is surjective with kernel $B^3$. Thus
+    $\pi_3(x)=0$ if and only if $x\in B^3$, and linearity gives
+    $\pi_3(x)=\pi_3(y)$ if and only if $x-y\in B^3$.
+\end{proof}
+
 \begin{definition}[Scalar three-cocycles in degree-three group cohomology]
     \label{def:mpug_h3_group_cohomology}
     \lean{ScalarCohomology.scalarRepresentationEquiv,
@@ -331,6 +408,54 @@ following Franco-Rubio, Bochniak and Cirac~\cite{FrancoRubio2025MPUGauging}.
     two cochains. This gives (\ref{eq:mpug_h3_cohomologous}), and taking
     $\eta=1$ gives (\ref{eq:mpug_h3_trivial}). Surjectivity holds because
     every inhomogeneous $3$-cocycle is a scalar $3$-cocycle.
+\end{proof}
+
+\begin{definition}[Multiplicative values of inhomogeneous three-cochains]
+    \label{def:mpug_h3_scalar_values}
+    \lean{groupCohomology.scalarCochainValue₃,
+        groupCohomology.scalarCocycleValue₃,
+        groupCohomology.scalarCochainValue₃_iCocycles,
+        groupCohomology.scalarCocycleValue₃_mk}
+    \leanok
+    \uses{def:mpug_h3_group_cohomology}
+    Let $A$ be the trivial integral representation on the additive form of
+    $\C^\times$. For an inhomogeneous three-cochain $f\colon G^3\to A$, let
+    $\omega_f(a,b,c)\in\C^\times$ denote its multiplicative value at
+    $(a,b,c)$. For an inhomogeneous three-cocycle, define its multiplicative
+    values to be those of its underlying three-cochain.
+\end{definition}
+
+\begin{theorem}[Multiplicative values determine a scalar three-cocycle]
+    \label{thm:mpug_h3_scalar_values}
+    \lean{groupCohomology.d_iCocycles₃,
+        groupCohomology.scalarCochainValue₃_zero,
+        groupCohomology.scalarCocycleValue₃_zero,
+        groupCohomology.scalarCocycleValue₃_neg,
+        groupCohomology.scalarCocycleValue₃_injective,
+        groupCohomology.scalarCochainValue₃_cocycle}
+    \leanok
+    \uses{def:mpug_h3_scalar_values, def:mpug_three_cocycle}
+    The cochain underlying an inhomogeneous three-cocycle has zero
+    differential, and every closed inhomogeneous three-cochain
+    $f\colon G^3\to A$ satisfies the multiplicative three-cocycle
+    equation~(\ref{eq:mpug_three_cocycle}) for $\omega_f$. A three-cocycle is
+    uniquely determined by its multiplicative values; the zero cochain and
+    zero cocycle take the constant value $1$, and negating a cocycle inverts
+    every value.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:mpug_h3_scalar_values}
+    The inclusion of three-cocycles into three-cochains composes with the
+    degree-three differential to zero and is injective, as is the additive
+    identification between $A$ and $\C^\times$. Hence a three-cocycle is
+    uniquely determined by its multiplicative values, the zero element maps to
+    $1$, and negation becomes inversion. Expanding the degree-three
+    inhomogeneous differential with trivial action at $(a,b,c,d)$ turns
+    $df=0$ into
+    \begin{align}
+        \omega_f(ab,c,d)\,\omega_f(a,b,cd)
+         & =\omega_f(a,b,c)\,\omega_f(a,bc,d)\,\omega_f(b,c,d).
+    \end{align}
 \end{proof}
 
 \begin{definition}[Cyclic invariant of a scalar three-cochain]

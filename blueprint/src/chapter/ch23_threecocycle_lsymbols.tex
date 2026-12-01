@@ -34,6 +34,79 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     % Source anchor: arXiv:2502.20257, eq:omega_and_Ls.
 \end{definition}
 
+\begin{definition}[Permutation coefficients and label coordinates]
+    \label{def:mpug_permutation_coefficients}
+    \lean{PermutationCochains.permutationMulDistribMulAction,
+        PermutationCochains.representation,
+        PermutationCochains.representation_ρ_apply,
+        PermutationCochains.oneCochainEquiv,
+        PermutationCochains.twoCochainEquiv}
+    \leanok
+    \uses{def:mpug_l_symbols}
+    Let $M$ be an abelian multiplicative group and let $G$ act on a set
+    $\mathsf X$. The function group $A=\operatorname{Fun}(\mathsf X,M)$
+    carries the left action $(g\cdot f)(x)=f(g^{-1}x)$ and the associated
+    integral representation on its additive group. Label-indexed
+    one-cochains $\gamma\colon G\times\mathsf X\to M$ and two-cochains
+    $L\colon \mathsf X\times G^2\to M$ correspond bijectively to
+    inhomogeneous cochains with coefficients in $A$ via
+    \begin{align}
+        c_\gamma(g)(x) & =\gamma_{g,g^{-1}x},
+                       &
+        c_L(g,h)(x)    & =L^{(gh)^{-1}x}_{g,h}.
+        \label{eq:mpug_permutation_coords}
+    \end{align}
+    The inverse correspondences evaluate at $gx$ and $ghx$, respectively.
+\end{definition}
+
+\begin{theorem}[Coboundaries with permutation coefficients]
+    \label{thm:mpug_permutation_differentials}
+    \lean{PermutationCochains.inhomogeneous_d₂_apply,
+        PermutationCochains.d_twoCochainEquiv_apply,
+        PermutationCochains.d_eq_const_iff,
+        PermutationCochains.d₁₂_oneCochainEquiv_apply,
+        PermutationCochains.d₂₃_twoCochainEquiv_apply,
+        PermutationCochains.d₂₃_eq_const_iff}
+    \leanok
+    \uses{def:mpug_permutation_coefficients}
+    For every $x\in\mathsf X$ and $g,h,k\in G$, the inhomogeneous
+    differentials satisfy
+    \begin{align}
+        (dc_\gamma)(g,h)(ghx)
+         & =\frac{\gamma_{g,hx}\,\gamma_{h,x}}{\gamma_{gh,x}},
+        \label{eq:mpug_perm_d12}                                    \\
+        (dc_L)(g,h,k)(ghkx)
+         & =\frac{L^x_{g,hk}\,L^x_{h,k}}{L^{kx}_{g,h}\,L^x_{gh,k}}.
+        \label{eq:mpug_perm_d23}
+    \end{align}
+    Consequently, for any function $\omega\colon G^3\to M$, the
+    compatibility relation~(\ref{eq:mpug_l_compatibility}) holds for all
+    $x\in\mathsf X$ and $g,h,k\in G$ if and only if $(dc_L)(g,h,k)$ is the
+    constant function $\omega(g,h,k)$ on $\mathsf X$. These are the
+    coboundaries of~\cite{FrancoRubio2025MPUGauging}, with the corrected
+    final group index of~\cite{gap:fbc25_two_cochain_coboundary_index_typo}
+    in~(\ref{eq:mpug_perm_d23}).
+    % Source anchors: arXiv:2502.20257, lines 5914--5921 and eq:omega_and_Ls.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:mpug_permutation_coefficients}
+    Substitute the action $(g\cdot f)(x)=f(g^{-1}x)$ and the coordinate
+    identifications~(\ref{eq:mpug_permutation_coords}) into
+    \begin{align}
+        (dc)(g,h)
+         & =(g\cdot c(h))\,c(gh)^{-1}\,c(g),                     \\
+        (dF)(g,h,k)
+         & =(g\cdot F(h,k))\,F(gh,k)^{-1}\,F(g,hk)\,F(g,h)^{-1}.
+    \end{align}
+    Evaluating at $ghx$ and $ghkx$ cancels the inverse group actions and
+    gives~(\ref{eq:mpug_perm_d12}) and~(\ref{eq:mpug_perm_d23}). Clearing
+    the denominator in~(\ref{eq:mpug_perm_d23}) yields
+    (\ref{eq:mpug_l_compatibility}) whenever $(dc_L)(g,h,k)$ is constant
+    equal to $\omega(g,h,k)$. Conversely, every $y\in\mathsf X$ equals
+    $ghkx$ for $x=(ghk)^{-1}y$, so~(\ref{eq:mpug_l_compatibility})
+    determines $(dc_L)(g,h,k)$ at every point of $\mathsf X$.
+\end{proof}
+
 \begin{definition}[Joint scalar gauge of L-symbols]
     \label{def:mpug_l_gauge}
     \lean{ActionTensorGauge,

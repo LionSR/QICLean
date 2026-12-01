@@ -105,17 +105,6 @@ theorem groupCohomology.π_eq_zero_iff {k G : Type u} [CommRing k] [Group G]
 
 variable {G : Type} [Group G]
 
-/-- The underlying additive group of the trivial representation on `ℂˣ`
-(notation for `Units ℂ`) is `Additive ℂˣ`. -/
-def ScalarCohomology.scalarRepresentationEquiv (G : Type) [Group G] :
-    Additive (Units ℂ) ≃+ Rep.ofMulDistribMulAction G ℂˣ :=
-  (Rep.toAdditive (M := G) (G := Units ℂ)).symm
-
-@[simp]
-theorem ScalarCohomology.scalarRepresentationEquiv_ofMul_eq_zero_iff (z : Units ℂ) :
-    scalarRepresentationEquiv G (Additive.ofMul z) = 0 ↔ z = 1 := by
-  rw [AddEquivClass.map_eq_zero_iff, ofMul_eq_zero]
-
 namespace ScalarCocycle
 
 /-- A scalar two-cochain as an inhomogeneous two-cochain of the trivial
