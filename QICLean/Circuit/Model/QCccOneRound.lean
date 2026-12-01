@@ -39,7 +39,7 @@ variable {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S}
 
 /-- Extract the measurement outcome at site `s₀` from a branch index of
 `singleSiteMeasureLayer Γ s₀`. -/
-private def singleSiteOutcome (s₀ : S) (i : (singleSiteMeasureLayer (Y := X) Γ s₀).Index) : X s₀ :=
+def singleSiteOutcome (s₀ : S) (i : (singleSiteMeasureLayer (Y := X) Γ s₀).Index) : X s₀ :=
   cast (by simp [singleSiteMeasureLayer, Layer.ofOnsite, KrausFamily.measure])
     (i.2 ⟨s₀, by simp [singleSiteMeasureLayer, Layer.ofOnsite]⟩)
 
@@ -96,7 +96,7 @@ private theorem ite_single_one_op_eq_one {α : Type} [DecidableEq α]
 /-- On a single site `s₀`, the Kraus operator of `singleSiteMeasureLayer Γ s₀` at outcome `i`
 projects site `s₀` onto the outcome `singleSiteOutcome s₀ i` and leaves all other sites
 unchanged. -/
-private theorem kraus_singleSiteMeasureLayer (s₀ : S)
+theorem kraus_singleSiteMeasureLayer (s₀ : S)
     (i : (singleSiteMeasureLayer (Y := X) Γ s₀).Index) (y x : Config X) :
     (singleSiteMeasureLayer (Y := X) Γ s₀).kraus KrausGate.ev i y x =
       if y = x ∧ x s₀ = singleSiteOutcome (Γ := Γ) s₀ i then 1 else 0 := by
@@ -148,7 +148,7 @@ private theorem kraus_singleSiteMeasureLayer (s₀ : S)
 /-- Every branch `p` of `seqMeasureCircuit sites corr` (with `sites.Nodup`) yields the
 outcome-conditioned unitary `piKronecker (corr f)` composed with the computational-basis
 projection onto `f` on `sites`. -/
-private theorem exists_outcome_kraus_seqMeasureCircuit (sites : List S) (hsites : sites.Nodup)
+theorem exists_outcome_kraus_seqMeasureCircuit (sites : List S) (hsites : sites.Nodup)
     (corr : ((s : S) → s ∈ sites → X s) → (s : S) → Matrix (X s) (X s) ℂ)
     (p : (seqMeasureCircuit (Γ := Γ) sites corr).Index) :
     ∃ f : (s : S) → s ∈ sites → X s,
