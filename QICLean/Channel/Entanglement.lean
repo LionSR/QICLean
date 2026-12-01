@@ -20,6 +20,7 @@ import QICLean.Channel.Entanglement.CompletelyPPTPreserving
 import QICLean.Channel.Entanglement.DecomposableWitness
 import QICLean.Channel.Entanglement.DistillationNonadditivity
 import QICLean.Channel.Entanglement.DistillationWitness
+import QICLean.Channel.Entanglement.EntanglementBreaking
 import QICLean.Channel.Entanglement.EntanglementWitness
 import QICLean.Channel.Entanglement.FiniteCopyDistillability
 import QICLean.Channel.Entanglement.GeneralCoherence
@@ -39,4 +40,5 @@ import QICLean.Channel.Entanglement.SeparableOperationPreservation
 import QICLean.Channel.Entanglement.SeparableOperationTensor
 import QICLean.Channel.Entanglement.Superactivation
 import QICLean.Channel.Entanglement.TraceNormCoherence
+import QICLean.Channel.Entanglement.TransposeDepolarizingSeparable
 import QICLean.Channel.Entanglement.TwoQubitDistillability
