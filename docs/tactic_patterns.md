@@ -494,6 +494,21 @@ rank/trace comparison, range-of-composition, and scalar real-power bounds.
 
 ## Candidates
 
+### Positive-definite diagonal factor from `exists_compact_spectral_isometry` (2026-12-01)
+
+- **Seen:** `Channel/PSDConeAutomorphism/MeasurementRankReduction.lean`
+  (`exists_lower_rank_same_measurements`) and
+  `ManyBody/Sites/RegisterPurification.lean` (`exists_gram_on_register`) both unpack
+  `hA.exists_compact_spectral_isometry` and immediately form
+  `let G := diagonal (fun i ↦ (a i : ℂ))` with
+  `have hG : G.PosDef := posDef_diagonal_iff.mpr (fun i ↦ by simpa [G] using ha i)`.
+- **Candidate abstraction:** If a third call site appears, add a companion helper
+  next to `PosSemidef.exists_compact_spectral_isometry` in
+  `Spectral/Eigenvalue/MatrixSpectralDecomp.lean` returning the `PosDef` diagonal
+  factor directly.
+- **Decision:** Recorded at 2 occurrences (below the rule-of-three promotion bar);
+  no new abstraction introduced yet.
+
 ### Matrix coefficients as continuous linear functionals (2026-10-28)
 
 - **Seen:** `Analysis/GaussianFilter/MatrixIntegral.lean`,

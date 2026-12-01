@@ -25,7 +25,7 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     qudits of dimension $d$ on $V$ has the basis $\{0,\dots,d-1\}$ at every site. For a
     region $D$, the cut along $D$ is the bijection
     $X_V\to X_D\times X_{V\setminus D}$, $\sigma\mapsto(\sigma|_D,
-    \sigma|_{V\setminus D})$. Two configurations have the same part on $D$
+        \sigma|_{V\setminus D})$. Two configurations have the same part on $D$
     exactly when they agree at every site of $D$, and likewise outside $D$.
 \end{definition}
 
@@ -36,7 +36,7 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     For a family of regions $(D_i)_{i\in I}$ and a region $B$, the terms
     crossing the cut at $B$ are
     $\mathcal I_\times=\{i\in I:D_i\cap B\neq\emptyset\text{ and }
-    D_i\setminus B\neq\emptyset\}$ \cite{OpenAI2026AreaLaw}.
+        D_i\setminus B\neq\emptyset\}$ \cite{OpenAI2026AreaLaw}.
 \end{definition}
 
 \begin{lemma}[Crossing terms of complementary regions]
@@ -184,7 +184,7 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     Definition~\ref{def:sites_place} satisfy both conditions of
     Definition~\ref{def:sites_supported}. Conversely, if $\mathcal H_X\neq0$, fix a
     configuration $\sigma_0$ and put $K_{ab}=A_{(a,\sigma_0|_{V\setminus D}),
-    (b,\sigma_0|_{V\setminus D})}$; the support conditions give
+                (b,\sigma_0|_{V\setminus D})}$; the support conditions give
     $A=K\otimes1$ entrywise. If $\mathcal H_X=0$, then $A=0=0\otimes1$.
 \end{proof}
 
@@ -241,7 +241,7 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     $A\in\mathcal A_D$ and $B\in\mathcal A_{D'}$ with $D\cap D'=\emptyset$. Then
     \begin{align}
         \operatorname{tr}\Bigl(\bigl(\textstyle\bigotimes_v\sigma_v\bigr)AB\Bigr)
-        &=\operatorname{tr}\Bigl(\bigl(\textstyle\bigotimes_v\sigma_v\bigr)A\Bigr)
+         & =\operatorname{tr}\Bigl(\bigl(\textstyle\bigotimes_v\sigma_v\bigr)A\Bigr)
         \operatorname{tr}\Bigl(\bigl(\textstyle\bigotimes_v\sigma_v\bigr)B\Bigr).
         \notag
     \end{align}
@@ -628,7 +628,7 @@ $D$. This section places a matrix between two such systems.
     $\operatorname{diag}(f)$ is placed onto the diagonal matrix with entries
     $f(\sigma\circ w)$. If $g(a)$ is the configuration equal to $a(u)$ at $w(u)$ and to
     $\sigma$ outside $w(W)$, then $((K\otimes1)\psi)(\sigma)=\sum_aK_{\sigma\circ w,a}\,
-    \psi(g(a))$.
+        \psi(g(a))$.
 \end{lemma}
 \begin{proof}\leanok
     Relabelling along a bijection of configurations is a $*$-isomorphism that preserves
@@ -808,11 +808,11 @@ $D$. This section places a matrix between two such systems.
     By~(\ref{eq:sites_region_expectation}), $E_D(A)$ is a multiple of a placed
     matrix, so it lies in $\mathcal A_D$ by Theorem~\ref{thm:sites_place_range}.
     In the coordinates of the cut along $D$, write $W_{yy'}=c^{-1/2}\,
-    (1\otimes\ket{y}\!\bra{y'})$ for configurations $y,y'$ of $V\setminus D$.
+        (1\otimes\ket{y}\!\bra{y'})$ for configurations $y,y'$ of $V\setminus D$.
     Entrywise,
     \begin{align}
         \sum_{y,y'}(1\otimes\ket{y'}\!\bra{y})\,M\,(1\otimes\ket{y}\!\bra{y'})
-            =\Tr_{V\setminus D}(M)\otimes1,
+        =\Tr_{V\setminus D}(M)\otimes1,
         \label{eq:sites_region_conjugation}
     \end{align}
     so $E_D(A)=\sum_{y,y'}W_{yy'}^*AW_{yy'}$. Each $W_{yy'}$ and its adjoint act
@@ -839,7 +839,7 @@ $D$. This section places a matrix between two such systems.
     \leanok
     \uses{def:sites_region_expectation, def:sites_supported}
     Let $K$ be a region, $B$ an operator on $\mathcal H_X$ and $\varepsilon\colon
-    V\to\R$. Suppose that for every site $y\notin K$ and every unitary
+        V\to\R$. Suppose that for every site $y\notin K$ and every unitary
     $U\in\mathcal A_{\{y\}}$ we have $\lVert BU-UB\rVert\leq\varepsilon(y)$.
     Then
     \begin{align*}
@@ -849,13 +849,13 @@ $D$. This section places a matrix between two such systems.
 \begin{proof}\leanok
     \uses{thm:sites_region_expectation, thm:sites_supported_subalgebra}
     If $\mathcal H_X=0$ both sides are trivial, since $\varepsilon(y)\geq
-    \lVert B\cdot1-1\cdot B\rVert=0$. Otherwise every $X_v$ is nonempty.
+        \lVert B\cdot1-1\cdot B\rVert=0$. Otherwise every $X_v$ is nonempty.
     Enumerate $X_v$ as $\{0,\dots,N_v-1\}$, and for a sign vector
     $s\in\{\pm1\}^{X_v}$ and $k\in\Z/N_v$ let $T_{s,k}$ map the basis vector
     $j$ to $s_i\,i$, where $i=j+k$. Each $T_{s,k}$ is unitary, and
     \begin{align*}
         \sum_{s,k}(T_{s,k})_{ij}\,\overline{(T_{s,k})_{i'j'}}
-            =2^{N_v}\,\delta_{ii'}\,\delta_{jj'}:
+        =2^{N_v}\,\delta_{ii'}\,\delta_{jj'}:
     \end{align*}
     the sum over the signs vanishes unless $i=i'$, and then exactly one
     translation maps $j$ to $i$. For a family $g=(s_v,k_v)_{v\in V}$ let
@@ -923,7 +923,7 @@ $D$. This section places a matrix between two such systems.
     functions $f_b$ on $X_{R_b}$,
     \begin{align}
         \sum_{w\in X_{V\setminus D}}\prod_bf_b(w|_{R_b})
-        &=\prod_b\sum_{z\in X_{R_b}}f_b(z),
+         & =\prod_b\sum_{z\in X_{R_b}}f_b(z),
         \notag
     \end{align}
     and two configurations of $V\setminus D$ are equal exactly when they agree on
@@ -965,7 +965,7 @@ $D$. This section places a matrix between two such systems.
     Product operators multiply sitewise and their adjoints are the products of the
     adjoints, so
     $\sum_j(\bigotimes_vK^v_{j_v})^\dagger\bigotimes_vK^v_{j_v}
-    =\sum_j\bigotimes_v(K^v_{j_v})^\dagger K^v_{j_v}$. Entrywise this is a sum over
+        =\sum_j\bigotimes_v(K^v_{j_v})^\dagger K^v_{j_v}$. Entrywise this is a sum over
     $j\in\prod_v\Omega_v$ of products over $v$, which is the product over $v$ of the sums
     over $\Omega_v$. If every $E_v$ is $1$, the product operator of the identities is $1$.
 \end{proof}
@@ -1065,6 +1065,81 @@ $D$. This section places a matrix between two such systems.
     with every matrix on $B$ proves the partial-trace identity.
 \end{proof}
 
+\begin{theorem}[Regional partial traces on subsets]
+    \label{thm:sites_regionMatrix_eq_on_subset}
+    \lean{ManyBody.regionMatrix_eq_on_subset}
+    \leanok
+    \uses{def:sites_config}
+    Let $A$ and $B$ be operators on $\C^{X_V}$, and let $R\subseteq S\subseteq V$
+    be regions. If $\operatorname{Tr}_{S^c}(A)=\operatorname{Tr}_{S^c}(B)$, then
+    $\operatorname{Tr}_{R^c}(A)=\operatorname{Tr}_{R^c}(B)$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Write $S=R\cup(S\setminus R)$ as a disjoint union. Reindexing the equal
+    regional matrices on $S$ along this equality gives equal regional matrices
+    on $R\cup(S\setminus R)$, and taking the partial trace over $S\setminus R$
+    recovers $\operatorname{Tr}_{R^c}(A)$ and $\operatorname{Tr}_{R^c}(B)$.
+\end{proof}
+
+\begin{theorem}[Regional partial trace on the empty region]
+    \label{thm:sites_regionMatrix_empty_eq_of_trace_eq}
+    \lean{ManyBody.regionMatrix_empty_eq_of_trace_eq}
+    \leanok
+    \uses{def:sites_config}
+    If $A$ and $B$ are operators on $\C^{X_V}$ with $\tr A=\tr B$, then
+    $\operatorname{Tr}_{\emptyset^c}(A)=\operatorname{Tr}_{\emptyset^c}(B)$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    The configuration space $X_\emptyset$ has a single element, so every matrix
+    on $X_\emptyset$ has a single entry equal to its trace. Since regional
+    partial trace preserves the full trace, that unique entry equals $\tr A$
+    for $A$ and $\tr B$ for $B$.
+\end{proof}
+
+\begin{theorem}[Gram factorization on a prescribed register]
+    \label{thm:exists_gram_on_register}
+    \lean{Matrix.exists_gram_on_register}
+    \leanok
+    Let $B$ and $P$ be finite sets, and let $A\in\C^{B\times B}$ be positive
+    semidefinite with $\rank A\le|P|$. Then there exists a matrix
+    $C\in\C^{B\times P}$ such that $CC^\dagger=A$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:compact_spectral_isometry, lem:coordinate_inclusion}
+    Set $r=\rank A$. By Lemma~\ref{lem:compact_spectral_isometry}, write
+    $A=UGU^\dagger$ with $U\in\C^{B\times r}$ satisfying $U^\dagger U=\Id_r$
+    and $G=\diag(a)$ positive definite. Since $r\le|P|$, choose an injection
+    $e:\Fin{r}\hookrightarrow P$ and let $K\in\C^{P\times r}$ be the coordinate
+    inclusion of Lemma~\ref{lem:coordinate_inclusion}, so $K^\dagger K=\Id_r$.
+    Let $S=\sqrt{G}$ be the positive semidefinite square root of $G$, so
+    $SS^\dagger=S^2=G$, and set $C=USK^\dagger\in\C^{B\times P}$. Then
+    $CC^\dagger=US(K^\dagger K)S^\dagger U^\dagger=UGU^\dagger=A$.
+\end{proof}
+
+\begin{theorem}[Unit purification on a prescribed register]
+    \label{thm:exists_unit_purification_on_register}
+    \lean{Matrix.exists_unit_purification_on_register}
+    \leanok
+    Let $B$ and $P$ be finite sets, and let $A\in\C^{B\times B}$ be positive
+    semidefinite with $\tr A=1$ and $\rank A\le|P|$. Then there exists a vector
+    $\psi\in\C^{B\times P}$ with $\|\psi\|=1$ and
+    $\operatorname{Tr}_P(\ketbra{\psi}{\psi})=A$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:exists_gram_on_register}
+    By Theorem~\ref{thm:exists_gram_on_register}, choose $C\in\C^{B\times P}$
+    with $CC^\dagger=A$, and define $\psi\in\C^{B\times P}$ by
+    $\psi(b,p)=C_{bp}$. The partial trace of $\ketbra{\psi}{\psi}$ over $P$
+    equals $CC^\dagger=A$. Taking traces gives
+    $\|\psi\|^2=\tr(\ketbra{\psi}{\psi})
+        =\tr(\operatorname{Tr}_P(\ketbra{\psi}{\psi}))=\tr A=1$, and since
+    $\|\psi\|\ge 0$, this yields $\|\psi\|=1$.
+\end{proof}
+
 \begin{definition}[Cut matrix and cut rank]
     \label{def:sites_cut_matrix}
     \lean{ManyBody.cutMatrix, ManyBody.cutMatrix_apply, ManyBody.cutMatrix_cutEquiv,
@@ -1114,7 +1189,7 @@ $D$. This section places a matrix between two such systems.
 \end{lemma}
 \begin{proof}\leanok
     Entrywise, $(\rho_D)_{\sigma\sigma'}=\sum_\tau\psi(\sigma\tau)
-    \overline{\psi(\sigma'\tau)}$, and $CC^*$ has the rank of $C$.
+        \overline{\psi(\sigma'\tau)}$, and $CC^*$ has the rank of $C$.
 \end{proof}
 
 \begin{theorem}[Local operators and the cut rank]
@@ -1153,8 +1228,8 @@ $D$. This section places a matrix between two such systems.
     \uses{lem:sites-regional-expectations, lem:sites_supported_commute}
     For every matrix $A$ on $D$, the placement of $A$ commutes with $U$, so
     $\langle U\psi,(A\otimes I)U\psi\rangle
-    =\langle\psi,U^*U(A\otimes I)\psi\rangle
-    =\langle\psi,(A\otimes I)\psi\rangle$. The two regional states have the same
+        =\langle\psi,U^*U(A\otimes I)\psi\rangle
+        =\langle\psi,(A\otimes I)\psi\rangle$. The two regional states have the same
     trace pairing with every $A$, hence are equal.
 \end{proof}
 
@@ -1364,7 +1439,7 @@ $D$. This section places a matrix between two such systems.
     \[
         F_{R\setminus S}A_dF_{R\setminus S}^*=A_d,\qquad
         F_RA_dF_R^*=F_{R\cap S}\bigl(F_{R\setminus S}A_dF_{R\setminus S}^*\bigr)
-            F_{R\cap S}^*=F_{R\cap S}A_dF_{R\cap S}^* .
+        F_{R\cap S}^*=F_{R\cap S}A_dF_{R\cap S}^* .
     \]
     Exchanging the copies on the whole support of $A$ swaps the two tensor
     factors there; comparing matrix entries, using that $A$ acts as the identity
