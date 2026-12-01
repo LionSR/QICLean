@@ -164,6 +164,75 @@ theorem norm_apply_complementProd_le (hh : ∀ k, IsStarProjection (h k)) (x : E
       exact Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
 
 open scoped Classical in
+/-- Abstract double-counting and Cauchy–Schwarz core of the detectability lemma: if each
+`0 ≤ v i ≤ ∑ k ∈ S i, u k` for subsets `S i ⊆ Finset.range m` whose row and column degrees are at
+most `d`, then `∑_{i < m} v_i² ≤ d² ∑_{k < m} u_k²`. -/
+lemma sum_sq_le_sq_mul_sum_sq_of_bound {m d : ℕ} {u v : ℕ → ℝ} {S : ℕ → Finset ℕ}
+    (hv0 : ∀ i < m, 0 ≤ v i) (hv : ∀ i < m, v i ≤ ∑ k ∈ S i, u k)
+    (hS_sub : ∀ i < m, S i ⊆ Finset.range m) (hS_card : ∀ i < m, (S i).card ≤ d)
+    (hS_card' : ∀ k < m, ((Finset.range m).filter (fun i ↦ k ∈ S i)).card ≤ d) :
+    ∑ i ∈ Finset.range m, v i ^ 2 ≤ (d : ℝ) ^ 2 * ∑ k ∈ Finset.range m, u k ^ 2 := by
+  have hi : ∀ i ∈ Finset.range m, v i ^ 2 ≤ (d : ℝ) * ∑ k ∈ S i, u k ^ 2 := by
+    intro i him
+    have hi' := Finset.mem_range.mp him
+    calc v i ^ 2 ≤ (∑ k ∈ S i, u k) ^ 2 := pow_le_pow_left₀ (hv0 i hi') (hv i hi') 2
+      _ ≤ (S i).card * ∑ k ∈ S i, u k ^ 2 := sq_sum_le_card_mul_sum_sq
+      _ ≤ (d : ℝ) * ∑ k ∈ S i, u k ^ 2 :=
+          mul_le_mul_of_nonneg_right (by exact_mod_cast hS_card i hi')
+            (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+  have hswap : ∑ i ∈ Finset.range m, ∑ k ∈ S i, u k ^ 2 =
+      ∑ k ∈ Finset.range m, ((Finset.range m).filter (fun i ↦ k ∈ S i)).card * u k ^ 2 := by
+    have hSi : ∀ i ∈ Finset.range m, ∑ k ∈ S i, u k ^ 2 =
+        ∑ k ∈ Finset.range m, if k ∈ S i then u k ^ 2 else 0 := fun i hi' ↦ by
+      rw [← Finset.sum_filter, Finset.filter_mem_eq_inter,
+        Finset.inter_eq_right.mpr (hS_sub i (Finset.mem_range.mp hi'))]
+    rw [Finset.sum_congr rfl hSi, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+  calc ∑ i ∈ Finset.range m, v i ^ 2
+      ≤ ∑ i ∈ Finset.range m, (d : ℝ) * ∑ k ∈ S i, u k ^ 2 := Finset.sum_le_sum hi
+    _ = (d : ℝ) * ∑ k ∈ Finset.range m,
+          ((Finset.range m).filter (fun i ↦ k ∈ S i)).card * u k ^ 2 := by
+        rw [← Finset.mul_sum, hswap]
+    _ ≤ (d : ℝ) * ∑ k ∈ Finset.range m, (d : ℝ) * u k ^ 2 := by
+        gcongr with k hk
+        exact_mod_cast hS_card' k (Finset.mem_range.mp hk)
+    _ = (d : ℝ) ^ 2 * ∑ k ∈ Finset.range m, u k ^ 2 := by
+        rw [← Finset.mul_sum, ← mul_assoc, ← sq]
+
+omit [CompleteSpace E] in
+/-- Abstract one-step-to-`t`-step geometric contraction: if `D` preserves a predicate `Q` and
+satisfies `((d + 1)² + γ) ‖D w‖² ≤ (d + 1)² ‖w‖²` on `Q` with `0 ≤ γ`, then
+`‖(D ^ t) v‖ ≤ (√(1 + γ / (d + 1)²))⁻¹ ^ t * ‖v‖` for every `v` satisfying `Q`. -/
+lemma norm_pow_le_of_one_step_gap {D : E →L[𝕜] E} {Q : E → Prop} {d : ℕ} {γ : ℝ}
+    (hγ : 0 ≤ γ) (hQ : ∀ w, Q w → Q (D w))
+    (hone_sq : ∀ w, Q w →
+      (((d : ℝ) + 1) ^ 2 + γ) * ‖D w‖ ^ 2 ≤ ((d : ℝ) + 1) ^ 2 * ‖w‖ ^ 2)
+    (t : ℕ) {v : E} (hv : Q v) :
+    ‖(D ^ t) v‖ ≤ (√(1 + γ / ((d : ℝ) + 1) ^ 2))⁻¹ ^ t * ‖v‖ := by
+  set θ := (√(1 + γ / ((d : ℝ) + 1) ^ 2))⁻¹ with hθ
+  have hd1 : (0 : ℝ) < ((d : ℝ) + 1) ^ 2 := by positivity
+  have hs : (0 : ℝ) < √(1 + γ / ((d : ℝ) + 1) ^ 2) := Real.sqrt_pos.mpr (by positivity)
+  have hone : ∀ w : E, Q w → ‖D w‖ ≤ θ * ‖w‖ := fun w hw ↦ by
+    have h2 : (√(1 + γ / ((d : ℝ) + 1) ^ 2) * ‖D w‖) ^ 2 ≤ ‖w‖ ^ 2 := by
+      rw [mul_pow, Real.sq_sqrt (by positivity),
+        show (1 + γ / ((d : ℝ) + 1) ^ 2) * ‖D w‖ ^ 2 =
+          ((((d : ℝ) + 1) ^ 2 + γ) * ‖D w‖ ^ 2) / ((d : ℝ) + 1) ^ 2 by field_simp,
+        div_le_iff₀ hd1]
+      linarith [hone_sq w hw]
+    rw [hθ, inv_mul_eq_div, le_div_iff₀ hs, mul_comm]
+    exact (pow_le_pow_iff_left₀ (by positivity) (norm_nonneg w) two_ne_zero).mp h2
+  have hQt : ∀ n : ℕ, Q ((D ^ n) v) := fun n ↦ by
+    induction n with
+    | zero => simpa using hv
+    | succ n ih => rw [pow_succ', mul_apply_eq_comp]; exact hQ _ ih
+  induction t with
+  | zero => simp
+  | succ t ih =>
+    rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_assoc]
+    exact (hone _ (hQt t)).trans (mul_le_mul_of_nonneg_left ih (inv_nonneg.mpr hs.le))
+
+open scoped Classical in
 /-- **Detectability lemma** (arXiv:1602.08828v2, Lemma `lem:dl`). If each of the projections
 `h_0, …, h_{m-1}` fails to commute with at most `g` of the others, and `φ = Q_{m-1} ⋯ Q_0 ψ`
 with `Q_j = 1 - h_j`, then `⟨φ|H|φ⟩ ≤ g² (‖ψ‖² - ‖φ‖²)` for `H = ∑ h_j`. -/
@@ -186,37 +255,10 @@ theorem re_inner_sum_complementProd_le (hh : ∀ k, IsStarProjection (h k)) {m g
       obtain ⟨hi, hki⟩ := Finset.mem_filter.mp hi
       obtain ⟨-, hik, hc⟩ := Finset.mem_filter.mp hki
       exact Finset.mem_filter.mpr ⟨hi, hik.ne, fun hc' ↦ hc hc'.symm⟩).trans (hg k hk)
-  have hH := re_inner_sum_apply_eq hh (Finset.range m) φ
-  have hi : ∀ i ∈ Finset.range m, ‖h i φ‖ ^ 2 ≤ g * ∑ k ∈ A i, a k ^ 2 := by
-    intro i him
-    have him := Finset.mem_range.mp him
-    calc ‖h i φ‖ ^ 2 ≤ (∑ k ∈ A i, a k) ^ 2 :=
-          pow_le_pow_left₀ (norm_nonneg _) (norm_apply_complementProd_le hh x him) 2
-      _ ≤ (A i).card * ∑ k ∈ A i, a k ^ 2 := sq_sum_le_card_mul_sum_sq
-      _ ≤ g * ∑ k ∈ A i, a k ^ 2 := by
-          exact mul_le_mul_of_nonneg_right (by exact_mod_cast hA i him)
-            (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-  have hswap : ∑ i ∈ Finset.range m, ∑ k ∈ A i, a k ^ 2 =
-      ∑ k ∈ Finset.range m, ((Finset.range m).filter (fun i ↦ k ∈ A i)).card * a k ^ 2 := by
-    have hAi : ∀ i, ∑ k ∈ A i, a k ^ 2 =
-        ∑ k ∈ Finset.range m, if k ∈ A i then a k ^ 2 else 0 := fun i ↦ by
-      rw [← Finset.sum_filter, Finset.filter_mem_eq_inter,
-        Finset.inter_eq_right.mpr (Finset.filter_subset _ _)]
-    simp_rw [hAi]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
-  calc RCLike.re ⟪φ, (∑ i ∈ Finset.range m, h i) φ⟫_𝕜
-      = ∑ i ∈ Finset.range m, ‖h i φ‖ ^ 2 := hH
-    _ ≤ ∑ i ∈ Finset.range m, g * ∑ k ∈ A i, a k ^ 2 := Finset.sum_le_sum hi
-    _ = g * ∑ k ∈ Finset.range m,
-          ((Finset.range m).filter (fun i ↦ k ∈ A i)).card * a k ^ 2 := by
-        rw [← Finset.mul_sum, hswap]
-    _ ≤ g * ∑ k ∈ Finset.range m, g * a k ^ 2 := by
-        gcongr with k hk
-        exact_mod_cast hA' k (Finset.mem_range.mp hk)
-    _ = (g : ℝ) ^ 2 * (‖x‖ ^ 2 - ‖φ‖ ^ 2) := by
-        rw [← Finset.mul_sum, ← mul_assoc, ← sq, sum_norm_sq_apply_complementProd hh]
+  rw [re_inner_sum_apply_eq hh (Finset.range m) φ, ← sum_norm_sq_apply_complementProd hh x m]
+  exact sum_sq_le_sq_mul_sum_sq_of_bound (fun _ _ ↦ norm_nonneg _)
+    (fun i hi ↦ norm_apply_complementProd_le hh x hi)
+    (fun _ _ ↦ Finset.filter_subset _ _) hA hA'
 
 open scoped Classical in
 /-- **Detectability lemma** in the form of arXiv:1602.08828v2, Lemma `lem:dl`: for a unit

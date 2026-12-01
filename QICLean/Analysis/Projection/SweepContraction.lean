@@ -128,39 +128,9 @@ theorem norm_pow_complementProd_le_of_gap {m d : ℕ} (hh : ∀ k < m, IsStarPro
     {γ : ℝ} (hγ : 0 ≤ γ) (hgap : ∀ v : E, ⟪Ω, v⟫_𝕜 = 0 →
       γ * ‖v‖ ^ 2 ≤ RCLike.re ⟪v, (∑ i ∈ Finset.range m, h i) v⟫_𝕜)
     (t : ℕ) {v : E} (hv : ⟪Ω, v⟫_𝕜 = 0) :
-    ‖(complementProd h m ^ t) v‖ ≤ (√(1 + γ / ((d : ℝ) + 1) ^ 2))⁻¹ ^ t * ‖v‖ := by
-  set D := complementProd h m
-  set θ := (√(1 + γ / ((d : ℝ) + 1) ^ 2))⁻¹ with hθ
-  have hd1 : (0 : ℝ) < ((d : ℝ) + 1) ^ 2 := by positivity
-  have hs : (0 : ℝ) < √(1 + γ / ((d : ℝ) + 1) ^ 2) :=
-    Real.sqrt_pos.mpr (by positivity)
-  have hθ0 : 0 ≤ θ := inv_nonneg.mpr hs.le
-  have hone : ∀ w : E, ⟪Ω, w⟫_𝕜 = 0 → ‖D w‖ ≤ θ * ‖w‖ := by
-    intro w hw
-    have key := norm_sq_complementProd_le_of_gap hh hΩ hd hgap hw
-    have hsq : (√(1 + γ / ((d : ℝ) + 1) ^ 2)) ^ 2 = 1 + γ / ((d : ℝ) + 1) ^ 2 :=
-      Real.sq_sqrt (by positivity)
-    have h2 : (√(1 + γ / ((d : ℝ) + 1) ^ 2) * ‖D w‖) ^ 2 ≤ ‖w‖ ^ 2 := by
-      rw [mul_pow, hsq]
-      have : (1 + γ / ((d : ℝ) + 1) ^ 2) * ‖D w‖ ^ 2 =
-          ((((d : ℝ) + 1) ^ 2 + γ) * ‖D w‖ ^ 2) / ((d : ℝ) + 1) ^ 2 := by
-        field_simp
-      rw [this, div_le_iff₀ hd1]
-      linarith
-    have h3 : √(1 + γ / ((d : ℝ) + 1) ^ 2) * ‖D w‖ ≤ ‖w‖ :=
-      (pow_le_pow_iff_left₀ (by positivity) (norm_nonneg w) two_ne_zero).mp h2
-    rw [hθ, inv_mul_eq_div, le_div_iff₀ hs, mul_comm]
-    exact h3
-  have horth : ∀ n : ℕ, ⟪Ω, (D ^ n) v⟫_𝕜 = 0 := by
-    intro n
-    induction n with
-    | zero => simpa using hv
-    | succ n ih =>
-      rw [pow_succ', mul_apply_eq_comp, inner_complementProd_of_forall_apply_eq_zero hh hΩ, ih]
-  induction t with
-  | zero => simp
-  | succ t ih =>
-    rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_assoc]
-    exact (hone _ (horth t)).trans (mul_le_mul_of_nonneg_left ih hθ0)
+    ‖(complementProd h m ^ t) v‖ ≤ (√(1 + γ / ((d : ℝ) + 1) ^ 2))⁻¹ ^ t * ‖v‖ :=
+  norm_pow_le_of_one_step_gap hγ
+    (fun w hw ↦ (inner_complementProd_of_forall_apply_eq_zero hh hΩ w).trans hw)
+    (fun _ hw ↦ norm_sq_complementProd_le_of_gap hh hΩ hd hgap hw) t hv
 
 end ContinuousLinearMap
