@@ -21,4 +21,5 @@ import QICLean.Kraus.Wielandt.RectangularSpan
 import QICLean.Kraus.Wielandt.Shitov
 import QICLean.Kraus.Wielandt.SpanGrowth
 import QICLean.Kraus.Wielandt.Stochastic
+import QICLean.Kraus.Wielandt.ZeroErrorCapacity
 import QICLean.Kraus.Wielandt.ZeroErrorDichotomy

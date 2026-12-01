@@ -3,43 +3,84 @@
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \input{command}
-\title{Zero-error capacity: one-shot scope}
+\title{Zero-error capacity: regularized intermediate-window scope}
 \author{}
-\date{2026-11-17}
+\date{2026-12-01}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
 
-\section{Zero-error capacity: scope}
-The formal results below concern a restricted one-shot dichotomy.\footnote{See
-\leanid{Kraus.zeroError_dichotomy_eventually}, its single-threshold corollary
-\leanid{Kraus.zeroError_dichotomy}, and the helper
-\leanid{not_hasOneShotZeroErrorBit_of_posDef_outputs} in
-\doclink{QICLean/Kraus/Wielandt/ZeroErrorDichotomy}.}
-The footnote to \cite[Theorem~2]{Sanz2010Quantum} allows one-shot capacity. The formalization
-covers every channel power at or above the full Kraus-word-span threshold
-$i(A)$ in the primitive case, with unchanged channel hypotheses. This is
-a stronger threshold assumption than the source condition $n\ge q(E)$,
-where $q(E)$ is the first positivity-improving power.
-The comparison in \cite[Proposition~1]{Sanz2010Quantum} gives
-$q(E)\le i(A)$, not equality. The example following Proposition~2 of \cite{Sanz2010Quantum} uses
-the three Pauli Kraus operators $\sigma_\alpha/\sqrt{3}$ and has
-$q(E)=1<i(A)=2$. Thus even the source-faithful one-shot threshold remains open.
-To remove this restriction, define the positivity-improving index and prove
-persistence of positive definite outputs from that index, then apply the
-one-shot trace-pairing criterion. No equality of the two indices is assumed.
-The full-word-span persistence theorem supplies
-positive definite outputs at every such power; the strictly positive
-trace pairing excludes orthogonal outputs.
+\section{What is now formalized}
+The original gap between the positivity-improving threshold $q(E)$ and the
+full-word-span threshold $i(K)$ in the one-shot dichotomy of
+\cite[Theorem~2]{Sanz2010Quantum}, as well as the absence of regularized
+tensor-power capacity definitions, have now been resolved as
+follows.\footnote{See \doclink{QICLean/Kraus/Wielandt/ZeroErrorCapacity},
+extending \doclink{QICLean/Kraus/Wielandt/ZeroErrorDichotomy}.}
 
-The regularized zero-error classical capacity, allowing entangled inputs
-across tensor powers, remains outside the formalized definition.
-The regularized argument cited in the proof of
-\cite[Theorem~2]{Sanz2010Quantum} refers to Cubitt, Chen and Harrow
-\cite{Cubitt2009Superactivation}. A future formalization must
-define tensor-power coding and prove the corresponding full-rank-output
-criterion; the elementary one-shot trace-pairing argument alone must not
-be advertised as that stronger result.
+\begin{enumerate}
+  \item \emph{Positivity-improving index and persistence.} The library defines
+  positivity improvement and the exact positivity-improving index $q(E)$,
+  proves that positivity improvement persists from $E^m$ to every $E^n$ with
+  $n \ge m$ for any positive trace-preserving map, proves
+  $q(E_K) \le i(K)$ for every trace-preserving finite Kraus family
+  (\cite[Proposition~1]{Sanz2010Quantum}), proves $q(E_a) = p(a) = i(a)$ for
+  every primitive column-stochastic matrix with $D \ge 2$
+  (\cite[Proposition~2]{Sanz2010Quantum}), and formalizes the three-Pauli
+  qubit witness $\sigma_\alpha/\sqrt{3}$ exhibiting the strict separation
+  $q(E) = 1 < 2 = i(K)$.\footnote{Declarations
+  \leanid{IsPositivityImproving}, \leanid{positivityImprovingIndex},
+  \leanid{IsPositivityImproving.pow_of_ge},
+  \leanid{Kraus.positivityImprovingIndex_le_wielandtIndex},
+  \leanid{Kraus.stochasticFamily_indices_eq_positivePowerIndex}, and
+  \leanid{Kraus.threePauliKraus_strict_index_separation}.}
+
+  \item \emph{Source-faithful one-shot dichotomy at $q(E)$.} For any
+  trace-preserving finite Kraus family whose channel $E$ has a full-rank
+  fixed point, either every power $E^n$ transmits one bit with zero error in
+  a single use, or $E^{q(E)}$ is positivity-improving with
+  $q(E) \le i(K) \le (D^2 - k + 1)D^2$ and no power $E^n$ with $n \ge q(E)$
+  transmits a one-shot zero-error bit.\footnote{See
+  \leanid{Kraus.zeroError_dichotomy_positivityImprovingIndex}.} This matches
+  the one-shot footnote form of \cite[Theorem~2]{Sanz2010Quantum} at the
+  exact threshold $q(E)$.
+
+  \item \emph{Regularized tensor-power vanishing for $n \ge i(K)$.} The
+  library defines the representation-independent $k$-fold tensor power
+  $E^{\otimes k}$, $k$-shot zero-error transmission, and regularized
+  zero-error classical capacity $C_0(E) > 0$.\footnote{Declarations
+  \leanid{tensorPowLinearMap}, \leanid{HasKShotZeroErrorBit}, and
+  \leanid{HasRegularizedZeroErrorCapacity}.} Whenever the length-$n$ Kraus
+  words span $\MD$, their $k$-fold tensor products span $\MN{D}^{\otimes k}$
+  for every $k \ge 1$, so $(E^n)^{\otimes k}$ is positivity-improving even on
+  arbitrarily entangled inputs and $C_0(E^n) = 0$. This yields the
+  regularized dichotomy: either $C_0(E^n) > 0$ for every $n$, or
+  $C_0(E^n) = 0$ for every $n \ge i(K)$.\footnote{See
+  \leanid{Kraus.isPositivityImproving_tensorPow_of_wordSpan_eq_top} and
+  \leanid{Kraus.regularizedZeroError_dichotomy_eventually}.}
+\end{enumerate}
+
+\section{Remaining open scope restriction}
+Only one piece of \cite[Theorem~2]{Sanz2010Quantum} remains outside the
+current formalization: proving that regularized zero-error classical capacity
+vanishes, $C_0(E^n) = 0$, across the intermediate window
+\begin{align}
+  q(E) \le n < i(K),
+  \label{eq:spwc10_zero_error_capacity_intermediate_window}
+\end{align}
+where $E^n$ is positivity-improving (all single-copy output states have full
+rank) without having full Kraus word span $S_n(K) = \MD$.
+
+The tensor-power full-span argument stops at $i(K)$ because positivity
+improvement of a single copy $F$ does not in general force $F \otimes F$ to
+be positivity-improving on entangled inputs when $D \ge 4$. In the proof of
+\cite[Theorem~2]{Sanz2010Quantum}, the step from full-rank single-copy
+outputs at $q(E)$ to $C_0(E^n) = 0$ for all $n \ge q(E)$ invokes Cubitt,
+Chen, and Harrow \cite{Cubitt2009Superactivation}. Resolving this remaining
+gap requires formalizing that tensor-power zero-error criterion (or
+determining the precise channel hypotheses under which single-copy positivity
+improvement excludes orthogonal outputs across all tensor powers) without
+assuming $S_n(K) = \MD$.
 
 \bibliographystyle{plain}
 \bibliography{references}

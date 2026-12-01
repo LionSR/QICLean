@@ -39,8 +39,9 @@ maps every nonzero positive input to a full-rank output, so no two outputs are o
   footnote to the theorem allows the one-shot zero-error capacity, which is the version proved
   here only at the potentially later full-word-span threshold `i(A)`, not the source
   positivity-improving threshold `q(E)`. Proposition 1 gives `q(E) ≤ i(A)`; equality need
-  not hold. Regularized capacity over tensor powers is also not formalized. See
-  `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+  not hold. The source-threshold one-shot dichotomy at `q(E)` and regularized tensor-power
+  vanishing for `n ≥ i(A)` are established in `QICLean/Kraus/Wielandt/ZeroErrorCapacity.lean`;
+  see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
@@ -168,23 +169,14 @@ theorem pow_apply_of_apply_eq (E : Mat →ₗ[ℂ] Mat) {X : Mat} (hX : E X = X)
   | succ k ih => rw [pow_succ, Module.End.mul_apply, hX, ih]
 
 open Classical in
-/-- **The zero-error dichotomy.** Let `K` be a trace-preserving Kraus family on `M_D(ℂ)` whose
-channel has a full-rank fixed point. Then either every power of the channel transmits one bit
-with zero error in a single use, or every power at or above the full-word-span threshold
-`wielandtIndex K` does not.
-
-Source: Sanz, Pérez-García, Wolf and Cirac, arXiv:0909.5347, Theorem 2 (`thm:zero`), lines
-736--771.
-
-**Scope restriction (capacity and threshold):** the source permits one-shot capacity, but
-its threshold is the positivity-improving index `q(E)`. This theorem uses the potentially
-larger full-word-span index `i(A)` (Proposition 1: `q(E) ≤ i(A)`), and does not prove the
-source threshold or regularized capacity. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`. -/
-theorem zeroError_dichotomy_eventually [NeZero D] {ι : Type*} [Fintype ι]
+/-- Structural dichotomy for a trace-preserving Kraus family with a full-rank fixed point:
+either every power transmits a one-shot zero-error bit, or the channel is irreducible and
+primitive (hence normal). -/
+theorem forall_hasOneShotZeroErrorBit_or_isNormal [NeZero D] {ι : Type*} [Fintype ι]
     (K : ι → Mat) (hTP : IsTP K)
     {ρ : Mat} (hρ : IsUnit ρ) (hρfix : mapLM K ρ = ρ) :
     (∀ n : ℕ, HasOneShotZeroErrorBit ((mapLM K) ^ n)) ∨
-      ∀ n ≥ wielandtIndex K, ¬ HasOneShotZeroErrorBit ((mapLM K) ^ n) := by
+      (IsIrreducibleMap (mapLM K) ∧ IsPrimitive (mapLM K) ∧ IsNormal K) := by
   let E := mapLM K
   have hCh : IsChannel E := isChannel_mapLM K hTP
   have hPos : IsPositiveMap E := hCh.pos
@@ -238,20 +230,7 @@ theorem zeroError_dichotomy_eventually [NeZero D] {ι : Type*} [Fintype ι]
         push Not at h
         exact hmult σ hσ hσfix |>.elim fun c hc ↦ h c hc)
   by_cases hPrim : IsPrimitive E
-  · -- The primitive case: the power at the Wielandt index is positivity improving.
-    right
-    intro n hn
-    apply not_hasOneShotZeroErrorBit_of_posDef_outputs
-    intro τ hτ
-    have hFull := isNormal_of_isIrreducibleMap_of_isPrimitive K hTP hIrr hPrim
-    have hq := hasFullWordSpanFrom_wielandtIndex K hFull n hn
-    have hspread : ∀ φ : Fin D → ℂ, φ ≠ 0 → vectorSpreadSpan K φ n = ⊤ :=
-      fun φ hφ ↦ vectorSpreadSpan_eq_top_of_wordSpan_eq_top K hq φ hφ
-    have hne : τ ≠ 0 := fun h ↦ by
-      have := hτ.2
-      rw [h, trace_zero] at this
-      exact zero_ne_one this
-    exact mapLM_pow_positivityImproving_of_vectorSpreadSpan_eq_top K hspread hτ.1 hne
+  · exact Or.inr ⟨hIrr, hPrim, isNormal_of_isIrreducibleMap_of_isPrimitive K hTP hIrr hPrim⟩
   · -- A peripheral root of unity other than one.
     left
     have hper : ∃ μ ∈ peripheralEigenvalues E, μ ≠ 1 := by
@@ -292,6 +271,39 @@ theorem zeroError_dichotomy_eventually [NeZero D] {ι : Type*} [Fintype ι]
     obtain ⟨τ₀, hτ₀, τ₁, hτ₁, f₀, f₁, horth⟩ :=
       exists_orthogonal_fixed_densities (E ^ p) hChp.pos hChp.tp hρ'pd hρ'p hσ hσfix hne
     exact hshift p hp τ₀ hτ₀ τ₁ hτ₁ f₀ f₁ horth
+
+open Classical in
+/-- **The zero-error dichotomy.** Let `K` be a trace-preserving Kraus family on `M_D(ℂ)` whose
+channel has a full-rank fixed point. Then either every power of the channel transmits one bit
+with zero error in a single use, or every power at or above the full-word-span threshold
+`wielandtIndex K` does not.
+
+Source: Sanz, Pérez-García, Wolf and Cirac, arXiv:0909.5347, Theorem 2 (`thm:zero`), lines
+736--771.
+
+**Scope restriction (capacity and threshold):** the source permits one-shot capacity, but
+its threshold is the positivity-improving index `q(E)`. This theorem uses the potentially
+larger full-word-span index `i(A)` (Proposition 1: `q(E) ≤ i(A)`), and does not prove the
+source threshold or regularized capacity. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`. -/
+theorem zeroError_dichotomy_eventually [NeZero D] {ι : Type*} [Fintype ι]
+    (K : ι → Mat) (hTP : IsTP K)
+    {ρ : Mat} (hρ : IsUnit ρ) (hρfix : mapLM K ρ = ρ) :
+    (∀ n : ℕ, HasOneShotZeroErrorBit ((mapLM K) ^ n)) ∨
+      ∀ n ≥ wielandtIndex K, ¬ HasOneShotZeroErrorBit ((mapLM K) ^ n) := by
+  rcases forall_hasOneShotZeroErrorBit_or_isNormal K hTP hρ hρfix with hbit | ⟨_, _, hFull⟩
+  · exact Or.inl hbit
+  · right
+    intro n hn
+    apply not_hasOneShotZeroErrorBit_of_posDef_outputs
+    intro τ hτ
+    have hq := hasFullWordSpanFrom_wielandtIndex K hFull n hn
+    have hspread : ∀ φ : Fin D → ℂ, φ ≠ 0 → vectorSpreadSpan K φ n = ⊤ :=
+      fun φ hφ ↦ vectorSpreadSpan_eq_top_of_wordSpan_eq_top K hq φ hφ
+    have hne : τ ≠ 0 := fun h ↦ by
+      have := hτ.2
+      rw [h, trace_zero] at this
+      exact zero_ne_one this
+    exact mapLM_pow_positivityImproving_of_vectorSpreadSpan_eq_top K hspread hτ.1 hne
 
 /-- The single-index consequence of `zeroError_dichotomy_eventually`.
 
