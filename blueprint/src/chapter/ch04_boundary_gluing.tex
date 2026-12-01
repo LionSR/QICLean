@@ -340,6 +340,7 @@ $v$ of Schmidt rank $B$.
     \label{lem:boundary_trace_norm_algebra}
     \lean{Matrix.matrixHermitianPart,
         Matrix.matrixHermitianPart_isHermitian,
+        Matrix.eq_matrixHermitianPart_add_I_smul,
         Matrix.rectangularTraceNorm_matrixHermitianPart_le,
         Matrix.rectangularTraceNorm_sub_matrixHermitianPart_le,
         Matrix.rectangularTraceNorm_eq_re_trace_of_posSemidef,
@@ -352,9 +353,9 @@ $v$ of Schmidt rank $B$.
     \leanok
     \uses{def:boundary_contraction, thm:random_trace_duality}
     For any square complex matrix $A$, its Hermitian part
-    $A_{\mathrm H}=\tfrac12(A+A^\dagger)$ is Hermitian and satisfies
-    $\|A_{\mathrm H}\|_1\le\|A\|_1$ and
-    $\|A-A_{\mathrm H}\|_1\le\|A-X\|_1$ for every Hermitian matrix $X$.
+    $A_{\mathrm H}=\tfrac12(A+A^\dagger)$ is Hermitian, satisfies
+    $A=A_{\mathrm H}+i(-iA)_{\mathrm H}$, $\|A_{\mathrm H}\|_1\le\|A\|_1$,
+    and $\|A-A_{\mathrm H}\|_1\le\|A-X\|_1$ for every Hermitian matrix $X$.
     \begin{enumerate}
         \item If $A\ge0$, then $\|A\|_1=\operatorname{Re}\operatorname{tr}A$,
               and normalizing a nonzero positive matrix $A$ near a trace-one
