@@ -204,27 +204,128 @@ theorem tensorMapId_sum {d'' : ℕ}
     tensorMapId T (∑ i ∈ s, f i) = ∑ i ∈ s, tensorMapId T (f i) :=
   map_sum (tensorMapIdLM T) f s
 
-/-- **Reduction map at n = 1 on a separable state (Wolf eq. (3.18), n = 1).**
-For a separable matrix ρ, applying the reduction map T₁(X) = tr(X) • 1 − X to
-the first tensor factor yields a positive semidefinite operator, (T₁ ⊗ id)(ρ) ≥ 0.
+/-- A positive, possibly rectangular map on the first factor preserves the separable cone.
+It does not have to be completely positive. -/
+theorem IsSeparable.tensorMapId_of_isPositiveMap {dOut : ℕ}
+    {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ)
+    {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin dOut) (Fin dOut) ℂ}
+    (hT : IsPositiveMap T) : IsSeparable (tensorMapId T ρ) := by
+  obtain ⟨ι, _, A, B, hAB, rfl⟩ := hρ
+  rw [tensorMapId_sum]
+  refine isSeparable_sum Finset.univ fun i _ => ?_
+  rw [tensorMapId_kronecker]
+  exact isSeparable_kronecker (hT (A i) (hAB i).1) (hAB i).2
 
-The reduction map at n = 1 is positive, so it maps each positive semidefinite
-first factor A_i of ρ = Σ_i A_i ⊗ B_i to a positive semidefinite matrix; the
-ampliation acts by (T₁ ⊗ id)(A_i ⊗ B_i) = T₁(A_i) ⊗ B_i, each summand is a
-Kronecker product of positive semidefinite matrices, and the sum is positive
-semidefinite.  This is the separability instance of the operator inequality that
-underlies the reduction criterion at n = 1. -/
+/-- A positive, possibly rectangular map on the second factor preserves the separable cone. -/
+theorem IsSeparable.idTensorMap_of_isPositiveMap {dOut : ℕ}
+    {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ)
+    {T : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin dOut) (Fin dOut) ℂ}
+    (hT : IsPositiveMap T) : IsSeparable (idTensorMap T ρ) := by
+  obtain ⟨ι, _, A, B, hAB, rfl⟩ := hρ
+  change IsSeparable (idTensorMapLM T (∑ i, A i ⊗ₖ B i))
+  rw [map_sum]
+  refine isSeparable_sum Finset.univ fun i _ => ?_
+  rw [idTensorMapLM_apply, idTensorMap_kronecker]
+  exact isSeparable_kronecker (hAB i).1 (hT (B i) (hAB i).2)
+
+/-- Testing the first-factor extension on the separable cone suffices to detect positivity
+of the original map whenever the spectator factor is nonzero-dimensional. -/
+theorem isPositiveMap_iff_tensorMapId_separable_posSemidef {dOut : ℕ} (hDim : 0 < d')
+    (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin dOut) (Fin dOut) ℂ) :
+    IsPositiveMap T ↔
+      ∀ ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ, IsSeparable ρ →
+        (tensorMapId T ρ).PosSemidef := by
+  refine ⟨fun hT _ hρ => (hρ.tensorMapId_of_isPositiveMap hT).posSemidef, ?_⟩
+  intro h A hA
+  have hp := h (A ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ))
+    (isSeparable_kronecker hA PosSemidef.one)
+  rw [tensorMapId_kronecker] at hp
+  let k : Fin d' := ⟨0, hDim⟩
+  convert hp.submatrix (fun j => (j, k)) using 1
+  ext i j
+  simp [kroneckerMap_apply]
+
+/-- Testing the second-factor extension on the separable cone suffices to detect positivity
+of the original map whenever the spectator factor is nonzero-dimensional. -/
+theorem isPositiveMap_iff_idTensorMap_separable_posSemidef {dOut : ℕ} (hDim : 0 < d)
+    (T : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin dOut) (Fin dOut) ℂ) :
+    IsPositiveMap T ↔
+      ∀ ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ, IsSeparable ρ →
+        (idTensorMap T ρ).PosSemidef := by
+  refine ⟨fun hT _ hρ => (hρ.idTensorMap_of_isPositiveMap hT).posSemidef, ?_⟩
+  intro h B hB
+  have hp := h ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ B)
+    (isSeparable_kronecker PosSemidef.one hB)
+  rw [idTensorMap_kronecker] at hp
+  let k : Fin d := ⟨0, hDim⟩
+  convert hp.submatrix (fun j => (k, j)) using 1
+  ext i j
+  simp [kroneckerMap_apply]
+
+private theorem isPositiveMap_tEta_one (D : ℕ) [NeZero D] :
+    IsPositiveMap (tEta D (1 : ℝ)) := by
+  have h := reductionMap_one_isPositiveMap (D := D)
+  rwa [reductionMap_eq_tEta, Nat.cast_one] at h
+
+/-- Wolf's reduction map at level one on the first factor preserves separability. -/
+theorem IsSeparable.tensorMapId_tEta_one [NeZero d]
+    {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
+    IsSeparable (tensorMapId (tEta d (1 : ℝ)) ρ) :=
+  hρ.tensorMapId_of_isPositiveMap (isPositiveMap_tEta_one d)
+
+/-- Wolf's reduction map at level one on the second factor preserves separability. -/
+theorem IsSeparable.idTensorMap_tEta_one [NeZero d']
+    {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
+    IsSeparable (idTensorMap (tEta d' (1 : ℝ)) ρ) :=
+  hρ.idTensorMap_of_isPositiveMap (isPositiveMap_tEta_one d')
+
+/-- The first-factor reduction residual of a separable matrix is itself separable. -/
+theorem IsSeparable.one_kronecker_traceLeft_sub [NeZero d]
+    {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
+    IsSeparable ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ traceLeft ρ - ρ) := by
+  simpa only [tensorMapId_tEta_eq, Complex.ofReal_one, inv_one, one_smul] using
+    hρ.tensorMapId_tEta_one
+
+/-- The second-factor reduction residual of a separable matrix is itself separable. -/
+theorem IsSeparable.traceRight_kronecker_one_sub [NeZero d']
+    {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
+    IsSeparable (traceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ) := by
+  simpa only [idTensorMap_tEta_eq, Complex.ofReal_one, inv_one, one_smul] using
+    hρ.idTensorMap_tEta_one
+
+/-- The second-factor reduction residual has trace `(d' - 1) tr(ρ)`, before normalization. -/
+theorem trace_traceRight_kronecker_one_sub
+    (ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
+    (traceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ).trace =
+      ((d' : ℂ) - 1) * ρ.trace := by
+  rw [trace_sub, trace_kronecker, trace_one, Fintype.card_fin,
+    show (traceRight ρ).trace = ρ.trace from trace_partialTraceRight ρ]
+  ring
+
+/-- In dimension at least two, normalizing the second-factor reduction residual of a
+separable trace-one input gives another separable trace-one input. -/
+theorem IsSeparable.normalized_reductionRight [NeZero d']
+    (hDim : 2 ≤ d') {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ}
+    (hρ : IsSeparable ρ) (htr : ρ.trace = 1) :
+    let Y := ((d' : ℂ) - 1)⁻¹ • (traceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ)
+    IsSeparable Y ∧ Y.trace = 1 := by
+  have hD : (2 : ℝ) ≤ d' := by exact_mod_cast hDim
+  have hpos : (0 : ℝ) < (d' : ℝ) - 1 := by linarith
+  have hne : (d' : ℂ) - 1 ≠ 0 := by
+    exact_mod_cast hpos.ne'
+  dsimp only
+  constructor
+  · simpa only [Complex.ofReal_inv, Complex.ofReal_sub, Complex.ofReal_natCast,
+      Complex.ofReal_one] using hρ.traceRight_kronecker_one_sub.smul (inv_nonneg.mpr hpos.le)
+  · rw [trace_smul, trace_traceRight_kronecker_one_sub, htr, mul_one, smul_eq_mul,
+      inv_mul_cancel₀ hne]
+
+/-- The reduction map at level one on the first factor sends separable matrices to
+positive semidefinite matrices, as required by the reduction criterion. -/
 theorem IsSeparable.tensorMapId_tEta_one_posSemidef [NeZero d]
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
-    (tensorMapId (tEta d (1 : ℝ)) ρ).PosSemidef := by
-  obtain ⟨ι, _, A, B, hAB, rfl⟩ := hρ
-  have hpos : IsPositiveMap (tEta d (1 : ℝ)) := by
-    have h := reductionMap_one_isPositiveMap (D := d)
-    rwa [reductionMap_eq_tEta, Nat.cast_one] at h
-  rw [tensorMapId_sum]
-  refine posSemidef_sum Finset.univ fun i _ => ?_
-  rw [tensorMapId_kronecker]
-  exact PosSemidef.kronecker (hpos (A i) (hAB i).1) (hAB i).2
+    (tensorMapId (tEta d (1 : ℝ)) ρ).PosSemidef :=
+  hρ.tensorMapId_tEta_one.posSemidef
 
 /-! ## Kronecker-product identities -/
 

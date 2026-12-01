@@ -612,6 +612,23 @@ of a bipartite state whose Schmidt number is at most $n$.
     $\Id\otimes\rho_2$.
 \end{proof}
 
+\begin{lemma}[Reduction on the second factor]
+    \label{lem:id_tensor_map_t_eta}
+    \lean{Matrix.idTensorMap_tEta_eq}
+    \leanok
+    \uses{def:t_eta,def:id_tensor_map}
+    With $\rho_1=\tr_2(\rho)$, the second-factor formula is
+    \[
+        (\id\otimes T_\eta)(\rho)=\rho_1\otimes I-\eta^{-1}\rho.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    The trace of the second-factor block at row and column $i_1,j_1$
+    is $(\rho_1)_{i_1 j_1}$. The trace term of $T_\eta$ multiplies that
+    entry by the identity on the second factor, and the remaining term
+    is $-\eta^{-1}$ times the original block.
+\end{proof}
+
 \begin{theorem}[Operator-implication step of the reduction criterion]
     \label{thm:reduction_criterion}
     \lean{Matrix.reductionCriterion_left, Matrix.reductionCriterion_right}

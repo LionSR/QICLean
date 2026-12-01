@@ -344,24 +344,65 @@ the product positive operators, which is the form used below.
     commutes with the finite sum.
 \end{proof}
 
+\begin{theorem}[Local positive maps preserve separability]
+    \label{thm:local_positive_preserves_separable}
+    \lean{Matrix.IsSeparable.tensorMapId_of_isPositiveMap,
+        Matrix.IsSeparable.idTensorMap_of_isPositiveMap,
+        Matrix.isPositiveMap_iff_tensorMapId_separable_posSemidef,
+        Matrix.isPositiveMap_iff_idTensorMap_separable_posSemidef}
+    \leanok
+    \uses{def:is_separable,def:tensor_map_id,def:id_tensor_map}
+    A positive linear map on either factor sends a separable matrix to a
+    separable matrix, including when its output dimension differs from its
+    input dimension. Conversely, if the unchanged factor is nonzero,
+    positivity of the local extension on every separable input
+    already characterizes positivity of the map itself.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:tensor_map_id_sum,thm:is_separable_kronecker,
+        thm:is_separable_pos_semidef}
+    As in \cite[Eq.~(6)]{Horodecki1999Reduction}, apply the map to just one
+    factor of each positive product term in a
+    separable decomposition. For the converse, tensor an arbitrary positive
+    input with the identity on the unchanged factor and restrict the output
+    to one coordinate of that factor. The resulting principal submatrix
+    is the map's output on the original input.
+\end{proof}
+
 \begin{theorem}[Reduction map at the first level on a separable state]
     \label{thm:is_separable_reduction_one}
-    \lean{Matrix.IsSeparable.tensorMapId_tEta_one_posSemidef}
+    \lean{Matrix.IsSeparable.tensorMapId_tEta_one,Matrix.IsSeparable.idTensorMap_tEta_one,
+        Matrix.IsSeparable.one_kronecker_traceLeft_sub,
+        Matrix.IsSeparable.traceRight_kronecker_one_sub,
+        Matrix.IsSeparable.tensorMapId_tEta_one_posSemidef}
     \leanok
-    \uses{def:is_separable, def:t_eta, thm:reduction_map_one_positive,
-        thm:tensor_map_id_sum}
-    For $d\ge 1$ and a separable matrix $\rho$ on $\MN{d}\otimes\MN{d'}$, applying
-    the reduction map $T_1(X)=\tr(X)\Id-X$ to the first factor keeps the result
-    positive semidefinite: $(T_1\otimes\id)(\rho)\ge 0$.
-    This is the separability instance of the operator inequality underlying the
-    reduction criterion at the first level.
+    \uses{def:is_separable,def:t_eta,thm:reduction_map_one_positive}
+    Applying the first-level reduction $T_1(X)=\tr(X) I-X$ to either
+    nonzero factor of a separable matrix preserves separability. In
+    particular, the residuals in \cite[Eqs.~(9)--(10)]{Horodecki1999Reduction},
+    $I\otimes\rho_2-\rho$ and
+    $\rho_1\otimes I-\rho$ are separable, hence positive semidefinite.
 \end{theorem}
+\begin{proof}\leanok
+    \uses{thm:local_positive_preserves_separable,thm:tensor_map_id_t_eta,
+        lem:id_tensor_map_t_eta}
+    The map $T_1$ is positive. Apply local preservation on the appropriate
+    factor, then expand with the corresponding marginal identity.
+\end{proof}
 
-\begin{proof}
+\begin{corollary}[Normalized right reduction stays separable]
+    \label{cor:normalized_right_reduction_separable}
+    \lean{Matrix.trace_traceRight_kronecker_one_sub,Matrix.IsSeparable.normalized_reductionRight}
     \leanok
-    The reduction map $T_1$ is positive, so it maps each positive semidefinite first
-    factor $A_i$ of $\rho=\sum_i A_i\otimes B_i$ to a positive semidefinite matrix.
-    The ampliation acts by $(T_1\otimes\id)(A_i\otimes B_i)=T_1(A_i)\otimes B_i$, each
-    summand is a Kronecker product of positive semidefinite matrices, and the sum is
-    positive semidefinite.
+    \uses{thm:is_separable_reduction_one,thm:is_separable_smul}
+    If the second factor has dimension $d'\ge2$, then
+    \[
+        \frac{\rho_1\otimes I-\rho}{d'-1}
+    \]
+    is separable and has trace one for every separable trace-one input $\rho$.
+\end{corollary}
+\begin{proof}\leanok
+    The trace of the numerator is $d'\tr(\rho_1)-\tr(\rho)
+    =(d'-1)\tr(\rho)$. Division by $d'-1$ preserves separability
+    and restores trace one.
 \end{proof}
