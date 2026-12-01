@@ -47,19 +47,6 @@ open scoped TensorProduct Kronecker Matrix DirectSum
 
 namespace StarSubalgebra
 
-private theorem sum_single_diag_eq_one {κ : Type*} [Fintype κ] [DecidableEq κ] :
-    (∑ i : κ, Matrix.single i i (1 : ℂ)) = 1 := by
-  ext r s; rw [Matrix.sum_apply, Matrix.one_apply]
-  by_cases hrs : r = s
-  · subst hrs; rw [ite_eq_left rfl, Finset.sum_eq_single r]
-    · simp [Matrix.single]
-    · exact fun i _ hir ↦ by simp [Matrix.single, hir]
-    · exact fun hr ↦ absurd (Finset.mem_univ r) hr
-  · rw [ite_eq_right hrs]
-    exact Finset.sum_eq_zero fun i _ ↦ by
-      simp only [Matrix.single, Matrix.of_apply, ite_eq_right_iff, one_ne_zero, imp_false]
-      exact fun ⟨h1, h2⟩ ↦ hrs (h1.symm.trans h2)
-
 private theorem sum_subtype_eq_sum_of_zero {ι M : Type*} [Fintype ι] [AddCommMonoid M]
     (P : ι → Prop) [DecidablePred P] (f : ι → M) (h0 : ∀ x, ¬ P x → f x = 0) :
     (∑ x : {x : ι // P x}, f x.1) = ∑ x : ι, f x := by
@@ -171,7 +158,7 @@ theorem nonUnitalStarAlgHom_matrix_injective_of_map_one_ne_zero
       · subst hri; by_cases hsi : i = s <;> simp [hsi, hab]
       · simp [hri]
     have hone : (∑ i : κ, Matrix.single i a (X a b)⁻¹ * X * Matrix.single b i 1) = 1 := by
-      simp_rw [hunit]; exact sum_single_diag_eq_one
+      simp_rw [hunit]; exact Matrix.sum_single_one
     exact h1 <| by
       rw [← hone, map_sum]
       exact Finset.sum_eq_zero fun i _ ↦ by rw [map_mul, map_mul, hX, mul_zero, zero_mul]
@@ -487,7 +474,7 @@ theorem finrank_range_map_one_eq_card_mul {κ : Type*} [Fintype κ] [DecidableEq
             ite_eq_right_iff, one_ne_zero, imp_false]
           exact fun ⟨h1, _⟩ ⟨_, h2⟩ ↦ hij (h2.trans h1.symm)
       simp [hij, h0]
-  have hP_sum : ∑ i : κ, P i = Φ 1 := by simp only [P, ← map_sum, sum_single_diag_eq_one]
+  have hP_sum : ∑ i : κ, P i = Φ 1 := by simp only [P, ← map_sum, Matrix.sum_single_one]
   have hiso : ∀ i : κ,
       LinearMap.range (Matrix.toLin' (P i₀)) ≃ₗ[ℂ] LinearMap.range (Matrix.toLin' (P i)) := by
     intro i
