@@ -635,7 +635,9 @@ Every unital star-subalgebra of `Matrix I I ℂ` is star-isomorphic to a finite 
 complex matrix algebras of positive block sizes, obtained from
 `StarSubalgebra.exists_unitary_conj_blockDiagonal_iff`.
 Source: Wolf (2012), Eq. (1.39) and Theorem 6.14; Schumacher--Werner, arXiv:quant-ph/0405174,
-Proposition `Csform` (matrix-realized case), lines 2082--2098. -/
+Proposition `Csform`, lines 2082--2098 (the abstract finite-dimensional C*-algebra to
+matrix-realized Gelfand--Naimark scope restriction is documented in
+`docs/paper-gaps/sw04_csform_matrix_scope.tex`). -/
 theorem exists_starAlgEquiv_pi_matrix (S : StarSubalgebra ℂ (Matrix I I ℂ)) :
     ∃ (K : ℕ) (d : Fin K → ℕ), (∀ k, 0 < d k) ∧
       Nonempty (↥S ≃⋆ₐ[ℂ] ∀ k : Fin K, Matrix (Fin (d k)) (Fin (d k)) ℂ) := by
