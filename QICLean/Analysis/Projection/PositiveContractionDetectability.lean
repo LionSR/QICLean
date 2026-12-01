@@ -279,41 +279,14 @@ theorem re_inner_sum_sqrtComplementProd_le {m d : ℕ}
     rw [sum_apply, inner_sum, map_sum]
     exact Finset.sum_congr rfl fun i hi ↦
       re_inner_apply_eq_norm_sq_cfcSqrt (hk0 i (Finset.mem_range.mp hi)) φ
-  have hterm : ∀ i ∈ Finset.range m,
-      ‖CFC.sqrt (k i) φ‖ ^ 2 ≤ ((d : ℝ) + 1) * ∑ j ∈ S i, u j ^ 2 := by
-    intro i him
-    have hi := Finset.mem_range.mp him
-    have hle : ‖CFC.sqrt (k i) φ‖ ≤ ∑ j ∈ S i, u j := by
-      rw [show S i = insert i ((Finset.range m).filter (fun j ↦ i < j ∧ ¬Commute (k i) (k j)))
-        from rfl, Finset.sum_insert (by simp)]
-      exact norm_cfcSqrt_apply_sqrtComplementProd_le hk0 hk1 x hi
-    calc ‖CFC.sqrt (k i) φ‖ ^ 2 ≤ (∑ j ∈ S i, u j) ^ 2 :=
-          pow_le_pow_left₀ (norm_nonneg _) hle 2
-      _ ≤ (S i).card * ∑ j ∈ S i, u j ^ 2 := sq_sum_le_card_mul_sum_sq
-      _ ≤ ((d : ℝ) + 1) * ∑ j ∈ S i, u j ^ 2 :=
-          mul_le_mul_of_nonneg_right (by exact_mod_cast hS_card i hi)
-            (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-  have hswap : ∑ i ∈ Finset.range m, ∑ j ∈ S i, u j ^ 2 =
-      ∑ j ∈ Finset.range m, ((Finset.range m).filter (fun i ↦ j ∈ S i)).card * u j ^ 2 := by
-    have hSi : ∀ i ∈ Finset.range m, ∑ j ∈ S i, u j ^ 2 =
-        ∑ j ∈ Finset.range m, if j ∈ S i then u j ^ 2 else 0 := fun i hi ↦ by
-      rw [← Finset.sum_filter, Finset.filter_mem_eq_inter,
-        Finset.inter_eq_right.mpr (hS_sub i hi)]
-    rw [Finset.sum_congr rfl hSi, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
-  calc RCLike.re ⟪φ, (∑ i ∈ Finset.range m, k i) φ⟫_ℂ
-      = ∑ i ∈ Finset.range m, ‖CFC.sqrt (k i) φ‖ ^ 2 := hH
-    _ ≤ ∑ i ∈ Finset.range m, ((d : ℝ) + 1) * ∑ j ∈ S i, u j ^ 2 := Finset.sum_le_sum hterm
-    _ = ((d : ℝ) + 1) * ∑ j ∈ Finset.range m,
-          ((Finset.range m).filter (fun i ↦ j ∈ S i)).card * u j ^ 2 := by
-        rw [← Finset.mul_sum, hswap]
-    _ ≤ ((d : ℝ) + 1) * ∑ j ∈ Finset.range m, ((d : ℝ) + 1) * u j ^ 2 := by
-        gcongr with j hj
-        exact_mod_cast hS_card' j (Finset.mem_range.mp hj)
-    _ = ((d : ℝ) + 1) ^ 2 * (‖x‖ ^ 2 - ‖φ‖ ^ 2) := by
-        rw [← Finset.mul_sum, ← mul_assoc, ← sq,
-          sum_norm_sq_cfcSqrt_sqrtComplementProd hk0 hk1 x]
+  rw [hH, ← sum_norm_sq_cfcSqrt_sqrtComplementProd hk0 hk1 x]
+  have hle : ∀ i < m, ‖CFC.sqrt (k i) φ‖ ≤ ∑ j ∈ S i, u j := fun i hi ↦ by
+    rw [show S i = insert i ((Finset.range m).filter (fun j ↦ i < j ∧ ¬Commute (k i) (k j)))
+      from rfl, Finset.sum_insert (by simp)]
+    exact norm_cfcSqrt_apply_sqrtComplementProd_le hk0 hk1 x hi
+  simpa only [Nat.cast_add, Nat.cast_one] using
+    sum_sq_le_sq_mul_sum_sq_of_bound (fun _ _ ↦ norm_nonneg _) hle
+      (fun i hi ↦ hS_sub i (Finset.mem_range.mpr hi)) hS_card hS_card'
 
 end Detectability
 
@@ -381,35 +354,6 @@ theorem mul_sqrtComplementProd_eq_self_of_mul_eq_zero {m : ℕ} {P : E →L[ℂ]
         (fun i hi ↦ hk1 i (Nat.lt_succ_of_lt hi))
         (fun i hi ↦ hkP i (Nat.lt_succ_of_lt hi))]
 
-omit [CompleteSpace E] in
-private lemma norm_pow_le_of_one_step {D : E →L[ℂ] E} {Q : E → Prop} {d : ℕ} {g : ℝ}
-    (hg : 0 ≤ g) (hQ : ∀ w, Q w → Q (D w))
-    (hone_sq : ∀ w, Q w →
-      (((d : ℝ) + 1) ^ 2 + g) * ‖D w‖ ^ 2 ≤ ((d : ℝ) + 1) ^ 2 * ‖w‖ ^ 2)
-    (t : ℕ) {v : E} (hv : Q v) :
-    ‖(D ^ t) v‖ ≤ (√(1 + g / ((d : ℝ) + 1) ^ 2))⁻¹ ^ t * ‖v‖ := by
-  set θ := (√(1 + g / ((d : ℝ) + 1) ^ 2))⁻¹ with hθ
-  have hd1 : (0 : ℝ) < ((d : ℝ) + 1) ^ 2 := by positivity
-  have hs : (0 : ℝ) < √(1 + g / ((d : ℝ) + 1) ^ 2) := Real.sqrt_pos.mpr (by positivity)
-  have hone : ∀ w : E, Q w → ‖D w‖ ≤ θ * ‖w‖ := fun w hw ↦ by
-    have h2 : (√(1 + g / ((d : ℝ) + 1) ^ 2) * ‖D w‖) ^ 2 ≤ ‖w‖ ^ 2 := by
-      rw [mul_pow, Real.sq_sqrt (by positivity),
-        show (1 + g / ((d : ℝ) + 1) ^ 2) * ‖D w‖ ^ 2 =
-          ((((d : ℝ) + 1) ^ 2 + g) * ‖D w‖ ^ 2) / ((d : ℝ) + 1) ^ 2 by field_simp,
-        div_le_iff₀ hd1]
-      linarith [hone_sq w hw]
-    rw [hθ, inv_mul_eq_div, le_div_iff₀ hs, mul_comm]
-    exact (pow_le_pow_iff_left₀ (by positivity) (norm_nonneg w) two_ne_zero).mp h2
-  have hQt : ∀ n : ℕ, Q ((D ^ n) v) := fun n ↦ by
-    induction n with
-    | zero => simpa using hv
-    | succ n ih => rw [pow_succ', mul_apply_eq_comp]; exact hQ _ ih
-  induction t with
-  | zero => simp
-  | succ t ih =>
-    rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_assoc]
-    exact (hone _ (hQt t)).trans (mul_le_mul_of_nonneg_left ih (inv_nonneg.mpr hs.le))
-
 open scoped Classical in
 /-- **One sweep of positive contractions contracts `ker P`.** If `P` is self-adjoint with
 `k_i P = 0` for `i < m`, each `k_i` fails to commute with at most `d` of the others, and
@@ -464,7 +408,7 @@ theorem norm_pow_sqrtComplementProd_mul_one_sub_le {m d : ℕ} {P : E →L[ℂ] 
   refine opNorm_le_bound _ (by positivity) fun x ↦ ?_
   have hPw : P ((1 - P) x) = 0 := by
     rw [sub_apply, one_apply_eq_self, map_sub, IsStarProjection.apply_apply_self hP, sub_self]
-  have hvec := norm_pow_le_of_one_step hg hQ
+  have hvec := norm_pow_le_of_one_step_gap hg hQ
     (fun w hw ↦ norm_sq_sqrtComplementProd_le_of_gap_proj hk0 hk1 hP.isSelfAdjoint hkP hd
       hgap_ker hw) t hPw
   rw [mul_apply_eq_comp]
@@ -488,7 +432,7 @@ theorem norm_pow_sqrtComplementProd_le_of_gap {m d : ℕ} {Ω : E}
     ‖(sqrtComplementProd k m ^ t) v‖ ≤ (√(1 + g / ((d : ℝ) + 1) ^ 2))⁻¹ ^ t * ‖v‖ := by
   have hQ : ∀ w : E, ⟪Ω, w⟫_ℂ = 0 → ⟪Ω, sqrtComplementProd k m w⟫_ℂ = 0 := fun w hw ↦
     (inner_sqrtComplementProd_of_forall_apply_eq_zero hk0 hk1 hΩ w).trans hw
-  refine norm_pow_le_of_one_step hg hQ (fun w hw ↦ ?_) t hv
+  refine norm_pow_le_of_one_step_gap hg hQ (fun w hw ↦ ?_) t hv
   have hlow := hgap _ (hQ w hw)
   have hDL := re_inner_sum_sqrtComplementProd_le hk0 hk1 hd w
   linarith
