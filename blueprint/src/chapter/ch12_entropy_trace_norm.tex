@@ -4045,7 +4045,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{proposition}
 \begin{proof}\leanok
     \uses{lem:trace_memory_window_splitting,
-        lem:trace_memory_deterministic_window_bounds}
+        lem:trace_memory_deterministic_window_bounds,
+        thm:trace_memory_coefficient_products}
     The case $k=0$ uses $\kappa\le1$. In the forward direction choose
     the next good block to start after the previous witness window.
     The enlarged prefix therefore satisfies
