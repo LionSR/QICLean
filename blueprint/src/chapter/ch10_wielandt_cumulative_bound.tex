@@ -858,9 +858,12 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
         thm:kraus_primitive_from_tp_spreading,
         lem:wolf_wielandt_index_minimal}
     Full fixed-length vector spread implies positivity improvement by
-    Theorem~\ref{thm:kraus_positivity_improving_from_spreading}; conversely,
-    applying $\E_K^q$ to $\ketbra{\varphi}{\varphi}$ yields the frame operator
-    of $(K^w\varphi)_{|w|=q}$ by Theorem~\ref{thm:kraus_iterate_rank_one_sum},
+    Theorem~\ref{thm:kraus_positivity_improving_from_spreading}; conversely, Theorem~\ref{thm:kraus_iterate_rank_one_sum} gives
+    \begin{align}
+        \E_K^q(\ketbra{\varphi}{\varphi})
+         & = \sum_{|w|=q}\ketbra{K^w\varphi}{K^w\varphi},
+        \notag
+    \end{align}
     whose positive definiteness forces $H_q(K,\varphi)=\C^D$. If no iterate is
     positivity-improving, then $q(\E_K)=0\le i(K)$. Otherwise, full vector
     spread at some length gives irreducibility and primitivity of $\E_K$, hence
@@ -982,10 +985,9 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     \label{def:regularized_zero_error_capacity}
     \lean{tensorPowMatrix, tensorPowMatrix_apply, tensorPowLinearMap,
         Kraus.tensorPowKraus,
-        HasKShotZeroErrorBit, HasRegularizedZeroErrorCapacity,
-        hasRegularizedZeroErrorCapacity_of_hasOneShotZeroErrorBit}
+        HasKShotZeroErrorBit, HasRegularizedZeroErrorCapacity}
     \leanok
-    \uses{def:one_shot_zero_error_bit, def:kraus_map}
+    \uses{def:kraus_map}
     For $k\in\mathbb N$ and a linear map $E$ on $\MN{D}$, let $E^{\otimes k}$
     be the $k$-fold tensor power on $\MN{D}^{\otimes k}$, defined on matrix
     units by $(A_0\otimes\cdots\otimes A_{k-1})\mapsto E(A_0)\otimes\cdots\otimes E(A_{k-1})$,
@@ -1001,9 +1003,10 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \begin{theorem}[Kraus tensor powers and one-shot agreement]
     \label{thm:tensor_power_kraus_and_one_shot}
     \lean{Kraus.tensorPowLinearMap_mapLM,
-        hasOneShotZeroErrorBit_iff_hasKShotZeroErrorBit_one}
+        hasOneShotZeroErrorBit_iff_hasKShotZeroErrorBit_one,
+        hasRegularizedZeroErrorCapacity_of_hasOneShotZeroErrorBit}
     \leanok
-    \uses{def:regularized_zero_error_capacity}
+    \uses{def:one_shot_zero_error_bit, def:regularized_zero_error_capacity}
     Let $D,k\in\mathbb N$.
     \begin{enumerate}
         \item For every finite Kraus family $K$ on $\MN{D}$,
@@ -1018,7 +1021,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{def:regularized_zero_error_capacity}
+    \uses{def:one_shot_zero_error_bit, def:regularized_zero_error_capacity}
     Expanding the product of sums over $k$-tuples of Kraus indices evaluates
     both sides identically on every tensor-product matrix unit
     $e_{x_0,y_0}\otimes\cdots\otimes e_{x_{k-1},y_{k-1}}$, since
