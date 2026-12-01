@@ -7,7 +7,6 @@
 Algebra              14
 Analysis             24
 Channel              17
-Circuit/Compile      2
 Circuit/Core         1
 Circuit/Model        1
 Circuit/Party        14

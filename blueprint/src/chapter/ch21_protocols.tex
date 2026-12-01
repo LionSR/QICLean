@@ -804,6 +804,38 @@ the depth is $2T$ for $M$ even and $3T$ for $M$ odd.
     depth $rT$, and composition with the second adds the depths.
 \end{proof}
 
+\begin{theorem}[Blocking a dimension-bounded protocol]
+    \label{thm:protocols_block_bounded}
+    \lean{QuantumCircuit.IsBoundedProtocol.block}
+    \leanok
+    \uses{thm:protocols_block, def:protocols_protocol, def:circuits_dim_bounded,
+        def:circuits_blocking, def:sites_block}
+    Let $B\ge1$, let $\Gamma$ be blocked into $\Gamma'$ along $f\colon S\to S'$ with $r$ colours
+    such that every fibre $f^{-1}(\{t\})$ has at most $k$ sites, and let $\Phi$ be realised on
+    $\Gamma$ by a protocol of depth at most $T$ bounded by $B$. Then
+    $\pi_Z\circ\Phi\circ\pi_X^{-1}$ is realised on $\Gamma'$ by a protocol of depth at most $rT$
+    bounded by $B^k$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:protocols_encoded_layer, thm:circuits_of_cells, thm:circuits_coarsen,
+        lem:circuits_tp_nonempty, lem:circuits_dim_bounded, lem:protocols_encoding,
+        thm:protocols_comp}
+    By structural induction on the unbranched circuit of $\Phi$. The empty circuit is the identity
+    on the blocks, where each blocked basis has cardinality
+    $\prod_{s\in f^{-1}(\{t\})}\lvert X_s\rvert\le B^k$. For a step layer $L$ from $X$ to $V$
+    followed by a continuation, every basis of $X$ and $V$ has between $1$ and $B$ elements
+    (Lemma~\ref{lem:circuits_tp_nonempty}). If $L$ has no cells, coarsening $L$ directly along $f$
+    (Theorem~\ref{thm:circuits_coarsen}) gives a depth-$0$ layer bounded by $B^k$. Otherwise,
+    encode $L$ onto the fixed register $\{0,\dots,B-1\}$ at every site
+    (Theorem~\ref{thm:protocols_encoded_layer}), split the encoded layer into its onsite part and
+    $r$ colour layers (Theorem~\ref{thm:circuits_of_cells}), coarsen each part along $f$
+    (Theorem~\ref{thm:circuits_coarsen}), and decode back to $V$ on the blocks
+    (Lemma~\ref{lem:protocols_encoding}). Every intermediate blocked register has cardinality
+    $\prod_{s\in f^{-1}(\{t\})}B\le B^k$ (using $B\ge1$), and composing the blocked layer of
+    depth at most $r$ with the inductive blocked continuation (Theorem~\ref{thm:protocols_comp})
+    gives depth at most $rT$ and dimension bound $B^k$.
+\end{proof}
+
 \section{Unitary dilation}
 \label{sec:protocols_dilation}
 
@@ -1090,6 +1122,66 @@ its costs do not change.
     (\ref{eq:protocols_dilation_output}).
 \end{proof}
 
+\begin{theorem}[Pure-output Kraus branches of a unitary dilation]
+    \label{thm:protocols_dilation_output_branches}
+    \lean{QuantumCircuit.Circuit.exists_unit_product_branches,
+        QuantumCircuit.IsUnitaryDilation.exists_unit_product_branches}
+    \leanok
+    \uses{thm:protocols_dilation_output, def:protocols_unitary_dilation}
+    In the setting of Theorem~\ref{thm:protocols_dilation_output}, assume that
+    $\Phi(\ketbra\psi\psi)=\ketbra\varphi\varphi$ holds exactly. Then there exist Kraus
+    operators $(K_f)_f$, indexed by the configurations $f$ of $F$, from $\mathcal H_X$ to
+    $\mathcal H_Z$ and a unit vector $\eta\in\mathcal H_F$ such that
+    $\Phi(A)=\sum_f K_f A K_f^\dagger$ for every matrix $A$ and $K_f\psi=\eta_f\varphi$ for every
+    configuration $f$ of $F$. In particular, every map with a unitary dilation with environments
+    in $D$ sending $\ketbra\psi\psi$ to $\ketbra\varphi\varphi$ admits such a Kraus decomposition
+    with $F_s$ a subsingleton outside $D$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:protocols_dilation_output, lem:protocols_dilation_circuits,
+        lem:circuits_unique_branch}
+    By Lemma~\ref{lem:circuits_unique_branch} the unitary circuit has a unique Kraus operator $U$,
+    and Theorem~\ref{thm:protocols_dilation_output} at $\varepsilon=0$ yields a unit vector
+    $\eta\in\mathcal H_F$ with $U(\psi\otimes e)=\varphi\otimes\eta$. Define $K_f$ by
+    $(K_f)_{zx}=U_{(z,f),(x,e)}$. Expanding the partial trace over $F$ gives
+    $\Phi(A)=\sum_f K_f A K_f^\dagger$ for every $A$, and evaluating at $\psi$ gives
+    $(K_f\psi)_z=(U(\psi\otimes e))_{(z,f)}=\varphi_z\eta_f$, so $K_f\psi=\eta_f\varphi$.
+\end{proof}
+
+\begin{theorem}[Environment inner-product rigidity and non-reset obstruction]
+    \label{thm:protocols_dilation_env_rigidity}
+    \lean{QuantumCircuit.Circuit.inner_env_eq_inner_of_pure_output,
+        QuantumCircuit.Circuit.not_exists_fixed_env_of_pure_outputs}
+    \leanok
+    \uses{thm:protocols_dilation_output}
+    Let $c$ be a circuit of unitary gates and onsite families from $X\times E$ to $Z\times F$
+    with Kraus operator $U$, let $e_0$ be an environment configuration, and let $\varphi$ be a
+    unit vector in $\mathcal H_Z$. If two input vectors $\psi_1,\psi_2\in\mathcal H_X$ satisfy
+    $U(\psi_1\otimes e_0)=\varphi\otimes\eta_1$ and
+    $U(\psi_2\otimes e_0)=\varphi\otimes\eta_2$, then
+    $\langle\eta_1,\eta_2\rangle=\langle\psi_1,\psi_2\rangle$. Consequently, if
+    $\psi_1,\psi_2$ are orthogonal with $\lVert\psi_1\rVert=1$, there is no fixed environment
+    vector $\eta_0$ such that both $U(\psi_1\otimes e_0)=\varphi\otimes\eta_0$ and
+    $U(\psi_2\otimes e_0)=\varphi\otimes\eta_0$: a constant pure-output channel cannot reset
+    the output environment to a state-independent vector.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:circuits_unique_branch, thm:circuits_tp}
+    Since $c$ is unitary and trace-preserving, Lemma~\ref{lem:circuits_unique_branch} and
+    Theorem~\ref{thm:circuits_tp} give $U^\dagger U=1$, so $U$ preserves inner products:
+    \begin{align}
+        \langle\psi_1,\psi_2\rangle
+        &=\langle\psi_1\otimes e_0,\psi_2\otimes e_0\rangle
+        =\langle\varphi\otimes\eta_1,\varphi\otimes\eta_2\rangle
+        =\lVert\varphi\rVert^2\langle\eta_1,\eta_2\rangle
+        =\langle\eta_1,\eta_2\rangle.
+        \notag
+    \end{align}
+    If $\eta_1=\eta_2=\eta_0$ and $\langle\psi_1,\psi_2\rangle=0$, then
+    $0=\langle\eta_0,\eta_0\rangle=\lVert\eta_0\rVert^2$, contradicting
+    $\lVert\eta_0\rVert^2=\lVert\psi_1\rVert^2=1$.
+\end{proof}
+
 \section{Physical ports}
 \label{sec:protocols_ports}
 
@@ -1319,7 +1411,8 @@ holding a local memory of qudits.
 
 \begin{theorem}[Pure outputs on the ring with ports]
     \label{thm:protocols_port_output}
-    \lean{QuantumCircuit.IsBoundedProtocol.exists_portRing_unit_product_approx}
+    \lean{QuantumCircuit.IsBoundedProtocol.exists_portRing_unit_product_approx,
+        QuantumCircuit.IsBoundedProtocol.exists_portRing_unit_product_exact}
     \leanok
     \uses{thm:protocols_port_code, thm:protocols_dilation_output}
     In the setting of Theorem~\ref{thm:protocols_port_code}, let $J_a$ and $J_b$ be the
@@ -1345,4 +1438,178 @@ holding a local memory of qudits.
     $\lVert\Phi'(\ketbra{J_a\psi}{J_a\psi})-\ketbra{J_b\varphi}{J_b\varphi}\rVert_1\le
     \varepsilon$ with unit vectors $J_a\psi$ and $J_b\varphi$. Theorem~\ref{thm:protocols_dilation_output}
     applied to the dilation of $\Phi'$ gives the circuit.
+\end{proof}
+
+\section{Entanglement capacity and port-depth separation}
+\label{sec:protocols_port_entanglement}
+
+Every gate across a cut of a system can multiply the Schmidt rank of a state across that cut by
+at most the product of the input and output dimensions on the side of the cut touched by the
+crossing cells. On the ring with physical ports of dimension at most $d$, this yields an
+exponential-in-depth upper bound on Schmidt-rank growth, which simultaneously obstructs
+site-factorized final environments in unitary dilations and proves that enlarged-site protocols
+of unbounded local dimension cannot be simulated with a uniform port-ring depth bound.
+
+\begin{definition}[Cut Schmidt rank]
+    \label{def:protocols_cut_schmidt_rank}
+    \lean{QuantumCircuit.cutSchmidtRank}
+    \leanok
+    \uses{def:sites_config, def:schmidt_rank}
+    Let $A\subseteq S$ be a region of sites on a finite system $X$, and let $\psi\in\mathcal H_X$.
+    The cut Schmidt rank $\mathrm{SR}_A(\psi)$ is the matrix rank of the bipartition matrix
+    $M_A(\psi)$ with rows indexed by configurations on $A$ and columns indexed by configurations
+    on $S\setminus A$, whose $(x_A,x_{A^c})$ entry is $\psi(x_A\sqcup x_{A^c})$.
+\end{definition}
+
+\begin{lemma}[Basic properties of cut Schmidt rank]
+    \label{lem:protocols_cut_schmidt_rank_basic}
+    \lean{QuantumCircuit.cutSchmidtRank_factor_le_one,
+        QuantumCircuit.cutSchmidtRank_piProduct_le_one,
+        QuantumCircuit.cutSchmidtRank_le_tensor,
+        QuantumCircuit.cutSchmidtRank_tensor_le_of_le_one,
+        QuantumCircuit.cutSchmidtRank_basisInclusion_eq}
+    \leanok
+    \uses{def:protocols_cut_schmidt_rank, def:gate_basis_inclusion}
+    For every region $A\subseteq S$:
+    \begin{enumerate}
+        \item Any product vector across $(A,S\setminus A)$---and in particular any sitewise product
+        vector---has cut Schmidt rank at most $1$.
+        \item For any nonzero environment vector $\eta\in\mathcal H_E$ and any
+        $\psi\in\mathcal H_X$, $\mathrm{SR}_A(\psi)\le\mathrm{SR}_A(\psi\otimes\eta)$.
+        \item If $\mathrm{SR}_A(\varphi)\le1$, then
+        $\mathrm{SR}_A(\varphi\otimes\eta)\le\mathrm{SR}_A(\eta)$.
+        \item Every sitewise basis inclusion $J_e$ preserves cut Schmidt rank:
+        $\mathrm{SR}_A(J_e\psi)=\mathrm{SR}_A(\psi)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:gate_basis_inclusion_isometry}
+    A factorised vector gives a rank-one outer product across $(A,S\setminus A)$. For
+    $\psi\otimes\eta$, the bipartition matrix is the Kronecker product
+    $M_A(\psi)\otimes M_A(\eta)$: fixing a nonzero entry of $M_A(\eta)$ extracts $M_A(\psi)$ as
+    a submatrix, giving $\mathrm{SR}_A(\psi)\le\mathrm{SR}_A(\psi\otimes\eta)$, while
+    $\mathrm{rank}(M_A(\varphi))\le1$ writes $M_A(\varphi)\otimes M_A(\eta)$ as a Kronecker
+    product with a rank-one matrix, bounding its rank by $\mathrm{SR}_A(\eta)$. By
+    Lemma~\ref{lem:gate_basis_inclusion_isometry}, a sitewise injective embedding embeds
+    $M_A(\psi)$ into $M_A(J_e\psi)$ by zero-padding rows and columns, which preserves rank.
+\end{proof}
+
+\begin{lemma}[Layer crossing cells and Schmidt-rank growth]
+    \label{lem:protocols_layer_schmidt_rank}
+    \lean{QuantumCircuit.layerCrossingCells, QuantumCircuit.layerCrossingLeft,
+        QuantumCircuit.Layer.cutSchmidtRank_mulVec_le,
+        QuantumCircuit.Layer.cutSchmidtRank_conjTranspose_mulVec_le}
+    \leanok
+    \uses{def:protocols_cut_schmidt_rank, def:circuits_layer}
+    For a layer $L$ from $X$ to $Y$ and a region $A\subseteq S$, let $\mathcal C_{\mathrm{cross}}(L,A)$
+    be the set of cells of $L$ that meet both $A$ and $S\setminus A$, and let
+    $A_{\mathrm{cross}}(L,A)$ be the union of $C\cap A$ over $C\in\mathcal C_{\mathrm{cross}}(L,A)$.
+    Then for every Kraus index $i$ of $L$ and every vector $\psi\in\mathcal H_X$,
+    \begin{align}
+        \mathrm{SR}_A(L_i\psi)
+        &\le\Bigl(\prod_{s\in A_{\mathrm{cross}}(L,A)}\lvert Y_s\rvert\Bigr)
+        \Bigl(\prod_{s\in A_{\mathrm{cross}}(L,A)}\lvert X_s\rvert\Bigr)
+        \mathrm{SR}_A(\psi),
+        \notag
+    \end{align}
+    and symmetrically for every $\psi\in\mathcal H_Y$,
+    \begin{align}
+        \mathrm{SR}_A(L_i^\dagger\psi)
+        &\le\Bigl(\prod_{s\in A_{\mathrm{cross}}(L,A)}\lvert X_s\rvert\Bigr)
+        \Bigl(\prod_{s\in A_{\mathrm{cross}}(L,A)}\lvert Y_s\rvert\Bigr)
+        \mathrm{SR}_A(\psi).
+        \notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:circuits_layer_entry}
+    Partition the cells and free sites of $L$ into those contained in $A$, those contained in
+    $S\setminus A$, and the crossing cells $\mathcal C_{\mathrm{cross}}(L,A)$. Expanding the
+    crossing-cell gate entries over the input and output configurations on
+    $A_{\mathrm{cross}}(L,A)$ writes $M_A(L_i\psi)=\sum_t P_t M_A(\psi) Q_t^{\mathsf T}$, where
+    $t$ ranges over the pairs of configurations of $Y$ and $X$ on $A_{\mathrm{cross}}(L,A)$.
+    Factorising $M_A(\psi)=UV$ with inner dimension $r=\mathrm{SR}_A(\psi)$ expresses this sum as
+    a single matrix product whose inner index set is the product of the crossing-configuration
+    pairs with $\{0,\dots,r-1\}$, yielding the rank bound. Applying the same factorisation to the
+    conjugate transpose gives the adjoint bound.
+\end{proof}
+
+\begin{theorem}[Entanglement capacity and environment entanglement lower bound on the port ring]
+    \label{thm:protocols_port_ring_capacity}
+    \lean{QuantumCircuit.ringBoundaryCount, QuantumCircuit.ringBoundaryCount_singleton_zero,
+        QuantumCircuit.Circuit.cutSchmidtRank_portRing_le,
+        QuantumCircuit.Circuit.cutSchmidtRank_portRing_conjTranspose_le,
+        QuantumCircuit.Circuit.cutSchmidtRank_env_lower_bound_of_portRing}
+    \leanok
+    \uses{lem:protocols_layer_schmidt_rank, lem:protocols_cut_schmidt_rank_basic,
+        def:protocols_port_ring, def:circuits_dim_bounded}
+    Let $W,d\ge1$, and let $D\subseteq\Z_N\times\{0,\dots,W-1\}$ be a set of wires excluding
+    every physical port $(i,0)$. For a region $S_0\subseteq\Z_N$, let $b(S_0)$ be the number of
+    ring edges $\{i,i+1\}$ crossing between $S_0$ and $\Z_N\setminus S_0$ (so $b(\{0\})=2$ for
+    $N\ge2$), and write $\widetilde S_0=S_0\times\{0,\dots,W-1\}$. For every circuit $c$ on the
+    ring with physical ports bounded by $d$ outside $D$, every branch $p$, and every vector
+    $\psi$,
+    \begin{align}
+        \mathrm{SR}_{\widetilde S_0}(K_p\psi)
+        &\le d^{2b(S_0)\,\mathrm{depth}(c)}\,\mathrm{SR}_{\widetilde S_0}(\psi),
+        \notag\\
+        \mathrm{SR}_{\widetilde S_0}(K_p^\dagger\psi)
+        &\le d^{2b(S_0)\,\mathrm{depth}(c)}\,\mathrm{SR}_{\widetilde S_0}(\psi).
+        \notag
+    \end{align}
+    In particular, if $c$ is a circuit of unitary gates and onsite families from $X\times E$ to
+    $Z\times F$ bounded by $d$ outside $D$ sending $\psi\otimes e_0$ to $\varphi\otimes\eta$ with
+    $\mathrm{SR}_{\widetilde S_0}(\varphi)\le1$, then
+    \begin{align}
+        \mathrm{SR}_{\widetilde S_0}(\psi)
+        &\le d^{2b(S_0)\,\mathrm{depth}(c)}\,\mathrm{SR}_{\widetilde S_0}(\eta).
+        \notag
+    \end{align}
+    Hence a short-depth port-ring unitary dilation converting a highly entangled state $\psi$ into
+    a product state $\varphi$ cannot leave the output environment $\eta$ site-factorized.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:protocols_layer_schmidt_rank, lem:protocols_cut_schmidt_rank_basic, thm:circuits_tp}
+    Every cell of the port ring either consists of all wires of one site (contained wholly inside
+    $\widetilde S_0$ or wholly outside $\widetilde S_0$, hence never crossing) or is a pair of
+    ports $\{(i,0),(i+1,0)\}$ of cost $1$. Thus a layer with no cost-$1$ cells has no crossing
+    cells and preserves cut Schmidt rank, while any layer with at least one crossing cell has
+    depth $1$ and touches at most $b(S_0)$ port wires inside $\widetilde S_0$, each outside $D$
+    and therefore of input and output dimension at most $d$. Applying
+    Lemma~\ref{lem:protocols_layer_schmidt_rank} inductively along the circuit gives both the
+    forward and adjoint capacity bounds. For the environment lower bound, apply the adjoint
+    capacity bound to $U^\dagger(\varphi\otimes\eta)=\psi\otimes e_0$ and combine with
+    Lemma~\ref{lem:protocols_cut_schmidt_rank_basic}.
+\end{proof}
+
+\begin{theorem}[Port-depth separation for unbounded local dimensions]
+    \label{thm:protocols_port_ring_separation}
+    \lean{QuantumCircuit.bellOutputBasis,
+        QuantumCircuit.exists_depth_one_ring_protocol_schmidtRank,
+        QuantumCircuit.portRing_depth_lower_bound_of_product_input,
+        QuantumCircuit.not_exists_uniform_portRing_depth_bound}
+    \leanok
+    \uses{thm:protocols_port_ring_capacity, def:protocols_protocol, def:protocols_port_ring}
+    Let $N\ge2$ and $m\ge1$. There exists a depth-$1$ protocol $\Phi$ on the ring of $N$ sites
+    mapping the trivial product state to a pure state $\Omega$ on local bases of size $m$ at
+    sites $0$ and $1$ (and $1$ elsewhere) with $\mathrm{SR}_{\{0\}}(\Omega)=m$. On the other hand,
+    for any $W\ge1$, $d\ge1$, and wire set $D$ excluding the ports $(i,0)$, if a branch of a
+    circuit $c$ on the port ring bounded by $d$ outside $D$ maps a vector $\psi_0$ with
+    $\mathrm{SR}_{\widetilde{\{0\}}}(\psi_0)\le1$ to an encoded version of $\Omega$ tensored with
+    any nonzero environment vector $\eta$, then $m\le d^{4\,\mathrm{depth}(c)}$. Consequently,
+    for every depth bound $T$ there exists a depth-$1$ enlarged-site ring protocol (taking
+    $m=d^{4T}+1$) whose pure output cannot be prepared on the $d$-dimensional port ring in depth
+    at most $T$ from any vector with cut Schmidt rank at most $1$ across $\widetilde{\{0\}}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:protocols_port_ring_capacity, lem:protocols_cut_schmidt_rank_basic}
+    On the cell $\{0,1\}$ of the ring, place the isometry preparing the maximally entangled
+    $m$-dimensional Bell pair $\frac{1}{\sqrt m}\sum_{r=0}^{m-1}\ket{r,r}$, and trivial
+    identities on all other sites; this is a single trace-preserving layer of depth $1$ whose
+    pure output has cut Schmidt rank $m$ across $\{0\}$. Conversely, any sitewise wire encoding
+    preserves cut Schmidt rank and tensoring with a nonzero $\eta$ cannot decrease it
+    (Lemma~\ref{lem:protocols_cut_schmidt_rank_basic}), while
+    Theorem~\ref{thm:protocols_port_ring_capacity} with $b(\{0\})=2$ bounds the output cut
+    Schmidt rank by $d^{4\,\mathrm{depth}(c)}$, forcing $m\le d^{4\,\mathrm{depth}(c)}$. Taking
+    $m=d^{4T}+1$ refutes $\mathrm{depth}(c)\le T$.
 \end{proof}

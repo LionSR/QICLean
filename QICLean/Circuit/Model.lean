@@ -28,6 +28,8 @@ import QICLean.Circuit.Model.Measurement
 import QICLean.Circuit.Model.OperationalDistillability
 import QICLean.Circuit.Model.ProductPreparation
 import QICLean.Circuit.Model.Protocol
+import QICLean.Circuit.Model.QCcc
+import QICLean.Circuit.Model.QCccOneRound
 import QICLean.Circuit.Model.Unitary
 import QICLean.Circuit.Model.UnitaryPlacement
 import QICLean.Circuit.Model.UnitaryRegion
