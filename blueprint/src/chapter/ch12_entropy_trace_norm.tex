@@ -4728,6 +4728,92 @@ Theorem~\ref{thm:trace_norm_abs}.
     $T_-^2(\rho)=\rho$ and the diameter is infinite.
 \end{proof}
 
+\begin{definition}[Reference-extended replacement bound]
+    \label{def:reference_replacement_bound}
+    \lean{Matrix.IsReferenceReplacementBound}
+    \leanok
+    \uses{def:density_matrices,thm:random_trace_duality,def:trace_prepare_map,
+        def:tensor_map_id}
+    A map $T$ on $\MN{d}$ admits a reference-extended replacement bound $c$
+    if there is a single density matrix $\sigma$ such that for every finite
+    reference dimension $r$ and every bipartite input density matrix $\rho$,
+    \begin{align}
+        \lVert (T\otimes\operatorname{id}_r)(\rho)-
+           (R_\sigma\otimes\operatorname{id}_r)(\rho)\rVert_{\tr}&\le c.
+        \notag
+    \end{align}
+    Both channels act on the same input $\rho$. The reference is untouched
+    and there is no factor of $1/2$ in the bound. This is the direct
+    channel-versus-replacement comparison in
+    \cite[Appendix~A.3]{Pathirana2026AsymptoticReplacement}.
+\end{definition}
+
+\begin{theorem}[Exact reference-extended replacement of the transpose endpoints]
+    \label{thm:transpose_depolarizing_reference_replacement}
+    \lean{Matrix.tracePrepareMap_maximallyMixed_eq_transposeDepolarizing_combo,
+        Matrix.transposeDepolarizing_reference_replacement_upper,
+        Matrix.transposeDepolarizing_reference_replacement_lower,
+        Matrix.transposeDepolarizing_isLeast_referenceReplacementBound}
+    \leanok
+    \uses{def:reference_replacement_bound,def:symmetric_transpose_depolarizing,
+        def:antisymmetric_transpose_depolarizing,def:maximally_entangled}
+    For $d\ge 2$, put $p=(d+1)/(2d)$. The maximally mixed replacement
+    is $R_{I/d}=p T_++(1-p)T_-$. With this replacement the uniform bounds
+    are $1-1/d$ for $T_+$ and $1+1/d$ for $T_-$. The maximally entangled
+    input of reference dimension $d$ gives the corresponding lower bound
+    against every replacement state, so both constants are optimal.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:flip_operator,lem:qft_gates_unitary,thm:maximally_mixed_pos,
+        thm:maximally_mixed_trace,lem:choi_rect_linear,
+        lem:symmetric_transpose_depolarizing_choi,
+        prop:antisymmetric_transpose_depolarizing_contraction,
+        thm:source_branch_sum,lem:boundary_trace_norm_algebra,
+        thm:trace_norm_duality_any_index,thm:random_trace_duality,
+        lem:choi_matrix_trace_prepare,lem:matrix_trace_swap_kronecker,
+        thm:kraus_cp_tensor_id,thm:is_kraus_cptp_trace_map,
+        lem:is_kraus_cptp_map_pos}
+    Substituting $T_\pm(X)=(\tr(X)I\pm X^{\mathsf T})/(d\pm1)$
+    into the mixture cancels transposition. Thus the amplified differences
+    from $R_{I/d}$ are $(1-p)$ and $p$ times the differences between the two
+    amplified endpoint outputs, respectively, with opposite signs.
+    These outputs are density matrices, so their difference has trace norm
+    at most $2$. The upper bounds are $2(1-p)=1-1/d$ and $2p=1+1/d$.
+
+    Let $F$ be the swap and $C_\pm$ the outputs of the two channels on the
+    normalized maximally entangled input. As in
+    \cite[Example~3.36]{Watrous2018TheoryQuantumInformation}, the
+    symmetric output obeys $FC_+=C_+$, so $\tr(FC_+)=1$. The replacement
+    output is $\sigma\otimes I/d$; its swap expectation is
+    $\tr(F(\sigma\otimes I/d))=\tr(\sigma)/d=1/d$. Applying this trace
+    pairing to the mixture gives $p+(1-p)\tr(FC_-)=1/d$ and hence
+    $\tr(FC_-)=-1$. The swap is a Hermitian unitary, so testing against it gives
+    \begin{align}
+        \lVert C_\pm-\sigma\otimes I/d\rVert_{\tr}
+        &\ge\bigl|\tr(F(C_\pm-\sigma\otimes I/d))\bigr|
+         =\bigl|\pm1-1/d\bigr|.
+        \notag
+    \end{align}
+\end{proof}
+
+\begin{corollary}[No dimension-uniform vanishing replacement bound]
+    \label{cor:no_reference_replacement_modulus}
+    \lean{Matrix.not_exists_referenceReplacementBound_modulus}
+    \leanok
+    \uses{def:reference_replacement_bound,def:trace_memory_coefficient,
+        def:symmetric_transpose_depolarizing}
+    No function tending to zero at zero can upper-bound the optimal
+    reference-extended replacement error in terms of $\kappa(T)$ alone,
+    uniformly over dimensions. This fails already on the symmetric endpoints.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{prop:symmetric_transpose_depolarizing_state_minorization,
+        thm:transpose_depolarizing_reference_replacement}
+    Along the symmetric endpoints,
+    $\kappa(T_+)=1/(d+1)\to0$ but the optimal bound is
+    $1-1/d\ge1/2$ for every $d\ge2$.
+\end{proof}
+
 \begin{theorem}[State-minorization mass of qubit damping]
     \label{thm:state_minorization_amplitude_damping}
     \lean{Matrix.stateMinorizationMass_amplitudeDamping_eq_zero,

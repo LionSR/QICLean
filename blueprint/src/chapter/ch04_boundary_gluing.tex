@@ -344,6 +344,7 @@ $v$ of Schmidt rank $B$.
         Matrix.rectangularTraceNorm_matrixHermitianPart_le,
         Matrix.rectangularTraceNorm_sub_matrixHermitianPart_le,
         Matrix.rectangularTraceNorm_eq_re_trace_of_posSemidef,
+        Matrix.rectangularTraceNorm_sub_le_two_of_density,
         Matrix.rectangularTraceNorm_normalizePosSemidef_sub,
         Matrix.compressedDensity_trace_energy_perturbation,
         Matrix.exists_normalizedPositiveMatrix_close_of_close,
@@ -358,6 +359,7 @@ $v$ of Schmidt rank $B$.
     and $\|A-A_{\mathrm H}\|_1\le\|A-X\|_1$ for every Hermitian matrix $X$.
     \begin{enumerate}
         \item If $A\ge0$, then $\|A\|_1=\operatorname{Re}\operatorname{tr}A$,
+              so any two density matrices $A,B$ satisfy $\|A-B\|_1\le 2$,
               and normalizing a nonzero positive matrix $A$ near a trace-one
               matrix changes it in trace norm by at most twice its trace
               defect; in particular, any matrix close to a density matrix

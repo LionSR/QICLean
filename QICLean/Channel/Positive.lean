@@ -43,3 +43,4 @@ import QICLean.Channel.Positive.TraceMemoryReplacement
 import QICLean.Channel.Positive.TraceNormContractionCoefficient
 import QICLean.Channel.Positive.TransposeDepolarizing
 import QICLean.Channel.Positive.TransposeDepolarizingProjective
+import QICLean.Channel.Positive.TransposeDepolarizingReference

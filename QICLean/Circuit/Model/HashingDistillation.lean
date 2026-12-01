@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Analysis.TraceNorm.TraceDistance
 import QICLean.Circuit.Model.BellHashing
 
 /-!
@@ -228,27 +227,6 @@ end TensorCopies
 /-! ## Section 2: Averaging existence of a low-collision hashing schedule -/
 
 section ScheduleAveraging
-
-private theorem rectangularTraceNorm_sub_le_two_of_density {α : Type*}
-    [Fintype α] [DecidableEq α] {ρ σ : Matrix α α ℂ}
-    (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (hρtr : ρ.trace = 1) (hσtr : σ.trace = 1) :
-    Matrix.rectangularTraceNorm (ρ - σ) ≤ 2 := by
-  let e := Fintype.equivFin α
-  have h1 : Matrix.rectangularTraceNorm (ρ - σ) =
-      Matrix.traceNorm (Matrix.reindex e e ρ - Matrix.reindex e e σ) := by
-    rw [← Matrix.rectangularTraceNorm_reindex e e (ρ - σ), Matrix.rectangularTraceNorm_square]
-    rfl
-  have hρ' : (Matrix.reindex e e ρ).PosSemidef := by
-    simpa [Matrix.reindex_apply] using hρ.submatrix e.symm
-  have hσ' : (Matrix.reindex e e σ).PosSemidef := by
-    simpa [Matrix.reindex_apply] using hσ.submatrix e.symm
-  have hρtr' : (Matrix.reindex e e ρ).trace = 1 := by
-    simpa [Matrix.reindex_apply] using (Matrix.trace_submatrix_equiv e.symm ρ).trans hρtr
-  have hσtr' : (Matrix.reindex e e σ).trace = 1 := by
-    simpa [Matrix.reindex_apply] using (Matrix.trace_submatrix_equiv e.symm σ).trans hσtr
-  have hdist := Matrix.traceDistance_le_one hρ' hσ' hρtr' hσtr'
-  rw [Matrix.traceDistance_eq_traceNorm] at hdist
-  linarith
 
 private def zeroSchedule (m : ℕ) : (r : ℕ) → HashSchedule m r
   | 0 => .nil

@@ -909,26 +909,38 @@ $M_M(\C)$, $M=\sum_kd_k$.
     (\ref{eq:direct_sum_slice_transport}) at a pair of ambient matrix indices.
 \end{proof}
 
-\begin{theorem}[Complete positivity after tensoring with the identity]
+\begin{theorem}[Complete positivity and trace preservation after tensoring with the identity]
     \label{thm:kraus_cp_tensor_id}
     \lean{Matrix.tensorMapIdLM_isKrausCP}
     \lean{Matrix.tensorMapId_posSemidef_of_isKrausCP}
+    \lean{Matrix.tensorMapIdLM_isKrausCPTP}
     \leanok
     If $\Phi(X)=\sum_iA_iXA_i^\dagger$ is a rectangular Kraus completely
     positive map, then $\Phi\otimes\id_j$ is a Kraus completely positive
     map with Kraus operators $A_i\otimes\mathbb1_j$. In particular,
     $(\Phi\otimes\id_j)(X)$ is positive semidefinite whenever $X$ is.
+    If in addition $\Phi$ is trace-preserving, then $\Phi\otimes\id_j$ is
+    trace-preserving completely positive.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{def:is_kraus_cp, lem:is_kraus_cp_basic}
+    \uses{def:is_kraus_cp, def:is_kraus_cptp, lem:is_kraus_cp_basic}
     Expanding matrix entries gives
     \begin{align}
         (\Phi\otimes\id_j)(X)
-        =\sum_i(A_i\otimes\mathbb1_j)X
+        &=\sum_i(A_i\otimes\mathbb1_j)X
           (A_i\otimes\mathbb1_j)^\dagger.
+        \notag
     \end{align}
     Each summand preserves positive semidefiniteness, and so does their sum.
+    When $\sum_i A_i^\dagger A_i=\mathbb1$, taking adjoints and summing yields
+    \begin{align}
+        \sum_i(A_i\otimes\mathbb1_j)^\dagger(A_i\otimes\mathbb1_j)
+        &=\Bigl(\sum_i A_i^\dagger A_i\Bigr)\otimes\mathbb1_j
+         =\mathbb1\otimes\mathbb1_j,
+        \notag
+    \end{align}
+    so $\Phi\otimes\id_j$ is also trace-preserving.
 \end{proof}
 
 \begin{theorem}[Transport through the block-diagonal embedding]
