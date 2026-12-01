@@ -155,14 +155,8 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     \label{def:commuting_block_projections}
     \lean{StarSubalgebra.blockProj,
         StarSubalgebra.blockProj_mem,
-        StarSubalgebra.blockProj_mul,
-        StarSubalgebra.star_blockProj,
-        StarSubalgebra.sum_blockProj,
         StarSubalgebra.jointBlockProj,
-        StarSubalgebra.jointBlockProj_mem_sup,
-        StarSubalgebra.jointBlockProj_mul,
-        StarSubalgebra.star_jointBlockProj,
-        StarSubalgebra.sum_jointBlockProj}
+        StarSubalgebra.jointBlockProj_mem_sup}
     \leanok
     Let $\mathcal C$ be a complex star-algebra, and let
     $\mathcal A,\mathcal B\subseteq\mathcal C$ be unital star-subalgebras
@@ -179,20 +173,71 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     onto products of full complex matrix algebras. The central block
     projections $p_\mu\in\mathcal A$ and $q_\nu\in\mathcal B$ are the
     preimages under $e_{\mathcal A}$ and $e_{\mathcal B}$ of the coordinate
-    identities supported at $\mu$ and $\nu$, respectively; they are pairwise
-    orthogonal self-adjoint idempotents summing to $\Id$ when $\alpha$ and
-    $\beta$ are finite. Their products
+    identities supported at $\mu$ and $\nu$, respectively. Their products
     \begin{align}
         e_{\mu\nu}
          & =p_\mu q_\nu\in\mathcal A\vee\mathcal B
         \label{eq:ch23_joint_block_proj}
     \end{align}
-    are the joint block projections. When $\mathcal A$ and $\mathcal B$
-    commute elementwise, the projections $e_{\mu\nu}$ are self-adjoint and
-    satisfy $e_{\mu_1\nu_1}e_{\mu_2\nu_2}=
-        \delta_{\mu_1\mu_2}\delta_{\nu_1\nu_2}e_{\mu_1\nu_1}$ and, for finite
-    $\alpha,\beta$, $\sum_{\mu\in\alpha}\sum_{\nu\in\beta}e_{\mu\nu}=\Id$.
+    are the joint block projections.
 \end{definition}
+
+\begin{lemma}[Orthogonality and summation of block projections]
+    \label{lem:commuting_block_projections}
+    \lean{StarSubalgebra.blockProj_mul,
+        StarSubalgebra.star_blockProj,
+        StarSubalgebra.sum_blockProj,
+        StarSubalgebra.jointBlockProj_mul,
+        StarSubalgebra.star_jointBlockProj,
+        StarSubalgebra.sum_jointBlockProj}
+    \leanok
+    \uses{def:commuting_block_projections}
+    In the setting of Definition~\ref{def:commuting_block_projections}, the
+    central block projections satisfy $p_{\mu}^*=p_{\mu}$ and
+    $p_{\mu_1}p_{\mu_2}=\delta_{\mu_1\mu_2}p_{\mu_1}$, with
+    $\sum_{\mu\in\alpha}p_\mu=\Id$ when $\alpha$ is finite (and likewise
+    for $q_\nu$). Consequently, when $\alpha$ and $\beta$ are finite,
+    \begin{align}
+        \sum_{\mu\in\alpha}\sum_{\nu\in\beta}e_{\mu\nu}
+         & =\Id.
+        \notag
+    \end{align}
+    When $\mathcal A$ and $\mathcal B$ commute elementwise, the joint
+    projections $e_{\mu\nu}$ are additionally self-adjoint
+    ($e_{\mu\nu}^*=e_{\mu\nu}$) and pairwise orthogonal idempotents:
+    \begin{align}
+        e_{\mu_1\nu_1}e_{\mu_2\nu_2}
+         & =\delta_{\mu_1\mu_2}\delta_{\nu_1\nu_2}e_{\mu_1\nu_1}.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:commuting_block_projections}
+    Since $e_{\mathcal A}^{-1}$ is a unital star-algebra homomorphism, the
+    identities for $p_\mu$ transport directly from coordinate-supported
+    identities in $\prod_{\mu\in\alpha}M_{n(\mu)}(\C)$:
+    \begin{align}
+        p_{\mu_1}p_{\mu_2}
+         & =e_{\mathcal A}^{-1}(\delta_{\mu_1}\Id\cdot\delta_{\mu_2}\Id)
+        =\delta_{\mu_1\mu_2}p_{\mu_1},
+        \notag
+    \end{align}
+    $p_\mu^*=p_\mu$, and $\sum_{\mu\in\alpha}p_\mu=e_{\mathcal A}^{-1}(\Id)=\Id$
+    when $\alpha$ is finite. Bilinearity then yields
+    $\sum_{\mu\in\alpha}\sum_{\nu\in\beta}p_\mu q_\nu
+        =(\sum_{\mu\in\alpha}p_\mu)(\sum_{\nu\in\beta}q_\nu)=\Id$.
+    When $\mathcal A$ and $\mathcal B$ commute elementwise, $p_\mu$ and $q_\nu$
+    commute, giving $e_{\mu\nu}^*=q_\nu^*p_\mu^*=p_\mu q_\nu=e_{\mu\nu}$
+    and
+    \begin{align}
+        e_{\mu_1\nu_1}e_{\mu_2\nu_2}
+         & =(p_{\mu_1}p_{\mu_2})(q_{\nu_1}q_{\nu_2})
+        =\delta_{\mu_1\mu_2}\delta_{\nu_1\nu_2}e_{\mu_1\nu_1}.
+        \notag
+    \end{align}
+\end{proof}
 
 \begin{theorem}[Injectivity of nonzero matrix star-homomorphisms]
     \label{thm:nonunital_matrix_star_hom_injective}
@@ -271,6 +316,7 @@ star-isomorphism between full matrix algebras on two coordinate sets.
 \begin{proof}
     \leanok
     \uses{def:commuting_block_projections,
+        lem:commuting_block_projections,
         def:commuting_block_pair_mul_map,
         thm:nonunital_matrix_star_hom_injective}
     For any $M$, multiplicativity gives
@@ -287,7 +333,7 @@ star-isomorphism between full matrix algebras on two coordinate sets.
         \notag
     \end{align}
     by orthogonality of the joint projections in
-    Definition~\ref{def:commuting_block_projections}.
+    Lemma~\ref{lem:commuting_block_projections}.
 \end{proof}
 
 \begin{theorem}[Direct-sum product of commuting matrix star-subalgebras]
@@ -326,12 +372,13 @@ star-isomorphism between full matrix algebras on two coordinate sets.
 \begin{proof}
     \leanok
     \uses{def:commuting_block_projections,
+        lem:commuting_block_projections,
         def:commuting_block_pair_mul_map,
         thm:commuting_block_pair_dichotomy}
     Define $\Psi\colon\bigoplus_{(\mu,\nu)\in S}M_{n(\mu)\times m(\nu)}(\C)
         \to\mathcal A\vee\mathcal B$ by
     $\Psi(X)=\sum_{(\mu,\nu)\in S}\Phi_{\mu\nu}(X_{\mu\nu})$.
-    By Definition~\ref{def:commuting_block_projections} and
+    By Lemma~\ref{lem:commuting_block_projections} and
     Theorem~\ref{thm:commuting_block_pair_dichotomy}, distinct summands
     annihilate each other and
     $\Psi(\Id)=\sum_{(\mu,\nu)\in S}e_{\mu\nu}=\sum_{\mu,\nu}e_{\mu\nu}=\Id$,
@@ -439,11 +486,12 @@ star-isomorphism between full matrix algebras on two coordinate sets.
 \begin{proof}
     \leanok
     \uses{def:commuting_block_projections,
+        lem:commuting_block_projections,
         def:commuting_block_pair_mul_map,
         thm:matrix_star_hom_range_dimension}
     Since the joint projections $e_{\mu\nu}$ are pairwise orthogonal
     idempotents summing to $\Id_I$ by
-    Definition~\ref{def:commuting_block_projections}, the canonical summation
+    Lemma~\ref{lem:commuting_block_projections}, the canonical summation
     map from $\bigoplus_{\mu,\nu}\operatorname{ran}(e_{\mu\nu})$ onto
     $\operatorname{ran}(\Id_I)=\C^I$ is a linear isomorphism, giving the
     internal direct sum and
