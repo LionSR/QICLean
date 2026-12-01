@@ -4,7 +4,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Amelia Livingston, Joël Riou, QICLean contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 
 /-!
 # Degree-three group cohomology
@@ -287,5 +287,86 @@ theorem H3π_eq_iff (x y : cocycles₃ A) :
 theorem H3_induction_on {C : H3 A → Prop} (x : H3 A)
     (h : ∀ y : cocycles₃ A, C (H3π A y)) : C x :=
   groupCohomology_induction_on x fun y ↦ by simpa [H3π] using h ((isoCocycles₃ A).hom y)
+
+/-! ### Functoriality in degree three -/
+
+section Functoriality
+
+variable {H : Type u} [Group H] {B : Rep k G}
+
+/-- Given `f : G →* H` and `φ : Res(f)(A) ⟶ B`, the induced map on four-cochains in tuple
+coordinates sending `x : H⁴ → A` to `(g₁, g₂, g₃, g₄) ↦ φ (x (f g₁, f g₂, f g₃, f g₄))`. -/
+abbrev cochainsMap₄ {A : Rep k H} (f : G →* H) (φ : Rep.res f A ⟶ B) :
+    ModuleCat.of k (H × H × H × H → A) ⟶ ModuleCat.of k (G × G × G × G → B) :=
+  ModuleCat.ofHom <|
+    φ.hom.toLinearMap.compLeft (G × G × G × G) ∘ₗ
+      LinearMap.funLeft k A (Prod.map f (Prod.map f (Prod.map f f)))
+
+@[reassoc (attr := simp), elementwise (attr := simp)]
+theorem cochainsMap_f_4_comp_cochainsIso₄ {A : Rep k H} (f : G →* H) (φ : Rep.res f A ⟶ B) :
+    (cochainsMap f φ).f 4 ≫ (cochainsIso₄ B).hom = (cochainsIso₄ A).hom ≫ cochainsMap₄ f φ := by
+  ext x g
+  change φ.hom (x _) = φ.hom (x _)
+  rcongr i
+  fin_cases i <;> rfl
+
+/-- The morphism of degree-three short complexes induced by `f : G →* H` and
+`φ : Res(f)(A) ⟶ B`. -/
+@[simps]
+def mapShortComplexH3 {A : Rep k H} (f : G →* H) (φ : Rep.res f A ⟶ B) :
+    shortComplexH3 A ⟶ shortComplexH3 B where
+  τ₁ := cochainsMap₂ f φ
+  τ₂ := cochainsMap₃ f φ
+  τ₃ := cochainsMap₄ f φ
+  comm₁₂ := by
+    ext x
+    funext g
+    change B.ρ g.1 (φ.hom (x (f g.2.1, f g.2.2))) - φ.hom (x (f (g.1 * g.2.1), f g.2.2)) +
+        φ.hom (x (f g.1, f (g.2.1 * g.2.2))) - φ.hom (x (f g.1, f g.2.1)) =
+      φ.hom (A.ρ (f g.1) (x (f g.2.1, f g.2.2)) - x (f g.1 * f g.2.1, f g.2.2) +
+        x (f g.1, f g.2.1 * f g.2.2) - x (f g.1, f g.2.1))
+    simp [← Rep.hom_comm_apply φ]
+  comm₂₃ := by
+    ext x
+    funext g
+    change B.ρ g.1 (φ.hom (x (f g.2.1, f g.2.2.1, f g.2.2.2))) -
+        φ.hom (x (f (g.1 * g.2.1), f g.2.2.1, f g.2.2.2)) +
+        φ.hom (x (f g.1, f (g.2.1 * g.2.2.1), f g.2.2.2)) -
+        φ.hom (x (f g.1, f g.2.1, f (g.2.2.1 * g.2.2.2))) +
+        φ.hom (x (f g.1, f g.2.1, f g.2.2.1)) =
+      φ.hom (A.ρ (f g.1) (x (f g.2.1, f g.2.2.1, f g.2.2.2)) -
+        x (f g.1 * f g.2.1, f g.2.2.1, f g.2.2.2) +
+        x (f g.1, f g.2.1 * f g.2.2.1, f g.2.2.2) -
+        x (f g.1, f g.2.1, f g.2.2.1 * f g.2.2.2) +
+        x (f g.1, f g.2.1, f g.2.2.1))
+    simp [← Rep.hom_comm_apply φ]
+
+/-- The induced map `Z³(H, A) ⟶ Z³(G, B)` on tuple three-cocycles. -/
+abbrev mapCocycles₃ {A : Rep k H} (f : G →* H) (φ : Rep.res f A ⟶ B) :
+    ModuleCat.of k (cocycles₃ A) ⟶ ModuleCat.of k (cocycles₃ B) :=
+  ShortComplex.cyclesMap' (mapShortComplexH3 f φ) (shortComplexH3 A).moduleCatLeftHomologyData
+    (shortComplexH3 B).moduleCatLeftHomologyData
+
+@[simp]
+theorem coe_mapCocycles₃ {A : Rep k H} (f : G →* H) (φ : Rep.res f A ⟶ B) (x : cocycles₃ A) :
+    ⇑(mapCocycles₃ f φ x) = cochainsMap₃ f φ x := rfl
+
+set_option backward.isDefEq.respectTransparency false in
+@[reassoc (attr := simp), elementwise (attr := simp)]
+theorem cocyclesMap_comp_isoCocycles₃_hom {A : Rep k H} (f : G →* H) (φ : Rep.res f A ⟶ B) :
+    cocyclesMap f φ 3 ≫ (isoCocycles₃ B).hom = (isoCocycles₃ A).hom ≫ mapCocycles₃ f φ := by
+  rw [← cancel_mono (ShortComplex.moduleCatLeftHomologyData (shortComplexH3 B)).i]
+  simp only [Category.assoc, isoCocycles₃_hom_comp_i, ShortComplex.cyclesMap'_i,
+    mapShortComplexH3_τ₂, isoCocycles₃_hom_comp_i_assoc]
+  rw [← cochainsMap_f_3_comp_cochainsIso₃ f φ]
+  simp [cocyclesMap, iCocycles]
+
+set_option backward.isDefEq.respectTransparency false in
+@[reassoc (attr := simp), elementwise (attr := simp)]
+theorem H3π_comp_map {A : Rep k H} (f : G →* H) (φ : Rep.res f A ⟶ B) :
+    H3π A ≫ map f φ 3 = mapCocycles₃ f φ ≫ H3π B := by
+  simp [H3π, Iso.inv_comp_eq, ← cocyclesMap_comp_isoCocycles₃_hom_assoc]
+
+end Functoriality
 
 end groupCohomology

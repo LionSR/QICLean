@@ -1,103 +1,34 @@
-\section{Generalized cocycles of a group acting on labels}
+\section{Permutation two-cocycles of a finite group}
 \label{sec:projective_generalized}
 
-\begin{definition}[Generalized coboundary and cocycle]
-    \label{def:mpug_generalized_cocycle}
-    \lean{GeneralizedThreeCochain,
-        GeneralizedFourCochain,
-        ActionTensorGauge.coboundary,
-        LSymbol.coboundary,
-        GeneralizedThreeCochain.coboundary,
-        LSymbol.IsGeneralizedCocycle}
-    \leanok
-    \uses{def:mpug_l_symbols, def:mpug_l_gauge}
-    Let $G$ act on a set $\mathsf X$ of labels, and let
-    $\chi\colon G\times\mathsf X\to\C^\times$ be label-dependent. Its
-    generalized coboundary is
-    \begin{align}
-        (d\chi)^x_{g,h}
-         & =\frac{\chi^{h x}_g\chi^x_h}{\chi^x_{gh}}.
-        \label{eq:mpug_generalized_coboundary}
-    \end{align}
-    For a label-dependent scalar $2$-cochain
-    $f\colon\mathsf X\times G^2\to\C^\times$, set
-    \begin{align}
-        (df)^x_{g,h,k}
-         & =\frac{f^x_{g,hk}f^x_{h,k}}
-            {f^{k x}_{g,h}f^x_{gh,k}}.
-        \label{eq:mpug_generalized_two_coboundary}
-    \end{align}
-    As recorded in \cite{gap:fbc25_two_cochain_coboundary_index_typo}, the
-    final group index in the denominator is $k$, correcting the printed
-    formula. For a label-dependent scalar $3$-cochain
-    $\omega\colon\mathsf X\times G^3\to\C^\times$, the corresponding next
-    coboundary is
-    \begin{align}
-        (d\omega)^x_{g,h,k,l}
-         & =\frac{\omega^{l x}_{g,h,k}\omega^x_{g,hk,l}
-                \omega^x_{h,k,l}}
-            {\omega^x_{gh,k,l}\omega^x_{g,h,kl}}.
-        \label{eq:mpug_generalized_three_coboundary}
-    \end{align}
-    A function $\Omega\colon\mathsf X\times G^2\to\C^\times$ is a
-    generalized $2$-cocycle when
-    \begin{align}
-        \Omega^x_{g,hk}\Omega^x_{h,k}
-         & =\Omega^{k x}_{g,h}\Omega^x_{gh,k}.
-        \label{eq:mpug_generalized_cocycle}
-    \end{align}
-    The differential identities $d\Omega=1$ and $d(df)=1$ follow the group
-    cohomology conventions of
-    \cite[lines~5914--5922]{FrancoRubio2025MPUGauging}, with the
-    three-to-four-cochain coboundary given explicitly by
-    (\ref{eq:mpug_generalized_three_coboundary}).
-    No transitivity or finiteness assumption is imposed on $\mathsf X$.
+Let a group $G$ act on a set $\mathsf X$ of labels, and write
+$A=\operatorname{Fun}(\mathsf X,\C^\times)$ for the permutation coefficient
+module of Definition~\ref{def:mpug_permutation_coefficients}. By
+Theorem~\ref{thm:mpug_permutation_differentials}, the generalized
+$2$-cocycles and coboundaries of
+\cite[lines~5914--5922]{FrancoRubio2025MPUGauging} are directly the cocycles
+$Z^2(G,A)$ and coboundaries $B^2(G,A)$ of the permutation cochain complex,
+with $d^2d^1=0$ and $d^3d^2=0$. This section develops the hat involution,
+finite-group power trivialization in $Z^2(G,A)$ and $H^2(G,A)$, and positive
+primitives of positive permutation $2$-cocycles.
 
-    % Source anchor: arXiv:2502.20257, lines 5914--5922 and lemma:G_cocycle.
-\end{definition}
-
-\begin{lemma}[Generalized coboundaries square to one]
-    \label{thm:mpug_generalized_coboundary_squared}
-    \lean{ActionTensorGauge.isGeneralizedCocycle_coboundary,
-        GeneralizedThreeCochain.coboundary_coboundary}
-    \leanok
-    \uses{def:mpug_generalized_cocycle}
-    The generalized coboundary of every label-dependent scalar $1$-cochain
-    is a generalized $2$-cocycle. With the index correction of
-    \cite{gap:fbc25_two_cochain_coboundary_index_typo}, every label-dependent
-    scalar $2$-cochain $f$ satisfies the identity of
-    \cite[line~5922]{FrancoRubio2025MPUGauging},
-    \begin{align}
-        d(df) & =1.
-        \label{eq:mpug_generalized_coboundary_squared}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_generalized_cocycle}
-    Substituting the coboundary formulas, the action law
-    $k(lx)=(kl)x$ and associativity identify the shifted labels and
-    group products. Every value of the original cochain then occurs once in
-    the numerator and once in the denominator, so all factors cancel.
-\end{proof}
-
-\begin{definition}[Positive label-dependent cochains]
+\begin{definition}[Positive permutation cochains]
     \label{def:mpug_positive_generalized_cochains}
     \lean{PositiveUnits.embedding,
         PositiveUnits.IsPositive,
-        ActionTensorGauge.IsPositiveValued,
-        LSymbol.IsPositiveValued}
+        PermutationCochains.IsPositiveValuedOne,
+        PermutationCochains.IsPositiveValuedTwo}
     \leanok
-    \uses{def:mpug_l_symbols, def:mpug_l_gauge}
-    Let $\iota\colon\mathbb R_{>0}\to\C^\times$ be the natural
-    multiplicative embedding. A label-dependent scalar $1$-cochain $\chi$ is
-    positive when
+    \uses{def:mpug_permutation_coefficients}
+    Let $\iota\colon\mathbb R_{>0}\to\C^\times$ be the natural multiplicative
+    embedding. A permutation $1$-cochain $c$ with label coordinates $\chi^x_g$
+    is positive when
     \begin{align}
         \chi^x_g & \in\iota(\mathbb R_{>0})
         \label{eq:mpug_positive_one_cochain}
     \end{align}
-    for every $x\in\mathsf X$ and $g\in G$. A label-dependent scalar
-    $2$-cochain $\Omega$ is positive when
+    for every $x\in\mathsf X$ and $g\in G$. A permutation $2$-cochain $F$ with
+    label coordinates $\Omega^x_{g,h}$ is positive when
     \begin{align}
         \Omega^x_{g,h} & \in\iota(\mathbb R_{>0})
         \label{eq:mpug_positive_two_cochain}
@@ -107,66 +38,62 @@
     not positivity of the real part.
 \end{definition}
 
-\begin{definition}[Hat operation on label-dependent cochains]
+\begin{definition}[Hat operation on permutation cochains]
     \label{def:mpug_generalized_hat}
-    \lean{ActionTensorGauge.hat,
-        LSymbol.hat}
+    \lean{PermutationCochains.hatOne,
+        PermutationCochains.hatTwo}
     \leanok
-    \uses{def:mpug_l_symbols, def:mpug_l_gauge}
+    \uses{def:mpug_permutation_coefficients}
     Following the one-index and two-index cases of the hat operation in
-    \cite[line~5912]{FrancoRubio2025MPUGauging}, for label-dependent scalar
-    cochains define
+    \cite[line~5912]{FrancoRubio2025MPUGauging}, define the operations
+    $c\mapsto\widehat c$ and $F\mapsto\widehat F$ on permutation $1$- and
+    $2$-cochains in label coordinates by
     \begin{align}
         \widehat\chi^{\,x}_g
-         & =\chi^{\,g x}_{g^{-1}},
-        \label{eq:mpug_generalized_hat_one}
-    \end{align}
-    and
-    \begin{align}
+         & =\chi^{\,gx}_{g^{-1}},
+        \label{eq:mpug_generalized_hat_one}     \\
         \widehat\Omega^{\,x}_{g,h}
          & =\Omega^{\,(gh)x}_{h^{-1},g^{-1}}.
         \label{eq:mpug_generalized_hat_two}
     \end{align}
 \end{definition}
 
-\begin{lemma}[Hat involution and generalized coboundaries]
+\begin{lemma}[Hat involution and differentials]
     \label{thm:mpug_generalized_hat_coboundary}
-    \lean{ActionTensorGauge.hat_hat,
-        LSymbol.hat_hat,
-        LSymbol.hat_coboundary}
+    \lean{PermutationCochains.hatOne_hatOne,
+        PermutationCochains.hatTwo_hatTwo,
+        PermutationCochains.hatTwo_d₁₂}
     \leanok
-    \uses{def:mpug_generalized_cocycle, def:mpug_generalized_hat}
-    The label-dependent hat operation is an involution:
+    \uses{thm:mpug_permutation_differentials, def:mpug_generalized_hat}
+    The hat operations on permutation $1$- and $2$-cochains are additive
+    involutions:
     \begin{align}
-        \widehat{\widehat\chi} & =\chi,
-        \label{eq:mpug_generalized_hat_hat_one}
-    \end{align}
-    and
-    \begin{align}
-        \widehat{\widehat\Omega} & =\Omega.
+        \widehat{\widehat c} & =c,
+        \label{eq:mpug_generalized_hat_hat_one} \\
+        \widehat{\widehat F} & =F.
         \label{eq:mpug_generalized_hat_hat_two}
     \end{align}
-    It commutes with the generalized coboundary:
+    They commute with the differential $d^1$:
     \begin{align}
-        \widehat{d\chi} & =d\widehat\chi.
+        \widehat{d^1 c} & =d^1\widehat c.
         \label{eq:mpug_generalized_hat_coboundary}
     \end{align}
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_generalized_cocycle, def:mpug_generalized_hat}
+    \uses{thm:mpug_permutation_differentials, def:mpug_generalized_hat}
     Applying (\ref{eq:mpug_generalized_hat_one}) twice and cancelling each
     group element with its inverse gives
     (\ref{eq:mpug_generalized_hat_hat_one}), and applying
     (\ref{eq:mpug_generalized_hat_two}) twice gives
     (\ref{eq:mpug_generalized_hat_hat_two}). For
     (\ref{eq:mpug_generalized_hat_coboundary}), the action law
-    $g(h x)=(gh)x$ and $g^{-1}\bigl((gh)x\bigr)=h x$ give
+    $g(hx)=(gh)x$ and $g^{-1}((gh)x)=hx$ give
     \begin{align}
         (d\widehat\chi)^x_{g,h}
-         & =\frac{\widehat\chi^{\,h x}_g\widehat\chi^{\,x}_h}
+         & =\frac{\widehat\chi^{\,hx}_g\widehat\chi^{\,x}_h}
             {\widehat\chi^{\,x}_{gh}}
-        =\frac{\chi^{(gh)x}_{g^{-1}}\chi^{h x}_{h^{-1}}}
+        =\frac{\chi^{(gh)x}_{g^{-1}}\chi^{hx}_{h^{-1}}}
          {\chi^{(gh)x}_{(gh)^{-1}}}
         =(d\chi)^{(gh)x}_{h^{-1},g^{-1}}
         =\widehat{d\chi}^{\,x}_{g,h}.
@@ -177,12 +104,13 @@
 
 \begin{definition}[Regular-action matrices]
     \label{def:mpug_generalized_regular_matrices}
-    \lean{LSymbol.regularMatrix}
+    \lean{PermutationCochains.regularMatrix}
     \leanok
-    \uses{def:mpug_l_symbols}
-    Let $\Omega\colon\mathsf X\times G^2\to\C^\times$ be an $L$-symbol.
-    As in \cite[Lemma~\texttt{lemma:G\_cocycle}]{FrancoRubio2025MPUGauging},
-    define the regular-action matrix $X^x_g$ on the group algebra $\C G$ by
+    \uses{def:mpug_permutation_coefficients}
+    Let $F$ be a permutation $2$-cochain with label coordinates
+    $\Omega^x_{g,h}$. As in
+    \cite[Lemma~\texttt{lemma:G\_cocycle}]{FrancoRubio2025MPUGauging}, define
+    the regular-action matrix $X^x_g$ on the group algebra $\C G$ by
     \begin{align}
         X^x_g\ket{k}
          & =\Omega^{k^{-1}x}_{g,k}\ket{gk}.
@@ -193,66 +121,59 @@
 
 \begin{lemma}[Generalized projective multiplication law]
     \label{thm:mpug_generalized_regular_multiplication}
-    \lean{LSymbol.regularMatrix_mul}
+    \lean{PermutationCochains.regularMatrix_mul}
     \leanok
-    \uses{def:mpug_generalized_cocycle,
+    \uses{thm:mpug_permutation_differentials,
         def:mpug_generalized_regular_matrices}
-    Let $G$ be finite. If $\Omega$
-    satisfies~(\ref{eq:mpug_generalized_cocycle}), then
+    Let $G$ be finite. If $F\in Z^2(G,A)$, then
     \begin{align}
-        X^{h x}_gX^x_h
+        X^{hx}_gX^x_h
          & =\Omega^x_{g,h}X^x_{gh}.
         \label{eq:mpug_generalized_regular_multiplication}
     \end{align}
-    % Source anchor: arXiv:2502.20257, lemma:G_cocycle, lines 5931--5943,
+    % Source anchor: arXiv:2502.20257, lemma:G_cocycle, lines 5931--5943.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_generalized_cocycle,
+    \uses{thm:mpug_permutation_differentials,
         def:mpug_generalized_regular_matrices}
     Applying the left side to $\ket{k}$ yields the coefficient
     \begin{align}
-        \Omega^{(hk)^{-1}h x}_{g,hk}\Omega^{k^{-1}x}_{h,k}
+        \Omega^{(hk)^{-1}hx}_{g,hk}\Omega^{k^{-1}x}_{h,k}
          & =\Omega^{k^{-1}x}_{g,hk}\Omega^{k^{-1}x}_{h,k} \\
          & =\Omega^x_{g,h}\Omega^{k^{-1}x}_{gh,k},
     \end{align}
-    where the last equality is
-    (\ref{eq:mpug_generalized_cocycle}) at the label $k^{-1}x$.
+    where the last equality is $F\in Z^2(G,A)$ at the label $k^{-1}x$.
     Formula~(\ref{eq:mpug_generalized_regular_matrix}) now gives
     (\ref{eq:mpug_generalized_regular_multiplication}).
 \end{proof}
 
-\begin{lemma}[Finite-group power trivialization]
+\begin{lemma}[Finite-group power trivialization and torsion in $H^2(G,A)$]
     \label{thm:mpug_generalized_cocycle_power}
-    \lean{LSymbol.regularMatrix_eq_permutation_mul_diagonal,
-        LSymbol.regularDeterminant_ne_zero,
-        LSymbol.determinantCochain,
-        LSymbol.pow_card_eq_coboundary_apply,
-        LSymbol.pow_card_eq_coboundary}
+    \lean{PermutationCochains.regularMatrix_eq_permutation_mul_diagonal,
+        PermutationCochains.regularDeterminant_ne_zero,
+        PermutationCochains.determinantCochain,
+        PermutationCochains.nsmul_card_eq_d₁₂_apply,
+        PermutationCochains.nsmul_card_eq_d₁₂,
+        PermutationCochains.card_nsmul_H2π_eq_zero}
     \leanok
-    \uses{def:mpug_generalized_cocycle,
+    \uses{thm:mpug_permutation_differentials,
         def:mpug_generalized_regular_matrices}
-    Let $G$ be finite and let $\Omega$ be a generalized $2$-cocycle. Then
-    $\Omega^{|G|}$ is a generalized coboundary. More precisely, with
-    \begin{align}
-        \chi^x_g
-         & =\det X^x_g,
-        \label{eq:mpug_generalized_determinant_cochain}
-    \end{align}
-    one has
+    Let $G$ be finite and let $F\in Z^2(G,A)$. Then $|G|\cdot F=d^1c$, where
+    $c$ is the permutation $1$-cochain with label coordinates
+    $\chi^x_g=\det X^x_g$; in label coordinates,
     \begin{align}
         \left(\Omega^x_{g,h}\right)^{|G|}
-         & =\frac{\det X^{h x}_g\det X^x_h}{\det X^x_{gh}}
+         & =\frac{\det X^{hx}_g\det X^x_h}{\det X^x_{gh}}
         =(d\chi)^x_{g,h}.
         \label{eq:mpug_generalized_power_coboundary}
     \end{align}
-    This establishes
+    Consequently, $|G|\cdot[F]=0$ in $H^2(G,A)$. This establishes
     \cite[Lemma~\texttt{lemma:G\_cocycle}]{FrancoRubio2025MPUGauging}; as
     recorded in \cite{gap:fbc25_generalized_cocycle_determinant_typo}, the
     second numerator determinant in
     (\ref{eq:mpug_generalized_power_coboundary}) carries the index $h$,
     correcting the printed formula.
-
     % Source anchor: arXiv:2502.20257, lemma:G_cocycle, lines 5931--5948.
 \end{lemma}
 
@@ -261,60 +182,47 @@
         thm:mpug_generalized_regular_multiplication}
     Let $P_g$ be the regular-action permutation matrix defined by
     $P_g\ket{k}=\ket{gk}$, and set
-    $D^x_g=\operatorname{diag}(\Omega^{k^{-1}x}_{g,k})_{k\in G}$.
-    Then
+    $D^x_g=\operatorname{diag}(\Omega^{k^{-1}x}_{g,k})_{k\in G}$. Then
+    $X^x_g=P_gD^x_g$. Since $\det P_g\in\{1,-1\}$ and every diagonal entry of
+    $D^x_g$ is nonzero, $\det X^x_g\neq 0$. Taking determinants in
+    (\ref{eq:mpug_generalized_regular_multiplication}) gives
     \begin{align}
-        X^x_g
-         & =P_gD^x_g.
-    \end{align}
-    Since $\det P_g\in\{1,-1\}$ and every diagonal entry of $D^x_g$
-    is nonzero, $\det X^x_g\ne0$. Thus
-    (\ref{eq:mpug_generalized_determinant_cochain}) takes values in
-    $\C^\times$. Taking determinants in
-    (\ref{eq:mpug_generalized_regular_multiplication}), using
-    multiplicativity of the determinant on the left and
-    $\det(cX)=c^{|G|}\det X$ for the $|G|\times|G|$ matrix $X^x_{gh}$ on the
-    right, gives
-    \begin{align}
-        \det X^{h x}_g\det X^x_h
-         & =\left(\Omega^x_{g,h}\right)^{|G|}\det X^x_{gh}.
+        \det X^{hx}_g\det X^x_h
+         & =\left(\Omega^x_{g,h}\right)^{|G|}\det X^x_{gh},
         \label{eq:mpug_generalized_determinant_product}
     \end{align}
-    Dividing (\ref{eq:mpug_generalized_determinant_product}) by
-    $\det X^x_{gh}$ gives
-    (\ref{eq:mpug_generalized_power_coboundary}).
+    and dividing by $\det X^x_{gh}$ proves
+    (\ref{eq:mpug_generalized_power_coboundary}), i.e., $|G|\cdot F=d^1c$,
+    whence $|G|\cdot[F]=0$ in $H^2(G,A)$.
 \end{proof}
 
-\begin{lemma}[Positive generalized cocycles are coboundaries]
+\begin{lemma}[Positive permutation two-cocycles are coboundaries]
     \label{thm:mpug_positive_generalized_cocycle}
     \lean{PositiveUnits.positiveRpow,
         PositiveUnits.positiveRpow_inv_natCast_pow,
-        ActionTensorGauge.positiveRpow,
-        LSymbol.positivePrimitive,
-        LSymbol.isPositiveValued_positivePrimitive,
-        LSymbol.exists_positive_coboundary}
+        PermutationCochains.positiveRpowOne,
+        PermutationCochains.positivePrimitive,
+        PermutationCochains.isPositiveValuedOne_positivePrimitive,
+        PermutationCochains.exists_positive_d₁₂}
     \leanok
-    \uses{def:mpug_generalized_cocycle,
+    \uses{thm:mpug_permutation_differentials,
         def:mpug_positive_generalized_cochains,
         thm:mpug_generalized_cocycle_power}
-    Let $G$ be finite and let $G$ act on a set $\mathsf X$. If $\Omega$ is a
-    positive generalized $2$-cocycle, then there is a positive
-    label-dependent scalar $1$-cochain $\chi_0$ such that
+    Let $G$ be finite and let $G$ act on a set $\mathsf X$. If $F\in Z^2(G,A)$
+    is positive, then there is a positive permutation $1$-cochain $c_0$ such
+    that $F=d^1c_0$; in label coordinates,
     \begin{align}
         \Omega^x_{g,h}
-         & =(d\chi_0)^x_{g,h}
-        =\frac{\chi^{\,h x}_{0,g}\chi^x_{0,h}}
-         {\chi^x_{0,gh}}
+         & =\frac{\chi^{\,hx}_{0,g}\chi^x_{0,h}}{\chi^x_{0,gh}}
         \label{eq:mpug_positive_coboundary}
     \end{align}
-    for all $x\in\mathsf X$ and $g,h\in G$.
-    This establishes the first assertion of
+    for all $x\in\mathsf X$ and $g,h\in G$. This establishes the first
+    assertion of
     \cite[Corollary at lines~5950--5960]{FrancoRubio2025MPUGauging}; as
     recorded in \cite{gap:fbc25_positive_generalized_cocycle_block_index},
     whereas the source writes $\chi_g$,
-    Lemma~\ref{thm:mpug_generalized_cocycle_power} constructs $\chi^x_g$
-    through (\ref{eq:mpug_generalized_determinant_cochain}) and the label
-    $x$ is therefore retained.
+    Lemma~\ref{thm:mpug_generalized_cocycle_power} constructs $\chi^x_g$ and
+    the label $x$ is therefore retained.
     % Source anchor: arXiv:2502.20257, cor:positive_trivial, lines 5950--5956.
 \end{lemma}
 
@@ -331,30 +239,18 @@
     As recorded in
     \cite{gap:fbc25_positive_generalized_cocycle_determinant_sign}, because
     the regular-action permutation can contribute a sign to $\delta^x_g$, its
-    norm is taken before the positive $\lvert G\rvert$-th root.
-    Since $\Omega$ is positive and the complex norm is multiplicative, taking
-    norms in (\ref{eq:mpug_generalized_power_coboundary}) gives
-    \begin{align}
-        \Omega^{\lvert G\rvert} & =d\lvert\delta\rvert.
-        \label{eq:mpug_positive_norm_power}
-    \end{align}
-    Positive real powers are multiplicative, so
-    (\ref{eq:mpug_positive_determinant_root}) and
-    (\ref{eq:mpug_positive_norm_power}) give
-    \begin{align}
-        (d\chi_0)^{\lvert G\rvert}
-         & =d\lvert\delta\rvert=\Omega^{\lvert G\rvert},
-        \label{eq:mpug_positive_root_power}
-    \end{align}
-    and the $\lvert G\rvert$-th power is injective on $\mathbb R_{>0}$. Hence
-    $d\chi_0=\Omega$.
+    norm is taken before the positive $\lvert G\rvert$-th root. Since $\Omega$
+    is positive and the complex norm is multiplicative, taking norms in
+    (\ref{eq:mpug_generalized_power_coboundary}) gives
+    $\Omega^{\lvert G\rvert}=d\lvert\delta\rvert$, hence
+    $(d\chi_0)^{\lvert G\rvert}=\Omega^{\lvert G\rvert}$. Injectivity of the
+    $\lvert G\rvert$-th power on $\mathbb R_{>0}$ gives $F=d^1c_0$.
 \end{proof}
 
 \begin{lemma}[Hat-compatible positive primitive]
     \label{thm:mpug_positive_generalized_cocycle_hat}
-    \lean{ActionTensorGauge.coboundary_div,
-        ActionTensorGauge.coboundary_positiveRpow,
-        LSymbol.exists_positive_coboundary_hat_mul_eq_one}
+    \lean{PermutationCochains.twoCochainEquiv_symm_d₁₂_positiveRpowOne,
+        PermutationCochains.exists_positive_d₁₂_hat_add_eq_zero}
     \leanok
     \uses{def:mpug_generalized_hat,
         def:mpug_positive_generalized_cochains,
@@ -362,23 +258,14 @@
         thm:mpug_positive_generalized_cocycle}
     Under the hypotheses of
     Lemma~\ref{thm:mpug_positive_generalized_cocycle}, suppose additionally
-    that
+    that $F+\widehat F=0$ (i.e., $\Omega^x_{g,h}\widehat\Omega^{\,x}_{g,h}=1$).
+    Then, as in the second assertion of
+    \cite[Corollary at lines~5950--5960]{FrancoRubio2025MPUGauging}, the
+    positive $1$-cochain $c$ can be chosen so that
     \begin{align}
-        \Omega^x_{g,h}\widehat\Omega^{\,x}_{g,h}
-         & =1
-        \label{eq:mpug_positive_hat_hypothesis}
-    \end{align}
-    for every $x\in\mathsf X$ and $g,h\in G$. Then, as in the second assertion
-    of \cite[Corollary at lines~5950--5960]{FrancoRubio2025MPUGauging}, the
-    positive cochain can be chosen so that
-    \begin{align}
-        \Omega & =d\chi,
-        \label{eq:mpug_positive_hat_coboundary}
-    \end{align}
-    and
-    \begin{align}
-        \chi^x_g\widehat\chi^{\,x}_g
-         & =1.
+        F & =d^1 c,
+        \label{eq:mpug_positive_hat_coboundary}       \\
+        c+\widehat c & =0.
         \label{eq:mpug_positive_hat_witness_identity}
     \end{align}
     % Source anchor: arXiv:2502.20257, cor:positive_trivial, lines 5955--5960.
@@ -387,110 +274,19 @@
 \begin{proof}\leanok
     \uses{thm:mpug_generalized_hat_coboundary,
         thm:mpug_positive_generalized_cocycle}
-    Let $\chi_0$ satisfy $d\chi_0=\Omega$ as in
-    Lemma~\ref{thm:mpug_positive_generalized_cocycle}. Define
+    Let $c_0$ satisfy $F=d^1c_0$ as in
+    Lemma~\ref{thm:mpug_positive_generalized_cocycle}, with label coordinates
+    $\chi_{0,g}^x$. Define $c$ by
     \begin{align}
         \chi^x_g
-         & =\sqrt{\frac{\chi^x_{0,g}}
-                {\widehat\chi^{\,x}_{0,g}}}
-        =\sqrt{\frac{\chi^x_{0,g}}
-             {\chi^{\,g x}_{0,g^{-1}}}}.
+         & =\sqrt{\frac{\chi^x_{0,g}}{\widehat\chi^{\,x}_{0,g}}}
+        =\sqrt{\frac{\chi^x_{0,g}}{\chi^{\,gx}_{0,g^{-1}}}}.
         \label{eq:mpug_positive_hat_witness}
     \end{align}
     All values are positive, so the positive square roots are unambiguous.
-    Using (\ref{eq:mpug_generalized_hat_coboundary}) and the hypothesis
-    (\ref{eq:mpug_positive_hat_hypothesis}) gives
-    \begin{align}
-        d\chi
-         & =\sqrt{d\chi_0/d\widehat\chi_0}
-        =\sqrt{\Omega/\widehat\Omega}
-        =\sqrt{\Omega^2}
-        =\Omega.
-    \end{align}
-    The same substitution in
-    (\ref{eq:mpug_positive_hat_witness}) gives
-    \begin{align}
-        \widehat\chi
-         & =\sqrt{\widehat\chi_0/\chi_0}
-        =\chi^{-1},
-    \end{align}
-    which proves
-    (\ref{eq:mpug_positive_hat_witness_identity}).
-\end{proof}
-
-\begin{definition}[Opposite-group cochains and cohomology class of a generalized cocycle]
-    \label{def:mpug_generalized_group_cohomology}
-    \lean{GeneralizedCohomology.mulOppositeAction,
-        GeneralizedCohomology.toMulOppositeCochain,
-        GeneralizedCohomology.gaugeToMulOppositeCochain,
-        GeneralizedCohomology.H2Class}
-    \leanok
-    \uses{def:mpug_generalized_cocycle}
-    For any commutative group $A$, let the opposite group $G^{\mathrm{op}}$ act
-    by automorphisms on the function group $(\mathsf X\to A)$ via
-    $(\mathrm{op}(g)\cdot f)(x)=f(gx)$. Write $M=(\mathsf X\to\C^\times)$. For
-    a label-dependent $2$-cochain $\Omega$ and $1$-cochain $\chi$ with values
-    in $\C^\times$, define the argument-reversing cochains
-    $\widetilde\Omega\colon G^{\mathrm{op}}\times G^{\mathrm{op}}\to M$ and
-    $\widetilde\chi\colon G^{\mathrm{op}}\to M$ by
-    \begin{align}
-        \widetilde\Omega(\mathrm{op}(h),\mathrm{op}(g))(x)
-          &=\Omega^x_{g,h},
-        &
-        \widetilde\chi(\mathrm{op}(g))(x)
-          &=\chi^x_g.
-    \end{align}
-    For any generalized $2$-cocycle $\Omega$, define its cohomology class
-    $[\widetilde\Omega]\in H^2(G^{\mathrm{op}},M)$ to be the class of the
-    multiplicative $2$-cocycle $\widetilde\Omega$ in the second group
-    cohomology of $G^{\mathrm{op}}$ with coefficients in $M$.
-\end{definition}
-
-\begin{theorem}[Generalized cocycles as group cohomology of the opposite group]
-    \label{thm:mpug_generalized_group_cohomology}
-    \lean{GeneralizedCohomology.toMulOppositeCochain_apply,
-        GeneralizedCohomology.toMulOppositeCochain_one,
-        GeneralizedCohomology.toMulOppositeCochain_mul,
-        GeneralizedCohomology.toMulOppositeCochain_div,
-        GeneralizedCohomology.toMulOppositeCochain_pow,
-        GeneralizedCohomology.isGeneralizedCocycle_iff_isMulCocycle₂,
-        GeneralizedCohomology.exists_coboundary_iff_isMulCoboundary₂,
-        GeneralizedCohomology.isMulCoboundary₂_coboundary,
-        GeneralizedCohomology.H2Class_eq_iff_exists_coboundary_div,
-        GeneralizedCohomology.H2Class_eq_zero_iff_exists_coboundary,
-        GeneralizedCohomology.card_nsmul_H2Class_eq_zero}
-    \leanok
-    \uses{def:mpug_generalized_cocycle, def:mpug_generalized_group_cohomology}
-    The map $\Omega\mapsto\widetilde\Omega$ preserves pointwise identities,
-    products, quotients, and integer powers. A label-dependent $2$-cochain
-    $\Omega$ satisfies the generalized cocycle
-    equation~(\ref{eq:mpug_generalized_cocycle}) if and only if
-    $\widetilde\Omega$ is a multiplicative $2$-cocycle of $G^{\mathrm{op}}$
-    with coefficients in $M$, and $\Omega=d\chi$ for some $\chi$ if and only if
-    $\widetilde\Omega$ is a multiplicative $2$-coboundary (in particular, every
-    generalized coboundary $d\chi$ maps to a multiplicative $2$-coboundary).
-    Two generalized $2$-cocycles determine the same class
-    $[\widetilde\Omega]\in H^2(G^{\mathrm{op}},M)$ if and only if their ratio
-    is a generalized coboundary; in particular, $[\widetilde\Omega]=0$ if and
-    only if $\Omega$ is a generalized coboundary, and when $G$ is finite the
-    $|G|$-multiple $|G|[\widetilde\Omega]$ vanishes.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{def:mpug_generalized_cocycle, def:mpug_generalized_group_cohomology,
-        thm:mpug_generalized_cocycle_power}
-    Pointwise compatibility of $\Omega\mapsto\widetilde\Omega$ with $1$,
-    multiplication, division, and powers is immediate from the definition.
-    Evaluating the multiplicative $2$-cocycle equation
-    $\widetilde\Omega(ab,c)\widetilde\Omega(a,b)=(a\cdot\widetilde\Omega(b,c))\widetilde\Omega(a,bc)$
-    at $(a,b,c)=(\mathrm{op}(k),\mathrm{op}(h),\mathrm{op}(g))$ and $x\in\mathsf X$
-    yields $\Omega^x_{g,hk}\Omega^x_{h,k}=\Omega^{kx}_{g,h}\Omega^x_{gh,k}$.
-    Similarly, evaluating the multiplicative $2$-coboundary equation
-    $\widetilde\Omega(a,b)=(a\cdot\widetilde\chi(b))/\widetilde\chi(ab)\cdot\widetilde\chi(a)$ at
-    $(a,b)=(\mathrm{op}(h),\mathrm{op}(g))$ and $x$ yields
-    $\Omega^x_{g,h}=\chi^{hx}_g\chi^x_h/\chi^x_{gh}=(d\chi)^x_{g,h}$. Two
-    cocycles represent the same class in $H^2(G^{\mathrm{op}},M)$ precisely when
-    their quotient is a coboundary, and applying
-    Lemma~\ref{thm:mpug_generalized_cocycle_power} shows that the $|G|$-th power
-    of $\Omega$ is a coboundary, so $|G|[\widetilde\Omega]=0$ in
-    $H^2(G^{\mathrm{op}},M)$.
+    Using (\ref{eq:mpug_generalized_hat_coboundary}) and $F+\widehat F=0$
+    gives $d\chi=\sqrt{d\chi_0/d\widehat\chi_0}=\sqrt{\Omega/\widehat\Omega}
+        =\sqrt{\Omega^2}=\Omega$, hence $F=d^1c$. The same substitution in
+    (\ref{eq:mpug_positive_hat_witness}) gives $\widehat\chi=\chi^{-1}$,
+    proving $c+\widehat c=0$.
 \end{proof}

@@ -6,110 +6,136 @@ Authors: QICLean contributors
 import QICLean.Algebra.Cohomology.GeneralizedCocycle
 
 /-!
-# Inversion of label-dependent generalized cocycles
+# Inversion of permutation-coefficient cochains
 
-This file formalizes the hat operation from arXiv:2502.20257, line 5912, for
-label-dependent scalar one- and two-cochains. For a group `G` acting on a set
-`X` of labels, the operations are
+This file formalizes the hat operation from arXiv:2502.20257, line 5912, on Mathlib's
+permutation-coefficient one- and two-cochains `G → representation G X ℂˣ` and
+`G × G → representation G X ℂˣ`. In label coordinates the operations are
 
-`(hat χ)ˣ_g = χ^{g • x}_{g⁻¹}`
+`(hatOne c)ˣ_g = c^{g • x}_{g⁻¹}`
 
 and
 
-`(hat Ω)ˣ_{g,h} = Ω^{gh • x}_{h⁻¹,g⁻¹}`.
+`(hatTwo F)ˣ_{g,h} = F^{gh • x}_{h⁻¹,g⁻¹}`.
 
-Both operations are involutions, preserve pointwise multiplication, and
-commute with the generalized coboundary.
-
-Moved from TNLean, `TNLean/Algebra/GeneralizedCocycleInversion.lean` at commit `49b78ed821`
-(Apache-2.0).
+Both operations are additive involutions and commute with Mathlib's differential `d₁₂`.
 -/
+
+namespace PermutationCochains
 
 variable {G : Type} {X : Type*} [Group G] [MulAction G X]
 
-namespace ActionTensorGauge
-
-/-- The label-dependent hat operation on scalar one-cochains:
-`(hat χ)ˣ_g = χ^{g • x}_{g⁻¹}`.
+/-- The label-dependent hat operation on permutation one-cochains:
+`(hatOne c)ˣ_g = c^{g • x}_{g⁻¹}`.
 
 This is arXiv:2502.20257, line 5912, specialized to one group index. -/
-def hat (χ : ActionTensorGauge G X) : ActionTensorGauge G X :=
-  fun g x => χ g⁻¹ (g • x)
+def hatOne (c : G → representation G X ℂˣ) : G → representation G X ℂˣ :=
+  oneCochainEquiv (fun g x ↦ oneCochainEquiv.symm c g⁻¹ (g • x))
 
-/-- The hat operation on label-dependent scalar one-cochains is an involution. -/
+/-- Label-coordinate formula for `hatOne`. -/
 @[simp]
-theorem hat_hat (χ : ActionTensorGauge G X) : hat (hat χ) = χ := by
+theorem oneCochainEquiv_symm_hatOne (c : G → representation G X ℂˣ) (g : G) (x : X) :
+    oneCochainEquiv.symm (hatOne c) g x = oneCochainEquiv.symm c g⁻¹ (g • x) := by
+  rw [hatOne, Equiv.symm_apply_apply]
+
+/-- The hat operation on permutation one-cochains is an involution. -/
+@[simp]
+theorem hatOne_hatOne (c : G → representation G X ℂˣ) : hatOne (hatOne c) = c := by
+  apply oneCochainEquiv.symm.injective
   funext g x
-  simp [hat]
+  simp
 
-/-- The hat operation preserves the constant one cochain. -/
+/-- The hat operation preserves the zero one-cochain. -/
 @[simp]
-theorem hat_one : hat (1 : ActionTensorGauge G X) = 1 := by
-  rfl
+theorem hatOne_zero : hatOne (0 : G → representation G X ℂˣ) = 0 := by
+  apply oneCochainEquiv.symm.injective
+  funext g x
+  simp
 
-/-- The hat operation preserves pointwise multiplication. -/
+/-- The hat operation preserves addition of permutation one-cochains. -/
 @[simp]
-theorem hat_mul (χ ψ : ActionTensorGauge G X) : hat (χ * ψ) = hat χ * hat ψ := by
-  rfl
+theorem hatOne_add (c₁ c₂ : G → representation G X ℂˣ) :
+    hatOne (c₁ + c₂) = hatOne c₁ + hatOne c₂ := by
+  apply oneCochainEquiv.symm.injective
+  funext g x
+  simp
 
-/-- The hat operation preserves pointwise inversion. -/
+/-- The hat operation preserves negation of permutation one-cochains. -/
 @[simp]
-theorem hat_inv (χ : ActionTensorGauge G X) : hat χ⁻¹ = (hat χ)⁻¹ := by
-  rfl
+theorem hatOne_neg (c : G → representation G X ℂˣ) : hatOne (-c) = -hatOne c := by
+  apply oneCochainEquiv.symm.injective
+  funext g x
+  simp
 
-/-- The hat operation preserves pointwise division. -/
+/-- The hat operation preserves subtraction of permutation one-cochains. -/
 @[simp]
-theorem hat_div (χ ψ : ActionTensorGauge G X) : hat (χ / ψ) = hat χ / hat ψ := by
-  rfl
+theorem hatOne_sub (c₁ c₂ : G → representation G X ℂˣ) :
+    hatOne (c₁ - c₂) = hatOne c₁ - hatOne c₂ := by
+  apply oneCochainEquiv.symm.injective
+  funext g x
+  simp
 
-end ActionTensorGauge
-
-namespace LSymbol
-
-/-- The label-dependent hat operation on scalar two-cochains:
-`(hat Ω)ˣ_{g,h} = Ω^{gh • x}_{h⁻¹,g⁻¹}`.
+/-- The label-dependent hat operation on permutation two-cochains:
+`(hatTwo F)ˣ_{g,h} = F^{gh • x}_{h⁻¹,g⁻¹}`.
 
 This is arXiv:2502.20257, line 5912, specialized to two group indices. -/
-def hat (Ω : LSymbol G X) : LSymbol G X :=
-  fun x g h => Ω ((g * h) • x) h⁻¹ g⁻¹
+def hatTwo (F : G × G → representation G X ℂˣ) : G × G → representation G X ℂˣ :=
+  twoCochainEquiv (fun x g h ↦ twoCochainEquiv.symm F ((g * h) • x) h⁻¹ g⁻¹)
 
-/-- The hat operation on label-dependent scalar two-cochains is an involution. -/
+/-- Label-coordinate formula for `hatTwo`. -/
 @[simp]
-theorem hat_hat (Ω : LSymbol G X) : hat (hat Ω) = Ω := by
+theorem twoCochainEquiv_symm_hatTwo (F : G × G → representation G X ℂˣ) (x : X) (g h : G) :
+    twoCochainEquiv.symm (hatTwo F) x g h = twoCochainEquiv.symm F ((g * h) • x) h⁻¹ g⁻¹ := by
+  rw [hatTwo, Equiv.symm_apply_apply]
+
+/-- The hat operation on permutation two-cochains is an involution. -/
+@[simp]
+theorem hatTwo_hatTwo (F : G × G → representation G X ℂˣ) : hatTwo (hatTwo F) = F := by
+  apply twoCochainEquiv.symm.injective
   funext x g h
-  simp [hat, mul_smul]
+  simp [mul_smul]
 
-/-- The hat operation preserves the constant one two-cochain. -/
+/-- The hat operation preserves the zero two-cochain. -/
 @[simp]
-theorem hat_one : hat (1 : LSymbol G X) = 1 := by
-  rfl
-
-/-- The hat operation preserves pointwise multiplication. -/
-@[simp]
-theorem hat_mul (Ω Λ : LSymbol G X) : hat (Ω * Λ) = hat Ω * hat Λ := by
-  rfl
-
-/-- The hat operation preserves pointwise inversion. -/
-@[simp]
-theorem hat_inv (Ω : LSymbol G X) : hat Ω⁻¹ = (hat Ω)⁻¹ := by
-  rfl
-
-/-- The hat operation preserves pointwise division. -/
-@[simp]
-theorem hat_div (Ω Λ : LSymbol G X) : hat (Ω / Λ) = hat Ω / hat Λ := by
-  rfl
-
-/-- The label-dependent hat operation commutes with the generalized
-coboundary: `hat (dχ) = d(hat χ)`.
-
-This is the one-to-two-cochain instance of the notation introduced in
-arXiv:2502.20257, lines 5910--5922. -/
-theorem hat_coboundary (χ : ActionTensorGauge G X) :
-    hat (ActionTensorGauge.coboundary χ) =
-      ActionTensorGauge.coboundary (ActionTensorGauge.hat χ) := by
+theorem hatTwo_zero : hatTwo (0 : G × G → representation G X ℂˣ) = 0 := by
+  apply twoCochainEquiv.symm.injective
   funext x g h
-  simp only [hat, ActionTensorGauge.coboundary, ActionTensorGauge.hat]
+  simp
+
+/-- The hat operation preserves addition of permutation two-cochains. -/
+@[simp]
+theorem hatTwo_add (F₁ F₂ : G × G → representation G X ℂˣ) :
+    hatTwo (F₁ + F₂) = hatTwo F₁ + hatTwo F₂ := by
+  apply twoCochainEquiv.symm.injective
+  funext x g h
+  simp
+
+/-- The hat operation preserves negation of permutation two-cochains. -/
+@[simp]
+theorem hatTwo_neg (F : G × G → representation G X ℂˣ) : hatTwo (-F) = -hatTwo F := by
+  apply twoCochainEquiv.symm.injective
+  funext x g h
+  simp
+
+/-- The hat operation preserves subtraction of permutation two-cochains. -/
+@[simp]
+theorem hatTwo_sub (F₁ F₂ : G × G → representation G X ℂˣ) :
+    hatTwo (F₁ - F₂) = hatTwo F₁ - hatTwo F₂ := by
+  apply twoCochainEquiv.symm.injective
+  funext x g h
+  simp
+
+/-- The label-dependent hat operation commutes with Mathlib's differential `d₁₂`:
+`hatTwo (d₁₂ c) = d₁₂ (hatOne c)`.
+
+This is the one-to-two-cochain instance of the notation introduced in arXiv:2502.20257,
+lines 5910--5922. -/
+theorem hatTwo_d₁₂ (c : G → representation G X ℂˣ) :
+    hatTwo (groupCohomology.d₁₂ (representation G X ℂˣ) c) =
+      groupCohomology.d₁₂ (representation G X ℂˣ) (hatOne c) := by
+  apply twoCochainEquiv.symm.injective
+  funext x g h
+  rw [twoCochainEquiv_symm_hatTwo, twoCochainEquiv_symm_d₁₂, twoCochainEquiv_symm_d₁₂]
   simp [mul_smul, mul_comm]
 
-end LSymbol
-
+end PermutationCochains

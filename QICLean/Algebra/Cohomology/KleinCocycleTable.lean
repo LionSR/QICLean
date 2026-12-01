@@ -3,11 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import Mathlib.GroupTheory.GroupAction.Quotient
 import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicExamples
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-import Mathlib.GroupTheory.GroupAction.Quotient
-import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
 
 /-!
 # The eight Klein-four cocycle representatives
@@ -16,70 +15,69 @@ The three binary parameters and the three order-two restriction signs are those 
 arXiv:2203.12563, lines 1845–1872.
 The completeness of these representatives in third cohomology is proved in
 `QICLean.Algebra.Cohomology.KleinCocycleCompleteness`.
-The representatives are pairwise inequivalent. Their restrictions to any subgroup
-are classified by the three diagonal signs; the all-ones class restricts
-trivially only to the trivial subgroup. Compatible L-symbols force each orbit
-of the action to have four elements.
+The representatives are pairwise inequivalent in Mathlib's `H³(ℤ₂ × ℤ₂, ℂˣ)`. Their
+restrictions to any subgroup are classified by the three diagonal signs; the all-ones class
+restricts trivially only to the trivial subgroup. Permutation two-cochains whose differential
+is the all-ones cocycle force each orbit of the action to have four elements.
 
 ## Main results
 
-* `LSymbol.card_of_kleinCocycleFamily_one`: a nonempty transitive action with compatible
-  L-symbols has four points.
-* `kleinCocycleFamily_signs`: the three diagonal signs for every parameter triple.
-* `kleinCocycleFamily_restriction_iff`: the test on each cyclic subgroup.
-* `kleinCocycleFamily_cohomologousTo_iff`: equality of classes detects all three parameters.
-* `kleinCocycleFamily_isTrivialGaugeClass_comap_iff`,
-  `kleinCocycleFamily_isTrivialGaugeClass_comap_iff_generators`: the restricted class to a
-  subgroup is trivial exactly when the diagonal sign is one at its elements, equivalently at
-  the order-two generators it contains.
-* `kleinCocycleFamily_one_isTrivialGaugeClass_comap_iff`: the last row remains valid
-  when arbitrary gauges are allowed.
-* `kleinCocycleFamily_one_subgroup_iff`: only the trivial subgroup has identically
-  one restriction for the all-ones parameter triple.
-* `kleinCocycleFamily_zero_zero_one`: the `(0,0,1)` representative is `kleinCocycle`.
+* `PermutationCochains.card_of_kleinCocycleFamily_one`: a nonempty transitive action with
+  compatible permutation two-cochains has four points.
+* `ScalarCohomology.kleinCocycleFamily_signs`: the three diagonal signs for every parameter
+  triple.
+* `ScalarCohomology.kleinCocycleFamily_restriction_iff`: the test on each cyclic subgroup.
+* `ScalarCohomology.H3π_kleinCocycleFamily_eq_iff`: equality of `H³` classes detects all three
+  parameters.
+* `ScalarCohomology.kleinCocycleFamily_isMulCoboundary₃_comap_iff`,
+  `ScalarCohomology.kleinCocycleFamily_isMulCoboundary₃_comap_iff_generators`: the restricted
+  class to a subgroup is trivial exactly when the diagonal sign is one at its elements,
+  equivalently at the order-two generators it contains.
+* `ScalarCohomology.kleinCocycleFamily_one_isMulCoboundary₃_comap_iff`: the last row remains
+  valid when arbitrary gauges are allowed.
+* `ScalarCohomology.kleinCocycleFamily_one_subgroup_iff`: only the trivial subgroup has
+  identically one restriction for the all-ones parameter triple.
+* `ScalarCohomology.kleinCocycleFamily_zero_zero_one`: the `(0,0,1)` representative is
+  `kleinCocycle`.
 
 ## References
 
 * Garre-Rubio, Lootens, Molnár, arXiv:2203.12563, Section 6.
-
-Moved from TNLean, `TNLean/Algebra/KleinCocycleTable.lean` at commit `49b78ed821`
-(Apache-2.0).
-Changes: the `TNLean` namespace prefix is dropped; docstrings rewritten.
-
-Moved from TNLean, `TNLean/Algebra/LSymbolFreeAction.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
 
-namespace ScalarThreeCochain
+namespace ScalarCohomology
 
 open Multiplicative
 
 /-- The product of the two type-I components and the type-II component in
 arXiv:2203.12563, lines 1845–1848. -/
 def kleinCocycleFamily (p q r : ZMod 2) :
-    ScalarThreeCochain (Multiplicative (ZMod 2 × ZMod 2)) :=
-  fun a b c ↦ (-1) ^ (p * (toAdd a).1 * (toAdd b).1 * (toAdd c).1 +
+    Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) ×
+      Multiplicative (ZMod 2 × ZMod 2) → ℂˣ :=
+  fun ⟨a, b, c⟩ ↦ (-1) ^ (p * (toAdd a).1 * (toAdd b).1 * (toAdd c).1 +
     q * (toAdd a).2 * (toAdd b).2 * (toAdd c).2 +
     r * (toAdd a).1 * (toAdd b).2 * (toAdd c).2).val
 
 /-- Every representative in the table of arXiv:2203.12563, lines 1856–1872,
 satisfies the three-cocycle equation. -/
-theorem kleinCocycleFamily_isCocycle (p q r : ZMod 2) :
-    IsCocycle (kleinCocycleFamily p q r) := by
+theorem kleinCocycleFamily_isMulCocycle₃ (p q r : ZMod 2) :
+    groupCohomology.IsMulCocycle₃ (kleinCocycleFamily p q r) := by
+  rw [isMulCocycle₃_iff]
   intro g h k l
   simp only [kleinCocycleFamily, ← ZMod.neg_one_pow_val_add, toAdd_mul, Prod.fst_add, Prod.snd_add]
   congr 2
   ring
 
 /-- The representatives of arXiv:2203.12563, lines 1845–1848, are normalized. -/
-theorem kleinCocycleFamily_isNormalized (p q r : ZMod 2) :
-    IsNormalized (kleinCocycleFamily p q r) := by
+theorem kleinCocycleFamily_isNormalized₃ (p q r : ZMod 2) :
+    IsNormalized₃ (kleinCocycleFamily p q r) := by
   refine ⟨fun _ _ ↦ ?_, fun _ _ ↦ ?_, fun _ _ ↦ ?_⟩ <;> simp [kleinCocycleFamily]
 
 /-- The three signs in the table of arXiv:2203.12563, lines 1856–1872. -/
 theorem kleinCocycleFamily_signs (p q r : ZMod 2) :
-    (kleinCocycleFamily p q r (ofAdd (1, 0)) (ofAdd (1, 0)) (ofAdd (1, 0)),
-      kleinCocycleFamily p q r (ofAdd (0, 1)) (ofAdd (0, 1)) (ofAdd (0, 1)),
-      kleinCocycleFamily p q r (ofAdd (1, 1)) (ofAdd (1, 1)) (ofAdd (1, 1))) =
+    (kleinCocycleFamily p q r (ofAdd (1, 0), ofAdd (1, 0), ofAdd (1, 0)),
+      kleinCocycleFamily p q r (ofAdd (0, 1), ofAdd (0, 1), ofAdd (0, 1)),
+      kleinCocycleFamily p q r (ofAdd (1, 1), ofAdd (1, 1), ofAdd (1, 1))) =
       ((-1) ^ p.val, (-1) ^ q.val, (-1) ^ (p + q + r).val) := by
   simp [kleinCocycleFamily]
 
@@ -87,8 +85,8 @@ theorem kleinCocycleFamily_signs (p q r : ZMod 2) :
 precisely when its diagonal sign is positive (arXiv:2203.12563, lines 1850–1872). -/
 theorem kleinCocycleFamily_restriction_eq_one_iff (p q r x y : ZMod 2) :
     (∀ u v w : ZMod 2, kleinCocycleFamily p q r
-      (ofAdd (u * x, u * y)) (ofAdd (v * x, v * y)) (ofAdd (w * x, w * y)) = 1) ↔
-      kleinCocycleFamily p q r (ofAdd (x, y)) (ofAdd (x, y)) (ofAdd (x, y)) = 1 := by
+      (ofAdd (u * x, u * y), ofAdd (v * x, v * y), ofAdd (w * x, w * y)) = 1) ↔
+      kleinCocycleFamily p q r (ofAdd (x, y), ofAdd (x, y), ofAdd (x, y)) = 1 := by
   constructor
   · intro h
     simpa using h 1 1 1
@@ -99,11 +97,10 @@ theorem kleinCocycleFamily_restriction_eq_one_iff (p q r x y : ZMod 2) :
 
 /-- The restriction test underlying all eight rows of arXiv:2203.12563,
 lines 1856–1872: the restriction to the subgroup generated by `(x,y)` is identically one
-exactly when
-`p x + q y + r x y = 0` in `ℤ₂`. -/
+exactly when `p x + q y + r x y = 0` in `ℤ₂`. -/
 theorem kleinCocycleFamily_restriction_iff (p q r x y : ZMod 2) :
     (∀ u v w : ZMod 2, kleinCocycleFamily p q r
-      (ofAdd (u * x, u * y)) (ofAdd (v * x, v * y)) (ofAdd (w * x, w * y)) = 1) ↔
+      (ofAdd (u * x, u * y), ofAdd (v * x, v * y), ofAdd (w * x, w * y)) = 1) ↔
       p * x + q * y + r * x * y = 0 := by
   rw [kleinCocycleFamily_restriction_eq_one_iff, kleinCocycleFamily]
   have hsquare (z : ZMod 2) : z * z = z := by revert z; decide
@@ -115,7 +112,7 @@ theorem kleinCocycleFamily_restriction_iff (p q r x y : ZMod 2) :
 trivial restriction, as in the last row of arXiv:2203.12563, line 1869. -/
 theorem kleinCocycleFamily_one_restriction_iff (x y : ZMod 2) :
     (∀ u v w : ZMod 2, kleinCocycleFamily 1 1 1
-      (ofAdd (u * x, u * y)) (ofAdd (v * x, v * y)) (ofAdd (w * x, w * y)) = 1) ↔
+      (ofAdd (u * x, u * y), ofAdd (v * x, v * y), ofAdd (w * x, w * y)) = 1) ↔
       x = 0 ∧ y = 0 := by
   rw [kleinCocycleFamily_restriction_iff]
   norm_num
@@ -125,7 +122,7 @@ theorem kleinCocycleFamily_one_restriction_iff (x y : ZMod 2) :
 /-- The `(1,1,1)` representative has diagonal value one only at the identity
 (arXiv:2203.12563, line 1869). -/
 theorem kleinCocycleFamily_one_diagonal_eq_one {g : Multiplicative (ZMod 2 × ZMod 2)}
-    (hd : kleinCocycleFamily 1 1 1 g g g = 1) : g = 1 := by
+    (hd : kleinCocycleFamily 1 1 1 (g, g, g) = 1) : g = 1 := by
   have hz := ((kleinCocycleFamily_restriction_eq_one_iff 1 1 1
     (toAdd g).1 (toAdd g).2).symm.trans
     (kleinCocycleFamily_one_restriction_iff (toAdd g).1 (toAdd g).2)).mp hd
@@ -135,7 +132,7 @@ theorem kleinCocycleFamily_one_diagonal_eq_one {g : Multiplicative (ZMod 2 × ZM
 the `(1,1,1)` representative restricts to one only on the trivial subgroup. -/
 theorem kleinCocycleFamily_one_subgroup_iff
     (H : Subgroup (Multiplicative (ZMod 2 × ZMod 2))) :
-    (∀ a b c : H, kleinCocycleFamily 1 1 1 a b c = 1) ↔ H = ⊥ := by
+    (∀ a b c : H, kleinCocycleFamily 1 1 1 (a, b, c) = 1) ↔ H = ⊥ := by
   constructor
   · intro h
     apply le_antisymm ?_ bot_le
@@ -145,32 +142,39 @@ theorem kleinCocycleFamily_one_subgroup_iff
   · rintro rfl a b c
     have ha : (a : Multiplicative (ZMod 2 × ZMod 2)) = 1 := a.property
     rw [ha]
-    exact (kleinCocycleFamily_isNormalized 1 1 1).1 b c
+    exact (kleinCocycleFamily_isNormalized₃ 1 1 1).1 b c
 
 /-- The type-II row agrees with the existing representative of
 arXiv:2203.12563, line 1848. -/
 theorem kleinCocycleFamily_zero_zero_one : kleinCocycleFamily 0 0 1 = kleinCocycle := by
-  funext a b c
+  funext ⟨a, b, c⟩
   simp [kleinCocycleFamily, kleinCocycle]
 
-/-- The three signs are invariant under arbitrary gauges, as asserted in
+/-- The three signs are invariant under equality of `H³` classes, as asserted in
 arXiv:2203.12563, lines 1850–1852. -/
-theorem kleinCocycleFamily_diagonal_eq_of_cohomologousTo
+theorem kleinCocycleFamily_diagonal_eq_of_H3π_eq
     {p q r p' q' r' : ZMod 2}
-    (h : CohomologousTo (kleinCocycleFamily p q r) (kleinCocycleFamily p' q' r'))
+    (h : groupCohomology.H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ (kleinCocycleFamily_isMulCocycle₃ p q r)) =
+      groupCohomology.H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ (kleinCocycleFamily_isMulCocycle₃ p' q' r')))
     (g : Multiplicative (ZMod 2 × ZMod 2)) :
-    kleinCocycleFamily p q r g g g = kleinCocycleFamily p' q' r' g g g := by
+    kleinCocycleFamily p q r (g, g, g) = kleinCocycleFamily p' q' r' (g, g, g) := by
   have hg : g ^ 2 = 1 := by
     change ofAdd (2 • toAdd g) = ofAdd 0
     congr 1
     ext <;> simp [show (2 : ZMod 2) = 0 from rfl]
-  have he := h.cyclicInvariant_eq hg
+  have he := cyclicInvariant_eq_of_H3π_eq (kleinCocycleFamily_isMulCocycle₃ p q r)
+    (kleinCocycleFamily_isMulCocycle₃ p' q' r') h hg
   simpa [cyclicInvariant, Finset.prod_range_succ, kleinCocycleFamily] using he
 
-/-- Distinct parameter triples give distinct cohomology classes, as asserted in
+/-- Distinct parameter triples give distinct `H³` classes, as asserted in
 arXiv:2203.12563, lines 1845–1852. This does not assert exhaustiveness. -/
-theorem kleinCocycleFamily_cohomologousTo_iff (p q r p' q' r' : ZMod 2) :
-    CohomologousTo (kleinCocycleFamily p q r) (kleinCocycleFamily p' q' r') ↔
+theorem H3π_kleinCocycleFamily_eq_iff (p q r p' q' r' : ZMod 2) :
+    groupCohomology.H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ (kleinCocycleFamily_isMulCocycle₃ p q r)) =
+      groupCohomology.H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ (kleinCocycleFamily_isMulCocycle₃ p' q' r')) ↔
       p = p' ∧ q = q' ∧ r = r' := by
   constructor
   · intro h
@@ -178,16 +182,16 @@ theorem kleinCocycleFamily_cohomologousTo_iff (p q r p' q' r' : ZMod 2) :
       intro x y
       rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl <;>
         rcases Hypercube.zmod_two_eq_zero_or_one y with rfl | rfl <;> norm_num [ZMod.val_one]
-    have ha := kleinCocycleFamily_diagonal_eq_of_cohomologousTo h (ofAdd (1, 0))
-    have hb := kleinCocycleFamily_diagonal_eq_of_cohomologousTo h (ofAdd (0, 1))
-    have hc := kleinCocycleFamily_diagonal_eq_of_cohomologousTo h (ofAdd (1, 1))
+    have ha := kleinCocycleFamily_diagonal_eq_of_H3π_eq h (ofAdd (1, 0))
+    have hb := kleinCocycleFamily_diagonal_eq_of_H3π_eq h (ofAdd (0, 1))
+    have hc := kleinCocycleFamily_diagonal_eq_of_H3π_eq h (ofAdd (1, 1))
     simp only [kleinCocycleFamily, toAdd_ofAdd, mul_one, mul_zero, add_zero, zero_add] at ha hb hc
     have hp := hinj ha
     have hq := hinj hb
     refine ⟨hp, hq, ?_⟩
     exact add_left_cancel (hp ▸ hq ▸ hinj hc)
   · rintro ⟨rfl, rfl, rfl⟩
-    exact CohomologousTo.refl _
+    rfl
 
 /-- Vanishing of the diagonal exponent `Q(x) = p x₁ + q x₂ + r x₁ x₂` at
 `a, b, c, a+b, a+c, b+c` forces the cocycle exponent at `(a,b,c)` to vanish. -/
@@ -201,12 +205,13 @@ private theorem klein_exponent_eq_zero_of_diagonal (p q r : ZMod 2) (a b c : ZMo
     p * a.1 * b.1 * c.1 + q * a.2 * b.2 * c.2 + r * a.1 * b.2 * c.2 = 0 := by
   fin_cases p <;> fin_cases q <;> fin_cases r <;> revert a b c <;> decide
 
-/-- For any subgroup, the restricted class of a Klein-four representative is
-trivial exactly when every member has positive diagonal sign. This is the
-subgroup test in arXiv:2203.12563, lines 1850–1872, allowing arbitrary gauges. -/
-theorem kleinCocycleFamily_isTrivialGaugeClass_comap_iff (p q r : ZMod 2)
+/-- For any subgroup, the restricted class of a Klein-four representative is a coboundary
+exactly when every member has positive diagonal sign. This is the subgroup test in
+arXiv:2203.12563, lines 1850–1872, allowing arbitrary gauges. -/
+theorem kleinCocycleFamily_isMulCoboundary₃_comap_iff (p q r : ZMod 2)
     (H : Subgroup (Multiplicative (ZMod 2 × ZMod 2))) :
-    IsTrivialGaugeClass (comap H.subtype (kleinCocycleFamily p q r)) ↔
+    groupCohomology.IsMulCoboundary₃
+        (kleinCocycleFamily p q r ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype)) ↔
       ∀ g : H, p * (toAdd g.val).1 + q * (toAdd g.val).2 +
         r * (toAdd g.val).1 * (toAdd g.val).2 = 0 := by
   constructor
@@ -216,30 +221,31 @@ theorem kleinCocycleFamily_isTrivialGaugeClass_comap_iff (p q r : ZMod 2)
       change ofAdd (2 • toAdd g.val) = ofAdd 0
       congr 1
       ext <;> simp [show (2 : ZMod 2) = 0 from rfl]
-    have hi := cyclicInvariant_eq_one_of_isTrivialGaugeClass h hg2
-    have hd : kleinCocycleFamily p q r g g g = 1 := by
-      simpa [cyclicInvariant, Finset.prod_range_succ, comap, kleinCocycleFamily] using hi
+    have hi := cyclicInvariant_eq_one_of_isMulCoboundary₃ h hg2
+    have hd : kleinCocycleFamily p q r (g, g, g) = 1 := by
+      simpa [cyclicInvariant, Finset.prod_range_succ, kleinCocycleFamily] using hi
     exact (kleinCocycleFamily_restriction_iff p q r _ _).mp
       ((kleinCocycleFamily_restriction_eq_one_iff p q r _ _).mpr hd)
   · intro h
-    have he : comap H.subtype (kleinCocycleFamily p q r) = 1 := by
-      funext a b c
+    have he : kleinCocycleFamily p q r ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype) = 1 := by
+      funext ⟨a, b, c⟩
       have hz := klein_exponent_eq_zero_of_diagonal p q r (toAdd a.val) (toAdd b.val) (toAdd c.val)
         (h a) (h b) (h c) (h (a * b)) (h (a * c)) (h (b * c))
-      simp only [comap, kleinCocycleFamily, Subgroup.subtype_apply, hz,
-        ZMod.val_zero, pow_zero, Pi.one_apply]
+      simp only [Function.comp_apply, Prod.map_apply, kleinCocycleFamily, Subgroup.subtype_apply,
+        hz, ZMod.val_zero, pow_zero, Pi.one_apply]
     rw [he]
-    exact CohomologousTo.refl _
+    simpa only [div_self'] using isMulCoboundary₃_div_self (1 : H × H × H → ℂˣ)
 
 /-- The three membership tests determining all eight subgroup-table rows in
 arXiv:2203.12563, lines 1856–1872. A generator with negative diagonal sign
 cannot belong to the subgroup, and these are the only restrictions. -/
-theorem kleinCocycleFamily_isTrivialGaugeClass_comap_iff_generators (p q r : ZMod 2)
+theorem kleinCocycleFamily_isMulCoboundary₃_comap_iff_generators (p q r : ZMod 2)
     (H : Subgroup (Multiplicative (ZMod 2 × ZMod 2))) :
-    IsTrivialGaugeClass (comap H.subtype (kleinCocycleFamily p q r)) ↔
+    groupCohomology.IsMulCoboundary₃
+        (kleinCocycleFamily p q r ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype)) ↔
       (ofAdd (1, 0) ∈ H → p = 0) ∧ (ofAdd (0, 1) ∈ H → q = 0) ∧
         (ofAdd (1, 1) ∈ H → p + q + r = 0) := by
-  rw [kleinCocycleFamily_isTrivialGaugeClass_comap_iff]
+  rw [kleinCocycleFamily_isMulCoboundary₃_comap_iff]
   constructor
   · intro h
     refine ⟨fun ha ↦ ?_, fun hb ↦ ?_, fun hc ↦ ?_⟩
@@ -254,40 +260,46 @@ theorem kleinCocycleFamily_isTrivialGaugeClass_comap_iff_generators (p q r : ZMo
 
 /-- For the last row of arXiv:2203.12563, lines 1870–1888, the restricted
 cohomology class is trivial exactly on the trivial subgroup. -/
-theorem kleinCocycleFamily_one_isTrivialGaugeClass_comap_iff
+theorem kleinCocycleFamily_one_isMulCoboundary₃_comap_iff
     (H : Subgroup (Multiplicative (ZMod 2 × ZMod 2))) :
-    IsTrivialGaugeClass (comap H.subtype (kleinCocycleFamily 1 1 1)) ↔ H = ⊥ := by
+    groupCohomology.IsMulCoboundary₃
+        (kleinCocycleFamily 1 1 1 ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype)) ↔
+      H = ⊥ := by
   constructor
   · intro h
     apply le_antisymm ?_ bot_le
     intro g hg
     change g = 1
-    have hsign := (kleinCocycleFamily_isTrivialGaugeClass_comap_iff 1 1 1 H).mp h ⟨g, hg⟩
+    have hsign := (kleinCocycleFamily_isMulCoboundary₃_comap_iff 1 1 1 H).mp h ⟨g, hg⟩
     have hz := (kleinCocycleFamily_one_restriction_iff (toAdd g).1 (toAdd g).2).mp
       ((kleinCocycleFamily_restriction_iff 1 1 1 (toAdd g).1 (toAdd g).2).mpr hsign)
     exact congrArg ofAdd (Prod.ext hz.1 hz.2)
   · intro h
-    have he : comap H.subtype (kleinCocycleFamily 1 1 1) = 1 := by
-      funext a b c
+    have he :
+        kleinCocycleFamily 1 1 1 ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype) = 1 := by
+      funext ⟨a, b, c⟩
       exact (kleinCocycleFamily_one_subgroup_iff H).mpr h a b c
     rw [he]
-    exact CohomologousTo.refl _
+    simpa only [div_self'] using isMulCoboundary₃_div_self (1 : H × H × H → ℂˣ)
 
-end ScalarThreeCochain
+end ScalarCohomology
 
-namespace LSymbol
+namespace PermutationCochains
 
-open ScalarThreeCochain
+open ScalarCohomology
 
-/-- Every point stabilizer is trivial for compatible L-symbols in the last row of
-arXiv:2203.12563, lines 1870–1888. -/
+/-- Every point stabilizer is trivial for compatible permutation two-cochains in the last row
+of arXiv:2203.12563, lines 1870–1888. -/
 theorem stabilizer_eq_bot_of_kleinCocycleFamily_one
     {X : Type*} [MulAction (Multiplicative (ZMod 2 × ZMod 2)) X]
-    {L : LSymbol (Multiplicative (ZMod 2 × ZMod 2)) X}
-    (hL : IsCompatible L (kleinCocycleFamily 1 1 1)) (x : X) :
+    {F : Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) →
+      representation (Multiplicative (ZMod 2 × ZMod 2)) X ℂˣ}
+    (hF : groupCohomology.d₂₃ (representation (Multiplicative (ZMod 2 × ZMod 2)) X ℂˣ) F =
+      constCochain (G := Multiplicative (ZMod 2 × ZMod 2)) (X := X) (kleinCocycleFamily 1 1 1))
+    (x : X) :
     MulAction.stabilizer (Multiplicative (ZMod 2 × ZMod 2)) x = ⊥ := by
-  exact (kleinCocycleFamily_one_isTrivialGaugeClass_comap_iff _).mp
-    (isTrivialGaugeClass_comap_of_isCompatible hL x
+  exact (kleinCocycleFamily_one_isMulCoboundary₃_comap_iff _).mp
+    (isMulCoboundary₃_comap_of_d₂₃_eq_const hF x
       (MulAction.stabilizer (Multiplicative (ZMod 2 × ZMod 2)) x).subtype
       (fun g ↦ g.property))
 
@@ -295,106 +307,130 @@ theorem stabilizer_eq_bot_of_kleinCocycleFamily_one
 arXiv:2203.12563, line 1888. This does not assert uniqueness of the phase. -/
 theorem card_orbit_of_kleinCocycleFamily_one
     {X : Type*} [MulAction (Multiplicative (ZMod 2 × ZMod 2)) X]
-    {L : LSymbol (Multiplicative (ZMod 2 × ZMod 2)) X}
-    (hL : IsCompatible L (kleinCocycleFamily 1 1 1)) (x : X) :
+    {F : Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) →
+      representation (Multiplicative (ZMod 2 × ZMod 2)) X ℂˣ}
+    (hF : groupCohomology.d₂₃ (representation (Multiplicative (ZMod 2 × ZMod 2)) X ℂˣ) F =
+      constCochain (G := Multiplicative (ZMod 2 × ZMod 2)) (X := X) (kleinCocycleFamily 1 1 1))
+    (x : X) :
     Nat.card (MulAction.orbit (Multiplicative (ZMod 2 × ZMod 2)) x) = 4 := by
   have hc := Nat.card_congr
     (MulAction.orbitProdStabilizerEquivGroup (Multiplicative (ZMod 2 × ZMod 2)) x)
-  rw [Nat.card_prod, stabilizer_eq_bot_of_kleinCocycleFamily_one hL x] at hc
+  rw [Nat.card_prod, stabilizer_eq_bot_of_kleinCocycleFamily_one hF x] at hc
   simpa [Nat.card_eq_fintype_card] using hc
 
-/-- A transitive action with L-symbols compatible with the last-row cocycle has
+/-- A transitive action with permutation two-cochains compatible with the last-row cocycle has
 exactly four points, as in arXiv:2203.12563, line 1888. -/
 theorem card_of_kleinCocycleFamily_one
     {X : Type*} [MulAction (Multiplicative (ZMod 2 × ZMod 2)) X]
     [MulAction.IsPretransitive (Multiplicative (ZMod 2 × ZMod 2)) X]
-    {L : LSymbol (Multiplicative (ZMod 2 × ZMod 2)) X}
-    (hL : IsCompatible L (kleinCocycleFamily 1 1 1)) (x : X) : Nat.card X = 4 := by
-  have hc := card_orbit_of_kleinCocycleFamily_one hL x
+    {F : Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) →
+      representation (Multiplicative (ZMod 2 × ZMod 2)) X ℂˣ}
+    (hF : groupCohomology.d₂₃ (representation (Multiplicative (ZMod 2 × ZMod 2)) X ℂˣ) F =
+      constCochain (G := Multiplicative (ZMod 2 × ZMod 2)) (X := X) (kleinCocycleFamily 1 1 1))
+    (x : X) : Nat.card X = 4 := by
+  have hc := card_orbit_of_kleinCocycleFamily_one hF x
   rw [MulAction.orbit_eq_univ] at hc
   simpa using hc
 
-end LSymbol
-
-namespace LSymbol
-
-section LSymbolFreeAction
+section FreeAction
 
 variable {G : Type} {X : Type*} [Group G] [MulAction G X]
 
-/-- On a free transitive action, the action gauge relates any two L-symbols
-compatible with the same three-cochain. This is the trivial-stabilizer case
-of arXiv:2203.12563, Section 4.1, lines 740–761. -/
-theorem actionGaugeEquiv_of_bijective_smul
-    {L₁ L₂ : LSymbol G X} {ω : ScalarThreeCochain G}
-    (h₁ : IsCompatible L₁ ω) (h₂ : IsCompatible L₂ ω)
+/-- On a free transitive action, any two permutation two-cochains with the same constant
+differential differ by a coboundary. This is the trivial-stabilizer case of
+arXiv:2203.12563, Section 4.1, lines 740–761. -/
+theorem sub_mem_coboundaries₂_of_bijective_smul
+    {F₁ F₂ : G × G → representation G X ℂˣ} {ω : G × G × G → ℂˣ}
+    (h₁ : groupCohomology.d₂₃ (representation G X ℂˣ) F₁ = constCochain (G := G) (X := X) ω)
+    (h₂ : groupCohomology.d₂₃ (representation G X ℂˣ) F₂ = constCochain (G := G) (X := X) ω)
     (x₀ : X) (hx : Function.Bijective (fun g : G ↦ g • x₀)) :
-    ActionGaugeEquiv L₁ L₂ := by
+    F₁ - F₂ ∈ groupCohomology.coboundaries₂ (representation G X ℂˣ) := by
   classical
   let e : G ≃ X := Equiv.ofBijective _ hx
-  refine ⟨fun g x ↦ L₂ x₀ g (e.symm x) / L₁ x₀ g (e.symm x), ?_⟩
+  refine ⟨oneCochainEquiv (fun g x ↦
+      twoCochainEquiv.symm F₁ x₀ g (e.symm x) / twoCochainEquiv.symm F₂ x₀ g (e.symm x)), ?_⟩
+  apply twoCochainEquiv.symm.injective
   funext x g h
   obtain ⟨k, rfl⟩ := hx.surjective x
   have he (k : G) : e.symm (k • x₀) = k := e.symm_apply_apply k
-  simp only [gauge, ← mul_smul, he, mul_one]
-  have hv (L : LSymbol G X) (hL : IsCompatible L ω) :
-      L (k • x₀) g h = (L x₀ g (h * k) * L x₀ h k) /
-        (ω g h k * L x₀ (g * h) k) := by
+  rw [twoCochainEquiv_symm_d₁₂, twoCochainEquiv_symm_sub]
+  simp only [Equiv.symm_apply_apply, ← mul_smul, he]
+  have hv (F : G × G → representation G X ℂˣ)
+      (hF : groupCohomology.d₂₃ (representation G X ℂˣ) F = constCochain (G := G) (X := X) ω) :
+      twoCochainEquiv.symm F (k • x₀) g h =
+        (twoCochainEquiv.symm F x₀ g (h * k) * twoCochainEquiv.symm F x₀ h k) /
+          (ω (g, h, k) * twoCochainEquiv.symm F x₀ (g * h) k) := by
     apply (eq_div_iff_mul_eq').2
     calc
-      _ = ω g h k * L (k • x₀) g h * L x₀ (g * h) k := by ac_rfl
-      _ = _ := (hL x₀ g h k).symm
-  rw [hv L₁ h₁, hv L₂ h₂]
+      _ = ω (g, h, k) * twoCochainEquiv.symm F (k • x₀) g h *
+            twoCochainEquiv.symm F x₀ (g * h) k := by ac_rfl
+      _ = _ := ((d₂₃_eq_constCochain_iff F ω).1 hF x₀ g h k).symm
+  rw [hv F₁ h₁, hv F₂ h₂]
   apply Units.ext
   push_cast
   field_simp
 
-/-- The regular action admits the cocycle solution from arXiv:2203.12563,
-Section 6, line 1888. The inverse reflects the compatibility convention
-`eq:omega_and_Ls` of arXiv:2502.20257. -/
-theorem isCompatible_regular {ω : ScalarThreeCochain G} (hω : ω.IsCocycle) :
-    IsCompatible (fun x g h : G ↦ (ω g h x)⁻¹) ω := by
+/-- The regular action admits the cocycle solution from arXiv:2203.12563, Section 6, line 1888.
+The inverse reflects the compatibility convention `eq:omega_and_Ls` of arXiv:2502.20257. -/
+theorem d₂₃_regular_eq_const {ω : G × G × G → ℂˣ} (hω : groupCohomology.IsMulCocycle₃ ω) :
+    groupCohomology.d₂₃ (representation G G ℂˣ)
+        (twoCochainEquiv (fun x g h : G ↦ (ω (g, h, x))⁻¹)) =
+      constCochain (G := G) (X := G) ω := by
+  rw [d₂₃_eq_constCochain_iff]
   intro x g h k
-  have he := hω g h k x
+  simp only [Equiv.symm_apply_apply]
+  have he := (isMulCocycle₃_iff ω).1 hω g h k x
   apply Units.ext
   have he' := congrArg Units.val he
   push_cast at he' ⊢
   field_simp
   simpa only [smul_eq_mul, mul_comm, mul_left_comm, mul_assoc] using he'
 
-end LSymbolFreeAction
+end FreeAction
 
 section KleinCocyclePhase
 
-open ScalarThreeCochain Multiplicative
+open Multiplicative
 
-/-- The last-row solution of arXiv:2203.12563, line 1888, is unique up to
-relabeling the blocks and action-tensor gauge. No tensor realization is assumed
-or constructed in this scalar classification. -/
-theorem exists_regular_actionGaugeEquiv_of_kleinCocycleFamily_one
+/-- The last-row solution of arXiv:2203.12563, line 1888, is unique up to relabeling the
+blocks and an action-tensor coboundary. No tensor realization is assumed or constructed in this
+scalar classification. -/
+theorem exists_regular_sub_mem_coboundaries₂_of_kleinCocycleFamily_one
     {X : Type*} [MulAction (Multiplicative (ZMod 2 × ZMod 2)) X]
     [MulAction.IsPretransitive (Multiplicative (ZMod 2 × ZMod 2)) X]
-    {L : LSymbol (Multiplicative (ZMod 2 × ZMod 2)) X}
-    (hL : IsCompatible L (kleinCocycleFamily 1 1 1)) (x₀ : X) :
+    {F : Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) →
+      representation (Multiplicative (ZMod 2 × ZMod 2)) X ℂˣ}
+    (hF : groupCohomology.d₂₃ (representation (Multiplicative (ZMod 2 × ZMod 2)) X ℂˣ) F =
+      constCochain (G := Multiplicative (ZMod 2 × ZMod 2)) (X := X) (kleinCocycleFamily 1 1 1))
+    (x₀ : X) :
     ∃ e : Multiplicative (ZMod 2 × ZMod 2) ≃ X,
       (∀ g k, e (g * k) = g • e k) ∧
-      ActionGaugeEquiv (fun x g h ↦ L (e x) g h)
-        (fun x g h ↦ kleinCocycleFamily 1 1 1 g h x) := by
+      twoCochainEquiv (fun x g h ↦ twoCochainEquiv.symm F (e x) g h) -
+          twoCochainEquiv (fun x g h ↦ kleinCocycleFamily 1 1 1 (g, h, x)) ∈
+        groupCohomology.coboundaries₂
+          (representation (Multiplicative (ZMod 2 × ZMod 2))
+            (Multiplicative (ZMod 2 × ZMod 2)) ℂˣ) := by
   let : IsCancelSMul (Multiplicative (ZMod 2 × ZMod 2)) X :=
     isCancelSMul_iff_stabilizer_eq_bot.mpr
-      (stabilizer_eq_bot_of_kleinCocycleFamily_one hL)
+      (stabilizer_eq_bot_of_kleinCocycleFamily_one hF)
   let e : Multiplicative (ZMod 2 × ZMod 2) ≃ X :=
     Equiv.ofBijective (fun g ↦ g • x₀)
       ⟨fun g h he ↦ IsCancelSMul.right_cancel g h x₀ he,
         MulAction.surjective_smul _ x₀⟩
   have he (g k) : e (g * k) = g • e k := mul_smul g k x₀
   refine ⟨e, he, ?_⟩
-  refine actionGaugeEquiv_of_bijective_smul
-    (ω := kleinCocycleFamily 1 1 1) ?_ ?_ 1 ?_
-  · intro x g h k
-    simpa only [smul_eq_mul, he] using hL (e x) g h k
-  · simpa only [kleinCocycleFamily, ← inv_pow, inv_neg, inv_one] using
-      isCompatible_regular (kleinCocycleFamily_isCocycle 1 1 1)
+  refine sub_mem_coboundaries₂_of_bijective_smul (ω := kleinCocycleFamily 1 1 1) ?_ ?_ 1 ?_
+  · rw [d₂₃_eq_constCochain_iff]
+    intro x g h k
+    simp only [Equiv.symm_apply_apply, smul_eq_mul, he]
+    exact (d₂₃_eq_constCochain_iff F (kleinCocycleFamily 1 1 1)).1 hF (e x) g h k
+  · have hreg := d₂₃_regular_eq_const (kleinCocycleFamily_isMulCocycle₃ 1 1 1)
+    have hinv : (fun x g h : Multiplicative (ZMod 2 × ZMod 2) ↦
+        (kleinCocycleFamily 1 1 1 (g, h, x))⁻¹) =
+        (fun x g h ↦ kleinCocycleFamily 1 1 1 (g, h, x)) := by
+      funext x g h
+      simp [kleinCocycleFamily, ← inv_pow]
+    simpa only [hinv] using hreg
   · constructor
     · intro a b h
       simpa only [smul_eq_mul, mul_one] using h
@@ -403,24 +439,26 @@ theorem exists_regular_actionGaugeEquiv_of_kleinCocycleFamily_one
 
 /-- For `g = ofAdd (u, v)`, the diagonal L-symbol relation
 `Lˣ_{g,g} = (-1) ^ (p u + q v + r u v) L^{g • x}_{g,g}` for every row of the Klein-four table
-in arXiv:2203.12563, lines 1856–1886. The type-II row at `(1,1)` gives the
-opposite signs on the two blocks it exchanges (`ab` in arXiv:2203.12563,
-line 1886). -/
+in arXiv:2203.12563, lines 1856–1886. The type-II row at `(1,1)` gives the opposite signs on
+the two blocks it exchanges (`ab` in arXiv:2203.12563, line 1886). -/
 theorem apply_self_of_kleinCocycleFamily {X : Type*}
     [MulAction (Multiplicative (ZMod 2 × ZMod 2)) X]
-    {L : LSymbol (Multiplicative (ZMod 2 × ZMod 2)) X}
-    {p q r : ZMod 2} (hL : IsCompatible L (kleinCocycleFamily p q r))
-    (hn : IsNormalized L) (x : X) (u v : ZMod 2) :
-    L x (ofAdd (u, v)) (ofAdd (u, v)) =
+    {F : Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) →
+      representation (Multiplicative (ZMod 2 × ZMod 2)) X ℂˣ}
+    {p q r : ZMod 2}
+    (hF : groupCohomology.d₂₃ (representation (Multiplicative (ZMod 2 × ZMod 2)) X ℂˣ) F =
+      constCochain (G := Multiplicative (ZMod 2 × ZMod 2)) (X := X) (kleinCocycleFamily p q r))
+    (hn : IsNormalized₂ F) (x : X) (u v : ZMod 2) :
+    twoCochainEquiv.symm F x (ofAdd (u, v)) (ofAdd (u, v)) =
       (-1) ^ (p * u + q * v + r * u * v).val *
-        L (ofAdd (u, v) • x) (ofAdd (u, v)) (ofAdd (u, v)) := by
+        twoCochainEquiv.symm F (ofAdd (u, v) • x) (ofAdd (u, v)) (ofAdd (u, v)) := by
   have hg : ofAdd (u, v) * ofAdd (u, v) = (1 : Multiplicative (ZMod 2 × ZMod 2)) := by
     change ofAdd (u + u, v + v) = ofAdd (0, 0)
     simp [← two_mul, show (2 : ZMod 2) = 0 from rfl]
   have hsquare (z : ZMod 2) : z * z = z := by revert z; decide
   simpa only [kleinCocycleFamily, toAdd_ofAdd, mul_assoc, hsquare] using
-    hL.apply_involution hn x hg
+    apply_involution_of_d₂₃_eq_const hF hn x hg
 
 end KleinCocyclePhase
 
-end LSymbol
+end PermutationCochains

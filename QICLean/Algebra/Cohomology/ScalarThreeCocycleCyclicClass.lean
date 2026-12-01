@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleGroupCohomology
 
 /-!
 # The classes of the cyclic three-cocycles in `H³(ℤ_n, ℂˣ)`
@@ -19,40 +18,33 @@ cocycle classes, `j = 0` being the trivial one.
 the class of `ω_j` vanishes exactly when `n ∣ j`, and the classes of `ω_j` and `ω_{j'}` agree
 exactly when `j ≡ j' mod n`. The group `H³(ℤ_n, ℂˣ)` has `n` elements, by Mathlib's periodic
 computation of the cohomology of a finite cyclic group, so the `n` classes of
-`ω_0, …, ω_{n−1}` exhaust it: every scalar three-cocycle of `ℤ_n` is cohomologous to some
-`ω_j`. Consequently the domain-wall phase at the generator determines the class of a
+`ω_0, …, ω_{n−1}` exhaust it: every scalar three-cocycle of `ℤ_n` has the same `H³` class as
+some `ω_j`. Consequently the domain-wall phase at the generator determines the class of a
 three-cocycle of `ℤ_n`.
 
 ## Main results
 
-* `ScalarThreeCochain.isTrivialGaugeClass_cyclicCocycle_iff`,
-  `ScalarThreeCochain.anomalyClass_cyclicCocycle_eq_zero_iff`: `ω_j` is trivial
-  exactly when `n ∣ j`.
-* `ScalarThreeCochain.anomalyClass_cyclicCocycle_eq_iff`: the classes of `ω_j`
-  and `ω_{j'}` agree exactly when `j ≡ j' mod n`.
-* `ScalarThreeCochain.nat_card_groupCohomology_three_cyclic`: `H³(ℤ_n, ℂˣ)` has
-  `n` elements.
-* `ScalarThreeCochain.exists_cohomologousTo_cyclicCocycle`: every three-cocycle
-  of `ℤ_n` is cohomologous to some `ω_j` with `j < n`.
-* `ScalarThreeCochain.cohomologousTo_iff_domainWallPhase_eq`: two three-cocycles
-  of `ℤ_n` are cohomologous exactly when their domain-wall phases at the generator agree.
+* `ScalarCohomology.H3π_cyclicCocycle_eq_zero_iff`: the class of `ω_j` vanishes exactly
+  when `n ∣ j`.
+* `ScalarCohomology.H3π_cyclicCocycle_eq_iff`: the classes of `ω_j` and `ω_{j'}` agree
+  exactly when `j ≡ j' mod n`.
+* `ScalarCohomology.nat_card_groupCohomology_three_cyclic`: `H³(ℤ_n, ℂˣ)` has `n` elements.
+* `ScalarCohomology.exists_H3π_cyclicCocycle_eq`: every class of `H³(ℤ_n, ℂˣ)` is the class
+  of some `ω_j` with `j < n`.
+* `ScalarCohomology.H3π_eq_of_cyclicInvariant_eq`,
+  `ScalarCohomology.H3π_eq_iff_domainWallPhase_eq`: the cyclic invariant and domain-wall phase
+  at the generator determine the class in `H³(ℤ_n, ℂˣ)`.
 
 ## References
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
-
-Moved from TNLean, `TNLean/Algebra/ScalarThreeCocycleCyclicClass.lean` at commit
-`49b78ed821` (Apache-2.0).
-Changes: the `TNLean` namespace prefix is dropped; docstrings rewritten.
 -/
 
 noncomputable section
 
 open CategoryTheory groupCohomology
 
-namespace ScalarThreeCochain
-
-open ScalarCohomology
+namespace ScalarCohomology
 
 variable {n : ℕ} [NeZero n]
 
@@ -60,64 +52,57 @@ variable {n : ℕ} [NeZero n]
 theorem isPrimitiveRoot_rootOfUnity : IsPrimitiveRoot (rootOfUnity n) n :=
   Complex.isPrimitiveRoot_exp n (NeZero.ne n)
 
-/-- The cocycle `ω_j` of `ℤ_n` as an element of the subtype of three-cocycles. -/
-abbrev cyclicCocycleSubtype (n j : ℕ) [NeZero n] :
-    {ω : ScalarThreeCochain (Multiplicative (ZMod n)) // IsCocycle ω} :=
-  ⟨cyclicCocycle n j, cyclicCocycle_isCocycle n j⟩
-
 /-- `ω_j` depends on `j` only modulo `n`. -/
 theorem cyclicCocycle_eq_of_modEq {j j' : ℕ} (h : j ≡ j' [MOD n]) :
     cyclicCocycle n j = cyclicCocycle n j' := by
-  funext a b c
+  funext ⟨a, b, c⟩
   apply Units.ext
   rw [cyclicCocycle_val, cyclicCocycle_val, pow_eq_pow_mod _ (rootOfUnity_pow n),
     pow_eq_pow_mod (j' * _ * _) (rootOfUnity_pow n)]
   exact congrArg _ ((h.mul_right _).mul_right _)
 
 /-- `ω_0` is the constant cochain one. -/
-theorem cyclicCocycle_zero : cyclicCocycle n 0 = fun _ _ _ ↦ 1 := by
-  funext a b c
+theorem cyclicCocycle_zero : cyclicCocycle n 0 = 1 := by
+  funext ⟨a, b, c⟩
   apply Units.ext
-  rw [cyclicCocycle_val, zero_mul, zero_mul, pow_zero, Units.val_one]
+  rw [cyclicCocycle_val, zero_mul, zero_mul, pow_zero, Pi.one_apply, Units.val_one]
 
-/-- Source: arXiv:2405.00439, line 2040: `ω_j` has trivial
-class exactly when `n ∣ j`; `j = 0` is the trivial cocycle. -/
-theorem isTrivialGaugeClass_cyclicCocycle_iff (hn : 1 < n) (j : ℕ) :
-    IsTrivialGaugeClass (cyclicCocycle n j) ↔ n ∣ j := by
+/-- Source: arXiv:2405.00439, line 2040: the class of `ω_j` in `H³(ℤ_n, ℂˣ)` vanishes
+exactly when `n ∣ j`; `j = 0` is the trivial cocycle. -/
+theorem H3π_cyclicCocycle_eq_zero_iff (hn : 1 < n) (j : ℕ) :
+    H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)
+        (cocyclesOfIsMulCocycle₃ (cyclicCocycle_isMulCocycle₃ n j)) = 0 ↔ n ∣ j := by
   constructor
   · intro h
     by_contra hj
-    refine not_isTrivialGaugeClass_of_cyclicInvariant_ne_one (g := Multiplicative.ofAdd 1)
-      (n := n) (by rw [← ofAdd_nsmul, nsmul_eq_mul, mul_one, ZMod.natCast_self, ofAdd_zero])
-      ?_ h
+    refine H3π_ne_zero_of_cyclicInvariant_ne_one (cyclicCocycle_isMulCocycle₃ n j)
+      (g := Multiplicative.ofAdd 1) (n := n)
+      (by rw [← ofAdd_nsmul, nsmul_eq_mul, mul_one, ZMod.natCast_self, ofAdd_zero]) ?_ h
     intro h1
     have h1 := congrArg Units.val h1
     rw [cyclicInvariant_cyclicCocycle_one hn, Units.val_one,
       isPrimitiveRoot_rootOfUnity.pow_eq_one_iff_dvd] at h1
     exact hj h1
   · intro h
-    rw [IsTrivialGaugeClass, cyclicCocycle_eq_of_modEq (j' := 0) (Nat.modEq_zero_iff_dvd.2 h),
-      cyclicCocycle_zero]
-    exact CohomologousTo.refl _
+    rw [H3π_eq_zero_iff_isMulCoboundary₃,
+      cyclicCocycle_eq_of_modEq (j' := 0) (Nat.modEq_zero_iff_dvd.2 h), cyclicCocycle_zero]
+    simpa only [div_self'] using
+      isMulCoboundary₃_div_self (1 : Multiplicative (ZMod n) × Multiplicative (ZMod n) ×
+        Multiplicative (ZMod n) → ℂˣ)
 
-/-- Source: arXiv:2405.00439, line 2040: the class of `ω_j`
-in `H³(ℤ_n, ℂˣ)` vanishes exactly when `n ∣ j`. -/
-theorem anomalyClass_cyclicCocycle_eq_zero_iff (hn : 1 < n) (j : ℕ) :
-    anomalyClass (cyclicCocycleSubtype n j) = 0 ↔ n ∣ j := by
-  rw [← isTrivialGaugeClass_iff_anomalyClass_eq_zero, isTrivialGaugeClass_cyclicCocycle_iff hn]
-
-/-- Source: arXiv:2405.00439, line 2040: the classes of `ω_j`
-and `ω_{j'}` in `H³(ℤ_n, ℂˣ)` agree exactly when `j ≡ j' mod n`. -/
-theorem anomalyClass_cyclicCocycle_eq_iff (hn : 1 < n) (j j' : ℕ) :
-    anomalyClass (cyclicCocycleSubtype n j) = anomalyClass (cyclicCocycleSubtype n j') ↔
+/-- Source: arXiv:2405.00439, line 2040: the classes of `ω_j` and `ω_{j'}` in
+`H³(ℤ_n, ℂˣ)` agree exactly when `j ≡ j' mod n`. -/
+theorem H3π_cyclicCocycle_eq_iff (hn : 1 < n) (j j' : ℕ) :
+    H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)
+        (cocyclesOfIsMulCocycle₃ (cyclicCocycle_isMulCocycle₃ n j)) =
+      H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)
+        (cocyclesOfIsMulCocycle₃ (cyclicCocycle_isMulCocycle₃ n j')) ↔
       j ≡ j' [MOD n] := by
-  rw [← cohomologousTo_iff_anomalyClass_eq]
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · by_contra hj
-    exact not_cohomologousTo_cyclicCocycle hn hj h
-  · change CohomologousTo (cyclicCocycle n j) (cyclicCocycle n j')
-    rw [cyclicCocycle_eq_of_modEq h]
-    exact CohomologousTo.refl _
+    exact H3π_cyclicCocycle_ne_of_not_modEq hn hj h
+  · rw [H3π_eq_iff_isMulCoboundary₃_div, cyclicCocycle_eq_of_modEq h]
+    exact isMulCoboundary₃_div_self _
 
 /-! ### The order of `H³(ℤ_n, ℂˣ)` -/
 
@@ -170,7 +155,7 @@ def normKerEquivRootsOfUnity :
 finite cyclic group identifies `H³(ℤ_n, ℂˣ)` with the kernel of the norm modulo the image of
 `ρ(1) − 1`, which for the trivial action is the group of `n`-th roots of unity. -/
 theorem nat_card_groupCohomology_three_cyclic :
-    Nat.card (groupCohomology (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ) 3) = n := by
+    Nat.card (H3 (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)) = n := by
   have h3 : Odd 3 := by decide
   have hπ : Epi (Rep.FiniteCyclicGroup.subCompNormHom
       (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)
@@ -197,25 +182,21 @@ theorem nat_card_groupCohomology_three_cyclic :
 
 /-- Source: arXiv:2405.00439, line 2040:
 **`H³(ℤ_n, ℂˣ) = {[ω_0], …, [ω_{n−1}]}`**; every class is the class of some `ω_j`, `j < n`. -/
-theorem exists_anomalyClass_cyclicCocycle_eq (hn : 1 < n)
-    (c : groupCohomology (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ) 3) :
-    ∃ j < n, anomalyClass (cyclicCocycleSubtype n j) = c := by
+theorem exists_H3π_cyclicCocycle_eq (hn : 1 < n)
+    (c : H3 (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)) :
+    ∃ j < n,
+      H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)
+        (cocyclesOfIsMulCocycle₃ (cyclicCocycle_isMulCocycle₃ n j)) = c := by
   have hcard := nat_card_groupCohomology_three_cyclic (n := n)
-  have : Finite (groupCohomology (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ) 3) :=
+  have : Finite (H3 (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; exact NeZero.ne n)
-  have hinj : Function.Injective fun j : Fin n ↦ anomalyClass (cyclicCocycleSubtype n j) :=
-    fun j j' h ↦ Fin.ext (((anomalyClass_cyclicCocycle_eq_iff hn j j').1 h).eq_of_lt_of_lt j.2 j'.2)
+  have hinj : Function.Injective fun j : Fin n ↦
+      H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)
+        (cocyclesOfIsMulCocycle₃ (cyclicCocycle_isMulCocycle₃ n j)) :=
+    fun j j' h ↦ Fin.ext (((H3π_cyclicCocycle_eq_iff hn j j').1 h).eq_of_lt_of_lt j.2 j'.2)
   obtain ⟨j, hj⟩ := (hinj.bijective_of_nat_card_le (by rw [hcard, Nat.card_eq_fintype_card,
     Fintype.card_fin])).2 c
   exact ⟨j, j.2, hj⟩
-
-/-- Source: arXiv:2405.00439, line 2040: **every three-cocycle
-of `ℤ_n` is cohomologous to some `ω_j`**, `j < n`. -/
-theorem exists_cohomologousTo_cyclicCocycle (hn : 1 < n)
-    {ω : ScalarThreeCochain (Multiplicative (ZMod n))} (hω : IsCocycle ω) :
-    ∃ j < n, CohomologousTo ω (cyclicCocycle n j) := by
-  obtain ⟨j, hj, h⟩ := exists_anomalyClass_cyclicCocycle_eq hn (anomalyClass ⟨ω, hω⟩)
-  exact ⟨j, hj, (cohomologousTo_iff_anomalyClass_eq ⟨ω, hω⟩ (cyclicCocycleSubtype n j)).2 h.symm⟩
 
 omit [NeZero n] in
 /-- The generator `1` of `ℤ_n` satisfies `1^n = 1`. -/
@@ -223,22 +204,31 @@ theorem ofAdd_one_pow_self : Multiplicative.ofAdd (1 : ZMod n) ^ n = 1 := by
   rw [← ofAdd_nsmul, nsmul_eq_mul, mul_one, ZMod.natCast_self, ofAdd_zero]
 
 /-- Project result: **the cyclic invariant at the generator determines the class**: two
-three-cocycles of `ℤ_n` with the same invariant `∏_{k<n} ω(1, k, 1)` are cohomologous. -/
-theorem cohomologousTo_of_cyclicInvariant_eq (hn : 1 < n)
-    {ω η : ScalarThreeCochain (Multiplicative (ZMod n))} (hω : IsCocycle ω) (hη : IsCocycle η)
+three-cocycles of `ℤ_n` with the same invariant `∏_{k<n} ω(1, k, 1)` have the same `H³` class. -/
+theorem H3π_eq_of_cyclicInvariant_eq (hn : 1 < n)
+    {ω η : Multiplicative (ZMod n) × Multiplicative (ZMod n) × Multiplicative (ZMod n) → ℂˣ}
+    (hω : IsMulCocycle₃ ω) (hη : IsMulCocycle₃ η)
     (h : cyclicInvariant ω (Multiplicative.ofAdd 1) n =
       cyclicInvariant η (Multiplicative.ofAdd 1) n) :
-    CohomologousTo ω η := by
-  obtain ⟨j, -, hj⟩ := exists_cohomologousTo_cyclicCocycle hn hω
-  obtain ⟨j', -, hj'⟩ := exists_cohomologousTo_cyclicCocycle hn hη
+    H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)
+        (cocyclesOfIsMulCocycle₃ hω) =
+      H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)
+        (cocyclesOfIsMulCocycle₃ hη) := by
+  obtain ⟨j, -, hj⟩ :=
+    exists_H3π_cyclicCocycle_eq hn
+      (H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ) (cocyclesOfIsMulCocycle₃ hω))
+  obtain ⟨j', -, hj'⟩ :=
+    exists_H3π_cyclicCocycle_eq hn
+      (H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ) (cocyclesOfIsMulCocycle₃ hη))
   have h' := congrArg Units.val h
-  rw [hj.cyclicInvariant_eq ofAdd_one_pow_self, hj'.cyclicInvariant_eq ofAdd_one_pow_self,
+  rw [cyclicInvariant_eq_of_H3π_eq hω (cyclicCocycle_isMulCocycle₃ n j) hj.symm ofAdd_one_pow_self,
+    cyclicInvariant_eq_of_H3π_eq hη (cyclicCocycle_isMulCocycle₃ n j') hj'.symm ofAdd_one_pow_self,
     cyclicInvariant_cyclicCocycle_one hn, cyclicInvariant_cyclicCocycle_one hn,
     pow_eq_pow_mod j (rootOfUnity_pow n), pow_eq_pow_mod j' (rootOfUnity_pow n)] at h'
   have hjj : j ≡ j' [MOD n] := isPrimitiveRoot_rootOfUnity.pow_inj (Nat.mod_lt _ (NeZero.pos n))
     (Nat.mod_lt _ (NeZero.pos n)) h'
-  rw [cyclicCocycle_eq_of_modEq hjj] at hj
-  exact hj.trans hj'.symm
+  rw [← hj, ← hj', H3π_cyclicCocycle_eq_iff hn]
+  exact hjj
 
 omit [NeZero n] in
 /-- The generator `1` of `ℤ_n` has order `n`. -/
@@ -248,23 +238,19 @@ theorem orderOf_ofAdd_one : orderOf (Multiplicative.ofAdd (1 : ZMod n)) = n := b
 /-- Project result: **the domain-wall phase at the generator determines the class**, a
 consequence of the classification of arXiv:2405.00439, line 2040,
 and of the gauge invariance of the phase of lines 2013–2021: two three-cocycles of `ℤ_n`
-are cohomologous exactly when `∏_{k=1}^{n} ω⁻¹(1, k, 1)` agree. -/
-theorem cohomologousTo_iff_domainWallPhase_eq (hn : 1 < n)
-    {ω η : ScalarThreeCochain (Multiplicative (ZMod n))} (hω : IsCocycle ω) (hη : IsCocycle η) :
-    CohomologousTo ω η ↔
+have the same class in `H³(ℤ_n, ℂˣ)` exactly when `∏_{k=1}^{n} ω⁻¹(1, k, 1)` agree. -/
+theorem H3π_eq_iff_domainWallPhase_eq (hn : 1 < n)
+    {ω η : Multiplicative (ZMod n) × Multiplicative (ZMod n) × Multiplicative (ZMod n) → ℂˣ}
+    (hω : IsMulCocycle₃ ω) (hη : IsMulCocycle₃ η) :
+    H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)
+        (cocyclesOfIsMulCocycle₃ hω) =
+      H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)
+        (cocyclesOfIsMulCocycle₃ hη) ↔
       domainWallPhase ω (Multiplicative.ofAdd 1) = domainWallPhase η (Multiplicative.ofAdd 1) := by
-  refine ⟨fun h ↦ h.domainWallPhase_eq _, fun h ↦ cohomologousTo_of_cyclicInvariant_eq hn hω hη ?_⟩
+  refine ⟨fun h ↦ domainWallPhase_eq_of_H3π_eq hω hη h _,
+    fun h ↦ H3π_eq_of_cyclicInvariant_eq hn hω hη ?_⟩
   rw [domainWallPhase_eq_inv_cyclicInvariant, domainWallPhase_eq_inv_cyclicInvariant,
     orderOf_ofAdd_one] at h
   exact inv_injective h
 
-/-- Project result: two three-cocycles of `ℤ_n` have the same class in `H³(ℤ_n, ℂˣ)` exactly
-when their domain-wall phases at the generator agree. -/
-theorem anomalyClass_eq_iff_domainWallPhase_eq (hn : 1 < n)
-    (ω η : {ω : ScalarThreeCochain (Multiplicative (ZMod n)) // IsCocycle ω}) :
-    anomalyClass ω = anomalyClass η ↔
-      domainWallPhase ω.1 (Multiplicative.ofAdd 1) =
-        domainWallPhase η.1 (Multiplicative.ofAdd 1) := by
-  rw [← cohomologousTo_iff_anomalyClass_eq, cohomologousTo_iff_domainWallPhase_eq hn ω.2 η.2]
-
-end ScalarThreeCochain
+end ScalarCohomology

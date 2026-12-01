@@ -8,107 +8,117 @@ import QICLean.Algebra.Cohomology.LSymbol
 import QICLean.Algebra.Cohomology.StabilizerTransition
 
 /-!
-# L-symbols induced from stabilizer cocycles
+# Permutation two-cochains induced from stabilizer cocycles
 
-This file formalizes the `ω = 1` scalar specialization of arXiv:2203.12563,
-Equation (20), using the corrected transition elements from
-`StabilizerTransition`. The relation to the representation-theoretic statement
-of arXiv:2502.20257, Lemma `lemma:h1h2` and Equations `eq:Lcocycle`, `eq:h1h2`
-(lines 7028–7042), is recorded only at the scalar level.
+This file formalizes the `ω = 1` scalar specialization of arXiv:2203.12563, Equation (20),
+directly on Mathlib's permutation-coefficient two-cochains
+`G × G → PermutationCochains.representation G X ℂˣ`, using the corrected transition elements
+from `StabilizerTransition`. The relation to the representation-theoretic statement of
+arXiv:2502.20257, Lemma `lemma:h1h2` and Equations `eq:Lcocycle`, `eq:h1h2` (lines 7028–7042),
+is recorded only at the scalar level.
 
-For normalized representatives `k_x` and a scalar cocycle `ψ` on
-`H = Stab_G(x₀)`, define
+For normalized representatives `k_x` and a scalar cocycle `ψ` on `H = Stab_G(x₀)`, define the
+permutation two-cochain with label coordinates
 
 `Lˣ_{g,h} = ψ(t_k(g,h • x), t_k(h,x))`.
 
-The transition-product identity reduces compatibility with the trivial scalar
-three-cochain exactly to the cocycle equation for `ψ`. At the basepoint, the
-restriction to `H × H` is `ψ`. A coboundary change of `ψ` is the gauge by the one-cochain
-`γ^x_g = φ(t_k(g,x))⁻¹`.
+The transition-product identity reduces `K.inducedLSymbol ψ ∈ groupCohomology.cocycles₂ _`
+exactly to `groupCohomology.IsMulCocycle₂ ψ`. At the basepoint, the restriction to `H × H` is
+`ψ`. A coboundary change of `ψ` becomes subtraction by `d₁₂ (K.inducedActionGauge φ)` where
+`φ(t_k(g,x))⁻¹` is the induced permutation one-cochain.
 
 No finiteness or normality assumption is used.
-
-Moved from TNLean, `TNLean/Algebra/StabilizerCocycleLSymbol.lean` at commit `49b78ed821`
-(Apache-2.0).
-Changes: the `TNLean` namespace prefix is dropped; docstrings rewritten.
 -/
 
-open ScalarCohomology
+open ScalarCohomology PermutationCochains
 
 variable {G : Type} {X : Type*} [Group G] [MulAction G X] {x₀ : X}
 
 namespace StabilizerRepresentatives
 
-/-- The L-symbol induced by a scalar cocycle on the stabilizer of the
-basepoint:
-`Lˣ_{g,h} = ψ(t_k(g,h • x), t_k(h,x))`. -/
+/-- The permutation two-cochain induced by a scalar two-cochain on the stabilizer of the
+basepoint, with label coordinates `Lˣ_{g,h} = ψ(t_k(g,h • x), t_k(h,x))`. -/
 def inducedLSymbol (K : StabilizerRepresentatives G X x₀)
-    (ψ : ScalarCocycle (MulAction.stabilizer G x₀)) : LSymbol G X :=
-  fun x g h ↦ ψ (K.transitionElement g (h • x), K.transitionElement h x)
+    (ψ : ScalarCocycle (MulAction.stabilizer G x₀)) : G × G → representation G X ℂˣ :=
+  twoCochainEquiv (fun x g h ↦ ψ (K.transitionElement g (h • x), K.transitionElement h x))
 
-/-- A stabilizer cocycle induces an L-symbol compatible with the trivial scalar
-three-cochain. This is the `ω = 1` scalar specialization of arXiv:2203.12563,
-Equation (20). -/
-theorem inducedLSymbol_isCompatible (K : StabilizerRepresentatives G X x₀)
+/-- Label-coordinate evaluation of `inducedLSymbol`. -/
+@[simp]
+theorem twoCochainEquiv_symm_inducedLSymbol (K : StabilizerRepresentatives G X x₀)
+    (ψ : ScalarCocycle (MulAction.stabilizer G x₀)) (x : X) (g h : G) :
+    twoCochainEquiv.symm (K.inducedLSymbol ψ) x g h =
+      ψ (K.transitionElement g (h • x), K.transitionElement h x) := by
+  rw [inducedLSymbol, Equiv.symm_apply_apply]
+
+/-- A stabilizer two-cocycle induces a permutation two-cocycle in Mathlib's
+`groupCohomology.cocycles₂ (representation G X ℂˣ)`. This is the `ω = 1` scalar specialization
+of arXiv:2203.12563, Equation (20). -/
+theorem inducedLSymbol_mem_cocycles₂ (K : StabilizerRepresentatives G X x₀)
     {ψ : ScalarCocycle (MulAction.stabilizer G x₀)} (hψ : groupCohomology.IsMulCocycle₂ ψ) :
-    LSymbol.IsCompatible (K.inducedLSymbol ψ) (fun _ _ _ ↦ 1) := by
+    K.inducedLSymbol ψ ∈ groupCohomology.cocycles₂ (representation G X ℂˣ) := by
+  rw [mem_cocycles₂_iff_label]
   intro x g h k
-  simp only [inducedLSymbol, one_mul]
+  simp only [twoCochainEquiv_symm_inducedLSymbol]
   rw [K.transitionElement_mul h k x, K.transitionElement_mul g h (k • x)]
   simpa only [smul_smul] using
     ((isMulCocycle₂_iff _).mp hψ (K.transitionElement g ((h * k) • x))
       (K.transitionElement h (k • x)) (K.transitionElement k x)).symm
 
-/-- Restricting the induced L-symbol to the basepoint and stabilizer arguments
+/-- Restricting the induced permutation two-cochain to the basepoint and stabilizer arguments
 recovers the original cocycle representative. -/
 theorem inducedLSymbol_base (K : StabilizerRepresentatives G X x₀)
     (ψ : ScalarCocycle (MulAction.stabilizer G x₀))
     (h₁ h₂ : MulAction.stabilizer G x₀) :
-    K.inducedLSymbol ψ x₀ (h₁ : G) (h₂ : G) = ψ (h₁, h₂) := by
-  simp only [inducedLSymbol]
+    twoCochainEquiv.symm (K.inducedLSymbol ψ) x₀ (h₁ : G) (h₂ : G) = ψ (h₁, h₂) := by
+  simp only [twoCochainEquiv_symm_inducedLSymbol]
   rw [show (h₂ : G) • x₀ = x₀ from MulAction.mem_stabilizer_iff.mp h₂.property]
   simp [K.transitionElement_stabilizer]
 
-/-- A scalar cochain on the stabilizer determines the gauge one-cochain
+/-- A scalar one-cochain on the stabilizer determines the permutation one-cochain
 `γ^x_g = φ(t_k(g,x))⁻¹`. -/
 def inducedActionGauge (K : StabilizerRepresentatives G X x₀)
-    (φ : MulAction.stabilizer G x₀ → Units ℂ) : ActionTensorGauge G X :=
-  fun g x ↦ (φ (K.transitionElement g x))⁻¹
+    (φ : MulAction.stabilizer G x₀ → ℂˣ) : G → representation G X ℂˣ :=
+  oneCochainEquiv (fun g x ↦ (φ (K.transitionElement g x))⁻¹)
 
-/-- The coboundary relation between stabilizer cocycles becomes exactly the
-gauge relation, with trivial two-cochain, between their induced L-symbols. -/
-theorem inducedLSymbol_eq_gauge (K : StabilizerRepresentatives G X x₀)
+/-- The coboundary relation between stabilizer cocycles becomes subtraction by `d₁₂` of the
+induced permutation one-cochain. -/
+theorem inducedLSymbol_eq_sub_d₁₂ (K : StabilizerRepresentatives G X x₀)
     {ψ₁ ψ₂ : ScalarCocycle (MulAction.stabilizer G x₀)}
-    (φ : MulAction.stabilizer G x₀ → Units ℂ)
+    (φ : MulAction.stabilizer G x₀ → ℂˣ)
     (hφ : ∀ a b, ψ₁ (a, b) = φ a * φ b * (φ (a * b))⁻¹ * ψ₂ (a, b)) :
     K.inducedLSymbol ψ₁ =
-      LSymbol.gauge (fun _ ↦ 1) (K.inducedActionGauge φ)
-        (K.inducedLSymbol ψ₂) := by
+      K.inducedLSymbol ψ₂ -
+        groupCohomology.d₁₂ (representation G X ℂˣ) (K.inducedActionGauge φ) := by
+  apply twoCochainEquiv.symm.injective
   funext x g h
-  simp only [inducedLSymbol, LSymbol.gauge, inducedActionGauge, mul_one]
+  rw [twoCochainEquiv_symm_sub, twoCochainEquiv_symm_d₁₂]
+  simp only [twoCochainEquiv_symm_inducedLSymbol, inducedActionGauge, Equiv.symm_apply_apply]
   rw [hφ, K.transitionElement_mul]
   simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
   ac_rfl
 
-/-- Two arbitrary stabilizer cochains differ by a coboundary exactly when their induced
-L-symbols differ by a gauge one-cochain with trivial two-cochain. -/
-theorem isMulCoboundary₂_div_iff_exists_actionGauge_inducedLSymbol_eq
+/-- Two arbitrary stabilizer two-cochains differ by a coboundary exactly when their induced
+permutation two-cochains differ by a coboundary in
+`groupCohomology.coboundaries₂ (representation G X ℂˣ)`. -/
+theorem isMulCoboundary₂_div_iff_inducedLSymbol_sub_mem_coboundaries₂
     (K : StabilizerRepresentatives G X x₀)
     (ψ₁ ψ₂ : ScalarCocycle (MulAction.stabilizer G x₀)) :
     groupCohomology.IsMulCoboundary₂ (ψ₁ / ψ₂) ↔
-      ∃ γ : ActionTensorGauge G X,
-        K.inducedLSymbol ψ₁ =
-          LSymbol.gauge (fun _ ↦ 1) γ (K.inducedLSymbol ψ₂) := by
+      K.inducedLSymbol ψ₁ - K.inducedLSymbol ψ₂ ∈
+        groupCohomology.coboundaries₂ (representation G X ℂˣ) := by
   rw [isMulCoboundary₂_div_iff]
   constructor
   · rintro ⟨φ, hφ⟩
-    exact ⟨K.inducedActionGauge φ, K.inducedLSymbol_eq_gauge φ hφ⟩
-  · rintro ⟨γ, hγ⟩
-    refine ⟨fun h ↦ (γ (h : G) x₀)⁻¹, fun a b ↦ ?_⟩
+    refine ⟨-(K.inducedActionGauge φ), ?_⟩
+    rw [map_neg, K.inducedLSymbol_eq_sub_d₁₂ φ hφ]
+    abel
+  · rintro ⟨c, hc⟩
+    refine ⟨fun h ↦ oneCochainEquiv.symm c (h : G) x₀, fun a b ↦ ?_⟩
     have hb : (b : G) • x₀ = x₀ := MulAction.mem_stabilizer_iff.mp b.property
-    have hγab := congrFun (congrFun (congrFun hγ x₀) (a : G)) (b : G)
-    simpa only [inducedLSymbol_base, LSymbol.gauge, Pi.one_apply, mul_one, hb,
-      Subgroup.coe_mul, div_eq_mul_inv, mul_inv_rev, inv_inv, mul_assoc, mul_comm,
-      mul_left_comm] using hγab
+    have hpt := congrFun (congrFun (congrFun (congrArg twoCochainEquiv.symm hc) x₀) (a : G)) (b : G)
+    rw [twoCochainEquiv_symm_d₁₂, twoCochainEquiv_symm_sub, K.inducedLSymbol_base,
+      K.inducedLSymbol_base, hb, ← Subgroup.coe_mul] at hpt
+    rw [eq_div_iff_mul_eq'] at hpt
+    rw [← hpt, div_eq_mul_inv]
 
 end StabilizerRepresentatives

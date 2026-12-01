@@ -7,35 +7,29 @@ import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import QICLean.Algebra.Cohomology.GeneralizedCocycleInversion
 
 /-!
-# Positive generalized cocycles
+# Positive permutation two-cocycles
 
-This file proves arXiv:2502.20257, `cor:positive_trivial`, lines 5950--5960.
-A positive complex unit means an element of the embedded subgroup
+This file proves arXiv:2502.20257, `cor:positive_trivial`, lines 5950--5960, directly on
+Mathlib's `groupCohomology.cocycles₂ (PermutationCochains.representation G X ℂˣ)` and
+`groupCohomology.d₁₂`. A positive complex unit means an element of the embedded subgroup
 `Units NNReal → Units ℂ`, rather than a complex number with positive real part.
 
-For a positive generalized cocycle `Ω`, finite-group power trivialization gives
-`Ω ^ |G| = dχ₀`. The determinant cochain `χ₀` can contain permutation signs, so
-we first take its pointwise norm and then its positive `|G|`-th root. If also
-`Ω * hat Ω = 1`, the source's refined witness is
+For a positive permutation two-cocycle `F`, finite-group power trivialization gives
+`|G| • F = d₁₂ c₀`. The determinant one-cochain `c₀` can contain permutation signs, so we
+first take its pointwise norm and then its positive `|G|`-th root. If also `F + hatTwo F = 0`,
+the source's refined witness is `positiveRpowOne (2 : ℝ)⁻¹ (c₀ - hatOne c₀)`.
 
-`χ = sqrt (χ₀ / hat χ₀)`.
+The label is retained throughout. No transitivity or finiteness assumption is imposed on the
+label type.
 
-The label is retained throughout. No transitivity or finiteness assumption
-is imposed on the label type.
-
-**Local fix (label index):** The source writes `χ_g` in the corollary, while
-its preceding determinant construction gives `χ_g^x`. The label is
-necessary in general. See
+**Local fix (label index):** The source writes `χ_g` in the corollary, while its preceding
+determinant construction gives `χ_g^x`. The label is necessary in general. See
 `docs/paper-gaps/fbc25_positive_generalized_cocycle_block_index.tex`.
 
-**Local fix (determinant sign):** The source invokes the positive-root
-bijection without addressing that the determinant primitive can carry the sign
-of the regular permutation. We first take the pointwise norm and then the
-positive root. See
+**Local fix (determinant sign):** The source invokes the positive-root bijection without
+addressing that the determinant primitive can carry the sign of the regular permutation. We
+first take the pointwise norm and then the positive root. See
 `docs/paper-gaps/fbc25_positive_generalized_cocycle_determinant_sign.tex`.
-
-Moved from TNLean, `TNLean/Algebra/PositiveGeneralizedCocycle.lean` at commit `49b78ed821`
-(Apache-2.0).
 -/
 
 variable {G : Type} {X : Type*} [Group G] [MulAction G X]
@@ -54,14 +48,14 @@ noncomputable def norm : Units ℂ →* Units NNReal :=
 noncomputable def rpow (r : ℝ) : Units NNReal →* Units NNReal :=
   Units.map (NNReal.rpowMonoidHom r)
 
-/-- The canonical positive real power of a complex unit: take its norm, apply
-`NNReal.rpow`, and embed the result back into the complex units. -/
+/-- The canonical positive real power of a complex unit: take its norm, apply `NNReal.rpow`,
+and embed the result back into the complex units. -/
 noncomputable def positiveRpow (r : ℝ) : Units ℂ →* Units ℂ :=
   embedding.comp ((rpow r).comp norm)
 
-/-- A complex unit is strictly positive when it belongs to the image of the
-unit group of the nonnegative reals. Since a unit of `ℝ≥0` is nonzero, this is
-exactly membership in the embedded subgroup `ℝ_{>0} ⊆ ℂˣ`. -/
+/-- A complex unit is strictly positive when it belongs to the image of the unit group of the
+nonnegative reals. Since a unit of `ℝ≥0` is nonzero, this is exactly membership in the embedded
+subgroup `ℝ_{>0} ⊆ ℂˣ`. -/
 def IsPositive (z : Units ℂ) : Prop :=
   z ∈ Set.range embedding
 
@@ -77,15 +71,13 @@ theorem norm_embedding (r : Units NNReal) : norm (embedding r) = r := by
 theorem isPositive_positiveRpow (r : ℝ) (z : Units ℂ) : IsPositive (positiveRpow r z) :=
   ⟨rpow r (norm z), rfl⟩
 
-/-- Positive real powers recover the usual `NNReal.rpow` on embedded positive
-units. -/
+/-- Positive real powers recover the usual `NNReal.rpow` on embedded positive units. -/
 @[simp]
 theorem positiveRpow_embedding (s : ℝ) (r : Units NNReal) :
     positiveRpow s (embedding r) = embedding (rpow s r) := by
   simp [positiveRpow]
 
-/-- The positive `n`-th root raised to the `n`-th power recovers a positive
-complex unit. -/
+/-- The positive `n`-th root raised to the `n`-th power recovers a positive complex unit. -/
 theorem positiveRpow_inv_natCast_pow {z : Units ℂ} (hz : IsPositive z)
     {n : ℕ} (hn : n ≠ 0) : positiveRpow (n : ℝ)⁻¹ z ^ n = z := by
   obtain ⟨r, rfl⟩ := hz
@@ -96,127 +88,128 @@ theorem positiveRpow_inv_natCast_pow {z : Units ℂ} (hz : IsPositive z)
 
 end PositiveUnits
 
-namespace ActionTensorGauge
+namespace PermutationCochains
 
-/-- A label-dependent scalar one-cochain is positive-valued when every value
-lies in the embedded subgroup `ℝ_{>0} ⊆ ℂˣ`. -/
-def IsPositiveValued (χ : ActionTensorGauge G X) : Prop :=
-  ∀ g x, PositiveUnits.IsPositive (χ g x)
+/-- A permutation one-cochain is positive-valued when every label coordinate lies in the
+embedded subgroup `ℝ_{>0} ⊆ ℂˣ`. -/
+def IsPositiveValuedOne (c : G → representation G X ℂˣ) : Prop :=
+  ∀ g x, PositiveUnits.IsPositive (oneCochainEquiv.symm c g x)
 
-/-- Apply the canonical positive real-power homomorphism pointwise to a
-label-dependent one-cochain. -/
-noncomputable def positiveRpow (r : ℝ) (χ : ActionTensorGauge G X) :
-    ActionTensorGauge G X :=
-  fun g x => PositiveUnits.positiveRpow r (χ g x)
+/-- Apply the canonical positive real-power homomorphism pointwise in label coordinates to a
+permutation one-cochain. -/
+noncomputable def positiveRpowOne (r : ℝ) (c : G → representation G X ℂˣ) :
+    G → representation G X ℂˣ :=
+  oneCochainEquiv (fun g x ↦ PositiveUnits.positiveRpow r (oneCochainEquiv.symm c g x))
 
-omit [Group G] [MulAction G X] in
-/-- Pointwise positive real powers are positive-valued. -/
-theorem isPositiveValued_positiveRpow (r : ℝ) (χ : ActionTensorGauge G X) :
-    IsPositiveValued (positiveRpow r χ) :=
-  fun g x => PositiveUnits.isPositive_positiveRpow r (χ g x)
+/-- Label-coordinate evaluation of `positiveRpowOne`. -/
+@[simp]
+theorem oneCochainEquiv_symm_positiveRpowOne (r : ℝ) (c : G → representation G X ℂˣ)
+    (g : G) (x : X) :
+    oneCochainEquiv.symm (positiveRpowOne r c) g x =
+      PositiveUnits.positiveRpow r (oneCochainEquiv.symm c g x) := by
+  rw [positiveRpowOne, Equiv.symm_apply_apply]
 
-/-- Generalized coboundaries preserve pointwise division. -/
-theorem coboundary_div (χ ψ : ActionTensorGauge G X) :
-    coboundary (χ / ψ) = coboundary χ / coboundary ψ := by
-  funext x g h
-  simp only [coboundary, Pi.div_apply, div_eq_mul_inv, mul_inv_rev, inv_inv]
-  simp [mul_comm, mul_left_comm, mul_assoc]
+/-- Pointwise positive real powers of permutation one-cochains are positive-valued. -/
+theorem isPositiveValuedOne_positiveRpowOne (r : ℝ) (c : G → representation G X ℂˣ) :
+    IsPositiveValuedOne (positiveRpowOne r c) := fun g x ↦ by
+  rw [oneCochainEquiv_symm_positiveRpowOne]
+  exact PositiveUnits.isPositive_positiveRpow r _
 
-/-- Pointwise positive real powers commute with the generalized coboundary. -/
-theorem coboundary_positiveRpow (r : ℝ) (χ : ActionTensorGauge G X) :
-    coboundary (positiveRpow r χ) =
-      fun x g h => PositiveUnits.positiveRpow r (coboundary χ x g h) := by
-  funext x g h
-  simp [coboundary, positiveRpow]
+/-- Pointwise positive real powers commute with Mathlib's differential `d₁₂` in label
+coordinates. -/
+theorem twoCochainEquiv_symm_d₁₂_positiveRpowOne (r : ℝ) (c : G → representation G X ℂˣ)
+    (x : X) (g h : G) :
+    twoCochainEquiv.symm (groupCohomology.d₁₂ (representation G X ℂˣ) (positiveRpowOne r c))
+        x g h =
+      PositiveUnits.positiveRpow r
+        (twoCochainEquiv.symm (groupCohomology.d₁₂ (representation G X ℂˣ) c) x g h) := by
+  rw [twoCochainEquiv_symm_d₁₂, twoCochainEquiv_symm_d₁₂]
+  simp [map_div, map_mul]
 
-end ActionTensorGauge
+/-- A permutation two-cochain is positive-valued when every label coordinate lies in the
+embedded subgroup `ℝ_{>0} ⊆ ℂˣ`. -/
+def IsPositiveValuedTwo (F : G × G → representation G X ℂˣ) : Prop :=
+  ∀ x g h, PositiveUnits.IsPositive (twoCochainEquiv.symm F x g h)
 
-namespace LSymbol
-
-/-- A label-dependent scalar two-cochain is positive-valued when every value
-lies in the embedded subgroup `ℝ_{>0} ⊆ ℂˣ`. -/
-def IsPositiveValued (Ω : LSymbol G X) : Prop :=
-  ∀ x g h, PositiveUnits.IsPositive (Ω x g h)
-
-/-- The positive primitive obtained from the determinant cochain: take the
-pointwise norm and then the positive `|G|`-th root. -/
-noncomputable def positivePrimitive [Fintype G] (Ω : LSymbol G X) :
-    ActionTensorGauge G X :=
-  ActionTensorGauge.positiveRpow (Fintype.card G : ℝ)⁻¹ (determinantCochain Ω)
+/-- The positive primitive obtained from the determinant one-cochain: take the pointwise norm
+and then the positive `|G|`-th root. -/
+noncomputable def positivePrimitive [Fintype G] (F : G × G → representation G X ℂˣ) :
+    G → representation G X ℂˣ :=
+  positiveRpowOne (Fintype.card G : ℝ)⁻¹ (determinantCochain F)
 
 /-- The determinant/root primitive is positive-valued. -/
-theorem isPositiveValued_positivePrimitive [Fintype G] (Ω : LSymbol G X) :
-    ActionTensorGauge.IsPositiveValued (positivePrimitive Ω) :=
-  ActionTensorGauge.isPositiveValued_positiveRpow _ _
+theorem isPositiveValuedOne_positivePrimitive [Fintype G]
+    (F : G × G → representation G X ℂˣ) :
+    IsPositiveValuedOne (positivePrimitive F) :=
+  isPositiveValuedOne_positiveRpowOne _ _
 
-/-- Every positive generalized scalar cocycle of a finite group is a
-label-dependent coboundary with a positive primitive.
+/-- Every positive permutation two-cocycle of a finite group is a coboundary `d₁₂ c` with a
+positive-valued one-cochain `c`.
 
-The proof follows arXiv:2502.20257, `cor:positive_trivial`, lines 5950--5956.
-Unlike the abbreviated notation in the source, the witness retains its
-label. The determinant supplied by finite-group power trivialization is first
-replaced pointwise by its norm because permutation signs need not be positive. -/
-theorem exists_positive_coboundary [Finite G] {Ω : LSymbol G X}
-    (hΩ : IsGeneralizedCocycle Ω) (hpos : IsPositiveValued Ω) :
-    ∃ χ : ActionTensorGauge G X,
-      ActionTensorGauge.IsPositiveValued χ ∧
-        Ω = ActionTensorGauge.coboundary χ := by
+The proof follows arXiv:2502.20257, `cor:positive_trivial`, lines 5950--5956. Unlike the
+abbreviated notation in the source, the witness retains its label. The determinant supplied by
+finite-group power trivialization is first replaced pointwise by its norm because permutation
+signs need not be positive. -/
+theorem exists_positive_d₁₂ [Finite G] {F : G × G → representation G X ℂˣ}
+    (hF : F ∈ groupCohomology.cocycles₂ (representation G X ℂˣ))
+    (hpos : IsPositiveValuedTwo F) :
+    ∃ c : G → representation G X ℂˣ,
+      IsPositiveValuedOne c ∧ F = groupCohomology.d₁₂ (representation G X ℂˣ) c := by
   let _ := Fintype.ofFinite G
-  refine ⟨positivePrimitive Ω, isPositiveValued_positivePrimitive Ω, ?_⟩
+  refine ⟨positivePrimitive F, isPositiveValuedOne_positivePrimitive F, ?_⟩
+  apply twoCochainEquiv.symm.injective
   funext x g h
   let n := Fintype.card G
   have hn : n ≠ 0 := Fintype.card_ne_zero
-  have hpow := pow_card_eq_coboundary_apply hΩ x g h
+  have hpow := nsmul_card_eq_d₁₂_apply hF x g h
   calc
-    Ω x g h = PositiveUnits.positiveRpow (n : ℝ)⁻¹ (Ω x g h) ^ n :=
+    twoCochainEquiv.symm F x g h =
+        PositiveUnits.positiveRpow (n : ℝ)⁻¹ (twoCochainEquiv.symm F x g h) ^ n :=
       (PositiveUnits.positiveRpow_inv_natCast_pow (hpos x g h) hn).symm
-    _ = PositiveUnits.positiveRpow (n : ℝ)⁻¹ (Ω x g h ^ n) := by
+    _ = PositiveUnits.positiveRpow (n : ℝ)⁻¹ (twoCochainEquiv.symm F x g h ^ n) := by
       rw [map_pow]
     _ = PositiveUnits.positiveRpow (n : ℝ)⁻¹
-        (ActionTensorGauge.coboundary (determinantCochain Ω) x g h) := by
+        (twoCochainEquiv.symm
+          (groupCohomology.d₁₂ (representation G X ℂˣ) (determinantCochain F)) x g h) := by
       rw [hpow]
-    _ = ActionTensorGauge.coboundary (positivePrimitive Ω) x g h := by
-      have hcob := congrFun (congrFun (congrFun
-        (ActionTensorGauge.coboundary_positiveRpow (n : ℝ)⁻¹
-          (determinantCochain Ω)) x) g) h
-      simpa [positivePrimitive, n] using hcob.symm
+    _ = twoCochainEquiv.symm
+        (groupCohomology.d₁₂ (representation G X ℂˣ) (positivePrimitive F)) x g h := by
+      exact (twoCochainEquiv_symm_d₁₂_positiveRpowOne (n : ℝ)⁻¹ (determinantCochain F) x g h).symm
 
-/-- Under `Ω * hat Ω = 1`, the positive primitive can be chosen to satisfy
-`χ * hat χ = 1` as well.
+/-- Under `F + hatTwo F = 0`, the positive primitive can be chosen to satisfy
+`c + hatOne c = 0` as well.
 
-Starting from a positive primitive `χ₀`, this is exactly the source choice
-`χ = sqrt (χ₀ / hat χ₀)` from arXiv:2502.20257,
-`cor:positive_trivial`, lines 5955--5959. -/
-theorem exists_positive_coboundary_hat_mul_eq_one [Finite G]
-    {Ω : LSymbol G X} (hΩ : IsGeneralizedCocycle Ω)
-    (hpos : IsPositiveValued Ω) (hhat : Ω * hat Ω = 1) :
-    ∃ χ : ActionTensorGauge G X,
-      ActionTensorGauge.IsPositiveValued χ ∧
-        Ω = ActionTensorGauge.coboundary χ ∧
-          χ * ActionTensorGauge.hat χ = 1 := by
-  obtain ⟨χ₀, _, hχ₀⟩ := exists_positive_coboundary hΩ hpos
-  let χ : ActionTensorGauge G X :=
-    ActionTensorGauge.positiveRpow (2 : ℝ)⁻¹ (χ₀ / ActionTensorGauge.hat χ₀)
-  refine ⟨χ, ActionTensorGauge.isPositiveValued_positiveRpow _ _, ?_, ?_⟩
-  · rw [ActionTensorGauge.coboundary_positiveRpow,
-      ActionTensorGauge.coboundary_div, ← hat_coboundary, ← hχ₀]
+Starting from a positive primitive `c₀`, this is exactly the source choice
+`χ = sqrt (χ₀ / hat χ₀)` from arXiv:2502.20257, `cor:positive_trivial`, lines 5955--5959. -/
+theorem exists_positive_d₁₂_hat_add_eq_zero [Finite G] {F : G × G → representation G X ℂˣ}
+    (hF : F ∈ groupCohomology.cocycles₂ (representation G X ℂˣ))
+    (hpos : IsPositiveValuedTwo F) (hhat : F + hatTwo F = 0) :
+    ∃ c : G → representation G X ℂˣ,
+      IsPositiveValuedOne c ∧
+        F = groupCohomology.d₁₂ (representation G X ℂˣ) c ∧
+          c + hatOne c = 0 := by
+  obtain ⟨c₀, _, hc₀⟩ := exists_positive_d₁₂ hF hpos
+  let c : G → representation G X ℂˣ := positiveRpowOne (2 : ℝ)⁻¹ (c₀ - hatOne c₀)
+  refine ⟨c, isPositiveValuedOne_positiveRpowOne _ _, ?_, ?_⟩
+  · apply twoCochainEquiv.symm.injective
     funext x g h
-    have hhatApply : Ω x g h * hat Ω x g h = 1 := by
-      simpa only [Pi.mul_apply, Pi.one_apply] using
-        congrFun (congrFun (congrFun hhat x) g) h
-    have hquot : Ω x g h / hat Ω x g h = Ω x g h ^ 2 := by
+    rw [twoCochainEquiv_symm_d₁₂_positiveRpowOne, map_sub, ← hatTwo_d₁₂, ← hc₀,
+      twoCochainEquiv_symm_sub]
+    have hhatApply : twoCochainEquiv.symm F x g h * twoCochainEquiv.symm (hatTwo F) x g h = 1 := by
+      have hpt := congrFun (congrFun (congrFun (congrArg twoCochainEquiv.symm hhat) x) g) h
+      simpa only [twoCochainEquiv_symm_add, twoCochainEquiv_symm_zero] using hpt
+    have hquot :
+        twoCochainEquiv.symm F x g h / twoCochainEquiv.symm (hatTwo F) x g h =
+          twoCochainEquiv.symm F x g h ^ 2 := by
       rw [div_eq_mul_inv, inv_eq_of_mul_eq_one_left hhatApply, pow_two]
-    change Ω x g h = PositiveUnits.positiveRpow (2 : ℝ)⁻¹
-      (Ω x g h / hat Ω x g h)
-    rw [hquot]
-    rw [map_pow]
+    rw [hquot, map_pow]
     exact (PositiveUnits.positiveRpow_inv_natCast_pow (hpos x g h) (by decide)).symm
-  · funext g x
-    change χ g x * ActionTensorGauge.hat χ g x = 1
-    dsimp only [χ, ActionTensorGauge.hat, ActionTensorGauge.positiveRpow, Pi.div_apply]
-    simp only [inv_inv, inv_smul_smul]
+  · apply oneCochainEquiv.symm.injective
+    funext g x
+    simp only [c, oneCochainEquiv_symm_add, oneCochainEquiv_symm_hatOne,
+      oneCochainEquiv_symm_positiveRpowOne, oneCochainEquiv_symm_sub, oneCochainEquiv_symm_zero,
+      inv_inv, inv_smul_smul]
     rw [← map_mul]
     simp
 
-end LSymbol
-
+end PermutationCochains

@@ -30,7 +30,6 @@ import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicExamples
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicTwo
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleGroupCohomology
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleInversion
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleTimeReversal
 import QICLean.Algebra.Cohomology.StabilizerBlockIndependence

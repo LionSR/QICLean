@@ -16,43 +16,40 @@ Section IV.D, lines 2038–2067: for the cocycles `ω_j` of `ℤ_n` this phase i
 `exp{−(2πi j/n²) a ∑_{k=0}^{o(a)−1} (ka + a − [ka + a])}`, tabulated for `n = 3` and `n = 4`.
 
 **Formalized here.** The phase is the inverse of the cyclic invariant
-`ScalarThreeCochain.cyclicInvariant` at `m = o(g)`, hence gauge invariant. For `ω_j` the
+`ScalarCohomology.cyclicInvariant` at `m = o(g)`, hence invariant on `H³(G, ℂˣ)`. For `ω_j` the
 printed exponential formula holds, the carry sum equals `o(a) · a`, and the phase is
 `exp(−2πi j a² / (n · gcd(n, a)))`. Every entry of the two printed tables is correct. The
 cyclic invariant of `ω_j` at the generator is `ζ^j`, so the cocycles `ω_j` with `j` distinct
-modulo `n` lie in distinct classes, as line 2040 asserts. Residues are represented in
+modulo `n` lie in distinct `H³` classes, as line 2040 asserts. Residues are represented in
 `{0, …, n − 1}`, the source's convention, and `ka` in the printed sum is the residue of `ka`.
 
 ## Main definitions
 
-* `ScalarThreeCochain.domainWallPhase`: `∏_{k=1}^{o(g)} ω⁻¹(g, g^k, g)`.
+* `ScalarCohomology.domainWallPhase`: `∏_{k=1}^{o(g)} ω⁻¹(g, g^k, g)`.
 
 ## Main results
 
-* `ScalarThreeCochain.domainWallPhase_eq_inv_cyclicInvariant`,
-  `ScalarThreeCochain.CohomologousTo.domainWallPhase_eq`: gauge invariance.
-* `ScalarThreeCochain.cyclicInvariant_cyclicCocycle`: the cyclic invariant of
+* `ScalarCohomology.domainWallPhase_eq_inv_cyclicInvariant`,
+  `ScalarCohomology.domainWallPhase_eq_of_isMulCoboundary₃_div`,
+  `ScalarCohomology.domainWallPhase_eq_of_H3π_eq`: gauge invariance.
+* `ScalarCohomology.cyclicInvariant_cyclicCocycle`: the cyclic invariant of
   `ω_j` is `ζ^{j a ⌊m a / n⌋}`.
-* `ScalarThreeCochain.domainWallPhase_cyclicCocycle_eq_exp_sum`: the printed
+* `ScalarCohomology.domainWallPhase_cyclicCocycle_eq_exp_sum`: the printed
   formula of line 2042.
-* `ScalarThreeCochain.domainWallPhase_cyclicCocycle`,
-  `ScalarThreeCochain.domainWallPhase_cyclicCocycle_eq_exp`: the closed form.
-* `ScalarThreeCochain.domainWallPhase_cyclicCocycle_three`,
-  `ScalarThreeCochain.domainWallPhase_cyclicCocycle_four`: the printed tables.
-* `ScalarThreeCochain.not_cohomologousTo_cyclicCocycle`: distinct classes.
+* `ScalarCohomology.domainWallPhase_cyclicCocycle`,
+  `ScalarCohomology.domainWallPhase_cyclicCocycle_eq_exp`: the closed form.
+* `ScalarCohomology.domainWallPhase_cyclicCocycle_three`,
+  `ScalarCohomology.domainWallPhase_cyclicCocycle_four`: the printed tables.
+* `ScalarCohomology.H3π_cyclicCocycle_ne_of_not_modEq`: distinct classes.
 
 ## References
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
-
-Moved from TNLean, `TNLean/Algebra/ScalarThreeCocycleCyclicDomainWall.lean` at commit
-`49b78ed821` (Apache-2.0).
-Changes: the `TNLean` namespace prefix is dropped; docstrings rewritten.
 -/
 
 noncomputable section
 
-namespace ScalarThreeCochain
+namespace ScalarCohomology
 
 /-! ### The domain-wall phase of a three-cochain -/
 
@@ -63,8 +60,8 @@ variable {G : Type} [Group G]
 /-- Source: arXiv:2405.00439, lines 2013–2021 (`Intequiv`).
 The phase `∏_{k=1}^{o(g)} ω⁻¹(g, g^k, g)` acquired by interchanging the domain walls created by
 `g`. -/
-def domainWallPhase (ω : ScalarThreeCochain G) (g : G) : ℂˣ :=
-  ∏ k ∈ Finset.Icc 1 (orderOf g), (ω g (g ^ k) g)⁻¹
+def domainWallPhase (ω : G × G × G → ℂˣ) (g : G) : ℂˣ :=
+  ∏ k ∈ Finset.Icc 1 (orderOf g), (ω (g, g ^ k, g))⁻¹
 
 /-- A product over `1, …, m` equals the product over `0, …, m − 1` when the factors at `0`
 and `m` agree. -/
@@ -78,18 +75,30 @@ private theorem prod_Icc_one_eq_prod_range {M : Type*} [CommGroup M] (f : ℕ �
   rw [h] at h1
   exact mul_right_cancel (h2.symm.trans h1)
 
-/-- Bridge: the domain-wall phase is the inverse of the cyclic invariant at `m = o(g)`. -/
-theorem domainWallPhase_eq_inv_cyclicInvariant (ω : ScalarThreeCochain G) (g : G) :
+/-- The domain-wall phase is the inverse of the cyclic invariant at `m = o(g)`. -/
+theorem domainWallPhase_eq_inv_cyclicInvariant (ω : G × G × G → ℂˣ) (g : G) :
     domainWallPhase ω g = (cyclicInvariant ω g (orderOf g))⁻¹ := by
   rw [domainWallPhase, cyclicInvariant, ← Finset.prod_inv_distrib]
   exact prod_Icc_one_eq_prod_range _ _ (by rw [pow_orderOf_eq_one, pow_zero])
 
-/-- Source: arXiv:2405.00439, line 2015: the domain-wall phase
-is gauge invariant; cohomologous three-cochains have the same phase. -/
-theorem CohomologousTo.domainWallPhase_eq {ω η : ScalarThreeCochain G}
-    (h : CohomologousTo ω η) (g : G) : domainWallPhase ω g = domainWallPhase η g := by
+/-- Source: arXiv:2405.00439, line 2015: the domain-wall phase is invariant under scalar
+three-coboundaries. -/
+theorem domainWallPhase_eq_of_isMulCoboundary₃_div {ω η : G × G × G → ℂˣ}
+    (h : groupCohomology.IsMulCoboundary₃ (ω / η)) (g : G) :
+    domainWallPhase ω g = domainWallPhase η g := by
   rw [domainWallPhase_eq_inv_cyclicInvariant, domainWallPhase_eq_inv_cyclicInvariant,
-    h.cyclicInvariant_eq (pow_orderOf_eq_one g)]
+    cyclicInvariant_eq_of_isMulCoboundary₃_div h (pow_orderOf_eq_one g)]
+
+/-- Source: arXiv:2405.00439, line 2015: scalar three-cocycles with the same `H³(G, ℂˣ)` class
+have the same domain-wall phase. -/
+theorem domainWallPhase_eq_of_H3π_eq {ω η : G × G × G → ℂˣ}
+    (hω : groupCohomology.IsMulCocycle₃ ω) (hη : groupCohomology.IsMulCocycle₃ η)
+    (h : groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ hω) =
+      groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ hη))
+    (g : G) : domainWallPhase ω g = domainWallPhase η g :=
+  domainWallPhase_eq_of_isMulCoboundary₃_div ((H3π_eq_iff_isMulCoboundary₃_div hω hη).1 h) g
 
 end General
 
@@ -284,18 +293,23 @@ theorem cyclicInvariant_cyclicCocycle_one (hn : 1 < n) (j : ℕ) :
   rw [cyclicInvariant_cyclicCocycle, toAdd_ofAdd, h1, mul_one, mul_one,
     Nat.div_self (NeZero.pos n), mul_one]
 
-/-- Source: arXiv:2405.00439, line 2040: **the cocycles `ω_j`
-lie in distinct classes**: `ω_j` and `ω_{j'}` are cohomologous only if `j ≡ j' mod n`. -/
-theorem not_cohomologousTo_cyclicCocycle (hn : 1 < n) {j j' : ℕ} (h : ¬ j ≡ j' [MOD n]) :
-    ¬ CohomologousTo (cyclicCocycle n j) (cyclicCocycle n j') := by
+/-- Source: arXiv:2405.00439, line 2040: **the cocycles `ω_j` lie in distinct `H³` classes**:
+the classes of `ω_j` and `ω_{j'}` agree only if `j ≡ j' mod n`. -/
+theorem H3π_cyclicCocycle_ne_of_not_modEq (hn : 1 < n) {j j' : ℕ} (h : ¬ j ≡ j' [MOD n]) :
+    groupCohomology.H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ (cyclicCocycle_isMulCocycle₃ n j)) ≠
+      groupCohomology.H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ (cyclicCocycle_isMulCocycle₃ n j')) := by
   intro hc
   have heq := congrArg Units.val
-    (hc.cyclicInvariant_eq (g := Multiplicative.ofAdd (1 : ZMod n)) (n := n) (by
-      rw [← ofAdd_nsmul, nsmul_eq_mul, mul_one, ZMod.natCast_self, ofAdd_zero]))
+    (cyclicInvariant_eq_of_H3π_eq (cyclicCocycle_isMulCocycle₃ n j)
+      (cyclicCocycle_isMulCocycle₃ n j') hc
+      (g := Multiplicative.ofAdd (1 : ZMod n)) (n := n) (by
+        rw [← ofAdd_nsmul, nsmul_eq_mul, mul_one, ZMod.natCast_self, ofAdd_zero]))
   rw [cyclicInvariant_cyclicCocycle_one hn, cyclicInvariant_cyclicCocycle_one hn] at heq
   have hprim : IsPrimitiveRoot (rootOfUnity n) n :=
     Complex.isPrimitiveRoot_exp n (NeZero.ne n)
   rw [pow_eq_pow_mod j hprim.pow_eq_one, pow_eq_pow_mod j' hprim.pow_eq_one] at heq
   exact h (hprim.pow_inj (Nat.mod_lt _ (NeZero.pos n)) (Nat.mod_lt _ (NeZero.pos n)) heq)
 
-end ScalarThreeCochain
+end ScalarCohomology

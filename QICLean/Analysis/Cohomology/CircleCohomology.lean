@@ -19,8 +19,8 @@ complex numbers into the nonzero complex numbers induces an equivalence
 The proof is algebraic.  The unit phase of a nonzero complex number is a
 retraction of `Circle.toUnits`, so the induced map is injective for every
 group.  For a finite group, the positive norm part of a complex-valued
-cocycle is a coboundary by the positive generalized-cocycle theorem.  Dividing
-by this coboundary gives a unit-modulus representative.
+cocycle is a coboundary by the positive permutation two-cocycle theorem.
+Dividing by this coboundary gives a unit-modulus representative.
 
 This differs from the explanation in arXiv:2502.20257, line 1931 and its
 footnote.  There the coefficient spaces are treated as topological abelian
@@ -28,9 +28,6 @@ groups and compared in sheaf cohomology over a CW complex.  Here `G` is a
 finite discrete group, the cohomology is algebraic group cohomology, and the
 comparison is proved directly from cocycles.  See
 `docs/paper-gaps/fbc25_circle_complex_units_cohomology.tex`.
-
-Moved from TNLean, `TNLean/Algebra/CircleCohomology.lean` at commit `49b78ed821`
-(Apache-2.0).
 -/
 
 noncomputable section
@@ -75,10 +72,10 @@ noncomputable def ScalarCocycle.circlePhaseInclusion (ω : ScalarCocycle G) :
   fun p ↦ Circle.toUnits (ω.circlePhase p)
 
 /-- The positive radial part left after dividing a scalar two-cochain by its
-pointwise unit phase, regarded as an L-symbol over one block. -/
+pointwise unit phase, regarded as a permutation two-cochain over one point. -/
 noncomputable def ScalarCocycle.positiveResidual (ω : ScalarCocycle G) :
-    LSymbol G PUnit.{1} :=
-  fun _ g h ↦ ω (g, h) / ω.circlePhaseInclusion (g, h)
+    G × G → PermutationCochains.representation G PUnit.{1} ℂˣ :=
+  PermutationCochains.twoCochainEquiv (fun _ g h ↦ ω (g, h) / ω.circlePhaseInclusion (g, h))
 
 /-- Taking pointwise unit phase preserves the scalar cocycle equation. -/
 theorem ScalarCocycle.circlePhase_isMulCocycle₂ {ω : ScalarCocycle G}
@@ -100,15 +97,15 @@ theorem ScalarCocycle.circlePhaseInclusion_isMulCocycle₂ {ω : ScalarCocycle G
     congrArg (fun z : ℂˣ ↦ Circle.toUnits (Complex.unitsPhase z))
       ((isMulCocycle₂_iff _).mp hω g h k)
 
-/-- The radial residual of a scalar cocycle is a generalized cocycle on the
-one-point block space. -/
-theorem ScalarCocycle.positiveResidual_isGeneralizedCocycle
+/-- The radial residual of a scalar cocycle is a permutation two-cocycle on the
+one-point space. -/
+theorem ScalarCocycle.positiveResidual_mem_cocycles₂
     {ω : ScalarCocycle G} (hω : groupCohomology.IsMulCocycle₂ ω) :
-    LSymbol.IsGeneralizedCocycle ω.positiveResidual := by
+    ω.positiveResidual ∈
+      groupCohomology.cocycles₂ (PermutationCochains.representation G PUnit.{1} ℂˣ) := by
+  rw [PermutationCochains.mem_cocycles₂_iff_label]
   intro x g h k
-  change ω.positiveResidual x g (h * k) * ω.positiveResidual x h k =
-    1 * ω.positiveResidual (k • x) g h * ω.positiveResidual x (g * h) k
-  simp only [one_mul, positiveResidual, circlePhaseInclusion, circlePhase,
+  simp only [positiveResidual, Equiv.symm_apply_apply, circlePhaseInclusion, circlePhase,
     div_mul_div_comm]
   congr 1
   · exact ((isMulCocycle₂_iff _).mp hω g h k).symm
@@ -116,19 +113,19 @@ theorem ScalarCocycle.positiveResidual_isGeneralizedCocycle
       (fun z : Units ℂ ↦ Circle.toUnits (Complex.unitsPhase z))
       ((isMulCocycle₂_iff _).mp hω g h k)).symm
 
-omit [Group G] in
 /-- The radial residual of any scalar two-cochain takes values in the positive
 subgroup of `ℂˣ`. -/
-theorem ScalarCocycle.positiveResidual_isPositiveValued (ω : ScalarCocycle G) :
-    LSymbol.IsPositiveValued ω.positiveResidual := by
+theorem ScalarCocycle.positiveResidual_isPositiveValuedTwo (ω : ScalarCocycle G) :
+    PermutationCochains.IsPositiveValuedTwo ω.positiveResidual := by
   intro x g h
+  simp only [positiveResidual, Equiv.symm_apply_apply]
   exact ⟨PositiveUnits.norm (ω (g, h)), (Complex.div_toUnits_unitsPhase (ω (g, h))).symm⟩
 
 /-- Every `ℂˣ`-valued scalar cocycle of a finite group has the same `H²` class as
 the inclusion of its pointwise `U(1)` phase.
 
 The radial residual is a coboundary, by the one-block specialization of the positive
-generalized cocycle trivialization.
+permutation two-cocycle trivialization.
 
 This is the finite-discrete algebraic comparison used for
 arXiv:2502.20257, line 1931.  It does not use the sheaf-cohomology argument in
@@ -141,15 +138,16 @@ theorem ScalarCocycle.H2π_circlePhaseInclusion [Finite G]
         (groupCohomology.cocyclesOfIsMulCocycle₂ (circlePhaseInclusion_isMulCocycle₂ hω)) := by
   apply (H2π_eq_iff_isMulCoboundary₂_div hω (circlePhaseInclusion_isMulCocycle₂ hω)).mpr
   apply (isMulCoboundary₂_div_iff ω ω.circlePhaseInclusion).mpr
-  obtain ⟨χ, _, hχ⟩ := LSymbol.exists_positive_coboundary
-    (positiveResidual_isGeneralizedCocycle hω)
-    (positiveResidual_isPositiveValued ω)
-  refine ⟨fun g ↦ χ g PUnit.unit, fun g h ↦ ?_⟩
-  have hχApply := congrFun (congrFun (congrFun hχ PUnit.unit) g) h
-  change ω (g, h) / ω.circlePhaseInclusion (g, h) =
-    χ g PUnit.unit * χ h PUnit.unit / χ (g * h) PUnit.unit at hχApply
-  rw [div_eq_iff_eq_mul] at hχApply
-  rw [hχApply, div_eq_mul_inv]
+  obtain ⟨c, _, hc⟩ := PermutationCochains.exists_positive_d₁₂
+    (positiveResidual_mem_cocycles₂ hω)
+    (positiveResidual_isPositiveValuedTwo ω)
+  refine ⟨fun g ↦ PermutationCochains.oneCochainEquiv.symm c g PUnit.unit, fun g h ↦ ?_⟩
+  have hpt := congrFun (congrFun (congrFun
+    (congrArg PermutationCochains.twoCochainEquiv.symm hc) PUnit.unit) g) h
+  rw [PermutationCochains.twoCochainEquiv_symm_d₁₂] at hpt
+  simp only [positiveResidual, Equiv.symm_apply_apply] at hpt
+  rw [div_eq_iff_eq_mul] at hpt
+  rw [hpt, div_eq_mul_inv]
 
 /-- Inclusion of circle coefficients as a morphism of trivial
 representations. -/
@@ -260,4 +258,3 @@ theorem ScalarCohomology.circleToComplexUnits_map_bijective (G : Type) [Group G]
         (B := Rep.ofMulDistribMulAction G ℂˣ) (MonoidHom.id G)
         (circleToComplexUnitsRepHom G) 2) :=
   ⟨circleToComplexUnits_map_injective G, circleToComplexUnits_map_surjective G⟩
-
