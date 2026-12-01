@@ -78,19 +78,6 @@ theorem choiMatrix_symmetricTransposeDepolarizing [NeZero d] :
   simp only [hs, he]
   ring
 
-private theorem one_add_swapMatrix_posSemidef (d : ℕ) :
-    ((1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) + swapMatrix d).PosSemidef := by
-  have hp := posSemidef_conjTranspose_mul_self
-    ((1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) + swapMatrix d)
-  have he : (1 + swapMatrix d)ᴴ * (1 + swapMatrix d) =
-      (2 : ℂ) • (1 + swapMatrix d) := by
-    rw [conjTranspose_add, conjTranspose_one, swapMatrix_conjTranspose]
-    simp only [add_mul, mul_add, one_mul, mul_one, swapMatrix_mul_self]
-    module
-  rw [he] at hp
-  have h := hp.smul (show (0 : ℂ) ≤ (2 : ℂ)⁻¹ by positivity)
-  simpa only [smul_smul, inv_mul_cancel₀ (by norm_num : (2 : ℂ) ≠ 0), one_smul] using h
-
 /-- The normalized symmetric endpoint is a quantum channel. -/
 theorem symmetricTransposeDepolarizing_isKrausCPTP [NeZero d] :
     IsKrausCPTP (symmetricTransposeDepolarizing d) := by

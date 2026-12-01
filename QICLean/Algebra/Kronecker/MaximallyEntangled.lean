@@ -39,6 +39,8 @@ as needed for the Choi–Jamiolkowski isomorphism (Wolf Chapter 2).
 * `Matrix.swapMatrix_mul_self`: `F² = 1`
 * `Matrix.swapMatrix_conjTranspose`: `F† = F`
 * `Matrix.swapMatrix_mem_unitaryGroup`: `F` is unitary
+* `Matrix.trace_swapMatrix`: the trace of the swap is the factor dimension
+* `Matrix.one_add_swapMatrix_posSemidef`: `1 + F` is positive semidefinite
 * `Matrix.one_sub_swapMatrix_posSemidef`: `1 - F` is positive semidefinite
 * `Matrix.trace_omegaProj`: `tr(|Ω⟩⟨Ω|) = 1` when `d > 0`
 
@@ -191,6 +193,29 @@ theorem swapMatrix_conjTranspose :
 /-- `F` is unitary. -/
 theorem swapMatrix_mem_unitaryGroup : swapMatrix d ∈ unitaryGroup (Fin d × Fin d) ℂ := by
   rw [mem_unitaryGroup_iff, star_eq_conjTranspose, swapMatrix_conjTranspose, swapMatrix_mul_self]
+
+/-- `Tr(F) = d`: the SWAP operator has trace equal to the factor dimension. -/
+theorem trace_swapMatrix (d : ℕ) : (Matrix.swapMatrix d).trace = (d : ℂ) := by
+  simp only [Matrix.trace, Matrix.diag, Matrix.swapMatrix_apply, Fintype.sum_prod_type]
+  simp_rw [show ∀ i₁ i₂ : Fin d, (if i₁ = i₂ ∧ i₂ = i₁ then (1 : ℂ) else 0) =
+    (if i₁ = i₂ then (1 : ℂ) else 0) from fun i₁ i₂ => by
+      congr 1; exact propext ⟨fun h => h.1, fun h => ⟨h, h.symm⟩⟩]
+  simp
+
+/-- `1 + F` is positive semidefinite, where `F` is the SWAP operator: it is twice the
+orthogonal projector onto the symmetric subspace. -/
+theorem one_add_swapMatrix_posSemidef (d : ℕ) :
+    ((1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) + swapMatrix d).PosSemidef := by
+  have hp := posSemidef_conjTranspose_mul_self
+    ((1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) + swapMatrix d)
+  have he : (1 + swapMatrix d)ᴴ * (1 + swapMatrix d) =
+      (2 : ℂ) • (1 + swapMatrix d) := by
+    rw [conjTranspose_add, conjTranspose_one, swapMatrix_conjTranspose]
+    simp only [add_mul, mul_add, one_mul, mul_one, swapMatrix_mul_self]
+    module
+  rw [he] at hp
+  have h := hp.smul (show (0 : ℂ) ≤ (2 : ℂ)⁻¹ by positivity)
+  simpa only [smul_smul, inv_mul_cancel₀ (by norm_num : (2 : ℂ) ≠ 0), one_smul] using h
 
 /-- `1 - F` is positive semidefinite, where `F` is the SWAP operator: it is twice the
 orthogonal projector onto the antisymmetric subspace. -/

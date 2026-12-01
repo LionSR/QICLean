@@ -3,7 +3,6 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
-import QICLean.Channel.Positive.BreuerHallIndecomposable
 import QICLean.Channel.Positive.DepolarizingProjective
 import QICLean.Channel.Positive.TransposeDepolarizing
 
