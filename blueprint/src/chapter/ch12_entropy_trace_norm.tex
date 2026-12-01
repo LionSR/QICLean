@@ -3935,6 +3935,92 @@ Theorem~\ref{thm:trace_norm_abs}.
     trace $q$. Finite interior diameter implies the common-kernel premise.
 \end{proof}
 
+\begin{definition}[Symmetric transpose-depolarizing endpoint]
+    \label{def:symmetric_transpose_depolarizing}
+    \lean{Matrix.symmetricTransposeDepolarizing,Matrix.symmetricTransposeDepolarizing_apply,
+        Matrix.symmetricTransposeMinorant}
+    \leanok
+    For dimension $d\ge1$ put $q=(d+1)^{-1}$ and define
+    \[
+        T_+(A)=q(\tr(A)I+A^{\mathsf T}),\qquad B_+=qI .
+    \]
+    The map is the symmetric endpoint of the transpose-depolarizing
+    family in \cite[Equations~(5)--(6)]{DattaHolevoSuhov2004TransposeDepolarizing}.
+\end{definition}
+
+\begin{lemma}[Choi matrix and trace preservation]
+    \label{lem:symmetric_transpose_depolarizing_choi}
+    \lean{Matrix.choiMatrix_symmetricTransposeDepolarizing,
+        Matrix.trace_symmetricTransposeDepolarizing,
+        Matrix.symmetricTransposeDepolarizing_isKrausCPTP}
+    \leanok
+    \uses{def:symmetric_transpose_depolarizing,def:choi_matrix_rect,thm:choi_rect_cp}
+    With $F$ denoting swap, the normalized Choi matrix of $T_+$ is
+    $J(T_+)=(q/d)(I+F)$, and $T_+$ is completely positive and trace preserving.
+\end{lemma}
+\begin{proof}\leanok
+    The matrix-unit action is $T_+(E_{ij})=q(\delta_{ij}I+E_{ji})$,
+    which gives the Choi formula. Since $F^\dagger=F$ and $F^2=I$,
+    \[
+       (I+F)^\dagger(I+F)=2(I+F)\ge0 .
+    \]
+    Choi positivity gives complete positivity, and
+    $\tr(T_+(A))=q(d+1)\tr(A)=\tr(A)$.
+\end{proof}
+
+\begin{proposition}[Exact contraction and state-level minorization]
+    \label{prop:symmetric_transpose_depolarizing_state_minorization}
+    \lean{Matrix.symmetricTransposeMinorant_mem_stateMinorants,
+        Matrix.trace_symmetricTransposeMinorant,
+        Matrix.traceMemoryCoefficient_symmetricTransposeDepolarizing,
+        Matrix.stateMinorizationMass_symmetricTransposeDepolarizing}
+    \leanok
+    \uses{lem:symmetric_transpose_depolarizing_choi,
+        thm:state_minorization_bounds_trace_memory,thm:state_minorization_attained,
+        lem:state_minorant_positive_residual,thm:transpose_positive_trace_preserving}
+    If $d\ge2$, then $\kappa(T_+)=q$ and
+    $\alpha_{\mathrm{MD}}(T_+)=dq$. The state minorant $B_+$ attains this mass.
+\end{proposition}
+\begin{proof}\leanok
+    The residual $T_+-R_{B_+}$ is $A\mapsto qA^{\mathsf T}$, which
+    is positive; hence $B_+$ is feasible and has trace $dq$.
+    For distinct diagonal rank-one coordinate projections $P,Q$,
+    \[
+        \lVert T_+(P)-T_+(Q)\rVert_{\tr}
+        =q\lVert P-Q\rVert_{\tr}>0 .
+    \]
+    Therefore $q\le\kappa(T_+)\le1-dq=q$. The upper bound
+    $\kappa(T_+)\le1-\alpha_{\mathrm{MD}}(T_+)$ then also gives
+    $\alpha_{\mathrm{MD}}(T_+)\le dq$.
+\end{proof}
+
+\begin{proposition}[Antisymmetric witness rules out CP minorization]
+    \label{prop:symmetric_transpose_depolarizing_no_cp_minorization}
+    \lean{Matrix.trace_one_sub_swapMatrix_mul_kronecker_one,
+        Matrix.eq_zero_of_symmetricTransposeDepolarizing_isKrausCP_residual,
+        Matrix.symmetricTransposeMinorant_not_isKrausCP_residual}
+    \leanok
+    \uses{lem:symmetric_transpose_depolarizing_choi,
+        prop:symmetric_transpose_depolarizing_state_minorization,thm:choi_rect_cp,
+        lem:choi_matrix_trace_prepare,lem:matrix_trace_swap_kronecker,
+        lem:psd_trace_product_nonneg,thm:reduction_map_one_completely_copositive}
+    If $d\ge2$ and $B\ge0$, complete positivity of $T_+-R_B$ implies
+    $B=0$. In particular the optimal state minorant $B_+$ is not
+    a completely positive minorant.
+\end{proposition}
+\begin{proof}\leanok
+    Set $W=I-F\ge0$. Since $F^2=I$, one has $WJ(T_+)=0$. The
+    normalized Choi matrix of $R_B$ is $(B\otimes I)/d$, with the
+    output factor first. The swap trace identity gives
+    \[
+       \tr\bigl(W(B\otimes I)\bigr)
+       =d\tr(B)-\tr(B)=(d-1)\tr(B).
+    \]
+    If the residual Choi matrix is positive, its trace pairing with
+    $W$ is nonnegative, so $0\le-(d-1)\tr(B)/d$. Thus $\tr(B)=0$
+    and positivity forces $B=0$.
+\end{proof}
+
 \begin{theorem}[State-minorization mass of qubit damping]
     \label{thm:state_minorization_amplitude_damping}
     \lean{Matrix.stateMinorizationMass_amplitudeDamping_eq_zero,
