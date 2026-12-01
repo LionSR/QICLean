@@ -546,7 +546,7 @@ generator is the phase of an interchange of domain walls.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:mpug_h3_group_cohomology, thm:mpug_h3_coefficient_action_eq}
+    \uses{thm:mpug_h3_group_cohomology, thm:mpug_h3_coefficient_action_eq, thm:mpug_cochain_restriction}
     The unit-modulus phase $q(z)=z/|z|$ is a homomorphism
     $\C^\times\to U(1)$ satisfying $q\circ i=\operatorname{id}_{U(1)}$.
     Functoriality on $H^3$ gives $q_*\circ i_*=\operatorname{id}$, so $i_*$
@@ -582,7 +582,7 @@ generator is the phase of an interchange of domain walls.
         ScalarCohomology.kleinCircleAnomalyClass_bijective,
         ScalarCohomology.kleinCircleH3Equiv}
     \leanok
-    \uses{def:asymex_klein_cocycle_family, thm:mpug_h3_group_cohomology, def:mpug_three_cocycle, def:mpug_cyclic_invariant}
+    \uses{def:asymex_klein_cocycle_family, thm:mpug_h3_group_cohomology, def:mpug_three_cocycle, def:mpug_scalar_cochains, def:mpug_cyclic_invariant}
     Each representative $\omega_{pqr}$ of
     Definition~\ref{def:asymex_klein_cocycle_family} takes values in
     $\{\pm 1\}\subset U(1)$ and defines a normalized $U(1)$-valued
