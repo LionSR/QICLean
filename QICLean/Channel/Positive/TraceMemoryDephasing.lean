@@ -62,20 +62,6 @@ theorem binaryPinchMap_fixes_projections {ι : Type*} [Fintype ι] [DecidableEq 
   have hdc : D * (1 - D) = 0 := by simp [Matrix.mul_sub, hDD]
   constructor <;> rw [binaryPinchMap_apply hD] <;> simp [hDD, hc, hcd, hdc]
 
-/-- Fixing two different density matrices forces the trace-memory
-coefficient to attain its maximum value. -/
-theorem traceMemoryCoefficient_eq_one_of_fixed_pair {d : ℕ}
-    {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
-    (hT : Set.MapsTo T (densityMatrices d) (densityMatrices d))
-    {P Q : Matrix (Fin d) (Fin d) ℂ} (hP : P ∈ densityMatrices d)
-    (hQ : Q ∈ densityMatrices d) (hne : P ≠ Q) (hTP : T P = P) (hTQ : T Q = Q) :
-    traceMemoryCoefficient T = 1 := by
-  have hp := traceNorm_map_sub_le_traceMemoryCoefficient T hP hQ
-  rw [hTP, hTQ] at hp
-  have hpos : 0 < traceNorm (P - Q) := (traceNorm_pos_iff _).2 (sub_ne_zero.mpr hne)
-  exact le_antisymm (traceMemoryCoefficient_le_one_of_mapsTo hT)
-    ((le_mul_iff_one_le_left hpos).1 hp)
-
 local notation "Qubit" => Matrix (Fin 2) (Fin 2) ℂ
 local notation "QubitMap" => Qubit →ₗ[ℂ] Qubit
 

@@ -4001,10 +4001,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     both $D$ and $I-D$. In particular, both qubit dephasings are channels.
 \end{lemma}
 \begin{proof}\leanok
-    The two Kraus operators are self-adjoint idempotents that sum to the
-    identity. Their mixed products vanish, so substituting either
-    projector into the pinching returns it. Their sum is therefore
-    fixed as well.
+    The two Kraus operators $D$ and $I-D$ are self-adjoint idempotents
+    that sum to $I$, with $D(I-D)=(I-D)D=0$. Substituting either
+    projector into the pinching therefore gives
+    $DDD+(I-D)D(I-D)=D$ and $D(I-D)D+(I-D)^3=I-D$.
+    Their sum $D+(I-D)=I$ is therefore fixed as well.
 \end{proof}
 
 \begin{proposition}[Each dephasing retains maximal trace memory]
@@ -4017,17 +4018,27 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{lem:trace_memory_binary_pinching_properties,
         lem:trace_memory_deterministic_window_bounds,
+        thm:state_minorization_attained,
         thm:state_minorization_bounds_trace_memory}
     Any state-preserving map fixing two distinct density matrices has
     trace-memory coefficient one. This applies to both $D_Z$ and
     $D_X$, and the state-level minorization mass of each is zero.
 \end{proposition}
 \begin{proof}\leanok
-    The fixed pair realizes trace-distance ratio one, the largest
-    possible ratio. For each of the two pinchings the two complementary
-    rank-one projections are distinct density matrices and are fixed.
-    Since a nonnegative minorization mass is bounded above by one
-    minus the coefficient, the mass vanishes.
+    If a state-preserving map $T$ fixes two distinct density matrices $P$
+    and $Q$, then
+    \begin{align}
+        \lVert P-Q\rVert_{\tr}
+        &= \lVert T(P)-T(Q)\rVert_{\tr}
+        \le \kappa(T)\lVert P-Q\rVert_{\tr}.
+        \notag
+    \end{align}
+    Since $P\ne Q$ gives $\lVert P-Q\rVert_{\tr}>0$, dividing yields
+    $\kappa(T)\ge 1$, hence $\kappa(T)=1$ together with the general upper
+    bound $\kappa(T)\le 1$. For each of the two pinchings the two
+    complementary rank-one projections are distinct density matrices and
+    are fixed. Since a nonnegative minorization mass satisfies
+    $0\le\alpha_{\mathrm{MD}}(T)\le 1-\kappa(T)=0$, the mass vanishes.
 \end{proof}
 
 \begin{proposition}[Complementary dephasings erase memory in two steps]
@@ -4061,7 +4072,9 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.traceMemoryCoefficient_qubitBasisDephasing_exact}
     \leanok
     \uses{prop:trace_memory_qubit_dephasing_one_step,
-        prop:trace_memory_qubit_dephasing_two_step,prop:trace_memory_good_block_rates}
+        prop:trace_memory_qubit_dephasing_two_step,
+        lem:trace_memory_deterministic_window_bounds,
+        def:trace_memory_uniform_good_blocks}
     In any finite window of a Boolean basis schedule, the coefficient is
     zero if some two adjacent steps use different bases, and one otherwise.
     In the zero case the full window equals the maximally mixed replacement.
