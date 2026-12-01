@@ -14,6 +14,7 @@ import QICLean.Algebra.StarSubalgebra.CommutingDirectSum
 import QICLean.Algebra.StarSubalgebra.CommutingProduct
 import QICLean.Algebra.StarSubalgebra.Equiv
 import QICLean.Algebra.StarSubalgebra.Factor
+import QICLean.Algebra.StarSubalgebra.FiniteCStarStructure
 import QICLean.Algebra.StarSubalgebra.IntertwinerIsometry
 import QICLean.Algebra.StarSubalgebra.IrreducibleDecomp
 import QICLean.Algebra.StarSubalgebra.Isotypic
