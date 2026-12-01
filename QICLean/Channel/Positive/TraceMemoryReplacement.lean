@@ -82,6 +82,17 @@ theorem inducedTraceNorm_le (T : Mat a →ₗ[ℂ] Mat b) {k : ℝ} (hk : 0 ≤ 
     exact (div_le_iff₀ ((traceNorm_pos_iff X).2 hX)).2 (h X)
   · rwa [inducedTraceNorm, Set.not_nonempty_iff_eq_empty.mp hT, Real.sSup_empty]
 
+/-- The triangle inequality for the trace-to-trace induced norm. -/
+theorem inducedTraceNorm_add_le (S T : Mat a →ₗ[ℂ] Mat b) :
+    inducedTraceNorm (S + T) ≤ inducedTraceNorm S + inducedTraceNorm T := by
+  apply inducedTraceNorm_le _ (add_nonneg (inducedTraceNorm_nonneg S)
+    (inducedTraceNorm_nonneg T))
+  intro X
+  rw [LinearMap.add_apply, add_mul]
+  exact (traceNorm_add_le (S X) (T X)).trans
+    (add_le_add (traceNorm_map_le_inducedTraceNorm S X)
+      (traceNorm_map_le_inducedTraceNorm T X))
+
 private theorem norm_trace_le_traceNorm (X : Mat a) : ‖X.trace‖ ≤ traceNorm X := by
   simpa only [rectangularTraceNorm_square] using norm_trace_le_rectangularTraceNorm X
 

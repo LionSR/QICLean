@@ -3375,12 +3375,12 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{lemma}[Least bound for the induced trace norm]
     \label{lem:trace_memory_induced_norm_bound}
     \lean{Matrix.inducedTraceNorm_nonneg,Matrix.traceNorm_map_le_inducedTraceNorm,
-        Matrix.inducedTraceNorm_le}
+        Matrix.inducedTraceNorm_le,Matrix.inducedTraceNorm_add_le}
     \leanok
     \uses{def:trace_memory_induced_norm}
     The nonnegative number $\lVert L\rVert_{1\to1}$ is the least uniform
     constant $q\ge0$ with $\lVert L(X)\rVert_{\tr}\le q\lVert X\rVert_{\tr}$
-    for all $X$.
+    for all $X$. It satisfies the triangle inequality.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:trace_norm_triangle,thm:trace_norm_homogeneous,
@@ -3390,7 +3390,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     and homogeneity bound every nonzero quotient by the sum of the trace
     norms of the images of the matrix units. The supremum is therefore
     finite and is the least bound. If the domain consists only of zero,
-    the least nonnegative bound is zero.
+    the least nonnegative bound is zero. Applying the matrix triangle
+    inequality to $(S+T)(X)$ and using the least-bound characterization
+    gives the induced-norm triangle inequality.
 \end{proof}
 
 \begin{theorem}[Quantitative comparison with replacement]
@@ -3469,6 +3471,174 @@ Theorem~\ref{thm:trace_norm_abs}.
     For state-preserving $T_i$ the evolved centers are states, and the lower
     bound against an arbitrary replacement gives the converse for any other
     family.
+\end{proof}
+
+\section{Pullback replacement for two-sided channel products}
+
+\begin{definition}[Chronological and terminal windows]
+    \label{def:trace_memory_time_windows}
+    \lean{Matrix.channelTimeWindow,Matrix.channelPullbackWindow,Matrix.channelPastWindow}
+    \leanok
+    Let $T_s:\MN{D}\to\MN{D}$ be a two-sided sequence of complex-linear
+    maps indexed by $s\in\mathbb Z$. The length-$n$ window starting at $s$
+    is $W(s,n)$. Its recurrence is
+    \begin{align}
+        W(s,0)&=\operatorname{id},&
+        W(s,n+1)&=T_{s+n}\circ W(s,n).
+        \notag
+    \end{align}
+    For terminal time $t$, write $U_t(n)=W(t-n,n)$. When $s\le t$ the
+    window $\Phi_{t:s}$ is $W(s,t-s)$; for $s>t$ it is the identity by
+    convention, so its values there do not affect a limit at $s\to-\infty$.
+\end{definition}
+
+\begin{lemma}[Window splitting and cofinal initial times]
+    \label{lem:trace_memory_window_splitting}
+    \lean{Matrix.channelTimeWindow_add,Matrix.channelTimeWindow_mapsTo,
+        Matrix.channelPullbackWindow_add,Matrix.channelPullbackWindow_succ_terminal,
+        Matrix.tendsto_channelPastWindow_iff}
+    \leanok
+    \uses{def:trace_memory_time_windows,def:density_matrices}
+    Chronological windows split at any intermediate time. In particular,
+    \begin{align}
+        W(s,m+n)&=W(s+m,n)\circ W(s,m),\\
+        U_t(m+n)&=U_t(n)\circ W(t-m-n,m),\\
+        U_{t+1}(n+1)&=T_t\circ U_t(n).
+        \notag
+    \end{align}
+    If every map preserves states, every window does. For any observable
+    $F$ of a map, convergence of $F(\Phi_{t:s})$ as $s\to-\infty$ is
+    equivalent to convergence of $F(U_t(n))$ as $n\to\infty$.
+\end{lemma}
+\begin{proof}\leanok
+    Induct on the length of the later window for the split. The terminal
+    identities substitute the start times and use the defining recurrence.
+    State preservation is closed under composition. The integer initial
+    times $t-n$ are cofinal toward $-\infty$; conversely $(t-s)_+$ tends
+    to infinity as $s\to-\infty$ and inverts the change of index for $s\le t$.
+\end{proof}
+
+\begin{theorem}[A common state limit at fixed terminal time]
+    \label{thm:trace_memory_pullback_state_limit}
+    \lean{Matrix.traceNorm_channelPullbackWindow_sub_le,
+        Matrix.exists_channelPullback_state_limit}
+    \leanok
+    \uses{def:trace_memory_time_windows,def:trace_memory_coefficient}
+    Suppose all $T_s$ preserve states and the input has a density matrix.
+    At fixed $t$, for any input states $\rho,\sigma$ and lengths $m,n$
+    at least $k$,
+    \begin{align}
+        \lVert U_t(m)(\rho)-U_t(n)(\sigma)\rVert_{\tr}
+        &\le 2\kappa(U_t(k)).
+        \notag
+    \end{align}
+    If $\kappa(U_t(n))\to0$, then all sequences $U_t(n)(\rho)$ converge
+    to the same density matrix $\eta_t$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:trace_memory_window_splitting,thm:trace_memory_coefficient_characterizations,
+        thm:trace_norm_frobenius_comparison,thm:density_compact}
+    Split both windows into their common terminal suffix of length $k$
+    and their earlier prefixes. The two prefix outputs are states. The
+    output diameter of the suffix is $2\kappa(U_t(k))$, giving the
+    inequality. Set $\rho=\sigma$ and take $k$ large to obtain the Cauchy
+    criterion in Frobenius norm. The positive trace-one set is closed,
+    so the limit is a state. Taking $m=n=k$ in the same bound shows that
+    choosing any other initial state does not change the limit.
+\end{proof}
+
+\begin{definition}[Pullback replacement family]
+    \label{def:trace_memory_pullback_replacement}
+    \lean{Matrix.IsChannelPullbackReplacement}
+    \leanok
+    \uses{def:trace_memory_time_windows,def:trace_memory_induced_norm}
+    A family of states $(\eta_t)_{t\in\mathbb Z}$ is a pullback replacement
+    family if, at every fixed terminal time $t$,
+    \begin{align}
+        \lVert U_t(n)-R_{\eta_t}\rVert_{1\to1}&\longrightarrow0.
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Pullback memory loss and unique replacement]
+    \label{thm:trace_memory_pullback_equivalence}
+    \lean{Matrix.tendsto_channelPullbackWindow_inducedTraceNorm_sub,
+        Matrix.tendsto_channelPullbackWindow_apply_of_inducedTraceNorm,
+        Matrix.channelPullback_decay_iff_existsUnique_replacement}
+    \leanok
+    \uses{def:trace_memory_pullback_replacement,def:trace_memory_coefficient}
+    Suppose every map preserves states and the input has a density matrix.
+    The memory $\kappa(U_t(n))$ tends to zero for every fixed terminal time
+    $t$ if and only if a unique pullback replacement family exists.
+    Its centers are the limits of $U_t(n)(\tau)$ for every reference
+    state $\tau$. By the cofinal change of index, this is the limit
+    from the remote past in \cite[Theorem~2]{Pathirana2026AsymptoticReplacement}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:trace_memory_window_splitting,thm:trace_memory_pullback_state_limit,
+        lem:trace_memory_induced_norm_bound,
+        thm:trace_memory_replacement_comparison,thm:trace_memory_reference_independence,
+        thm:trace_norm_frobenius_comparison,lem:trace_memory_state_norm_bounds}
+    If the memory tends to zero, let $\eta_t$ be the common state limit.
+    The induced-norm triangle inequality gives
+    \begin{align}
+        \kappa(U_t(n))
+        &\le \lVert U_t(n)-R_{\eta_t}\rVert_{1\to1}\\
+        &\le 4\kappa(U_t(n))+\lVert U_t(n)(\tau)-\eta_t\rVert_{\tr}.
+        \notag
+    \end{align}
+    The Frobenius-to-trace norm bound sends the state-limit term to zero.
+    The first inequality also proves the converse for any candidate
+    replacement family. Evaluating at a reference state of trace norm one
+    gives
+    \begin{align}
+        \lVert U_t(n)(\tau)-\eta_t\rVert_{\tr}
+        &\le \lVert U_t(n)-R_{\eta_t}\rVert_{1\to1}.
+        \notag
+    \end{align}
+    Therefore any two families give the same state limit at every $t$.
+\end{proof}
+
+\begin{theorem}[Boundary evolution and forward replacement]
+    \label{thm:trace_memory_pullback_evolution}
+    \lean{Matrix.IsChannelPullbackReplacement.step,
+        Matrix.IsChannelPullbackReplacement.apply_window,
+        Matrix.IsChannelPullbackReplacement.apply_pullback_window,
+        Matrix.IsChannelPullbackReplacement.state_error_le,
+        Matrix.IsChannelPullbackReplacement.pullback_error_le,
+        Matrix.IsChannelPullbackReplacement.forward_error_le,
+        Matrix.IsChannelPullbackReplacement.tendsto_reference_replacement,
+        Matrix.IsChannelPullbackReplacement.tendsto_forward_replacement}
+    \leanok
+    \uses{def:trace_memory_pullback_replacement,def:trace_memory_coefficient}
+    For a pullback replacement family, $\eta_{t+1}=T_t(\eta_t)$ and
+    $W(t,n)(\eta_t)=\eta_{t+n}$. The replacement maps centered at
+    $U_t(n)(\tau)$ converge to $R_{\eta_t}$ for every reference state
+    $\tau$. The quantitative estimates in both directions are
+    \begin{align}
+        \lVert U_t(n)(\tau)-\eta_t\rVert_{\tr}&\le 2\kappa(U_t(n)),\\
+        \lVert U_t(n)-R_{\eta_t}\rVert_{1\to1}&\le 4\kappa(U_t(n)),\\
+        \lVert W(t,n)-R_{\eta_{t+n}}\rVert_{1\to1}&\le 4\kappa(W(t,n)).
+        \notag
+    \end{align}
+    Thus forward memory decay at $t$ gives forward replacement by the
+    same boundary family.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:trace_memory_window_splitting,thm:trace_memory_pullback_equivalence,
+        thm:trace_memory_coefficient_characterizations,
+        thm:trace_memory_reference_independence,thm:trace_memory_replacement_comparison}
+    The terminal recurrence gives $U_{t+1}(n+1)(\tau)=T_t(U_t(n)(\tau))$.
+    The left side converges to $\eta_{t+1}$, and continuity of the linear
+    map gives $T_t(\eta_t)$ as the right-side limit. Iterate the one-step
+    identity for the forward window, or start it at $t-n$ to get
+    $U_t(n)(\eta_{t-n})=\eta_t$. Comparing the outputs on $\tau$ and
+    $\eta_{t-n}$ gives the trace-norm estimate of
+    \cite[Proposition~3.6]{Pathirana2026AsymptoticReplacement}.
+    The distance between replacement maps is the trace-norm distance
+    between their centers. Apply the induced-norm comparison with the
+    boundary state at each window's starting time to obtain both
+    induced-norm estimates.
 \end{proof}
 
 \section{State-level Markov--Dobrushin minorization}
