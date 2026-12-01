@@ -128,31 +128,20 @@ theorem trace_symmetricTransposeMinorant :
   simp only [Fintype.card_fin, smul_eq_mul, ← Complex.ofReal_natCast, ← Complex.ofReal_mul,
     Complex.ofReal_re, mul_comm]
 
-private theorem matrixUnit_mem_density (i : Fin d) :
-    Matrix.single i i (1 : ℂ) ∈ densityMatrices d := by
-  refine ⟨?_, by simp⟩
-  rw [← diagonal_single, posSemidef_diagonal_iff]
-  intro j
-  by_cases hj : j = i <;> simp [hj]
-
 private theorem traceMemoryCoefficient_symmetricTransposeDepolarizing_ge (hd : 2 ≤ d) :
     q ≤ traceMemoryCoefficient (symmetricTransposeDepolarizing d) := by
   let i : Fin d := ⟨0, by omega⟩
   let j : Fin d := ⟨1, by omega⟩
   let P : Mat := Matrix.single i i 1
   let Q : Mat := Matrix.single j j 1
-  have hPQ : P ≠ Q := by
-    intro he
-    have hne : i ≠ j := by intro h; have := congrArg Fin.val h; simp [i, j] at this
-    have hc := congrArg (fun A : Mat => A i i) he
-    simp [P, Q, hne.symm] at hc
+  have hPQ : P ≠ Q := single_diag_ne_of_ne (by simp [i, j, Fin.ext_iff])
   have hdiff : symmetricTransposeDepolarizing d P - symmetricTransposeDepolarizing d Q =
       ((q : ℝ) : ℂ) • (P - Q) := by
     rw [symmetricTransposeDepolarizing_apply, symmetricTransposeDepolarizing_apply, ← smul_sub]
     congr 1
     simp [P, Q, transpose_single]
   have h := traceNorm_map_sub_le_traceMemoryCoefficient (symmetricTransposeDepolarizing d)
-    (matrixUnit_mem_density i) (matrixUnit_mem_density j)
+    (single_mem_densityMatrices i) (single_mem_densityMatrices j)
   change traceNorm (symmetricTransposeDepolarizing d P - symmetricTransposeDepolarizing d Q) ≤
     traceMemoryCoefficient (symmetricTransposeDepolarizing d) * traceNorm (P - Q) at h
   rw [hdiff, traceNorm_smul, Complex.norm_real, Real.norm_eq_abs,

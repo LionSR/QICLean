@@ -1,0 +1,570 @@
+\section{Channel roots, sparse couplings and face perturbations}
+
+This section collects the matrix and channel tools supporting root-rank
+bounds in the converse of \cite[Theorem~4.1]{DeLasCuevas2017Irreducible}:
+Choi-rank monotonicity under unital channels and projected Markovian
+semigroups, trace and unitality rigidity for roots of irreducible powers,
+sparse Kraus couplings of positive marginals, word-space and orthogonal
+noise decompositions, and power-preserving corner and positive-pencil
+boundary perturbations.
+
+\begin{lemma}[Rank under an identity- and trace-preserving positive map]
+    \label{lem:periodic_unital_positive_rank}
+    \lean{Matrix.rank_le_rank_map_of_unital_tracePreserving}
+    \leanok
+    Let $T$ be a positive endomorphism of a finite complex matrix algebra
+    satisfying $T(\Id)=\Id$ and $\tr T(X)=\tr X$.
+    For every $X\ge0$, one has $\operatorname{rank}X\le\operatorname{rank}T(X)$.
+    The map need not be injective.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:periodic_rank_comparison_reindex}
+    Let $P$ and $Q$ be the support projections of $X$ and $T(X)$.
+    Positivity carries the support face of $X$ into that of $T(X)$,
+    so $QT(P)Q=T(P)$. Since $0\le P\le\Id$, unital positivity gives
+    $0\le T(P)\le\Id$. Compressing $\Id-T(P)$ by $Q$ gives
+    $Q-T(P)\ge0$. Taking traces yields
+    $\operatorname{rank}X=\tr P=\tr T(P)
+        \le\tr Q=\operatorname{rank}T(X)$.
+\end{proof}
+
+\begin{lemma}[Choi rank under composition by a unital channel]
+    \label{lem:periodic_unital_composition_choi_rank}
+    \lean{Channel.choiRank_le_comp_of_unital,Channel.choiRank_le_pow_of_unital}
+    \leanok
+    If $\mathcal F$ is a unital channel and $\mathcal G$ is completely
+    positive, then $\operatorname{rank}C_{\mathcal G}\le
+        \operatorname{rank}C_{\mathcal F\circ\mathcal G}$.
+    Consequently, for every $p>0$,
+    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
+    The maps may be singular.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:periodic_unital_positive_rank}
+    The amplification $\mathcal F\otimes\Id$ preserves positivity,
+    identity and trace, and satisfies
+    \begin{align}
+        (\mathcal F\otimes\Id)(C_{\mathcal G})
+        =C_{\mathcal F\circ\mathcal G}. \notag
+    \end{align}
+    Apply Lemma~\ref{lem:periodic_unital_positive_rank} and iterate.
+\end{proof}
+
+\begin{lemma}[Trace preservation of positive roots]
+    \label{lem:periodic_positive_root_trace_preservation}
+    \lean{IsPositiveMap.isTracePreservingMap_of_irreducible_pow}
+    \leanok
+    Let $\mathcal F:\MN{D}\to\MN{D}$ be positive and let $p>0$.
+    If $\mathcal E=\mathcal F^p$ is irreducible and trace preserving,
+    then $\mathcal F$ is trace preserving.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Set $T=\mathcal F^\dagger$. Trace preservation gives $T^p(\Id)=\Id$.
+    Since $T$ commutes with $T^p$, the matrix $T(\Id)$ is fixed by
+    $\mathcal E^\dagger$. Irreducibility gives
+    $\Fix(\mathcal E^\dagger)=\C\Id$, hence $T(\Id)=c\Id$.
+    Positivity gives $c\ge0$. Iteration gives $c^p=1$, so $c=1$.
+\end{proof}
+
+\begin{lemma}[Trace annihilation in the linearized root equation]
+    \label{lem:periodic_root_linearization_trace}
+    \lean{IsPositiveMap.trace_eq_zero_of_power_linearization_eq_zero}
+    \leanok
+    Let $\mathcal F$ be positive, let $p>0$, and suppose that
+    $\mathcal F^p$ is irreducible and trace preserving. Let $H$ be
+    any complex-linear endomorphism of $\MN{D}$. If
+    \begin{align}
+        \sum_{k=0}^{p-1}\mathcal F^kH\mathcal F^{p-1-k} & =0,
+        \label{eq:periodic_root_linearization_zero}
+    \end{align}
+    then $\tr H(X)=0$ for every $X\in\MN{D}$.
+    No assumption of Hermiticity preservation on $H$ is required.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:periodic_positive_root_trace_preservation}
+    Put $T=\mathcal F^\dagger$ and $u=H^\dagger(\Id)$.
+    Lemma~\ref{lem:periodic_positive_root_trace_preservation} gives
+    $T(\Id)=\Id$. Taking the adjoint of~(\ref{eq:periodic_root_linearization_zero}),
+    evaluating at $\Id$, and reversing the summation order gives
+    $\sum_{k=0}^{p-1}T^ku=0$. Applying $T-\Id$ yields $T^pu=u$.
+    Irreducibility of $\mathcal F^p$ gives $u=c\Id$, so $Tu=u$.
+    The sum is therefore $pu=0$. Since $p>0$, $u=0$; trace duality
+    gives $\tr H(X)=\tr(uX)=0$.
+\end{proof}
+
+\begin{lemma}[Roots of irreducible unital channels]
+    \label{lem:periodic_irreducible_unital_root_rank}
+    \lean{IsChannel.map_one_eq_one_of_irreducible_pow,
+        Channel.choiRank_le_pow_of_irreducible_unital}
+    \leanok
+    Let $\mathcal F$ be a channel and suppose that $\mathcal F^p$ is
+    irreducible and unital. Then $\mathcal F(\Id)=\Id$. If $p>0$, then
+    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
+    The dimension is arbitrary and the power may be singular.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:periodic_unital_composition_choi_rank}
+    Commutation and unitality of the power give
+    \begin{align}
+        \mathcal F^p(\mathcal F(\Id))
+        =\mathcal F(\mathcal F^p(\Id))=\mathcal F(\Id). \notag
+    \end{align}
+    Perron uniqueness gives $\mathcal F(\Id)=c\Id$.
+    In positive dimension, trace preservation yields
+    $cD=\tr\mathcal F(\Id)=\tr\Id=D$, so $c=1$; dimension zero is
+    immediate. Lemma~\ref{lem:periodic_unital_composition_choi_rank}
+    then gives the Choi-rank inequality.
+\end{proof}
+
+\begin{lemma}[Choi rank along a channel semigroup]
+    \label{thm:periodic_projected_semigroup_rank}
+    \lean{Channel.choiRank_comp_expSemigroup_mono}
+    \leanok
+    Suppose $\mathcal S_t=e^{t\mathcal L}$ is a channel for every $t\ge0$,
+    and let $\mathcal P$ be any completely positive map. If $0\le s\le t$,
+    then $\operatorname{rank}C_{\mathcal S_s\circ\mathcal P}\le
+        \operatorname{rank}C_{\mathcal S_t\circ\mathcal P}$.
+    The map $\mathcal P$ may be singular and nonunital.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:periodic_injective_composition_choi_rank}
+    The linear map $\mathcal S_{t-s}$ is injective because its exponential
+    has linear inverse $e^{-(t-s)\mathcal L}$. It is completely positive
+    since $t-s\ge0$. Apply
+    Lemma~\ref{thm:periodic_injective_composition_choi_rank} to
+    $\mathcal S_t\circ\mathcal P=\mathcal S_{t-s}\circ\mathcal S_s\circ\mathcal P$.
+\end{proof}
+
+\begin{lemma}[Bounded roots of a projected channel semigroup]
+    \label{thm:periodic_projected_semigroup_root}
+    \lean{Channel.exists_root_choiRank_le_of_projected_semigroup}
+    \leanok
+    Suppose $\mathcal S_t=e^{t\mathcal L}$ is a channel for every $t\ge0$.
+    Let $\mathcal P$ be an idempotent channel commuting with $\mathcal L$.
+    For $t\ge0$ and a positive integer $p$, the channel
+    $\mathcal F=\mathcal S_{t/p}\circ\mathcal P$ satisfies
+    $\mathcal F^p=\mathcal S_t\circ\mathcal P$ and
+    $\operatorname{rank}C_{\mathcal F}\le
+        \operatorname{rank}C_{\mathcal S_t\circ\mathcal P}$.
+    No unitality, irreducibility, or invertibility of the target is assumed.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:periodic_projected_semigroup_rank}
+    Commutation and $\mathcal P^p=\mathcal P$ give
+    $(\mathcal S_{t/p}\circ\mathcal P)^p=\mathcal S_t\circ\mathcal P$.
+    Since $0\le t/p\le t$,
+    Lemma~\ref{thm:periodic_projected_semigroup_rank} gives the rank
+    inequality.
+\end{proof}
+
+\begin{lemma}[Sparse coupling of finite positive masses]
+    \label{thm:periodic_sparse_positive_coupling}
+    \lean{SparseCoupling.exists_probability_coupling,
+        SparseCoupling.exists_positive_mass_coupling}
+    \leanok
+    Let $(a_i)_{i=1}^m$ and $(b_j)_{j=1}^n$ be nonnegative real lists
+    with the same positive total mass, where $m,n>0$. There exist
+    $r\le m+n-1$ weighted pairs $(i_k,j_k,w_k)$, with $w_k\ge0$, such
+    that $a_i=\sum_{k:i_k=i}w_k$ and $b_j=\sum_{k:j_k=j}w_k$.
+    This includes probability lists as the case of total mass one.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Normalize the common mass to one. The pair of marginal vectors belongs
+    to the convex hull of pairs of standard basis vectors.
+    Carath\'eodory's theorem supplies an affinely independent subfamily.
+    Since the first marginal of each point has total one, that family is
+    also linearly independent. It lies in the codimension-one subspace
+    where the two marginal totals agree, so its cardinality is at most
+    $m+n-1$. Undo normalization to obtain the weighted pairs.
+\end{proof}
+
+\begin{lemma}[Sparse Kraus coupling of positive marginals]
+    \label{thm:periodic_sparse_kraus_marginals}
+    \lean{Matrix.exists_kraus_coupling_of_trace_eq}
+    \leanok
+    Let $A\in\MN{n}$ and $B\in\MN{m}$ be positive semidefinite
+    matrices of the same positive trace. There exist rectangular matrices
+    $K_1,\ldots,K_r\in M_{n,m}(\C)$ with
+    $r\le\operatorname{rank}A+\operatorname{rank}B-1$ such that
+    $\sum_iK_iK_i^\dagger=A$ and $\sum_iK_i^\dagger K_i=B$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:periodic_sparse_positive_coupling}
+    Diagonalize the two marginals and discard their zero eigenvalues.
+    Apply Lemma~\ref{thm:periodic_sparse_positive_coupling} to their
+    positive eigenvalue lists. For each weighted pair use
+    $K_k=\sqrt{w_k}\ketbra{u_{i_k}}{v_{j_k}}$, where $u_i,v_j$
+    are unit eigenvectors. The two marginal identities follow by summing
+    the row and column masses.
+\end{proof}
+
+\begin{lemma}[Sparse Kraus coupling of a faithful input and trace effect]
+    \label{thm:periodic_sparse_kraus_state_effect}
+    \lean{Matrix.exists_kraus_state_effect_coupling}
+    \leanok
+    Let $\rho\in\MN{m}$ be positive definite, and let
+    $A\in\MN{n}$ and $B\in\MN{m}$ be positive semidefinite with
+    $\tr A=\tr(B\rho)>0$.
+    There exist $r\le\operatorname{rank}A+\operatorname{rank}B-1$
+    matrices $K_i\in M_{n,m}(\C)$ satisfying
+    $\sum_iK_i\rho K_i^\dagger=A$ and $\sum_iK_i^\dagger K_i=B$.
+    Trace one is not required of $\rho$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:periodic_sparse_kraus_marginals}
+    Apply Lemma~\ref{thm:periodic_sparse_kraus_marginals} to $A$ and
+    $D=\rho^{1/2}B\rho^{1/2}$. They have the same positive trace, and
+    $D$ has the rank of $B$. If $L_i$ are the resulting matrices, take
+    $K_i=L_i\rho^{-1/2}$ and use the two inverse-square-root identities.
+\end{proof}
+
+\begin{lemma}[Connected coefficient graphs and word spaces]
+    \label{thm:periodic_connected_word_span}
+    \lean{Matrix.finrank_span_le_wordSpace_add_one,
+        Matrix.finrank_span_le_wordSpace_of_diagonal,
+        Matrix.finrank_span_le_wordSpace_add_one_of_nonzero,
+        Matrix.finrank_span_le_wordSpace_of_diagonal_of_nonzero}
+    \leanok
+    Let $G$ be a connected graph on an index set $I$, let $x_i\in K^n$
+    be vectors over a field $K$, and let $f:K^n\to K$ be linear with
+    $f(x_i)\ne0$ for every $i$. Suppose a subspace $W\subseteq M_n(K)$
+    contains at least one of $x_ix_j^{\mathsf T}$ and
+    $x_jx_i^{\mathsf T}$ for every edge $\{i,j\}$ of $G$. Then
+    \begin{align}
+        \dim\operatorname{span}\{x_i:i\in I\} & \le\dim W+1. \notag
+    \end{align}
+    If $W$ also contains $x_{i_0}x_{i_0}^{\mathsf T}$ for some vertex
+    $i_0$, the stronger bound without the final $1$ holds.
+    When $K$ is infinite and $I$ is finite, it suffices to assume that all
+    $x_i$ are nonzero: a suitable $f$ then exists.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Apply the linear contraction
+    $\delta_f(xy^{\mathsf T})=f(y)x-f(x)y$.
+    Along a graph path, every coefficient belongs to
+    $\delta_f(W)+Kx_{i_0}$, so the coefficient span has dimension at most
+    $\dim\delta_f(W)+1$. Rank-nullity gives the first bound.
+    The nonzero diagonal outer product belongs to the kernel of the
+    restricted contraction, which gives the stronger bound.
+    Over an infinite field, choose the functional outside the finitely
+    many proper hyperplanes annihilating a coefficient.
+\end{proof}
+
+\begin{lemma}[Orthogonal decomposition of coefficient noise]
+    \label{thm:periodic_orthogonal_noise_decomposition}
+    \lean{KrausNoise.exists_orthogonal_noise_decomposition}
+    \leanok
+    Let $E$ be a finite-dimensional real or complex inner product space,
+    and let $(u_i)$ and $(v_j)$ be two families of vectors. Write
+    $W=\operatorname{span}\{u_i\}$. There exist $v_{0,j}\in W$ and
+    $v_{1,j}\in W^\perp$ with $v_j=v_{0,j}+v_{1,j}$ such that
+    \begin{align}
+        \langle u_i,v_j\rangle             & =\langle u_i,v_{0,j}\rangle, \notag \\
+        \langle v_i,v_j\rangle             & =\langle v_{0,i},v_{0,j}\rangle
+        +\langle v_{1,i},v_{1,j}\rangle, \notag                                  \\
+        \dim\operatorname{span}\{u_i,v_j\} & =\dim W+\dim\operatorname{span}\{v_{1,j}\}.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Take $v_{0,j}$ to be the orthogonal projection of $v_j$ onto $W$,
+    and let $v_{1,j}=v_j-v_{0,j}$. Orthogonality gives the inner product
+    identities. The full coefficient span is the orthogonal sum of $W$
+    and the residual span, so the dimensions add.
+\end{proof}
+
+\begin{lemma}[Exact powers under an annihilating perturbation]
+    \label{thm:periodic_annihilating_power_perturbation}
+    \lean{add_pow_eq_of_annihilating_square_zero}
+    \leanok
+    Let $F,H$ belong to a semiring and suppose $FH=HF=H^2=0$.
+    Then $(F+H)^p=F^p$ for every integer $p\ge2$.
+    In particular this applies to endomorphisms of a matrix algebra.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Expand the square. Inductively, multiply by $F+H$ and use
+    $F^kH=0$ for every $k>0$. All mixed terms vanish.
+\end{proof}
+
+\begin{lemma}[Exact powers from a preserved square]
+    \label{thm:periodic_square_preserving_power_perturbation}
+    \lean{add_pow_eq_of_sq_eq_of_sq_mul_eq_zero,
+        add_pow_eq_of_anticommuting_square_zero}
+    \leanok
+    Let $F,H$ lie in a semiring. If $(F+H)^2=F^2$ and $F^2H=0$, then
+    $(F+H)^p=F^p$ for every $p\ge2$. In particular, this holds when
+    $FH+HF=0$, $H^2=0$, and $F^2H=0$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    For every $k\ge2$, the identity $F^kH=0$ follows by factoring out
+    $F^2H$. Induction now multiplies the preserved power by $F+H$.
+    The special case follows by expanding the square.
+\end{proof}
+
+\begin{lemma}[An annihilating direction in an isolated matrix corner]
+    \label{thm:periodic_annihilating_corner_lift}
+    \lean{Matrix.exists_annihilating_corner_perturbation}
+    \leanok
+    Let $V\in M_{D,m}(\C)$ and $W\in M_{D,n}(\C)$ satisfy
+    $V^\dagger V=\Id_m$, $W^\dagger W=\Id_n$, and $V^\dagger W=0$.
+    Let $F:\MN{D}\to\MN{D}$ and $L:\MN{m}\to\MN{n}$ be complex linear.
+    Suppose $L$ is nonzero and Hermitian preserving, with
+    $\tr L(Y)=0$ for all $Y$ and $L(\rho)=0$ for a fixed
+    matrix $\rho$. Assume there are a linear functional $\phi$ and a
+    matrix $\sigma$ such that
+    \begin{align}
+        V^\dagger F(X)V & =\phi(X)\rho, \notag      \\
+        F(WYW^\dagger)  & =\tr(Y)\sigma. \notag
+    \end{align}
+    The map $K(X)=WL(V^\dagger XV)W^\dagger$ is nonzero, Hermitian
+    preserving, and has zero output trace. Moreover,
+    $FK=KF=K^2=0$, so $(F+K)^p=F^p$ for every $p\ge2$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:periodic_annihilating_power_perturbation}
+    Extracting the input corner of the output corner gives zero by
+    $V^\dagger W=0$. The two branch identities and the two constraints
+    on $L$ give $FK=KF=0$; the corner orthogonality gives $K^2=0$.
+    The isometric left inverses show that $K$ cannot vanish unless $L$
+    vanishes. Cyclicity of trace and Hermitian congruence give the
+    remaining properties. Apply
+    Lemma~\ref{thm:periodic_annihilating_power_perturbation}.
+\end{proof}
+
+\begin{lemma}[Existence of an isolated-corner direction]
+    \label{thm:periodic_corner_direction_exists}
+    \lean{Matrix.exists_nonzero_trace_zero_map_killing_hermitian,
+        Matrix.exists_annihilating_corner_perturbation_of_two_le}
+    \leanok
+    Let $m,n\ge2$ and let $\rho\in\MN{m}$ be Hermitian.
+    There is a nonzero Hermitian-preserving complex-linear map
+    $L:\MN{m}\to\MN{n}$ with $L(\rho)=0$ and
+    $\tr L(Y)=0$ for every $Y$. Consequently, the branch identities
+    and isometries of Lemma~\ref{thm:periodic_annihilating_corner_lift}
+    give a nonzero Hermitian-preserving $K$ of zero output trace
+    satisfying $FK=KF=K^2=0$ and $(F+K)^p=F^p$ for every $p\ge2$,
+    without a supplied map $L$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:periodic_annihilating_corner_lift}
+    Choose distinct input coordinates $i,j$. If $\rho_{ii}=0$, use
+    $\psi(Y)=Y_{ii}$; otherwise use
+    $\psi(Y)=\rho_{jj}Y_{ii}-\rho_{ii}Y_{jj}$.
+    This is a nonzero complex-linear functional, real on Hermitian
+    inputs, with $\psi(\rho)=0$. For distinct output coordinates $u,v$,
+    set $L(Y)=\psi(Y)(E_{uu}-E_{vv})$. This has all claimed properties.
+    Apply Lemma~\ref{thm:periodic_annihilating_corner_lift}.
+\end{proof}
+
+\begin{lemma}[A coupled perturbation in two adjacent corners]
+    \label{thm:periodic_two_corner_perturbation}
+    \lean{Matrix.exists_anticommuting_two_corner_perturbation}
+    \leanok
+    Let $V\in M_{D,a}(\C)$, $W\in M_{D,b}(\C)$ and
+    $U\in M_{D,c}(\C)$ satisfy $W^\dagger W=\Id_b$,
+    $U^\dagger U=\Id_c$ and $V^\dagger W=V^\dagger U=W^\dagger U=0$.
+    Let $F:\MN{D}\to\MN{D}$, $P:\MN{a}\to\MN{b}$, $Q:\MN{b}\to\MN{c}$ and
+    $H:\MN{b}\to\MN{b}$ be complex linear, with $P,Q,H$ Hermitian preserving.
+    Suppose $Q$ preserves trace, $\tr H(Y)=0$ for every $Y$,
+    $H(P(\rho))=0$, $H^2=0$ and $QH\ne0$.
+    Assume the exact branch identities
+    \begin{align}
+        V^\dagger F(X)V & =\phi(X)\rho, \notag    \\
+        W^\dagger F(X)W & =P(V^\dagger XV), \notag \\
+        F(WYW^\dagger)  & =UQ(Y)U^\dagger, \notag \\
+        F(UZU^\dagger)  & =\tr(Z)\sigma,
+        \label{eq:periodic_two_corner_branch_identities}
+    \end{align}
+    where $\phi$ is complex linear and $\rho,\sigma$ are fixed matrices.
+    Then
+    \begin{align}
+        K(X) & =WH(P(V^\dagger XV))W^\dagger
+        -UQ(H(W^\dagger XW))U^\dagger
+        \label{eq:periodic_two_corner_direction}
+    \end{align}
+    is nonzero, Hermitian preserving and of zero output trace, with
+    $FK+KF=0$, $K^2=0$ and $F^2K=0$. Hence
+    $(F+tK)^p=F^p$ for every $t\in\C$ and $p\ge2$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:periodic_square_preserving_power_perturbation}
+    Compression of $K(X)$ to $V$ is zero and compression to $W$ is
+    $H(P(V^\dagger XV))$. Thus $K^2=0$ follows from $H^2=0$.
+    The branch identities~(\ref{eq:periodic_two_corner_branch_identities})
+    applied to~(\ref{eq:periodic_two_corner_direction}) give
+    \begin{align}
+        F(K(X))   & =UQ(H(P(V^\dagger XV)))U^\dagger=-K(F(X)), \notag \\
+        F^2(K(X)) & =\tr(Q(H(P(V^\dagger XV))))\sigma=0.
+        \label{eq:periodic_two_corner_cancellation}
+    \end{align}
+    On an input $WYW^\dagger$, the $U$ compression of $K$ recovers
+    $-Q(H(Y))$, so $QH\ne0$ gives $K\ne0$. Cyclicity of trace and
+    Hermitian congruence give the remaining properties. Apply
+    Lemma~\ref{thm:periodic_square_preserving_power_perturbation}
+    to $tK$.
+\end{proof}
+
+\begin{lemma}[Rank reduction on a positive matrix face]
+    \label{thm:periodic_positive_pencil_boundary}
+    \lean{Matrix.exists_posSemidef_rank_lt_on_trace_zero_line,
+        Matrix.exists_posSemidef_rank_lt_on_isometric_face}
+    \leanok
+    Let $A\in\MN{D}$ be positive definite and let $H$ be a nonzero
+    Hermitian matrix with trace zero. There is a nonzero real $t$ such
+    that $A+tH$ is positive semidefinite and has smaller rank than $A$.
+    More generally, if $V^\dagger V=\Id_r$, $G\in\MN{r}$ is positive
+    definite, and $J\in\MN{r}$ is nonzero Hermitian with trace zero,
+    then $VGV^\dagger+tVJV^\dagger$ is positive semidefinite and has
+    smaller rank than $VGV^\dagger$ for some nonzero real $t$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The positive semidefinite matrices of fixed trace form a compact set.
+    The nonconstant affine line has compact inverse image, so its
+    admissible parameters have a maximum. At that parameter the matrix
+    cannot be positive definite, since positive definiteness is the
+    interior of the positive semidefinite cone in the Hermitian space.
+    Its rank is therefore smaller. If $V^\dagger V=\Id_r$, then
+    $B\succeq0$ implies $VBV^\dagger\succeq0$, and
+    \begin{align}
+        V^\dagger(VBV^\dagger)V & =B.
+        \label{eq:periodic_positive_face_recovery}
+    \end{align}
+    Consequently
+    \begin{align}
+        \operatorname{rank}B\le\operatorname{rank}(VBV^\dagger)
+        \le\operatorname{rank}B,
+        \label{eq:periodic_positive_face_rank}
+    \end{align}
+    which transports the rank decrease to the ambient face.
+\end{proof}
+
+\begin{lemma}[Channel rank reduction inside a supported Choi face]
+    \label{thm:periodic_supported_choi_root_reduction}
+    \lean{Channel.exists_channel_choiRank_lt_of_supported_annihilating_direction}
+    \leanok
+    Let $D>0$ and let $\mathcal F:\MN{D}\to\MN{D}$ be a channel.
+    Let $\mathcal K$ be complex linear, with $\tr\mathcal K(X)=0$
+    for every $X$ and
+    $\mathcal F\mathcal K=\mathcal K\mathcal F=\mathcal K^2=0$.
+    Suppose there are matrices $V,G,J$ satisfying
+    $C_{\mathcal F}=VGV^\dagger$, $C_{\mathcal K}=VJV^\dagger$,
+    and $V^\dagger V=\Id_r$, where $G\in\MN{r}$ is positive
+    definite and $J\in\MN{r}$ is nonzero Hermitian.
+    There is a nonzero real $t$ such that $\mathcal F+t\mathcal K$
+    is a channel with strictly smaller Choi rank than $\mathcal F$, and
+    $(\mathcal F+t\mathcal K)^p=\mathcal F^p$ for every integer $p\ge2$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:periodic_positive_pencil_boundary,
+        thm:periodic_annihilating_power_perturbation}
+    For real $t$,
+    \begin{align}
+        \tr((\mathcal F+t\mathcal K)(X))
+        =\tr\mathcal F(X)+t\tr\mathcal K(X)=\tr X.
+        \label{eq:periodic_supported_choi_trace_preservation}
+    \end{align}
+    Thus $\tr C_{\mathcal F+\mathcal K}=\tr C_{\mathcal F}=1$, and
+    \begin{align}
+        \tr J=\tr(JV^\dagger V)=\tr(VJV^\dagger)
+        =\tr C_{\mathcal K}
+        =\tr C_{\mathcal F+\mathcal K}-\tr C_{\mathcal F}=0.
+        \label{eq:periodic_supported_choi_direction_trace}
+    \end{align}
+    Apply Lemma~\ref{thm:periodic_positive_pencil_boundary} to $G+tJ$.
+    Since
+    \begin{align}
+        C_{\mathcal F+t\mathcal K}
+        =C_{\mathcal F}+tC_{\mathcal K}=V(G+tJ)V^\dagger,
+        \label{eq:periodic_supported_choi_endpoint}
+    \end{align}
+    the endpoint gives complete positivity and the strict Choi-rank
+    decrease. The identities
+    $\mathcal F(t\mathcal K)=(t\mathcal K)\mathcal F=(t\mathcal K)^2=0$
+    and Lemma~\ref{thm:periodic_annihilating_power_perturbation} give
+    every claimed power identity.
+\end{proof}
+
+\begin{lemma}[Channel rank reduction along a coupled direction]
+    \label{thm:periodic_supported_choi_coupled_root_reduction}
+    \lean{Channel.exists_channel_choiRank_lt_of_supported_anticommuting_direction}
+    \leanok
+    Let $D>0$ and let $\mathcal F:\MN{D}\to\MN{D}$ be a channel.
+    Let $\mathcal K$ be complex linear, with $\tr\mathcal K(X)=0$
+    for every $X$, $\mathcal F\mathcal K+\mathcal K\mathcal F=0$,
+    $\mathcal K^2=0$ and $\mathcal F^2\mathcal K=0$.
+    Suppose $C_{\mathcal F}=VGV^\dagger$, $C_{\mathcal K}=VJV^\dagger$
+    and $V^\dagger V=\Id_r$, where $G\in\MN{r}$ is positive definite
+    and $J\in\MN{r}$ is nonzero Hermitian.
+    There is a nonzero real $t$ such that $\mathcal F+t\mathcal K$
+    is a channel of strictly smaller Choi rank than $\mathcal F$, with
+    $(\mathcal F+t\mathcal K)^p=\mathcal F^p$ for every integer $p\ge2$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:periodic_positive_pencil_boundary,
+        thm:periodic_square_preserving_power_perturbation}
+    The zero-output-trace condition gives
+    $\tr C_{\mathcal F+\mathcal K}=\tr C_{\mathcal F}=1$ and
+    \begin{align}
+        \tr J=\tr(JV^\dagger V)=\tr(VJV^\dagger)
+        =\tr C_{\mathcal K}
+        =\tr C_{\mathcal F+\mathcal K}-\tr C_{\mathcal F}=0.
+        \label{eq:periodic_coupled_choi_direction_trace}
+    \end{align}
+    Apply Lemma~\ref{thm:periodic_positive_pencil_boundary} to $G+tJ$.
+    The identity
+    \begin{align}
+        C_{\mathcal F+t\mathcal K}=V(G+tJ)V^\dagger
+        \label{eq:periodic_coupled_choi_endpoint}
+    \end{align}
+    gives complete positivity and the Choi-rank comparison, while
+    $\tr((\mathcal F+t\mathcal K)(X))=\tr X$ gives trace preservation.
+    Finally,
+    \begin{align}
+        \mathcal F(t\mathcal K)+(t\mathcal K)\mathcal F
+        =t(\mathcal F\mathcal K+\mathcal K\mathcal F)=0, \notag \\
+        (t\mathcal K)^2=t^2\mathcal K^2=0, \notag               \\
+        \mathcal F^2(t\mathcal K)=t\mathcal F^2\mathcal K=0.
+        \label{eq:periodic_coupled_scaled_direction}
+    \end{align}
+    Apply Lemma~\ref{thm:periodic_square_preserving_power_perturbation}.
+\end{proof}

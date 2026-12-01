@@ -3935,6 +3935,25 @@ Theorem~\ref{thm:trace_norm_abs}.
     trace $q$. Finite interior diameter implies the common-kernel premise.
 \end{proof}
 
+\begin{lemma}[Coordinate density matrices]
+    \label{lem:coordinate_density_matrices}
+    \lean{Matrix.single_mem_densityMatrices,Matrix.single_diag_ne_of_ne,
+        Matrix.exists_ne_densityMatrices}
+    \leanok
+    \uses{def:density_matrices}
+    For every $i\in\Fin{d}$, the diagonal matrix unit $E_{ii}$ is a
+    density matrix, and $E_{ii}\ne E_{jj}$ whenever $i\ne j$. In
+    particular, every dimension $d\ge2$ admits two distinct density
+    matrices.
+\end{lemma}
+\begin{proof}\leanok
+    The diagonal matrix $E_{ii}$ has nonnegative diagonal entries and
+    trace one, so it is positive semidefinite of trace one. If $i\ne j$,
+    the $(i,i)$ entries of $E_{ii}$ and $E_{jj}$ are $1$ and $0$,
+    respectively. For $d\ge2$, taking $i=0$ and $j=1$ yields two
+    distinct density matrices.
+\end{proof}
+
 \begin{definition}[Symmetric transpose-depolarizing endpoint]
     \label{def:symmetric_transpose_depolarizing}
     \lean{Matrix.symmetricTransposeDepolarizing,Matrix.symmetricTransposeDepolarizing_apply,
@@ -3977,7 +3996,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{lem:symmetric_transpose_depolarizing_choi,
         thm:state_minorization_bounds_trace_memory,thm:state_minorization_attained,
-        lem:state_minorant_positive_residual,thm:transpose_positive_trace_preserving}
+        lem:state_minorant_positive_residual,lem:coordinate_density_matrices,
+        thm:transpose_positive_trace_preserving}
     If $d\ge2$, then $\kappa(T_+)=q$ and
     $\alpha_{\mathrm{MD}}(T_+)=dq$. The state minorant $B_+$ attains this mass.
 \end{proposition}
@@ -4046,6 +4066,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.traceMemoryCoefficient_antisymmetricTransposeDepolarizing_lt_one}
     \leanok
     \uses{def:antisymmetric_transpose_depolarizing,def:trace_memory_coefficient,
+        lem:coordinate_density_matrices,
         thm:reduction_map_one_completely_copositive,cor:trace_norm_contractivity_states,
         thm:trace_memory_coefficient_characterizations}
     For $d\ge2$, the map $T_-$ is CPTP. For any states $P,Q$ and integer $n\ge0$,
@@ -4089,7 +4110,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.stateMinorizationMass_antisymmetricTransposeDepolarizing}
     \leanok
     \uses{def:antisymmetric_transpose_depolarizing,def:state_minorization_mass,
-        lem:state_minorant_positive_residual,thm:state_minorization_attained,
+        lem:state_minorant_positive_residual,lem:coordinate_density_matrices,
+        thm:state_minorization_attained,
         prop:antisymmetric_transpose_depolarizing_contraction}
     For $d\ge2$ the only positive common lower bound for the output states
     of $T_-$ is zero, so $\alpha_{\mathrm{MD}}(T_-)=0$.

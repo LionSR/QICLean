@@ -100,23 +100,6 @@ theorem traceNorm_sub_antisymmetricTransposeDepolarizing (hd : 2 ≤ d)
     abs_of_nonneg (inv_dimension_sub_one_nonneg hd),
     transpose_isometry_on_density_differences hP hQ]
 
-private theorem coordinate_mem_density (i : Fin d) :
-    Matrix.single i i (1 : ℂ) ∈ densityMatrices d := by
-  refine ⟨?_, by simp⟩
-  rw [← diagonal_single, posSemidef_diagonal_iff]
-  intro j
-  by_cases hj : j = i <;> simp [hj]
-
-private theorem exists_ne_density (hd : 2 ≤ d) :
-    ∃ P ∈ densityMatrices d, ∃ Q ∈ densityMatrices d, P ≠ Q := by
-  let i : Fin d := ⟨0, by omega⟩
-  let j : Fin d := ⟨1, by omega⟩
-  have hij : i ≠ j := by intro h; have := congrArg Fin.val h; simp [i, j] at this
-  refine ⟨_, coordinate_mem_density i, _, coordinate_mem_density j, ?_⟩
-  intro he
-  have h := congrArg (fun A : Mat => A i i) he
-  simp [hij.symm] at h
-
 /-- On coordinate input `i` the output vanishes in coordinate `i`. -/
 theorem antisymmetricTransposeDepolarizing_single_apply_diag (i : Fin d) :
     antisymmetricTransposeDepolarizing d (Matrix.single i i 1) i i = 0 := by
@@ -132,7 +115,7 @@ theorem eq_zero_of_mem_stateMinorants_antisymmetricTransposeDepolarizing
   rw [Matrix.trace]
   apply Finset.sum_eq_zero
   intro i _
-  have hs := Matrix.le_iff.mp (hle _ (coordinate_mem_density i))
+  have hs := Matrix.le_iff.mp (hle _ (single_mem_densityMatrices i))
   have hi := hs.diag_nonneg (i := i)
   rw [Matrix.sub_apply, antisymmetricTransposeDepolarizing_single_apply_diag, zero_sub,
     neg_nonneg] at hi
@@ -191,7 +174,7 @@ theorem traceMemoryCoefficient_antisymmetricTransposeDepolarizing_pow
   apply le_antisymm
   · exact traceMemoryCoefficient_le_of_density _ (pow_nonneg (inv_dimension_sub_one_nonneg hd) n)
       (fun _ hP _ hQ => (hscale hP hQ).le)
-  · obtain ⟨P, hP, Q, hQ, hne⟩ := exists_ne_density hd
+  · obtain ⟨P, hP, Q, hQ, hne⟩ := exists_ne_densityMatrices hd
     have h := traceNorm_map_sub_le_traceMemoryCoefficient
       ((antisymmetricTransposeDepolarizing d) ^ n) hP hQ
     rw [hscale hP hQ] at h
