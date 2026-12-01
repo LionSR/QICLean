@@ -3642,6 +3642,149 @@ Theorem~\ref{thm:trace_norm_abs}.
     induced-norm estimates.
 \end{proof}
 
+\section{Deterministic rates for channel products}
+
+\begin{lemma}[Contained windows and products of one-step bounds]
+    \label{lem:trace_memory_deterministic_window_bounds}
+    \lean{Matrix.traceMemoryCoefficient_le_one_of_mapsTo,
+        Matrix.traceMemoryCoefficient_channelTimeWindow_add_le,
+        Matrix.traceMemoryCoefficient_channelTimeWindow_le_one,
+        Matrix.traceMemoryCoefficient_channelTimeWindow_le_subwindow,
+        Matrix.traceMemoryCoefficient_channelTimeWindow_le_prod}
+    \leanok
+    \uses{lem:trace_memory_window_splitting,thm:trace_memory_coefficient_products,
+        thm:trace_memory_coefficient_characterizations}
+    Let $W(s,n)$ be the product of $n$ state-preserving maps starting
+    at $s$. Its coefficient is at most one. For any offset $u$ and
+    length $l$ with $u+l\le n$, and one-step bounds
+    $\kappa(T_{s+j})\le b_{s+j}$ for $0\le j<n$, one has
+    \begin{align}
+        \kappa(W(s,m+k))&\le \kappa(W(s+m,k))\kappa(W(s,m)),\\
+        \kappa(W(s,n))&\le \kappa(W(s+u,l)),\\
+        \kappa(W(s,n))&\le\prod_{j=0}^{n-1}b_{s+j}.
+        \notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    The diameter of a set of states is at most two, and the coefficient
+    equals half the diameter of the outputs. Split the larger window at
+    the endpoints of the contained window. Submultiplicativity applies
+    because each inner product preserves states; the prefix and suffix
+    contribute factors at most one. The one-step product follows by
+    induction, using the unit bound for the empty product.
+\end{proof}
+
+\begin{proposition}[Accumulated one-step budgets]
+    \label{prop:trace_memory_one_step_budget_rates}
+    \lean{Matrix.traceMemoryCoefficient_channelTimeWindow_le_exp_sum,
+        Matrix.traceMemoryCoefficient_channelTimeWindow_le_pow_good_steps}
+    \leanok
+    \uses{lem:trace_memory_deterministic_window_bounds}
+    Suppose $\kappa(T_{s+j})\le 1-a_{s+j}$ for $0\le j<n$.
+    Then $\kappa(W(s,n))\le \exp(-\sum_{j=0}^{n-1}a_{s+j})$.
+    If the budgets are nonnegative and $r\le1$, then also
+    $\kappa(W(s,n))\le(1-r)^{G_r}$, where
+    $G_r=\#\{0\le j<n:a_{s+j}\ge r\}$.
+    These are the bounds of
+    \cite[Proposition~3.7]{Pathirana2026AsymptoticReplacement}.
+\end{proposition}
+\begin{proof}\leanok
+    The individual factors $1-a_{s+j}$ are nonnegative by the
+    coefficient bounds. Apply $1-x\le e^{-x}$ at each step and use
+    multiplicativity of the exponential. For the threshold estimate,
+    split the product into the good steps, whose factors are at most
+    $1-r$, and the other steps, whose factors are at most one.
+\end{proof}
+
+\begin{lemma}[Contraction estimates for disjoint blocks]
+    \label{lem:trace_memory_disjoint_block_rates}
+    \lean{Matrix.traceMemoryCoefficient_channelTimeWindow_le_prod_disjoint}
+    \leanok
+    \uses{lem:trace_memory_deterministic_window_bounds}
+    If $[u_i,v_i)$ are ordered disjoint blocks in $[0,n)$ and
+    $\kappa(W(s+u_i,v_i-u_i))\le b_i$, then
+    $\kappa(W(s,n))\le\prod_{i=0}^{k-1}b_i$.
+    This is the block product estimate of
+    \cite[Equation~(3.2)]{Pathirana2026AsymptoticReplacement}.
+\end{lemma}
+\begin{proof}\leanok
+    Induct on the number of blocks and split at the start of the last
+    block. The prefix contains all previous blocks, and the suffix
+    inherits the bound of its contained last block. If no blocks are
+    selected use the unit bound.
+\end{proof}
+
+\begin{definition}[Uniform good blocks]
+    \label{def:trace_memory_uniform_good_blocks}
+    \lean{Matrix.HasUniformTraceMemoryBlocks}
+    \leanok
+    \uses{def:trace_memory_time_windows,def:trace_memory_coefficient}
+    A product has uniform $(\ell,M,q)$ good blocks when every
+    length-$M$ window contains a length-$\ell$ window with coefficient
+    at most $q$. Equivalently, for every $s$ there is an offset $u$ with
+    $u+\ell\le M$ and $\kappa(W(s+u,\ell))\le q$.
+\end{definition}
+
+\begin{proposition}[Rates from bounded gaps]
+    \label{prop:trace_memory_good_block_rates}
+    \lean{Matrix.HasUniformTraceMemoryBlocks.window_le,
+        Matrix.traceMemoryCoefficient_channelTimeWindow_le_pow_div,
+        Matrix.HasUniformTraceMemoryBlocks.coefficient_le,
+        Matrix.HasUniformTraceMemoryBlocks.coefficient_le_exp,
+        Matrix.HasUniformTraceMemoryBlocks.diameter_le,
+        Matrix.HasUniformTraceMemoryBlocks.replacement_error_le}
+    \leanok
+    \uses{def:trace_memory_uniform_good_blocks,lem:trace_memory_deterministic_window_bounds,
+        thm:trace_memory_coefficient_characterizations,thm:trace_memory_replacement_comparison}
+    Suppose the maps preserve states and have uniform $(\ell,M,q)$ good
+    blocks. Each length-$M$ window has coefficient at most $q$. For
+    $M>0$ and $0\le q$, writing $k=\lfloor n/M\rfloor$ gives
+    \begin{align}
+        \kappa(W(s,n)) &\le q^k,\qquad
+        \operatorname{diam}_{\tr}(W(s,n)(\mathcal S))\le 2q^k,\\
+        \lVert W(s,n)-R_{W(s,n)(\tau)}\rVert_{1\to1}&\le 4q^k
+        \qquad(\tau\in\mathcal S).
+        \notag
+    \end{align}
+    For $0<q<1$, the coefficient is at most
+    $q^{-1}\exp((\log q)n/M)$.
+    See \cite[Proposition~3.9]{Pathirana2026AsymptoticReplacement}.
+\end{proposition}
+\begin{proof}\leanok
+    A length-$M$ window inherits the bound from its contained good
+    block. Multiply the estimates of the $k$ whole chunks and use the
+    unit bound on the remainder. The diameter and induced-norm bounds
+    follow from their respective coefficient estimates. For the
+    exponential form use $k\ge n/M-1$ and $\log q<0$.
+\end{proof}
+
+\begin{corollary}[Quantitative forward and pullback replacement]
+    \label{cor:trace_memory_good_block_pullback_rates}
+    \lean{Matrix.HasUniformTraceMemoryBlocks.tendsto_coefficient_zero,
+        Matrix.HasUniformTraceMemoryBlocks.existsUnique_pullback_with_rates}
+    \leanok
+    \uses{prop:trace_memory_good_block_rates,thm:trace_memory_pullback_equivalence,
+        thm:trace_memory_pullback_evolution}
+    Under the good-block hypotheses with $M>0$ and $0\le q<1$, the
+    coefficient decays to zero for every sequence of starting times.
+    If a reference state exists, the unique pullback replacement family
+    $(\eta_t)$ satisfies
+    \begin{align}
+        \lVert U_t(n)-R_{\eta_t}\rVert_{1\to1}
+        &\le4q^{\lfloor n/M\rfloor},\\
+        \lVert W(s,n)-R_{\eta_{s+n}}\rVert_{1\to1}
+        &\le4q^{\lfloor n/M\rfloor}.
+        \notag
+    \end{align}
+\end{corollary}
+\begin{proof}\leanok
+    The bound independent of the starting time tends to zero as
+    $n/M$ tends to infinity. In particular it gives decay at every
+    fixed terminal time, hence the unique pullback replacement family.
+    Apply the two boundary-state error estimates and substitute the
+    uniform coefficient bound.
+\end{proof}
+
 \section{State-level Markov--Dobrushin minorization}
 
 \begin{definition}[State minorants and their mass]
