@@ -360,7 +360,7 @@ $2\lceil\log_d B\rceil T$.
         QuantumCircuit.IsBoundedProtocol.unblock_ring}
     \leanok
     \uses{def:circuits_ring_blocking, def:circuits_ring_geometry, def:circuits_dim_bounded,
-        def:protocols_protocol, lem:protocols_conversion, lem:port_bounded_protocol_basic}
+        def:protocols_protocol}
     Let $M\ge 2$ and $q\ge 1$, group the sites of the ring of $Mq$ sites into $M$ blocks of
     size $q$ along $s\mapsto\lfloor s/q\rfloor$, and write $\mathcal R_X,\mathcal R_Y,\mathcal R_Z$
     for the canonical reblocking star-isomorphisms from the $M$-block matrix algebras to the
@@ -391,7 +391,7 @@ $2\lceil\log_d B\rceil T$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:circuits_ring_blocking, thm:circuits_coarsen, def:protocols_protocol,
-        lem:protocols_conversion, lem:port_bounded_protocol_basic, lem:port_unblock_arith}
+        thm:protocols_comp, lem:port_unblock_arith}
     For any layer $L$ on the $M$-block ring, pairwise disjointness of its active cells on the ring
     of $M\ge 2$ blocks ensures that whenever block $b$ is active, block $b+1$ is not active, so a
     Boolean anchor assignment placing active blocks $b$ at their right boundary $bq+(q-1)$ and all
@@ -420,7 +420,7 @@ $2\lceil\log_d B\rceil T$.
     \label{cor:port_unblock_port_ring}
     \lean{QuantumCircuit.IsBoundedProtocol.unblock_portRing_of_code}
     \leanok
-    \uses{def:circuits_ring_blocking, def:protocols_port_ring, lem:port_bounded_protocol_basic}
+    \uses{def:circuits_ring_blocking, def:protocols_port_ring, def:protocols_protocol}
     Let $M\ge 2$, $q\ge 1$, $d\ge 1$, and $B\le d^k$, and let $\Phi$ be a $B$-bounded depth-$T$
     protocol on the $M$-block ring with unblocked channel
     $\widetilde{\Phi} = \mathcal R_Z \circ \Phi \circ \mathcal R_X^{-1}$. For any sitewise wire
