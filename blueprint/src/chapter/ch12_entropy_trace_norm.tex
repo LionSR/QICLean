@@ -3526,7 +3526,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     Some feasible $B$ attains $\tr[B]=\alpha_{\mathrm{MD}}(T)$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:state_minorant_positive_residual,thm:density_compact}
+    \uses{lem:state_minorant_positive_residual}
     For any fixed input state $\tau$, feasibility gives $0\le B\le T(\tau)$,
     so $0\le\tr[B]\le1$. The positive semidefinite trace-bounded set is
     bounded, and the feasible set is closed as an intersection of closed
@@ -3552,11 +3552,16 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{lem:state_minorant_positive_residual,thm:state_minorization_attained,
         thm:scaled_trace_norm_contractivity,thm:trace_memory_coefficient_characterizations}
-    The positive residual $T-R_B$ scales the trace by the nonnegative
-    number $1-\tr[B]$ and agrees with $T$ on trace-zero inputs. Scaled
-    trace-norm contractivity on Hermitian inputs and the least-bound
-    characterization give the inequality. Take a trace-maximal minorant
-    for the second bound; no division by the residual trace is needed.
+    The positive residual $T-R_B$ satisfies
+    \begin{align}
+        \tr[(T-R_B)(X)]&=(1-\tr[B])\tr[X],
+        &(T-R_B)(H)&=T(H)\quad\text{for }\tr[H]=0,
+        \notag
+    \end{align}
+    with nonnegative factor $1-\tr[B]$. Scaled trace-norm contractivity on
+    Hermitian inputs and the least-bound characterization give the inequality.
+    Take a trace-maximal minorant for the second bound; no division by the
+    residual trace is needed.
 \end{proof}
 
 \begin{theorem}[Composition of state minorants]
@@ -3604,6 +3609,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:state_minorization_bounds_trace_memory,thm:state_minorization_attained,
+        thm:density_compact,thm:trace_memory_coefficient_characterizations,
         thm:trace_memory_replacement_comparison,lem:compact_psd_common_kernel_uniform_scale,
         thm:positive_matrix_map_projective_diameter_common_kernel}
     Mass one forces $\kappa(T)=0$, which characterizes exact replacement.
@@ -3624,10 +3630,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     The qubit damping channel $\mathcal A_r$ has mass zero for
     $0<r\le1$, and mass one at $r=0$. In particular, for $0<r<1$,
     \begin{align}
-        \kappa(\mathcal A_r)&=r<1,
-        &1-\alpha_{\mathrm{MD}}(\mathcal A_r)&=1.
+        \kappa(\mathcal A_r)&<1,
+        &1-\alpha_{\mathrm{MD}}(\mathcal A_r)&=1,
         \notag
     \end{align}
+    where $\kappa(\mathcal A_r)=r$ by
+    Theorem~\ref{thm:qubit_amplitude_damping_exact_trace_contraction}.
     This is the strict-contraction separation following
     \cite[Proposition~2.6]{Pathirana2026AsymptoticReplacement}.
 \end{theorem}
@@ -3635,12 +3643,14 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{lem:state_minorant_positive_residual,thm:state_minorization_attained,
         thm:qubit_amplitude_damping_no_minorization,
         thm:qubit_amplitude_damping_exact_trace_contraction,
-        lem:qubit_amplitude_damping_action,thm:state_minorization_thresholds}
+        lem:qubit_amplitude_damping_action,lem:qubit_amplitude_damping_basis_outputs,
+        thm:state_minorization_thresholds}
     A trace-maximal feasible matrix must vanish for $r>0$ by the
     no-minorization result. At $r=0$ the entry formula
     $\mathcal A_0(X)=\tr[X]\ketbra{0}{0}$ gives exact replacement.
-    The trace-memory value for interpolation between the endpoints is the
-    previously computed exact coefficient $r$.
+    For $0<r<1$, Theorem~\ref{thm:qubit_amplitude_damping_exact_trace_contraction}
+    gives $\kappa(\mathcal A_r)=r<1$, while $\alpha_{\mathrm{MD}}(\mathcal A_r)=0$
+    gives $1-\alpha_{\mathrm{MD}}(\mathcal A_r)=1$.
 \end{proof}
 
 \section{Segments in Hilbert's projective metric}
