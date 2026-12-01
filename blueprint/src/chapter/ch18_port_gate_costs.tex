@@ -319,21 +319,24 @@ $2\lceil\log_d B\rceil T$.
         QuantumCircuit.exists_unblock_ring_oneBlock_gate}
     \leanok
     \uses{def:circuits_ring_blocking, def:circuits_ring_geometry, def:circuits_dim_bounded}
-    Let $M\ge 2$ and $q\ge 1$, and consider a family of finite local bases $(X_s)_{s\in\Fin{Mq}}$
-    grouped into $M$ blocks of size $q$ along $s\mapsto\lfloor s/q\rfloor$. Every trace-preserving
-    two-block gate acting on an adjacent pair $\{b,b+1\}$ of blocks---and likewise every
-    trace-preserving one-block channel acting on a single block $b$---is realised, up to conjugation
-    by the canonical reblocking equivalence between the $Mq$-site configuration space and the
-    $M$-block configuration space, by an unbranched trace-preserving circuit on the original ring
-    of $Mq$ sites whose depth is at most $2q-1$ and whose gate count is at most $4q-3$ (both
-    strictly less than $2q^2$ by Theorem~\ref{thm:port_unblock_arith})~\cite{Piroli2021LOCC}. If the
-    blocked gate is unitary, then every gate in the compiled circuit is unitary; moreover, every
-    uniform bound $B$ on the blocked site dimensions is preserved as a local dimension bound at
-    every intermediate step on the original ring.
+    Let $M\ge 2$ and $q\ge 1$, let $(X_s)_{s\in\Fin{Mq}}$ be a family of finite local bases
+    grouped into $M$ blocks of size $q$ along $s\mapsto\lfloor s/q\rfloor$, and let
+    $\mathcal R_X$ denote the canonical reblocking star-isomorphism from the $M$-block matrix
+    algebra to the $Mq$-site matrix algebra. For every trace-preserving two-block gate $g$ on an
+    adjacent pair $\{b,b+1\}$ of blocks---and likewise every trace-preserving one-block channel
+    $g$ on a single block $b$---with single-gate channel $\Phi_g$ on the $M$-block ring, there is
+    an unbranched trace-preserving circuit $c$ on the original ring of $Mq$ sites satisfying
+    \begin{align}
+        \Phi_c & = \mathcal R_X \circ \Phi_g \circ \mathcal R_X^{-1}, \notag
+    \end{align}
+    with depth at most $2q-1$ and gate count at most $4q-3$ (both strictly less than $2q^2$ by
+    Theorem~\ref{thm:port_unblock_arith})~\cite{Piroli2021LOCC}. If $g$ is unitary, then every gate
+    in $c$ is unitary; moreover, every uniform bound $B$ on the blocked site dimensions is
+    preserved as a local dimension bound at every intermediate step of $c$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:circuits_ring_blocking, def:circuits_ring_geometry, lem:circuits_layer_single,
-        def:circuits_dim_bounded, lem:protocols_dilation_circuits, thm:port_unblock_arith}
+        def:circuits_dim_bounded, lem:protocols_dilation_circuits}
     For a two-block gate on $\{b,b+1\}$, gather the $q$ sites of block $b$ onto its right boundary
     site $bq+(q-1)$ and the $q$ sites of block $b+1$ onto its left boundary site
     $((b+1)\bmod M)q$ in $q-1$ nearest-neighbour reblocking layers, each using at most two
@@ -357,28 +360,38 @@ $2\lceil\log_d B\rceil T$.
         QuantumCircuit.IsBoundedProtocol.unblock_ring}
     \leanok
     \uses{def:circuits_ring_blocking, def:circuits_ring_geometry, def:circuits_dim_bounded,
-        def:protocols_protocol, lem:protocols_conversion, lem:port_bounded_protocol_basic}
-    Let $M\ge 2$ and $q\ge 1$, and group the sites of the ring of $Mq$ sites into $M$ blocks of
-    size $q$ along $s\mapsto\lfloor s/q\rfloor$.
+        def:protocols_protocol}
+    Let $M\ge 2$ and $q\ge 1$, group the sites of the ring of $Mq$ sites into $M$ blocks of
+    size $q$ along $s\mapsto\lfloor s/q\rfloor$, and write $\mathcal R_X,\mathcal R_Y,\mathcal R_Z$
+    for the canonical reblocking star-isomorphisms from the $M$-block matrix algebras to the
+    $Mq$-site matrix algebras.
     \begin{enumerate}
-        \item Every trace-preserving layer $L$ on the $M$-block ring compiles, up to the
-              reblocking equivalence, to an unbranched trace-preserving circuit on the ring of $Mq$
-              sites of depth at most $2(q-1) + \operatorname{depth}(L)$, preserving any
-              common bound $B$ on the input and output block dimensions.
+        \item For every trace-preserving layer $L$ from blocked bases $X$ to $Y$ on the $M$-block
+              ring with layer channel $\Phi_L$, there is an unbranched trace-preserving circuit $c$ on
+              the ring of $Mq$ sites of depth at most $2(q-1) + \operatorname{depth}(L)$ satisfying
+              \begin{align}
+                  \Phi_c & = \mathcal R_Y \circ \Phi_L \circ \mathcal R_X^{-1}, \notag
+              \end{align}
+              preserving any common bound $B$ on the input and output block dimensions.
         \item For nonempty input site bases, every depth-$T$ protocol $\Phi$ on the $M$-block ring
-              compiles to a protocol on the ring of $Mq$ sites of depth at most
+              induces the unblocked channel
+              \begin{align}
+                  \widetilde{\Phi} & = \mathcal R_Z \circ \Phi \circ \mathcal R_X^{-1}, \notag
+              \end{align}
+              which is a protocol on the ring of $Mq$ sites of depth at most
               $\max(2(q-1),\, qT+(q-1))$~\cite{Piroli2021LOCC}; when $T\ge 1$, this depth is at most
               $(2q-1)T$ (strictly less than $2q^2 T$ by Theorem~\ref{thm:port_unblock_arith}). In
               particular, exact state conversions on the $M$-block ring lift to exact conversions on the
               original ring of $Mq$ sites with depth at most $\max(2(q-1),\, qT+(q-1))$.
-        \item Every $B$-bounded depth-$T$ protocol on the $M$-block ring compiles to a $B$-bounded
-              protocol on the ring of $Mq$ sites of depth at most $\max(2(q-1),\, qT+(q-1))$, preserving
-              the local dimension bound $B$ verbatim.
+        \item Every $B$-bounded depth-$T$ protocol $\Phi$ on the $M$-block ring has unblocked
+              channel $\widetilde{\Phi} = \mathcal R_Z \circ \Phi \circ \mathcal R_X^{-1}$ realising a
+              $B$-bounded protocol on the ring of $Mq$ sites of depth at most
+              $\max(2(q-1),\, qT+(q-1))$, preserving the local dimension bound $B$ verbatim.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:circuits_ring_blocking, thm:circuits_coarsen, def:protocols_protocol,
-        lem:protocols_conversion, lem:port_bounded_protocol_basic, thm:port_unblock_arith}
+        thm:protocols_comp, thm:port_unblock_arith}
     For any layer $L$ on the $M$-block ring, pairwise disjointness of its active cells on the ring
     of $M\ge 2$ blocks ensures that whenever block $b$ is active, block $b+1$ is not active, so a
     Boolean anchor assignment placing active blocks $b$ at their right boundary $bq+(q-1)$ and all
@@ -407,13 +420,22 @@ $2\lceil\log_d B\rceil T$.
     \label{cor:port_unblock_port_ring}
     \lean{QuantumCircuit.IsBoundedProtocol.unblock_portRing_of_code}
     \leanok
-    \uses{def:circuits_ring_blocking, def:protocols_port_ring, lem:port_bounded_protocol_basic}
+    \uses{def:circuits_ring_blocking, def:protocols_port_ring, def:protocols_protocol}
     Let $M\ge 2$, $q\ge 1$, $d\ge 1$, and $B\le d^k$, and let $\Phi$ be a $B$-bounded depth-$T$
-    protocol on the $M$-block ring. For any sitewise wire codes $a,b$ of the original $Mq$ input
-    and output bases into $2k+1$ $d$-level wires per site and any set $D$ containing at least one
-    wire per site, the unblocked channel compiles to a unitary dilation on the port ring of $Mq$
-    sites with $2k+1$ wires per site, environments in $D$, port dimension $d$ outside $D$, and
-    intersite depth at most $2k\max(2(q-1),\, qT+(q-1))$~\cite{Piroli2021LOCC}.
+    protocol on the $M$-block ring with unblocked channel
+    $\widetilde{\Phi} = \mathcal R_Z \circ \Phi \circ \mathcal R_X^{-1}$. For any sitewise wire
+    codes $a,b$ of the original $Mq$ input and output bases into $2k+1$ $d$-level wires per site
+    (with encoding channels $\mathcal E_a,\mathcal E_b$ and port-ring reblocking isomorphism
+    $\mathcal R_{\mathrm{port}}$) and any set $D$ containing at least one wire per site, there is
+    a unitary dilation $\Phi'$ on the port ring of $Mq$ sites with $2k+1$ wires per site,
+    environments in $D$, port dimension $d$ outside $D$, and intersite depth at most
+    $2k\max(2(q-1),\, qT+(q-1))$ satisfying
+    \begin{align}
+        \Phi' \circ \mathcal R_{\mathrm{port}} \circ \mathcal E_a
+         & = \mathcal R_{\mathrm{port}} \circ \mathcal E_b \circ \widetilde{\Phi},
+        \notag
+    \end{align}
+    as in~\cite{Piroli2021LOCC}.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:port_unblock_ring, thm:protocols_port_code}
