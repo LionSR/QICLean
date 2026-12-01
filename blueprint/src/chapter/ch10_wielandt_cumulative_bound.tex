@@ -926,9 +926,18 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $\rho\in\MN{2}$ has eigenvalues in $[0,1]$, so $2\Id-\rho>0$ and $\E_K$ is
     positivity-improving in one step; since $D=2$, $q(\E_K)=1$, which also
     implies irreducibility and primitivity. Every matrix in $S_1(K)$ is
-    traceless, so $S_1(K)\neq\MN{2}$ and $i(K)\ge 2$. Conversely, products of
-    two Pauli matrices recover $\Id,\sigma_x,\sigma_y,\sigma_z$, so
-    $S_2(K)=\MN{2}$ and $i(K)=2$.
+    traceless, so $S_1(K)\neq\MN{2}$ and $i(K)\ge 2$. Conversely, with
+    $K_0=\sigma_x/\sqrt{3}$, $K_1=\sigma_y/\sqrt{3}$, $K_2=\sigma_z/\sqrt{3}$,
+    the length-$2$ Kraus products satisfy
+    \begin{align}
+        K_0^2   & = \tfrac{1}{3}\Id,      &
+        K_1 K_2 & = \tfrac{i}{3}\sigma_x, &
+        K_2 K_0 & = \tfrac{i}{3}\sigma_y, &
+        K_0 K_1 & = \tfrac{i}{3}\sigma_z,
+        \notag
+    \end{align}
+    so $\Id,\sigma_x,\sigma_y,\sigma_z\in S_2(K)$, hence $S_2(K)=\MN{2}$ and
+    $i(K)=2$.
 \end{proof}
 
 \begin{theorem}[One-shot zero-error dichotomy at the positivity-improving index]
@@ -972,23 +981,58 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \begin{definition}[Tensor powers and regularized zero-error capacity]
     \label{def:regularized_zero_error_capacity}
     \lean{tensorPowMatrix, tensorPowMatrix_apply, tensorPowLinearMap,
-        Kraus.tensorPowKraus, Kraus.tensorPowLinearMap_mapLM,
+        Kraus.tensorPowKraus,
         HasKShotZeroErrorBit, HasRegularizedZeroErrorCapacity,
-        hasOneShotZeroErrorBit_iff_hasKShotZeroErrorBit_one,
         hasRegularizedZeroErrorCapacity_of_hasOneShotZeroErrorBit}
     \leanok
     \uses{def:one_shot_zero_error_bit, def:kraus_map}
     For $k\in\mathbb N$ and a linear map $E$ on $\MN{D}$, let $E^{\otimes k}$
     be the $k$-fold tensor power on $\MN{D}^{\otimes k}$, defined on matrix
-    units by $(A_0\otimes\cdots\otimes A_{k-1})\mapsto E(A_0)\otimes\cdots\otimes E(A_{k-1})$;
-    for a Kraus map $\E_K$, this equals the Kraus map of the $k$-fold tensor
-    products of Kraus operators. A map $E$ transmits a \emph{$k$-shot zero-error
-        bit} if there are density matrices $\rho_0,\rho_1$ on $(\C^D)^{\otimes k}$
-    with $\tr(E^{\otimes k}(\rho_0)E^{\otimes k}(\rho_1))=0$, and has
-    \emph{nonzero regularized zero-error classical capacity} ($C_0(E)>0$) if
-    this holds for some $k\ge 1$. For $k=1$, this agrees with one-shot
-    zero-error transmission, so one-shot transmission implies $C_0(E)>0$.
+    units by $(A_0\otimes\cdots\otimes A_{k-1})\mapsto E(A_0)\otimes\cdots\otimes E(A_{k-1})$,
+    and for a finite Kraus family $K$ let $K^{\otimes k}$ denote the family of
+    $k$-fold tensor products $K_{\alpha_0}\otimes\cdots\otimes K_{\alpha_{k-1}}$.
+    A map $E$ transmits a \emph{$k$-shot zero-error bit} if there are density
+    matrices $\rho_0,\rho_1$ on $(\C^D)^{\otimes k}$ with
+    $\tr(E^{\otimes k}(\rho_0)E^{\otimes k}(\rho_1))=0$, and has \emph{nonzero
+        regularized zero-error classical capacity} ($C_0(E)>0$) if this holds for
+    some $k\ge 1$.
 \end{definition}
+
+\begin{theorem}[Kraus tensor powers and one-shot agreement]
+    \label{thm:tensor_power_kraus_and_one_shot}
+    \lean{Kraus.tensorPowLinearMap_mapLM,
+        hasOneShotZeroErrorBit_iff_hasKShotZeroErrorBit_one}
+    \leanok
+    \uses{def:regularized_zero_error_capacity}
+    Let $D,k\in\mathbb N$.
+    \begin{enumerate}
+        \item For every finite Kraus family $K$ on $\MN{D}$,
+              \begin{align}
+                  \E_K^{\otimes k} & = \E_{K^{\otimes k}}.
+                  \notag
+              \end{align}
+        \item A linear map $E$ on $\MN{D}$ transmits a one-shot zero-error bit
+              if and only if it transmits a $1$-shot zero-error bit; in
+              particular, one-shot transmission implies $C_0(E)>0$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:regularized_zero_error_capacity}
+    Expanding the product of sums over $k$-tuples of Kraus indices evaluates
+    both sides identically on every tensor-product matrix unit
+    $e_{x_0,y_0}\otimes\cdots\otimes e_{x_{k-1},y_{k-1}}$, since
+    \begin{align}
+        \sum_{\alpha}
+        \bigotimes_{j=0}^{k-1} K_{\alpha_j} e_{x_j,y_j} K_{\alpha_j}^\dagger
+         & = \bigotimes_{j=0}^{k-1} \sum_{i} K_i e_{x_j,y_j} K_i^\dagger
+        = \bigotimes_{j=0}^{k-1} \E_K(e_{x_j,y_j}).
+        \notag
+    \end{align}
+    For $k=1$, the canonical reindexing $(\C^D)^{\otimes 1}\cong\C^D$
+    intertwines $E^{\otimes 1}$ with $E$ and preserves positive semidefiniteness
+    and traces, identifying $1$-shot and one-shot zero-error bit pairs.
+\end{proof}
 
 \begin{theorem}[Tensor-power positivity improvement from full Kraus span]
     \label{thm:tensor_power_positivity_improving_full_span}
@@ -1007,6 +1051,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \end{theorem}
 
 \begin{proof}\leanok
+    \uses{thm:tensor_power_kraus_and_one_shot}
     Each matrix unit on $(\C^D)^{\otimes k}$ factors as
     \begin{align}
         e_{x,y} & = \bigotimes_{j=0}^{k-1} e_{x_j,y_j},
@@ -1046,6 +1091,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 
 \begin{proof}\leanok
     \uses{thm:zero_error_dichotomy_positivity_improving,
+        thm:tensor_power_kraus_and_one_shot,
         thm:tensor_power_positivity_improving_full_span,
         lem:wolf_wielandt_index_minimal}
     By Theorem~\ref{thm:zero_error_dichotomy_positivity_improving}, either every
