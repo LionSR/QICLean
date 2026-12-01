@@ -9,9 +9,10 @@ import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 # Hopf oscillation from signed order intervals
 
 The Birkhoff endpoint formulas contract the width of an order interval
-around a fixed vector. The interval endpoints may be signed. A finite
-diameter bounds the distance between the two nonzero residual images
-even when the fixed vector lies on the cone boundary.
+relative to the image of the reference vector, without requiring that
+the reference is fixed. The endpoints may be signed. Finite diameter
+bounds the distance between the two nonzero residual images even when
+the reference image lies on the boundary.
 
 This oscillation contraction is the real-variable step toward the spectral
 bound on projective diameter in Wolf, *Quantum Channels & Operations*,
@@ -25,62 +26,63 @@ namespace ProperCone
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable {C : ProperCone ℝ E}
 
-/-- For any signed order interval relative to a fixed vector, the image
-admits an interval whose width is at most the Birkhoff coefficient times
-the original width. The fixed vector need not be interior. -/
-theorem exists_order_interval_map_width_le_diameter_factor
-    (hC : (C : ConvexCone ℝ E).Salient) {T : E →L[ℝ] E}
-    (hT : ∀ z ∈ C, T z ∈ C)
-    {u c a : E} (hu : u ∈ interior (C : Set E)) (hc : T c = c)
+variable {F : Type*}
+variable [NormedAddCommGroup F] [NormedSpace ℝ F]
+variable {K : ProperCone ℝ F}
+
+/-- An interval around any reference is contracted relative to its image. -/
+theorem exists_order_interval_map_width_le_diameter_factor_of_image_reference
+    (hK : (K : ConvexCone ℝ F).Salient) {T : E →L[ℝ] F} (hT : ∀ z ∈ C, T z ∈ K)
+    {u c a : E} (hu : u ∈ interior (C : Set E))
     {m M : ℝ} (hmM : m ≤ M) (hlo : a - m • c ∈ C) (hhi : M • c - a ∈ C) :
-    ∃ l r : ℝ, l ≤ r ∧ T a - l • c ∈ C ∧ r • c - T a ∈ C ∧
-      r - l ≤ (projectiveContractionFactor (C.projectiveDiameter C T.toLinearMap)).toReal *
+    ∃ l r : ℝ, l ≤ r ∧ T a - l • T c ∈ K ∧ r • T c - T a ∈ K ∧
+      r - l ≤ (projectiveContractionFactor (C.projectiveDiameter K T.toLinearMap)).toReal *
         (M - m) := by
-  let δ := C.projectiveDiameter C T.toLinearMap
+  let δ := C.projectiveDiameter K T.toLinearMap
   let k := (projectiveContractionFactor δ).toReal
-  change ∃ l r : ℝ, l ≤ r ∧ T a - l • c ∈ C ∧ r • c - T a ∈ C ∧ r - l ≤ k * (M - m)
+  change ∃ l r : ℝ, l ≤ r ∧ T a - l • T c ∈ K ∧ r • T c - T a ∈ K ∧ r - l ≤ k * (M - m)
   have hk : 0 ≤ k := ENNReal.toReal_nonneg
   have hw : 0 ≤ k * (M - m) := mul_nonneg hk (sub_nonneg.mpr hmM)
   let x := a - m • c
   let y := M • c - a
-  have hTx : T x = T a - m • c := by simp only [x, map_sub, map_smul, hc]
-  have hTy : T y = M • c - T a := by simp only [y, map_sub, map_smul, hc]
+  have hTx : T x = T a - m • T c := by simp only [x, map_sub, map_smul]
+  have hTy : T y = M • T c - T a := by simp only [y, map_sub, map_smul]
   by_cases hδ : δ = ⊤
   · have hk1 : k = 1 := by simp [k, projectiveContractionFactor, hδ]
     refine ⟨m, M, hmM, hTx ▸ hT x hlo, hTy ▸ hT y hhi, ?_⟩
     simp [hk1]
   by_cases hx₀ : T x = 0
-  · have heq : T a = m • c := sub_eq_zero.mp (hTx ▸ hx₀)
+  · have heq : T a = m • T c := sub_eq_zero.mp (hTx ▸ hx₀)
     refine ⟨m, m, le_rfl, ?_, ?_, ?_⟩
-    · rw [heq, sub_self]; exact C.zero_mem
-    · rw [heq, sub_self]; exact C.zero_mem
+    · rw [heq, sub_self]; exact K.zero_mem
+    · rw [heq, sub_self]; exact K.zero_mem
     · rwa [sub_self]
   by_cases hy₀ : T y = 0
-  · have heq : T a = M • c := (sub_eq_zero.mp (hTy ▸ hy₀)).symm
+  · have heq : T a = M • T c := (sub_eq_zero.mp (hTy ▸ hy₀)).symm
     refine ⟨M, M, le_rfl, ?_, ?_, ?_⟩
-    · rw [heq, sub_self]; exact C.zero_mem
-    · rw [heq, sub_self]; exact C.zero_mem
+    · rw [heq, sub_self]; exact K.zero_mem
+    · rw [heq, sub_self]; exact K.zero_mem
     · rwa [sub_self]
   have hTxC := hT x hlo
   have hTyC := hT y hhi
-  have hd : C.projectiveEDist (T x) (T y) ≤ δ :=
-    projectiveEDist_map_le_diameter_of_cone hC hT hu hlo hhi hx₀ hy₀
+  have hd : K.projectiveEDist (T x) (T y) ≤ δ :=
+    projectiveEDist_map_le_diameter_of_cone hK hT hu hlo hhi hx₀ hy₀
   obtain ⟨hα, hn⟩ := (projectiveEDist_ne_top_iff hx₀ hy₀).1 (ne_top_of_le_ne_top hδ hd)
-  let α := C.lowerRatio (T x) (T y)
-  let β := (C.lowerRatio (T y) (T x))⁻¹
+  let α := K.lowerRatio (T x) (T y)
+  let β := (K.lowerRatio (T y) (T x))⁻¹
   have hβ : 0 < β := inv_pos.mpr hn
   have hαβ : α ≤ β := by
-    rw [show β = 1 / C.lowerRatio (T y) (T x) by simp [β]]
-    exact (le_div_iff₀ hn).2 (lowerRatio_mul_le_one_of_salient hC hTxC hTyC hx₀ hy₀)
-  have hl := (lowerRatio_mem_of_salient hC hTxC hTyC hy₀).2
-  have hr := (inv_lowerRatio_isLeast_upperScale_of_salient hC hTxC hTyC hx₀ hn).1.2
-  change T x - α • T y ∈ C at hl
-  change β • T y - T x ∈ C at hr
+    rw [show β = 1 / K.lowerRatio (T y) (T x) by simp [β]]
+    exact (le_div_iff₀ hn).2 (lowerRatio_mul_le_one_of_salient hK hTxC hTyC hx₀ hy₀)
+  have hl := (lowerRatio_mem_of_salient hK hTxC hTyC hy₀).2
+  have hr := (inv_lowerRatio_isLeast_upperScale_of_salient hK hTxC hTyC hx₀ hn).1.2
+  change T x - α • T y ∈ K at hl
+  change β • T y - T x ∈ K at hr
   rw [hTx, hTy] at hl hr
   have hlog : Real.log (β / α) ≤ δ.toReal := by
     rw [projectiveEDist_eq_ofReal hx₀ hy₀ hα hn] at hd
     have hh := (ENNReal.ofReal_le_iff_le_toReal hδ).1 hd
-    change Real.log ((C.lowerRatio (T y) (T x))⁻¹ / α) ≤ δ.toReal
+    change Real.log ((K.lowerRatio (T y) (T x))⁻¹ / α) ≤ δ.toReal
     rwa [div_eq_mul_inv, ← mul_inv_rev, Real.log_inv]
   have hk' : k = Real.tanh (δ.toReal / 4) := by
     rw [show k = (ENNReal.ofReal (Real.tanh (δ.toReal / 4))).toReal by
@@ -100,12 +102,26 @@ theorem exists_order_interval_map_width_le_diameter_factor
     dsimp only [l, r]
     field_simp
     ring
-  obtain ⟨hL, hR⟩ := C.birkhoff_endpoints_mem_of_residual_order
-    (x := T a) (y := c) (m := m) (M := M) hα.le hβ.le hl hr
+  obtain ⟨hL, hR⟩ := K.birkhoff_endpoints_mem_of_residual_order
+    (x := T a) (y := T c) (m := m) (M := M) hα.le hβ.le hl hr
   refine ⟨l, r, sub_nonneg.mp (heq ▸ mul_nonneg (sub_nonneg.mpr hmM) hgap₀),
     hL, hR, ?_⟩
   rw [heq, hk', mul_comm (M - m)]
   exact mul_le_mul_of_nonneg_right hgap' (sub_nonneg.mpr hmM)
+
+/-- For any signed order interval relative to a fixed vector, the image
+admits an interval whose width is at most the Birkhoff coefficient times
+the original width. The fixed vector need not be interior. -/
+theorem exists_order_interval_map_width_le_diameter_factor
+    (hC : (C : ConvexCone ℝ E).Salient) {T : E →L[ℝ] E}
+    (hT : ∀ z ∈ C, T z ∈ C)
+    {u c a : E} (hu : u ∈ interior (C : Set E)) (hc : T c = c)
+    {m M : ℝ} (hmM : m ≤ M) (hlo : a - m • c ∈ C) (hhi : M • c - a ∈ C) :
+    ∃ l r : ℝ, l ≤ r ∧ T a - l • c ∈ C ∧ r • c - T a ∈ C ∧
+      r - l ≤ (projectiveContractionFactor (C.projectiveDiameter C T.toLinearMap)).toReal *
+        (M - m) := by
+  simpa only [hc] using
+    (exists_order_interval_map_width_le_diameter_factor_of_image_reference hC hT hu hmM hlo hhi)
 
 /-- Greatest signed lower order scale relative to a reference cone vector
 when the order interval is finite. -/

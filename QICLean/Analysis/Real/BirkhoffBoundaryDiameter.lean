@@ -185,9 +185,8 @@ theorem projectiveEDist_map_le_diameter_factor_of_cone_finite
   by_cases hδ : δ = ⊤
   · rw [projectiveContractionFactor, ite_eq_left hδ, one_mul]
     exact projectiveEDist_map_le_of_images_ne_zero hC hK hT hx hy hxz hyz
-  have hd : projectiveContractionFactor δ * C.projectiveEDist x y ≠ ⊤ := by
-    apply ENNReal.mul_ne_top ?_ hf
-    simp [projectiveContractionFactor, hδ]
+  have hd : projectiveContractionFactor δ * C.projectiveEDist x y ≠ ⊤ :=
+    ENNReal.mul_ne_top (projectiveContractionFactor_ne_top δ) hf
   let m := C.lowerRatio x y
   let M := (C.lowerRatio y x)⁻¹
   have hmM : m ≤ M := by

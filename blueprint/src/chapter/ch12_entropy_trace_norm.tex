@@ -1731,6 +1731,22 @@ Theorem~\ref{thm:trace_norm_abs}.
     which also gives its monotonicity.
 \end{proof}
 
+\begin{theorem}[Exact scalar logistic extremizer]
+    \label{thm:birkhoff_logistic_extremizer}
+    \lean{Real.birkhoff_logistic_derivative_attains}
+    \leanok
+    For $\alpha,\beta>0$ and $a=(\sqrt{\alpha}\sqrt{\beta})^{-1}$,
+    \begin{align}
+        \frac{a\beta}{1+a\beta}-\frac{a\alpha}{1+a\alpha}
+        =\frac{\sqrt\beta-\sqrt\alpha}{\sqrt\beta+\sqrt\alpha}.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    Since $a\beta=\sqrt\beta/\sqrt\alpha$ and
+    $a\alpha=\sqrt\alpha/\sqrt\beta$, both fractions have the same
+    denominator after simplifying, and subtraction gives the identity.
+\end{proof}
+
 \begin{theorem}[Sharp scalar estimate for the Birkhoff coefficient]
     \label{thm:birkhoff_scalar_log_ratio}
     \lean{Real.birkhoff_endpoint_log_ratio_le}
@@ -2156,6 +2172,18 @@ Theorem~\ref{thm:trace_norm_abs}.
     by $t$ gives the common bound $s=(r+q)/t$.
 \end{proof}
 
+\begin{lemma}[Finiteness of the projective contraction coefficient]
+    \label{lem:projective_contraction_factor_finite}
+    \lean{ProperCone.projectiveContractionFactor_ne_top}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    The coefficient $k(\delta)$ is finite for every extended diameter $\delta$.
+\end{lemma}
+\begin{proof}\leanok
+    At $\delta=+\infty$ the coefficient is one; otherwise it is the embedding
+    of the real number $\tanh(\delta/4)$.
+\end{proof}
+
 \begin{lemma}[Monotonicity of the projective contraction coefficient]
     \label{lem:projective_contraction_factor_monotone}
     \lean{ProperCone.projectiveContractionFactor_mono,
@@ -2166,6 +2194,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     diameter, both as an extended nonnegative real and as a real number.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:projective_contraction_factor_finite}
     For $a\le b<+\infty$, monotonicity of $\tanh$ gives
     \begin{align}
         k(a)=\tanh(a/4)\le\tanh(b/4)=k(b).
@@ -3063,6 +3092,43 @@ Theorem~\ref{thm:trace_norm_abs}.
     so $q_c(a)=p_c(a)=s$ and hence $\omega_c(a)=0$.
 \end{proof}
 
+\begin{theorem}[Transport of signed interval widths]
+    \label{thm:birkhoff_signed_interval_image_reference}
+    \lean{ProperCone.exists_order_interval_map_width_le_diameter_factor_of_image_reference}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $T$ be a continuous positive linear map between closed cones
+    $C$ and $K$, with $C$ of nonempty interior and $K$ salient.
+    If $m\le M$ and $a-mc,Mc-a\in C$, then there are $\ell\le r$
+    with $Ta-\ell Tc,rTc-Ta\in K$ and
+    \begin{align}
+        r-\ell &\le k(\Delta(T))(M-m).
+    \end{align}
+    Neither the reference vector nor its image needs to be interior.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:projective_diameter_bounds_boundary_images,
+        thm:extended_projective_distance_finite,lem:salient_cone_ratios,
+        thm:birkhoff_order_sandwich_from_residuals,lem:birkhoff_scalar_logistic_bound}
+    At infinite diameter one may use the original interval, since
+    positivity preserves it and the coefficient is one. At finite
+    diameter set $x=a-mc$ and $y=Mc-a$. If $Tx$ or $Ty$ is zero,
+    then $Ta$ equals an endpoint multiple of $Tc$, so its interval
+    can have width zero. Otherwise write
+    $\alpha=\inf(Tx/Ty)>0$ and $\beta=1/\inf(Ty/Tx)\ge\alpha$.
+    The boundary diameter estimate gives $\log(\beta/\alpha)\le\Delta(T)$.
+    The residual comparison gives
+    \begin{align}
+        \ell&=\frac{M\alpha+m}{1+\alpha},&
+        r&=\frac{M\beta+m}{1+\beta},\\
+        r-\ell&=(M-m)\left(\frac{\beta}{1+\beta}
+                             -\frac{\alpha}{1+\alpha}\right).
+    \end{align}
+    The last bracket is at most
+    $(\sqrt{\beta}-\sqrt{\alpha})/(\sqrt{\beta}+\sqrt{\alpha})
+    =\tanh(\log(\beta/\alpha)/4)$ by the scalar logistic bound at one.
+\end{proof}
+
 \begin{theorem}[Birkhoff contraction of signed interval widths]
     \label{thm:birkhoff_signed_order_interval_width}
     \lean{ProperCone.exists_order_interval_map_width_le_diameter_factor}
@@ -3078,26 +3144,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     The reference vector need not be interior.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:projective_diameter_bounds_boundary_images,
-        thm:extended_projective_distance_finite,lem:salient_cone_ratios,
-        thm:birkhoff_order_sandwich_from_residuals,lem:birkhoff_scalar_logistic_bound}
-    At infinite diameter one may use the original interval, since
-    positivity preserves it and the coefficient is one. At finite
-    diameter set $x=a-mc$ and $y=Mc-a$. If $Tx$ or $Ty$ is zero,
-    then $Ta$ equals an endpoint multiple of $c$, so its interval
-    can have width zero. Otherwise write
-    $\alpha=\inf(Tx/Ty)>0$ and $\beta=1/\inf(Ty/Tx)\ge\alpha$.
-    The boundary diameter estimate gives $\log(\beta/\alpha)\le\Delta(T)$.
-    The residual comparison gives
-    \begin{align}
-        \ell&=\frac{M\alpha+m}{1+\alpha},&
-        r&=\frac{M\beta+m}{1+\beta},\\
-        r-\ell&=(M-m)\left(\frac{\beta}{1+\beta}
-                             -\frac{\alpha}{1+\alpha}\right).
-    \end{align}
-    The last bracket is at most
-    $(\sqrt{\beta}-\sqrt{\alpha})/(\sqrt{\beta}+\sqrt{\alpha})
-    =\tanh(\log(\beta/\alpha)/4)$ by the scalar logistic bound at one.
+    \uses{thm:birkhoff_signed_interval_image_reference}
+    Apply the transported interval theorem with $K=C$ and use $Tc=c$.
 \end{proof}
 
 \begin{corollary}[Contraction of the order oscillation]
@@ -3158,6 +3206,156 @@ Theorem~\ref{thm:trace_norm_abs}.
     For $s\ne0$ apply the scaling inequality to $sa$ with multiplier
     $1/s$ to get the reverse inequality. At $s=0$, nonnegativity and
     the upper bound give equality.
+\end{proof}
+
+\subsection{Optimality of the order-oscillation bound}
+
+\begin{theorem}[Oscillation of comparable positive vectors]
+    \label{thm:order_oscillation_positive_ratios}
+    \lean{ProperCone.orderOscillation_eq_inv_lowerRatio_sub_of_mem}
+    \leanok
+    \uses{def:hopf_order_oscillation,lem:salient_cone_ratios}
+    Let $c,w$ be nonzero elements of a closed salient cone. If
+    $\inf(c/w)>0$, then
+    \begin{align}
+        \omega_c(w) = \inf(c/w)^{-1}-\inf(w/c).
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hopf_order_scales_extremal,lem:salient_cone_ratios}
+    Zero is an admissible lower scale for $w$, so the greatest signed lower
+    scale equals $\inf(w/c)$. The least signed upper scale is positive:
+    if $M\le0$ and $Mc-w\in C$, adding $-Mc\in C$ gives $-w\in C$,
+    contradicting salience. It therefore agrees with the least positive
+    upper scale $\inf(c/w)^{-1}$. Subtract the two endpoints.
+\end{proof}
+
+\begin{theorem}[Exact oscillation at the optimal mixture]
+    \label{thm:order_oscillation_optimal_mixture}
+    \lean{ProperCone.orderOscillation_optimal_mixture}
+    \leanok
+    \uses{def:hopf_order_oscillation,def:finite_projective_distance}
+    Let $u,v$ be comparable nonzero positive vectors with scales
+    $\alpha=\inf(u/v)>0$ and $\beta=\inf(v/u)^{-1}>0$.
+    For $a=(\sqrt{\alpha}\sqrt{\beta})^{-1}$,
+    \begin{align}
+        \omega_{v+au}(au)=\tanh(D_C(u,v)/4).
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:order_oscillation_positive_ratios,lem:projective_segment_ratios,
+        lem:birkhoff_scalar_logistic_bound,thm:birkhoff_logistic_extremizer,
+        lem:hopf_order_oscillation_algebra,lem:salient_cone_ratios}
+    With reference $v+au$, the lower scale of $u$ is
+    $\alpha/(1+a\alpha)$ and its upper scale is
+    $(\inf(v/u)+a)^{-1}=\beta/(1+a\beta)$.
+    Positive homogeneity gives
+    \begin{align}
+        \omega_{v+au}(au)
+        =\frac{a\beta}{1+a\beta}-\frac{a\alpha}{1+a\alpha}
+        =\tanh(\log(\beta/\alpha)/4).
+    \end{align}
+    The last equality is the scalar logistic extremizer.
+\end{proof}
+
+\begin{theorem}[Order-oscillation bound at an image reference]
+    \label{thm:order_oscillation_transported_reference_upper}
+    \lean{ProperCone.orderOscillation_at_image_le_diameter_factor}
+    \leanok
+    \uses{def:projective_principal_order_ideal,def:extended_projective_diameter}
+    Let $T$ be a nonzero continuous positive linear map between closed
+    salient cones, with $c\in\operatorname{int}C$ and $w$ in its order ideal.
+    The oscillations obey
+    \begin{align}
+        \omega_{Tc}(Tw)\le k(\Delta(T))\,\omega_c(w).
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero,lem:hopf_order_scales_extremal,
+        thm:birkhoff_signed_interval_image_reference}
+    The image reference is nonzero. Apply interval transport to the attained
+    interval $[m,M]$ of $w$ around $c$ to obtain an interval $[\ell,r]$ for
+    $Tw$ around $Tc$. Optimality of the endpoints gives
+    \begin{align}
+        \omega_{Tc}(Tw)=p_{Tc}(Tw)-q_{Tc}(Tw)
+        &\le r-\ell
+        \le k(\Delta(T))(M-m)
+        = k(\Delta(T))\,\omega_c(w).
+    \end{align}
+\end{proof}
+
+\begin{theorem}[An interior pair bounds every order-oscillation coefficient]
+    \label{thm:order_oscillation_interior_pair_lower}
+    \lean{ProperCone.projectiveContractionFactor_pair_le_of_orderOscillation_contracts}
+    \leanok
+    \uses{def:projective_principal_order_ideal,def:extended_projective_diameter,
+        def:hopf_order_oscillation}
+    Suppose $T$ is a nonzero continuous positive linear map between closed
+    salient cones and $q\in[0,+\infty]$ bounds $\omega_{Tc}(Tw)$ by
+    $q\,\omega_c(w)$ for every interior $c$ and signed order-bounded $w$.
+    For every interior $u,v$,
+    \begin{align}
+        k(\overline D_K(Tu,Tv))\le q.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero,lem:salient_cone_ratios,
+        thm:extended_projective_distance_nonexpansive,lem:hopf_order_scales_extremal,
+        thm:order_oscillation_optimal_mixture,thm:extended_projective_distance_finite,
+        lem:finite_projective_distance_nonnegative}
+    The image ratios $\alpha,\beta$ of $Tu,Tv$ are positive. Take
+    $a=(\sqrt{\alpha}\sqrt{\beta})^{-1}$, $c=v+au$, and $w=au$.
+    Both $w$ and $c-w$ belong to $C$, so $\omega_c(w)\le1$.
+    At the image reference the exact mixture calculation gives
+    \begin{align}
+        k(\overline D_K(Tu,Tv))=\omega_{Tc}(Tw)\le q\,\omega_c(w)\le q.
+    \end{align}
+\end{proof}
+
+\begin{theorem}[Sharp uniform order-oscillation factor]
+    \label{thm:order_oscillation_least_interior_factor}
+    \lean{ProperCone.isLeast_orderOscillationContractionFactor}
+    \leanok
+    \uses{def:projective_principal_order_ideal,def:extended_projective_diameter,
+        def:hopf_order_oscillation}
+    For a nonzero continuous positive linear map $T$ between closed salient
+    cones, $k(\Delta(T))$ is the least uniform bound on the contraction of
+    $\omega_c(w)$ to $\omega_{Tc}(Tw)$ over all interior references $c$
+    and all signed vectors $w$ in the order ideal of $c$.
+    The reference varies; the value need not be optimal at any given $c$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:order_oscillation_transported_reference_upper,
+        thm:order_oscillation_interior_pair_lower,thm:birkhoff_pairwise_bounds_diameter_factor,
+        lem:projective_contraction_factor_finite}
+    Interval transport makes $k(\Delta(T))$ admissible. Every admissible $q$
+    bounds the factor of each interior output pair, so the diameter cutoff
+    yields $k(\Delta(T))\le q$, including when $\Delta(T)=+\infty$.
+\end{proof}
+
+\begin{theorem}[Supremum of interior-reference oscillation ratios]
+    \label{thm:order_oscillation_interior_ratio_supremum}
+    \lean{ProperCone.iSup_orderOscillation_ratio_eq_projectiveContractionFactor}
+    \leanok
+    \uses{def:projective_principal_order_ideal,def:extended_projective_diameter,
+        def:hopf_order_oscillation}
+    Under the same conditions, the supremum of
+    $\omega_{Tc}(Tw)/\omega_c(w)$, over interior $c$ and signed order-bounded
+    $w$ with $\omega_c(w)>0$, is $k(\Delta(T))$.
+    This is the interior-reference oscillation form of
+    \cite[Theorem~4, Equation~(12)]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:order_oscillation_least_interior_factor}
+    Put $d=\omega_c(w)>0$ and $d'=\omega_{Tc}(Tw)$.
+    Write $L$ for the ratio supremum. The inequalities in both
+    directions are
+    \begin{align}
+        d'\le k(\Delta(T))d &\quad\Longrightarrow\quad d'/d\le k(\Delta(T)),\\
+        d'/d\le L          &\quad\Longrightarrow\quad d'\le Ld.
+    \end{align}
+    When $d=0$ the upper bound gives $d'=0$, so $L$ bounds the
+    oscillation for all $w$. Leastness gives $k(\Delta(T))\le L$.
 \end{proof}
 
 \begin{lemma}[Order intervals from interiority or finite diameter]
