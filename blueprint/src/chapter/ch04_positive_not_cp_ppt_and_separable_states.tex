@@ -443,6 +443,7 @@ the product positive operators, which is the form used below.
     only when all four indices are equal. The correction $D$ counts
     those entries twice, as required for $I+F$. The Gram matrices and
     coordinate projectors are positive, so each product term is separable.
+    Closure under addition and nonnegative scaling then makes $I+F$ separable.
 \end{proof}
 
 \begin{lemma}[The swap is nonnegative on separable matrices]
@@ -474,9 +475,15 @@ the product positive operators, which is the form used below.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:symmetric_transpose_depolarizing_choi,lem:fourth_phase_swap_decomposition,
-        thm:entanglement_breaking_separable_choi,thm:transpose_depolarizing_reference_replacement}
+        thm:entanglement_breaking_separable_choi,thm:transpose_depolarizing_reference_replacement,
+        cor:no_reference_replacement_modulus}
     The normalized Choi state is $(I+F)/(d(d+1))$, hence separable.
-    This restricted class contains the same symmetric channels with
-    $\kappa=1/(d+1)$ and least reference-extended replacement error
-    $1-1/d$. The latter does not tend to zero.
+    For the symmetric channels $T_+$, as $d$ increases,
+    \[
+        \kappa(T_+)=\frac{1}{d+1}\longrightarrow0,
+        \qquad
+        1-\frac{1}{d}\ge\frac{1}{2}\quad(d\ge2),
+    \]
+    where $1-1/d$ is the least reference-extended replacement error.
+    The same sequence therefore rules out a vanishing modulus even in this class.
 \end{proof}
