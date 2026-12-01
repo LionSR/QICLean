@@ -17,6 +17,7 @@ import QICLean.Algebra.Cohomology.GeneralizedCocycle
 import QICLean.Algebra.Cohomology.GeneralizedCocycleInversion
 import QICLean.Algebra.Cohomology.GroupCohomologyDegreeThree
 import QICLean.Algebra.Cohomology.GroupCohomologyScalar
+import QICLean.Algebra.Cohomology.KleinCocycleCircle
 import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
 import QICLean.Algebra.Cohomology.KleinCocycleTable
 import QICLean.Algebra.Cohomology.LSymbol

@@ -50,10 +50,21 @@ namespace ScalarCohomology
 
 variable {G : Type} [Group G]
 
-/-- The cyclic invariant `∏_{k < n} ω(g, g^k, g)` of a scalar three-cochain at an element
-`g`. It is invariant under three-coboundaries when `g ^ n = 1`. -/
-def cyclicInvariant (ω : G × G × G → ℂˣ) (g : G) (n : ℕ) : ℂˣ :=
+/-- The cyclic invariant `∏_{k < n} ω(g, g^k, g)` of a three-cochain with values in a commutative
+group `M` at an element `g`. It is invariant under three-coboundaries when `g ^ n = 1`. -/
+def cyclicInvariant {M : Type*} [CommGroup M] (ω : G × G × G → M) (g : G) (n : ℕ) : M :=
   ∏ k ∈ Finset.range n, ω (g, g ^ k, g)
+
+/-- The order-two cyclic invariant unfolds as `ω(g, 1, g) * ω(g, g, g)`. -/
+theorem cyclicInvariant_two {M : Type*} [CommGroup M] (ω : G × G × G → M) (g : G) :
+    cyclicInvariant ω g 2 = ω (g, 1, g) * ω (g, g, g) := by
+  simp [cyclicInvariant, Finset.prod_range_succ]
+
+/-- A monoid homomorphism commutes with taking the cyclic invariant. -/
+theorem map_cyclicInvariant {M N : Type*} [CommGroup M] [CommGroup N] (f : M →* N)
+    (ω : G × G × G → M) (g : G) (n : ℕ) :
+    f (cyclicInvariant ω g n) = cyclicInvariant (f ∘ ω) g n := by
+  simp [cyclicInvariant, map_prod]
 
 /-- The cyclic invariant of a scalar three-coboundary is one: the factors
 `β(g, g^{k+1}) / β(g, g^k)` and `β(g^k, g) / β(g^{k+1}, g)` telescope, and `g ^ n = 1`
