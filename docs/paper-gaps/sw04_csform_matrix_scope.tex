@@ -8,9 +8,9 @@
 \input{command}
 
 \title{The Structure Theorem for Finite-Dimensional $C^\ast$-Algebras:
-    Matrix-Realized Single-Block Scope}
+    Matrix-Realized Scope}
 \author{}
-\date{2026-09-03}
+\date{2026-09-03, revised 2026-12-01}
 
 \begin{document}
 \maketitle
@@ -45,12 +45,11 @@ $M_{r(x)}$''\cite[lines~1278--1282]{GrossNesmeVogtsWerner2012}.
 
 \section{The point at issue}
 
-Two features of
-(\ref{eq:sw04_csform_matrix_scope_source_decomposition}) are outside the
-formalized statement.
+Two features originally separated the formalization from
+(\ref{eq:sw04_csform_matrix_scope_source_decomposition}).
 
 First, $\mathcal A$ is an \emph{abstract} finite-dimensional $C^\ast$-algebra.
-The formalized statement quantifies over a $*$-subalgebra
+The formalized statements quantify over a unital $*$-subalgebra
 \begin{align}
     S
         &\subseteq\MN{D},
@@ -60,19 +59,16 @@ that is, over an algebra already presented with a faithful finite-dimensional
 $*$-representation. Every finite-dimensional $C^\ast$-algebra admits such a
 presentation, but the passage from the abstract algebra to
 (\ref{eq:sw04_csform_matrix_scope_concrete_subalgebra}) is the
-Gelfand--Naimark theorem, which is not formalized here.
+Gelfand--Naimark theorem, which remains unformalized.
 
-Second, the formalized statement is the single-block case. The centre of $S$ is
-assumed to be the scalar image,
+Second, the initial formalization treated only the single-block case, assuming
+a scalar centre
 \begin{align}
     Z(S)
         &=\C\cdot\one,
     \label{eq:sw04_csform_matrix_scope_scalar_centre}
 \end{align}
-which is the hypothesis satisfied by one summand $z_\mu\mathcal A$ of
-(\ref{eq:sw04_csform_matrix_scope_central_cut}). Under
-(\ref{eq:sw04_csform_matrix_scope_scalar_centre}) the conclusion is a single
-full matrix algebra,
+to obtain a single full matrix algebra
 \begin{align}
     S
         &\cong\MN{r},
@@ -82,17 +78,27 @@ full matrix algebra,
 as a $*$-isomorphism.\footnote{Formal declaration:
 \leanid{StarSubalgebra.exists_starAlgEquiv_matrix_of_isCentral} in
 \doclink{QICLean/Algebra/StarSubalgebra/Factor}.}
-The decomposition
-(\ref{eq:sw04_csform_matrix_scope_central_cut}) into minimal central
-projections, and with it the passage from
-(\ref{eq:sw04_csform_matrix_scope_single_block}) to
-(\ref{eq:sw04_csform_matrix_scope_source_decomposition}), is not formalized.
+That single-block restriction has now been lifted in the matrix-realized
+setting: for an arbitrary unital $*$-subalgebra $S\subseteq\MN{D}$ with no
+hypothesis on its centre, the library now proves the full finite direct-sum
+$*$-isomorphism
+\begin{align}
+    S
+        &\cong\prod_{k=1}^{K}\MN{d_k},
+        \qquad d_k\geq 1,
+    \label{eq:sw04_csform_matrix_scope_general_matrix}
+\end{align}
+together with its unitary block-diagonal presentation.\footnote{Formal
+declarations: \leanid{StarSubalgebra.exists_starAlgEquiv_pi_matrix} in
+\doclink{QICLean/Algebra/StarSubalgebra/CommutingDirectSum}, derived from
+\leanid{StarSubalgebra.exists_unitary_conj_blockDiagonal_iff} in
+\doclink{QICLean/Algebra/StarSubalgebra/BlockDiagonal}.}
 
 \section{The formalized route}
 
-The formal proof does not follow the minimal-projection sketch. It uses the
-Wedderburn--Artin decomposition of $S$ as an abstract semisimple ring over the
-algebraically closed field $\C$,
+For the single-block case (\ref{eq:sw04_csform_matrix_scope_single_block}), the
+formal proof uses the Wedderburn--Artin decomposition of $S$ as an abstract
+semisimple ring over the algebraically closed field $\C$,
 \begin{align}
     S
         &\cong\prod_{k=1}^{m}\MN{d_k},
@@ -101,7 +107,7 @@ algebraically closed field $\C$,
 \end{align}
 which is available because a $*$-subalgebra of $\MN{D}$ has vanishing Jacobson
 radical.\footnote{Formal declarations: \leanid{StarSubalgebra.isSemisimpleRing}
-and \leanid{StarSubalgebra.exists\_algEquiv\_pi\_matrix} in
+and \leanid{StarSubalgebra.exists_algEquiv_pi_matrix} in
 \doclink{QICLean/Algebra/StarSubalgebra/Semisimple}.}
 Under (\ref{eq:sw04_csform_matrix_scope_scalar_centre}) the coordinate
 idempotent of the $k$-th factor of
@@ -147,21 +153,43 @@ the corrected map
 \end{align}
 preserves adjoints and realizes
 (\ref{eq:sw04_csform_matrix_scope_single_block}).\footnote{Formal declaration:
-\leanid{StarSubalgebra.exists\_starAlgEquiv\_of\_algEquiv\_matrix}.}
+\leanid{StarSubalgebra.exists_starAlgEquiv_of_algEquiv_matrix}.}
+
+For an arbitrary unital $*$-subalgebra $S\subseteq\MN{D}$ without
+(\ref{eq:sw04_csform_matrix_scope_scalar_centre}), the library constructs an
+adapted orthonormal basis block-diagonalizing $S$ up to unitary conjugation as
+\begin{align}
+    U S U^\dagger
+        &=\bigoplus_{k=1}^{K}\bigl(\one_{m_k}\otimes\MN{d_k}\bigr),
+        \qquad d_k,m_k\geq 1,
+    \label{eq:sw04_csform_matrix_scope_block_diagonal}
+\end{align}
+from which projecting onto the $K$ matrix factors defines an explicit
+$*$-isomorphism realizing (\ref{eq:sw04_csform_matrix_scope_general_matrix})
+and recovering (\ref{eq:sw04_csform_matrix_scope_central_cut}) via the
+orthogonal central block projections.\footnote{Formal declarations:
+\leanid{StarSubalgebra.exists_unitary_conj_blockDiagonal_iff} in
+\doclink{QICLean/Algebra/StarSubalgebra/BlockDiagonal}, and
+\leanid{StarSubalgebra.exists_starAlgEquiv_pi_matrix} and
+\leanid{StarSubalgebra.blockProj} in
+\doclink{QICLean/Algebra/StarSubalgebra/CommutingDirectSum}.}
 
 \section{Verdict}
 
-\emph{Closed for the matrix-realized single-block case.} The formal statement
-proves (\ref{eq:sw04_csform_matrix_scope_single_block}) for a $*$-subalgebra of
-a nonzero full matrix algebra whose centre is scalar, which is the assertion
-used in \cite[lines~1278--1282]{GrossNesmeVogtsWerner2012}. It must not be
-cited as (\ref{eq:sw04_csform_matrix_scope_source_decomposition}): neither the
-abstract $C^\ast$-algebra generality nor the decomposition
-(\ref{eq:sw04_csform_matrix_scope_central_cut}) into minimal central
-projections is formalized. Removing the restriction requires the minimal
-central projections of $S$ and a compatible reassembly of the summands; the
-building block proved here is the step that reassembly would repeat for each
-$\mu$.\footnote{Consumer: \ghissue{463}.}
+\emph{Closed for all matrix-realized finite-dimensional $*$-subalgebras.} The
+single-block theorem (\ref{eq:sw04_csform_matrix_scope_single_block}) covers
+the scalar-centre case used in
+\cite[lines~1278--1282]{GrossNesmeVogtsWerner2012}, and
+\leanid{StarSubalgebra.exists_starAlgEquiv_pi_matrix} now establishes the
+general direct-sum $*$-isomorphism
+(\ref{eq:sw04_csform_matrix_scope_general_matrix}) for every unital
+$*$-subalgebra $S\subseteq\MN{D}$ without restricting its centre. The only
+remaining scope distinction relative to
+(\ref{eq:sw04_csform_matrix_scope_source_decomposition}) is the
+Gelfand--Naimark passage from an abstract finite-dimensional $C^\ast$-algebra
+to a concrete faithful matrix $*$-representation
+(\ref{eq:sw04_csform_matrix_scope_concrete_subalgebra}).\footnote{Consumer:
+\ghissue{463}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}
