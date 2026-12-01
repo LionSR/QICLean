@@ -4444,13 +4444,14 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.positiveMapProjectiveDiameter_antisymmetricTransposeDepolarizing_sq_two,
         Matrix.projectiveContractionFactor_antisymmetricTransposeDepolarizing_sq}
     \leanok
-    \uses{prop:transpose_depolarizing_endpoint_diameters}
+    \uses{def:antisymmetric_transpose_depolarizing}
     For $d\ge3$, the square of the antisymmetric endpoint has diameter
     $2\log((d-1)/(d-2))$ and Birkhoff coefficient $1/(2d-3)$.
     At $d=2$ the diameter is infinite.
 \end{corollary}
 \begin{proof}\leanok
     \uses{prop:antisymmetric_transpose_depolarizing_square_minorant,
+        prop:antisymmetric_transpose_depolarizing_contraction,
         prop:maximally_mixed_depolarization_projective_diameter}
     The square has an ordinary depolarizing action on density matrices,
     with $t=(d-1)^{-2}$ and $a=(d-2)/(d-1)^2$. Substitute into the

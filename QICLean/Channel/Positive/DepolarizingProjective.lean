@@ -106,8 +106,9 @@ theorem positiveMapProjectiveDiameter_eq_of_affine_density_outputs (hd : 2 ≤ d
   rw [← Real.exp_le_exp, Real.exp_neg, Real.exp_log (mul_pos hc hc)]
   exact (inv_le_iff_one_le_mul₀' (mul_pos hc hc)).2 (by simpa only [mul_comm] using h)
 
-/-- If the maximally mixed term vanishes and the identity coefficient is
-positive, coordinate outputs have incomparable supports and the diameter is infinite. -/
+/-- If every density output is a positive scalar multiple of its input, with no admixture
+of the maximally mixed term, coordinate outputs have incomparable supports and the diameter
+is infinite. -/
 theorem positiveMapProjectiveDiameter_eq_top_of_scaled_density_outputs (hd : 2 ≤ d)
     {T : Mat →ₗ[ℂ] Mat} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace) {t : ℝ} (ht : 0 < t)
