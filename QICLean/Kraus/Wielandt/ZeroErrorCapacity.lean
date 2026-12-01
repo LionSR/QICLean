@@ -397,7 +397,9 @@ theorem zeroError_dichotomy_positivityImprovingIndex [NeZero D] {ι : Type*} [Fi
     (K : ι → Mat) (hTP : IsTP K)
     {ρ : Mat} (hρ : IsUnit ρ) (hρfix : mapLM K ρ = ρ) :
     (∀ n : ℕ, HasOneShotZeroErrorBit ((mapLM K) ^ n)) ∨
-      (IsPositivityImproving ((mapLM K) ^ positivityImprovingIndex (mapLM K)) ∧
+      (IsIrreducibleMap (mapLM K) ∧
+        IsPrimitive (mapLM K) ∧
+        IsPositivityImproving ((mapLM K) ^ positivityImprovingIndex (mapLM K)) ∧
         positivityImprovingIndex (mapLM K) ≤ wielandtIndex K ∧
         wielandtIndex K ≤ (D ^ 2 - krausRank K + 1) * D ^ 2 ∧
         ∀ n ≥ positivityImprovingIndex (mapLM K),
@@ -410,7 +412,7 @@ theorem zeroError_dichotomy_positivityImprovingIndex [NeZero D] {ι : Type*} [Fi
     have hEx : ∃ q : ℕ, IsPositivityImproving ((mapLM K) ^ q) :=
       ⟨wielandtIndex K, (isPositivityImproving_mapLM_pow_iff_vectorSpreadSpan K _).mpr
         fun φ hφ ↦ vectorSpreadSpan_eq_top_of_wordSpan_eq_top K hTop φ hφ⟩
-    refine ⟨isPositivityImproving_pow_positivityImprovingIndex hEx,
+    refine ⟨hIrr, hPrim, isPositivityImproving_pow_positivityImprovingIndex hEx,
       positivityImprovingIndex_le_wielandtIndex K hTP,
       wielandtIndex_le_general K hTP hIrr hPrim, fun n hn ↦ ?_⟩
     exact not_hasOneShotZeroErrorBit_of_posDef_outputs _

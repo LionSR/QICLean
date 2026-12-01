@@ -133,7 +133,7 @@ matrices, and let $\E_K$ be its Kraus map.
     \uses{thm:kraus_map_iterate_word_expansion}
     Expand the Kraus representation of the $q$-fold iterate. Each summand is
     $K^w\ketbra{\varphi}{\varphi}(K^w)^\dagger
-      =\ketbra{K^w\varphi}{K^w\varphi}$.
+        =\ketbra{K^w\varphi}{K^w\varphi}$.
 \end{proof}
 
 \begin{theorem}[Positive rank-one image from vector spreading]
@@ -463,7 +463,7 @@ matrices, and let $\E_K$ be its Kraus map.
     $w$, a nonzero scalar $\mu$, and a nonzero vector $\varphi\in\C^D$ such
     that
     \begin{align}
-        |w| & \le N, \notag\\
+        |w|        & \le N, \notag        \\
         K^w\varphi & = \mu\varphi. \notag
     \end{align}
 \end{theorem}
@@ -556,7 +556,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     For a finite Kraus family on $\MN{d}$, define $k=\dim K_1$. When the
     family has eventually full word spans, define
     \begin{align}
-        q&=\min\{q_0\in\mathbb N:K_m=\MN{d}\text{ for every }m\geq q_0\}.
+        q & =\min\{q_0\in\mathbb N:K_m=\MN{d}\text{ for every }m\geq q_0\}.
         \notag
     \end{align}
     For a primitive quantum channel the set in the second definition is
@@ -621,8 +621,8 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     \begin{enumerate}
         \item $K_{d-1}\ket{\varphi}=\C^d$;
         \item if $A$ is not invertible, then
-            $\ketbra{\varphi}{\psi}\in K_{d^2-d+1}$ for every
-            $\psi\in\C^d$.
+              $\ketbra{\varphi}{\psi}\in K_{d^2-d+1}$ for every
+              $\psi\in\C^d$.
     \end{enumerate}
 \end{lemma}
 
@@ -654,9 +654,9 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     \begin{enumerate}
         \item in general, $q\leq(d^2-k+1)d^2$;
         \item if $K_1$ contains an invertible element, then
-            $q\leq d^2-k+1$;
+              $q\leq d^2-k+1$;
         \item if $K_1$ contains an element with a nonzero eigenvalue, then
-            $q\leq d^2$.
+              $q\leq d^2$.
     \end{enumerate}
 \end{theorem}
 
@@ -808,8 +808,8 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     \end{align}
     with value $0$ when the set is empty. If the set is nonempty, then
     $E^{q(E)}$ is positivity-improving and $q(E)\le q$ for every admissible $q$;
-    moreover, when $D\ge 2$ the identity map is not positivity-improving, so
-    $q(E)\ge 1$.
+    when $D\ge 2$ the identity map $E^0$ is not positivity-improving, so
+    $q(E)\ge 1$ whenever some iterate of $E$ is positivity-improving.
 \end{definition}
 
 \begin{lemma}[Persistence of positivity improvement]
@@ -954,11 +954,13 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 
 \begin{proof}\leanok
     \uses{lem:positivity_improving_persistence,
-        prop:positivity_improving_le_wielandt_index,
-        thm:zero_error_dichotomy}
-    As in Theorem~\ref{thm:zero_error_dichotomy}, if $E$ is not both irreducible
-    and primitive then every power $E^n$ transmits a one-shot zero-error bit.
-    Otherwise $E$ is irreducible and primitive, so
+        prop:positivity_improving_le_wielandt_index}
+    If $E$ is not irreducible, two linearly independent positive fixed points
+    yield two orthogonal fixed states; if $E$ is irreducible but not primitive,
+    a peripheral root-of-unity eigenvalue $\mu\neq 1$ of order $p$ yields two
+    orthogonal fixed states $\tau_0,\tau_1$ of $E^p$, and the shifted inputs
+    $E^{p-(n\bmod p)}(\tau_j)$ transmit a one-shot zero-error bit at every
+    $n\ge 0$. Otherwise $E$ is irreducible and primitive, so
     Theorem~\ref{thm:wolf_6_9_quantum_wielandt} and
     Proposition~\ref{prop:positivity_improving_le_wielandt_index} give
     $q(E)\le i(K)\le (D^2-k+1)D^2$ and positivity improvement at $q(E)$.
@@ -1004,15 +1006,27 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Each matrix unit on $(\C^D)^{\otimes k}$ factors as a $k$-fold tensor
-    product of single-site matrix units, each lying in the span of the
-    length-$n$ Kraus words; multilinearity places every matrix unit in the span
-    of the $k$-fold tensor-product Kraus family. A spanning Kraus family acts
-    transitively on every nonzero vector, making its Kraus map
-    positivity-improving via the frame-operator criterion. Positivity
-    improvement of $(\E_K^n)^{\otimes k}$ forces strictly positive trace
-    pairing of every pair of output states, excluding $k$-shot zero-error bits
-    for all $k\ge 1$.
+    Each matrix unit on $(\C^D)^{\otimes k}$ factors as
+    \begin{align}
+        e_{x,y} & = \bigotimes_{j=0}^{k-1} e_{x_j,y_j},
+        \notag
+    \end{align}
+    and each single-site factor $e_{x_j,y_j}$ lies in $S_n(K)=\MN{D}$, so
+    multilinearity places every $e_{x,y}$ in the span of the $k$-fold
+    tensor-product Kraus family $A=K^{\otimes k}_{n}$. For any spanning Kraus
+    family $A$ on $\MN{m}$ and any nonzero $\varphi\in\C^m$, choosing a
+    coordinate $\varphi_j\neq 0$ gives
+    $(\ketbra{v}{e_j}/\varphi_j)\varphi=v$, so $\operatorname{span}\{A_i\varphi\}=\C^m$.
+    Evaluating $\E_A$ on a rank-one matrix yields the frame operator
+    \begin{align}
+        \E_A(\ketbra{\varphi}{\varphi})
+         & = \sum_i \ketbra{A_i\varphi}{A_i\varphi} > 0,
+        \notag
+    \end{align}
+    and decomposing any nonzero $X\ge 0$ into a sum of rank-one terms shows that
+    $\E_A=(\E_K^n)^{\otimes k}$ is positivity-improving. Thus every pair of
+    output states $\rho_0',\rho_1'>0$ satisfies $\tr(\rho_0'\rho_1')>0$,
+    excluding $k$-shot zero-error bits for all $k\ge 1$.
 \end{proof}
 
 \begin{theorem}[Regularized zero-error dichotomy at the word-span index]
