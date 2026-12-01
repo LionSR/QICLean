@@ -4425,7 +4425,14 @@ Theorem~\ref{thm:trace_norm_abs}.
     Consequently $aI\le T(\rho)\le(a+t)I$, giving the upper bound
     $-\log(c^2)$ for $c=a/(a+t)$. Two distinct coordinate states have
     opposite diagonal ratios equal to $c$, giving the same lower bound.
-    The scalar formula $\tanh(\Delta/4)$ gives the coefficient.
+    Evaluating $\tanh(\Delta/4)$ at $\Delta = 2\log((a+t)/a) = \log\bigl((a+t)^2/a^2\bigr)$
+    with $a>0$ and $t\ge0$ gives the Birkhoff coefficient
+    \[
+        \tanh(\Delta/4)
+        = \frac{\sqrt{(a+t)^2}-\sqrt{a^2}}{\sqrt{(a+t)^2}+\sqrt{a^2}}
+        = \frac{(a+t)-a}{(a+t)+a}
+        = \frac{t}{2a+t}.
+    \]
     If $a=0$ then the same diagonal ratios vanish, which excludes finite
     diameter. This is the maximally mixed case of
     \cite[Appendix~B, Equations~(B2)--(B3)]{ReebKastoryanoWolf2011Hilbert}.
