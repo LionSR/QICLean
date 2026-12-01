@@ -5045,10 +5045,21 @@ Theorem~\ref{thm:trace_norm_abs}.
     Even and odd integer times give alternating phases for either
     initial value. The dephased flip preserves the trace and sends
     $P_0$ to $P_1$. Consequently $T_1T_0=R_{P_1}$ and
-    $T_0T_1=R_{P_0}$ on all matrices. Applying these equations to any
-    stationary section forces its two values. An additional step
-    composes a replacement with the next channel and moves its
-    prepared state according to the stationary section.
+    $T_0T_1=R_{P_0}$ on all matrices. For any stationary density section
+    $\eta$, its stationarity and its trace-one condition give
+    \[
+        \eta_b=T_{1-b}(T_b(\eta_b))=R_{\rho_b}(\eta_b)=\rho_b.
+    \]
+    If $W(s,n)$ is the window starting at $s$ and $\phi$ is the alternating
+    phase schedule, the induction for $n\ge2$ is
+    \begin{align}
+        W(s,n+1)
+        &=T_{\phi(s+n)}W(s,n)
+         =T_{\phi(s+n)}R_{\rho_{\phi(s+n)}}\notag\\
+        &=R_{T_{\phi(s+n)}(\rho_{\phi(s+n)})}
+         =R_{\rho_{\phi(s+n+1)}}.
+        \notag
+    \end{align}
 \end{proof}
 
 \begin{definition}[Mean of the phase maps]
