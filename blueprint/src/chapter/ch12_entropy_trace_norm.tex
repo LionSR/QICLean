@@ -3092,6 +3092,159 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\overline D_C(0,(1,0))=+\infty$.
 \end{proof}
 
+\section{Amplitude damping and the separation of contraction criteria}
+
+\begin{definition}[Qubit amplitude damping]
+    \label{def:qubit_amplitude_damping}
+    \lean{Matrix.amplitudeDampingKraus,Matrix.amplitudeDamping}
+    \leanok
+    \uses{def:mpdo_rectangular_kraus_map}
+    Write $r=\sqrt{1-\gamma}$ for the survival amplitude and
+    $\mathcal A_r$ for the map with Kraus matrices
+    \begin{align}
+        K_0 & =\begin{pmatrix}1 & 0 \\ 0 & r\end{pmatrix},            &
+        K_1 & =\begin{pmatrix}0 & \sqrt{1-r^2} \\ 0 & 0\end{pmatrix}.
+    \end{align}
+    For $0\le r\le1$ this gives the amplitude damping family of
+    \cite[Appendix~A, Example~5]{Pathirana2026AsymptoticReplacement}.
+\end{definition}
+
+\begin{lemma}[Action and composition of amplitude damping]
+    \label{lem:qubit_amplitude_damping_action}
+    \lean{Matrix.amplitudeDamping_isKrausCPTP,Matrix.amplitudeDamping_apply,
+        Matrix.amplitudeDamping_comp,Matrix.amplitudeDamping_pow}
+    \leanok
+    \uses{def:qubit_amplitude_damping,def:is_kraus_cptp}
+    For $r,s\in[0,1]$ the map $\mathcal A_r$ is CPTP. Its action,
+    composition, and finite powers satisfy
+    \begin{align}
+        \mathcal A_r\begin{pmatrix}a & z \\ w & b\end{pmatrix}
+                                      & =\begin{pmatrix}a+(1-r^2)b & rz \\ rw & r^2b\end{pmatrix},   \\
+        \mathcal A_r\circ\mathcal A_s & =\mathcal A_{rs},                                          &
+        \mathcal A_r^n                & =\mathcal A_{r^n}.
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:mpdo_rectangular_kraus_map_cptp}
+    Direct matrix multiplication gives
+    $K_0^\dagger K_0+K_1^\dagger K_1=I$ and the entrywise action.
+    Substituting $\mathcal A_s$ into $\mathcal A_r$ gives
+    \begin{align}
+        \mathcal A_r\Bigl(\mathcal A_s\begin{pmatrix}a & z \\ w & b\end{pmatrix}\Bigr)
+         & =\begin{pmatrix}a+(1-s^2)b+(1-r^2)s^2b & rsz \\ rsw & (rs)^2b\end{pmatrix}
+        =\mathcal A_{rs}\begin{pmatrix}a & z \\ w & b\end{pmatrix}.
+    \end{align}
+    Since $\mathcal A_1=\operatorname{id}$, induction on $n$ yields
+    \begin{align}
+        \mathcal A_r^{n+1} & =\mathcal A_r\circ\mathcal A_r^n
+        =\mathcal A_r\circ\mathcal A_{r^n}=\mathcal A_{r^{n+1}}.
+    \end{align}
+\end{proof}
+
+\begin{theorem}[Exact trace contraction of amplitude damping]
+    \label{thm:qubit_amplitude_damping_exact_trace_contraction}
+    \lean{Matrix.traceNorm_amplitudeDamping_le,
+        Matrix.sSup_traceNormContractionRatios_amplitudeDamping,
+        Matrix.sSup_traceNormContractionRatios_amplitudeDamping_pow}
+    \leanok
+    \uses{def:qubit_amplitude_damping,lem:trace_norm_contraction_coefficient}
+    For $r\in[0,1]$, the trace norm of a traceless Hermitian matrix
+    contracts by at most $r$ under $\mathcal A_r$. The exact contraction
+    coefficients on pairs of density matrices are $r$ for $\mathcal A_r$
+    and $r^n$ for $\mathcal A_r^n$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:qubit_amplitude_damping_action,lem:trace_norm_contraction_coefficient,def:trace_norm}
+    For a traceless Hermitian matrix
+    $X=\begin{psmallmatrix}a&z\\\bar z&-a\end{psmallmatrix}$,
+    one has $X^\dagger X=(a^2+|z|^2)I$. Taking the positive square root
+    and then the trace gives $\|X\|_1=2\sqrt{a^2+|z|^2}$.
+    Amplitude damping takes $(a,z)$ to $(r^2a,rz)$, so
+    \begin{align}
+        \|\mathcal A_r X\|_1
+         & =2\sqrt{r^4a^2+r^2|z|^2}
+        \le r\|X\|_1 .
+    \end{align}
+    The orthogonal equatorial vectors $(1,1)/\sqrt2$ and
+    $(1,-1)/\sqrt2$ give projector difference with $(a,z)=(0,1)$, attaining
+    the bound. The composition law yields the power formula.
+\end{proof}
+
+\begin{lemma}[Computational basis outputs]
+    \label{lem:qubit_amplitude_damping_basis_outputs}
+    \lean{Matrix.dampingGroundState,Matrix.dampingExcitedState,
+        Matrix.dampingGroundState_mem_densityMatrices,Matrix.dampingExcitedState_mem_densityMatrices,
+        Matrix.amplitudeDamping_groundState,Matrix.amplitudeDamping_excitedState,
+        Matrix.amplitudeDamping_posSemidef}
+    \leanok
+    \uses{def:qubit_amplitude_damping,def:density_matrices}
+    Let $P_0,P_1$ be the two computational basis density matrices.
+    Then $\mathcal A_r(P_0)=P_0$ and
+    $\mathcal A_r(P_1)=(1-r^2)P_0+r^2P_1$. The map is positive.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:qubit_amplitude_damping_action}
+    The basis projectors are density matrices. Substitute their entries
+    in the action formula. Positivity follows from the Kraus form.
+\end{proof}
+
+\begin{theorem}[Trace mixing with infinite projective diameter]
+    \label{thm:qubit_amplitude_damping_infinite_projective_diameter}
+    \lean{Matrix.traceNorm_amplitudeDamping_pow_sub_groundState_le,
+        Matrix.tendsto_traceNorm_amplitudeDamping_pow_sub_groundState,
+        Matrix.positiveMapProjectiveDiameter_amplitudeDamping_eq_top,
+        Matrix.positiveMapProjectiveDiameter_amplitudeDamping_pow_eq_top}
+    \leanok
+    \uses{def:qubit_amplitude_damping,def:positive_matrix_map_projective_diameter,
+        lem:qubit_amplitude_damping_basis_outputs}
+    If $0<r<1$, the powers of $\mathcal A_r$ converge to $P_0$ on density
+    inputs in trace norm at rate $r^n$, yet every finite power has infinite
+    projective diameter. The diameter statement also holds at $r=1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:qubit_amplitude_damping_action,lem:qubit_amplitude_damping_basis_outputs,
+        thm:qubit_amplitude_damping_exact_trace_contraction,
+        thm:positive_matrix_map_projective_diameter_common_kernel}
+    Linearity and the fixed ground state give
+    $\|\mathcal A_r^n(\rho)-P_0\|_1\le r^n\|\rho-P_0\|_1$.
+    For the diameter claim, the excited basis vector is in the kernel of
+    $\mathcal A_r^n(P_0)$ but not of $\mathcal A_r^n(P_1)$:
+    \begin{align}
+        \mathcal A_r^n(P_0)|1\rangle & = 0,                &
+        \mathcal A_r^n(P_1)|1\rangle & = r^{2n}|1\rangle .
+    \end{align}
+    Finite projective diameter would force the same kernel for both outputs.
+\end{proof}
+
+\begin{theorem}[No positive one-step minorization for amplitude damping]
+    \label{thm:qubit_amplitude_damping_no_minorization}
+    \lean{Matrix.eq_zero_of_le_all_amplitudeDamping_density_outputs,
+        Matrix.not_isKrausCP_amplitudeDamping_sub_tracePrepare}
+    \leanok
+    \uses{def:qubit_amplitude_damping,def:density_matrices,def:trace_prepare_map,
+        def:is_kraus_cp}
+    If $0<r\le1$, a positive semidefinite matrix $B$ dominated by
+    $\mathcal A_r(\rho)$ for every density input must be zero.
+    Thus $\mathcal A_r$ does not dominate any nonzero positive
+    trace-and-prepare map in completely positive order.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:qubit_amplitude_damping_action,lem:qubit_amplitude_damping_basis_outputs,
+        def:trace_prepare_map,lem:is_kraus_cp_basic}
+    Comparing with $P_0$ gives $B=bP_0$, $b\ge0$. For a real unit vector
+    $(p,q)$ with $q>0$, set $v=(p,rq)$ and $w=(rq,-p)$.
+    The output of the pure input is $vv^\dagger+(1-r^2)q^2P_0$ and
+    $w$ is orthogonal to $v$. Positivity of the residual therefore gives
+    \begin{align}
+        w^\dagger\bigl(vv^\dagger+[(1-r^2)q^2-b]P_0\bigr)w
+         & =\bigl[(1-r^2)q^2-b\bigr]r^2q^2 \ge 0,
+    \end{align}
+    so $b\le(1-r^2)q^2$ for arbitrarily small positive $q$.
+    Thus $b=0$. If subtracting a trace-and-prepare map were completely
+    positive, its residual would in particular be positive on each
+    density input and the prepared matrix would be such a common lower bound.
+\end{proof}
+
 \section{Segments in Hilbert's projective metric}
 
 \begin{lemma}[Nonnegativity of the finite distance]

@@ -8,6 +8,7 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Channel.Positive
 
+import QICLean.Channel.Positive.AmplitudeDamping
 import QICLean.Channel.Positive.BreuerHallIndecomposable
 import QICLean.Channel.Positive.BreuerHallMap
 import QICLean.Channel.Positive.ClassicalChernoffConverse
