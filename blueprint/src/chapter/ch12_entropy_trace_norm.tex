@@ -4418,10 +4418,24 @@ Theorem~\ref{thm:trace_norm_abs}.
     $I - \rho$ is positive semidefinite.
 \end{proof}
 
+\begin{lemma}[Order interval for maximally mixed depolarization]
+    \label{lem:affine_density_output_order}
+    \lean{Matrix.affine_density_output_order}
+    \leanok
+    \uses{def:density_matrices}
+    For every density matrix $\rho$ and real scalars $a$ and $t\ge0$,
+    $aI \le aI + t\rho \le (a+t)I$ in the Loewner order.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:density_matrix_le_one}
+    Since $\rho$ is positive semidefinite and Lemma~\ref{lem:density_matrix_le_one}
+    gives $\rho \le I$, scaling by $t\ge0$ yields $0 \le t\rho \le tI$, and
+    adding $aI$ gives $aI \le aI + t\rho \le (a+t)I$.
+\end{proof}
+
 \begin{proposition}[Projective diameter for maximally mixed depolarization]
     \label{prop:maximally_mixed_depolarization_projective_diameter}
-    \lean{Matrix.affine_density_output_order,
-        Matrix.positiveMapProjectiveDiameter_eq_of_affine_density_outputs,
+    \lean{Matrix.positiveMapProjectiveDiameter_eq_of_affine_density_outputs,
         Matrix.positiveMapProjectiveDiameter_eq_top_of_scaled_density_outputs,
         Matrix.projectiveContractionFactor_eq_of_affine_density_outputs}
     \leanok
@@ -4433,12 +4447,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     instead, the diameter is infinite.
 \end{proposition}
 \begin{proof}\leanok
-    \uses{lem:density_matrix_le_one,
+    \uses{lem:affine_density_output_order,
         lem:positive_matrix_map_diameter_uniform_scale,
         lem:positive_matrix_map_diameter_diagonal_obstruction,
         lem:birkhoff_scalar_logistic_bound}
-    By Lemma~\ref{lem:density_matrix_le_one}, $0\le\rho\le I$ for every density matrix $\rho$.
-    Consequently $aI\le T(\rho)\le(a+t)I$, giving the upper bound
+    By Lemma~\ref{lem:affine_density_output_order}, $aI\le T(\rho)\le(a+t)I$
+    for every density matrix $\rho$, giving the upper bound
     $-\log(c^2)$ for $c=a/(a+t)$. Two distinct coordinate states have
     opposite diagonal ratios equal to $c$, giving the same lower bound.
     By Lemma~\ref{lem:birkhoff_scalar_logistic_bound} applied at
