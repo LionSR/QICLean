@@ -27,8 +27,6 @@ normalized cocycles, the three nonidentity diagonal values).
 
 * `ScalarCohomology.circleInclusionRepHom`: the inclusion `U(1) ↪ ℂˣ` on trivial representations.
 * `ScalarCohomology.circleToComplexUnitsH3Equiv`: `H³(G, U(1)) ≃+ H³(G, ℂˣ)` for finite `G`.
-* `ScalarCohomology.IsCircleNormalized₃`, `ScalarCohomology.circleCyclicInvariant`: identity-axis
-  normalization and order-`n` cyclic invariant for `U(1)`-valued three-cochains.
 * `ScalarCohomology.kleinCircleCocycleFamily`: the eight `{±1}`-valued Klein representatives.
 * `ScalarCohomology.kleinCircleAnomalyClass`, `ScalarCohomology.kleinCircleH3Equiv`: the
   additive equivalence `H³(ℤ₂ × ℤ₂, U(1)) ≃+ ℤ₂³`.
@@ -279,30 +277,6 @@ theorem H3π_circle_eq_iff_toUnits {G : Type} [Group G]
     rw [H3π_comp_map_apply, H3π_comp_map_apply]
     exact h
 
-/-! ### Normalization and cyclic invariants for circle-valued cochains -/
-
-/-- A circle-valued three-cochain is normalized when it equals one whenever any argument is
-the identity (arXiv:2203.12563, Section 6). -/
-def IsCircleNormalized₃ {G : Type} [Group G] (ω : G × G × G → Circle) : Prop :=
-  (∀ h k, ω (1, h, k) = 1) ∧ (∀ g k, ω (g, 1, k) = 1) ∧ (∀ g h, ω (g, h, 1) = 1)
-
-/-- The order-`n` cyclic invariant `∏_{k < n} ω(g, g^k, g)` of a circle-valued three-cochain. -/
-def circleCyclicInvariant {G : Type} [Group G] (ω : G × G × G → Circle) (g : G) (n : ℕ) :
-    Circle :=
-  ∏ k ∈ Finset.range n, ω (g, g ^ k, g)
-
-/-- The order-two cyclic invariant of a circle-valued three-cochain is `ω(g, 1, g) * ω(g, g, g)`. -/
-@[simp]
-theorem circleCyclicInvariant_two {G : Type} [Group G] (ω : G × G × G → Circle) (g : G) :
-    circleCyclicInvariant ω g 2 = ω (g, 1, g) * ω (g, g, g) := by
-  simp [circleCyclicInvariant, Finset.prod_range_succ]
-
-/-- Including a circle-valued cochain commutes with taking the cyclic invariant. -/
-private theorem circleToUnits_circleCyclicInvariant {G : Type} [Group G]
-    (ω : G × G × G → Circle) (g : G) (n : ℕ) :
-    Circle.toUnits (circleCyclicInvariant ω g n) = cyclicInvariant (Circle.toUnits ∘ ω) g n := by
-  simp [circleCyclicInvariant, cyclicInvariant, map_prod]
-
 /-! ### Classification of `H³(ℤ₂ × ℤ₂, U(1))` -/
 
 private abbrev K4 := Multiplicative (ZMod 2 × ZMod 2)
@@ -353,8 +327,8 @@ theorem kleinCircleCocycleFamily_isMulCocycle₃ (p q r : ZMod 2) :
 
 /-- Each circle-valued Klein representative is normalized on identity axes
 (arXiv:2203.12563, lines 1845–1848). -/
-theorem kleinCircleCocycleFamily_isCircleNormalized₃ (p q r : ZMod 2) :
-    IsCircleNormalized₃ (kleinCircleCocycleFamily p q r) := by
+theorem kleinCircleCocycleFamily_isNormalized₃ (p q r : ZMod 2) :
+    IsNormalized₃ (kleinCircleCocycleFamily p q r) := by
   refine ⟨fun _ _ ↦ ?_, fun _ _ ↦ ?_, fun _ _ ↦ ?_⟩ <;> simp [kleinCircleCocycleFamily]
 
 /-- Pointwise multiplication of circle-valued Klein representatives adds their binary
@@ -410,26 +384,26 @@ theorem H3_circle_eq_iff_klein_three_cyclicInvariants
     (hw : IsMulCocycle₃ ω) (hv : IsMulCocycle₃ ν) :
     H3π (Rep.ofMulDistribMulAction K4 Circle) (cocyclesOfIsMulCocycle₃ hw) =
       H3π (Rep.ofMulDistribMulAction K4 Circle) (cocyclesOfIsMulCocycle₃ hv) ↔
-      circleCyclicInvariant ω ka 2 = circleCyclicInvariant ν ka 2 ∧
-      circleCyclicInvariant ω kb 2 = circleCyclicInvariant ν kb 2 ∧
-      circleCyclicInvariant ω kc 2 = circleCyclicInvariant ν kc 2 := by
+      cyclicInvariant ω ka 2 = cyclicInvariant ν ka 2 ∧
+      cyclicInvariant ω kb 2 = cyclicInvariant ν kb 2 ∧
+      cyclicInvariant ω kc 2 = cyclicInvariant ν kc 2 := by
   rw [H3π_circle_eq_iff_toUnits,
     H3π_eq_iff_klein_three_cyclicInvariants (isMulCocycle₃_map Circle.toUnits hw)
       (isMulCocycle₃_map Circle.toUnits hv)]
-  simp only [← circleToUnits_circleCyclicInvariant, circleToUnits_injective.eq_iff]
+  simp only [← map_cyclicInvariant Circle.toUnits, circleToUnits_injective.eq_iff]
 
 /-- Two normalized circle-valued three-cocycles on `ℤ₂ × ℤ₂` have the same class in
 `H³(ℤ₂ × ℤ₂, U(1))` if and only if their three nonidentity diagonal values `ω(g, g, g)`
 agree (arXiv:2203.12563, Section 6, lines 1850–1852). -/
 theorem H3_circle_eq_iff_klein_diagonal_eq
     {ω ν : K4 × K4 × K4 → Circle}
-    (hw : IsMulCocycle₃ ω) (hn : IsCircleNormalized₃ ω)
-    (hv : IsMulCocycle₃ ν) (hvn : IsCircleNormalized₃ ν) :
+    (hw : IsMulCocycle₃ ω) (hn : IsNormalized₃ ω)
+    (hv : IsMulCocycle₃ ν) (hvn : IsNormalized₃ ν) :
     H3π (Rep.ofMulDistribMulAction K4 Circle) (cocyclesOfIsMulCocycle₃ hw) =
       H3π (Rep.ofMulDistribMulAction K4 Circle) (cocyclesOfIsMulCocycle₃ hv) ↔
       ∀ g : K4, g ≠ 1 → ω (g, g, g) = ν (g, g, g) := by
   rw [H3_circle_eq_iff_klein_three_cyclicInvariants hw hv]
-  simp only [circleCyclicInvariant_two, hn.2.1, hvn.2.1, one_mul]
+  simp only [cyclicInvariant_two, hn.2.1, hvn.2.1, one_mul]
   constructor
   · rintro ⟨ha, hb, hc⟩ g hg
     have hcases : g = 1 ∨ g = ka ∨ g = kb ∨ g = kc := by revert g; decide

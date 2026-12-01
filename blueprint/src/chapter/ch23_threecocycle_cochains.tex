@@ -95,10 +95,10 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     \leanok
     \uses{def:scalar_cocycle, def:mpug_h3_coefficient_action}
     By Definition~\ref{def:scalar_cocycle}, a scalar $2$-cochain is a function
-    $\beta\colon G^2\to\C^\times$; a scalar $3$-cochain is a function
-    $\omega\colon G^3\to\C^\times$. Following the standing convention
-    of~\cite{FrancoRubio2025MPUGauging}, a scalar $3$-cochain is normalized
-    when, for all $g,h,k\in G$,
+    $\beta\colon G^2\to\C^\times$; more generally, for any type $M$ with a
+    distinguished unit $1$ (in particular $M=\C^\times$ or $M=U(1)$), a
+    $3$-cochain $\omega\colon G^3\to M$ is normalized following the standing
+    convention of~\cite{FrancoRubio2025MPUGauging} when, for all $g,h,k\in G$,
     \begin{align}
         \omega(e,h,k) & = 1, \\
         \omega(g,e,k) & = 1, \\
@@ -312,18 +312,22 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     \end{align}
 \end{proof}
 
-\begin{definition}[Cyclic invariant of a scalar three-cochain]
+\begin{definition}[Cyclic invariant of a three-cochain]
     \label{def:mpug_cyclic_invariant}
-    \lean{ScalarCohomology.cyclicInvariant}
+    \lean{ScalarCohomology.cyclicInvariant,
+        ScalarCohomology.cyclicInvariant_two,
+        ScalarCohomology.map_cyclicInvariant}
     \leanok
     \uses{def:mpug_scalar_cochains}
-    For a scalar $3$-cochain $\omega$, an element $g\in G$, and a natural
-    number $n$, set
+    For a $3$-cochain $\omega:G^3\to M$ with values in a commutative group $M$,
+    an element $g\in G$, and a natural number $n$, set
     \begin{align}
         I_{g,n}(\omega)
          & =\prod_{k=0}^{n-1}\omega(g,g^k,g).
         \label{eq:mpug_cyclic_invariant}
     \end{align}
+    In particular, $I_{g,2}(\omega)=\omega(g,e,g)\omega(g,g,g)$, and every
+    group homomorphism $f:M\to N$ satisfies $f(I_{g,n}(\omega))=I_{g,n}(f\circ\omega)$.
 \end{definition}
 
 \begin{lemma}[Cohomology invariance of the cyclic invariant]

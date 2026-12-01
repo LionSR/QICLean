@@ -129,7 +129,7 @@ theorem sum_carry (A m : ℕ) :
 /-- Project result: **the cyclic invariant of `ω_j`**,
 `∏_{k < m} ω_j(a, a^k, a) = ζ^{j a ⌊m a / n⌋}`, for every `m`. -/
 theorem cyclicInvariant_cyclicCocycle (j : ℕ) (a : Multiplicative (ZMod n)) (m : ℕ) :
-    (cyclicInvariant (cyclicCocycle n j) a m : ℂ) =
+    ((cyclicInvariant (cyclicCocycle n j) a m : ℂˣ) : ℂ) =
       rootOfUnity n ^ (j * (Multiplicative.toAdd a).val *
         (m * (Multiplicative.toAdd a).val / n)) := by
   rw [cyclicInvariant, Units.coe_prod]
@@ -285,7 +285,7 @@ theorem domainWallPhase_cyclicCocycle_four :
 /-- Project result: the cyclic invariant of `ω_j` at the generator `1` of `ℤ_n`, with
 `m = n`, is `ζ^j`. -/
 theorem cyclicInvariant_cyclicCocycle_one (hn : 1 < n) (j : ℕ) :
-    (cyclicInvariant (cyclicCocycle n j) (Multiplicative.ofAdd 1) n : ℂ) =
+    ((cyclicInvariant (cyclicCocycle n j) (Multiplicative.ofAdd 1) n : ℂˣ) : ℂ) =
       rootOfUnity n ^ j := by
   have h1 : (1 : ZMod n).val = 1 := by
     have : Fact (1 < n) := ⟨hn⟩

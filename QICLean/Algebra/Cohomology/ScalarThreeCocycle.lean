@@ -325,21 +325,21 @@ identity. This is the standing normalization convention following arXiv:2502.202
 **Local fix (repeated normalization case):** The source display repeats `ω(g,h,1) = 1` three
 times. The three clauses below give the intended cases in which the first, second, or third
 argument is the identity. See `docs/paper-gaps/fbc25_three_cocycle_normalization_typo.tex`. -/
-def IsNormalized₃ (ω : G × G × G → ℂˣ) : Prop :=
+def IsNormalized₃ {M : Type*} [One M] (ω : G × G × G → M) : Prop :=
   (∀ h k, ω (1, h, k) = 1) ∧
     (∀ g k, ω (g, 1, k) = 1) ∧
       (∀ g h, ω (g, h, 1) = 1)
 
-/-- Pointwise multiplication preserves normalized scalar three-cochains. -/
-theorem IsNormalized₃.mul {ω η : G × G × G → ℂˣ}
+/-- Pointwise multiplication preserves normalized three-cochains. -/
+theorem IsNormalized₃.mul {M : Type*} [Monoid M] {ω η : G × G × G → M}
     (hω : IsNormalized₃ ω) (hη : IsNormalized₃ η) : IsNormalized₃ (ω * η) := by
   rcases hω with ⟨hω₁, hω₂, hω₃⟩
   rcases hη with ⟨hη₁, hη₂, hη₃⟩
   exact ⟨fun h k ↦ by simp [hω₁, hη₁], fun g k ↦ by simp [hω₂, hη₂],
     fun g h ↦ by simp [hω₃, hη₃]⟩
 
-/-- Pointwise inversion preserves normalized scalar three-cochains. -/
-theorem IsNormalized₃.inv {ω : G × G × G → ℂˣ} (hω : IsNormalized₃ ω) :
+/-- Pointwise inversion preserves normalized three-cochains. -/
+theorem IsNormalized₃.inv {M : Type*} [Group M] {ω : G × G × G → M} (hω : IsNormalized₃ ω) :
     IsNormalized₃ ω⁻¹ := by
   rcases hω with ⟨hω₁, hω₂, hω₃⟩
   exact ⟨fun h k ↦ by simp [hω₁], fun g k ↦ by simp [hω₂], fun g h ↦ by simp [hω₃]⟩
