@@ -790,3 +790,252 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     Thus two density-matrix outputs $B_0,B_1$ satisfy
     $\tr(B_0B_1)>0$ and cannot be orthogonal.
 \end{proof}
+
+\begin{definition}[Positivity-improving map and index]
+    \label{def:positivity_improving_index}
+    \lean{IsPositivityImproving, isPositivityImproving_iff_densityMatrices,
+        positivityImprovingIndex,
+        isPositivityImproving_pow_positivityImprovingIndex,
+        positivityImprovingIndex_le, not_isPositivityImproving_one}
+    \leanok
+    A linear map $E$ on $\MN{D}$ is \emph{positivity-improving} if $E(X)>0$ for
+    every nonzero positive-semidefinite matrix $X$. When $D>0$, this is
+    equivalent to $E(\rho)>0$ for every density matrix $\rho$. The
+    \emph{positivity-improving index} of $E$ is
+    \begin{align}
+        q(E)=\min\{q\in\mathbb N : E^q\text{ is positivity-improving}\},
+        \notag
+    \end{align}
+    with value $0$ when the set is empty. If the set is nonempty, then
+    $E^{q(E)}$ is positivity-improving and $q(E)\le q$ for every admissible $q$;
+    moreover, when $D\ge 2$ the identity map is not positivity-improving, so
+    $q(E)\ge 1$.
+\end{definition}
+
+\begin{lemma}[Persistence of positivity improvement]
+    \label{lem:positivity_improving_persistence}
+    \lean{IsPositivityImproving.pow_of_ge,
+        isPositivityImproving_pow_of_ge_positivityImprovingIndex}
+    \leanok
+    \uses{def:positivity_improving_index, def:positive_map, def:trace_preserving}
+    Let $E$ be a positive, trace-preserving linear map on $\MN{D}$. If $E^m$ is
+    positivity-improving, then $E^n$ is positivity-improving for every
+    $n\ge m$. In particular, whenever some iterate of $E$ is
+    positivity-improving, every iterate $E^n$ with $n\ge q(E)$ is
+    positivity-improving.
+\end{lemma}
+
+\begin{proof}\leanok
+    Write $n=m+(n-m)$ so that $E^n(X)=E^m(E^{n-m}(X))$. For any nonzero
+    positive-semidefinite matrix $X$, positivity of $E^{n-m}$ makes
+    $E^{n-m}(X)\ge 0$ and trace preservation keeps
+    $\tr(E^{n-m}(X))=\tr(X)>0$, so $E^{n-m}(X)\neq 0$ and therefore
+    $E^m(E^{n-m}(X))>0$.
+\end{proof}
+
+\begin{proposition}[Comparison of positivity-improving and word-span indices]
+    \label{prop:positivity_improving_le_wielandt_index}
+    \lean{Kraus.isPositivityImproving_mapLM_pow_iff_vectorSpreadSpan,
+        Kraus.positivityImprovingIndex_le_wielandtIndex}
+    \leanok
+    \uses{def:positivity_improving_index, def:vector_spread_span,
+        def:wolf_kraus_rank_wielandt_index}
+    Let $D>0$ and let $K$ be a finite Kraus family on $\MN{D}$. For every
+    $q\ge 0$, the iterate $\E_K^q$ is positivity-improving if and only if
+    $H_q(K,\varphi)=\C^D$ for every nonzero $\varphi\in\C^D$. If $K$ is
+    trace-preserving, then
+    \begin{align}
+        q(\E_K)\le i(K),
+        \notag
+    \end{align}
+    establishing~\cite[Proposition~1]{Sanz2010Quantum}.
+\end{proposition}
+
+\begin{proof}\leanok
+    \uses{thm:kraus_iterate_rank_one_sum,
+        thm:kraus_positivity_improving_from_spreading,
+        thm:kraus_irreducible_from_spreading,
+        thm:kraus_primitive_from_tp_spreading,
+        lem:wolf_wielandt_index_minimal}
+    Full fixed-length vector spread implies positivity improvement by
+    Theorem~\ref{thm:kraus_positivity_improving_from_spreading}; conversely,
+    applying $\E_K^q$ to $\ketbra{\varphi}{\varphi}$ yields the frame operator
+    of $(K^w\varphi)_{|w|=q}$ by Theorem~\ref{thm:kraus_iterate_rank_one_sum},
+    whose positive definiteness forces $H_q(K,\varphi)=\C^D$. If no iterate is
+    positivity-improving, then $q(\E_K)=0\le i(K)$. Otherwise, full vector
+    spread at some length gives irreducibility and primitivity of $\E_K$, hence
+    full word span at $i(K)$, which gives full vector spread and therefore
+    positivity improvement at $i(K)$.
+\end{proof}
+
+\begin{proposition}[Equality of indices for primitive stochastic channels]
+    \label{prop:stochastic_indices_equal}
+    \lean{Kraus.stochasticFamily_indices_eq_positivePowerIndex}
+    \leanok
+    \uses{def:stochastic_kraus_embedding, def:classical_positive_power_index,
+        def:positivity_improving_index, def:wolf_kraus_rank_wielandt_index}
+    Let $D\ge 2$ and let $a$ be a column-stochastic $D\times D$ matrix for
+    which some positive power $a^n$ is entrywise strictly positive. Then the
+    embedded quantum channel $\E_a$ satisfies
+    \begin{align}
+        q(\E_a)=p(a)=i(a),
+        \notag
+    \end{align}
+    establishing~\cite[Proposition~2]{Sanz2010Quantum}.
+\end{proposition}
+
+\begin{proof}\leanok
+    \uses{thm:stochastic_positive_power_spans,
+        prop:positivity_improving_le_wielandt_index,
+        lem:wolf_wielandt_index_minimal}
+    Since $D\ge 2$, the zeroth power is not positivity-improving, and at every
+    positive length $m\ge 1$ positivity improvement of $\E_a^m$ is equivalent
+    to entrywise positivity of $a^m$ by
+    Theorem~\ref{thm:stochastic_positive_power_spans} and
+    Proposition~\ref{prop:positivity_improving_le_wielandt_index}. Hence
+    $q(\E_a)=p(a)$. At $m=p(a)\ge 1$, the same theorem gives full Kraus word
+    span, so $i(a)\le p(a)=q(\E_a)\le i(a)$.
+\end{proof}
+
+\begin{example}[Strict separation via the three-Pauli qubit channel]
+    \label{ex:three_pauli_strict_separation}
+    \lean{Kraus.threePauliKraus, Kraus.threePauliKraus_isTP,
+        Kraus.threePauliKraus_mapLM_apply, Kraus.threePauliKraus_mapLM_one,
+        Kraus.threePauliKraus_isPositivityImproving,
+        Kraus.threePauliKraus_wordSpan_one_ne_top,
+        Kraus.threePauliKraus_wordSpan_two_eq_top,
+        Kraus.threePauliKraus_strict_index_separation}
+    \leanok
+    \uses{def:positivity_improving_index, def:wolf_kraus_rank_wielandt_index}
+    On $\MN{2}$, let $K=(\sigma_x/\sqrt{3},\sigma_y/\sqrt{3},\sigma_z/\sqrt{3})$.
+    Then $K$ is trace-preserving, its channel acts as
+    \begin{align}
+        \E_K(X)=\frac{1}{3}\bigl(2(\tr X)\Id - X\bigr),
+        \notag
+    \end{align}
+    is unital, irreducible, and primitive, and satisfies
+    $q(\E_K)=1<2=i(K)$. This formalizes the strict-separation remark following
+    Proposition~2 of~\cite{Sanz2010Quantum}.
+\end{example}
+
+\begin{proof}\leanok
+    \uses{prop:positivity_improving_le_wielandt_index,
+        lem:wolf_wielandt_index_minimal}
+    Direct multiplication gives $\sum_\alpha K_\alpha^\dagger K_\alpha=\Id$,
+    the closed form for $\E_K$, and $\E_K(\Id)=\Id$. Every density matrix
+    $\rho\in\MN{2}$ has eigenvalues in $[0,1]$, so $2\Id-\rho>0$ and $\E_K$ is
+    positivity-improving in one step; since $D=2$, $q(\E_K)=1$, which also
+    implies irreducibility and primitivity. Every matrix in $S_1(K)$ is
+    traceless, so $S_1(K)\neq\MN{2}$ and $i(K)\ge 2$. Conversely, products of
+    two Pauli matrices recover $\Id,\sigma_x,\sigma_y,\sigma_z$, so
+    $S_2(K)=\MN{2}$ and $i(K)=2$.
+\end{proof}
+
+\begin{theorem}[One-shot zero-error dichotomy at the positivity-improving index]
+    \label{thm:zero_error_dichotomy_positivity_improving}
+    \lean{Kraus.forall_hasOneShotZeroErrorBit_or_isNormal,
+        Kraus.zeroError_dichotomy_positivityImprovingIndex}
+    \leanok
+    \uses{def:one_shot_zero_error_bit, def:positivity_improving_index,
+        thm:wolf_6_9_quantum_wielandt}
+    Let $D>0$ and let $K$ be a trace-preserving finite Kraus family on $\MN{D}$
+    whose channel $E=\E_K$ has a full-rank fixed point. Then either every power
+    $E^n$ transmits one bit with zero error in a single use, or $E$ is
+    irreducible and primitive with
+    \begin{align}
+        q(E)\le i(K)\le (D^2-k+1)D^2,
+        \notag
+    \end{align}
+    $E^{q(E)}$ is positivity-improving, and no power $E^n$ with $n\ge q(E)$
+    transmits one bit with zero error in a single use. This establishes the
+    one-shot footnote form of~\cite[Theorem~2]{Sanz2010Quantum} at the exact
+    source threshold $q(E)$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:positivity_improving_persistence,
+        prop:positivity_improving_le_wielandt_index,
+        thm:zero_error_dichotomy}
+    As in Theorem~\ref{thm:zero_error_dichotomy}, if $E$ is not both irreducible
+    and primitive then every power $E^n$ transmits a one-shot zero-error bit.
+    Otherwise $E$ is irreducible and primitive, so
+    Theorem~\ref{thm:wolf_6_9_quantum_wielandt} and
+    Proposition~\ref{prop:positivity_improving_le_wielandt_index} give
+    $q(E)\le i(K)\le (D^2-k+1)D^2$ and positivity improvement at $q(E)$.
+    Lemma~\ref{lem:positivity_improving_persistence} propagates positivity
+    improvement to every $n\ge q(E)$, excluding orthogonal outputs.
+\end{proof}
+
+\begin{definition}[Tensor powers and regularized zero-error capacity]
+    \label{def:regularized_zero_error_capacity}
+    \lean{tensorPowMatrix, tensorPowMatrix_apply, tensorPowLinearMap,
+        Kraus.tensorPowKraus, Kraus.tensorPowLinearMap_mapLM,
+        HasKShotZeroErrorBit, HasRegularizedZeroErrorCapacity,
+        hasOneShotZeroErrorBit_iff_hasKShotZeroErrorBit_one,
+        hasRegularizedZeroErrorCapacity_of_hasOneShotZeroErrorBit}
+    \leanok
+    \uses{def:one_shot_zero_error_bit, def:kraus_map}
+    For $k\in\mathbb N$ and a linear map $E$ on $\MN{D}$, let $E^{\otimes k}$
+    be the $k$-fold tensor power on $\MN{D}^{\otimes k}$, defined on matrix
+    units by $(A_0\otimes\cdots\otimes A_{k-1})\mapsto E(A_0)\otimes\cdots\otimes E(A_{k-1})$;
+    for a Kraus map $\E_K$, this equals the Kraus map of the $k$-fold tensor
+    products of Kraus operators. A map $E$ transmits a \emph{$k$-shot zero-error
+        bit} if there are density matrices $\rho_0,\rho_1$ on $(\C^D)^{\otimes k}$
+    with $\tr(E^{\otimes k}(\rho_0)E^{\otimes k}(\rho_1))=0$, and has
+    \emph{nonzero regularized zero-error classical capacity} ($C_0(E)>0$) if
+    this holds for some $k\ge 1$. For $k=1$, this agrees with one-shot
+    zero-error transmission, so one-shot transmission implies $C_0(E)>0$.
+\end{definition}
+
+\begin{theorem}[Tensor-power positivity improvement from full Kraus span]
+    \label{thm:tensor_power_positivity_improving_full_span}
+    \lean{not_hasKShotZeroErrorBit_of_isPositivityImproving,
+        Kraus.tensorPowKraus_span_eq_top,
+        Kraus.isPositivityImproving_mapLM_of_span_eq_top,
+        Kraus.isPositivityImproving_tensorPow_of_wordSpan_eq_top,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_wordSpan_eq_top}
+    \leanok
+    \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
+        def:kraus_exact_word_span}
+    Let $D>0$ and let $K$ be a finite Kraus family on $\MN{D}$. If $S_n(K)=\MN{D}$,
+    then for every $k\ge 0$ the $k$-fold tensor power of the length-$n$ Kraus
+    words spans $\MN{D}^{\otimes k}$, so $(\E_K^n)^{\otimes k}$ is
+    positivity-improving. Consequently, $C_0(\E_K^n)=0$.
+\end{theorem}
+
+\begin{proof}\leanok
+    Each matrix unit on $(\C^D)^{\otimes k}$ factors as a $k$-fold tensor
+    product of single-site matrix units, each lying in the span of the
+    length-$n$ Kraus words; multilinearity places every matrix unit in the span
+    of the $k$-fold tensor-product Kraus family. A spanning Kraus family acts
+    transitively on every nonzero vector, making its Kraus map
+    positivity-improving via the frame-operator criterion. Positivity
+    improvement of $(\E_K^n)^{\otimes k}$ forces strictly positive trace
+    pairing of every pair of output states, excluding $k$-shot zero-error bits
+    for all $k\ge 1$.
+\end{proof}
+
+\begin{theorem}[Regularized zero-error dichotomy at the word-span index]
+    \label{thm:regularized_zero_error_dichotomy}
+    \lean{Kraus.regularizedZeroError_dichotomy_eventually}
+    \leanok
+    \uses{def:regularized_zero_error_capacity,
+        thm:zero_error_dichotomy_positivity_improving,
+        thm:tensor_power_positivity_improving_full_span}
+    Let $D>0$ and let $K$ be a trace-preserving finite Kraus family on $\MN{D}$
+    whose channel $E=\E_K$ has a full-rank fixed point. Then either $C_0(E^n)>0$
+    for every $n\ge 0$, or $C_0(E^n)=0$ for every $n\ge i(K)$. Regularized
+    vanishing in the intermediate window $q(E)\le n<i(K)$ remains open and is
+    documented in~\cite{gap:spwc10_zero_error_capacity}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:zero_error_dichotomy_positivity_improving,
+        thm:tensor_power_positivity_improving_full_span,
+        lem:wolf_wielandt_index_minimal}
+    By Theorem~\ref{thm:zero_error_dichotomy_positivity_improving}, either every
+    power $E^n$ transmits a one-shot zero-error bit (hence $C_0(E^n)>0$ at
+    $k=1$), or $K$ has full word span at every $n\ge i(K)$, in which case
+    Theorem~\ref{thm:tensor_power_positivity_improving_full_span} yields
+    $C_0(E^n)=0$.
+\end{proof}
