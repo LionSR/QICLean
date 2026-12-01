@@ -2800,6 +2800,219 @@ Theorem~\ref{thm:trace_norm_abs}.
     $t=\exp(\max\{R,0\}+1)$.
 \end{proof}
 
+\section{Positive eigenrays at finite interior diameter}
+
+\begin{definition}[Diameter over all nonzero inputs]
+    \label{def:projective_diameter_nonzero_inputs}
+    \lean{ProperCone.projectiveDiameterNonzeroInputs}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Write $\Delta_*(T)$ for the supremum of $\overline D_K(Tx,Ty)$
+    over $x,y\in C\setminus\{0\}$, as in
+    \cite[Definition~3, Equation~(11)]{ReebKastoryanoWolf2011Hilbert}.
+    A zero image and a nonzero image are at infinite distance.
+\end{definition}
+
+\begin{lemma}[Bounds from the nonzero-input diameter]
+    \label{lem:projective_diameter_nonzero_inputs_bounds}
+    \lean{ProperCone.projectiveEDist_map_le_diameter_nonzero_inputs,
+        ProperCone.projectiveDiameter_le_nonzeroInputs}
+    \leanok
+    \uses{def:projective_diameter_nonzero_inputs,def:extended_projective_diameter}
+    For nonzero cone inputs $x,y$, $\overline D_K(Tx,Ty)\le\Delta_*(T)$.
+    If $T$ is a nonzero positive map into a salient cone, then
+    $\Delta(T)\le\Delta_*(T)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero}
+    Each eligible pair is included in the double supremum. Positivity
+    and salience imply $Tx\ne0$ on interior inputs, hence $x\ne0$ there
+    and every interior pair is eligible.
+\end{proof}
+
+\begin{theorem}[Comparing the diameter conventions]
+    \label{thm:finite_diameter_nonzero_input_criterion}
+    \lean{ProperCone.projectiveDiameter_eq_nonzeroInputs_of_ne_zero,
+        ProperCone.projectiveDiameterNonzeroInputs_ne_top_iff}
+    \leanok
+    \uses{def:projective_diameter_nonzero_inputs,def:extended_projective_diameter}
+    Let $T$ be a nonzero continuous positive map into a salient cone,
+    with nonempty interior of the source cone. If $T$ kills no nonzero
+    cone input, then $\Delta_*(T)=\Delta(T)$. In particular,
+    $\Delta_*(T)<+\infty$ if and only if $\Delta(T)<+\infty$ and
+    $T$ kills no nonzero point of $C$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projective_diameter_nonzero_inputs_bounds,thm:positive_map_interior_ne_zero,
+        thm:projective_diameter_bounds_boundary_images,thm:extended_projective_distance_geometry}
+    Without a vanished input, the estimate on nonzero boundary images
+    gives $\Delta_*(T)\le\Delta(T)$, and the reverse inequality follows
+    from inclusion. If $Tx=0$ at a nonzero cone input, choose an
+    interior $u$. Its image is nonzero and
+    $\overline D_K(Tx,Tu)=+\infty$, so $\Delta_*(T)=+\infty$.
+\end{proof}
+
+\begin{lemma}[Compact normalized base of a cone]
+    \label{lem:compact_positive_functional_base}
+    \lean{ProperCone.isCompact_functional_one_slice}
+    \leanok
+    Let $C$ be a closed cone in a finite-dimensional real normed space.
+    If the continuous linear functional $e$ is strictly positive on
+    $C\setminus\{0\}$, then $B=C\cap\{e=1\}$ is compact.
+\end{lemma}
+\begin{proof}\leanok
+    The normalization $N(x)=e(x)^{-1}x$ is continuous on the compact
+    unit section $C\cap\{\lVert x\rVert=1\}$. Its image lies in $B$;
+    for $y\in B$ the unit vector $x=y/\lVert y\rVert$ satisfies
+    $N(x)=y$, so the image is all of $B$.
+\end{proof}
+
+\begin{theorem}[A positive lower bound gives a cone eigenvector]
+    \label{thm:positive_eigenvector_from_subinvariance}
+    \lean{ProperCone.exists_pos_eigenvector_of_subinvariant}
+    \leanok
+    Let $C$ be a closed salient cone in a finite-dimensional real normed
+    space, and let $T$ be a continuous positive endomorphism. If
+    $Ty-ay\in C$ for some nonzero $y\in C$ and $a>0$, then
+    $Tx=qx$ for some nonzero $x\in C$ and $q>0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:strict_dual_functional_compact_cone,lem:compact_positive_functional_base,
+        thm:brouwer_compact_convex_normed_space}
+    Choose $e$ strictly positive on the nonzero cone and consider
+    \begin{align}
+        S &= C\cap\{e=1\}\cap\{x:Tx-ax\in C\}.
+    \end{align}
+    This is compact, convex, and contains $y/e(y)$. If $x\in S$
+    then $Tx\ne0$, since otherwise both $ax$ and $-ax$ would be in
+    $C$ with $ax\ne0$. Moreover,
+    $T^2 x-aTx=T(Tx-ax)\in C$, so $x\mapsto Tx/e(Tx)$ is a continuous
+    self-map of $S$. Apply Brouwer in the normed space
+    to obtain a fixed point, with $q=e(Tx)>0$.
+\end{proof}
+
+\begin{theorem}[Criterion for existence at finite interior diameter]
+    \label{thm:finite_interior_diameter_positive_eigenvector}
+    \lean{ProperCone.exists_pos_eigenvector_iff_comp_ne_zero}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $C$ be closed and salient with nonempty interior in a
+    finite-dimensional real normed space. For a continuous positive
+    endomorphism $T$ with finite interior projective diameter,
+    there exists a positive eigenvalue with a nonzero cone eigenvector
+    if and only if $T^2\ne0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero,thm:projective_diameter_bounds_boundary_images,
+        thm:extended_projective_distance_finite,lem:salient_cone_ratios,
+        thm:positive_eigenvector_from_subinvariance}
+    A positive eigenpair gives $T^2x=q^2x\ne0$. Conversely, for interior
+    $u$ the nonzero positive map $T^2$ has $T^2u\ne0$, hence $Tu\ne0$.
+    The boundary diameter estimate gives $\overline D_C(T^2u,Tu)\le\Delta(T)<+\infty$.
+    Thus the attained lower scale $a=\inf(T^2u/Tu)$ is positive and
+    $T^2u-aTu\in C$. Apply the preceding theorem with $y=Tu$.
+\end{proof}
+
+\begin{corollary}[Existence under the nonzero-input convention]
+    \label{cor:finite_nonzero_input_diameter_positive_eigenvector}
+    \lean{ProperCone.exists_pos_eigenvector_of_nonzeroInputs_diameter}
+    \leanok
+    \uses{def:projective_diameter_nonzero_inputs}
+    In the finite-dimensional existence setting, every nonzero
+    positive endomorphism with $\Delta_*(T)<+\infty$ has a nonzero
+    cone eigenvector with positive eigenvalue.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:finite_diameter_nonzero_input_criterion,thm:positive_map_interior_ne_zero,
+        thm:finite_interior_diameter_positive_eigenvector}
+    Finiteness of $\Delta_*(T)$ implies finiteness of $\Delta(T)$ and
+    that nonzero cone inputs have nonzero images. For interior $u$,
+    $Tu$ is therefore a nonzero cone vector and $T^2u\ne0$.
+    The existence criterion for $\Delta(T)$ applies.
+\end{proof}
+
+\begin{theorem}[Uniqueness of the positive eigenray]
+    \label{thm:finite_interior_diameter_unique_eigenray}
+    \lean{ProperCone.exists_pos_smul_of_pos_eigenvectors}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $C$ be a closed salient cone with nonempty interior and let
+    $T$ be a continuous positive endomorphism with finite interior
+    projective diameter. Any two nonzero cone eigenvectors of $T$
+    with positive eigenvalues are positive multiples of one another.
+    No finite-dimensional hypothesis is needed for uniqueness.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:projective_diameter_bounds_boundary_images,
+        thm:extended_projective_distance_geometry,thm:birkhoff_contraction_finite_distance_boundary}
+    For eigenvectors $x,y$ with positive eigenvalues, scale invariance gives
+    \begin{align}
+        \overline D_C(x,y)=\overline D_C(Tx,Ty)&\le\Delta(T)<+\infty,\\
+        \overline D_C(x,y)=\overline D_C(Tx,Ty)&\le k(\Delta(T))\overline D_C(x,y).
+    \end{align}
+    Since $k(\Delta(T))<1$, the distance is zero, so the vectors are
+    positively proportional. The ray can lie on the boundary.
+\end{proof}
+
+\begin{theorem}[Existence under a finite-diameter positive power]
+    \label{thm:finite_power_diameter_positive_eigenvector}
+    \lean{ProperCone.exists_pos_eigenvector_of_pow_diameter}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    In the existence setting above, it is enough that for some $n>0$
+    the map $T^n$ have finite interior projective diameter and
+    $T^{2n}\ne0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:finite_interior_diameter_positive_eigenvector,
+        thm:finite_interior_diameter_unique_eigenray}
+    Set $A=T^n$. The criterion gives $Ax=ax$ with $a>0$ and $x\in C\setminus\{0\}$.
+    Since $n>0$ we have $Tx\ne0$, and $A(Tx)=T(Ax)=aTx$. The two
+    cone eigenvectors $Tx$ and $x$ of $A$ lie in the same ray.
+\end{proof}
+
+\begin{theorem}[Uniqueness under a finite-diameter power]
+    \label{thm:finite_power_diameter_unique_eigenray}
+    \lean{ProperCone.exists_pos_smul_of_pos_eigenvectors_of_pow_diameter}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    In the uniqueness setting above, it is enough that some power $T^n$
+    have finite interior projective diameter.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:finite_interior_diameter_unique_eigenray}
+    If $Tx=ax$ and $Ty=by$ with $a,b>0$, then
+    $T^nx=a^nx$ and $T^ny=b^ny$. Apply uniqueness to $T^n$.
+\end{proof}
+
+\begin{definition}[A square-zero quadrant map]
+    \label{def:square_zero_quadrant_map}
+    \lean{ProjectiveDiameterCounterexample.squareZeroMap}
+    \leanok
+    \uses{def:expanding_quadrant_map}
+    On $\mathbb R^2$ set $N(x,y)=(y,0)$ and take the nonnegative quadrant as cone.
+\end{definition}
+
+\begin{example}[Interior diameter does not detect a vanished boundary ray]
+    \label{ex:square_zero_interior_diameter}
+    \lean{ProjectiveDiameterCounterexample.squareZeroMap_interior_diameter,
+        ProjectiveDiameterCounterexample.squareZeroMap_all_nonzero_diameter}
+    \leanok
+    \uses{def:square_zero_quadrant_map,def:projective_diameter_nonzero_inputs}
+    The map $N$ is positive, nonzero, and square-zero. Its interior
+    projective diameter is zero. Its diameter over all nonzero inputs
+    is infinite, using the mixed zero and nonzero image convention of
+    \cite[Definition~3, Equation~(11)]{ReebKastoryanoWolf2011Hilbert}.
+\end{example}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero,thm:extended_projective_distance_geometry,
+        lem:projective_diameter_nonzero_inputs_bounds}
+    All interior images are nonzero and lie in the ray of $(1,0)$.
+    Thus the interior supremum is zero. But $N(1,0)=0$ and
+    $N(0,1)=(1,0)$, so the all-nonzero-input supremum includes
+    $\overline D_C(0,(1,0))=+\infty$.
+\end{proof}
+
 \section{Segments in Hilbert's projective metric}
 
 \begin{lemma}[Nonnegativity of the finite distance]

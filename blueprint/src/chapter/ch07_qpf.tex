@@ -1248,6 +1248,20 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
     without supplying a proof.
 \end{proof}
 
+\begin{corollary}[Brouwer in a finite-dimensional real normed space]
+    \label{thm:brouwer_compact_convex_normed_space}
+    \lean{brouwer_fixedPoint_compactConvex_of_finiteDimensional}
+    \leanok
+    A continuous self-map of a nonempty compact convex subset of a
+    finite-dimensional real normed space has a fixed point.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:brouwer_compact_convex}
+    Use a continuous linear coordinate equivalence $e$ to transport
+    the set and map to $\mathbb R^n$. If $e\circ T\circ e^{-1}(y)=y$,
+    then $T(e^{-1}y)=e^{-1}y$.
+\end{proof}
+
 \begin{theorem}[Stationary states --- nonlinear]\label{thm:stationary_states}
     \lean{IsStationaryMap.exists_stationaryState}
     \lean{IsStationaryMap, IsStationaryMap.IsPositive, IsStationaryMap.IsTracePreserving}
