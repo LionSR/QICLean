@@ -4455,8 +4455,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     The saturation is measurable if each time slice is measurable. If
     a transformation $\theta$ satisfies $T(\theta\omega,t)=T(\omega,t+1)$,
     then $\theta^{-1}\mathcal S=\mathcal S$, with $\theta^{-1}$ denoting
-    preimage. For an invertible $\theta$ it is exactly the two-sided
-    saturation $\bigcup_{j\in\mathbb Z}(\theta^j)^{-1}E$ of the time-zero event
+    preimage. If $\theta$ is an invertible measurable equivalence, the
+    saturation is exactly the two-sided saturation $\bigcup_{j\in\mathbb Z}(\theta^j)^{-1}E$ of the time-zero event
     $E=\{\omega:\exists L\ge1,\ \kappa(W(0,L)(\omega))<1\}$.
 \end{lemma}
 \begin{proof}\leanok
@@ -4480,8 +4480,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \begin{align}
         \kappa(W(s,L)(\omega))\le q
         \quad&\Longrightarrow\quad
-        \kappa(W(s+na,L)(\omega))\le q
-        \text{ for arbitrarily large }n.
+        \forall N\in\mathbb N,\ \exists n\ge N:\ \kappa(W(s+na,L)(\omega))\le q.
         \notag
     \end{align}
 \end{lemma}
@@ -4506,15 +4505,16 @@ Theorem~\ref{thm:trace_norm_abs}.
     state-preserving sequence and covariance
     $T(\theta\omega,t)=T(\omega,t+1)$, almost every path loses forward
     trace memory at every integer start if and only if it belongs to
-    $\mathcal S$. If $\theta$ is invertible, the same event characterizes
-    pullback loss at all terminals. Given an input density matrix, it also
+    $\mathcal S$. If $\theta$ is an invertible measurable equivalence,
+    the same event characterizes pullback loss at all terminals.
+    Given an input density matrix, it also
     characterizes the existence of a unique pathwise pullback replacement
     family. On any state-preserving path outside $\mathcal S$, every
     nonempty window has coefficient one.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:trace_memory_saturation_recurrence,prop:trace_memory_recurrent_good_blocks,
-        thm:trace_memory_pullback_equivalence}
+        thm:trace_memory_pullback_equivalence,lem:trace_memory_deterministic_window_bounds}
     On a path in $\mathcal S$ choose a window with coefficient less than one
     and a rational $q$ between that coefficient and one. For each start,
     recurrence supplies arbitrarily late windows with this bound, so
