@@ -38,16 +38,16 @@ local notation "p" => (((d : ℝ) + 1) / (2 * (d : ℝ)))
 /-- The maximally mixed replacement is a convex combination of the
 symmetric and antisymmetric transpose-depolarizing endpoints. -/
 theorem tracePrepareMap_maximallyMixed_eq_transposeDepolarizing_combo (hd : 2 ≤ d) :
-    D₀ = (p : ℂ) • T₊ + ((1 - p : ℝ) : ℂ) • T₋ := by
+    D₀ = Complex.ofReal p • T₊ + Complex.ofReal (1 - p) • T₋ := by
   have hdC : (d : ℂ) ≠ 0 := by exact_mod_cast (show d ≠ 0 by omega)
   have hdMinus : (d : ℂ) - 1 ≠ 0 :=
     sub_ne_zero.mpr (by exact_mod_cast (show d ≠ 1 by omega))
   have hdPlus : (d : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero d
-  have hp : (p : ℂ) * ((((d : ℝ) + 1)⁻¹ : ℝ) : ℂ) = (2 * (d : ℂ))⁻¹ := by
+  have hp : Complex.ofReal p * ((((d : ℝ) + 1)⁻¹ : ℝ) : ℂ) = (2 * (d : ℂ))⁻¹ := by
     simp only [Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_mul,
       Complex.ofReal_natCast, Complex.ofReal_ofNat, Complex.ofReal_one, Complex.ofReal_inv]
     field_simp
-  have hm : ((1 - p : ℝ) : ℂ) * ((((d : ℝ) - 1)⁻¹ : ℝ) : ℂ) = (2 * (d : ℂ))⁻¹ := by
+  have hm : Complex.ofReal (1 - p) * ((((d : ℝ) - 1)⁻¹ : ℝ) : ℂ) = (2 * (d : ℂ))⁻¹ := by
     simp only [Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_mul,
       Complex.ofReal_natCast, Complex.ofReal_ofNat, Complex.ofReal_one, Complex.ofReal_inv,
       Complex.ofReal_sub]
@@ -107,22 +107,22 @@ theorem transposeDepolarizing_reference_replacement_upper (hd : 2 ≤ d) {r : �
   obtain ⟨hp, hm, hp₂, hm₂⟩ := endpoint_weights hd
   obtain ⟨hplus, hminus⟩ := endpoint_reference_difference_le_two hd ρ hρ htr
   rw [tracePrepareMap_maximallyMixed_eq_transposeDepolarizing_combo hd, tensorMapId_combo]
-  have ePlus : tensorMapId T₊ ρ - ((p : ℂ) • tensorMapId T₊ ρ +
-      ((1 - p : ℝ) : ℂ) • tensorMapId T₋ ρ) =
-        ((1 - p : ℝ) : ℂ) • (tensorMapId T₊ ρ - tensorMapId T₋ ρ) := by
+  have ePlus : tensorMapId T₊ ρ - (Complex.ofReal p • tensorMapId T₊ ρ +
+      Complex.ofReal (1 - p) • tensorMapId T₋ ρ) =
+        Complex.ofReal (1 - p) • (tensorMapId T₊ ρ - tensorMapId T₋ ρ) := by
     push_cast
     module
-  have eMinus : tensorMapId T₋ ρ - ((p : ℂ) • tensorMapId T₊ ρ +
-      ((1 - p : ℝ) : ℂ) • tensorMapId T₋ ρ) =
-        (p : ℂ) • (tensorMapId T₋ ρ - tensorMapId T₊ ρ) := by
+  have eMinus : tensorMapId T₋ ρ - (Complex.ofReal p • tensorMapId T₊ ρ +
+      Complex.ofReal (1 - p) • tensorMapId T₋ ρ) =
+        Complex.ofReal p • (tensorMapId T₋ ρ - tensorMapId T₊ ρ) := by
     push_cast
     module
   constructor
   · rw [ePlus, rectangularTraceNorm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hm,
-      ← hm₂, mul_comm 2]
+      ← hm₂, mul_comm 2 (1 - p)]
     exact mul_le_mul_of_nonneg_left hplus hm
   · rw [eMinus, rectangularTraceNorm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp,
-      ← hp₂, mul_comm 2]
+      ← hp₂, mul_comm 2 p]
     exact mul_le_mul_of_nonneg_left hminus hp
 
 private def swapExpectation (A : BiMat d d) : ℝ :=
