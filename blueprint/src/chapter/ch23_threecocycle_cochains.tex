@@ -95,8 +95,8 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     \leanok
     \uses{def:scalar_cocycle, def:mpug_h3_coefficient_action}
     By Definition~\ref{def:scalar_cocycle}, a scalar $2$-cochain is a function
-    $\beta\colon G^2\to\C^\times$; more generally, for any type $M$ with a
-    distinguished unit $1$ (in particular $M=\C^\times$ or $M=U(1)$), a
+    $\beta\colon G^2\to\C^\times$; more generally, for any set $M$ with a
+    distinguished element $1$ (in particular $M=\C^\times$ or $M=U(1)$), a
     $3$-cochain $\omega\colon G^3\to M$ is normalized following the standing
     convention of~\cite{FrancoRubio2025MPUGauging} when, for all $g,h,k\in G$,
     \begin{align}
@@ -134,7 +134,7 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     \begin{align}
         (d\beta)(g,h,k)
          & =\frac{\beta(g,hk)\beta(h,k)}
-            {\beta(g,h)\beta(gh,k)},
+        {\beta(g,h)\beta(gh,k)},
         \label{eq:mpug_coboundary}
     \end{align}
     and the ratio $\omega_1/\omega_2$ is a multiplicative $3$-coboundary if and
@@ -221,7 +221,7 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     \begin{align}
         [\omega_1]=[\omega_2]\text{ in }H^3(G,\C^\times_{\mathrm{triv}})
          & \iff \omega_1/\omega_2\text{ is a $3$-coboundary},
-        \label{eq:mpug_h3_cohomologous}                                 \\
+        \label{eq:mpug_h3_cohomologous}                       \\
         [\omega_1]=0\text{ in }H^3(G,\C^\times_{\mathrm{triv}})
          & \iff \omega_1\text{ is a $3$-coboundary},
         \label{eq:mpug_h3_trivial}
@@ -481,17 +481,17 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     The hat reverses the arguments and replaces each group element by its
     inverse:
     \begin{align}
-        \widehat\beta(g,h) & =\beta(h^{-1},g^{-1}),
-        \label{eq:mpug_two_hat}                     \\
+        \widehat\beta(g,h)    & =\beta(h^{-1},g^{-1}),
+        \label{eq:mpug_two_hat}                                \\
         \widehat\omega(g,h,k) & =\omega(k^{-1},h^{-1},g^{-1}).
         \label{eq:mpug_three_hat}
     \end{align}
     Define the inversion cochains by
     \begin{align}
-        \Xi(g,h) & =
+        \Xi(g,h)  & =
         \frac{\omega(h^{-1},g^{-1},g)}
         {\omega(h^{-1}g^{-1},g,h)},
-        \label{eq:mpug_intro_Xi}                     \\
+        \label{eq:mpug_intro_Xi}         \\
         \sigma(g) & =\omega(g,g^{-1},g).
         \label{eq:mpug_intro_sigma}
     \end{align}
@@ -507,8 +507,8 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     Let $G$ be an arbitrary group. Every scalar $2$-cochain $\beta$ and every
     scalar $3$-cochain $\omega$ satisfy
     \begin{align}
-        \widehat{\widehat\beta} & =\beta,
-        \label{eq:mpug_two_hat_hat}       \\
+        \widehat{\widehat\beta}  & =\beta,
+        \label{eq:mpug_two_hat_hat}         \\
         \widehat{\widehat\omega} & =\omega.
         \label{eq:mpug_three_hat_hat}
     \end{align}
@@ -567,8 +567,8 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     Let $\omega$ be a normalized scalar $3$-cocycle. Then
     \begin{align}
         \widehat\omega & =\omega\,d\Xi,
-        \label{eq:mpug_hat_omega}       \\
-        \Xi & =\widehat\Xi\,d\sigma.
+        \label{eq:mpug_hat_omega}               \\
+        \Xi            & =\widehat\Xi\,d\sigma.
         \label{eq:mpug_Xi_hat_sigma}
     \end{align}
     % Source anchor: arXiv:2502.20257, lemma:omegaXi, lines 5967--5979.
@@ -620,7 +620,7 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     \begin{align}
         (d\beta)(s,s,s)
          & =\frac{\beta(s,e)\beta(s,s)}
-            {\beta(s,s)\beta(e,s)}=\frac{c}{c}=1.
+        {\beta(s,s)\beta(e,s)}=\frac{c}{c}=1.
         \label{eq:mpug_z2_coboundary_generator}
     \end{align}
     Thus $\sigma(s)=1$. Conversely, normalization determines every value of
