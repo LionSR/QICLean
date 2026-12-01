@@ -4427,6 +4427,109 @@ Theorem~\ref{thm:trace_norm_abs}.
     equality in distribution.
 \end{proof}
 
+\begin{definition}[Strict-contraction saturation]
+    \label{def:trace_memory_strict_saturation}
+    \lean{Matrix.channelStrictContractionSaturation}
+    \leanok
+    \uses{def:trace_memory_time_windows,def:trace_memory_coefficient}
+    For a two-sided family of channel sequences, the strict-contraction
+    saturation consists of the paths with a strictly contracting
+    positive-length window at some integer start:
+    \begin{align}
+        \mathcal S
+        &=\{\omega:\exists s\in\mathbb Z,\ L\ge1,\quad
+                      \kappa(W(s,L)(\omega))<1\}.
+        \notag
+    \end{align}
+    Different paths can use different starts and lengths.
+\end{definition}
+
+\begin{lemma}[Measurability and invariance of the saturation]
+    \label{lem:trace_memory_strict_saturation_orbits}
+    \lean{Matrix.measurableSet_channelStrictContractionSaturation,
+        Matrix.preimage_channelStrictContractionSaturation,
+        Matrix.channelStrictContractionSaturation_eq_orbit_saturation}
+    \leanok
+    \uses{def:trace_memory_strict_saturation,def:trace_memory_time_windows,
+        def:trace_memory_coefficient}
+    The saturation is measurable if each time slice is measurable. If
+    a transformation $\theta$ satisfies $T(\theta\omega,t)=T(\omega,t+1)$,
+    then $\theta^{-1}\mathcal S=\mathcal S$, with $\theta^{-1}$ denoting
+    preimage. For an invertible $\theta$ it is exactly the two-sided
+    saturation $\bigcup_{j\in\mathbb Z}(\theta^j)^{-1}E$ of the time-zero event
+    $E=\{\omega:\exists L\ge1,\ \kappa(W(0,L)(\omega))<1\}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:trace_memory_measurable_windows,lem:trace_memory_window_splitting}
+    It is a countable union of measurable window events. The window
+    shift identity gives $W(s,L)(\theta\omega)=W(s+1,L)(\omega)$, and
+    $s+1$ ranges over every integer. Iterating this identity and its
+    inverse gives $W(0,L)(\theta^j\omega)=W(j,L)(\omega)$ for all $j$
+    in the invertible case.
+\end{proof}
+
+\begin{lemma}[Recurrence of a rational block sublevel]
+    \label{lem:trace_memory_saturation_recurrence}
+    \lean{Matrix.ae_frequently_channelTimeWindow_le_of_le}
+    \leanok
+    \uses{def:trace_memory_time_windows,def:trace_memory_coefficient}
+    Suppose each time slice is measurable, $\theta$ preserves a finite measure, and
+    $T(\theta\omega,t)=T(\omega,t+a)$ for some fixed integer $a$.
+    For almost every path, simultaneously for every start $s$,
+    length $L$, and rational $q$,
+    \begin{align}
+        \kappa(W(s,L)(\omega))\le q
+        \quad&\Longrightarrow\quad
+        \kappa(W(s+na,L)(\omega))\le q
+        \text{ for arbitrarily large }n.
+        \notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:trace_memory_measurable_windows,lem:trace_memory_window_splitting}
+    Poincaré recurrence applies to each measurable sublevel
+    $\{\omega:\kappa(W(s,L)(\omega))\le q\}$.
+    Its return at step $n$ gives a sublevel at start $s+na$ by covariance.
+    The parameters $(s,L,q)$ are countable, so the exceptional sets have
+    a null union.
+\end{proof}
+
+\begin{theorem}[Nonergodic trace-memory loss on the saturation]
+    \label{thm:trace_memory_saturation_criterion}
+    \lean{Matrix.ae_forward_memory_loss_iff_mem_channelStrictContractionSaturation,
+        Matrix.ae_pullback_memory_loss_iff_mem_channelStrictContractionSaturation,
+        Matrix.ae_existsUnique_replacement_iff_mem_channelStrictContractionSaturation,
+        Matrix.not_mem_channelStrictContractionSaturation_iff_coefficients_eq_one}
+    \leanok
+    \uses{def:trace_memory_strict_saturation,def:trace_memory_pullback_replacement}
+    In a finite measure-preserving environment with a measurable
+    state-preserving sequence and covariance
+    $T(\theta\omega,t)=T(\omega,t+1)$, almost every path loses forward
+    trace memory at every integer start if and only if it belongs to
+    $\mathcal S$. If $\theta$ is invertible, the same event characterizes
+    pullback loss at all terminals. Given an input density matrix, it also
+    characterizes the existence of a unique pathwise pullback replacement
+    family. On any state-preserving path outside $\mathcal S$, every
+    nonempty window has coefficient one.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:trace_memory_saturation_recurrence,prop:trace_memory_recurrent_good_blocks,
+        thm:trace_memory_pullback_equivalence}
+    On a path in $\mathcal S$ choose a window with coefficient less than one
+    and a rational $q$ between that coefficient and one. For each start,
+    recurrence supplies arbitrarily late windows with this bound, so
+    the disjoint-block estimates give eventual bounds $q^k$ for every
+    $k$. Applying recurrence to $\theta^{-1}$ supplies the past windows
+    for the same argument at any terminal. Pullback decay gives the
+    replacement equivalence. Conversely, decay at even one forward start
+    or pullback terminal yields a positive length with coefficient strictly
+    below one. Outside $\mathcal S$, every positive-length coefficient is at
+    least one by definition and at most one by state preservation. This is
+    an almost-sure memory-loss version of the nonergodic saturation
+    criterion in \cite[Section~4.2]{Pathirana2026AsymptoticReplacement},
+    without asserting a Lyapunov limit or a rate in elapsed time.
+\end{proof}
+
 \section{State-level Markov--Dobrushin minorization}
 
 \begin{definition}[State minorants and their mass]
