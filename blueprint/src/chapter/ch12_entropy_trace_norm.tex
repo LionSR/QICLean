@@ -4814,6 +4814,124 @@ Theorem~\ref{thm:trace_norm_abs}.
     $1-1/d\ge1/2$ for every $d\ge2$.
 \end{proof}
 
+\begin{definition}[Basis measurement and preparation]
+    \label{def:basis_measure_prepare}
+    \lean{Matrix.basisMeasurePrepare,Matrix.basisMeasurePrepare_apply,
+        Matrix.basisMeasurePrepare_single,Matrix.basisReferenceBlock}
+    \leanok
+    For preparations $\sigma_i\in\MN b$ indexed by the coordinate basis
+    of $\mathbb C^a$, define
+    \begin{align}
+        T_\sigma(X)&=\sum_{i=1}^{a}X_{ii}\sigma_i,
+        &
+        (\rho_i)_{kl}&=\rho_{(i,k),(i,l)}.
+        \notag
+    \end{align}
+    In particular, $T_\sigma(\ketbra{i}{i})=\sigma_i$. The matrix $\rho_i$
+    is the reference block associated with outcome $i$.
+    See \cite[Section~2.3]{Watrous2018TheoryQuantumInformation}
+    for the measurement and preparation conventions.
+\end{definition}
+
+\begin{lemma}[Basis measurement on a joint input]
+    \label{lem:basis_measure_prepare_reference_blocks}
+    \lean{Matrix.basisReferenceBlock_posSemidef,Matrix.sum_trace_basisReferenceBlock,
+        Matrix.tensorMapId_basisMeasurePrepare,Matrix.basisMeasurePrepare_isKrausCPTP,
+        Matrix.tensorMapId_basisMeasurePrepare_sub_replacement}
+    \leanok
+    \uses{def:basis_measure_prepare,def:tensor_map_id,def:trace_prepare_map}
+    Positive inputs have positive reference blocks, and the block traces
+    sum to the trace of the input. For any proposed center $\zeta$,
+    \begin{align}
+        (T_\sigma\otimes\operatorname{id})(\rho)
+        &=\sum_i \sigma_i\otimes\rho_i,\\
+        (T_\sigma\otimes\operatorname{id})(\rho)-
+            (R_\zeta\otimes\operatorname{id})(\rho)
+        &=\sum_i (\sigma_i-\zeta)\otimes\rho_i.
+        \notag
+    \end{align}
+    For a nonempty basis and density preparations, $T_\sigma$ is a
+    trace-preserving Kraus channel.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:choi_rect_cp,thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving}
+    Each block is a principal submatrix. The diagonal block entries
+    partition the full diagonal. Entrywise evaluation of
+    $T_\sigma\otimes\operatorname{id}$ gives the first identity. A replacement
+    has constant preparation $\sigma_i=\zeta$, which gives the second.
+    For density preparations, the Choi matrix is positive by the first
+    identity applied to the maximally entangled projector, and
+    $\tr(T_\sigma(X))=\sum_i X_{ii}$ proves trace preservation.
+\end{proof}
+
+\begin{theorem}[Exact reference-extended error for a fixed center]
+    \label{thm:basis_measure_prepare_reference_replacement}
+    \lean{Matrix.rectangularTraceNorm_basisMeasurePrepare_replacement_le,
+        Matrix.basisMeasurePrepare_replacement_on_basis_input,
+        Matrix.basisMeasurePrepare_reference_replacement_le_iff,
+        Matrix.basisMeasurePrepare_reference_replacement_isGreatest}
+    \leanok
+    \uses{lem:basis_measure_prepare_reference_blocks,def:reference_replacement_bound}
+    For any nonempty input basis, any fixed center $\zeta$, and any
+    nonempty finite reference, the greatest replacement error over joint
+    density inputs is $\max_i\|\sigma_i-\zeta\|_{\tr}$. It is attained at
+    a product of coordinate basis inputs. The upper bound holds for every
+    reference size and does not require the preparations or center to be positive.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:boundary_trace_norm_algebra,thm:source_branch_sum}
+    The triangle inequality and Kronecker trace-norm multiplicativity give
+    \begin{align}
+        \left\|\sum_i(\sigma_i-\zeta)\otimes\rho_i\right\|_{\tr}
+        &\le \sum_i\|\sigma_i-\zeta\|_{\tr}\tr(\rho_i)
+         \le \max_i\|\sigma_i-\zeta\|_{\tr},
+        \notag
+    \end{align}
+    since the blocks are positive and their traces sum to one.
+    A product basis input at an index attaining the maximum has just one
+    nonzero block, of trace one, giving equality.
+\end{proof}
+
+\begin{theorem}[Sharp uniform bound from the preparation mean]
+    \label{thm:basis_measure_prepare_sharp_mean_bound}
+    \lean{Matrix.basisPreparationMean,Matrix.basisPreparationMean_mem_densityMatrices,
+        Matrix.traceNorm_sub_basisPreparationMean_le,
+        Matrix.rectangularTraceNorm_basisMeasurePrepare_mean_replacement_le,
+        Matrix.basisMeasurePrepare_orthogonal_replacement_lower,
+        Matrix.traceMemoryCoefficient_basisMeasurePrepare_orthogonal,
+        Matrix.isLeast_basisMeasurePrepare_orthogonal_replacement}
+    \leanok
+    \uses{thm:basis_measure_prepare_reference_replacement,def:trace_memory_coefficient}
+    For density preparations and $a>0$, the uniform mean
+    $\bar\sigma=a^{-1}\sum_i\sigma_i$ is a density replacement center.
+    Its error with any finite reference is at most
+    $2(1-1/a)\kappa(T_\sigma)$. For every $a\ge 2$ the factor is sharp:
+    orthogonal coordinate preparations give $\kappa(T_\sigma)=1$ and
+    least uniform error $2(1-1/a)$ among density replacement centers.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:trace_memory_coefficient_characterizations,
+        thm:trace_memory_coefficient_products,thm:trace_norm_variational}
+    The output pair bound gives
+    \begin{align}
+        \|\sigma_i-\bar\sigma\|_{\tr}
+        &\le a^{-1}\sum_{j\ne i}\|\sigma_i-\sigma_j\|_{\tr}
+         \le 2(1-1/a)\kappa(T_\sigma).
+        \notag
+    \end{align}
+    For coordinate preparations $P_i=\ketbra{i}{i}$, the Hermitian
+    unitary $2P_i-I$ gives
+    \begin{align}
+        \|P_i-\zeta\|_{\tr}&\ge 2(1-\operatorname{Re}\zeta_{ii}).
+        \notag
+    \end{align}
+    Summing this inequality over $i$ proves the lower bound against any
+    density center because $\tr(\zeta)=1$. On distinct coordinate inputs
+    the same trace witness gives an output separation of at least two,
+    hence $\kappa\ge1$ by the output pair bound; trace preservation and
+    positivity give the reverse inequality.
+\end{proof}
+
 \begin{theorem}[State-minorization mass of qubit damping]
     \label{thm:state_minorization_amplitude_damping}
     \lean{Matrix.stateMinorizationMass_amplitudeDamping_eq_zero,
