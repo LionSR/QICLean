@@ -4023,8 +4023,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\theta^{-1}H\subseteq H$. Measure preservation and finiteness
     imply that the two sets agree almost everywhere. Ergodicity makes
     $H$ null or conull. Since $G\subseteq H$ and $\mu(G)>0$, it is conull.
-    Each delayed orbit belongs to $H$ almost surely by measure
-    preservation, and one can intersect these countably many events.
+    Each delayed point $\theta^N\omega$ belongs to $H$ almost surely by
+    measure preservation, and intersecting over all $N\ge0$ gives a conull
+    event on which every $N\ge0$ admits $j\ge0$ with
+    $\theta^j(\theta^N\omega)=\theta^{j+N}\omega\in G$, supplying a visit
+    at index $j+N\ge N$.
 \end{proof}
 
 \begin{proposition}[Trace-memory loss from recurrent good blocks]
@@ -4036,12 +4039,13 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:trace_memory_time_windows,def:trace_memory_coefficient}
     Consider a sequence of state-preserving maps and a common bound
-    $q\in[0,1)$ for the coefficients of good length-$L$ blocks.
+    $q\ge0$ for the coefficients of good length-$L$ blocks.
     If good block starts occur arbitrarily far in the future, then
     for each $k$ a sufficiently long window from any fixed start has
     coefficient at most $q^k$. For arbitrarily remote past starts the
     same holds for pullback windows ending at any fixed terminal time.
-    In both cases the corresponding coefficients tend to zero.
+    If moreover $q<1$, then in both cases the corresponding coefficients
+    tend to zero.
 \end{proposition}
 \begin{proof}\leanok
     \uses{lem:trace_memory_window_splitting,
@@ -4088,8 +4092,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     each visit $\theta^j\omega\in G$ yields a good window at start $j$
     for the original path. Arbitrarily late
     visits therefore give the forward conclusion, simultaneously
-    for all starts. The inverse shift is also ergodic and gives
-    arbitrarily remote good windows in the past. The pullback
+    for all starts. When $\theta$ is invertible, its inverse is also
+    ergodic and satisfies the backward iterated shift identity
+    $T(\theta^{-j}\omega,t)=T(\omega,t-j)$, so arbitrarily late
+    visits under $\theta^{-1}$ yield arbitrarily remote good windows
+    in the past. The pullback
     replacement equivalence applies pathwise. This proves an
     almost-sure memory-loss consequence of
     \cite[Section~4.2]{Pathirana2026AsymptoticReplacement}, without a
