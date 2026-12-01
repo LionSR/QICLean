@@ -73,19 +73,6 @@ private theorem tensorMapId_combo {r : ℕ} (a b : ℂ) (S T : Mat d →ₗ[ℂ]
   ext ⟨i, k⟩ ⟨j, l⟩
   simp [tensorMapId_apply]
 
-private theorem rectangularTraceNorm_sub_le_two_of_density {n : Type*} [Fintype n] [DecidableEq n]
-    {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
-    (hAt : A.trace = 1) (hBt : B.trace = 1) :
-    rectangularTraceNorm (A - B) ≤ 2 := by
-  calc
-    _ ≤ rectangularTraceNorm A + rectangularTraceNorm (-B) := by
-      simpa only [sub_eq_add_neg] using rectangularTraceNorm_add_le A (-B)
-    _ = 2 := by
-      rw [show -B = (-1 : ℂ) • B by simp, rectangularTraceNorm_smul, norm_neg, norm_one,
-        one_mul, rectangularTraceNorm_eq_re_trace_of_posSemidef hA,
-        rectangularTraceNorm_eq_re_trace_of_posSemidef hB, hAt, hBt]
-      norm_num
-
 private theorem endpoint_reference_difference_le_two (hd : 2 ≤ d) {r : ℕ}
     (ρ : BiMat d r) (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
     rectangularTraceNorm (tensorMapId T₊ ρ - tensorMapId T₋ ρ) ≤ 2 ∧

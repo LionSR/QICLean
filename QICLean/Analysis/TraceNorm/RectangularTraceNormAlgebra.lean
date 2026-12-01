@@ -391,4 +391,18 @@ theorem hermitian_rectangularTraceNorm_le_iff_exists_posSemidef_sub
         norm_num
       _ ≤ η := htrace
 
+/-- The difference of two density matrices has rectangular trace norm at most `2`. -/
+theorem rectangularTraceNorm_sub_le_two_of_density
+    {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
+    (hAt : A.trace = 1) (hBt : B.trace = 1) :
+    rectangularTraceNorm (A - B) ≤ 2 := by
+  calc
+    rectangularTraceNorm (A - B) ≤ rectangularTraceNorm A + rectangularTraceNorm (-B) := by
+      simpa only [sub_eq_add_neg] using rectangularTraceNorm_add_le A (-B)
+    _ = 2 := by
+      rw [show -B = (-1 : ℂ) • B by simp, rectangularTraceNorm_smul, norm_neg, norm_one,
+        one_mul, rectangularTraceNorm_eq_re_trace_of_posSemidef hA,
+        rectangularTraceNorm_eq_re_trace_of_posSemidef hB, hAt, hBt]
+      norm_num
+
 end Matrix
