@@ -274,12 +274,14 @@ depend on the common values there.
 
 \begin{corollary}[Regional entropy from Schmidt rank and overlap]
     \label{cor:regional_entropy_cut_rank_overlap}
-    \lean{ManyBody.regionEntropy_le_of_cutRank_overlap}
+    \lean{ManyBody.regionEntropy_le_of_kyFanMass,
+        ManyBody.regionEntropy_le_of_cutRank_overlap}
     \leanok
     \uses{thm:marginal_tails_supports, lem:surprisal_rank_mass}
-    In the setting of Theorem~\ref{thm:marginal_tails_supports}, let a unit vector
-    of Schmidt rank $D$ across the cut have squared overlap at least $p>0$ with
-    the ground vector. Then
+    In the setting of Theorem~\ref{thm:marginal_tails_supports}, suppose the
+    largest $D$ marginal eigenvalues carry mass at least $p>0$. This holds
+    whenever a unit vector of Schmidt rank $D$ across the cut has squared
+    overlap at least $p$ with the ground vector. Then
     \[
         S(\rho)\le \log(2D/p)+32\sqrt{(1+\vartheta)\mathcal B}
                 \bigl(\mathrm e/2+\log(4/p)\bigr).
@@ -291,6 +293,23 @@ depend on the common values there.
     (\mathrm e/2+\log(4/p))$. Theorem~\ref{thm:marginal_tails_supports}
     bounds $T(S(\rho),w)$ by $p/2$. Lemma~\ref{lem:surprisal_rank_mass}
     now gives $p/2\le D\exp(w-S(\rho))$. Taking logarithms proves the bound.
+\end{proof}
+
+\begin{corollary}[Regional entropy from a nearby purification]
+    \label{cor:regional_entropy_nearby_purification}
+    \lean{ManyBody.regionEntropy_le_of_nearby_purification}
+    \leanok
+    \uses{cor:regional_entropy_cut_rank_overlap}
+    Suppose the regional marginal is within trace distance $\delta<1$ of
+    a state purified on an auxiliary space of dimension $D$.
+    Corollary~\ref{cor:regional_entropy_cut_rank_overlap} applies with this
+    $D$ and $p=1-\delta$.
+\end{corollary}
+\begin{proof}\leanok
+    The support of the comparison state has dimension at most $D$. Its
+    support projection has expectation one in that state and at least
+    $1-\delta$ in the ground marginal. The largest $D$ eigenvalues
+    therefore carry at least this mass.
 \end{proof}
 
 \begin{lemma}[Typical sets]
