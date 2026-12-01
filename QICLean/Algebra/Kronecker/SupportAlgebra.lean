@@ -385,7 +385,7 @@ theorem leftSupportAlgebra_eq_leftSupportStarSubalgebra
     (A : StarSubalgebra ℂ (Matrix (m × n) (m × n) ℂ)) :
     leftSupportAlgebra A =
       StarSubalgebra.leftSupportStarSubalgebra
-        (A.comap (Matrix.kroneckerStarAlgEquiv m n ℂ).toStarAlgHom) := by
+        (A.comap (Matrix.kroneckerStarAlgEquiv m n ℂ).toStarAlgHom).toSubalgebra := by
   rw [StarSubalgebra.leftSupportStarSubalgebra_eq_adjoin_dualBasis (Matrix.stdBasis ℂ n n),
     leftSupportAlgebra]
   congr 1
@@ -409,7 +409,7 @@ theorem rightSupportAlgebra_eq_rightSupportStarSubalgebra
     (A : StarSubalgebra ℂ (Matrix (m × n) (m × n) ℂ)) :
     rightSupportAlgebra A =
       StarSubalgebra.rightSupportStarSubalgebra
-        (A.comap (Matrix.kroneckerStarAlgEquiv m n ℂ).toStarAlgHom) := by
+        (A.comap (Matrix.kroneckerStarAlgEquiv m n ℂ).toStarAlgHom).toSubalgebra := by
   rw [StarSubalgebra.rightSupportStarSubalgebra_eq_adjoin_dualBasis (Matrix.stdBasis ℂ m m),
     rightSupportAlgebra]
   congr 1

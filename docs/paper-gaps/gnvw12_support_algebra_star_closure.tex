@@ -1,0 +1,122 @@
+\documentclass{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\input{command}
+
+\title{Star-Closure Correction for the GNVW Support-Algebra Lemma}
+\author{}
+\date{2026-12-01}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{The printed statement}
+
+Section~7.1, Lemma~7 of Ref.~\cite{Gross2012IndexTheory}
+(arXiv:0910.3675v2, label \texttt{lem:spp}, lines 1181--1208; DOI
+\href{https://doi.org/10.1007/s00220-012-1423-1}%
+{10.1007/s00220-012-1423-1}) takes finite-dimensional $C^*$-algebras
+$\mathcal B_1$ and $\mathcal B_2$ and a subalgebra
+$\mathcal A\subseteq\mathcal B_1\otimes\mathcal B_2$. It defines
+$\operatorname{Spp}(\mathcal A,\mathcal B_1)$ as the smallest
+$C^*$-subalgebra of $\mathcal B_1$ containing all first-factor
+coefficients of elements of $\mathcal A$, proves that
+$\mathcal A\subseteq\operatorname{Spp}(\mathcal A,\mathcal B_1)\otimes\mathcal B_2$
+with exact leastness, and asserts the commutant identity
+\begin{align}
+    \operatorname{Spp}(\mathcal A,\mathcal B_1)'
+     & =\left\{b\in\mathcal B_1:
+        b\otimes\Id\in\mathcal A'\right\}.
+    \label{eq:gnvw12_support_algebra_star_closure_printed_commutant}
+\end{align}
+
+Basis generation, exact leastness, and the two-factor containment
+\begin{align}
+    \mathcal A
+     & \subseteq\operatorname{Spp}(\mathcal A,\mathcal B_1)
+       \otimes\operatorname{Spp}(\mathcal A,\mathcal B_2)
+    \label{eq:gnvw12_support_algebra_star_closure_two_factor}
+\end{align}
+of Ref.~\cite[equation~(22), lines~1211--1219]{Gross2012IndexTheory}
+all hold for an arbitrary unital subalgebra
+$\mathcal A\subseteq\mathcal B_1\otimes\mathcal B_2$. The commutant
+identity (\ref{eq:gnvw12_support_algebra_star_closure_printed_commutant}),
+however, requires closure of $\mathcal A$ under the involution.
+
+\section{Counterexample and correction}
+
+Take $\mathcal B_1=M_2(\mathbb C)$ and $\mathcal B_2=\mathbb C$, and
+define
+\begin{align}
+    \mathcal A
+     & =\operatorname{span}_{\mathbb C}\{\Id,E_{12}\}
+       \subset M_2(\mathbb C)\otimes\mathbb C.
+    \label{eq:gnvw12_support_algebra_star_closure_counterexample}
+\end{align}
+The unital subalgebra $\mathcal A$ is not closed under adjoints. Since
+its coefficient set contains $E_{12}$, the generated star-subalgebra
+also contains $E_{21}=E_{12}^*$ and hence equals all of $M_2(\mathbb C)$.
+Therefore
+\begin{align}
+    \operatorname{Spp}(\mathcal A,\mathcal B_1)'
+     & =\mathbb C\Id,
+    \label{eq:gnvw12_support_algebra_star_closure_support_commutant} \\
+    \mathcal A'
+     & =\operatorname{span}_{\mathbb C}\{\Id,E_{12}\}.
+    \label{eq:gnvw12_support_algebra_star_closure_input_commutant}
+\end{align}
+Comparing (\ref{eq:gnvw12_support_algebra_star_closure_support_commutant})
+and (\ref{eq:gnvw12_support_algebra_star_closure_input_commutant})
+refutes (\ref{eq:gnvw12_support_algebra_star_closure_printed_commutant})
+for non-star-closed subalgebras.
+
+Assuming that $\mathcal A$ is a unital star-subalgebra closes this gap.
+For any linear functional $\omega\in\mathcal B_2^*$, define the
+conjugate functional $\omega^*\in\mathcal B_2^*$ by
+$\omega^*(y)=\overline{\omega(y^*)}$. On any
+$a\in\mathcal B_1\otimes\mathcal B_2$,
+\begin{align}
+    \bigl((\operatorname{id}\otimes\omega)(a)\bigr)^*
+     & =(\operatorname{id}\otimes\omega^*)(a^*).
+    \label{eq:gnvw12_support_algebra_star_closure_slice_star}
+\end{align}
+When $\mathcal A$ is star-closed, the slice set
+$\{(\operatorname{id}\otimes\omega)(a):a\in\mathcal A,\ \omega\in\mathcal B_2^*\}$
+is closed under the involution by
+(\ref{eq:gnvw12_support_algebra_star_closure_slice_star}), so an element
+$b\in\mathcal B_1$ commuting with every slice commutes with the entire
+generated star-subalgebra $\operatorname{Spp}(\mathcal A,\mathcal B_1)$.
+
+\section{Star closure in applications and formal resolution}
+
+Schumacher and Werner derive adjoint closure of the support algebra from
+adjoint closure of the input observable algebra
+\cite[lines~1161--1171]{SchumacherWerner2004QCA}. Both the GNVW quantum
+cellular automaton application
+\cite[lines~1251--1265]{Gross2012IndexTheory} and the matrix-product
+unitary application \cite[lines~2300--2334]{Cirac2017MPU} apply the
+commutant identity to the image of a local $C^*$-algebra under a
+star-automorphism, which is star-closed.
+
+In the formal library, the support star-subalgebra definitions,
+dual-basis generation, exact leastness, and two-factor containment are
+proved unconditionally for an arbitrary unital subalgebra
+$\mathcal A\subseteq\mathcal B_1\otimes\mathcal B_2$, while the
+commutant characterizations assume that $\mathcal A$ is a unital
+star-subalgebra.\footnote{Formal declarations:
+\leanid{StarSubalgebra.leftSupportStarSubalgebra},
+\leanid{StarSubalgebra.rightSupportStarSubalgebra},
+\leanid{StarSubalgebra.tmul_one_mem_centralizer_iff}, and
+\leanid{StarSubalgebra.one_tmul_mem_centralizer_iff} in
+\doclink{QICLean/Algebra/StarSubalgebra/TensorSupportAlgebra}.}
+The local correction is resolved.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}
