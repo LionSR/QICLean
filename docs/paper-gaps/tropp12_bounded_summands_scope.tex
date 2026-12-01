@@ -6,10 +6,10 @@
 \input{command}
 \title{Bounded Summands in the Hermitian Matrix Bernstein Inequality}
 \author{}
-\date{2026-10-28}
+\date{2026-12-01}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source statements}
 
@@ -17,11 +17,11 @@ Let $Y_1,\dots,Y_N$ be independent random Hermitian $d\times d$ matrices. The
 matrix Bernstein inequality of Tropp~\cite[Theorems~1.4 and~6.1]{Tropp2012User}
 assumes $\mathbb E\,Y_k=0$ and the one-sided bound
 \begin{align}
-    \lambda_{\max}(Y_k) & \le R\quad\text{almost surely},
+    \lambda_{\max}(Y_k) & \le R
     \label{eq:tropp12_scope_one_sided}
 \end{align}
-and concludes, with $\sigma^2=\bigl\|\sum_k\mathbb E\,Y_k^2\bigr\|$, that for
-$t\ge0$
+almost surely, and concludes, with $\sigma^2=\bigl\|\sum_k\mathbb E\,Y_k^2\bigr\|$,
+that for $t\ge0$
 \begin{align}
     \mathbb P\Bigl\{\lambda_{\max}\Bigl(\sum_kY_k\Bigr)\ge t\Bigr\}
      & \le d\exp\Bigl(\frac{-t^2/2}{\sigma^2+Rt/3}\Bigr).
@@ -40,56 +40,91 @@ Lieb's concave function~\cite[Corollary~3.3]{Tropp2012User}: for a fixed
 Hermitian matrix $H$ and a random Hermitian matrix $Y$,
 $\mathbb E\operatorname{tr}e^{H+Y}\le\operatorname{tr}\exp(H+\log\mathbb E\,e^{Y})$.
 
-\section{The formal statements}
+\section{The original scope restriction}
 
-The formalization proves the corollary and (\ref{eq:tropp12_scope_subadditivity}), with an
-additional fixed Hermitian matrix $H$ in the exponent on both sides, for
-summands that are almost surely bounded in operator norm, $\|Y_k\|\le R$. It
-proves (\ref{eq:tropp12_scope_bernstein}) under the two-sided bound
+The initial formalization proved the corollary and
+(\ref{eq:tropp12_scope_subadditivity}), with an additional fixed Hermitian
+matrix $H$ in the exponent on both sides, for summands that are almost surely
+bounded in operator norm, $\|Y_k\|\le R$, and proved
+(\ref{eq:tropp12_scope_bernstein}) under the two-sided bound
 \begin{align}
-    \|Y_k\| & \le R\quad\text{almost surely}
+    \|Y_k\| & \le R
     \label{eq:tropp12_scope_two_sided}
 \end{align}
-in place of (\ref{eq:tropp12_scope_one_sided}).\footnote{The declarations are
+almost surely in place of (\ref{eq:tropp12_scope_one_sided}).\footnote{Those
+    bounded-summand declarations are
     \leanid{Matrix.integral_re_trace_exp_add_le} and
     \leanid{Matrix.integral_re_trace_exp_add_sum_le} in
     \doclink{QICLean/Probability/Concentration/MatrixCumulantSubadditivity}, and
     \leanid{Matrix.integral_re_trace_exp_smul_sum_le} and
     \leanid{Matrix.measureReal_exists_le_mem_spectrum_sum_le} in
-    \doclink{QICLean/Probability/Concentration/MatrixBernstein}.} The bound
-(\ref{eq:tropp12_scope_two_sided}) implies
-(\ref{eq:tropp12_scope_one_sided}), so these are restricted theorems relative
-to the source.
+    \doclink{QICLean/Probability/Concentration/MatrixBernstein}.}
 
-The restriction serves one purpose. Under (\ref{eq:tropp12_scope_two_sided})
-the random matrix $e^{\theta Y_k}$ takes values in the Loewner interval
-$[e^{-\theta R}\Id,e^{\theta R}\Id]$, a compact convex set of positive definite
-matrices on which $A\mapsto\operatorname{tr}\exp(H+\log A)$ is continuous.
-Jensen's inequality for this concave function, the step from Lieb's theorem to
-(\ref{eq:tropp12_scope_subadditivity}), is then the standard inequality for
-continuous concave functions on closed convex sets, and every expectation in the
-argument is finite. Under (\ref{eq:tropp12_scope_one_sided}) alone the values of
-$e^{\theta Y_k}$ may approach singular matrices, where $\log$ is unbounded, and
-the integrability of $Y_k$ and $Y_k^2$, implicit in the source, must be assumed
-separately.
-
-\section{Effect downstream}
+Under (\ref{eq:tropp12_scope_two_sided}), the random matrix $e^{\theta Y_k}$
+takes values in the compact convex Loewner interval
+$[e^{-\theta R}\Id,e^{\theta R}\Id]$ of positive definite matrices, on which
+$A\mapsto\operatorname{tr}\exp(H+\log A)$ is continuous, so Jensen's inequality
+applies directly and every expectation is finite. Under
+(\ref{eq:tropp12_scope_one_sided}) alone, the values of $e^{\theta Y_k}$ may
+approach singular matrices, where $\log$ is unbounded, and the existence of the
+second moments $\mathbb E\,Y_k^2$, implicit in the source, must be stated
+explicitly.
 
 The rectangular matrix Bernstein inequality~\cite[Theorem~1.6]{Tropp2012User}
 assumes $\|Z_k\|\le R$ for its rectangular summands $Z_k$, and its proof applies
-the Hermitian inequality to the Hermitian dilations of the $Z_k$, which satisfy
-(\ref{eq:tropp12_scope_two_sided}). The formal rectangular theorem therefore
-carries exactly the hypotheses of the source, and so does the average form
-derived from it. Only the Hermitian inequality is restricted.
+the Hermitian inequality to the Hermitian dilations of the $Z_k$, which already
+satisfy (\ref{eq:tropp12_scope_two_sided}). Both the rectangular theorem and the
+average form derived from it therefore carried the exact source hypotheses from
+the outset.
 
-\section{Elimination}
+\section{Resolution}
 
-A faithful formal version of (\ref{eq:tropp12_scope_bernstein}) needs Jensen's
-inequality for the concave map $A\mapsto\operatorname{tr}\exp(H+\log A)$ on the
-open cone of positive definite matrices, for random matrices bounded above but
-not away from singularity. One route truncates $Y_k$ from below at $-c$ and lets
-$c\to\infty$ by dominated convergence; another proves Jensen's inequality on the
-open cone through a supporting hyperplane at the mean.
+The scope restriction is now eliminated in full.\footnote{The unrestricted
+    declarations live in
+    \doclink{QICLean/Probability/Concentration/MatrixBernsteinOneSided}:
+    \leanid{Matrix.posDef_integral_exp},
+    \leanid{Matrix.integral_re_trace_exp_add_le_of_integrable_exp},
+    \leanid{Matrix.integral_re_trace_exp_add_sum_le_of_integrable_exp},
+    \leanid{Matrix.integral_re_trace_exp_smul_sum_le_of_le_smul_one}, and
+    \leanid{Matrix.measureReal_exists_le_mem_spectrum_sum_le_of_le_smul_one}.}
+
+First, for any almost surely Hermitian random matrix $Y$ whose exponential
+$e^{Y}$ is Bochner integrable, the expectation $\mathbb E\,e^{Y}$ is Hermitian
+and satisfies $\langle x,(\mathbb E\,e^{Y})x\rangle = \mathbb E\langle x,e^{Y}x\rangle > 0$
+for every nonzero vector $x$, because $e^{Y}$ is almost surely positive
+definite on a probability space. Thus $\mathbb E\,e^{Y}$ is positive definite
+and $\log\mathbb E\,e^{Y}$ is defined without any lower spectral bound.
+
+Second, Corollary~3.3 and Lemma~3.4 of~\cite{Tropp2012User} are proved under
+the sole hypothesis that each matrix moment generating function
+$\mathbb E\,e^{Y_k}$ exists (Bochner integrability of $e^{Y_k}$). For each
+integer $m\ge0$, the continuous functional calculus of
+$x\mapsto\max(-m,\min(x,m))$ yields independent Hermitian matrices $Y_k^{(m)}$
+with $\|Y_k^{(m)}\|\le m$. Since $0\le e^{Y_k^{(m)}}\le\Id+e^{Y_k}$, the bound
+$\|e^{Y_k^{(m)}}\|\le 1+\|e^{Y_k}\|$ is integrable, and almost surely
+$Y_k^{(m)}=Y_k$ for all $m\ge\|Y_k\|$. Dominated convergence gives
+$\mathbb E\,e^{Y_k^{(m)}}\to\mathbb E\,e^{Y_k}$; because $\mathbb E\,e^{Y_k}$
+is positive definite, the sequence eventually lies in a compact Loewner
+interval $[a\Id,b\Id]$ with $a>0$, so
+$\log\mathbb E\,e^{Y_k^{(m)}}\to\log\mathbb E\,e^{Y_k}$ by continuity of the
+continuous functional calculus. Applying the norm-bounded cumulant
+subadditivity inequality to the clamped family and passing to the limit via
+Fatou's lemma on the left-hand side establishes both Corollary~3.3 and
+(\ref{eq:tropp12_scope_subadditivity}) in full generality.
+
+Third, under the one-sided bound $Y_k\le R\Id$ almost surely (equivalent to
+(\ref{eq:tropp12_scope_one_sided})), $\mathbb E\,Y_k=0$, and Bochner
+integrability of $Y_k^2$, each $Y_k$ is automatically integrable via
+$\|Y_k\|\le 1+\|Y_k\|^2=1+\|Y_k^2\|$, and for $\theta\ge0$ the exponential
+satisfies $0\le e^{\theta Y_k}\le e^{\theta R}\Id$, hence
+$\|e^{\theta Y_k}\|\le e^{\theta R}$ and $\mathbb E\,e^{\theta Y_k}$ exists.
+Combining the one-sided transfer rule
+$e^{\theta Y_k}\le\Id+\theta Y_k+g(\theta)Y_k^2$, the positivity of
+$\mathbb E\,e^{\theta Y_k}$, operator monotonicity of $\log$, the unrestricted
+cumulant subadditivity bound, and Markov's inequality proves the trace moment
+generating function bound~\cite[Lemma~6.7 and Corollary~3.7]{Tropp2012User} and
+the full one-sided Hermitian matrix Bernstein
+inequality~(\ref{eq:tropp12_scope_bernstein})~\cite[Theorems~1.4 and~6.1]{Tropp2012User}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

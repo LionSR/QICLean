@@ -10,6 +10,7 @@ Authors: QICLean contributors
 
 import QICLean.Probability.Concentration.IndependentCovariance
 import QICLean.Probability.Concentration.MatrixBernstein
+import QICLean.Probability.Concentration.MatrixBernsteinOneSided
 import QICLean.Probability.Concentration.MatrixCumulantSubadditivity
 import QICLean.Probability.Concentration.MatrixSecondMoment
 import QICLean.Probability.Concentration.WeightedSourceError

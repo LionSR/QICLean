@@ -10,122 +10,177 @@ measurable map from $\Omega$ to the complex matrices, and $\mathbb{E}$ is the
 integral of a matrix-valued function. Throughout, $\|\cdot\|$ is the operator
 norm, $A\le B$ is the order of Hermitian matrices, $\log$ is the logarithm of a
 positive definite matrix, and $g(\theta)=(e^{\theta R}-\theta R-1)/R^{2}$ is the
-Bernstein function of Definition~\ref{def:bernstein_function}. The summands are
-almost surely bounded in norm, so every expectation below is finite.
+Bernstein function of Definition~\ref{def:bernstein_function}.
 
 \subsection{Subadditivity of matrix cumulant generating functions}
 
+\begin{lemma}[Positivity of the matrix moment generating function]
+    \label{lem:matrix_mgf_posdef}
+    \lean{Matrix.posDef_integral_exp}
+    \leanok
+    Let $Y$ be a random matrix that is almost surely Hermitian such that
+    $\mathbb{E}\,e^{Y}$ exists. Then $\mathbb{E}\,e^{Y}$ is positive definite.
+\end{lemma}
+\begin{proof}\leanok
+    Almost surely $e^{Y}$ is positive definite, hence Hermitian, so
+    $\mathbb{E}\,e^{Y}$ is Hermitian by linearity of the expectation. For every
+    nonzero vector $x$, the real quadratic form $\langle x, e^{Y}x\rangle$ is
+    almost surely strictly positive and integrable; since $\mathbb{P}(\Omega)=1$,
+    its expectation $\langle x, (\mathbb{E}\,e^{Y})x\rangle$ is strictly
+    positive, so $\mathbb{E}\,e^{Y}$ is positive definite.
+\end{proof}
+
 \begin{theorem}[Jensen's inequality for the trace exponential]
     \label{thm:matrix_cgf_jensen}
-    \lean{Matrix.integral_re_trace_exp_add_le}
+    \lean{Matrix.integral_re_trace_exp_add_le_of_integrable_exp}
     \leanok
-    \uses{thm:lieb_trace_exp_concavity}
+    \uses{thm:lieb_trace_exp_concavity, lem:matrix_mgf_posdef}
     Let $H$ be a Hermitian matrix and $Y$ a random matrix that is almost surely
-    Hermitian with $\|Y\|\le R$. Then
+    Hermitian such that $\mathbb{E}\,e^{Y}$ exists. Then
     $\mathbb{E}\operatorname{tr}e^{H+Y}\le\operatorname{tr}\exp\bigl(H+\log\mathbb{E}\,e^{Y}\bigr)$.
-    This is~\cite[Corollary~3.3]{Tropp2012User} for almost surely bounded $Y$;
-    the restriction is recorded in~\cite{gap:tropp12_bounded_summands_scope}.
+    This is~\cite[Corollary~3.3]{Tropp2012User}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:lieb_trace_exp_concavity}
-    Almost surely $H+Y=H+\log e^{Y}$
-    and $e^{-R}\mathbb{1}\le e^{Y}\le e^{R}\mathbb{1}$. On the closed convex set
+    \uses{thm:lieb_trace_exp_concavity, lem:matrix_mgf_posdef}
+    First suppose $\|Y\|\le R$ almost surely. Then almost surely
+    $H+Y=H+\log e^{Y}$ and $e^{-R}\mathbb{1}\le e^{Y}\le e^{R}\mathbb{1}$. On
+    the closed convex set
     $K=\{A:e^{-R}\mathbb{1}\le A\le e^{R}\mathbb{1}\}$ of positive definite
     matrices the function $f(A)=\operatorname{tr}e^{H+\log A}$ is concave by
-    Theorem~\ref{thm:lieb_trace_exp_concavity}, and continuous because $\log$ is
-    continuous on $[e^{-R},e^{R}]$. Jensen's inequality for $f$ on $K$ gives
+    Theorem~\ref{thm:lieb_trace_exp_concavity} and continuous because $\log$ is
+    continuous on $[e^{-R},e^{R}]$, so Jensen's inequality gives
     $\mathbb{E}f(e^{Y})\le f(\mathbb{E}\,e^{Y})$.
+
+    In general, for each integer $m\ge0$, apply the continuous functional
+    calculus of $x\mapsto\max(-m,\min(x,m))$ to $Y$ to obtain a Hermitian
+    random matrix $Y^{(m)}$ with $\|Y^{(m)}\|\le m$. Almost surely
+    $Y^{(m)}=Y$ for every $m\ge\|Y\|$, and
+    $0\le e^{Y^{(m)}}\le\mathbb{1}+e^{Y}$ gives
+    $\|e^{Y^{(m)}}\|\le 1+\|e^{Y}\|$. By dominated convergence,
+    $\mathbb{E}\,e^{Y^{(m)}}\to\mathbb{E}\,e^{Y}$. Since $\mathbb{E}\,e^{Y}$ is
+    positive definite by Lemma~\ref{lem:matrix_mgf_posdef}, the sequence
+    eventually lies in a compact Loewner interval $[a\mathbb{1},b\mathbb{1}]$
+    with $a>0$, so $\log\mathbb{E}\,e^{Y^{(m)}}\to\log\mathbb{E}\,e^{Y}$ by
+    continuity of the continuous functional calculus. Applying the bounded case
+    to $Y^{(m)}$ and passing to the limit via Fatou's lemma on the left-hand
+    side yields
+    $\mathbb{E}\operatorname{tr}e^{H+Y}\le\operatorname{tr}\exp\bigl(H+\log\mathbb{E}\,e^{Y}\bigr)$.
 \end{proof}
 
 \begin{theorem}[Subadditivity of matrix cumulant generating functions]
     \label{thm:matrix_cgf_subadditivity}
-    \lean{Matrix.integral_re_trace_exp_add_sum_le}
+    \lean{Matrix.integral_re_trace_exp_add_sum_le_of_integrable_exp}
     \leanok
-    \uses{thm:matrix_cgf_jensen}
-    Let $Y_1,\dots,Y_N$ be independent random matrices, almost surely Hermitian
-    with $\|Y_k\|\le R$, and let $H$ be Hermitian. Then
+    \uses{thm:matrix_cgf_jensen, lem:matrix_mgf_posdef}
+    Let $Y_1,\dots,Y_N$ be independent random matrices, almost surely Hermitian,
+    such that $\mathbb{E}\,e^{Y_k}$ exists for each $k$, and let $H$ be
+    Hermitian. Then
     \begin{align}
         \label{eq:matrix_cgf_subadditivity}
         \mathbb{E}\operatorname{tr}\exp\Bigl(H+\sum_kY_k\Bigr)
         \le\operatorname{tr}\exp\Bigl(H+\sum_k\log\mathbb{E}\,e^{Y_k}\Bigr).
     \end{align}
-    For $H=0$ and the summands $\theta Y_k$ this is~\cite[Lemma~3.4]{Tropp2012User}
-    for almost surely bounded summands; the restriction is recorded
-    in~\cite{gap:tropp12_bounded_summands_scope}.
+    For $H=0$ and the summands $\theta Y_k$ this is~\cite[Lemma~3.4]{Tropp2012User}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:matrix_cgf_jensen}
-    Induction on $N$, following~\cite[Lemma~3.4]{Tropp2012User}. Put
-    $S=\sum_{k<N}Y_k$ and $L=\log\mathbb{E}\,e^{Y_N}$. Since $S$ and $Y_N$ are
-    independent, Fubini's theorem writes the left side as an integral over the
-    law of $S$ of $\mathbb{E}\operatorname{tr}e^{(H+S)+Y_N}$ with $S$ fixed, and
-    Theorem~\ref{thm:matrix_cgf_jensen} bounds this by
-    $\operatorname{tr}e^{(H+L)+S}$. The induction hypothesis for the Hermitian
-    matrix $H+L$ concludes.
+    \uses{thm:matrix_cgf_jensen, lem:matrix_mgf_posdef}
+    First suppose $\|Y_k\|\le R$ almost surely for every $k$. By induction on
+    $N$, following~\cite[Lemma~3.4]{Tropp2012User}, put $S=\sum_{k<N}Y_k$ and
+    $L=\log\mathbb{E}\,e^{Y_N}$. Since $S$ and $Y_N$ are independent, Fubini's
+    theorem writes the left-hand side as an integral over the law of $S$ of
+    $\mathbb{E}\operatorname{tr}e^{(H+S)+Y_N}$ with $S$ fixed,
+    Theorem~\ref{thm:matrix_cgf_jensen} bounds the inner expectation by
+    $\operatorname{tr}e^{(H+L)+S}$, and the induction hypothesis for the
+    Hermitian matrix $H+L$ concludes.
+
+    In general, clamp each summand $Y_k$ to $[-m,m]$ via the continuous
+    functional calculus to obtain independent Hermitian matrices $Y_k^{(m)}$
+    with $\|Y_k^{(m)}\|\le m$. Applying the bounded case gives
+    \begin{align}
+        \notag
+        \mathbb{E}\operatorname{tr}\exp\Bigl(H+\sum_kY_k^{(m)}\Bigr)
+        \le\operatorname{tr}\exp\Bigl(H+\sum_k\log\mathbb{E}\,e^{Y_k^{(m)}}\Bigr).
+    \end{align}
+    As in the proof of Theorem~\ref{thm:matrix_cgf_jensen}, dominated
+    convergence with bound $1+\|e^{Y_k}\|$, Lemma~\ref{lem:matrix_mgf_posdef},
+    and continuity of $\log$ on positive definite matrices give
+    $\log\mathbb{E}\,e^{Y_k^{(m)}}\to\log\mathbb{E}\,e^{Y_k}$ for every $k$.
+    Almost surely $\sum_kY_k^{(m)}=\sum_kY_k$ for all sufficiently large $m$,
+    so Fatou's lemma passes to the limit on the left-hand side and
+    establishes~(\ref{eq:matrix_cgf_subadditivity}).
 \end{proof}
 
 \subsection{The Bernstein inequality}
 
-\begin{theorem}[Trace moment generating function of a sum of bounded matrices]
+\begin{theorem}[Trace moment generating function of a sum of Hermitian matrices]
     \label{thm:bernstein_trace_mgf}
-    \lean{Matrix.integral_re_trace_exp_smul_sum_le}
+    \lean{Matrix.integral_re_trace_exp_smul_sum_le_of_le_smul_one}
     \leanok
-    \uses{thm:matrix_cgf_subadditivity, thm:bernstein_transfer,
-        thm:log_le_of_le_one_add, thm:trace_exp_monotone,
-        thm:trace_exp_dimension_bound}
+    \uses{thm:matrix_cgf_subadditivity, lem:matrix_mgf_posdef,
+        thm:bernstein_transfer, thm:log_le_of_le_one_add,
+        thm:trace_exp_monotone, thm:trace_exp_dimension_bound}
     Let $Y_1,\dots,Y_N$ be independent random $d\times d$ matrices, almost surely
-    Hermitian with $\|Y_k\|\le R$ for some $R>0$, and centred, $\mathbb{E}\,Y_k=0$.
-    Put $\sigma^{2}=\bigl\|\sum_k\mathbb{E}\,Y_k^{2}\bigr\|$. For $\theta\ge0$,
+    Hermitian, with integrable squares, $\mathbb{E}\,Y_k=0$, and
+    $Y_k\le R\mathbb{1}$ almost surely for some $R>0$. Put
+    $\sigma^{2}=\bigl\|\sum_k\mathbb{E}\,Y_k^{2}\bigr\|$. For $\theta\ge0$,
     $\mathbb{E}\operatorname{tr}e^{\theta\sum_kY_k}\le d\,e^{g(\theta)\sigma^{2}}$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:matrix_cgf_subadditivity, thm:bernstein_transfer,
-        thm:log_le_of_le_one_add, thm:trace_exp_monotone,
-        thm:trace_exp_dimension_bound}
-    By Theorem~\ref{thm:bernstein_transfer},
+    \uses{thm:matrix_cgf_subadditivity, lem:matrix_mgf_posdef,
+        thm:bernstein_transfer, thm:log_le_of_le_one_add,
+        thm:trace_exp_monotone, thm:trace_exp_dimension_bound}
+    Almost surely $\|Y_k\|\le 1+\|Y_k\|^{2}=1+\|Y_k^{2}\|$, so each $Y_k$ is
+    integrable. For $\theta\ge0$, $Y_k\le R\mathbb{1}$ implies
+    $0\le e^{\theta Y_k}\le e^{\theta R}\mathbb{1}$, so
+    $\|e^{\theta Y_k}\|\le e^{\theta R}$; thus $\mathbb{E}\,e^{\theta Y_k}$
+    exists and is positive definite by Lemma~\ref{lem:matrix_mgf_posdef}. By
+    Theorem~\ref{thm:bernstein_transfer},
     $e^{\theta Y_k}\le\mathbb{1}+\theta Y_k+g(\theta)Y_k^{2}$ almost surely;
     integrating and using $\mathbb{E}\,Y_k=0$ gives
     $\mathbb{E}\,e^{\theta Y_k}\le\mathbb{1}+g(\theta)\mathbb{E}\,Y_k^{2}$, so
     $\log\mathbb{E}\,e^{\theta Y_k}\le g(\theta)\mathbb{E}\,Y_k^{2}$ by
     Theorem~\ref{thm:log_le_of_le_one_add}, as in~\cite[Lemma~6.7]{Tropp2012User}.
-    By~\eqref{eq:matrix_cgf_subadditivity} with $H=0$ and
+    By~(\ref{eq:matrix_cgf_subadditivity}) with $H=0$ and
     Theorem~\ref{thm:trace_exp_monotone},
     $\mathbb{E}\operatorname{tr}e^{\theta\sum_kY_k}
         \le\operatorname{tr}\exp\bigl(g(\theta)\sum_k\mathbb{E}\,Y_k^{2}\bigr)$,
-    and Theorem~\ref{thm:trace_exp_dimension_bound} bounds the right side by
+    and Theorem~\ref{thm:trace_exp_dimension_bound} bounds the right-hand side by
     $d\,e^{g(\theta)\sigma^{2}}$.
 \end{proof}
 
-\begin{theorem}[Hermitian matrix Bernstein inequality for summands bounded in norm]
-    \label{thm:hermitian_bernstein_bounded}
-    \lean{Matrix.measureReal_exists_le_mem_spectrum_sum_le}
+\begin{theorem}[Hermitian matrix Bernstein inequality]
+    \label{thm:hermitian_bernstein}
+    \lean{Matrix.measureReal_exists_le_mem_spectrum_sum_le_of_le_smul_one}
     \leanok
     \uses{thm:bernstein_trace_mgf, thm:trace_exp_eigenvalue_tail,
         thm:bernstein_exponent}
     Let $Y_1,\dots,Y_N$ be independent random $d\times d$ matrices, almost surely
-    Hermitian with $\|Y_k\|\le R$, and centred. Put
+    Hermitian, with integrable squares, $\mathbb{E}\,Y_k=0$, and
+    $Y_k\le R\mathbb{1}$ almost surely. Put
     $\sigma^{2}=\bigl\|\sum_k\mathbb{E}\,Y_k^{2}\bigr\|$. For $t\ge0$,
     \begin{align}
-        \label{eq:hermitian_bernstein_bounded}
+        \label{eq:hermitian_bernstein}
         \mathbb{P}\Bigl\{\lambda_{\max}\Bigl(\sum_kY_k\Bigr)\ge t\Bigr\}
         \le d\exp\Bigl(\frac{-t^{2}/2}{\sigma^{2}+Rt/3}\Bigr).
     \end{align}
-    The matrix Bernstein inequality~\cite[Theorems~1.4 and~6.1]{Tropp2012User}
-    assumes only $\lambda_{\max}(Y_k)\le R$; the two-sided bound used here is
-    recorded in~\cite{gap:tropp12_bounded_summands_scope}.
+    This is~\cite[Theorems~1.4 and~6.1]{Tropp2012User}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bernstein_trace_mgf, thm:trace_exp_eigenvalue_tail,
         thm:bernstein_exponent}
-    If $t=0$ the right side is $d$, which is at least $1$ unless $d=0$, in which
-    case there are no eigenvalues. If $R\le0$, then $\sum_kY_k=0$ almost surely
-    and the event is null for $t>0$. Otherwise choose $\theta\ge0$ by
-    Theorem~\ref{thm:bernstein_exponent}. On the event,
+    If $t=0$ the right-hand side is $d$, which is at least $1$ unless $d=0$, in
+    which case there are no eigenvalues. If $R\le0$, then
+    $\sum_kY_k\le NR\mathbb{1}\le0$ almost surely, so every eigenvalue of
+    $\sum_kY_k$ is nonpositive and the event is null for $t>0$. Otherwise $R>0$
+    and $t>0$; choose $\theta\ge0$ by Theorem~\ref{thm:bernstein_exponent}.
+    Almost surely $\theta\sum_kY_k\le\theta NR\mathbb{1}$, so
+    $0\le\operatorname{tr}e^{\theta\sum_kY_k}\le d\,e^{\theta NR}$ is
+    integrable. On the event,
     $e^{\theta t}\le\operatorname{tr}e^{\theta\sum_kY_k}$ by
     Theorem~\ref{thm:trace_exp_eigenvalue_tail}; Markov's inequality and
     Theorem~\ref{thm:bernstein_trace_mgf} bound its probability by
-    $d\,e^{-\theta t+g(\theta)\sigma^{2}}$, which is at most the right side
-    of~\eqref{eq:hermitian_bernstein_bounded} by~\eqref{eq:bernstein_exponent}.
+    $d\,e^{-\theta t+g(\theta)\sigma^{2}}$, which is at most the right-hand side
+    of~(\ref{eq:hermitian_bernstein}) by~(\ref{eq:bernstein_exponent}).
 \end{proof}
 
 \begin{theorem}[Rectangular matrix Bernstein inequality]
@@ -153,7 +208,7 @@ almost surely bounded in norm, so every expectation below is finite.
         thm:hermitian_dilation_norm, thm:hermitian_dilation_trace_exp,
         thm:bernstein_exponent}
     The cases $t=0$ and $R\le0$ are as in
-    Theorem~\ref{thm:hermitian_bernstein_bounded}. Otherwise, as
+    Theorem~\ref{thm:hermitian_bernstein}. Otherwise, as
     in~\cite[Theorem~1.6]{Tropp2012User}, the dilations $\mathcal{D}(Z_k)$ are
     independent, Hermitian, centred because $\mathcal{D}$ is real-linear, and
     $\|\mathcal{D}(Z_k)\|=\|Z_k\|\le R$. Their squares are
@@ -195,5 +250,5 @@ almost surely bounded in norm, so every expectation below is finite.
     identical distribution, and similarly for $Z_i^{*}Z_i$. Since
     $\sum_iZ_i=\frac1\ell\sum_iX_i-X$ and
     $\frac{t^{2}/2}{\sigma^{2}/\ell+Rt/(3\ell)}=\frac{\ell t^{2}}{2\sigma^{2}+2Rt/3}$,
-    \eqref{eq:rectangular_bernstein} with $d_1=d_2=d$ is~\eqref{eq:bernstein_average}.
+    (\ref{eq:rectangular_bernstein}) with $d_1=d_2=d$ is~(\ref{eq:bernstein_average}).
 \end{proof}
