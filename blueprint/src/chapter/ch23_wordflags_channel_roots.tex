@@ -281,9 +281,9 @@ boundary perturbations.
     $W=\operatorname{span}\{u_i\}$. There exist $v_{0,j}\in W$ and
     $v_{1,j}\in W^\perp$ with $v_j=v_{0,j}+v_{1,j}$ such that
     \begin{align}
-        \langle u_i,v_j\rangle             & =\langle u_i,v_{0,j}\rangle, \notag \\
+        \langle u_i,v_j\rangle             & =\langle u_i,v_{0,j}\rangle, \notag         \\
         \langle v_i,v_j\rangle             & =\langle v_{0,i},v_{0,j}\rangle
-        +\langle v_{1,i},v_{1,j}\rangle, \notag                                  \\
+        +\langle v_{1,i},v_{1,j}\rangle, \notag                                          \\
         \dim\operatorname{span}\{u_i,v_j\} & =\dim W+\dim\operatorname{span}\{v_{1,j}\}.
         \notag
     \end{align}
@@ -341,7 +341,7 @@ boundary perturbations.
     matrix $\rho$. Assume there are a linear functional $\phi$ and a
     matrix $\sigma$ such that
     \begin{align}
-        V^\dagger F(X)V & =\phi(X)\rho, \notag      \\
+        V^\dagger F(X)V & =\phi(X)\rho, \notag  \\
         F(WYW^\dagger)  & =\tr(Y)\sigma. \notag
     \end{align}
     The map $K(X)=WL(V^\dagger XV)W^\dagger$ is nonzero, Hermitian
@@ -401,9 +401,9 @@ boundary perturbations.
     $H(P(\rho))=0$, $H^2=0$ and $QH\ne0$.
     Assume the exact branch identities
     \begin{align}
-        V^\dagger F(X)V & =\phi(X)\rho, \notag    \\
+        V^\dagger F(X)V & =\phi(X)\rho, \notag     \\
         W^\dagger F(X)W & =P(V^\dagger XV), \notag \\
-        F(WYW^\dagger)  & =UQ(Y)U^\dagger, \notag \\
+        F(WYW^\dagger)  & =UQ(Y)U^\dagger, \notag  \\
         F(UZU^\dagger)  & =\tr(Z)\sigma,
         \label{eq:periodic_two_corner_branch_identities}
     \end{align}
@@ -567,4 +567,72 @@ boundary perturbations.
         \label{eq:periodic_coupled_scaled_direction}
     \end{align}
     Apply Lemma~\ref{thm:periodic_square_preserving_power_perturbation}.
+\end{proof}
+
+\begin{theorem}[Real dimension of Hermitian matrices]
+    \label{thm:finrank_selfAdjoint_matrix}
+    \lean{Matrix.finrank_selfAdjoint_matrix}
+    \leanok
+    For a finite index set $n$, the real vector space $V$ of Hermitian matrices
+    in $\C^{n\times n}$ has dimension $|n|^2$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    The imaginary-part map on $\C^{n\times n}$ is real-linear and surjective
+    onto $V$, with kernel $V$. Applying rank--nullity over $\R$ gives
+    $2\dim_{\R}V = \dim_{\R}\C^{n\times n} = 2|n|^2$, so $\dim_{\R}V = |n|^2$.
+\end{proof}
+
+\begin{theorem}[Rank reduction under real-linear measurements]
+    \label{thm:exists_lower_rank_same_measurements}
+    \lean{Matrix.exists_lower_rank_same_measurements}
+    \leanok
+    Let $n$ be a finite index set, let $E$ be a finite-dimensional real vector
+    space, and let $F:\C^{n\times n}\to E$ be real-linear. If
+    $A\in\C^{n\times n}$ is positive semidefinite and
+    $1+\dim_{\R}E < (\rank A)^2$, then there exists a positive semidefinite
+    matrix $B\in\C^{n\times n}$ with $\tr B=\tr A$, $F(B)=F(A)$, and
+    $\rank B < \rank A$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:compact_spectral_isometry, thm:finrank_selfAdjoint_matrix,
+        thm:periodic_positive_pencil_boundary}
+    Set $r=\rank A$. By Lemma~\ref{lem:compact_spectral_isometry}, write
+    $A=UGU^\dagger$ with $U^\dagger U=\Id_r$ and $G=\diag(a)$ positive definite.
+    Consider the real-linear map $J\mapsto(\re(\tr J), F(UJU^\dagger))$ from the
+    Hermitian matrices in $\MN{r}$ to $\R\times E$. By
+    Theorem~\ref{thm:finrank_selfAdjoint_matrix}, its domain has real dimension
+    $r^2 > 1+\dim_{\R}E = \dim_{\R}(\R\times E)$, so the map is not injective
+    and admits a nonzero Hermitian kernel element $J$. Since $J$ is Hermitian,
+    its eigenvalues are real, so $\re(\tr J)=0$ implies $\tr J=0$, while
+    $F(UJU^\dagger)=0$. By Lemma~\ref{thm:periodic_positive_pencil_boundary},
+    there is a nonzero real $t$ such that $G+tJ\succeq 0$ and
+    $\rank(G+tJ) < \rank G \le r$. Setting $B=U(G+tJ)U^\dagger = A+tUJU^\dagger$
+    gives $B\succeq 0$, $\tr B = \tr A + t\tr(U^\dagger UJ) = \tr A$,
+    $F(B)=F(A)$, and $\rank B \le \rank(G+tJ) < r = \rank A$.
+\end{proof}
+
+\begin{theorem}[Squared-rank bound under real-linear measurements]
+    \label{thm:exists_rank_sq_le_same_measurements}
+    \lean{Matrix.exists_rank_sq_le_same_measurements}
+    \leanok
+    Let $n$ be a finite index set, let $E$ be a finite-dimensional real vector
+    space, and let $F:\C^{n\times n}\to E$ be real-linear. For every positive
+    semidefinite matrix $A\in\C^{n\times n}$, there exists a positive
+    semidefinite matrix $B\in\C^{n\times n}$ such that $\tr B=\tr A$,
+    $F(B)=F(A)$, and $(\rank B)^2\le 1+\dim_{\R}E$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:exists_lower_rank_same_measurements}
+    The set of ranks of positive semidefinite matrices $B$ satisfying
+    $\tr B=\tr A$ and $F(B)=F(A)$ is nonempty because it contains $\rank A$.
+    Choose a feasible matrix $B$ attaining the least such rank. If
+    $1+\dim_{\R}E < (\rank B)^2$, then
+    Theorem~\ref{thm:exists_lower_rank_same_measurements} produces a feasible
+    matrix $C$ with $\rank C < \rank B$, contradicting minimality.
 \end{proof}

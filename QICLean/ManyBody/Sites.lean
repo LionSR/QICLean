@@ -37,6 +37,7 @@ import QICLean.ManyBody.Sites.RegionExpectation
 import QICLean.ManyBody.Sites.RegionMatrix
 import QICLean.ManyBody.Sites.RegionState
 import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.ManyBody.Sites.RegisterPurification
 import QICLean.ManyBody.Sites.Relabel
 import QICLean.ManyBody.Sites.ReplicaSwap
 import QICLean.ManyBody.Sites.SiteAction
