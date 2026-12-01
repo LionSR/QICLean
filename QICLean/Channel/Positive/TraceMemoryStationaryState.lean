@@ -3,7 +3,6 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import QICLean.Channel.Positive.TraceMemoryMeasurability
-import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousLinearMap
 
 /-!
 # Measurable stationary states from pullback memory loss
@@ -33,7 +32,8 @@ local notation "End" => FrobeniusCLM d d
 noncomputable local instance (n : ℕ) : NormedAddCommGroup (Matrix (Fin n) (Fin n) ℂ) :=
   Matrix.frobeniusNormedAddCommGroup
 
--- Use the metric topology when elaborating measurable maps and their limits.
+-- Use the same Frobenius topology as in TraceMemoryMeasurability. The local
+-- override keeps the Borel instances and the metric limits on this topology.
 noncomputable local instance (priority := high) (n : ℕ) :
     TopologicalSpace (Matrix (Fin n) (Fin n) ℂ) :=
   (Matrix.frobeniusNormedAddCommGroup : NormedAddCommGroup
@@ -85,17 +85,16 @@ theorem exists_measurable_channelPullback_state_limit
     ∃ η : Ω → Mat, Measurable η ∧ (∀ ω, η ω ∈ densityMatrices d) ∧
       ∀ᵐ ω ∂μ, ∀ σ ∈ densityMatrices d,
         Tendsto (fun n => W[T] ω t n σ) atTop (𝓝 (η ω)) := by
+  have hall : ∀ᵐ ω ∂μ, ∃ l ∈ densityMatrices d, ∀ σ ∈ densityMatrices d,
+      Tendsto (fun n => W[T] ω t n σ) atTop (𝓝 l) :=
+    hdecay.mono fun ω hw => exists_channelPullback_state_limit
+      (fun s => (T s ω).toLinearMap) (hstate ω) t hw hτ
   have hex : ∀ᵐ ω ∂μ, ∃ l : Mat, Tendsto (fun n => W[T] ω t n τ) atTop (𝓝 l) :=
-    hdecay.mono fun ω hw => by
-      obtain ⟨l, _, hl⟩ :=
-        exists_channelPullback_state_limit (fun s => (T s ω).toLinearMap)
-          (hstate ω) t hw hτ
-      exact ⟨l, hl τ hτ⟩
+    hall.mono fun _ ⟨l, _, hl⟩ => ⟨l, hl τ hτ⟩
   obtain ⟨f, hf, hlim⟩ := measurable_limit_of_tendsto_metrizable_ae
     (fun n => (measurable_channelPullbackWindow_apply hT t n τ).aemeasurable) hex
   classical
   let G := {ω | f ω ∈ densityMatrices d}
-  have : OpensMeasurableSpace Mat := ⟨BorelSpace.measurable_eq.ge⟩
   have hclosed : IsClosed (densityMatrices d) := densityMatrices_isCompact.isClosed
   have hG : MeasurableSet G := hf hclosed.measurableSet
   let η : Ω → Mat := G.piecewise f (fun _ => τ)
@@ -106,10 +105,8 @@ theorem exists_measurable_channelPullback_state_limit
       exact hw
     · rw [show η ω = τ from Set.piecewise_eq_of_notMem G f _ hw]
       exact hτ
-  · filter_upwards [hlim, hdecay] with ω hw hd
-    obtain ⟨l, hlstate, hl⟩ :=
-      exists_channelPullback_state_limit (fun s => (T s ω).toLinearMap)
-        (hstate ω) t hd hτ
+  · filter_upwards [hlim, hall] with ω hw hlω
+    obtain ⟨l, hlstate, hl⟩ := hlω
     have hlf : l = f ω := tendsto_nhds_unique (hl τ hτ) hw
     have hwG : ω ∈ G := by
       change f ω ∈ densityMatrices d
@@ -180,19 +177,9 @@ theorem ae_stationary_state_eq_channelPullbackWindow_apply {θ : Ω ≃ᵐ Ω}
     {η : Ω → Mat} (hη : ∀ᵐ ω ∂μ, η (θ ω) = T 0 ω (η ω)) :
     ∀ᵐ ω ∂μ, ∀ n : ℕ, η ω = W[T] ω 0 n (η (((θ.symm : Ω → Ω)^[n]) ω)) := by
   let back := (θ.symm : Ω → Ω)
-  have hback : ∀ ω t, T t (back ω) = T (t - 1) ω := by
-    intro ω t
-    have h := hshift (back ω) (t - 1)
-    change T (t - 1) (θ (θ.symm ω)) = T (t - 1 + 1) (back ω) at h
-    simpa only [θ.apply_symm_apply, sub_add_cancel] using h.symm
   have hiter (ω : Ω) (n : ℕ) (t : ℤ) :
-      T t ((back^[n]) ω) = T (t - (n : ℤ)) ω := by
-    induction n generalizing t with
-    | zero => simp
-    | succ n ih =>
-      rw [Function.iterate_succ_apply', hback, ih]
-      congr 1
-      omega
+      T t ((back^[n]) ω) = T (t - (n : ℤ)) ω :=
+    channelTimeIndex_symm_iterate_covariant (θ := θ.toEquiv) hshift ω n t
   have hpaths : ∀ᵐ ω ∂μ, ∀ n : ℕ,
       η (θ ((back^[n]) ω)) = T 0 ((back^[n]) ω) (η ((back^[n]) ω)) :=
     ae_all_iff.2 fun n => ((hθ.symm θ).iterate n).quasiMeasurePreserving.ae hη
@@ -269,12 +256,7 @@ theorem ae_stationary_state_eq_channelTimeWindow_apply {θ : Ω → Ω}
       channelTimeWindow (fun s => (T s ω).toLinearMap) 0 n (η ω) := by
   have hiter (ω : Ω) (n : ℕ) (t : ℤ) :
       T t ((θ^[n]) ω) = T (t + (n : ℤ)) ω := by
-    induction n generalizing t with
-    | zero => simp
-    | succ n ih =>
-      rw [Function.iterate_succ_apply', hshift, ih]
-      congr 1
-      omega
+    simpa only [mul_one] using channelTimeIndex_iterate_covariant hshift ω n t
   have hpath : ∀ᵐ ω ∂μ, ∀ n : ℕ,
       η (θ ((θ^[n]) ω)) = T 0 ((θ^[n]) ω) (η ((θ^[n]) ω)) :=
     ae_all_iff.2 fun n => (hθ.iterate n).quasiMeasurePreserving.ae hη
