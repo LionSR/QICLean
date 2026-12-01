@@ -51,16 +51,6 @@ def placeSingleSite {S : Type} [Fintype S] [DecidableEq S] {X : S → Type}
     Matrix (Config X) (Config X) ℂ :=
   piKronecker fun s ↦ if h : s = s₀ then h ▸ K else 1
 
-private theorem basisInclusion_piCongrRight {S : Type} [Fintype S]
-    {X X' : S → Type} [∀ s, DecidableEq (X' s)] (e : ∀ s, X s ↪ X' s) :
-    basisInclusion (Function.Embedding.piCongrRight e) =
-      piKronecker fun s ↦ basisInclusion (e s) := by
-  ext y' x; simp only [basisInclusion, submatrix_apply, id_eq, one_apply, piKronecker_apply]
-  by_cases h : y' = Function.Embedding.piCongrRight e x
-  · rw [ite_eq_left h]; exact (Finset.prod_eq_one fun s _ ↦ ite_eq_left (congrFun h s)).symm
-  · rw [ite_eq_right h]; obtain ⟨s, hs⟩ := Function.ne_iff.mp h
-    exact (Finset.prod_eq_zero (Finset.mem_univ s) (ite_eq_right hs)).symm
-
 private theorem placeSingleSite_mul_basisInclusion {S : Type} [Fintype S] [DecidableEq S]
     {X X' : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (X' s)] [∀ s, DecidableEq (X' s)] (e : ∀ s, X s ↪ X' s) (s₀ : S)
@@ -68,7 +58,7 @@ private theorem placeSingleSite_mul_basisInclusion {S : Type} [Fintype S] [Decid
     (hK : K' * basisInclusion (e s₀) = basisInclusion (e s₀) * K) :
     placeSingleSite s₀ K' * basisInclusion (Function.Embedding.piCongrRight e) =
       basisInclusion (Function.Embedding.piCongrRight e) * placeSingleSite s₀ K := by
-  rw [placeSingleSite, placeSingleSite, basisInclusion_piCongrRight, piKronecker_mul,
+  rw [placeSingleSite, placeSingleSite, (Matrix.piKronecker_basisInclusion e).symm, piKronecker_mul,
     piKronecker_mul]
   congr 1; funext s; by_cases h : s = s₀
   · subst h; simpa using hK
@@ -78,7 +68,7 @@ private theorem placeSingleSite_mul_basisInclusion_eq_zero {S : Type} [Fintype S
     {X X' : S → Type} [∀ s, Fintype (X' s)] [∀ s, DecidableEq (X' s)] (e : ∀ s, X s ↪ X' s)
     (s₀ : S) (K' : Matrix (X' s₀) (X' s₀) ℂ) (hK : K' * basisInclusion (e s₀) = 0) :
     placeSingleSite s₀ K' * basisInclusion (Function.Embedding.piCongrRight e) = 0 := by
-  rw [placeSingleSite, basisInclusion_piCongrRight, piKronecker_mul]
+  rw [placeSingleSite, (Matrix.piKronecker_basisInclusion e).symm, piKronecker_mul]
   ext y' x; rw [piKronecker_apply, Matrix.zero_apply]
   exact Finset.prod_eq_zero (Finset.mem_univ s₀) (by simp [hK])
 
@@ -93,27 +83,6 @@ private theorem reindex_mul_basisInclusion {α β : Type*} [Fintype α] [Fintype
   · exact fun h ↦ (h (Finset.mem_univ _)).elim
   · intro y _ hy; simp [basisInclusion, one_apply, hy]
   · exact fun h ↦ (h (Finset.mem_univ _)).elim
-
-private theorem reindex_map_encodeCircuit' {N k d : ℕ} {α : Fin N → Type} [∀ i, Fintype (α i)]
-    [∀ i, DecidableEq (α i)]
-    (a : ∀ i, α i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i)
-    (ρ : Matrix (Config α) (Config α) ℂ) :
-    (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)))
-        ((encodeCircuit (Geometry.ring N) a).map KrausGate.ev ρ) =
-      basisInclusion ((Function.Embedding.piCongrRight a).trans
-          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding) * ρ *
-        (basisInclusion ((Function.Embedding.piCongrRight a).trans
-          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding))ᴴ := by
-  rw [map_encodeCircuit, reindexAlgEquiv_eq_basisInclusion_mul, ← basisInclusion_mul_basisInclusion]
-  simp only [conjTranspose_mul, Matrix.mul_assoc]
-
-private theorem nonempty_portCode {N k d B : ℕ} [NeZero d] {α : Type} [Finite α]
-    (hB : B ≤ d ^ k) (hα : Nat.card α ≤ B) (s : Fin N) :
-    Nonempty (α ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) s) := by
-  have := Fintype.ofFinite α
-  exact ⟨(Classical.choice (Function.Embedding.nonempty_of_card_le (α := α) (β := Fin k → Fin d)
-    (by simpa [Fintype.card_fun, Nat.card_eq_fintype_card] using hα.trans hB))).trans
-      (portDataEmbedding N k d s)⟩
 
 private theorem krausFamily_op_cast {α β : Type} (F G : KrausFamily α β) (h : F = G) (i : F.Index) :
     F.op i = G.op (Equiv.cast (congrArg KrausFamily.Index h) i) := by subst h; rfl
@@ -680,7 +649,8 @@ theorem IsBoundedSequentialControl.exists_portRing {B : ℕ} (hB : B ≤ d ^ k) 
   | @onsite rem X Y Z _ _ _ _ _ _ o ho hX hY Ψ _ ih =>
     have : ∀ s, Nonempty (X s) := fun s ↦ (Nat.card_pos_iff.mp (hX s).1).1
     let c : ∀ s, Y s ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) s :=
-      fun s ↦ Classical.choice (nonempty_portCode hB (hY s).2 s)
+      fun s ↦ (Classical.choice (nonempty_register_embedding hB (hY s).2)).trans
+        (portDataEmbedding N k d s)
     let L_s : Layer (Geometry.sites (Fin N)) KrausGate X Y := Layer.ofOnsite o
     obtain ⟨L', -, hL', hm'⟩ := L_s.exists_encoded (Layer.forall_ofOnsite KrausGate.ev ho) a c
     obtain ⟨Θ, hΘ, hmΘ⟩ := Layer.exists_portRing_sites L' hL' D hD
@@ -717,7 +687,7 @@ theorem IsBoundedSequentialControl.exists_portRing {B : ℕ} (hB : B ≤ d ^ k) 
       have hzero : reindex eqv eqv (placeSingleSite s₀ (M'.op (Sum.inr z))) *
           ((reindexAlgEquiv ℂ ℂ eqv) ((encodeCircuit (Geometry.ring N) a).map KrausGate.ev ρ)) =
           0 := by
-        rw [reindex_map_encodeCircuit', ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+        rw [reindex_map_encodeCircuit, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
           ← basisInclusion_mul_basisInclusion, ← Matrix.mul_assoc, reindex_mul_basisInclusion eqv,
           Matrix.mul_assoc (basisInclusion _),
           placeSingleSite_mul_basisInclusion_eq_zero a s₀ _
@@ -729,8 +699,8 @@ theorem IsBoundedSequentialControl.exists_portRing {B : ℕ} (hB : B ≤ d ^ k) 
         ((reindexAlgEquiv ℂ ℂ eqv) ((encodeCircuit (Geometry.ring N) a).map KrausGate.ev ρ)) =
         (reindexAlgEquiv ℂ ℂ eqv) ((encodeCircuit (Geometry.ring N) a).map KrausGate.ev
           (singleKrausMap (placeSingleSite s₀ (M.op m)) ρ)) := by
-      rw [singleKrausMap_apply, singleKrausMap_apply, reindex_map_encodeCircuit',
-        reindex_map_encodeCircuit']
+      rw [singleKrausMap_apply, singleKrausMap_apply, reindex_map_encodeCircuit,
+        reindex_map_encodeCircuit]
       have hK : reindex eqv eqv (placeSingleSite s₀ (M'.op (Sum.inl m))) * basisInclusion emb =
           basisInclusion emb * placeSingleSite s₀ (M.op m) := by
         rw [← basisInclusion_mul_basisInclusion, ← Matrix.mul_assoc, reindex_mul_basisInclusion eqv,
@@ -760,8 +730,8 @@ theorem IsBoundedQCccBlock.exists_portRing_of_code {B T : ℕ} (hN : 2 ≤ N) (h
           (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
           (encodeCircuit (Geometry.ring N) b).map KrausGate.ev ∘ₗ Φ := by
   obtain ⟨Y, _, _, Φ_Q, Φ_C, hQ, hC, rfl⟩ := h
-  let c s := Classical.choice (nonempty_portCode (N := N) (k := k) (d := d) hB
-    (hQ.dimension_bounds.2 s).2 s)
+  let c s := (Classical.choice (nonempty_register_embedding hB (hQ.dimension_bounds.2 s).2)).trans
+    (portDataEmbedding N k d s)
   obtain ⟨Φ'_Q, hΦ'_Q, hmQ⟩ := hQ.exists_portRing_of_code hN hB a c D hD
   obtain ⟨Φ'_C, hΦ'_C, hmC⟩ := hC.exists_portRing hB c b D hD
   refine ⟨Φ'_C ∘ₗ Φ'_Q, ⟨Φ'_Q, Φ'_C, hΦ'_Q, hΦ'_C, rfl⟩, LinearMap.ext fun ρ ↦ ?_⟩
@@ -790,8 +760,8 @@ theorem IsBoundedAdaptiveProtocol.exists_portRing_of_code {B K T : ℕ} (hN : 2 
     obtain ⟨Φ', hΦ', hm⟩ := hΦ.exists_portRing_of_code hN hB a b D hD
     exact ⟨Φ', .zero hΦ', hm⟩
   | @succ K T₁ T₂ T X Y Z _ _ _ _ _ _ Φ₁ Φ₂ h₁ h₂ hsum ih =>
-    let c s := Classical.choice (nonempty_portCode (N := N) (k := k) (d := d) hB
-      (h₂.dimension_bounds.1 s).2 s)
+    let c s := (Classical.choice (nonempty_register_embedding hB (h₂.dimension_bounds.1 s).2)).trans
+      (portDataEmbedding N k d s)
     obtain ⟨Φ₁', hΦ₁', hm₁⟩ := h₁.exists_portRing_of_code hN hB a c D hD
     obtain ⟨Φ₂', hΦ₂', hm₂⟩ := ih c b
     refine ⟨Φ₂' ∘ₗ Φ₁', .succ hΦ₁' hΦ₂' (by rw [← Nat.mul_add]; exact Nat.mul_le_mul_left _ hsum),
@@ -880,17 +850,17 @@ theorem IsBoundedAdaptiveAsymptoticConversion.exists_portRing {d : ℕ} [NeZero 
                 (portWireEmbedding N (Nat.clog d B) d)).map KrausGate.ev (σ N))) ≤ ε N := by
   obtain ⟨B, K, p, C, ε, hC, hε, hev⟩ := h
   obtain ⟨N₀, ⟨_, _, _, hΦ₀, _⟩, hN₀⟩ := (hev.and (eventually_ge_atTop 2)).exists
-  have hdB : d ≤ B := by simpa [Qudits] using (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
-  set k := Nat.clog d B; have hk1 : 1 ≤ k := Nat.clog_pos (by omega) (by omega)
-  refine ⟨B, K, p, C, ε, hk1, Nat.le_pow_clog (by omega) B, hC, hε, ?_⟩
+  obtain ⟨hk1, hBk⟩ := one_le_clog_and_le_pow_clog hd (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
+  set k := Nat.clog d B
+  refine ⟨B, K, p, C, ε, hk1, hBk, hC, hε, ?_⟩
   filter_upwards [hev, eventually_ge_atTop 2] with N ⟨T, hT, Φ, hΦ, herr⟩ hN2
-  obtain ⟨Φ', hΦ', hm⟩ := hΦ.exists_portRing_of_code (k := k) hN2 (Nat.le_pow_clog (by omega) B)
+  obtain ⟨Φ', hΦ', hm⟩ := hΦ.exists_portRing_of_code (k := k) hN2 hBk
     (portWireEmbedding N k d) (portWireEmbedding N k d)
     (nonPortWires N (2 * k + 1)) (exists_mem_nonPortWires (by omega))
   refine ⟨T, Φ', hT, hΦ', ?_⟩
   have hact := LinearMap.congr_fun hm (ρ N)
   simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at hact
-  rw [hact, reindex_map_encodeCircuit', reindex_map_encodeCircuit', ← Matrix.sub_mul,
+  rw [hact, reindex_map_encodeCircuit, reindex_map_encodeCircuit, ← Matrix.sub_mul,
     ← Matrix.mul_sub, rectangularTraceNorm_isometry_sandwich _ _ _
       (basisInclusion_isIsometry _) (basisInclusion_isIsometry _)]
   exact herr

@@ -213,7 +213,7 @@ def portWireEmbedding (i : Fin N) :
 omit [NeZero d] in
 /-- A code of the sites, read on the wires, is the conjugation by the isometry of the composite
 embedding. -/
-private theorem reindex_map_encodeCircuit {α : Fin N → Type} [∀ i, Fintype (α i)]
+theorem reindex_map_encodeCircuit {α : Fin N → Type} [∀ i, Fintype (α i)]
     [∀ i, DecidableEq (α i)] {Γ : Geometry (Fin N)}
     (a : ∀ i, α i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i)
     (ρ : Matrix (Config α) (Config α) ℂ) :
@@ -262,7 +262,7 @@ theorem exists_portRing_recode {α : Fin N → Type} [∀ i, Fintype (α i)] [�
 
 omit [NeZero d] in
 /-- A basis of at most `B ≤ d ^ k` elements embeds in a register of `k` digits. -/
-private theorem nonempty_register_embedding {α : Type} [Finite α] {B : ℕ} (hB : B ≤ d ^ k)
+theorem nonempty_register_embedding {α : Type} [Finite α] {B : ℕ} (hB : B ≤ d ^ k)
     (hα : Nat.card α ≤ B) : Nonempty (α ↪ Fin k → Fin d) :=
   have := Fintype.ofFinite α
   Function.Embedding.nonempty_of_card_le (by
@@ -490,6 +490,13 @@ theorem exists_mem_nonPortWires {N W : ℕ} [NeZero W] (hW : 2 ≤ W) (i : Fin N
     ∃ w, (i, w) ∈ nonPortWires N W :=
   ⟨⟨1, by omega⟩, by simp [Fin.ext_iff]⟩
 
+/-- For physical `d`-level qudits (`2 ≤ d`), a local dimension bound `B` on `Fin d` forces
+`1 ≤ Nat.clog d B` and `B ≤ d ^ Nat.clog d B`. -/
+theorem one_le_clog_and_le_pow_clog {d B : ℕ} (hd : 2 ≤ d) (hB : Nat.card (Fin d) ≤ B) :
+    1 ≤ Nat.clog d B ∧ B ≤ d ^ Nat.clog d B := by
+  have hdB : d ≤ B := by simpa using hB
+  exact ⟨Nat.clog_pos (by omega) (by omega), Nat.le_pow_clog (by omega) B⟩
+
 /-- **Uniform-`B` bounded asymptotic conversion compiles to `portRing` on the original physical
 ports.** If `ρ N` converts asymptotically to `σ N` on `Geometry.ring N` with a **uniform** local
 dimension bound `B` quantified strictly before `N` and constant physical qudits `Fin d` (`2 ≤ d`),
@@ -522,12 +529,8 @@ theorem IsBoundedAsymptoticConversion.exists_portRing {d : ℕ} [NeZero d] (hd :
               (portWireEmbedding N (Nat.clog d B) d)).map KrausGate.ev (σ N))) ≤ ε N := by
   obtain ⟨B, p, C, ε, hC, hε, hev⟩ := h
   obtain ⟨N₀, ⟨_, _, _, hΦ₀, _⟩, hN₀⟩ := (hev.and (eventually_ge_atTop 2)).exists
-  have hdB : d ≤ B := by
-    have h0 := (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
-    simpa [Qudits] using h0
+  obtain ⟨hk1, hBk⟩ := one_le_clog_and_le_pow_clog hd (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
   set k := Nat.clog d B
-  have hk1 : 1 ≤ k := Nat.clog_pos (by omega) (by omega)
-  have hBk : B ≤ d ^ k := Nat.le_pow_clog (by omega) B
   refine ⟨B, p, C, ε, hk1, hBk, hC, hε, ?_⟩
   filter_upwards [hev, eventually_ge_atTop 2] with N ⟨T, hT, Φ, hΦ, herr⟩ hN2
   obtain ⟨Φ', hΦ', hm⟩ := hΦ.exists_portRing_of_code (k := k) hN2 hBk
@@ -593,12 +596,8 @@ theorem IsBoundedAsymptoticConversion.exists_portRing_unit_product_approx {d : �
               Real.sqrt (2 * ε N) := by
   obtain ⟨B, p, C, ε, hC, hε, hev⟩ := h
   obtain ⟨N₀, ⟨_, _, _, hΦ₀, _⟩, hN₀⟩ := (hev.and (eventually_ge_atTop 2)).exists
-  have hdB : d ≤ B := by
-    have h0 := (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
-    simpa [Qudits] using h0
+  obtain ⟨hk1, hBk⟩ := one_le_clog_and_le_pow_clog hd (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
   set k := Nat.clog d B
-  have hk1 : 1 ≤ k := Nat.clog_pos (by omega) (by omega)
-  have hBk : B ≤ d ^ k := Nat.le_pow_clog (by omega) B
   have hsqrt : Tendsto (fun N ↦ Real.sqrt (2 * ε N)) atTop (𝓝 0) := by
     simpa only [Real.sqrt_zero, Function.comp_def] using
       (Real.continuous_sqrt.tendsto 0).comp (by simpa using hε.const_mul 2)

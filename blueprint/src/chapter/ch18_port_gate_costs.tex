@@ -61,31 +61,41 @@ $2\lceil\log_d B\rceil T$.
     \leanok
     \uses{def:circuits_layer, def:sites_cut_matrix, def:bipartite_operator_schmidt_rank,
         thm:sites_cut_rank_local}
-    Let $L$ be a layer on a site set $S$, let $C\subseteq S$ be any cut, and let $S_{\mathrm{cross}}(L,C)$
-    be the set of sites in $C$ belonging to cells of $L$ that meet both $C$ and $S\setminus C$.
-    Every Kraus operator $K$ of $L$ satisfies:
+    Let $L$ be a layer on a site set $S$ with finite input bases $X_s$ and finite output bases
+    $Y_s$, let $C\subseteq S$ be any cut, and let $S_{\mathrm{cross}}(L,C)\subseteq C$ be the set
+    of sites in $C$ belonging to cells of $L$ that meet both $C$ and $S\setminus C$. Every Kraus
+    operator $K$ of $L$ satisfies:
     \begin{enumerate}
-        \item the operator-Schmidt rank of $K$ across $C$ is at most
-            $\prod_{s\in S_{\mathrm{cross}}(L,C)} |X_s|\,|Y_s|$, where $X_s$ and $Y_s$ are the
-            input and output bases at site $s$;
-        \item for every vector $\psi$, the cut rank of $K\psi$ across $C$ is at most
-            $\bigl(\prod_{s\in S_{\mathrm{cross}}(L,C)} |X_s|\,|Y_s|\bigr)$ times the cut rank
+        \item when $Y_s = X_s$ for every $s\in S$ (equal input and output bases), the
+            operator-Schmidt rank of $K$ across $C$ is at most
+            $\prod_{s\in S_{\mathrm{cross}}(L,C)} |X_s|^2$;
+        \item for arbitrary finite input and output bases $X_s, Y_s$ and every vector $\psi$, the
+            cut rank of $K\psi$ across $C$ is at most
+            $\bigl(\prod_{s\in S_{\mathrm{cross}}(L,C)} |Y_s|\,|X_s|\bigr)$ times the cut rank
             of $\psi$ across $C$.
     \end{enumerate}
-    In particular, every onsite or depth-$0$ layer whose cells never straddle $C$ preserves both
-    the cut rank (up to inequality) and the operator-Schmidt rank, regardless of the local
-    dimensions inside $C$ and $S\setminus C$~\cite{Piroli2021LOCC}.
+    In particular, if every cell straddling $C$ has positive cost and $L$ has depth $0$, then
+    $S_{\mathrm{cross}}(L,C)=\emptyset$, so the cut rank of $K\psi$ across $C$ is at most the cut
+    rank of $\psi$ across $C$ (and when $Y_s = X_s$ for every $s\in S$, $K$ has operator-Schmidt
+    rank at most $1$ across $C$), regardless of the local dimensions inside $C$ and
+    $S\setminus C$~\cite{Piroli2021LOCC}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:circuits_layer_factorization}
-    Each cell of $L$ contained entirely in $C$ or entirely in $S\setminus C$, together with every
-    free onsite family, acts as a product operator across the bipartition $(C, S\setminus C)$ and
-    therefore has operator-Schmidt rank $1$. Each crossing cell $b$ acts on $C\cap\mathrm{cell}(b)$
-    and $(S\setminus C)\cap\mathrm{cell}(b)$, so its operator-Schmidt rank is at most
-    $\prod_{s\in C\cap\mathrm{cell}(b)} |X_s|\,|Y_s|$. Since the cells of $L$ are pairwise
-    disjoint, multiplying over all cells yields the operator-Schmidt bound for $K$. Contracting an
-    operator of operator-Schmidt rank $r$ with a vector of cut rank $s$ gives cut rank at most
-    $rs$.
+    Partition the blocks of $L$ into those contained in $C$, those disjoint from $C$, and those
+    meeting both $C$ and $S\setminus C$. Every block contained in $C$ or disjoint from $C$ (in
+    particular every free onsite family) acts on a single side of the bipartition
+    $(C, S\setminus C)$. Summing over all input and output configurations on
+    $S_{\mathrm{cross}}(L,C)$ yields a rectangular Kronecker decomposition
+    $\sum_{t=1}^{r} A_t \otimes B_t$ of $K$ across $(C, S\setminus C)$ with
+    $r = \prod_{s\in S_{\mathrm{cross}}(L,C)} |Y_s|\,|X_s|$. When $Y_s = X_s$ for every
+    $s\in S$, this is an operator-Schmidt decomposition of length
+    $\prod_{s\in S_{\mathrm{cross}}(L,C)} |X_s|^2$, establishing~(1). For arbitrary $X_s, Y_s$ and
+    any vector $\psi$ with cut matrix $M$, the cut matrix of $K\psi$ is
+    $\sum_{t=1}^{r} A_t M B_t^{\mathsf T}$, whose rank is at most $r\,\operatorname{rank}(M)$,
+    establishing~(2). Finally, if every straddling cell has positive cost and $L$ has depth $0$,
+    then no cell of $L$ can straddle $C$, so $S_{\mathrm{cross}}(L,C)=\emptyset$ and the empty
+    product equals $1$.
 \end{proof}
 
 \begin{theorem}[Depth-$T$ cut Schmidt-rank light cones on port chains and rings]
@@ -96,31 +106,40 @@ $2\lceil\log_d B\rceil T$.
         QuantumCircuit.Circuit.operatorSchmidtRank_kraus_le_portRing}
     \leanok
     \uses{def:port_chain_and_cuts, lem:port_layer_light_cone, def:circuits_dim_bounded}
-    Let $N\in\N$, $W\ge1$, $d\ge1$, and let $c$ be a circuit whose local dimensions on the port
-    wires $\{(i,0)\colon i\in\Fin{N}\}$ are at most $d$ throughout, while the non-port wires
-    $(i,w)$ with $w\ne 0$ may carry arbitrary finite local dimensions at every step. For every
-    branch Kraus operator $K$ of $c$ and every vector $\psi$:
+    Let $N\in\N$, $W\ge1$, $d\ge1$, and let $c$ be a circuit of depth $T$ from wire bases $X_w$ to
+    wire bases $Z_w$ whose local dimensions on the port wires $\{(i,0)\colon i\in\Fin{N}\}$ lie in
+    $[1,d]$ throughout, while the non-port wires $(i,w)$ with $w\ne 0$ may carry arbitrary finite
+    local dimensions at every step. For every branch Kraus operator $K$ of $c$:
     \begin{enumerate}
-        \item On the port chain of depth $T$, across any prefix cut $C=\{i<m\}\times\Fin{W}$,
-            the operator-Schmidt rank of $K$ is at most $d^{2T}$ and the cut rank of $K\psi$ is at
-            most $d^{2T}$ times the cut rank of $\psi$.
-        \item On the port ring of depth $T$, across any interval cut
-            $C=\{a\le i<b\}\times\Fin{W}$, the operator-Schmidt rank of $K$ is at most
-            $d^{4T}$ and the cut rank of $K\psi$ is at most $d^{4T}$ times the cut rank of $\psi$.
+        \item when $Z_w = X_w$ for every wire $w\in\Fin{N}\times\Fin{W}$ (equal input and output
+            bases), the operator-Schmidt rank of $K$ is at most $d^{2T}$ across any prefix cut
+            $C=\{i<m\}\times\Fin{W}$ on the port chain, and at most $d^{4T}$ across any interval
+            cut $C=\{a\le i<b\}\times\Fin{W}$ on the port ring;
+        \item for arbitrary finite input and output wire bases $X_w, Z_w$ and every vector $\psi$,
+            the cut rank of $K\psi$ is at most $d^{2T}$ times the cut rank of $\psi$ across any
+            prefix cut $C=\{i<m\}\times\Fin{W}$ on the port chain, and at most $d^{4T}$ times the
+            cut rank of $\psi$ across any interval cut $C=\{a\le i<b\}\times\Fin{W}$ on the port
+            ring.
     \end{enumerate}
     Both bounds are completely independent of the local ancilla dimensions on the non-port
     wires~\cite{Piroli2021LOCC}.
 \end{theorem}
 \begin{proof}\leanok
-    By induction on the circuit layers. Every onsite cell of cost $0$ is contained entirely inside
-    a single site and hence never crosses a site cut $I\times\Fin{W}$. On the port chain, a prefix
-    cut $\{i<m\}\times\Fin{W}$ has at most one boundary port-pair bond $\{(m-1,0),(m,0)\}$,
-    contributing at most one crossing port wire inside the cut, of input and output dimensions at
-    most $d$; thus each layer of depth $1$ multiplies the cut rank and operator-Schmidt rank by at
-    most $d^2$, while depth-$0$ layers multiply by $1$. On the port ring, an interval cut
-    $\{a\le i<b\}\times\Fin{W}$ has at most two boundary port-pair bonds, so each layer of depth
-    $1$ contributes at most two crossing port wires inside the cut and multiplies the cut rank and
-    operator-Schmidt rank by at most $d^4$.
+    By induction on the layers of $c$, tracking a rectangular Kronecker decomposition
+    $\sum_{t=1}^{r} A_t \otimes B_t$ across the site cut $C$ (which composes multiplicatively
+    under matrix multiplication of successive layers, even when intermediate bases vary). Every
+    onsite cell of cost $0$ is contained entirely inside a single site and hence never crosses a
+    site cut $I\times\Fin{W}$. On the port chain, a prefix cut $\{i<m\}\times\Fin{W}$ has at most
+    one boundary port-pair bond $\{(m-1,0),(m,0)\}$, contributing at most one crossing port wire
+    inside the cut, of input and output dimensions at most $d$; thus each layer of depth $1$
+    multiplies the rectangular Kronecker rank by at most $d^2$, while depth-$0$ layers multiply by
+    $1$. On the port ring, an interval cut $\{a\le i<b\}\times\Fin{W}$ has at most two boundary
+    port-pair bonds, so each layer of depth $1$ contributes at most two crossing port wires inside
+    the cut and multiplies the rectangular Kronecker rank by at most $d^4$. Thus $K$ admits a
+    rectangular Kronecker decomposition of length at most $d^{2T}$ on the port chain and $d^{4T}$
+    on the port ring. When $Z_w = X_w$ for every wire $w$, this is an operator-Schmidt
+    decomposition of $K$, yielding~(1); for arbitrary $X_w, Z_w$, acting on any vector $\psi$
+    multiplies its cut rank by at most the decomposition length, yielding~(2).
 \end{proof}
 
 \section{Depth lower bounds, compiler tightness, and unbounded-dimension separation}
@@ -302,7 +321,7 @@ $2\lceil\log_d B\rceil T$.
 \begin{theorem}[Uniform-$B$ asymptotic compilation to the port ring]
     \label{thm:port_bounded_asymptotic_compile}
     \lean{QuantumCircuit.nonPortWires, QuantumCircuit.mem_nonPortWires,
-        QuantumCircuit.exists_mem_nonPortWires,
+        QuantumCircuit.exists_mem_nonPortWires, QuantumCircuit.one_le_clog_and_le_pow_clog,
         QuantumCircuit.IsBoundedAsymptoticConversion.exists_portRing,
         QuantumCircuit.IsBoundedAsymptoticConversion.exists_portRing_unit_product_approx}
     \leanok

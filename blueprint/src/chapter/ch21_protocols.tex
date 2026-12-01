@@ -1386,7 +1386,9 @@ holding a local memory of qudits.
 
 \begin{theorem}[Bounded protocols between codes on the wires]
     \label{thm:protocols_port_code}
-    \lean{QuantumCircuit.IsBoundedProtocol.exists_portRing_of_code}
+    \lean{QuantumCircuit.reindex_map_encodeCircuit,
+        QuantumCircuit.nonempty_register_embedding,
+        QuantumCircuit.IsBoundedProtocol.exists_portRing_of_code}
     \leanok
     \uses{thm:protocols_port_ring, lem:protocols_port_recode, def:protocols_port_code}
     Let $N\ge2$, $d\ge1$, $B\le d^k$, and let $\Phi$ be realised on the ring of $N$ sites by a
@@ -1394,7 +1396,9 @@ holding a local memory of qudits.
     output bases in the wires of the ring with ports and $2k+1$ wires per site, and let $D$ be
     a set of wires containing a wire of every site. Then some map $\Phi'$ with a unitary
     dilation of depth at most $2kT$, with environments in $D$ and bound $d$, satisfies
-    $\Phi'\circ\mathcal E_a=\mathcal E_b\circ\Phi$. With the port codes, the logical systems sit
+    $\Phi'\circ\mathcal E_a=\mathcal E_b\circ\Phi$, where $\mathcal E_a$ read on the wires acts
+    as conjugation $\rho\mapsto J_a\rho J_a^\dagger$ by the basis-inclusion isometry $J_a$ of the
+    composite site-to-wire embedding. With the port codes, the logical systems sit
     on the physical ports and the local memories start and end in $0$, as in the source
     (arXiv:2103.13367, Supplement, proof of Proposition~2, p.~8).
 \end{theorem}
@@ -1402,7 +1406,8 @@ holding a local memory of qudits.
     \uses{thm:protocols_dilation_comp, lem:protocols_dimension_bound}
     The bases of $\Phi$ have between $1$ and $B\le d^k$ elements
     (Lemma~\ref{lem:protocols_dimension_bound}), so they have codes $e$ and $f$ in the
-    registers. Change the code $a$ into the data code of $e$
+    registers $\{0,\dots,d-1\}^k$ (every finite set of cardinality at most $B\le d^k$ embeds
+    into $\{0,\dots,d-1\}^k$). Change the code $a$ into the data code of $e$
     (Lemma~\ref{lem:protocols_port_recode}), apply Theorem~\ref{thm:protocols_port_ring}, and
     change the data code of $f$ into $b$; the dilations compose
     (Theorem~\ref{thm:protocols_dilation_comp}) with depth $0+2kT+0$. The data code of $e$ is
