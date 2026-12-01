@@ -3519,6 +3519,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{lem:trace_memory_window_splitting}
     \lean{Matrix.channelTimeWindow_add,Matrix.channelTimeWindow_mapsTo,
         Matrix.channelPullbackWindow_add,Matrix.channelPullbackWindow_succ_terminal,
+        Matrix.channelTimeWindow_eq_of_shift,
         Matrix.tendsto_channelPastWindow_iff}
     \leanok
     \uses{def:trace_memory_time_windows,def:density_matrices}
@@ -3536,6 +3537,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     Induct on the length of the later window for the split. The terminal
     identities substitute the start times and use the defining recurrence.
+    Translating the step sequence translates the start of every window.
     State preservation is closed under composition. The integer initial
     times $t-n$ are cofinal toward $-\infty$; conversely $(t-s)_+$ tends
     to infinity as $s\to-\infty$ and inverts the change of index for $s\le t$.
@@ -4101,6 +4103,113 @@ Theorem~\ref{thm:trace_norm_abs}.
     almost-sure memory-loss consequence of
     \cite[Section~4.2]{Pathirana2026AsymptoticReplacement}, without a
     Lyapunov limit or a rate in elapsed time.
+\end{proof}
+
+\begin{lemma}[Frobenius continuity of the trace-memory coefficient]
+    \label{lem:trace_memory_frobenius_continuity}
+    \lean{Matrix.FrobeniusCLM,Matrix.traceNorm_apply_le_frobenius_opNorm,
+        Matrix.lipschitzWith_traceMemoryCoefficient,
+        Matrix.continuous_traceMemoryCoefficient,
+        Matrix.measurable_traceMemoryCoefficient}
+    \leanok
+    \uses{def:trace_memory_coefficient}
+    For complex-linear maps with output matrix dimension $b$,
+    \begin{align}
+        |\kappa(S)-\kappa(T)|
+        &\le \sqrt b\,\lVert S-T\rVert_{\mathrm{F}\to\mathrm{F}} .
+        \notag
+    \end{align}
+    Thus a Borel-measurable random map has a measurable coefficient.
+    Positivity and trace preservation are not needed.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:trace_norm_frobenius_comparison,
+        thm:trace_memory_coefficient_characterizations}
+    For any matrix $A$, the two norm comparisons give
+    \begin{align}
+        \lVert (S-T)(A)\rVert_{\tr}
+        &\le \sqrt b\,\lVert(S-T)(A)\rVert_{\mathrm F}\\
+        &\le \sqrt b\,\lVert S-T\rVert_{\mathrm{F}\to\mathrm{F}}\,
+            \lVert A\rVert_{\tr}.
+        \notag
+    \end{align}
+    Take $A=\rho-\sigma$ and apply the trace-norm triangle inequality to
+    $S(A)=T(A)+(S-T)(A)$. The uniform bound on state pairs gives the
+    one-sided estimate; interchange $S$ and $T$ for the other side.
+\end{proof}
+
+\begin{lemma}[Measurable window coefficients]
+    \label{lem:trace_memory_measurable_windows}
+    \lean{Matrix.measurable_channelTimeWindow,
+        Matrix.measurable_traceMemoryCoefficient_channelTimeWindow,
+        Matrix.measurable_traceMemoryCoefficient_channelPullbackWindow,
+        Matrix.measure_channelPullbackWindow_coefficient_mem_eq_forward}
+    \leanok
+    \uses{def:trace_memory_time_windows,def:trace_memory_coefficient}
+    If each time slice $\omega\mapsto T(\omega,t)$ is Borel measurable
+    in the Frobenius operator topology, so is each fixed finite window.
+    The forward and pullback coefficients are measurable real functions.
+    For a measure-preserving shift, the length-$L$ forward and pullback
+    coefficients at time zero have the same distribution.
+    This supplies the measurability used in
+    \cite[Section~4.1]{Pathirana2026AsymptoticReplacement}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:trace_memory_frobenius_continuity,lem:trace_memory_window_splitting}
+    The zero-length product is constant, and the step uses the continuous
+    multiplication of endomorphisms:
+    $W(s,n+1)=T(\omega,s+n)W(s,n)$.
+    The pullback window of length $n$ ends at a fixed terminal $t$
+    and starts at $t-n$, so the same argument applies.
+    Compose with the continuous coefficient. The shift identity gives
+    $U_0(L)(\theta^L\omega)=W(0,L)(\omega)$, where the dependence on the
+    path $\omega$ is shown explicitly. Taking the measure of the
+    preimage of a measurable set under $\theta^L$ preserves its measure.
+\end{proof}
+
+\begin{theorem}[Intrinsic criterion for ergodic trace-memory loss]
+    \label{thm:trace_memory_ergodic_intrinsic_criterion}
+    \lean{Matrix.exists_measurable_uniform_traceMemoryCoefficient_of_posMeasure_lt,
+        Matrix.exists_measurable_uniform_channelTimeWindow_of_posMeasure_lt,
+        Matrix.exists_posMeasure_half_channelTimeWindow_of_ae_tendsto,
+        Matrix.ae_tendsto_traceMemoryCoefficient_channelTimeWindow_iff_posMeasure_lt,
+        Matrix.ae_tendsto_traceMemoryCoefficient_channelPullbackWindow_of_posMeasure_lt,
+        Matrix.ae_tendsto_traceMemoryCoefficient_channelPullbackWindow_iff_posMeasure_lt}
+    \leanok
+    \uses{def:trace_memory_time_windows,def:trace_memory_coefficient}
+    For any measurable family of maps, a positive-measure strict
+    contraction event has a measurable positive-measure subset where
+    the contraction is bounded by a common $q<1$.
+    Now let $T(\omega,t)$ be a measurable state-preserving sequence on a
+    nonzero finite measure space with an ergodic shift
+    $T(\theta\omega,t)=T(\omega,t+1)$. The forward coefficients tend
+    to zero almost surely from every integer start if and only if
+    \begin{align}
+        \mu\{\omega:\kappa(W(0,L))<1\}&>0
+        \quad\text{for some }L\ge 1 .
+        \notag
+    \end{align}
+    When the shift is invertible, the same condition is equivalent to
+    pullback decay almost surely at every terminal. This criterion concerns almost-sure
+    convergence, not its rate.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:trace_memory_frobenius_continuity,lem:trace_memory_measurable_windows,
+        thm:trace_memory_ergodic_good_block}
+    Write the strict sublevel as the union of closed sublevels over
+    rational $q<1$. One of these measurable sublevels has positive
+    measure, so the ergodic good-block theorem applies with a uniform
+    $q$. Conversely, convergence to zero at start zero alone makes
+    \begin{align}
+        \bigcup_{L\ge 1}\{\omega:\kappa(W(0,L))\le 1/2\}
+        \notag
+    \end{align}
+    conull. Since the measure is nonzero and the union is countable,
+    one fixed positive length has positive measure at threshold $1/2$.
+    The forward converse uses no stationarity or ergodicity. For the
+    pullback converse, apply the same countable-union argument at terminal
+    zero and transfer the positive measure to the forward window using
+    equality in distribution.
 \end{proof}
 
 \section{State-level Markov--Dobrushin minorization}

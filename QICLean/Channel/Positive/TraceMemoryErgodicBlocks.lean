@@ -163,7 +163,9 @@ theorem tendsto_traceMemoryCoefficient_channelPullbackWindow_of_recurrent_good_b
     (fun _ ↦ traceMemoryCoefficient_nonneg _)
     (eventually_channelPullbackWindow_le_pow_of_recurrent_good_blocks T hT t hq hgood)
 
-private theorem channelTimeWindow_eq_of_shift {T U : ℤ → End} {a : ℤ}
+/-- Translating all step maps by an integer translates the start of
+every chronological window by the same amount. -/
+theorem channelTimeWindow_eq_of_shift {T U : ℤ → End} {a : ℤ}
     (h : ∀ t, U t = T (t + a)) (s : ℤ) (n : ℕ) :
     channelTimeWindow U s n = channelTimeWindow T (s + a) n := by
   induction n with
