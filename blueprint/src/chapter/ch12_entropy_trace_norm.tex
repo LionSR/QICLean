@@ -4044,14 +4044,18 @@ Theorem~\ref{thm:trace_norm_abs}.
     In both cases the corresponding coefficients tend to zero.
 \end{proposition}
 \begin{proof}\leanok
-    \uses{lem:trace_memory_deterministic_window_bounds}
+    \uses{lem:trace_memory_window_splitting,
+        lem:trace_memory_deterministic_window_bounds}
     The case $k=0$ uses $\kappa\le1$. In the forward direction choose
     the next good block to start after the previous witness window.
     The enlarged prefix therefore satisfies
-    $\kappa\le q\,q^k=q^{k+1}$. In the pullback direction choose a good
-    start at least $L$ steps earlier than the start of the previous
-    witness, so the entire new block is in the newly added prefix.
-    The same product estimate holds with the old window as the suffix.
+    $\kappa\le q\,q^k=q^{k+1}$. In the pullback direction, given a
+    witness length $N$ with $\kappa(U_t(N))\le q^k$, choose a good start
+    at $t-j$ with $j\ge N+L$ and set $m=j-N\ge L$, so $U_t(j)=U_t(N)\circ
+    W(t-j,m)$ with the good block $W(t-j,L)$ inside the prefix
+    $W(t-j,m)$. Splitting and submultiplicativity then yield
+    $\kappa(U_t(j))\le\kappa(U_t(N))\,\kappa(W(t-j,m))\le
+    \kappa(U_t(N))\,\kappa(W(t-j,L))\le q^k q=q^{k+1}$.
     Extending either witness cannot increase its coefficient.
     Since $q^k\to0$, this proves the respective limits.
 \end{proof}
@@ -4062,7 +4066,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.ae_tendsto_traceMemoryCoefficient_channelPullbackWindow_of_ergodic_good_block,
         Matrix.ae_existsUnique_channelPullbackReplacement_of_ergodic_good_block}
     \leanok
-    \uses{def:trace_memory_time_windows,def:trace_memory_pullback_replacement}
+    \uses{def:trace_memory_time_windows,def:trace_memory_coefficient,
+        def:trace_memory_pullback_replacement}
     In a finite-measure ergodic environment, let $T(\omega,t)$ be a
     state-preserving sequence with
     $T(\theta\omega,t)=T(\omega,t+1)$. Suppose a fixed length-$L$ block at
@@ -4077,8 +4082,10 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{lem:ergodic_arbitrarily_late_visits,prop:trace_memory_recurrent_good_blocks,
         thm:trace_memory_pullback_equivalence}
-    Each visit to the good event corresponds, by the shift identity,
-    to another good window for the original path. Arbitrarily late
+    By induction on $j$, the one-step shift hypothesis gives the
+    iterated shift identity $T(\theta^j\omega,t)=T(\omega,t+j)$, so
+    each visit $\theta^j\omega\in G$ yields a good window at start $j$
+    for the original path. Arbitrarily late
     visits therefore give the forward conclusion, simultaneously
     for all starts. The inverse shift is also ergodic and gives
     arbitrarily remote good windows in the past. The pullback
