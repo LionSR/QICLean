@@ -4970,6 +4970,86 @@ Theorem~\ref{thm:trace_norm_abs}.
     fixes every state.
 \end{proof}
 
+\subsection{Periodic flip and reset}
+
+\begin{proposition}[A unique fixed state without trace-memory decay]
+    \label{prop:trace_memory_dephased_flip}
+    \lean{Matrix.qubitDephasedFlip,Matrix.qubitDephasedFlip_isKrausCPTP,
+        Matrix.qubitDephasedFlip_apply,Matrix.qubitDephasedFlip_fixed_iff,
+        Matrix.traceMemoryCoefficient_qubitDephasedFlip_pow}
+    \leanok
+    \uses{prop:trace_memory_qubit_dephasing_two_step,def:trace_memory_coefficient}
+    Let $F(X)=\operatorname{diag}(X_{11},X_{00})$ on qubit matrices.
+    This is a CPTP channel. Its only trace-one fixed point is $I/2$,
+    but $\kappa(F^n)=1$ for every $n\ge0$, as in
+    \cite[Example~3]{Pathirana2026AsymptoticReplacement}.
+\end{proposition}
+\begin{proof}\leanok
+    \uses{prop:trace_memory_qubit_dephasing_one_step,
+        lem:coordinate_density_matrices,thm:trace_memory_coefficient_characterizations,
+        lem:trace_memory_deterministic_window_bounds}
+    The channel first dephases and then interchanges the basis labels.
+    The fixed-point equations set the off-diagonal entries to zero and
+    identify the two diagonal entries. The trace-one constraint then
+    sets each diagonal entry to $1/2$. For the two distinct coordinate
+    states, every power of $F$ either fixes both or exchanges them.
+    Their trace distance is unchanged in either case, giving a
+    coefficient of at least one, and state preservation gives the
+    reverse bound.
+\end{proof}
+
+\begin{proposition}[Exact two-step replacement with a moving center]
+    \label{prop:trace_memory_periodic_reset_flip}
+    \lean{Matrix.qubitResetFlip,Matrix.qubitResetFlip_isKrausCPTP,
+        Matrix.qubitResetFlipState,Matrix.qubitResetFlipState_mem_densityMatrices,
+        Matrix.qubitResetFlipState_stationary,Matrix.qubitResetFlip_two,
+        Matrix.exists_qubitResetFlip_phase,Matrix.channelTimeWindow_qubitResetFlip_eq_tracePrepare,
+        Matrix.channelPullbackWindow_qubitResetFlip_eq_tracePrepare,
+        Matrix.qubitResetFlipState_unique}
+    \leanok
+    \uses{prop:trace_memory_dephased_flip,def:trace_prepare_map,
+        def:trace_memory_time_windows}
+    Write $P_i=\ketbra{i}{i}$ for $i\in\{0,1\}$. Alternate the reset
+    $T_0=R_{P_0}$ with the dephased flip $T_1=F$. Both maps are CPTP.
+    The section $\rho_0=P_1$, $\rho_1=P_0$ is the unique density
+    section satisfying $T_b(\rho_b)=\rho_{1-b}$ for both phases.
+    For either starting phase and every length at least two, the
+    channel product is exactly $R_{\rho_b}$ at its terminal phase $b$.
+    In particular, every pullback window of length at least two equals
+    the replacement at its fixed terminal phase.
+\end{proposition}
+\begin{proof}\leanok
+    \uses{lem:coordinate_density_matrices,lem:trace_memory_window_splitting}
+    Even and odd integer times give alternating phases for either
+    initial value. The dephased flip preserves the trace and sends
+    $P_0$ to $P_1$. Consequently $T_1T_0=R_{P_1}$ and
+    $T_0T_1=R_{P_0}$ on all matrices. Applying these equations to any
+    stationary section forces its two values. An additional step
+    composes a replacement with the next channel and moves its
+    prepared state according to the stationary section.
+\end{proof}
+
+\begin{proposition}[Averaging the stationary section need not give a fixed point]
+    \label{prop:trace_memory_periodic_reset_flip_mean}
+    \lean{Matrix.qubitResetFlipMean,Matrix.qubitResetFlipState_mean,
+        Matrix.qubitResetFlipMean_not_fixed,Matrix.qubitResetFlipMean_fixed_iff,
+        Matrix.qubitResetFlipMean_fixed_mem_densityMatrices}
+    \leanok
+    \uses{prop:trace_memory_periodic_reset_flip}
+    With equal weight on the two phases, the mean of the stationary
+    section is $I/2$. This matrix is not fixed by the mean channel
+    $(T_0+T_1)/2$. The unique density fixed point of that channel is
+    $\operatorname{diag}(2/3,1/3)$.
+\end{proposition}
+\begin{proof}\leanok
+    The average of the two maps sends $X$ to
+    $\operatorname{diag}((\tr(X)+X_{11})/2,X_{00}/2)$. In particular,
+    $I/2$ is sent to $\operatorname{diag}(3/4,1/4)$. On a trace-one
+    fixed point the entries satisfy $x_{11}=x_{00}/2$ and
+    $x_{00}=(1+x_{11})/2$. Their only solution is $(2/3,1/3)$, and
+    those nonnegative diagonal entries sum to one.
+\end{proof}
+
 \subsection{Independent random choices of basis}
 
 \begin{definition}[Constant-basis and no-switch events]

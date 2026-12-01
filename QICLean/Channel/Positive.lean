@@ -37,6 +37,7 @@ import QICLean.Channel.Positive.TraceMemoryErgodicBlocks
 import QICLean.Channel.Positive.TraceMemoryIIDDephasing
 import QICLean.Channel.Positive.TraceMemoryIndependentBlocks
 import QICLean.Channel.Positive.TraceMemoryMeasurability
+import QICLean.Channel.Positive.TraceMemoryPeriodicReset
 import QICLean.Channel.Positive.TraceMemoryPullback
 import QICLean.Channel.Positive.TraceMemoryRates
 import QICLean.Channel.Positive.TraceMemoryReplacement
