@@ -2728,7 +2728,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:strict_dual_functional_compact_cone,lem:compact_positive_functional_base,
-        thm:brouwer_compact_convex}
+        thm:brouwer_compact_convex_normed_space}
     Choose $e$ strictly positive on the nonzero cone and consider
     \begin{align}
         S &= C\cap\{e=1\}\cap\{x:Tx-ax\in C\}.
@@ -2839,6 +2839,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{def:square_zero_quadrant_map}
     \lean{ProjectiveDiameterCounterexample.squareZeroMap}
     \leanok
+    \uses{def:expanding_quadrant_map}
     On $\mathbb R^2$ set $N(x,y)=(y,0)$ and take the nonnegative quadrant as cone.
 \end{definition}
 
