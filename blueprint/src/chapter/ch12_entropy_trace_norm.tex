@@ -3380,7 +3380,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:trace_memory_induced_norm}
     The nonnegative number $\lVert L\rVert_{1\to1}$ is the least uniform
     constant $q\ge0$ with $\lVert L(X)\rVert_{\tr}\le q\lVert X\rVert_{\tr}$
-    for all $X$. It satisfies the triangle inequality.
+    for all $X$. It satisfies the triangle inequality
+    $\lVert S+T\rVert_{1\to1}\le\lVert S\rVert_{1\to1}+\lVert T\rVert_{1\to1}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:trace_norm_triangle,thm:trace_norm_homogeneous,
@@ -3532,8 +3533,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         &\le 2\kappa(U_t(k)).
         \notag
     \end{align}
-    If $\kappa(U_t(n))\to0$, then all sequences $U_t(n)(\rho)$ converge
-    to the same density matrix $\eta_t$.
+    If $\kappa(U_t(n))\to0$, then $U_t(n)(\rho)\xrightarrow[n\to\infty]{}\eta_t$
+    for every density matrix $\rho$, with $\eta_t$ independent of $\rho$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:trace_memory_window_splitting,thm:trace_memory_coefficient_characterizations,
@@ -3612,9 +3613,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:trace_memory_pullback_replacement,def:trace_memory_coefficient}
     For a pullback replacement family, $\eta_{t+1}=T_t(\eta_t)$ and
-    $W(t,n)(\eta_t)=\eta_{t+n}$. The replacement maps centered at
-    $U_t(n)(\tau)$ converge to $R_{\eta_t}$ for every reference state
-    $\tau$. The quantitative estimates in both directions are
+    $W(t,n)(\eta_t)=\eta_{t+n}$, and
+    $\lVert R_{U_t(n)(\tau)}-R_{\eta_t}\rVert_{1\to1}\longrightarrow 0$
+    for every reference state $\tau$. The quantitative estimates in both directions are
     \begin{align}
         \lVert U_t(n)(\tau)-\eta_t\rVert_{\tr}&\le 2\kappa(U_t(n)),\\
         \lVert U_t(n)-R_{\eta_t}\rVert_{1\to1}&\le 4\kappa(U_t(n)),\\

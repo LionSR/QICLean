@@ -143,10 +143,9 @@ private theorem tendsto_traceNorm_sub_zero {u : ℕ → Mat} {A : Mat}
     (h : Tendsto u atTop (nhds A)) :
     Tendsto (fun n => traceNorm (u n - A)) atTop (nhds 0) := by
   have hn := tendsto_iff_norm_sub_tendsto_zero.1 h
-  have hc : Tendsto (fun _ : ℕ => Real.sqrt d) atTop (nhds (Real.sqrt d)) := tendsto_const_nhds
   apply squeeze_zero (fun _ => traceNorm_nonneg _) (fun n =>
     traceNorm_le_sqrt_dim_mul_frobenius_norm (u n - A))
-  simpa only [mul_zero] using hc.mul hn
+  simpa only [mul_zero] using hn.const_mul (Real.sqrt d)
 
 /-- At fixed terminal time, trace-memory loss produces a unique state
 limit that is independent of the reference state. -/
@@ -163,9 +162,8 @@ theorem exists_channelPullback_state_limit (T : ℤ → End)
       (Eventually.of_forall fun n => channelTimeWindow_mapsTo T hT _ n hτ)
   refine ⟨η, hηstate, fun σ hσ => ?_⟩
   have h2 : Tendsto (fun n => 2 * traceMemoryCoefficient (channelPullbackWindow T t n))
-      atTop (nhds 0) := by
-    have hc : Tendsto (fun _ : ℕ => (2 : ℝ)) atTop (nhds 2) := tendsto_const_nhds
-    simpa only [mul_zero] using hc.mul hdecay
+      atTop (nhds 0) :=
+    by simpa only [mul_zero] using hdecay.const_mul 2
   have hd : Tendsto (fun n => ‖channelPullbackWindow T t n σ -
       channelPullbackWindow T t n τ‖) atTop (nhds 0) :=
     squeeze_zero (fun _ => norm_nonneg _) (fun n =>
@@ -193,9 +191,8 @@ theorem tendsto_channelPullbackWindow_inducedTraceNorm_sub (T : ℤ → End) (t 
       (channelPullbackWindow T t n - tracePrepareMap (α := Fin d) η)) atTop (nhds 0) := by
   let W := channelPullbackWindow T t
   let R (X : Mat) : End := tracePrepareMap X
-  have h4 : Tendsto (fun n => 4 * traceMemoryCoefficient (W n)) atTop (nhds 0) := by
-    have hc : Tendsto (fun _ : ℕ => (4 : ℝ)) atTop (nhds 4) := tendsto_const_nhds
-    simpa only [mul_zero] using hc.mul hdecay
+  have h4 : Tendsto (fun n => 4 * traceMemoryCoefficient (W n)) atTop (nhds 0) :=
+    by simpa only [mul_zero] using hdecay.const_mul 4
   have hstate := tendsto_traceNorm_sub_zero hη
   refine squeeze_zero (g := fun n => 4 * traceMemoryCoefficient (W n) + traceNorm (W n τ - η))
     (fun _ => inducedTraceNorm_nonneg _) (fun n => ?_) ?_
@@ -327,7 +324,6 @@ theorem IsChannelPullbackReplacement.tendsto_forward_replacement
     Tendsto (fun n => inducedTraceNorm (channelTimeWindow T t n -
       tracePrepareMap (α := Fin d) (η (t + (n : ℤ))))) atTop (nhds 0) := by
   apply squeeze_zero (fun _ => inducedTraceNorm_nonneg _) (hη.forward_error_le t)
-  have hc : Tendsto (fun _ : ℕ => (4 : ℝ)) atTop (nhds 4) := tendsto_const_nhds
-  simpa only [mul_zero] using hc.mul hforward
+  simpa only [mul_zero] using hforward.const_mul 4
 
 end Matrix
