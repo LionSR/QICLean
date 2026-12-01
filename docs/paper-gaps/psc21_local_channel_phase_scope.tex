@@ -94,7 +94,22 @@ is realised in depth $2kT$ on the registers encoded in the data
 qudits.\footnote{Formal declaration:
     \leanid{QuantumCircuit.IsBoundedProtocol.exists_portRing} in
     \doclink{QICLean/Circuit/Compile/PortCode}.} The factor $2k$ is
-formalization-side. The inclusion between the two asymptotic conversion
+formalization-side. Likewise, the reverse unblocking step of the
+Supplement (lines~287--289) is proved: on the $q$-blocked ring of
+$M\ge 2$ blocks, every one- or two-block gate compiles back to the
+original ring of $Mq$ sites in depth at most $2q-1<2q^2$ and gate count
+at most $4q-3<2q^2$, every $B$-bounded depth-$T$ blocked protocol
+compiles to a $B$-bounded protocol on the original ring of depth at most
+$\max(2(q-1),\,qT+q-1)$ (at most $(2q-1)T<2q^2 T$ for $T\ge 1$), and
+when $B\le d^k$ it lifts to a unitary dilation on the original physical
+port ring of $Mq$ sites with intersite depth at most
+$2k\max(2(q-1),\,qT+q-1)$.\footnote{Formal declarations:
+    \leanid{QuantumCircuit.exists_unblock_ring_twoBlock_gate},
+    \leanid{QuantumCircuit.exists_unblock_ring_oneBlock_gate},
+    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_ring}, and
+    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_portRing_of_code} in
+    \doclink{QICLean/Circuit/Compile/BlockedGateCompile}.} The inclusion
+between the two asymptotic conversion
 relations is not proved here: it also needs the bound on the bases along the
 protocols of the enlarged-site model.
 
