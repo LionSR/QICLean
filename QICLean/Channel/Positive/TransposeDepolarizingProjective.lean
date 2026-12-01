@@ -17,6 +17,13 @@ diameter is infinite. The symmetric output order bounds give the upper
 bound, and two distinct coordinate states give sharp opposite diagonal
 ratios. For the antisymmetric endpoint, one of these diagonal ratios
 vanishes, preventing a finite diameter even over positive-definite inputs.
+
+The square of the antisymmetric endpoint has an ordinary affine
+(isotropic-depolarizing) action on density matrices. For `d ≥ 3` this gives
+finite interior Hilbert projective diameter `2 log((d - 1) / (d - 2))` and
+Birkhoff contraction coefficient `1 / (2d - 3)`, whereas at `d = 2` the
+square acts as the identity on density matrices and its diameter remains
+infinite.
 -/
 
 open scoped ComplexOrder ENNReal MatrixOrder
