@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Channel.PSDConeAutomorphism.PositivePencilBoundary
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.LowEnergy.Basis.Construction
 
 /-!
 # Rank reduction under real-linear measurement constraints
@@ -25,13 +26,18 @@ namespace Matrix
 theorem finrank_selfAdjoint_matrix (n : Type*) [Fintype n] :
     Module.finrank ℝ (selfAdjoint (Matrix n n ℂ)) = Fintype.card n ^ 2 := by
   classical
-  have h := (imaginaryPart (A := Matrix n n ℂ)).finrank_range_add_finrank_ker
-  rw [LinearMap.range_eq_top.mpr imaginaryPart_surjective, finrank_top, ker_imaginaryPart] at h
-  change Module.finrank ℝ (selfAdjoint (Matrix n n ℂ)) +
-    Module.finrank ℝ (selfAdjoint (Matrix n n ℂ)) = _ at h
-  rw [finrank_real_of_complex, Module.finrank_matrix] at h
-  simp at h
-  nlinarith only [h]
+  let φ := toEuclideanCLM (n := n) (𝕜 := ℂ)
+  let e : selfAdjoint (Matrix n n ℂ) ≃ₗ[ℝ]
+      selfAdjoint (EuclideanSpace ℂ n →L[ℂ] EuclideanSpace ℂ n) :=
+    { toFun := fun A ↦ ⟨φ A.1, (φ.map_star' A.1).symm.trans (congrArg φ A.2)⟩
+      invFun := fun T ↦ ⟨φ.symm T.1, (φ.symm.map_star' T.1).symm.trans (congrArg φ.symm T.2)⟩
+      left_inv := fun A ↦ Subtype.ext (φ.symm_apply_apply A.1)
+      right_inv := fun T ↦ Subtype.ext (φ.apply_symm_apply T.1)
+      map_add' := fun A B ↦ Subtype.ext (map_add φ A.1 B.1)
+      map_smul' := fun c A ↦ Subtype.ext (by
+        change φ ((c : ℂ) • A.1) = (c : ℂ) • φ A.1
+        exact map_smul φ (c : ℂ) A.1) }
+  rw [e.finrank_eq, LowEnergyBasis.finrank_selfAdjoint_continuousLinearMap, finrank_euclideanSpace]
 
 section MeasurementConstraints
 
