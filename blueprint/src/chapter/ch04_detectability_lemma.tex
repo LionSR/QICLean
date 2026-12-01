@@ -318,12 +318,12 @@ directly to this setting, with commutation factor $(d+1)^2$.
     Since $K$ and $G$ are self-adjoint with $K^2=A$ and $G^2=1-A$,
     $\operatorname{Re}\langle x,Ax\rangle=\langle Kx,Kx\rangle=\|Kx\|^2$,
     and the same identity for $1-A$ gives $\|Gx\|^2=\|x\|^2-\|Kx\|^2$, hence
-    $\|Kx\|\le\|x\|$ and $\|Gx\|\le\|x\|$. Setting $H=G^{1/2}$ gives
-    $HGH=G^2$ and $\|Hx\|^2=\operatorname{Re}\langle x,Gx\rangle$; applying
-    Cauchy--Schwarz and $\|Gy\|\le\|y\|$ at $y=Hx$ yields
+    $\|Kx\|\le\|x\|$ and $\|Gx\|\le\|x\|$. Setting $R=G^{1/2}$ gives
+    $RGR=G^2$ and $\|Rx\|^2=\operatorname{Re}\langle x,Gx\rangle$; applying
+    Cauchy--Schwarz and $\|Gy\|\le\|y\|$ at $y=Rx$ yields
     \begin{align}
-        \|Gx\|^2=\operatorname{Re}\langle Hx,GHx\rangle
-        \le\|Hx\|^2=\operatorname{Re}\langle x,Gx\rangle. \notag
+        \|Gx\|^2=\operatorname{Re}\langle Rx,GRx\rangle
+        \le\|Rx\|^2=\operatorname{Re}\langle x,Gx\rangle. \notag
     \end{align}
     Expanding $\|(1-G)x\|^2=\|x\|^2-2\operatorname{Re}\langle x,Gx\rangle+\|Gx\|^2$
     then gives $\|(1-G)x\|^2\le\|x\|^2-\|Gx\|^2=\|Kx\|^2$, proving
@@ -473,8 +473,14 @@ directly to this setting, with commutation factor $(d+1)^2$.
     For $g\ge 0$, dividing by $(d+1)^2$ and taking square roots yields the
     one-step contraction $\|Dv\|\le\theta\|v\|$ on any $D$-invariant
     subspace satisfying this squared-norm estimate, and induction on $t$
-    gives $\|D^tv\|\le\theta^t\|v\|$. In part~(2), the operator inequality
-    implies the quadratic-form gap on $\ker P$, and for every $x\in E$ the
+    gives $\|D^tv\|\le\theta^t\|v\|$. In part~(2), for every $v\in\ker P$ we
+    have $(1-P)v=v$, so $g(1-P)\le H$ yields
+    \begin{align}
+        g\|v\|^2
+        =\operatorname{Re}\langle v,g(1-P)v\rangle
+        \le\operatorname{Re}\langle v,Hv\rangle. \notag
+    \end{align}
+    For every $x\in E$ the
     vector $w=(1-P)x$ lies in $\ker P$ with $\|w\|\le\|x\|$ by
     Theorem~\ref{thm:star_projection_identities}, yielding
     $\|D^t(1-P)x\|\le\theta^t\|x\|$. Part~(3) follows in the same way using

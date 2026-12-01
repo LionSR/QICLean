@@ -85,17 +85,14 @@ section PositiveContraction
 
 variable {A : E →L[ℂ] E}
 
-private lemma inner_cfcSqrt_left (a : E →L[ℂ] E) (x y : E) :
-    ⟪CFC.sqrt a x, y⟫_ℂ = ⟪x, CFC.sqrt a y⟫_ℂ := by
-  have hsa : IsSelfAdjoint (CFC.sqrt a) := (CFC.sqrt_nonneg a).isSelfAdjoint
-  rw [← adjoint_inner_right, ← star_eq_adjoint, hsa.star_eq]
-
 /-- For a positive operator `A ≥ 0`, `Re ⟨x, A x⟩ = ‖A^{1/2} x‖²`. -/
 theorem re_inner_apply_eq_norm_sq_cfcSqrt (hA : 0 ≤ A) (x : E) :
     RCLike.re ⟪x, A x⟫_ℂ = ‖CFC.sqrt A x‖ ^ 2 := by
   have hsq : A x = CFC.sqrt A (CFC.sqrt A x) :=
     congrArg (fun T : E →L[ℂ] E ↦ T x) (CFC.sqrt_mul_sqrt_self A hA).symm
-  rw [hsq, ← inner_cfcSqrt_left, inner_self_eq_norm_sq]
+  have hsym : ⟪CFC.sqrt A x, CFC.sqrt A x⟫_ℂ = ⟪x, CFC.sqrt A (CFC.sqrt A x)⟫_ℂ :=
+    (CFC.sqrt_nonneg A).isSelfAdjoint.isSymmetric x (CFC.sqrt A x)
+  rw [hsq, ← hsym, inner_self_eq_norm_sq]
 
 /-- For a positive contraction `0 ≤ A ≤ 1`, the square roots `G = (1 - A)^{1/2}` and `K = A^{1/2}`
 satisfy the Pythagorean identity `‖G x‖² = ‖x‖² - ‖K x‖²`. -/
@@ -133,8 +130,11 @@ theorem norm_sub_cfcSqrt_one_sub_apply_le (h0 : 0 ≤ A) (h1 : A ≤ 1) (x : E) 
     have hmul : CFC.sqrt G * G * H = G * G := by
       change H * G * H = G * G; rw [← hHH]; simp [mul_assoc]
     have hstep : ⟪H x, G (H x)⟫_ℂ = ⟪G x, G x⟫_ℂ := by
-      rw [inner_cfcSqrt_left, ← mul_apply_eq_comp, ← mul_apply_eq_comp, hmul, mul_apply_eq_comp,
-        ← inner_cfcSqrt_left]
+      have h1 : ⟪H x, G (H x)⟫_ℂ = ⟪x, H (G (H x))⟫_ℂ :=
+        (CFC.sqrt_nonneg G).isSelfAdjoint.isSymmetric x (G (H x))
+      have h2 : ⟪G x, G x⟫_ℂ = ⟪x, G (G x)⟫_ℂ :=
+        (CFC.sqrt_nonneg (1 - A)).isSelfAdjoint.isSymmetric x (G x)
+      rw [h1, h2, ← mul_apply_eq_comp, ← mul_apply_eq_comp, hmul, mul_apply_eq_comp]
     rw [hstep, inner_self_eq_norm_sq]
   have hdiff : ‖G x‖ ^ 2 ≤ RCLike.re ⟪x, G x⟫_ℂ := by rw [← hHGH, ← hH_norm]; exact hre_le (H x)
   have hexp : ‖(1 - G) x‖ ^ 2 = ‖x‖ ^ 2 - 2 * RCLike.re ⟪x, G x⟫_ℂ + ‖G x‖ ^ 2 := by
@@ -342,7 +342,10 @@ theorem inner_sqrtComplementProd_of_forall_apply_eq_zero {m : ℕ} {Ω : E}
   induction m with
   | zero => rfl
   | succ m ih =>
-    rw [sqrtComplementProd_succ_apply, ← inner_cfcSqrt_left,
+    have hsym : ⟪CFC.sqrt (1 - k m) Ω, sqrtComplementProd k m v⟫_ℂ =
+        ⟪Ω, CFC.sqrt (1 - k m) (sqrtComplementProd k m v)⟫_ℂ :=
+      (CFC.sqrt_nonneg (1 - k m)).isSelfAdjoint.isSymmetric Ω (sqrtComplementProd k m v)
+    rw [sqrtComplementProd_succ_apply, ← hsym,
       cfcSqrt_one_sub_apply_eq_self_of_apply_eq_zero
         (hk0 m m.lt_succ_self) (hk1 m m.lt_succ_self) (hΩ m m.lt_succ_self),
       ih (fun i hi ↦ hk0 i (Nat.lt_succ_of_lt hi))
