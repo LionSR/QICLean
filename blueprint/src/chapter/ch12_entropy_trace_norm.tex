@@ -995,12 +995,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     Let $T$ be a trace-preserving and Hermiticity-preserving
     complex-linear endomorphism of a finite matrix algebra. Suppose
     $\lVert TH\rVert_1\le q\lVert H\rVert_1$ for every traceless
-    Hermitian $H$, where $q\ge0$. Then for $n\ge0$,
+    Hermitian $H$, where $q\ge0$. Then for every $n\ge0$, every
+    traceless Hermitian $H$, and every traceless complex matrix $X$,
     \begin{align}
-        \lVert T^n H\rVert_1 &\le q^n\lVert H\rVert_1
-             &&\text{for traceless Hermitian }H,\\
-        \lVert T^n X\rVert_1 &\le 2q^n\lVert X\rVert_1
-             &&\text{for every traceless complex matrix }X.
+        \lVert T^n H\rVert_1 & \le q^n\lVert H\rVert_1,  \\
+        \lVert T^n X\rVert_1 & \le 2q^n\lVert X\rVert_1.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
@@ -1008,9 +1007,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     Hermiticity and trace are preserved, so the first inequality follows
     by induction. For the second, write
     \begin{align}
-        X&=H+iK,&
-        H&=\tfrac12(X+X^\dagger),&
-        K&=\tfrac12(-iX+(-iX)^\dagger).
+        X & =H+iK,                        &
+        H & =\tfrac12(X+X^\dagger),       &
+        K & =\tfrac12(-iX+(-iX)^\dagger).
     \end{align}
     Both Hermitian parts are traceless and have norm at most
     $\lVert X\rVert_1$. Linearity and the triangle inequality give
@@ -1033,8 +1032,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         def:wolf_subperipheral_modulus}
     If $|z|>q$, then $0\le q/|z|<1$, and the power estimate gives
     \begin{align}
-        \lVert X\rVert_1&\le 2(q/|z|)^n\lVert X\rVert_1
-          \longrightarrow 0.
+        \lVert X\rVert_1 & \le 2(q/|z|)^n\lVert X\rVert_1
+        \longrightarrow 0.
     \end{align}
     This contradicts $X\ne0$. At an eigenvalue $z\ne1$,
     trace preservation gives $(z-1)\tr X=0$, hence $\tr X=0$.
@@ -2537,8 +2536,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     at least $a$. Their distance is therefore
     \begin{align}
         \overline D_{C'}(T\rho,T\sigma)
-        &= -\log\bigl(\inf(T\rho/T\sigma)\inf(T\sigma/T\rho)\bigr)\\
-        &\le -\log(a^2).
+         & = -\log\bigl(\inf(T\rho/T\sigma)\inf(T\sigma/T\rho)\bigr) \\
+         & \le -\log(a^2).
     \end{align}
     Normalize the positive-definite inputs by their traces. Positive
     rescaling does not change the distance, so the same bound applies
@@ -2565,8 +2564,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     nonzero by trace preservation. The support criterion from
     \cite[Proposition~8.4]{Wolf2012Quantum} gives
     \begin{align}
-        \inf(T\rho/T\sigma)>0 &\Longleftrightarrow \ker(T\rho)\subseteq\ker(T\sigma),\\
-        \inf(T\sigma/T\rho)>0 &\Longleftrightarrow \ker(T\sigma)\subseteq\ker(T\rho).
+        \inf(T\rho/T\sigma)>0 & \Longleftrightarrow \ker(T\rho)\subseteq\ker(T\sigma), \\
+        \inf(T\sigma/T\rho)>0 & \Longleftrightarrow \ker(T\sigma)\subseteq\ker(T\rho).
     \end{align}
     Both lower scales are positive because the distance is finite,
     so the two kernels coincide.
@@ -2618,8 +2617,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     $q=k(\Delta(T))$. For each traceless Hermitian $H$ and for
     density matrices $A,B$,
     \begin{align}
-        \lVert TH\rVert_1&\le q\lVert H\rVert_1,&
-        \lVert TA-TB\rVert_1&\le q\lVert A-B\rVert_1.
+        \lVert TH\rVert_1    & \le q\lVert H\rVert_1,   &
+        \lVert TA-TB\rVert_1 & \le q\lVert A-B\rVert_1.
     \end{align}
     Here $k(\Delta)=\tanh(\Delta/4)$ at finite diameter and
     $k(+\infty)=1$. The density-pair form is
@@ -2631,7 +2630,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     $H=t(P-Q)$ for density matrices $P,Q$ of orthogonal supports
     and $t=\lVert H\rVert_1/2>0$. Thus
     \begin{align}
-        \lVert TH\rVert_1&=2t\,\delta(TP,TQ)\le q\lVert H\rVert_1.
+        \lVert TH\rVert_1 & =2t\,\delta(TP,TQ)\le q\lVert H\rVert_1.
     \end{align}
     Apply this to $H=A-B$.
 \end{proof}
@@ -2702,9 +2701,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     For density matrices $A,B$, and for any complex matrix $X$ when
     $\sigma$ is a trace-one fixed point,
     \begin{align}
-        \lVert T^nA-T^nB\rVert_1&\le q^n\lVert A-B\rVert_1,\\
+        \lVert T^nA-T^nB\rVert_1 & \le q^n\lVert A-B\rVert_1,             \\
         \lVert T^n X-\tr(X)\sigma\rVert_1
-        &\le 2q^n\lVert X-\tr(X)\sigma\rVert_1.
+                                 & \le 2q^n\lVert X-\tr(X)\sigma\rVert_1.
     \end{align}
     The second norm tends to zero at finite projective diameter.
 \end{theorem}
@@ -2961,12 +2960,12 @@ Theorem~\ref{thm:trace_norm_abs}.
         thm:brouwer_compact_convex_normed_space}
     Choose $e$ strictly positive on the nonzero cone and consider
     \begin{align}
-        S &= C\cap\{e=1\}\cap\{x:Tx-ax\in C\}.
+        S & = C\cap\{e=1\}\cap\{x:Tx-ax\in C\}.
     \end{align}
     This is compact, convex, and contains $y/e(y)$. If $x\in S$
     then $Tx\ne0$, since otherwise both $ax$ and $-ax$ would be in
-    $C$ with $ax\ne0$. Moreover,
-    $T^2 x-aTx=T(Tx-ax)\in C$, so $x\mapsto Tx/e(Tx)$ is a continuous
+    $C$ with $ax\ne0$. Since
+    $T^2 x-aTx=T(Tx-ax)\in C$, the map $x\mapsto Tx/e(Tx)$ is a continuous
     self-map of $S$. Apply Brouwer in the normed space
     to obtain a fixed point, with $q=e(Tx)>0$.
 \end{proof}
@@ -3027,8 +3026,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         thm:extended_projective_distance_geometry,thm:birkhoff_contraction_finite_distance_boundary}
     For eigenvectors $x,y$ with positive eigenvalues, scale invariance gives
     \begin{align}
-        \overline D_C(x,y)=\overline D_C(Tx,Ty)&\le\Delta(T)<+\infty,\\
-        \overline D_C(x,y)=\overline D_C(Tx,Ty)&\le k(\Delta(T))\overline D_C(x,y).
+        \overline D_C(x,y)=\overline D_C(Tx,Ty) & \le\Delta(T)<+\infty,               \\
+        \overline D_C(x,y)=\overline D_C(Tx,Ty) & \le k(\Delta(T))\overline D_C(x,y).
     \end{align}
     Since $k(\Delta(T))<1$, the distance is zero, so the vectors are
     positively proportional. The ray can lie on the boundary.
@@ -3293,9 +3292,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     For a positive linear map $T$ between closed salient cones,
     $k(\Delta(T))$ is the least $q\in[0,+\infty]$ such that
     \begin{align}
-        \overline D_K(Tx,Ty)\le q\,\overline D_C(x,y)
-        \qquad\text{for all }x,y\in\operatorname{int}C.
+        \overline D_K(Tx,Ty) & \le q\,\overline D_C(x,y)
     \end{align}
+    for all $x,y\in\operatorname{int}C$.
     In particular, infinite interior diameter forces the least factor to be
     one. This is the interior-distance sharpness form of
     \cite[Theorem~4, Equation~(12)]{ReebKastoryanoWolf2011Hilbert}.
@@ -3304,11 +3303,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{thm:birkhoff_extended_interior_diameter,thm:birkhoff_pairwise_factor_lower_bound,
         thm:birkhoff_pairwise_bounds_diameter_factor,thm:zero_projective_diameter}
     The Birkhoff estimate supplies this factor as a valid one.
-    If $T=0$, the diameter and its factor are zero. Otherwise the mixture
-    argument and the diameter cutoff give every valid factor $q$ the bound
+    If $T=0$, the diameter and its factor are zero. Otherwise, for every
+    valid factor $q$, the mixture argument and the diameter cutoff give
     \begin{align}
-        k(\overline D_K(Tu,Tv))\le q
-        \quad\text{for all }u,v\in\operatorname{int}C
+        \bigl(\forall u,v\in\operatorname{int}C,\;
+        k(\overline D_K(Tu,Tv))\le q\bigr)
         \quad\Longrightarrow\quad k(\Delta(T))\le q.
     \end{align}
 \end{proof}
@@ -3321,7 +3320,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     For a positive linear map $T$ between closed salient cones,
     \begin{align}
         \sup_{\substack{x,y\in\operatorname{int}C\\\overline D_C(x,y)>0}}
-            \frac{\overline D_K(Tx,Ty)}{\overline D_C(x,y)}
+        \frac{\overline D_K(Tx,Ty)}{\overline D_C(x,y)}
         =k(\Delta(T)),
     \end{align}
     with supremum zero for an empty family.
@@ -3334,8 +3333,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     distance is finite. Write $d=\overline D_C(x,y)>0$ and
     $d'=\overline D_K(Tx,Ty)$; writing $L$ for the supremum, we have
     \begin{align}
-        d'\le k(\Delta(T))d &\quad\Longrightarrow\quad d'/d\le k(\Delta(T)),\\
-        d'/d\le L          &\quad\Longrightarrow\quad d'\le Ld.
+        d'\le k(\Delta(T))d & \quad\Longrightarrow\quad d'/d\le k(\Delta(T)), \\
+        d'/d\le L           & \quad\Longrightarrow\quad d'\le Ld.
     \end{align}
     The first implication gives $L\le k(\Delta(T))$. At zero input
     distance, the Birkhoff bound gives $d'=0$; together with the second
@@ -3395,7 +3394,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     If $m\le M$ and $a-mc,Mc-a\in C$, then there are $\ell\le r$
     with $Ta-\ell Tc,rTc-Ta\in K$ and
     \begin{align}
-        r-\ell &\le k(\Delta(T))(M-m).
+        r-\ell & \le k(\Delta(T))(M-m).
     \end{align}
     Neither the reference vector nor its image needs to be interior.
 \end{theorem}
@@ -3432,7 +3431,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     If $m\le M$ and $a-mc,Mc-a\in C$, then there are $\ell\le r$
     with $Ta-\ell c,rc-Ta\in C$ and
     \begin{align}
-        r-\ell &\le k(\Delta(T))(M-m).
+        r-\ell & \le k(\Delta(T))(M-m).
     \end{align}
     The reference vector need not be interior.
 \end{theorem}
@@ -3571,7 +3570,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     $Tw$ around $Tc$. Optimality of the endpoints gives
     \begin{align}
         \omega_{Tc}(Tw)=p_{Tc}(Tw)-q_{Tc}(Tw)
-        &\le r-\ell
+         & \le r-\ell
         \le k(\Delta(T))(M-m)
         = k(\Delta(T))\,\omega_c(w).
     \end{align}
@@ -3644,8 +3643,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     Write $L$ for the ratio supremum. The inequalities in both
     directions are
     \begin{align}
-        d'\le k(\Delta(T))d &\quad\Longrightarrow\quad d'/d\le k(\Delta(T)),\\
-        d'/d\le L          &\quad\Longrightarrow\quad d'\le Ld.
+        d'\le k(\Delta(T))d & \quad\Longrightarrow\quad d'/d\le k(\Delta(T)), \\
+        d'/d\le L           & \quad\Longrightarrow\quad d'\le Ld.
     \end{align}
     When $d=0$ the upper bound gives $d'=0$, so $L$ bounds the
     oscillation for all $w$. Leastness gives $k(\Delta(T))\le L$.
