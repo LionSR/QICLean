@@ -288,8 +288,15 @@ depend on the common values there.
     \]
 \end{corollary}
 \begin{proof}\leanok
-    The sum of the largest $D$ marginal eigenvalues is at least $p$ by
-    Schmidt truncation. Choose $w=32\sqrt{(1+\vartheta)\mathcal B}
+    \uses{thm:homogeneous_schmidt_overlap_bound}
+    In the overlap case, write the ground vector $\Psi$ and the unit
+    witness $\Phi$ in the tensor factors of the cut. Since
+    $\SR(\Phi)\le D$, Theorem~\ref{thm:homogeneous_schmidt_overlap_bound}
+    gives
+    \[
+        p\le |\langle\Psi,\Phi\rangle|^2\le\|\rho\|_{(D)}.
+    \]
+    In either case choose $w=32\sqrt{(1+\vartheta)\mathcal B}
     (\mathrm e/2+\log(4/p))$. Theorem~\ref{thm:marginal_tails_supports}
     bounds $T(S(\rho),w)$ by $p/2$. Lemma~\ref{lem:surprisal_rank_mass}
     now gives $p/2\le D\exp(w-S(\rho))$. Taking logarithms proves the bound.
@@ -306,10 +313,24 @@ depend on the common values there.
     $D$ and $p=1-\delta$.
 \end{corollary}
 \begin{proof}\leanok
-    The support of the comparison state has dimension at most $D$. Its
-    support projection has expectation one in that state and at least
-    $1-\delta$ in the ground marginal. The largest $D$ eigenvalues
-    therefore carry at least this mass.
+    \uses{thm:schmidt_rank_basic_bounds, thm:homogeneous_schmidt_overlap_bound,
+        thm:spectral_tail_stability}
+    Let $\chi$ be the unit purification of the comparison state $\sigma$.
+    Theorem~\ref{thm:schmidt_rank_basic_bounds} gives $\SR(\chi)\le D$.
+    Applying Theorem~\ref{thm:homogeneous_schmidt_overlap_bound} to $\chi$
+    against itself yields
+    \[
+        1=|\langle\chi,\chi\rangle|^2\le\|\sigma\|_{(D)}\le\tr\sigma=1.
+    \]
+    Both states have trace one, so Theorem~\ref{thm:spectral_tail_stability}
+    gives
+    \[
+        1-\|\rho\|_{(D)}
+        \le 1-\|\sigma\|_{(D)}+\tfrac12\|\rho-\sigma\|_1
+        \le\delta.
+    \]
+    Thus $\|\rho\|_{(D)}\ge1-\delta$, as required by
+    Corollary~\ref{cor:regional_entropy_cut_rank_overlap}.
 \end{proof}
 
 \begin{lemma}[Typical sets]
