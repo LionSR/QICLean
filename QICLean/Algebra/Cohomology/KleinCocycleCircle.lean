@@ -305,17 +305,15 @@ private theorem circleToUnits_circleCyclicInvariant {G : Type} [Group G]
 
 /-! ### Classification of `H³(ℤ₂ × ℤ₂, U(1))` -/
 
-local notation "ka" => (Multiplicative.ofAdd (1, 0) : Multiplicative (ZMod 2 × ZMod 2))
-local notation "kb" => (Multiplicative.ofAdd (0, 1) : Multiplicative (ZMod 2 × ZMod 2))
-local notation "kc" => (Multiplicative.ofAdd (1, 1) : Multiplicative (ZMod 2 × ZMod 2))
-
 private abbrev K4 := Multiplicative (ZMod 2 × ZMod 2)
+
+local notation "ka" => (Multiplicative.ofAdd (1, 0) : K4)
+local notation "kb" => (Multiplicative.ofAdd (0, 1) : K4)
+local notation "kc" => (Multiplicative.ofAdd (1, 1) : K4)
 
 /-- The eight `{±1}`-valued Klein four-group three-cocycle representatives in `U(1)`
 (arXiv:2203.12563, Section 6, `Papers/2203.12563/REsubmission.tex`, lines 1845–1848). -/
-def kleinCircleCocycleFamily (p q r : ZMod 2) :
-    Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) ×
-      Multiplicative (ZMod 2 × ZMod 2) → Circle :=
+def kleinCircleCocycleFamily (p q r : ZMod 2) : K4 × K4 × K4 → Circle :=
   fun ⟨a, b, c⟩ ↦
     (-1 : Circle) ^ (p * (Multiplicative.toAdd a).1 * (Multiplicative.toAdd b).1 *
         (Multiplicative.toAdd c).1 +
@@ -446,9 +444,9 @@ theorem H3_circle_eq_iff_klein_diagonal_eq
 /-- The homomorphism sending three binary parameters to their class in `H³(ℤ₂ × ℤ₂, U(1))`
 (arXiv:2203.12563, lines 1845–1848). -/
 def kleinCircleAnomalyClass : (ZMod 2 × ZMod 2 × ZMod 2) →+
-    H3 (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) Circle) :=
+    H3 (Rep.ofMulDistribMulAction K4 Circle) :=
   AddMonoidHom.mk' (fun p ↦
-    H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) Circle)
+    H3π (Rep.ofMulDistribMulAction K4 Circle)
       (cocyclesOfIsMulCocycle₃ (kleinCircleCocycleFamily_isMulCocycle₃ p.1 p.2.1 p.2.2))) (by
     intro p q
     rw [← map_add]
@@ -484,8 +482,7 @@ theorem kleinCircleAnomalyClass_bijective : Function.Bijective kleinCircleAnomal
 /-- The isomorphism `H³(ℤ₂ × ℤ₂, U(1)) ≃+ ℤ₂³` of Garre-Rubio, Lootens, and Molnár
 (arXiv:2203.12563, Section 6, `Papers/2203.12563/REsubmission.tex`, lines 1845–1852). -/
 def kleinCircleH3Equiv :
-    H3 (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) Circle) ≃+
-      (ZMod 2 × ZMod 2 × ZMod 2) :=
+    H3 (Rep.ofMulDistribMulAction K4 Circle) ≃+ (ZMod 2 × ZMod 2 × ZMod 2) :=
   (AddEquiv.ofBijective kleinCircleAnomalyClass kleinCircleAnomalyClass_bijective).symm
 
 end ScalarCohomology
