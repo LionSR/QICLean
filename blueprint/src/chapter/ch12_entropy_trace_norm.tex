@@ -3786,6 +3786,118 @@ Theorem~\ref{thm:trace_norm_abs}.
     uniform coefficient bound.
 \end{proof}
 
+\subsection{Independent block rates}
+
+\begin{lemma}[Bounds for aligned blocks]
+    \label{lem:trace_memory_aligned_blocks}
+    \lean{Matrix.traceMemoryCoefficient_channelTimeWindow_le_prod_div}
+    \leanok
+    \uses{lem:trace_memory_disjoint_block_rates}
+    Take a state-preserving schedule, a starting time $s$, and a block
+    length $L>0$. If $b_j$ bounds the coefficient of the length-$L$
+    block starting at $s+jL$, then with $k=\lfloor n/L\rfloor$,
+    \[
+        \kappa(W(s,n))\le\prod_{j=0}^{k-1}b_j .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Apply the disjoint-block bound with endpoints $jL$ and $(j+1)L$.
+    The last complete block ends at $kL\le n$; no bound better
+    than one is needed for the leftover steps.
+\end{proof}
+
+\begin{proposition}[Expectation and tail for independent block bounds]
+    \label{prop:trace_memory_independent_block_product}
+    \lean{Matrix.integral_range_prod_traceMemoryBounds,
+        Matrix.measure_range_prod_traceMemoryBounds_ge}
+    \leanok
+    Let $B_j$ be independent measurable random variables with values in
+    $[0,1]$, and put $Y_k=\prod_{j=0}^{k-1} B_j$. Then
+    \[
+        \mathbb{E}Y_k=\prod_{j=0}^{k-1}\mathbb{E}B_j .
+    \]
+    In particular, if every $\mathbb{E}B_j\le r$ with $r\ge0$, then
+    $\mathbb{E}Y_k\le r^k$. For every $\eta>0$ the tail satisfies
+    \[
+        \mathbb{P}(Y_k\ge\eta^k)\le (r/\eta)^k .
+    \]
+    The expectation factorization is the independent-block step of
+    \cite[Lemma~4.19]{Pathirana2026AsymptoticReplacement}.
+\end{proposition}
+\begin{proof}\leanok
+    Independence gives the product of means, and multiplying their
+    nonnegative bounds gives $r^k$. Markov's inequality at the positive
+    threshold $\eta^k$ gives the tail bound.
+\end{proof}
+
+\begin{theorem}[Finite-window mean and tail bounds]
+    \label{thm:trace_memory_independent_block_mean_tail}
+    \lean{Matrix.measure_traceMemoryCoefficient_channelTimeWindow_ge,
+        Matrix.integral_traceMemoryCoefficient_channelTimeWindow_le_pow_div}
+    \leanok
+    \uses{lem:trace_memory_aligned_blocks,prop:trace_memory_independent_block_product,
+        lem:trace_memory_deterministic_window_bounds,
+        thm:trace_memory_coefficient_characterizations}
+    For a random schedule suppose the independent scalars $B_j$ bound
+    the coefficients of the complete length-$L$ blocks starting from $s$,
+    and their means are at most $r$. Put $k=\lfloor n/L\rfloor$.
+    Then the upper tail of the coefficient at level $\eta^k$ has outer
+    measure at most $(r/\eta)^k$ for $\eta>0$.
+    If the coefficient of the length-$n$ window is measurable, then
+    \[
+        \mathbb{E}\kappa(W(s,n))\le r^k .
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    The aligned-block inequality yields $\kappa(W(s,n))\le Y_k$
+    pointwise. Inclusion in the tail event of $Y_k$ gives the
+    outer-measure bound without measurability of the coefficient.
+    If the coefficient is measurable it is integrable, since it is in
+    $[0,1]$, so integration gives the expectation estimate.
+\end{proof}
+
+\begin{theorem}[Almost-sure decay from independent block bounds]
+    \label{thm:trace_memory_independent_block_ae}
+    \lean{Matrix.ae_eventually_range_prod_traceMemoryBounds_lt,
+        Matrix.ae_eventually_traceMemoryCoefficient_channelTimeWindow_lt_pow_div,
+        Matrix.ae_eventually_traceNorm_channelTimeWindow_sub_lt_two_mul_pow_div,
+        Matrix.ae_tendsto_traceMemoryCoefficient_channelTimeWindow_zero,
+        Matrix.ae_forall_start_tendsto_traceMemoryCoefficient_channelTimeWindow_zero}
+    \leanok
+    \uses{lem:trace_memory_aligned_blocks,prop:trace_memory_independent_block_product,
+        thm:trace_memory_coefficient_characterizations}
+    Under the same block hypotheses with a block length $L>0$, for every
+    fixed $\eta>r$, almost every schedule eventually satisfies
+    \[
+        \kappa(W(s,n))<\eta^{\lfloor n/L\rfloor}.
+    \]
+    The same threshold in $n$ bounds the trace norm of the difference
+    between any two outputs by $2\eta^{\lfloor n/L\rfloor}$.
+    If $r<1$, then almost surely
+    \[
+        \lim_{n\to\infty}\kappa(W(s,n))=0.
+    \]
+    If suitable block bounds exist for each integer starting time,
+    this convergence holds simultaneously at every starting time.
+    No independence between different starting times is required.
+\end{theorem}
+\begin{proof}\leanok
+    The geometric upper bounds for the events $Y_k\ge\eta^k$
+    are summable because $r/\eta<1$. The first Borel--Cantelli lemma
+    says that for almost every sample only finitely many of these
+    events occur. The aligned-block bound lifts this to all windows
+    once $\lfloor n/L\rfloor$ is large. The uniform pairwise estimate
+    is at most twice the coefficient in trace norm. For convergence
+    choose $\eta\in(r,1)$; the eventual upper bound gives
+    \[
+        0\le\kappa(W(s,n))\le\eta^{\lfloor n/L\rfloor}\to 0
+        \qquad(n\to\infty),
+    \]
+    and squeezing yields $\lim_{n\to\infty}\kappa(W(s,n))=0$ almost surely.
+    Integer starting times form a countable set, so their full-measure events
+    can be intersected.
+\end{proof}
+
 \section{State-level Markov--Dobrushin minorization}
 
 \begin{definition}[State minorants and their mass]
