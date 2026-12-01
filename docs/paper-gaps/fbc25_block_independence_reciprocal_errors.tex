@@ -74,9 +74,9 @@ $x_0\in\mathsf X$. Hence the corrected block factor is
 \end{align}
 These identities are formalized directly from the definition of $\ell$ and
 compatibility.\footnote{Formal declarations:
-\leanid{LSymbol.ell},
-\leanid{LSymbol.blockFactor}, and
-\leanid{LSymbol.factorization\_of\_isBlockIndependentEll} in
+\leanid{PermutationCochains.ell},
+\leanid{PermutationCochains.blockFactor}, and
+\leanid{PermutationCochains.factorization\_of\_isBlockIndependentEll} in
 \doclink{QICLean/Algebra/Cohomology/LSymbolBlockIndependence}.}
 
 Compatibility at $(e,e,g)$ also gives
@@ -106,9 +106,9 @@ shows that
     \label{eq:fbc25_bi_character_multiplicativity}
 \end{align}
 No transitivity or finiteness assumption on the action is needed.\footnote{Formal
-declarations: \leanid{LSymbol.relativeCharacter},
-\leanid{LSymbol.relativeCharacter\_mul\_base}, and
-\leanid{LSymbol.relativeCharacter\_mul} in
+declarations: \leanid{PermutationCochains.relativeCharacter},
+\leanid{PermutationCochains.relativeCharacter\_mul\_base}, and
+\leanid{PermutationCochains.relativeCharacter\_mul} in
 \doclink{QICLean/Algebra/Cohomology/LSymbolBlockIndependence}.}
 
 \section{Forward and inverse gauges}
@@ -154,15 +154,15 @@ block independence to gauge triviality and, together with the immediate
 converse implications, the four-way scalar equivalence used in the proof of
 Proposition~\texttt{prop:technical01} of
 Ref.~\cite{FrancoRubio2025MPUGauging}.\footnote{Formal declarations:
-\leanid{LSymbol.factorFusionGauge},
-\leanid{LSymbol.factorActionGauge},
-\leanid{LSymbol.gauge\_one\_eq\_of\_isBlockIndependentEll},
-\leanid{LSymbol.gauge\_inv\_eq\_one\_of\_isBlockIndependentEll}, and
-\leanid{LSymbol.hasTrivialGauge\_of\_isBlockIndependentEll} in
+\leanid{PermutationCochains.factorFusionGauge},
+\leanid{PermutationCochains.factorActionGauge},
+\leanid{PermutationCochains.gauge\_zero\_eq\_of\_isBlockIndependentEll},
+\leanid{PermutationCochains.gauge\_inv\_eq\_zero\_of\_isBlockIndependentEll}, and
+\leanid{PermutationCochains.hasTrivialGauge\_of\_isBlockIndependentEll} in
 \doclink{QICLean/Algebra/Cohomology/LSymbolBlockIndependence}. The capstone equivalences
-are \leanid{LSymbol.hasTrivialGauge\_iff\_hasBlockConstantGauge},
-\leanid{LSymbol.hasTrivialGauge\_iff\_hasTrivialEllGauge}, and
-\leanid{LSymbol.hasTrivialGauge\_iff\_isBlockIndependent}.}
+are \leanid{PermutationCochains.hasTrivialGauge\_iff\_hasBlockConstantGauge},
+\leanid{PermutationCochains.hasTrivialGauge\_iff\_hasTrivialEllGauge}, and
+\leanid{PermutationCochains.hasTrivialGauge\_iff\_isBlockIndependent}.}
 
 \section{Scope of the formal result}
 

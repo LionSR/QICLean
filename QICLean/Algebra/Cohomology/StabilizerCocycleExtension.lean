@@ -20,13 +20,9 @@ see
 https://sirui-lu.com/TNLean/paper-gaps/fbc25_mpu_action_stabilizer_source_audit.pdf.
 The corrected transition index is explained in
 `docs/paper-gaps/fbc25_stabilizer_transition_index_typo.tex`.
-
-Moved from TNLean, `TNLean/Algebra/StabilizerCocycleExtension.lean` at commit `49b78ed821`
-(Apache-2.0).
-Changes: the `TNLean` namespace prefix is dropped.
 -/
 
-open ScalarCohomology
+open ScalarCohomology PermutationCochains
 
 variable {G : Type} {X : Type*} [Group G] [MulAction G X] {x₀ : X}
 
@@ -70,39 +66,42 @@ private theorem cocycle_transition_identity {Ψ : ScalarCocycle G}
 
 namespace StabilizerRepresentatives
 
-/-- The exact displayed gauge in arXiv:2502.20257, `prop:BI_psi`, line 7054.
-No normalization of the cocycle is assumed. -/
-def extensionActionGauge (K : StabilizerRepresentatives G X x₀)
-    (Ψ : ScalarCocycle G) : ActionTensorGauge G X :=
-  fun g x ↦ Ψ ((K.k (g • x))⁻¹, g * K.k x) * Ψ (g, K.k x) /
-    (Ψ (1, 1) * Ψ (K.k x, (K.k x)⁻¹))
+/-- The exact displayed gauge one-cochain in arXiv:2502.20257, `prop:BI_psi`, line 7054, as a
+permutation one-cochain. No normalization of the cocycle is assumed. -/
+def extensionActionGauge (K : StabilizerRepresentatives G X x₀) (Ψ : ScalarCocycle G) :
+    G → representation G X ℂˣ :=
+  oneCochainEquiv (fun g x ↦
+    Ψ ((K.k (g • x))⁻¹, g * K.k x) * Ψ (g, K.k x) / (Ψ (1, 1) * Ψ (K.k x, (K.k x)⁻¹)))
 
-/-- The explicit extension-to-gauge scalar identity in arXiv:2502.20257,
-`prop:BI_psi`, lines 7047–7056, with the corrected transition elements. -/
-theorem inducedLSymbol_eq_extensionActionGauge
-    (K : StabilizerRepresentatives G X x₀)
-    {ψ : ScalarCocycle (MulAction.stabilizer G x₀)} {Ψ : ScalarCocycle G}
-    (hΨ : groupCohomology.IsMulCocycle₂ Ψ)
-    (hext : ∀ a b : MulAction.stabilizer G x₀, Ψ ((a : G), (b : G)) = ψ (a, b))
-    (g₁ g₂ : G) (x : X) :
-    K.inducedLSymbol ψ x g₁ g₂ = Ψ (g₁, g₂) * K.extensionActionGauge Ψ (g₁ * g₂) x /
-      (K.extensionActionGauge Ψ g₁ (g₂ • x) * K.extensionActionGauge Ψ g₂ x) := by
-  rw [inducedLSymbol, ← hext]
-  simpa only [coe_transitionElement, extensionActionGauge, mul_smul] using
-    cocycle_transition_identity hΨ (K.k (g₁ • (g₂ • x))) (K.k (g₂ • x))
-      (K.k x) g₁ g₂
-
-/-- Inverting the printed forward gauges trivializes the induced scalar
-L-symbol, the forward implication of arXiv:2502.20257, `prop:BI_psi`
-at the representative level. -/
-theorem inducedLSymbol_hasTrivialGauge_of_extension
-    (K : StabilizerRepresentatives G X x₀)
+/-- The explicit extension-to-gauge scalar identity in arXiv:2502.20257, `prop:BI_psi`,
+lines 7047–7056, with the corrected transition elements. -/
+theorem inducedLSymbol_eq_extensionActionGauge (K : StabilizerRepresentatives G X x₀)
     {ψ : ScalarCocycle (MulAction.stabilizer G x₀)} {Ψ : ScalarCocycle G}
     (hΨ : groupCohomology.IsMulCocycle₂ Ψ)
     (hext : ∀ a b : MulAction.stabilizer G x₀, Ψ ((a : G), (b : G)) = ψ (a, b)) :
-    LSymbol.HasTrivialGauge (K.inducedLSymbol ψ) := by
-  refine ⟨Ψ⁻¹, (K.extensionActionGauge Ψ)⁻¹, fun x g h ↦ ?_⟩
-  rw [LSymbol.gauge, K.inducedLSymbol_eq_extensionActionGauge hΨ hext]
-  simp [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
+    K.inducedLSymbol ψ =
+      constCochain (G := G) (X := X) Ψ -
+        groupCohomology.d₁₂ (representation G X ℂˣ) (K.extensionActionGauge Ψ) := by
+  apply twoCochainEquiv.symm.injective
+  funext x g₁ g₂
+  rw [twoCochainEquiv_symm_inducedLSymbol, twoCochainEquiv_symm_sub,
+    twoCochainEquiv_symm_constCochain, twoCochainEquiv_symm_d₁₂, ← hext]
+  simp only [coe_transitionElement, extensionActionGauge, Equiv.symm_apply_apply, mul_smul]
+  have h := cocycle_transition_identity hΨ (K.k (g₁ • g₂ • x)) (K.k (g₂ • x)) (K.k x) g₁ g₂
+  rw [h]
+  apply Units.ext
+  push_cast
+  field_simp
+
+/-- Inverting the printed forward gauges trivializes the induced permutation two-cochain, the
+forward implication of arXiv:2502.20257, `prop:BI_psi` at the representative level. -/
+theorem inducedLSymbol_hasTrivialGauge_of_extension (K : StabilizerRepresentatives G X x₀)
+    {ψ : ScalarCocycle (MulAction.stabilizer G x₀)} {Ψ : ScalarCocycle G}
+    (hΨ : groupCohomology.IsMulCocycle₂ Ψ)
+    (hext : ∀ a b : MulAction.stabilizer G x₀, Ψ ((a : G), (b : G)) = ψ (a, b)) :
+    HasTrivialGauge (K.inducedLSymbol ψ) := by
+  refine ⟨Ψ⁻¹, -(K.extensionActionGauge Ψ), ?_⟩
+  rw [K.inducedLSymbol_eq_extensionActionGauge hΨ hext, constCochain_inv, map_neg]
+  abel
 
 end StabilizerRepresentatives

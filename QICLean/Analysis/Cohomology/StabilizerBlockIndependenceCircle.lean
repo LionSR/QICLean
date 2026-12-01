@@ -18,15 +18,14 @@ transports it to circle coefficients.
 Restriction along a group homomorphism commutes with the coefficient inclusion
 `U(1) → ℂˣ` on `H²`. Coefficient inclusion is injective for every group and, by the finite-group
 comparison of `QICLean.Analysis.Cohomology.CircleCohomology`, surjective for a finite group.
-Hence, for a
-finite ambient group, a circle class lies in the image of restriction exactly when its
-complex-unit image does. Applied to the stabilizer cocycle, scalar block independence of the
-induced L-symbol is equivalent to the `U(1)` class of the pointwise phase of `ψ` lying in the
-image of `H²(G, U(1)) → H²(H, U(1))`. For a unit-modulus representative `ψ` that phase is `ψ`
-itself.
+Hence, for a finite ambient group, a circle class lies in the image of restriction exactly when
+its complex-unit image does. Applied to the stabilizer cocycle, scalar block independence of
+the induced permutation two-cochain is equivalent to the `U(1)` class of the pointwise phase of
+`ψ` lying in the image of `H²(G, U(1)) → H²(H, U(1))`. For a unit-modulus representative `ψ`
+that phase is `ψ` itself.
 
 The file also records that scalar block independence is invariant under joint scalar gauges,
-which lets the criterion be applied to L-symbols in an arbitrary gauge.
+which lets the criterion be applied to permutation two-cochains in an arbitrary gauge.
 
 **Scope restriction (finite discrete group):** the comparison of coefficients uses algebraic
 group cohomology of a finite discrete group, not the sheaf-cohomology comparison invoked at
@@ -34,23 +33,18 @@ arXiv:2502.20257, line 1931; see `docs/paper-gaps/fbc25_circle_complex_units_coh
 
 ## Main definitions
 
-* `circleRepresentationRes`: restriction of the trivial circle representation
+* `ScalarCohomology.circleRepresentationRes`: restriction of the trivial circle representation
   along a group homomorphism, the coefficient map of Mathlib's restriction on `H²(-, U(1))`.
 
 ## Main results
 
-* `circleToComplexUnits_map_comp_map_res`: restriction commutes with coefficient
-  inclusion.
-* `mem_range_map_circleRepresentationRes_iff`: for a finite ambient group, a
+* `ScalarCohomology.circleToComplexUnits_map_comp_map_res`: restriction commutes with
+  coefficient inclusion.
+* `ScalarCohomology.mem_range_map_circleRepresentationRes_iff`: for a finite ambient group, a
   circle class is a restriction exactly when its complex-unit image is.
-* `LSymbol.isBlockIndependent_gauge_iff`: block independence is gauge invariant.
+* `PermutationCochains.isBlockIndependent_gauge_iff`: block independence is gauge invariant.
 * `StabilizerRepresentatives.inducedLSymbol_isBlockIndependent_iff_circle`:
-  `prop:BI_psi` with coefficients `U(1)` for the induced L-symbol.
-
-Moved from TNLean, `TNLean/Algebra/StabilizerBlockIndependenceCircle.lean` at commit
-`49b78ed821` (Apache-2.0).
-Changes: the `TNLean` namespace prefix is dropped; the four restriction lemmas move to namespace
-`ScalarCohomology`; docstrings rewritten.
+  `prop:BI_psi` with coefficients `U(1)` for the induced permutation two-cochain.
 -/
 
 noncomputable section
@@ -122,23 +116,39 @@ end Restriction
 
 /-! ### Gauge invariance of block independence -/
 
-namespace LSymbol
+namespace PermutationCochains
 
 variable {G : Type} {X : Type*} [Group G] [MulAction G X]
 
-/-- **Scalar block independence is gauge invariant.** A joint scalar gauge of an L-symbol is
-block independent after a further gauge exactly when the L-symbol itself is, since joint gauges
-compose and invert (arXiv:2502.20257, `eq:Lsymbgauge` and `prop:technical01`). -/
-theorem isBlockIndependent_gauge_iff (β : ScalarCocycle G) (γ : ActionTensorGauge G X)
-    (L : LSymbol G X) : IsBlockIndependent (gauge β γ L) ↔ IsBlockIndependent L := by
+/-- **Scalar block independence is gauge invariant.** A joint scalar gauge of a permutation
+two-cochain is block independent after a further gauge exactly when the two-cochain itself is,
+since joint gauges compose and invert (arXiv:2502.20257, `eq:Lsymbgauge` and
+`prop:technical01`). -/
+theorem isBlockIndependent_gauge_iff (β : ScalarCocycle G) (c : G → representation G X ℂˣ)
+    (F : G × G → representation G X ℂˣ) :
+    IsBlockIndependent
+        (F + constCochain (G := G) (X := X) β -
+          groupCohomology.d₁₂ (representation G X ℂˣ) c) ↔
+      IsBlockIndependent F := by
   constructor
-  · rintro ⟨β', γ', h⟩
-    exact ⟨β * β', γ * γ', by rwa [gauge_comp] at h⟩
-  · rintro ⟨β', γ', h⟩
-    refine ⟨β⁻¹ * β', γ⁻¹ * γ', ?_⟩
-    rwa [gauge_comp, mul_inv_cancel_left, mul_inv_cancel_left]
+  · rintro ⟨β', c', h⟩
+    refine ⟨β * β', c + c', ?_⟩
+    rw [constCochain_mul, map_add]
+    simpa [sub_eq_add_neg, add_assoc, add_left_comm, add_comm] using h
+  · rintro ⟨β', c', h⟩
+    refine ⟨β⁻¹ * β', -c + c', ?_⟩
+    rw [constCochain_mul, constCochain_inv, map_add, map_neg]
+    have heq :
+        F + constCochain (G := G) (X := X) β -
+            groupCohomology.d₁₂ (representation G X ℂˣ) c +
+            (-constCochain (G := G) (X := X) β + constCochain (G := G) (X := X) β') -
+            (-groupCohomology.d₁₂ (representation G X ℂˣ) c +
+              groupCohomology.d₁₂ (representation G X ℂˣ) c') =
+          F + constCochain (G := G) (X := X) β' -
+            groupCohomology.d₁₂ (representation G X ℂˣ) c' := by abel
+    rwa [heq]
 
-end LSymbol
+end PermutationCochains
 
 /-! ### Block independence with circle coefficients -/
 
@@ -147,18 +157,19 @@ namespace StabilizerRepresentatives
 variable {G : Type} {X : Type*} [Group G] [MulAction G X] {x₀ : X}
 
 /-- **Block independence and extension of the stabilizer class, with coefficients `U(1)`.**
-For a finite group `G`, scalar block independence of the L-symbol induced by a stabilizer
-two-cocycle `ψ` is equivalent to the class in `H²(H, U(1))` of the pointwise phase of `ψ` lying
-in the image of the restriction map `H²(G, U(1)) → H²(H, U(1))`, for `H` the stabilizer of the
-basepoint. The class is never evaluated as a cochain, and `H` need not be normal.
+For a finite group `G`, scalar block independence of the permutation two-cochain induced by a
+stabilizer two-cocycle `ψ` is equivalent to the class in `H²(H, U(1))` of the pointwise phase
+of `ψ` lying in the image of the restriction map `H²(G, U(1)) → H²(H, U(1))`, for `H` the
+stabilizer of the basepoint. The class is never evaluated as a cochain, and `H` need not be
+normal.
 
-This is the class form of arXiv:2502.20257, Proposition `prop:BI_psi`
-(lines 7042--7064), with the coefficients of the source. -/
+This is the class form of arXiv:2502.20257, Proposition `prop:BI_psi` (lines 7042--7064), with
+the coefficients of the source. -/
 theorem inducedLSymbol_isBlockIndependent_iff_circle [Finite G]
     (K : StabilizerRepresentatives G X x₀)
     {ψ : ScalarCocycle (MulAction.stabilizer G x₀)}
     (hψ : groupCohomology.IsMulCocycle₂ ψ) :
-    LSymbol.IsBlockIndependent (K.inducedLSymbol ψ) ↔
+    PermutationCochains.IsBlockIndependent (K.inducedLSymbol ψ) ↔
       groupCohomology.H2π _
           (ScalarCocycle.circlePhaseMathlibCocycle
             (groupCohomology.cocyclesOfIsMulCocycle₂ hψ)) ∈

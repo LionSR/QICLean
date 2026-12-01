@@ -3,7 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+import QICLean.Algebra.Cohomology.GroupCohomologyDegreeThree
 
 /-!
 # Cochains with permutation coefficients
@@ -114,6 +114,121 @@ def twoCochainEquiv : (X → G → G → M) ≃ (G × G → representation G X M
     funext x
     change (f p).toMul ((p.1 * p.2) • ((p.1 * p.2)⁻¹ • x)) = (f p).toMul x
     rw [smul_inv_smul]
+
+/-- Label-indexed three-cochains in left-module coordinates:
+`F(g,h,k)(x) = ω^{(ghk)⁻¹ • x}_{g,h,k}` (arXiv:2502.20257, line 5922). -/
+def threeCochainEquiv : (X → G → G → G → M) ≃ (G × G × G → representation G X M) where
+  toFun ω p := Additive.ofMul (fun x ↦ ω ((p.1 * p.2.1 * p.2.2)⁻¹ • x) p.1 p.2.1 p.2.2)
+  invFun f x g h k := (f (g, h, k)).toMul ((g * h * k) • x)
+  left_inv ω := by
+    funext x g h k
+    change ω ((g * h * k)⁻¹ • ((g * h * k) • x)) g h k = ω x g h k
+    rw [inv_smul_smul]
+  right_inv f := by
+    funext p
+    apply Additive.toMul.injective
+    funext x
+    change (f p).toMul ((p.1 * p.2.1 * p.2.2) • ((p.1 * p.2.1 * p.2.2)⁻¹ • x)) = (f p).toMul x
+    rw [smul_inv_smul]
+
+/-- Embed a label-independent cochain `ι → M` into cochains valued in the permutation
+representation as constant functions on `X`. -/
+abbrev constCochain {ι : Type*} (f : ι → M) : ι → representation G X M :=
+  fun p ↦ Additive.ofMul (Function.const X (f p))
+
+@[simp]
+theorem constCochain_one {ι : Type*} :
+    constCochain (G := G) (X := X) (1 : ι → M) = 0 := rfl
+
+@[simp]
+theorem constCochain_mul {ι : Type*} (f h : ι → M) :
+    constCochain (G := G) (X := X) (f * h) =
+      constCochain (G := G) (X := X) f + constCochain (G := G) (X := X) h := rfl
+
+@[simp]
+theorem constCochain_inv {ι : Type*} (f : ι → M) :
+    constCochain (G := G) (X := X) f⁻¹ = -constCochain (G := G) (X := X) f := rfl
+
+@[simp]
+theorem constCochain_div {ι : Type*} (f h : ι → M) :
+    constCochain (G := G) (X := X) (f / h) =
+      constCochain (G := G) (X := X) f - constCochain (G := G) (X := X) h := rfl
+
+@[simp]
+theorem oneCochainEquiv_symm_zero (g : G) (x : X) :
+    oneCochainEquiv.symm (0 : G → representation G X M) g x = 1 := rfl
+
+@[simp]
+theorem oneCochainEquiv_symm_add (c₁ c₂ : G → representation G X M) (g : G) (x : X) :
+    oneCochainEquiv.symm (c₁ + c₂) g x =
+      oneCochainEquiv.symm c₁ g x * oneCochainEquiv.symm c₂ g x := rfl
+
+@[simp]
+theorem oneCochainEquiv_symm_neg (c : G → representation G X M) (g : G) (x : X) :
+    oneCochainEquiv.symm (-c) g x = (oneCochainEquiv.symm c g x)⁻¹ := rfl
+
+@[simp]
+theorem oneCochainEquiv_symm_sub (c₁ c₂ : G → representation G X M) (g : G) (x : X) :
+    oneCochainEquiv.symm (c₁ - c₂) g x =
+      oneCochainEquiv.symm c₁ g x / oneCochainEquiv.symm c₂ g x := rfl
+
+@[simp]
+theorem twoCochainEquiv_symm_zero (x : X) (g h : G) :
+    twoCochainEquiv.symm (0 : G × G → representation G X M) x g h = 1 := rfl
+
+@[simp]
+theorem twoCochainEquiv_symm_add (F₁ F₂ : G × G → representation G X M) (x : X) (g h : G) :
+    twoCochainEquiv.symm (F₁ + F₂) x g h =
+      twoCochainEquiv.symm F₁ x g h * twoCochainEquiv.symm F₂ x g h := rfl
+
+@[simp]
+theorem twoCochainEquiv_symm_neg (F : G × G → representation G X M) (x : X) (g h : G) :
+    twoCochainEquiv.symm (-F) x g h = (twoCochainEquiv.symm F x g h)⁻¹ := rfl
+
+@[simp]
+theorem twoCochainEquiv_symm_sub (F₁ F₂ : G × G → representation G X M) (x : X) (g h : G) :
+    twoCochainEquiv.symm (F₁ - F₂) x g h =
+      twoCochainEquiv.symm F₁ x g h / twoCochainEquiv.symm F₂ x g h := rfl
+
+@[simp]
+theorem twoCochainEquiv_symm_nsmul (n : ℕ) (F : G × G → representation G X M) (x : X) (g h : G) :
+    twoCochainEquiv.symm (n • F) x g h = twoCochainEquiv.symm F x g h ^ n := rfl
+
+@[simp]
+theorem twoCochainEquiv_symm_constCochain (β : G × G → M) (x : X) (g h : G) :
+    twoCochainEquiv.symm (constCochain (G := G) (X := X) β) x g h = β (g, h) := rfl
+
+@[simp]
+theorem oneCochainEquiv_one :
+    oneCochainEquiv (1 : G → X → M) = (0 : G → representation G X M) := rfl
+
+@[simp]
+theorem oneCochainEquiv_mul (γ₁ γ₂ : G → X → M) :
+    oneCochainEquiv (γ₁ * γ₂) = oneCochainEquiv γ₁ + oneCochainEquiv γ₂ := rfl
+
+@[simp]
+theorem oneCochainEquiv_inv (γ : G → X → M) :
+    oneCochainEquiv γ⁻¹ = -oneCochainEquiv γ := rfl
+
+@[simp]
+theorem oneCochainEquiv_div (γ₁ γ₂ : G → X → M) :
+    oneCochainEquiv (γ₁ / γ₂) = oneCochainEquiv γ₁ - oneCochainEquiv γ₂ := rfl
+
+@[simp]
+theorem twoCochainEquiv_one :
+    twoCochainEquiv (1 : X → G → G → M) = (0 : G × G → representation G X M) := rfl
+
+@[simp]
+theorem twoCochainEquiv_mul (L₁ L₂ : X → G → G → M) :
+    twoCochainEquiv (L₁ * L₂) = twoCochainEquiv L₁ + twoCochainEquiv L₂ := rfl
+
+@[simp]
+theorem twoCochainEquiv_inv (L : X → G → G → M) :
+    twoCochainEquiv L⁻¹ = -twoCochainEquiv L := rfl
+
+@[simp]
+theorem twoCochainEquiv_div (L₁ L₂ : X → G → G → M) :
+    twoCochainEquiv (L₁ / L₂) = twoCochainEquiv L₁ - twoCochainEquiv L₂ := rfl
 
 end Cochains
 
@@ -237,6 +352,60 @@ theorem d₂₃_eq_const_iff (L : X → G → G → M) (ω : G → G → G → M
     rw [he]
     change _ = ω g h k
     exact div_eq_iff_eq_mul.mpr (by simpa [mul_assoc] using hω ((g * h * k)⁻¹ • y) g h k)
+
+/-- The three-to-four differential in label coordinates (arXiv:2502.20257, line 5922). -/
+theorem d₃₄_threeCochainEquiv_apply (ω : X → G → G → G → M) (g h k l : G) (x : X) :
+    ((Rep.toAdditive (M := G) (G := X → M))
+      ((groupCohomology.d₃₄ (representation G X M)) (threeCochainEquiv ω) (g, h, k, l))).toMul
+        ((g * h * k * l) • x) =
+      (ω (l • x) g h k * ω x g (h * k) l * ω x h k l) /
+        (ω x (g * h) k l * ω x g h (k * l)) := by
+  change ω ((h * k * l)⁻¹ • (g⁻¹ • ((g * h * k * l) • x))) h k l /
+      ω (((g * h) * k * l)⁻¹ • ((g * h * k * l) • x)) (g * h) k l *
+      ω ((g * (h * k) * l)⁻¹ • ((g * h * k * l) • x)) g (h * k) l /
+      ω ((g * h * (k * l))⁻¹ • ((g * h * k * l) • x)) g h (k * l) *
+      ω ((g * h * k)⁻¹ • ((g * h * k * l) • x)) g h k = _
+  simp [mul_smul, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
+
+/-- The one-to-two differential evaluated in label coordinates via `twoCochainEquiv.symm`. -/
+theorem twoCochainEquiv_symm_d₁₂ (c : G → representation G X M) (x : X) (g h : G) :
+    twoCochainEquiv.symm ((groupCohomology.d₁₂ (representation G X M)) c) x g h =
+      oneCochainEquiv.symm c g (h • x) * oneCochainEquiv.symm c h x /
+        oneCochainEquiv.symm c (g * h) x := by
+  have h := d₁₂_oneCochainEquiv_apply (oneCochainEquiv.symm c) g h x
+  rw [Equiv.apply_symm_apply] at h
+  exact h
+
+/-- The differential of a constant permutation two-cochain is the constant three-coboundary. -/
+theorem d₂₃_constCochain (β : G × G → M) :
+    groupCohomology.d₂₃ (representation G X M) (constCochain (G := G) (X := X) β) =
+      constCochain (G := G) (X := X) (fun p : G × G × G ↦
+        β (p.2.1, p.2.2) / β (p.1 * p.2.1, p.2.2) * β (p.1, p.2.1 * p.2.2) / β (p.1, p.2.1)) :=
+  rfl
+
+/-- Compatibility of a permutation two-cochain with a scalar three-cochain `ω : G³ → M` in tuple
+coordinates is equality of Mathlib's `d₂₃` with the constant cochain `constCochain ω`
+(arXiv:2502.20257, `eq:omega_and_Ls`). -/
+theorem d₂₃_eq_constCochain_iff (F : G × G → representation G X M) (ω : G × G × G → M) :
+    groupCohomology.d₂₃ (representation G X M) F = constCochain (G := G) (X := X) ω ↔
+      ∀ x g h k,
+        twoCochainEquiv.symm F x g (h * k) * twoCochainEquiv.symm F x h k =
+          ω (g, h, k) * twoCochainEquiv.symm F (k • x) g h *
+            twoCochainEquiv.symm F x (g * h) k := by
+  have h := d₂₃_eq_const_iff (twoCochainEquiv.symm F) (fun g h k ↦ ω (g, h, k))
+  rw [Equiv.apply_symm_apply] at h
+  exact h
+
+/-- Membership in Mathlib's `cocycles₂` of the permutation representation is the generalized
+two-cocycle equation in label coordinates (arXiv:2502.20257, `lemma:G_cocycle`). -/
+theorem mem_cocycles₂_iff_label (F : G × G → representation G X M) :
+    F ∈ groupCohomology.cocycles₂ (representation G X M) ↔
+      ∀ x g h k,
+        twoCochainEquiv.symm F x g (h * k) * twoCochainEquiv.symm F x h k =
+          twoCochainEquiv.symm F (k • x) g h * twoCochainEquiv.symm F x (g * h) k := by
+  have h := d₂₃_eq_constCochain_iff F (1 : G × G × G → M)
+  rw [constCochain_one] at h
+  simpa only [groupCohomology.cocycles₂, LinearMap.mem_ker, Pi.one_apply, one_mul] using h
 
 end Differentials
 

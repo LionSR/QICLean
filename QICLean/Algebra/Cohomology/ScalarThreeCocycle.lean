@@ -3,305 +3,459 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+import QICLean.Algebra.Cohomology.CocycleCohomology
+import QICLean.Algebra.Cohomology.GroupCohomologyDegreeThree
 
 /-!
-# Multiplicative scalar 3-cocycles
+# Scalar three-cocycles and Mathlib's `H³(G, ℂˣ)`
 
-This file develops multiplicative scalar three-cochains of a group with values in `ℂˣ`,
-the three-cocycle equation, normalization, and the gauge action `ω ↦ dβ · ω` of scalar
-two-cochains, following arXiv:2502.20257, equations `eq:scalar_fus_ten`, `eq:3-cocycle`,
-and `eq:omegagauge`.
+This file develops degree-three scalar cohomology with coefficients in `ℂˣ` and the trivial
+action `ScalarCohomology.trivialMulDistribMulAction`, built directly on Mathlib's
+`groupCohomology` and `QICLean.Algebra.Cohomology.GroupCohomologyDegreeThree`.
 
-For a group `G`, a scalar 3-cochain has values in `ℂˣ`. A scalar 2-cochain is
-represented by the existing function type `ScalarCocycle G`; its name and
-2-cocycle interpretation are unchanged.
+A multiplicative scalar three-cochain is a function `ω : G × G × G → ℂˣ`. The cocycle
+equation (`arXiv:2502.20257`, `eq:3-cocycle`) is `groupCohomology.IsMulCocycle₃ ω`, and the
+coboundary condition (`eq:omegagauge`) is `groupCohomology.IsMulCoboundary₃`. On cocycles,
+`groupCohomology.H3π` projects `groupCohomology.cocyclesOfIsMulCocycle₃ hω` to Mathlib's
+third group cohomology `groupCohomology.H3 (Rep.ofMulDistribMulAction G ℂˣ)`.
+
+Because Mathlib's inhomogeneous cochain complex imposes no normalization, this file also
+records normalization on identity axes (`IsNormalized₂`, `IsNormalized₃`) and proves that
+every scalar three-cocycle has a normalized representative in the same `H³` class.
 
 ## Main definitions
 
-* `ScalarThreeCochain`: multiplicative scalar 3-cochains.
-* `ScalarThreeCochain.IsCocycle`: the associativity 3-cocycle equation.
-* `ScalarThreeCochain.IsNormalized`: triviality when any argument is the identity.
-* `ScalarThreeCochain.coboundary`: the 2-cochain coboundary in `eq:omegagauge`.
-* `ScalarThreeCochain.fusionGauge`: the gauge action `ω ↦ dβ · ω` of a scalar two-cochain.
-* `ScalarThreeCochain.CohomologousTo`: equality up to a gauge.
-* `ScalarThreeCochain.IsTrivialGaugeClass`: triviality of the scalar gauge class.
-* `ScalarThreeCochain.comap`: restriction of a scalar 3-cochain along a group homomorphism,
-  the three-cochain analogue of `ScalarCocycle.comap`.
+* `ScalarCohomology.IsNormalized₂`: triviality of a scalar two-cochain on identity axes.
+* `ScalarCohomology.IsNormalized₃`: triviality of a scalar three-cochain on identity axes.
 
 ## Main results
 
-* `ScalarThreeCochain.exists_isNormalized_cohomologousTo`: every scalar 3-cocycle has a
-  normalized representative.
+* `ScalarCohomology.isMulCocycle₃_iff`: the three-cocycle equation in source factor order.
+* `ScalarCohomology.isMulCoboundary₃_div_iff`: the source-oriented gauge coboundary formula.
+* `ScalarCohomology.H3π_eq_iff_isMulCoboundary₃_div`,
+  `ScalarCohomology.H3π_eq_zero_iff_isMulCoboundary₃`,
+  `ScalarCohomology.exists_H3π_eq`: comparison of scalar three-cocycles with `H³(G, ℂˣ)`.
+* `ScalarCohomology.map_H3π`: restriction of scalar three-cocycles along a homomorphism.
+* `ScalarCohomology.isNormalized₃_d₂₃_iff`: exact criterion for a coboundary to be normalized.
+* `ScalarCohomology.exists_isNormalized₃_H3π_eq`: every scalar three-cocycle has a normalized
+  representative in the same cohomology class.
 
-Moved from TNLean, `TNLean/Algebra/ScalarThreeCocycle.lean` at commit `49b78ed821`
-(Apache-2.0).
-Changes: the `TNLean` namespace prefix is dropped; docstrings rewritten.
+## References
+
+* Franco-Rubio, Bochniak, Cirac, arXiv:2502.20257, `eq:scalar_fus_ten`, `eq:3-cocycle`,
+  `eq:omegagauge`, and `eq:triv_omegas`.
+* Garre-Rubio, Lootens, Molnár, arXiv:2203.12563, Section 6.
 -/
 
-variable {G : Type} [Group G]
+noncomputable section
 
-/-- A multiplicative scalar 3-cochain `G × G × G → ℂˣ`.
+open CategoryTheory
 
-This is the scalar function denoted by `ω` in arXiv:2502.20257,
-`eq:3-cocycle`. -/
-abbrev ScalarThreeCochain (G : Type) := G → G → G → Units ℂ
+open ScalarCohomology
 
-namespace ScalarCocycle
+namespace ScalarCohomology
 
-/-- A scalar 2-cochain is normalized when it is one whenever either argument
-is the identity. This standard condition is sufficient for its coboundary to
-preserve normalized 3-cochains; `isNormalized_coboundary_iff` records the exact
-weaker condition. -/
-def IsNormalized (β : ScalarCocycle G) : Prop :=
+variable {G H : Type} [Group G] [Group H]
+
+/-! ### Cocycle and coboundary equations in degree three -/
+
+/-- Mathlib's multiplicative three-cocycle equation for the trivial action on `ℂˣ`,
+written in the factor order of arXiv:2502.20257, `eq:3-cocycle`. -/
+theorem isMulCocycle₃_iff (ω : G × G × G → ℂˣ) :
+    groupCohomology.IsMulCocycle₃ ω ↔
+      ∀ g h k l : G,
+        ω (g * h, k, l) * ω (g, h, k * l) =
+          ω (g, h, k) * ω (g, h * k, l) * ω (h, k, l) := by
+  constructor <;> intro h g k j l
+  · have h' := h g k j l
+    change ω (g * k, j, l) * ω (g, k, j * l) =
+      ω (k, j, l) * ω (g, k * j, l) * ω (g, k, j) at h'
+    rw [h']
+    ac_rfl
+  · change ω (g * k, j, l) * ω (g, k, j * l) =
+      ω (k, j, l) * ω (g, k * j, l) * ω (g, k, j)
+    rw [h g k j l]
+    ac_rfl
+
+/-- Mathlib's second differential for the trivial action on `ℂˣ`, written in the
+factor order of arXiv:2502.20257, `eq:omegagauge`. -/
+theorem d₂₃_toMul_apply (β : G × G → ℂˣ) (g h k : G) :
+    ((scalarRepresentationEquiv G).symm
+        (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
+          (fun q ↦ scalarRepresentationEquiv G (Additive.ofMul (β q))) (g, h, k))).toMul =
+      (β (g, h * k) * β (h, k)) / (β (g, h) * β (g * h, k)) := by
+  change β (h, k) / β (g * h, k) * β (g, h * k) / β (g, h) = _
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ac_rfl
+
+/-- The source-oriented scalar three-coboundary formula (arXiv:2502.20257, `eq:omegagauge`),
+with the same witnessing two-cochain. -/
+theorem isMulCoboundary₃_div_iff (ω₁ ω₂ : G × G × G → ℂˣ) :
+    groupCohomology.IsMulCoboundary₃ (ω₁ / ω₂) ↔
+      ∃ β : G × G → ℂˣ, ∀ g h k,
+        (β (g, h * k) * β (h, k)) / (β (g, h) * β (g * h, k)) * ω₂ (g, h, k) = ω₁ (g, h, k) := by
+  constructor
+  · rintro ⟨β, hβ⟩
+    refine ⟨β, fun g h k ↦ ?_⟩
+    have h' := hβ g h k
+    change β (h, k) / β (g * h, k) * β (g, h * k) / β (g, h) = ω₁ (g, h, k) / ω₂ (g, h, k) at h'
+    rw [eq_div_iff_mul_eq'] at h'
+    rw [← h']
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    ac_rfl
+  · rintro ⟨β, hβ⟩
+    refine ⟨β, fun g h k ↦ ?_⟩
+    change β (h, k) / β (g * h, k) * β (g, h * k) / β (g, h) = ω₁ (g, h, k) / ω₂ (g, h, k)
+    rw [← hβ g h k, mul_div_cancel_right]
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    ac_rfl
+
+/-- The pointwise product of scalar three-cocycles is a scalar three-cocycle. -/
+theorem isMulCocycle₃_mul {ω η : G × G × G → ℂˣ}
+    (hω : groupCohomology.IsMulCocycle₃ ω) (hη : groupCohomology.IsMulCocycle₃ η) :
+    groupCohomology.IsMulCocycle₃ (ω * η) := by
+  have hs := (groupCohomology.cocycles₃ (Rep.ofMulDistribMulAction G ℂˣ)).add_mem
+    (groupCohomology.cocyclesOfIsMulCocycle₃ hω).property
+    (groupCohomology.cocyclesOfIsMulCocycle₃ hη).property
+  exact groupCohomology.isMulCocycle₃_of_mem_cocycles₃ (G := G) (M := ℂˣ)
+    ((@Additive.ofMul ℂˣ) ∘ (ω * η)) hs
+
+/-- The pointwise inverse of a scalar three-cocycle is a scalar three-cocycle. -/
+theorem isMulCocycle₃_inv {ω : G × G × G → ℂˣ}
+    (hω : groupCohomology.IsMulCocycle₃ ω) :
+    groupCohomology.IsMulCocycle₃ ω⁻¹ := by
+  have hs := (groupCohomology.cocycles₃ (Rep.ofMulDistribMulAction G ℂˣ)).neg_mem
+    (groupCohomology.cocyclesOfIsMulCocycle₃ hω).property
+  exact groupCohomology.isMulCocycle₃_of_mem_cocycles₃ (G := G) (M := ℂˣ)
+    ((@Additive.ofMul ℂˣ) ∘ ω⁻¹) hs
+
+/-- Multiplying a scalar three-cocycle by a three-coboundary preserves the cocycle equation. -/
+theorem isMulCocycle₃_of_isMulCoboundary₃_div {ω₁ ω₂ : G × G × G → ℂˣ}
+    (h₂ : groupCohomology.IsMulCocycle₃ ω₂)
+    (h : groupCohomology.IsMulCoboundary₃ (ω₁ / ω₂)) :
+    groupCohomology.IsMulCocycle₃ ω₁ := by
+  have hd := groupCohomology.coboundaries₃_le_cocycles₃
+    (Rep.ofMulDistribMulAction G ℂˣ)
+    (groupCohomology.coboundariesOfIsMulCoboundary₃ h).property
+  have hs := (groupCohomology.cocycles₃ (Rep.ofMulDistribMulAction G ℂˣ)).add_mem hd
+    (groupCohomology.cocyclesOfIsMulCocycle₃ h₂).property
+  apply groupCohomology.isMulCocycle₃_of_mem_cocycles₃ (G := G) (M := ℂˣ)
+    ((@Additive.ofMul ℂˣ) ∘ ω₁)
+  have heq :
+      (groupCohomology.coboundariesOfIsMulCoboundary₃ h :
+          G × G × G → Rep.ofMulDistribMulAction G ℂˣ) +
+        (groupCohomology.cocyclesOfIsMulCocycle₃ h₂ :
+          G × G × G → Rep.ofMulDistribMulAction G ℂˣ) = ((@Additive.ofMul ℂˣ) ∘ ω₁) := by
+    funext p
+    change Additive.ofMul (ω₁ p / ω₂ p * ω₂ p) = Additive.ofMul (ω₁ p)
+    rw [div_mul_cancel]
+  exact (congrArg (fun f : G × G × G → Rep.ofMulDistribMulAction G ℂˣ ↦
+    f ∈ groupCohomology.cocycles₃ (Rep.ofMulDistribMulAction G ℂˣ)) heq).mp hs
+
+/-- The coboundary of every scalar two-cochain is a scalar three-cocycle. -/
+theorem isMulCocycle₃_d₂₃ (β : G × G → ℂˣ) :
+    groupCohomology.IsMulCocycle₃
+      (fun p ↦ ((scalarRepresentationEquiv G).symm
+        (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
+          (fun q ↦ scalarRepresentationEquiv G (Additive.ofMul (β q))) p)).toMul) :=
+  groupCohomology.isMulCocycle₃_of_mem_cocycles₃ (G := G) (M := ℂˣ) _
+    (groupCohomology.d₂₃_apply_mem_cocycles₃
+      (fun q ↦ scalarRepresentationEquiv G (Additive.ofMul (β q))))
+
+/-! ### Degree-three cohomology classes -/
+
+/-- Two arbitrary scalar three-cochains differ by a coboundary precisely when their images in
+the quotient of all three-cochains by three-coboundaries agree. -/
+theorem isMulCoboundary₃_div_iff_quotient_mk_eq (ω₁ ω₂ : G × G × G → ℂˣ) :
+    groupCohomology.IsMulCoboundary₃ (ω₁ / ω₂) ↔
+      (Submodule.Quotient.mk ((@Additive.ofMul ℂˣ) ∘ ω₁) :
+        (G × G × G → Rep.ofMulDistribMulAction G ℂˣ) ⧸
+          groupCohomology.coboundaries₃ (Rep.ofMulDistribMulAction G ℂˣ)) =
+        Submodule.Quotient.mk ((@Additive.ofMul ℂˣ) ∘ ω₂) := by
+  constructor
+  · intro h
+    exact (Submodule.Quotient.eq _).mpr
+      (groupCohomology.coboundariesOfIsMulCoboundary₃ h).property
+  · intro h
+    exact groupCohomology.isMulCoboundary₃_of_mem_coboundaries₃
+      (G := G) (M := ℂˣ) _ ((Submodule.Quotient.eq _).mp h)
+
+/-- Every scalar three-cochain has a coboundary self-ratio. -/
+theorem isMulCoboundary₃_div_self (ω : G × G × G → ℂˣ) :
+    groupCohomology.IsMulCoboundary₃ (ω / ω) :=
+  (isMulCoboundary₃_div_iff_quotient_mk_eq ω ω).mpr rfl
+
+/-- The coboundary-ratio relation on scalar three-cochains is symmetric. -/
+theorem isMulCoboundary₃_div_symm {ω₁ ω₂ : G × G × G → ℂˣ}
+    (h : groupCohomology.IsMulCoboundary₃ (ω₁ / ω₂)) :
+    groupCohomology.IsMulCoboundary₃ (ω₂ / ω₁) :=
+  (isMulCoboundary₃_div_iff_quotient_mk_eq ω₂ ω₁).mpr
+    ((isMulCoboundary₃_div_iff_quotient_mk_eq ω₁ ω₂).mp h).symm
+
+/-- The coboundary-ratio relation on scalar three-cochains is transitive. -/
+theorem isMulCoboundary₃_div_trans {ω₁ ω₂ ω₃ : G × G × G → ℂˣ}
+    (h₁₂ : groupCohomology.IsMulCoboundary₃ (ω₁ / ω₂))
+    (h₂₃ : groupCohomology.IsMulCoboundary₃ (ω₂ / ω₃)) :
+    groupCohomology.IsMulCoboundary₃ (ω₁ / ω₃) :=
+  (isMulCoboundary₃_div_iff_quotient_mk_eq ω₁ ω₃).mpr
+    (((isMulCoboundary₃_div_iff_quotient_mk_eq ω₁ ω₂).mp h₁₂).trans
+      ((isMulCoboundary₃_div_iff_quotient_mk_eq ω₂ ω₃).mp h₂₃))
+
+/-- Genuine scalar three-cocycles have equal `H³` classes exactly when their ratio is a
+coboundary (arXiv:2502.20257, `eq:omegagauge`). -/
+theorem H3π_eq_iff_isMulCoboundary₃_div {ω₁ ω₂ : G × G × G → ℂˣ}
+    (h₁ : groupCohomology.IsMulCocycle₃ ω₁) (h₂ : groupCohomology.IsMulCocycle₃ ω₂) :
+    groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ h₁) =
+      groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ h₂) ↔
+      groupCohomology.IsMulCoboundary₃ (ω₁ / ω₂) := by
+  rw [groupCohomology.H3π_eq_iff]
+  constructor
+  · intro h
+    exact groupCohomology.isMulCoboundary₃_of_mem_coboundaries₃
+      (G := G) (M := ℂˣ) _ h
+  · intro h
+    exact (groupCohomology.coboundariesOfIsMulCoboundary₃ h).property
+
+/-- A scalar three-cocycle has zero class in `H³(G, ℂˣ)` exactly when it is a coboundary. -/
+theorem H3π_eq_zero_iff_isMulCoboundary₃ {ω : G × G × G → ℂˣ}
+    (hω : groupCohomology.IsMulCocycle₃ ω) :
+    groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ hω) = 0 ↔
+      groupCohomology.IsMulCoboundary₃ ω := by
+  rw [groupCohomology.H3π_eq_zero_iff]
+  constructor
+  · intro h
+    exact groupCohomology.isMulCoboundary₃_of_mem_coboundaries₃
+      (G := G) (M := ℂˣ) _ h
+  · intro h
+    exact (groupCohomology.coboundariesOfIsMulCoboundary₃ h).property
+
+/-- The class of the constant three-cocycle `1` is zero. -/
+theorem H3π_one (h : groupCohomology.IsMulCocycle₃ (1 : G × G × G → ℂˣ)) :
+    groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
+      (groupCohomology.cocyclesOfIsMulCocycle₃ h) = 0 := by
+  have : groupCohomology.cocyclesOfIsMulCocycle₃ h = 0 := rfl
+  rw [this, map_zero]
+
+/-- Multiplication of scalar three-cocycles induces addition in `H³(G, ℂˣ)`. -/
+theorem H3π_mul {ω η : G × G × G → ℂˣ}
+    (hω : groupCohomology.IsMulCocycle₃ ω) (hη : groupCohomology.IsMulCocycle₃ η) :
+    groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ (isMulCocycle₃_mul hω hη)) =
+      groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ hω) +
+      groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ hη) := by
+  rw [← map_add]
+  rfl
+
+/-- Every class of Mathlib's `H³(G, ℂˣ)` for the trivial action is the class of a scalar
+three-cocycle. -/
+theorem exists_H3π_eq (x : groupCohomology.H3 (Rep.ofMulDistribMulAction G ℂˣ)) :
+    ∃ (ω : G × G × G → ℂˣ) (hω : groupCohomology.IsMulCocycle₃ ω),
+      groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ hω) = x := by
+  induction x using groupCohomology.H3_induction_on with
+  | h α =>
+    refine ⟨fun p ↦ Additive.toMul (α p),
+      groupCohomology.isMulCocycle₃_of_mem_cocycles₃ (G := G) (M := ℂˣ)
+        (fun p ↦ α p) α.property, rfl⟩
+
+/-! ### Restriction along a group homomorphism -/
+
+/-- Restriction along a group homomorphism preserves the multiplicative three-cocycle
+equation. -/
+theorem isMulCocycle₃_comap {ω : G × G × G → ℂˣ}
+    (hω : groupCohomology.IsMulCocycle₃ ω) (f : H →* G) :
+    groupCohomology.IsMulCocycle₃ (ω ∘ Prod.map f (Prod.map f f)) := by
+  intro a b c d
+  have h := hω (f a) (f b) (f c) (f d)
+  change ω (f a * f b, f c, f d) * ω (f a, f b, f c * f d) =
+    ω (f b, f c, f d) * ω (f a, f b * f c, f d) * ω (f a, f b, f c) at h
+  change ω (f (a * b), f c, f d) * ω (f a, f b, f (c * d)) =
+    ω (f b, f c, f d) * ω (f a, f (b * c), f d) * ω (f a, f b, f c)
+  simpa only [map_mul] using h
+
+/-- Restriction along a group homomorphism preserves three-coboundaries. -/
+theorem isMulCoboundary₃_comap {ω : G × G × G → ℂˣ}
+    (hω : groupCohomology.IsMulCoboundary₃ ω) (f : H →* G) :
+    groupCohomology.IsMulCoboundary₃ (ω ∘ Prod.map f (Prod.map f f)) := by
+  rcases hω with ⟨β, hβ⟩
+  refine ⟨β ∘ Prod.map f f, fun a b c ↦ ?_⟩
+  have h := hβ (f a) (f b) (f c)
+  change β (f b, f c) / β (f a * f b, f c) * β (f a, f b * f c) / β (f a, f b) =
+    ω (f a, f b, f c) at h
+  change β (f b, f c) / β (f (a * b), f c) * β (f a, f (b * c)) / β (f a, f b) =
+    ω (f a, f b, f c)
+  simpa only [map_mul] using h
+
+/-- Mathlib's restriction of three-cocycles along `f` sends the cocycle of `ω` to the cocycle
+of its pullback `ω ∘ Prod.map f (Prod.map f f)`. -/
+theorem mapCocycles₃_cocyclesOfIsMulCocycle₃ {ω : G × G × G → ℂˣ}
+    (hω : groupCohomology.IsMulCocycle₃ ω) (f : H →* G) :
+    groupCohomology.mapCocycles₃ f (scalarRepresentationRes f)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ hω) =
+      groupCohomology.cocyclesOfIsMulCocycle₃ (isMulCocycle₃_comap hω f) :=
+  rfl
+
+/-- Mathlib's restriction map on `H³(-, ℂˣ)` sends the class of `ω` to the class of its
+pullback. -/
+theorem map_H3π {ω : G × G × G → ℂˣ}
+    (hω : groupCohomology.IsMulCocycle₃ ω) (f : H →* G) :
+    groupCohomology.map f (scalarRepresentationRes f) 3
+        (groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
+          (groupCohomology.cocyclesOfIsMulCocycle₃ hω)) =
+      groupCohomology.H3π (Rep.ofMulDistribMulAction H ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃ (isMulCocycle₃_comap hω f)) := by
+  rw [groupCohomology.H3π_comp_map_apply, mapCocycles₃_cocyclesOfIsMulCocycle₃ hω]
+
+/-! ### Normalization of scalar cochains -/
+
+/-- A scalar two-cochain is normalized when it is one whenever either argument is the
+identity. -/
+def IsNormalized₂ (β : G × G → ℂˣ) : Prop :=
   (∀ g, β (1, g) = 1) ∧ (∀ g, β (g, 1) = 1)
 
-end ScalarCocycle
+/-- A scalar three-cochain is normalized when it equals one whenever any argument is the
+identity. This is the standing normalization convention following arXiv:2502.20257,
+`eq:triv_omegas`.
 
-namespace ScalarThreeCochain
+**Local fix (repeated normalization case):** The source display repeats `ω(g,h,1) = 1` three
+times. The three clauses below give the intended cases in which the first, second, or third
+argument is the identity. See `docs/paper-gaps/fbc25_three_cocycle_normalization_typo.tex`. -/
+def IsNormalized₃ (ω : G × G × G → ℂˣ) : Prop :=
+  (∀ h k, ω (1, h, k) = 1) ∧
+    (∀ g k, ω (g, 1, k) = 1) ∧
+      (∀ g h, ω (g, h, 1) = 1)
 
-/-- The multiplicative scalar 3-cocycle equation
-
-`ω(gh,k,l) ω(g,h,kl) = ω(g,h,k) ω(g,hk,l) ω(h,k,l)`
-
-from arXiv:2502.20257, `eq:3-cocycle`. -/
-def IsCocycle (ω : ScalarThreeCochain G) : Prop :=
-  ∀ g h k l,
-    ω (g * h) k l * ω g h (k * l) =
-      ω g h k * ω g (h * k) l * ω h k l
-
-/-- A scalar 3-cochain is normalized when it equals one whenever any argument
-is the identity. This is the standing normalization convention following
-arXiv:2502.20257, `eq:triv_omegas`.
-
-**Local fix (repeated normalization case):** The source display repeats
-`ω(g,h,1) = 1` three times. The three clauses below give the intended cases in
-which the first, second, or third argument is the identity. See
-`docs/paper-gaps/fbc25_three_cocycle_normalization_typo.tex`. -/
-def IsNormalized (ω : ScalarThreeCochain G) : Prop :=
-  (∀ h k, ω 1 h k = 1) ∧
-    (∀ g k, ω g 1 k = 1) ∧
-      (∀ g h, ω g h 1 = 1)
-
-/-- The multiplicative 3-coboundary of a scalar 2-cochain:
-
-`(dβ)(g,h,k) = β(g,hk) β(h,k) / (β(g,h) β(gh,k))`.
-
-The factor order is exactly arXiv:2502.20257, `eq:omegagauge`, as induced by the
-rescaling in `eq:scalar_fus_ten`. -/
-def coboundary (β : ScalarCocycle G) : ScalarThreeCochain G :=
-  fun g h k => (β (g, h * k) * β (h, k)) / (β (g, h) * β (g * h, k))
-
-/-- The gauge action of a scalar two-cochain `β` on scalar three-cochains,
-`ω ↦ dβ · ω`, from arXiv:2502.20257, `eq:omegagauge`; the name follows the source. -/
-def fusionGauge (β : ScalarCocycle G) (ω : ScalarThreeCochain G) :
-    ScalarThreeCochain G :=
-  fun g h k => coboundary β g h k * ω g h k
-
-/-- The trivial scalar 2-cochain acts identically. -/
-@[simp]
-theorem fusionGauge_one (ω : ScalarThreeCochain G) :
-    fusionGauge (fun _ => 1) ω = ω := by
-  funext g h k
-  simp [fusionGauge, coboundary]
-
-/-- Successive gauges multiply their scalar 2-cochains pointwise. -/
-theorem fusionGauge_comp (β γ : ScalarCocycle G) (ω : ScalarThreeCochain G) :
-    fusionGauge γ (fusionGauge β ω) = fusionGauge (β * γ) ω := by
-  funext g h k
-  simp only [fusionGauge, coboundary, Pi.mul_apply, div_eq_mul_inv, mul_inv_rev]
-  simp only [mul_assoc, mul_comm, mul_left_comm]
-
-/-- The coboundary of every scalar 2-cochain is a scalar 3-cocycle. -/
-theorem isCocycle_coboundary (β : ScalarCocycle G) : IsCocycle (coboundary β) := by
-  intro g h k l
-  simp only [coboundary, mul_assoc]
-  apply Units.ext
-  push_cast
-  field_simp
-
-/-- The pointwise product of scalar 3-cocycles is a scalar 3-cocycle. -/
-theorem IsCocycle.mul {ω η : ScalarThreeCochain G}
-    (hω : IsCocycle ω) (hη : IsCocycle η) : IsCocycle (ω * η) := by
-  intro g h k l
-  simp only [Pi.mul_apply]
-  calc
-    _ = (ω (g * h) k l * ω g h (k * l)) *
-        (η (g * h) k l * η g h (k * l)) := by ac_rfl
-    _ = (ω g h k * ω g (h * k) l * ω h k l) *
-        (η g h k * η g (h * k) l * η h k l) := by rw [hω, hη]
-    _ = _ := by ac_rfl
-
-/-- Gauge transformations preserve the 3-cocycle equation. -/
-theorem IsCocycle.fusionGauge {ω : ScalarThreeCochain G} (hω : IsCocycle ω)
-    (β : ScalarCocycle G) : IsCocycle (fusionGauge β ω) :=
-  (isCocycle_coboundary β).mul hω
-
-/-- A scalar 2-cochain has normalized 3-coboundary exactly when its values on
-both identity axes agree with one constant. Normalizing that constant to one is
-sufficient but not necessary. -/
-theorem isNormalized_coboundary_iff (β : ScalarCocycle G) :
-    IsNormalized (coboundary β) ↔
-      ∃ c : Units ℂ, (∀ g, β (1, g) = c) ∧ (∀ g, β (g, 1) = c) := by
-  constructor
-  · rintro ⟨hleft, hmiddle, -⟩
-    refine ⟨β (1, 1), fun g => ?_, fun g => ?_⟩
-    · exact div_eq_one.mp (by simpa [coboundary] using hleft 1 g)
-    · exact (div_eq_one.mp (by simpa [coboundary] using hmiddle g 1)).symm
-  · rintro ⟨c, hleft, hright⟩
-    refine ⟨fun h k => ?_, fun g k => ?_, fun g h => ?_⟩
-    · simp [coboundary, hleft]
-    · simp only [coboundary, one_mul, mul_one, hleft, hright]
-      rw [mul_comm]
-      simp
-    · simp [coboundary, hright]
-
-/-- A normalized scalar 2-cochain has normalized 3-coboundary. -/
-theorem isNormalized_coboundary {β : ScalarCocycle G}
-    (hβ : β.IsNormalized) : IsNormalized (coboundary β) := by
-  apply (isNormalized_coboundary_iff β).2
-  exact ⟨1, hβ.1, hβ.2⟩
-
-/-- Pointwise multiplication preserves normalized scalar 3-cochains. -/
-theorem IsNormalized.mul {ω η : ScalarThreeCochain G}
-    (hω : IsNormalized ω) (hη : IsNormalized η) : IsNormalized (ω * η) := by
+/-- Pointwise multiplication preserves normalized scalar three-cochains. -/
+theorem IsNormalized₃.mul {ω η : G × G × G → ℂˣ}
+    (hω : IsNormalized₃ ω) (hη : IsNormalized₃ η) : IsNormalized₃ (ω * η) := by
   rcases hω with ⟨hω₁, hω₂, hω₃⟩
   rcases hη with ⟨hη₁, hη₂, hη₃⟩
-  refine ⟨fun h k => ?_, fun g k => ?_, fun g h => ?_⟩
-  · simp [hω₁, hη₁]
-  · simp [hω₂, hη₂]
-  · simp [hω₃, hη₃]
+  exact ⟨fun h k ↦ by simp [hω₁, hη₁], fun g k ↦ by simp [hω₂, hη₂],
+    fun g h ↦ by simp [hω₃, hη₃]⟩
 
-/-- A gauge preserves normalization when its scalar 2-cochain is normalized. -/
-theorem IsNormalized.fusionGauge {ω : ScalarThreeCochain G}
-    (hω : IsNormalized ω) {β : ScalarCocycle G} (hβ : β.IsNormalized) :
-    IsNormalized (fusionGauge β ω) :=
-  (isNormalized_coboundary hβ).mul hω
+/-- Pointwise inversion preserves normalized scalar three-cochains. -/
+theorem IsNormalized₃.inv {ω : G × G × G → ℂˣ} (hω : IsNormalized₃ ω) :
+    IsNormalized₃ ω⁻¹ := by
+  rcases hω with ⟨hω₁, hω₂, hω₃⟩
+  exact ⟨fun h k ↦ by simp [hω₁], fun g k ↦ by simp [hω₂], fun g h ↦ by simp [hω₃]⟩
 
-/-- Two scalar 3-cochains are cohomologous when the first is obtained from the
-second by the gauge action of arXiv:2502.20257, `eq:omegagauge`. -/
-def CohomologousTo (ω η : ScalarThreeCochain G) : Prop :=
-  ∃ β : ScalarCocycle G, fusionGauge β η = ω
+/-- A scalar two-cochain has normalized three-coboundary exactly when its values on both
+identity axes agree with one constant. Normalizing that constant to one is sufficient but
+not necessary. -/
+theorem isNormalized₃_d₂₃_iff (β : G × G → ℂˣ) :
+    IsNormalized₃
+        (fun p ↦ ((scalarRepresentationEquiv G).symm
+          (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
+            (fun q ↦ scalarRepresentationEquiv G (Additive.ofMul (β q))) p)).toMul) ↔
+      ∃ c : ℂˣ, (∀ g, β (1, g) = c) ∧ (∀ g, β (g, 1) = c) := by
+  constructor
+  · rintro ⟨hleft, hmiddle, -⟩
+    refine ⟨β (1, 1), fun g ↦ ?_, fun g ↦ ?_⟩
+    · have h := hleft 1 g
+      dsimp only at h
+      rw [d₂₃_toMul_apply] at h
+      exact div_eq_one.mp (by simpa using h)
+    · have h := hmiddle g 1
+      dsimp only at h
+      rw [d₂₃_toMul_apply] at h
+      exact (div_eq_one.mp (by simpa using h)).symm
+  · rintro ⟨c, hleft, hright⟩
+    refine ⟨fun h k ↦ ?_, fun g k ↦ ?_, fun g h ↦ ?_⟩
+    · dsimp only
+      rw [d₂₃_toMul_apply]
+      simp [hleft]
+    · dsimp only
+      rw [d₂₃_toMul_apply]
+      simp only [one_mul, mul_one, hleft, hright]
+      rw [mul_comm]
+      simp
+    · dsimp only
+      rw [d₂₃_toMul_apply]
+      simp [hright]
 
-namespace CohomologousTo
+/-- A normalized scalar two-cochain has normalized three-coboundary. -/
+theorem isNormalized₃_d₂₃ {β : G × G → ℂˣ} (hβ : IsNormalized₂ β) :
+    IsNormalized₃
+      (fun p ↦ ((scalarRepresentationEquiv G).symm
+        (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
+          (fun q ↦ scalarRepresentationEquiv G (Additive.ofMul (β q))) p)).toMul) :=
+  (isNormalized₃_d₂₃_iff β).2 ⟨1, hβ.1, hβ.2⟩
 
-/-- Cohomologous-to is reflexive. -/
-theorem refl (ω : ScalarThreeCochain G) : CohomologousTo ω ω :=
-  ⟨fun _ => 1, fusionGauge_one ω⟩
-
-/-- Cohomologous-to is symmetric. -/
-theorem symm {ω η : ScalarThreeCochain G} (h : CohomologousTo ω η) :
-    CohomologousTo η ω := by
-  obtain ⟨β, hβ⟩ := h
-  refine ⟨β⁻¹, ?_⟩
-  rw [← hβ, fusionGauge_comp, mul_inv_cancel]
-  exact fusionGauge_one η
-
-/-- Cohomologous-to is transitive. -/
-theorem trans {ω η θ : ScalarThreeCochain G}
-    (hωη : CohomologousTo ω η) (hηθ : CohomologousTo η θ) :
-    CohomologousTo ω θ := by
-  obtain ⟨β, hβ⟩ := hωη
-  obtain ⟨γ, hγ⟩ := hηθ
-  refine ⟨γ * β, ?_⟩
-  calc
-    fusionGauge (γ * β) θ = fusionGauge β (fusionGauge γ θ) :=
-      (fusionGauge_comp γ β θ).symm
-    _ = fusionGauge β η := congrArg (fusionGauge β) hγ
-    _ = ω := hβ
-
-/-- Cohomologous-to is an equivalence relation. -/
-theorem equivalence : Equivalence (CohomologousTo (G := G)) :=
-  ⟨refl, symm, trans⟩
-
-end CohomologousTo
-
-/-- A scalar 3-cochain has trivial gauge class when it is cohomologous to
-the constant cochain one. -/
-def IsTrivialGaugeClass (ω : ScalarThreeCochain G) : Prop :=
-  CohomologousTo ω (fun _ _ _ => 1)
-
-/-- Every scalar three-cocycle admits a normalized representative. The explicit gauge
-is `β(g,h) = ω(g,1,1) / ω(1,1,h)`, giving the normalization used in
-arXiv:2203.12563, Section 6, and arXiv:2502.20257, `eq:triv_omegas`. -/
-theorem exists_isNormalized_cohomologousTo {ω : ScalarThreeCochain G}
-    (hw : IsCocycle ω) : ∃ ν, IsCocycle ν ∧ IsNormalized ν ∧ CohomologousTo ν ω := by
-  have hlast (g h : G) : ω g h 1 = ω (g * h) 1 1 / ω h 1 1 := by
+/-- Every scalar three-cocycle admits a normalized representative in the same `H³(G, ℂˣ)`
+class. The explicit gauge two-cochain is `β(g,h) = ω(g,1,1) / ω(1,1,h)`, giving the
+normalization used in arXiv:2203.12563, Section 6, and arXiv:2502.20257, `eq:triv_omegas`. -/
+theorem exists_isNormalized₃_H3π_eq {ω : G × G × G → ℂˣ}
+    (hω : groupCohomology.IsMulCocycle₃ ω) :
+    ∃ (ν : G × G × G → ℂˣ) (hν : groupCohomology.IsMulCocycle₃ ν),
+      IsNormalized₃ ν ∧
+        groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
+            (groupCohomology.cocyclesOfIsMulCocycle₃ hν) =
+          groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
+            (groupCohomology.cocyclesOfIsMulCocycle₃ hω) := by
+  have hw := (isMulCocycle₃_iff ω).1 hω
+  have hlast (g h : G) : ω (g, h, 1) = ω (g * h, 1, 1) / ω (h, 1, 1) := by
     have he := hw g h 1 1
     simp only [mul_one] at he
-    rw [mul_comm (ω (g * h) 1 1) (ω g h 1), mul_assoc] at he
+    rw [mul_comm (ω (g * h, 1, 1)) (ω (g, h, 1)), mul_assoc] at he
     exact eq_div_iff_mul_eq'.2 (mul_left_cancel he).symm
-  have hfirst (g h : G) : ω 1 g h = ω 1 1 (g * h) / ω 1 1 g := by
+  have hfirst (g h : G) : ω (1, g, h) = ω (1, 1, g * h) / ω (1, 1, g) := by
     have he := hw 1 1 g h
     simp only [mul_one, one_mul] at he
-    rw [mul_comm (ω 1 1 g) (ω 1 g h), mul_assoc] at he
+    rw [mul_comm (ω (1, 1, g)) (ω (1, g, h)), mul_assoc] at he
     apply eq_div_iff_mul_eq'.2
-    simpa only [mul_comm (ω 1 1 g) (ω 1 g h)] using (mul_left_cancel he).symm
-  have hmid (g h : G) : ω g 1 h = ω g 1 1 * ω 1 1 h := by
+    simpa only [mul_comm (ω (1, 1, g)) (ω (1, g, h))] using (mul_left_cancel he).symm
+  have hmid (g h : G) : ω (g, 1, h) = ω (g, 1, 1) * ω (1, 1, h) := by
     have he := hw g 1 1 h
     simp only [mul_one, one_mul] at he
-    rw [mul_comm (ω g 1 1) (ω g 1 h), mul_assoc] at he
+    rw [mul_comm (ω (g, 1, 1)) (ω (g, 1, h)), mul_assoc] at he
     exact mul_left_cancel he
-  have h0 : ω 1 1 1 = 1 := by
-    have he : ω 1 1 1 * 1 = ω 1 1 1 * ω 1 1 1 := by
+  have h0 : ω (1, 1, 1) = 1 := by
+    have he : ω (1, 1, 1) * 1 = ω (1, 1, 1) * ω (1, 1, 1) := by
       simpa only [mul_one] using hmid 1 1
     exact (mul_left_cancel he).symm
-  let β : ScalarCocycle G := fun p ↦ ω p.1 1 1 / ω 1 1 p.2
-  refine ⟨fusionGauge β ω, hw.fusionGauge β, ?_, ⟨β, rfl⟩⟩
-  constructor
-  · intro g h
-    dsimp [fusionGauge, coboundary, β]
-    rw [hfirst g h]
-    simp only [one_mul, h0]
+  let β : G × G → ℂˣ := fun p ↦ ω (p.1, 1, 1) / ω (1, 1, p.2)
+  let ν : G × G × G → ℂˣ :=
+    (fun p ↦ ((scalarRepresentationEquiv G).symm
+      (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
+        (fun q ↦ scalarRepresentationEquiv G (Additive.ofMul (β q))) p)).toMul) * ω
+  have hν : groupCohomology.IsMulCocycle₃ ν := isMulCocycle₃_mul (isMulCocycle₃_d₂₃ β) hω
+  have hν_eq : groupCohomology.IsMulCoboundary₃ (ν / ω) := by
+    rw [isMulCoboundary₃_div_iff]
+    refine ⟨β, fun g h k ↦ ?_⟩
+    change (β (g, h * k) * β (h, k)) / (β (g, h) * β (g * h, k)) * ω (g, h, k) =
+      ((scalarRepresentationEquiv G).symm
+        (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
+          (fun q ↦ scalarRepresentationEquiv G (Additive.ofMul (β q))) (g, h, k))).toMul *
+        ω (g, h, k)
+    rw [d₂₃_toMul_apply β g h k]
+  refine ⟨ν, hν, ?_, (H3π_eq_iff_isMulCoboundary₃_div hν hω).2 hν_eq⟩
+  have hν_apply (g h k : G) :
+      ν (g, h, k) = (β (g, h * k) * β (h, k)) / (β (g, h) * β (g * h, k)) * ω (g, h, k) := by
+    change ((scalarRepresentationEquiv G).symm
+      (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
+        (fun q ↦ scalarRepresentationEquiv G (Additive.ofMul (β q))) (g, h, k))).toMul *
+      ω (g, h, k) = _
+    rw [d₂₃_toMul_apply β g h k]
+  refine ⟨fun g h ↦ ?_, fun g h ↦ ?_, fun g h ↦ ?_⟩
+  · rw [hν_apply, hfirst g h]
+    simp only [β, one_mul, h0]
     apply Units.ext
     push_cast
     field_simp
-  · constructor
-    · intro g h
-      dsimp [fusionGauge, coboundary, β]
-      rw [hmid g h]
-      simp only [one_mul, mul_one, h0]
-      apply Units.ext
-      push_cast
-      field_simp
-    · intro g h
-      dsimp [fusionGauge, coboundary, β]
-      rw [hlast g h]
-      simp only [mul_one, h0]
-      apply Units.ext
-      push_cast
-      field_simp
+  · rw [hν_apply, hmid g h]
+    simp only [β, one_mul, mul_one, h0]
+    apply Units.ext
+    push_cast
+    field_simp
+  · rw [hν_apply, hlast g h]
+    simp only [β, mul_one, h0]
+    apply Units.ext
+    push_cast
+    field_simp
 
-/-! ### Restriction along a homomorphism -/
-
-variable {H : Type} [Group H]
-
-/-- Restriction of a scalar three-cochain along a group homomorphism `f : H →* G`, the
-three-cochain analogue of `ScalarCocycle.comap`. -/
-def comap (f : H →* G) (ω : ScalarThreeCochain G) : ScalarThreeCochain H :=
-  fun a b c ↦ ω (f a) (f b) (f c)
-
-@[simp]
-theorem comap_apply (f : H →* G) (ω : ScalarThreeCochain G) (a b c : H) :
-    comap f ω a b c = ω (f a) (f b) (f c) := rfl
-
-/-- Restriction preserves the three-cocycle equation. -/
-theorem IsCocycle.comap {ω : ScalarThreeCochain G} (hω : IsCocycle ω) (f : H →* G) :
-    IsCocycle (comap f ω) := by
-  intro a b c e
-  simpa only [comap_apply, map_mul] using hω (f a) (f b) (f c) (f e)
-
-/-- Restriction commutes with gauges: the gauge of the restriction by the restricted
-two-cochain is the restriction of the gauge. -/
-theorem comap_fusionGauge (f : H →* G) (β : ScalarCocycle G) (ω : ScalarThreeCochain G) :
-    comap f (fusionGauge β ω) = fusionGauge (β.comap f) (comap f ω) := by
-  funext a b c
-  simp [fusionGauge, coboundary, map_mul]
-
-/-- Restriction preserves cohomologous pairs. -/
-theorem CohomologousTo.comap {ω η : ScalarThreeCochain G} (h : CohomologousTo ω η)
-    (f : H →* G) : CohomologousTo (comap f ω) (comap f η) := by
-  obtain ⟨β, rfl⟩ := h
-  exact ⟨β.comap f, (comap_fusionGauge f β η).symm⟩
-
-end ScalarThreeCochain
+end ScalarCohomology
