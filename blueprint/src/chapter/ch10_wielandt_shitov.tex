@@ -1,0 +1,571 @@
+\section{The quadratic exact-length bound}\label{sec:wielandt_shitov}
+
+This section establishes Yaroslav Shitov's quadratic exact-length bound
+$D^2+2D-3$ over an arbitrary field~\cite{Shitov2026Growth}, and deduces
+the corresponding upper bound on the quantum Wielandt index of normal
+and primitive Kraus families.
+
+\subsection{Lexicographic word bases and persistent prefixes}
+
+\begin{definition}[Lexicographic basic words]\label{def:shitov_basic_word}
+    \lean{Wielandt.wordEval, Wielandt.earlierSpan, Wielandt.IsBasicWord}
+    \leanok
+    Let $R$ be an algebra over a field $\mathbb{F}$, let $I$ be a linearly
+    ordered alphabet, and let $A=(A_i)_{i\in I}$ be a family in $R$. For a
+    word $w=(i_1,\ldots,i_n)\in I^*$, its evaluation is the product
+    $A^w = A_{i_1}\cdots A_{i_n}$, with the empty word evaluating to~$1$.
+    The earlier span of $w$ is
+    \begin{align}
+        \mathcal{E}_A(w)
+        = \spn_{\mathbb{F}}\{A^v : |v|=|w|,\ v <_{\mathrm{lex}} w\},
+        \notag
+    \end{align}
+    and $w$ is \emph{basic} if $A^w \notin \mathcal{E}_A(w)$.
+\end{definition}
+
+\begin{theorem}[Basis and factor closure of basic words]%
+    \label{thm:shitov_basic_word_basis}
+    \lean{Wielandt.eval_mem_span_basicWords,
+        Wielandt.IsBasicWord.of_factor,
+        Wielandt.linearIndepOn_basicWords,
+        Wielandt.span_basicWords_eq,
+        Wielandt.span_evalWords_eq_pow,
+        Wielandt.submodule_pow_eq_top_of_le,
+        Wielandt.card_basicWords}
+    \leanok
+    \uses{def:shitov_basic_word}
+    Let $A=(A_i)_{i\in I}$ be a family in an $\mathbb{F}$-algebra $R$,
+    with $I$ linearly ordered, and set $S = \spn_{\mathbb{F}}\{A_i : i\in I\}$.
+    \begin{enumerate}
+        \item Every contiguous factor of a basic word is basic.
+        \item For each $n\in\N$, the evaluations of basic words of length~$n$
+              are linearly independent, and
+              $\spn_{\mathbb{F}}\{A^w : |w|=n\} = S^n$.
+        \item If $I$ is well-ordered, every $A^w$ lies in the span of the
+              evaluations of basic words $v\le_{\mathrm{lex}} w$ of length
+              $|w|$; hence the basic words of length~$n$ span $S^n$, and when
+              $R$ is finite-dimensional their cardinality equals
+              $\dim_{\mathbb{F}} S^n$.
+        \item If $S^m = R$ for some $m>0$, then $S^n = R$ for all $n\ge m$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    Factor closure follows because multiplying on the left by $A^u$ and on
+    the right by $A^w$ is linear and strictly preserves lexicographic order
+    on fixed-length words. Linear independence follows by induction on
+    finite subsets using the lexicographically largest word. Shortlex
+    well-founded induction reduces each non-basic word to strictly earlier
+    words of the same length, giving spanning and the dimension count.
+    Finally, $S^m = R$ with $m>0$ gives $R = S^{m-1} S \subseteq R S$, so
+    $S^{n+1} = S^n S = R$ propagates by induction.
+\end{proof}
+
+\begin{theorem}[Column-space characterization of left multiples]%
+    \label{thm:shitov_column_postcomp}
+    \lean{Wielandt.postcomp,
+        Wielandt.postcomp_comp,
+        Wielandt.range_postcomp_comp_le,
+        Wielandt.mem_iSup_range_postcomp_iff}
+    \leanok
+    Let $U,V,W,Z$ be vector spaces over $\mathbb{F}$. For a linear map
+    $P : V\to W$, write $L_P : \operatorname{Hom}_{\mathbb{F}}(U,V)\to
+    \operatorname{Hom}_{\mathbb{F}}(U,W)$ for postcomposition
+    $f\mapsto P\circ f$. Then $L_Q \circ L_P = L_{Q\circ P}$ and
+    $\ran(L_{P\circ R})\subseteq\ran(L_P)$ for $Q:W\to Z$ and
+    $R\in\End_{\mathbb{F}}(V)$. When $U$ is finite-dimensional, a map
+    $g : U\to W$ belongs to $\sum_i \ran(L_{A_i})$ for a family
+    $A_i : V\to W$ if and only if
+    \begin{align}
+        \ran(g) \subseteq \sum_i \ran(A_i).
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    The composition identities are immediate from associativity of
+    composition. For the range criterion, evaluating a sum of postcompositions
+    at any vector in $U$ lands in $\sum_i \ran(A_i)$. Conversely, expanding
+    $g$ along a finite basis $(b_j)$ of $U$ writes $g$ as a sum of rank-one
+    maps $x\mapsto b_j^*(x)g(b_j)$; each vector $g(b_j)\in\sum_i\ran(A_i)$
+    lifts to a sum of terms in $\ran(L_{A_i})$.
+\end{proof}
+
+\begin{definition}[Earlier column spaces and persistent prefixes]%
+    \label{def:shitov_persistent_prefix}
+    \lean{Wielandt.earlierColumns, Wielandt.IsPersistentPrefix}
+    \leanok
+    \uses{def:shitov_basic_word}
+    Let $A=(A_i)_{i\in I}$ be a family in $\End_{\mathbb{F}}(V)$ with $I$
+    linearly ordered. For $w\in I^*$, the earlier column space is
+    \begin{align}
+        C_A(w) = \sum_{\substack{|v|=|w|\\ v<_{\mathrm{lex}} w}} \ran(A^v)
+        \subseteq V.
+        \notag
+    \end{align}
+    A word $w$ is a \emph{persistent prefix} if $\ran(A^w) \not\subseteq C_A(w)$.
+\end{definition}
+
+\begin{theorem}[Basic-extension criterion and head count]%
+    \label{thm:shitov_persistent_prefix_criterion}
+    \lean{Wielandt.range_postcomp_le_of_full_suffix,
+        Wielandt.postcomp_eval_append,
+        Wielandt.IsBasicWord.persistentPrefix_of_full_suffix,
+        Wielandt.IsPersistentPrefix.exists_basic_append,
+        Wielandt.exists_basic_append_iff,
+        Wielandt.earlierColumns_sup_le,
+        Wielandt.card_persistentPrefixes_le}
+    \leanok
+    \uses{def:shitov_basic_word, def:shitov_persistent_prefix}
+    Let $V$ be finite-dimensional over $\mathbb{F}$, let $A=(A_i)_{i\in I}$
+    be a family in $\End_{\mathbb{F}}(V)$, and set
+    $S=\spn_{\mathbb{F}}\{A_i : i\in I\}$.
+    \begin{enumerate}
+        \item If $S^n = \End_{\mathbb{F}}(V)$ and $P : V\to W$ is linear, any
+              subspace of $\operatorname{Hom}_{\mathbb{F}}(V,W)$ containing
+              all $P\circ A^v$ with $|v|=n$ contains $\ran(L_P)$.
+        \item If $I$ is well-ordered and $S^n = \End_{\mathbb{F}}(V)$, then a
+              word $w$ admits a word $t$ of length~$n$ such that $wt$ is basic
+              if and only if $w$ is a persistent prefix.
+        \item For every length $g\in\N$, the number of persistent prefixes of
+              length~$g$ is at most $\dim_{\mathbb{F}} V$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:shitov_basic_word_basis, thm:shitov_column_postcomp}
+    Part~(1) follows from $S^n = \spn_{\mathbb{F}}\{A^v : |v|=n\}$ and
+    linearity of $L_P$. In~(2), if $\ran(A^w)\subseteq C_A(w)$, then for any
+    $|t|=n$, Theorem~\ref{thm:shitov_column_postcomp} places $A^{wt}$ in
+    $\sum_{v<w}\ran(L_{A^v})$, which lies in $\mathcal{E}_A(wt)$ by~(1).
+    Conversely, if no $wt$ with $|t|=n$ is basic, lexicographic reduction of
+    each $A^{ws}$ ($|s|=n$) uses only basic words whose length-$|w|$ prefix is
+    strictly earlier than $w$; by~(1) and
+    Theorem~\ref{thm:shitov_column_postcomp}, $\ran(A^w)\subseteq C_A(w)$.
+    For~(3), $C_A(u)+\ran(A^u)\subseteq C_A(v)$ whenever $|u|=|v|$ and
+    $u<_{\mathrm{lex}} v$, so the subspaces $C_A(w)+\ran(A^w)$ have strictly
+    increasing positive dimensions in $V$ along the persistent prefixes of
+    length~$g$.
+\end{proof}
+
+\subsection{Deterministic positions and periodic continuations}
+
+\begin{definition}[Factor-closed languages and deterministic positions]%
+    \label{def:shitov_factor_closed_steady}
+    \lean{Wielandt.WordLanguage.FactorClosed,
+        Wielandt.WordLanguage.FactorClosed.take,
+        Wielandt.WordLanguage.FactorClosed.drop,
+        Wielandt.WordLanguage.wordsAt,
+        Wielandt.WordLanguage.heads,
+        Wielandt.WordLanguage.Steady,
+        Wielandt.WordLanguage.steady_iff}
+    \leanok
+    A language $L\subseteq I^*$ is \emph{factor-closed} if $uvw\in L$ implies
+    $v\in L$ (in particular, $L$ is closed under taking and dropping prefixes).
+    Write $L_q = \{w\in L : |w|=q\}$ and $H_{q,p}(L)$ for the set of
+    length-$p$ prefixes of words in $L_q$. Position $p$ is
+    \emph{deterministic at length~$q$} if taking the first $p$ letters is
+    injective on $H_{q,p+1}(L)$, meaning that any two words in $L_q$ sharing
+    their length-$p$ prefix also share their length-$(p+1)$ prefix.
+\end{definition}
+
+\begin{theorem}[Propagation and counting of deterministic positions]%
+    \label{thm:shitov_steady_propagation}
+    \lean{Wielandt.WordLanguage.Steady.step_left,
+        Wielandt.WordLanguage.Steady.step_right,
+        Wielandt.WordLanguage.Steady.shift,
+        Wielandt.WordLanguage.Steady.of_length_le,
+        Wielandt.WordLanguage.Steady.propagate,
+        Wielandt.WordLanguage.take_eq_of_steady_interval,
+        Wielandt.WordLanguage.ncard_heads_lt_of_not_steady,
+        Wielandt.WordLanguage.exists_steady_of_ncard_heads_le}
+    \leanok
+    \uses{def:shitov_factor_closed_steady}
+    Let $L\subseteq I^*$ be a language.
+    \begin{enumerate}
+        \item If $L$ is factor-closed and position $p<q$ is deterministic at
+              length~$q$, then position $p'$ is deterministic at length~$q'$
+              whenever $p\le p'$ and $q+p'\le q'+p$.
+        \item If every position $i\in[p,r)$ is deterministic at length~$q$,
+              then words in $L_q$ with the same length-$p$ prefix agree on
+              their first $r$ letters.
+        \item If $L_q$ is finite, each non-deterministic position $p$ satisfies
+              $|H_{q,p}(L)| < |H_{q,p+1}(L)|$; consequently, if $p>0$ and
+              $|H_{q,p}(L)|\le p$, then some position $i<p$ is deterministic
+              at length~$q$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    For~(1), dropping the last letter gives determinism at $(p,q+1)$ and
+    dropping the first letter gives determinism at $(p+1,q+1)$; iterating
+    both steps yields $(p',q')$. Part~(2) is induction on $r\ge p$.
+    For~(3), the prefix map $H_{q,p+1}(L)\to H_{q,p}(L)$ is surjective, so
+    failure of injectivity implies a strict increase in cardinality; if no
+    position below $p$ were deterministic, $L_q$ would be nonempty and
+    $|H_{q,k}(L)| > k$ for all $k\le p$, contradicting $|H_{q,p}(L)|\le p$.
+\end{proof}
+
+\begin{theorem}[Periodic continuations of deterministic languages]%
+    \label{thm:shitov_periodic_continuation}
+    \lean{Wielandt.WordLanguage.repeatWord,
+        Wielandt.WordLanguage.repeatWord_zero,
+        Wielandt.WordLanguage.repeatWord_succ,
+        Wielandt.WordLanguage.length_repeatWord,
+        Wielandt.WordLanguage.exists_periodic_continuation}
+    \leanok
+    \uses{def:shitov_factor_closed_steady}
+    Write $\rho^m$ for the $m$-fold concatenation of a word $\rho$, of length
+    $m|\rho|$. Let $L\subseteq I^*$ be a factor-closed language in which every
+    word admits a one-letter right extension in $L$, position $h$ is
+    deterministic at length $h+1$, and $L_h$ is finite. Then every $s\in L_h$
+    admits words $u,\rho\in I^*$ such that $u$ begins with $s$,
+    $|u|\ge h$, $|\rho|>0$, $|u|+|\rho|\le h+|L_h|$, and
+    $u\rho^m\in L$ for every $m\in\N$.
+\end{theorem}
+
+\begin{proof}\leanok
+    Determinism at length $h+1$ makes the one-letter extension of each state
+    $s\in L_h$ unique, defining a transition map $f:L_h\to L_h$ that shifts
+    the length-$h$ window right by one letter. By the pigeonhole principle on
+    $L_h$, there exist $t\ge 0$ and $r>0$ with $t+r\le |L_h|$ and
+    $f^r(f^t(s))=f^t(s)$. Collecting the first $t$ emitted letters after $s$
+    into $u$ and the $r$ cycle letters into $\rho$ produces $u\rho^m\in L$
+    for all $m\in\N$ by induction on the number of emitted letters.
+\end{proof}
+
+\begin{theorem}[Head and tail deterministic positions for basic words]%
+    \label{thm:shitov_basic_deterministic_positions}
+    \lean{Wielandt.factorClosed_basicWords,
+        Wielandt.finite_wordsAt_basicWords,
+        Wielandt.heads_basicWords_eq,
+        Wielandt.factorClosed_persistentPrefixes,
+        Wielandt.IsPersistentPrefix.exists_persistent_snoc,
+        Wielandt.exists_steady_near_head,
+        Wielandt.exists_steady_near_tail}
+    \leanok
+    \uses{def:shitov_basic_word, def:shitov_persistent_prefix,
+        def:shitov_factor_closed_steady}
+    Let $V$ be finite-dimensional over $\mathbb{F}$ of dimension $D>0$, let
+    $I$ be well-ordered, and let $A=(A_i)_{i\in I}$ be a family in
+    $\End_{\mathbb{F}}(V)$ with $S=\spn_{\mathbb{F}}\{A_i : i\in I\}$.
+    \begin{enumerate}
+        \item The language of basic words is factor-closed with finite level
+              sets, and has a deterministic position $p < D^2$ at length~$D^2$.
+        \item If $S^{q-g} = \End_{\mathbb{F}}(V)$ with $g\le q$, the length-$g$
+              heads of basic words of length~$q$ are precisely the persistent
+              prefixes of length~$g$.
+        \item If $S^N = \End_{\mathbb{F}}(V)$ with $N>0$, then the language
+              of persistent prefixes is factor-closed and closed under
+              one-letter right extension, and basic words of length $N+D$
+              have a deterministic position $h < D$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:shitov_basic_word_basis, thm:shitov_persistent_prefix_criterion,
+        thm:shitov_steady_propagation}
+    Factor closure and finiteness follow from
+    Theorem~\ref{thm:shitov_basic_word_basis}, which also bounds the number of
+    basic words of length $D^2$ by $\dim_{\mathbb{F}}\End_{\mathbb{F}}(V)=D^2$,
+    yielding $p<D^2$ by Theorem~\ref{thm:shitov_steady_propagation}.
+    Part~(2) is immediate from
+    Theorem~\ref{thm:shitov_persistent_prefix_criterion}(2). Factor closure and
+    one-letter right extension of persistent prefixes follow by lifting a
+    persistent prefix to a basic word with a length-$N$ (or length-$(N+1)$)
+    suffix. Finally, at length $q=N+D$ and prefix length $g=D$,
+    Theorem~\ref{thm:shitov_persistent_prefix_criterion}(3) gives at most $D$
+    heads, so Theorem~\ref{thm:shitov_steady_propagation}(3) yields $h<D$.
+\end{proof}
+
+\begin{definition}[Deterministic head and tail positions]%
+    \label{def:shitov_basic_positions}
+    \lean{Wielandt.BasicPositions, Wielandt.BasicPositions.suffixLength}
+    \leanok
+    \uses{def:shitov_basic_word, def:shitov_factor_closed_steady}
+    For $A=(A_i)_{i\in I}$ in $\End_{\mathbb{F}}(V)$ and $N\in\N$, a pair of
+    \emph{basic positions} consists of integers $h < D = \dim_{\mathbb{F}} V$
+    and $p < D^2$ such that $h$ is the least deterministic position for basic
+    words of length $N+D$ and $p$ is deterministic for basic words of length
+    $D^2$. Its \emph{suffix length} is $e = D^2 - (p + 1)$.
+\end{definition}
+
+\begin{theorem}[Determined middle and periodic prefixes of long basic words]%
+    \label{thm:shitov_basic_period_structure}
+    \lean{Wielandt.IsPersistentPrefix.exists_basic_extension,
+        Wielandt.steady_basicWords_iff_persistent,
+        Wielandt.exists_basicPositions,
+        Wielandt.BasicPositions.head_le_tail,
+        Wielandt.BasicPositions.take_eq_of_head_eq,
+        Wielandt.BasicPositions.take_eq_of_persistent,
+        Wielandt.BasicPositions.exists_periodic_prefix}
+    \leanok
+    \uses{def:shitov_persistent_prefix, def:shitov_basic_positions}
+    Let $V$ have dimension $D>0$, let $I$ be well-ordered, and suppose
+    $S^N = \End_{\mathbb{F}}(V)$ with $N>0$. Then a pair of basic positions
+    $(h,p)$ exists, satisfies $h\le p$, and has the following properties:
+    \begin{enumerate}
+        \item Every persistent prefix extends to a basic word of any larger
+              length, and for $i+1\le q$ with $S^{q-(i+1)}=\End_{\mathbb{F}}(V)$,
+              determinism at $(i,q)$ for basic words is equivalent to
+              determinism at $(i,i+1)$ for persistent prefixes.
+        \item For every $q\ge N+D+D^2$, two basic words of length~$q$ with the
+              same length-$h$ prefix agree on their first $q-e$ letters; in
+              particular, any persistent prefix $z$ of length at most $q-e$
+              with the same length-$h$ head coincides with the length-$|z|$
+              prefix of the basic word.
+        \item Every persistent prefix $w$ of length~$h$ admits words
+              $u,\rho\in I^*$ with $u$ beginning with $w$, $|u|\ge h$,
+              $|\rho|>0$, $|u|+|\rho|\le h+D$, and $u\rho^m$ persistent for
+              every $m\in\N$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:shitov_basic_word_basis, thm:shitov_persistent_prefix_criterion,
+        thm:shitov_steady_propagation, thm:shitov_periodic_continuation,
+        thm:shitov_basic_deterministic_positions}
+    Theorem~\ref{thm:shitov_basic_deterministic_positions} provides $p<D^2$
+    and a deterministic position below $D$ at length $N+D$; taking the least
+    such position gives $h$. Propagating $p$ to length $N+D+D^2$ translates
+    it to determinism of persistent prefixes and back to length $N+D$, forcing
+    $h\le p$ by minimality of $h$. For~(2),
+    Theorem~\ref{thm:shitov_steady_propagation}(1) makes every position in
+    $[h,q-e)$ deterministic at length~$q$ (from $h$ for $i<p$ and from $p$
+    for $i\ge p$), and Theorem~\ref{thm:shitov_steady_propagation}(2) gives
+    equality of prefixes; extending a persistent $z$ to a basic word of
+    length~$q$ gives the second claim. Part~(3) applies
+    Theorem~\ref{thm:shitov_periodic_continuation} to the persistent prefixes
+    at state length~$h$, using
+    Theorem~\ref{thm:shitov_persistent_prefix_criterion}(3) to bound the state
+    count by~$D$.
+\end{proof}
+
+\subsection{Orbit quotients and lifting through column quotients}
+
+\begin{definition}[Orbit kernel]\label{def:shitov_orbit_kernel}
+    \lean{Wielandt.orbitKernel,
+        Wielandt.orbitKernel_le_ker,
+        Wielandt.orbitKernel_invariant}
+    \leanok
+    For a linear map $M : V\to W$ and an endomorphism $R\in\End_{\mathbb{F}}(V)$,
+    the \emph{orbit kernel} is
+    \begin{align}
+        K(M,R) = \bigcap_{j\ge 0} \ker(M\circ R^j) \subseteq V.
+        \notag
+    \end{align}
+    It satisfies $K(M,R)\subseteq\ker(M)$ and $R(K(M,R))\subseteq K(M,R)$.
+\end{definition}
+
+\begin{theorem}[Shortening powers in the orbit quotient]%
+    \label{thm:shitov_orbit_quotient_shorten}
+    \lean{Wielandt.orbitKernel_mkQ_comp_eq_zero,
+        Wielandt.map_postcomp_pow_shorten}
+    \leanok
+    \uses{def:shitov_orbit_kernel, thm:shitov_column_postcomp}
+    Let $M : V\to W$, $R\in\End_{\mathbb{F}}(V)$, and let $Q : V\to V/K(M,R)$
+    be the quotient map.
+    \begin{enumerate}
+        \item If $P\in\End_{\mathbb{F}}(V)$ satisfies $M\circ R^j\circ P = 0$
+              for all $j\ge 0$, then $Q\circ P = 0$.
+        \item Suppose $V$ is finite-dimensional, $S\subseteq\End_{\mathbb{F}}(V)$
+              is a linear subspace, and $b\le m$. If
+              $L_{Q\circ R^m}(S) = \ran(L_{Q\circ R^b})$, then
+              $L_{M\circ R^b}(S) = \ran(L_{M\circ R^b})$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    Part~(1) is direct from the definition of $K(M,R)$. For~(2), since
+    $K(M,R)$ is $R$-invariant, $R$ induces $T\in\End_{\mathbb{F}}(V/K(M,R))$
+    with $Q\circ R = T\circ Q$, so $T^{m-b}\circ(Q\circ R^b) = Q\circ R^m$.
+    Therefore $L_{T^{m-b}}$ maps $L_{Q\circ R^b}(S)$ onto
+    $\ran(L_{Q\circ R^b})$. Comparing finite dimensions forces
+    $L_{Q\circ R^b}(S) = \ran(L_{Q\circ R^b})$. Since $K(M,R)\subseteq\ker(M)$,
+    $M$ factors through $Q$, and postcomposing with the induced map
+    $V/K(M,R)\to W$ yields $L_{M\circ R^b}(S) = \ran(L_{M\circ R^b})$.
+\end{proof}
+
+\begin{theorem}[Common-prefix span and earlier-prefix annihilation]%
+    \label{thm:shitov_prefix_spans}
+    \lean{Wielandt.wordEval_mem_pow,
+        Wielandt.eval_mem_span_heads_le,
+        Wielandt.postcomp_map_eq_range_of_common_prefix,
+        Wielandt.comp_eval_eq_zero_of_earlier_prefix}
+    \leanok
+    \uses{def:shitov_basic_word, def:shitov_factor_closed_steady}
+    Let $I$ be well-ordered, $A=(A_i)_{i\in I}$ in $\End_{\mathbb{F}}(V)$,
+    $S=\spn_{\mathbb{F}}\{A_i : i\in I\}$, and $P : V\to W$ a linear map
+    annihilating $A^v$ for all words $v$ of length $|w|$ with
+    $v<_{\mathrm{lex}} w$.
+    \begin{enumerate}
+        \item Every $A^t$ lies in $S^{|t|}$, and $A^{wt}$ lies in the span of
+              basic words of length $|wt|$ whose length-$|w|$ prefix is at most
+              $w$.
+        \item Suppose $w$ is a prefix of $u$, $S^{|u|+e-|w|} = \End_{\mathbb{F}}(V)$,
+              and every basic word of length $|u|+e$ starting with $w$ starts
+              with $u$. Then
+              $L_{P\circ A^u}(S^e) = \ran(L_{P\circ A^w})$.
+        \item Suppose $u$ begins with $w$, $S^e = \End_{\mathbb{F}}(V)$, and
+              every basic word $v$ of length $|u|+e$ starting with $w$
+              satisfies $u <_{\mathrm{lex}} v_{\le |u|}$. Then
+              $P\circ A^u = 0$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:shitov_basic_word_basis, thm:shitov_persistent_prefix_criterion}
+    Part~(1) uses Theorem~\ref{thm:shitov_basic_word_basis}. For~(2), the
+    inclusion $\subseteq$ follows because $w$ is a prefix of $u$. For the
+    reverse inclusion, Theorem~\ref{thm:shitov_persistent_prefix_criterion}(1)
+    reduces the goal to showing $P\circ A^{wt}\in L_{P\circ A^u}(S^e)$ for
+    every $|t|=|u|+e-|w|$; expanding $A^{wt}$ via~(1) kills every summand with
+    prefix strictly before $w$ and factors every summand with prefix $w$
+    through $A^u$ followed by a word of length~$e$. Part~(3) similarly applies
+    Theorem~\ref{thm:shitov_persistent_prefix_criterion}(1) to show
+    $\ran(L_{P\circ A^u}) = \{0\}$: in the expansion of $A^{ut}$ via~(1),
+    no summand can start with $w$, so every summand is annihilated by $P$.
+\end{proof}
+
+\begin{theorem}[Suffix padding and lifting through head column quotients]%
+    \label{thm:shitov_head_quotient_lifting}
+    \lean{Wielandt.map_pow_add_eq_range,
+        Wielandt.earlierColumns_mkQ_comp_eval_eq_zero,
+        Wielandt.pow_eq_top_of_spanning_head_quotients}
+    \leanok
+    \uses{def:shitov_persistent_prefix, thm:shitov_column_postcomp}
+    Let $A=(A_i)_{i\in I}$ in $\End_{\mathbb{F}}(V)$ with
+    $S=\spn_{\mathbb{F}}\{A_i : i\in I\}$, and suppose
+    $S^N = \End_{\mathbb{F}}(V)$ with $N>0$.
+    \begin{enumerate}
+        \item If $P : V\to W$ satisfies $L_P(S^e) = \ran(L_P)$, then
+              $L_P(S^{e+x}) = \ran(L_P)$ for every $x\in\N$.
+        \item For any $u,v\in I^*$ with $|v|=|u|$ and $v<_{\mathrm{lex}} u$,
+              the quotient map $Q_u : V\to V/C_A(u)$ satisfies $Q_u\circ A^v = 0$.
+        \item When $V$ is finite-dimensional and $I$ is well-ordered, if
+              $\ran(L_{Q_w\circ A^w})\subseteq L_{Q_w}(S^k)$ for every
+              persistent prefix $w$ of length~$h$, then
+              $S^k = \End_{\mathbb{F}}(V)$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:shitov_basic_word_basis, thm:shitov_column_postcomp}
+    For~(1), $S^{N+x} = \End_{\mathbb{F}}(V)$ implies
+    $\End_{\mathbb{F}}(V)\cdot S^x = \End_{\mathbb{F}}(V)$; writing any
+    $f\in\End_{\mathbb{F}}(V)$ as a sum of products $a\cdot b$ with $b\in S^x$
+    and replacing each $P\circ a$ by $P\circ a'$ with $a'\in S^e$ puts
+    $P\circ f$ in $L_P(S^{e+x})$. Part~(2) holds because
+    $\ran(A^v)\subseteq C_A(u)$. For~(3), well-founded induction on length-$h$
+    words $w$ shows $\ran(L_{A^w})\subseteq S^k$: maps with range in $C_A(w)$
+    already lie in $S^k$ by Theorem~\ref{thm:shitov_column_postcomp} and the
+    induction hypothesis, and for persistent $w$ any $A^w g$ agrees modulo
+    $C_A(w)$ with an element of $S^k$. Since $S^{N+h}=\End_{\mathbb{F}}(V)$,
+    splitting each word of length $N+h$ after its length-$h$ head gives
+    $S^k = \End_{\mathbb{F}}(V)$.
+\end{proof}
+
+\subsection{The quadratic exact-length bound}
+
+\begin{theorem}[Shitov's quadratic bound]\label{thm:wielandt_shitov}
+    \lean{Wielandt.wordSpan_eq_top_of_shitov_bound,
+        Wielandt.endSubmodule_pow_eq_top_of_shitov_bound,
+        Wielandt.matrixSubmodule_pow_eq_top_of_shitov_bound,
+        Wielandt.matrixSpan_pow_eq_top_of_shitov_bound}
+    \leanok
+    Let $S\subseteq M_D(\mathbb{F})$ be a subset or linear subspace of
+    $D\times D$ matrices (or endomorphisms of a $D$-dimensional space) over
+    an arbitrary field $\mathbb{F}$. Write $S^m$ for the $m$-fold product
+    power. If $\spn_{\mathbb{F}} S^m = M_D(\mathbb{F})$ for some $m\ge 1$,
+    then $\spn_{\mathbb{F}} S^k = M_D(\mathbb{F})$ for every
+    $k\ge D^2+2D-3$. This is the bound of~\cite{Shitov2026Growth}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:shitov_basic_period_structure,
+        thm:shitov_orbit_quotient_shorten,
+        thm:shitov_prefix_spans,
+        thm:shitov_head_quotient_lifting}
+    The cases $D\le 1$ follow immediately because $\dim_{\mathbb{F}}\End_{\mathbb{F}}(V)\le 1$
+    forces $\mathbb{F}\cdot\Id = \End_{\mathbb{F}}(V)$ and hence $S=\End_{\mathbb{F}}(V)$.
+    For $D\ge 2$, choose a finite ordered basis of the one-letter span and
+    obtain basic positions $(h,p)$ with $h<D$, $p<D^2$, $h\le p$, and suffix
+    length $e=D^2-p-1$ from Theorem~\ref{thm:shitov_basic_period_structure}.
+
+    By Theorem~\ref{thm:shitov_head_quotient_lifting}(3), it suffices to show
+    for each persistent prefix $w$ of length~$h$ that
+    $\ran(L_{P\circ A^w})\subseteq L_P(S^k)$, where
+    $P : V\to V/C_A(w)$ is the quotient map.
+    Theorem~\ref{thm:shitov_basic_period_structure}(3) yields words $u,\rho$
+    with $u$ starting with $w$, $|u|\ge h$, $|\rho|>0$, $|u|+|\rho|\le h+D$,
+    and $u\rho^j$ persistent for all $j\in\N$. Let $b\in\N$ satisfy
+    $h\le b|\rho|\le h+|\rho|-1$, set $m = b + (N+D+D^2)$, and let
+    $z$ be the length-$h$ prefix of $\rho^b$. Set $M = P\circ A^u$,
+    $R = A^\rho$, and let $Q : V\to V/K(M,R)$ be the orbit quotient map.
+
+    For every $j\in\N$ and every word $v$ of length~$h$ with
+    $v<_{\mathrm{lex}} z$, Theorem~\ref{thm:shitov_prefix_spans}(3) applied
+    with the persistent prefix $u\rho^{j+b}$ gives $M\circ R^j\circ A^v = 0$,
+    so $Q\circ A^v = 0$ by Theorem~\ref{thm:shitov_orbit_quotient_shorten}(1).
+    Applying Theorem~\ref{thm:shitov_prefix_spans}(2) to the common prefix
+    $\rho^m$ yields $L_{Q\circ R^m}(S^e) = \ran(L_{Q\circ A^z}) =
+    \ran(L_{Q\circ R^b})$.
+    Theorem~\ref{thm:shitov_orbit_quotient_shorten}(2) shortens the power
+    from $m$ to $b$, giving $L_{M\circ R^b}(S^e) = \ran(L_{M\circ R^b})$.
+    A second application of Theorem~\ref{thm:shitov_prefix_spans}(2) to
+    $u\rho^m$ yields
+    $\ran(L_{P\circ A^w}) = L_{M\circ R^m}(S^e) \subseteq \ran(L_{M\circ R^b})
+    = L_{M\circ R^b}(S^e)$.
+
+    The word $y=u\rho^b$ satisfies
+    \begin{align}
+        |y| + e
+        = |u| + b|\rho| + (D^2 - p - 1)
+        \le (h+D-|\rho|) + (h+|\rho|-1) + (D^2-h-1)
+        \le D^2 + 2D - 3
+        \le k.
+        \notag
+    \end{align}
+    Padding $S^e$ to $S^{e+(k-|y|-e)}$ via
+    Theorem~\ref{thm:shitov_head_quotient_lifting}(1) places
+    $\ran(L_{P\circ A^w})$ inside $L_P(S^k)$. Transferring from
+    $\End_{\mathbb{F}}(\mathbb{F}^D)$ to $M_D(\mathbb{F})$ by the canonical
+    algebra isomorphism completes the proof.
+\end{proof}
+
+\begin{corollary}[Quadratic bound for Kraus word spans and the Wielandt index]%
+    \label{cor:wielandt_shitov_kraus}
+    \lean{Kraus.wordSpan_eq_span_range_pow,
+        Kraus.wordSpan_eq_top_of_shitov_bound,
+        Kraus.wordSpan_eq_top_of_isNormal_of_shitov_bound,
+        Kraus.wielandtIndex_le_shitov,
+        Kraus.wielandtIndex_le_shitov_of_isPrimitive}
+    \leanok
+    \uses{def:kraus_exact_word_span,
+        lem:kraus_normal_iff_eventually_full_word_span,
+        def:wolf_kraus_rank_wielandt_index,
+        def:tp_kraus, def:irreducible_cp, def:primitive_channel}
+    Let $K=(K_i)_{i\in I}$ be a family of matrices in $\MN{D}$.
+    \begin{enumerate}
+        \item For every $k\in\N$, the exact word span satisfies
+              $S_k(K) = (\spn_{\C}\{K_i : i\in I\})^k$.
+        \item If $S_N(K) = \MN{D}$ for some $N>0$ (in particular, if $K$ is
+              normal), then $S_k(K) = \MN{D}$ for every $k\ge D^2+2D-3$, and
+              the quantum Wielandt index satisfies $q\le D^2+2D-3$.
+        \item If $I$ is finite, $D>0$, and $K$ is trace-preserving with an
+              irreducible primitive Kraus map $\E_K$, then
+              $q\le D^2+2D-3$.
+    \end{enumerate}
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_shitov, lem:wolf_wielandt_index_minimal,
+        thm:wolf_6_8_kraus_equivalences}
+    Part~(1) follows by induction on $k$ from $S_{k+1}(K)=S_k(K)S_1(K)$.
+    Combining~(1) with Theorem~\ref{thm:wielandt_shitov} gives $S_k(K)=\MN{D}$
+    for every $k\ge D^2+2D-3$; minimality of the quantum Wielandt index
+    (Lemma~\ref{lem:wolf_wielandt_index_minimal}) yields $q\le D^2+2D-3$.
+    For~(3), Theorem~\ref{thm:wolf_6_8_kraus_equivalences} shows that every
+    irreducible primitive channel has a normal Kraus family, reducing~(3)
+    to~(2).
+\end{proof}

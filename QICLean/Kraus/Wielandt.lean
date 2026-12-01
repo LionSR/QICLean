@@ -18,6 +18,7 @@ import QICLean.Kraus.Wielandt.Primitivity
 import QICLean.Kraus.Wielandt.QuantumWielandt
 import QICLean.Kraus.Wielandt.RankOne
 import QICLean.Kraus.Wielandt.RectangularSpan
+import QICLean.Kraus.Wielandt.Shitov
 import QICLean.Kraus.Wielandt.SpanGrowth
 import QICLean.Kraus.Wielandt.Stochastic
 import QICLean.Kraus.Wielandt.ZeroErrorDichotomy
