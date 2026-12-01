@@ -4021,6 +4021,95 @@ Theorem~\ref{thm:trace_norm_abs}.
     and positivity forces $B=0$.
 \end{proof}
 
+\begin{definition}[Antisymmetric transpose-depolarizing endpoint]
+    \label{def:antisymmetric_transpose_depolarizing}
+    \lean{Matrix.antisymmetricTransposeDepolarizing,
+        Matrix.antisymmetricTransposeDepolarizing_apply}
+    \leanok
+    For dimension $d\ge2$ write $q=(d-1)^{-1}$. The antisymmetric
+    endpoint is the complex-linear map
+    \[
+        T_-(A)=q\bigl(\tr(A)I-A^{\mathsf T}\bigr).
+    \]
+    This is the negative endpoint of the family in
+    \cite[Equations~(5)--(6)]{DattaHolevoSuhov2004TransposeDepolarizing}.
+\end{definition}
+
+\begin{proposition}[Channel property and exact contraction]
+    \label{prop:antisymmetric_transpose_depolarizing_contraction}
+    \lean{Matrix.trace_antisymmetricTransposeDepolarizing,
+        Matrix.antisymmetricTransposeDepolarizing_isKrausCPTP,
+        Matrix.traceNorm_sub_antisymmetricTransposeDepolarizing,
+        Matrix.traceNorm_sub_antisymmetricTransposeDepolarizing_pow,
+        Matrix.traceMemoryCoefficient_antisymmetricTransposeDepolarizing_pow,
+        Matrix.traceMemoryCoefficient_antisymmetricTransposeDepolarizing,
+        Matrix.traceMemoryCoefficient_antisymmetricTransposeDepolarizing_lt_one}
+    \leanok
+    \uses{def:antisymmetric_transpose_depolarizing,def:trace_memory_coefficient,
+        thm:reduction_map_one_completely_copositive,cor:trace_norm_contractivity_states}
+    For $d\ge2$, the map $T_-$ is CPTP. For any states $P,Q$ and integer $n\ge0$,
+    \[
+        \lVert T_-^n(P)-T_-^n(Q)\rVert_{\tr}
+          =q^n\lVert P-Q\rVert_{\tr}.
+    \]
+    In particular $\kappa(T_-^n)=q^n$, and $\kappa(T_-)<1$ for $d\ge3$.
+\end{proposition}
+\begin{proof}\leanok
+    The reduction map is completely copositive, so composing with
+    transpose and scaling by $q>0$ yields a completely positive map.
+    Taking traces gives $q(d-1)\tr(A)=\tr(A)$. On state differences the
+    identity term cancels. Transposition is positive and trace preserving,
+    so trace-norm contractivity applied in both directions of this
+    involution makes it an isometry on state differences. Reversing the
+    order of the two states also preserves the norm. This gives the
+    one-step equality, and each iterate takes states to states, so induction
+    gives the equality for all powers. Two distinct coordinate states exist
+    for $d\ge2$ and attain the coefficient.
+\end{proof}
+
+\begin{proposition}[Zero minorization at the antisymmetric endpoint]
+    \label{prop:antisymmetric_transpose_depolarizing_no_minorization}
+    \lean{Matrix.antisymmetricTransposeDepolarizing_single_apply_diag,
+        Matrix.eq_zero_of_mem_stateMinorants_antisymmetricTransposeDepolarizing,
+        Matrix.stateMinorizationMass_antisymmetricTransposeDepolarizing}
+    \leanok
+    \uses{def:antisymmetric_transpose_depolarizing,def:state_minorization_mass,
+        thm:state_minorization_attained,prop:antisymmetric_transpose_depolarizing_contraction}
+    For $d\ge2$ the only positive common lower bound for the output states
+    of $T_-$ is zero, so $\alpha_{\mathrm{MD}}(T_-)=0$.
+\end{proposition}
+\begin{proof}\leanok
+    Let $B$ be such a lower bound. On the coordinate pure state $E_{ii}$
+    the output is $q(I-E_{ii})$, whose $(i,i)$ entry is zero. Testing the
+    positive residual on this coordinate gives $B_{ii}\le0$, while
+    positivity of $B$ gives $B_{ii}\ge0$. This holds for every $i$, so
+    $\tr(B)=0$ forces $B=0$. The attained state-minorization mass is zero.
+\end{proof}
+
+\begin{proposition}[Optimal CP minorant after two steps]
+    \label{prop:antisymmetric_transpose_depolarizing_square_minorant}
+    \lean{Matrix.antisymmetricTransposeDepolarizing_sq_apply,
+        Matrix.isKrausCP_antisymmetricTransposeDepolarizing_sq_residual,
+        Matrix.stateMinorizationMass_antisymmetricTransposeDepolarizing_sq}
+    \leanok
+    \uses{prop:antisymmetric_transpose_depolarizing_contraction,
+        thm:state_minorization_bounds_trace_memory,def:state_minorization_mass}
+    Put $\tau=I/d$ and $B=(1-q^2)\tau$. Then
+    \[
+        T_-^2(A)=q^2 A+\tr(A)B.
+    \]
+    The minorant $B$ leaves a completely positive residual and attains
+    the optimum $\alpha_{\mathrm{MD}}(T_-^2)=1-q^2$.
+\end{proposition}
+\begin{proof}\leanok
+    Expanding the second application and using trace preservation and
+    involutivity of transpose gives the identity term $q^2 A$ and a
+    scalar term $(q-q^2)\tr(A)I$. Since $q(d-1)=1$, this is
+    $\tr(A)B$. The residual is a nonnegative multiple of the identity
+    channel, so $B$ is state-admissible and has trace $1-q^2$.
+    The general upper bound on the mass is $1-\kappa(T_-^2)=1-q^2$.
+\end{proof}
+
 \begin{theorem}[State-minorization mass of qubit damping]
     \label{thm:state_minorization_amplitude_damping}
     \lean{Matrix.stateMinorizationMass_amplitudeDamping_eq_zero,
