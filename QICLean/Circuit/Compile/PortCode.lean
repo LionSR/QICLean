@@ -406,6 +406,64 @@ theorem IsBoundedProtocol.exists_portRing_unit_product_approx {X Z : Fin N → T
       (norm_toLp_mulVec_of_isometry Jb hJb φ ▸ hφ) herror'
   exact ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd, hΦc ▸ hm, hη⟩
 
+/-- **Exact pure outputs on the ring with ports.** Specialization of
+`IsBoundedProtocol.exists_portRing_unit_product_approx` to `ε = 0`, returning the exact vector
+factorization `U (J_a ψ ⊗ e₀) = J_b φ ⊗ η` with `‖η‖ = 1` alongside the full encoded channel
+identity and depth bound `2kT`.
+
+Source: arXiv:2103.13367, main text, paragraph "State transformations with QC and LOCC", with the
+port convention of the Supplement, proof of Proposition 2, p. 8. -/
+theorem IsBoundedProtocol.exists_portRing_unit_product_exact {X Z : Fin N → Type}
+    [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+    {B T : ℕ} (hN : 2 ≤ N) (hB : B ≤ d ^ k)
+    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (h : IsBoundedProtocol (Geometry.ring N) B T Φ)
+    (a : ∀ s, X s ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) s)
+    (b : ∀ s, Z s ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) s)
+    (D : Finset (Fin N × Fin (2 * k + 1))) (hD : ∀ i, ∃ w, (i, w) ∈ D)
+    (ψ : EuclideanSpace ℂ (Config X)) (φ : EuclideanSpace ℂ (Config Z)) (hψ : ‖ψ‖ = 1)
+    (hφ : ‖φ‖ = 1)
+    (hexact : Φ (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) =
+      vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) :
+    ∃ (E F : Fin N × Fin (2 * k + 1) → Type) (_ : ∀ s, Fintype (E s))
+      (_ : ∀ s, DecidableEq (E s)) (_ : ∀ s, Fintype (F s)) (_ : ∀ s, DecidableEq (F s))
+      (e₀ : ∀ s, E s)
+      (c : Circuit (Geometry.portRing N (2 * k + 1)) KrausGate
+        (fun s ↦ Qudits (Fin N × Fin (2 * k + 1)) d s × E s)
+        (fun s ↦ Qudits (Fin N × Fin (2 * k + 1)) d s × F s)),
+      (∀ s ∉ D, Subsingleton (E s) ∧ Subsingleton (F s)) ∧ c.IsDimBounded Dᶜ d ∧
+      c.Forall KrausGate.ev KrausFamily.IsUnitary ∧ c.IsUnbranched ∧ c.depth ≤ 2 * k * T ∧
+      ((traceCircuit (Geometry.portRing N (2 * k + 1)) (Qudits (Fin N × Fin (2 * k + 1)) d)
+          F).map KrausGate.ev ∘ₗ c.map KrausGate.ev ∘ₗ
+          (prepareCircuit (Geometry.portRing N (2 * k + 1)) e₀).map KrausGate.ev) ∘ₗ
+          (reindexAlgEquiv ℂ ℂ
+            (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
+          (encodeCircuit (Geometry.ring N) a).map KrausGate.ev =
+        (reindexAlgEquiv ℂ ℂ
+          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
+          (encodeCircuit (Geometry.ring N) b).map KrausGate.ev ∘ₗ Φ ∧
+      ∀ p : c.Index, ∃ η : EuclideanSpace ℂ (Config F), ‖η‖ = 1 ∧
+        (c.kraus KrausGate.ev p *ᵥ fun w ↦
+            if (fun s ↦ (w s).2) = e₀ then
+              (basisInclusion ((Function.Embedding.piCongrRight a).trans
+                (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding) *ᵥ
+                  WithLp.ofLp ψ) (fun s ↦ (w s).1)
+            else 0) =
+          fun w ↦
+            (basisInclusion ((Function.Embedding.piCongrRight b).trans
+              (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding) *ᵥ
+                WithLp.ofLp φ) (fun s ↦ (w s).1) * η (fun s ↦ (w s).2) := by
+  have herror : rectangularTraceNorm
+      (Φ (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) -
+        vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) ≤ 0 := by
+    rw [hexact, sub_self, rectangularTraceNorm_zero]
+  obtain ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd, hΦc, hη⟩ :=
+    h.exists_portRing_unit_product_approx hN hB a b D hD ψ φ hψ hφ herror
+  refine ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd, hΦc, fun p ↦ ?_⟩
+  obtain ⟨η, hη1, hdist⟩ := hη p
+  rw [mul_zero, Real.sqrt_zero] at hdist
+  exact ⟨η, hη1, congrArg WithLp.ofLp (sub_eq_zero.mp (norm_le_zero_iff.mp hdist))⟩
+
 end PortCode
 
 end QuantumCircuit
