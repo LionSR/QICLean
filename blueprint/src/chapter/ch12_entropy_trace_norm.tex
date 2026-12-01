@@ -4690,9 +4690,19 @@ Theorem~\ref{thm:trace_norm_abs}.
         lem:density_matrix_le_one,lem:coordinate_density_matrices,
         thm:state_minorization_attained,
         thm:transpose_depolarizing_line_cp_minorization}
-    Transposition is positive and trace preserving and is its own
-    inverse, so it leaves the trace distance between states unchanged.
-    Subtracting two outputs cancels the isotropic term. Since
+    Transposition $\theta(X)=X^{\mathsf T}$ is positive, trace
+    preserving, and self-inverse. Applying contractivity first to
+    $(\rho,\sigma)$ and then to $(\theta(\rho),\theta(\sigma))$ gives
+    \[
+        \|\theta(\rho)-\theta(\sigma)\|_{\tr}
+        \le\|\rho-\sigma\|_{\tr}
+        \le\|\theta(\rho)-\theta(\sigma)\|_{\tr}.
+    \]
+    The isotropic term cancels in
+    \[
+        T_t(\rho)-T_t(\sigma)=t(\rho^{\mathsf T}-\sigma^{\mathsf T}),
+    \]
+    so the trace distance scales by $|t|$. Since
     $0\le \rho^{\mathsf T}\le I$ for a density matrix $\rho$,
     the sign of $t$ gives the stated interval. Its lower endpoint is
     a common positive minorant in the channel interval. On coordinate
