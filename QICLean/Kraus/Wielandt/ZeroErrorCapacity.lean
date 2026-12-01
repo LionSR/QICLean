@@ -3,6 +3,8 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import QICLean.Channel.Schwarz.Closure
 import QICLean.Kraus.Wielandt.ZeroErrorDichotomy
 import QICLean.Kraus.Wielandt.Stochastic
 
@@ -80,18 +82,6 @@ theorem isPositivityImproving_iff_densityMatrices {D : ℕ} [NeZero D]
     have hpd : ((X.trace)⁻¹ • E X).PosDef := by simpa only [map_smul] using hE _ hρ
     simpa only [smul_smul, mul_inv_cancel₀ htr.ne', one_smul] using hpd.smul htr
 
-private theorem isPositiveMap_pow {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
-    (hPos : IsPositiveMap E) (k : ℕ) : IsPositiveMap (E ^ k) := by
-  induction k with
-  | zero => intro X hX; simpa using hX
-  | succ k ih => intro X hX; rw [pow_succ', Module.End.mul_apply]; exact hPos _ (ih X hX)
-
-private theorem isTracePreservingMap_pow [Fintype n] {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
-    (hTP : IsTracePreservingMap E) (k : ℕ) : IsTracePreservingMap (E ^ k) := by
-  induction k with
-  | zero => intro X; simp
-  | succ k ih => intro X; rw [pow_succ', Module.End.mul_apply, hTP, ih]
-
 /-- **Persistence of positivity improvement.** If \(E\) is positive and trace-preserving
 and \(E^m\) is positivity-improving, then \(E^k\) is positivity-improving for every
 \(k \ge m\). Source: arXiv:0909.5347, Section II(a), lines 409--412. -/
@@ -101,8 +91,8 @@ theorem IsPositivityImproving.pow_of_ge [Fintype n] {E : Matrix n n ℂ →ₗ[�
     IsPositivityImproving (E ^ k) := by
   intro X hX hXne
   rw [← Nat.add_sub_of_le hmk, pow_add, Module.End.mul_apply]
-  refine hm _ (isPositiveMap_pow hPos (k - m) X hX) fun h0 ↦ hXne (hX.trace_eq_zero_iff.mp ?_)
-  rw [← isTracePreservingMap_pow hTP (k - m) X, h0, trace_zero]
+  refine hm _ (hPos.pow (k - m) X hX) fun h0 ↦ hXne (hX.trace_eq_zero_iff.mp ?_)
+  rw [← hTP.pow (k - m) X, h0, trace_zero]
 
 /-- The positivity-improving index \(q(E)\): the least \(q\) for which \(E^q\) is
 positivity-improving (or \(0\) when no power is positivity-improving).
@@ -552,17 +542,6 @@ def HasRegularizedZeroErrorCapacity
     (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) : Prop :=
   ∃ k : ℕ, 1 ≤ k ∧ HasKShotZeroErrorBit k E
 
-private lemma matrix_eq_sum_single_one {α : Type*} [Fintype α] [DecidableEq α]
-    (X : Matrix α α ℂ) :
-    X = ∑ i : α, ∑ j : α, X i j • Matrix.single i j (1 : ℂ) := by
-  ext a b
-  simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.single_apply, smul_eq_mul, mul_ite,
-    mul_one, mul_zero, ite_and]
-  rw [Finset.sum_eq_single a]
-  · simp
-  · intro i _ hia; exact Finset.sum_eq_zero fun j _ ↦ by simp [hia]
-  · intro ha; exact (ha (Finset.mem_univ a)).elim
-
 /-- Single-use zero-error transmission is equivalent to one-copy tensor-power transmission. -/
 theorem hasOneShotZeroErrorBit_iff_hasKShotZeroErrorBit_one
     (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
@@ -579,7 +558,11 @@ theorem hasOneShotZeroErrorBit_iff_hasKShotZeroErrorBit_one
         ∑ i : Fin D, ∑ j : Fin D, X i j * E (Matrix.single i j 1) (x 0) (y 0) := by
       rw [← e.sum_comp]; exact Finset.sum_congr rfl fun a _ ↦ by rw [← e.sum_comp]; rfl
     rw [hsum]
-    conv_rhs => rw [matrix_eq_sum_single_one X]
+    have hX : X = ∑ i : Fin D, ∑ j : Fin D, X i j • Matrix.single i j (1 : ℂ) := by
+      conv_lhs => rw [Matrix.matrix_eq_sum_single X]
+      exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
+        rw [Matrix.smul_single, smul_eq_mul, mul_one]
+    conv_rhs => rw [hX]
     simp_rw [map_sum, LinearMap.map_smul]
     simp [Matrix.sum_apply, e]
   constructor
@@ -665,12 +648,10 @@ private theorem tensorPowMatrix_mem_span {ι : Type*}
 \(M_{D^k}(\mathbb{C})\). -/
 theorem Kraus.tensorPowKraus_span_eq_top {ι : Type*}
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (hspan : Submodule.span ℂ (Set.range K) = ⊤) (k : ℕ) :
-    Submodule.span ℂ (Set.range (tensorPowKraus K k)) = ⊤ := by
-  rw [eq_top_iff]; intro X _
-  rw [matrix_eq_sum_single_one X]
-  refine Submodule.sum_mem _ fun x _ ↦ Submodule.sum_mem _ fun y _ ↦ Submodule.smul_mem _ _ ?_
-  rw [← tensorPowMatrix_single x y]
-  exact tensorPowMatrix_mem_span K k _ fun j ↦ by rw [hspan]; exact Submodule.mem_top
+    Submodule.span ℂ (Set.range (tensorPowKraus K k)) = ⊤ :=
+  Submodule.eq_top_of_forall_single_mem _ fun x y ↦
+    tensorPowMatrix_single x y ▸
+      tensorPowMatrix_mem_span K k _ fun j ↦ by rw [hspan]; exact Submodule.mem_top
 
 /-- A Kraus family spanning all of \(M_n(\mathbb{C})\) defines a positivity-improving
 Kraus map. -/
