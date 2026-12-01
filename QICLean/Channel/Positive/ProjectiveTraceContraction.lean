@@ -382,7 +382,8 @@ theorem kernel_eq_of_positiveMapProjectiveDiameter_ne_top [NeZero D]
   intro z
   exact ⟨by simpa only [hTa, hTb] using hab z, by simpa only [hTa, hTb] using hba z⟩
 
-private theorem exists_uniform_order_of_common_kernel [NeZero D]
+/-- Common output kernels yield one uniform positive lower order scale. -/
+theorem exists_uniform_order_of_common_kernel [NeZero D]
     {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace)
     (hk : ∀ A ∈ densityMatrices D, ∀ B ∈ densityMatrices D,
