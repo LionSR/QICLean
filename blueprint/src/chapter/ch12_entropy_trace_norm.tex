@@ -3471,6 +3471,188 @@ Theorem~\ref{thm:trace_norm_abs}.
     family.
 \end{proof}
 
+\section{State-level Markov--Dobrushin minorization}
+
+\begin{definition}[State minorants and their mass]
+    \label{def:state_minorization_mass}
+    \lean{Matrix.stateMinorants,Matrix.stateMinorizationMass}
+    \leanok
+    \uses{def:density_matrices}
+    For a complex-linear map $T:\MN{D}\to\MN{D'}$, a state minorant is a
+    matrix $B\ge0$ such that $B\le T(P)$ for every rank-one orthogonal
+    projector $P$ of trace one. Let $\alpha_{\mathrm{MD}}(T)$ be the
+    supremum of $\tr[B]$ over these minorants. The complementary coefficient
+    is $1-\alpha_{\mathrm{MD}}(T)$.
+    See \cite[Definition~2.5]{Pathirana2026AsymptoticReplacement}.
+\end{definition}
+
+\begin{lemma}[State minorants and positive residuals]
+    \label{lem:state_minorant_positive_residual}
+    \lean{Matrix.mem_stateMinorants_iff_positive_residual,
+        Matrix.mem_stateMinorants_iff_le_density_outputs,
+        Matrix.zero_mem_stateMinorants,Matrix.mem_stateMinorants_of_isKrausCP_residual}
+    \leanok
+    \uses{def:state_minorization_mass,def:trace_prepare_map,def:is_kraus_cp}
+    For $B\ge0$, feasibility is equivalent to $B\le T(\rho)$ for every
+    input density matrix $\rho$. It is also equivalent to positivity of
+    $T-R_B$, where $R_B(X)=\tr[X]B$. In particular, complete positivity of
+    the residual implies feasibility, but is not required in the definition.
+    For a positive map, $B=0$ is feasible.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:trace_norm_contraction_coefficient,lem:is_kraus_cp_basic}
+    On a pure projector $P$ the residual satisfies $(T-R_B)(P)=T(P)-B$.
+    For a positive semidefinite input, the spectral decomposition
+    $X=\sum_i\lambda_iP_i$ has $\lambda_i\ge0$, so
+    \begin{align}
+        (T-R_B)(X) &= \sum_i\lambda_i\bigl(T(P_i)-B\bigr)\ge0.
+        \notag
+    \end{align}
+    Conversely, evaluating the positive residual at states, including pure
+    states, gives the required order inequalities. Every completely
+    positive map is positive.
+\end{proof}
+
+\begin{theorem}[Attainment of the state-minorization mass]
+    \label{thm:state_minorization_attained}
+    \lean{Matrix.stateMinorant_trace_mem_Icc,Matrix.isCompact_stateMinorants,
+        Matrix.trace_le_stateMinorizationMass,Matrix.exists_stateMinorant_trace_eq_mass,
+        Matrix.stateMinorizationMass_mem_Icc}
+    \leanok
+    \uses{def:state_minorization_mass,def:density_matrices}
+    For a positive trace-preserving map with a nonempty input state space,
+    the feasible set is compact and nonempty. Every feasible trace is
+    in $[0,1]$ and is bounded above by $\alpha_{\mathrm{MD}}(T)$.
+    Some feasible $B$ attains $\tr[B]=\alpha_{\mathrm{MD}}(T)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:state_minorant_positive_residual}
+    For any fixed input state $\tau$, feasibility gives $0\le B\le T(\tau)$,
+    so $0\le\tr[B]\le1$. The positive semidefinite trace-bounded set is
+    bounded, and the feasible set is closed as an intersection of closed
+    cone constraints. In finite dimension it is compact. It contains zero,
+    and the continuous trace attains its maximum there.
+\end{proof}
+
+\begin{theorem}[State minorization bounds trace memory]
+    \label{thm:state_minorization_bounds_trace_memory}
+    \lean{Matrix.traceMemoryCoefficient_le_one_sub_minorant_trace,
+        Matrix.traceMemoryCoefficient_le_one_sub_stateMinorizationMass}
+    \leanok
+    \uses{def:state_minorization_mass,def:trace_memory_coefficient}
+    For a positive trace-preserving map with an input state and any
+    admissible $B$, the trace-memory coefficient satisfies
+    $\kappa(T)\le 1-\tr[B]$. In particular,
+    \begin{align}
+        \kappa(T)&\le 1-\alpha_{\mathrm{MD}}(T).
+        \notag
+    \end{align}
+    This is \cite[Proposition~2.6]{Pathirana2026AsymptoticReplacement}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:state_minorant_positive_residual,thm:state_minorization_attained,
+        thm:scaled_trace_norm_contractivity,thm:trace_memory_coefficient_characterizations}
+    The positive residual $T-R_B$ satisfies
+    \begin{align}
+        \tr[(T-R_B)(X)]&=(1-\tr[B])\tr[X],
+        &(T-R_B)(H)&=T(H)\quad\text{for }\tr[H]=0,
+        \notag
+    \end{align}
+    with nonnegative factor $1-\tr[B]$. Scaled trace-norm contractivity on
+    Hermitian inputs and the least-bound characterization give the inequality.
+    Take a trace-maximal minorant for the second bound; no division by the
+    residual trace is needed.
+\end{proof}
+
+\begin{theorem}[Composition of state minorants]
+    \label{thm:state_minorization_composition}
+    \lean{Matrix.comp_stateMinorant,Matrix.one_sub_stateMinorizationMass_comp_le}
+    \leanok
+    \uses{def:state_minorization_mass}
+    Suppose $T$ and $S$ are compatible positive trace-preserving maps and
+    the input state space of $T$ is nonempty. If $B$ is a minorant for $T$
+    and $C$ is a minorant for $S$, then $S(B)+(1-\tr[B])C$ is a minorant
+    for $S\circ T$. Consequently,
+    \begin{align}
+        1-\alpha_{\mathrm{MD}}(S\circ T)
+        &\le (1-\alpha_{\mathrm{MD}}(S))(1-\alpha_{\mathrm{MD}}(T)).
+        \notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:state_minorant_positive_residual,thm:state_minorization_attained}
+    The matrix $X=T(\rho)-B$ is positive with trace $1-\tr[B]$.
+    Apply positivity of $S-R_C$ to $X$ to get
+    \begin{align}
+        S(T(\rho)) &\ge S(B)+(1-\tr[B])C.
+        \notag
+    \end{align}
+    The right side is positive. For trace-maximal $B$ and $C$, its trace
+    is $\alpha_{\mathrm{MD}}(T)+(1-\alpha_{\mathrm{MD}}(T))
+    \alpha_{\mathrm{MD}}(S)$, which gives the coefficient bound.
+\end{proof}
+
+\begin{theorem}[Exact replacement and finite projective diameter]
+    \label{thm:state_minorization_thresholds}
+    \lean{Matrix.stateMinorizationMass_eq_one_iff_eq_tracePrepare,
+        Matrix.exists_uniform_order_of_common_kernel,
+        Matrix.stateMinorizationMass_pos_of_common_kernel,
+        Matrix.stateMinorizationMass_pos_of_projectiveDiameter_ne_top}
+    \leanok
+    \uses{def:state_minorization_mass,def:trace_prepare_map,def:extended_projective_diameter}
+    A positive trace-preserving matrix map with an input state $\tau$ has
+    $\alpha_{\mathrm{MD}}(T)=1$ exactly when $T=R_{T(\tau)}$.
+    If all the density outputs have the same kernel, they admit a uniform
+    positive lower order scale. In that case the mass is positive.
+    Finite interior projective diameter is therefore sufficient for
+    positive mass, even if the common support is proper.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:state_minorization_bounds_trace_memory,thm:state_minorization_attained,
+        thm:density_compact,thm:trace_memory_coefficient_characterizations,
+        thm:trace_memory_replacement_comparison,lem:compact_psd_common_kernel_uniform_scale,
+        thm:positive_matrix_map_projective_diameter_common_kernel}
+    Mass one forces $\kappa(T)=0$, which characterizes exact replacement.
+    Conversely, for a replacement map, its prepared state is an admissible
+    matrix of trace one. For the common-kernel assertion, compactness of
+    the output family provides a scale $q>0$ with $T(\rho)\ge qT(\sigma)$
+    for every pair of states. Taking $\sigma=\tau$ gives a minorant of
+    trace $q$. Finite interior diameter implies the common-kernel premise.
+\end{proof}
+
+\begin{theorem}[State-minorization mass of qubit damping]
+    \label{thm:state_minorization_amplitude_damping}
+    \lean{Matrix.stateMinorizationMass_amplitudeDamping_eq_zero,
+        Matrix.stateMinorizationMass_amplitudeDamping_zero_eq_one,
+        Matrix.amplitudeDamping_strict_traceMemory_no_stateMinorization}
+    \leanok
+    \uses{def:state_minorization_mass,def:qubit_amplitude_damping,def:trace_memory_coefficient}
+    The qubit damping channel $\mathcal A_r$ has mass zero for
+    $0<r\le1$, and mass one at $r=0$. In particular, for $0<r<1$,
+    \begin{align}
+        \kappa(\mathcal A_r)&<1,
+        &1-\alpha_{\mathrm{MD}}(\mathcal A_r)&=1,
+        \notag
+    \end{align}
+    where $\kappa(\mathcal A_r)=r$ by
+    Theorem~\ref{thm:qubit_amplitude_damping_exact_trace_contraction}.
+    This is the strict-contraction separation following
+    \cite[Proposition~2.6]{Pathirana2026AsymptoticReplacement}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:state_minorant_positive_residual,thm:state_minorization_attained,
+        thm:qubit_amplitude_damping_no_minorization,
+        thm:qubit_amplitude_damping_exact_trace_contraction,
+        lem:qubit_amplitude_damping_action,lem:qubit_amplitude_damping_basis_outputs,
+        thm:state_minorization_thresholds}
+    A trace-maximal feasible matrix must vanish for $r>0$ by the
+    no-minorization result. At $r=0$ the entry formula
+    $\mathcal A_0(X)=\tr[X]\ketbra{0}{0}$ gives exact replacement.
+    For $0<r<1$, Theorem~\ref{thm:qubit_amplitude_damping_exact_trace_contraction}
+    gives $\kappa(\mathcal A_r)=r<1$, while $\alpha_{\mathrm{MD}}(\mathcal A_r)=0$
+    gives $1-\alpha_{\mathrm{MD}}(\mathcal A_r)=1$.
+\end{proof}
+
 \section{Segments in Hilbert's projective metric}
 
 \begin{lemma}[Nonnegativity of the finite distance]
