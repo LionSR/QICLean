@@ -4453,9 +4453,19 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{prop:antisymmetric_transpose_depolarizing_square_minorant,
         prop:antisymmetric_transpose_depolarizing_contraction,
         prop:maximally_mixed_depolarization_projective_diameter}
-    The square has an ordinary depolarizing action on density matrices,
-    with $t=(d-1)^{-2}$ and $a=(d-2)/(d-1)^2$. Substitute into the
-    preceding proposition. For $d=2$ take $a=0$ and $t=1$.
+    Specializing Proposition~\ref{prop:antisymmetric_transpose_depolarizing_square_minorant}
+    to any density matrix $\rho$ ($\tr(\rho)=1$) gives the affine depolarizing action
+    \[
+        T_-^2(\rho)
+        = \frac{d-2}{(d-1)^2}\,I + \frac{1}{(d-1)^2}\,\rho,
+    \]
+    with $a=(d-2)/(d-1)^2$ and $t=(d-1)^{-2}$, while trace preservation follows from
+    Proposition~\ref{prop:antisymmetric_transpose_depolarizing_contraction}. For $d\ge3$,
+    $a>0$, $a+t=(d-1)^{-1}$, and $2a+t=(2d-3)/(d-1)^2$, so substituting into
+    Proposition~\ref{prop:maximally_mixed_depolarization_projective_diameter} yields
+    $\Delta(T_-^2)=2\log((a+t)/a)=2\log((d-1)/(d-2))$ and
+    $\tau_B(T_-^2)=t/(2a+t)=1/(2d-3)$. For $d=2$ we have $a=0$ and $t=1$, so
+    $T_-^2(\rho)=\rho$ and the diameter is infinite.
 \end{proof}
 
 \begin{theorem}[State-minorization mass of qubit damping]
