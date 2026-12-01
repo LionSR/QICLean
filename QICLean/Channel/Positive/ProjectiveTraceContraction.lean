@@ -486,4 +486,64 @@ theorem positiveMapProjectiveDiameter_ne_top_iff_common_kernel [NeZero D]
   exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top
     (positiveMapProjectiveDiameter_le_of_uniform_output_order hT htr hc hcomp)
 
+private theorem lowerRatio_mul_diagonal_le {x y : Herm[D']}
+    (hx : x ∈ Cone[D']) (hy : y ∈ Cone[D']) (hy₀ : y ≠ 0) (k : Fin D') :
+    Cone[D'].lowerRatio x y * (HermitianMatrix.toMatrix _ y k k).re ≤
+      (HermitianMatrix.toMatrix _ x k k).re := by
+  let r := Cone[D'].lowerRatio x y
+  have hm := (ProperCone.lowerRatio_mem_of_salient (C := Cone[D'])
+    (HermitianMatrix.psdCone_salient (n := Fin D')) hx hy hy₀).2
+  have hp := Matrix.le_iff.mp
+    ((HermitianMatrix.sub_smul_mem_psdCone_iff x y r).mp hm)
+  have hd := (Complex.nonneg_iff.mp (hp.diag_nonneg (i := k))).1
+  simp only [Matrix.sub_apply, Matrix.smul_apply, Complex.sub_re, Complex.real_smul,
+    Complex.re_ofReal_mul] at hd
+  exact sub_nonneg.mp hd
+
+/-- Two diagonal comparisons on a pair of density outputs lower-bound the
+interior diameter. Boundary inputs are valid witnesses by the boundary
+extension of Hilbert distance. In particular, zero cross-ratio numerator
+rules out finite diameter. -/
+theorem one_le_exp_diameter_mul_sq_of_output_diagonals [NeZero D]
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (htr : ∀ A, (T A).trace = A.trace) (hfin : positiveMapProjectiveDiameter T hT ≠ ⊤)
+    {A B : Mat[D]} (hA : A ∈ densityMatrices D) (hB : B ∈ densityMatrices D)
+    {i j : Fin D'} {c : ℝ} (hc : 0 ≤ c)
+    (hi : 0 < (T B i i).re) (hj : 0 < (T A j j).re)
+    (hAB : (T A i i).re ≤ c * (T B i i).re)
+    (hBA : (T B j j).re ≤ c * (T A j j).re) :
+    1 ≤ Real.exp (positiveMapProjectiveDiameter T hT).toReal * (c * c) := by
+  let S : Herm[D] →L[ℝ] Herm[D'] := (positiveHermitianLift T hT).toContinuousLinearMap
+  let a := HermitianMatrix.ofMatrix (Fin D) A hA.1.isHermitian
+  let b := HermitianMatrix.ofMatrix (Fin D) B hB.1.isHermitian
+  let u := HermitianMatrix.ofMatrix (Fin D) (1 : Mat[D]) PosDef.one.isHermitian
+  have ha : a ∈ Cone[D] := hA.1
+  have hb : b ∈ Cone[D] := hB.1
+  have hu : u ∈ interior (Cone[D] : Set (Herm[D])) :=
+    (HermitianMatrix.mem_interior_psdCone_iff_posDef _ _).2 PosDef.one
+  have hSa : S a ∈ Cone[D'] := positiveHermitianLift_mem T hT ha
+  have hSb : S b ∈ Cone[D'] := positiveHermitianLift_mem T hT hb
+  have hneA : S a ≠ 0 := positiveHermitianLift_ne_zero_of_density hT htr hA
+  have hneB : S b ≠ 0 := positiveHermitianLift_ne_zero_of_density hT htr hB
+  have hdist : Cone[D'].projectiveEDist (S a) (S b) ≤ positiveMapProjectiveDiameter T hT :=
+    ProperCone.projectiveEDist_map_le_diameter_of_cone (C := Cone[D]) (K := Cone[D'])
+      (T := S) (HermitianMatrix.psdCone_salient (n := Fin D'))
+      (fun _ hx ↦ positiveHermitianLift_mem T hT hx) hu ha hb hneA hneB
+  rw [← ENNReal.ofReal_toReal hfin] at hdist
+  have h := (ProperCone.projectiveEDist_le_ofReal_iff_one_le_mul_lowerRatios
+    (C := Cone[D'])
+    (HermitianMatrix.psdCone_salient (n := Fin D')) hSa hneA hSb hneB ENNReal.toReal_nonneg).1 hdist
+  have hea : HermitianMatrix.toMatrix _ (S a) = T A := toMatrix_positiveHermitianLift T hT a
+  have heb : HermitianMatrix.toMatrix _ (S b) = T B := toMatrix_positiveHermitianLift T hT b
+  have h₁ := lowerRatio_mul_diagonal_le hSa hSb hneB i
+  have h₂ := lowerRatio_mul_diagonal_le hSb hSa hneA j
+  rw [hea, heb] at h₁ h₂
+  have h₁' : Cone[D'].lowerRatio (S a) (S b) ≤ c :=
+    le_of_mul_le_mul_right (h₁.trans hAB) hi
+  have h₂' : Cone[D'].lowerRatio (S b) (S a) ≤ c :=
+    le_of_mul_le_mul_right (h₂.trans hBA) hj
+  have h₀ := (ProperCone.lowerRatio_mem_of_salient (C := Cone[D'])
+    (HermitianMatrix.psdCone_salient (n := Fin D')) hSb hSa hneA).1
+  exact h.trans (mul_le_mul_of_nonneg_left (mul_le_mul h₁' h₂' h₀ hc) (Real.exp_pos _).le)
+
 end Matrix
