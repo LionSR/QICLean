@@ -271,3 +271,213 @@ $1-4\langle\psi|H|\psi\rangle$.
     This is the residual comparison used in the regional frustration-free
     argument of \cite[Section 6.1]{Arad2016RigorousRG}.
 \end{proof}
+
+\section{Detectability for positive contractions}
+\label{sec:positive_contraction_detectability}
+
+Let $k_0,\dots,k_{m-1}$ be positive contractions ($0\le k_i\le 1$) on a
+complex Hilbert space $E$, not required to be orthogonal projections. Set
+$G_i=(1-k_i)^{1/2}$, $K_i=k_i^{1/2}$, $D_n=G_{n-1}\cdots G_0$, and
+$v_n=D_nx$ with $u_i=\|K_iv_i\|$. The norm-loss argument of
+\cite{Anshu2016Simple} and Section~10 of \cite{OpenAI2026AreaLaw} extends
+directly to this setting, with commutation factor $(d+1)^2$.
+
+\begin{definition}[Square-root sweep of positive contractions]
+    \label{def:sqrt_complement_product}
+    \lean{ContinuousLinearMap.sqrtComplementProd,
+        ContinuousLinearMap.sqrtComplementProd_zero,
+        ContinuousLinearMap.sqrtComplementProd_succ,
+        ContinuousLinearMap.sqrtComplementProd_succ_apply}
+    \leanok
+    For bounded operators $(k_j)_{j\ge0}$ on a complex Hilbert space $E$,
+    define $D_0=1$ and $D_{n+1}=(1-k_n)^{1/2}D_n$, so that
+    $D_n=(1-k_{n-1})^{1/2}\cdots(1-k_0)^{1/2}$ with $(1-k_0)^{1/2}$ acting
+    first.
+\end{definition}
+
+\begin{theorem}[Square-root identities for a positive contraction]
+    \label{thm:positive_contraction_root_identities}
+    \lean{ContinuousLinearMap.re_inner_apply_eq_norm_sq_cfcSqrt,
+        ContinuousLinearMap.norm_sq_cfcSqrt_one_sub,
+        ContinuousLinearMap.norm_cfcSqrt_apply_le,
+        ContinuousLinearMap.norm_sub_cfcSqrt_one_sub_apply_le,
+        ContinuousLinearMap.cfcSqrt_one_sub_apply_eq_self_of_apply_eq_zero}
+    \leanok
+    Let $A$ be a positive operator on a complex Hilbert space $E$ with
+    $0\le A\le 1$, and put $G=(1-A)^{1/2}$ and $K=A^{1/2}$. For every
+    vector $x\in E$,
+    \begin{align}
+        \operatorname{Re}\langle x,Ax\rangle & =\|Kx\|^2, \notag              \\
+        \|Gx\|^2                             & =\|x\|^2-\|Kx\|^2, \notag      \\
+        \|Kx\|                               & \le\|x\|, \notag               \\
+        \|(1-G)x\|                           & \le\|Kx\|. \label{eq:dl_pc_root_sub}
+    \end{align}
+    If $Ax=0$, then $Gx=x$.
+\end{theorem}
+\begin{proof}\leanok
+    Since $K$ and $G$ are self-adjoint with $K^2=A$ and $G^2=1-A$,
+    $\operatorname{Re}\langle x,Ax\rangle=\langle Kx,Kx\rangle=\|Kx\|^2$,
+    and the same identity for $1-A$ gives $\|Gx\|^2=\|x\|^2-\|Kx\|^2$, hence
+    $\|Kx\|\le\|x\|$ and $\|Gx\|\le\|x\|$. Setting $H=G^{1/2}$ gives
+    $HGH=G^2$ and $\|Hx\|^2=\operatorname{Re}\langle x,Gx\rangle$; applying
+    Cauchy--Schwarz and $\|Gy\|\le\|y\|$ at $y=Hx$ yields
+    \begin{align}
+        \|Gx\|^2=\operatorname{Re}\langle Hx,GHx\rangle
+        \le\|Hx\|^2=\operatorname{Re}\langle x,Gx\rangle. \notag
+    \end{align}
+    Expanding $\|(1-G)x\|^2=\|x\|^2-2\operatorname{Re}\langle x,Gx\rangle+\|Gx\|^2$
+    then gives $\|(1-G)x\|^2\le\|x\|^2-\|Gx\|^2=\|Kx\|^2$, proving
+    (\ref{eq:dl_pc_root_sub}). If $Ax=0$, then $\|Kx\|=0$, so
+    $\|(1-G)x\|=0$ and $Gx=x$.
+\end{proof}
+
+\begin{theorem}[Telescoping mass and projection specialization]
+    \label{thm:sqrt_complement_removed_mass}
+    \lean{ContinuousLinearMap.sqrtComplementProd_eq_complementProd,
+        ContinuousLinearMap.sum_norm_sq_cfcSqrt_sqrtComplementProd}
+    \leanok
+    \uses{def:sqrt_complement_product, def:complement_product}
+    When every $k_i$ ($i<m$) is an orthogonal projection,
+    $D_m=(1-k_{m-1})\cdots(1-k_0)$. When $0\le k_i\le 1$ for all $i<m$,
+    every $x\in E$ satisfies
+    \begin{align}
+        \sum_{i=0}^{m-1}\|K_iv_i\|^2=\|x\|^2-\|D_mx\|^2. \notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_contraction_root_identities}
+    When $k_i$ is an orthogonal projection, $1-k_i$ is a positive
+    idempotent, so $(1-k_i)^{1/2}=1-k_i$, and induction on $m$ identifies
+    the two products. For general positive contractions, applying
+    $\|G_iv_i\|^2=\|v_i\|^2-\|K_iv_i\|^2$ from
+    Theorem~\ref{thm:positive_contraction_root_identities} at each step
+    telescopes the sum.
+\end{proof}
+
+\begin{theorem}[Per-term norm bound along a positive-contraction sweep]
+    \label{thm:positive_contraction_detectability_one_term}
+    \lean{ContinuousLinearMap.norm_cfcSqrt_apply_sqrtComplementProd_le}
+    \leanok
+    \uses{def:sqrt_complement_product}
+    Suppose $0\le k_j\le 1$ for every $j<n$. For every $i<n$ and every
+    $x\in E$,
+    \begin{align}
+        \|K_iv_n\|
+        \le\|K_iv_i\|+\sum_{\substack{i<j<n \\ [k_i,k_j]\ne 0}}\|K_jv_j\|. \notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_contraction_root_identities}
+    Induct on $n$. At $n=i+1$, $k_i$ commutes with $1-k_i$, so $K_i$
+    commutes with $G_i$ by functional calculus; therefore
+    $\|K_iv_{i+1}\|=\|G_iK_iv_i\|\le\|K_iv_i\|$. For the step from $n$ to
+    $n+1$ with $i<n$, if $k_i$ commutes with $k_n$, then $K_i$ commutes with
+    $G_n$ and $\|K_iv_{n+1}\|=\|G_nK_iv_n\|\le\|K_iv_n\|$. Otherwise write
+    $K_iv_{n+1}=K_iv_n-K_i(1-G_n)v_n$; the triangle inequality,
+    $\|K_iy\|\le\|y\|$, and (\ref{eq:dl_pc_root_sub}) give
+    $\|K_iv_{n+1}\|\le\|K_iv_n\|+\|K_nv_n\|$.
+\end{proof}
+
+\begin{theorem}[Positive-contraction detectability lemma]
+    \label{thm:positive_contraction_detectability_lemma}
+    \lean{ContinuousLinearMap.re_inner_sum_sqrtComplementProd_le}
+    \leanok
+    \uses{def:sqrt_complement_product}
+    Let $0\le k_i\le 1$ for every $i<m$, and suppose each $k_i$ fails to
+    commute with at most $d$ of the other $k_j$ ($j<m$). Then for every
+    vector $x\in E$, with $D=D_m$,
+    \begin{align}
+        \operatorname{Re}\Bigl\langle Dx,\Bigl(\sum_{i=0}^{m-1}k_i\Bigr)Dx\Bigr\rangle
+        \le(d+1)^2\bigl(\|x\|^2-\|Dx\|^2\bigr). \label{eq:dl_pc_energy_loss}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_contraction_root_identities,
+        thm:sqrt_complement_removed_mass,
+        thm:positive_contraction_detectability_one_term}
+    Put $S_i=\{i\}\cup\{j:i<j<m,\,[k_i,k_j]\ne 0\}$ and $u_j=\|K_jv_j\|$.
+    Then $|S_i|\le d+1$ for every $i<m$, and each $j<m$ belongs to $S_i$ for
+    at most $d+1$ indices $i<m$. By
+    Theorem~\ref{thm:positive_contraction_detectability_one_term} and
+    Cauchy--Schwarz,
+    $\|K_iDx\|^2\le|S_i|\sum_{j\in S_i}u_j^2\le(d+1)\sum_{j\in S_i}u_j^2$.
+    Summing over $i<m$, exchanging the order of summation, and applying
+    Theorem~\ref{thm:sqrt_complement_removed_mass} yields
+    (\ref{eq:dl_pc_energy_loss}).
+\end{proof}
+
+\begin{theorem}[Fixed vectors and ground projections of a positive-contraction sweep]
+    \label{thm:positive_contraction_sweep_invariance}
+    \lean{ContinuousLinearMap.sqrtComplementProd_apply_of_forall_apply_eq_zero,
+        ContinuousLinearMap.inner_sqrtComplementProd_of_forall_apply_eq_zero,
+        ContinuousLinearMap.sqrtComplementProd_mul_eq_self_of_mul_eq_zero,
+        ContinuousLinearMap.mul_sqrtComplementProd_eq_self_of_mul_eq_zero}
+    \leanok
+    \uses{def:sqrt_complement_product}
+    Let $0\le k_i\le 1$ for all $i<m$ and set $D=D_m$. If $k_i\Omega=0$ for
+    every $i<m$, then $D\Omega=\Omega$ and
+    $\langle\Omega,Dv\rangle=\langle\Omega,v\rangle$ for every $v\in E$. If
+    $P$ is a bounded operator with $k_iP=0$ for every $i<m$, then $DP=P$; if
+    $P$ is also self-adjoint, then $PD=P$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_contraction_root_identities}
+    By Theorem~\ref{thm:positive_contraction_root_identities}, each factor
+    $G_i$ is self-adjoint and fixes every vector in $\ker k_i$. Induction on
+    $m$ yields $D\Omega=\Omega$, preservation of $\langle\Omega,v\rangle$,
+    and $DP=P$. Taking adjoints of $G_iP=P$ gives $PG_i=P$ when $P$ is
+    self-adjoint, and induction gives $PD=P$.
+\end{proof}
+
+\begin{theorem}[Geometric contraction of a positive-contraction sweep]
+    \label{thm:positive_contraction_sweep_contraction}
+    \lean{ContinuousLinearMap.norm_sq_sqrtComplementProd_le_of_gap_proj,
+        ContinuousLinearMap.norm_pow_sqrtComplementProd_mul_one_sub_le,
+        ContinuousLinearMap.norm_pow_sqrtComplementProd_le_of_gap}
+    \leanok
+    \uses{def:sqrt_complement_product}
+    Let $0\le k_i\le 1$ for every $i<m$, suppose each $k_i$ fails to commute
+    with at most $d$ of the other $k_j$ ($j<m$), set $D=D_m$ and
+    $H=\sum_{i=0}^{m-1}k_i$, and let $g\in\mathbb R$. When $g\ge 0$, set
+    $\theta=(1+g/(d+1)^2)^{-1/2}$.
+    \begin{enumerate}
+        \item If $P$ is self-adjoint with $k_iP=0$ for all $i<m$ and
+        $g\|v\|^2\le\operatorname{Re}\langle v,Hv\rangle$ whenever $Pv=0$,
+        then for every $v\in E$ with $Pv=0$,
+        \begin{align}
+            \bigl((d+1)^2+g\bigr)\|Dv\|^2\le(d+1)^2\|v\|^2. \notag
+        \end{align}
+        \item If $g\ge 0$ and $P$ is an orthogonal projection with $k_iP=0$
+        for all $i<m$ and $g(1-P)\le H$, then for every $t\in\mathbb N$,
+        \begin{align}
+            \|D^t(1-P)\|\le\theta^t. \notag
+        \end{align}
+        \item If $g\ge 0$ and $\Omega\in E$ satisfies $k_i\Omega=0$ for all
+        $i<m$ and $g\|v\|^2\le\operatorname{Re}\langle v,Hv\rangle$ for every
+        $v\perp\Omega$, then for every $v\perp\Omega$ and every
+        $t\in\mathbb N$,
+        \begin{align}
+            \|D^tv\|\le\theta^t\|v\|. \notag
+        \end{align}
+    \end{enumerate}
+    This is the positive-contraction sweep contraction of
+    \cite{Anshu2016Simple} and \cite[Section 10]{OpenAI2026AreaLaw}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_contraction_detectability_lemma,
+        thm:positive_contraction_sweep_invariance,
+        thm:star_projection_identities}
+    In part~(1), Theorem~\ref{thm:positive_contraction_sweep_invariance}
+    gives $PDv=Pv=0$, so the gap bound and (\ref{eq:dl_pc_energy_loss})
+    combine to give $\bigl((d+1)^2+g\bigr)\|Dv\|^2\le(d+1)^2\|v\|^2$.
+    For $g\ge 0$, dividing by $(d+1)^2$ and taking square roots yields the
+    one-step contraction $\|Dv\|\le\theta\|v\|$ on any $D$-invariant
+    subspace satisfying this squared-norm estimate, and induction on $t$
+    gives $\|D^tv\|\le\theta^t\|v\|$. In part~(2), the operator inequality
+    implies the quadratic-form gap on $\ker P$, and for every $x\in E$ the
+    vector $w=(1-P)x$ lies in $\ker P$ with $\|w\|\le\|x\|$ by
+    Theorem~\ref{thm:star_projection_identities}, yielding
+    $\|D^t(1-P)x\|\le\theta^t\|x\|$. Part~(3) follows in the same way using
+    the $D$-invariance of $\Omega^\perp$ from
+    Theorem~\ref{thm:positive_contraction_sweep_invariance}.
+\end{proof}

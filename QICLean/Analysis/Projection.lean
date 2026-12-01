@@ -21,6 +21,7 @@ import QICLean.Analysis.Projection.OverlapMatrix
 import QICLean.Analysis.Projection.PerpendicularShrinking
 import QICLean.Analysis.Projection.PhaseError
 import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Analysis.Projection.PositiveContractionDetectability
 import QICLean.Analysis.Projection.ProductOverlapReplacement
 import QICLean.Analysis.Projection.ProjectedPositiveEnergy
 import QICLean.Analysis.Projection.ProjectionProductDefect

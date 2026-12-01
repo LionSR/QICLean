@@ -10,10 +10,10 @@
 
 \title{The sweep of the frustration-free area law through range projections}
 \author{}
-\date{November 20, 2026}
+\date{November 20, 2026 (resolved December 1, 2026)}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \paragraph{Source.}
 The source is the frustration-free specialization of Theorem~1.1 of the
@@ -34,13 +34,13 @@ where $d$ bounds the number of supports meeting a given support. Together with
 the exact light cone of a product of $t$ such sweeps, this replaces the
 Poisson-clock filtering of (10.3)--(10.4) of the manuscript.
 
-\paragraph{Formal statement.}
-The formalization proves \eqref{eq:sweep} only when every $k_i$ is an
-orthogonal projection, for which $G_i=\Id-k_i$. It is the detectability lemma
-of Anshu, Arad and Vidick in the form already formalized in QICLean, with the
-count $d$ of non-commuting partners. The amplification step is
-then run with the range projections $\Pi_i$ of the terms $h_i$ in place of the
-$k_i$. These satisfy the three properties the amplification step uses of its filters:
+\paragraph{Initial formalization.}
+The initial formalization proved \eqref{eq:sweep} only when every $k_i$ is an
+orthogonal projection, for which $G_i=\Id-k_i$, using the projection
+detectability lemma of Anshu, Arad and Vidick with the count $d$ of
+non-commuting partners. The frustration-free area-law amplification step runs
+with the range projections $\Pi_i$ of the terms $h_i$ in place of the $k_i$.
+These satisfy the three properties the amplification step uses of its filters:
 \begin{itemize}
     \item $\Pi_i\Omega=0$, since $\Pi_i=h_i^{-1}h_i$ in the functional calculus;
     \item $\Pi_i$ acts on the support of $h_i$;
@@ -48,18 +48,43 @@ $k_i$. These satisfy the three properties the amplification step uses of its fil
           $\sum_i\Pi_i\ge g(\Id-P)$ with the same $g=\Delta/J$.
 \end{itemize}
 Hence the projection case of \eqref{eq:sweep}, applied to the $\Pi_i$, gives
-the same contraction factor $\theta$ for a different sweep operator
-$D=(\Id-\Pi_N)\cdots(\Id-\Pi_1)$. The light cone of the sweep and the rest of the amplification argument use
-only these three properties, so no hypothesis of the frustration-free model
-above is added, and the area law of Theorem~1.1 in this specialization is
-unaffected.
+the same contraction factor $\theta$ for the sweep operator
+$(\Id-\Pi_N)\cdots(\Id-\Pi_1)$, leaving the area law of Theorem~1.1 in this
+specialization unaffected.
 
-\paragraph{What remains open.}
-The bound \eqref{eq:sweep} for general positive contractions is not
-formalized. It is not needed for the area law. Elimination plan: if a later
-step needs it, prove the norm-loss argument of~\cite{Anshu2016Simple} directly, with
-$\|K_iv_N\|\le u_i+\sum_{j>i,\,D_j\cap D_i\ne\varnothing}u_j$ and the
-inequality $(1-\sqrt{1-x})^2\le x$ on $[0,1]$.
+\paragraph{Resolution.}
+The general positive-contraction detectability lemma and the sweep-contraction
+estimate \eqref{eq:sweep} are now formalized on any complex Hilbert space
+without requiring the terms $k_i$ to be orthogonal projections. For positive
+contractions $0\le k_0,\dots,k_{m-1}\le\Id$, put $G_i=(\Id-k_i)^{1/2}$,
+$K_i=k_i^{1/2}$, $D_n=G_{n-1}\cdots G_0$, $v_n=D_nx$, and $u_i=\|K_iv_i\|$.
+The formal proof establishes:
+\begin{itemize}
+    \item the per-factor mass identity $\|G_iv_i\|^2=\|v_i\|^2-u_i^2$ and its
+          telescoping sum $\sum_{i=0}^{m-1}u_i^2=\|x\|^2-\|D_mx\|^2$;
+    \item the operator lift $\|(\Id-G_j)v_j\|\le\|K_jv_j\|=u_j$ of the scalar
+          inequality $(1-\sqrt{1-x})^2\le x$ on $[0,1]$, yielding
+          $\|K_iv_n\|\le u_i+\sum_{i<j<n,\,[k_i,k_j]\ne 0}u_j$;
+    \item the energy-loss bound
+          $\operatorname{Re}\langle D_mx,(\sum_{i<m}k_i)D_mx\rangle
+          \le(d+1)^2(\|x\|^2-\|D_mx\|^2)$ when each $k_i$ fails to commute with
+          at most $d$ of the others;
+    \item the invariance $D_mP=P=PD_m$ and the geometric operator-norm bound
+          \eqref{eq:sweep} for every orthogonal projection $P$ satisfying
+          $k_iP=0$ and $\sum_{i<m}k_i\ge g(\Id-P)$ with $g\ge 0$, together with
+          the vector bound $\|D_m^tv\|\le\theta^t\|v\|$ on $\Omega^\perp$ when
+          $k_i\Omega=0$ for every $i<m$.
+\end{itemize}
+When every $k_i$ is an orthogonal projection, $D_m$ coincides with the
+complementary projection product.\footnote{See
+\leanid{ContinuousLinearMap.sqrtComplementProd},
+\leanid{ContinuousLinearMap.sqrtComplementProd_eq_complementProd},
+\leanid{ContinuousLinearMap.norm_sub_cfcSqrt_one_sub_apply_le},
+\leanid{ContinuousLinearMap.norm_cfcSqrt_apply_sqrtComplementProd_le},
+\leanid{ContinuousLinearMap.re_inner_sum_sqrtComplementProd_le},
+\leanid{ContinuousLinearMap.norm_pow_sqrtComplementProd_mul_one_sub_le}, and
+\leanid{ContinuousLinearMap.norm_pow_sqrtComplementProd_le_of_gap} in
+\doclink{QICLean/Analysis/Projection/PositiveContractionDetectability}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}
