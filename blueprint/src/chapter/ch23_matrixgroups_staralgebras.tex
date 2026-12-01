@@ -267,9 +267,7 @@ star-isomorphism between full matrix algebras on two coordinate sets.
 \begin{definition}[Block-pair multiplication homomorphism]
     \label{def:commuting_block_pair_mul_map}
     \lean{StarSubalgebra.blockPairMulMap,
-        StarSubalgebra.blockPairMulMap_kronecker,
-        StarSubalgebra.blockPairMulMap_one,
-        StarSubalgebra.blockPairMulMap_mem_sup}
+        StarSubalgebra.blockPairMulMap_kronecker}
     \leanok
     \uses{def:commuting_block_projections}
     For elementwise commuting unital star-subalgebras
@@ -287,10 +285,39 @@ star-isomorphism between full matrix algebras on two coordinate sets.
         e_{\mathcal B}^{-1}(\delta_\nu b).
         \label{eq:ch23_block_pair_mul}
     \end{align}
-    In particular, $\Phi_{\mu\nu}(\Id)=e_{\mu\nu}$ and
+\end{definition}
+
+\begin{lemma}[Identity value and join range of block-pair maps]
+    \label{lem:commuting_block_pair_mul_map_range}
+    \lean{StarSubalgebra.blockPairMulMap_one,
+        StarSubalgebra.blockPairMulMap_mem_sup}
+    \leanok
+    \uses{def:commuting_block_projections, def:commuting_block_pair_mul_map}
+    In the setting of Definition~\ref{def:commuting_block_pair_mul_map},
+    $\Phi_{\mu\nu}(\Id)=e_{\mu\nu}$, and
     $\Phi_{\mu\nu}(M)\in\mathcal A\vee\mathcal B$ for every
     $M\in M_{n(\mu)\times m(\nu)}(\C)$.
-\end{definition}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:commuting_block_projections, def:commuting_block_pair_mul_map}
+    Since $\Id=\Id_{n(\mu)}\otimes\Id_{m(\nu)}$, applying
+    (\ref{eq:ch23_block_pair_mul}) gives
+    \begin{align}
+        \Phi_{\mu\nu}(\Id)
+         & =e_{\mathcal A}^{-1}(\delta_\mu\Id_{n(\mu)})\,
+        e_{\mathcal B}^{-1}(\delta_\nu\Id_{m(\nu)})
+        =p_\mu q_\nu=e_{\mu\nu}.
+        \notag
+    \end{align}
+    For every elementary Kronecker product $a\otimes b$, both factors on the
+    right-hand side of (\ref{eq:ch23_block_pair_mul}) lie in
+    $\mathcal A\vee\mathcal B$, so $\Phi_{\mu\nu}(a\otimes b)\in
+        \mathcal A\vee\mathcal B$; linearity over finite sums of Kronecker
+    products yields $\Phi_{\mu\nu}(M)\in\mathcal A\vee\mathcal B$ for
+    every $M$.
+\end{proof}
 
 \begin{theorem}[Dichotomy and orthogonality of block-pair representations]
     \label{thm:commuting_block_pair_dichotomy}
@@ -318,6 +345,7 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     \uses{def:commuting_block_projections,
         lem:commuting_block_projections,
         def:commuting_block_pair_mul_map,
+        lem:commuting_block_pair_mul_map_range,
         thm:nonunital_matrix_star_hom_injective}
     For any $M$, multiplicativity gives
     $\Phi_{\mu\nu}(M)=\Phi_{\mu\nu}(\Id)\Phi_{\mu\nu}(M)=
@@ -374,6 +402,7 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     \uses{def:commuting_block_projections,
         lem:commuting_block_projections,
         def:commuting_block_pair_mul_map,
+        lem:commuting_block_pair_mul_map_range,
         thm:commuting_block_pair_dichotomy}
     Define $\Psi\colon\bigoplus_{(\mu,\nu)\in S}M_{n(\mu)\times m(\nu)}(\C)
         \to\mathcal A\vee\mathcal B$ by
@@ -488,6 +517,7 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     \uses{def:commuting_block_projections,
         lem:commuting_block_projections,
         def:commuting_block_pair_mul_map,
+        lem:commuting_block_pair_mul_map_range,
         thm:matrix_star_hom_range_dimension}
     Since the joint projections $e_{\mu\nu}$ are pairwise orthogonal
     idempotents summing to $\Id_I$ by
