@@ -518,15 +518,24 @@ $N$ in asymptotic phase equivalence.
 
 \begin{theorem}[Embedding unitary circuits and one-round conversions into fixed-block protocols]
     \label{thm:qccc_one_round}
-    \lean{QuantumCircuit.seqMeasureCircuit,
+    \lean{QuantumCircuit.singleSiteOutcome,
+        QuantumCircuit.seqMeasureCircuit,
         QuantumCircuit.isSequentialSiteLOCC_seqMeasureCircuit,
+        QuantumCircuit.kraus_singleSiteMeasureLayer,
+        QuantumCircuit.exists_outcome_kraus_seqMeasureCircuit,
         QuantumCircuit.IsUnitaryCircuit.isQCccBlock,
         QuantumCircuit.IsOneRoundConversion.exists_isQCccProtocol}
     \leanok
     \uses{def:qccc_protocol, def:measurement_one_round, lem:qccc_sequential_locc}
-    For any duplicate-free list of sites and outcome-conditioned onsite unitaries, measuring the
-    listed sites sequentially in the computational basis and then applying the conditioned onsite
-    unitaries forms a sequential sitewise local-operations-and-classical-communication subcircuit.
+    For any duplicate-free list $L$ of sites and outcome-conditioned onsite unitaries $V_{f,s}$,
+    measuring the sites of $L$ sequentially in the computational basis and then applying the
+    conditioned onsite unitaries forms a sequential sitewise
+    local-operations-and-classical-communication subcircuit.
+    Each single-site measurement branch at a site $s_0$ with recorded outcome $m_0$ has Kraus
+    operator $P_{s_0,m_0}$, the computational-basis projection onto $\ket{m_0}$ at $s_0$ acting as
+    the identity on every other site, and each branch of the sequential subcircuit recording
+    outcomes $f$ on $L$ has Kraus operator $\bigl(\bigotimes_s V_{f,s}\bigr)P_f$, where $P_f$ is
+    the computational-basis projection onto configurations agreeing with $f$ on $L$.
     Every unitary circuit of depth at most $T$ on bases satisfying $1\le\lvert X_s\rvert\le B$
     outside $D$ realises a single $\mathrm{QCcc}$ block of depth at most $T$. Every one-round
     measurement conversion in depths $(T_1,T_2)$ between unit vectors $\varphi,\psi$ on bases
