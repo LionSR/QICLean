@@ -29,6 +29,7 @@ import QICLean.Channel.Positive.ReductionCriterion
 import QICLean.Channel.Positive.StateMinorization
 import QICLean.Channel.Positive.StateMinorizationExamples
 import QICLean.Channel.Positive.TraceMemoryCoefficient
+import QICLean.Channel.Positive.TraceMemoryDephasing
 import QICLean.Channel.Positive.TraceMemoryPullback
 import QICLean.Channel.Positive.TraceMemoryRates
 import QICLean.Channel.Positive.TraceMemoryReplacement

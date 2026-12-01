@@ -3968,6 +3968,128 @@ Theorem~\ref{thm:trace_norm_abs}.
     gives $1-\alpha_{\mathrm{MD}}(\mathcal A_r)=1$.
 \end{proof}
 
+\section{Exact memory loss from complementary dephasings}
+
+\begin{definition}[Binary pinching and the two qubit bases]
+    \label{def:trace_memory_binary_pinching}
+    \lean{Matrix.binaryPinchMap, Matrix.qubitZDephasingProjection,
+        Matrix.qubitXDephasingProjection, Matrix.qubitZDephasing,
+        Matrix.qubitXDephasing, Matrix.qubitBasisDephasing}
+    \leanok
+    For an orthogonal projection $D$, the binary pinching has Kraus
+    operators $D$ and $I-D$. On a qubit, let $D_Z$ and $D_X$ denote the
+    pinchings for
+    \begin{align}
+        P_Z&=\begin{pmatrix}1&0\\0&0\end{pmatrix},&
+        P_X&=\frac12\begin{pmatrix}1&1\\1&1\end{pmatrix}.
+        \notag
+    \end{align}
+    These projections select the first computational vector and the
+    symmetric Hadamard vector, respectively. A Boolean schedule selects
+    $D_Z$ at false and $D_X$ at true.
+\end{definition}
+
+\begin{lemma}[Binary pinching as a quantum channel]
+    \label{lem:trace_memory_binary_pinching_properties}
+    \lean{Matrix.binaryPinchMap_apply, Matrix.binaryPinchMap_isKrausCPTP,
+        Matrix.binaryPinchMap_fixes_projections, Matrix.binaryPinchMap_apply_one,
+        Matrix.qubitZDephasing_isKrausCPTP, Matrix.qubitXDephasing_isKrausCPTP}
+    \leanok
+    \uses{def:trace_memory_binary_pinching}
+    The binary pinching acts by $A\mapsto DAD+(I-D)A(I-D)$.
+    It is completely positive, trace preserving and unital, and fixes
+    both $D$ and $I-D$. In particular, both qubit dephasings are channels.
+\end{lemma}
+\begin{proof}\leanok
+    The two Kraus operators $D$ and $I-D$ are self-adjoint idempotents
+    that sum to $I$, with $D(I-D)=(I-D)D=0$. Substituting either
+    projector into the pinching therefore gives
+    $DDD+(I-D)D(I-D)=D$ and $D(I-D)D+(I-D)^3=I-D$.
+    Their sum $D+(I-D)=I$ is therefore fixed as well.
+\end{proof}
+
+\begin{proposition}[Each dephasing retains maximal trace memory]
+    \label{prop:trace_memory_qubit_dephasing_one_step}
+    \lean{Matrix.traceMemoryCoefficient_eq_one_of_fixed_pair,
+        Matrix.traceMemoryCoefficient_qubitZDephasing,
+        Matrix.traceMemoryCoefficient_qubitXDephasing,
+        Matrix.stateMinorizationMass_qubitDephasing,
+        Matrix.qubitBasisDephasing_properties}
+    \leanok
+    \uses{lem:trace_memory_binary_pinching_properties,
+        lem:trace_memory_deterministic_window_bounds,
+        thm:state_minorization_attained,
+        thm:state_minorization_bounds_trace_memory}
+    Any state-preserving map fixing two distinct density matrices has
+    trace-memory coefficient one. This applies to both $D_Z$ and
+    $D_X$, and the state-level minorization mass of each is zero.
+\end{proposition}
+\begin{proof}\leanok
+    If a state-preserving map $T$ fixes two distinct density matrices $P$
+    and $Q$, then
+    \begin{align}
+        \lVert P-Q\rVert_{\tr}
+        &= \lVert T(P)-T(Q)\rVert_{\tr}
+        \le \kappa(T)\lVert P-Q\rVert_{\tr}.
+        \notag
+    \end{align}
+    Since $P\ne Q$ gives $\lVert P-Q\rVert_{\tr}>0$, dividing yields
+    $\kappa(T)\ge 1$, hence $\kappa(T)=1$ together with the general upper
+    bound $\kappa(T)\le 1$. For each of the two pinchings the two
+    complementary rank-one projections are distinct density matrices and
+    are fixed. Since a nonnegative minorization mass satisfies
+    $0\le\alpha_{\mathrm{MD}}(T)\le 1-\kappa(T)=0$, the mass vanishes.
+\end{proof}
+
+\begin{proposition}[Complementary dephasings erase memory in two steps]
+    \label{prop:trace_memory_qubit_dephasing_two_step}
+    \lean{Matrix.qubitZDephasing_apply, Matrix.qubitXDephasing_apply,
+        Matrix.qubitXDephasing_comp_qubitZDephasing,
+        Matrix.qubitZDephasing_comp_qubitXDephasing,
+        Matrix.traceMemoryCoefficient_qubitDephasing_compositions,
+        Matrix.traceMemoryCoefficient_qubitBasisDephasing_two_of_ne}
+    \leanok
+    \uses{lem:trace_memory_binary_pinching_properties,thm:trace_memory_replacement_comparison}
+    The computational pinching deletes off-diagonal entries. The Hadamard
+    pinching replaces the diagonal entries by their mean, and likewise
+    replaces the off-diagonal entries by their mean. In either order they
+    compose to $A\mapsto\tr(A)I/2$ on all complex qubit matrices.
+    In particular, the composite has coefficient zero, as in
+    \cite[Example~1]{Pathirana2026AsymptoticReplacement}.
+\end{proposition}
+\begin{proof}\leanok
+    Expand the two-term pinching formula using the entries of $P_Z$
+    and $P_X$. In either composition only the diagonal mean survives,
+    which proves the exact replacement identity.
+\end{proof}
+
+\begin{corollary}[An exact switch criterion for finite products]
+    \label{cor:trace_memory_qubit_dephasing_switch}
+    \lean{Matrix.traceMemoryCoefficient_qubitBasisDephasing_of_switch,
+        Matrix.qubitBasisDephasing_hasUniformTraceMemoryBlocks_of_switches,
+        Matrix.qubitBasisDephasing_window_eq_replacement_of_switch,
+        Matrix.traceMemoryCoefficient_qubitBasisDephasing_of_constant,
+        Matrix.traceMemoryCoefficient_qubitBasisDephasing_exact}
+    \leanok
+    \uses{prop:trace_memory_qubit_dephasing_one_step,
+        prop:trace_memory_qubit_dephasing_two_step,
+        lem:trace_memory_deterministic_window_bounds,
+        def:trace_memory_uniform_good_blocks}
+    In any finite window of a Boolean basis schedule, the coefficient is
+    zero if some two adjacent steps use different bases, and one otherwise.
+    In the zero case the full window equals the maximally mixed replacement.
+    If every length-$M$ window contains a switch, the schedule has
+    uniform $(2,M,0)$ good blocks.
+\end{corollary}
+\begin{proof}\leanok
+    A switch is a two-step subwindow of zero coefficient, which bounds
+    the whole window. The maximally mixed state is fixed by all steps,
+    so it is the replacement center. With no switch all bases agree;
+    their two outcome states remain fixed through the whole product.
+    The same argument for the empty product uses that the identity
+    fixes every state.
+\end{proof}
+
 \section{Segments in Hilbert's projective metric}
 
 \begin{lemma}[Nonnegativity of the finite distance]

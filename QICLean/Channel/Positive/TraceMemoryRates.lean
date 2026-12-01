@@ -42,6 +42,19 @@ theorem traceMemoryCoefficient_le_one_of_mapsTo {T : Mat →ₗ[ℂ] Mat}
   rw [sSup_outputStateTraceNorms] at h
   linarith
 
+/-- Fixing two different density matrices forces the trace-memory
+coefficient to attain its maximum value. -/
+theorem traceMemoryCoefficient_eq_one_of_fixed_pair {T : Mat →ₗ[ℂ] Mat}
+    (hT : Set.MapsTo T (densityMatrices d) (densityMatrices d))
+    {P Q : Mat} (hP : P ∈ densityMatrices d)
+    (hQ : Q ∈ densityMatrices d) (hne : P ≠ Q) (hTP : T P = P) (hTQ : T Q = Q) :
+    traceMemoryCoefficient T = 1 := by
+  have hp := traceNorm_map_sub_le_traceMemoryCoefficient T hP hQ
+  rw [hTP, hTQ] at hp
+  have hpos : 0 < traceNorm (P - Q) := (traceNorm_pos_iff _).2 (sub_ne_zero.mpr hne)
+  exact le_antisymm (traceMemoryCoefficient_le_one_of_mapsTo hT)
+    ((le_mul_iff_one_le_left hpos).1 hp)
+
 variable (T : ℤ → Module.End ℂ (Matrix (Fin d) (Fin d) ℂ))
 variable (hT : ∀ t, Set.MapsTo (T t) (densityMatrices d) (densityMatrices d))
 include hT
