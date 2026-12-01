@@ -10,17 +10,21 @@ import Mathlib.MeasureTheory.Group.Arithmetic
 import Mathlib.MeasureTheory.Measure.CompleteLattice
 
 /-!
-# Measurable trace-memory coefficients
+# Measurable trace-memory coefficients and intrinsic ergodic block criterion
 
 The trace-memory coefficient is Lipschitz in the Frobenius operator norm,
 even for maps that do not preserve states. In particular, forward and
-pullback coefficients of measurable finite products are measurable.
+pullback coefficients of measurable finite products are measurable, and
+time-zero forward and pullback coefficients share the same distribution
+under a measure-preserving shift. Combining measurability with the ergodic
+good-block theorem yields an intrinsic positive-measure block criterion
+characterizing almost-sure forward and pullback trace-memory loss.
 
 See Pathirana, *Asymptotic Replacement for Quantum Channel Products*,
-Section 4.1 (arXiv:2605.00157).
+Sections 4.1--4.2 (arXiv:2605.00157).
 -/
 
-open Filter Function MeasureTheory
+open Filter MeasureTheory
 open scoped Matrix Matrix.Norms.Frobenius NNReal Topology
 
 noncomputable section
@@ -34,6 +38,8 @@ local notation "Mat " n:max => Matrix (Fin n) (Fin n) ℂ
 noncomputable local instance (n : ℕ) : NormedAddCommGroup (Mat n) :=
   Matrix.frobeniusNormedAddCommGroup
 
+-- Override `Matrix`'s default entrywise `TopologicalSpace` so `BorelSpace` and `Measurable`
+-- resolution stay diamond-consistent with `frobeniusNormedAddCommGroup`.
 noncomputable local instance (priority := high) (n : ℕ) : TopologicalSpace (Mat n) :=
   (Matrix.frobeniusNormedAddCommGroup : NormedAddCommGroup (Mat n)).toMetricSpace
     |>.toUniformSpace.toTopologicalSpace
@@ -346,7 +352,7 @@ theorem ae_tendsto_traceMemoryCoefficient_channelPullbackWindow_iff_posMeasure_l
         (by norm_num : (1 : ℝ) / 2 < 1)))
     refine ⟨n + 1, Nat.succ_pos _, ?_⟩
     rwa [show μ {ω | f (n + 1) ω ∈ Set.Iio 1} = _ from
-      measure_channelPullbackWindow_coefficient_mem_eq_forward hT hθ.1 hshift
+      measure_channelPullbackWindow_coefficient_mem_eq_forward hT hθ.toMeasurePreserving hshift
         (n + 1) measurableSet_Iio] at hpos
   · rintro ⟨L, _, hL⟩
     exact ae_tendsto_traceMemoryCoefficient_channelPullbackWindow_of_posMeasure_lt

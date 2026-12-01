@@ -4113,6 +4113,9 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.measurable_traceMemoryCoefficient}
     \leanok
     \uses{def:trace_memory_coefficient}
+    Write $\lVert L\rVert_{\mathrm{F}\to\mathrm{F}} = \sup_{A\ne0}
+    \lVert L(A)\rVert_{\mathrm F}/\lVert A\rVert_{\mathrm F}$ for the
+    operator norm induced by the Frobenius norm $\lVert\cdot\rVert_{\mathrm F}$.
     For complex-linear maps with output matrix dimension $b$,
     \begin{align}
         |\kappa(S)-\kappa(T)|
@@ -4149,8 +4152,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     If each time slice $\omega\mapsto T(\omega,t)$ is Borel measurable
     in the Frobenius operator topology, so is each fixed finite window.
     The forward and pullback coefficients are measurable real functions.
-    For a measure-preserving shift, the length-$L$ forward and pullback
-    coefficients at time zero have the same distribution.
+    For a measure-preserving shift $\theta$ satisfying
+    $T(\theta\omega,t)=T(\omega,t+1)$ for all $\omega,t$, the length-$L$
+    forward and pullback coefficients at time zero have the same distribution.
     This supplies the measurability used in
     \cite[Section~4.1]{Pathirana2026AsymptoticReplacement}.
 \end{lemma}
