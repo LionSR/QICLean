@@ -3701,7 +3701,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.traceMemoryCoefficient_channelTimeWindow_le_prod_disjoint}
     \leanok
     \uses{lem:trace_memory_deterministic_window_bounds}
-    If $[u_i,v_i)$ are ordered disjoint blocks in $[0,n)$ and
+    If $0\le u_i\le v_i\le n$ for $0\le i<k$ with
+    $v_i\le u_{i+1}$ for $i+1<k$, and
     $\kappa(W(s+u_i,v_i-u_i))\le b_i$, then
     $\kappa(W(s,n))\le\prod_{i=0}^{k-1}b_i$.
     This is the block product estimate of
