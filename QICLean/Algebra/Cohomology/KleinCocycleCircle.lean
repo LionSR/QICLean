@@ -374,13 +374,12 @@ private theorem kleinCircleCocycleFamily_add (p q r p' q' r' : ZMod 2) :
 `H³(ℤ₂ × ℤ₂, U(1))` as a unique member of `kleinCircleCocycleFamily`, without any
 normalization assumption (arXiv:2203.12563, lines 1845–1852). -/
 theorem existsUnique_H3_circle_eq_kleinCircleCocycleFamily
-    {ω : Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) ×
-      Multiplicative (ZMod 2 × ZMod 2) → Circle}
+    {ω : K4 × K4 × K4 → Circle}
     (hw : IsMulCocycle₃ ω) :
     ∃! p : ZMod 2 × ZMod 2 × ZMod 2,
-      H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) Circle)
+      H3π (Rep.ofMulDistribMulAction K4 Circle)
           (cocyclesOfIsMulCocycle₃ hw) =
-        H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) Circle)
+        H3π (Rep.ofMulDistribMulAction K4 Circle)
           (cocyclesOfIsMulCocycle₃
             (kleinCircleCocycleFamily_isMulCocycle₃ p.1 p.2.1 p.2.2)) := by
   obtain ⟨p, hp, huniq⟩ :=
@@ -409,13 +408,10 @@ theorem existsUnique_H3_circle_eq_kleinCircleCocycleFamily
 if and only if their three order-two cyclic invariants `ω(g, 1, g) * ω(g, g, g)` at the
 nonidentity elements agree (arXiv:2203.12563, lines 1850–1852). -/
 theorem H3_circle_eq_iff_klein_three_cyclicInvariants
-    {ω ν : Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) ×
-      Multiplicative (ZMod 2 × ZMod 2) → Circle}
+    {ω ν : K4 × K4 × K4 → Circle}
     (hw : IsMulCocycle₃ ω) (hv : IsMulCocycle₃ ν) :
-    H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) Circle)
-        (cocyclesOfIsMulCocycle₃ hw) =
-      H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) Circle)
-        (cocyclesOfIsMulCocycle₃ hv) ↔
+    H3π (Rep.ofMulDistribMulAction K4 Circle) (cocyclesOfIsMulCocycle₃ hw) =
+      H3π (Rep.ofMulDistribMulAction K4 Circle) (cocyclesOfIsMulCocycle₃ hv) ↔
       circleCyclicInvariant ω ka 2 = circleCyclicInvariant ν ka 2 ∧
       circleCyclicInvariant ω kb 2 = circleCyclicInvariant ν kb 2 ∧
       circleCyclicInvariant ω kc 2 = circleCyclicInvariant ν kc 2 := by
@@ -428,15 +424,12 @@ theorem H3_circle_eq_iff_klein_three_cyclicInvariants
 `H³(ℤ₂ × ℤ₂, U(1))` if and only if their three nonidentity diagonal values `ω(g, g, g)`
 agree (arXiv:2203.12563, Section 6, lines 1850–1852). -/
 theorem H3_circle_eq_iff_klein_diagonal_eq
-    {ω ν : Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) ×
-      Multiplicative (ZMod 2 × ZMod 2) → Circle}
+    {ω ν : K4 × K4 × K4 → Circle}
     (hw : IsMulCocycle₃ ω) (hn : IsCircleNormalized₃ ω)
     (hv : IsMulCocycle₃ ν) (hvn : IsCircleNormalized₃ ν) :
-    H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) Circle)
-        (cocyclesOfIsMulCocycle₃ hw) =
-      H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) Circle)
-        (cocyclesOfIsMulCocycle₃ hv) ↔
-      ∀ g : Multiplicative (ZMod 2 × ZMod 2), g ≠ 1 → ω (g, g, g) = ν (g, g, g) := by
+    H3π (Rep.ofMulDistribMulAction K4 Circle) (cocyclesOfIsMulCocycle₃ hw) =
+      H3π (Rep.ofMulDistribMulAction K4 Circle) (cocyclesOfIsMulCocycle₃ hv) ↔
+      ∀ g : K4, g ≠ 1 → ω (g, g, g) = ν (g, g, g) := by
   rw [H3_circle_eq_iff_klein_three_cyclicInvariants hw hv]
   simp only [circleCyclicInvariant_two, hn.2.1, hvn.2.1, one_mul]
   constructor
