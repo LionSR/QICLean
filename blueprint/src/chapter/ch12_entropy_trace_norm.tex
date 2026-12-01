@@ -3530,6 +3530,13 @@ Theorem~\ref{thm:trace_norm_abs}.
         U_{t+1}(n+1)&=T_t\circ U_t(n).
         \notag
     \end{align}
+    Moreover, if another sequence $(U_t)_{t\in\mathbb Z}$ satisfies
+    $U_t=T_{t+a}$ for a fixed shift $a\in\mathbb Z$ and all $t\in\mathbb Z$,
+    then its chronological windows $W_U(s,n)$ satisfy
+    \begin{align}
+        W_U(s,n)&=W_T(s+a,n).
+        \notag
+    \end{align}
     If every map preserves states, every window does. For any observable
     $F$ of a map, convergence of $F(\Phi_{t:s})$ as $s\to-\infty$ is
     equivalent to convergence of $F(U_t(n))$ as $n\to\infty$.
@@ -3537,7 +3544,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     Induct on the length of the later window for the split. The terminal
     identities substitute the start times and use the defining recurrence.
-    Translating the step sequence translates the start of every window.
+    For the shift identity, induction on $n$ gives
+    $W_U(s,n+1)=U_{s+n}\circ W_U(s,n)=T_{s+a+n}\circ W_T(s+a,n)=W_T(s+a,n+1)$.
     State preservation is closed under composition. The integer initial
     times $t-n$ are cofinal toward $-\infty$; conversely $(t-s)_+$ tends
     to infinity as $s\to-\infty$ and inverts the change of index for $s\le t$.
