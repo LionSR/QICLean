@@ -1068,3 +1068,344 @@ star-isomorphism.
     identification follows directly from transporting the bilinear tensor map
     through $\Phi$.
 \end{proof}
+
+\section{Structure theorem for abstract finite-dimensional $C^*$-algebras}
+
+This section establishes the full abstract structure theorem for
+finite-dimensional complex unital $C^*$-algebras (and, more generally,
+finite-dimensional complex unital $*$-algebras whose involution satisfies
+$x^*x=0\implies x=0$), together with its internal central-cut decomposition,
+uniqueness of the sorted block sizes, and the finite-dimensional
+Gelfand--Naimark matrix representation. This formalizes Schumacher--Werner
+Proposition~``Csform''~\cite[lines~2082--2098]{SchumacherWerner2004} in full
+abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
+
+\begin{lemma}[Nilpotent self-adjoint elements vanish under a proper involution]
+    \label{lem:proper_star_nilpotent_selfadjoint}
+    \lean{IsProperStar.eq_zero_of_isSelfAdjoint_isNilpotent,
+        IsProperStar.eq_zero_of_isNilpotent_star_mul_self}
+    \leanok
+    Let $R$ be a $*$-ring whose involution satisfies $x^*x=0\implies x=0$. If
+    $z\in R$ is self-adjoint ($z^*=z$) and nilpotent, then $z=0$. Consequently,
+    if $x^*x$ is nilpotent for $x\in R$, then $x=0$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Show by induction on $k\in\N$ that $z^{2^k}=0$ implies $z=0$: the base case
+    $k=0$ is immediate, and for the step $k+1$ the element $y=z^{2^k}$ is
+    self-adjoint with $y^*y=y^2=z^{2^{k+1}}=0$, hence $y=0$ by faithfulness of
+    the involution and $z=0$ by the induction hypothesis. Since $z^n=0$ implies
+    $z^{2^n}=0$ via $n\le 2^n$, every nilpotent self-adjoint element vanishes.
+    Applying this to the self-adjoint element $x^*x$ gives $x^*x=0$, whence
+    $x=0$.
+\end{proof}
+
+\begin{theorem}[Abstract semisimplicity from a proper involution]
+    \label{thm:proper_star_semisimple}
+    \lean{IsProperStar.isSemisimpleRing_of_finite}
+    \leanok
+    Let $A$ be a finite-dimensional unital algebra over a field $K$ equipped
+    with a ring involution satisfying $x^*x=0\implies x=0$. Then $A$ is a
+    semisimple ring.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:proper_star_nilpotent_selfadjoint}
+    Because $A$ is finite-dimensional over $K$, it is Artinian, so its Jacobson
+    radical $J(A)$ is nilpotent and $A$ is semisimple if and only if $J(A)=0$.
+    For every $x\in J(A)$, the element $x^*x$ belongs to the left ideal $J(A)$
+    and is therefore nilpotent. By
+    Lemma~\ref{lem:proper_star_nilpotent_selfadjoint}, $x=0$, so $J(A)=0$.
+\end{proof}
+
+\begin{lemma}[Definiteness of Hermitian matrices with nonvanishing quadratic form]
+    \label{lem:hermitian_nonvanishing_definite}
+    \lean{Matrix.IsHermitian.posDef_or_neg_posDef_of_dotProduct_ne_zero}
+    \leanok
+    Let $H\in M_m(\C)$ be a Hermitian matrix on a finite index set $m$ such
+    that $v^\dagger H v\neq 0$ for every nonzero $v\in\C^m$. Then either $H$ is
+    positive definite or $-H$ is positive definite.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Diagonalize $H$ by a unitary $U\in M_m(\C)$ as
+    $U^\dagger H U=\operatorname{diag}(\lambda_i)_{i\in m}$ with real
+    eigenvalues $\lambda_i$. The hypothesis $v^\dagger H v\neq 0$ for $v\neq 0$
+    transforms into $\sum_i \lambda_i |x_i|^2\neq 0$ for every nonzero
+    $x\in\C^m$. Testing standard basis vectors shows $\lambda_i\neq 0$ for all
+    $i$. If $\lambda_i>0$ and $\lambda_j<0$ occurred simultaneously, the
+    nonzero vector
+    $x=\sqrt{-\lambda_j}\,e_i+\sqrt{\lambda_i}\,e_j$ would satisfy
+    $\sum_k\lambda_k|x_k|^2=\lambda_i(-\lambda_j)+\lambda_j\lambda_i=0$, a
+    contradiction. Hence either every $\lambda_i>0$ (so $H$ is positive
+    definite) or every $\lambda_i<0$ (so $-H$ is positive definite).
+\end{proof}
+
+\begin{theorem}[Abstract adjoint-preserving correction onto a full matrix algebra]
+    \label{thm:abstract_star_upgrade_matrix}
+    \lean{StarAlgebra.exists_starAlgEquiv_of_algEquiv_matrix}
+    \leanok
+    \uses{def:matrix_innerAlgEquiv}
+    Let $A$ be a unital complex $*$-algebra whose involution satisfies
+    $x^*x=0\implies x=0$, and let $\varphi\colon A\xrightarrow{\sim} M_m(\C)$
+    be a $\C$-algebra isomorphism onto a nonempty finite complex matrix
+    algebra. Then $A$ is $*$-isomorphic to $M_m(\C)$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:matrix_innerAlgEquiv, thm:skolem_noether,
+        lem:hermitian_nonvanishing_definite}
+    Transporting the involution of $A$ through $\varphi$ produces the
+    $\C$-algebra automorphism
+    $Z\mapsto\varphi\bigl(\varphi^{-1}(Z)^*\bigr)^\dagger$ of $M_m(\C)$. By
+    Theorem~\ref{thm:skolem_noether}, there exist invertible matrices $H,K$
+    with $HK=KH=\Id$ such that $\varphi(y^*)=K\varphi(y)^\dagger H$ for all
+    $y\in A$. Applying this identity twice shows that $KH^\dagger$ is central,
+    hence $H^\dagger=c_0 H$ for a scalar $c_0\in\C$, and taking adjoints again
+    gives $|c_0|^2=1$. Setting $u=i$ if $c_0=-1$ and $u=1+c_0$ otherwise gives
+    $u\neq 0$ with $\overline{u}\,c_0=u$, so $H_1=uH$ is Hermitian and
+    $K_1=u^{-1}K$ still satisfies $\varphi(y^*)=K_1\varphi(y)^\dagger H_1$.
+
+    For any nonzero $v\in\C^m$ and fixed coordinate vector $w=e_{j_0}$, set
+    $Y=vw^\dagger\neq 0$ and $y=\varphi^{-1}(Y)\neq 0$. Then
+    $\varphi(y^*y)=K_1 Y^\dagger H_1 Y=(v^\dagger H_1 v)\,K_1 ww^\dagger$. By
+    faithfulness of the involution, $y^*y\neq 0$, hence
+    $v^\dagger H_1 v\neq 0$ for every $v\neq 0$. By
+    Lemma~\ref{lem:hermitian_nonvanishing_definite}, either $H'=H_1$ or
+    $H'=-H_1$ is positive definite, with matching inverse $K'=\pm K_1$.
+    Factoring $H'=R^\dagger R$ with $R$ invertible gives
+    $K'=R^{-1}(R^{-1})^\dagger$, and conjugating $\varphi$ by $R$ via
+    Definition~\ref{def:matrix_innerAlgEquiv} yields a $*$-isomorphism
+    $y\mapsto R\varphi(y)R^{-1}$ onto $M_m(\C)$.
+\end{proof}
+
+\begin{definition}[Central projections and central cuts]
+    \label{def:central_projection_cut}
+    \lean{StarAlgebra.CentralProjection, StarAlgebra.CentralProjection.submodule,
+        StarAlgebra.CentralCut}
+    \leanok
+    In a unital complex $*$-algebra $A$, a \emph{central projection} is an
+    element $z\in A$ satisfying $z^2=z$, $z^*=z$, and $zx=xz$ for all $x\in A$.
+    Its associated submodule is $zA=\{a\in A\mid za=a\}$, and its
+    \emph{central cut} is $zA$ equipped with the inherited addition,
+    multiplication, scalar multiplication, and involution, with multiplicative
+    unit $z$. When the involution on $A$ satisfies $x^*x=0\implies x=0$, the
+    same property holds on the central cut $zA$.
+\end{definition}
+
+\begin{lemma}[Self-adjointness of Wedderburn minimal central idempotents]
+    \label{lem:wedderburn_central_idempotents_selfadjoint}
+    \lean{StarAlgebra.star_symm_piSingle_one_eq_self}
+    \leanok
+    Let $A$ be a unital complex $*$-algebra satisfying $x^*x=0\implies x=0$,
+    and let
+    $\varphi\colon A\xrightarrow{\sim}\prod_{i\in\iota} M_{d_i}(\C)$ be a
+    $\C$-algebra isomorphism onto a product of full matrix algebras with
+    $d_i>0$. Then for every $i\in\iota$, the coordinate central idempotent
+    $z_i=\varphi^{-1}(e_i)$ is self-adjoint: $z_i^*=z_i$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Each $z_i^*$ is again a central idempotent of $A$, so every coordinate
+    $\varphi(z_i^*)_j$ is a central idempotent in $M_{d_j}(\C)$, hence scalar
+    and equal to $0$ or $\Id_{d_j}$. First, $\varphi(z_i^*)_i=\Id_{d_i}$, since
+    otherwise $\varphi(z_i^* z_i)=0$, giving $z_i^* z_i=0$ and thus $z_i=0$, a
+    contradiction because $d_i>0$. Second, if $\varphi(z_i^*)_j=\Id_{d_j}$ for
+    some $j\neq i$, then $z_j z_i^*=z_j$; applying the involution yields
+    $z_i z_j^*=z_j^*$, whose $j$-th coordinate under $\varphi$ equals both
+    $0\cdot\varphi(z_j^*)_j=0$ and $\varphi(z_j^*)_j=\Id_{d_j}$, a
+    contradiction. Hence $\varphi(z_i^*)=e_i=\varphi(z_i)$, so $z_i^*=z_i$.
+\end{proof}
+
+\begin{theorem}[Structure theorem for finite-dimensional proper $*$-algebras]
+    \label{thm:abstract_csform_direct_sum}
+    \lean{StarAlgebra.exists_starAlgEquiv_pi_matrix}
+    \leanok
+    Let $A$ be a finite-dimensional unital complex $*$-algebra whose involution
+    satisfies $x^*x=0\implies x=0$. Then there exist $K\in\N$ and positive
+    integers $d_0\ge d_1\ge\cdots\ge d_{K-1}\ge 1$ together with a
+    $*$-algebra isomorphism
+    \begin{align}
+        A
+         & \cong\bigoplus_{i=0}^{K-1}M_{d_i}(\C).
+        \label{eq:ch23_abstract_csform}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:proper_star_semisimple,
+        lem:wedderburn_central_idempotents_selfadjoint,
+        def:central_projection_cut,
+        thm:abstract_star_upgrade_matrix}
+    By Theorem~\ref{thm:proper_star_semisimple}, $A$ is semisimple, so the
+    Wedderburn--Artin theorem over the algebraically closed field $\C$ produces
+    a $\C$-algebra isomorphism
+    $\varphi\colon A\xrightarrow{\sim}\prod_{i=0}^{K-1} M_{d_i}(\C)$ with
+    $d_i>0$. By Lemma~\ref{lem:wedderburn_central_idempotents_selfadjoint},
+    each coordinate idempotent $z_i=\varphi^{-1}(e_i)$ is a central projection
+    (Definition~\ref{def:central_projection_cut}). Restricting $\varphi$ to the
+    central cut $z_i A$ yields a $\C$-algebra isomorphism onto $M_{d_i}(\C)$,
+    which Theorem~\ref{thm:abstract_star_upgrade_matrix} upgrades to a
+    $*$-isomorphism $\psi_i\colon z_i A\xrightarrow{\sim} M_{d_i}(\C)$.
+    Because the $z_i$ are pairwise orthogonal central projections summing to
+    $1$, the map $a\mapsto (\psi_i(z_i a))_{i=0}^{K-1}$ is a $*$-isomorphism
+    onto $\prod_{i=0}^{K-1} M_{d_i}(\C)$. Reindexing the factors into
+    non-increasing order yields~(\ref{eq:ch23_abstract_csform}).
+\end{proof}
+
+\begin{theorem}[Uniqueness of sorted block sizes]
+    \label{thm:abstract_csform_uniqueness}
+    \lean{StarAlgebra.pi_matrix_sizes_unique}
+    \leanok
+    Let $d_0\ge\cdots\ge d_{K_1-1}\ge 1$ and
+    $d'_0\ge\cdots\ge d'_{K_2-1}\ge 1$ be two non-increasing sequences of
+    positive integers. If there exists a $\C$-algebra isomorphism
+    \begin{align}
+        \bigoplus_{i=0}^{K_1-1}M_{d_i}(\C)
+         & \cong\bigoplus_{j=0}^{K_2-1}M_{d'_j}(\C),
+        \notag
+    \end{align}
+    then $K_1=K_2$ and $d_i=d'_i$ for every $0\le i<K_1$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    In a finite product of nonzero full complex matrix algebras, the minimal
+    nonzero central idempotents are precisely the coordinate units $e_i$. Any
+    $\C$-algebra isomorphism preserves minimal nonzero central idempotents and
+    therefore induces a bijection $\pi\colon\{0,\ldots,K_1-1\}\xrightarrow{\sim}
+    \{0,\ldots,K_2-1\}$ with $e(e_i)=e'_{\pi(i)}$, yielding $K_1=K_2$. For each
+    $i$, restricting $e$ gives a $\C$-linear isomorphism
+    $M_{d_i}(\C)\cong M_{d'_{\pi(i)}}(\C)$, so $d_i^2={(d'_{\pi(i)})}^2$ and
+    hence $d_i=d'_{\pi(i)}$. Since both tuples are non-increasing and agree up
+    to permutation, they are equal entrywise.
+\end{proof}
+
+\begin{theorem}[Central-cut decomposition of finite-dimensional proper $*$-algebras]
+    \label{thm:abstract_csform_central_cut}
+    \lean{StarAlgebra.CentralProjection.mem_submodule_iff,
+        StarAlgebra.exists_centralCut_decomp}
+    \leanok
+    \uses{def:central_projection_cut}
+    Let $A$ be a finite-dimensional unital complex $*$-algebra satisfying
+    $x^*x=0\implies x=0$. Then there exist $K\in\N$, positive non-increasing
+    integers $d_0\ge\cdots\ge d_{K-1}\ge 1$, and nonzero minimal central
+    projections $z_0,\ldots,z_{K-1}\in A$ that are pairwise orthogonal and sum
+    to $1$, such that $A=\bigoplus_{i=0}^{K-1} z_i A$ as an internal direct
+    sum, each central cut $z_i A$ has scalar centre, and each $z_i A$ is
+    $*$-isomorphic to $M_{d_i}(\C)$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:abstract_csform_direct_sum, def:central_projection_cut}
+    Take the $*$-isomorphism $e\colon A\xrightarrow{\sim}\prod_{i=0}^{K-1}
+    M_{d_i}(\C)$ of Theorem~\ref{thm:abstract_csform_direct_sum} and set
+    $z_i=e^{-1}(e_i)$. Transporting the properties of the coordinate units
+    $e_i$ shows that the $z_i$ are nonzero, pairwise orthogonal, minimal among
+    central projections, and sum to $1$. Orthogonality and $\sum_i z_i=1$ make
+    the summation map $\bigoplus_i z_i A\to A$ a linear isomorphism with
+    inverse $a\mapsto (z_i a)_i$. Restricting $e$ to each cut $z_i A$ yields a
+    $*$-isomorphism onto $M_{d_i}(\C)$, whose centre is scalar.
+\end{proof}
+
+\begin{theorem}[Abstract single-block structure theorem]
+    \label{thm:abstract_csform_single_block}
+    \lean{StarAlgebra.exists_starAlgEquiv_matrix_of_isCentral}
+    \leanok
+    Let $A$ be a nontrivial finite-dimensional unital complex $*$-algebra with
+    scalar centre whose involution satisfies $x^*x=0\implies x=0$. Then there
+    exists $r\ge 1$ such that $A\cong M_r(\C)$ as complex $*$-algebras.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:abstract_csform_central_cut}
+    Apply Theorem~\ref{thm:abstract_csform_central_cut} to obtain minimal
+    nonzero orthogonal central projections $z_0,\ldots,z_{K-1}$ summing to $1$.
+    Because the centre of $A$ is scalar, each $z_i$ is a nonzero scalar
+    idempotent and hence equals $1$. Orthogonality forces $K\le 1$, while
+    nontriviality excludes $K=0$ since $\sum_i z_i=1$. Thus $K=1$, $z_0=1$,
+    and $A=z_0 A\cong M_{d_0}(\C)$.
+\end{proof}
+
+\begin{theorem}[Faithful matrix representation of finite-dimensional proper $*$-algebras]
+    \label{thm:algebraic_finite_gelfand_naimark}
+    \lean{StarAlgebra.exists_injective_starAlgHom_matrix}
+    \leanok
+    Let $A$ be a finite-dimensional unital complex $*$-algebra satisfying
+    $x^*x=0\implies x=0$. Then there exist $D\in\N$ and an injective unital
+    $*$-algebra homomorphism $\pi\colon A\to M_D(\C)$, identifying $A$ as a
+    $*$-algebra with the matrix $*$-subalgebra $\operatorname{ran}(\pi)
+    \subseteq M_D(\C)$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:abstract_csform_direct_sum}
+    Compose the $*$-isomorphism
+    $e\colon A\xrightarrow{\sim}\prod_{i=0}^{K-1} M_{d_i}(\C)$ of
+    Theorem~\ref{thm:abstract_csform_direct_sum} with the block-diagonal
+    embedding into $M_{\bigsqcup_i \{0,\ldots,d_i-1\}}(\C)$ and reindex the
+    finite disjoint union by $\{0,\ldots,D-1\}$ where $D=\sum_i d_i$. The
+    composite map $\pi$ is an injective unital $*$-homomorphism, hence a
+    $*$-isomorphism onto its range.
+\end{proof}
+
+\begin{theorem}[Isometric structure theorem for finite-dimensional $C^*$-algebras]
+    \label{thm:abstract_cstar_isometric_csform}
+    \lean{CStarAlgebra.exists_isometric_starAlgEquiv_pi_matrix}
+    \leanok
+    Let $A$ be an abstract finite-dimensional unital complex $C^*$-algebra.
+    Then there exist $K\in\N$, positive non-increasing integers
+    $d_0\ge\cdots\ge d_{K-1}\ge 1$, and an isometric $*$-algebra isomorphism
+    \begin{align}
+        A
+         & \cong\bigoplus_{i=0}^{K-1}M_{d_i}(\C),
+        \notag
+    \end{align}
+    where each matrix factor carries the $L^2$ operator norm and the direct sum
+    carries the supremum norm. Together with
+    Theorems~\ref{thm:abstract_csform_uniqueness}
+    and~\ref{thm:abstract_csform_central_cut}, this establishes
+    Schumacher--Werner Proposition~``Csform''
+    \cite[lines~2082--2098]{SchumacherWerner2004} in full abstract generality,
+    resolving~\cite{gap:sw04_csform_matrix_scope}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:abstract_csform_direct_sum}
+    In a $C^*$-algebra the $C^*$-identity $\|x^*x\|=\|x\|^2$ implies
+    $x^*x=0\implies x=0$, so Theorem~\ref{thm:abstract_csform_direct_sum}
+    produces a $*$-isomorphism $e\colon A\xrightarrow{\sim}\prod_i M_{d_i}(\C)$
+    with positive non-increasing sizes. Since every injective $*$-homomorphism
+    between complex $C^*$-algebras is automatically isometric, $e$ is an
+    isometry.
+\end{proof}
+
+\begin{theorem}[Finite-dimensional Gelfand--Naimark theorem]
+    \label{thm:finite_gelfand_naimark}
+    \lean{CStarAlgebra.exists_isometric_starAlgHom_matrix}
+    \leanok
+    Let $A$ be an abstract finite-dimensional unital complex $C^*$-algebra.
+    Then there exist $D\in\N$ and an isometric unital $*$-representation
+    $\pi\colon A\to M_D(\C)$ (with respect to the $L^2$ operator norm on
+    $M_D(\C)$), identifying $A$ with the concrete matrix $*$-subalgebra
+    $\operatorname{ran}(\pi)\subseteq M_D(\C)$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:algebraic_finite_gelfand_naimark}
+    Apply Theorem~\ref{thm:algebraic_finite_gelfand_naimark} to obtain an
+    injective unital $*$-homomorphism $\pi\colon A\to M_D(\C)$. Since both $A$
+    and $M_D(\C)$ (under the $L^2$ operator norm) are complex $C^*$-algebras,
+    injectivity of $\pi$ implies that $\pi$ is an isometry.
+\end{proof}

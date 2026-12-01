@@ -14,7 +14,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source statement}
 
@@ -41,25 +41,22 @@ multiples of its unit, is isomorphic to a full matrix algebra $\MN{n_\mu}$.
 Gross, Nesme, Vogts and Werner use exactly this building-block assertion, not
 (\ref{eq:sw04_csform_matrix_scope_source_decomposition}) itself: a support
 algebra $\mathcal R_x$ with trivial centre ``must be isomorphic to
-$M_{r(x)}$''\cite[lines~1278--1282]{GrossNesmeVogtsWerner2012}.
+$M_{r(x)}$''~\cite[lines~1278--1282]{GrossNesmeVogtsWerner2012}.
 
-\section{The point at issue}
+\section{The original scope restriction}
 
 Two features originally separated the formalization from
 (\ref{eq:sw04_csform_matrix_scope_source_decomposition}).
 
-First, $\mathcal A$ is an \emph{abstract} finite-dimensional $C^\ast$-algebra.
-The formalized statements quantify over a unital $*$-subalgebra
+First, $\mathcal A$ is an \emph{abstract} finite-dimensional $C^\ast$-algebra,
+whereas the earlier formalized statements quantified over a concrete unital
+$*$-subalgebra
 \begin{align}
     S
         &\subseteq\MN{D},
     \label{eq:sw04_csform_matrix_scope_concrete_subalgebra}
 \end{align}
-that is, over an algebra already presented with a faithful finite-dimensional
-$*$-representation. Every finite-dimensional $C^\ast$-algebra admits such a
-presentation, but the passage from the abstract algebra to
-(\ref{eq:sw04_csform_matrix_scope_concrete_subalgebra}) is the
-Gelfand--Naimark theorem, which remains unformalized.
+already presented with a faithful finite-dimensional $*$-representation.
 
 Second, the initial formalization treated only the single-block case, assuming
 a scalar centre
@@ -76,120 +73,165 @@ to obtain a single full matrix algebra
     \label{eq:sw04_csform_matrix_scope_single_block}
 \end{align}
 as a $*$-isomorphism.\footnote{Formal declaration:
-\leanid{StarSubalgebra.exists_starAlgEquiv_matrix_of_isCentral} in
-\doclink{QICLean/Algebra/StarSubalgebra/Factor}.}
-That single-block restriction has now been lifted in the matrix-realized
-setting: for an arbitrary unital $*$-subalgebra $S\subseteq\MN{D}$ with no
-hypothesis on its centre, the library now proves the full finite direct-sum
-$*$-isomorphism
+    \leanid{StarSubalgebra.exists_starAlgEquiv_matrix_of_isCentral} in
+    \doclink{QICLean/Algebra/StarSubalgebra/Factor}.}
+The single-block restriction was first lifted in the matrix-realized setting
+via unitary block-diagonalization, giving
 \begin{align}
     S
         &\cong\prod_{k=1}^{K}\MN{d_k},
         \qquad d_k\geq 1,
     \label{eq:sw04_csform_matrix_scope_general_matrix}
 \end{align}
-together with its unitary block-diagonal presentation.\footnote{Formal
-declarations: \leanid{StarSubalgebra.exists_starAlgEquiv_pi_matrix} in
-\doclink{QICLean/Algebra/StarSubalgebra/CommutingDirectSum}, derived from
-\leanid{StarSubalgebra.exists_unitary_conj_blockDiagonal_iff} in
-\doclink{QICLean/Algebra/StarSubalgebra/BlockForm}.}
+for an arbitrary unital $*$-subalgebra $S\subseteq\MN{D}$ without restricting
+its centre.\footnote{Formal declarations:
+    \leanid{StarSubalgebra.exists_unitary_conj_blockDiagonal_iff} in
+    \doclink{QICLean/Algebra/StarSubalgebra/BlockForm}, and
+    \leanid{StarSubalgebra.exists_starAlgEquiv_pi_matrix} and
+    \leanid{StarSubalgebra.blockProj} in
+    \doclink{QICLean/Algebra/StarSubalgebra/CommutingDirectSum}.}
+That left only the passage from an abstract finite-dimensional $C^\ast$-algebra
+to (\ref{eq:sw04_csform_matrix_scope_source_decomposition}),
+(\ref{eq:sw04_csform_matrix_scope_central_cut}), and the concrete matrix
+representation (\ref{eq:sw04_csform_matrix_scope_concrete_subalgebra}).
 
-\section{The formalized route}
+\section{Resolution for abstract finite-dimensional \texorpdfstring{$C^\ast$}{C*}-algebras}
 
-For the single-block case (\ref{eq:sw04_csform_matrix_scope_single_block}), the
-formal proof uses the Wedderburn--Artin decomposition of $S$ as an abstract
-semisimple ring over the algebraically closed field $\C$,
-\begin{align}
-    S
-        &\cong\prod_{k=1}^{m}\MN{d_k},
-        \qquad d_k\geq 1,
-    \label{eq:sw04_csform_matrix_scope_wedderburn_product}
-\end{align}
-which is available because a $*$-subalgebra of $\MN{D}$ has vanishing Jacobson
-radical.\footnote{Formal declarations: \leanid{StarSubalgebra.isSemisimpleRing}
-and \leanid{StarSubalgebra.exists_algEquiv_pi_matrix} in
-\doclink{QICLean/Algebra/StarSubalgebra/Semisimple}.}
-Under (\ref{eq:sw04_csform_matrix_scope_scalar_centre}) the coordinate
-idempotent of the $k$-th factor of
-(\ref{eq:sw04_csform_matrix_scope_wedderburn_product}) is central, hence a
-scalar multiple of the unit; a scalar that is the unit in one coordinate and
-zero in another forces $m\leq 1$, and $m=0$ is excluded because $S$ contains
-the unit of $\MN{D}$. So $m=1$ and $S$ is a simple ring, and the Wedderburn
-theorem for simple algebras over $\C$ gives an algebra isomorphism
+Both restrictions are now completely eliminated for arbitrary abstract
+finite-dimensional unital complex $C^\ast$-algebras---and more generally for
+every finite-dimensional unital complex $*$-algebra $\mathcal A$ whose
+involution is proper ($x^\ast x=0\implies x=0$, a consequence of the
+$C^\ast$-identity $\|x^\ast x\|=\|x\|^2$).\footnote{Formal development in
+    \doclink{QICLean/Algebra/StarSubalgebra/FiniteCStarStructure}.}
+
+\subsection{Abstract semisimplicity and Wedderburn central projections}
+
+In any $*$-ring with a proper involution, an induction on exponents $2^k$ shows
+that every nilpotent self-adjoint element vanishes, so nilpotency of
+$x^\ast x$ forces $x=0$. Since a finite-dimensional algebra $\mathcal A$ over a
+field is Artinian, its Jacobson radical is nilpotent; if $x$ lies in the
+radical then $x^\ast x$ lies in the radical and is nilpotent, hence $x=0$.
+Therefore $\mathcal A$ is a semisimple ring, and Wedderburn--Artin over $\C$
+supplies a $\C$-algebra isomorphism
 \begin{align}
     \varphi
-        &:S\longrightarrow\MN{r}.
-    \label{eq:sw04_csform_matrix_scope_algebra_isomorphism}
+        &:\mathcal A\xrightarrow{\;\sim\;}\prod_{i=0}^{K-1}\MN{d_i},
+        \qquad d_i\geq 1.
+    \label{eq:sw04_csform_matrix_scope_abstract_wedderburn}
 \end{align}
+Let $z_i=\varphi^{-1}(e_i)$ be the minimal central idempotents of
+(\ref{eq:sw04_csform_matrix_scope_abstract_wedderburn}). Each $z_i^\ast$ is
+again a central idempotent, so each coordinate $\varphi(z_i^\ast)_j$ is a
+scalar idempotent in $\MN{d_j}$, hence $0$ or $\one_{d_j}$. Faithfulness of the
+involution forces $\varphi(z_i^\ast)_i=\one_{d_i}$ (otherwise
+$z_i^\ast z_i=0\implies z_i=0$). If $\varphi(z_i^\ast)_j=\one_{d_j}$ for some
+$j\neq i$, then $z_j z_i^\ast=z_j$; taking adjoints gives
+$z_i z_j^\ast=z_j^\ast$, whose $j$-th coordinate under $\varphi$ equals both
+$0$ and $\one_{d_j}$, a contradiction. Hence $z_i^\ast=z_i$ for every $i$, so
+each central cut $z_i\mathcal A$ is a unital $*$-algebra with unit $z_i$ and
+proper involution.\footnote{Formal declarations:
+    \leanid{IsProperStar.eq_zero_of_isSelfAdjoint_isNilpotent},
+    \leanid{IsProperStar.eq_zero_of_isNilpotent_star_mul_self},
+    \leanid{IsProperStar.isSemisimpleRing_of_finite},
+    \leanid{StarAlgebra.CentralProjection},
+    \leanid{StarAlgebra.CentralCut}, and
+    \leanid{StarAlgebra.star_symm_piSingle_one_eq_self}.}
 
-The isomorphism (\ref{eq:sw04_csform_matrix_scope_algebra_isomorphism}) is
-supplied by ring theory alone and carries no compatibility with the adjoint.
-The formal development therefore adds the step that the source leaves inside
-its phrase ``are then seen to be isomorphic'': transporting the adjoint of $S$
-through $\varphi$ gives an algebra automorphism of $\MN{r}$, which by
-Skolem--Noether is conjugation by an invertible $H$, so that
+\subsection{Trace-free adjoint upgrade on each central cut}
+
+Restricting (\ref{eq:sw04_csform_matrix_scope_abstract_wedderburn}) to a cut
+$z_i\mathcal A$ gives a $\C$-algebra isomorphism
+$\varphi_i:z_i\mathcal A\xrightarrow{\sim}\MN{d_i}$. Without assuming any
+ambient matrix embedding or trace, transporting the involution through
+$\varphi_i$ and applying Skolem--Noether yields invertible matrices $H,K$ with
+$HK=KH=\one$ such that
 \begin{align}
-    \varphi(y^\dagger)
-        &=H^{-1}\varphi(y)^\dagger H,
-        \qquad y\in S.
+    \varphi_i(y^\ast)
+        &=K\,\varphi_i(y)^\dagger H,
+        \qquad y\in z_i\mathcal A.
     \label{eq:sw04_csform_matrix_scope_transported_adjoint}
 \end{align}
-Applying (\ref{eq:sw04_csform_matrix_scope_transported_adjoint}) twice shows
-that $H^\dagger$ is a scalar multiple of $H$. Evaluating the trace of
-$\varphi^{-1}$ on the rank-one matrices $Y=vw^\dagger$, for which
+Applying (\ref{eq:sw04_csform_matrix_scope_transported_adjoint}) twice gives
+$H^\dagger=c_0 H$ with $|c_0|^2=1$. Setting $u=i$ if $c_0=-1$ and $u=1+c_0$
+otherwise yields $u\neq 0$ with $\overline u\,c_0=u$, so $H_1=uH$ is Hermitian
+and $K_1=u^{-1}K$ preserves
+(\ref{eq:sw04_csform_matrix_scope_transported_adjoint}). For every nonzero
+vector $v\in\C^{d_i}$ and coordinate vector $w$, the rank-one element
+$Y=vw^\dagger$ satisfies
 \begin{align}
-    Y^\dagger HY
-        &=(v^\dagger Hv)\,ww^\dagger,
+    \varphi_i\bigl(\varphi_i^{-1}(Y)^\ast\varphi_i^{-1}(Y)\bigr)
+        &=(v^\dagger H_1 v)\,K_1 ww^\dagger.
     \label{eq:sw04_csform_matrix_scope_rank_one_sandwich}
 \end{align}
-shows that $v^\dagger Hv$ never vanishes for $v\neq 0$ and that, after $H$ is
-rescaled by one scalar, the Hermitian form has constant sign. The rescaled
-matrix is positive definite; writing it as $R^\dagger R$ with $R$ invertible,
-the corrected map
+Because the involution is proper, the left-hand side of
+(\ref{eq:sw04_csform_matrix_scope_rank_one_sandwich}) is nonzero, so
+$v^\dagger H_1 v\neq 0$ for every $v\neq 0$. By unitary diagonalization of the
+Hermitian matrix $H_1$, all eigenvalues of $H_1$ are nonzero and share one
+sign: opposite-sign eigenvalues $\lambda_p>0$ and $\lambda_q<0$ would yield a
+nonzero null vector of the quadratic form. Thus either $H'=H_1$ or $H'=-H_1$ is
+positive definite, with matching inverse $K'=\pm K_1$. Factoring
+$H'=R^\dagger R$ with $R$ invertible, the conjugated map
 \begin{align}
     y
-        &\longmapsto R\,\varphi(y)\,R^{-1}
+        &\longmapsto R\,\varphi_i(y)\,R^{-1}
     \label{eq:sw04_csform_matrix_scope_corrected_isomorphism}
 \end{align}
-preserves adjoints and realizes
-(\ref{eq:sw04_csform_matrix_scope_single_block}).\footnote{Formal declaration:
-\leanid{StarSubalgebra.exists_starAlgEquiv_of_algEquiv_matrix}.}
+is a $*$-isomorphism $z_i\mathcal A\xrightarrow{\sim}\MN{d_i}$.\footnote{Formal
+    declarations:
+    \leanid{Matrix.IsHermitian.posDef_or_neg_posDef_of_dotProduct_ne_zero} and
+    \leanid{StarAlgebra.exists_starAlgEquiv_of_algEquiv_matrix}.}
 
-For an arbitrary unital $*$-subalgebra $S\subseteq\MN{D}$ without
-(\ref{eq:sw04_csform_matrix_scope_scalar_centre}), the library constructs an
-adapted orthonormal basis block-diagonalizing $S$ up to unitary conjugation as
-\begin{align}
-    U S U^\dagger
-        &=\bigoplus_{k=1}^{K}\bigl(\one_{m_k}\otimes\MN{d_k}\bigr),
-        \qquad d_k,m_k\geq 1,
-    \label{eq:sw04_csform_matrix_scope_block_diagonal}
-\end{align}
-from which projecting onto the $K$ matrix factors defines an explicit
-$*$-isomorphism realizing (\ref{eq:sw04_csform_matrix_scope_general_matrix})
-and recovering (\ref{eq:sw04_csform_matrix_scope_central_cut}) via the
-orthogonal central block projections.\footnote{Formal declarations:
-\leanid{StarSubalgebra.exists_unitary_conj_blockDiagonal_iff} in
-\doclink{QICLean/Algebra/StarSubalgebra/BlockForm}, and
-\leanid{StarSubalgebra.exists_starAlgEquiv_pi_matrix} and
-\leanid{StarSubalgebra.blockProj} in
-\doclink{QICLean/Algebra/StarSubalgebra/CommutingDirectSum}.}
+\subsection{Direct-sum structure, uniqueness, central cut, and Gelfand--Naimark}
+
+Assembling the per-cut $*$-isomorphisms
+(\ref{eq:sw04_csform_matrix_scope_corrected_isomorphism}) and sorting the block
+sizes into non-increasing order $d_0\geq d_1\geq\cdots\geq d_{K-1}\geq 1$
+establishes the direct-sum $*$-isomorphism
+(\ref{eq:sw04_csform_matrix_scope_source_decomposition}). Matching minimal
+nonzero central idempotents and comparing $\C$-dimensions $d_i^2$ shows that
+the sorted block-size sequence $(d_0,\ldots,d_{K-1})$ is uniquely determined by
+$\mathcal A$ up to algebra isomorphism. The same decomposition realizes the
+internal central-cut direct sum
+(\ref{eq:sw04_csform_matrix_scope_central_cut}) by minimal orthogonal central
+projections summing to $\one$, with each cut $z_i\mathcal A$ having scalar
+centre and being $*$-isomorphic to $\MN{d_i}$, and specializes immediately to
+the abstract single-block theorem when $\mathcal A$ is nontrivial with scalar
+centre.\footnote{Formal declarations:
+    \leanid{StarAlgebra.exists_starAlgEquiv_pi_matrix},
+    \leanid{StarAlgebra.pi_matrix_sizes_unique},
+    \leanid{StarAlgebra.exists_centralCut_decomp}, and
+    \leanid{StarAlgebra.exists_starAlgEquiv_matrix_of_isCentral}.}
+
+Finally, composing (\ref{eq:sw04_csform_matrix_scope_source_decomposition})
+with the block-diagonal embedding into $\MN{D}$ (for $D=\sum_{i=0}^{K-1} d_i$)
+yields a faithful unital $*$-representation
+$\pi:\mathcal A\to\MN{D}$ identifying $\mathcal A$ with the concrete matrix
+$*$-subalgebra $\operatorname{ran}(\pi)\subseteq\MN{D}$ of
+(\ref{eq:sw04_csform_matrix_scope_concrete_subalgebra}). When $\mathcal A$ is a
+finite-dimensional complex $C^\ast$-algebra, automatic isometry of injective
+$*$-homomorphisms between complex $C^\ast$-algebras makes both the direct-sum
+$*$-isomorphism (\ref{eq:sw04_csform_matrix_scope_source_decomposition}) and
+the finite-dimensional Gelfand--Naimark representation $\pi$ isometric with
+respect to the $L^2$ operator norm on matrix blocks.\footnote{Formal
+    declarations:
+    \leanid{StarAlgebra.exists_injective_starAlgHom_matrix},
+    \leanid{CStarAlgebra.exists_isometric_starAlgEquiv_pi_matrix}, and
+    \leanid{CStarAlgebra.exists_isometric_starAlgHom_matrix}; consumer:
+    \ghissue{463}.}
 
 \section{Verdict}
 
-\emph{Closed for all matrix-realized finite-dimensional $*$-subalgebras.} The
-single-block theorem (\ref{eq:sw04_csform_matrix_scope_single_block}) covers
-the scalar-centre case used in
-\cite[lines~1278--1282]{GrossNesmeVogtsWerner2012}, and
-\leanid{StarSubalgebra.exists_starAlgEquiv_pi_matrix} now establishes the
-general direct-sum $*$-isomorphism
-(\ref{eq:sw04_csform_matrix_scope_general_matrix}) for every unital
-$*$-subalgebra $S\subseteq\MN{D}$ without restricting its centre. The only
-remaining scope distinction relative to
-(\ref{eq:sw04_csform_matrix_scope_source_decomposition}) is the
-Gelfand--Naimark passage from an abstract finite-dimensional $C^\ast$-algebra
-to a concrete faithful matrix $*$-representation
-(\ref{eq:sw04_csform_matrix_scope_concrete_subalgebra}).\footnote{Consumer:
-\ghissue{463}.}
+\emph{Resolved.} Proposition~``Csform''
+\cite[lines~2082--2098]{SchumacherWerner2004} is now formalized in full
+abstract generality for every finite-dimensional unital complex
+$C^\ast$-algebra (and more generally for every finite-dimensional proper
+$*$-algebra over $\C$), including the isometric direct-sum decomposition
+(\ref{eq:sw04_csform_matrix_scope_source_decomposition}), uniqueness of the
+non-increasing block-size sequence, the internal central-cut decomposition
+(\ref{eq:sw04_csform_matrix_scope_central_cut}) by minimal central projections
+into trivial-centre matrix factors, and the isometric finite-dimensional
+Gelfand--Naimark matrix representation realizing
+(\ref{eq:sw04_csform_matrix_scope_concrete_subalgebra}).
 
 \bibliographystyle{alpha}
 \bibliography{references}

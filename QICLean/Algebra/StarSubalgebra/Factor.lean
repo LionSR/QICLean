@@ -27,11 +27,12 @@ trivial centre. Gross--Nesme--Vogts--Werner, arXiv:0910.3675
 (`References/0910.3675/QCI12.tex` there), lines 1278--1282, use precisely this consequence: a
 support algebra with trivial centre is isomorphic to a full matrix algebra `M_{r(x)}(ℂ)`.
 
-**Scope restriction (Schumacher--Werner `Csform`):** the declarations here are *not* a
-formalization of the whole of `Csform`. The source states the direct-sum decomposition of an
-abstract finite-dimensional C*-algebra, whereas the results below treat a ⋆-subalgebra of a
-matrix algebra and prove only the single-block case. Neither the abstract C*-algebra generality
-nor the cut by the minimal central projections is formalized. Recorded in
+**Scope note (Schumacher--Werner `Csform`):** the declarations in this module treat the concrete
+single-block specialization for a ⋆-subalgebra of a matrix algebra with scalar centre. The full
+abstract structure theorem for finite-dimensional C*-algebras (including the central-cut
+decomposition by minimal central projections, uniqueness of sorted block sizes, and the
+finite-dimensional Gelfand--Naimark matrix representation) is formalized in
+`QICLean.Algebra.StarSubalgebra.FiniteCStarStructure`, resolving
 `docs/paper-gaps/sw04_csform_matrix_scope.tex`.
 
 ## Main results
