@@ -6,6 +6,18 @@ only after at least three genuine occurrences across two files.
 
 ## Promoted
 
+### Finiteness of the Birkhoff coefficient — shared lemma (2026-11-30)
+
+- **Pattern:** Split on whether the diameter is infinite to show the
+  coefficient is finite. At the top the coefficient is one; elsewhere
+  it is the embedding of a real number.
+- **Reuse:** `ProperCone.projectiveContractionFactor_ne_top` in
+  `Analysis/Real/BirkhoffProjectiveDistance.lean` supports monotonicity of the
+  real coefficient, the boundary-distance bound, and Hopf oscillation
+  sharpness in `BirkhoffBoundaryDiameter.lean` and
+  `HopfOscillationSharpness.lean`.
+- **Decision:** One lemma replaces the repeated case split.
+
 ### Kraus effect, dual of one and trace — shared identities (2026-11-18)
 
 - **Pattern:** Expand the dual at the identity into the Kraus effect, or cycle

@@ -13,6 +13,7 @@ import QICLean.Analysis.Real.BernsteinScalar
 import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 import QICLean.Analysis.Real.BirkhoffContractionScalar
 import QICLean.Analysis.Real.BirkhoffFiniteDiameter
+import QICLean.Analysis.Real.BirkhoffHopfSharpness
 import QICLean.Analysis.Real.BirkhoffOrderTransport
 import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
@@ -33,6 +34,7 @@ import QICLean.Analysis.Real.HarmonicWeights
 import QICLean.Analysis.Real.HilbertMetricCounterexamples
 import QICLean.Analysis.Real.HilbertMetricUniqueness
 import QICLean.Analysis.Real.HopfOrderOscillation
+import QICLean.Analysis.Real.HopfOscillationSharpness
 import QICLean.Analysis.Real.HopfProjectiveSpectrum
 import QICLean.Analysis.Real.InformationResetScalar
 import QICLean.Analysis.Real.IteratedPowerDepth
@@ -44,6 +46,8 @@ import QICLean.Analysis.Real.MinimumEnvelope
 import QICLean.Analysis.Real.OptimizedPureTraceError
 import QICLean.Analysis.Real.OptimizerStability
 import QICLean.Analysis.Real.PowerExponential
+import QICLean.Analysis.Real.ProjectiveDiameterConventions
+import QICLean.Analysis.Real.ProjectiveSquareZero
 import QICLean.Analysis.Real.RecurrenceAmplification
 import QICLean.Analysis.Real.RenyiSlack
 import QICLean.Analysis.Real.SampleCount

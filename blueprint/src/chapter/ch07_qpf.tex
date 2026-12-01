@@ -1248,6 +1248,20 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
     without supplying a proof.
 \end{proof}
 
+\begin{corollary}[Brouwer in a finite-dimensional real normed space]
+    \label{thm:brouwer_compact_convex_normed_space}
+    \lean{brouwer_fixedPoint_compactConvex_of_finiteDimensional}
+    \leanok
+    A continuous self-map of a nonempty compact convex subset of a
+    finite-dimensional real normed space has a fixed point.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:brouwer_compact_convex}
+    Use a continuous linear coordinate equivalence $e$ to transport
+    the set and map to $\mathbb R^n$. If $e\circ T\circ e^{-1}(y)=y$,
+    then $T(e^{-1}y)=e^{-1}y$.
+\end{proof}
+
 \begin{theorem}[Stationary states --- nonlinear]\label{thm:stationary_states}
     \lean{IsStationaryMap.exists_stationaryState}
     \lean{IsStationaryMap, IsStationaryMap.IsPositive, IsStationaryMap.IsTracePreserving}
@@ -1274,6 +1288,34 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
     $\rho\in\mathcal D_D$; continuity of $T$ gives continuity on $\mathcal D_D$.
     Theorem~\ref{thm:brouwer_density_matrices} applied to the restriction
     $T|_{\mathcal D_D}$ yields $\rho\in\mathcal D_D$ with $T(\rho)=\rho$.
+\end{proof}
+
+\begin{corollary}[Stationary state of a positive trace-preserving linear map]
+    \label{cor:stationary_state_of_positive_linear_map}
+    \lean{IsStationaryMap.exists_stationaryState_of_linear}
+    \leanok
+    \uses{def:density_matrices}
+    Let $D\ge 1$. A positive trace-preserving linear map
+    $T\colon M_D(\mathbb C)\to M_D(\mathbb C)$ has a fixed density matrix.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:stationary_states}
+    A linear map on this finite-dimensional space is continuous, so the
+    nonlinear stationary-state theorem applies.
+\end{proof}
+
+\begin{corollary}[Stationary state of a quantum channel]
+    \label{cor:stationary_state_of_channel}
+    \lean{IsStationaryMap.exists_stationaryState_of_channel}
+    \leanok
+    \uses{def:density_matrices,def:channel}
+    Let $D\ge 1$. Every quantum channel on $M_D(\mathbb C)$ has a fixed
+    density matrix.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{cor:stationary_state_of_positive_linear_map}
+    Complete positivity implies positivity, so the positive linear
+    stationary-state result applies.
 \end{proof}
 
 \section{Fixed-point decomposition and span}

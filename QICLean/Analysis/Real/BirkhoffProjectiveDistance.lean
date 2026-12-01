@@ -72,6 +72,11 @@ and one at infinite diameter. -/
 noncomputable def projectiveContractionFactor (δ : ℝ≥0∞) : ℝ≥0∞ :=
   if δ = ⊤ then 1 else ENNReal.ofReal (Real.tanh (δ.toReal / 4))
 
+/-- The projective contraction coefficient is finite even at infinite diameter. -/
+theorem projectiveContractionFactor_ne_top (δ : ℝ≥0∞) :
+    projectiveContractionFactor δ ≠ ⊤ := by
+  by_cases h : δ = ⊤ <;> simp [projectiveContractionFactor, h]
+
 /-- The extended projective contraction coefficient is nondecreasing. -/
 theorem projectiveContractionFactor_mono :
     Monotone projectiveContractionFactor := by
@@ -92,9 +97,8 @@ coefficient is always finite. -/
 theorem projectiveContractionFactor_toReal_mono :
     Monotone (fun d : ℝ≥0∞ ↦ (projectiveContractionFactor d).toReal) := by
   intro a b h
-  have hb : projectiveContractionFactor b ≠ ⊤ := by
-    by_cases h : b = ⊤ <;> simp [projectiveContractionFactor, h]
-  exact ENNReal.toReal_mono hb (projectiveContractionFactor_mono h)
+  exact ENNReal.toReal_mono (projectiveContractionFactor_ne_top b)
+    (projectiveContractionFactor_mono h)
 
 /-- The zero map has diameter zero and contraction coefficient zero. -/
 theorem projectiveDiameter_zero_and_factor_zero (C : ProperCone ℝ E) (K : ProperCone ℝ F) :

@@ -987,6 +987,60 @@ Theorem~\ref{thm:trace_norm_abs}.
     $1-D^2c$ contracts the trace norm of Hermitian matrices by that factor.
 \end{proof}
 
+\begin{theorem}[Complex powers from traceless Hermitian contraction]
+    \label{thm:trace_norm_powers_traceless_hermitian}
+    \lean{Matrix.rectangularTraceNorm_pow_apply_le_of_contracts_traceless_hermitian,
+        Matrix.rectangularTraceNorm_pow_apply_le_of_contracts_traceless}
+    \leanok
+    Let $T$ be a trace-preserving and Hermiticity-preserving
+    complex-linear endomorphism of a finite matrix algebra. Suppose
+    $\lVert TH\rVert_1\le q\lVert H\rVert_1$ for every traceless
+    Hermitian $H$, where $q\ge0$. Then for every $n\ge0$, every
+    traceless Hermitian $H$, and every traceless complex matrix $X$,
+    \begin{align}
+        \lVert T^n H\rVert_1 & \le q^n\lVert H\rVert_1,  \\
+        \lVert T^n X\rVert_1 & \le 2q^n\lVert X\rVert_1.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:boundary_trace_norm_algebra,thm:source_branch_sum}
+    Hermiticity and trace are preserved, so the first inequality follows
+    by induction. For the second, write
+    \begin{align}
+        X & =H+iK,                        &
+        H & =\tfrac12(X+X^\dagger),       &
+        K & =\tfrac12(-iX+(-iX)^\dagger).
+    \end{align}
+    Both Hermitian parts are traceless and have norm at most
+    $\lVert X\rVert_1$. Linearity and the triangle inequality give
+    $\lVert T^n X\rVert_1\le q^n(\lVert H\rVert_1+\lVert K\rVert_1)$.
+\end{proof}
+
+\begin{theorem}[Eigenvalue bound from traceless Hermitian contraction]
+    \label{thm:eigenvalue_bound_traceless_hermitian}
+    \lean{Matrix.norm_le_of_traceless_eigenvector_of_traceNorm_contracts,
+        Matrix.norm_le_of_ne_one_eigenvalue_of_traceNorm_contracts,
+        Matrix.subperipheralModulus_le_of_traceNorm_contracts}
+    \leanok
+    \uses{def:wolf_subperipheral_modulus}
+    Under the same hypotheses, if $T X=zX$ with $X\ne0$ and
+    $\tr X=0$, then $|z|\le q$. This applies to every eigenvalue
+    $z\ne1$, and in particular the subperipheral modulus is at most $q$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:trace_norm_powers_traceless_hermitian,thm:source_branch_sum,
+        def:wolf_subperipheral_modulus}
+    If $|z|>q$, then $0\le q/|z|<1$, and the power estimate gives
+    \begin{align}
+        \lVert X\rVert_1 & \le 2(q/|z|)^n\lVert X\rVert_1
+        \longrightarrow 0.
+    \end{align}
+    This contradicts $X\ne0$. At an eigenvalue $z\ne1$,
+    trace preservation gives $(z-1)\tr X=0$, hence $\tr X=0$.
+    The largest modulus inside the open unit disc therefore obeys
+    the bound, including the empty-spectrum convention.
+\end{proof}
+
 \begin{corollary}[Channel spectrum versus Jamio{\l}kowski spectrum]
     \label{cor:channel_spectrum_jamiolkowski}
     \lean{Matrix.subperipheralModulus_le_of_smul_one_le_choiMatrix,
@@ -1007,31 +1061,14 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{corollary}
 
 \begin{proof}\leanok
-    \uses{thm:scalar_choi_traceless_contraction}
-    For $D=0$ there is no eigenvector and $\mu=0\le1$. Otherwise write
-    $q=1-D^2c\ge0$. Powers of $T$ preserve traceless Hermitian matrices,
-    so $\lVert T^n(H)\rVert_{\tr}\le q^n\lVert H\rVert_{\tr}$ for each such
-    $H$ by the preceding theorem. Let $T(X)=zX$ with $X\ne0$ and $|z|<1$.
-    Trace preservation gives $z\tr X=\tr X$, hence $\tr X=0$. Complete
-    positivity gives $T(X^\dagger)=T(X)^\dagger$, so the matrices
-    $H=\tfrac12(X+X^\dagger)$ and $K=-\tfrac{i}{2}(X-X^\dagger)$ are traceless
-    Hermitian with $X=H+iK$. Therefore
-    \begin{align}
-        |z|^n\lVert X\rVert_{\tr}=\lVert T^n(X)\rVert_{\tr}
-        \le q^n\bigl(\lVert H\rVert_{\tr}+\lVert K\rVert_{\tr}\bigr)
-    \end{align}
-    for all $n$. If $|z|>q$, then $0\le q/|z|<1$, and dividing by $|z|^n$
-    gives
-    \begin{align}
-        \lVert X\rVert_{\tr}\le\left(\frac{q}{|z|}\right)^n
-            \bigl(\lVert H\rVert_{\tr}+\lVert K\rVert_{\tr}\bigr)
-        \xrightarrow[n\to\infty]{}0,
-    \end{align}
-    so $\lVert X\rVert_{\tr}=0$, contradicting $X\ne0$. Hence $|z|\le q$ for every
-    eigenvalue in the open unit disc, and $\mu\le q$. Finally
-    $\lambda_{\min}(\tau)\,\Id\le\tau$. Wolf instead appeals to the asymptotic
-    lower bound on $\lVert T^n(\rho_1-\rho_2)\rVert_{\tr}$; the eigenvector
-    argument reaches the same conclusion directly.
+    \uses{thm:scalar_choi_traceless_contraction,thm:eigenvalue_bound_traceless_hermitian,
+        lem:positive_map_hermitian}
+    For $D=0$ there is no eigenvector and $\mu=0\le1$. Otherwise
+    the scalar Choi estimate gives a nonnegative contraction factor
+    $q=1-D^2c$ on traceless Hermitian matrices. Complete positivity
+    implies positivity and hence preservation of Hermiticity.
+    Apply the traceless spectral bound, then use
+    $\lambda_{\min}(\tau)\,\Id\le\tau$ for the final specialization.
 \end{proof}
 
 \section{Completely positive interpolation}
@@ -1693,6 +1730,22 @@ Theorem~\ref{thm:trace_norm_abs}.
     which also gives its monotonicity.
 \end{proof}
 
+\begin{theorem}[Exact scalar logistic extremizer]
+    \label{thm:birkhoff_logistic_extremizer}
+    \lean{Real.birkhoff_logistic_derivative_attains}
+    \leanok
+    For $\alpha,\beta>0$ and $a=(\sqrt{\alpha}\sqrt{\beta})^{-1}$,
+    \begin{align}
+        \frac{a\beta}{1+a\beta}-\frac{a\alpha}{1+a\alpha}
+        =\frac{\sqrt\beta-\sqrt\alpha}{\sqrt\beta+\sqrt\alpha}.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    Since $a\beta=\sqrt\beta/\sqrt\alpha$ and
+    $a\alpha=\sqrt\alpha/\sqrt\beta$, both fractions have the same
+    denominator after simplifying, and subtraction gives the identity.
+\end{proof}
+
 \begin{theorem}[Sharp scalar estimate for the Birkhoff coefficient]
     \label{thm:birkhoff_scalar_log_ratio}
     \lean{Real.birkhoff_endpoint_log_ratio_le}
@@ -2118,6 +2171,18 @@ Theorem~\ref{thm:trace_norm_abs}.
     by $t$ gives the common bound $s=(r+q)/t$.
 \end{proof}
 
+\begin{lemma}[Finiteness of the projective contraction coefficient]
+    \label{lem:projective_contraction_factor_finite}
+    \lean{ProperCone.projectiveContractionFactor_ne_top}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    The coefficient $k(\delta)$ is finite for every extended diameter $\delta$.
+\end{lemma}
+\begin{proof}\leanok
+    At $\delta=+\infty$ the coefficient is one; otherwise it is the embedding
+    of the real number $\tanh(\delta/4)$.
+\end{proof}
+
 \begin{lemma}[Monotonicity of the projective contraction coefficient]
     \label{lem:projective_contraction_factor_monotone}
     \lean{ProperCone.projectiveContractionFactor_mono,
@@ -2128,6 +2193,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     diameter, both as an extended nonnegative real and as a real number.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:projective_contraction_factor_finite}
     For $a\le b<+\infty$, monotonicity of $\tanh$ gives
     \begin{align}
         k(a)=\tanh(a/4)\le\tanh(b/4)=k(b).
@@ -2430,6 +2496,86 @@ Theorem~\ref{thm:trace_norm_abs}.
     positive-definite input matrices $A,B$.
 \end{definition}
 
+\begin{lemma}[Uniform order scale on a compact common-support family]
+    \label{lem:compact_psd_common_kernel_uniform_scale}
+    \lean{Matrix.exists_pos_sub_smul_posSemidef_of_isCompact_of_common_kernel}
+    \leanok
+    Let $\mathcal K$ be a nonempty compact family of nonzero positive
+    semidefinite matrices with a common kernel. There is an $a>0$ with
+    $A-aB\ge0$ for every $A,B\in\mathcal K$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:supportProj_mulVec_eq_zero_of_mulVec_eq_zero}
+    Let $P$ be the common support projection and let $U$ be the compact set
+    of unit vectors in its range. The norm on vectors can be any norm for
+    which the unit sphere is compact. The quadratic forms of all matrices
+    in $\mathcal K$ are strictly positive on $U$, so
+    \begin{align}
+        a=\min_{A,B\in\mathcal K,\ z\in U}
+        \frac{\langle z,Az\rangle}{\langle z,Bz\rangle}>0.
+    \end{align}
+    For any vector $w$, both quadratic forms at $w$ equal their values at
+    $Pw$. If $Pw$ is nonzero, rescale it into $U$ and apply the minimum
+    bound. If $Pw=0$, both forms vanish. Thus
+    $\langle w,(A-aB)w\rangle\ge0$ in either case.
+\end{proof}
+
+\begin{lemma}[Diameter bound from a uniform output scale]
+    \label{lem:positive_matrix_map_diameter_uniform_scale}
+    \lean{Matrix.positiveMapProjectiveDiameter_le_of_uniform_output_order}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
+    For a positive trace-preserving matrix map with nonzero input dimension,
+    suppose $T\rho\ge aT\sigma$ for all density inputs $\rho,\sigma$ and
+    a single constant $a>0$. Then $\Delta(T)\le-\log(a^2)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:extended_projective_distance_finite,thm:extended_projective_distance_geometry,
+        lem:salient_cone_ratios,lem:hermitian_psd_projective_order}
+    The lower scale in each direction for a pair of density outputs is
+    at least $a$. Their distance is therefore
+    \begin{align}
+        \overline D_{C'}(T\rho,T\sigma)
+         & = -\log\bigl(\inf(T\rho/T\sigma)\inf(T\sigma/T\rho)\bigr) \\
+         & \le -\log(a^2).
+    \end{align}
+    Normalize the positive-definite inputs by their traces. Positive
+    rescaling does not change the distance, so the same bound applies
+    to the supremum over interior inputs.
+\end{proof}
+
+\begin{theorem}[Finite diameter and common support of density outputs]
+    \label{thm:positive_matrix_map_projective_diameter_common_kernel}
+    \lean{Matrix.kernel_eq_of_positiveMapProjectiveDiameter_ne_top,
+        Matrix.positiveMapProjectiveDiameter_ne_top_iff_common_kernel}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
+    Let $T$ be a positive trace-preserving linear matrix map with
+    nonzero input dimension. Its interior projective diameter is
+    finite if and only if all density outputs $T\rho$ have the same
+    kernel. This permits a common proper support.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:projective_diameter_bounds_boundary_images,lem:hermitian_lower_ratio_support,
+        thm:extended_projective_distance_finite,thm:density_compact,
+        lem:compact_psd_common_kernel_uniform_scale,lem:positive_matrix_map_diameter_uniform_scale}
+    Finite diameter bounds distances between outputs of arbitrary
+    density inputs, not just faithful inputs. The outputs are
+    nonzero by trace preservation. The support criterion from
+    \cite[Proposition~8.4]{Wolf2012Quantum} gives
+    \begin{align}
+        \inf(T\rho/T\sigma)>0 & \Longleftrightarrow \ker(T\rho)\subseteq\ker(T\sigma), \\
+        \inf(T\sigma/T\rho)>0 & \Longleftrightarrow \ker(T\sigma)\subseteq\ker(T\rho).
+    \end{align}
+    Both lower scales are positive because the distance is finite,
+    so the two kernels coincide.
+
+    Conversely, the density output family is compact. If all of its
+    members share a kernel, apply the uniform order scale to obtain
+    $T\rho\ge aT\sigma$ for all density inputs and a single $a>0$.
+    The preceding diameter bound gives $\Delta(T)\le-\log(a^2)<+\infty$.
+\end{proof}
+
 \begin{lemma}[Uniform output trace distance]
     \label{lem:trace_distance_output_projective_diameter}
     \lean{Matrix.traceDistance_map_le_projectiveDiameter}
@@ -2463,28 +2609,111 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Trace-norm contraction from projective diameter]
     \label{thm:trace_norm_contraction_projective_diameter}
-    \lean{Matrix.traceNorm_map_sub_le_projectiveDiameter}
+    \lean{Matrix.traceNorm_map_le_projectiveDiameter_of_traceless_hermitian,
+        Matrix.traceNorm_map_sub_le_projectiveDiameter}
     \leanok
     \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
-    For a positive trace-preserving linear map $T$ and density matrices
-    $A,B$,
+    For a positive trace-preserving linear map $T$, put
+    $q=k(\Delta(T))$. For each traceless Hermitian $H$ and for
+    density matrices $A,B$,
     \begin{align}
-        \lVert TA-TB\rVert_1
-        \le \lVert A-B\rVert_1\,k(\Delta(T)),
+        \lVert TH\rVert_1    & \le q\lVert H\rVert_1,   &
+        \lVert TA-TB\rVert_1 & \le q\lVert A-B\rVert_1.
     \end{align}
-    where $k(\Delta)=\tanh(\Delta/4)$ at finite diameter and
-    $k(+\infty)=1$. This is
+    Here $k(\Delta)=\tanh(\Delta/4)$ at finite diameter and
+    $k(+\infty)=1$. The density-pair form is
     \cite[Equation~(8.92)]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:trace_norm_jordan,lem:trace_distance_output_projective_diameter}
-    Equal inputs give zero. Otherwise the Jordan normalization gives
-    $A-B=t(P-Q)$ for density matrices $P,Q$ of orthogonal supports
-    and $t=\lVert A-B\rVert_1/2>0$. Thus
+    The zero input gives zero. Otherwise the Jordan normalization gives
+    $H=t(P-Q)$ for density matrices $P,Q$ of orthogonal supports
+    and $t=\lVert H\rVert_1/2>0$. Thus
     \begin{align}
-        \lVert TA-TB\rVert_1
-        &=2t\,\delta(TP,TQ)\le \lVert A-B\rVert_1\,k(\Delta(T)).
+        \lVert TH\rVert_1 & =2t\,\delta(TP,TQ)\le q\lVert H\rVert_1.
     \end{align}
+    Apply this to $H=A-B$.
+\end{proof}
+
+\begin{theorem}[Nonstationary eigenvalues and the projective diameter]
+    \label{thm:projective_diameter_bounds_nonstationary_eigenvalues}
+    \lean{Matrix.norm_le_projectiveDiameter_of_ne_one_eigenvalue,
+        Matrix.norm_lt_one_of_ne_one_eigenvalue_of_projectiveDiameter_ne_top}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter}
+    If $T$ is a positive trace-preserving endomorphism, then every
+    complex eigenvalue $z\ne1$ satisfies $|z|\le k(\Delta(T))$.
+    In particular, if the projective diameter is finite, all these
+    eigenvalues are strictly inside the unit disc.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:positive_map_hermitian,thm:trace_norm_contraction_projective_diameter,
+        thm:eigenvalue_bound_traceless_hermitian}
+    Apply the spectral bound on traceless Hermitian matrices with the
+    projective diameter factor. For finite $\Delta$ it satisfies
+    $k(\Delta)=\tanh(\Delta/4)<1$.
+\end{proof}
+
+\begin{theorem}[Fixed matrices for finite projective diameter]
+    \label{thm:finite_projective_diameter_fixed_line}
+    \lean{Matrix.fixedPoint_eq_trace_smul_of_projectiveDiameter_ne_top,
+        Matrix.eq_fixed_of_sub_fixed_of_projectiveDiameter_ne_top}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter}
+    Let $T$ be positive and trace preserving with finite projective
+    diameter, and suppose $T\sigma=\sigma$ and $\tr\sigma=1$.
+    If $TX=X$, then $X=\tr(X)\sigma$. If $TX-X$ is fixed, then
+    $TX=X$, so there is no nontrivial length-two Jordan chain at one.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:positive_map_hermitian,thm:trace_norm_contraction_projective_diameter,
+        thm:eigenvalue_bound_traceless_hermitian}
+    In the first case $X-\tr(X)\sigma$ is fixed and traceless. If
+    nonzero, its eigenvalue one would satisfy $1\le k(\Delta)<1$.
+    In the second case trace preservation makes $TX-X$ traceless,
+    so the first assertion gives $TX-X=0$.
+\end{proof}
+
+\begin{theorem}[Unique stationary density at finite projective diameter]
+    \label{thm:finite_projective_diameter_unique_stationary_density}
+    \lean{IsStationaryMap.existsUnique_stationaryState_of_projectiveDiameter_ne_top}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
+    A positive trace-preserving endomorphism in nonzero dimension
+    with finite projective diameter has exactly one stationary
+    density matrix, which need not have full rank.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{cor:stationary_state_of_positive_linear_map,thm:finite_projective_diameter_fixed_line}
+    The stationary-state theorem gives an invariant density $\sigma$.
+    Every other invariant density $\rho$ satisfies
+    $\rho=\tr(\rho)\sigma=\sigma$ by the fixed-line result.
+\end{proof}
+
+\begin{theorem}[Geometric trace-norm bounds around a fixed point]
+    \label{thm:projective_diameter_geometric_trace_bounds}
+    \lean{Matrix.traceNorm_pow_map_sub_le_projectiveDiameter,
+        Matrix.traceNorm_pow_apply_sub_trace_smul_le_projectiveDiameter,
+        Matrix.tendsto_traceNorm_pow_apply_sub_trace_smul_of_projectiveDiameter_ne_top}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
+    For a positive trace-preserving endomorphism let $q=k(\Delta(T))$.
+    For density matrices $A,B$, and for any complex matrix $X$ when
+    $\sigma$ is a trace-one fixed point,
+    \begin{align}
+        \lVert T^nA-T^nB\rVert_1 & \le q^n\lVert A-B\rVert_1,             \\
+        \lVert T^n X-\tr(X)\sigma\rVert_1
+                                 & \le 2q^n\lVert X-\tr(X)\sigma\rVert_1.
+    \end{align}
+    The second norm tends to zero at finite projective diameter.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:positive_map_hermitian,thm:trace_norm_contraction_projective_diameter,
+        thm:trace_norm_powers_traceless_hermitian}
+    The differences $A-B$ and $X-\tr(X)\sigma$ are traceless.
+    Apply the Hermitian power estimate to the first and the complex
+    power estimate to the second. Since $T^n\sigma=\sigma$, the two
+    estimates have the displayed form. At finite diameter $q<1$.
 \end{proof}
 
 \begin{lemma}[Composition of lower projective scales]
@@ -2650,6 +2879,219 @@ Theorem~\ref{thm:trace_norm_abs}.
     $t=\exp(\max\{R,0\}+1)$.
 \end{proof}
 
+\section{Positive eigenrays at finite interior diameter}
+
+\begin{definition}[Diameter over all nonzero inputs]
+    \label{def:projective_diameter_nonzero_inputs}
+    \lean{ProperCone.projectiveDiameterNonzeroInputs}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Write $\Delta_*(T)$ for the supremum of $\overline D_K(Tx,Ty)$
+    over $x,y\in C\setminus\{0\}$, as in
+    \cite[Definition~3, Equation~(11)]{ReebKastoryanoWolf2011Hilbert}.
+    A zero image and a nonzero image are at infinite distance.
+\end{definition}
+
+\begin{lemma}[Bounds from the nonzero-input diameter]
+    \label{lem:projective_diameter_nonzero_inputs_bounds}
+    \lean{ProperCone.projectiveEDist_map_le_diameter_nonzero_inputs,
+        ProperCone.projectiveDiameter_le_nonzeroInputs}
+    \leanok
+    \uses{def:projective_diameter_nonzero_inputs,def:extended_projective_diameter}
+    For nonzero cone inputs $x,y$, $\overline D_K(Tx,Ty)\le\Delta_*(T)$.
+    If $T$ is a nonzero positive map into a salient cone, then
+    $\Delta(T)\le\Delta_*(T)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero}
+    Each eligible pair is included in the double supremum. Positivity
+    and salience imply $Tx\ne0$ on interior inputs, hence $x\ne0$ there
+    and every interior pair is eligible.
+\end{proof}
+
+\begin{theorem}[Comparing the diameter conventions]
+    \label{thm:finite_diameter_nonzero_input_criterion}
+    \lean{ProperCone.projectiveDiameter_eq_nonzeroInputs_of_ne_zero,
+        ProperCone.projectiveDiameterNonzeroInputs_ne_top_iff}
+    \leanok
+    \uses{def:projective_diameter_nonzero_inputs,def:extended_projective_diameter}
+    Let $T$ be a nonzero continuous positive map into a salient cone,
+    with nonempty interior of the source cone. If $T$ kills no nonzero
+    cone input, then $\Delta_*(T)=\Delta(T)$. In particular,
+    $\Delta_*(T)<+\infty$ if and only if $\Delta(T)<+\infty$ and
+    $T$ kills no nonzero point of $C$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projective_diameter_nonzero_inputs_bounds,thm:positive_map_interior_ne_zero,
+        thm:projective_diameter_bounds_boundary_images,thm:extended_projective_distance_geometry}
+    Without a vanished input, the estimate on nonzero boundary images
+    gives $\Delta_*(T)\le\Delta(T)$, and the reverse inequality follows
+    from inclusion. If $Tx=0$ at a nonzero cone input, choose an
+    interior $u$. Its image is nonzero and
+    $\overline D_K(Tx,Tu)=+\infty$, so $\Delta_*(T)=+\infty$.
+\end{proof}
+
+\begin{lemma}[Compact normalized base of a cone]
+    \label{lem:compact_positive_functional_base}
+    \lean{ProperCone.isCompact_functional_one_slice}
+    \leanok
+    Let $C$ be a closed cone in a finite-dimensional real normed space.
+    If the continuous linear functional $e$ is strictly positive on
+    $C\setminus\{0\}$, then $B=C\cap\{e=1\}$ is compact.
+\end{lemma}
+\begin{proof}\leanok
+    The normalization $N(x)=e(x)^{-1}x$ is continuous on the compact
+    unit section $C\cap\{\lVert x\rVert=1\}$. Its image lies in $B$;
+    for $y\in B$ the unit vector $x=y/\lVert y\rVert$ satisfies
+    $N(x)=y$, so the image is all of $B$.
+\end{proof}
+
+\begin{theorem}[A positive lower bound gives a cone eigenvector]
+    \label{thm:positive_eigenvector_from_subinvariance}
+    \lean{ProperCone.exists_pos_eigenvector_of_subinvariant}
+    \leanok
+    Let $C$ be a closed salient cone in a finite-dimensional real normed
+    space, and let $T$ be a continuous positive endomorphism. If
+    $Ty-ay\in C$ for some nonzero $y\in C$ and $a>0$, then
+    $Tx=qx$ for some nonzero $x\in C$ and $q>0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:strict_dual_functional_compact_cone,lem:compact_positive_functional_base,
+        thm:brouwer_compact_convex_normed_space}
+    Choose $e$ strictly positive on the nonzero cone and consider
+    \begin{align}
+        S & = C\cap\{e=1\}\cap\{x:Tx-ax\in C\}.
+    \end{align}
+    This is compact, convex, and contains $y/e(y)$. If $x\in S$
+    then $Tx\ne0$, since otherwise both $ax$ and $-ax$ would be in
+    $C$ with $ax\ne0$. Since
+    $T^2 x-aTx=T(Tx-ax)\in C$, the map $x\mapsto Tx/e(Tx)$ is a continuous
+    self-map of $S$. Apply Brouwer in the normed space
+    to obtain a fixed point, with $q=e(Tx)>0$.
+\end{proof}
+
+\begin{theorem}[Criterion for existence at finite interior diameter]
+    \label{thm:finite_interior_diameter_positive_eigenvector}
+    \lean{ProperCone.exists_pos_eigenvector_iff_comp_ne_zero}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $C$ be closed and salient with nonempty interior in a
+    finite-dimensional real normed space. For a continuous positive
+    endomorphism $T$ with finite interior projective diameter,
+    there exists a positive eigenvalue with a nonzero cone eigenvector
+    if and only if $T^2\ne0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero,thm:projective_diameter_bounds_boundary_images,
+        thm:extended_projective_distance_finite,lem:salient_cone_ratios,
+        thm:positive_eigenvector_from_subinvariance}
+    A positive eigenpair gives $T^2x=q^2x\ne0$. Conversely, for interior
+    $u$ the nonzero positive map $T^2$ has $T^2u\ne0$, hence $Tu\ne0$.
+    The boundary diameter estimate gives $\overline D_C(T^2u,Tu)\le\Delta(T)<+\infty$.
+    Thus the attained lower scale $a=\inf(T^2u/Tu)$ is positive and
+    $T^2u-aTu\in C$. Apply the preceding theorem with $y=Tu$.
+\end{proof}
+
+\begin{corollary}[Existence under the nonzero-input convention]
+    \label{cor:finite_nonzero_input_diameter_positive_eigenvector}
+    \lean{ProperCone.exists_pos_eigenvector_of_nonzeroInputs_diameter}
+    \leanok
+    \uses{def:projective_diameter_nonzero_inputs}
+    In the finite-dimensional existence setting, every nonzero
+    positive endomorphism with $\Delta_*(T)<+\infty$ has a nonzero
+    cone eigenvector with positive eigenvalue.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:finite_diameter_nonzero_input_criterion,thm:positive_map_interior_ne_zero,
+        thm:finite_interior_diameter_positive_eigenvector}
+    Finiteness of $\Delta_*(T)$ implies finiteness of $\Delta(T)$ and
+    that nonzero cone inputs have nonzero images. For interior $u$,
+    $Tu$ is therefore a nonzero cone vector and $T^2u\ne0$.
+    The existence criterion for $\Delta(T)$ applies.
+\end{proof}
+
+\begin{theorem}[Uniqueness of the positive eigenray]
+    \label{thm:finite_interior_diameter_unique_eigenray}
+    \lean{ProperCone.exists_pos_smul_of_pos_eigenvectors}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $C$ be a closed salient cone with nonempty interior and let
+    $T$ be a continuous positive endomorphism with finite interior
+    projective diameter. Any two nonzero cone eigenvectors of $T$
+    with positive eigenvalues are positive multiples of one another.
+    No finite-dimensional hypothesis is needed for uniqueness.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:projective_diameter_bounds_boundary_images,
+        thm:extended_projective_distance_geometry,thm:birkhoff_contraction_finite_distance_boundary}
+    For eigenvectors $x,y$ with positive eigenvalues, scale invariance gives
+    \begin{align}
+        \overline D_C(x,y)=\overline D_C(Tx,Ty) & \le\Delta(T)<+\infty,               \\
+        \overline D_C(x,y)=\overline D_C(Tx,Ty) & \le k(\Delta(T))\overline D_C(x,y).
+    \end{align}
+    Since $k(\Delta(T))<1$, the distance is zero, so the vectors are
+    positively proportional. The ray can lie on the boundary.
+\end{proof}
+
+\begin{theorem}[Existence under a finite-diameter positive power]
+    \label{thm:finite_power_diameter_positive_eigenvector}
+    \lean{ProperCone.exists_pos_eigenvector_of_pow_diameter}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    In the existence setting above, it is enough that for some $n>0$
+    the map $T^n$ have finite interior projective diameter and
+    $T^{2n}\ne0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:finite_interior_diameter_positive_eigenvector,
+        thm:finite_interior_diameter_unique_eigenray}
+    Set $A=T^n$. The criterion gives $Ax=ax$ with $a>0$ and $x\in C\setminus\{0\}$.
+    Since $n>0$ we have $Tx\ne0$, and $A(Tx)=T(Ax)=aTx$. The two
+    cone eigenvectors $Tx$ and $x$ of $A$ lie in the same ray.
+\end{proof}
+
+\begin{theorem}[Uniqueness under a finite-diameter power]
+    \label{thm:finite_power_diameter_unique_eigenray}
+    \lean{ProperCone.exists_pos_smul_of_pos_eigenvectors_of_pow_diameter}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    In the uniqueness setting above, it is enough that some power $T^n$
+    have finite interior projective diameter.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:finite_interior_diameter_unique_eigenray}
+    If $Tx=ax$ and $Ty=by$ with $a,b>0$, then
+    $T^nx=a^nx$ and $T^ny=b^ny$. Apply uniqueness to $T^n$.
+\end{proof}
+
+\begin{definition}[A square-zero quadrant map]
+    \label{def:square_zero_quadrant_map}
+    \lean{ProjectiveDiameterCounterexample.squareZeroMap}
+    \leanok
+    \uses{def:expanding_quadrant_map}
+    On $\mathbb R^2$ set $N(x,y)=(y,0)$ and take the nonnegative quadrant as cone.
+\end{definition}
+
+\begin{example}[Interior diameter does not detect a vanished boundary ray]
+    \label{ex:square_zero_interior_diameter}
+    \lean{ProjectiveDiameterCounterexample.squareZeroMap_interior_diameter,
+        ProjectiveDiameterCounterexample.squareZeroMap_all_nonzero_diameter}
+    \leanok
+    \uses{def:square_zero_quadrant_map,def:projective_diameter_nonzero_inputs}
+    The map $N$ is positive, nonzero, and square-zero. Its interior
+    projective diameter is zero. Its diameter over all nonzero inputs
+    is infinite, using the mixed zero and nonzero image convention of
+    \cite[Definition~3, Equation~(11)]{ReebKastoryanoWolf2011Hilbert}.
+\end{example}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero,thm:extended_projective_distance_geometry,
+        lem:projective_diameter_nonzero_inputs_bounds}
+    All interior images are nonzero and lie in the ray of $(1,0)$.
+    Thus the interior supremum is zero. But $N(1,0)=0$ and
+    $N(0,1)=(1,0)$, so the all-nonzero-input supremum includes
+    $\overline D_C(0,(1,0))=+\infty$.
+\end{proof}
+
 \section{Segments in Hilbert's projective metric}
 
 \begin{lemma}[Nonnegativity of the finite distance]
@@ -2755,6 +3197,150 @@ Theorem~\ref{thm:trace_norm_abs}.
     cone vector and a positive multiple of an interior vector is interior.
 \end{proof}
 
+\subsection{Optimality of the Birkhoff contraction factor}
+
+\begin{theorem}[Projective distance between two mixtures]
+    \label{thm:projective_distance_two_mixtures}
+    \lean{ProperCone.finiteProjectiveDistance_mixtures}
+    \leanok
+    \uses{def:finite_projective_distance,lem:salient_cone_ratios}
+    Let $u,v$ be comparable nonzero vectors in a closed salient cone, with
+    $\alpha=\inf(u/v)>0$ and $\beta=\inf(v/u)^{-1}>0$. If $0<a<b$, then
+    \begin{align}
+        D_C(v+au,v+bu)
+        =\log\frac{1+\beta b}{1+\beta a}
+        -\log\frac{1+\alpha b}{1+\alpha a}.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projective_segment_ratios}
+    First use the segment ratios for $v+au$, then view $v+bu$ as
+    $(v+au)+(b-a)u$. The two positive lower ratios between the mixtures
+    are $(1+\alpha b)/(1+\alpha a)$ and $(1+\beta a)/(1+\beta b)$.
+    Taking the negative logarithm of their product proves the identity.
+\end{proof}
+
+\begin{theorem}[Lower bound from the optimal mixture slope]
+    \label{thm:birkhoff_mixture_slope_lower_bound}
+    \lean{Real.birkhoff_tanh_quarter_le_of_mixture_bound}
+    \leanok
+    Let $\alpha,\beta>0$ and $a=(\sqrt{\alpha}\sqrt{\beta})^{-1}$.
+    If for every $s>0$,
+    \begin{align}
+        \log\frac{1+\beta a e^s}{1+\beta a}
+        -\log\frac{1+\alpha a e^s}{1+\alpha a}
+        \le c s,
+    \end{align}
+    then $\tanh(\log(\beta/\alpha)/4)\le c$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:birkhoff_scalar_logistic_bound}
+    The left side vanishes at zero and is differentiable. Divide by $s$ and
+    let $s\downarrow 0$. The derivative at zero is
+    $\beta a/(1+\beta a)-\alpha a/(1+\alpha a)$, which at this value of $a$
+    equals the hyperbolic tangent in the conclusion.
+\end{proof}
+
+\begin{theorem}[Passing pairwise factor bounds to the diameter]
+    \label{thm:birkhoff_pairwise_bounds_diameter_factor}
+    \lean{ProperCone.projectiveContractionFactor_diameter_le_of_pair_bounds}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    If $k(\overline D_K(Tu,Tv))\le q$ for every interior pair $u,v$,
+    then $k(\Delta(T))\le q$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projective_contraction_factor_monotone,lem:birkhoff_scalar_logistic_bound}
+    If $q\ge 1$ the result holds because the factor is at most one.
+    Otherwise write $q=\tanh r$ with $r\ge 0$. The hypotheses then
+    force every output distance to be finite and at most $4r$, by strict
+    monotonicity of the hyperbolic tangent. The same bound holds for their
+    supremum, giving $k(\Delta(T))\le\tanh r=q$.
+\end{proof}
+
+\begin{theorem}[An interior pair gives a lower bound on every factor]
+    \label{thm:birkhoff_pairwise_factor_lower_bound}
+    \lean{ProperCone.projectiveContractionFactor_pair_le_of_contracts}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $T$ be a nonzero positive linear map between closed salient cones.
+    If $\overline D_K(Tx,Ty)$ is at most $q\,\overline D_C(x,y)$ for every
+    interior pair $x,y$, then every interior pair $u,v$ satisfies
+    $k(\overline D_K(Tu,Tv))\le q$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero,thm:projective_distance_two_mixtures,
+        thm:birkhoff_mixture_slope_lower_bound,thm:extended_projective_distance_finite,
+        lem:salient_cone_ratios,thm:extended_projective_distance_nonexpansive,
+        thm:finite_projective_distance_le_sandwich,lem:finite_projective_distance_nonnegative,
+        thm:birkhoff_relaxed_interior_residuals,thm:extended_projective_distance_geometry}
+    The images of $u,v$ are nonzero and comparable, with optimal scales
+    $\alpha,\beta$ as in the two-mixture formula. Choose
+    $a=(\sqrt{\alpha}\sqrt{\beta})^{-1}$ and $b=ae^s$ for $s>0$.
+    For the interior mixtures $x=v+au$ and $y=v+bu$,
+    $y-x=(b-a)u$ and $e^s x-y=(e^s-1)v$ are cone elements,
+    so $D_C(x,y)\le s$. Applying $T$ and the exact mixture formula
+    yields the hypothesis of the slope bound with $c=q$ when $q$ is finite;
+    the case $q=+\infty$ is immediate. The slope bound gives the claim.
+\end{proof}
+
+\begin{theorem}[Sharp Birkhoff--Hopf factor on interior pairs]
+    \label{thm:birkhoff_hopf_least_interior_factor}
+    \lean{ProperCone.isLeast_projectiveContractionFactor}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    For a positive linear map $T$ between closed salient cones,
+    $k(\Delta(T))$ is the least $q\in[0,+\infty]$ such that
+    \begin{align}
+        \overline D_K(Tx,Ty) & \le q\,\overline D_C(x,y)
+    \end{align}
+    for all $x,y\in\operatorname{int}C$.
+    In particular, infinite interior diameter forces the least factor to be
+    one. This is the interior-distance sharpness form of
+    \cite[Theorem~4, Equation~(12)]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:birkhoff_extended_interior_diameter,thm:birkhoff_pairwise_factor_lower_bound,
+        thm:birkhoff_pairwise_bounds_diameter_factor,thm:zero_projective_diameter}
+    The Birkhoff estimate supplies this factor as a valid one.
+    If $T=0$, the diameter and its factor are zero. Otherwise, for every
+    valid factor $q$, the mixture argument and the diameter cutoff give
+    \begin{align}
+        \bigl(\forall u,v\in\operatorname{int}C,\;
+        k(\overline D_K(Tu,Tv))\le q\bigr)
+        \quad\Longrightarrow\quad k(\Delta(T))\le q.
+    \end{align}
+\end{proof}
+
+\begin{theorem}[Supremum of interior contraction ratios]
+    \label{thm:birkhoff_hopf_interior_ratio_supremum}
+    \lean{ProperCone.iSup_projectiveEDist_ratio_eq_projectiveContractionFactor}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    For a positive linear map $T$ between closed salient cones,
+    \begin{align}
+        \sup_{\substack{x,y\in\operatorname{int}C\\\overline D_C(x,y)>0}}
+        \frac{\overline D_K(Tx,Ty)}{\overline D_C(x,y)}
+        =k(\Delta(T)),
+    \end{align}
+    with supremum zero for an empty family.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:birkhoff_hopf_least_interior_factor,thm:positive_map_interior_ne_zero,
+        thm:extended_projective_distance_finite,thm:zero_projective_diameter,
+        lem:salient_cone_ratios}
+    For the zero map all ratios vanish. Otherwise a nonzero interior
+    distance is finite. Write $d=\overline D_C(x,y)>0$ and
+    $d'=\overline D_K(Tx,Ty)$; writing $L$ for the supremum, we have
+    \begin{align}
+        d'\le k(\Delta(T))d & \quad\Longrightarrow\quad d'/d\le k(\Delta(T)), \\
+        d'/d\le L           & \quad\Longrightarrow\quad d'\le Ld.
+    \end{align}
+    The first implication gives $L\le k(\Delta(T))$. At zero input
+    distance, the Birkhoff bound gives $d'=0$; together with the second
+    implication, this makes $L$ a valid factor. Leastness gives equality.
+\end{proof}
+
 \begin{definition}[Signed order scales and oscillation]
     \label{def:hopf_order_oscillation}
     \lean{ProperCone.orderIntervalLowerScale,ProperCone.orderIntervalUpperScale,
@@ -2798,19 +3384,19 @@ Theorem~\ref{thm:trace_norm_abs}.
     so $q_c(a)=p_c(a)=s$ and hence $\omega_c(a)=0$.
 \end{proof}
 
-\begin{theorem}[Birkhoff contraction of signed interval widths]
-    \label{thm:birkhoff_signed_order_interval_width}
-    \lean{ProperCone.exists_order_interval_map_width_le_diameter_factor}
+\begin{theorem}[Transport of signed interval widths]
+    \label{thm:birkhoff_signed_interval_image_reference}
+    \lean{ProperCone.exists_order_interval_map_width_le_diameter_factor_of_image_reference}
     \leanok
     \uses{def:extended_projective_diameter}
-    Let $C$ be a closed salient cone with nonempty interior, and let
-    $T$ be a continuous positive linear endomorphism fixing $c$.
+    Let $T$ be a continuous positive linear map between closed cones
+    $C$ and $K$, with $C$ of nonempty interior and $K$ salient.
     If $m\le M$ and $a-mc,Mc-a\in C$, then there are $\ell\le r$
-    with $Ta-\ell c,rc-Ta\in C$ and
+    with $Ta-\ell Tc,rTc-Ta\in K$ and
     \begin{align}
-        r-\ell &\le k(\Delta(T))(M-m).
+        r-\ell & \le k(\Delta(T))(M-m).
     \end{align}
-    The reference vector need not be interior.
+    Neither the reference vector nor its image needs to be interior.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:projective_diameter_bounds_boundary_images,
@@ -2819,7 +3405,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     At infinite diameter one may use the original interval, since
     positivity preserves it and the coefficient is one. At finite
     diameter set $x=a-mc$ and $y=Mc-a$. If $Tx$ or $Ty$ is zero,
-    then $Ta$ equals an endpoint multiple of $c$, so its interval
+    then $Ta$ equals an endpoint multiple of $Tc$, so its interval
     can have width zero. Otherwise write
     $\alpha=\inf(Tx/Ty)>0$ and $\beta=1/\inf(Ty/Tx)\ge\alpha$.
     The boundary diameter estimate gives $\log(\beta/\alpha)\le\Delta(T)$.
@@ -2833,6 +3419,25 @@ Theorem~\ref{thm:trace_norm_abs}.
     The last bracket is at most
     $(\sqrt{\beta}-\sqrt{\alpha})/(\sqrt{\beta}+\sqrt{\alpha})
     =\tanh(\log(\beta/\alpha)/4)$ by the scalar logistic bound at one.
+\end{proof}
+
+\begin{theorem}[Birkhoff contraction of signed interval widths]
+    \label{thm:birkhoff_signed_order_interval_width}
+    \lean{ProperCone.exists_order_interval_map_width_le_diameter_factor}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $C$ be a closed salient cone with nonempty interior, and let
+    $T$ be a continuous positive linear endomorphism fixing $c$.
+    If $m\le M$ and $a-mc,Mc-a\in C$, then there are $\ell\le r$
+    with $Ta-\ell c,rc-Ta\in C$ and
+    \begin{align}
+        r-\ell & \le k(\Delta(T))(M-m).
+    \end{align}
+    The reference vector need not be interior.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:birkhoff_signed_interval_image_reference}
+    Apply the transported interval theorem with $K=C$ and use $Tc=c$.
 \end{proof}
 
 \begin{corollary}[Contraction of the order oscillation]
@@ -2893,6 +3498,156 @@ Theorem~\ref{thm:trace_norm_abs}.
     For $s\ne0$ apply the scaling inequality to $sa$ with multiplier
     $1/s$ to get the reverse inequality. At $s=0$, nonnegativity and
     the upper bound give equality.
+\end{proof}
+
+\subsection{Optimality of the order-oscillation bound}
+
+\begin{theorem}[Oscillation of comparable positive vectors]
+    \label{thm:order_oscillation_positive_ratios}
+    \lean{ProperCone.orderOscillation_eq_inv_lowerRatio_sub_of_mem}
+    \leanok
+    \uses{def:hopf_order_oscillation,lem:salient_cone_ratios}
+    Let $c,w$ be nonzero elements of a closed salient cone. If
+    $\inf(c/w)>0$, then
+    \begin{align}
+        \omega_c(w) = \inf(c/w)^{-1}-\inf(w/c).
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hopf_order_scales_extremal,lem:salient_cone_ratios}
+    Zero is an admissible lower scale for $w$, so the greatest signed lower
+    scale equals $\inf(w/c)$. The least signed upper scale is positive:
+    if $M\le0$ and $Mc-w\in C$, adding $-Mc\in C$ gives $-w\in C$,
+    contradicting salience. It therefore agrees with the least positive
+    upper scale $\inf(c/w)^{-1}$. Subtract the two endpoints.
+\end{proof}
+
+\begin{theorem}[Exact oscillation at the optimal mixture]
+    \label{thm:order_oscillation_optimal_mixture}
+    \lean{ProperCone.orderOscillation_optimal_mixture}
+    \leanok
+    \uses{def:hopf_order_oscillation,def:finite_projective_distance}
+    Let $u,v$ be comparable nonzero positive vectors with scales
+    $\alpha=\inf(u/v)>0$ and $\beta=\inf(v/u)^{-1}>0$.
+    For $a=(\sqrt{\alpha}\sqrt{\beta})^{-1}$,
+    \begin{align}
+        \omega_{v+au}(au)=\tanh(D_C(u,v)/4).
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:order_oscillation_positive_ratios,lem:projective_segment_ratios,
+        lem:birkhoff_scalar_logistic_bound,thm:birkhoff_logistic_extremizer,
+        lem:hopf_order_oscillation_algebra,lem:salient_cone_ratios}
+    With reference $v+au$, the lower scale of $u$ is
+    $\alpha/(1+a\alpha)$ and its upper scale is
+    $(\inf(v/u)+a)^{-1}=\beta/(1+a\beta)$.
+    Positive homogeneity gives
+    \begin{align}
+        \omega_{v+au}(au)
+        =\frac{a\beta}{1+a\beta}-\frac{a\alpha}{1+a\alpha}
+        =\tanh(\log(\beta/\alpha)/4).
+    \end{align}
+    The last equality is the scalar logistic extremizer.
+\end{proof}
+
+\begin{theorem}[Order-oscillation bound at an image reference]
+    \label{thm:order_oscillation_transported_reference_upper}
+    \lean{ProperCone.orderOscillation_at_image_le_diameter_factor}
+    \leanok
+    \uses{def:projective_principal_order_ideal,def:extended_projective_diameter}
+    Let $T$ be a nonzero continuous positive linear map between closed
+    salient cones, with $c\in\operatorname{int}C$ and $w$ in its order ideal.
+    The oscillations obey
+    \begin{align}
+        \omega_{Tc}(Tw)\le k(\Delta(T))\,\omega_c(w).
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero,lem:hopf_order_scales_extremal,
+        thm:birkhoff_signed_interval_image_reference}
+    The image reference is nonzero. Apply interval transport to the attained
+    interval $[m,M]$ of $w$ around $c$ to obtain an interval $[\ell,r]$ for
+    $Tw$ around $Tc$. Optimality of the endpoints gives
+    \begin{align}
+        \omega_{Tc}(Tw)=p_{Tc}(Tw)-q_{Tc}(Tw)
+         & \le r-\ell
+        \le k(\Delta(T))(M-m)
+        = k(\Delta(T))\,\omega_c(w).
+    \end{align}
+\end{proof}
+
+\begin{theorem}[An interior pair bounds every order-oscillation coefficient]
+    \label{thm:order_oscillation_interior_pair_lower}
+    \lean{ProperCone.projectiveContractionFactor_pair_le_of_orderOscillation_contracts}
+    \leanok
+    \uses{def:projective_principal_order_ideal,def:extended_projective_diameter,
+        def:hopf_order_oscillation}
+    Suppose $T$ is a nonzero continuous positive linear map between closed
+    salient cones and $q\in[0,+\infty]$ bounds $\omega_{Tc}(Tw)$ by
+    $q\,\omega_c(w)$ for every interior $c$ and signed order-bounded $w$.
+    For every interior $u,v$,
+    \begin{align}
+        k(\overline D_K(Tu,Tv))\le q.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_map_interior_ne_zero,lem:salient_cone_ratios,
+        thm:extended_projective_distance_nonexpansive,lem:hopf_order_scales_extremal,
+        thm:order_oscillation_optimal_mixture,thm:extended_projective_distance_finite,
+        lem:finite_projective_distance_nonnegative}
+    The image ratios $\alpha,\beta$ of $Tu,Tv$ are positive. Take
+    $a=(\sqrt{\alpha}\sqrt{\beta})^{-1}$, $c=v+au$, and $w=au$.
+    Both $w$ and $c-w$ belong to $C$, so $\omega_c(w)\le1$.
+    At the image reference the exact mixture calculation gives
+    \begin{align}
+        k(\overline D_K(Tu,Tv))=\omega_{Tc}(Tw)\le q\,\omega_c(w)\le q.
+    \end{align}
+\end{proof}
+
+\begin{theorem}[Sharp uniform order-oscillation factor]
+    \label{thm:order_oscillation_least_interior_factor}
+    \lean{ProperCone.isLeast_orderOscillationContractionFactor}
+    \leanok
+    \uses{def:projective_principal_order_ideal,def:extended_projective_diameter,
+        def:hopf_order_oscillation}
+    For a nonzero continuous positive linear map $T$ between closed salient
+    cones, $k(\Delta(T))$ is the least uniform bound on the contraction of
+    $\omega_c(w)$ to $\omega_{Tc}(Tw)$ over all interior references $c$
+    and all signed vectors $w$ in the order ideal of $c$.
+    The reference varies; the value need not be optimal at any given $c$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:order_oscillation_transported_reference_upper,
+        thm:order_oscillation_interior_pair_lower,thm:birkhoff_pairwise_bounds_diameter_factor,
+        lem:projective_contraction_factor_finite}
+    Interval transport makes $k(\Delta(T))$ admissible. Every admissible $q$
+    bounds the factor of each interior output pair, so the diameter cutoff
+    yields $k(\Delta(T))\le q$, including when $\Delta(T)=+\infty$.
+\end{proof}
+
+\begin{theorem}[Supremum of interior-reference oscillation ratios]
+    \label{thm:order_oscillation_interior_ratio_supremum}
+    \lean{ProperCone.iSup_orderOscillation_ratio_eq_projectiveContractionFactor}
+    \leanok
+    \uses{def:projective_principal_order_ideal,def:extended_projective_diameter,
+        def:hopf_order_oscillation}
+    Under the same conditions, the supremum of
+    $\omega_{Tc}(Tw)/\omega_c(w)$, over interior $c$ and signed order-bounded
+    $w$ with $\omega_c(w)>0$, is $k(\Delta(T))$.
+    This is the interior-reference oscillation form of
+    \cite[Theorem~4, Equation~(12)]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:order_oscillation_least_interior_factor}
+    Put $d=\omega_c(w)>0$ and $d'=\omega_{Tc}(Tw)$.
+    Write $L$ for the ratio supremum. The inequalities in both
+    directions are
+    \begin{align}
+        d'\le k(\Delta(T))d & \quad\Longrightarrow\quad d'/d\le k(\Delta(T)), \\
+        d'/d\le L           & \quad\Longrightarrow\quad d'\le Ld.
+    \end{align}
+    When $d=0$ the upper bound gives $d'=0$, so $L$ bounds the
+    oscillation for all $w$. Leastness gives $k(\Delta(T))\le L$.
 \end{proof}
 
 \begin{lemma}[Order intervals from interiority or finite diameter]

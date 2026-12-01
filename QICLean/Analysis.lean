@@ -28,6 +28,7 @@ import QICLean.Analysis.Optimization
 import QICLean.Analysis.Order
 import QICLean.Analysis.Parameter
 import QICLean.Analysis.Projection
+import QICLean.Analysis.ProjectiveFixedRay
 import QICLean.Analysis.Real
 import QICLean.Analysis.Resolvent
 import QICLean.Analysis.Subspace
