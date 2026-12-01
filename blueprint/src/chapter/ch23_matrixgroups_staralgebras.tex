@@ -202,3 +202,382 @@ star-isomorphism between full matrix algebras on two coordinate sets.
         \label{eq:qca_full_matrix_spatial_transport}
     \end{align}
 \end{proof}
+
+\section{Support algebras of tensor-product star-algebras}
+
+This section develops the basis-independent support star-subalgebras of a
+unital subalgebra inside a tensor product of complex star-algebras,
+establishing the general coefficient-generation, leastness, commutant, and
+two-factor containment assertions of
+\cite[Lemma~7 and equation~(22), lines~1181--1219]{Gross2012IndexTheory}
+(compare \cite[Section~4.3, lines~1137--1169]{SchumacherWerner2004QCA}) and
+identifying the full-matrix specialization through the Kronecker
+star-isomorphism.
+
+\begin{definition}[Coefficient slices and tensor-product subspaces]
+    \label{def:tensor_support_slices}
+    \lean{StarSubalgebra.leftSlice,StarSubalgebra.rightSlice,
+        StarSubalgebra.leftSlice_tmul,StarSubalgebra.rightSlice_tmul,
+        StarSubalgebra.tensorSubmodule}
+    \leanok
+    Let $\mathcal B_1$ and $\mathcal B_2$ be complex vector spaces. For each
+    linear functional $\omega\in\mathcal B_2^*$ and each
+    $\varphi\in\mathcal B_1^*$, the left and right coefficient-extraction maps
+    \begin{align}
+        \operatorname{id}\otimes\omega
+         & \colon\mathcal B_1\otimes_{\C}\mathcal B_2\longrightarrow\mathcal B_1,
+        \notag \\
+        \varphi\otimes\operatorname{id}
+         & \colon\mathcal B_1\otimes_{\C}\mathcal B_2\longrightarrow\mathcal B_2
+        \notag
+    \end{align}
+    are the unique complex-linear maps acting on simple tensors by
+    $(\operatorname{id}\otimes\omega)(x\otimes y)=\omega(y)x$ and
+    $(\varphi\otimes\operatorname{id})(x\otimes y)=\varphi(x)y$.
+    For subspaces $S\subseteq\mathcal B_1$ and $T\subseteq\mathcal B_2$, their
+    tensor-product subspace $S\otimes_{\C} T\subseteq\mathcal B_1\otimes_{\C}\mathcal B_2$
+    is the image of the canonical inclusion map
+    $S\otimes_{\C} T\to\mathcal B_1\otimes_{\C}\mathcal B_2$.
+\end{definition}
+
+\begin{theorem}[Dual-basis coefficient expansion]
+    \label{thm:tensor_dual_basis_expansion}
+    \lean{StarSubalgebra.eq_sum_leftSlice_tmul_basis,
+        StarSubalgebra.eq_sum_basis_tmul_rightSlice}
+    \leanok
+    \uses{def:tensor_support_slices}
+    Let $(e_\mu)_\mu$ be a finite basis of $\mathcal B_2$ with dual basis
+    $(\omega_\mu)_\mu$. Every element $a\in\mathcal B_1\otimes_{\C}\mathcal B_2$
+    admits the expansion
+    \begin{align}
+        a & =\sum_\mu (\operatorname{id}\otimes\omega_\mu)(a)\otimes e_\mu.
+        \label{eq:tensor_dual_basis_left}
+    \end{align}
+    Symmetrically, for any finite basis $(f_\nu)_\nu$ of $\mathcal B_1$ with
+    dual basis $(\varphi_\nu)_\nu$,
+    \begin{align}
+        a & =\sum_\nu f_\nu\otimes (\varphi_\nu\otimes\operatorname{id})(a).
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:tensor_support_slices}
+    By linearity it suffices to verify the identity on a simple tensor
+    $x\otimes y$. Expanding $y=\sum_\mu \omega_\mu(y)e_\mu$ and pulling the
+    scalars across the tensor product yields
+    \begin{align}
+        x\otimes y
+         & =\sum_\mu (\omega_\mu(y)x)\otimes e_\mu
+        =\sum_\mu (\operatorname{id}\otimes\omega_\mu)(x\otimes y)\otimes e_\mu.
+        \notag
+    \end{align}
+    The right-factor identity follows symmetrically by expanding $x$ in the
+    basis $(f_\nu)_\nu$.
+\end{proof}
+
+\begin{theorem}[Slice characterization of tensor-product subspaces]
+    \label{thm:mem_tensor_submodule_iff}
+    \lean{StarSubalgebra.mem_tensorSubmodule_iff}
+    \leanok
+    \uses{def:tensor_support_slices}
+    Let $S\subseteq\mathcal B_1$ and $T\subseteq\mathcal B_2$ be complex
+    subspaces. An element $a\in\mathcal B_1\otimes_{\C}\mathcal B_2$ lies in
+    $S\otimes_{\C} T$ if and only if
+    $(\operatorname{id}\otimes\omega)(a)\in S$ for every
+    $\omega\in\mathcal B_2^*$ and $(\varphi\otimes\operatorname{id})(a)\in T$
+    for every $\varphi\in\mathcal B_1^*$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:tensor_support_slices}
+    If $a$ lies in the image of $S\otimes_{\C} T$, induction on simple tensors
+    $x\otimes y$ with $x\in S$ and $y\in T$ gives
+    $(\operatorname{id}\otimes\omega)(x\otimes y)=\omega(y)x\in S$ and
+    $(\varphi\otimes\operatorname{id})(x\otimes y)=\varphi(x)y\in T$.
+    Conversely, choose linear projections $q\colon\mathcal B_1\to S$ and
+    $p\colon\mathcal B_2\to T$ along complementary subspaces, with inclusions
+    $\iota_S\colon S\hookrightarrow\mathcal B_1$ and
+    $\iota_T\colon T\hookrightarrow\mathcal B_2$. For every
+    $\omega\in\mathcal B_2^*$,
+    \begin{align}
+        (\operatorname{id}\otimes\omega)\bigl((\iota_S\circ q\otimes\operatorname{id})(a)\bigr)
+         & =(\iota_S\circ q)\bigl((\operatorname{id}\otimes\omega)(a)\bigr)
+        =(\operatorname{id}\otimes\omega)(a),
+        \notag
+    \end{align}
+    so slice extensionality in a basis of $\mathcal B_2$ yields
+    $(\iota_S\circ q\otimes\operatorname{id})(a)=a$. Symmetrically,
+    $(\operatorname{id}\otimes\iota_T\circ p)(a)=a$. Composing the two
+    identities gives
+    $(\iota_S\otimes\iota_T)\bigl((q\otimes p)(a)\bigr)=a$, so
+    $a\in S\otimes_{\C} T$.
+\end{proof}
+
+\begin{definition}[Basis-independent support star-subalgebras]
+    \label{def:tensor_support_star_subalgebra}
+    \lean{StarSubalgebra.leftSupportStarSubalgebra,
+        StarSubalgebra.rightSupportStarSubalgebra,
+        StarSubalgebra.leftSlice_mem_leftSupportStarSubalgebra,
+        StarSubalgebra.rightSlice_mem_rightSupportStarSubalgebra}
+    \leanok
+    \uses{def:tensor_support_slices}
+    Let $\mathcal B_1$ and $\mathcal B_2$ be unital complex star-algebras and
+    let $\mathcal A\subseteq\mathcal B_1\otimes_{\C}\mathcal B_2$ be a unital
+    subalgebra. Its left and right support star-subalgebras are the unital
+    star-subalgebras generated by all coefficient slices:
+    \begin{align}
+        \operatorname{Spp}(\mathcal A,\mathcal B_1)
+         & =\operatorname{alg}^*
+        \bigl\{(\operatorname{id}\otimes\omega)(a)
+        : a\in\mathcal A,\ \omega\in\mathcal B_2^*\bigr\}
+        \subseteq\mathcal B_1,
+        \notag \\
+        \operatorname{Spp}(\mathcal A,\mathcal B_2)
+         & =\operatorname{alg}^*
+        \bigl\{(\varphi\otimes\operatorname{id})(a)
+        : a\in\mathcal A,\ \varphi\in\mathcal B_1^*\bigr\}
+        \subseteq\mathcal B_2.
+        \notag
+    \end{align}
+    In particular, every left slice of an element of $\mathcal A$ belongs to
+    $\operatorname{Spp}(\mathcal A,\mathcal B_1)$, and every right slice
+    belongs to $\operatorname{Spp}(\mathcal A,\mathcal B_2)$.
+\end{definition}
+
+\begin{theorem}[Basis generation of support star-subalgebras]
+    \label{thm:tensor_support_basis_generation}
+    \lean{StarSubalgebra.leftSupportStarSubalgebra_eq_adjoin_dualBasis,
+        StarSubalgebra.rightSupportStarSubalgebra_eq_adjoin_dualBasis}
+    \leanok
+    \uses{def:tensor_support_slices,def:tensor_support_star_subalgebra}
+    Let $\mathcal B_1$ and $\mathcal B_2$ be unital complex star-algebras and
+    let $\mathcal A\subseteq\mathcal B_1\otimes_{\C}\mathcal B_2$ be a unital
+    subalgebra. For any finite basis $(e_\mu)_\mu$ of $\mathcal B_2$ with
+    dual basis $(\omega_\mu)_\mu$,
+    \begin{align}
+        \operatorname{Spp}(\mathcal A,\mathcal B_1)
+         & =\operatorname{alg}^*
+        \bigl\{(\operatorname{id}\otimes\omega_\mu)(a)
+        : a\in\mathcal A,\ \mu\bigr\}.
+        \notag
+    \end{align}
+    Symmetrically, for any finite basis $(f_\nu)_\nu$ of $\mathcal B_1$ with
+    dual basis $(\varphi_\nu)_\nu$,
+    \begin{align}
+        \operatorname{Spp}(\mathcal A,\mathcal B_2)
+         & =\operatorname{alg}^*
+        \bigl\{(\varphi_\nu\otimes\operatorname{id})(a)
+        : a\in\mathcal A,\ \nu\bigr\}.
+        \notag
+    \end{align}
+    This is the coefficient-generation clause of
+    \cite[Lemma~7, lines~1188--1191]{Gross2012IndexTheory}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:tensor_support_star_subalgebra}
+    Every dual-basis functional $\omega_\mu$ belongs to $\mathcal B_2^*$, giving
+    the reverse inclusion. Conversely, any $\omega\in\mathcal B_2^*$ expands as
+    $\omega=\sum_\mu \omega(e_\mu)\omega_\mu$, so linearity in the functional
+    gives
+    \begin{align}
+        (\operatorname{id}\otimes\omega)(a)
+         & =\sum_\mu \omega(e_\mu)\,(\operatorname{id}\otimes\omega_\mu)(a),
+        \notag
+    \end{align}
+    which lies in the star-subalgebra generated by the dual-basis coefficients.
+    The right-factor statement is symmetric.
+\end{proof}
+
+\begin{theorem}[Exact leastness and one-sided containment of support algebras]
+    \label{thm:tensor_support_leastness}
+    \lean{StarSubalgebra.leftSupportStarSubalgebra_le_iff,
+        StarSubalgebra.rightSupportStarSubalgebra_le_iff,
+        StarSubalgebra.toSubmodule_le_leftSupportStarSubalgebra_tensor_top,
+        StarSubalgebra.toSubmodule_le_top_tensor_rightSupportStarSubalgebra}
+    \leanok
+    \uses{def:tensor_support_slices,def:tensor_support_star_subalgebra}
+    Let $\mathcal A\subseteq\mathcal B_1\otimes_{\C}\mathcal B_2$ be a unital
+    subalgebra. For any unital star-subalgebras
+    $\mathcal C_1\subseteq\mathcal B_1$ and $\mathcal C_2\subseteq\mathcal B_2$,
+    \begin{align}
+        \operatorname{Spp}(\mathcal A,\mathcal B_1)\subseteq\mathcal C_1
+         & \iff\mathcal A\subseteq\mathcal C_1\otimes_{\C}\mathcal B_2,
+        \notag \\
+        \operatorname{Spp}(\mathcal A,\mathcal B_2)\subseteq\mathcal C_2
+         & \iff\mathcal A\subseteq\mathcal B_1\otimes_{\C}\mathcal C_2.
+        \notag
+    \end{align}
+    In particular, $\mathcal A\subseteq\operatorname{Spp}(\mathcal A,\mathcal B_1)\otimes_{\C}\mathcal B_2$
+    and $\mathcal A\subseteq\mathcal B_1\otimes_{\C}\operatorname{Spp}(\mathcal A,\mathcal B_2)$.
+    This is the leastness clause of
+    \cite[Lemma~7, lines~1181--1191]{Gross2012IndexTheory}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:tensor_support_star_subalgebra,thm:mem_tensor_submodule_iff}
+    By definition of the generated star-subalgebra,
+    $\operatorname{Spp}(\mathcal A,\mathcal B_1)\subseteq\mathcal C_1$ holds if
+    and only if $(\operatorname{id}\otimes\omega)(a)\in\mathcal C_1$ for all
+    $a\in\mathcal A$ and $\omega\in\mathcal B_2^*$. By
+    Theorem~\ref{thm:mem_tensor_submodule_iff} applied to
+    $S=\mathcal C_1$ and $T=\mathcal B_2$, this is equivalent to
+    $\mathcal A\subseteq\mathcal C_1\otimes_{\C}\mathcal B_2$. Taking
+    $\mathcal C_1=\operatorname{Spp}(\mathcal A,\mathcal B_1)$ gives the
+    one-sided containment. The right-factor statements are symmetric.
+\end{proof}
+
+\begin{theorem}[Two-factor support containment]
+    \label{thm:tensor_support_two_factor_containment}
+    \lean{StarSubalgebra.toSubmodule_le_leftSupportStarSubalgebra_tensor_rightSupportStarSubalgebra}
+    \leanok
+    \uses{def:tensor_support_slices,def:tensor_support_star_subalgebra}
+    For any unital subalgebra
+    $\mathcal A\subseteq\mathcal B_1\otimes_{\C}\mathcal B_2$,
+    \begin{align}
+        \mathcal A
+         & \subseteq\operatorname{Spp}(\mathcal A,\mathcal B_1)
+        \otimes_{\C}\operatorname{Spp}(\mathcal A,\mathcal B_2).
+        \notag
+    \end{align}
+    This is \cite[equation~(22), lines~1211--1219]{Gross2012IndexTheory}
+    and \cite[lines~1161--1168]{SchumacherWerner2004QCA}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:tensor_support_star_subalgebra,thm:mem_tensor_submodule_iff}
+    For every $a\in\mathcal A$, every left slice lies in
+    $\operatorname{Spp}(\mathcal A,\mathcal B_1)$ and every right slice lies in
+    $\operatorname{Spp}(\mathcal A,\mathcal B_2)$.
+    Theorem~\ref{thm:mem_tensor_submodule_iff} therefore places $a$ in
+    $\operatorname{Spp}(\mathcal A,\mathcal B_1)\otimes_{\C}\operatorname{Spp}(\mathcal A,\mathcal B_2)$.
+\end{proof}
+
+\begin{theorem}[Basis expansion of factor commutators]
+    \label{thm:tensor_commutator_basis_expansion}
+    \lean{StarSubalgebra.commutator_tmul_one_eq_sum,
+        StarSubalgebra.commutator_one_tmul_eq_sum}
+    \leanok
+    \uses{def:tensor_support_slices}
+    Let $\mathcal B_1$ and $\mathcal B_2$ be unital complex algebras, let
+    $a\in\mathcal B_1\otimes_{\C}\mathcal B_2$, and let $(e_\mu)_\mu$ be a
+    finite basis of $\mathcal B_2$ with dual basis $(\omega_\mu)_\mu$. For any
+    $b\in\mathcal B_1$,
+    \begin{align}
+        (b\otimes 1)a-a(b\otimes 1)
+         & =\sum_\mu\bigl(b\,(\operatorname{id}\otimes\omega_\mu)(a)
+        -(\operatorname{id}\otimes\omega_\mu)(a)\,b\bigr)\otimes e_\mu.
+        \notag
+    \end{align}
+    Symmetrically, for any finite basis $(f_\nu)_\nu$ of $\mathcal B_1$ with
+    dual basis $(\varphi_\nu)_\nu$ and any $b\in\mathcal B_2$,
+    \begin{align}
+        (1\otimes b)a-a(1\otimes b)
+         & =\sum_\nu f_\nu\otimes\bigl(b\,(\varphi_\nu\otimes\operatorname{id})(a)
+        -(\varphi_\nu\otimes\operatorname{id})(a)\,b\bigr).
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:tensor_dual_basis_expansion}
+    Apply the expansion (\ref{eq:tensor_dual_basis_left}) of
+    Theorem~\ref{thm:tensor_dual_basis_expansion} to $(b\otimes 1)a-a(b\otimes 1)$
+    and use the identities
+    $(\operatorname{id}\otimes\omega)((b\otimes 1)a)=b\,(\operatorname{id}\otimes\omega)(a)$
+    and
+    $(\operatorname{id}\otimes\omega)(a(b\otimes 1))=(\operatorname{id}\otimes\omega)(a)\,b$,
+    verified directly on simple tensors. The right-factor identity follows
+    symmetrically.
+\end{proof}
+
+\begin{theorem}[Commutant characterization of support star-subalgebras]
+    \label{thm:tensor_support_commutant}
+    \lean{StarSubalgebra.tmul_one_mem_centralizer_iff,
+        StarSubalgebra.one_tmul_mem_centralizer_iff}
+    \leanok
+    \uses{def:tensor_support_star_subalgebra}
+    Let $\mathcal A\subseteq\mathcal B_1\otimes_{\C}\mathcal B_2$ be a unital
+    star-subalgebra. For every $b\in\mathcal B_1$,
+    \begin{align}
+        b\otimes 1\in\mathcal A'
+         & \iff b\in\operatorname{Spp}(\mathcal A,\mathcal B_1)',
+        \notag
+    \end{align}
+    and for every $b\in\mathcal B_2$,
+    \begin{align}
+        1\otimes b\in\mathcal A'
+         & \iff b\in\operatorname{Spp}(\mathcal A,\mathcal B_2)'.
+        \notag
+    \end{align}
+    This is the commutant clause of
+    \cite[Lemma~7, lines~1192--1208]{Gross2012IndexTheory} under the corrected
+    star-closure hypothesis on $\mathcal A$, recorded in
+    \cite{gap:gnvw12_support_algebra_star_closure}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:tensor_support_star_subalgebra}
+    Suppose first that $b\otimes 1\in\mathcal A'$. For every $a\in\mathcal A$
+    and $\omega\in\mathcal B_2^*$, applying $\operatorname{id}\otimes\omega$ to
+    $a(b\otimes 1)=(b\otimes 1)a$ gives
+    $(\operatorname{id}\otimes\omega)(a)\,b=b\,(\operatorname{id}\otimes\omega)(a)$.
+    Define $\omega^*\in\mathcal B_2^*$ by $\omega^*(y)=\overline{\omega(y^*)}$.
+    Induction on simple tensors shows
+    $\bigl((\operatorname{id}\otimes\omega)(a)\bigr)^*=(\operatorname{id}\otimes\omega^*)(a^*)$,
+    and because $\mathcal A$ is closed under the involution, the set of left
+    slices of $\mathcal A$ is itself star-closed. Hence $b$ commutes with the
+    entire generated star-subalgebra
+    $\operatorname{Spp}(\mathcal A,\mathcal B_1)$. Conversely, if
+    $b\in\operatorname{Spp}(\mathcal A,\mathcal B_1)'$, then for every
+    $a\in\mathcal A$ and $\omega\in\mathcal B_2^*$ we have
+    $(\operatorname{id}\otimes\omega)(a(b\otimes 1))=(\operatorname{id}\otimes\omega)((b\otimes 1)a)$,
+    and slice extensionality yields $a(b\otimes 1)=(b\otimes 1)a$. The
+    right-factor equivalence is symmetric.
+\end{proof}
+
+\begin{theorem}[Identification with full-matrix support algebras]
+    \label{thm:matrix_support_algebra_identification}
+    \lean{StarSubalgebra.leftSlice_stdBasis_dualBasis_kroneckerStarAlgEquiv_symm_apply,
+        StarSubalgebra.rightSlice_stdBasis_dualBasis_kroneckerStarAlgEquiv_symm_apply,
+        Matrix.leftSupportAlgebra_eq_leftSupportStarSubalgebra,
+        Matrix.rightSupportAlgebra_eq_rightSupportStarSubalgebra,
+        Matrix.kroneckerSubmodule_eq_map_tensorSubmodule}
+    \leanok
+    \uses{def:tensor_support_slices,def:tensor_support_star_subalgebra}
+    Let $I$ and $J$ be finite sets and let
+    $\Phi\colon M_I(\C)\otimes_{\C} M_J(\C)\xrightarrow{\sim} M_{I\times J}(\C)$
+    be the Kronecker star-algebra isomorphism. For any $X\in M_{I\times J}(\C)$,
+    evaluating the left slice of $\Phi^{-1}(X)$ against the dual basis
+    functional of the matrix unit $E_{ij}\in M_J(\C)$ extracts the matrix block
+    $(a,b)\mapsto X((a,i),(b,j))$, and symmetrically for the right factor.
+    Consequently, for every unital star-subalgebra
+    $\mathcal A\subseteq M_{I\times J}(\C)$, its matrix-coordinate left and
+    right support algebras coincide with
+    $\operatorname{Spp}(\Phi^{-1}(\mathcal A),M_I(\C))$ and
+    $\operatorname{Spp}(\Phi^{-1}(\mathcal A),M_J(\C))$, and for any subspaces
+    $S\subseteq M_I(\C)$ and $T\subseteq M_J(\C)$, the image of
+    $S\otimes_{\C} T$ under $\Phi$ is the Kronecker span of $S$ and $T$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:tensor_support_slices,thm:tensor_support_basis_generation}
+    On a simple tensor $P\otimes Q$, the dual basis functional of $E_{ij}$
+    returns the entry $Q_{ij}$, so the left slice evaluates to $Q_{ij}P$, whose
+    $(a,b)$-entry is $P_{ab}Q_{ij}=(P\otimes Q)((a,i),(b,j))$. By linearity
+    this holds for all $X\in M_{I\times J}(\C)$. Applying
+    Theorem~\ref{thm:tensor_support_basis_generation} to the matrix-unit basis
+    of $M_J(\C)$ identifies the generating sets of the two left support
+    algebras; the right-factor identification is symmetric. The subspace
+    identification follows directly from transporting the bilinear tensor map
+    through $\Phi$.
+\end{proof}
