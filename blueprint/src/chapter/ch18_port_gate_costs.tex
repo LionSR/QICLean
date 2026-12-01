@@ -1,0 +1,554 @@
+\chapter{Fixed-qudit port gate costs and adaptive protocols}
+\label{ch:port_gate_costs}
+
+In Chapter~\ref{ch:protocols}, bounded protocols on the ring were compiled to unitary dilations on
+the ring with physical ports of dimension $d$, with intersite depth overhead $2\lceil\log_d B\rceil$
+for intermediate local dimension bound $B$. This chapter establishes both the sharpness of that
+overhead and its extension to site blocking, uniform-dimension asymptotic phase equivalence, and
+adaptive protocols with bounded classical communication, following~\cite{Piroli2021LOCC}.
+
+First, every depth-$T$ circuit on the port chain or the port ring with port dimension at most $d$
+and arbitrary local ancillas obeys a cut Schmidt-rank light cone: $d^{2T}$ across a chain cut and
+$d^{4T}$ across a ring interval, completely independent of the local ancilla dimensions. Comparing
+this bound with a depth-$1$ enlarged-site preparation of a $B$-dimensional maximally entangled pair
+proves that the $2\lceil\log_d B\rceil$ overhead is tight up to a universal constant factor, and
+that unbounded intermediate dimensions $B(N)=d^N$ strictly separate depth-$1$ enlarged-site channels
+from all polylogarithmic-depth fixed-physical-qudit circuits.
+
+Second, site blocking by blocks of size at most $k$ preserves boundedness with explicit bound
+$B^k$, and quantifying $B$ before the chain length $N$ yields uniform-dimension asymptotic
+conversions that compile directly to polylogarithmic-depth fixed-physical-qudit unitary dilations
+on the original ports.
+
+Third, structuring adaptive protocols on the ring into a fixed number $K$ of bounded
+quantum-circuit-and-classical-communication blocks---each consisting of a bounded quantum circuit
+followed by sequential classical control with internal causal order and at most one measurement
+per site---bridges one-round measurement conversions of Chapter~\ref{ch:measurement} and compiles
+every $K$-block bounded adaptive protocol to a $K$-block fixed-physical-qudit adaptive protocol on
+the port ring with preserved block count $K$ and quantum intersite depth at most
+$2\lceil\log_d B\rceil T$.
+
+\section{Cut Schmidt-rank light cones on port chains and rings}
+\label{sec:port_light_cones}
+
+\begin{definition}[Port chain geometry and site cuts]
+    \label{def:port_chain_and_cuts}
+    \lean{QuantumCircuit.Geometry.portChain, QuantumCircuit.portWires, QuantumCircuit.siteCut,
+        QuantumCircuit.prefixSites, QuantumCircuit.intervalSites,
+        QuantumCircuit.intervalSites_zero}
+    \leanok
+    \uses{def:circuits_geometry, def:protocols_port_ring}
+    Let $N\in\N$ and $W\ge1$. The \emph{port chain} of $N$ sites with $W$ wires per site is the
+    geometry on $\Fin{N}\times\Fin{W}$ whose cells are the onsite cells
+    $\{(i,w)\colon w\in\Fin{W}\}$ of cost $0$ for each $i\in\Fin{N}$ and the nearest-neighbour
+    port-pair cells $\{(i,0),(i+1,0)\}$ of cost $1$ for each $i<N-1$, so it differs from the port
+    ring of Definition~\ref{def:protocols_port_ring} only by omitting the wrap-around bond between
+    sites $N-1$ and $0$.
+
+    The \emph{port wires} are the wires $\{(i,0)\colon i\in\Fin{N}\}$. For a site subset
+    $I\subseteq\Fin{N}$, the \emph{site cut} $I\times\Fin{W}$ contains all wires of every site in
+    $I$. For $m\in\N$, the \emph{prefix cut} is $\{i\in\Fin{N}\colon i<m\}$, and for
+    $a,b\in\N$, the \emph{interval cut} is $\{i\in\Fin{N}\colon a\le i<b\}$, which coincides with
+    the prefix cut when $a=0$.
+\end{definition}
+
+\begin{lemma}[Per-layer cut Schmidt-rank light cone]
+    \label{lem:port_layer_light_cone}
+    \lean{QuantumCircuit.Layer.crossingLeftSites, QuantumCircuit.Layer.crossingLeftSites_subset,
+        QuantumCircuit.Layer.cutRank_kraus_mulVec_le,
+        QuantumCircuit.Layer.operatorSchmidtRank_cutOperator_kraus_le,
+        QuantumCircuit.Layer.cutRank_kraus_mulVec_le_of_depth_zero}
+    \leanok
+    \uses{def:circuits_layer, def:sites_cut_matrix, def:bipartite_operator_schmidt_rank,
+        thm:sites_cut_rank_local}
+    Let $L$ be a layer on a site set $S$ with finite input bases $X_s$ and finite output bases
+    $Y_s$, let $C\subseteq S$ be any cut, and let $S_{\mathrm{cross}}(L,C)\subseteq C$ be the set
+    of sites in $C$ belonging to cells of $L$ that meet both $C$ and $S\setminus C$. Every Kraus
+    operator $K$ of $L$ satisfies:
+    \begin{enumerate}
+        \item when $Y_s = X_s$ for every $s\in S$ (equal input and output bases), the
+            operator-Schmidt rank of $K$ across $C$ is at most
+            $\prod_{s\in S_{\mathrm{cross}}(L,C)} |X_s|^2$;
+        \item for arbitrary finite input and output bases $X_s, Y_s$ and every vector $\psi$, the
+            cut rank of $K\psi$ across $C$ is at most
+            $\bigl(\prod_{s\in S_{\mathrm{cross}}(L,C)} |Y_s|\,|X_s|\bigr)$ times the cut rank
+            of $\psi$ across $C$.
+    \end{enumerate}
+    In particular, if every cell straddling $C$ has positive cost and $L$ has depth $0$, then
+    $S_{\mathrm{cross}}(L,C)=\emptyset$, so the cut rank of $K\psi$ across $C$ is at most the cut
+    rank of $\psi$ across $C$ (and when $Y_s = X_s$ for every $s\in S$, $K$ has operator-Schmidt
+    rank at most $1$ across $C$), regardless of the local dimensions inside $C$ and
+    $S\setminus C$~\cite{Piroli2021LOCC}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:circuits_layer_factorization}
+    Partition the blocks of $L$ into those contained in $C$, those disjoint from $C$, and those
+    meeting both $C$ and $S\setminus C$. Every block contained in $C$ or disjoint from $C$ (in
+    particular every free onsite family) acts on a single side of the bipartition
+    $(C, S\setminus C)$. Summing over all input and output configurations on
+    $S_{\mathrm{cross}}(L,C)$ yields a rectangular Kronecker decomposition
+    $\sum_{t=1}^{r} A_t \otimes B_t$ of $K$ across $(C, S\setminus C)$ with
+    $r = \prod_{s\in S_{\mathrm{cross}}(L,C)} |Y_s|\,|X_s|$. When $Y_s = X_s$ for every
+    $s\in S$, this is an operator-Schmidt decomposition of length
+    $\prod_{s\in S_{\mathrm{cross}}(L,C)} |X_s|^2$, establishing~(1). For arbitrary $X_s, Y_s$ and
+    any vector $\psi$ with cut matrix $M$, the cut matrix of $K\psi$ is
+    $\sum_{t=1}^{r} A_t M B_t^{\mathsf T}$, whose rank is at most $r\,\operatorname{rank}(M)$,
+    establishing~(2). Finally, if every straddling cell has positive cost and $L$ has depth $0$,
+    then no cell of $L$ can straddle $C$, so $S_{\mathrm{cross}}(L,C)=\emptyset$ and the empty
+    product equals $1$.
+\end{proof}
+
+\begin{theorem}[Depth-$T$ cut Schmidt-rank light cones on port chains and rings]
+    \label{thm:port_circuit_light_cone}
+    \lean{QuantumCircuit.Circuit.cutRank_kraus_mulVec_le_portChain,
+        QuantumCircuit.Circuit.cutRank_kraus_mulVec_le_portRing,
+        QuantumCircuit.Circuit.operatorSchmidtRank_kraus_le_portChain,
+        QuantumCircuit.Circuit.operatorSchmidtRank_kraus_le_portRing}
+    \leanok
+    \uses{def:port_chain_and_cuts, lem:port_layer_light_cone, def:circuits_dim_bounded}
+    Let $N\in\N$, $W\ge1$, $d\ge1$, and let $c$ be a circuit of depth $T$ from wire bases $X_w$ to
+    wire bases $Z_w$ whose local dimensions on the port wires $\{(i,0)\colon i\in\Fin{N}\}$ lie in
+    $[1,d]$ throughout, while the non-port wires $(i,w)$ with $w\ne 0$ may carry arbitrary finite
+    local dimensions at every step. For every branch Kraus operator $K$ of $c$:
+    \begin{enumerate}
+        \item when $Z_w = X_w$ for every wire $w\in\Fin{N}\times\Fin{W}$ (equal input and output
+            bases), the operator-Schmidt rank of $K$ is at most $d^{2T}$ across any prefix cut
+            $C=\{i<m\}\times\Fin{W}$ on the port chain, and at most $d^{4T}$ across any interval
+            cut $C=\{a\le i<b\}\times\Fin{W}$ on the port ring;
+        \item for arbitrary finite input and output wire bases $X_w, Z_w$ and every vector $\psi$,
+            the cut rank of $K\psi$ is at most $d^{2T}$ times the cut rank of $\psi$ across any
+            prefix cut $C=\{i<m\}\times\Fin{W}$ on the port chain, and at most $d^{4T}$ times the
+            cut rank of $\psi$ across any interval cut $C=\{a\le i<b\}\times\Fin{W}$ on the port
+            ring.
+    \end{enumerate}
+    Both bounds are completely independent of the local ancilla dimensions on the non-port
+    wires~\cite{Piroli2021LOCC}.
+\end{theorem}
+\begin{proof}\leanok
+    By induction on the layers of $c$, tracking a rectangular Kronecker decomposition
+    $\sum_{t=1}^{r} A_t \otimes B_t$ across the site cut $C$ (which composes multiplicatively
+    under matrix multiplication of successive layers, even when intermediate bases vary). Every
+    onsite cell of cost $0$ is contained entirely inside a single site and hence never crosses a
+    site cut $I\times\Fin{W}$. On the port chain, a prefix cut $\{i<m\}\times\Fin{W}$ has at most
+    one boundary port-pair bond $\{(m-1,0),(m,0)\}$, contributing at most one crossing port wire
+    inside the cut, of input and output dimensions at most $d$; thus each layer of depth $1$
+    multiplies the rectangular Kronecker rank by at most $d^2$, while depth-$0$ layers multiply by
+    $1$. On the port ring, an interval cut $\{a\le i<b\}\times\Fin{W}$ has at most two boundary
+    port-pair bonds, so each layer of depth $1$ contributes at most two crossing port wires inside
+    the cut and multiplies the rectangular Kronecker rank by at most $d^4$. Thus $K$ admits a
+    rectangular Kronecker decomposition of length at most $d^{2T}$ on the port chain and $d^{4T}$
+    on the port ring. When $Z_w = X_w$ for every wire $w$, this is an operator-Schmidt
+    decomposition of $K$, yielding~(1); for arbitrary $X_w, Z_w$, acting on any vector $\psi$
+    multiplies its cut rank by at most the decomposition length, yielding~(2).
+\end{proof}
+
+\section{Depth lower bounds, compiler tightness, and unbounded-dimension separation}
+\label{sec:port_depth_lower_bounds}
+
+\begin{definition}[Enlarged-site Bell pair and port-encoded pure state]
+    \label{def:port_bell_state}
+    \lean{QuantumCircuit.bellState, QuantumCircuit.portEncodedPure, QuantumCircuit.norm_bellState,
+        QuantumCircuit.cutRank_bellState}
+    \leanok
+    \uses{def:sites_cut_matrix, def:protocols_port_code, lem:protocols_encoding}
+    For $N\ge2$ and $B\ge1$, the \emph{enlarged-site Bell state} $\ket{\Phi_B}$ on $N$ sites of
+    local dimension $B$ is the maximally entangled pair between sites $0$ and $1$ tensored with
+    $\ket{0}$ on all remaining sites:
+    \begin{equation}
+        \ket{\Phi_B}
+        = \frac{1}{\sqrt{B}} \sum_{x=0}^{B-1} \ket{x}_0 \ket{x}_1 \bigotimes_{i=2}^{N-1} \ket{0}_i.
+        \notag
+    \end{equation}
+    It is a unit vector whose cut rank across the single-site cut $\{0\}$ is exactly $B$. Given
+    sitewise injective codes $a_i$ into the wire registers of each site on $\Fin{N}\times\Fin{W}$,
+    the \emph{port-encoded pure state} $J_a\ket{\psi}$ is the isometric image of $\ket{\psi}$ in
+    the wire Hilbert space.
+\end{definition}
+
+\begin{lemma}[Depth-$1$ enlarged-site preparation of the $B$-dimensional Bell state]
+    \label{lem:port_bell_depth_one}
+    \lean{QuantumCircuit.isBoundedProtocol_bellState_ring,
+        QuantumCircuit.isBoundedProtocol_bellState_chain}
+    \leanok
+    \uses{def:port_bell_state, def:protocols_protocol}
+    For every $N\ge2$ and $B\ge1$, there is a $B$-bounded protocol of depth $1$, on both the ring
+    and the chain of $N$ sites, that prepares $\ketbra{\Phi_B}{\Phi_B}$ from the computational
+    product state $\ketbra{0\cdots 0}{0\cdots 0}$.
+\end{lemma}
+\begin{proof}\leanok
+    Apply a single two-site unitary gate on the bond $\{0,1\}$ mapping $\ket{0,0}$ to
+    $\frac{1}{\sqrt{B}}\sum_{x=0}^{B-1}\ket{x,x}$, with the identity on all remaining sites. This
+    circuit has a single layer of depth $1$ and uniform local dimension $B$.
+\end{proof}
+
+\begin{theorem}[Depth lower bounds and compiler tightness]
+    \label{thm:port_bell_depth_lower_bound}
+    \lean{QuantumCircuit.IsUnitaryDilation.bellState_approx_bound_portRing,
+        QuantumCircuit.IsUnitaryDilation.bellState_approx_bound_portChain,
+        QuantumCircuit.IsUnitaryDilation.bellState_depth_lower_bound_portRing,
+        QuantumCircuit.IsUnitaryDilation.bellState_depth_lower_bound_portChain}
+    \leanok
+    \uses{def:port_bell_state, thm:port_circuit_light_cone, def:protocols_unitary_dilation,
+        thm:protocols_dilation_output}
+    Let $N\ge2$, $W\ge1$, $d\ge1$, $B\ge1$, and let $\Phi'$ be a channel on $\Fin{N}\times\Fin{W}$
+    with a unitary dilation of depth at most $T$, environments outside the port wires, and port
+    dimension at most $d$ throughout. Suppose that for some sitewise codes $a,b$, $\Phi'$ maps
+    the encoded product state $J_a\ketbra{0\cdots 0}{0\cdots 0}J_a^\dagger$ to within trace-norm
+    error $\varepsilon\ge 0$ of $J_b\ketbra{\Phi_B}{\Phi_B}J_b^\dagger$. Then:
+    \begin{enumerate}
+        \item on the port ring, $(1-2\varepsilon)B \le d^{4T}$, and for exact preparation
+            ($\varepsilon=0$), $B \le d^{4T}$;
+        \item on the port chain, $(1-2\varepsilon)B \le d^{2T}$, and for exact preparation
+            ($\varepsilon=0$), $B \le d^{2T}$.
+    \end{enumerate}
+    In particular, any fixed-physical-qudit realization of the depth-$1$ $B$-bounded protocol of
+    Lemma~\ref{lem:port_bell_depth_one} requires intersite depth $T \ge \frac{1}{4}\log_d B$ on
+    the port ring and $T \ge \frac{1}{2}\log_d B$ on the port chain, proving that the
+    $2\lceil\log_d B\rceil$ overhead of Theorem~\ref{thm:protocols_port_code} is tight up to a
+    universal constant factor~\cite{Piroli2021LOCC}.
+\end{theorem}
+\begin{proof}\leanok
+    By Theorem~\ref{thm:protocols_dilation_output}, a branch Kraus operator $U$ of the dilating
+    unitary circuit maps the product input $J_a\ket{0\cdots 0}\otimes\ket{e_0}$ (which has cut
+    rank $1$ across the site cut $C=\{0\}\times\Fin{W}$) to a vector $\ket{\chi}$ satisfying
+    $\lVert\ket{\chi} - J_b\ket{\Phi_B}\otimes\ket{\eta}\rVert \le \sqrt{2\varepsilon}$ for some
+    unit environment vector $\ket{\eta}$. By Theorem~\ref{thm:port_circuit_light_cone}, the cut
+    rank of $\ket{\chi}$ across $C$ is at most $r$, where $r=d^{4T}$ on the port ring and
+    $r=d^{2T}$ on the port chain. Restricting to the sitewise code embedding $J_b$, the cut matrix of
+    $J_b\ket{\Phi_B}\otimes\ket{\eta}$ across $C$ contains the submatrix
+    $M = B^{-1/2} I_B \otimes C_C(\ket{\eta})$, which has unit Frobenius norm
+    $\lVert M\rVert_F^2 = \lVert\ket{\eta}\rVert^2 = 1$. Regardless of entanglement in
+    $\ket{\eta}$ across $C$, Cauchy--Schwarz on each block gives
+    $\lVert M^\dagger e\rVert^2 \le B^{-1}$ for every unit vector $e$ (so every squared
+    singular value of $M$ is at most $1/B$). Letting $P_K$ be the orthogonal projection onto the
+    column space $K$ of the corresponding submatrix of $C_C(\ket{\chi})$ (which has
+    $\dim K \le r$), Parseval's identity yields $\lVert P_K M\rVert_F^2 \le r/B$, while
+    $\lVert M - P_K M\rVert_F^2 \le \lVert C_C(\ket{\chi}) - C_C(J_b\ket{\Phi_B}\otimes\ket{\eta})\rVert_F^2 \le 2\varepsilon$.
+    By Pythagoras, $1 = \lVert M\rVert_F^2 = \lVert P_K M\rVert_F^2 + \lVert M - P_K M\rVert_F^2 \le r/B + 2\varepsilon$,
+    whence $(1-2\varepsilon)B \le r$.
+\end{proof}
+
+\begin{theorem}[Asymptotic separation for unbounded intermediate dimensions]
+    \label{thm:port_unbounded_separation}
+    \lean{QuantumCircuit.isAsymptoticConversion_bellState_unbounded_ring,
+        QuantumCircuit.not_polylog_portRing_bellState_unbounded,
+        QuantumCircuit.not_polylog_portChain_bellState_unbounded}
+    \leanok
+    \uses{lem:port_bell_depth_one, thm:port_bell_depth_lower_bound, def:protocols_asymptotic}
+    Let $d\ge2$ and set $B(N)=d^N$. The family of product states $\ketbra{0\cdots 0}{0\cdots 0}$
+    admits a depth-$1$ exact asymptotic conversion on the ring into $\ketbra{\Phi_{d^N}}{\Phi_{d^N}}$
+    when the intermediate local dimension $B(N)$ is allowed to grow with $N$. However, no family
+    of fixed-physical-qudit unitary dilations of polylogarithmic depth
+    $T(N) \le C(1+\log(N+1))^p$ on either the port ring or the port chain---with arbitrary local
+    ancillas on non-port wires and arbitrary sitewise wire codes---can approximate
+    $\ketbra{\Phi_{d^N}}{\Phi_{d^N}}$ with vanishing trace-norm error $\varepsilon(N)\to 0$ as
+    $N\to\infty$.
+\end{theorem}
+\begin{proof}\leanok
+    Depth-$1$ preparation on the ring follows immediately from
+    Lemma~\ref{lem:port_bell_depth_one}. Conversely, if a polylogarithmic-depth family achieved
+    trace-norm error $\varepsilon(N)\to 0$, then for sufficiently large $N$ we would have
+    $\varepsilon(N) \le \frac{1}{4}$ and hence $\frac{1}{2} d^N \le d^{4 C (1+\log(N+1))^p}$ by
+    Theorem~\ref{thm:port_bell_depth_lower_bound}. Taking logarithms yields
+    $N \le 4 C (1+\log(N+1))^p + 1$, contradicting the super-polylogarithmic growth of $N$.
+\end{proof}
+
+\section{Bounded site blocking and uniform-dimension asymptotic compilation}
+\label{sec:port_bounded_asymptotic}
+
+\begin{lemma}[Identity and monotonicity of bounded protocols]
+    \label{lem:port_bounded_protocol_basic}
+    \lean{QuantumCircuit.IsBoundedProtocol.id, QuantumCircuit.IsBoundedProtocol.mono}
+    \leanok
+    \uses{def:protocols_protocol, lem:protocols_dimension_bound}
+    If every site basis $X_s$ has $1\le |X_s|\le B$, then the identity channel is a $B$-bounded
+    protocol of depth $0$. Moreover, every $B$-bounded protocol of depth $T$ is $B'$-bounded of
+    depth $T'$ for all $B\le B'$ and $T\le T'$.
+\end{lemma}
+\begin{proof}\leanok
+    The empty circuit has depth $0$ and local bases $X_s$. Monotonicity in $B$ follows from
+    Lemma~\ref{lem:protocols_dimension_bound} and monotonicity in $T$ from transitivity of $\le$.
+\end{proof}
+
+\begin{corollary}[Bounded site blocking on the ring]
+    \label{thm:port_bounded_block}
+    \lean{QuantumCircuit.IsBoundedProtocol.block_ring}
+    \leanok
+    \uses{thm:protocols_block_bounded, def:circuits_ring_blocking}
+    On the ring blocking of $Mk$ sites into $M\ge 1$ blocks of size $k\ge 1$, every $B$-bounded
+    protocol of depth $T$ blocks to a $B^k$-bounded protocol of depth at most $2T$ for $M$ even
+    and at most $3T$ for $M$ odd.
+\end{corollary}
+\begin{proof}\leanok
+    Every fibre of the ring blocking has exact cardinality $k$, and the local dimension bound
+    on any site of the nonempty ring implies $B\ge 1$. Applying
+    Theorem~\ref{thm:protocols_block_bounded} to the ring blocking with $2$ or $3$ colours
+    according to the parity of $M$ gives the stated bound.
+\end{proof}
+
+\begin{definition}[Uniform-$B$ bounded approximate and asymptotic conversions]
+    \label{def:port_bounded_asymptotic}
+    \lean{QuantumCircuit.IsBoundedApproxConversion,
+        QuantumCircuit.IsBoundedApproxConversion.isApproxConversion,
+        QuantumCircuit.IsBoundedApproxConversion.refl,
+        QuantumCircuit.IsBoundedApproxConversion.mono,
+        QuantumCircuit.IsBoundedApproxConversion.trans,
+        QuantumCircuit.IsBoundedAsymptoticConversion,
+        QuantumCircuit.IsBoundedPhaseEquivalent,
+        QuantumCircuit.IsBoundedAsymptoticConversion.isAsymptoticConversion,
+        QuantumCircuit.IsBoundedAsymptoticConversion.refl,
+        QuantumCircuit.IsBoundedAsymptoticConversion.trans,
+        QuantumCircuit.IsBoundedPhaseEquivalent.symm,
+        QuantumCircuit.IsBoundedPhaseEquivalent.trans,
+        QuantumCircuit.isBoundedPhaseEquivalent_equivalence}
+    \leanok
+    \uses{def:protocols_protocol, def:protocols_approx_conversion, def:protocols_asymptotic,
+        lem:port_bounded_protocol_basic}
+    A state $\rho$ is \emph{$B$-bounded approximately convertible} to $\sigma$ in depth $T$ with
+    error $\varepsilon$ if there exists a $B$-bounded protocol $\Phi$ of depth at most $T$ with
+    $\lVert\Phi(\rho)-\sigma\rVert_1\le\varepsilon$.
+
+    A family $(\rho_N)_{N\in\N}$ is \emph{uniformly bounded asymptotically convertible} to
+    $(\sigma_N)_{N\in\N}$ if there exist a single dimension bound $B\in\N$ (quantified strictly
+    before $N$), an exponent $p\in\N$, a constant $C\ge0$, and an error sequence
+    $\varepsilon_N\to 0$ such that for all sufficiently large $N$, $\rho_N$ is $B$-bounded
+    approximately convertible to $\sigma_N$ in depth $T_N \le C(1+\log(N+1))^p$ with error
+    $\varepsilon_N$~\cite{Piroli2021LOCC}. Two families are \emph{bounded phase equivalent} when
+    each is uniformly bounded asymptotically convertible to the other; this defines an
+    equivalence relation on uniformly bounded state families.
+\end{definition}
+
+\begin{theorem}[Uniform-$B$ asymptotic compilation to the port ring]
+    \label{thm:port_bounded_asymptotic_compile}
+    \lean{QuantumCircuit.nonPortWires, QuantumCircuit.mem_nonPortWires,
+        QuantumCircuit.exists_mem_nonPortWires, QuantumCircuit.one_le_clog_and_le_pow_clog,
+        QuantumCircuit.IsBoundedAsymptoticConversion.exists_portRing,
+        QuantumCircuit.IsBoundedAsymptoticConversion.exists_portRing_unit_product_approx}
+    \leanok
+    \uses{def:port_bounded_asymptotic, thm:protocols_port_code, thm:protocols_port_output}
+    Let $d\ge2$, and let $(\rho_N),(\sigma_N)$ be families of states on $N$ physical $d$-level
+    qudits connected by a uniform-$B$ bounded asymptotic conversion on the ring. Set
+    $k=\lceil\log_d B\rceil \ge 1$ (independent of $N$), and let $D_N = \{(i,w)\colon w\ne 0\}$
+    be the set of non-port wires on $\Fin{N}\times\Fin{2k+1}$. Then there exist $p\in\N$, $C\ge0$,
+    and $\varepsilon_N\to 0$ such that for all sufficiently large $N$, there is a map $\Phi'_N$
+    with a unitary dilation on the port ring of depth at most $2k T_N$ (where
+    $T_N\le C(1+\log(N+1))^p$), environments restricted to $D_N$, and port wire dimension at most
+    $d$ throughout, satisfying
+    \begin{equation}
+        \lVert \Phi'_N(\mathcal E_{\mathrm{port}}(\rho_N))
+          - \mathcal E_{\mathrm{port}}(\sigma_N) \rVert_1 \le \varepsilon_N.
+        \notag
+    \end{equation}
+    When $\rho_N = \ketbra{\psi_N}{\psi_N}$ and $\sigma_N = \ketbra{\varphi_N}{\varphi_N}$ are
+    pure unit states, the dilating unitary circuit $c_N$ of depth at most $2kT_N$ maps
+    $J_{\mathrm{port}}\ket{\psi_N}\otimes\ket{e_0}$ to within Euclidean distance
+    $\sqrt{2\varepsilon_N}\to 0$ of $J_{\mathrm{port}}\ket{\varphi_N}\otimes\ket{\eta_N}$ for a
+    unit environment vector $\ket{\eta_N}$~\cite{Piroli2021LOCC}.
+\end{theorem}
+\begin{proof}\leanok
+    Since the initial systems are physical $d$-level qudits, $d\le B$ for any $N\ge 2$, so
+    $k=\lceil\log_d B\rceil\ge 1$, $B\le d^k$, and $2k+1\ge 3$, whence $D_N$ meets every site at
+    wire $1$. Applying Theorem~\ref{thm:protocols_port_code} (respectively,
+    Theorem~\ref{thm:protocols_port_output}) at each $N\ge 2$ with the physical port wire
+    embeddings and environments in $D_N$ yields the compiled channel (respectively, unitary
+    circuit) with intersite depth $2kT_N$, while the isometric port encoding preserves trace-norm
+    distance and $\sqrt{2\varepsilon_N}\to 0$ by continuity of the square root.
+\end{proof}
+
+\section{Bounded adaptive protocols and source-block port compilation}
+\label{sec:port_adaptive}
+
+\begin{definition}[Bounded sequential control and $K$-block adaptive protocols]
+    \label{def:port_bounded_adaptive}
+    \lean{QuantumCircuit.placeSingleSite, QuantumCircuit.IsBoundedSequentialControl,
+        QuantumCircuit.IsBoundedQCccBlock, QuantumCircuit.IsBoundedAdaptiveProtocol}
+    \leanok
+    \uses{def:protocols_protocol, def:circuits_layer, def:sites_place}
+    Let $N,B\in\N$. For a single-site operator $K$ at $s_0\in\Fin{N}$, its single-site placement
+    acts as $K$ at $s_0$ and as the identity on all $s\ne s_0$.
+    \begin{enumerate}
+        \item \emph{Bounded sequential classical control} on the ring with remaining unmeasured
+            site budget $R\subseteq\Fin{N}$ is generated inductively by: (i) the identity channel
+            on bases of cardinality in $[1,B]$; (ii) prefixing any onsite layer of trace-preserving
+            families between bases of cardinality in $[1,B]$; and (iii) measuring a single site
+            $s_0\in R$ via a trace-preserving Kraus family $M$ at $s_0$ and branching on the
+            outcome $m$ to a bounded sequential classical-control continuation on the reduced
+            budget $R\setminus\{s_0\}$. This enforces internal causal ordering and the
+            one-measurement-per-site rule of~\cite{Piroli2021LOCC}.
+        \item A \emph{bounded quantum-circuit-with-classical-communication block} of depth $T$ is
+            the composition $\Phi_C\circ\Phi_Q$ of a $B$-bounded protocol $\Phi_Q$ of depth at
+            most $T$ on the ring followed by bounded sequential classical control $\Phi_C$ with
+            full site budget $\Fin{N}$.
+        \item A \emph{$K$-block bounded adaptive protocol} of total quantum depth $T$ is the
+            composition of $K$ bounded blocks (with a trailing $B$-bounded quantum protocol at
+            $K=0$) whose quantum depths sum to at most $T$.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Closure and embedding of bounded adaptive protocols]
+    \label{lem:port_bounded_adaptive_props}
+    \lean{QuantumCircuit.IsBoundedSequentialControl.dimension_bounds,
+        QuantumCircuit.IsBoundedSequentialControl.mono,
+        QuantumCircuit.IsBoundedSequentialControl.isAdaptiveProtocol,
+        QuantumCircuit.IsBoundedProtocol.isBoundedAdaptiveProtocol,
+        QuantumCircuit.IsBoundedAdaptiveProtocol.dimension_bounds,
+        QuantumCircuit.IsBoundedQCccBlock.isBoundedAdaptiveProtocol,
+        QuantumCircuit.IsBoundedQCccBlock.mono,
+        QuantumCircuit.IsBoundedAdaptiveProtocol.mono,
+        QuantumCircuit.IsBoundedAdaptiveProtocol.comp,
+        QuantumCircuit.IsBoundedAdaptiveProtocol.isAdaptiveProtocol}
+    \leanok
+    \uses{def:port_bounded_adaptive, thm:protocols_comp, lem:protocols_feedforward,
+        lem:port_bounded_protocol_basic}
+    Every bounded sequential classical-control map has input and output dimensions in $[1,B]$, is
+    monotone in $B$ and $R$, and is an adaptive protocol of depth $0$ on the ring. Every
+    $K$-block bounded adaptive protocol of depth $T$ has input and output dimensions in $[1,B]$, is
+    monotone in $(B,K,T)$, is an adaptive protocol of depth $T$ on the ring, and composes
+    additively: the composition of a $K_1$-block depth-$T_1$ protocol with a $K_2$-block
+    depth-$T_2$ protocol is a $(K_1+K_2)$-block protocol of depth $T_1+T_2$. Every non-adaptive
+    bounded protocol is a $0$-block protocol, and every single bounded block is a $1$-block
+    protocol of the same depth.
+\end{lemma}
+\begin{proof}\leanok
+    Each measurement step in bounded sequential classical control is a single onsite layer of depth
+    $0$ (with the identity Kraus family on all $s\ne s_0$), so Lemma~\ref{lem:protocols_feedforward}
+    yields an adaptive protocol of depth $0$ by structural induction. Monotonicity in $K$ pads with
+    identity blocks, and composition merges the trailing quantum circuit of the first protocol into
+    the leading quantum circuit of the first block of the second.
+\end{proof}
+
+\begin{theorem}[One-round measurement conversions are $1$-block bounded adaptive protocols]
+    \label{thm:port_one_round_bridge}
+    \lean{QuantumCircuit.IsOneRoundConversion.exists_isBoundedAdaptiveProtocol}
+    \leanok
+    \uses{def:measurement_one_round, def:port_bounded_adaptive, lem:port_bounded_adaptive_props}
+    Let $\varphi,\psi$ be unit pure states on the ring of $N$ sites with local dimensions in
+    $[1,B]$. If $\varphi$ admits a one-round measurement conversion into $\psi$ of pre- and
+    post-measurement unitary depths $T_1$ and $T_2$, then there exists a $1$-block $B$-bounded
+    adaptive protocol $\Phi$ of total quantum depth $T_1+T_2$ satisfying
+    $\Phi(\ketbra{\varphi}{\varphi})=\ketbra{\psi}{\psi}$.
+\end{theorem}
+\begin{proof}\leanok
+    The pre- and post-measurement unitary circuits have fixed local bases of size in $[1,B]$ and
+    hence define $B$-bounded protocols of depths $T_1$ and $T_2$. Inducting over the measured site
+    subset $D\subseteq\Fin{N}$ realizes the projective computational-basis measurement on $D$
+    followed by outcome-conditioned onsite unitaries as bounded sequential classical control with
+    one measurement per site of $D$. Combining the pre-measurement unitary and sequential control
+    into one block followed by the trailing post-measurement unitary gives a $1$-block protocol
+    $\Phi$ of depth $T_1+T_2$ satisfying
+    $\Phi(\ketbra{\varphi}{\varphi})=\bigl(\sum_m z_m\overline{z_m}\bigr)\ketbra{\psi}{\psi}$.
+    Since $\Phi$ is trace-preserving and $\varphi,\psi$ are unit vectors,
+    \[
+        1
+        = \operatorname{Tr}(\ketbra{\varphi}{\varphi})
+        = \operatorname{Tr}\bigl(\Phi(\ketbra{\varphi}{\varphi})\bigr)
+        = \Bigl(\sum_m z_m\overline{z_m}\Bigr)\operatorname{Tr}(\ketbra{\psi}{\psi})
+        = \sum_m z_m\overline{z_m},
+    \]
+    so $\Phi(\ketbra{\varphi}{\varphi})=\ketbra{\psi}{\psi}$.
+\end{proof}
+
+\begin{definition}[Fixed-physical-qudit adaptive protocols on the port ring]
+    \label{def:port_adaptive_port_ring}
+    \lean{QuantumCircuit.IsPortSequentialControl, QuantumCircuit.IsPortQCccBlock,
+        QuantumCircuit.IsPortAdaptiveProtocol,
+        QuantumCircuit.IsPortSequentialControl.isAdaptiveProtocol,
+        QuantumCircuit.IsPortAdaptiveProtocol.isAdaptiveProtocol}
+    \leanok
+    \uses{def:protocols_port_ring, def:protocols_unitary_dilation, def:port_bounded_adaptive}
+    On the port ring of $N$ sites with $2k+1$ physical $d$-level wires per site and environment
+    wire set $D$:
+    \begin{enumerate}
+        \item \emph{Port sequential classical control} on remaining site budget $R\subseteq\Fin{N}$
+            is generated by the identity, prefixing depth-$0$ unitary dilations with environments
+            in $D$ and dimension bound $d$ outside $D$, and measuring the wire register of a single
+            site $s_0\in R$ (strictly inside the depth-$0$ onsite cell of $s_0$) with branching
+            continuations on $R\setminus\{s_0\}$.
+        \item A \emph{port block} of depth $T$ composes a depth-$T$ unitary dilation (environments
+            in $D$, dimension bound $d$ outside $D$) with port sequential classical control on
+            $\Fin{N}$.
+        \item A \emph{$K$-block port adaptive protocol} of depth $T$ composes $K$ port blocks (with
+            a trailing unitary dilation at $K=0$) whose quantum depths sum to at most $T$.
+    \end{enumerate}
+    Every port sequential classical-control map is an adaptive protocol of depth $0$ on the port
+    ring, and every $K$-block port adaptive protocol of depth $T$ is an adaptive protocol of depth
+    $T$ on the port ring.
+\end{definition}
+
+\begin{theorem}[Exact compilation of $K$-block bounded adaptive protocols to the port ring]
+    \label{thm:port_adaptive_compile}
+    \lean{QuantumCircuit.IsBoundedSequentialControl.exists_portRing,
+        QuantumCircuit.IsBoundedQCccBlock.exists_portRing_of_code,
+        QuantumCircuit.IsBoundedAdaptiveProtocol.exists_portRing_of_code}
+    \leanok
+    \uses{def:port_bounded_adaptive, def:port_adaptive_port_ring, thm:protocols_port_code,
+        lem:protocols_port_recode, lem:protocols_encoded_family}
+    Let $N\ge 2$, $d\ge 1$, $B\le d^k$, and let $D$ be a set of wires containing at least one wire
+    at every site of the port ring with $2k+1$ wires per site. Let $a$ and $b$ be sitewise wire
+    codes of the input and output bases.
+    \begin{enumerate}
+        \item Every bounded sequential classical-control map $\Phi$ on budget $R$ compiles to a
+            port sequential classical-control map $\Phi'$ on the same budget $R$ (depth $0$)
+            satisfying $\Phi'\circ\mathcal E_a = \mathcal E_b\circ\Phi$.
+        \item Every bounded block $\Phi$ of depth $T$ compiles to a port block $\Phi'$ of depth at
+            most $2kT$ satisfying $\Phi'\circ\mathcal E_a = \mathcal E_b\circ\Phi$.
+        \item Every $K$-block bounded adaptive protocol $\Phi$ of total quantum depth $T$ compiles
+            to a $K$-block port adaptive protocol $\Phi'$ of exact block count $K$ (independent of
+            $N$) and total quantum depth at most $2kT$, satisfying
+            $\Phi'\circ\mathcal E_a = \mathcal E_b\circ\Phi$~\cite{Piroli2021LOCC}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    For bounded sequential classical control, induct on the derivation: the identity case uses
+    Lemma~\ref{lem:protocols_port_recode}; an onsite layer uses
+    Theorem~\ref{thm:protocols_encoded_layer} and Lemma~\ref{lem:protocols_port_sites} at depth
+    $0$; and a measurement $M$ at site $s_0$ is encoded on the wire register of $s_0$ by
+    Definition~\ref{def:protocols_encoded_family}, yielding encoded measurement operators whose
+    branches satisfy
+    \[
+        K_z J_a = 0 \quad (z\text{ off-code}),
+        \qquad
+        K_m J_a = J_a M_m \quad (m\text{ on-code}),
+    \]
+    so $\mathcal K_z\circ\mathcal E_a = 0$ for off-code $z$ and
+    $\mathcal K_m\circ\mathcal E_a = \mathcal E_a\circ\mathcal M_m$ for on-code $m$, where
+    $\mathcal K_i(\rho)=K_i\rho K_i^\dagger$ and $\mathcal M_m(\rho)=M_m\rho M_m^\dagger$.
+    Single-block compilation composes
+    Theorem~\ref{thm:protocols_port_code} on the quantum circuit with depth-$0$ compilation of
+    sequential control, and $K$-block compilation follows by induction on $K$ with additive depths
+    $\sum 2kT_j \le 2kT$.
+\end{proof}
+
+\begin{theorem}[Uniform-$(B,K)$ asymptotic adaptive compilation]
+    \label{thm:port_adaptive_asymptotic}
+    \lean{QuantumCircuit.IsBoundedAdaptiveApproxConversion,
+        QuantumCircuit.IsBoundedAdaptiveAsymptoticConversion,
+        QuantumCircuit.IsBoundedAdaptiveAsymptoticConversion.trans,
+        QuantumCircuit.IsBoundedAdaptiveAsymptoticConversion.exists_portRing}
+    \leanok
+    \uses{thm:port_adaptive_compile, lem:port_bounded_adaptive_props}
+    A family $(\rho_N)$ is \emph{uniformly $(B,K)$-bounded adaptively asymptotically convertible}
+    to $(\sigma_N)$ on the ring if there exist uniform bounds $B,K\in\N$ (both quantified strictly
+    before $N$), $p\in\N$, $C\ge 0$, and $\varepsilon_N\to 0$ such that for all sufficiently large
+    $N$, some $K$-block $B$-bounded adaptive protocol $\Phi_N$ of quantum depth
+    $T_N\le C(1+\log(N+1))^p$ satisfies $\lVert\Phi_N(\rho_N)-\sigma_N\rVert_1\le\varepsilon_N$.
+    Such conversions compose with bounds $(\max(B_1,B_2), K_1+K_2)$.
+
+    Moreover, for $d\ge 2$ and state families on $N$ physical $d$-level qudits, every uniform
+    $(B,K)$-bounded adaptive asymptotic conversion compiles---with $k=\lceil\log_d B\rceil\ge 1$
+    and $K$ both independent of $N$---to $K$-block fixed-physical-qudit adaptive protocols
+    $\Phi'_N$ on the port ring with environments only on non-port wires, quantum depth at most
+    $2kT_N$ (still polylogarithmic in $N$), and
+    \begin{equation}
+        \lVert \Phi'_N(\mathcal E_{\mathrm{port}}(\rho_N))
+          - \mathcal E_{\mathrm{port}}(\sigma_N) \rVert_1 \le \varepsilon_N \to 0.
+        \notag
+    \end{equation}
+\end{theorem}
+\begin{proof}\leanok
+    Composition uses trace-norm contractivity of adaptive protocols together with
+    Lemma~\ref{lem:port_bounded_adaptive_props}. Compilation applies
+    Theorem~\ref{thm:port_adaptive_compile} at every $N\ge 2$ with the physical port embeddings
+    and non-port environment wires $D_N$, preserving both $K$ and the trace-norm error bound via
+    the isometric port encoding.
+\end{proof}

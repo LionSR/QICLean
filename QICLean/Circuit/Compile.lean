@@ -18,9 +18,12 @@ import QICLean.Circuit.Compile.GateSubstitution
 import QICLean.Circuit.Compile.ImageReflection
 import QICLean.Circuit.Compile.PermGate
 import QICLean.Circuit.Compile.Port
+import QICLean.Circuit.Compile.PortAdaptive
 import QICLean.Circuit.Compile.PortCode
+import QICLean.Circuit.Compile.PortDepthLowerBound
 import QICLean.Circuit.Compile.PortEntanglementBound
 import QICLean.Circuit.Compile.PortEntanglementSeparation
+import QICLean.Circuit.Compile.PortLightCone
 import QICLean.Circuit.Compile.QCccPort
 import QICLean.Circuit.Compile.SwapRouting
 import QICLean.Circuit.Compile.Universality

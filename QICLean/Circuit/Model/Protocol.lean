@@ -161,6 +161,19 @@ theorem IsProtocol.comp {T T' : ℕ}
     (Circuit.depth_comp c c').trans (Nat.add_le_add hcd hc'd), Circuit.map_comp _ c c',
     hc.comp hc'⟩
 
+/-- The identity is realised by a bounded protocol of depth `0` whenever every local basis has
+between `1` and `B` elements. -/
+theorem IsBoundedProtocol.id {B : ℕ} (hX : ∀ s, 0 < Nat.card (X s) ∧ Nat.card (X s) ≤ B) :
+    IsBoundedProtocol Γ B 0 (LinearMap.id : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] _) :=
+  ⟨Circuit.done X, trivial, le_rfl, Circuit.map_done _, trivial, fun s _ ↦ hX s⟩
+
+/-- A larger depth bound keeps a bounded protocol bounded. -/
+theorem IsBoundedProtocol.mono {B B' T T' : ℕ} (hB : B ≤ B') (hT : T ≤ T')
+    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (h : IsBoundedProtocol Γ B T Φ) : IsBoundedProtocol Γ B' T' Φ :=
+  let ⟨c, hTP, hd, hm, hc, hcB⟩ := h
+  ⟨c, hTP, hd.trans hT, hm, hc, hcB.mono subset_rfl hB⟩
+
 /-- Bounded protocols compose with the same bound, with additive depth. -/
 theorem IsBoundedProtocol.comp {B T T' : ℕ}
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ}

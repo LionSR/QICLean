@@ -6,6 +6,18 @@ only after at least three genuine occurrences across two files.
 
 ## Promoted
 
+### Register depth bounds from a physical-qudit dimension bound — shared lemma (2026-12-01)
+
+- **Pattern:** From `2 ≤ d` and the sitewise input bound `Nat.card (Fin d) ≤ B`,
+  deduce `d ≤ B`, `1 ≤ Nat.clog d B`, and `B ≤ d ^ Nat.clog d B`.
+- **Reuse:** `QuantumCircuit.one_le_clog_and_le_pow_clog` in
+  `Circuit/Compile/PortCode.lean` replaces the three repeated derivations in
+  `IsBoundedAsymptoticConversion.exists_portRing`,
+  `IsBoundedAsymptoticConversion.exists_portRing_unit_product_approx`, and
+  `IsBoundedAdaptiveAsymptoticConversion.exists_portRing` across
+  `Circuit/Compile/PortCode.lean` and `Circuit/Compile/PortAdaptive.lean`.
+- **Decision:** One mathematical lemma suffices; no custom tactic is introduced.
+
 ### Finiteness of the Birkhoff coefficient — shared lemma (2026-11-30)
 
 - **Pattern:** Split on whether the diameter is infinite to show the

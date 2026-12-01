@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import Mathlib.Data.Nat.Log
 import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Circuit.Compile.DilationOutput
 import QICLean.Circuit.Compile.Port
+import QICLean.Circuit.Model.Approximate
 
 /-!
 # Codes on the wires of the ring with ports
@@ -211,7 +213,7 @@ def portWireEmbedding (i : Fin N) :
 omit [NeZero d] in
 /-- A code of the sites, read on the wires, is the conjugation by the isometry of the composite
 embedding. -/
-private theorem reindex_map_encodeCircuit {α : Fin N → Type} [∀ i, Fintype (α i)]
+theorem reindex_map_encodeCircuit {α : Fin N → Type} [∀ i, Fintype (α i)]
     [∀ i, DecidableEq (α i)] {Γ : Geometry (Fin N)}
     (a : ∀ i, α i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i)
     (ρ : Matrix (Config α) (Config α) ℂ) :
@@ -260,7 +262,7 @@ theorem exists_portRing_recode {α : Fin N → Type} [∀ i, Fintype (α i)] [�
 
 omit [NeZero d] in
 /-- A basis of at most `B ≤ d ^ k` elements embeds in a register of `k` digits. -/
-private theorem nonempty_register_embedding {α : Type} [Finite α] {B : ℕ} (hB : B ≤ d ^ k)
+theorem nonempty_register_embedding {α : Type} [Finite α] {B : ℕ} (hB : B ≤ d ^ k)
     (hα : Nat.card α ≤ B) : Nonempty (α ↪ Fin k → Fin d) :=
   have := Fintype.ofFinite α
   Function.Embedding.nonempty_of_card_le (by
@@ -464,6 +466,150 @@ theorem IsBoundedProtocol.exists_portRing_unit_product_exact {X Z : Fin N → Ty
   rw [mul_zero, Real.sqrt_zero] at hdist
   exact ⟨η, hη1, congrArg WithLp.ofLp (sub_eq_zero.mp (norm_le_zero_iff.mp hdist))⟩
 
+
+
 end PortCode
+
+section BoundedAsymptoticPort
+
+open Filter Topology
+
+/-- All non-port wires `(i, w)` with `w ≠ 0` on `Fin N × Fin W`. For `W ≥ 2`, `nonPortWires N W`
+meets every site (at wire `1`) while remaining disjoint from the physical ports `(i, 0)`, so
+dilating environments at `nonPortWires N W` keeps every physical port wire at dimension `d`
+throughout. -/
+def nonPortWires (N W : ℕ) [NeZero W] : Finset (Fin N × Fin W) :=
+  Finset.univ.filter fun p ↦ p.2 ≠ 0
+
+@[simp] theorem mem_nonPortWires {N W : ℕ} [NeZero W] {p : Fin N × Fin W} :
+    p ∈ nonPortWires N W ↔ p.2 ≠ 0 := by
+  simp [nonPortWires]
+
+/-- When `W ≥ 2`, `nonPortWires N W` contains a wire at every site `i`. -/
+theorem exists_mem_nonPortWires {N W : ℕ} [NeZero W] (hW : 2 ≤ W) (i : Fin N) :
+    ∃ w, (i, w) ∈ nonPortWires N W :=
+  ⟨⟨1, by omega⟩, by simp [Fin.ext_iff]⟩
+
+/-- For physical `d`-level qudits (`2 ≤ d`), a local dimension bound `B` on `Fin d` forces
+`1 ≤ Nat.clog d B` and `B ≤ d ^ Nat.clog d B`. -/
+theorem one_le_clog_and_le_pow_clog {d B : ℕ} (hd : 2 ≤ d) (hB : Nat.card (Fin d) ≤ B) :
+    1 ≤ Nat.clog d B ∧ B ≤ d ^ Nat.clog d B := by
+  have hdB : d ≤ B := by simpa using hB
+  exact ⟨Nat.clog_pos (by omega) (by omega), Nat.le_pow_clog (by omega) B⟩
+
+/-- **Uniform-`B` bounded asymptotic conversion compiles to `portRing` on the original physical
+ports.** If `ρ N` converts asymptotically to `σ N` on `Geometry.ring N` with a **uniform** local
+dimension bound `B` quantified strictly before `N` and constant physical qudits `Fin d` (`2 ≤ d`),
+then setting `k = ⌈log_d B⌉` uniformly in `N`, the conversion is realised asymptotically by
+fixed-physical-qudit unitary dilations on `portRing N (2 * k + 1)` with environments on
+`nonPortWires N (2 * k + 1)`, explicit intersite depth `2 * ⌈log_d B⌉ * T(N)` (still
+`O(polylog N)`), and trace-norm error at most `ε(N)` on the `portWireEmbedding`-encoded states.
+
+Source: arXiv:2103.13367, paragraph "Phases of matter" and Supplement, proof of Proposition 2,
+p. 8. -/
+theorem IsBoundedAsymptoticConversion.exists_portRing {d : ℕ} [NeZero d] (hd : 2 ≤ d)
+    {ρ σ : ∀ N, Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ}
+    (h : IsBoundedAsymptoticConversion (fun N ↦ Geometry.ring N) ρ σ) :
+    ∃ (B p : ℕ) (C : ℝ) (ε : ℕ → ℝ),
+      1 ≤ Nat.clog d B ∧ B ≤ d ^ Nat.clog d B ∧ 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
+      ∀ᶠ N : ℕ in atTop, ∃ (T : ℕ) (Φ' : _),
+        (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
+        IsUnitaryDilation (Geometry.portRing N (2 * Nat.clog d B + 1))
+          (nonPortWires N (2 * Nat.clog d B + 1)) d (2 * Nat.clog d B * T) Φ' ∧
+        rectangularTraceNorm
+          (Φ' ((reindexAlgEquiv ℂ ℂ
+              (blockConfigEquiv Prod.fst
+                (Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d)))
+            ((encodeCircuit (Geometry.ring N)
+              (portWireEmbedding N (Nat.clog d B) d)).map KrausGate.ev (ρ N))) -
+          (reindexAlgEquiv ℂ ℂ
+              (blockConfigEquiv Prod.fst
+                (Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d)))
+            ((encodeCircuit (Geometry.ring N)
+              (portWireEmbedding N (Nat.clog d B) d)).map KrausGate.ev (σ N))) ≤ ε N := by
+  obtain ⟨B, p, C, ε, hC, hε, hev⟩ := h
+  obtain ⟨N₀, ⟨_, _, _, hΦ₀, _⟩, hN₀⟩ := (hev.and (eventually_ge_atTop 2)).exists
+  obtain ⟨hk1, hBk⟩ := one_le_clog_and_le_pow_clog hd (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
+  set k := Nat.clog d B
+  refine ⟨B, p, C, ε, hk1, hBk, hC, hε, ?_⟩
+  filter_upwards [hev, eventually_ge_atTop 2] with N ⟨T, hT, Φ, hΦ, herr⟩ hN2
+  obtain ⟨Φ', hΦ', hm⟩ := hΦ.exists_portRing_of_code (k := k) hN2 hBk
+    (portWireEmbedding N k d) (portWireEmbedding N k d)
+    (nonPortWires N (2 * k + 1)) (exists_mem_nonPortWires (by omega))
+  refine ⟨T, Φ', hT, hΦ', ?_⟩
+  have hact := LinearMap.congr_fun hm (ρ N)
+  simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at hact
+  rw [hact, reindex_map_encodeCircuit, reindex_map_encodeCircuit, ← Matrix.sub_mul,
+    ← Matrix.mul_sub, rectangularTraceNorm_isometry_sandwich _ _ _
+      (basisInclusion_isIsometry _) (basisInclusion_isIsometry _)]
+  exact herr
+
+/-- **Pure unit-product form of uniform-`B` asymptotic compilation to `portRing`.** For unit pure
+states `ψ N` and `φ N` on `Qudits (Fin N) d` (`2 ≤ d`), a uniform-`B` bounded asymptotic
+conversion on the ring compiles with `k = ⌈log_d B⌉` (independent of `N`) to polylog-depth
+fixed-physical-qudit unitary circuits on `portRing N (2 * k + 1)` of depth `≤ 2 * k * T(N)` with
+local ancillas only on `nonPortWires N (2 * k + 1)`, mapping `J_{port}(ψ N) ⊗ e₀` to within
+Euclidean distance `√(2 * ε(N)) → 0` of `J_{port}(φ N) ⊗ η` for a unit environment vector `η`.
+
+Source: arXiv:2103.13367, paragraphs "State transformations with QC and LOCC" and "Phases of
+matter", and Supplement, proof of Proposition 2, p. 8. -/
+theorem IsBoundedAsymptoticConversion.exists_portRing_unit_product_approx {d : ℕ} [NeZero d]
+    (hd : 2 ≤ d)
+    {ψ φ : ∀ N, EuclideanSpace ℂ (Config (Qudits (Fin N) d))}
+    (hψ : ∀ N, ‖ψ N‖ = 1) (hφ : ∀ N, ‖φ N‖ = 1)
+    (h : IsBoundedAsymptoticConversion (fun N ↦ Geometry.ring N)
+      (fun N ↦ vecMulVec (WithLp.ofLp (ψ N)) (star (WithLp.ofLp (ψ N))))
+      (fun N ↦ vecMulVec (WithLp.ofLp (φ N)) (star (WithLp.ofLp (φ N))))) :
+    ∃ (B p : ℕ) (C : ℝ) (ε : ℕ → ℝ),
+      1 ≤ Nat.clog d B ∧ B ≤ d ^ Nat.clog d B ∧ 0 ≤ C ∧
+      Tendsto (fun N ↦ Real.sqrt (2 * ε N)) atTop (𝓝 0) ∧
+      ∀ᶠ N : ℕ in atTop, ∃ (T : ℕ),
+        (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
+        ∃ (E F : Fin N × Fin (2 * Nat.clog d B + 1) → Type) (_ : ∀ s, Fintype (E s))
+          (_ : ∀ s, DecidableEq (E s)) (_ : ∀ s, Fintype (F s)) (_ : ∀ s, DecidableEq (F s))
+          (e₀ : ∀ s, E s)
+          (c : Circuit (Geometry.portRing N (2 * Nat.clog d B + 1)) KrausGate
+            (fun s ↦ Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d s × E s)
+            (fun s ↦ Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d s × F s)),
+          (∀ s ∉ nonPortWires N (2 * Nat.clog d B + 1),
+            Subsingleton (E s) ∧ Subsingleton (F s)) ∧
+          c.IsDimBounded (nonPortWires N (2 * Nat.clog d B + 1))ᶜ d ∧
+          c.Forall KrausGate.ev KrausFamily.IsUnitary ∧ c.IsUnbranched ∧
+          c.depth ≤ 2 * Nat.clog d B * T ∧
+          ∀ q : c.Index, ∃ η : EuclideanSpace ℂ (Config F), ‖η‖ = 1 ∧
+            ‖(WithLp.toLp 2 (c.kraus KrausGate.ev q *ᵥ fun w ↦
+                if (fun s ↦ (w s).2) = e₀ then
+                  (basisInclusion ((Function.Embedding.piCongrRight
+                      (portWireEmbedding N (Nat.clog d B) d)).trans
+                    (blockConfigEquiv Prod.fst
+                      (Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d)).toEmbedding) *ᵥ
+                      WithLp.ofLp (ψ N)) (fun s ↦ (w s).1)
+                else 0) -
+              WithLp.toLp 2 (fun w ↦
+                (basisInclusion ((Function.Embedding.piCongrRight
+                    (portWireEmbedding N (Nat.clog d B) d)).trans
+                  (blockConfigEquiv Prod.fst
+                    (Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d)).toEmbedding) *ᵥ
+                    WithLp.ofLp (φ N)) (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)) :
+                EuclideanSpace ℂ (Config fun s ↦
+                  Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d s × F s))‖ ≤
+              Real.sqrt (2 * ε N) := by
+  obtain ⟨B, p, C, ε, hC, hε, hev⟩ := h
+  obtain ⟨N₀, ⟨_, _, _, hΦ₀, _⟩, hN₀⟩ := (hev.and (eventually_ge_atTop 2)).exists
+  obtain ⟨hk1, hBk⟩ := one_le_clog_and_le_pow_clog hd (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
+  set k := Nat.clog d B
+  have hsqrt : Tendsto (fun N ↦ Real.sqrt (2 * ε N)) atTop (𝓝 0) := by
+    simpa only [Real.sqrt_zero, Function.comp_def] using
+      (Real.continuous_sqrt.tendsto 0).comp (by simpa using hε.const_mul 2)
+  refine ⟨B, p, C, ε, hk1, hBk, hC, hsqrt, ?_⟩
+  filter_upwards [hev, eventually_ge_atTop 2] with N ⟨T, hT, Φ, hΦ, herr⟩ hN2
+  obtain ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd', -, hη⟩ :=
+    hΦ.exists_portRing_unit_product_approx (k := k) hN2 hBk
+      (portWireEmbedding N k d) (portWireEmbedding N k d)
+      (nonPortWires N (2 * k + 1)) (exists_mem_nonPortWires (by omega))
+      (ψ N) (φ N) (hψ N) (hφ N) herr
+  exact ⟨T, hT, E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd', hη⟩
+
+end BoundedAsymptoticPort
 
 end QuantumCircuit
