@@ -12,4 +12,5 @@ import QICLean.Entropy.Surprisal.FilterEnergy
 import QICLean.Entropy.Surprisal.FilterMoment
 import QICLean.Entropy.Surprisal.GapSurprisal
 import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.Entropy.Surprisal.RankMass
 import QICLean.Entropy.Surprisal.TailRadiusWeights

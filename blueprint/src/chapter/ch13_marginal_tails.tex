@@ -256,6 +256,43 @@ depend on the common values there.
     Theorem~\ref{thm:marginal_tails}.
 \end{proof}
 
+\begin{lemma}[Mass of a bounded set of eigenvalues]
+    \label{lem:surprisal_rank_mass}
+    \lean{Entropy.sum_le_surprisalTail_add_card_mul_exp,
+        Matrix.PosSemidef.kyFanNorm_le_surprisalTail_add_mul_exp}
+    \leanok
+    Let $(p_j)$ be a finite nonnegative spectrum and put
+    $T(S,w)=\sum_{j:\,|{-\log p_j}-S|>w}p_j$, omitting zero weights.
+    Any $D$ indices carry total mass at most $T(S,w)+D\exp(w-S)$.
+    In particular this bounds the sum of the largest $D$ eigenvalues of a
+    positive semidefinite matrix, with zeros appended beyond the dimension.
+\end{lemma}
+\begin{proof}\leanok
+    Each positive weight outside the tail is at most $\exp(w-S)$. Sum over
+    the selected indices and charge their remaining mass to $T(S,w)$.
+\end{proof}
+
+\begin{corollary}[Regional entropy from Schmidt rank and overlap]
+    \label{cor:regional_entropy_cut_rank_overlap}
+    \lean{ManyBody.regionEntropy_le_of_cutRank_overlap}
+    \leanok
+    \uses{thm:marginal_tails_supports, lem:surprisal_rank_mass}
+    In the setting of Theorem~\ref{thm:marginal_tails_supports}, let a unit vector
+    of Schmidt rank $D$ across the cut have squared overlap at least $p>0$ with
+    the ground vector. Then
+    \[
+        S(\rho)\le \log(2D/p)+32\sqrt{(1+\vartheta)\mathcal B}
+                \bigl(\mathrm e/2+\log(4/p)\bigr).
+    \]
+\end{corollary}
+\begin{proof}\leanok
+    The sum of the largest $D$ marginal eigenvalues is at least $p$ by
+    Schmidt truncation. Choose $w=32\sqrt{(1+\vartheta)\mathcal B}
+    (\mathrm e/2+\log(4/p))$. Theorem~\ref{thm:marginal_tails_supports}
+    bounds $T(S(\rho),w)$ by $p/2$. Lemma~\ref{lem:surprisal_rank_mass}
+    now gives $p/2\le D\exp(w-S(\rho))$. Taking logarithms proves the bound.
+\end{proof}
+
 \begin{lemma}[Typical sets]
     \label{lem:typical_set}
     \lean{Entropy.one_sub_surprisalTail_le_typicalMass,
