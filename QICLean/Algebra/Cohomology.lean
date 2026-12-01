@@ -15,11 +15,14 @@ import QICLean.Algebra.Cohomology.ConjugateProjectiveRepresentation
 import QICLean.Algebra.Cohomology.ConjugateRegularRepresentation
 import QICLean.Algebra.Cohomology.GeneralizedCocycle
 import QICLean.Algebra.Cohomology.GeneralizedCocycleInversion
+import QICLean.Algebra.Cohomology.GroupCohomologyDegreeThree
+import QICLean.Algebra.Cohomology.GroupCohomologyScalar
 import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
 import QICLean.Algebra.Cohomology.KleinCocycleTable
 import QICLean.Algebra.Cohomology.LSymbol
 import QICLean.Algebra.Cohomology.LSymbolBlockIndependence
 import QICLean.Algebra.Cohomology.LSymbolDomainWall
+import QICLean.Algebra.Cohomology.PermutationCochains
 import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 import QICLean.Algebra.Cohomology.ScalarThreeCocycle
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicClass
