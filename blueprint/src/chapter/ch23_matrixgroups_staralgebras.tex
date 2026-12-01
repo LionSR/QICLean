@@ -101,10 +101,12 @@ star-isomorphism between full matrix algebras on two coordinate sets.
         \label{eq:qca_commuting_full_matrix_product}
     \end{align}
     This is the unital single-block specialization of Schumacher--Werner
-    Proposition~\texttt{Cscom}
-    \cite[lines~2119--2138]{SchumacherWerner2004QCA}, as used in
-    \cite[lines~1270--1308]{Gross2012IndexTheory}; the restriction is
-    recorded in \cite{gap:gnvw12_cscom_single_block_scope}.
+    Proposition~\texttt{Cscom}~\cite[lines~2119--2138]{SchumacherWerner2004QCA},
+    as used in~\cite[lines~1270--1308]{Gross2012IndexTheory}; the general
+    direct-sum decomposition and multiplicity identity are established in
+    Theorems~\ref{thm:commuting_direct_sum_product},~\ref{thm:commuting_direct_sum_multiplicity},
+    and~\ref{thm:commuting_star_subalgebra_cscom},
+    resolving~\cite{gap:gnvw12_cscom_single_block_scope}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -147,6 +149,491 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     range. Transport the tensor product of the two presentations through this
     multiplication isomorphism. A pure tensor maps to its product in the
     ambient algebra and to its Kronecker coordinates.
+\end{proof}
+
+\begin{definition}[Central and joint block projections]
+    \label{def:commuting_block_projections}
+    \lean{StarSubalgebra.blockProj,
+        StarSubalgebra.blockProj_mem,
+        StarSubalgebra.jointBlockProj,
+        StarSubalgebra.jointBlockProj_mem_sup}
+    \leanok
+    Let $\mathcal C$ be a complex star-algebra, and let
+    $\mathcal A,\mathcal B\subseteq\mathcal C$ be unital star-subalgebras
+    equipped with star-isomorphisms
+    \begin{align}
+        e_{\mathcal A}
+         & \colon\mathcal A\xrightarrow{\ \sim\ }
+        \prod_{\mu\in\alpha}M_{n(\mu)}(\C), \notag \\
+        e_{\mathcal B}
+         & \colon\mathcal B\xrightarrow{\ \sim\ }
+        \prod_{\nu\in\beta}M_{m(\nu)}(\C)
+        \label{eq:ch23_direct_sum_presentations}
+    \end{align}
+    onto products of full complex matrix algebras. The central block
+    projections $p_\mu\in\mathcal A$ and $q_\nu\in\mathcal B$ are the
+    preimages under $e_{\mathcal A}$ and $e_{\mathcal B}$ of the coordinate
+    identities supported at $\mu$ and $\nu$, respectively. Their products
+    \begin{align}
+        e_{\mu\nu}
+         & =p_\mu q_\nu\in\mathcal A\vee\mathcal B
+        \label{eq:ch23_joint_block_proj}
+    \end{align}
+    are the joint block projections.
+\end{definition}
+
+\begin{lemma}[Orthogonality and summation of block projections]
+    \label{lem:commuting_block_projections}
+    \lean{StarSubalgebra.blockProj_mul,
+        StarSubalgebra.star_blockProj,
+        StarSubalgebra.sum_blockProj,
+        StarSubalgebra.jointBlockProj_mul,
+        StarSubalgebra.star_jointBlockProj,
+        StarSubalgebra.sum_jointBlockProj}
+    \leanok
+    \uses{def:commuting_block_projections}
+    In the setting of Definition~\ref{def:commuting_block_projections}, the
+    central block projections satisfy $p_{\mu}^*=p_{\mu}$ and
+    $p_{\mu_1}p_{\mu_2}=\delta_{\mu_1\mu_2}p_{\mu_1}$, with
+    $\sum_{\mu\in\alpha}p_\mu=\Id$ when $\alpha$ is finite (and likewise
+    for $q_\nu$). Consequently, when $\alpha$ and $\beta$ are finite,
+    \begin{align}
+        \sum_{\mu\in\alpha}\sum_{\nu\in\beta}e_{\mu\nu}
+         & =\Id.
+        \notag
+    \end{align}
+    When $\mathcal A$ and $\mathcal B$ commute elementwise, the joint
+    projections $e_{\mu\nu}$ are additionally self-adjoint
+    ($e_{\mu\nu}^*=e_{\mu\nu}$) and pairwise orthogonal idempotents:
+    \begin{align}
+        e_{\mu_1\nu_1}e_{\mu_2\nu_2}
+         & =\delta_{\mu_1\mu_2}\delta_{\nu_1\nu_2}e_{\mu_1\nu_1}.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:commuting_block_projections}
+    Since $e_{\mathcal A}^{-1}$ is a unital star-algebra homomorphism, the
+    identities for $p_\mu$ transport directly from coordinate-supported
+    identities in $\prod_{\mu\in\alpha}M_{n(\mu)}(\C)$:
+    \begin{align}
+        p_{\mu_1}p_{\mu_2}
+         & =e_{\mathcal A}^{-1}(\delta_{\mu_1}\Id\cdot\delta_{\mu_2}\Id)
+        =\delta_{\mu_1\mu_2}p_{\mu_1},
+        \notag
+    \end{align}
+    $p_\mu^*=p_\mu$, and $\sum_{\mu\in\alpha}p_\mu=e_{\mathcal A}^{-1}(\Id)=\Id$
+    when $\alpha$ is finite. Bilinearity then yields
+    $\sum_{\mu\in\alpha}\sum_{\nu\in\beta}p_\mu q_\nu
+        =(\sum_{\mu\in\alpha}p_\mu)(\sum_{\nu\in\beta}q_\nu)=\Id$.
+    When $\mathcal A$ and $\mathcal B$ commute elementwise, $p_\mu$ and $q_\nu$
+    commute, giving $e_{\mu\nu}^*=q_\nu^*p_\mu^*=p_\mu q_\nu=e_{\mu\nu}$
+    and
+    \begin{align}
+        e_{\mu_1\nu_1}e_{\mu_2\nu_2}
+         & =(p_{\mu_1}p_{\mu_2})(q_{\nu_1}q_{\nu_2})
+        =\delta_{\mu_1\mu_2}\delta_{\nu_1\nu_2}e_{\mu_1\nu_1}.
+        \notag
+    \end{align}
+\end{proof}
+
+\begin{theorem}[Injectivity of nonzero matrix star-homomorphisms]
+    \label{thm:nonunital_matrix_star_hom_injective}
+    \lean{StarSubalgebra.nonUnitalStarAlgHom_matrix_injective_of_map_one_ne_zero}
+    \leanok
+    Let $\kappa$ be a finite index set, let $\mathcal C$ be a complex
+    star-algebra, and let $\Phi\colon M_\kappa(\C)\to\mathcal C$ be a
+    non-unital star-algebra homomorphism. If $\Phi(\Id_\kappa)\neq 0$, then
+    $\Phi$ is injective.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Let $X\in M_\kappa(\C)$ satisfy $\Phi(X)=0$. Suppose for contradiction
+    that $X_{ab}\neq 0$ for some $a,b\in\kappa$. With matrix units
+    $E_{rs}\in M_\kappa(\C)$, every $i\in\kappa$ satisfies
+    $E_{ia}XE_{bi}=X_{ab}E_{ii}$, and summing over $i\in\kappa$ gives
+    \begin{align}
+        \sum_{i\in\kappa}X_{ab}^{-1}E_{ia}XE_{bi}
+         & =\sum_{i\in\kappa}E_{ii}=\Id_\kappa.
+        \notag
+    \end{align}
+    Applying $\Phi$ yields $\Phi(\Id_\kappa)=0$, contradicting
+    $\Phi(\Id_\kappa)\neq 0$. Thus $X=0$, and additivity gives injectivity.
+\end{proof}
+
+\begin{definition}[Block-pair multiplication homomorphism]
+    \label{def:commuting_block_pair_mul_map}
+    \lean{StarSubalgebra.blockPairMulMap,
+        StarSubalgebra.blockPairMulMap_kronecker}
+    \leanok
+    \uses{def:commuting_block_projections}
+    For elementwise commuting unital star-subalgebras
+    $\mathcal A,\mathcal B\subseteq\mathcal C$ with presentations
+    (\ref{eq:ch23_direct_sum_presentations}) and any pair
+    $(\mu,\nu)\in\alpha\times\beta$, the block-pair multiplication map
+    $\Phi_{\mu\nu}\colon M_{n(\mu)\times m(\nu)}(\C)\to\mathcal C$ is the
+    non-unital star-algebra homomorphism obtained from the Kronecker
+    isomorphism
+    $M_{n(\mu)}(\C)\otimes_\C M_{m(\nu)}(\C)\cong M_{n(\mu)\times m(\nu)}(\C)$
+    by sending a Kronecker product $a\otimes b$ to
+    \begin{align}
+        \Phi_{\mu\nu}(a\otimes b)
+         & =e_{\mathcal A}^{-1}(\delta_\mu a)\,
+        e_{\mathcal B}^{-1}(\delta_\nu b).
+        \label{eq:ch23_block_pair_mul}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Identity value and join range of block-pair maps]
+    \label{lem:commuting_block_pair_mul_map_range}
+    \lean{StarSubalgebra.blockPairMulMap_one,
+        StarSubalgebra.blockPairMulMap_mem_sup}
+    \leanok
+    \uses{def:commuting_block_projections, def:commuting_block_pair_mul_map}
+    In the setting of Definition~\ref{def:commuting_block_pair_mul_map},
+    $\Phi_{\mu\nu}(\Id)=e_{\mu\nu}$, and
+    $\Phi_{\mu\nu}(M)\in\mathcal A\vee\mathcal B$ for every
+    $M\in M_{n(\mu)\times m(\nu)}(\C)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:commuting_block_projections, def:commuting_block_pair_mul_map}
+    Since $\Id=\Id_{n(\mu)}\otimes\Id_{m(\nu)}$, applying
+    (\ref{eq:ch23_block_pair_mul}) gives
+    \begin{align}
+        \Phi_{\mu\nu}(\Id)
+         & =e_{\mathcal A}^{-1}(\delta_\mu\Id_{n(\mu)})\,
+        e_{\mathcal B}^{-1}(\delta_\nu\Id_{m(\nu)})
+        =p_\mu q_\nu=e_{\mu\nu}.
+        \notag
+    \end{align}
+    For every elementary Kronecker product $a\otimes b$, both factors on the
+    right-hand side of (\ref{eq:ch23_block_pair_mul}) lie in
+    $\mathcal A\vee\mathcal B$, so $\Phi_{\mu\nu}(a\otimes b)\in
+        \mathcal A\vee\mathcal B$; linearity over finite sums of Kronecker
+    products yields $\Phi_{\mu\nu}(M)\in\mathcal A\vee\mathcal B$ for
+    every $M$.
+\end{proof}
+
+\begin{theorem}[Dichotomy and orthogonality of block-pair representations]
+    \label{thm:commuting_block_pair_dichotomy}
+    \lean{StarSubalgebra.blockPairMulMap_eq_zero_of_jointBlockProj_eq_zero,
+        StarSubalgebra.blockPairMulMap_injective_of_jointBlockProj_ne_zero,
+        StarSubalgebra.blockPairMulMap_mul_eq_zero_of_ne}
+    \leanok
+    \uses{def:commuting_block_pair_mul_map}
+    In the setting of Definition~\ref{def:commuting_block_pair_mul_map}, for
+    every pair $(\mu,\nu)\in\alpha\times\beta$:
+    if $e_{\mu\nu}=0$, then $\Phi_{\mu\nu}=0$; if $e_{\mu\nu}\neq 0$, then
+    $\Phi_{\mu\nu}$ is injective. For distinct pairs
+    $(\mu_1,\nu_1)\neq(\mu_2,\nu_2)$ and any
+    $M_1\in M_{n(\mu_1)\times m(\nu_1)}(\C)$ and
+    $M_2\in M_{n(\mu_2)\times m(\nu_2)}(\C)$,
+    \begin{align}
+        \Phi_{\mu_1\nu_1}(M_1)\,\Phi_{\mu_2\nu_2}(M_2)
+         & =0.
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:commuting_block_projections,
+        lem:commuting_block_projections,
+        def:commuting_block_pair_mul_map,
+        lem:commuting_block_pair_mul_map_range,
+        thm:nonunital_matrix_star_hom_injective}
+    For any $M$, multiplicativity gives
+    $\Phi_{\mu\nu}(M)=\Phi_{\mu\nu}(\Id)\Phi_{\mu\nu}(M)=
+        e_{\mu\nu}\Phi_{\mu\nu}(M)$, which vanishes when $e_{\mu\nu}=0$.
+    When $e_{\mu\nu}\neq 0$, we have $\Phi_{\mu\nu}(\Id)\neq 0$, so
+    Theorem~\ref{thm:nonunital_matrix_star_hom_injective} yields injectivity.
+    For distinct pairs $(\mu_1,\nu_1)\neq(\mu_2,\nu_2)$, inserting the block
+    identities gives
+    \begin{align}
+        \Phi_{\mu_1\nu_1}(M_1)\,\Phi_{\mu_2\nu_2}(M_2)
+         & =\Phi_{\mu_1\nu_1}(M_1)\,
+        (e_{\mu_1\nu_1}e_{\mu_2\nu_2})\,\Phi_{\mu_2\nu_2}(M_2)=0
+        \notag
+    \end{align}
+    by orthogonality of the joint projections in
+    Lemma~\ref{lem:commuting_block_projections}.
+\end{proof}
+
+\begin{theorem}[Direct-sum product of commuting matrix star-subalgebras]
+    \label{thm:commuting_direct_sum_product}
+    \lean{StarSubalgebra.commutingSupEquivPiMatrix,
+        StarSubalgebra.commutingSupEquivPiMatrix_symm_coe,
+        StarSubalgebra.commutingSupEquivPiMatrix_apply_mul,
+        StarSubalgebra.finrank_sup_of_equiv_pi_matrix}
+    \leanok
+    \uses{def:commuting_block_projections,
+        def:commuting_block_pair_mul_map}
+    Let $\mathcal A,\mathcal B\subseteq\mathcal C$ be elementwise commuting
+    unital star-subalgebras with finite direct-sum presentations
+    (\ref{eq:ch23_direct_sum_presentations}), and let
+    $S=\{(\mu,\nu)\in\alpha\times\beta\mid e_{\mu\nu}\neq 0\}$ be the set of
+    active block pairs. Then there is a star-algebra isomorphism
+    \begin{align}
+        \mathcal A\vee\mathcal B
+         & \cong\bigoplus_{(\mu,\nu)\in S}M_{n(\mu)\times m(\nu)}(\C)
+        \label{eq:ch23_commuting_direct_sum_equiv}
+    \end{align}
+    whose inverse sends ${(X_{\mu\nu})}_{(\mu,\nu)\in S}$ to
+    $\sum_{(\mu,\nu)\in S}\Phi_{\mu\nu}(X_{\mu\nu})$. For every
+    $a\in\mathcal A$ and $b\in\mathcal B$, the $(\mu,\nu)$-component of $ab$
+    under (\ref{eq:ch23_commuting_direct_sum_equiv}) is
+    ${e_{\mathcal A}(a)}_\mu\otimes {e_{\mathcal B}(b)}_\nu$, and
+    \begin{align}
+        \dim_\C(\mathcal A\vee\mathcal B)
+         & =\sum_{(\mu,\nu)\in S}{\bigl(n(\mu)m(\nu)\bigr)}^2.
+        \label{eq:ch23_commuting_direct_sum_finrank}
+    \end{align}
+    This is the algebraic direct-sum decomposition of Schumacher--Werner
+    Proposition~\texttt{Cscom}~\cite[lines~2119--2138]{SchumacherWerner2004QCA}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:commuting_block_projections,
+        lem:commuting_block_projections,
+        def:commuting_block_pair_mul_map,
+        lem:commuting_block_pair_mul_map_range,
+        thm:commuting_block_pair_dichotomy}
+    Define $\Psi\colon\bigoplus_{(\mu,\nu)\in S}M_{n(\mu)\times m(\nu)}(\C)
+        \to\mathcal A\vee\mathcal B$ by
+    $\Psi(X)=\sum_{(\mu,\nu)\in S}\Phi_{\mu\nu}(X_{\mu\nu})$.
+    By Lemma~\ref{lem:commuting_block_projections} and
+    Theorem~\ref{thm:commuting_block_pair_dichotomy}, distinct summands
+    annihilate each other and
+    $\Psi(\Id)=\sum_{(\mu,\nu)\in S}e_{\mu\nu}=\sum_{\mu,\nu}e_{\mu\nu}=\Id$,
+    so $\Psi$ is a unital star-algebra homomorphism. If $\Psi(X)=0$,
+    multiplying on the left by $e_{\mu\nu}$ for $(\mu,\nu)\in S$ leaves
+    $\Phi_{\mu\nu}(X_{\mu\nu})=0$, hence $X_{\mu\nu}=0$ by
+    Theorem~\ref{thm:commuting_block_pair_dichotomy}; thus $\Psi$ is
+    injective. For any $a\in\mathcal A$ and $b\in\mathcal B$, adding back the
+    vanishing inactive terms yields
+    \begin{align}
+        \Psi\bigl({({e_{\mathcal A}(a)}_\mu\otimes {e_{\mathcal B}(b)}_\nu)}_S\bigr)
+         & =\sum_{\mu\in\alpha}\sum_{\nu\in\beta}
+        e_{\mathcal A}^{-1}(\delta_\mu {e_{\mathcal A}(a)}_\mu)\,
+        e_{\mathcal B}^{-1}(\delta_\nu {e_{\mathcal B}(b)}_\nu)
+        =ab.
+        \notag
+    \end{align}
+    Taking $b=\Id$ and $a=\Id$ shows that the image of $\Psi$ contains both
+    $\mathcal A$ and $\mathcal B$, hence equals $\mathcal A\vee\mathcal B$.
+    Therefore $\Psi^{-1}$ realizes (\ref{eq:ch23_commuting_direct_sum_equiv})
+    with the stated action on products, and taking complex dimensions gives
+    (\ref{eq:ch23_commuting_direct_sum_finrank}).
+\end{proof}
+
+\begin{theorem}[Range dimension of a matrix star-homomorphism]
+    \label{thm:matrix_star_hom_range_dimension}
+    \lean{StarSubalgebra.finrank_range_map_one_eq_card_mul}
+    \leanok
+    Let $I$ and $\kappa$ be finite coordinate sets with $i_0\in\kappa$, and
+    let $\Phi\colon M_\kappa(\C)\to M_I(\C)$ be a non-unital star-algebra
+    homomorphism. Then
+    \begin{align}
+        \dim_\C\operatorname{ran}\bigl(\Phi(\Id_\kappa)\bigr)
+         & =|\kappa|\,\dim_\C\operatorname{ran}\bigl(\Phi(E_{i_0 i_0})\bigr).
+        \label{eq:ch23_matrix_star_hom_range_dim}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Set $P_i=\Phi(E_{ii})$ for $i\in\kappa$. Then $P_i P_j=\delta_{ij}P_i$ and
+    $\sum_{i\in\kappa}P_i=\Phi(\Id_\kappa)$, so the summation map
+    $\bigoplus_{i\in\kappa}\operatorname{ran}(P_i)\to
+        \operatorname{ran}(\Phi(\Id_\kappa))$ is a linear isomorphism with inverse
+    $w\mapsto{(P_i w)}_{i\in\kappa}$. For each $i\in\kappa$, left
+    multiplication by $\Phi(E_{i i_0})$ and $\Phi(E_{i_0 i})$ yields mutually
+    inverse linear equivalences between $\operatorname{ran}(P_{i_0})$ and
+    $\operatorname{ran}(P_i)$, because
+    $\Phi(E_{i_0 i})\Phi(E_{i i_0})=P_{i_0}$ and
+    $\Phi(E_{i i_0})\Phi(E_{i_0 i})=P_i$. Hence every summand has the same
+    dimension as $\operatorname{ran}(P_{i_0})$, giving
+    (\ref{eq:ch23_matrix_star_hom_range_dim}).
+\end{proof}
+
+\begin{definition}[Block-pair representation multiplicity]
+    \label{def:commuting_block_pair_multiplicity}
+    \lean{StarSubalgebra.blockPairMultiplicity}
+    \leanok
+    \uses{def:commuting_block_pair_mul_map}
+    Let $I$ be a finite coordinate set, let
+    $\mathcal A,\mathcal B\subseteq M_I(\C)$ be elementwise commuting unital
+    star-subalgebras with direct-sum presentations
+    (\ref{eq:ch23_direct_sum_presentations}) of positive block sizes
+    $n(\mu)>0$ and $m(\nu)>0$. The ambient representation multiplicity of
+    pair $(\mu,\nu)\in\alpha\times\beta$ is
+    \begin{align}
+        r_{\mu\nu}
+         & =\dim_\C\operatorname{ran}\bigl(
+        \Phi_{\mu\nu}(E_{(0,0),(0,0)})\bigr)\in\N.
+        \label{eq:ch23_block_pair_multiplicity}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Ambient space decomposition and the multiplicity equation]
+    \label{thm:commuting_direct_sum_multiplicity}
+    \lean{StarSubalgebra.isInternal_range_jointBlockProj,
+        StarSubalgebra.finrank_range_jointBlockProj,
+        StarSubalgebra.blockPairMultiplicity_eq_zero_iff,
+        StarSubalgebra.sum_blockPairMultiplicity_mul_eq_card}
+    \leanok
+    \uses{def:commuting_block_projections,
+        def:commuting_block_pair_multiplicity}
+    In the setting of Definition~\ref{def:commuting_block_pair_multiplicity}
+    with finite index sets $\alpha$ and $\beta$, the ranges of the joint
+    projections form an internal direct sum
+    $\C^I=\bigoplus_{(\mu,\nu)\in\alpha\times\beta}
+        \operatorname{ran}(e_{\mu\nu})$. For every $(\mu,\nu)\in\alpha\times\beta$,
+    \begin{align}
+        \dim_\C\operatorname{ran}(e_{\mu\nu})
+         & =r_{\mu\nu}\,n(\mu)\,m(\nu),
+        \label{eq:ch23_joint_proj_range_dim} \\
+        r_{\mu\nu}=0
+         & \iff e_{\mu\nu}=0.
+        \label{eq:ch23_multiplicity_zero_iff}
+    \end{align}
+    Summing over all block pairs yields Schumacher--Werner
+    Equation~\texttt{multip}~\cite[lines~2119--2138]{SchumacherWerner2004QCA}:
+    \begin{align}
+        \sum_{\mu\in\alpha}\sum_{\nu\in\beta}r_{\mu\nu}\,n(\mu)\,m(\nu)
+         & =|I|.
+        \label{eq:ch23_sw_multip}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:commuting_block_projections,
+        lem:commuting_block_projections,
+        def:commuting_block_pair_mul_map,
+        lem:commuting_block_pair_mul_map_range,
+        thm:matrix_star_hom_range_dimension}
+    Since the joint projections $e_{\mu\nu}$ are pairwise orthogonal
+    idempotents summing to $\Id_I$ by
+    Lemma~\ref{lem:commuting_block_projections}, the canonical summation
+    map from $\bigoplus_{\mu,\nu}\operatorname{ran}(e_{\mu\nu})$ onto
+    $\operatorname{ran}(\Id_I)=\C^I$ is a linear isomorphism, giving the
+    internal direct sum and
+    $\sum_{\mu,\nu}\dim_\C\operatorname{ran}(e_{\mu\nu})=|I|$.
+    Applying Theorem~\ref{thm:matrix_star_hom_range_dimension} to
+    $\Phi_{\mu\nu}$ with $\Phi_{\mu\nu}(\Id)=e_{\mu\nu}$ yields
+    (\ref{eq:ch23_joint_proj_range_dim}). Since $n(\mu)m(\nu)>0$,
+    (\ref{eq:ch23_joint_proj_range_dim}) implies $r_{\mu\nu}=0$ if and only
+    if $\operatorname{ran}(e_{\mu\nu})=\{0\}$, which is equivalent to
+    $e_{\mu\nu}=0$, proving (\ref{eq:ch23_multiplicity_zero_iff}).
+    Substituting (\ref{eq:ch23_joint_proj_range_dim}) into the dimension sum
+    gives (\ref{eq:ch23_sw_multip}).
+\end{proof}
+
+\begin{theorem}[Single-block ambient multiplicity equation]
+    \label{thm:commuting_single_block_multiplicity}
+    \lean{StarSubalgebra.exists_multiplicity_mul_eq_card_of_equiv_matrix}
+    \leanok
+    Let $I$ be a finite coordinate set and let
+    $\mathcal A,\mathcal B\subseteq M_I(\C)$ be elementwise commuting unital
+    star-subalgebras with $\mathcal A\cong M_p(\C)$ and
+    $\mathcal B\cong M_q(\C)$ for $p,q>0$. Then there exists $r\in\N$ such
+    that
+    \begin{align}
+        r p q
+         & =|I|,
+        \notag
+    \end{align}
+    and $r>0$ whenever $I$ is nonempty.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:commuting_direct_sum_multiplicity}
+    View $M_p(\C)$ and $M_q(\C)$ as single-summand direct sums indexed by a
+    one-element set and apply
+    Theorem~\ref{thm:commuting_direct_sum_multiplicity}. The
+    identity~(\ref{eq:ch23_sw_multip}) reduces to $r p q=|I|$; when $I$ is
+    nonempty, $|I|>0$ forces $r>0$.
+\end{proof}
+
+\begin{theorem}[Wedderburn star-isomorphism for matrix star-subalgebras]
+    \label{thm:star_subalgebra_pi_matrix_equiv}
+    \lean{StarSubalgebra.exists_starAlgEquiv_pi_matrix}
+    \leanok
+    Let $I$ be a finite coordinate set and let $S\subseteq M_I(\C)$ be a
+    unital star-subalgebra. Then there exist $K\in\N$ and positive integers
+    $d_0,\ldots,d_{K-1}$ such that
+    \begin{align}
+        S
+         & \cong\bigoplus_{k=0}^{K-1}M_{d_k}(\C)
+        \notag
+    \end{align}
+    as complex star-algebras.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:starSubalgebra_unitary_block_diagonal_iff}
+    By Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff}, there
+    exist $K\in\N$, positive dimensions $d_k$ and multiplicities $m_k$, an
+    index identification, and a unitary $U\in M_I(\C)$ characterizing
+    membership in $S$ via (\ref{eq:spectral_full_block}). The map
+    $B\mapsto U\bigl(\bigoplus_{k=0}^{K-1}\Id_{m_k}\otimes B_k\bigr)U^\dagger$
+    is a unital star-algebra homomorphism into $S$. It is surjective by
+    (\ref{eq:spectral_full_block}) and injective because $m_k>0$ allows
+    reading each block $B_k$ off the $(0,0)$-multiplicity corner after
+    undoing conjugation by $U$. Its inverse is the desired star-isomorphism.
+\end{proof}
+
+\begin{theorem}[Commuting matrix star-subalgebras: general decomposition and multiplicity]
+    \label{thm:commuting_star_subalgebra_cscom}
+    \lean{StarSubalgebra.exists_commutingSup_decomp_and_multiplicity}
+    \leanok
+    Let $I$ be a finite coordinate set and let
+    $\mathcal A,\mathcal B\subseteq M_I(\C)$ be elementwise commuting unital
+    star-subalgebras. Then there exist $K_{\mathcal A},K_{\mathcal B}\in\N$,
+    positive block sizes $n(\mu)$ and $m(\nu)$, and multiplicities
+    $r_{\mu\nu}\in\N$ such that
+    \begin{align}
+        \mathcal A
+         & \cong\bigoplus_{\mu=0}^{K_{\mathcal A}-1}M_{n(\mu)}(\C), \notag \\
+        \mathcal B
+         & \cong\bigoplus_{\nu=0}^{K_{\mathcal B}-1}M_{m(\nu)}(\C), \notag \\
+        \mathcal A\vee\mathcal B
+         & \cong\bigoplus_{r_{\mu\nu}\neq 0}M_{n(\mu)\times m(\nu)}(\C),
+        \notag                                                             \\
+        \sum_{\mu=0}^{K_{\mathcal A}-1}\sum_{\nu=0}^{K_{\mathcal B}-1}
+        r_{\mu\nu}\,n(\mu)\,m(\nu)
+         & =|I|.
+        \notag
+    \end{align}
+    This establishes Schumacher--Werner Proposition~\texttt{Cscom} and
+    Equation~\texttt{multip}~\cite[lines~2119--2138]{SchumacherWerner2004QCA}
+    for arbitrary commuting matrix star-subalgebras,
+    resolving~\cite{gap:gnvw12_cscom_single_block_scope}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:star_subalgebra_pi_matrix_equiv,
+        thm:commuting_direct_sum_product,
+        thm:commuting_direct_sum_multiplicity}
+    Apply Theorem~\ref{thm:star_subalgebra_pi_matrix_equiv} to obtain
+    direct-sum star-isomorphisms for $\mathcal A$ and $\mathcal B$, then
+    apply Theorems~\ref{thm:commuting_direct_sum_product}
+    and~\ref{thm:commuting_direct_sum_multiplicity}. By
+    (\ref{eq:ch23_multiplicity_zero_iff}), the active index set
+    $\{(\mu,\nu)\mid e_{\mu\nu}\neq 0\}$ agrees with
+    $\{(\mu,\nu)\mid r_{\mu\nu}\neq 0\}$, transferring the isomorphism
+    (\ref{eq:ch23_commuting_direct_sum_equiv}) to the nonzero-multiplicity
+    pairs while (\ref{eq:ch23_sw_multip}) supplies the dimension identity.
 \end{proof}
 
 \begin{definition}[Conjugation by a rectangular unitary]
@@ -226,7 +713,7 @@ star-isomorphism.
     \begin{align}
         \operatorname{id}\otimes\omega
          & \colon\mathcal B_1\otimes_{\C}\mathcal B_2\longrightarrow\mathcal B_1,
-        \notag \\
+        \notag                                                                    \\
         \varphi\otimes\operatorname{id}
          & \colon\mathcal B_1\otimes_{\C}\mathcal B_2\longrightarrow\mathcal B_2
         \notag
@@ -334,7 +821,7 @@ star-isomorphism.
         \bigl\{(\operatorname{id}\otimes\omega)(a)
         : a\in\mathcal A,\ \omega\in\mathcal B_2^*\bigr\}
         \subseteq\mathcal B_1,
-        \notag \\
+        \notag                   \\
         \operatorname{Spp}(\mathcal A,\mathcal B_2)
          & =\operatorname{alg}^*
         \bigl\{(\varphi\otimes\operatorname{id})(a)
@@ -407,7 +894,7 @@ star-isomorphism.
     \begin{align}
         \operatorname{Spp}(\mathcal A,\mathcal B_1)\subseteq\mathcal C_1
          & \iff\mathcal A\subseteq\mathcal C_1\otimes_{\C}\mathcal B_2,
-        \notag \\
+        \notag                                                          \\
         \operatorname{Spp}(\mathcal A,\mathcal B_2)\subseteq\mathcal C_2
          & \iff\mathcal A\subseteq\mathcal B_1\otimes_{\C}\mathcal C_2.
         \notag
