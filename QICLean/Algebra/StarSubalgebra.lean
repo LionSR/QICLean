@@ -10,6 +10,7 @@ Authors: QICLean contributors
 
 import QICLean.Algebra.StarSubalgebra.BlockDiagonal
 import QICLean.Algebra.StarSubalgebra.BlockForm
+import QICLean.Algebra.StarSubalgebra.CommutingDirectSum
 import QICLean.Algebra.StarSubalgebra.CommutingProduct
 import QICLean.Algebra.StarSubalgebra.Equiv
 import QICLean.Algebra.StarSubalgebra.Factor

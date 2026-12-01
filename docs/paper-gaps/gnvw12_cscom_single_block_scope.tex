@@ -4,16 +4,17 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xurl}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
 
 \input{command}
 
 \title{Single-Block Scope for the Schumacher--Werner Commuting-Algebra Proposition}
 \author{}
-\date{2026-09-01}
+\date{2026-12-01}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source proposition}
 
@@ -49,13 +50,13 @@ blocks, multiplication gives a representation
     \label{eq:gnvw12_cscom_single_block_scope_block_multiplication}
 \end{align}
 The source allows this block-pair representation to vanish because a block
-identity need not equal the identity on $\mathcal H$
-\cite{SchumacherWerner2004QCA}.
+identity need not equal the identity on
+$\mathcal H$~\cite{SchumacherWerner2004QCA}.
 
-\section{The formal specialization}
+\section{The original single-block specialization}
 
-The formal result takes one unital block in each factor. Let $I$ be a finite
-nonempty set, let
+The initial formalization took one unital block in each factor. Let $I$ be a
+finite nonempty set, let
 $\mathcal A,\mathcal B\subseteq M_I(\mathbb C)$ be unital star-subalgebras,
 and assume
 \begin{align}
@@ -74,57 +75,128 @@ $M_{pq}(\mathbb C)$ makes it injective. Consequently,
      & \cong M_{pq}(\mathbb C),
     \label{eq:gnvw12_cscom_single_block_scope_join} \\
     \dim_{\mathbb C}(\mathcal A\vee\mathcal B)
-     & =(pq)^2.
+     & ={(pq)}^2.
     \label{eq:gnvw12_cscom_single_block_scope_join_dimension}
 \end{align}
-The formal declarations establish
-(\ref{eq:gnvw12_cscom_single_block_scope_join}) and
-(\ref{eq:gnvw12_cscom_single_block_scope_join_dimension}).\footnote{Formal
+These declarations remain for the immediate single-block application in
+Ref.~\cite{Gross2012IndexTheory}, lines 1270--1308, where two commuting full
+matrix factors span a copy of $M_{pq}(\mathbb C)$.\footnote{Single-block
     declarations:
     \leanid{StarSubalgebra.commutingMulMap_injective_of_equiv_matrix},
     \leanid{StarSubalgebra.commutingSupEquivMatrix}, and
     \leanid{StarSubalgebra.finrank_sup_of_equiv_matrix} in
     \doclink{QICLean/Algebra/StarSubalgebra/CommutingProduct}.}
 
-This specialization does not formalize the direct sums in
+That specialization alone did not formalize the direct sums in
 (\ref{eq:gnvw12_cscom_single_block_scope_left_decomposition}) and
-(\ref{eq:gnvw12_cscom_single_block_scope_right_decomposition}), the possibility
-of zero block-pair representations, or the multiplicity identity
-(\ref{eq:gnvw12_cscom_single_block_scope_multiplicity}). Even in the
-single-block case, it does not prove the corresponding ambient representation
-multiplicity $r$ or the equation
+(\ref{eq:gnvw12_cscom_single_block_scope_right_decomposition}), the
+possibility of zero block-pair representations, the multiplicity identity
+(\ref{eq:gnvw12_cscom_single_block_scope_multiplicity}), or the single-block
+ambient multiplicity relation
 \begin{align}
     r p q
      & =|I|.
     \label{eq:gnvw12_cscom_single_block_scope_single_multiplicity}
 \end{align}
-Thus the matrix size $pq$ describes the product algebra, not necessarily the
-whole ambient matrix algebra.
 
-\section{Why the specialization is useful}
+\section{Resolution}
 
-In the index theory of Ref.~\cite{Gross2012IndexTheory}, lines 1270--1308, the
-immediate use of Proposition~\texttt{Cscom} is that two commuting full matrix
-factors span a copy of $M_{pq}(\mathbb C)$. Showing that this copy fills the
-ambient algebra under consideration is a separate surjectivity argument. The specialization
-(\ref{eq:gnvw12_cscom_single_block_scope_join}) supplies the first statement
-without claiming the second.
+The full direct-sum theorem and multiplicity equation are now formalized in
+\doclink{QICLean/Algebra/StarSubalgebra/CommutingDirectSum}, eliminating the
+single-block scope restriction in all parts.
 
-\section{Elimination plan}
+\subsection{Direct-sum block-pair decomposition}
 
-Removing the restriction requires a finite direct-sum form of the
-multiplication representation. For every pair $(\mu,\nu)$, restrict
-multiplication to
-$M_{n(\mu)}(\mathbb C)\otimes M_{m(\nu)}(\mathbb C)$, distinguish the zero and
-nonzero representations, and identify each nonzero image with
-$M_{n(\mu)m(\nu)}(\mathbb C)$. Decompose $\mathcal H$ into the corresponding
-isotypic representation spaces. Their multiplicities then give
-$r_{\mu\nu}$, and summing their dimensions proves
-(\ref{eq:gnvw12_cscom_single_block_scope_multiplicity}).
+For elementwise commuting unital star-subalgebras $\mathcal A,\mathcal B$ of
+any complex star-algebra equipped with finite direct-sum presentations
+(\ref{eq:gnvw12_cscom_single_block_scope_left_decomposition}) and
+(\ref{eq:gnvw12_cscom_single_block_scope_right_decomposition}), the central
+block projections $p_\mu\in\mathcal A$ and $q_\nu\in\mathcal B$ multiply to
+pairwise orthogonal self-adjoint idempotents
+\begin{align}
+    e_{\mu\nu}
+     & =p_\mu q_\nu,
+    \label{eq:gnvw12_cscom_single_block_scope_joint_projection} \\
+    \sum_{\mu,\nu}e_{\mu\nu}
+     & =\mathbf 1.
+    \label{eq:gnvw12_cscom_single_block_scope_joint_sum}
+\end{align}
+For each pair $(\mu,\nu)$, multiplication defines a non-unital star-algebra
+homomorphism $\Phi_{\mu\nu}\colon M_{n(\mu)\times m(\nu)}(\mathbb C)\to
+\mathcal A\vee\mathcal B$ implementing
+(\ref{eq:gnvw12_cscom_single_block_scope_block_representation})--(\ref{eq:gnvw12_cscom_single_block_scope_block_multiplication})
+with $\Phi_{\mu\nu}(\mathbf 1)=e_{\mu\nu}$. Each $\Phi_{\mu\nu}$ obeys the
+exact zero-versus-injective dichotomy: $\Phi_{\mu\nu}=0$ when $e_{\mu\nu}=0$,
+and $\Phi_{\mu\nu}$ is injective when $e_{\mu\nu}\neq 0$. Letting
+$S=\{(\mu,\nu)\mid e_{\mu\nu}\neq 0\}$, summation of the active block-pair
+homomorphisms yields a star-algebra isomorphism and dimension identity:
+\begin{align}
+    \mathcal A\vee\mathcal B
+     & \cong\bigoplus_{(\mu,\nu)\in S}M_{n(\mu)\times m(\nu)}(\mathbb C),
+    \label{eq:gnvw12_cscom_single_block_scope_direct_sum_join} \\
+    \dim_{\mathbb C}(\mathcal A\vee\mathcal B)
+     & =\sum_{(\mu,\nu)\in S}{\bigl(n(\mu)m(\nu)\bigr)}^2.
+    \label{eq:gnvw12_cscom_single_block_scope_direct_sum_dimension}
+\end{align}
+These declarations establish the direct-sum product decomposition
+(\ref{eq:gnvw12_cscom_single_block_scope_direct_sum_join}) and dimension
+formula (\ref{eq:gnvw12_cscom_single_block_scope_direct_sum_dimension}),
+including the zero-block-pair dichotomy.\footnote{Formal declarations:
+    \leanid{StarSubalgebra.blockProj},
+    \leanid{StarSubalgebra.jointBlockProj},
+    \leanid{StarSubalgebra.jointBlockProj_mul},
+    \leanid{StarSubalgebra.sum_jointBlockProj},
+    \leanid{StarSubalgebra.blockPairMulMap},
+    \leanid{StarSubalgebra.blockPairMulMap_eq_zero_of_jointBlockProj_eq_zero},
+    \leanid{StarSubalgebra.blockPairMulMap_injective_of_jointBlockProj_ne_zero},
+    \leanid{StarSubalgebra.commutingSupEquivPiMatrix},
+    \leanid{StarSubalgebra.commutingSupEquivPiMatrix_apply_mul}, and
+    \leanid{StarSubalgebra.finrank_sup_of_equiv_pi_matrix} in
+    \doclink{QICLean/Algebra/StarSubalgebra/CommutingDirectSum}.}
 
-Until that construction is formalized, source-labelled statements must mark
-the full-matrix, single-block restriction and must not claim the multiplicity
-equation.
+\subsection{Ambient multiplicities and Equation~\texttt{multip}}
+
+When the ambient algebra is $M_I(\mathbb C)$ on a finite coordinate set $I$
+with positive block sizes $n(\mu),m(\nu)>0$, the ranges of the joint
+projections (\ref{eq:gnvw12_cscom_single_block_scope_joint_projection}) form
+an internal direct sum $\mathbb C^I=\bigoplus_{\mu,\nu}\operatorname{ran}
+(e_{\mu\nu})$. For any non-unital star-algebra homomorphism
+$\Phi\colon M_\kappa(\mathbb C)\to M_I(\mathbb C)$ with $i_0\in\kappa$, the
+diagonal matrix units have mutually isomorphic ranges, so
+$\dim_{\mathbb C}\operatorname{ran}(\Phi(\mathbf 1))=|\kappa|\,\dim_{\mathbb C}
+\operatorname{ran}(\Phi(E_{i_0 i_0}))$. Setting
+\begin{align}
+    r_{\mu\nu}
+     & =\dim_{\mathbb C}\operatorname{ran}
+    \bigl(\Phi_{\mu\nu}(E_{(0,0),(0,0)})\bigr)
+    \label{eq:gnvw12_cscom_single_block_scope_multiplicity_def}
+\end{align}
+yields $r_{\mu\nu}=0\iff e_{\mu\nu}=0$,
+$\dim_{\mathbb C}\operatorname{ran}(e_{\mu\nu})=r_{\mu\nu}n(\mu)m(\nu)$, and
+the full multiplicity equation
+(\ref{eq:gnvw12_cscom_single_block_scope_multiplicity}) with
+$\dim\mathcal H=|I|$. Specializing to one block in each factor establishes
+(\ref{eq:gnvw12_cscom_single_block_scope_single_multiplicity}) with $r>0$
+whenever $I$ is nonempty.\footnote{Formal declarations:
+    \leanid{StarSubalgebra.finrank_range_map_one_eq_card_mul},
+    \leanid{StarSubalgebra.isInternal_range_jointBlockProj},
+    \leanid{StarSubalgebra.blockPairMultiplicity},
+    \leanid{StarSubalgebra.finrank_range_jointBlockProj},
+    \leanid{StarSubalgebra.blockPairMultiplicity_eq_zero_iff},
+    \leanid{StarSubalgebra.sum_blockPairMultiplicity_mul_eq_card}, and
+    \leanid{StarSubalgebra.exists_multiplicity_mul_eq_card_of_equiv_matrix}.}
+
+Finally, converting the unitary block-diagonal form of any matrix
+star-subalgebra into a direct-sum star-isomorphism supplies
+(\ref{eq:gnvw12_cscom_single_block_scope_left_decomposition}),
+(\ref{eq:gnvw12_cscom_single_block_scope_right_decomposition}),
+(\ref{eq:gnvw12_cscom_single_block_scope_direct_sum_join}) indexed by
+$r_{\mu\nu}\neq 0$, and
+(\ref{eq:gnvw12_cscom_single_block_scope_multiplicity}) automatically for any
+pair of commuting unital star-subalgebras of $M_I(\mathbb C)$.\footnote{Formal
+    declarations:
+    \leanid{StarSubalgebra.exists_starAlgEquiv_pi_matrix} and
+    \leanid{StarSubalgebra.exists_commutingSup_decomp_and_multiplicity}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

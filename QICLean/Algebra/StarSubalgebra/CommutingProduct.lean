@@ -44,10 +44,11 @@ simplicity. Consequently, the join is itself a full matrix algebra of the produc
 * D. Gross, V. Nesme, H. Vogts, and R. F. Werner, *Index theory of one-dimensional quantum walks
   and cellular automata*, arXiv:0910.3675v2, lines 1270--1314.
 
-**Scope restriction (full matrix, single block):** The full-matrix theorem below is only the
-unital single-block specialization of `Cscom`. It does not assert the direct-sum block-pair theorem,
-the multiplicity equation, or that the join fills the ambient algebra. This restriction and its
-elimination plan are documented in
+The full-matrix results below treat the unital single-block case of `Cscom`, without claiming that
+the join fills the ambient algebra. The general direct-sum block-pair decomposition, the
+zero-versus-injective dichotomy, and Schumacher--Werner Equation `multip` (including the
+single-block multiplicity identity) are formalized in
+`QICLean/Algebra/StarSubalgebra/CommutingDirectSum.lean`, resolving
 `docs/paper-gaps/gnvw12_cscom_single_block_scope.tex`.
 
 Moved from TNLean, `TNLean/Algebra/CommutingStarSubalgebraProduct.lean`
