@@ -22,6 +22,9 @@ namespace ProperCone
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable {C : ProperCone ℝ E}
 
+/-- The order oscillation of a nonzero cone vector relative to a nonzero
+reference is the reciprocal reverse lower scale minus the forward lower
+scale, when the reverse lower scale is positive. -/
 theorem orderOscillation_eq_inv_lowerRatio_sub_of_mem
     (hC : (C : ConvexCone ℝ E).Salient) {c w : E} (hc : c ∈ C) (hw : w ∈ C)
     (hc₀ : c ≠ 0) (hw₀ : w ≠ 0) (hcu : 0 < C.lowerRatio c w) :
