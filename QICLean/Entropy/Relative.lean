@@ -17,6 +17,7 @@ import QICLean.Entropy.Relative.PauliDissipation
 import QICLean.Entropy.Relative.QuantumStein
 import QICLean.Entropy.Relative.QuantumSteinConverse
 import QICLean.Entropy.Relative.Relations
+import QICLean.Entropy.Relative.RelationsExtended
 import QICLean.Entropy.Relative.RelativeEntropyConvexity
 import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
 import QICLean.Entropy.Relative.RelativeEntropyUnitaryInvariance

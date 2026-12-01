@@ -55,8 +55,8 @@ by one measurement, and bounds the trace distance below by the overlap.
     nonnegative, so each vanishes.
 \end{proof}
 
-\begin{theorem}[Relation among relative entropies]
-    \label{thm:relative_entropy_relations}
+\begin{theorem}[Finite relation among relative entropies]
+    \label{thm:relative_entropy_relations_finite}
     \lean{Matrix.sub_rpow_mul_rpow_le_mul_log,
         Matrix.re_trace_sub_le_mul_quantumRelativeEntropy,
         Matrix.tsallisRelativeEntropy_le_quantumRelativeEntropy,
@@ -73,15 +73,8 @@ by one measurement, and bounds the trace distance below by the overlap.
     Consequently, for $\alpha<1<\beta$,
     \begin{align}
         S^{(\alpha)}(\rho|\sigma)\le D(\rho\Vert\sigma)\le S^{(\beta)}(\rho|\sigma).
-        \label{eq:relative_entropy_relations}
+        \label{eq:relative_entropy_relations_finite}
     \end{align}
-    This is \cite[Equation~(8.38)]{Wolf2012Quantum} restricted to finite
-    relative entropy and to exponents different from one. When the kernel
-    condition fails the relative entropy is infinite; with the source's
-    assignment of infinite values for $\alpha<0$ the left inequality fails.
-    The comparison is recorded in the paper-gap notes
-    \path{docs/paper-gaps/wolf_ch8_relative_entropy_relations.tex} and
-    \path{docs/paper-gaps/wolf_ch8_tsallis_negative_exponent_footnote.tex}.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -94,13 +87,156 @@ by one measurement, and bounds the trace distance below by the overlap.
     \begin{align}
         \lambda-\lambda^a\mu^{1-a}
             &\le(1-a)\,\lambda(\log\lambda-\log\mu),
-        \label{eq:relative_entropy_relations_scalar}
+        \notag
     \end{align}
     which is \cite[Equation~(8.39)]{Wolf2012Quantum} with $s=1-a$ or
     $s=a-1$. For $\lambda=0$ the left side is $-0^a\mu^{1-a}\le0$ and the
     right side vanishes. Summing gives
     (\ref{eq:relative_entropy_relations_common}); dividing by $1-\alpha>0$ and by
-    $1-\beta<0$ gives the two halves of (\ref{eq:relative_entropy_relations}).
+    $1-\beta<0$ gives the two halves of
+    (\ref{eq:relative_entropy_relations_finite}).
+\end{proof}
+
+\begin{definition}[Extended Tsallis relative entropy]
+    \label{def:extended_tsallis_relative_entropy}
+    \lean{Matrix.extendedTsallisRelativeEntropy,
+        Matrix.extendedTsallisRelativeEntropy_one,
+        Matrix.extendedTsallisRelativeEntropy_of_lt_one,
+        Matrix.extendedTsallisRelativeEntropy_of_one_lt_of_ker_le,
+        Matrix.extendedTsallisRelativeEntropy_of_one_lt_of_not_ker_le}
+    \leanok
+    \uses{def:tsallis_relative_entropy, def:extended_relative_entropy}
+    For $\rho,\sigma\in\MN d$ and $\alpha\in\R$, define the extended-real
+    Tsallis relative entropy $\widehat{S}^{(\alpha)}(\rho|\sigma)\in[-\infty,+\infty]$
+    by
+    \begin{align}
+        \widehat{S}^{(\alpha)}(\rho|\sigma)
+            &=\begin{cases}
+                \widehat{D}(\rho\Vert\sigma), & \alpha=1,\\
+                S^{(\alpha)}(\rho|\sigma),
+                    & \alpha>1 \text{ and } \ker\sigma\subseteq\ker\rho,\\
+                +\infty,
+                    & \alpha>1 \text{ and } \ker\sigma\not\subseteq\ker\rho,\\
+                S^{(\alpha)}(\rho|\sigma), & \alpha<1.
+              \end{cases}
+        \label{eq:extended_tsallis_relative_entropy}
+    \end{align}
+    For $\alpha>1$ this matches the footnote of
+    \cite[Section~8.4]{Wolf2012Quantum}, since $\sigma$ is the inverted
+    operator; for $\alpha<0$ the support-inverse convention without the
+    footnote's assignment of $+\infty$ is retained, as justified in
+    \path{docs/paper-gaps/wolf_ch8_tsallis_negative_exponent_footnote.tex}.
+\end{definition}
+
+\begin{theorem}[Limit of the Tsallis relative entropy at $\alpha=1$]
+    \label{thm:tsallis_relative_entropy_limit}
+    \lean{Matrix.sum_eigenvalues_mul_normSq_ker_pos_of_not_ker_le,
+        Matrix.tendsto_tsallisRelativeEntropy_one,
+        Matrix.tendsto_tsallisRelativeEntropy_nhdsLT_one_atTop,
+        Matrix.tendsto_extendedTsallisRelativeEntropy_nhdsNE_one,
+        Matrix.tendsto_extendedTsallisRelativeEntropy_one}
+    \leanok
+    \uses{def:tsallis_relative_entropy, def:quantum_relative_entropy,
+        def:extended_tsallis_relative_entropy, def:extended_relative_entropy}
+    Let $\rho,\sigma\in\MN d$ be positive semidefinite.
+    \begin{enumerate}
+        \item If $\ker\sigma\subseteq\ker\rho$, then
+              $S^{(\alpha)}(\rho|\sigma)\to D(\rho\Vert\sigma)$ in $\R$ as
+              $\alpha\to 1$ ($\alpha\ne 1$).
+        \item If $\ker\sigma\not\subseteq\ker\rho$, then the spectral mass
+              $c=\sum_i\sum_{j:\,\mu_j=0}\lambda_i P_{ij}$ of $\rho$ on
+              $\ker\sigma$ is strictly positive, and
+              $S^{(\alpha)}(\rho|\sigma)\to+\infty$ as $\alpha\to 1^-$.
+        \item Unconditionally for all positive semidefinite $\rho,\sigma$,
+              \begin{align}
+                  \lim_{\alpha\to 1}\widehat{S}^{(\alpha)}(\rho|\sigma)
+                      &=\widehat{D}(\rho\Vert\sigma)
+                  \notag
+              \end{align}
+              in $[-\infty,+\infty]$, both on $\R\setminus\{1\}$ and
+              continuously at $\alpha=1$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:trace_function_double_sum}
+    By Lemma~\ref{lem:trace_function_double_sum}, for every real $\alpha$,
+    \begin{align}
+        \operatorname{Re}\tr[\rho-\rho^\alpha\sigma^{1-\alpha}]
+            &=\sum_{i,j}(\lambda_i-\lambda_i^\alpha\mu_j^{1-\alpha})P_{ij}.
+        \label{eq:tsallis_limit_double_sum}
+    \end{align}
+    For (1), dividing (\ref{eq:tsallis_limit_double_sum}) by $1-\alpha$ gives a
+    finite sum of terms
+    $\frac{\lambda_i-\lambda_i^\alpha\mu_j^{1-\alpha}}{1-\alpha}P_{ij}$.
+    Terms with $P_{ij}=0$ vanish identically, and terms with $\lambda_i=0$
+    vanish for all $\alpha>0$. For every remaining pair,
+    Lemma~\ref{lem:trace_function_double_sum} gives $\mu_j>0$; differentiating
+    $f(\alpha)=\lambda_i^\alpha\mu_j^{1-\alpha}$ at $\alpha=1$ yields
+    $f'(1)=\lambda_i(\log\lambda_i-\log\mu_j)$, so the difference quotient
+    $(f(1)-f(\alpha))/(1-\alpha)=(f(\alpha)-f(1))/(\alpha-1)$ converges to
+    $\lambda_i(\log\lambda_i-\log\mu_j)$. Summing over $(i,j)$ recovers
+    $D(\rho\Vert\sigma)$.
+
+    For (2), let $g=\mathbf{1}_{\{0\}}$ and conjugate $\rho$ by the eigenvector
+    unitary $U_\sigma$ of $\sigma$ to form $M=U_\sigma^\dagger\rho U_\sigma\ge 0$.
+    Then $c=\operatorname{Re}\tr[\rho\,g(\sigma)]=\sum_{j:\,\mu_j=0}M_{jj}\ge 0$.
+    If $c=0$, then every diagonal entry $M_{jj}$ with $\mu_j=0$ vanishes, so
+    positivity of $M$ forces $Me_j=0$ for each such $j$; expanding any
+    $v\in\ker\sigma$ in the eigenbasis of $\sigma$ gives $M(U_\sigma^\dagger v)=0$
+    and hence $\rho v=0$, contradicting $\ker\sigma\not\subseteq\ker\rho$. Thus
+    $c>0$. For $\alpha\in(0,1)$, terms in (\ref{eq:tsallis_limit_double_sum})
+    with $\mu_j=0$ equal $\lambda_i P_{ij}$ identically, terms with $\lambda_i=0$
+    vanish, and terms with $\lambda_i,\mu_j>0$ tend to $0$ as $\alpha\to 1^-$.
+    Hence $\operatorname{Re}\tr[\rho-\rho^\alpha\sigma^{1-\alpha}]\to c>0$ as
+    $\alpha\to 1^-$, and dividing by $1-\alpha\to 0^+$ sends
+    $S^{(\alpha)}(\rho|\sigma)\to+\infty$.
+
+    For (3), under $\ker\sigma\subseteq\ker\rho$ the punctured limit follows
+    from (1) by continuity of the embedding $\R\hookrightarrow[-\infty,+\infty]$.
+    Under $\ker\sigma\not\subseteq\ker\rho$, part~(2) gives
+    $\widehat{S}^{(\alpha)}(\rho|\sigma)\to+\infty$ as $\alpha\to 1^-$ while
+    $\widehat{S}^{(\alpha)}(\rho|\sigma)=+\infty$ identically on $(1,\infty)$,
+    so the two-sided punctured limit is $+\infty=\widehat{D}(\rho\Vert\sigma)$.
+    Since $\widehat{S}^{(1)}(\rho|\sigma)=\widehat{D}(\rho\Vert\sigma)$,
+    continuity at $\alpha=1$ follows immediately.
+\end{proof}
+
+\begin{theorem}[Relation among relative entropies]
+    \label{thm:relative_entropy_relations}
+    \lean{Matrix.extendedTsallisRelativeEntropy_le_extendedRelativeEntropy,
+        Matrix.extendedRelativeEntropy_le_extendedTsallisRelativeEntropy,
+        Matrix.extendedTsallisRelativeEntropy_le_extendedRelativeEntropy_le}
+    \leanok
+    \uses{def:extended_tsallis_relative_entropy, def:extended_relative_entropy}
+    Let $\rho,\sigma\in\MN d$ be positive semidefinite, and let $\alpha,\beta\in\R$
+    satisfy $\alpha\le 1$ and $\beta\ge 1$. In $[-\infty,+\infty]$,
+    \begin{align}
+        \widehat{S}^{(\alpha)}(\rho|\sigma)
+            &\le \widehat{D}(\rho\Vert\sigma)
+            \le \widehat{S}^{(\beta)}(\rho|\sigma).
+        \label{eq:relative_entropy_relations}
+    \end{align}
+    This is \cite[Equation~(8.38)]{Wolf2012Quantum} for arbitrary positive
+    semidefinite matrices, including infinite relative entropy and the limit
+    endpoints $\alpha=1$ and $\beta=1$ (Theorem~\ref{thm:tsallis_relative_entropy_limit}).
+    For $\alpha<0$ the support-inverse convention without the footnote's
+    infinite assignment is used; see
+    \path{docs/paper-gaps/wolf_ch8_relative_entropy_relations.tex} and
+    \path{docs/paper-gaps/wolf_ch8_tsallis_negative_exponent_footnote.tex}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:relative_entropy_relations_finite}
+    At $\alpha=1$ or $\beta=1$ the corresponding inequality is an equality by
+    (\ref{eq:extended_tsallis_relative_entropy}). For $\alpha<1$ and $\beta>1$,
+    if $\ker\sigma\subseteq\ker\rho$ both inequalities reduce to
+    Theorem~\ref{thm:relative_entropy_relations_finite}. If
+    $\ker\sigma\not\subseteq\ker\rho$, then
+    $\widehat{D}(\rho\Vert\sigma)=+\infty$ and
+    $\widehat{S}^{(\beta)}(\rho|\sigma)=+\infty$, so the left inequality reads
+    $S^{(\alpha)}(\rho|\sigma)\le+\infty$ and the right inequality reads
+    $+\infty\le+\infty$.
 \end{proof}
 
 \begin{definition}[Error of a binary test]
