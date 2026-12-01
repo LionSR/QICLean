@@ -207,7 +207,9 @@ private theorem positiveHermitianLift_ne_zero_of_density
   exact map_ne_zero_of_density htr hx h.symm
 
 /-- Finite interior projective diameter forces every pair of density outputs
-to have the same kernel, even when both outputs are singular. -/
+to have the same kernel, even when both outputs are singular.
+Uses the pairwise support criterion of Wolf, *Quantum Channels & Operations*,
+Proposition 8.4. -/
 theorem kernel_eq_of_positiveMapProjectiveDiameter_ne_top [NeZero D]
     {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace) (hd : positiveMapProjectiveDiameter T hT ≠ ⊤)
@@ -329,7 +331,9 @@ theorem positiveMapProjectiveDiameter_le_of_uniform_output_order [NeZero D]
   exact projectiveEDist_le_of_uniform_output_order hT htr hc hcomp ha hb
 
 /-- For a positive trace-preserving matrix map, its interior projective
-diameter is finite exactly when all density outputs have the same kernel. -/
+diameter is finite exactly when all density outputs have the same kernel.
+The forward implication uses Wolf's Proposition 8.4; the reverse implication
+uses compactness to make the lower order scale uniform. -/
 theorem positiveMapProjectiveDiameter_ne_top_iff_common_kernel [NeZero D]
     {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace) :

@@ -2465,7 +2465,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:extended_projective_distance_finite,thm:extended_projective_distance_geometry,
-        lem:hermitian_lower_ratio_support}
+        lem:salient_cone_ratios,lem:hermitian_psd_projective_order}
     The lower scale in each direction for a pair of density outputs is
     at least $a$. Their distance is therefore
     \begin{align}
@@ -2495,9 +2495,14 @@ Theorem~\ref{thm:trace_norm_abs}.
         lem:compact_psd_common_kernel_uniform_scale,lem:positive_matrix_map_diameter_uniform_scale}
     Finite diameter bounds distances between outputs of arbitrary
     density inputs, not just faithful inputs. The outputs are
-    nonzero by trace preservation. Positive lower scales in both
-    directions force equality of their kernels by the support
-    formula of \cite[Proposition~8.4]{Wolf2012Quantum}.
+    nonzero by trace preservation. The support criterion from
+    \cite[Proposition~8.4]{Wolf2012Quantum} gives
+    \begin{align}
+        \inf(T\rho/T\sigma)>0 &\Longleftrightarrow \ker(T\rho)\subseteq\ker(T\sigma),\\
+        \inf(T\sigma/T\rho)>0 &\Longleftrightarrow \ker(T\sigma)\subseteq\ker(T\rho).
+    \end{align}
+    Both lower scales are positive because the distance is finite,
+    so the two kernels coincide.
 
     Conversely, the density output family is compact. If all of its
     members share a kernel, apply the uniform order scale to obtain

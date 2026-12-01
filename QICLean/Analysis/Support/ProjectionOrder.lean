@@ -154,7 +154,9 @@ private theorem quadRe_mulVec_support {A P : Matrix n n ℂ} (hP : P.IsHermitian
     ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, hPA]
 
 /-- Every pair in a compact nonempty family of nonzero positive semidefinite
-matrices with one common kernel admits the same positive lower scale. -/
+matrices with one common kernel admits the same positive lower scale.
+Minimizing quadratic-form ratios on the fixed support avoids needing
+continuity of the support pseudoinverse. -/
 theorem exists_pos_sub_smul_posSemidef_of_isCompact_of_common_kernel
     {K : Set (Matrix n n ℂ)} (hc : IsCompact K) (hn : K.Nonempty)
     (hp : ∀ A ∈ K, A.PosSemidef) (hnz : ∀ A ∈ K, A ≠ 0)
