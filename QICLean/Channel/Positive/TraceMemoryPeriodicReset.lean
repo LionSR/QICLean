@@ -30,10 +30,12 @@ private def qubitSwapBasis : Fin 2 ≃ Fin 2 := Equiv.swap 0 1
 def qubitDephasedFlip : QubitMap :=
   (equivReindexMap qubitSwapBasis).comp qubitZDephasing
 
+/-- Dephasing followed by a basis swap is completely positive and trace preserving. -/
 theorem qubitDephasedFlip_isKrausCPTP : IsKrausCPTP qubitDephasedFlip :=
   isKrausCPTP_comp qubitZDephasing_isKrausCPTP
     (equivReindexMap_isKrausCPTP qubitSwapBasis)
 
+/-- The dephased flip exchanges the diagonal entries and removes the off-diagonal entries. -/
 theorem qubitDephasedFlip_apply (X : Qubit) :
     qubitDephasedFlip X = !![X 1 1, 0; 0, X 0 0] := by
   ext i j
@@ -114,6 +116,7 @@ dephase and flip. The phase changes after each step. -/
 def qubitResetFlip (phase : Bool) : QubitMap :=
   if phase then qubitDephasedFlip else tracePrepareMap (P 0)
 
+/-- Both steps of the alternating process are completely positive and trace preserving. -/
 theorem qubitResetFlip_isKrausCPTP (phase : Bool) : IsKrausCPTP (qubitResetFlip phase) := by
   cases phase
   · have h := single_mem_densityMatrices (0 : Fin 2)
@@ -125,6 +128,7 @@ a flip it is the first coordinate state. -/
 def qubitResetFlipState (phase : Bool) : Qubit :=
   if phase then P 0 else P 1
 
+/-- Both phase states are coordinate density matrices. -/
 theorem qubitResetFlipState_mem_densityMatrices (phase : Bool) :
     qubitResetFlipState phase ∈ densityMatrices 2 := by
   cases phase
@@ -217,7 +221,7 @@ private theorem qubitResetFlipMean_apply (X : Qubit) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [qubitResetFlipMean, qubitResetFlip, qubitDephasedFlip_apply, single, div_eq_mul_inv,
-      smul_apply, smul_eq_mul, mul_comm]; ring
+      smul_apply, smul_eq_mul, mul_add, add_mul, mul_comm]
 
 /-- The equal-weight mean of the stationary section is maximally mixed. -/
 theorem qubitResetFlipState_mean :
@@ -269,8 +273,7 @@ theorem qubitResetFlipMean_fixed_mem_densityMatrices :
   rw [← hd]
   refine ⟨PosSemidef.diagonal ?_, ?_⟩
   · intro i
-    fin_cases i <;> norm_num [d, Complex.nonneg_iff, Complex.div_re, Complex.div_im,
-      Complex.normSq_apply]
+    fin_cases i <;> dsimp [d] <;> positivity
   · norm_num [trace_diagonal, Fin.sum_univ_two, d]
 
 end Matrix
