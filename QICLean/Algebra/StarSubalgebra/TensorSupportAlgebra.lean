@@ -570,7 +570,7 @@ $b \otimes 1 \in A'$ if and only if $b \in \operatorname{Spp}(A, B_1)'$.
 
 This is the commutant clause of GNVW Lemma `lem:spp`, arXiv:0910.3675v2, lines 1192--1208.
 
-**Local fix (star-closed input for the commutant clause):** Applies to
+**Corrected (false-source, star-closure in the commutant clause):** Applies to
 `tmul_one_mem_centralizer_iff` and `one_tmul_mem_centralizer_iff`. The printed statement of GNVW
 Lemma 7 says only "subalgebra", which is refuted for the commutant clause by
 $\operatorname{span}_{\mathbb C}\{I, E_{12}\} \subset M_2(\mathbb C) \otimes \mathbb C$ (whose
