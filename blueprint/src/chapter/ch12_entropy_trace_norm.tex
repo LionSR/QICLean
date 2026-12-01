@@ -4458,13 +4458,14 @@ Theorem~\ref{thm:trace_norm_abs}.
     By Lemma~\ref{lem:birkhoff_scalar_logistic_bound} applied at
     $\Delta = 2\log((a+t)/a) = \log\bigl((a+t)^2/a^2\bigr)$ with $a>0$ and $t\ge0$,
     the Birkhoff coefficient is
-    \[
+    \begin{align}
         k(\Delta)
         = \tanh(\Delta/4)
         = \frac{\sqrt{(a+t)^2}-\sqrt{a^2}}{\sqrt{(a+t)^2}+\sqrt{a^2}}
         = \frac{(a+t)-a}{(a+t)+a}
         = \frac{t}{2a+t}.
-    \]
+        \notag
+    \end{align}
     If $a=0$ then the same diagonal ratios vanish, which excludes finite
     diameter. This is the maximally mixed case of
     \cite[Appendix~B, Equations~(B2)--(B3)]{ReebKastoryanoWolf2011Hilbert}.
@@ -4488,10 +4489,11 @@ Theorem~\ref{thm:trace_norm_abs}.
         prop:maximally_mixed_depolarization_projective_diameter}
     Specializing Proposition~\ref{prop:antisymmetric_transpose_depolarizing_square_minorant}
     to any density matrix $\rho$ ($\tr(\rho)=1$) gives the affine depolarizing action
-    \[
+    \begin{align}
         T_-^2(\rho)
         = \frac{d-2}{(d-1)^2}\,I + \frac{1}{(d-1)^2}\,\rho,
-    \]
+        \notag
+    \end{align}
     with $a=(d-2)/(d-1)^2$ and $t=(d-1)^{-2}$, while trace preservation follows from
     Proposition~\ref{prop:antisymmetric_transpose_depolarizing_contraction}. For $d\ge3$,
     $a>0$, $a+t=(d-1)^{-1}$, and $2a+t=(2d-3)/(d-1)^2$, so substituting into
