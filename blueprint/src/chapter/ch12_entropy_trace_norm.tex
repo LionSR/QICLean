@@ -2549,8 +2549,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.one_le_exp_diameter_mul_sq_of_output_diagonals}
     \leanok
     \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
-    Let $T$ be a positive trace-preserving matrix map with finite
-    interior projective diameter $\Delta$. Suppose two density outputs
+    Let $T$ be a positive trace-preserving matrix map with nonzero input
+    dimension and finite interior projective diameter $\Delta$. Suppose two density outputs
     $X,Y$ have $Y_{ii}>0$ and $X_{jj}>0$, and satisfy
     $X_{ii}\le cY_{ii}$ and $Y_{jj}\le cX_{jj}$ for some $c\ge0$.
     Then $1\le e^\Delta c^2$.
@@ -4402,6 +4402,52 @@ Theorem~\ref{thm:trace_norm_abs}.
     vanish. Finite diameter would give the contradiction $1\le0$.
     In particular, infinite projective diameter can coexist with
     strict trace-norm contraction when $d\ge3$.
+\end{proof}
+
+\begin{proposition}[Projective diameter for maximally mixed depolarization]
+    \label{prop:maximally_mixed_depolarization_projective_diameter}
+    \lean{Matrix.densityMatrix_le_one,Matrix.affine_density_output_order,
+        Matrix.positiveMapProjectiveDiameter_eq_of_affine_density_outputs,
+        Matrix.positiveMapProjectiveDiameter_eq_top_of_scaled_density_outputs,
+        Matrix.projectiveContractionFactor_eq_of_affine_density_outputs}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
+    Let $T$ be a positive trace-preserving map in dimension $d\ge2$,
+    and suppose $T(\rho)=aI+t\rho$ on every density matrix, with
+    $a>0$ and $t\ge0$. Its diameter is $2\log((a+t)/a)$ and
+    its Birkhoff coefficient is $t/(2a+t)$. If $a=0$ and $t>0$
+    instead, the diameter is infinite.
+\end{proposition}
+\begin{proof}\leanok
+    \uses{lem:positive_matrix_map_diameter_uniform_scale,
+        lem:positive_matrix_map_diameter_diagonal_obstruction}
+    The nonnegative eigenvalues of $\rho$ sum to one, so $\rho\le I$.
+    Consequently $aI\le T(\rho)\le(a+t)I$, giving the upper bound
+    $-\log(c^2)$ for $c=a/(a+t)$. Two distinct coordinate states have
+    opposite diagonal ratios equal to $c$, giving the same lower bound.
+    The scalar formula $\tanh(\Delta/4)$ gives the coefficient.
+    If $a=0$ then the same diagonal ratios vanish, which excludes finite
+    diameter. This is the maximally mixed case of
+    \cite[Appendix~B, Equations~(B2)--(B3)]{ReebKastoryanoWolf2011Hilbert}.
+\end{proof}
+
+\begin{corollary}[Projective diameter after two antisymmetric steps]
+    \label{cor:antisymmetric_transpose_depolarizing_square_diameter}
+    \lean{Matrix.positiveMapProjectiveDiameter_antisymmetricTransposeDepolarizing_sq,
+        Matrix.positiveMapProjectiveDiameter_antisymmetricTransposeDepolarizing_sq_two,
+        Matrix.projectiveContractionFactor_antisymmetricTransposeDepolarizing_sq}
+    \leanok
+    \uses{prop:transpose_depolarizing_endpoint_diameters}
+    For $d\ge3$, the square of the antisymmetric endpoint has diameter
+    $2\log((d-1)/(d-2))$ and Birkhoff coefficient $1/(2d-3)$.
+    At $d=2$ the diameter is infinite.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{prop:antisymmetric_transpose_depolarizing_square_minorant,
+        prop:maximally_mixed_depolarization_projective_diameter}
+    The square has an ordinary depolarizing action on density matrices,
+    with $t=(d-1)^{-2}$ and $a=(d-2)/(d-1)^2$. Substitute into the
+    preceding proposition. For $d=2$ take $a=0$ and $t=1$.
 \end{proof}
 
 \begin{theorem}[State-minorization mass of qubit damping]
