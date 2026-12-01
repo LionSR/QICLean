@@ -33,17 +33,6 @@ private theorem trace_matrixHermitianPart_eq_zero {X : Mat} (h : X.trace = 0) :
   rw [matrixHermitianPart, trace_smul, trace_add, trace_conjTranspose, h]
   simp
 
-omit [DecidableEq ι] in
-private theorem eq_matrixHermitianPart_add_I_smul (X : Mat) :
-    X = matrixHermitianPart X + Complex.I • matrixHermitianPart (-Complex.I • X) := by
-  ext i j
-  have hI : star Complex.I = -Complex.I := Complex.conj_I
-  simp only [matrixHermitianPart, conjTranspose_smul, star_neg, hI, neg_neg,
-    smul_apply, add_apply, smul_eq_mul]
-  ring_nf
-  rw [Complex.I_sq]
-  ring
-
 /-- Uniform trace-norm contraction on traceless Hermitian matrices iterates
 with the same rate, since the maps preserve Hermiticity and trace. -/
 theorem rectangularTraceNorm_pow_apply_le_of_contracts_traceless_hermitian

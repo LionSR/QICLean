@@ -244,6 +244,17 @@ theorem matrixHermitianPart_isHermitian {k : Type*} [Fintype k]
   simp [matrixHermitianPart, Matrix.IsHermitian, Matrix.conjTranspose_add,
     Matrix.conjTranspose_smul, add_comm]
 
+/-- Every square complex matrix decomposes into its Hermitian part and `I` times the Hermitian
+part of `-I • A`. -/
+theorem eq_matrixHermitianPart_add_I_smul {k : Type*} [Fintype k] (A : Matrix k k ℂ) :
+    A = matrixHermitianPart A + Complex.I • matrixHermitianPart (-Complex.I • A) := by
+  ext i j
+  simp only [matrixHermitianPart, conjTranspose_smul, star_neg, Complex.star_def,
+    Complex.conj_I, neg_neg, smul_apply, add_apply, smul_eq_mul]
+  ring_nf
+  rw [Complex.I_sq]
+  ring
+
 /-- Taking the Hermitian part does not increase the rectangular trace norm. -/
 theorem rectangularTraceNorm_matrixHermitianPart_le (A : Matrix n n ℂ) :
     rectangularTraceNorm (matrixHermitianPart A) ≤ rectangularTraceNorm A := by
