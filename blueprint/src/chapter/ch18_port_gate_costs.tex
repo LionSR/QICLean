@@ -195,11 +195,17 @@ $2\lceil\log_d B\rceil T$.
     $\lVert\ket{\chi} - J_b\ket{\Phi_B}\otimes\ket{\eta}\rVert \le \sqrt{2\varepsilon}$ for some
     unit environment vector $\ket{\eta}$. By Theorem~\ref{thm:port_circuit_light_cone}, the cut
     rank of $\ket{\chi}$ across $C$ is at most $r$, where $r=d^{4T}$ on the port ring and
-    $r=d^{2T}$ on the port chain. Because $J_b$ is a sitewise isometry, the cut matrix of
-    $J_b\ket{\Phi_B}\otimes\ket{\eta}$ across $C$ has $B$ nonzero singular values all equal to
-    $B^{-1/2}$ on the code subspace. By the Eckart--Young tail bound for rank-$r$ approximation in
-    Frobenius norm, any matrix of rank at most $r$ satisfies
-    $1 - r/B \le \lVert C_C(\ket{\chi}) - C_C(J_b\ket{\Phi_B}\otimes\ket{\eta})\rVert_F^2 \le 2\varepsilon$,
+    $r=d^{2T}$ on the port chain. Restricting to the sitewise code embedding $J_b$, the cut matrix of
+    $J_b\ket{\Phi_B}\otimes\ket{\eta}$ across $C$ contains the submatrix
+    $M = B^{-1/2} I_B \otimes C_C(\ket{\eta})$, which has unit Frobenius norm
+    $\lVert M\rVert_F^2 = \lVert\ket{\eta}\rVert^2 = 1$. Regardless of entanglement in
+    $\ket{\eta}$ across $C$, Cauchy--Schwarz on each block gives
+    $\lVert M^\dagger e\rVert^2 \le B^{-1}$ for every unit vector $e$ (so every squared
+    singular value of $M$ is at most $1/B$). Letting $P_K$ be the orthogonal projection onto the
+    column space $K$ of the corresponding submatrix of $C_C(\ket{\chi})$ (which has
+    $\dim K \le r$), Parseval's identity yields $\lVert P_K M\rVert_F^2 \le r/B$, while
+    $\lVert M - P_K M\rVert_F^2 \le \lVert C_C(\ket{\chi}) - C_C(J_b\ket{\Phi_B}\otimes\ket{\eta})\rVert_F^2 \le 2\varepsilon$.
+    By Pythagoras, $1 = \lVert M\rVert_F^2 = \lVert P_K M\rVert_F^2 + \lVert M - P_K M\rVert_F^2 \le r/B + 2\varepsilon$,
     whence $(1-2\varepsilon)B \le r$.
 \end{proof}
 
