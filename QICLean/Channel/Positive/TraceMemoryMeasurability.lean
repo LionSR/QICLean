@@ -165,11 +165,9 @@ private theorem exists_posMeasure_le_of_lt {f : Ω → ℝ} {r : ℝ}
     intro ω hω
     obtain ⟨q, hqω, hqr⟩ := exists_rat_btwn (show f ω < r from hω)
     exact Set.mem_iUnion.2 ⟨⟨q, hqr⟩, hqω.le⟩
-  have hpos := h.trans_le (measure_mono hcover)
-  by_contra! hnone
-  have hnull (q : {q : ℚ // (q : ℝ) < r}) : μ (E q) = 0 :=
-    nonpos_iff_eq_zero.1 (hnone _ q.2)
-  exact hpos.ne' (measure_iUnion_null hnull)
+  obtain ⟨q, hq⟩ :=
+    exists_measure_pos_of_not_measure_iUnion_null (h.trans_le (measure_mono hcover)).ne'
+  exact ⟨q.1, q.2, hq⟩
 
 /-- A positive-measure set of strictly contractive maps admits a measurable
 positive-measure event on which the contraction is bounded by one constant
@@ -199,13 +197,10 @@ private theorem exists_succ_posMeasure_le_of_ae_tendsto_zero {f : ℕ → Ω →
     filter_upwards [h] with ω hω
     obtain ⟨n, hn⟩ := eventually_atTop.1 (hω.eventually_lt_const hr)
     exact Set.mem_iUnion.2 ⟨n, (hn (n + 1) (Nat.le_succ n)).le⟩
-  by_contra! hnone
-  have hn : μ (⋃ n, E n) = 0 :=
-    measure_iUnion_null (fun n => nonpos_iff_eq_zero.1 (hnone n))
-  have hc : μ (⋃ n, E n)ᶜ = 0 := mem_ae_iff.1 hae
-  apply (Measure.measure_univ_pos.2 hμ).ne'
-  rw [← Set.union_compl_self (⋃ n, E n)]
-  exact measure_union_null hn hc
+  have hunion_ne : μ (⋃ n, E n) ≠ 0 := fun h0 =>
+    (Measure.measure_univ_pos.2 hμ).ne'
+      (by rw [← Set.union_compl_self (⋃ n, E n)]; exact measure_union_null h0 (mem_ae_iff.1 hae))
+  exact exists_measure_pos_of_not_measure_iUnion_null hunion_ne
 
 /-- If the forward coefficient tends to zero almost surely at a fixed
 start, some fixed nonempty window contracts by at least a factor of two

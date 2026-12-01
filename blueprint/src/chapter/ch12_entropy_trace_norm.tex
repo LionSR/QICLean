@@ -4153,8 +4153,14 @@ Theorem~\ref{thm:trace_norm_abs}.
     in the Frobenius operator topology, so is each fixed finite window.
     The forward and pullback coefficients are measurable real functions.
     For a measure-preserving shift $\theta$ satisfying
-    $T(\theta\omega,t)=T(\omega,t+1)$ for all $\omega,t$, the length-$L$
-    forward and pullback coefficients at time zero have the same distribution.
+    $T(\theta\omega,t)=T(\omega,t+1)$ for all $\omega,t$ and every Borel set
+    $B\subseteq\mathbb R$, the length-$L$ forward and pullback coefficients at
+    time zero have the same distribution:
+    \begin{align}
+        \mu\{\omega:\kappa(U_0(L)(\omega))\in B\}
+        &=\mu\{\omega:\kappa(W(0,L)(\omega))\in B\}.
+        \notag
+    \end{align}
     This supplies the measurability used in
     \cite[Section~4.1]{Pathirana2026AsymptoticReplacement}.
 \end{lemma}
@@ -4187,10 +4193,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     Now let $T(\omega,t)$ be a measurable state-preserving sequence on a
     nonzero finite measure space with an ergodic shift
     $T(\theta\omega,t)=T(\omega,t+1)$. The forward coefficients tend
-    to zero almost surely from every integer start if and only if
+    to zero almost surely from every integer start if and only if, for some
+    $L\ge 1$,
     \begin{align}
-        \mu\{\omega:\kappa(W(0,L))<1\}&>0
-        \quad\text{for some }L\ge 1 .
+        \mu\{\omega:\kappa(W(0,L))<1\}&>0.
         \notag
     \end{align}
     When the shift is invertible, the same condition is equivalent to
@@ -4200,8 +4206,13 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{lem:trace_memory_frobenius_continuity,lem:trace_memory_measurable_windows,
         thm:trace_memory_ergodic_good_block}
-    Write the strict sublevel as the union of closed sublevels over
-    rational $q<1$. One of these measurable sublevels has positive
+    Write the strict sublevel as the countable union of closed sublevels
+    \begin{align}
+        \{\omega:\kappa(W(0,L)(\omega))<1\}
+        &=\bigcup_{q\in\mathbb Q\cap[0,1)}\{\omega:\kappa(W(0,L)(\omega))\le q\}.
+        \notag
+    \end{align}
+    One of these measurable sublevels has positive
     measure, so the ergodic good-block theorem applies with a uniform
     $q$. Conversely, convergence to zero at start zero alone makes
     \begin{align}
