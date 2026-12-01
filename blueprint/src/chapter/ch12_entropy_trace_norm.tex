@@ -4046,7 +4046,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.traceMemoryCoefficient_antisymmetricTransposeDepolarizing_lt_one}
     \leanok
     \uses{def:antisymmetric_transpose_depolarizing,def:trace_memory_coefficient,
-        thm:reduction_map_one_completely_copositive,cor:trace_norm_contractivity_states}
+        thm:reduction_map_one_completely_copositive,cor:trace_norm_contractivity_states,
+        thm:trace_memory_coefficient_characterizations}
     For $d\ge2$, the map $T_-$ is CPTP. For any states $P,Q$ and integer $n\ge0$,
     \[
         \lVert T_-^n(P)-T_-^n(Q)\rVert_{\tr}
@@ -4057,13 +4058,27 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     The reduction map is completely copositive, so composing with
     transpose and scaling by $q>0$ yields a completely positive map.
-    Taking traces gives $q(d-1)\tr(A)=\tr(A)$. On state differences the
-    identity term cancels. Transposition is positive and trace preserving,
-    so trace-norm contractivity applied in both directions of this
-    involution makes it an isometry on state differences. Reversing the
-    order of the two states also preserves the norm. This gives the
-    one-step equality, and each iterate takes states to states, so induction
-    gives the equality for all powers. Two distinct coordinate states exist
+    Taking traces gives $q(d-1)\tr(A)=\tr(A)$. For any states $P,Q$
+    the identity terms cancel, giving
+    \[
+        T_-(P)-T_-(Q)=q(Q^{\mathsf T}-P^{\mathsf T}).
+    \]
+    Since transposition is positive, trace preserving, and involutive,
+    trace-norm contractivity in both directions yields
+    \[
+        \lVert Q^{\mathsf T}-P^{\mathsf T}\rVert_{\tr}
+          \le\lVert Q-P\rVert_{\tr}
+          =\lVert P-Q\rVert_{\tr},
+        \qquad
+        \lVert P-Q\rVert_{\tr}
+          =\lVert P^{\mathsf T\mathsf T}-Q^{\mathsf T\mathsf T}\rVert_{\tr}
+          \le\lVert P^{\mathsf T}-Q^{\mathsf T}\rVert_{\tr}
+          =\lVert Q^{\mathsf T}-P^{\mathsf T}\rVert_{\tr},
+    \]
+    so $\lVert Q^{\mathsf T}-P^{\mathsf T}\rVert_{\tr}=\lVert P-Q\rVert_{\tr}$
+    and therefore $\lVert T_-(P)-T_-(Q)\rVert_{\tr}=q\lVert P-Q\rVert_{\tr}$.
+    Each iterate takes states to states, so induction gives the
+    equality for all powers. Two distinct coordinate states exist
     for $d\ge2$ and attain the coefficient.
 \end{proof}
 
@@ -4074,7 +4089,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.stateMinorizationMass_antisymmetricTransposeDepolarizing}
     \leanok
     \uses{def:antisymmetric_transpose_depolarizing,def:state_minorization_mass,
-        thm:state_minorization_attained,prop:antisymmetric_transpose_depolarizing_contraction}
+        lem:state_minorant_positive_residual,thm:state_minorization_attained,
+        prop:antisymmetric_transpose_depolarizing_contraction}
     For $d\ge2$ the only positive common lower bound for the output states
     of $T_-$ is zero, so $\alpha_{\mathrm{MD}}(T_-)=0$.
 \end{proposition}
@@ -4093,6 +4109,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.stateMinorizationMass_antisymmetricTransposeDepolarizing_sq}
     \leanok
     \uses{prop:antisymmetric_transpose_depolarizing_contraction,
+        lem:state_minorant_positive_residual,thm:state_minorization_attained,
         thm:state_minorization_bounds_trace_memory,def:state_minorization_mass}
     Put $\tau=I/d$ and $B=(1-q^2)\tau$. Then
     \[
