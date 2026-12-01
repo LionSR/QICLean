@@ -3245,6 +3245,214 @@ Theorem~\ref{thm:trace_norm_abs}.
     density input and the prepared matrix would be such a common lower bound.
 \end{proof}
 
+\section{Trace memory and approximation by replacement}
+
+\begin{definition}[Trace-memory coefficient and output diameter]
+    \label{def:trace_memory_coefficient}
+    \lean{Matrix.traceMemoryCoefficient,Matrix.outputStateTraceNorms}
+    \leanok
+    \uses{def:trace_norm,def:density_matrices}
+    For a complex-linear map $T:\MN{a}\to\MN{b}$, let $\kappa(T)$ be
+    the supremum of the trace-norm ratios for distinct input density matrices:
+    \begin{align}
+        \kappa(T)
+        &=\sup_{\substack{\rho,\sigma\in\mc{D}_a\\\rho\ne\sigma}}
+        \frac{\lVert T(\rho)-T(\sigma)\rVert_{\tr}}{\lVert\rho-\sigma\rVert_{\tr}}.
+        \notag
+    \end{align}
+    The trace-norm diameter of the image of the density matrices is the
+    supremum of $\lVert T(\rho)-T(\sigma)\rVert_{\tr}$ over all pairs.
+    An empty supremum in these definitions is taken as zero.
+\end{definition}
+
+\begin{lemma}[State trace-norm bounds]
+    \label{lem:trace_memory_state_norm_bounds}
+    \lean{Matrix.traceNorm_eq_one_of_density,Matrix.traceNorm_sub_le_add,
+        Matrix.traceNorm_sub_le_two_of_density}
+    \leanok
+    \uses{def:trace_norm,def:density_matrices}
+    Each density matrix has trace norm one. The norm of any difference
+    $X-Y$ is at most $\lVert X\rVert_{\tr}+\lVert Y\rVert_{\tr}$, so two
+    density matrices are at most two trace-norm units apart.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:trace_norm_abs,thm:trace_norm_triangle,thm:trace_norm_homogeneous}
+    For a positive semidefinite matrix, its absolute value is itself, so the
+    trace norm is its real trace. Apply the triangle inequality to $X+(-Y)$
+    and use homogeneity at scalar $-1$.
+\end{proof}
+
+\begin{theorem}[Exact trace-memory coefficient]
+    \label{thm:trace_memory_coefficient_characterizations}
+    \lean{Matrix.traceMemoryCoefficient_nonneg,Matrix.traceMemoryCoefficient_le_of_density,
+        Matrix.traceNorm_map_sub_le_traceMemoryCoefficient,
+        Matrix.traceNorm_map_le_traceMemoryCoefficient,Matrix.traceMemoryCoefficient_isLeast,
+        Matrix.traceNorm_map_sub_le_two_mul_traceMemoryCoefficient,Matrix.sSup_outputStateTraceNorms}
+    \leanok
+    \uses{def:trace_memory_coefficient}
+    The number $\kappa(T)$ is the least nonnegative constant bounding
+    all input-state ratios. It is also the least nonnegative $q$ such that
+    \begin{align}
+        \lVert T(H)\rVert_{\tr} &\le q\lVert H\rVert_{\tr}
+        &&\text{for all Hermitian $H$ with $\tr[H]=0$.}
+        \notag
+    \end{align}
+    The trace-norm diameter of the output density-matrix image is $2\kappa(T)$.
+    These are the characterizations in
+    \cite[Proposition~2.2]{Pathirana2026AsymptoticReplacement}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:trace_norm_contraction_coefficient,lem:trace_norm_jordan,
+        lem:trace_memory_state_norm_bounds,thm:trace_norm_homogeneous}
+    Any nonzero Hermitian $H$ of trace zero decomposes as
+    $H=t(P-Q)$ with $P,Q$ orthogonally supported states and
+    $\lVert H\rVert_{\tr}=2t$, by normalizing its positive and negative parts.
+    Each state has unit trace norm, so $\lVert P-Q\rVert_{\tr}\le 2$. The
+    state-pair ratio for $P,Q$ then gives
+    $\lVert T(H)\rVert_{\tr}\le t\kappa(T)\lVert P-Q\rVert_{\tr}
+    \le\kappa(T)\lVert H\rVert_{\tr}$.
+    Every difference of input states is Hermitian and traceless, giving the
+    converse bound on the best constant. The same distance bound $2$ gives
+    the upper diameter bound. For the lower diameter bound, the orthogonal
+    pure-state quotient formula expresses $2\kappa(T)$ as the supremum over
+    a subset of the output differences.
+\end{proof}
+
+\begin{theorem}[Trace-memory bounds for products]
+    \label{thm:trace_memory_coefficient_products}
+    \lean{Matrix.traceMemoryCoefficient_le_one,Matrix.traceMemoryCoefficient_comp_le,
+        Matrix.traceMemoryCoefficient_pow_le,Matrix.traceMemoryCoefficient_list_prod_le}
+    \leanok
+    \uses{def:trace_memory_coefficient}
+    A positive trace-preserving map has $\kappa(T)\le 1$. For compatible maps
+    $T,S$, if $S$ sends states to states, then
+    $\kappa(T\circ S)\le\kappa(T)\kappa(S)$. In particular, if every factor
+    $T_j$ of a finite product sends states to states, then
+    \begin{align}
+        \kappa(T_m\circ\cdots\circ T_1)&\le \prod_{j=1}^m\kappa(T_j).
+        \notag
+    \end{align}
+    For powers of a single state-preserving map the bound is
+    $\kappa(T^n)\le\kappa(T)^n$.
+    See \cite[Proposition~2.4]{Pathirana2026AsymptoticReplacement}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{cor:trace_norm_contractivity_states,thm:trace_memory_coefficient_characterizations}
+    Positive trace-preserving maps are trace-norm contractions on state
+    differences. For a composition, apply $\kappa(T)$ to the pair
+    $S(\rho),S(\sigma)$, then apply $\kappa(S)$ to $\rho,\sigma$.
+    The product bounds follow by induction, including the identity as the
+    empty product with coefficient at most one.
+\end{proof}
+
+\begin{definition}[Induced trace norm and optimal replacement error]
+    \label{def:trace_memory_induced_norm}
+    \lean{Matrix.inducedTraceNormRatios,Matrix.inducedTraceNorm,Matrix.bestReplacementError}
+    \leanok
+    \uses{def:trace_norm,def:trace_prepare_map,def:density_matrices}
+    The induced trace norm of a complex-linear map $L$ is
+    \begin{align}
+        \lVert L\rVert_{1\to1}
+        &= \sup_{X\ne0}\frac{\lVert L(X)\rVert_{\tr}}{\lVert X\rVert_{\tr}}.
+        \notag
+    \end{align}
+    The supremum is zero on a zero-dimensional input space. The optimal
+    replacement error is the infimum of $\lVert T-R_\zeta\rVert_{1\to1}$
+    over output density matrices $\zeta$, where
+    $R_\zeta(X)=\tr[X]\zeta$.
+\end{definition}
+
+\begin{lemma}[Least bound for the induced trace norm]
+    \label{lem:trace_memory_induced_norm_bound}
+    \lean{Matrix.inducedTraceNorm_nonneg,Matrix.traceNorm_map_le_inducedTraceNorm,
+        Matrix.inducedTraceNorm_le}
+    \leanok
+    \uses{def:trace_memory_induced_norm}
+    The nonnegative number $\lVert L\rVert_{1\to1}$ is the least uniform
+    constant $q\ge0$ with $\lVert L(X)\rVert_{\tr}\le q\lVert X\rVert_{\tr}$
+    for all $X$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:trace_norm_triangle,thm:trace_norm_homogeneous,
+        thm:trace_norm_frobenius_comparison}
+    Expand $X$ in the matrix-unit basis. Each entry is bounded by the
+    Frobenius norm and hence by $\lVert X\rVert_{\tr}$. Triangle inequality
+    and homogeneity bound every nonzero quotient by the sum of the trace
+    norms of the images of the matrix units. The supremum is therefore
+    finite and is the least bound. If the domain consists only of zero,
+    the least nonnegative bound is zero.
+\end{proof}
+
+\begin{theorem}[Quantitative comparison with replacement]
+    \label{thm:trace_memory_replacement_comparison}
+    \lean{Matrix.traceMemoryCoefficient_le_inducedTraceNorm_sub_tracePrepare,
+        Matrix.traceNorm_sub_tracePrepare_le_two_mul_traceMemoryCoefficient,
+        Matrix.inducedTraceNorm_sub_tracePrepare_le_four_mul_traceMemoryCoefficient,
+        Matrix.bestReplacementError_bounds,Matrix.traceMemoryCoefficient_eq_zero_iff_eq_tracePrepare}
+    \leanok
+    \uses{def:trace_memory_induced_norm,def:trace_memory_coefficient}
+    Fix a reference state $\tau$. For any output matrix $\zeta$,
+    \begin{align}
+        \kappa(T)&\le\lVert T-R_\zeta\rVert_{1\to1},&
+        \lVert T-R_{T(\tau)}\rVert_{1\to1}&\le4\kappa(T).
+        \notag
+    \end{align}
+    On Hermitian inputs the upper constant is $2$ instead of $4$.
+    If $T$ preserves states, the infimum over output states lies between
+    $\kappa(T)$ and the error for $R_{T(\tau)}$. In particular
+    $\kappa(T)=0$ exactly when $T=R_{T(\tau)}$.
+    See \cite[Proposition~3.2 and Remark~3.3]{Pathirana2026AsymptoticReplacement}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:trace_memory_coefficient_characterizations,lem:trace_memory_induced_norm_bound,
+        lem:trace_memory_state_norm_bounds,thm:trace_norm_homogeneous,thm:trace_norm_variational}
+    On a traceless Hermitian matrix $H$, one has $(T-R_\zeta)(H)=T(H)$.
+    This proves the lower bound. If $X$ is Hermitian, then
+    $Y=X-\tr[X]\tau$ is Hermitian and traceless, and
+    $(T-R_{T(\tau)})(X)=T(Y)$. The trace duality bound
+    $\lvert\tr[X]\rvert\le\lVert X\rVert_{\tr}$ and $\lVert\tau\rVert_{\tr}=1$
+    give $\lVert Y\rVert_{\tr}\le 2\lVert X\rVert_{\tr}$. For general $X$, write
+    $X=H+iK$ with Hermitian $H=(X+X^\dagger)/2$ and
+    $K=(X-X^\dagger)/(2i)$. Applying the Hermitian bound separately to $H$ and
+    $K$ costs at most another factor of two, since each has norm at most
+    $\lVert X\rVert_{\tr}$. The infimum bounds follow by testing $T(\tau)$
+    and applying the lower bound for each $\zeta$.
+\end{proof}
+
+\begin{theorem}[Reference independence and vanishing memory]
+    \label{thm:trace_memory_reference_independence}
+    \lean{Matrix.inducedTraceNorm_sub_tracePrepare_eq,
+        Matrix.inducedTraceNorm_sub_evolved_tracePrepare_le,
+        Matrix.tendsto_traceMemoryCoefficient_zero_iff_replacement,
+        Matrix.tendsto_traceMemoryCoefficient_zero_iff_exists_replacement}
+    \leanok
+    \uses{def:trace_memory_induced_norm,def:trace_memory_coefficient}
+    If the input space admits a density matrix, then
+    $\lVert R_\zeta-R_\xi\rVert_{1\to1}=\lVert\zeta-\xi\rVert_{\tr}$.
+    For centers $T(\tau)$ and $T(\sigma)$ coming from two input states, this
+    distance is bounded by $2\kappa(T)$. Along any filter on a family $T_i$,
+    $\kappa(T_i)\longrightarrow0$ if and only if
+    $\lVert T_i-R_{T_i(\tau)}\rVert_{1\to1}\longrightarrow0$ for a fixed
+    reference state $\tau$.
+    If each $T_i$ preserves states, these conditions are also equivalent
+    to the existence of some family of output states $\zeta_i$ with
+    $\lVert T_i-R_{\zeta_i}\rVert_{1\to1}\longrightarrow0$.
+    This gives the moving-reference criterion of
+    \cite[Theorem~1]{Pathirana2026AsymptoticReplacement}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:trace_norm_variational,thm:trace_norm_homogeneous,
+        thm:trace_memory_coefficient_characterizations,thm:trace_memory_replacement_comparison}
+    Use $\lvert\tr[X]\rvert\le\lVert X\rVert_{\tr}$ in
+    $(R_\zeta-R_\xi)(X)=\tr[X](\zeta-\xi)$ to obtain the upper bound.
+    Evaluating at any input density matrix attains it. The diameter identity
+    bounds the distance for evolved centers. The limit equivalence follows
+    from the comparison with constants $1$ and $4$. For state-preserving
+    $T_i$ the evolved centers are states, and the lower bound against an
+    arbitrary replacement gives the converse for any other family.
+\end{proof}
+
+
 \section{Segments in Hilbert's projective metric}
 
 \begin{lemma}[Nonnegativity of the finite distance]

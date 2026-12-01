@@ -26,4 +26,6 @@ import QICLean.Channel.Positive.PureStateTraceNorm
 import QICLean.Channel.Positive.QuantumChernoff
 import QICLean.Channel.Positive.QuantumChernoffConverse
 import QICLean.Channel.Positive.ReductionCriterion
+import QICLean.Channel.Positive.TraceMemoryCoefficient
+import QICLean.Channel.Positive.TraceMemoryReplacement
 import QICLean.Channel.Positive.TraceNormContractionCoefficient
