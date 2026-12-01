@@ -7,6 +7,7 @@ import QICLean.Circuit.Compile.Encoding
 import QICLean.Circuit.Core.Coarsen
 import QICLean.Circuit.Core.Substitute
 import QICLean.Circuit.Geometry.Hom
+import QICLean.Circuit.Geometry.Ring
 
 /-!
 # Blocking protocols
@@ -657,6 +658,50 @@ theorem IsBoundedProtocol.block {B k T : ℕ} (hB1 : 1 ≤ B)
     simp
   rw [← LinearMap.comp_id (c'.map KrausGate.ev), ← hid, ← LinearMap.comp_assoc, hm,
     LinearMap.comp_assoc]
+
+private theorem card_blockPreimage_divNat {M k : ℕ} [NeZero M] [NeZero k] (s' : Fin M) :
+    (blockPreimage (Fin.divNat (m := M) (n := k)) {s'}).card = k := by
+  have hk : 0 < k := NeZero.pos k
+  let g : Fin k → Fin (M * k) := fun j ↦
+    ⟨s'.val * k + j.val, by
+      calc s'.val * k + j.val < s'.val * k + k := Nat.add_lt_add_left j.isLt _
+        _ = (s'.val + 1) * k := by ring
+        _ ≤ M * k := Nat.mul_le_mul_right k s'.isLt⟩
+  have hg : Function.Injective g := fun j₁ j₂ h ↦ Fin.ext (by
+    have hv := congrArg Fin.val h; dsimp only [g] at hv; omega)
+  have heq : blockPreimage (Fin.divNat (m := M) (n := k)) {s'} = Finset.univ.image g := by
+    ext p
+    simp only [mem_blockPreimage_singleton, Finset.mem_image, Finset.mem_univ, true_and]
+    constructor
+    · intro hp
+      refine ⟨⟨p.val % k, Nat.mod_lt _ hk⟩, Fin.ext ?_⟩
+      have hdiv : p.val / k = s'.val := by simpa [Fin.ext_iff, Fin.coe_divNat] using hp
+      change s'.val * k + p.val % k = p.val
+      rw [← hdiv, mul_comm, Nat.div_add_mod]
+    · rintro ⟨j, rfl⟩
+      apply Fin.ext
+      rw [Fin.coe_divNat]
+      change (s'.val * k + j.val) / k = s'.val
+      rw [mul_comm s'.val k, Nat.mul_add_div hk, Nat.div_eq_of_lt j.isLt, add_zero]
+  rw [heq, Finset.card_image_of_injective _ hg, Finset.card_univ, Fintype.card_fin]
+
+/-- **Blocking a bounded protocol on the ring.** Grouping `M * k` sites into `M` blocks of `k`
+consecutive sites (`Geometry.ringBlocking M k`) turns a `B`-bounded depth-`T` protocol on the
+ring into a `(B ^ k)`-bounded protocol of depth `2 * T` (`M` even) or `3 * T` (`M` odd) on the
+ring of blocks. -/
+theorem IsBoundedProtocol.block_ring {M k B T : ℕ} [NeZero M] [NeZero k]
+    {X Z : Fin (M * k) → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (h : IsBoundedProtocol (Geometry.ring (M * k)) B T Φ) :
+    IsBoundedProtocol (Geometry.ring M) (B ^ k) ((if M % 2 = 0 then 2 else 3) * T)
+      ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat Z).symm).toLinearMap ∘ₗ Φ ∘ₗ
+        (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X)).toLinearMap) := by
+  have hB1 : 1 ≤ B := by
+    have hs₀ : Fin (M * k) := ⟨0, Nat.mul_pos (NeZero.pos M) (NeZero.pos k)⟩
+    have ⟨hpos, hle⟩ := (h.dimension_bounds).1 hs₀
+    omega
+  exact h.block hB1 (fun s' ↦ (card_blockPreimage_divNat s').le) (Geometry.ringBlocking M k)
 
 end Block
 
