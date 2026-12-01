@@ -3794,7 +3794,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{lem:trace_memory_disjoint_block_rates}
     Take a state-preserving schedule, a starting time $s$, and a block
-    length $L>0$. If $b_j$ bounds the coefficient of the length-$L$
+    length $L$. If $b_j$ bounds the coefficient of the length-$L$
     block starting at $s+jL$, then with $k=\lfloor n/L\rfloor$,
     \[
         \kappa(W(s,n))\le\prod_{j=0}^{k-1}b_j .
@@ -3809,6 +3809,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proposition}[Expectation and tail for independent block bounds]
     \label{prop:trace_memory_independent_block_product}
     \lean{Matrix.integral_range_prod_traceMemoryBounds,
+        Matrix.integral_range_prod_traceMemoryBounds_le_pow,
         Matrix.measure_range_prod_traceMemoryBounds_ge}
     \leanok
     Let $B_j$ be independent measurable random variables with values in
@@ -3896,6 +3897,90 @@ Theorem~\ref{thm:trace_norm_abs}.
     and squeezing yields $\lim_{n\to\infty}\kappa(W(s,n))=0$ almost surely.
     Integer starting times form a countable set, so their full-measure events
     can be intersected.
+\end{proof}
+
+\subsection{Adapted block rates}
+
+\begin{proposition}[Rates from a product-moment bound]
+    \label{prop:trace_memory_block_product_moment}
+    \lean{Matrix.integrable_range_prod_traceMemoryBounds,
+        Matrix.measure_range_prod_traceMemoryBounds_ge_of_integral_le,
+        Matrix.ae_eventually_range_prod_traceMemoryBounds_lt_of_integral_le,
+        Matrix.measure_traceMemoryCoefficient_channelTimeWindow_ge_of_product_moment,
+        Matrix.integral_traceMemoryCoefficient_channelTimeWindow_le_pow_div_of_product_moment,
+        Matrix.ae_eventually_traceMemoryCoefficient_channelTimeWindow_lt_pow_div_of_product_moment}
+    \leanok
+    \uses{lem:trace_memory_aligned_blocks,lem:trace_memory_deterministic_window_bounds}
+    The scalar block bounds $B_j$ may be dependent. Suppose they are
+    measurable and $[0,1]$-valued, and for $Y_k=\prod_{j<k}B_j$ suppose
+    $\mathbb E Y_k\le r^k$. For $\eta>0$ the product tail at $\eta^k$
+    has probability at most $(r/\eta)^k$. The same bound holds for
+    the outer-measure tail of $\kappa(W(s,n))$ with $k=\lfloor n/L\rfloor$.
+    If $\kappa(W(s,n))$ is measurable, its mean is at most $r^k$.
+    If $L>0$ and $0\le r<\eta$, the window coefficient is eventually
+    below $\eta^{\lfloor n/L\rfloor}$ almost surely.
+\end{proposition}
+\begin{proof}\leanok
+    The product is bounded and measurable, so Markov's inequality
+    gives the stated tail. The pathwise aligned-block inequality
+    transfers this bound to windows and gives the expectation
+    bound by integration when the window coefficient is measurable.
+    If $\eta>r$, the geometric series of tail bounds is finite.
+    First Borel--Cantelli gives $Y_k<\eta^k$ eventually almost surely.
+    For $L>0$, the block count tends to infinity with the window length.
+\end{proof}
+
+\begin{theorem}[Conditional block means give geometric memory loss]
+    \label{thm:trace_memory_adapted_block_rates}
+    \lean{Matrix.integral_range_prod_traceMemoryBounds_succ_le_of_condExp,
+        Matrix.integral_range_prod_traceMemoryBounds_le_pow_of_condExp,
+        Matrix.integral_traceMemoryCoefficient_channelTimeWindow_le_pow_div_of_condExp,
+        Matrix.measure_traceMemoryCoefficient_channelTimeWindow_ge_of_condExp,
+        Matrix.ae_eventually_traceMemoryCoefficient_channelTimeWindow_lt_pow_div_of_condExp}
+    \leanok
+    \uses{prop:trace_memory_block_product_moment}
+    Let $(\mathcal F_j)$ be a filtration, and suppose $B_j$ takes
+    values in $[0,1]$, is $\mathcal F_{j+1}$-measurable, and obeys
+    $\mathbb E[B_j\mid\mathcal F_j]\le r$ almost surely, where $r\ge0$.
+    Then $Y_k=\prod_{j<k}B_j$ satisfies
+    $\mathbb E Y_{k+1}\le r\mathbb E Y_k$ and $\mathbb E Y_k\le r^k$.
+    This supplies the expectation, tail, and eventual almost-sure bounds
+    for the window coefficient in
+    Proposition~\ref{prop:trace_memory_block_product_moment}.
+\end{theorem}
+\begin{proof}\leanok
+    The past product $Y_k$ is $\mathcal F_k$-measurable, so the
+    pull-out and tower properties give
+    \[
+        \mathbb E Y_{k+1}
+          =\mathbb E\bigl(Y_k\,\mathbb E[B_k\mid\mathcal F_k]\bigr)
+          \le r\mathbb E Y_k.
+    \]
+    Induct from $\mathbb E Y_0=1$, then apply the product-moment bounds.
+\end{proof}
+
+\begin{corollary}[Conditional chances for good blocks]
+    \label{cor:trace_memory_conditional_good_blocks}
+    \lean{Matrix.ae_eventually_traceMemoryCoefficient_channelTimeWindow_lt_of_conditional_good_blocks}
+    \leanok
+    \uses{thm:trace_memory_adapted_block_rates,lem:trace_memory_deterministic_window_bounds}
+    Suppose $L>0$, the event $E_j$ is $\mathcal F_{j+1}$-measurable,
+    and the coefficient of block $j$ is at most $q\in[0,1]$
+    on $E_j$. If the conditional probability of $E_j$ given
+    $\mathcal F_j$ is at least $p$ almost surely, then every fixed
+    $\eta>1-(1-q)p$ gives the eventual bound
+    $\kappa(W(s,n))<\eta^{\lfloor n/L\rfloor}$ almost surely.
+    When $0<p\le1$ and $q<1$, one can choose $\eta<1$.
+\end{corollary}
+\begin{proof}\leanok
+    Use $B_j=1-(1-q)\mathbf{1}_{E_j}$, equal to $q$ on $E_j$
+    and one elsewhere. Conditional expectation gives
+    \[
+        \mathbb E[B_j\mid\mathcal F_j]
+          =1-(1-q)\mathbb E[\mathbf{1}_{E_j}\mid\mathcal F_j]
+          \le 1-(1-q)p .
+    \]
+    The conditional block-mean theorem applies.
 \end{proof}
 
 \section{State-level Markov--Dobrushin minorization}
