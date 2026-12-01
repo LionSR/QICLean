@@ -4390,6 +4390,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{lem:positive_matrix_map_diameter_uniform_scale,
         lem:positive_matrix_map_diameter_diagonal_obstruction,
+        lem:density_matrix_le_one,
         prop:antisymmetric_transpose_depolarizing_contraction}
     Since $0\le\rho^{\mathsf T}\le I$ for every density matrix $\rho$,
     the formula for $T_+$ gives the asserted order interval. Thus every
@@ -4404,9 +4405,22 @@ Theorem~\ref{thm:trace_norm_abs}.
     strict trace-norm contraction when $d\ge3$.
 \end{proof}
 
+\begin{lemma}[Density matrices are dominated by the identity]
+    \label{lem:density_matrix_le_one}
+    \lean{Matrix.densityMatrix_le_one}
+    \leanok
+    \uses{def:density_matrices}
+    Every density matrix $\rho$ satisfies $\rho \le I$ in the Loewner order.
+\end{lemma}
+\begin{proof}\leanok
+    Since $\rho$ is positive semidefinite with $\tr(\rho)=1$, every eigenvalue of
+    $\rho$ is nonnegative and sums to $1$, hence is at most $1$; therefore
+    $I - \rho$ is positive semidefinite.
+\end{proof}
+
 \begin{proposition}[Projective diameter for maximally mixed depolarization]
     \label{prop:maximally_mixed_depolarization_projective_diameter}
-    \lean{Matrix.densityMatrix_le_one,Matrix.affine_density_output_order,
+    \lean{Matrix.affine_density_output_order,
         Matrix.positiveMapProjectiveDiameter_eq_of_affine_density_outputs,
         Matrix.positiveMapProjectiveDiameter_eq_top_of_scaled_density_outputs,
         Matrix.projectiveContractionFactor_eq_of_affine_density_outputs}
@@ -4419,16 +4433,20 @@ Theorem~\ref{thm:trace_norm_abs}.
     instead, the diameter is infinite.
 \end{proposition}
 \begin{proof}\leanok
-    \uses{lem:positive_matrix_map_diameter_uniform_scale,
-        lem:positive_matrix_map_diameter_diagonal_obstruction}
-    The nonnegative eigenvalues of $\rho$ sum to one, so $\rho\le I$.
+    \uses{lem:density_matrix_le_one,
+        lem:positive_matrix_map_diameter_uniform_scale,
+        lem:positive_matrix_map_diameter_diagonal_obstruction,
+        lem:birkhoff_scalar_logistic_bound}
+    By Lemma~\ref{lem:density_matrix_le_one}, $0\le\rho\le I$ for every density matrix $\rho$.
     Consequently $aI\le T(\rho)\le(a+t)I$, giving the upper bound
     $-\log(c^2)$ for $c=a/(a+t)$. Two distinct coordinate states have
     opposite diagonal ratios equal to $c$, giving the same lower bound.
-    Evaluating $\tanh(\Delta/4)$ at $\Delta = 2\log((a+t)/a) = \log\bigl((a+t)^2/a^2\bigr)$
-    with $a>0$ and $t\ge0$ gives the Birkhoff coefficient
+    By Lemma~\ref{lem:birkhoff_scalar_logistic_bound} applied at
+    $\Delta = 2\log((a+t)/a) = \log\bigl((a+t)^2/a^2\bigr)$ with $a>0$ and $t\ge0$,
+    the Birkhoff coefficient is
     \[
-        \tanh(\Delta/4)
+        k(\Delta)
+        = \tanh(\Delta/4)
         = \frac{\sqrt{(a+t)^2}-\sqrt{a^2}}{\sqrt{(a+t)^2}+\sqrt{a^2}}
         = \frac{(a+t)-a}{(a+t)+a}
         = \frac{t}{2a+t}.
@@ -4464,7 +4482,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     $a>0$, $a+t=(d-1)^{-1}$, and $2a+t=(2d-3)/(d-1)^2$, so substituting into
     Proposition~\ref{prop:maximally_mixed_depolarization_projective_diameter} yields
     $\Delta(T_-^2)=2\log((a+t)/a)=2\log((d-1)/(d-2))$ and
-    $\tau_B(T_-^2)=t/(2a+t)=1/(2d-3)$. For $d=2$ we have $a=0$ and $t=1$, so
+    $k(\Delta(T_-^2))=t/(2a+t)=1/(2d-3)$. For $d=2$ we have $a=0$ and $t=1$, so
     $T_-^2(\rho)=\rho$ and the diameter is infinite.
 \end{proof}
 
