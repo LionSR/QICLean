@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
 import QICLean.Channel.Positive.DepolarizingProjective
+import QICLean.Channel.Positive.ProjectiveTraceContraction
 import QICLean.Channel.Positive.TransposeDepolarizing
 
 /-!
