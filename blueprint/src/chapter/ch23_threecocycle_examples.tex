@@ -497,10 +497,10 @@ generator is the phase of an interchange of domain walls.
     \end{align}
     at $g=a,b,c$. For normalized cocycles these products reduce to the
     diagonal values. This is the classification and detector assertion
-    of \cite[Section~6]{GarreRubio2023MPOSym} with $\C^\times$ coefficients;
-    the source states it for $U(1)$, and the degree-three comparison of the
-    two coefficient groups is not formalized
-    here~\cite{gap:glm23_klein_h3_circle_coefficients}.
+    of~\cite[Section~6]{GarreRubio2023MPOSym} with $\C^\times$ coefficients;
+    Theorem~\ref{thm:asymex_klein_circle_classification} transports it to the
+    source's $U(1)$ coefficients via
+    Theorem~\ref{thm:asymex_circle_complex_units_h3}~\cite{gap:glm23_klein_h3_circle_coefficients}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:asymex_three_cocycle_normalization, thm:asymex_klein_trivial_diagonal, thm:asymex_klein_distinct_classes, thm:mpug_cyclic_invariant_gauge, thm:mpug_h3_group_cohomology}
@@ -515,4 +515,112 @@ generator is the phase of an interchange of domain walls.
     Lemma~\ref{thm:asymex_klein_distinct_classes} proves uniqueness.
     Finally $\omega_{pqr}\omega_{p'q'r'}=\omega_{p+p',q+q',r+r'}$, so
     this bijection of cohomology classes is a group isomorphism.
+\end{proof}
+
+\begin{theorem}[Circle and nonzero-complex coefficients in degree three]
+    \label{thm:asymex_circle_complex_units_h3}
+    \lean{ScalarCohomology.circleInclusionRepHom,
+        ScalarCohomology.exists_real_coboundary₃_of_cocycle₃,
+        ScalarCohomology.circleInclusion_mapH3_injective,
+        ScalarCohomology.circleInclusion_mapH3_surjective,
+        ScalarCohomology.circleInclusion_mapH3_bijective,
+        ScalarCohomology.circleToComplexUnitsH3Equiv,
+        ScalarCohomology.circleToComplexUnitsH3Equiv_H3π,
+        ScalarCohomology.H3π_circle_eq_iff_isMulCoboundary₃_div,
+        ScalarCohomology.H3π_circle_eq_iff_toUnits}
+    \leanok
+    \uses{thm:mpug_h3_group_cohomology, def:mpug_three_cocycle}
+    Let $G$ be a group with trivial actions on $U(1)$ and $\C^\times$.
+    The inclusion $i:U(1)\hookrightarrow\C^\times$ induces an injective
+    homomorphism
+    $i_*:H^3(G,U(1)_{\mathrm{triv}})\to H^3(G,\C^\times_{\mathrm{triv}})$; in
+    particular, two $U(1)$-valued three-cocycles represent the same class in
+    $H^3(G,U(1)_{\mathrm{triv}})$ (equivalently, their ratio is a
+    $U(1)$-valued three-coboundary) if and only if their inclusions represent
+    the same class in $H^3(G,\C^\times_{\mathrm{triv}})$. When $G$ is finite,
+    every additive real three-cocycle $a:G^3\to\R$ is a coboundary, and $i_*$
+    is an isomorphism
+    \begin{align}
+        \label{eq:asymex_circle_complex_units_h3}
+        H^3(G,U(1)_{\mathrm{triv}}) & \cong H^3(G,\C^\times_{\mathrm{triv}}).
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpug_h3_group_cohomology}
+    The unit-modulus phase $q(z)=z/|z|$ is a homomorphism
+    $\C^\times\to U(1)$ satisfying $q\circ i=\operatorname{id}_{U(1)}$.
+    Functoriality on $H^3$ gives $q_*\circ i_*=\operatorname{id}$, so $i_*$
+    is injective for every group $G$.
+
+    When $G$ is finite and $a:G^3\to\R$ satisfies the additive three-cocycle
+    equation
+    $a(gh,k,l)+a(g,h,kl)=a(h,k,l)+a(g,hk,l)+a(g,h,k)$, summing over $l\in G$
+    and reindexing $kl\mapsto l$ shows that
+    $b(g,h)=-|G|^{-1}\sum_{l\in G}a(g,h,l)$ satisfies
+    \begin{align}
+        b(h,k)-b(gh,k)+b(g,hk)-b(g,h) & =a(g,h,k).
+        \notag
+    \end{align}
+    For any $\C^\times$-valued three-cocycle $\omega$, applying this to
+    $a=\log|\omega|$ and setting $\beta=\exp(b)$ yields
+    $d\beta=|\omega|=\omega/(i\circ q\circ\omega)$, so
+    $[\omega]=i_*[q\circ\omega]$ in $H^3(G,\C^\times_{\mathrm{triv}})$.
+    Hence $i_*$ is surjective and~(\ref{eq:asymex_circle_complex_units_h3})
+    holds.
+\end{proof}
+
+\begin{theorem}[Circle-valued classification of Klein three-cocycles]
+    \label{thm:asymex_klein_circle_classification}
+    \lean{ScalarCohomology.IsCircleNormalized₃,
+        ScalarCohomology.circleCyclicInvariant,
+        ScalarCohomology.circleCyclicInvariant_two,
+        ScalarCohomology.kleinCircleCocycleFamily,
+        ScalarCohomology.kleinCircleCocycleFamily_toUnits,
+        ScalarCohomology.kleinCircleCocycleFamily_isMulCocycle₃,
+        ScalarCohomology.kleinCircleCocycleFamily_isCircleNormalized₃,
+        ScalarCohomology.existsUnique_H3_circle_eq_kleinCircleCocycleFamily,
+        ScalarCohomology.H3_circle_eq_iff_klein_three_cyclicInvariants,
+        ScalarCohomology.H3_circle_eq_iff_klein_diagonal_eq,
+        ScalarCohomology.kleinCircleAnomalyClass,
+        ScalarCohomology.kleinCircleAnomalyClass_bijective,
+        ScalarCohomology.kleinCircleH3Equiv}
+    \leanok
+    \uses{def:asymex_klein_cocycle_family, thm:mpug_h3_group_cohomology, def:mpug_three_cocycle, def:mpug_cyclic_invariant}
+    Each representative $\omega_{pqr}$ of
+    Definition~\ref{def:asymex_klein_cocycle_family} takes values in
+    $\{\pm 1\}\subset U(1)$ and defines a normalized $U(1)$-valued
+    three-cocycle on $\Z_2\times\Z_2$. Every $U(1)$-valued three-cocycle on
+    $\Z_2\times\Z_2$ represents the same class in
+    $H^3(\Z_2\times\Z_2,U(1)_{\mathrm{triv}})$ as a unique $\omega_{pqr}$,
+    and the correspondence $[\omega_{pqr}]\mapsto(p,q,r)$ is an isomorphism
+    \begin{align}
+        \label{eq:asymex_klein_circle_h3}
+        H^3(\Z_2\times\Z_2,U(1)_{\mathrm{triv}}) & \cong\Z_2^3.
+    \end{align}
+    Two arbitrary $U(1)$-valued three-cocycles $\omega,\nu$ satisfy
+    $[\omega]=[\nu]$ in $H^3(\Z_2\times\Z_2,U(1)_{\mathrm{triv}})$ if and
+    only if their order-two cyclic invariants
+    $I_{g,2}(\omega)=\omega(g,e,g)\omega(g,g,g)$ agree at $g=a,b,c$. For
+    normalized $U(1)$-valued three-cocycles, this holds if and only if
+    $\omega(g,g,g)=\nu(g,g,g)$ for every $g\neq e$. This establishes the
+    classification and diagonal-value detector
+    of~\cite[Section~6]{GarreRubio2023MPOSym} with $U(1)$
+    coefficients~\cite{gap:glm23_klein_h3_circle_coefficients}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:asymex_circle_complex_units_h3, thm:asymex_klein_complete_classification}
+    Because $i:U(1)\hookrightarrow\C^\times$ is injective and carries the
+    $U(1)$-valued representatives $\omega_{pqr}$ to those of
+    Definition~\ref{def:asymex_klein_cocycle_family}, they inherit the
+    three-cocycle equation, normalization, and additivity in $(p,q,r)$.
+    By Theorem~\ref{thm:asymex_circle_complex_units_h3}, $i_*$ identifies
+    $H^3(\Z_2\times\Z_2,U(1)_{\mathrm{triv}})$ with
+    $H^3(\Z_2\times\Z_2,\C^\times_{\mathrm{triv}})$ and maps the $U(1)$ class
+    of each $\omega_{pqr}$ to its $\C^\times$ class. Transporting
+    Lemma~\ref{thm:asymex_klein_complete_classification} across $i_*$ gives
+    uniqueness of the representative, the
+    isomorphism~(\ref{eq:asymex_klein_circle_h3}), and detection by the three
+    order-two cyclic invariants. When $\omega$ and $\nu$ are normalized,
+    $\omega(g,e,g)=\nu(g,e,g)=1$, so these invariants reduce to the three
+    nonidentity diagonal values $\omega(g,g,g)$.
 \end{proof}
