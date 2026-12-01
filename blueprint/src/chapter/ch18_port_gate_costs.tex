@@ -189,7 +189,7 @@ $2\lceil\log_d B\rceil T$.
         QuantumCircuit.IsUnitaryDilation.bellState_depth_lower_bound_portChain}
     \leanok
     \uses{def:port_bell_state, thm:port_circuit_light_cone, def:protocols_unitary_dilation,
-        thm:protocols_dilation_output, thm:protocols_port_code}
+        thm:protocols_dilation_output}
     Let $N\ge2$, $W\ge1$, $d\ge1$, $B\ge1$, and let $\Phi'$ be a channel on $\Fin{N}\times\Fin{W}$
     with a unitary dilation of depth at most $T$, environments outside the port wires, and port
     dimension at most $d$ throughout. Suppose that for some sitewise codes $a,b$, $\Phi'$ maps
@@ -434,9 +434,18 @@ $2\lceil\log_d B\rceil T$.
     subset $D\subseteq\Fin{N}$ realizes the projective computational-basis measurement on $D$
     followed by outcome-conditioned onsite unitaries as bounded sequential classical control with
     one measurement per site of $D$. Combining the pre-measurement unitary and sequential control
-    into one block followed by the trailing post-measurement unitary gives a $1$-block protocol of
-    depth $T_1+T_2$; trace preservation forces the scalar prefactor on $\ketbra{\psi}{\psi}$ to
-    equal $1$.
+    into one block followed by the trailing post-measurement unitary gives a $1$-block protocol
+    $\Phi$ of depth $T_1+T_2$ satisfying
+    $\Phi(\ketbra{\varphi}{\varphi})=\bigl(\sum_m z_m\overline{z_m}\bigr)\ketbra{\psi}{\psi}$.
+    Since $\Phi$ is trace-preserving and $\varphi,\psi$ are unit vectors,
+    \[
+        1
+        = \operatorname{Tr}(\ketbra{\varphi}{\varphi})
+        = \operatorname{Tr}\bigl(\Phi(\ketbra{\varphi}{\varphi})\bigr)
+        = \Bigl(\sum_m z_m\overline{z_m}\Bigr)\operatorname{Tr}(\ketbra{\psi}{\psi})
+        = \sum_m z_m\overline{z_m},
+    \]
+    so $\Phi(\ketbra{\varphi}{\varphi})=\ketbra{\psi}{\psi}$.
 \end{proof}
 
 \begin{definition}[Fixed-physical-qudit adaptive protocols on the port ring]
@@ -494,9 +503,17 @@ $2\lceil\log_d B\rceil T$.
     Lemma~\ref{lem:protocols_port_recode}; an onsite layer uses
     Theorem~\ref{thm:protocols_encoded_layer} and Lemma~\ref{lem:protocols_port_sites} at depth
     $0$; and a measurement $M$ at site $s_0$ is encoded on the wire register of $s_0$ by
-    Definition~\ref{def:protocols_encoded_family}, whose off-code Kraus operators annihilate all
-    encoded inputs while its on-code Kraus operators intertwine $\mathcal E_a$ with the original
-    measurement branches. Single-block compilation composes
+    Definition~\ref{def:protocols_encoded_family}, yielding encoded measurement operators whose
+    branches satisfy
+    \[
+        K_z J_a = 0 \quad (z\text{ off-code}),
+        \qquad
+        K_m J_a = J_a M_m \quad (m\text{ on-code}),
+    \]
+    so $\mathcal K_z\circ\mathcal E_a = 0$ for off-code $z$ and
+    $\mathcal K_m\circ\mathcal E_a = \mathcal E_a\circ\mathcal M_m$ for on-code $m$, where
+    $\mathcal K_i(\rho)=K_i\rho K_i^\dagger$ and $\mathcal M_m(\rho)=M_m\rho M_m^\dagger$.
+    Single-block compilation composes
     Theorem~\ref{thm:protocols_port_code} on the quantum circuit with depth-$0$ compilation of
     sequential control, and $K$-block compilation follows by induction on $K$ with additive depths
     $\sum 2kT_j \le 2kT$.
@@ -509,8 +526,7 @@ $2\lceil\log_d B\rceil T$.
         QuantumCircuit.IsBoundedAdaptiveAsymptoticConversion.trans,
         QuantumCircuit.IsBoundedAdaptiveAsymptoticConversion.exists_portRing}
     \leanok
-    \uses{thm:port_adaptive_compile, thm:port_bounded_asymptotic_compile,
-        lem:port_bounded_adaptive_props}
+    \uses{thm:port_adaptive_compile, lem:port_bounded_adaptive_props}
     A family $(\rho_N)$ is \emph{uniformly $(B,K)$-bounded adaptively asymptotically convertible}
     to $(\sigma_N)$ on the ring if there exist uniform bounds $B,K\in\N$ (both quantified strictly
     before $N$), $p\in\N$, $C\ge 0$, and $\varepsilon_N\to 0$ such that for all sufficiently large
