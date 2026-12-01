@@ -66,29 +66,6 @@ namespace Matrix
 variable {n : Type*} [Fintype n] [DecidableEq n]
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
-/-- **Markov step of the matrix Laplace transform method.** If `e^{θt} ≤ f` almost surely on
-the event `A`, with `f ≥ 0` integrable and `E f ≤ d e^{g(θ) σ²}`, then
-`P(A) ≤ d e^{-θt + g(θ) σ²}`, which the choice of `θ` bounds by the Bernstein exponent. -/
-private lemma measureReal_le_mul_exp_of_integral_le [IsFiniteMeasure μ] {A : Set Ω} {f : Ω → ℝ}
-    (hf0 : 0 ≤ᵐ[μ] f) (hfi : Integrable f μ) {d R σsq t θ : ℝ}
-    (hA : ∀ᵐ ω ∂μ, ω ∈ A → Real.exp (θ * t) ≤ f ω)
-    (hmgf : ∫ ω, f ω ∂μ ≤ d * Real.exp (Real.bernsteinFactor R θ * σsq))
-    (hθ : -(θ * t) + Real.bernsteinFactor R θ * σsq ≤ -(t ^ 2 / 2 / (σsq + R * t / 3))) :
-    μ.real A ≤ d * Real.exp (-(t ^ 2 / 2 / (σsq + R * t / 3))) := by
-  have hle : μ.real A ≤ μ.real {ω | Real.exp (θ * t) ≤ f ω} :=
-    ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae hA)
-  have hmarkov := mul_meas_ge_le_integral_of_nonneg hf0 hfi (Real.exp (θ * t))
-  have hpos := Real.exp_pos (θ * t)
-  have h1 : μ.real A ≤ d * Real.exp (Real.bernsteinFactor R θ * σsq) / Real.exp (θ * t) := by
-    rw [le_div_iff₀ hpos, mul_comm]
-    exact (mul_le_mul_of_nonneg_left hle hpos.le).trans (hmarkov.trans hmgf)
-  refine h1.trans ?_
-  have hd : 0 ≤ d :=
-    nonneg_of_mul_nonneg_left ((integral_nonneg_of_ae hf0).trans hmgf) (Real.exp_pos _)
-  rw [mul_div_assoc, ← Real.exp_sub]
-  gcongr
-  linarith
-
 /-- **Trace moment generating function bound** (Tropp 2012, Lemma 6.7 with Lemma 3.4 and the
 proof of Corollary 3.7). Let `Y_k` be independent random matrices, almost surely Hermitian,
 centred, with `‖Y_k‖ ≤ R` almost surely for some `R > 0`. For `θ ≥ 0`,
