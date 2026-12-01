@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
 import QICLean.Channel.Choi.Rectangular
 import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.Positive.StateMinorization
 import QICLean.Channel.Positive.TraceMemoryReplacement
 
 /-!
@@ -135,13 +136,6 @@ theorem rectangularTraceNorm_basisMeasurePrepare_replacement_le
       sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hC i) (hw i)
     _ = C := by rw [← mul_sum, hs, mul_one]
 
-private theorem basis_single_posSemidef {n : ℕ} (i : Fin n) :
-    (single i i (1 : ℂ) : Mat n).PosSemidef := by
-  rw [← diagonal_single]
-  exact PosSemidef.diagonal fun j => by
-    simp [Pi.single_apply]
-    split_ifs <;> simp
-
 /-- A product of coordinate basis inputs has replacement error equal to
 the selected preparation's distance to the center. -/
 theorem basisMeasurePrepare_replacement_on_basis_input
@@ -151,7 +145,7 @@ theorem basisMeasurePrepare_replacement_on_basis_input
       rectangularTraceNorm (tensorMapId (basisMeasurePrepare σ) X -
         tensorMapId (tracePrepareMap (α := Fin a) ζ) X) = traceNorm (σ i - ζ) := by
   dsimp only
-  refine ⟨(basis_single_posSemidef i).kronecker (basis_single_posSemidef j), ?_, ?_⟩
+  refine ⟨(single_mem_densityMatrices i).1.kronecker (single_mem_densityMatrices j).1, ?_, ?_⟩
   · rw [trace_kronecker]
     simp
   · rw [tensorMapId_kronecker, tensorMapId_kronecker, basisMeasurePrepare_single,
@@ -161,7 +155,7 @@ theorem basisMeasurePrepare_replacement_on_basis_input
         ext x y
         simp only [Matrix.sub_apply, kroneckerMap_apply, sub_mul]]
     rw [rectangularTraceNorm_kronecker, rectangularTraceNorm_square,
-      rectangularTraceNorm_eq_re_trace_of_posSemidef (basis_single_posSemidef j)]
+      rectangularTraceNorm_eq_re_trace_of_posSemidef (single_mem_densityMatrices j).1]
     simp
 
 /-- For any nonempty reference, the set of uniform error bounds is
@@ -239,9 +233,9 @@ theorem traceNorm_sub_basisPreparationMean_le [NeZero a]
   have ha : 0 < (a : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne a)
   have hdist (j : Fin a) : traceNorm (σ i - σ j) ≤ 2 * traceMemoryCoefficient T := by
     have hi : (single i i 1 : Mat a) ∈ densityMatrices a :=
-      ⟨basis_single_posSemidef i, trace_single_eq_same _ _⟩
+      single_mem_densityMatrices i
     have hj : (single j j 1 : Mat a) ∈ densityMatrices a :=
-      ⟨basis_single_posSemidef j, trace_single_eq_same _ _⟩
+      single_mem_densityMatrices j
     simpa only [T, basisMeasurePrepare_single] using
       traceNorm_map_sub_le_two_mul_traceMemoryCoefficient T hi hj
   rw [sub_basisPreparationMean_eq_erase_sum, traceNorm_smul, ← Complex.ofReal_natCast,
@@ -293,7 +287,7 @@ private theorem two_mul_one_sub_re_diag_le_traceNorm_sub_single
       · simp [U, v, Matrix.sub_apply, Ne.symm hxi, hxi]
     · have hxy : ¬(i = x ∧ i = y) := fun hp => h (hp.1.symm.trans hp.2)
       simp [U, Matrix.sub_apply, h, hxy]
-  have hH : H.IsHermitian := (basis_single_posSemidef i).isHermitian.sub hζ.1.isHermitian
+  have hH : H.IsHermitian := (single_mem_densityMatrices i).1.isHermitian.sub hζ.1.isHermitian
   have hHtr : H.trace = 0 := by
     simp [H, trace_sub, hζ.2, trace_single_eq_same]
   have htr : (Hᴴ * U).trace = 2 * (1 - ζ i i) := by
@@ -337,7 +331,7 @@ theorem traceMemoryCoefficient_basisMeasurePrepare_orthogonal (ha : 2 ≤ a) :
   let : NeZero a := ⟨by omega⟩
   let σ : Fin a → Mat a := fun i => single i i 1
   have hσ (i : Fin a) : σ i ∈ densityMatrices a :=
-    ⟨basis_single_posSemidef i, trace_single_eq_same _ _⟩
+    single_mem_densityMatrices i
   have hK := basisMeasurePrepare_isKrausCPTP σ hσ
   refine le_antisymm (traceMemoryCoefficient_le_one (fun _ hP => hK.map_posSemidef hP)
     hK.trace_map) ?_
@@ -366,7 +360,7 @@ theorem isLeast_basisMeasurePrepare_orthogonal_replacement (ha : 2 ≤ a) :
   let : NeZero a := ⟨by omega⟩
   let σ : Fin a → Mat a := fun i => single i i 1
   have hσ (i : Fin a) : σ i ∈ densityMatrices a :=
-    ⟨basis_single_posSemidef i, trace_single_eq_same _ _⟩
+    single_mem_densityMatrices i
   refine ⟨⟨basisPreparationMean σ, basisPreparationMean_mem_densityMatrices σ hσ, ?_⟩, ?_⟩
   · intro r X hp ht
     simpa only [σ, traceMemoryCoefficient_basisMeasurePrepare_orthogonal ha, mul_one] using

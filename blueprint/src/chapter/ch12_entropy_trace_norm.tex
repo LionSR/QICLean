@@ -4814,6 +4814,22 @@ Theorem~\ref{thm:trace_norm_abs}.
     $1-1/d\ge1/2$ for every $d\ge2$.
 \end{proof}
 
+\begin{lemma}[Kronecker product of rectangular matrices]
+    \label{lem:rectangular_trace_norm_kronecker}
+    \lean{Matrix.rectangularTraceNorm_eq_re_trace_sqrt_gram,
+        Matrix.sqrt_kronecker,Matrix.rectangularTraceNorm_kronecker}
+    \leanok
+    For any two finite rectangular complex matrices $A$ and $B$,
+    $\|A\otimes B\|_{\tr}=\|A\|_{\tr}\|B\|_{\tr}$, where the norm
+    is the sum of the singular values.
+\end{lemma}
+\begin{proof}\leanok
+    The Gram matrix of $A\otimes B$ is $(A^\dagger A)\otimes(B^\dagger B)$.
+    The Kronecker product of the positive Gram square roots is positive and squares
+    to this Gram matrix, so it is its positive square root. Taking traces
+    multiplies the two traces, each equal to the corresponding trace norm.
+\end{proof}
+
 \begin{definition}[Basis measurement and preparation]
     \label{def:basis_measure_prepare}
     \lean{Matrix.basisMeasurePrepare,Matrix.basisMeasurePrepare_apply,
@@ -4822,7 +4838,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     For preparations $\sigma_i\in\MN b$ indexed by the coordinate basis
     of $\mathbb C^a$, define
     \begin{align}
-        T_\sigma(X)&=\sum_{i=1}^{a}X_{ii}\sigma_i,
+        T_\sigma(X)&=\sum_{i=0}^{a-1}X_{ii}\sigma_i,
         &
         (\rho_i)_{kl}&=\rho_{(i,k),(i,l)}.
         \notag
@@ -4879,7 +4895,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     reference size and does not require the preparations or center to be positive.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:boundary_trace_norm_algebra,thm:source_branch_sum}
+    \uses{lem:boundary_trace_norm_algebra,thm:source_branch_sum,
+        lem:rectangular_trace_norm_kronecker,thm:random_trace_duality,
+        lem:coordinate_density_matrices}
     The triangle inequality and Kronecker trace-norm multiplicativity give
     \begin{align}
         \left\|\sum_i(\sigma_i-\zeta)\otimes\rho_i\right\|_{\tr}
@@ -4910,7 +4928,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     least uniform error $2(1-1/a)$ among density replacement centers.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:trace_memory_coefficient_characterizations,
+    \uses{thm:basis_measure_prepare_reference_replacement,
+        thm:trace_memory_coefficient_characterizations,lem:coordinate_density_matrices,
         thm:trace_memory_coefficient_products,thm:trace_norm_variational}
     The output pair bound gives
     \begin{align}
@@ -4926,10 +4945,13 @@ Theorem~\ref{thm:trace_norm_abs}.
         \notag
     \end{align}
     Summing this inequality over $i$ proves the lower bound against any
-    density center because $\tr(\zeta)=1$. On distinct coordinate inputs
-    the same trace witness gives an output separation of at least two,
-    hence $\kappa\ge1$ by the output pair bound; trace preservation and
-    positivity give the reverse inequality.
+    density center because $\tr(\zeta)=1$. For $i\ne j$, the same witness
+    gives the lower bound in
+    \[
+        2\le\|P_i-P_j\|_{\tr}\le\|P_i\|_{\tr}+\|P_j\|_{\tr}=2.
+    \]
+    The output pair bound therefore gives $2\kappa(T_\sigma)\ge2$.
+    Trace preservation and positivity give the reverse bound $\kappa(T_\sigma)\le1$.
 \end{proof}
 
 \begin{theorem}[State-minorization mass of qubit damping]
