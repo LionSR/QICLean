@@ -366,6 +366,18 @@ theorem traceMemoryCoefficient_qubitBasisDephasing_of_constant
     (channelTimeWindow_mapsTo _ (fun t => qubitBasisDephasing_mapsTo (b t)) s n)
     hP hQ hDtrace.2 (hmap _ hFP) (hmap _ hFQ)
 
+/-- If adjacent bases never differ inside a window, every basis agrees
+with the first one. -/
+theorem qubitBasisDephasing_constant_of_no_adjacent_switch (b : ℤ → Bool) (s : ℤ) (n : ℕ)
+    (h : ∀ j : ℕ, j + 2 ≤ n → b (s + (j : ℤ)) = b (s + (j : ℤ) + 1)) :
+    ∀ j < n, b (s + (j : ℤ)) = b s := by
+  intro j hj
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    simpa only [Nat.cast_succ, ← add_assoc] using
+      (h j (by omega)).symm.trans (ih (Nat.lt_of_succ_lt hj))
+
 /-- A finite window has coefficient zero exactly when it contains an
 adjacent basis switch, and otherwise has coefficient one. -/
 theorem traceMemoryCoefficient_qubitBasisDephasing_exact (b : ℤ → Bool) (s : ℤ) (n : ℕ) :
@@ -378,12 +390,8 @@ theorem traceMemoryCoefficient_qubitBasisDephasing_exact (b : ℤ → Bool) (s :
     exact traceMemoryCoefficient_qubitBasisDephasing_of_switch b s (by have := j.isLt; omega) hne
   · rename_i h
     apply traceMemoryCoefficient_qubitBasisDephasing_of_constant
+    apply qubitBasisDephasing_constant_of_no_adjacent_switch
     intro j hj
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      have he : b (s + (j : ℤ)) = b (s + (j : ℤ) + 1) :=
-        not_ne_iff.mp (fun hne => h ⟨⟨j, by omega⟩, hne⟩)
-      simpa only [Nat.cast_succ, ← add_assoc] using he.symm.trans (ih (Nat.lt_of_succ_lt hj))
+    exact not_ne_iff.mp (fun hne => h ⟨⟨j, by omega⟩, hne⟩)
 
 end Matrix

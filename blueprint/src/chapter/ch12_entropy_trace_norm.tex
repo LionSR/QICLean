@@ -4395,6 +4395,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.qubitBasisDephasing_hasUniformTraceMemoryBlocks_of_switches,
         Matrix.qubitBasisDephasing_window_eq_replacement_of_switch,
         Matrix.traceMemoryCoefficient_qubitBasisDephasing_of_constant,
+        Matrix.qubitBasisDephasing_constant_of_no_adjacent_switch,
         Matrix.traceMemoryCoefficient_qubitBasisDephasing_exact}
     \leanok
     \uses{prop:trace_memory_qubit_dephasing_one_step,
@@ -4414,6 +4415,103 @@ Theorem~\ref{thm:trace_norm_abs}.
     their two outcome states remain fixed through the whole product.
     The same argument for the empty product uses that the identity
     fixes every state.
+\end{proof}
+
+\subsection{Independent random choices of basis}
+
+\begin{definition}[Constant-basis and no-switch events]
+    \label{def:trace_memory_qubit_basis_events}
+    \lean{Matrix.qubitConstantBasisEvent,Matrix.qubitNoBasisSwitchEvent}
+    \leanok
+    \uses{def:trace_memory_binary_pinching}
+    For a Boolean random schedule $b_t$, the event $C_v(s,n)$ consists
+    of the samples on which $b_{s+j}=v$ for all $0\le j<n$.
+    The no-switch event is $E(s,n)=C_0(s,n)\cup C_1(s,n)$.
+    The empty window has $E(s,0)=\Omega$.
+\end{definition}
+
+\begin{lemma}[Measurability of the no-switch events]
+    \label{lem:trace_memory_qubit_basis_events_measurable}
+    \lean{Matrix.measurableSet_qubitConstantBasisEvent,Matrix.measurableSet_qubitNoBasisSwitchEvent}
+    \leanok
+    \uses{def:trace_memory_qubit_basis_events}
+    If each coordinate choice $b_t$ is measurable, then $C_v(s,n)$ and
+    $E(s,n)$ are measurable sets.
+\end{lemma}
+\begin{proof}\leanok
+    Each $C_v(s,n)=\bigcap_{j=0}^{n-1}\{b_{s+j}=v\}$ is a finite
+    intersection of measurable preimages of singletons, and
+    $E(s,n)=C_0(s,n)\cup C_1(s,n)$ is the union of two such sets.
+\end{proof}
+
+\begin{proposition}[The coefficient is the no-switch indicator]
+    \label{prop:trace_memory_qubit_basis_indicator}
+    \lean{Matrix.traceMemoryCoefficient_qubitBasisDephasing_eq_indicator,
+        Matrix.qubitBasisDephasing_not_replacement_iff_mem_no_switch,
+        Matrix.measurable_traceMemoryCoefficient_qubitBasisDephasing}
+    \leanok
+    \uses{def:trace_memory_qubit_basis_events,lem:trace_memory_qubit_basis_events_measurable,
+        cor:trace_memory_qubit_dephasing_switch,thm:trace_memory_replacement_comparison}
+    Let $W_\omega(s,n)$ be the qubit dephasing window determined by
+    $b_t(\omega)$ and put $\tau=I/2$. Pointwise,
+    \[
+        \kappa(W_\omega(s,n))=\mathbf{1}_{E(s,n)}(\omega).
+    \]
+    The event $E(s,n)$ is also precisely
+    $\{\omega:W_\omega(s,n)\ne R_\tau\}$.
+    The coefficient is measurable when the basis choices are measurable.
+\end{proposition}
+\begin{proof}\leanok
+    On $E(s,n)$ all bases are equal, so the coefficient is one and
+    the window cannot be a replacement map. Outside $E(s,n)$ there
+    is an adjacent switch, which gives the coefficient zero and the
+    identity $W_\omega(s,n)=R_\tau$ by the switch criterion.
+    The coefficient is the indicator of a measurable set.
+\end{proof}
+
+\begin{theorem}[Exact probability and mean for independent basis choices]
+    \label{thm:trace_memory_qubit_basis_iid_tail}
+    \lean{Matrix.measure_qubitConstantBasisEvent,Matrix.measure_qubitNoBasisSwitchEvent_iid,
+        Matrix.measure_qubitBasisDephasing_not_replacement_iid,
+        Matrix.integral_traceMemoryCoefficient_qubitBasisDephasing_iid}
+    \leanok
+    \uses{prop:trace_memory_qubit_basis_indicator,def:trace_memory_qubit_basis_events,
+        lem:trace_memory_qubit_basis_events_measurable}
+    Suppose the basis choices are measurable and independent and have
+    $\mathbb P(b_t=1)=p$ for all $t$, with $0\le p\le1$. For $n\ge1$,
+    \[
+      \mathbb{P}(W_\omega(s,n)\ne R_\tau)
+        =\mathbb E[\kappa(W_\omega(s,n))]=p^n+(1-p)^n .
+    \]
+    Without identical distributions, each constant-basis cylinder still
+    has probability equal to the product of its one-site probabilities.
+\end{theorem}
+\begin{proof}\leanok
+    Independence gives
+    $\mathbb P(C_v(s,n))=\prod_{j=0}^{n-1}\mathbb P(b_{s+j}=v)$.
+    For $n\ge1$ the first coordinate makes the two constant-basis
+    events disjoint. Their probabilities are $p^n$ and $(1-p)^n$.
+    Integrating the indicator equals the probability of their union.
+\end{proof}
+
+\begin{corollary}[Almost-sure eventual exact replacement]
+    \label{cor:trace_memory_qubit_basis_iid_replacement}
+    \lean{Matrix.ae_eventually_qubitBasisDephasing_eq_replacement_iid,
+        Matrix.ae_forall_start_eventually_qubitBasisDephasing_eq_replacement_iid}
+    \leanok
+    \uses{thm:trace_memory_qubit_basis_iid_tail,prop:trace_memory_qubit_basis_indicator}
+    If $0<p<1$, then for almost every sample and every integer starting
+    time $s$, there is an $N$ such that $W_\omega(s,n)=R_\tau$
+    for all $n\ge N$. The threshold may depend on the sample and on $s$.
+\end{corollary}
+\begin{proof}\leanok
+    For fixed $s$, since $0<p<1$ makes both geometric series converge,
+    \[
+        \sum_{n\ge1}\mathbb P\bigl(W_\omega(s,n)\ne R_\tau\bigr)
+          =\sum_{n\ge1}\bigl(p^n+(1-p)^n\bigr)<\infty.
+    \]
+    The first Borel--Cantelli lemma gives eventual absence of failure.
+    The intersection over integer starting times still has full measure.
 \end{proof}
 
 \section{Segments in Hilbert's projective metric}

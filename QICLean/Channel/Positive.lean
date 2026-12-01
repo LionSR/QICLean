@@ -31,6 +31,7 @@ import QICLean.Channel.Positive.StateMinorization
 import QICLean.Channel.Positive.StateMinorizationExamples
 import QICLean.Channel.Positive.TraceMemoryCoefficient
 import QICLean.Channel.Positive.TraceMemoryDephasing
+import QICLean.Channel.Positive.TraceMemoryIIDDephasing
 import QICLean.Channel.Positive.TraceMemoryIndependentBlocks
 import QICLean.Channel.Positive.TraceMemoryPullback
 import QICLean.Channel.Positive.TraceMemoryRates
