@@ -2497,6 +2497,86 @@ Theorem~\ref{thm:trace_norm_abs}.
     positive-definite input matrices $A,B$.
 \end{definition}
 
+\begin{lemma}[Uniform order scale on a compact common-support family]
+    \label{lem:compact_psd_common_kernel_uniform_scale}
+    \lean{Matrix.exists_pos_sub_smul_posSemidef_of_isCompact_of_common_kernel}
+    \leanok
+    Let $\mathcal K$ be a nonempty compact family of nonzero positive
+    semidefinite matrices with a common kernel. There is an $a>0$ with
+    $A-aB\ge0$ for every $A,B\in\mathcal K$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:supportProj_mulVec_eq_zero_of_mulVec_eq_zero}
+    Let $P$ be the common support projection and let $U$ be the compact set
+    of unit vectors in its range. The norm on vectors can be any norm for
+    which the unit sphere is compact. The quadratic forms of all matrices
+    in $\mathcal K$ are strictly positive on $U$, so
+    \begin{align}
+        a=\min_{A,B\in\mathcal K,\ z\in U}
+        \frac{\langle z,Az\rangle}{\langle z,Bz\rangle}>0.
+    \end{align}
+    For any vector $w$, both quadratic forms at $w$ equal their values at
+    $Pw$. If $Pw$ is nonzero, rescale it into $U$ and apply the minimum
+    bound. If $Pw=0$, both forms vanish. Thus
+    $\langle w,(A-aB)w\rangle\ge0$ in either case.
+\end{proof}
+
+\begin{lemma}[Diameter bound from a uniform output scale]
+    \label{lem:positive_matrix_map_diameter_uniform_scale}
+    \lean{Matrix.positiveMapProjectiveDiameter_le_of_uniform_output_order}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
+    For a positive trace-preserving matrix map with nonzero input dimension,
+    suppose $T\rho\ge aT\sigma$ for all density inputs $\rho,\sigma$ and
+    a single constant $a>0$. Then $\Delta(T)\le-\log(a^2)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:extended_projective_distance_finite,thm:extended_projective_distance_geometry,
+        lem:salient_cone_ratios,lem:hermitian_psd_projective_order}
+    The lower scale in each direction for a pair of density outputs is
+    at least $a$. Their distance is therefore
+    \begin{align}
+        \overline D_{C'}(T\rho,T\sigma)
+        &= -\log\bigl(\inf(T\rho/T\sigma)\inf(T\sigma/T\rho)\bigr)\\
+        &\le -\log(a^2).
+    \end{align}
+    Normalize the positive-definite inputs by their traces. Positive
+    rescaling does not change the distance, so the same bound applies
+    to the supremum over interior inputs.
+\end{proof}
+
+\begin{theorem}[Finite diameter and common support of density outputs]
+    \label{thm:positive_matrix_map_projective_diameter_common_kernel}
+    \lean{Matrix.kernel_eq_of_positiveMapProjectiveDiameter_ne_top,
+        Matrix.positiveMapProjectiveDiameter_ne_top_iff_common_kernel}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
+    Let $T$ be a positive trace-preserving linear matrix map with
+    nonzero input dimension. Its interior projective diameter is
+    finite if and only if all density outputs $T\rho$ have the same
+    kernel. This permits a common proper support.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:projective_diameter_bounds_boundary_images,lem:hermitian_lower_ratio_support,
+        thm:extended_projective_distance_finite,thm:density_compact,
+        lem:compact_psd_common_kernel_uniform_scale,lem:positive_matrix_map_diameter_uniform_scale}
+    Finite diameter bounds distances between outputs of arbitrary
+    density inputs, not just faithful inputs. The outputs are
+    nonzero by trace preservation. The support criterion from
+    \cite[Proposition~8.4]{Wolf2012Quantum} gives
+    \begin{align}
+        \inf(T\rho/T\sigma)>0 &\Longleftrightarrow \ker(T\rho)\subseteq\ker(T\sigma),\\
+        \inf(T\sigma/T\rho)>0 &\Longleftrightarrow \ker(T\sigma)\subseteq\ker(T\rho).
+    \end{align}
+    Both lower scales are positive because the distance is finite,
+    so the two kernels coincide.
+
+    Conversely, the density output family is compact. If all of its
+    members share a kernel, apply the uniform order scale to obtain
+    $T\rho\ge aT\sigma$ for all density inputs and a single $a>0$.
+    The preceding diameter bound gives $\Delta(T)\le-\log(a^2)<+\infty$.
+\end{proof}
+
 \begin{lemma}[Uniform output trace distance]
     \label{lem:trace_distance_output_projective_diameter}
     \lean{Matrix.traceDistance_map_le_projectiveDiameter}
