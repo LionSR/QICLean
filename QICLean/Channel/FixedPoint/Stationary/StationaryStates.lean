@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Channel.Basic
+import QICLean.Channel.Positive.ProjectiveTraceContraction
 import QICLean.Analysis.FixedPoint.DensityRetract
 import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
 import Mathlib.Analysis.Matrix.Normed
@@ -206,6 +207,18 @@ theorem exists_stationaryState_of_channel [NeZero D]
     (hE : IsChannel E) :
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ, ρ ∈ densityMatrices D ∧ E ρ = ρ :=
   exists_stationaryState_of_linear E hE.pos hE.tp
+
+/-- A positive trace-preserving map of finite projective diameter has a
+unique stationary density matrix. It need not be positive definite. -/
+theorem existsUnique_stationaryState_of_projectiveDiameter_ne_top [NeZero D]
+    (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
+    (hPos : IsPositiveMap E) (hTP : IsTracePreservingMap E)
+    (hδ : Matrix.positiveMapProjectiveDiameter E hPos ≠ ⊤) :
+    ∃! ρ : Matrix (Fin D) (Fin D) ℂ, ρ ∈ densityMatrices D ∧ E ρ = ρ := by
+  obtain ⟨σ, hσ, hfix⟩ := exists_stationaryState_of_linear E hPos hTP
+  refine ⟨σ, ⟨hσ, hfix⟩, fun ρ hρ => ?_⟩
+  rw [Matrix.fixedPoint_eq_trace_smul_of_projectiveDiameter_ne_top hPos hTP hδ
+    hσ.2 hfix hρ.2, hρ.1.2, one_smul]
 
 end IsStationaryMap
 

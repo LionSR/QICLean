@@ -987,6 +987,61 @@ Theorem~\ref{thm:trace_norm_abs}.
     $1-D^2c$ contracts the trace norm of Hermitian matrices by that factor.
 \end{proof}
 
+\begin{theorem}[Complex powers from traceless Hermitian contraction]
+    \label{thm:trace_norm_powers_traceless_hermitian}
+    \lean{Matrix.rectangularTraceNorm_pow_apply_le_of_contracts_traceless_hermitian,
+        Matrix.rectangularTraceNorm_pow_apply_le_of_contracts_traceless}
+    \leanok
+    Let $T$ be a trace-preserving and Hermiticity-preserving
+    complex-linear endomorphism of a finite matrix algebra. Suppose
+    $\lVert TH\rVert_1\le q\lVert H\rVert_1$ for every traceless
+    Hermitian $H$, where $q\ge0$. Then for $n\ge0$,
+    \begin{align}
+        \lVert T^n H\rVert_1 &\le q^n\lVert H\rVert_1
+             &&\text{for traceless Hermitian }H,\\
+        \lVert T^n X\rVert_1 &\le 2q^n\lVert X\rVert_1
+             &&\text{for every traceless complex matrix }X.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:boundary_trace_norm_algebra,thm:source_branch_sum}
+    Hermiticity and trace are preserved, so the first inequality follows
+    by induction. For the second, write
+    \begin{align}
+        X&=H+iK,&
+        H&=\tfrac12(X+X^\dagger),&
+        K&=\tfrac12(-iX+(-iX)^\dagger).
+    \end{align}
+    Both Hermitian parts are traceless and have norm at most
+    $\lVert X\rVert_1$. Linearity and the triangle inequality give
+    $\lVert T^n X\rVert_1\le q^n(\lVert H\rVert_1+\lVert K\rVert_1)$.
+\end{proof}
+
+\begin{theorem}[Eigenvalue bound from traceless Hermitian contraction]
+    \label{thm:eigenvalue_bound_traceless_hermitian}
+    \lean{Matrix.norm_le_of_traceless_eigenvector_of_traceNorm_contracts,
+        Matrix.norm_le_of_ne_one_eigenvalue_of_traceNorm_contracts,
+        Matrix.subperipheralModulus_le_of_traceNorm_contracts}
+    \leanok
+    \uses{def:wolf_subperipheral_modulus}
+    Under the same hypotheses, if $T X=zX$ with $X\ne0$ and
+    $\tr X=0$, then $|z|\le q$. This applies to every eigenvalue
+    $z\ne1$, and in particular the subperipheral modulus is at most $q$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:trace_norm_powers_traceless_hermitian,thm:source_branch_sum,
+        def:wolf_subperipheral_modulus}
+    If $|z|>q$, then $0\le q/|z|<1$, and the power estimate gives
+    \begin{align}
+        \lVert X\rVert_1&\le 2(q/|z|)^n\lVert X\rVert_1
+          \longrightarrow 0.
+    \end{align}
+    This contradicts $X\ne0$. At an eigenvalue $z\ne1$,
+    trace preservation gives $(z-1)\tr X=0$, hence $\tr X=0$.
+    The largest modulus inside the open unit disc therefore obeys
+    the bound, including the empty-spectrum convention.
+\end{proof}
+
 \begin{corollary}[Channel spectrum versus Jamio{\l}kowski spectrum]
     \label{cor:channel_spectrum_jamiolkowski}
     \lean{Matrix.subperipheralModulus_le_of_smul_one_le_choiMatrix,
@@ -1007,31 +1062,14 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{corollary}
 
 \begin{proof}\leanok
-    \uses{thm:scalar_choi_traceless_contraction}
-    For $D=0$ there is no eigenvector and $\mu=0\le1$. Otherwise write
-    $q=1-D^2c\ge0$. Powers of $T$ preserve traceless Hermitian matrices,
-    so $\lVert T^n(H)\rVert_{\tr}\le q^n\lVert H\rVert_{\tr}$ for each such
-    $H$ by the preceding theorem. Let $T(X)=zX$ with $X\ne0$ and $|z|<1$.
-    Trace preservation gives $z\tr X=\tr X$, hence $\tr X=0$. Complete
-    positivity gives $T(X^\dagger)=T(X)^\dagger$, so the matrices
-    $H=\tfrac12(X+X^\dagger)$ and $K=-\tfrac{i}{2}(X-X^\dagger)$ are traceless
-    Hermitian with $X=H+iK$. Therefore
-    \begin{align}
-        |z|^n\lVert X\rVert_{\tr}=\lVert T^n(X)\rVert_{\tr}
-        \le q^n\bigl(\lVert H\rVert_{\tr}+\lVert K\rVert_{\tr}\bigr)
-    \end{align}
-    for all $n$. If $|z|>q$, then $0\le q/|z|<1$, and dividing by $|z|^n$
-    gives
-    \begin{align}
-        \lVert X\rVert_{\tr}\le\left(\frac{q}{|z|}\right)^n
-            \bigl(\lVert H\rVert_{\tr}+\lVert K\rVert_{\tr}\bigr)
-        \xrightarrow[n\to\infty]{}0,
-    \end{align}
-    so $\lVert X\rVert_{\tr}=0$, contradicting $X\ne0$. Hence $|z|\le q$ for every
-    eigenvalue in the open unit disc, and $\mu\le q$. Finally
-    $\lambda_{\min}(\tau)\,\Id\le\tau$. Wolf instead appeals to the asymptotic
-    lower bound on $\lVert T^n(\rho_1-\rho_2)\rVert_{\tr}$; the eigenvector
-    argument reaches the same conclusion directly.
+    \uses{thm:scalar_choi_traceless_contraction,thm:eigenvalue_bound_traceless_hermitian,
+        lem:positive_map_hermitian}
+    For $D=0$ there is no eigenvector and $\mu=0\le1$. Otherwise
+    the scalar Choi estimate gives a nonnegative contraction factor
+    $q=1-D^2c$ on traceless Hermitian matrices. Complete positivity
+    implies positivity and hence preservation of Hermiticity.
+    Apply the traceless spectral bound, then use
+    $\lambda_{\min}(\tau)\,\Id\le\tau$ for the final specialization.
 \end{proof}
 
 \section{Completely positive interpolation}
@@ -2463,28 +2501,111 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Trace-norm contraction from projective diameter]
     \label{thm:trace_norm_contraction_projective_diameter}
-    \lean{Matrix.traceNorm_map_sub_le_projectiveDiameter}
+    \lean{Matrix.traceNorm_map_le_projectiveDiameter_of_traceless_hermitian,
+        Matrix.traceNorm_map_sub_le_projectiveDiameter}
     \leanok
     \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
-    For a positive trace-preserving linear map $T$ and density matrices
-    $A,B$,
+    For a positive trace-preserving linear map $T$, put
+    $q=k(\Delta(T))$. For each traceless Hermitian $H$ and for
+    density matrices $A,B$,
     \begin{align}
-        \lVert TA-TB\rVert_1
-        \le \lVert A-B\rVert_1\,k(\Delta(T)),
+        \lVert TH\rVert_1&\le q\lVert H\rVert_1,&
+        \lVert TA-TB\rVert_1&\le q\lVert A-B\rVert_1.
     \end{align}
-    where $k(\Delta)=\tanh(\Delta/4)$ at finite diameter and
-    $k(+\infty)=1$. This is
+    Here $k(\Delta)=\tanh(\Delta/4)$ at finite diameter and
+    $k(+\infty)=1$. The density-pair form is
     \cite[Equation~(8.92)]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:trace_norm_jordan,lem:trace_distance_output_projective_diameter}
-    Equal inputs give zero. Otherwise the Jordan normalization gives
-    $A-B=t(P-Q)$ for density matrices $P,Q$ of orthogonal supports
-    and $t=\lVert A-B\rVert_1/2>0$. Thus
+    The zero input gives zero. Otherwise the Jordan normalization gives
+    $H=t(P-Q)$ for density matrices $P,Q$ of orthogonal supports
+    and $t=\lVert H\rVert_1/2>0$. Thus
     \begin{align}
-        \lVert TA-TB\rVert_1
-        &=2t\,\delta(TP,TQ)\le \lVert A-B\rVert_1\,k(\Delta(T)).
+        \lVert TH\rVert_1&=2t\,\delta(TP,TQ)\le q\lVert H\rVert_1.
     \end{align}
+    Apply this to $H=A-B$.
+\end{proof}
+
+\begin{theorem}[Nonstationary eigenvalues and the projective diameter]
+    \label{thm:projective_diameter_bounds_nonstationary_eigenvalues}
+    \lean{Matrix.norm_le_projectiveDiameter_of_ne_one_eigenvalue,
+        Matrix.norm_lt_one_of_ne_one_eigenvalue_of_projectiveDiameter_ne_top}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter}
+    If $T$ is a positive trace-preserving endomorphism, then every
+    complex eigenvalue $z\ne1$ satisfies $|z|\le k(\Delta(T))$.
+    In particular, if the projective diameter is finite, all these
+    eigenvalues are strictly inside the unit disc.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:positive_map_hermitian,thm:trace_norm_contraction_projective_diameter,
+        thm:eigenvalue_bound_traceless_hermitian}
+    Apply the spectral bound on traceless Hermitian matrices with the
+    projective diameter factor. For finite $\Delta$ it satisfies
+    $k(\Delta)=\tanh(\Delta/4)<1$.
+\end{proof}
+
+\begin{theorem}[Fixed matrices for finite projective diameter]
+    \label{thm:finite_projective_diameter_fixed_line}
+    \lean{Matrix.fixedPoint_eq_trace_smul_of_projectiveDiameter_ne_top,
+        Matrix.eq_fixed_of_sub_fixed_of_projectiveDiameter_ne_top}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter}
+    Let $T$ be positive and trace preserving with finite projective
+    diameter, and suppose $T\sigma=\sigma$ and $\tr\sigma=1$.
+    If $TX=X$, then $X=\tr(X)\sigma$. If $TX-X$ is fixed, then
+    $TX=X$, so there is no nontrivial length-two Jordan chain at one.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:positive_map_hermitian,thm:trace_norm_contraction_projective_diameter,
+        thm:eigenvalue_bound_traceless_hermitian}
+    In the first case $X-\tr(X)\sigma$ is fixed and traceless. If
+    nonzero, its eigenvalue one would satisfy $1\le k(\Delta)<1$.
+    In the second case trace preservation makes $TX-X$ traceless,
+    so the first assertion gives $TX-X=0$.
+\end{proof}
+
+\begin{theorem}[Unique stationary density at finite projective diameter]
+    \label{thm:finite_projective_diameter_unique_stationary_density}
+    \lean{IsStationaryMap.existsUnique_stationaryState_of_projectiveDiameter_ne_top}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
+    A positive trace-preserving endomorphism in nonzero dimension
+    with finite projective diameter has exactly one stationary
+    density matrix, which need not have full rank.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{cor:stationary_state_of_positive_linear_map,thm:finite_projective_diameter_fixed_line}
+    The stationary-state theorem gives an invariant density $\sigma$.
+    Every other invariant density $\rho$ satisfies
+    $\rho=\tr(\rho)\sigma=\sigma$ by the fixed-line result.
+\end{proof}
+
+\begin{theorem}[Geometric trace-norm bounds around a fixed point]
+    \label{thm:projective_diameter_geometric_trace_bounds}
+    \lean{Matrix.traceNorm_pow_map_sub_le_projectiveDiameter,
+        Matrix.traceNorm_pow_apply_sub_trace_smul_le_projectiveDiameter,
+        Matrix.tendsto_traceNorm_pow_apply_sub_trace_smul_of_projectiveDiameter_ne_top}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
+    For a positive trace-preserving endomorphism let $q=k(\Delta(T))$.
+    For density matrices $A,B$, and for any complex matrix $X$ when
+    $\sigma$ is a trace-one fixed point,
+    \begin{align}
+        \lVert T^nA-T^nB\rVert_1&\le q^n\lVert A-B\rVert_1,\\
+        \lVert T^n X-\tr(X)\sigma\rVert_1
+        &\le 2q^n\lVert X-\tr(X)\sigma\rVert_1.
+    \end{align}
+    The second norm tends to zero at finite projective diameter.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:positive_map_hermitian,thm:trace_norm_contraction_projective_diameter,
+        thm:trace_norm_powers_traceless_hermitian}
+    The differences $A-B$ and $X-\tr(X)\sigma$ are traceless.
+    Apply the Hermitian power estimate to the first and the complex
+    power estimate to the second. Since $T^n\sigma=\sigma$, the two
+    estimates have the displayed form. At finite diameter $q<1$.
 \end{proof}
 
 \begin{lemma}[Composition of lower projective scales]

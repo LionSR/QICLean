@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import QICLean.Algebra.Hermitian.MaximallyMixed
 import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
 import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Spectral.Radius.TraceNormEigenvalueBound
 
 /-!
 # Trace-norm contraction from projective diameter
@@ -15,7 +16,9 @@ trace-preserving map by the projective diameter of its image. Mixing the
 inputs with the same full-rank state allows the diameter over interior
 inputs to bound the output trace distance for every input pair. Jordan
 normalization of the input difference then supplies the multiplicative
-trace-norm bound.
+trace-norm bound. The same coefficient controls all nonstationary
+eigenvalues, including complex eigenvalues, and yields geometric bounds
+for powers around a normalized fixed point.
 -/
 
 open Filter Set SemidefiniteProgram
@@ -123,6 +126,23 @@ theorem traceDistance_map_le_projectiveDiameter
   rw [traceDistance_eq_traceNorm]
   linarith
 
+/-- The projective diameter coefficient bounds one-step contraction on
+the entire traceless Hermitian space, not only density pairs. -/
+theorem traceNorm_map_le_projectiveDiameter_of_traceless_hermitian
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (htr : ∀ A, (T A).trace = A.trace) {H : Mat[D]} (hH : H.IsHermitian) (htH : H.trace = 0) :
+    traceNorm (T H) ≤ traceNorm H *
+      (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter T hT)).toReal := by
+  by_cases hH₀ : H = 0
+  · simp [hH₀]
+  obtain ⟨t, ht, P, Q, hP, htP, hQ, htQ, _, hscale, hnorm⟩ :=
+    exists_orthogonal_density_jordan_normalization hH htH hH₀
+  have hb := traceDistance_map_le_projectiveDiameter hT htr hP hQ htP htQ
+  rw [traceDistance_eq_traceNorm] at hb
+  have htNorm : ‖(t : ℂ)‖ = t := by simp [abs_of_pos ht]
+  rw [hnorm, hscale, map_smul, map_sub, traceNorm_smul, htNorm]
+  nlinarith only [mul_le_mul_of_nonneg_left hb ht.le]
+
 /-- Wolf's Equation (8.92). For a positive trace-preserving linear map,
 the trace-norm contraction on density-matrix differences is bounded by
 the tanh of one quarter of its projective diameter, or one at infinity. -/
@@ -133,16 +153,134 @@ theorem traceNorm_map_sub_le_projectiveDiameter
     (htA : A.trace = 1) (htB : B.trace = 1) :
     traceNorm (T A - T B) ≤ traceNorm (A - B) *
       (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter T hT)).toReal := by
-  by_cases hAB : A = B
-  · simp [hAB]
-  have hZ : (A - B).IsHermitian := hA.isHermitian.sub hB.isHermitian
-  have htZ : (A - B).trace = 0 := by rw [trace_sub, htA, htB, sub_self]
-  obtain ⟨t, ht, P, Q, hP, htP, hQ, htQ, _, hscale, hnorm⟩ :=
-    exists_orthogonal_density_jordan_normalization hZ htZ (sub_ne_zero.mpr hAB)
-  have hb := traceDistance_map_le_projectiveDiameter hT htr hP hQ htP htQ
-  rw [traceDistance_eq_traceNorm] at hb
-  have htNorm : ‖(t : ℂ)‖ = t := by simp [abs_of_pos ht]
-  rw [hnorm, ← map_sub, hscale, map_smul, map_sub, traceNorm_smul, htNorm]
-  nlinarith only [mul_le_mul_of_nonneg_left hb ht.le]
+  rw [← map_sub]
+  exact traceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr
+    (hA.isHermitian.sub hB.isHermitian) (by rw [trace_sub, htA, htB, sub_self])
+
+private theorem rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_hermitian
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (htr : ∀ A, (T A).trace = A.trace) (H : Mat[D]) (hH : H.IsHermitian) (htH : H.trace = 0) :
+    rectangularTraceNorm (T H) ≤
+      (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter T hT)).toReal *
+        rectangularTraceNorm H := by
+  simpa only [rectangularTraceNorm_square, mul_comm] using
+    traceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr hH htH
+
+/-- The modulus of every eigenvalue other than one is bounded by the
+projective diameter coefficient. No complete positivity is required. -/
+theorem norm_le_projectiveDiameter_of_ne_one_eigenvalue
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (htr : ∀ A, (T A).trace = A.trace) {z : ℂ} (hz : z ≠ 1) (heig : Module.End.HasEigenvalue T z) :
+    ‖z‖ ≤ (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter T hT)).toReal :=
+  norm_le_of_ne_one_eigenvalue_of_traceNorm_contracts
+    (fun _ hH => isHermitian_map_of_positive hT hH) htr ENNReal.toReal_nonneg
+    (rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr) hz heig
+
+private theorem projectiveContractionFactor_toReal_lt_one {δ : ℝ≥0∞} (hδ : δ ≠ ⊤) :
+    (ProperCone.projectiveContractionFactor δ).toReal < 1 := by
+  have hnonneg : 0 ≤ Real.tanh (δ.toReal / 4) := by
+    simpa only [zero_div, Real.tanh_zero] using
+      Real.birkhoff_tanh_quarter_mono (a := 0) ENNReal.toReal_nonneg
+  rw [ProperCone.projectiveContractionFactor, ite_eq_right hδ, ENNReal.toReal_ofReal hnonneg]
+  exact Real.tanh_lt_one _
+
+/-- Finite projective diameter puts every eigenvalue other than one
+strictly inside the unit disc. -/
+theorem norm_lt_one_of_ne_one_eigenvalue_of_projectiveDiameter_ne_top
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (htr : ∀ A, (T A).trace = A.trace) (hδ : positiveMapProjectiveDiameter T hT ≠ ⊤)
+    {z : ℂ} (hz : z ≠ 1) (heig : Module.End.HasEigenvalue T z) :
+    ‖z‖ < 1 :=
+  (norm_le_projectiveDiameter_of_ne_one_eigenvalue hT htr hz heig).trans_lt
+    (projectiveContractionFactor_toReal_lt_one hδ)
+
+/-- In finite projective diameter, a trace-one fixed point spans the
+whole complex fixed space. A stationary state need not have full rank. -/
+theorem fixedPoint_eq_trace_smul_of_projectiveDiameter_ne_top
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (htr : ∀ A, (T A).trace = A.trace) (hδ : positiveMapProjectiveDiameter T hT ≠ ⊤)
+    {σ X : Mat[D]} (htσ : σ.trace = 1) (hσ : T σ = σ) (hX : T X = X) :
+    X = X.trace • σ := by
+  let W := X - X.trace • σ
+  have hW : T W = W := by
+    simp only [W, map_sub, map_smul, hX, hσ]
+  have hWtr : W.trace = 0 := by
+    simp only [W, trace_sub, trace_smul, htσ, smul_eq_mul, mul_one, sub_self]
+  have hW₀ : W = 0 := by
+    by_contra hn
+    have heig : Module.End.HasEigenvector T 1 W := ⟨by simpa only [Module.End.mem_eigenspace_iff,
+      one_smul] using hW, hn⟩
+    have h := norm_le_of_traceless_eigenvector_of_traceNorm_contracts
+      (fun _ hH => isHermitian_map_of_positive hT hH) htr ENNReal.toReal_nonneg
+      (rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr) heig hWtr
+    rw [norm_one] at h
+    exact (not_lt_of_ge h) (projectiveContractionFactor_toReal_lt_one hδ)
+  exact sub_eq_zero.mp hW₀
+
+/-- The trace-norm estimate on differences of density matrices iterates
+with the same rate and without a prefactor. -/
+theorem traceNorm_pow_map_sub_le_projectiveDiameter
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (htr : ∀ A, (T A).trace = A.trace)
+    {A B : Mat[D]} (hA : A.PosSemidef) (hB : B.PosSemidef)
+    (htA : A.trace = 1) (htB : B.trace = 1) (k : ℕ) :
+    traceNorm ((T ^ k) A - (T ^ k) B) ≤
+      (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter T hT)).toReal ^ k *
+        traceNorm (A - B) := by
+  rw [← map_sub]
+  have ht : (A - B).trace = 0 := by rw [trace_sub, htA, htB, sub_self]
+  simpa only [rectangularTraceNorm_square] using
+    rectangularTraceNorm_pow_apply_le_of_contracts_traceless_hermitian
+      (fun _ hH => isHermitian_map_of_positive hT hH) htr ENNReal.toReal_nonneg
+      (rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr)
+      k (hA.isHermitian.sub hB.isHermitian) ht
+
+/-- Centering an arbitrary complex matrix at a trace-one fixed point
+gives the geometric trace-norm bound, with prefactor two. -/
+theorem traceNorm_pow_apply_sub_trace_smul_le_projectiveDiameter
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (htr : ∀ A, (T A).trace = A.trace) {σ : Mat[D]}
+    (htσ : σ.trace = 1) (hσ : T σ = σ) (X : Mat[D]) (k : ℕ) :
+    traceNorm ((T ^ k) X - X.trace • σ) ≤
+      (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter T hT)).toReal ^ k *
+        (2 * traceNorm (X - X.trace • σ)) := by
+  have hσpow : (T ^ k) σ = σ := by
+    induction k with
+    | zero => rfl
+    | succ k ih => rw [pow_succ', Module.End.mul_apply, ih, hσ]
+  have ht : (X - X.trace • σ).trace = 0 := by
+    rw [trace_sub, trace_smul, htσ, smul_eq_mul, mul_one, sub_self]
+  have h := rectangularTraceNorm_pow_apply_le_of_contracts_traceless
+    (fun _ hH => isHermitian_map_of_positive hT hH) htr ENNReal.toReal_nonneg
+    (rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr) k ht
+  simpa only [rectangularTraceNorm_square, map_sub, map_smul, hσpow] using h
+
+/-- There is no nontrivial length-two Jordan chain at eigenvalue one:
+if the first residual is fixed, it must be zero. -/
+theorem eq_fixed_of_sub_fixed_of_projectiveDiameter_ne_top
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (htr : ∀ A, (T A).trace = A.trace) (hδ : positiveMapProjectiveDiameter T hT ≠ ⊤)
+    {σ X : Mat[D]} (htσ : σ.trace = 1) (hσ : T σ = σ)
+    (hX : T (T X - X) = T X - X) : T X = X := by
+  have ht : (T X - X).trace = 0 := by rw [trace_sub, htr, sub_self]
+  have h := fixedPoint_eq_trace_smul_of_projectiveDiameter_ne_top hT htr hδ htσ hσ hX
+  rw [ht, zero_smul] at h
+  exact sub_eq_zero.mp h
+
+/-- Finite projective diameter gives trace-norm convergence of the
+powers to the fixed line, with the input trace as its coefficient. -/
+theorem tendsto_traceNorm_pow_apply_sub_trace_smul_of_projectiveDiameter_ne_top
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (htr : ∀ A, (T A).trace = A.trace) (hδ : positiveMapProjectiveDiameter T hT ≠ ⊤)
+    {σ : Mat[D]} (htσ : σ.trace = 1) (hσ : T σ = σ) (X : Mat[D]) :
+    Tendsto (fun k : ℕ => traceNorm ((T ^ k) X - X.trace • σ)) atTop (𝓝 0) := by
+  let q := (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter T hT)).toReal
+  have hq : Tendsto (fun k : ℕ => q ^ k) atTop (𝓝 0) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one ENNReal.toReal_nonneg
+      (projectiveContractionFactor_toReal_lt_one hδ)
+  refine squeeze_zero (g := fun k : ℕ => q ^ k * (2 * traceNorm (X - X.trace • σ)))
+    (fun _ => traceNorm_nonneg _) (fun k => ?_) ?_
+  · exact traceNorm_pow_apply_sub_trace_smul_le_projectiveDiameter hT htr htσ hσ X k
+  · simpa only [zero_mul] using hq.mul_const (2 * traceNorm (X - X.trace • σ))
 
 end Matrix
