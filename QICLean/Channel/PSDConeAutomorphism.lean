@@ -8,4 +8,10 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Channel.PSDConeAutomorphism
 
+import QICLean.Channel.PSDConeAutomorphism.CyclicCornerPerturbation
 import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
+import QICLean.Channel.PSDConeAutomorphism.IrreduciblePositiveRoot
+import QICLean.Channel.PSDConeAutomorphism.KrausPerturbationSubspaces
+import QICLean.Channel.PSDConeAutomorphism.PositivePencilBoundary
+import QICLean.Channel.PSDConeAutomorphism.SparsePositiveCoupling
+import QICLean.Channel.PSDConeAutomorphism.UnitalChannelRank

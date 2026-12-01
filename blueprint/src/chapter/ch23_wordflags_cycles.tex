@@ -243,6 +243,29 @@
     the dimension of the Kraus span. For $D=0$, both ranks are zero.
 \end{proof}
 
+\begin{lemma}[Matrix rank comparison under reindexing]
+    \label{lem:periodic_rank_comparison_reindex}
+    \lean{Matrix.rank_le_rank_map_of_reindexEndomorphism}
+    \leanok
+    Let $\alpha,\beta$ be finite index sets, let $e:\alpha\to\beta$ be a
+    bijection, and define $R_e(X)_{e(i),e(j)}=X_{ij}$.
+    For a complex-linear endomorphism $T$ of $\C^{\alpha\times\alpha}$,
+    put $T_e=R_eTR_e^{-1}$. If
+    $\operatorname{rank}Y\le\operatorname{rank}T_e(Y)$ for every $Y\ge0$,
+    then $\operatorname{rank}X\le\operatorname{rank}T(X)$ for every $X\ge0$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Reindexing preserves positivity and rank, and
+    $T_e(R_eX)=R_e(TX)$. Thus for $X\ge0$,
+    \begin{align}
+        \operatorname{rank}X=\operatorname{rank}R_eX
+        \le\operatorname{rank}T_e(R_eX)
+        =\operatorname{rank}R_e(TX)=\operatorname{rank}T(X). \notag
+    \end{align}
+\end{proof}
+
 \begin{lemma}[Rank under an injective positive map]
     \label{thm:periodic_injective_positive_rank}
     \lean{Matrix.rank_le_rank_map_of_injective_positive,
@@ -254,6 +277,7 @@
 
 \begin{proof}
     \leanok
+    \uses{lem:periodic_rank_comparison_reindex}
     The positive matrices bounded above by a positive multiple of $A$
     span the matrix algebra on its support. Positivity carries this span
     into the analogous span for $\Phi(A)$. Their complex dimensions are

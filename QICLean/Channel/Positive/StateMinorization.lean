@@ -249,4 +249,27 @@ theorem one_sub_stateMinorizationMass_comp_le
     hBmass, hCmass] at hbound
   nlinarith only [hbound]
 
+/-- A diagonal matrix unit with entry `1` is a pure coordinate density matrix. -/
+theorem single_mem_densityMatrices {d : ℕ} (i : Fin d) :
+    Matrix.single i i (1 : ℂ) ∈ densityMatrices d := by
+  refine ⟨?_, by simp⟩
+  rw [← diagonal_single, posSemidef_diagonal_iff]
+  intro j
+  by_cases hj : j = i <;> simp [hj]
+
+/-- Distinct diagonal coordinate projectors are distinct matrices. -/
+theorem single_diag_ne_of_ne {d : ℕ} {i j : Fin d} (hij : i ≠ j) :
+    (Matrix.single i i (1 : ℂ) : Matrix (Fin d) (Fin d) ℂ) ≠ Matrix.single j j 1 := by
+  intro he
+  have h := congrArg (fun A : Matrix (Fin d) (Fin d) ℂ => A i i) he
+  simp [hij.symm] at h
+
+/-- Every dimension at least two admits two distinct density matrices, witnessed by
+distinct diagonal coordinate projectors. -/
+theorem exists_ne_densityMatrices {d : ℕ} (hd : 2 ≤ d) :
+    ∃ P ∈ densityMatrices d, ∃ Q ∈ densityMatrices d, P ≠ Q :=
+  ⟨_, single_mem_densityMatrices ⟨0, by omega⟩,
+   _, single_mem_densityMatrices ⟨1, by omega⟩,
+   single_diag_ne_of_ne (by simp [Fin.ext_iff])⟩
+
 end Matrix
