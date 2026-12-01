@@ -4632,7 +4632,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     against every replacement state, so both constants are optimal.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{def:flip_operator,lem:symmetric_transpose_depolarizing_choi,
+    \uses{def:flip_operator,lem:qft_gates_unitary,thm:maximally_mixed_pos,
+        thm:maximally_mixed_trace,lem:choi_rect_linear,
+        lem:symmetric_transpose_depolarizing_choi,
         prop:antisymmetric_transpose_depolarizing_contraction,
         thm:source_branch_sum,lem:boundary_trace_norm_algebra,
         thm:trace_norm_duality_any_index,thm:random_trace_duality,

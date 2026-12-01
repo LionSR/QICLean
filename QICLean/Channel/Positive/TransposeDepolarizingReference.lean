@@ -33,9 +33,7 @@ local notation "BiMat " n:max r:max => Matrix (Fin n × Fin r) (Fin n × Fin r) 
 local notation "T₊" => symmetricTransposeDepolarizing d
 local notation "T₋" => antisymmetricTransposeDepolarizing d
 local notation "D₀" => tracePrepareMap (α := Fin d) (maximallyMixedOn (dA := d))
-private def endpointWeight (d : ℕ) : ℝ := ((d : ℝ) + 1) / (2 * d)
-
-local notation "p" => endpointWeight d
+local notation "p" => (((d : ℝ) + 1) / (2 * (d : ℝ)))
 
 /-- The maximally mixed replacement is a convex combination of the
 symmetric and antisymmetric transpose-depolarizing endpoints. -/
@@ -46,11 +44,11 @@ theorem tracePrepareMap_maximallyMixed_eq_transposeDepolarizing_combo (hd : 2 �
     sub_ne_zero.mpr (by exact_mod_cast (show d ≠ 1 by omega))
   have hdPlus : (d : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero d
   have hp : (p : ℂ) * ((((d : ℝ) + 1)⁻¹ : ℝ) : ℂ) = (2 * (d : ℂ))⁻¹ := by
-    simp only [endpointWeight, Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_mul,
+    simp only [Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_mul,
       Complex.ofReal_natCast, Complex.ofReal_ofNat, Complex.ofReal_one, Complex.ofReal_inv]
     field_simp
   have hm : ((1 - p : ℝ) : ℂ) * ((((d : ℝ) - 1)⁻¹ : ℝ) : ℂ) = (2 * (d : ℂ))⁻¹ := by
-    simp only [endpointWeight, Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_mul,
+    simp only [Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_mul,
       Complex.ofReal_natCast, Complex.ofReal_ofNat, Complex.ofReal_one, Complex.ofReal_inv,
       Complex.ofReal_sub]
     field_simp
@@ -95,10 +93,9 @@ private theorem endpoint_weights (hd : 2 ≤ d) :
   have h : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hz : (d : ℝ) ≠ 0 := by positivity
   have hp : 2 * p = 1 + 1 / (d : ℝ) := by
-    unfold endpointWeight
     field_simp
-  refine ⟨by unfold endpointWeight; positivity, ?_, hp, by linarith⟩
-  rw [sub_nonneg, endpointWeight]
+  refine ⟨by positivity, ?_, hp, by linarith⟩
+  rw [sub_nonneg]
   exact (div_le_iff₀ (by positivity)).2 (by linarith)
 
 /-- Against the maximally mixed replacement, both endpoint upper bounds
@@ -183,7 +180,6 @@ private theorem swapExpectation_antisymmetric_choi (hd : 2 ≤ d) :
     ChoiRectangular.choiMatrix_smul, e, swapExpectation_symmetric_choi hd, mul_one] at h
   have h₀ : (1 - p : ℝ) ≠ 0 := by
     have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hd
-    unfold endpointWeight
     exact ne_of_gt (sub_pos.mpr ((div_lt_iff₀ (by positivity)).2 (by linarith)))
   apply (mul_left_cancel₀ h₀)
   obtain ⟨_, _, h₂, _⟩ := endpoint_weights hd
