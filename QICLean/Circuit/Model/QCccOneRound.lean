@@ -10,7 +10,7 @@ import QICLean.Circuit.Model.QCcc
 
 Every unitary circuit `IsUnitaryCircuit Γ T U` on a system bounded by `B` outside `D` embeds
 directly as a `1`-block `QCcc` protocol of depth `T` with no intermediate measurements
-(`IsUnitaryCircuit.exists_isQCccBlock`). Every one-round measurement conversion
+(`IsUnitaryCircuit.isQCccBlock`). Every one-round measurement conversion
 `IsOneRoundConversion Γ T₁ T₂ φ ψ` between normalized pure states embeds into a `2`-block `QCcc`
 protocol of per-block depth `max T₁ T₂` (`IsOneRoundConversion.exists_isQCccProtocol`): its first
 block runs the pre-measurement unitary circuit `U` and measures the selected region sequentially
@@ -19,7 +19,7 @@ and its second block applies the trailing unitary circuit `U'`.
 
 ## Main results
 
-* `QuantumCircuit.IsUnitaryCircuit.exists_isQCccBlock` — unitary circuits embed as `1`-block
+* `QuantumCircuit.IsUnitaryCircuit.isQCccBlock` — unitary circuits embed as `1`-block
   `QCcc` protocols with no measurements.
 * `QuantumCircuit.IsOneRoundConversion.exists_isQCccProtocol` — one-round measurement conversions
   embed into `2`-block `QCcc` protocols with sequential `Nodup` measurements.
