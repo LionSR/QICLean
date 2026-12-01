@@ -13,6 +13,7 @@ import QICLean.Analysis.Real.BernsteinScalar
 import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 import QICLean.Analysis.Real.BirkhoffContractionScalar
 import QICLean.Analysis.Real.BirkhoffFiniteDiameter
+import QICLean.Analysis.Real.BirkhoffHopfSharpness
 import QICLean.Analysis.Real.BirkhoffOrderTransport
 import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 import QICLean.Analysis.Real.BirkhoffProjectiveGeometry

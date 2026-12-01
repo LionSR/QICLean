@@ -245,4 +245,62 @@ theorem exists_mem_interior_projectiveSegment_at_distance
     (interior_subset hx) (interior_subset hy) hx₀ hy₀ hxy hyx hd hdx
   exact ⟨t, ht, C.add_pos_smul_mem_interior (interior_subset hx) hy ht, h₁, h₂⟩
 
+/-- The real projective distance between two strictly ordered mixtures is
+the difference of their log output scale fractions. -/
+theorem finiteProjectiveDistance_mixtures {u v : E}
+    (hC : (C : ConvexCone ℝ E).Salient) (hu : u ∈ C) (hv : v ∈ C)
+    (hu₀ : u ≠ 0) (hv₀ : v ≠ 0) (huv : 0 < C.lowerRatio u v)
+    (hvu : 0 < C.lowerRatio v u) {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    let α := C.lowerRatio u v
+    let β := (C.lowerRatio v u)⁻¹
+    C.finiteProjectiveDistance (v + a • u) (v + b • u) =
+      Real.log ((1 + β * b) / (1 + β * a)) -
+        Real.log ((1 + α * b) / (1 + α * a)) := by
+  let α := C.lowerRatio u v
+  let n := C.lowerRatio v u
+  let x := v + a • u
+  let y := v + b • u
+  let t := b - a
+  change C.finiteProjectiveDistance x y =
+      Real.log ((1 + n⁻¹ * b) / (1 + n⁻¹ * a)) -
+        Real.log ((1 + α * b) / (1 + α * a))
+  have ht : 0 < t := sub_pos.mpr hab
+  have hn : 0 < n := hvu
+  have hα : 0 < α := huv
+  have hx : x ∈ C := C.add_mem hv (C.smul_mem hu ha.le)
+  have hx₀ : x ≠ 0 := by
+    intro hz
+    exact hC v hv hv₀ (by
+      change -v ∈ C
+      rw [neg_eq_of_add_eq_zero_right hz]
+      exact C.smul_mem hu ha.le)
+  have hxy : x + t • u = y := by dsimp [x, y, t]; module
+  obtain ⟨hxu, _, _, hux⟩ := lowerRatios_projectiveSegment hC hv hu hv₀ hu₀ ha
+  change C.lowerRatio x u = n + a at hxu
+  change C.lowerRatio u x = α / (1 + a * α) at hux
+  obtain ⟨_, hyx, hxy', _⟩ := lowerRatios_projectiveSegment hC hx hu hx₀ hu₀ ht
+  change C.lowerRatio (x + t • u) x = 1 + t * C.lowerRatio u x at hyx
+  change C.lowerRatio x (x + t • u) =
+    C.lowerRatio x u / (C.lowerRatio x u + t) at hxy'
+  rw [hxy, hux] at hyx
+  rw [hxy, hxu] at hxy'
+  have hb : 0 < b := ha.trans hab
+  have hnab : 0 < n + a := add_pos hn ha
+  have hβ : 0 < n⁻¹ := inv_pos.mpr hn
+  have hyx' : C.lowerRatio y x = (1 + α * b) / (1 + α * a) := by
+    rw [hyx, mul_comm α a]
+    field_simp [show 1 + a * α ≠ 0 by positivity]
+    dsimp [t]
+    ring
+  have hxy'' : C.lowerRatio x y = ((1 + n⁻¹ * b) / (1 + n⁻¹ * a))⁻¹ := by
+    rw [hxy', inv_div]
+    dsimp [t]
+    field_simp [hn.ne', show n + a + (b - a) ≠ 0 by linarith]
+    ring
+  have hN : 0 < (1 + n⁻¹ * b) / (1 + n⁻¹ * a) := by positivity
+  have hA : 0 < (1 + α * b) / (1 + α * a) := by positivity
+  rw [finiteProjectiveDistance, hxy'', hyx', Real.log_mul (inv_pos.mpr hN).ne' hA.ne',
+    Real.log_inv]
+  ring
+
 end ProperCone

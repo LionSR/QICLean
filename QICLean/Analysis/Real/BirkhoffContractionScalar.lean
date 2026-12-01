@@ -171,4 +171,32 @@ theorem birkhoff_endpoint_log_ratio_le {α β m M Δ : ℝ}
     _ ≤ tanh (log (β / α) / 4) * log (M / m) := birkhoff_log_ratio_le hα hαβ hr
     _ ≤ _ := mul_le_mul_of_nonneg_right (birkhoff_tanh_quarter_mono hΔ) (log_nonneg hr)
 
+/-- The derivative at the optimal mixture forces any secant bound to be
+at least the Birkhoff coefficient. -/
+theorem birkhoff_tanh_quarter_le_of_mixture_bound {α β c : ℝ} (hα : 0 < α) (hβ : 0 < β)
+    (h : let a := (√α * √β)⁻¹
+      ∀ s : ℝ, 0 < s →
+        log ((1 + β * a * exp s) / (1 + β * a)) -
+          log ((1 + α * a * exp s) / (1 + α * a)) ≤ c * s) :
+    tanh (log (β / α) / 4) ≤ c := by
+  let a := (√α * √β)⁻¹
+  have ha : 0 < a := by positivity
+  let f (s : ℝ) := log ((1 + β * a * exp s) / (1 + β * a)) -
+    log ((1 + α * a * exp s) / (1 + α * a))
+  have hd : HasDerivAt f (tanh (log (β / α) / 4)) 0 := by
+    have d := (hasDerivAt_birkhoff_logarithm (β * a) (mul_pos hβ ha) 0).sub
+      (hasDerivAt_birkhoff_logarithm (α * a) (mul_pos hα ha) 0)
+    simpa only [exp_zero, mul_one, birkhoff_logistic_derivative_attains hα hβ,
+      birkhoff_sqrt_ratio_eq_tanh hα hβ, Pi.sub_def, f, a] using d
+  have hz : f 0 = 0 := by
+    dsimp [f]
+    rw [exp_zero, mul_one, mul_one, div_self (by positivity), div_self (by positivity),
+      log_one, sub_self]
+  have hlim := (hasDerivWithinAt_iff_tendsto_slope' (s := Set.Ioi (0 : ℝ))
+    Set.self_notMem_Ioi).1 hd.hasDerivWithinAt
+  apply le_of_tendsto hlim
+  filter_upwards [self_mem_nhdsWithin] with s hs
+  rw [slope_def_field, sub_zero, hz, sub_zero]
+  exact (div_le_iff₀ hs).2 (h s hs)
+
 end Real
