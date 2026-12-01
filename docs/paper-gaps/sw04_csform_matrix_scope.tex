@@ -130,11 +130,12 @@ $z_i z_j^\ast=z_j^\ast$, whose $j$-th coordinate under $\varphi$ equals both
 $0$ and $\one_{d_j}$, a contradiction. Hence $z_i^\ast=z_i$ for every $i$, so
 each central cut $z_i\mathcal A$ is a unital $*$-algebra with unit $z_i$ and
 proper involution.\footnote{Formal declarations:
-    \leanid{IsProperStar.eq_zero_of_isSelfAdjoint_isNilpotent},
+    \leanid{IsProperStar.eq_zero_of_isSelfAdjoint_of_isNilpotent},
     \leanid{IsProperStar.eq_zero_of_isNilpotent_star_mul_self},
     \leanid{IsProperStar.isSemisimpleRing_of_finite},
     \leanid{StarAlgebra.CentralProjection},
-    \leanid{StarAlgebra.CentralCut}, and
+    \leanid{StarAlgebra.CentralCut},
+    \leanid{StarAlgebra.CentralCut.instIsProperStar}, and
     \leanid{StarAlgebra.star_symm_piSingle_one_eq_self}.}
 
 \subsection{Trace-free adjoint upgrade on each central cut}
@@ -214,9 +215,12 @@ $*$-isomorphism (\ref{eq:sw04_csform_matrix_scope_source_decomposition}) and
 the finite-dimensional Gelfand--Naimark representation $\pi$ isometric with
 respect to the $L^2$ operator norm on matrix blocks.\footnote{Formal
     declarations:
-    \leanid{StarAlgebra.exists_injective_starAlgHom_matrix},
-    \leanid{CStarAlgebra.exists_isometric_starAlgEquiv_pi_matrix}, and
-    \leanid{CStarAlgebra.exists_isometric_starAlgHom_matrix}; consumer:
+    \leanid{StarAlgebra.exists_injective_starAlgHom_matrix} in
+    \doclink{QICLean/Algebra/StarSubalgebra/FiniteCStarStructure}, and
+    \leanid{CStarAlgebra.exists_isometric_starAlgEquiv_pi_matrix},
+    \leanid{CStarAlgebra.exists_isometric_starAlgEquiv_matrix_of_isCentral},
+    and \leanid{CStarAlgebra.exists_isometric_starAlgHom_matrix} in
+    \doclink{QICLean/Analysis/Isometry/FiniteCStarIsometry}; consumer:
     \ghissue{463}.}
 
 \section{Verdict}

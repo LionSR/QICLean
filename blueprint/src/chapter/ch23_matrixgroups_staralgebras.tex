@@ -1082,7 +1082,7 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
 
 \begin{lemma}[Nilpotent self-adjoint elements vanish under a proper involution]
     \label{lem:proper_star_nilpotent_selfadjoint}
-    \lean{IsProperStar.eq_zero_of_isSelfAdjoint_isNilpotent,
+    \lean{IsProperStar.eq_zero_of_isSelfAdjoint_of_isNilpotent,
         IsProperStar.eq_zero_of_isNilpotent_star_mul_self}
     \leanok
     Let $R$ be a $*$-ring whose involution satisfies $x^*x=0\implies x=0$. If
@@ -1193,9 +1193,25 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
     Its associated submodule is $zA=\{a\in A\mid za=a\}$, and its
     \emph{central cut} is $zA$ equipped with the inherited addition,
     multiplication, scalar multiplication, and involution, with multiplicative
-    unit $z$. When the involution on $A$ satisfies $x^*x=0\implies x=0$, the
-    same property holds on the central cut $zA$.
+    unit $z$.
 \end{definition}
+
+\begin{lemma}[Central cuts preserve a proper involution]
+    \label{lem:central_cut_is_proper_star}
+    \lean{StarAlgebra.CentralCut.instIsProperStar}
+    \leanok
+    \uses{def:central_projection_cut}
+    Let $A$ be a $*$-ring whose involution satisfies $x^*x=0\implies x=0$, and
+    let $z\in A$ be a central projection. Then the central cut $zA$ also
+    satisfies $x^*x=0\implies x=0$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:central_projection_cut}
+    Because multiplication and involution in $zA$ are inherited from $A$,
+    $x^*x=0$ in $zA$ gives $x^*x=0$ in $A$, hence $x=0$ in $A$ and thus in $zA$.
+\end{proof}
 
 \begin{lemma}[Self-adjointness of Wedderburn minimal central idempotents]
     \label{lem:wedderburn_central_idempotents_selfadjoint}
@@ -1242,6 +1258,7 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
     \uses{thm:proper_star_semisimple,
         lem:wedderburn_central_idempotents_selfadjoint,
         def:central_projection_cut,
+        lem:central_cut_is_proper_star,
         thm:abstract_star_upgrade_matrix}
     By Theorem~\ref{thm:proper_star_semisimple}, $A$ is semisimple, so the
     Wedderburn--Artin theorem over the algebraically closed field $\C$ produces
@@ -1307,10 +1324,17 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
     \uses{thm:abstract_csform_direct_sum, def:central_projection_cut}
     Take the $*$-isomorphism $e\colon A\xrightarrow{\sim}\prod_{i=0}^{K-1}
     M_{d_i}(\C)$ of Theorem~\ref{thm:abstract_csform_direct_sum} and set
-    $z_i=e^{-1}(e_i)$. Transporting the properties of the coordinate units
-    $e_i$ shows that the $z_i$ are nonzero, pairwise orthogonal, minimal among
-    central projections, and sum to $1$. Orthogonality and $\sum_i z_i=1$ make
-    the summation map $\bigoplus_i z_i A\to A$ a linear isomorphism with
+    $z_i=e^{-1}(e_i)$. Since $e_i e_j=\delta_{ij}e_i$ and $\sum_i e_i=1$ in the
+    product algebra, applying $e^{-1}$ gives
+    \begin{align}
+        z_i z_j & =\delta_{ij}z_i, & \sum_{i=0}^{K-1} z_i & =1,
+        \notag
+    \end{align}
+    with $z_i\neq 0$ because $d_i>0$. For minimality, if $q$ is a central
+    projection satisfying $qz_i=q$, then $e(q)_j=0$ for $j\neq i$, while
+    $e(q)_i$ is a central idempotent in $M_{d_i}(\C)$, hence $0$ or
+    $\Id_{d_i}$, forcing $q=0$ or $q=z_i$. Orthogonality and $\sum_i z_i=1$
+    make the summation map $\bigoplus_i z_i A\to A$ a linear isomorphism with
     inverse $a\mapsto (z_i a)_i$. Restricting $e$ to each cut $z_i A$ yields a
     $*$-isomorphism onto $M_{d_i}(\C)$, whose centre is scalar.
 \end{proof}
@@ -1360,7 +1384,8 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
 
 \begin{theorem}[Isometric structure theorem for finite-dimensional $C^*$-algebras]
     \label{thm:abstract_cstar_isometric_csform}
-    \lean{CStarAlgebra.exists_isometric_starAlgEquiv_pi_matrix}
+    \lean{CStarAlgebra.exists_isometric_starAlgEquiv_pi_matrix,
+        CStarAlgebra.exists_isometric_starAlgEquiv_matrix_of_isCentral}
     \leanok
     Let $A$ be an abstract finite-dimensional unital complex $C^*$-algebra.
     Then there exist $K\in\N$, positive non-increasing integers
@@ -1371,7 +1396,9 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
         \notag
     \end{align}
     where each matrix factor carries the $L^2$ operator norm and the direct sum
-    carries the supremum norm. Together with
+    carries the supremum norm. When $A$ is additionally nontrivial with scalar
+    centre, there exist $r\ge 1$ and an isometric $*$-algebra isomorphism
+    $A\cong M_r(\C)$. Together with
     Theorems~\ref{thm:abstract_csform_uniqueness}
     and~\ref{thm:abstract_csform_central_cut}, this establishes
     Schumacher--Werner Proposition~``Csform''
@@ -1381,13 +1408,14 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
 
 \begin{proof}
     \leanok
-    \uses{thm:abstract_csform_direct_sum}
+    \uses{thm:abstract_csform_direct_sum, thm:abstract_csform_single_block}
     In a $C^*$-algebra the $C^*$-identity $\|x^*x\|=\|x\|^2$ implies
-    $x^*x=0\implies x=0$, so Theorem~\ref{thm:abstract_csform_direct_sum}
-    produces a $*$-isomorphism $e\colon A\xrightarrow{\sim}\prod_i M_{d_i}(\C)$
-    with positive non-increasing sizes. Since every injective $*$-homomorphism
-    between complex $C^*$-algebras is automatically isometric, $e$ is an
-    isometry.
+    $x^*x=0\implies x=0$, so Theorems~\ref{thm:abstract_csform_direct_sum}
+    and~\ref{thm:abstract_csform_single_block} produce the respective
+    $*$-isomorphisms $e\colon A\xrightarrow{\sim}\prod_i M_{d_i}(\C)$ and
+    $e\colon A\xrightarrow{\sim} M_r(\C)$. Since every injective
+    $*$-homomorphism between complex $C^*$-algebras is automatically isometric,
+    $e$ is an isometry in both cases.
 \end{proof}
 
 \begin{theorem}[Finite-dimensional Gelfand--Naimark theorem]

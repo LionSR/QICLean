@@ -5,8 +5,6 @@ Authors: QICLean contributors
 -/
 import Mathlib.Algebra.Central.Basic
 import Mathlib.Algebra.DirectSum.Module
-import Mathlib.Analysis.CStarAlgebra.Hom
-import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Data.Fin.Tuple.Sort
@@ -21,19 +19,19 @@ import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 import QICLean.Algebra.StarSubalgebra.Factor
 
 /-!
-# Structure theorem for abstract finite-dimensional C⋆-algebras
+# Algebraic structure theorem for abstract finite-dimensional proper ⋆-algebras
 
-Every abstract finite-dimensional complex unital C⋆-algebra — and more generally every
-finite-dimensional complex unital ⋆-algebra with a proper star (`star x * x = 0 → x = 0`,
-recorded by `IsProperStar`) — is ⋆-isomorphic to a finite direct sum of full complex matrix
+Every finite-dimensional complex unital ⋆-algebra with a proper star (`star x * x = 0 → x = 0`,
+recorded by `IsProperStar`) is ⋆-isomorphic to a finite direct sum of full complex matrix
 algebras `∏ i : Fin K, M_{d i}(ℂ)` with positive non-increasing block sizes
 `d 0 ≥ d 1 ≥ ⋯ ≥ 1`, uniquely determined up to isomorphism.
 
 Internally, cutting the algebra by the minimal projections `z i` of its centre gives
 `A = ⨁ i, z i · A`, where each central cut `z i · A` is a unital ⋆-algebra with scalar centre
 ⋆-isomorphic to `M_{d i}(ℂ)`. Mapping `∏ i, M_{d i}(ℂ)` block-diagonally into `M_D(ℂ)` yields
-the finite-dimensional Gelfand--Naimark theorem: every abstract finite-dimensional C⋆-algebra
-admits an isometric unital ⋆-representation into a concrete complex matrix algebra.
+a faithful unital ⋆-representation into a concrete complex matrix algebra. The isometric
+C⋆-algebra corollaries (for the L² operator norm) live in
+`QICLean.Analysis.Isometry.FiniteCStarIsometry`.
 
 ## References
 
@@ -49,7 +47,7 @@ namespace IsProperStar
 
 /-- In a ring with a proper star (`star x * x = 0 → x = 0`), every nilpotent self-adjoint element
 vanishes. -/
-theorem eq_zero_of_isSelfAdjoint_isNilpotent {R : Type*} [Ring R] [StarRing R] [IsProperStar R]
+theorem eq_zero_of_isSelfAdjoint_of_isNilpotent {R : Type*} [Ring R] [StarRing R] [IsProperStar R]
     {z : R} (hz : IsSelfAdjoint z) (hnil : IsNilpotent z) : z = 0 := by
   have hpow : ∀ k : ℕ, z ^ (2 ^ k) = 0 → z = 0 := fun k ↦ by
     induction k with
@@ -65,7 +63,7 @@ theorem eq_zero_of_isSelfAdjoint_isNilpotent {R : Type*} [Ring R] [StarRing R] [
 /-- In a ring with a proper star, if `star x * x` is nilpotent then `x = 0`. -/
 theorem eq_zero_of_isNilpotent_star_mul_self {R : Type*} [Ring R] [StarRing R] [IsProperStar R]
     {x : R} (hnil : IsNilpotent (star x * x)) : x = 0 :=
-  star_mul_self_eq_zero.mp (eq_zero_of_isSelfAdjoint_isNilpotent (.star_mul_self x) hnil)
+  star_mul_self_eq_zero.mp (eq_zero_of_isSelfAdjoint_of_isNilpotent (.star_mul_self x) hnil)
 
 /-- **Abstract semisimplicity from a proper star.** Every finite-dimensional unital algebra over a
 field equipped with a proper star involution (`star x * x = 0 → x = 0`) has vanishing Jacobson
@@ -345,7 +343,9 @@ instance : StarRing (CentralCut p) :=
     star_mul := fun _ _ ↦ CentralCut.ext (star_mul _ _),
     star_add := fun _ _ ↦ CentralCut.ext (star_add _ _) }
 
-instance [IsProperStar A] : IsProperStar (CentralCut p) :=
+/-- The central cut of a ring with a proper star inherits the proper-star property:
+`star x * x = 0` in `CentralCut p` implies `x = 0`. -/
+instance instIsProperStar [IsProperStar A] : IsProperStar (CentralCut p) :=
   ⟨fun hx ↦ CentralCut.ext (IsProperStar.eq_zero_of_star_mul_self_eq_zero
     (congrArg CentralCut.val hx))⟩
 
@@ -377,7 +377,7 @@ end CentralCuts
 
 section DirectSumStructure
 
-section PiSingleHelpers
+section PiSingleCoords
 variable {ι : Type*} [DecidableEq ι] {d : ι → ℕ}
 
 private theorem piSingle_one_mul (i : ι) (x : ∀ k : ι, Matrix (Fin (d k)) (Fin (d k)) ℂ) :
@@ -420,7 +420,7 @@ private theorem piSingle_one_ne_zero (hd : ∀ i, NeZero (d i)) (i : ι) :
   have := hd i; have : Nonempty (Fin (d i)) := ⟨⟨0, Nat.pos_of_ne_zero (NeZero.ne _)⟩⟩
   exact one_ne_zero h10
 
-end PiSingleHelpers
+end PiSingleCoords
 
 private theorem matrix_central_idempotent_eq_zero_or_one {n : ℕ} [NeZero n]
     {M : Matrix (Fin n) (Fin n) ℂ} (hcomm : ∀ X : Matrix (Fin n) (Fin n) ℂ, M * X = X * M)
@@ -489,7 +489,7 @@ theorem star_symm_piSingle_one_eq_self {A : Type*} [Ring A] [Algebra ℂ A] [Sta
     have := hd j; have : Nonempty (Fin (d j)) := ⟨⟨0, Nat.pos_of_ne_zero (NeZero.ne _)⟩⟩
     exact zero_ne_one hcontra
 
-section CentralProjHelpers
+section CentralProjectionConstruction
 variable {A : Type*} [Ring A] [Algebra ℂ A] [StarRing A] {ι : Type*} [DecidableEq ι] {d : ι → ℕ}
 
 private noncomputable def centralProjOfAlgEquiv
@@ -536,7 +536,7 @@ private noncomputable def centralCutAlgEquivOfPiEquiv
     rw [CentralCut.val_algebraMap, hz, map_smul, AlgEquiv.apply_symm_apply, Pi.smul_apply,
       Pi.single_eq_same, Algebra.algebraMap_eq_smul_one]
 
-end CentralProjHelpers
+end CentralProjectionConstruction
 
 private noncomputable def piMatrixReindexStarAlgEquiv {α β : Type*} {d : β → ℕ} (σ : α ≃ β) :
     (∀ j : β, Matrix (Fin (d j)) (Fin (d j)) ℂ) ≃⋆ₐ[ℂ]
@@ -837,31 +837,3 @@ theorem exists_injective_starAlgHom_matrix (A : Type*) [Ring A] [Algebra ℂ A] 
 end DirectSumStructure
 
 end StarAlgebra
-
-namespace CStarAlgebra
-
-open scoped Matrix.Norms.L2Operator
-
-/-- **Structure theorem for abstract finite-dimensional C⋆-algebras (Schumacher--Werner
-Proposition `Csform`).** Every abstract finite-dimensional complex unital C⋆-algebra `A` is
-isometrically ⋆-isomorphic to a finite direct sum `∏ i : Fin K, M_{d i}(ℂ)` with positive
-non-increasing block sizes `d 0 ≥ d 1 ≥ ⋯ ≥ 1`, where each matrix factor carries the L² operator
-norm and the product carries the supremum norm.
-Source: Schumacher--Werner, arXiv:quant-ph/0405174, Proposition `Csform`, lines 2082--2098. -/
-theorem exists_isometric_starAlgEquiv_pi_matrix (A : Type*) [CStarAlgebra A] [Module.Finite ℂ A] :
-    ∃ (K : ℕ) (d : Fin K → ℕ), (∀ i, 0 < d i) ∧ Antitone d ∧
-      ∃ e : A ≃⋆ₐ[ℂ] ∀ i : Fin K, Matrix (Fin (d i)) (Fin (d i)) ℂ, Isometry e := by
-  obtain ⟨K, d, hd, hant, ⟨e⟩⟩ := StarAlgebra.exists_starAlgEquiv_pi_matrix A
-  exact ⟨K, d, hd, hant, e, NonUnitalStarAlgHom.isometry e e.injective⟩
-
-/-- **Finite-dimensional Gelfand--Naimark theorem.** Every abstract finite-dimensional complex
-unital C⋆-algebra `A` admits an isometric unital ⋆-representation `π : A →⋆ₐ[ℂ] M_D(ℂ)` (for the
-L² operator norm on `M_D(ℂ)`), realizing `A` as a concrete matrix ⋆-subalgebra.
-Source: Schumacher--Werner, arXiv:quant-ph/0405174, Proposition `Csform`, lines 2082--2098. -/
-theorem exists_isometric_starAlgHom_matrix (A : Type*) [CStarAlgebra A] [Module.Finite ℂ A] :
-    ∃ (D : ℕ) (π : A →⋆ₐ[ℂ] Matrix (Fin D) (Fin D) ℂ),
-      Isometry π ∧ Nonempty (A ≃⋆ₐ[ℂ] π.range) := by
-  obtain ⟨D, π, hπ, heq⟩ := StarAlgebra.exists_injective_starAlgHom_matrix A
-  exact ⟨D, π, NonUnitalStarAlgHom.isometry π hπ, heq⟩
-
-end CStarAlgebra
