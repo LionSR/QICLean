@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
+import QICLean.Channel.Positive.DepolarizingProjective
 import QICLean.Channel.Positive.ProjectiveTraceContraction
 import QICLean.Channel.Positive.TransposeDepolarizing
 
@@ -28,21 +29,6 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 local notation "q" => ((d : ℝ) + 1)⁻¹
 local notation "r" => ((d : ℝ) - 1)⁻¹
 
-private theorem density_transpose_le_one {A : Mat} (hA : A ∈ densityMatrices d) :
-    Aᵀ ≤ 1 := by
-  have hs := hA.1.transpose
-  have hsum : ∑ i, hs.isHermitian.eigenvalues i = 1 := by
-    have h := congrArg Complex.re hs.isHermitian.trace_eq_sum_eigenvalues
-    simpa [trace_transpose, hA.2, Complex.re_sum] using h.symm
-  have ho : Aᵀ ≤ algebraMap ℝ Mat 1 := by
-    apply (le_algebraMap_iff_spectrum_le hs.isHermitian.isSelfAdjoint).2
-    intro x hx
-    rw [hs.isHermitian.spectrum_real_eq_range_eigenvalues] at hx
-    obtain ⟨i, rfl⟩ := hx
-    rw [← hsum]
-    exact Finset.single_le_sum (fun j _ ↦ hs.eigenvalues_nonneg j) (Finset.mem_univ _)
-  simpa only [map_one] using ho
-
 /-- All symmetric-endpoint images of density matrices lie between
 `I/(d+1)` and `2I/(d+1)` in positive-semidefinite order. -/
 theorem symmetricTransposeDepolarizing_density_order {A : Mat}
@@ -52,7 +38,7 @@ theorem symmetricTransposeDepolarizing_density_order {A : Mat}
   have hzero : (0 : Mat) ≤ Aᵀ := Matrix.nonneg_iff_posSemidef.mpr hA.1.transpose
   have htwo : (1 : Mat) + Aᵀ ≤ (2 : ℝ) • (1 : Mat) := by
     rw [two_smul]
-    exact add_le_add_right (density_transpose_le_one hA) _
+    exact add_le_add_right (densityMatrix_le_one ⟨hA.1.transpose, by simpa using hA.2⟩) _
   have hlo : (1 : Mat) ≤ 1 + Aᵀ := le_add_of_nonneg_right hzero
   have he : symmetricTransposeDepolarizing d A = q • ((1 : Mat) + Aᵀ) := by
     rw [symmetricTransposeDepolarizing_apply, hA.2, one_smul]
@@ -156,5 +142,86 @@ theorem projectiveContractionFactor_symmetricTransposeDepolarizing (hd : 2 ≤ d
   rw [div_one, Real.sqrt_one, hs] at h
   rw [← h, ENNReal.toReal_ofReal (by norm_num)]
   norm_num
+
+private theorem trace_antisymmetric_sq (hd : 2 ≤ d) (A : Mat) :
+    (((antisymmetricTransposeDepolarizing d) ^ 2) A).trace = A.trace := by
+  rw [pow_two]
+  change (antisymmetricTransposeDepolarizing d (antisymmetricTransposeDepolarizing d A)).trace = _
+  rw [trace_antisymmetricTransposeDepolarizing hd, trace_antisymmetricTransposeDepolarizing hd]
+
+private theorem antisymmetric_sq_density_affine (hd : 2 ≤ d) {A : Mat}
+    (hA : A ∈ densityMatrices d) :
+    ((antisymmetricTransposeDepolarizing d) ^ 2) A =
+      (r - r ^ 2) • (1 : Mat) + r ^ 2 • A := by
+  have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
+  have h₀ : (d : ℝ) ≠ 0 := by linarith
+  have h₁ : (d : ℝ) - 1 ≠ 0 := by linarith
+  have hs : (1 - r ^ 2) * (d : ℝ)⁻¹ = r - r ^ 2 := by
+    field_simp
+    ring
+  rw [antisymmetricTransposeDepolarizing_sq_apply hd, hA.2, one_smul,
+    maximallyMixedOn, ← Complex.ofReal_natCast, ← Complex.ofReal_inv, smul_smul,
+    ← Complex.ofReal_mul, hs, add_comm]
+  rfl
+
+private theorem antisymmetric_sq_density_coefficients (hd : 3 ≤ d) :
+    0 < r - r ^ 2 ∧ 0 < r := by
+  have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
+  have hr : 0 < r := inv_pos.mpr (by linarith)
+  have hr₁ : r < 1 := inv_lt_one_of_one_lt₀ (by linarith)
+  refine ⟨?_, hr⟩
+  have h := mul_pos hr (sub_pos.mpr hr₁)
+  linarith only [h, show r * (1 - r) = r - r ^ 2 by ring]
+
+/-- Two steps of the antisymmetric endpoint have finite interior diameter
+in every dimension at least three. -/
+theorem positiveMapProjectiveDiameter_antisymmetricTransposeDepolarizing_sq (hd : 3 ≤ d)
+    (hT : ∀ A : Mat, A.PosSemidef → (((antisymmetricTransposeDepolarizing d) ^ 2) A).PosSemidef) :
+    positiveMapProjectiveDiameter (antisymmetricTransposeDepolarizing d ^ 2) hT =
+      ENNReal.ofReal (2 * Real.log (((d : ℝ) - 1) / ((d : ℝ) - 2))) := by
+  have ha := (antisymmetric_sq_density_coefficients hd).1
+  have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
+  have h₁ : (d : ℝ) - 1 ≠ 0 := by linarith
+  have h₂ : (d : ℝ) - 2 ≠ 0 := by linarith
+  have h := positiveMapProjectiveDiameter_eq_of_affine_density_outputs (by omega) hT
+    (trace_antisymmetric_sq (by omega)) ha (sq_nonneg r)
+    (fun _ hA ↦ antisymmetric_sq_density_affine (by omega) hA)
+  have he : (r - r ^ 2 + r ^ 2) / (r - r ^ 2) = ((d : ℝ) - 1) / ((d : ℝ) - 2) := by
+    apply (div_eq_div_iff ha.ne' h₂).2
+    field_simp
+    ring
+  rw [he] at h
+  exact h
+
+/-- At dimension two the antisymmetric square leaves each density matrix
+unchanged, so its diameter stays infinite. -/
+theorem positiveMapProjectiveDiameter_antisymmetricTransposeDepolarizing_sq_two
+    (hT : ∀ A : Matrix (Fin 2) (Fin 2) ℂ, A.PosSemidef →
+      (((antisymmetricTransposeDepolarizing 2) ^ 2) A).PosSemidef) :
+    positiveMapProjectiveDiameter (antisymmetricTransposeDepolarizing 2 ^ 2) hT = ⊤ := by
+  refine positiveMapProjectiveDiameter_eq_top_of_scaled_density_outputs (by decide)
+    hT (trace_antisymmetric_sq (by decide)) (t := 1) zero_lt_one ?_
+  intro A hA
+  convert antisymmetric_sq_density_affine (d := 2) (by decide) hA using 1
+  norm_num
+
+/-- The projective contraction factor of the antisymmetric square is
+`1/(2d-3)` when the dimension is at least three. -/
+theorem projectiveContractionFactor_antisymmetricTransposeDepolarizing_sq (hd : 3 ≤ d)
+    (hT : ∀ A : Mat, A.PosSemidef → (((antisymmetricTransposeDepolarizing d) ^ 2) A).PosSemidef) :
+    (ProperCone.projectiveContractionFactor
+      (positiveMapProjectiveDiameter (antisymmetricTransposeDepolarizing d ^ 2) hT)).toReal
+        = 1 / (2 * (d : ℝ) - 3) := by
+  have ha := (antisymmetric_sq_density_coefficients hd).1
+  have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
+  have h₁ : (d : ℝ) - 1 ≠ 0 := by linarith
+  have h₂ : 2 * (d : ℝ) - 3 ≠ 0 := by linarith
+  have h₃ : 2 * (r - r ^ 2) + r ^ 2 ≠ 0 := by positivity
+  have h := projectiveContractionFactor_eq_of_affine_density_outputs (by omega) hT
+    (trace_antisymmetric_sq (by omega)) ha (sq_nonneg r)
+    (fun _ hA ↦ antisymmetric_sq_density_affine (by omega) hA)
+  refine h.trans ?_
+  field_simp
+  ring
 
 end Matrix

@@ -2549,8 +2549,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.one_le_exp_diameter_mul_sq_of_output_diagonals}
     \leanok
     \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
-    Let $T$ be a positive trace-preserving matrix map with finite
-    interior projective diameter $\Delta$. Suppose two density outputs
+    Let $T$ be a positive trace-preserving matrix map with nonzero input
+    dimension and finite interior projective diameter $\Delta$. Suppose two density outputs
     $X,Y$ have $Y_{ii}>0$ and $X_{jj}>0$, and satisfy
     $X_{ii}\le cY_{ii}$ and $Y_{jj}\le cX_{jj}$ for some $c\ge0$.
     Then $1\le e^\Delta c^2$.
@@ -4390,6 +4390,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{lem:positive_matrix_map_diameter_uniform_scale,
         lem:positive_matrix_map_diameter_diagonal_obstruction,
+        lem:density_matrix_le_one,
         prop:antisymmetric_transpose_depolarizing_contraction}
     Since $0\le\rho^{\mathsf T}\le I$ for every density matrix $\rho$,
     the formula for $T_+$ gives the asserted order interval. Thus every
@@ -4402,6 +4403,104 @@ Theorem~\ref{thm:trace_norm_abs}.
     vanish. Finite diameter would give the contradiction $1\le0$.
     In particular, infinite projective diameter can coexist with
     strict trace-norm contraction when $d\ge3$.
+\end{proof}
+
+\begin{lemma}[Density matrices are dominated by the identity]
+    \label{lem:density_matrix_le_one}
+    \lean{Matrix.densityMatrix_le_one}
+    \leanok
+    \uses{def:density_matrices}
+    Every density matrix $\rho$ satisfies $\rho \le I$ in the Loewner order.
+\end{lemma}
+\begin{proof}\leanok
+    Since $\rho$ is positive semidefinite with $\tr(\rho)=1$, every eigenvalue of
+    $\rho$ is nonnegative and sums to $1$, hence is at most $1$; therefore
+    $I - \rho$ is positive semidefinite.
+\end{proof}
+
+\begin{lemma}[Order interval for maximally mixed depolarization]
+    \label{lem:affine_density_output_order}
+    \lean{Matrix.affine_density_output_order}
+    \leanok
+    \uses{def:density_matrices}
+    For every density matrix $\rho$ and real scalars $a$ and $t\ge0$,
+    $aI \le aI + t\rho \le (a+t)I$ in the Loewner order.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:density_matrix_le_one}
+    Since $\rho$ is positive semidefinite and Lemma~\ref{lem:density_matrix_le_one}
+    gives $\rho \le I$, scaling by $t\ge0$ yields $0 \le t\rho \le tI$, and
+    adding $aI$ gives $aI \le aI + t\rho \le (a+t)I$.
+\end{proof}
+
+\begin{proposition}[Projective diameter for maximally mixed depolarization]
+    \label{prop:maximally_mixed_depolarization_projective_diameter}
+    \lean{Matrix.positiveMapProjectiveDiameter_eq_of_affine_density_outputs,
+        Matrix.positiveMapProjectiveDiameter_eq_top_of_scaled_density_outputs,
+        Matrix.projectiveContractionFactor_eq_of_affine_density_outputs}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
+    Let $T$ be a positive trace-preserving map in dimension $d\ge2$,
+    and suppose $T(\rho)=aI+t\rho$ on every density matrix, with
+    $a>0$ and $t\ge0$. Its diameter is $2\log((a+t)/a)$ and
+    its Birkhoff coefficient is $t/(2a+t)$. If $a=0$ and $t>0$
+    instead, the diameter is infinite.
+\end{proposition}
+\begin{proof}\leanok
+    \uses{lem:affine_density_output_order,
+        lem:positive_matrix_map_diameter_uniform_scale,
+        lem:positive_matrix_map_diameter_diagonal_obstruction,
+        lem:birkhoff_scalar_logistic_bound}
+    By Lemma~\ref{lem:affine_density_output_order}, $aI\le T(\rho)\le(a+t)I$
+    for every density matrix $\rho$, giving the upper bound
+    $-\log(c^2)$ for $c=a/(a+t)$. Two distinct coordinate states have
+    opposite diagonal ratios equal to $c$, giving the same lower bound.
+    By Lemma~\ref{lem:birkhoff_scalar_logistic_bound} applied at
+    $\Delta = 2\log((a+t)/a) = \log\bigl((a+t)^2/a^2\bigr)$ with $a>0$ and $t\ge0$,
+    the Birkhoff coefficient is
+    \begin{align}
+        k(\Delta)
+        = \tanh(\Delta/4)
+        = \frac{\sqrt{(a+t)^2}-\sqrt{a^2}}{\sqrt{(a+t)^2}+\sqrt{a^2}}
+        = \frac{(a+t)-a}{(a+t)+a}
+        = \frac{t}{2a+t}.
+        \notag
+    \end{align}
+    If $a=0$ then the same diagonal ratios vanish, which excludes finite
+    diameter. This is the maximally mixed case of
+    \cite[Appendix~B, Equations~(B2)--(B3)]{ReebKastoryanoWolf2011Hilbert}.
+\end{proof}
+
+\begin{corollary}[Projective diameter after two antisymmetric steps]
+    \label{cor:antisymmetric_transpose_depolarizing_square_diameter}
+    \lean{Matrix.positiveMapProjectiveDiameter_antisymmetricTransposeDepolarizing_sq,
+        Matrix.positiveMapProjectiveDiameter_antisymmetricTransposeDepolarizing_sq_two,
+        Matrix.projectiveContractionFactor_antisymmetricTransposeDepolarizing_sq}
+    \leanok
+    \uses{def:antisymmetric_transpose_depolarizing,
+        def:positive_matrix_map_projective_diameter}
+    For $d\ge3$, the square of the antisymmetric endpoint has diameter
+    $2\log((d-1)/(d-2))$ and Birkhoff coefficient $1/(2d-3)$.
+    At $d=2$ the diameter is infinite.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{prop:antisymmetric_transpose_depolarizing_square_minorant,
+        prop:antisymmetric_transpose_depolarizing_contraction,
+        prop:maximally_mixed_depolarization_projective_diameter}
+    Specializing Proposition~\ref{prop:antisymmetric_transpose_depolarizing_square_minorant}
+    to any density matrix $\rho$ ($\tr(\rho)=1$) gives the affine depolarizing action
+    \begin{align}
+        T_-^2(\rho)
+        = \frac{d-2}{(d-1)^2}\,I + \frac{1}{(d-1)^2}\,\rho,
+        \notag
+    \end{align}
+    with $a=(d-2)/(d-1)^2$ and $t=(d-1)^{-2}$, while trace preservation follows from
+    Proposition~\ref{prop:antisymmetric_transpose_depolarizing_contraction}. For $d\ge3$,
+    $a>0$, $a+t=(d-1)^{-1}$, and $2a+t=(2d-3)/(d-1)^2$, so substituting into
+    Proposition~\ref{prop:maximally_mixed_depolarization_projective_diameter} yields
+    $\Delta(T_-^2)=2\log((a+t)/a)=2\log((d-1)/(d-2))$ and
+    $k(\Delta(T_-^2))=t/(2a+t)=1/(2d-3)$. For $d=2$ we have $a=0$ and $t=1$, so
+    $T_-^2(\rho)=\rho$ and the diameter is infinite.
 \end{proof}
 
 \begin{theorem}[State-minorization mass of qubit damping]
