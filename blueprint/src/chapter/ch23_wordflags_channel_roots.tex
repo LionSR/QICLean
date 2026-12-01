@@ -579,9 +579,12 @@ boundary perturbations.
 
 \begin{proof}
     \leanok
-    The imaginary-part map on $\C^{n\times n}$ is real-linear and surjective
-    onto $V$, with kernel $V$. Applying rank--nullity over $\R$ gives
-    $2\dim_{\R}V = \dim_{\R}\C^{n\times n} = 2|n|^2$, so $\dim_{\R}V = |n|^2$.
+    \uses{thm:hastings05_constructed_ground_basis}
+    The canonical $\ast$-algebra isomorphism between $\C^{n\times n}$ and the
+    bounded linear endomorphisms of $\C^n$ restricts to an $\R$-linear
+    isomorphism between their Hermitian subspaces, so
+    $\dim_{\R}V = (\dim_{\C}\C^n)^2 = |n|^2$ by
+    Theorem~\ref{thm:hastings05_constructed_ground_basis}.
 \end{proof}
 
 \begin{theorem}[Rank reduction under real-linear measurements]
