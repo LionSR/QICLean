@@ -21,3 +21,4 @@ import QICLean.Algebra.StarSubalgebra.Semisimple
 import QICLean.Algebra.StarSubalgebra.SimpleModule
 import QICLean.Algebra.StarSubalgebra.Spatial
 import QICLean.Algebra.StarSubalgebra.StarClosedSemisimple
+import QICLean.Algebra.StarSubalgebra.TensorSupportAlgebra
