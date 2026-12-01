@@ -4421,16 +4421,28 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{definition}[Constant-basis and no-switch events]
     \label{def:trace_memory_qubit_basis_events}
-    \lean{Matrix.qubitConstantBasisEvent,Matrix.qubitNoBasisSwitchEvent,
-        Matrix.measurableSet_qubitConstantBasisEvent,Matrix.measurableSet_qubitNoBasisSwitchEvent}
+    \lean{Matrix.qubitConstantBasisEvent,Matrix.qubitNoBasisSwitchEvent}
     \leanok
     \uses{def:trace_memory_binary_pinching}
     For a Boolean random schedule $b_t$, the event $C_v(s,n)$ consists
     of the samples on which $b_{s+j}=v$ for all $0\le j<n$.
     The no-switch event is $E(s,n)=C_0(s,n)\cup C_1(s,n)$.
-    If the coordinate choices are measurable, these events are measurable.
     The empty window has $E(s,0)=\Omega$.
 \end{definition}
+
+\begin{lemma}[Measurability of the no-switch events]
+    \label{lem:trace_memory_qubit_basis_events_measurable}
+    \lean{Matrix.measurableSet_qubitConstantBasisEvent,Matrix.measurableSet_qubitNoBasisSwitchEvent}
+    \leanok
+    \uses{def:trace_memory_qubit_basis_events}
+    If each coordinate choice $b_t$ is measurable, then $C_v(s,n)$ and
+    $E(s,n)$ are measurable sets.
+\end{lemma}
+\begin{proof}\leanok
+    Each $C_v(s,n)=\bigcap_{j=0}^{n-1}\{b_{s+j}=v\}$ is a finite
+    intersection of measurable preimages of singletons, and
+    $E(s,n)=C_0(s,n)\cup C_1(s,n)$ is the union of two such sets.
+\end{proof}
 
 \begin{proposition}[The coefficient is the no-switch indicator]
     \label{prop:trace_memory_qubit_basis_indicator}
@@ -4438,8 +4450,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.qubitBasisDephasing_not_replacement_iff_mem_no_switch,
         Matrix.measurable_traceMemoryCoefficient_qubitBasisDephasing}
     \leanok
-    \uses{def:trace_memory_qubit_basis_events,cor:trace_memory_qubit_dephasing_switch,
-        thm:trace_memory_replacement_comparison}
+    \uses{def:trace_memory_qubit_basis_events,lem:trace_memory_qubit_basis_events_measurable,
+        cor:trace_memory_qubit_dephasing_switch,thm:trace_memory_replacement_comparison}
     Let $W_\omega(s,n)$ be the qubit dephasing window determined by
     $b_t(\omega)$ and put $\tau=I/2$. Pointwise,
     \[
@@ -4463,7 +4475,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.measure_qubitBasisDephasing_not_replacement_iid,
         Matrix.integral_traceMemoryCoefficient_qubitBasisDephasing_iid}
     \leanok
-    \uses{prop:trace_memory_qubit_basis_indicator,def:trace_memory_qubit_basis_events}
+    \uses{prop:trace_memory_qubit_basis_indicator,def:trace_memory_qubit_basis_events,
+        lem:trace_memory_qubit_basis_events_measurable}
     Suppose the basis choices are measurable and independent and have
     $\mathbb P(b_t=1)=p$ for all $t$, with $0\le p\le1$. For $n\ge1$,
     \[
@@ -4492,9 +4505,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     for all $n\ge N$. The threshold may depend on the sample and on $s$.
 \end{corollary}
 \begin{proof}\leanok
-    For fixed $s$, the sum of the failure probabilities for $n\ge1$
-    is a sum of two convergent geometric series. The first
-    Borel--Cantelli lemma gives eventual absence of failure.
+    For fixed $s$, since $0<p<1$ makes both geometric series converge,
+    \[
+        \sum_{n\ge1}\mathbb P\bigl(W_\omega(s,n)\ne R_\tau\bigr)
+          =\sum_{n\ge1}\bigl(p^n+(1-p)^n\bigr)<\infty.
+    \]
+    The first Borel--Cantelli lemma gives eventual absence of failure.
     The intersection over integer starting times still has full measure.
 \end{proof}
 
