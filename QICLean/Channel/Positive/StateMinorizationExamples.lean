@@ -89,7 +89,7 @@ theorem stateMinorizationMass_amplitudeDamping_eq_zero {r : ℝ} (hr : 0 < r) (h
   simpa [hz] using hmass.symm
 
 /-- Complete damping is a reset and has state-minorization mass one. -/
-theorem stateMinorizationMass_amplitudeDamping_zero :
+theorem stateMinorizationMass_amplitudeDamping_zero_eq_one :
     stateMinorizationMass (amplitudeDamping 0) = 1 := by
   have hT := amplitudeDamping_isKrausCPTP (r := 0) le_rfl zero_le_one
   apply (stateMinorizationMass_eq_one_iff_eq_tracePrepare hT.isKrausCP.isPositiveMap

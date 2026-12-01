@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import QICLean.Algebra.PartialTrace
 import QICLean.Channel.Positive.TraceMemoryCoefficient
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # State-level Markov–Dobrushin minorization
@@ -88,12 +89,6 @@ theorem zero_mem_stateMinorants {T : Mat a →ₗ[ℂ] Mat b} (hT : IsPositiveMa
     0 ∈ stateMinorants T :=
   ⟨PosSemidef.zero, fun ψ _ => nonneg_iff_posSemidef.mpr (hT _ (pureStateProj_posSemidef ψ))⟩
 
-private theorem trace_eq_ofReal_re_of_posSemidef {B : Mat b} (hB : B.PosSemidef) :
-    (B.trace.re : ℂ) = B.trace := by
-  have h := Complex.norm_of_nonneg' hB.trace_nonneg
-  have hre : ‖B.trace‖ = B.trace.re := by simpa using congrArg Complex.re h
-  exact (congrArg Complex.ofReal hre).symm.trans h
-
 /-- Each admissible lower bound for a trace-preserving map has trace between
 zero and one, as long as there exists an input density matrix. -/
 theorem stateMinorant_trace_mem_Icc {T : Mat a →ₗ[ℂ] Mat b}
@@ -129,7 +124,7 @@ theorem isCompact_stateMinorants {T : Mat a →ₗ[ℂ] Mat b}
   intro B hB
   have hpos := (mem_stateMinorants_iff_le_density_outputs.1 hB).1
   refine ⟨hpos, ?_⟩
-  rw [← trace_eq_ofReal_re_of_posSemidef hpos, Complex.norm_real,
+  rw [hpos.isHermitian.trace_eq_ofReal_re, Complex.norm_real,
     Real.norm_eq_abs, abs_of_nonneg (stateMinorant_trace_mem_Icc htr hτ hB).1]
   exact (stateMinorant_trace_mem_Icc htr hτ hB).2
 
@@ -184,7 +179,7 @@ theorem traceMemoryCoefficient_le_one_sub_minorant_trace {T : Mat a →ₗ[ℂ] 
   have hscale (X : Mat a) : (R X).trace = ((1 - B.trace.re : ℝ) : ℂ) * X.trace := by
     change ((T - tracePrepareMap (α := Fin a) B) X).trace = _
     rw [LinearMap.sub_apply, trace_sub, htr, tracePrepareMap_trace,
-      Complex.ofReal_sub, Complex.ofReal_one, trace_eq_ofReal_re_of_posSemidef hpos]
+      Complex.ofReal_sub, Complex.ofReal_one, ← hpos.isHermitian.trace_eq_ofReal_re]
     ring
   have hc := sub_nonneg.mpr (stateMinorant_trace_mem_Icc htr hτ hB).2
   apply (traceMemoryCoefficient_isLeast T).2
@@ -228,7 +223,7 @@ theorem comp_stateMinorant {T : Mat a →ₗ[ℂ] Mat b} {S : Mat b →ₗ[ℂ] 
   have hd : (T P - B).PosSemidef := le_iff.mp (hBle P hP)
   have ht : (T P - B).trace = ((1 - B.trace.re : ℝ) : ℂ) := by
     rw [trace_sub, hTtr, hP.2, Complex.ofReal_sub, Complex.ofReal_one,
-      trace_eq_ofReal_re_of_posSemidef hBpos]
+      ← hBpos.isHermitian.trace_eq_ofReal_re]
   have hres := hCres _ hd
   rw [LinearMap.sub_apply, tracePrepareMap_apply, ht, map_sub, sub_sub] at hres
   exact le_iff.mpr hres
