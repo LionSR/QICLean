@@ -84,7 +84,9 @@ theorem integral_range_prod_traceMemoryBounds
     hind.integral_fun_prod_eq_prod_integral (fun j => (hB j).aestronglyMeasurable)
 
 omit [IsProbabilityMeasure μ] in
-private theorem integral_range_prod_le_pow
+/-- A common mean bound for independent blocks bounds the product mean
+by its corresponding power. -/
+theorem integral_range_prod_traceMemoryBounds_le_pow
     {B : ℕ → Ω → ℝ} (hB : ∀ j, Measurable (B j)) (hInd : iIndepFun B μ)
     (hunit : ∀ j ω, B j ω ∈ Set.Icc (0 : ℝ) 1)
     {r : ℝ} (hmean : ∀ j, (∫ ω, B j ω ∂μ) ≤ r) (k : ℕ) :
@@ -95,25 +97,63 @@ private theorem integral_range_prod_le_pow
   exact Finset.prod_le_prod₀ (fun j _ => integral_nonneg (fun ω => (hunit j ω).1))
     (fun j _ => hmean j)
 
-/-- Markov's inequality at level \(\eta^k\) for the product of `k` block
-bounds with individual means at most `r`. -/
-theorem measure_range_prod_traceMemoryBounds_ge
-    {B : ℕ → Ω → ℝ} (hB : ∀ j, Measurable (B j)) (hInd : iIndepFun B μ)
+/-- A measurable product of unit-interval block bounds is integrable. -/
+theorem integrable_range_prod_traceMemoryBounds
+    {B : ℕ → Ω → ℝ} (hB : ∀ j, Measurable (B j))
+    (hunit : ∀ j ω, B j ω ∈ Set.Icc (0 : ℝ) 1) (k : ℕ) :
+    Integrable (fun ω => ∏ j ∈ Finset.range k, B j ω) μ :=
+  integrable_of_mem_unit_interval
+    (Finset.measurable_fun_prod (Finset.range k) (fun j _ => hB j))
+    (range_prod_mem_unit_interval hunit k)
+
+/-- Markov's inequality at a geometric threshold only needs a bound
+on the product mean, regardless of how that bound was obtained. -/
+theorem measure_range_prod_traceMemoryBounds_ge_of_integral_le
+    {B : ℕ → Ω → ℝ} (hB : ∀ j, Measurable (B j))
     (hunit : ∀ j ω, B j ω ∈ Set.Icc (0 : ℝ) 1)
-    {r η : ℝ} (hr : 0 ≤ r) (hη : 0 < η) (hmean : ∀ j, (∫ ω, B j ω ∂μ) ≤ r) (k : ℕ) :
+    {r η : ℝ} (hr : 0 ≤ r) (hη : 0 < η) (k : ℕ)
+    (hmean : (∫ ω, ∏ j ∈ Finset.range k, B j ω ∂μ) ≤ r ^ k) :
     μ {ω | η ^ k ≤ ∏ j ∈ Finset.range k, B j ω} ≤ ENNReal.ofReal ((r / η) ^ k) := by
-  let f : Ω → ℝ := fun ω => ∏ j ∈ Finset.range k, B j ω
-  have hunit' : ∀ ω, f ω ∈ Set.Icc (0 : ℝ) 1 := range_prod_mem_unit_interval hunit k
-  have hint : Integrable f μ := integrable_of_mem_unit_interval
-    (Finset.measurable_fun_prod (Finset.range k) (fun j _ => hB j)) hunit'
   have hm := mul_meas_ge_le_integral_of_nonneg
-    (ae_of_all μ fun ω => (hunit' ω).1) hint (η ^ k)
+    (ae_of_all μ fun ω => (range_prod_mem_unit_interval hunit k ω).1)
+    (integrable_range_prod_traceMemoryBounds hB hunit k) (η ^ k)
   apply (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top μ _)
     (pow_nonneg (div_nonneg hr hη.le) _)).2
   rw [div_pow]
   apply (le_div_iff₀ (pow_pos hη _)).mpr
   rw [mul_comm]
-  exact hm.trans (integral_range_prod_le_pow hB hInd hunit hmean k)
+  exact hm.trans hmean
+
+/-- Markov's inequality at level \(\eta^k\) for the product of `k` block
+bounds with individual means at most `r`. -/
+theorem measure_range_prod_traceMemoryBounds_ge
+    {B : ℕ → Ω → ℝ} (hB : ∀ j, Measurable (B j)) (hInd : iIndepFun B μ)
+    (hunit : ∀ j ω, B j ω ∈ Set.Icc (0 : ℝ) 1)
+    {r η : ℝ} (hr : 0 ≤ r) (hη : 0 < η)
+    (hmean : ∀ j, (∫ ω, B j ω ∂μ) ≤ r) (k : ℕ) :
+    μ {ω | η ^ k ≤ ∏ j ∈ Finset.range k, B j ω} ≤ ENNReal.ofReal ((r / η) ^ k) := by
+  exact measure_range_prod_traceMemoryBounds_ge_of_integral_le hB hunit hr hη k
+    (integral_range_prod_traceMemoryBounds_le_pow hB hInd hunit hmean k)
+
+/-- A geometric moment bound makes the events exceeding a looser
+geometric envelope summable. -/
+theorem ae_eventually_range_prod_traceMemoryBounds_lt_of_integral_le
+    {B : ℕ → Ω → ℝ} (hB : ∀ j, Measurable (B j))
+    (hunit : ∀ j ω, B j ω ∈ Set.Icc (0 : ℝ) 1)
+    {r η : ℝ} (hr : 0 ≤ r) (hrη : r < η)
+    (hmean : ∀ k, (∫ ω, ∏ j ∈ Finset.range k, B j ω ∂μ) ≤ r ^ k) :
+    ∀ᵐ ω ∂μ, ∀ᶠ k in atTop, (∏ j ∈ Finset.range k, B j ω) < η ^ k := by
+  have hη₀ : 0 < η := hr.trans_lt hrη
+  have hratio : r / η < 1 := (div_lt_one hη₀).2 hrη
+  let bad (k : ℕ) : Set Ω := {ω | η ^ k ≤ ∏ j ∈ Finset.range k, B j ω}
+  have hsum : (∑' k, μ (bad k)) < ∞ := by
+    refine (ENNReal.tsum_le_tsum (fun k =>
+      measure_range_prod_traceMemoryBounds_ge_of_integral_le hB hunit hr hη₀ k
+        (hmean k))).trans_lt ?_
+    simp only [ENNReal.ofReal_pow (div_nonneg hr hη₀.le)]
+    exact tsum_geometric_lt_top.mpr (by simpa using hratio)
+  exact (ae_eventually_notMem hsum.ne).mono (fun ω h =>
+    h.mono (fun k hk => lt_of_not_ge hk))
 
 /-- The block-bound product eventually lies below every fixed looser
 geometric envelope with base strictly above the mean bound. -/
@@ -123,16 +163,8 @@ theorem ae_eventually_range_prod_traceMemoryBounds_lt
     {r η : ℝ} (hr : 0 ≤ r) (hrη : r < η)
     (hmean : ∀ j, (∫ ω, B j ω ∂μ) ≤ r) :
     ∀ᵐ ω ∂μ, ∀ᶠ k in atTop, (∏ j ∈ Finset.range k, B j ω) < η ^ k := by
-  have hη₀ : 0 < η := hr.trans_lt hrη
-  have hratio : r / η < 1 := (div_lt_one hη₀).2 hrη
-  let bad (k : ℕ) : Set Ω := {ω | η ^ k ≤ ∏ j ∈ Finset.range k, B j ω}
-  have hsum : (∑' k, μ (bad k)) < ∞ := by
-    refine (ENNReal.tsum_le_tsum (fun k =>
-      measure_range_prod_traceMemoryBounds_ge hB hInd hunit hr hη₀ hmean k)).trans_lt ?_
-    simp only [ENNReal.ofReal_pow (div_nonneg hr hη₀.le)]
-    exact tsum_geometric_lt_top.mpr (by simpa using hratio)
-  exact (ae_eventually_notMem hsum.ne).mono (fun ω h =>
-    h.mono (fun k hk => lt_of_not_ge hk))
+  exact ae_eventually_range_prod_traceMemoryBounds_lt_of_integral_le hB hunit hr hrη
+    (integral_range_prod_traceMemoryBounds_le_pow hB hInd hunit hmean)
 
 variable (T : Ω → ℤ → Module.End ℂ (Matrix (Fin d) (Fin d) ℂ))
 variable (hT : ∀ ω t, Set.MapsTo (T ω t) (densityMatrices d) (densityMatrices d))
@@ -142,20 +174,53 @@ variable (hbound : ∀ j ω,
 
 include hT hbound
 
+/-- A product-moment bound gives a tail bound even without measurability
+of the full channel coefficient. -/
+theorem measure_traceMemoryCoefficient_channelTimeWindow_ge_of_product_moment
+    (hB : ∀ j, Measurable (B j))
+    (hunit : ∀ j ω, B j ω ∈ Set.Icc (0 : ℝ) 1)
+    {r η : ℝ} (hr : 0 ≤ r) (hη : 0 < η)
+    (hmean : ∀ k, (∫ ω, ∏ j ∈ Finset.range k, B j ω ∂μ) ≤ r ^ k)
+    (n : ℕ) :
+    μ {ω | η ^ (n / L) ≤ traceMemoryCoefficient (channelTimeWindow (T ω) s n)} ≤
+      ENNReal.ofReal ((r / η) ^ (n / L)) := by
+  refine le_trans (measure_mono ?_)
+    (measure_range_prod_traceMemoryBounds_ge_of_integral_le hB hunit hr hη (n / L)
+      (hmean (n / L)))
+  intro ω hω
+  exact hω.trans (traceMemoryCoefficient_channelTimeWindow_le_prod_div
+    (T ω) (hT ω) s L n (fun j => B j ω) (fun j _ => hbound j ω))
+
 /-- A finite-window tail bound for the trace-memory coefficient follows
 by inclusion in the corresponding block-product event. The channel
 coefficient itself need not be assumed measurable. -/
 theorem measure_traceMemoryCoefficient_channelTimeWindow_ge
     (hB : ∀ j, Measurable (B j)) (hInd : iIndepFun B μ)
     (hunit : ∀ j ω, B j ω ∈ Set.Icc (0 : ℝ) 1)
-    {r η : ℝ} (hr : 0 ≤ r) (hη : 0 < η) (hmean : ∀ j, (∫ ω, B j ω ∂μ) ≤ r) (n : ℕ) :
+    {r η : ℝ} (hr : 0 ≤ r) (hη : 0 < η)
+    (hmean : ∀ j, (∫ ω, B j ω ∂μ) ≤ r) (n : ℕ) :
     μ {ω | η ^ (n / L) ≤ traceMemoryCoefficient (channelTimeWindow (T ω) s n)} ≤
       ENNReal.ofReal ((r / η) ^ (n / L)) := by
-  refine le_trans (measure_mono ?_)
-    (measure_range_prod_traceMemoryBounds_ge hB hInd hunit hr hη hmean (n / L))
-  intro ω hω
-  exact hω.trans (traceMemoryCoefficient_channelTimeWindow_le_prod_div
-    (T ω) (hT ω) s L n (fun j => B j ω) (fun j _ => hbound j ω))
+  exact measure_traceMemoryCoefficient_channelTimeWindow_ge_of_product_moment (μ := μ)
+    T hT s L hbound hB hunit hr hη
+    (integral_range_prod_traceMemoryBounds_le_pow hB hInd hunit hmean) n
+
+/-- The mean of a measurable window coefficient is bounded by the
+mean of the corresponding block product. -/
+theorem integral_traceMemoryCoefficient_channelTimeWindow_le_pow_div_of_product_moment
+    (hB : ∀ j, Measurable (B j))
+    (hunit : ∀ j ω, B j ω ∈ Set.Icc (0 : ℝ) 1)
+    {r : ℝ} (hmean : ∀ k, (∫ ω, ∏ j ∈ Finset.range k, B j ω ∂μ) ≤ r ^ k) (n : ℕ)
+    (hκ : Measurable (fun ω => traceMemoryCoefficient (channelTimeWindow (T ω) s n))) :
+    (∫ ω, traceMemoryCoefficient (channelTimeWindow (T ω) s n) ∂μ) ≤ r ^ (n / L) := by
+  have hκint := integrable_of_mem_unit_interval (μ := μ) hκ (fun ω =>
+    ⟨traceMemoryCoefficient_nonneg _,
+      traceMemoryCoefficient_channelTimeWindow_le_one (T ω) (hT ω) s n⟩)
+  have hprodint := integrable_range_prod_traceMemoryBounds (μ := μ) hB hunit (n / L)
+  refine (integral_mono hκint hprodint (fun ω =>
+    traceMemoryCoefficient_channelTimeWindow_le_prod_div (T ω) (hT ω) s L n
+      (fun j => B j ω) (fun j _ => hbound j ω))).trans ?_
+  exact hmean (n / L)
 
 /-- If the window coefficient is measurable, its expectation is bounded by
 the geometric mean envelope for the independent complete blocks. -/
@@ -165,16 +230,27 @@ theorem integral_traceMemoryCoefficient_channelTimeWindow_le_pow_div
     {r : ℝ} (hmean : ∀ j, (∫ ω, B j ω ∂μ) ≤ r) (n : ℕ)
     (hκ : Measurable (fun ω => traceMemoryCoefficient (channelTimeWindow (T ω) s n))) :
     (∫ ω, traceMemoryCoefficient (channelTimeWindow (T ω) s n) ∂μ) ≤ r ^ (n / L) := by
-  have hκint := integrable_of_mem_unit_interval (μ := μ) hκ (fun ω =>
-    ⟨traceMemoryCoefficient_nonneg _,
-      traceMemoryCoefficient_channelTimeWindow_le_one (T ω) (hT ω) s n⟩)
-  have hprodint := integrable_of_mem_unit_interval (μ := μ)
-    (Finset.measurable_fun_prod (Finset.range (n / L)) (fun j _ => hB j))
-    (range_prod_mem_unit_interval hunit (n / L))
-  refine (integral_mono hκint hprodint (fun ω =>
-    traceMemoryCoefficient_channelTimeWindow_le_prod_div (T ω) (hT ω) s L n
-      (fun j => B j ω) (fun j _ => hbound j ω))).trans ?_
-  exact integral_range_prod_le_pow hB hInd hunit hmean (n / L)
+  exact integral_traceMemoryCoefficient_channelTimeWindow_le_pow_div_of_product_moment (μ := μ)
+    T hT s L hbound hB hunit
+    (integral_range_prod_traceMemoryBounds_le_pow hB hInd hunit hmean) n hκ
+
+/-- A bound on block-product moments implies an eventual geometric
+envelope for the full channel coefficient. -/
+theorem ae_eventually_traceMemoryCoefficient_channelTimeWindow_lt_pow_div_of_product_moment
+    (hL : 0 < L) (hB : ∀ j, Measurable (B j))
+    (hunit : ∀ j ω, B j ω ∈ Set.Icc (0 : ℝ) 1)
+    {r η : ℝ} (hr : 0 ≤ r) (hrη : r < η)
+    (hmean : ∀ k, (∫ ω, ∏ j ∈ Finset.range k, B j ω ∂μ) ≤ r ^ k) :
+    ∀ᵐ ω ∂μ, ∀ᶠ n in atTop,
+      traceMemoryCoefficient (channelTimeWindow (T ω) s n) < η ^ (n / L) := by
+  refine (ae_eventually_range_prod_traceMemoryBounds_lt_of_integral_le
+    hB hunit hr hrη hmean).mono ?_
+  intro ω hω
+  obtain ⟨k, hk⟩ := eventually_atTop.1 hω
+  refine eventually_atTop.2 ⟨k * L, fun n hn => ?_⟩
+  have hkn := (Nat.le_div_iff_mul_le hL).2 hn
+  exact (traceMemoryCoefficient_channelTimeWindow_le_prod_div (T ω) (hT ω) s L n
+    (fun j => B j ω) (fun j _ => hbound j ω)).trans_lt (hk _ hkn)
 
 /-- For almost every schedule and any fixed looser base `η`, all
 sufficiently long windows starting at `s` have coefficient below
@@ -184,14 +260,11 @@ theorem ae_eventually_traceMemoryCoefficient_channelTimeWindow_lt_pow_div
     (hunit : ∀ j ω, B j ω ∈ Set.Icc (0 : ℝ) 1)
     {r η : ℝ} (hr : 0 ≤ r) (hrη : r < η)
     (hmean : ∀ j, (∫ ω, B j ω ∂μ) ≤ r) :
-    ∀ᵐ ω ∂μ, ∀ᶠ n in atTop, traceMemoryCoefficient (channelTimeWindow (T ω) s n) < η ^ (n / L) := by
-  refine (ae_eventually_range_prod_traceMemoryBounds_lt hB hInd hunit hr hrη hmean).mono ?_
-  intro ω hω
-  obtain ⟨k, hk⟩ := eventually_atTop.1 hω
-  refine eventually_atTop.2 ⟨k * L, fun n hn => ?_⟩
-  have hkn := (Nat.le_div_iff_mul_le hL).2 hn
-  exact (traceMemoryCoefficient_channelTimeWindow_le_prod_div (T ω) (hT ω) s L n
-    (fun j => B j ω) (fun j _ => hbound j ω)).trans_lt (hk _ hkn)
+    ∀ᵐ ω ∂μ, ∀ᶠ n in atTop,
+      traceMemoryCoefficient (channelTimeWindow (T ω) s n) < η ^ (n / L) := by
+  exact ae_eventually_traceMemoryCoefficient_channelTimeWindow_lt_pow_div_of_product_moment
+    (μ := μ) T hT s L hbound hL hB hunit hr hrη
+    (integral_range_prod_traceMemoryBounds_le_pow hB hInd hunit hmean)
 
 /-- Almost surely, every pair of input states is eventually at most
 \(2\eta^{n/L}\) apart after a common window. The threshold is uniform
