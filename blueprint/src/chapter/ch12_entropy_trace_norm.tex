@@ -3836,7 +3836,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.integral_traceMemoryCoefficient_channelTimeWindow_le_pow_div}
     \leanok
     \uses{lem:trace_memory_aligned_blocks,prop:trace_memory_independent_block_product,
-        lem:trace_memory_deterministic_window_bounds}
+        lem:trace_memory_deterministic_window_bounds,
+        thm:trace_memory_coefficient_characterizations}
     For a random schedule suppose the independent scalars $B_j$ bound
     the coefficients of the complete length-$L$ blocks starting from $s$,
     and their means are at most $r$. Put $k=\lfloor n/L\rfloor$.
@@ -3865,14 +3866,17 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{lem:trace_memory_aligned_blocks,prop:trace_memory_independent_block_product,
         thm:trace_memory_coefficient_characterizations}
-    Under the same block hypotheses, for every fixed $\eta>r$,
-    almost every schedule eventually satisfies
+    Under the same block hypotheses with a block length $L>0$, for every
+    fixed $\eta>r$, almost every schedule eventually satisfies
     \[
         \kappa(W(s,n))<\eta^{\lfloor n/L\rfloor}.
     \]
     The same threshold in $n$ bounds the trace norm of the difference
     between any two outputs by $2\eta^{\lfloor n/L\rfloor}$.
-    If $r<1$, the coefficient tends to zero almost surely.
+    If $r<1$, then almost surely
+    \[
+        \lim_{n\to\infty}\kappa(W(s,n))=0.
+    \]
     If suitable block bounds exist for each integer starting time,
     this convergence holds simultaneously at every starting time.
     No independence between different starting times is required.
@@ -3884,8 +3888,13 @@ Theorem~\ref{thm:trace_norm_abs}.
     events occur. The aligned-block bound lifts this to all windows
     once $\lfloor n/L\rfloor$ is large. The uniform pairwise estimate
     is at most twice the coefficient in trace norm. For convergence
-    choose $\eta$ strictly between $r$ and one and squeeze. Integer
-    starting times form a countable set, so their full-measure events
+    choose $\eta\in(r,1)$; the eventual upper bound gives
+    \[
+        0\le\kappa(W(s,n))\le\eta^{\lfloor n/L\rfloor}\to 0
+        \qquad(n\to\infty),
+    \]
+    and squeezing yields $\lim_{n\to\infty}\kappa(W(s,n))=0$ almost surely.
+    Integer starting times form a countable set, so their full-measure events
     can be intersected.
 \end{proof}
 

@@ -59,12 +59,6 @@ private theorem integrable_of_mem_unit_interval {f : Ω → ℝ}
     (ae_of_all _ fun ω => by
       simpa only [Real.norm_eq_abs, abs_of_nonneg (hunit ω).1] using (hunit ω).2)
 
-private theorem measurable_range_prod {B : ℕ → Ω → ℝ} (hB : ∀ j, Measurable (B j))
-    (k : ℕ) : Measurable (fun ω => ∏ j ∈ Finset.range k, B j ω) := by
-  induction k with
-  | zero => simp
-  | succ k ih => simpa only [Finset.prod_range_succ] using ih.fun_mul (hB k)
-
 omit [MeasurableSpace Ω] in
 private theorem range_prod_mem_unit_interval {B : ℕ → Ω → ℝ}
     (hB : ∀ j ω, B j ω ∈ Set.Icc (0 : ℝ) 1) (k : ℕ) (ω : Ω) :
@@ -101,7 +95,7 @@ private theorem integral_range_prod_le_pow
   exact Finset.prod_le_prod₀ (fun j _ => integral_nonneg (fun ω => (hunit j ω).1))
     (fun j _ => hmean j)
 
-/-- Markov's inequality at level `η^k` for the product of `k` block
+/-- Markov's inequality at level \(\eta^k\) for the product of `k` block
 bounds with individual means at most `r`. -/
 theorem measure_range_prod_traceMemoryBounds_ge
     {B : ℕ → Ω → ℝ} (hB : ∀ j, Measurable (B j)) (hInd : iIndepFun B μ)
@@ -110,7 +104,8 @@ theorem measure_range_prod_traceMemoryBounds_ge
     μ {ω | η ^ k ≤ ∏ j ∈ Finset.range k, B j ω} ≤ ENNReal.ofReal ((r / η) ^ k) := by
   let f : Ω → ℝ := fun ω => ∏ j ∈ Finset.range k, B j ω
   have hunit' : ∀ ω, f ω ∈ Set.Icc (0 : ℝ) 1 := range_prod_mem_unit_interval hunit k
-  have hint : Integrable f μ := integrable_of_mem_unit_interval (measurable_range_prod hB k) hunit'
+  have hint : Integrable f μ := integrable_of_mem_unit_interval
+    (Finset.measurable_fun_prod (Finset.range k) (fun j _ => hB j)) hunit'
   have hm := mul_meas_ge_le_integral_of_nonneg
     (ae_of_all μ fun ω => (hunit' ω).1) hint (η ^ k)
   apply (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top μ _)
@@ -174,7 +169,8 @@ theorem integral_traceMemoryCoefficient_channelTimeWindow_le_pow_div
     ⟨traceMemoryCoefficient_nonneg _,
       traceMemoryCoefficient_channelTimeWindow_le_one (T ω) (hT ω) s n⟩)
   have hprodint := integrable_of_mem_unit_interval (μ := μ)
-    (measurable_range_prod hB (n / L)) (range_prod_mem_unit_interval hunit (n / L))
+    (Finset.measurable_fun_prod (Finset.range (n / L)) (fun j _ => hB j))
+    (range_prod_mem_unit_interval hunit (n / L))
   refine (integral_mono hκint hprodint (fun ω =>
     traceMemoryCoefficient_channelTimeWindow_le_prod_div (T ω) (hT ω) s L n
       (fun j => B j ω) (fun j _ => hbound j ω))).trans ?_
@@ -182,7 +178,7 @@ theorem integral_traceMemoryCoefficient_channelTimeWindow_le_pow_div
 
 /-- For almost every schedule and any fixed looser base `η`, all
 sufficiently long windows starting at `s` have coefficient below
-`η^(n/L)`. Only the independent block bounds must be measurable. -/
+\(\eta^{n/L}\). Only the independent block bounds must be measurable. -/
 theorem ae_eventually_traceMemoryCoefficient_channelTimeWindow_lt_pow_div
     (hL : 0 < L) (hB : ∀ j, Measurable (B j)) (hInd : iIndepFun B μ)
     (hunit : ∀ j ω, B j ω ∈ Set.Icc (0 : ℝ) 1)
@@ -198,7 +194,7 @@ theorem ae_eventually_traceMemoryCoefficient_channelTimeWindow_lt_pow_div
     (fun j => B j ω) (fun j _ => hbound j ω)).trans_lt (hk _ hkn)
 
 /-- Almost surely, every pair of input states is eventually at most
-`2 η^(n/L)` apart after a common window. The threshold is uniform
+\(2\eta^{n/L}\) apart after a common window. The threshold is uniform
 over the input pair. -/
 theorem ae_eventually_traceNorm_channelTimeWindow_sub_lt_two_mul_pow_div
     (hL : 0 < L) (hB : ∀ j, Measurable (B j)) (hInd : iIndepFun B μ)
