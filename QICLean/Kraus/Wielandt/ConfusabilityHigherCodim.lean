@@ -644,7 +644,7 @@ private lemma two_mul_finrank_le_of_no_nonzero_hermitian {U V : Submodule ℂ Ma
 /-- Reshaping two-copy bipartite vectors into \(D \times D\) matrices turns
 \(\langle \varphi \mid (A \otimes B) \mid \psi \rangle\) into
 \(\operatorname{tr}(Y^\dagger A X B^T)\). -/
-private lemma twoShot_trace_eq (φ ψ : (Fin 2 → Fin D) → ℂ) (A B : Mat) :
+lemma twoShot_trace_eq (φ ψ : (Fin 2 → Fin D) → ℂ) (A B : Mat) :
     ((Matrix.of fun a b ↦ φ ![a, b])ᴴ * A * (Matrix.of fun c d ↦ ψ ![c, d]) * Bᵀ).trace =
       dotProduct (star φ) (tensorPowMatrix ![A, B] *ᵥ ψ) := by
   let e2 : Fin D × Fin D ≃ (Fin 2 → Fin D) :=
@@ -671,7 +671,7 @@ private lemma twoShot_trace_eq (φ ψ : (Fin 2 → Fin D) → ℂ) (A B : Mat) :
 multiplication \(\Phi(A) = Y^\dagger A X\) with trace adjoint \(\Psi(C) = X C Y^\dagger\):
 \(\dim_{\mathbb{C}}(\Phi(S)) + \dim_{\mathbb{C}}(S^\perp \cap \operatorname{ran} \Psi) =
 \operatorname{rank}(X)\operatorname{rank}(Y)\). -/
-private lemma finrank_map_add_finrank_inf_range_eq (S : Submodule ℂ Mat) (X Y : Mat) :
+lemma finrank_map_add_finrank_inf_range_eq (S : Submodule ℂ Mat) (X Y : Mat) :
     let Φ : Mat →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ Yᴴ).comp (LinearMap.mulRight ℂ X)
     let Ψ : Mat →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ X).comp (LinearMap.mulRight ℂ Yᴴ)
     let W : Submodule ℂ Mat := (Matrix.traceBilinForm (Fin D)).orthogonal S

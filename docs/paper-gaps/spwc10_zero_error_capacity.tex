@@ -16,14 +16,17 @@ full-word-span threshold $i(K)$ in the one-shot dichotomy of
 \cite[Theorem~2]{Sanz2010Quantum}, the absence of regularized tensor-power
 capacity definitions, the canonical three-Pauli intermediate-window witness,
 codimension-at-most-one and commuting-complement confusability-span vanishing
-in all dimensions, universal rank obstructions in $S(K)^\perp$, two-shot
-vanishing through codimension seven, and the unconditional regularized
-dichotomy at $q(E)$ for all $D \le 3$ have now been formalized as
+in all dimensions, universal rank obstructions in $S(K)^\perp$, the universal
+confusability-span lower bound $\dim_{\C} S(K) \ge 2D + 1$ for $D \ge 3$,
+unconditional two-shot vanishing for $D \le 4$ and through codimension twelve
+in all dimensions (without trace preservation), and the unconditional
+regularized dichotomy at $q(E)$ for all $D \le 3$ have now been formalized as
 follows.\footnote{See
 \doclink{QICLean/Kraus/Wielandt/ZeroErrorCapacity},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilitySpan},
-\doclink{QICLean/Kraus/Wielandt/ConfusabilityLowDim}, and
-\doclink{QICLean/Kraus/Wielandt/ConfusabilityHigherCodim}, extending
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityLowDim},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityHigherCodim}, and
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoShotBound}, extending
 \doclink{QICLean/Kraus/Wielandt/ZeroErrorDichotomy}.}
 Throughout, for a finite Kraus family $K = (K_i)_{i \in \iota}$ on $\MD$,
 we write $r = \dim_{\C}\operatorname{span}_{\C}\{K_i\}$ for its Kraus rank
@@ -176,17 +179,66 @@ $E_{K^{[n]}} = E_K^n$).
     \label{eq:spwc10_zero_error_capacity_two_shot_rank_sum}
   \end{align}
   Write $W := S(K)^\perp$. Because $\Phi(S(K)) \subseteq W^T$ and
-  $W \cap \operatorname{ran}\Psi \subseteq W$, the
-  identity~(\ref{eq:spwc10_zero_error_capacity_two_shot_rank_sum}) is
-  contradicted by $16 \le 2\dim_{\C} W \le 14$ whenever
-  $\operatorname{rank}(X), \operatorname{rank}(Y) \ge 4$. When
+  $W \cap \operatorname{ran}\Psi \subseteq W$, the identity
+  (\ref{eq:spwc10_zero_error_capacity_two_shot_rank_sum}) is contradicted by
+  $16 \le 2\dim_{\C} W \le 14$ whenever
+  $\operatorname{rank}(X) \ge 4$ and $\operatorname{rank}(Y) \ge 4$. When
   $\min(\operatorname{rank}(X), \operatorname{rank}(Y)) = 3$, the Hermitian
   rank-four obstruction excludes nonzero Hermitian matrices from both
   summands, halving each dimension bound and yielding
   $18 \le 2\dim_{\C} W \le 14$.\footnote{In
   \doclink{QICLean/Kraus/Wielandt/ConfusabilityHigherCodim}: declarations
-  \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_codim_le_seven} and
+  \leanid{Kraus.twoShot_trace_eq},
+  \leanid{Kraus.finrank_map_add_finrank_inf_range_eq},
+  \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_codim_le_seven}, and
   \leanid{Kraus.not_hasKShotZeroErrorBit_two_pow_of_codim_le_seven}.}
+
+  \item \emph{Elementary rank-avoiding subspace bounds, universal
+  confusability-span lower bound $\dim_{\C} S(K) \ge 2D + 1$, unconditional
+  $D \le 4$ two-shot vanishing, and codimension-twelve two-shot vanishing
+  (all without trace preservation).} Over $\C$, an elementary eigenvector
+  argument shows that any subspace $U \subseteq M_{m \times n}(\C)$ whose
+  nonzero elements all have rank strictly exceeding $r$ satisfies
+  $\dim_{\C} U \le m(n - r) - 1$ (when $1 \le m$, $1 \le r < n$) and
+  $\dim_{\C} U \le n(m - r) - 1$ (when $1 \le n$, $1 \le r < m$). For
+  $A, B \in \MD$ of ranks $a = \operatorname{rank}(A)$ and
+  $b = \operatorname{rank}(B)$, choosing a column-space basis and left
+  inverse compresses any subspace
+  $U \subseteq \operatorname{ran}(C \mapsto A C B)$ rank-preservingly into
+  $M_{a \times b}(\C)$, giving $\dim_{\C} U \le a(b - r) - 1$ and
+  $\dim_{\C} U \le b(a - r) - 1$. Applying these bounds with $r = 2$ yields
+  three consequences for any positivity-improving finite Kraus family $K$ on
+  $\MD$ (without assuming trace preservation):
+  \begin{itemize}
+    \item For every $D \ge 3$,
+    $\operatorname{codim}_{\C} S(K) = \dim_{\C} S(K)^\perp \le D(D - 2) - 1$
+    and hence $\dim_{\C} S(K) \ge 2D + 1$.
+    \item Every nonzero pair $X, Y \in \MD$ satisfying
+    $\tr(Y^\dagger A X B^T) = 0$ for all $A, B \in S(K)$ obeys
+    $\operatorname{rank}(X), \operatorname{rank}(Y) \ge 5$: both summands
+    $W_1 = \Phi(S(K))$ and $W_2 = W \cap \operatorname{ran}\Psi$ in
+    (\ref{eq:spwc10_zero_error_capacity_two_shot_rank_sum}) avoid rank at
+    most two inside two-sided ranges of ranks $x = \operatorname{rank}(X)$
+    and $y = \operatorname{rank}(Y)$, forcing $xy + 2 \le 2x(y - 2)$ and
+    $xy + 2 \le 2y(x - 2)$.
+    \item Consequently, $E_K$ admits no two-shot zero-error bit whenever
+    $D \le 4$ (contradicting $5 \le \operatorname{rank}(X) \le D \le 4$) or
+    whenever $\operatorname{codim}_{\C} S(K) \le 12$ in any dimension
+    (contradicting $25 \le xy \le 2\dim_{\C} W \le 24$).
+    The same holds for every blocked power $E_K^n = E_{K^{[n]}}$.\footnote{In
+    \doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoShotBound}: declarations
+    \leanid{Kraus.finrank_le_of_forall_rank_gt},
+    \leanid{Kraus.finrank_le_of_forall_rank_gt_right},
+    \leanid{Kraus.finrank_le_of_le_range_mulLeft_mulRight},
+    \leanid{Kraus.finrank_le_of_le_range_mulLeft_mulRight_right},
+    \leanid{Kraus.finrank_orthogonal_confusabilitySpan_le},
+    \leanid{Kraus.two_mul_add_one_le_finrank_confusabilitySpan},
+    \leanid{Kraus.five_le_rank_of_twoShot_ortho},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_le_four},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_pow_of_le_four},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_codim_le_twelve}, and
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_pow_of_codim_le_twelve}.}
+  \end{itemize}
 \end{enumerate}
 
 \section{Remaining open scope restriction}
@@ -204,24 +256,28 @@ $D \ge 4$ in the intermediate window
 where $K^{[n]}$ is the length-$n$ blocked Kraus family of $E^n$ and
 $S(K^{[n]})$ denotes its confusability span. Within the regime
 (\ref{eq:spwc10_zero_error_capacity_intermediate_window}), two-shot
-zero-error vanishing is already closed through
-$\operatorname{codim}_{\C} S(K^{[n]}) \le 7$, while $k$-shot vanishing for
-$k \ge 3$ (and $k = 2$ at $\operatorname{codim}_{\C} S(K^{[n]}) \ge 8$)
-remains open.
+zero-error vanishing is completely closed for $D = 4$ (for every
+positivity-improving $E_K^n$, without trace preservation) and for all
+$D \ge 5$ with $\operatorname{codim}_{\C} S(K^{[n]}) \le 12$. The remaining
+open cases are therefore $k$-shot vanishing for $k \ge 3$ in dimensions
+$D \ge 4$, together with $k = 2$ in dimensions $D \ge 5$ with
+$\operatorname{codim}_{\C} S(K^{[n]}) \ge 13$ (always bounded above by
+$D(D - 2) - 1$).
 
 Two genuine mathematical obstructions separate this regime from the
 formalized cases above:
 \begin{itemize}
   \item Positivity improvement of a single copy $F = E_M$ on $\MN{D}$ does
   not force $F \otimes F$ to be positivity-improving on entangled inputs when
-  $D \ge 4$. Moreover, the rank-one spectral obstruction ceases at $D = 4$,
-  since a nonzero traceless Hermitian matrix orthogonal to $S(M)$ can have
-  two positive and two negative eigenvalues, permitting
-  $\dim_{\C} S(M) \le 15 < 16$ (with codimension one and all commuting
+  $D \ge 4$. In addition, the rank-one spectral obstruction ceases at
+  $D = 4$, since a nonzero traceless Hermitian matrix orthogonal to $S(M)$
+  can have two positive and two negative eigenvalues, permitting
+  $9 \le \dim_{\C} S(M) \le 15 < 16$ (with codimension one and all commuting
   orthogonal complements $S(M)^\perp$ already covered for all $k \ge 1$, and
-  two-shot transmission already excluded through
-  $\operatorname{codim}_{\C} S(M) \le 7$, whereas all-shot vanishing in
-  (\ref{eq:spwc10_zero_error_capacity_intermediate_window}) remains open).
+  two-shot transmission unconditionally excluded for $D \le 4$ and through
+  $\operatorname{codim}_{\C} S(M) \le 12$ in all dimensions, whereas
+  $k \ge 3$ for $D \ge 4$ and $k = 2$ for $D \ge 5$ with
+  $\operatorname{codim}_{\C} S(M) \ge 13$ remain open).
 
   \item In the proof of \cite[Theorem~2]{Sanz2010Quantum}, the step from
   full-rank single-copy outputs at $q(E)$ to $C_0(E^n) = 0$ for all

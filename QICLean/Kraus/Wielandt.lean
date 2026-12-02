@@ -12,6 +12,7 @@ import QICLean.Kraus.Wielandt.ChoiTraceFactorization
 import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 import QICLean.Kraus.Wielandt.ConfusabilityLowDim
 import QICLean.Kraus.Wielandt.ConfusabilitySpan
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotBound
 import QICLean.Kraus.Wielandt.Inequality
 import QICLean.Kraus.Wielandt.KrausIterateChoi
 import QICLean.Kraus.Wielandt.KrausRectangularComposition
