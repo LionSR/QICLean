@@ -55,9 +55,17 @@ positive semidefinite operators.
   sums.
 * `Matrix.IsSeparable.isPPT`: **the PPT criterion, forward direction** — every
   separable matrix has the positive-partial-transpose property, ρ^{T₁} ≥ 0.
-* `Matrix.IsSeparable.tensorMapId_tEta_one_posSemidef`: the reduction map at n = 1
-  applied to the first factor of a separable matrix stays positive semidefinite,
-  (T₁ ⊗ id)(ρ) ≥ 0, the separability instance of Wolf eq. (3.18) at n = 1.
+* `Matrix.IsSeparable.tensorMapId_of_isPositiveMap` and
+  `Matrix.IsSeparable.idTensorMap_of_isPositiveMap`: local positive maps preserve separability.
+* `Matrix.isPositiveMap_iff_tensorMapId_separable_posSemidef` and
+  `Matrix.isPositiveMap_iff_idTensorMap_separable_posSemidef`: with a nonempty spectator,
+  positivity on separable inputs characterizes positivity of the local map.
+* `Matrix.IsSeparable.one_kronecker_traceLeft_sub` and
+  `Matrix.IsSeparable.traceRight_kronecker_one_sub`: both level-one reduction residuals
+  of a separable matrix are separable, hence positive semidefinite.
+* `Matrix.IsSeparable.normalized_reductionRight` and `Matrix.trace_normalized_reductionRight`:
+  if the second factor has dimension d' ≥ 2, dividing its residual by d' - 1
+  preserves separability and gives trace one on trace-one inputs.
 
 ## Scope
 
@@ -308,23 +316,26 @@ theorem trace_traceRight_kronecker_one_sub
     show (traceRight ρ).trace = ρ.trace from trace_partialTraceRight ρ]
   ring
 
-/-- In dimension at least two, normalizing the second-factor reduction residual of a
-separable trace-one input gives another separable trace-one input. -/
+/-- The normalized second-factor reduction residual of a separable matrix
+is separable when the second factor has dimension at least two. -/
 theorem IsSeparable.normalized_reductionRight [NeZero d']
-    (hDim : 2 ≤ d') {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ}
-    (hρ : IsSeparable ρ) (htr : ρ.trace = 1) :
-    let Y := ((d' : ℂ) - 1)⁻¹ • (traceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ)
-    IsSeparable Y ∧ Y.trace = 1 := by
+    (hDim : 2 ≤ d') {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
+    IsSeparable (((d' : ℂ) - 1)⁻¹ • (traceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ)) := by
   have hD : (2 : ℝ) ≤ d' := by exact_mod_cast hDim
   have hpos : (0 : ℝ) < (d' : ℝ) - 1 := by linarith
-  have hne : (d' : ℂ) - 1 ≠ 0 := by
-    exact_mod_cast hpos.ne'
-  dsimp only
-  constructor
-  · simpa only [Complex.ofReal_inv, Complex.ofReal_sub, Complex.ofReal_natCast,
-      Complex.ofReal_one] using hρ.traceRight_kronecker_one_sub.smul (inv_nonneg.mpr hpos.le)
-  · rw [trace_smul, trace_traceRight_kronecker_one_sub, htr, mul_one, smul_eq_mul,
-      inv_mul_cancel₀ hne]
+  simpa only [Complex.ofReal_inv, Complex.ofReal_sub, Complex.ofReal_natCast,
+    Complex.ofReal_one] using hρ.traceRight_kronecker_one_sub.smul (inv_nonneg.mpr hpos.le)
+
+/-- The normalized second-factor reduction residual has trace one when
+the input has trace one and the second factor has dimension at least two. -/
+theorem trace_normalized_reductionRight (hDim : 2 ≤ d')
+    {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (htr : ρ.trace = 1) :
+    (((d' : ℂ) - 1)⁻¹ • (traceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ)).trace = 1 := by
+  have hD : (2 : ℝ) ≤ d' := by exact_mod_cast hDim
+  have hpos : (0 : ℝ) < (d' : ℝ) - 1 := by linarith
+  have hne : (d' : ℂ) - 1 ≠ 0 := by exact_mod_cast hpos.ne'
+  rw [trace_smul, trace_traceRight_kronecker_one_sub, htr, mul_one, smul_eq_mul,
+    inv_mul_cancel₀ hne]
 
 /-- The reduction map at level one on the first factor sends separable matrices to
 positive semidefinite matrices, as required by the reduction criterion. -/
