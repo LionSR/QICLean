@@ -2157,7 +2157,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \[
         \overline D_C(x,y)\le\log R
         \quad\Longleftrightarrow\quad
-        x_i y_j\le R\,y_i x_j\quad\text{for all }i,j\in I.
+        \bigl(\forall i,j\in I,\; x_i y_j\le R\,y_i x_j\bigr).
     \]
 \end{theorem}
 \begin{proof}\leanok
@@ -2168,49 +2168,6 @@ Theorem~\ref{thm:trace_norm_abs}.
     The distance bound is equivalent to $1\le Ruv$. Since $uv$ is
     the least product $(x_j/y_j)(y_i/x_i)$, this is equivalent to
     the displayed coordinate inequalities after clearing positive denominators.
-\end{proof}
-
-\begin{definition}[Largest entry cross-ratio of a positive matrix]
-    \label{def:positive_matrix_cross_ratio_max}
-    \lean{ProperCone.matrixCrossRatioMax}
-    \leanok
-    For a strictly positive real matrix $A$ with finite nonempty row and
-    column sets, put
-    \[
-        M(A)=\max_{i,j,k,l}\frac{A_{ik}A_{jl}}{A_{jk}A_{il}}.
-    \]
-\end{definition}
-
-\begin{theorem}[Birkhoff's rectangular matrix cross-ratio formula]
-    \label{thm:positive_matrix_projective_diameter_cross_ratio}
-    \lean{ProperCone.mulVec_crossRatio_bound,
-        ProperCone.projectiveEDist_cols_le_diameter,ProperCone.projectiveDiameter_mulVecLin_le_log_iff,
-        ProperCone.projectiveDiameter_mulVecLin_eq_log_crossRatioMax,
-        ProperCone.exists_cols_projectiveEDist_eq_diameter}
-    \leanok
-    \uses{def:positive_matrix_cross_ratio_max,def:extended_projective_diameter}
-    For a strictly positive real matrix $A$ with finite nonempty row
-    and column sets, the interior projective diameter is $\Delta(A)=\log M(A)$.
-    Equivalently, $\Delta(A)\le\log R$ for $R\ge1$ exactly when all
-    entry cross ratios are bounded by $R$. Some pair of columns
-    attains this diameter. See Lemmens and Nussbaum, \href{https://arxiv.org/abs/1304.7921}{\emph{Birkhoff's
-    version of Hilbert's metric}}, section~2.1.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:orthant_projective_distance_cross_ratio,thm:projective_diameter_bounds_boundary_images}
-    For nonnegative $x,y$, a bound on the entry cross ratios gives
-    \begin{align*}
-        (Ax)_i(Ay)_j
-        &=\sum_{k,l} A_{ik}A_{jl}x_ky_l\\
-        &\le R\sum_{k,l} A_{jk}A_{il}x_ky_l
-         =R(Ay)_i(Ax)_j .
-    \end{align*}
-    For positive $x,y$ their images are positive, so this is a projective
-    distance bound. Conversely the boundary-image inequality applies to
-    standard basis vectors because their images are strictly positive
-    columns. It bounds every column distance by $\Delta(A)$.
-    The column pair in an attaining entry quadruple realizes the
-    reverse inequality $\overline D_C(Ae_k,Ae_l)\ge\log M(A)$.
 \end{proof}
 
 \begin{lemma}[Projective distance on a coordinate face]
@@ -2251,6 +2208,24 @@ Theorem~\ref{thm:trace_norm_abs}.
     inequalities involving coordinates outside the support are trivial.
 \end{proof}
 
+\begin{lemma}[Weighted output cross-product bound]
+    \label{lem:nonnegative_matrix_weighted_cross_products}
+    \lean{ProperCone.mulVec_crossRatio_bound}
+    \leanok
+    Suppose all entry quadruples of $A$ satisfy
+    $A_{ik}A_{jl}\le R A_{jk}A_{il}$. Then any nonnegative $x,y$
+    satisfy $(Ax)_i(Ay)_j\le R(Ay)_i(Ax)_j$ for all $i,j$.
+\end{lemma}
+\begin{proof}\leanok
+    Expand both products and use the nonnegative weights $x_k y_l$:
+    \[
+        (Ax)_i(Ay)_j
+          =\sum_{k,l} A_{ik}A_{jl}x_ky_l
+          \le R\sum_{k,l} A_{jk}A_{il}x_ky_l
+          =R(Ay)_i(Ax)_j .
+    \]
+\end{proof}
+
 \begin{theorem}[Projective diameter of a nonnegative rectangular matrix]
     \label{thm:nonnegative_matrix_projective_diameter}
     \lean{ProperCone.projectiveEDist_nonzero_cols_le_diameter,ProperCone.mulVecLin_ne_zero_of_pos,
@@ -2268,7 +2243,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:projective_diameter_bounds_boundary_images,lem:nonnegative_orthant_cross_products,
-        thm:positive_matrix_projective_diameter_cross_ratio}
+        lem:nonnegative_matrix_weighted_cross_products}
     Standard basis inputs with nonzero images give the lower bound on
     the diameter. If the supremum of the column distances is finite,
     exponentiate it and apply the cross-product test to nonzero columns.
@@ -2278,9 +2253,48 @@ Theorem~\ref{thm:trace_norm_abs}.
     output, so the output cross-product test bounds the diameter. The
     zero matrix has diameter zero. Finally, if the nonzero columns have
     the same support, every positive cross-product numerator has a
-    positive denominator. One plus the sum of all defined ratios bounds
-    them. If two nonzero columns have different supports, their distance
-    is infinite.
+    positive denominator. In the following sum, a term with denominator
+    zero is interpreted as zero:
+    \[
+        R=1+\sum_{i,j,k,l}\frac{A_{ik}A_{jl}}{A_{jk}A_{il}} .
+    \]
+    Then $R$ bounds every ratio with positive denominator. If two nonzero
+    columns have different supports, their distance is infinite.
+\end{proof}
+
+\begin{definition}[Largest entry cross-ratio of a positive matrix]
+    \label{def:positive_matrix_cross_ratio_max}
+    \lean{ProperCone.matrixCrossRatioMax}
+    \leanok
+    For a strictly positive real matrix $A$ with finite nonempty row and
+    column sets, put
+    \[
+        M(A)=\max_{i,j,k,l}\frac{A_{ik}A_{jl}}{A_{jk}A_{il}}.
+    \]
+\end{definition}
+
+\begin{theorem}[Birkhoff's rectangular matrix cross-ratio formula]
+    \label{lem:nonnegative_matrix_weighted_cross_products}
+    \lean{ProperCone.projectiveEDist_cols_le_diameter,ProperCone.projectiveDiameter_mulVecLin_le_log_iff,
+        ProperCone.projectiveDiameter_mulVecLin_eq_log_crossRatioMax,
+        ProperCone.exists_cols_projectiveEDist_eq_diameter}
+    \leanok
+    \uses{def:positive_matrix_cross_ratio_max,def:extended_projective_diameter}
+    For a strictly positive real matrix $A$ with finite nonempty row
+    and column sets, the interior projective diameter is $\Delta(A)=\log M(A)$.
+    Equivalently, $\Delta(A)\le\log R$ for $R\ge1$ exactly when all
+    entry cross ratios are bounded by $R$. Some pair of columns
+    attains this diameter. See Lemmens and Nussbaum, \href{https://arxiv.org/abs/1304.7921}{\emph{Birkhoff's
+    version of Hilbert's metric}}, section~2.1.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:orthant_projective_distance_cross_ratio,thm:nonnegative_matrix_projective_diameter}
+    The nonnegative matrix criterion bounds the diameter by $\log R$ if
+    and only if each entry cross product satisfies the corresponding
+    inequality. All denominators are positive, so this is equivalent to
+    $M(A)\le R$, giving the exact formula. The two columns in an attaining
+    entry quadruple realize the reverse inequality
+    $\overline D_C(Ae_k,Ae_l)\ge\log M(A)$ by the orthant distance formula.
 \end{proof}
 
 \begin{corollary}[Range of a finite-diameter map is order bounded along each image direction]
