@@ -2512,9 +2512,9 @@ unitary norm arguments.
   `Circuit/Protocol/Teleportation/BridgedChains.lean` (replacing 27 three-way
   `add_natCast_ne` calls across `BridgedChains.lean` and
   `OverlappingLongRangeGates.lean`) and
-  `TeleportHop.sitePerm_flatMap_there_eq_symm` /
-  `TeleportHop.sitePermOp_flatMap_back_mul_localGates_mul_there` in
-  `Circuit/Protocol/Teleportation/LongRangeGates.lean` (shared by `LongRangeGate`
-  and `DataLongRangeGate`).
+  `TeleportHop.sitePerm_flatMap_there_eq_symm` (shared by `RegisterGate`
+  and `DataLongRangeGate`) and
+  `TeleportHop.sitePermOp_flatMap_back_mul_localGates_mul_there` (used by
+  `DataLongRangeGate`), both in `Circuit/Protocol/Teleportation/Chains.lean`.
 - **Decision:** Plain mathematical lemmas remove the duplication across files
   without introducing custom tactics.

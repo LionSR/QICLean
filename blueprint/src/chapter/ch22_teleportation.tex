@@ -16,13 +16,14 @@ based on the measurement outcomes'' \cite{Malz2024Preparation}. This section
 proves this for qudits of any dimension: one hop moves the content of a site
 across two sites through an entangled pair on two cells of any geometry, any
 number of sites is moved at once along chains of hops of any length in depth at
-most $2$, and on the ring two-site gates joining the sites $a$ and $a+2L+1$, on
-pairwise disjoint stretches $\{a,\dots,a+2L+1\}$, are applied in depth at most
-$5$ for every $L$. Gates at even separation, or on overlapping stretches, are
-not covered. Registers of $s\ge1$ consecutive sites are teleported site by
-site, and a layer of gates on pairs of distant registers is applied in depth at
-most $4s+K$ when the gates on the registers, brought next to each other, form a
-unitary circuit of depth at most $K$. The ancilla teleported through entangled
+most $2$, registers of $s\ge1$ consecutive sites are teleported site by site,
+and a layer of gates on pairs of distant registers is applied in depth at most
+$4s+K$ when the gates on the registers, brought next to each other, form a
+unitary circuit of depth at most $K$. In particular, for $s=1$ and $K=1$, a
+layer of two-site gates joining the sites $a$ and $a+2L+1$ on pairwise disjoint
+stretches $\{a,\dots,a+2L+1\}$ of the ring is applied in depth at most $5$ for
+every $L$; gates at even separation, or on overlapping stretches, are not
+covered here. The ancilla teleported through entangled
 pairs between neighbouring sites by local operations and classical
 communication in \cite{Piroli2021LOCC} is the case of one hop.
 
@@ -317,7 +318,8 @@ $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
         QuantumCircuit.TeleportHop.sitePerm_flatMap_apply_of_notMem,
         QuantumCircuit.TeleportHop.sitePerm_flatMap_there_eq_symm,
         QuantumCircuit.TeleportHop.sitePermOp_flatMap_back_mul_localGates_mul_there,
-        Equiv.Perm.apply_mem_of_forall_notMem}
+        Equiv.Perm.apply_mem_of_forall_notMem,
+        List.mul_prod_mul_of_mul_eq_one}
     \leanok
     \uses{def:teleport_valid, lem:teleport_chains, def:sites_place_along}
     If valid lists of hops $\mathcal L_g$ have their sites in pairwise disjoint
@@ -340,74 +342,6 @@ $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
     $\pi_{\mathcal B}\circ\pi_{\mathcal T}=\mathrm{id}$ and conjugates each
     factor by $P_{\pi_{\mathcal B}}(\cdot)P_{\pi_{\mathcal B}}^\dagger$ via
     Lemma~\ref{lem:sites_place_along_permutation}.
-\end{proof}
-
-\begin{theorem}[A layer of distant gates in depth five with measurements]
-    \label{thm:teleport_long_range}
-    \lean{QuantumCircuit.LongRangeGate, QuantumCircuit.LongRangeGate.far,
-        QuantumCircuit.LongRangeGate.near, QuantumCircuit.LongRangeGate.span,
-        QuantumCircuit.LongRangeGate.interior,
-        QuantumCircuit.LongRangeGate.cleared, QuantumCircuit.LongRangeGate.op,
-        QuantumCircuit.LongRangeGate.mem_span,
-        QuantumCircuit.LongRangeGate.mem_interior,
-        QuantumCircuit.LongRangeGate.localGate,
-        QuantumCircuit.LongRangeGate.there, QuantumCircuit.LongRangeGate.back,
-        QuantumCircuit.LongRangeGate.near_ne_far,
-        QuantumCircuit.LongRangeGate.a_ne_far,
-        QuantumCircuit.LongRangeGate.map_embFinTwo,
-        QuantumCircuit.LongRangeGate.near_add_one,
-        QuantumCircuit.LongRangeGate.localGate_mem_unitaryGroup,
-        QuantumCircuit.LongRangeGate.localGate_mem_supportedOperators,
-        QuantumCircuit.LongRangeGate.op_mem_unitaryGroup,
-        QuantumCircuit.LongRangeGate.op_mem_supportedOperators,
-        QuantumCircuit.LongRangeGate.far_mem_span,
-        QuantumCircuit.LongRangeGate.cell_near_subset_span,
-        QuantumCircuit.LongRangeGate.interior_subset_span,
-        QuantumCircuit.LongRangeGate.cleared_subset_span,
-        QuantumCircuit.LongRangeGate.allSites_there_subset_span,
-        QuantumCircuit.LongRangeGate.allSites_back_subset_span,
-        QuantumCircuit.LongRangeGate.disjoint_cleared_cell_near,
-        QuantumCircuit.LongRangeGate.sitePerm_back_near,
-        QuantumCircuit.LongRangeGate.sitePerm_back_far,
-        QuantumCircuit.LongRangeGate.sitePerm_back_sitePerm_there,
-        QuantumCircuit.LongRangeGate.pairwise_disjoint_cell,
-        QuantumCircuit.LongRangeGate.localLayer,
-        QuantumCircuit.LongRangeGate.kraus_localLayer,
-        QuantumCircuit.LongRangeGate.forall_isUnitary_localLayer,
-        QuantumCircuit.LongRangeGate.valid_there,
-        QuantumCircuit.LongRangeGate.valid_back,
-        QuantumCircuit.LongRangeGate.isZeroOn_sitePermOp_there,
-        QuantumCircuit.LongRangeGate.isZeroOn_localGates,
-        QuantumCircuit.LongRangeGate.sitePerm_there_eq_symm,
-        QuantumCircuit.LongRangeGate.sitePermOp_back_mul_localGates_mul_sitePermOp_there,
-        QuantumCircuit.LongRangeGate.rounds,
-        QuantumCircuit.LongRangeGate.depth_rounds_le,
-        QuantumCircuit.LongRangeGate.forall_rounds,
-        QuantumCircuit.LongRangeGate.isImplementationOn_rounds,
-        List.mul_prod_mul_of_mul_eq_one}
-    \leanok
-    \uses{lem:teleport_conjugated, lem:teleport_chains, lem:teleport_parallel,
-        def:sites_place_along, lem:sites_place_along_permutation, def:teleport_list_layer}
-    On the ring of $N$ sites, let $u_1,\dots,u_n$ be two-site unitaries on the
-    pairs $\{a_r,a_r+2L_r+1\}$, $2L_r+1<N$, at odd separation, whose stretches
-    $\{a_r,\dots,a_r+2L_r+1\}$ are pairwise disjoint. A measurement circuit of
-    depth at most $5$ implements $\prod_ru_r$ on the vectors with $\ket0$ at
-    the sites $a_r+1,\dots,a_r+2L_r$ of every $r$, without postselection.
-\end{theorem}
-\begin{proof}
-    \leanok
-    By Lemmas~\ref{lem:teleport_chains} and~\ref{lem:teleport_parallel}, the
-    concatenated forward chains $\mathcal T$ from the sites $a_r$ and the
-    concatenated backward chains $\mathcal B$ are valid with
-    $P_{\mathcal B}=P_{\mathcal T}^{-1}$, and $P_{\mathcal T}v$ has $\ket0$ at
-    the sites $a_r,\dots,a_r+2L_r-1$, which the layer
-    $G=\prod_r(u_r)_{\{a_r+2L_r,\,a_r+2L_r+1\}}$ on neighbouring pairs keeps.
-    By Lemma~\ref{lem:teleport_conjugated}, the round of $\mathcal T$ followed
-    by the round of $G$ and $\mathcal B$, of depths at most $2$ and $3$,
-    implements $P_{\mathcal T}^{-1}GP_{\mathcal T}$, which is
-    $\prod_r(u_r)_{\{a_r,\,a_r+2L_r+1\}}$ by
-    Lemma~\ref{lem:sites_place_along_permutation}, since $P_{\mathcal B}$ maps
-    $a_r+2L_r$ to $a_r$ and fixes $a_r+2L_r+1$.
 \end{proof}
 
 \begin{definition}[Register gates]
@@ -548,6 +482,63 @@ $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
     placed on the consecutive sites of $g_r$ is a unitary circuit of depth at
     most $K$ inside them, and circuits inside pairwise disjoint regions run in
     the same layers.
+\end{proof}
+
+\begin{theorem}[A layer of distant gates in depth five with measurements]
+    \label{thm:teleport_long_range}
+    \lean{QuantumCircuit.LongRangeGate, QuantumCircuit.LongRangeGate.far,
+        QuantumCircuit.LongRangeGate.toRegisterGate,
+        QuantumCircuit.LongRangeGate.span,
+        QuantumCircuit.LongRangeGate.interior,
+        QuantumCircuit.LongRangeGate.mem_span,
+        QuantumCircuit.LongRangeGate.mem_interior,
+        QuantumCircuit.LongRangeGate.a_ne_far,
+        QuantumCircuit.LongRangeGate.map_embFinTwo,
+        QuantumCircuit.LongRangeGate.op,
+        QuantumCircuit.LongRangeGate.toRegisterGate_op,
+        QuantumCircuit.LongRangeGate.op_mem_unitaryGroup,
+        QuantumCircuit.LongRangeGate.op_mem_supportedOperators,
+        QuantumCircuit.LongRangeGate.far_mem_span,
+        QuantumCircuit.LongRangeGate.interior_subset_span,
+        QuantumCircuit.LongRangeGate.pairwise_disjoint_toRegisterGate,
+        QuantumCircuit.LongRangeGate.rounds,
+        QuantumCircuit.LongRangeGate.depth_rounds_le,
+        QuantumCircuit.LongRangeGate.forall_rounds,
+        QuantumCircuit.LongRangeGate.isImplementationOn_rounds}
+    \leanok
+    \uses{def:teleport_register_gate, def:teleport_zero_on,
+        def:circuits_ring_geometry, def:measurement_circuit,
+        def:measurement_implementation, def:sites_place_along}
+    On the ring of $N$ sites, let $u_1,\dots,u_n$ be two-site unitaries on the
+    pairs $\{a_r,a_r+2L_r+1\}$, $2L_r+1<N$, at odd separation, whose stretches
+    $\{a_r,\dots,a_r+2L_r+1\}$ are pairwise disjoint. Viewing each pair as a
+    register gate of width $s=1$ yields pairwise disjoint width-one register
+    gates with the same stretches, interiors $\{a_r+1,\dots,a_r+2L_r\}$, and
+    ring operators $(u_r)_{\{a_r,a_r+2L_r+1\}}$, and a measurement circuit of
+    depth at most $5$ implements $\prod_r(u_r)_{\{a_r,a_r+2L_r+1\}}$ on the
+    vectors with $\ket0$ at the sites $a_r+1,\dots,a_r+2L_r$ of every $r$,
+    without postselection.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:teleport_register_gate, thm:teleport_register_layer,
+        def:unitary_graph_geometry, thm:unitary_classes_closure,
+        lem:sites_supported_mono, lem:teleport_chains,
+        lem:sites_place_along_hom, thm:sites_place_along_support}
+    Each two-site gate $(a_r,L_r,u_r)$ is a register gate of width $s=1$ in the
+    sense of Definition~\ref{def:teleport_register_gate}, with registers
+    $\{a_r\}$ and $\{a_r+2L_r+1\}$, the same stretch
+    $\{a_r,\dots,a_r+2L_r+1\}$, the same interior $\{a_r+1,\dots,a_r+2L_r\}$,
+    and the same operator $(u_r)_{\{a_r,a_r+2L_r+1\}}$ on the ring. On the open
+    chain of two sites, the single edge covers both sites, so each unitary $u_r$
+    is a single gate of cost $K=1$ by Definition~\ref{def:unitary_graph_geometry}
+    and Theorem~\ref{thm:unitary_classes_closure}. Applying
+    Theorem~\ref{thm:teleport_register_layer} at $s=1$ and $K=1$ gives a
+    unitary circuit of depth at most $1$ for the product of the local gates on
+    the neighbouring pairs $\{a_r+2L_r,a_r+2L_r+1\}$, and hence a measurement
+    circuit of depth at most $4\cdot 1+1=5$ implementing
+    $\prod_r(u_r)_{\{a_r,a_r+2L_r+1\}}$ on vectors with $\ket0$ on every
+    interior.
 \end{proof}
 
 \begin{lemma}[Circular-arc scheduling on the ring]
