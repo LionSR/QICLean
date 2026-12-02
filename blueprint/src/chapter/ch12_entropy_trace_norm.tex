@@ -2802,6 +2802,81 @@ Theorem~\ref{thm:trace_norm_abs}.
     these real inner products. Apply the self-dual cone result.
 \end{proof}
 
+\begin{definition}[Diagonal readout of positive effects]
+    \label{def:positive_effect_readout}
+    \lean{Matrix.effectReadoutMap,Matrix.effectReadoutMap_apply,
+        Matrix.nonzeroEffectProjectiveDiameter}
+    \leanok
+    For a finite family $E=(E_i)$ of positive semidefinite effects, set
+    $T_E(X)=\operatorname{diag}(\tr[E_iX])_i$. Let $D_E$ be the
+    supremum of $d_H(E_i,E_j)$ over pairs of nonzero effects. The empty
+    supremum is zero.
+\end{definition}
+
+\begin{lemma}[Positivity and normalization of the readout]
+    \label{lem:positive_effect_readout_channel}
+    \lean{Matrix.effectReadoutMap_positive,Matrix.trace_effectReadoutMap_of_sum_eq_one,
+        Matrix.effectReadoutMap_isKrausCPTP_of_POVM}
+    \leanok
+    \uses{def:positive_effect_readout}
+    The readout is positive for positive semidefinite effects and trace
+    preserving if they sum to the identity. In the latter case the readout
+    is a channel in rectangular Kraus form.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:naimark_kraus,thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving}
+    Positivity follows by pairing each effect with a positive input.
+    Trace preservation follows by summing the effects. For complete
+    positivity, sum the operations that apply the Kraus square root of
+    $E_i$, discard the compressed input, and prepare the coordinate
+    projector $|i\rangle\langle i|$. Cyclicity of the trace gives the
+    stated effect probability on each output coordinate.
+\end{proof}
+
+\begin{theorem}[Projective diameter of a finite readout]
+    \label{thm:positive_effect_readout_projective_diameter}
+    \lean{Matrix.positiveMapProjectiveDiameter_effectReadoutMap,
+        Matrix.exists_effect_pair_projectiveEDist_eq_diameter}
+    \leanok
+    \uses{def:positive_effect_readout,lem:positive_effect_readout_channel}
+    The extended projective diameter $\Delta(T_E)$ equals $D_E$.
+    If at least one effect is nonzero, a nonzero pair attains it,
+    including when it is infinite. No identity resolution is required.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_matrix_map_projective_diameter_adjoint,lem:projective_inner_cross_bounds}
+    In the trace cross test for $\Delta(T_E)\le\log R$, choose the
+    two coordinate projectors $|i\rangle\langle i|$ and
+    $|j\rangle\langle j|$ as probes. Conversely, for general probes
+    only their diagonal entries contribute. These entries are nonnegative,
+    so the coordinate cross inequalities can be multiplied by the
+    products of probe weights and summed. When one effect is zero both
+    cross products vanish. For a nonzero pair, self-duality of the PSD
+    cone converts the cross test into $d_H(E_i,E_j)\le\log R$.
+    These tests for all $R\ge1$ characterize both extended values.
+    Finiteness of the index set gives attainment whenever it is nonempty.
+\end{proof}
+
+\begin{corollary}[Finiteness criterion for a measurement readout]
+    \label{cor:positive_effect_readout_projective_diameter_finite}
+    \lean{Matrix.positiveMapProjectiveDiameter_effectReadoutMap_ne_top_iff,
+        Matrix.positiveMapProjectiveDiameter_effectReadoutMap_ne_top_iff_of_sum_eq_one}
+    \leanok
+    \uses{thm:positive_effect_readout_projective_diameter}
+    The readout has finite projective diameter exactly when all nonzero
+    effects have the same kernel. For a POVM this is equivalent to every
+    nonzero effect being positive definite.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:matrix_extended_projective_distance_support}
+    The supremum is finite exactly when each nonzero pair has finite
+    distance, or equivalently equal kernels. If the effects resolve the
+    identity, a vector in their common kernel is annihilated by their
+    sum, so it is zero. Conversely, positive definite effects all have
+    trivial kernel, and the zero effects are ignored.
+\end{proof}
+
+
 \begin{lemma}[Uniform order scale on a compact common-support family]
     \label{lem:compact_psd_common_kernel_uniform_scale}
     \lean{Matrix.exists_pos_sub_smul_posSemidef_of_isCompact_of_common_kernel}
