@@ -1523,6 +1523,50 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     Theorem~\ref{thm:kraus_transfer_map_block} gives the iterated claim.
 \end{proof}
 
+\begin{lemma}[Two-shot reshaping and exact rank-sum identity]
+    \label{lem:confusability_span_two_shot_rank_sum}
+    \lean{Kraus.twoShot_trace_eq, Kraus.finrank_map_add_finrank_inf_range_eq}
+    \leanok
+    \uses{def:regularized_zero_error_capacity}
+    Let $D\in\N$.
+    \begin{enumerate}
+        \item For all vectors $\varphi,\psi\in(\C^D)^{\otimes 2}$ with reshaped
+              matrices $Y_{a,b}=\varphi(a,b)$ and $X_{c,d}=\psi(c,d)$ in
+              $\MN{D}$ and all $A,B\in\MN{D}$,
+              \begin{align}
+                  \tr(Y^\dagger A X B^T)
+                   & = \bra{\varphi}(A\otimes B)\ket{\psi}.
+                  \notag
+              \end{align}
+        \item For every subspace $S\subseteq\MN{D}$ with trace-orthogonal
+              complement $W=S^\perp$ and all $X,Y\in\MN{D}$, the two-sided
+              multiplication maps $\Phi(A)=Y^\dagger A X$ and
+              $\Psi(C)=X C Y^\dagger$ satisfy
+              \begin{align}
+                  \dim_{\C}\Phi(S) + \dim_{\C}\bigl(W\cap\ran\Psi\bigr)
+                   & = \rank(X)\rank(Y).
+                  \notag
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    For~(1), expanding the matrix product trace and the two-copy inner product
+    in the computational basis pairs each term
+    $\overline{\varphi(a,b)}A_{a,c}\psi(c,d)B_{b,d}$ identically on both sides.
+    For~(2), cycling factors inside the trace gives
+    $\tr(\Psi(C)A)=\tr(C\Phi(A))$ for all $A,C\in\MN{D}$. Nondegeneracy and
+    reflexivity of the bilinear trace pairing yield
+    $(\ker\Phi)^\perp=\ran\Psi$ and hence
+    $W\cap\ran\Psi=(S+\ker\Phi)^\perp$. Identifying $\Phi$ via column stacking
+    with $Y^\dagger\otimes X^T$ gives
+    $\dim_{\C}\ran\Phi=\rank(Y^\dagger)\rank(X^T)=\rank(X)\rank(Y)$. Combining
+    rank-nullity for $\Phi$ and $\Phi|_S$ with
+    $\dim_{\C}(S+\ker\Phi)+\dim_{\C}(S\cap\ker\Phi)=\dim_{\C} S+\dim_{\C}\ker\Phi$
+    and $\dim_{\C}(S+\ker\Phi)^\perp=D^2-\dim_{\C}(S+\ker\Phi)$ yields the
+    identity.
+\end{proof}
+
 \begin{theorem}[Two-shot zero-error vanishing through codimension seven]
     \label{thm:confusability_span_two_shot_codim_seven}
     \lean{Kraus.not_hasKShotZeroErrorBit_two_of_codim_le_seven,
@@ -1536,27 +1580,18 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $\operatorname{codim}_{\C} S(K)\le 7$), then $\E_K$ transmits no two-shot
     zero-error bit. Likewise, for any $n\in\N$, if $\E_K^n$ is
     positivity-improving and $D^2\le\dim_{\C} S(K^{[n]})+7$, then $\E_K^n$
-    transmits no two-shot zero-error bit. All-shot regularized vanishing in
-    the intermediate window $q(\E_K)\le n<i(K)$ for $D\ge 4$ with non-commuting
-    $S(K^{[n]})^\perp$ of dimension at least two remains open and is
-    documented in~\cite{gap:spwc10_zero_error_capacity}.
+    transmits no two-shot zero-error bit.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:confusability_span_unital_star, thm:confusability_span_kshot_char,
-        thm:confusability_span_rank_obstructions, thm:kraus_transfer_map_block}
+        thm:confusability_span_rank_obstructions,
+        lem:confusability_span_two_shot_rank_sum, thm:kraus_transfer_map_block}
     Suppose $\E_K$ transmits a two-shot zero-error bit. By
-    Theorem~\ref{thm:confusability_span_kshot_char}, there exist nonzero
-    vectors $\varphi,\psi\in(\C^D)^{\otimes 2}$ annihilating every
-    $A\otimes B$ with $A,B\in S:=S(K)$. Reshaping $\varphi,\psi$ into nonzero
-    matrices $Y,X\in\MN{D}$ with $Y_{a,b}=\varphi(a,b)$ and
-    $X_{c,d}=\psi(c,d)$ converts the orthogonality into
-    \begin{align}
-        \tr(Y^\dagger A X B^T) & = 0
-        \notag
-    \end{align}
-    for all $A,B\in S$.
-    Let $W=S^\perp$ be the trace-orthogonal complement of $S$, so
+    Theorem~\ref{thm:confusability_span_kshot_char} and
+    Lemma~\ref{lem:confusability_span_two_shot_rank_sum}, reshaping the two
+    nonzero orthogonal vectors into nonzero matrices $Y,X\in\MN{D}$ yields
+    $\tr(Y^\dagger A X B^T)=0$ for all $A,B\in S:=S(K)$. Let $W=S^\perp$, so
     $\dim_{\C} W\le 7$. If $X B^T Y^\dagger=0$ for every $B\in S$, picking
     nonzero entries $X_{a,c_0}\neq 0$ and $Y_{b,d_0}\neq 0$ would produce a
     nonzero rank-one matrix $Z_0=\ketbra{X_{a,\cdot}}{Y_{b,\cdot}}\in W$,
@@ -1565,20 +1600,13 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     again by Theorem~\ref{thm:confusability_span_rank_obstructions} forces
     $3\le\rank(X B_0^T Y^\dagger)\le\min(\rank(X),\rank(Y))$.
 
-    Consider the two-sided multiplication maps $\Phi(A)=Y^\dagger A X$ and
-    $\Psi(C)=X C Y^\dagger$, which are adjoint for the bilinear trace pairing:
-    $\tr(\Psi(C)A)=\tr(C\Phi(A))$. Nondegeneracy and reflexivity of the trace
-    pairing give $(\ker\Phi)^\perp=\ran\Psi$, and identifying $\Phi$ with
-    $Y^\dagger\otimes X^T$ gives $\dim_{\C}\ran\Phi=\rank(X)\rank(Y)$. Setting
-    $W_1=\Phi(S)$ and $W_2=W\cap\ran\Psi=(S+\ker\Phi)^\perp$, rank-nullity
-    yields the exact identity
-    \begin{align}
-        \dim_{\C} W_1 + \dim_{\C} W_2 & = \rank(X)\rank(Y).
-        \notag
-    \end{align}
-    The orthogonality relation gives $W_1\subseteq W^T$ (so
-    $\dim_{\C} W_1\le\dim_{\C} W$), while $W_2\subseteq W$ by definition. If
-    $\rank(X)\ge 4$ and $\rank(Y)\ge 4$, then
+    Setting $W_1=\Phi(S)$ and $W_2=W\cap\ran\Psi$ for
+    $\Phi(A)=Y^\dagger A X$ and $\Psi(C)=X C Y^\dagger$,
+    Lemma~\ref{lem:confusability_span_two_shot_rank_sum} gives
+    $\dim_{\C} W_1+\dim_{\C} W_2=\rank(X)\rank(Y)$. The orthogonality relation
+    gives $W_1\subseteq W^T$ (so $\dim_{\C} W_1\le\dim_{\C} W$), while
+    $W_2\subseteq W$ by definition. If $\rank(X)\ge 4$ and $\rank(Y)\ge 4$,
+    then
     $16\le\rank(X)\rank(Y)=\dim_{\C} W_1+\dim_{\C} W_2\le 2\dim_{\C} W\le 14$,
     a contradiction. Otherwise $\min(\rank(X),\rank(Y))=3$, so every matrix in
     $W_1$ or $W_2$ has rank at most three. Since both $W$ and $W^T$ are closed
@@ -1593,4 +1621,172 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $18\le 2\rank(X)\rank(Y)=2\dim_{\C} W_1+2\dim_{\C} W_2\le 2\dim_{\C} W\le 14$,
     again a contradiction. Passing to $K^{[n]}$ via
     Theorem~\ref{thm:kraus_transfer_map_block} gives the iterated claim.
+\end{proof}
+
+\begin{theorem}[Elementary rank-avoiding dimension bounds for complex matrix subspaces]
+    \label{thm:rank_avoiding_matrix_subspace_bound}
+    \lean{Kraus.finrank_le_of_forall_rank_gt,
+        Kraus.finrank_le_of_forall_rank_gt_right,
+        Kraus.finrank_le_of_le_range_mulLeft_mulRight,
+        Kraus.finrank_le_of_le_range_mulLeft_mulRight_right}
+    \leanok
+    Let $m,n,r,D\in\N$ with $1\le r$.
+    \begin{enumerate}
+        \item If $1\le m$, $r<n$, and $U\subseteq M_{m\times n}(\C)$ is a
+              complex subspace whose nonzero elements all have rank strictly
+              exceeding $r$, then $\dim_{\C} U\le m(n-r)-1$. Symmetrically, if
+              $1\le n$ and $r<m$, then $\dim_{\C} U\le n(m-r)-1$.
+        \item Let $A,B\in\MN{D}$ and let
+              $U\subseteq\ran(C\mapsto A C B)\subseteq\MN{D}$ be a subspace
+              whose nonzero elements all have rank strictly exceeding $r$. If
+              $1\le\rank(A)$ and $r<\rank(B)$, then
+              $\dim_{\C} U\le\rank(A)(\rank(B)-r)-1$; symmetrically, if
+              $1\le\rank(B)$ and $r<\rank(A)$, then
+              $\dim_{\C} U\le\rank(B)(\rank(A)-r)-1$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    For~(1), assume toward contradiction that $\dim_{\C} U\ge m(n-r)$ and
+    consider the linear projection $\pi:U\to M_{m\times(n-r)}(\C)$ retaining
+    the first $n-r$ columns. Any nonzero $M\in\ker\pi$ vanishes on its first
+    $n-r$ columns, so its column space is spanned by its last $r$ columns and
+    $\rank(M)\le r$, contradicting the rank hypothesis. Hence $\pi$ is
+    injective; since $\dim_{\C} M_{m\times(n-r)}(\C)=m(n-r)\le\dim_{\C} U$,
+    $\pi$ is a linear equivalence $e:U\xrightarrow{\sim} M_{m\times(n-r)}(\C)$.
+    Define $\iota:\C^m\to M_{m\times(n-r)}(\C)$ placing $v\in\C^m$ in column
+    $0$ and $0$ in columns $1,\dots,n-r-1$, and let $L\in\End_{\C}(\C^m)$ map
+    $v$ to column $n-r$ of $e^{-1}(\iota(v))$. Since $m\ge 1$ and $\C$ is
+    algebraically closed, $L$ admits an eigenvalue $\mu\in\C$ and a nonzero
+    eigenvector $v\in\C^m$. The matrix $M=e^{-1}(\iota(v))\in U$ has column
+    $0$ equal to $v\neq 0$ (hence $M\neq 0$), columns $1,\dots,n-r-1$ equal to
+    $0$, column $n-r$ equal to $\mu v$, and only $r-1$ remaining columns
+    $n-r+1,\dots,n-1$. Its column space therefore lies in the span of $r$
+    vectors, giving $\rank(M)\le r$, a contradiction. Applying this bound to
+    the transpose image $U^T\subseteq M_{n\times m}(\C)$ yields the second
+    inequality.
+
+    For~(2), pick a basis of $\ran(A)$ of size $a=\rank(A)$ and assemble its
+    vectors as the columns of $P\in M_{D\times a}(\C)$. Because $P$ is
+    injective, it admits a left inverse $P_L\in M_{a\times D}(\C)$ satisfying
+    $P(P_L A)=A$. Applying the same factorization to $B^T$ and transposing
+    yields $R_R\in M_{D\times b}(\C)$ and $R\in M_{b\times D}(\C)$ for
+    $b=\rank(B)$ with $B(R_R R)=B$. The linear compression
+    $f(Z)=P_L Z R_R\in M_{a\times b}(\C)$ satisfies
+    \begin{align}
+        P\,f(A C B)\,R & = (P P_L A)\,C\,(B R_R R) = A C B
+        \notag
+    \end{align}
+    for every $C\in\MN{D}$. On $U\subseteq\ran(C\mapsto A C B)$, $f$ is
+    therefore injective and satisfies $\rank(Z)=\rank(P f(Z) R)\le\rank(f(Z))$,
+    so $V=f(U)\subseteq M_{a\times b}(\C)$ satisfies
+    $\dim_{\C} V=\dim_{\C} U$ and $\rank(N)>r$ for every nonzero $N\in V$.
+    Applying~(1) to $V$ gives both inequalities.
+\end{proof}
+
+\begin{theorem}[Universal confusability-span lower bound for positivity-improving maps]
+    \label{thm:confusability_span_universal_lower_bound}
+    \lean{Kraus.finrank_orthogonal_confusabilitySpan_le,
+        Kraus.two_mul_add_one_le_finrank_confusabilitySpan}
+    \leanok
+    \uses{def:positivity_improving_index, def:confusability_span}
+    Let $D\ge 3$ and let $K$ be a finite Kraus family on $\MN{D}$ whose map
+    $\E_K$ is positivity-improving (without assuming trace preservation). Then
+    \begin{align}
+        \dim_{\C} S(K)^\perp & \le D(D-2)-1,
+        \notag                               \\
+        \dim_{\C} S(K)       & \ge 2D+1.
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:confusability_span_rank_obstructions,
+        thm:rank_avoiding_matrix_subspace_bound}
+    By Theorem~\ref{thm:confusability_span_rank_obstructions}, every nonzero
+    matrix in $S(K)^\perp$ has rank at least three. Applying
+    Theorem~\ref{thm:rank_avoiding_matrix_subspace_bound} to
+    $S(K)^\perp\subseteq\MN{D}$ with $m=n=D$ and $r=2$ gives
+    $\dim_{\C} S(K)^\perp\le D(D-2)-1$. Nondegeneracy of the trace pairing
+    gives $\dim_{\C} S(K)=D^2-\dim_{\C} S(K)^\perp\ge D^2-(D(D-2)-1)=2D+1$.
+\end{proof}
+
+\begin{theorem}[Two-shot witness rank five, unconditional $D\le 4$ vanishing, and codimension-twelve vanishing]
+    \label{thm:confusability_span_two_shot_codim_twelve}
+    \lean{Kraus.five_le_rank_of_twoShot_ortho,
+        Kraus.not_hasKShotZeroErrorBit_two_of_le_four,
+        Kraus.not_hasKShotZeroErrorBit_two_pow_of_le_four,
+        Kraus.not_hasKShotZeroErrorBit_two_of_codim_le_twelve,
+        Kraus.not_hasKShotZeroErrorBit_two_pow_of_codim_le_twelve}
+    \leanok
+    \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
+        def:confusability_span, def:kraus_block}
+    Let $D\in\N$ and let $K$ be a finite Kraus family on $\MN{D}$ (without
+    assuming trace preservation).
+    \begin{enumerate}
+        \item If $\E_K$ is positivity-improving and nonzero matrices
+              $X,Y\in\MN{D}$ satisfy $\tr(Y^\dagger A X B^T)=0$ for all
+              $A,B\in S(K)$, then $\rank(X)\ge 5$ and $\rank(Y)\ge 5$.
+        \item If $D\le 4$ and $\E_K$ is positivity-improving, then $\E_K$
+              transmits no two-shot zero-error bit. Likewise, for any $n\in\N$,
+              if $D\le 4$ and $\E_K^n$ is positivity-improving, then $\E_K^n$
+              transmits no two-shot zero-error bit.
+        \item If $\E_K$ is positivity-improving and
+              $D^2\le\dim_{\C} S(K)+12$ (equivalently
+              $\operatorname{codim}_{\C} S(K)\le 12$), then $\E_K$ transmits no
+              two-shot zero-error bit. Likewise, for any $n\in\N$, if $\E_K^n$
+              is positivity-improving and $D^2\le\dim_{\C} S(K^{[n]})+12$, then
+              $\E_K^n$ transmits no two-shot zero-error bit.
+    \end{enumerate}
+    The remaining open scope restriction for $D\ge 4$ (multi-shot vanishing for
+    $k\ge 3$ with non-commuting $S(K^{[n]})^\perp$ of dimension at least two,
+    and $k=2$ for $D\ge 5$ with $\operatorname{codim}_{\C} S(K^{[n]})\ge 13$)
+    is documented in~\cite{gap:spwc10_zero_error_capacity}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:confusability_span_kshot_char,
+        thm:confusability_span_rank_obstructions,
+        lem:confusability_span_two_shot_rank_sum,
+        thm:rank_avoiding_matrix_subspace_bound, thm:kraus_transfer_map_block}
+    For~(1), set $S=S(K)$ and $W=S^\perp$. Just as in the proof of
+    Theorem~\ref{thm:confusability_span_two_shot_codim_seven}, the rank-three
+    obstruction (Theorem~\ref{thm:confusability_span_rank_obstructions}) gives
+    some $B_0\in S$ with $0\neq X B_0^T Y^\dagger\in W$, forcing
+    $\rank(X)\ge 3$ and $\rank(Y)\ge 3$. For $\Phi(A)=Y^\dagger A X$ and
+    $\Psi(C)=X C Y^\dagger$, set $W_1=\Phi(S)\subseteq\ran\Phi$ and
+    $W_2=W\cap\ran\Psi\subseteq\ran\Psi$. Every nonzero element of $W_1$
+    transposes into $W$, and every nonzero element of $W_2$ lies in $W$, so
+    Theorem~\ref{thm:confusability_span_rank_obstructions} gives
+    $\rank(Z)\ge 3$ for every nonzero $Z$ in $W_1$ or $W_2$. Applying
+    Theorem~\ref{thm:rank_avoiding_matrix_subspace_bound} with $r=2$ to both
+    $W_1$ and $W_2$ yields
+    \begin{align}
+        \dim_{\C} W_1,\ \dim_{\C} W_2
+         & \le \min\bigl(\rank(X)(\rank(Y)-2)-1,\ \rank(Y)(\rank(X)-2)-1\bigr).
+        \notag
+    \end{align}
+    Combining these upper bounds with the exact sum
+    $\dim_{\C} W_1+\dim_{\C} W_2=\rank(X)\rank(Y)$ from
+    Lemma~\ref{lem:confusability_span_two_shot_rank_sum} gives
+    \begin{align}
+        \rank(X)\rank(Y)+2 & \le 2\rank(X)(\rank(Y)-2),
+        \notag                                          \\
+        \rank(X)\rank(Y)+2 & \le 2\rank(Y)(\rank(X)-2),
+        \notag
+    \end{align}
+    hence $4\rank(X)+2\le\rank(X)\rank(Y)$ and
+    $4\rank(Y)+2\le\rank(X)\rank(Y)$, forcing $\rank(X)\ge 5$ and
+    $\rank(Y)\ge 5$.
+
+    For~(2), a two-shot zero-error bit produces nonzero $X,Y\in\MN{D}$
+    satisfying the hypotheses of~(1) via
+    Theorem~\ref{thm:confusability_span_kshot_char} and
+    Lemma~\ref{lem:confusability_span_two_shot_rank_sum}, contradicting
+    $5\le\rank(X)\le D\le 4$. For~(3), the same witnesses satisfy
+    $25\le\rank(X)\rank(Y)=\dim_{\C} W_1+\dim_{\C} W_2\le 2\dim_{\C} W\le 24$,
+    since $W_1\subseteq W^T$, $W_2\subseteq W$, and $\dim_{\C} W\le 12$, a
+    contradiction. Passing to the blocked Kraus family $K^{[n]}$ via
+    Theorem~\ref{thm:kraus_transfer_map_block} yields the iterated statements
+    in both~(2) and~(3).
 \end{proof}
