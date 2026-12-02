@@ -3799,6 +3799,79 @@ Theorem~\ref{thm:trace_norm_abs}.
     separation. These arguments also cover a singleton output set.
 \end{proof}
 
+\begin{lemma}[Trace norm of a conditional slice]
+    \label{lem:conditional_slice_order_trace_norm}
+    \lean{Matrix.rectangularTraceNorm_conditionalSlice_le_of_order}
+    \leanok
+    \uses{def:hjpw_finite_separating_effects}
+    Let $\rho$ be a positive operator on an input and a finite reference.
+    If $-sI\le F\le sI$, then the conditional slice
+    $Y=\operatorname{tr}_{\mathrm{in}}[\rho(F\otimes I)]$ satisfies
+    $\lVert Y\rVert_{\tr}\le s\tr[\rho]$. Neither $\rho$ nor its
+    reference marginal need be invertible or normalized.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:boundary_trace_norm_algebra}
+    Slice against $(sI+F)/2$ and $(sI-F)/2$ to obtain positive matrices
+    $P,N$. Positivity follows by moving the square root of the effect
+    around the partial trace on the input factor. Linearity gives
+    $P-N=Y$ and $P+N=s\operatorname{tr}_{\mathrm{in}}\rho$. The norm of
+    $P-N$ is bounded above by the sum of their traces.
+\end{proof}
+
+\begin{lemma}[Binary replacement at a fixed mixture]
+    \label{lem:binary_measure_prepare_reference_mixture}
+    \lean{Matrix.tensorMapId_binaryMeasurePrepare_sub_mixture,
+        Matrix.binaryMeasurePrepare_reference_mixture_upper,
+        Matrix.binaryMeasurePrepare_reference_mixture_attains}
+    \leanok
+    \uses{def:binary_measure_prepare}
+    Let $C_c=(1-c)A+cB$ be the fixed preparation, $c\in\mathbb R$.
+    For an arbitrary joint input $\rho$, the difference between the
+    lifted binary map and the lifted replacement factors as
+    \[
+      (T\otimes\operatorname{id})(\rho)-C_c\otimes
+        \operatorname{tr}_{\mathrm{in}}\rho
+      =(B-A)\otimes
+        \operatorname{tr}_{\mathrm{in}}[\rho((E-cI)\otimes I)].
+    \]
+    For Hermitian $E$ on a nonzero input space with spectral endpoints
+    $m,M$, the trace norm on density inputs is at most
+    $\max(c-m,M-c)\lVert B-A\rVert_{\tr}$. For positive $E$ this
+    bound is attained by a product density input for every nonzero
+    reference dimension.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:conditional_slice_order_trace_norm,lem:hermitian_state_expectation_interval}
+    Evaluate the binary and replacement formulas on each matrix block
+    indexed by the reference coordinates. Their difference is the stated
+    tensor product. The shifted effect lies between $-sI$ and $sI$ for
+    $s=\max(c-m,M-c)$; the slice bound and trace-norm multiplicativity on
+    tensor products give the upper bound. For an input state whose
+    expectation is the farther endpoint, tensor with any reference state.
+    Trace-norm multiplicativity then gives equality.
+\end{proof}
+
+\begin{theorem}[Binary channel minimax replacement with a reference]
+    \label{thm:binary_measure_prepare_reference_minimax}
+    \lean{Matrix.binaryMeasurePrepare_reference_midpoint_minimax}
+    \leanok
+    \uses{lem:binary_measure_prepare_reference_mixture,thm:binary_measure_prepare_trace_memory}
+    For a binary measure-and-prepare channel, the least worst-case
+    trace-norm error for a fixed replacement over all finite reference
+    systems is $\kappa(T)$. The midpoint mixture is an optimal
+    replacement state, and the lower bound holds even if the
+    replacement matrix is not required to be a state.
+\end{theorem}
+\begin{proof}\leanok
+    At $c=(m+M)/2$ the two endpoint distances are both $(M-m)/2$,
+    so the upper bound equals $\kappa(T)$. A one-dimensional reference
+    recovers the ordinary density-input error and hence its minimax
+    lower bound. Thus entangled inputs do not increase the optimal error
+    for this binary class.
+\end{proof}
+
+
 
 \begin{theorem}[Trace-memory bounds for products]
     \label{thm:trace_memory_coefficient_products}
