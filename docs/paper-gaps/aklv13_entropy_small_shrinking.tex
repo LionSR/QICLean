@@ -12,7 +12,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 The entropy lemma of Arad, Kitaev, Landau and Vazirani states that an approximate
 ground-space projection of operator Schmidt rank at most $D$, with squared
@@ -35,9 +35,9 @@ Hamiltonian with a unique ground state.
 
 Let $\mathcal H=\mathbb C^2\otimes\mathbb C^2$ and put
 \begin{align}
-    \Gamma & =\frac{|00\rangle+|11\rangle}{\sqrt2},
-           & P                                      & =|\Gamma\rangle\langle\Gamma|,
-           & H                                      & =I-P.
+    \Gamma & =\frac{\ket{00}+\ket{11}}{\sqrt2},
+           & P                                  & =\ketbra{\Gamma}{\Gamma},
+           & H                                  & =I-P.
     \label{eq:aklv13_entropy_small_shrinking_bell_hamiltonian}
 \end{align}
 The single two-site term $H$ is a positive contraction. Its ground state is
@@ -73,7 +73,7 @@ coefficient matrix of $K_s$ is
 It is positive definite, since $(1-s)/2>0$ and $s>0$, and consequently
 has rank four. Moreover, $D\Delta=4s^2\le1/2$.
 
-The normalized product vector $|00\rangle$ has overlap $\mu=1/\sqrt2$
+The normalized product vector $\ket{00}$ has overlap $\mu=1/\sqrt2$
 with $\Gamma$, while the reduced density matrix is $I_2/2$ and
 $S=\log2$. Substituting these values into
 (\ref{eq:aklv13_entropy_small_shrinking_printed}) gives
@@ -92,7 +92,7 @@ with an additive term proportional to $\log D$ is compatible with this
 example, whereas the printed quotient alone is not. The following correction retains this additive contribution in the
 invariant-line setting. Let $\Gamma$ and $\phi$ be unit bipartite vectors,
 with $\phi$ a product vector and
-$|\langle\Gamma,\phi\rangle|\ge\mu>0$. Suppose that $K\Gamma=\Gamma$,
+$|\braket{\Gamma}{\phi}|\ge\mu>0$. Suppose that $K\Gamma=\Gamma$,
 $\operatorname{OSR}(K)\le D$, and $K$ preserves $\Gamma^\perp$ with
 squared-norm shrinking at most $0<\Delta<1$. Then
 \begin{align}
@@ -104,7 +104,7 @@ This is a replacement estimate, not the printed formula. The distinguished
 invariant subspace is the line $\mathbb C\Gamma$, as in the source's
 unique-ground-state applications; no arbitrary ground-space extension is made.
 
-For completeness, put $r=|\langle\Gamma,\phi\rangle|$ and
+For completeness, put $r=|\braket{\Gamma}{\phi}|$ and
 $A=(1-r^2)/r^2$. Applying $K^j$ to the orthogonal decomposition of $\phi$
 gives the original marginal tail bound
 \begin{align}
@@ -121,11 +121,25 @@ $S\le(5+12\log r^{-1}/\log\Delta^{-1})\log D$ for $D\ge2$,
 which implies~(\ref{eq:aklv13_entropy_corrected}).
 The case $D=1$ has Schmidt rank one and entropy zero, while $D=0$ is
 incompatible with a fixed unit vector.
-If $\Delta=0$, then $K\phi=\langle\Gamma,\phi\rangle\Gamma$
+If $\Delta=0$, then $K\phi=\braket{\Gamma}{\phi}\Gamma$
 has Schmidt rank at most $D$, giving instead $S\le\log D$.
-The counterexample above remains a counterexample to the printed formula.
-The replacement and its acceptance are tracked in
-\href{https://github.com/LionSR/TNLean/issues/9836}{TNLean issue \#9836}. The source's subsequent area-law corollary has
+Both the two-qubit Bell counterexample and the corrected entropy
+estimate~(\ref{eq:aklv13_entropy_corrected}) are formally verified in
+\Lean.\footnote{The Bell-state counterexample, including the operator family
+    \leanid{Matrix.agspBellOperator}, its exact operator-Schmidt rank
+    \leanid{Matrix.operatorSchmidtRank_agspBellOperator}, the bundled witness
+    \leanid{Matrix.agspBellOperator_counterexample}, and the refutation
+    \leanid{Matrix.not_exists_uniform_printed_agsp_entropy_bound}, is formalized
+    in \doclink{QICLean/Entropy/VonNeumann/AGSPPrintedBoundCounterexample}. The
+    corrected general entropy estimate
+    \leanid{Matrix.vonNeumannEntropy_reduced_le_of_operatorSchmidtRank_of_product_overlap}
+    and its zero-shrinking boundary
+    \leanid{Matrix.vonNeumannEntropy_reduced_le_log_of_zero_perpendicular_shrinking}
+    are formalized in \doclink{QICLean/Entropy/VonNeumann/AGSPFavorableEntropy}.
+    Tracking in
+    \href{https://github.com/LionSR/TNLean/issues/9836}{TNLean issue \#9836} is
+    closed.}
+The source's subsequent area-law corollary has
 a separate conclusion $S\le O(1)\log D$, which is consistent with the
 example.
 

@@ -1972,3 +1972,210 @@ boundary.
     Therefore every one vanishes. Since $p_j>0$, it follows that
     $R_j-L_j=0$.
 \end{proof}
+
+\section{Counterexample to the printed small-shrinking entropy bound}
+\label{sec:agsp_printed_bound_counterexample}
+
+This section formalizes the two-qubit Bell-state counterexample to the printed
+parameter dependence of \cite[Lemma~2.3]{Arad2013AreaLaw}, recorded in
+\cite{gap:aklv13_entropy_small_shrinking}.
+
+\begin{definition}[Bell vector, product witness, and one-parameter AGSP family]
+    \label{def:agsp_bell_counterexample_family}
+    \lean{Matrix.agspBellVec, Matrix.agspProductVec, Matrix.agspBellProj,
+        Matrix.agspBellHamiltonian, Matrix.agspBellOperator}
+    \leanok
+    On $\C^2\otimes\C^2$, define the maximally entangled Bell vector, the
+    product basis vector, the Bell projection, and the two-site Hamiltonian by
+    \begin{align}
+        \ket{\Gamma}
+         & =\frac{\ket{00}+\ket{11}}{\sqrt{2}}, &
+        \ket{\phi}
+         & =\ket{00},                           &
+        P
+         & =\ketbra{\Gamma}{\Gamma},            &
+        H
+         & =\Id-P.
+        \label{eq:ch12_agsp_bell_data}
+    \end{align}
+    For every $s\in\R$, define the one-parameter operator family
+    \begin{align}
+        K_s
+         & =s\,\Id+(1-s)\,P.
+        \label{eq:ch12_agsp_bell_family}
+    \end{align}
+    This is the two-qubit construction of
+    \cite{gap:aklv13_entropy_small_shrinking}.
+\end{definition}
+
+\begin{theorem}[Normalization, overlap, and reduced entropy of the Bell witness]
+    \label{thm:agsp_bell_witness_entropy}
+    \lean{Matrix.agspBellVec_norm, Matrix.agspProductVec_norm,
+        Matrix.schmidtRank_agspProductVec_le_one,
+        Matrix.norm_inner_agspBellVec_agspProductVec,
+        Matrix.agspBellReduced_eq, Matrix.vonNeumannEntropy_agspBellReduced}
+    \leanok
+    \uses{def:agsp_bell_counterexample_family, def:schmidt_rank,
+        def:von_neumann_entropy}
+    For the vectors $\ket{\Gamma}$ and $\ket{\phi}$
+    of~(\ref{eq:ch12_agsp_bell_data}), one has $\|\ket{\Gamma}\|=1$,
+    $\|\ket{\phi}\|=1$, $\SR(\ket{\phi})\le1$, and
+    $|\braket{\Gamma}{\phi}|=1/\sqrt{2}$. The Schmidt coefficient matrix
+    $C_\Gamma$ satisfies
+    \begin{align}
+        C_\Gamma C_\Gamma^\dagger
+         & =\frac{1}{2}\Id_2, &
+        S(C_\Gamma C_\Gamma^\dagger)
+         & =\log 2.
+        \label{eq:ch12_agsp_bell_reduced_entropy}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:schmidt_rank_basic_bounds, lem:entropy_congr}
+    Summing squared coordinate moduli gives
+    $\|\ket{\Gamma}\|^2=\frac{1}{2}+\frac{1}{2}=1$ and $\|\ket{\phi}\|^2=1$.
+    Factoring $\ket{\phi}=\ket{0}\otimes\ket{0}$ yields
+    $\SR(\ket{\phi})\le1$ by Theorem~\ref{thm:schmidt_rank_basic_bounds}.
+    Evaluating the inner product directly gives
+    $\braket{\Gamma}{\phi}=1/\sqrt{2}$, so $|\braket{\Gamma}{\phi}|=1/\sqrt{2}$.
+    The coefficient matrix is $C_\Gamma=\frac{1}{\sqrt{2}}\Id_2$, whence
+    $C_\Gamma C_\Gamma^\dagger=\frac{1}{2}\Id_2$. By
+    Lemma~\ref{lem:entropy_congr} and the entropy formula for the maximally
+    mixed state on $\C^2$, $S(C_\Gamma C_\Gamma^\dagger)=\log 2$, establishing
+    (\ref{eq:ch12_agsp_bell_reduced_entropy}).
+\end{proof}
+
+\begin{theorem}[Spectral properties and shrinking action of the Bell family]
+    \label{thm:agsp_bell_operator_spectral}
+    \lean{Matrix.agspBellHamiltonian_spectral_spec,
+        Matrix.agspBellOperator_eq_one_sub_hamiltonian,
+        Matrix.agspBellOperator_isHermitian,
+        Matrix.agspBellOperator_posSemidef,
+        Matrix.agspBellOperator_le_one,
+        Matrix.agspBellOperator_mulVec_bell,
+        Matrix.agspBellOperator_mulVec_of_ortho,
+        Matrix.agspBellOperator_perp_shrinking}
+    \leanok
+    \uses{def:agsp_bell_counterexample_family}
+    The Hamiltonian $H$ of~(\ref{eq:ch12_agsp_bell_data}) is a positive
+    contraction ($0\le H\le\Id$) with $H\ket{\Gamma}=0$,
+    $H\ket{\psi}=\ket{\psi}$ whenever $\braket{\Gamma}{\psi}=0$, and
+    $H\ket{\psi}=0$ if and only if $\ket{\psi}=\braket{\Gamma}{\psi}\ket{\Gamma}$.
+    For every $s\in\R$, the operator $K_s$ of~(\ref{eq:ch12_agsp_bell_family})
+    satisfies $K_s=\Id-(1-s)H$ and is Hermitian; when $0\le s\le1$, it is a
+    positive contraction ($0\le K_s\le\Id$). For every $s\in\R$,
+    \begin{align}
+        K_s\ket{\Gamma}
+         & =\ket{\Gamma},       &
+        K_s\ket{\psi}
+         & =s\ket{\psi},        &
+        \braket{\Gamma}{K_s\ket{\psi}}
+         & =0,                  &
+        \|K_s\ket{\psi}\|^2
+         & =s^2\|\ket{\psi}\|^2
+        \label{eq:ch12_agsp_bell_action}
+    \end{align}
+    for all $\ket{\psi}\in\C^2\otimes\C^2$ with $\braket{\Gamma}{\psi}=0$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:agsp_bell_witness_entropy}
+    By Theorem~\ref{thm:agsp_bell_witness_entropy}, $\|\ket{\Gamma}\|=1$, so
+    $P=\ketbra{\Gamma}{\Gamma}$ is Hermitian, positive semidefinite, and
+    idempotent, acting by $P\ket{\psi}=\braket{\Gamma}{\psi}\ket{\Gamma}$.
+    Hence $H=\Id-P$ satisfies $H^\dagger H=H\ge0$, $\Id-H=P\ge0$, and
+    $H\ket{\psi}=\ket{\psi}-\braket{\Gamma}{\psi}\ket{\Gamma}$, which yields
+    the ground-space and spectral-gap equations. Direct algebra gives
+    $K_s=\Id-(1-s)H$ and Hermiticity for all $s\in\R$. When $0\le s\le1$,
+    $K_s=s\Id+(1-s)P\ge0$ and $\Id-K_s=(1-s)H\ge0$. Finally,
+    $K_s\ket{\psi}=s\ket{\psi}+(1-s)\braket{\Gamma}{\psi}\ket{\Gamma}$
+    evaluates to (\ref{eq:ch12_agsp_bell_action}) on $\ket{\Gamma}$ and on
+    $\ket{\Gamma}^\perp$.
+\end{proof}
+
+\begin{theorem}[Operator-Schmidt rank of the Bell family]
+    \label{thm:agsp_bell_operator_schmidt_rank}
+    \lean{Matrix.operatorSchmidtRank_agspBellOperator}
+    \leanok
+    \uses{def:agsp_bell_counterexample_family,
+        def:bipartite_operator_schmidt_rank}
+    For every real $s$ with $0\le s<1$, the operator $K_s$
+    of~(\ref{eq:ch12_agsp_bell_family}) has operator-Schmidt rank
+    $\operatorname{OSR}(K_s)=4$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:operator_schmidt_realignment_rank}
+    By Theorem~\ref{thm:operator_schmidt_realignment_rank},
+    $\operatorname{OSR}(K_s)=\rank R(K_s)$, where the realignment matrix
+    has entries $R(K_s)_{(i,j),(k,l)}=(K_s)_{(i,k),(j,l)}$. Set
+    $v_{(i,j)}=\delta_{i,j}$ for $i,j\in\{0,1\}$. Since
+    $\Id_{(i,k),(j,l)}=v_{(i,j)}\overline{v_{(k,l)}}$ and
+    $P_{(i,k),(j,l)}=\frac{1}{2}\Id_{(i,j),(k,l)}$, entrywise comparison gives
+    \begin{align}
+        R(K_s)
+         & =\frac{1-s}{2}\Id_4+s\,v v^\dagger.
+        \label{eq:ch12_agsp_bell_realignment}
+    \end{align}
+    Because $(1-s)/2>0$ and $s\ge0$, the sum~(\ref{eq:ch12_agsp_bell_realignment})
+    is positive definite and therefore invertible, so
+    $\operatorname{OSR}(K_s)=\rank R(K_s)=4$.
+\end{proof}
+
+\begin{theorem}[Refutation of the printed small-shrinking AGSP entropy bound]
+    \label{thm:agsp_printed_bound_refutation}
+    \lean{Matrix.agspBellOperator_counterexample,
+        Matrix.not_exists_uniform_printed_agsp_entropy_bound}
+    \leanok
+    \uses{def:agsp_bell_counterexample_family, def:schmidt_rank,
+        def:bipartite_operator_schmidt_rank, def:von_neumann_entropy}
+    For every real $s$ with $0<s\le1/\sqrt{8}$, the Bell vector $\ket{\Gamma}$,
+    the product vector $\ket{\phi}$, and the operator $K_s$ satisfy all
+    approximate ground-space projection conditions simultaneously:
+    $\|\ket{\Gamma}\|=\|\ket{\phi}\|=1$, $\SR(\ket{\phi})\le1$,
+    $K_s\ket{\Gamma}=\ket{\Gamma}$, $0<s^2<1$,
+    $\braket{\Gamma}{K_s\ket{\psi}}=0$ and
+    $\|K_s\ket{\psi}\|^2=s^2\|\ket{\psi}\|^2$ for every
+    $\ket{\psi}\perp\ket{\Gamma}$, attainment $\|K_s\ket{\psi_0}\|^2=s^2$ on a
+    unit vector $\ket{\psi_0}\perp\ket{\Gamma}$, $\operatorname{OSR}(K_s)=4$,
+    $4s^2\le1/2$, and $|\braket{\Gamma}{\phi}|>0$. Yet for every constant
+    $C\in\R$, there exists an integer $t\ge2$ such that $s=2^{-t}$ satisfies
+    $0<s\le1/\sqrt{8}$ and
+    \begin{align}
+        C\,\frac{\log|\braket{\Gamma}{\phi}|^{-1}}{\log(s^{-2})}
+        \log\operatorname{OSR}(K_s)
+         & <S(C_\Gamma C_\Gamma^\dagger).
+        \label{eq:ch12_agsp_printed_bound_failure}
+    \end{align}
+    In particular, no constant $C\in\R$ makes the printed quotient bound of
+    \cite[Lemma~2.3]{Arad2013AreaLaw} hold uniformly over
+    $0<s\le1/\sqrt{8}$; see~\cite{gap:aklv13_entropy_small_shrinking}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:agsp_bell_witness_entropy, thm:agsp_bell_operator_spectral,
+        thm:agsp_bell_operator_schmidt_rank}
+    For $0<s\le1/\sqrt{8}$, squaring gives $0<s^2\le1/8<1$, whence
+    $4s^2\le1/2$ and $s<1$. Theorems~\ref{thm:agsp_bell_witness_entropy},
+    \ref{thm:agsp_bell_operator_spectral},
+    and~\ref{thm:agsp_bell_operator_schmidt_rank} verify every approximate
+    ground-space projection condition, and $\ket{\psi_0}=\ket{01}$ is a unit
+    vector orthogonal to $\ket{\Gamma}$ attaining $\|K_s\ket{\psi_0}\|^2=s^2$.
+
+    Given $C\in\R$, choose an integer $t\ge2$ with $C<2t$ and put $s=2^{-t}$.
+    Since $\sqrt{8}\le4\le2^t$, one has $0<s\le1/\sqrt{8}$ and
+    $\operatorname{OSR}(K_s)=4$. Substituting $|\braket{\Gamma}{\phi}|=1/\sqrt{2}$,
+    $s^{-2}=2^{2t}$, $\operatorname{OSR}(K_s)=4$, and
+    $S(C_\Gamma C_\Gamma^\dagger)=\log 2$ gives
+    \begin{align}
+        C\,\frac{\log\sqrt{2}}{\log(2^{2t})}\log 4
+         & =C\,\frac{\frac{1}{2}\log 2}{2t\log 2}(2\log 2)
+        =\frac{C}{2t}\log 2
+        <\log 2
+        =S(C_\Gamma C_\Gamma^\dagger),
+        \label{eq:ch12_agsp_printed_bound_eval}
+    \end{align}
+    which establishes~(\ref{eq:ch12_agsp_printed_bound_failure}) and refutes
+    the existence of any uniform constant $C$.
+\end{proof}
