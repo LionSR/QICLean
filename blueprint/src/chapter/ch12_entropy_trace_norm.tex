@@ -5116,6 +5116,110 @@ Theorem~\ref{thm:trace_norm_abs}.
     and the residuals on the right belong to $C$.
 \end{proof}
 
+\begin{theorem}[Exact lower order ratios between two normalized mixtures]
+    \label{thm:normalized_segment_lower_scales}
+    \lean{ProperCone.lowerRatio_lineMap_ge_param,ProperCone.lowerRatio_lineMap_le_param}
+    \leanok
+    \uses{def:lower_cone_ratio}
+    Let $a,b$ belong to a closed salient cone $C$, and suppose a
+    continuous linear functional $\phi$ is nonnegative on $C$ and has
+    $\phi(a)=\phi(b)=1$. Set $x_t=(1-t)a+tb$ and let $r=\inf(a/b)$
+    and $s=\inf(b/a)$ be the two lower ratios. Define
+    $f(t)=t+(1-t)r$ and $g(t)=(1-t)+ts$. If $0\le p<q\le1$, then
+    \[
+        \inf(x_p/x_q)=\frac{f(p)}{f(q)},\qquad
+        \inf(x_q/x_p)=\frac{g(q)}{g(p)} .
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,lem:projective_segment_ratios,
+        lem:lower_projective_scale_composition}
+    By affine translation along $a$, $\inf(x_t/a)=g(t)$ for $t>0$,
+    and the identity holds at $t=0$ by normalization. Composing with
+    this lower scale gives $\inf(x_q/x_p)g(p)\le g(q)$. Put
+    $\lambda=g(q)/g(p)$ and $\beta=q-\lambda p$. Normalization gives
+    $s\le1$ and hence $0\le\lambda\le1$ and $\beta\ge0$. Since
+    \[
+        x_q-\lambda x_p=\beta(b-sa)\in C ,
+    \]
+    $\lambda$ also attains the upper bound. Reverse the endpoints
+    and replace both parameters by their complements to get the
+    first formula.
+\end{proof}
+
+\begin{theorem}[Extended distance between two normalized mixtures]
+    \label{thm:normalized_segment_extended_distance}
+    \lean{ProperCone.projectiveEDist_lineMap_ne_top_iff,ProperCone.projectiveEDist_lineMap_eq}
+    \leanok
+    \uses{def:extended_projective_distance,thm:normalized_segment_lower_scales}
+    Under the same hypotheses, the distance $\overline D_C(x_p,x_q)$
+    is infinite exactly when $p=0$ and $r=0$, or when $q=1$ and $s=0$.
+    Otherwise it equals
+    \[
+        -\log\left(\frac{f(p)g(q)}{f(q)g(p)}\right).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,thm:extended_projective_distance_finite,
+        def:finite_projective_distance,thm:normalized_segment_lower_scales}
+    The normalization keeps every mixture nonzero. The denominators
+    $f(q)$ and $g(p)$ are positive. As both original ratios are
+    nonnegative, the only ways for the respective numerators to vanish
+    are $p=0$ with $r=0$, and $q=1$ with $s=0$. Otherwise substitute
+    the two lower scales into the finite distance formula.
+\end{proof}
+
+\begin{theorem}[Diameter of a normalized mixture interval]
+    \label{thm:normalized_segment_diameter}
+    \lean{ProperCone.projectiveEDist_lineMap_le_endpoints,
+        ProperCone.iSup_projectiveEDist_lineMap_eq_endpoints}
+    \leanok
+    \uses{def:extended_projective_distance,thm:normalized_segment_lower_scales}
+    Under the same cone and normalization hypotheses, for
+    $0\le m\le M\le 1$ the projective diameter of
+    $\{x_t:t\in[m,M]\}$ is $\overline D_C(x_m,x_M)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,lem:closed_finite_projective_sublevel,
+        thm:extended_projective_distance_geometry,thm:normalized_segment_lower_scales}
+    If the endpoint distance is infinite it bounds all pairs. Otherwise,
+    for distinct $p,q$ in the interval use symmetry to take $p<q$.
+    Positivity of $\phi$ applied to the two attained endpoint residuals
+    gives $r,s\le1$. Thus $f$ is nondecreasing and $g$ is nonincreasing, giving
+    \[
+        \frac{f(m)}{f(M)}\le\frac{f(p)}{f(q)},\qquad
+        \frac{g(M)}{g(m)}\le\frac{g(q)}{g(p)} .
+    \]
+    The product bounds projective distance by the finite endpoint
+    distance. Self-distances are zero, and the endpoints are in the
+    interval, so the bound is attained.
+\end{proof}
+
+\begin{corollary}[Projective diameter of mixtures of two density matrices]
+    \label{cor:density_segment_projective_diameter}
+    \lean{SemidefiniteProgram.HermitianMatrix.iSup_projectiveEDist_densitySegment_eq_endpoints,
+        SemidefiniteProgram.HermitianMatrix.projectiveEDist_densitySegment_ne_top_iff}
+    \leanok
+    \uses{def:hermitian_psd_cone,thm:normalized_segment_diameter}
+    For density matrices $A,B$ and $0\le m\le M\le1$, the mixtures
+    $(1-t)A+tB$ with $t\in[m,M]$ have diameter equal to the distance
+    of the two endpoint mixtures, without assuming that $A$ and $B$
+    commute or are full rank. If $m<M$, that diameter is finite
+    exactly when
+    \[
+        (m\ne0 \text{ or } \ker A\subseteq\ker B)
+        \quad\text{and}\quad
+        (M\ne1 \text{ or } \ker B\subseteq\ker A).
+    \]
+\end{corollary}
+\begin{proof}\leanok
+    \uses{def:hermitian_psd_cone,lem:hermitian_lower_ratio_support,
+        thm:normalized_segment_extended_distance,thm:normalized_segment_diameter}
+    Apply the normalized segment results using the real trace, which
+    is nonnegative on positive semidefinite matrices. The two lower
+    ratios are positive precisely for the stated kernel inclusions.
+\end{proof}
+
 \begin{theorem}[Additivity on a projective segment]
     \label{thm:projective_segment_additive}
     \lean{ProperCone.finiteProjectiveDistance_projectiveSegment,

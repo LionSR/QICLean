@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
+import QICLean.Analysis.Real.BirkhoffSegmentScales
 import QICLean.Analysis.Support.ProjectiveUpperScale
 
 /-!
@@ -113,5 +114,57 @@ theorem projectiveEDist_eq_log_norm_supportInvSqrt_or_top {A B : HermitianMatrix
     obtain ⟨hAB, hBA⟩ := hfin.1 htop
     exact hker fun v ↦ ⟨(lowerRatio_pos_iff_kernel_le hA hB hB₀).1 hAB v,
       (lowerRatio_pos_iff_kernel_le hB hA hA₀).1 hBA v⟩
+
+private noncomputable def traceReFunctional : HermitianMatrix n →L[ℝ] ℝ :=
+  innerSL ℝ (ofMatrix n 1 Matrix.isHermitian_one)
+
+private theorem traceReFunctional_apply (X : HermitianMatrix n) :
+    traceReFunctional X = (toMatrix n X).trace.re := by
+  simp only [traceReFunctional, innerSL_apply_apply, inner_eq_re_trace_mul,
+    toMatrix_ofMatrix, one_mul]
+
+private theorem traceReFunctional_nonneg (X : HermitianMatrix n) (hX : X ∈ psdCone n) :
+    0 ≤ traceReFunctional X := by
+  rw [traceReFunctional_apply]
+  exact (Complex.nonneg_iff.mp (mem_psdCone_iff n X |>.mp hX).trace_nonneg).1
+
+omit [DecidableEq n] in
+/-- The projective diameter of a parameter interval of mixtures of two
+density matrices equals the projective distance of its endpoint mixtures.
+No commutation or full-rank assumption on the matrices is needed. -/
+theorem iSup_projectiveEDist_densitySegment_eq_endpoints
+    {A B : HermitianMatrix n} (hA : A ∈ psdCone n) (hB : B ∈ psdCone n)
+    (htrA : (toMatrix n A).trace.re = 1) (htrB : (toMatrix n B).trace.re = 1)
+    {m M : ℝ} (hm : 0 ≤ m) (hmM : m ≤ M) (hM : M ≤ 1) :
+    (⨆ p : Set.Icc m M, ⨆ q : Set.Icc m M,
+      (psdCone n).projectiveEDist (AffineMap.lineMap A B p.1) (AffineMap.lineMap A B q.1)) =
+      (psdCone n).projectiveEDist (AffineMap.lineMap A B m) (AffineMap.lineMap A B M) := by
+  classical
+  exact ProperCone.iSup_projectiveEDist_lineMap_eq_endpoints
+    (C := psdCone n) psdCone_salient hA hB (φ := traceReFunctional)
+    traceReFunctional_nonneg ((traceReFunctional_apply A).trans htrA)
+    ((traceReFunctional_apply B).trans htrB) hm hmM hM
+
+omit [DecidableEq n] in
+/-- A nontrivial interval of mixtures of two density matrices has finite
+projective diameter unless an included original endpoint has a kernel not
+contained in the kernel of the opposite preparation. -/
+theorem projectiveEDist_densitySegment_ne_top_iff
+    {A B : HermitianMatrix n} (hA : A ∈ psdCone n) (hB : B ∈ psdCone n)
+    (htrA : (toMatrix n A).trace.re = 1) (htrB : (toMatrix n B).trace.re = 1)
+    {m M : ℝ} (hm : 0 ≤ m) (hmM : m < M) (hM : M ≤ 1) :
+    (psdCone n).projectiveEDist (AffineMap.lineMap A B m) (AffineMap.lineMap A B M) ≠ ⊤ ↔
+      (m ≠ 0 ∨ ∀ v : n → ℂ, (toMatrix n A) *ᵥ v = 0 → (toMatrix n B) *ᵥ v = 0) ∧
+      (M ≠ 1 ∨ ∀ v : n → ℂ, (toMatrix n B) *ᵥ v = 0 → (toMatrix n A) *ᵥ v = 0) := by
+  classical
+  have hn {X : HermitianMatrix n} (hX : (toMatrix n X).trace.re = 1) : toMatrix n X ≠ 0 := by
+    intro hzero
+    simp [hzero] at hX
+  have hφA : traceReFunctional A = 1 := (traceReFunctional_apply _).trans htrA
+  have hφB : traceReFunctional B = 1 := (traceReFunctional_apply _).trans htrB
+  rw [ProperCone.projectiveEDist_lineMap_ne_top_iff (C := psdCone n) psdCone_salient hA hB
+    (φ := traceReFunctional) traceReFunctional_nonneg hφA hφB hm hmM hM,
+    lowerRatio_pos_iff_kernel_le hA hB (hn htrB),
+    lowerRatio_pos_iff_kernel_le hB hA (hn htrA)]
 
 end SemidefiniteProgram.HermitianMatrix
