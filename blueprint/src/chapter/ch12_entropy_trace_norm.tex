@@ -5259,6 +5259,60 @@ Theorem~\ref{thm:trace_norm_abs}.
     is recovered by weights supported at a single generator.
 \end{proof}
 
+\begin{theorem}[Projective bounds pass to nonzero limits]
+    \label{thm:projective_distance_nonzero_limits}
+    \lean{ProperCone.lowerSemicontinuous_projectiveEDist_nonzero,
+        ProperCone.projectiveEDist_le_of_mem_closure}
+    \leanok
+    \uses{def:extended_projective_distance}
+    In a closed salient cone, the extended Hilbert distance is
+    jointly lower semicontinuous on pairs of nonzero cone points.
+    In particular, if nonzero cone points in $S$ and $T$ have
+    pairwise distances at most $R$, the same bound holds between
+    nonzero points in the closures of $S$ and $T$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projective_ball_exp_sandwich}
+    For finite $R$, put $t=a/(1+a)$ in the exponential sandwich.
+    The two cone constraints become
+    \[
+        (1-t)x-ty\in C,\qquad e^Rty-(1-t)x\in C.
+    \]
+    They define a closed set of triples $(x,y,t)$ with $t\in[0,1]$.
+    Projection onto $(x,y)$ is closed because the interval is
+    compact. For nonzero $x,y$ in the cone, salience excludes $t=0$
+    and $t=1$: the first would imply $-x\in C$, the second $-y\in C$.
+    Thus $a=t/(1-t)>0$ recovers the original sandwich. The set of
+    nonzero pairs satisfying the bound is closed in its subspace,
+    and limits of pairs from $S\times T$ satisfy it whenever both
+    coordinates are nonzero. The bound $R=+\infty$ is automatic.
+\end{proof}
+
+\begin{theorem}[Diameter of the nonzero part of a closure]
+    \label{thm:projective_diameter_closure_nonzero}
+    \lean{ProperCone.iSup_projectiveEDist_closure_diff_zero,
+        ProperCone.iSup_projectiveEDist_closedConvexHull_diff_zero}
+    \leanok
+    \uses{def:extended_projective_distance}
+    A subset of a closed salient cone and its closure have equal
+    extended projective diameters when zero is omitted on both sides.
+    If the original set omits zero, the nonzero part of its closed
+    convex hull also has that diameter. The closure assertion
+    corresponds to \cite[Proposition~2.9(d)]{EvesonNussbaum1995BirkhoffHopf},
+    with infinite distances allowed between incomparable points.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:projective_distance_nonzero_limits,thm:projective_diameter_convex_hull,
+        lem:nonzero_positive_mixture_in_cone}
+    Every nonzero point of $\overline S$ lies in
+    $\overline{S\setminus\{0\}}$ since adjoining the singleton zero
+    adds at most zero to the closure. Apply the limit bound with the
+    original nonzero-pair diameter as $R$; the opposite bound is
+    immediate from inclusion. Convex combinations of nonzero cone
+    points stay nonzero by salience, so applying this closure result
+    after the convex-hull theorem gives the second assertion.
+\end{proof}
+
 \subsection{Optimality of the Birkhoff contraction factor}
 
 \begin{theorem}[Projective distance between two mixtures]
