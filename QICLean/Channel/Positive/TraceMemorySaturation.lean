@@ -63,25 +63,18 @@ theorem measurableSet_channelStrictContractionSaturation
 private theorem timeWindow_iterate_shift {θ : Ω → Ω} {a : ℤ}
     (hshift : ∀ ω t, T t (θ ω) = T (t + a) ω) (ω : Ω) (s : ℤ) (L n : ℕ) :
     channelTimeWindow (path T ((θ^[n]) ω)) s L =
-      channelTimeWindow (path T ω) (s + (n : ℤ) * a) L := by
-  have hiter (n : ℕ) (t : ℤ) : T t ((θ^[n]) ω) = T (t + (n : ℤ) * a) ω := by
-    induction n generalizing t with
-    | zero => simp
-    | succ n ih =>
-      rw [Function.iterate_succ_apply', hshift, ih]
-      congr 1
-      push_cast
-      ring
-  exact channelTimeWindow_eq_of_shift
+      channelTimeWindow (path T ω) (s + (n : ℤ) * a) L :=
+  channelTimeWindow_eq_of_shift
     (T := path T ω) (U := path T ((θ^[n]) ω)) (a := (n : ℤ) * a)
-    (fun t => congrArg ContinuousLinearMap.toLinearMap (hiter n t)) s L
+    (fun t => congrArg ContinuousLinearMap.toLinearMap
+      (channelTimeIndex_iterate_covariant hshift ω n t)) s L
 
 private theorem covariance_symm [MeasurableSpace Ω] {θ : Ω ≃ᵐ Ω}
     (hshift : ∀ ω t, T t (θ ω) = T (t + 1) ω) (ω : Ω) (t : ℤ) :
     T t (θ.symm ω) = T (t + (-1 : ℤ)) ω := by
-  have e := hshift (θ.symm ω) (t + (-1 : ℤ))
-  rw [θ.apply_symm_apply, show t + (-1 : ℤ) + 1 = t by omega] at e
-  exact e.symm
+  have h : T t (((θ.symm : Ω → Ω)^[1]) ω) = T (t - (1 : ℕ)) ω :=
+    channelTimeIndex_symm_iterate_covariant (θ := θ.toEquiv) hshift ω 1 t
+  simpa only [Function.iterate_one, Nat.cast_one, sub_eq_add_neg] using h
 
 /-- Translating the base point by one step does not change membership in
 the saturation. This needs only time covariance, not invertibility. -/

@@ -4460,7 +4460,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     $E=\{\omega:\exists L\ge1,\ \kappa(W(0,L)(\omega))<1\}$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:trace_memory_measurable_windows,lem:trace_memory_window_splitting}
+    \uses{lem:trace_memory_measurable_windows,lem:trace_memory_window_splitting,
+        lem:trace_memory_iterate_covariance}
     It is a countable union of measurable window events. The window
     shift identity gives $W(s,L)(\theta\omega)=W(s+1,L)(\omega)$, and
     $s+1$ ranges over every integer. Iterating this identity and its
@@ -4485,7 +4486,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:trace_memory_measurable_windows,lem:trace_memory_window_splitting}
+    \uses{lem:trace_memory_measurable_windows,lem:trace_memory_window_splitting,
+        lem:trace_memory_iterate_covariance}
     Poincaré recurrence applies to each measurable sublevel
     $\{\omega:\kappa(W(s,L)(\omega))\le q\}$.
     Its return at step $n$ gives a sublevel at start $s+na$ by covariance.
