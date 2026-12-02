@@ -15,6 +15,7 @@ import QICLean.Representation.GaussOperator
 import QICLean.Representation.Partition
 import QICLean.Representation.Permutation
 import QICLean.Representation.Replica
+import QICLean.Representation.SO3ProjectiveCohomology
 import QICLean.Representation.SchurWeyl
 import QICLean.Representation.TensorPower
 import QICLean.Representation.Twirl
