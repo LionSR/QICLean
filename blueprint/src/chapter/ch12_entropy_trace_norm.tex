@@ -4802,6 +4802,123 @@ Theorem~\ref{thm:trace_norm_abs}.
     The general upper bound on the mass is $1-\kappa(T_-^2)=1-q^2$.
 \end{proof}
 
+\begin{definition}[Transpose-depolarizing line]
+    \label{def:transpose_depolarizing_line}
+    \lean{Matrix.transposeDepolarizing}
+    \leanok
+    For dimension $d\ge2$ and real parameter $t$, put $a=(1-t)/d$ and
+    \[
+        T_t(X)=a\tr(X)I+tX^{\mathsf T}.
+    \]
+    This is the family of
+    \cite[Equations~(1)--(6)]{DattaHolevoSuhov2004TransposeDepolarizing}.
+\end{definition}
+
+\begin{lemma}[Trace and positive part of the swap]
+    \label{lem:transpose_depolarizing_swap_trace}
+    \lean{Matrix.trace_swapMatrix,Matrix.one_add_swapMatrix_posSemidef}
+    \leanok
+    \uses{def:flip_operator}
+    On $\mathbb C^d\otimes\mathbb C^d$, the swap $F$ has $\tr(F)=d$
+    and $I+F$ is positive semidefinite.
+\end{lemma}
+\begin{proof}\leanok
+    The only coordinate vectors fixed by the swap have equal indices,
+    so exactly $d$ diagonal entries equal one. Also $F^*=F$ and $F^2=I$,
+    whence $(I+F)^*(I+F)=2(I+F)\ge0$.
+\end{proof}
+
+\begin{theorem}[Exact channel interval and CP-order minorization]
+    \label{thm:transpose_depolarizing_line_cp_minorization}
+    \lean{Matrix.transposeDepolarizing_apply,Matrix.trace_transposeDepolarizing,
+        Matrix.transposeDepolarizing_upperEndpoint,Matrix.transposeDepolarizing_lowerEndpoint,
+        Matrix.choiMatrix_transposeDepolarizing_sub_tracePrepare,
+        Matrix.transposeDepolarizing_isKrausCPTP_iff,
+        Matrix.transposeDepolarizing_isKrausCPTP_iff_mem_interval,
+        Matrix.transposeDepolarizing_isGreatest_cp_minorant_trace}
+    \leanok
+    \uses{def:transpose_depolarizing_line,def:trace_prepare_map,
+        def:symmetric_transpose_depolarizing,def:antisymmetric_transpose_depolarizing}
+    The map $T_t$ is trace preserving and is completely positive exactly when
+    $|t|\le a$, equivalently when $-1/(d-1)\le t\le1/(d+1)$.
+    The endpoints are $T_-$ and $T_+$, respectively.
+    Throughout that interval, the maximum trace of a positive matrix $B$
+    for which $T_t-R_B$ is completely positive is $d(a-|t|)$.
+    The scalar matrix $(a-|t|)I$ attains the maximum.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:choi_matrix_trace_prepare,thm:choi_transpose_flip,
+        thm:choi_rect_cp,lem:matrix_trace_swap_kronecker,
+        prop:symmetric_transpose_depolarizing_no_cp_minorization,
+        thm:reduction_map_one_completely_copositive,lem:transpose_depolarizing_swap_trace,
+        thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving}
+    Substituting each endpoint in the affine formula gives the
+    corresponding Werner--Holevo map.
+    The trace is preserved because $da+t=1$. The normalized Choi
+    matrix of $T_t-R_B$ in output-first order is
+    \[
+        \frac{a I+tF-B\otimes I}{d},
+    \]
+    where $F$ swaps the two factors. Pairing the numerator with
+    $I\pm F$ gives
+    \[
+        (d\pm1)\bigl[d(a\pm t)-\tr(B)\bigr]\ge0
+    \]
+    for a positive residual. Thus each sector provides an upper bound;
+    in particular $B=0$ requires $a\ge|t|$. If $B=cI$ with
+    $c\le a-|t|$, the numerator is a sum of the positive scalar
+    term $(a-|t|-c)I$ and $t(I+F)$ for $t\ge0$, or
+    $(-t)(I-F)$ for $t<0$. Taking $c=0$ proves the channel
+    criterion, and taking $c=a-|t|$ attains the maximum.
+\end{proof}
+
+\begin{theorem}[Trace memory and state-order minorization on the line]
+    \label{thm:transpose_depolarizing_line_state_minorization}
+    \lean{Matrix.traceNorm_sub_transposeDepolarizing,
+        Matrix.traceMemoryCoefficient_transposeDepolarizing,
+        Matrix.transposeDepolarizing_density_order,
+        Matrix.stateMinorizationMass_transposeDepolarizing,
+        Matrix.transposeDepolarizing_minorant_gap}
+    \leanok
+    \uses{def:transpose_depolarizing_line,def:trace_memory_coefficient,
+        def:state_minorization_mass}
+    Every pair of density matrices has its trace distance scaled by
+    $|t|$, so $\kappa(T_t)=|t|$. Every density output is between
+    $\min(a,a+t)I$ and $\max(a,a+t)I$ in positive-semidefinite order.
+    In the channel interval the state-level minorization mass is
+    $d\min(a,a+t)$, exceeding the optimum in CP order by
+    $d\max(t,0)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:affine_single_diagonal,thm:trace_memory_coefficient_characterizations,
+        cor:trace_norm_contractivity_states,lem:affine_density_output_order,
+        lem:density_matrix_le_one,lem:coordinate_density_matrices,
+        lem:state_minorant_positive_residual,
+        thm:state_minorization_attained,
+        thm:transpose_depolarizing_line_cp_minorization}
+    Transposition $\theta(X)=X^{\mathsf T}$ is positive, trace
+    preserving, and self-inverse. Applying contractivity first to
+    $(\rho,\sigma)$ and then to $(\theta(\rho),\theta(\sigma))$ gives
+    \[
+        \|\theta(\rho)-\theta(\sigma)\|_{\tr}
+        \le\|\rho-\sigma\|_{\tr}
+        \le\|\theta(\rho)-\theta(\sigma)\|_{\tr}.
+    \]
+    The isotropic term cancels in
+    \[
+        T_t(\rho)-T_t(\sigma)=t(\rho^{\mathsf T}-\sigma^{\mathsf T}),
+    \]
+    so the trace distance scales by $|t|$. Since
+    $0\le \rho^{\mathsf T}\le I$ for a density matrix $\rho$,
+    the sign of $t$ gives the stated interval. Its lower endpoint is
+    a common positive minorant in the channel interval. On coordinate
+    inputs $P_i=\ketbra{i}{i}$ the $j$th output diagonal is
+    $a+t\mathbf 1_{i=j}$. For any common minorant $B$ and each $j$,
+    test $i\ne j$ if $t\ge0$ and $i=j$ if $t<0$. This bounds
+    $B_{jj}$ above by $\min(a,a+t)$. Summing these bounds proves
+    optimality. Subtracting the CP-order optimum gives the gap.
+\end{proof}
+
 \begin{proposition}[Exact projective diameters of the transpose endpoints]
     \label{prop:transpose_depolarizing_endpoint_diameters}
     \lean{Matrix.symmetricTransposeDepolarizing_density_order,
@@ -4817,7 +4934,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     The Birkhoff coefficient for $T_+$ is $1/3$.
 \end{proposition}
 \begin{proof}\leanok
-    \uses{lem:positive_matrix_map_diameter_uniform_scale,
+    \uses{lem:affine_single_diagonal,lem:positive_matrix_map_diameter_uniform_scale,
         lem:positive_matrix_map_diameter_diagonal_obstruction,
         lem:density_matrix_le_one,
         prop:antisymmetric_transpose_depolarizing_contraction}
@@ -4862,6 +4979,18 @@ Theorem~\ref{thm:trace_norm_abs}.
     adding $aI$ gives $aI \le aI + t\rho \le (a+t)I$.
 \end{proof}
 
+\begin{lemma}[Affine coordinate diagonals]
+    \label{lem:affine_single_diagonal}
+    \lean{Matrix.affine_single_diagonal}
+    \leanok
+    For real $a,t$, the real part of the $j$th diagonal entry of $aI+tE_{ii}$ is
+    $a+t\mathbf{1}_{i=j}$.
+\end{lemma}
+\begin{proof}\leanok
+    The identity has diagonal entry one. The $j$th diagonal entry of
+    $E_{ii}$ is one at $j=i$ and zero otherwise.
+\end{proof}
+
 \begin{proposition}[Projective diameter for maximally mixed depolarization]
     \label{prop:maximally_mixed_depolarization_projective_diameter}
     \lean{Matrix.positiveMapProjectiveDiameter_eq_of_affine_density_outputs,
@@ -4876,7 +5005,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     instead, the diameter is infinite.
 \end{proposition}
 \begin{proof}\leanok
-    \uses{lem:affine_density_output_order,
+    \uses{lem:affine_single_diagonal,lem:affine_density_output_order,
         lem:positive_matrix_map_diameter_uniform_scale,
         lem:positive_matrix_map_diameter_diagonal_obstruction,
         lem:birkhoff_scalar_logistic_bound}

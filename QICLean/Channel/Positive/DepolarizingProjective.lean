@@ -60,7 +60,8 @@ theorem affine_density_output_order {A : Mat} (hA : A ∈ densityMatrices d)
   rw [add_smul]
   exact add_le_add_right (smul_le_smul_of_nonneg_left (densityMatrix_le_one hA) ht) _
 
-private theorem affine_single_diagonal (a t : ℝ) (i j : Fin d) :
+/-- A coordinate diagonal of an affine combination of the identity and a coordinate projector. -/
+theorem affine_single_diagonal (a t : ℝ) (i j : Fin d) :
     ((a • (1 : Mat) + t • Matrix.single i i 1 : Mat) j j).re =
       a + if i = j then t else 0 := by
   rw [affine_reference_coordinate_diag]

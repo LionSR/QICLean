@@ -57,12 +57,11 @@ theorem symmetricTransposeDepolarizing_density_order {A : Mat}
 private theorem symmetric_single_diagonal (i j : Fin d) :
     (symmetricTransposeDepolarizing d (Matrix.single i i 1) j j).re =
       q * (1 + if i = j then 1 else 0) := by
-  rw [symmetricTransposeDepolarizing_apply, Matrix.smul_apply, smul_eq_mul,
-    Complex.re_ofReal_mul]
-  by_cases h : i = j
-  · subst j
-    simp [transpose_single]
-  · simp [transpose_single, h]
+  rw [symmetricTransposeDepolarizing_apply, (single_mem_densityMatrices i).2, one_smul,
+    transpose_single, smul_add]
+  change ((q • (1 : Mat) + q • Matrix.single i i 1 : Mat) j j).re = _
+  rw [affine_single_diagonal]
+  split_ifs <;> ring
 
 /-- At the symmetric endpoint, the logarithm of four is the exact diameter
 in every dimension at least two. -/
