@@ -1178,10 +1178,10 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                   (P_0\otimes\cdots\otimes P_{k-1})
                   (Q_0\otimes\cdots\otimes Q_{k-1})
                    & = (P_0 Q_0)\otimes\cdots\otimes (P_{k-1} Q_{k-1}),
-                  \notag \\
+                  \notag                                                \\
                   (P_0\otimes\cdots\otimes P_{k-1})^\dagger
                    & = P_0^\dagger\otimes\cdots\otimes P_{k-1}^\dagger,
-                  \notag \\
+                  \notag                                                \\
                   (P_0\otimes\cdots\otimes P_{k-1})^\dagger
                   (Q_0\otimes\cdots\otimes Q_{k-1})
                    & = (P_0^\dagger Q_0)\otimes\cdots\otimes
@@ -1401,4 +1401,225 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     by the trace-preserving length-$n$ blocked Kraus family via
     Theorem~\ref{thm:kraus_transfer_map_block} and applying~(2) yields
     $C_0(E^n)=0$.
+\end{proof}
+
+\begin{theorem}[Commuting orthogonal-complement vanishing in arbitrary dimension]
+    \label{thm:confusability_span_commuting_orth}
+    \lean{Kraus.not_hasRegularizedZeroErrorCapacity_of_unitary_diag_orth_confusabilitySpan,
+        Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_unitary_diag_orth_confusabilitySpan,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_commuting_orth_confusabilitySpan,
+        Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_commuting_orth_confusabilitySpan}
+    \leanok
+    \uses{def:regularized_zero_error_capacity, def:confusability_span,
+        def:kraus_block, thm:confusability_span_unital_star,
+        thm:confusability_span_codim_one}
+    Let $D\in\N$ and let $K$ be a trace-preserving finite Kraus family on
+    $\MN{D}$.
+    \begin{enumerate}
+        \item If there exists a unitary $U\in\MN{D}$ such that $U^\dagger Z U$
+              is diagonal for every $Z\in S(K)^\perp$, then $C_0(\E_K)=0$.
+              Likewise, if $S(K^{[n]})^\perp$ is unitarily diagonalizable, then
+              $C_0(\E_K^n)=0$.
+        \item If the trace-orthogonal complement $S(K)^\perp$ is commutative
+              (that is, $XY=YX$ for all $X,Y\in S(K)^\perp$), then
+              $C_0(\E_K)=0$ (allowing codimension up to $D-1$ in arbitrary
+              dimension $D$). Likewise, if $S(K^{[n]})^\perp$ is commutative,
+              then $C_0(\E_K^n)=0$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:confusability_span_unital_star, thm:confusability_span_kshot_char,
+        thm:confusability_span_codim_one, thm:kraus_transfer_map_block}
+    For~(1), let $KU$ be the right-rotated Kraus family $i\mapsto K_i U$, which
+    remains trace-preserving and satisfies $U^\dagger S(K) U\subseteq S(KU)$.
+    For every off-diagonal matrix unit $e_{a,b}$ ($a\neq b$) and every
+    $Z\in S(K)^\perp$,
+    \begin{align}
+        \tr\bigl(Z\, U e_{a,b} U^\dagger\bigr)
+         & = \tr\bigl((U^\dagger Z U) e_{a,b}\bigr) = 0,
+        \notag
+    \end{align}
+    so $U e_{a,b} U^\dagger\in (S(K)^\perp)^\perp=S(K)$ and hence
+    $e_{a,b}\in S(KU)$. Since $\Id\in S(KU)$ by
+    Theorem~\ref{thm:confusability_span_unital_star},
+    Theorem~\ref{thm:confusability_span_codim_one} and
+    Theorem~\ref{thm:confusability_span_kshot_char} exclude $k$-shot
+    zero-error bits for $\E_{KU}$, and therefore for $\E_K$ by unitary
+    invariance in Theorem~\ref{thm:confusability_span_codim_one}.
+
+    For~(2), since $S(K)$ is closed under conjugate transposition by
+    Theorem~\ref{thm:confusability_span_unital_star}, so is $S(K)^\perp$.
+    Choosing a basis $(b_j)$ of $S(K)^\perp$, the matrices
+    $H_{1,j}=b_j+b_j^\dagger$ and $H_{2,j}=i(b_j-b_j^\dagger)$ form a finite
+    pairwise-commuting Hermitian list in $S(K)^\perp$ whose linear span
+    contains every $b_j$. By induction on the list length using simultaneous
+    unitary diagonalization of two commuting Hermitian matrices and choosing a
+    generic real scalar $t\in\R$ avoiding the finite set of slopes separating
+    distinct eigenvalue pairs, we construct a single Hermitian matrix $M$
+    commuting with the same centralizer such that any unitary $U$
+    diagonalizing $M$ simultaneously diagonalizes every matrix in the list,
+    and hence every $Z\in S(K)^\perp$. Applying~(1) gives $C_0(\E_K)=0$. The
+    blocked-power statements follow from $\E_K^n=\E_{K^{[n]}}$ by
+    Theorem~\ref{thm:kraus_transfer_map_block}.
+\end{proof}
+
+\begin{theorem}[Rank-one and rank-two exclusion in $S(K)^\perp$ and four-dimensional anticommuting obstruction]
+    \label{thm:confusability_span_rank_two_exclusion}
+    \lean{Kraus.not_mem_orthogonal_confusabilitySpan_of_rank_one,
+        Kraus.not_mem_orthogonal_confusabilitySpan_of_rank_le_two,
+        Kraus.not_isPositivityImproving_of_anticommuting_involutions_orth_fin_four}
+    \leanok
+    \uses{def:one_shot_zero_error_bit, def:positivity_improving_index,
+        def:confusability_span}
+    Let $D\in\N$ and let $K$ be a finite Kraus family on $\MN{D}$.
+    \begin{enumerate}
+        \item If $\E_K$ transmits no one-shot zero-error bit, then no nonzero
+              rank-one matrix $u v^T$ ($u,v\in\C^D\setminus\{0\}$) belongs to
+              the trace-orthogonal complement $S(K)^\perp$.
+        \item If $\E_K$ is positivity-improving, then no nonzero matrix
+              $M\in S(K)^\perp$ has $\rank(M)\le 2$.
+        \item On $\MN{4}$, if $S(K)^\perp$ contains two anticommuting
+              involutions $Z_1,Z_2$ ($Z_1^2=Z_2^2=\Id_4$ and
+              $Z_1 Z_2+Z_2 Z_1=0$), then $\E_K$ is not positivity-improving
+              (for every Kraus rank).
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:confusability_span_kshot_char,
+        prop:positivity_improving_le_wielandt_index,
+        thm:tensor_power_kraus_and_one_shot}
+    For~(1), trace orthogonality of $u v^T$ to $S(K)$ reads
+    $0=\tr(X u v^T)=v^T X u$ for all $X\in S(K)$, so taking
+    $\varphi=\overline{v}$ and $\psi=u$ produces a one-shot zero-error bit by
+    Theorem~\ref{thm:confusability_span_kshot_char} and
+    Theorem~\ref{thm:tensor_power_kraus_and_one_shot}, a contradiction.
+
+    For~(2), if $\rank(M)=1$ then $M$ factors as $u v^T$ and~(1) applies since
+    positivity improvement rules out one-shot zero-error bits. If
+    $\rank(M)=2$, expand $M$ in a basis $(v_0,v_1)$ of its column space as
+    $M=v_0 \overline{w_0}^T+v_1 \overline{w_1}^T$, where both $(v_0,v_1)$ and
+    $(w_0,w_1)$ are linearly independent in $\C^D$. Trace orthogonality of $M$
+    to $K_i^\dagger K_j\in S(K)$ states that the subspaces
+    \begin{align}
+        S_1 & = \spn\{(K_j v_0,K_j v_1):j\in\iota\},                      &
+        S_2 & = \spn\{(\overline{K_i w_0},\overline{K_i w_1}):i\in\iota\}
+        \notag
+    \end{align}
+    of $\C^D\times\C^D$ are orthogonal under the nondegenerate bilinear form
+    $b\bigl((x_1,x_2),(y_1,y_2)\bigr) = x_1^T y_1 + x_2^T y_2$. Since
+    $\dim(\C^D\times\C^D)=2D$, at least one of $S_1^\perp$ or $S_2^\perp$ has
+    dimension at least $D$. Any subspace $W\subseteq\C^D\times\C^D$ of
+    dimension at least $D$ contains a nonzero collinear pair $(cu,du)$ with
+    $u\neq 0$ and $(c,d)\neq (0,0)$: if the first projection $\pi_1|_W$ has
+    nontrivial kernel, take $(0,y)\in\ker\pi_1|_W$; otherwise $\pi_1|_W$ is
+    bijective and an eigenvector $u$ of $\pi_2\circ(\pi_1|_W)^{-1}$ with
+    eigenvalue $\mu$ yields $(u,\mu u)\in W$. In either branch $S_1^\perp$ or
+    $S_2^\perp$, this produces a nonzero vector $y=c v_0+d v_1$ (or
+    $\overline{c} w_0+\overline{d} w_1$) whose one-step Kraus spread
+    $\spn\{K_i y:i\in\iota\}$ is orthogonal to a nonzero vector, contradicting
+    positivity improvement via
+    Proposition~\ref{prop:positivity_improving_le_wielandt_index}.
+
+    For~(3), set $M=Z_1+i Z_2\in S(K)^\perp$. Then
+    $M^2=Z_1^2+i(Z_1 Z_2+Z_2 Z_1)-Z_2^2=0$, while $M=0$ would give
+    $Z_1=-i Z_2$ and hence $-2i\Id_4=Z_1 Z_2+Z_2 Z_1=0$. By Sylvester's rank
+    inequality on $\MN{4}$, $2\rank(M)-4\le\rank(M^2)=0$, so $\rank(M)\le 2$,
+    contradicting~(2).
+\end{proof}
+
+\begin{theorem}[Bipartition Schmidt-rank obstruction and two-shot vanishing for codimension at most two]
+    \label{thm:confusability_span_two_shot_codim_two}
+    \lean{Kraus.two_le_rank_bipartition_of_ortho_tensorPow,
+        Kraus.hasKShotZeroErrorBit_two_iff_exists_matrix_ortho,
+        Kraus.not_hasKShotZeroErrorBit_two_of_isPositivityImproving_of_codim_le_two,
+        Kraus.not_hasKShotZeroErrorBit_two_pow_of_isPositivityImproving_of_codim_le_two}
+    \leanok
+    \uses{def:regularized_zero_error_capacity, def:positivity_improving_index,
+        def:confusability_span, def:kraus_block,
+        thm:confusability_span_kshot_char,
+        thm:confusability_span_rank_two_exclusion}
+    Let $D\in\N$ and let $K$ be a finite Kraus family on $\MN{D}$.
+    \begin{enumerate}
+        \item Suppose $\E_K$ transmits neither an $m$-shot nor an $n$-shot
+              zero-error bit. Then for every nonzero pair
+              $\varphi,\psi\in(\C^D)^{\otimes(m+n)}$ satisfying
+              $\bra{\varphi}(N_0\otimes\cdots\otimes N_{m+n-1})\ket{\psi}=0$
+              for all $N_j\in S(K)$, the $(m,n)$ matricizations of both
+              $\varphi$ and $\psi$ have rank at least two.
+        \item The map $\E_K$ transmits a $2$-shot zero-error bit if and only
+              if there exist nonzero matrices $\Phi,\Psi\in\MN{D}$ such that
+              $\Psi B^T \Phi^\dagger\in S(K)^\perp$ for every $B\in S(K)$.
+        \item In every dimension $D$, if $\E_K$ is positivity-improving and
+              $\dim_{\C} S(K)\ge D^2-2$, then $\E_K$ transmits no $2$-shot
+              zero-error bit. Likewise, if $\E_K^n$ is positivity-improving and
+              $\dim_{\C} S(K^{[n]})\ge D^2-2$, then $\E_K^n$ transmits no
+              $2$-shot zero-error bit.
+    \end{enumerate}
+    Together with Theorem~\ref{thm:confusability_span_commuting_orth}, this
+    narrows the remaining open scope restriction
+    of~\cite[Theorem~2]{Sanz2010Quantum} to dimensions $D\ge 4$ with
+    non-commuting $S(K^{[n]})^\perp$ and $\dim_{\C} S(K^{[n]})\le D^2-2$
+    (specifically $k\ge 3$ shots when $\dim_{\C} S(K^{[n]})=D^2-2$ and
+    $k\ge 2$ shots when $\dim_{\C} S(K^{[n]})\le D^2-3$); see
+    \cite{gap:spwc10_zero_error_capacity}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:confusability_span_unital_star, thm:confusability_span_kshot_char,
+        thm:confusability_span_rank_two_exclusion,
+        thm:kraus_transfer_map_block}
+    For~(1), if the $(m,n)$ matricization of $\varphi$ had rank one, then
+    $\varphi(x_1,x_2)=\varphi_1(x_1)\varphi_2(x_2)$ for nonzero vectors
+    $\varphi_1,\varphi_2$. For any $m$-tuple $N_1$ in $S(K)$, define the
+    partial contraction $\chi(N_1)\in(\C^D)^{\otimes n}$ by
+    $\chi(N_1)_{y_2}=\sum_{x_1,y_1}\overline{\varphi_1(x_1)}(N_1)_{x_1,y_1}\psi(y_1,y_2)$.
+    If $\chi(N_1)\neq 0$ for some $N_1$, then factoring the $(m+n)$-shot
+    orthogonality identity yields $\bra{\varphi_2}N_2\ket{\chi(N_1)}=0$ for
+    all $n$-tuples $N_2$ in $S(K)$, contradicting $n$-shot exclusion via
+    Theorem~\ref{thm:confusability_span_kshot_char}. Otherwise $\chi(N_1)=0$
+    for every $N_1$; slicing $\psi$ at a coordinate $y_0$ where
+    $\psi(y_0)\neq 0$ gives a nonzero $m$-shot witness against $\varphi_1$,
+    contradicting $m$-shot exclusion. Interchanging $\varphi$ and $\psi$ via
+    conjugate transposition in $S(K)$
+    (Theorem~\ref{thm:confusability_span_unital_star}) gives the same rank
+    bound for $\psi$.
+
+    For~(2), identifying vectors $\varphi,\psi\in(\C^D)^{\otimes 2}$ with
+    matrices $\Phi,\Psi\in\MN{D}$ yields
+    \begin{align}
+        \bra{\varphi}(A\otimes B)\ket{\psi}
+         & = \tr\bigl(A\,\Psi B^T \Phi^\dagger\bigr)
+        \notag
+    \end{align}
+    for all $A,B\in\MN{D}$, so the claim follows directly from
+    Theorem~\ref{thm:confusability_span_kshot_char}.
+
+    For~(3), suppose $\E_K$ transmitted a $2$-shot zero-error bit, witnessed by
+    nonzero matrices $\Phi,\Psi\in\MN{D}$. Since positivity improvement
+    excludes $1$-shot zero-error bits, part~(1) forces
+    $\rank(\Phi)\ge 2$ and $\rank(\Psi)\ge 2$. Consider the linear map
+    $T:\MN{D}\to\MN{D}$ defined by $T(B)=\Psi B^T \Phi^\dagger$. Choosing
+    $\rank(\Psi)$ linearly independent columns of $\Psi$ and $\rank(\Phi)$
+    linearly independent columns of $\Phi$, the images of the corresponding
+    matrix units under $T$ are linearly independent rank-one outer products,
+    so $\dim\ran(T)\ge \rank(\Psi)\rank(\Phi)\ge 4$. By~(2),
+    $T(S(K))\subseteq S(K)^\perp$. Since $\dim S(K)\ge D^2-2$, rank-nullity
+    gives
+    \begin{align}
+        \dim T(S(K))
+         & \ge \dim\ran(T) - (D^2-\dim S(K))
+        \ge \rank(\Psi)\rank(\Phi) - 2
+        \ge 2
+        \ge \dim S(K)^\perp.
+        \notag
+    \end{align}
+    Equality must hold throughout, forcing $T(S(K))=S(K)^\perp$ with
+    $\dim S(K)^\perp=2$ and $\rank(\Psi)=2$. Picking any nonzero
+    $Z=T(X)\in S(K)^\perp$ yields
+    $\rank(Z)=\rank(\Psi X^T \Phi^\dagger)\le\rank(\Psi)=2$, contradicting
+    Theorem~\ref{thm:confusability_span_rank_two_exclusion}. Passing to
+    $K^{[n]}$ via Theorem~\ref{thm:kraus_transfer_map_block} gives the blocked
+    statement.
 \end{proof}

@@ -5,7 +5,7 @@
 \input{command}
 \title{Zero-error capacity: regularized intermediate-window scope}
 \author{}
-\date{2026-12-01}
+\date{2026-12-02}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -15,12 +15,14 @@ The original gap between the positivity-improving threshold $q(E)$ and the
 full-word-span threshold $i(K)$ in the one-shot dichotomy of
 \cite[Theorem~2]{Sanz2010Quantum}, the absence of regularized tensor-power
 capacity definitions, the canonical three-Pauli intermediate-window witness,
-codimension-at-most-one confusability-span vanishing in all dimensions, and
-the unconditional regularized dichotomy at $q(E)$ for all $D \le 3$ have now
+codimension-at-most-one and commuting-complement confusability-span vanishing
+in all dimensions, the unconditional regularized dichotomy at $q(E)$ for all
+$D \le 3$, and higher-dimensional rank-two and two-shot obstructions have now
 been formalized as follows.\footnote{See
 \doclink{QICLean/Kraus/Wielandt/ZeroErrorCapacity},
-\doclink{QICLean/Kraus/Wielandt/ConfusabilitySpan}, and
-\doclink{QICLean/Kraus/Wielandt/ConfusabilityLowDim}, extending
+\doclink{QICLean/Kraus/Wielandt/ConfusabilitySpan},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityLowDim}, and
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityHigherDim}, extending
 \doclink{QICLean/Kraus/Wielandt/ZeroErrorDichotomy}.}
 Throughout, for a finite Kraus family $K = (K_i)_{i \in \iota}$ on $\MD$,
 we write $r = \dim_{\C}\operatorname{span}_{\C}\{K_i\}$ for its Kraus rank
@@ -124,6 +126,53 @@ $E_{K^{[n]}} = E_K^n$).
   \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_three},
   and
   \leanid{Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_three}.}
+
+  \item \emph{Higher-dimensional commuting-complement, rank-two, and
+  two-shot obstructions ($D \ge 4$).} Extending the confusability-span method
+  to arbitrary dimension $D$, the library establishes three further results:
+  \begin{enumerate}
+    \item \emph{Commuting orthogonal complements (codimension up to $D - 1$).}
+    Whenever $K$ is trace-preserving and $S(K)^\perp$ is unitarily
+    diagonalizable or commutative (all $X, Y \in S(K)^\perp$ satisfy
+    $XY = YX$), simultaneous unitary diagonalization places every off-diagonal
+    matrix unit in $S(KU)$ and yields $C_0(E_K) = 0$; the same holds for
+    blocked powers $E_K^n$ whenever $S(K^{[n]})^\perp$ is unitarily
+    diagonalizable or commutative.
+
+    \item \emph{Rank-one and rank-two exclusion in $S(K)^\perp$ and
+    four-dimensional anticommuting involutions.} Without a one-shot zero-error
+    bit, no nonzero rank-one matrix lies in $S(K)^\perp$; when $E_K$ is
+    positivity-improving, no nonzero matrix $M \in S(K)^\perp$ has
+    $\operatorname{rank}(M) \le 2$. On $\MN{4}$, this rules out positivity
+    improvement across all Kraus ranks whenever $S(K)^\perp$ contains two
+    anticommuting involutions $Z_1, Z_2$ ($Z_1^2 = Z_2^2 = \Id$,
+    $Z_1 Z_2 + Z_2 Z_1 = 0$), since $M = Z_1 + i Z_2 \in S(K)^\perp$ is
+    nonzero and satisfies $M^2 = 0$, hence $\operatorname{rank}(M) \le 2$.
+
+    \item \emph{Bipartition Schmidt-rank bound and codimension-two two-shot
+    vanishing.} Across any bipartition $(m, n)$ transmitting neither an
+    $m$-shot nor an $n$-shot zero-error bit, every nonzero $(m + n)$-shot
+    orthogonality witness has Schmidt rank at least two. Combined with the
+    exact two-shot criterion ($\Psi B^T \Phi^\dagger \in S(K)^\perp$ for all
+    $B \in S(K)$) and rank-two exclusion, every positivity-improving channel
+    $E_K$ (or blocked power $E_K^n$) in arbitrary dimension $D$ with
+    $\dim_{\C} S(K) \ge D^2 - 2$ (respectively
+    $\dim_{\C} S(K^{[n]}) \ge D^2 - 2$) transmits no $2$-shot zero-error
+    bit.\footnote{In \doclink{QICLean/Kraus/Wielandt/ConfusabilityHigherDim}:
+    declarations
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_unitary_diag_orth_confusabilitySpan},
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_unitary_diag_orth_confusabilitySpan},
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_commuting_orth_confusabilitySpan},
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_commuting_orth_confusabilitySpan},
+    \leanid{Kraus.not_mem_orthogonal_confusabilitySpan_of_rank_one},
+    \leanid{Kraus.not_mem_orthogonal_confusabilitySpan_of_rank_le_two},
+    \leanid{Kraus.not_isPositivityImproving_of_anticommuting_involutions_orth_fin_four},
+    \leanid{Kraus.two_le_rank_bipartition_of_ortho_tensorPow},
+    \leanid{Kraus.hasKShotZeroErrorBit_two_iff_exists_matrix_ortho},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_isPositivityImproving_of_codim_le_two},
+    and
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_pow_of_isPositivityImproving_of_codim_le_two}.}
+  \end{enumerate}
 \end{enumerate}
 
 \section{Remaining open scope restriction}
@@ -133,24 +182,27 @@ $D \ge 4$ in the intermediate window
 \begin{align}
   q(E) \le n < i(K)
   \quad\text{with}\quad
-  \dim_{\C} S(K^{[n]}) \le D^2 - 2,
+  \dim_{\C} S(K^{[n]}) \le D^2 - 2
+  \quad\text{and}\quad
+  S(K^{[n]})^\perp\text{ non-commuting},
   \label{eq:spwc10_zero_error_capacity_intermediate_window}
 \end{align}
 where $K^{[n]}$ is the length-$n$ blocked Kraus family of $E^n$ and
-$S(K^{[n]})$ denotes its confusability span.
+$S(K^{[n]})$ denotes its confusability span. Within this window, $2$-shot
+zero-error transmission is also excluded whenever
+$\dim_{\C} S(K^{[n]}) = D^2 - 2$, leaving only $k \ge 3$ shots at codimension
+two and $k \ge 2$ shots at codimension at least three.
 
 Two genuine mathematical obstructions separate this regime from the
 formalized cases above:
 \begin{itemize}
   \item Positivity improvement of a single copy $F = E_M$ on $\MN{D}$ does
   not force $F \otimes F$ to be positivity-improving on entangled inputs when
-  $D \ge 4$. Moreover, the rank-one spectral obstruction ceases at $D = 4$,
-  since a nonzero traceless Hermitian matrix orthogonal to $S(M)$ can have
-  two positive and two negative eigenvalues, permitting
-  $\dim_{\C} S(M) \le 15 < 16$ (with codimension one already covered by the
-  codimension-one theorem above, whereas the remaining open regime is
-  strictly $D \ge 4$ with $q(E) \le n < i(K)$ and
-  $\dim_{\C} S(K^{[n]}) \le D^2 - 2$).
+  $D \ge 4$. In addition, the rank-one and rank-two obstructions cease to
+  force $S(M)^\perp = \{0\}$ at $D \ge 4$, since a non-commuting subspace
+  $S(M)^\perp$ of traceless matrices can avoid nonzero elements of rank at
+  most two (for instance, traceless Hermitian matrices with two positive and
+  two negative eigenvalues in $D = 4$ without anticommuting involutions).
 
   \item In the proof of \cite[Theorem~2]{Sanz2010Quantum}, the step from
   full-rank single-copy outputs at $q(E)$ to $C_0(E^n) = 0$ for all
@@ -160,12 +212,13 @@ formalized cases above:
   and studies superactivation rather than proving that single-copy
   positivity improvement forces $C_0(F) = 0$ in general dimension $D \ge 4$.
 \end{itemize}
-Closing the remaining gap for $D \ge 4$ with
-$\dim_{\C} S(K^{[n]}) \le D^2 - 2$ requires either proving that single-copy
-positivity improvement of a trace-preserving channel $E_M$ excludes rank-one
-operators in $(S(M)^{\otimes k})^\perp$ for all $k \ge 1$ even when
-$\operatorname{codim} S(M) \ge 2$, or exhibiting a counterexample in
-dimension $D \ge 4$.
+Closing the remaining gap for $D \ge 4$ with non-commuting
+$S(K^{[n]})^\perp$ and $\dim_{\C} S(K^{[n]}) \le D^2 - 2$ requires either
+proving that single-copy positivity improvement of a trace-preserving channel
+$E_M$ excludes rank-one operators in $(S(M)^{\otimes k})^\perp$ for all
+$k \ge 3$ (and $k \ge 2$ when $\operatorname{codim} S(M) \ge 3$) even when
+every nonzero element of $S(M)^\perp$ has rank at least three, or exhibiting a
+counterexample in dimension $D \ge 4$.
 
 \bibliographystyle{plain}
 \bibliography{references}
