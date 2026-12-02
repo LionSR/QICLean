@@ -3350,6 +3350,90 @@ Theorem~\ref{thm:trace_norm_abs}.
     difference.
 \end{proof}
 
+\begin{lemma}[State expectation interval]
+    \label{lem:hermitian_state_expectation_interval}
+    \lean{Matrix.IsHermitian.image_re_trace_mul_densityMatrices,Matrix.spectralInterval_subset_Icc_of_effect}
+    \leanok
+    On a nonzero finite-dimensional input space, the values of
+    $\operatorname{Re}\tr[H\rho]$ over density matrices $\rho$ fill
+    $[m,M]$, the interval between the least and greatest eigenvalues of
+    the Hermitian matrix $H$. For an effect $0\le H\le I$, this interval
+    lies in $[0,1]$.
+\end{lemma}
+\begin{proof}\leanok
+    Pair $H-mI$ and $MI-H$ with a density matrix to bound its expectation.
+    The two extreme eigenvector projectors are density matrices with
+    expectations $m$ and $M$. If $m<M$, take their mixtures with weights
+    $(M-t)/(M-m)$ and $(t-m)/(M-m)$ to produce each expectation $t\in[m,M]$;
+    if $m=M$, either endpoint already suffices. For an effect, pairing
+    $H$ and $I-H$ with the same density matrix gives the probability bounds.
+\end{proof}
+
+\begin{definition}[Binary measure-and-prepare map]
+    \label{def:binary_measure_prepare}
+    \lean{Matrix.binaryMeasurePrepare}
+    \leanok
+    For measuring matrix $E$ and preparations $A,B$, define
+    \[
+      T(X)=\tr[(I-E)X]A+\tr[EX]B.
+    \]
+\end{definition}
+
+\begin{lemma}[Channel property and exact output segment]
+    \label{lem:binary_measure_prepare_output_segment}
+    \lean{Matrix.binaryMeasurePrepare_apply,Matrix.trace_binaryMeasurePrepare,
+        Matrix.binaryMeasurePrepare_isKrausCPTP,Matrix.binaryMeasurePrepare_apply_density,
+        Matrix.image_binaryMeasurePrepare_densityMatrices}
+    \leanok
+    \uses{def:binary_measure_prepare}
+    For unit-trace preparations $A,B$, the map is trace preserving.
+    If $A,B$ are density matrices and $E,I-E$ are positive semidefinite,
+    it is a channel in rectangular Kraus form. For positive semidefinite
+    $E$ on a nonzero input space, the image of the input density matrices is
+    exactly $\{(1-p)A+pB\mid p\in[m,M]\}$ for the spectral endpoints
+    $m,M$ of $E$. This last image formula does not require the other
+    channel hypotheses.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:hermitian_state_expectation_interval,
+        thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving}
+    The trace sums the two weights. For either positive semidefinite
+    effect $F$, its weight is the trace after applying the single Kraus
+    operator $\sqrt F$, by cyclicity. Composing with trace-and-prepare
+    gives a completely positive map, and adding the two outcomes gives
+    complete positivity of $T$. On a density input the first weight is
+    one minus the second, and the second is real and fills the stated
+    closed interval.
+\end{proof}
+
+\begin{theorem}[Binary channel trace memory and minimax replacement]
+    \label{thm:binary_measure_prepare_trace_memory}
+    \lean{Matrix.isGreatest_outputStateTraceNorms_binaryMeasurePrepare,
+        Matrix.traceMemoryCoefficient_binaryMeasurePrepare,Matrix.binaryMeasurePrepare_midpoint_minimax}
+    \leanok
+    \uses{lem:binary_measure_prepare_output_segment,def:trace_memory_coefficient}
+    For positive semidefinite $E$ on a nonzero input space, the greatest
+    trace-norm distance between two density-matrix outputs is
+    $(M-m)\lVert B-A\rVert_{\tr}$. In particular,
+    $\kappa(T)=(M-m)\lVert B-A\rVert_{\tr}/2$. Under the channel
+    hypotheses, the mixture at $(m+M)/2$ is a density matrix giving
+    worst-case trace-norm replacement error exactly $\kappa(T)$.
+    No fixed matrix, even one not required to be a state, gives a smaller
+    worst-case error on density inputs.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hermitian_state_expectation_interval,lem:binary_measure_prepare_output_segment,
+        thm:trace_memory_coefficient_characterizations,lem:trace_memory_state_norm_bounds}
+    The difference of mixtures at $p,q$ is $(p-q)(B-A)$. Its norm is
+    largest at the endpoints $m,M$, which are attained. The output
+    diameter characterization gives the coefficient. For the upper
+    bound on the replacement error, every parameter lies at most
+    $(M-m)/2$ from the midpoint. For the lower bound, the sum of the
+    distances from any center to the two endpoints is at least their
+    separation. These arguments also cover a singleton output set.
+\end{proof}
+
+
 \begin{theorem}[Trace-memory bounds for products]
     \label{thm:trace_memory_coefficient_products}
     \lean{Matrix.traceMemoryCoefficient_le_one,Matrix.traceMemoryCoefficient_comp_le,

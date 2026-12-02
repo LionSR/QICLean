@@ -18,6 +18,7 @@ import QICLean.Channel.Positive.DepolarizingProjective
 import QICLean.Channel.Positive.EnsembleEquivalence
 import QICLean.Channel.Positive.EntropyIncreasingMaps
 import QICLean.Channel.Positive.Examples
+import QICLean.Channel.Positive.MeasurePrepareBinary
 import QICLean.Channel.Positive.NPositiveIntegral
 import QICLean.Channel.Positive.NPositivityChainStrict
 import QICLean.Channel.Positive.PositiveConditionalExpectation
