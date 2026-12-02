@@ -4032,6 +4032,119 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 
 
+\begin{definition}[Probability triples with attained extrema]
+    \label{def:probability_triple_extrema}
+    \lean{ProbabilityTriple.IsProbability,ProbabilityTriple.error,ProbabilityTriple.Extrema,
+        ProbabilityTriple.Extrema.width,ProbabilityTriple.Extrema.upperExcess,
+        ProbabilityTriple.Extrema.lowerDeficit,ProbabilityTriple.Extrema.coordinateWidth_le_width}
+    \leanok
+    Let $S$ be a set of probability triples. The error of a real
+    center $p$ on $q$ is $\sum_i|q_i-p_i|$. Assume that each coordinate
+    attains its minimum $m_i$ and its maximum $M_i$ on $S$, not
+    necessarily at the same triple. Write
+    \[
+        w=\max_i(M_i-m_i),\qquad L=\sum_i M_i-1,\qquad U=1-\sum_i m_i.
+    \]
+    No convexity assumption on $S$ is needed.
+\end{definition}
+
+\begin{lemma}[Absolute-sum bounds in three coordinates]
+    \label{lem:probability_triple_absolute_sum}
+    \lean{ProbabilityTriple.sum_abs_le_iff,ProbabilityTriple.error_le_two_mul_iff}
+    \leanok
+    \uses{def:probability_triple_extrema}
+    For a real triple $x$ with total $t=\sum_i x_i$, its absolute sum
+    is at most $R$ exactly when $|t|\le R$ and $|2x_i-t|\le R$ for
+    every $i$. In particular, for two triples of equal total mass,
+    their error is at most $2r$, with $r\ge0$, exactly when each
+    coordinate differs by at most $r$.
+\end{lemma}
+\begin{proof}\leanok
+    The absolute sum is the largest of the eight signed sums. Pair
+    opposite signs and take an absolute value in each pair. The four
+    remaining values are $|t|$ and $|2x_i-t|$ for the three coordinates.
+    If $x$ is the difference of two equal-mass triples, then $t=0$.
+\end{proof}
+
+\begin{theorem}[Exact diameter and unconstrained center of probability triples]
+    \label{thm:probability_triple_unrestricted_center}
+    \lean{ProbabilityTriple.Extrema.isGreatest_pairError,ProbabilityTriple.Extrema.midpoint,
+        ProbabilityTriple.Extrema.unrestrictedCenter,
+        ProbabilityTriple.Extrema.unrestrictedCenter_nonneg,
+        ProbabilityTriple.Extrema.error_unrestrictedCenter_le,
+        ProbabilityTriple.Extrema.width_le_of_error_bound,
+        ProbabilityTriple.Extrema.isLeast_unrestrictedCenterError}
+    \leanok
+    \uses{def:probability_triple_extrema}
+    The absolute-sum diameter of $S$ is $2w$ and is attained.
+    Over all real centers, the optimal worst-case error is $w$.
+    It is attained at the nonnegative center
+    $p_i=1-\sum_{j\ne i}c_j$, where $c_j=(m_j+M_j)/2$.
+    The center need not have unit total mass.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:probability_triple_absolute_sum}
+    Differences of probability triples have mass zero, so the pair
+    with opposite extrema in a coordinate of width $w$ attains the
+    diameter bound. The triangle inequality then proves the
+    lower bound $w$ for any center. If $j\ne k$, evaluating at a
+    maximizer of coordinate $j$ gives $M_j+m_k\le1$; exchanging the
+    indices and averaging proves that $p_i\ge0$. At an extremizer
+    in a coordinate of width $w$, the total deficit from the maxima
+    or excess above the minima is at least $w$. At any maximizer
+    or minimizer, one summand vanishes and the other two are at most
+    $w$. Hence $w\le L,U\le2w$. For $x_i=q_i-p_i$, its total
+    equals $L-U$ and $2x_i-\sum_j x_j=2(q_i-c_i)$. Each expression
+    has absolute value at most $w$, which gives the upper bound.
+\end{proof}
+
+\begin{theorem}[Exact radius with a probability center]
+    \label{thm:probability_triple_simplex_center}
+    \lean{ProbabilityTriple.Extrema.probabilityRadius,
+        ProbabilityTriple.Extrema.two_mul_probabilityRadius,
+        ProbabilityTriple.Extrema.exists_probability_center,
+        ProbabilityTriple.Extrema.probabilityRadius_le_of_error_bound,
+        ProbabilityTriple.Extrema.isLeast_probabilityCenterError,
+        ProbabilityTriple.Extrema.probabilityCenterError_bounds}
+    \leanok
+    \uses{def:probability_triple_extrema}
+    Over centers that are probability triples, the optimal
+    absolute-sum radius is
+    \[
+        R=\max\{w, 2L/3, 2U/3\}.
+    \]
+    It is attained and satisfies $w\le R\le4w/3$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:probability_triple_absolute_sum,thm:probability_triple_unrestricted_center}
+    At radius $2r$ the coordinate bounds are equivalent to
+    $\max(0,M_i-r)\le p_i\le m_i+r$. Necessarily $2r\ge w$,
+    $3r\ge L$, and $3r\ge U$. Conversely, at $r=R/2$ each interval
+    is nonempty and the upper endpoints sum to at least one.
+    For the lower endpoints, retain only the positive terms $M_i-r$.
+    If two survive, then $M_j+M_k-2r\le1$ since $M_j+m_k\le1$
+    and $M_k-m_k\le w$. Three surviving terms are covered by
+    $L\le3r$, and a single term is at most one. A common affine
+    interpolation between the endpoint vectors attains total one.
+    Finally $L,U\le2w$ give the upper comparison $R\le4w/3$.
+\end{proof}
+
+\begin{example}[Sharp separation for noisy point probabilities]
+    \label{ex:probability_triple_noisy_coordinate_centers}
+    \lean{ProbabilityTriple.noisyCoordinate,ProbabilityTriple.noisyCoordinateExtrema,
+        ProbabilityTriple.isLeast_noisyCoordinate_centerErrors}
+    \leanok
+    \uses{thm:probability_triple_unrestricted_center,thm:probability_triple_simplex_center}
+    For $0\le s\le1$, take the three vectors with $i$th entry
+    $(1-s)/3+s\,\mathbf{1}_{i=j}$, indexed by $j$.
+    Their probability-center and unrestricted radii are $4s/3$
+    and $s$, respectively.
+\end{example}
+\begin{proof}\leanok
+    The widths are all $s$ and the extremal mass quantities are
+    $L=2s$ and $U=s$. Substitute in the two radius formulas.
+\end{proof}
+
 \begin{theorem}[Trace-memory bounds for products]
     \label{thm:trace_memory_coefficient_products}
     \lean{Matrix.traceMemoryCoefficient_le_one,Matrix.traceMemoryCoefficient_comp_le,
