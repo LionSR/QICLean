@@ -9,11 +9,11 @@
 
 \title{Scope of Ha's $A_\gamma$ Witness for Choi-Type Maps}
 \author{}
-\date{2026-08-24}
+\date{2026-08-24, revised 2026-12-02}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{wip}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source theorem and witness}
 
@@ -152,7 +152,7 @@ of Ref.~\cite{Ha1998AtomicPositiveMaps}.\footnote{Formal declarations:
     \leanid{Matrix.partialTransposeRight\_haAGamma\_hasSchmidtNumberLE\_two}
     in \doclink{QICLean/Channel/ChoiTypeMap/HaBlockTranspose}.}
 
-\section{Factor swap, pairing, and remaining scope}
+\section{Factor swap, pairing, and atomicity}
 
 Let $\sigma$ swap the tensor factors, and define
 \begin{align}
@@ -233,19 +233,66 @@ the mathematical goal of \ghissue{18}.\footnote{Formal declarations:
 \leanid{Matrix.choiTypeMap\_not\_isDecomposablePositiveMap}, and
 \leanid{Matrix.choiTypeMap\_isIndecomposable} in
 \doclink{QICLean/Channel/ChoiTypeMap/Indecomposable}.}
-The present formalization does not assert atomicity.
+
+Retaining the full two-simple bounds $\rho\in V_2$ and $\rho^{T_1}\in V_2$
+instead of weakening them to positive semidefiniteness proves Ha's stronger
+atomicity conclusion. Define a linear map $E$ to be $k$-copositive when
+$E\circ\theta$ is $k$-positive, where $\theta$ is transposition, and define
+a positive map to be atomic when it cannot be written as $E_1+E_2$ with
+$E_1$ $2$-positive and $E_2$ $2$-copositive
+\cite{TanahashiTomiyama1988Indecomposable,Ha1998AtomicPositiveMaps}. Every
+completely positive map is $k$-positive and every completely copositive map
+is $k$-copositive, so every atomic positive map is indecomposable. If
+$E=E_1+E_2$ with $E_1$ $k$-positive and $E_2$ $k$-copositive, and if both
+$\rho$ and $\rho^{T_1}$ have Schmidt number at most $k$, then
+\begin{align}
+    (E\otimes\operatorname{id})(\rho)
+        &=(E_1\otimes\operatorname{id})(\rho)
+          +\bigl((E_2\circ\theta)\otimes\operatorname{id}\bigr)(\rho^{T_1})
+        \geq 0.
+    \label{eq:ha98_choi_type_witness_scope_k_pos_copos_preservation}
+\end{align}
+Taking $k=2$ and $\rho=A_{1/2}^\sigma$ contradicts
+(\ref{eq:ha98_choi_type_witness_scope_pairing_quadratic_form})--%
+(\ref{eq:ha98_choi_type_witness_scope_formal_negative_pairing}) in standard
+coordinates. Simultaneous coordinate reindexing preserves $k$-positivity
+and commutes with transposition, so it preserves $k$-copositivity and
+transports the obstruction to cyclic coordinates. Together with full-range
+positivity, this formalizes Ha's Theorem~2.1 throughout $d\geq3$ and
+$1\leq n\leq d-2$.\footnote{Formal declarations:
+\leanid{IsNCopositiveMap},
+\leanid{Is2CopositiveMap},
+\leanid{IsAtomicPositiveMap},
+\leanid{IsKrausCP.isNPositiveMap},
+\leanid{IsCompletelyCopositiveMap.isNCopositiveMap},
+\leanid{IsAtomicPositiveMap.isIndecomposablePositiveMap},
+\leanid{tensorMapId\_posSemidef\_of\_isNPositiveMap\_add\_isNCopositiveMap},
+\leanid{not\_add\_isNPositiveMap\_isNCopositiveMap\_of\_hasSchmidtNumberLE\_not\_tensorMapId\_posSemidef},
+\leanid{IsPositiveMap.isAtomicPositiveMap\_of\_hasSchmidtNumberLE\_two},
+\leanid{isNPositiveMap\_reindex},
+\leanid{isNCopositiveMap\_reindex},
+\leanid{Matrix.choiTypeMapFin\_not\_add\_is2PositiveMap\_is2CopositiveMap},
+\leanid{Matrix.choiTypeMapFin\_isAtomicPositiveMap},
+\leanid{Matrix.choiTypeMap\_not\_add\_is2PositiveMap\_is2CopositiveMap},
+and
+\leanid{Matrix.choiTypeMap\_isAtomicPositiveMap} in
+\doclink{QICLean/Channel/ChoiTypeMap/Atomic}.}
 
 \section{Classification}
 
-\emph{Scope restriction.} The formalization covers the exact root-average
-construction, its entry formula, both $V_2$ decompositions on pp.~594--595 of
-Ref.~\cite{Ha1998AtomicPositiveMaps}, their tensor-factor transport, the
-Eom--Kye orientation, the normalization factor $d$, and the value
-$\gamma^2-1$ for every $d\geq3$ and $1\leq n\leq d-2$. It also proves
-positivity and indecomposability throughout this range, exactly as asserted
-in Wolf's Example~3.1, Equation~(3.20).
-No atomicity conclusion or alternative Choi-matrix or partial-transpose ansatz
-is asserted.
+The scope restriction is resolved. The formalization covers the exact
+root-average construction, its entry formula, both $V_2$ decompositions on
+pp.~594--595 of Ref.~\cite{Ha1998AtomicPositiveMaps}, their tensor-factor
+transport, the Eom--Kye orientation, the normalization factor $d$, and the
+value $\gamma^2-1$ for every $d\geq3$ and $1\leq n\leq d-2$. It proves
+positivity and indecomposability throughout Wolf's Example~3.1,
+Equation~(3.20), and it proves Ha's full Theorem~2.1 atomicity conclusion
+throughout the same range $d\geq3$, $1\leq n\leq d-2$ using the exact
+$A_\gamma$ witness without any alternative Choi-matrix or partial-transpose
+ansatz.\footnote{Formal declarations:
+\leanid{Matrix.choiTypeMapFin\_isAtomicPositiveMap} and
+\leanid{Matrix.choiTypeMap\_isAtomicPositiveMap} in
+\doclink{QICLean/Channel/ChoiTypeMap/Atomic}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

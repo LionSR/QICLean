@@ -8,6 +8,7 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Channel.ChoiTypeMap
 
+import QICLean.Channel.ChoiTypeMap.Atomic
 import QICLean.Channel.ChoiTypeMap.Basic
 import QICLean.Channel.ChoiTypeMap.HaBlockTranspose
 import QICLean.Channel.ChoiTypeMap.HaNegativePairing

@@ -19,7 +19,8 @@ positivity of the ampliation of any decomposable map.
 
 The detector is first proved in the `Fin d` basis, then transported back to
 Wolf's cyclic basis. The factor `d` in the quadratic form is retained.
-Only indecomposability, rather than Ha's stronger atomicity, is asserted.
+This module proves indecomposability directly from the PPT property; Ha's
+stronger atomicity theorem is proved in `QICLean.Channel.ChoiTypeMap.Atomic`.
 
 ## References
 
