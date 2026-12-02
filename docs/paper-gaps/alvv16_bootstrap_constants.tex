@@ -69,20 +69,20 @@ cannot hold for arbitrary subsets.
 Indeed, take $n=2m$ qubits and put one Bell-pair penalty on each disjoint
 adjacent pair, with all intervening interactions zero:
 \begin{align}
-    H&=\sum_{j=1}^m\bigl(I-|\Phi^+\rangle\langle\Phi^+|\bigr)_{2j-1,2j},
-    &|\Phi^+\rangle&=\frac{|00\rangle+|11\rangle}{\sqrt2}.
+    H&=\sum_{j=1}^m\bigl(I-\ketbra{\Phi^+}{\Phi^+}\bigr)_{2j-1,2j},
+    &\ket{\Phi^+}&=\frac{\ket{00}+\ket{11}}{\sqrt2}.
     \label{eq:bootstrap_disconnected_bell_hamiltonian}
 \end{align}
 Every local term is a positive contraction. The terms act on disjoint
 pairs, so their common kernel is the unique ground state
-$|\psi\rangle=|\Phi^+\rangle^{\otimes m}$, and the gap is one.
+$\ket{\psi}=\ket{\Phi^+}^{\otimes m}$, and the gap is one.
 Thus Assumption (DG), source lines 267 and 275--279, holds with
 $d=2$, $r=1$, $\varepsilon_0=0$ and $\gamma=1$.
 For $J=\{1,3,\ldots,2m-1\}$, the reduced density matrix is
 $\rho_J=I/2^m$. Hence every subspace $W\subseteq\mathcal H_J$ satisfies
 \begin{align}
-    \langle\psi|(P_W\otimes I)|\psi\rangle
-    &=\operatorname{tr}(\rho_JP_W)=\frac{\dim W}{2^m}.
+    \bra{\psi}(P_W\otimes I)\ket{\psi}
+    &=\tr(\rho_JP_W)=\frac{\dim W}{2^m}.
     \label{eq:bootstrap_disconnected_bell_overlap}
 \end{align}
 By the definition of viability, source lines 433--439, $0.015$-viability
@@ -90,7 +90,17 @@ therefore requires $\dim W\ge(197/200)2^m$. In contrast, the bound in
 Proposition \texttt{prop:albootstrap-dg} is
 $r\exp(\widetilde O(\gamma^{-1}\log^3d))$, as defined by the macro
 \texttt{alone} at line 166. With $d=2$, $r=1$ and $\gamma=1$, this bound
-is independent of $m$, a contradiction for sufficiently large $m$.
+is independent of $m$, a contradiction for sufficiently large
+$m$.\footnote{Formalized in
+\doclink{QICLean/ManyBody/Hamiltonian/Chain/BootstrapSubsetCounterexample}:
+\leanid{ManyBody.bellDimerInteraction},
+\leanid{ManyBody.isGapped_bellDimerInteraction},
+\leanid{ManyBody.gap_le_one_of_isGapped_bellDimerInteraction},
+\leanid{ManyBody.regionState_bellDimerState_evenSites},
+\leanid{ManyBody.norm_sq_starProjection_tensorProd_bellDimerState},
+\leanid{ManyBody.isViable_bellDimerInteraction_evenSites_iff},
+\leanid{ManyBody.finrank_ge_of_isViable_bellDimerInteraction_evenSites}, and
+\leanid{ManyBody.not_exists_uniform_bootstrap_dim_bound_arbitrary_subset}.}
 
 The physical proposition must explicitly restrict $J$ to an interval.
 This restriction suffices for the original area-law deduction: line 1080

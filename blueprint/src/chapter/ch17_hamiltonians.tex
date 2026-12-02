@@ -1296,3 +1296,244 @@ $t\ge\eta+7$.
     Any eigenvector of $H$ associated with its minimum eigenvalue attains the
     variational minimum of the quadratic form over the unit sphere.
 \end{proof}
+
+\section{Bell-pair counterexample for arbitrary-subset bootstrapping}
+\label{sec:hamiltonians_bootstrap_subset_counterexample}
+
+The bootstrapping proposition of~\cite[lines 1062--1075]{Arad2016RigorousRG}
+states a length-independent dimension bound for a $0.015$-viable subspace on an
+arbitrary subset $J$ of a nearest-neighbour chain. As recorded
+in~\cite{gap:alvv16_bootstrap_constants}, the unrestricted subset claim fails on
+a chain of disjoint Bell pairs; the physical proposition must restrict $J$ to an
+interval.
+
+\begin{definition}[Two-qubit Bell state and penalty]
+    \label{def:bell_dimer_pair}
+    \lean{ManyBody.bellPair, ManyBody.bellPairPenalty}
+    \leanok
+    On two qubits $\C^{\{0,1\}^2}$, define the Bell state
+    $\ket{\Phi^+}=(\ket{00}+\ket{11})/\sqrt{2}$ and the two-qubit penalty
+    $h_{\mathrm{Bell}}=\Id-\ketbra{\Phi^+}{\Phi^+}$.
+\end{definition}
+
+\begin{theorem}[Properties of the Bell-pair penalty]
+    \label{thm:bell_dimer_pair_properties}
+    \lean{ManyBody.norm_bellPair, ManyBody.bellPairPenalty_posSemidef,
+        ManyBody.bellPairPenalty_le_one,
+        ManyBody.bellPairPenalty_mulVec_bellPair}
+    \leanok
+    \uses{def:bell_dimer_pair}
+    The Bell state has unit norm, $\lVert\ket{\Phi^+}\rVert=1$, and the penalty
+    satisfies $0\le h_{\mathrm{Bell}}\le\Id$ and
+    $h_{\mathrm{Bell}}\ket{\Phi^+}=0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hamiltonians_product_basis_penalty}
+    Let $B$ be the $4\times 4$ integer matrix with entries
+    $B_{\sigma,\tau}=(-1)^{\sigma_0\tau_0}$ when $\sigma_0+\sigma_1=\tau_1\pmod{2}$
+    and $0$ otherwise. Direct evaluation gives $BB^T=2\Id$, so
+    $U=2^{-1/2}B$ is unitary and satisfies $U\ket{00}=\ket{\Phi^+}$. Conjugating
+    the single-site penalty $P_{00}=\Id-\ketbra{00}{00}$ of
+    Lemma~\ref{lem:hamiltonians_product_basis_penalty} yields
+    $U P_{00} U^*=\Id-\ketbra{\Phi^+}{\Phi^+}=h_{\mathrm{Bell}}$. Unitarity of
+    $U$ transports $\lVert\ket{00}\rVert=1$, $0\le P_{00}\le\Id$, and
+    $P_{00}\ket{00}=0$ to $\ket{\Phi^+}$ and $h_{\mathrm{Bell}}$.
+\end{proof}
+
+\begin{definition}[Bell-dimer chain interaction and ground state]
+    \label{def:bell_dimer_interaction}
+    \lean{ManyBody.bellDimerInteraction, ManyBody.bellDimerState}
+    \leanok
+    \uses{def:bell_dimer_pair, def:hamiltonians_bond_interaction,
+        def:sites_chain_window, def:sites_place_along}
+    For $m\in\N$, define the nearest-neighbour bond interaction on the
+    $2m$-qubit chain whose term at bond $\{i,i+1\}$ is $h_{\mathrm{Bell}}$
+    placed along $\{i,i+1\}$ when $i$ is even and $0$ when $i$ is odd. Define
+    the $m$-fold Bell-pair product state
+    $\ket{\psi_m}=\ket{\Phi^+}^{\otimes m}$ with amplitudes
+    $\psi_m(\sigma)=\prod_{j=0}^{m-1}\Phi^+(\sigma_{2j},\sigma_{2j+1})$.
+\end{definition}
+
+\begin{theorem}[Bell-dimer bond bounds and Hamiltonian]
+    \label{thm:bell_dimer_terms_hamiltonian}
+    \lean{ManyBody.bellDimerInteraction_term_posSemidef,
+        ManyBody.bellDimerInteraction_term_le_one,
+        ManyBody.hamiltonian_bellDimerInteraction}
+    \leanok
+    \uses{def:bell_dimer_interaction}
+    Every bond term $h_i$ of the $2m$-qubit Bell-dimer interaction satisfies
+    $0\le h_i\le\Id$, and its Hamiltonian is
+    \begin{align}
+        H_m & = \sum_{j=0}^{m-1}
+        \bigl(\Id-\ketbra{\Phi^+}{\Phi^+}\bigr)_{2j,2j+1}.
+        \label{eq:bell_dimer_hamiltonian}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:bell_dimer_pair_properties, lem:sites_place_along_hom,
+        lem:sites_place_along_norm_order}
+    Odd bond terms vanish and satisfy $0\le 0\le\Id$; even bond terms are
+    placements of $h_{\mathrm{Bell}}$, and placement preserves order and the
+    identity, giving $0\le h_i\le\Id$ by
+    Theorem~\ref{thm:bell_dimer_pair_properties}. Splitting the sum over bonds
+    by the parity of $i$ drops the odd terms and reindexes the even bonds by
+    $j=i/2$, giving~(\ref{eq:bell_dimer_hamiltonian}).
+\end{proof}
+
+\begin{theorem}[Ground space, frustration freeness and exact gap]
+    \label{thm:bell_dimer_spectrum}
+    \lean{ManyBody.norm_bellDimerState, ManyBody.isGapped_bellDimerInteraction,
+        ManyBody.groundSpace_bellDimerInteraction,
+        ManyBody.hamiltonian_bellDimerInteraction_mulVec_bellDimerState,
+        ManyBody.finrank_groundSpace_bellDimerInteraction,
+        ManyBody.isFrustrationFree_bellDimerInteraction,
+        ManyBody.norm_sq_le_re_inner_bellDimerInteraction,
+        ManyBody.gap_le_one_of_isGapped_bellDimerInteraction}
+    \leanok
+    \uses{def:bell_dimer_interaction, def:hamiltonians_gap,
+        def:hamiltonians_frustration_free}
+    For every $m\in\N$, the $m$-fold Bell state satisfies
+    $\lVert\ket{\psi_m}\rVert=1$ and $H_m\ket{\psi_m}=0$, the ground space of
+    $H_m$ at energy $0$ is $\ker H_m=\spn_{\C}\{\ket{\psi_m}\}$ of dimension
+    $1$, the interaction is frustration free, $H_m$ is gapped at $0$ with gap
+    $1$, and every vector $\varphi$ with $\braket{\psi_m}{\varphi}=0$ satisfies
+    $\lVert\varphi\rVert^2\le\operatorname{Re}\braket{\varphi}{H_m\varphi}$.
+    For every $m\ge 1$, any gap $\Delta\in\R$ of $H_m$ at $0$ satisfies
+    $\Delta\le 1$, so the spectral gap equals $1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:bell_dimer_terms_hamiltonian, lem:hamiltonians_product_basis_penalty,
+        lem:hamiltonians_gap_reindex, lem:hamiltonians_gap_operator_inequality,
+        thm:hamiltonians_kernel_gap, thm:hamiltonians_frustration_free_positive}
+    Grouping each adjacent pair $(2j,2j+1)$ gives a bijection
+    $\pi_m:\{0,1\}^{2m}\to(\{0,1\}^2)^m$ under which~(\ref{eq:bell_dimer_hamiltonian})
+    reindexes to $U^{\otimes m} A_0 (U^{\otimes m})^*$, where $U$ is the
+    two-qubit Bell unitary sending $\ket{00}$ to $\ket{\Phi^+}$ and
+    $A_0$ is the $m$-site product basis penalty at $0$. Under the same unitary,
+    $U^{\otimes m}\ket{0}^{\otimes m}=P_{\pi_m}\ket{\psi_m}$, giving
+    $\lVert\ket{\psi_m}\rVert=1$. By
+    Lemma~\ref{lem:hamiltonians_product_basis_penalty} and
+    Lemma~\ref{lem:hamiltonians_gap_reindex}, $H_m$ is gapped at $0$ with gap
+    $1$ and $\ker H_m=\spn_{\C}\{\ket{\psi_m}\}$, which has dimension $1$ and
+    gives $H_m\ket{\psi_m}=0$ by
+    Lemma~\ref{lem:hamiltonians_gap_operator_inequality}. Since every bond term
+    is positive semidefinite (Theorem~\ref{thm:bell_dimer_terms_hamiltonian})
+    and $\ker H_m\neq 0$, Theorem~\ref{thm:hamiltonians_frustration_free_positive}
+    gives frustration freeness, and Theorem~\ref{thm:hamiltonians_kernel_gap}
+    gives the quadratic lower bound on $\ket{\psi_m}^\perp$. When $m\ge 1$, the
+    diagonal representation of $A_0$ in
+    Lemma~\ref{lem:hamiltonians_product_basis_penalty} takes value $1$ on the
+    configuration equal to $(1,1)$ at pair $0$ and $(0,0)$ elsewhere, so $1$ is
+    an eigenvalue of $H_m$ and any gap $\Delta$ at $0$ satisfies $\Delta\le 1$.
+\end{proof}
+
+\begin{definition}[Even-site subset and bipartition]
+    \label{def:bell_dimer_even_sites}
+    \lean{ManyBody.evenSites, ManyBody.card_evenSites,
+        ManyBody.evenSitesTensorEquiv}
+    \leanok
+    \uses{def:sites_config, thm:viable_coordinates}
+    For $m\in\N$, define the disconnected subset of even sites
+    $J_m=\{2j:0\le j<m\}\subseteq\{0,\dots,2m-1\}$, which has cardinality
+    $|J_m|=m$, and let
+    $\Phi_m:\mc{H}_{2m}\xrightarrow{\sim}\mc{H}_{J_m}\otimes\mc{H}_{J_m^c}$ be
+    the unitary tensor bipartition across $J_m$.
+\end{definition}
+
+\begin{theorem}[Even-site marginal and projection overlap]
+    \label{thm:bell_dimer_even_marginal_overlap}
+    \lean{ManyBody.regionState_bellDimerState_evenSites,
+        ManyBody.norm_sq_starProjection_tensorProd_bellDimerState}
+    \leanok
+    \uses{def:bell_dimer_interaction, def:bell_dimer_even_sites,
+        def:sites-regional-state}
+    For every $m\in\N$, the reduced density matrix of $\ket{\psi_m}$ on $J_m$
+    is maximally mixed, $\rho_{J_m}=2^{-m}\Id$, and every subspace
+    $W\subseteq\mc{H}_{J_m}$ with orthogonal projection $P_W$ satisfies
+    \begin{align}
+        \bigl\lVert(P_W\otimes\Id)\,\Phi_m\ket{\psi_m}\bigr\rVert^2
+         & = \frac{\dim_{\C} W}{2^m}.
+        \label{eq:bell_dimer_overlap}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    Sending each even site $2j\in J_m$ to $2j+1\in J_m^c$ induces a bijection
+    $e$ from configurations $a$ on $J_m$ to configurations $b$ on $J_m^c$ such
+    that the cut amplitude of $\ket{\psi_m}$ at $(a,b)$ is $2^{-m/2}$ when
+    $b=e(a)$ and $0$ otherwise. Summing over $b$ in the partial trace gives
+    $(\rho_{J_m})_{a,a'}=2^{-m}\delta_{a,a'}$. In the tensor bipartition,
+    \begin{align}
+        \Phi_m\ket{\psi_m}
+         & = 2^{-m/2}\sum_a \ket{a}\otimes\ket{e(a)}, \nonumber \\
+        (P_W\otimes\Id)\,\Phi_m\ket{\psi_m}
+         & = 2^{-m/2}\sum_a (P_W\ket{a})\otimes\ket{e(a)}.
+        \label{eq:bell_dimer_bipartite}
+    \end{align}
+    Since $\{\ket{e(a)}\}$ is orthonormal and an orthonormal basis
+    $\{u_k\}_{k=1}^{\dim_{\C}W}$ of $W$ gives
+    $\sum_a\lVert P_W\ket{a}\rVert^2=\sum_k\sum_a|\braket{u_k}{a}|^2=\dim_{\C}W$,
+    taking squared norms in~(\ref{eq:bell_dimer_bipartite})
+    yields~(\ref{eq:bell_dimer_overlap}).
+\end{proof}
+
+\begin{theorem}[Exact even-site viability threshold]
+    \label{thm:bell_dimer_even_viability}
+    \lean{ManyBody.isViable_bellDimerInteraction_evenSites_iff,
+        ManyBody.isCloseTo_prodExt_bellDimerInteraction_evenSites_iff,
+        ManyBody.finrank_ge_of_isViable_bellDimerInteraction_evenSites}
+    \leanok
+    \uses{def:bell_dimer_interaction, def:bell_dimer_even_sites,
+        def:subspace_viable, thm:viable_coordinates}
+    For every $m\in\N$, every $\delta\in\R$, and every subspace
+    $W\subseteq\mc{H}_{J_m}$, $W$ is $\delta$-viable for $\Phi_m(\ker H_m)$
+    (equivalently, its coordinate extension is $\delta$-close to the cut image
+    of $\ker H_m$) if and only if $(1-\delta)2^m\le\dim_{\C}W$. At
+    $\delta=3/200$, viability implies $(197/200)2^m\le\dim_{\C}W$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:bell_dimer_spectrum, thm:bell_dimer_even_marginal_overlap,
+        thm:viable_coordinates}
+    By Theorem~\ref{thm:bell_dimer_spectrum},
+    $\Phi_m(\ker H_m)=\spn_{\C}\{\Phi_m\ket{\psi_m}\}$ with
+    $\lVert\Phi_m\ket{\psi_m}\rVert=1$. By homogeneity, $\delta$-viability is
+    equivalent to
+    $1-\delta\le\lVert(P_W\otimes\Id)\,\Phi_m\ket{\psi_m}\rVert^2=2^{-m}\dim_{\C}W$
+    by~(\ref{eq:bell_dimer_overlap}). Theorem~\ref{thm:viable_coordinates}
+    translates this to the coordinate extension, and setting $\delta=3/200$
+    gives $1-3/200=197/200$.
+\end{proof}
+
+\begin{theorem}[Refutation of uniform arbitrary-subset bootstrapping]
+    \label{thm:bootstrap_arbitrary_subset_refutation}
+    \lean{ManyBody.exists_bellDimer_viability_dim_gt,
+        ManyBody.not_exists_uniform_bootstrap_dim_bound_arbitrary_subset}
+    \leanok
+    \uses{def:bell_dimer_interaction, def:bell_dimer_even_sites,
+        def:hamiltonians_bond_interaction, def:hamiltonians_frustration_free,
+        def:hamiltonians_gap, def:subspace_viable}
+    For every $B\in\R$ and every $\delta<1$, there exists $m\ge 1$ such that
+    every $\delta$-viable subspace $W\subseteq\mc{H}_{J_m}$ for
+    $\Phi_m(\ker H_m)$ satisfies $\dim_{\C}W>B$. Consequently, no constant
+    $B\in\R$ bounds the minimal dimension of a $(3/200)$-viable subspace over
+    all chain lengths $L\ge 1$, all frustration-free nearest-neighbour
+    positive-contraction qubit interactions with one-dimensional ground space
+    at energy $0$ and exact spectral gap $1$, and all subsets
+    $J\subseteq\{0,\dots,L-1\}$. This refutes the unrestricted subset statement
+    of the bootstrapping proposition
+    in~\cite[lines 1062--1075]{Arad2016RigorousRG} as documented
+    in~\cite{gap:alvv16_bootstrap_constants}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:bell_dimer_terms_hamiltonian, thm:bell_dimer_spectrum,
+        thm:bell_dimer_even_viability}
+    Given $B\in\R$ and $\delta<1$, choose $m\in\N$ with
+    $m>\max(B/(1-\delta),1)$. Then $m\ge 1$ and $2^m>m>B/(1-\delta)$, so
+    Theorem~\ref{thm:bell_dimer_even_viability} gives
+    $\dim_{\C}W\ge(1-\delta)2^m>B$ for every $\delta$-viable
+    $W\subseteq\mc{H}_{J_m}$. If a uniform bound $B$ existed at
+    $\delta=3/200$, applying it to $L=2m$, the Bell-dimer interaction, and
+    $J=J_m$ (whose hypotheses hold by
+    Theorems~\ref{thm:bell_dimer_terms_hamiltonian}
+    and~\ref{thm:bell_dimer_spectrum}) would produce a $(3/200)$-viable
+    subspace $W$ with $\dim_{\C}W\le B<\dim_{\C}W$, a contradiction.
+\end{proof}
