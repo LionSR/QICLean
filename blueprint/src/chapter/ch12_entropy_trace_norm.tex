@@ -2718,6 +2718,90 @@ Theorem~\ref{thm:trace_norm_abs}.
     positive-definite input matrices $A,B$.
 \end{definition}
 
+\begin{lemma}[Inner-product tests for distance and diameter on self-dual cones]
+    \label{lem:projective_inner_cross_bounds}
+    \lean{ProperCone.projectiveEDist_le_log_iff_inner_cross,
+        ProperCone.projectiveDiameter_le_log_iff_inner_cross}
+    \leanok
+    \uses{def:extended_projective_diameter,def:extended_projective_distance}
+    Let $K$ be a closed salient self-dual cone in a real Hilbert space.
+    For $R\ge1$ and nonzero $u,v\in K$, the distance
+    $\overline D_K(u,v)$ is at most $\log R$ if and only if
+    \[
+        \langle a,u\rangle\langle b,v\rangle
+            \le R\langle a,v\rangle\langle b,u\rangle
+    \]
+    for all $a,b\in K$. Let $C$ be a closed cone with nonempty interior
+    and $T:C\to K$ a continuous positive linear map between the ambient
+    spaces. Its diameter is at most $\log R$ if and only if the same
+    inequality holds with $(u,v)=(Tx,Ty)$ for all $x,y\in C$ and all
+    $a,b\in K$, including when either image is zero.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:closed_finite_projective_sublevel,thm:dual_cross_projective_bound,
+        thm:projective_diameter_bounds_boundary_images,thm:positive_map_interior_ne_zero,
+        thm:zero_projective_diameter}
+    Riesz representation identifies continuous positive functionals on
+    $K$ with inner products against vectors of its dual cone, which equals
+    $K$. The dual cross-product criterion then gives the first assertion.
+    The boundary-image bound extends the diameter bound to all input pairs
+    with nonzero images. If either image is zero, both cross products
+    vanish. Conversely, for a nonzero map every interior input has nonzero
+    image, so the distance test applies and we take suprema. The zero map
+    has diameter zero.
+\end{proof}
+
+\begin{theorem}[Projective diameter is invariant under adjoints of self-dual cone maps]
+    \label{thm:projective_diameter_self_dual_adjoint}
+    \lean{ProperCone.projectiveDiameter_eq_of_inner_adjoint}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $C,K$ be closed, salient self-dual cones with nonempty interiors
+    in real Hilbert spaces, and let $T$ be a continuous positive linear
+    map from $C$ to $K$. If $S$ is its Hilbert-space adjoint, then
+    $\Delta(T)=\Delta(S)$, including infinite diameter.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projective_inner_cross_bounds}
+    For $a\in K$ and $x\in C$, the equality
+    $\langle x,Sa\rangle=\langle a,Tx\rangle\ge0$ proves positivity of $S$
+    by self-duality of $C$. Substituting this equality for each of the
+    four pairings in the inner-product test interchanges inputs and probes.
+    Thus both diameters satisfy the same bounds $\log R$ with $R\ge1$.
+    These bounds separate finite values and infinity.
+\end{proof}
+
+\begin{theorem}[Projective diameter of a positive matrix map and its trace adjoint]
+    \label{thm:positive_matrix_map_projective_diameter_adjoint}
+    \lean{Matrix.positiveMapProjectiveDiameter_le_log_iff_trace_cross,
+        Matrix.positiveMapProjectiveDiameter_traceAdjointMap}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:trace_pairing_adjoint}
+    Let $T$ be a positive linear map between finite complex matrix
+    algebras, not necessarily of equal dimensions. For $R\ge1$,
+    $\Delta(T)\le\log R$ if and only if for all positive semidefinite
+    inputs $X,Y$ and positive semidefinite output probes $A,B$,
+    \[
+        \operatorname{Re}\tr(A T(X))\,\operatorname{Re}\tr(B T(Y))
+        \le R\,\operatorname{Re}\tr(A T(Y))\,\operatorname{Re}\tr(B T(X)).
+    \]
+    The trace adjoint $T^*$ has the same projective diameter as $T$.
+    This is the matrix-cone case of
+    \cite[Lemma~17(b)]{ReebKastoryanoWolf2011Hilbert}; neither map is assumed
+    trace-preserving.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:hermitian_psd_cone,lem:hermitian_psd_projective_order,
+        thm:trace_pairing_adjoint_identity,thm:trace_pairing_adjoint_positive,
+        lem:projective_inner_cross_bounds,thm:projective_diameter_self_dual_adjoint}
+    The real Hilbert space of Hermitian matrices has inner product
+    $\langle A,B\rangle=\operatorname{Re}\tr(AB)$ and a self-dual PSD cone
+    with the identity in its interior. Thus the inner-product criterion
+    gives the stated trace inequalities. The trace-pairing identity shows
+    that the restrictions of $T$ and its positive adjoint are adjoint for
+    these real inner products. Apply the self-dual cone result.
+\end{proof}
+
 \begin{lemma}[Uniform order scale on a compact common-support family]
     \label{lem:compact_psd_common_kernel_uniform_scale}
     \lean{Matrix.exists_pos_sub_smul_posSemidef_of_isCompact_of_common_kernel}
