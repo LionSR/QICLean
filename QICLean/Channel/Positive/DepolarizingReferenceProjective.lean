@@ -15,7 +15,7 @@ spectral witness from Equation (B2); the bounds coincide at a repeated
 minimum represented by two coordinate vectors.
 -/
 
-open scoped ComplexOrder ENNReal MatrixOrder Matrix
+open scoped ComplexOrder ENNReal MatrixOrder
 
 namespace Matrix
 
@@ -79,13 +79,6 @@ theorem positiveMapProjectiveDiameter_le_of_affine_reference_outputs [NeZero d]
     rw [he, Real.log_inv, Real.log_mul hc.ne' hc.ne']
     ring
   exact hlog ▸ hup
-
-private theorem affine_reference_coordinate_diag (S : Mat) (t : ℝ) (i j : Fin d) :
-    ((S + t • Matrix.single i i 1 : Mat) j j).re = (S j j).re + if i = j then t else 0 := by
-  by_cases hij : i = j
-  · subst j
-    simp [Complex.real_smul]
-  · simp [Complex.real_smul, hij]
 
 /-- The two-coordinate lower bound in Appendix B, Equation (B2). The
 statement works for arbitrary coordinates; the source's eigenvalue form
