@@ -5003,6 +5003,78 @@ Theorem~\ref{thm:trace_norm_abs}.
     and squeeze the forward error by its vanishing coefficient.
 \end{proof}
 
+\begin{lemma}[Measurability of the pullback replacement error]
+    \label{lem:trace_memory_measurable_pullback_replacement_error}
+    \lean{Matrix.lipschitzWith_inducedTraceNorm_frobenius,
+        Matrix.measurable_channelPullbackWindow_stationary_replacement_error}
+    \leanok
+    \uses{def:trace_memory_time_windows,thm:trace_memory_replacement_comparison}
+    For complex-linear endomorphisms of $d$-by-$d$ matrices,
+    \begin{align}
+        \big|\lVert S\rVert_{1\to1}-\lVert R\rVert_{1\to1}\big|
+        &\le \sqrt d\,\lVert S-R\rVert_{\mathrm F\to\mathrm F}.
+        \notag
+    \end{align}
+    For a measurable channel family and a measurable matrix-valued
+    function $\eta$, the error
+    $\lVert U_0(n)-R_{\eta(\omega)}\rVert_{1\to1}$ is measurable for
+    every fixed finite length $n$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:trace_memory_frobenius_continuity,lem:trace_memory_measurable_windows}
+    The triangle inequality bounds the absolute difference by
+    $\lVert S-R\rVert_{1\to1}$, and the Frobenius operator norm bounds
+    this quantity after multiplying by $\sqrt d$. The map
+    $\eta\mapsto R_\eta$ is complex linear between finite-dimensional
+    spaces, so it is continuous. Both the finite window and the
+    replacement map are therefore measurable. Subtract them and
+    apply the continuous induced trace norm.
+\end{proof}
+
+\begin{theorem}[Pullback estimates without an inverse shift]
+    \label{thm:trace_memory_noninvertible_pullback_estimates}
+    \lean{Matrix.ae_traceNorm_sub_stationary_states_le_channelPullback_coefficient,
+        Matrix.ae_channelPullbackWindow_measurable_stationary_replacement_le,
+        Matrix.ae_eq_measurable_stationary_states_of_channelPullback_decay}
+    \leanok
+    \uses{thm:trace_memory_stationary_pullback_state,
+        thm:trace_memory_stationary_window_errors,def:trace_memory_coefficient}
+    Let $T(\omega,t)$ be a measurable two-sided family with
+    $T(\theta\omega,t)=T(\omega,t+1)$ for a measure-preserving map
+    $\theta$, which need not be invertible. Let $\eta,\zeta$ be
+    measurable states satisfying the stationarity relation almost
+    everywhere. On one conull event, for every $n\ge0$,
+    \begin{align}
+        \lVert \eta(\omega)-\zeta(\omega)\rVert_{\tr}
+        &\le 2\kappa(U_0(n)(\omega)),\\
+        \lVert U_0(n)(\omega)-R_{\eta(\omega)}\rVert_{1\to1}
+        &\le 4\kappa(U_0(n)(\omega)).
+        \notag
+    \end{align}
+    In particular, if the pullback coefficient tends to zero almost
+    surely, then the stationary states agree almost everywhere. The
+    uniqueness argument adapts Proposition~4.13 of
+    \cite{Pathirana2026AsymptoticReplacement} without using an inverse.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:trace_memory_measurable_pullback_replacement_error,
+        lem:trace_memory_measurable_windows,lem:trace_memory_iterate_covariance,
+        thm:trace_memory_stationary_window_errors,
+        thm:trace_memory_coefficient_characterizations,
+        thm:trace_norm_frobenius_comparison}
+    For each $n$, at $\theta^n\omega$ the pullback window is
+    $U_0(n)(\theta^n\omega)=W(0,n)(\omega)$ by covariance.
+    At this point both inequalities follow from the finite forward
+    window: the states are images of the two states at $\omega$,
+    and the forward replacement bound uses the center
+    $\eta(\theta^n\omega)$. Each inequality defines a measurable
+    event, since the finite-window coefficient and the two error
+    functions are measurable. Its inverse image under $\theta^n$
+    is conull, so the event itself is conull by measure preservation.
+    Intersect over all $n$. As the coefficient tends to zero, the
+    first inequality forces the trace-norm distance to vanish.
+\end{proof}
+
 \begin{theorem}[Intrinsic criterion for ergodic trace-memory loss]
     \label{thm:trace_memory_ergodic_intrinsic_criterion}
     \lean{Matrix.exists_measurable_uniform_traceMemoryCoefficient_of_posMeasure_lt,
