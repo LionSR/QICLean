@@ -8,6 +8,7 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.ManyBody.Hamiltonian.Chain
 
+import QICLean.ManyBody.Hamiltonian.Chain.BootstrapSubsetCounterexample
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import QICLean.ManyBody.Hamiltonian.Chain.CutCommutators
 import QICLean.ManyBody.Hamiltonian.Chain.Doubled
