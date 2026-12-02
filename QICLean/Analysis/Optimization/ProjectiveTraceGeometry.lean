@@ -28,10 +28,6 @@ namespace SemidefiniteProgram.HermitianMatrix
 
 variable {n : Type*} [Fintype n]
 
-/-- The matrix representation is injective on the Hermitian real space. -/
-theorem toMatrix_injective : Function.Injective (toMatrix n) :=
-  fun _ _ h ↦ Subtype.ext ((matrixRealLinearEquiv n).injective h)
-
 /-- A lower-scale residual belongs to the positive cone exactly when the
 corresponding Löwner comparison holds. -/
 theorem sub_smul_mem_psdCone_iff (A B : HermitianMatrix n) (r : ℝ) :
