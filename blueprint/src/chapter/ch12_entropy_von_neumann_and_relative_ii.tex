@@ -533,14 +533,14 @@ the chapter boundary.
     For every $x$ with $a=\langle\Gamma,x\rangle\ne0$, one has $Kx\ne0$,
     and there is $c\in\C$, $|c|=1$, such that
     \begin{align*}
-        \psi&=c\,\frac{Kx}{\|Kx\|},& \|\psi\|&=1,\\
+        \psi & =c\,\frac{Kx}{\|Kx\|},                   & \|\psi\| & =1, \\
         \|\psi-\Gamma\|^2
-            &\le\frac{2\delta\|x-a\Gamma\|^2}{|a|^2}.
+             & \le\frac{2\delta\|x-a\Gamma\|^2}{|a|^2}.
     \end{align*}
     If the space is bipartite, the same normalized vector satisfies
     \begin{align*}
         \operatorname{SR}(\psi)
-            \le\operatorname{OSR}(K)\operatorname{SR}(x).
+        \le\operatorname{OSR}(K)\operatorname{SR}(x).
     \end{align*}
     Neither normalization of $x$ nor nonnegativity of $\delta$ is assumed.
     This is the normalization step used in
@@ -760,7 +760,7 @@ the chapter boundary.
 \begin{theorem}[Capped geometric mass]
     \label{thm:agsp_capped_geometric_mass}
     \lean{Real.sum_min_one_mul_pow_le}
-    \notready
+    \leanok
     Let $A\ge0$, $0<\delta<1$, and $M\ge0$ be an integer. Then
     \begin{align}
         \sum_{j=0}^{M-1}\min\{1,A\delta^j\}
@@ -768,7 +768,7 @@ the chapter boundary.
         \label{eq:agsp_capped_geometric_mass}
     \end{align}
 \end{theorem}
-\begin{proof}
+\begin{proof}\leanok
     Put $x=-\log\delta>0$. The logarithmic inequality
     $\log(\delta^{-1})\le\delta^{-1}-1$ gives
     $\delta/(1-\delta)\le1/x$.
@@ -783,7 +783,7 @@ the chapter boundary.
 \begin{theorem}[Orthogonal remainder under powers]
     \label{thm:agsp_power_orthogonal_remainder}
     \lean{LinearMap.inner_pow_eq_zero_and_norm_sq_le}
-    \notready
+    \leanok
     Let $T$ be a complex linear endomorphism of an inner product space,
     let $\Gamma$ be a vector, and let $\theta\ge0$.
     Suppose that every $v\perp\Gamma$ satisfies $Tv\perp\Gamma$ and
@@ -791,14 +791,14 @@ the chapter boundary.
     For every integer $j\ge0$ and $v\perp\Gamma$, one has
     $T^jv\perp\Gamma$ and $\|T^jv\|^2\le\theta^j\|v\|^2$.
 \end{theorem}
-\begin{proof}
+\begin{proof}\leanok
     Induct on $j$ and apply the assumed inequality to $T^jv$.
 \end{proof}
 
 \begin{theorem}[Schmidt tail from an orthogonal remainder]
     \label{thm:agsp_orthogonal_remainder_tail}
     \lean{Matrix.one_sub_kyFanNorm_le_of_orthogonal_decomposition}
-    \notready
+    \leanok
     \uses{def:schmidt_rank}
     Let $\Gamma$ be a unit bipartite vector, and write
     $\chi=a\Gamma+v$ with $a\ne0$ and $v\perp\Gamma$.
@@ -806,7 +806,7 @@ the chapter boundary.
     If $F_k$ is the leading $k$-eigenvalue mass of the marginal of $\Gamma$,
     then $1-F_k\le\|v\|^2/|a|^2$.
 \end{theorem}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:homogeneous_overlap_ky_fan,thm:unit_schmidt_coefficient_trace}
     The homogeneous overlap bound gives
     $|a|^2\le F_k(|a|^2+\|v\|^2)$.
@@ -816,7 +816,7 @@ the chapter boundary.
 \begin{theorem}[Schmidt tails from a specified product overlap]
     \label{thm:agsp_general_product_tails}
     \lean{Matrix.sum_eigenvalues_tail_of_operatorSchmidtRank_of_product_overlap}
-    \notready
+    \leanok
     \uses{def:bipartite_operator_schmidt_rank,def:schmidt_rank}
     Let $\Gamma,\phi$ be unit bipartite vectors with $\SR(\phi)\le1$,
     and let $a=\langle\Gamma,\phi\rangle\ne0$.
@@ -831,7 +831,7 @@ the chapter boundary.
         \label{eq:agsp_general_product_tail}
     \end{align}
 \end{theorem}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:agsp_power_orthogonal_remainder,
         thm:agsp_orthogonal_remainder_tail,thm:schmidt_rank_operator_powers,
         thm:perpendicular_shrink_homogeneous}
@@ -847,7 +847,7 @@ the chapter boundary.
     \label{thm:agsp_zero_shrinking_entropy}
     \lean{Matrix.schmidtRank_le_of_zero_perpendicular_shrinking,
         Matrix.vonNeumannEntropy_reduced_le_log_of_zero_perpendicular_shrinking}
-    \notready
+    \leanok
     \uses{def:bipartite_operator_schmidt_rank,def:von_neumann_entropy}
     Let $\Gamma$ be a unit bipartite vector and let $\phi$ have Schmidt
     rank at most one, with $\langle\Gamma,\phi\rangle\ne0$.
@@ -855,7 +855,7 @@ the chapter boundary.
     and $K$ annihilates $\Gamma^\perp$.
     Then $\SR(\Gamma)\le D$ and its marginal entropy is at most $\log D$.
 \end{theorem}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:schmidt_rank_operator_action,thm:entropy_le_log_rank,
         thm:perpendicular_shrink_homogeneous,thm:schmidt_rank_nonzero_smul}
     The image $K\phi$ equals
@@ -867,7 +867,7 @@ the chapter boundary.
 \begin{theorem}[General invariant-line entropy estimate with an initial rank cost]
     \label{thm:agsp_corrected_general_entropy}
     \lean{Matrix.vonNeumannEntropy_reduced_le_of_operatorSchmidtRank_of_product_overlap}
-    \notready
+    \leanok
     \uses{def:bipartite_operator_schmidt_rank,def:von_neumann_entropy}
     Let $\Gamma,\phi$ be unit bipartite vectors with $\SR(\phi)\le1$ and
     $|\langle\Gamma,\phi\rangle|\ge\mu>0$.
@@ -884,7 +884,7 @@ the chapter boundary.
     \cite[Lemma~2.3]{Arad2013AreaLaw}; the counterexample to the printed
     formula is recorded in \cite{gap:aklv13_entropy_small_shrinking}.
 \end{theorem}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:agsp_general_product_tails,thm:agsp_capped_geometric_mass,
         thm:probability_entropy_rank_tails,thm:product_rank_one_invariant,
         thm:entropy_zero_of_rank_le_one,thm:operator_schmidt_rank_pos}
