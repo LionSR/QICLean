@@ -210,9 +210,9 @@ theorem positiveMapProjectiveDiameter_parallelSymmetricTransposeDepolarizing
   let l : Fin b := ⟨1, by omega⟩
   have hij : i ≠ j := by simp [i, j, Fin.ext_iff]
   have hkl : k ≠ l := by simp [k, l, Fin.ext_iff]
-  have h := one_le_exp_diameter_mul_sq_of_output_diagonals hT ht hfin
+  have h := one_le_exp_diameter_mul_of_output_diagonals hT ht hfin
     (single_mem_densityMatrices (e (i, k))) (single_mem_densityMatrices (e (j, l)))
-    (i := e (j, l)) (j := e (i, k)) (c := 1 / 4) (by norm_num)
+    (i := e (j, l)) (j := e (i, k)) (c₁ := 1 / 4) (c₂ := 1 / 4) (by norm_num)
     (by rw [parallel_single_diagonal]; positivity)
     (by rw [parallel_single_diagonal]; positivity)
     (by
