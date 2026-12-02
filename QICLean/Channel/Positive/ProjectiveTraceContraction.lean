@@ -8,11 +8,13 @@ import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 import QICLean.Analysis.Optimization.HermitianCongruence
 import QICLean.Analysis.Optimization.MatrixProjectiveDistance
 import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
+import QICLean.Analysis.Real.BirkhoffAdjointDiameter
 import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
 import QICLean.Analysis.Real.ProjectiveConeTransport
 import QICLean.Analysis.Support.ProjectionOrder
 import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Channel.Schwarz.TwoPositive
 import QICLean.Spectral.Radius.TraceNormEigenvalueBound
 
 /-!
@@ -107,6 +109,78 @@ theorem positiveMapProjectiveDiameter_eq_of_isometric_output
   exact ProperCone.projectiveDiameter_comp_eq_of_injective_mem_iff _ f
     (HermitianMatrix.congruenceLinearMap_adjoint_leftInverse W hW).injective
     (HermitianMatrix.congruenceLinearMap_mem_psdCone_iff_of_isometry W hW)
+
+/-- A logarithmic bound on the positive-map projective diameter is
+equivalent to a single trace cross inequality for arbitrary positive
+semidefinite inputs and probes. No denominators need to be nonzero. -/
+theorem positiveMapProjectiveDiameter_le_log_iff_trace_cross
+    (T : Mat[D] →ₗ[ℂ] Mat[D']) (hT : ∀ X, X.PosSemidef → (T X).PosSemidef)
+    {R : ℝ} (hR : 1 ≤ R) :
+    positiveMapProjectiveDiameter T hT ≤ ENNReal.ofReal (Real.log R) ↔
+      ∀ X Y : Mat[D], X.PosSemidef → Y.PosSemidef →
+      ∀ A B : Mat[D'], A.PosSemidef → B.PosSemidef →
+        (trace (A * T X)).re * (trace (B * T Y)).re ≤
+          R * ((trace (A * T Y)).re * (trace (B * T X)).re) := by
+  let S := (positiveHermitianLift T hT).toContinuousLinearMap
+  have hS (x : Herm[D]) : HermitianMatrix.toMatrix _ (S x) =
+      T (HermitianMatrix.toMatrix _ x) := toMatrix_positiveHermitianLift T hT x
+  have hSP : ∀ x ∈ Cone[D], S x ∈ Cone[D'] := by
+    intro x hx
+    rw [HermitianMatrix.mem_psdCone_iff, hS]
+    exact hT _ hx
+  have hi : HermitianMatrix.ofMatrix (Fin D) 1 isHermitian_one ∈
+      interior (Cone[D] : Set (Herm[D])) :=
+    (HermitianMatrix.mem_interior_psdCone_iff_posDef _ _).2 (by simp [PosDef.one])
+  have hpair (x : Herm[D]) (a : Herm[D']) : inner ℝ a (S x) =
+      (trace (HermitianMatrix.toMatrix _ a * T (HermitianMatrix.toMatrix _ x))).re := by
+    rw [HermitianMatrix.inner_eq_re_trace_mul, hS]
+  change (Cone[D]).projectiveDiameter Cone[D'] S.toLinearMap ≤ _ ↔ _
+  rw [ProperCone.projectiveDiameter_le_log_iff_inner_cross
+    (HermitianMatrix.psdCone_salient (n := Fin D')) (HermitianMatrix.innerDual_psdCone _)
+    S hSP hi hR]
+  constructor
+  · intro h X Y hX hY A B hA hB
+    simpa only [hpair, HermitianMatrix.toMatrix_ofMatrix] using
+      h (HermitianMatrix.ofMatrix _ X hX.isHermitian) hX
+        (HermitianMatrix.ofMatrix _ Y hY.isHermitian) hY
+        (HermitianMatrix.ofMatrix _ A hA.isHermitian) hA
+        (HermitianMatrix.ofMatrix _ B hB.isHermitian) hB
+  · intro h x hx y hy a ha b hb
+    simpa only [hpair] using h _ _ hx hy _ _ ha hb
+
+/-- A rectangular positive matrix map and its trace adjoint have the
+same extended projective diameter. Neither map is assumed trace
+preserving. This is the PSD-cone case of Reeb, Kastoryano, and Wolf,
+Lemma 17(b). -/
+theorem positiveMapProjectiveDiameter_traceAdjointMap
+    (T : Mat[D] →ₗ[ℂ] Mat[D']) (hT : IsPositiveMap T) :
+    positiveMapProjectiveDiameter (traceAdjointMap T) hT.traceAdjointMap =
+      positiveMapProjectiveDiameter T hT := by
+  have hp : ∀ X, X.PosSemidef → (T X).PosSemidef := fun X hX => hT X hX
+  have hp' : ∀ A, A.PosSemidef → (traceAdjointMap T A).PosSemidef :=
+    fun A hA => hT.traceAdjointMap A hA
+  let S := (positiveHermitianLift T hp).toContinuousLinearMap
+  let S' := (positiveHermitianLift (traceAdjointMap T) hp').toContinuousLinearMap
+  have hS (x : Herm[D]) : HermitianMatrix.toMatrix _ (S x) =
+      T (HermitianMatrix.toMatrix _ x) := toMatrix_positiveHermitianLift T hp x
+  have hS' (a : Herm[D']) : HermitianMatrix.toMatrix _ (S' a) =
+      traceAdjointMap T (HermitianMatrix.toMatrix _ a) :=
+    toMatrix_positiveHermitianLift (traceAdjointMap T) hp' a
+  have hSP : ∀ x ∈ Cone[D], S x ∈ Cone[D'] := by
+    intro x hx
+    rw [HermitianMatrix.mem_psdCone_iff, hS]
+    exact hp _ hx
+  have hpair (x : Herm[D]) (a : Herm[D']) : inner ℝ a (S x) = inner ℝ x (S' a) := by
+    rw [HermitianMatrix.inner_eq_re_trace_mul, HermitianMatrix.inner_eq_re_trace_mul, hS, hS',
+      trace_mul_comm (HermitianMatrix.toMatrix _ x), trace_traceAdjointMap_mul]
+  have hi (d : ℕ) :
+      HermitianMatrix.ofMatrix (Fin d) 1 isHermitian_one ∈ interior (Cone[d] : Set (Herm[d])) :=
+    (HermitianMatrix.mem_interior_psdCone_iff_posDef _ _).2 (by simp [PosDef.one])
+  exact (ProperCone.projectiveDiameter_eq_of_inner_adjoint
+    (HermitianMatrix.psdCone_salient (n := Fin D))
+    (HermitianMatrix.psdCone_salient (n := Fin D'))
+    (HermitianMatrix.innerDual_psdCone _) (HermitianMatrix.innerDual_psdCone _)
+    S S' hSP hpair (hi D) (hi D')).symm
 
 private theorem traceDistance_map_le_of_posDef
     {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)

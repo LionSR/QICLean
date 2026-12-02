@@ -10,6 +10,7 @@ Authors: QICLean contributors
 
 import QICLean.Analysis.Real.BellOverlapLogBound
 import QICLean.Analysis.Real.BernsteinScalar
+import QICLean.Analysis.Real.BirkhoffAdjointDiameter
 import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 import QICLean.Analysis.Real.BirkhoffComposition
 import QICLean.Analysis.Real.BirkhoffContractionScalar
