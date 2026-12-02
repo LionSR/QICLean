@@ -2145,6 +2145,65 @@ Theorem~\ref{thm:trace_norm_abs}.
     of the diameter, so that bound passes to the limit.
 \end{proof}
 
+\begin{theorem}[Projective distance in the nonnegative orthant]
+    \label{thm:orthant_projective_distance_cross_ratio}
+    \lean{ProperCone.mem_interior_positive_pi_iff,ProperCone.lowerRatio_positive_pi_eq_at_min,
+        ProperCone.projectiveEDist_positive_pi_le_log_iff}
+    \leanok
+    Let $C=\mathbb R_{\ge0}^{I}$ with $I$ finite and nonempty. Its
+    interior is the strictly positive orthant. For $x,y$ in the
+    interior the lower order ratio is $\min_j x_j/y_j$. For $R\ge1$,
+    \[
+        D_C(x,y)\le\log R
+        \quad\Longleftrightarrow\quad
+        x_i y_j\le R\,y_i x_j\quad\text{for all }i,j\in I.
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,lem:closed_finite_projective_sublevel}
+    The condition $x-ty\in C$ is exactly $t\le x_j/y_j$ for every $j$.
+    The minimum is attained and is positive. Write
+    $u=\min_j x_j/y_j$ and $v=\min_i y_i/x_i$.
+    The distance bound is equivalent to $1\le Ruv$. Since $uv$ is
+    the least product $(x_j/y_j)(y_i/x_i)$, this is equivalent to
+    the displayed coordinate inequalities after clearing positive denominators.
+\end{proof}
+
+\begin{theorem}[Birkhoff's rectangular matrix cross-ratio formula]
+    \label{thm:positive_matrix_projective_diameter_cross_ratio}
+    \lean{ProperCone.matrixCrossRatioMax,ProperCone.mulVec_crossRatio_bound,
+        ProperCone.projectiveEDist_cols_le_diameter,ProperCone.projectiveDiameter_mulVecLin_le_log_iff,
+        ProperCone.projectiveDiameter_mulVecLin_eq_log_crossRatioMax,
+        ProperCone.exists_cols_projectiveEDist_eq_diameter}
+    \leanok
+    For a strictly positive real matrix $A$ with finite nonempty row
+    and column sets, put
+    \[
+        M(A)=\max_{i,j,k,l}\frac{A_{ik}A_{jl}}{A_{jk}A_{il}}.
+    \]
+    The interior projective diameter is $\Delta(A)=\log M(A)$.
+    Equivalently, $\Delta(A)\le\log R$ for $R\ge1$ exactly when all
+    entry cross ratios are bounded by $R$. Some pair of columns
+    attains this diameter. See Lemmens and Nussbaum, \href{https://arxiv.org/abs/1304.7921}{\emph{Birkhoff's
+    version of Hilbert's metric}}, section~2.1.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:orthant_projective_distance_cross_ratio,thm:projective_diameter_bounds_boundary_images}
+    For nonnegative $x,y$, a bound on the entry cross ratios gives
+    \begin{align*}
+        (Ax)_i(Ay)_j
+        &=\sum_{k,l} A_{ik}A_{jl}x_ky_l\\
+        &\le R\sum_{k,l} A_{jk}A_{il}x_ky_l
+         =R(Ay)_i(Ax)_j .
+    \end{align*}
+    For positive $x,y$ their images are positive, so this is a projective
+    distance bound. Conversely the boundary-image inequality applies to
+    standard basis vectors because their images are strictly positive
+    columns. It bounds every column distance by $\Delta(A)$.
+    The column pair in an attaining entry quadruple realizes the
+    reverse inequality $D_C(Ae_k,Ae_l)\ge\log M(A)$.
+\end{proof}
+
 \begin{corollary}[Range of a finite-diameter map is order bounded along each image direction]
     \label{cor:finite_diameter_range_order_bounds}
     \lean{ProperCone.exists_order_bounds_map_of_projectiveDiameter_ne_top}
