@@ -7,10 +7,11 @@ import QICLean.Analysis.Real.ProjectiveDiameterConventions
 /-!
 # Transport of Hilbert distance and projective diameter
 
-Linear equivalences that preserve and reflect cone order preserve both order
+Injective linear maps that preserve and reflect cone order preserve both order
 ratios, so they preserve Hilbert distance including its infinite and zero
 cases. Intertwining maps have equal diameters when the input identification
-also carries interiors to interiors. This applies to both the interior
+also carries interiors to interiors. The output map need not be surjective.
+This applies to both the interior
 convention and the nonzero-input convention of Reeb–Kastoryano–Wolf,
 arXiv:1102.5170, Equations (6), (8) and (11).
 -/
@@ -25,10 +26,10 @@ variable {E E' F F' : Type*}
   [NormedAddCommGroup F] [NormedSpace ℝ F]
   [NormedAddCommGroup F'] [NormedSpace ℝ F']
 
-/-- An invertible linear identification of cones preserves the admissible lower
+/-- A linear map that preserves and reflects cone membership preserves the admissible lower
 scales and hence their supremum. -/
-theorem lowerRatio_linearEquiv {C : ProperCone ℝ E} {C' : ProperCone ℝ E'}
-    (e : E ≃ₗ[ℝ] E') (he : ∀ x, e x ∈ C' ↔ x ∈ C) (x y : E) :
+theorem lowerRatio_of_mem_iff {C : ProperCone ℝ E} {C' : ProperCone ℝ E'}
+    (e : E →ₗ[ℝ] E') (he : ∀ x, e x ∈ C' ↔ x ∈ C) (x y : E) :
     C'.lowerRatio (e x) (e y) = C.lowerRatio x y := by
   unfold lowerRatio
   congr 1
@@ -36,15 +37,16 @@ theorem lowerRatio_linearEquiv {C : ProperCone ℝ E} {C' : ProperCone ℝ E'}
   change (0 ≤ t ∧ e x - t • e y ∈ C') ↔ (0 ≤ t ∧ x - t • y ∈ C)
   rw [← map_smul, ← map_sub, he]
 
-/-- Cone isomorphisms preserve the extended projective distance, even at zero
+/-- Injective cone-order embeddings preserve the extended projective distance, even at zero
 and at pairs on the boundary that are at infinite distance. -/
-theorem projectiveEDist_linearEquiv {C : ProperCone ℝ E} {C' : ProperCone ℝ E'}
-    (e : E ≃ₗ[ℝ] E') (he : ∀ x, e x ∈ C' ↔ x ∈ C) (x y : E) :
+theorem projectiveEDist_of_injective_mem_iff {C : ProperCone ℝ E} {C' : ProperCone ℝ E'}
+    (e : E →ₗ[ℝ] E') (hi : Function.Injective e)
+    (he : ∀ x, e x ∈ C' ↔ x ∈ C) (x y : E) :
     C'.projectiveEDist (e x) (e y) = C.projectiveEDist x y := by
   classical
   have hz (a : E) : e a = 0 ↔ a = 0 :=
-    ⟨fun h => e.injective (h.trans e.map_zero.symm), fun h => h ▸ e.map_zero⟩
-  simp only [projectiveEDist, finiteProjectiveDistance, ne_eq, hz, lowerRatio_linearEquiv e he]
+    ⟨fun h => hi (h.trans e.map_zero.symm), fun h => h ▸ e.map_zero⟩
+  simp only [projectiveEDist, finiteProjectiveDistance, ne_eq, hz, lowerRatio_of_mem_iff e he]
 
 /-- A continuous linear identification that preserves and reflects membership
 in the cones preserves and reflects membership in their interiors. -/
@@ -64,11 +66,11 @@ private theorem iSup_pair_equiv {ι κ : Type*} (e : ι ≃ κ)
 
 /-- The projective diameter over interior inputs is unchanged by conjugating
 the domain and codomain through cone identifications. The codomain
-identification need not be continuous because only order ratios are used. -/
+map need not be surjective or continuous because only order ratios are used. -/
 theorem projectiveDiameter_eq_of_intertwines
     {C : ProperCone ℝ E} {C' : ProperCone ℝ E'}
     {K : ProperCone ℝ F} {K' : ProperCone ℝ F'}
-    (e : E ≃L[ℝ] E') (f : F ≃ₗ[ℝ] F')
+    (e : E ≃L[ℝ] E') (f : F →ₗ[ℝ] F') (hfi : Function.Injective f)
     (he : ∀ x, e x ∈ C' ↔ x ∈ C) (hf : ∀ y, f y ∈ K' ↔ y ∈ K)
     {T : E →ₗ[ℝ] F} {T' : E' →ₗ[ℝ] F'} (hT : ∀ x, T' (e x) = f (T x)) :
     C'.projectiveDiameter K' T' = C.projectiveDiameter K T := by
@@ -79,14 +81,14 @@ theorem projectiveDiameter_eq_of_intertwines
   apply iSup_pair_equiv g
   intro x y
   change K'.projectiveEDist (T' (e x)) (T' (e y)) = K.projectiveEDist (T x) (T y)
-  rw [hT, hT, projectiveEDist_linearEquiv f hf]
+  rw [hT, hT, projectiveEDist_of_injective_mem_iff f hfi hf]
 
-/-- The diameter over all nonzero inputs is invariant under invertible cone
-identifications, without a topological premise on either equivalence. -/
+/-- The diameter over all nonzero inputs is invariant under an invertible domain
+identification and an injective codomain embedding, without a topological premise. -/
 theorem projectiveDiameterNonzeroInputs_eq_of_intertwines
     {C : ProperCone ℝ E} {C' : ProperCone ℝ E'}
     {K : ProperCone ℝ F} {K' : ProperCone ℝ F'}
-    (e : E ≃ₗ[ℝ] E') (f : F ≃ₗ[ℝ] F')
+    (e : E ≃ₗ[ℝ] E') (f : F →ₗ[ℝ] F') (hfi : Function.Injective f)
     (he : ∀ x, e x ∈ C' ↔ x ∈ C) (hf : ∀ y, f y ∈ K' ↔ y ∈ K)
     {T : E →ₗ[ℝ] F} {T' : E' →ₗ[ℝ] F'} (hT : ∀ x, T' (e x) = f (T x)) :
     C'.projectiveDiameterNonzeroInputs K' T' = C.projectiveDiameterNonzeroInputs K T := by
@@ -98,6 +100,26 @@ theorem projectiveDiameterNonzeroInputs_eq_of_intertwines
   apply iSup_pair_equiv g
   intro x y
   change K'.projectiveEDist (T' (e x)) (T' (e y)) = K.projectiveEDist (T x) (T y)
-  rw [hT, hT, projectiveEDist_linearEquiv f hf]
+  rw [hT, hT, projectiveEDist_of_injective_mem_iff f hfi hf]
+
+/-- Postcomposition by a cone-order embedding preserves interior projective
+diameter without changing the inputs or requiring an interior output. -/
+theorem projectiveDiameter_comp_eq_of_injective_mem_iff
+    {C : ProperCone ℝ E} {K : ProperCone ℝ F} {K' : ProperCone ℝ F'}
+    (T : E →ₗ[ℝ] F) (f : F →ₗ[ℝ] F') (hfi : Function.Injective f)
+    (hf : ∀ y, f y ∈ K' ↔ y ∈ K) :
+    C.projectiveDiameter K' (f.comp T) = C.projectiveDiameter K T := by
+  simp only [projectiveDiameter, LinearMap.comp_apply,
+    projectiveEDist_of_injective_mem_iff f hfi hf]
+
+/-- Postcomposition by a cone-order embedding preserves the diameter over
+all nonzero cone inputs, also when some outputs vanish. -/
+theorem projectiveDiameterNonzeroInputs_comp_eq_of_injective_mem_iff
+    {C : ProperCone ℝ E} {K : ProperCone ℝ F} {K' : ProperCone ℝ F'}
+    (T : E →ₗ[ℝ] F) (f : F →ₗ[ℝ] F') (hfi : Function.Injective f)
+    (hf : ∀ y, f y ∈ K' ↔ y ∈ K) :
+    C.projectiveDiameterNonzeroInputs K' (f.comp T) = C.projectiveDiameterNonzeroInputs K T := by
+  simp only [projectiveDiameterNonzeroInputs, LinearMap.comp_apply,
+    projectiveEDist_of_injective_mem_iff f hfi hf]
 
 end ProperCone

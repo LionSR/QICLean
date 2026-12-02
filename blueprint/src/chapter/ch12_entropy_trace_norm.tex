@@ -2010,10 +2010,10 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[Projective distance under cone identifications]
     \label{lem:projective_distance_cone_transport}
-    \lean{ProperCone.lowerRatio_linearEquiv,ProperCone.projectiveEDist_linearEquiv}
+    \lean{ProperCone.lowerRatio_of_mem_iff,ProperCone.projectiveEDist_of_injective_mem_iff}
     \leanok
     \uses{def:lower_cone_ratio,def:extended_projective_distance}
-    Let $e:E\to E'$ be a real-linear equivalence with
+    Let $e:E\to E'$ be an injective real-linear map with
     $ex\in C'$ if and only if $x\in C$. Then the lower order ratio
     and extended projective distance are unchanged:
     \[
@@ -2038,8 +2038,9 @@ Theorem~\ref{thm:trace_norm_abs}.
         ProperCone.projectiveDiameterNonzeroInputs_eq_of_intertwines}
     \leanok
     \uses{def:extended_projective_diameter,def:projective_diameter_nonzero_inputs}
-    Let $e:C\simeq C'$ and $f:K\simeq K'$ be identifications induced by
-    real-linear equivalences preserving and reflecting cone membership.
+    Let $e:E\to E'$ be a real-linear equivalence and $f:F\to F'$ an
+    injective real-linear map. Assume $ex\in C'$ exactly when $x\in C$
+    and $fy\in K'$ exactly when $y\in K$.
     Suppose $T'e=fT$. Then $T$ and $T'$ have equal projective diameters
     over nonzero inputs, in the convention of
     \cite[Definition~3]{ReebKastoryanoWolf2011Hilbert}. If $e$ and its
@@ -2057,6 +2058,24 @@ Theorem~\ref{thm:trace_norm_abs}.
         =\overline D_{K'}(fTx,fTy)=\overline D_K(Tx,Ty).
     \]
     Reindex both suprema by $e$.
+\end{proof}
+
+\begin{corollary}[Postcomposition by a cone-order embedding]
+    \label{cor:projective_diameter_output_embedding}
+    \lean{ProperCone.projectiveDiameter_comp_eq_of_injective_mem_iff,
+        ProperCone.projectiveDiameterNonzeroInputs_comp_eq_of_injective_mem_iff}
+    \leanok
+    \uses{def:extended_projective_diameter,def:projective_diameter_nonzero_inputs}
+    If $f$ is injective and real linear, with $fy\in K'$ exactly when
+    $y\in K$, then $T$ and $f\circ T$ have the same projective diameter
+    under both input conventions. The range of $f$ need not meet the
+    interior of $K'$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:projective_distance_cone_transport}
+    For every input pair the value
+    $\overline D_{K'}(fTx,fTy)$ is exactly $\overline D_K(Tx,Ty)$.
+    The input index sets are unchanged, so the two suprema are equal.
 \end{proof}
 
 \begin{lemma}[Order and salience in the Hermitian matrix cone]
@@ -2590,8 +2609,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     which is positive semidefinite exactly when $A$ is.
 \end{lemma}
 \begin{proof}\leanok
-    Congruence preserves positive semidefiniteness. The inverse is
-    congruence by $U^\dagger$, since
+    If $A\succeq 0$, then
+    $\langle v,UAU^\dagger v\rangle
+    =\langle U^\dagger v,A U^\dagger v\rangle\ge 0$
+    for each $v$. The inverse is congruence by $U^\dagger$, since
     $U^\dagger(UAU^\dagger)U=(U^\dagger U)A(U^\dagger U)=A$.
 \end{proof}
 
@@ -2607,10 +2628,54 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{thm:projective_diameter_cone_transport,
         lem:hermitian_unitary_between_transport_psd}
-    Apply cone transport on the real Hermitian spaces with the two
-    unitary conjugations. The matrix identity restricts to the lifted
-    Hermitian maps, and both conjugations preserve and reflect their
-    PSD cones.
+    On the real Hermitian spaces take $e(A)=UAU^\dagger$ and
+    $f(B)=VBV^\dagger$. Both maps preserve and reflect their PSD cones.
+    The displayed matrix identity is precisely the required
+    intertwining identity $T'e=fT$ for the Hermitian lifts.
+\end{proof}
+
+\begin{definition}[Rectangular Hermitian congruence]
+    \label{def:rectangular_hermitian_congruence}
+    \lean{SemidefiniteProgram.HermitianMatrix.congruenceLinearMap,
+        SemidefiniteProgram.HermitianMatrix.toMatrix_congruenceLinearMap}
+    \leanok
+    A rectangular complex matrix $W$ defines the real-linear map
+    $c_W(A)=WAW^\dagger$ on Hermitian matrices.
+\end{definition}
+
+\begin{lemma}[Isometric congruence preserves and reflects the PSD cone]
+    \label{lem:isometric_congruence_psd}
+    \lean{SemidefiniteProgram.HermitianMatrix.congruenceLinearMap_adjoint_leftInverse,
+        SemidefiniteProgram.HermitianMatrix.congruenceLinearMap_mem_psdCone_iff_of_isometry}
+    \leanok
+    \uses{def:rectangular_hermitian_congruence,def:hermitian_psd_cone}
+    If $W^\dagger W=I$, then $c_{W^\dagger}$ is a left inverse of $c_W$.
+    In particular $c_W$ is injective, and $c_W(A)\succeq0$ if and only
+    if $A\succeq0$.
+\end{lemma}
+\begin{proof}\leanok
+    Multiplying out gives
+    $W^\dagger(WAW^\dagger)W=(W^\dagger W)A(W^\dagger W)=A$.
+    Both congruences send positive semidefinite matrices to positive
+    semidefinite matrices by the quadratic form identity
+    $\langle v,WAW^\dagger v\rangle=\langle W^\dagger v,A W^\dagger v\rangle$.
+    Use $c_W$ in the forward direction and $c_{W^\dagger}$ in the reverse.
+\end{proof}
+
+\begin{theorem}[Projective diameter is unchanged by isometric output embedding]
+    \label{thm:matrix_projective_diameter_isometric_output}
+    \lean{Matrix.positiveMapProjectiveDiameter_eq_of_isometric_output}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter}
+    If $T,T'$ are positive matrix maps with $T'(A)=WT(A)W^\dagger$ for
+    every $A$, where $W^\dagger W=I$, then $\Delta(T')=\Delta(T)$.
+    This does not require $WW^\dagger=I$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{cor:projective_diameter_output_embedding,lem:isometric_congruence_psd}
+    The lift of $T'$ to the Hermitian spaces is $c_W\circ T$, with $T$
+    on the right denoting its Hermitian lift. Apply the cone-order
+    embedding result with $f=c_W$.
 \end{proof}
 
 \begin{lemma}[Diameter bound from a uniform output scale]
