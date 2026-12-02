@@ -6,6 +6,21 @@ only after at least three genuine occurrences across two files.
 
 ## Promoted
 
+### Iterated integer time-shift covariance — shared lemmas (2026-12-02)
+
+- **Pattern:** Induct on `n` with `Function.iterate_succ_apply'` and a one-step
+  covariance hypothesis `T t (θ ω) = T (t + a) ω` to deduce
+  `T t ((θ^[n]) ω) = T (t + (n : ℤ) * a) ω` (and the inverse-shift specialization
+  `T t (((θ.symm : Ω → Ω)^[n]) ω) = T (t - (n : ℤ)) ω`).
+- **Reuse:** `Matrix.channelTimeIndex_iterate_covariant` and
+  `Matrix.channelTimeIndex_symm_iterate_covariant` in
+  `Channel/Positive/TraceMemoryErgodicBlocks.lean` replace the repeated local
+  `hiter` inductions across `TraceMemoryErgodicBlocks.lean`,
+  `TraceMemoryMeasurability.lean` (via
+  `channelPullbackWindow_iterate_eq_channelTimeWindow`),
+  `TraceMemoryStationaryState.lean`, and `TraceMemorySaturation.lean`.
+- **Decision:** Shared covariance lemmas suffice; no custom tactic is needed.
+
 ### Affine coordinate projectors — shared lemma (2026-12-02)
 
 - **Pattern:** Compute a diagonal entry of `a I + t Eᵢᵢ` by separating whether
