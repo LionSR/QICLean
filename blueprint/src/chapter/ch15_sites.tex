@@ -1986,3 +1986,88 @@ supports of bounded range on them.
     one coordinate and agree in the other. A vertex is the only label with a one-point
     region, and an edge is determined by its two endpoints.
 \end{proof}
+
+\section{Binary spin parity and even-orbit expectations}
+\label{sec:sites_binary_spin_parity}
+
+\begin{definition}[Highest-order binary spin coefficient]
+    \label{def:sites_ising_spin_parity_sum}
+    \lean{ManyBody.isingSpinSign, ManyBody.spinParitySum}
+    \leanok
+    For a binary spin $b\in\{0,1\}$ let $z(b)=(-1)^b$, taking $1$ on $0$ and
+    $-1$ on $1$. For a finite set $V$ and a real function $f$ on binary
+    configurations $s:V\to\{0,1\}$, define its unnormalized highest-order Walsh
+    coefficient by
+    \begin{align}
+        C(f) & =\sum_{s:V\to\{0,1\}}\left(\prod_{i\in V}z(s_i)\right)f(s).
+        \label{eq:sites_spin_parity_sum}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Cancellation of the top Walsh coefficient outside support]
+    \label{thm:sites_ising_spin_parity_support}
+    \lean{ManyBody.spinParitySum_eq_zero_of_dependsOn,
+        ManyBody.spinParitySum_sum_eq_zero_of_dependsOn}
+    \leanok
+    \uses{def:sites_ising_spin_parity_sum}
+    Let $V$ be a finite set. If a real function $f$ on binary configurations
+    depends only on the coordinates in $S\subseteq V$ and some $i\in V$ lies
+    outside $S$, then $C(f)=0$. Consequently, for any finite family
+    $(f_j)_{j\in T}$ of real functions on binary configurations such that each
+    $f_j$ depends only on a proper subset $S_j\subsetneq V$,
+    $C\bigl(\sum_{j\in T}f_j\bigr)=0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:sites_ising_spin_parity_sum}
+    For $i\notin S$, let $e$ be the involution flipping only the $i$-th spin.
+    Since $f$ depends only on $S$, $f(e(s))=f(s)$ for every $s$, while the sign
+    product satisfies $\prod_{j\in V}z(e(s)_j)=-\prod_{j\in V}z(s_j)$.
+    Reindexing~(\ref{eq:sites_spin_parity_sum}) along $e$ gives $-C(f)=C(f)$,
+    whence $C(f)=0$. For a finite sum of such functions, distribute the sign
+    product over the sum, interchange the two finite sums, and apply the
+    single-function statement to each term.
+\end{proof}
+
+\begin{definition}[Even-orbit expectation]
+    \label{def:sites_even_orbit_expectation}
+    \lean{ManyBody.evenOrbitExpectation}
+    \leanok
+    For any set $V$ of binary spins, write $\bar s$ for the global spin flip
+    of $s:V\to\{0,1\}$. For a complex matrix $A$ indexed by binary
+    configurations on $V$, define the even-orbit expectation of $A$ at $s$ by
+    \begin{align}
+        E_A(s) & =\frac{1}{2}\re\bigl(A_{s,s}+A_{s,\bar s}
+        +A_{\bar s,s}+A_{\bar s,\bar s}\bigr).
+        \label{eq:sites_even_orbit_expectation}
+    \end{align}
+    When $V$ is nonempty, $\bar s\neq s$ and
+    $E_A(s)=\re\bra{s,+}A\ket{s,+}$ for the normalized state
+    $\ket{s,+}=(\ket{s}+\ket{\bar s})/\sqrt{2}$.
+\end{definition}
+
+\begin{theorem}[Support and additivity of even-orbit expectations]
+    \label{thm:sites_even_orbit_expectation_support}
+    \lean{ManyBody.dependsOn_evenOrbitExpectation,
+        ManyBody.evenOrbitExpectation_sum}
+    \leanok
+    \uses{def:sites_even_orbit_expectation, def:sites_supported,
+        thm:sites_supported_subalgebra}
+    Let $V$ be a finite set of binary spins, let $D\subseteq V$, and suppose
+    $A\in\mathcal A_D$ on the binary-spin system on $V$. If there exists
+    $i\in V\setminus D$, then $E_A$ depends only on the coordinates in $D$.
+    For any set $V$, any finite family $(A_j)_{j\in T}$ of complex matrices on
+    binary configurations on $V$, and every $s:V\to\{0,1\}$,
+    $E_{\sum_{j\in T}A_j}(s)=\sum_{j\in T}E_{A_j}(s)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:sites_even_orbit_expectation, def:sites_supported}
+    Since $i\notin D$ and $s_i\neq\bar s_i$, Definition~\ref{def:sites_supported}
+    implies that the two cross entries $A_{s,\bar s}$ and $A_{\bar s,s}$
+    vanish for every $s$. Whenever $x|_D=y|_D$, we also have
+    $\bar x|_D=\bar y|_D$, and every diagonal pair coincides at all sites
+    outside $D$; hence Definition~\ref{def:sites_supported} gives
+    $A_{x,x}=A_{y,y}$ and $A_{\bar x,\bar x}=A_{\bar y,\bar y}$, so
+    $E_A(x)=E_A(y)$ by~(\ref{eq:sites_even_orbit_expectation}). Additivity over
+    finite sums follows by induction on $T$ from linearity of matrix addition
+    and the real part in~(\ref{eq:sites_even_orbit_expectation}).
+\end{proof}

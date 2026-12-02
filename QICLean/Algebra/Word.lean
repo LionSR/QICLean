@@ -14,5 +14,7 @@ import QICLean.Algebra.Word.LowFrequencyWordPartition
 import QICLean.Algebra.Word.OneMarkerFullCounts
 import QICLean.Algebra.Word.OrderedProduct
 import QICLean.Algebra.Word.TaggedInterleavings
+import QICLean.Algebra.Word.TwoMarkerMiddleWords
 import QICLean.Algebra.Word.TwoMarkerWordCoefficients
+import QICLean.Algebra.Word.TwoWindowPolynomialRecovery
 import QICLean.Algebra.Word.WordMultiplicity

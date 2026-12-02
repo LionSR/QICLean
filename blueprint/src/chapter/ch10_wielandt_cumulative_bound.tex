@@ -1402,3 +1402,195 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     Theorem~\ref{thm:kraus_transfer_map_block} and applying~(2) yields
     $C_0(E^n)=0$.
 \end{proof}
+
+\begin{theorem}[Universal rank obstructions in the orthogonal complement of the confusability span]
+    \label{thm:confusability_span_rank_obstructions}
+    \lean{Kraus.rank_ge_three_of_mem_orthogonal_confusabilitySpan,
+        Kraus.four_le_rank_of_isHermitian_mem_orthogonal_confusabilitySpan}
+    \leanok
+    \uses{def:positivity_improving_index, def:confusability_span,
+        def:trace_preserving}
+    Let $D\in\N$ and let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
+    $\MN{D}$ whose map $\E_K$ is positivity-improving.
+    \begin{enumerate}
+        \item (Without assuming trace preservation.) Every nonzero matrix
+              $Z\in\MN{D}$ satisfying $\tr(XZ)=0$ for all $X\in S(K)$ has
+              $\rank(Z)\ge 3$.
+        \item If $K$ is trace-preserving and $Z\in\MN{D}$ is a nonzero
+              Hermitian matrix satisfying $\tr(XZ)=0$ for all $X\in S(K)$, then
+              $\rank(Z)\ge 4$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{prop:positivity_improving_le_wielandt_index,
+        thm:confusability_span_unital_star,
+        thm:regularized_zero_error_dichotomy_le_three}
+    For~(1), suppose $Z\neq 0$ has rank $k\in\{1,2\}$. Picking a basis of
+    $\ran(Z)$ decomposes $Z=\sum_{\alpha=0}^{k-1}\ketbra{u_\alpha}{v_\alpha}$
+    with both $(u_\alpha)$ and $(v_\alpha)$ linearly independent. Define the
+    stacked spread maps $A,B:\C^\iota\to(\C^D)^k$ by
+    $(Ac)_\alpha=\sum_i c_i K_i v_\alpha$ and
+    $(Bc)_\alpha=\sum_i c_i K_i u_\alpha$. Trace orthogonality of $Z$ to every
+    generator $K_i^\dagger K_j\in S(K)$ gives
+    \begin{align}
+        \sum_{\alpha=0}^{k-1}\braket{(Ac)_\alpha}{(Bd)_\alpha}
+         & = \sum_{i,j}\overline{c_i}d_j\tr(K_i^\dagger K_j Z) = 0
+        \notag
+    \end{align}
+    for all $c,d\in\C^\iota$, so $\ran(A)\cap\ran(B)=\{0\}$ and therefore
+    $\dim_{\C}\ran(A)+\dim_{\C}\ran(B)\le kD$. When $k=1$, positivity
+    improvement makes both $A$ and $B$ surjective onto $\C^D$ by
+    Proposition~\ref{prop:positivity_improving_le_wielandt_index}, yielding
+    $2D\le D$ while $D>0$, a contradiction. When $k=2$, projection onto the
+    first coordinate maps $\ran(A)$ surjectively onto $\C^D$. If
+    $\dim_{\C}\ran(A)\le D$, this projection would be injective, forcing
+    $\ker L(v_0)\subseteq\ker L(v_1)$ where $L(x)c=\sum_i c_i K_i x$; then
+    $L(v_1)=T\circ L(v_0)$ for an endomorphism $T$ of $\C^D$, and for any
+    eigenvalue $\mu\in\C$ of $T$, the nonzero vector $w=v_1-\mu v_0$ would
+    satisfy $\ran L(w)\subseteq\ran(T-\mu\Id)\subsetneq\C^D$, contradicting
+    positivity improvement. Hence $\dim_{\C}\ran(A)\ge D+1$, and symmetrically
+    $\dim_{\C}\ran(B)\ge D+1$, contradicting
+    $\dim_{\C}\ran(A)+\dim_{\C}\ran(B)\le 2D$.
+
+    For~(2), Theorem~\ref{thm:confusability_span_unital_star} gives
+    $\tr(Z)=0$, so the nonzero Hermitian matrix $Z$ has both strictly positive
+    and strictly negative eigenvalues. By
+    Theorem~\ref{thm:regularized_zero_error_dichotomy_le_three}, neither
+    cardinality equals one, so each is at least two and $Z$ has at least four
+    nonzero eigenvalues, giving $\rank(Z)\ge 4$.
+\end{proof}
+
+\begin{theorem}[Regularized vanishing for simultaneously diagonalizable and commuting orthogonal complements]
+    \label{thm:confusability_span_unitary_diag_commute}
+    \lean{Kraus.not_hasRegularizedZeroErrorCapacity_of_unitary_diag_orth_confusabilitySpan,
+        Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_unitary_diag_orth_confusabilitySpan,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_commute_orth_confusabilitySpan,
+        Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_commute_orth_confusabilitySpan}
+    \leanok
+    \uses{def:regularized_zero_error_capacity, def:confusability_span,
+        def:kraus_block, def:trace_preserving}
+    Let $D\in\N$ and let $K$ be a trace-preserving finite Kraus family on
+    $\MN{D}$.
+    \begin{enumerate}
+        \item If there exists a unitary matrix $U\in\MN{D}$ such that
+              $(U^\dagger Z U)_{a,b}=0$ for all $a\neq b$ and every
+              $Z\in S(K)^\perp$, then $C_0(\E_K)=0$. Likewise, for any
+              $n\in\N$, if $S(K^{[n]})^\perp$ is simultaneously unitarily
+              diagonalizable, then $C_0(\E_K^n)=0$.
+        \item In particular, if every pair of Hermitian matrices in
+              $S(K)^\perp$ commutes, then $S(K)^\perp$ is simultaneously
+              unitarily diagonalizable and $C_0(\E_K)=0$. Likewise, if the
+              Hermitian matrices in $S(K^{[n]})^\perp$ pairwise commute, then
+              $C_0(\E_K^n)=0$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:confusability_span_unital_star, thm:confusability_span_kshot_char,
+        thm:confusability_span_codim_one, thm:kraus_transfer_map_block,
+        thm:hastings05_constructed_ground_basis}
+    For~(1), set $K'_i=K_i U$. Then $K'$ is trace-preserving, so
+    $\Id\in S(K')$ by Theorem~\ref{thm:confusability_span_unital_star}, and
+    $U^\dagger S(K)U\subseteq S(K')$. For every off-diagonal matrix unit
+    $e_{a,b}$ ($a\neq b$) and every $Z\in S(K)^\perp$,
+    \begin{align}
+        \tr(Z U e_{a,b} U^\dagger)
+         & = \tr\bigl((U^\dagger Z U) e_{a,b}\bigr)
+        = (U^\dagger Z U)_{b,a} = 0,
+        \notag
+    \end{align}
+    so $U e_{a,b} U^\dagger\in (S(K)^\perp)^\perp=S(K)$ and hence
+    $e_{a,b}\in S(K')$. By Theorem~\ref{thm:confusability_span_codim_one} and
+    Theorem~\ref{thm:confusability_span_kshot_char}, unitary right
+    multiplication preserves $k$-shot zero-error transmission while
+    $\Id,e_{a,b}\in S(K')$ excludes $k$-shot zero-error bits for every
+    $k\ge 1$, giving $C_0(\E_K)=0$. Applying this to the blocked family
+    $K^{[n]}$ via Theorem~\ref{thm:kraus_transfer_map_block} yields the
+    iterated statement.
+
+    For~(2), the pairwise commuting family of Hermitian matrices in
+    $S(K)^\perp$ admits a common orthonormal eigenbasis of $\C^D$ via the
+    orthogonal joint-eigenspace decomposition
+    (Lemma~\ref{thm:hastings05_constructed_ground_basis}). Assembling this
+    joint eigenbasis as the columns of a unitary $U$ diagonalizes every
+    Hermitian element of $S(K)^\perp$. Because $S(K)^\perp$ is closed under
+    conjugate transpose (Theorem~\ref{thm:confusability_span_unital_star}),
+    every $Z\in S(K)^\perp$ decomposes as
+    $Z=\tfrac{1}{2}(Z+Z^\dagger)-\tfrac{i}{2}\cdot i(Z-Z^\dagger)$ into two
+    Hermitian elements of $S(K)^\perp$, so $U$ diagonalizes all of
+    $S(K)^\perp$ and~(1) applies; applying this to $K^{[n]}$ via
+    Theorem~\ref{thm:kraus_transfer_map_block} gives the iterated claim.
+\end{proof}
+
+\begin{theorem}[Two-shot zero-error vanishing through codimension seven]
+    \label{thm:confusability_span_two_shot_codim_seven}
+    \lean{Kraus.not_hasKShotZeroErrorBit_two_of_codim_le_seven,
+        Kraus.not_hasKShotZeroErrorBit_two_pow_of_codim_le_seven}
+    \leanok
+    \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
+        def:confusability_span, def:kraus_block, def:trace_preserving}
+    Let $D\in\N$ and let $K$ be a trace-preserving finite Kraus family on
+    $\MN{D}$. If $\E_K$ is positivity-improving and
+    $D^2\le\dim_{\C} S(K)+7$ (equivalently
+    $\operatorname{codim}_{\C} S(K)\le 7$), then $\E_K$ transmits no two-shot
+    zero-error bit. Likewise, for any $n\in\N$, if $\E_K^n$ is
+    positivity-improving and $D^2\le\dim_{\C} S(K^{[n]})+7$, then $\E_K^n$
+    transmits no two-shot zero-error bit. All-shot regularized vanishing in
+    the intermediate window $q(\E_K)\le n<i(K)$ for $D\ge 4$ with non-commuting
+    $S(K^{[n]})^\perp$ of dimension at least two remains open and is
+    documented in~\cite{gap:spwc10_zero_error_capacity}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:confusability_span_unital_star, thm:confusability_span_kshot_char,
+        thm:confusability_span_rank_obstructions, thm:kraus_transfer_map_block}
+    Suppose $\E_K$ transmits a two-shot zero-error bit. By
+    Theorem~\ref{thm:confusability_span_kshot_char}, there exist nonzero
+    vectors $\varphi,\psi\in(\C^D)^{\otimes 2}$ annihilating every
+    $A\otimes B$ with $A,B\in S:=S(K)$. Reshaping $\varphi,\psi$ into nonzero
+    matrices $Y,X\in\MN{D}$ with $Y_{a,b}=\varphi(a,b)$ and
+    $X_{c,d}=\psi(c,d)$ converts the orthogonality into
+    \begin{align}
+        \tr(Y^\dagger A X B^T) & = 0
+        \notag
+    \end{align}
+    for all $A,B\in S$.
+    Let $W=S^\perp$ be the trace-orthogonal complement of $S$, so
+    $\dim_{\C} W\le 7$. If $X B^T Y^\dagger=0$ for every $B\in S$, picking
+    nonzero entries $X_{a,c_0}\neq 0$ and $Y_{b,d_0}\neq 0$ would produce a
+    nonzero rank-one matrix $Z_0=\ketbra{X_{a,\cdot}}{Y_{b,\cdot}}\in W$,
+    contradicting Theorem~\ref{thm:confusability_span_rank_obstructions}.
+    Hence some $B_0\in S$ satisfies $0\neq X B_0^T Y^\dagger\in W$, which
+    again by Theorem~\ref{thm:confusability_span_rank_obstructions} forces
+    $3\le\rank(X B_0^T Y^\dagger)\le\min(\rank(X),\rank(Y))$.
+
+    Consider the two-sided multiplication maps $\Phi(A)=Y^\dagger A X$ and
+    $\Psi(C)=X C Y^\dagger$, which are adjoint for the bilinear trace pairing:
+    $\tr(\Psi(C)A)=\tr(C\Phi(A))$. Nondegeneracy and reflexivity of the trace
+    pairing give $(\ker\Phi)^\perp=\ran\Psi$, and identifying $\Phi$ with
+    $Y^\dagger\otimes X^T$ gives $\dim_{\C}\ran\Phi=\rank(X)\rank(Y)$. Setting
+    $W_1=\Phi(S)$ and $W_2=W\cap\ran\Psi=(S+\ker\Phi)^\perp$, rank-nullity
+    yields the exact identity
+    \begin{align}
+        \dim_{\C} W_1 + \dim_{\C} W_2 & = \rank(X)\rank(Y).
+        \notag
+    \end{align}
+    The orthogonality relation gives $W_1\subseteq W^T$ (so
+    $\dim_{\C} W_1\le\dim_{\C} W$), while $W_2\subseteq W$ by definition. If
+    $\rank(X)\ge 4$ and $\rank(Y)\ge 4$, then
+    $16\le\rank(X)\rank(Y)=\dim_{\C} W_1+\dim_{\C} W_2\le 2\dim_{\C} W\le 14$,
+    a contradiction. Otherwise $\min(\rank(X),\rank(Y))=3$, so every matrix in
+    $W_1$ or $W_2$ has rank at most three. Since both $W$ and $W^T$ are closed
+    under conjugate transpose (Theorem~\ref{thm:confusability_span_unital_star})
+    and every nonzero Hermitian matrix in $W$ or $W^T$ has rank at least four
+    (Theorem~\ref{thm:confusability_span_rank_obstructions}), neither $W_1$
+    nor $W_2$ contains a nonzero Hermitian matrix. For any subspace $U$ of an
+    adjoint-closed space $V$ containing no nonzero Hermitian matrix, a basis
+    of $U$ together with its conjugate transposes is linearly independent in
+    $V$, giving $2\dim_{\C} U\le\dim_{\C} V$. Applying this to $W_1\subseteq W^T$
+    and $W_2\subseteq W$ yields
+    $18\le 2\rank(X)\rank(Y)=2\dim_{\C} W_1+2\dim_{\C} W_2\le 2\dim_{\C} W\le 14$,
+    again a contradiction. Passing to $K^{[n]}$ via
+    Theorem~\ref{thm:kraus_transfer_map_block} gives the iterated claim.
+\end{proof}

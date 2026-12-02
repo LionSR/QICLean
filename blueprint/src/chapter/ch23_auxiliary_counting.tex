@@ -290,6 +290,104 @@ $k,d,\ell,b$, write
     reindexing it by $0\le t<N$ gives~(\ref{eq:two_window_common_scalar_recovery}).
 \end{proof}
 
+\begin{definition}[Crossing positions and low frequencies]
+    \label{def:crossing_frequency_index}
+    \lean{WordMultiplicity.crossingFrequencyIndex}
+    \leanok
+    For nonnegative integers $\ell$ and $k$, put $m=\lfloor k/(2\ell)\rfloor$
+    when $\ell\ge1$ and set $\mathcal I_{0,k}=\varnothing$ when $\ell=0$; for
+    $\ell\ge1$, define
+    \begin{align}
+        \mathcal I_{\ell,k}
+         & =\{0,\ldots,2\ell-1\}^2\times\{0,\ldots,m\}^2.
+        \label{eq:crossing_frequency_index}
+    \end{align}
+    An index $\nu=(p,s,i,j)$ records one position in each window and their two
+    frequencies.
+\end{definition}
+
+\begin{theorem}[Selected frequency bins as weighted slices]
+    \label{thm:frequency_bin_weighted_slice}
+    \lean{WordMultiplicity.frequency_bin_eq_weighted_slice}
+    \leanok
+    Let $M$ be a complex module, let $E$ be a finite set of functions
+    $\alpha:I\to\N$, and let $p_L,p_R:(I\to\N)\to I$. For all $u,v\in I$,
+    $i,j\in\N$, and $C:(I\to\N)\to M$,
+    \begin{align}
+        \sum_{\substack{\alpha\in E \\
+                (p_L(\alpha),\alpha(p_L(\alpha)))=(u,i) \\
+                (p_R(\alpha),\alpha(p_R(\alpha)))=(v,j)}} C(\alpha)
+         & =\sum_{\substack{\alpha\in E \\ \alpha(u)=i,\ \alpha(v)=j}}
+        \mathbf{1}_{\{p_L(\alpha)=u,\ p_R(\alpha)=v\}}\,C(\alpha).
+        \label{eq:frequency_bin_weighted_slice}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    Rewrite both filtered sums as sums over all $\alpha\in E$ with indicator
+    terms and compare summands by cases on whether $p_L(\alpha)=u$ and
+    $p_R(\alpha)=v$.
+\end{proof}
+
+\begin{theorem}[Common recovery of every polynomial through a fixed degree]
+    \label{thm:global_two_window_polynomial_recovery}
+    \lean{WordMultiplicity.exists_global_two_window_polynomial_recovery}
+    \leanok
+    \uses{def:crossing_frequency_index, def:two_marker_coefficient}
+    Let $\ell\ge1$ and $k\ge0$. Let $R$ be a ring and a complex algebra,
+    without a commutativity assumption. Set
+    $\Lambda=(\{0,\ldots,2\ell-1\}\sqcup\{0,\ldots,2\ell-1\})
+        \sqcup\{0,1,2\}$ and $N=(k+1)^{4\ell+1}$.
+    Write $L_p$ and $R_s$ for the two window labels.
+    There are complex scalar arrays
+    $z_{\nu,t}:\Lambda\to\C$ and $\gamma_{\nu,t}\in\C$, with
+    $\nu=(p,s,i,j)\in\mathcal I_{\ell,k}$ and $0\le t<N$, such that the
+    following identity holds for every family $H:\Lambda\to R$ and all
+    complex coefficients $c_0,\ldots,c_k$. Define
+    \begin{align}
+        D_{\nu,t} & =\sum_{a\in\Lambda\setminus\{L_p,R_s\}}
+        z_{\nu,t}(a)H_a.
+        \label{eq:global_two_window_ordinary_sum}
+    \end{align}
+    Then
+    \begin{align}
+        \sum_{r=0}^{k} c_r\left(\sum_{a\in\Lambda}H_a\right)^r
+         & =\sum_{\nu=(p,s,i,j)\in\mathcal I_{\ell,k}}
+        \sum_{t=0}^{N-1}\sum_{r=0}^{k}
+        c_r\gamma_{\nu,t}\,C_{r,i,j}(D_{\nu,t},H_{L_p},H_{R_s}).
+        \label{eq:global_two_window_recovery}
+    \end{align}
+    The selected terms remain unweighted, and both scalar arrays are fixed
+    before $H$ and the polynomial coefficients are supplied. The case $k=0$ is
+    included. This combines the low-frequency partition and spanning scalar
+    interpolation of~\cite[Lemma~4.2]{Arad2013AreaLaw}
+    and~\cite[Proposition~5.7]{Arad2016RigorousRG}; the spanning formulation is
+    recorded in~\cite{gap:aklv13_interpolation_and_word_count}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:two_window_common_cutoff_partition,
+        thm:frequency_bin_weighted_slice,
+        thm:two_window_common_scalar_recovery,
+        def:full_word_coefficient, def:two_marker_ordinary_labels,
+        def:crossing_frequency_index, def:two_marker_coefficient}
+    Theorem~\ref{thm:two_window_common_cutoff_partition} chooses one selector
+    on the frequency vectors of each window before $H$ and all degrees $r\le k$,
+    so that every frequency vector of total $r\le k$ has selected counts at
+    most $\lfloor k/(2\ell)\rfloor$. For $\nu=(p,s,i,j)$, take the scalar mask
+    equal to $1$ when the two selectors choose $L_p$ and $R_s$ and $0$
+    otherwise. Theorem~\ref{thm:frequency_bin_weighted_slice} rewrites each
+    selected bin as the full-frequency slice with counts $i,j$ weighted by this
+    mask, and Lemma~\ref{thm:two_window_common_scalar_recovery} supplies
+    $z_{\nu,t}$ and $\gamma_{\nu,t}$ before $H$ and all degrees $r\le k$.
+
+    Partition each power into these bins, reindex the window labels and bounded
+    counts by~(\ref{eq:crossing_frequency_index}), and replace each masked
+    slice by~(\ref{eq:two_window_common_scalar_recovery}). Multiplying by
+    $c_r$ and interchanging the finite degree and sample sums
+    yields~(\ref{eq:global_two_window_recovery})
+    with~(\ref{eq:global_two_window_ordinary_sum}). All ordered products are
+    preserved.
+\end{proof}
+
 \begin{definition}[Polynomially bounded functions]
     \label{def:nat_polynomial_bounded}
     \lean{IsNatPolynomialBounded,
