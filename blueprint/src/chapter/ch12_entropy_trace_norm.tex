@@ -4725,12 +4725,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     \[
         \Delta(T)\le 2\log(1+t/m).
     \]
-    For distinct coordinates $i,j$ with $S_{ii},S_{jj}>0$,
+    For distinct coordinates $i,j$ with $\operatorname{Re}(S_{ii}),\operatorname{Re}(S_{jj})>0$,
     \[
-        \log\!\left[\left(1+\frac{t}{S_{ii}}\right)
-        \left(1+\frac{t}{S_{jj}}\right)\right]\le \Delta(T).
+        \log\!\left[\left(1+\frac{t}{\operatorname{Re}(S_{ii})}\right)
+        \left(1+\frac{t}{\operatorname{Re}(S_{jj})}\right)\right]\le \Delta(T).
     \]
-    These bounds agree when $S_{ii}=S_{jj}=m$. If $d\ge2$, $S$ is
+    These bounds agree when $\operatorname{Re}(S_{ii})=\operatorname{Re}(S_{jj})=m$. If $d\ge2$, $S$ is
     positive semidefinite, $t>0$, and one diagonal of $S$ is zero, the
     diameter is infinite.
     In an eigenbasis of the fixed term $S=(1-t)\sigma$ these are the
@@ -4749,15 +4749,15 @@ Theorem~\ref{thm:trace_norm_abs}.
     For the reverse bound, take $X=T(E_{jj})$ and $Y=T(E_{ii})$.
     At coordinates $i,j$ the respective ratios are
     \[
-        \frac{X_{ii}}{Y_{ii}}=\frac{S_{ii}}{S_{ii}+t},
+        \frac{\operatorname{Re}(X_{ii})}{\operatorname{Re}(Y_{ii})}=\frac{\operatorname{Re}(S_{ii})}{\operatorname{Re}(S_{ii})+t},
         \qquad
-        \frac{Y_{jj}}{X_{jj}}=\frac{S_{jj}}{S_{jj}+t}.
+        \frac{\operatorname{Re}(Y_{jj})}{\operatorname{Re}(X_{jj})}=\frac{\operatorname{Re}(S_{jj})}{\operatorname{Re}(S_{jj})+t}.
     \]
     Their product gives the claimed lower bound by the diagonal obstruction;
-    infinite diameter already satisfies it. Substituting $S_{ii}=S_{jj}=m$
-    makes the upper and lower expressions identical. When $S_{ii}=0$,
+    infinite diameter already satisfies it. Substituting $\operatorname{Re}(S_{ii})=\operatorname{Re}(S_{jj})=m$
+    makes the upper and lower expressions identical. When $\operatorname{Re}(S_{ii})=0$,
     the first comparison scale is zero. The other comparison scale can
-    be one because $S_{jj}\ge0$ and $t>0$; the product is zero, which
+    be one because $\operatorname{Re}(S_{jj})\ge0$ and $t>0$; the product is zero, which
     excludes finite diameter.
 \end{proof}
 

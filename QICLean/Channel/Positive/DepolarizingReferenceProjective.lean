@@ -56,6 +56,10 @@ theorem affine_reference_output_comparison {S A B : Mat} (hA : A ∈ densityMatr
     _ = S := by rw [← add_smul, add_sub_cancel, one_smul]
     _ ≤ S + t • A := le_add_of_nonneg_right hA₀
 
+private theorem one_add_div_eq_inv_fraction {x : ℝ} (t : ℝ) (hx : x ≠ 0) :
+    1 + t / x = (x / (x + t))⁻¹ := by
+  rw [inv_div, add_div, div_self hx]
+
 /-- The projective upper bound of Appendix B, Equation (B3), with the
 lower spectral scale already absorbed into the fixed term. -/
 theorem positiveMapProjectiveDiameter_le_of_affine_reference_outputs [NeZero d]
@@ -72,9 +76,7 @@ theorem positiveMapProjectiveDiameter_le_of_affine_reference_outputs [NeZero d]
       apply Matrix.le_iff.mp
       rw [hshape A hA, hshape B hB]
       exact affine_reference_output_comparison hA hB hm ht hS)
-  have he : 1 + t / m = c⁻¹ := by
-    dsimp [c]
-    rw [inv_div, add_div, div_self hm.ne']
+  have he : 1 + t / m = c⁻¹ := one_add_div_eq_inv_fraction t hm.ne'
   have hlog : -Real.log (c * c) = 2 * Real.log (1 + t / m) := by
     rw [he, Real.log_inv, Real.log_mul hc.ne' hc.ne']
     ring
@@ -117,8 +119,8 @@ theorem positiveMapProjectiveDiameter_ge_of_affine_reference_diagonals [NeZero d
   have hprod : (1 + t / a) * (1 + t / b) = (c * e)⁻¹ := by
     rw [mul_inv]
     congr 1
-    · dsimp [c]; rw [inv_div, add_div, div_self hi.ne']
-    · dsimp [e]; rw [inv_div, add_div, div_self hj.ne']
+    · exact one_add_div_eq_inv_fraction t hi.ne'
+    · exact one_add_div_eq_inv_fraction t hj.ne'
   rw [← ENNReal.ofReal_toReal hfin]
   apply ENNReal.ofReal_le_ofReal
   change Real.log ((1 + t / a) * (1 + t / b)) ≤ _
