@@ -16,9 +16,6 @@ composition is bounded by the diameter of either factor, and a finite
 first diameter admits a stronger bound using the second factor's coefficient.
 -/
 
-open Set
-open scoped ENNReal
-
 namespace ProperCone
 
 variable {E F G : Type*}
