@@ -2175,8 +2175,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{ProperCone.lowerRatio_positive_pi_restrict,ProperCone.projectiveEDist_positive_pi_restrict}
     \leanok
     \uses{def:lower_cone_ratio,def:extended_projective_distance}
-    Let $I$ be finite, and let $x,y$ be nonzero vectors in the nonnegative
-    orthant. If a set of coordinates $S\subseteq I$ contains both supports,
+    Let $I$ be finite, and let $x,y$ be nonzero vectors in $\mathbb R^I$.
+    If a set of coordinates $S\subseteq I$ contains both supports,
     restriction to $S$ preserves both lower order ratios and the extended
     projective distance.
 \end{lemma}
@@ -2274,7 +2274,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{definition}
 
 \begin{theorem}[Birkhoff's rectangular matrix cross-ratio formula]
-    \label{lem:nonnegative_matrix_weighted_cross_products}
+    \label{thm:positive_matrix_projective_diameter_cross_ratio}
     \lean{ProperCone.projectiveEDist_cols_le_diameter,ProperCone.projectiveDiameter_mulVecLin_le_log_iff,
         ProperCone.projectiveDiameter_mulVecLin_eq_log_crossRatioMax,
         ProperCone.exists_cols_projectiveEDist_eq_diameter}

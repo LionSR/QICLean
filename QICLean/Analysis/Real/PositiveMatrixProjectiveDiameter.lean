@@ -104,8 +104,7 @@ private theorem mulVec_mulVec_eq_sum (A : Matrix ι κ ℝ) (x y : κ → ℝ) (
     (A *ᵥ x) i * (A *ᵥ y) j =
       ∑ k, ∑ l, (A i k * A j l) * (x k * y l) := by
   simp only [Matrix.mulVec, dotProduct]
-  rw [Finset.sum_mul]
-  simp only [Finset.mul_sum]
+  rw [Fintype.sum_mul_sum]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
 /-- A uniform bound on the cross products of a matrix is
@@ -253,7 +252,7 @@ theorem projectiveEDist_nonzero_cols_le_diameter [Fintype ι]
     (by simpa only [hcol] using hk) (by simpa only [hcol] using hl)
   rwa [hcol k, hcol l] at hh
 
-/-- A nonzero nonnegative matrix cannot kill an interior input. -/
+/-- A nonzero nonnegative matrix maps every interior input to a nonzero vector. -/
 theorem mulVecLin_ne_zero_of_pos (A : Matrix ι κ ℝ) (hA : ∀ i k, 0 ≤ A i k)
     (hAn : A ≠ 0) {x : κ → ℝ} (hx : ∀ k, 0 < x k) : A.mulVecLin x ≠ 0 := by
   classical
@@ -351,9 +350,8 @@ theorem projectiveDiameter_nonnegative_mulVecLin_eq_iSup_nonzero_cols [Fintype �
   change _ ≤ d
   by_cases hd : d = ⊤
   · rw [hd]; exact le_top
-  have hex : 1 ≤ Real.exp d.toReal := by
-    rw [← Real.exp_zero]
-    exact Real.exp_le_exp.mpr ENNReal.toReal_nonneg
+  have hex : 1 ≤ Real.exp d.toReal :=
+    Real.one_le_exp ENNReal.toReal_nonneg
   have hlog : ENNReal.ofReal (Real.log (Real.exp d.toReal)) = d := by
     rw [Real.log_exp, ENNReal.ofReal_toReal hd]
   rw [← hlog]
@@ -415,7 +413,8 @@ private theorem matrixCrossRatioMax_le_iff (A : Matrix ι κ ℝ) (hA : ∀ i k,
 
 /-- Birkhoff's positive-matrix formula: the projective diameter of a
 strictly positive rectangular matrix is the logarithm of its largest
-entry cross ratio. Both index types are finite and nonempty. -/
+entry cross ratio. Both index types are finite and nonempty.
+See Lemmens and Nussbaum, arXiv:1304.7921, section 2.1, after Theorem 2.9. -/
 theorem projectiveDiameter_mulVecLin_eq_log_crossRatioMax (A : Matrix ι κ ℝ)
     (hA : ∀ i k, 0 < A i k) :
     Orth[κ].projectiveDiameter Orth[ι] A.mulVecLin =
@@ -431,9 +430,8 @@ theorem projectiveDiameter_mulVecLin_eq_log_crossRatioMax (A : Matrix ι κ ℝ)
     (projectiveDiameter_mulVecLin_le_log_iff A hA hR).2
       ((matrixCrossRatioMax_le_iff A hA R).1 le_rfl)
   have hfin := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hub
-  have hex : 1 ≤ Real.exp δ.toReal := by
-    rw [← Real.exp_zero]
-    exact Real.exp_le_exp.mpr ENNReal.toReal_nonneg
+  have hex : 1 ≤ Real.exp δ.toReal :=
+    Real.one_le_exp ENNReal.toReal_nonneg
   have hle : R ≤ Real.exp δ.toReal := by
     apply (matrixCrossRatioMax_le_iff A hA _).2
     apply (projectiveDiameter_mulVecLin_le_log_iff A hA hex).1
@@ -461,9 +459,8 @@ theorem exists_cols_projectiveEDist_eq_diameter (A : Matrix ι κ ℝ)
   change ENNReal.ofReal (Real.log (matrixCrossRatioMax A)) ≤ d
   by_cases hd : d = ⊤
   · rw [hd]; exact le_top
-  have hex : 1 ≤ Real.exp d.toReal := by
-    rw [← Real.exp_zero]
-    exact Real.exp_le_exp.mpr ENNReal.toReal_nonneg
+  have hex : 1 ≤ Real.exp d.toReal :=
+    Real.one_le_exp ENNReal.toReal_nonneg
   have hb : d ≤ ENNReal.ofReal (Real.log (Real.exp d.toReal)) := by
     rw [Real.log_exp, ENNReal.ofReal_toReal hd]
   have hr := (projectiveEDist_positive_pi_le_log_iff (fun i => hA i k)
