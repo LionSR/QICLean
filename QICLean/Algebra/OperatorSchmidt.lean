@@ -12,4 +12,5 @@ import QICLean.Algebra.OperatorSchmidt.Basic
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
 import QICLean.Algebra.OperatorSchmidt.OperatorRightContraction
+import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
 import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank

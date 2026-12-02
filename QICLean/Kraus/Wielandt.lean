@@ -9,6 +9,7 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Kraus.Wielandt
 
 import QICLean.Kraus.Wielandt.ChoiTraceFactorization
+import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 import QICLean.Kraus.Wielandt.ConfusabilityLowDim
 import QICLean.Kraus.Wielandt.ConfusabilitySpan
 import QICLean.Kraus.Wielandt.Inequality
