@@ -2556,7 +2556,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     Then $1\le e^\Delta c^2$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:projective_diameter_bounds_boundary_images,lem:salient_cone_ratios,
+    \uses{thm:positive_matrix_map_diameter_density_outputs,lem:salient_cone_ratios,
         lem:hermitian_psd_projective_order,thm:extended_projective_distance_finite}
     The nonzero outputs have distance at most $\Delta$ by the boundary
     extension of the interior bound. The two lower order ratios
@@ -2564,6 +2564,54 @@ Theorem~\ref{thm:trace_norm_abs}.
     diagonal in $X-aY$ and the $j$th in $Y-bX$ gives $a,b\le c$.
     Since the distance is $-\log(ab)$, we have
     $1\le e^\Delta ab\le e^\Delta c^2$.
+\end{proof}
+
+\begin{theorem}[Projective diameter from pairs of density outputs]
+    \label{thm:positive_matrix_map_diameter_density_outputs}
+    \lean{Matrix.positiveMapProjectiveDiameter_eq_iSup_density_outputs,
+        Matrix.projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter,
+        Matrix.positiveMapProjectiveDiameter_le_iff_density_outputs}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
+    Let $T$ be a positive trace-preserving matrix map of nonzero input
+    dimension. Then
+    \[
+        \Delta(T)=\sup_{\rho,\sigma\ {\rm density}}
+             \overline D_{C'}(T\rho,T\sigma).
+    \]
+    Equivalently, a bound on $\Delta(T)$ holds if and only if it holds
+    for the distance between every pair of density outputs. The
+    supremum is in $[0,\infty]$, and no output is required to be
+    positive definite. This is the trace-one base of the PSD cone in
+    \cite[Equation~(11)]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:projective_diameter_bounds_boundary_images,thm:extended_projective_distance_geometry}
+    Each output has trace one, so the boundary-image inequality applies
+    even to singular density inputs. Conversely, each interior input
+    has positive trace. Dividing by that trace gives a density matrix,
+    and linearity and invariance under positive rescaling preserve
+    the distance between the two outputs.
+\end{proof}
+
+\begin{theorem}[Zero projective diameter characterizes replacement maps]
+    \label{thm:positive_matrix_map_zero_diameter_replacement}
+    \lean{Matrix.positiveMapProjectiveDiameter_eq_zero_iff_replacement}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
+    For a positive trace-preserving map of nonzero input dimension,
+    $\Delta(T)=0$ if and only if there is a density matrix $\sigma$
+    such that $T(X)=\operatorname{tr}(X)\sigma$ for every matrix $X$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_matrix_map_diameter_density_outputs,thm:extended_projective_distance_geometry}
+    If $\Delta(T)=0$, each pair of density outputs lies on a single
+    positive ray. Trace one makes the two outputs equal. Choose
+    $\sigma$ as the output of the maximally mixed state. Normalizing
+    a nonzero PSD input now gives the formula on the PSD cone.
+    Since this cone spans the complex matrix space, linearity extends
+    the formula to all inputs. Conversely all density outputs of a
+    replacement map are equal and hence have pairwise distance zero.
 \end{proof}
 
 \begin{theorem}[Finite diameter and common support of density outputs]
@@ -2578,7 +2626,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     kernel. This permits a common proper support.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:projective_diameter_bounds_boundary_images,lem:hermitian_lower_ratio_support,
+    \uses{thm:positive_matrix_map_diameter_density_outputs,lem:hermitian_lower_ratio_support,
         thm:extended_projective_distance_finite,thm:density_compact,
         lem:compact_psd_common_kernel_uniform_scale,lem:positive_matrix_map_diameter_uniform_scale}
     Finite diameter bounds distances between outputs of arbitrary
