@@ -384,7 +384,8 @@ the product positive operators, which is the form used below.
     \lean{Matrix.IsSeparable.tensorMapId_tEta_one,Matrix.IsSeparable.idTensorMap_tEta_one,
         Matrix.IsSeparable.one_kronecker_traceLeft_sub,
         Matrix.IsSeparable.traceRight_kronecker_one_sub,
-        Matrix.IsSeparable.tensorMapId_tEta_one_posSemidef}
+        Matrix.IsSeparable.tensorMapId_tEta_one_posSemidef,
+        Matrix.IsSeparable.idTensorMap_tEta_one_posSemidef}
     \leanok
     \uses{def:is_separable,def:t_eta,thm:reduction_map_one_positive}
     Applying the first-level reduction $T_1(X)=\tr(X) I-X$ to either
@@ -396,8 +397,13 @@ the product positive operators, which is the form used below.
 \begin{proof}\leanok
     \uses{thm:local_positive_preserves_separable,thm:tensor_map_id_t_eta,
         lem:id_tensor_map_t_eta,thm:is_separable_pos_semidef}
-    The map $T_1$ is positive. Apply local preservation on the appropriate
-    factor, then expand with the corresponding marginal identity.
+    Apply local preservation for the positive map $T_1$ on each factor.
+    The marginal identities give
+    \[
+        (T_1\otimes\id)(\rho)=I\otimes\rho_2-\rho,\qquad
+        (\id\otimes T_1)(\rho)=\rho_1\otimes I-\rho.
+    \]
+    Both residuals are therefore separable and hence positive semidefinite.
 \end{proof}
 
 \begin{corollary}[Normalized right reduction stays separable]

@@ -333,6 +333,13 @@ theorem IsSeparable.tensorMapId_tEta_one_posSemidef [NeZero d]
     (tensorMapId (tEta d (1 : ℝ)) ρ).PosSemidef :=
   hρ.tensorMapId_tEta_one.posSemidef
 
+/-- The reduction map at level one on the second factor sends separable matrices
+to positive semidefinite matrices. -/
+theorem IsSeparable.idTensorMap_tEta_one_posSemidef [NeZero d']
+    {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
+    (idTensorMap (tEta d' (1 : ℝ)) ρ).PosSemidef :=
+  hρ.idTensorMap_tEta_one.posSemidef
+
 /-! ## Kronecker-product identities -/
 
 /-- The Kronecker product of two pure-state projectors is the pure-state projector
