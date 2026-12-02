@@ -5361,9 +5361,19 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{thm:birkhoff_coefficient_submultiplicative,thm:projective_diameter_composition,
         lem:projective_contraction_factor_finite}
-    Apply the composition bounds to $T\circ T^m$. In the finite-diameter
-    case, $\Delta(T^m)\le k(\Delta(T))^{m-1}\Delta(T)<\infty$ at each step,
-    so the estimate $\Delta(T^{m+1})\le k(\Delta(T))\Delta(T^m)$ can be iterated.
+    The base case $m=1$ is equality. For the coefficient, the inductive
+    step is
+    \[
+        k(\Delta(T^{m+1}))
+        \le k(\Delta(T))\,k(\Delta(T^m))
+        \le k(\Delta(T))^{m+1}.
+    \]
+    In the finite-diameter case the inductive bound keeps $\Delta(T^m)$
+    finite at each step, so the diameter estimate for composition gives
+    \[
+        \Delta(T^{m+1})\le k(\Delta(T))\,\Delta(T^m)
+        \le k(\Delta(T))^m\Delta(T).
+    \]
 \end{proof}
 
 \begin{theorem}[Supremum of interior contraction ratios]

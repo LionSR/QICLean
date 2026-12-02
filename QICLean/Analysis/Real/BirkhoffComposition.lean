@@ -129,14 +129,6 @@ section Iterates
 
 variable {A : E →L[ℝ] E}
 
-private theorem pow_mem_cone (hA : ∀ x ∈ C, A x ∈ C) (n : ℕ) {x : E} (hx : x ∈ C) :
-    (A ^ n) x ∈ C := by
-  induction n with
-  | zero => simpa only [pow_zero, one_apply_eq_self] using hx
-  | succ n ih =>
-    rw [pow_succ', mul_apply_eq_comp]
-    exact hA _ ih
-
 /-- The projective contraction coefficient of every positive power is
 bounded by the corresponding power of the one-step coefficient. -/
 theorem projectiveContractionFactor_pow_succ_le
@@ -144,6 +136,9 @@ theorem projectiveContractionFactor_pow_succ_le
     {u : E} (hu : u ∈ interior (C : Set E)) (n : ℕ) :
     projectiveContractionFactor (C.projectiveDiameter C (A ^ (n + 1)).toLinearMap) ≤
       projectiveContractionFactor (C.projectiveDiameter C A.toLinearMap) ^ (n + 1) := by
+  have hpow (m : ℕ) : Set.MapsTo (A ^ m) C C := by
+    rw [FunLike.coe_pow_eq_iterate]
+    exact Set.MapsTo.iterate (fun _ hx => hA _ hx) m
   let κ := projectiveContractionFactor (C.projectiveDiameter C A.toLinearMap)
   change _ ≤ κ ^ (n + 1)
   induction n with
@@ -153,7 +148,7 @@ theorem projectiveContractionFactor_pow_succ_le
     calc
       _ ≤ κ * projectiveContractionFactor (C.projectiveDiameter C (A ^ (n + 1)).toLinearMap) :=
         projectiveContractionFactor_comp_le_mul hC hC hC
-          (fun _ hx ↦ pow_mem_cone hA (n + 1) hx) hA hu
+          (fun _ hx ↦ hpow (n + 1) hx) hA hu
       _ ≤ κ * κ ^ (n + 1) := mul_le_mul_of_nonneg_left ih bot_le
       _ = κ ^ (n + 1 + 1) := (pow_succ' κ (n + 1)).symm
 
@@ -167,6 +162,9 @@ theorem projectiveDiameter_pow_succ_le
       projectiveContractionFactor (C.projectiveDiameter C A.toLinearMap) ^ n *
         C.projectiveDiameter C A.toLinearMap := by
   let δ := C.projectiveDiameter C A.toLinearMap
+  have hpow (m : ℕ) : Set.MapsTo (A ^ m) C C := by
+    rw [FunLike.coe_pow_eq_iterate]
+    exact Set.MapsTo.iterate (fun _ hx => hA _ hx) m
   let κ := projectiveContractionFactor δ
   have hκ : κ ≠ ⊤ := projectiveContractionFactor_ne_top δ
   change _ ≤ κ ^ n * δ
@@ -179,7 +177,7 @@ theorem projectiveDiameter_pow_succ_le
     calc
       _ ≤ κ * C.projectiveDiameter C (A ^ (n + 1)).toLinearMap :=
         projectiveDiameter_comp_le_factor_mul hC hC
-          (fun _ hx ↦ pow_mem_cone hA (n + 1) hx) hA hu hfin'
+          (fun _ hx ↦ hpow (n + 1) hx) hA hu hfin'
       _ ≤ κ * (κ ^ n * δ) := mul_le_mul_of_nonneg_left ih bot_le
       _ = κ ^ (n + 1) * δ := by rw [pow_succ', mul_assoc]
 
