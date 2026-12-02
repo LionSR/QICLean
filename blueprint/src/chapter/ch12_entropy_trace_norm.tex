@@ -3894,6 +3894,109 @@ Theorem~\ref{thm:trace_norm_abs}.
     $H$ and $I-H$ with the same density matrix gives the probability bounds.
 \end{proof}
 
+\begin{lemma}[Finite total variation]
+    \label{lem:finite_event_total_variation}
+    \lean{Finset.isGreatest_sum_subset_of_sum_eq_zero,Matrix.traceNorm_diagonal_ofReal}
+    \leanok
+    For real numbers $x_i$ indexed by a finite set and summing to zero,
+    the maximum of $\sum_{i\in S}x_i$ over subsets $S$ is
+    $\tfrac12\sum_i |x_i|$. The trace norm of a diagonal matrix with
+    real entries $x_i$ is $\sum_i |x_i|$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:trace_norm_abs}
+    Each subset sum is bounded by the sum of the nonnegative entries,
+    attained by taking exactly those entries. Summing
+    $|x_i|=2\max(x_i,0)-x_i$ gives the maximum formula. The diagonal
+    matrix with entries $|x_i|$ is positive semidefinite and squares to
+    $\operatorname{diag}(x)^\dagger \operatorname{diag}(x)$.
+    Uniqueness of the positive square root identifies the matrix
+    absolute value, and its trace gives the stated norm.
+\end{proof}
+
+\begin{definition}[Measurement event effect]
+    \label{def:povm_event_effect}
+    \lean{POVM.eventEffect,POVM.eventEffect_posSemidef,POVM.re_trace_eventEffect_mul,
+        POVM.effectReadoutMap_apply_density,POVM.sum_effectReadout_probabilities}
+    \leanok
+    \uses{def:povm,def:positive_effect_readout}
+    For a finite POVM $(E_i)$, the effect of an event $S$ is the
+    positive semidefinite sum $H_S=\sum_{i\in S}E_i$. Its expectation
+    is the sum of the individual outcome expectations. On a density
+    input the readout is diagonal with real entries, which sum to one.
+\end{definition}
+
+\begin{lemma}[Measurement readout and event probabilities]
+    \label{lem:povm_readout_event_total_variation}
+    \lean{POVM.isGreatest_eventDifference_eq_half_traceNorm_readout,
+        POVM.isGreatest_eventDifference_eq_half_traceNorm_readout_sub_diagonal}
+    \leanok
+    \uses{def:povm_event_effect,def:trace_norm}
+    For a density input $\rho$ and a real vector $p$ with $\sum_i p_i=1$,
+    half the trace-norm error from the diagonal center
+    $\operatorname{diag}(p)$ is
+    $\max_S(\tr[H_S\rho]-\sum_{i\in S}p_i)$.
+    Taking $p$ to be the readout probabilities of another density
+    input $\sigma$ gives $\max_S\tr[H_S(\rho-\sigma)]$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:finite_event_total_variation,def:povm_event_effect}
+    Subtract the diagonal vectors. Their difference sums to zero,
+    and each subset sum is the corresponding event difference.
+    The finite total variation identity gives both formulas and attains
+    the maximum.
+\end{proof}
+
+\begin{theorem}[Exact trace memory of a finite POVM readout]
+    \label{thm:povm_readout_trace_memory}
+    \lean{POVM.eventSpectralWidth,POVM.maxEventSpectralWidth,
+        POVM.eventSpectralWidth_le_maxEventSpectralWidth,
+        POVM.isGreatest_outputStateTraceNorms_effectReadout,
+        POVM.traceMemoryCoefficient_effectReadout}
+    \leanok
+    \uses{def:povm_event_effect,def:trace_memory_coefficient}
+    On a nonzero finite-dimensional input space, the readout map $T_E$
+    satisfies
+    \[
+        \kappa(T_E)=\max_S\bigl(\lambda_{\max}(H_S)-\lambda_{\min}(H_S)\bigr).
+    \]
+    The output trace diameter is attained and is twice this value.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:povm_readout_event_total_variation,lem:hermitian_state_expectation_interval,
+        thm:trace_memory_coefficient_characterizations}
+    For each event, every state expectation lies between the extreme
+    eigenvalues, so each event difference is bounded by its spectral
+    width. For an event of maximal width, take density inputs attaining
+    its largest and smallest eigenvalues, respectively. Their event
+    difference equals the maximum width, so the trace distance between
+    the readouts attains the upper bound. The output-diameter
+    characterization gives the coefficient.
+\end{proof}
+
+\begin{theorem}[Exact worst-case error to a fixed diagonal center]
+    \label{thm:povm_readout_fixed_diagonal_error}
+    \lean{POVM.maxEventExcess,POVM.isGreatest_traceNorm_effectReadout_sub_diagonal,
+        POVM.forall_traceNorm_effectReadout_sub_diagonal_le_iff}
+    \leanok
+    \uses{def:povm_event_effect,def:trace_norm}
+    For a unit-sum real vector $p$, the largest trace-norm error from
+    $\operatorname{diag}(p)$ over all density inputs is
+    \[
+        2\max_S\left(\lambda_{\max}(H_S)-\sum_{i\in S}p_i\right).
+    \]
+    Thus a uniform target error $2r$ is equivalent to one affine
+    inequality $\lambda_{\max}(H_S)-\sum_{i\in S}p_i\le r$ per event.
+    A probability vector $p$ makes the center a density matrix.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:povm_readout_event_total_variation,lem:hermitian_state_expectation_interval}
+    Bound every state expectation of every event by its largest
+    eigenvalue. An input attaining the largest eigenvalue of any
+    maximizing event attains the bound. Expanding the finite maximum
+    gives the stated inequalities.
+\end{proof}
+
 \begin{definition}[Binary measure-and-prepare map]
     \label{def:binary_measure_prepare}
     \lean{Matrix.binaryMeasurePrepare}
