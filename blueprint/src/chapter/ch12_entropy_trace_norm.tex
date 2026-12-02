@@ -5292,14 +5292,15 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{ProperCone.projectiveDiameter_comp_le_first,ProperCone.projectiveDiameter_comp_le_second,
         ProperCone.projectiveDiameter_comp_le_factor_mul}
     \leanok
+    \uses{def:extended_projective_diameter}
     Let $T:C\to K$ and $S:K\to L$ be continuous positive linear maps
     between closed real cones. Assume $K$ and $L$ are salient and $K$
     has nonempty interior. The diameter over interior inputs satisfies
     \[
-        \Delta(ST)\le \min\{\Delta(T),\Delta(S)\},\qquad
-        \Delta(ST)\le \kappa(S)\Delta(T)\quad\text{if }\Delta(T)<\infty,
+        \Delta(ST)\le \min\{\Delta(T),\Delta(S)\}.
     \]
-    where $\kappa(S)=\tanh(\Delta(S)/4)$, with $\kappa(S)=1$ at infinite diameter.
+    If $\Delta(T)<+\infty$, then $\Delta(ST)\le k(\Delta(S))\Delta(T)$,
+    where $k$ is the Birkhoff contraction coefficient as a function of diameter.
     The first bound $\Delta(ST)\le\Delta(T)$ does not require $K$ to have interior.
 \end{theorem}
 \begin{proof}\leanok
@@ -5308,12 +5309,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     The zero composition has diameter zero. Otherwise its images on
     interior inputs are nonzero. For each interior pair $x,y$ of $C$,
     \[
-        D_L(STx,STy)\le D_K(Tx,Ty)\le\Delta(T),\qquad
-        D_L(STx,STy)\le\Delta(S).
+        \overline D_L(STx,STy)\le \overline D_K(Tx,Ty)\le\Delta(T),\qquad
+        \overline D_L(STx,STy)\le\Delta(S).
     \]
     The second inequality uses the boundary estimate even when $Tx,Ty$
     are not interior. When $\Delta(T)$ is finite, contraction on finite
-    boundary distances gives $D_L(STx,STy)\le\kappa(S)D_K(Tx,Ty)$.
+    boundary distances gives $\overline D_L(STx,STy)\lek(\Delta(S))\overline D_K(Tx,Ty)$.
     Taking suprema yields the claims.
 \end{proof}
 
@@ -5321,9 +5322,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{thm:birkhoff_coefficient_submultiplicative}
     \lean{ProperCone.projectiveContractionFactor_comp_le_mul}
     \leanok
+    \uses{def:extended_projective_diameter}
     Under the same cone hypotheses, with $C$ also salient,
     \[
-        \kappa(ST)\le \kappa(S)\kappa(T).
+        k(\Delta(ST))\le k(\Delta(S))k(\Delta(T)).
     \]
     In particular, interior preservation is not assumed. This is the
     submultiplicativity following \cite[Equation~(12)]{ReebKastoryanoWolf2011Hilbert}.
@@ -5332,31 +5334,32 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{thm:birkhoff_extended_interior_diameter,thm:birkhoff_contraction_finite_distance_boundary,
         thm:birkhoff_hopf_least_interior_factor}
     If $ST=0$, its coefficient is zero. Otherwise, each interior pair
-    has nonzero first images and finite distance $D_K(Tx,Ty)$ by
+    has nonzero first images and finite distance $\overline D_K(Tx,Ty)$ by
     first-map contraction. Apply boundary contraction to the second map:
     \[
-        D_L(STx,STy)\le\kappa(S)D_K(Tx,Ty)
-            \le\kappa(S)\kappa(T)D_C(x,y).
+        \overline D_L(STx,STy)\lek(\Delta(S))\overline D_K(Tx,Ty)
+            \lek(\Delta(S))k(\Delta(T))\overline D_C(x,y).
     \]
-    Sharpness on interior pairs bounds $\kappa(ST)$ by this product.
+    Sharpness on interior pairs bounds $k(\Delta(ST))$ by this product.
 \end{proof}
 
 \begin{theorem}[Geometric bounds for positive powers]
     \label{thm:birkhoff_composition_power_bounds}
     \lean{ProperCone.projectiveContractionFactor_pow_succ_le,ProperCone.projectiveDiameter_pow_succ_le}
     \leanok
+    \uses{def:extended_projective_diameter}
     Let $T$ be a continuous positive endomorphism of a closed salient
     cone with nonempty interior. For every $m\ge 1$,
     \[
-        \kappa(T^m)\le\kappa(T)^m,\qquad
-        \Delta(T^m)\le\kappa(T)^{m-1}\Delta(T)\quad\text{if }\Delta(T)<\infty.
+        k(\Delta(T^m))\le k(\Delta(T))^m.
     \]
+    If $\Delta(T)<+\infty$, then $\Delta(T^m)\le k(\Delta(T))^{m-1}\Delta(T)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:birkhoff_coefficient_submultiplicative,thm:projective_diameter_composition}
     Apply the composition bounds to $T\circ T^m$. In the finite-diameter
-    case, $\Delta(T^m)\le\kappa(T)^{m-1}\Delta(T)<\infty$ at each step,
-    so the estimate $\Delta(T^{m+1})\le\kappa(T)\Delta(T^m)$ can be iterated.
+    case, $\Delta(T^m)\lek(\Delta(T))^{m-1}\Delta(T)<\infty$ at each step,
+    so the estimate $\Delta(T^{m+1})\lek(\Delta(T))\Delta(T^m)$ can be iterated.
 \end{proof}
 
 \begin{theorem}[Supremum of interior contraction ratios]
