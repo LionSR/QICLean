@@ -344,6 +344,147 @@ private theorem positiveHermitianLift_ne_zero_of_density
   rw [hz, HermitianMatrix.toMatrix_zero] at h
   exact map_ne_zero_of_density htr hx h.symm
 
+/-- For a positive trace-preserving matrix map, every pair of density inputs
+(including singular states) witnesses a lower bound on the interior diameter. -/
+theorem projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter [NeZero D]
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (htr : ∀ A, (T A).trace = A.trace) {A B : Mat[D]}
+    (hA : A ∈ densityMatrices D) (hB : B ∈ densityMatrices D) :
+    Cone[D'].projectiveEDist
+      (HermitianMatrix.ofMatrix _ (T A) (hT _ hA.1).isHermitian)
+      (HermitianMatrix.ofMatrix _ (T B) (hT _ hB.1).isHermitian) ≤
+      positiveMapProjectiveDiameter T hT := by
+  let S : Herm[D] →L[ℝ] Herm[D'] := (positiveHermitianLift T hT).toContinuousLinearMap
+  let a := HermitianMatrix.ofMatrix _ A hA.1.isHermitian
+  let b := HermitianMatrix.ofMatrix _ B hB.1.isHermitian
+  let u := HermitianMatrix.ofMatrix (Fin D) (1 : Mat[D]) PosDef.one.isHermitian
+  have hu : u ∈ interior (Cone[D] : Set (Herm[D])) :=
+    (HermitianMatrix.mem_interior_psdCone_iff_posDef _ _).2 PosDef.one
+  exact ProperCone.projectiveEDist_map_le_diameter_of_cone
+    (C := Cone[D]) (K := Cone[D']) (T := S) HermitianMatrix.psdCone_salient
+    (fun _ hx ↦ positiveHermitianLift_mem T hT hx) hu
+    (show a ∈ Cone[D] from hA.1) (show b ∈ Cone[D] from hB.1)
+    (positiveHermitianLift_ne_zero_of_density hT htr hA)
+    (positiveHermitianLift_ne_zero_of_density hT htr hB)
+
+/-- Bounds for the interior diameter are exactly the simultaneous bounds for
+pairs of density outputs. This includes the value `⊤` and does not require the
+outputs to be positive definite. -/
+theorem positiveMapProjectiveDiameter_le_iff_density_outputs [NeZero D]
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (htr : ∀ A, (T A).trace = A.trace) {c : ℝ≥0∞} :
+    positiveMapProjectiveDiameter T hT ≤ c ↔
+      ∀ (A B : densityMatrices D),
+        Cone[D'].projectiveEDist
+          (HermitianMatrix.ofMatrix _ (T A) (hT _ A.2.1).isHermitian)
+          (HermitianMatrix.ofMatrix _ (T B) (hT _ B.2.1).isHermitian) ≤ c := by
+  constructor
+  · intro hc A B
+    exact (projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter hT htr A.2 B.2).trans hc
+  · intro hc
+    let S : Herm[D] →ₗ[ℝ] Herm[D'] := positiveHermitianLift T hT
+    unfold positiveMapProjectiveDiameter ProperCone.projectiveDiameter
+    refine iSup_le fun ⟨x, hx⟩ ↦ iSup_le fun ⟨y, hy⟩ ↦ ?_
+    have nonzero {z : Herm[D]} (hz : z ∈ interior (Cone[D] : Set (Herm[D]))) : z ≠ 0 := by
+      intro heq
+      have hpz := (HermitianMatrix.mem_interior_psdCone_iff_posDef _ _).mp hz
+      rw [heq, HermitianMatrix.toMatrix_zero] at hpz
+      exact (lt_irrefl (0 : ℂ)) (by simpa using hpz.trace_pos)
+    obtain ⟨a, ha, s, hs, hsa⟩ := exists_pos_smul_density (D := D) (interior_subset hx) (nonzero hx)
+    obtain ⟨b, hb, r, hr, hrb⟩ := exists_pos_smul_density (D := D) (interior_subset hy) (nonzero hy)
+    change Cone[D'].projectiveEDist (S x) (S y) ≤ c
+    rw [hsa, hrb, map_smul, map_smul,
+      ProperCone.projectiveEDist_pos_smul_pos_smul (C := Cone[D']) HermitianMatrix.psdCone_salient
+        (positiveHermitianLift_mem T hT ha.1) (positiveHermitianLift_mem T hT hb.1)
+        (positiveHermitianLift_ne_zero_of_density hT htr ha)
+        (positiveHermitianLift_ne_zero_of_density hT htr hb) hs hr]
+    exact hc ⟨_, ha⟩ ⟨_, hb⟩
+
+/-- The projective diameter is the supremum of Hilbert distances between
+density outputs, with value `⊤` allowed. Reeb--Kastoryano--Wolf,
+*Hilbert's projective metric in quantum information theory*, Equation (11). -/
+theorem positiveMapProjectiveDiameter_eq_iSup_density_outputs [NeZero D]
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (htr : ∀ A, (T A).trace = A.trace) :
+    positiveMapProjectiveDiameter T hT =
+      ⨆ (A : densityMatrices D) (B : densityMatrices D),
+        Cone[D'].projectiveEDist
+          (HermitianMatrix.ofMatrix _ (T A) (hT _ A.2.1).isHermitian)
+          (HermitianMatrix.ofMatrix _ (T B) (hT _ B.2.1).isHermitian) := by
+  apply le_antisymm
+  · exact (positiveMapProjectiveDiameter_le_iff_density_outputs hT htr).2 fun A B ↦
+      le_iSup_of_le A (le_iSup_of_le B le_rfl)
+  · exact iSup_le fun A ↦ iSup_le fun B ↦
+      projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter hT htr A.2 B.2
+
+/-- A positive trace-preserving matrix map has zero projective diameter
+exactly when it replaces every input by its trace times one fixed state. -/
+theorem positiveMapProjectiveDiameter_eq_zero_iff_replacement [NeZero D]
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (htr : ∀ A, (T A).trace = A.trace) :
+    positiveMapProjectiveDiameter T hT = 0 ↔
+      ∃ σ ∈ densityMatrices D', ∀ X, T X = X.trace • σ := by
+  constructor
+  · intro hd
+    let ω : Mat[D] := maximallyMixedOn (dA := D)
+    have hω : ω ∈ densityMatrices D :=
+      ⟨maximallyMixedOn_posDef.posSemidef, maximallyMixedOn_trace⟩
+    let σ := T ω
+    have hσ : σ ∈ densityMatrices D' := ⟨hT _ hω.1, (htr ω).trans hω.2⟩
+    have hconstant (A : Mat[D]) (hA : A ∈ densityMatrices D) : T A = σ := by
+      let S : Herm[D] →ₗ[ℝ] Herm[D'] := positiveHermitianLift T hT
+      let a := HermitianMatrix.ofMatrix _ A hA.1.isHermitian
+      let b := HermitianMatrix.ofMatrix _ ω hω.1.isHermitian
+      have h := projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter hT htr hA hω
+      rw [hd] at h
+      have hz : Cone[D'].projectiveEDist (S a) (S b) = 0 := le_antisymm h bot_le
+      obtain ⟨t, _, ht⟩ := (ProperCone.projectiveEDist_eq_zero_iff_exists_pos_smul
+        (C := Cone[D']) (x := S a) (y := S b)
+        HermitianMatrix.psdCone_salient (positiveHermitianLift_mem T hT hA.1)
+        (positiveHermitianLift_mem T hT hω.1)
+        (positiveHermitianLift_ne_zero_of_density hT htr hA)
+        (positiveHermitianLift_ne_zero_of_density hT htr hω)).mp hz
+      have hm := congrArg (HermitianMatrix.toMatrix (Fin D')) ht
+      rw [HermitianMatrix.toMatrix_smul, toMatrix_positiveHermitianLift,
+        toMatrix_positiveHermitianLift] at hm
+      change T A = t • σ at hm
+      have hs := congrArg Matrix.trace hm
+      rw [htr, hA.2, ← Complex.coe_smul, trace_smul, hσ.2, smul_eq_mul, mul_one] at hs
+      have ht₁ : t = 1 := by simpa using congrArg Complex.re hs.symm
+      simpa [ht₁] using hm
+    let R : Mat[D] →ₗ[ℂ] Mat[D'] :=
+      (LinearMap.id : ℂ →ₗ[ℂ] ℂ).smulRight σ ∘ₗ Matrix.traceLinearMap (Fin D) ℂ ℂ
+    have hR (X : Mat[D]) : R X = X.trace • σ := rfl
+    have hpsd (X : Mat[D]) (hX : X.PosSemidef) : T X = R X := by
+      by_cases h0 : X = 0
+      · simp [h0]
+      let x := HermitianMatrix.ofMatrix _ X hX.isHermitian
+      have hx : x ≠ 0 := fun h ↦ h0 (by simpa [x] using congrArg (HermitianMatrix.toMatrix _) h)
+      obtain ⟨a, ha, t, _, ht⟩ := exists_pos_smul_density (D := D) (show x ∈ Cone[D] from hX) hx
+      have hs : X = (t : ℂ) • HermitianMatrix.toMatrix _ a := by
+        simpa [x, Complex.coe_smul] using congrArg (HermitianMatrix.toMatrix _) ht
+      rw [hs, map_smul, map_smul, hconstant _ ha, hR, ha.2, one_smul]
+    have htop : Submodule.span ℂ {X : Mat[D] | X.PosSemidef} = ⊤ := by
+      simpa only [Matrix.nonneg_iff_posSemidef] using (CStarAlgebra.span_nonneg (A := Mat[D]))
+    refine ⟨σ, hσ, fun X ↦ ?_⟩
+    have hx : X ∈ Submodule.span ℂ {X : Mat[D] | X.PosSemidef} := by
+      rw [htop]
+      exact Submodule.mem_top
+    have h := Submodule.span_le.2 (fun Y hY ↦
+      LinearMap.mem_eqLocus.2 (hpsd Y hY)) hx
+    exact (LinearMap.mem_eqLocus.1 h).trans (hR X)
+  · rintro ⟨σ, _, hσT⟩
+    apply le_antisymm _ bot_le
+    refine (positiveMapProjectiveDiameter_le_iff_density_outputs hT htr).2 fun A B ↦ ?_
+    have heq : T A = T B := by rw [hσT, hσT, A.2.2, B.2.2]
+    let a := HermitianMatrix.ofMatrix _ (T A) (hT _ A.2.1).isHermitian
+    let b := HermitianMatrix.ofMatrix _ (T B) (hT _ B.2.1).isHermitian
+    have hab : a = b := HermitianMatrix.toMatrix_injective heq
+    change Cone[D'].projectiveEDist a b ≤ 0
+    rw [← hab]
+    exact (ProperCone.projectiveEDist_self (C := Cone[D']) HermitianMatrix.psdCone_salient
+      (show a ∈ Cone[D'] from hT _ A.2.1)).le
+
 /-- Finite interior projective diameter forces every pair of density outputs
 to have the same kernel, even when both outputs are singular.
 Uses the pairwise support criterion of Wolf, *Quantum Channels & Operations*,
@@ -356,10 +497,6 @@ theorem kernel_eq_of_positiveMapProjectiveDiameter_ne_top [NeZero D]
   let S : Herm[D] →L[ℝ] Herm[D'] := (positiveHermitianLift T hT).toContinuousLinearMap
   let a := HermitianMatrix.ofMatrix _ A hA.1.isHermitian
   let b := HermitianMatrix.ofMatrix _ B hB.1.isHermitian
-  let u := HermitianMatrix.ofMatrix (Fin D) (1 : Mat[D]) PosDef.one.isHermitian
-  have hu : u ∈ interior (Cone[D] : Set (Herm[D])) := by
-    apply (HermitianMatrix.mem_interior_psdCone_iff_posDef (Fin D) u).mpr
-    exact PosDef.one
   have hTa : HermitianMatrix.toMatrix _ (S a) = T A := toMatrix_positiveHermitianLift T hT a
   have hTb : HermitianMatrix.toMatrix _ (S b) = T B := toMatrix_positiveHermitianLift T hT b
   have hA₀ := map_ne_zero_of_density htr hA
@@ -369,10 +506,7 @@ theorem kernel_eq_of_positiveMapProjectiveDiameter_ne_top [NeZero D]
   have hsa : (HermitianMatrix.toMatrix _ (S a)).PosSemidef := by rw [hTa]; exact hT _ hA.1
   have hsb : (HermitianMatrix.toMatrix _ (S b)).PosSemidef := by rw [hTb]; exact hT _ hB.1
   have hle : (Cone[D']).projectiveEDist (S a) (S b) ≤ positiveMapProjectiveDiameter T hT :=
-    ProperCone.projectiveEDist_map_le_diameter_of_cone
-      (C := Cone[D]) (K := Cone[D']) (T := S) HermitianMatrix.psdCone_salient
-      (fun _ hx ↦ positiveHermitianLift_mem T hT hx) hu
-      (show a ∈ Cone[D] from hA.1) (show b ∈ Cone[D] from hB.1) hSa₀ hSb₀
+    projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter hT htr hA hB
   have hfin := ne_top_of_le_ne_top hd hle
   obtain ⟨hlo, hhi⟩ := (ProperCone.projectiveEDist_ne_top_iff (C := Cone[D']) hSa₀ hSb₀).1 hfin
   have hab := (HermitianMatrix.lowerRatio_pos_iff_kernel_le (A := S a) (B := S b)
@@ -449,25 +583,11 @@ theorem positiveMapProjectiveDiameter_le_of_uniform_output_order [NeZero D]
     (hcomp : ∀ A ∈ densityMatrices D, ∀ B ∈ densityMatrices D,
       (T A - c • T B).PosSemidef) :
     positiveMapProjectiveDiameter T hT ≤ ENNReal.ofReal (-Real.log (c * c)) := by
-  let S : Herm[D] →ₗ[ℝ] Herm[D'] := positiveHermitianLift T hT
-  unfold positiveMapProjectiveDiameter ProperCone.projectiveDiameter
-  refine iSup_le fun ⟨x, hx⟩ ↦ iSup_le fun ⟨y, hy⟩ ↦ ?_
-  have nonzero {z : Herm[D]} (hz : z ∈ interior (Cone[D] : Set (Herm[D]))) : z ≠ 0 := by
-    intro heq
-    have hpz := (HermitianMatrix.mem_interior_psdCone_iff_posDef _ _).mp hz
-    rw [heq, HermitianMatrix.toMatrix_zero] at hpz
-    exact (lt_irrefl (0 : ℂ)) (by simpa using hpz.trace_pos)
-  obtain ⟨a, ha, s, hs, hsa⟩ := exists_pos_smul_density (D := D) (interior_subset hx) (nonzero hx)
-  obtain ⟨b, hb, r, hr, hrb⟩ := exists_pos_smul_density (D := D) (interior_subset hy) (nonzero hy)
-  change (Cone[D']).projectiveEDist (S x) (S y) ≤ _
-  have hcone {v : Herm[D]} (hv : HermitianMatrix.toMatrix _ v ∈ densityMatrices D) :
-      S v ∈ Cone[D'] := positiveHermitianLift_mem T hT hv.1
-  have hne {v : Herm[D]} (hv : HermitianMatrix.toMatrix _ v ∈ densityMatrices D) :
-      S v ≠ 0 := positiveHermitianLift_ne_zero_of_density hT htr hv
-  rw [hsa, hrb, map_smul, map_smul,
-    ProperCone.projectiveEDist_pos_smul_pos_smul (C := Cone[D']) HermitianMatrix.psdCone_salient
-      (hcone ha) (hcone hb) (hne ha) (hne hb) hs hr]
-  exact projectiveEDist_le_of_uniform_output_order hT htr hc hcomp ha hb
+  refine (positiveMapProjectiveDiameter_le_iff_density_outputs hT htr).2 fun A B ↦ ?_
+  let a := HermitianMatrix.ofMatrix _ (A : Mat[D]) A.2.1.isHermitian
+  let b := HermitianMatrix.ofMatrix _ (B : Mat[D]) B.2.1.isHermitian
+  exact projectiveEDist_le_of_uniform_output_order hT htr hc hcomp
+    (a := a) (b := b) A.2 B.2
 
 /-- For a positive trace-preserving matrix map, its interior projective
 diameter is finite exactly when all density outputs have the same kernel.
@@ -514,19 +634,14 @@ theorem one_le_exp_diameter_mul_of_output_diagonals [NeZero D]
   let S : Herm[D] →L[ℝ] Herm[D'] := (positiveHermitianLift T hT).toContinuousLinearMap
   let a := HermitianMatrix.ofMatrix (Fin D) A hA.1.isHermitian
   let b := HermitianMatrix.ofMatrix (Fin D) B hB.1.isHermitian
-  let u := HermitianMatrix.ofMatrix (Fin D) (1 : Mat[D]) PosDef.one.isHermitian
   have ha : a ∈ Cone[D] := hA.1
   have hb : b ∈ Cone[D] := hB.1
-  have hu : u ∈ interior (Cone[D] : Set (Herm[D])) :=
-    (HermitianMatrix.mem_interior_psdCone_iff_posDef _ _).2 PosDef.one
   have hSa : S a ∈ Cone[D'] := positiveHermitianLift_mem T hT ha
   have hSb : S b ∈ Cone[D'] := positiveHermitianLift_mem T hT hb
   have hneA : S a ≠ 0 := positiveHermitianLift_ne_zero_of_density hT htr hA
   have hneB : S b ≠ 0 := positiveHermitianLift_ne_zero_of_density hT htr hB
   have hdist : Cone[D'].projectiveEDist (S a) (S b) ≤ positiveMapProjectiveDiameter T hT :=
-    ProperCone.projectiveEDist_map_le_diameter_of_cone (C := Cone[D]) (K := Cone[D'])
-      (T := S) (HermitianMatrix.psdCone_salient (n := Fin D'))
-      (fun _ hx ↦ positiveHermitianLift_mem T hT hx) hu ha hb hneA hneB
+    projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter hT htr hA hB
   rw [← ENNReal.ofReal_toReal hfin] at hdist
   have h := (ProperCone.projectiveEDist_le_ofReal_iff_one_le_mul_lowerRatios
     (C := Cone[D'])
