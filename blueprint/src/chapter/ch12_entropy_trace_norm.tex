@@ -5172,6 +5172,93 @@ Theorem~\ref{thm:trace_norm_abs}.
     cone vector and a positive multiple of an interior vector is interior.
 \end{proof}
 
+\subsection{Projective diameter of mixtures}
+
+\begin{lemma}[Finite projective balls and order sandwiches]
+    \label{lem:projective_ball_exp_sandwich}
+    \lean{ProperCone.exists_projective_sandwich_of_distance_le,
+        ProperCone.projectiveEDist_le_of_exp_sandwich}
+    \leanok
+    \uses{def:extended_projective_distance,lem:salient_cone_ratios}
+    Let $x,y$ be nonzero in a closed salient cone $C$, and let $R\ge0$
+    be finite. Then $\overline D_C(x,y)\le R$ if and only if there is
+    an $a>0$ with $ay\le_C x\le_C e^R ay$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:extended_projective_distance_finite,thm:finite_projective_distance_le_sandwich}
+    For the forward direction set $a=\inf(x/y)$ and $b=\inf(y/x)$.
+    Both are positive and attained. The distance bound gives
+    $(ab)^{-1}\le e^R$, hence $x\le_C b^{-1}y\le_C e^Ray$.
+    Conversely the sandwich makes both lower ratios positive and
+    bounds the distance by $\log(e^Ra/a)=R$.
+\end{proof}
+
+\begin{lemma}[Nonzero positive mixtures in a salient cone]
+    \label{lem:nonzero_positive_mixture_in_cone}
+    \lean{ProperCone.sum_smul_mem_and_ne_zero}
+    \leanok
+    A finite sum $\sum_i w_i x_i$ of nonzero cone points $x_i$, with
+    $w_i\ge0$ and at least one $w_j>0$, lies in the salient cone and is nonzero.
+\end{lemma}
+\begin{proof}\leanok
+    The cone is closed under the sum. If it were zero, then
+    $-w_jx_j=\sum_{i\ne j}w_i x_i$ would also be in the cone,
+    contradicting salience since $w_jx_j\ne0$.
+\end{proof}
+
+\begin{theorem}[Pairwise projective bounds pass to mixtures]
+    \label{thm:projective_distance_positive_mixture_bound}
+    \lean{ProperCone.projectiveEDist_sum_smul_le,
+        ProperCone.projectiveEDist_sum_smul_sum_smul_le}
+    \leanok
+    \uses{def:extended_projective_distance}
+    A projective ball about a nonzero cone point contains every finite
+    nonnegative mixture of its nonzero points with some positive weight.
+    More generally, if all distances $\overline D_C(x_i,y_j)$ are at
+    most $R$, then $\overline D_C(\sum_i w_i x_i,\sum_j v_j y_j)\le R$
+    for weights of this kind on both sides.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projective_ball_exp_sandwich,lem:nonzero_positive_mixture_in_cone,
+        thm:extended_projective_distance_geometry}
+    For finite $R$ and a fixed center $y$, choose
+    $a_i y\le_C x_i\le_C e^R a_i y$. The summed sandwich is
+    \[
+        \Big(\sum_i w_i a_i\Big)y
+        \le_C \sum_i w_i x_i
+        \le_C e^R\Big(\sum_i w_i a_i\Big)y.
+    \]
+    The lower scale is positive. For two mixtures, apply the
+    one-center estimate first to all $y_j$ about each $x_i$, then
+    to all $x_i$ about the mixture of the $y_j$. Infinite $R$
+    bounds every distance.
+\end{proof}
+
+\begin{theorem}[Convex hull preserves the projective diameter]
+    \label{thm:projective_diameter_convex_hull}
+    \lean{ProperCone.iSup_projectiveEDist_convexHull,
+        ProperCone.iSup_projectiveEDist_positive_mixtures}
+    \leanok
+    \uses{def:extended_projective_distance}
+    Let $S$ consist of nonzero points of a closed salient cone. Its
+    convex hull has the same extended Hilbert diameter as $S$.
+    For a finite family this diameter is also the supremum over all
+    nonnegative mixtures with some positive weight, without requiring the
+    weights to sum to one. The convex-hull statement formalizes the
+    nonzero-generator case of
+    \cite[Proposition~2.9(b)]{EvesonNussbaum1995BirkhoffHopf},
+    with infinite distance allowed between incomparable generators.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:projective_distance_positive_mixture_bound}
+    Any two points in the convex hull are finite convex combinations
+    of generators. The pairwise estimate bounds their distance by
+    the generator diameter. The reverse bound follows from
+    $S\subseteq\operatorname{conv}(S)$. For unrestricted finite
+    mixtures the same upper bound applies, and the original family
+    is recovered by weights supported at a single generator.
+\end{proof}
+
 \subsection{Optimality of the Birkhoff contraction factor}
 
 \begin{theorem}[Projective distance between two mixtures]
