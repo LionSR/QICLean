@@ -25,6 +25,14 @@ variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
+/-- A rank-one coordinate term adds its weight to the real diagonal at its own index. -/
+theorem affine_reference_coordinate_diag (S : Mat) (t : ℝ) (i j : Fin d) :
+    ((S + t • Matrix.single i i 1 : Mat) j j).re = (S j j).re + if i = j then t else 0 := by
+  by_cases hij : i = j
+  · subst j
+    simp [Complex.real_smul]
+  · simp [Complex.real_smul, hij]
+
 /-- A positive semidefinite matrix of trace one is bounded above by the identity. -/
 theorem densityMatrix_le_one {A : Mat} (hA : A ∈ densityMatrices d) : A ≤ 1 := by
   have hs := hA.1
@@ -55,10 +63,8 @@ theorem affine_density_output_order {A : Mat} (hA : A ∈ densityMatrices d)
 private theorem affine_single_diagonal (a t : ℝ) (i j : Fin d) :
     ((a • (1 : Mat) + t • Matrix.single i i 1 : Mat) j j).re =
       a + if i = j then t else 0 := by
-  by_cases h : i = j
-  · subst j
-    simp [Matrix.smul_apply, Complex.real_smul]
-  · simp [Matrix.smul_apply, Complex.real_smul, h]
+  rw [affine_reference_coordinate_diag]
+  simp [Complex.real_smul]
 
 /-- The exact interior Hilbert diameter for positive isotropic depolarization. -/
 theorem positiveMapProjectiveDiameter_eq_of_affine_density_outputs (hd : 2 ≤ d)
@@ -91,8 +97,8 @@ theorem positiveMapProjectiveDiameter_eq_of_affine_density_outputs (hd : 2 ≤ d
   have hij : i ≠ j := by simp [i, j, Fin.ext_iff]
   have hi := single_mem_densityMatrices i
   have hj := single_mem_densityMatrices j
-  have h := one_le_exp_diameter_mul_sq_of_output_diagonals hT htr hfin hi hj
-    (i := j) (j := i) hc.le
+  have h := one_le_exp_diameter_mul_of_output_diagonals hT htr hfin hi hj
+    (i := j) (j := i) (c₁ := c) (c₂ := c) hc.le
     (by rw [hshape _ hj, affine_single_diagonal, ite_eq_left rfl]; exact hb)
     (by rw [hshape _ hi, affine_single_diagonal, ite_eq_left rfl]; exact hb)
     (by
@@ -127,8 +133,8 @@ theorem positiveMapProjectiveDiameter_eq_top_of_scaled_density_outputs (hd : 2 �
     have h := affine_single_diagonal 0 t k l
     rw [zero_smul, zero_add, zero_add] at h
     exact h
-  have h := one_le_exp_diameter_mul_sq_of_output_diagonals hT htr hfin hi hj
-    (i := j) (j := i) (c := 0) le_rfl
+  have h := one_le_exp_diameter_mul_of_output_diagonals hT htr hfin hi hj
+    (i := j) (j := i) (c₁ := 0) (c₂ := 0) le_rfl
     (by rw [hdiag, ite_eq_left rfl]; exact ht)
     (by rw [hdiag, ite_eq_left rfl]; exact ht)
     (by simp [hdiag, hij])
