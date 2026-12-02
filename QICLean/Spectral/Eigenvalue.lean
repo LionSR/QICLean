@@ -23,6 +23,7 @@ import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity
 import QICLean.Spectral.Eigenvalue.KramersDegeneracy
 import QICLean.Spectral.Eigenvalue.KrausStateEffectCoupling
 import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Spectral.Eigenvalue.MatrixProjectiveTensor
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue

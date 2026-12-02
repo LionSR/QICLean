@@ -2877,6 +2877,76 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{proof}
 
 
+\begin{lemma}[Attained upper order scale with a positive definite reference]
+    \label{lem:matrix_upper_scale_rayleigh_witness}
+    \lean{Matrix.PosSemidef.exists_upperScale_rayleigh_eq}
+    \leanok
+    \uses{def:matrix_upper_order_scale}
+    If $A\ne0$ is positive semidefinite and $C$ is positive definite,
+    the least nonnegative scale $q$ with $A\le qC$ is strictly positive.
+    There is a nonzero vector $x$ with $Ax=qCx$.
+\end{lemma}
+\begin{proof}\leanok
+    The support-normalized norm formula provides an attained least scale.
+    If $q=0$, then positivity forces $A=0$. If $qC-A$ were positive
+    definite, it would dominate a positive multiple of the identity.
+    Since $C$ is bounded above by a finite scalar multiple of the identity,
+    one could subtract a sufficiently small positive multiple of $C$
+    while preserving positive semidefiniteness and a nonnegative scale.
+    This contradicts minimality. A nonzero vector in the kernel of
+    $qC-A$ is the required witness.
+\end{proof}
+
+\begin{theorem}[Kronecker products multiply the upper scales]
+    \label{thm:matrix_tensor_upper_scales}
+    \lean{Matrix.PosSemidef.isLeast_upperScale_kronecker,
+        Matrix.PosSemidef.norm_supportInvSqrt_kronecker,
+        SemidefiniteProgram.HermitianMatrix.projectiveEDist_reindex_kronecker_of_posDef}
+    \leanok
+    \uses{lem:matrix_upper_scale_rayleigh_witness}
+    For nonzero positive semidefinite $A,B$ and positive definite $C,D$,
+    the least scale of $A\otimes B$ relative to $C\otimes D$ is the product
+    of the two least scales. Consequently Hilbert distances add on
+    Kronecker products of positive definite pairs, even after reindexing
+    the product coordinates.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:matrix_extended_projective_distance_support}
+    The inequalities $A\le aC$ and $B\le bD$ give
+    $A\otimes B\le ab(C\otimes D)$ by positivity of the Kronecker
+    products in the difference. For the reverse bound, take the
+    vectors witnessing the two optimal scales and test the joint
+    inequality on their tensor product. The quotient factors, and
+    its two denominators are positive, so any joint scale is at least
+    $ab$. Use the same result in the reverse direction and the
+    logarithmic distance formula. Reindexing does not change order
+    comparisons and therefore does not change either scale.
+\end{proof}
+
+\begin{theorem}[Additive projective diameter of parallel measurements]
+    \label{thm:parallel_povm_projective_diameter}
+    \lean{POVM.parallelReadoutPOVM,POVM.parallelReadoutPOVM_ops_pair,
+        POVM.readoutProjectiveDiameter,POVM.readoutProjectiveDiameter_parallelReadoutPOVM}
+    \leanok
+    \uses{thm:matrix_tensor_upper_scales,thm:positive_effect_readout_projective_diameter}
+    For two POVMs $E,F$ on nonzero finite-dimensional input spaces,
+    the joint measurement with effects $E_i\otimes F_j$ has extended
+    projective diameter $\Delta(E)+\Delta(F)$. The diameter is over
+    the full joint positive semidefinite cone, not only product inputs.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{cor:positive_effect_readout_projective_diameter_finite}
+    The product effects sum to the identity. If either measurement
+    has a singular nonzero effect, its product with any nonzero
+    effect of the other is nonzero and singular. Thus the product
+    diameter is infinite whenever either factor diameter is infinite.
+    Otherwise every nonzero effect is positive definite. The distance
+    of each nonzero product pair is the sum of its factor distances.
+    It is no greater than the sum of the factor diameters, and
+    choosing an attaining effect pair for each factor attains that
+    sum.
+\end{proof}
+
 \begin{lemma}[Uniform order scale on a compact common-support family]
     \label{lem:compact_psd_common_kernel_uniform_scale}
     \lean{Matrix.exists_pos_sub_smul_posSemidef_of_isCompact_of_common_kernel}
