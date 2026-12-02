@@ -203,7 +203,8 @@ theorem trace_swapMatrix (d : ℕ) : (Matrix.swapMatrix d).trace = (d : ℂ) := 
   simp
 
 /-- `1 + F` is positive semidefinite, where `F` is the SWAP operator: it is twice the
-orthogonal projector onto the symmetric subspace. -/
+orthogonal projector onto the symmetric subspace. Its quadratic form at `w` is
+`(1/2) ∑ (i,j), ‖w (i,j) + w (j,i)‖²`. -/
 theorem one_add_swapMatrix_posSemidef (d : ℕ) :
     ((1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) + swapMatrix d).PosSemidef := by
   have hp := posSemidef_conjTranspose_mul_self

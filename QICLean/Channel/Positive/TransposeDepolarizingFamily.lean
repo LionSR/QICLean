@@ -313,13 +313,8 @@ theorem transposeDepolarizing_density_order (t : ℝ)
 private theorem transposeDepolarizing_coordinate_diagonal (t : ℝ) (i j : Fin d) :
     (transposeDepolarizing d t (Matrix.single i i 1) j j).re =
       a t + if i = j then t else 0 := by
-  rw [transposeDepolarizing_apply, (single_mem_densityMatrices i).2, one_smul]
-  simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply_eq,
-    smul_eq_mul, Complex.add_re, Complex.re_ofReal_mul, mul_one, transpose_single]
-  by_cases h : i = j
-  · subst j
-    simp
-  · simp [h]
+  rw [transposeDepolarizing_apply, (single_mem_densityMatrices i).2, one_smul, transpose_single]
+  exact affine_single_diagonal (a t) t i j
 
 /-- The optimal state-level minorant is the lower scalar bound, even among
 arbitrary positive common minorants. -/

@@ -6,6 +6,16 @@ only after at least three genuine occurrences across two files.
 
 ## Promoted
 
+### Affine coordinate projectors — shared lemma (2026-12-02)
+
+- **Pattern:** Compute a diagonal entry of `a I + t Eᵢᵢ` by separating whether
+  the diagonal coordinate is `i`.
+- **Reuse:** `Matrix.affine_single_diagonal` in
+  `Channel/Positive/DepolarizingProjective.lean` serves that file and the
+  symmetric endpoint and full line in `TransposeDepolarizingProjective.lean`
+  and `TransposeDepolarizingFamily.lean`.
+- **Decision:** One entry formula replaces all three coordinate case splits.
+
 ### Register depth bounds from a physical-qudit dimension bound — shared lemma (2026-12-01)
 
 - **Pattern:** From `2 ≤ d` and the sitewise input bound `Nat.card (Fin d) ≤ B`,
