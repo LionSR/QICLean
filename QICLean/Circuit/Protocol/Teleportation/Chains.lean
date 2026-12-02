@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import Mathlib.Data.Fin.Tuple.Embedding
 import QICLean.Circuit.Geometry.Ring
 import QICLean.Circuit.Protocol.Teleportation.Round
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Teleportation chains between distant sites
@@ -17,13 +19,19 @@ provides the chains of hops that do so:
 * for any valid lists of hops `there` and `back` and any unitary circuit `u`, the round
   teleporting along `there`, followed by the round applying `u` and teleporting along `back`,
   implements `P_back U P_there` (`QuantumCircuit.TeleportHop.isImplementationOn_round_comp_round`);
+* valid lists of hops whose sites lie in pairwise disjoint regions concatenate into a valid list
+  whose permutation of sites acts independently on each region
+  (`QuantumCircuit.TeleportHop.valid_flatMap`, `QuantumCircuit.TeleportHop.sitePerm_flatMap_apply`,
+  `QuantumCircuit.TeleportHop.sitePerm_flatMap_there_eq_symm`,
+  `QuantumCircuit.TeleportHop.sitePermOp_flatMap_back_mul_localGates_mul_there`);
 * on the ring of `N` sites, the forward chain of `L` hops from `a` to `a + 2L` and the backward
   chain from `a + 2L` to `a`, whose permutations of sites are inverse to each other
   (`QuantumCircuit.TeleportHop.sitePerm_backwardChain`); the forward chain leaves `|0⟩` at the
   sites `a, …, a + 2L - 1` when the sites `a + 1, …, a + 2L` carry `|0⟩`
   (`QuantumCircuit.TeleportHop.isZeroOn_sitePermOp_forwardChain`).
 
-The gates between distant sites built from these chains are in
+The gates between distant registers and distant sites built from these chains are in
+`QICLean.Circuit.Protocol.Teleportation.RegisterGates` and
 `QICLean.Circuit.Protocol.Teleportation.LongRangeGates`.
 
 ## Main definitions
@@ -36,12 +44,16 @@ The gates between distant sites built from these chains are in
 
 * `QuantumCircuit.TeleportHop.isImplementationOn_round_comp_round`.
 * `QuantumCircuit.TeleportHop.valid_iff_pairwise`.
+* `QuantumCircuit.TeleportHop.valid_flatMap`, `QuantumCircuit.TeleportHop.sitePerm_flatMap_apply`,
+  `QuantumCircuit.TeleportHop.sitePerm_flatMap_there_eq_symm`,
+  `QuantumCircuit.TeleportHop.sitePermOp_flatMap_back_mul_localGates_mul_there` — chains on
+  pairwise disjoint sets of sites run in parallel.
 * `QuantumCircuit.TeleportHop.sitePerm_forwardChain`,
   `QuantumCircuit.TeleportHop.sitePerm_backwardChain`,
   `QuantumCircuit.TeleportHop.isZeroOn_sitePermOp_forwardChain`.
 
 The declarations restate `TNLean/Circuit/Teleportation/Chains.lean` at commit `414a18fb88`
-(Apache-2.0), with `allSites_backwardChain_subset` of
+(Apache-2.0), with `allSites_backwardChain_subset` and the parallel-chain lemmas of
 `TNLean/Circuit/Teleportation/LongRangeGates.lean`. The changes: the hops of the chains are hops
 on `Geometry.ring N`, the cells `{k, k + 1}`; two rounds in sequence are `Circuit.comp`, and the
 statement that every output is a multiple of `P_back U P_there v` is an implementation of the
@@ -54,6 +66,24 @@ composed circuit; the permutation matrices are `ManyBody.sitePermOp`.
 -/
 
 open Matrix ManyBody
+
+/-- A permutation fixing every point outside `S` maps `S` into `S`. -/
+theorem Equiv.Perm.apply_mem_of_forall_notMem {α : Type*} {π : Equiv.Perm α}
+    {S : Set α} (hπ : ∀ i ∉ S, π i = i) {i : α} (hi : i ∈ S) : π i ∈ S := by
+  by_contra h
+  exact h (by rw [π.injective (hπ _ h)]; exact hi)
+
+/-- Conjugating a product by `P` with inverse `Q` conjugates every factor. -/
+theorem List.mul_prod_mul_of_mul_eq_one {M : Type*} [Monoid M] {P Q : M}
+    (hQP : Q * P = 1) (hPQ : P * Q = 1) (l : List M) :
+    P * l.prod * Q = (l.map fun X ↦ P * X * Q).prod := by
+  induction l with
+  | nil => simpa using hPQ
+  | cons X l ih =>
+    rw [List.prod_cons, List.map_cons, List.prod_cons, ← ih]
+    calc P * (X * l.prod) * Q = P * X * (Q * P) * l.prod * Q := by
+          rw [hQP, mul_one]; simp only [mul_assoc]
+      _ = P * X * Q * (P * l.prod * Q) := by simp only [mul_assoc]
 
 namespace QuantumCircuit
 
@@ -116,6 +146,143 @@ theorem pairSites_append (hs hs' : List (TeleportHop Γ)) :
   | cons h hs ih => rw [List.cons_append, pairSites, pairSites, ih, Finset.union_assoc]
 
 end General
+
+/-! ### Parallel chains -/
+
+section Parallel
+
+variable {S : Type} [DecidableEq S] {Γ : Geometry S}
+
+theorem mem_allSites_flatMap {ι : Type*} {l : List ι} {f : ι → List (TeleportHop Γ)}
+    {i : S} : i ∈ allSites (l.flatMap f) ↔ ∃ g ∈ l, i ∈ allSites (f g) := by
+  simp only [mem_allSites, List.mem_flatMap]
+  exact ⟨fun ⟨h, ⟨g, hg, hh⟩, hi⟩ ↦ ⟨g, hg, h, hh, hi⟩,
+    fun ⟨g, hg, h, hh, hi⟩ ↦ ⟨h, ⟨g, hg, hh⟩, hi⟩⟩
+
+theorem mem_pairSites_flatMap {ι : Type*} {l : List ι} {f : ι → List (TeleportHop Γ)}
+    {i : S} : i ∈ pairSites (l.flatMap f) ↔ ∃ g ∈ l, i ∈ pairSites (f g) := by
+  induction l with
+  | nil => simp [pairSites]
+  | cons g l ih => simp [List.flatMap_cons, pairSites_append, ih]
+
+/-- Two hops with disjoint sites can follow each other in a valid list. -/
+theorem after_of_disjoint {h h' : TeleportHop Γ} (hd : Disjoint h.sites h'.sites) :
+    After h h' := by
+  have hmem : ∀ {i}, i ∈ h.sites → i ∉ h'.sites := fun hi hi' ↦
+    Finset.disjoint_left.mp hd hi hi'
+  refine ⟨hmem (by simp [sites]), hmem (by simp [sites]), fun he ↦ ?_, fun he ↦ ?_⟩
+  · exact hmem (show h.c ∈ h.sites by simp [sites]) (he ▸ by simp [sites])
+  · exact hmem (show h.c ∈ h.sites by simp [sites]) (he ▸ by simp [sites])
+
+/-- The sites of a hop of a list are sites of the list. -/
+theorem sites_subset_allSites {h : TeleportHop Γ} {hs : List (TeleportHop Γ)} (hh : h ∈ hs) :
+    h.sites ⊆ allSites hs :=
+  fun _ hi ↦ mem_allSites.mpr ⟨h, hh, hi⟩
+
+/-- **Parallel chains.** Lists of hops whose sites lie in pairwise disjoint sets form a valid
+list when concatenated. -/
+theorem valid_flatMap {ι : Type*} {l : List ι} {f : ι → List (TeleportHop Γ)}
+    {D : ι → Finset S} (hf : ∀ g ∈ l, Valid (f g)) (hD : ∀ g ∈ l, allSites (f g) ⊆ D g)
+    (hl : l.Pairwise fun g g' ↦ Disjoint (D g) (D g')) : Valid (l.flatMap f) := by
+  rw [valid_iff_pairwise, List.pairwise_flatMap]
+  refine ⟨fun g hg ↦ valid_iff_pairwise.mp (hf g hg), ?_⟩
+  refine List.Pairwise.imp_of_mem (fun {g g'} hg hg' hd h hh h' hh' ↦ ?_) hl
+  exact after_of_disjoint (hd.mono ((sites_subset_allSites hh).trans (hD g hg))
+    ((sites_subset_allSites hh').trans (hD g' hg')))
+
+/-- On the set `D g`, the permutation of sites of parallel chains is that of the chain `f g`. -/
+theorem sitePerm_flatMap_apply {ι : Type*} {l : List ι} {f : ι → List (TeleportHop Γ)}
+    {D : ι → Finset S} (hD : ∀ g ∈ l, allSites (f g) ⊆ D g)
+    (hl : l.Pairwise fun g g' ↦ Disjoint (D g) (D g')) {g : ι} (hg : g ∈ l) {i : S}
+    (hi : i ∈ D g) : sitePerm (l.flatMap f) i = sitePerm (f g) i := by
+  induction l with
+  | nil => simp at hg
+  | cons g₀ l ih =>
+    rw [List.pairwise_cons] at hl
+    have hD' : ∀ g ∈ l, allSites (f g) ⊆ D g := fun g hg ↦ hD g (List.mem_cons_of_mem _ hg)
+    rw [List.flatMap_cons, sitePerm_append, Equiv.Perm.mul_apply]
+    rcases List.mem_cons.mp hg with rfl | hg
+    · have hfix : sitePerm (l.flatMap f) i = i := sitePerm_apply_of_notMem fun hi' ↦ by
+        obtain ⟨g', hg', hi'⟩ := mem_allSites_flatMap.mp hi'
+        exact Finset.disjoint_left.mp (hl.1 g' hg') hi (hD' g' hg' hi')
+      rw [hfix]
+    · rw [ih hD' hl.2 hg]
+      refine sitePerm_apply_of_notMem fun hi' ↦ ?_
+      have hmem : sitePerm (f g) i ∈ D g :=
+        Equiv.Perm.apply_mem_of_forall_notMem (S := (D g : Set S))
+          (fun j hj ↦ sitePerm_apply_of_notMem fun hj' ↦ hj (hD' g hg hj')) hi
+      exact Finset.disjoint_left.mp (hl.1 g hg) (hD g₀ List.mem_cons_self hi') hmem
+
+/-- Off the sets `D g`, the permutation of sites of parallel chains is the identity. -/
+theorem sitePerm_flatMap_apply_of_notMem {ι : Type*} {l : List ι}
+    {f : ι → List (TeleportHop Γ)} {D : ι → Finset S} (hD : ∀ g ∈ l, allSites (f g) ⊆ D g)
+    {i : S} (hi : ∀ g ∈ l, i ∉ D g) : sitePerm (l.flatMap f) i = i := by
+  refine sitePerm_apply_of_notMem fun hi' ↦ ?_
+  obtain ⟨g, hg, hi'⟩ := mem_allSites_flatMap.mp hi'
+  exact hi g hg (hD g hg hi')
+
+/-- For parallel forward and backward chains lying in pairwise disjoint sets `D g` whose
+individual permutations invert one another, the concatenated backward permutation inverts the
+concatenated forward permutation. -/
+theorem sitePerm_flatMap_there_eq_symm {ι : Type*} {gs : List ι} {D : ι → Finset S}
+    {there back : ι → List (TeleportHop Γ)}
+    (hthere : ∀ g ∈ gs, allSites (there g) ⊆ D g)
+    (hback : ∀ g ∈ gs, allSites (back g) ⊆ D g)
+    (hgs : gs.Pairwise fun g g' ↦ Disjoint (D g) (D g'))
+    (hinv : ∀ g ∈ gs, ∀ i, sitePerm (back g) (sitePerm (there g) i) = i) :
+    sitePerm (gs.flatMap there) = (sitePerm (gs.flatMap back)).symm := by
+  refine Equiv.ext fun i ↦ ?_
+  rw [Equiv.eq_symm_apply]
+  by_cases hi : ∃ g ∈ gs, i ∈ D g
+  · obtain ⟨g, hg, hi⟩ := hi
+    have hmem : sitePerm (there g) i ∈ D g :=
+      Equiv.Perm.apply_mem_of_forall_notMem (S := (D g : Set S))
+        (fun j hj ↦ sitePerm_apply_of_notMem fun hj' ↦ hj (hthere g hg hj')) hi
+    rw [sitePerm_flatMap_apply hthere hgs hg hi, sitePerm_flatMap_apply hback hgs hg hmem,
+      hinv g hg i]
+  · simp only [not_exists, not_and] at hi
+    rw [sitePerm_flatMap_apply_of_notMem hthere hi, sitePerm_flatMap_apply_of_notMem hback hi]
+
+/-- Conjugating a product of local two-site gates by the parallel backward and forward chain
+permutations moves every gate from `{near g, far g}` to `{a g, far g}`. -/
+theorem sitePermOp_flatMap_back_mul_localGates_mul_there {ι : Type*} [Fintype S] {d : ℕ}
+    {gs : List ι} {D : ι → Finset S} {there back : ι → List (TeleportHop Γ)}
+    {u : ι → Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ}
+    {a near far : ι → S}
+    (hne_near : ∀ g, near g ≠ far g) (hne_a : ∀ g, a g ≠ far g)
+    (hthere : ∀ g ∈ gs, allSites (there g) ⊆ D g)
+    (hback : ∀ g ∈ gs, allSites (back g) ⊆ D g)
+    (hgs : gs.Pairwise fun g g' ↦ Disjoint (D g) (D g'))
+    (hinv : ∀ g ∈ gs, ∀ i, sitePerm (back g) (sitePerm (there g) i) = i)
+    (hnear_mem : ∀ g ∈ gs, near g ∈ D g) (hfar_mem : ∀ g ∈ gs, far g ∈ D g)
+    (hback_near : ∀ g ∈ gs, sitePerm (back g) (near g) = a g)
+    (hback_far : ∀ g ∈ gs, sitePerm (back g) (far g) = far g) :
+    sitePermOp (α := Fin d) (sitePerm (gs.flatMap back)) *
+        (gs.map fun g ↦ placeAlong (Function.Embedding.embFinTwo (hne_near g)) (u g)).prod *
+        sitePermOp (α := Fin d) (sitePerm (gs.flatMap there)) =
+      (gs.map fun g ↦ placeAlong (Function.Embedding.embFinTwo (hne_a g)) (u g)).prod := by
+  set σ := sitePerm (gs.flatMap back)
+  have hPQ : sitePermOp (α := Fin d) σ * sitePermOp σ⁻¹ = 1 := by
+    rw [sitePermOp_mul, mul_inv_cancel, sitePermOp_one]
+  have hQP : sitePermOp (α := Fin d) σ⁻¹ * sitePermOp σ = 1 := by
+    rw [sitePermOp_mul, inv_mul_cancel, sitePermOp_one]
+  rw [sitePerm_flatMap_there_eq_symm hthere hback hgs hinv, show σ.symm = σ⁻¹ from rfl,
+    List.mul_prod_mul_of_mul_eq_one hQP hPQ, List.map_map]
+  refine congrArg List.prod (List.map_congr_left fun g hg ↦ ?_)
+  rw [Function.comp_apply, ← conjTranspose_sitePermOp, sitePermOp_mul_placeAlong_mul_conjTranspose]
+  have hσ_back : ∀ {i}, i ∈ D g → σ i = sitePerm (back g) i := fun hi ↦
+    sitePerm_flatMap_apply hback hgs hg hi
+  have hσ : ∀ t, ((Function.Embedding.embFinTwo (hne_near g)).trans (Equiv.toEmbedding σ)) t =
+      Function.Embedding.embFinTwo (hne_a g) t := by
+    intro t
+    fin_cases t
+    · change σ (near g) = a g
+      rw [hσ_back (hnear_mem g hg), hback_near g hg]
+    · change σ (far g) = far g
+      rw [hσ_back (hfar_mem g hg), hback_far g hg]
+  rw [Function.Embedding.ext hσ]
+
+end Parallel
 
 end TeleportHop
 

@@ -605,3 +605,128 @@
     the Euclidean action by the coordinate linear isometry induced by $e$,
     transporting the range and preserving its dimension.
 \end{proof}
+
+\begin{definition}[Coordinate orthogonal range projectors]
+    \label{def:coordinate_range_projector}
+    \lean{Matrix.coordinateSubspaceES, Matrix.coordinateRangeProjector}
+    \leanok
+    Let $I$ be a finite index set, and let $\Phi\colon \C^I\to\ell^2(I)$ be
+    the canonical linear bijection equipping $\C^I$ with the standard inner
+    product $\langle\eta,\xi\rangle=\sum_{i\in I}\overline{\eta_i}\,\xi_i$ for
+    $\eta,\xi\in\C^I$. For a linear subspace
+    $S\subseteq\C^I$, let $\Phi(S)\subseteq\ell^2(I)$ be its Euclidean image,
+    and let $P_S$ and $P_{S^\perp}$ denote the orthogonal projections on
+    $\ell^2(I)$ onto $\Phi(S)$ and $\Phi(S)^\perp$, respectively. The
+    \emph{coordinate range projector} $\Pi_S\in\C^{I\times I}$ is the matrix
+    representing $P_S$ in the standard orthonormal basis of $\ell^2(I)$. For
+    any matrix $M\in\C^{I\times I}$, write $L_M\in\End(\C^I)$ for the
+    left-multiplication operator $x\mapsto Mx$.
+\end{definition}
+
+\begin{theorem}[Self-adjoint projection and range characterization of coordinate projectors]
+    \label{thm:coordinate_range_projector_basic}
+    \lean{Matrix.coordinateRangeProjector_isStarProjection,
+        Matrix.coordinateRangeProjector_mulVec_eq_self_iff,
+        Matrix.range_coordinateRangeProjector,
+        Matrix.eq_coordinateRangeProjector_of_range}
+    \leanok
+    \uses{def:coordinate_range_projector}
+    Let $I$ be a finite index set and let $S\subseteq\C^I$ be a linear
+    subspace.
+    \begin{enumerate}
+        \item The coordinate range projector $\Pi_S$ is a self-adjoint
+            idempotent matrix.
+        \item For every $x\in\C^I$, $\Pi_S x=x$ if and only if $x\in S$.
+        \item The range of $L_{\Pi_S}$ equals $S$, that is,
+            $\ran(L_{\Pi_S})=S$.
+        \item Every self-adjoint idempotent matrix $Q\in\C^{I\times I}$ with
+            $\ran(L_Q)=S$ satisfies $Q=\Pi_S$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:coordinate_range_projector,lem:star_projection_matrices}
+    By Definition~\ref{def:coordinate_range_projector} and
+    Lemma~\ref{lem:star_projection_matrices}, $\Pi_S$ represents the orthogonal
+    projection $P_S$ in the standard basis and is therefore self-adjoint and
+    idempotent. For any $x\in\C^I$, applying the bijection $\Phi$ yields
+    $\Phi(\Pi_S x)=P_S(\Phi x)$, so $\Pi_S x=x$ holds if and only if
+    $P_S(\Phi x)=\Phi x$, which holds if and only if $\Phi x\in\Phi(S)$, that
+    is, $x\in S$. If $x=\Pi_S y\in\ran(L_{\Pi_S})$, then idempotence gives
+    $\Pi_S x=\Pi_S^2 y=\Pi_S y=x$, so $x\in S$; conversely, every $x\in S$
+    satisfies $x=\Pi_S x\in\ran(L_{\Pi_S})$, proving $\ran(L_{\Pi_S})=S$.
+    Finally, if $Q\in\C^{I\times I}$ is self-adjoint and idempotent with
+    $\ran(L_Q)=S=\ran(L_{\Pi_S})$, then each matrix fixes the columns of the
+    other on the left, giving $Q\Pi_S=\Pi_S$ and $\Pi_S Q=Q$; taking conjugate
+    transposes of $Q\Pi_S=\Pi_S$ yields $\Pi_S Q=\Pi_S$, hence $Q=\Pi_S$.
+\end{proof}
+
+\begin{theorem}[Orthogonality and coordinate-map laws of coordinate projectors]
+    \label{thm:coordinate_range_projector_laws}
+    \lean{Matrix.coordinateRangeProjector_conjTranspose,
+        Matrix.coordinateRangeProjector_mul_self,
+        Matrix.toEuclideanLin_coordinateRangeProjector,
+        Matrix.coordinateRangeProjector_mulVec_of_orthog,
+        Matrix.coordinateRangeProjector_mul_eq_zero,
+        Matrix.coordinateRangeProjector_mulVecLin_eq_conj,
+        Matrix.coordinateRangeProjector_mulVecLin_mul_self,
+        Matrix.coordinateRangeProjector_mulVecLin_eq_one_sub_orthogonal,
+        Matrix.eq_coordinateRangeProjector_mulVecLin_of_isSymmetricProjection}
+    \leanok
+    \uses{def:coordinate_range_projector}
+    Let $I$ be a finite index set and let $S,S_1,S_2\subseteq\C^I$ be linear
+    subspaces.
+    \begin{enumerate}
+        \item $\Pi_S^\dagger=\Pi_S$ and $\Pi_S^2=\Pi_S$.
+        \item In the standard orthonormal basis of $\ell^2(I)$, the linear
+            operator induced by $\Pi_S$ equals $P_S$, that is,
+            $\Phi\circ L_{\Pi_S}\circ\Phi^{-1}=P_S$.
+        \item If $\xi\in\C^I$ satisfies $\sum_{i\in I}\overline{\eta_i}\,\xi_i=0$
+            for every $\eta\in S$, then $\Pi_S\xi=0$.
+        \item If $\sum_{i\in I}\overline{(\eta_1)_i}\,(\eta_2)_i=0$ for every
+            $\eta_1\in S_1$ and $\eta_2\in S_2$, then $\Pi_{S_1}\Pi_{S_2}=0$.
+        \item On $\C^I$, the left-multiplication operator $L_{\Pi_S}$ satisfies
+            $L_{\Pi_S}=\Phi^{-1}\circ P_S\circ\Phi$, $L_{\Pi_S}^2=L_{\Pi_S}$,
+            and $L_{\Pi_S}=\Id-\Phi^{-1}\circ P_{S^\perp}\circ\Phi$.
+        \item If $T\in\End(\C^I)$ satisfies $\ran(T)=S$ and
+            $\Phi\circ T\circ\Phi^{-1}$ is a symmetric projection on
+            $\ell^2(I)$, then $T=L_{\Pi_S}$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:coordinate_range_projector,thm:coordinate_range_projector_basic,lem:star_projection_matrices}
+    Part~(1) is immediate from the self-adjoint idempotence of $\Pi_S$ in
+    Theorem~\ref{thm:coordinate_range_projector_basic}, and Part~(2) follows
+    directly from Definition~\ref{def:coordinate_range_projector} by inverting
+    the basis representation between matrices and operators on $\ell^2(I)$.
+
+    For Part~(3), the orthogonality hypothesis means
+    $\Phi(\xi)\in\Phi(S)^\perp=\ker P_S$. By Part~(2),
+    $\Phi(\Pi_S\xi)=P_S(\Phi\xi)=0$, and applying $\Phi^{-1}$ yields
+    $\Pi_S\xi=0$.
+
+    For Part~(4), fix $\xi\in\C^I$. By
+    Theorem~\ref{thm:coordinate_range_projector_basic}, the vector
+    $\Pi_{S_2}\xi$ belongs to $\ran(L_{\Pi_{S_2}})=S_2$, so
+    $\sum_{i\in I}\overline{(\eta_1)_i}\,(\Pi_{S_2}\xi)_i=0$ for every
+    $\eta_1\in S_1$. Part~(3) applied to $\Pi_{S_1}$ and $\Pi_{S_2}\xi$ then
+    gives $(\Pi_{S_1}\Pi_{S_2})\xi=\Pi_{S_1}(\Pi_{S_2}\xi)=0$. Since this holds
+    for every $\xi\in\C^I$, we conclude that $\Pi_{S_1}\Pi_{S_2}=0$.
+
+    For Part~(5), evaluating Part~(2) at $\Phi(v)$ for each $v\in\C^I$ and
+    applying $\Phi^{-1}$ gives $L_{\Pi_S}=\Phi^{-1}\circ P_S\circ\Phi$.
+    Composition of left-multiplication operators corresponds to matrix
+    multiplication, so $L_{\Pi_S}^2=L_{\Pi_S^2}=L_{\Pi_S}$ by Part~(1). For
+    each $v\in\C^I$, the orthogonal decomposition in $\ell^2(I)$ gives
+    $P_S(\Phi v)=\Phi v-P_{S^\perp}(\Phi v)$, and applying $\Phi^{-1}$ yields
+    $L_{\Pi_S}(v)=v-\Phi^{-1}(P_{S^\perp}(\Phi v))$, that is,
+    $L_{\Pi_S}=\Id-\Phi^{-1}\circ P_{S^\perp}\circ\Phi$.
+
+    For Part~(6), let $Q\in\C^{I\times I}$ be the standard-basis matrix of $T$,
+    so $L_Q=T$ and the Euclidean operator of $Q$ is
+    $\Phi\circ T\circ\Phi^{-1}$. By Lemma~\ref{lem:star_projection_matrices},
+    $Q$ is self-adjoint and idempotent, and $\ran(L_Q)=\ran(T)=S$. Applying
+    Theorem~\ref{thm:coordinate_range_projector_basic} yields $Q=\Pi_S$, and
+    hence $T=L_Q=L_{\Pi_S}$.
+\end{proof}

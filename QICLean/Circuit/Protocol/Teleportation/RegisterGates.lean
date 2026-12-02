@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Circuit.Model.UnitaryPlacement
 import QICLean.Circuit.Model.UnitaryRegion
-import QICLean.Circuit.Protocol.Teleportation.LongRangeGates
+import QICLean.Circuit.Protocol.Teleportation.Chains
 
 /-!
 # Gates between distant registers of several sites in constant depth with measurements
@@ -435,21 +435,10 @@ theorem pairSites_backAll_subset (t : ℕ) : pairSites (backAll gs t) ⊆ zoneAl
 include hgs in
 /-- The backward chains invert the forward chains. -/
 theorem sitePerm_backAll_eq_inv {t : ℕ} (ht : t < s) :
-    sitePerm (backAll gs t) = (sitePerm (thereAll gs t))⁻¹ := by
-  refine Equiv.ext fun i ↦ ?_
-  rw [Equiv.Perm.eq_inv_iff_eq]
-  by_cases hi : ∃ g ∈ gs, i ∈ g.span
-  · obtain ⟨g, hg, hi⟩ := hi
-    have hfix : ∀ j ∉ (g.span : Set (Fin N)), sitePerm (g.back t) j = j := fun j hj ↦
-      sitePerm_apply_of_notMem fun hj' ↦ hj (g.allSites_back_subset_span ht hj')
-    have hmem := Equiv.Perm.apply_mem_of_forall_notMem hfix hi
-    rw [sitePerm_backAll_apply hgs ht hg hi, sitePerm_thereAll_apply hgs ht hg hmem,
-      g.sitePerm_back_eq_inv]
-    simp
-  · simp only [not_exists, not_and] at hi
-    rw [thereAll, backAll,
-      sitePerm_flatMap_apply_of_notMem (fun g _ ↦ g.allSites_back_subset_span ht) hi,
-      sitePerm_flatMap_apply_of_notMem (fun g _ ↦ g.allSites_there_subset_span ht) hi]
+    sitePerm (backAll gs t) = (sitePerm (thereAll gs t))⁻¹ :=
+  sitePerm_flatMap_there_eq_symm (fun g _ ↦ g.allSites_back_subset_span ht)
+    (fun g _ ↦ g.allSites_there_subset_span ht) hgs
+    fun g _ i ↦ by rw [g.sitePerm_back_eq_inv]; simp
 
 /-! ### The composite of the forward chains -/
 
