@@ -10,6 +10,7 @@ Authors: QICLean contributors
 
 import QICLean.Channel.Positive.AmplitudeDamping
 import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
+import QICLean.Channel.Positive.BasisMeasurePrepareReplacement
 import QICLean.Channel.Positive.BreuerHallIndecomposable
 import QICLean.Channel.Positive.BreuerHallMap
 import QICLean.Channel.Positive.ClassicalChernoffConverse
