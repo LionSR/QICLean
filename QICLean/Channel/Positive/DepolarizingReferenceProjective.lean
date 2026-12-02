@@ -8,11 +8,13 @@ import QICLean.Channel.Positive.DepolarizingProjective
 # Projective diameter for nonuniform depolarization
 
 Bounds from Reeb, Kastoryano and Wolf (arXiv:1102.5170, Appendix B).
-A lower scalar bound for the replacement state controls the diameter from
-above. Any two coordinate states give a logarithmic lower bound with two
-possibly different diagonal values. In an eigenbasis this gives the
-spectral witness from Equation (B2); the bounds coincide at a repeated
-minimum represented by two coordinate vectors.
+For state action \(T(\rho)=S+t\rho\) with \(t\ge0\), the bound
+\(S\succeq mI\), \(m>0\), gives \(\Delta(T)\le2\log(1+t/m)\).
+Distinct coordinates with \(s_i=\operatorname{Re}(S_{ii})>0\) and
+\(s_j=\operatorname{Re}(S_{jj})>0\) give the lower bound
+\(\log[(1+t/s_i)(1+t/s_j)]\le\Delta(T)\). The bounds agree if \(s_i=s_j=m\).
+If \(S\succeq0\), \(t>0\), the dimension is at least two, and one diagonal
+entry of \(S\) is zero, then \(\Delta(T)=\infty\).
 -/
 
 open scoped ComplexOrder ENNReal MatrixOrder
