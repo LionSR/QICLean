@@ -4711,10 +4711,25 @@ Theorem~\ref{thm:trace_norm_abs}.
     at coordinate $i$ and zero at all other diagonal coordinates.
 \end{proof}
 
+\begin{lemma}[Uniform comparison scale for a nonuniform fixed term]
+    \label{lem:affine_reference_output_comparison}
+    \lean{Matrix.affine_reference_output_comparison}
+    \leanok
+    \uses{def:density_matrices}
+    Let $S\ge mI$ for a real $m>0$ and let $t\ge0$. If $A,B$ are density
+    matrices, then $c(S+tB)\le S+tA$ for $c=m/(m+t)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:density_matrix_le_one}
+    Since $ct=(1-c)m$ and $0\le c\le1$, we have
+    \[
+        c(S+tB)\le cS+ctI\le cS+(1-c)S=S\le S+tA.
+    \]
+\end{proof}
+
 \begin{theorem}[Projective diameter bounds for nonuniform depolarization]
     \label{thm:nonuniform_depolarization_projective_bounds}
-    \lean{Matrix.affine_reference_output_comparison,
-        Matrix.positiveMapProjectiveDiameter_le_of_affine_reference_outputs,
+    \lean{Matrix.positiveMapProjectiveDiameter_le_of_affine_reference_outputs,
         Matrix.positiveMapProjectiveDiameter_ge_of_affine_reference_diagonals,
         Matrix.positiveMapProjectiveDiameter_eq_top_of_affine_reference_zero_diag,
         Matrix.positiveMapProjectiveDiameter_eq_of_affine_reference_repeated_floor}
@@ -4737,15 +4752,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     bounds of \cite[Appendix~B, Equations~(B2)--(B3)]{ReebKastoryanoWolf2011Hilbert}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:density_matrix_le_one,lem:positive_matrix_map_diameter_diagonal_obstruction,
+    \uses{lem:affine_reference_output_comparison,lem:positive_matrix_map_diameter_diagonal_obstruction,
         lem:coordinate_density_matrices,lem:positive_matrix_map_diameter_uniform_scale,
         lem:affine_reference_coordinate_diag}
-    Put $c=m/(m+t)$. Then $ct=(1-c)m$, and for any density matrices
-    $A,B$ the state inequality $B\le I$ gives
-    \[
-        c(S+tB)\le cS+ctI\le cS+(1-c)S=S\le S+tA.
-    \]
-    The uniform output comparison bounds the diameter by $-\log(c^2)$.
+    The comparison scale $c=m/(m+t)$ bounds the diameter by $-\log(c^2)$.
     For the reverse bound, take $X=T(E_{jj})$ and $Y=T(E_{ii})$.
     At coordinates $i,j$ the respective ratios are
     \[
