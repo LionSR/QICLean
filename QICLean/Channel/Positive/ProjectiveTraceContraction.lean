@@ -449,7 +449,6 @@ theorem positiveMapProjectiveDiameter_eq_zero_iff_replacement [NeZero D]
         toMatrix_positiveHermitianLift] at hm
       change T A = t • σ at hm
       have hs := congrArg Matrix.trace hm
-      change (T A).trace = (t • σ).trace at hs
       rw [htr, hA.2, ← Complex.coe_smul, trace_smul, hσ.2, smul_eq_mul, mul_one] at hs
       have ht₁ : t = 1 := by simpa using congrArg Complex.re hs.symm
       simpa [ht₁] using hm

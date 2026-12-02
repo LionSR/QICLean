@@ -2530,7 +2530,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     a single constant $a>0$. Then $\Delta(T)\le-\log(a^2)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:extended_projective_distance_finite,thm:extended_projective_distance_geometry,
+    \uses{thm:extended_projective_distance_finite,thm:positive_matrix_map_diameter_density_outputs,
         lem:salient_cone_ratios,lem:hermitian_psd_projective_order}
     The lower scale in each direction for a pair of density outputs is
     at least $a$. Their distance is therefore
@@ -2539,9 +2539,8 @@ Theorem~\ref{thm:trace_norm_abs}.
          & = -\log\bigl(\inf(T\rho/T\sigma)\inf(T\sigma/T\rho)\bigr) \\
          & \le -\log(a^2).
     \end{align}
-    Normalize the positive-definite inputs by their traces. Positive
-    rescaling does not change the distance, so the same bound applies
-    to the supremum over interior inputs.
+    The density-output criterion transfers this pairwise bound to
+    the interior diameter.
 \end{proof}
 
 \begin{lemma}[A diameter obstruction from output diagonals]
@@ -2588,10 +2587,15 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{thm:projective_diameter_bounds_boundary_images,thm:extended_projective_distance_geometry}
     Each output has trace one, so the boundary-image inequality applies
-    even to singular density inputs. Conversely, each interior input
-    has positive trace. Dividing by that trace gives a density matrix,
-    and linearity and invariance under positive rescaling preserve
-    the distance between the two outputs.
+    even to singular density inputs. Conversely, for interior inputs
+    $x=t\rho$, $y=s\tau$ with $t=\operatorname{tr}(x)>0$,
+    $s=\operatorname{tr}(y)>0$, the normalized matrices $\rho,\tau$ are
+    density matrices. Linearity and positive rescaling give
+    \[
+        \overline D_{C'}(Tx,Ty)
+        =\overline D_{C'}(tT\rho,sT\tau)
+        =\overline D_{C'}(T\rho,T\tau).
+    \]
 \end{proof}
 
 \begin{theorem}[Zero projective diameter characterizes replacement maps]
@@ -2605,13 +2609,17 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:positive_matrix_map_diameter_density_outputs,thm:extended_projective_distance_geometry}
-    If $\Delta(T)=0$, each pair of density outputs lies on a single
-    positive ray. Trace one makes the two outputs equal. Choose
-    $\sigma$ as the output of the maximally mixed state. Normalizing
-    a nonzero PSD input now gives the formula on the PSD cone.
-    Since this cone spans the complex matrix space, linearity extends
-    the formula to all inputs. Conversely all density outputs of a
-    replacement map are equal and hence have pairwise distance zero.
+    If $\Delta(T)=0$, fix the maximally mixed input $\omega$ and
+    set $\sigma=T\omega$. For each density input $\rho$ the vanishing
+    distance gives $T\rho=u\sigma$ with $u>0$, and taking the trace
+    gives $1=u$. For nonzero $X\succeq 0$, let $s=\operatorname{tr}(X)>0$
+    and $\rho=X/s$. Then
+    \[
+        T(X)=T(s\rho)=sT\rho=s\sigma=\operatorname{tr}(X)\sigma.
+    \]
+    Both linear maps agree on the PSD cone, which spans the complex
+    matrix space. Conversely, every density output of a replacement
+    map is $\sigma$, hence each pair has distance zero.
 \end{proof}
 
 \begin{theorem}[Finite diameter and common support of density outputs]
