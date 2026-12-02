@@ -6437,6 +6437,123 @@ Theorem~\ref{thm:trace_norm_abs}.
     Trace preservation and positivity give the reverse bound $\kappa(T_\sigma)\le1$.
 \end{proof}
 
+\begin{lemma}[Exact center of coordinate spikes at fixed mass]
+    \label{lem:finite_spike_center_fixed_mass}
+    \lean{FiniteSpike.vertex,FiniteSpike.radius,FiniteSpike.sum_vertex,
+        FiniteSpike.sum_abs_vertex_sub_uniform,FiniteSpike.radius_le_of_bounds,
+        FiniteSpike.isLeast_radius,FiniteSpike.abs_increment_le_radius,
+        FiniteSpike.radius_baseline}
+    \leanok
+    For $d\ge1$ let $v_i=b\mathbf{1}+s e_i$ for each coordinate $i$.
+    Each vertex has mass $db+s$. Among real vectors $p$ with
+    $\sum_j p_j=t$, the least worst-case absolute-sum distance to these
+    vertices is
+    \begin{align}
+        R_d(b,s,t)
+        &=\left|b+s-\frac{t}{d}\right|+(d-1)\left|b-\frac{t}{d}\right|.
+        \notag
+    \end{align}
+    The constant vector $p=(t/d)\mathbf{1}$ attains this bound.
+    If $d\ge2$ then $R_d(b,s,t)\ge |s|$, with equality at $t=db$.
+    The formula does not require the vertices or centers to be nonnegative.
+\end{lemma}
+\begin{proof}\leanok
+    Average $\sum_j|v_i(j)-p_j|$ over $i$. For a fixed $j$, the term
+    $|b+s-p_j|$ contributes once and $|b-p_j|$ contributes $d-1$ times.
+    The triangle inequality and $\sum_j p_j=t$ bound the average below
+    by $R_d(b,s,t)$. Every distance equals the bound at the constant
+    center. For $d\ge2$, the two absolute values alone sum to at least
+    $|s|$ by the scalar triangle inequality.
+\end{proof}
+
+\begin{lemma}[Real diagonal entries bound the trace norm from below]
+    \label{lem:trace_norm_abs_real_diagonal}
+    \lean{Matrix.sum_abs_re_diag_le_traceNorm}
+    \leanok
+    \uses{thm:trace_norm_variational}
+    For every complex square matrix $A$,
+    $\sum_j |\operatorname{Re}(A_{jj})|\le \lVert A\rVert_{\tr}$.
+    The matrix need not be Hermitian.
+\end{lemma}
+\begin{proof}\leanok
+    Put a sign of each real diagonal entry on the diagonal of a
+    unitary $U$, taking sign $1$ at zero. Then
+    $\operatorname{Re}\tr(A^\dagger U)=\sum_j|\operatorname{Re}(A_{jj})|$.
+    Apply trace-norm duality.
+\end{proof}
+
+\begin{theorem}[Spike preparations at prescribed real trace]
+    \label{thm:spike_basis_replacement_fixed_real_trace}
+    \lean{Matrix.spikeBasisPreparation,Matrix.uniformTraceCenter,Matrix.trace_uniformTraceCenter,
+        Matrix.uniformTraceCenter_posSemidef,Matrix.uniformTraceCenter_one_mem_densityMatrices,
+        Matrix.traceNorm_spikeBasisPreparation_sub_uniform,
+        Matrix.rectangularTraceNorm_spikeBasis_replacement_uniform_le,
+        Matrix.spikeBasis_replacement_lower_of_real_trace,
+        Matrix.isLeast_spikeBasis_replacement_of_real_trace}
+    \leanok
+    \uses{lem:finite_spike_center_fixed_mass,lem:trace_norm_abs_real_diagonal,
+        thm:basis_measure_prepare_reference_replacement}
+    In dimension $d\ge1$, let the $i$th basis preparation be diagonal
+    with entries $v_i=b\mathbf{1}+s e_i$. For a fixed nonempty finite
+    reference, minimize the worst-case trace-norm replacement error
+    among matrices $\zeta$ with $\operatorname{Re}\tr(\zeta)=t$.
+    The optimum is $R_d(b,s,t)$. The uniform center $(t/d)I$ attains
+    the bound for every reference. This center has trace $t$ and is
+    positive if $t\ge0$, and is a density matrix if $t=1$.
+\end{theorem}
+\begin{proof}\leanok
+    For the upper bound each preparation is at distance $R_d(b,s,t)$
+    from the uniform diagonal matrix, so the basis-preparation
+    comparison gives the same bound on joint states.
+    For the lower bound evaluate a candidate center on the product
+    basis inputs. The real diagonal of that center has mass $t$.
+    Each scalar absolute-sum error to this diagonal is bounded by
+    the corresponding trace-norm error, so the fixed-mass spike lower
+    bound applies even to non-Hermitian centers.
+\end{proof}
+
+\begin{theorem}[Exact noisy basis replacement radii]
+    \label{thm:noisy_basis_exact_replacement_radii}
+    \lean{Matrix.noisyBasisReadout,Matrix.noisyBasisReadout_eq_effectReadoutMap,
+        Matrix.isKrausCPTP_noisyBasisReadout,Matrix.traceMemoryCoefficient_smul_add_tracePrepareMap,
+        Matrix.noisyBasisReadout_eq_smul_add_tracePrepareMap,Matrix.traceMemoryCoefficient_noisyBasisReadout,
+        Matrix.isLeast_noisyBasisReadout_replacement_of_real_trace,
+        Matrix.isLeast_noisyBasisReadout_density_replacement,
+        Matrix.isLeast_noisyBasisReadout_unrestricted_replacement}
+    \leanok
+    \uses{thm:spike_basis_replacement_fixed_real_trace,thm:basis_measure_prepare_sharp_mean_bound,
+        thm:trace_memory_coefficient_characterizations}
+    Retain the outcome of the coordinate measurement with probability
+    $s\in[0,1]$ and otherwise return a uniformly chosen coordinate.
+    In positive dimension this is a completely positive
+    trace-preserving map with preparations
+    $((1-s)/d)I+s\ketbra{i}{i}$.
+    For every nonempty finite reference, the optimal error at
+    prescribed real trace $t$ is
+    \begin{align}
+        \left|s+\frac{1-s-t}{d}\right|
+        +(d-1)\left|\frac{1-s-t}{d}\right|.
+        \notag
+    \end{align}
+    For $d\ge2$ its trace-memory coefficient is $s$. Its optimal
+    error over density replacements is $2s(1-1/d)$, attained by $I/d$,
+    and its optimal error over arbitrary complex replacements is $s$,
+    attained by $((1-s)/d)I$. For $d=1$ the density replacement error
+    is zero.
+\end{theorem}
+\begin{proof}\leanok
+    The preparations are diagonal and nonnegative, with trace one.
+    The resulting map is $s$ times the exact coordinate measurement
+    plus replacement by the uniform background. A fixed trace
+    replacement cancels on differences of density inputs, while
+    scaling a map scales its trace-memory coefficient by the
+    absolute value of the scalar. The exact measurement has
+    coefficient one for $d\ge2$. The fixed-trace formula is the
+    spike radius with $b=(1-s)/d$. Specialize to $t=1$ and use the
+    uniform density center; for unrestricted trace the lower bound
+    $R_d(b,s,t)\ge s$ is attained at $t=1-s$.
+\end{proof}
+
 \begin{theorem}[State-minorization mass of qubit damping]
     \label{thm:state_minorization_amplitude_damping}
     \lean{Matrix.stateMinorizationMass_amplitudeDamping_eq_zero,
