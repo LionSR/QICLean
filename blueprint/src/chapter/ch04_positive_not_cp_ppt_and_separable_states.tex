@@ -330,40 +330,98 @@ the product positive operators, which is the form used below.
 
 \begin{theorem}[Applying a map to one factor distributes over a finite sum]
     \label{thm:tensor_map_id_sum}
-    \lean{Matrix.tensorMapId_sum}
+    \lean{Matrix.tensorMapId_sum,Matrix.idTensorMap_sum}
     \leanok
-    \uses{def:tensor_map_id}
-    For a linear map $T$ on the first factor and a finite family of bipartite
-    matrices,
-    $(T\otimes\id)(\sum_i f_i)=\sum_i (T\otimes\id)(f_i)$.
+    \uses{def:tensor_map_id,def:id_tensor_map}
+    Applying a linear map to either factor commutes with finite sums:
+    \[
+        (T\otimes\id)\Bigl(\sum_i f_i\Bigr)=\sum_i (T\otimes\id)(f_i),
+        \qquad
+        (\id\otimes T)\Bigl(\sum_i f_i\Bigr)=\sum_i (\id\otimes T)(f_i).
+    \]
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Applying a map to the first factor is linear in the bipartite matrix, so it
-    commutes with the finite sum.
+    Both factor extensions are linear in the bipartite input.
+\end{proof}
+
+\begin{theorem}[Local positive maps preserve separability]
+    \label{thm:local_positive_preserves_separable}
+    \lean{Matrix.IsSeparable.tensorMapId_of_isPositiveMap,
+        Matrix.IsSeparable.idTensorMap_of_isPositiveMap,
+        Matrix.isPositiveMap_iff_tensorMapId_separable_posSemidef,
+        Matrix.isPositiveMap_iff_idTensorMap_separable_posSemidef}
+    \leanok
+    \uses{def:is_separable,def:positive_map,def:tensor_map_id,def:id_tensor_map}
+    A positive linear map on either factor sends a separable matrix to a
+    separable matrix, including when its output dimension differs from its
+    input dimension. Conversely, if the unchanged factor is nonzero,
+    positivity of the local extension on every separable input
+    already characterizes positivity of the map itself.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:tensor_map_id_sum,thm:is_separable_kronecker,
+        thm:is_separable_pos_semidef}
+    As in \cite[Eq.~(6)]{Horodecki1999Reduction}, for a decomposition
+    $\rho=\sum_i A_i\otimes B_i$ into positive product terms,
+    \[
+        (T\otimes\id)(\rho)=\sum_i T(A_i)\otimes B_i.
+    \]
+    Every factor remains positive. In the converse direction, testing
+    $A\otimes I$ for a positive input $A$ gives a positive output with
+    the principal submatrix
+    \[
+        [(T\otimes\id)(A\otimes I)]_{(i,k),(j,k)}=T(A)_{ij},
+    \]
+    for any fixed coordinate $k$ of the unchanged factor. Thus $T(A)$
+    is positive. For a map on the second factor the same identities
+    apply with the two factors exchanged.
 \end{proof}
 
 \begin{theorem}[Reduction map at the first level on a separable state]
     \label{thm:is_separable_reduction_one}
-    \lean{Matrix.IsSeparable.tensorMapId_tEta_one_posSemidef}
+    \lean{Matrix.IsSeparable.tensorMapId_tEta_one,Matrix.IsSeparable.idTensorMap_tEta_one,
+        Matrix.IsSeparable.one_kronecker_traceLeft_sub,
+        Matrix.IsSeparable.traceRight_kronecker_one_sub,
+        Matrix.IsSeparable.tensorMapId_tEta_one_posSemidef,
+        Matrix.IsSeparable.idTensorMap_tEta_one_posSemidef}
     \leanok
-    \uses{def:is_separable, def:t_eta, thm:reduction_map_one_positive,
-        thm:tensor_map_id_sum}
-    For $d\ge 1$ and a separable matrix $\rho$ on $\MN{d}\otimes\MN{d'}$, applying
-    the reduction map $T_1(X)=\tr(X)\Id-X$ to the first factor keeps the result
-    positive semidefinite: $(T_1\otimes\id)(\rho)\ge 0$.
-    This is the separability instance of the operator inequality underlying the
-    reduction criterion at the first level.
+    \uses{def:is_separable,def:t_eta,thm:reduction_map_one_positive}
+    Applying the first-level reduction $T_1(X)=\tr(X) I-X$ to either
+    nonzero factor of a separable matrix preserves separability. In
+    particular, the residuals in \cite[Eqs.~(9)--(10)]{Horodecki1999Reduction},
+    $I\otimes\rho_2-\rho$ and
+    $\rho_1\otimes I-\rho$ are separable, hence positive semidefinite.
 \end{theorem}
+\begin{proof}\leanok
+    \uses{thm:local_positive_preserves_separable,thm:tensor_map_id_t_eta,
+        lem:id_tensor_map_t_eta,thm:is_separable_pos_semidef}
+    Apply local preservation for the positive map $T_1$ on each factor.
+    The marginal identities give
+    \[
+        (T_1\otimes\id)(\rho)=I\otimes\rho_2-\rho,\qquad
+        (\id\otimes T_1)(\rho)=\rho_1\otimes I-\rho.
+    \]
+    Both residuals are therefore separable and hence positive semidefinite.
+\end{proof}
 
-\begin{proof}
+\begin{corollary}[Normalized right reduction stays separable]
+    \label{cor:normalized_right_reduction_separable}
+    \lean{Matrix.trace_traceRight_kronecker_one_sub,Matrix.IsSeparable.normalized_reductionRight,
+        Matrix.trace_normalized_reductionRight}
     \leanok
-    The reduction map $T_1$ is positive, so it maps each positive semidefinite first
-    factor $A_i$ of $\rho=\sum_i A_i\otimes B_i$ to a positive semidefinite matrix.
-    The ampliation acts by $(T_1\otimes\id)(A_i\otimes B_i)=T_1(A_i)\otimes B_i$, each
-    summand is a Kronecker product of positive semidefinite matrices, and the sum is
-    positive semidefinite.
+    \uses{thm:is_separable_reduction_one,thm:is_separable_smul}
+    If the second factor has dimension $d'\ge2$, then
+    \[
+        \frac{\rho_1\otimes I-\rho}{d'-1}
+    \]
+    is separable and has trace one for every separable trace-one input $\rho$.
+\end{corollary}
+\begin{proof}\leanok
+    The trace of the numerator is $d'\tr(\rho_1)-\tr(\rho)
+    =(d'-1)\tr(\rho)$. Division by $d'-1$ preserves separability
+    and restores trace one.
 \end{proof}
 
 \subsection{Entanglement-breaking channels}

@@ -63,6 +63,7 @@ full criterion `Matrix.reductionCriterion_left_of_hasSchmidtNumberLE` and
 * `ChoiJamiolkowski.choiMatrix_reductionMap_eq_reductionWitness` -- the Choi
   operator of `T_n` is the witness `W_n`.
 * `Matrix.tensorMapId_tEta_eq` -- `(T_n ⊗ id)(ρ) = (1 ⊗ ρ₂) − n⁻¹ • ρ`.
+* `Matrix.idTensorMap_tEta_eq` -- `(id ⊗ T_n)(ρ) = (ρ₁ ⊗ 1) − n⁻¹ • ρ`.
 * `Matrix.reductionCriterion_left` and `Matrix.reductionCriterion_right` -- the
   **operator-implication step of Wolf eq. (3.18):** positivity of `(T_n ⊗ id)(ρ)`
   yields `n • (1 ⊗ ρ₂) ≥ ρ`, and positivity of `(T_n ⊗ id)(ρ^swap)` --
@@ -194,6 +195,16 @@ theorem tensorMapId_tEta_eq (η : ℝ) (ρ : Matrix (Fin D × Fin D') (Fin D × 
   simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, bipartiteSlice_apply,
     trace_bipartiteSlice, kroneckerMap_apply, smul_eq_mul]
   by_cases hij : i₁ = j₁ <;> simp [hij]
+
+/-- The second-factor form of the reduction identity uses the marginal on the first factor. -/
+theorem idTensorMap_tEta_eq (η : ℝ) (ρ : Matrix (Fin D × Fin D') (Fin D × Fin D') ℂ) :
+    idTensorMap (tEta D' η) ρ =
+      traceRight ρ ⊗ₖ (1 : Matrix (Fin D') (Fin D') ℂ) - ((η : ℂ)⁻¹) • ρ := by
+  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
+  have ht : (bipartiteBlock ρ i₁ j₁).trace = traceRight ρ i₁ j₁ := by
+    simp only [Matrix.trace, Matrix.diag, bipartiteBlock_apply, traceRight_apply]
+  rw [idTensorMap_apply, tEta_apply]
+  simp only [sub_apply, smul_apply, bipartiteBlock_apply, ht, kroneckerMap_apply, smul_eq_mul]
 
 /-- **Operator-implication step of Wolf's reduction criterion (eq. (3.18)), first
 form.** If applying `T_n` to the first tensor factor of a bipartite matrix `ρ`
