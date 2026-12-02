@@ -14,7 +14,11 @@ With both vectors nonzero, a finite distance bound passes to limits.
 Compactify the sandwich scale using \(t=a/(1+a)\): at \(t=0\) the
 first vector would be zero, and at \(t=1\) the second would be zero.
 This yields the closure law of Eveson–Nussbaum, Proposition 2.9(d),
-for the diameter over nonzero points with infinite distance allowed.
+in the normed-space setting. The source takes comparable pairs in a
+Hausdorff topological vector space; this result instead takes every
+nonzero pair in a normed closed salient cone, assigning infinite distance
+to incomparable pairs. It includes a counterexample for the all-pair
+diameter if closure adds the origin.
 -/
 
 open Set
@@ -176,26 +180,47 @@ theorem iSup_projectiveEDist_closure_diff_zero
       (le_iSup_of_le (⟨y.val, subset_closure y.prop.1, y.prop.2⟩ : ↥(closure S \ {0})) le_rfl)
 
 /-- The nonzero part of the closed convex hull has the extended projective
-diameter of the original set of nonzero cone points. -/
+diameter over the nonzero part of the original set of cone points. -/
 theorem iSup_projectiveEDist_closedConvexHull_diff_zero
-    (hs : (C : ConvexCone ℝ E).Salient) (S : Set E) (hS : S ⊆ C) (hS₀ : (0 : E) ∉ S) :
+    (hs : (C : ConvexCone ℝ E).Salient) (S : Set E) (hS : S ⊆ C) :
     (⨆ x : ↥(closure (convexHull ℝ S) \ {0}), ⨆ y : ↥(closure (convexHull ℝ S) \ {0}),
-      C.projectiveEDist x.val y.val) = ⨆ x : S, ⨆ y : S, C.projectiveEDist x.val y.val := by
+      C.projectiveEDist x.val y.val) =
+      ⨆ x : ↥(S \ {0}), ⨆ y : ↥(S \ {0}), C.projectiveEDist x.val y.val := by
   let H := convexHull ℝ S
   have hH : H ⊆ C := convexHull_min hS C.convex
-  have hH₀ : (0 : E) ∉ H := by
-    intro hz
-    obtain ⟨ι, _, w, a, hw, hw₁, ha, he⟩ := mem_convexHull_iff_exists_fintype.mp hz
-    obtain ⟨i, _, hi⟩ := (Finset.sum_pos_iff_of_nonneg fun j _ => hw j).1
-      (hw₁.symm ▸ zero_lt_one)
-    have hw₀ : ∃ j, 0 < w j := ⟨i, hi⟩
-    exact (sum_smul_mem_and_ne_zero hs a w (fun i => hS (ha i))
-      (fun i h => hS₀ (h ▸ ha i)) hw hw₀).2 he
-  have he : H \ {0} = H := by
-    ext x
-    exact ⟨fun h => h.1, fun h => ⟨h, fun hz => hH₀ (hz ▸ h)⟩⟩
   change (⨆ x : ↥(closure H \ {0}), ⨆ y : ↥(closure H \ {0}), _) = _
-  rw [iSup_projectiveEDist_closure_diff_zero hs H hH, he]
-  exact iSup_projectiveEDist_convexHull hs S hS hS₀
+  rw [iSup_projectiveEDist_closure_diff_zero hs H hH]
+  exact iSup_projectiveEDist_convexHull_diff_zero hs S hS
+
+/-- Taking closure need not preserve the all-pair diameter: adding zero
+to a nonzero positive ray changes the diameter from zero to infinity. -/
+theorem exists_projective_diameter_closure_eq_top
+    (hs : (C : ConvexCone ℝ E).Salient) {x : E} (hx : x ∈ C) (hx₀ : x ≠ 0) :
+    ∃ S : Set E, S ⊆ C ∧ (0 : E) ∉ S ∧
+      (⨆ u : S, ⨆ v : S, C.projectiveEDist u.val v.val) = 0 ∧
+      (⨆ u : closure S, ⨆ v : closure S, C.projectiveEDist u.val v.val) = ⊤ := by
+  let f (t : ℝ) := t • x
+  let S := f '' Ioi (0 : ℝ)
+  refine ⟨S, ?_, ?_, ?_, ?_⟩
+  · rintro _ ⟨t, ht, rfl⟩
+    exact C.smul_mem hx ht.le
+  · rintro ⟨t, ht, h⟩
+    exact smul_ne_zero ht.ne' hx₀ h
+  · apply bot_unique
+    refine iSup_le fun ⟨u, hu⟩ => iSup_le fun ⟨v, hv⟩ => ?_
+    obtain ⟨a, ha, rfl⟩ := hu
+    obtain ⟨b, hb, rfl⟩ := hv
+    change C.projectiveEDist (a • x) (b • x) ≤ 0
+    rw [projectiveEDist_pos_smul_pos_smul hs hx hx hx₀ hx₀ ha hb, projectiveEDist_self hs hx]
+  · have hf : Continuous f := continuous_id.smul continuous_const
+    have h₀ : (0 : ℝ) ∈ closure (Ioi (0 : ℝ)) := by
+      rw [closure_Ioi]
+      exact le_rfl (a := (0 : ℝ))
+    have hz : (0 : E) ∈ closure S :=
+      image_closure_subset_closure_image hf ⟨0, h₀, zero_smul ℝ x⟩
+    have hX : x ∈ closure S := subset_closure ⟨1, (show (0 : ℝ) < 1 from zero_lt_one), one_smul ℝ x⟩
+    apply top_unique
+    rw [← C.projectiveEDist_zero_left hx₀]
+    exact le_iSup_of_le (⟨0, hz⟩ : closure S) (le_iSup_of_le (⟨x, hX⟩ : closure S) le_rfl)
 
 end ProperCone

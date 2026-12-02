@@ -5244,10 +5244,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     convex hull has the same extended Hilbert diameter as $S$.
     For a finite family this diameter is also the supremum over all
     nonnegative mixtures with some positive weight, without requiring the
-    weights to sum to one. The convex-hull statement formalizes the
-    nonzero-generator case of
-    \cite[Proposition~2.9(b)]{EvesonNussbaum1995BirkhoffHopf},
-    with infinite distance allowed between incomparable generators.
+    weights to sum to one.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:projective_distance_positive_mixture_bound}
@@ -5257,6 +5254,44 @@ Theorem~\ref{thm:trace_norm_abs}.
     $S\subseteq\operatorname{conv}(S)$. For unrestricted finite
     mixtures the same upper bound applies, and the original family
     is recovered by weights supported at a single generator.
+\end{proof}
+
+\begin{theorem}[Convexification with zero generators]
+    \label{thm:projective_diameter_convex_hull_with_zero}
+    \lean{ProperCone.exists_pos_smul_mem_convexHull_diff_zero,
+        ProperCone.iSup_projectiveEDist_convexHull_diff_zero,
+        ProperCone.iSup_projectiveEDist_convexHull_all_pairs}
+    \leanok
+    \uses{def:extended_projective_distance}
+    Every nonzero point of $\operatorname{conv}(S)$ is a positive
+    multiple of a point in $\operatorname{conv}(S\setminus\{0\})$.
+    Consequently, if $S$ lies in a closed salient cone, then
+    $S$ and $\operatorname{conv}(S)$ have equal diameters measured
+    over nonzero pairs. They also have equal all-pair diameters when
+    a mixed zero/nonzero pair is assigned infinite distance.
+    Neither equality assumes $0\notin S$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:projective_diameter_convex_hull,thm:extended_projective_distance_geometry}
+    In a convex combination $x=\sum_i w_i x_i\ne0$, let
+    $a=\sum_{i:x_i\ne0}w_i$. Then $a>0$ and
+    \[
+        x=a\sum_{i:x_i\ne0}(w_i/a)x_i.
+    \]
+    Removing zero generators therefore does not remove any nonzero
+    rays. Positive rescaling preserves distance, so the nonzero-pair
+    equality follows from the convex-hull theorem for zero-free sets.
+    For the all-pair equality, both diameters are infinite if $S$
+    contains both zero and a nonzero point. If $S$ consists of zero
+    alone, the hull is the same singleton. Otherwise use the zero-free
+    theorem.
+
+    \cite[Proposition~2.9(b)]{EvesonNussbaum1995BirkhoffHopf}
+    uses comparable pairs in an algebraic cone and allows zero
+    in the generating set. The statements here use QICLean's
+    extended distance in a normed closed salient cone, so an
+    incomparable nonzero pair contributes $+\infty$ rather than
+    being omitted.
 \end{proof}
 
 \begin{theorem}[Projective bounds pass to nonzero limits]
@@ -5296,21 +5331,37 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:extended_projective_distance}
     A subset of a closed salient cone and its closure have equal
     extended projective diameters when zero is omitted on both sides.
-    If the original set omits zero, the nonzero part of its closed
-    convex hull also has that diameter. The closure assertion
-    corresponds to \cite[Proposition~2.9(d)]{EvesonNussbaum1995BirkhoffHopf},
-    with infinite distances allowed between incomparable points.
+    The nonzero part of its closed convex hull also has that
+    diameter, whether or not the original set contains zero.
+    \cite[Proposition~2.9(d)]{EvesonNussbaum1995BirkhoffHopf}
+    treats comparable pairs in a Hausdorff topological vector
+    space; here the ambient space is normed and incomparable
+    nonzero pairs have infinite distance.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:projective_distance_nonzero_limits,thm:projective_diameter_convex_hull,
-        lem:nonzero_positive_mixture_in_cone}
+    \uses{thm:projective_distance_nonzero_limits,thm:projective_diameter_convex_hull_with_zero}
     Every nonzero point of $\overline S$ lies in
     $\overline{S\setminus\{0\}}$ since adjoining the singleton zero
     adds at most zero to the closure. Apply the limit bound with the
     original nonzero-pair diameter as $R$; the opposite bound is
-    immediate from inclusion. Convex combinations of nonzero cone
-    points stay nonzero by salience, so applying this closure result
-    after the convex-hull theorem gives the second assertion.
+    immediate from inclusion. Applying the same closure result to
+    $\operatorname{conv}(S)$ gives the closed-convex-hull assertion.
+\end{proof}
+
+\begin{proposition}[The origin can increase the all-pair diameter under closure]
+    \label{ex:zero_limit_projective_diameter}
+    \lean{ProperCone.exists_projective_diameter_closure_eq_top}
+    \leanok
+    \uses{def:extended_projective_distance}
+    In any closed salient cone with a nonzero point, there is a subset
+    of diameter zero whose closure has infinite all-pair diameter.
+\end{proposition}
+\begin{proof}\leanok
+    \uses{thm:extended_projective_distance_geometry}
+    Fix $x\ne0$ in the cone and take $S=\{tx:t>0\}$. Every pair in
+    $S$ has distance zero by positive rescaling, but
+    $tx\to0$ as $t\downarrow0$. Thus $0,x\in\overline S$, and
+    their extended distance is infinite.
 \end{proof}
 
 \subsection{Optimality of the Birkhoff contraction factor}

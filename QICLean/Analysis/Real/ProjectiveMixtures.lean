@@ -9,10 +9,14 @@ import Mathlib.Analysis.Convex.Combination
 /-!
 # Hilbert diameter of positive mixtures
 
-The projective diameter of nonzero cone points is unchanged when
-convex combinations are added. This is the nonzero-generator case of
-Eveson–Nussbaum (1995), Proposition 2.9(b), with noncomparable pairs
-assigned infinite distance. Finite positive mixtures give the same diameter.
+Convexification preserves the diameter over nonzero points, also
+when the generators include zero. The order-sandwich proof follows
+Eveson–Nussbaum (1995), Proposition 2.9(b), but the conventions differ:
+the source treats comparable pairs in an algebraic cone; here the ambient
+cone is closed and salient in a real normed space, and incomparable pairs
+have infinite distance. Both the nonzero-pair and all-pair supremum
+conventions are proved; finite positive mixtures give the same diameter
+as their nonzero generators.
 -/
 
 open scoped BigOperators ENNReal
@@ -213,5 +217,104 @@ theorem iSup_projectiveEDist_convexHull (hs : (C : ConvexCone ℝ E).Salient)
   · refine iSup_le fun x => iSup_le fun y => ?_
     exact le_iSup_of_le (⟨x.val, subset_convexHull ℝ S x.prop⟩ : convexHull ℝ S)
       (le_iSup_of_le (⟨y.val, subset_convexHull ℝ S y.prop⟩ : convexHull ℝ S) le_rfl)
+
+/-- A nonzero point of a convex hull lies on the positive ray of a convex
+combination of nonzero generators. Discard zero summands and renormalize
+the remaining weights. -/
+theorem exists_pos_smul_mem_convexHull_diff_zero {S : Set E} {x : E}
+    (hx : x ∈ convexHull ℝ S) (hx₀ : x ≠ 0) :
+    ∃ y ∈ convexHull ℝ (S \ {0}), ∃ a : ℝ, 0 < a ∧ x = a • y := by
+  classical
+  obtain ⟨ι, _, w, z, hw, _, hz, he⟩ := mem_convexHull_iff_exists_fintype.mp hx
+  let I := {i : ι // z i ≠ 0}
+  let v (i : I) := w i.val
+  let p (i : I) := z i.val
+  let a := ∑ i : I, v i
+  have ha₀ : 0 ≤ a := Finset.sum_nonneg fun i _ => hw i.val
+  have hs : (∑ i : I, v i • p i) = x := by
+    calc
+      (∑ i : I, v i • p i) = ∑ i ∈ Finset.univ.filter (fun i => z i ≠ 0), w i • z i := by
+        symm
+        exact Finset.sum_subtype _ (by simp) (fun i => w i • z i)
+      _ = ∑ i, w i • z i := by
+        apply Finset.sum_subset (Finset.filter_subset _ _)
+        intro i _ hi
+        have hzi : z i = 0 := by simpa using hi
+        rw [hzi, smul_zero]
+      _ = x := he
+  have ha : 0 < a := by
+    refine lt_of_le_of_ne ha₀ fun h => hx₀ ?_
+    have hzero := (Finset.sum_eq_zero_iff_of_nonneg fun (i : I) _ => hw i.val).1 h.symm
+    rw [← hs]
+    exact Finset.sum_eq_zero fun i hi => by rw [show v i = 0 from hzero i hi, zero_smul]
+  let u (i : I) := a⁻¹ * v i
+  let y := ∑ i : I, u i • p i
+  have hu : ∑ i : I, u i = 1 := by
+    dsimp only [u]
+    rw [← Finset.mul_sum, inv_mul_cancel₀ ha.ne']
+  have hy : y ∈ convexHull ℝ (S \ {0}) :=
+    mem_convexHull_of_exists_fintype u p (fun i => mul_nonneg (inv_nonneg.mpr ha.le) (hw i.val))
+      hu (fun i => ⟨hz i.val, i.prop⟩) rfl
+  refine ⟨y, hy, a, ha, ?_⟩
+  rw [← hs]
+  simp only [y, Finset.smul_sum, u, smul_smul, ← mul_assoc, mul_inv_cancel₀ ha.ne', one_mul]
+
+/-- Convexification preserves the nonzero-pair diameter even when the
+generating set contains zero. -/
+theorem iSup_projectiveEDist_convexHull_diff_zero
+    (hs : (C : ConvexCone ℝ E).Salient) (S : Set E) (hS : S ⊆ C) :
+    (⨆ x : ↥(convexHull ℝ S \ {0}), ⨆ y : ↥(convexHull ℝ S \ {0}),
+      C.projectiveEDist x.val y.val) =
+      ⨆ x : ↥(S \ {0}), ⨆ y : ↥(S \ {0}), C.projectiveEDist x.val y.val := by
+  let A := S \ {0}
+  let H := convexHull ℝ A
+  have hA : A ⊆ C := fun _ h => hS h.1
+  have hH : H ⊆ C := convexHull_min hA C.convex
+  have hA₀ : (0 : E) ∉ A := fun h => h.2 rfl
+  apply le_antisymm
+  · refine iSup_le fun ⟨x, hx, hx₀⟩ => iSup_le fun ⟨y, hy, hy₀⟩ => ?_
+    obtain ⟨u, hu, a, ha, rfl⟩ := exists_pos_smul_mem_convexHull_diff_zero hx hx₀
+    obtain ⟨v, hv, b, hb, rfl⟩ := exists_pos_smul_mem_convexHull_diff_zero hy hy₀
+    have hu₀ : u ≠ 0 := fun h => hx₀ (by simp [h])
+    have hv₀ : v ≠ 0 := fun h => hy₀ (by simp [h])
+    change C.projectiveEDist (a • u) (b • v) ≤ _
+    rw [projectiveEDist_pos_smul_pos_smul hs (hH hu) (hH hv) hu₀ hv₀ ha hb]
+    have hle : C.projectiveEDist u v ≤ ⨆ x : H, ⨆ y : H, C.projectiveEDist x.val y.val :=
+      le_iSup_of_le (⟨u, hu⟩ : H) (le_iSup_of_le (⟨v, hv⟩ : H) le_rfl)
+    exact hle.trans_eq (iSup_projectiveEDist_convexHull hs A hA hA₀)
+  · refine iSup_le fun x => iSup_le fun y => ?_
+    exact le_iSup_of_le (⟨x.val, subset_convexHull ℝ S x.prop.1, x.prop.2⟩ :
+      ↥(convexHull ℝ S \ {0}))
+      (le_iSup_of_le (⟨y.val, subset_convexHull ℝ S y.prop.1, y.prop.2⟩ :
+        ↥(convexHull ℝ S \ {0})) le_rfl)
+
+/-- Convexification also preserves the all-pair diameter in the convention
+that a mixed zero/nonzero pair has infinite distance. -/
+theorem iSup_projectiveEDist_convexHull_all_pairs
+    (hs : (C : ConvexCone ℝ E).Salient) (S : Set E) (hS : S ⊆ C) :
+    (⨆ x : convexHull ℝ S, ⨆ y : convexHull ℝ S, C.projectiveEDist x.val y.val) =
+      ⨆ x : S, ⨆ y : S, C.projectiveEDist x.val y.val := by
+  by_cases h₀ : (0 : E) ∈ S
+  · by_cases h : ∃ x ∈ S, x ≠ 0
+    · obtain ⟨x, hx, hx₀⟩ := h
+      have htop : (⨆ u : S, ⨆ v : S, C.projectiveEDist u.val v.val) = ⊤ := by
+        apply top_unique
+        rw [← C.projectiveEDist_zero_left hx₀]
+        exact le_iSup_of_le (⟨0, h₀⟩ : S) (le_iSup_of_le (⟨x, hx⟩ : S) le_rfl)
+      rw [htop]
+      apply top_unique
+      rw [← C.projectiveEDist_zero_left hx₀]
+      exact le_iSup_of_le (⟨0, subset_convexHull ℝ S h₀⟩ : convexHull ℝ S)
+        (le_iSup_of_le (⟨x, subset_convexHull ℝ S hx⟩ : convexHull ℝ S) le_rfl)
+    · have hS' : S = {0} := by
+        ext x
+        constructor
+        · intro hx
+          by_contra hx₀
+          exact h ⟨x, hx, hx₀⟩
+        · rintro rfl
+          exact h₀
+      rw [hS', convexHull_singleton]
+  · exact iSup_projectiveEDist_convexHull hs S hS h₀
 
 end ProperCone
