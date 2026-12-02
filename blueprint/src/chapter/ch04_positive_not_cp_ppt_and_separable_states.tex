@@ -330,18 +330,20 @@ the product positive operators, which is the form used below.
 
 \begin{theorem}[Applying a map to one factor distributes over a finite sum]
     \label{thm:tensor_map_id_sum}
-    \lean{Matrix.tensorMapId_sum}
+    \lean{Matrix.tensorMapId_sum,Matrix.idTensorMap_sum}
     \leanok
-    \uses{def:tensor_map_id}
-    For a linear map $T$ on the first factor and a finite family of bipartite
-    matrices,
-    $(T\otimes\id)(\sum_i f_i)=\sum_i (T\otimes\id)(f_i)$.
+    \uses{def:tensor_map_id,def:id_tensor_map}
+    Applying a linear map to either factor commutes with finite sums:
+    \[
+        (T\otimes\id)\Bigl(\sum_i f_i\Bigr)=\sum_i (T\otimes\id)(f_i),
+        \qquad
+        (\id\otimes T)\Bigl(\sum_i f_i\Bigr)=\sum_i (\id\otimes T)(f_i).
+    \]
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Applying a map to the first factor is linear in the bipartite matrix, so it
-    commutes with the finite sum.
+    Both factor extensions are linear in the bipartite input.
 \end{proof}
 
 \begin{theorem}[Local positive maps preserve separability]
@@ -385,7 +387,7 @@ the product positive operators, which is the form used below.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:local_positive_preserves_separable,thm:tensor_map_id_t_eta,
-        lem:id_tensor_map_t_eta}
+        lem:id_tensor_map_t_eta,thm:is_separable_pos_semidef}
     The map $T_1$ is positive. Apply local preservation on the appropriate
     factor, then expand with the corresponding marginal identity.
 \end{proof}

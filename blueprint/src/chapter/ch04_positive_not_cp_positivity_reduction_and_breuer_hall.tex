@@ -623,10 +623,19 @@ of a bipartite state whose Schmidt number is at most $n$.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The trace of the second-factor block at row and column $i_1,j_1$
-    is $(\rho_1)_{i_1 j_1}$. The trace term of $T_\eta$ multiplies that
-    entry by the identity on the second factor, and the remaining term
-    is $-\eta^{-1}$ times the original block.
+    Write $B^{(i_1,j_1)}$ for the second-factor block with entries
+    $B^{(i_1,j_1)}_{i_2 j_2}=\rho_{(i_1,i_2),(j_1,j_2)}$. Its trace is
+    \[
+        \tr(B^{(i_1,j_1)})
+        =\sum_{k_2}\rho_{(i_1,k_2),(j_1,k_2)}
+        =(\rho_1)_{i_1 j_1}.
+    \]
+    Applying $T_\eta$ to that block gives
+    \[
+        ((\id\otimes T_\eta)(\rho))_{(i_1,i_2),(j_1,j_2)}
+        =(\rho_1)_{i_1 j_1}\delta_{i_2 j_2}
+            -\eta^{-1}\rho_{(i_1,i_2),(j_1,j_2)}.
+    \]
 \end{proof}
 
 \begin{theorem}[Operator-implication step of the reduction criterion]

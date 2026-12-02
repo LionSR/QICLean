@@ -204,6 +204,13 @@ theorem tensorMapId_sum {d'' : ℕ}
     tensorMapId T (∑ i ∈ s, f i) = ∑ i ∈ s, tensorMapId T (f i) :=
   map_sum (tensorMapIdLM T) f s
 
+/-- Applying a map to the second factor commutes with finite sums. -/
+theorem idTensorMap_sum {d'' : ℕ}
+    (T : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d'') (Fin d'') ℂ) {ι : Type*}
+    (s : Finset ι) (f : ι → Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
+    idTensorMap T (∑ i ∈ s, f i) = ∑ i ∈ s, idTensorMap T (f i) :=
+  map_sum (idTensorMapLM T) f s
+
 /-- A positive, possibly rectangular map on the first factor preserves the separable cone.
 It does not have to be completely positive. -/
 theorem IsSeparable.tensorMapId_of_isPositiveMap {dOut : ℕ}
@@ -222,10 +229,9 @@ theorem IsSeparable.idTensorMap_of_isPositiveMap {dOut : ℕ}
     {T : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin dOut) (Fin dOut) ℂ}
     (hT : IsPositiveMap T) : IsSeparable (idTensorMap T ρ) := by
   obtain ⟨ι, _, A, B, hAB, rfl⟩ := hρ
-  change IsSeparable (idTensorMapLM T (∑ i, A i ⊗ₖ B i))
-  rw [map_sum]
+  rw [idTensorMap_sum]
   refine isSeparable_sum Finset.univ fun i _ => ?_
-  rw [idTensorMapLM_apply, idTensorMap_kronecker]
+  rw [idTensorMap_kronecker]
   exact isSeparable_kronecker (hAB i).1 (hT (B i) (hAB i).2)
 
 /-- Testing the first-factor extension on the separable cone suffices to detect positivity
