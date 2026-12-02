@@ -5287,6 +5287,78 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
 \end{proof}
 
+\begin{theorem}[Projective diameter under composition]
+    \label{thm:projective_diameter_composition}
+    \lean{ProperCone.projectiveDiameter_comp_le_first,ProperCone.projectiveDiameter_comp_le_second,
+        ProperCone.projectiveDiameter_comp_le_factor_mul}
+    \leanok
+    Let $T:C\to K$ and $S:K\to L$ be continuous positive linear maps
+    between closed real cones. Assume $K$ and $L$ are salient and $K$
+    has nonempty interior. The diameter over interior inputs satisfies
+    \[
+        \Delta(ST)\le \min\{\Delta(T),\Delta(S)\},\qquad
+        \Delta(ST)\le \kappa(S)\Delta(T)\quad\text{if }\Delta(T)<\infty,
+    \]
+    where $\kappa(S)=\tanh(\Delta(S)/4)$, with $\kappa(S)=1$ at infinite diameter.
+    The first bound $\Delta(ST)\le\Delta(T)$ does not require $K$ to have interior.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:extended_projective_distance_nonexpansive,
+        thm:projective_diameter_bounds_boundary_images,thm:birkhoff_contraction_finite_distance_boundary}
+    The zero composition has diameter zero. Otherwise its images on
+    interior inputs are nonzero. For each interior pair $x,y$ of $C$,
+    \[
+        D_L(STx,STy)\le D_K(Tx,Ty)\le\Delta(T),\qquad
+        D_L(STx,STy)\le\Delta(S).
+    \]
+    The second inequality uses the boundary estimate even when $Tx,Ty$
+    are not interior. When $\Delta(T)$ is finite, contraction on finite
+    boundary distances gives $D_L(STx,STy)\le\kappa(S)D_K(Tx,Ty)$.
+    Taking suprema yields the claims.
+\end{proof}
+
+\begin{theorem}[Submultiplicativity of the Birkhoff contraction coefficient]
+    \label{thm:birkhoff_coefficient_submultiplicative}
+    \lean{ProperCone.projectiveContractionFactor_comp_le_mul}
+    \leanok
+    Under the same cone hypotheses, with $C$ also salient,
+    \[
+        \kappa(ST)\le \kappa(S)\kappa(T).
+    \]
+    In particular, interior preservation is not assumed. This is the
+    submultiplicativity following \cite[Equation~(12)]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:birkhoff_extended_interior_diameter,thm:birkhoff_contraction_finite_distance_boundary,
+        thm:birkhoff_hopf_least_interior_factor}
+    If $ST=0$, its coefficient is zero. Otherwise, each interior pair
+    has nonzero first images and finite distance $D_K(Tx,Ty)$ by
+    first-map contraction. Apply boundary contraction to the second map:
+    \[
+        D_L(STx,STy)\le\kappa(S)D_K(Tx,Ty)
+            \le\kappa(S)\kappa(T)D_C(x,y).
+    \]
+    Sharpness on interior pairs bounds $\kappa(ST)$ by this product.
+\end{proof}
+
+\begin{theorem}[Geometric bounds for positive powers]
+    \label{thm:birkhoff_composition_power_bounds}
+    \lean{ProperCone.projectiveContractionFactor_pow_succ_le,ProperCone.projectiveDiameter_pow_succ_le}
+    \leanok
+    Let $T$ be a continuous positive endomorphism of a closed salient
+    cone with nonempty interior. For every $m\ge 1$,
+    \[
+        \kappa(T^m)\le\kappa(T)^m,\qquad
+        \Delta(T^m)\le\kappa(T)^{m-1}\Delta(T)\quad\text{if }\Delta(T)<\infty.
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:birkhoff_coefficient_submultiplicative,thm:projective_diameter_composition}
+    Apply the composition bounds to $T\circ T^m$. In the finite-diameter
+    case, $\Delta(T^m)\le\kappa(T)^{m-1}\Delta(T)<\infty$ at each step,
+    so the estimate $\Delta(T^{m+1})\le\kappa(T)\Delta(T^m)$ can be iterated.
+\end{proof}
+
 \begin{theorem}[Supremum of interior contraction ratios]
     \label{thm:birkhoff_hopf_interior_ratio_supremum}
     \lean{ProperCone.iSup_projectiveEDist_ratio_eq_projectiveContractionFactor}
