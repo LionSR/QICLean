@@ -47,6 +47,7 @@ import QICLean.Channel.Positive.TraceMemoryRates
 import QICLean.Channel.Positive.TraceMemoryReplacement
 import QICLean.Channel.Positive.TraceMemorySaturation
 import QICLean.Channel.Positive.TraceMemoryStationaryState
+import QICLean.Channel.Positive.TraceMemoryStationaryUniqueness
 import QICLean.Channel.Positive.TraceNormContractionCoefficient
 import QICLean.Channel.Positive.TransposeDepolarizing
 import QICLean.Channel.Positive.TransposeDepolarizingFamily
