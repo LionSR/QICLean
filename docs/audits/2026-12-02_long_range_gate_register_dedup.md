@@ -27,14 +27,28 @@ To eliminate the duplication:
    `depth_rounds_le`, `forall_rounds`, and `isImplementationOn_rounds` directly from
    `RegisterGate.rounds` and `RegisterGate.isUnitaryCircuit_localProd` at `s = 1`, `K = 1`.
 4. All externally consumed declarations of `LongRangeGate` retain compatible signatures; no
-   downstream module (`GeneralLongRangeGates.lean`, `BridgedChains.lean`,
-   `OverlappingLongRangeGates.lean`) required modification.
+   downstream QICLean module (`GeneralLongRangeGates.lean`, `BridgedChains.lean`,
+   `OverlappingLongRangeGates.lean`) or downstream TNLean Lean module
+   (`TNLean/MPS/Preparation/Circuit/TreeMeasurement.lean`, which uses only `LongRangeGate` fields
+   and `far`, `span`, `interior`, `mem_span`, `mem_interior`, `op`, `op_mem_supportedOperators`,
+   `interior_subset_span`, `rounds`, `depth_rounds_le`, `forall_rounds`,
+   `isImplementationOn_rounds`) requires any Lean modification.
+5. **Coordinated downstream TNLean blueprint update (`LionSR/TNLean#11151`):** TNLean's active
+   blueprint chapter `blueprint/src/chapter/ch33_local_quantum_circuits_teleportation.tex`
+   (`thm:qc_long_range_layer`) currently tags the 27 removed internal `LongRangeGate.*` names on
+   TNLean's older pinned QICLean revision (`2b43b3aeb6e512dce9b0939c2036da1d4511ec04`). The
+   coordinated open PR `LionSR/TNLean#11151` bumps TNLean's QICLean pin to this commit and rewrites
+   `thm:qc_long_range_layer` to cite the surviving/new `LongRangeGate` declarations
+   (`toRegisterGate`, `toRegisterGate_op`, `pairwise_disjoint_toRegisterGate`, etc.) alongside
+   moving the `CoordinateRangeProjector` callers directly onto QICLean.
 
 ## Removed public declarations
 
 Per `docs/project_conventions.md` (pass-through and internal proof-step removal policy), the 27
-internal proof-step public declarations below had zero uses outside `LongRangeGates.lean` and its
-blueprint tag list, and were removed in favor of their `RegisterGate` / `Chains` equivalents:
+internal proof-step public declarations below had zero Lean uses outside `LongRangeGates.lean`
+across both QICLean and TNLean, and were removed in favor of their `RegisterGate` / `Chains`
+equivalents (with QICLean's `ch22_teleportation.tex` updated here and TNLean's
+`ch33_local_quantum_circuits_teleportation.tex` updated in coordinated PR `LionSR/TNLean#11151`):
 
 | Removed declaration (`QuantumCircuit.LongRangeGate.*`) | Replacement |
 |---|---|
