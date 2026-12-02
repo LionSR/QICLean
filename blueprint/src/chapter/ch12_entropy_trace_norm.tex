@@ -4450,6 +4450,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{thm:parallel_symmetric_transpose_depolarizing_order}
     \lean{Matrix.symmetricTransposeDepolarizing_tensor_apply,
         Matrix.symmetricTransposeDepolarizing_tensor_order,
+        Matrix.parallelSymmetricTransposeDepolarizing_density_order,
         Matrix.parallelSymmetricTransposeDepolarizing_isKrausCPTP}
     \leanok
     \uses{def:parallel_symmetric_transpose_depolarizing}
@@ -4461,7 +4462,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     for every joint density matrix $\rho$.
 \end{theorem}
 \begin{proof}\leanok
-    Writing $X_a=\operatorname{tr}_b X$ and $X_b=\operatorname{tr}_a X$,
+    \uses{lem:density_matrix_le_one,thm:kronecker_order_two_factors,thm:psd_le_trace_smul_one,
+        thm:kraus_cp_tensor_id,thm:mpdo_equiv_reindex_cptp,lem:is_kraus_cptp_comp}
+    In the product basis, write $X_a=\operatorname{tr}_b X$ and $X_b=\operatorname{tr}_a X$,
     the two one-factor formulas give
     \[
         P(X)=q_aq_b\bigl(\tr(X)I+X_a^{\mathsf T}\otimes I_b
@@ -4471,6 +4474,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     other terms lies between $0$ and $I$: the marginals are density
     matrices, their transposes and the full transpose remain positive,
     and tensoring with the other identity preserves the inequalities.
+    Enumerating the product basis by a bijection preserves the PSD order.
     Complete positivity and trace preservation follow separately from
     the tensor product of the one-factor Kraus representations.
 \end{proof}
@@ -4489,7 +4493,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{thm:parallel_symmetric_transpose_depolarizing_order,
         lem:positive_matrix_map_diameter_uniform_scale,
-        lem:positive_matrix_map_diameter_diagonal_obstruction}
+        lem:positive_matrix_map_diameter_diagonal_obstruction,lem:birkhoff_scalar_logistic_bound}
     The order sandwich gives $P(\rho)\succeq P(\tau)/4$ for any states
     $\rho,\tau$, so $\Delta(P)\le -\log((1/4)^2)=\log(16)$.
     Pick two product basis inputs with different coordinates in

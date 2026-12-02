@@ -44,11 +44,13 @@ theorem symmetricTransposeDepolarizing_tensor_apply (X : Joint) :
     Prod.mk.injEq]
   by_cases h : i = j <;> by_cases g : k = l <;>
     simp [h, g, Fintype.sum_prod_type] <;> ring_nf
-  all_goals simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
-  all_goals ring_nf
-  rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)
-    (f := fun (l : Fin b) (i : Fin a) ↦ X (i,l) (i,l))]
-  ring
+  · simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
+    ring_nf
+    rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)
+      (f := fun (v : Fin b) (u : Fin a) ↦ X (u, v) (u, v))]
+    ring
+  · simp only [← Finset.mul_sum]
+    ring
 
 /-- For trace-one positive semidefinite joint inputs the output is bounded
 below by the product of the one-copy floors and above by four times that
@@ -135,6 +137,25 @@ theorem parallelSymmetricTransposeDepolarizing_isKrausCPTP [NeZero a] [NeZero b]
       (idTensorMapLM_isKrausCPTP symmetricTransposeDepolarizing_isKrausCPTP))
     (equivReindexMap_isKrausCPTP e)
 
+/-- The order bounds for the parallel channel in the enumerated product basis. -/
+theorem parallelSymmetricTransposeDepolarizing_density_order [NeZero a] [NeZero b]
+    {A : Mat[a * b]} (hA : A ∈ densityMatrices (a * b)) :
+    (qA * qB) • (1 : Mat[a * b]) ≤ P A ∧ P A ≤ (4 * (qA * qB)) • (1 : Mat[a * b]) := by
+  let e : Fin a × Fin b ≃ Fin (a * b) := finProdFinEquiv
+  let R := reindexLinearEquiv ℂ ℂ e e
+  obtain ⟨X, rfl⟩ := R.surjective A
+  change (reindex e e X).PosSemidef ∧ (reindex e e X).trace = 1 at hA
+  have h := symmetricTransposeDepolarizing_tensor_order
+    ((posSemidef_reindex_iff e X).mp hA.1) (by simpa only [trace_reindex] using hA.2)
+  change _ ≤ P (reindex e e X) ∧ P (reindex e e X) ≤ _
+  rw [parallel_apply]
+  have hR {X Y : Joint} (hXY : X ≤ Y) : reindex e e X ≤ reindex e e Y :=
+    Matrix.le_iff.mpr ((Matrix.le_iff.mp hXY).submatrix e.symm)
+  have he (r : ℝ) : reindex e e (r • (1 : Joint)) = r • (1 : Mat[a * b]) := by
+    change (r • (1 : Joint)).submatrix e.symm e.symm = _
+    exact congrArg (r • ·) (Matrix.submatrix_one_equiv (α := ℂ) e.symm)
+  exact ⟨by simpa only [he] using hR h.1, by simpa only [he] using hR h.2⟩
+
 private theorem parallel_single_diagonal (i j : Fin a) (k l : Fin b) :
     (P (single (finProdFinEquiv (i, k)) (finProdFinEquiv (i, k)) 1)
       (finProdFinEquiv (j, l)) (finProdFinEquiv (j, l))).re =
@@ -163,37 +184,21 @@ private theorem parallel_single_diagonal (i j : Fin a) (k l : Fin b) :
 /-- The projective diameter of two parallel symmetric Werner--Holevo
 channels is exactly `2 log 4`, allowing arbitrary joint input states. -/
 theorem positiveMapProjectiveDiameter_parallelSymmetricTransposeDepolarizing
-    (ha : 2 ≤ a) (hb : 2 ≤ b) :
-    let _ : NeZero a := ⟨by omega⟩
-    let _ : NeZero b := ⟨by omega⟩
-    positiveMapProjectiveDiameter P
-      ((parallelSymmetricTransposeDepolarizing_isKrausCPTP
-        (a := a) (b := b)).isKrausCP.isPositiveMap) =
-      ENNReal.ofReal (Real.log 16) := by
+    (ha : 2 ≤ a) (hb : 2 ≤ b)
+    (hT : ∀ A, A.PosSemidef → (P A).PosSemidef) :
+    positiveMapProjectiveDiameter P hT = ENNReal.ofReal (Real.log 16) := by
   let : NeZero a := ⟨by omega⟩
   let : NeZero b := ⟨by omega⟩
   let : NeZero (a * b) := ⟨Nat.mul_ne_zero (by omega) (by omega)⟩
   let e : Fin a × Fin b ≃ Fin (a * b) := finProdFinEquiv
-  have hc := parallelSymmetricTransposeDepolarizing_isKrausCPTP (a := a) (b := b)
-  have ht := hc.trace_map
-  have hpos := hc.isKrausCP.isPositiveMap
-  have horder (X : Joint) (hX : X.PosSemidef) (htr : X.trace = 1) :=
-    symmetricTransposeDepolarizing_tensor_order hX htr
-  have hub := positiveMapProjectiveDiameter_le_of_uniform_output_order hpos ht
+  have ht := (parallelSymmetricTransposeDepolarizing_isKrausCPTP (a := a) (b := b)).trace_map
+  have hub := positiveMapProjectiveDiameter_le_of_uniform_output_order hT ht
     (c := 1 / 4) (by norm_num) (fun A hA B hB ↦ by
-      obtain ⟨X, rfl⟩ := (reindexLinearEquiv ℂ ℂ e e).surjective A
-      obtain ⟨Y, rfl⟩ := (reindexLinearEquiv ℂ ℂ e e).surjective B
-      change (P (reindex e e X) - (1 / 4 : ℝ) • P (reindex e e Y)).PosSemidef
-      change (reindex e e X).PosSemidef ∧ (reindex e e X).trace = 1 at hA
-      change (reindex e e Y).PosSemidef ∧ (reindex e e Y).trace = 1 at hB
-      have hX := horder X ((posSemidef_reindex_iff e X).mp hA.1)
-        (by simpa only [trace_reindex] using hA.2)
-      have hY := horder Y ((posSemidef_reindex_iff e Y).mp hB.1)
-        (by simpa only [trace_reindex] using hB.2)
-      have h := (smul_le_smul_of_nonneg_left hY.2 (by norm_num : (0 : ℝ) ≤ 1 / 4))
-      rw [smul_smul, show (1 / 4 : ℝ) * (4 * (qA * qB)) = qA * qB by ring] at h
-      rw [parallel_apply, parallel_apply]
-      exact ((Matrix.le_iff.mp (h.trans hX.1)).submatrix e.symm))
+      apply Matrix.le_iff.mpr
+      refine (smul_le_smul_of_nonneg_left
+        (parallelSymmetricTransposeDepolarizing_density_order hB).2 (by norm_num)).trans ?_
+      rw [smul_smul, show (1 / 4 : ℝ) * (4 * (qA * qB)) = qA * qB by ring]
+      exact (parallelSymmetricTransposeDepolarizing_density_order hA).1)
   have hl : -Real.log ((1 / 4 : ℝ) * (1 / 4)) = Real.log 16 := by
     rw [← Real.log_inv]; norm_num
   rw [hl] at hub
@@ -205,7 +210,7 @@ theorem positiveMapProjectiveDiameter_parallelSymmetricTransposeDepolarizing
   let l : Fin b := ⟨1, by omega⟩
   have hij : i ≠ j := by simp [i, j, Fin.ext_iff]
   have hkl : k ≠ l := by simp [k, l, Fin.ext_iff]
-  have h := one_le_exp_diameter_mul_sq_of_output_diagonals hpos ht hfin
+  have h := one_le_exp_diameter_mul_sq_of_output_diagonals hT ht hfin
     (single_mem_densityMatrices (e (i, k))) (single_mem_densityMatrices (e (j, l)))
     (i := e (j, l)) (j := e (i, k)) (c := 1 / 4) (by norm_num)
     (by rw [parallel_single_diagonal]; positivity)
@@ -228,14 +233,11 @@ theorem positiveMapProjectiveDiameter_parallelSymmetricTransposeDepolarizing
 /-- For two parallel symmetric endpoints the Birkhoff contraction
 coefficient is `3/5`, even though the one-copy coefficient is `1/3`. -/
 theorem projectiveContractionFactor_parallelSymmetricTransposeDepolarizing
-    (ha : 2 ≤ a) (hb : 2 ≤ b) :
-    let _ : NeZero a := ⟨by omega⟩
-    let _ : NeZero b := ⟨by omega⟩
-    (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter P
-      (parallelSymmetricTransposeDepolarizing_isKrausCPTP
-        (a := a) (b := b)).isKrausCP.isPositiveMap)).toReal = 3 / 5 := by
-  dsimp only
-  rw [positiveMapProjectiveDiameter_parallelSymmetricTransposeDepolarizing ha hb,
+    (ha : 2 ≤ a) (hb : 2 ≤ b)
+    (hT : ∀ A, A.PosSemidef → (P A).PosSemidef) :
+    (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter P hT)).toReal =
+      3 / 5 := by
+  rw [positiveMapProjectiveDiameter_parallelSymmetricTransposeDepolarizing ha hb hT,
     ProperCone.projectiveContractionFactor, ite_eq_right ENNReal.ofReal_ne_top,
     ENNReal.toReal_ofReal (Real.log_nonneg (by norm_num))]
   have h := Real.birkhoff_sqrt_ratio_eq_tanh (α := 1) (β := 16) (by norm_num) (by norm_num)
