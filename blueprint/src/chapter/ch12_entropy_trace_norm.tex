@@ -3551,6 +3551,33 @@ Theorem~\ref{thm:trace_norm_abs}.
     to infinity as $s\to-\infty$ and inverts the change of index for $s\le t$.
 \end{proof}
 
+\begin{lemma}[Covariance along integer-clock shifts]
+    \label{lem:trace_memory_iterate_covariance}
+    \lean{Matrix.channelTimeIndex_iterate_covariant,
+        Matrix.channelTimeIndex_symm_iterate_covariant,
+        Matrix.channelPullbackWindow_iterate_eq_channelTimeWindow}
+    \leanok
+    \uses{lem:trace_memory_window_splitting}
+    If $T(\theta\omega,t)=T(\omega,t+a)$ for an integer step $a$, then
+    \begin{align}
+        T(\theta^n\omega,t) &= T(\omega,t+na).
+        \notag
+    \end{align}
+    For invertible $\theta$ with $a=1$, the inverse iterates satisfy
+    $T(\theta^{-n}\omega,t)=T(\omega,t-n)$. Under unit forward covariance,
+    \begin{align}
+        U_0(n)(\theta^n\omega) &= W(0,n)(\omega).
+        \notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Induct on $n$, applying the one-step relation at $\theta^n\omega$
+    before applying the induction hypothesis. For the inverse use
+    $T(\theta^{-1}\omega,t)=T(\omega,t-1)$ and apply the first identity
+    with step $-1$. The last identity applies the forward shift relation
+    to the window starting at $-n$, translating that start by $n$.
+\end{proof}
+
 \begin{theorem}[A common state limit at fixed terminal time]
     \label{thm:trace_memory_pullback_state_limit}
     \lean{Matrix.traceNorm_channelPullbackWindow_sub_le,
@@ -4183,6 +4210,115 @@ Theorem~\ref{thm:trace_norm_abs}.
     $U_0(L)(\theta^L\omega)=W(0,L)(\omega)$, where the dependence on the
     path $\omega$ is shown explicitly. Taking the measure of the
     preimage of a measurable set under $\theta^L$ preserves its measure.
+\end{proof}
+
+\begin{theorem}[Measurable pullback states]
+    \label{thm:trace_memory_measurable_pullback_states}
+    \lean{Matrix.measurable_channelPullbackWindow_apply,
+        Matrix.exists_measurable_channelPullback_state_limit,
+        Matrix.exists_measurable_channelPullbackReplacement}
+    \leanok
+    \uses{lem:trace_memory_measurable_windows,thm:trace_memory_pullback_state_limit,
+        thm:trace_memory_pullback_evolution,thm:trace_memory_pullback_equivalence}
+    Let $T(\omega,t)$ be a measurable sequence of state-preserving maps.
+    If the pullback memory coefficient tends to zero almost everywhere
+    at terminal $t$, there is a measurable density-valued state
+    $\eta_t(\omega)$ agreeing almost everywhere with the common pullback
+    limit of all density inputs. If this hypothesis holds at every
+    integer terminal, the states can be chosen measurably at every
+    terminal, and the induced trace-norm replacement limits and the
+    one-step evolution hold simultaneously on one conull event.
+    The measure need not be complete.
+\end{theorem}
+\begin{proof}\leanok
+    Evaluation at a fixed matrix is continuous in the Frobenius operator
+    norm. Evaluating a measurable finite window at a reference density
+    therefore gives a sequence of measurable matrix-valued functions.
+    The measurable-limit theorem for metric spaces gives a measurable
+    version of the almost-everywhere limit. Replace its values outside
+    the measurable preimage of the closed density set by the reference
+    state. This does not change it almost everywhere, where the pointwise
+    theorem identifies the limit for every density input. For the claims
+    at all terminals, intersect the corresponding countable family of
+    conull events and apply the deterministic pullback evolution theorem.
+\end{proof}
+
+\begin{theorem}[Stationary random state from pullback decay]
+    \label{thm:trace_memory_stationary_pullback_state}
+    \lean{Matrix.channelPullbackWindow_shift,
+        Matrix.exists_measurable_stationary_channelPullback_state,
+        Matrix.ae_stationary_state_eq_channelPullbackWindow_apply,
+        Matrix.ae_eq_stationary_state_of_channelPullback_decay}
+    \leanok
+    \uses{thm:trace_memory_measurable_pullback_states,lem:trace_memory_window_splitting,
+        lem:trace_memory_iterate_covariance,thm:trace_memory_pullback_equivalence}
+    Assume $\theta$ preserves the measure and
+    $T(\theta\omega,t)=T(\omega,t+1)$. Almost-sure memory loss at terminal
+    zero produces a measurable state $\eta$. Almost everywhere it satisfies
+    \begin{align}
+        \eta(\theta\omega) &= T(\omega,0)\eta(\omega).
+        \notag
+    \end{align}
+    The windows ending at zero converge to replacement by $\eta(\omega)$
+    in the induced trace norm almost everywhere. If $\theta$ is an
+    invertible measurable shift with measurable inverse, every other
+    stationary density-valued function agrees with $\eta$ almost
+    everywhere. See \cite[Proposition~4.13]{Pathirana2026AsymptoticReplacement}.
+\end{theorem}
+\begin{proof}\leanok
+    Time-zero pullback windows obey the one-step recursion
+    \begin{align}
+        U_0(n+1)(\theta\omega)
+        &= T(\omega,0)\circ U_0(n)(\omega).
+        \notag
+    \end{align}
+    The limit exists both at $\omega$ and at $\theta\omega$ on a conull
+    event because the shift is measure-preserving. Continuity of the
+    single step then gives the stationary equation. For uniqueness,
+    iterate the stationary equation backwards. On one conull event
+    these identities hold for every $n$. Applying the state-pair bound
+    to two stationary states gives
+    \begin{align}
+        \eta(\omega) &= U_0(n)(\omega)\bigl(\eta(\theta^{-n}\omega)\bigr),\\
+        \|\eta(\omega)-\zeta(\omega)\|_{\mathrm F}
+        &\le 2\kappa(U_0(n)(\omega)) \longrightarrow 0.
+        \notag
+    \end{align}
+\end{proof}
+
+\begin{theorem}[Stationary replacement errors for finite windows]
+    \label{thm:trace_memory_stationary_window_errors}
+    \lean{Matrix.ae_channelPullbackWindow_stationary_replacement_le,
+        Matrix.ae_stationary_state_eq_channelTimeWindow_apply,
+        Matrix.ae_channelTimeWindow_stationary_replacement_le,
+        Matrix.exists_measurable_stationary_twoSided_replacement}
+    \leanok
+    \uses{thm:trace_memory_stationary_pullback_state,thm:trace_memory_replacement_comparison,
+        lem:trace_memory_iterate_covariance}
+    For any stationary density-valued state function, write
+    $R_{\eta}(X)=\tr[X]\eta$. On one conull event, every forward window
+    $W(0,n)$ has error
+    \begin{align}
+        \|W(0,n)-R_{\eta(\theta^n\omega)}\|_{1\to1}
+        &\le 4\kappa(W(0,n)).
+        \notag
+    \end{align}
+    On an invertible base the corresponding pullback bound holds with
+    $U_0(n)$ and the center $\eta(\omega)$ instead. The inequalities do
+    not assume decay of either coefficient. If both coefficients vanish
+    almost surely, the measurable stationary state constructed above
+    gives both induced trace-norm replacement limits. See
+    \cite[Propositions~4.13--4.14 and Corollary~4.15]{Pathirana2026AsymptoticReplacement}.
+\end{theorem}
+\begin{proof}\leanok
+    On a common conull event the stationary equation holds at all
+    nonnegative shift iterates. Induction gives
+    $W(0,n)\eta(\omega)=\eta(\theta^n\omega)$. Apply the deterministic
+    replacement bound with reference input $\eta(\omega)$. For the
+    pullback statement use the corresponding backward identity with
+    the reference state at $\theta^{-n}\omega$. For the two limits,
+    use the pullback convergence from the stationary state construction
+    and squeeze the forward error by its vanishing coefficient.
 \end{proof}
 
 \begin{theorem}[Intrinsic criterion for ergodic trace-memory loss]

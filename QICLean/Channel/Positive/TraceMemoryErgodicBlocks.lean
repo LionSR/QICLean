@@ -174,6 +174,44 @@ theorem channelTimeWindow_eq_of_shift {T U : ℤ → End} {a : ℤ}
     rw [channelTimeWindow, channelTimeWindow, ih, h]
     rw [show s + (n : ℤ) + a = s + a + (n : ℤ) by omega]
 
+/-- If one shift of the environment moves the schedule by an integer
+time step, its natural iterates move it by the corresponding multiples. -/
+theorem channelTimeIndex_iterate_covariant {Ω α : Type*} {θ : Ω → Ω}
+    {T : ℤ → Ω → α} {a : ℤ} (hshift : ∀ ω t, T t (θ ω) = T (t + a) ω)
+    (ω : Ω) (n : ℕ) (t : ℤ) :
+    T t ((θ^[n]) ω) = T (t + (n : ℤ) * a) ω := by
+  induction n generalizing t with
+  | zero => simp
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', hshift, ih]
+    congr 1
+    push_cast
+    ring
+
+/-- On an invertible base with unit forward covariance, each inverse
+iterate moves the time index back by one. -/
+theorem channelTimeIndex_symm_iterate_covariant {Ω α : Type*} {θ : Ω ≃ Ω}
+    {T : ℤ → Ω → α} (hshift : ∀ ω t, T t (θ ω) = T (t + 1) ω)
+    (ω : Ω) (n : ℕ) (t : ℤ) :
+    T t (((θ.symm : Ω → Ω)^[n]) ω) = T (t - (n : ℤ)) ω := by
+  have hback (x : Ω) (s : ℤ) : T s (θ.symm x) = T (s + (-1)) x := by
+    have h := hshift (θ.symm x) (s + (-1))
+    rw [θ.apply_symm_apply, show s + (-1) + 1 = s by omega] at h
+    exact h.symm
+  simpa only [mul_neg, mul_one, sub_eq_add_neg] using
+    channelTimeIndex_iterate_covariant hback ω n t
+
+/-- The window ending at zero after shifting the environment forward
+by its length is the original window starting at zero. -/
+theorem channelPullbackWindow_iterate_eq_channelTimeWindow {Ω : Type*}
+    {θ : Ω → Ω} {T : Ω → ℤ → End}
+    (hshift : ∀ ω t, T (θ ω) t = T ω (t + 1)) (ω : Ω) (n : ℕ) :
+    channelPullbackWindow (T ((θ^[n]) ω)) 0 n = channelTimeWindow (T ω) 0 n := by
+  have hiter (s : ℤ) : T ((θ^[n]) ω) s = T ω (s + (n : ℤ)) := by
+    simpa only [mul_one] using
+      channelTimeIndex_iterate_covariant (T := fun t x => T x t) hshift ω n s
+  rw [channelPullbackWindow, channelTimeWindow_eq_of_shift hiter, sub_add_cancel]
+
 section ErgodicEnvironment
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
@@ -192,12 +230,8 @@ theorem ae_tendsto_traceMemoryCoefficient_channelTimeWindow_of_ergodic_good_bloc
     ∀ᵐ ω ∂μ, ∀ s : ℤ,
       Tendsto (fun n ↦ traceMemoryCoefficient (channelTimeWindow (T ω) s n)) atTop (𝓝 0) := by
   have hiter (ω : Ω) (j : ℕ) (t : ℤ) : T ((θ^[j]) ω) t = T ω (t + (j : ℤ)) := by
-    induction j generalizing t with
-    | zero => simp
-    | succ j ih =>
-      rw [Function.iterate_succ_apply', hshift, ih]
-      congr 1
-      omega
+    simpa only [mul_one] using
+      channelTimeIndex_iterate_covariant (T := fun t ω => T ω t) hshift ω j t
   filter_upwards [hθ.ae_arbitrarily_late_visits hG hpos] with ω hω
   intro s
   apply tendsto_traceMemoryCoefficient_channelTimeWindow_of_recurrent_good_blocks
@@ -221,18 +255,10 @@ theorem ae_tendsto_traceMemoryCoefficient_channelPullbackWindow_of_ergodic_good_
     (hgood : ∀ ω ∈ G, traceMemoryCoefficient (channelTimeWindow (T ω) 0 L) ≤ q) :
     ∀ᵐ ω ∂μ, ∀ t : ℤ,
       Tendsto (fun n ↦ traceMemoryCoefficient (channelPullbackWindow (T ω) t n)) atTop (𝓝 0) := by
-  have hback (ω : Ω) (t : ℤ) : T (θ.symm ω) t = T ω (t - 1) := by
-    have h := hshift (θ.symm ω) (t - 1)
-    rw [θ.apply_symm_apply, sub_add_cancel] at h
-    exact h.symm
   have hiter (ω : Ω) (j : ℕ) (t : ℤ) :
-      T (((θ.symm : Ω → Ω)^[j]) ω) t = T ω (t - (j : ℤ)) := by
-    induction j generalizing t with
-    | zero => simp
-    | succ j ih =>
-      rw [Function.iterate_succ_apply', hback, ih]
-      congr 1
-      omega
+      T (((θ.symm : Ω → Ω)^[j]) ω) t = T ω (t - (j : ℤ)) :=
+    channelTimeIndex_symm_iterate_covariant
+      (θ := θ.toEquiv) (T := fun t ω => T ω t) hshift ω j t
   filter_upwards [hθ.symm.ae_arbitrarily_late_visits hG hpos] with ω hω
   intro t
   apply tendsto_traceMemoryCoefficient_channelPullbackWindow_of_recurrent_good_blocks

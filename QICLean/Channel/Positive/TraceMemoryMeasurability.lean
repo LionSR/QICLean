@@ -289,21 +289,12 @@ theorem measure_channelPullbackWindow_coefficient_mem_eq_forward
   have heq : (θ^[L]) ⁻¹' G = {ω | traceMemoryCoefficient
       (channelTimeWindow (fun t => (T t ω).toLinearMap) 0 L) ∈ B} := by
     ext ω
-    have hiter (n : ℕ) (s : ℤ) : T s ((θ^[n]) ω) = T (s + (n : ℤ)) ω := by
-      induction n generalizing s with
-      | zero => simp
-      | succ n ih =>
-        rw [Function.iterate_succ_apply', hshift, ih]
-        congr 1
-        omega
     change traceMemoryCoefficient
       (channelPullbackWindow (fun t => (T t ((θ^[L]) ω)).toLinearMap) 0 L) ∈ B ↔
       traceMemoryCoefficient (channelTimeWindow (fun t => (T t ω).toLinearMap) 0 L) ∈ B
-    have hw := channelTimeWindow_eq_of_shift
-      (T := fun t => (T t ω).toLinearMap) (U := fun t => (T t ((θ^[L]) ω)).toLinearMap)
-      (a := (L : ℤ))
-      (fun s => congrArg ContinuousLinearMap.toLinearMap (hiter L s)) (0 - (L : ℤ)) L
-    rw [channelPullbackWindow, hw, sub_add_cancel]
+    rw [channelPullbackWindow_iterate_eq_channelTimeWindow
+      (T := fun x t => (T t x).toLinearMap)
+      (fun x t => congrArg ContinuousLinearMap.toLinearMap (hshift x t)) ω L]
   exact hm.symm.trans (congrArg (fun S : Set Ω => μ S) heq)
 
 /-- For an invertible ergodic shift, the same intrinsic block criterion
