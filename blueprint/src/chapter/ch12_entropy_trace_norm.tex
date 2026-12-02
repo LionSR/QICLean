@@ -4248,6 +4248,96 @@ Theorem~\ref{thm:trace_norm_abs}.
     $L=2s$ and $U=s$. Substitute in the two radius formulas.
 \end{proof}
 
+\begin{lemma}[Diagonals of density matrices]
+    \label{lem:readout_center_density_diagonal}
+    \lean{Matrix.density_diagonal_probability,Matrix.diagonal_ofReal_mem_densityMatrices,
+        Matrix.traceNorm_diagonal_diag_le}
+    \leanok
+    Diagonal entries of a density matrix are nonnegative and sum to one.
+    Conversely, nonnegative coordinates of unit sum give a diagonal density
+    matrix. Keeping only the diagonal entries of a Hermitian matrix cannot
+    increase its trace norm.
+\end{lemma}
+\begin{proof}\leanok
+    Positivity and the trace give the first statement. The positive
+    semidefinite criterion for a diagonal matrix gives the converse.
+    The map that keeps only diagonal entries is positive and
+    trace-preserving, so it contracts the Hermitian trace norm.
+\end{proof}
+
+\begin{lemma}[Extrema of three-outcome readouts]
+    \label{lem:three_outcome_spectral_extrema}
+    \lean{POVM.probabilityTriple,POVM.attainableTriples,POVM.probabilityTriple_isProbability,
+        POVM.tripleExtrema,POVM.traceNorm_readout_sub_diagonal_eq_error,
+        POVM.tripleError_le_traceNorm_readout_sub_density}
+    \leanok
+    \uses{def:probability_triple_extrema,lem:readout_center_density_diagonal}
+    Let $E_1,E_2,E_3$ be the effects of a POVM on a nonzero
+    finite-dimensional input space. Its readout $T(\rho)$ is diagonal
+    with probability coordinates $q_i(\rho)=\operatorname{tr}(E_i\rho)$.
+    The attainable extrema are $m_i=\lambda_{\min}(E_i)$ and
+    $M_i=\lambda_{\max}(E_i)$. Against a real diagonal matrix
+    $\operatorname{diag}(p)$, its trace-norm error is $\sum_i|q_i-p_i|$.
+    For a density center $C$, replacing $C$ by its diagonal cannot
+    increase the error at any input.
+\end{lemma}
+\begin{proof}\leanok
+    Positivity and the identity resolution give probability vectors.
+    The possible expectations of an effect form the interval between
+    its extreme eigenvalues; density matrices in the extreme
+    eigenspaces realize the endpoints. The trace norm of a real
+    diagonal matrix is the absolute sum of its diagonal. The diagonal
+    projection fixes every readout, so its contractivity on the
+    Hermitian difference gives the final claim.
+\end{proof}
+
+\begin{theorem}[Exact replacement radii of a three-outcome readout]
+    \label{thm:three_outcome_replacement_radii}
+    \lean{POVM.isGreatest_outputStateTraceNorms_triple,
+        POVM.traceMemoryCoefficient_effectReadout_triple,
+        POVM.isLeast_triple_densityCenterError,POVM.triple_positiveCenter_attains,
+        POVM.isLeast_triple_unrestrictedCenterError,POVM.triple_densityCenterError_bounds}
+    \leanok
+    \uses{lem:three_outcome_spectral_extrema}
+    With $w=\max_i(M_i-m_i)$, $L=\sum_i M_i-1$ and
+    $U=1-\sum_i m_i$, the output-state diameter in trace norm
+    is $2w$. The optimal error of a fixed replacement over ordinary
+    density inputs is $w$ when the center may be any matrix, and
+    $R=\max\{w,2L/3,2U/3\}$ when it must be a density matrix.
+    Both optima are attained and $w\le R\le4w/3$. These are
+    unhalved trace norms, without a reference system.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:probability_triple_unrestricted_center,thm:probability_triple_simplex_center,
+        lem:readout_center_density_diagonal}
+    Transfer the probability-triple diameter and the two attainable
+    diagonal centers to matrices. The triangle inequality gives a lower bound of half the
+    diameter for every center
+    at the pair attaining the diameter. For density centers, passing
+    to their diagonals gives probability centers with no greater
+    error, so the scalar lower bound also holds for all density centers.
+\end{proof}
+
+\begin{example}[Sharp separation for noisy basis readout]
+    \label{ex:three_outcome_noisy_basis_radii}
+    \lean{POVM.noisyBasisTriple,POVM.noisyBasisTriple_probability,
+        POVM.noisyBasisTriple_exact_centerErrors}
+    \leanok
+    \uses{thm:three_outcome_replacement_radii}
+    Measure a three-dimensional system in its coordinate basis,
+    keep the outcome with probability $s$, and otherwise choose a
+    uniform outcome. For $0\le s\le1$ the unrestricted and density
+    replacement errors are $s$ and $4s/3$, respectively. In
+    particular the factor $4/3$ is attained even for $0<s<1$.
+\end{example}
+\begin{proof}\leanok
+    The effects are $(1-s)I/3+s|i\rangle\langle i|$. Each output
+    coordinate is $(1-s)/3+s\rho_{ii}$ and $\rho_{ii}$ ranges
+    from zero to one, with both extremes attained at basis states.
+    Thus all widths are $s$, and $L=2s$, $U=s$. Substitute these
+    values into the two formulas.
+\end{proof}
+
 \begin{theorem}[Trace-memory bounds for products]
     \label{thm:trace_memory_coefficient_products}
     \lean{Matrix.traceMemoryCoefficient_le_one,Matrix.traceMemoryCoefficient_comp_le,
