@@ -21,6 +21,7 @@ import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
 import QICLean.Algebra.Combinatorics.FiniteCycleCoboundary
 import QICLean.Algebra.Combinatorics.FinsetEnumeration
+import QICLean.Algebra.Combinatorics.FixedPointFreeInvolutionSign
 import QICLean.Algebra.Combinatorics.GateIncidence
 import QICLean.Algebra.Combinatorics.GeneralizeDecide
 import QICLean.Algebra.Combinatorics.GraphDistanceTransport

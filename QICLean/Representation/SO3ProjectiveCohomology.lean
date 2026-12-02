@@ -733,7 +733,7 @@ theorem so3ProjectiveSign_puTensorProduct {D₁ D₂ : ℕ} [NeZero D₁] [NeZer
   rw [so3ProjectiveLift_negOneSU2 ρ₁ hρ₁, so3ProjectiveLift_negOneSU2 ρ₂ hρ₂, Matrix.smul_kronecker,
     Matrix.kronecker_smul, smul_smul, Matrix.one_kronecker_one, map_smul, map_one]; simp
 
-/-! ### Restriction to the dihedral subgroup `V₄ = ℤ₂ × ℤ₂ ⊂ SO(3)` -/
+/-! ### Restriction to the Klein four-subgroup `V₄ = ℤ₂ × ℤ₂ ⊂ SO(3)` -/
 
 private def su2RotXPi : SU(2) := ⟨!![(0 : ℂ), -Complex.I; -Complex.I, 0],
   (Matrix.mem_unitaryGroup_iff').mpr (by ext i j; fin_cases i <;> fin_cases j <;>

@@ -174,6 +174,88 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     the normalization criteria follow.
 \end{proof}
 
+\begin{definition}[Restricted scalar gauges]
+    \label{def:mpug_restricted_scalar_gauge}
+    \lean{ScalarCocycle.IsInverseNormalized,
+        RestrictedFusionGauge,
+        RestrictedScalarGauge}
+    \leanok
+    \uses{def:mpug_scalar_cochains, def:mpug_permutation_coefficients, def:mpug_l_normalized}
+    A scalar $2$-cochain $\beta\colon G^2\to\C^\times$ is
+    \emph{inverse-normalized} when, for every $g\in G$,
+    \begin{align}
+        \beta(g,e)=\beta(e,g)=\beta(g,g^{-1})
+         & =1.
+        \label{eq:mpug_restricted_fusion_gauge}
+    \end{align}
+    Following the standing restriction imposed at
+    \cite[lines~2050--2054]{FrancoRubio2025MPUGauging}, a restricted scalar
+    gauge is a pair $\kappa=(\beta,c)$ consisting of an inverse-normalized
+    scalar $2$-cochain $\beta$ and a normalized permutation $1$-cochain
+    $c\colon G\to A$ satisfying $c(e)=0$.
+    % Source anchor: arXiv:2502.20257, lines 2050--2054.
+\end{definition}
+
+\begin{theorem}[Group structure and action of restricted scalar gauges]
+    \label{thm:mpug_restricted_scalar_gauge_action}
+    \lean{ScalarCocycle.isInverseNormalized_one,
+        ScalarCocycle.IsInverseNormalized.mul,
+        ScalarCocycle.IsInverseNormalized.inv,
+        RestrictedFusionGauge.one,
+        RestrictedFusionGauge.mul,
+        RestrictedFusionGauge.inv,
+        RestrictedScalarGauge.one,
+        RestrictedScalarGauge.mul,
+        RestrictedScalarGauge.inv,
+        RestrictedFusionGauge.d₂₃_one_mul,
+        RestrictedFusionGauge.isNormalized₃_d₂₃_mul,
+        RestrictedFusionGauge.isMulCocycle₃_d₂₃_mul,
+        RestrictedFusionGauge.d₂₃_mul_mul,
+        RestrictedFusionGauge.d₂₃_inv_mul,
+        RestrictedScalarGauge.gauge_one,
+        RestrictedScalarGauge.isNormalized₂_gauge,
+        RestrictedScalarGauge.d₂₃_gauge,
+        RestrictedScalarGauge.gauge_mul,
+        RestrictedScalarGauge.gauge_inv}
+    \leanok
+    \uses{def:mpug_restricted_scalar_gauge, def:mpug_three_cocycle}
+    Inverse-normalized scalar $2$-cochains form a group under pointwise
+    multiplication, and restricted scalar gauges $\kappa=(\beta,c)$ form a
+    group under $(\beta_1,c_1)(\beta_2,c_2)=(\beta_1\beta_2,c_1+c_2)$. For
+    arbitrary scalar $3$-cochains $\omega$ and permutation $2$-cochains $F$,
+    define the transformed cochains
+    \begin{align}
+        \omega' & =(d\beta)\omega,
+        \label{eq:mpug_restricted_gauge_omega}         \\
+        F'      & =F+\operatorname{const}(\beta)-d^1c.
+        \label{eq:mpug_restricted_gauge_action}
+    \end{align}
+    The identity restricted fusion gauge and the identity restricted scalar
+    gauge act trivially on every $\omega$ and $F$, successive restricted
+    fusion or scalar gauges compose by group multiplication on every $\omega$
+    and $F$, and applying the inverse gauge recovers $\omega$ and $F$.
+    Moreover, each structural property is preserved under its own hypothesis
+    alone: if $\omega$ is normalized then $\omega'$ is normalized; if $\omega$
+    is a scalar $3$-cocycle then $\omega'$ is a scalar $3$-cocycle; if $F$ is
+    normalized then $F'$ is normalized; and if
+    $d^2F=\operatorname{const}(\omega)$ then
+    $d^2F'=\operatorname{const}(\omega')$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:mpug_restricted_scalar_gauge, def:mpug_three_cocycle, thm:mpug_gauge_preserves_cocycle, thm:mpug_gauge_preserves_normalization, thm:mpug_l_gauge_preservation}
+    Condition~(\ref{eq:mpug_restricted_fusion_gauge}) and $c(e)=0$ hold for
+    the identity and are preserved under pointwise multiplication and
+    inversion, giving the two group structures.
+    Lemmas~\ref{thm:mpug_gauge_preserves_cocycle},
+    \ref{thm:mpug_gauge_preserves_normalization},
+    and~\ref{thm:mpug_l_gauge_preservation} yield normalization, the
+    $3$-cocycle identity, and compatibility for
+    (\ref{eq:mpug_restricted_gauge_omega})--(\ref{eq:mpug_restricted_gauge_action}).
+    Multiplicativity of $d^2$ on scalar $2$-cochains, together with additivity
+    of $\operatorname{const}$ and $d^1$, gives the identity, composition, and
+    inverse laws.
+\end{proof}
+
 \begin{lemma}[Normalization and involution signs]
     \label{thm:asymex_l_symbol_normalization}
     \lean{PermutationCochains.isNormalized₂_sub_d₁₂_of_d₂₃_eq_const,
@@ -294,6 +376,56 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     and at $(g,e,e)$ it gives $L^z_{e,e}=\omega(g,e,e)L^z_{g,e}$ for $z=x$ and
     $z=gx$. Substituting into Lemma~\ref{thm:mpug_involution_anomaly_ratio}
     gives the claim.
+\end{proof}
+
+\begin{definition}[Anomalous sign for an involution]
+    \label{def:mpug_anomalous_involution_sign}
+    \lean{IsComplexUnitSign,
+        HasAnomalousInvolutionSign}
+    \leanok
+    Let $f\colon\mathsf X\to\mathsf X$. An \emph{anomalous sign} for $f$ is a
+    function $\xi\colon\mathsf X\to\C^\times$ such that, for every
+    $x\in\mathsf X$,
+    \begin{align}
+        \xi(x)            & \in\{1,-1\},
+        \label{eq:mpug_anomalous_sign_range} \\
+        \xi(x)\,\xi(f(x)) & =-1.
+        \label{eq:mpug_anomalous_sign_pairing}
+    \end{align}
+    % Source anchor: arXiv:2502.20257, prop:def_tens_anomalous,
+    % eq:defects_Z2b, lines 2979--2981.
+\end{definition}
+
+\begin{theorem}[Anomalous signs and fixed points]
+    \label{thm:mpug_anomalous_involution_sign_iff}
+    \lean{hasAnomalousInvolutionSign_of_fixedPointFree,
+        not_hasAnomalousInvolutionSign_of_fixedPoint,
+        hasAnomalousInvolutionSign_iff_fixedPointFree,
+        involutive_smul_of_mul_self_eq_one,
+        hasAnomalousInvolutionSign_smul_iff}
+    \leanok
+    \uses{def:mpug_anomalous_involution_sign}
+    Any map $f\colon\mathsf X\to\mathsf X$ with a fixed point admits no
+    anomalous sign, without requiring $f$ to be an involution. If
+    $f\colon\mathsf X\to\mathsf X$ is an involution, an anomalous sign exists
+    if and only if $f$ has no fixed point. In particular, for a left
+    $G$-action on $\mathsf X$ and any $g\in G$ with $g^2=e$, the map
+    $x\mapsto gx$ is an involution and admits an anomalous sign
+    (\ref{eq:mpug_anomalous_sign_range})--(\ref{eq:mpug_anomalous_sign_pairing})
+    as in \cite[lines~2979--2981]{FrancoRubio2025MPUGauging} if and only if
+    $gx\neq x$ for every $x\in\mathsf X$.
+    % Source anchor: arXiv:2502.20257, prop:def_tens_anomalous,
+    % eq:defects_Z2b, lines 2979--2981.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:mpug_anomalous_involution_sign}
+    Choosing a well-order on $\mathsf X$ and assigning $1$ to the smaller
+    element and $-1$ to the larger in each two-element orbit $\{x,f(x)\}$,
+    involutivity exchanges the two elements so that their signs multiply to
+    $-1$. Conversely, at a fixed point $f(x)=x$ of an arbitrary map $f$, the
+    product $\xi(x)^2$ is the square of $1$ or $-1$, hence equals $1$ rather
+    than $-1$. For the action statement, $g(gx)=g^2x=x$ makes $x\mapsto gx$ an
+    involution.
 \end{proof}
 
 \begin{lemma}[Normalized $L$-symbol ratio]
