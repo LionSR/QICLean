@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Coordinate inclusions
@@ -12,10 +13,15 @@ import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 An injection between finite basis indices defines an isometric inclusion of
 the corresponding complex coordinate spaces. These inclusions place two
 coordinate spaces in a common direct sum, as in
-arXiv:1010.3732, Section II.F.2, equation `eq:1d-sym:jointsym`.
+arXiv:1010.3732, Section II.F.2, equation `eq:1d-sym:jointsym`, and characterize
+the coordinate-subspace embeddings of arXiv:1001.3807, Section 7, lines
+3008--3019.
 
 Moved from TNLean, `TNLean/Algebra/MatrixCoordinateInclusion.lean` at commit
-`49b78ed821` (Apache-2.0).
+`49b78ed821` (Apache-2.0). The vector-action and range laws are adapted from
+`TNLean/Algebra/EndpointEmbeddingMatrix.lean` and
+`TNLean/PEPS/Injectivity/Multiplicity/SemiRegularBondSparseAction.lean` at
+commit `3203f27710` (Apache-2.0), restated on `Matrix.coordinateInclusion`.
 -/
 
 open scoped Matrix
@@ -94,5 +100,61 @@ theorem coordinateInclusion_intertwine_of_rowSupport
     A * coordinateInclusion e = coordinateInclusion e * A.submatrix e e := by
   rw [← coordinateInclusion_compression e A, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
     coordinateInclusion_projection_mul_of_rowSupport e A hA]
+
+/-- A coordinate inclusion recovers each original coordinate at its image.
+Source context: SCP10, arXiv:1001.3807, Section 7, lines 3008--3019. -/
+theorem coordinateInclusion_mulVec_image {n m : Type*}
+    [Fintype n] [DecidableEq m] (e : n ↪ m) (x : n → ℂ) (i : n) :
+    (coordinateInclusion e *ᵥ x) (e i) = x i := by
+  classical
+  simp [Matrix.mulVec, dotProduct, coordinateInclusion, e.injective.eq_iff]
+
+/-- A coordinate inclusion vanishes outside the embedded coordinate set.
+Source context: SCP10, arXiv:1001.3807, Section 7, lines 3008--3019. -/
+theorem coordinateInclusion_mulVec_eq_zero_of_notMem_range {n m : Type*}
+    [Fintype n] [DecidableEq m] (e : n ↪ m) (x : n → ℂ) (a : m)
+    (ha : a ∉ Set.range e) : (coordinateInclusion e *ᵥ x) a = 0 := by
+  apply Finset.sum_eq_zero
+  intro b _
+  have hne : a ≠ e b := fun h ↦ ha ⟨b, h.symm⟩
+  simp [coordinateInclusion, hne]
+
+/-- The adjoint of a coordinate inclusion restricts a vector to the included coordinates.
+Source context: SCP10, arXiv:1001.3807, Section 7, lines 3008--3019. -/
+theorem conjTranspose_coordinateInclusion_mulVec {n m : Type*}
+    [Fintype m] [DecidableEq m] (e : n ↪ m) (x : m → ℂ) (i : n) :
+    ((coordinateInclusion e)ᴴ *ᵥ x) i = x (e i) := by
+  simp [Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply, coordinateInclusion]
+
+/-- The range of a coordinate inclusion consists precisely of vectors vanishing off the
+included coordinates. Source context: SCP10, arXiv:1001.3807, Section 7, lines 3008--3019. -/
+theorem mem_range_coordinateInclusion_iff {n m : Type*}
+    [Fintype n] [DecidableEq m] (e : n ↪ m) (ψ : m → ℂ) :
+    ψ ∈ (Matrix.mulVecLin (coordinateInclusion e)).range ↔
+      ∀ a, a ∉ Set.range e → ψ a = 0 := by
+  constructor
+  · rintro ⟨χ, rfl⟩ a ha
+    exact coordinateInclusion_mulVec_eq_zero_of_notMem_range e χ a ha
+  · intro hψ
+    refine ⟨fun b ↦ ψ (e b), ?_⟩
+    funext a
+    by_cases ha : a ∈ Set.range e
+    · obtain ⟨b, rfl⟩ := ha
+      exact coordinateInclusion_mulVec_image e _ b
+    · exact (coordinateInclusion_mulVec_eq_zero_of_notMem_range e _ a ha).trans
+        (hψ a ha).symm
+
+/-- The adjoint of a coordinate bijection is the coordinate inclusion of its inverse. -/
+theorem conjTranspose_coordinateInclusion_equiv {n m : Type*}
+    [DecidableEq n] [DecidableEq m] (e : n ≃ m) :
+    (coordinateInclusion e.toEmbedding)ᴴ = coordinateInclusion e.symm.toEmbedding := by
+  ext i j
+  simp [coordinateInclusion, Matrix.conjTranspose_apply, Equiv.eq_symm_apply, eq_comm]
+
+/-- A coordinate bijection acts on vectors by precomposition with its inverse. -/
+theorem coordinateInclusion_equiv_mulVec {n m : Type*}
+    [Fintype n] [DecidableEq m] (e : n ≃ m) (x : n → ℂ) (y : m) :
+    (coordinateInclusion e.toEmbedding *ᵥ x) y = x (e.symm y) := by
+  simpa using coordinateInclusion_mulVec_image e.toEmbedding x (e.symm y)
 
 end Matrix

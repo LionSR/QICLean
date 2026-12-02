@@ -25,6 +25,7 @@ import QICLean.Algebra.Cohomology.LSymbolBlockIndependence
 import QICLean.Algebra.Cohomology.LSymbolDomainWall
 import QICLean.Algebra.Cohomology.PermutationCochains
 import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+import QICLean.Algebra.Cohomology.RestrictedScalarGauge
 import QICLean.Algebra.Cohomology.ScalarThreeCocycle
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicClass
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall

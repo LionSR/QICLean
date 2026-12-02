@@ -441,3 +441,188 @@ These calculations give the source and error estimates used in
     matrices on the left and right preserves all singular values and
     hence their sum.
 \end{proof}
+
+\subsection{Error and normalization of a contractive protocol}
+
+\begin{theorem}[Telescoping a chain of contractions]
+    \label{thm:reduction_protocol_telescoping}
+    \lean{Matrix.norm_trajectory_sub_reference_le}
+    \lean{Matrix.norm_trajectory_le}
+    \lean{Matrix.norm_protocol_sub_reference_le}
+    \leanok
+    Let $n\in\N$, let $(E_t)_{t\in\N}$ be seminormed modules over a semiring,
+    and let $S_t\colon E_t\to E_{t+1}$ be linear maps satisfying
+    $\lVert S_t v\rVert\leq\lVert v\rVert$ for all $t<n$ and $v\in E_t$.
+    Any trajectory $x_t\in E_t$ with $x_{t+1}=S_t x_t$ for $t<n$ satisfies
+    $\lVert x_n\rVert\leq\lVert x_0\rVert$.
+    If a reference trajectory $r_t\in E_t$ satisfies $x_0=r_0$, then
+    \begin{align}
+        \lVert x_n-r_n\rVert
+         & \leq\sum_{t=0}^{n-1}\lVert S_t r_t-r_{t+1}\rVert.
+        \label{eq:reduction_protocol_telescoping}
+    \end{align}
+    When $L\in\N$ and $C_{\mathrm{ch}},C_{\mathrm{step}}\in\R$ satisfy
+    $L\geq1$, $C_{\mathrm{step}}\geq0$, $n\leq C_{\mathrm{ch}}L^3$, and
+    $\lVert S_t r_t-r_{t+1}\rVert\leq C_{\mathrm{step}}L^{-20}$ for every
+    $t<n$, the accumulated error satisfies
+    \begin{align}
+        \lVert x_n-r_n\rVert
+         & \leq C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17}.
+        \label{eq:reduction_protocol_vec_err}
+    \end{align}
+    This is the trajectory telescoping estimate of
+    \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.
+    % Source: 07-assembly.tex:18--41.
+\end{theorem}
+
+\begin{proof}\leanok
+    Induct on $n$. At $n=0$, $\lVert x_0\rVert\leq\lVert x_0\rVert$ holds
+    and $x_0=r_0$ makes both sides of (\ref{eq:reduction_protocol_telescoping})
+    vanish.
+    At $n+1$, contractivity of $S_n$ yields
+    $\lVert x_{n+1}\rVert=\lVert S_n x_n\rVert\leq\lVert x_n\rVert\leq\lVert x_0\rVert$,
+    and linearity gives
+    $S_n x_n-r_{n+1}=S_n(x_n-r_n)+(S_n r_n-r_{n+1})$, hence
+    \begin{align}
+        \lVert x_{n+1}-r_{n+1}\rVert
+         & \leq\lVert S_n(x_n-r_n)\rVert+\lVert S_n r_n-r_{n+1}\rVert
+        \leq\lVert x_n-r_n\rVert+\lVert S_n r_n-r_{n+1}\rVert,
+        \notag
+    \end{align}
+    which closes the induction for (\ref{eq:reduction_protocol_telescoping}).
+    Summing the uniform step bound $C_{\mathrm{step}}L^{-20}$ over $t<n$
+    gives $\lVert x_n-r_n\rVert\leq n C_{\mathrm{step}}L^{-20}
+        \leq C_{\mathrm{ch}}L^3\cdot C_{\mathrm{step}}L^{-20}
+        =C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17}$,
+    proving (\ref{eq:reduction_protocol_vec_err}).
+\end{proof}
+
+\begin{theorem}[Protocol density and compressed density estimates]
+    \label{thm:reduction_protocol_density}
+    \lean{Matrix.rectangularTraceNorm_protocol_density_sub_le}
+    \lean{Matrix.rectangularTraceNorm_compressed_density_sub_le}
+    \leanok
+    Let $n,L\in\N$ with $L\geq1$, let $(E_t)_{t\in\N}$ be complex seminormed
+    spaces, let $S_t\colon E_t\to E_{t+1}$ be complex-linear maps, and let
+    $x_t,r_t\in E_t$ and
+    $C_{\mathrm{ch}},C_{\mathrm{step}},C_{\mathrm{hole}}\in\R$ satisfy
+    $C_{\mathrm{step}},C_{\mathrm{hole}}\geq0$,
+    $n\leq C_{\mathrm{ch}}L^3$, $\lVert r_0\rVert\leq1$, $x_0=r_0$, and,
+    for all $t<n$, $x_{t+1}=S_t x_t$,
+    $\lVert S_t v\rVert\leq\lVert v\rVert$ for all $v\in E_t$, and
+    $\lVert S_t r_t-r_{t+1}\rVert\leq C_{\mathrm{step}}L^{-20}$. Let
+    $K\colon E_n\to\mathcal H_A\otimes\mathcal H_E$ be a complex-linear
+    isometry into the tensor product $\mathcal H_A\otimes\mathcal H_E$ of
+    finite-dimensional Euclidean spaces, and let $\Omega\in\mathcal H_A$ and
+    $\Xi\in\mathcal H_E$ satisfy $K(r_n)=\Omega\otimes\Xi$,
+    $\lVert\Omega\rVert=1$, and
+    $1-C_{\mathrm{hole}}L^{-57}\leq\lVert\Xi\rVert\leq1$. Writing
+    $\Psi=K(x_n)$ and $\rho_\Psi=\Tr_E|\Psi\rangle\langle\Psi|$, one has
+    $\lVert\Psi\rVert\leq1$ and
+    \begin{align}
+        \lVert\Psi-\Omega\otimes\Xi\rVert
+         & \leq C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17},
+        \label{eq:reduction_protocol_readout_vec}                             \\
+        \lVert\rho_\Psi-|\Omega\rangle\langle\Omega|\rVert_1
+         & \leq(2C_{\mathrm{ch}}C_{\mathrm{step}}+2C_{\mathrm{hole}})L^{-10}.
+        \label{eq:reduction_protocol_density}
+    \end{align}
+    If $C_{\mathrm{comp}}\in\R$ and an arbitrary operator $\sigma$ on
+    $\mathcal H_A$ satisfy
+    $\lVert\sigma-\rho_\Psi\rVert_1\leq C_{\mathrm{comp}}L^{-5}$, then
+    \begin{align}
+        \lVert\sigma-|\Omega\rangle\langle\Omega|\rVert_1
+         & \leq(C_{\mathrm{comp}}+2C_{\mathrm{ch}}C_{\mathrm{step}}
+        +2C_{\mathrm{hole}})L^{-5}.
+        \label{eq:reduction_compressed_density}
+    \end{align}
+    Neither $\Xi\neq0$ nor positivity or Hermiticity of $\sigma$ is required.
+    These are the density estimates of
+    \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.
+    % Source: eq:reference-junk, eq:protocol-density, and eq:compressed-density,
+    % 07-assembly.tex:18--63.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:reduction_protocol_telescoping, thm:product_reference_density_error, thm:source_branch_sum}
+    Since $0\leq n\leq C_{\mathrm{ch}}L^3$ and $L\geq1$, one has
+    $C_{\mathrm{ch}}\geq0$. Because $K$ is an isometry,
+    Theorem~\ref{thm:reduction_protocol_telescoping} gives
+    $\lVert\Psi\rVert=\lVert x_n\rVert\leq\lVert r_0\rVert\leq1$ and
+    $\lVert\Psi-\Omega\otimes\Xi\rVert=\lVert x_n-r_n\rVert
+        \leq C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17}$,
+    establishing (\ref{eq:reduction_protocol_readout_vec}).
+    Applying Theorem~\ref{thm:product_reference_density_error} with
+    $\varepsilon=C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17}$ and
+    $\delta=C_{\mathrm{hole}}L^{-57}$, and using $L^{-17}\leq L^{-10}$ and
+    $L^{-57}\leq L^{-10}$ for $L\geq1$, gives
+    \begin{align}
+        \lVert\rho_\Psi-|\Omega\rangle\langle\Omega|\rVert_1
+         & \leq 2C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17}
+        +2C_{\mathrm{hole}}L^{-57}
+        \leq(2C_{\mathrm{ch}}C_{\mathrm{step}}+2C_{\mathrm{hole}})L^{-10},
+        \notag
+    \end{align}
+    which is (\ref{eq:reduction_protocol_density}). For $\sigma$, the
+    triangle inequality for the nuclear norm, (\ref{eq:reduction_protocol_density}),
+    and $L^{-10}\leq L^{-5}$ yield
+    \begin{align}
+        \lVert\sigma-|\Omega\rangle\langle\Omega|\rVert_1
+         & \leq\lVert\sigma-\rho_\Psi\rVert_1
+        +\lVert\rho_\Psi-|\Omega\rangle\langle\Omega|\rVert_1
+        \leq C_{\mathrm{comp}}L^{-5}
+        +(2C_{\mathrm{ch}}C_{\mathrm{step}}+2C_{\mathrm{hole}})L^{-5},
+        \notag
+    \end{align}
+    proving (\ref{eq:reduction_compressed_density}).
+\end{proof}
+
+\begin{theorem}[Retained norm and trace deficit of a contractive protocol]
+    \label{thm:reduction_protocol_retained_norm}
+    \lean{Matrix.protocol_norm_and_trace_deficit_le}
+    \leanok
+    Let $n,L\in\N$ with $L\geq1$, let $(E_t)_{t\in\N}$ be complex seminormed
+    spaces, let $S_t\colon E_t\to E_{t+1}$ be complex-linear maps, and let
+    $x_t,r_t\in E_t$ and
+    $C_{\mathrm{ch}},C_{\mathrm{step}},C_{\mathrm{hole}}\in\R$ satisfy
+    $C_{\mathrm{step}}\geq0$, $n\leq C_{\mathrm{ch}}L^3$, $x_0=r_0$, and,
+    for all $t<n$, $x_{t+1}=S_t x_t$,
+    $\lVert S_t v\rVert\leq\lVert v\rVert$ for all $v\in E_t$, and
+    $\lVert S_t r_t-r_{t+1}\rVert\leq C_{\mathrm{step}}L^{-20}$. Let
+    $K\colon E_n\to\mathcal H_A\otimes\mathcal H_E$ be a complex-linear
+    isometry into the tensor product $\mathcal H_A\otimes\mathcal H_E$ of
+    finite-dimensional Euclidean spaces, and let $\Omega\in\mathcal H_A$ and
+    $\Xi\in\mathcal H_E$ satisfy $K(r_n)=\Omega\otimes\Xi$,
+    $\lVert\Omega\rVert=1$, and $1-C_{\mathrm{hole}}L^{-57}\leq\lVert\Xi\rVert$.
+    Then the final vector $\Psi=K(x_n)$ and physical density
+    $\rho_\Psi=\Tr_E|\Psi\rangle\langle\Psi|$ satisfy
+    \begin{align}
+        1-C_{\mathrm{hole}}L^{-57}-C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17}
+         & \leq\lVert\Psi\rVert,
+        \label{eq:reduction_protocol_retained_norm}                                            \\
+        1-\re\tr\rho_\Psi
+         & \leq 2\bigl(C_{\mathrm{hole}}L^{-57}+C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17}\bigr).
+        \label{eq:reduction_protocol_trace_deficit}
+    \end{align}
+    Neither $C_{\mathrm{hole}}\geq0$, $\lVert r_0\rVert\leq1$,
+    $\lVert\Xi\rVert\leq1$, nor any smallness assumption on the error budget
+    is required.
+    These are the normalization estimates of
+    \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.
+    % Source: eq:reference-junk and paragraph after eq:protocol-density,
+    % 07-assembly.tex:18--51.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:reduction_protocol_telescoping, cor:product_reference_norm_compression}
+    Because $K$ is a linear isometry with $K(r_n)=\Omega\otimes\Xi$,
+    Theorem~\ref{thm:reduction_protocol_telescoping} yields
+    $\lVert\Psi-\Omega\otimes\Xi\rVert=\lVert x_n-r_n\rVert
+        \leq C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17}$.
+    Applying Corollary~\ref{cor:product_reference_norm_compression} (which
+    requires no upper bounds on $\lVert\Psi\rVert$ or $\lVert\Xi\rVert$) with
+    $\varepsilon=C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17}$ and
+    $\delta=C_{\mathrm{hole}}L^{-57}$ yields
+    (\ref{eq:reduction_protocol_retained_norm}) and
+    (\ref{eq:reduction_protocol_trace_deficit}).
+\end{proof}
