@@ -1290,6 +1290,159 @@ Theorem~\ref{thm:yamagami_cardinal_cyclic}.
     supplies positivity throughout the stated range.
 \end{proof}
 
+\begin{definition}[$k$-copositive and atomic positive maps]
+    \label{def:atomic_positive_map}
+    \lean{IsNCopositiveMap, Is2CopositiveMap, IsAtomicPositiveMap}
+    \leanok
+    \uses{def:positive_map, def:k_positive_map, def:2positive_map}
+    Following \cite{TanahashiTomiyama1988Indecomposable,Ha1998AtomicPositiveMaps},
+    a linear map $\Phi\colon\MN{d}\to\MN{d'}$ is \emph{$k$-copositive} if
+    $\Phi\circ\theta$ is $k$-positive, where $\theta$ denotes matrix
+    transposition, and \emph{$2$-copositive} when $k=2$. A linear map $\Phi$ is
+    an \emph{atomic positive map} if it is positive and cannot be written as
+    \begin{align}
+        \Phi
+         & =\Phi_1+\Phi_2,
+        \notag
+    \end{align}
+    with $\Phi_1$ $2$-positive and $\Phi_2$ $2$-copositive.
+\end{definition}
+
+\begin{theorem}[Atomic positive maps are indecomposable]
+    \label{thm:atomic_implies_indecomposable}
+    \lean{IsKrausCP.isNPositiveMap,
+        IsCompletelyCopositiveMap.isNCopositiveMap,
+        IsAtomicPositiveMap.isIndecomposablePositiveMap}
+    \leanok
+    \uses{def:is_kraus_cp, def:decomposable_positive_map, def:k_positive_map,
+        def:atomic_positive_map}
+    Every completely positive map $\Phi\colon\MN{d}\to\MN{d'}$ is $k$-positive
+    and every completely copositive map is $k$-copositive for every $k\in\N$.
+    In particular, every atomic positive map is indecomposable.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:kraus_cp_tensor_id}
+    If $\Phi$ admits a Kraus representation, then $(\Phi\otimes\id_k)(X)\ge0$
+    for every $X\ge0$ by Theorem~\ref{thm:kraus_cp_tensor_id}, so $\Phi$ is
+    $k$-positive. Applying this to $\Phi\circ\theta$ shows that every
+    completely copositive map is $k$-copositive. Setting $k=2$, any
+    decomposition $\Phi=\Phi_{\mathrm{cp}}+\Phi_{\mathrm{ccp}}$ into a
+    completely positive map and a completely copositive map is a sum of a
+    $2$-positive map and a $2$-copositive map; an atomic positive map is
+    therefore indecomposable.
+\end{proof}
+
+\begin{theorem}[Schmidt-number witness criterion for atomicity]
+    \label{thm:atomic_of_schmidt_two_witness}
+    \lean{tensorMapId_posSemidef_of_isNPositiveMap_add_isNCopositiveMap,
+        not_add_isNPositiveMap_isNCopositiveMap_of_hasSchmidtNumberLE_not_tensorMapId_posSemidef,
+        IsPositiveMap.isAtomicPositiveMap_of_hasSchmidtNumberLE_two}
+    \leanok
+    \uses{def:k_positive_map, def:atomic_positive_map,
+        def:has_schmidt_number_le, def:partial_transpose_left,
+        def:tensor_map_id}
+    Let $d\ge1$, let $\Phi\colon\MN{d}\to\MN{d'}$ be linear, and let $\rho$ be
+    a matrix on $\C^d\otimes\C^D$ such that both $\rho$ and $\rho^{T_1}$ have
+    Schmidt number at most $k$. If $\Phi=\Phi_1+\Phi_2$ with $\Phi_1$
+    $k$-positive and $\Phi_2$ $k$-copositive, then
+    $(\Phi\otimes\id_D)(\rho)\ge0$. Contrapositively, if
+    $(\Phi\otimes\id_D)(\rho)$ is not positive semidefinite, then $\Phi$ is not
+    the sum of a $k$-positive map and a $k$-copositive map; when $k=2$ and
+    $\Phi$ is positive, $\Phi$ is atomic.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:has_schmidt_number_le_tensor_map_id,
+        thm:decomposable_map_tensor_id_ppt,
+        thm:partial_transpose_left_involution}
+    Write
+    $(\Phi\otimes\id_D)(\rho)=(\Phi_1\otimes\id_D)(\rho)+(\Phi_2\otimes\id_D)(\rho)$.
+    Since $\Phi_1$ is $k$-positive and $\rho$ has Schmidt number at most $k$,
+    Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id} gives
+    $(\Phi_1\otimes\id_D)(\rho)\ge0$. For the second summand, the
+    partial-transpose ampliation identity in
+    Theorem~\ref{thm:decomposable_map_tensor_id_ppt} and involution of $T_1$
+    give
+    \begin{align}
+        (\Phi_2\otimes\id_D)(\rho)
+         & =((\Phi_2\circ\theta)\otimes\id_D)(\rho^{T_1}).
+        \notag
+    \end{align}
+    Since $\Phi_2\circ\theta$ is $k$-positive and $\rho^{T_1}$ has Schmidt
+    number at most $k$, Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id}
+    gives $(\Phi_2\otimes\id_D)(\rho)\ge0$. Adding the two positive
+    semidefinite summands yields $(\Phi\otimes\id_D)(\rho)\ge0$. Taking the
+    contrapositive, and specializing to $k=2$ when $\Phi$ is positive, gives
+    the witness criterion.
+\end{proof}
+
+\begin{theorem}[Coordinate reindexing preserves $k$-positivity and $k$-copositivity]
+    \label{thm:k_positive_reindex}
+    \lean{isNPositiveMap_reindex, isNCopositiveMap_reindex}
+    \leanok
+    \uses{def:k_positive_map, def:atomic_positive_map}
+    Conjugating a linear endomorphism $\Phi$ of $\MN{J}$ by a coordinate
+    bijection $e\colon I\simeq J$ preserves $k$-positivity and
+    $k$-copositivity for every $k\in\N$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    The product bijection $e\times\id$ on $I\times\{0,\ldots,k-1\}$ preserves
+    positive semidefiniteness by simultaneous row and column permutation and
+    intertwines the blockwise ampliations, so $k$-positivity is preserved.
+    Because coordinate reindexing commutes with matrix transposition, the same
+    conclusion follows for $k$-copositivity.
+\end{proof}
+
+\begin{theorem}[Atomicity of Choi-type positive maps]
+    \label{thm:choi_type_atomic}
+    \lean{Matrix.choiTypeMapFin_not_add_is2PositiveMap_is2CopositiveMap,
+        Matrix.choiTypeMapFin_isAtomicPositiveMap,
+        Matrix.choiTypeMap_not_add_is2PositiveMap_is2CopositiveMap,
+        Matrix.choiTypeMap_isAtomicPositiveMap}
+    \leanok
+    \uses{def:choi_type_map, def:ha_pairing_coordinates,
+        def:atomic_positive_map}
+    Let $d\ge3$ and $1\le n\le d-2$. The Choi-type map $T_C$, in both standard
+    and cyclic coordinates, is an atomic positive map: it is positive and
+    cannot be expressed as the sum of a $2$-positive map and a $2$-copositive
+    map. This is \cite[Theorem~2.1, pp.~593--595]{Ha1998AtomicPositiveMaps}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:ha_factor_swap_two_simple, thm:ha_exact_negative_pairing,
+        thm:atomic_of_schmidt_two_witness, thm:k_positive_reindex,
+        thm:choi_type_positive}
+    Set $\gamma=1/2$ and $\rho=A_\gamma^\sigma$. By
+    Theorem~\ref{thm:ha_factor_swap_two_simple}, both $\rho$ and
+    $\rho^{T_1}=(A_\gamma^{T_2})^\sigma$ belong to $V_2$, so both have Schmidt
+    number at most two. In standard coordinates, if $(T_C\otimes\id)(\rho)\ge0$,
+    then
+    \begin{align}
+        d\,\bra{\Omega_d}(T_C\otimes\id)(\rho)\ket{\Omega_d}
+         & \ge0,
+        \notag
+    \end{align}
+    contradicting the strict negativity
+    $\re\bigl(d\,\bra{\Omega_d}(T_C\otimes\id)(\rho)\ket{\Omega_d}\bigr)
+    =\gamma^2-1=-3/4<0$ in~(\ref{eq:ha_exact_negative_pairing}).
+    Theorem~\ref{thm:atomic_of_schmidt_two_witness} therefore rules out any
+    decomposition $T_C=\Phi_1+\Phi_2$ with $\Phi_1$ $2$-positive and $\Phi_2$
+    $2$-copositive in standard coordinates. Transporting positivity from
+    Theorem~\ref{thm:choi_type_positive} along
+    $\Z/d\Z\simeq\{0,\ldots,d-1\}$ gives atomicity of the standard-coordinate
+    map. By Theorem~\ref{thm:k_positive_reindex}, the same reindexing carries
+    any $2$-positive plus $2$-copositive decomposition in cyclic coordinates
+    back to standard coordinates, ruling it out there as well. Combining this
+    with positivity from Theorem~\ref{thm:choi_type_positive} proves that
+    $T_C$ is atomic for all $d\ge3$ and $1\le n\le d-2$.
+\end{proof}
+
 \section{Transposition}
 
 Transposition is the basic example of a positive map that is not completely
