@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 import QICLean.Algebra.Hermitian.MaximallyMixed
 import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+import QICLean.Analysis.Optimization.HermitianCongruence
 import QICLean.Analysis.Optimization.MatrixProjectiveDistance
 import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
 import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+import QICLean.Analysis.Real.ProjectiveConeTransport
 import QICLean.Analysis.Support.ProjectionOrder
 import QICLean.Analysis.TraceNorm.TraceNormContractivity
 import QICLean.Spectral.Radius.TraceNormEigenvalueBound
@@ -59,6 +61,28 @@ positive-definite interior of the PSD cone in the real Hermitian space. -/
 noncomputable def positiveMapProjectiveDiameter (T : Mat[D] →ₗ[ℂ] Mat[D'])
     (hT : ∀ A, A.PosSemidef → (T A).PosSemidef) : ℝ≥0∞ :=
   Cone[D].projectiveDiameter Cone[D'] (positiveHermitianLift T hT)
+
+/-- Unitary changes of input and output basis preserve the projective diameter
+of a positive matrix map. The two unitaries may be chosen independently. -/
+theorem positiveMapProjectiveDiameter_eq_of_unitary_intertwines
+    {T T' : Mat[D] →ₗ[ℂ] Mat[D']}
+    (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (hT' : ∀ A, A.PosSemidef → (T' A).PosSemidef)
+    {U : Mat[D]} {V : Mat[D']} (hU : U.IsUnitaryBetween) (hV : V.IsUnitaryBetween)
+    (hint : ∀ A, T' (U * A * Uᴴ) = V * T A * Vᴴ) :
+    positiveMapProjectiveDiameter T' hT' = positiveMapProjectiveDiameter T hT := by
+  let e := HermitianMatrix.unitaryBetweenCongr U hU
+  let f := HermitianMatrix.unitaryBetweenCongr V hV
+  apply ProperCone.projectiveDiameter_eq_of_intertwines e f.toLinearEquiv
+    (HermitianMatrix.unitaryBetweenCongr_mem_psdCone_iff U hU)
+    (HermitianMatrix.unitaryBetweenCongr_mem_psdCone_iff V hV)
+  intro A
+  apply HermitianMatrix.toMatrix_injective
+  change HermitianMatrix.toMatrix _ (positiveHermitianLift T' hT' (e A)) =
+    HermitianMatrix.toMatrix _ (f (positiveHermitianLift T hT A))
+  rw [toMatrix_positiveHermitianLift, HermitianMatrix.toMatrix_unitaryBetweenCongr,
+    HermitianMatrix.toMatrix_unitaryBetweenCongr, toMatrix_positiveHermitianLift]
+  exact hint _
 
 private theorem traceDistance_map_le_of_posDef
     {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)

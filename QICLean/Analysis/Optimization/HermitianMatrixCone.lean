@@ -59,6 +59,10 @@ noncomputable instance : CompleteSpace (HermitianMatrix n) :=
 noncomputable def toMatrix (A : HermitianMatrix n) : Matrix n n ℂ :=
   matrixRealLinearEquiv n A.1
 
+/-- The matrix representation is injective on the Hermitian real space. -/
+theorem toMatrix_injective {n : Type*} [Fintype n] : Function.Injective (toMatrix n) :=
+  fun _ _ h ↦ Subtype.ext ((matrixRealLinearEquiv n).injective h)
+
 theorem toMatrix_isHermitian (A : HermitianMatrix n) : (toMatrix n A).IsHermitian := A.2
 
 noncomputable def ofMatrix (A : Matrix n n ℂ) (hA : A.IsHermitian) : HermitianMatrix n :=
