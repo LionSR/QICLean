@@ -241,7 +241,7 @@ theorem isSeparable_choiMatrix_symmetricTransposeDepolarizing [NeZero d] :
 
 /-- The swap has nonnegative trace pairing with every separable matrix.
 This follows termwise by taking the trace of the product of two positive factors. -/
-theorem IsSeparable.trace_swap_mul_nonneg {X : Joint} (hX : IsSeparable X) :
+theorem IsSeparable.trace_swapMatrix_mul_nonneg {X : Joint} (hX : IsSeparable X) :
     0 ≤ (swapMatrix d * X).trace := by
   obtain ⟨ι, _, A, B, hAB, rfl⟩ := hX
   rw [Matrix.mul_sum, Matrix.trace_sum]

@@ -375,9 +375,13 @@ the product positive operators, which is the form used below.
     \uses{def:is_separable,def:tensor_map_id}
     A map $T$ breaks entanglement if $(T\otimes\id)(X)$ is separable for
     every positive semidefinite joint input $X$ and every finite reference.
-    For a quantum channel this is equivalent to testing only density inputs,
-    by scalar normalization.
 \end{definition}
+
+\begin{remark}[Testing density inputs]
+    For a quantum channel it is enough to test density inputs: a nonzero
+    positive semidefinite input has positive trace and can be rescaled to
+    trace one. Scaling back preserves separability, and zero is separable.
+\end{remark}
 
 \begin{theorem}[Separable Choi criterion]
     \label{thm:entanglement_breaking_separable_choi}
@@ -449,7 +453,7 @@ the product positive operators, which is the form used below.
 
 \begin{lemma}[The swap is nonnegative on separable matrices]
     \label{lem:separable_swap_nonnegative}
-    \lean{Matrix.IsSeparable.trace_swap_mul_nonneg}
+    \lean{Matrix.IsSeparable.trace_swapMatrix_mul_nonneg}
     \leanok
     \uses{def:is_separable,def:flip_operator}
     For any separable $X$ on two factors of equal dimension, $\tr(FX)\ge0$.
@@ -467,10 +471,12 @@ the product positive operators, which is the form used below.
         Matrix.not_exists_referenceReplacementBound_modulus_entanglementBreaking}
     \leanok
     \uses{def:entanglement_breaking_map,def:symmetric_transpose_depolarizing,
-        def:reference_replacement_bound,def:trace_memory_coefficient}
+        def:reference_replacement_bound,def:trace_memory_coefficient,def:is_kraus_cptp}
     The symmetric Werner--Holevo channel breaks entanglement, as at the
     symmetric endpoint of
     \cite[Theorem~II.9]{PandeyPaulsenPrakashRahaman2018EBRank}.
+    Only entanglement breaking at this endpoint is asserted here, not the
+    entanglement-breaking rank.
     Nonetheless no dimension-uniform reference replacement bound tending
     to zero with $\kappa$ holds for all entanglement-breaking channels.
 \end{theorem}
