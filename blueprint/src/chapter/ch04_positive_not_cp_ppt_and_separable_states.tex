@@ -365,3 +365,132 @@ the product positive operators, which is the form used below.
     summand is a Kronecker product of positive semidefinite matrices, and the sum is
     positive semidefinite.
 \end{proof}
+
+\subsection{Entanglement-breaking channels}
+
+\begin{definition}[Entanglement-breaking map]
+    \label{def:entanglement_breaking_map}
+    \lean{Matrix.IsEntanglementBreaking}
+    \leanok
+    \uses{def:is_separable,def:tensor_map_id}
+    A map $T$ breaks entanglement if $(T\otimes\id)(X)$ is separable for
+    every positive semidefinite joint input $X$ and every finite reference.
+\end{definition}
+
+\begin{remark}[Testing density inputs]
+    For a quantum channel it is enough to test density inputs: a nonzero
+    positive semidefinite input has positive trace and can be rescaled to
+    trace one. Scaling back preserves separability, and zero is separable.
+\end{remark}
+
+\begin{theorem}[Separable Choi criterion]
+    \label{thm:entanglement_breaking_separable_choi}
+    \lean{Matrix.isEntanglementBreaking_of_isSeparable_choiMatrix,
+        Matrix.isEntanglementBreaking_iff_isSeparable_choiMatrix}
+    \leanok
+    \uses{def:entanglement_breaking_map,def:choi_matrix_rect}
+    For nonzero input dimension $d$, a linear map breaks entanglement
+    exactly when its normalized Choi matrix is separable.
+    This is the Choi criterion of
+    \cite[Theorem~4]{HorodeckiShorRuskai2003EntanglementBreaking}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:choi_rect_mutual_inverse,lem:choi_rect_linear,
+        thm:partial_trace_left_pos,thm:is_separable_kronecker,
+        thm:is_separable_add,thm:is_separable_smul}
+    A product Choi summand $A\otimes B$ contributes
+    \[
+        dA\otimes\tr_1\!\left[(B^{\mathsf T}\otimes I)X\right]
+    \]
+    to the joint output, using the entrywise inverse Choi map.
+    Let $K=\sqrt{B^{\mathsf T}}\otimes I$. The partial trace is cyclic
+    for operators supported on the traced factor, so its reference
+    factor is $\tr_1(KXK^*)$, which is positive. Each summand is
+    therefore separable. Conversely the normalized Choi matrix itself
+    is the joint output on the maximally entangled projector.
+\end{proof}
+
+\begin{definition}[Phase Gram matrices and coordinate correction]
+    \label{def:fourth_phase_gram}
+    \lean{Matrix.fourthPhaseGram,Matrix.phaseDiagonalCorrection}
+    \leanok
+    For $z\in\{1,\mathrm{i},-1,-\mathrm{i}\}^d$, write $G_z=zz^*$
+    for its unnormalized rank-one Gram matrix. With $P_i=\ketbra{i}{i}$,
+    set $D=\sum_i P_i\otimes P_i$.
+\end{definition}
+
+\begin{lemma}[Finite phase decomposition of identity plus swap]
+    \label{lem:fourth_phase_swap_decomposition}
+    \lean{Matrix.one_add_swapMatrix_eq_fourthPhaseGram_average,
+        Matrix.isSeparable_one_add_swapMatrix}
+    \leanok
+    \uses{def:fourth_phase_gram,def:flip_operator,def:is_separable}
+    In dimension $d$, the positive swap sector has the separable decomposition
+    \[
+        I+F=4^{-d}\sum_{z\in\{1,\mathrm{i},-1,-\mathrm{i}\}^d}
+            G_z\otimes G_z+D.
+    \]
+    In particular, $I+F$ is separable.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:is_separable_kronecker,thm:is_separable_smul,
+        thm:is_separable_add,lem:coordinate_density_matrices}
+    The $(i,k),(j,l)$ entry of $G_z\otimes G_z$ is
+    $z_i z_k\overline{z_jz_l}$. If the two index multisets match, the
+    entry is one. Otherwise, at an index $x$ with unequal multiplicities
+    $p,q\in\{0,1,2\}$, rotating only $z_x$ by $\mathrm{i}$ permutes the
+    sum and multiplies it by $\mathrm{i}^p(-\mathrm{i})^q\ne1$:
+    \[
+        \sum_z z_i z_k\overline{z_jz_l}
+        =\mathrm{i}^p(-\mathrm{i})^q\sum_z z_i z_k\overline{z_jz_l}.
+    \]
+    Hence that sum vanishes. The direct and swapped matches coincide
+    only when all four indices are equal. The correction $D$ counts
+    those entries twice, as required for $I+F$. The Gram matrices and
+    coordinate projectors are positive, so each product term is separable.
+    Closure under addition and nonnegative scaling then makes $I+F$ separable.
+\end{proof}
+
+\begin{lemma}[The swap is nonnegative on separable matrices]
+    \label{lem:separable_swap_nonnegative}
+    \lean{Matrix.IsSeparable.trace_swapMatrix_mul_nonneg}
+    \leanok
+    \uses{def:is_separable,def:flip_operator}
+    For any separable $X$ on two factors of equal dimension, $\tr(FX)\ge0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:matrix_trace_swap_kronecker}
+    For positive factors $A,B$, one has
+    $\tr(F(A\otimes B))=\tr(AB)\ge0$. Sum over a separable decomposition.
+\end{proof}
+
+\begin{theorem}[Reference memory can survive entanglement breaking]
+    \label{thm:entanglement_breaking_reference_obstruction}
+    \lean{Matrix.isSeparable_choiMatrix_symmetricTransposeDepolarizing,
+        Matrix.symmetricTransposeDepolarizing_isEntanglementBreaking,
+        Matrix.not_exists_referenceReplacementBound_modulus_entanglementBreaking}
+    \leanok
+    \uses{def:entanglement_breaking_map,def:symmetric_transpose_depolarizing,
+        def:reference_replacement_bound,def:trace_memory_coefficient,def:is_kraus_cptp}
+    The symmetric Werner--Holevo channel breaks entanglement, as at the
+    symmetric endpoint of
+    \cite[Theorem~II.9]{PandeyPaulsenPrakashRahaman2018EBRank}.
+    Only entanglement breaking at this endpoint is asserted here, not the
+    entanglement-breaking rank.
+    Nonetheless no dimension-uniform reference replacement bound tending
+    to zero with $\kappa$ holds for all entanglement-breaking channels.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:symmetric_transpose_depolarizing_choi,lem:fourth_phase_swap_decomposition,
+        thm:entanglement_breaking_separable_choi,thm:transpose_depolarizing_reference_replacement,
+        cor:no_reference_replacement_modulus}
+    The normalized Choi state is $(I+F)/(d(d+1))$, hence separable.
+    For the symmetric channels $T_+$, as $d$ increases,
+    \[
+        \kappa(T_+)=\frac{1}{d+1}\longrightarrow0,
+        \qquad
+        1-\frac{1}{d}\ge\frac{1}{2}\quad(d\ge2),
+    \]
+    where $1-1/d$ is the least reference-extended replacement error.
+    The same sequence therefore rules out a vanishing modulus even in this class.
+\end{proof}
