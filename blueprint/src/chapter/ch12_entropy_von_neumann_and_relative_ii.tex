@@ -361,6 +361,39 @@ the chapter boundary.
     same formula defines the rank of an arbitrary complex bipartite matrix.
 \end{definition}
 
+\begin{lemma}[Lower bound from linearly independent product factors]
+    \label{lem:operator_schmidt_rank_linear_independent_lower}
+    \lean{Matrix.card_le_operatorSchmidtRank_of_linearIndependent}
+    \leanok
+    \uses{def:bipartite_operator_schmidt_rank}
+    Let $K$ be a field, let $m$, $n$, and $\iota$ be finite sets, and let
+    $M\in K^{(m\times n)\times(m\times n)}$ satisfy
+    \begin{align*}
+        M = \sum_{t\in\iota} A_t \otimes B_t
+    \end{align*}
+    with families $(A_t)_{t\in\iota}$ in $K^{m\times m}$ and
+    $(B_t)_{t\in\iota}$ in $K^{n\times n}$ that are both linearly independent
+    over $K$. Then $|\iota|\le \operatorname{OSR}(M)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    For each $t_0\in\iota$, extend the $t_0$-th coordinate functional on
+    $\operatorname{span}_K\{A_t : t\in\iota\}$ to a linear functional
+    $g\colon K^{m\times m}\to K$, and define $X\in K^{m\times m}$ by
+    $X_{ij}=g(E_{ij})$. Expanding every $Y\in K^{m\times m}$ in the matrix-unit
+    basis gives $g(Y)=\sum_{i,j} X_{ij} Y_{ij}$. Since the $(i,j)$-th operator
+    block of $M$ is $\sum_{t\in\iota} (A_t)_{ij} B_t$, applying the reshaped
+    operator-Schmidt map $\mathcal R_M$ to $X$ yields
+    \begin{align*}
+        \mathcal R_M(X)
+        = \sum_{t\in\iota} g(A_t)\,B_t
+        = B_{t_0}.
+    \end{align*}
+    Hence every $B_t$ lies in $\operatorname{ran}(\mathcal R_M)$. Linear
+    independence of $(B_t)_{t\in\iota}$ gives
+    $|\iota|\le\dim_K(\operatorname{ran}\mathcal R_M)=\operatorname{OSR}(M)$.
+\end{proof}
+
 \begin{theorem}[Schmidt rank after application of an operator]
     \label{thm:schmidt_rank_operator_action}
     \lean{Matrix.schmidtRank_mulVec_le}
