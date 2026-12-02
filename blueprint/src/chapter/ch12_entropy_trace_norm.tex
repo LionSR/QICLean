@@ -5305,7 +5305,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:extended_projective_distance_nonexpansive,
-        thm:projective_diameter_bounds_boundary_images,thm:birkhoff_contraction_finite_distance_boundary}
+        thm:projective_diameter_bounds_boundary_images,thm:birkhoff_contraction_finite_distance_boundary,
+        thm:zero_projective_diameter,thm:positive_map_interior_ne_zero}
     The zero composition has diameter zero. Otherwise its images on
     interior inputs are nonzero. For each interior pair $x,y$ of $C$,
     \[
@@ -5314,7 +5315,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \]
     The second inequality uses the boundary estimate even when $Tx,Ty$
     are not interior. When $\Delta(T)$ is finite, contraction on finite
-    boundary distances gives $\overline D_L(STx,STy)\lek(\Delta(S))\overline D_K(Tx,Ty)$.
+    boundary distances gives $\overline D_L(STx,STy)\le k(\Delta(S))\overline D_K(Tx,Ty)$.
     Taking suprema yields the claims.
 \end{proof}
 
@@ -5332,13 +5333,15 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:birkhoff_extended_interior_diameter,thm:birkhoff_contraction_finite_distance_boundary,
-        thm:birkhoff_hopf_least_interior_factor}
+        thm:birkhoff_hopf_least_interior_factor,thm:positive_map_interior_ne_zero,
+        thm:extended_projective_distance_finite,lem:salient_cone_ratios,
+        lem:projective_contraction_factor_finite}
     If $ST=0$, its coefficient is zero. Otherwise, each interior pair
     has nonzero first images and finite distance $\overline D_K(Tx,Ty)$ by
     first-map contraction. Apply boundary contraction to the second map:
     \[
-        \overline D_L(STx,STy)\lek(\Delta(S))\overline D_K(Tx,Ty)
-            \lek(\Delta(S))k(\Delta(T))\overline D_C(x,y).
+        \overline D_L(STx,STy)\le k(\Delta(S))\overline D_K(Tx,Ty)
+            \le k(\Delta(S))k(\Delta(T))\overline D_C(x,y).
     \]
     Sharpness on interior pairs bounds $k(\Delta(ST))$ by this product.
 \end{proof}
@@ -5356,10 +5359,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     If $\Delta(T)<+\infty$, then $\Delta(T^m)\le k(\Delta(T))^{m-1}\Delta(T)$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:birkhoff_coefficient_submultiplicative,thm:projective_diameter_composition}
+    \uses{thm:birkhoff_coefficient_submultiplicative,thm:projective_diameter_composition,
+        lem:projective_contraction_factor_finite}
     Apply the composition bounds to $T\circ T^m$. In the finite-diameter
-    case, $\Delta(T^m)\lek(\Delta(T))^{m-1}\Delta(T)<\infty$ at each step,
-    so the estimate $\Delta(T^{m+1})\lek(\Delta(T))\Delta(T^m)$ can be iterated.
+    case, $\Delta(T^m)\le k(\Delta(T))^{m-1}\Delta(T)<\infty$ at each step,
+    so the estimate $\Delta(T^{m+1})\le k(\Delta(T))\Delta(T^m)$ can be iterated.
 \end{proof}
 
 \begin{theorem}[Supremum of interior contraction ratios]
