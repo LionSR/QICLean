@@ -46,6 +46,7 @@ import QICLean.Analysis.Real.LogRankRounding
 import QICLean.Analysis.Real.MinimumEnvelope
 import QICLean.Analysis.Real.OptimizedPureTraceError
 import QICLean.Analysis.Real.OptimizerStability
+import QICLean.Analysis.Real.PositiveMatrixProjectiveDiameter
 import QICLean.Analysis.Real.PowerExponential
 import QICLean.Analysis.Real.ProjectiveClosure
 import QICLean.Analysis.Real.ProjectiveConeTransport

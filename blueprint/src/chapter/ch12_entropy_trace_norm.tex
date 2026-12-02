@@ -2215,6 +2215,158 @@ Theorem~\ref{thm:trace_norm_abs}.
     of the diameter, so that bound passes to the limit.
 \end{proof}
 
+\begin{theorem}[Projective distance in the nonnegative orthant]
+    \label{thm:orthant_projective_distance_cross_ratio}
+    \lean{ProperCone.mem_interior_positive_pi_iff,ProperCone.lowerRatio_positive_pi_eq_at_min,
+        ProperCone.projectiveEDist_positive_pi_le_log_iff}
+    \leanok
+    \uses{def:lower_cone_ratio,def:extended_projective_distance}
+    Let $C=\mathbb R_{\ge0}^{I}$ with $I$ finite and nonempty. Its
+    interior is the strictly positive orthant. For $x,y$ in the
+    interior the lower order ratio is $\min_j x_j/y_j$. For $R\ge1$,
+    \[
+        \overline D_C(x,y)\le\log R
+        \quad\Longleftrightarrow\quad
+        \bigl(\forall i,j\in I,\; x_i y_j\le R\,y_i x_j\bigr).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:salient_cone_ratios,lem:closed_finite_projective_sublevel}
+    The condition $x-ty\in C$ is exactly $t\le x_j/y_j$ for every $j$.
+    The minimum is attained and is positive. Write
+    $u=\min_j x_j/y_j$ and $v=\min_i y_i/x_i$.
+    The distance bound is equivalent to $1\le Ruv$. Since $uv$ is
+    the least product $(x_j/y_j)(y_i/x_i)$, this is equivalent to
+    the displayed coordinate inequalities after clearing positive denominators.
+\end{proof}
+
+\begin{lemma}[Projective distance on a coordinate face]
+    \label{lem:orthant_coordinate_face_distance}
+    \lean{ProperCone.lowerRatio_positive_pi_restrict,ProperCone.projectiveEDist_positive_pi_restrict}
+    \leanok
+    \uses{def:lower_cone_ratio,def:extended_projective_distance}
+    Let $I$ be finite, and let $x,y$ be nonzero vectors in $\mathbb R^I$.
+    If a set of coordinates $S\subseteq I$ contains both supports,
+    restriction to $S$ preserves both lower order ratios and the extended
+    projective distance.
+\end{lemma}
+\begin{proof}\leanok
+    The constraint $x-ty\ge0$ on $I$ is equivalent to its restriction to $S$:
+    outside $S$ each side is zero. Thus both ratio suprema are unchanged.
+    Restriction keeps both vectors nonzero, so the distance formula is
+    unchanged in both the finite and infinite cases.
+\end{proof}
+
+\begin{lemma}[Cross-products of nonzero nonnegative vectors]
+    \label{lem:nonnegative_orthant_cross_products}
+    \lean{ProperCone.projectiveEDist_nonnegative_pi_le_log_iff}
+    \leanok
+    \uses{def:extended_projective_distance}
+    Let $x,y$ be nonzero nonnegative vectors on a finite index set, and
+    let $R\ge1$. The extended projective distance is at most $\log R$ if
+    and only if $x_i y_j\le R y_i x_j$ for every pair of indices.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:extended_projective_distance_finite,lem:orthant_coordinate_face_distance,
+        thm:orthant_projective_distance_cross_ratio}
+    Finite distance gives two positive lower order ratios, which force the
+    supports to coincide. Conversely, if all cross-product inequalities
+    hold, any positive coordinate of $x$ must be positive for $y$, by
+    pairing with a positive coordinate of $y$. Interchanging the roles
+    proves equality of supports. On that common support the vectors are
+    strictly positive, so the positive-orthant formula applies. All
+    inequalities involving coordinates outside the support are trivial.
+\end{proof}
+
+\begin{lemma}[Weighted output cross-product bound]
+    \label{lem:nonnegative_matrix_weighted_cross_products}
+    \lean{ProperCone.mulVec_crossRatio_bound}
+    \leanok
+    Suppose all entry quadruples of $A$ satisfy
+    $A_{ik}A_{jl}\le R A_{jk}A_{il}$. Then any nonnegative $x,y$
+    satisfy $(Ax)_i(Ay)_j\le R(Ay)_i(Ax)_j$ for all $i,j$.
+\end{lemma}
+\begin{proof}\leanok
+    Expand both products and use the nonnegative weights $x_k y_l$:
+    \[
+        (Ax)_i(Ay)_j
+          =\sum_{k,l} A_{ik}A_{jl}x_ky_l
+          \le R\sum_{k,l} A_{jk}A_{il}x_ky_l
+          =R(Ay)_i(Ax)_j .
+    \]
+\end{proof}
+
+\begin{theorem}[Projective diameter of a nonnegative rectangular matrix]
+    \label{thm:nonnegative_matrix_projective_diameter}
+    \lean{ProperCone.projectiveEDist_nonzero_cols_le_diameter,ProperCone.mulVecLin_ne_zero_of_pos,
+        ProperCone.projectiveDiameter_nonnegative_mulVecLin_le_log_iff,
+        ProperCone.projectiveDiameter_nonnegative_mulVecLin_ne_top_iff,
+        ProperCone.projectiveDiameter_nonnegative_mulVecLin_eq_iSup_nonzero_cols}
+    \leanok
+    \uses{def:extended_projective_diameter}
+    Let $A$ be a nonnegative real matrix with finite row and column sets.
+    Its interior projective diameter is the supremum of the projective
+    distances between its nonzero columns, with the empty supremum equal
+    to zero. It is finite exactly when those columns have the same support.
+    For $R\ge1$, the diameter is at most $\log R$ if and only if every
+    entry quadruple satisfies $A_{ik}A_{jl}\le R A_{jk}A_{il}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:projective_diameter_bounds_boundary_images,lem:nonnegative_orthant_cross_products,
+        lem:nonnegative_matrix_weighted_cross_products}
+    Standard basis inputs with nonzero images give the lower bound on
+    the diameter. If the supremum of the column distances is finite,
+    exponentiate it and apply the cross-product test to nonzero columns.
+    A zero column makes both cross products zero. The same inequalities
+    hold on outputs by summing with nonnegative weights. A nonzero
+    nonnegative matrix sends each strictly positive input to a nonzero
+    output, so the output cross-product test bounds the diameter. The
+    zero matrix has diameter zero. Finally, if the nonzero columns have
+    the same support, every positive cross-product numerator has a
+    positive denominator. In the following sum, a term with denominator
+    zero is interpreted as zero:
+    \[
+        R=1+\sum_{i,j,k,l}\frac{A_{ik}A_{jl}}{A_{jk}A_{il}} .
+    \]
+    Then $R$ bounds every ratio with positive denominator. If two nonzero
+    columns have different supports, their distance is infinite.
+\end{proof}
+
+\begin{definition}[Largest entry cross-ratio of a positive matrix]
+    \label{def:positive_matrix_cross_ratio_max}
+    \lean{ProperCone.matrixCrossRatioMax}
+    \leanok
+    For a strictly positive real matrix $A$ with finite nonempty row and
+    column sets, put
+    \[
+        M(A)=\max_{i,j,k,l}\frac{A_{ik}A_{jl}}{A_{jk}A_{il}}.
+    \]
+\end{definition}
+
+\begin{theorem}[Birkhoff's rectangular matrix cross-ratio formula]
+    \label{thm:positive_matrix_projective_diameter_cross_ratio}
+    \lean{ProperCone.projectiveEDist_cols_le_diameter,ProperCone.projectiveDiameter_mulVecLin_le_log_iff,
+        ProperCone.projectiveDiameter_mulVecLin_eq_log_crossRatioMax,
+        ProperCone.exists_cols_projectiveEDist_eq_diameter}
+    \leanok
+    \uses{def:positive_matrix_cross_ratio_max,def:extended_projective_diameter}
+    For a strictly positive real matrix $A$ with finite nonempty row
+    and column sets, the interior projective diameter is $\Delta(A)=\log M(A)$.
+    Equivalently, $\Delta(A)\le\log R$ for $R\ge1$ exactly when all
+    entry cross ratios are bounded by $R$. Some pair of columns
+    attains this diameter. See Lemmens and Nussbaum, \href{https://arxiv.org/abs/1304.7921}{\emph{Birkhoff's
+    version of Hilbert's metric}}, section~2.1.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:orthant_projective_distance_cross_ratio,thm:nonnegative_matrix_projective_diameter}
+    The nonnegative matrix criterion bounds the diameter by $\log R$ if
+    and only if each entry cross product satisfies the corresponding
+    inequality. All denominators are positive, so this is equivalent to
+    $M(A)\le R$, giving the exact formula. The two columns in an attaining
+    entry quadruple realize the reverse inequality
+    $\overline D_C(Ae_k,Ae_l)\ge\log M(A)$ by the orthant distance formula.
+\end{proof}
+
 \begin{corollary}[Range of a finite-diameter map is order bounded along each image direction]
     \label{cor:finite_diameter_range_order_bounds}
     \lean{ProperCone.exists_order_bounds_map_of_projectiveDiameter_ne_top}
