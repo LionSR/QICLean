@@ -5110,6 +5110,127 @@ Theorem~\ref{thm:trace_norm_abs}.
     fixes every state.
 \end{proof}
 
+\subsection{Periodic flip and reset}
+
+\begin{definition}[Dephased qubit flip]
+    \label{def:trace_memory_dephased_flip}
+    \lean{Matrix.qubitDephasedFlip}
+    \leanok
+    \uses{def:trace_memory_binary_pinching}
+    Let $F$ be computational dephasing followed by interchange of the
+    two basis labels.
+\end{definition}
+
+\begin{proposition}[A unique fixed state without trace-memory decay]
+    \label{prop:trace_memory_dephased_flip}
+    \lean{Matrix.qubitDephasedFlip_isKrausCPTP,
+        Matrix.qubitDephasedFlip_apply,Matrix.qubitDephasedFlip_fixed_iff,
+        Matrix.traceMemoryCoefficient_qubitDephasedFlip_pow}
+    \leanok
+    \uses{def:trace_memory_dephased_flip,def:trace_memory_coefficient}
+    Let $F(X)=\operatorname{diag}(X_{11},X_{00})$ on qubit matrices.
+    This is a CPTP channel. Its only trace-one fixed point is $I/2$,
+    but $\kappa(F^n)=1$ for every $n\ge0$, as in
+    \cite[Example~3]{Pathirana2026AsymptoticReplacement}.
+\end{proposition}
+\begin{proof}\leanok
+    \uses{prop:trace_memory_qubit_dephasing_one_step,
+        lem:coordinate_density_matrices,thm:trace_memory_coefficient_characterizations,
+        lem:trace_memory_deterministic_window_bounds}
+    The channel first dephases and then interchanges the basis labels.
+    For a trace-one fixed point, the equations are
+    \[
+        X_{01}=X_{10}=0,\qquad X_{11}=X_{00},\qquad X_{00}+X_{11}=1.
+    \]
+    Thus both diagonal entries equal $1/2$. Every power of $F$ either
+    fixes the two coordinate density matrices $P_0,P_1$ or exchanges
+    them. In either case,
+    \[
+        \|F^n(P_0)-F^n(P_1)\|_{\tr}=\|P_0-P_1\|_{\tr}>0.
+    \]
+    The output pair bound gives $\kappa(F^n)\ge1$, and state
+    preservation gives the reverse bound.
+\end{proof}
+
+\begin{definition}[Alternating reset and flip]
+    \label{def:trace_memory_periodic_reset_flip}
+    \lean{Matrix.qubitResetFlip,Matrix.qubitResetFlipState}
+    \leanok
+    \uses{def:trace_memory_dephased_flip,def:trace_prepare_map}
+    Write $P_i=\ketbra{i}{i}$ for $i\in\{0,1\}$. The two maps are the
+    reset $T_0=R_{P_0}$ and the dephased flip $T_1=F$. The phase
+    alternates at each step. The associated section is
+    $\rho_0=P_1$, $\rho_1=P_0$.
+\end{definition}
+
+\begin{proposition}[Exact two-step replacement with a moving center]
+    \label{prop:trace_memory_periodic_reset_flip}
+    \lean{Matrix.qubitResetFlip_isKrausCPTP,Matrix.qubitResetFlipState_mem_densityMatrices,
+        Matrix.qubitResetFlipState_stationary,Matrix.qubitResetFlip_two,
+        Matrix.exists_qubitResetFlip_phase,Matrix.channelTimeWindow_qubitResetFlip_eq_tracePrepare,
+        Matrix.channelPullbackWindow_qubitResetFlip_eq_tracePrepare,
+        Matrix.qubitResetFlipState_unique}
+    \leanok
+    \uses{def:trace_memory_periodic_reset_flip,def:trace_prepare_map,
+        def:trace_memory_time_windows}
+    Both phase maps are CPTP. The section $\rho$ is the unique density
+    section satisfying $T_b(\rho_b)=\rho_{1-b}$ for both phases.
+    For either starting phase and every length at least two, the
+    channel product is exactly $R_{\rho_b}$ at its terminal phase $b$.
+    In particular, every pullback window of length at least two equals
+    the replacement at its fixed terminal phase.
+\end{proposition}
+\begin{proof}\leanok
+    \uses{lem:coordinate_density_matrices,prop:trace_memory_dephased_flip}
+    Even and odd integer times give alternating phases for either
+    initial value. The dephased flip preserves the trace and sends
+    $P_0$ to $P_1$. Consequently $T_1T_0=R_{P_1}$ and
+    $T_0T_1=R_{P_0}$ on all matrices. For any stationary density section
+    $\eta$, its stationarity and its trace-one condition give
+    \[
+        \eta_b=T_{1-b}(T_b(\eta_b))=R_{\rho_b}(\eta_b)=\rho_b.
+    \]
+    If $W(s,n)$ is the window starting at $s$ and $\phi$ is the alternating
+    phase schedule, the induction for $n\ge2$ is
+    \begin{align}
+        W(s,n+1)
+        &=T_{\phi(s+n)}W(s,n)
+         =T_{\phi(s+n)}R_{\rho_{\phi(s+n)}}\notag\\
+        &=R_{T_{\phi(s+n)}(\rho_{\phi(s+n)})}
+         =R_{\rho_{\phi(s+n+1)}}.
+        \notag
+    \end{align}
+\end{proof}
+
+\begin{definition}[Mean of the phase maps]
+    \label{def:trace_memory_periodic_reset_flip_mean}
+    \lean{Matrix.qubitResetFlipMean}
+    \leanok
+    \uses{def:trace_memory_periodic_reset_flip}
+    The equal-phase mean map is $\bar T=(T_0+T_1)/2$.
+\end{definition}
+
+\begin{proposition}[Averaging the stationary section need not give a fixed point]
+    \label{prop:trace_memory_periodic_reset_flip_mean}
+    \lean{Matrix.qubitResetFlipState_mean,
+        Matrix.qubitResetFlipMean_not_fixed,Matrix.qubitResetFlipMean_fixed_iff,
+        Matrix.qubitResetFlipMean_fixed_mem_densityMatrices}
+    \leanok
+    \uses{def:trace_memory_periodic_reset_flip,def:trace_memory_periodic_reset_flip_mean}
+    With equal weight on the two phases, the mean of the stationary
+    section is $I/2$. This matrix is not fixed by the mean channel
+    $(T_0+T_1)/2$. The unique density fixed point of that channel is
+    $\operatorname{diag}(2/3,1/3)$.
+\end{proposition}
+\begin{proof}\leanok
+    The average of the two maps sends $X$ to
+    $\operatorname{diag}((\tr(X)+X_{11})/2,X_{00}/2)$. In particular,
+    $I/2$ is sent to $\operatorname{diag}(3/4,1/4)$. On a trace-one
+    fixed point the entries satisfy $x_{11}=x_{00}/2$ and
+    $x_{00}=(1+x_{11})/2$. Their only solution is $(2/3,1/3)$, and
+    those nonnegative diagonal entries sum to one.
+\end{proof}
+
 \subsection{Independent random choices of basis}
 
 \begin{definition}[Constant-basis and no-switch events]
