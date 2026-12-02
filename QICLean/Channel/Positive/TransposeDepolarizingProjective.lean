@@ -88,10 +88,10 @@ theorem positiveMapProjectiveDiameter_symmetricTransposeDepolarizing (hd : 2 ≤
   let i : Fin d := ⟨0, by omega⟩
   let j : Fin d := ⟨1, by omega⟩
   have hij : i ≠ j := by simp [i, j, Fin.ext_iff]
-  have h := one_le_exp_diameter_mul_sq_of_output_diagonals hT
+  have h := one_le_exp_diameter_mul_of_output_diagonals hT
     trace_symmetricTransposeDepolarizing hfin
     (single_mem_densityMatrices i) (single_mem_densityMatrices j)
-    (i := j) (j := i) (c := 1 / 2) (by norm_num)
+    (i := j) (j := i) (c₁ := 1 / 2) (c₂ := 1 / 2) (by norm_num)
     (by rw [symmetric_single_diagonal, ite_eq_left rfl]; positivity)
     (by rw [symmetric_single_diagonal, ite_eq_left rfl]; positivity)
     (by rw [symmetric_single_diagonal, symmetric_single_diagonal,
@@ -123,10 +123,10 @@ theorem positiveMapProjectiveDiameter_antisymmetricTransposeDepolarizing (hd : 2
     apply inv_pos.mpr
     have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
     linarith
-  have h := one_le_exp_diameter_mul_sq_of_output_diagonals hT
+  have h := one_le_exp_diameter_mul_of_output_diagonals hT
     (trace_antisymmetricTransposeDepolarizing hd) hfin
     (single_mem_densityMatrices i) (single_mem_densityMatrices j)
-    (i := i) (j := j) (c := 0) le_rfl
+    (i := i) (j := j) (c₁ := 0) (c₂ := 0) le_rfl
     (by rwa [antisymmetric_single_off_diagonal_value _ _ hij.symm])
     (by rwa [antisymmetric_single_off_diagonal_value _ _ hij])
     (by simp [antisymmetricTransposeDepolarizing_single_apply_diag])

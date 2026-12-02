@@ -501,18 +501,16 @@ private theorem lowerRatio_mul_diagonal_le {x y : Herm[D']}
   exact sub_nonneg.mp hd
 
 /-- Two diagonal comparisons on a pair of density outputs lower-bound the
-interior diameter. Boundary inputs are valid witnesses by the boundary
-extension of Hilbert distance. In particular, zero cross-ratio numerator
-rules out finite diameter. -/
-theorem one_le_exp_diameter_mul_sq_of_output_diagonals [NeZero D]
+interior diameter using the product of their two comparison scales. -/
+theorem one_le_exp_diameter_mul_of_output_diagonals [NeZero D]
     {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace) (hfin : positiveMapProjectiveDiameter T hT ≠ ⊤)
     {A B : Mat[D]} (hA : A ∈ densityMatrices D) (hB : B ∈ densityMatrices D)
-    {i j : Fin D'} {c : ℝ} (hc : 0 ≤ c)
+    {i j : Fin D'} {c₁ c₂ : ℝ} (hc₁ : 0 ≤ c₁)
     (hi : 0 < (T B i i).re) (hj : 0 < (T A j j).re)
-    (hAB : (T A i i).re ≤ c * (T B i i).re)
-    (hBA : (T B j j).re ≤ c * (T A j j).re) :
-    1 ≤ Real.exp (positiveMapProjectiveDiameter T hT).toReal * (c * c) := by
+    (hAB : (T A i i).re ≤ c₁ * (T B i i).re)
+    (hBA : (T B j j).re ≤ c₂ * (T A j j).re) :
+    1 ≤ Real.exp (positiveMapProjectiveDiameter T hT).toReal * (c₁ * c₂) := by
   let S : Herm[D] →L[ℝ] Herm[D'] := (positiveHermitianLift T hT).toContinuousLinearMap
   let a := HermitianMatrix.ofMatrix (Fin D) A hA.1.isHermitian
   let b := HermitianMatrix.ofMatrix (Fin D) B hB.1.isHermitian
@@ -538,12 +536,12 @@ theorem one_le_exp_diameter_mul_sq_of_output_diagonals [NeZero D]
   have h₁ := lowerRatio_mul_diagonal_le hSa hSb hneB i
   have h₂ := lowerRatio_mul_diagonal_le hSb hSa hneA j
   rw [hea, heb] at h₁ h₂
-  have h₁' : Cone[D'].lowerRatio (S a) (S b) ≤ c :=
+  have h₁' : Cone[D'].lowerRatio (S a) (S b) ≤ c₁ :=
     le_of_mul_le_mul_right (h₁.trans hAB) hi
-  have h₂' : Cone[D'].lowerRatio (S b) (S a) ≤ c :=
+  have h₂' : Cone[D'].lowerRatio (S b) (S a) ≤ c₂ :=
     le_of_mul_le_mul_right (h₂.trans hBA) hj
   have h₀ := (ProperCone.lowerRatio_mem_of_salient (C := Cone[D'])
     (HermitianMatrix.psdCone_salient (n := Fin D')) hSb hSa hneA).1
-  exact h.trans (mul_le_mul_of_nonneg_left (mul_le_mul h₁' h₂' h₀ hc) (Real.exp_pos _).le)
+  exact h.trans (mul_le_mul_of_nonneg_left (mul_le_mul h₁' h₂' h₀ hc₁) (Real.exp_pos _).le)
 
 end Matrix

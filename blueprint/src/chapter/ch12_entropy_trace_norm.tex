@@ -2546,14 +2546,14 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[A diameter obstruction from output diagonals]
     \label{lem:positive_matrix_map_diameter_diagonal_obstruction}
-    \lean{Matrix.one_le_exp_diameter_mul_sq_of_output_diagonals}
+    \lean{Matrix.one_le_exp_diameter_mul_of_output_diagonals}
     \leanok
     \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
     Let $T$ be a positive trace-preserving matrix map with nonzero input
     dimension and finite interior projective diameter $\Delta$. Suppose two density outputs
     $X,Y$ have $Y_{ii}>0$ and $X_{jj}>0$, and satisfy
-    $X_{ii}\le cY_{ii}$ and $Y_{jj}\le cX_{jj}$ for some $c\ge0$.
-    Then $1\le e^\Delta c^2$.
+    $X_{ii}\le c_1Y_{ii}$ and $Y_{jj}\le c_2X_{jj}$, with $c_1\ge0$.
+    Then $1\le e^\Delta c_1c_2$. Taking $c_1=c_2=c$ recovers the square bound.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:projective_diameter_bounds_boundary_images,lem:salient_cone_ratios,
@@ -2561,9 +2561,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     The nonzero outputs have distance at most $\Delta$ by the boundary
     extension of the interior bound. The two lower order ratios
     $a=\inf(X/Y)$ and $b=\inf(Y/X)$ are attained. Taking the $i$th
-    diagonal in $X-aY$ and the $j$th in $Y-bX$ gives $a,b\le c$.
-    Since the distance is $-\log(ab)$, we have
-    $1\le e^\Delta ab\le e^\Delta c^2$.
+    diagonal in $X-aY$ and the $j$th in $Y-bX$ gives $a\le c_1$ and
+    $b\le c_2$. Since the distance is $-\log(ab)$, we have
+    $1\le e^\Delta ab\le e^\Delta c_1c_2$.
 \end{proof}
 
 \begin{theorem}[Finite diameter and common support of density outputs]
@@ -4694,6 +4694,55 @@ Theorem~\ref{thm:trace_norm_abs}.
     If $a=0$ then the same diagonal ratios vanish, which excludes finite
     diameter. This is the maximally mixed case of
     \cite[Appendix~B, Equations~(B2)--(B3)]{ReebKastoryanoWolf2011Hilbert}.
+\end{proof}
+
+\begin{proposition}[Projective diameter bounds for nonuniform depolarization]
+    \label{prop:nonuniform_depolarization_projective_bounds}
+    \lean{Matrix.affine_reference_output_comparison,
+        Matrix.positiveMapProjectiveDiameter_le_of_affine_reference_outputs,
+        Matrix.positiveMapProjectiveDiameter_ge_of_affine_reference_diagonals,
+        Matrix.positiveMapProjectiveDiameter_eq_top_of_affine_reference_zero_diag,
+        Matrix.positiveMapProjectiveDiameter_eq_of_affine_reference_repeated_floor}
+    \leanok
+    \uses{def:positive_matrix_map_projective_diameter,def:density_matrices}
+    Let $T$ be a positive trace-preserving map with state action
+    $T(\rho)=S+t\rho$, $t\ge0$. If $S\ge mI$ with $m>0$, then
+    \[
+        \Delta(T)\le 2\log(1+t/m).
+    \]
+    For distinct coordinates $i,j$ with $S_{ii},S_{jj}>0$,
+    \[
+        \log\!\left[\left(1+\frac{t}{S_{ii}}\right)
+        \left(1+\frac{t}{S_{jj}}\right)\right]\le \Delta(T).
+    \]
+    These bounds agree when $S_{ii}=S_{jj}=m$. If $d\ge2$, $S$ is
+    positive semidefinite, $t>0$, and one diagonal of $S$ is zero, the
+    diameter is infinite.
+    In an eigenbasis of the fixed term $S=(1-t)\sigma$ these are the
+    bounds of \cite[Appendix~B, Equations~(B2)--(B3)]{ReebKastoryanoWolf2011Hilbert}.
+\end{proposition}
+\begin{proof}\leanok
+    \uses{lem:density_matrix_le_one,lem:positive_matrix_map_diameter_diagonal_obstruction,
+        lem:coordinate_density_matrices,lem:positive_matrix_map_diameter_uniform_scale}
+    Put $c=m/(m+t)$. Then $ct=(1-c)m$, and for any density matrices
+    $A,B$ the state inequality $B\le I$ gives
+    \[
+        c(S+tB)\le cS+ctI\le cS+(1-c)S=S\le S+tA.
+    \]
+    The uniform output comparison bounds the diameter by $-\log(c^2)$.
+    For the reverse bound, take $X=T(E_{jj})$ and $Y=T(E_{ii})$.
+    At coordinates $i,j$ the respective ratios are
+    \[
+        \frac{X_{ii}}{Y_{ii}}=\frac{S_{ii}}{S_{ii}+t},
+        \qquad
+        \frac{Y_{jj}}{X_{jj}}=\frac{S_{jj}}{S_{jj}+t}.
+    \]
+    Their product gives the claimed lower bound by the diagonal obstruction;
+    infinite diameter already satisfies it. Substituting $S_{ii}=S_{jj}=m$
+    makes the upper and lower expressions identical. When $S_{ii}=0$,
+    the first comparison scale is zero. The other comparison scale can
+    be one because $S_{jj}\ge0$ and $t>0$; the product is zero, which
+    excludes finite diameter.
 \end{proof}
 
 \begin{corollary}[Projective diameter after two antisymmetric steps]

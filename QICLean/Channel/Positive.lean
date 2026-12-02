@@ -15,6 +15,7 @@ import QICLean.Channel.Positive.BreuerHallMap
 import QICLean.Channel.Positive.ClassicalChernoffConverse
 import QICLean.Channel.Positive.DecomposablePPT
 import QICLean.Channel.Positive.DepolarizingProjective
+import QICLean.Channel.Positive.DepolarizingReferenceProjective
 import QICLean.Channel.Positive.EnsembleEquivalence
 import QICLean.Channel.Positive.EntropyIncreasingMaps
 import QICLean.Channel.Positive.Examples
