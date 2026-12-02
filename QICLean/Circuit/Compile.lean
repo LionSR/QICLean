@@ -27,5 +27,10 @@ import QICLean.Circuit.Compile.PortEntanglementSeparation
 import QICLean.Circuit.Compile.PortLightCone
 import QICLean.Circuit.Compile.QCccPort
 import QICLean.Circuit.Compile.SwapRouting
+import QICLean.Circuit.Compile.UnblockPort
+import QICLean.Circuit.Compile.UnblockPortGate
+import QICLean.Circuit.Compile.UnblockPortLowerBound
+import QICLean.Circuit.Compile.UnblockPortPerm
+import QICLean.Circuit.Compile.UnblockPortRouting
 import QICLean.Circuit.Compile.Universality
 import QICLean.Circuit.Compile.WindowUniversality

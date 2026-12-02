@@ -21,7 +21,13 @@ compiles back to the original ring of $Mq$ sites in depth at most $2q-1<2q^2$ us
 $4q-3<2q^2$ nearest-neighbour two-site gates, while every depth-$T$ protocol on the $q$-blocked
 ring compiles back to the original ring in depth at most $\max(2(q-1),\,qT+q-1)$ (at most
 $(2q-1)T<2q^2 T$ for $T\ge 1$) preserving any local dimension bound $B$ verbatim and lifting to
-fixed-physical-qudit unitary dilations on the original port ring. Quantifying $B$ before the chain
+fixed-physical-qudit unitary dilations on the original port ring. Compiling directly onto the
+physical-port ring with $2q+1$ wires per site sharpens these physical-port-ring bounds to depth at most
+$q(q-1)<q^2$ for one-block gates and layers, depth at most $q^2+q$ ($<2q^2$ for $q\ge 2$) and port
+gate count at most $2q^2$ for two-block gates (with depth at most $1$ for $q=1$ unitary layers),
+and depth at most $\max(q(q-1),\,(q^2+q)T)$ ($<2q^2 T$ for $q\ge 2$, $T\ge 1$) for
+$B\le d^q$ blocked protocols, matched by a tight $2q^2$ sequential port-swap lower bound.
+Quantifying $B$ before the chain
 length $N$ yields uniform-dimension asymptotic conversions that compile directly to
 polylogarithmic-depth fixed-physical-qudit unitary dilations on the original ports.
 
@@ -443,6 +449,461 @@ $2\lceil\log_d B\rceil T$.
     $Mq\ge 2$ sites of depth at most $\max(2(q-1),\, qT+(q-1))$, then apply
     Theorem~\ref{thm:protocols_port_code}.
 \end{proof}
+
+\subsection{Direct physical-port unblocking and sequential swap-count tightness}
+\label{subsec:port_unblock_direct}
+
+\begin{theorem}[Arithmetic bounds for direct physical-port unblocking]
+    \label{thm:port_unblock_direct_arith}
+    \lean{QuantumCircuit.mul_pred_lt_sq, QuantumCircuit.mul_pred_add_two_mul_eq,
+        QuantumCircuit.sq_add_self_lt_two_mul_sq, QuantumCircuit.unblock_portRing_depth_lt,
+        QuantumCircuit.UnblockPort.two_mul_half_mul_pred}
+    \leanok
+    \begin{enumerate}
+        \item For every integer $q\ge 0$, $2\lfloor q(q-1)/2\rfloor = q(q-1)$; for every $q\ge 1$,
+              one has $q(q-1)<q^2$ and $q(q-1)+2q = q^2+q$.
+        \item For every integer $q\ge 2$, one has $q^2+q<2q^2$, and for every integer $T\ge 1$,
+              \begin{align}
+                  \max\bigl(q(q-1),\,(q^2+q)T\bigr) & = (q^2+q)T < 2q^2 T. \notag
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    Since $q(q-1)$ is even for every $q\in\N$, $2\lfloor q(q-1)/2\rfloor = q(q-1)$. Each
+    remaining identity and inequality follows directly from integer arithmetic on $q\ge 1$
+    (respectively $q\ge 2$ and $T\ge 1$), since $q(q-1) = q^2-q < q^2$, $q^2-q+2q = q^2+q$, and
+    $q^2+q < 2q^2$ whenever $q\ge 2$.
+\end{proof}
+
+\begin{definition}[Port-ring cells and reversible permutation circuit pairs]
+    \label{def:port_unblock_perm_circ}
+    \lean{QuantumCircuit.UnblockPort.inlCell, QuantumCircuit.UnblockPort.inrCell,
+        QuantumCircuit.UnblockPort.sitePermOf, QuantumCircuit.UnblockPort.PermCirc}
+    \leanok
+    \uses{def:protocols_port_ring, def:circuits_circuit, def:circuits_costs,
+        def:circuits_dim_bounded, def:hastings_site_permutation}
+    On the port ring of $N$ sites with $2q+1$ wires per site, each site $i\in\Fin{N}$ embeds into
+    the zero-cost whole-site cell $\{(i,w)\colon w\in\Fin{2q+1}\}$ and each ring edge $j\in\Fin{N}$
+    embeds into the unit-cost adjacent-port cell $\{(j,0),((j+1)\bmod N,0)\}$. Any family
+    $(\sigma_i)_{i\in\Fin{N}}$ of onsite permutations of $\Fin{2q+1}$ induces the sitewise wire
+    permutation $(i,w)\mapsto (i,\sigma_i(w))$.
+
+    For a wire permutation $\pi$ of $\Fin{N}\times\Fin{2q+1}$ and integers $d\ge 1$,
+    $\mathrm{dep},\mathrm{gc}\in\N$, a \emph{reversible permutation circuit pair} for $\pi$ within
+    depth $\mathrm{dep}$ and gate count $\mathrm{gc}$ is a pair $(F,B)$ of unbranched unitary
+    circuits on the port ring with all intermediate wire dimensions in $[1,d]$, depth at most
+    $\mathrm{dep}$, and port gate count at most $\mathrm{gc}$, whose channels satisfy
+    $\Phi_F(\rho)=P_\pi\rho P_\pi^\dagger$ and $\Phi_B(\rho)=P_\pi^\dagger\rho P_\pi$.
+\end{definition}
+
+\begin{lemma}[Closure and unitary dilation of reversible permutation circuits]
+    \label{lem:port_unblock_perm_circ}
+    \lean{QuantumCircuit.UnblockPort.cost_inlCell, QuantumCircuit.UnblockPort.mem_cell_inlCell,
+        QuantumCircuit.UnblockPort.mem_cell_inrCell,
+        QuantumCircuit.UnblockPort.pairwiseDisjoint_inl,
+        QuantumCircuit.UnblockPort.gateCount_ofLayer,
+        QuantumCircuit.UnblockPort.card_qudits_port,
+        QuantumCircuit.UnblockPort.PermCirc.nil,
+        QuantumCircuit.UnblockPort.PermCirc.weaken,
+        QuantumCircuit.UnblockPort.PermCirc.comp,
+        QuantumCircuit.UnblockPort.PermCirc.ofLayer,
+        QuantumCircuit.UnblockPort.PermCirc.site,
+        QuantumCircuit.UnblockPort.PermCirc.dil_fwd,
+        QuantumCircuit.UnblockPort.PermCirc.dil_bwd}
+    \leanok
+    \uses{def:port_unblock_perm_circ, def:protocols_unitary_dilation}
+    On the port ring of $N$ sites with $2q+1$ wires of dimension $d\ge 1$ per site:
+    \begin{enumerate}
+        \item Every whole-site cell has cost $0$ and consists of all wires at its site, any set of
+              whole-site cells is pairwise disjoint, every adjacent-port cell consists of the two
+              port wires $\{(j,0),((j+1)\bmod N,0)\}$, the gate count of a single-layer circuit
+              equals the gate count of its layer, and every $d$-level port-ring wire has dimension
+              in $[1,d]$.
+        \item Reversible permutation circuit pairs exist for the identity permutation (at depth
+              $0$ and gate count $0$), are closed under weakening depth and gate-count bounds and
+              under sequential composition (adding depths and gate counts while composing
+              permutations), arise from any single unitary layer implementing $P_\pi$ paired with
+              its adjoint layer, and exist at depth $0$ and gate count $0$ for every sitewise wire
+              permutation.
+        \item For every reversible permutation circuit pair $(F,B)$ of depth bound $\mathrm{dep}$
+              and every environment wire set $D\subseteq\Fin{N}\times\Fin{2q+1}$, both $\Phi_F$
+              and $\Phi_B$ are unitary dilations on the port ring with environments in $D$, wire
+              dimension bound $d$, and intersite depth at most $\mathrm{dep}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:protocols_perm_layer, def:circuits_adjoint, thm:circuits_composition,
+        thm:circuits_cost_subadditive, thm:protocols_dilation}
+    The cell membership, cost, disjointness, single-layer gate-count, and wire-dimension
+    identities follow directly from the definitions of the port-ring geometry and circuits. The
+    empty circuit realizes the identity permutation; sequential composition composes forward
+    circuits in order and inverse circuits in reverse order, adding depth and gate-count bounds by
+    Theorem~\ref{thm:circuits_cost_subadditive} and multiplying permutation operators via
+    $P_{\pi_2}P_{\pi_1}=P_{\pi_2\pi_1}$. Any single unitary layer with unique Kraus operator
+    $P_\pi$ pairs with its adjoint layer (Definition~\ref{def:circuits_adjoint}) to give a
+    reversible permutation circuit pair; applying Lemma~\ref{lem:protocols_perm_layer} to all
+    whole-site cells realizes every sitewise wire permutation at cost $0$. Finally, because $F$
+    and $B$ are unbranched unitary circuits bounded by $d$ on all wires,
+    Theorem~\ref{thm:protocols_dilation} yields unitary dilations for every $D$.
+\end{proof}
+
+\begin{definition}[Data and scratch wires, block coordinates, and slot embeddings]
+    \label{def:port_unblock_routing_coords}
+    \lean{QuantumCircuit.UnblockPort.dataWire, QuantumCircuit.UnblockPort.scratchWire,
+        QuantumCircuit.UnblockPort.blockSite, QuantumCircuit.UnblockPort.leftSite,
+        QuantumCircuit.UnblockPort.rightSite, QuantumCircuit.UnblockPort.anchor,
+        QuantumCircuit.UnblockPort.recodeSigma, QuantumCircuit.UnblockPort.slotEmbedding}
+    \leanok
+    \uses{def:circuits_ring_blocking, def:protocols_port_ring}
+    Let $M\in\N$, $q\ge 1$, and $d\ge 1$. At each physical site of width $2q+1$, the
+    \emph{data wires} are $1+r$ and the \emph{scratch wires} are $1+q+r$ for $r\in\Fin{q}$. For
+    $j\in\Fin{M}$ and $r\in\Fin{q}$, the physical site of offset $r$ in block $j$ is $jq+r$, with
+    left endpoint $jq$ and right endpoint $jq+(q-1)$. Given a Boolean direction assignment
+    $\delta\colon\Fin{M}\to\{0,1\}$, the \emph{anchor site} $\alpha_\delta(j)$ of block $j$ is its
+    right endpoint when $\delta(j)=1$ and its left endpoint when $\delta(j)=0$. At each site
+    $s\in\Fin{Mq}$, the \emph{slot recoding swap} exchanges port wire $0$ with data wire
+    $1+(s\bmod q)$, and the \emph{slot embedding} maps a $d$-level state $x$ to the wire
+    configuration carrying $x$ on data wire $1+(s\bmod q)$ and $0$ on every other wire of site $s$.
+\end{definition}
+
+\begin{lemma}[Block coordinates, bucket-brigade gather, and inter-block boundary transfer]
+    \label{lem:port_unblock_routing}
+    \lean{QuantumCircuit.UnblockPort.divNat_blockSite, QuantumCircuit.UnblockPort.mod_blockSite,
+        QuantumCircuit.UnblockPort.blockSite_divNat_mod,
+        QuantumCircuit.UnblockPort.anchor_eq_ite, QuantumCircuit.UnblockPort.divNat_anchor,
+        QuantumCircuit.UnblockPort.anchor_injective, QuantumCircuit.UnblockPort.cell_rightSite,
+        QuantumCircuit.UnblockPort.ring_finRotate_ne,
+        QuantumCircuit.UnblockPort.ring_finRotate_notMem,
+        QuantumCircuit.UnblockPort.recodePerm_port,
+        QuantumCircuit.UnblockPort.slotEmbedding_apply,
+        QuantumCircuit.UnblockPort.gatherRec, QuantumCircuit.UnblockPort.boundaryPrefixRec}
+    \leanok
+    \uses{def:port_unblock_routing_coords, def:port_unblock_perm_circ}
+    Let $M\in\N$, $q\ge 1$, and $d\ge 1$.
+    \begin{enumerate}
+        \item Euclidean division and remainder by $q$ invert $(j,r)\mapsto jq+r$, each anchor site
+              $\alpha_\delta(j)$ lies in block $j$ (so $\alpha_\delta$ is injective), the slot
+              recoding permutation sends every port wire $(jq+r,0)$ to $(jq+r,1+r)$, and the slot
+              embedding evaluates to the input symbol on data wire $1+(s\bmod q)$ and $0$ elsewhere.
+              When $M\ge 2$, the ring cell of the right endpoint of block $j$ is the boundary pair
+              $\{jq+(q-1),\,((j+1)\bmod M)q\}$, no block equals its clockwise successor, and in any
+              pairwise disjoint set $C\subseteq\Fin{M}$ of ring cells one has
+              $(j+1)\bmod M\notin C$ for every $j\in C$.
+        \item \emph{Bucket-brigade gather.} For every subset $A\subseteq\Fin{M}$ and direction
+              assignment $\delta\colon\Fin{M}\to\{0,1\}$, there exists a reversible permutation
+              circuit pair on the port ring of $Mq$ sites of depth at most $q(q-1)/2$ and port gate
+              count at most $\lvert A\rvert\cdot q(q-1)/2$ whose permutation sends
+              $(jq+r,\,1+r)\mapsto(\alpha_\delta(j),\,1+r)$ for all $j\in A$, $r\in\Fin{q}$ and
+              fixes $(jq+r,\,1+r)$ for all $j\notin A$.
+        \item \emph{Inter-block boundary transfer.} If $M\ge 2$, then for every pairwise disjoint
+              set $C\subseteq\Fin{M}$ of ring cells and every $0\le m\le q$, there exists a
+              reversible permutation circuit pair of depth at most $m\cdot\mathbf{1}_{C\ne\emptyset}$
+              and port gate count at most $m\lvert C\rvert$ whose permutation sends
+              $(jq+(q-1),\,1+r)\mapsto(((j+1)\bmod M)q,\,1+q+r)$ for all $j\in C$ and $r<m$, while
+              fixing all other data wires $(s,1+r)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:port_unblock_perm_circ, lem:protocols_perm_layer}
+    Part~(1) follows from division with remainder modulo $q$ and the definition of ring cells on
+    $\Fin{M}$ for $M\ge 2$. For part~(2), induct on the number of gathered offsets
+    $k=0,\dots,q-2$: at step $k$, an onsite swap moves the $k$-th register (counting from the far
+    end of block $j\in A$ toward $\alpha_\delta(j)$) onto port wire $0$, $q-1-k$ disjoint
+    nearest-neighbour port-swap layers (built via Lemma~\ref{lem:protocols_perm_layer} and
+    Lemma~\ref{lem:port_unblock_perm_circ}) hop it across the block to the port wire of
+    $\alpha_\delta(j)$ using $\lvert A\rvert(q-1-k)$ port gates while fixing all non-port wires,
+    and an onsite swap deposits it into its matching data wire at $\alpha_\delta(j)$. Summing over
+    $k<q-1$ gives $\sum_{k=0}^{q-2}(q-1-k)=q(q-1)/2$ layers and $\lvert A\rvert\cdot q(q-1)/2$
+    port gates. For part~(3), induct on $m\le q$: each round swaps data wire $1+r$ into port wire
+    $0$ at the right endpoint of each $j\in C$, swaps port wires across the pairwise disjoint
+    boundary cells $\{jq+(q-1),((j+1)\bmod M)q\}$ in $1$ layer (or $0$ if $C=\emptyset$) using
+    $\lvert C\rvert$ port gates, and swaps port wire $0$ into scratch wire $1+q+r$ at the left
+    endpoint of block $(j+1)\bmod M$.
+\end{proof}
+
+\begin{definition}[Spectator-lifted channels and port-wire site encoding]
+    \label{def:port_unblock_gate_encoding}
+    \lean{QuantumCircuit.UnblockPort.liftSpectatorGate, QuantumCircuit.UnblockPort.QSite,
+        QuantumCircuit.UnblockPort.QWire, QuantumCircuit.UnblockPort.BlkQ,
+        QuantumCircuit.UnblockPort.portEnc, QuantumCircuit.UnblockPort.portEmb,
+        QuantumCircuit.UnblockPort.siteCellSplit}
+    \leanok
+    \uses{def:protocols_port_ring, def:protocols_port_code, def:circuits_ring_blocking,
+        def:port_unblock_perm_circ}
+    Given a Kraus family $K$ on an active finite system $\alpha$ and an equivalence
+    $e\colon\gamma\simeq\alpha\times\beta$ splitting $\gamma$ into $\alpha$ and a spectator system
+    $\beta$, the \emph{spectator-lifted Kraus family} on $\gamma$ is obtained by tensoring each
+    Kraus operator of $K$ with the identity on $\beta$ and reindexing along $e$.
+
+    For $M\in\N$, $q\ge 1$, and $d\ge 1$, consider the $Mq$-site $d$-level physical system, its
+    $q$-blocked $M$-block system, and the $(Mq)\times(2q+1)$-wire port-ring system. The
+    \emph{port-wire encoding} $\mathcal E_{\mathrm{port}}$ is the isometric channel induced by the
+    configuration embedding placing each site's $d$-level register on port wire $0$ and
+    initializing all non-port wires to $0$. Given a wire permutation $\tau$, a physical site
+    $p\in\Fin{Mq}$, and a block region $R\subseteq\Fin{M}$ such that $\tau(s,0)$ lies at site $p$
+    if and only if $\lfloor s/q\rfloor\in R$, the whole-site cell at $p$ splits canonically into
+    the active blocked region $R$ (carrying the port-sourced wires routed to $p$) and the
+    remaining spectator wires at $p$.
+\end{definition}
+
+\begin{lemma}[Permutation conjugation, spectator lifting, and port-encoded cell evaluation]
+    \label{lem:port_unblock_gate_encoding}
+    \lean{QuantumCircuit.UnblockPort.sitePermOp_conj_single,
+        QuantumCircuit.UnblockPort.sitePermOp_conj_entry,
+        QuantumCircuit.UnblockPort.sitePermOp_mul_basisInclusion_eq,
+        QuantumCircuit.UnblockPort.reindexAlgEquiv_single,
+        QuantumCircuit.UnblockPort.circuit_isUnitaryOff_comp,
+        QuantumCircuit.UnblockPort.isTP_liftSpectatorGate,
+        QuantumCircuit.UnblockPort.isUnitary_liftSpectatorGate,
+        QuantumCircuit.UnblockPort.isTP_blockFamily,
+        QuantumCircuit.UnblockPort.isUnitary_blockFamily,
+        QuantumCircuit.UnblockPort.portEmb_apply, QuantumCircuit.UnblockPort.portEnc_single,
+        QuantumCircuit.UnblockPort.portEnc_apply, QuantumCircuit.UnblockPort.map_siteCell_lift}
+    \leanok
+    \uses{def:port_unblock_gate_encoding, def:protocols_unitary_off, def:circuits_layer}
+    \begin{enumerate}
+        \item For any permutation $\pi$ of a finite wire set, conjugation by $P_\pi$ sends each
+              matrix unit $\ketbra{u}{u'}$ to $\ketbra{u\circ\pi^{-1}}{u'\circ\pi^{-1}}$,
+              $(P_\pi^\dagger M P_\pi)_{y,y'}=M_{y\circ\pi^{-1},y'\circ\pi^{-1}}$, and
+              $P_\pi J_{e_1}=J_{e_2}$ whenever $e_2(x)(w)=e_1(x)(\pi^{-1}(w))$. Reindexing a
+              matrix unit $\ketbra{x}{x'}$ by a bijection $e$ yields $\ketbra{e(x)}{e(x')}$, and
+              circuits unitary off $D$ are closed under sequential composition.
+        \item Spectator lifting preserves both trace preservation and unitarity, and every block
+              Kraus family of a trace-preserving (respectively unitary) layer is trace-preserving
+              (respectively unitary).
+        \item On the port ring, $\mathcal E_{\mathrm{port}}(\ketbra{x}{x'})$ is the matrix unit of
+              the port-embedded configurations, and $(\mathcal E_{\mathrm{port}}(A))_{y,y'}$ equals
+              $A_{y(\cdot,0),y'(\cdot,0)}$ if $y(w)=y'(w)=0$ on all non-port wires $w$ and $0$
+              otherwise. Under any wire permutation $\tau$ routing exactly block region $R$ onto
+              site $p$, the spectator-lifted action of a block channel $K$ on the whole-site cell
+              at $p$ vanishes unless all spectator wires at $p$ equal $0$ in both output indices,
+              in which case it evaluates the matrix entry of $K$ on the active registers of $R$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:protocols_encoding, def:hastings_site_permutation}
+    The permutation-operator and reindexing identities follow by direct entrywise evaluation using
+    the definition of $P_\pi$ and basis inclusions (Lemma~\ref{lem:protocols_encoding}); closure
+    of unitarity off $D$ under circuit composition follows by structural induction on the first
+    circuit. For spectator lifting, $(K_i\otimes I)^\dagger(K_i\otimes I)=(K_i^\dagger K_i)\otimes I$
+    preserves completeness and unitarity, and extracting a block family of a layer uses either the
+    cell gate directly or reindexing of a single-site family. Finally, the matrix-entry formulas
+    for $\mathcal E_{\mathrm{port}}$ and for the spectator-lifted cell channel follow by expanding
+    the Kronecker product with the identity on the spectator wires, where the spectator input
+    configurations vanish identically because every spectator wire originates from a non-port wire.
+\end{proof}
+
+\begin{theorem}[Direct physical-port compilation of blocked gates and layers]
+    \label{thm:port_unblock_direct_gate}
+    \lean{QuantumCircuit.exists_unblock_portRing_oneBlock_gate,
+        QuantumCircuit.exists_unblock_portRing_oneBlock_gate_dilation,
+        QuantumCircuit.exists_unblock_portRing_twoBlock_gate,
+        QuantumCircuit.exists_unblock_portRing_twoBlock_gate_dilation,
+        QuantumCircuit.exists_unblock_portRing_oneBlock_layer,
+        QuantumCircuit.Layer.exists_unblock_portRing,
+        QuantumCircuit.exists_unblock_portRing_twoBlock_unitary_one}
+    \leanok
+    \uses{def:circuits_ring_blocking, def:protocols_port_ring, def:protocols_unitary_dilation,
+        thm:port_unblock_direct_arith}
+    Let $M\in\N$, $q\ge 1$, and $d\ge 1$. On the port ring of $Mq$ sites with $2q+1$ wires of
+    dimension $d$ per site, let $\mathcal E_{\mathrm{port}}$ be the isometric embedding placing
+    each physical site's $d$-level register onto port wire $0$ and initializing the remaining $2q$
+    wires per site to $\ket{0}$, composed with the site-to-wire reblocking isomorphism, and let
+    $\mathcal R_{\mathrm{blk}}$ denote the reblocking isomorphism identifying the $q$-blocked ring
+    of $M$ blocks with the $Mq$ physical sites. Let $D\subseteq\Fin{Mq}\times\Fin{2q+1}$ be any
+    wire set containing at least one wire at every physical site.
+    \begin{enumerate}
+        \item \emph{Single one-block gate.} For every block $b\in\Fin{M}$ and every
+              trace-preserving channel $g$ on block $b$, there is an unbranched trace-preserving
+              circuit $c$ on the port ring that preserves unitarity of $g$, is unitary off $D$, has
+              all wire dimensions bounded by $d$, has depth at most $q(q-1)<q^2$ and port gate
+              count at most $q(q-1)$, and satisfies
+              \begin{align}
+                  \Phi_c \circ \mathcal E_{\mathrm{port}}
+                   & = \mathcal E_{\mathrm{port}} \circ \mathcal R_{\mathrm{blk}} \circ
+                  \Phi_{\{b\},g} \circ \mathcal R_{\mathrm{blk}}^{-1}. \notag
+              \end{align}
+              In particular, $\Phi_c$ is a unitary dilation on the port ring with environments in
+              $D$, port dimension $d$, and intersite depth at most $q(q-1)$.
+        \item \emph{Single two-block gate.} If $M\ge 2$, then for every ring cell $b\in\Fin{M}$
+              and every trace-preserving two-block channel $g$ on $\{b,b+1\}$, there is an
+              unbranched trace-preserving circuit $c$ on the port ring that preserves unitarity of
+              $g$, is unitary off $D$, has all wire dimensions bounded by $d$, has depth at most
+              $q(q-1)+2q = q^2+q$ (strictly less than $2q^2$ for $q\ge 2$) and port gate count at
+              most $2q^2$, and intertwines $\mathcal E_{\mathrm{port}}$ with the conjugated
+              single-cell layer of $g$. In particular, $\Phi_c$ is a unitary dilation of intersite
+              depth at most $q^2+q$.
+        \item \emph{Full one-block and two-block layers.} For every family $(o_j)_{j\in\Fin{M}}$ of
+              trace-preserving onsite block channels, there is an unbranched trace-preserving
+              circuit $c$ on the port ring (unitary if every $o_j$ is unitary, unitary off $D$,
+              wire-dimension bounded by $d$) of depth at most $q(q-1)$ and port gate count at most
+              $Mq(q-1)$ intertwining $\mathcal E_{\mathrm{port}}$ with the onsite layer. If
+              $M\ge 2$ and $L$ is any trace-preserving layer on the $M$-block ring with active
+              cell set $C$ of cardinality $\lvert C\rvert$, there is an unbranched trace-preserving
+              circuit $c$ on the port ring (unitary if $L$ is unitary, unitary off $D$,
+              wire-dimension bounded by $d$) of depth at most $q(q-1)+2q\operatorname{depth}(L)$
+              and port gate count at most $Mq(q-1)+2q\lvert C\rvert$ intertwining
+              $\mathcal E_{\mathrm{port}}$ with $L$.
+        \item \emph{Unit-block unitary layer ($q=1$).} If $M\ge 2$, $q=1$, and $L$ is a unitary
+              layer on the $M$-block ring with active cell set $C$ of cardinality $\lvert C\rvert$,
+              there is an unbranched unitary circuit $c$ on the port ring of $M$ sites with $3$
+              wires per site (wire-dimension bounded by $d$) of depth at most
+              $\operatorname{depth}(L)\le 1 < 2$ and port gate count at most $\lvert C\rvert$,
+              yielding a unitary dilation for every environment set $D$ of intersite depth at most
+              $\operatorname{depth}(L)$ and intertwining $\mathcal E_{\mathrm{port}}$ with $L$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:protocols_perm_layer, thm:protocols_dilation, thm:port_unblock_direct_arith,
+        lem:port_unblock_perm_circ, lem:port_unblock_routing, lem:port_unblock_gate_encoding}
+    Partition the $2q+1$ wires at each physical site into the port wire $0$, $q$ data wires
+    $\{1,\dots,q\}$, and $q$ scratch wires $\{q+1,\dots,2q\}$. A zero-cost onsite permutation
+    (Lemma~\ref{lem:port_unblock_perm_circ} and Lemma~\ref{lem:port_unblock_routing}) first moves
+    each site's port register onto the data wire indexed by its intra-block offset $s\bmod q$. For
+    any subset $A\subseteq\Fin{M}$ of blocks and any Boolean endpoint choice
+    $\delta\colon\Fin{M}\to\{0,1\}$, the reversible bucket-brigade schedule of
+    Lemma~\ref{lem:port_unblock_routing}(2) gathers the $q$ data registers of each block $j\in A$
+    onto the chosen endpoint (left or right boundary site) of block $j$ in
+    $\sum_{k=0}^{q-2}(q-1-k)=q(q-1)/2$ unit-cost port-swap layers and at most
+    $\lvert A\rvert\cdot q(q-1)/2$ port gates. For any pairwise disjoint set of ring cells
+    $C\subseteq\Fin{M}$ (with $M\ge 2$), Lemma~\ref{lem:port_unblock_routing}(3) uses $q$
+    additional port-swap layers when $C\ne\emptyset$ and $0$ layers when $C=\emptyset$ (using
+    $q\lvert C\rvert$ port gates in both cases) to shuttle all $q$ data registers from the right
+    boundary of each $b\in C$ onto the scratch wires at the left boundary of block $b+1$.
+
+    At each host site, all active registers of a one- or two-block gate now reside inside a single
+    zero-cost whole-site cell, alongside spectator wires that remain initialized to $\ket{0}$.
+    Tensoring each block channel with the identity on the spectator wires
+    (Lemma~\ref{lem:port_unblock_gate_encoding}) preserves trace preservation, unitarity, wire
+    dimension $d$, and unitarity off $D$ (since $D$ meets every whole-site cell), at zero depth
+    and zero port gate count. Applying the exact inverse routing circuit restores all registers to
+    their original port wires, doubling the routing depth and gate count:
+    $2\cdot q(q-1)/2 = q(q-1)$ for one-block gates (with $\lvert A\rvert=1$) and one-block layers
+    (with $\lvert A\rvert=M$), and $q(q-1)+2q = q^2+q$ depth with gate count
+    $2(q(q-1)+q) = 2q^2$ for a single two-block gate (with $\lvert A\rvert\le 2$,
+    $\lvert C\rvert=1$), or $q(q-1)+2q\operatorname{depth}(L)$ depth and
+    $Mq(q-1)+2q\lvert C\rvert$ gate count for a general layer $L$ with active cell set $C$ (noting
+    that $\operatorname{depth}(L)=1$ when $C\ne\emptyset$ and $\operatorname{depth}(L)=0$ when
+    $C=\emptyset$). The unitary dilation corollaries follow from
+    Theorem~\ref{thm:protocols_dilation}. For $q=1$ and a unitary layer $L$, each two-block gate
+    acts directly on the adjacent port-pair cell $\{(b,0),(b+1,0)\}$ and each free site gate acts
+    on port wire $0$, requiring no routing swaps.
+\end{proof}
+
+\begin{theorem}[Direct physical-port compilation of bounded blocked protocols]
+    \label{thm:port_unblock_direct_protocol}
+    \lean{QuantumCircuit.IsBoundedProtocol.unblock_portRing_direct,
+        QuantumCircuit.IsBoundedProtocol.unblock_portRing_direct_isQCccBlock}
+    \leanok
+    \uses{def:circuits_ring_blocking, def:protocols_port_ring, def:protocols_protocol,
+        def:protocols_unitary_dilation, def:qccc_protocol, thm:port_unblock_direct_arith}
+    Let $M\ge 2$, $q\ge 1$, $d\ge 1$, and $B\le d^q$. Let $X,Z$ be input and output site bases on
+    $Mq$ sites satisfying $\lvert X_s\rvert\le d$ and $\lvert Z_s\rvert\le d$ for every
+    $s\in\Fin{Mq}$, and let $\Phi$ be a $B$-bounded depth-$T$ protocol on the $M$-block ring with
+    unblocked channel $\widetilde{\Phi}=\mathcal R_Z\circ\Phi\circ\mathcal R_X^{-1}$. For any
+    sitewise wire codes $a,b$ of $X,Z$ into $2q+1$ $d$-level wires per site (with encoding channels
+    $\mathcal E_a,\mathcal E_b$ and port-ring reblocking isomorphism $\mathcal R_{\mathrm{port}}$)
+    and any wire set $D\subseteq\Fin{Mq}\times\Fin{2q+1}$ containing at least one wire per site,
+    there exists a unitary dilation $\Phi'$ on the port ring of $Mq$ sites with $2q+1$ wires per
+    site, environments in $D$, port dimension $d$ outside $D$, and intersite depth at most
+    $\max\bigl(q(q-1),\,(q^2+q)T\bigr)$ (strictly less than $2q^2 T$ for $q\ge 2$ and $T\ge 1$ by
+    Theorem~\ref{thm:port_unblock_direct_arith}) satisfying
+    \begin{align}
+        \Phi' \circ \mathcal R_{\mathrm{port}} \circ \mathcal E_a
+         & = \mathcal R_{\mathrm{port}} \circ \mathcal E_b \circ \widetilde{\Phi}. \notag
+    \end{align}
+    In particular, $\Phi'$ is a single $\mathrm{QCcc}$ block on the port ring with environments in
+    $D$, bound $d$ outside $D$, and depth at most $\max\bigl(q(q-1),\,(q^2+q)T\bigr)$, as
+    in~\cite{Piroli2021LOCC}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:circuits_coarsen, thm:protocols_encoded_layer, lem:protocols_port_routing,
+        lem:protocols_port_recode, lem:protocols_dilation_id, thm:protocols_dilation,
+        thm:protocols_dilation_comp, lem:protocols_perm_layer, thm:qccc_port_ring,
+        thm:port_unblock_direct_arith, lem:port_unblock_perm_circ, lem:port_unblock_routing,
+        lem:port_unblock_gate_encoding}
+    First recode the sitewise input code $a$ at depth $0$ (Lemma~\ref{lem:protocols_port_recode})
+    so that each physical site $s$ stores its $d$-level basis in data wire $1+(s\bmod q)$, and
+    apply the bucket-brigade gather circuit of depth $q(q-1)/2$
+    (Lemma~\ref{lem:port_unblock_routing} and Lemma~\ref{lem:port_unblock_perm_circ}) to park
+    every block $j\in\Fin{M}$ in the $q$ data wires of a chosen endpoint site $\alpha(j)$.
+    Inducting along the unbranched circuit witnessing $\Phi$: each active layer $L$ on the
+    $M$-block ring is coarsened (Theorem~\ref{thm:circuits_coarsen}) onto the anchored endpoints
+    so every active cell lies on an adjacent inter-block pair, encoded into $q$-qudit registers
+    ($B\le d^q$, Theorem~\ref{thm:protocols_encoded_layer}), and compiled onto the port ring in
+    intersite depth $2q\operatorname{depth}(L)$ by Lemma~\ref{lem:protocols_port_routing}; between
+    consecutive active layers, re-anchoring between left and right block endpoints costs one
+    scatter-and-gather shuttle of depth $q(q-1)$ (and $0$ depth via
+    Lemma~\ref{lem:protocols_dilation_id} when endpoints match or across depth-$0$ layers). A
+    circuit of depth $T'\ge 1$ therefore executes between parked encodings in depth at most
+    $2q T' + q(q-1)(T'-1) = (q^2+q)T' - q(q-1)$, and a depth-$0$ circuit recodes in depth $0$.
+    Wrapping with the initial gather ($q(q-1)/2$), final scatter ($q(q-1)/2$), and depth-$0$ output
+    recoding to $b$ via Theorem~\ref{thm:protocols_dilation_comp} yields total intersite depth at
+    most $\max\bigl(q(q-1),\,(q^2+q)T'\bigr)\le\max\bigl(q(q-1),\,(q^2+q)T\bigr)$. Passing from a
+    unitary dilation to a single $\mathrm{QCcc}$ block is Theorem~\ref{thm:qccc_port_ring}.
+\end{proof}
+
+\begin{definition}[Sequential physical-port swap schedules and site potential]
+    \label{def:port_swap_schedule}
+    \lean{QuantumCircuit.PortSwapStep, QuantumCircuit.PortSwapStep.perm,
+        QuantumCircuit.PortSwapStep.cost, QuantumCircuit.portSwapPerm,
+        QuantumCircuit.portSwapCount, QuantumCircuit.sitePotential}
+    \leanok
+    Let $W\ge 1$. A \emph{sequential port-swap step} $s$ on the one-dimensional physical-port chain
+    $\Z\times\Fin{W}$ is either an arbitrary site-preserving permutation $\sigma$ of
+    $\Z\times\Fin{W}$ (satisfying $(\sigma(p,w))_1 = p$ for all $p,w$), with associated wire
+    permutation $\pi_s=\sigma$ and cost $c(s)=0$, or a nearest-neighbour port transposition swapping
+    $(p,0)$ and $(p+1,0)$ for some $p\in\Z$, with associated wire permutation
+    $\pi_s=((p,0)\,(p+1,0))$ and cost $c(s)=1$. For a finite list of steps, its \emph{composite
+    permutation} is the product of the step permutations applied in list order, and its
+    \emph{port-swap count} is the sum of the step costs. For $q\in\N$, a host site $h\in\Z$, and a
+    placement $\ell\colon\Fin{2q}\to\Z\times\Fin{W}$ of $2q$ tracked qudits, the \emph{$\ell^1$ site
+    potential} relative to $h$ is
+    \begin{align}
+        \Phi_h(\ell) & = \sum_{i=0}^{2q-1} \lvert (\ell(i))_1 - h \rvert. \notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Sequential port-swap lower bound for gathering and scattering two blocks]
+    \label{thm:port_unblock_swap_lower_bound}
+    \lean{QuantumCircuit.sq_le_initial_sitePotential, QuantumCircuit.sitePotential_step_le,
+        QuantumCircuit.gather_portSwapCount_ge_sq,
+        QuantumCircuit.gatherScatter_portSwapCount_ge_two_mul_sq}
+    \leanok
+    \uses{def:port_swap_schedule}
+    Let $W\ge 1$, $q\in\N$, and $h\in\Z$.
+    \begin{enumerate}
+        \item Every placement $\ell\colon\Fin{2q}\to\Z\times\Fin{W}$ with
+              $(\ell(i))_1 = i$ for all $i\in\Fin{2q}$ satisfies
+              $\Phi_h(\ell)\ge q^2$.
+        \item For every injective placement $\ell\colon\Fin{2q}\to\Z\times\Fin{W}$ and
+              every sequential port-swap step $s$ of cost $c(s)$,
+              $\lvert\Phi_h(\pi_s\circ\ell)-\Phi_h(\ell)\rvert\le c(s)$.
+        \item Any sequential schedule that gathers $2q$ qudits initially at sites
+              $0,1,\dots,2q-1$ onto a single host site $h$ has port-swap count at least $q^2$.
+        \item Any pair of sequential schedules that gathers $2q$ qudits initially at sites
+              $0,1,\dots,2q-1$ onto a single host site $h$ and then scatters them back onto
+              $\{0,1,\dots,2q-1\}$ (up to any permutation $\pi$ of those $2q$ sites) has combined
+              port-swap count at least $2q^2$, tightly matching the $2q^2$ port gate count of
+              Theorem~\ref{thm:port_unblock_direct_gate}(2).
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:port_swap_schedule}
+    Pair index $i$ with $2q-1-i$ for $0\le i<q$: by the triangle inequality,
+    $\lvert i-h\rvert+\lvert(2q-1-i)-h\rvert\ge 2(q-1-i)+1$, and summing over $0\le i<q$ yields
+    $\sum_{i=0}^{q-1}(2(q-1-i)+1) = q^2$, proving~(1). For~(2), onsite steps preserve every site
+    coordinate and thus leave $\Phi_h$ invariant, while a port swap between $(p,0)$ and $(p+1,0)$
+    moves at most one tracked qudit if only one of the two ports is occupied (changing $\Phi_h$ by
+    at most $1$), and leaves $\Phi_h$ unchanged if both or neither are occupied (by injectivity).
+    Inducting along any sequence of steps shows that $\Phi_h$ changes by at most the port-swap
+    count. When all $2q$ qudits reach $h$, the potential drops from at least $q^2$ to $0$, giving
+    (3); scattering back to any permutation of $\{0,\dots,2q-1\}$ raises the potential from $0$ to
+    at least $q^2$ again, giving (4).
+\end{proof}
+
+\subsection{Uniform-dimension asymptotic compilation}
+\label{subsec:port_bounded_asymptotic}
 
 \begin{definition}[Uniform-$B$ bounded approximate and asymptotic conversions]
     \label{def:port_bounded_asymptotic}

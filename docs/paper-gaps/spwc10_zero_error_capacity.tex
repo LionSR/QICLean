@@ -13,10 +13,19 @@
 \section{What is now formalized}
 The original gap between the positivity-improving threshold $q(E)$ and the
 full-word-span threshold $i(K)$ in the one-shot dichotomy of
-\cite[Theorem~2]{Sanz2010Quantum}, as well as the absence of regularized
-tensor-power capacity definitions, have now been resolved as
-follows.\footnote{See \doclink{QICLean/Kraus/Wielandt/ZeroErrorCapacity},
-extending \doclink{QICLean/Kraus/Wielandt/ZeroErrorDichotomy}.}
+\cite[Theorem~2]{Sanz2010Quantum}, the absence of regularized tensor-power
+capacity definitions, the canonical three-Pauli intermediate-window witness,
+codimension-at-most-one confusability-span vanishing in all dimensions, and
+the unconditional regularized dichotomy at $q(E)$ for all $D \le 3$ have now
+been formalized as follows.\footnote{See
+\doclink{QICLean/Kraus/Wielandt/ZeroErrorCapacity},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilitySpan}, and
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityLowDim}, extending
+\doclink{QICLean/Kraus/Wielandt/ZeroErrorDichotomy}.}
+Throughout, for a finite Kraus family $K = (K_i)_{i \in \iota}$ on $\MD$,
+we write $r = \dim_{\C}\operatorname{span}_{\C}\{K_i\}$ for its Kraus rank
+and $K^{[n]}$ for its length-$n$ blocked Kraus family (so that
+$E_{K^{[n]}} = E_K^n$).
 
 \begin{enumerate}
   \item \emph{Positivity-improving index and persistence.} The library defines
@@ -36,11 +45,11 @@ extending \doclink{QICLean/Kraus/Wielandt/ZeroErrorDichotomy}.}
   \leanid{Kraus.threePauliKraus_strict_index_separation}.}
 
   \item \emph{Source-faithful one-shot dichotomy at $q(E)$.} For any
-  trace-preserving finite Kraus family whose channel $E$ has a full-rank
-  fixed point, either every power $E^n$ transmits one bit with zero error in
-  a single use, or $E^{q(E)}$ is positivity-improving with
-  $q(E) \le i(K) \le (D^2 - k + 1)D^2$ and no power $E^n$ with $n \ge q(E)$
-  transmits a one-shot zero-error bit.\footnote{See
+  trace-preserving finite Kraus family $K$ of Kraus rank $r$ whose channel
+  $E = E_K$ has a full-rank fixed point, either every power $E^n$ transmits
+  one bit with zero error in a single use, or $E^{q(E)}$ is
+  positivity-improving with $q(E) \le i(K) \le (D^2 - r + 1)D^2$ and no power
+  $E^n$ with $n \ge q(E)$ transmits a one-shot zero-error bit.\footnote{See
   \leanid{Kraus.zeroError_dichotomy_positivityImprovingIndex}.} This matches
   the one-shot footnote form of \cite[Theorem~2]{Sanz2010Quantum} at the
   exact threshold $q(E)$.
@@ -56,31 +65,107 @@ extending \doclink{QICLean/Kraus/Wielandt/ZeroErrorDichotomy}.}
   arbitrarily entangled inputs and $C_0(E^n) = 0$. This yields the
   regularized dichotomy: either $C_0(E^n) > 0$ for every $n$, or
   $C_0(E^n) = 0$ for every $n \ge i(K)$.\footnote{See
-  \leanid{Kraus.isPositivityImproving_tensorPow_of_wordSpan_eq_top} and
+  \leanid{Kraus.tensorPowMatrix_mem_span},
+  \leanid{Kraus.isPositivityImproving_tensorPow_of_wordSpan_eq_top}, and
   \leanid{Kraus.regularizedZeroError_dichotomy_eventually}.}
+
+  \item \emph{Confusability span, codimension-one vanishing, and the
+  three-Pauli witness.} For a finite Kraus family $K = (K_i)_{i \in \iota}$
+  on $\MD$, its confusability span (noncommutative graph) is
+  $S(K) := \operatorname{span}_{\C}\{K_i^\dagger K_j : i, j \in \iota\}
+  \subseteq \MD$. The library establishes the tensor-power output overlap
+  identity $\tr(E_K^{\otimes k}(\rho_0) E_K^{\otimes k}(\rho_1)) =
+  \tr(\rho_0 E_{M^{\otimes k}}(\rho_1))$ for $M(i,j) = K_i^\dagger K_j$ and
+  the exact pure-state criterion (\cite[Lemma~1]{Duan2009SuperActivation};
+  \cite{Cubitt2009Superactivation}): $E_K$ transmits a $k$-shot zero-error
+  bit if and only if there exist nonzero vectors
+  $\varphi, \psi \in (\C^D)^{\otimes k}$ with
+  $\bra{\varphi}(N_0 \otimes \cdots \otimes N_{k-1})\ket{\psi} = 0$ for all
+  $N_0, \dots, N_{k-1} \in S(K)$.\footnote{In
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilitySpan}: declarations
+  \leanid{Kraus.confusabilityKraus}, \leanid{Kraus.confusabilitySpan},
+  \leanid{Kraus.one_mem_confusabilitySpan_of_isTP},
+  \leanid{Kraus.conjTranspose_mem_confusabilitySpan},
+  \leanid{Kraus.exists_hermitian_ne_zero_of_mem_orthogonal_confusabilitySpan},
+  \leanid{tensorPowMatrix_conjTranspose_mul},
+  \leanid{Kraus.trace_tensorPow_mul_eq_confusability}, and
+  \leanid{Kraus.hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow}.}
+  Using a combinatorial minimum-agreement argument and unitary
+  diagonalization of the trace-orthogonal complement $S(K)^\perp$, the
+  library proves $C_0(E_K) = 0$ whenever $K$ is trace-preserving and
+  $\dim_{\C} S(K) \ge D^2 - 1$ in any dimension $D$ (and in particular
+  whenever $S(K) = \MD$ or $S(K^{[n]}) = \MD$). Since the three-Pauli Kraus
+  operators are Hermitian, $S(K) = S_2(K) = \MN{2}$, resolving
+  $C_0(E_K) = 0$ at $n = 1 = q(E_K) < 2 = i(K)$.\footnote{In
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilitySpan}: declarations
+  \leanid{Kraus.exists_tensorPow_dotProduct_ne_zero_of_one_mem_of_offDiag_mem},
+  \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_confusabilitySpan_eq_top},
+  \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_confusabilitySpan_eq_top},
+  \leanid{Kraus.hasKShotZeroErrorBit_rightMul_unitary},
+  \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_codim_le_one},
+  \leanid{Kraus.threePauliKraus_confusabilitySpan_eq_top}, and
+  \leanid{Kraus.threePauliKraus_not_hasRegularizedZeroErrorCapacity}.}
+
+  \item \emph{Rank-one spectral obstruction and unconditional $D \le 3$
+  dichotomy at $q(E)$.} For every trace-preserving positivity-improving
+  channel $E_K$ in any dimension $D$, no Hermitian matrix $Z \in S(K)^\perp$
+  can have exactly one strictly positive eigenvalue or exactly one strictly
+  negative eigenvalue. When $D \le 3$, every nonzero traceless Hermitian
+  matrix violates this condition, forcing $S(K) = \MD$ and hence
+  $C_0(E_K) = 0$. Passing to blocked powers $K^{[n]}$ yields the
+  unconditional regularized zero-error dichotomy at the exact
+  positivity-improving index $q(E)$ for all $1 \le D \le 3$: either
+  $C_0(E^n) > 0$ for every $n \ge 0$, or $E$ is irreducible and primitive
+  with $q(E) \le i(K) \le (D^2 - r + 1) D^2$, $E^{q(E)}$ is
+  positivity-improving, and $C_0(E^n) = 0$ for every $n \ge q(E)$.\footnote{In
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilityLowDim}: declarations
+  \leanid{Kraus.card_pos_eigenvalues_ne_one_of_orth_confusabilitySpan},
+  \leanid{Kraus.confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three},
+  \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_three},
+  and
+  \leanid{Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_three}.}
 \end{enumerate}
 
 \section{Remaining open scope restriction}
-Only one piece of \cite[Theorem~2]{Sanz2010Quantum} remains outside the
-current formalization: proving that regularized zero-error classical capacity
-vanishes, $C_0(E^n) = 0$, across the intermediate window
+The remaining scope restriction with respect to
+\cite[Theorem~2]{Sanz2010Quantum} is now strictly narrowed to dimensions
+$D \ge 4$ in the intermediate window
 \begin{align}
-  q(E) \le n < i(K),
+  q(E) \le n < i(K)
+  \quad\text{with}\quad
+  \dim_{\C} S(K^{[n]}) \le D^2 - 2,
   \label{eq:spwc10_zero_error_capacity_intermediate_window}
 \end{align}
-where $E^n$ is positivity-improving (all single-copy output states have full
-rank) without having full Kraus word span $S_n(K) = \MD$.
+where $K^{[n]}$ is the length-$n$ blocked Kraus family of $E^n$ and
+$S(K^{[n]})$ denotes its confusability span.
 
-The tensor-power full-span argument stops at $i(K)$ because positivity
-improvement of a single copy $F$ does not in general force $F \otimes F$ to
-be positivity-improving on entangled inputs when $D \ge 4$. In the proof of
-\cite[Theorem~2]{Sanz2010Quantum}, the step from full-rank single-copy
-outputs at $q(E)$ to $C_0(E^n) = 0$ for all $n \ge q(E)$ invokes Cubitt,
-Chen, and Harrow \cite{Cubitt2009Superactivation}. Resolving this remaining
-gap requires formalizing that tensor-power zero-error criterion (or
-determining the precise channel hypotheses under which single-copy positivity
-improvement excludes orthogonal outputs across all tensor powers) without
-assuming $S_n(K) = \MD$.
+Two genuine mathematical obstructions separate this regime from the
+formalized cases above:
+\begin{itemize}
+  \item Positivity improvement of a single copy $F = E_M$ on $\MN{D}$ does
+  not force $F \otimes F$ to be positivity-improving on entangled inputs when
+  $D \ge 4$. Moreover, the rank-one spectral obstruction ceases at $D = 4$,
+  since a nonzero traceless Hermitian matrix orthogonal to $S(M)$ can have
+  two positive and two negative eigenvalues, permitting
+  $\dim_{\C} S(M) \le 15 < 16$ (with codimension one already covered by the
+  codimension-one theorem above, whereas the remaining open regime is
+  strictly $D \ge 4$ with $q(E) \le n < i(K)$ and
+  $\dim_{\C} S(K^{[n]}) \le D^2 - 2$).
+
+  \item In the proof of \cite[Theorem~2]{Sanz2010Quantum}, the step from
+  full-rank single-copy outputs at $q(E)$ to $C_0(E^n) = 0$ for all
+  $n \ge q(E)$ cites Cubitt, Chen, and Harrow
+  \cite{Cubitt2009Superactivation}. However, \cite{Cubitt2009Superactivation}
+  establishes the strong-unextendibility characterization of $C_0(F) = 0$
+  and studies superactivation rather than proving that single-copy
+  positivity improvement forces $C_0(F) = 0$ in general dimension $D \ge 4$.
+\end{itemize}
+Closing the remaining gap for $D \ge 4$ with
+$\dim_{\C} S(K^{[n]}) \le D^2 - 2$ requires either proving that single-copy
+positivity improvement of a trace-preserving channel $E_M$ excludes rank-one
+operators in $(S(M)^{\otimes k})^\perp$ for all $k \ge 1$ even when
+$\operatorname{codim} S(M) \ge 2$, or exhibiting a counterexample in
+dimension $D \ge 4$.
 
 \bibliographystyle{plain}
 \bibliography{references}
