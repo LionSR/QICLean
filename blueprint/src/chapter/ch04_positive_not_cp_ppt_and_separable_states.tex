@@ -363,12 +363,20 @@ the product positive operators, which is the form used below.
 \begin{proof}\leanok
     \uses{thm:tensor_map_id_sum,thm:is_separable_kronecker,
         thm:is_separable_pos_semidef}
-    As in \cite[Eq.~(6)]{Horodecki1999Reduction}, apply the map to just one
-    factor of each positive product term in a
-    separable decomposition. For the converse, tensor an arbitrary positive
-    input with the identity on the unchanged factor and restrict the output
-    to one coordinate of that factor. The resulting principal submatrix
-    is the map's output on the original input.
+    As in \cite[Eq.~(6)]{Horodecki1999Reduction}, for a decomposition
+    $\rho=\sum_i A_i\otimes B_i$ into positive product terms,
+    \[
+        (T\otimes\id)(\rho)=\sum_i T(A_i)\otimes B_i.
+    \]
+    Every factor remains positive. In the converse direction, testing
+    $A\otimes I$ for a positive input $A$ gives a positive output with
+    the principal submatrix
+    \[
+        [(T\otimes\id)(A\otimes I)]_{(i,k),(j,k)}=T(A)_{ij},
+    \]
+    for any fixed coordinate $k$ of the unchanged factor. Thus $T(A)$
+    is positive. For a map on the second factor the same identities
+    apply with the two factors exchanged.
 \end{proof}
 
 \begin{theorem}[Reduction map at the first level on a separable state]
