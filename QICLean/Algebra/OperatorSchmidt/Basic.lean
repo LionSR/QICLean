@@ -39,6 +39,9 @@ of the operator blocks.
   operator-Schmidt rank is the dimension of that span.
 * `Matrix.operatorSchmidtRank_le_card_of_blocks_mem_span`: a finite spanning family
   for the operator blocks bounds their rank.
+* `Matrix.card_le_operatorSchmidtRank_of_linearIndependent`: a product decomposition
+  with linearly independent left and right factor families bounds the operator-Schmidt
+  rank from below by the number of terms.
 * `Matrix.operatorSchmidtRank_pos_of_ne_zero`: every nonzero bipartite matrix
   has positive operator-Schmidt rank.
 * `Matrix.hasOperatorSchmidtDecomposition_operatorSchmidtRank`: a product
@@ -205,6 +208,49 @@ theorem operatorSchmidtRank_le_card_of_blocks_mem_span
     _ ≤ Fintype.card ι := by
       change (Set.range C).finrank R ≤ _
       exact finrank_range_le_card (R := R) C
+
+/-- If a bipartite matrix `M = ∑ t, A t ⊗ₖ B t` admits a product decomposition whose left
+factors `A` and right factors `B` are both linearly independent over `R`, then its
+operator-Schmidt rank is at least `Fintype.card ι`. -/
+theorem card_le_operatorSchmidtRank_of_linearIndependent
+    {R m n ι : Type*} [Field R] [Fintype m] [Finite n] [Fintype ι]
+    {M : Matrix (m × n) (m × n) R} {A : ι → Matrix m m R} {B : ι → Matrix n n R}
+    (hM : M = ∑ t, A t ⊗ₖ B t) (hA : LinearIndependent R A) (hB : LinearIndependent R B) :
+    Fintype.card ι ≤ operatorSchmidtRank M := by
+  classical
+  have hmem (t₀ : ι) : B t₀ ∈ LinearMap.range (operatorSchmidtMap M) := by
+    obtain ⟨g, hg⟩ := ((Module.Basis.span hA).coord t₀).exists_extend
+    let X : Matrix m m R := fun i j ↦ g (Matrix.single i j 1)
+    refine ⟨X, ?_⟩
+    have hgY (Y : Matrix m m R) : g Y = ∑ ij : m × m, X ij.1 ij.2 * Y ij.1 ij.2 := by
+      have hdecomp : Y = ∑ ij : m × m, Y ij.1 ij.2 • Matrix.single ij.1 ij.2 (1 : R) := by
+        ext a b
+        simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.single_apply]
+        rw [Finset.sum_eq_single (a, b) (fun ⟨i, j⟩ _ hne ↦ by
+            simp [show ¬(i = a ∧ j = b) from fun ⟨hi, hj⟩ ↦ hne (Prod.ext hi hj)])
+          (fun h ↦ False.elim (h (Finset.mem_univ _)))]
+        simp
+      conv_lhs => rw [hdecomp]
+      simp only [map_sum, map_smul, smul_eq_mul, X]
+      exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+    have hblock (i j : m) : operatorBlock M i j = ∑ t, A t i j • B t := by
+      ext k l
+      simp [hM, operatorBlock, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+    calc
+      operatorSchmidtMap M X
+        = ∑ t, g (A t) • B t := by
+          simp only [operatorSchmidtMap_apply, hblock, Finset.smul_sum, smul_smul]
+          rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun t _ ↦ by rw [← Finset.sum_smul, hgY (A t)]
+      _ = ∑ t, (if t = t₀ then (1 : R) else 0) • B t := Finset.sum_congr rfl fun t _ ↦ by
+          have h1 := LinearMap.congr_fun hg (Module.Basis.span hA t)
+          rw [LinearMap.comp_apply, Submodule.coe_subtype, Module.Basis.coord_apply,
+            Module.Basis.repr_self, Module.Basis.span_apply, Finsupp.single_apply, eq_comm] at h1
+          rw [h1]
+      _ = B t₀ := by simp
+  let B' : ι → LinearMap.range (operatorSchmidtMap M) := fun t ↦ ⟨B t, hmem t⟩
+  exact (hB.of_comp (LinearMap.range (operatorSchmidtMap M)).subtype
+    (v := B')).fintype_card_le_finrank
 
 end Field
 
