@@ -5348,14 +5348,14 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\operatorname{conv}(S)$ gives the closed-convex-hull assertion.
 \end{proof}
 
-\begin{proposition}[The origin can increase the all-pair diameter under closure]
+\begin{example}[The origin can increase the all-pair diameter under closure]
     \label{ex:zero_limit_projective_diameter}
     \lean{ProperCone.exists_projective_diameter_closure_eq_top}
     \leanok
     \uses{def:extended_projective_distance}
     In any closed salient cone with a nonzero point, there is a subset
     of diameter zero whose closure has infinite all-pair diameter.
-\end{proposition}
+\end{example}
 \begin{proof}\leanok
     \uses{thm:extended_projective_distance_geometry}
     Fix $x\ne0$ in the cone and take $S=\{tx:t>0\}$. Every pair in
