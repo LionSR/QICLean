@@ -133,3 +133,381 @@
     Check the sixteen pairs of group elements using the involution and
     commutation relations.
 \end{proof}
+
+\section{Covering spaces and continuous projective representations of \texorpdfstring{$\mathrm{SO}(3)$}{SO(3)}}
+
+\begin{theorem}[Homeomorphism $\mathrm{SU}(2) \cong S^3$ and simple connectedness]%
+    \label{thm:su2_simply_connected}
+    \lean{SpinCover.su2HomeomorphSphere3,
+        SpinCover.locallyPathConnectedSpace_sphere3,
+        SpinCover.locallyPathConnectedSpace_su2,
+        SpinCover.simplyConnectedSpace_sphere3,
+        SpinCover.simplyConnectedSpace_su2}
+    \leanok
+    The map
+    \begin{align}
+        (a,b,c,d) \in S^3 \subset \R^4
+         & \longmapsto
+        \begin{pmatrix}
+            a+bi & -c+di \\
+            c+di & a-bi
+        \end{pmatrix}
+        \in \mathrm{SU}(2)
+        \label{eq:so3_su2_sphere3}
+    \end{align}
+    is a homeomorphism between the unit $3$-sphere $S^3$ and $\mathrm{SU}(2)$.
+    Both $S^3$ and $\mathrm{SU}(2)$ are locally path-connected and simply
+    connected.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    For any $U \in \mathrm{SU}(2)$, unitarity together with $\det U = 1$ gives
+    $U^{\mathrm{adj}} = U^\dagger$, hence $U_{11} = \overline{U_{00}}$,
+    $U_{01} = -\overline{U_{10}}$, and $|U_{00}|^2 + |U_{10}|^2 = 1$. Thus
+    (\ref{eq:so3_su2_sphere3}) has the continuous inverse
+    $U \mapsto (\re U_{00}, \operatorname{Im} U_{00}, \re U_{10}, \operatorname{Im} U_{10})$.
+    Local path-connectedness of $S^3$ follows from its stereographic atlas over
+    $\R^3$. To prove that $S^3$ is simply connected, let
+    $\gamma\colon [0,1] \to S^3$ be a loop based at $x_0$. By uniform continuity
+    on $[0,1]$, choose $m \in \N$ such that $|a-b| \le 2^{-m}$ implies
+    $\|\gamma(a) - \gamma(b)\| < \tfrac{1}{2}$. By induction on $m$---using
+    convexity of the ball $B(\gamma(t), \tfrac{1}{2})$ in the base case $m=0$
+    and splitting $[0,1]$ at $\tfrac{1}{2}$ in the inductive step---$\gamma$ is
+    homotopic relative to $\{0,1\}$ to a normalized piecewise-linear chord loop
+    $\gamma'$ whose image lies in a finite union of two-dimensional subspaces
+    $\spn_{\R}\{u_k, v_k\} \subset \R^4$. Each subspace admits a nonzero
+    orthogonal vector $w_k \in \R^4$, and
+    $t \mapsto \langle w_k, (1, t, t^2, t^3)\rangle$ is a nonzero real
+    polynomial of degree at most $3$. Choosing $t_0 \in \R$ avoiding all
+    finitely many roots and normalizing $(1, t_0, t_0^2, t_0^3)$ produces a
+    point $p \in S^3 \setminus \range(\gamma')$. Stereographic projection from
+    $p$ identifies $S^3 \setminus \{p\} \cong \R^3$ and linearly contracts
+    $\gamma'$ to the constant loop at $x_0$. Transporting along
+    (\ref{eq:so3_su2_sphere3}) gives local path-connectedness and simple
+    connectedness of $\mathrm{SU}(2)$.
+\end{proof}
+
+\begin{definition}[Projective unitary group]%
+    \label{def:projective_unitary_group}
+    \lean{SpinCover.ProjectiveUnitaryGroup,
+        SpinCover.suToU,
+        SpinCover.suToPU,
+        SpinCover.continuous_suToPU}
+    \leanok
+    For $D \in \N$, the projective unitary group is the quotient topological
+    group $\mathrm{PU}(D) = \mathrm{U}(D) / Z(\mathrm{U}(D))$, where
+    $Z(\mathrm{U}(D))$ is the center of $\mathrm{U}(D)$. Composing the
+    canonical inclusion $\mathrm{SU}(D) \hookrightarrow \mathrm{U}(D)$ with the
+    quotient homomorphism defines the continuous homomorphism
+    $\pi_D\colon \mathrm{SU}(D) \to \mathrm{PU}(D)$.
+\end{definition}
+
+\begin{theorem}[Center of $\mathrm{U}(D)$ and the covering map $\mathrm{SU}(D) \to \mathrm{PU}(D)$]%
+    \label{thm:su_to_pu_covering}
+    \lean{SpinCover.unitary_smul_one_norm,
+        SpinCover.mem_center_unitaryGroup_iff,
+        SpinCover.exists_circle_smul_of_quotient_eq,
+        SpinCover.mem_ker_suToPU_iff,
+        SpinCover.isQuotientCoveringMap_suToPU}
+    \leanok
+    \uses{def:projective_unitary_group}
+    For every integer $D \ge 1$:
+    \begin{enumerate}
+        \item Every scalar unitary matrix $c\Id_D \in \mathrm{U}(D)$ satisfies
+              $|c| = 1$, and $Z(\mathrm{U}(D)) = \{c\Id_D : c \in \mathrm{U}(1)\}$.
+              In particular, two elements $U, V \in \mathrm{U}(D)$ have the same
+              coset in $\mathrm{PU}(D)$ if and only if $V = cU$ for some
+              $c \in \mathrm{U}(1)$.
+        \item The kernel of $\pi_D\colon \mathrm{SU}(D) \to \mathrm{PU}(D)$ is
+              $\mu_D\Id_D = \{c\Id_D : c^D = 1\}$, and $\pi_D$ is a quotient
+              covering map fitting into the short exact sequence
+              \begin{align}
+                  1 \longrightarrow \mu_D\Id_D \longrightarrow \mathrm{SU}(D)
+                   & \xrightarrow{\;\pi_D\;} \mathrm{PU}(D) \longrightarrow 1.
+                  \label{eq:so3_su_pu_exact}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Evaluating $U^\dagger U = \Id_D$ on the $(0,0)$-entry of $U = c\Id_D$ gives
+    $|c| = 1$. Commuting $U \in Z(\mathrm{U}(D))$ with diagonal reflections
+    $\diag(1,\ldots,-1,\ldots,1)$ forces every off-diagonal entry of $U$ to
+    vanish, and commuting with transposition matrices equalizes all diagonal
+    entries, so $U = c\Id_D$ with $c \in \mathrm{U}(1)$; the coset relation
+    follows from $U^{-1}V \in Z(\mathrm{U}(D))$. Since $Z(\mathrm{U}(D))$ is
+    closed, $\mathrm{PU}(D)$ is Hausdorff. For any $U \in \mathrm{U}(D)$,
+    setting $\zeta = \exp(-i\arg(\det U)/D) \in \mathrm{U}(1)$ gives
+    $\zeta U \in \mathrm{SU}(D)$ in the same $\mathrm{PU}(D)$-coset, proving
+    surjectivity of $\pi_D$. Requiring $\det(c\Id_D) = c^D = 1$ identifies
+    $\ker\pi_D = \{c\Id_D : c^D = 1\}$, which is finite (as roots of $X^D - 1$)
+    and hence discrete. Because $\mathrm{SU}(D)$ is compact and
+    $\mathrm{PU}(D)$ is Hausdorff, the continuous surjection $\pi_D$ is a closed
+    quotient map with finite discrete kernel, hence a quotient covering map.
+\end{proof}
+
+\begin{theorem}[Covering map $\mathrm{SU}(2) \to \mathrm{SO}(3)$ and fundamental group of $\mathrm{SO}(3)$]%
+    \label{thm:su2_so3_covering}
+    \lean{SpinCover.su2ToGL_inv_eq_star,
+        SpinCover.negOneSU2,
+        SpinCover.commutes_pauli_imp_scalar,
+        SpinCover.continuous_spinHalfCoverSO3,
+        SpinCover.mem_ker_spinHalfCoverSO3_iff,
+        SpinCover.isQuotientCoveringMap_spinHalfCoverSO3,
+        SpinCover.fundamentalGroupSO3EquivZMod2}
+    \leanok
+    Let $-\Id_2 \in \mathrm{SU}(2)$ denote the central involution, and let
+    $R\colon \mathrm{SU}(2) \to \mathrm{SO}(3)$ be the adjoint spin-$\tfrac{1}{2}$
+    homomorphism $R(U)_{ij} = \re\bigl(\tfrac{1}{2}\tr(\sigma_i U \sigma_j U^\dagger)\bigr)$.
+    Then $R$ is continuous with kernel $\{\Id_2, -\Id_2\}$ and is a quotient
+    covering map fitting into the short exact sequence
+    \begin{align}
+        1 \longrightarrow \{\pm\Id_2\} \longrightarrow \mathrm{SU}(2)
+         & \xrightarrow{\;R\;} \mathrm{SO}(3) \longrightarrow 1.
+        \label{eq:so3_su2_so3_exact}
+    \end{align}
+    Consequently, $\pi_1(\mathrm{SO}(3), \Id_3) \cong \Z_2$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:su2_simply_connected}
+    For $U \in \mathrm{SU}(2)$, unitarity identifies $U^{-1} = U^\dagger$, so
+    each entry $R(U)_{ij} = \re(\tfrac{1}{2}\tr(\sigma_i U \sigma_j U^\dagger))$
+    is polynomial in the entries of $U$ and $U^\dagger$; thus $R$ is continuous.
+    Any $2 \times 2$ complex matrix commuting with $\sigma_x, \sigma_y, \sigma_z$
+    is a scalar multiple of $\Id_2$: commutation with $\sigma_z$ kills the
+    off-diagonal entries and commutation with $\sigma_x$ equalizes the diagonal
+    entries. If $R(U) = \Id_3$, then $U$ commutes with all three Pauli matrices,
+    forcing $U = c\Id_2$; then $1 = \det U = c^2$ gives $c = \pm 1$, so
+    $\ker R = \{\Id_2, -\Id_2\}$. Since $\mathrm{SU}(2)$ is compact,
+    $\mathrm{SO}(3)$ is Hausdorff, $R$ is surjective by Euler-angle
+    factorization, and $\ker R$ is finite and discrete, $R$ is a quotient
+    covering map. Because $\mathrm{SU}(2)$ is simply connected
+    (Theorem~\ref{thm:su2_simply_connected}), covering-space theory identifies
+    $\pi_1(\mathrm{SO}(3), \Id_3)$ with the opposite group of
+    $\ker R \cong \Z_2$.
+\end{proof}
+
+\begin{lemma}[Descent of homomorphisms along $\mathrm{SU}(2) \to \mathrm{SO}(3)$]%
+    \label{lem:descend_from_su2}
+    \lean{SpinCover.descendFromSU2,
+        SpinCover.descendFromSU2_comp,
+        SpinCover.continuous_descendFromSU2}
+    \leanok
+    \uses{thm:su2_so3_covering}
+    Let $H$ be a group and $F\colon \mathrm{SU}(2) \to H$ a group homomorphism
+    satisfying $F(-\Id_2) = 1$. Then there exists a homomorphism
+    $\bar F\colon \mathrm{SO}(3) \to H$ such that $\bar F(R(U)) = F(U)$ for
+    every $U \in \mathrm{SU}(2)$. If $H$ is a topological space and $F$ is
+    continuous, then $\bar F$ is continuous.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:su2_so3_covering}
+    Since $\ker R = \{\Id_2, -\Id_2\}$ by Theorem~\ref{thm:su2_so3_covering}
+    and $F(-\Id_2) = 1$, $F$ vanishes on $\ker R$ and therefore factors through
+    the isomorphism $\mathrm{SU}(2)/\ker R \cong \mathrm{SO}(3)$ to yield
+    $\bar F$ with $\bar F \circ R = F$. Because $R$ is a quotient map
+    (Theorem~\ref{thm:su2_so3_covering}), continuity of $\bar F \circ R = F$
+    implies continuity of $\bar F$.
+\end{proof}
+
+\begin{theorem}[Unique $\mathrm{SU}(2)$ lift of a continuous projective representation of $\mathrm{SO}(3)$]%
+    \label{thm:so3_projective_lift}
+    \lean{SpinCover.existsUnique_su2_lift,
+        SpinCover.so3ProjectiveLift,
+        SpinCover.continuous_so3ProjectiveLift,
+        SpinCover.suToPU_so3ProjectiveLift,
+        SpinCover.so3ProjectiveLift_unique}
+    \leanok
+    \uses{def:projective_unitary_group,thm:su2_so3_covering}
+    For every integer $D \ge 1$ and every continuous group homomorphism
+    $\rho\colon \mathrm{SO}(3) \to \mathrm{PU}(D)$, there exists a unique
+    continuous group homomorphism $\tilde\rho\colon \mathrm{SU}(2) \to \mathrm{SU}(D)$
+    satisfying
+    \begin{align}
+        \pi_D \circ \tilde\rho & = \rho \circ R.
+        \label{eq:so3_unique_lift}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:su2_simply_connected,thm:su_to_pu_covering,thm:su2_so3_covering}
+    By Theorem~\ref{thm:su2_simply_connected}, $\mathrm{SU}(2)$ is simply
+    connected and locally path-connected; by Theorem~\ref{thm:su_to_pu_covering}
+    and Theorem~\ref{thm:su2_so3_covering}, $\pi_D$ is a covering map and
+    $\rho \circ R$ is continuous. Covering-space lifting yields a unique
+    continuous map $\tilde\rho\colon \mathrm{SU}(2) \to \mathrm{SU}(D)$
+    satisfying $\tilde\rho(\Id_2) = \Id_D$ and (\ref{eq:so3_unique_lift}). For
+    any fixed $g \in \mathrm{SU}(2)$, both $h \mapsto \tilde\rho(gh)$ and
+    $h \mapsto \tilde\rho(g)\tilde\rho(h)$ are continuous lifts of
+    $h \mapsto \rho(R(gh))$ sending $\Id_2$ to $\tilde\rho(g)$, so lift
+    uniqueness forces $\tilde\rho(gh) = \tilde\rho(g)\tilde\rho(h)$.
+\end{proof}
+
+\begin{definition}[Topological sign of a continuous projective representation of $\mathrm{SO}(3)$]%
+    \label{def:so3_projective_sign}
+    \lean{SpinCover.so3ProjectiveSign,
+        SpinCover.so3ProjectiveLift_negOneSU2,
+        SpinCover.so3ProjectiveSign_eq_of_lift_negOne}
+    \leanok
+    \uses{thm:so3_projective_lift,thm:su2_so3_covering,thm:su_to_pu_covering}
+    Let $D \ge 1$ and let $\rho\colon \mathrm{SO}(3) \to \mathrm{PU}(D)$ be a
+    continuous homomorphism with unique lift
+    $\tilde\rho\colon \mathrm{SU}(2) \to \mathrm{SU}(D)$ from
+    Theorem~\ref{thm:so3_projective_lift}. Since
+    $\pi_D(\tilde\rho(-\Id_2)) = \rho(R(-\Id_2)) = 1$ and
+    $\tilde\rho(-\Id_2)^2 = \Id_D$, the matrix $\tilde\rho(-\Id_2)$ is a scalar
+    multiple of $\Id_D$ with square $1$. Its unique sign
+    $\varepsilon(\rho) \in \{+1, -1\}$, determined by
+    \begin{align}
+        \tilde\rho(-\Id_2) & = \varepsilon(\rho)\Id_D,
+        \label{eq:so3_sign_def}
+    \end{align}
+    is the topological sign of $\rho$ \cite[Section~III.A]{Cirac2021Matrix}.
+\end{definition}
+
+\begin{theorem}[Triviality of continuous characters of $\mathrm{SU}(2)$]%
+    \label{thm:su2_circle_hom_trivial}
+    \lean{SpinCover.su2_continuous_circle_hom_trivial}
+    \leanok
+    Every continuous group homomorphism $\chi\colon \mathrm{SU}(2) \to \mathrm{U}(1)$
+    is identically $1$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:su2_simply_connected}
+    Since $\mathrm{SU}(2)$ is simply connected and locally path-connected
+    (Theorem~\ref{thm:su2_simply_connected}) and $t \mapsto e^{it}$ is a
+    covering homomorphism $\R \to \mathrm{U}(1)$, $\chi$ lifts to a continuous
+    homomorphism $\psi\colon \mathrm{SU}(2) \to \R$ with
+    $e^{i\psi(U)} = \chi(U)$. Because $\mathrm{SU}(2)$ is compact,
+    $\psi(\mathrm{SU}(2))$ is bounded in $\R$. If $\psi(U) \ne 0$, then
+    $|\psi(U^n)| = n|\psi(U)|$ would be unbounded as $n \to \infty$, a
+    contradiction; hence $\psi \equiv 0$ and $\chi \equiv 1$.
+\end{proof}
+
+\begin{theorem}[Linearizability criterion and multiplicativity of the $\mathrm{SO}(3)$ topological sign]%
+    \label{thm:so3_projective_classification}
+    \lean{SpinCover.so3ProjectiveSign_eq_one_iff_exists_continuous_unitary_lift,
+        SpinCover.puTensorProduct,
+        SpinCover.continuous_puTensorProduct,
+        SpinCover.so3ProjectiveSign_puTensorProduct}
+    \leanok
+    \uses{def:so3_projective_sign}
+    Let $D, D_1, D_2 \ge 1$, and let $\rho\colon \mathrm{SO}(3) \to \mathrm{PU}(D)$,
+    $\rho_1\colon \mathrm{SO}(3) \to \mathrm{PU}(D_1)$, and
+    $\rho_2\colon \mathrm{SO}(3) \to \mathrm{PU}(D_2)$ be continuous homomorphisms.
+    \begin{enumerate}
+        \item $\varepsilon(\rho) = +1$ if and only if there exists a continuous
+              linear unitary representation
+              $\tau\colon \mathrm{SO}(3) \to \mathrm{U}(D)$ satisfying
+              $[\tau(R_0)] = \rho(R_0)$ for every $R_0 \in \mathrm{SO}(3)$.
+        \item The Kronecker tensor product
+              $\rho_1 \otimes \rho_2\colon \mathrm{SO}(3) \to \mathrm{PU}(D_1 D_2)$
+              is a well-defined continuous homomorphism satisfying
+              \begin{align}
+                  \varepsilon(\rho_1 \otimes \rho_2)
+                   & = \varepsilon(\rho_1)\,\varepsilon(\rho_2).
+                  \label{eq:so3_sign_mul}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:so3_projective_sign,thm:so3_projective_lift,lem:descend_from_su2,thm:su2_so3_covering,thm:su2_circle_hom_trivial,thm:su_to_pu_covering}
+    For~(1), if $\varepsilon(\rho) = +1$, then $\tilde\rho(-\Id_2) = \Id_D$ by
+    (\ref{eq:so3_sign_def}), so $\tilde\rho$ kills
+    $\ker R = \{\pm\Id_2\}$ and descends via Lemma~\ref{lem:descend_from_su2}
+    along (\ref{eq:so3_su2_so3_exact}) to a continuous unitary lift
+    $\tau\colon \mathrm{SO}(3) \to \mathrm{U}(D)$. Conversely, given a
+    continuous lift $\tau$, the map $U \mapsto \det(\tau(R(U)))$ is a continuous
+    homomorphism $\mathrm{SU}(2) \to \mathrm{U}(1)$, hence identically $1$ by
+    Theorem~\ref{thm:su2_circle_hom_trivial}. Thus $\tau \circ R$ takes values
+    in $\mathrm{SU}(D)$ and coincides with $\tilde\rho$ by
+    Theorem~\ref{thm:so3_projective_lift}, giving
+    $\tilde\rho(-\Id_2) = \tau(R(-\Id_2)) = \tau(\Id_3) = \Id_D$ and therefore
+    $\varepsilon(\rho) = +1$.
+
+    For~(2), rescaling two unitary matrices by $c_1, c_2 \in \mathrm{U}(1)$
+    rescales their Kronecker product by $c_1 c_2 \in \mathrm{U}(1)$, so the
+    reindexed Kronecker product descends to a homomorphism
+    $\mathrm{PU}(D_1) \times \mathrm{PU}(D_2) \to \mathrm{PU}(D_1 D_2)$, which
+    is continuous because the quotient maps
+    $\mathrm{U}(D_k) \to \mathrm{PU}(D_k)$ are open. The reindexed lift
+    $U \mapsto \tilde\rho_1(U) \otimes \tilde\rho_2(U)$ lands in
+    $\mathrm{SU}(D_1 D_2)$ because
+    $\det(A \otimes B) = (\det A)^{D_2}(\det B)^{D_1} = 1$, is continuous, and
+    lifts $(\rho_1 \otimes \rho_2) \circ R$. By uniqueness
+    (Theorem~\ref{thm:so3_projective_lift}),
+    $\widetilde{\rho_1 \otimes \rho_2} = \tilde\rho_1 \otimes \tilde\rho_2$.
+    Evaluating at $-\Id_2$ via (\ref{eq:so3_sign_def}) gives
+    $(\varepsilon(\rho_1)\Id_{D_1}) \otimes (\varepsilon(\rho_2)\Id_{D_2})
+        = \varepsilon(\rho_1)\varepsilon(\rho_2)\Id_{D_1 D_2}$, proving
+    (\ref{eq:so3_sign_mul}).
+\end{proof}
+
+\begin{theorem}[Agreement with the $H^2(\Z_2 \times \Z_2, \C^\times)$ obstruction]%
+    \label{thm:so3_sign_v4_cohomology}
+    \lean{SpinCover.v4SubgroupSO3,
+        SpinCover.v4SubgroupSO3_injective,
+        SpinCover.commPhase_v4_eq_so3ProjectiveSign,
+        SpinCover.so3ProjectiveSign_eq_neg_one_iff_v4_H2_ne_zero}
+    \leanok
+    \uses{def:so3_projective_sign,def:comm_phase,def:projective_rep,thm:is_cocycle_of_projective_rep}
+    Let $V_4 = \langle R_x(\pi), R_z(\pi)\rangle \cong \Z_2 \times \Z_2
+        \subset \mathrm{SO}(3)$ be the Klein four-subgroup embedded by the
+    injective homomorphism sending the generators $g_1, g_2$ to the
+    $\pi$-rotations about the $x$- and $z$-axes.
+    For any integer $D \ge 1$, any continuous homomorphism
+    $\rho\colon \mathrm{SO}(3) \to \mathrm{PU}(D)$, and any unitary projective
+    representation $\pi$ of $V_4$ lifting $\rho|_{V_4}$ with factor system
+    $\omega$, the generator commutator phase agrees with the topological sign:
+    \begin{align}
+        \frac{\omega(g_1, g_2)}{\omega(g_2, g_1)} & = \varepsilon(\rho).
+        \label{eq:so3_v4_comm_phase}
+    \end{align}
+    Consequently, the cohomology class $[\omega] \in H^2(V_4, \C^\times)$ is
+    nonzero if and only if $\varepsilon(\rho) = -1$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:so3_projective_sign,thm:so3_projective_lift,thm:so3_projective_classification,thm:su_to_pu_covering,thm:su2_so3_covering,thm:trivial_class,thm:nontrivial_of_comm_phase,def:cohomologous_to}
+    The $\mathrm{SU}(2)$ matrices $A_x = -i\sigma_x$ and $A_z = -i\sigma_z$
+    satisfy $A_x^2 = A_z^2 = -\Id_2$ and $A_x A_z = (-\Id_2) A_z A_x$, so
+    $R(A_x)$ and $R(A_z)$ are commuting involutions in $\mathrm{SO}(3)$. Since
+    none of $A_x$, $A_z$, and $A_x A_z$ belongs to
+    $\ker R = \{\pm\Id_2\}$ (Theorem~\ref{thm:su2_so3_covering}), the resulting
+    homomorphism $V_4 \to \mathrm{SO}(3)$ is injective. By
+    Theorem~\ref{thm:su_to_pu_covering}, the unitary representatives $U(g_1)$
+    and $U(g_2)$ of $\pi$ satisfy $U(g_1) = c_1 \tilde\rho(A_x)$ and
+    $U(g_2) = c_2 \tilde\rho(A_z)$ for phases $c_1, c_2 \in \mathrm{U}(1)$.
+    Using (\ref{eq:so3_sign_def}),
+    \begin{align}
+        \frac{\omega(g_1, g_2)}{\omega(g_2, g_1)}\,U(g_2) U(g_1)
+         & = U(g_1) U(g_2)
+        = c_1 c_2\,\tilde\rho(A_x)\tilde\rho(A_z)
+        = c_1 c_2\,\varepsilon(\rho)\,\tilde\rho(A_z)\tilde\rho(A_x)
+        = \varepsilon(\rho)\,U(g_2) U(g_1).
+        \notag
+    \end{align}
+    Canceling the invertible matrix $U(g_2)U(g_1)$ yields
+    (\ref{eq:so3_v4_comm_phase}). If $\varepsilon(\rho) = -1$, then the
+    commutator phase is $-1 \ne 1$, so $[\omega] \ne 0$ in
+    $H^2(V_4, \C^\times)$ by Lemma~\ref{thm:nontrivial_of_comm_phase}.
+    Conversely, if $\varepsilon(\rho) = +1$, then
+    Theorem~\ref{thm:so3_projective_classification} provides a unitary lift
+    $\tau\colon \mathrm{SO}(3) \to \mathrm{U}(D)$, so
+    $U(g) = c(g)\tau(R_g)$ for phases $c(g) \in \mathrm{U}(1)$ and
+    $\omega(g,h) = c(g)c(h)c(gh)^{-1}$ is cohomologous to $1$
+    (Definition~\ref{def:cohomologous_to}), whence $[\omega] = 0$ by
+    Lemma~\ref{thm:trivial_class}.
+\end{proof}
