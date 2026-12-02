@@ -19,8 +19,13 @@ regularized (tensor-power) zero-error classical capacity vanishing for all \(n \
 
 **Scope restriction (regularized capacity in the intermediate window):** in
 `Kraus.regularizedZeroError_dichotomy_eventually`, regularized zero-error vanishing is
-proved for all \(n \ge i(K)\) via full Kraus span of tensor powers. Regularized vanishing
-in the intermediate window \(q(E) \le n < i(K)\) remains open; see
+proved for all \(n \ge i(K)\) via full Kraus span of tensor powers. In
+`QICLean/Kraus/Wielandt/ConfusabilitySpan.lean` and
+`QICLean/Kraus/Wielandt/ConfusabilityLowDim.lean`, regularized vanishing is extended to every
+trace-preserving channel with confusability span of dimension at least \(D^2 - 1\) (including the
+three-Pauli witness at \(n = 1 = q(E) < 2 = i(K)\)) and unconditionally across
+\(q(E) \le n < i(K)\) for all \(D \le 3\); the remaining open scope restriction is strictly
+\(D \ge 4\) with \(\dim_{\mathbb{C}} S(K^{[n]}) \le D^2 - 2\). See
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main definitions
@@ -378,10 +383,10 @@ theorem threePauliKraus_strict_index_separation :
 
 open Classical in
 /-- **One-shot zero-error dichotomy at the exact positivity-improving index \(q(E)\).**
-For a trace-preserving Kraus family whose channel \(E\) has a full-rank fixed point,
-either every power \(E^n\) transmits one bit with zero error in a single use, or \(E^q\)
-is positivity-improving at \(q = q(E) \le i(K) \le (D^2 - k + 1) D^2\) and no power
-\(E^n\) with \(n \ge q(E)\) transmits a one-shot zero-error bit.
+For a trace-preserving Kraus family of Kraus rank \(r = \dim_{\mathbb{C}} S_1(K)\) whose channel
+\(E\) has a full-rank fixed point, either every power \(E^n\) transmits one bit with zero error in
+a single use, or \(E^q\) is positivity-improving at \(q = q(E) \le i(K) \le (D^2 - r + 1) D^2\)
+and no power \(E^n\) with \(n \ge q(E)\) transmits a one-shot zero-error bit.
 Source: arXiv:0909.5347, Theorem 2 and its one-shot footnote, lines 736--771. -/
 theorem zeroError_dichotomy_positivityImprovingIndex [NeZero D] {ι : Type*} [Fintype ι]
     (K : ι → Mat) (hTP : IsTP K)
@@ -602,7 +607,10 @@ theorem not_hasKShotZeroErrorBit_of_isPositivityImproving [NeZero D]
     have ht := hpd1.trace_pos; rw [h, trace_zero] at ht; exact lt_irrefl _ ht
   exact lt_irrefl _ (horth ▸ hpd0.trace_mul_pos_of_posSemidef_of_ne_zero hpd1.posSemidef hne1')
 
-private theorem tensorPowMatrix_mem_span {ι : Type*}
+/-- If each factor \(M_j\) of a \(k\)-tuple lies in \(\operatorname{span}_{\mathbb{C}}\{K_i\}\),
+then the Kronecker tensor product \(M_0 \otimes \cdots \otimes M_{k-1}\) lies in
+\(\operatorname{span}_{\mathbb{C}}\{K^{\otimes k}_f\}\). -/
+theorem Kraus.tensorPowMatrix_mem_span {ι : Type*}
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (k : ℕ)
     (M : Fin k → Matrix (Fin D) (Fin D) ℂ)
     (hM : ∀ j : Fin k, M j ∈ Submodule.span ℂ (Set.range K)) :

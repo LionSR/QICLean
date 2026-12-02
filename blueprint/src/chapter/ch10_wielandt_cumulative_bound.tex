@@ -955,7 +955,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $E^n$ transmits one bit with zero error in a single use, or $E$ is
     irreducible and primitive with
     \begin{align}
-        q(E)\le i(K)\le (D^2-k+1)D^2,
+        q(E)\le i(K)\le (D^2-\krausrk(K)+1)D^2,
         \notag
     \end{align}
     $E^{q(E)}$ is positivity-improving, and no power $E^n$ with $n\ge q(E)$
@@ -976,7 +976,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $n\ge 0$. Otherwise $E$ is irreducible and primitive, so
     Theorem~\ref{thm:wolf_6_9_quantum_wielandt} and
     Proposition~\ref{prop:positivity_improving_le_wielandt_index} give
-    $q(E)\le i(K)\le (D^2-k+1)D^2$ and positivity improvement at $q(E)$.
+    $q(E)\le i(K)\le (D^2-\krausrk(K)+1)D^2$ and positivity improvement at $q(E)$.
     Lemma~\ref{lem:positivity_improving_persistence} propagates positivity
     improvement to every $n\ge q(E)$, excluding orthogonal outputs.
 \end{proof}
@@ -1040,6 +1040,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \begin{theorem}[Tensor-power positivity improvement from full Kraus span]
     \label{thm:tensor_power_positivity_improving_full_span}
     \lean{not_hasKShotZeroErrorBit_of_isPositivityImproving,
+        Kraus.tensorPowMatrix_mem_span,
         Kraus.tensorPowKraus_span_eq_top,
         Kraus.isPositivityImproving_mapLM_of_span_eq_top,
         Kraus.isPositivityImproving_tensorPow_of_wordSpan_eq_top,
@@ -1047,26 +1048,33 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     \leanok
     \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
         def:kraus_exact_word_span}
-    Let $D>0$ and let $K$ be a finite Kraus family on $\MN{D}$. If $S_n(K)=\MN{D}$,
-    then for every $k\ge 0$ the $k$-fold tensor power of the length-$n$ Kraus
-    words spans $\MN{D}^{\otimes k}$, so $(\E_K^n)^{\otimes k}$ is
+    Let $D>0$ and let $K$ be a finite Kraus family on $\MN{D}$. Whenever each
+    factor $M_j$ of a $k$-tuple lies in $\spn_{\C}\{K_i\}$, the Kronecker
+    product $M_0\otimes\cdots\otimes M_{k-1}$ lies in
+    $\spn_{\C}\{K^{\otimes k}_f\}$. In particular, if $S_n(K)=\MN{D}$, then for
+    every $k\ge 0$ the $k$-fold tensor power of the length-$n$ Kraus words
+    spans $\MN{D}^{\otimes k}$, so $(\E_K^n)^{\otimes k}$ is
     positivity-improving. Consequently, $C_0(\E_K^n)=0$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:tensor_power_kraus_and_one_shot}
-    Each matrix unit on $(\C^D)^{\otimes k}$ factors as
+    \uses{thm:tensor_power_kraus_and_one_shot, thm:kraus_transfer_map_block,
+        thm:kraus_blocking_word_span}
+    Induction on the number of factors by multilinearity shows that
+    $M_0\otimes\cdots\otimes M_{k-1}\in\spn_{\C}\{K^{\otimes k}_f\}$ whenever
+    each $M_j\in\spn_{\C}\{K_i\}$. Each matrix unit on $(\C^D)^{\otimes k}$
+    factors as
     \begin{align}
         e_{x,y} & = \bigotimes_{j=0}^{k-1} e_{x_j,y_j},
         \notag
     \end{align}
     and each single-site factor $e_{x_j,y_j}$ lies in $S_n(K)=\MN{D}$, so
-    multilinearity places every $e_{x,y}$ in the span of the $k$-fold
-    tensor-product Kraus family $A=K^{\otimes k}_{n}$. For any spanning Kraus
-    family $A$ on $\MN{m}$ and any nonzero $\varphi\in\C^m$, choosing a
-    coordinate $\varphi_j\neq 0$ gives
-    $(\ketbra{v}{e_j}/\varphi_j)\varphi=v$, so $\operatorname{span}\{A_i\varphi\}=\C^m$.
-    Evaluating $\E_A$ on a rank-one matrix yields the frame operator
+    every $e_{x,y}$ lies in the span of the $k$-fold tensor-product Kraus
+    family $A=(K^{[n]})^{\otimes k}$. For any spanning Kraus family $A$ on
+    $\MN{m}$ and any nonzero $\varphi\in\C^m$, choosing a coordinate
+    $\varphi_j\neq 0$ gives $(\ketbra{v}{e_j}/\varphi_j)\varphi=v$, so
+    $\spn_{\C}\{A_i\varphi\}=\C^m$. Evaluating $\E_A$ on a rank-one matrix
+    yields the frame operator
     \begin{align}
         \E_A(\ketbra{\varphi}{\varphi})
          & = \sum_i \ketbra{A_i\varphi}{A_i\varphi} > 0,
@@ -1082,14 +1090,17 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     \label{thm:regularized_zero_error_dichotomy}
     \lean{Kraus.regularizedZeroError_dichotomy_eventually}
     \leanok
-    \uses{def:regularized_zero_error_capacity,
+    \uses{def:regularized_zero_error_capacity, def:kraus_block,
         thm:zero_error_dichotomy_positivity_improving,
         thm:tensor_power_positivity_improving_full_span}
     Let $D>0$ and let $K$ be a trace-preserving finite Kraus family on $\MN{D}$
     whose channel $E=\E_K$ has a full-rank fixed point. Then either $C_0(E^n)>0$
     for every $n\ge 0$, or $C_0(E^n)=0$ for every $n\ge i(K)$. Regularized
-    vanishing in the intermediate window $q(E)\le n<i(K)$ remains open and is
-    documented in~\cite{gap:spwc10_zero_error_capacity}.
+    vanishing in the intermediate window $q(E)\le n<i(K)$ is established below
+    for all confusability spans of codimension at most one and unconditionally
+    for $D\le 3$; the remaining open scope restriction for $D\ge 4$ with
+    $\dim_{\C} S(K^{[n]})\le D^2-2$ is documented
+    in~\cite{gap:spwc10_zero_error_capacity}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1101,5 +1112,293 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     power $E^n$ transmits a one-shot zero-error bit (hence $C_0(E^n)>0$ at
     $k=1$), or $K$ has full word span at every $n\ge i(K)$, in which case
     Theorem~\ref{thm:tensor_power_positivity_improving_full_span} yields
+    $C_0(E^n)=0$.
+\end{proof}
+
+\begin{definition}[Confusability span]
+    \label{def:confusability_span}
+    \lean{Kraus.confusabilityKraus, Kraus.confusabilitySpan}
+    \leanok
+    \uses{def:kraus_map}
+    For a finite Kraus family $K=(K_i)_{i\in\iota}$ on $\MN{D}$, its
+    \emph{confusability Kraus family} is $M(i,j)=K_i^\dagger K_j$ for
+    $(i,j)\in\iota\times\iota$, and its \emph{confusability span}
+    (noncommutative graph) is
+    \begin{align}
+        S(K) & = \spn_{\C}\{K_i^\dagger K_j : i,j\in\iota\}
+        \subseteq \MN{D}.
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Unitality and adjoint closure of the confusability span]
+    \label{thm:confusability_span_unital_star}
+    \lean{Kraus.one_mem_confusabilitySpan_of_isTP,
+        Kraus.conjTranspose_mem_confusabilitySpan,
+        Kraus.exists_hermitian_ne_zero_of_mem_orthogonal_confusabilitySpan}
+    \leanok
+    \uses{def:confusability_span, def:trace_preserving}
+    Let $D\in\N$ and let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
+    $\MN{D}$.
+    \begin{enumerate}
+        \item If $K$ is trace-preserving, then $\Id\in S(K)$.
+        \item The confusability span $S(K)$ is closed under conjugate
+              transpose; consequently, every nonzero matrix $Z$ in its
+              trace-orthogonal complement $S(K)^\perp$ yields a nonzero
+              Hermitian matrix $H\in S(K)^\perp$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    For~(1), trace preservation gives
+    $\Id=\sum_{i\in\iota} K_i^\dagger K_i\in S(K)$. For~(2), each generator
+    satisfies $(K_i^\dagger K_j)^\dagger=K_j^\dagger K_i\in S(K)$, so
+    conjugate-linear extension closes $S(K)$ under conjugate transpose. If
+    $Z\in S(K)^\perp$, then for every $X\in S(K)$ we have $X^\dagger\in S(K)$
+    and hence $\tr(XZ^\dagger)=\overline{\tr(X^\dagger Z)}=0$, so
+    $Z^\dagger\in S(K)^\perp$. Both $H_1=Z+Z^\dagger$ and
+    $H_2=i(Z-Z^\dagger)$ are Hermitian elements of $S(K)^\perp$, and since
+    $2Z=H_1+(Z-Z^\dagger)$, at least one of $H_1,H_2$ is nonzero whenever
+    $Z\neq 0$.
+\end{proof}
+
+\begin{theorem}[Tensor-power overlap and confusability-span characterization]
+    \label{thm:confusability_span_kshot_char}
+    \lean{tensorPowMatrix_mul, tensorPowMatrix_conjTranspose,
+        tensorPowMatrix_conjTranspose_mul,
+        Kraus.trace_tensorPow_mul_eq_confusability,
+        Kraus.hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow}
+    \leanok
+    \uses{def:regularized_zero_error_capacity, def:confusability_span}
+    Let $D,k\in\N$ and let $K$ be a finite Kraus family on $\MN{D}$ with
+    confusability family $M(i,j)=K_i^\dagger K_j$.
+    \begin{enumerate}
+        \item For all $k$-tuples $P,Q$ of matrices in $\MN{D}$,
+              \begin{align}
+                  (P_0\otimes\cdots\otimes P_{k-1})
+                  (Q_0\otimes\cdots\otimes Q_{k-1})
+                   & = (P_0 Q_0)\otimes\cdots\otimes (P_{k-1} Q_{k-1}),
+                  \notag \\
+                  (P_0\otimes\cdots\otimes P_{k-1})^\dagger
+                   & = P_0^\dagger\otimes\cdots\otimes P_{k-1}^\dagger,
+                  \notag \\
+                  (P_0\otimes\cdots\otimes P_{k-1})^\dagger
+                  (Q_0\otimes\cdots\otimes Q_{k-1})
+                   & = (P_0^\dagger Q_0)\otimes\cdots\otimes
+                  (P_{k-1}^\dagger Q_{k-1}),
+                  \notag
+              \end{align}
+              and for all $\rho_0,\rho_1\in\MN{D}^{\otimes k}$,
+              \begin{align}
+                  \tr\bigl(\E_K^{\otimes k}(\rho_0)\E_K^{\otimes k}(\rho_1)\bigr)
+                   & = \tr\bigl(\rho_0\,\E_{M^{\otimes k}}(\rho_1)\bigr).
+                  \notag
+              \end{align}
+        \item The map $\E_K$ transmits a $k$-shot zero-error bit if and only if
+              there exist nonzero vectors $\varphi,\psi\in(\C^D)^{\otimes k}$
+              such that
+              \begin{align}
+                  \bra{\varphi}(N_0\otimes\cdots\otimes N_{k-1})\ket{\psi}
+                   & = 0
+                  \notag
+              \end{align}
+              for every $k$-tuple $(N_0,\dots,N_{k-1})$ of matrices in $S(K)$
+              (cf.~\cite[Lemma~1]{Duan2009SuperActivation}
+              and~\cite{Cubitt2009Superactivation}).
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:tensor_power_kraus_and_one_shot,
+        thm:tensor_power_positivity_improving_full_span}
+    Sitewise multiplication and conjugate transposition of Kronecker products
+    follow from distributing products over sums. Expanding
+    $\E_K^{\otimes k}=\E_{K^{\otimes k}}$ by
+    Theorem~\ref{thm:tensor_power_kraus_and_one_shot} and cycling each outer
+    Kraus factor inside the trace gives
+    \begin{align}
+        \tr\bigl(A_f\rho_0 A_f^\dagger A_g\rho_1 A_g^\dagger\bigr)
+         & = \tr\bigl(\rho_0 (A_f^\dagger A_g)\rho_1(A_f^\dagger A_g)^\dagger\bigr),
+        \notag
+    \end{align}
+    and $A_f^\dagger A_g=M^{\otimes k}_{(f,g)}$ yields the trace identity.
+    Decomposing any positive-semidefinite density matrices
+    $\rho_0=\sum_a\ketbra{u_a}{u_a}$ and $\rho_1=\sum_b\ketbra{v_b}{v_b}$
+    turns the overlap into the nonnegative sum
+    $\sum_{a,b,p}|\bra{u_a}M^{\otimes k}_p\ket{v_b}|^2$. Its vanishing forces
+    nonzero terms $u_{a_0},v_{b_0}$ to be annihilated by every $M^{\otimes k}_p$,
+    hence by every tensor product of elements of $S(K)$ by
+    Theorem~\ref{thm:tensor_power_positivity_improving_full_span}.
+    Conversely, normalizing any such nonzero pair $\varphi,\psi$ produces pure
+    density matrices whose outputs under $\E_K^{\otimes k}$ are orthogonal.
+\end{proof}
+
+\begin{theorem}[Combinatorial minimum-agreement criterion and codimension-one vanishing]
+    \label{thm:confusability_span_codim_one}
+    \lean{Kraus.exists_tensorPow_dotProduct_ne_zero_of_one_mem_of_offDiag_mem,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_confusabilitySpan_eq_top,
+        Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_confusabilitySpan_eq_top,
+        Kraus.hasKShotZeroErrorBit_rightMul_unitary,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_codim_le_one}
+    \leanok
+    \uses{def:regularized_zero_error_capacity, def:confusability_span,
+        def:kraus_block, thm:confusability_span_unital_star}
+    Let $D\in\N$ and let $K$ be a finite Kraus family on $\MN{D}$.
+    \begin{enumerate}
+        \item If a subspace $S\subseteq\MN{D}$ contains $\Id$ and every
+              off-diagonal matrix unit $e_{a,b}$ ($a\neq b$), then for every
+              $k\in\N$ and all nonzero vectors
+              $\varphi,\psi\in(\C^D)^{\otimes k}$, there exist
+              $N_0,\dots,N_{k-1}\in S$ such that
+              $\bra{\varphi}(N_0\otimes\cdots\otimes N_{k-1})\ket{\psi}\neq 0$.
+        \item If $S(K)=\MN{D}$, then $C_0(\E_K)=0$. Likewise, if the
+              length-$n$ blocked family satisfies $S(K^{[n]})=\MN{D}$, then
+              $C_0(\E_K^n)=0$.
+        \item Right-multiplying $K$ by a unitary matrix preserves $k$-shot
+              zero-error transmission. If $K$ is trace-preserving and
+              $\dim_{\C} S(K)\ge D^2-1$, then $C_0(\E_K)=0$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:confusability_span_unital_star, thm:confusability_span_kshot_char,
+        thm:kraus_transfer_map_block}
+    For~(1), choose a pair $(x_0,y_0)$ in the product of supports of $\varphi$
+    and $\psi$ minimizing the number of coordinates $j$ where
+    $(x_0)_j=(y_0)_j$. Set $N_j=\Id$ where $(x_0)_j=(y_0)_j$ and
+    $N_j=e_{(x_0)_j,(y_0)_j}$ otherwise, so $N_j\in S$. Any pair $(x,y)$
+    contributing a nonzero summand to
+    $\bra{\varphi}(N_0\otimes\cdots\otimes N_{k-1})\ket{\psi}$ agrees with
+    $(x_0,y_0)$ off the agreement set $E_0$ of $(x_0,y_0)$ and satisfies
+    $x_j=y_j$ on $E_0$; hence the agreement set $E_1$ of $(x_0,y)$ is
+    contained in $E_0$ and has at least $|E_0|$ elements by minimality,
+    forcing $E_1=E_0$ and therefore $(x,y)=(x_0,y_0)$. The unique surviving
+    summand is $\overline{\varphi(x_0)}\psi(y_0)\neq 0$. Statement~(2) follows
+    immediately from~(1), Theorem~\ref{thm:confusability_span_kshot_char}, and
+    Theorem~\ref{thm:kraus_transfer_map_block}. For~(3), conjugating inputs by
+    $U^{\otimes k}$ preserves density matrices and satisfies
+    \begin{align}
+        \E_{KU}^{\otimes k}\bigl((U^{\otimes k})^\dagger \rho\, U^{\otimes k}\bigr)
+         & = \E_K^{\otimes k}(\rho)
+        \notag
+    \end{align}
+    for every $\rho\in\MN{D}^{\otimes k}$. When
+    $\dim_{\C} S(K)\ge D^2-1$, the trace-orthogonal complement $S(K)^\perp$
+    has dimension at most one, so by
+    Theorem~\ref{thm:confusability_span_unital_star} it is contained in the
+    span of a single Hermitian matrix $H$. Choosing a unitary $U$
+    diagonalizing $H$, every off-diagonal matrix unit $e_{a,b}$ ($a\neq b$)
+    satisfies $\tr(H U e_{a,b} U^\dagger)=\tr((U^\dagger H U)e_{a,b})=0$,
+    hence $e_{a,b}\in U^\dagger S(K) U = S(KU)$. Since $KU$ is
+    trace-preserving, $\Id\in S(KU)$ by
+    Theorem~\ref{thm:confusability_span_unital_star}, and~(1) together with
+    Theorem~\ref{thm:confusability_span_kshot_char} excludes $k$-shot
+    zero-error bits for every $k\ge 1$.
+\end{proof}
+
+\begin{corollary}[Regularized vanishing for the three-Pauli channel]
+    \label{cor:three_pauli_regularized_zero_error}
+    \lean{Kraus.threePauliKraus_confusabilitySpan_eq_top,
+        Kraus.threePauliKraus_not_hasRegularizedZeroErrorCapacity}
+    \leanok
+    \uses{ex:three_pauli_strict_separation, thm:confusability_span_codim_one}
+    For the three-Pauli Kraus family
+    $K=(\sigma_x/\sqrt{3},\sigma_y/\sqrt{3},\sigma_z/\sqrt{3})$ on $\MN{2}$,
+    the confusability span is full, $S(K)=\MN{2}$, and consequently
+    $C_0(\E_K)=0$. This resolves regularized zero-error vanishing at the
+    strict-separation threshold $n=1=q(\E_K)<2=i(K)$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{ex:three_pauli_strict_separation, thm:confusability_span_codim_one}
+    Each Kraus operator $K_i$ is Hermitian, so $K_i K_j=K_i^\dagger K_j\in S(K)$
+    and therefore $\MN{2}=S_2(K)\subseteq S(K)$ by
+    Example~\ref{ex:three_pauli_strict_separation}. Applying
+    Theorem~\ref{thm:confusability_span_codim_one} gives $C_0(\E_K)=0$.
+\end{proof}
+
+\begin{theorem}[Spectral rank obstruction and unconditional dichotomy for $D\le 3$]
+    \label{thm:regularized_zero_error_dichotomy_le_three}
+    \lean{Kraus.card_pos_eigenvalues_ne_one_of_orth_confusabilitySpan,
+        Kraus.confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_three,
+        Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_three}
+    \leanok
+    \uses{def:positivity_improving_index, def:confusability_span,
+        def:kraus_block, thm:confusability_span_unital_star,
+        thm:zero_error_dichotomy_positivity_improving,
+        thm:confusability_span_codim_one}
+    Let $D\in\N$ and let $K$ be a trace-preserving finite Kraus family on
+    $\MN{D}$.
+    \begin{enumerate}
+        \item If $\E_K$ is positivity-improving and $Z\in\MN{D}$ is a Hermitian
+              matrix satisfying $\tr(XZ)=0$ for all $X\in S(K)$, then $Z$ has
+              neither exactly one strictly positive eigenvalue nor exactly one
+              strictly negative eigenvalue.
+        \item If $D\le 3$ and $\E_K$ is positivity-improving, then
+              $S(K)=\MN{D}$ and $C_0(\E_K)=0$.
+        \item If $1\le D\le 3$ and $E=\E_K$ has a full-rank fixed point, then
+              either $C_0(E^n)>0$ for every $n\ge 0$, or $E$ is irreducible and
+              primitive with
+              \begin{align}
+                  q(E)\le i(K)\le (D^2-\krausrk(K)+1)D^2,
+                  \notag
+              \end{align}
+              $E^{q(E)}$ is positivity-improving, and $C_0(E^n)=0$ for every
+              $n\ge q(E)$.
+    \end{enumerate}
+    This establishes the regularized form of~\cite[Theorem~2]{Sanz2010Quantum}
+    unconditionally at the exact threshold $q(E)$ for all $D\le 3$; the
+    remaining open scope restriction for $D\ge 4$ with
+    $\dim_{\C} S(K^{[n]})\le D^2-2$ is documented
+    in~\cite{gap:spwc10_zero_error_capacity}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:positivity_improving_persistence,
+        prop:positivity_improving_le_wielandt_index,
+        thm:zero_error_dichotomy_positivity_improving,
+        thm:tensor_power_kraus_and_one_shot,
+        thm:kraus_transfer_map_block,
+        thm:confusability_span_unital_star,
+        thm:confusability_span_codim_one}
+    For~(1), expand $Z=\sum_r \lambda_r\ketbra{e_r}{e_r}$ in an orthonormal
+    eigenbasis. Trace orthogonality to $\Id\in S(K)$ (by
+    Theorem~\ref{thm:confusability_span_unital_star}) gives
+    $\sum_r\lambda_r=0$, and trace orthogonality to every $K_i^\dagger K_j$
+    gives, for all $c\in\C^\iota$,
+    \begin{align}
+        \sum_r \lambda_r \bigl\|L(e_r)c\bigr\|_2^2 & = 0,
+        \notag
+    \end{align}
+    where $L(x)c=\sum_i c_i K_i x$. If $Z$ had a unique positive eigenvalue
+    $\lambda_{r_0}>0$, then $\sum_r\lambda_r=0$ would yield some
+    $\lambda_{r_1}<0$ ($r_1\neq r_0$), and the weighted identity forces
+    $\ker L(e_{r_0})\subseteq\ker L(e_{r_1})$. Positivity improvement makes
+    $L(e_{r_0})$ surjective by
+    Proposition~\ref{prop:positivity_improving_le_wielandt_index}, so
+    $L(e_{r_1})=T\circ L(e_{r_0})$ for a linear endomorphism $T$ of $\C^D$.
+    Choosing an eigenvalue $\mu\in\C$ of $T$, the vector
+    $w=e_{r_1}-\mu e_{r_0}$ is nonzero (since $e_{r_0}\perp e_{r_1}$) and
+    satisfies $\ran L(w)\subseteq\ran(T-\mu\Id)\subsetneq\C^D$, contradicting
+    positivity improvement. Applying the same argument to $-Z$ excludes a
+    unique negative eigenvalue.
+
+    For~(2), if $S(K)\neq\MN{D}$, then
+    Theorem~\ref{thm:confusability_span_unital_star} yields a nonzero Hermitian
+    matrix $H\in S(K)^\perp$ with $\tr(H)=0$. Its sets of positive and negative
+    eigenvalues are both nonempty and disjoint, with combined cardinality at
+    most $D\le 3$, so at least one of them has cardinality one,
+    contradicting~(1). Thus $S(K)=\MN{D}$, and
+    Theorem~\ref{thm:confusability_span_codim_one} gives $C_0(\E_K)=0$.
+
+    For~(3), apply
+    Theorem~\ref{thm:zero_error_dichotomy_positivity_improving}. In the first
+    alternative, one-shot transmission yields $C_0(E^n)>0$ at $k=1$ for every
+    $n$ by Theorem~\ref{thm:tensor_power_kraus_and_one_shot}. In the second
+    alternative, Lemma~\ref{lem:positivity_improving_persistence} makes $E^n$
+    positivity-improving for every $n\ge q(E)$; representing $E^n=\E_{K^{[n]}}$
+    by the trace-preserving length-$n$ blocked Kraus family via
+    Theorem~\ref{thm:kraus_transfer_map_block} and applying~(2) yields
     $C_0(E^n)=0$.
 \end{proof}

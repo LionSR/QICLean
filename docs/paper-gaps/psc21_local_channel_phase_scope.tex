@@ -5,7 +5,7 @@
 \input{command}
 \title{Asymptotic Conversion by Protocols without Classical Feedforward}
 \author{}
-\date{2026-11-18}
+\date{2026-12-01}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -95,7 +95,8 @@ qudits.\footnote{Formal declaration:
     \leanid{QuantumCircuit.IsBoundedProtocol.exists_portRing} in
     \doclink{QICLean/Circuit/Compile/PortCode}.} The factor $2k$ is
 formalization-side. Likewise, the reverse unblocking step of the
-Supplement (lines~287--289) is proved: on the $q$-blocked ring of
+Supplement (lines~287--289) is proved both on the enlarged-site ring and
+directly on the fixed-dimension physical-port ring. On the $q$-blocked ring of
 $M\ge 2$ blocks, every one- or two-block gate compiles back to the
 original ring of $Mq$ sites in depth at most $2q-1<2q^2$ and gate count
 at most $4q-3<2q^2$, every $B$-bounded depth-$T$ blocked protocol
@@ -108,7 +109,51 @@ $2k\max(2(q-1),\,qT+q-1)$.\footnote{Formal declarations:
     \leanid{QuantumCircuit.exists_unblock_ring_oneBlock_gate},
     \leanid{QuantumCircuit.IsBoundedProtocol.unblock_ring}, and
     \leanid{QuantumCircuit.IsBoundedProtocol.unblock_portRing_of_code} in
-    \doclink{QICLean/Circuit/Compile/BlockedGateCompile}.} The inclusion
+    \doclink{QICLean/Circuit/Compile/BlockedGateCompile}.}
+Directly on the physical-port ring of $Mq$ sites with $2q+1$ wires of fixed
+dimension $d\ge 1$ per site (for $M\ge 2$ and $q\ge 1$, with any environment
+wire set $D$ containing at least one wire at every physical site), every
+trace-preserving one-block gate and full one-block layer compiles in depth at
+most $q(q-1)<q^2$ (with port gate count at most $q(q-1)$ for a single gate and
+$Mq(q-1)$ for a full layer, preserving unitarity), every unitary two-block layer
+at $q=1$ compiles in depth at most $1<2$ and port gate count at most the number
+of active cells, every trace-preserving two-block gate compiles in depth at most
+$q(q-1)+2q=q^2+q$ (strictly less than $2q^2$ for $q\ge 2$) and port gate count
+at most $2q^2$, every full blocked layer $L$ compiles in depth at most
+$q(q-1)+2q\operatorname{depth}(L)$, and every $B$-bounded depth-$T$ blocked
+protocol with $B\le d^q$ and input/output site bases of cardinality at most $d$
+compiles directly into a unitary dilation and single $\mathrm{QCcc}$ block of
+intersite depth at most $\max(q(q-1),\,(q^2+q)T)$ (strictly less than $2q^2 T$
+for $q\ge 2$ and $T\ge 1$).\footnote{Formal declarations:
+    \leanid{QuantumCircuit.mul_pred_lt_sq},
+    \leanid{QuantumCircuit.sq_add_self_lt_two_mul_sq}, and
+    \leanid{QuantumCircuit.unblock_portRing_depth_lt} in
+    \doclink{QICLean/Circuit/Compile/UnblockPortPerm};
+    \leanid{QuantumCircuit.exists_unblock_portRing_oneBlock_gate},
+    \leanid{QuantumCircuit.exists_unblock_portRing_twoBlock_gate}, and
+    \leanid{QuantumCircuit.exists_unblock_portRing_twoBlock_unitary_one} in
+    \doclink{QICLean/Circuit/Compile/UnblockPortGate};
+    \leanid{QuantumCircuit.exists_unblock_portRing_oneBlock_layer},
+    \leanid{QuantumCircuit.Layer.exists_unblock_portRing},
+    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_portRing_direct}, and
+    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_portRing_direct_isQCccBlock} in
+    \doclink{QICLean/Circuit/Compile/UnblockPort}.}
+Conversely, on the one-dimensional physical-port chain
+$\mathbb{Z}\times\{0,\dots,W-1\}$ ($W\ge 1$), an $\ell^1$ site-distance
+potential argument shows that in any sequential physical-port schedule built
+from free site-preserving wire permutations and unit-cost nearest-neighbour port
+swaps, gathering $2q$ qudits initially at consecutive sites $0,\dots,2q-1$ onto
+any single host site requires at least $q^2$ port swaps, and gathering and
+scattering them back onto $\{0,\dots,2q-1\}$ (up to any permutation) requires at
+least $2q^2$ port swaps.\footnote{Formal declarations:
+    \leanid{QuantumCircuit.gather_portSwapCount_ge_sq} and
+    \leanid{QuantumCircuit.gatherScatter_portSwapCount_ge_two_mul_sq} in
+    \doclink{QICLean/Circuit/Compile/UnblockPortLowerBound}.}
+This tightly matches the $2q^2$ port gate count of the direct two-block gate
+compilation and isolates the exact off-by-one local fix to the strict $<2q^2$
+phrasing of the Supplement (line~289): strict $<2q^2$ holds for intersite depth
+whenever $q\ge 2$ (and for $q=1$ unitary layers), whereas the sequential
+swap-to-one-site port gate count is tightly $2q^2$. The inclusion
 between the two asymptotic conversion
 relations is not proved here: it also needs the bound on the bases along the
 protocols of the enlarged-site model.
