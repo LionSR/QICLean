@@ -103,9 +103,7 @@ variable {κ : Type*} [Fintype κ]
 private theorem mulVec_mulVec_eq_sum (A : Matrix ι κ ℝ) (x y : κ → ℝ) (i j : ι) :
     (A *ᵥ x) i * (A *ᵥ y) j =
       ∑ k, ∑ l, (A i k * A j l) * (x k * y l) := by
-  simp only [Matrix.mulVec, dotProduct]
-  rw [Fintype.sum_mul_sum]
-  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+  simp only [Matrix.mulVec, dotProduct, Fintype.sum_mul_sum, mul_mul_mul_comm]
 
 /-- A uniform bound on the cross products of a matrix is
 inherited by pairs of its outputs on nonnegative vectors. -/
