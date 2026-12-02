@@ -916,12 +916,12 @@ $M_M(\C)$, $M=\sum_kd_k$.
     \lean{Matrix.tensorMapIdLM_isKrausCPTP,Matrix.idTensorMapLM_isKrausCPTP}
     \leanok
     If $\Phi(X)=\sum_iA_iXA_i^\dagger$ is a rectangular Kraus completely
-    positive map, then $\Phi\otimes\id_j$ and $\id_j\otimes\Phi$ are Kraus
-    completely positive, with Kraus operators $A_i\otimes\mathbb1_j$ and
-    $\mathbb1_j\otimes A_i$, respectively. Both maps preserve positive
-    semidefiniteness.
-    If in addition $\Phi$ is trace-preserving, then both $\Phi\otimes\id_j$ and $\id_j\otimes\Phi$ are
-    trace-preserving completely positive.
+    positive map, then $\Phi\otimes\id_j$ is Kraus completely positive with
+    Kraus operators $A_i\otimes\mathbb1_j$, and preserves positive
+    semidefiniteness. If $\Phi$ is also trace-preserving, then both
+    $\Phi\otimes\id_j$ and $\id_j\otimes\Phi$ are Kraus completely positive
+    and trace-preserving, with respective Kraus families
+    $A_i\otimes\mathbb1_j$ and $\mathbb1_j\otimes A_i$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -930,10 +930,7 @@ $M_M(\C)$, $M=\sum_kd_k$.
     \begin{align}
         (\Phi\otimes\id_j)(X)
         &=\sum_i(A_i\otimes\mathbb1_j)X
-          (A_i\otimes\mathbb1_j)^\dagger, \notag\\
-        (\id_j\otimes\Phi)(X)
-        &=\sum_i(\mathbb1_j\otimes A_i)X
-          (\mathbb1_j\otimes A_i)^\dagger. \notag
+            (A_i\otimes\mathbb1_j)^\dagger. \notag
     \end{align}
     Each summand preserves positive semidefiniteness, and so does their sum.
     When $\sum_i A_i^\dagger A_i=\mathbb1$, taking adjoints and summing yields
