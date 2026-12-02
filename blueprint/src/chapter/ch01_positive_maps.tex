@@ -913,18 +913,18 @@ $M_M(\C)$, $M=\sum_kd_k$.
     \label{thm:kraus_cp_tensor_id}
     \lean{Matrix.tensorMapIdLM_isKrausCP}
     \lean{Matrix.tensorMapId_posSemidef_of_isKrausCP}
-    \lean{Matrix.tensorMapIdLM_isKrausCPTP}
+    \lean{Matrix.tensorMapIdLM_isKrausCPTP,Matrix.idTensorMapLM_isKrausCPTP}
     \leanok
     If $\Phi(X)=\sum_iA_iXA_i^\dagger$ is a rectangular Kraus completely
-    positive map, then $\Phi\otimes\id_j$ is a Kraus completely positive
+    positive map, then both $\Phi\otimes\id_j$ and $\id_j\otimes\Phi$ are a Kraus completely positive
     map with Kraus operators $A_i\otimes\mathbb1_j$. In particular,
     $(\Phi\otimes\id_j)(X)$ is positive semidefinite whenever $X$ is.
-    If in addition $\Phi$ is trace-preserving, then $\Phi\otimes\id_j$ is
+    If in addition $\Phi$ is trace-preserving, then both $\Phi\otimes\id_j$ and $\id_j\otimes\Phi$ are
     trace-preserving completely positive.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{def:is_kraus_cp, def:is_kraus_cptp, lem:is_kraus_cp_basic}
+    \uses{def:is_kraus_cp, def:is_kraus_cptp, lem:is_kraus_cp_basic,thm:mpdo_equiv_reindex_cptp,lem:is_kraus_cptp_comp}
     Expanding matrix entries gives
     \begin{align}
         (\Phi\otimes\id_j)(X)
@@ -941,6 +941,9 @@ $M_M(\C)$, $M=\sum_kd_k$.
         \notag
     \end{align}
     so $\Phi\otimes\id_j$ is also trace-preserving.
+    For the other ordering, conjugate the lifted channel by the input
+    and output factor swaps. These reindexings are CPTP, so the resulting
+    map $\id_j\otimes\Phi$ is CPTP.
 \end{proof}
 
 \begin{theorem}[Transport through the block-diagonal embedding]
