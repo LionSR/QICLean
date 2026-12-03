@@ -12,6 +12,7 @@ import QICLean.Analysis.Optimization.ConicProgram
 import QICLean.Analysis.Optimization.DensitySimplex
 import QICLean.Analysis.Optimization.HermitianCongruence
 import QICLean.Analysis.Optimization.HermitianMatrixCone
+import QICLean.Analysis.Optimization.JungRadius
 import QICLean.Analysis.Optimization.MatrixProjectiveDistance
 import QICLean.Analysis.Optimization.ProbabilityTripleCenter
 import QICLean.Analysis.Optimization.ProjectiveTraceGeometry

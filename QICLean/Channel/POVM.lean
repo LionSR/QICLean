@@ -12,5 +12,6 @@ import QICLean.Channel.POVM.Basic
 import QICLean.Channel.POVM.ProjectiveDiameter
 import QICLean.Channel.POVM.QuantumSteering
 import QICLean.Channel.POVM.SIC
+import QICLean.Channel.POVM.TraceCenterJung
 import QICLean.Channel.POVM.TraceMemory
 import QICLean.Channel.POVM.Uniqueness
