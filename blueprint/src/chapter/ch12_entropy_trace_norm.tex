@@ -4353,6 +4353,70 @@ Theorem~\ref{thm:trace_norm_abs}.
     and applying the lower bound for each $\zeta$.
 \end{proof}
 
+\begin{lemma}[Expansion into unit-vector dyads]
+    \label{lem:trace_norm_singular_dyads}
+    \lean{Matrix.toEuclideanLin_euclideanOuterProduct, Matrix.euclideanOuterProduct_smul_left,
+        Matrix.eq_sum_euclideanOuterProduct_orthonormalBasis, Matrix.exists_weighted_unit_dyads,
+        Matrix.rectangularTraceNorm_euclideanOuterProduct_of_unit}
+    \leanok
+    For every rectangular $A$ there are nonnegative weights $s_i$ and dyads
+    $u_i v_i^*$ with $A=\sum_i s_i u_i v_i^*$ and $\sum_i s_i=\lVert A\rVert_1$.
+    The vectors $v_i$ are unit, and so are the $u_i$ for nonzero weights.
+    For any two unit vectors, possibly in different spaces,
+    $\lVert uv^*\rVert_1=1$.
+\end{lemma}
+\begin{proof}\leanok
+    Expand the identity in the orthonormal basis of right singular vectors
+    $v_i$. Set $s_i=\lVert Av_i\rVert$ and normalize $Av_i$ when $s_i>0$.
+    These lengths sum to the trace norm. For unit $u,v$, the Gram matrix
+    $(uv^*)^*(uv^*)=vv^*$ is a projection, whose positive square root is
+    itself and whose trace is one.
+\end{proof}
+
+\begin{theorem}[Trace-norm unit ball as the convex hull of dyads]
+    \label{thm:trace_norm_unit_dyad_hull}
+    \lean{Matrix.convex_rectangularTraceNorm_unitBall,
+        Matrix.convexHull_unit_dyads_eq_rectangularTraceNorm_unitBall}
+    \leanok
+    \uses{lem:trace_norm_singular_dyads}
+    For positive row and column dimensions, the real convex hull of the
+    dyads $uv^*$ with $\lVert u\rVert=\lVert v\rVert=1$ is exactly the
+    rectangular trace-norm unit ball.
+\end{theorem}
+\begin{proof}\leanok
+    The unit ball is convex by the triangle inequality and homogeneity.
+    In the other direction, the singular expansion has total weight at
+    most one. Assign unused weight to zero, which lies in the convex hull
+    as the midpoint of any unit dyad and its negative.
+\end{proof}
+
+\begin{theorem}[Unit-dyad tests attain the induced trace norm]
+    \label{thm:induced_trace_norm_unit_dyads}
+    \lean{Matrix.rectangularTraceNorm_map_le_mul_iff_unit_dyads,
+        Matrix.lipschitzWith_rectangularTraceNorm_frobenius,
+        Matrix.exists_unit_dyad_isMaxOn_rectangularTraceNorm,
+        Matrix.exists_unit_dyad_traceNorm_bound, Matrix.exists_unit_dyad_inducedTraceNorm_eq}
+    \leanok
+    \uses{lem:trace_norm_singular_dyads, lem:trace_memory_induced_norm_bound}
+    For any complex-linear map $T$ of rectangular matrix spaces,
+    $\lVert T(A)\rVert_1\le c\lVert A\rVert_1$ for every $A$ if and only if
+    $\lVert T(uv^*)\rVert_1\le c$ for all pairs of unit vectors $u,v$.
+    When both input dimensions are positive, one such dyad attains the largest
+    value of $\lVert T(A)\rVert_1$ on the trace-norm unit ball. On full square
+    matrix algebras this attains $\lVert T\rVert_{1\to1}$ of
+    Definition~\ref{def:trace_memory_induced_norm}, as in
+    \cite[Proposition~3.38]{Watrous2018TheoryQuantumInformation}.
+\end{theorem}
+\begin{proof}\leanok
+    Apply $T$ to the weighted dyadic expansion and use the triangle inequality.
+    The sum of the weights gives the homogeneous bound. The reverse implication
+    uses the unit trace norm of each dyad. The nuclear norm is Lipschitz for
+    the Frobenius metric: apply the rectangular product bound to $A\Id$ and
+    use the reverse triangle inequality. The payoff is therefore continuous
+    on the compact product of unit spheres, so a maximizing pair exists.
+    No positivity or adjoint-preservation assumption on $T$ is needed.
+\end{proof}
+
 \begin{theorem}[Reference independence and vanishing memory]
     \label{thm:trace_memory_reference_independence}
     \lean{Matrix.inducedTraceNorm_sub_tracePrepare_eq,
