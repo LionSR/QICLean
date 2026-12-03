@@ -26,6 +26,7 @@ import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
+import QICLean.Spectral.Eigenvalue.NumericalRange
 import QICLean.Spectral.Eigenvalue.PositiveRayleighEigenvalue
 import QICLean.Spectral.Eigenvalue.RitzCompression
 import QICLean.Spectral.Eigenvalue.RitzSubspace
