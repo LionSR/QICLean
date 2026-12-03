@@ -10,6 +10,7 @@ Authors: QICLean contributors
 
 import QICLean.Analysis.TraceNorm.ColumnSelection
 import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+import QICLean.Analysis.TraceNorm.OffDiagonalHermitianDouble
 import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
 import QICLean.Analysis.TraceNorm.PowerBound
 import QICLean.Analysis.TraceNorm.ProjectiveTraceBound
