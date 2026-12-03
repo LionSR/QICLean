@@ -6332,6 +6332,69 @@ Theorem~\ref{thm:trace_norm_abs}.
     for the measurement and preparation conventions.
 \end{definition}
 
+\begin{lemma}[Centering a family in trace norm]
+    \label{lem:pointwise_trace_norm_mean_centering}
+    \lean{Matrix.sum_rectangularTraceNorm_sub_mean_le}
+    \leanok
+    For $n\ge1$ rectangular matrices $H_i$ of a common size, let
+    $\bar H=n^{-1}\sum_j H_j$. Then
+    \[
+      \sum_i\|H_i-\bar H\|_{\tr}
+        \le 2(1-1/n)\sum_i\|H_i\|_{\tr}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Write $H_i-\bar H=n^{-1}\sum_{j\ne i}(H_i-H_j)$ and apply the triangle
+    inequality. Each $\|H_j\|_{\tr}$ appears $n-1$ times from each of the
+    two terms in the pairwise differences.
+\end{proof}
+
+\begin{lemma}[Clipping a signed trace-one center]
+    \label{lem:pointwise_trace_one_center_clip}
+    \lean{Matrix.clipNormalize,Matrix.clipNormalize_is_probability,
+        Matrix.sum_rectangularTraceNorm_sub_clipNormalize_le}
+    \leanok
+    Let $p_i$ be real with $\sum_i p_i=1$ and let $q_i$ be its positive part
+    divided by the sum of its positive parts. For positive matrices $A_i$
+    and $R$ of a common size,
+    \[
+        \sum_i \|A_i-q_iR\|_{\tr}\le\sum_i\|A_i-p_iR\|_{\tr}.
+    \]
+    The matrices $A_i$ need not sum to $R$ for this inequality.
+\end{lemma}
+\begin{proof}\leanok
+    If $p_i<0$, setting $q_i=0$ changes the error by
+    $p_i\tr R$, since $A_i-p_iR$ is positive. If $p_i\ge0$, then
+    $0\le q_i\le p_i$ and the triangle inequality gives an increase of
+    at most $(p_i-q_i)\tr R$. The signed changes sum to zero.
+\end{proof}
+
+\begin{theorem}[Sharp probability repair for positive blocks]
+    \label{thm:pointwise_positive_block_trace_repair}
+    \lean{Matrix.uniformMassCorrection,Matrix.sum_uniformMassCorrection,
+        Matrix.simplexTraceRepair,Matrix.simplexTraceRepair_is_probability,
+        Matrix.sum_rectangularTraceNorm_sub_simplexTraceRepair_le,
+        Matrix.exists_pure_slot_trace_repair_lower_bound}
+    \leanok
+    For any real center $p$ on $n\ge1$ outcomes, first shift each coordinate
+    by $(1-\sum_j p_j)/n$, then clip and normalize to get a probability vector
+    $q$. For every family of positive blocks with $\sum_i A_i=R$,
+    \[
+        \sum_i\|A_i-q_i R\|_{\tr}
+        \le 2(1-1/n)\sum_i\|A_i-p_iR\|_{\tr}.
+    \]
+    The choice of $q$ is independent of the block dimensions. For a nonzero
+    positive $R$, no smaller factor works uniformly over these block families.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pointwise_trace_norm_mean_centering,lem:pointwise_trace_one_center_clip}
+    Uniformly correcting the mass subtracts the mean of the error blocks
+    $H_i=A_i-p_iR$. Clipping the resulting trace-one center cannot increase
+    the error. For sharpness, start with the zero center and put all of $R$
+    in a slot $i$ where $q_i\le1/n$. The zero center has error
+    $\|R\|_{\tr}$, while $q$ has error $2(1-q_i)\|R\|_{\tr}$.
+\end{proof}
+
 \begin{lemma}[Basis measurement on a joint input]
     \label{lem:basis_measure_prepare_reference_blocks}
     \lean{Matrix.basisReferenceBlock_posSemidef,Matrix.sum_trace_basisReferenceBlock,
