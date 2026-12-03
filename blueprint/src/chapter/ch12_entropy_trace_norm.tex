@@ -4063,13 +4063,16 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[Trace norm of a conditional slice]
     \label{lem:conditional_slice_order_trace_norm}
-    \lean{Matrix.rectangularTraceNorm_conditionalSlice_le_of_order}
+    \lean{Matrix.conditionalSlice_eq_trace_mul_bipartiteSlice,
+        Matrix.rectangularTraceNorm_conditionalSlice_le_of_order}
     \leanok
     \uses{def:hjpw_finite_separating_effects}
     Let $\rho$ be a positive operator on an input and a finite reference.
     If $-sI\le F\le sI$, then the conditional slice
     $Y=\operatorname{tr}_{\mathrm{in}}[\rho(F\otimes I)]$ satisfies
-    $\lVert Y\rVert_{\tr}\le s\tr[\rho]$. Neither $\rho$ nor its
+    $\lVert Y\rVert_{\tr}\le s\tr[\rho]$. Its $(a,b)$ entry is
+    $\tr[F\rho_{ab}]$, where $\rho_{ab}$ is the input matrix obtained
+    by holding the reference indices fixed. Neither $\rho$ nor its
     reference marginal need be invertible or normalized.
 \end{lemma}
 \begin{proof}\leanok
@@ -4079,6 +4082,66 @@ Theorem~\ref{thm:trace_norm_abs}.
     around the partial trace on the input factor. Linearity gives
     $P-N=Y$ and $P+N=s\operatorname{tr}_{\mathrm{in}}\rho$. The norm of
     $P-N$ is bounded above by the sum of their traces.
+\end{proof}
+
+\begin{definition}[Fair Pauli X or Z readout]
+    \label{def:fair_pauli_xz_readout}
+    \lean{POVM.randomXZ,POVM.randomXZCenter,POVM.randomXZCenter_mem_density}
+    \leanok
+    A fair coin selects the Pauli $X$ or $Z$ basis of a qubit. Both the
+    chosen basis and its measured sign are recorded. The four effects
+    are $(I+X)/4$, $(I-X)/4$, $(I+Z)/4$, and $(I-Z)/4$; each is half of
+    a projection. The uniform replacement state is $I_4/4$.
+    The channel uses the standard measurement convention of
+    \cite[Section~2.3]{Watrous2018TheoryQuantumInformation}.
+\end{definition}
+
+\begin{theorem}[Ordinary replacement radius of the fair Pauli readout]
+    \label{thm:fair_pauli_xz_ordinary_radius}
+    \lean{POVM.randomXZ_replacement_le,POVM.randomXZ_replacement_lower,
+        POVM.randomXZ_isLeast_replacementBound}
+    \leanok
+    \uses{def:fair_pauli_xz_readout,def:trace_norm}
+    For ordinary qubit density inputs the optimal worst-case trace-norm
+    error is $1/\sqrt{2}$, even when the replacement may be an arbitrary
+    complex matrix. The uniform density center attains this bound.
+\end{theorem}
+\begin{proof}\leanok
+    Writing $x=\tr(X\rho)$ and $z=\tr(Z\rho)$, the four diagonal
+    differences from the uniform center are $x/4,-x/4,z/4,-z/4$.
+    Their absolute sum is $(|x|+|z|)/2$. For any signs $a,b$,
+    $(aX+bZ)/\sqrt{2}$ is a Hermitian involution, so its expectation is
+    at most one. Choose the signs of $x,z$ to get the upper bound.
+    The two opposite eigendirections of $(X+Z)/\sqrt{2}$ give readouts
+    separated by $\sqrt{2}$. The triangle inequality gives the lower
+    bound for every proposed center.
+\end{proof}
+
+\begin{theorem}[Finite references strictly increase the replacement radius]
+    \label{thm:fair_pauli_xz_reference_radius}
+    \lean{POVM.randomXZ_bell_replacement_lower,POVM.randomXZ_reference_uniform_le,
+        POVM.randomXZ_bell_uniform_error,POVM.randomXZ_isLeast_referenceReplacementBound,
+        POVM.randomXZ_reference_strict_gap}
+    \leanok
+    \uses{thm:fair_pauli_xz_ordinary_radius,lem:conditional_slice_order_trace_norm}
+    For the same Pauli readout and arbitrary finite reference systems,
+    the optimal worst-case trace-norm error is $1$. The uniform
+    replacement achieves this for all references, and a Bell state
+    incurs at least $1$ for every complex replacement matrix. In
+    particular one reference qubit suffices for the strict gap.
+\end{theorem}
+\begin{proof}\leanok
+    Subtract the uniform replacement. The four diagonal outcome
+    blocks are conditional slices of the input against
+    $X,-X,Z,-Z$, each scaled by $1/4$. Each unscaled slice has
+    trace norm at most one, since its tested operator lies between
+    $-I$ and $I$. Adding the four bounds gives the upper estimate.
+    On a Bell input, pair the joint difference with the block-diagonal
+    unitary whose blocks are $X,-X,Z,-Z$. The reference marginal is
+    maximally mixed and each unitary block is traceless, so the
+    replacement contributes zero even for an arbitrary complex center.
+    Each readout block contributes $1/4$; trace-norm duality yields the
+    matching lower bound.
 \end{proof}
 
 \begin{lemma}[Binary replacement at a fixed mixture]
