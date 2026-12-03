@@ -19,6 +19,7 @@ import QICLean.Channel.Schmidt.ProductOverlapPurity
 import QICLean.Channel.Schmidt.PureApproximationSpectralTail
 import QICLean.Channel.Schmidt.PureMarginalApproximation
 import QICLean.Channel.Schmidt.Rank
+import QICLean.Channel.Schmidt.ReferenceTraceNorm
 import QICLean.Channel.Schmidt.SchmidtTilt
 import QICLean.Channel.Schmidt.SurprisalMoment
 import QICLean.Channel.Schmidt.Threshold
