@@ -333,6 +333,76 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\tr\sqrt{A^\dagger A}=\tr(U^\dagger A)\leq\epsilon$.
 \end{proof}
 
+\begin{definition}[Amplified scalar trace functional]
+    \label{def:scalar_trace_functional_amplified}
+    \lean{Matrix.scalarTraceFunctional,Matrix.scalarTraceFunctional_apply,
+        Matrix.reindex_tensorMapId_scalarTraceFunctional,
+        Matrix.trace_mul_partialTraceLeft_weighted,
+        Matrix.trace_kronecker_diagonal_mul_eq_sum_slices}
+    \leanok
+    For an arbitrary complex matrix $A$, let $T_A(X)=\tr(AX)$, viewed as
+    a one-dimensional matrix. On a joint input $P$, its amplification,
+    with the one-dimensional factor suppressed, is
+    $B=\tr_{\mathrm{sys}}[(A\otimes I)P]$. For every reference matrix $V$,
+    \[
+        \tr(VB)=\tr[(A\otimes V)P].
+    \]
+    If $V$ is diagonal, this is $\sum_i V_{ii}\tr(A P_{ii})$, where
+    $P_{ii}$ is the principal block at reference coordinate $i$.
+\end{definition}
+
+\begin{lemma}[Unitary tests for a scalar functional]
+    \label{lem:scalar_trace_functional_unitary_test}
+    \lean{Matrix.exists_unitary_norm_trace_mul_eq_rectangularTraceNorm,
+        Matrix.exists_unitary_diagonal_phases,
+        Matrix.posSemidef_bipartiteSlice_diagonal_and_sum_trace,
+        Matrix.norm_trace_mul_le_mul_trace_of_density_bound}
+    \leanok
+    For any square $B$, a unitary $V$ attains $|\tr(VB)|=\|B\|_{\tr}$.
+    Such a $V$ is unitarily diagonalizable with diagonal entries of
+    modulus one. For a joint positive matrix the principal reference blocks
+    are positive and their traces sum to its trace. If a scalar trace
+    functional is bounded in modulus by $c$ on density matrices, then it is
+    bounded by $c\tr Q$ on every positive $Q$ of the same size.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:trace_norm_duality_any_index}
+    Take the adjoint of the unitary in the trace-norm dual formula.
+    The Hermitian real and imaginary parts of $V$ commute, so they have
+    a common unitary diagonalization. Unitarity gives modulus one on the
+    diagonal. Coordinate restriction preserves positivity and partitions
+    the diagonal trace sum. Finally, normalize a nonzero positive matrix
+    by its trace; a positive matrix of trace zero vanishes.
+\end{proof}
+
+\begin{theorem}[No reference advantage for scalar density tests]
+    \label{thm:scalar_trace_functional_density_no_reference_gain}
+    \lean{Matrix.rectangularTraceNorm_tensorMapId_scalarTraceFunctional_le_of_density_bound,
+        Matrix.exists_scalarTraceFunctional_product_witness,
+        Matrix.tensorMapId_scalarTraceFunctional_density_bound_iff,
+        Matrix.trace_mul_pureStateProj_eq_dotProduct,Matrix.exists_pure_max_norm_trace_mul,
+        Matrix.exists_pure_isGreatest_tensorMapId_scalarTraceFunctional}
+    \leanok
+    For a nonempty finite system and any nonempty finite reference, the
+    maximum of $\|(T_A\otimes\operatorname{id})(P)\|_{\tr}$ over joint
+    density inputs equals the numerical radius
+    $\max_{\lVert\psi\rVert=1}|\langle\psi,A\psi\rangle|$.
+    The same pure system state tensored with a reference basis state
+    attains it at every reference size. No Hermiticity of $A$ is required.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:scalar_trace_functional_amplified,lem:scalar_trace_functional_unitary_test}
+    Take an attaining reference unitary and diagonalize it. Conjugate only
+    the reference of $P$ by the same basis change, preserving its trace
+    and positivity. The trace pairing becomes a sum of phase-weighted
+    pairings on positive principal blocks. If ordinary density inputs
+    give at most $c$, the modulus of that sum is at most $c$ times the sum
+    of the block traces. A product with a reference basis state gives
+    the reverse bound. The ordinary density maximum exists by compactness;
+    its spectral decomposition and the triangle inequality show that a
+    pure component attains at least that value.
+\end{proof}
+
 \begin{theorem}[Trace-norm triangle inequality]
     \label{thm:trace_norm_triangle}
     \lean{Matrix.traceNorm_add_le}
