@@ -189,6 +189,78 @@ Theorem~\ref{thm:trace_norm_abs}.
     by applying the right and left cases in turn.
 \end{proof}
 
+\begin{lemma}[Hermitian unitary sign]
+    \label{lem:hermitian_unitary_sign}
+    \lean{Matrix.IsHermitian.exists_unitary_mul_eq_abs}
+    \leanok
+    For every Hermitian $A$ there is a Hermitian unitary $U$ with
+    $AU=UA=|A|$. The construction also works for singular $A$.
+\end{lemma}
+
+\begin{proof}\leanok
+    If $P$ projects onto the strictly positive spectral subspace, then
+    $U=2P-I$ is a Hermitian involution. Since $PA=A^+$ and $A=A^+-A^-$,
+    $UA=2A^+-A=A^++A^-=|A|$. Taking adjoints gives $AU=|A|$.
+\end{proof}
+
+\begin{lemma}[Trace norm of a rectangular sandwich]
+    \label{lem:hermitian_sandwich_absolute_bound}
+    \lean{Matrix.rectangularTraceNorm_sandwich_le_trace_abs,
+        Matrix.sum_rectangularTraceNorm_sandwich_le_of_sum_abs_scalar}
+    \leanok
+    If $A$ is Hermitian and $B$ has compatible rectangular shape, then
+    $\|BAB^\dagger\|_{\tr}\leq\tr(B|A|B^\dagger)$.
+    Consequently, if a finite Hermitian family $(A_i)_i$ satisfies
+    $\sum_i|A_i|=cI$, then
+    $\sum_i\|BA_iB^\dagger\|_{\tr}\leq c\tr(BB^\dagger)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Sandwiching the positive and negative spectral parts of $A$ preserves
+    their positivity. Their difference is $BAB^\dagger$ and their sum is
+    $B|A|B^\dagger$, so the trace-norm triangle inequality gives the bound.
+    Sum this inequality and use linearity.
+\end{proof}
+
+\begin{theorem}[When the normalized identity is an optimal sandwich]
+    \label{thm:normalized_identity_hermitian_sandwich_optimal}
+    \lean{Matrix.normalized_identity_sandwich_optimal_iff,
+        Matrix.exists_hermitian_sandwich_strictly_above_identity,
+        Matrix.exists_normalized_hermitian_sandwich_strictly_above_identity,
+        Matrix.sum_rectangularTraceNorm_normalized_identity}
+    \leanok
+    Let $(A_i)_i$ be a finite Hermitian family in dimension $d>0$, and put
+    $S=\sum_i|A_i|$. The bound
+    $\sum_i\|BA_iB\|_{\tr}\leq\tr(S)/d$ holds for every Hermitian $B$
+    with $\tr(B^2)=1$ if and only if $S$ is scalar.
+    The value at $B=I/\sqrt d$ is exactly $\tr(S)/d$.
+    For nonscalar $S$, the strict witness is a rescaled perturbation of $I$.
+
+    This is the finite Hermitian-block variation for the normalized Choi
+    sandwich used in \href{https://arxiv.org/abs/1804.05856}{Pucha{\l}a et al.},
+    Eq.~(11), and a Hermitian block-diagonal specialization of the
+    lower-bound saturation criterion in
+    \href{https://arxiv.org/abs/1612.07931}{Michel et al.}, Theorem~1.
+    The statement here does not assume a channel or positivity of the $A_i$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:hermitian_unitary_sign,lem:hermitian_sandwich_absolute_bound}
+    The scalar case follows from the sandwich bound. Otherwise put
+    $c=\tr(S)/d$, $H=S-cI$, and $q=\tr(H^2)>0$.
+    Choose a Hermitian unitary sign $U_i$ for each $A_i$ and put
+    $B_t=I+tH$. Testing each sandwich against $U_i$ gives the lower bound
+    \[
+        \sum_i\operatorname{Re}\tr(B_t A_i B_t U_i)
+        = \tr(S)+2tq+t^2 R,\qquad
+        R=\sum_i\operatorname{Re}\tr(H A_i H U_i).
+    \]
+    Both linear terms give $\tr(HS)=q$ by the sign identities, cyclicity,
+    and $\tr(H)=0$. Since $\tr(B_t^2)=d+t^2q$, the excess over
+    $c\tr(B_t^2)$ is $2tq+t^2(R-cq)>0$ at
+    $t=q/(1+|R-cq|)$. Divide $B_t$ by $\sqrt{\tr(B_t^2)}$ to get the witness.
+\end{proof}
+
 \begin{lemma}[Trace norm from the spectrum of $A^\dagger A$]
     \label{lem:trace_norm_sqrt_eigenvalues}
     \lean{Matrix.traceNorm_eq_sum_sqrt_eigenvalues_adjoint_comp_self}
