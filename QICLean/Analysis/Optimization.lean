@@ -18,3 +18,4 @@ import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
 import QICLean.Analysis.Optimization.QuantumNeymanPearson
 import QICLean.Analysis.Optimization.SemidefiniteDuality
 import QICLean.Analysis.Optimization.SemidefiniteProgram
+import QICLean.Analysis.Optimization.TraceEffectTesting

@@ -3,8 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Optimization.SemidefiniteProgram
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Analysis.Optimization.TraceEffectTesting
 
 /-!
 # Quantum Neyman–Pearson: optimal discrimination of two states
@@ -132,21 +131,9 @@ theorem hypothesisTestError_ge {ρ σ P : Matrix n n ℂ} (hρ : ρ.IsHermitian)
     (1 - (CFC.abs (p • ρ - (1 - p) • σ)).trace.re) / 2 ≤
       hypothesisTestError p ρ σ P := by
   have h := hypothesisTestError_sub_eq hρ hσ hρ1 hσ1 p P
-  have h₁ := (Matrix.le_iff.mp hP1).re_trace_mul_nonneg
-    (nonneg_iff_posSemidef.mp (CFC.posPart_nonneg (p • ρ - (1 - p) • σ)))
-  have h₂ := (nonneg_iff_posSemidef.mp hP0).re_trace_mul_nonneg
-    (nonneg_iff_posSemidef.mp (CFC.negPart_nonneg (p • ρ - (1 - p) • σ)))
-  linarith
-
-omit [DecidableEq n] in
-/-- Two positive-semidefinite matrices whose trace pairing has zero real part
-have zero product. -/
-private lemma PosSemidef.mul_eq_zero_of_re_trace_mul_eq_zero {X Y : Matrix n n ℂ}
-    (hX : X.PosSemidef) (hY : Y.PosSemidef) (h : (X * Y).trace.re = 0) :
-    X * Y = 0 := by
-  apply hX.mul_eq_zero_of_trace_mul_eq_zero hY
-  have him := (Complex.nonneg_iff.mp (hX.trace_mul_nonneg hY)).2
-  exact Complex.ext h him.symm
+  have hA := (hρ.smul (IsSelfAdjoint.all p)).sub (hσ.smul (IsSelfAdjoint.all (1 - p)))
+  rw [← hA.re_trace_posPart_sub_effect_eq] at h
+  linarith [hA.re_trace_effect_le_posPart hP0 hP1]
 
 /-- **Corrected equality clause of quantum Neyman–Pearson.** An effect
 `0 ≤ P ≤ 1` attains the bound of Equation (8.41) iff `P A₊ = A₊` and
@@ -165,27 +152,11 @@ theorem hypothesisTestError_eq_iff {ρ σ P : Matrix n n ℂ} (hρ : ρ.IsHermit
         (1 - (CFC.abs (p • ρ - (1 - p) • σ)).trace.re) / 2 ↔
       P * (p • ρ - (1 - p) • σ)⁺ = (p • ρ - (1 - p) • σ)⁺ ∧
         P * (p • ρ - (1 - p) • σ)⁻ = 0 := by
-  set A := p • ρ - (1 - p) • σ with hAdef
   have h := hypothesisTestError_sub_eq hρ hσ hρ1 hσ1 p P
-  rw [← hAdef] at h
-  have hQ : (1 - P).PosSemidef := Matrix.le_iff.mp hP1
-  have hPpsd : P.PosSemidef := nonneg_iff_posSemidef.mp hP0
-  have hpos : (A⁺).PosSemidef := nonneg_iff_posSemidef.mp (CFC.posPart_nonneg A)
-  have hneg : (A⁻).PosSemidef := nonneg_iff_posSemidef.mp (CFC.negPart_nonneg A)
-  have h₁ := hQ.re_trace_mul_nonneg hpos
-  have h₂ := hPpsd.re_trace_mul_nonneg hneg
-  constructor
-  · intro heq
-    have h₁' : ((1 - P) * A⁺).trace.re = 0 := by linarith
-    have h₂' : (P * A⁻).trace.re = 0 := by linarith
-    refine ⟨?_, PosSemidef.mul_eq_zero_of_re_trace_mul_eq_zero hPpsd hneg h₂'⟩
-    have h0 := PosSemidef.mul_eq_zero_of_re_trace_mul_eq_zero hQ hpos h₁'
-    rw [Matrix.sub_mul, Matrix.one_mul, sub_eq_zero] at h0
-    exact h0.symm
-  · rintro ⟨hp, hn⟩
-    rw [Matrix.sub_mul, Matrix.one_mul, hp, sub_self, hn] at h
-    simp only [trace_zero, Complex.zero_re, add_zero] at h
-    linarith
+  have hA := (hρ.smul (IsSelfAdjoint.all p)).sub (hσ.smul (IsSelfAdjoint.all (1 - p)))
+  rw [← hA.re_trace_posPart_sub_effect_eq] at h
+  rw [← hA.re_trace_effect_eq_posPart_iff hP0 hP1]
+  constructor <;> intro heq <;> linarith
 
 /-- The support projection of the positive part of `pρ - (1 - p)σ` attains
 the bound of Equation (8.41).

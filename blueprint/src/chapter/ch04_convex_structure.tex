@@ -287,6 +287,7 @@ This chapter follows the convex-optimization framework of
 \begin{theorem}[Complementary slackness]
     \label{thm:semidefinite_complementary_slackness}
     \lean{Matrix.PosSemidef.mul_eq_zero_of_trace_mul_eq_zero,
+        Matrix.PosSemidef.mul_eq_zero_of_re_trace_mul_eq_zero,
         Matrix.PosSemidef.supportProj_mul_supportProj_eq_zero_of_mul_eq_zero,
         SemidefiniteProgram.re_trace_slack_mul_eq_objective_sub,
         SemidefiniteProgram.complementary_slackness,
@@ -315,7 +316,8 @@ This chapter follows the convex-optimization framework of
     \uses{thm:conic_zero_gap_optimizers}
     The equality constraints and equality of the objectives give
     $\tr((F_0-\sum_i y_i^0F_i)X^0)=0$.  If two positive semidefinite matrices
-    have zero trace pairing, the product of their positive square roots has
+    have zero real trace pairing, their trace pairing is zero because it is
+    real and nonnegative. The product of their positive square roots has
     zero Hilbert--Schmidt norm; hence their product and the product of their
     support projections vanish.  This proves
     (\ref{eq:semidefinite_complementary_slackness}) and the support statement.
