@@ -4061,6 +4061,84 @@ Theorem~\ref{thm:trace_norm_abs}.
     separation. These arguments also cover a singleton output set.
 \end{proof}
 
+\begin{theorem}[Finite matrix-game minimax certificates]
+    \label{thm:finite_game_minimax_certificate}
+    \lean{FiniteGame.exists_probability_saddle,FiniteGame.le_of_probability_certificates,
+        FiniteGame.exists_isLeast_isGreatest_mixed_bounds}
+    \leanok
+    For every real matrix $A$ on nonempty finite row and column sets there
+    exist probability vectors $p,q$ and a value $v$ such that
+    $\sum_i p_i A_{ij}\le v$ for every column $j$ and
+    $\sum_j q_j A_{ij}\ge v$ for every row $i$.
+    These are the minimizing row player's and maximizing column player's
+    certificates, respectively. More generally, any row upper bound is at
+    least any column lower bound, so $v$ is both the least achievable row
+    bound and the greatest achievable column bound. This is
+    \href{https://doi.org/10.1007/BF01448847}{von Neumann's finite minimax theorem}.
+\end{theorem}
+\begin{proof}\leanok
+    The vectors of expected column payoffs for row distributions form a
+    compact convex set. Minimize their largest coordinate, obtaining $v$.
+    The set is disjoint from the open box in which all coordinates are
+    strictly less than $v$. Separate the box from the payoff set, with the
+    functional bounded above on the box. By continuity the upper bound
+    extends to the closed box. Moving each coordinate toward minus infinity
+    forces the corresponding coefficient to be nonnegative. Strict
+    separation on the open box makes the functional nonzero. Divide its
+    coefficients by their positive sum, then compare its value on the
+    constant vector $v$ with its value on each pure row.
+    For weak duality, average the bounds with respect to the opposing
+    player's distribution and interchange the two finite sums.
+\end{proof}
+
+\begin{definition}[Event distributions and their readout certificates]
+    \label{def:povm_event_dual_value}
+    \lean{POVM.eventCoverage,POVM.weightedEventMax,POVM.eventDualValue}
+    \leanok
+    \uses{def:povm_event_effect}
+    For weights $w_S$ on events, set
+    $c_i(w)=\sum_{S\ni i}w_S$ and
+    $L(w)=\sum_S w_S\lambda_{\max}(H_S)$.
+    The dual value is $L(w)-\max_i c_i(w)$.
+    For a probability distribution $w$, $c_i(w)$ is the probability that
+    a drawn event contains outcome $i$.
+\end{definition}
+
+\begin{theorem}[Exact ordinary trace radius of a finite POVM]
+    \label{thm:povm_density_radius_event_duality}
+    \lean{POVM.eventDualValue_le_of_density_center,
+        POVM.exists_isLeast_densityTraceRadius_isGreatest_eventDualValue}
+    \leanok
+    \uses{def:povm_event_dual_value,def:trace_norm}
+    For nonempty input and outcome dimensions, the least worst-case
+    trace-norm error from readout to a fixed density matrix is
+    \[
+      2\max_{w\in\Delta(\{S:S\subseteq\{1,\ldots,n\}\})}
+        \left[L(w)-\max_i c_i(w)\right].
+    \]
+    Both optima are attained, and a minimizing density is diagonal.
+    Each event distribution certifies a lower bound (with the factor of
+    two) even against nondiagonal density centers. The inputs here are
+    ordinary density matrices, with no reference system.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:finite_game_minimax_certificate,
+        thm:povm_readout_fixed_diagonal_error,lem:hermitian_state_expectation_interval}
+    Use the matrix with outcomes as rows, events as columns, and payoff
+    $\lambda_{\max}(H_S)-\mathbf{1}_{i\in S}$. For a row distribution
+    the column payoffs are its event excesses, so the minimizing row
+    certificate gives a diagonal density with error at most $2v$.
+    For an arbitrary density center $C$, use its diagonal probabilities
+    as the row distribution. For each event, choose an input attaining
+    the largest eigenvalue of $H_S$. Testing the difference of the
+    readout and $C$ against the projection onto that event bounds the
+    event excess by half the trace-norm error. Average these inequalities
+    against $w$. The average subtraction is a weighted mean of the
+    coverage probabilities $c_i(w)$, hence at most their maximum.
+    Finally the maximizing column certificate gives $L(w)-c_i(w)\ge v$
+    for every outcome, and therefore a matching lower bound.
+\end{proof}
+
 \begin{lemma}[Trace norm of a conditional slice]
     \label{lem:conditional_slice_order_trace_norm}
     \lean{Matrix.rectangularTraceNorm_conditionalSlice_le_of_order}
