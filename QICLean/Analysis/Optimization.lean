@@ -16,5 +16,6 @@ import QICLean.Analysis.Optimization.MatrixProjectiveDistance
 import QICLean.Analysis.Optimization.ProbabilityTripleCenter
 import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
 import QICLean.Analysis.Optimization.QuantumNeymanPearson
+import QICLean.Analysis.Optimization.RadiusOfUnitPhaseHull
 import QICLean.Analysis.Optimization.SemidefiniteDuality
 import QICLean.Analysis.Optimization.SemidefiniteProgram
