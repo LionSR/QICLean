@@ -1,0 +1,108 @@
+\section{Density support coordinates and norming vectors}
+
+A positive density need not be invertible. Rather than cancel the
+density on its whole space, we compress it to its support, where it
+becomes positive definite. The same support frame transports trace
+expectations and lifts vector expectations. For a density supported in
+the top eigenspace of $A^*A$, this is the finite-dimensional support
+restriction behind the maximal numerical range discussed in
+\href{https://doi.org/10.2140/pjm.1970.33.737}{Stampfli's Lemma~2}.
+No assertion that a particular mixed expectation has a pure witness
+is needed for the support restriction.
+
+\begin{lemma}[Annihilation on the support]
+    \label{lem:matrix_density_support_annihilation}
+    \lean{Matrix.mul_posSemidef_eq_zero_iff_mul_supportProj_eq_zero,
+      Matrix.mul_posSemidef_eq_smul_iff_mul_supportProj_eq_smul,
+      Matrix.mul_posSemidef_eq_smul_iff_mul_support_frame}
+    \leanok
+    Let $\rho$ be positive semidefinite and $P$ its support projection.
+    For every compatible rectangular matrix $B$, $B\rho=0$ if and
+    only if $BP=0$. Consequently for a square matrix $H$, the equality
+    $H\rho=c\rho$ is equivalent to $HP=cP$. With an isometry $U$ onto
+    the support, these are also equivalent to $HU=cU$.
+\end{lemma}
+\begin{proof}\leanok
+    Write $P=\rho W$ using the spectral inverse on the nonzero
+    eigenspaces, and use $\rho=P\rho$ for the reverse implication.
+    Apply this to $H-cI$. The isometry satisfies $UU^*=P$ and
+    $U^*U=I$, so multiplying the projector identity by $U$ gives the
+    frame identity, and multiplying the frame identity by $U^*$
+    recovers the projector identity.
+\end{proof}
+
+\begin{lemma}[The compact spectral frame spans the support]
+    \label{lem:matrix_positive_diagonal_support_frame}
+    \lean{Matrix.isometry_mul_conjTranspose_eq_supportProj_of_positive_diagonal}
+    \leanok
+    Suppose $\rho=UDU^*$, where $U^*U=I$ and $D$ is a diagonal
+    matrix with strictly positive entries. Then $UU^*$ is the
+    support projection of $\rho$.
+\end{lemma}
+\begin{proof}\leanok
+    Since $\rho(UD^{-1})=U$, the support projection $P$ fixes $U$.
+    Taking adjoints shows $UU^*P=UU^*$. On the other hand
+    $UU^*\rho=\rho$, so $P=\rho W$ implies $UU^*P=P$.
+\end{proof}
+
+\begin{theorem}[One support frame for all trace tests]
+    \label{thm:matrix_density_support_compression}
+    \lean{Matrix.exists_density_support_compression, Matrix.density_support_rank_pos}
+    \leanok
+    Let $\rho$ be positive semidefinite with trace one and rank $r$.
+    Then $r>0$. There is an isometry $U$ from the $r$-dimensional
+    coordinate space onto the support of $\rho$, and a positive
+    definite trace-one matrix $D$ with $\rho=UDU^*$, such that for every
+    $B$ of the original size
+    \[
+      \operatorname{tr}(\rho B)=\operatorname{tr}(D(U^*BU)).
+    \]
+    In these same coordinates, $H\rho=c\rho$ holds if and only if
+    $HU=cU$, for every $H$ and $c$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:matrix_positive_diagonal_support_frame,lem:matrix_density_support_annihilation}
+    Take the positive eigenvalues, with multiplicity, for the
+    diagonal of $D$. Their eigenvectors are the columns of $U$.
+    Cyclically move $U$ across the trace to get the required identity,
+    and specialize to the identity matrix for trace one. Trace one
+    rules out an empty coordinate space. The left-action equivalence
+    follows because $U$ spans the support.
+\end{proof}
+
+\begin{lemma}[Lifting vector expectations]
+    \label{lem:matrix_density_support_vector_lift}
+    \lean{Matrix.star_dotProduct_compression_mulVec, Matrix.support_frame_lift_unit_vector}
+    \leanok
+    For every rectangular $U$, $v=Uw$ satisfies
+    $v^*Bv=w^*(U^*BU)w$. If $U$ is an isometry and $w$ has unit norm,
+    then $v$ also has unit norm. Any scalar frame relation $HU=cU$
+    gives $Hv=cv$.
+\end{lemma}
+\begin{proof}\leanok
+    Move the two occurrences of $U$ across the vector pairing.
+    The norm statement uses $U^*U=I$ and the eigenvalue statement
+    follows by evaluating the frame relation on $w$.
+\end{proof}
+
+\begin{theorem}[Lifting from the top Gram eigenspace]
+    \label{thm:matrix_density_support_lifts_norming_vectors}
+    \lean{Matrix.norm_mulVec_eq_l2_opNorm_of_top_gram_mulVec,
+      Matrix.exists_density_compression_lifting_norming_vectors}
+    \leanok
+    Let $A$ be a rectangular complex matrix with Euclidean operator
+    norm $s$. Any unit vector $v$ satisfying $A^*Av=s^2v$ has
+    $\|Av\|=s$. If a trace-one positive semidefinite $\rho$ satisfies
+    $(A^*A)\rho=s^2\rho$, it has support coordinates as in
+    Theorem~\ref{thm:matrix_density_support_compression} in which every
+    unit vector lifts to a norming unit vector for $A$, with its
+    expectations given by the compressed test matrices.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:matrix_density_support_compression,lem:matrix_density_support_vector_lift}
+    For a unit vector in the eigenspace,
+    $\|Av\|^2=v^*A^*Av=s^2$. Both norms are nonnegative.
+    The density equation transports to $(A^*A)U=s^2U$ on the support
+    frame; hence every lifted unit vector satisfies the eigenvalue
+    equation, and lifting preserves the stated expectations.
+\end{proof}
