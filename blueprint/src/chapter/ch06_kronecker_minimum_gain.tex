@@ -26,9 +26,14 @@
 \begin{proof}
     \leanok
     Continuity gives a minimizer on the nonempty compact unit sphere.
-    For nonzero $x$, apply the unit-input bound to $x/\lVert x\rVert$
-    and rescale; at zero the inequality is equality. Evaluate any
-    competing lower bound at a unit minimizer.
+    For nonzero $x$, normalize the input and rescale:
+    \begin{align}
+        \lVert Ax\rVert
+          &= \lVert x\rVert\,\left\lVert A\frac{x}{\lVert x\rVert}\right\rVert
+           \ge g(A)\lVert x\rVert.
+    \end{align}
+    At zero the inequality is equality. Evaluate any competing lower bound
+    at a unit minimizer.
 \end{proof}
 
 \begin{corollary}[Positive gain and injectivity]
@@ -42,7 +47,11 @@
 \begin{proof}
     \leanok
     \uses{thm:rectangular_l2_min_gain_attainment}
-    A positive gain excludes nonzero kernel vectors by the lower bound.
+    When $g(A)>0$ the lower bound gives
+    \begin{align}
+        x\in\ker A &\implies 0=\lVert Ax\rVert\ge g(A)\lVert x\rVert
+                     \implies x=0.
+    \end{align}
     If $A$ is injective, its unit minimizer cannot have zero output.
 \end{proof}
 
