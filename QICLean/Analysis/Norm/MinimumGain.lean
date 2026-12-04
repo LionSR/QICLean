@@ -29,12 +29,12 @@ variable {m n p q : Type*} [Fintype m] [Fintype n] [Fintype p] [Fintype q]
 
 /-- The infimum of the output norms over the unit input sphere. For an empty
 input index type, the infimum of the empty set is zero by convention. -/
-noncomputable def l2_minGain (A : Matrix m n ℂ) : ℝ :=
+noncomputable def l2MinGain (A : Matrix m n ℂ) : ℝ :=
   sInf ((fun x : EuclideanSpace ℂ n ↦ ‖toEuclideanLin A x‖) '' Metric.sphere 0 1)
 
 /-- In nonzero input dimension the minimum gain is attained. -/
 theorem exists_unit_toEuclideanLin_norm_eq_l2_minGain [Nonempty n] (A : Matrix m n ℂ) :
-    ∃ x : EuclideanSpace ℂ n, ‖x‖ = 1 ∧ ‖toEuclideanLin A x‖ = l2_minGain A := by
+    ∃ x : EuclideanSpace ℂ n, ‖x‖ = 1 ∧ ‖toEuclideanLin A x‖ = l2MinGain A := by
   let T := toEuclideanLin.trans LinearMap.toContinuousLinearMap A
   have hs : (Metric.sphere (0 : EuclideanSpace ℂ n) 1).Nonempty := by
     obtain ⟨i⟩ := ‹Nonempty n›
@@ -51,20 +51,20 @@ theorem exists_unit_toEuclideanLin_norm_eq_l2_minGain [Nonempty n] (A : Matrix m
 
 /-- On a unit vector, the output norm is at least the minimum gain. -/
 theorem l2_minGain_le_norm_toEuclideanLin_of_unit (A : Matrix m n ℂ)
-    {x : EuclideanSpace ℂ n} (hx : ‖x‖ = 1) : l2_minGain A ≤ ‖toEuclideanLin A x‖ := by
+    {x : EuclideanSpace ℂ n} (hx : ‖x‖ = 1) : l2MinGain A ≤ ‖toEuclideanLin A x‖ := by
   apply csInf_le
   · exact ⟨0, by rintro _ ⟨y, -, rfl⟩; exact norm_nonneg _⟩
   · exact ⟨x, by simpa only [Metric.mem_sphere, dist_zero_right] using hx, rfl⟩
 
 /-- The minimum gain is nonnegative, regardless of the output dimension. -/
-theorem l2_minGain_nonneg [Nonempty n] (A : Matrix m n ℂ) : 0 ≤ l2_minGain A := by
+theorem l2_minGain_nonneg [Nonempty n] (A : Matrix m n ℂ) : 0 ≤ l2MinGain A := by
   obtain ⟨x, -, hx⟩ := exists_unit_toEuclideanLin_norm_eq_l2_minGain A
   rw [← hx]
   exact norm_nonneg _
 
 /-- The minimum gain is a lower Lipschitz bound on the action on all vectors. -/
 theorem l2_minGain_mul_norm_le (A : Matrix m n ℂ) (x : EuclideanSpace ℂ n) :
-    l2_minGain A * ‖x‖ ≤ ‖toEuclideanLin A x‖ := by
+    l2MinGain A * ‖x‖ ≤ ‖toEuclideanLin A x‖ := by
   by_cases hx : x = 0
   · simp [hx]
   have h := l2_minGain_le_norm_toEuclideanLin_of_unit A (norm_smul_inv_norm (𝕜 := ℂ) hx)
@@ -73,24 +73,24 @@ theorem l2_minGain_mul_norm_le (A : Matrix m n ℂ) (x : EuclideanSpace ℂ n) :
 
 /-- By convention the minimum gain of a matrix with zero input dimension
 is zero: its unit sphere is empty. -/
-theorem l2_minGain_of_isEmpty [IsEmpty n] (A : Matrix m n ℂ) : l2_minGain A = 0 := by
+theorem l2_minGain_of_isEmpty [IsEmpty n] (A : Matrix m n ℂ) : l2MinGain A = 0 := by
   have he : Metric.sphere (0 : EuclideanSpace ℂ n) 1 = ∅ := by
     refine Set.eq_empty_iff_forall_notMem.mpr fun x hx ↦ ?_
     have hzero : x = 0 := Subsingleton.elim _ _
     simp [hzero] at hx
-  simp [l2_minGain, he]
+  simp [l2MinGain, he]
 
 /-- A lower bound on the action on all unit vectors bounds the minimum gain. -/
 theorem le_l2_minGain_of_unit [Nonempty n] (A : Matrix m n ℂ) {a : ℝ}
     (h : ∀ x : EuclideanSpace ℂ n, ‖x‖ = 1 → a ≤ ‖toEuclideanLin A x‖) :
-    a ≤ l2_minGain A := by
+    a ≤ l2MinGain A := by
   obtain ⟨x, hx, he⟩ := exists_unit_toEuclideanLin_norm_eq_l2_minGain A
   exact (h x hx).trans_eq he
 
 /-- Positive minimum gain is equivalent to injectivity of the matrix
 as a linear map, not to invertibility of a square matrix. -/
 theorem l2_minGain_pos_iff_injective [Nonempty n] (A : Matrix m n ℂ) :
-    0 < l2_minGain A ↔ Function.Injective (toEuclideanLin A) := by
+    0 < l2MinGain A ↔ Function.Injective (toEuclideanLin A) := by
   constructor
   · intro hg
     apply (injective_iff_map_eq_zero (toEuclideanLin A)).mpr
@@ -109,20 +109,20 @@ theorem l2_minGain_pos_iff_injective [Nonempty n] (A : Matrix m n ℂ) :
 /-- Perturbing a matrix changes its minimum gain by at most the operator
 norm of the perturbation, including near rank-deficient matrices. -/
 theorem abs_l2_minGain_sub_le (A B : Matrix m n ℂ) :
-    |l2_minGain A - l2_minGain B| ≤ ‖A - B‖ := by
+    |l2MinGain A - l2MinGain B| ≤ ‖A - B‖ := by
   rcases isEmpty_or_nonempty n with hn | hn
   · rw [l2_minGain_of_isEmpty A, l2_minGain_of_isEmpty B, sub_zero, abs_zero]
     exact norm_nonneg _
-  have bound (C D : Matrix m n ℂ) : l2_minGain C ≤ ‖C - D‖ + l2_minGain D := by
+  have bound (C D : Matrix m n ℂ) : l2MinGain C ≤ ‖C - D‖ + l2MinGain D := by
     obtain ⟨x, hx, hDx⟩ := exists_unit_toEuclideanLin_norm_eq_l2_minGain D
     have hsplit : toEuclideanLin C x = toEuclideanLin (C - D) x + toEuclideanLin D x := by
       rw [← LinearMap.add_apply, ← map_add, sub_add_cancel]
     calc
-      l2_minGain C ≤ ‖toEuclideanLin C x‖ := l2_minGain_le_norm_toEuclideanLin_of_unit C hx
+      l2MinGain C ≤ ‖toEuclideanLin C x‖ := l2_minGain_le_norm_toEuclideanLin_of_unit C hx
       _ ≤ ‖toEuclideanLin (C - D) x‖ + ‖toEuclideanLin D x‖ := by
         rw [hsplit]
         exact norm_add_le _ _
-      _ ≤ ‖C - D‖ + l2_minGain D := by
+      _ ≤ ‖C - D‖ + l2MinGain D := by
         rw [hDx]
         exact add_le_add
           (by simpa only [hx, mul_one] using norm_toEuclideanLin_apply_le (C - D) x) le_rfl
@@ -133,6 +133,7 @@ theorem abs_l2_minGain_sub_le (A B : Matrix m n ℂ) :
   exact ⟨by linarith, by linarith⟩
 
 omit [DecidableEq n] [DecidableEq q] in
+/-- Sum the squared norms of slices over the second index. -/
 private theorem norm_sq_eq_sum_snd_slices {i j : Type*} [Fintype i] [Fintype j]
     (x : EuclideanSpace ℂ (i × j)) :
     ‖x‖ ^ 2 = ∑ t : j, ‖(WithLp.toLp 2 (fun s : i ↦ x (s, t)) :
@@ -141,6 +142,7 @@ private theorem norm_sq_eq_sum_snd_slices {i j : Type*} [Fintype i] [Fintype j]
   exact Fintype.sum_prod_type_right _
 
 omit [DecidableEq n] [DecidableEq q] in
+/-- Sum the squared norms of slices over the first index. -/
 private theorem norm_sq_eq_sum_fst_slices {i j : Type*} [Fintype i] [Fintype j]
     (x : EuclideanSpace ℂ (i × j)) :
     ‖x‖ ^ 2 = ∑ s : i, ‖(WithLp.toLp 2 (fun t : j ↦ x (s, t)) :
@@ -205,7 +207,7 @@ theorem mul_norm_le_toEuclideanLin_kronecker (A : Matrix m n ℂ) (B : Matrix p 
 gains of its factors. This includes singular matrices and empty outputs. -/
 private theorem l2_minGain_kronecker_of_nonempty [Nonempty n] [Nonempty q]
     (A : Matrix m n ℂ) (B : Matrix p q ℂ) :
-    l2_minGain (A ⊗ₖ B) = l2_minGain A * l2_minGain B := by
+    l2MinGain (A ⊗ₖ B) = l2MinGain A * l2MinGain B := by
   apply le_antisymm
   · obtain ⟨x, hx, hAx⟩ := exists_unit_toEuclideanLin_norm_eq_l2_minGain A
     obtain ⟨y, hy, hBy⟩ := exists_unit_toEuclideanLin_norm_eq_l2_minGain B
@@ -222,7 +224,7 @@ private theorem l2_minGain_kronecker_of_nonempty [Nonempty n] [Nonempty q]
 /-- The minimum gain is multiplicative for rectangular Kronecker products,
 including empty input dimensions with the zero convention. -/
 theorem l2_minGain_kronecker (A : Matrix m n ℂ) (B : Matrix p q ℂ) :
-    l2_minGain (A ⊗ₖ B) = l2_minGain A * l2_minGain B := by
+    l2MinGain (A ⊗ₖ B) = l2MinGain A * l2MinGain B := by
   rcases isEmpty_or_nonempty n with hn | hn
   · rw [l2_minGain_of_isEmpty (A ⊗ₖ B), l2_minGain_of_isEmpty A, zero_mul]
   rcases isEmpty_or_nonempty q with hq | hq
@@ -230,20 +232,20 @@ theorem l2_minGain_kronecker (A : Matrix m n ℂ) (B : Matrix p q ℂ) :
   exact l2_minGain_kronecker_of_nonempty A B
 
 /-- The identity on a nonzero input space has minimum gain one. -/
-theorem l2_minGain_one [Nonempty n] : l2_minGain (1 : Matrix n n ℂ) = 1 := by
+theorem l2_minGain_one [Nonempty n] : l2MinGain (1 : Matrix n n ℂ) = 1 := by
   obtain ⟨x, hx, he⟩ := exists_unit_toEuclideanLin_norm_eq_l2_minGain (1 : Matrix n n ℂ)
   rwa [toEuclideanLin_one_apply, hx, eq_comm] at he
 
 /-- Adding a nonzero identity reference on the right leaves the minimum
 gain unchanged, even if the original matrix has a kernel. -/
 theorem l2_minGain_kronecker_one [Nonempty q] (A : Matrix m n ℂ) :
-    l2_minGain (A ⊗ₖ (1 : Matrix q q ℂ)) = l2_minGain A := by
+    l2MinGain (A ⊗ₖ (1 : Matrix q q ℂ)) = l2MinGain A := by
   rw [l2_minGain_kronecker, l2_minGain_one, mul_one]
 
 /-- Adding a nonzero identity reference on the left leaves the minimum
 gain unchanged. -/
 theorem l2_minGain_one_kronecker [Nonempty q] (A : Matrix m n ℂ) :
-    l2_minGain ((1 : Matrix q q ℂ) ⊗ₖ A) = l2_minGain A := by
+    l2MinGain ((1 : Matrix q q ℂ) ⊗ₖ A) = l2MinGain A := by
   rw [l2_minGain_kronecker, l2_minGain_one, one_mul]
 
 /-- Product unit vectors that attain both factor minima also attain the
@@ -251,8 +253,8 @@ minimum gain of the Kronecker product. -/
 theorem exists_product_unit_attains_l2_minGain_kronecker [Nonempty n] [Nonempty q]
     (A : Matrix m n ℂ) (B : Matrix p q ℂ) :
     ∃ (x : EuclideanSpace ℂ n) (y : EuclideanSpace ℂ q), ‖x‖ = 1 ∧ ‖y‖ = 1 ∧
-      ‖toEuclideanLin A x‖ = l2_minGain A ∧ ‖toEuclideanLin B y‖ = l2_minGain B ∧
-      ‖toEuclideanLin (A ⊗ₖ B) (EuclideanSpace.vecKron x y)‖ = l2_minGain (A ⊗ₖ B) := by
+      ‖toEuclideanLin A x‖ = l2MinGain A ∧ ‖toEuclideanLin B y‖ = l2MinGain B ∧
+      ‖toEuclideanLin (A ⊗ₖ B) (EuclideanSpace.vecKron x y)‖ = l2MinGain (A ⊗ₖ B) := by
   obtain ⟨x, hx, hAx⟩ := exists_unit_toEuclideanLin_norm_eq_l2_minGain A
   obtain ⟨y, hy, hBy⟩ := exists_unit_toEuclideanLin_norm_eq_l2_minGain B
   refine ⟨x, y, hx, hy, hAx, hBy, ?_⟩

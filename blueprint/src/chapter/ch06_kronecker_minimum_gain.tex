@@ -2,7 +2,7 @@
 
 \begin{definition}[Minimum gain of a rectangular matrix]
     \label{def:rectangular_l2_min_gain}
-    \lean{Matrix.l2_minGain, Matrix.l2_minGain_of_isEmpty}
+    \lean{Matrix.l2MinGain, Matrix.l2_minGain_of_isEmpty}
     \leanok
     For a rectangular complex matrix $A$, write
     \begin{align}
@@ -66,9 +66,14 @@
 \begin{proof}
     \leanok
     \uses{lem:kronecker_vectors}
-    The first bound is the defining bound for the operator norm. In the
-    second identity the sum over the input pair splits into the product
-    of the two coordinate sums.
+    The first bound is the defining bound for the operator norm. For the
+    second identity, evaluate the product at the output pair $(i,j)$:
+    \begin{align}
+        ((A\otimes B)(x\otimes y))_{i,j}
+          &= \sum_{a,b} A_{ia}B_{jb}x_a y_b \\
+          &= \left(\sum_a A_{ia}x_a\right)\left(\sum_b B_{jb}y_b\right)
+           = (Ax)_i(By)_j .
+    \end{align}
 \end{proof}
 
 \begin{lemma}[Stability of minimum gain]
