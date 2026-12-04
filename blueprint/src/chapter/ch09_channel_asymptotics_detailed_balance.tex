@@ -162,21 +162,31 @@
     \leanok
     For rectangular complex matrices $A,B$, including zero-dimensional ones,
     $\lVert A\otimes B\rVert_\infty=\lVert A\rVert_\infty\lVert B\rVert_\infty$.
-    For nonempty input spaces, the tensor of two maximizing unit vectors is
-    a maximizing unit vector, and such a choice exists. If both matrices
-    are nonzero, a product of two unit vectors is maximizing if and only
-    if each vector maximizes its own factor norm.
+    If $\lVert Ax\rVert=\lVert A\rVert_\infty$ and
+    $\lVert By\rVert=\lVert B\rVert_\infty$, their product vector has output
+    norm $\lVert A\rVert_\infty\lVert B\rVert_\infty$, without any
+    normalization hypothesis on $x,y$. For nonempty input spaces, one
+    can choose both $x,y$ to be unit vectors, so their product is a
+    maximizing unit vector. For nonzero matrices, a product of two unit
+    vectors is maximizing if and only if each vector maximizes its own
+    factor norm.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:rectangular_l2_norm_attainment, thm:detailed_balance_tensor_norm}
+    \uses{lem:rectangular_l2_norm_attainment, thm:detailed_balance_tensor_norm,
+      lem:kronecker_vectors}
     The known upper bound applies to all sizes. If an input space is zero,
-    the corresponding factor is zero. Otherwise choose maximizing unit
-    vectors in both factors and test their tensor: both the tensor input
-    and the image have norm equal to the respective product of norms.
-    For the converse, each output norm is at most its factor norm, and
-    both factor norms are positive. If either bound were strict, the product
-    of the two output norms would be strictly smaller.
+    the corresponding factor is zero. Otherwise the factorwise action
+    and the product-vector norm give
+    \[
+      \lVert x\otimes y\rVert=\lVert x\rVert\lVert y\rVert,\qquad
+      \lVert(A\otimes B)(x\otimes y)\rVert=\lVert Ax\rVert\lVert By\rVert.
+    \]
+    Apply these formulas to maximizing unit vectors to obtain the lower
+    bound. For the converse, each output norm is at most its factor norm.
+    If the factors are nonzero and either bound is strict, then
+    $\lVert Ax\rVert\lVert By\rVert<\lVert A\rVert_\infty\lVert B\rVert_\infty$,
+    contradicting attainment.
 \end{proof}
 
 \begin{corollary}[Rectangular identity amplification]
@@ -215,10 +225,17 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:rectangular_kronecker_norm_exact, lem:rectangular_l2_norm_reindex}
-    Split off one factor along the bijection that separates that coordinate
-    from the other coordinates. Apply the binary norm formula and induct
-    on the number of factors.
+    \uses{thm:rectangular_kronecker_norm_exact, lem:rectangular_l2_norm_reindex,
+      lem:party_pi_kronecker_split}
+    For a selected index $v$, split the row and column products at $v$.
+    Relabelling preserves the norm, and the binary formula gives
+    \[
+      \Bigl\lVert\bigotimes_k K_k\Bigr\rVert_\infty
+      =\lVert K_v\rVert_\infty\,
+        \Bigl\lVert\bigotimes_{k\ne v}K_k\Bigr\rVert_\infty.
+    \]
+    Induct on the number of factors, using the norm of the
+    one-dimensional identity for the empty family.
 \end{proof}
 
 \begin{lemma}[Perturbing Kronecker factors]

@@ -74,16 +74,27 @@ $e_*$ is the unit vector of a one-point set.
     \end{enumerate}
 \end{definition}
 
-\begin{theorem}[Operator norm of a finite tensor product]
-    \label{thm:party_pi_kronecker_norm}
-    \lean{Matrix.l2_opNorm_piKronecker_le, Matrix.l2_opNorm_piKronecker_le_one,
-        Matrix.piKronecker_eq_reindex_kronecker}
+\begin{lemma}[Splitting off a Kronecker factor]
+    \label{lem:party_pi_kronecker_split}
+    \lean{Matrix.piKronecker_eq_reindex_kronecker}
     \leanok
     \uses{def:elementary_finite_tensor_product}
     Let $\nu$ be a finite set and let $K_k\in\C^{I_k\times J_k}$ for
-    $k\in\nu$. For every $v\in\nu$, the tensor product $\bigotimes_kK_k$ is
-    $K_v\otimes\bigotimes_{j\neq v}K_j$, the index products split at $v$.
-    Moreover
+    $k\in\nu$. For every $v\in\nu$, the tensor product $\bigotimes_kK_k$
+    is $K_v\otimes\bigotimes_{j\ne v}K_j$, with the row and column
+    index products split at $v$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Both sides have entry $\prod_k(K_k)_{x_k,y_k}$: the right side
+    writes the factor at $v$ separately.
+\end{proof}
+
+\begin{theorem}[Operator norm bound for a finite tensor product]
+    \label{thm:party_pi_kronecker_norm}
+    \lean{Matrix.l2_opNorm_piKronecker_le, Matrix.l2_opNorm_piKronecker_le_one}
+    \leanok
+    For the same finite family,
     \begin{align}
         \Bigl\lVert\bigotimes_{k\in\nu}K_k\Bigr\rVert
         \le\prod_{k\in\nu}\lVert K_k\rVert,
@@ -93,15 +104,9 @@ $e_*$ is the unit vector of a one-point set.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:detailed_balance_tensor_norm}
-    The splitting compares entries: both sides have entry
-    $\prod_k(K_k)_{x_k,y_k}$. The bound follows by induction on the
-    number of elements of $\nu$. For $\nu$ empty the tensor product is the
-    $1\times1$ identity, read along a bijection, and has norm at most $1$.
-    Otherwise split off one $v\in\nu$; relabelling rows and columns does not
-    increase the operator norm, and
-    $\lVert A\otimes B\rVert\le\lVert A\rVert\,\lVert B\rVert$ with the
-    induction hypothesis for $\nu\setminus\{v\}$ gives the bound.
+    \uses{thm:finite_rectangular_kronecker_norm}
+    The exact norm formula gives the stated upper bound. For contractions,
+    each factor norm lies in $[0,1]$, so their product is at most one.
 \end{proof}
 
 \begin{definition}[Insertion matrices]
