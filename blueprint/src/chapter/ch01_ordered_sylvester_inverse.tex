@@ -1,0 +1,110 @@
+\section{The inverse for strictly ordered quadratic forms}
+
+\begin{definition}[Rectangular Sylvester operator]
+    \label{def:rectangular_sylvester_operator}
+    \lean{ContinuousLinearMap.sylvesterOperator, ContinuousLinearMap.sylvesterOperator_apply}
+    \leanok
+    For operators $A:F\to F$ and $B:E\to E$ on complex inner-product spaces,
+    write $S_{A,B}(X)=AX-XB$ for the Sylvester operator on the space of
+    rectangular operators $X:E\to F$. Equip that space with its operator norm.
+\end{definition}
+
+\begin{theorem}[Inverse under a positive quadratic-form gap]
+    \label{thm:sylvester_positive_quadratic_gap_inverse}
+    \lean{ContinuousLinearMap.sylvesterOperator_bijective_of_quadratic_gap,
+      ContinuousLinearMap.sylvesterEquivOfQuadraticGap,
+      ContinuousLinearMap.sylvesterEquivOfQuadraticGap_apply,
+      ContinuousLinearMap.existsUnique_sylvester_solution_of_quadratic_gap,
+      ContinuousLinearMap.norm_symm_sylvesterEquivOfQuadraticGap_apply_le,
+      ContinuousLinearMap.norm_symm_sylvesterEquivOfQuadraticGap_le}
+    \leanok
+    \uses{def:rectangular_sylvester_operator}
+    Let $E,F$ be finite-dimensional. Suppose $e<u$ and for all $x\in E$
+    and $y\in F$,
+    \begin{align}
+      \operatorname{Re}\langle x,Bx\rangle &\le e\lVert x\rVert^2, \notag\\
+      u\lVert y\rVert^2 &\le\operatorname{Re}\langle y,Ay\rangle. \notag
+    \end{align}
+    For every $Y:E\to F$ there is exactly one $X$ with $AX-XB=Y$, and
+    $\lVert X\rVert\le \lVert Y\rVert/(u-e)$. In particular the solution
+    map has norm at most $1/(u-e)$. Self-adjointness is not required.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:separated_quadratic_sylvester}
+    The separated quadratic-form estimate gives
+    $(u-e)\lVert X\rVert\le\lVert S_{A,B}(X)\rVert$. Positivity of $u-e$
+    makes the kernel zero. The map is a linear endomorphism in finite
+    dimension, so injectivity implies surjectivity. Apply the same
+    estimate to the inverse image of $Y$.
+\end{proof}
+
+\begin{lemma}[Rank-one endpoint data]
+    \label{lem:sylvester_rank_one_endpoint}
+    \lean{ContinuousLinearMap.sylvesterOperator_rankOne_of_eigenvectors,
+      ContinuousLinearMap.norm_sylvesterOperator_rankOne_of_unit_endpoints,
+      ContinuousLinearMap.symm_sylvesterEquivOfQuadraticGap_rankOne}
+    \leanok
+    \uses{def:rectangular_sylvester_operator}
+    If $Ay=uy$ and $B^\dagger x=ex$ for real $u,e$, let
+    $Tz=\langle x,z\rangle y$. Then $S_{A,B}(T)=(u-e)T$. If $x,y$ are
+    unit and $e\le u$, then $\lVert T\rVert=1$ and
+    $\lVert S_{A,B}(T)\rVert=u-e$. Under the strict-gap hypotheses, the
+    inverse maps $T$ to $(u-e)^{-1}T$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:sylvester_positive_quadratic_gap_inverse}
+    The actions of $A$ on $y$ and $B^\dagger$ on $x$ give
+    \begin{align}
+      (AT-TB)z &=u\langle x,z\rangle y-\langle B^\dagger x,z\rangle y
+      =(u-e)\langle x,z\rangle y. \notag
+    \end{align}
+    The rank-one norm is $\lVert x\rVert\lVert y\rVert$. In the invertible
+    case, solve for the inverse image on this line.
+\end{proof}
+
+\begin{theorem}[The minimum Sylvester gain at the ordered endpoints]
+    \label{thm:sylvester_ordered_minimum_gain}
+    \lean{ContinuousLinearMap.isLeast_norm_sylvesterOperator_of_unit_endpoints,
+      ContinuousLinearMap.not_injective_sylvesterOperator_of_common_endpoint}
+    \leanok
+    \uses{def:rectangular_sylvester_operator, lem:sylvester_rank_one_endpoint}
+    Suppose the quadratic-form inequalities hold with $e\le u$, and
+    $Ay=uy$, $B^\dagger x=ex$ for unit $x,y$. The minimum of
+    $\lVert S_{A,B}(X)\rVert$ on $\lVert X\rVert=1$ is $u-e$. If $A$ and
+    $B^\dagger$ share a real eigenvalue with unit eigenvectors, the
+    Sylvester map is not injective, regardless of the quadratic bounds.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:separated_quadratic_sylvester, lem:sylvester_rank_one_endpoint}
+    The separated estimate gives the lower bound. The norm-one endpoint
+    map has image norm $u-e$, so it attains the bound. If both eigenvalues
+    equal the same real number, the associated rank-one map is a nonzero
+    kernel element.
+\end{proof}
+
+\begin{theorem}[Sharp ordered Sylvester inverse]
+    \label{thm:sylvester_ordered_inverse_exact}
+    \lean{ContinuousLinearMap.norm_symm_sylvesterEquivOfQuadraticGap_eq,
+      ContinuousLinearMap.exists_exact_sylvester_inverse_of_selfAdjoint}
+    \leanok
+    \uses{thm:sylvester_positive_quadratic_gap_inverse}
+    If the strict-gap hypotheses hold and there are unit eigenvectors
+    $Ay=uy$ and $B^\dagger x=ex$, the norm of the inverse is exactly $1/(u-e)$.
+    In particular, if $A,B$ are self-adjoint on nonzero spaces and every
+    unit expectation of $A$ is strictly larger than every unit expectation of
+    $B$, then this formula holds with $u$ the least unit expectation of $A$
+    and $e$ the greatest unit expectation of $B$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:sylvester_positive_quadratic_gap_inverse,
+      lem:sylvester_rank_one_endpoint, thm:gap_perturbation}
+    The rank-one datum gives the lower norm bound matching the general
+    upper bound. In the self-adjoint case, use a minimizing unit eigenvector
+    of $A$ and one of $-B$. Their eigenvalues give the endpoints and the
+    assumed strict ordering gives $e<u$. This argument does not give the
+    reciprocal-distance constant for interlaced disjoint spectra.
+\end{proof}
