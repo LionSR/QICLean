@@ -1,0 +1,129 @@
+\section{Sylvester equations with shifted nilpotent coefficients}
+
+For nonnormal matrices, separation of the two spectra need not control
+the Frobenius norm of the solution. A nilpotent part can be large while
+all its eigenvalues remain zero. The finite expansion for two shifted
+nilpotents shows explicitly where their sizes enter the bound. The
+two-dimensional obstruction below is from
+Bhatia and Rosenthal~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
+
+\begin{lemma}[Two commuting nilpotent actions]
+    \label{lem:sylvester_nilpotent_part}
+    \lean{Matrix.sylvesterNilpotentPart, Matrix.sylvesterNilpotentPart_apply,
+        Matrix.sylvesterNilpotentPart_pow_eq_zero, Matrix.smul_sylvesterNilpotentPart_pow_eq_zero,
+        Matrix.sylvesterNilpotentPart_sq_apply_of_sq_eq_zero,
+        Matrix.exists_square_zero_sylvesterPart_cubic}
+    \leanok
+    For square complex matrices $L,R$ of the two relevant sizes, let
+    $T(X)=XR-LX$ on the space of rectangular matrices.
+    If $L^p=0$ and $R^q=0$, then $T^{p+q-1}=0$, and the same vanishing
+    holds for every scalar multiple of $T$. When $L^2=R^2=0$ one has
+    $T^2(X)=-2LXR$. There are two-by-two square-zero coefficients for
+    which $T^2\ne0$ and $T^3=0$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Left and right multiplication commute by associativity. Their
+    powers are the actions of $L^j$ and $R^j$. The binomial expansion
+    of $T^{p+q-1}$ has either $p$ left factors or $q$ right factors
+    in every term, so it vanishes. For the square, the two pure terms
+    vanish and the mixed terms coincide. For sharpness take
+    $L=R=E_{21}$ and $X=E_{12}$; then $LXR=E_{21}\ne0$.
+\end{proof}
+
+\begin{lemma}[Finite geometric inverse with residual]
+    \label{lem:sylvester_neumann_polynomial}
+    \lean{Matrix.sylvesterNeumann, Matrix.scalarSub_mul_sylvesterNeumann,
+        Matrix.sylvesterNeumann_mul_scalarSub, Matrix.norm_sylvesterNeumann_apply_le}
+    \leanok
+    For a linear endomorphism $T$ of the rectangular matrix space, a
+    scalar $d\ne0$ and $k\ge0$, define
+    \begin{align}
+        G_k &= d^{-1}\sum_{j=0}^{k-1} (d^{-1}T)^j .
+    \end{align}
+    Both $(dI-T)G_k$ and $G_k(dI-T)$ equal $I-(d^{-1}T)^k$.
+    If $M\ge0$ satisfies $\|TX\|_F\le M\|X\|_F$ for every $X$, then
+    \begin{align}
+        \|G_kY\|_F
+          &\le |d|^{-1}\left(\sum_{j=0}^{k-1}(M/|d|)^j\right)\|Y\|_F .
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Factor $dI-T=d(I-d^{-1}T)$ and telescope in either order. The
+    bound follows by iterating the bound for $T$ on each power and
+    summing by the triangle inequality.
+\end{proof}
+
+\begin{theorem}[Shifted nilpotent coefficients]
+    \label{thm:shifted_nilpotent_sylvester}
+    \lean{Matrix.shiftedNilpotentSylvesterEquiv, Matrix.shiftedNilpotentSylvesterEquiv_apply,
+        Matrix.shiftedNilpotentSylvesterEquiv_symm_apply,
+        Matrix.existsUnique_shiftedNilpotent_sylvester,
+        Matrix.norm_shiftedNilpotentSylvesterEquiv_symm_le}
+    \leanok
+    Suppose $L^p=R^q=0$, $a\ne b$, $A=aI+L$ and $B=bI+R$.
+    Each datum $Y$ admits a unique solution to $AX-XB=Y$. For
+    $d=a-b$, $T(X)=XR-LX$ and $k=p+q-1$, this solution is $G_kY$
+    for the polynomial of Lemma~\ref{lem:sylvester_neumann_polynomial}.
+    Its Frobenius norm satisfies
+    \begin{align}
+        \|X\|_F
+          &\le |d|^{-1}
+            \left(\sum_{j=0}^{k-1}
+            \left(\frac{\|L\|_F+\|R\|_F}{|d|}\right)^j\right)\|Y\|_F .
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:sylvester_nilpotent_part,lem:sylvester_neumann_polynomial}
+    The map is $dI-T$, and $(d^{-1}T)^k=0$ by nilpotency. Thus the
+    two residual identities give a two-sided inverse. Frobenius
+    submultiplicativity gives $\|TX\|_F\le(\|L\|_F+\|R\|_F)\|X\|_F$;
+    apply the polynomial bound with this choice of $M$.
+\end{proof}
+
+\begin{lemma}[Square-zero right coefficient]
+    \label{lem:scalar_right_square_zero_sylvester}
+    \lean{Matrix.eq_sylvester_scalar_right_square_zero_solution,
+        Matrix.existsUnique_sylvester_scalar_right_square_zero}
+    \leanok
+    If $a\ne b$, $N^2=0$, $A=aI$ and $B=bI+N$, the unique
+    solution with arbitrary rectangular datum $Y$ is
+    \begin{align}
+        X &= (a-b)^{-1}Y+(a-b)^{-2}YN .
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Substituting the two terms into $(a-b)X-XN$ gives $Y$, since the
+    terms linear in $N$ cancel and $YN^2=0$. Conversely right multiply
+    the equation by $N$ to get $(a-b)XN=YN$, and substitute back to
+    recover the stated formula.
+\end{proof}
+
+\begin{theorem}[Unbounded amplification at separation one]
+    \label{thm:right_jordan_sylvester_unbounded}
+    \lean{Matrix.RightJordanSylvester.block, Matrix.RightJordanSylvester.block_mul_self,
+        Matrix.RightJordanSylvester.not_isStarNormal_block, Matrix.RightJordanSylvester.spectrum_block,
+        Matrix.RightJordanSylvester.unit_cross_distance, Matrix.RightJordanSylvester.solves_identity,
+        Matrix.RightJordanSylvester.eq_identity_solution, Matrix.RightJordanSylvester.norm_sq_identity_add_block,
+        Matrix.RightJordanSylvester.norm_identity, Matrix.RightJordanSylvester.unbounded_frobenius_amplification}
+    \leanok
+    Take $A=Y=I_2$ and let $B$ be the two-by-two matrix with a
+    single possibly nonzero entry $B_{21}=t$. Its spectrum is $\{0\}$,
+    and the distance to the left spectrum $\{1\}$ is one. For $t\ne0$
+    the right coefficient is nonnormal. The unique solution is $I_2+B$
+    and its squared Frobenius norm is $2+|t|^2$. The fixed datum has
+    Frobenius norm $\sqrt2$, so no constant depending on the spectral
+    distance alone bounds the ratio of solution and datum norms.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:scalar_right_square_zero_sylvester}
+    The characteristic polynomial of $B$ is $z^2$ and $B^2=0$.
+    The $(1,1)$ entries of $B^*B$ and $BB^*$ differ for $t\ne0$.
+    Apply the two-term formula with scalar difference one and
+    sum squared absolute values of the matrix entries. For any
+    proposed constant $C$, take $t=|C|\sqrt2+1$.
+\end{proof}
