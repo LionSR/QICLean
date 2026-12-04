@@ -50,12 +50,14 @@ be self-adjoint.
       ContinuousLinearMap.norm_sylvesterOperator_rankOne_of_unit_endpoints,
       ContinuousLinearMap.symm_sylvesterEquivOfQuadraticGap_rankOne}
     \leanok
-    \uses{def:rectangular_sylvester_operator}
-    If $Ay=uy$ and $B^\dagger x=ex$ for real $u,e$, let
+    \uses{def:rectangular_sylvester_operator, thm:sylvester_positive_quadratic_gap_inverse}
+    Let $E$ be finite-dimensional. If $Ay=uy$ and $B^\dagger x=ex$ for real $u,e$, let
     $Tz=\langle x,z\rangle y$. Then $S_{A,B}(T)=(u-e)T$. If $x,y$ are
     unit and $e\le u$, then $\lVert T\rVert=1$ and
-    $\lVert S_{A,B}(T)\rVert=u-e$. Under the strict-gap hypotheses, the
-    inverse maps $T$ to $(u-e)^{-1}T$.
+    $\lVert S_{A,B}(T)\rVert=u-e$. If $F$ is also finite-dimensional,
+    $e<u$, and the quadratic-form bounds of
+    Theorem~\ref{thm:sylvester_positive_quadratic_gap_inverse} hold, then
+    the inverse maps $T$ to $(u-e)^{-1}T$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -66,7 +68,11 @@ be self-adjoint.
       =(u-e)\langle x,z\rangle y. \notag
     \end{align}
     The rank-one norm is $\lVert x\rVert\lVert y\rVert$. In the invertible
-    case, solve for the inverse image on this line.
+    case apply the inverse to the rank-one identity to obtain
+    \begin{align}
+        T &=(u-e)S_{A,B}^{-1}(T), \\
+        S_{A,B}^{-1}(T) &=(u-e)^{-1}T .
+    \end{align}
 \end{proof}
 
 \begin{theorem}[The minimum Sylvester gain at the ordered endpoints]
@@ -75,7 +81,14 @@ be self-adjoint.
       ContinuousLinearMap.not_injective_sylvesterOperator_of_common_endpoint}
     \leanok
     \uses{def:rectangular_sylvester_operator, lem:sylvester_rank_one_endpoint}
-    Suppose the quadratic-form inequalities hold with $e\le u$, and
+    Let $E,F$ be finite-dimensional. Suppose $e\le u$ and
+    \begin{align}
+        \operatorname{Re}\langle z,Bz\rangle &\le e\lVert z\rVert^2
+            &&\text{for all }z\in E, \\
+        u\lVert w\rVert^2 &\le \operatorname{Re}\langle w,Aw\rangle
+            &&\text{for all }w\in F .
+    \end{align}
+    Assume
     $Ay=uy$, $B^\dagger x=ex$ for unit $x,y$. The minimum of
     $\lVert S_{A,B}(X)\rVert$ on $\lVert X\rVert=1$ is $u-e$. If $A$ and
     $B^\dagger$ share a real eigenvalue with unit eigenvectors, the
