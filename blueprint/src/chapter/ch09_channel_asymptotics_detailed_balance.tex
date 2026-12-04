@@ -141,6 +141,110 @@
     $A\otimes B=(A\otimes I)(I\otimes B)$ and use submultiplicativity.
 \end{proof}
 
+\begin{lemma}[Unit vector attaining a rectangular operator norm]
+    \label{lem:rectangular_l2_norm_attainment}
+    \lean{Matrix.exists_unit_toEuclideanLin_norm_eq_l2_opNorm}
+    \leanok
+    A rectangular complex matrix with at least one column attains its Euclidean
+    operator norm at a unit vector. No condition on the number of rows is needed.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The norm of the image is continuous on the nonempty compact unit sphere,
+    so it attains its maximum there. The maximum is the operator norm.
+\end{proof}
+
+\begin{theorem}[Exact rectangular Kronecker operator norm]
+    \label{thm:rectangular_kronecker_norm_exact}
+    \lean{Matrix.l2_opNorm_kronecker, Matrix.norm_kronecker_apply_vecKron_of_attains,
+      Matrix.exists_product_unit_attains_kronecker,
+      Matrix.norm_kronecker_apply_vecKron_eq_iff}
+    \leanok
+    For rectangular complex matrices $A,B$, including zero-dimensional ones,
+    $\lVert A\otimes B\rVert_\infty=\lVert A\rVert_\infty\lVert B\rVert_\infty$.
+    For nonempty input spaces, the tensor of two maximizing unit vectors is
+    a maximizing unit vector, and such a choice exists. If both matrices
+    are nonzero, a product of two unit vectors is maximizing if and only
+    if each vector maximizes its own factor norm.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:rectangular_l2_norm_attainment, thm:detailed_balance_tensor_norm}
+    The known upper bound applies to all sizes. If an input space is zero,
+    the corresponding factor is zero. Otherwise choose maximizing unit
+    vectors in both factors and test their tensor: both the tensor input
+    and the image have norm equal to the respective product of norms.
+    For the converse, each output norm is at most its factor norm, and
+    both factor norms are positive. If either bound were strict, the product
+    of the two output norms would be strictly smaller.
+\end{proof}
+
+\begin{corollary}[Rectangular identity amplification]
+    \label{cor:rectangular_kronecker_identity_isometry}
+    \lean{Matrix.l2_opNorm_kronecker_one_rect, Matrix.l2_opNorm_one_kronecker_rect}
+    \leanok
+    Tensoring a rectangular matrix on either side with the identity of
+    a nonzero finite-dimensional space preserves its operator norm.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:rectangular_kronecker_norm_exact}
+    The identity has norm one.
+\end{proof}
+
+\begin{lemma}[Operator norm under rectangular relabelling]
+    \label{lem:rectangular_l2_norm_reindex}
+    \lean{Matrix.l2_opNorm_reindex_rect}
+    \leanok
+    Bijections of the rows and columns, chosen independently, preserve the
+    Euclidean operator norm of a rectangular matrix.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Relabelling does not increase the norm. Apply that bound again to the
+    two inverse bijections.
+\end{proof}
+
+\begin{theorem}[Norm of a finite Kronecker product]
+    \label{thm:finite_rectangular_kronecker_norm}
+    \lean{Matrix.l2_opNorm_piKronecker}
+    \leanok
+    The operator norm of the Kronecker product of a finite family of
+    rectangular complex matrices is the product of their operator norms.
+    The empty family gives the identity on the singleton product, of norm one.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:rectangular_kronecker_norm_exact, lem:rectangular_l2_norm_reindex}
+    Split off one factor along the bijection that separates that coordinate
+    from the other coordinates. Apply the binary norm formula and induct
+    on the number of factors.
+\end{proof}
+
+\begin{lemma}[Perturbing Kronecker factors]
+    \label{lem:rectangular_kronecker_perturbation}
+    \lean{Matrix.l2_opNorm_kronecker_sub_left, Matrix.l2_opNorm_kronecker_sub_right,
+      Matrix.l2_opNorm_kronecker_sub_le_min}
+    \leanok
+    With either Kronecker factor fixed, changing the other scales the
+    operator-norm distance by the norm of the fixed factor. For two changes,
+    $\lVert A\otimes B-C\otimes D\rVert_\infty$ is at most the smaller of
+    \[
+      \lVert A-C\rVert_\infty\lVert B\rVert_\infty
+      +\lVert C\rVert_\infty\lVert B-D\rVert_\infty,
+      \qquad
+      \lVert A\rVert_\infty\lVert B-D\rVert_\infty
+      +\lVert A-C\rVert_\infty\lVert D\rVert_\infty.
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:rectangular_kronecker_norm_exact}
+    Bilinearity and the exact norm formula give the distance with one factor
+    fixed. Use the triangle inequality with intermediate matrix $C\otimes B$
+    for the first bound, and with $A\otimes D$ for the second.
+\end{proof}
+
 \begin{theorem}[Jordan condition number under detailed balance]
     \label{thm:detailed_balance_jordan_condition}
     \lean{Matrix.PosDef.jordanConditionNumber_le_of_detailedBalance,
