@@ -1,0 +1,106 @@
+\section{Frobenius separation and interlaced spectra}
+
+For the Frobenius norm, a bound by the distance between two spectra does
+not require the spectra to lie in disjoint intervals. The distinction
+between this norm and the operator norm is important for gap estimates.
+Both the Frobenius argument and the interlaced example appear
+in~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
+
+\begin{lemma}[Frobenius norm under two basis changes]
+    \label{lem:frobenius_unitary_sandwich}
+    \lean{Matrix.frobenius_norm_unitary_sandwich}
+    \leanok
+    For every rectangular complex matrix $X$ and square unitary matrices
+    $U,V$ of compatible sizes, $\|UXV\|_F=\|X\|_F$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The squared Frobenius norm is $\operatorname{tr}(X^*X)$. In the
+    corresponding trace for $UXV$, cancel $U^*U$ and use cyclicity
+    to cancel $VV^*$.
+\end{proof}
+
+\begin{theorem}[Diagonal Sylvester equation]
+    \label{thm:frobenius_diagonal_sylvester}
+    \lean{Matrix.diagonal_sylvester_single,
+        Matrix.mul_frobenius_norm_le_diagonal_sylvester,
+        Matrix.isLeast_frobenius_norm_diagonal_sylvester,
+        Matrix.existsUnique_diagonal_sylvester}
+    \leanok
+    Let $D_a,D_b$ be diagonal matrices with complex entries $a_i,b_j$.
+    On the matrix unit $E_{ij}$, the map $X\mapsto D_aX-XD_b$ is
+    multiplication by $a_i-b_j$. If $d\ge0$ is a lower bound for all
+    $|a_i-b_j|$, then $d\|X\|_F\le\|D_aX-XD_b\|_F$ for every $X$.
+    Whenever $d$ is attained by a pair, it is the minimum over matrices
+    of unit Frobenius norm. If $a_i\ne b_j$ for every pair, each datum has
+    a unique solution.
+\end{theorem}
+\begin{proof}
+    \leanok
+    In the $(i,j)$ entry the image is $(a_i-b_j)X_{ij}$. Square
+    absolute values and sum to obtain the bound. A single entry equal
+    to one at a minimizing pair attains it. When no cross difference
+    vanishes, set $X_{ij}=Y_{ij}/(a_i-b_j)$; the same entry equations
+    force uniqueness.
+\end{proof}
+
+\begin{theorem}[Sharp Frobenius solution bound in unitary eigenbases]
+    \label{thm:frobenius_sylvester_unitary}
+    \lean{Matrix.mul_frobenius_norm_le_sylvester_of_diagonalizations,
+        Matrix.isLeast_frobenius_norm_sylvester_of_diagonalizations,
+        Matrix.existsUnique_sylvester_of_diagonalizations,
+        Matrix.isLeast_frobenius_norm_sylvester_of_isHermitian,
+        Matrix.existsUnique_frobenius_bounded_sylvester,
+        Matrix.isLeast_frobenius_sylvester_solution_constant}
+    \leanok
+    Suppose $A,B$ have unitary eigenbases with eigenvalues $a_i,b_j$.
+    Every common nonnegative lower bound $d$ for the cross differences
+    $|a_i-b_j|$ satisfies $d\|X\|_F\le\|AX-XB\|_F$.
+    If $d$ is reached by a pair, it is the minimum gain on unit inputs,
+    even for $d=0$. This applies in particular to two Hermitian matrices
+    with a closest pair of eigenvalues. If no cross difference vanishes,
+    $AX-XB=Y$ has a unique solution for every $Y$. For $d>0$ the solution
+    satisfies $\|X\|_F\le\|Y\|_F/d$, with best constant $1/d$ when $d$ is
+    the distance of a closest pair.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:frobenius_unitary_sandwich,thm:frobenius_diagonal_sylvester}
+    Choose the diagonal forms $UAU^*$ and $V^*BV$.
+    More explicitly, $X\mapsto UXV$ is a bijection preserving the
+    Frobenius norm and sends the Sylvester image to
+    \begin{align}
+        U(AX-XB)V &=(UAU^*)(UXV)-(UXV)(V^*BV).
+    \end{align}
+    Apply the diagonal result to $UXV$. Transporting back the matrix unit
+    for a closest pair gives the test for the smallest solution constant.
+    For Hermitian matrices the spectral theorem gives the two bases.
+\end{proof}
+
+\begin{theorem}[Interlacing obstruction in operator norm]
+    \label{thm:interlaced_sylvester_opnorm}
+    \lean{Matrix.InterlacedSylvester.leftSpectrum,
+        Matrix.InterlacedSylvester.rightSpectrum,
+        Matrix.InterlacedSylvester.witness, Matrix.InterlacedSylvester.data,
+        Matrix.InterlacedSylvester.cross_distance, Matrix.InterlacedSylvester.sylvester_witness,
+        Matrix.InterlacedSylvester.norm_data, Matrix.InterlacedSylvester.norm_witness,
+        Matrix.InterlacedSylvester.counterexample}
+    \leanok
+    Let $A=\operatorname{diag}(3,-1)$, $B=\operatorname{diag}(-3,1)$, and
+    $s=\sqrt{15}$. With
+    \begin{align}
+        X &= \begin{pmatrix}1&s\\s&3\end{pmatrix}, &
+        Y &= \begin{pmatrix}6&2s\\2s&-6\end{pmatrix},
+    \end{align}
+    one has $AX-XB=Y$. The minimum cross distance is $2$,
+    but $\|Y\|_{\mathrm{op}}=4\sqrt6<12=2\|X\|_{\mathrm{op}}$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Check the four entries and cross distances directly.
+    The Gram matrix $Y^*Y$ is $96I$, and that of $X-2I$ is $16I$.
+    Consequently $\|Y\|_{\mathrm{op}}=4\sqrt6$ and the triangle
+    inequality bounds $\|X\|_{\mathrm{op}}$ above by $6$.
+    The vector $(3,s)^{\mathsf{T}}$ is a nonzero eigenvector of $X$
+    with eigenvalue $6$, attaining the upper bound.
+\end{proof}
