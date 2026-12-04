@@ -94,7 +94,8 @@ $e_*$ is the unit vector of a one-point set.
     \label{thm:party_pi_kronecker_norm}
     \lean{Matrix.l2_opNorm_piKronecker_le, Matrix.l2_opNorm_piKronecker_le_one}
     \leanok
-    For the same finite family,
+    \uses{def:elementary_finite_tensor_product}
+    For a finite family $K_k\in\C^{I_k\times J_k}$ indexed by $\nu$, one has
     \begin{align}
         \Bigl\lVert\bigotimes_{k\in\nu}K_k\Bigr\rVert
         \le\prod_{k\in\nu}\lVert K_k\rVert,

@@ -19,6 +19,14 @@ space is allowed.
 
 * `Matrix.exists_unit_toEuclideanLin_norm_eq_l2_opNorm`: attainment on a unit vector.
 * `Matrix.l2_opNorm_kronecker`: exact norm formula.
+* `Matrix.exists_product_unit_attains_kronecker`: product maximizers.
+* `Matrix.norm_kronecker_apply_vecKron_eq_iff`: characterization of maximizing
+  product unit vectors for nonzero factors.
+* `Matrix.l2_opNorm_kronecker_one_rect` and `Matrix.l2_opNorm_one_kronecker_rect`:
+  identity amplification.
+* `Matrix.l2_opNorm_kronecker_sub_left`, `Matrix.l2_opNorm_kronecker_sub_right` and
+  `Matrix.l2_opNorm_kronecker_sub_le_min`: perturbing one or both factors.
+* `Matrix.l2_opNorm_reindex_rect`: independent row and column relabelling.
 -/
 
 open scoped Kronecker Matrix.Norms.L2Operator
