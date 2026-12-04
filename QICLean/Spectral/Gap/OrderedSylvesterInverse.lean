@@ -15,7 +15,8 @@ When both boundary values have unit right and left eigenvectors, the
 bound is attained on rank-one data. For self-adjoint operators in finite
 positive dimension, strictly ordered spectra give an exact inverse norm.
 
-This is the ordered case of Bhatia and Rosenthal's Sylvester estimate,
+This is the ordered case of the Sylvester estimate of Bhatia and Rosenthal
+(Bull. London Math. Soc. 29 (1997), §10, DOI: 10.1112/S0024609396001828),
 not the case of arbitrary disjoint spectra.
 
 ## Main results
