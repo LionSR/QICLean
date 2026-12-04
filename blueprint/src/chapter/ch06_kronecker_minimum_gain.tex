@@ -5,9 +5,9 @@
     \lean{Matrix.l2_minGain, Matrix.l2_minGain_of_isEmpty}
     \leanok
     For a rectangular complex matrix $A$, write
-    \[
-      g(A)=\inf_{\lVert x\rVert=1}\lVert Ax\rVert
-    \]
+    \begin{align}
+      g(A)&=\inf_{\lVert x\rVert=1}\lVert Ax\rVert \notag
+    \end{align}
     for its minimum gain. We set $g(A)=0$ when the input space is zero,
     so that there are no unit inputs. The norm is Euclidean.
 \end{definition}
@@ -46,6 +46,22 @@
     If $A$ is injective, its unit minimizer cannot have zero output.
 \end{proof}
 
+\begin{lemma}[Rectangular action on vectors]
+    \label{lem:rectangular_action_on_vectors}
+    \lean{Matrix.norm_toEuclideanLin_apply_le, Matrix.toEuclideanLin_kronecker_vecKron}
+    \leanok
+    For every rectangular $A$, $\lVert Ax\rVert\le\lVert A\rVert_\infty\lVert x\rVert$.
+    For matrices $A,B$ with compatible inputs $x,y$,
+    $(A\otimes B)(x\otimes y)=Ax\otimes By$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:kronecker_vectors}
+    The first bound is the defining bound for the operator norm. In the
+    second identity the sum over the input pair splits into the product
+    of the two coordinate sums.
+\end{proof}
+
 \begin{lemma}[Stability of minimum gain]
     \label{lem:rectangular_l2_min_gain_perturbation}
     \lean{Matrix.abs_l2_minGain_sub_le}
@@ -55,7 +71,8 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:rectangular_l2_min_gain_attainment, def:rectangular_l2_min_gain}
+    \uses{thm:rectangular_l2_min_gain_attainment, def:rectangular_l2_min_gain,
+      lem:rectangular_action_on_vectors}
     If there is a unit input, choose a unit minimizer $x$ for $B$ and use
     $g(A)\le\lVert Ax\rVert\le\lVert A-B\rVert_\infty+\lVert Bx\rVert$.
     Exchange $A$ and $B$ for the other direction. Both gains vanish in
@@ -79,11 +96,11 @@
     \uses{lem:matrix_euclidean_action}
     For $A\otimes I$, fix the identity coordinate $j$ and write $z_j$
     for the slice of $z$ along that coordinate. The squared norm is
-    \[
+    \begin{align}
       \lVert(A\otimes I)z\rVert^2
-      =\sum_j\lVert Az_j\rVert^2
-      \ge a^2\sum_j\lVert z_j\rVert^2=a^2\lVert z\rVert^2.
-    \]
+      &=\sum_j\lVert Az_j\rVert^2
+      \ge a^2\sum_j\lVert z_j\rVert^2=a^2\lVert z\rVert^2. \notag
+    \end{align}
     The other amplification uses slices in the opposite order.
     Factor $A\otimes B=(A\otimes I)(I\otimes B)$ and compose the two bounds.
 \end{proof}
@@ -99,7 +116,7 @@
 \begin{proof}
     \leanok
     \uses{def:rectangular_l2_min_gain, thm:rectangular_l2_min_gain_attainment,
-      lem:kronecker_action_lower_gain, lem:kronecker_vectors}
+      lem:kronecker_action_lower_gain, lem:kronecker_vectors, lem:rectangular_action_on_vectors}
     The lower bound on arbitrary inputs gives one inequality. For the other,
     choose unit minimizers $x,y$ and use
     $(A\otimes B)(x\otimes y)=Ax\otimes By$, with
@@ -133,7 +150,8 @@
 \end{corollary}
 \begin{proof}
     \leanok
-    \uses{cor:rectangular_l2_min_gain_pos_injective, thm:rectangular_kronecker_min_gain}
+    \uses{cor:rectangular_l2_min_gain_pos_injective, thm:rectangular_kronecker_min_gain,
+      thm:rectangular_l2_min_gain_attainment}
     The gains are nonnegative, so their product is positive exactly
     when each is positive. Apply the injectivity criterion.
 \end{proof}

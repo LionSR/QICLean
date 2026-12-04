@@ -28,7 +28,7 @@ variable {m n p q : Type*} [Fintype m] [Fintype n] [Fintype p] [Fintype q]
   [DecidableEq n] [DecidableEq q]
 
 /-- The infimum of the output norms over the unit input sphere. For an empty
-input index type, Lean's real infimum of the empty set is zero. -/
+input index type, the infimum of the empty set is zero by convention. -/
 noncomputable def l2_minGain (A : Matrix m n ℂ) : ℝ :=
   sInf ((fun x : EuclideanSpace ℂ n ↦ ‖toEuclideanLin A x‖) '' Metric.sphere 0 1)
 
