@@ -5291,6 +5291,82 @@ Theorem~\ref{thm:trace_norm_abs}.
     first inequality forces the trace-norm distance to vanish.
 \end{proof}
 
+\begin{lemma}[Window memory coefficients decrease with length]
+    \label{lem:trace_memory_windows_antitone}
+    \lean{Matrix.antitone_traceMemoryCoefficient_channelTimeWindow,
+        Matrix.antitone_traceMemoryCoefficient_channelPullbackWindow}
+    \leanok
+    \uses{def:trace_memory_time_windows,thm:trace_memory_coefficient_products}
+    For a two-sided family of state-preserving maps, both
+    $\kappa(W(s,n))$ and $\kappa(U_t(n))$ are nonincreasing in $n$.
+\end{lemma}
+\begin{proof}\leanok
+    Extending a forward window appends one step after it, while
+    extending a pullback window prepends one step before it.
+    By the composition bound either operation multiplies the old
+    upper bound by at most one, the unit bound on the new step.
+\end{proof}
+
+\begin{theorem}[Forward and pullback decay without an inverse]
+    \label{thm:trace_memory_forward_pullback_decay}
+    \lean{Matrix.ae_channelPullback_decay_iff_channelTimeWindow_decay,
+        Matrix.ae_channelPullback_decay_all_terminals_iff_zero}
+    \leanok
+    \uses{lem:trace_memory_measurable_windows,lem:trace_memory_windows_antitone}
+    Let $T(\omega,t)$ be a measurable, two-sided family of
+    state-preserving maps on a finite measure space. Suppose a
+    measure-preserving map $\theta$ satisfies
+    $T(\theta\omega,t)=T(\omega,t+1)$ for every $\omega,t$.
+    Then $\kappa(W(0,n))\to 0$ almost surely if and only if
+    $\kappa(U_0(n))\to 0$ almost surely. The shift need not be
+    ergodic or invertible. Moreover, pullback decay at time zero is
+    equivalent to pullback decay at every integer terminal time on
+    a common conull event.
+\end{theorem}
+\begin{proof}\leanok
+    For every positive rational $q$, the events where each coefficient
+    is below $q$ grow with $n$. The corresponding events have equal
+    measures at every length, so continuity from below gives equal
+    measures for their unions. In a finite measure space, these two
+    measurable unions are therefore conull together. For a nonnegative,
+    nonincreasing sequence, convergence to zero is equivalent to being
+    below every positive rational at some length. Intersecting the
+    conull conditions over the countable set of thresholds gives the
+    equivalence.
+    The rational criterion also makes each terminal-time decay
+    event measurable. Covariance takes the inverse image of the
+    event for time $t$ to the event for $t+1$. Measure preservation
+    implies that either is conull exactly when the other is, whether
+    or not the map is invertible. Induct in both directions and
+    intersect over the integer terminal times.
+\end{proof}
+
+\begin{corollary}[Stationary replacement from forward decay alone]
+    \label{cor:trace_memory_stationary_from_forward_decay}
+    \lean{Matrix.exists_measurable_stationary_twoSided_replacement_of_forward_decay}
+    \leanok
+    \uses{thm:trace_memory_forward_pullback_decay,thm:trace_memory_stationary_window_errors,
+        thm:trace_memory_noninvertible_pullback_estimates}
+    Under the preceding covariance and finite-measure hypotheses,
+    assume that the matrix space admits a density matrix and that the
+    time-zero forward coefficient tends to zero almost surely.
+    Then a measurable stationary state $\eta$ exists and is unique
+    up to almost-everywhere equality among measurable stationary
+    states. Almost surely the time-zero pullback and forward products
+    converge in induced trace norm to the replacements with centers
+    $\eta(\omega)$ and $\eta(\theta^n\omega)$, respectively.
+    This gives the two limits of
+    \cite[Corollary~4.15]{Pathirana2026AsymptoticReplacement}
+    from just the forward decay hypothesis in the two-sided covariant
+    setting.
+\end{corollary}
+\begin{proof}\leanok
+    Infer pullback decay from forward decay. Apply the construction
+    of a common stationary replacement for the two directions.
+    The noninvertible pullback uniqueness estimate identifies every
+    other stationary state with this one almost everywhere.
+\end{proof}
+
 \begin{theorem}[Intrinsic criterion for ergodic trace-memory loss]
     \label{thm:trace_memory_ergodic_intrinsic_criterion}
     \lean{Matrix.exists_measurable_uniform_traceMemoryCoefficient_of_posMeasure_lt,
@@ -5298,7 +5374,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.exists_posMeasure_half_channelTimeWindow_of_ae_tendsto,
         Matrix.ae_tendsto_traceMemoryCoefficient_channelTimeWindow_iff_posMeasure_lt,
         Matrix.ae_tendsto_traceMemoryCoefficient_channelPullbackWindow_of_posMeasure_lt,
-        Matrix.ae_tendsto_traceMemoryCoefficient_channelPullbackWindow_iff_posMeasure_lt}
+        Matrix.ae_tendsto_traceMemoryCoefficient_channelPullbackWindow_iff_posMeasure_lt,
+        Matrix.ae_channelPullback_decay_all_terminals_iff_posMeasure_lt_of_ergodic}
     \leanok
     \uses{def:trace_memory_time_windows,def:trace_memory_coefficient}
     For any measurable family of maps, a positive-measure strict
@@ -5313,13 +5390,13 @@ Theorem~\ref{thm:trace_norm_abs}.
         \mu\{\omega:\kappa(W(0,L))<1\}&>0.
         \notag
     \end{align}
-    When the shift is invertible, the same condition is equivalent to
-    pullback decay almost surely at every terminal. This criterion concerns almost-sure
-    convergence, not its rate.
+    The same condition is equivalent to pullback decay almost surely
+    at every terminal, also for a noninvertible shift. This criterion
+    concerns almost-sure convergence, not its rate.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:trace_memory_frobenius_continuity,lem:trace_memory_measurable_windows,
-        thm:trace_memory_ergodic_good_block}
+        thm:trace_memory_ergodic_good_block,thm:trace_memory_forward_pullback_decay}
     Write the strict sublevel as the countable union of closed sublevels
     \begin{align}
         \{\omega:\kappa(W(0,L)(\omega))<1\}
@@ -5335,10 +5412,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
     conull. Since the measure is nonzero and the union is countable,
     one fixed positive length has positive measure at threshold $1/2$.
-    The forward converse uses no stationarity or ergodicity. For the
-    pullback converse, apply the same countable-union argument at terminal
-    zero and transfer the positive measure to the forward window using
-    equality in distribution.
+    The forward converse uses no stationarity or ergodicity. The
+    forward and pullback decay equivalence transfers the criterion
+    to all pullback terminal times without an inverse.
 \end{proof}
 
 \begin{definition}[Strict-contraction saturation]
