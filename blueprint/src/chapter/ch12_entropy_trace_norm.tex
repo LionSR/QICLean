@@ -4135,6 +4135,108 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 
 
+\begin{lemma}[Finite barycenter radius]
+    \label{lem:finite_barycenter_jung_radius}
+    \lean{Convex.exists_finset_center}
+    \leanok
+    If $k\geq1$ points in a real normed space have pairwise distances at
+    most $D$, their average stays within $(k-1)D/k$ of every point. It
+    belongs to any convex set containing the points.
+\end{lemma}
+\begin{proof}\leanok
+    Subtract the chosen point from the average and apply the triangle
+    inequality. The term from that point vanishes, and the other $k-1$
+    terms are bounded by $D$. Convexity keeps the average in the set.
+\end{proof}
+
+\begin{theorem}[Jung bound with a convex constraint]
+    \label{thm:jung_radius_convex_constraint}
+    \lean{Convex.exists_mem_jung_center,Convex.exists_mem_jung_center_of_sub_mem,
+        Convex.exists_mem_jung_center_affine}
+    \leanok
+    Suppose $S$ lies in a nonempty compact convex set $K$ in a
+    finite-dimensional real normed space, and the distances in $S$ are
+    at most $D$. If the affine dimension of $K$ is $m$, some $c\in K$
+    has distance at most $mD/(m+1)$ from every point of $S$. The same
+    statement applies using the dimension of any linear space containing
+    all the differences of points of $K$. This is a relative-center
+    form of the bound associated with
+    \href{https://www.jstor.org/stable/1968786}{Bohnenblust's
+    Minkowski-space radius theorem}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:finite_barycenter_jung_radius}
+    Translate by a point of $K$ and work in the indicated subspace.
+    Intersect $K$ with the closed balls of radius $mD/(m+1)$ centered at
+    points of $S$. These intersections are compact and convex. Every
+    subfamily of at most $m+1$ meets: use the average of its centers and
+    $(k-1)/k\leq m/(m+1)$. The compact form of Helly's theorem gives a
+    point in all the balls. If $S$ is empty, choose any point in $K$.
+\end{proof}
+
+\begin{definition}[Finite probability vectors and absolute-sum distance]
+    \label{def:probability_simplex_jung_distance}
+    \lean{ProbabilitySimplex.vectors,ProbabilitySimplex.l1Distance,
+        ProbabilitySimplex.convex_vectors,ProbabilitySimplex.le_one_of_mem,
+        ProbabilitySimplex.isCompact_vectors,ProbabilitySimplex.vertex_mem,
+        ProbabilitySimplex.l1Distance_comm,ProbabilitySimplex.l1Distance_triangle,
+        ProbabilitySimplex.l1Distance_le_two}
+    \leanok
+    A probability vector has nonnegative coordinates of total mass one.
+    These vectors form a compact convex subset of the coordinate unit cube
+    and include every coordinate vertex. Use unhalved distance
+    $\sum_i|p_i-q_i|$, which is symmetric and satisfies the triangle
+    inequality also on signed vectors, and is at most two on probability
+    vectors.
+\end{definition}
+
+\begin{theorem}[Sharp probability-simplex Jung bound]
+    \label{thm:probability_simplex_jung}
+    \lean{ProbabilitySimplex.exists_probability_jung_center,
+        ProbabilitySimplex.l1Distance_vertex,ProbabilitySimplex.exists_coordinate_le_uniform,
+        ProbabilitySimplex.isLeast_vertex_radius,ProbabilitySimplex.l1Distance_distinct_vertices,
+        ProbabilitySimplex.isLeast_unrestricted_vertex_radius}
+    \leanok
+    A family of probability vectors on $n>0$ outcomes with unhalved
+    distance at most $D$ between any two members has a probability center
+    of radius at most $(1-1/n)D$. For $n\geq2$, the coordinate vertices
+    have diameter two, probability-center radius $2(1-1/n)$ and
+    unrestricted radius one.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:jung_radius_convex_constraint,def:probability_simplex_jung_distance}
+    Equip the coordinate space with its $\ell^1$ norm. Differences of
+    probabilities lie in the kernel of the surjective summation map,
+    which has dimension $n-1$. Apply the constrained Jung bound.
+    The distance from $p$ to vertex $i$ is $2(1-p_i)$, and some coordinate
+    of $p$ is at most $1/n$. The uniform vector attains this bound.
+    In the unrestricted space the zero vector has distance one to every
+    vertex, and two distinct vertices force any radius to be at least one.
+\end{proof}
+
+\begin{theorem}[Finite measurement density radius]
+    \label{thm:povm_density_radius_jung}
+    \lean{POVM.exists_diagonal_density_center_of_diameter,
+        POVM.exists_diagonal_density_center_traceMemory,
+        POVM.exists_diagonal_density_center_of_arbitrary}
+    \leanok
+    A finite POVM with $n>0$ outcomes has a fixed diagonal density
+    replacement whose worst-case, ordinary-input trace-norm error is at
+    most $(1-1/n)$ times any upper bound on the output diameter. For
+    positive input dimension this gives $2(1-1/n)\kappa(T)$, with
+    $\kappa(T)$ the trace-memory coefficient. If an arbitrary output
+    matrix has error at most $r\geq0$, a diagonal density replacement
+    has error at most $2(1-1/n)r$. No reference system is included.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:probability_simplex_jung,def:trace_memory_coefficient}
+    On density inputs the output is a diagonal probability vector and
+    trace-norm distance equals its unhalved absolute-sum distance.
+    Choose the center given by the simplex bound. The output diameter is
+    twice the trace-memory coefficient, and a center of radius $r$ forces
+    the diameter to be at most $2r$ by the triangle inequality.
+\end{proof}
+
 \begin{definition}[Probability triples with attained extrema]
     \label{def:probability_triple_extrema}
     \lean{ProbabilityTriple.IsProbability,ProbabilityTriple.error,ProbabilityTriple.Extrema,
