@@ -19,6 +19,7 @@ import QICLean.Analysis.Exponential.MatrixCommutator
 import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Exponential.ProductFormula
 import QICLean.Analysis.Exponential.ProjectedEvolution
+import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
 import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 import QICLean.Analysis.Exponential.UnitaryEvolution
