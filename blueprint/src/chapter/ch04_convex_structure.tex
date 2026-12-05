@@ -325,3 +325,106 @@ This chapter follows the convex-optimization framework of
     product forces the trace pairing, hence the objective gap, to vanish;
     pointwise weak duality then makes both feasible points optimizers.
 \end{proof}
+
+\subsection{Minimax for compact families of tests}
+
+\begin{definition}[Probability vectors and score payoffs]
+    \label{def:simplex_affine_payoff}
+    \lean{SimplexAffineGame.probabilitySimplex, SimplexAffineGame.payoff,
+        SimplexAffineGame.peak, SimplexAffineGame.dualPayoff}
+    \leanok
+    For a nonempty finite coordinate set $I$, write $\Delta_I$ for the
+    vectors $p$ with nonnegative entries summing to one. A test $z=(s,b)$
+    has a score vector $s\in\R^I$ and offset $b\in\R$. Put
+    \[
+      f(p,z)=b-\sum_i p_i s_i,
+      \qquad d(z)=b-\max_i s_i.
+    \]
+\end{definition}
+
+\begin{lemma}[Best reply to one test]
+    \label{lem:simplex_affine_best_reply}
+    \lean{SimplexAffineGame.single_mem_probabilitySimplex,
+        SimplexAffineGame.convex_probabilitySimplex, SimplexAffineGame.isCompact_probabilitySimplex,
+        SimplexAffineGame.score_le_peak, SimplexAffineGame.payoff_sub_dualPayoff_eq,
+        SimplexAffineGame.dualPayoff_le_payoff, SimplexAffineGame.payoff_eq_dualPayoff_iff,
+        SimplexAffineGame.exists_single_payoff_eq_dualPayoff,
+        SimplexAffineGame.isLeast_payoff_image_probabilitySimplex,
+        SimplexAffineGame.concaveOn_dualPayoff}
+    \leanok
+    \uses{def:simplex_affine_payoff}
+    The probability simplex is compact and convex. For a fixed $z$,
+    $\min_{p\in\Delta_I} f(p,z)=d(z)$, and equality holds exactly when $p$
+    is supported on coordinates with the highest score. A point mass at a
+    highest-scoring coordinate attains equality. The function $d$ is concave.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The coordinate simplex is the compact set of weights of the standard
+    simplex, and linear interpolation preserves the weight conditions.
+    The gap $f(p,z)-d(z)$ is $\sum_i p_i(\max_j s_j-s_i)$, a sum of
+    nonnegative terms. This proves the support condition and gives the
+    minimizing point mass. The pointwise infimum of the affine functions
+    $f(p,\cdot)$ is concave.
+\end{proof}
+
+\begin{theorem}[Attained simplex minimax for compact convex tests]
+    \label{thm:simplex_affine_compact_minimax}
+    \lean{SimplexAffineGame.exists_isSaddlePointOn_payoff,
+        SimplexAffineGame.isSaddlePointOn_payoff_iff,
+        SimplexAffineGame.exists_attained_simplex_minimax,
+        SimplexAffineGame.sInf_sSup_payoff_eq_sSup_dualPayoff,
+        SimplexAffineGame.exists_attained_simplex_minimax_of_affine}
+    \leanok
+    \uses{lem:simplex_affine_best_reply}
+    If $K$ is a nonempty compact convex set of tests, then
+    \[
+       \min_{p\in\Delta_I}\max_{z\in K} f(p,z)
+          =\max_{z\in K}d(z).
+    \]
+    Both optimizations are attained. A feasible pair $(p,z)$ is a saddle
+    exactly when $f(p,w)\le d(z)$ for every $w\in K$ and $p$ is supported on
+    the highest scores of $z$. If the score and offset are continuous affine
+    functions on another compact convex feasible set, an optimal test can
+    be selected in that original set.
+\end{theorem}
+\begin{proof}
+    \leanok
+    The payoff is separately affine and continuous. Apply the saddle-point
+    form of \cite[Theorem~3.4]{Sion1958Minimax}, then evaluate the best reply
+    to the optimal test using Lemma~\ref{lem:simplex_affine_best_reply}.
+    Conversely the two certificate conditions imply the saddle inequalities.
+    For the affine parameterization use its compact convex image, and pull
+    back the maximizing point.
+\end{proof}
+
+\begin{theorem}[Trace-tester minimax]
+    \label{thm:trace_tester_affine_minimax}
+    \lean{Matrix.traceTesterScores, Matrix.continuous_traceTesterScores,
+        Matrix.traceTesterPayoff, Matrix.traceTesterPayoff_eq_simplexAffinePayoff,
+        Matrix.traceTesterDualPayoff, Matrix.exists_attained_traceTester_minimax}
+    \leanok
+    \uses{thm:simplex_affine_compact_minimax}
+    Let $H_i$ be fixed complex square matrices and let $K$ be a nonempty
+    compact convex set of families $(W_i)_i$ of matrices of the same size.
+    The smallest worst payoff of a probability vector is
+    \[
+      \min_{p\in\Delta_I}\max_{W\in K}
+         \sum_i\operatorname{Re}\tr\bigl((H_i-p_i\Id)W_i\bigr)
+      =
+      \max_{W\in K}\left[
+         \sum_i \operatorname{Re}\tr(H_i W_i)
+         -\max_i\operatorname{Re}\tr W_i\right].
+    \]
+    The minimizing probability vector and the maximizing tester both exist.
+    Positivity of the matrices is not needed for this optimization identity.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Use the continuous linear map sending $W$ to the scores
+    $s_i=\operatorname{Re}\tr W_i$ and offset
+    $b=\sum_i\operatorname{Re}\tr(H_iW_i)$.
+    The affine payoff becomes the shifted trace pairing by linearity of the
+    trace. Theorem~\ref{thm:simplex_affine_compact_minimax} gives the two
+    optimizers with $W$ in the original feasible set.
+\end{proof}
