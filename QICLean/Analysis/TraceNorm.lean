@@ -18,6 +18,7 @@ import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+import QICLean.Analysis.TraceNorm.SandwichVariation
 import QICLean.Analysis.TraceNorm.SourceContraction
 import QICLean.Analysis.TraceNorm.SourceOnlyDensityError
 import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
