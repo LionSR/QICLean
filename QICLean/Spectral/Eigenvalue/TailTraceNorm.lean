@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Analysis.Optimization.TraceEffectTesting
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
@@ -21,18 +22,6 @@ open scoped Matrix ComplexOrder MatrixOrder
 namespace Matrix
 
 variable {n k : ℕ} {ρ σ E H : Matrix (Fin n) (Fin n) ℂ}
-
-private theorem trace_effect_le_posPart
-    {ι : Type*} [Fintype ι] [DecidableEq ι] {H E : Matrix ι ι ℂ} (hH : H.IsHermitian)
-    (hE : E.PosSemidef) (hE1 : E ≤ 1) :
-    (E * H).trace.re ≤ (H⁺).trace.re := by
-  have hp : (H⁺).PosSemidef := nonneg_iff_posSemidef.mp (CFC.posPart_nonneg H)
-  have hn : (H⁻).PosSemidef := nonneg_iff_posSemidef.mp (CFC.negPart_nonneg H)
-  have hpos := hp.re_trace_mul_le_of_le_one hE1
-  have heq := congrArg (fun A : Matrix ι ι ℂ ↦ (E * A).trace.re)
-    (CFC.posPart_sub_negPart H hH)
-  simp only [mul_sub, trace_sub, Complex.sub_re] at heq
-  linarith [hE.re_trace_mul_nonneg hn]
 
 private theorem tail_le_complement (hρ : ρ.PosSemidef) (hσ : σ.IsHermitian)
     (hrank : σ.rank ≤ k) (hk : k < n) :
@@ -55,8 +44,8 @@ private theorem tail_le_posPart
   · have htail := tail_le_complement hρ hσ hrank hk
     have hP : IsOrthogonalProjection hσ.supportProj :=
       ⟨hσ.supportProj_isHermitian, hσ.supportProj_idem⟩
-    have hbound := trace_effect_le_posPart (hρ.isHermitian.sub hσ)
-      (isOrthogonalProjection_posSemidef hP.one_sub)
+    have hbound := (hρ.isHermitian.sub hσ).re_trace_effect_le_posPart
+      (nonneg_iff_posSemidef.mpr (isOrthogonalProjection_posSemidef hP.one_sub))
       (sub_le_self _ hP.isStarProjection.nonneg)
     simp only [mul_sub, hσ.one_sub_supportProj_mul_self, sub_zero] at hbound
     exact htail.trans hbound
@@ -101,8 +90,7 @@ theorem IsHermitian.sum_descEigenvalue_tail_le_add_traceDistance
       (by simpa only [Fintype.card_fin, min_eq_left (Nat.cast_le.mpr hk.le :
         (k : ℝ) ≤ Fintype.card ι)] using hPtr)
     have hP : IsStarProjection P := ⟨hPi, hPh⟩
-    have hbound := trace_effect_le_posPart (hρ.sub hσ)
-      (nonneg_iff_posSemidef.mp hP.one_sub.nonneg)
+    have hbound := (hρ.sub hσ).re_trace_effect_le_posPart hP.one_sub.nonneg
       (sub_le_self _ hP.nonneg)
     simp only [sub_mul, one_mul, mul_sub, trace_sub, Complex.sub_re, htrace,
       (re_trace_posPart_eq_traceDistance hρ hσ htrace).1,
