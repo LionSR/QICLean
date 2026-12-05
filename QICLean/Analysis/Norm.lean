@@ -19,6 +19,7 @@ import QICLean.Analysis.Norm.ExpectationOverlap
 import QICLean.Analysis.Norm.FrobeniusHilbert
 import QICLean.Analysis.Norm.HermitianPartNorm
 import QICLean.Analysis.Norm.IdempotentTracePerturbation
+import QICLean.Analysis.Norm.KroneckerNormExact
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
 import QICLean.Analysis.Norm.L2OpNormReindex
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
