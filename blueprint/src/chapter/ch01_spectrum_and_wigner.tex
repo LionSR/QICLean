@@ -230,6 +230,90 @@ to unitary conjugation.
     \end{align}
 \end{proof}
 
+\section{Enclosing disks of unit phases}
+
+The eigenvalues of a relative unitary lie on the unit circle. The
+distance from zero to their convex hull is the spectral quantity
+that occurs in unitary-channel discrimination
+\cite[Theorem~3.57]{Watrous2018TheoryQuantumInformation}.
+Here we give the geometric calculation for an arbitrary finite
+family of unit phases.
+
+\begin{lemma}[Finite averages and a supporting line]
+    \label{lem:unit_phase_finite_averages_and_support}
+    \lean{Complex.mem_convexHull_range_iff_exists_probabilityAverage,
+      Complex.norm_sq_le_re_conj_mul_of_isMinOn_norm}
+    \leanok
+    A point belongs to the convex hull of a finite complex family
+    $(v_i)_i$ if and only if it has the form $\sum_i p_i v_i$
+    with $p_i\ge0$ and $\sum_i p_i=1$.
+    For any real convex set $K\subseteq\C$, if $z\in K$
+    minimizes modulus on $K$, then
+    $\operatorname{Re}(\overline{z}w)\ge |z|^2$ for all $w\in K$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Probability averages form a convex set containing the family,
+    and each average belongs to the convex hull. The supporting
+    inequality is the real Hilbert-space projection inequality
+    at the projection of zero onto $K$.
+\end{proof}
+
+\begin{theorem}[Center and radius of the smallest enclosing disk]
+    \label{thm:unit_phase_smallest_enclosing_disk}
+    \lean{Complex.norm_sub_sq_le_one_sub_norm_sq_of_unit_convexHull_minimum,
+      Complex.one_sub_norm_sq_add_displacement_le_of_unit_enclosing_disk,
+      Complex.exists_unit_phase_smallest_enclosing_disk,
+      Complex.unit_phase_smallest_enclosing_radius_eq_one_iff}
+    \leanok
+    Let $(v_i)_i$ be a finite nonempty family with $|v_i|=1$,
+    and let $z$ minimize modulus in its convex hull. Then the
+    smallest enclosing disk has unique center $z$ and radius
+    $\sqrt{1-|z|^2}$. Its radius is one exactly when the hull
+    contains zero. More generally, if $y$ is any hull point and
+    a disk of radius $R$ centered at $c$ contains all the $v_i$, then
+    \[
+        1-|y|^2+|c-y|^2\le R^2.
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:unit_phase_finite_averages_and_support}
+    The convex hull of a finite family is compact. At its
+    nearest point $z$, expand $|v_i-z|^2$ and apply the supporting
+    inequality to bound it by $1-|z|^2$. If $y=\sum_i p_i v_i$,
+    then the weighted mean of $|v_i-c|^2$ is
+    $1-|y|^2+|c-y|^2$, which is at most $R^2$.
+    Take $y=z$ to see that no smaller radius works and that
+    the center at the optimal radius must be $z$.
+\end{proof}
+
+\begin{theorem}[Longest chord when the hull misses zero]
+    \label{thm:unit_phase_enclosing_radius_longest_chord}
+    \lean{Complex.exists_pair_midpoint_of_unit_convexHull_minimum,
+      Complex.exists_longest_chord_of_unit_convexHull_minimum}
+    \leanok
+    With the hypotheses of Theorem~\ref{thm:unit_phase_smallest_enclosing_disk},
+    suppose $z\ne0$. Some longest chord joining two phases $v_i$ and $v_j$
+    has midpoint $z$, and its half-length is $\sqrt{1-|z|^2}$.
+    The two endpoints may coincide.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:unit_phase_finite_averages_and_support}
+    Write $z$ as a probability average of the phases.
+    All positive-weight phases satisfy
+    $\operatorname{Re}(\overline{z}v_i)=|z|^2$: each real part is at
+    least $|z|^2$, and their weighted mean equals $|z|^2$.
+    The imaginary parts of the positive-weight terms have
+    equal absolute value and weighted mean zero, so we can
+    choose terms with opposite imaginary parts. Their midpoint
+    is $z$. By the parallelogram law, the squared half-length
+    of a chord is one minus its midpoint's squared modulus.
+    Every other chord midpoint lies in the same hull and has
+    modulus at least $|z|$.
+\end{proof}
+
 \section{Pure states, projective rays, and Wigner's theorem}
 
 A nonzero vector $v\in\C^d$ determines a ray $[v]$ and the normalized
