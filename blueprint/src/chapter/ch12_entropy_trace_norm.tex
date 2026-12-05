@@ -6393,6 +6393,94 @@ Theorem~\ref{thm:trace_norm_abs}.
     nonzero block, of trace one, giving equality.
 \end{proof}
 
+\begin{definition}[A fixed replacement bound at one reference dimension]
+    \label{def:fixed_reference_replacement_bound}
+    \lean{Matrix.ReferenceReplacementBound}
+    \leanok
+    \uses{def:reference_replacement_bound}
+    Fix an input dimension, an output dimension, a reference dimension $r$,
+    and a matrix $\zeta$ on the output space. A bound $C$ means that the
+    trace norm of $((T-R_\zeta)\otimes\operatorname{id}_r)(\rho)$ is at most
+    $C$ for every joint density matrix $\rho$. Neither the map nor the
+    center is required to be positive for this definition.
+\end{definition}
+
+\begin{lemma}[Preprocessing and product inputs for a fixed center]
+    \label{lem:fixed_reference_replacement_preprocessing}
+    \lean{Matrix.ReferenceReplacementBound.comp_krausCPTP,
+        Matrix.referenceReplacementBound_comp_unitary_iff,
+        Matrix.traceNorm_sub_replacement_le_of_referenceReplacementBound}
+    \leanok
+    \uses{def:fixed_reference_replacement_bound}
+    Precomposing with a channel preserves a fixed-center bound. For a
+    unitary change of inputs the implication is an equivalence.
+    At any nonzero reference dimension a fixed-center bound implies
+    the same ordinary bound for every density input.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:tensor_map_id,def:trace_prepare_map,lem:rectangular_trace_norm_kronecker}
+    An amplified channel sends joint density matrices to joint density
+    matrices. Trace preservation makes $R_\zeta$ invariant under
+    precomposition. For a unitary change of basis, apply the implication
+    in both directions using the inverse unitary. For the ordinary bound,
+    test the joint bound on the ordinary input tensored with a
+    coordinate reference state, whose trace norm is one.
+\end{proof}
+
+\begin{definition}[Finite effect measurement and preparation]
+    \label{def:finite_effect_measure_prepare}
+    \lean{Matrix.finiteMeasurePrepare,Matrix.effectReadoutMap_eq_finiteMeasurePrepare}
+    \leanok
+    \uses{def:positive_effect_readout}
+    For effects $F_i$ and output matrices $\tau_i$, put
+    $T(X)=\sum_i\tr(F_iX)\tau_i$. Taking the output matrices to be
+    coordinate projections gives the usual diagonal readout
+    (cf.~\cite[Section 2.3]{Watrous2018TheoryQuantumInformation}).
+\end{definition}
+
+\begin{lemma}[Basis factorization of diagonalized effects]
+    \label{lem:commuting_effect_basis_factorization}
+    \lean{Matrix.finiteMeasurePrepare_eq_basisMeasurePrepare_comp_of_diagonalization}
+    \leanok
+    \uses{def:finite_effect_measure_prepare,def:basis_measure_prepare}
+    If $F_i=U\operatorname{diag}(c_i)U^\dagger$, the map is a basis
+    measurement after conjugation by $U^\dagger$, with preparation
+    $\sigma_j=\sum_i c_i(j)\tau_i$ at basis index $j$.
+\end{lemma}
+\begin{proof}\leanok
+    Cyclically move $U$ around the trace, expand the trace of the product
+    with the diagonal matrix, and interchange the two finite sums.
+\end{proof}
+
+\begin{theorem}[A reference leaves commuting measurement replacement bounds unchanged]
+    \label{thm:commuting_povm_reference_replacement}
+    \lean{Matrix.referenceReplacementBound_finiteMeasurePrepare_iff_of_commute,
+        POVM.referenceReplacementBound_iff_of_commute,
+        POVM.isReferenceReplacementBound_iff_of_commute}
+    \leanok
+    \uses{def:finite_effect_measure_prepare,def:fixed_reference_replacement_bound}
+    Let $F_i$ be a finite family of pairwise commuting Hermitian matrices.
+    For every nonempty finite reference, the uniform replacement bound
+    at a fixed matrix $\zeta$ is equivalent to the same bound on ordinary
+    density inputs. This allows signed effects and arbitrary matrix
+    preparations and centers. In particular for a POVM with commuting
+    effects, optimization over a prescribed set of centers has the same
+    admissible bounds whether or not a reference is allowed. For a square
+    readout this also identifies the density-center bound uniform over all
+    finite references with its ordinary version.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:commuting_hermitian,lem:commuting_effect_basis_factorization,
+        lem:fixed_reference_replacement_preprocessing,
+        thm:basis_measure_prepare_reference_replacement}
+    Simultaneously diagonalize the effects. Ordinary inputs include the
+    rotated coordinate states, so an ordinary bound bounds every basis
+    preparation. The basis-map theorem then bounds joint inputs; rotate
+    the system back by unitary preprocessing. The converse follows by
+    testing product inputs. A zero-dimensional reference has no joint
+    density inputs and adds no constraint.
+\end{proof}
+
 \begin{theorem}[Sharp uniform bound from the preparation mean]
     \label{thm:basis_measure_prepare_sharp_mean_bound}
     \lean{Matrix.basisPreparationMean,Matrix.basisPreparationMean_mem_densityMatrices,

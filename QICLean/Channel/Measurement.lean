@@ -9,6 +9,7 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Channel.Measurement
 
 import QICLean.Channel.Measurement.BinaryMeasurePrepareReference
+import QICLean.Channel.Measurement.CommutingPOVMReference
 import QICLean.Channel.Measurement.EnvironmentInducedInstrument
 import QICLean.Channel.Measurement.InformationallyCompleteEffects
 import QICLean.Channel.Measurement.MeasurementConvexity
