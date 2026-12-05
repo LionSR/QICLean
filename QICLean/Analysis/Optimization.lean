@@ -10,6 +10,7 @@ Authors: QICLean contributors
 
 import QICLean.Analysis.Optimization.ConicProgram
 import QICLean.Analysis.Optimization.DensitySimplex
+import QICLean.Analysis.Optimization.FiniteSpikeCenter
 import QICLean.Analysis.Optimization.HermitianCongruence
 import QICLean.Analysis.Optimization.HermitianMatrixCone
 import QICLean.Analysis.Optimization.MatrixProjectiveDistance
