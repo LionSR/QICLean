@@ -13,6 +13,7 @@ import QICLean.Spectral.Eigenvalue.AnticommutingEvenDimension
 import QICLean.Spectral.Eigenvalue.CompactSVD
 import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
 import QICLean.Spectral.Eigenvalue.ConstantTracePowers
+import QICLean.Spectral.Eigenvalue.DiagonalExpectation
 import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
 import QICLean.Spectral.Eigenvalue.GlobalGap
