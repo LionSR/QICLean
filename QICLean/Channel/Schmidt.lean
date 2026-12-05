@@ -11,6 +11,7 @@ Authors: QICLean contributors
 import QICLean.Channel.Schmidt.AGSPGeometricTails
 import QICLean.Channel.Schmidt.Decomposition
 import QICLean.Channel.Schmidt.FilterConjugation
+import QICLean.Channel.Schmidt.HermitianReferenceReduction
 import QICLean.Channel.Schmidt.MaximalOverlap
 import QICLean.Channel.Schmidt.NPositivitySpectralCriterion
 import QICLean.Channel.Schmidt.NormalizedApproximation

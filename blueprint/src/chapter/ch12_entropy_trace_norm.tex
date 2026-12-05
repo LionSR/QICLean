@@ -1071,6 +1071,78 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\lambda_{\min}(\tau)\,\Id\le\tau$ for the final specialization.
 \end{proof}
 
+\subsection{Hermitian inputs and reference doubling}
+
+\begin{lemma}[Off-diagonal Hermitization doubles the trace norm]
+    \label{lem:trace_norm_off_diagonal_hermitian_double}
+    \lean{Matrix.hermitianDouble, Matrix.isHermitian_hermitianDouble,
+        Matrix.hermitianDouble_mul_self, Matrix.sqrt_gram_hermitianDouble,
+        Matrix.rectangularTraceNorm_hermitianDouble}
+    \leanok
+    For any rectangular complex matrix $X$, put
+    $\mathcal H(X)=\begin{psmallmatrix}0&X\\X^*&0\end{psmallmatrix}$.
+    It is Hermitian and $\lVert\mathcal H(X)\rVert_1=2\lVert X\rVert_1$,
+    including for unequal dimensions and singular matrices.
+\end{lemma}
+\begin{proof}\leanok
+    The square of $\mathcal H(X)$ has diagonal blocks $XX^*$ and $X^*X$
+    and zero off-diagonal blocks. Its positive square root is the direct
+    sum of the positive square roots of these blocks. Taking the trace and
+    using invariance of the trace norm under adjoints gives the factor two.
+    This is the norm calculation in
+    \cite[Lemma~3.50, Equation~(3.284)]{Watrous2018TheoryQuantumInformation}.
+\end{proof}
+
+\begin{lemma}[From density bounds to Hermitian inputs]
+    \label{lem:density_bound_implies_hermitian_bound}
+    \lean{Matrix.rectangularTraceNorm_map_le_of_density_bound_posSemidef,
+        Matrix.rectangularTraceNorm_map_le_mul_of_density_bound_isHermitian}
+    \leanok
+    For any complex-linear map $T$ of square matrix spaces, suppose
+    $\lVert T(\rho)\rVert_1\le c$ for every density matrix $\rho$.
+    For positive $P$ this gives $\lVert T(P)\rVert_1\le c\tr P$.
+    For Hermitian $X$ it gives $\lVert T(X)\rVert_1\le c\lVert X\rVert_1$.
+    No positivity or adjoint-preservation assumption on $T$ is needed here.
+\end{lemma}
+\begin{proof}\leanok
+    Normalize positive matrices by their trace, treating zero separately.
+    Apply the resulting bound to the positive and negative spectral parts
+    $X_+$ and $X_-$ and use the triangle inequality. Their traces add up to
+    $\lVert X\rVert_1$.
+\end{proof}
+
+\begin{theorem}[Uniform amplified bounds can be tested on densities]
+    \label{thm:all_reference_density_trace_norm_test}
+    \lean{Matrix.referenceHermitianDouble, Matrix.isHermitian_referenceHermitianDouble,
+        Matrix.rectangularTraceNorm_referenceHermitianDouble,
+        Matrix.tensorMapId_reference_reindex, Matrix.tensorMapId_conjTranspose_of_preserves_adjoint,
+        Matrix.tensorMapId_referenceHermitianDouble,
+        Matrix.tensorMapId_bound_of_doubleReference_density_bound,
+        Matrix.tensorMapId_bound_iff_allReference_density}
+    \leanok
+    \uses{lem:trace_norm_off_diagonal_hermitian_double,
+        lem:density_bound_implies_hermitian_bound}
+    Let $T$ be complex-linear and satisfy $T(X^*)=T(X)^*$.
+    For any finite reference $R$, a trace-norm output bound $c$ on density
+    inputs with reference $R\oplus R$ gives
+    $\lVert(T\otimes\Id_R)(X)\rVert_1\le c\lVert X\rVert_1$
+    for every input with reference $R$. In particular, a uniform bound
+    over all finite reference dimensions and density inputs is equivalent to
+    this homogeneous bound over all finite references and arbitrary inputs.
+    The statement does not restrict to an input-sized reference.
+\end{theorem}
+\begin{proof}\leanok
+    Assign the two blocks of $\mathcal H(X)$ to the two copies of the reference.
+    Taking reference slices shows that the amplified map commutes with the
+    double: the diagonal slices vanish, and the two off-diagonal slices
+    are related by adjoints. Apply the density-to-Hermitian bound on the doubled
+    space and cancel the two factors from the trace-norm identities. Reference
+    reindexing puts the doubled reference back in finite ordinal coordinates.
+    Conversely, density matrices have trace norm one. This follows the
+    Hermitization step of \cite[Lemma~3.50 and Theorem~3.51]
+        {Watrous2018TheoryQuantumInformation}.
+\end{proof}
+
 \section{Completely positive interpolation}
 
 \begin{definition}[Condition number]
