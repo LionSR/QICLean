@@ -14,6 +14,7 @@ import QICLean.Analysis.Optimization.HermitianCongruence
 import QICLean.Analysis.Optimization.HermitianMatrixCone
 import QICLean.Analysis.Optimization.MatrixProjectiveDistance
 import QICLean.Analysis.Optimization.ProbabilityTripleCenter
+import QICLean.Analysis.Optimization.ProbabilityVectorTraceRepair
 import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
 import QICLean.Analysis.Optimization.QuantumNeymanPearson
 import QICLean.Analysis.Optimization.SemidefiniteDuality
