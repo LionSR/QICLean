@@ -605,3 +605,65 @@ $v$ is multiplied by a nonzero scalar.
     Pure-state extensionality gives the corresponding equality on all
     matrices.
 \end{proof}
+
+\section{Numerical range of a complex matrix}
+
+\begin{definition}[Vector expectation and numerical range]
+    \label{def:matrix_numerical_range}
+    \lean{Matrix.vectorExpectation,Matrix.numericalRange}
+    \leanok
+    For a complex square matrix $A$, the expectation on a vector $u$ is
+    $u^\dagger A u$. The numerical range $W(A)$ consists of these
+    expectations for the unit vectors $u$. No assumption of normality
+    is imposed on $A$.
+\end{definition}
+
+\begin{theorem}[Toeplitz--Hausdorff]
+    \label{thm:matrix_numerical_range_compact_convex}
+    \lean{Matrix.continuous_vectorExpectation,Matrix.isCompact_numericalRange,
+      Matrix.convex_numericalRange}
+    \leanok
+    The vector expectation is continuous and $W(A)$ is compact and
+    convex over $\mathbb R$. This includes the empty numerical range
+    in dimension zero. See
+    \cite[Theorem~3.54]{Watrous2018TheoryQuantumInformation}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:matrix_numerical_range}
+    Compactness follows by taking the continuous image of the unit
+    sphere. For convexity, choose two distinct expectations $a,b$,
+    realized by unit vectors $u,v$. For $B=(A-bI)/(a-b)$ their
+    expectations are $1$ and $0$. Put
+    $\alpha=u^\dagger Bv$ and $\beta=v^\dagger Bu$. Choose a unit phase
+    $c$ so that $c(\alpha-\overline\beta)$ is real. Along
+    $w(t)=tu+(1-t)cv$, the expectations of $B$ are real because
+    $\operatorname{Im}(c\alpha+\overline c\,\beta)=0$.
+    The vector $w(t)$ cannot vanish: the distinct expectations imply
+    that $u$ and $v$ cannot be proportional.
+    For $r\in[0,1]$ apply the intermediate value theorem to the real
+    function $w(t)^\dagger B w(t)-r\|w(t)\|^2$, which takes the values
+    $-r$ and $1-r$ at the endpoints. Normalizing at a zero gives a
+    unit vector with expectation $r$ for $B$, hence expectation
+    $ra+(1-r)b$ for $A$.
+\end{proof}
+
+\begin{theorem}[Density expectations and pure-state attainment]
+    \label{thm:matrix_numerical_range_density_image}
+    \lean{Matrix.trace_mul_mem_numericalRange,Matrix.numericalRange_eq_density_image,
+      Matrix.exists_unit_vectorExpectation_min_norm}
+    \leanok
+    The set of $\operatorname{Tr}(A\rho)$ as $\rho$ ranges over density
+    matrices equals $W(A)$. In positive dimension, a pure state
+    attains the smallest absolute value of this trace pairing.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:matrix_numerical_range_compact_convex}
+    Diagonalize $\rho$ and use its eigenvalues as nonnegative weights
+    summing to one. The trace pairing is then a convex combination
+    of vector expectations and belongs to $W(A)$. Conversely each
+    unit vector specifies a density matrix $uu^\dagger$ with the
+    same expectation. In positive dimension $W(A)$ is nonempty,
+    and its compactness gives a point of smallest modulus.
+\end{proof}
