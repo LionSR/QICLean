@@ -30,7 +30,9 @@ variable {a b r : ℕ}
 local notation "Mat " n:max => Matrix (Fin n) (Fin n) ℂ
 local notation "BiMat " n:max k:max => Matrix (Fin n × Fin k) (Fin n × Fin k) ℂ
 
-private theorem conditionalSlice_eq_trace_mul_bipartiteSlice
+/-- A conditional slice entry is the trace pairing with the corresponding
+bipartite input slice. -/
+theorem conditionalSlice_eq_trace_mul_bipartiteSlice
     (ρ : BiMat a r) (F : Mat a) (i j : Fin r) :
     conditionalSlice ρ F i j = (F * bipartiteSlice ρ i j).trace := by
   simp only [conditionalSlice, trace, diag, mul_apply, bipartiteSlice_apply]
