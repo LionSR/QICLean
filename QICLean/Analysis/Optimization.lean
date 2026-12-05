@@ -9,6 +9,7 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Analysis.Optimization
 
 import QICLean.Analysis.Optimization.ConicProgram
+import QICLean.Analysis.Optimization.ConvexVarianceRadius
 import QICLean.Analysis.Optimization.DensitySimplex
 import QICLean.Analysis.Optimization.HermitianCongruence
 import QICLean.Analysis.Optimization.HermitianMatrixCone
