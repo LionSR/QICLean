@@ -25,6 +25,7 @@ import QICLean.Spectral.Eigenvalue.KrausStateEffectCoupling
 import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.Eigenvalue.MatrixVarianceRadius
 import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
 import QICLean.Spectral.Eigenvalue.PositiveRayleighEigenvalue
 import QICLean.Spectral.Eigenvalue.RitzCompression
