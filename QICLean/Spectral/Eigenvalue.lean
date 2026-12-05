@@ -20,6 +20,7 @@ import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Spectral.Eigenvalue.HermitianNilpotent
 import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity
+import QICLean.Spectral.Eigenvalue.HermitianSylvesterNorm
 import QICLean.Spectral.Eigenvalue.KramersDegeneracy
 import QICLean.Spectral.Eigenvalue.KrausStateEffectCoupling
 import QICLean.Spectral.Eigenvalue.KyFanNorm
