@@ -16,6 +16,7 @@ import QICLean.Analysis.TraceNorm.ProjectiveTraceBound
 import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.RectangularTraceNormContinuity
 import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
 import QICLean.Analysis.TraceNorm.SourceContraction

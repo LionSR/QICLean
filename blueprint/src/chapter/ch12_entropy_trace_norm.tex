@@ -6211,6 +6211,83 @@ Theorem~\ref{thm:trace_norm_abs}.
     $T_-^2(\rho)=\rho$ and the diameter is infinite.
 \end{proof}
 
+\begin{lemma}[Continuity of the rectangular trace norm]
+    \label{lem:rectangular_trace_norm_coordinate_continuity}
+    \lean{Matrix.abs_rectangularTraceNorm_sub_le,
+        Matrix.rectangularTraceNorm_le_weighted_sum_entries,
+        Matrix.continuous_rectangularTraceNorm}
+    \leanok
+    \uses{thm:random_trace_duality}
+    The rectangular trace norm is continuous in the matrix entries.
+\end{lemma}
+\begin{proof}\leanok
+    The reverse triangle inequality bounds
+    $|\|A\|_{\tr}-\|B\|_{\tr}|$ by $\|A-B\|_{\tr}$. Expanding $A-B$
+    in the matrix units $E_{ij}$ then bounds this difference by
+    $\sum_{i,j}|A_{ij}-B_{ij}|\|E_{ij}\|_{\tr}$, which tends to zero
+    as the entries converge.
+\end{proof}
+
+\begin{lemma}[Reference embeddings preserve the amplified trace norm]
+    \label{lem:reference_isometry_amplified_trace_norm}
+    \lean{Matrix.bipartiteSlice_reference_sandwich,
+        Matrix.tensorMapId_reference_sandwich,
+        Matrix.one_kronecker_reference_isometry,
+        Matrix.rectangularTraceNorm_tensorMapId_reference_isometry}
+    \leanok
+    \uses{def:tensor_map_id,thm:random_trace_duality}
+    A linear map acting on the system commutes with the reference sandwich
+    $X\mapsto (I\otimes V)X(I\otimes W)^*$. In particular, if $W=V$
+    and $V^*V=I$, embedding the reference preserves the amplified output
+    trace norm for every input matrix.
+\end{lemma}
+\begin{proof}\leanok
+    Each reference slice of the sandwich is a linear combination of the
+    original slices, with coefficients $V_{iu}\overline{W_{jv}}$. The
+    system map commutes with this linear combination. Tensoring $V$
+    with an identity preserves isometry, and isometric left and right
+    embeddings do not change the nonzero singular values.
+\end{proof}
+
+\begin{theorem}[Input-sized references suffice for trace-norm tests on states]
+    \label{thm:input_sized_reference_trace_norm_states}
+    \lean{Matrix.rectangularTraceNorm_density_le_iff_unit_outerProduct,
+        Matrix.exists_unit_outerProduct_reference_schmidt,
+        Matrix.tensorMapId_density_bound_of_le,
+        Matrix.tensorMapId_density_bound_iff_min,
+        Matrix.tensorMapId_density_bound_iff_input_dimension,
+        Matrix.exists_pure_tensorMapId_density_max,
+        Matrix.tensorMapId_density_difference_bound_iff_input_dimension}
+    \leanok
+    \uses{def:density_matrices,def:tensor_map_id}
+    Let $T:\MN{d}\to\MN{b}$ be complex-linear. For joint density inputs,
+    a bound on $\|(T\otimes\operatorname{id}_r)(\rho)\|_{\tr}$ holds at
+    reference dimension $r$ if and only if it holds at dimension
+    $\min(d,r)$. Thus a bound holds at every finite reference dimension
+    if and only if it holds at $d$. For $d>0$, the largest value is attained
+    by a pure input at reference dimension $d$. In particular, testing a
+    replacement error for a fixed center uses the same reference dimension
+    by taking the difference of the two maps. This is a result for density
+    inputs, not an identification with the diamond norm of a general map.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{prop:schmidt_decomposition,lem:reference_isometry_amplified_trace_norm,
+        lem:rectangular_trace_norm_coordinate_continuity}
+    Spectrally decompose each density operator into unit-vector projectors;
+    the trace norm of its image is bounded by the weighted sum of their
+    image norms. A unit vector on $\mathbb C^d\otimes\mathbb C^r$ has a
+    Schmidt expansion using at most $\min(d,r)$ reference directions.
+    Removing the reference frame gives a unit vector on the smaller
+    space; reinserting the frame is an isometry and preserves the
+    output norm. Conversely, an isometry embeds the smaller reference
+    into the larger one. At dimension $d>0$, the objective is continuous
+    on a nonempty compact unit sphere, so it attains its maximum there.
+    This is the density-input argument used in
+    \cite[Theorem~3.51]{Watrous2018TheoryQuantumInformation}, without
+    invoking that theorem's identification with the completely bounded
+    trace norm under its Hermiticity-preserving hypothesis.
+\end{proof}
+
 \begin{definition}[Reference-extended replacement bound]
     \label{def:reference_replacement_bound}
     \lean{Matrix.IsReferenceReplacementBound}
