@@ -33,6 +33,7 @@ import QICLean.Spectral.Eigenvalue.SemisimpleTracePowers
 import QICLean.Spectral.Eigenvalue.ShiftedDensityClipping
 import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
+import QICLean.Spectral.Eigenvalue.SupportCompressionNorming
 import QICLean.Spectral.Eigenvalue.TailTraceNorm
 import QICLean.Spectral.Eigenvalue.VariationalBound
 import QICLean.Spectral.Eigenvalue.WordAlgebra
