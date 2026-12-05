@@ -1325,6 +1325,41 @@ Theorem~\ref{thm:trace_norm_abs}.
     Thus $kT(\rho)-\rho$ is positive semidefinite.
 \end{proof}
 
+\begin{definition}[Coordinate block pinching]
+    \label{def:coordinate_block_pinching}
+    \lean{Matrix.coordinateBlockPinch,Matrix.coordinateBlockPinch_conjTranspose,
+        Matrix.trace_coordinateBlockPinch,Matrix.coordinateBlockPinch_eq_self,
+        Matrix.coordinateBlockPinch_sub}
+    \leanok
+    Let $g$ assign a group label to each matrix coordinate. The map
+    $\Pi_g$ retains $A_{ij}$ if $g(i)=g(j)$, and otherwise sets it to zero.
+    It preserves trace, commutes with the adjoint, respects subtraction,
+    and fixes every matrix already supported on the diagonal blocks.
+\end{definition}
+
+\begin{theorem}[Trace-norm contraction of pinching and Hermitian projection]
+    \label{thm:coordinate_block_pinching_trace_norm}
+    \lean{Matrix.rectangularTraceNorm_coordinateBlockPinch_le,
+        Matrix.rectangularTraceNorm_hermitianPart_le,
+        Matrix.rectangularTraceNorm_sub_hermitian_coordinateBlockPinch_le}
+    \leanok
+    \uses{def:coordinate_block_pinching,def:trace_norm}
+    For every complex matrix $A$, both $\Pi_g$ and the Hermitian-part map
+    $A\mapsto(A+A^\dagger)/2$ contract the trace norm. If $H$ is Hermitian
+    and already block diagonal, applying both operations to $A$ cannot
+    increase its trace-norm distance from $H$.
+\end{theorem}
+\begin{proof}\leanok
+    Separate one group at a time. At each step, conjugate by the diagonal
+    unitary that is $-1$ on that group and $+1$ off it, and average with the
+    original matrix. This cancels precisely its entries between the two
+    sets. The triangle inequality and unitary invariance give contraction
+    at each step, as in \cite[Section~IV.2]{Bhatia1997Matrix}.
+    Taking the Hermitian part contracts by the triangle inequality and
+    adjoint invariance. Apply the two contractions to $H-A$ to obtain
+    the distance bound.
+\end{proof}
+
 \section{Cone ratios and norm comparisons}
 
 \begin{definition}[Lower cone ratio]
@@ -3945,6 +3980,47 @@ Theorem~\ref{thm:trace_norm_abs}.
     and each subset sum is the corresponding event difference.
     The finite total variation identity gives both formulas and attains
     the maximum.
+\end{proof}
+
+\begin{definition}[Real diagonal of a replacement center]
+    \label{def:measurement_replacement_real_diagonal}
+    \lean{Matrix.realDiagonalCenter,Matrix.trace_realDiagonalCenter,
+        Matrix.PosSemidef.realDiagonalCenter,POVM.realDiagonalCenter_mem_density}
+    \leanok
+    For any proposed center $C$, put
+    $C_{\mathrm{rd}}=\operatorname{diag}(\operatorname{Re}C_{ii})$.
+    Its trace is $\operatorname{Re}\tr C$. The operation preserves
+    positive semidefiniteness and sends density matrices to density matrices.
+\end{definition}
+
+\begin{theorem}[Real diagonal centers suffice with finite references]
+    \label{thm:measurement_reference_real_diagonal}
+    \lean{Matrix.tensorMapId_tracePrepareMap_realDiagonalCenter,
+        POVM.coordinateBlockPinch_tensorMapId_effectReadoutMap,
+        POVM.referenceReplacement_realDiagonalCenter_le,
+        POVM.FiniteReferenceReadoutBound,POVM.FiniteReferenceReadoutBound.realDiagonalCenter,
+        POVM.exists_finiteReferenceReadoutBound_iff,
+        POVM.exists_finiteReferenceReadoutBound_trace_iff,
+        POVM.exists_finiteReferenceReadoutBound_density_iff}
+    \leanok
+    \uses{def:measurement_replacement_real_diagonal,
+        thm:coordinate_block_pinching_trace_norm}
+    Replacing $C$ by $C_{\mathrm{rd}}$ in a finite measurement readout
+    cannot increase the error on any positive joint input. In particular,
+    the attainable uniform trace-norm bounds over all finite reference
+    dimensions are unchanged by restricting complex centers to real
+    diagonal centers. This holds without a trace constraint, at any fixed
+    real trace, and for density centers, where the diagonal entries form
+    a probability vector.
+\end{theorem}
+\begin{proof}\leanok
+    The joint output is Hermitian and already block diagonal in the
+    classical label. Pinch the joint replacement in that label and
+    take its Hermitian part. Its reference marginal is Hermitian, so
+    the resulting replacement has center $C_{\mathrm{rd}}$. The two
+    trace-norm contractions apply to the joint difference pointwise.
+    The same projection works for every input and reference size.
+    The trace and positivity properties give the constrained reductions.
 \end{proof}
 
 \begin{theorem}[Exact trace memory of a finite POVM readout]

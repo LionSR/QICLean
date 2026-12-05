@@ -11,5 +11,6 @@ Authors: QICLean contributors
 import QICLean.Channel.Measurement.BinaryMeasurePrepareReference
 import QICLean.Channel.Measurement.EnvironmentInducedInstrument
 import QICLean.Channel.Measurement.InformationallyCompleteEffects
+import QICLean.Channel.Measurement.MeasurementCenterPinching
 import QICLean.Channel.Measurement.MeasurementConvexity
 import QICLean.Channel.Measurement.NoInformationWithoutDisturbance
