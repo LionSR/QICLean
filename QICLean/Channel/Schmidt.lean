@@ -9,6 +9,7 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Channel.Schmidt
 
 import QICLean.Channel.Schmidt.AGSPGeometricTails
+import QICLean.Channel.Schmidt.CoordinateSelector
 import QICLean.Channel.Schmidt.Decomposition
 import QICLean.Channel.Schmidt.FilterConjugation
 import QICLean.Channel.Schmidt.MaximalOverlap
