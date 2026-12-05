@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import QICLean.Algebra.PartialTrace
 import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.UnitDyadTesting
 import QICLean.Channel.Positive.TraceMemoryCoefficient
 
 /-!
@@ -81,6 +82,23 @@ theorem inducedTraceNorm_le (T : Mat a →ₗ[ℂ] Mat b) {k : ℝ} (hk : 0 ≤ 
     rintro v ⟨X, hX, rfl⟩
     exact (div_le_iff₀ ((traceNorm_pos_iff X).2 hX)).2 (h X)
   · rwa [inducedTraceNorm, Set.not_nonempty_iff_eq_empty.mp hT, Real.sSup_empty]
+
+/-- The trace-to-trace induced norm of a complex-linear map on full matrix
+algebras is attained on a dyad between unit vectors. The dyad need not be a
+projection. This is Watrous, Proposition 3.38. -/
+theorem exists_unit_dyad_inducedTraceNorm_eq [Nonempty (Fin a)]
+    (T : Mat a →ₗ[ℂ] Mat b) :
+    ∃ (u v : EuclideanSpace ℂ (Fin a)), ‖u‖ = 1 ∧ ‖v‖ = 1 ∧
+      inducedTraceNorm T = traceNorm (T (euclideanOuterProduct u v)) := by
+  obtain ⟨u, v, hu, hv, hopt⟩ := exists_unit_dyad_traceNorm_bound T
+  have hn : traceNorm (euclideanOuterProduct u v) = 1 := by
+    simpa only [rectangularTraceNorm_square] using
+      rectangularTraceNorm_euclideanOuterProduct_of_unit u v hu hv
+  refine ⟨u, v, hu, hv, le_antisymm ?_ ?_⟩
+  · exact inducedTraceNorm_le T (traceNorm_nonneg _) (by
+      simpa only [rectangularTraceNorm_square] using hopt)
+  · simpa only [hn, mul_one] using traceNorm_map_le_inducedTraceNorm T
+      (euclideanOuterProduct u v)
 
 /-- The triangle inequality for the trace-to-trace induced norm. -/
 theorem inducedTraceNorm_add_le (S T : Mat a →ₗ[ℂ] Mat b) :
