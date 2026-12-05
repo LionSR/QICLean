@@ -14,3 +14,4 @@ import QICLean.Channel.POVM.QuantumSteering
 import QICLean.Channel.POVM.SIC
 import QICLean.Channel.POVM.TraceMemory
 import QICLean.Channel.POVM.Uniqueness
+import QICLean.Channel.POVM.WorstCaseTraceRadius
