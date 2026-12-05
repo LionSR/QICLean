@@ -4316,6 +4316,99 @@ Theorem~\ref{thm:trace_norm_abs}.
     gives the induced-norm triangle inequality.
 \end{proof}
 
+\begin{lemma}[Reference lift of a trace-and-prepare map]
+    \label{lem:replacement_reference_center_norm}
+    \lean{Matrix.tensorMapId_tracePrepareMap_eq_kronecker_partialTraceLeft,
+        Matrix.rectangularTraceNorm_tensorMapId_tracePrepareMap,
+        Matrix.rectangularTraceNorm_tensorMapId_tracePrepareMap_sub}
+    \leanok
+    \uses{def:partial_trace,lem:rectangular_trace_norm_kronecker}
+    For every matrix $C$, the replacement $R_C(X)=\tr(X)C$ acts on a
+    joint input $\rho$ as
+    $(R_C\otimes\operatorname{id})(\rho)=C\otimes\rho_{\mathrm{ref}}$.
+    On a joint density input this has trace norm $\lVert C\rVert_{\tr}$,
+    and the difference for centers $C,D$ has norm $\lVert C-D\rVert_{\tr}$.
+    Neither center needs to be Hermitian. The channel and reference
+    conventions are those of \cite[Sections~2.3 and 3.3]{Watrous2018TheoryQuantumInformation}.
+\end{lemma}
+\begin{proof}\leanok
+    Apply the trace-and-prepare formula to each slice with the two
+    reference coordinates held fixed. Trace-norm multiplicativity and
+    the fact that the reference marginal has trace norm one give both
+    norm identities.
+\end{proof}
+
+\begin{definition}[Worst replacement error over finite references]
+    \label{def:finite_reference_replacement_radius}
+    \lean{Matrix.jointReplacementError,Matrix.finiteReferenceReplacementErrors,
+        Matrix.finiteReferenceReplacementRadius}
+    \leanok
+    For a proposed output center $C$ and a joint density matrix $\rho$,
+    take $\lVert(T\otimes\operatorname{id})(\rho)
+       -C\otimes\rho_{\mathrm{ref}}\rVert_{\tr}$.
+    The objective $F_T(C)$ is the supremum of this unhalved error over
+    all joint density inputs in all finite reference dimensions.
+\end{definition}
+
+\begin{theorem}[Bounds, stability, and convexity of the reference objective]
+    \label{thm:finite_reference_replacement_radius_stability}
+    \lean{Matrix.jointReplacementError_le_add_traceNorm_sub,
+        Matrix.jointReplacementError_bounds,Matrix.jointReplacementError_convexOn,
+        Matrix.jointReplacementError_le_finiteReferenceReplacementRadius,
+        Matrix.finiteReferenceReplacementRadius_le_iff,
+        Matrix.finiteReferenceReplacementRadius_bounds,
+        Matrix.abs_finiteReferenceReplacementRadius_sub_le,
+        Matrix.finiteReferenceReplacementRadius_convexOn,
+        Matrix.lipschitzWith_finiteReferenceReplacementRadius,
+        Matrix.finiteReferenceReplacementRadius_tracePrepareMap}
+    \leanok
+    \uses{def:finite_reference_replacement_radius,lem:replacement_reference_center_norm}
+    For a channel with nonzero input dimension, $F_T(C)$ is finite and is
+    the least uniform bound on the joint errors. It lies between
+    $\lVert C\rVert_{\tr}-1$ and $1+\lVert C\rVert_{\tr}$.
+    It is convex and satisfies
+    $|F_T(C)-F_T(D)|\le\lVert C-D\rVert_{\tr}$.
+    In the Hilbert--Schmidt norm its Lipschitz bound is $\sqrt{d_{\rm out}}$.
+    For the replacement channel $T=R_\sigma$ it is exactly
+    $F_T(C)=\lVert\sigma-C\rVert_{\tr}$.
+\end{theorem}
+\begin{proof}\leanok
+    The lifted channel output has norm one. The norm and reverse
+    triangle inequalities give the two bounds for each joint input,
+    hence for the supremum. Changing the center changes the joint
+    difference by $(C-D)\otimes\rho_{\mathrm{ref}}$, with norm exactly
+    $\lVert C-D\rVert_{\tr}$. Use this in both directions and then take
+    the supremum. For a fixed input the joint difference is affine in
+    the center and the norm is convex, so the supremum is convex too.
+    Compare the trace and Hilbert--Schmidt norms for the continuity
+    bound. When the channel is a replacement, every joint density
+    input gives the same error.
+\end{proof}
+
+\begin{theorem}[Attainment over closed classes of replacement centers]
+    \label{thm:finite_reference_replacement_radius_attainment}
+    \lean{Matrix.finiteReferenceReplacementRadius_sublevel,
+        Matrix.exists_isMinOn_finiteReferenceReplacementRadius,
+        Matrix.exists_density_isMinOn_finiteReferenceReplacementRadius,
+        Matrix.exists_isMin_finiteReferenceReplacementRadius,
+        Matrix.exists_trace_isMinOn_finiteReferenceReplacementRadius}
+    \leanok
+    \uses{thm:finite_reference_replacement_radius_stability}
+    The sublevel sets of $F_T$ are compact and convex. Every nonempty
+    closed class of centers contains a minimizer, including the
+    unrestricted class, density centers, and centers at any fixed real
+    trace. The last two classes require a nonzero output dimension.
+\end{theorem}
+\begin{proof}\leanok
+    Continuity makes each sublevel set closed, and the bound
+    $\lVert C\rVert_{\tr}\le F_T(C)+1$ bounds it in the
+    Hilbert--Schmidt norm. It is compact in finite dimension and convex
+    by convexity of $F_T$. Given any eligible center, intersect its
+    sublevel set with the closed eligible class and minimize there by
+    the extreme value theorem. Centers outside this sublevel set
+    cannot improve the minimum.
+\end{proof}
+
 \begin{theorem}[Quantitative comparison with replacement]
     \label{thm:trace_memory_replacement_comparison}
     \lean{Matrix.traceMemoryCoefficient_le_inducedTraceNorm_sub_tracePrepare,
