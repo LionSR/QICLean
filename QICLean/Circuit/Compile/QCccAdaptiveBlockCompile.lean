@@ -36,7 +36,7 @@ section BlockCompile
 
 /-- Equivalence collapsing a whole-site cell `{i} × Fin W` onto two distinct wires `w₁ ≠ w₂`
 when all other wires carry subsingleton (nonempty) spaces. -/
-private def twoWireSiteEquiv {N W : ℕ} [NeZero W] {w₁ w₂ : Fin W} (hw₁₂ : w₁ ≠ w₂)
+def twoWireSiteEquiv {N W : ℕ} [NeZero W] {w₁ w₂ : Fin W} (hw₁₂ : w₁ ≠ w₂)
     {T : Fin N × Fin W → Type} {A B : Type} (i : Fin N)
     (e1 : T (i, w₁) ≃ A) (e2 : T (i, w₂) ≃ B)
     (hsub : ∀ w, w ≠ w₁ → w ≠ w₂ → Unique (T (i, w))) :
@@ -60,6 +60,26 @@ private def twoWireSiteEquiv {N W : ℕ} [NeZero W] {w₁ w₂ : Fin W} (hw₁�
         have := hsub w h1 h2; exact Subsingleton.elim _ _
   right_inv := fun ⟨a, b⟩ ↦ Prod.ext
     (by simp [cast_eq]) (by simp [hw₁₂.symm, cast_eq])
+
+/-- Three-qudit unitary swapping the third register into the first and preparing a `B`-dimensional
+maximally entangled pair on the second and third registers. -/
+noncomputable def swapBell (B : ℕ) [NeZero B] :
+    Matrix ((Fin B × Fin B) × Fin B) ((Fin B × Fin B) × Fin B) ℂ :=
+  ((1 : Matrix (Fin B) (Fin B) ℂ) ⊗ₖ bellPrep B).submatrix
+    (Equiv.prodAssoc (Fin B) (Fin B) (Fin B)) (Equiv.prodAssoc (Fin B) (Fin B) (Fin B)) *
+    basisInclusion (Equiv.toEmbedding
+      { toFun := fun p : (Fin B × Fin B) × Fin B ↦ ((p.2, p.1.2), p.1.1)
+        invFun := fun p ↦ ((p.2, p.1.2), p.1.1)
+        left_inv := fun _ ↦ rfl
+        right_inv := fun _ ↦ rfl })
+
+/-- `swapBell B` is unitary. -/
+theorem swapBell_mem_unitaryGroup (B : ℕ) [NeZero B] :
+    swapBell B ∈ unitaryGroup ((Fin B × Fin B) × Fin B) ℂ :=
+  Submonoid.mul_mem _
+    (submatrix_equiv_mem_unitary.mpr
+      (kronecker_mem_unitary (one_mem _) (bellPrep_mem_unitaryGroup B)))
+    (mem_unitaryGroup_iff'.mpr (by rw [star_eq_conjTranspose]; exact basisInclusion_isIsometry _))
 
 /-- **Single-block compilation of uniform normal-form control (depth `0`) via within-site
 Stinespring dilation and `B`-dimensional Bell teleportation.** Every `IsUniformNormalControl` tree
@@ -168,19 +188,6 @@ theorem IsUniformNormalControl.exists_portRing_isQCccBlock_zero
   let J_tele (S : Finset (Fin N)) (v : ∀ i, Fin B × Fin B × Fin (R_m i)) :
       Matrix (Config fun p ↦ Zw p × F p) (Config (Qudits (Fin N) B)) ℂ :=
     Matrix.of fun q x ↦ ∏ i : Fin N, teleEntry S v i (eZW1 i (q (i, w₁))) (eZW2 i (q (i, w₂))) (x i)
-  let swapBell : Matrix ((Fin B × Fin B) × Fin B) ((Fin B × Fin B) × Fin B) ℂ :=
-    ((1 : Matrix (Fin B) (Fin B) ℂ) ⊗ₖ bellPrep B).submatrix
-      (Equiv.prodAssoc (Fin B) (Fin B) (Fin B)) (Equiv.prodAssoc (Fin B) (Fin B) (Fin B)) *
-      basisInclusion (Equiv.toEmbedding
-        { toFun := fun p : (Fin B × Fin B) × Fin B ↦ ((p.2, p.1.2), p.1.1)
-          invFun := fun p ↦ ((p.2, p.1.2), p.1.1)
-          left_inv := fun _ ↦ rfl
-          right_inv := fun _ ↦ rfl })
-  have hswapBell : swapBell ∈ unitaryGroup ((Fin B × Fin B) × Fin B) ℂ :=
-    Submonoid.mul_mem _
-      (submatrix_equiv_mem_unitary.mpr
-        (kronecker_mem_unitary (one_mem _) (bellPrep_mem_unitaryGroup B)))
-      (mem_unitaryGroup_iff'.mpr (by rw [star_eq_conjTranspose]; exact basisInclusion_isIsometry _))
   let eCoreIn (i : Fin N) : (Fin B × Fin B × Fin (R_m i)) × (Fin B × (Z i × Fin (R_l i))) ≃
       ((Fin B × Fin B) × Fin B) × (Fin (R_m i) × (Z i × Fin (R_l i))) :=
     { toFun := fun p ↦ (((p.1.1, p.1.2.1), p.2.1), (p.1.2.2, p.2.2))
@@ -194,7 +201,7 @@ theorem IsUniformNormalControl.exists_portRing_isQCccBlock_zero
   let U_site : ∀ i, Matrix
       (RegionConfig (fun p ↦ Zw p × F p) ((Geometry.portRing N W).cell (Sum.inl i)))
       (RegionConfig (fun p ↦ Xw p × E p) ((Geometry.portRing N W).cell (Sum.inl i))) ℂ := fun i ↦
-    ((if i ∈ order₀.toFinset then swapBell else 1) ⊗ₖ
+    ((if i ∈ order₀.toFinset then swapBell B else 1) ⊗ₖ
         (1 : Matrix (Fin (R_m i) × (Z i × Fin (R_l i))) _ ℂ)).submatrix
       ((eSiteOut i).trans (eCoreOut i)) ((eSiteIn i).trans (eCoreIn i))
   let u : Circuit (Geometry.portRing N W) KrausGate (fun p ↦ Xw p × E p) (fun p ↦ Zw p × F p) :=
@@ -202,10 +209,10 @@ theorem IsUniformNormalControl.exists_portRing_isQCccBlock_zero
   have hu_unitary : u.Forall KrausGate.ev KrausFamily.IsUnitary := by
     refine ⟨⟨fun ⟨b, hb⟩ ↦ ?_, fun s ↦ absurd (mem_biUnion_inlCells s.1) s.2⟩, fun _ ↦ trivial⟩
     rcases b with i | j
-    · have hcore : ((if i ∈ order₀.toFinset then swapBell else 1) ⊗ₖ
+    · have hcore : ((if i ∈ order₀.toFinset then swapBell B else 1) ⊗ₖ
           (1 : Matrix (Fin (R_m i) × (Z i × Fin (R_l i))) _ ℂ)) ∈ unitaryGroup _ ℂ := by
         refine kronecker_mem_unitary ?_ (one_mem _)
-        split_ifs; exacts [hswapBell, one_mem _]
+        split_ifs; exacts [swapBell_mem_unitaryGroup B, one_mem _]
       let eo := (eSiteOut i).trans (eCoreOut i); let ei := (eSiteIn i).trans (eCoreIn i)
       exact ⟨⟨inferInstanceAs (Unique Unit)⟩, fun _ ↦
         ⟨by dsimp only [Layer.gateFamily, wholeSiteLayer, KrausGate.ev, KrausFamily.single, U_site]
@@ -263,11 +270,11 @@ theorem IsUniformNormalControl.exists_portRing_isQCccBlock_zero
       rw [hemb1, hemb2, hxe1, hxe2]
       by_cases hi : i ∈ order₀.toFinset
       · rw [ite_eq_left hi, ite_eq_left hi]
-        have hsb : swapBell (((eZW1 i (q (i, w₁))).1, (eZW1 i (q (i, w₁))).2.1),
+        have hsb : swapBell B (((eZW1 i (q (i, w₁))).1, (eZW1 i (q (i, w₁))).2.1),
               (eZW2 i (q (i, w₂))).2.1) ((0, 0), x i) =
             if (eZW1 i (q (i, w₁))).1 = x i ∧ (eZW1 i (q (i, w₁))).2.1 = (eZW2 i (q (i, w₂))).2.1
             then invSqrt B else 0 := by
-          dsimp only [swapBell]; rw [mul_basisInclusion_apply]
+          unfold swapBell; rw [mul_basisInclusion_apply]
           simp only [submatrix_apply, Equiv.prodAssoc_apply, kroneckerMap_apply, one_apply,
             bellPrep_apply_zero, Equiv.coe_toEmbedding, Equiv.coe_fn_mk]
           by_cases h1 : (eZW1 i (q (i, w₁))).1 = x i <;>
