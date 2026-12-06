@@ -1650,14 +1650,14 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
         Kraus.finrank_le_of_le_range_mulLeft_mulRight,
         Kraus.finrank_le_of_le_range_mulLeft_mulRight_right}
     \leanok
-    Let $m,n,p,q,r,s,t,D\in\N$.
+    Let $m,n,r,p,q,r',s,t,D\in\N$.
     \begin{enumerate}
         \item If $1\le r$, $1\le m$, $r<n$, and $U\subseteq M_{m\times n}(\C)$
               is a complex subspace whose nonzero elements all have rank
               strictly exceeding $r$, then $\dim_{\C} U\le m(n-r)-1$.
               Symmetrically, if $1\le r$, $1\le n$, and $r<m$, then
               $\dim_{\C} U\le n(m-r)-1$.
-        \item For any $A\in M_{p\times q}(\C)$, $B\in M_{r\times s}(\C)$, and
+        \item For any $A\in M_{p\times q}(\C)$, $B\in M_{r'\times s}(\C)$, and
               complex subspace
               $U\subseteq\ran(C\mapsto A C B)\subseteq M_{p\times s}(\C)$ whose
               nonzero elements all satisfy $\rank(M)>t$, there exists a complex
@@ -1705,12 +1705,12 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
         P\,f(A C B)\,R & = (P P_L A)\,C\,(B R_R R) = A C B
         \notag
     \end{align}
-    for every $C\in M_{q\times r}(\C)$. On $U\subseteq\ran(C\mapsto A C B)$,
+    for every $C\in M_{q\times r'}(\C)$. On $U\subseteq\ran(C\mapsto A C B)$,
     $f$ is therefore injective and satisfies
     $\rank(Z)=\rank(P f(Z) R)\le\rank(f(Z))$, so
     $V=f(U)\subseteq M_{a\times b}(\C)$ satisfies $\dim_{\C} V=\dim_{\C} U$
     and $\rank(N)>t$ for every nonzero $N\in V$. Part~(3) follows immediately
-    by specializing~(2) to $p=q=r=s=D$ and applying~(1) to $V$.
+    by specializing~(2) to $p=q=r'=s=D$ and applying~(1) to $V$.
 \end{proof}
 
 \begin{theorem}[Universal confusability-span lower bound for positivity-improving maps]
