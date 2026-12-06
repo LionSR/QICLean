@@ -1580,7 +1580,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     in the computational basis pairs each term
     $\overline{\varphi(a,b)}A_{a,c}\psi(c,d)B_{b,d}$ identically on both sides.
     For~(2), specializing the rectangular two-sided rank-nullity identity of
-    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}(1) to $m=n=D$ yields
+    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound} to $m=n=D$ yields
     $\dim_{\C}\Phi(S)+\dim_{\C}(W\cap\ran\Psi)=\rank(X)\rank(Y)$ directly,
     since $R_{Y^\dagger,X}(A)=Y^\dagger A X$ and
     $R_{X,Y^\dagger}(C)=X C Y^\dagger$ on $\MN{D}$.
@@ -1819,9 +1819,11 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \begin{theorem}[Sharp complex determinantal rank-avoiding subspace bound]
     \label{thm:determinantal_rank_avoiding_subspace_bound}
     \lean{Kraus.finrank_le_mul_sub_of_forall_rank_gt,
+        Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul,
         Kraus.finrank_le_mul_sub_of_le_range_mulLeft_mulRight}
     \leanok
-    Let $m,n,r,D\in\N$, and write $k_+=\max(k,0)$ for truncated subtraction.
+    Let $m,n,r,p,q,r',s,t,D\in\N$, and write $k_+=\max(k,0)$ for truncated
+    subtraction.
     \begin{enumerate}
         \item If $U\subseteq M_{m\times n}(\C)$ is a complex subspace whose
               nonzero elements all satisfy $\rank(M)>r$, then
@@ -1829,9 +1831,14 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
               \cite{Flanders1962Spaces,Westwick1987Spaces}). In particular,
               $\dim_{\C} U\le (m-r)(n-r)$ when $r\le\min(m,n)$, and $U=\{0\}$
               when $r\ge\min(m,n)$.
-        \item Let $A,B\in\MN{D}$ and let
-              $U\subseteq\ran(C\mapsto A C B)\subseteq\MN{D}$ be a complex
-              subspace whose nonzero elements all satisfy $\rank(M)>r$. Then
+        \item For any rectangular matrices $A\in M_{p\times q}(\C)$ and
+              $B\in M_{r'\times s}(\C)$ and any complex subspace
+              $U\subseteq\ran(R_{A,B})\subseteq M_{p\times s}(\C)$ whose
+              nonzero elements all satisfy $\rank(M)>t$,
+              $\dim_{\C} U\le (\rank(A)-t)_+(\rank(B)-t)_+$. In particular, for
+              square matrices $A,B\in\MN{D}$ and any complex subspace
+              $U\subseteq\ran(C\mapsto A C B)\subseteq\MN{D}$ avoiding nonzero
+              matrices of rank at most $r$,
               $\dim_{\C} U\le (\rank(A)-r)_+(\rank(B)-r)_+$.
     \end{enumerate}
 \end{theorem}
@@ -1895,13 +1902,14 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $N\le\operatorname{ht}(\overline{\mathfrak{m}}_0)\le s=mn-\dim_{\C} U$ and
     hence $\dim_{\C} U\le mn-N=(m-r)(n-r)$.
 
-    For~(2), specializing the rectangular two-sided range bound of
-    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}(2) to $p=q=r=s=D$
-    (which compresses $U\subseteq\ran(C\mapsto A C B)$ into
-    $M_{\rank(A)\times\rank(B)}(\C)$ via
-    Theorem~\ref{thm:rank_avoiding_matrix_subspace_bound}(2) and applies~(1) to
-    the compressed image) gives
-    $\dim_{\C} U\le(\rank(A)-r)_+(\rank(B)-r)_+$.
+    For~(2), Theorem~\ref{thm:rank_avoiding_matrix_subspace_bound}(2) compresses
+    $U\subseteq\ran(R_{A,B})$ rank-preservingly to a complex subspace
+    $V\subseteq M_{\rank(A)\times\rank(B)}(\C)$ with $\dim_{\C} V=\dim_{\C} U$
+    whose nonzero elements all satisfy $\rank(N)>t$, and applying~(1) to $V$
+    yields $\dim_{\C} U=\dim_{\C} V\le(\rank(A)-t)_+(\rank(B)-t)_+$. The square
+    case $p=q=r'=s=D$ follows immediately by rewriting
+    $(C\mapsto A C)\circ(C\mapsto C B)=R_{A,B}$ via
+    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}.
 \end{proof}
 
 \begin{theorem}[Sharp universal confusability-span lower bound for positivity-improving maps]
@@ -2012,63 +2020,43 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     in both~(2) and~(3).
 \end{proof}
 
-\begin{theorem}[Rectangular two-sided rank-nullity and sharp determinantal compression]
+\begin{theorem}[Rectangular two-sided multiplication and rank-nullity]
     \label{thm:rect_two_sided_rank_sum_and_bound}
     \lean{Kraus.rectTwoSidedMul,
         Kraus.mulLeft_comp_mulRight_eq_rectTwoSidedMul,
-        Kraus.finrank_map_add_finrank_inf_range_rect_eq,
-        Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul}
+        Kraus.finrank_map_add_finrank_inf_range_rect_eq}
     \leanok
     For any $p,q,r,s\in\N$ and matrices $A\in M_{p\times q}(\C)$ and
     $B\in M_{r\times s}(\C)$, write
     $R_{A,B}:M_{q\times r}(\C)\to M_{p\times s}(\C)$ for the rectangular
     two-sided multiplication $R_{A,B}(C)=A C B$, which coincides on square
     matrices $A,B\in\MN{D}$ with the composition of left multiplication by $A$
-    and right multiplication by $B$.
-    \begin{enumerate}
-        \item For any $m,n\in\N$, any subspace $S\subseteq\MN{m}$ with
-              trace-orthogonal complement $W=S^\perp$, and any rectangular
-              matrices $X,Y\in M_{m\times n}(\C)$, the maps
-              $\Phi=R_{Y^\dagger,X}:\MN{m}\to\MN{n}$ and
-              $\Psi=R_{X,Y^\dagger}:\MN{n}\to\MN{m}$ satisfy
-              \begin{align}
-                  \dim_{\C}\Phi(S) + \dim_{\C}\bigl(W\cap\ran\Psi\bigr)
-                   & = \rank(X)\rank(Y).
-                  \notag
-              \end{align}
-        \item For any $p,q,r,s,t\in\N$, any $A\in M_{p\times q}(\C)$, any
-              $B\in M_{r\times s}(\C)$, and any complex subspace
-              $U\subseteq\ran(R_{A,B})\subseteq M_{p\times s}(\C)$ whose
-              nonzero elements all satisfy $\rank(M)>t$,
-              \begin{align}
-                  \dim_{\C} U & \le (\rank(A)-t)_+(\rank(B)-t)_+.
-                  \notag
-              \end{align}
-    \end{enumerate}
+    and right multiplication by $B$. For any $m,n\in\N$, any subspace
+    $S\subseteq\MN{m}$ with trace-orthogonal complement $W=S^\perp$, and any
+    rectangular matrices $X,Y\in M_{m\times n}(\C)$, the maps
+    $\Phi=R_{Y^\dagger,X}:\MN{m}\to\MN{n}$ and
+    $\Psi=R_{X,Y^\dagger}:\MN{n}\to\MN{m}$ satisfy
+    \begin{align}
+        \dim_{\C}\Phi(S) + \dim_{\C}\bigl(W\cap\ran\Psi\bigr)
+         & = \rank(X)\rank(Y).
+        \notag
+    \end{align}
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:rank_avoiding_matrix_subspace_bound,
-        thm:determinantal_rank_avoiding_subspace_bound}
-    For~(1), cycling factors inside the trace gives
-    $\tr(\Psi(C)A)=\tr(C\Phi(A))$ for all $A\in\MN{m}$ and $C\in\MN{n}$. By
-    nondegeneracy and reflexivity of the trace pairing on $\MN{m}$ and
-    $\MN{n}$, $(\ran\Psi)^\perp=\ker\Phi$, hence $(\ker\Phi)^\perp=\ran\Psi$
-    and $W\cap\ran\Psi=(S+\ker\Phi)^\perp$. Vectorizing matrix spaces
-    identifies $R_{A,B}$ with the Kronecker matrix $A\otimes B^T$, whose rank
-    is $\rank(A)\rank(B)$, giving
+    The square-matrix coincidence $(C\mapsto AC)\circ(C\mapsto CB)=R_{A,B}$
+    follows directly from matrix associativity. For the rank-nullity identity,
+    cycling factors inside the trace gives $\tr(\Psi(C)A)=\tr(C\Phi(A))$ for
+    all $A\in\MN{m}$ and $C\in\MN{n}$. By nondegeneracy and reflexivity of the
+    trace pairing on $\MN{m}$ and $\MN{n}$, $(\ran\Psi)^\perp=\ker\Phi$, hence
+    $(\ker\Phi)^\perp=\ran\Psi$ and $W\cap\ran\Psi=(S+\ker\Phi)^\perp$.
+    Vectorizing matrix spaces identifies $R_{A,B}$ with the Kronecker matrix
+    $A\otimes B^T$, whose rank is $\rank(A)\rank(B)$, giving
     $\dim_{\C}\ran\Phi=\rank(Y^\dagger)\rank(X)=\rank(X)\rank(Y)$. Combining
     rank-nullity for $\Phi$ and $\Phi|_S$ with
     $\dim_{\C}(S+\ker\Phi)+\dim_{\C}(S\cap\ker\Phi)=\dim_{\C} S+\dim_{\C}\ker\Phi$
     and $\dim_{\C}(S+\ker\Phi)^\perp=m^2-\dim_{\C}(S+\ker\Phi)$ yields the
     identity.
-
-    For~(2), Theorem~\ref{thm:rank_avoiding_matrix_subspace_bound}(2) compresses
-    $U$ rank-preservingly to a complex subspace
-    $V\subseteq M_{\rank(A)\times\rank(B)}(\C)$ with $\dim_{\C} V=\dim_{\C} U$
-    whose nonzero elements all satisfy $\rank(N)>t$. Applying
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(1) to $V$ yields
-    $\dim_{\C} U=\dim_{\C} V\le(\rank(A)-t)_+(\rank(B)-t)_+$.
 \end{proof}
 
 \begin{theorem}[Inductive multi-shot witness rank and codimension lower bounds]
@@ -2102,7 +2090,8 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \begin{proof}\leanok
     \uses{thm:confusability_span_kshot_char,
         thm:confusability_span_rank_obstructions,
-        thm:rect_two_sided_rank_sum_and_bound}
+        thm:rect_two_sided_rank_sum_and_bound,
+        thm:determinantal_rank_avoiding_subspace_bound}
     By Theorem~\ref{thm:confusability_span_kshot_char}, a $(k+1)$-shot
     zero-error bit provides nonzero vectors
     $\varphi,\psi\in(\C^D)^{\otimes(k+1)}$ such that
@@ -2133,9 +2122,12 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     Theorem~\ref{thm:confusability_span_kshot_char}, a contradiction. Hence
     every nonzero $Z\in W_1$ satisfies $\rank(Z)>1$. Meanwhile every nonzero
     $Z\in W_2\subseteq W$ satisfies $\rank(Z)>2$ by
-    Theorem~\ref{thm:confusability_span_rank_obstructions}. Applying
-    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound} to $W_1$ ($t=1$) and
-    $W_2$ ($t=2$) together with $\dim_{\C} W_2\le\dim_{\C} W$ yields
+    Theorem~\ref{thm:confusability_span_rank_obstructions}. Combining the
+    rectangular rank-nullity identity of
+    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound} with
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) applied to
+    $W_1$ ($t=1$) and $W_2$ ($t=2$) together with $\dim_{\C} W_2\le\dim_{\C} W$
+    yields
     \begin{align}
         xy & = \dim_{\C} W_1+\dim_{\C} W_2
         \le (x-1)(y-1)+\min\bigl(\dim_{\C} W,\,(x-2)_+(y-2)_+\bigr).
