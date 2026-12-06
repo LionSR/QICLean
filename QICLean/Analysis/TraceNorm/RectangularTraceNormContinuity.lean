@@ -10,8 +10,8 @@ import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 A finite matrix-unit expansion bounds the nuclear norm by a weighted sum
 of the entry magnitudes. With the reverse triangle inequality this gives
-continuity in the usual coordinate topology, without choosing a matrix
-norm instance.
+continuity in the usual coordinate topology, without fixing a choice of
+matrix norm.
 -/
 
 open scoped Matrix BigOperators

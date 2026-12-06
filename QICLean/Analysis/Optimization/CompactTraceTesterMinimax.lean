@@ -98,4 +98,26 @@ theorem exists_attained_traceTester_minimax (H : ι → Matrix n n ℂ)
       traceTesterDualPayoff H W from fun _ ↦ rfl] using
     SimplexAffineGame.exists_attained_simplex_minimax_of_affine hK hc hn L.toAffineMap hL
 
+/-- The primal minimax value over the probability simplex equals the dual supremum
+over the compact convex tester set. -/
+theorem sInf_sSup_traceTesterPayoff_eq_sSup_traceTesterDualPayoff (H : ι → Matrix n n ℂ)
+    {K : Set (ι → Matrix n n ℂ)} (hK : IsCompact K) (hc : Convex ℝ K) (hn : K.Nonempty) :
+    sInf ((fun p ↦ sSup ((traceTesterPayoff H p) '' K)) ''
+        SimplexAffineGame.probabilitySimplex ι) =
+      sSup ((traceTesterDualPayoff H) '' K) := by
+  let L := traceTesterScores H
+  have hL : Continuous L.toAffineMap := continuous_traceTesterScores H
+  have hprim (p : ι → ℝ) :
+      (traceTesterPayoff H p) '' K = (SimplexAffineGame.payoff p) '' (L.toAffineMap '' K) := by
+    rw [Set.image_image]
+    exact Set.image_congr fun W _ ↦ traceTesterPayoff_eq_simplexAffinePayoff H p W
+  have hdual :
+      (traceTesterDualPayoff H) '' K =
+        SimplexAffineGame.dualPayoff '' (L.toAffineMap '' K) := by
+    rw [Set.image_image]
+    rfl
+  simpa only [hprim, hdual] using
+    SimplexAffineGame.sInf_sSup_payoff_eq_sSup_dualPayoff
+      (hK.image hL) (hc.affine_image L.toAffineMap) (hn.image L.toAffineMap)
+
 end Matrix

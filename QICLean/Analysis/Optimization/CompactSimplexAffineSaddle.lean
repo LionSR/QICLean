@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 import Mathlib.Analysis.Convex.StdSimplex
 import Mathlib.Topology.Sion
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
@@ -232,7 +231,6 @@ theorem exists_attained_simplex_minimax {K : Set ((ι → ℝ) × ℝ)}
     exact hbound w hw
   · rintro _ ⟨w, hw, rfl⟩
     exact (dualPayoff_le_payoff hp w).trans (hbound w hw)
-
 
 /-- The worst-case optimization and its dual have the same real value. The
 suprema are finite because each payoff is continuous on a compact test set. -/

@@ -336,20 +336,37 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{definition}[Amplified scalar trace functional]
     \label{def:scalar_trace_functional_amplified}
     \lean{Matrix.scalarTraceFunctional,Matrix.scalarTraceFunctional_apply,
-        Matrix.reindex_tensorMapId_scalarTraceFunctional,
-        Matrix.trace_mul_partialTraceLeft_weighted,
-        Matrix.trace_kronecker_diagonal_mul_eq_sum_slices}
+        Matrix.reindex_tensorMapId_scalarTraceFunctional}
     \leanok
     For an arbitrary complex matrix $A$, let $T_A(X)=\tr(AX)$, viewed as
     a one-dimensional matrix. On a joint input $P$, its amplification,
     with the one-dimensional factor suppressed, is
-    $B=\tr_{\mathrm{sys}}[(A\otimes I)P]$. For every reference matrix $V$,
+    $B=\tr_{\mathrm{sys}}[(A\otimes I)P]$.
+\end{definition}
+
+\begin{lemma}[Reference trace pairings for an amplified scalar functional]
+    \label{lem:scalar_trace_functional_trace_identities}
+    \lean{Matrix.trace_mul_partialTraceLeft_weighted,
+        Matrix.trace_kronecker_diagonal_mul_eq_sum_slices}
+    \leanok
+    \uses{def:scalar_trace_functional_amplified}
+    For every reference matrix $V$ and joint input $P$ with
+    $B=\tr_{\mathrm{sys}}[(A\otimes I)P]$,
     \[
         \tr(VB)=\tr[(A\otimes V)P].
     \]
-    If $V$ is diagonal, this is $\sum_i V_{ii}\tr(A P_{ii})$, where
-    $P_{ii}$ is the principal block at reference coordinate $i$.
-\end{definition}
+    If $V$ is diagonal, then
+    \[
+        \tr[(A\otimes V)P] = \sum_i V_{ii}\tr(A P_{ii}),
+    \]
+    where $P_{ii}$ is the principal block at reference coordinate $i$.
+\end{lemma}
+\begin{proof}\leanok
+    The first equality follows from the defining duality of the partial trace
+    and $(I\otimes V)(A\otimes I)=A\otimes V$. When $V$ is diagonal,
+    expanding the matrix product blockwise over reference coordinates leaves
+    only the diagonal blocks $P_{ii}$, giving the sum.
+\end{proof}
 
 \begin{lemma}[Unitary tests for a scalar functional]
     \label{lem:scalar_trace_functional_unitary_test}
@@ -366,7 +383,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     bounded by $c\tr Q$ on every positive $Q$ of the same size.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:trace_norm_duality_any_index}
+    \uses{thm:trace_norm_duality_any_index,lem:boundary_trace_norm_algebra,
+        lem:commuting_hermitian}
     Take the adjoint of the unitary in the trace-norm dual formula.
     The Hermitian real and imaginary parts of $V$ commute, so they have
     a common unitary diagonalization. Unitarity gives modulus one on the
@@ -391,15 +409,28 @@ Theorem~\ref{thm:trace_norm_abs}.
     attains it at every reference size. No Hermiticity of $A$ is required.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{def:scalar_trace_functional_amplified,lem:scalar_trace_functional_unitary_test}
-    Take an attaining reference unitary and diagonalize it. Conjugate only
-    the reference of $P$ by the same basis change, preserving its trace
-    and positivity. The trace pairing becomes a sum of phase-weighted
-    pairings on positive principal blocks. If ordinary density inputs
-    give at most $c$, the modulus of that sum is at most $c$ times the sum
-    of the block traces. A product with a reference basis state gives
-    the reverse bound. The ordinary density maximum exists by compactness;
-    its spectral decomposition and the triangle inequality show that a
+    \uses{def:scalar_trace_functional_amplified,
+        lem:scalar_trace_functional_trace_identities,
+        lem:scalar_trace_functional_unitary_test,
+        thm:density_compact,thm:density_nonempty}
+    Choose a unitary $V$ attaining $\|(T_A\otimes\operatorname{id})(P)\|_{\tr}=|\tr(VB)|$,
+    and diagonalize it as $V=W\operatorname{diag}(z)W^\dagger$ with $|z_i|=1$.
+    Setting $P'=(I\otimes W)^\dagger P(I\otimes W)$ preserves positivity and
+    $\tr P'=\tr P$, and Lemma~\ref{lem:scalar_trace_functional_trace_identities}
+    gives
+    \[
+        \tr[(A\otimes V)P] = \tr\bigl[(A\otimes\operatorname{diag}(z))P'\bigr]
+        = \sum_i z_i\,\tr(A P'_{ii}).
+    \]
+    If ordinary density inputs give $|\tr(A\rho)|\le c$, then each positive
+    block $P'_{ii}$ satisfies $|\tr(A P'_{ii})|\le c\tr(P'_{ii})$, hence
+    \[
+        \Bigl\lvert\sum_i z_i\,\tr(A P'_{ii})\Bigr\rvert
+        \le \sum_i c\,\tr(P'_{ii}) = c\,\tr P' = c\,\tr P.
+    \]
+    A product with a reference basis state gives the reverse bound. The
+    ordinary density maximum exists by compactness of the nonempty density
+    set; its spectral decomposition and the triangle inequality show that a
     pure component attains at least that value.
 \end{proof}
 
@@ -6423,10 +6454,10 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.rectangularTraceNorm_le_weighted_sum_entries,
         Matrix.continuous_rectangularTraceNorm}
     \leanok
-    \uses{thm:random_trace_duality}
     The rectangular trace norm is continuous in the matrix entries.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{thm:random_trace_duality}
     The reverse triangle inequality bounds
     $|\|A\|_{\tr}-\|B\|_{\tr}|$ by $\|A-B\|_{\tr}$. Expanding $A-B$
     in the matrix units $E_{ij}$ then bounds this difference by
@@ -6441,13 +6472,14 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.one_kronecker_reference_isometry,
         Matrix.rectangularTraceNorm_tensorMapId_reference_isometry}
     \leanok
-    \uses{def:tensor_map_id,thm:random_trace_duality}
+    \uses{def:tensor_map_id}
     A linear map acting on the system commutes with the reference sandwich
     $X\mapsto (I\otimes V)X(I\otimes W)^*$. In particular, if $W=V$
     and $V^*V=I$, embedding the reference preserves the amplified output
     trace norm for every input matrix.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{thm:random_trace_duality}
     Each reference slice of the sandwich is a linear combination of the
     original slices, with coefficients $V_{iu}\overline{W_{jv}}$. The
     system map commutes with this linear combination. Tensoring $V$
@@ -6479,13 +6511,25 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{prop:schmidt_decomposition,lem:reference_isometry_amplified_trace_norm,
         lem:rectangular_trace_norm_coordinate_continuity}
-    Spectrally decompose each density operator into unit-vector projectors;
-    the trace norm of its image is bounded by the weighted sum of their
-    image norms. A unit vector on $\mathbb C^d\otimes\mathbb C^r$ has a
-    Schmidt expansion using at most $\min(d,r)$ reference directions.
-    Removing the reference frame gives a unit vector on the smaller
-    space; reinserting the frame is an isometry and preserves the
-    output norm. Conversely, an isometry embeds the smaller reference
+    Spectrally decompose each density operator as
+    $\rho=\sum_i\lambda_i v_iv_i^\dagger$ with $\lambda_i\ge0$,
+    $\sum_i\lambda_i=1$, and unit vectors $v_i$; convexity of the trace norm
+    gives
+    \[
+        \lVert (T\otimes\operatorname{id}_r)(\rho)\rVert_{\tr}
+        \le \sum_i\lambda_i\,\lVert (T\otimes\operatorname{id}_r)(v_iv_i^\dagger)\rVert_{\tr}.
+    \]
+    Each unit vector $v\in\mathbb C^d\otimes\mathbb C^r$ admits a Schmidt
+    expansion
+    \[
+        v = \sum_{k<\min(d,r)} \sqrt{\lambda_k}\,e_k\otimes f_k
+    \]
+    using at most $\min(d,r)$ orthonormal reference vectors $f_k$.
+    Removing the reference isometry $V$ with columns $f_k$ gives a unit vector
+    $w$ on $\mathbb C^d\otimes\mathbb C^{\min(d,r)}$ with $v=(I\otimes V)w$,
+    and reinserting $V$ preserves the output trace norm by
+    Lemma~\ref{lem:reference_isometry_amplified_trace_norm}.
+    Conversely, an isometry embeds the smaller reference
     into the larger one. At dimension $d>0$, the objective is continuous
     on a nonempty compact unit sphere, so it attains its maximum there.
     This is the density-input argument used in
@@ -6604,10 +6648,11 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.rectangularTraceNorm_submatrix_le_half_trace_sum,
         Matrix.rectangularTraceNorm_single_one_eq_one}
     \leanok
-    For independent injective row and column selections $f,g$, the corner
-    $X_{fg}$ satisfies $\|X_{fg}\|_{\tr}\le\|X\|_{\tr}$. Every rectangular
-    matrix unit has trace norm one. If $P\ge0$, arbitrary selections, including
-    repeated coordinates, satisfy
+    Given row and column selections $f,g$, write $X_{fg}$ for the corner
+    submatrix with entries $(X_{fg})_{a,b}:=X_{f(a),g(b)}$. For independent
+    injective selections $f,g$, $\|X_{fg}\|_{\tr}\le\|X\|_{\tr}$. Every
+    rectangular matrix unit has trace norm one. If $P\ge0$, arbitrary
+    selections, including repeated coordinates, satisfy
     \[
         \|P_{fg}\|_{\tr}
         \le \sqrt{\tr P_{ff}}\sqrt{\tr P_{gg}}
@@ -6651,14 +6696,26 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:coordinate_corner_trace_norm,def:trace_norm_coordinate_selector}
-    Corner restriction contracts the trace norm, and an upper off-diagonal
-    matrix unit tensored with a reference basis projection attains one.
-    For positive inputs, the two distinct principal block traces sum to at
-    most the total trace. The arithmetic-mean bound on the cross block is
-    therefore at most one half for a density matrix. A qubit in the state
-    $(\lvert 0\rangle+\lvert 1\rangle)/\sqrt{2}$ tensored with the same
-    reference projection attains one half. Taking adjoints sends the upper
-    off-diagonal matrix unit to a lower one, which the selector maps to zero.
+    Corner restriction contracts the trace norm, and for any reference basis
+    vector $\lvert x\rangle$ the unit-trace-norm matrix
+    $E_{01}\otimes\ketbra{x}{x}$ satisfies
+    \[
+        (T_{01}\otimes\operatorname{id})(E_{01}\otimes\ketbra{x}{x}) = \ketbra{x}{x},
+        \qquad
+        \lVert\ketbra{x}{x}\rVert_{\tr} = 1.
+    \]
+    For positive inputs $P$, the two distinct principal block traces sum to at
+    most $\tr P$, so Lemma~\ref{lem:coordinate_corner_trace_norm} bounds the
+    cross block by $\tfrac12\tr P=\tfrac12$ on density matrices. The pure
+    qubit density $\rho_+=\tfrac12(\lvert0\rangle+\lvert1\rangle)(\langle0\rvert+\langle1\rvert)$
+    attains this bound:
+    \[
+        (T_{01}\otimes\operatorname{id})(\rho_+\otimes\ketbra{x}{x})
+        = \tfrac12\ketbra{x}{x},
+        \qquad
+        \bigl\lVert\tfrac12\ketbra{x}{x}\bigr\rVert_{\tr} = \tfrac12.
+    \]
+    Taking adjoints sends $E_{01}$ to $E_{10}$, which $T_{01}$ maps to zero.
 \end{proof}
 
 \begin{definition}[Basis measurement and preparation]

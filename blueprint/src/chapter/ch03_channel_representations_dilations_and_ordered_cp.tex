@@ -499,12 +499,13 @@ a common dilation space.
     on $\rank\rho$ indices. Take $B=\operatorname{diag}(\sqrt a)U^\dagger$
     and $R=U\operatorname{diag}(1/\sqrt a)$. The rank of a product is
     bounded by the rank of each factor, which in turn is at most
-    the row count of $B$. The preceding order isomorphism gives the
-    family. The construction also includes rank zero.
+    the row count of $B$. By the order isomorphism of
+    Theorem~\ref{thm:gram_effect_interval}, each $W_i$ corresponds to a
+    unique effect on these rows. The construction also includes rank zero.
 \end{proof}
 
-\begin{proposition}[Compact convex shared-density test families]
-    \label{prop:compact_density_substate_families}
+\begin{theorem}[Compact convex shared-density test families]
+    \label{thm:compact_density_substate_families}
     \lean{Matrix.densitySubstateFamilies,Matrix.mem_densitySubstateFamilies_iff_rank_gram,
         Matrix.convex_densitySubstateFamilies,Matrix.densitySubstateFamilies_nonempty,
         Matrix.isClosed_densitySubstateFamilies,Matrix.isCompact_densitySubstateFamilies}
@@ -516,7 +517,7 @@ a common dilation space.
     to the trace-normalized common Gram realization at rank $\rho$.
     It is nonempty for positive system dimension. Independent effects
     used in this set need not form a POVM.
-\end{proposition}
+\end{theorem}
 \begin{proof}\leanok
     The trace constraint is affine, and both $W_i\ge0$ and
     $\rho-W_i\ge0$ are closed convex constraints. Trace monotonicity
@@ -524,8 +525,9 @@ a common dilation space.
     compact set of positive matrices of trace at most one.
     Together with compactness of the density space, this gives a
     closed subset of a compact product. A density with all $W_i=0$
-    proves nonemptiness. The Gram realization follows from the
-    preceding theorem and the fact that its Gram has trace one.
+    proves nonemptiness. The Gram realization follows from
+    Theorem~\ref{thm:common_minimal_gram_effects} and the fact that its
+    Gram has trace one.
 \end{proof}
 
 \begin{lemma}[Minimality makes the auxiliary matrix surjective]
