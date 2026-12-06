@@ -280,7 +280,7 @@ private theorem absurd_quarter_le_approx_bound {ε a b : ℝ} (hε0 : 0 ≤ ε) 
 
 end Helpers
 
-/-! ### Sharp Disproof #1: Minimal `k = 1, ℓ = 0` classical-feedforward counterexample -/
+/-! ### First obstruction: Minimal `k = 1, ℓ = 0` classical-feedforward counterexample -/
 
 section DepthZeroFeedforwardCounterexample
 
@@ -603,7 +603,7 @@ theorem exists_isQCccAsymptoticConversion_not_tendsto_connectedCorrelation_portR
 
 end DepthZeroFeedforwardCounterexample
 
-/-! ### Sharp Disproof #2: Pure-state `|GHZ⟩` at `k = 1, ℓ = 2` and strict phase separation -/
+/-! ### Second obstruction: Pure-state `|GHZ⟩` at `k = 1, ℓ = 2` and strict phase separation -/
 
 section PureStateGHZSeparation
 

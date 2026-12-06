@@ -9,6 +9,7 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Circuit.Protocol
 
 import QICLean.Circuit.Protocol.GHZ
+import QICLean.Circuit.Protocol.QCccLightConeSeparation
 import QICLean.Circuit.Protocol.Teleportation
 import QICLean.Circuit.Protocol.WeightedGHZ
 import QICLean.Circuit.Protocol.ZeroRegister
