@@ -1980,3 +1980,226 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     Theorem~\ref{thm:kraus_transfer_map_block} yields the iterated statements
     in both~(2) and~(3).
 \end{proof}
+
+\begin{lemma}[Rectangular two-sided rank-nullity and sharp determinantal compression]
+    \label{lem:rect_two_sided_rank_sum_and_bound}
+    \lean{Kraus.rectTwoSidedMul,
+        Kraus.finrank_map_add_finrank_inf_range_rect_eq,
+        Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul}
+    \leanok
+    For any $p,q,r,s\in\N$ and matrices $A\in M_{p\times q}(\C)$ and
+    $B\in M_{r\times s}(\C)$, write
+    $R_{A,B}:M_{q\times r}(\C)\to M_{p\times s}(\C)$ for the rectangular
+    two-sided multiplication $R_{A,B}(C)=A C B$.
+    \begin{enumerate}
+        \item For any $m,n\in\N$, any subspace $S\subseteq\MN{m}$ with
+              trace-orthogonal complement $W=S^\perp$, and any rectangular
+              matrices $X,Y\in M_{m\times n}(\C)$, the maps
+              $\Phi=R_{Y^\dagger,X}:\MN{m}\to\MN{n}$ and
+              $\Psi=R_{X,Y^\dagger}:\MN{n}\to\MN{m}$ satisfy
+              \begin{align}
+                  \dim_{\C}\Phi(S) + \dim_{\C}\bigl(W\cap\ran\Psi\bigr)
+                   & = \rank(X)\rank(Y).
+                  \notag
+              \end{align}
+        \item For any $p,q,r,s,t\in\N$, any $A\in M_{p\times q}(\C)$, any
+              $B\in M_{r\times s}(\C)$, and any complex subspace
+              $U\subseteq\ran(R_{A,B})\subseteq M_{p\times s}(\C)$ whose
+              nonzero elements all satisfy $\rank(M)>t$,
+              \begin{align}
+                  \dim_{\C} U & \le (\rank(A)-t)_+(\rank(B)-t)_+.
+                  \notag
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:determinantal_rank_avoiding_subspace_bound}
+    For~(1), cycling factors inside the trace gives
+    $\tr(\Psi(C)A)=\tr(C\Phi(A))$ for all $A\in\MN{m}$ and $C\in\MN{n}$. By
+    nondegeneracy and reflexivity of the trace pairing on $\MN{m}$ and
+    $\MN{n}$, $(\ran\Psi)^\perp=\ker\Phi$, hence $(\ker\Phi)^\perp=\ran\Psi$
+    and $W\cap\ran\Psi=(S+\ker\Phi)^\perp$. Vectorizing matrix spaces
+    identifies $R_{A,B}$ with the Kronecker matrix $A\otimes B^T$, whose rank
+    is $\rank(A)\rank(B)$, giving
+    $\dim_{\C}\ran\Phi=\rank(Y^\dagger)\rank(X)=\rank(X)\rank(Y)$. Combining
+    rank-nullity for $\Phi$ and $\Phi|_S$ with
+    $\dim_{\C}(S+\ker\Phi)+\dim_{\C}(S\cap\ker\Phi)=\dim_{\C} S+\dim_{\C}\ker\Phi$
+    and $\dim_{\C}(S+\ker\Phi)^\perp=m^2-\dim_{\C}(S+\ker\Phi)$ yields the
+    identity.
+
+    For~(2), pick a basis of $\ran(A)\subseteq\C^p$ of size $a=\rank(A)$ and
+    assemble it into an injective matrix $P\in M_{p\times a}(\C)$ with left
+    inverse $P_L\in M_{a\times p}(\C)$ satisfying $P(P_L A)=A$. Applying the
+    same construction to $B^T$ and transposing yields $R_R\in M_{s\times b}(\C)$
+    and $R\in M_{b\times s}(\C)$ for $b=\rank(B)$ satisfying $B(R_R R)=B$. The
+    linear compression $f=R_{P_L,R_R}:M_{p\times s}(\C)\to M_{a\times b}(\C)$
+    satisfies $P f(Z) R=Z$ for every $Z\in\ran(R_{A,B})$, so $f$ is injective
+    on $U$ with $\rank(Z)\le\rank(f(Z))$. Applying
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound} to $f(U)$
+    yields $\dim_{\C} U=\dim_{\C} f(U)\le(a-t)_+(b-t)_+$.
+\end{proof}
+
+\begin{theorem}[Inductive multi-shot witness rank and codimension lower bounds]
+    \label{thm:confusability_span_inductive_multishot_bounds}
+    \lean{Kraus.exists_reshaped_succShot_rank_bounds}
+    \leanok
+    \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
+        def:confusability_span}
+    Let $D,k\in\N$ and let $K$ be a finite Kraus family on $\MN{D}$ whose map
+    $\E_K$ is positivity-improving (without assuming trace preservation). If
+    $\E_K$ admits no $k$-shot zero-error bit and admits a $(k+1)$-shot
+    zero-error bit, then there exist nonzero reshaped witness matrices
+    $X,Y\in M_{D\times D^k}(\C)$ whose ranks $x=\rank(X)$ and $y=\rank(Y)$
+    satisfy
+    \begin{align}
+        xy                   & \le (x-1)(y-1)+(x-2)_+(y-2)_+,
+        \notag                                                \\
+        x,\ y                & \ge 4,
+        \notag                                                \\
+        \max(x,y)            & \ge 5,
+        \notag                                                \\
+        x+y                  & \ge 10,
+        \notag                                                \\
+        xy                   & \ge 25,
+        \notag                                                \\
+        \dim_{\C} S(K)^\perp & \ge 9.
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:confusability_span_kshot_char,
+        thm:confusability_span_rank_obstructions,
+        lem:rect_two_sided_rank_sum_and_bound}
+    By Theorem~\ref{thm:confusability_span_kshot_char}, a $(k+1)$-shot
+    zero-error bit provides nonzero vectors
+    $\varphi,\psi\in(\C^D)^{\otimes(k+1)}$ such that
+    $\bra{\varphi}(N_0\otimes\cdots\otimes N_k)\ket{\psi}=0$ for all
+    $N_0,\dots,N_k\in S:=S(K)$. Fixing a bijection
+    $e:\{0,\dots,D-1\}^k\xrightarrow{\sim}\{0,\dots,D^k-1\}$, reshape
+    $\varphi$ and $\psi$ along the first tensor factor into nonzero
+    rectangular matrices $Y,X\in M_{D\times D^k}(\C)$ with entries
+    $Y_{a,t}=\varphi(a,e^{-1}(t))$ and $X_{c,s}=\psi(c,e^{-1}(s))$. For every
+    $A\in S$ and every tuple $(M_0,\dots,M_{k-1})\in S^k$, writing
+    $B_{t,s}=(M_0\otimes\cdots\otimes M_{k-1})_{e^{-1}(t),e^{-1}(s)}$,
+    expanding the matrix product trace gives
+    \begin{align}
+        \tr(Y^\dagger A X B^T)
+         & = \bra{\varphi}\bigl(A\otimes M_0\otimes\cdots\otimes M_{k-1}\bigr)\ket{\psi}
+        = 0.
+        \notag
+    \end{align}
+
+    Set $W=S^\perp$, $\Phi(A)=Y^\dagger A X\in\MN{D^k}$,
+    $\Psi(C)=X C Y^\dagger\in\MN{D}$, $W_1=\Phi(S)\subseteq\ran\Phi$, and
+    $W_2=W\cap\ran\Psi\subseteq\ran\Psi$. If some nonzero $Z=\Phi(A)\in W_1$
+    had $\rank(Z)\le 1$, then $Z=u w^T$ for nonzero vectors $u,w\in\C^{D^k}$,
+    and the nonzero vectors $\varphi'(b)=\overline{u(e(b))}$ and
+    $\psi'(d)=w(e(d))$ in $(\C^D)^{\otimes k}$ would satisfy
+    $\bra{\varphi'}(M_0\otimes\cdots\otimes M_{k-1})\ket{\psi'}=\tr(Z B^T)=0$
+    for all $M_0,\dots,M_{k-1}\in S$, producing a $k$-shot zero-error bit via
+    Theorem~\ref{thm:confusability_span_kshot_char}, a contradiction. Hence
+    every nonzero $Z\in W_1$ satisfies $\rank(Z)>1$. Meanwhile every nonzero
+    $Z\in W_2\subseteq W$ satisfies $\rank(Z)>2$ by
+    Theorem~\ref{thm:confusability_span_rank_obstructions}. Applying
+    Lemma~\ref{lem:rect_two_sided_rank_sum_and_bound} to $W_1$ ($t=1$) and
+    $W_2$ ($t=2$) together with $\dim_{\C} W_2\le\dim_{\C} W$ yields
+    \begin{align}
+        xy & = \dim_{\C} W_1+\dim_{\C} W_2
+        \le (x-1)(y-1)+\min\bigl(\dim_{\C} W,\,(x-2)_+(y-2)_+\bigr).
+        \notag
+    \end{align}
+    Since $x,y\ge 1$, the case $\min(x,y)\le 2$ would give
+    $xy\le(x-1)(y-1)=xy-x-y+1$ and $x+y\le 1$, impossible. Thus $x,y\ge 3$ and
+    $xy\le(x-1)(y-1)+(x-2)(y-2)$ rearranges to $(x-3)(y-3)\ge 4$. Setting
+    $a=x-3$ and $b=y-3$ forces $a,b\ge 1$ (so $x,y\ge 4$), $\max(a,b)\ge 2$
+    (so $\max(x,y)\ge 5$), $(a+b)^2\ge 4ab\ge 16$ (so $a+b\ge 4$ and
+    $x+y\ge 10$), $xy=(a+3)(b+3)=ab+3(a+b)+9\ge 25$, and
+    $\dim_{\C} W\ge xy-(x-1)(y-1)=x+y-1\ge 9$.
+\end{proof}
+
+\begin{theorem}[Unconditional regularized zero-error vanishing for $D\le 4$ and through codimension 8]
+    \label{thm:confusability_span_multishot_le_four_codim_eight}
+    \lean{Kraus.not_hasKShotZeroErrorBit_of_le_four,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_four,
+        Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_isPositivityImproving_of_le_four,
+        Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_four,
+        Kraus.not_hasKShotZeroErrorBit_of_codim_le_eight,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_codim_le_eight,
+        Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_codim_le_eight}
+    \leanok
+    \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
+        def:confusability_span, def:kraus_block,
+        thm:zero_error_dichotomy_positivity_improving}
+    Let $D\in\N$ and let $K$ be a finite Kraus family on $\MN{D}$.
+    \begin{enumerate}
+        \item (Unconditional $D\le 4$ all-shot vanishing, without trace
+              preservation.) If $D\le 4$ and $\E_K$ is positivity-improving,
+              then $\E_K$ transmits no $k$-shot zero-error bit for any
+              $k\in\N$, and hence $C_0(\E_K)=0$. Likewise, for any $n\in\N$, if
+              $D\le 4$ and $\E_K^n$ is positivity-improving, then
+              $C_0(\E_K^n)=0$.
+        \item (Unconditional $D\le 4$ regularized dichotomy at $q(E)$.) If
+              $1\le D\le 4$, $K$ is trace-preserving, and $E=\E_K$ has a
+              full-rank fixed point, then either $C_0(E^n)>0$ for every
+              $n\ge 0$, or $E$ is irreducible and primitive with
+              \begin{align}
+                  q(E)\le i(K)\le (D^2-\krausrk(K)+1)D^2,
+                  \notag
+              \end{align}
+              $E^{q(E)}$ is positivity-improving, and $C_0(E^n)=0$ for every
+              $n\ge q(E)$.
+        \item (All-shot vanishing through codimension 8 in all dimensions,
+              without trace preservation.) If $\E_K$ is positivity-improving
+              and $D^2\le\dim_{\C} S(K)+8$ (equivalently
+              $\operatorname{codim}_{\C} S(K)\le 8$), then $\E_K$ transmits no
+              $k$-shot zero-error bit for any $k\in\N$, and hence
+              $C_0(\E_K)=0$. Likewise, for any $n\in\N$, if $\E_K^n$ is
+              positivity-improving and $D^2\le\dim_{\C} S(K^{[n]})+8$, then
+              $C_0(\E_K^n)=0$.
+    \end{enumerate}
+    This upgrades the unconditional regularized form
+    of~\cite[Theorem~2]{Sanz2010Quantum} at the exact threshold $q(E)$ to all
+    $D\le 4$ and closes regularized vanishing in all dimensions through
+    $\operatorname{codim}_{\C} S(K^{[n]})\le 8$; the remaining open scope
+    restriction ($D\ge 5$ with non-commuting $S(K^{[n]})^\perp$ of dimension at
+    least 9 for $k\ge 3$, and $D\ge 7$ with
+    $\operatorname{codim}_{\C} S(K^{[n]})\ge 24$ for $k=2$) is documented
+    in~\cite{gap:spwc10_zero_error_capacity}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:positivity_improving_persistence,
+        thm:zero_error_dichotomy_positivity_improving,
+        thm:tensor_power_kraus_and_one_shot,
+        thm:kraus_transfer_map_block,
+        thm:confusability_span_inductive_multishot_bounds}
+    At $k=0$, the $0$-fold tensor power acts as the identity on
+    $1\times 1$ matrices, so any pair of trace-one states satisfies
+    $\tr(\rho_0\rho_1)=\tr(\rho_0)\tr(\rho_1)=1\neq 0$; thus no linear map
+    admits a $0$-shot zero-error bit.
+
+    For~(1), prove by induction on $k\in\N$ that $\E_K$ admits no $k$-shot
+    zero-error bit. The base case $k=0$ holds unconditionally. If $\E_K$ admits
+    no $k$-shot zero-error bit yet admits a $(k+1)$-shot zero-error bit, then
+    Theorem~\ref{thm:confusability_span_inductive_multishot_bounds} yields
+    matrices $X,Y\in M_{D\times D^k}(\C)$ with $\max(\rank(X),\rank(Y))\ge 5$,
+    contradicting $\rank(X),\rank(Y)\le D\le 4$. Thus $C_0(\E_K)=0$, and
+    passing to the blocked Kraus family $K^{[n]}$ via
+    Theorem~\ref{thm:kraus_transfer_map_block} yields $C_0(\E_K^n)=0$.
+
+    For~(2), apply
+    Theorem~\ref{thm:zero_error_dichotomy_positivity_improving}. In the first
+    alternative, one-shot transmission gives $C_0(E^n)>0$ for every $n$ by
+    Theorem~\ref{thm:tensor_power_kraus_and_one_shot}. In the second
+    alternative, Lemma~\ref{lem:positivity_improving_persistence} makes $E^n$
+    positivity-improving for every $n\ge q(E)$, so~(1) yields $C_0(E^n)=0$.
+
+    For~(3), proceed by the same induction on $k\in\N$. In the inductive step,
+    Theorem~\ref{thm:confusability_span_inductive_multishot_bounds} gives
+    $\dim_{\C} S(K)^\perp\ge 9$, contradicting
+    $\dim_{\C} S(K)^\perp=D^2-\dim_{\C} S(K)\le 8$. Hence $C_0(\E_K)=0$, and
+    passing to $K^{[n]}$ via Theorem~\ref{thm:kraus_transfer_map_block} gives
+    the iterated statement.
+\end{proof}

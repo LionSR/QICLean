@@ -5,7 +5,7 @@
 \input{command}
 \title{Zero-error capacity: regularized intermediate-window scope}
 \author{}
-\date{2026-12-02}
+\date{2026-12-06}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -20,15 +20,18 @@ in all dimensions, universal rank obstructions in $S(K)^\perp$, the sharp
 complex determinantal bound and resulting universal confusability-span lower
 bound $\dim_{\C} S(K) \ge 4D - 4$ (improving the elementary bound $2D + 1$ for
 $D \ge 3$), unconditional two-shot vanishing for $D \le 6$ and through
-codimension 23 in all dimensions (without trace preservation), and the
-unconditional regularized dichotomy at $q(E)$ for all $D \le 3$ have now been
-formalized as follows.\footnote{See
+codimension 23 in all dimensions (without trace preservation), and
+unconditional all-shot and regularized zero-error vanishing for all $D \le 4$
+and through codimension 8 in all dimensions (without trace preservation)---upgrading
+the unconditional regularized dichotomy at the exact index $q(E)$ to all
+$D \le 4$---have now been formalized as follows.\footnote{See
 \doclink{QICLean/Kraus/Wielandt/ZeroErrorCapacity},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilitySpan},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityLowDim},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityHigherCodim},
-\doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoShotBound}, and
-\doclink{QICLean/Kraus/Wielandt/ConfusabilityDeterminantalBound}, extending
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoShotBound},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityDeterminantalBound}, and
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityMultiShotBound}, extending
 \doclink{QICLean/Kraus/Wielandt/ZeroErrorDichotomy}.}
 Throughout, for a finite Kraus family $K = (K_i)_{i \in \iota}$ on $\MD$,
 we write $r = \dim_{\C}\operatorname{span}_{\C}\{K_i\}$ for its Kraus rank
@@ -302,28 +305,106 @@ $E_{K^{[n]}} = E_K^n$).
     \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_codim_le_twentyThree}, and
     \leanid{Kraus.not_hasKShotZeroErrorBit_two_pow_of_codim_le_twentyThree}.}
   \end{itemize}
+
+  \item \emph{Inductive multi-shot witness bounds, unconditional all-shot and
+  regularized vanishing for $D \le 4$ and through codimension 8 (without trace
+  preservation), and unconditional $D \le 4$ regularized dichotomy at $q(E)$.}
+  Generalizing two-sided rank-nullity and sharp determinantal compression to
+  rectangular matrices $X, Y \in M_{m \times n}(\C)$ gives, for every subspace
+  $S \subseteq \MN{m}$ with trace-orthogonal complement $W = S^\perp$,
+  $\Phi(A) = Y^\dagger A X \in \MN{n}$, and
+  $\Psi(C) = X C Y^\dagger \in \MN{m}$,
+  \begin{align}
+    \dim_{\C} \Phi(S) + \dim_{\C}\bigl(W \cap \operatorname{ran}\Psi\bigr)
+      = \operatorname{rank}(X)\operatorname{rank}(Y),
+    \label{eq:spwc10_zero_error_capacity_rect_rank_sum}
+  \end{align}
+  and bounds any subspace $U \subseteq \operatorname{ran}(C \mapsto A C B)$
+  whose nonzero elements have rank exceeding $t$ by
+  $\dim_{\C} U \le (\operatorname{rank}(A) - t)_+(\operatorname{rank}(B) - t)_+$.
+  Now suppose $E_K$ is positivity-improving on $\MD$ (without assuming trace
+  preservation), admits no $k$-shot zero-error bit, and admits a $(k + 1)$-shot
+  zero-error bit. Reshaping the $(k + 1)$-copy orthogonal pure states along the
+  first tensor factor produces nonzero matrices
+  $Y, X \in M_{D \times D^k}(\C)$ with ranks $x = \operatorname{rank}(X) \le D$
+  and $y = \operatorname{rank}(Y) \le D$ such that
+  $\tr(\Phi(A) B^T) = 0$ for every $A \in S(K)$ and every $k$-fold tensor
+  product $B$ of matrices in $S(K)$. Any rank-one element
+  $\Phi(A) = u w^T \in \Phi(S(K))$ would produce nonzero vectors
+  $\overline{u}, w \in (\C^D)^{\otimes k}$ orthogonal across $S(K)^{\otimes k}$
+  and hence a $k$-shot zero-error bit, contradicting the induction hypothesis.
+  Consequently $W_1 = \Phi(S(K)) \subseteq \operatorname{ran}\Phi$ avoids rank
+  at most one, while $W_2 = W \cap \operatorname{ran}\Psi \subseteq \operatorname{ran}\Psi$
+  avoids rank at most two by the universal rank-three obstruction in $S(K)^\perp$.
+  Combining (\ref{eq:spwc10_zero_error_capacity_rect_rank_sum}) with the
+  rectangular determinantal bounds ($t = 1$ on $W_1$ and $t = 2$ on $W_2$) and
+  $\dim_{\C} W_2 \le \dim_{\C} W$ yields
+  \begin{align}
+    xy \le (x - 1)(y - 1) + \min\bigl(\dim_{\C} W,\; (x - 2)_+(y - 2)_+\bigr).
+    \label{eq:spwc10_zero_error_capacity_multishot_ineq}
+  \end{align}
+  Because $x, y \ge 1$, (\ref{eq:spwc10_zero_error_capacity_multishot_ineq})
+  rules out $\min(x, y) \le 2$ and rearranges to $(x - 3)(y - 3) \ge 4$,
+  forcing $x, y \ge 4$, $\max(x, y) \ge 5$, $x + y \ge 10$, $xy \ge 25$, and
+  $\dim_{\C} S(K)^\perp = \dim_{\C} W \ge x + y - 1 \ge 9$. Since no map
+  admits a $0$-shot zero-error bit, induction on $k \in \N$ yields three
+  consequences:
+  \begin{itemize}
+    \item Every positivity-improving finite Kraus family $K$ on $\MD$ with
+    $D \le 4$ (without assuming trace preservation) transmits no $k$-shot
+    zero-error bit for any $k \in \N$ and therefore satisfies $C_0(E_K) = 0$;
+    likewise $C_0(E_K^n) = 0$ whenever $D \le 4$ and $E_K^n$ is
+    positivity-improving.
+    \item Passing to blocked powers upgrades the unconditional regularized
+    zero-error dichotomy of \cite[Theorem~2]{Sanz2010Quantum} at the exact
+    positivity-improving index $q(E)$ to all $1 \le D \le 4$.
+    \item In every dimension $D$, every positivity-improving finite Kraus
+    family $K$ with $\operatorname{codim}_{\C} S(K) \le 8$ (that is,
+    $D^2 \le \dim_{\C} S(K) + 8$, without assuming trace preservation)
+    transmits no $k$-shot zero-error bit for any $k \in \N$ and hence satisfies
+    $C_0(E_K) = 0$; likewise $C_0(E_K^n) = 0$ whenever $E_K^n$ is
+    positivity-improving and $D^2 \le \dim_{\C} S(K^{[n]}) + 8$.\footnote{In
+    \doclink{QICLean/Kraus/Wielandt/ConfusabilityMultiShotBound}: declarations
+    \leanid{Kraus.rectTwoSidedMul},
+    \leanid{Kraus.finrank_map_add_finrank_inf_range_rect_eq},
+    \leanid{Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul},
+    \leanid{Kraus.exists_reshaped_succShot_rank_bounds},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_of_le_four},
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_four},
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_isPositivityImproving_of_le_four},
+    \leanid{Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_four},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_of_codim_le_eight},
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_codim_le_eight}, and
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_codim_le_eight}.}
+  \end{itemize}
 \end{enumerate}
 
 \section{Remaining open scope restriction}
 The remaining scope restriction with respect to
 \cite[Theorem~2]{Sanz2010Quantum} is now strictly narrowed to dimensions
-$D \ge 4$ in the intermediate window
+$D \ge 5$ in the intermediate window
 \begin{align}
   q(E) \le n < i(K),
   \quad
-  \dim_{\C} S(K^{[n]}) \le D^2 - 2,
+  \dim_{\C} S(K^{[n]}) \le D^2 - 9,
   \quad
   S(K^{[n]})^\perp \text{ non-commuting},
   \label{eq:spwc10_zero_error_capacity_intermediate_window}
 \end{align}
 where $K^{[n]}$ is the length-$n$ blocked Kraus family of $E^n$ and
 $S(K^{[n]})$ denotes its confusability span. Within the regime
-(\ref{eq:spwc10_zero_error_capacity_intermediate_window}), two-shot
-zero-error vanishing is completely closed for all $D \le 6$ (for every
-positivity-improving $E_K^n$, without trace preservation) and for all
-$D \ge 7$ with $\operatorname{codim}_{\C} S(K^{[n]}) \le 23$. The remaining
-open cases are therefore $k$-shot vanishing for $k \ge 3$ in dimensions
-$D \ge 4$, together with $k = 2$ in dimensions $D \ge 7$ with
+(\ref{eq:spwc10_zero_error_capacity_intermediate_window}), all-shot vanishing
+for every $k \ge 1$ is completely closed for all $D \le 4$ and for all
+$D \ge 5$ with $\operatorname{codim}_{\C} S(K^{[n]}) \le 8$ (for every
+positivity-improving $E_K^n$, without trace preservation; at $D = 5$, where
+$\operatorname{codim}_{\C} S(K^{[n]}) \le (D - 2)^2 = 9$, only the extremal
+codimension $\operatorname{codim}_{\C} S(K^{[n]}) = 9$ remains open), while
+two-shot zero-error vanishing ($k = 2$) is completely closed for all $D \le 6$
+and for all $D \ge 7$ with $\operatorname{codim}_{\C} S(K^{[n]}) \le 23$. The
+remaining open cases are therefore strictly $k$-shot vanishing for $k \ge 3$ in
+dimensions $D \ge 5$ with non-commuting $S(K^{[n]})^\perp$ of dimension
+$\operatorname{codim}_{\C} S(K^{[n]}) \ge 9$, together with $k = 2$ in
+dimensions $D \ge 7$ with non-commuting $S(K^{[n]})^\perp$ of dimension
 $\operatorname{codim}_{\C} S(K^{[n]}) \ge 24$ (always bounded above by
 $(D - 2)^2$).
 
@@ -332,15 +413,17 @@ formalized cases above:
 \begin{itemize}
   \item Positivity improvement of a single copy $F = E_M$ on $\MN{D}$ does
   not force $F \otimes F$ to be positivity-improving on entangled inputs when
-  $D \ge 4$. In addition, the rank-one spectral obstruction ceases at
-  $D = 4$, since a nonzero traceless Hermitian matrix orthogonal to $S(M)$
-  can have two positive and two negative eigenvalues, permitting
-  $12 \le \dim_{\C} S(M) \le 15 < 16$ (with codimension one and all commuting
-  orthogonal complements $S(M)^\perp$ already covered for all $k \ge 1$, and
-  two-shot transmission unconditionally excluded for $D \le 6$ and through
-  $\operatorname{codim}_{\C} S(M) \le 23$ in all dimensions, whereas
-  $k \ge 3$ for $D \ge 4$ and $k = 2$ for $D \ge 7$ with
-  $\operatorname{codim}_{\C} S(M) \ge 24$ remain open).
+  $D \ge 4$. While the rank-one spectral obstruction ceases at $D = 4$
+  (permitting $12 \le \dim_{\C} S(M) \le 15 < 16$), the inductive rectangular
+  determinantal bound closes all $k \ge 1$ unconditionally for $D \le 4$ and
+  through $\operatorname{codim}_{\C} S(M) \le 8$ in all dimensions (alongside
+  all commuting $S(M)^\perp$, and two-shot transmission unconditionally
+  excluded for $D \le 6$ and through $\operatorname{codim}_{\C} S(M) \le 23$).
+  In dimensions $D \ge 5$ with non-commuting $S(M)^\perp$ of dimension at
+  least 9, however, $(x - 3)(y - 3) \ge 4$ admits integer solutions (beginning
+  at $x = y = 5$ with $\dim_{\C} S(M)^\perp = 9$), so the inductive
+  rank-avoiding bound no longer yields a contradiction for $k \ge 3$ (nor for
+  $k = 2$ when $D \ge 7$ and $\operatorname{codim}_{\C} S(M) \ge 24$).
 
   \item In the proof of \cite[Theorem~2]{Sanz2010Quantum}, the step from
   full-rank single-copy outputs at $q(E)$ to $C_0(E^n) = 0$ for all
@@ -348,14 +431,14 @@ formalized cases above:
   \cite{Cubitt2009Superactivation}. However, \cite{Cubitt2009Superactivation}
   establishes the strong-unextendibility characterization of $C_0(F) = 0$
   and studies superactivation rather than proving that single-copy
-  positivity improvement forces $C_0(F) = 0$ in general dimension $D \ge 4$.
+  positivity improvement forces $C_0(F) = 0$ in general dimension $D \ge 5$.
 \end{itemize}
 Closing the remaining gap in
 (\ref{eq:spwc10_zero_error_capacity_intermediate_window}) requires either
 proving that single-copy positivity improvement of a trace-preserving channel
 $E_M$ excludes rank-one operators in $(S(M)^{\otimes k})^\perp$ for all
-$k \ge 1$ even when $S(M)^\perp$ is non-commuting of dimension at least two,
-or exhibiting a counterexample in dimension $D \ge 4$.
+$k \ge 1$ even when $D \ge 5$ and $S(M)^\perp$ is non-commuting of dimension at
+least 9, or exhibiting a counterexample in dimension $D \ge 5$.
 
 \bibliographystyle{plain}
 \bibliography{references}
