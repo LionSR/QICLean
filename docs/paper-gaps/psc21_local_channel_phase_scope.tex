@@ -283,28 +283,103 @@ port chain.\footnote{Formal declarations:
     \leanid{QuantumCircuit.not_isQCccAsymptoticConversion_portChain_bellState_unbounded} in
     \doclink{QICLean/Circuit/Compile/QCccDepthLowerBound}.}
 
+\section{Physical-port light-cone factorization and strict separation of adaptive \textit{QCcc} phases}
+\label{sec:psc21_qccc_light_cone}
+
+Light-cone correlation factorization extends directly to the physical-port ring
+despite its zero-cost within-site cells: because every within-site cell
+$\{i\}\times\{0,\dots,W-1\}$ preserves site-aligned wire cuts
+$C(R)=R\times\{0,\dots,W-1\}$, every unbranched depth-$T$ port-ring protocol
+expands the Heisenberg support of any operator on $C(R)$ by at most $T$ steps
+in the cycle graph on $N$ sites. In particular, every depth-$T$ unitary
+dilation (at separation $2T$) and every measurement-free $k$-block
+$\mathrm{QCcc}$ protocol of per-block depth at most $\ell$ (at separation
+$2k\ell$) satisfies exact and approximate correlation factorization on
+site-aligned cuts from both wirewise and sitewise unit-trace product inputs,
+independently of arbitrary onsite ancillas on $D$.\footnote{Formal declarations:
+    \leanid{QuantumCircuit.Layer.lightCone_siteCut_portRing},
+    \leanid{QuantumCircuit.Circuit.lightCone_siteCut_portRing},
+    \leanid{QuantumCircuit.IsProtocol.traceAdjointMap_mem_supportedOperators_siteCut_portRing},
+    \leanid{QuantumCircuit.IsProtocol.traceAdjointMap_mul_of_isGraphSeparated_portRing},
+    \leanid{QuantumCircuit.IsProtocol.trace_mul_mul_eq_of_isGraphSeparated_portRing},
+    \leanid{QuantumCircuit.IsProtocol.trace_mul_mul_eq_of_isGraphSeparated_siteProduct_portRing},
+    \leanid{QuantumCircuit.IsApproxConversion.norm_trace_mul_mul_sub_le_of_isGraphSeparated_portRing},
+    \leanid{QuantumCircuit.IsApproxConversion.norm_trace_mul_mul_sub_le_of_isGraphSeparated_siteProduct_portRing},
+    \leanid{QuantumCircuit.IsUnitaryDilation.isProtocol},
+    \leanid{QuantumCircuit.isUnitaryDilation_of_isQCccBlock_nil},
+    \leanid{QuantumCircuit.IsMeasurementFreeQCccProtocol},
+    \leanid{QuantumCircuit.IsMeasurementFreeQCccProtocol.isQCccProtocol},
+    \leanid{QuantumCircuit.IsMeasurementFreeQCccProtocol.isProtocol},
+    \leanid{QuantumCircuit.IsUnitaryDilation.trace_mul_mul_eq_of_isGraphSeparated_portRing},
+    \leanid{QuantumCircuit.IsUnitaryDilation.trace_mul_mul_eq_of_isGraphSeparated_siteProduct_portRing},
+    \leanid{QuantumCircuit.IsMeasurementFreeQCccProtocol.trace_mul_mul_eq_of_isGraphSeparated_portRing},
+    \leanid{QuantumCircuit.IsMeasurementFreeQCccProtocol.trace_mul_mul_eq_of_isGraphSeparated_siteProduct_portRing},
+    \leanid{QuantumCircuit.IsMeasurementFreeQCccProtocol.norm_trace_mul_mul_sub_le_of_isGraphSeparated_portRing}, and
+    \leanid{QuantumCircuit.IsMeasurementFreeQCccProtocol.norm_trace_mul_mul_sub_le_of_isGraphSeparated_siteProduct_portRing} in
+    \doclink{QICLean/Circuit/Compile/QCccLightCone}.}
+
+Conversely, unconditional light-cone correlation factorization fails as soon as
+adaptive single-site measurements and classical feedforward are permitted inside
+a $\mathrm{QCcc}$ block, and this yields a strict phase separation from
+non-adaptive protocols:
+\begin{enumerate}
+    \item \emph{Minimal mixed-state obstruction ($k=1$, $\ell=0$).} For every
+          $N\ge2$, $W\ge1$, $d\ge2$, ancilla set $D$, and site $j\ne0$, a single
+          depth-$0$ $\mathrm{QCcc}$ block on the port ring (Hadamard on
+          $\{0,1\}$ at $(0,0)$, computational-basis measurement at $(0,0)$, and
+          conditional $0\leftrightarrow1$ swap at $(j,0)$) produces connected
+          correlation $\frac{1}{4}$ between unit-norm single-wire projectors on
+          $C(\{0\})$ and $C(\{j\})$. Choosing $j=\lfloor N/2\rfloor$ gives a
+          zero-depth, zero-error asymptotic $\mathrm{QCcc}$ conversion whose
+          antipodal connected correlation stays $\frac{1}{4}$ across distance
+          $\lfloor N/2\rfloor-1\to\infty$, ruling out non-adaptive asymptotic
+          conversion on the port ring.
+    \item \emph{Pure-state $\mathrm{GHZ}$ obstruction ($k=1$, $\ell=2$) and
+              strict phase separation.} Compressing the $(T_1=2,T_2=0)$ one-round
+          $\mathrm{GHZ}$ protocol into a single depth-$2$ $\mathrm{QCcc}$ block
+          on the $2M$-qubit ring ($D=\emptyset$, $B=2$) prepares the pure
+          zero-ancilla-interleaved $\mathrm{GHZ}$ state with connected
+          correlation $\frac{1}{4}$ at separation $2\lfloor M/2\rfloor-1\to\infty$.
+          Paired with a single depth-$0$ measure-and-reset $\mathrm{QCcc}$
+          block, $\ketbra{0\cdots0}{0\cdots0}$ and the interleaved
+          $\mathrm{GHZ}$ state are $\mathrm{QCcc}$ phase equivalent yet admit
+          neither non-adaptive asymptotic conversion nor (bounded or unbounded)
+          non-adaptive phase equivalence.\footnote{Formal declarations:
+              \leanid{QuantumCircuit.IsOneRoundConversion.exists_isQCccBlock_of_depth_zero} and
+              \leanid{QuantumCircuit.exists_isQCccBlock_depth_zero_reset} in
+              \doclink{QICLean/Circuit/Compile/QCccLightCone};
+              \leanid{QuantumCircuit.exists_isQCccBlock_depth_zero_correlated_portRing},
+              \leanid{QuantumCircuit.exists_isQCccAsymptoticConversion_not_tendsto_connectedCorrelation_portRing},
+              \leanid{QuantumCircuit.exists_isQCccBlock_withZeroAncillas_ghzState},
+              \leanid{QuantumCircuit.exists_isQCccProtocol_ghzState_connectedCorrelation},
+              \leanid{QuantumCircuit.isQCccPhaseEquivalent_zero_withZeroAncillas_ghzState},
+              \leanid{QuantumCircuit.not_isAsymptoticConversion_zero_withZeroAncillas_ghzState},
+              \leanid{QuantumCircuit.not_isBoundedAsymptoticConversion_zero_withZeroAncillas_ghzState},
+              \leanid{QuantumCircuit.not_isPhaseEquivalent_zero_withZeroAncillas_ghzState}, and
+              \leanid{QuantumCircuit.not_isBoundedPhaseEquivalent_zero_withZeroAncillas_ghzState} in
+              \doclink{QICLean/Circuit/Compile/QCccLightConeSeparation}.}
+\end{enumerate}
+
 \section{Remaining scope}
 The unrestricted enlarged-site phase relation is now sharply separated from the
 fixed-port $\mathrm{QCcc}$ relation of~\cite{Piroli2021LOCC}: its uniform-$B$
 bounded restriction embeds into $1$-block physical-port $\mathrm{QCcc}$ phase
 equivalence, whereas allowing $B(N)$ to grow with $N$ violates the fixed-port
-$\mathrm{QCcc}$ entanglement-capacity bound. Three pieces of the full source
+$\mathrm{QCcc}$ entanglement-capacity bound. Physical-port
+light-cone correlation factorization is proved for all measurement-free
+$\mathrm{QCcc}$ protocols and unitary dilations, while adaptive classical
+feedforward strictly separates $\mathrm{QCcc}$ phase equivalence from
+non-adaptive phase equivalence (already at $k=1$, $\ell=0$ for mixed states and
+$k=1$, $\ell=2$ for pure $\mathrm{GHZ}$ states). Two pieces of the full source
 framework remain open:
 \begin{enumerate}
     \item The classification asserting that every translation-invariant matrix
           product state belongs to the trivial fixed-block physical-port
           $\mathrm{QCcc}$ phase of~\cite{Piroli2021LOCC} is not yet proved in
           this library.
-    \item No converse inclusion from fixed-block $\mathrm{QCcc}$ phase
-          equivalence into non-adaptive bounded-base phase equivalence holds
-          (classical feedforward strictly enlarges the states reachable at low
-          depth); the exact relation between the whole-site adaptive port-ring
-          architecture and wire-level single-site $\mathrm{QCcc}$ blocks is
-          likewise not yet unified into a single simulation theorem.
-    \item The non-adaptive enlarged-site relation remains the ambient relation
-          for the light-cone correlation factorization results of Section~2;
-          restating downstream phase theorems directly inside the fixed-block
-          physical-port $\mathrm{QCcc}$ equivalence relation remains open.
+    \item The exact relation between the whole-site adaptive port-ring
+          architecture and wire-level single-site $\mathrm{QCcc}$ blocks is not
+          yet unified into a single simulation theorem.
 \end{enumerate}
 
 \bibliographystyle{alpha}
