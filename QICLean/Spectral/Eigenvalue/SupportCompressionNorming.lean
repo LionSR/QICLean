@@ -25,7 +25,6 @@ matrix expectation.
 noncomputable section
 
 open scoped Matrix.Norms.L2Operator InnerProductSpace ComplexOrder
-open WithLp
 
 namespace Matrix
 
@@ -147,7 +146,7 @@ omit [DecidableEq n] in
 expectations, and obeys every scalar action of the support frame. -/
 theorem support_frame_lift_unit_vector (U : Matrix n k ℂ) (hU : Uᴴ * U = 1)
     {w : EuclideanSpace ℂ k} (hw : ‖w‖ = 1) :
-    let v : EuclideanSpace ℂ n := toLp 2 (U *ᵥ w.ofLp)
+    let v : EuclideanSpace ℂ n := WithLp.toLp 2 (U *ᵥ w.ofLp)
     ‖v‖ = 1 ∧
       (∀ B : Matrix n n ℂ, star v.ofLp ⬝ᵥ (B *ᵥ v.ofLp) =
         star w.ofLp ⬝ᵥ ((Uᴴ * B * U) *ᵥ w.ofLp)) ∧
@@ -176,8 +175,8 @@ rectangular matrices. -/
 theorem norm_mulVec_eq_l2_opNorm_of_top_gram_mulVec
     {m : Type*} [Fintype m] (A : Matrix m n ℂ) {v : EuclideanSpace ℂ n}
     (hv : ‖v‖ = 1) (hG : (Aᴴ * A) *ᵥ v.ofLp = ((‖A‖ ^ 2 : ℝ) : ℂ) • v.ofLp) :
-    ‖(toLp 2 (A *ᵥ v.ofLp) : EuclideanSpace ℂ m)‖ = ‖A‖ := by
-  let z : EuclideanSpace ℂ m := toLp 2 (A *ᵥ v.ofLp)
+    ‖(WithLp.toLp 2 (A *ᵥ v.ofLp) : EuclideanSpace ℂ m)‖ = ‖A‖ := by
+  let z : EuclideanSpace ℂ m := WithLp.toLp 2 (A *ᵥ v.ofLp)
   have he : ⟪z, z⟫_ℂ = ((‖A‖ ^ 2 : ℝ) : ℂ) := by
     rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
     change star (A *ᵥ v.ofLp) ⬝ᵥ (A *ᵥ v.ofLp) = _
@@ -200,8 +199,8 @@ theorem exists_density_compression_lifting_norming_vectors
       ρ = U * D * Uᴴ ∧
       (∀ B : Matrix n n ℂ, (ρ * B).trace = (D * (Uᴴ * B * U)).trace) ∧
       (∀ w : EuclideanSpace ℂ (Fin ρ.rank), ‖w‖ = 1 →
-        let v : EuclideanSpace ℂ n := toLp 2 (U *ᵥ w.ofLp)
-        ‖v‖ = 1 ∧ ‖(toLp 2 (A *ᵥ v.ofLp) : EuclideanSpace ℂ m)‖ = ‖A‖ ∧
+        let v : EuclideanSpace ℂ n := WithLp.toLp 2 (U *ᵥ w.ofLp)
+        ‖v‖ = 1 ∧ ‖(WithLp.toLp 2 (A *ᵥ v.ofLp) : EuclideanSpace ℂ m)‖ = ‖A‖ ∧
           ∀ B : Matrix n n ℂ, star v.ofLp ⬝ᵥ (B *ᵥ v.ofLp) =
             star w.ofLp ⬝ᵥ ((Uᴴ * B * U) *ᵥ w.ofLp)) := by
   obtain ⟨D, U, hD, hDt, hU, hS, hf, he, hact⟩ := exists_density_support_compression hρ htr

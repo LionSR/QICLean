@@ -19,12 +19,16 @@ follow from optimality here.
 
 The reflection estimate is the finite-dimensional form of the construction
 in Stampfli, *The norm of a derivation*, Lemma 3 and Theorem 4.
+
+**Scope restriction (centered norming vector):** `norm_commutatorCLM_eq_of_centered_norming`
+and `norm_commutatorCLM_kronecker_one_attained` take a centered norming unit vector `(c, v)`
+as an explicit hypothesis rather than proving its existence for every matrix as in Stampfli's
+unconditional Theorem 4. See `docs/paper-gaps/stampfli70_centered_norming.tex`.
 -/
 
 noncomputable section
 
 open scoped Matrix.Norms.L2Operator Kronecker InnerProductSpace
-open WithLp
 
 namespace Matrix
 
@@ -99,10 +103,10 @@ theorem commutatorCLM_unitLineReflection_mulVec (A : Matrix n n ℂ) {v : Euclid
 /-- The reflected commutator has norm at least twice the perpendicular residual. -/
 theorem two_mul_perpendicular_residual_le_norm_commutator (A : Matrix n n ℂ)
     {v : EuclideanSpace ℂ n} (hv : ‖v‖ = 1) :
-    2 * ‖(toLp 2 (A *ᵥ v.ofLp - (star v.ofLp ⬝ᵥ (A *ᵥ v.ofLp)) • v.ofLp) :
+    2 * ‖(WithLp.toLp 2 (A *ᵥ v.ofLp - (star v.ofLp ⬝ᵥ (A *ᵥ v.ofLp)) • v.ofLp) :
       EuclideanSpace ℂ n)‖ ≤ ‖GaussianFilter.commutatorCLM A (unitLineReflection v)‖ := by
   have h := l2_opNorm_mulVec (GaussianFilter.commutatorCLM A (unitLineReflection v)) v
-  change ‖(toLp 2 (GaussianFilter.commutatorCLM A (unitLineReflection v) *ᵥ v.ofLp) :
+  change ‖(WithLp.toLp 2 (GaussianFilter.commutatorCLM A (unitLineReflection v) *ᵥ v.ofLp) :
     EuclideanSpace ℂ n)‖ ≤ _ at h
   rw [commutatorCLM_unitLineReflection_mulVec A hv, hv, mul_one] at h
   simpa only [WithLp.toLp_smul, norm_smul, Complex.norm_two] using h
@@ -112,9 +116,9 @@ minus the squared expectation at every unit vector. No norming or
 orthogonality assumption on its image is needed. -/
 theorem four_mul_centered_vector_energy_le_norm_commutatorCLM_sq [Nonempty n]
     (A : Matrix n n ℂ) {v : EuclideanSpace ℂ n} (hv : ‖v‖ = 1) :
-    4 * (‖(toLp 2 (A *ᵥ v.ofLp) : EuclideanSpace ℂ n)‖ ^ 2 -
+    4 * (‖(WithLp.toLp 2 (A *ᵥ v.ofLp) : EuclideanSpace ℂ n)‖ ^ 2 -
       ‖star v.ofLp ⬝ᵥ (A *ᵥ v.ofLp)‖ ^ 2) ≤ ‖GaussianFilter.commutatorCLM A‖ ^ 2 := by
-  let w : EuclideanSpace ℂ n := toLp 2 (A *ᵥ v.ofLp)
+  let w : EuclideanSpace ℂ n := WithLp.toLp 2 (A *ᵥ v.ofLp)
   let a := star v.ofLp ⬝ᵥ w.ofLp
   let u := w - a • v
   have hva : ⟪v, w⟫_ℂ = a := by
@@ -141,7 +145,7 @@ theorem four_mul_centered_vector_energy_le_norm_commutatorCLM_sq [Nonempty n]
 theorem norm_commutatorCLM_eq_of_centered_norming (A : Matrix n n ℂ) (c : ℂ)
     [Nonempty n] {v : EuclideanSpace ℂ n} (hv : ‖v‖ = 1)
     (hzero : star v.ofLp ⬝ᵥ ((A - c • 1) *ᵥ v.ofLp) = 0)
-    (hnorm : ‖(toLp 2 ((A - c • 1) *ᵥ v.ofLp) : EuclideanSpace ℂ n)‖ = ‖A - c • 1‖) :
+    (hnorm : ‖(WithLp.toLp 2 ((A - c • 1) *ᵥ v.ofLp) : EuclideanSpace ℂ n)‖ = ‖A - c • 1‖) :
     ‖GaussianFilter.commutatorCLM A (unitLineReflection v)‖ =
         2 * ‖A - c • 1‖ ∧
       ‖GaussianFilter.commutatorCLM A‖ = 2 * ‖A - c • 1‖ ∧
@@ -211,7 +215,7 @@ is an attaining Hermitian unitary for the enlarged derivation. -/
 theorem norm_commutatorCLM_kronecker_one_attained [Nonempty n] [Nonempty k]
     (A : Matrix n n ℂ) (c : ℂ) {v : EuclideanSpace ℂ n} (hv : ‖v‖ = 1)
     (hzero : star v.ofLp ⬝ᵥ ((A - c • 1) *ᵥ v.ofLp) = 0)
-    (hnorm : ‖(toLp 2 ((A - c • 1) *ᵥ v.ofLp) : EuclideanSpace ℂ n)‖ = ‖A - c • 1‖) :
+    (hnorm : ‖(WithLp.toLp 2 ((A - c • 1) *ᵥ v.ofLp) : EuclideanSpace ℂ n)‖ = ‖A - c • 1‖) :
     let J := unitLineReflection v ⊗ₖ (1 : Matrix k k ℂ)
     let D := GaussianFilter.commutatorCLM (A ⊗ₖ (1 : Matrix k k ℂ))
     J.IsHermitian ∧ J ∈ unitaryGroup (n × k) ℂ ∧ ‖D J‖ = ‖D‖ ∧

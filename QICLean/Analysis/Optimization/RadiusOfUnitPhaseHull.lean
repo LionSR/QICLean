@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
 import Mathlib.Analysis.Complex.Basic
@@ -26,41 +27,24 @@ namespace Complex
 
 variable {ι : Type*} [Fintype ι]
 
-private noncomputable def phaseAverageLM (v : ι → ℂ) : (ι → ℝ) →ₗ[ℝ] ℂ where
-  toFun p := ∑ i, p i • v i
-  map_add' p q := by simp [Finset.sum_add_distrib, add_smul]
-  map_smul' c p := by simp [Finset.smul_sum, mul_assoc]
-
 /-- Every point of the convex hull of a finite complex family is a finite
 probability average of that family, and conversely. -/
 theorem mem_convexHull_range_iff_exists_probabilityAverage {v : ι → ℂ} {z : ℂ} :
     z ∈ convexHull ℝ (Set.range v) ↔
       ∃ p : ι → ℝ, ((∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1) ∧ ∑ i, p i • v i = z := by
-  let f := phaseAverageLM v
-  let P : Set (ι → ℝ) := {p | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1}
-  have hP : Convex ℝ P := by
-    intro p hp q hq a b ha hb hab
-    refine ⟨fun i => add_nonneg (mul_nonneg ha (hp.1 i)) (mul_nonneg hb (hq.1 i)), ?_⟩
-    change ∑ i, (a * p i + b * q i) = 1
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hp.2, hq.2,
-      mul_one, mul_one, hab]
-  have he : convexHull ℝ (Set.range v) = f '' P := by
-    refine Set.Subset.antisymm (convexHull_min ?_ (hP.linear_image f)) ?_
-    · rintro _ ⟨i, rfl⟩
-      classical
-      refine ⟨fun j => if j = i then 1 else 0,
-        ⟨fun j => by by_cases hj : j = i <;> simp [hj], by simp⟩, ?_⟩
-      change ∑ j, (if j = i then (1 : ℝ) else 0) • v j = v i
-      rw [Finset.sum_eq_single i]
-      · simp
-      · intro j _ hj
-        simp [hj]
-      · simp
-    · rintro _ ⟨p, hp, rfl⟩
-      exact (convex_convexHull ℝ (Set.range v)).sum_mem (fun i _ => hp.1 i) hp.2
-        (fun i _ => subset_convexHull ℝ _ (Set.mem_range_self i))
-  rw [he]
-  rfl
+  classical
+  rw [convexHull_range_eq_exists_affineCombination]
+  constructor
+  · rintro ⟨s, w, hw0, hw1, hwx⟩
+    refine ⟨fun i ↦ if i ∈ s then w i else 0,
+      ⟨fun i ↦ by dsimp only; split_ifs with hi; exacts [hw0 i hi, le_rfl], ?_⟩, ?_⟩
+    · simpa [Finset.sum_ite_mem] using hw1
+    · rw [Finset.affineCombination_eq_linear_combination s v w hw1] at hwx
+      simpa [Finset.sum_ite_mem, ite_smul] using hwx
+  · rintro ⟨p, ⟨hp0, hp1⟩, hpz⟩
+    refine ⟨Finset.univ, p, fun i _ ↦ hp0 i, hp1, ?_⟩
+    rw [Finset.affineCombination_eq_linear_combination Finset.univ v p hp1]
+    exact hpz
 
 /-- A nearest point of a real convex set to zero gives a supporting real
 trace pairing. -/
