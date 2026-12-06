@@ -239,6 +239,68 @@ by one measurement, and bounds the trace distance below by the overlap.
     $+\infty\le+\infty$.
 \end{proof}
 
+\begin{theorem}[Trace payoff of one effect]
+    \label{thm:effect_testing_positive_part}
+    \lean{Matrix.IsHermitian.re_trace_posPart_sub_effect_eq,
+        Matrix.IsHermitian.re_trace_effect_le_posPart,
+        Matrix.IsHermitian.re_trace_effect_eq_posPart_iff,
+        Matrix.IsHermitian.re_trace_posPart_eq_half_traceNorm_add_trace}
+    \leanok
+    \uses{def:trace_norm}
+    For Hermitian $H=H_+-H_-$ and $0\le E\le\Id$, the greatest possible
+    $\operatorname{Re}\tr(EH)$ is $\tr H_+=(\lVert H\rVert_1+\tr H)/2$.
+    Equality holds exactly when $EH_+=H_+$ and $EH_-=0$.
+    These are the optimization and normalization used in
+    \cite[proof around Equation~(8.42)]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    The loss relative to $\tr H_+$ equals
+    $\operatorname{Re}\tr((\Id-E)H_+)+\operatorname{Re}\tr(EH_-)$.
+    Both terms are nonnegative. For positive semidefinite matrices, vanishing
+    trace pairing forces their product to vanish, giving the equality clause.
+    The positive support projection attains equality. Adding the trace and
+    nuclear-norm identities for the positive and negative parts gives the
+    normalization.
+\end{proof}
+
+\begin{definition}[Independent effect payoffs]
+    \label{def:trace_effect_payoffs}
+    \lean{Matrix.traceEffectPayoffs}
+    \leanok
+    For a finite family $H_i$ of square complex matrices, let $\mathcal T(H)$
+    be the set of numbers $\sum_i\operatorname{Re}\tr(E_iH_i)$ with
+    $0\le E_i\le\Id$ chosen separately for each $i$. There is no condition on
+    $\sum_i E_i$.
+\end{definition}
+
+\begin{theorem}[Exact interval of independent effect payoffs]
+    \label{thm:trace_effect_payoffs_interval}
+    \lean{Matrix.isGreatest_sum_trace_effect, Matrix.isLeast_sum_trace_effect,
+        Matrix.sum_trace_effect_eq_sum_posPart_iff, Matrix.convex_traceEffectPayoffs,
+        Matrix.isGreatest_sum_trace_effect_traceNorm, Matrix.traceEffectPayoffs_eq_Icc_parts,
+        Matrix.traceEffectPayoffs_eq_Icc_traceNorm}
+    \leanok
+    \uses{def:trace_effect_payoffs, thm:effect_testing_positive_part}
+    Suppose each $H_i$ is Hermitian. Write $t=\sum_i\tr H_i$ and
+    $N=\sum_i\lVert H_i\rVert_1$. Then
+    \[
+      \mathcal T(H)=\left[(t-N)/2,(t+N)/2\right]
+      =\left[-\textstyle\sum_i\tr (H_i)_-,\textstyle\sum_i\tr (H_i)_+\right].
+    \]
+    A maximizing family fixes every positive part and annihilates every
+    negative part. If $t=0$, the largest payoff is $N/2$ even if some individual
+    traces do not vanish.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Select each positive support projection separately for the upper endpoint,
+    and apply the same argument to $-H$ for the lower endpoint. A sum of
+    nonnegative losses vanishes exactly when every loss vanishes. Interpolating
+    the two endpoint effect families with the same weights in every coordinate
+    produces every intermediate payoff.
+\end{proof}
+
 \begin{definition}[Error of a binary test]
     \label{def:hypothesis_test_error}
     \lean{Matrix.hypothesisTestError}
@@ -262,7 +324,7 @@ by one measurement, and bounds the trace distance below by the overlap.
         Matrix.hypothesisTestError_posPartSupportProj,
         Matrix.isLeast_hypothesisTestError}
     \leanok
-    \uses{def:hypothesis_test_error, def:trace_norm}
+    \uses{def:hypothesis_test_error, def:trace_norm, thm:effect_testing_positive_part}
     Let $\rho,\sigma\in\MN d$ be Hermitian with unit trace, let $p\in\mathbb R$,
     and let $A=p\rho-(1-p)\sigma=A_+-A_-$ be the decomposition into positive
     and negative parts. For every effect $0\le P\le\Id$,

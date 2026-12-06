@@ -10,20 +10,24 @@ Authors: QICLean contributors
 
 import QICLean.Analysis.TraceNorm.ColumnSelection
 import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+import QICLean.Analysis.TraceNorm.OffDiagonalHermitianDouble
 import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
 import QICLean.Analysis.TraceNorm.PowerBound
 import QICLean.Analysis.TraceNorm.ProjectiveTraceBound
 import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.RectangularTraceNormContinuity
 import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
 import QICLean.Analysis.TraceNorm.SourceContraction
 import QICLean.Analysis.TraceNorm.SourceOnlyDensityError
+import QICLean.Analysis.TraceNorm.SubmatrixTraceNorm
 import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 import QICLean.Analysis.TraceNorm.TraceDistance
 import QICLean.Analysis.TraceNorm.TraceNormAbs
 import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.UnitDyadTesting
 import QICLean.Analysis.TraceNorm.Variational
 import QICLean.Analysis.TraceNorm.WeightedBlockCombination
 import QICLean.Analysis.TraceNorm.WeightedRectangular

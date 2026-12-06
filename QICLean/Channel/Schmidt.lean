@@ -9,16 +9,21 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Channel.Schmidt
 
 import QICLean.Channel.Schmidt.AGSPGeometricTails
+import QICLean.Channel.Schmidt.CoordinateSelector
 import QICLean.Channel.Schmidt.Decomposition
 import QICLean.Channel.Schmidt.FilterConjugation
+import QICLean.Channel.Schmidt.HermitianReferenceReduction
 import QICLean.Channel.Schmidt.MaximalOverlap
 import QICLean.Channel.Schmidt.NPositivitySpectralCriterion
 import QICLean.Channel.Schmidt.NormalizedApproximation
+import QICLean.Channel.Schmidt.NumericalRadiusTraceFunctional
 import QICLean.Channel.Schmidt.ProductOverlapBootstrap
 import QICLean.Channel.Schmidt.ProductOverlapPurity
 import QICLean.Channel.Schmidt.PureApproximationSpectralTail
+import QICLean.Channel.Schmidt.PureInputIsometryDiscrimination
 import QICLean.Channel.Schmidt.PureMarginalApproximation
 import QICLean.Channel.Schmidt.Rank
+import QICLean.Channel.Schmidt.ReferenceTraceNorm
 import QICLean.Channel.Schmidt.SchmidtTilt
 import QICLean.Channel.Schmidt.SurprisalMoment
 import QICLean.Channel.Schmidt.Threshold

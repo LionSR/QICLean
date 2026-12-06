@@ -8,6 +8,8 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Analysis.Optimization
 
+import QICLean.Analysis.Optimization.CompactSimplexAffineSaddle
+import QICLean.Analysis.Optimization.CompactTraceTesterMinimax
 import QICLean.Analysis.Optimization.ConicProgram
 import QICLean.Analysis.Optimization.DensitySimplex
 import QICLean.Analysis.Optimization.HermitianCongruence
@@ -18,3 +20,4 @@ import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
 import QICLean.Analysis.Optimization.QuantumNeymanPearson
 import QICLean.Analysis.Optimization.SemidefiniteDuality
 import QICLean.Analysis.Optimization.SemidefiniteProgram
+import QICLean.Analysis.Optimization.TraceEffectTesting

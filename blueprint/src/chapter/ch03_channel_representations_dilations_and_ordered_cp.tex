@@ -453,6 +453,81 @@ a common dilation space.
     of its columns gives $C^\dagger C\leq\Id_{R_2}$.
 \end{proof}
 
+\begin{theorem}[Effect interval of a Gram factor]
+    \label{thm:gram_effect_interval}
+    \lean{Matrix.gram_sandwich_mono,Matrix.mem_Icc_gram_iff_exists_effect,
+        Matrix.gram_sandwich_recover,Matrix.gram_sandwich_le_iff,
+        Matrix.gramEffectOrderIso,Matrix.sum_gram_sandwich_eq_gram_iff}
+    \leanok
+    \uses{lem:ordered_cp_rectangular_contraction_factorization}
+    For a rectangular matrix $B$, the image of the effect interval
+    $0\le E\le I$ under $E\mapsto B^\dagger E B$ is exactly
+    $[0,B^\dagger B]$. If $BR=I$, this map is an order isomorphism with
+    inverse $W\mapsto R^\dagger W R$. In that case the images of a
+    finite family of effects sum to $B^\dagger B$ if and only if the
+    effects sum to the identity.
+\end{theorem}
+\begin{proof}\leanok
+    Congruence preserves positive order. Conversely, for
+    $0\le W\le B^\dagger B$, apply the rectangular contraction
+    factorization to $\sqrt W$ and $B$. The resulting $C$ satisfies
+    $\sqrt W=CB$ and $C^\dagger C\le I$, so $E=C^\dagger C$ works.
+    Congruence by $R$ recovers $E$ by $BR=I$, so it also reflects
+    order. Linearity gives the claim about sums.
+\end{proof}
+
+\begin{theorem}[Common Gram factor at minimal dimension]
+    \label{thm:common_minimal_gram_effects}
+    \lean{Matrix.PosSemidef.exists_rank_gram_factor_rightInverse,
+        Matrix.rank_le_card_of_gram_factor,
+        Matrix.PosSemidef.exists_common_rank_gram_effects}
+    \leanok
+    \uses{lem:compact_spectral_isometry,thm:gram_effect_interval}
+    For any positive $\rho$ there is a Gram factor $B$ with
+    $B^\dagger B=\rho$ and a right inverse with exactly $\rank\rho$
+    rows in $B$. This is the least possible number of rows. For any
+    family $0\le W_i\le\rho$, there is a unique corresponding
+    family of effects on these rows for the chosen factor. No
+    invertibility of $\rho$ or sum constraint on the family is assumed.
+    For a finite decomposition $\sum_i W_i=\rho$, the effects form
+    a POVM; this is the mixed-ensemble measurement correspondence
+    associated with \cite{HughstonJozsaWootters1993Ensembles}.
+\end{theorem}
+\begin{proof}\leanok
+    Use the compact spectral representation
+    $\rho=U\operatorname{diag}(a)U^\dagger$ with $U^\dagger U=I$ and $a_j>0$
+    on $\rank\rho$ indices. Take $B=\operatorname{diag}(\sqrt a)U^\dagger$
+    and $R=U\operatorname{diag}(1/\sqrt a)$. The rank of a product is
+    bounded by the rank of each factor, which in turn is at most
+    the row count of $B$. The preceding order isomorphism gives the
+    family. The construction also includes rank zero.
+\end{proof}
+
+\begin{proposition}[Compact convex shared-density test families]
+    \label{prop:compact_density_substate_families}
+    \lean{Matrix.densitySubstateFamilies,Matrix.mem_densitySubstateFamilies_iff_rank_gram,
+        Matrix.convex_densitySubstateFamilies,Matrix.densitySubstateFamilies_nonempty,
+        Matrix.isClosed_densitySubstateFamilies,Matrix.isCompact_densitySubstateFamilies}
+    \leanok
+    \uses{def:density_matrices,thm:density_compact,thm:common_minimal_gram_effects}
+    Pairs $(\rho,(W_i)_i)$ with $\rho$ a density matrix and
+    $0\le W_i\le\rho$ for every label form a compact convex set
+    in the product of matrix coordinate spaces. This set is equivalent
+    to the trace-normalized common Gram realization at rank $\rho$.
+    It is nonempty for positive system dimension. Independent effects
+    used in this set need not form a POVM.
+\end{proposition}
+\begin{proof}\leanok
+    The trace constraint is affine, and both $W_i\ge0$ and
+    $\rho-W_i\ge0$ are closed convex constraints. Trace monotonicity
+    yields $0\le\tr(W_i)\le1$, so each coordinate lies in the
+    compact set of positive matrices of trace at most one.
+    Together with compactness of the density space, this gives a
+    closed subset of a compact product. A density with all $W_i=0$
+    proves nonemptiness. The Gram realization follows from the
+    preceding theorem and the fact that its Gram has trace one.
+\end{proof}
+
 \begin{lemma}[Minimality makes the auxiliary matrix surjective]
     \label{lem:ordered_cp_minimal_w_surjective}
     \lean{stinespringW_mulVec_surjective_of_minimal,
@@ -1626,3 +1701,126 @@ a common dilation space.
 \end{proof}
 
 %% =========================================================
+
+\section{Discrimination of isometric channels with a finite reference}
+
+\begin{definition}[Trace distance of sandwich outputs]
+    \label{def:sandwich_output_trace_distance}
+    \lean{Matrix.sandwichOutputTraceDistance}
+    \leanok
+    For matrices $V,W$ of the same rectangular size and a common square
+    input $X$, put
+    \[
+        D_{V,W}(X)=\tfrac12\|VXV^\dagger-WXW^\dagger\|_1.
+    \]
+    If $V^\dagger V=W^\dagger W=I$, the two sandwiches are
+    isometric channels.
+\end{definition}
+
+\begin{theorem}[Distance on a pure input]
+    \label{thm:isometry_outputs_pure_marginal_distance}
+    \lean{Matrix.sandwichOutputTraceDistance_pure,
+      Matrix.sandwichOutputTraceDistance_kronecker_identity_pure}
+    \leanok
+    Let $V$ and $W$ be isometries with the same input and output
+    spaces. For a unit vector $u$ in the input space,
+    \[
+        D_{V,W}(uu^\dagger)
+        = \sqrt{1-|\tr(V^\dagger Wuu^\dagger)|^2}.
+    \]
+    For a unit joint input $u$, put $\rho=\tr_R(uu^\dagger)$,
+    where $R$ is the retained reference. Then
+    \[
+        D_{V\otimes I_R,W\otimes I_R}(uu^\dagger)
+        = \sqrt{1-|\tr(V^\dagger W\rho)|^2}.
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:sandwich_output_trace_distance}
+    Both outputs are pure and normalized. Their vector overlap is
+    the pairing of the joint input with $(V^\dagger W)\otimes I_R$,
+    which equals $\tr(V^\dagger W\rho)$ by the defining trace
+    identity of the partial trace. Substitute this overlap in the
+    trace-distance formula for two pure states. This is the marginal
+    reduction used in \cite[Theorem~3.55]{Watrous2018TheoryQuantumInformation}.
+\end{proof}
+
+\begin{lemma}[Purification on a copy of the input]
+    \label{lem:unit_purification_on_copy}
+    \lean{Matrix.exists_unit_purification_copy}
+    \leanok
+    Every density matrix $\rho$ is the system marginal of a unit
+    vector on the system and an equal-dimensional reference.
+\end{lemma}
+
+\begin{proof}\leanok
+    Use the entries of $\sqrt{\rho}$ as the coefficients of the
+    joint vector. Its system marginal is
+    $\sqrt{\rho}(\sqrt{\rho})^\dagger=\rho$, and the trace of the
+    marginal equals the squared norm of the vector.
+\end{proof}
+
+\begin{lemma}[Extending a uniform pure-input bound]
+    \label{lem:sandwich_output_trace_distance_density_bound}
+    \lean{Matrix.sandwichOutputTraceDistance_le_of_pure_bound}
+    \leanok
+    If $D_{V,W}(uu^\dagger)\le C$ for every unit vector $u$,
+    then $D_{V,W}(X)\le C$ for every density matrix $X$. This
+    implication holds for arbitrary matrices $V,W$ of compatible sizes.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:sandwich_output_trace_distance}
+    Apply the difference of the two linear sandwich maps to a
+    spectral decomposition of $X$. Use the trace-norm triangle
+    inequality and the fact that the nonnegative eigenvalues of
+    $X$ sum to one.
+\end{proof}
+
+\begin{theorem}[Exact finite-reference optimum for two isometries]
+    \label{thm:isometry_outputs_exact_reference_optimum}
+    \lean{Matrix.exists_isometry_overlap_minimum_reference_attainment}
+    \leanok
+    For two isometries $V,W$ on an input space of positive dimension $d$,
+    let
+    \[
+        a=\min_{\rho\text{ density}}|\tr(V^\dagger W\rho)|.
+    \]
+    Every density input with any finite reference gives output
+    trace distance at most $\sqrt{1-a^2}$. A pure joint input
+    with a reference of dimension $d$ attains this value.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:isometry_outputs_pure_marginal_distance,
+        lem:unit_purification_on_copy,lem:sandwich_output_trace_distance_density_bound}
+    The trace pairing is continuous and the system density matrices
+    form a nonempty compact set. Every pure joint input has a
+    system marginal whose overlap modulus is at least $a$.
+    The pure-input formula and the spectral extension give the
+    upper bound. Purify a minimizing system density matrix on a copy
+    of the input space to attain the bound. The proof does not yet
+    reduce the maximizing joint input to a product state and does
+    not use arbitrary, possibly non-Hermitian, inputs.
+\end{proof}
+
+\begin{corollary}[Perfect finite-reference discrimination]
+    \label{cor:isometry_outputs_perfect_reference_test}
+    \lean{Matrix.exists_density_overlap_eq_zero_of_sandwichOutputTraceDistance_eq_one,
+      Matrix.exists_unit_sandwichOutputTraceDistance_eq_one_of_density_overlap_eq_zero}
+    \leanok
+    In positive input dimension, a finite-reference density input
+    can have output distance one
+    exactly when some system density matrix $\rho$ satisfies
+    $\tr(V^\dagger W\rho)=0$. Whenever this happens, a pure joint
+    input with a reference of dimension $d$ suffices.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:isometry_outputs_exact_reference_optimum,
+        thm:isometry_outputs_pure_marginal_distance,lem:unit_purification_on_copy}
+    Distance one forces the minimum overlap modulus to vanish by
+    the upper bound. Conversely a purification of a density matrix
+    with zero overlap gives distance one by the pure-input formula.
+\end{proof}
