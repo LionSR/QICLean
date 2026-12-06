@@ -86,6 +86,50 @@ theorem exists_log_cube_absorption_constant (a b K M : ℝ)
   have heq : K * (1 / K * A) = A := by field_simp [hK.ne']
   exact h.trans_eq heq
 
+
+/-- A positive-slope linear function of `N` cannot eventually be bounded above by a
+polylogarithmic expression `C * (1 + log (N + 1)) ^ p`. -/
+theorem not_eventually_linear_sub_le_polylog {a b C : ℝ} (ha : 0 < a) (hC : 0 ≤ C) (p : ℕ) :
+    ¬ ∀ᶠ N : ℕ in atTop, a * (N : ℝ) - b ≤ C * (1 + log ((N : ℝ) + 1)) ^ p := by
+  intro hev
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp hev
+  let K : ℝ := (C + 1) / a
+  have hK : 0 < K := by positivity
+  let r : ℝ := 1 / ((p + 1 : ℕ) : ℝ)
+  obtain ⟨A, hA1, hAM, hbound⟩ := exists_log_rpow_absorption 2 1 ((1 / (2 * K)) ^ r)
+    (max (N₀ : ℝ) (max 4 (2 * (|b| + 1) / a))) r zero_le_one (by positivity) (by positivity)
+  let N : ℕ := Nat.ceil A
+  have hNA : A ≤ (N : ℝ) := Nat.le_ceil A
+  have hNN₀ : N₀ ≤ N := by exact_mod_cast (le_max_left _ _).trans (hAM.trans hNA)
+  have hN4 : (4 : ℝ) ≤ (N : ℝ) :=
+    ((le_max_left _ _).trans (le_max_right _ _)).trans (hAM.trans hNA)
+  have hNb : 2 * (|b| + 1) / a ≤ A :=
+    ((le_max_right _ _).trans (le_max_right _ _)).trans hAM
+  have hNA1 : (N : ℝ) ≤ A + 1 := (Nat.ceil_lt_add_one (by linarith)).le
+  have hlog2 : log 2 ≤ 1 := by
+    have := log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num); linarith
+  have hstep : 1 + log ((N : ℝ) + 1) ≤ 2 + 1 * log (A + 1) := by
+    have hlog := log_le_log (by linarith) (show (N : ℝ) + 1 ≤ 2 * (A + 1) by linarith)
+    rw [log_mul (by norm_num) (by linarith)] at hlog; linarith
+  have hlogN : 0 ≤ log ((N : ℝ) + 1) := log_nonneg (by linarith)
+  have hpow := pow_le_pow_left₀ (by linarith) (hstep.trans hbound) (p + 1)
+  rw [mul_pow, show ((1 / (2 * K)) ^ r) ^ (p + 1) = 1 / (2 * K) by
+      simpa [r, one_div] using rpow_inv_natCast_pow (by positivity : 0 ≤ 1 / (2 * K))
+        (Nat.succ_ne_zero p),
+    show (A ^ r) ^ (p + 1) = A by
+      simpa [r, one_div] using rpow_inv_natCast_pow (by linarith : 0 ≤ A)
+        (Nat.succ_ne_zero p)] at hpow
+  have h1 : a * (N : ℝ) - b ≤ C * (1 + log ((N : ℝ) + 1)) ^ p := hN₀ N hNN₀
+  have h2 : C * (1 + log ((N : ℝ) + 1)) ^ p ≤ (a * K) * (1 / (2 * K) * A) := by
+    have hCK : C ≤ a * K := by dsimp only [K]; field_simp [ha.ne']; linarith
+    exact (mul_le_mul_of_nonneg_right hCK (pow_nonneg (by linarith) p)).trans
+      ((mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by linarith) (Nat.le_succ p))
+        (by positivity)).trans (mul_le_mul_of_nonneg_left hpow (by positivity)))
+  have h3 : (a * K) * (1 / (2 * K) * A) = a * A / 2 := by field_simp [hK.ne']
+  have h4 : 2 * (|b| + 1) ≤ A * a := (div_le_iff₀ ha).mp hNb
+  have hb_le : b ≤ |b| := le_abs_self b
+  nlinarith
+
 end Real
 
 section LogarithmicEnvelope

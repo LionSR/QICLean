@@ -406,6 +406,8 @@ inductive IsMeasurementFreeQCccProtocol (Γ : Geometry S) (D : Finset S) (B : �
       (h₂ : IsMeasurementFreeQCccProtocol Γ D B k ℓ Φ₂) :
       IsMeasurementFreeQCccProtocol Γ D B (k + 1) ℓ (Φ₂ ∘ₗ Φ₁)
 
+/-- Every measurement-free `k`-block `QCcc` protocol is a `k`-block `QCcc` protocol of the
+same per-block depth bound. -/
 theorem IsMeasurementFreeQCccProtocol.isQCccProtocol {Γ : Geometry S} {D : Finset S}
     {B k ℓ : ℕ} {X Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
@@ -415,6 +417,8 @@ theorem IsMeasurementFreeQCccProtocol.isQCccProtocol {Γ : Geometry S} {D : Fins
   | zero ℓ => exact .zero ℓ
   | succ h₁ _ ih => exact .succ h₁.isQCccBlock ih
 
+/-- Every measurement-free `k`-block `QCcc` protocol of per-block depth at most `ℓ` is an
+unbranched protocol of total depth at most `k * ℓ`. -/
 theorem IsMeasurementFreeQCccProtocol.isProtocol {Γ : Geometry S} {D : Finset S} {B k ℓ : ℕ}
     {X Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]

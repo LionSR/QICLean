@@ -6,6 +6,19 @@ only after at least three genuine occurrences across two files.
 
 ## Promoted
 
+### Linear growth beats polylogarithmic bounds — shared lemma (2026-12-06)
+
+- **Pattern:** Derive a contradiction from an eventual bound
+  `a * (N : ℝ) - b ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p` (`a > 0`, `C ≥ 0`)
+  by applying `Real.exists_log_rpow_absorption` with exponent `1 / (p + 1)` and
+  picking `N = Nat.ceil A`.
+- **Reuse:** `Real.not_eventually_linear_sub_le_polylog` in
+  `Analysis/Real/LogPowerAbsorption.lean` replaces the three local copies in
+  `Circuit/Compile/PortDepthLowerBound.lean`,
+  `Circuit/Compile/QCccDepthLowerBound.lean`, and
+  `Circuit/Protocol/QCccLightConeSeparation.lean`.
+- **Decision:** One shared analysis lemma suffices; no custom tactic is needed.
+
 ### Iterated integer time-shift covariance — shared lemmas (2026-12-02)
 
 - **Pattern:** Induct on `n` with `Function.iterate_succ_apply'` and a one-step

@@ -1013,7 +1013,7 @@ $N$ in asymptotic phase equivalence.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:qccc_port_ring_light_cone, lem:qccc_sequential_locc, lem:qccc_unit_trace_and_zero_product}
+    \uses{thm:qccc_port_ring_light_cone, lem:qccc_sequential_locc, lem:qccc_unit_trace_and_zero_product, lem:log_rpow_absorption}
     Apply the $2\times2$ Hadamard gate on $\{0,1\}$ at wire $(0,0)$, measure wire $(0,0)$ in the
     computational basis with empty unitary circuit, and apply the $0\leftrightarrow1$ swap at wire
     $(j,0)$ conditioned on outcome $1$. The two nonzero branches produce
@@ -1065,7 +1065,7 @@ $N$ in asymptotic phase equivalence.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:qccc_single_block_specializations, thm:ghz_measurement,
-        lem:ghz_weighted_covariance, thm:protocols_ring_approx_correlations}
+        lem:ghz_weighted_covariance, thm:protocols_ring_approx_correlations, lem:log_rpow_absorption}
     Applying Lemma~\ref{lem:qccc_single_block_specializations}(1) to the $(T_1=2,T_2=0)$ one-round
     $\mathrm{GHZ}$ preparation of Theorem~\ref{thm:ghz_measurement} yields~(1). Part~(2) evaluates
     the single-site $|0\rangle\langle0|$ covariance on sites $0$ and $2\lfloor M/2\rfloor$ via

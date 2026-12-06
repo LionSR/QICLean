@@ -191,54 +191,6 @@ private theorem bijective_singleSiteOutcome {S : Type} [DecidableEq S] (Γ : Geo
         KrausFamily.single]) ()⟩, by
       change cast _ (dite (s₀ = s₀) _ _) = u; rw [dite_eq_left rfl, cast_cast, cast_eq]⟩
 
-private theorem not_eventually_linear_sub_le_polylog {k : ℕ} {C a : ℝ} (hC : 0 ≤ C)
-    (ha : 0 < a) :
-    ¬ ∀ᶠ N : ℕ in atTop, a * (N : ℝ) - 3 ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ k := by
-  intro hev; obtain ⟨N₁, hN₁⟩ := eventually_atTop.mp hev
-  let m : ℕ := k + 1; let R : ℝ := max 1 (2 * C / a + 1)
-  have hR_pos : 0 < R := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
-  let M : ℝ := max (max (N₁ : ℝ) (R ^ 2)) (2 * (C + 4) / a) + 1
-  obtain ⟨A, hA1, hMA, hlogA⟩ := Real.exists_log_rpow_absorption 1 1 1 M
-    (1 / (2 * (m : ℝ))) zero_le_one zero_lt_one (by positivity)
-  let N : ℕ := Nat.floor A
-  have hN_leA : (N : ℝ) ≤ A := Nat.floor_le (by linarith)
-  have hA_lt : A < (N : ℝ) + 1 := Nat.lt_floor_add_one A
-  have hM_lt : max (max (N₁ : ℝ) (R ^ 2)) (2 * (C + 4) / a) < (N : ℝ) := by
-    dsimp [M] at hMA; linarith
-  have hN_ge : N₁ ≤ N := by
-    exact_mod_cast ((le_max_left _ _).trans (le_max_left _ _)).trans hM_lt.le
-  have hN_R2 : R ^ 2 < (N : ℝ) := lt_of_le_of_lt ((le_max_right _ _).trans (le_max_left _ _)) hM_lt
-  have hN_C : 2 * (C + 4) / a < (N : ℝ) := lt_of_le_of_lt (le_max_right _ _) hM_lt
-  have hN_le := hN₁ N hN_ge
-  have hx1 : (1 : ℝ) ≤ (N : ℝ) + 1 := by linarith [N.cast_nonneg (α := ℝ)]
-  have hpow : (1 + Real.log ((N : ℝ) + 1)) ^ k ≤ Real.sqrt ((N : ℝ) + 1) := by
-    have hlogN : 1 + Real.log ((N : ℝ) + 1) ≤ A ^ (1 / (2 * (m : ℝ))) := by
-      have := Real.log_le_log (by linarith) (by linarith : (N : ℝ) + 1 ≤ A + 1); linarith
-    have hexp : (k : ℝ) / (2 * (m : ℝ)) ≤ 1 / 2 := by
-      rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-      have : (k : ℝ) ≤ m := by exact_mod_cast Nat.le_succ k
-      linarith
-    calc (1 + Real.log ((N : ℝ) + 1)) ^ k
-        ≤ (A ^ (1 / (2 * (m : ℝ)))) ^ k :=
-          pow_le_pow_left₀ (by linarith [Real.log_nonneg hx1]) hlogN k
-      _ = A ^ ((k : ℝ) / (2 * (m : ℝ))) := by
-          rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith)]; congr 1; ring
-      _ ≤ A ^ (1 / 2 : ℝ) := Real.rpow_le_rpow_of_exponent_le hA1 hexp
-      _ = Real.sqrt A := (Real.sqrt_eq_rpow _).symm
-      _ ≤ Real.sqrt ((N : ℝ) + 1) := Real.sqrt_le_sqrt hA_lt.le
-  have hsqrt : Real.sqrt ((N : ℝ) + 1) ≤ (N : ℝ) / R + 1 := by
-    have hNR : R < (N : ℝ) / R := (lt_div_iff₀ hR_pos).mpr (by nlinarith)
-    have hmul : R * ((N : ℝ) / R) = (N : ℝ) := mul_div_cancel₀ _ hR_pos.ne'
-    exact Real.sqrt_le_iff.mpr ⟨by positivity, by nlinarith⟩
-  have hCR : C * ((N : ℝ) / R) ≤ (a / 2) * (N : ℝ) := by
-    have h2C : 2 * C ≤ R * a :=
-      (div_le_iff₀ ha).mp (by linarith [le_max_right (1 : ℝ) (2 * C / a + 1)])
-    have hdiv : C / R ≤ a / 2 := (div_le_div_iff₀ hR_pos (by norm_num)).mpr (by linarith)
-    calc C * ((N : ℝ) / R) = (C / R) * (N : ℝ) := by ring
-      _ ≤ (a / 2) * (N : ℝ) := mul_le_mul_of_nonneg_right hdiv (Nat.cast_nonneg N)
-  have hC4 : C + 4 < (a / 2) * (N : ℝ) := by have := (div_lt_iff₀ ha).mp hN_C; linarith
-  have hCpow := mul_le_mul_of_nonneg_left (hpow.trans hsqrt) hC; linarith
-
 private theorem absurd_quarter_le_approx_bound {ε a b : ℝ} (hε0 : 0 ≤ ε) (hε : ε < 1 / 16)
     (ha1 : a ≤ 1) (hb0 : 0 ≤ b) (hb1 : b ≤ 1)
     (h : (1 : ℝ) / 4 ≤ ε * a * b * (1 + 2 * 1 + ε)) : False := by
@@ -553,7 +505,8 @@ theorem exists_isQCccAsymptoticConversion_not_tendsto_connectedCorrelation_portR
       (ht.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4)))).exists
     rw [(hdata N hN2).2.2.2.2.2] at hNlt; norm_num at hNlt
   · intro ⟨k, C, ε, hC, hε, hev⟩
-    refine not_eventually_linear_sub_le_polylog (k := k) hC (by norm_num : (0 : ℝ) < 1 / 4) ?_
+    refine Real.not_eventually_linear_sub_le_polylog (b := 3)
+      (by norm_num : (0 : ℝ) < 1 / 4) hC k ?_
     filter_upwards [eventually_ge_atTop 2, hev,
       hε.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 16))] with N hN2 ⟨T, hT, hconv⟩ hεN
     by_contra hlt; push Not at hlt
@@ -812,7 +765,8 @@ theorem not_isAsymptoticConversion_zero_withZeroAncillas_ghzState :
       (fun M ↦ let ψ := withZeroAncillas (ghzState (ι := Fin M)
         ![Complex.invSqrtTwo, Complex.invSqrtTwo]); vecMulVec ψ (star ψ)) := by
   intro ⟨k, C, ε, hC, hε, hev⟩
-  refine not_eventually_linear_sub_le_polylog (k := k) hC (by norm_num : (0 : ℝ) < 1 / 2) ?_
+  refine Real.not_eventually_linear_sub_le_polylog (b := 3)
+    (by norm_num : (0 : ℝ) < 1 / 2) hC k ?_
   filter_upwards [eventually_ge_atTop 3, hev,
     hε.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 16))] with M hM ⟨T, hT, hconv⟩ hεM
   have : NeZero (M * 2) := ⟨by omega⟩
