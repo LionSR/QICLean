@@ -21,7 +21,7 @@ The bounds here are stated separately for each finite reference and apply
 to Hermitian families without requiring a normalization of their sum.
 -/
 
-open scoped Matrix Kronecker MatrixOrder ComplexOrder
+open scoped Matrix MatrixOrder ComplexOrder
 
 noncomputable section
 

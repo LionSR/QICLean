@@ -4005,10 +4005,11 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.rectangularTraceNorm_tensorMapId_effectReadoutMap,
         Matrix.tensorMapId_effectReadoutMap_sub_diagonal}
     \leanok
-    \uses{def:positive_effect_readout,lem:rectangular_trace_norm_block_diagonal}
+    \uses{def:positive_effect_readout,lem:rectangular_trace_norm_block_diagonal,
+        lem:boundary_trace_norm_algebra}
     For a finite family of matrices $F_i$, let
-    $\mathcal M_F(X)=\operatorname{diag}_i\tr(F_i X)$. On a joint input
-    $\rho$, the output of $\mathcal M_F\otimes\mathrm{id}$ is block
+    $T_F(X)=\operatorname{diag}_i\tr(F_i X)$. On a joint input
+    $\rho$, the output of $T_F\otimes\mathrm{id}$ is block
     diagonal. Its $i$th block is
     $L_\rho(F_i)=\operatorname{tr}_A[\rho(F_i\otimes I)]$ and its
     trace norm is the sum of the block trace norms. On a pure outer
@@ -4040,20 +4041,21 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.effectReadoutMap_reference_scalar_bound,
         Matrix.effectReadoutMap_reference_fixed_diagonal_isGreatest}
     \leanok
-    \uses{lem:povm_signed_readout_reference_blocks}
+    \uses{lem:povm_signed_readout_reference_blocks,lem:hermitian_state_expectation_interval}
     Let $F_i$ be a finite family of Hermitian matrices and put
     $S=\sum_i|F_i|$. The joint readout of a positive input $\rho$ with
     system marginal $\rho_A$ satisfies
     \begin{align}
-        \lVert(\mathcal M_F\otimes\mathrm{id})(\rho)\rVert_{\tr}
+        \lVert(T_F\otimes\mathrm{id})(\rho)\rVert_{\tr}
         &\le \tr(\rho_A S).
         \notag
     \end{align}
-    For density inputs with any finite reference this is bounded by
-    $\lambda_{\max}(S)$. The maximally entangled input with reference
-    dimension equal to the positive input dimension $d$ realizes
-    $\tr(S)/d$. These are finite-reference versions of the measurement
-    bounds in \cite[Eq.~(9)]{Puchala2018MeasurementDiscrimination}.
+    For density inputs on a nonzero-dimensional input space, with any
+    finite reference, this is bounded by $\lambda_{\max}(S)$. The
+    maximally entangled input with reference dimension equal to the
+    positive input dimension $d$ realizes $\tr(S)/d$. These are
+    finite-reference versions of the measurement bounds in
+    \cite[Eq.~(9)]{Puchala2018MeasurementDiscrimination}.
     In particular, if $S=cI$, then $c$ is the largest error over all
     finite references and is attained by that input. This applies to
     errors to a fixed diagonal replacement upon substituting
@@ -4062,8 +4064,15 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     Sum the signed-slice trace bounds over the outcome blocks. The
     sum of the slice traces is $\tr(\rho_A S)$ by the defining
-    identity of the partial trace. At a density input the largest
-    eigenvalue bounds this expectation. For the maximally entangled
+    identity of the partial trace. For a density input on a
+    nonzero-dimensional input space,
+    Lemma~\ref{lem:hermitian_state_expectation_interval} gives
+    \begin{align}
+        m &\le \operatorname{Re}\tr(\rho_A S) \le \lambda_{\max}(S) = M,
+        \notag
+    \end{align}
+    where $m=\lambda_{\min}(S)$ and $M=\lambda_{\max}(S)$ are the extreme
+    eigenvalues of $S$. For the maximally entangled
     input the norm of the $i$th block is $\lVert F_i\rVert_{\tr}/d$
     by transpose invariance, hence the value is $\tr(S)/d$. If $S$ is
     scalar, the upper bound equals this attained value.
