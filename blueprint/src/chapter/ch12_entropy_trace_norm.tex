@@ -4272,7 +4272,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         POVM.tripleError_le_traceNorm_readout_sub_density}
     \leanok
     \uses{def:probability_triple_extrema,lem:readout_center_density_diagonal}
-    Let $E_1,E_2,E_3$ be the effects of a POVM on a nonzero
+    Let $E_0,E_1,E_2$ be the effects of a POVM on a nonzero
     finite-dimensional input space. Its readout $T(\rho)$ is diagonal
     with probability coordinates $q_i(\rho)=\operatorname{tr}(E_i\rho)$.
     The attainable extrema are $m_i=\lambda_{\min}(E_i)$ and
@@ -4282,13 +4282,19 @@ Theorem~\ref{thm:trace_norm_abs}.
     increase the error at any input.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:hermitian_state_expectation_interval,lem:readout_center_density_diagonal}
     Positivity and the identity resolution give probability vectors.
-    The possible expectations of an effect form the interval between
-    its extreme eigenvalues; density matrices in the extreme
-    eigenspaces realize the endpoints. The trace norm of a real
-    diagonal matrix is the absolute sum of its diagonal. The diagonal
-    projection fixes every readout, so its contractivity on the
-    Hermitian difference gives the final claim.
+    For each effect $E_i$, the state expectation interval yields
+    \[
+        \{\operatorname{tr}(E_i\rho)\mid\rho\text{ a density matrix}\}
+        =[\lambda_{\min}(E_i),\lambda_{\max}(E_i)],
+    \]
+    so the coordinates lie in $[m_i,M_i]$ and density matrices in the
+    extreme eigenspaces realize both endpoints. The trace norm of a real
+    diagonal matrix is the absolute sum of its diagonal. Since the
+    diagonal projection fixes every readout,
+    $\operatorname{diag}(T(\rho)-C)=T(\rho)-\operatorname{diag}(C)$, its
+    contractivity on the Hermitian difference gives the final claim.
 \end{proof}
 
 \begin{theorem}[Exact replacement radii of a three-outcome readout]
@@ -4298,10 +4304,11 @@ Theorem~\ref{thm:trace_norm_abs}.
         POVM.isLeast_triple_densityCenterError,POVM.triple_positiveCenter_attains,
         POVM.isLeast_triple_unrestrictedCenterError,POVM.triple_densityCenterError_bounds}
     \leanok
-    \uses{lem:three_outcome_spectral_extrema}
+    \uses{lem:three_outcome_spectral_extrema,def:trace_memory_coefficient}
     With $w=\max_i(M_i-m_i)$, $L=\sum_i M_i-1$ and
-    $U=1-\sum_i m_i$, the output-state diameter in trace norm
-    is $2w$. The optimal error of a fixed replacement over ordinary
+    $U=1-\sum_i m_i$, the trace-memory coefficient is $\kappa(T)=w$ and
+    the output-state diameter in trace norm is attained and equals $2w$.
+    The optimal error of a fixed replacement over ordinary
     density inputs is $w$ when the center may be any matrix, and
     $R=\max\{w,2L/3,2U/3\}$ when it must be a density matrix.
     Both optima are attained and $w\le R\le4w/3$. These are
@@ -4309,13 +4316,28 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:probability_triple_unrestricted_center,thm:probability_triple_simplex_center,
-        lem:readout_center_density_diagonal}
+        lem:readout_center_density_diagonal,lem:three_outcome_spectral_extrema,
+        thm:trace_memory_coefficient_characterizations}
     Transfer the probability-triple diameter and the two attainable
-    diagonal centers to matrices. The triangle inequality gives a lower bound of half the
-    diameter for every center
-    at the pair attaining the diameter. For density centers, passing
-    to their diagonals gives probability centers with no greater
-    error, so the scalar lower bound also holds for all density centers.
+    diagonal centers to matrices; halving the attained output-state
+    diameter $2w$ gives $\kappa(T)=w$. For any matrix center $C$ with
+    worst-case error at most $R$ and any density pair $(P,Q)$ attaining
+    the diameter $2w$, the triangle inequality gives
+    \[
+        2w=\lVert T(P)-T(Q)\rVert_{\tr}
+        \le\lVert T(P)-C\rVert_{\tr}+\lVert T(Q)-C\rVert_{\tr}\le 2R,
+    \]
+    so $w\le R$. For a density center $C$, the diagonal projection
+    satisfies $\operatorname{diag}(T(\rho)-C)=T(\rho)-\operatorname{diag}(C)$,
+    giving
+    \[
+        \sum_i\lvert q_i(\rho)-C_{ii}\rvert
+        =\lVert T(\rho)-\operatorname{diag}(C)\rVert_{\tr}
+        \le\lVert T(\rho)-C\rVert_{\tr},
+    \]
+    so passing to the diagonal of $C$ yields a probability center with no
+    greater error, and the scalar lower bound transfers to all density
+    centers.
 \end{proof}
 
 \begin{example}[Sharp separation for noisy basis readout]

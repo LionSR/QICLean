@@ -21,7 +21,7 @@ open scoped BigOperators ComplexOrder Matrix MatrixOrder
 
 noncomputable section
 
-local notation "Mat" d => Matrix (Fin d) (Fin d) ℂ
+local notation "Mat " d:max => Matrix (Fin d) (Fin d) ℂ
 
 namespace Matrix
 
