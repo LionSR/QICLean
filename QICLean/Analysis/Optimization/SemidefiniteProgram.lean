@@ -57,6 +57,14 @@ theorem mul_eq_zero_of_trace_mul_eq_zero
       simp only [mul_assoc]
     _ = 0 := by rw [hroot, mul_zero, zero_mul]
 
+/-- A zero real trace pairing between positive-semidefinite matrices forces
+their product to vanish. -/
+theorem mul_eq_zero_of_re_trace_mul_eq_zero {X Y : Matrix n n ℂ}
+    (hX : X.PosSemidef) (hY : Y.PosSemidef) (h : (X * Y).trace.re = 0) :
+    X * Y = 0 := by
+  apply hX.mul_eq_zero_of_trace_mul_eq_zero hY
+  exact Complex.ext h (Complex.nonneg_iff.mp (hX.trace_mul_nonneg hY)).2.symm
+
 /-- Two positive-semidefinite matrices whose product vanishes have orthogonal support
 projections. -/
 theorem supportProj_mul_supportProj_eq_zero_of_mul_eq_zero

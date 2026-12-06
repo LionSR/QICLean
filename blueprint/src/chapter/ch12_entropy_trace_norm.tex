@@ -405,6 +405,107 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\tr\sqrt{A^\dagger A}=\tr(U^\dagger A)\leq\epsilon$.
 \end{proof}
 
+\begin{definition}[Amplified scalar trace functional]
+    \label{def:scalar_trace_functional_amplified}
+    \lean{Matrix.scalarTraceFunctional,Matrix.scalarTraceFunctional_apply,
+        Matrix.reindex_tensorMapId_scalarTraceFunctional}
+    \leanok
+    For an arbitrary complex matrix $A$, let $T_A(X)=\tr(AX)$, viewed as
+    a one-dimensional matrix. On a joint input $P$, its amplification,
+    with the one-dimensional factor suppressed, is
+    $B=\tr_{\mathrm{sys}}[(A\otimes I)P]$.
+\end{definition}
+
+\begin{lemma}[Reference trace pairings for an amplified scalar functional]
+    \label{lem:scalar_trace_functional_trace_identities}
+    \lean{Matrix.trace_mul_partialTraceLeft_weighted,
+        Matrix.trace_kronecker_diagonal_mul_eq_sum_slices}
+    \leanok
+    \uses{def:scalar_trace_functional_amplified}
+    For every reference matrix $V$ and joint input $P$ with
+    $B=\tr_{\mathrm{sys}}[(A\otimes I)P]$,
+    \[
+        \tr(VB)=\tr[(A\otimes V)P].
+    \]
+    If $V$ is diagonal, then
+    \[
+        \tr[(A\otimes V)P] = \sum_i V_{ii}\tr(A P_{ii}),
+    \]
+    where $P_{ii}$ is the principal block at reference coordinate $i$.
+\end{lemma}
+\begin{proof}\leanok
+    The first equality follows from the defining duality of the partial trace
+    and $(I\otimes V)(A\otimes I)=A\otimes V$. When $V$ is diagonal,
+    expanding the matrix product blockwise over reference coordinates leaves
+    only the diagonal blocks $P_{ii}$, giving the sum.
+\end{proof}
+
+\begin{lemma}[Unitary tests for a scalar functional]
+    \label{lem:scalar_trace_functional_unitary_test}
+    \lean{Matrix.exists_unitary_norm_trace_mul_eq_rectangularTraceNorm,
+        Matrix.exists_unitary_diagonal_phases,
+        Matrix.posSemidef_bipartiteSlice_diagonal_and_sum_trace,
+        Matrix.norm_trace_mul_le_mul_trace_of_density_bound}
+    \leanok
+    For any square $B$, a unitary $V$ attains $|\tr(VB)|=\|B\|_{\tr}$.
+    Such a $V$ is unitarily diagonalizable with diagonal entries of
+    modulus one. For a joint positive matrix the principal reference blocks
+    are positive and their traces sum to its trace. If a scalar trace
+    functional is bounded in modulus by $c$ on density matrices, then it is
+    bounded by $c\tr Q$ on every positive $Q$ of the same size.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:trace_norm_duality_any_index,lem:boundary_trace_norm_algebra,
+        lem:commuting_hermitian}
+    Take the adjoint of the unitary in the trace-norm dual formula.
+    The Hermitian real and imaginary parts of $V$ commute, so they have
+    a common unitary diagonalization. Unitarity gives modulus one on the
+    diagonal. Coordinate restriction preserves positivity and partitions
+    the diagonal trace sum. Finally, normalize a nonzero positive matrix
+    by its trace; a positive matrix of trace zero vanishes.
+\end{proof}
+
+\begin{theorem}[No reference advantage for scalar density tests]
+    \label{thm:scalar_trace_functional_density_no_reference_gain}
+    \lean{Matrix.rectangularTraceNorm_tensorMapId_scalarTraceFunctional_le_of_density_bound,
+        Matrix.exists_scalarTraceFunctional_product_witness,
+        Matrix.tensorMapId_scalarTraceFunctional_density_bound_iff,
+        Matrix.trace_mul_pureStateProj_eq_dotProduct,Matrix.exists_pure_max_norm_trace_mul,
+        Matrix.exists_pure_isGreatest_tensorMapId_scalarTraceFunctional}
+    \leanok
+    For a nonempty finite system and any nonempty finite reference, the
+    maximum of $\|(T_A\otimes\operatorname{id})(P)\|_{\tr}$ over joint
+    density inputs equals the numerical radius
+    $\max_{\lVert\psi\rVert=1}|\langle\psi,A\psi\rangle|$.
+    The same pure system state tensored with a reference basis state
+    attains it at every reference size. No Hermiticity of $A$ is required.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:scalar_trace_functional_amplified,
+        lem:scalar_trace_functional_trace_identities,
+        lem:scalar_trace_functional_unitary_test,
+        thm:density_compact,thm:density_nonempty}
+    Choose a unitary $V$ attaining $\|(T_A\otimes\operatorname{id})(P)\|_{\tr}=|\tr(VB)|$,
+    and diagonalize it as $V=W\operatorname{diag}(z)W^\dagger$ with $|z_i|=1$.
+    Setting $P'=(I\otimes W)^\dagger P(I\otimes W)$ preserves positivity and
+    $\tr P'=\tr P$, and Lemma~\ref{lem:scalar_trace_functional_trace_identities}
+    gives
+    \[
+        \tr[(A\otimes V)P] = \tr\bigl[(A\otimes\operatorname{diag}(z))P'\bigr]
+        = \sum_i z_i\,\tr(A P'_{ii}).
+    \]
+    If ordinary density inputs give $|\tr(A\rho)|\le c$, then each positive
+    block $P'_{ii}$ satisfies $|\tr(A P'_{ii})|\le c\tr(P'_{ii})$, hence
+    \[
+        \Bigl\lvert\sum_i z_i\,\tr(A P'_{ii})\Bigr\rvert
+        \le \sum_i c\,\tr(P'_{ii}) = c\,\tr P' = c\,\tr P.
+    \]
+    A product with a reference basis state gives the reverse bound. The
+    ordinary density maximum exists by compactness of the nonempty density
+    set; its spectral decomposition and the triangle inequality show that a
+    pure component attains at least that value.
+\end{proof}
+
 \begin{theorem}[Trace-norm triangle inequality]
     \label{thm:trace_norm_triangle}
     \lean{Matrix.traceNorm_add_le}
@@ -1141,6 +1242,78 @@ Theorem~\ref{thm:trace_norm_abs}.
     implies positivity and hence preservation of Hermiticity.
     Apply the traceless spectral bound, then use
     $\lambda_{\min}(\tau)\,\Id\le\tau$ for the final specialization.
+\end{proof}
+
+\subsection{Hermitian inputs and reference doubling}
+
+\begin{lemma}[Off-diagonal Hermitization doubles the trace norm]
+    \label{lem:trace_norm_off_diagonal_hermitian_double}
+    \lean{Matrix.hermitianDouble, Matrix.isHermitian_hermitianDouble,
+        Matrix.hermitianDouble_mul_self, Matrix.sqrt_gram_hermitianDouble,
+        Matrix.rectangularTraceNorm_hermitianDouble}
+    \leanok
+    For any rectangular complex matrix $X$, put
+    $\mathcal H(X)=\begin{psmallmatrix}0&X\\X^*&0\end{psmallmatrix}$.
+    It is Hermitian and $\lVert\mathcal H(X)\rVert_1=2\lVert X\rVert_1$,
+    including for unequal dimensions and singular matrices.
+\end{lemma}
+\begin{proof}\leanok
+    The square of $\mathcal H(X)$ has diagonal blocks $XX^*$ and $X^*X$
+    and zero off-diagonal blocks. Its positive square root is the direct
+    sum of the positive square roots of these blocks. Taking the trace and
+    using invariance of the trace norm under adjoints gives the factor two.
+    This is the norm calculation in
+    \cite[Lemma~3.50, Equation~(3.284)]{Watrous2018TheoryQuantumInformation}.
+\end{proof}
+
+\begin{lemma}[From density bounds to Hermitian inputs]
+    \label{lem:density_bound_implies_hermitian_bound}
+    \lean{Matrix.rectangularTraceNorm_map_le_of_density_bound_posSemidef,
+        Matrix.rectangularTraceNorm_map_le_mul_of_density_bound_isHermitian}
+    \leanok
+    For any complex-linear map $T$ of square matrix spaces, suppose
+    $\lVert T(\rho)\rVert_1\le c$ for every density matrix $\rho$.
+    For positive $P$ this gives $\lVert T(P)\rVert_1\le c\tr P$.
+    For Hermitian $X$ it gives $\lVert T(X)\rVert_1\le c\lVert X\rVert_1$.
+    No positivity or adjoint-preservation assumption on $T$ is needed here.
+\end{lemma}
+\begin{proof}\leanok
+    Normalize positive matrices by their trace, treating zero separately.
+    Apply the resulting bound to the positive and negative spectral parts
+    $X_+$ and $X_-$ and use the triangle inequality. Their traces add up to
+    $\lVert X\rVert_1$.
+\end{proof}
+
+\begin{theorem}[Uniform amplified bounds can be tested on densities]
+    \label{thm:all_reference_density_trace_norm_test}
+    \lean{Matrix.referenceHermitianDouble, Matrix.isHermitian_referenceHermitianDouble,
+        Matrix.rectangularTraceNorm_referenceHermitianDouble,
+        Matrix.tensorMapId_reference_reindex, Matrix.tensorMapId_conjTranspose_of_preserves_adjoint,
+        Matrix.tensorMapId_referenceHermitianDouble,
+        Matrix.tensorMapId_bound_of_doubleReference_density_bound,
+        Matrix.tensorMapId_bound_iff_allReference_density}
+    \leanok
+    \uses{lem:trace_norm_off_diagonal_hermitian_double,
+        lem:density_bound_implies_hermitian_bound}
+    Let $T$ be complex-linear and satisfy $T(X^*)=T(X)^*$.
+    For any finite reference $R$, a trace-norm output bound $c$ on density
+    inputs with reference $R\oplus R$ gives
+    $\lVert(T\otimes\Id_R)(X)\rVert_1\le c\lVert X\rVert_1$
+    for every input with reference $R$. In particular, a uniform bound
+    over all finite reference dimensions and density inputs is equivalent to
+    this homogeneous bound over all finite references and arbitrary inputs.
+    The statement does not restrict to an input-sized reference.
+\end{theorem}
+\begin{proof}\leanok
+    Assign the two blocks of $\mathcal H(X)$ to the two copies of the reference.
+    Taking reference slices shows that the amplified map commutes with the
+    double: the diagonal slices vanish, and the two off-diagonal slices
+    are related by adjoints. Apply the density-to-Hermitian bound on the doubled
+    space and cancel the two factors from the trace-norm identities. Reference
+    reindexing puts the doubled reference back in finite ordinal coordinates.
+    Conversely, density matrices have trace norm one. This follows the
+    Hermitization step of \cite[Lemma~3.50 and Theorem~3.51]
+        {Watrous2018TheoryQuantumInformation}.
 \end{proof}
 
 \section{Completely positive interpolation}
@@ -5236,6 +5409,70 @@ Theorem~\ref{thm:trace_norm_abs}.
     and applying the lower bound for each $\zeta$.
 \end{proof}
 
+\begin{lemma}[Expansion into unit-vector dyads]
+    \label{lem:trace_norm_singular_dyads}
+    \lean{Matrix.toEuclideanLin_euclideanOuterProduct, Matrix.euclideanOuterProduct_smul_left,
+        Matrix.eq_sum_euclideanOuterProduct_orthonormalBasis, Matrix.exists_weighted_unit_dyads,
+        Matrix.rectangularTraceNorm_euclideanOuterProduct_of_unit}
+    \leanok
+    For every rectangular $A$ there are nonnegative weights $s_i$ and dyads
+    $u_i v_i^*$ with $A=\sum_i s_i u_i v_i^*$ and $\sum_i s_i=\lVert A\rVert_1$.
+    The vectors $v_i$ are unit, and so are the $u_i$ for nonzero weights.
+    For any two unit vectors, possibly in different spaces,
+    $\lVert uv^*\rVert_1=1$.
+\end{lemma}
+\begin{proof}\leanok
+    Expand the identity in the orthonormal basis of right singular vectors
+    $v_i$. Set $s_i=\lVert Av_i\rVert$ and normalize $Av_i$ when $s_i>0$.
+    These lengths sum to the trace norm. For unit $u,v$, the Gram matrix
+    $(uv^*)^*(uv^*)=vv^*$ is a projection, whose positive square root is
+    itself and whose trace is one.
+\end{proof}
+
+\begin{theorem}[Trace-norm unit ball as the convex hull of dyads]
+    \label{thm:trace_norm_unit_dyad_hull}
+    \lean{Matrix.convex_rectangularTraceNorm_unitBall,
+        Matrix.convexHull_unit_dyads_eq_rectangularTraceNorm_unitBall}
+    \leanok
+    \uses{lem:trace_norm_singular_dyads}
+    For positive row and column dimensions, the real convex hull of the
+    dyads $uv^*$ with $\lVert u\rVert=\lVert v\rVert=1$ is exactly the
+    rectangular trace-norm unit ball.
+\end{theorem}
+\begin{proof}\leanok
+    The unit ball is convex by the triangle inequality and homogeneity.
+    In the other direction, the singular expansion has total weight at
+    most one. Assign unused weight to zero, which lies in the convex hull
+    as the midpoint of any unit dyad and its negative.
+\end{proof}
+
+\begin{theorem}[Unit-dyad tests attain the induced trace norm]
+    \label{thm:induced_trace_norm_unit_dyads}
+    \lean{Matrix.rectangularTraceNorm_map_le_mul_iff_unit_dyads,
+        Matrix.lipschitzWith_rectangularTraceNorm_frobenius,
+        Matrix.exists_unit_dyad_isMaxOn_rectangularTraceNorm,
+        Matrix.exists_unit_dyad_traceNorm_bound, Matrix.exists_unit_dyad_inducedTraceNorm_eq}
+    \leanok
+    \uses{lem:trace_norm_singular_dyads, lem:trace_memory_induced_norm_bound}
+    For any complex-linear map $T$ of rectangular matrix spaces,
+    $\lVert T(A)\rVert_1\le c\lVert A\rVert_1$ for every $A$ if and only if
+    $\lVert T(uv^*)\rVert_1\le c$ for all pairs of unit vectors $u,v$.
+    When both input dimensions are positive, one such dyad attains the largest
+    value of $\lVert T(A)\rVert_1$ on the trace-norm unit ball. On full square
+    matrix algebras this attains $\lVert T\rVert_{1\to1}$ of
+    Definition~\ref{def:trace_memory_induced_norm}, as in
+    \cite[Proposition~3.38]{Watrous2018TheoryQuantumInformation}.
+\end{theorem}
+\begin{proof}\leanok
+    Apply $T$ to the weighted dyadic expansion and use the triangle inequality.
+    The sum of the weights gives the homogeneous bound. The reverse implication
+    uses the unit trace norm of each dyad. The nuclear norm is Lipschitz for
+    the Frobenius metric: apply the rectangular product bound to $A\Id$ and
+    use the reverse triangle inequality. The payoff is therefore continuous
+    on the compact product of unit spheres, so a maximizing pair exists.
+    No positivity or adjoint-preservation assumption on $T$ is needed.
+\end{proof}
+
 \begin{theorem}[Reference independence and vanishing memory]
     \label{thm:trace_memory_reference_independence}
     \lean{Matrix.inducedTraceNorm_sub_tracePrepare_eq,
@@ -7228,6 +7465,96 @@ Theorem~\ref{thm:trace_norm_abs}.
     $T_-^2(\rho)=\rho$ and the diameter is infinite.
 \end{proof}
 
+\begin{lemma}[Continuity of the rectangular trace norm]
+    \label{lem:rectangular_trace_norm_coordinate_continuity}
+    \lean{Matrix.abs_rectangularTraceNorm_sub_le,
+        Matrix.rectangularTraceNorm_le_weighted_sum_entries,
+        Matrix.continuous_rectangularTraceNorm}
+    \leanok
+    The rectangular trace norm is continuous in the matrix entries.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:random_trace_duality}
+    The reverse triangle inequality bounds
+    $|\|A\|_{\tr}-\|B\|_{\tr}|$ by $\|A-B\|_{\tr}$. Expanding $A-B$
+    in the matrix units $E_{ij}$ then bounds this difference by
+    $\sum_{i,j}|A_{ij}-B_{ij}|\|E_{ij}\|_{\tr}$, which tends to zero
+    as the entries converge.
+\end{proof}
+
+\begin{lemma}[Reference embeddings preserve the amplified trace norm]
+    \label{lem:reference_isometry_amplified_trace_norm}
+    \lean{Matrix.bipartiteSlice_reference_sandwich,
+        Matrix.tensorMapId_reference_sandwich,
+        Matrix.one_kronecker_reference_isometry,
+        Matrix.rectangularTraceNorm_tensorMapId_reference_isometry}
+    \leanok
+    \uses{def:tensor_map_id}
+    A linear map acting on the system commutes with the reference sandwich
+    $X\mapsto (I\otimes V)X(I\otimes W)^*$. In particular, if $W=V$
+    and $V^*V=I$, embedding the reference preserves the amplified output
+    trace norm for every input matrix.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:random_trace_duality}
+    Each reference slice of the sandwich is a linear combination of the
+    original slices, with coefficients $V_{iu}\overline{W_{jv}}$. The
+    system map commutes with this linear combination. Tensoring $V$
+    with an identity preserves isometry, and isometric left and right
+    embeddings do not change the nonzero singular values.
+\end{proof}
+
+\begin{theorem}[Input-sized references suffice for trace-norm tests on states]
+    \label{thm:input_sized_reference_trace_norm_states}
+    \lean{Matrix.rectangularTraceNorm_density_le_iff_unit_outerProduct,
+        Matrix.exists_unit_outerProduct_reference_schmidt,
+        Matrix.tensorMapId_density_bound_of_le,
+        Matrix.tensorMapId_density_bound_iff_min,
+        Matrix.tensorMapId_density_bound_iff_input_dimension,
+        Matrix.exists_pure_tensorMapId_density_max,
+        Matrix.tensorMapId_density_difference_bound_iff_input_dimension}
+    \leanok
+    \uses{def:density_matrices,def:tensor_map_id}
+    Let $T:\MN{d}\to\MN{b}$ be complex-linear. For joint density inputs,
+    a bound on $\|(T\otimes\operatorname{id}_r)(\rho)\|_{\tr}$ holds at
+    reference dimension $r$ if and only if it holds at dimension
+    $\min(d,r)$. Thus a bound holds at every finite reference dimension
+    if and only if it holds at $d$. For $d>0$, the largest value is attained
+    by a pure input at reference dimension $d$. In particular, testing a
+    replacement error for a fixed center uses the same reference dimension
+    by taking the difference of the two maps. This is a result for density
+    inputs, not an identification with the diamond norm of a general map.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{prop:schmidt_decomposition,lem:reference_isometry_amplified_trace_norm,
+        lem:rectangular_trace_norm_coordinate_continuity}
+    Spectrally decompose each density operator as
+    $\rho=\sum_i\lambda_i v_iv_i^\dagger$ with $\lambda_i\ge0$,
+    $\sum_i\lambda_i=1$, and unit vectors $v_i$; convexity of the trace norm
+    gives
+    \[
+        \lVert (T\otimes\operatorname{id}_r)(\rho)\rVert_{\tr}
+        \le \sum_i\lambda_i\,\lVert (T\otimes\operatorname{id}_r)(v_iv_i^\dagger)\rVert_{\tr}.
+    \]
+    Each unit vector $v\in\mathbb C^d\otimes\mathbb C^r$ admits a Schmidt
+    expansion
+    \[
+        v = \sum_{k<\min(d,r)} \sqrt{\lambda_k}\,e_k\otimes f_k
+    \]
+    using at most $\min(d,r)$ orthonormal reference vectors $f_k$.
+    Removing the reference isometry $V$ with columns $f_k$ gives a unit vector
+    $w$ on $\mathbb C^d\otimes\mathbb C^{\min(d,r)}$ with $v=(I\otimes V)w$,
+    and reinserting $V$ preserves the output trace norm by
+    Lemma~\ref{lem:reference_isometry_amplified_trace_norm}.
+    Conversely, an isometry embeds the smaller reference
+    into the larger one. At dimension $d>0$, the objective is continuous
+    on a nonempty compact unit sphere, so it attains its maximum there.
+    This is the density-input argument used in
+    \cite[Theorem~3.51]{Watrous2018TheoryQuantumInformation}, without
+    invoking that theorem's identification with the completely bounded
+    trace norm under its Hermiticity-preserving hypothesis.
+\end{proof}
+
 \begin{definition}[Reference-extended replacement bound]
     \label{def:reference_replacement_bound}
     \lean{Matrix.IsReferenceReplacementBound}
@@ -7349,6 +7676,84 @@ Theorem~\ref{thm:trace_norm_abs}.
     The Kronecker product of the positive Gram square roots is positive and squares
     to this Gram matrix, so it is its positive square root. Taking traces
     multiplies the two traces, each equal to the corresponding trace norm.
+\end{proof}
+
+\begin{lemma}[Trace norms of coordinate corners]
+    \label{lem:coordinate_corner_trace_norm}
+    \lean{Matrix.submatrix_one_adjoint_mul_of_injective,
+        Matrix.rectangularTraceNorm_submatrix_le_of_injective,
+        Matrix.rectangularTraceNorm_submatrix_le_sqrt_trace,
+        Matrix.rectangularTraceNorm_submatrix_le_half_trace_sum,
+        Matrix.rectangularTraceNorm_single_one_eq_one}
+    \leanok
+    Given row and column selections $f,g$, write $X_{fg}$ for the corner
+    submatrix with entries $(X_{fg})_{a,b}:=X_{f(a),g(b)}$. For independent
+    injective selections $f,g$, $\|X_{fg}\|_{\tr}\le\|X\|_{\tr}$. Every
+    rectangular matrix unit has trace norm one. If $P\ge0$, arbitrary
+    selections, including repeated coordinates, satisfy
+    \[
+        \|P_{fg}\|_{\tr}
+        \le \sqrt{\tr P_{ff}}\sqrt{\tr P_{gg}}
+        \le \tfrac12(\tr P_{ff}+\tr P_{gg}).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Coordinate insertions for injective selections are isometries, so
+    restricting rows and columns amounts to multiplying by contractions.
+    Inserting the one-dimensional identity between two such isometries
+    gives a matrix unit without changing its trace norm. For the positive
+    bound, select the coordinates of $f$ followed by those of $g$. The
+    resulting two-by-two block matrix is positive. Its cross-block estimate
+    gives the geometric mean, which is at most the arithmetic mean.
+\end{proof}
+
+\begin{definition}[Coordinate selector]
+    \label{def:trace_norm_coordinate_selector}
+    \lean{Matrix.entrySelector,Matrix.entrySelector_apply,Matrix.tensorMapId_entrySelector}
+    \leanok
+    The map $T_{ij}$ sends $X$ to the one-dimensional matrix with entry
+    $X_{ij}$. Its amplification sends a joint matrix to the reference
+    block with system row $i$ and system column $j$.
+\end{definition}
+
+\begin{theorem}[Density inputs need not attain the amplified trace norm]
+    \label{thm:trace_norm_coordinate_selector_gap}
+    \lean{Matrix.rectangularTraceNorm_tensorMapId_entrySelector_le,
+        Matrix.rectangularTraceNorm_tensorMapId_entrySelector_le_half_trace,
+        Matrix.exists_entrySelector_unit_traceNorm_attainment,
+        Matrix.exists_qubit_entrySelector_density_attainment,
+        Matrix.tensorMapId_entrySelector_bound_iff,
+        Matrix.tensorMapId_qubit_entrySelector_density_bound_iff,
+        Matrix.qubit_entrySelector_not_adjoint_preserving}
+    \leanok
+    For every nonempty finite reference, the qubit map $T_{01}$ has
+    amplified induced trace norm $1$, but its maximum over joint density
+    matrices is $1/2$. This gives an example where the adjoint-preserving
+    hypothesis of \cite[Theorem~3.51]{Watrous2018TheoryQuantumInformation}
+    cannot be dropped.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:coordinate_corner_trace_norm,def:trace_norm_coordinate_selector}
+    Corner restriction contracts the trace norm, and for any reference basis
+    vector $\lvert x\rangle$ the unit-trace-norm matrix
+    $E_{01}\otimes\ketbra{x}{x}$ satisfies
+    \[
+        (T_{01}\otimes\operatorname{id})(E_{01}\otimes\ketbra{x}{x}) = \ketbra{x}{x},
+        \qquad
+        \lVert\ketbra{x}{x}\rVert_{\tr} = 1.
+    \]
+    For positive inputs $P$, the two distinct principal block traces sum to at
+    most $\tr P$, so Lemma~\ref{lem:coordinate_corner_trace_norm} bounds the
+    cross block by $\tfrac12\tr P=\tfrac12$ on density matrices. The pure
+    qubit density $\rho_+=\tfrac12(\lvert0\rangle+\lvert1\rangle)(\langle0\rvert+\langle1\rvert)$
+    attains this bound:
+    \[
+        (T_{01}\otimes\operatorname{id})(\rho_+\otimes\ketbra{x}{x})
+        = \tfrac12\ketbra{x}{x},
+        \qquad
+        \bigl\lVert\tfrac12\ketbra{x}{x}\bigr\rVert_{\tr} = \tfrac12.
+    \]
+    Taking adjoints sends $E_{01}$ to $E_{10}$, which $T_{01}$ maps to zero.
 \end{proof}
 
 \begin{definition}[Basis measurement and preparation]
