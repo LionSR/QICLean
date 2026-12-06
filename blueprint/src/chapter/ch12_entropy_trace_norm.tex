@@ -2887,14 +2887,23 @@ Theorem~\ref{thm:trace_norm_abs}.
     There is a nonzero vector $x$ with $Ax=qCx$.
 \end{lemma}
 \begin{proof}\leanok
-    The support-normalized norm formula provides an attained least scale.
-    If $q=0$, then positivity forces $A=0$. If $qC-A$ were positive
-    definite, it would dominate a positive multiple of the identity.
-    Since $C$ is bounded above by a finite scalar multiple of the identity,
-    one could subtract a sufficiently small positive multiple of $C$
-    while preserving positive semidefiniteness and a nonnegative scale.
-    This contradicts minimality. A nonzero vector in the kernel of
-    $qC-A$ is the required witness.
+    \uses{thm:psd_upper_scale_iff,lem:posdef_trace_lower_bound}
+    The support-normalized norm formula gives an attained least
+    nonnegative scale $q$ with $A\le qC$. If $q=0$, then positivity
+    forces $A=0$. Suppose for contradiction that $R=qC-A$ is positive
+    definite, and set $\alpha=\lambda_{\min}(R)>0$ and
+    $\beta=\lambda_{\max}(C)$, so that $\alpha\,\Id\le R$ and
+    $C\le\beta\,\Id$. Taking
+    \[
+        \varepsilon=\min\left(\frac{q}{2},\frac{\alpha}{\lvert\beta\rvert+1}\right)>0
+    \]
+    gives $\varepsilon\le q$ and $\varepsilon\beta\le\alpha$, hence
+    \[
+        \varepsilon C\le\varepsilon\beta\,\Id\le\alpha\,\Id\le qC-A,
+    \]
+    so $A\le(q-\varepsilon)C$ with $q-\varepsilon\ge0$, contradicting
+    minimality of $q$. Therefore $qC-A$ is singular, and any nonzero
+    vector $x\in\ker(qC-A)$ satisfies $Ax=qCx$.
 \end{proof}
 
 \begin{theorem}[Kronecker products multiply the upper scales]
@@ -2903,7 +2912,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.PosSemidef.norm_supportInvSqrt_kronecker,
         SemidefiniteProgram.HermitianMatrix.projectiveEDist_reindex_kronecker_of_posDef}
     \leanok
-    \uses{lem:matrix_upper_scale_rayleigh_witness}
+    \uses{def:matrix_upper_order_scale,def:extended_projective_distance}
     For nonzero positive semidefinite $A,B$ and positive definite $C,D$,
     the least scale of $A\otimes B$ relative to $C\otimes D$ is the product
     of the two least scales. Consequently Hilbert distances add on
@@ -2911,40 +2920,72 @@ Theorem~\ref{thm:trace_norm_abs}.
     the product coordinates.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:matrix_extended_projective_distance_support}
-    The inequalities $A\le aC$ and $B\le bD$ give
-    $A\otimes B\le ab(C\otimes D)$ by positivity of the Kronecker
-    products in the difference. For the reverse bound, take the
-    vectors witnessing the two optimal scales and test the joint
-    inequality on their tensor product. The quotient factors, and
-    its two denominators are positive, so any joint scale is at least
-    $ab$. Use the same result in the reverse direction and the
-    logarithmic distance formula. Reindexing does not change order
-    comparisons and therefore does not change either scale.
+    \uses{lem:matrix_upper_scale_rayleigh_witness,thm:psd_upper_scale_iff,
+        thm:matrix_extended_projective_distance_support}
+    Let $a,b>0$ be the least scales for $(A,C)$ and $(B,D)$. Then
+    $A\le aC$ and $B\le bD$ give $A\otimes B\le ab(C\otimes D)$ by
+    positivity of the Kronecker product. For the reverse bound, choose
+    nonzero vectors $x,y$ with $Ax=aCx$ and $By=bDy$, and set
+    $z=x\otimes y$. Since the Kronecker quadratic form factors,
+    \[
+        \langle z,(A\otimes B)z\rangle
+        =\langle x,Ax\rangle\langle y,By\rangle
+        =ab\,\langle x,Cx\rangle\langle y,Dy\rangle
+        =ab\,\langle z,(C\otimes D)z\rangle.
+    \]
+    Testing any admissible bound $A\otimes B\le r(C\otimes D)$ at $z$
+    gives $ab\,\langle z,(C\otimes D)z\rangle\le r\,\langle z,(C\otimes D)z\rangle$;
+    since $C,D$ are positive definite, $\langle x,Cx\rangle>0$ and
+    $\langle y,Dy\rangle>0$, hence $ab\le r$. Applying the same product
+    formula to the reverse scales $a',b'$ for $(C,A)$ and $(D,B)$ yields
+    \[
+        \overline D_C(A\otimes B,C\otimes D)
+        =\log(ab\cdot a'b')
+        =\log(aa')+\log(bb')
+        =\overline D_C(A,C)+\overline D_C(B,D).
+    \]
+    Reindexing preserves order comparisons and therefore leaves every
+    upper scale and projective distance unchanged.
 \end{proof}
+
+\begin{definition}[Parallel POVM and readout projective diameter]
+    \label{def:parallel_povm_readout}
+    \lean{POVM.parallelReadoutPOVM,POVM.parallelReadoutPOVM_ops_pair,
+        POVM.readoutProjectiveDiameter}
+    \leanok
+    \uses{def:positive_effect_readout}
+    For a POVM $E=(E_i)$, its readout projective diameter $\Delta(E)$ is
+    the extended projective diameter of the diagonal readout map $T_E$.
+    For two POVMs $E=(E_i)$ and $F=(F_j)$ on finite-dimensional input
+    spaces, their parallel measurement $E\otimes F$ is the POVM with
+    product effects $E_i\otimes F_j$, enumerated in product order.
+\end{definition}
 
 \begin{theorem}[Additive projective diameter of parallel measurements]
     \label{thm:parallel_povm_projective_diameter}
-    \lean{POVM.parallelReadoutPOVM,POVM.parallelReadoutPOVM_ops_pair,
-        POVM.readoutProjectiveDiameter,POVM.readoutProjectiveDiameter_parallelReadoutPOVM}
+    \lean{POVM.readoutProjectiveDiameter_parallelReadoutPOVM}
     \leanok
-    \uses{thm:matrix_tensor_upper_scales,thm:positive_effect_readout_projective_diameter}
+    \uses{def:parallel_povm_readout,def:positive_effect_readout}
     For two POVMs $E,F$ on nonzero finite-dimensional input spaces,
-    the joint measurement with effects $E_i\otimes F_j$ has extended
-    projective diameter $\Delta(E)+\Delta(F)$. The diameter is over
+    the parallel measurement has extended projective diameter
+    $\Delta(E\otimes F)=\Delta(E)+\Delta(F)$. The diameter is over
     the full joint positive semidefinite cone, not only product inputs.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{cor:positive_effect_readout_projective_diameter_finite}
-    The product effects sum to the identity. If either measurement
-    has a singular nonzero effect, its product with any nonzero
-    effect of the other is nonzero and singular. Thus the product
-    diameter is infinite whenever either factor diameter is infinite.
-    Otherwise every nonzero effect is positive definite. The distance
-    of each nonzero product pair is the sum of its factor distances.
-    It is no greater than the sum of the factor diameters, and
-    choosing an attaining effect pair for each factor attains that
-    sum.
+    \uses{cor:positive_effect_readout_projective_diameter_finite,
+        thm:matrix_tensor_upper_scales,thm:positive_effect_readout_projective_diameter}
+    If either measurement has a singular nonzero effect, its product with
+    any nonzero effect of the other is nonzero and singular, so the
+    product diameter is infinite whenever either factor diameter is
+    infinite. Otherwise every nonzero effect is positive definite. The
+    projective distance of each nonzero product pair is the sum of its
+    factor distances,
+    \[
+        d_H(E_i\otimes F_j,E_{i'}\otimes F_{j'})
+        =d_H(E_i,E_{i'})+d_H(F_j,F_{j'}),
+    \]
+    which is at most $\Delta(E)+\Delta(F)$, and choosing an attaining
+    effect pair for each factor attains that sum.
 \end{proof}
 
 \begin{lemma}[Uniform order scale on a compact common-support family]
