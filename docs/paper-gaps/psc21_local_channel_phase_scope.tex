@@ -417,6 +417,61 @@ same duplicate-free site list $\pi$ in $\{0,\dots,N-1\}$:
               \leanid{QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion.exists_portRing_isQCccAsymptoticConversion}, and
               \leanid{QuantumCircuit.IsOrderedBoundedAdaptivePhaseEquivalent.exists_portRing_isQCccPhaseEquivalent} in
               \doclink{QICLean/Circuit/Compile/QCccAdaptiveCompilation}.}
+    \item \emph{Sharp separation for branch-dependent measurement order.}
+          The fixed-order restriction in item~(2) is strictly necessary for
+          depth-$0$, constant-block wire-level $\mathrm{QCcc}$ simulation.
+          In wire-level sequential local operations, the measurement site list $\pi$ is fixed
+          statically before branching on outcomes, whereas whole-site bounded
+          sequential control may choose the next
+          measured site adaptively from prior outcomes. Any sitewise
+          product-LOCC channel along $\pi$ realizing an adaptive $Z/X$
+          measurement chain along a duplicate-free site list $(s_0,s_1,\dots,s_r)$ to a
+          disjoint output qubit must contain $(s_0,s_1,\dots,s_r)$ as a sublist of $\pi$
+          (by the $2\times 2$ no-information-gain identity
+          $K^\dagger K=c\,\Id_2$ whenever a premature measurement leaves both
+          $Z$- and $X$-basis correlations distinguishable). Every $k$-block
+          depth-$0$ $\mathrm{QCcc}$ protocol on the port ring with $W\ge1$
+          wires per site coarsens to a sitewise product-LOCC channel with
+          $\operatorname{count}(\pi,i)\le kW$ (and every depth-$0$ ring
+          $\mathrm{QCcc}$ block coarsens to a duplicate-free list), admitting
+          at most $\prod_i\operatorname{count}(\pi,\iota_D(i))$ permutations of
+          $m$ data sites as sublists. Consequently, using a control-selected
+          permutation-chain gadget on $N$ qubits:
+          \begin{itemize}
+              \item For every $k\in\mathbb{N}$, $W\ge1$, and $d\ge1$, taking
+                    $L=\max(1,kW)$, $m=2L^2+1$, $C=m^2$, and $N=C+1+m$ yields a
+                    $1$-block depth-$0$, $B=2$ bounded adaptive protocol on $N$
+                    qubits that cannot be simulated between any sitewise wire
+                    codes by any $k$-block depth-$0$ $\mathrm{QCcc}$ protocol
+                    on the port ring of $N$ sites and $W$ wires per site
+                    (since $L^m<m!$).
+              \item On the $4$-qubit ring ($C=1$, $m=2$, $2!>1^2$), a single
+                    depth-$0$, $B=2$ bounded $\mathrm{QCcc}$ block is not
+                    realized by any depth-$0$ $\mathrm{QCcc}$ block on the
+                    $4$-site ring for any environment set $D$ and dimension
+                    bound $B$.
+          \end{itemize}
+          Thus simulating branch-dependent measurement order inside
+          wire-level $\mathrm{QCcc}$ requires either non-constant block count
+          growing with $N$ or positive intersite circuit depth.\footnote{Formal
+              declarations:
+              \leanid{QuantumCircuit.conjTranspose_mul_self_eq_smul_one},
+              \leanid{QuantumCircuit.IsSiteProductLOCC},
+              \leanid{QuantumCircuit.RealizesChain}, and
+              \leanid{QuantumCircuit.tail_kraus_is_scaled_isometry} in
+              \doclink{QICLean/Circuit/Compile/QCccAdaptiveLOCCBase};
+              \leanid{QuantumCircuit.IsSiteProductLOCC.not_realizesChain_of_not_sublist} in
+              \doclink{QICLean/Circuit/Compile/QCccAdaptiveObstruction};
+              \leanid{QuantumCircuit.isSiteProductLOCC_of_portRing_isQCccProtocol_depthZero},
+              \leanid{QuantumCircuit.isSiteProductLOCC_of_ring_isQCccBlock_depthZero},
+              \leanid{QuantumCircuit.card_sublist_perms_le}, and
+              \leanid{QuantumCircuit.pow_lt_factorial_two_mul_sq_add_one} in
+              \doclink{QICLean/Circuit/Compile/QCccAdaptiveCoarsen}; and
+              \leanid{QuantumCircuit.ctrlMap},
+              \leanid{QuantumCircuit.ctrlMap_isBoundedQCccBlock},
+              \leanid{QuantumCircuit.exists_boundedAdaptive_not_depthZero_portRing_isQCccProtocol}, and
+              \leanid{QuantumCircuit.exists_ring4_boundedAdaptive_not_depthZero_isQCccBlock} in
+              \doclink{QICLean/Circuit/Compile/QCccAdaptiveSeparation}.}
 \end{enumerate}
 
 \section{Remaining scope}
@@ -429,19 +484,19 @@ light-cone correlation factorization is proved for all measurement-free
 $\mathrm{QCcc}$ protocols and unitary dilations, while adaptive classical
 feedforward strictly separates $\mathrm{QCcc}$ phase equivalence from
 non-adaptive phase equivalence (already at $k=1$, $\ell=0$ for mixed states and
-$k=1$, $\ell=2$ for pure $\mathrm{GHZ}$ states). Fixed-order whole-site
-bounded adaptive protocols are unified bidirectionally with constant-block
-wire-level $\mathrm{QCcc}$ protocols. Two pieces of the full source framework
-remain open:
+$k=1$, $\ell=2$ for pure $\mathrm{GHZ}$ states). The relation between the
+whole-site adaptive port-ring architecture and wire-level single-site
+$\mathrm{QCcc}$ blocks is likewise completely characterized: fixed-order
+whole-site bounded adaptive protocols unify bidirectionally with constant-block
+wire-level $\mathrm{QCcc}$ protocols, while branch-dependent measurement order
+strictly separates depth-$0$ whole-site adaptive control from constant-block
+depth-$0$ wire-level $\mathrm{QCcc}$. One piece of the full source framework
+remains open:
 \begin{enumerate}
     \item The classification asserting that every translation-invariant matrix
           product state belongs to the trivial fixed-block physical-port
           $\mathrm{QCcc}$ phase of~\cite{Piroli2021LOCC} is not yet proved in
           this library.
-    \item For whole-site bounded adaptive protocols whose choice of next
-          measured site is branch-dependent (not fixed statically across
-          outcomes), determining the sharp boundary against fixed-order
-          wire-level $\mathrm{QCcc}$ blocks remains to be recorded.
 \end{enumerate}
 
 \bibliographystyle{alpha}
