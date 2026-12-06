@@ -11,6 +11,7 @@ Authors: QICLean contributors
 import QICLean.Kraus.Wielandt.ChoiTraceFactorization
 import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
 import QICLean.Kraus.Wielandt.ConfusabilityLowDim
 import QICLean.Kraus.Wielandt.ConfusabilityMultiShotBound
 import QICLean.Kraus.Wielandt.ConfusabilitySpan

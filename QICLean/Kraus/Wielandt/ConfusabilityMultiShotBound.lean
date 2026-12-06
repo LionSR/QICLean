@@ -32,13 +32,17 @@ an inductive multi-shot obstruction for any positivity-improving finite Kraus fa
    preservation. Passing to blocked powers upgrades the unconditional regularized zero-error
    dichotomy at the exact positivity-improving index \(q(E)\) to all \(1 \le D \le 4\).
 
-**Scope restriction (general dimension \(D \ge 5\)):** the all-shot vanishing theorems proved here
+**Scope restriction (general dimension \(D \ge 6\)):** the all-shot vanishing theorems proved here
 close every positivity-improving map unconditionally for \(D \le 4\) and through
 \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 8\) in every dimension (without trace
 preservation), while `QICLean/Kraus/Wielandt/ConfusabilityDeterminantalBound.lean` closes \(k = 2\)
-for \(D \le 6\) and through \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 23\). Multi-shot
-vanishing for \(k \ge 3\) when \(D \ge 5\) with non-commuting \(S(K^{[n]})^\perp\) of dimension at
-least 9, together with \(k = 2\) when \(D \ge 7\) and
+for \(D \le 6\) and through \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 23\), and
+`QICLean/Kraus/Wielandt/ConfusabilityKrausRankBound.lean` upgrades all-shot and regularized
+vanishing unconditionally to all \(D \le 5\) (including the regularized dichotomy at \(q(E)\) for
+\(1 \le D \le 5\)) and two-shot vanishing unconditionally to all \(D \le 7\) (with
+\(\dim_{\mathbb{C}} S(K^{[n]})^\perp \le (D - 2)^2 + 1 - \lfloor\sqrt{2D - 2}\rfloor\) for
+\(D \ge 3\)). Multi-shot vanishing for \(k \ge 3\) when \(D \ge 6\) with non-commuting
+\(S(K^{[n]})^\perp\) of dimension at least 9, together with \(k = 2\) when \(D \ge 8\) and
 \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \ge 24\), remains open; see
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
