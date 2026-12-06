@@ -7,13 +7,14 @@ gives a lower bound. If that bound matches the estimate from a scalar
 translate, the same reflection proves sharpness with an arbitrary finite
 reference. This is a finite-dimensional version of the reflection argument
 in \cite[Lemma~3 and Theorem~4]{Stampfli1970NormDerivation}; the statements
-below take a centered norming vector as a hypothesis rather than proving
-its existence for every matrix \cite{gap:stampfli70_centered_norming}.
+below take a centered norming vector as an explicit hypothesis, which is
+discharged unconditionally in Section~\ref{sec:stampfli_derivation_norm}
+\cite{gap:stampfli70_centered_norming}.
 
 \begin{lemma}[Reflection in a unit line]
     \label{lem:matrix_unit_line_reflection}
     \lean{Matrix.unitLineReflection, Matrix.unitLineReflection_hermitian_unitary,
-      Matrix.unitLineReflection_mulVec_unit_and_orthogonal}
+        Matrix.unitLineReflection_mulVec_unit_and_orthogonal}
     \leanok
     Let $v$ be a unit vector. Then $J_v=2vv^*-I$ is Hermitian and
     unitary, fixes $v$, and sends every vector perpendicular to $v$ to
@@ -41,13 +42,13 @@ its existence for every matrix \cite{gap:stampfli70_centered_norming}.
 \begin{lemma}[A reflected vector detects the perpendicular component]
     \label{lem:matrix_commutator_reflection_lower}
     \lean{Matrix.commutatorCLM_unitLineReflection_mulVec,
-      Matrix.two_mul_perpendicular_residual_le_norm_commutator,
-      Matrix.four_mul_centered_vector_energy_le_norm_commutatorCLM_sq}
+        Matrix.two_mul_perpendicular_residual_le_norm_commutator,
+        Matrix.four_mul_centered_vector_energy_le_norm_commutatorCLM_sq}
     \leanok
     For a unit vector $v$, put $a=v^*Av$. Then
     $D_A(J_v)v=2(Av-av)$, so $\|D_A(J_v)\|\ge 2\|Av-av\|$ and
     \begin{align}
-      4\bigl(\|Av\|^2-|a|^2\bigr)\le\|D_A\|^2.
+        4\bigl(\|Av\|^2-|a|^2\bigr)\le\|D_A\|^2.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
@@ -66,7 +67,7 @@ its existence for every matrix \cite{gap:stampfli70_centered_norming}.
     Suppose $v$ is a unit vector with
     $v^*(A-cI)v=0$ and $\|(A-cI)v\|=\|A-cI\|$. Then
     \begin{align}
-      \|D_A(J_v)\|=\|D_A\|=2\|A-cI\|.
+        \|D_A(J_v)\|=\|D_A\|=2\|A-cI\|.
     \end{align}
     In particular, $c$ minimizes $d\mapsto\|A-dI\|$.
 \end{theorem}
@@ -81,13 +82,13 @@ its existence for every matrix \cite{gap:stampfli70_centered_norming}.
 \begin{lemma}[Bounds after adjoining a finite identity]
     \label{lem:matrix_commutator_reference_bounds}
     \lean{Matrix.commutatorCLM_kronecker_one_apply,
-      Matrix.norm_commutatorCLM_kronecker_one_le_two_mul,
-      Matrix.norm_commutatorCLM_le_kronecker_one,
-      Matrix.norm_commutatorCLM_kronecker_one_eq_of_scalar_bound}
+        Matrix.norm_commutatorCLM_kronecker_one_le_two_mul,
+        Matrix.norm_commutatorCLM_le_kronecker_one,
+        Matrix.norm_commutatorCLM_kronecker_one_eq_of_scalar_bound}
     \leanok
     For any nonzero finite reference and any complex scalar $c$,
     \begin{align}
-      \|D_A\|\le\|D_{A\otimes I}\|\le2\|A-cI\|.
+        \|D_A\|\le\|D_{A\otimes I}\|\le2\|A-cI\|.
     \end{align}
     If the ordinary derivation reaches the scalar bound, the enlarged
     derivation has the same norm.

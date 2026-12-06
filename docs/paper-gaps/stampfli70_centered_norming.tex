@@ -9,7 +9,7 @@
 \date{2026-12-06}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The printed theorem}
 
@@ -22,11 +22,12 @@ $D_A(X)=AX-XA$ satisfies
 \end{align}
 In finite dimension, Stampfli obtains a centered norming unit vector $v$ at
 the optimal scalar $c$ via his maximal numerical range
-argument~\cite[Lemma~2]{Stampfli1970NormDerivation}, and then applies the
-reflection test $J_v=2vv^*-I$~\cite[Lemma~3]{Stampfli1970NormDerivation} to
-certify both $\lVert D_A\rVert=2\lVert A-cI\rVert$ and optimality of $c$.
+argument~\cite[Lemma~2]{Stampfli1970NormDerivation}, characterizes the unique
+optimal scalar shift~\cite[Theorem~2]{Stampfli1970NormDerivation}, and applies
+the reflection test $J_v=2vv^*-I$~\cite[Lemma~3]{Stampfli1970NormDerivation}
+to certify both $\lVert D_A\rVert=2\lVert A-cI\rVert$ and optimality of $c$.
 
-\section{The formalized statement}
+\section{The original scope-restricted statements}
 
 The reflection certification theorems\footnote{Formal declarations:
     \leanid{Matrix.norm_commutatorCLM_eq_of_centered_norming} and
@@ -37,19 +38,89 @@ $v^*(A-cI)v=0$ and $\lVert(A-cI)v\rVert=\lVert A-cI\rVert$, and conclude
 $\lVert D_A\rVert=\lVert D_{A\otimes I}\rVert=2\lVert A-cI\rVert$ together
 with optimality of $c$.
 
-\section{Elimination plan}
+\section{Resolution}
 
-The companion modules \doclink{QICLean/Spectral/Eigenvalue/MatrixVarianceRadius}
-and \doclink{QICLean/Spectral/Eigenvalue/SupportCompressionNorming} already
-establish the maximizing-variance Gram characterization
-(\leanid{Matrix.rightVariance_maximizer_iff_centered_gram_mul}) and support
-compression lifting of norming vectors
-(\leanid{Matrix.exists_density_compression_lifting_norming_vectors}), while
-\doclink{QICLean/Spectral/Eigenvalue/NumericalRange} proves pure-state
-attainment of numerical-range values. Combining these with
-\cite[Lemma~2]{Stampfli1970NormDerivation} will discharge the existence of
-$(c,v)$ unconditionally for every finite matrix $A$, resolving this scope
-restriction.
+The centered-norming scope restriction is now discharged unconditionally for
+every finite complex square matrix $A$ in
+\doclink{QICLean/Spectral/Eigenvalue/StampfliDerivationNorm}.
+
+\begin{enumerate}
+    \item \emph{Support compression and Toeplitz--Hausdorff pure-state lifting.}
+          In positive dimension $d>0$, let $\rho$ be a density matrix maximizing
+          the right variance $V_A(\rho)=\operatorname{Re}\operatorname{tr}(A^*A\rho)
+              -\lvert\operatorname{tr}(A\rho)\rvert^2$ with expectation
+          $c=\operatorname{tr}(A\rho)$ and shifted matrix $B=A-cI$. The
+          maximizing-variance Gram characterization
+          (\leanid{Matrix.rightVariance_maximizer_iff_centered_gram_mul} in
+          \doclink{QICLean/Spectral/Eigenvalue/MatrixVarianceRadius}) gives
+          $(B^*B)\rho=\lVert B\rVert^2\rho$. Support compression
+          (\leanid{Matrix.exists_density_compression_lifting_norming_vectors} in
+          \doclink{QICLean/Spectral/Eigenvalue/SupportCompressionNorming}) yields
+          an isometry $U$ onto the support of $\rho$ and a positive definite
+          density $D$ on the support coordinates such that
+          \begin{align}
+              \operatorname{tr}\bigl((U^*BU)D\bigr)
+              =\operatorname{tr}(\rho B)
+              =\operatorname{tr}\bigl((A-cI)\rho\bigr)
+              =0,
+              \label{eq:stampfli70_compressed_zero}
+          \end{align}
+          and every unit vector $w$ in the support lifts to a norming unit vector
+          $v=Uw$ for $B$ preserving expectations. By
+          \eqref{eq:stampfli70_compressed_zero} and the Toeplitz--Hausdorff
+          density-image theorem (\leanid{Matrix.trace_mul_mem_numericalRange} in
+          \doclink{QICLean/Spectral/Eigenvalue/NumericalRange}), $0$ lies in the
+          numerical range of $U^*BU$, providing a unit vector $w$ with
+          $w^*(U^*BU)w=0$. Its lift $v=Uw$ satisfies $\langle v,Bv\rangle=0$,
+          $\lVert Bv\rVert=\lVert B\rVert$, and $V_A(vv^*)=V_A(\rho)=\lVert B\rVert^2$.
+          Reindexing from $\{0,\dots,d-1\}$ transfers this to every nonempty
+          finite index set.\footnote{Formal declarations:
+              \leanid{Matrix.exists_pureState_centered_norming_of_rightVariance_maximizer},
+              \leanid{Matrix.exists_pureState_rightVariance_maximizer}, and
+              \leanid{Matrix.exists_centered_norming_pair} in
+              \doclink{QICLean/Spectral/Eigenvalue/StampfliDerivationNorm}.}
+
+    \item \emph{Unique optimal scalar shift and characterization.}
+          The quadratic displacement bound
+          $\lVert A-cI\rVert^2+\lvert c-z\rvert^2\le\lVert A-zI\rVert^2$
+          proves uniqueness of the best scalar approximation $c$, and combining
+          unconditional existence with the reflection optimality certificate
+          shows that $c$ minimizes $z\mapsto\lVert A-zI\rVert$ if and only if
+          $A-cI$ admits a centered norming unit vector, formalizing the
+          finite-dimensional case of
+          \cite[Theorem~2]{Stampfli1970NormDerivation}.\footnote{Formal declarations:
+              \leanid{Matrix.existsUnique_min_l2_opNorm_sub_scalar} and
+              \leanid{Matrix.isMin_l2_opNorm_sub_scalar_iff_exists_centered_norming} in
+              \doclink{QICLean/Spectral/Eigenvalue/StampfliDerivationNorm}.}
+
+    \item \emph{Unconditional derivation norm, stabilization, and pure-state variance.}
+          Feeding the unconditional pair $(c,v)$ into the reflection certificates
+          establishes, for every finite complex square matrix $A$ (including
+          dimension zero) and every nonempty finite reference space,
+          \begin{align}
+              \lVert D_A\rVert
+              = \lVert D_{A\otimes I}\rVert
+              = 2\inf_{c\in\mathbb C}\lVert A-cI\rVert
+              = 2\sqrt{\sup_{\lVert v\rVert=1}
+                     \bigl(\lVert Av\rVert^2-\lvert\langle v,Av\rangle\rvert^2\bigr)},
+              \label{eq:stampfli70_resolved_chain}
+          \end{align}
+          with explicit attainment by the Hermitian unitaries $J_v$ and
+          $J_v\otimes I$ whenever the underlying space is nonempty.\footnote{Formal
+              declarations:
+              \leanid{Matrix.exists_reflection_attaining_norm_commutatorCLM},
+              \leanid{Matrix.norm_commutatorCLM_eq_two_mul_inf_shift},
+              \leanid{Matrix.norm_commutatorCLM_kronecker_one_eq_norm_commutatorCLM},
+              \leanid{Matrix.exists_reflection_attaining_norm_commutatorCLM_kronecker_one},
+              \leanid{Matrix.sSup_pureVariance_eq_sq_iInf_shift}, and
+              \leanid{Matrix.norm_commutatorCLM_eq_two_mul_sqrt_sSup_pureVariance} in
+              \doclink{QICLean/Spectral/Eigenvalue/StampfliDerivationNorm}.}
+\end{enumerate}
+
+The reflection certification theorems in
+\doclink{QICLean/Analysis/Exponential/ReflectedCommutatorNorm} remain available as
+the lower-layer reflection argument; their centered-norming hypothesis is no longer
+an open restriction.
 
 \bibliographystyle{alpha}
 \bibliography{references}
