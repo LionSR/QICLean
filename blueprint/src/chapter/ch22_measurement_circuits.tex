@@ -1353,6 +1353,245 @@ $N$ in asymptotic phase equivalence.
     conversions) and applying trace-norm contractivity under the isometric port encoding yields~(4).
 \end{proof}
 
+\begin{definition}[Sitewise product-LOCC channels, adaptive measurement chains, and control-selected gadgets]
+    \label{def:qccc_site_product_locc_and_chain}
+    \lean{QuantumCircuit.hadamard2, QuantumCircuit.ketProd, QuantumCircuit.prodChannel,
+        QuantumCircuit.IsSiteProductLOCC, QuantumCircuit.OutputsAt,
+        QuantumCircuit.chainKet, QuantumCircuit.RealizesChain, QuantumCircuit.ctrlMap}
+    \leanok
+    \uses{def:qccc_protocol, def:port_bounded_adaptive}
+    Let $N\in\N$, and let $H_2 = 2^{-1/2}\begin{pmatrix}1 & 1\\ 1 & -1\end{pmatrix}$ denote the
+    single-qubit Hadamard matrix.
+    \begin{enumerate}
+        \item For a family of single-site vectors $(v_s)_{s\in\Fin{N}}$, their product vector is
+              $\ket{v} = \bigotimes_{s\in\Fin{N}} v_s$. For a family of single-site Kraus families
+              $(K_s)_{s\in\Fin{N}}$, their product channel $\bigotimes_{s\in\Fin{N}} \mathcal{K}_s$
+              acts on product matrices by applying each single-site Kraus map independently.
+        \item The class of \emph{fixed-order sitewise product-LOCC channels} along a site list
+              $\pi$ over $\Fin{N}$ is generated inductively by: (i)~the identity channel along the
+              empty list; (ii)~prefixing a product of sitewise trace-preserving Kraus families
+              without changing $\pi$; and (iii)~measuring a single site $s_0\in\Fin{N}$ via a
+              trace-preserving single-site Kraus family $M$ and branching on the outcome to a
+              fixed-order sitewise product-LOCC continuation along the same tail list $\pi'$,
+              yielding a channel along the prepended list $(s_0,\pi')$.
+        \item A channel $\Phi$ \emph{outputs} a target basis label $z_0$ at site $s$ on pure input
+              $u$ if every diagonal entry $\Phi(\ketbra{u}{u})_{x,x}$ with $x_s \neq z_0$ vanishes.
+              Given a nonempty duplicate-free site list $\gamma = (s_0,\tau)$ with head $s_0$ and
+              tail $\tau$, a disjoint output site
+              $o\notin \gamma$, distinct output bit labels $z_s(0)\neq z_s(1)$ at each site,
+              unit background states on sites outside $\gamma$, two unit states $v_0,v_1$ at
+              $s_0$, and single-site qubit isometries $V_s\colon\C^2\to\C^{Y_s}$ on $s\in\tau$, the
+              \emph{chain input vector} puts $v_b$ at $s_0$, $V_s\psi_s$ on $s\in\tau$, and the
+              background elsewhere. The channel $\Phi$ \emph{realizes the adaptive $Z/X$ measurement
+              chain} along $\gamma$ to site $o$ if, for each basis choice $b\in\{0,1\}$ at $s_0$
+              and every sequence of computational-basis ($b=0$) or Hadamard-basis ($b=1$) states
+              along $\tau$ whose basis at each subsequent site is selected by the preceding bit,
+              $\Phi$ outputs the final bit at $o$ (and similarly distinguishes $Z$- and $X$-basis
+              inputs along $\tau$ conditioned on preceding outcomes).
+        \item Given embeddings $\iota_C\colon\Fin{C}\hookrightarrow\Fin{N}$ (control qubits) and
+              $\iota_D\colon\Fin{m}\hookrightarrow\Fin{N}$ (data qubits), an output site
+              $o\in\Fin{N}$, and an encoding $\varepsilon\colon S_m\hookrightarrow\{0,1\}^C$, the
+              \emph{control-selected permutation-chain channel} on $N$ qubits measures the $C$
+              control qubits sequentially in the computational basis; when the outcomes decode to a
+              permutation $\sigma\in S_m$, it executes the adaptive $Z/X$ measurement chain along
+              $(\iota_D(\sigma(0)),\dots,\iota_D(\sigma(m-1)))$ and resets qubit $o$ to the final
+              outcome, and otherwise resets qubit $o$ to $\ket{0}$.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Qubit no-information-gain criterion and closure of sitewise product-LOCC channels]
+    \label{lem:qccc_locc_no_info_gain_and_properties}
+    \lean{QuantumCircuit.hadamard2_conjTranspose, QuantumCircuit.hadamard2_mul_self,
+        QuantumCircuit.star_mulVec_dotProduct, QuantumCircuit.conjTranspose_mul_self_eq_smul_one,
+        QuantumCircuit.singleKrausMap_vecMulVec, QuantumCircuit.isKrausCPTP_vecMulVec_diag,
+        QuantumCircuit.eq_zero_of_sum_isKrausCPTP_vecMulVec_diag,
+        QuantumCircuit.dotProduct_eq_zero_of_disjoint_support,
+        QuantumCircuit.vecMulVec_ketProd, QuantumCircuit.star_ketProd_dotProduct,
+        QuantumCircuit.piKronecker_mulVec_ketProd, QuantumCircuit.placeSingleSite_mulVec_ketProd,
+        QuantumCircuit.isometry_mulVec_norm, QuantumCircuit.exists_kraus_apply_pos,
+        QuantumCircuit.star_invSqrt_smul_dotProduct,
+        QuantumCircuit.IsSiteProductLOCC.isKrausCPTP, QuantumCircuit.IsSiteProductLOCC.comp,
+        QuantumCircuit.OutputsAt.of_smul, QuantumCircuit.tail_kraus_is_scaled_isometry,
+        QuantumCircuit.exists_pos_scaled_isometry_of_tp, QuantumCircuit.invSqrt_scaled_isometry}
+    \leanok
+    \uses{def:qccc_site_product_locc_and_chain}
+    \begin{enumerate}
+        \item The Hadamard matrix satisfies $H_2^\dagger = H_2$ and $H_2^2 = \Id_2$. For any
+              matrix $K$ with two columns, if both $(K^\dagger K)_{0,1} = 0$ and
+              $(H_2^\dagger K^\dagger K H_2)_{0,1} = 0$, then $K^\dagger K = c\,\Id_2$ for some
+              real $c\ge 0$.
+        \item Every trace-preserving completely positive map $\Phi$ sends rank-$1$ matrices
+              $\ketbra{u}{u}$ to matrices with nonnegative real diagonal entries; if a finite sum
+              of such diagonal entries vanishes then each summand vanishes, and if
+              $\Phi(\ketbra{u_0}{u_0})$ and $\Phi(\ketbra{u_1}{u_1})$ have disjoint diagonal
+              supports then $\braket{u_0}{u_1} = 0$.
+        \item Product vectors satisfy $\ketbra{v}{v} = \bigotimes_s \ketbra{v_s}{v_s}$,
+              $\braket{v}{w} = \prod_s \braket{v_s}{w_s}$,
+              $(\bigotimes_s A_s)\ket{v} = \bigotimes_s (A_s v_s)$, and single-site placements act
+              solely on the designated factor. Every isometry preserves unit norm, every
+              trace-preserving Kraus family has a Kraus operator with positive output norm squared
+              on any unit vector, and rescaling a vector (or scaled isometry $M^\dagger M = c\Id_2$
+              with $c>0$) by $c^{-1/2}$ restores unit norm (or exact isometry).
+        \item Every sitewise product-LOCC channel along $\pi$ is trace-preserving completely
+              positive, and composing channels along $\pi_1$ and $\pi_2$ yields a sitewise
+              product-LOCC channel along their concatenation $(\pi_1,\pi_2)$. The output
+              predicate is invariant under nonzero scalar multiples of the input vector.
+        \item If a Kraus operator $K_0$ at site $s_0$, inserted before a trace-preserving
+              completely positive continuation $\Psi$ with nonzero remaining-site factors, allows
+              $\Psi$ to distinguish the $Z$-basis outputs and also the $X$-basis outputs of an
+              isometry $V$, then $(K_0 V)^\dagger (K_0 V) = c\,\Id_2$ for some $c\ge 0$; for a
+              trace-preserving family of such operators, at least one branch has $c>0$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:qccc_site_product_locc_and_chain}
+    For~(1), writing $P = K^\dagger K$ (which is Hermitian positive semidefinite),
+    $P_{0,1}=0$ implies $P_{1,0}=0$, and then
+    $(H_2^\dagger P H_2)_{0,1} = \frac{1}{2}(P_{0,0}-P_{1,1}) = 0$ forces $P_{0,0}=P_{1,1}=c\ge 0$,
+    so $P = c\,\Id_2$. For~(2), $\Phi(\ketbra{u}{u})_{z,z} = \sum_i |\langle z|K_i|u\rangle|^2\ge 0$,
+    and disjoint diagonal supports give $\langle z|K_i|u_0\rangle\overline{\langle z|K_i|u_1\rangle}=0$
+    for all $i,z$, whence
+    $\braket{u_0}{u_1} = \sum_i \langle u_0|K_i^\dagger K_i|u_1\rangle = 0$ by trace preservation.
+    Parts~(3) and~(4) follow by direct matrix identities and structural induction on the
+    product-LOCC derivation. For~(5), applying~(2) to the $Z$- and $X$-basis inputs yields
+    $((K_0 V)^\dagger (K_0 V))_{0,1} = 0$ and
+    $(H_2^\dagger (K_0 V)^\dagger (K_0 V) H_2)_{0,1} = 0$, so~(1) gives
+    $(K_0 V)^\dagger (K_0 V) = c\,\Id_2$; summing over the family yields $\sum_k c_k = 1$, forcing
+    some $c_k > 0$.
+\end{proof}
+
+\begin{theorem}[Fixed-order sitewise product-LOCC sublist obstruction]
+    \label{thm:qccc_site_product_locc_sublist_obstruction}
+    \lean{QuantumCircuit.not_realizesChain_id,
+        QuantumCircuit.RealizesChain.of_chainKet_outputs,
+        QuantumCircuit.IsSiteProductLOCC.not_realizesChain_of_not_sublist}
+    \leanok
+    \uses{def:qccc_site_product_locc_and_chain}
+    \begin{enumerate}
+        \item The identity channel cannot realize any adaptive $Z/X$ measurement chain along a
+              nonempty duplicate-free list $\gamma = (s_0,\tau)$ to a disjoint output site
+              $o\notin \gamma$.
+        \item Realizing a chain lifts along any channel preserving the output predicate on every
+              chain input vector.
+        \item If a fixed-order sitewise product-LOCC channel $\Phi$ along a site list $\pi$
+              realizes an adaptive $Z/X$ measurement chain along $\gamma = (s_0,\tau)$ to
+              $o\notin \gamma$, then $\gamma$ must occur as a sublist of $\pi$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:qccc_locc_no_info_gain_and_properties}
+    For~(1), because $o\notin \gamma$, the output site carries the same unit background state
+    for both bits $b=0$ and $b=1$ at $s_0$, so the identity channel would place unit probability
+    mass simultaneously on the distinct labels $z_o(0)\neq z_o(1)$, contradicting
+    $\sum_z |\langle z|\ket{v}\rangle|^2 = 1$. Part~(2) is immediate from the definition of
+    realizing a chain. For~(3), induct on the product-LOCC derivation of $\Phi$ along $\pi$:
+    the base case $\pi$ empty is impossible by~(1); for an onsite product channel, every site
+    outside $\gamma$ picks a positive-norm branch by
+    Lemma~\ref{lem:qccc_locc_no_info_gain_and_properties}(3), every site in $\tau$ picks a
+    positive scaled-isometry branch by
+    Lemma~\ref{lem:qccc_locc_no_info_gain_and_properties}(5), and renormalizing lifts the chain to
+    the continuation along the same list $\pi$; for a single-site measurement at $s_m$ with tail
+    $\pi'$, if $s_m\neq s_0$ then either $s_m\in\tau$ (giving a positive scaled-isometry branch by
+    Lemma~\ref{lem:qccc_locc_no_info_gain_and_properties}(5)) or $s_m\notin \gamma$ (giving a
+    positive-norm background branch), reducing to $\pi'$ while preserving $\gamma$, whereas if
+    $s_m = s_0$ and $\tau = (s_1,\tau')$ then fixing $b\in\{0,1\}$ so that some outcome at $s_0$ has
+    positive norm produces a realization of the shorter chain $(s_1,\tau')$ along $\pi'$, so the
+    induction hypothesis yields $(s_1,\tau') \subseteq_{\mathrm{sub}} \pi'$ and hence
+    $\gamma \subseteq_{\mathrm{sub}} (s_0,\pi')$.
+\end{proof}
+
+\begin{lemma}[Depth-zero $\mathrm{QCcc}$ coarsening and sublist-permutation counting]
+    \label{lem:qccc_depth_zero_coarsen_and_counting}
+    \lean{QuantumCircuit.isSiteProductLOCC_of_portRing_isQCccProtocol_depthZero,
+        QuantumCircuit.isSiteProductLOCC_of_ring_isQCccBlock_depthZero,
+        QuantumCircuit.card_sublist_perms_le,
+        QuantumCircuit.pow_lt_factorial_two_mul_sq_add_one,
+        QuantumCircuit.factorial_le_two_pow_sq}
+    \leanok
+    \uses{def:qccc_protocol, def:protocols_port_ring, def:qccc_site_product_locc_and_chain}
+    \begin{enumerate}
+        \item Every $k$-block depth-$0$ $\mathrm{QCcc}$ protocol $\Phi$ on the port ring of $N$
+              sites and $W\ge 1$ wires per site, conjugated by grouping each site's $W$ wires into
+              one coarse site, is a fixed-order sitewise product-LOCC channel along a site list
+              $\pi$ in $\Fin{N}$ in which every site $i\in\Fin{N}$ appears at most $kW$ times.
+        \item Every single depth-$0$ $\mathrm{QCcc}$ block $\Phi$ on the ring of $N$ sites is a
+              fixed-order sitewise product-LOCC channel along a duplicate-free site list $\pi$ in
+              $\Fin{N}$.
+        \item For any injection $\iota_D\colon\Fin{m}\hookrightarrow\Fin{N}$ and any site list
+              $\pi$ over $\Fin{N}$, the number of permutations $\sigma\in S_m$ for which
+              $(\iota_D(\sigma(0)),\dots,\iota_D(\sigma(m-1)))$ is a sublist of $\pi$ satisfies
+              \begin{align}
+                  \bigl|\{\sigma\in S_m\colon
+                      (\iota_D(\sigma(0)),\dots,\iota_D(\sigma(m-1)))\subseteq_{\mathrm{sub}}\pi\}\bigr|
+                  & \le \prod_{i=0}^{m-1} \operatorname{count}(\pi,\iota_D(i)).
+                  \notag
+              \end{align}
+        \item For every integer $L\ge 1$, $L^{2L^2+1} < (2L^2+1)!$; for every $m\in\N$,
+              $m!\le 2^{m^2}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:qccc_locc_no_info_gain_and_properties, lem:qccc_sequential_locc}
+    For~(1) and~(2), every depth-$0$ circuit on the port ring (or ring) uses only cost-$0$
+    single-site cells, so its environment preparation, unitary circuit, and environment trace-out
+    each factor as sitewise product channels; each single-wire measurement in sequential site
+    local operations along a duplicate-free wire list projects onto the host site in $\Fin{N}$,
+    giving at most $W$ occurrences per site per block (hence at most $kW$ across $k$ blocks on the
+    port ring, and a duplicate-free list on the single-wire ring). For~(3), matching each
+    $\iota_D(\sigma(j))$ to the index of its earliest compatible occurrence in $\pi$ maps each
+    valid permutation injectively into the Cartesian product of the sets of positions of
+    $\iota_D(i)$ in $\pi$, whose cardinality is $\prod_{i=0}^{m-1}\operatorname{count}(\pi,\iota_D(i))$.
+    For~(4), splitting $(2L^2+1)! = \bigl(\prod_{j=1}^{L^2} j\bigr)\bigl(\prod_{j=L^2+1}^{2L^2+1} j\bigr)
+    \ge 1\cdot (L^2)^{L^2+1} > L^{2L^2+1}$ gives the strict inequality, and $m!\le m^m\le 2^{m^2}$
+    follows by induction on $m$.
+\end{proof}
+
+\begin{theorem}[Sharp adaptive measurement-order separation from depth-zero $\mathrm{QCcc}$]
+    \label{thm:qccc_adaptive_order_separation}
+    \lean{QuantumCircuit.ctrlMap_isBoundedSequentialControl,
+        QuantumCircuit.ctrlMap_isBoundedQCccBlock,
+        QuantumCircuit.exists_boundedAdaptive_not_depthZero_portRing_isQCccProtocol,
+        QuantumCircuit.exists_ring4_boundedAdaptive_not_depthZero_isQCccBlock}
+    \leanok
+    \uses{def:port_bounded_adaptive, def:qccc_protocol, def:protocols_port_ring,
+        def:qccc_site_product_locc_and_chain}
+    \begin{enumerate}
+        \item Whenever the control and data embeddings $\iota_C$ and $\iota_D$ have disjoint
+              ranges, the control-selected permutation-chain channel is a $B=2$ bounded sequential
+              classical-control map and a depth-$0$, $B=2$ bounded $\mathrm{QCcc}$ block on
+              $\Fin{N}$.
+        \item For every block count $k\in\N$, wire multiplicity $W\ge 1$, and physical dimension
+              $d\ge 1$, there exist $N\ge 2$ and a $1$-block depth-$0$, $B=2$ bounded adaptive
+              protocol $\Phi$ on $N$ qubits that cannot be simulated between any sitewise wire
+              codes $a,b$ by any $k$-block depth-$0$ $\mathrm{QCcc}$ protocol $\Phi'$ on the port
+              ring of $N$ sites and $W$ wires per site, for any environment set $D$ and dimension
+              bound $B_{\mathrm{port}}$.
+        \item On the $4$-qubit ring ($N=4$), there exists a depth-$0$, $B=2$ bounded $\mathrm{QCcc}$
+              block $\Phi$ that is not a depth-$0$ $\mathrm{QCcc}$ block on the ring of $4$ sites
+              for any environment set $D\subseteq\Fin{4}$ and any dimension bound
+              $B\in\N$~\cite{Piroli2021LOCC}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:qccc_site_product_locc_sublist_obstruction,
+        lem:qccc_depth_zero_coarsen_and_counting, lem:port_bounded_adaptive_props}
+    Part~(1) follows because measuring the $C$ control qubits leaves the disjoint data sites in the
+    remaining site budget for the permutation-selected measurement chain. For~(2), set
+    $L=\max(1,kW)$, $m=2L^2+1$, $C=m^2$, and $N=C+1+m$ (so $m!\le 2^{C}$ by
+    Lemma~\ref{lem:qccc_depth_zero_coarsen_and_counting}(4), giving an injection
+    $\varepsilon\colon S_m\hookrightarrow\{0,1\}^C$). If a $k$-block depth-$0$ port-ring
+    $\mathrm{QCcc}$ protocol simulated the control-selected channel $\Phi$ between sitewise wire
+    codes, Lemma~\ref{lem:qccc_depth_zero_coarsen_and_counting}(1) would produce a sitewise
+    product-LOCC channel along a list $\pi$ with $\operatorname{count}(\pi,i)\le kW\le L$ for all
+    $i$, which by Theorem~\ref{thm:qccc_site_product_locc_sublist_obstruction}(3) must contain
+    every permutation of the $m$ data sites as a sublist;
+    Lemma~\ref{lem:qccc_depth_zero_coarsen_and_counting}(3) and~(4) then give
+    $m!\le \prod_i \operatorname{count}(\pi,\iota_D(i)) \le L^m < m!$, a contradiction. For~(3),
+    taking $C=1$, $o=1$, and $m=2$ on $N=4$ qubits and applying
+    Lemma~\ref{lem:qccc_depth_zero_coarsen_and_counting}(2) yields a duplicate-free list $\pi$
+    ($\operatorname{count}(\pi,i)\le 1$), giving $2! = 2 \le 1^2 = 1$, a contradiction.
+\end{proof}
+
 \input{chapter/ch22_ghz}
 
 \input{chapter/ch22_teleportation}
