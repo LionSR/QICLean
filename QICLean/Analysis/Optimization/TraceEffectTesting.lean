@@ -79,6 +79,23 @@ theorem IsHermitian.re_trace_effect_eq_posPart_iff {H E : Matrix n n ℂ}
       Complex.zero_re, add_zero] at hgap
     exact (sub_eq_zero.mp hgap).symm
 
+/-- The positive support projection attains the single-effect trace payoff `tr H⁺`. -/
+theorem IsHermitian.re_trace_posPartSupportProj_eq_posPart {H : Matrix n n ℂ}
+    (hH : H.IsHermitian) :
+    (hH.posPartSupportProj * H).trace.re = (H⁺).trace.re := by
+  rw [hH.posPartSupportProj_mul_self]
+
+/-- The single-effect trace payoff over `0 ≤ E ≤ 1` attains its greatest value `tr H⁺`
+at the positive support projection. -/
+theorem IsHermitian.isGreatest_re_trace_effect_posPart {H : Matrix n n ℂ}
+    (hH : H.IsHermitian) :
+    IsGreatest ((fun E : Matrix n n ℂ ↦ (E * H).trace.re) '' Set.Icc 0 1) (H⁺).trace.re := by
+  refine ⟨⟨hH.posPartSupportProj,
+      ⟨nonneg_iff_posSemidef.mpr hH.posPartSupportProj_posSemidef, hH.posPartSupportProj_le_one⟩,
+      hH.re_trace_posPartSupportProj_eq_posPart⟩, ?_⟩
+  rintro _ ⟨E, ⟨hE0, hE1⟩, rfl⟩
+  exact hH.re_trace_effect_le_posPart hE0 hE1
+
 /-- The positive-part trace is half the nuclear norm plus half the trace. -/
 theorem IsHermitian.re_trace_posPart_eq_half_traceNorm_add_trace {H : Matrix n n ℂ}
     (hH : H.IsHermitian) :
