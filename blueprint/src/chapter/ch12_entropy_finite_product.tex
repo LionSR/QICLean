@@ -49,6 +49,80 @@ The empty product has one element.
     Subadditivity with that middle factor proves the inequality.
 \end{proof}
 
+\begin{theorem}[Complementary regional matrix as a left partial trace]
+    \label{thm:region_matrix_compl_partial_trace_left}
+    \lean{ManyBody.regionMatrix_compl_eq_partialTraceLeft}
+    \leanok
+    \uses{def:sites_config}
+    For any matrix $\rho$ on $\C^{E_\Lambda}$ and any region
+    $A\subseteq\Lambda$, the regional reduction $\rho_{A^c}=\tr_A(\rho)$ equals
+    the left partial trace of $\rho$ in the cut coordinates
+    $E_A\times E_{A^c}$, reindexed by the canonical identification between
+    exterior configurations of $A$ and configurations of $A^c$.
+\end{theorem}
+\begin{proof}\leanok
+    Under the canonical identification of $(A^c)^c$ with $A$, splitting a
+    configuration along $A^c$ matches splitting along $A$ with factors
+    exchanged. Reindexing the sum over exterior configurations gives entrywise
+    equality.
+\end{proof}
+
+\begin{theorem}[Regional von Neumann entropy respects region equality]
+    \label{thm:region_matrix_entropy_congr_region}
+    \lean{ManyBody.regionMatrix_vonNeumannEntropy_congr_region}
+    \leanok
+    \uses{def:von_neumann_entropy, def:sites_config}
+    For any Hermitian matrix $\rho$ on $\C^{E_\Lambda}$ and equal regions
+    $R=T\subseteq\Lambda$, the reduced matrices satisfy
+    $S(\rho_R)=S(\rho_T)$.
+\end{theorem}
+\begin{proof}\leanok
+    Substitute $R=T$ directly.
+\end{proof}
+
+\begin{theorem}[Mixed-state regional subadditivity]
+    \label{thm:region_matrix_entropy_subadditivity}
+    \lean{ManyBody.regionMatrix_vonNeumannEntropy_union_le}
+    \leanok
+    \uses{def:von_neumann_entropy, def:sites_config,
+        thm:entropy_subadditivity_trivial_B}
+    Let $\rho$ be a density matrix on $\C^{E_\Lambda}$ (positive semidefinite
+    with $\tr(\rho)=1$) and let $R,T\subseteq\Lambda$ be disjoint regions. Then
+    $S(\rho_{R\cup T})\le S(\rho_R)+S(\rho_T)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:entropy_subadditivity_trivial_B}
+    Reindex $\rho_{R\cup T}$ into the product coordinates $E_R\times E_T$. The
+    reindexed matrix is positive semidefinite with unit trace, and its right
+    and left partial traces are $\rho_R$ and $\rho_T$. Applying bipartite
+    subadditivity and reindexing invariance of the von Neumann entropy yields
+    $S(\rho_{R\cup T})\le S(\rho_R)+S(\rho_T)$.
+\end{proof}
+
+\begin{theorem}[Cut-bipartition quantum mutual information]
+    \label{thm:mutual_information_cut_equiv}
+    \lean{ManyBody.mutualInformation_cutEquiv_eq}
+    \leanok
+    \uses{def:mutual_information, def:von_neumann_entropy, def:sites_config}
+    Let $\rho$ be a Hermitian matrix on $\C^{E_\Lambda}$ and let
+    $A\subseteq\Lambda$ be a region. Enumerating the configuration spaces
+    $E_A$ and $E_{A^c}$ and reindexing $\rho$ across the cut $(A,A^c)$ yields a
+    bipartite matrix whose quantum mutual information equals
+    \begin{align}
+        I(A{:}A^c)_\rho
+         & =S(\rho_A)+S(\rho_{A^c})-S(\rho).
+        \notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:region_matrix_compl_partial_trace_left}
+    In the cut coordinates $E_A\times E_{A^c}$, the matrix mutual information
+    equals the sum of the right and left marginal entropies minus $S(\rho)$.
+    The right marginal is $\rho_A$, and by
+    Theorem~\ref{thm:region_matrix_compl_partial_trace_left} the left marginal
+    is a reindexing of $\rho_{A^c}$, which has the same von Neumann entropy.
+\end{proof}
+
 \begin{theorem}[Entropy chain along a finite total order]
     \label{thm:finite_product_ordered_chain}
     \lean{ManyBody.orderedFamily_regionEntropy_chain_lower}

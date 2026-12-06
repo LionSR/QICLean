@@ -137,6 +137,123 @@
     for a density matrix.
 \end{proof}
 
+\begin{theorem}[Trace of an orthogonal projection matrix]
+    \label{thm:trace_star_projection_matrix}
+    \lean{Submodule.trace_starProjectionMatrix}
+    \leanok
+    \uses{lem:star_projection_matrices}
+    Let $\alpha$ be a finite index set and let $G\subseteq\C^\alpha$ be a
+    subspace with orthogonal projection matrix $P_G$. Then
+    $\tr(P_G)=\dim_\C G$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:star_projection_matrices}
+    Because $P_G$ is self-adjoint and idempotent, $\re\tr(P_G)=\rank P_G$,
+    which equals the dimension of its range $G$. Self-adjointness also gives
+    $\overline{\tr(P_G)}=\tr(P_G^\dagger)=\tr(P_G)$, so the imaginary part
+    vanishes.
+\end{proof}
+
+\begin{definition}[Maximally mixed state on a subspace]
+    \label{def:maximally_mixed_subspace}
+    \lean{Submodule.maximallyMixedState}
+    \leanok
+    \uses{lem:star_projection_matrices}
+    Let $\alpha$ be a finite index set and let $G\subseteq\C^\alpha$ be a
+    subspace with orthogonal projection matrix $P_G$. The
+    \emph{maximally mixed state on $G$} is the matrix
+    \begin{align}
+        \rho_G
+         & =(\dim_\C G)^{-1}P_G,
+        \label{eq:maximally_mixed_subspace}
+    \end{align}
+    evaluated with the convention $0^{-1}=0$ when $G=\{0\}$.
+\end{definition}
+
+\begin{theorem}[Positivity of the maximally mixed state on a subspace]
+    \label{thm:maximally_mixed_subspace_posSemidef}
+    \lean{Submodule.maximallyMixedState_posSemidef}
+    \leanok
+    \uses{def:maximally_mixed_subspace}
+    For every subspace $G\subseteq\C^\alpha$, the matrix $\rho_G$ of
+    (\ref{eq:maximally_mixed_subspace}) is positive semidefinite.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:star_projection_matrices}
+    Self-adjointness and idempotence of $P_G$ give $P_G=P_G P_G^\dagger\ge0$,
+    and scaling by the nonnegative scalar $(\dim_\C G)^{-1}$ preserves
+    positive semidefiniteness.
+\end{proof}
+
+\begin{theorem}[Unit trace of the maximally mixed state on a subspace]
+    \label{thm:trace_maximally_mixed_subspace}
+    \lean{Submodule.trace_maximallyMixedState}
+    \leanok
+    \uses{def:maximally_mixed_subspace}
+    For every nonzero subspace $G\subseteq\C^\alpha$, $\tr(\rho_G)=1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:trace_star_projection_matrix}
+    Since $G\neq\{0\}$, $\dim_\C G\ge1$. Theorem~\ref{thm:trace_star_projection_matrix}
+    and linearity of the trace give
+    $\tr(\rho_G)=(\dim_\C G)^{-1}\tr(P_G)=(\dim_\C G)^{-1}(\dim_\C G)=1$.
+\end{proof}
+
+\begin{theorem}[Range of the maximally mixed state on a subspace]
+    \label{thm:range_maximally_mixed_subspace}
+    \lean{Submodule.range_toEuclideanLin_maximallyMixedState}
+    \leanok
+    \uses{def:maximally_mixed_subspace}
+    For every nonzero subspace $G\subseteq\C^\alpha$, the range of $\rho_G$
+    acting on $\C^\alpha$ equals $G$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:star_projection_matrices}
+    For every $x\in\C^\alpha$, $\rho_G x=(\dim_\C G)^{-1}P_G x\in G$.
+    Conversely, since $\dim_\C G\neq0$, every $x\in G$ satisfies
+    $\rho_G((\dim_\C G)x)=P_G x=x$.
+\end{proof}
+
+\begin{theorem}[Von Neumann entropy of the maximally mixed state on a subspace]
+    \label{thm:entropy_maximally_mixed_subspace}
+    \lean{Submodule.vonNeumannEntropy_maximallyMixedState}
+    \leanok
+    \uses{def:von_neumann_entropy, def:maximally_mixed_subspace,
+        thm:maximally_mixed_subspace_posSemidef}
+    Let $\alpha$ be a finite index set and let $G\subseteq\C^\alpha$ be a
+    nonzero subspace of dimension $r=\dim_\C G$. Then $S(\rho_G)=\log r$.
+    This is the subspace case of
+    \cite[Chapter~8, Section~8.2, Eq.~(8.15)]{Wolf2012Quantum} used in
+    \cite[proof of Theorem~4.9]{Arad2016RigorousRG}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:trace_maximally_mixed_subspace,
+        thm:probability_entropy_uniform_support}
+    Idempotence of $P_G$ gives $\rho_G^2=r^{-1}\rho_G$. Applying both sides to
+    any unit eigenvector of $\rho_G$ with eigenvalue $\mu$ yields
+    $\mu^2=r^{-1}\mu$, so every eigenvalue belongs to $\{0,r^{-1}\}$. By
+    Theorem~\ref{thm:trace_maximally_mixed_subspace}, the eigenvalues sum to
+    $\tr(\rho_G)=1$. Applying
+    Theorem~\ref{thm:probability_entropy_uniform_support} to the eigenvalue
+    distribution gives $S(\rho_G)=\log r$.
+\end{proof}
+
+\begin{theorem}[Von Neumann entropy of the maximally mixed matrix]
+    \label{thm:entropy_maximally_mixed_on}
+    \lean{Matrix.vonNeumannEntropy_maximallyMixedOn}
+    \leanok
+    \uses{def:von_neumann_entropy, thm:maximally_mixed_pos}
+    For every integer $d\ge1$, the maximally mixed matrix $d^{-1}\Id_d$ on
+    $\C^d$ has von Neumann entropy $S(d^{-1}\Id_d)=\log d$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:entropy_maximally_mixed_subspace}
+    For the full space $G=\C^d$, the orthogonal projection is $\Id_d$ and
+    $\dim_\C G=d\ge1$, so $d^{-1}\Id_d=\rho_G$.
+    Theorem~\ref{thm:entropy_maximally_mixed_subspace} then gives
+    $S(d^{-1}\Id_d)=\log d$.
+\end{proof}
+
 \begin{lemma}[Entropy from characteristic polynomial roots]
     \label{lem:entropy_charpoly_roots}
     \lean{vonNeumannEntropy_eq_charpoly_roots}

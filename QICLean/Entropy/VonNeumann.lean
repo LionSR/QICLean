@@ -17,4 +17,5 @@ import QICLean.Entropy.VonNeumann.EntropyContinuity
 import QICLean.Entropy.VonNeumann.EntropyDecomposition
 import QICLean.Entropy.VonNeumann.EntropySubadditivity
 import QICLean.Entropy.VonNeumann.LeadingWeights
+import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
 import QICLean.Entropy.VonNeumann.SpectralTail

@@ -16,6 +16,7 @@ import QICLean.ManyBody.Entropy.Cut
 import QICLean.ManyBody.Entropy.CutRankOverlap
 import QICLean.ManyBody.Entropy.Filter
 import QICLean.ManyBody.Entropy.InformationReset
+import QICLean.ManyBody.Entropy.MixedRegionEntropy
 import QICLean.ManyBody.Entropy.MovementEtaRegional
 import QICLean.ManyBody.Entropy.MutualInformationPerturbation
 import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
