@@ -19,15 +19,20 @@ eigenvalue or a unique strictly negative eigenvalue, so the obstruction forces
 unconditional regularized zero-error dichotomy at the exact positivity-improving index \(q(E)\)
 for all \(1 \le D \le 3\).
 
-**Scope restriction (general dimension \(D \ge 5\)):** the unconditional regularized dichotomy
-at \(q(E)\) established here covers \(D \le 3\), while
+**Scope restriction (general dimension \(D \ge 6\)):** the unconditional regularized dichotomy
+at \(q(E)\) established here covers \(D \le 3\),
 `QICLean/Kraus/Wielandt/ConfusabilityMultiShotBound.lean` extends all-shot and regularized
-vanishing unconditionally to all \(D \le 4\) (including the regularized dichotomy at \(q(E)\)
-for \(D \le 4\)) and to \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 8\) (equivalently
-\(\dim_{\mathbb{C}} S(K^{[n]}) \ge D^2 - 8\)) in every dimension. Regularized vanishing in the
-intermediate window \(q(E) \le n < i(K)\) when \(D \ge 5\) and
-\(\dim_{\mathbb{C}} S(K^{[n]}) \le D^2 - 9\) (with non-commuting \(S(K^{[n]})^\perp\) of
-dimension at least \(9\)) remains open; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+vanishing to \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 8\) (equivalently
+\(\dim_{\mathbb{C}} S(K^{[n]}) \ge D^2 - 8\)) in every dimension, and
+`QICLean/Kraus/Wielandt/ConfusabilityKrausRankBound.lean` closes all-shot and regularized
+vanishing unconditionally for all \(D \le 5\) (including the regularized dichotomy at \(q(E)\)
+for \(1 \le D \le 5\)) and two-shot vanishing unconditionally for all \(D \le 7\) (with
+\(\dim_{\mathbb{C}} S(K^{[n]})^\perp \le (D - 2)^2 + 1 - \lfloor\sqrt{2D - 2}\rfloor\) for
+\(D \ge 3\)). Regularized vanishing in the intermediate window \(q(E) \le n < i(K)\) when
+\(D \ge 6\) and \(\dim_{\mathbb{C}} S(K^{[n]}) \le D^2 - 9\) (with non-commuting
+\(S(K^{[n]})^\perp\) of dimension at least \(9\), and \(k = 2\) open only for \(D \ge 8\) with
+\(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \ge 24\)) remains open; see
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

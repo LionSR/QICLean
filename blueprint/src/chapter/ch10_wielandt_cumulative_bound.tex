@@ -1097,11 +1097,12 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     whose channel $E=\E_K$ has a full-rank fixed point. Then either $C_0(E^n)>0$
     for every $n\ge 0$, or $C_0(E^n)=0$ for every $n\ge i(K)$. Regularized
     vanishing in the intermediate window $q(E)\le n<i(K)$ is established below
-    unconditionally for all $D\le 4$ and for all confusability spans of
+    unconditionally for all $D\le 5$ and for all confusability spans of
     codimension at most $8$ ($\dim_{\C} S(K^{[n]})\ge D^2-8$); the remaining
-    open scope restriction for $D\ge 5$ with $\dim_{\C} S(K^{[n]})\le D^2-9$
-    (and non-commuting $S(K^{[n]})^\perp$ of dimension at least $9$) is
-    documented in~\cite{gap:spwc10_zero_error_capacity}.
+    open scope restriction for $D\ge 6$ with $\dim_{\C} S(K^{[n]})\le D^2-9$
+    (and non-commuting $S(K^{[n]})^\perp$ of dimension at least $9$, with
+    $k=2$ open only for $D\ge 8$ and $\operatorname{codim}_{\C} S(K^{[n]})\ge 24$)
+    is documented in~\cite{gap:spwc10_zero_error_capacity}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1381,10 +1382,12 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     This establishes the regularized form of~\cite[Theorem~2]{Sanz2010Quantum}
     unconditionally at the exact threshold $q(E)$ for all $D\le 3$ (extended
     below in Theorem~\ref{thm:confusability_span_multishot_le_four_codim_eight}
-    unconditionally to all $D\le 4$ and to $\dim_{\C} S(K^{[n]})\ge D^2-8$);
-    the remaining open scope restriction for $D\ge 5$ with
+    and Theorem~\ref{thm:confusability_span_kraus_rank_consequences}
+    unconditionally to all $D\le 5$ and to $\dim_{\C} S(K^{[n]})\ge D^2-8$);
+    the remaining open scope restriction for $D\ge 6$ with
     $\dim_{\C} S(K^{[n]})\le D^2-9$ (and non-commuting $S(K^{[n]})^\perp$ of
-    dimension at least $9$) is documented
+    dimension at least $9$, with $k=2$ open only for $D\ge 8$ and
+    $\operatorname{codim}_{\C} S(K^{[n]})\ge 24$) is documented
     in~\cite{gap:spwc10_zero_error_capacity}.
 \end{theorem}
 
@@ -1981,12 +1984,15 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
               is positivity-improving and $D^2\le\dim_{\C} S(K^{[n]})+23$, then
               $\E_K^n$ transmits no two-shot zero-error bit.
     \end{enumerate}
-    The remaining open scope restriction for $D\ge 5$ (multi-shot vanishing for
-    $k\ge 3$ with non-commuting $S(K^{[n]})^\perp$ of dimension at least $9$,
-    and $k=2$ for $D\ge 7$ with $\operatorname{codim}_{\C} S(K^{[n]})\ge 24$,
-    since Theorem~\ref{thm:confusability_span_multishot_le_four_codim_eight}
-    below closes all-shot and regularized vanishing unconditionally for all
-    $D\le 4$ and for $\operatorname{codim}_{\C} S(K^{[n]})\le 8$) is documented
+    The remaining open scope restriction (multi-shot vanishing for $k\ge 3$
+    when $D\ge 6$ with non-commuting $S(K^{[n]})^\perp$ of dimension at least
+    $9$, and $k=2$ when $D\ge 8$ with
+    $\operatorname{codim}_{\C} S(K^{[n]})\ge 24$, since
+    Theorem~\ref{thm:confusability_span_multishot_le_four_codim_eight} and
+    Theorem~\ref{thm:confusability_span_kraus_rank_consequences} below close
+    all-shot vanishing unconditionally for all $D\le 5$ and
+    $\operatorname{codim}_{\C} S(K^{[n]})\le 8$, and two-shot vanishing
+    unconditionally for all $D\le 7$) is documented
     in~\cite{gap:spwc10_zero_error_capacity}.
 \end{theorem}
 
@@ -2192,11 +2198,13 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     This upgrades the unconditional regularized form
     of~\cite[Theorem~2]{Sanz2010Quantum} at the exact threshold $q(E)$ to all
     $D\le 4$ and closes regularized vanishing in all dimensions through
-    $\operatorname{codim}_{\C} S(K^{[n]})\le 8$; the remaining open scope
-    restriction ($D\ge 5$ with non-commuting $S(K^{[n]})^\perp$ of dimension at
-    least 9 for $k\ge 3$, and $D\ge 7$ with
-    $\operatorname{codim}_{\C} S(K^{[n]})\ge 24$ for $k=2$) is documented
-    in~\cite{gap:spwc10_zero_error_capacity}.
+    $\operatorname{codim}_{\C} S(K^{[n]})\le 8$ (upgraded below in
+    Theorem~\ref{thm:confusability_span_kraus_rank_consequences} to
+    unconditional all-shot vanishing for $D\le 5$ and unconditional two-shot
+    vanishing for $D\le 7$); the remaining open scope restriction ($D\ge 6$
+    with non-commuting $S(K^{[n]})^\perp$ of dimension at least $9$ for
+    $k\ge 3$, and $D\ge 8$ with $\operatorname{codim}_{\C} S(K^{[n]})\ge 24$
+    for $k=2$) is documented in~\cite{gap:spwc10_zero_error_capacity}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -2226,4 +2234,261 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $\dim_{\C} S(K)^\perp=D^2-\dim_{\C} S(K)\le 8$. Hence $C_0(\E_K)=0$, and
     passing to $K^{[n]}$ via Theorem~\ref{thm:kraus_transfer_map_block} gives
     the iterated statement.
+\end{proof}
+
+\begin{theorem}[Universal Kraus-rank lower bound for positivity-improving maps]
+    \label{thm:kraus_rank_lower_bound_positivity_improving}
+    \lean{Kraus.two_mul_sub_one_le_krausRank_of_isPositivityImproving}
+    \leanok
+    \uses{def:positivity_improving_index, def:wolf_kraus_rank_wielandt_index}
+    Let $D\in\N$ and let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
+    $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
+    preservation). Then
+    \begin{align}
+        \krausrk(K) & \ge (2D-1)_+.
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{prop:positivity_improving_le_wielandt_index,
+        thm:determinantal_rank_avoiding_subspace_bound}
+    When $D=0$ the bound is trivial, so assume $D\ge 1$. Set
+    $K^\dagger=\spn_{\C}\{K_i^\dagger : i\in\iota\}$ and let
+    $V=(K^\dagger)^\perp\subseteq\MN{D}$ be its trace-orthogonal complement.
+    Taking conjugate transposes of a basis of $S_1(K)$ yields a basis of
+    $K^\dagger$, so $\dim_{\C} K^\dagger=\krausrk(K)$ and
+    $\dim_{\C} V=D^2-\krausrk(K)$ by nondegeneracy of the trace pairing. If a
+    nonzero matrix $X\in V$ satisfied $\rank(X)\le 1$, then $\rank(X)=1$ and
+    $X=\ketbra{u}{v}$ for nonzero vectors $u,v\in\C^D$. For every $i\in\iota$,
+    \begin{align}
+        \braket{K_i v}{u} & = \tr(K_i^\dagger\ketbra{u}{v})
+        = \tr(K_i^\dagger X) = 0,
+        \notag
+    \end{align}
+    so $\braket{u}{y}=0$ for every $y\in H_1(K,v)=\C^D$ (by
+    Proposition~\ref{prop:positivity_improving_le_wielandt_index}); setting
+    $y=u$ yields $\|u\|_2^2=0$, contradicting $u\neq 0$. Thus every nonzero
+    $X\in V$ satisfies $\rank(X)>1$. Applying
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(1) with
+    $m=n=D$ and $r=1$ gives $D^2-\krausrk(K)=\dim_{\C} V\le (D-1)^2$, hence
+    $\krausrk(K)\ge D^2-(D-1)^2=2D-1$.
+\end{proof}
+
+\begin{theorem}[Kraus-span rank-nullity bound and sharpened confusability-span bounds]
+    \label{thm:confusability_span_kraus_rank_nullity_bound}
+    \lean{Kraus.finrank_orthogonal_confusabilitySpan_le_of_mem_wordSpan_one,
+        Kraus.finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_sqrt,
+        Kraus.four_mul_sub_five_add_sqrt_le_finrank_confusabilitySpan}
+    \leanok
+    \uses{def:positivity_improving_index, def:kraus_exact_word_span,
+        def:confusability_span}
+    Let $D\in\N$ and let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
+    $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
+    preservation). Write $k_+=\max(k,0)$ for truncated subtraction.
+    \begin{enumerate}
+        \item For every matrix $B\in S_1(K)$,
+              \begin{align}
+                  \dim_{\C} S(K)^\perp
+                   & \le (\rank(B)-1)_+(D-1)_+
+                  + (D-\rank(B)-2)_+(D-2)_+.
+                  \label{eq:ch10_kraus_rank_nullity}
+              \end{align}
+        \item Whenever $D\ge 3$, setting $s=\lfloor\sqrt{2D-2}\rfloor$,
+              \begin{align}
+                  \dim_{\C} S(K)^\perp & \le (D-2)^2+1-s,
+                  \notag                                  \\
+                  \dim_{\C} S(K)       & \ge 4D-5+s.
+                  \notag
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:kraus_rank_lower_bound_positivity_improving,
+        thm:confusability_span_rank_obstructions,
+        thm:determinantal_rank_avoiding_subspace_bound,
+        thm:rect_two_sided_rank_sum_and_bound}
+    For~(1), set $W=S(K)^\perp$, $K^\dagger=\spn_{\C}\{K_i^\dagger : i\in\iota\}$,
+    and $V=(K^\dagger)^\perp$. For every $Z\in W$ and every $i\in\iota$,
+    expanding $B\in S_1(K)=\spn_{\C}\{K_j\}$ gives $\tr(K_i^\dagger B Z)=0$
+    because each $K_i^\dagger K_j\in S(K)$, so $B Z\in V$. Consider left
+    multiplication $f:W\to\MN{D}$, $f(Z)=B Z$, for which rank-nullity gives
+    $\dim_{\C}\ran(f)+\dim_{\C}\ker(f)=\dim_{\C} W$. Every element of
+    $\ran(f)$ belongs to $V\cap\ran(R_{B,\Id})$, and every nonzero element of
+    $V$ has rank exceeding one (as proved in
+    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}), so
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with $t=1$
+    and $\rank(\Id)=D$ yields
+    $\dim_{\C}\ran(f)\le (\rank(B)-1)_+(D-1)_+$. Choosing a complement of
+    $\ker(B)$ in $\C^D$ supplies a linear projection $P\in\MN{D}$ onto
+    $\ker(B)$ with $\rank(P)=D-\rank(B)$ and $P Z=Z$ whenever $B Z=0$. Hence
+    $\ker(f)\subseteq W\cap\ran(R_{P,\Id})$, and every nonzero element of $W$
+    has rank exceeding two by
+    Theorem~\ref{thm:confusability_span_rank_obstructions}. Applying
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with $t=2$
+    gives $\dim_{\C}\ker(f)\le (D-\rank(B)-2)_+(D-2)_+$. Adding the two bounds
+    yields~(\ref{eq:ch10_kraus_rank_nullity}).
+
+    For~(2), since $D\ge 3$, we have $2\le s\le D-1\le (D-2)^2+1$ and
+    $s^2\le 2D-2<2D-1\le\krausrk(K)$ by
+    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}. If every
+    nonzero $B\in S_1(K)$ satisfied $\rank(B)>D-s$, then
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(1) with
+    $r=D-s$ would give $\krausrk(K)=\dim_{\C} S_1(K)\le s^2$, a contradiction.
+    Choose a nonzero $B\in S_1(K)$ with $1\le\rank(B)\le D-s\le D-2$.
+    Substituting $B$ into~(\ref{eq:ch10_kraus_rank_nullity}) yields
+    \begin{align}
+        \dim_{\C} S(K)^\perp
+         & \le (\rank(B)-1)(D-1)+(D-\rank(B)-2)(D-2)
+        \notag                                       \\
+         & = (D-2)^2+1-(D-\rank(B)) \le (D-2)^2+1-s.
+        \notag
+    \end{align}
+    Nondegeneracy of the trace pairing then gives
+    $\dim_{\C} S(K)=D^2-\dim_{\C} S(K)^\perp\ge D^2-((D-2)^2+1-s)=4D-5+s$.
+\end{proof}
+
+\begin{theorem}[Unconditional $D\le 3$ full span, $D\le 5$ regularized vanishing and dichotomy, and $D\le 7$ two-shot vanishing]
+    \label{thm:confusability_span_kraus_rank_consequences}
+    \lean{Kraus.confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three',
+        Kraus.finrank_orthogonal_confusabilitySpan_le_eight_of_le_five,
+        Kraus.not_hasKShotZeroErrorBit_of_le_five,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_five,
+        Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_isPositivityImproving_of_le_five,
+        Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_five,
+        Kraus.finrank_orthogonal_confusabilitySpan_le_twentyThree_of_le_seven,
+        Kraus.not_hasKShotZeroErrorBit_two_of_le_seven,
+        Kraus.not_hasKShotZeroErrorBit_two_pow_of_le_seven}
+    \leanok
+    \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
+        def:confusability_span, def:kraus_block,
+        thm:zero_error_dichotomy_positivity_improving}
+    Let $D\in\N$ and let $K$ be a finite Kraus family on $\MN{D}$.
+    \begin{enumerate}
+        \item (Full confusability span for $D\le 3$, without trace
+              preservation.) If $D\le 3$ and $\E_K$ is positivity-improving,
+              then $S(K)=\MN{D}$.
+        \item (Unconditional $D\le 5$ all-shot and regularized vanishing,
+              without trace preservation.) If $D\le 5$ and $\E_K$ is
+              positivity-improving, then $\dim_{\C} S(K)^\perp\le 8$, $\E_K$
+              transmits no $k$-shot zero-error bit for any $k\in\N$, and hence
+              $C_0(\E_K)=0$. Likewise, for any $n\in\N$, if $D\le 5$ and
+              $\E_K^n$ is positivity-improving, then $C_0(\E_K^n)=0$.
+        \item (Unconditional $D\le 5$ regularized dichotomy at $q(E)$.) If
+              $1\le D\le 5$, $K$ is trace-preserving, and $E=\E_K$ has a
+              full-rank fixed point, then either $C_0(E^n)>0$ for every
+              $n\ge 0$, or $E$ is irreducible and primitive with
+              \begin{align}
+                  q(E)\le i(K)\le (D^2-\krausrk(K)+1)D^2,
+                  \notag
+              \end{align}
+              $E^{q(E)}$ is positivity-improving, and $C_0(E^n)=0$ for every
+              $n\ge q(E)$.
+        \item (Unconditional $D\le 7$ two-shot vanishing, without trace
+              preservation.) If $D\le 7$ and $\E_K$ is positivity-improving,
+              then $\dim_{\C} S(K)^\perp\le 23$ and $\E_K$ transmits no
+              two-shot zero-error bit. Likewise, for any $n\in\N$, if $D\le 7$
+              and $\E_K^n$ is positivity-improving, then $\E_K^n$ transmits no
+              two-shot zero-error bit.
+    \end{enumerate}
+    This upgrades the unconditional regularized form
+    of~\cite[Theorem~2]{Sanz2010Quantum} at the exact threshold $q(E)$ to all
+    $1\le D\le 5$ and closes two-shot vanishing unconditionally for all
+    $D\le 7$; the remaining open scope restriction ($D\ge 6$ with non-commuting
+    $S(K^{[n]})^\perp$ of dimension at least $9$ for $k\ge 3$, and $D\ge 8$
+    with $\operatorname{codim}_{\C} S(K^{[n]})\ge 24$ for $k=2$, always bounded
+    above by $(D-2)^2+1-\lfloor\sqrt{2D-2}\rfloor$) is documented
+    in~\cite{gap:spwc10_zero_error_capacity}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:confusability_span_sharp_universal_lower_bound,
+        thm:confusability_span_kraus_rank_nullity_bound,
+        thm:confusability_span_multishot_le_four_codim_eight,
+        thm:confusability_span_two_shot_codim_twenty_three,
+        thm:regularized_zero_error_dichotomy_of,
+        thm:kraus_transfer_map_block}
+    For~(1), if $D\le 2$ then
+    Theorem~\ref{thm:confusability_span_sharp_universal_lower_bound} gives
+    $\dim_{\C} S(K)^\perp\le (D-2)_+^2=0$; if $D=3$ then
+    Theorem~\ref{thm:confusability_span_kraus_rank_nullity_bound}(2) gives
+    $\dim_{\C} S(K)^\perp\le (3-2)^2+1-\lfloor\sqrt{4}\rfloor=0$. In either
+    case $\dim_{\C} S(K)=D^2$, so $S(K)=\MN{D}$.
+
+    For~(2), if $D\le 2$ then $\dim_{\C} S(K)^\perp=0\le 8$, while if
+    $3\le D\le 5$ then $\lfloor\sqrt{2D-2}\rfloor\ge 2$ and $(D-2)^2\le 9$, so
+    Theorem~\ref{thm:confusability_span_kraus_rank_nullity_bound}(2) yields
+    $\dim_{\C} S(K)^\perp\le 9+1-2=8$. Hence $D^2\le\dim_{\C} S(K)+8$, so
+    Theorem~\ref{thm:confusability_span_multishot_le_four_codim_eight}(3)
+    excludes $k$-shot zero-error bits for every $k\in\N$ and gives
+    $C_0(\E_K)=0$. Passing to the blocked Kraus family $K^{[n]}$ via
+    Theorem~\ref{thm:kraus_transfer_map_block} gives $C_0(\E_K^n)=0$. Part~(3)
+    follows immediately from
+    Theorem~\ref{thm:regularized_zero_error_dichotomy_of} and~(2).
+
+    For~(4), if $D\le 5$ then~(2) gives $\dim_{\C} S(K)^\perp\le 8\le 23$,
+    while if $6\le D\le 7$ then $\lfloor\sqrt{2D-2}\rfloor\ge 3$ and
+    $(D-2)^2\le 25$, so
+    Theorem~\ref{thm:confusability_span_kraus_rank_nullity_bound}(2) gives
+    $\dim_{\C} S(K)^\perp\le 25+1-3=23$. Thus $D^2\le\dim_{\C} S(K)+23$, and
+    Theorem~\ref{thm:confusability_span_two_shot_codim_twenty_three}(3)
+    excludes two-shot zero-error bits; passing to $K^{[n]}$ via
+    Theorem~\ref{thm:kraus_transfer_map_block} gives the iterated claim.
+\end{proof}
+
+\begin{theorem}[Hermitian spectral and rank-four obstructions without trace preservation]
+    \label{thm:confusability_span_hermitian_obstructions_no_tp}
+    \lean{Kraus.card_pos_eigenvalues_ne_one_of_orth_confusabilitySpan_of_isPositivityImproving,
+        Kraus.four_le_rank_of_isHermitian_mem_orthogonal_confusabilitySpan_of_isPositivityImproving}
+    \leanok
+    \uses{def:positivity_improving_index, def:confusability_span}
+    Let $D\in\N$, let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
+    $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
+    preservation), and let $Z\in\MN{D}$ be a Hermitian matrix satisfying
+    $\tr(X Z)=0$ for all $X\in S(K)$.
+    \begin{enumerate}
+        \item The matrix $Z$ has neither exactly one strictly positive
+              eigenvalue nor exactly one strictly negative eigenvalue.
+        \item If $Z\neq 0$, then $\rank(Z)\ge 4$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{prop:positivity_improving_le_wielandt_index}
+    Expand $Z=\sum_{j=0}^{D-1}\lambda_j\ketbra{e_j}{e_j}$ in an orthonormal
+    eigenbasis and define $L(x)c=\sum_i c_i K_i x$. Trace orthogonality of $Z$
+    to every $K_i^\dagger K_{i'}\in S(K)$ gives
+    \begin{align}
+        \sum_{j=0}^{D-1}\lambda_j\bigl\|L(e_j)c\bigr\|_2^2 & = 0
+        \label{eq:ch10_weighted_spread_no_tp}
+    \end{align}
+    for all $c\in\C^\iota$, while
+    Proposition~\ref{prop:positivity_improving_le_wielandt_index} makes $L(x)$
+    surjective onto $\C^D$ for every nonzero $x\in\C^D$. Consequently, if
+    $\lambda_{j_0}>0$ while $\lambda_j\ge 0$ for every $j$, picking $c$ with
+    $L(e_{j_0})c=e_{j_0}$ would make the left-hand side
+    of~(\ref{eq:ch10_weighted_spread_no_tp}) at least
+    $\lambda_{j_0}\|e_{j_0}\|_2^2=\lambda_{j_0}>0$, a contradiction. Thus any
+    strictly positive eigenvalue forces some $\lambda_{j_1}<0$, and replacing
+    $Z$ by $-Z$ shows symmetrically that any strictly negative eigenvalue
+    forces some $\lambda_{j_0}>0$.
+
+    For~(1), if $\lambda_{j_0}>0$ were the unique strictly positive eigenvalue,
+    the observation above yields $\lambda_{j_1}<0$ ($j_1\neq j_0$) without
+    requiring $\tr(Z)=0$. For every $c\in\ker L(e_{j_0})$,
+    (\ref{eq:ch10_weighted_spread_no_tp}) reduces to
+    $\sum_{j\neq j_0}(-\lambda_j)\|L(e_j)c\|_2^2=0$, forcing
+    $c\in\ker L(e_{j_1})$. Surjectivity of $L(e_{j_0})$ yields an endomorphism
+    $T$ of $\C^D$ with $L(e_{j_1})=T\circ L(e_{j_0})$, and an eigenvalue
+    $\mu\in\C$ of $T$ produces the nonzero vector $w=e_{j_1}-\mu e_{j_0}$
+    satisfying $\ran L(w)\subseteq\ran(T-\mu\Id)\subsetneq\C^D$, contradicting
+    surjectivity of $L(w)$. Applying the same argument to $-Z$ excludes a
+    unique strictly negative eigenvalue.
+
+    For~(2), $Z\neq 0$ yields some nonzero eigenvalue $\lambda_{j_0}\neq 0$, so
+    both the strictly positive and strictly negative eigenvalue sets are
+    nonempty. By~(1), neither set has cardinality one, so each has cardinality
+    at least two; their disjoint union is the set of nonzero eigenvalues of
+    $Z$, giving $\rank(Z)\ge 4$.
 \end{proof}
