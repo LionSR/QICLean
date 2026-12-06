@@ -1,0 +1,103 @@
+\section{Exact norm of a Hermitian Sylvester map}
+
+Let $A$ and $B$ be finite complex Hermitian matrices, with sizes that
+need not agree. The rectangular Sylvester map sends $X$ to $AX-XB$.
+Both its input and its output are equipped with the Euclidean operator
+norm. The results here give the Hermitian case of the norm problem in
+\href{https://doi.org/10.2140/pjm.1970.33.737}{Stampfli's Section~3,
+Theorem~8}, and identify the spectral endpoints and a rank-one test
+that attains the norm.
+
+\begin{lemma}[Common scalar shifts]
+    \label{lem:matrix_sylvester_shift}
+    \lean{Matrix.sylvesterCLM, Matrix.sylvesterCLM_apply,
+      Matrix.sylvesterCLM_sub_smul_one, Matrix.norm_sylvesterCLM_le_common_shift}
+    \leanok
+    For any two square matrices $A,B$ and any $z\in\mathbb C$, the
+    Sylvester map $S_{A,B}$ is unchanged when both matrices are
+    shifted by $z$ times their respective identities. Hence
+    \[
+      \|S_{A,B}\|\le\|A-zI\|+\|B-zI\|.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    The scalar terms cancel in $(A-zI)X-X(B-zI)$. Apply the triangle
+    inequality and operator-norm submultiplicativity to the two terms.
+\end{proof}
+
+\begin{lemma}[The farther spectral endpoint]
+    \label{lem:matrix_hermitian_shift_far_endpoint}
+    \lean{Matrix.norm_hermitian_sub_smul_one_eq_endpoint}
+    \leanok
+    Let $H$ be Hermitian on a nonzero finite-dimensional space,
+    with smallest and largest eigenvalues $a,b$. Then for $c\in\mathbb R$,
+    $\|H-cI\|=\max\{|a-c|,|b-c|\}$.
+\end{lemma}
+\begin{proof}\leanok
+    A unitary change of basis diagonalizes $H$, so the norm is the
+    largest absolute value among the shifted eigenvalues. All of them
+    lie between $a-c$ and $b-c$, and both endpoints are attained.
+\end{proof}
+
+\begin{lemma}[Opposite endpoints and midpoints]
+    \label{lem:matrix_sylvester_midpoint_bound}
+    \lean{Matrix.max_opposite_endpoint_distance, Matrix.norm_hermitian_common_shift_eq_endpoints}
+    \leanok
+    If $a\le b$ and $d\le e$, the farther opposite endpoint distance
+    is the sum of the half-widths and the distance between the midpoints:
+    \[
+      \max\{|b-d|,|a-e|\}
+      =\frac{b-a}{2}+\frac{e-d}{2}
+        +\left|\frac{a+b}{2}-\frac{d+e}{2}\right|.
+    \]
+    If $[a,b]$ and $[d,e]$ are the spectral intervals of $A$ and $B$,
+    any common real shift between the midpoints gives this distance
+    as the sum of their shifted norms.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:matrix_hermitian_shift_far_endpoint}
+    For one interval, the farther endpoint distance equals its
+    half-width plus the distance to its midpoint. Apply this to
+    $[a-e,b-d]$ with shift zero to get the displayed identity.
+    With a common shift between the two spectral midpoints, the
+    distances from the shift to those midpoints sum to their separation.
+\end{proof}
+
+\begin{lemma}[Eigenvector dyads as tests]
+    \label{lem:matrix_sylvester_eigenvector_dyads}
+    \lean{Matrix.sylvesterCLM_eigenvector_dyad,
+      Matrix.exists_normalized_dyad_le_norm_sylvesterCLM}
+    \leanok
+    Suppose $Au=\lambda u$ and $Bv=\mu v$, where $B$ is Hermitian and
+    $\lambda,\mu$ are real. Then $S_{A,B}(uv^*)=(\lambda-\mu)uv^*$.
+    In particular, when both matrices are Hermitian, a normalized dyad
+    of two eigenbasis vectors tests the norm at $|\lambda-\mu|$.
+\end{lemma}
+\begin{proof}\leanok
+    Use $v^*B=(Bv)^*=\mu v^*$. Eigenbasis vectors are nonzero, so their
+    dyad is nonzero and can be normalized in operator norm.
+\end{proof}
+
+\begin{theorem}[Exact Hermitian Sylvester norm]
+    \label{thm:matrix_hermitian_sylvester_norm}
+    \lean{Matrix.norm_sylvesterCLM_eq_max_opposite_endpoints,
+      Matrix.norm_sylvesterCLM_attained_at_endpoint_dyad,
+      Matrix.norm_sylvesterCLM_eq_optimal_common_shift}
+    \leanok
+    For nonzero finite-dimensional Hermitian $A$ and $B$ with
+    respective smallest and largest eigenvalues $a,b$ and $d,e$,
+    \[
+       \|S_{A,B}\|=\max\{|b-d|,|a-e|\}.
+    \]
+    A normalized dyad from one of the opposite endpoint pairs attains
+    the norm. Any real shift between the two midpoints minimizes
+    $\|A-zI\|+\|B-zI\|$ over all complex $z$, with that same value.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:matrix_sylvester_shift,lem:matrix_sylvester_midpoint_bound,
+      lem:matrix_sylvester_eigenvector_dyads}
+    The midpoint shift gives the upper bound. Testing the two
+    opposite endpoint pairs gives both lower bounds; choose the
+    pair with the larger separation for the attaining dyad.
+    Every other complex shift is bounded below by the Sylvester norm.
+\end{proof}
