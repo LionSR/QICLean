@@ -2,7 +2,7 @@
 
 \begin{definition}[Minimum gain of a rectangular matrix]
     \label{def:rectangular_l2_min_gain}
-    \lean{Matrix.l2MinGain, Matrix.l2_minGain_of_isEmpty}
+    \lean{Matrix.l2MinGain, Matrix.l2MinGain_of_isEmpty}
     \leanok
     For a rectangular complex matrix $A$, write
     \begin{align}
@@ -14,9 +14,9 @@
 
 \begin{theorem}[Attainment and the sharp lower bound]
     \label{thm:rectangular_l2_min_gain_attainment}
-    \lean{Matrix.exists_unit_toEuclideanLin_norm_eq_l2_minGain,
-      Matrix.l2_minGain_le_norm_toEuclideanLin_of_unit, Matrix.l2_minGain_nonneg,
-      Matrix.l2_minGain_mul_norm_le, Matrix.le_l2_minGain_of_unit}
+    \lean{Matrix.exists_unit_toEuclideanLin_norm_eq_l2MinGain,
+      Matrix.l2MinGain_le_norm_toEuclideanLin_of_unit, Matrix.l2MinGain_nonneg,
+      Matrix.l2MinGain_mul_norm_le, Matrix.le_l2MinGain_of_unit}
     \leanok
     \uses{def:rectangular_l2_min_gain}
     Every input satisfies $\lVert Ax\rVert\ge g(A)\lVert x\rVert$. If the
@@ -38,7 +38,7 @@
 
 \begin{corollary}[Positive gain and injectivity]
     \label{cor:rectangular_l2_min_gain_pos_injective}
-    \lean{Matrix.l2_minGain_pos_iff_injective}
+    \lean{Matrix.l2MinGain_pos_iff_injective}
     \leanok
     A rectangular matrix with a nonzero input space is injective exactly
     when its minimum gain is positive. Unlike the smallest \emph{nonzero}
@@ -78,7 +78,7 @@
 
 \begin{lemma}[Stability of minimum gain]
     \label{lem:rectangular_l2_min_gain_perturbation}
-    \lean{Matrix.abs_l2_minGain_sub_le}
+    \lean{Matrix.abs_l2MinGain_sub_le}
     \leanok
     Matrices $A,B$ of the same size satisfy
     $|g(A)-g(B)|\le\lVert A-B\rVert_\infty$, including in zero input dimension.
@@ -95,7 +95,9 @@
 
 \begin{lemma}[Lower bounds on arbitrary tensor inputs]
     \label{lem:kronecker_action_lower_gain}
-    \lean{Matrix.mul_norm_le_toEuclideanLin_kronecker_one,
+    \lean{Matrix.norm_sq_eq_sum_snd_slices,
+      Matrix.norm_sq_eq_sum_fst_slices,
+      Matrix.mul_norm_le_toEuclideanLin_kronecker_one,
       Matrix.mul_norm_le_toEuclideanLin_one_kronecker,
       Matrix.mul_norm_le_toEuclideanLin_kronecker}
     \leanok
@@ -121,7 +123,7 @@
 
 \begin{theorem}[Exact rectangular Kronecker minimum gain]
     \label{thm:rectangular_kronecker_min_gain}
-    \lean{Matrix.l2_minGain_kronecker, Matrix.exists_product_unit_attains_l2_minGain_kronecker}
+    \lean{Matrix.l2MinGain_kronecker, Matrix.exists_product_unit_attains_l2MinGain_kronecker}
     \leanok
     For all rectangular complex $A,B$, $g(A\otimes B)=g(A)g(B)$.
     If both input spaces are nonzero, a minimizing unit input for the
@@ -141,8 +143,8 @@
 
 \begin{corollary}[Identity amplification preserves minimum gain]
     \label{cor:rectangular_kronecker_min_gain_identity}
-    \lean{Matrix.l2_minGain_one, Matrix.l2_minGain_kronecker_one,
-      Matrix.l2_minGain_one_kronecker}
+    \lean{Matrix.l2MinGain_one, Matrix.l2MinGain_kronecker_one,
+      Matrix.l2MinGain_one_kronecker}
     \leanok
     The identity has gain one in nonzero dimension; tensoring it on
     either side of a rectangular matrix leaves the minimum gain unchanged.
