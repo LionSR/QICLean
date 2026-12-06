@@ -10,6 +10,7 @@ Authors: QICLean contributors
 
 import QICLean.Analysis.TraceNorm.BlockDiagonal
 import QICLean.Analysis.TraceNorm.ColumnSelection
+import QICLean.Analysis.TraceNorm.CoordinateBlockPinching
 import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
 import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
 import QICLean.Analysis.TraceNorm.PowerBound
@@ -19,6 +20,7 @@ import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+import QICLean.Analysis.TraceNorm.SandwichVariation
 import QICLean.Analysis.TraceNorm.SourceContraction
 import QICLean.Analysis.TraceNorm.SourceOnlyDensityError
 import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError

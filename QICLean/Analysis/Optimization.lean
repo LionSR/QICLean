@@ -10,10 +10,14 @@ Authors: QICLean contributors
 
 import QICLean.Analysis.Optimization.ConicProgram
 import QICLean.Analysis.Optimization.DensitySimplex
+import QICLean.Analysis.Optimization.FiniteSpikeCenter
 import QICLean.Analysis.Optimization.HermitianCongruence
 import QICLean.Analysis.Optimization.HermitianMatrixCone
+import QICLean.Analysis.Optimization.JungRadius
 import QICLean.Analysis.Optimization.MatrixProjectiveDistance
+import QICLean.Analysis.Optimization.MixedStrategyMinimax
 import QICLean.Analysis.Optimization.ProbabilityTripleCenter
+import QICLean.Analysis.Optimization.ProbabilityVectorTraceRepair
 import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
 import QICLean.Analysis.Optimization.QuantumNeymanPearson
 import QICLean.Analysis.Optimization.SemidefiniteDuality

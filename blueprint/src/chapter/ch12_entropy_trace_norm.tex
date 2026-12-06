@@ -189,6 +189,78 @@ Theorem~\ref{thm:trace_norm_abs}.
     by applying the right and left cases in turn.
 \end{proof}
 
+\begin{lemma}[Hermitian unitary sign]
+    \label{lem:hermitian_unitary_sign}
+    \lean{Matrix.IsHermitian.exists_unitary_mul_eq_abs}
+    \leanok
+    For every Hermitian $A$ there is a Hermitian unitary $U$ with
+    $AU=UA=|A|$. The construction also works for singular $A$.
+\end{lemma}
+
+\begin{proof}\leanok
+    If $P$ projects onto the strictly positive spectral subspace, then
+    $U=2P-I$ is a Hermitian involution. Since $PA=A^+$ and $A=A^+-A^-$,
+    $UA=2A^+-A=A^++A^-=|A|$. Taking adjoints gives $AU=|A|$.
+\end{proof}
+
+\begin{lemma}[Trace norm of a rectangular sandwich]
+    \label{lem:hermitian_sandwich_absolute_bound}
+    \lean{Matrix.rectangularTraceNorm_sandwich_le_trace_abs,
+        Matrix.sum_rectangularTraceNorm_sandwich_le_of_sum_abs_scalar}
+    \leanok
+    If $A$ is Hermitian and $B$ has compatible rectangular shape, then
+    $\|BAB^\dagger\|_{\tr}\leq\tr(B|A|B^\dagger)$.
+    Consequently, if a finite Hermitian family $(A_i)_i$ satisfies
+    $\sum_i|A_i|=cI$, then
+    $\sum_i\|BA_iB^\dagger\|_{\tr}\leq c\tr(BB^\dagger)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Sandwiching the positive and negative spectral parts of $A$ preserves
+    their positivity. Their difference is $BAB^\dagger$ and their sum is
+    $B|A|B^\dagger$, so the trace-norm triangle inequality gives the bound.
+    Sum this inequality and use linearity.
+\end{proof}
+
+\begin{theorem}[When the normalized identity is an optimal sandwich]
+    \label{thm:normalized_identity_hermitian_sandwich_optimal}
+    \lean{Matrix.normalized_identity_sandwich_optimal_iff,
+        Matrix.exists_hermitian_sandwich_strictly_above_identity,
+        Matrix.exists_normalized_hermitian_sandwich_strictly_above_identity,
+        Matrix.sum_rectangularTraceNorm_normalized_identity}
+    \leanok
+    Let $(A_i)_i$ be a finite Hermitian family in dimension $d>0$, and put
+    $S=\sum_i|A_i|$. The bound
+    $\sum_i\|BA_iB\|_{\tr}\leq\tr(S)/d$ holds for every Hermitian $B$
+    with $\tr(B^2)=1$ if and only if $S$ is scalar.
+    The value at $B=I/\sqrt d$ is exactly $\tr(S)/d$.
+    For nonscalar $S$, the strict witness is a rescaled perturbation of $I$.
+
+    This is the finite Hermitian-block variation for the normalized Choi
+    sandwich used in \href{https://arxiv.org/abs/1804.05856}{Pucha{\l}a et al.},
+    Eq.~(11), and a Hermitian block-diagonal specialization of the
+    lower-bound saturation criterion in
+    \href{https://arxiv.org/abs/1612.07931}{Michel et al.}, Theorem~1.
+    The statement here does not assume a channel or positivity of the $A_i$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:hermitian_unitary_sign,lem:hermitian_sandwich_absolute_bound}
+    The scalar case follows from the sandwich bound. Otherwise put
+    $c=\tr(S)/d$, $H=S-cI$, and $q=\tr(H^2)>0$.
+    Choose a Hermitian unitary sign $U_i$ for each $A_i$ and put
+    $B_t=I+tH$. Testing each sandwich against $U_i$ gives the lower bound
+    \[
+        \sum_i\operatorname{Re}\tr(B_t A_i B_t U_i)
+        = \tr(S)+2tq+t^2 R,\qquad
+        R=\sum_i\operatorname{Re}\tr(H A_i H U_i).
+    \]
+    Both linear terms give $\tr(HS)=q$ by the sign identities, cyclicity,
+    and $\tr(H)=0$. Since $\tr(B_t^2)=d+t^2q$, the excess over
+    $c\tr(B_t^2)$ is $2tq+t^2(R-cq)>0$ at
+    $t=q/(1+|R-cq|)$. Divide $B_t$ by $\sqrt{\tr(B_t^2)}$ to get the witness.
+\end{proof}
+
 \begin{lemma}[Trace norm from the spectrum of $A^\dagger A$]
     \label{lem:trace_norm_sqrt_eigenvalues}
     \lean{Matrix.traceNorm_eq_sum_sqrt_eigenvalues_adjoint_comp_self}
@@ -1323,6 +1395,67 @@ Theorem~\ref{thm:trace_norm_abs}.
          & = 2\bigl(kT(\rho)-\rho\bigr).
     \end{align}
     Thus $kT(\rho)-\rho$ is positive semidefinite.
+\end{proof}
+
+\begin{definition}[Coordinate block pinching]
+    \label{def:coordinate_block_pinching}
+    \lean{Matrix.coordinateBlockPinch}
+    \leanok
+    Let $g$ assign a group label to each matrix coordinate. The map
+    $\Pi_g$ retains $A_{ij}$ if $g(i)=g(j)$, and otherwise sets it to zero.
+\end{definition}
+
+\begin{lemma}[Basic algebraic properties of coordinate block pinching]
+    \label{lem:coordinate_block_pinching_properties}
+    \lean{Matrix.coordinateBlockPinch_conjTranspose,
+        Matrix.trace_coordinateBlockPinch,Matrix.coordinateBlockPinch_eq_self,
+        Matrix.coordinateBlockPinch_sub}
+    \leanok
+    \uses{def:coordinate_block_pinching}
+    The pinching map $\Pi_g$ preserves trace, commutes with the adjoint,
+    respects subtraction, and fixes every matrix already supported on the
+    diagonal blocks.
+\end{lemma}
+\begin{proof}\leanok
+    Each identity follows directly entrywise from the defining condition
+    $g(i)=g(j)$ (which is symmetric in $i,j$ and always holds on the diagonal
+    $i=j$).
+\end{proof}
+
+\begin{theorem}[Trace-norm contraction of pinching and Hermitian projection]
+    \label{thm:coordinate_block_pinching_trace_norm}
+    \lean{Matrix.rectangularTraceNorm_coordinateBlockPinch_le,
+        Matrix.rectangularTraceNorm_sub_hermitian_coordinateBlockPinch_le}
+    \leanok
+    \uses{def:coordinate_block_pinching,thm:random_trace_duality}
+    For every complex matrix $A$, the coordinate block pinching $\Pi_g$
+    contracts the rectangular trace norm. If $H$ is Hermitian and already
+    block diagonal, replacing $A$ by the Hermitian part
+    $(\Pi_g(A)+\Pi_g(A)^\dagger)/2$ of its pinched projection cannot
+    increase its trace-norm distance from $H$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:coordinate_block_pinching_properties,lem:boundary_trace_norm_algebra,
+        thm:source_branch_sum,thm:source_physical_reinsertion}
+    Separate one group at a time. At step $k$, define the partial pinching
+    $\Pi_{g,s}$ retaining off-diagonal entries outside $s$; inserting $k$
+    gives the averaging identity
+    \[
+        \Pi_{g,s\cup\{k\}}(A)=\tfrac12\bigl(\Pi_{g,s}(A)+U_k\,\Pi_{g,s}(A)\,U_k^\dagger\bigr),
+        \qquad
+        U_k=\operatorname{diag}\bigl((-1)^{[g(i)=k]}\bigr)_i,
+    \]
+    which cancels the entries between $g^{-1}(k)$ and its complement. The
+    triangle inequality and unitary invariance give contraction at each step,
+    as in \cite[Section~IV.2]{Bhatia1997Matrix}. For a Hermitian block-diagonal
+    $H$, Hermitian-part contraction relative to $H$ followed by pinching
+    contraction on $H-A=\Pi_g(H)-A$ yields
+    \[
+        \bigl\lVert H-\tfrac12\bigl(\Pi_g(A)+\Pi_g(A)^\dagger\bigr)\bigr\rVert_{\tr}
+        \le \lVert H-\Pi_g(A)\rVert_{\tr}
+        = \lVert\Pi_g(H-A)\rVert_{\tr}
+        \le \lVert H-A\rVert_{\tr}.
+    \]
 \end{proof}
 
 \section{Cone ratios and norm comparisons}
@@ -2877,6 +3010,118 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{proof}
 
 
+\begin{lemma}[Attained upper order scale with a positive definite reference]
+    \label{lem:matrix_upper_scale_rayleigh_witness}
+    \lean{Matrix.PosSemidef.exists_upperScale_rayleigh_eq}
+    \leanok
+    \uses{def:matrix_upper_order_scale}
+    If $A\ne0$ is positive semidefinite and $C$ is positive definite,
+    the least nonnegative scale $q$ with $A\le qC$ is strictly positive.
+    There is a nonzero vector $x$ with $Ax=qCx$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:psd_upper_scale_iff,lem:posdef_trace_lower_bound,
+        lem:hermitian_extremal_eigenvalue_bounds}
+    The support-normalized norm formula gives an attained least
+    nonnegative scale $q$ with $A\le qC$. If $q=0$, then positivity
+    forces $A=0$. Suppose for contradiction that $R=qC-A$ is positive
+    definite, and set $\alpha=\lambda_{\min}(R)>0$ and
+    $\beta=\lambda_{\max}(C)$, so that $\alpha\,\Id\le R$ and
+    $C\le\beta\,\Id$. Taking
+    \[
+        \varepsilon=\min\left(\frac{q}{2},\frac{\alpha}{\lvert\beta\rvert+1}\right)>0
+    \]
+    gives $\varepsilon\le q$ and $\varepsilon\beta\le\alpha$, hence
+    \[
+        \varepsilon C\le\varepsilon\beta\,\Id\le\alpha\,\Id\le qC-A,
+    \]
+    so $A\le(q-\varepsilon)C$ with $q-\varepsilon\ge0$, contradicting
+    minimality of $q$. Therefore $qC-A$ is singular, and any nonzero
+    vector $x\in\ker(qC-A)$ satisfies $Ax=qCx$.
+\end{proof}
+
+\begin{theorem}[Kronecker products multiply the upper scales]
+    \label{thm:matrix_tensor_upper_scales}
+    \lean{Matrix.PosSemidef.isLeast_upperScale_kronecker,
+        Matrix.PosSemidef.norm_supportInvSqrt_kronecker,
+        SemidefiniteProgram.HermitianMatrix.projectiveEDist_reindex_kronecker_of_posDef}
+    \leanok
+    \uses{def:matrix_upper_order_scale,def:extended_projective_distance}
+    For nonzero positive semidefinite $A,B$ and positive definite $C,D$,
+    the least scale of $A\otimes B$ relative to $C\otimes D$ is the product
+    of the two least scales. Consequently Hilbert distances add on
+    Kronecker products of positive definite pairs, even after reindexing
+    the product coordinates.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:matrix_upper_scale_rayleigh_witness,thm:psd_upper_scale_iff,
+        thm:matrix_extended_projective_distance_support}
+    Let $a,b>0$ be the least scales for $(A,C)$ and $(B,D)$. Then
+    $A\le aC$ and $B\le bD$ give $A\otimes B\le ab(C\otimes D)$ by
+    positivity of the Kronecker product. For the reverse bound, choose
+    nonzero vectors $x,y$ with $Ax=aCx$ and $By=bDy$, and set
+    $z=x\otimes y$. Since the Kronecker quadratic form factors,
+    \[
+        \langle z,(A\otimes B)z\rangle
+        =\langle x,Ax\rangle\langle y,By\rangle
+        =ab\,\langle x,Cx\rangle\langle y,Dy\rangle
+        =ab\,\langle z,(C\otimes D)z\rangle.
+    \]
+    Testing any admissible bound $A\otimes B\le r(C\otimes D)$ at $z$
+    gives $ab\,\langle z,(C\otimes D)z\rangle\le r\,\langle z,(C\otimes D)z\rangle$;
+    since $C,D$ are positive definite, $\langle x,Cx\rangle>0$ and
+    $\langle y,Dy\rangle>0$, hence $ab\le r$. Applying the same product
+    formula to the reverse scales $a',b'$ for $(C,A)$ and $(D,B)$ yields
+    \[
+        \overline D_C(A\otimes B,C\otimes D)
+        =\log(ab\cdot a'b')
+        =\log(aa')+\log(bb')
+        =\overline D_C(A,C)+\overline D_C(B,D).
+    \]
+    Reindexing preserves order comparisons and therefore leaves every
+    upper scale and projective distance unchanged.
+\end{proof}
+
+\begin{definition}[Parallel POVM and readout projective diameter]
+    \label{def:parallel_povm_readout}
+    \lean{POVM.parallelReadoutPOVM,POVM.parallelReadoutPOVM_ops_pair,
+        POVM.readoutProjectiveDiameter}
+    \leanok
+    \uses{def:positive_effect_readout}
+    For a POVM $E=(E_i)$, its readout projective diameter $\Delta(E)$ is
+    the extended projective diameter of the diagonal readout map $T_E$.
+    For two POVMs $E=(E_i)$ and $F=(F_j)$ on finite-dimensional input
+    spaces, their parallel measurement $E\otimes F$ is the POVM with
+    product effects $E_i\otimes F_j$, enumerated in product order.
+\end{definition}
+
+\begin{theorem}[Additive projective diameter of parallel measurements]
+    \label{thm:parallel_povm_projective_diameter}
+    \lean{POVM.readoutProjectiveDiameter_parallelReadoutPOVM}
+    \leanok
+    \uses{def:parallel_povm_readout,def:positive_effect_readout}
+    For two POVMs $E,F$ on nonzero finite-dimensional input spaces,
+    the parallel measurement has extended projective diameter
+    $\Delta(E\otimes F)=\Delta(E)+\Delta(F)$. The diameter is over
+    the full joint positive semidefinite cone, not only product inputs.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{cor:positive_effect_readout_projective_diameter_finite,
+        thm:matrix_tensor_upper_scales,thm:positive_effect_readout_projective_diameter}
+    If either measurement has a singular nonzero effect, its product with
+    any nonzero effect of the other is nonzero and singular, so the
+    product diameter is infinite whenever either factor diameter is
+    infinite. Otherwise every nonzero effect is positive definite. The
+    projective distance of each nonzero product pair is the sum of its
+    factor distances,
+    \[
+        d_H(E_i\otimes F_j,E_{i'}\otimes F_{j'})
+        =d_H(E_i,E_{i'})+d_H(F_j,F_{j'}),
+    \]
+    which is at most $\Delta(E)+\Delta(F)$, and choosing an attaining
+    effect pair for each factor attains that sum.
+\end{proof}
+
 \begin{lemma}[Uniform order scale on a compact common-support family]
     \label{lem:compact_psd_common_kernel_uniform_scale}
     \lean{Matrix.exists_pos_sub_smul_posSemidef_of_isCompact_of_common_kernel}
@@ -3947,6 +4192,70 @@ Theorem~\ref{thm:trace_norm_abs}.
     the maximum.
 \end{proof}
 
+\begin{definition}[Real diagonal of a replacement center]
+    \label{def:measurement_replacement_real_diagonal}
+    \lean{Matrix.realDiagonalCenter}
+    \leanok
+    For any proposed center $C$, put
+    $C_{\mathrm{rd}}=\operatorname{diag}(\operatorname{Re}C_{ii})$.
+\end{definition}
+
+\begin{lemma}[Trace and positivity of the real-diagonal center]
+    \label{lem:measurement_replacement_real_diagonal_properties}
+    \lean{Matrix.trace_realDiagonalCenter,
+        Matrix.PosSemidef.realDiagonalCenter,POVM.realDiagonalCenter_mem_density}
+    \leanok
+    \uses{def:measurement_replacement_real_diagonal,def:density_matrices}
+    The trace of $C_{\mathrm{rd}}$ is $\operatorname{Re}\tr C$. The operation
+    preserves positive semidefiniteness and sends density matrices to density
+    matrices.
+\end{lemma}
+\begin{proof}\leanok
+    Summing the diagonal entries gives $\tr C_{\mathrm{rd}}=\sum_i\operatorname{Re}C_{ii}=\operatorname{Re}\tr C$.
+    A positive semidefinite matrix has real nonnegative diagonal entries, so
+    $C_{\mathrm{rd}}$ is positive semidefinite and retains trace one when $C$
+    is a density matrix.
+\end{proof}
+
+\begin{theorem}[Real diagonal centers suffice with finite references]
+    \label{thm:measurement_reference_real_diagonal}
+    \lean{Matrix.tensorMapId_tracePrepareMap_realDiagonalCenter,
+        POVM.coordinateBlockPinch_tensorMapId_effectReadoutMap,
+        POVM.referenceReplacement_realDiagonalCenter_le,
+        POVM.FiniteReferenceReadoutBound,POVM.FiniteReferenceReadoutBound.realDiagonalCenter,
+        POVM.exists_finiteReferenceReadoutBound_iff,
+        POVM.exists_finiteReferenceReadoutBound_trace_iff,
+        POVM.exists_finiteReferenceReadoutBound_density_iff}
+    \leanok
+    \uses{def:measurement_replacement_real_diagonal,
+        def:trace_prepare_map,def:positive_effect_readout,def:density_matrices}
+    Replacing $C$ by $C_{\mathrm{rd}}$ in a finite measurement readout
+    cannot increase the error on any positive joint input. In particular,
+    the attainable uniform trace-norm bounds over all finite reference
+    dimensions are unchanged by restricting complex centers to real
+    diagonal centers. This holds without a trace constraint, at any fixed
+    real trace, and for density centers, where the diagonal entries form
+    a probability vector.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:measurement_replacement_real_diagonal_properties,
+        thm:coordinate_block_pinching_trace_norm,lem:positive_effect_readout_channel}
+    For any positive joint input $\rho$, the readout $(T_E\otimes\mathrm{id})(\rho)$
+    is Hermitian and already block diagonal in the classical outcome label
+    $\mathrm{fst}$. Pinching the lifted replacement $T'_C(X)=\tr(X)C$ in that
+    label and taking its Hermitian part gives, since the reference marginal
+    $\operatorname{tr}_A(\rho)$ is Hermitian,
+    \[
+        (T'_{C_{\mathrm{rd}}}\otimes\mathrm{id})(\rho)
+        = \tfrac12\Bigl(\Pi_{\mathrm{fst}}\bigl((T'_C\otimes\mathrm{id})(\rho)\bigr)
+          + \Pi_{\mathrm{fst}}\bigl((T'_C\otimes\mathrm{id})(\rho)\bigr)^\dagger\Bigr).
+    \]
+    Theorem~\ref{thm:coordinate_block_pinching_trace_norm} therefore yields the
+    pointwise bound for every positive input and every finite reference size.
+    Lemma~\ref{lem:measurement_replacement_real_diagonal_properties} gives the
+    fixed-trace and density-constrained reductions.
+\end{proof}
+
 \begin{theorem}[Exact trace memory of a finite POVM readout]
     \label{thm:povm_readout_trace_memory}
     \lean{POVM.eventSpectralWidth,POVM.maxEventSpectralWidth,
@@ -4142,15 +4451,104 @@ Theorem~\ref{thm:trace_norm_abs}.
     separation. These arguments also cover a singleton output set.
 \end{proof}
 
+\begin{theorem}[Finite matrix-game minimax certificates]
+    \label{thm:finite_game_minimax_certificate}
+    \lean{FiniteGame.exists_probability_saddle,FiniteGame.le_of_probability_certificates,
+        FiniteGame.exists_isLeast_isGreatest_mixed_bounds}
+    \leanok
+    For every real matrix $A$ on nonempty finite row and column sets there
+    exist probability vectors $p,q$ and a value $v$ such that
+    $\sum_i p_i A_{ij}\le v$ for every column $j$ and
+    $\sum_j q_j A_{ij}\ge v$ for every row $i$.
+    These are the minimizing row player's and maximizing column player's
+    certificates, respectively. More generally, any row upper bound is at
+    least any column lower bound, so $v$ is both the least achievable row
+    bound and the greatest achievable column bound. This is
+    \href{https://doi.org/10.1007/BF01448847}{von Neumann's finite minimax theorem}.
+\end{theorem}
+\begin{proof}\leanok
+    The mixed-strategy simplices $\Delta_\iota$ and $\Delta_\kappa$ are
+    nonempty compact convex subsets of $\mathbb R^\iota$ and $\mathbb R^\kappa$.
+    The bilinear payoff $f(p,q)=\sum_i p_i\sum_j q_j A_{ij}$ is continuous
+    and affine (hence both quasiconvex and quasiconcave) in each argument
+    separately. Sion's minimax theorem therefore supplies a saddle point
+    $(p,q)\in\Delta_\iota\times\Delta_\kappa$ with value $v=f(p,q)$ satisfying
+    \[
+        f(p,q')\le v\le f(p',q)
+        \qquad\text{for all }p'\in\Delta_\iota,\; q'\in\Delta_\kappa.
+    \]
+    Evaluating at pure strategies $q'=\mathbf e_j$ and $p'=\mathbf e_i$ gives
+    $\sum_i p_i A_{ij}\le v\le \sum_j q_j A_{ij}$.
+    For weak duality, average the pure-strategy bounds against the opposing
+    player's distribution and interchange the two finite sums.
+\end{proof}
+
+\begin{definition}[Event distributions and their readout certificates]
+    \label{def:povm_event_dual_value}
+    \lean{POVM.eventCoverage,POVM.weightedEventMax,POVM.eventDualValue}
+    \leanok
+    \uses{def:povm_event_effect}
+    For weights $w_S$ on events, set
+    $c_i(w)=\sum_{S\ni i}w_S$ and
+    $L(w)=\sum_S w_S\lambda_{\max}(H_S)$.
+    The dual value is $L(w)-\max_i c_i(w)$.
+    For a probability distribution $w$, $c_i(w)$ is the probability that
+    a drawn event contains outcome $i$.
+\end{definition}
+
+\begin{theorem}[Exact ordinary trace radius of a finite POVM]
+    \label{thm:povm_density_radius_event_duality}
+    \lean{POVM.eventDualValue_le_of_density_center,
+        POVM.exists_isLeast_densityTraceRadius_isGreatest_eventDualValue}
+    \leanok
+    \uses{def:povm_event_dual_value,def:trace_norm}
+    For nonempty input and outcome dimensions, the least worst-case
+    trace-norm error from readout to a fixed density matrix is
+    \[
+      2\max_{w\in\Delta(\{S:S\subseteq\{0,\ldots,n-1\}\})}
+        \left[L(w)-\max_i c_i(w)\right].
+    \]
+    Both optima are attained, and a minimizing density is diagonal.
+    Each event distribution certifies a lower bound (with the factor of
+    two) even against nondiagonal density centers. The inputs here are
+    ordinary density matrices, with no reference system.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:finite_game_minimax_certificate,
+        thm:povm_readout_fixed_diagonal_error,lem:hermitian_state_expectation_interval}
+    Use the matrix with outcomes as rows, events as columns, and payoff
+    $\lambda_{\max}(H_S)-\mathbf{1}_{i\in S}$. For a row distribution
+    the column payoffs are its event excesses, so the minimizing row
+    certificate gives a diagonal density with error at most $2v$.
+    For an arbitrary density center $C$, use its diagonal probabilities
+    as the row distribution. For each event $S$, choose a density $\rho_S$
+    attaining $\tr(H_S\rho_S)=\lambda_{\max}(H_S)$, and pair $T_E(\rho_S)-C$
+    against the diagonal event projection $Q_S=\sum_{i\in S}\ketbra{i}{i}$ to
+    obtain
+    \[
+        \lambda_{\max}(H_S)-\sum_{i\in S}\operatorname{Re}C_{ii}
+        = \operatorname{Re}\tr\bigl(Q_S(T_E(\rho_S)-C)\bigr)
+        \le \tfrac12\lVert T_E(\rho_S)-C\rVert_1
+        \le r.
+    \]
+    Average these inequalities against $w$. The average subtraction is a
+    weighted mean of the coverage probabilities $c_i(w)$, hence at most their
+    maximum. Finally the maximizing column certificate gives
+    $L(w)-c_i(w)\ge v$ for every outcome, and therefore a matching lower bound.
+\end{proof}
+
 \begin{lemma}[Trace norm of a conditional slice]
     \label{lem:conditional_slice_order_trace_norm}
-    \lean{Matrix.rectangularTraceNorm_conditionalSlice_le_of_order}
+    \lean{Matrix.conditionalSlice_eq_trace_mul_bipartiteSlice,
+        Matrix.rectangularTraceNorm_conditionalSlice_le_of_order}
     \leanok
     \uses{def:hjpw_finite_separating_effects}
     Let $\rho$ be a positive operator on an input and a finite reference.
     If $-sI\le F\le sI$, then the conditional slice
     $Y=\operatorname{tr}_{\mathrm{in}}[\rho(F\otimes I)]$ satisfies
-    $\lVert Y\rVert_{\tr}\le s\tr[\rho]$. Neither $\rho$ nor its
+    $\lVert Y\rVert_{\tr}\le s\tr[\rho]$. Its $(a,b)$ entry is
+    $\tr[F\rho_{ab}]$, where $\rho_{ab}$ is the input matrix obtained
+    by holding the reference indices fixed. Neither $\rho$ nor its
     reference marginal need be invertible or normalized.
 \end{lemma}
 \begin{proof}\leanok
@@ -4160,6 +4558,88 @@ Theorem~\ref{thm:trace_norm_abs}.
     around the partial trace on the input factor. Linearity gives
     $P-N=Y$ and $P+N=s\operatorname{tr}_{\mathrm{in}}\rho$. The norm of
     $P-N$ is bounded above by the sum of their traces.
+\end{proof}
+
+\begin{definition}[Fair Pauli X or Z readout]
+    \label{def:fair_pauli_xz_readout}
+    \lean{POVM.randomXZ,POVM.randomXZCenter}
+    \leanok
+    A fair coin selects the Pauli $X$ or $Z$ basis of a qubit. Both the
+    chosen basis and its measured sign are recorded. The four effects
+    are $(I+X)/4$, $(I-X)/4$, $(I+Z)/4$, and $(I-Z)/4$; each is half of
+    a projection. The uniform replacement matrix is $I_4/4$.
+    The channel uses the standard measurement convention of
+    \cite[Section~2.3]{Watrous2018TheoryQuantumInformation}.
+\end{definition}
+
+\begin{lemma}[The uniform fair-Pauli replacement is a density matrix]
+    \label{lem:fair_pauli_xz_center_density}
+    \lean{POVM.randomXZCenter_mem_density}
+    \leanok
+    \uses{def:fair_pauli_xz_readout,def:density_matrices}
+    The uniform replacement matrix $I_4/4$ is a valid density matrix.
+\end{lemma}
+\begin{proof}\leanok
+    Its four diagonal entries equal $1/4\ge0$, so $I_4/4$ is positive
+    semidefinite and satisfies $\tr(I_4/4)=4\cdot(1/4)=1$.
+\end{proof}
+
+\begin{theorem}[Ordinary replacement radius of the fair Pauli readout]
+    \label{thm:fair_pauli_xz_ordinary_radius}
+    \lean{POVM.randomXZ_replacement_le,POVM.randomXZ_replacement_lower,
+        POVM.randomXZ_isLeast_replacementBound}
+    \leanok
+    \uses{def:fair_pauli_xz_readout,def:trace_norm}
+    For ordinary qubit density inputs the optimal worst-case trace-norm
+    error is $1/\sqrt{2}$, even when the replacement may be an arbitrary
+    complex matrix. The uniform density center attains this bound.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:fair_pauli_xz_center_density}
+    Writing $x=\tr(X\rho)$ and $z=\tr(Z\rho)$, the four diagonal
+    differences from the uniform center are $x/4,-x/4,z/4,-z/4$.
+    Their absolute sum is $(|x|+|z|)/2$. For any signs $a,b$,
+    $(aX+bZ)/\sqrt{2}$ is a Hermitian involution, so its expectation is
+    at most one. Choose the signs of $x,z$ to get the upper bound.
+    The two opposite eigendirections of $(X+Z)/\sqrt{2}$ give readouts
+    separated by $\sqrt{2}$. The triangle inequality gives the lower
+    bound for every proposed center.
+\end{proof}
+
+\begin{theorem}[Finite references strictly increase the replacement radius]
+    \label{thm:fair_pauli_xz_reference_radius}
+    \lean{POVM.randomXZ_bell_replacement_lower,POVM.randomXZ_reference_uniform_le,
+        POVM.randomXZ_bell_uniform_error,POVM.randomXZ_isLeast_referenceReplacementBound,
+        POVM.randomXZ_reference_strict_gap}
+    \leanok
+    \uses{thm:fair_pauli_xz_ordinary_radius}
+    For the same Pauli readout and arbitrary finite reference systems,
+    the optimal worst-case trace-norm error is $1$. The uniform
+    replacement achieves this for all references, and a Bell state
+    incurs at least $1$ for every complex replacement matrix. In
+    particular, a single reference qubit forces error strictly above the
+    ordinary radius $1/\sqrt{2}$ for every replacement matrix $\zeta$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:conditional_slice_order_trace_norm,thm:trace_norm_variational}
+    Subtract the uniform replacement. The four diagonal outcome
+    blocks are conditional slices of the input against
+    $X,-X,Z,-Z$, each scaled by $1/4$. Each unscaled slice has
+    trace norm at most one, since its tested operator lies between
+    $-I$ and $I$. Adding the four bounds gives the upper estimate.
+    On a Bell input, pair the joint difference with the block-diagonal
+    unitary $U=\bigoplus_{i=0}^3\sigma_i$ whose blocks are
+    $(\sigma_0,\sigma_1,\sigma_2,\sigma_3)=(X,-X,Z,-Z)$.
+    Because the reference marginal is $I_2/2$, the $i$th diagonal block of
+    the joint difference is
+    \[
+        \Delta_i = \tfrac18(I+\sigma_i) - \tfrac12\zeta_{ii}I,
+        \qquad
+        \tr(\sigma_i\Delta_i) = \tfrac18\tr(\sigma_i^2) - \tfrac12\zeta_{ii}\tr(\sigma_i) = \tfrac14,
+    \]
+    since $\tr(\sigma_i)=0$ annihilates the replacement term for every
+    complex matrix $\zeta$. Summing over $i$ and applying trace-norm
+    duality yields the matching lower bound $1>1/\sqrt{2}$.
 \end{proof}
 
 \begin{lemma}[Binary replacement at a fixed mixture]
@@ -4215,6 +4695,123 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{proof}
 
 
+
+\begin{lemma}[Finite barycenter radius]
+    \label{lem:finite_barycenter_jung_radius}
+    \lean{Convex.exists_finset_center}
+    \leanok
+    If $k\geq1$ points in a real normed space have pairwise distances at
+    most $D$, their average stays within $(k-1)D/k$ of every point. It
+    belongs to any convex set containing the points.
+\end{lemma}
+\begin{proof}\leanok
+    Subtract the chosen point from the average and apply the triangle
+    inequality. The term from that point vanishes, and the other $k-1$
+    terms are bounded by $D$. Convexity keeps the average in the set.
+\end{proof}
+
+\begin{theorem}[Jung bound with a convex constraint]
+    \label{thm:jung_radius_convex_constraint}
+    \lean{Convex.exists_mem_jung_center,Convex.exists_mem_jung_center_of_sub_mem,
+        Convex.exists_mem_jung_center_affine}
+    \leanok
+    Suppose $S$ lies in a nonempty compact convex set $K$ in a
+    finite-dimensional real normed space, and the distances in $S$ are
+    at most $D\ge0$. If the affine dimension of $K$ is $m$, some $c\in K$
+    has distance at most $mD/(m+1)$ from every point of $S$. The same
+    statement applies using the dimension of any linear space containing
+    all the differences of points of $K$. This is a relative-center
+    form of the bound associated with
+    \href{https://www.jstor.org/stable/1968786}{Bohnenblust's
+    Minkowski-space radius theorem}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:finite_barycenter_jung_radius}
+    Translate by a point of $K$ and work in the indicated subspace.
+    Intersect $K$ with the closed balls of radius $mD/(m+1)$ centered at
+    points of $S$. These intersections are compact and convex. Every
+    subfamily of at most $m+1$ meets: use the average of its centers and
+    $(k-1)/k\leq m/(m+1)$. The compact form of Helly's theorem gives a
+    point in all the balls. If $S$ is empty, choose any point in $K$.
+\end{proof}
+
+\begin{definition}[Finite probability vectors and absolute-sum distance]
+    \label{def:probability_simplex_jung_distance}
+    \lean{ProbabilitySimplex.vectors,ProbabilitySimplex.l1Distance}
+    \leanok
+    A probability vector has nonnegative coordinates of total mass one.
+    The unhalved $\ell^1$ distance between two real vectors $p,q$ is
+    $\sum_i|p_i-q_i|$.
+\end{definition}
+
+\begin{lemma}[Geometry of the probability simplex and $\ell^1$ distance]
+    \label{lem:probability_simplex_jung_properties}
+    \lean{ProbabilitySimplex.convex_vectors,ProbabilitySimplex.le_one_of_mem,
+        ProbabilitySimplex.isCompact_vectors,ProbabilitySimplex.vertex_mem,
+        ProbabilitySimplex.l1Distance_comm,ProbabilitySimplex.l1Distance_triangle,
+        ProbabilitySimplex.l1Distance_le_two}
+    \leanok
+    \uses{def:probability_simplex_jung_distance}
+    The probability vectors form a compact convex subset of the coordinate
+    unit cube $[0,1]^n$ containing every coordinate vertex. The unhalved
+    distance $\sum_i|p_i-q_i|$ is symmetric, satisfies the triangle inequality
+    on all real vectors, and is at most two on probability vectors.
+\end{lemma}
+\begin{proof}\leanok
+    Nonnegativity and the affine constraint $\sum_i p_i=1$ cut out a closed
+    convex subset of the compact cube $[0,1]^n$, and each basis vector lies
+    in it. Symmetry and the triangle inequality follow coordinatewise from
+    $|a-b|=|b-a|$ and $|a-c|\le|a-b|+|b-c|$; on probability vectors
+    $\sum_i|p_i-q_i|\le\sum_i(p_i+q_i)=2$.
+\end{proof}
+
+\begin{theorem}[Sharp probability-simplex Jung bound]
+    \label{thm:probability_simplex_jung}
+    \lean{ProbabilitySimplex.exists_probability_jung_center,
+        ProbabilitySimplex.l1Distance_vertex,ProbabilitySimplex.exists_coordinate_le_uniform,
+        ProbabilitySimplex.isLeast_vertex_radius,ProbabilitySimplex.l1Distance_distinct_vertices,
+        ProbabilitySimplex.isLeast_unrestricted_vertex_radius}
+    \leanok
+    A family of probability vectors on $n\ge1$ outcomes with unhalved
+    distance at most $D\ge0$ between any two members has a probability center
+    of radius at most $(1-1/n)D$. For every $n\ge1$, the coordinate vertices
+    have probability-center radius $2(1-1/n)$; for $n\ge2$, they also have
+    diameter two and unrestricted radius one.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:jung_radius_convex_constraint,def:probability_simplex_jung_distance,
+        lem:probability_simplex_jung_properties}
+    Equip the coordinate space with its $\ell^1$ norm. Differences of
+    probabilities lie in the kernel of the surjective summation map,
+    which has dimension $n-1$. Apply the constrained Jung bound.
+    The distance from $p$ to vertex $i$ is $2(1-p_i)$, and some coordinate
+    of $p$ is at most $1/n$. The uniform vector attains this bound.
+    In the unrestricted space the zero vector has distance one to every
+    vertex, and two distinct vertices force any radius to be at least one.
+\end{proof}
+
+\begin{theorem}[Finite measurement density radius]
+    \label{thm:povm_density_radius_jung}
+    \lean{POVM.exists_diagonal_density_center_of_diameter,
+        POVM.exists_diagonal_density_center_traceMemory,
+        POVM.exists_diagonal_density_center_of_arbitrary}
+    \leanok
+    A finite POVM with $n>0$ outcomes has a fixed diagonal density
+    replacement whose worst-case, ordinary-input trace-norm error is at
+    most $(1-1/n)$ times any upper bound on the output diameter. For
+    positive input dimension this gives $2(1-1/n)\kappa(T)$, with
+    $\kappa(T)$ the trace-memory coefficient. If an arbitrary output
+    matrix has error at most $r\geq0$, a diagonal density replacement
+    has error at most $2(1-1/n)r$. No reference system is included.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:probability_simplex_jung,def:trace_memory_coefficient}
+    On density inputs the output is a diagonal probability vector and
+    trace-norm distance equals its unhalved absolute-sum distance.
+    Choose the center given by the simplex bound. The output diameter is
+    twice the trace-memory coefficient, and a center of radius $r$ forces
+    the diameter to be at most $2r$ by the triangle inequality.
+\end{proof}
 
 \begin{definition}[Probability triples with attained extrema]
     \label{def:probability_triple_extrema}
@@ -4329,6 +4926,118 @@ Theorem~\ref{thm:trace_norm_abs}.
     $L=2s$ and $U=s$. Substitute in the two radius formulas.
 \end{proof}
 
+\begin{lemma}[Diagonals of density matrices]
+    \label{lem:readout_center_density_diagonal}
+    \lean{Matrix.density_diagonal_probability,Matrix.diagonal_ofReal_mem_densityMatrices,
+        Matrix.traceNorm_diagonal_diag_le}
+    \leanok
+    Diagonal entries of a density matrix are nonnegative and sum to one.
+    Conversely, nonnegative coordinates of unit sum give a diagonal density
+    matrix. Keeping only the diagonal entries of a Hermitian matrix cannot
+    increase its trace norm.
+\end{lemma}
+\begin{proof}\leanok
+    Positivity and the trace give the first statement. The positive
+    semidefinite criterion for a diagonal matrix gives the converse.
+    The map that keeps only diagonal entries is positive and
+    trace-preserving, so it contracts the Hermitian trace norm.
+\end{proof}
+
+\begin{lemma}[Extrema of three-outcome readouts]
+    \label{lem:three_outcome_spectral_extrema}
+    \lean{POVM.probabilityTriple,POVM.attainableTriples,POVM.probabilityTriple_isProbability,
+        POVM.tripleExtrema,POVM.traceNorm_readout_sub_diagonal_eq_error,
+        POVM.tripleError_le_traceNorm_readout_sub_density}
+    \leanok
+    \uses{def:probability_triple_extrema,lem:readout_center_density_diagonal}
+    Let $E_0,E_1,E_2$ be the effects of a POVM on a nonzero
+    finite-dimensional input space. Its readout $T(\rho)$ is diagonal
+    with probability coordinates $q_i(\rho)=\operatorname{tr}(E_i\rho)$.
+    The attainable extrema are $m_i=\lambda_{\min}(E_i)$ and
+    $M_i=\lambda_{\max}(E_i)$. Against a real diagonal matrix
+    $\operatorname{diag}(p)$, its trace-norm error is $\sum_i|q_i-p_i|$.
+    For a density center $C$, replacing $C$ by its diagonal cannot
+    increase the error at any input.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:hermitian_state_expectation_interval,lem:readout_center_density_diagonal}
+    Positivity and the identity resolution give probability vectors.
+    For each effect $E_i$, the state expectation interval yields
+    \[
+        \{\operatorname{tr}(E_i\rho)\mid\rho\text{ a density matrix}\}
+        =[\lambda_{\min}(E_i),\lambda_{\max}(E_i)],
+    \]
+    so the coordinates lie in $[m_i,M_i]$ and density matrices in the
+    extreme eigenspaces realize both endpoints. The trace norm of a real
+    diagonal matrix is the absolute sum of its diagonal. Since the
+    diagonal projection fixes every readout,
+    $\operatorname{diag}(T(\rho)-C)=T(\rho)-\operatorname{diag}(C)$, its
+    contractivity on the Hermitian difference gives the final claim.
+\end{proof}
+
+\begin{theorem}[Exact replacement radii of a three-outcome readout]
+    \label{thm:three_outcome_replacement_radii}
+    \lean{POVM.isGreatest_outputStateTraceNorms_triple,
+        POVM.traceMemoryCoefficient_effectReadout_triple,
+        POVM.isLeast_triple_densityCenterError,POVM.triple_positiveCenter_attains,
+        POVM.isLeast_triple_unrestrictedCenterError,POVM.triple_densityCenterError_bounds}
+    \leanok
+    \uses{lem:three_outcome_spectral_extrema,def:trace_memory_coefficient}
+    With $w=\max_i(M_i-m_i)$, $L=\sum_i M_i-1$ and
+    $U=1-\sum_i m_i$, the trace-memory coefficient is $\kappa(T)=w$ and
+    the output-state diameter in trace norm is attained and equals $2w$.
+    The optimal error of a fixed replacement over ordinary
+    density inputs is $w$ when the center may be any matrix, and
+    $R=\max\{w,2L/3,2U/3\}$ when it must be a density matrix.
+    Both optima are attained and $w\le R\le4w/3$. These are
+    unhalved trace norms, without a reference system.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:probability_triple_unrestricted_center,thm:probability_triple_simplex_center,
+        lem:readout_center_density_diagonal,lem:three_outcome_spectral_extrema,
+        thm:trace_memory_coefficient_characterizations}
+    Transfer the probability-triple diameter and the two attainable
+    diagonal centers to matrices; halving the attained output-state
+    diameter $2w$ gives $\kappa(T)=w$. For any matrix center $C$ with
+    worst-case error at most $R$ and any density pair $(P,Q)$ attaining
+    the diameter $2w$, the triangle inequality gives
+    \[
+        2w=\lVert T(P)-T(Q)\rVert_{\tr}
+        \le\lVert T(P)-C\rVert_{\tr}+\lVert T(Q)-C\rVert_{\tr}\le 2R,
+    \]
+    so $w\le R$. For a density center $C$, the diagonal projection
+    satisfies $\operatorname{diag}(T(\rho)-C)=T(\rho)-\operatorname{diag}(C)$,
+    giving
+    \[
+        \sum_i\lvert q_i(\rho)-C_{ii}\rvert
+        =\lVert T(\rho)-\operatorname{diag}(C)\rVert_{\tr}
+        \le\lVert T(\rho)-C\rVert_{\tr},
+    \]
+    so passing to the diagonal of $C$ yields a probability center with no
+    greater error, and the scalar lower bound transfers to all density
+    centers.
+\end{proof}
+
+\begin{example}[Sharp separation for noisy basis readout]
+    \label{ex:three_outcome_noisy_basis_radii}
+    \lean{POVM.noisyBasisTriple,POVM.noisyBasisTriple_probability,
+        POVM.noisyBasisTriple_exact_centerErrors}
+    \leanok
+    \uses{thm:three_outcome_replacement_radii}
+    Measure a three-dimensional system in its coordinate basis,
+    keep the outcome with probability $s$, and otherwise choose a
+    uniform outcome. For $0\le s\le1$ the unrestricted and density
+    replacement errors are $s$ and $4s/3$, respectively. In
+    particular the factor $4/3$ is attained even for $0<s<1$.
+\end{example}
+\begin{proof}\leanok
+    The effects are $(1-s)I/3+s|i\rangle\langle i|$. Each output
+    coordinate is $(1-s)/3+s\rho_{ii}$ and $\rho_{ii}$ ranges
+    from zero to one, with both extremes attained at basis states.
+    Thus all widths are $s$, and $L=2s$, $U=s$. Substitute these
+    values into the two formulas.
+\end{proof}
+
 \begin{theorem}[Trace-memory bounds for products]
     \label{thm:trace_memory_coefficient_products}
     \lean{Matrix.traceMemoryCoefficient_le_one,Matrix.traceMemoryCoefficient_comp_le,
@@ -4395,6 +5104,99 @@ Theorem~\ref{thm:trace_norm_abs}.
     the least nonnegative bound is zero. Applying the matrix triangle
     inequality to $(S+T)(X)$ and using the least-bound characterization
     gives the induced-norm triangle inequality.
+\end{proof}
+
+\begin{lemma}[Reference lift of a trace-and-prepare map]
+    \label{lem:replacement_reference_center_norm}
+    \lean{Matrix.tensorMapId_tracePrepareMap_eq_kronecker_partialTraceLeft,
+        Matrix.rectangularTraceNorm_tensorMapId_tracePrepareMap,
+        Matrix.rectangularTraceNorm_tensorMapId_tracePrepareMap_sub}
+    \leanok
+    \uses{def:partial_trace,lem:rectangular_trace_norm_kronecker}
+    For every matrix $C$, the replacement $R_C(X)=\tr(X)C$ acts on a
+    joint input $\rho$ as
+    $(R_C\otimes\operatorname{id})(\rho)=C\otimes\rho_{\mathrm{ref}}$.
+    On a joint density input this has trace norm $\lVert C\rVert_{\tr}$,
+    and the difference for centers $C,D$ has norm $\lVert C-D\rVert_{\tr}$.
+    Neither center needs to be Hermitian. The channel and reference
+    conventions are those of \cite[Sections~2.3 and 3.3]{Watrous2018TheoryQuantumInformation}.
+\end{lemma}
+\begin{proof}\leanok
+    Apply the trace-and-prepare formula to each slice with the two
+    reference coordinates held fixed. Trace-norm multiplicativity and
+    the fact that the reference marginal has trace norm one give both
+    norm identities.
+\end{proof}
+
+\begin{definition}[Worst replacement error over finite references]
+    \label{def:finite_reference_replacement_radius}
+    \lean{Matrix.jointReplacementError,Matrix.finiteReferenceReplacementErrors,
+        Matrix.finiteReferenceReplacementRadius}
+    \leanok
+    For a proposed output center $C$ and a joint density matrix $\rho$,
+    take $\lVert(T\otimes\operatorname{id})(\rho)
+       -C\otimes\rho_{\mathrm{ref}}\rVert_{\tr}$.
+    The objective $F_T(C)$ is the supremum of this unhalved error over
+    all joint density inputs in all finite reference dimensions.
+\end{definition}
+
+\begin{theorem}[Bounds, stability, and convexity of the reference objective]
+    \label{thm:finite_reference_replacement_radius_stability}
+    \lean{Matrix.jointReplacementError_le_add_traceNorm_sub,
+        Matrix.jointReplacementError_bounds,Matrix.jointReplacementError_convexOn,
+        Matrix.jointReplacementError_le_finiteReferenceReplacementRadius,
+        Matrix.finiteReferenceReplacementRadius_le_iff,
+        Matrix.finiteReferenceReplacementRadius_bounds,
+        Matrix.abs_finiteReferenceReplacementRadius_sub_le,
+        Matrix.finiteReferenceReplacementRadius_convexOn,
+        Matrix.lipschitzWith_finiteReferenceReplacementRadius,
+        Matrix.finiteReferenceReplacementRadius_tracePrepareMap}
+    \leanok
+    \uses{def:finite_reference_replacement_radius,lem:replacement_reference_center_norm}
+    For a channel with nonzero input dimension, $F_T(C)$ is finite and is
+    the least uniform bound on the joint errors. It lies between
+    $\lVert C\rVert_{\tr}-1$ and $1+\lVert C\rVert_{\tr}$.
+    It is convex and satisfies
+    $|F_T(C)-F_T(D)|\le\lVert C-D\rVert_{\tr}$.
+    In the Hilbert--Schmidt norm its Lipschitz bound is $\sqrt{d_{\rm out}}$.
+    For the replacement channel $T=R_\sigma$ it is exactly
+    $F_T(C)=\lVert\sigma-C\rVert_{\tr}$.
+\end{theorem}
+\begin{proof}\leanok
+    The lifted channel output has norm one. The norm and reverse
+    triangle inequalities give the two bounds for each joint input,
+    hence for the supremum. Changing the center changes the joint
+    difference by $(C-D)\otimes\rho_{\mathrm{ref}}$, with norm exactly
+    $\lVert C-D\rVert_{\tr}$. Use this in both directions and then take
+    the supremum. For a fixed input the joint difference is affine in
+    the center and the norm is convex, so the supremum is convex too.
+    Compare the trace and Hilbert--Schmidt norms for the continuity
+    bound. When the channel is a replacement, every joint density
+    input gives the same error.
+\end{proof}
+
+\begin{theorem}[Attainment over closed classes of replacement centers]
+    \label{thm:finite_reference_replacement_radius_attainment}
+    \lean{Matrix.finiteReferenceReplacementRadius_sublevel,
+        Matrix.exists_isMinOn_finiteReferenceReplacementRadius,
+        Matrix.exists_density_isMinOn_finiteReferenceReplacementRadius,
+        Matrix.exists_isMin_finiteReferenceReplacementRadius,
+        Matrix.exists_trace_isMinOn_finiteReferenceReplacementRadius}
+    \leanok
+    \uses{thm:finite_reference_replacement_radius_stability}
+    The sublevel sets of $F_T$ are compact and convex. Every nonempty
+    closed class of centers contains a minimizer, including the
+    unrestricted class, density centers, and centers at any fixed real
+    trace. The last two classes require a nonzero output dimension.
+\end{theorem}
+\begin{proof}\leanok
+    Continuity makes each sublevel set closed, and the bound
+    $\lVert C\rVert_{\tr}\le F_T(C)+1$ bounds it in the
+    Hilbert--Schmidt norm. It is compact in finite dimension and convex
+    by convexity of $F_T$. Given any eligible center, intersect its
+    sublevel set with the closed eligible class and minimize there by
+    the extreme value theorem. Centers outside this sublevel set
+    cannot improve the minimum.
 \end{proof}
 
 \begin{theorem}[Quantitative comparison with replacement]
@@ -5372,6 +6174,138 @@ Theorem~\ref{thm:trace_norm_abs}.
     first inequality forces the trace-norm distance to vanish.
 \end{proof}
 
+\begin{lemma}[Rational-threshold decay criterion for antitone sequences]
+    \label{lem:antitone_rational_decay_criterion}
+    \lean{tendsto_zero_iff_hits_positive_rational,
+        MeasureTheory.ae_tendsto_zero_iff_ae_hits_positive_rational,
+        MeasureTheory.ae_exists_lt_iff_of_sublevel_measure_eq}
+    \leanok
+    A nonnegative nonincreasing sequence $(u_n)$ of real numbers converges
+    to zero if and only if for every rational $q>0$ there exists $n$ with
+    $u_n<q$. Consequently, a pointwise nonnegative nonincreasing family
+    $(f_n)$ converges to zero almost everywhere if and only if, for each
+    rational $q>0$, $\exists n,\,f_n(\omega)<q$ holds almost everywhere.
+    On a finite measure space, if measurable pointwise-nonincreasing
+    families $(f_n)$ and $(g_n)$ satisfy
+    $\mu\{\omega:f_n(\omega)<r\}=\mu\{\omega:g_n(\omega)<r\}$ for every
+    $n$, then $\{\omega:\exists n,\,f_n(\omega)<r\}$ is conull if and only
+    if $\{\omega:\exists n,\,g_n(\omega)<r\}$ is conull.
+\end{lemma}
+\begin{proof}\leanok
+    If $u_n\to 0$, every positive rational $q$ is eventually passed.
+    Conversely, for any $\varepsilon>0$ choose a rational $0<q<\varepsilon$
+    and $n$ with $u_n<q$; monotonicity yields
+    $0\le u_m\le u_n<q<\varepsilon$ for all $m\ge n$. Countability of
+    $\mathbb Q\cap(0,\infty)$ transfers the criterion to almost-everywhere
+    convergence. For $A_n=\{\omega:f_n(\omega)<r\}$ and
+    $B_n=\{\omega:g_n(\omega)<r\}$, monotonicity gives
+    $A_n\nearrow\bigcup_n A_n$ and $B_n\nearrow\bigcup_n B_n$, so continuity
+    from below yields
+    \[
+        \mu\Bigl(\bigcup_{n=0}^{\infty} A_n\Bigr)
+        =\sup_n \mu(A_n)
+        =\sup_n \mu(B_n)
+        =\mu\Bigl(\bigcup_{n=0}^{\infty} B_n\Bigr).
+    \]
+    On a finite measure space, a measurable set is conull precisely when
+    its measure equals the total mass, so the two unions are conull
+    together.
+\end{proof}
+
+\begin{lemma}[Window memory coefficients decrease with length]
+    \label{lem:trace_memory_windows_antitone}
+    \lean{Matrix.antitone_traceMemoryCoefficient_channelTimeWindow,
+        Matrix.antitone_traceMemoryCoefficient_channelPullbackWindow}
+    \leanok
+    \uses{def:trace_memory_time_windows,thm:trace_memory_coefficient_products,
+        lem:trace_memory_window_splitting,lem:trace_memory_deterministic_window_bounds,
+        thm:trace_memory_coefficient_characterizations}
+    For a two-sided family of state-preserving maps, both
+    $\kappa(W(s,n))$ and $\kappa(U_t(n))$ are nonincreasing in $n$.
+\end{lemma}
+\begin{proof}\leanok
+    Extending a forward window appends one step after it, while
+    extending a pullback window prepends one step before it. Since every
+    state-preserving step has coefficient in $[0,1]$, submultiplicativity
+    gives
+    $\kappa(W(s,n+1))\le\kappa(T_{s+n})\kappa(W(s,n))\le\kappa(W(s,n))$
+    and
+    $\kappa(U_t(n+1))\le\kappa(U_t(n))\kappa(T_{t-n-1})\le\kappa(U_t(n))$.
+\end{proof}
+
+\begin{theorem}[Forward and pullback decay without an inverse]
+    \label{thm:trace_memory_forward_pullback_decay}
+    \lean{Matrix.ae_channelPullback_decay_iff_channelTimeWindow_decay,
+        Matrix.ae_channelPullback_decay_all_terminals_iff_zero}
+    \leanok
+    \uses{lem:trace_memory_measurable_windows,lem:trace_memory_windows_antitone,
+        lem:antitone_rational_decay_criterion,thm:trace_memory_coefficient_characterizations,
+        thm:trace_memory_stationary_pullback_state}
+    Let $T(\omega,t)$ be a measurable, two-sided family of
+    state-preserving maps on a finite measure space. Suppose a
+    measure-preserving map $\theta$ satisfies
+    $T(\theta\omega,t)=T(\omega,t+1)$ for every $\omega,t$.
+    Then $\kappa(W(0,n))\to 0$ almost surely if and only if
+    $\kappa(U_0(n))\to 0$ almost surely. The shift need not be
+    ergodic or invertible. Moreover, without requiring finiteness of the
+    measure, pullback decay at time zero is equivalent to pullback decay
+    at every integer terminal time on a common conull event.
+\end{theorem}
+\begin{proof}\leanok
+    For every rational $q>0$, define the increasing sublevel events
+    $A_n(q)=\{\omega:\kappa(U_0(n)(\omega))<q\}$ and
+    $B_n(q)=\{\omega:\kappa(W(0,n)(\omega))<q\}$. Measure preservation
+    gives $\mu(A_n(q))=\mu(B_n(q))$ for every $n$, so continuity from below
+    gives
+    \[
+        \mu\Bigl(\bigcup_{n=0}^{\infty} A_n(q)\Bigr)
+        =\mu\Bigl(\bigcup_{n=0}^{\infty} B_n(q)\Bigr),
+    \]
+    making the two measurable unions conull together on a finite measure
+    space. Applying the rational-threshold decay criterion over all
+    rationals $q>0$ gives the time-zero equivalence. For each terminal time
+    $t\in\mathbb Z$, write $P_t(\omega)$ for $\kappa(U_t(n)(\omega))\to 0$;
+    the same rational criterion expresses
+    \[
+        \{\omega:P_t(\omega)\}
+        =\bigcap_{q\in\mathbb Q\cap(0,\infty)}\bigcup_{n=0}^{\infty}
+            \{\omega:\kappa(U_t(n)(\omega))<q\}
+    \]
+    as a measurable set. Shift covariance yields
+    $\theta^{-1}\{\omega:P_t(\omega)\}=\{\omega:P_{t+1}(\omega)\}$, so
+    measure preservation implies that $\{\omega:P_t(\omega)\}$ is conull
+    if and only if $\{\omega:P_{t+1}(\omega)\}$ is conull, whether or not
+    $\theta$ is invertible. Inducting in both directions over $t\in\mathbb Z$
+    and intersecting over the countable set of terminal times completes
+    the proof.
+\end{proof}
+
+\begin{corollary}[Stationary replacement from forward decay alone]
+    \label{cor:trace_memory_stationary_from_forward_decay}
+    \lean{Matrix.exists_measurable_stationary_twoSided_replacement_of_forward_decay}
+    \leanok
+    \uses{thm:trace_memory_forward_pullback_decay,thm:trace_memory_stationary_window_errors,
+        thm:trace_memory_noninvertible_pullback_estimates}
+    Under the preceding covariance and finite-measure hypotheses,
+    assume that the matrix space admits a density matrix and that the
+    time-zero forward coefficient tends to zero almost surely.
+    Then a measurable stationary state $\eta$ exists and is unique
+    up to almost-everywhere equality among measurable stationary
+    states. Almost surely the time-zero pullback and forward products
+    converge in induced trace norm to the replacements with centers
+    $\eta(\omega)$ and $\eta(\theta^n\omega)$, respectively.
+    This gives the two limits of
+    \cite[Corollary~4.15]{Pathirana2026AsymptoticReplacement}
+    from just the forward decay hypothesis in the two-sided covariant
+    setting.
+\end{corollary}
+\begin{proof}\leanok
+    Infer pullback decay from forward decay. Apply the construction
+    of a common stationary replacement for the two directions.
+    The noninvertible pullback uniqueness estimate identifies every
+    other stationary state with this one almost everywhere.
+\end{proof}
+
 \begin{theorem}[Intrinsic criterion for ergodic trace-memory loss]
     \label{thm:trace_memory_ergodic_intrinsic_criterion}
     \lean{Matrix.exists_measurable_uniform_traceMemoryCoefficient_of_posMeasure_lt,
@@ -5379,7 +6313,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.exists_posMeasure_half_channelTimeWindow_of_ae_tendsto,
         Matrix.ae_tendsto_traceMemoryCoefficient_channelTimeWindow_iff_posMeasure_lt,
         Matrix.ae_tendsto_traceMemoryCoefficient_channelPullbackWindow_of_posMeasure_lt,
-        Matrix.ae_tendsto_traceMemoryCoefficient_channelPullbackWindow_iff_posMeasure_lt}
+        Matrix.ae_tendsto_traceMemoryCoefficient_channelPullbackWindow_iff_posMeasure_lt,
+        Matrix.ae_channelPullback_decay_all_terminals_iff_posMeasure_lt_of_ergodic}
     \leanok
     \uses{def:trace_memory_time_windows,def:trace_memory_coefficient}
     For any measurable family of maps, a positive-measure strict
@@ -5394,13 +6329,13 @@ Theorem~\ref{thm:trace_norm_abs}.
         \mu\{\omega:\kappa(W(0,L))<1\}&>0.
         \notag
     \end{align}
-    When the shift is invertible, the same condition is equivalent to
-    pullback decay almost surely at every terminal. This criterion concerns almost-sure
-    convergence, not its rate.
+    The same condition is equivalent to pullback decay almost surely
+    at every terminal, also for a noninvertible shift. This criterion
+    concerns almost-sure convergence, not its rate.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:trace_memory_frobenius_continuity,lem:trace_memory_measurable_windows,
-        thm:trace_memory_ergodic_good_block}
+        thm:trace_memory_ergodic_good_block,thm:trace_memory_forward_pullback_decay}
     Write the strict sublevel as the countable union of closed sublevels
     \begin{align}
         \{\omega:\kappa(W(0,L)(\omega))<1\}
@@ -5416,10 +6351,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
     conull. Since the measure is nonzero and the union is countable,
     one fixed positive length has positive measure at threshold $1/2$.
-    The forward converse uses no stationarity or ergodicity. For the
-    pullback converse, apply the same countable-union argument at terminal
-    zero and transfer the positive measure to the forward window using
-    equality in distribution.
+    The forward converse uses no stationarity or ergodicity. For an
+    invertible shift, backwards good-block recurrence yields pullback decay
+    at all terminal times directly; for a general noninvertible shift, the
+    forward and pullback decay equivalence transfers the forward criterion
+    to all pullback terminal times without an inverse.
 \end{proof}
 
 \begin{definition}[Strict-contraction saturation]
@@ -6434,6 +7370,69 @@ Theorem~\ref{thm:trace_norm_abs}.
     for the measurement and preparation conventions.
 \end{definition}
 
+\begin{lemma}[Centering a family in trace norm]
+    \label{lem:pointwise_trace_norm_mean_centering}
+    \lean{Matrix.sum_rectangularTraceNorm_sub_mean_le}
+    \leanok
+    For $n\ge1$ rectangular matrices $H_i$ of a common size, let
+    $\bar H=n^{-1}\sum_j H_j$. Then
+    \[
+      \sum_i\|H_i-\bar H\|_{\tr}
+        \le 2(1-1/n)\sum_i\|H_i\|_{\tr}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Write $H_i-\bar H=n^{-1}\sum_{j\ne i}(H_i-H_j)$ and apply the triangle
+    inequality. Each $\|H_j\|_{\tr}$ appears $n-1$ times from each of the
+    two terms in the pairwise differences.
+\end{proof}
+
+\begin{lemma}[Clipping a signed trace-one center]
+    \label{lem:pointwise_trace_one_center_clip}
+    \lean{Matrix.clipNormalize,Matrix.clipNormalize_is_probability,
+        Matrix.sum_rectangularTraceNorm_sub_clipNormalize_le}
+    \leanok
+    Let $p_i$ be real with $\sum_i p_i=1$ and let $q_i$ be its positive part
+    divided by the sum of its positive parts. For positive matrices $A_i$
+    and $R$ of a common size,
+    \[
+        \sum_i \|A_i-q_iR\|_{\tr}\le\sum_i\|A_i-p_iR\|_{\tr}.
+    \]
+    The matrices $A_i$ need not sum to $R$ for this inequality.
+\end{lemma}
+\begin{proof}\leanok
+    If $p_i<0$, setting $q_i=0$ changes the error by
+    $p_i\tr R$, since $A_i-p_iR$ is positive. If $p_i\ge0$, then
+    $0\le q_i\le p_i$ and the triangle inequality gives an increase of
+    at most $(p_i-q_i)\tr R$. The signed changes sum to zero.
+\end{proof}
+
+\begin{theorem}[Sharp probability repair for positive blocks]
+    \label{thm:pointwise_positive_block_trace_repair}
+    \lean{Matrix.uniformMassCorrection,Matrix.sum_uniformMassCorrection,
+        Matrix.simplexTraceRepair,Matrix.simplexTraceRepair_is_probability,
+        Matrix.sum_rectangularTraceNorm_sub_simplexTraceRepair_le,
+        Matrix.exists_pure_slot_trace_repair_lower_bound}
+    \leanok
+    For any real center $p$ on $n\ge1$ outcomes, first shift each coordinate
+    by $(1-\sum_j p_j)/n$, then clip and normalize to get a probability vector
+    $q$. For every family of positive blocks with $\sum_i A_i=R$,
+    \[
+        \sum_i\|A_i-q_i R\|_{\tr}
+        \le 2(1-1/n)\sum_i\|A_i-p_iR\|_{\tr}.
+    \]
+    The choice of $q$ is independent of the block dimensions. For a nonzero
+    positive $R$, no smaller factor works uniformly over these block families.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pointwise_trace_norm_mean_centering,lem:pointwise_trace_one_center_clip}
+    Uniformly correcting the mass subtracts the mean of the error blocks
+    $H_i=A_i-p_iR$. Clipping the resulting trace-one center cannot increase
+    the error. For sharpness, start with the zero center and put all of $R$
+    in a slot $i$ where $q_i\le1/n$. The zero center has error
+    $\|R\|_{\tr}$, while $q$ has error $2(1-q_i)\|R\|_{\tr}$.
+\end{proof}
+
 \begin{lemma}[Basis measurement on a joint input]
     \label{lem:basis_measure_prepare_reference_blocks}
     \lean{Matrix.basisReferenceBlock_posSemidef,Matrix.sum_trace_basisReferenceBlock,
@@ -6495,6 +7494,94 @@ Theorem~\ref{thm:trace_norm_abs}.
     nonzero block, of trace one, giving equality.
 \end{proof}
 
+\begin{definition}[A fixed replacement bound at one reference dimension]
+    \label{def:fixed_reference_replacement_bound}
+    \lean{Matrix.ReferenceReplacementBound}
+    \leanok
+    \uses{def:reference_replacement_bound}
+    Fix an input dimension, an output dimension, a reference dimension $r$,
+    and a matrix $\zeta$ on the output space. A bound $C$ means that the
+    trace norm of $((T-R_\zeta)\otimes\operatorname{id}_r)(\rho)$ is at most
+    $C$ for every joint density matrix $\rho$. Neither the map nor the
+    center is required to be positive for this definition.
+\end{definition}
+
+\begin{lemma}[Preprocessing and product inputs for a fixed center]
+    \label{lem:fixed_reference_replacement_preprocessing}
+    \lean{Matrix.ReferenceReplacementBound.comp_krausCPTP,
+        Matrix.referenceReplacementBound_comp_unitary_iff,
+        Matrix.traceNorm_sub_replacement_le_of_referenceReplacementBound}
+    \leanok
+    \uses{def:fixed_reference_replacement_bound}
+    Precomposing with a channel preserves a fixed-center bound. For a
+    unitary change of inputs the implication is an equivalence.
+    At any nonzero reference dimension a fixed-center bound implies
+    the same ordinary bound for every density input.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:tensor_map_id,def:trace_prepare_map,lem:rectangular_trace_norm_kronecker}
+    An amplified channel sends joint density matrices to joint density
+    matrices. Trace preservation makes $R_\zeta$ invariant under
+    precomposition. For a unitary change of basis, apply the implication
+    in both directions using the inverse unitary. For the ordinary bound,
+    test the joint bound on the ordinary input tensored with a
+    coordinate reference state, whose trace norm is one.
+\end{proof}
+
+\begin{definition}[Finite effect measurement and preparation]
+    \label{def:finite_effect_measure_prepare}
+    \lean{Matrix.finiteMeasurePrepare,Matrix.effectReadoutMap_eq_finiteMeasurePrepare}
+    \leanok
+    \uses{def:positive_effect_readout}
+    For effects $F_i$ and output matrices $\tau_i$, put
+    $T(X)=\sum_i\tr(F_iX)\tau_i$. Taking the output matrices to be
+    coordinate projections gives the usual diagonal readout
+    (cf.~\cite[Section 2.3]{Watrous2018TheoryQuantumInformation}).
+\end{definition}
+
+\begin{lemma}[Basis factorization of diagonalized effects]
+    \label{lem:commuting_effect_basis_factorization}
+    \lean{Matrix.finiteMeasurePrepare_eq_basisMeasurePrepare_comp_of_diagonalization}
+    \leanok
+    \uses{def:finite_effect_measure_prepare,def:basis_measure_prepare}
+    If $F_i=U\operatorname{diag}(c_i)U^\dagger$, the map is a basis
+    measurement after conjugation by $U^\dagger$, with preparation
+    $\sigma_j=\sum_i c_i(j)\tau_i$ at basis index $j$.
+\end{lemma}
+\begin{proof}\leanok
+    Cyclically move $U$ around the trace, expand the trace of the product
+    with the diagonal matrix, and interchange the two finite sums.
+\end{proof}
+
+\begin{theorem}[A reference leaves commuting measurement replacement bounds unchanged]
+    \label{thm:commuting_povm_reference_replacement}
+    \lean{Matrix.referenceReplacementBound_finiteMeasurePrepare_iff_of_commute,
+        POVM.referenceReplacementBound_iff_of_commute,
+        POVM.isReferenceReplacementBound_iff_of_commute}
+    \leanok
+    \uses{def:finite_effect_measure_prepare,def:fixed_reference_replacement_bound}
+    Let $F_i$ be a finite family of pairwise commuting Hermitian matrices.
+    For every nonempty finite reference, the uniform replacement bound
+    at a fixed matrix $\zeta$ is equivalent to the same bound on ordinary
+    density inputs. This allows signed effects and arbitrary matrix
+    preparations and centers. In particular for a POVM with commuting
+    effects, optimization over a prescribed set of centers has the same
+    admissible bounds whether or not a reference is allowed. For a square
+    readout this also identifies the density-center bound uniform over all
+    finite references with its ordinary version.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:commuting_hermitian,lem:commuting_effect_basis_factorization,
+        lem:fixed_reference_replacement_preprocessing,
+        thm:basis_measure_prepare_reference_replacement}
+    Simultaneously diagonalize the effects. Ordinary inputs include the
+    rotated coordinate states, so an ordinary bound bounds every basis
+    preparation. The basis-map theorem then bounds joint inputs; rotate
+    the system back by unitary preprocessing. The converse follows by
+    testing product inputs. A zero-dimensional reference has no joint
+    density inputs and adds no constraint.
+\end{proof}
+
 \begin{theorem}[Sharp uniform bound from the preparation mean]
     \label{thm:basis_measure_prepare_sharp_mean_bound}
     \lean{Matrix.basisPreparationMean,Matrix.basisPreparationMean_mem_densityMatrices,
@@ -6537,6 +7624,133 @@ Theorem~\ref{thm:trace_norm_abs}.
     \]
     The output pair bound therefore gives $2\kappa(T_\sigma)\ge2$.
     Trace preservation and positivity give the reverse bound $\kappa(T_\sigma)\le1$.
+\end{proof}
+
+\begin{lemma}[Exact center of coordinate spikes at fixed mass]
+    \label{lem:finite_spike_center_fixed_mass}
+    \lean{FiniteSpike.vertex,FiniteSpike.radius,FiniteSpike.sum_vertex,
+        FiniteSpike.sum_abs_vertex_sub_uniform,FiniteSpike.radius_le_of_bounds,
+        FiniteSpike.isLeast_radius,FiniteSpike.abs_increment_le_radius,
+        FiniteSpike.radius_baseline}
+    \leanok
+    For $d\ge1$ let $v_i=b\mathbf{1}+s e_i$ for each coordinate $i$.
+    Each vertex has mass $db+s$. Among real vectors $p$ with
+    $\sum_j p_j=t$, the least worst-case absolute-sum distance to these
+    vertices is
+    \begin{align}
+        R_d(b,s,t)
+        &=\left|b+s-\frac{t}{d}\right|+(d-1)\left|b-\frac{t}{d}\right|.
+        \notag
+    \end{align}
+    The constant vector $p=(t/d)\mathbf{1}$ attains this bound.
+    If $d\ge2$ then $R_d(b,s,t)\ge |s|$, with equality at $t=db$.
+    The formula does not require the vertices or centers to be nonnegative.
+\end{lemma}
+\begin{proof}\leanok
+    Average $\sum_j|v_i(j)-p_j|$ over $i$. For a fixed $j$, the term
+    $|b+s-p_j|$ contributes once and $|b-p_j|$ contributes $d-1$ times.
+    The triangle inequality and $\sum_j p_j=t$ bound the average below
+    by $R_d(b,s,t)$. Every distance equals the bound at the constant
+    center. For $d\ge2$, the two absolute values alone sum to at least
+    $|s|$ by the scalar triangle inequality.
+\end{proof}
+
+\begin{lemma}[Real diagonal entries bound the trace norm from below]
+    \label{lem:trace_norm_abs_real_diagonal}
+    \lean{Matrix.sum_abs_re_diag_le_traceNorm}
+    \leanok
+    For every complex square matrix $A$,
+    $\sum_j |\operatorname{Re}(A_{jj})|\le \lVert A\rVert_{\tr}$.
+    The matrix need not be Hermitian.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:trace_norm_variational}
+    Put a sign of each real diagonal entry on the diagonal of a
+    unitary $U$, taking sign $1$ at zero. Then
+    $\operatorname{Re}\tr(A^\dagger U)=\sum_j|\operatorname{Re}(A_{jj})|$.
+    Apply trace-norm duality.
+\end{proof}
+
+\begin{theorem}[Spike preparations at prescribed real trace]
+    \label{thm:spike_basis_replacement_fixed_real_trace}
+    \lean{Matrix.spikeBasisPreparation,Matrix.uniformTraceCenter,Matrix.trace_uniformTraceCenter,
+        Matrix.uniformTraceCenter_posSemidef,Matrix.uniformTraceCenter_one_mem_densityMatrices,
+        Matrix.traceNorm_spikeBasisPreparation_sub_uniform,
+        Matrix.rectangularTraceNorm_spikeBasis_replacement_uniform_le,
+        Matrix.spikeBasis_replacement_lower_of_real_trace,
+        Matrix.isLeast_spikeBasis_replacement_of_real_trace}
+    \leanok
+    \uses{lem:finite_spike_center_fixed_mass,
+        thm:basis_measure_prepare_reference_replacement}
+    In dimension $d\ge1$, let the $i$th basis preparation be diagonal
+    with entries $v_i=b\mathbf{1}+s e_i$. For a fixed nonempty finite
+    reference, minimize the worst-case trace-norm replacement error
+    among matrices $\zeta$ with $\operatorname{Re}\tr(\zeta)=t$.
+    The optimum is $R_d(b,s,t)$. The uniform center $(t/d)I$ attains
+    the bound for every reference. This center has trace $t$ and is
+    positive if $t\ge0$, and is a density matrix if $t=1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:trace_norm_abs_real_diagonal}
+    For the upper bound, each diagonal preparation $\sigma_i=\operatorname{diag}(v_i)$
+    satisfies
+    \[
+        \bigl\lVert\sigma_i-\tfrac{t}{d}I\bigr\rVert_{\tr} = R_d(b,s,t),
+    \]
+    so Theorem~\ref{thm:basis_measure_prepare_reference_replacement} lifts this
+    estimate to every joint density input with any finite reference.
+    For the lower bound, evaluate a candidate center $\zeta$ with
+    $\sum_j\operatorname{Re}\zeta_{jj}=t$ on the product basis inputs;
+    Lemma~\ref{lem:trace_norm_abs_real_diagonal} gives
+    \[
+        \sum_j\lvert v_i(j)-\operatorname{Re}\zeta_{jj}\rvert
+        \le \lVert\sigma_i-\zeta\rVert_{\tr}
+    \]
+    for each $i$, so Lemma~\ref{lem:finite_spike_center_fixed_mass} yields
+    $\max_i\lVert\sigma_i-\zeta\rVert_{\tr}\ge R_d(b,s,t)$ even for
+    non-Hermitian $\zeta$.
+\end{proof}
+
+\begin{theorem}[Exact noisy basis replacement radii]
+    \label{thm:noisy_basis_exact_replacement_radii}
+    \lean{Matrix.noisyBasisReadout,Matrix.noisyBasisReadout_eq_effectReadoutMap,
+        Matrix.isKrausCPTP_noisyBasisReadout,Matrix.traceMemoryCoefficient_smul_add_tracePrepareMap,
+        Matrix.noisyBasisReadout_eq_smul_add_tracePrepareMap,Matrix.traceMemoryCoefficient_noisyBasisReadout,
+        Matrix.isLeast_noisyBasisReadout_replacement_of_real_trace,
+        Matrix.isLeast_noisyBasisReadout_density_replacement,
+        Matrix.isLeast_noisyBasisReadout_unrestricted_replacement}
+    \leanok
+    Retain the outcome of the coordinate measurement with probability
+    $s\in[0,1]$ and otherwise return a uniformly chosen coordinate.
+    In positive dimension this is a completely positive
+    trace-preserving map with preparations
+    $((1-s)/d)I+s\ketbra{i}{i}$.
+    For every nonempty finite reference, the optimal error at
+    prescribed real trace $t$ is
+    \begin{align}
+        \left|s+\frac{1-s-t}{d}\right|
+        +(d-1)\left|\frac{1-s-t}{d}\right|.
+        \notag
+    \end{align}
+    For $d\ge2$ its trace-memory coefficient is $s$. Its optimal
+    error over density replacements is $2s(1-1/d)$, attained by $I/d$,
+    and its optimal error over arbitrary complex replacements is $s$,
+    attained by $((1-s)/d)I$. For $d=1$ the density replacement error
+    is zero.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spike_basis_replacement_fixed_real_trace,thm:basis_measure_prepare_sharp_mean_bound,
+        thm:trace_memory_coefficient_characterizations}
+    The preparations are diagonal and nonnegative, with trace one.
+    The resulting map is $s$ times the exact coordinate measurement
+    plus replacement by the uniform background. A fixed trace
+    replacement cancels on differences of density inputs, while
+    scaling a map scales its trace-memory coefficient by the
+    absolute value of the scalar. The exact measurement has
+    coefficient one for $d\ge2$. The fixed-trace formula is the
+    spike radius with $b=(1-s)/d$. Specialize to $t=1$ and use the
+    uniform density center; for unrestricted trace the lower bound
+    $R_d(b,s,t)\ge s$ is attained at $t=1-s$.
 \end{proof}
 
 \begin{theorem}[State-minorization mass of qubit damping]

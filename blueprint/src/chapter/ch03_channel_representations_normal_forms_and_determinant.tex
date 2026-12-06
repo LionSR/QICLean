@@ -917,6 +917,21 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     (\ref{eq:representations_posdef_trace_bound}).
 \end{proof}
 
+\begin{lemma}[Extremal eigenvalue bounds for Hermitian matrices]
+    \label{lem:hermitian_extremal_eigenvalue_bounds}
+    \lean{minEigenvalue_pos_of_posDef,maxEigenvalue_smul_one_sub_posSemidef}
+    \leanok
+    On a nonzero finite-dimensional space, the smallest eigenvalue of a
+    positive definite matrix $M$ satisfies $\lambda_{\min}(M)>0$, and every
+    Hermitian matrix $H$ satisfies $H\le\lambda_{\max}(H)\Id$.
+\end{lemma}
+\begin{proof}\leanok
+    Both bounds follow by unitary diagonalization: every eigenvalue of a
+    positive definite matrix is strictly positive, and every eigenvalue of $H$
+    is at most $\lambda_{\max}(H)$, so $\lambda_{\max}(H)\Id-H$ is positive
+    semidefinite.
+\end{proof}
+
 \begin{lemma}[Determinant AM--GM Hilbert--Schmidt bound]
 \label{lem:det_amgm_hilbert_schmidt_bound}
     \lean{Matrix.card_le_trace_conjTranspose_mul_self_re_of_det_norm_eq_one}
