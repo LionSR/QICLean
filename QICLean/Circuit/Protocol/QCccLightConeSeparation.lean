@@ -43,7 +43,7 @@ namespace QuantumCircuit
 
 /-! ### Auxiliary matrix, projection, and asymptotic lemmas -/
 
-section Helpers
+section AuxiliaryLemmas
 
 private theorem trace_single_diag_mul {α : Type*} [Fintype α] [DecidableEq α]
     (x : α) (M : Matrix α α ℂ) : (Matrix.single x x (1 : ℂ) * M).trace = M x x := by
@@ -58,21 +58,6 @@ private theorem piSingle_eq_prod {S : Type} [Fintype S] {Y : S → Type} [∀ s,
   classical
   funext z; simp only [Pi.single_apply, Finset.prod_boole, Finset.mem_univ, true_implies]
   exact if_congr ⟨fun h s ↦ congrFun h s, fun h ↦ funext h⟩ rfl rfl
-
-private theorem piKronecker_single_zero {S : Type} [Fintype S] {d : ℕ} [NeZero d] :
-    piKronecker (fun _ : S ↦ Matrix.single (0 : Fin d) 0 (1 : ℂ)) =
-      Matrix.single (fun _ : S ↦ (0 : Fin d)) (fun _ : S ↦ (0 : Fin d)) 1 := by
-  classical
-  ext y x; rw [piKronecker_apply, Matrix.single_apply]
-  by_cases h : (fun _ : S ↦ (0 : Fin d)) = y ∧ (fun _ : S ↦ (0 : Fin d)) = x
-  · rcases h with ⟨rfl, rfl⟩; simp
-  · rw [ite_eq_right h]
-    obtain ⟨s, hs⟩ : ∃ s : S, y s ≠ 0 ∨ x s ≠ 0 := by
-      by_contra hall; push Not at hall
-      exact h ⟨funext fun s ↦ (hall s).1.symm, funext fun s ↦ (hall s).2.symm⟩
-    refine Finset.prod_eq_zero (Finset.mem_univ s) ?_
-    rw [Matrix.single_apply, ite_eq_right]
-    rintro ⟨hy, hx⟩; exact hs.elim (fun h' ↦ h' hy.symm) (fun h' ↦ h' hx.symm)
 
 private theorem vecMulVec_piSingle_eq_single {α : Type*} [DecidableEq α] (x : α) :
     vecMulVec (Pi.single x (1 : ℂ)) (star (Pi.single x (1 : ℂ))) = Matrix.single x x 1 := by
@@ -117,22 +102,6 @@ private theorem isStarProjection_place_single {S : Type} [Fintype S] [DecidableE
     rw [Matrix.diagonal_mul_diagonal]; congr 1; funext x; by_cases hx : x s₀ = 0 <;> simp [hx]
   · change (Matrix.diagonal _)ᴴ = Matrix.diagonal _
     rw [Matrix.diagonal_conjTranspose]; congr 1; funext x; by_cases hx : x s₀ = 0 <;> simp [hx]
-
-private theorem map_qcccTrace_unit_single {S : Type} [Fintype S] [DecidableEq S]
-    (Γ : Geometry S) {X : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-    (x : Config X) :
-    let e : Config (fun s ↦ X s × Unit) ≃ Config X :=
-      Equiv.piCongrRight fun _ ↦ Equiv.prodPUnit _
-    (Circuit.ofLayer (qcccTraceLayer Γ X (fun _ ↦ Unit))).map KrausGate.ev
-      (Matrix.single (e.symm x) (e.symm x) 1) = Matrix.single x x 1 := by
-  intro e; ext y y'
-  change (traceCircuit Γ X (fun _ ↦ Unit)).map KrausGate.ev
-    (Matrix.single (e.symm x) (e.symm x) 1) y y' = _
-  rw [map_traceCircuit_apply, Fintype.sum_unique, Matrix.single_apply, Matrix.single_apply]
-  have hiff (z : Config X) : e.symm x = (fun s ↦ (z s, ())) ↔ x = z :=
-    ⟨fun h ↦ funext fun s ↦ congrArg Prod.fst (congrFun h s),
-      fun h ↦ funext fun s ↦ Prod.ext (congrFun h s) rfl⟩
-  simp [hiff]
 
 private noncomputable def hadamardOnTwo (d : ℕ) : Matrix (Fin d) (Fin d) ℂ :=
   Matrix.of fun a b ↦
@@ -278,7 +247,7 @@ private theorem absurd_quarter_le_approx_bound {ε a b : ℝ} (hε0 : 0 ≤ ε) 
   have h2 := mul_le_mul_of_nonneg_right h1 (by linarith : 0 ≤ 1 + 2 * 1 + ε)
   nlinarith
 
-end Helpers
+end AuxiliaryLemmas
 
 /-! ### First obstruction: Minimal `k = 1, ℓ = 0` classical-feedforward counterexample -/
 

@@ -530,7 +530,9 @@ end PortRingLightCone
 
 section SingleBlockTools
 
-private theorem map_qcccTrace_unit_single {S : Type} [Fintype S] [DecidableEq S]
+/-- Tracing out a trivial `Unit` environment on a diagonal matrix unit recovers the
+corresponding matrix unit on `Config X`. -/
+theorem map_qcccTrace_unit_single {S : Type} [Fintype S] [DecidableEq S]
     (Γ : Geometry S) {X : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     (x : Config X) :
     let e : Config (fun s ↦ X s × Unit) ≃ Config X :=
@@ -546,7 +548,9 @@ private theorem map_qcccTrace_unit_single {S : Type} [Fintype S] [DecidableEq S]
       fun h ↦ funext fun s ↦ Prod.ext (congrFun h s) rfl⟩
   simp [hiff]
 
-private theorem piKronecker_single_zero' {S : Type} [Fintype S] {d : ℕ} [NeZero d] :
+/-- The wirewise Kronecker product of single-site `|0⟩⟨0|` projectors equals the global
+all-zero diagonal matrix unit. -/
+theorem piKronecker_single_zero {S : Type} [Fintype S] {d : ℕ} [NeZero d] :
     piKronecker (fun _ : S ↦ Matrix.single (0 : Fin d) 0 (1 : ℂ)) =
       Matrix.single (fun _ : S ↦ (0 : Fin d)) (fun _ : S ↦ (0 : Fin d)) 1 := by
   classical
@@ -851,7 +855,7 @@ theorem exists_isQCccBlock_depth_zero_reset {S : Type} [Fintype S] [DecidableEq 
     have htp := hΦ.isQCccProtocol.isKrausCPTP.trace_map ρ
     rw [hΦ_smul, Matrix.trace_smul, Matrix.trace_single_eq_same, smul_eq_mul, mul_one] at htp
     exact htp
-  rw [hΦ_smul, hscalar, piKronecker_single_zero']
+  rw [hΦ_smul, hscalar, piKronecker_single_zero]
 
 end SingleBlockTools
 

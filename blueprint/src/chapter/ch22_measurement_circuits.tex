@@ -850,7 +850,7 @@ $N$ in asymptotic phase equivalence.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:circuits_light_cone, thm:circuits_light_cone_factorization,
-        lem:dynamics_graph_separated, thm:protocols_approx_light_cone}
+        lem:dynamics_graph_separated, thm:protocols_approx_comp}
     For~(1), any zero-cost within-site cell $\{i\}\times\Fin{W}$ meeting $C(R)$ has $i\in R$ and
     therefore stays inside $C(R)\subseteq C(N_{\mathrm{cyc}}(R,\operatorname{depth}(L)))$, while
     any unit-cost intersite port cell $\{(i,0),(i+1,0)\}$ meeting $C(R)$ forces
@@ -862,8 +862,17 @@ $N$ in asymptotic phase equivalence.
     (Lemma~\ref{lem:dynamics_graph_separated}), so the light cones of $C(R)$ and $C(R')$ are
     disjoint and Theorem~\ref{thm:circuits_light_cone_factorization} yields both
     $\Phi^*(AB)=\Phi^*(A)\Phi^*(B)$ and exact trace factorization on wirewise and sitewise
-    unit-trace product inputs. Part~(3) follows from~(2) and trace-norm contractivity of $\Phi$ via
-    the triangle-inequality estimate of Theorem~\ref{thm:protocols_approx_light_cone}.
+    unit-trace product inputs. For~(3), let $\sigma'=\Phi(\rho)$ and $D=\sigma-\sigma'$; then
+    $\lVert D\rVert_1\le\varepsilon$, $\lVert\sigma'\rVert_1\le\lVert\rho\rVert_1$ by
+    Theorem~\ref{thm:protocols_approx_comp}, and substituting $\tr(\sigma M)=\tr(\sigma'M)+\tr(DM)$
+    with exact factorization for $\sigma'$ gives
+    \begin{align}
+        \tr(\sigma AB)-\tr(\sigma A)\tr(\sigma B)
+         & =\tr(DAB)-\tr(\sigma'A)\tr(DB)-\tr(DA)\tr(\sigma'B)-\tr(DA)\tr(DB).
+        \notag
+    \end{align}
+    Applying $|\tr(YM)|\le\lVert M\rVert\lVert Y\rVert_1$ and $\lVert AB\rVert\le\lVert A\rVert\lVert B\rVert$
+    to the four terms yields the bound $\varepsilon\lVert A\rVert\lVert B\rVert(1+2\lVert\rho\rVert_1+\varepsilon)$.
 \end{proof}
 
 \begin{definition}[Measurement-free $k$-block $\mathrm{QCcc}$ protocol]
@@ -873,7 +882,7 @@ $N$ in asymptotic phase equivalence.
     \uses{def:protocols_unitary_dilation}
     On a geometry $\Gamma$ with environment sites $D$ and local dimension bound $B$ outside $D$,
     a \emph{measurement-free $k$-block $\mathrm{QCcc}$ protocol of per-block depth at most $\ell$}
-    is an inductive $k$-fold composition of unitary dilations of depth at most $\ell$ with
+    is a $k$-fold composition of unitary dilations of depth at most $\ell$ with
     environments in $D$ and bound $B$ outside $D$ (with the $0$-block protocol given by the
     identity channel)~\cite{Piroli2021LOCC}.
 \end{definition}
@@ -920,6 +929,26 @@ $N$ in asymptotic phase equivalence.
     applies Theorem~\ref{thm:qccc_port_ring_light_cone} to~(1) and~(2).
 \end{proof}
 
+\begin{lemma}[Trivial-environment partial trace and all-zero product matrix unit]
+    \label{lem:qccc_unit_trace_and_zero_product}
+    \lean{QuantumCircuit.map_qcccTrace_unit_single, QuantumCircuit.piKronecker_single_zero}
+    \leanok
+    \uses{def:qccc_local_layers}
+    \begin{enumerate}
+        \item On any geometry $\Gamma$, tracing out a one-dimensional environment register on a
+              diagonal configuration matrix unit $\ketbra{(x,())}{(x,())}$ yields
+              $\ketbra{x}{x}$.
+        \item For any finite site set $S$ and $d\ge1$, the sitewise tensor product
+              $\bigotimes_{s\in S}\ketbra{0}{0}_s$ equals the global diagonal matrix unit
+              $\ketbra{0\cdots0}{0\cdots0}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:protocols_dilation_circuits}
+    Both identities follow directly entrywise from the definitions of the partial-trace circuit
+    and the sitewise Kronecker product.
+\end{proof}
+
 \begin{lemma}[Single-block depth-$0$ trailing unitary and measure-and-reset channels]
     \label{lem:qccc_single_block_specializations}
     \lean{QuantumCircuit.IsOneRoundConversion.exists_isQCccBlock_of_depth_zero,
@@ -939,7 +968,7 @@ $N$ in asymptotic phase equivalence.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:qccc_one_round, lem:qccc_sequential_locc}
+    \uses{thm:qccc_one_round, lem:qccc_sequential_locc, lem:qccc_unit_trace_and_zero_product}
     For~(1), every depth-$0$ unitary circuit on a positive-cost geometry has empty cell sets in
     every layer and therefore factors as $\mu\bigotimes_s W_s$ with $|\mu|=1$ and onsite unitaries
     $W_s$; absorbing $W_s$ into the post-measurement leaf corrections $V'(m)_s=W_s V(m)_s$ avoids
@@ -984,7 +1013,7 @@ $N$ in asymptotic phase equivalence.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:qccc_port_ring_light_cone, lem:qccc_sequential_locc}
+    \uses{thm:qccc_port_ring_light_cone, lem:qccc_sequential_locc, lem:qccc_unit_trace_and_zero_product}
     Apply the $2\times2$ Hadamard gate on $\{0,1\}$ at wire $(0,0)$, measure wire $(0,0)$ in the
     computational basis with empty unitary circuit, and apply the $0\leftrightarrow1$ swap at wire
     $(j,0)$ conditioned on outcome $1$. The two nonzero branches produce
