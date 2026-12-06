@@ -18,6 +18,8 @@ space is allowed.
 ## Main results
 
 * `Matrix.exists_unit_toEuclideanLin_norm_eq_l2_opNorm`: attainment on a unit vector.
+* `Matrix.norm_kronecker_apply_vecKron_of_attains`: norm of a product of
+  norm-attaining vectors.
 * `Matrix.l2_opNorm_kronecker`: exact norm formula.
 * `Matrix.exists_product_unit_attains_kronecker`: product maximizers.
 * `Matrix.norm_kronecker_apply_vecKron_eq_iff`: characterization of maximizing
