@@ -16,6 +16,8 @@ import QICLean.Spectral.Gap.EigenvalueGap
 import QICLean.Spectral.Gap.EuclideanFiberwiseGap
 import QICLean.Spectral.Gap.EuclideanSigmaFiberwiseMap
 import QICLean.Spectral.Gap.FiniteRangeKnabe
+import QICLean.Spectral.Gap.FrobeniusSylvester
+import QICLean.Spectral.Gap.InterlacedSylvester
 import QICLean.Spectral.Gap.IsometricCompressionGap
 import QICLean.Spectral.Gap.IsometricConjugationGap
 import QICLean.Spectral.Gap.IsometricGapTransfer
