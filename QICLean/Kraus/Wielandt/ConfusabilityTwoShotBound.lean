@@ -46,6 +46,10 @@ remains open; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 * `Kraus.finrank_le_of_forall_rank_gt`, `Kraus.finrank_le_of_forall_rank_gt_right`: elementary
   dimension bounds for complex rectangular matrix subspaces avoiding rank at most \(r\).
+* `Kraus.exists_rank_preserving_submodule_of_le_range_rectTwoSidedMul`: rank-preserving
+  compression of any subspace inside a rectangular two-sided range
+  \(\operatorname{ran}(C \mapsto A C B)\) into \(M_{\operatorname{rank}(A) \times
+  \operatorname{rank}(B)}(\mathbb{C})\).
 * `Kraus.finrank_le_of_le_range_mulLeft_mulRight`,
   `Kraus.finrank_le_of_le_range_mulLeft_mulRight_right`: rank-avoiding dimension bounds inside
   two-sided matrix ranges \(\{A C B\}\).
@@ -198,18 +202,14 @@ theorem finrank_le_of_forall_rank_gt_right {m n r : ℕ} (hn : 1 ≤ n) (hr : 1 
 
 /-! ### Rank-preserving compression of two-sided matrix ranges -/
 
-variable {D : ℕ}
-
-local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
-
-private lemma exists_col_factor_of_rank (A : Mat) :
-    ∃ (P : Matrix (Fin D) (Fin A.rank) ℂ) (PL : Matrix (Fin A.rank) (Fin D) ℂ),
+private lemma exists_rect_col_factor_of_rank {p q : ℕ} (A : Matrix (Fin p) (Fin q) ℂ) :
+    ∃ (P : Matrix (Fin p) (Fin A.rank) ℂ) (PL : Matrix (Fin A.rank) (Fin p) ℂ),
       P * (PL * A) = A := by
   let R := LinearMap.range A.mulVecLin
   let b : Module.Basis (Fin A.rank) ℂ R := Module.finBasisOfFinrankEq ℂ R rfl
-  let P : Matrix (Fin D) (Fin A.rank) ℂ := Matrix.of fun i α ↦ (b α : Fin D → ℂ) i
+  let P : Matrix (Fin p) (Fin A.rank) ℂ := Matrix.of fun i α ↦ (b α : Fin p → ℂ) i
   have hP_mulVec : ∀ y : Fin A.rank → ℂ,
-      P *ᵥ y = ∑ α : Fin A.rank, y α • (b α : Fin D → ℂ) := fun y ↦ by
+      P *ᵥ y = ∑ α : Fin A.rank, y α • (b α : Fin p → ℂ) := fun y ↦ by
     funext i
     simp only [Matrix.mulVec, dotProduct, P, Matrix.of_apply, Finset.sum_apply,
       Pi.smul_apply, smul_eq_mul]
@@ -221,7 +221,8 @@ private lemma exists_col_factor_of_rank (A : Mat) :
     funext α
     exact Fintype.linearIndependent_iff.mp b.linearIndependent y hsum α
   obtain ⟨g, hg⟩ := P.mulVecLin.exists_leftInverse_of_injective hP_ker
-  let PL : Matrix (Fin A.rank) (Fin D) ℂ := LinearMap.toMatrix' g
+  let PL : Matrix (Fin A.rank) (Fin p) ℂ := LinearMap.toMatrix' g
+  have hPL_apply : ∀ v : Fin p → ℂ, PL *ᵥ v = g v := fun v ↦ by simp [PL]
   refine ⟨P, PL, ?_⟩
   ext i j
   let w : R := ⟨A *ᵥ Pi.single j (1 : ℂ), ⟨Pi.single j 1, rfl⟩⟩
@@ -230,25 +231,29 @@ private lemma exists_col_factor_of_rank (A : Mat) :
     rw [hP_mulVec]
     have hsum := congrArg Subtype.val (b.sum_repr w)
     simpa only [Submodule.coe_sum, Submodule.coe_smul_of_tower, y, w] using hsum
-  have hPL_apply : ∀ v : Fin D → ℂ, PL *ᵥ v = g v := fun v ↦ by
-    simp [PL]
   have hvec : (P * (PL * A)) *ᵥ Pi.single j (1 : ℂ) = A *ᵥ Pi.single j (1 : ℂ) := by
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← hPy, hPL_apply]
     have hgy : g (P *ᵥ y) = y := congrArg (fun f ↦ f y) hg
     rw [hgy]
   simpa [Matrix.mulVec_single_one] using congrFun hvec i
 
-private lemma exists_rank_preserving_submodule_of_le_range {A B : Mat} {r : ℕ}
-    {U : Submodule ℂ Mat}
-    (hU_le : U ≤ LinearMap.range ((LinearMap.mulLeft ℂ A).comp (LinearMap.mulRight ℂ B)))
-    (hU_rank : ∀ M ∈ U, M ≠ 0 → r < M.rank) :
+/-- **Rank-preserving compression of rectangular two-sided matrix ranges.** Every complex subspace
+\(U \subseteq \operatorname{ran}(C \mapsto A C B)\) of \(M_{p \times s}(\mathbb{C})\) whose
+nonzero elements have rank exceeding \(t\) compresses injectively to a subspace
+\(V \subseteq M_{\operatorname{rank}(A) \times \operatorname{rank}(B)}(\mathbb{C})\) of the same
+dimension whose nonzero elements also have rank exceeding \(t\). -/
+theorem exists_rank_preserving_submodule_of_le_range_rectTwoSidedMul {p q r s t : ℕ}
+    {A : Matrix (Fin p) (Fin q) ℂ} {B : Matrix (Fin r) (Fin s) ℂ}
+    {U : Submodule ℂ (Matrix (Fin p) (Fin s) ℂ)}
+    (hU_le : U ≤ LinearMap.range (rectTwoSidedMul A B))
+    (hU_rank : ∀ M ∈ U, M ≠ 0 → t < M.rank) :
     ∃ V : Submodule ℂ (Matrix (Fin A.rank) (Fin B.rank) ℂ),
-      Module.finrank ℂ V = Module.finrank ℂ U ∧ ∀ M ∈ V, M ≠ 0 → r < M.rank := by
-  obtain ⟨P, PL, hP⟩ := exists_col_factor_of_rank A
-  obtain ⟨Q, QL, hQ⟩ := exists_col_factor_of_rank Bᵀ
+      Module.finrank ℂ V = Module.finrank ℂ U ∧ ∀ M ∈ V, M ≠ 0 → t < M.rank := by
+  obtain ⟨P, PL, hP⟩ := exists_rect_col_factor_of_rank A
+  obtain ⟨Q, QL, hQ⟩ := exists_rect_col_factor_of_rank Bᵀ
   let eB : Fin B.rank ≃ Fin (Bᵀ).rank := finCongr (Matrix.rank_transpose B).symm
-  let R : Matrix (Fin B.rank) (Fin D) ℂ := Qᵀ.submatrix eB id
-  let RR : Matrix (Fin D) (Fin B.rank) ℂ := QLᵀ.submatrix id eB
+  let R : Matrix (Fin B.rank) (Fin s) ℂ := Qᵀ.submatrix eB id
+  let RR : Matrix (Fin s) (Fin B.rank) ℂ := QLᵀ.submatrix id eB
   have hRR_mul : RR * R = (Q * QL)ᵀ := by
     ext i j
     simp only [RR, R, Matrix.mul_apply, Matrix.submatrix_apply, Matrix.transpose_apply, id_eq]
@@ -258,16 +263,14 @@ private lemma exists_rank_preserving_submodule_of_le_range {A B : Mat} {r : ℕ}
     rw [hRR_mul]
     have ht := congrArg Matrix.transpose hQ
     simpa only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc] using ht
-  let f : Mat →ₗ[ℂ] Matrix (Fin A.rank) (Fin B.rank) ℂ :=
-    { toFun := fun Z ↦ PL * Z * RR
-      map_add' := fun X Y ↦ by simp [Matrix.mul_add, Matrix.add_mul]
-      map_smul' := fun c X ↦ by simp [Matrix.mul_smul, Matrix.smul_mul] }
+  let f : Matrix (Fin p) (Fin s) ℂ →ₗ[ℂ] Matrix (Fin A.rank) (Fin B.rank) ℂ :=
+    rectTwoSidedMul PL RR
   have hrec : ∀ Z ∈ U, P * f Z * R = Z := fun Z hZU ↦ by
     obtain ⟨C, rfl⟩ := hU_le hZU
-    change P * (PL * (A * (C * B)) * RR) * R = A * (C * B)
-    calc P * (PL * (A * (C * B)) * RR) * R
-        = (P * (PL * A)) * (C * (B * (RR * R))) := by simp only [Matrix.mul_assoc]
-      _ = A * (C * B) := by rw [hP, hB]
+    change P * (PL * (A * C * B) * RR) * R = A * C * B
+    calc P * (PL * (A * C * B) * RR) * R
+        = (P * (PL * A)) * C * (B * (RR * R)) := by simp only [Matrix.mul_assoc]
+      _ = A * C * B := by rw [hP, hB]
   have hfinj : Function.Injective (f.domRestrict U) := by
     rw [injective_iff_map_eq_zero]
     rintro ⟨Z, hZU⟩ h0
@@ -284,6 +287,10 @@ private lemma exists_rank_preserving_submodule_of_le_range {A B : Mat} {r : ℕ}
       rwa [hrec Z hZU] at h
     exact (hU_rank Z hZU hZne).trans_le hle
 
+variable {D : ℕ}
+
+local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
+
 /-- **Rank-avoiding dimension bound inside a two-sided matrix range.** If
 \(U \subseteq \operatorname{ran}(C \mapsto A C B)\) in \(M_D(\mathbb{C})\) satisfies
 \(\operatorname{rank}(M) > r\) for every nonzero \(M \in U\), with \(1 \le \operatorname{rank}(A)\)
@@ -295,7 +302,10 @@ theorem finrank_le_of_le_range_mulLeft_mulRight {A B : Mat} {r : ℕ}
     (hU_le : U ≤ LinearMap.range ((LinearMap.mulLeft ℂ A).comp (LinearMap.mulRight ℂ B)))
     (hU_rank : ∀ M ∈ U, M ≠ 0 → r < M.rank) :
     Module.finrank ℂ U ≤ A.rank * (B.rank - r) - 1 := by
-  obtain ⟨V, hVfin, hVrank⟩ := exists_rank_preserving_submodule_of_le_range hU_le hU_rank
+  have hEq : (LinearMap.mulLeft ℂ A).comp (LinearMap.mulRight ℂ B) = rectTwoSidedMul A B :=
+    LinearMap.ext fun C ↦ by simp [rectTwoSidedMul, Matrix.mul_assoc]
+  obtain ⟨V, hVfin, hVrank⟩ :=
+    exists_rank_preserving_submodule_of_le_range_rectTwoSidedMul (hEq ▸ hU_le) hU_rank
   rw [← hVfin]
   exact finrank_le_of_forall_rank_gt ha hr hrb V hVrank
 
@@ -310,7 +320,10 @@ theorem finrank_le_of_le_range_mulLeft_mulRight_right {A B : Mat} {r : ℕ}
     (hU_le : U ≤ LinearMap.range ((LinearMap.mulLeft ℂ A).comp (LinearMap.mulRight ℂ B)))
     (hU_rank : ∀ M ∈ U, M ≠ 0 → r < M.rank) :
     Module.finrank ℂ U ≤ B.rank * (A.rank - r) - 1 := by
-  obtain ⟨V, hVfin, hVrank⟩ := exists_rank_preserving_submodule_of_le_range hU_le hU_rank
+  have hEq : (LinearMap.mulLeft ℂ A).comp (LinearMap.mulRight ℂ B) = rectTwoSidedMul A B :=
+    LinearMap.ext fun C ↦ by simp [rectTwoSidedMul, Matrix.mul_assoc]
+  obtain ⟨V, hVfin, hVrank⟩ :=
+    exists_rank_preserving_submodule_of_le_range_rectTwoSidedMul (hEq ▸ hU_le) hU_rank
   rw [← hVfin]
   exact finrank_le_of_forall_rank_gt_right hb hr hra V hVrank
 

@@ -1317,6 +1317,36 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     Theorem~\ref{thm:confusability_span_codim_one} gives $C_0(\E_K)=0$.
 \end{proof}
 
+\begin{theorem}[Parameterized regularized zero-error dichotomy at $q(E)$]
+    \label{thm:regularized_zero_error_dichotomy_of}
+    \lean{Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of}
+    \leanok
+    \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
+        thm:zero_error_dichotomy_positivity_improving}
+    Let $D\ge 1$ and let $K$ be a trace-preserving finite Kraus family on
+    $\MN{D}$ whose channel $E=\E_K$ has a full-rank fixed point. Suppose every
+    positivity-improving iterate $E^n$ satisfies $C_0(E^n)=0$. Then either
+    $C_0(E^n)>0$ for every $n\ge 0$, or $E$ is irreducible and primitive with
+    \begin{align}
+        q(E)\le i(K)\le (D^2-\krausrk(K)+1)D^2,
+        \notag
+    \end{align}
+    $E^{q(E)}$ is positivity-improving, and $C_0(E^n)=0$ for every
+    $n\ge q(E)$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:positivity_improving_persistence,
+        thm:zero_error_dichotomy_positivity_improving,
+        thm:tensor_power_kraus_and_one_shot}
+    Apply Theorem~\ref{thm:zero_error_dichotomy_positivity_improving}. In the
+    first alternative, one-shot transmission gives $C_0(E^n)>0$ at $k=1$ for
+    every $n$ by Theorem~\ref{thm:tensor_power_kraus_and_one_shot}. In the
+    second alternative, Lemma~\ref{lem:positivity_improving_persistence} makes
+    $E^n$ positivity-improving for every $n\ge q(E)$, so the assumed
+    positivity-improving vanishing yields $C_0(E^n)=0$.
+\end{proof}
+
 \begin{theorem}[Spectral rank obstruction and unconditional dichotomy for $D\le 3$]
     \label{thm:regularized_zero_error_dichotomy_le_three}
     \lean{Kraus.card_pos_eigenvalues_ne_one_of_orth_confusabilitySpan,
@@ -1355,10 +1385,8 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:positivity_improving_persistence,
-        prop:positivity_improving_le_wielandt_index,
-        thm:zero_error_dichotomy_positivity_improving,
-        thm:tensor_power_kraus_and_one_shot,
+    \uses{prop:positivity_improving_le_wielandt_index,
+        thm:regularized_zero_error_dichotomy_of,
         thm:kraus_transfer_map_block,
         thm:confusability_span_unital_star,
         thm:confusability_span_codim_one}
@@ -1392,14 +1420,10 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     contradicting~(1). Thus $S(K)=\MN{D}$, and
     Theorem~\ref{thm:confusability_span_codim_one} gives $C_0(\E_K)=0$.
 
-    For~(3), apply
-    Theorem~\ref{thm:zero_error_dichotomy_positivity_improving}. In the first
-    alternative, one-shot transmission yields $C_0(E^n)>0$ at $k=1$ for every
-    $n$ by Theorem~\ref{thm:tensor_power_kraus_and_one_shot}. In the second
-    alternative, Lemma~\ref{lem:positivity_improving_persistence} makes $E^n$
-    positivity-improving for every $n\ge q(E)$; representing $E^n=\E_{K^{[n]}}$
-    by the trace-preserving length-$n$ blocked Kraus family via
-    Theorem~\ref{thm:kraus_transfer_map_block} and applying~(2) yields
+    For~(3), apply Theorem~\ref{thm:regularized_zero_error_dichotomy_of}: for
+    every $n\in\N$ such that $E^n=\E_{K^{[n]}}$ (by
+    Theorem~\ref{thm:kraus_transfer_map_block}) is positivity-improving, the
+    blocked Kraus family $K^{[n]}$ is trace-preserving, so~(2) yields
     $C_0(E^n)=0$.
 \end{proof}
 
@@ -1623,20 +1647,29 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     Theorem~\ref{thm:kraus_transfer_map_block} gives the iterated claim.
 \end{proof}
 
-\begin{theorem}[Elementary rank-avoiding dimension bounds for complex matrix subspaces]
+\begin{theorem}[Elementary rank-avoiding dimension bounds and rectangular compression]
     \label{thm:rank_avoiding_matrix_subspace_bound}
     \lean{Kraus.finrank_le_of_forall_rank_gt,
         Kraus.finrank_le_of_forall_rank_gt_right,
+        Kraus.exists_rank_preserving_submodule_of_le_range_rectTwoSidedMul,
         Kraus.finrank_le_of_le_range_mulLeft_mulRight,
         Kraus.finrank_le_of_le_range_mulLeft_mulRight_right}
     \leanok
-    Let $m,n,r,D\in\N$ with $1\le r$.
+    Let $m,n,p,q,r,s,t,D\in\N$.
     \begin{enumerate}
-        \item If $1\le m$, $r<n$, and $U\subseteq M_{m\times n}(\C)$ is a
-              complex subspace whose nonzero elements all have rank strictly
-              exceeding $r$, then $\dim_{\C} U\le m(n-r)-1$. Symmetrically, if
-              $1\le n$ and $r<m$, then $\dim_{\C} U\le n(m-r)-1$.
-        \item Let $A,B\in\MN{D}$ and let
+        \item If $1\le r$, $1\le m$, $r<n$, and $U\subseteq M_{m\times n}(\C)$
+              is a complex subspace whose nonzero elements all have rank
+              strictly exceeding $r$, then $\dim_{\C} U\le m(n-r)-1$.
+              Symmetrically, if $1\le r$, $1\le n$, and $r<m$, then
+              $\dim_{\C} U\le n(m-r)-1$.
+        \item For any $A\in M_{p\times q}(\C)$, $B\in M_{r\times s}(\C)$, and
+              complex subspace
+              $U\subseteq\ran(C\mapsto A C B)\subseteq M_{p\times s}(\C)$ whose
+              nonzero elements all satisfy $\rank(M)>t$, there exists a complex
+              subspace $V\subseteq M_{\rank(A)\times\rank(B)}(\C)$ with
+              $\dim_{\C} V=\dim_{\C} U$ whose nonzero elements all satisfy
+              $\rank(N)>t$.
+        \item Let $1\le r$, let $A,B\in\MN{D}$, and let
               $U\subseteq\ran(C\mapsto A C B)\subseteq\MN{D}$ be a subspace
               whose nonzero elements all have rank strictly exceeding $r$. If
               $1\le\rank(A)$ and $r<\rank(B)$, then
@@ -1666,22 +1699,23 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     the transpose image $U^T\subseteq M_{n\times m}(\C)$ yields the second
     inequality.
 
-    For~(2), pick a basis of $\ran(A)$ of size $a=\rank(A)$ and assemble its
-    vectors as the columns of $P\in M_{D\times a}(\C)$. Because $P$ is
-    injective, it admits a left inverse $P_L\in M_{a\times D}(\C)$ satisfying
-    $P(P_L A)=A$. Applying the same factorization to $B^T$ and transposing
-    yields $R_R\in M_{D\times b}(\C)$ and $R\in M_{b\times D}(\C)$ for
-    $b=\rank(B)$ with $B(R_R R)=B$. The linear compression
+    For~(2), pick a basis of $\ran(A)\subseteq\C^p$ of size $a=\rank(A)$ and
+    assemble its vectors as the columns of $P\in M_{p\times a}(\C)$. Because
+    $P$ is injective, it admits a left inverse $P_L\in M_{a\times p}(\C)$
+    satisfying $P(P_L A)=A$. Applying the same factorization to $B^T$ and
+    transposing yields $R_R\in M_{s\times b}(\C)$ and $R\in M_{b\times s}(\C)$
+    for $b=\rank(B)$ with $B(R_R R)=B$. The linear compression
     $f(Z)=P_L Z R_R\in M_{a\times b}(\C)$ satisfies
     \begin{align}
         P\,f(A C B)\,R & = (P P_L A)\,C\,(B R_R R) = A C B
         \notag
     \end{align}
-    for every $C\in\MN{D}$. On $U\subseteq\ran(C\mapsto A C B)$, $f$ is
-    therefore injective and satisfies $\rank(Z)=\rank(P f(Z) R)\le\rank(f(Z))$,
-    so $V=f(U)\subseteq M_{a\times b}(\C)$ satisfies
-    $\dim_{\C} V=\dim_{\C} U$ and $\rank(N)>r$ for every nonzero $N\in V$.
-    Applying~(1) to $V$ gives both inequalities.
+    for every $C\in M_{q\times r}(\C)$. On $U\subseteq\ran(C\mapsto A C B)$,
+    $f$ is therefore injective and satisfies
+    $\rank(Z)=\rank(P f(Z) R)\le\rank(f(Z))$, so
+    $V=f(U)\subseteq M_{a\times b}(\C)$ satisfies $\dim_{\C} V=\dim_{\C} U$
+    and $\rank(N)>t$ for every nonzero $N\in V$. Part~(3) follows immediately
+    by specializing~(2) to $p=q=r=s=D$ and applying~(1) to $V$.
 \end{proof}
 
 \begin{theorem}[Universal confusability-span lower bound for positivity-improving maps]
@@ -1981,8 +2015,8 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     in both~(2) and~(3).
 \end{proof}
 
-\begin{lemma}[Rectangular two-sided rank-nullity and sharp determinantal compression]
-    \label{lem:rect_two_sided_rank_sum_and_bound}
+\begin{theorem}[Rectangular two-sided rank-nullity and sharp determinantal compression]
+    \label{thm:rect_two_sided_rank_sum_and_bound}
     \lean{Kraus.rectTwoSidedMul,
         Kraus.finrank_map_add_finrank_inf_range_rect_eq,
         Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul}
@@ -2011,10 +2045,11 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                   \notag
               \end{align}
     \end{enumerate}
-\end{lemma}
+\end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:determinantal_rank_avoiding_subspace_bound}
+    \uses{thm:rank_avoiding_matrix_subspace_bound,
+        thm:determinantal_rank_avoiding_subspace_bound}
     For~(1), cycling factors inside the trace gives
     $\tr(\Psi(C)A)=\tr(C\Phi(A))$ for all $A\in\MN{m}$ and $C\in\MN{n}$. By
     nondegeneracy and reflexivity of the trace pairing on $\MN{m}$ and
@@ -2028,16 +2063,12 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     and $\dim_{\C}(S+\ker\Phi)^\perp=m^2-\dim_{\C}(S+\ker\Phi)$ yields the
     identity.
 
-    For~(2), pick a basis of $\ran(A)\subseteq\C^p$ of size $a=\rank(A)$ and
-    assemble it into an injective matrix $P\in M_{p\times a}(\C)$ with left
-    inverse $P_L\in M_{a\times p}(\C)$ satisfying $P(P_L A)=A$. Applying the
-    same construction to $B^T$ and transposing yields $R_R\in M_{s\times b}(\C)$
-    and $R\in M_{b\times s}(\C)$ for $b=\rank(B)$ satisfying $B(R_R R)=B$. The
-    linear compression $f=R_{P_L,R_R}:M_{p\times s}(\C)\to M_{a\times b}(\C)$
-    satisfies $P f(Z) R=Z$ for every $Z\in\ran(R_{A,B})$, so $f$ is injective
-    on $U$ with $\rank(Z)\le\rank(f(Z))$. Applying
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound} to $f(U)$
-    yields $\dim_{\C} U=\dim_{\C} f(U)\le(a-t)_+(b-t)_+$.
+    For~(2), Theorem~\ref{thm:rank_avoiding_matrix_subspace_bound} compresses
+    $U$ rank-preservingly to a complex subspace
+    $V\subseteq M_{\rank(A)\times\rank(B)}(\C)$ with $\dim_{\C} V=\dim_{\C} U$
+    whose nonzero elements all satisfy $\rank(N)>t$. Applying
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound} to $V$ yields
+    $\dim_{\C} U=\dim_{\C} V\le(\rank(A)-t)_+(\rank(B)-t)_+$.
 \end{proof}
 
 \begin{theorem}[Inductive multi-shot witness rank and codimension lower bounds]
@@ -2071,7 +2102,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \begin{proof}\leanok
     \uses{thm:confusability_span_kshot_char,
         thm:confusability_span_rank_obstructions,
-        lem:rect_two_sided_rank_sum_and_bound}
+        thm:rect_two_sided_rank_sum_and_bound}
     By Theorem~\ref{thm:confusability_span_kshot_char}, a $(k+1)$-shot
     zero-error bit provides nonzero vectors
     $\varphi,\psi\in(\C^D)^{\otimes(k+1)}$ such that
@@ -2103,7 +2134,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     every nonzero $Z\in W_1$ satisfies $\rank(Z)>1$. Meanwhile every nonzero
     $Z\in W_2\subseteq W$ satisfies $\rank(Z)>2$ by
     Theorem~\ref{thm:confusability_span_rank_obstructions}. Applying
-    Lemma~\ref{lem:rect_two_sided_rank_sum_and_bound} to $W_1$ ($t=1$) and
+    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound} to $W_1$ ($t=1$) and
     $W_2$ ($t=2$) together with $\dim_{\C} W_2\le\dim_{\C} W$ yields
     \begin{align}
         xy & = \dim_{\C} W_1+\dim_{\C} W_2
@@ -2170,9 +2201,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:positivity_improving_persistence,
-        thm:zero_error_dichotomy_positivity_improving,
-        thm:tensor_power_kraus_and_one_shot,
+    \uses{thm:regularized_zero_error_dichotomy_of,
         thm:kraus_transfer_map_block,
         thm:confusability_span_inductive_multishot_bounds}
     At $k=0$, the $0$-fold tensor power acts as the identity on
@@ -2189,12 +2218,8 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     passing to the blocked Kraus family $K^{[n]}$ via
     Theorem~\ref{thm:kraus_transfer_map_block} yields $C_0(\E_K^n)=0$.
 
-    For~(2), apply
-    Theorem~\ref{thm:zero_error_dichotomy_positivity_improving}. In the first
-    alternative, one-shot transmission gives $C_0(E^n)>0$ for every $n$ by
-    Theorem~\ref{thm:tensor_power_kraus_and_one_shot}. In the second
-    alternative, Lemma~\ref{lem:positivity_improving_persistence} makes $E^n$
-    positivity-improving for every $n\ge q(E)$, so~(1) yields $C_0(E^n)=0$.
+    For~(2), apply Theorem~\ref{thm:regularized_zero_error_dichotomy_of}
+    together with the iterated positivity-improving vanishing from~(1).
 
     For~(3), proceed by the same induction on $k\in\N$. In the inductive step,
     Theorem~\ref{thm:confusability_span_inductive_multishot_bounds} gives

@@ -133,6 +133,7 @@ $E_{K^{[n]}} = E_K^n$).
   \leanid{Kraus.card_pos_eigenvalues_ne_one_of_orth_confusabilitySpan},
   \leanid{Kraus.confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three},
   \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_three},
+  \leanid{Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of},
   and
   \leanid{Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_three}.}
 
@@ -363,11 +364,15 @@ $E_{K^{[n]}} = E_K^n$).
     $D^2 \le \dim_{\C} S(K) + 8$, without assuming trace preservation)
     transmits no $k$-shot zero-error bit for any $k \in \N$ and hence satisfies
     $C_0(E_K) = 0$; likewise $C_0(E_K^n) = 0$ whenever $E_K^n$ is
-    positivity-improving and $D^2 \le \dim_{\C} S(K^{[n]}) + 8$.\footnote{In
+    positivity-improving and $D^2 \le \dim_{\C} S(K^{[n]}) + 8$.\footnote{See
+    \leanid{Kraus.rectTwoSidedMul} and
+    \leanid{Kraus.finrank_map_add_finrank_inf_range_rect_eq} in
+    \doclink{QICLean/Kraus/Wielandt/ConfusabilityHigherCodim};
+    \leanid{Kraus.exists_rank_preserving_submodule_of_le_range_rectTwoSidedMul} in
+    \doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoShotBound};
+    \leanid{Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul} in
+    \doclink{QICLean/Kraus/Wielandt/ConfusabilityDeterminantalBound}; and in
     \doclink{QICLean/Kraus/Wielandt/ConfusabilityMultiShotBound}: declarations
-    \leanid{Kraus.rectTwoSidedMul},
-    \leanid{Kraus.finrank_map_add_finrank_inf_range_rect_eq},
-    \leanid{Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul},
     \leanid{Kraus.exists_reshaped_succShot_rank_bounds},
     \leanid{Kraus.not_hasKShotZeroErrorBit_of_le_four},
     \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_four},

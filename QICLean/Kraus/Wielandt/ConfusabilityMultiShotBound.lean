@@ -8,28 +8,23 @@ import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 /-!
 # Multi-shot zero-error capacity vanishing from rectangular determinantal compression
 
-This file extends the two-sided compression and rank-nullity method to rectangular reshapings
+This file applies the rectangular two-sided rank-nullity identity
+(`Kraus.finrank_map_add_finrank_inf_range_rect_eq` in
+`QICLean/Kraus/Wielandt/ConfusabilityHigherCodim.lean`) and sharp rectangular determinantal
+compression (`Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul` in
+`QICLean/Kraus/Wielandt/ConfusabilityDeterminantalBound.lean`) to rectangular reshapings
 \(X, Y \in M_{D \times D^k}(\mathbb{C})\) of \((k + 1)\)-copy orthogonal pure states, yielding
 an inductive multi-shot obstruction for any positivity-improving finite Kraus family \(K\) on
 \(M_D(\mathbb{C})\) (without assuming trace preservation):
 
-1. **Rectangular two-sided rank-nullity and determinantal compression:** for any
-   \(X, Y \in M_{m \times n}(\mathbb{C})\), the two-sided multiplication
-   \(\Phi(A) = Y^\dagger A X\) and its trace-bilinear adjoint \(\Psi(C) = X C Y^\dagger\) satisfy
-   \(\dim_{\mathbb{C}} \Phi(S) + \dim_{\mathbb{C}}(S^\perp \cap \operatorname{ran}\Psi) =
-   \operatorname{rank}(X)\operatorname{rank}(Y)\) for every subspace
-   \(S \subseteq M_m(\mathbb{C})\). Moreover, any complex subspace
-   \(U \subseteq \operatorname{ran}(C \mapsto A C B)\) of \(M_{p \times s}(\mathbb{C})\) avoiding
-   nonzero matrices of rank at most \(t\) satisfies
-   \(\dim_{\mathbb{C}} U \le (\operatorname{rank}(A) - t)(\operatorname{rank}(B) - t)\).
-2. **Inductive multi-shot witness bounds:** if \(E_K\) is positivity-improving, admits no
+1. **Inductive multi-shot witness bounds:** if \(E_K\) is positivity-improving, admits no
    \(k\)-shot zero-error bit, and admits a \((k + 1)\)-shot zero-error bit, then reshaping the
    \((k + 1)\)-copy orthogonal vectors along the first tensor factor yields nonzero
    \(X, Y \in M_{D \times D^k}(\mathbb{C})\) whose ranks \(x = \operatorname{rank}(X)\) and
    \(y = \operatorname{rank}(Y)\) satisfy \(xy \le (x - 1)(y - 1) + (x - 2)(y - 2)\),
    \(x, y \ge 4\), \(\max(x, y) \ge 5\), \(x + y \ge 10\), \(xy \ge 25\), and
    \(\dim_{\mathbb{C}} S(K)^\perp \ge 9\).
-3. **Unconditional all-shot and regularized vanishing for \(D \le 4\) and through
+2. **Unconditional all-shot and regularized vanishing for \(D \le 4\) and through
    codimension 8:** induction on \(k\) closes all tensor powers \(k \ge 1\) (and hence
    \(C_0(E_K) = 0\)) for every positivity-improving finite Kraus family \(K\) with \(D \le 4\) or
    with \(\operatorname{codim}_{\mathbb{C}} S(K) \le 8\) in any dimension, without assuming trace
@@ -46,17 +41,8 @@ least 9, together with \(k = 2\) when \(D \ge 7\) and
 \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \ge 24\), remains open; see
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
-## Main definitions
-
-* `Kraus.rectTwoSidedMul`: rectangular two-sided matrix multiplication \(C \mapsto A C B\).
-
 ## Main results
 
-* `Kraus.finrank_map_add_finrank_inf_range_rect_eq`: exact rectangular rank-nullity identity
-  \(\dim_{\mathbb{C}} \Phi(S) + \dim_{\mathbb{C}}(S^\perp \cap \operatorname{ran}\Psi) =
-  \operatorname{rank}(X)\operatorname{rank}(Y)\).
-* `Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul`: sharp determinantal rank-avoiding
-  dimension bound inside rectangular two-sided matrix ranges.
 * `Kraus.exists_reshaped_succShot_rank_bounds`: inductive \((k + 1)\)-shot witness rank and
   codimension lower bounds (\(\max(x, y) \ge 5\), \(x + y \ge 10\), \(xy \ge 25\),
   \(\dim_{\mathbb{C}} S(K)^\perp \ge 9\)).
@@ -87,214 +73,10 @@ least 9, together with \(k = 2\) when \(D \ge 7\) and
 
 noncomputable section
 
-open scoped Matrix ComplexOrder MatrixOrder BigOperators Kronecker
+open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix
 
 namespace Kraus
-
-/-! ### Rectangular two-sided multiplication, rank-nullity, and compression -/
-
-/-- Rectangular two-sided matrix multiplication \(C \mapsto A C B\) from
-\(M_{q \times r}(\mathbb{C})\) to \(M_{p \times s}(\mathbb{C})\). -/
-def rectTwoSidedMul {p q r s : ℕ}
-    (A : Matrix (Fin p) (Fin q) ℂ) (B : Matrix (Fin r) (Fin s) ℂ) :
-    Matrix (Fin q) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin p) (Fin s) ℂ where
-  toFun C := A * C * B
-  map_add' C₁ C₂ := by simp [Matrix.mul_add, Matrix.add_mul]
-  map_smul' c C := by simp [Matrix.mul_smul, Matrix.smul_mul]
-
-private lemma finrank_range_rectTwoSidedMul {p q r s : ℕ}
-    (A : Matrix (Fin p) (Fin q) ℂ) (B : Matrix (Fin r) (Fin s) ℂ) :
-    Module.finrank ℂ (LinearMap.range (rectTwoSidedMul A B)) = A.rank * B.rank := by
-  let e₁ : Matrix (Fin q) (Fin r) ℂ ≃ₗ[ℂ] (Fin q × Fin r → ℂ) :=
-    { toFun := fun C x ↦ C x.1 x.2
-      invFun := fun v ↦ Matrix.of fun i j ↦ v (i, j)
-      left_inv := fun _ ↦ by ext i j; rfl
-      right_inv := fun _ ↦ by funext ⟨i, j⟩; rfl
-      map_add' := fun _ _ ↦ rfl
-      map_smul' := fun _ _ ↦ rfl }
-  let e₂ : Matrix (Fin p) (Fin s) ℂ ≃ₗ[ℂ] (Fin p × Fin s → ℂ) :=
-    { toFun := fun C x ↦ C x.1 x.2
-      invFun := fun v ↦ Matrix.of fun i j ↦ v (i, j)
-      left_inv := fun _ ↦ by ext i j; rfl
-      right_inv := fun _ ↦ by funext ⟨i, j⟩; rfl
-      map_add' := fun _ _ ↦ rfl
-      map_smul' := fun _ _ ↦ rfl }
-  have hconj : e₂.toLinearMap.comp (rectTwoSidedMul A B) =
-      (A ⊗ₖ Bᵀ).mulVecLin.comp e₁.toLinearMap := by
-    apply LinearMap.ext; intro C; funext ⟨i, j⟩
-    change (A * C * B) i j = ((A ⊗ₖ Bᵀ) *ᵥ fun x ↦ C x.1 x.2) (i, j)
-    simp only [Matrix.mul_apply, Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply,
-      Matrix.transpose_apply, Fintype.sum_prod_type, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ by ring
-  have h1 : Module.finrank ℂ (LinearMap.range (rectTwoSidedMul A B)) =
-      Module.finrank ℂ (LinearMap.range (e₂.toLinearMap.comp (rectTwoSidedMul A B))) := by
-    conv_rhs => rw [LinearMap.range_comp, LinearEquiv.finrank_map_eq]
-  have h2 : LinearMap.range ((A ⊗ₖ Bᵀ).mulVecLin.comp e₁.toLinearMap) =
-      LinearMap.range (A ⊗ₖ Bᵀ).mulVecLin :=
-    LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr e₁.surjective)
-  rw [h1, hconj, h2]
-  change (A ⊗ₖ Bᵀ).rank = A.rank * B.rank
-  rw [Matrix.rank_kronecker, Matrix.rank_transpose]
-
-/-- **Exact rectangular rank-nullity identity.** For any subspace
-\(S \subseteq M_m(\mathbb{C})\) with trace-orthogonal complement \(W = S^\perp\) and any
-rectangular matrices \(X, Y \in M_{m \times n}(\mathbb{C})\), the two-sided multiplication
-\(\Phi(A) = Y^\dagger A X\) and its trace-bilinear adjoint \(\Psi(C) = X C Y^\dagger\) satisfy
-\(\dim_{\mathbb{C}} \Phi(S) + \dim_{\mathbb{C}}(W \cap \operatorname{ran}\Psi) =
-\operatorname{rank}(X)\operatorname{rank}(Y)\). -/
-theorem finrank_map_add_finrank_inf_range_rect_eq {m n : ℕ}
-    (S : Submodule ℂ (Matrix (Fin m) (Fin m) ℂ))
-    (X Y : Matrix (Fin m) (Fin n) ℂ) :
-    let Φ := rectTwoSidedMul Yᴴ X
-    let Ψ := rectTwoSidedMul X Yᴴ
-    let W : Submodule ℂ (Matrix (Fin m) (Fin m) ℂ) :=
-      (Matrix.traceBilinForm (Fin m)).orthogonal S
-    Module.finrank ℂ (S.map Φ) +
-        Module.finrank ℂ (W ⊓ LinearMap.range Ψ : Submodule ℂ _) =
-      X.rank * Y.rank := by
-  intro Φ Ψ W
-  let Bform := Matrix.traceBilinForm (Fin m)
-  have hNondeg : Bform.Nondegenerate := Matrix.traceBilinForm_nondegenerate
-  have hRefl : Bform.IsRefl := fun _ _ h ↦ by
-    rw [Matrix.traceBilinForm_apply, Matrix.trace_mul_comm]; exact h
-  have hadj : ∀ (A : Matrix (Fin m) (Fin m) ℂ) (C : Matrix (Fin n) (Fin n) ℂ),
-      (Ψ C * A).trace = (C * Φ A).trace := fun A C ↦ by
-    change (X * C * Yᴴ * A).trace = (C * (Yᴴ * A * X)).trace
-    calc (X * C * Yᴴ * A).trace
-        = (X * (C * Yᴴ * A)).trace := by simp only [Matrix.mul_assoc]
-      _ = (C * Yᴴ * A * X).trace := Matrix.trace_mul_comm _ _
-      _ = (C * (Yᴴ * A * X)).trace := by simp only [Matrix.mul_assoc]
-  have horth_rangeΨ : Bform.orthogonal (LinearMap.range Ψ) = LinearMap.ker Φ := by
-    ext A; rw [LinearMap.BilinForm.mem_orthogonal_iff, LinearMap.mem_ker]
-    constructor
-    · intro h
-      refine (Matrix.trace_mul_right_eq_zero_iff (Φ A)).mp fun C ↦ ?_
-      rw [Matrix.trace_mul_comm, ← hadj A C]; exact h (Ψ C) ⟨C, rfl⟩
-    · rintro hA _ ⟨C, rfl⟩
-      rw [Matrix.traceBilinForm_apply, hadj A C, hA, Matrix.mul_zero, Matrix.trace_zero]
-  have horth_kerΦ : Bform.orthogonal (LinearMap.ker Φ) = LinearMap.range Ψ := by
-    rw [← horth_rangeΨ, LinearMap.BilinForm.orthogonal_orthogonal hNondeg hRefl]
-  have hW₂_eq : W ⊓ LinearMap.range Ψ = Bform.orthogonal (S ⊔ LinearMap.ker Φ) := by
-    ext Z
-    simp only [W, Bform, ← horth_kerΦ, Submodule.mem_inf, LinearMap.BilinForm.mem_orthogonal_iff]
-    constructor
-    · rintro ⟨h1, h2⟩ M hM
-      obtain ⟨M₁, hM₁, M₂, hM₂, rfl⟩ := Submodule.mem_sup.mp hM
-      rw [map_add, LinearMap.add_apply, h1 M₁ hM₁, h2 M₂ hM₂, add_zero]
-    · intro h
-      exact ⟨fun M hM ↦ h M (Submodule.mem_sup_left hM),
-        fun M hM ↦ h M (Submodule.mem_sup_right hM)⟩
-  have h1 : Module.finrank ℂ (S.map Φ) +
-      Module.finrank ℂ (S ⊓ LinearMap.ker Φ : Submodule ℂ _) = Module.finrank ℂ S := by
-    have hr := LinearMap.finrank_range_add_finrank_ker (Φ.domRestrict S)
-    have hrange : LinearMap.range (Φ.domRestrict S) = S.map Φ := by
-      ext Z; simp [Submodule.mem_map]
-    have hker : (LinearMap.ker (Φ.domRestrict S)).map S.subtype = S ⊓ LinearMap.ker Φ := by
-      ext Z; simp only [Submodule.mem_map, LinearMap.mem_ker, LinearMap.domRestrict_apply,
-        Submodule.coe_subtype, Submodule.mem_inf]
-      exact ⟨by rintro ⟨⟨z, hz⟩, h0, rfl⟩; exact ⟨hz, h0⟩,
-        fun ⟨hz, h0⟩ ↦ ⟨⟨Z, hz⟩, h0, rfl⟩⟩
-    rw [hrange, ← Submodule.finrank_map_subtype_eq S (LinearMap.ker (Φ.domRestrict S)),
-      hker] at hr
-    exact hr
-  have h2 := Submodule.finrank_sup_add_finrank_inf_eq S (LinearMap.ker Φ)
-  have h3 : Module.finrank ℂ (W ⊓ LinearMap.range Ψ : Submodule ℂ _) +
-      Module.finrank ℂ (S ⊔ LinearMap.ker Φ : Submodule ℂ _) =
-      Module.finrank ℂ (Matrix (Fin m) (Fin m) ℂ) := by
-    have ho := LinearMap.BilinForm.finrank_orthogonal hNondeg (S ⊔ LinearMap.ker Φ)
-    have hle := Submodule.finrank_le (S ⊔ LinearMap.ker Φ)
-    rw [hW₂_eq]; omega
-  have h4 := LinearMap.finrank_range_add_finrank_ker Φ
-  have hΦ_rank : Module.finrank ℂ (LinearMap.range Φ) = X.rank * Y.rank := by
-    rw [finrank_range_rectTwoSidedMul Yᴴ X, Matrix.rank_conjTranspose, mul_comm]
-  omega
-
-private lemma exists_rect_col_factor_of_rank {p q : ℕ} (A : Matrix (Fin p) (Fin q) ℂ) :
-    ∃ (P : Matrix (Fin p) (Fin A.rank) ℂ) (PL : Matrix (Fin A.rank) (Fin p) ℂ),
-      P * (PL * A) = A := by
-  let R := LinearMap.range A.mulVecLin
-  let b : Module.Basis (Fin A.rank) ℂ R := Module.finBasisOfFinrankEq ℂ R rfl
-  let P : Matrix (Fin p) (Fin A.rank) ℂ := Matrix.of fun i α ↦ (b α : Fin p → ℂ) i
-  have hP_mulVec : ∀ y : Fin A.rank → ℂ,
-      P *ᵥ y = ∑ α : Fin A.rank, y α • (b α : Fin p → ℂ) := fun y ↦ by
-    funext i
-    simp only [Matrix.mulVec, dotProduct, P, Matrix.of_apply, Finset.sum_apply,
-      Pi.smul_apply, smul_eq_mul]
-    exact Finset.sum_congr rfl fun α _ ↦ mul_comm _ _
-  have hP_ker : LinearMap.ker P.mulVecLin = ⊥ := by
-    rw [Submodule.eq_bot_iff]; intro y hy
-    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, hP_mulVec] at hy
-    have hsum : ∑ α : Fin A.rank, y α • b α = 0 := Subtype.ext (by simpa using hy)
-    funext α
-    exact Fintype.linearIndependent_iff.mp b.linearIndependent y hsum α
-  obtain ⟨g, hg⟩ := P.mulVecLin.exists_leftInverse_of_injective hP_ker
-  let PL : Matrix (Fin A.rank) (Fin p) ℂ := LinearMap.toMatrix' g
-  have hPL_apply : ∀ v : Fin p → ℂ, PL *ᵥ v = g v := fun v ↦ by simp [PL]
-  refine ⟨P, PL, ?_⟩
-  ext i j
-  let w : R := ⟨A *ᵥ Pi.single j (1 : ℂ), ⟨Pi.single j 1, rfl⟩⟩
-  let y : Fin A.rank → ℂ := fun α ↦ b.repr w α
-  have hPy : P *ᵥ y = A *ᵥ Pi.single j (1 : ℂ) := by
-    rw [hP_mulVec]
-    have hsum := congrArg Subtype.val (b.sum_repr w)
-    simpa only [Submodule.coe_sum, Submodule.coe_smul_of_tower, y, w] using hsum
-  have hvec : (P * (PL * A)) *ᵥ Pi.single j (1 : ℂ) = A *ᵥ Pi.single j (1 : ℂ) := by
-    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← hPy, hPL_apply]
-    have hgy : g (P *ᵥ y) = y := congrArg (fun f ↦ f y) hg
-    rw [hgy]
-  simpa [Matrix.mulVec_single_one] using congrFun hvec i
-
-/-- **Sharp rank-avoiding dimension bound inside a rectangular two-sided matrix range.**
-If \(U \subseteq \operatorname{ran}(C \mapsto A C B)\) in \(M_{p \times s}(\mathbb{C})\) satisfies
-\(\operatorname{rank}(M) > t\) for every nonzero \(M \in U\), then
-\(\dim_{\mathbb{C}} U \le (\operatorname{rank}(A) - t)(\operatorname{rank}(B) - t)\). -/
-theorem finrank_le_mul_sub_of_le_range_rectTwoSidedMul {p q r s t : ℕ}
-    {A : Matrix (Fin p) (Fin q) ℂ} {B : Matrix (Fin r) (Fin s) ℂ}
-    {U : Submodule ℂ (Matrix (Fin p) (Fin s) ℂ)}
-    (hU_le : U ≤ LinearMap.range (rectTwoSidedMul A B))
-    (hU_rank : ∀ M ∈ U, M ≠ 0 → t < M.rank) :
-    Module.finrank ℂ U ≤ (A.rank - t) * (B.rank - t) := by
-  obtain ⟨P, PL, hP⟩ := exists_rect_col_factor_of_rank A
-  obtain ⟨Q, QL, hQ⟩ := exists_rect_col_factor_of_rank Bᵀ
-  let eB : Fin B.rank ≃ Fin (Bᵀ).rank := finCongr (Matrix.rank_transpose B).symm
-  let R : Matrix (Fin B.rank) (Fin s) ℂ := Qᵀ.submatrix eB id
-  let RR : Matrix (Fin s) (Fin B.rank) ℂ := QLᵀ.submatrix id eB
-  have hRR_mul : RR * R = (Q * QL)ᵀ := by
-    ext i j
-    simp only [RR, R, Matrix.mul_apply, Matrix.submatrix_apply, Matrix.transpose_apply, id_eq]
-    rw [eB.sum_comp fun β ↦ QL β i * Q j β]
-    exact Finset.sum_congr rfl fun β _ ↦ mul_comm _ _
-  have hB : B * (RR * R) = B := by
-    rw [hRR_mul]
-    have ht := congrArg Matrix.transpose hQ
-    simpa only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc] using ht
-  let f : Matrix (Fin p) (Fin s) ℂ →ₗ[ℂ] Matrix (Fin A.rank) (Fin B.rank) ℂ :=
-    rectTwoSidedMul PL RR
-  have hrec : ∀ Z ∈ U, P * f Z * R = Z := fun Z hZU ↦ by
-    obtain ⟨C, rfl⟩ := hU_le hZU
-    change P * (PL * (A * C * B) * RR) * R = A * C * B
-    calc P * (PL * (A * C * B) * RR) * R
-        = (P * (PL * A)) * C * (B * (RR * R)) := by simp only [Matrix.mul_assoc]
-      _ = A * C * B := by rw [hP, hB]
-  have hfinj : Function.Injective (f.domRestrict U) := by
-    rw [injective_iff_map_eq_zero]
-    rintro ⟨Z, hZU⟩ h0
-    apply Subtype.ext; simp only [Submodule.coe_zero]
-    rw [← hrec Z hZU, show f Z = 0 from h0, Matrix.mul_zero, Matrix.zero_mul]
-  have hfin_eq : Module.finrank ℂ (U.map f) = Module.finrank ℂ U := by
-    have hrange : LinearMap.range (f.domRestrict U) = U.map f := by
-      ext N; simp [Submodule.mem_map]
-    rw [← hrange, LinearMap.finrank_range_of_inj hfinj]
-  rw [← hfin_eq]
-  refine finrank_le_mul_sub_of_forall_rank_gt (U.map f) ?_
-  rintro _ ⟨Z, hZU, rfl⟩ hne
-  have hZne : Z ≠ 0 := fun h0 ↦ hne (by simp [h0])
-  have hle : Z.rank ≤ (f Z).rank := by
-    have h := (Matrix.rank_mul_le_left (P * f Z) R).trans (Matrix.rank_mul_le_right P (f Z))
-    rwa [hrec Z hZU] at h
-  exact (hU_rank Z hZU hZne).trans_le hle
 
 /-! ### Inductive multi-shot reshaping and witness rank bounds -/
 
@@ -605,14 +387,9 @@ theorem regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_four
         positivityImprovingIndex (mapLM K) ≤ wielandtIndex K ∧
         wielandtIndex K ≤ (D ^ 2 - krausRank K + 1) * D ^ 2 ∧
         ∀ n ≥ positivityImprovingIndex (mapLM K),
-          ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n)) := by
-  rcases zeroError_dichotomy_positivityImprovingIndex K hTP hρ hρfix with
-    hbit | ⟨hIrr, hPrim, hPIq, hqle, hile, _⟩
-  · exact Or.inl fun n ↦ hasRegularizedZeroErrorCapacity_of_hasOneShotZeroErrorBit (hbit n)
-  · refine Or.inr ⟨hIrr, hPrim, hPIq, hqle, hile, fun n hn ↦ ?_⟩
-    have hCh : IsChannel (mapLM K) := isChannel_mapLM K hTP
-    have hPIn : IsPositivityImproving ((mapLM K) ^ n) := hPIq.pow_of_ge hCh.pos hCh.tp hn
-    exact not_hasRegularizedZeroErrorCapacity_pow_of_isPositivityImproving_of_le_four hD K hPIn
+          ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n)) :=
+  regularizedZeroError_dichotomy_positivityImprovingIndex_of K hTP hρ hρfix fun _ hPIn ↦
+    not_hasRegularizedZeroErrorCapacity_pow_of_isPositivityImproving_of_le_four hD K hPIn
 
 /-! ### Unconditional all-shot and regularized vanishing through codimension 8 -/
 
