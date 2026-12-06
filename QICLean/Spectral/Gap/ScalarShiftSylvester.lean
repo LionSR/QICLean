@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.RingTheory.Nilpotent.Basic
-import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
@@ -247,8 +246,8 @@ theorem norm_shiftedNilpotentSylvesterEquiv_symm_le
   exact norm_sylvesterNeumann_apply_le _ _ _
     (add_nonneg (norm_nonneg _) (norm_nonneg _)) (norm_sylvesterNilpotentPart_apply_le L R) Y
 
-/-- If both nilpotent parts square to zero, the third power vanishes and the
-second power is exactly (-2LXR). This need not vanish. -/
+/-- When both nilpotent parts square to zero, the square of the Sylvester part
+is (-2LXR), which need not vanish. -/
 theorem sylvesterNilpotentPart_sq_apply_of_sq_eq_zero
     {L : Matrix m m ℂ} {R : Matrix n n ℂ} (hL : L ^ 2 = 0) (hR : R ^ 2 = 0)
     (X : Matrix m n ℂ) :

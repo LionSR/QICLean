@@ -50,9 +50,21 @@ Bhatia and Rosenthal~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
 \end{lemma}
 \begin{proof}
     \leanok
-    Factor $dI-T=d(I-d^{-1}T)$ and telescope in either order. The
-    bound follows by iterating the bound for $T$ on each power and
-    summing by the triangle inequality.
+    Factor $dI-T=d(I-d^{-1}T)$ and multiply by $G_k$ on either side to
+    telescope the geometric sum:
+    \begin{align}
+        (I-d^{-1}T)\sum_{j=0}^{k-1}(d^{-1}T)^j
+          &= \sum_{j=0}^{k-1}(d^{-1}T)^j - \sum_{j=0}^{k-1}(d^{-1}T)^{j+1}
+           = I - (d^{-1}T)^k ,
+    \end{align}
+    with the same telescoping when $I-d^{-1}T$ acts on the right.
+    By induction on $j$, $\|(d^{-1}T)^j Y\|_F \le (M/|d|)^j \|Y\|_F$, so the
+    triangle inequality gives
+    \begin{align}
+        \|G_k Y\|_F
+          &\le |d|^{-1}\sum_{j=0}^{k-1}\|(d^{-1}T)^j Y\|_F
+           \le |d|^{-1}\left(\sum_{j=0}^{k-1}(M/|d|)^j\right)\|Y\|_F .
+    \end{align}
 \end{proof}
 
 \begin{theorem}[Shifted nilpotent coefficients]
@@ -96,10 +108,17 @@ Bhatia and Rosenthal~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
 \end{lemma}
 \begin{proof}
     \leanok
-    Substituting the two terms into $(a-b)X-XN$ gives $Y$, since the
-    terms linear in $N$ cancel and $YN^2=0$. Conversely right multiply
-    the equation by $N$ to get $(a-b)XN=YN$, and substitute back to
-    recover the stated formula.
+    \uses{thm:shifted_nilpotent_sylvester,lem:sylvester_nilpotent_part,lem:sylvester_neumann_polynomial}
+    Apply Theorem~\ref{thm:shifted_nilpotent_sylvester} with $L=0$ ($p=1$)
+    and $R=N$ ($q=2$), so $k=p+q-1=2$ and $T(Z)=ZN$. Existence and
+    uniqueness follow directly, and evaluating $G_2 Y$ for $d=a-b$ yields
+    \begin{align}
+        X &= G_2 Y = d^{-1}\bigl(Y + d^{-1}T(Y)\bigr) = d^{-1}Y + d^{-2}YN .
+    \end{align}
+    Equivalently, direct substitution confirms the cancellation using $N^2=0$:
+    \begin{align}
+        (a-b)X - XN &= Y + (a-b)^{-1}YN - (a-b)^{-1}YN - (a-b)^{-2}YN^2 = Y .
+    \end{align}
 \end{proof}
 
 \begin{theorem}[Unbounded amplification at separation one]

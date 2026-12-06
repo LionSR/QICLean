@@ -10,6 +10,7 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
+import QICLean.Spectral.Gap.ScalarShiftSylvester
 
 /-!
 # A fixed spectral gap with unbounded Frobenius Sylvester amplification
@@ -35,25 +36,6 @@ namespace Matrix
 
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 
-private theorem scalarRightSquareZero_sylvester_eq
-    (a b : ℂ) (N : Matrix n n ℂ) (X : Matrix m n ℂ) :
-    (a • (1 : Matrix m m ℂ)) * X - X * (b • (1 : Matrix n n ℂ) + N) =
-      (a-b) • X - X * N := by
-  rw [Matrix.smul_mul, Matrix.mul_add, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, sub_smul]
-  abel
-
-omit [Fintype m] [DecidableEq m] [DecidableEq n] in
-private theorem scalarRightSquareZero_solve
-    {d : ℂ} (hd : d ≠ 0) {N : Matrix n n ℂ} (hN : N * N = 0)
-    (Y : Matrix m n ℂ) :
-    d • (d⁻¹ • Y + d⁻¹ ^ 2 • (Y * N)) -
-      (d⁻¹ • Y + d⁻¹ ^ 2 • (Y * N)) * N = Y := by
-  have hc : d * d⁻¹ ^ 2 = d⁻¹ := by
-    rw [pow_two, ← mul_assoc, mul_inv_cancel₀ hd, one_mul]
-  rw [smul_add, smul_smul, smul_smul, mul_inv_cancel₀ hd, one_smul, hc,
-    Matrix.add_mul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_assoc, hN,
-    Matrix.mul_zero, smul_zero, add_zero, add_sub_cancel_right]
-
 /-- The equation itself determines the two-term formula, without a
 formula assumption in the uniqueness claim. -/
 theorem eq_sylvester_scalar_right_square_zero_solution
@@ -61,13 +43,19 @@ theorem eq_sylvester_scalar_right_square_zero_solution
     {X Y : Matrix m n ℂ}
     (hX : (a • (1 : Matrix m m ℂ)) * X - X * (b • (1 : Matrix n n ℂ) + N) = Y) :
     X = (a-b)⁻¹ • Y + (a-b)⁻¹ ^ 2 • (Y * N) := by
-  rw [scalarRightSquareZero_sylvester_eq] at hX
-  rw [← hX, Matrix.sub_mul, Matrix.smul_mul, Matrix.mul_assoc, hN,
-    Matrix.mul_zero, sub_zero, smul_sub, smul_smul, smul_smul]
-  have hd : a-b ≠ 0 := sub_ne_zero.mpr hab
-  have hc : (a-b) * (a-b)⁻¹ ^ 2 = (a-b)⁻¹ := by
-    rw [pow_two, ← mul_assoc, mul_inv_cancel₀ hd, one_mul]
-  rw [inv_mul_cancel₀ hd, one_smul, mul_comm ((a-b)⁻¹ ^ 2) (a-b), hc, sub_add_cancel]
+  have hL : (0 : Matrix m m ℂ) ^ 1 = 0 := pow_one 0
+  have hR : N ^ 2 = 0 := by rw [pow_two, hN]
+  let E := shiftedNilpotentSylvesterEquiv hab hL hR
+  have hE : E X = Y := by
+    rw [shiftedNilpotentSylvesterEquiv_apply, add_zero]
+    exact hX
+  have hsol : X = E.symm Y := by
+    rw [← hE, E.symm_apply_apply]
+  rw [hsol, shiftedNilpotentSylvesterEquiv_symm_apply]
+  simp only [sylvesterNeumann, show 1 + 2 - 1 = 2 by rfl, Finset.sum_range_succ,
+    Finset.range_zero, Finset.sum_empty, zero_add, pow_zero, pow_one, LinearMap.smul_apply,
+    LinearMap.add_apply, Module.End.one_apply, sylvesterNilpotentPart_apply, Matrix.zero_mul,
+    sub_zero, smul_add, smul_smul, ← pow_two]
 
 /-- A square-zero right coefficient gives a unique solution with just two terms,
 for arbitrary rectangular data and distinct scalar shifts. -/
@@ -76,12 +64,9 @@ theorem existsUnique_sylvester_scalar_right_square_zero
     (Y : Matrix m n ℂ) :
     ∃! X : Matrix m n ℂ,
       (a • (1 : Matrix m m ℂ)) * X - X * (b • (1 : Matrix n n ℂ) + N) = Y := by
-  let d := a-b
-  let X := d⁻¹ • Y + d⁻¹ ^ 2 • (Y * N)
-  have he : (a • (1 : Matrix m m ℂ)) * X - X * (b • (1 : Matrix n n ℂ) + N) = Y :=
-    (scalarRightSquareZero_sylvester_eq a b N X).trans
-      (scalarRightSquareZero_solve (sub_ne_zero.mpr hab) hN Y)
-  exact ⟨X, he, fun _ h ↦ eq_sylvester_scalar_right_square_zero_solution hab hN h⟩
+  simpa only [add_zero] using
+    existsUnique_shiftedNilpotent_sylvester hab (pow_one (0 : Matrix m m ℂ))
+      (show N ^ 2 = 0 by rw [pow_two, hN]) Y
 
 namespace RightJordanSylvester
 
