@@ -5,7 +5,7 @@
 \input{command}
 \title{Asymptotic Conversion by Protocols without Classical Feedforward}
 \author{}
-\date{2026-12-01}
+\date{2026-12-06}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -153,47 +153,159 @@ This tightly matches the $2q^2$ port gate count of the direct two-block gate
 compilation and isolates the exact off-by-one local fix to the strict $<2q^2$
 phrasing of the Supplement (line~289): strict $<2q^2$ holds for intersite depth
 whenever $q\ge 2$ (and for $q=1$ unitary layers), whereas the sequential
-swap-to-one-site port gate count is tightly $2q^2$. The inclusion
-between the two asymptotic conversion
-relations is not proved here: it also needs the bound on the bases along the
-protocols of the enlarged-site model.
+swap-to-one-site port gate count is tightly $2q^2$. Section~\ref{sec:psc21_qccc_boundary}
+establishes the exact boundary between the enlarged-site and fixed-port
+asymptotic relations: imposing a uniform local dimension bound $B$ before $N$
+yields a direct inclusion into fixed-block physical-port $\mathrm{QCcc}$ phase
+equivalence, whereas removing that bound produces an asymptotic separation.
+
+\section{Fixed-block \textit{QCcc} model, bounded-base inclusion, and entanglement-capacity separation}
+\label{sec:psc21_qccc_boundary}
+
+For block count $k\in\mathbb{N}$ and per-block quantum depth $\ell\in\mathbb{N}$,
+the source's fixed-block adaptive architecture $\mathrm{QCcc}^{(k)}_\ell$
+of~\cite{Piroli2021LOCC} is formalized directly on any finite geometry $\Gamma$
+over a finite site set $S$ with environment-bearing sites $D\subseteq S$ and
+non-$D$ local dimension bound $B\in\mathbb{N}$. A single $\mathrm{QCcc}$ block
+prepares local environments on $D$ (trivial outside $D$) in a product basis
+vector, runs an unbranched unitary circuit of depth at most $\ell$ whose local
+bases outside $D$ have cardinality in $[1,B]$, runs a depth-$0$ sequential
+adaptive single-site local-operations-and-classical-communication subcircuit
+along a duplicate-free list of sites (enforcing the one-measurement-per-site
+rule and causal control order), and traces out the output environments on $D$.
+Composing $k$ such blocks gives a $k$-block $\mathrm{QCcc}$ protocol of
+per-block depth at most $\ell$. Quantifying $k$ strictly before the system size
+$N$, with polylogarithmic per-block depth $\ell_N\le C(1+\log(N+1))^p$ (for
+constants $C\ge 0$ and $p\in\mathbb{N}$) and vanishing trace-norm error
+$\varepsilon_N\to 0$, defines asymptotic $\mathrm{QCcc}$ conversion and
+$\mathrm{QCcc}$ phase equivalence, which is an equivalence relation.\footnote{Formal declarations:
+    \leanid{QuantumCircuit.IsSequentialSiteLOCC},
+    \leanid{QuantumCircuit.IsQCccBlock},
+    \leanid{QuantumCircuit.IsQCccProtocol},
+    \leanid{QuantumCircuit.IsQCccAsymptoticConversion},
+    \leanid{QuantumCircuit.IsQCccPhaseEquivalent}, and
+    \leanid{QuantumCircuit.isQCccPhaseEquivalent_equivalence} in
+    \doclink{QICLean/Circuit/Model/QCcc}.}
+On the ring of $N\ge 2$ sites, for $K\in\mathbb{N}$, $K$-block adaptive
+protocols of depth $T$ with uniform local dimension bound $B\le d^m$ ($d\ge 1$,
+$m\ge 1$) likewise compile to $K$-block adaptive protocols on the physical-port
+ring with $2m+1$ wires of dimension $d$ per site and intersite depth at most
+$2mT$, lifting uniform-$(B,K)$ bounded adaptive asymptotic conversions to
+polylogarithmic-depth physical-port adaptive protocols.\footnote{Formal declarations:
+    \leanid{QuantumCircuit.IsBoundedSequentialControl},
+    \leanid{QuantumCircuit.IsBoundedQCccBlock},
+    \leanid{QuantumCircuit.IsBoundedAdaptiveProtocol},
+    \leanid{QuantumCircuit.IsBoundedAdaptiveProtocol.exists_portRing_of_code},
+    \leanid{QuantumCircuit.IsPortAdaptiveProtocol}, and
+    \leanid{QuantumCircuit.IsBoundedAdaptiveAsymptoticConversion.exists_portRing} in
+    \doclink{QICLean/Circuit/Compile/PortAdaptive}.}
+
+When the local dimension bound $B$ in the enlarged-site model is quantified
+uniformly before $N$, the resulting uniformly bounded asymptotic conversion and
+bounded phase equivalence relations on physical $d$-level qudits ($d\ge 2$)
+embed directly into the fixed-block physical-port $\mathrm{QCcc}$
+relation.\footnote{Formal declarations:
+    \leanid{QuantumCircuit.IsBoundedAsymptoticConversion},
+    \leanid{QuantumCircuit.IsBoundedPhaseEquivalent}, and
+    \leanid{QuantumCircuit.isBoundedPhaseEquivalent_equivalence} in
+    \doclink{QICLean/Circuit/Model/Approximate};
+    \leanid{QuantumCircuit.Circuit.isUnitaryDilation} in
+    \doclink{QICLean/Circuit/Compile/Dilation}; and
+    \leanid{QuantumCircuit.IsBoundedAsymptoticConversion.exists_portRing} in
+    \doclink{QICLean/Circuit/Compile/PortCode}.}
+Specifically, every unitary dilation is a single $\mathrm{QCcc}$ block with no
+measurements, so every $B$-bounded depth-$T$ ring protocol with $B\le d^m$
+compiles into a $1$-block physical-port $\mathrm{QCcc}$ protocol of depth at
+most $2mT$ on the port ring with $2m+1$ wires per site, environments restricted
+to the non-port wires $D_N=\{(i,w)\in\{0,\dots,N-1\}\times\{0,\dots,2m\}\colon w\ne 0\}$,
+and port dimension $d$.
+Taking $m=\lceil\log_d B\rceil\ge 1$ for a single conversion, and
+$m=\lceil\log_d\max(B_1,B_2)\rceil\ge 1$ for mutual conversion with directional
+uniform bounds $B_1$ and $B_2$, places the port-encoded states directly inside
+$1$-block physical-port $\mathrm{QCcc}$ asymptotic conversion and
+$\mathrm{QCcc}$ phase equivalence on the common port ring of $2m+1$ wires per
+site.\footnote{Formal declarations:
+    \leanid{QuantumCircuit.IsUnitaryDilation.isQCccBlock},
+    \leanid{QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock},
+    \leanid{QuantumCircuit.exists_portRing_isQCccAsymptoticConversion_of_uniform_bound},
+    \leanid{QuantumCircuit.IsBoundedAsymptoticConversion.exists_portRing_isQCccAsymptoticConversion},
+    and
+    \leanid{QuantumCircuit.IsBoundedPhaseEquivalent.exists_portRing_isQCccPhaseEquivalent} in
+    \doclink{QICLean/Circuit/Compile/QCccPort}.}
+
+Conversely, the uniform-$B$ restriction is strictly necessary, even with
+arbitrary onsite ancillas and arbitrary multi-block adaptive classical
+feedforward. On both the physical-port ring and the open physical-port chain of
+$N\ge 2$ sites with $W\ge 1$ wires per site and port dimension $d\ge 1$, every
+branching depth-$T$ circuit whose port wires $\{(i,0)\colon i\in\{0,\dots,N-1\}\}$
+carry local dimension at most $d$ multiplies the cut Schmidt rank across any
+interval cut of the port ring by at most $d^{4T}$ and across any prefix cut of
+the port chain by at most $d^{2T}$, independently of all non-port ancilla
+dimensions.\footnote{Formal declarations:
+    \leanid{QuantumCircuit.Circuit.cutRank_kraus_mulVec_le_portRing} and
+    \leanid{QuantumCircuit.Circuit.cutRank_kraus_mulVec_le_portChain} in
+    \doclink{QICLean/Circuit/Compile/PortLightCone}.}
+Every $k$-block $\mathrm{QCcc}$ protocol of per-block depth at most $\ell$ with
+environments on a wire set $D$ disjoint from the physical port wires is
+realised by a single branching trace-preserving circuit of depth at most
+$k\ell$ preserving the port bound $d$. Across the single-site cut
+$\{0\}\times\{0,\dots,W-1\}$, for any $B\ge 1$ and $R\in\mathbb{N}$, any vector
+$w$ of cut rank at most $R$ has squared overlap at most $(R/B)\lVert w\rVert^2$
+with any sitewise-encoded $B$-dimensional Bell pair
+$\ket{\Phi_B}=B^{-1/2}\sum_{x=0}^{B-1}\ket{x}_0\ket{x}_1\otimes\ket{0}^{\otimes(N-2)}$
+on sites $0$ and $1$. Summing over all measurement branches by trace
+preservation and applying trace-norm duality shows that approximating the
+port-encoded $\ket{\Phi_B}$ from a port-encoded product state to trace-norm
+error $\varepsilon$ requires $(1-\varepsilon)B\le d^{4k\ell}$ on the port ring
+and $(1-\varepsilon)B\le d^{2k\ell}$ on the port chain, sharpening the
+depth-$T$ unitary-dilation bounds $(1-2\varepsilon)B\le d^{4T}$ and
+$(1-2\varepsilon)B\le d^{2T}$ while holding for arbitrary multi-block adaptive
+$\mathrm{QCcc}$ protocols with arbitrary onsite ancillas. Taking $d\ge 2$ and
+$B(N)=d^N$, the unrestricted enlarged-site model prepares $\ket{\Phi_{d^N}}$ at
+depth $1$, whereas these bounds rule out both polylogarithmic-depth
+physical-port unitary dilations and the full fixed-block physical-port
+$\mathrm{QCcc}$ asymptotic conversion relation on both the port ring and the
+port chain.\footnote{Formal declarations:
+    \leanid{QuantumCircuit.IsUnitaryDilation.bellState_approx_bound_portRing},
+    \leanid{QuantumCircuit.IsUnitaryDilation.bellState_approx_bound_portChain},
+    \leanid{QuantumCircuit.isAsymptoticConversion_bellState_unbounded_ring},
+    \leanid{QuantumCircuit.not_polylog_portRing_bellState_unbounded}, and
+    \leanid{QuantumCircuit.not_polylog_portChain_bellState_unbounded} in
+    \doclink{QICLean/Circuit/Compile/PortDepthLowerBound};
+    \leanid{QuantumCircuit.IsQCccBlock.exists_circuit_isDimBounded},
+    \leanid{QuantumCircuit.IsQCccProtocol.exists_circuit_isDimBounded},
+    \leanid{QuantumCircuit.sq_norm_inner_portEncoded_bellState_le_of_cutRank},
+    \leanid{QuantumCircuit.IsQCccProtocol.bellState_approx_bound_portRing},
+    \leanid{QuantumCircuit.IsQCccProtocol.bellState_approx_bound_portChain},
+    \leanid{QuantumCircuit.IsQCccProtocol.bellState_depth_lower_bound_portRing},
+    \leanid{QuantumCircuit.IsQCccProtocol.bellState_depth_lower_bound_portChain},
+    \leanid{QuantumCircuit.not_isQCccAsymptoticConversion_portRing_bellState_unbounded}, and
+    \leanid{QuantumCircuit.not_isQCccAsymptoticConversion_portChain_bellState_unbounded} in
+    \doclink{QICLean/Circuit/Compile/QCccDepthLowerBound}.}
 
 \section{Remaining scope}
-The equivalence proved here belongs to the enlarged-site protocol model. It
-is not identified with the source's phase equivalence or asserted to be a
-subclass at the same asymptotic depth. The classification asserting that
-every translation-invariant matrix product state belongs to the trivial
-source phase is not obtained. Circuits whose later layers depend on the
-outcomes of earlier ones are available as adaptive protocols, with additive
-depth under composition, but they are not included in the asymptotic
-relation formalized here.
-
-The remaining source comparison needs a decomposition into a fixed number
-of \textit{QCcc} blocks, with that number independent of system size. Each
-block must satisfy the source's internal measurement and control order and
-its rule of one measurement per site. The comparison must also distinguish
-fixed-dimensional physical qudits from onsite ancillas and control the
-intersite gate cost uniformly in the system size. A proved simulation bound
-or explicit restrictions on intermediate dimensions could supply this
-resource comparison; the encoding of a protocol with bounded bases into a
-fixed alphabet at every site, of the same depth, is one such ingredient. Every
-protocol of the enlarged-site model is a preparation of basis vectors on
-environments at the sites, an unbranched circuit of unitary gates of no larger
-depth on the same geometry, and a partial trace over the output environments.
-For a protocol with bounded bases on the ring, the simulation on the ring
-with physical ports and at least one data wire per site is the partial trace
-of a unitary circuit whose
-environments lie at the wires other than the ports and in which every port
-wire has dimension at most $d$ throughout, so that its intersite gates act on
-the two port wires alone, and a pure or
-approximately pure output of a dilated map is, up to $\sqrt{2\varepsilon}$, a
-product with an environment vector.\footnote{Formal declarations:
-    \leanid{QuantumCircuit.Circuit.isUnitaryDilation} in
-    \doclink{QICLean/Circuit/Compile/Dilation} and
-    \leanid{QuantumCircuit.IsBoundedProtocol.exists_portRing} in
-    \doclink{QICLean/Circuit/Compile/PortCode}.} Once
-those source-model depth bounds are established, the contraction of the
-trace norm supplies the same error estimate.
+The unrestricted enlarged-site phase relation is now sharply separated from the
+fixed-port $\mathrm{QCcc}$ relation of~\cite{Piroli2021LOCC}: its uniform-$B$
+bounded restriction embeds into $1$-block physical-port $\mathrm{QCcc}$ phase
+equivalence, whereas allowing $B(N)$ to grow with $N$ violates the fixed-port
+$\mathrm{QCcc}$ entanglement-capacity bound. Three pieces of the full source
+framework remain open:
+\begin{enumerate}
+    \item The classification asserting that every translation-invariant matrix
+          product state belongs to the trivial fixed-block physical-port
+          $\mathrm{QCcc}$ phase of~\cite{Piroli2021LOCC} is not yet proved in
+          this library.
+    \item No converse inclusion from fixed-block $\mathrm{QCcc}$ phase
+          equivalence into non-adaptive bounded-base phase equivalence holds
+          (classical feedforward strictly enlarges the states reachable at low
+          depth); the exact relation between the whole-site adaptive port-ring
+          architecture and wire-level single-site $\mathrm{QCcc}$ blocks is
+          likewise not yet unified into a single simulation theorem.
+    \item The non-adaptive enlarged-site relation remains the ambient relation
+          for the light-cone correlation factorization results of Section~2;
+          restating downstream phase theorems directly inside the fixed-block
+          physical-port $\mathrm{QCcc}$ equivalence relation remains open.
+\end{enumerate}
 
 \bibliographystyle{alpha}
 \bibliography{references}
