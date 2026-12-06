@@ -22,7 +22,12 @@ For families of states on rings of size `N` converted by polylogarithmic-depth p
 intermediate local dimensions are bounded by one constant `B ≤ d ^ k` quantified **before** `N`,
 the encoded states on `portWireEmbedding` are asymptotically converted in the fixed-block
 physical-port `QCcc` model with `1` `QCcc` block and port dimension `d`
-(`exists_portRing_isQCccAsymptoticConversion_of_uniform_bound`).
+(`exists_portRing_isQCccAsymptoticConversion_of_uniform_bound`). Taking `k = ⌈log_d B⌉` (or
+`⌈log_d (max B₁ B₂)⌉` for mutual conversion) gives the direct inclusions of
+`IsBoundedAsymptoticConversion` and `IsBoundedPhaseEquivalent` on the ring into
+`IsQCccAsymptoticConversion` and `IsQCccPhaseEquivalent` on the physical-port ring
+(`IsBoundedAsymptoticConversion.exists_portRing_isQCccAsymptoticConversion`,
+`IsBoundedPhaseEquivalent.exists_portRing_isQCccPhaseEquivalent`).
 
 ## Main results
 
@@ -33,6 +38,10 @@ physical-port `QCcc` model with `1` `QCcc` block and port dimension `d`
 * `QuantumCircuit.exists_portRing_isQCccAsymptoticConversion_of_uniform_bound` — uniformly
   `B`-bounded polylogarithmic-depth ring conversions embed into `1`-block physical-port `QCcc`
   asymptotic conversions on `portWireEmbedding`.
+* `QuantumCircuit.IsBoundedAsymptoticConversion.exists_portRing_isQCccAsymptoticConversion`,
+  `QuantumCircuit.IsBoundedPhaseEquivalent.exists_portRing_isQCccPhaseEquivalent` — direct
+  inclusions of bounded-base asymptotic conversion and phase equivalence into fixed-block
+  physical-port `QCcc` asymptotic conversion and phase equivalence.
 
 ## References
 
@@ -164,6 +173,72 @@ theorem exists_portRing_isQCccAsymptoticConversion_of_uniform_bound
       rw [henc_eq]
       exact (KrausFamily.isTP_embed emb).rectangularTraceNorm_map_le _
     exact hnorm.trans herr
+
+/-- **Bounded-base asymptotic conversion embeds into physical-port `QCcc` asymptotic conversion.**
+For physical qudit dimension `d ≥ 2`, if `(ρ N)` converts asymptotically into `(σ N)` on
+`Geometry.ring N` with a uniform local dimension bound `B` quantified strictly before `N`, then
+taking `k = Nat.clog d B ≥ 1` (independent of `N`), the `portWireEmbedding`-encoded families
+satisfy `IsQCccAsymptoticConversion` on `Geometry.portRing N (2 * k + 1)` with environments
+restricted to `nonPortWires N (2 * k + 1)`, fixed port dimension `d`, and fixed block count `1`.
+
+Source: arXiv:2103.13367, main text, paragraph "Phases of matter", and Supplement, proof of
+Proposition 2, p. 8. -/
+theorem IsBoundedAsymptoticConversion.exists_portRing_isQCccAsymptoticConversion
+    {d : ℕ} [NeZero d] (hd : 2 ≤ d)
+    {ρ σ : ∀ N : ℕ, Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ}
+    (h : IsBoundedAsymptoticConversion (fun N ↦ Geometry.ring N) ρ σ) :
+    ∃ k : ℕ, 1 ≤ k ∧
+      let enc (N : ℕ) :
+          Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ →ₗ[ℂ]
+            Matrix (Config (Qudits (Fin N × Fin (2 * k + 1)) d))
+              (Config (Qudits (Fin N × Fin (2 * k + 1)) d)) ℂ :=
+        (reindexAlgEquiv ℂ ℂ
+          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
+          (encodeCircuit (Geometry.ring N) (portWireEmbedding N k d)).map KrausGate.ev
+      IsQCccAsymptoticConversion
+        (fun N ↦ Geometry.portRing N (2 * k + 1)) (fun N ↦ nonPortWires N (2 * k + 1)) d
+        (fun N ↦ enc N (ρ N)) (fun N ↦ enc N (σ N)) := by
+  obtain ⟨B, p, C, ε, hC, hε, hev⟩ := h
+  obtain ⟨N₀, ⟨_, _, _, hΦ₀, _⟩, hN₀⟩ := (hev.and (eventually_ge_atTop 2)).exists
+  obtain ⟨hk1, hBk⟩ := one_le_clog_and_le_pow_clog hd (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
+  exact ⟨Nat.clog d B, hk1,
+    exists_portRing_isQCccAsymptoticConversion_of_uniform_bound hk1 hBk ρ σ
+      ⟨p, C, ε, hC, hε, hev⟩⟩
+
+/-- **Bounded-base phase equivalence embeds into physical-port `QCcc` phase equivalence.**
+For physical qudit dimension `d ≥ 2`, if `(ρ N)` and `(σ N)` are `IsBoundedPhaseEquivalent` on
+`Geometry.ring N`, then choosing a single wire count `2 * k + 1` with
+`k = Nat.clog d (max B₁ B₂) ≥ 1` covering both directions' uniform local dimension bounds, the
+`portWireEmbedding`-encoded families satisfy `IsQCccPhaseEquivalent` on
+`Geometry.portRing N (2 * k + 1)` with environments restricted to `nonPortWires N (2 * k + 1)`
+and fixed port dimension `d` (with `1` `QCcc` block in each direction).
+
+Source: arXiv:2103.13367, main text, paragraph "Phases of matter", and Supplement, proof of
+Proposition 2, p. 8. -/
+theorem IsBoundedPhaseEquivalent.exists_portRing_isQCccPhaseEquivalent
+    {d : ℕ} [NeZero d] (hd : 2 ≤ d)
+    {ρ σ : ∀ N : ℕ, Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ}
+    (h : IsBoundedPhaseEquivalent (fun N ↦ Geometry.ring N) ρ σ) :
+    ∃ k : ℕ, 1 ≤ k ∧
+      let enc (N : ℕ) :
+          Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ →ₗ[ℂ]
+            Matrix (Config (Qudits (Fin N × Fin (2 * k + 1)) d))
+              (Config (Qudits (Fin N × Fin (2 * k + 1)) d)) ℂ :=
+        (reindexAlgEquiv ℂ ℂ
+          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
+          (encodeCircuit (Geometry.ring N) (portWireEmbedding N k d)).map KrausGate.ev
+      IsQCccPhaseEquivalent
+        (fun N ↦ Geometry.portRing N (2 * k + 1)) (fun N ↦ nonPortWires N (2 * k + 1)) d
+        (fun N ↦ enc N (ρ N)) (fun N ↦ enc N (σ N)) := by
+  obtain ⟨⟨B₁, p₁, C₁, ε₁, hC₁, hε₁, hev₁⟩, ⟨B₂, p₂, C₂, ε₂, hC₂, hε₂, hev₂⟩⟩ := h
+  obtain ⟨N₀, ⟨_, _, _, hΦ₀, _⟩, hN₀⟩ := (hev₁.and (eventually_ge_atTop 2)).exists
+  have hB₁d : Nat.card (Fin d) ≤ B₁ := (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
+  obtain ⟨hk1, hBk⟩ := one_le_clog_and_le_pow_clog hd (hB₁d.trans (le_max_left B₁ B₂))
+  exact ⟨Nat.clog d (max B₁ B₂), hk1,
+    exists_portRing_isQCccAsymptoticConversion_of_uniform_bound hk1
+      ((le_max_left B₁ B₂).trans hBk) ρ σ ⟨p₁, C₁, ε₁, hC₁, hε₁, hev₁⟩,
+    exists_portRing_isQCccAsymptoticConversion_of_uniform_bound hk1
+      ((le_max_right B₁ B₂).trans hBk) σ ρ ⟨p₂, C₂, ε₂, hC₂, hε₂, hev₂⟩⟩
 
 end BoundedPortQCcc
 

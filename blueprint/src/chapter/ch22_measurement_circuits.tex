@@ -425,7 +425,7 @@ $N$ in asymptotic phase equivalence.
     sites, and a sequential sitewise local-operations-and-classical-communication subcircuit $m$
     on $Z\times F$ along that list such that
     \begin{align}
-        \Phi&=\Phi_{\mathrm{tr}_F}\circ\Phi_m\circ\Phi_u\circ\Phi_{\mathrm{prep}_{e_0}}.
+        \Phi & =\Phi_{\mathrm{tr}_F}\circ\Phi_m\circ\Phi_u\circ\Phi_{\mathrm{prep}_{e_0}}.
         \notag
     \end{align}
     Each single-site measurement in $m$ projects the entire local space $Z_s\times F_s$ at the
@@ -507,7 +507,7 @@ $N$ in asymptotic phase equivalence.
     inequality and trace-norm contractivity:
     \begin{align}
         \lVert(\Phi_2\circ\Phi_1)(\rho)-\tau\rVert_1
-        &\le\lVert\Phi_2(\Phi_1(\rho)-\sigma)\rVert_1+\lVert\Phi_2(\sigma)-\tau\rVert_1
+         & \le\lVert\Phi_2(\Phi_1(\rho)-\sigma)\rVert_1+\lVert\Phi_2(\sigma)-\tau\rVert_1
         \le\varepsilon_1+\varepsilon_2.
         \notag
     \end{align}
@@ -587,6 +587,218 @@ $N$ in asymptotic phase equivalence.
     (Lemma~\ref{lem:random_kraus_trace_norm_contraction}) bounds the encoded error by
     $\varepsilon_N\to0$, so the $1$-block port-ring protocols of depth at most $2kT$ achieve the
     same vanishing error with fixed block count $1$ and rescaled depth constant $2kC$.
+\end{proof}
+
+\begin{theorem}[Inclusion of bounded-base phase equivalence into fixed-block $\mathrm{QCcc}$]
+    \label{thm:qccc_bounded_phase_inclusion}
+    \lean{QuantumCircuit.IsBoundedAsymptoticConversion.exists_portRing_isQCccAsymptoticConversion,
+        QuantumCircuit.IsBoundedPhaseEquivalent.exists_portRing_isQCccPhaseEquivalent}
+    \leanok
+    \uses{def:qccc_phase_equiv, def:port_bounded_asymptotic, thm:port_bounded_asymptotic_compile}
+    Let $d\ge2$, and let $(\rho_N)_N$ and $(\sigma_N)_N$ be families of matrices on $N$ physical
+    $d$-level qudits.
+    \begin{enumerate}
+        \item If $(\rho_N)_N$ converts asymptotically to $(\sigma_N)_N$ on the ring with a uniform
+              local dimension bound $B$ quantified before $N$, then there exists $k\ge1$
+              independent of $N$ (namely $k=\lceil\log_d B\rceil$) such that the port-encoded
+              families on the port ring with $2k+1$ wires per site, environments restricted to the
+              non-port wires $D_N=\{(i,w)\colon w\ne0\}$, and port dimension $d$ satisfy
+              asymptotic $\mathrm{QCcc}$ conversion.
+        \item If $(\rho_N)_N$ and $(\sigma_N)_N$ are bounded phase equivalent on the ring with
+              uniform bounds $B_1,B_2$ in the two directions, then taking the common wire count
+              $2k+1$ with $k=\lceil\log_d\max(B_1,B_2)\rceil\ge1$ yields $\mathrm{QCcc}$ phase
+              equivalence of the port-encoded families on the same port ring with environments on
+              $D_N$ and port dimension $d$~\cite{Piroli2021LOCC}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:qccc_port_ring, thm:port_bounded_asymptotic_compile}
+    For any $N\ge2$, the physical qudits have dimension $d$, so any uniform local dimension bound
+    $B$ along a ring conversion satisfies $d\le B$. Since $d\ge2$,
+    Theorem~\ref{thm:port_bounded_asymptotic_compile} gives $k=\lceil\log_d B\rceil\ge1$ and
+    $B\le d^k$, whence Theorem~\ref{thm:qccc_port_ring} yields asymptotic $\mathrm{QCcc}$
+    conversion on the port ring with $2k+1$ wires per site and $1$ block. For bounded phase
+    equivalence with directional bounds $B_1,B_2$, taking
+    $k=\lceil\log_d\max(B_1,B_2)\rceil\ge1$ gives $B_1\le d^k$ and $B_2\le d^k$ simultaneously,
+    so applying Theorem~\ref{thm:qccc_port_ring} in both directions on the common port ring with
+    $2k+1$ wires per site gives $\mathrm{QCcc}$ phase equivalence.
+\end{proof}
+
+\begin{theorem}[Dimension-bounded circuit realization of multi-block $\mathrm{QCcc}$ protocols]
+    \label{thm:qccc_circuit_dim_bounded}
+    \lean{QuantumCircuit.IsQCccBlock.exists_circuit_isDimBounded,
+        QuantumCircuit.IsQCccProtocol.exists_circuit_isDimBounded}
+    \leanok
+    \uses{def:qccc_protocol, def:circuits_dim_bounded}
+    Let $\Gamma$ be a geometry on $S$, $D\subseteq S$, and $B,k,\ell\in\N$.
+    \begin{enumerate}
+        \item Every single $\mathrm{QCcc}$ block $\Phi$ from $X$ to $Z$ of depth at most $\ell$
+              with environments in $D$ and bound $B$ outside $D$ is realised by a single branching
+              trace-preserving circuit $c$ of depth at most $\ell$ whose local bases outside $D$
+              lie in $[1,B]$ along every branch.
+        \item Every $k$-block $\mathrm{QCcc}$ protocol $\Phi$ from $X$ to $Z$ of per-block depth at
+              most $\ell$ with environments in $D$ and bound $B$ outside $D$, whose input bases
+              satisfy $1\le\lvert X_s\rvert\le B$ for every $s\notin D$, is realised by a single
+              branching trace-preserving circuit $c$ of depth at most $k\ell$ whose local bases
+              outside $D$ lie in $[1,B]$ along every branch.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:qccc_local_layers, lem:qccc_sequential_locc, thm:circuits_cost_subadditive,
+        lem:circuits_dim_bounded}
+    For a single block
+    $\Phi=\Phi_{\mathrm{tr}_F}\circ\Phi_m\circ\Phi_u\circ\Phi_{\mathrm{prep}_{e_0}}$, the unitary
+    circuit $u$ has a branch and satisfies $1\le\lvert X_s\times E_s\rvert\le B$ and
+    $1\le\lvert Z_s\times F_s\rvert\le B$ for every $s\notin D$. Because $E_s$ and $F_s$ are
+    subsingletons outside $D$ and both are nonempty ($e_{0,s}\in E_s$ and
+    $\lvert Z_s\times F_s\rvert>0$), we have $\lvert E_s\rvert=\lvert F_s\rvert=1$, so
+    $1\le\lvert X_s\rvert\le B$ and $1\le\lvert Z_s\rvert\le B$ for every $s\notin D$. The
+    preparation layer, sequential local-operations subcircuit $m$, and partial-trace layer are
+    trace-preserving, have depth $0$, and preserve the dimension bound $B$ outside $D$
+    (Lemmas~\ref{lem:qccc_local_layers}, \ref{lem:qccc_sequential_locc},
+    and~\ref{lem:circuits_dim_bounded}), so their composition with $u$ has depth at most $\ell$ and
+    remains bounded by $B$ outside $D$. Inducting on $k$ composes successive block circuits, using
+    the output bound $1\le\lvert Y_s\rvert\le B$ outside $D$ of the first block for the tail, and
+    Theorem~\ref{thm:circuits_cost_subadditive} bounds the total depth by $k\ell$.
+\end{proof}
+
+\begin{theorem}[Branchwise Bell-state overlap bound from cut Schmidt rank]
+    \label{thm:qccc_bell_overlap_cut_rank}
+    \lean{QuantumCircuit.sq_norm_inner_portEncoded_bellState_le_of_cutRank}
+    \leanok
+    \uses{def:port_bell_state, def:port_chain_and_cuts}
+    Let $N\ge2$, $W\ge1$, $B\ge1$, $d\ge1$, let $b$ be a sitewise injective code of $\Fin{B}$ into
+    the wires of each site on $\Fin{N}\times\Fin{W}$, and let $\ket{\varphi'}=J_b\ket{\Phi_B}$ be
+    the port-encoded $B$-dimensional Bell state. For every vector $\ket{w}$ on
+    $\Fin{N}\times\Fin{W}$ whose cut rank across $C=\{0\}\times\Fin{W}$ satisfies
+    $\operatorname{rank}(M_w)\le R$,
+    \begin{align}
+        \lvert\braket{\varphi'}{w}\rvert^2 & \le \frac{R}{B}\,\lVert w\rVert^2.
+        \notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    Let $M_{\varphi'}$ and $M_w$ be the cut matrices of $\ket{\varphi'}$ and $\ket{w}$ across $C$,
+    let $K=\operatorname{range}(M_w)$ with $r=\dim K\le R$, and let $\{u_1,\dots,u_r\}$ be an
+    orthonormal basis of $K$. Expanding each column $w_c$ of $M_w$ in $\{u_t\}$ gives
+    $w_c=\sum_{t=1}^r v_{t,c}\,u_t$ with $v_{t,c}=\braket{u_t}{w_c}$, and Parseval's identity
+    summed over $c$ gives $\sum_{t=1}^r\sum_c\lvert v_{t,c}\rvert^2=\lVert w\rVert^2$. Because
+    $b$ is sitewise injective, the nonzero entries of $M_{\varphi'}$ equal $B^{-1/2}$ at paired
+    indices $(\mathrm{row}(k),\mathrm{col}(k))$ for $k\in\Fin{B}$ with both $\mathrm{row}$ and
+    $\mathrm{col}$ injective; hence every unit vector $u$ satisfies
+    \begin{align}
+        \sum_c \lvert\braket{u}{\varphi'_c}\rvert^2
+         & = \frac{1}{B}\sum_{k\in\Fin{B}}\lvert u_{\mathrm{row}(k)}\rvert^2
+        \le \frac{1}{B}\lVert u\rVert^2
+        = \frac{1}{B}.
+        \notag
+    \end{align}
+    Writing $\braket{\varphi'}{w}=\sum_{t=1}^r\alpha_t$ with
+    $\alpha_t=\sum_c\braket{\varphi'_c}{u_t}v_{t,c}$, Cauchy--Schwarz in $c$ gives
+    $\lvert\alpha_t\rvert^2\le B^{-1}\sum_c\lvert v_{t,c}\rvert^2$, and Cauchy--Schwarz in $t$
+    yields
+    \begin{align}
+        \lvert\braket{\varphi'}{w}\rvert^2
+         & \le r\sum_{t=1}^r\lvert\alpha_t\rvert^2
+        \le \frac{r}{B}\sum_{t=1}^r\sum_c\lvert v_{t,c}\rvert^2
+        \le \frac{R}{B}\,\lVert w\rVert^2.
+        \notag
+    \end{align}
+\end{proof}
+
+\begin{theorem}[Multi-block $\mathrm{QCcc}$ entanglement-capacity depth lower bounds]
+    \label{thm:qccc_bell_depth_lower_bound}
+    \lean{QuantumCircuit.IsQCccProtocol.bellState_approx_bound_portRing,
+        QuantumCircuit.IsQCccProtocol.bellState_approx_bound_portChain,
+        QuantumCircuit.IsQCccProtocol.bellState_depth_lower_bound_portRing,
+        QuantumCircuit.IsQCccProtocol.bellState_depth_lower_bound_portChain}
+    \leanok
+    \uses{def:qccc_protocol, def:port_bell_state, def:port_chain_and_cuts}
+    Let $N\ge2$, $W\ge1$, $B\ge1$, $d\ge1$, $k,\ell\in\N$, let $D\subseteq\Fin{N}\times\Fin{W}$ be
+    disjoint from the physical port wires $\{(i,0)\colon i\in\Fin{N}\}$, and let $\Phi'$ be a
+    $k$-block $\mathrm{QCcc}$ protocol of per-block depth at most $\ell$ with environments in $D$
+    and bound $d$ outside $D$. Suppose that for some sitewise codes $a,b$, $\Phi'$ maps the
+    encoded product state $J_a\ketbra{0\cdots0}{0\cdots0}J_a^\dagger$ to within trace-norm error
+    $\varepsilon$ of $\sigma=J_b\ketbra{\Phi_B}{\Phi_B}J_b^\dagger$. Then:
+    \begin{enumerate}
+        \item on the port ring, $(1-\varepsilon)B\le d^{4k\ell}$, and when $\varepsilon=0$,
+              $B\le d^{4k\ell}$ and $\ell\ge\frac{\log B}{4k\log d}$ for $d\ge2$ and $k\ge1$;
+        \item on the port chain, $(1-\varepsilon)B\le d^{2k\ell}$, and when $\varepsilon=0$,
+              $B\le d^{2k\ell}$ and $\ell\ge\frac{\log B}{2k\log d}$ for $d\ge2$ and $k\ge1$.
+    \end{enumerate}
+    Both bounds are independent of all onsite ancilla dimensions on $D$ and of all adaptive
+    sequential sitewise measurements and classical feedforward inside every
+    block~\cite{Piroli2021LOCC}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:qccc_circuit_dim_bounded, thm:port_circuit_light_cone,
+        thm:qccc_bell_overlap_cut_rank, thm:measurement_adaptive, thm:boundary_gluing}
+    By Theorem~\ref{thm:qccc_circuit_dim_bounded}, $\Phi'$ is realised by a single branching
+    trace-preserving circuit $c$ of depth at most $k\ell$ whose bases on the port wires (which lie
+    in $D^c$) stay bounded by $d$. Letting $\ket{\psi'}=J_a\ket{0\cdots0}$ (which has cut rank at
+    most $1$ across $C=\{0\}\times\Fin{W}$) and $w_p=K_p\ket{\psi'}$ for each branch $p$,
+    Theorem~\ref{thm:measurement_adaptive} gives
+    $\rho_{\mathrm{out}}=\Phi'(\ketbra{\psi'}{\psi'})=\sum_p\ketbra{w_p}{w_p}$, and trace
+    preservation gives $\sum_p\lVert w_p\rVert^2=\tr(\rho_{\mathrm{out}})=1$. By
+    Theorem~\ref{thm:port_circuit_light_cone}, every branch has cut rank at most $R$ across $C$,
+    where $R=d^{4k\ell}$ on the port ring and $R=d^{2k\ell}$ on the port chain. Applying
+    Theorem~\ref{thm:qccc_bell_overlap_cut_rank} branchwise and summing over $p$ gives
+    \begin{align}
+        \tr(\rho_{\mathrm{out}}\sigma)
+         & = \sum_p\lvert\braket{\varphi'}{w_p}\rvert^2
+        \le \frac{R}{B}\sum_p\lVert w_p\rVert^2
+        = \frac{R}{B}.
+        \notag
+    \end{align}
+    Because $\sigma=\ketbra{\varphi'}{\varphi'}$ is a rank-$1$ orthogonal projection,
+    $\lVert\sigma\rVert_{\mathrm{op}}\le1$ and $\tr(\sigma^2)=1$. Applying trace-norm duality
+    (Theorem~\ref{thm:boundary_gluing}) to $(\rho_{\mathrm{out}}-\sigma)\sigma$ yields
+    \begin{align}
+        \lvert\tr(\rho_{\mathrm{out}}\sigma)-1\rvert
+         & = \lvert\tr((\rho_{\mathrm{out}}-\sigma)\sigma)\rvert
+        \le \lVert\sigma\rVert_{\mathrm{op}}\,\lVert\rho_{\mathrm{out}}-\sigma\rVert_1
+        \le \varepsilon.
+        \notag
+    \end{align}
+    Consequently $1-\varepsilon\le\tr(\rho_{\mathrm{out}}\sigma)\le R/B$, i.e.,
+    $(1-\varepsilon)B\le R$. Setting $\varepsilon=0$ and taking logarithms yields the exact lower
+    bounds.
+\end{proof}
+
+\begin{theorem}[Asymptotic separation between enlarged-site and fixed-block $\mathrm{QCcc}$]
+    \label{thm:qccc_unbounded_separation}
+    \lean{QuantumCircuit.not_isQCccAsymptoticConversion_portRing_bellState_unbounded,
+        QuantumCircuit.not_isQCccAsymptoticConversion_portChain_bellState_unbounded}
+    \leanok
+    \uses{def:qccc_phase_equiv, def:port_bell_state, def:port_chain_and_cuts}
+    Let $d\ge2$, let $W_N\ge1$ and $D_N\subseteq\Fin{N}\times\Fin{W_N}$ be disjoint from the
+    physical port wires for every $N$, and let $a_N,b_N$ be arbitrary sitewise codes for $\Fin{d}$
+    and $\Fin{d^N}$ into the wires of each site. Although $\ketbra{0\cdots0}{0\cdots0}$ converts to
+    $\ketbra{\Phi_{d^N}}{\Phi_{d^N}}$ at depth $1$ in the unrestricted enlarged-site model
+    (Theorem~\ref{thm:port_unbounded_separation}), the port-encoded product family does not convert
+    asymptotically to the port-encoded $d^N$-dimensional Bell family in the fixed-block
+    $\mathrm{QCcc}$ model with fixed port dimension $d$ on either the port ring or the port
+    chain---even with arbitrary onsite ancillas on $D_N$ and arbitrary adaptive sequential sitewise
+    local operations inside every block~\cite{Piroli2021LOCC}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:qccc_bell_depth_lower_bound, lem:log_rpow_absorption}
+    Suppose for contradiction that a fixed-block asymptotic $\mathrm{QCcc}$ conversion exists with
+    fixed block count $k$, degree $p$, constant $C\ge0$, and errors $\varepsilon_N\to0$. For all
+    sufficiently large $N$ we have $N\ge2$, $\varepsilon_N\le\frac{1}{2}$, and a $k$-block
+    protocol of per-block depth $\ell_N\le C(1+\log(N+1))^p$ with trace-norm error at most
+    $\varepsilon_N$. Applying Theorem~\ref{thm:qccc_bell_depth_lower_bound} with $c=4$ (port ring)
+    or $c=2$ (port chain) gives
+    \begin{align}
+        d^{N-1}
+         & \le \frac{1}{2}d^N
+        \le (1-\varepsilon_N)d^N
+        \le d^{ck\ell_N}
+        \le d^{c(k+1)\ell_N}.
+        \notag
+    \end{align}
+    Because $d\ge2$, this forces $(N-1)/(c(k+1))\le\ell_N\le C(1+\log(N+1))^p$ for all
+    sufficiently large $N$, contradicting Lemma~\ref{lem:log_rpow_absorption}.
 \end{proof}
 
 \input{chapter/ch22_ghz}
