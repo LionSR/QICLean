@@ -801,6 +801,286 @@ $N$ in asymptotic phase equivalence.
     sufficiently large $N$, contradicting Lemma~\ref{lem:log_rpow_absorption}.
 \end{proof}
 
+\begin{theorem}[Site-cut light cone and correlation factorization on the physical-port ring]
+    \label{thm:qccc_port_ring_light_cone}
+    \lean{QuantumCircuit.Layer.lightCone_siteCut_portRing,
+        QuantumCircuit.Circuit.lightCone_siteCut_portRing,
+        QuantumCircuit.IsProtocol.traceAdjointMap_mem_supportedOperators_siteCut_portRing,
+        QuantumCircuit.IsProtocol.traceAdjointMap_mul_of_isGraphSeparated_portRing,
+        QuantumCircuit.IsProtocol.trace_mul_mul_eq_of_isGraphSeparated_portRing,
+        QuantumCircuit.IsProtocol.trace_mul_mul_eq_of_isGraphSeparated_siteProduct_portRing,
+        QuantumCircuit.IsApproxConversion.norm_trace_mul_mul_sub_le_of_isGraphSeparated_portRing,
+        QuantumCircuit.IsApproxConversion.norm_trace_mul_mul_sub_le_of_isGraphSeparated_siteProduct_portRing}
+    \leanok
+    \uses{def:protocols_port_ring, def:port_chain_and_cuts, def:dynamics_graph_neighborhood,
+        def:dynamics_graph_separated, def:protocols_protocol, def:protocols_approx_conversion}
+    Let $N\in\N$, $W\ge1$, and $T\in\N$, and denote by $C(R)=R\times\Fin{W}$ the site-aligned wire
+    cut above a site subset $R\subseteq\Fin{N}$ on the physical-port ring of $N$ sites and $W$
+    wires per site.
+    \begin{enumerate}
+        \item Every layer $L$ on the port ring obeys
+              $\operatorname{lc}_L(C(R))\subseteq C(N_{\mathrm{cyc}}(R,\operatorname{depth}(L)))$,
+              and every circuit $c$ on the port ring obeys
+              $\operatorname{lc}_c(C(R))\subseteq C(N_{\mathrm{cyc}}(R,\operatorname{depth}(c)))$,
+              where $N_{\mathrm{cyc}}(R,r)$ is the $r$-step neighbourhood of $R$ in the cycle
+              graph on $\Fin{N}$.
+        \item For every unbranched depth-$T$ protocol $\Phi$ on the port ring and every
+              $A\in\mathcal{A}_{C(R)}$, $\Phi^*(A)\in\mathcal{A}_{C(N_{\mathrm{cyc}}(R,T))}$.
+              If $R,R'\subseteq\Fin{N}$ are cycle-graph separated by distance greater than $2T$ and
+              $A\in\mathcal{A}_{C(R)}$, $B\in\mathcal{A}_{C(R')}$, then
+              $\Phi^*(AB)=\Phi^*(A)\Phi^*(B)$, and for every input $\rho$ that is either a
+              wirewise product $\bigotimes_{s\in\Fin{N}\times\Fin{W}}\sigma_0(s)$ or a sitewise
+              product $\bigotimes_{i\in\Fin{N}}\tau_0(i)$ of unit-trace operators,
+              \begin{align}
+                  \tr(\Phi(\rho)AB) & =\tr(\Phi(\rho)A)\tr(\Phi(\rho)B).
+                  \notag
+              \end{align}
+        \item If $\sigma$ is approximated within trace-norm error $\varepsilon$ by an unbranched
+              depth-$T$ port-ring protocol applied to such a wirewise or sitewise unit-trace
+              product input $\rho$, then for $R,R'$ separated by more than $2T$ and
+              $A\in\mathcal{A}_{C(R)}$, $B\in\mathcal{A}_{C(R')}$,
+              \begin{align}
+                  \lvert\tr(\sigma AB)-\tr(\sigma A)\tr(\sigma B)\rvert
+                   & \le\varepsilon\lVert A\rVert\lVert B\rVert(1+2\lVert\rho\rVert_1+\varepsilon).
+                  \notag
+              \end{align}
+    \end{enumerate}
+    This extends Proposition~2 of~\cite{Piroli2021LOCC} directly to the physical-port ring despite
+    its zero-cost within-site cells.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:circuits_light_cone, thm:circuits_light_cone_factorization,
+        lem:dynamics_graph_separated, thm:protocols_approx_comp}
+    For~(1), any zero-cost within-site cell $\{i\}\times\Fin{W}$ meeting $C(R)$ has $i\in R$ and
+    therefore stays inside $C(R)\subseteq C(N_{\mathrm{cyc}}(R,\operatorname{depth}(L)))$, while
+    any unit-cost intersite port cell $\{(i,0),(i+1,0)\}$ meeting $C(R)$ forces
+    $\operatorname{depth}(L)=1$ and lies inside $C(N_{\mathrm{cyc}}(R,1))$; induction on circuit
+    layers yields the circuit bound using $N_{\mathrm{cyc}}(N_{\mathrm{cyc}}(R,r_1),r_2)
+        \subseteq N_{\mathrm{cyc}}(R,r_1+r_2)$. For~(2), Theorem~\ref{thm:circuits_light_cone} places
+    $\Phi^*(A)$ inside $\mathcal{A}_{C(N_{\mathrm{cyc}}(R,T))}$; when $R,R'$ are separated by
+    more than $2T$, $N_{\mathrm{cyc}}(R,T)$ and $N_{\mathrm{cyc}}(R',T)$ are disjoint
+    (Lemma~\ref{lem:dynamics_graph_separated}), so the light cones of $C(R)$ and $C(R')$ are
+    disjoint and Theorem~\ref{thm:circuits_light_cone_factorization} yields both
+    $\Phi^*(AB)=\Phi^*(A)\Phi^*(B)$ and exact trace factorization on wirewise and sitewise
+    unit-trace product inputs. For~(3), let $\sigma'=\Phi(\rho)$ and $D=\sigma-\sigma'$; then
+    $\lVert D\rVert_1\le\varepsilon$, $\lVert\sigma'\rVert_1\le\lVert\rho\rVert_1$ by
+    Theorem~\ref{thm:protocols_approx_comp}, and substituting $\tr(\sigma M)=\tr(\sigma'M)+\tr(DM)$
+    with exact factorization for $\sigma'$ gives
+    \begin{align}
+        \tr(\sigma AB)-\tr(\sigma A)\tr(\sigma B)
+         & =\tr(DAB)-\tr(\sigma'A)\tr(DB)-\tr(DA)\tr(\sigma'B)-\tr(DA)\tr(DB).
+        \notag
+    \end{align}
+    Applying $|\tr(YM)|\le\lVert M\rVert\lVert Y\rVert_1$ and $\lVert AB\rVert\le\lVert A\rVert\lVert B\rVert$
+    to the four terms yields the bound $\varepsilon\lVert A\rVert\lVert B\rVert(1+2\lVert\rho\rVert_1+\varepsilon)$.
+\end{proof}
+
+\begin{definition}[Measurement-free $k$-block $\mathrm{QCcc}$ protocol]
+    \label{def:qccc_measurement_free}
+    \lean{QuantumCircuit.IsMeasurementFreeQCccProtocol}
+    \leanok
+    \uses{def:protocols_unitary_dilation}
+    On a geometry $\Gamma$ with environment sites $D$ and local dimension bound $B$ outside $D$,
+    a \emph{measurement-free $k$-block $\mathrm{QCcc}$ protocol of per-block depth at most $\ell$}
+    is a $k$-fold composition of unitary dilations of depth at most $\ell$ with
+    environments in $D$ and bound $B$ outside $D$ (with the $0$-block protocol given by the
+    identity channel)~\cite{Piroli2021LOCC}.
+\end{definition}
+
+\begin{theorem}[Unitary-dilation and measurement-free $\mathrm{QCcc}$ light-cone factorization]
+    \label{thm:qccc_measurement_free_factorization}
+    \lean{QuantumCircuit.IsUnitaryDilation.isProtocol,
+        QuantumCircuit.isUnitaryDilation_of_isQCccBlock_nil,
+        QuantumCircuit.IsMeasurementFreeQCccProtocol.isQCccProtocol,
+        QuantumCircuit.IsMeasurementFreeQCccProtocol.isProtocol,
+        QuantumCircuit.IsUnitaryDilation.trace_mul_mul_eq_of_isGraphSeparated_portRing,
+        QuantumCircuit.IsUnitaryDilation.trace_mul_mul_eq_of_isGraphSeparated_siteProduct_portRing,
+        QuantumCircuit.IsMeasurementFreeQCccProtocol.trace_mul_mul_eq_of_isGraphSeparated_portRing,
+        QuantumCircuit.IsMeasurementFreeQCccProtocol.trace_mul_mul_eq_of_isGraphSeparated_siteProduct_portRing,
+        QuantumCircuit.IsMeasurementFreeQCccProtocol.norm_trace_mul_mul_sub_le_of_isGraphSeparated_portRing,
+        QuantumCircuit.IsMeasurementFreeQCccProtocol.norm_trace_mul_mul_sub_le_of_isGraphSeparated_siteProduct_portRing}
+    \leanok
+    \uses{def:qccc_measurement_free, def:qccc_protocol, def:protocols_unitary_dilation,
+        def:protocols_protocol, def:protocols_port_ring, def:port_chain_and_cuts,
+        def:dynamics_graph_separated}
+    \begin{enumerate}
+        \item Every depth-$T$ unitary dilation $\Phi$ on any geometry $\Gamma$ is an unbranched
+              depth-$T$ protocol; conversely, every $\mathrm{QCcc}$ block whose sequential LOCC
+              measurement list is empty is a unitary dilation of the same depth.
+        \item Every measurement-free $k$-block $\mathrm{QCcc}$ protocol $\Phi$ of per-block depth
+              at most $\ell$ is both a $k$-block $\mathrm{QCcc}$ protocol of per-block depth at
+              most $\ell$ and an unbranched protocol of total depth at most $k\ell$.
+        \item On the physical-port ring of $N$ sites and $W\ge1$ wires per site, for arbitrary
+              environment set $D$ and arbitrary local dimension bound $B$, every depth-$T$ unitary
+              dilation (at separation $2T$) and every measurement-free $k$-block $\mathrm{QCcc}$
+              protocol of per-block depth at most $\ell$ (at separation $2k\ell$) satisfies exact
+              and approximate correlation factorization on site-aligned cuts $C(R),C(R')$ from both
+              wirewise and sitewise unit-trace product inputs~\cite{Piroli2021LOCC}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:qccc_port_ring_light_cone, thm:qccc_port_ring, thm:protocols_comp}
+    For~(1), ancilla preparation and partial trace are depth-$0$ onsite layers, so composing them
+    with the depth-$T$ unbranched unitary circuit yields a depth-$T$ unbranched protocol; when a
+    $\mathrm{QCcc}$ block has empty measurement list, its sequential LOCC circuit is a single
+    depth-$0$ onsite unitary layer that merges into the unitary circuit without increasing depth.
+    Part~(2) follows by induction on $k$ using Theorem~\ref{thm:qccc_port_ring} and protocol
+    composition (Theorem~\ref{thm:protocols_comp}), adding per-block depths to $k\ell$. Part~(3)
+    applies Theorem~\ref{thm:qccc_port_ring_light_cone} to~(1) and~(2).
+\end{proof}
+
+\begin{lemma}[Trivial-environment partial trace and all-zero product matrix unit]
+    \label{lem:qccc_unit_trace_and_zero_product}
+    \lean{QuantumCircuit.map_qcccTrace_unit_single, QuantumCircuit.piKronecker_single_zero}
+    \leanok
+    \uses{def:qccc_local_layers}
+    \begin{enumerate}
+        \item On any geometry $\Gamma$, tracing out a one-dimensional environment register on a
+              diagonal configuration matrix unit $\ketbra{(x,())}{(x,())}$ yields
+              $\ketbra{x}{x}$.
+        \item For any finite site set $S$ and $d\ge1$, the sitewise tensor product
+              $\bigotimes_{s\in S}\ketbra{0}{0}_s$ equals the global diagonal matrix unit
+              $\ketbra{0\cdots0}{0\cdots0}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:protocols_dilation_circuits}
+    Both identities follow directly entrywise from the definitions of the partial-trace circuit
+    and the sitewise Kronecker product.
+\end{proof}
+
+\begin{lemma}[Single-block depth-$0$ trailing unitary and measure-and-reset channels]
+    \label{lem:qccc_single_block_specializations}
+    \lean{QuantumCircuit.IsOneRoundConversion.exists_isQCccBlock_of_depth_zero,
+        QuantumCircuit.exists_isQCccBlock_depth_zero_reset}
+    \leanok
+    \uses{def:qccc_protocol, def:measurement_one_round}
+    \begin{enumerate}
+        \item On any geometry $\Gamma$ whose cells all have positive cost, if unit vectors
+              $\ket{\varphi},\ket{\psi}$ admit a one-round conversion of initial unitary depth
+              $T_1$ and trailing depth $0$ on a system whose local dimensions outside $D$ lie in
+              $[1,B]$, then a single $\mathrm{QCcc}$ block of depth at most $T_1$ maps
+              $\ketbra{\varphi}{\varphi}$ to $\ketbra{\psi}{\psi}$.
+        \item On any geometry $\Gamma$, any $D$, and any $1\le d\le B$, there is a single
+              depth-$0$ $\mathrm{QCcc}$ block $\Phi$ on $d$-level qudits satisfying
+              $\Phi(\rho)=\tr(\rho)\ketbra{0\cdots0}{0\cdots0}$ for every operator
+              $\rho$~\cite{Piroli2021LOCC}.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:qccc_one_round, lem:qccc_sequential_locc, lem:qccc_unit_trace_and_zero_product}
+    For~(1), every depth-$0$ unitary circuit on a positive-cost geometry has empty cell sets in
+    every layer and therefore factors as $\mu\bigotimes_s W_s$ with $|\mu|=1$ and onsite unitaries
+    $W_s$; absorbing $W_s$ into the post-measurement leaf corrections $V'(m)_s=W_s V(m)_s$ avoids
+    the second block of Theorem~\ref{thm:qccc_one_round}, leaving a single depth-$T_1$ block
+    mapping $\ketbra{\varphi}{\varphi}$ to
+    $\bigl(\sum_p |z_p|^2\bigr)\ketbra{\psi}{\psi}=\ketbra{\psi}{\psi}$ by trace preservation.
+    For~(2), measuring every site in the computational basis with empty unitary circuit and
+    applying the transposition $0\leftrightarrow m_s$ on each site $s$ sends every branch Kraus
+    operator to $\ketbra{0\cdots0}{m}$, giving
+    $\Phi(\rho)=\bigl(\sum_m \rho_{m,m}\bigr)\ketbra{0\cdots0}{0\cdots0}
+        =\tr(\rho)\ketbra{0\cdots0}{0\cdots0}$.
+\end{proof}
+
+\begin{theorem}[Classical-feedforward violation of light-cone factorization at depth $0$]
+    \label{thm:qccc_depth_zero_feedforward_counterexample}
+    \lean{QuantumCircuit.exists_isQCccBlock_depth_zero_correlated_portRing,
+        QuantumCircuit.exists_isQCccAsymptoticConversion_not_tendsto_connectedCorrelation_portRing}
+    \leanok
+    \uses{def:qccc_protocol, def:qccc_phase_equiv, def:protocols_port_ring, def:port_chain_and_cuts,
+        def:dynamics_graph_separated, def:protocols_asymptotic}
+    Let $W\ge1$ and $d\ge2$.
+    \begin{enumerate}
+        \item For every $N\ge2$, every ancilla wire set $D\subseteq\Fin{N}\times\Fin{W}$, and every
+              site $j\ne0$, there exists a single depth-$0$ $\mathrm{QCcc}$ block $\Phi$ on the
+              physical-port ring of $N$ sites and $W$ wires per site (dimension bound $d$) such
+              that for $\rho_0=\ketbra{0\cdots0}{0\cdots0}$ and the unit-norm single-wire
+              projectors $A=\ketbra{0}{0}_{(0,0)}\in\mathcal{A}_{C(\{0\})}$,
+              $B=\ketbra{0}{0}_{(j,0)}\in\mathcal{A}_{C(\{j\})}$,
+              \begin{align}
+                  \tr(\Phi(\rho_0)AB)                  & =\frac{1}{2}, &
+                  \tr(\Phi(\rho_0)A)\tr(\Phi(\rho_0)B) & =\frac{1}{4}.
+                  \notag
+              \end{align}
+        \item Choosing $j=\lfloor N/2\rfloor$ for every family $D_N\subseteq\Fin{N}\times\Fin{W}$
+              yields states $\sigma_N$ prepared from $\rho_N=\ketbra{0\cdots0}{0\cdots0}$ by
+              asymptotic $\mathrm{QCcc}$ conversion ($k=1$, depth $0$, error $0$) with unit-norm
+              observables $A_N\in\mathcal{A}_{C(\{0\})}$,
+              $B_N\in\mathcal{A}_{C(\{\lfloor N/2\rfloor\})}$ separated by distance
+              $\lfloor N/2\rfloor-1\to\infty$ whose connected correlation equals $\frac{1}{4}$ for
+              all $N\ge2$, so it does not tend to $0$, and no non-adaptive asymptotic conversion
+              exists from $\rho$ to $\sigma$ on the port ring~\cite{Piroli2021LOCC}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:qccc_port_ring_light_cone, lem:qccc_sequential_locc, lem:qccc_unit_trace_and_zero_product, lem:log_rpow_absorption}
+    Apply the $2\times2$ Hadamard gate on $\{0,1\}$ at wire $(0,0)$, measure wire $(0,0)$ in the
+    computational basis with empty unitary circuit, and apply the $0\leftrightarrow1$ swap at wire
+    $(j,0)$ conditioned on outcome $1$. The two nonzero branches produce
+    $\Phi(\rho_0)=\frac{1}{2}\bigl(\ketbra{0\cdots0}{0\cdots0}
+        +\ketbra{\mathbf{x}_{0,j}}{\mathbf{x}_{0,j}}\bigr)$ where $\mathbf{x}_{0,j}$ equals $1$ on
+    $(0,0)$ and $(j,0)$ and $0$ elsewhere, giving $\tr(\Phi(\rho_0)A)=\tr(\Phi(\rho_0)B)=
+        \tr(\Phi(\rho_0)AB)=\frac{1}{2}$ and connected correlation $\frac{1}{4}$. For~(2), if a
+    non-adaptive asymptotic conversion existed with depth $T_N\le C(1+\log(N+1))^p$ and error
+    $\varepsilon_N\to0$, then for large $N$ both $2T_N\le\lfloor N/2\rfloor-1$ and
+    $\varepsilon_N<\frac{1}{16}$, contradicting Theorem~\ref{thm:qccc_port_ring_light_cone}(3),
+    which gives $\frac{1}{4}\le\varepsilon_N(3+\varepsilon_N)<\frac{1}{4}$.
+\end{proof}
+
+\begin{theorem}[Pure-state $\mathrm{GHZ}$ witness and strict separation of $\mathrm{QCcc}$ from non-adaptive phases]
+    \label{thm:qccc_ghz_phase_separation}
+    \lean{QuantumCircuit.exists_isQCccBlock_withZeroAncillas_ghzState,
+        QuantumCircuit.exists_isQCccProtocol_ghzState_connectedCorrelation,
+        QuantumCircuit.isQCccPhaseEquivalent_zero_withZeroAncillas_ghzState,
+        QuantumCircuit.not_isAsymptoticConversion_zero_withZeroAncillas_ghzState,
+        QuantumCircuit.not_isBoundedAsymptoticConversion_zero_withZeroAncillas_ghzState,
+        QuantumCircuit.not_isPhaseEquivalent_zero_withZeroAncillas_ghzState,
+        QuantumCircuit.not_isBoundedPhaseEquivalent_zero_withZeroAncillas_ghzState}
+    \leanok
+    \uses{def:qccc_protocol, def:qccc_phase_equiv, def:ghz_state, def:dynamics_graph_separated,
+        def:protocols_asymptotic, def:port_bounded_asymptotic}
+    Let $\ket{\mathrm{GHZ}_M^{\mathrm{anc}}}$ denote the zero-ancilla-interleaved equal-weight
+    $\mathrm{GHZ}$ state on the qubit ring of $2M$ sites, and let
+    $\rho_M=\ketbra{0\cdots0}{0\cdots0}$.
+    \begin{enumerate}
+        \item For every $M\ge1$, a single depth-$2$ $\mathrm{QCcc}$ block on the ring of $2M$
+              qubits with $D=\emptyset$ and $B=2$ prepares
+              $\ketbra{\mathrm{GHZ}_M^{\mathrm{anc}}}{\mathrm{GHZ}_M^{\mathrm{anc}}}$ exactly from
+              $\rho_M$.
+        \item For every $M\ge3$, the resulting $1$-block depth-$2$ pure-state $\mathrm{QCcc}$
+              output has unit-norm single-site projectors $A,B$ at ring sites $0$ and
+              $2\lfloor M/2\rfloor$ separated by distance $2\lfloor M/2\rfloor-1\to\infty$ with
+              connected correlation
+              \begin{align}
+                  \tr(\sigma_M AB)-\tr(\sigma_M A)\tr(\sigma_M B) & =\frac{1}{4}.
+                  \notag
+              \end{align}
+        \item On the family of qubit rings of $2M$ sites (with $D=\emptyset$ and $B=2$), $\rho_M$
+              and $\ketbra{\mathrm{GHZ}_M^{\mathrm{anc}}}{\mathrm{GHZ}_M^{\mathrm{anc}}}$ are
+              $\mathrm{QCcc}$ phase equivalent, yet admit no non-adaptive asymptotic conversion, no
+              uniformly bounded non-adaptive asymptotic conversion, no non-adaptive phase
+              equivalence, and no uniformly bounded non-adaptive phase
+              equivalence~\cite[Example~1]{Piroli2021LOCC}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:qccc_single_block_specializations, thm:ghz_measurement,
+        lem:ghz_weighted_covariance, thm:protocols_ring_approx_correlations, lem:log_rpow_absorption}
+    Applying Lemma~\ref{lem:qccc_single_block_specializations}(1) to the $(T_1=2,T_2=0)$ one-round
+    $\mathrm{GHZ}$ preparation of Theorem~\ref{thm:ghz_measurement} yields~(1). Part~(2) evaluates
+    the single-site $|0\rangle\langle0|$ covariance on sites $0$ and $2\lfloor M/2\rfloor$ via
+    Lemma~\ref{lem:ghz_weighted_covariance}, giving
+    $\frac{1}{2}-\frac{1}{4}=\frac{1}{4}$ at separation $2\lfloor M/2\rfloor-1$. For~(3), pairing
+    the forward depth-$2$ block of~(1) with the backward depth-$0$ measure-and-reset block of
+    Lemma~\ref{lem:qccc_single_block_specializations}(2) establishes $\mathrm{QCcc}$ phase
+    equivalence, whereas a non-adaptive asymptotic conversion of depth $T_M\le C(1+\log(M+1))^p$
+    and error $\varepsilon_M\to0$ would satisfy $2T_M\le 2\lfloor M/2\rfloor-1$ and
+    $\varepsilon_M<\frac{1}{16}$ for large $M$, contradicting
+    Theorem~\ref{thm:protocols_ring_approx_correlations} since
+    $\frac{1}{4}\le\varepsilon_M(3+\varepsilon_M)<\frac{1}{4}$. The bounded and phase-equivalence
+    negations follow immediately.
+\end{proof}
+
 \input{chapter/ch22_ghz}
 
 \input{chapter/ch22_teleportation}

@@ -355,17 +355,25 @@ of the target, and contracts its complement.
 
 \begin{lemma}[Absorbing a logarithm into a positive power]
     \label{lem:log_rpow_absorption}
-    \lean{Real.exists_log_rpow_absorption, Real.exists_log_cube_absorption_constant}
+    \lean{Real.exists_log_rpow_absorption, Real.exists_log_cube_absorption_constant,
+        Real.not_eventually_linear_sub_le_polylog}
     \leanok
     Given real $a,M$, $b\ge0$, $c>0$ and $p>0$, there is $A\ge\max(1,M)$
     such that $a+b\log(A+1)\le cA^p$. Consequently, for $a,b\ge0$ and
     $K>0$ one can choose $A\ge\max(1,M)$ with
-    $K(a+b\log(A+1))^3\le A$.
+    $K(a+b\log(A+1))^3\le A$. In addition, for any real $a>0$, $b\in\R$,
+    $C\ge0$, and $p\in\N$, the inequality $aN-b\le C(1+\log(N+1))^p$ cannot
+    hold for all sufficiently large $N\in\N$.
 \end{lemma}
 \begin{proof}\leanok
     The logarithm and every constant are little-o of $x^p$ at infinity.
     Use $\log(A+1)\le\log2+\log A$ for $A\ge1$. For the cubic claim
     take $p=1/3$ and $c=K^{-1/3}$, then cube the nonnegative inequality.
+    For the linear-versus-polylogarithmic negation, set $K=(C+1)/a$, choose
+    $A\ge\max(N_0,4,2(|b|+1)/a)$ with
+    $2+\log(A+1)\le (2K)^{-1/(p+1)}A^{1/(p+1)}$, and take $N=\lceil A\rceil$;
+    raising to power $p+1$ gives
+    $C(1+\log(N+1))^p\le aA/2<aN-b$, contradicting $aN-b\le C(1+\log(N+1))^p$.
 \end{proof}
 
 \begin{lemma}[Geometric success growth with an additive trimming loss]

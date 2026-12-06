@@ -766,40 +766,6 @@ end DepthLowerBound
 
 section AsymptoticSeparation
 
-private theorem not_eventually_linear_le_polylog {c C : ℝ} (hc : 0 < c) (hC : 0 ≤ C) (p : ℕ) :
-    ¬ ∀ᶠ N : ℕ in atTop, ((N : ℝ) - 1) / c ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p := by
-  intro hev; obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.mp hev
-  let K : ℝ := c * (C + 1); have hK : 0 < K := by positivity
-  let r : ℝ := 1 / ((p + 1 : ℕ) : ℝ)
-  obtain ⟨A, hA1, hAM, hbound⟩ := Real.exists_log_rpow_absorption 2 1 ((1 / (2 * K)) ^ r)
-    (max (N₀ : ℝ) 4) r zero_le_one (by positivity) (by positivity)
-  let N : ℕ := Nat.ceil A
-  have hNA : A ≤ (N : ℝ) := Nat.le_ceil A
-  have hNN₀ : N₀ ≤ N := by exact_mod_cast (le_max_left (N₀ : ℝ) 4).trans (hAM.trans hNA)
-  have hN4 : (4 : ℝ) ≤ (N : ℝ) := (le_max_right (N₀ : ℝ) 4).trans (hAM.trans hNA)
-  have hNA1 : (N : ℝ) ≤ A + 1 := (Nat.ceil_lt_add_one (by linarith)).le
-  have hlog2 : Real.log 2 ≤ 1 := by
-    have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num); linarith
-  have hstep : 1 + Real.log ((N : ℝ) + 1) ≤ 2 + 1 * Real.log (A + 1) := by
-    have hlog := Real.log_le_log (by linarith) (show (N : ℝ) + 1 ≤ 2 * (A + 1) by linarith)
-    rw [Real.log_mul (by norm_num) (by linarith)] at hlog; linarith
-  have hlogN : 0 ≤ Real.log ((N : ℝ) + 1) := Real.log_nonneg (by linarith)
-  have hpow := pow_le_pow_left₀ (by linarith) (hstep.trans hbound) (p + 1)
-  rw [mul_pow, show ((1 / (2 * K)) ^ r) ^ (p + 1) = 1 / (2 * K) by
-      simpa [r, one_div] using Real.rpow_inv_natCast_pow (by positivity : 0 ≤ 1 / (2 * K))
-        (Nat.succ_ne_zero p),
-    show (A ^ r) ^ (p + 1) = A by
-      simpa [r, one_div] using Real.rpow_inv_natCast_pow (by linarith : 0 ≤ A)
-        (Nat.succ_ne_zero p)] at hpow
-  have h1 : (N : ℝ) - 1 ≤ c * C * (1 + Real.log ((N : ℝ) + 1)) ^ p := by
-    have h := hN₀ N hNN₀; rw [div_le_iff₀ hc] at h; linarith
-  have h2 : c * C * (1 + Real.log ((N : ℝ) + 1)) ^ p ≤ K * (1 / (2 * K) * A) :=
-    (mul_le_mul_of_nonneg_right (by dsimp only [K]; nlinarith) (pow_nonneg (by linarith) p)).trans
-      ((mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by linarith) (Nat.le_succ p)) hK.le).trans
-        (mul_le_mul_of_nonneg_left hpow hK.le))
-  have h3 : K * (1 / (2 * K) * A) = A / 2 := by field_simp [hK.ne']
-  linarith
-
 private theorem not_polylog_of_approx_bound {d c : ℕ} [NeZero d] (hd : 2 ≤ d) (hc : 0 < c)
     {P : (N : ℕ) → 2 ≤ N → ℕ → ℝ → Prop}
     (hbound : ∀ N (hN : 2 ≤ N) T ε,
@@ -810,7 +776,8 @@ private theorem not_polylog_of_approx_bound {d c : ℕ} [NeZero d] (hd : 2 ≤ d
   rintro ⟨p, C, ε, hC, hε, hev⟩
   have hεsmall : ∀ᶠ N in atTop, ε N ≤ 1 / 4 :=
     (hε.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4))).mono fun _ h ↦ h.le
-  refine not_eventually_linear_le_polylog (Nat.cast_pos.mpr hc) hC p ?_
+  refine Real.not_eventually_linear_sub_le_polylog
+    (a := 1 / (c : ℝ)) (b := 1 / (c : ℝ)) (by positivity) hC p ?_
   filter_upwards [hev, hεsmall, eventually_ge_atTop 2] with N hN hεN hN2
   obtain ⟨T, hT, hP⟩ := hN hN2
   have hd_ge2 : (2 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
@@ -827,7 +794,7 @@ private theorem not_polylog_of_approx_bound {d c : ℕ} [NeZero d] (hd : 2 ≤ d
     rw [div_le_iff₀ (Nat.cast_pos.mpr hc)]
     have h1 : ((N - 1 : ℕ) : ℝ) ≤ ((c * T : ℕ) : ℝ) := by exact_mod_cast hnat
     rw [Nat.cast_sub (by omega), Nat.cast_one, Nat.cast_mul] at h1; linarith
-  exact hreal.trans hT
+  simpa only [sub_div, one_div_mul_eq_div] using hreal.trans hT
 
 /-- **Depth-`1` enlarged-site asymptotic conversion for unbounded `B(N) = d ^ N`.** -/
 theorem isAsymptoticConversion_bellState_unbounded_ring {d : ℕ} [NeZero d] :

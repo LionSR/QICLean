@@ -26,6 +26,7 @@ import QICLean.Circuit.Compile.PortEntanglementBound
 import QICLean.Circuit.Compile.PortEntanglementSeparation
 import QICLean.Circuit.Compile.PortLightCone
 import QICLean.Circuit.Compile.QCccDepthLowerBound
+import QICLean.Circuit.Compile.QCccLightCone
 import QICLean.Circuit.Compile.QCccPort
 import QICLean.Circuit.Compile.SwapRouting
 import QICLean.Circuit.Compile.UnblockPort
