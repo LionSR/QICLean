@@ -32,6 +32,7 @@ import QICLean.Channel.Positive.PureStateTraceNorm
 import QICLean.Channel.Positive.QuantumChernoff
 import QICLean.Channel.Positive.QuantumChernoffConverse
 import QICLean.Channel.Positive.ReductionCriterion
+import QICLean.Channel.Positive.ReferenceReplacementOptimization
 import QICLean.Channel.Positive.StateMinorization
 import QICLean.Channel.Positive.StateMinorizationExamples
 import QICLean.Channel.Positive.TraceMemoryAdaptedBlocks
@@ -46,6 +47,7 @@ import QICLean.Channel.Positive.TraceMemoryPullback
 import QICLean.Channel.Positive.TraceMemoryRates
 import QICLean.Channel.Positive.TraceMemoryReplacement
 import QICLean.Channel.Positive.TraceMemorySaturation
+import QICLean.Channel.Positive.TraceMemoryStationaryDecay
 import QICLean.Channel.Positive.TraceMemoryStationaryState
 import QICLean.Channel.Positive.TraceMemoryStationaryUniqueness
 import QICLean.Channel.Positive.TraceNormContractionCoefficient

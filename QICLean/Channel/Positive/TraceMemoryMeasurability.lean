@@ -298,7 +298,11 @@ theorem measure_channelPullbackWindow_coefficient_mem_eq_forward
   exact hm.symm.trans (congrArg (fun S : Set Ω => μ S) heq)
 
 /-- For an invertible ergodic shift, the same intrinsic block criterion
-also gives almost-sure memory loss from the remote past at every terminal. -/
+also gives almost-sure memory loss from the remote past at every terminal.
+Kept here as the direct elementary route via `θ⁻¹`-recurrence in
+`TraceMemoryErgodicBlocks`; see
+`ae_channelPullback_decay_all_terminals_iff_posMeasure_lt_of_ergodic` in
+`TraceMemoryStationaryDecay` for the noninvertible generalization. -/
 theorem ae_tendsto_traceMemoryCoefficient_channelPullbackWindow_of_posMeasure_lt
     [IsFiniteMeasure μ] {θ : Ω ≃ᵐ Ω} (hT : ∀ t, Measurable (T t))
     (hstate : ∀ ω t, Set.MapsTo (T t ω) (densityMatrices d) (densityMatrices d))
@@ -315,7 +319,10 @@ theorem ae_tendsto_traceMemoryCoefficient_channelPullbackWindow_of_posMeasure_lt
     hq hq₁ hgood
 
 /-- For an invertible ergodic shift, the intrinsic criterion is equivalent
-also to almost-sure memory loss from the remote past at every terminal. -/
+also to almost-sure memory loss from the remote past at every terminal.
+Kept here as the direct elementary invertible-shift route; see
+`ae_channelPullback_decay_all_terminals_iff_posMeasure_lt_of_ergodic` in
+`TraceMemoryStationaryDecay` for the strictly more general noninvertible version. -/
 theorem ae_tendsto_traceMemoryCoefficient_channelPullbackWindow_iff_posMeasure_lt
     [IsFiniteMeasure μ] {θ : Ω ≃ᵐ Ω} (hT : ∀ t, Measurable (T t))
     (hstate : ∀ ω t, Set.MapsTo (T t ω) (densityMatrices d) (densityMatrices d))

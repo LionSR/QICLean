@@ -614,9 +614,11 @@ depend on the common values there.
 
 \begin{lemma}[Simultaneous diagonalization]
     \label{lem:commuting_hermitian}
-    \lean{Matrix.exists_unitary_diagonal_of_commute}
+    \lean{Matrix.exists_unitary_diagonal_of_commute,
+        Matrix.exists_unitary_diagonal_of_pairwise_commute}
     \leanok
-    Commuting Hermitian matrices are diagonal in a common orthonormal basis.
+    Every finite pairwise commuting family of Hermitian matrices is diagonal
+    in a common orthonormal basis.
 \end{lemma}
 \begin{proof}\leanok
     The joint eigenspaces form an orthogonal internal direct sum; collect
