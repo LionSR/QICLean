@@ -272,7 +272,8 @@ theorem regionMatrix_vonNeumannEntropy_congr_region
 For any density matrix `ρ` and any two disjoint regions `R, T`,
 `S(ρ_{R ∪ T}) ≤ S(ρ_R) + S(ρ_T)`.
 
-Source: Wolf, Chapter 8, Section 8.2 (subadditivity of von Neumann entropy). -/
+Derived from `Entropy.subadditivity` via the disjoint-union product identification
+`regionUnionEquiv`; supports ALVV, arXiv:1602.08828v2, Section 6. -/
 theorem regionMatrix_vonNeumannEntropy_union_le
     {ρ : Matrix ((v : V) → β v) ((v : V) → β v) ℂ}
     (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) (R T : Finset V) (hRT : Disjoint R T) :
@@ -296,7 +297,8 @@ theorem regionMatrix_vonNeumannEntropy_union_le
 For any Hermitian matrix `ρ` and any region `A`, the bipartite quantum mutual information of `ρ`
 reindexed across `(A, Aᶜ)` equals `S(ρ_A) + S(ρ_{Aᶜ}) - S(ρ)`.
 
-Source: Wolf, Chapter 8, Section 8.2. -/
+Source: Wolf, *Quantum Channels & Operations*, Chapters 1 and 8 (matching
+`Entropy.mutualInformation_submatrix_prod_equiv`). -/
 theorem mutualInformation_cutEquiv_eq
     (ρ : Matrix ((v : V) → β v) ((v : V) → β v) ℂ) (hρ : ρ.IsHermitian) (A : Finset V) :
     let eA := (Fintype.equivFin (RegionConfig β A)).symm

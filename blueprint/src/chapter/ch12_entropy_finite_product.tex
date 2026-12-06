@@ -61,10 +61,20 @@ The empty product has one element.
     exterior configurations of $A$ and configurations of $A^c$.
 \end{theorem}
 \begin{proof}\leanok
-    Under the canonical identification of $(A^c)^c$ with $A$, splitting a
-    configuration along $A^c$ matches splitting along $A$ with factors
-    exchanged. Reindexing the sum over exterior configurations gives entrywise
-    equality.
+    Let $\iota_A\colon E_\Lambda \to E_A \times E_{A^c}$ denote the canonical
+    cut bijection separating sites in $A$ from sites in $A^c$, and let
+    $f\colon E_{(A^c)^c}\to E_A$ and $g\colon E_{A^c}\to E_{A^c}$ be the
+    canonical restrictions identifying exterior configurations of $A^c$ with
+    $E_A$ and configurations on $A^c$ with exterior configurations of $A$. Then
+    $\iota_{A^c}^{-1}(x, z) = \iota_A^{-1}(f(z), g(x))$ for every
+    $x\in E_{A^c}$ and $z\in E_{(A^c)^c}$. Expanding both sides entrywise and
+    reindexing the sum along $f$ gives
+    \[
+        \rho_{A^c}(x,y)
+        = \sum_{z\in E_{(A^c)^c}} \rho\bigl(\iota_{A^c}^{-1}(x,z),\iota_{A^c}^{-1}(y,z)\bigr)
+        = \sum_{w\in E_A} \rho\bigl(\iota_A^{-1}(w,g(x)),\iota_A^{-1}(w,g(y))\bigr)
+        = \bigl(\tr_L(\rho\circ\iota_A^{-1})\bigr)\bigl(g(x),g(y)\bigr).
+    \]
 \end{proof}
 
 \begin{theorem}[Regional von Neumann entropy respects region equality]

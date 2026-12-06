@@ -38,7 +38,8 @@ and von Neumann entropy `log (dim G)`. Taking `G = ⊤` on `ℂ^d` recovers the 
 
 ## References
 
-* M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8, Section 8.2, Eq. (8.15).
+* Derived from the spectral definition of von Neumann entropy (M. Wolf,
+  *Quantum Channels & Operations: Guided Tour*, Chapter 8, Section 8.2, Eq. (8.15)).
 * I. Arad, Z. Landau, U. Vazirani, and T. Vidick, arXiv:1602.08828v2, proof of Theorem
   `thm:al-dg`, lines 1080–1099.
 -/
@@ -127,8 +128,8 @@ theorem range_toEuclideanLin_maximallyMixedState
 For any nonzero subspace `G ⊆ ℂ^α`, the normalized orthogonal projection `ρ_G = (dim G)⁻¹ • P_G`
 has von Neumann entropy `log (dim G)`.
 
-Source: Wolf, Chapter 8, Section 8.2, Eq. (8.15); ALVV, arXiv:1602.08828v2, proof of Theorem
-`thm:al-dg`, lines 1080–1099. -/
+Derived from the spectral entropy definition (Wolf, Chapter 8, Section 8.2, Eq. (8.15));
+supports ALVV, arXiv:1602.08828v2, proof of Theorem `thm:al-dg`, lines 1080–1099. -/
 theorem vonNeumannEntropy_maximallyMixedState
     {G : Submodule ℂ (EuclideanSpace ℂ α)} (hG : G ≠ ⊥) :
     vonNeumannEntropy G.maximallyMixedState G.maximallyMixedState_posSemidef.isHermitian =
@@ -172,7 +173,7 @@ namespace Matrix
 /-- **Von Neumann entropy of the maximally mixed state on `ℂ^d`.**
 For `d ≠ 0`, `S(d⁻¹ • 1_d) = log d`.
 
-Source: Wolf, Chapter 8, Section 8.2, Eq. (8.15). -/
+Derived from the spectral entropy definition (Wolf, Chapter 8, Section 8.2, Eq. (8.15)). -/
 theorem vonNeumannEntropy_maximallyMixedOn {d : ℕ} [NeZero d] :
     vonNeumannEntropy (maximallyMixedOn (dA := d))
         (maximallyMixedOn_posSemidef (dA := d)).isHermitian =
