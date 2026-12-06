@@ -577,6 +577,12 @@ def rectTwoSidedMul {p q r s : ℕ}
   map_add' C₁ C₂ := by simp [Matrix.mul_add, Matrix.add_mul]
   map_smul' c C := by simp [Matrix.mul_smul, Matrix.smul_mul]
 
+/-- On square matrices, `(LinearMap.mulLeft ℂ A).comp (LinearMap.mulRight ℂ B)` coincides with
+`rectTwoSidedMul A B`. -/
+theorem mulLeft_comp_mulRight_eq_rectTwoSidedMul {D : ℕ} (A B : Matrix (Fin D) (Fin D) ℂ) :
+    (LinearMap.mulLeft ℂ A).comp (LinearMap.mulRight ℂ B) = rectTwoSidedMul A B :=
+  LinearMap.ext fun C ↦ by simp [rectTwoSidedMul, Matrix.mul_assoc]
+
 private lemma finrank_range_rectTwoSidedMul {p q r s : ℕ}
     (A : Matrix (Fin p) (Fin q) ℂ) (B : Matrix (Fin r) (Fin s) ℂ) :
     Module.finrank ℂ (LinearMap.range (rectTwoSidedMul A B)) = A.rank * B.rank := by
@@ -771,11 +777,10 @@ lemma finrank_map_add_finrank_inf_range_eq (S : Submodule ℂ Mat) (X Y : Mat) :
     Module.finrank ℂ (S.map Φ) + Module.finrank ℂ (W ⊓ LinearMap.range Ψ : Submodule ℂ Mat) =
       X.rank * Y.rank := by
   intro Φ Ψ W
-  have hΦ : Φ = rectTwoSidedMul Yᴴ X :=
-    LinearMap.ext fun A ↦ by simp [Φ, rectTwoSidedMul, Matrix.mul_assoc]
-  have hΨ : Ψ = rectTwoSidedMul X Yᴴ :=
-    LinearMap.ext fun C ↦ by simp [Ψ, rectTwoSidedMul, Matrix.mul_assoc]
-  rw [hΦ, hΨ]
+  change Module.finrank ℂ (S.map ((LinearMap.mulLeft ℂ Yᴴ).comp (LinearMap.mulRight ℂ X))) +
+      Module.finrank ℂ (W ⊓ LinearMap.range ((LinearMap.mulLeft ℂ X).comp
+        (LinearMap.mulRight ℂ Yᴴ)) : Submodule ℂ Mat) = X.rank * Y.rank
+  rw [mulLeft_comp_mulRight_eq_rectTwoSidedMul, mulLeft_comp_mulRight_eq_rectTwoSidedMul]
   exact finrank_map_add_finrank_inf_range_rect_eq S X Y
 
 /-- **Two-shot zero-error vanishing up to codimension seven (all dimensions).**

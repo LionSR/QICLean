@@ -2015,13 +2015,16 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \begin{theorem}[Rectangular two-sided rank-nullity and sharp determinantal compression]
     \label{thm:rect_two_sided_rank_sum_and_bound}
     \lean{Kraus.rectTwoSidedMul,
+        Kraus.mulLeft_comp_mulRight_eq_rectTwoSidedMul,
         Kraus.finrank_map_add_finrank_inf_range_rect_eq,
         Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul}
     \leanok
     For any $p,q,r,s\in\N$ and matrices $A\in M_{p\times q}(\C)$ and
     $B\in M_{r\times s}(\C)$, write
     $R_{A,B}:M_{q\times r}(\C)\to M_{p\times s}(\C)$ for the rectangular
-    two-sided multiplication $R_{A,B}(C)=A C B$.
+    two-sided multiplication $R_{A,B}(C)=A C B$, which coincides on square
+    matrices $A,B\in\MN{D}$ with the composition of left multiplication by $A$
+    and right multiplication by $B$.
     \begin{enumerate}
         \item For any $m,n\in\N$, any subspace $S\subseteq\MN{m}$ with
               trace-orthogonal complement $W=S^\perp$, and any rectangular

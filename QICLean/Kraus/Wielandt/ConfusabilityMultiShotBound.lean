@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Algebra.Matrix.RankOneFactorization
 import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 
 /-!
@@ -100,30 +101,6 @@ private lemma not_hasKShotZeroErrorBit_zero (E : Mat →ₗ[ℂ] Mat) :
     simp [Matrix.trace, Matrix.diag, Matrix.mul_apply]
   rw [hmul, h0t, h1t, mul_one] at horth
   exact one_ne_zero horth
-
-private lemma exists_vecMulVec_of_rank_le_one {N : ℕ} {Z : Matrix (Fin N) (Fin N) ℂ}
-    (hZne : Z ≠ 0) (hZle : Z.rank ≤ 1) :
-    ∃ u w : Fin N → ℂ, u ≠ 0 ∧ w ≠ 0 ∧ Z = vecMulVec u w := by
-  classical
-  obtain ⟨i₀, j₀, hij⟩ : ∃ i₀ j₀, Z i₀ j₀ ≠ 0 := by
-    by_contra h; push Not at h; exact hZne (Matrix.ext h)
-  let u : Fin N → ℂ := Z.col j₀
-  have hu : u ≠ 0 := fun h0 ↦ hij (congrFun h0 i₀)
-  have hu_mem : u ∈ LinearMap.range Z.mulVecLin :=
-    ⟨Pi.single j₀ (1 : ℂ), by ext i; simp [u]⟩
-  have hle : ℂ ∙ u ≤ LinearMap.range Z.mulVecLin :=
-    Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hu_mem)
-  have heq : ℂ ∙ u = LinearMap.range Z.mulVecLin :=
-    Submodule.eq_of_le_of_finrank_le hle (by rw [finrank_span_singleton hu]; exact hZle)
-  have hcol : ∀ j : Fin N, ∃ c : ℂ, c • u = Z.col j := fun j ↦
-    Submodule.mem_span_singleton.mp (heq ▸ ⟨Pi.single j (1 : ℂ), by ext i; simp⟩)
-  choose w hw using hcol
-  have hZeq : Z = vecMulVec u w := by
-    ext i j
-    have h := congrFun (hw j) i
-    simpa [vecMulVec_apply, mul_comm] using h.symm
-  have hwne : w ≠ 0 := fun h0 ↦ hZne (by rw [hZeq, h0]; ext i j; simp [vecMulVec_apply])
-  exact ⟨u, w, hu, hwne, hZeq⟩
 
 private lemma succShot_trace_eq {k : ℕ} (e : (Fin k → Fin D) ≃ Fin (D ^ k))
     (φ ψ : (Fin (k + 1) → Fin D) → ℂ) (A : Mat) (M : Fin k → Mat) :
@@ -290,7 +267,19 @@ theorem exists_reshaped_succShot_rank_bounds {ι : Type*} [Fintype ι]
   have hW₁_rank : ∀ Z ∈ W₁, Z ≠ 0 → 1 < Z.rank := by
     rintro _ ⟨A, hA, rfl⟩ hne
     by_contra hle
-    obtain ⟨u, w, hu, hw, hZeq⟩ := exists_vecMulVec_of_rank_le_one hne (by omega)
+    have hrank1 : (Φ A).rank = 1 := by
+      have hpos : 0 < (Φ A).rank := by
+        by_contra h0
+        have hbot : LinearMap.range (Φ A).mulVecLin = ⊥ :=
+          Submodule.finrank_eq_zero.mp (show (Φ A).rank = 0 by omega)
+        apply hne; ext i j
+        have hz : (Φ A) *ᵥ Pi.single j (1 : ℂ) = 0 := by
+          have hm : (Φ A) *ᵥ Pi.single j (1 : ℂ) ∈ (⊥ : Submodule ℂ (Fin (D ^ k) → ℂ)) :=
+            hbot ▸ LinearMap.mem_range_self (Φ A).mulVecLin (Pi.single j 1)
+          rwa [Submodule.mem_bot] at hm
+        simpa [Matrix.mulVec_single_one] using congrFun hz i
+      omega
+    obtain ⟨u, w, hu, hw, hZeq⟩ := Matrix.exists_eq_vecMulVec_of_rank_eq_one (Φ A) hrank1
     apply hprev
     rw [hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow]
     refine ⟨fun b ↦ star (u (e b)), fun d ↦ w (e d), ?_, ?_, fun M hM ↦ ?_⟩

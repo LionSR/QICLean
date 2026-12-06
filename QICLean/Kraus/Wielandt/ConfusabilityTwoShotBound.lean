@@ -306,10 +306,9 @@ theorem finrank_le_of_le_range_mulLeft_mulRight {A B : Mat} {r : ℕ}
     (hU_le : U ≤ LinearMap.range ((LinearMap.mulLeft ℂ A).comp (LinearMap.mulRight ℂ B)))
     (hU_rank : ∀ M ∈ U, M ≠ 0 → r < M.rank) :
     Module.finrank ℂ U ≤ A.rank * (B.rank - r) - 1 := by
-  have hEq : (LinearMap.mulLeft ℂ A).comp (LinearMap.mulRight ℂ B) = rectTwoSidedMul A B :=
-    LinearMap.ext fun C ↦ by simp [rectTwoSidedMul, Matrix.mul_assoc]
+  rw [mulLeft_comp_mulRight_eq_rectTwoSidedMul] at hU_le
   obtain ⟨V, hVfin, hVrank⟩ :=
-    exists_rank_preserving_submodule_of_le_range_rectTwoSidedMul (hEq ▸ hU_le) hU_rank
+    exists_rank_preserving_submodule_of_le_range_rectTwoSidedMul hU_le hU_rank
   rw [← hVfin]
   exact finrank_le_of_forall_rank_gt ha hr hrb V hVrank
 
@@ -324,10 +323,9 @@ theorem finrank_le_of_le_range_mulLeft_mulRight_right {A B : Mat} {r : ℕ}
     (hU_le : U ≤ LinearMap.range ((LinearMap.mulLeft ℂ A).comp (LinearMap.mulRight ℂ B)))
     (hU_rank : ∀ M ∈ U, M ≠ 0 → r < M.rank) :
     Module.finrank ℂ U ≤ B.rank * (A.rank - r) - 1 := by
-  have hEq : (LinearMap.mulLeft ℂ A).comp (LinearMap.mulRight ℂ B) = rectTwoSidedMul A B :=
-    LinearMap.ext fun C ↦ by simp [rectTwoSidedMul, Matrix.mul_assoc]
+  rw [mulLeft_comp_mulRight_eq_rectTwoSidedMul] at hU_le
   obtain ⟨V, hVfin, hVrank⟩ :=
-    exists_rank_preserving_submodule_of_le_range_rectTwoSidedMul (hEq ▸ hU_le) hU_rank
+    exists_rank_preserving_submodule_of_le_range_rectTwoSidedMul hU_le hU_rank
   rw [← hVfin]
   exact finrank_le_of_forall_rank_gt_right hb hr hra V hVrank
 

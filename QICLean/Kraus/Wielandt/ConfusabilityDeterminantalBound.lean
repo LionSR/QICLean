@@ -625,9 +625,8 @@ theorem finrank_le_mul_sub_of_le_range_mulLeft_mulRight {A B : Mat} {r : ℕ}
     (hU_le : U ≤ LinearMap.range ((LinearMap.mulLeft ℂ A).comp (LinearMap.mulRight ℂ B)))
     (hU_rank : ∀ M ∈ U, M ≠ 0 → r < M.rank) :
     Module.finrank ℂ U ≤ (A.rank - r) * (B.rank - r) := by
-  have hEq : (LinearMap.mulLeft ℂ A).comp (LinearMap.mulRight ℂ B) = rectTwoSidedMul A B :=
-    LinearMap.ext fun C ↦ by simp [rectTwoSidedMul, Matrix.mul_assoc]
-  exact finrank_le_mul_sub_of_le_range_rectTwoSidedMul (hEq ▸ hU_le) hU_rank
+  rw [mulLeft_comp_mulRight_eq_rectTwoSidedMul] at hU_le
+  exact finrank_le_mul_sub_of_le_range_rectTwoSidedMul hU_le hU_rank
 
 /-! ### Sharp universal confusability-span lower bound -/
 
