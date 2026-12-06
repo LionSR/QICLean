@@ -1,0 +1,135 @@
+\section{Matrix variance and distance from the scalars}
+
+The right variance is the version that uses $A^\dagger A$, rather than
+$AA^\dagger$ or their mean. The mixed-state right-sided radius identity is
+part of \cite[Theorem~9]{Audenaert2010VarianceBounds}. No normality
+assumption is needed. The statements below do not include pure-state
+attainment of the variance maximum.
+
+\begin{definition}[Right energy and variance]
+    \label{def:matrix_right_variance}
+    \lean{Matrix.rightEnergy,Matrix.rightVariance}
+    \leanok
+    For a density matrix $\rho$, set
+    $m_A(\rho)=\operatorname{tr}(A\rho)$,
+    $E_A(\rho)=\operatorname{Re}\operatorname{tr}(A^\dagger A\rho)$,
+    and $V_A(\rho)=E_A(\rho)-|m_A(\rho)|^2$.
+\end{definition}
+
+\begin{lemma}[Scalar recentering]
+    \label{lem:matrix_right_variance_centering}
+    \lean{Matrix.rightEnergy_sub_scalar_eq_rightVariance_add,Matrix.rightVariance_sub_scalar}
+    \leanok
+    For every scalar $c$,
+    $E_{A-cI}(\rho)=V_A(\rho)+|m_A(\rho)-c|^2$ and
+    $V_{A-cI}(\rho)=V_A(\rho)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:matrix_right_variance}
+    Expand $(A-cI)^\dagger(A-cI)$, using $\operatorname{tr}(\rho)=1$
+    and $\operatorname{tr}(A^\dagger\rho)=\overline{\operatorname{tr}(A\rho)}$.
+    The two cross terms give the mixed term in $|m_A(\rho)-c|^2$.
+    Subtract the squared expectation of $A-cI$ to obtain invariance.
+\end{proof}
+
+\begin{lemma}[Maximizing right energy]
+    \label{lem:matrix_right_energy_norm}
+    \lean{Matrix.PosSemidef.l2_opNorm_eq_maxEigenvalue,
+      Matrix.rightEnergy_le_sq_l2_opNorm,Matrix.exists_pureState_rightEnergy_eq_sq_l2_opNorm}
+    \leanok
+    In positive dimension, the operator norm of a positive semidefinite
+    matrix equals its largest eigenvalue. For every $A$, the maximum
+    of $E_A$ over densities is $\|A\|_{\mathrm{op}}^2$, and a pure state
+    attains it.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:matrix_right_variance}
+    Unitary diagonalization identifies the positive semidefinite matrix
+    norm with its largest eigenvalue. Applying this to $A^\dagger A$,
+    whose norm is $\|A\|_{\mathrm{op}}^2$, yields for every density matrix $\rho$
+    \begin{align}
+      E_A(\rho)=\operatorname{Re}\operatorname{tr}(A^\dagger A\rho)
+        \le \lambda_{\max}(A^\dagger A)\operatorname{tr}(\rho)
+        = \lambda_{\max}(A^\dagger A)
+        = \|A\|_{\mathrm{op}}^2,
+    \end{align}
+    with equality at the pure state $\rho=vv^\dagger$ for a unit
+    eigenvector $v$ achieving $\lambda_{\max}(A^\dagger A)$.
+\end{proof}
+
+\begin{lemma}[Variance-maximizing states center the energy]
+    \label{lem:matrix_right_variance_peak}
+    \lean{Matrix.exists_rightVariance_maximizer,
+      Matrix.rightEnergy_centered_le_rightVariance_of_maximizer}
+    \leanok
+    In positive dimension, $V_A$ attains a maximum on the density
+    matrices. For any maximizer $\rho$ and $c=m_A(\rho)$, every density
+    $\sigma$ satisfies $E_{A-cI}(\sigma)\le V_A(\rho)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:matrix_right_variance_centering}
+    The function $V_A$ is continuous on the compact set of densities.
+    For a maximizing $\rho$, write $B=A-cI$ and
+    $\rho_t=(1-t)\rho+t\sigma$ for $0\le t\le1$.
+    Then $m_B(\rho_t)=t m_B(\sigma)$ and $E_B(\rho)=V_A(\rho)$.
+    Using affinity of the energy and invariance under the shift,
+    \begin{align}
+      V_A(\rho_t)=V_A(\rho)+t\bigl(E_B(\sigma)-V_A(\rho)\bigr)
+        -t^2 |m_B(\sigma)|^2 .
+    \end{align}
+    If the coefficient of $t$ is positive, a sufficiently small
+    positive $t$ increases the variance, contrary to maximality.
+\end{proof}
+
+\begin{theorem}[Exact right variance radius and unique scalar minimizer]
+    \label{thm:matrix_right_variance_scalar_certificate}
+    \lean{Matrix.rightVariance_scalar_certificate,Matrix.rightVariance_maximizer_iff,
+      Matrix.existsUnique_min_rightVariance_scalar}
+    \leanok
+    In positive dimension, the maximum right variance is
+    $\min_c\|A-cI\|_{\mathrm{op}}^2$. A maximizing $\rho$ gives the unique
+    optimal scalar $c=m_A(\rho)$, and for every $z$,
+    \begin{align}
+      \|A-zI\|_{\mathrm{op}}^2\ge
+        V_A(\rho)+|c-z|^2 .
+    \end{align}
+    Conversely, a density whose variance equals the squared operator norm
+    after shifting by its own expectation is a maximizer.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:matrix_right_variance_centering,lem:matrix_right_energy_norm,
+      lem:matrix_right_variance_peak}
+    At the expectation of the maximizer, the energy bound for all densities
+    and the attaining pure state give $\|A-cI\|_{\mathrm{op}}^2\le V_A(\rho)$.
+    Evaluating the energy at $\rho$ gives the reverse inequality.
+    Evaluating at the same $\rho$ with a competing scalar $z$ proves
+    the displacement bound and uniqueness. For the converse, recenter the
+    energy of any competing density at $c$ and use the operator-norm bound.
+\end{proof}
+
+\begin{theorem}[Range of a maximizing density matrix]
+    \label{thm:matrix_right_variance_norming_range}
+    \lean{Matrix.rightVariance_maximizer_iff_centered_gram_mul}
+    \leanok
+    For a density $\rho$ let $B=A-m_A(\rho)I$. Then $\rho$ maximizes $V_A$
+    if and only if $B^\dagger B\rho=\|B\|_{\mathrm{op}}^2\rho$.
+    Equivalently, the range of $\rho$ lies in the top eigenspace of $B^\dagger B$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:matrix_right_variance_scalar_certificate,lem:matrix_right_energy_norm}
+    The matrix $G=\|B\|_{\mathrm{op}}^2I-B^\dagger B$ is positive semidefinite.
+    Its trace pairing with $\rho$ is $\|B\|_{\mathrm{op}}^2-V_A(\rho)$, which is zero
+    exactly at a maximizer. For two positive semidefinite matrices, a zero
+    trace pairing forces their product to vanish. Thus $G\rho=0$ at any
+    maximizer, and the converse follows by taking traces.
+\end{proof}

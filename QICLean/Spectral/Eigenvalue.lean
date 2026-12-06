@@ -13,6 +13,7 @@ import QICLean.Spectral.Eigenvalue.AnticommutingEvenDimension
 import QICLean.Spectral.Eigenvalue.CompactSVD
 import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
 import QICLean.Spectral.Eigenvalue.ConstantTracePowers
+import QICLean.Spectral.Eigenvalue.DiagonalExpectation
 import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
 import QICLean.Spectral.Eigenvalue.GlobalGap
@@ -27,7 +28,9 @@ import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Spectral.Eigenvalue.MatrixProjectiveTensor
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.Eigenvalue.MatrixVarianceRadius
 import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
+import QICLean.Spectral.Eigenvalue.NumericalRange
 import QICLean.Spectral.Eigenvalue.PositiveRayleighEigenvalue
 import QICLean.Spectral.Eigenvalue.RitzCompression
 import QICLean.Spectral.Eigenvalue.RitzSubspace
@@ -35,6 +38,7 @@ import QICLean.Spectral.Eigenvalue.SemisimpleTracePowers
 import QICLean.Spectral.Eigenvalue.ShiftedDensityClipping
 import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
+import QICLean.Spectral.Eigenvalue.SupportCompressionNorming
 import QICLean.Spectral.Eigenvalue.TailTraceNorm
 import QICLean.Spectral.Eigenvalue.VariationalBound
 import QICLean.Spectral.Eigenvalue.WordAlgebra

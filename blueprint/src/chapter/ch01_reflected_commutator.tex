@@ -1,0 +1,119 @@
+\section{Reflection tests for the norm of a matrix commutator}
+
+For a square complex matrix $A$, write $D_A(X)=AX-XA$. The norm on
+matrices is the operator norm on Euclidean space, and the norm on $D_A$
+is the induced norm on this matrix space. A single reflected vector
+gives a lower bound. If that bound matches the estimate from a scalar
+translate, the same reflection proves sharpness with an arbitrary finite
+reference. This is a finite-dimensional version of the reflection argument
+in \cite[Lemma~3 and Theorem~4]{Stampfli1970NormDerivation}; the statements
+below take a centered norming vector as a hypothesis rather than proving
+its existence for every matrix \cite{gap:stampfli70_centered_norming}.
+
+\begin{lemma}[Reflection in a unit line]
+    \label{lem:matrix_unit_line_reflection}
+    \lean{Matrix.unitLineReflection, Matrix.unitLineReflection_hermitian_unitary,
+      Matrix.unitLineReflection_mulVec_unit_and_orthogonal}
+    \leanok
+    Let $v$ be a unit vector. Then $J_v=2vv^*-I$ is Hermitian and
+    unitary, fixes $v$, and sends every vector perpendicular to $v$ to
+    its negative.
+\end{lemma}
+\begin{proof}\leanok
+    The operator $P=vv^*$ satisfies $P^*=P$ and $P^2=P$, since $v^*v=1$.
+    Consequently $(2P-I)^*=2P-I$ and $(2P-I)^2=I$. Evaluating
+    $J_v w=2(v^*w)v-w$ gives the two actions.
+\end{proof}
+
+\begin{lemma}[Scalar upper bound]
+    \label{lem:matrix_commutator_scalar_upper}
+    \lean{Matrix.commutatorCLM_sub_smul_one, Matrix.norm_commutatorCLM_le_two_mul}
+    \leanok
+    For every complex scalar $c$, $D_{A-cI}=D_A$ and
+    $\|D_A\|\le 2\|A-cI\|$.
+\end{lemma}
+\begin{proof}\leanok
+    A scalar matrix commutes with every $X$. Apply the triangle
+    inequality and submultiplicativity to
+    $(A-cI)X-X(A-cI)$ and divide the resulting bound by $\|X\|$ when $X\ne0$.
+\end{proof}
+
+\begin{lemma}[A reflected vector detects the perpendicular component]
+    \label{lem:matrix_commutator_reflection_lower}
+    \lean{Matrix.commutatorCLM_unitLineReflection_mulVec,
+      Matrix.two_mul_perpendicular_residual_le_norm_commutator,
+      Matrix.four_mul_centered_vector_energy_le_norm_commutatorCLM_sq}
+    \leanok
+    For a unit vector $v$, put $a=v^*Av$. Then
+    $D_A(J_v)v=2(Av-av)$, so $\|D_A(J_v)\|\ge 2\|Av-av\|$ and
+    \begin{align}
+      4\bigl(\|Av\|^2-|a|^2\bigr)\le\|D_A\|^2.
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:matrix_unit_line_reflection}
+    Use $J_vv=v$ in the first product and
+    $J_vAv=2av-Av$ in the second. Testing on the unit vector proves
+    the first norm estimate. The residual is perpendicular to $v$, so
+    Pythagoras gives $\|Av-av\|^2=\|Av\|^2-|a|^2$. The reflection is
+    unitary and has norm one in the nonzero space containing $v$.
+\end{proof}
+
+\begin{theorem}[A centered norming vector certifies equality]
+    \label{thm:matrix_commutator_centered_norming}
+    \lean{Matrix.norm_commutatorCLM_eq_of_centered_norming}
+    \leanok
+    Suppose $v$ is a unit vector with
+    $v^*(A-cI)v=0$ and $\|(A-cI)v\|=\|A-cI\|$. Then
+    \begin{align}
+      \|D_A(J_v)\|=\|D_A\|=2\|A-cI\|.
+    \end{align}
+    In particular, $c$ minimizes $d\mapsto\|A-dI\|$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:matrix_unit_line_reflection,lem:matrix_commutator_scalar_upper,lem:matrix_commutator_reflection_lower}
+    Apply the lower bound to $A-cI$, for which the perpendicular
+    residual equals $(A-cI)v$. Since $\|J_v\|=1$, the test is bounded
+    by $\|D_A\|$. The scalar upper bound now gives equality. Applying
+    that bound with any other scalar $d$ proves optimality of $c$.
+\end{proof}
+
+\begin{lemma}[Bounds after adjoining a finite identity]
+    \label{lem:matrix_commutator_reference_bounds}
+    \lean{Matrix.commutatorCLM_kronecker_one_apply,
+      Matrix.norm_commutatorCLM_kronecker_one_le_two_mul,
+      Matrix.norm_commutatorCLM_le_kronecker_one,
+      Matrix.norm_commutatorCLM_kronecker_one_eq_of_scalar_bound}
+    \leanok
+    For any nonzero finite reference and any complex scalar $c$,
+    \begin{align}
+      \|D_A\|\le\|D_{A\otimes I}\|\le2\|A-cI\|.
+    \end{align}
+    If the ordinary derivation reaches the scalar bound, the enlarged
+    derivation has the same norm.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:matrix_commutator_scalar_upper}
+    The tensor embedding $X\mapsto X\otimes I$ preserves products and
+    operator norms. Thus on an embedded test the commutator is the
+    embedding of $D_A(X)$, proving the lower bound. For the upper bound
+    use the scalar translate of $A\otimes I$, which is exactly
+    $(A-cI)\otimes I$. The estimate applies to every test on the enlarged
+    space.
+\end{proof}
+
+\begin{corollary}[The reflection attains the enlarged norm]
+    \label{cor:matrix_commutator_reference_reflection}
+    \lean{Matrix.norm_commutatorCLM_kronecker_one_attained}
+    \leanok
+    In the setting of Theorem~\ref{thm:matrix_commutator_centered_norming},
+    $J_v\otimes I$ is a Hermitian unitary and attains
+    $\|D_{A\otimes I}\|=2\|A-cI\|$ for every nonzero finite reference.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:matrix_unit_line_reflection,thm:matrix_commutator_centered_norming,lem:matrix_commutator_reference_bounds}
+    The embedding preserves adjoints and identities, hence
+    Hermiticity and unitarity. The norm of the embedded commutator
+    on $J_v\otimes I$ is the original norm on $J_v$, which equals
+    the enlarged upper bound.
+\end{proof}

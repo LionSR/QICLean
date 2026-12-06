@@ -1,0 +1,56 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+\title{Centered Norming Vector Hypothesis in Stampfli's Derivation Norm Theorem}
+\author{}
+\date{2026-12-06}
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{The printed theorem}
+
+Stampfli~\cite[Theorem~4]{Stampfli1970NormDerivation} proves unconditionally
+that for every bounded operator $A$ on a Hilbert space, the inner derivation
+$D_A(X)=AX-XA$ satisfies
+\begin{align}
+    \lVert D_A\rVert = 2\inf_{c\in\mathbb C}\lVert A-cI\rVert.
+    \label{eq:stampfli70_unconditional}
+\end{align}
+In finite dimension, Stampfli obtains a centered norming unit vector $v$ at
+the optimal scalar $c$ via his maximal numerical range
+argument~\cite[Lemma~2]{Stampfli1970NormDerivation}, and then applies the
+reflection test $J_v=2vv^*-I$~\cite[Lemma~3]{Stampfli1970NormDerivation} to
+certify both $\lVert D_A\rVert=2\lVert A-cI\rVert$ and optimality of $c$.
+
+\section{The formalized statement}
+
+The reflection certification theorems\footnote{Formal declarations:
+    \leanid{Matrix.norm_commutatorCLM_eq_of_centered_norming} and
+    \leanid{Matrix.norm_commutatorCLM_kronecker_one_attained} in
+    \doclink{QICLean/Analysis/Exponential/ReflectedCommutatorNorm}.}
+assume a unit vector $v$ and scalar $c\in\mathbb C$ satisfying both
+$v^*(A-cI)v=0$ and $\lVert(A-cI)v\rVert=\lVert A-cI\rVert$, and conclude
+$\lVert D_A\rVert=\lVert D_{A\otimes I}\rVert=2\lVert A-cI\rVert$ together
+with optimality of $c$.
+
+\section{Elimination plan}
+
+The companion modules \doclink{QICLean/Spectral/Eigenvalue/MatrixVarianceRadius}
+and \doclink{QICLean/Spectral/Eigenvalue/SupportCompressionNorming} already
+establish the maximizing-variance Gram characterization
+(\leanid{Matrix.rightVariance_maximizer_iff_centered_gram_mul}) and support
+compression lifting of norming vectors
+(\leanid{Matrix.exists_density_compression_lifting_norming_vectors}), while
+\doclink{QICLean/Spectral/Eigenvalue/NumericalRange} proves pure-state
+attainment of numerical-range values. Combining these with
+\cite[Lemma~2]{Stampfli1970NormDerivation} will discharge the existence of
+$(c,v)$ unconditionally for every finite matrix $A$, resolving this scope
+restriction.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}
