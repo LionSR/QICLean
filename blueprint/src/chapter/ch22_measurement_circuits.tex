@@ -1094,17 +1094,17 @@ $N$ in asymptotic phase equivalence.
     Let $N,B\in\N$.
     \begin{enumerate}
         \item \emph{Fixed-order bounded sequential classical control} along a site list
-              $\mathrm{order}$ on the ring of $N$ sites is generated inductively by:
+              $\pi$ on the ring of $N$ sites is generated inductively by:
               (i)~the identity on bases of cardinality in $[1,B]$ along any remaining
-              duplicate-free list $\mathrm{order}$;
+              duplicate-free list $\pi$;
               (ii)~prefixing an onsite layer of trace-preserving Kraus families with bases in
-              $[1,B]$ without changing $\mathrm{order}$; and
-              (iii)~measuring a site $s_0\notin\mathrm{rest}$ via a single-site trace-preserving
+              $[1,B]$ without changing $\pi$; and
+              (iii)~measuring a site $s_0\notin\pi'$ via a single-site trace-preserving
               Kraus family and branching on the outcome to a fixed-order continuation along the
-              same remaining list $\mathrm{rest}$.
+              same remaining list $\pi'$.
         \item A \emph{fixed-order bounded block} of depth $T$ composes a $B$-bounded protocol of
               depth at most $T$ on the ring with fixed-order bounded sequential classical control
-              along some site list $\mathrm{order}$; a \emph{$K$-block fixed-order bounded adaptive
+              along some site list $\pi$; a \emph{$K$-block fixed-order bounded adaptive
               protocol} of total quantum depth $T$ composes $K$ fixed-order bounded blocks with a
               trailing $B$-bounded protocol whose depths sum to at most $T$.
         \item A state $\rho$ admits a \emph{fixed-order bounded adaptive $\varepsilon$-approximate
@@ -1142,7 +1142,7 @@ $N$ in asymptotic phase equivalence.
     The fixed-order bounded adaptive hierarchy satisfies the following structural properties:
     \begin{enumerate}
         \item For every fixed-order bounded sequential classical-control map along
-              $\mathrm{order}$, the list $\mathrm{order}$ has no duplicate entries, all input and
+              $\pi$, the list $\pi$ has no duplicate entries, all input and
               output local bases have cardinality in $[1,B]$, the relation is monotone in $B$, is
               closed under left composition with an onsite layer of trace-preserving Kraus families
               with bases in $[1,B]$, and embeds into bounded sequential classical control on
@@ -1164,8 +1164,8 @@ $N$ in asymptotic phase equivalence.
         lem:random_kraus_trace_norm_contraction}
     Part~(1) follows by structural induction on the derivation of fixed-order bounded sequential
     classical control: the base case assumes duplicate-freeness and dimension bounds, onsite
-    prefixing preserves $\mathrm{order}$ and composes on the left directly by the onsite clause,
-    and each measurement step prepends $s_0\notin\mathrm{rest}$ while shrinking the unmeasured
+    prefixing preserves $\pi$ and composes on the left directly by the onsite clause,
+    and each measurement step prepends $s_0\notin\pi'$ while shrinking the unmeasured
     site budget in bounded sequential control. Part~(2) follows by induction on $K$, merging the
     trailing quantum circuit of the first protocol into the leading circuit of the second and
     lifting monotonicity and the forgetful inclusions from~(1) and
@@ -1196,12 +1196,12 @@ $N$ in asymptotic phase equivalence.
     \uses{def:qccc_protocol, def:qccc_phase_equiv, def:qccc_ordered_bounded_adaptive,
         lem:qccc_ordered_bounded_adaptive_props}
     On any geometry $\Gamma$, prepending an onsite unitary layer to a sequential single-site
-    local-operations circuit preserves its measurement list $\mathrm{sites}$. Specializing to the
+    local-operations circuit preserves its measurement list $\pi$. Specializing to the
     ring of $N$ sites with empty environment set $D=\emptyset$ and dimension bound $B\in\N$:
     \begin{enumerate}
         \item Every sequential single-site local-operations circuit along a site list
-              $\mathrm{sites}$ on bases of cardinality in $[1,B]$ is a fixed-order bounded
-              sequential classical-control map along $\mathrm{sites}$.
+              $\pi$ on bases of cardinality in $[1,B]$ is a fixed-order bounded
+              sequential classical-control map along $\pi$.
         \item Every depth-$\ell$ $\mathrm{QCcc}$ block is a depth-$\ell$ fixed-order bounded block,
               and every $k$-block depth-$\ell$ $\mathrm{QCcc}$ protocol whose input dimensions lie
               in $[1,B]$ is a $k$-block fixed-order bounded adaptive protocol of total quantum
@@ -1215,7 +1215,7 @@ $N$ in asymptotic phase equivalence.
     \uses{lem:qccc_local_layers, lem:qccc_sequential_locc,
         lem:qccc_ordered_bounded_adaptive_props}
     Absorbing a prepended onsite unitary $W$ into the leading onsite unitary $V$ of a sequential
-    local-operations circuit replaces $V$ by $VW$ without changing $\mathrm{sites}$. By induction
+    local-operations circuit replaces $V$ by $VW$ without changing $\pi$. By induction
     on the sequential measurement list, each step applies an onsite unitary layer followed by a
     single-site computational-basis projective measurement (whose branch operators are rank-$1$
     single-site projectors) and branches along the same tail list, proving~(1). When $D=\emptyset$,
@@ -1255,7 +1255,7 @@ $N$ in asymptotic phase equivalence.
         \item On any geometry $\Gamma$ with environment set $D$ and bound $B$, prepending a
               depth-$T_1$ unitary dilation to a depth-$T_2$ $\mathrm{QCcc}$ block produces a single
               depth-$(T_1+T_2)$ $\mathrm{QCcc}$ block.
-        \item Every fixed-order bounded sequential classical-control map along $\mathrm{order}$
+        \item Every fixed-order bounded sequential classical-control map along $\pi$
               admits a uniform-rank normal form with intermediate local space $\Fin{B}$ at every
               site: onsite channels at the next measured site are absorbed into its single-site
               instrument, onsite channels at unmeasured sites commute to the leaves, and each
@@ -1313,7 +1313,7 @@ $N$ in asymptotic phase equivalence.
     Let $N\ge2$, $d\ge1$, $m\ge1$, $B\le d^m$, and let $D_N=\{(i,w)\in\Fin{N}\times\Fin{2m+1}\colon
     w\ne0\}$ be the non-port wire set on the port ring with $2m+1$ wires per site.
     \begin{enumerate}
-        \item Every uniform-rank normal-form control map along $\mathrm{order}$ compiles at depth
+        \item Every uniform-rank normal-form control map along $\pi$ compiles at depth
               $0$ into a single $\mathrm{QCcc}$ block on the port ring with environments on $D_N$
               and port dimension bound $d$ between site-concentrated wire systems on wire $2$.
         \item Every depth-$T_1$ fixed-order bounded block compiles into a single depth-$2mT_1$
@@ -1337,9 +1337,9 @@ $N$ in asymptotic phase equivalence.
         thm:port_bounded_asymptotic_compile, lem:random_kraus_trace_norm_contraction}
     For~(1), because $2m+1\ge3$, each site $i$ carries two non-port ancilla wires $w_1=1$ and
     $w_2=2$ in $D_N$. At depth $0$, a whole-site unitary layer prepares a $B$-dimensional Bell
-    pair across $(i,w_1)$ and $(i,w_2)$ for each measured site $i\in\mathrm{order}$ while moving
+    pair across $(i,w_1)$ and $(i,w_2)$ for each measured site $i\in\pi$ while moving
     the logical state from $(i,w_2)$ onto $(i,w_1)$. Sequential single-site local operations along
-    the wire list $\{(i,w_1)\colon i\in\mathrm{order}\}$ then apply the outcome-conditioned
+    the wire list $\{(i,w_1)\colon i\in\pi\}$ then apply the outcome-conditioned
     Stinespring dilation and Bell-basis measurement unitary on $(i,w_1)$, measure wire $(i,w_1)$
     once, and apply the inverse Pauli teleportation frame on $(i,w_2)$, followed at the leaves by
     the leaf Stinespring unitaries on $(i,w_2)$; tracing out the environment registers in $D_N$
