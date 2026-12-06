@@ -13,18 +13,19 @@
 
 \section{The printed theorem}
 
-Stampfli, \emph{The norm of a derivation}, Pacific J.\ Math.\ \textbf{33}
-(1970), 737--747, \href{https://doi.org/10.2140/pjm.1970.33.737}{Theorem~4},
-proves unconditionally that for every bounded operator $A$ on a Hilbert space,
-the inner derivation $D_A(X)=AX-XA$ satisfies
+Stampfli~\cite[Theorem~4]{Stampfli1970NormDerivation}
+(\href{https://doi.org/10.2140/pjm.1970.33.737}{Pacific J.\ Math.\ \textbf{33}
+(1970), 737--747}) proves unconditionally that for every bounded operator $A$
+on a Hilbert space, the inner derivation $D_A(X)=AX-XA$ satisfies
 \begin{align}
     \lVert D_A\rVert = 2\inf_{c\in\mathbb C}\lVert A-cI\rVert.
     \label{eq:stampfli70_unconditional}
 \end{align}
-In finite dimension, Stampfli obtains a centered norming unit vector $v$
-at the optimal scalar $c$ (via his Lemma~2 on the maximal numerical range)
-and then applies the reflection test $J_v=2vv^*-I$ (his Lemma~3) to certify
-both $\lVert D_A\rVert=2\lVert A-cI\rVert$ and optimality of $c$.
+In finite dimension, Stampfli obtains a centered norming unit vector $v$ at
+the optimal scalar $c$ via his maximal numerical range
+argument~\cite[Lemma~2]{Stampfli1970NormDerivation}, and then applies the
+reflection test $J_v=2vv^*-I$~\cite[Lemma~3]{Stampfli1970NormDerivation} to
+certify both $\lVert D_A\rVert=2\lVert A-cI\rVert$ and optimality of $c$.
 
 \section{The formalized statement}
 
@@ -46,8 +47,11 @@ establish the maximizing-variance Gram characterization
 compression lifting of norming vectors
 (\leanid{Matrix.exists_density_compression_lifting_norming_vectors}), while
 \doclink{QICLean/Spectral/Eigenvalue/NumericalRange} proves pure-state
-attainment of numerical-range values. Combining these with Stampfli's Lemma~2
-will discharge the existence of $(c,v)$ unconditionally for every finite matrix
-$A$, resolving this scope restriction.
+attainment of numerical-range values. Combining these with
+\cite[Lemma~2]{Stampfli1970NormDerivation} will discharge the existence of
+$(c,v)$ unconditionally for every finite matrix $A$, resolving this scope
+restriction.
 
+\bibliographystyle{alpha}
+\bibliography{references}
 \end{document}

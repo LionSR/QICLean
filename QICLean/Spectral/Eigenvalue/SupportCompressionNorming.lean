@@ -89,7 +89,6 @@ theorem isometry_mul_conjTranspose_eq_supportProj_of_positive_diagonal
       conv_lhs => rw [hW]
       rw [← Matrix.mul_assoc, hright, ← hW]
 
-
 /-- A scalar left action on a positive matrix is exactly the same
 scalar action on its support projection. The multiplier need not be Hermitian. -/
 theorem mul_posSemidef_eq_smul_iff_mul_supportProj_eq_smul {ρ : Matrix n n ℂ}

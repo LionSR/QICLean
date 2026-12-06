@@ -747,11 +747,10 @@ $v$ is multiplied by a nonzero scalar.
     Spectral decomposition writes any density matrix $\rho$ with
     orthonormal eigenvectors $v_i$ and eigenvalues $\lambda_i\ge 0$
     satisfying $\sum_i\lambda_i=1$ as
-    \[
-      \rho=\sum_i \lambda_i v_i v_i^\dagger,
-      \qquad
-      \operatorname{Tr}(A\rho)=\sum_i \lambda_i\,(v_i^\dagger A v_i),
-    \]
+    \begin{align}
+      \rho &= \sum_i \lambda_i v_i v_i^\dagger, \\
+      \operatorname{Tr}(A\rho) &= \sum_i \lambda_i\,(v_i^\dagger A v_i),
+    \end{align}
     which is a convex combination of points of $W(A)$ and therefore
     belongs to $W(A)$. Conversely each
     unit vector specifies a density matrix $uu^\dagger$ with the

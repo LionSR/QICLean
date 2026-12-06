@@ -47,9 +47,9 @@ hypothesis rather than proving its existence for every matrix
     \leanok
     For a unit vector $v$, put $a=v^*Av$. Then
     $D_A(J_v)v=2(Av-av)$, so $\|D_A(J_v)\|\ge 2\|Av-av\|$ and
-    \[
+    \begin{align}
       4\bigl(\|Av\|^2-|a|^2\bigr)\le\|D_A\|^2.
-    \]
+    \end{align}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:matrix_unit_line_reflection}
@@ -66,9 +66,9 @@ hypothesis rather than proving its existence for every matrix
     \leanok
     Suppose $v$ is a unit vector with
     $v^*(A-cI)v=0$ and $\|(A-cI)v\|=\|A-cI\|$. Then
-    \[
+    \begin{align}
       \|D_A(J_v)\|=\|D_A\|=2\|A-cI\|.
-    \]
+    \end{align}
     In particular, $c$ minimizes $d\mapsto\|A-dI\|$.
 \end{theorem}
 \begin{proof}\leanok
@@ -87,9 +87,9 @@ hypothesis rather than proving its existence for every matrix
       Matrix.norm_commutatorCLM_kronecker_one_eq_of_scalar_bound}
     \leanok
     For any nonzero finite reference and any complex scalar $c$,
-    \[
+    \begin{align}
       \|D_A\|\le\|D_{A\otimes I}\|\le2\|A-cI\|.
-    \]
+    \end{align}
     If the ordinary derivation reaches the scalar bound, the enlarged
     derivation has the same norm.
 \end{lemma}
