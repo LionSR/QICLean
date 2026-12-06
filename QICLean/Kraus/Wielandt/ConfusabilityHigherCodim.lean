@@ -27,12 +27,14 @@ complement \(S(K)^\perp\) of the confusability span \(S(K)\):
    and \(E_K\) is positivity-improving with \(D^2 \le \dim_{\mathbb{C}} S(K) + 7\), then
    \(E_K\) admits no two-shot zero-error bit.
 
-**Scope restriction (general dimension \(D \ge 4\)):** the all-shot vanishing theorems here
+**Scope restriction (general dimension \(D \ge 5\)):** the all-shot vanishing theorems here
 cover simultaneously unitarily diagonalizable (and commuting) orthogonal complements
 \(S(K^{[n]})^\perp\) of arbitrary dimension, and the two-shot vanishing theorem covers all
-positivity-improving channels with \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 7\).
-All-shot regularized vanishing in the intermediate window \(q(E_K) \le n < i(K)\) for \(D \ge 4\)
-with non-commuting \(S(K^{[n]})^\perp\) of dimension at least two remains open; see
+positivity-improving channels with \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 7\); the
+all-shot \(D \le 4\) and \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 8\) closure in
+`ConfusabilityMultiShotBound.lean` removes the intermediate-window restriction unconditionally for
+\(D \le 4\). All-shot regularized vanishing in the intermediate window \(q(E_K) \le n < i(K)\) for
+\(D \ge 5\) with non-commuting \(S(K^{[n]})^\perp\) of dimension at least \(9\) remains open; see
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results

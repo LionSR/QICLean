@@ -42,11 +42,13 @@ assuming trace preservation):
    channel with \(D \le 6\) or with \(\operatorname{codim}_{\mathbb{C}} S(K) \le 23\) transmits a
    two-shot zero-error bit.
 
-**Scope restriction (general dimension \(D \ge 4\)):** the two-shot vanishing theorems proved here
+**Scope restriction (general dimension \(D \ge 5\)):** the two-shot vanishing theorems proved here
 close \(k = 2\) unconditionally for \(D \le 6\) and through
 \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 23\) in every dimension (without trace
-preservation). Multi-shot vanishing for \(k \ge 3\) when \(D \ge 4\) with non-commuting
-\(S(K^{[n]})^\perp\) of dimension at least two, together with \(k = 2\) when \(D \ge 7\) and
+preservation), while `ConfusabilityMultiShotBound.lean` closes all-shot regularized vanishing
+unconditionally for \(D \le 4\) and through \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 8\).
+Multi-shot vanishing for \(k \ge 3\) when \(D \ge 5\) with non-commuting \(S(K^{[n]})^\perp\) of
+dimension at least \(9\), together with \(k = 2\) when \(D \ge 7\) and
 \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \ge 24\), remains open; see
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 

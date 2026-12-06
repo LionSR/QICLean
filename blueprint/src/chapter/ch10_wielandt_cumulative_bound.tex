@@ -1575,20 +1575,15 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \end{lemma}
 
 \begin{proof}\leanok
+    \uses{thm:rect_two_sided_rank_sum_and_bound}
     For~(1), expanding the matrix product trace and the two-copy inner product
     in the computational basis pairs each term
     $\overline{\varphi(a,b)}A_{a,c}\psi(c,d)B_{b,d}$ identically on both sides.
-    For~(2), cycling factors inside the trace gives
-    $\tr(\Psi(C)A)=\tr(C\Phi(A))$ for all $A,C\in\MN{D}$. Nondegeneracy and
-    reflexivity of the bilinear trace pairing yield
-    $(\ker\Phi)^\perp=\ran\Psi$ and hence
-    $W\cap\ran\Psi=(S+\ker\Phi)^\perp$. Identifying $\Phi$ via column stacking
-    with $Y^\dagger\otimes X^T$ gives
-    $\dim_{\C}\ran\Phi=\rank(Y^\dagger)\rank(X^T)=\rank(X)\rank(Y)$. Combining
-    rank-nullity for $\Phi$ and $\Phi|_S$ with
-    $\dim_{\C}(S+\ker\Phi)+\dim_{\C}(S\cap\ker\Phi)=\dim_{\C} S+\dim_{\C}\ker\Phi$
-    and $\dim_{\C}(S+\ker\Phi)^\perp=D^2-\dim_{\C}(S+\ker\Phi)$ yields the
-    identity.
+    For~(2), specializing the rectangular two-sided rank-nullity identity of
+    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}(1) to $m=n=D$ yields
+    $\dim_{\C}\Phi(S)+\dim_{\C}(W\cap\ran\Psi)=\rank(X)\rank(Y)$ directly,
+    since $R_{Y^\dagger,X}(A)=Y^\dagger A X$ and
+    $R_{X,Y^\dagger}(C)=X C Y^\dagger$ on $\MN{D}$.
 \end{proof}
 
 \begin{theorem}[Two-shot zero-error vanishing through codimension seven]
@@ -1898,13 +1893,13 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $N\le\operatorname{ht}(\overline{\mathfrak{m}}_0)\le s=mn-\dim_{\C} U$ and
     hence $\dim_{\C} U\le mn-N=(m-r)(n-r)$.
 
-    For~(2), choosing left-invertible column and row factorizations
-    $P(P_L A)=A$ and $B(R_R R)=B$ of sizes $\rank(A)$ and $\rank(B)$ as in
-    Theorem~\ref{thm:rank_avoiding_matrix_subspace_bound} defines the
-    compression $f(Z)=P_L Z R_R\in M_{\rank(A)\times\rank(B)}(\C)$ satisfying
-    $P f(Z) R=Z$ for all $Z\in U$. Hence $f$ is injective on $U$ and
-    $\rank(Z)\le\rank(f(Z))$, so applying~(1) to $f(U)$ gives
-    $\dim_{\C} U=\dim_{\C} f(U)\le(\rank(A)-r)_+(\rank(B)-r)_+$.
+    For~(2), specializing the rectangular two-sided range bound of
+    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}(2) to $p=q=r=s=D$
+    (which compresses $U\subseteq\ran(C\mapsto A C B)$ into
+    $M_{\rank(A)\times\rank(B)}(\C)$ via
+    Theorem~\ref{thm:rank_avoiding_matrix_subspace_bound}(2) and applies~(1) to
+    the compressed image) gives
+    $\dim_{\C} U\le(\rank(A)-r)_+(\rank(B)-r)_+$.
 \end{proof}
 
 \begin{theorem}[Sharp universal confusability-span lower bound for positivity-improving maps]
