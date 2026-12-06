@@ -1,0 +1,173 @@
+\section{Minimum gain of tensor products}
+
+\begin{definition}[Minimum gain of a rectangular matrix]
+    \label{def:rectangular_l2_min_gain}
+    \lean{Matrix.l2MinGain, Matrix.l2MinGain_of_isEmpty}
+    \leanok
+    For a rectangular complex matrix $A$, write
+    \begin{align}
+      g(A)&=\inf_{\lVert x\rVert=1}\lVert Ax\rVert \notag
+    \end{align}
+    for its minimum gain. We set $g(A)=0$ when the input space is zero,
+    so that there are no unit inputs. The norm is Euclidean.
+\end{definition}
+
+\begin{theorem}[Attainment and the sharp lower bound]
+    \label{thm:rectangular_l2_min_gain_attainment}
+    \lean{Matrix.exists_unit_toEuclideanLin_norm_eq_l2MinGain,
+      Matrix.l2MinGain_le_norm_toEuclideanLin_of_unit, Matrix.l2MinGain_nonneg,
+      Matrix.l2MinGain_mul_norm_le, Matrix.le_l2MinGain_of_unit}
+    \leanok
+    \uses{def:rectangular_l2_min_gain}
+    Every input satisfies $\lVert Ax\rVert\ge g(A)\lVert x\rVert$. If the
+    input space is nonzero, $g(A)\ge0$ and some unit vector attains it.
+    Thus any lower bound valid on all unit inputs is at most $g(A)$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Continuity gives a minimizer on the nonempty compact unit sphere.
+    For nonzero $x$, normalize the input and rescale:
+    \begin{align}
+        \lVert Ax\rVert
+          &= \lVert x\rVert\,\left\lVert A\frac{x}{\lVert x\rVert}\right\rVert
+           \ge g(A)\lVert x\rVert.
+    \end{align}
+    At zero the inequality is equality. Evaluate any competing lower bound
+    at a unit minimizer.
+\end{proof}
+
+\begin{corollary}[Positive gain and injectivity]
+    \label{cor:rectangular_l2_min_gain_pos_injective}
+    \lean{Matrix.l2MinGain_pos_iff_injective}
+    \leanok
+    A rectangular matrix with a nonzero input space is injective exactly
+    when its minimum gain is positive. Unlike the smallest \emph{nonzero}
+    singular value, the gain vanishes for a noninjective map.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:rectangular_l2_min_gain_attainment}
+    When $g(A)>0$ the lower bound gives
+    \begin{align}
+        x\in\ker A &\implies 0=\lVert Ax\rVert\ge g(A)\lVert x\rVert
+                     \implies x=0.
+    \end{align}
+    If $A$ is injective, its unit minimizer cannot have zero output.
+\end{proof}
+
+\begin{lemma}[Rectangular action on vectors]
+    \label{lem:rectangular_action_on_vectors}
+    \lean{Matrix.norm_toEuclideanLin_apply_le, Matrix.toEuclideanLin_kronecker_vecKron}
+    \leanok
+    For every rectangular $A$, $\lVert Ax\rVert\le\lVert A\rVert_\infty\lVert x\rVert$.
+    For matrices $A,B$ with compatible inputs $x,y$,
+    $(A\otimes B)(x\otimes y)=Ax\otimes By$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:kronecker_vectors}
+    The first bound is the defining bound for the operator norm. For the
+    second identity, evaluate the product at the output pair $(i,j)$:
+    \begin{align}
+        ((A\otimes B)(x\otimes y))_{i,j}
+          &= \sum_{a,b} A_{ia}B_{jb}x_a y_b \\
+          &= \left(\sum_a A_{ia}x_a\right)\left(\sum_b B_{jb}y_b\right)
+           = (Ax)_i(By)_j .
+    \end{align}
+\end{proof}
+
+\begin{lemma}[Stability of minimum gain]
+    \label{lem:rectangular_l2_min_gain_perturbation}
+    \lean{Matrix.abs_l2MinGain_sub_le}
+    \leanok
+    Matrices $A,B$ of the same size satisfy
+    $|g(A)-g(B)|\le\lVert A-B\rVert_\infty$, including in zero input dimension.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:rectangular_l2_min_gain_attainment, def:rectangular_l2_min_gain,
+      lem:rectangular_action_on_vectors}
+    If there is a unit input, choose a unit minimizer $x$ for $B$ and use
+    $g(A)\le\lVert Ax\rVert\le\lVert A-B\rVert_\infty+\lVert Bx\rVert$.
+    Exchange $A$ and $B$ for the other direction. Both gains vanish in
+    zero input dimension.
+\end{proof}
+
+\begin{lemma}[Lower bounds on arbitrary tensor inputs]
+    \label{lem:kronecker_action_lower_gain}
+    \lean{Matrix.norm_sq_eq_sum_snd_slices,
+      Matrix.norm_sq_eq_sum_fst_slices,
+      Matrix.mul_norm_le_toEuclideanLin_kronecker_one,
+      Matrix.mul_norm_le_toEuclideanLin_one_kronecker,
+      Matrix.mul_norm_le_toEuclideanLin_kronecker}
+    \leanok
+    Suppose $a,b\ge0$, $\lVert Ax\rVert\ge a\lVert x\rVert$, and
+    $\lVert By\rVert\ge b\lVert y\rVert$ for all factor inputs. Then
+    $A\otimes I$ and $I\otimes B$ have the respective lower bounds
+    $a$ and $b$, and $(A\otimes B)$ has lower bound $ab$ even on inputs
+    that are not product vectors.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:matrix_euclidean_action}
+    For $A\otimes I$, fix the identity coordinate $j$ and write $z_j$
+    for the slice of $z$ along that coordinate. The squared norm is
+    \begin{align}
+      \lVert(A\otimes I)z\rVert^2
+      &=\sum_j\lVert Az_j\rVert^2
+      \ge a^2\sum_j\lVert z_j\rVert^2=a^2\lVert z\rVert^2. \notag
+    \end{align}
+    The other amplification uses slices in the opposite order.
+    Factor $A\otimes B=(A\otimes I)(I\otimes B)$ and compose the two bounds.
+\end{proof}
+
+\begin{theorem}[Exact rectangular Kronecker minimum gain]
+    \label{thm:rectangular_kronecker_min_gain}
+    \lean{Matrix.l2MinGain_kronecker, Matrix.exists_product_unit_attains_l2MinGain_kronecker}
+    \leanok
+    For all rectangular complex $A,B$, $g(A\otimes B)=g(A)g(B)$.
+    If both input spaces are nonzero, a minimizing unit input for the
+    product can be chosen as a product of minimizing unit inputs.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:rectangular_l2_min_gain, thm:rectangular_l2_min_gain_attainment,
+      lem:kronecker_action_lower_gain, lem:kronecker_vectors, lem:rectangular_action_on_vectors}
+    The lower bound on arbitrary inputs gives one inequality. For the other,
+    choose unit minimizers $x,y$ and use
+    $(A\otimes B)(x\otimes y)=Ax\otimes By$, with
+    $\lVert Ax\otimes By\rVert=\lVert Ax\rVert\lVert By\rVert$.
+    If an input space is zero, the product input is zero and both sides of
+    the gain formula vanish by convention.
+\end{proof}
+
+\begin{corollary}[Identity amplification preserves minimum gain]
+    \label{cor:rectangular_kronecker_min_gain_identity}
+    \lean{Matrix.l2MinGain_one, Matrix.l2MinGain_kronecker_one,
+      Matrix.l2MinGain_one_kronecker}
+    \leanok
+    The identity has gain one in nonzero dimension; tensoring it on
+    either side of a rectangular matrix leaves the minimum gain unchanged.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:rectangular_l2_min_gain_attainment, thm:rectangular_kronecker_min_gain,
+      lem:matrix_euclidean_action}
+    The identity preserves the norm of every input, so it has gain one
+    by unit attainment. Multiplicativity gives both equalities.
+\end{proof}
+
+\begin{corollary}[Injectivity of rectangular tensor products]
+    \label{cor:rectangular_kronecker_injective_iff}
+    \lean{Matrix.toEuclideanLin_kronecker_injective_iff}
+    \leanok
+    If both input spaces are nonzero, the Kronecker product is injective
+    exactly when both factors are injective.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{cor:rectangular_l2_min_gain_pos_injective, thm:rectangular_kronecker_min_gain,
+      thm:rectangular_l2_min_gain_attainment}
+    The gains are nonnegative, so their product is positive exactly
+    when each is positive. Apply the injectivity criterion.
+\end{proof}
