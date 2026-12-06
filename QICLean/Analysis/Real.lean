@@ -8,6 +8,7 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Analysis.Real
 
+import QICLean.Analysis.Real.AntitoneDecay
 import QICLean.Analysis.Real.BellOverlapLogBound
 import QICLean.Analysis.Real.BernsteinScalar
 import QICLean.Analysis.Real.BirkhoffAdjointDiameter

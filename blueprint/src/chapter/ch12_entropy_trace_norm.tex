@@ -5291,20 +5291,63 @@ Theorem~\ref{thm:trace_norm_abs}.
     first inequality forces the trace-norm distance to vanish.
 \end{proof}
 
+\begin{lemma}[Rational-threshold decay criterion for antitone sequences]
+    \label{lem:antitone_rational_decay_criterion}
+    \lean{tendsto_zero_iff_hits_positive_rational,
+        MeasureTheory.ae_tendsto_zero_iff_ae_hits_positive_rational,
+        MeasureTheory.ae_exists_lt_iff_of_sublevel_measure_eq}
+    \leanok
+    A nonnegative nonincreasing sequence $(u_n)$ of real numbers converges
+    to zero if and only if for every rational $q>0$ there exists $n$ with
+    $u_n<q$. Consequently, a pointwise nonnegative nonincreasing family
+    $(f_n)$ converges to zero almost everywhere if and only if, for each
+    rational $q>0$, $\exists n,\,f_n(\omega)<q$ holds almost everywhere.
+    On a finite measure space, if measurable pointwise-nonincreasing
+    families $(f_n)$ and $(g_n)$ satisfy
+    $\mu\{\omega:f_n(\omega)<r\}=\mu\{\omega:g_n(\omega)<r\}$ for every
+    $n$, then $\{\omega:\exists n,\,f_n(\omega)<r\}$ is conull if and only
+    if $\{\omega:\exists n,\,g_n(\omega)<r\}$ is conull.
+\end{lemma}
+\begin{proof}\leanok
+    If $u_n\to 0$, every positive rational $q$ is eventually passed.
+    Conversely, for any $\varepsilon>0$ choose a rational $0<q<\varepsilon$
+    and $n$ with $u_n<q$; monotonicity yields
+    $0\le u_m\le u_n<q<\varepsilon$ for all $m\ge n$. Countability of
+    $\mathbb Q\cap(0,\infty)$ transfers the criterion to almost-everywhere
+    convergence. For $A_n=\{\omega:f_n(\omega)<r\}$ and
+    $B_n=\{\omega:g_n(\omega)<r\}$, monotonicity gives
+    $A_n\nearrow\bigcup_n A_n$ and $B_n\nearrow\bigcup_n B_n$, so continuity
+    from below yields
+    \[
+        \mu\Bigl(\bigcup_{n=0}^{\infty} A_n\Bigr)
+        =\sup_n \mu(A_n)
+        =\sup_n \mu(B_n)
+        =\mu\Bigl(\bigcup_{n=0}^{\infty} B_n\Bigr).
+    \]
+    On a finite measure space, a measurable set is conull precisely when
+    its measure equals the total mass, so the two unions are conull
+    together.
+\end{proof}
+
 \begin{lemma}[Window memory coefficients decrease with length]
     \label{lem:trace_memory_windows_antitone}
     \lean{Matrix.antitone_traceMemoryCoefficient_channelTimeWindow,
         Matrix.antitone_traceMemoryCoefficient_channelPullbackWindow}
     \leanok
-    \uses{def:trace_memory_time_windows,thm:trace_memory_coefficient_products}
+    \uses{def:trace_memory_time_windows,thm:trace_memory_coefficient_products,
+        lem:trace_memory_window_splitting,lem:trace_memory_deterministic_window_bounds,
+        thm:trace_memory_coefficient_characterizations}
     For a two-sided family of state-preserving maps, both
     $\kappa(W(s,n))$ and $\kappa(U_t(n))$ are nonincreasing in $n$.
 \end{lemma}
 \begin{proof}\leanok
     Extending a forward window appends one step after it, while
-    extending a pullback window prepends one step before it.
-    By the composition bound either operation multiplies the old
-    upper bound by at most one, the unit bound on the new step.
+    extending a pullback window prepends one step before it. Since every
+    state-preserving step has coefficient in $[0,1]$, submultiplicativity
+    gives
+    $\kappa(W(s,n+1))\le\kappa(T_{s+n})\kappa(W(s,n))\le\kappa(W(s,n))$
+    and
+    $\kappa(U_t(n+1))\le\kappa(U_t(n))\kappa(T_{t-n-1})\le\kappa(U_t(n))$.
 \end{proof}
 
 \begin{theorem}[Forward and pullback decay without an inverse]
@@ -5312,33 +5355,46 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.ae_channelPullback_decay_iff_channelTimeWindow_decay,
         Matrix.ae_channelPullback_decay_all_terminals_iff_zero}
     \leanok
-    \uses{lem:trace_memory_measurable_windows,lem:trace_memory_windows_antitone}
+    \uses{lem:trace_memory_measurable_windows,lem:trace_memory_windows_antitone,
+        lem:antitone_rational_decay_criterion,thm:trace_memory_coefficient_characterizations,
+        thm:trace_memory_stationary_pullback_state}
     Let $T(\omega,t)$ be a measurable, two-sided family of
     state-preserving maps on a finite measure space. Suppose a
     measure-preserving map $\theta$ satisfies
     $T(\theta\omega,t)=T(\omega,t+1)$ for every $\omega,t$.
     Then $\kappa(W(0,n))\to 0$ almost surely if and only if
     $\kappa(U_0(n))\to 0$ almost surely. The shift need not be
-    ergodic or invertible. Moreover, pullback decay at time zero is
-    equivalent to pullback decay at every integer terminal time on
-    a common conull event.
+    ergodic or invertible. Moreover, without requiring finiteness of the
+    measure, pullback decay at time zero is equivalent to pullback decay
+    at every integer terminal time on a common conull event.
 \end{theorem}
 \begin{proof}\leanok
-    For every positive rational $q$, the events where each coefficient
-    is below $q$ grow with $n$. The corresponding events have equal
-    measures at every length, so continuity from below gives equal
-    measures for their unions. In a finite measure space, these two
-    measurable unions are therefore conull together. For a nonnegative,
-    nonincreasing sequence, convergence to zero is equivalent to being
-    below every positive rational at some length. Intersecting the
-    conull conditions over the countable set of thresholds gives the
-    equivalence.
-    The rational criterion also makes each terminal-time decay
-    event measurable. Covariance takes the inverse image of the
-    event for time $t$ to the event for $t+1$. Measure preservation
-    implies that either is conull exactly when the other is, whether
-    or not the map is invertible. Induct in both directions and
-    intersect over the integer terminal times.
+    For every rational $q>0$, define the increasing sublevel events
+    $A_n(q)=\{\omega:\kappa(U_0(n)(\omega))<q\}$ and
+    $B_n(q)=\{\omega:\kappa(W(0,n)(\omega))<q\}$. Measure preservation
+    gives $\mu(A_n(q))=\mu(B_n(q))$ for every $n$, so continuity from below
+    gives
+    \[
+        \mu\Bigl(\bigcup_{n=0}^{\infty} A_n(q)\Bigr)
+        =\mu\Bigl(\bigcup_{n=0}^{\infty} B_n(q)\Bigr),
+    \]
+    making the two measurable unions conull together on a finite measure
+    space. Applying the rational-threshold decay criterion over all
+    rationals $q>0$ gives the time-zero equivalence. For each terminal time
+    $t\in\mathbb Z$, write $P_t(\omega)$ for $\kappa(U_t(n)(\omega))\to 0$;
+    the same rational criterion expresses
+    \[
+        \{\omega:P_t(\omega)\}
+        =\bigcap_{q\in\mathbb Q\cap(0,\infty)}\bigcup_{n=0}^{\infty}
+            \{\omega:\kappa(U_t(n)(\omega))<q\}
+    \]
+    as a measurable set. Shift covariance yields
+    $\theta^{-1}\{\omega:P_t(\omega)\}=\{\omega:P_{t+1}(\omega)\}$, so
+    measure preservation implies that $\{\omega:P_t(\omega)\}$ is conull
+    if and only if $\{\omega:P_{t+1}(\omega)\}$ is conull, whether or not
+    $\theta$ is invertible. Inducting in both directions over $t\in\mathbb Z$
+    and intersecting over the countable set of terminal times completes
+    the proof.
 \end{proof}
 
 \begin{corollary}[Stationary replacement from forward decay alone]
@@ -5412,8 +5468,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
     conull. Since the measure is nonzero and the union is countable,
     one fixed positive length has positive measure at threshold $1/2$.
-    The forward converse uses no stationarity or ergodicity. The
-    forward and pullback decay equivalence transfers the criterion
+    The forward converse uses no stationarity or ergodicity. For an
+    invertible shift, backwards good-block recurrence yields pullback decay
+    at all terminal times directly; for a general noninvertible shift, the
+    forward and pullback decay equivalence transfers the forward criterion
     to all pullback terminal times without an inverse.
 \end{proof}
 
