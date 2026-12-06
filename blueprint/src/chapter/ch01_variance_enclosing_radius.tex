@@ -1,0 +1,116 @@
+\section{Variance and the smallest enclosing ball}
+
+For finitely many points in a real inner-product space, the exact largest
+variance of a distribution supported on the points equals the squared
+radius of their smallest enclosing ball. For the complex plane, this is
+\href{https://arxiv.org/pdf/0907.3913\#page=9}{Audenaert, Theorem~3 and Lemma~2
+of the arXiv version}. The proof below also explains which distributions
+give equality without assuming the ambient space is complete or
+finite-dimensional.
+
+\begin{definition}[Probability weights, mean, and variance]
+    \label{def:finite_point_family_variance}
+    \lean{FinitePointFamily.probabilityWeights,FinitePointFamily.mean,FinitePointFamily.variance}
+    \leanok
+    For points $(x_i)$ and weights $p_i\ge0$ summing to one, write
+    $m_p=\sum_i p_i x_i$ and $V(p)=\sum_i p_i\|x_i-m_p\|^2$.
+\end{definition}
+
+\begin{lemma}[Weighted squared distances]
+    \label{lem:finite_point_variance_recenter}
+    \lean{FinitePointFamily.sum_sq_dist_eq_variance_add,
+      FinitePointFamily.variance_add_sq_dist_le_of_enclosing}
+    \leanok
+    For every center $c$,
+    \[
+      \sum_i p_i\|x_i-c\|^2=V(p)+\|m_p-c\|^2.
+    \]
+    If $\|x_i-c\|^2\le s$ for every $i$, the right-hand side is at most~$s$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:finite_point_family_variance}
+    Expand each squared norm around $m_p$. The mixed term vanishes
+    because $\sum_i p_i(x_i-m_p)=0$. An enclosing squared radius bounds
+    the weighted average because the weights are nonnegative and total one.
+\end{proof}
+
+\begin{lemma}[Attainment and characterization of maximum variance]
+    \label{lem:finite_point_variance_maximizer}
+    \lean{FinitePointFamily.exists_variance_maximizer,
+      FinitePointFamily.sq_dist_mean_le_variance_of_maximizer,
+      FinitePointFamily.variance_maximizer_iff}
+    \leanok
+    On a nonempty finite family, the variance attains its maximum.
+    A distribution maximizes it exactly when
+    $\|x_i-m_p\|^2\le V(p)$ for every~$i$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:finite_point_variance_recenter}
+    The variance is continuous on the compact probability simplex.
+    For a maximizing $p$, move toward the point mass at $i$ with weight $t$.
+    The new mean is $(1-t)m_p+t x_i$, and recentering gives the new variance
+    $(1-t)V(p)+t(1-t)D_i$, where $D_i=\|x_i-m_p\|^2$.
+    If $D_i>V(p)$, choosing $t=(D_i-V(p))/(2D_i)$ strictly increases the variance.
+    Conversely, if $m_p$ encloses all points at squared radius $V(p)$,
+    recentering bounds every other variance by $V(p)$.
+\end{proof}
+
+\begin{lemma}[Equality for an enclosing ball]
+    \label{lem:finite_point_variance_equality}
+    \lean{FinitePointFamily.variance_eq_enclosingSquared_iff}
+    \leanok
+    If $\|x_i-c\|^2\le s$ for all $i$, then $V(p)=s$ exactly when $m_p=c$
+    and every index with positive weight lies on the boundary.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:finite_point_variance_recenter}
+    Equality forces the displacement term to vanish and each
+    positive-weight squared distance to be $s$. Conversely, if
+    both conditions hold, the weighted squared distances about $m_p$
+    sum to $s$.
+\end{proof}
+
+\begin{theorem}[Exact enclosing radius and a certificate of its center]
+    \label{thm:finite_point_variance_enclosing_certificate}
+    \lean{FinitePointFamily.exists_variance_enclosing_certificate}
+    \leanok
+    On a nonempty finite family there is a distribution $p$ of
+    maximal variance whose mean $m_p$ encloses the family at squared
+    radius $V(p)$. Its positive weights are on that sphere.
+    For any other center $c$ and enclosing squared radius $s$,
+    $s\ge V(p)+\|m_p-c\|^2$. In particular, $V(p)$ is the least squared
+    radius and the center attaining it is unique.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:finite_point_variance_maximizer,lem:finite_point_variance_equality,
+      lem:finite_point_variance_recenter}
+    Use a maximizing distribution. Its mean encloses the family,
+    equality identifies its support, and recentering gives the
+    displaced-center bound.
+\end{proof}
+
+\begin{theorem}[Pairwise variance bound]
+    \label{thm:finite_point_variance_pairwise}
+    \lean{FinitePointFamily.sum_pairwise_sq_dist_eq_two_variance,
+      FinitePointFamily.two_variance_le_pairwise_bound}
+    \leanok
+    Twice the variance is $\sum_{i,j}p_i p_j\|x_j-x_i\|^2$.
+    Thus if all distinct-index squared distances are at most $D$, then
+    $2V(p)\le D(1-\sum_i p_i^2)$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:finite_point_variance_recenter}
+    Recenter the inner sum at $x_i$ and then average over $i$.
+    The diagonal terms vanish; the remaining total weight is
+    $1-\sum_i p_i^2$.
+\end{proof}
