@@ -360,6 +360,65 @@ non-adaptive protocols:
               \doclink{QICLean/Circuit/Protocol/QCccLightConeSeparation}.}
 \end{enumerate}
 
+\section{Unification of fixed-order adaptive protocols and constant-block \textit{QCcc}}
+\label{sec:psc21_adaptive_unification}
+
+To relate the whole-site bounded adaptive hierarchy of
+\doclink{QICLean/Circuit/Compile/PortAdaptive} directly to the wire-level
+fixed-block $\mathrm{QCcc}$ architecture of
+\doclink{QICLean/Circuit/Model/QCcc}, restrict sequential classical control to
+the \emph{fixed-order} subclass in which every measurement branch follows the
+same duplicate-free site list $\pi$ in $\{0,\dots,N-1\}$:
+\begin{enumerate}
+    \item \emph{Converse embedding ($D=\emptyset$).} On the ring of $N$ sites
+          with empty environment set $D=\emptyset$ and dimension bound $B$,
+          every sequential single-site local-operations subcircuit, every
+          depth-$\ell$ $\mathrm{QCcc}$ block, every $k$-block depth-$\ell$
+          $\mathrm{QCcc}$ protocol (with input dimensions in $[1,B]$), and
+          every environment-free asymptotic $\mathrm{QCcc}$ conversion embeds
+          directly into the fixed-order (and hence general) bounded adaptive
+          hierarchy with block count $k$ and total quantum depth $k\ell$.
+    \item \emph{Constant-block forward compilation on the port ring.} For every
+          $N\ge2$, $d\ge1$, $m\ge1$, and $B\le d^m$, every $K$-block
+          fixed-order bounded adaptive protocol of total quantum depth $T$ on
+          the ring compiles---between arbitrary sitewise wire codes---into a
+          $(K+1)$-block wire-level $\mathrm{QCcc}$ protocol of per-block depth
+          at most $2mT$ on the port ring with $2m+1$ wires per site,
+          environments restricted to the non-port wires
+          $D_N=\{(i,w)\colon w\ne0\}$, and port dimension bound $d$. The
+          compiled block count $K+1$ depends only on $K$ and is independent
+          of $N$. The compilation passes through a uniform-rank normal
+          form (local dimension $B$ at every site), within-site Stinespring dilations, and $B$-dimensional Bell
+          teleportation across the two non-port ancilla wires $w_1=1$ and
+          $w_2=2$ at each site. Consequently, for $d\ge2$, fixed-order bounded
+          adaptive asymptotic conversion and phase equivalence lift directly to
+          physical-port $\mathrm{QCcc}$ asymptotic conversion and phase
+          equivalence on the port ring with
+          $2\lceil\log_d B\rceil+1$ (respectively
+          $2\lceil\log_d\max(B_1,B_2)\rceil+1$) wires per site.\footnote{Formal
+              declarations:
+              \leanid{QuantumCircuit.IsOrderedBoundedSequentialControl},
+              \leanid{QuantumCircuit.IsOrderedBoundedQCccBlock},
+              \leanid{QuantumCircuit.IsOrderedBoundedAdaptiveProtocol},
+              \leanid{QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion},
+              \leanid{QuantumCircuit.IsOrderedBoundedAdaptivePhaseEquivalent},
+              \leanid{QuantumCircuit.isOrderedBoundedAdaptivePhaseEquivalent_equivalence},
+              \leanid{QuantumCircuit.IsQCccProtocol.isOrderedBoundedAdaptiveProtocol_empty}, and
+              \leanid{QuantumCircuit.IsQCccAsymptoticConversion.isOrderedBoundedAdaptiveAsymptoticConversion_empty} in
+              \doclink{QICLean/Circuit/Compile/QCccAdaptiveEquiv};
+              \leanid{QuantumCircuit.IsOrderedBoundedSequentialControl.exists_uniformNormalControl} in
+              \doclink{QICLean/Circuit/Compile/QCccAdaptiveNormalForm};
+              \leanid{QuantumCircuit.bell_teleport_entry} in
+              \doclink{QICLean/Circuit/Compile/QCccAdaptiveTeleport};
+              \leanid{QuantumCircuit.IsUniformNormalControl.exists_portRing_isQCccBlock_zero} in
+              \doclink{QICLean/Circuit/Compile/QCccAdaptiveBlockCompile}; and
+              \leanid{QuantumCircuit.IsOrderedBoundedQCccBlock.exists_portRing_isQCccBlock},
+              \leanid{QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.exists_portRing_isQCccProtocol},
+              \leanid{QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion.exists_portRing_isQCccAsymptoticConversion}, and
+              \leanid{QuantumCircuit.IsOrderedBoundedAdaptivePhaseEquivalent.exists_portRing_isQCccPhaseEquivalent} in
+              \doclink{QICLean/Circuit/Compile/QCccAdaptiveCompilation}.}
+\end{enumerate}
+
 \section{Remaining scope}
 The unrestricted enlarged-site phase relation is now sharply separated from the
 fixed-port $\mathrm{QCcc}$ relation of~\cite{Piroli2021LOCC}: its uniform-$B$
@@ -370,16 +429,19 @@ light-cone correlation factorization is proved for all measurement-free
 $\mathrm{QCcc}$ protocols and unitary dilations, while adaptive classical
 feedforward strictly separates $\mathrm{QCcc}$ phase equivalence from
 non-adaptive phase equivalence (already at $k=1$, $\ell=0$ for mixed states and
-$k=1$, $\ell=2$ for pure $\mathrm{GHZ}$ states). Two pieces of the full source
-framework remain open:
+$k=1$, $\ell=2$ for pure $\mathrm{GHZ}$ states). Fixed-order whole-site
+bounded adaptive protocols are unified bidirectionally with constant-block
+wire-level $\mathrm{QCcc}$ protocols. Two pieces of the full source framework
+remain open:
 \begin{enumerate}
     \item The classification asserting that every translation-invariant matrix
           product state belongs to the trivial fixed-block physical-port
           $\mathrm{QCcc}$ phase of~\cite{Piroli2021LOCC} is not yet proved in
           this library.
-    \item The exact relation between the whole-site adaptive port-ring
-          architecture and wire-level single-site $\mathrm{QCcc}$ blocks is not
-          yet unified into a single simulation theorem.
+    \item For whole-site bounded adaptive protocols whose choice of next
+          measured site is branch-dependent (not fixed statically across
+          outcomes), determining the sharp boundary against fixed-order
+          wire-level $\mathrm{QCcc}$ blocks remains to be recorded.
 \end{enumerate}
 
 \bibliographystyle{alpha}

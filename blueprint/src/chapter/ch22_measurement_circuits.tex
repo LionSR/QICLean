@@ -1081,6 +1081,278 @@ $N$ in asymptotic phase equivalence.
     negations follow immediately.
 \end{proof}
 
+\begin{definition}[Fixed-order bounded adaptive protocols and phase equivalence]
+    \label{def:qccc_ordered_bounded_adaptive}
+    \lean{QuantumCircuit.IsOrderedBoundedSequentialControl,
+        QuantumCircuit.IsOrderedBoundedQCccBlock,
+        QuantumCircuit.IsOrderedBoundedAdaptiveProtocol,
+        QuantumCircuit.IsOrderedBoundedAdaptiveApproxConversion,
+        QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion,
+        QuantumCircuit.IsOrderedBoundedAdaptivePhaseEquivalent}
+    \leanok
+    \uses{def:port_bounded_adaptive, thm:port_adaptive_asymptotic}
+    Let $N,B\in\N$.
+    \begin{enumerate}
+        \item \emph{Fixed-order bounded sequential classical control} along a site list
+              $\pi$ on the ring of $N$ sites is generated inductively by:
+              (i)~the identity on bases of cardinality in $[1,B]$ along any remaining
+              duplicate-free list $\pi$;
+              (ii)~prefixing an onsite layer of trace-preserving Kraus families with bases in
+              $[1,B]$ without changing $\pi$; and
+              (iii)~measuring a site $s_0\notin\pi'$ via a single-site trace-preserving
+              Kraus family and branching on the outcome to a fixed-order continuation along the
+              same remaining list $\pi'$.
+        \item A \emph{fixed-order bounded block} of depth $T$ composes a $B$-bounded protocol of
+              depth at most $T$ on the ring with fixed-order bounded sequential classical control
+              along some site list $\pi$; a \emph{$K$-block fixed-order bounded adaptive
+              protocol} of total quantum depth $T$ composes $K$ fixed-order bounded blocks with a
+              trailing $B$-bounded protocol whose depths sum to at most $T$.
+        \item A state $\rho$ admits a \emph{fixed-order bounded adaptive $\varepsilon$-approximate
+              conversion} to $\sigma$ with parameters $(B,K,T)$ if there exists a $K$-block
+              $B$-bounded fixed-order adaptive protocol $\Phi$ of depth at most $T$ satisfying
+              $\lVert\Phi(\rho)-\sigma\rVert_1\le\varepsilon$. Quantifying uniform $(B,K)$
+              strictly before $N$, with polylogarithmic depth $T_N\le C(1+\log(N+1))^p$ and
+              vanishing trace-norm error $\varepsilon_N\to0$, defines \emph{fixed-order bounded
+              adaptive asymptotic conversion}, and mutual conversion defines \emph{fixed-order
+              bounded adaptive phase equivalence}~\cite{Piroli2021LOCC}.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Closure, embedding, and equivalence properties of fixed-order bounded adaptive protocols]
+    \label{lem:qccc_ordered_bounded_adaptive_props}
+    \lean{QuantumCircuit.IsOrderedBoundedSequentialControl.nodup,
+        QuantumCircuit.IsOrderedBoundedSequentialControl.dimension_bounds,
+        QuantumCircuit.IsOrderedBoundedSequentialControl.mono,
+        QuantumCircuit.IsOrderedBoundedSequentialControl.comp_left_onsite,
+        QuantumCircuit.IsOrderedBoundedSequentialControl.isBoundedSequentialControl,
+        QuantumCircuit.IsOrderedBoundedQCccBlock.isBoundedQCccBlock,
+        QuantumCircuit.IsOrderedBoundedQCccBlock.mono,
+        QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.isBoundedAdaptiveProtocol,
+        QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.dimension_bounds,
+        QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.isAdaptiveProtocol,
+        QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.mono,
+        QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.comp,
+        QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion.isBoundedAdaptiveAsymptoticConversion,
+        QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion.refl,
+        QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion.trans,
+        QuantumCircuit.isOrderedBoundedAdaptivePhaseEquivalent_equivalence}
+    \leanok
+    \uses{def:qccc_ordered_bounded_adaptive, def:port_bounded_adaptive,
+        lem:port_bounded_adaptive_props, thm:port_adaptive_asymptotic}
+    The fixed-order bounded adaptive hierarchy satisfies the following structural properties:
+    \begin{enumerate}
+        \item For every fixed-order bounded sequential classical-control map along
+              $\pi$, the list $\pi$ has no duplicate entries, all input and
+              output local bases have cardinality in $[1,B]$, the relation is monotone in $B$, is
+              closed under left composition with an onsite layer of trace-preserving Kraus families
+              with bases in $[1,B]$, and embeds into bounded sequential classical control on
+              $\Fin{N}$.
+        \item Every fixed-order bounded block is monotone in $(B,T)$ and embeds into a bounded
+              block of the same parameters. Every $K$-block fixed-order bounded adaptive protocol
+              of depth $T$ has input and output dimensions in $[1,B]$, is monotone in $(B,K,T)$,
+              composes additively in $(K,T)$, and embeds into both $K$-block bounded adaptive
+              protocols and general adaptive protocols of depth $T$ on the ring.
+        \item Fixed-order bounded adaptive asymptotic conversion implies general bounded adaptive
+              asymptotic conversion, is reflexive on any family of states on a single shared
+              physical qudit alphabet of dimension $d\ge1$, and is transitive. Consequently, on
+              families of states over a single shared physical qudit alphabet of dimension $d\ge1$,
+              fixed-order bounded adaptive phase equivalence is an equivalence relation.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:qccc_ordered_bounded_adaptive, lem:port_bounded_adaptive_props,
+        lem:random_kraus_trace_norm_contraction}
+    Part~(1) follows by structural induction on the derivation of fixed-order bounded sequential
+    classical control: the base case assumes duplicate-freeness and dimension bounds, onsite
+    prefixing preserves $\pi$ and composes on the left directly by the onsite clause,
+    and each measurement step prepends $s_0\notin\pi'$ while shrinking the unmeasured
+    site budget in bounded sequential control. Part~(2) follows by induction on $K$, merging the
+    trailing quantum circuit of the first protocol into the leading circuit of the second and
+    lifting monotonicity and the forgetful inclusions from~(1) and
+    Lemma~\ref{lem:port_bounded_adaptive_props}. For~(3), forgetfulness transfers each fixed-order
+    protocol directly to a bounded adaptive protocol; reflexivity on a fixed $d$-level qudit
+    alphabet uses the $0$-block depth-$0$ identity protocol with bound $B=d$; transitivity composes
+    the protocols via~(2) and sums the trace-norm errors by trace-norm contractivity
+    (Lemma~\ref{lem:random_kraus_trace_norm_contraction}) with parameters
+    $(\max(B_1,B_2),K_1+K_2)$; and mutual convertibility therefore forms an equivalence relation on
+    families over a single shared qudit dimension $d\ge1$.
+\end{proof}
+
+\begin{theorem}[Embedding of environment-free ring $\mathrm{QCcc}$ into fixed-order bounded adaptive protocols]
+    \label{thm:qccc_converse_ordered_adaptive}
+    \lean{QuantumCircuit.map_step_const,
+        QuantumCircuit.singleSiteMeasureLayerIndexEquiv,
+        QuantumCircuit.singleSiteMeasureLayer_kraus,
+        QuantumCircuit.IsSequentialSiteLOCC.prependOnsiteUnitary,
+        QuantumCircuit.IsSequentialSiteLOCC.isOrderedBoundedSequentialControl,
+        QuantumCircuit.IsSequentialSiteLOCC.isBoundedSequentialControl,
+        QuantumCircuit.IsQCccBlock.isOrderedBoundedQCccBlock_empty,
+        QuantumCircuit.IsQCccBlock.isBoundedQCccBlock_empty,
+        QuantumCircuit.IsQCccProtocol.isOrderedBoundedAdaptiveProtocol_empty,
+        QuantumCircuit.IsQCccProtocol.isBoundedAdaptiveProtocol_empty,
+        QuantumCircuit.IsQCccAsymptoticConversion.isOrderedBoundedAdaptiveAsymptoticConversion_empty,
+        QuantumCircuit.IsQCccAsymptoticConversion.isBoundedAdaptiveAsymptoticConversion_empty}
+    \leanok
+    \uses{def:qccc_protocol, def:qccc_phase_equiv, def:qccc_ordered_bounded_adaptive,
+        lem:qccc_ordered_bounded_adaptive_props}
+    On any geometry $\Gamma$, prepending an onsite unitary layer to a sequential single-site
+    local-operations circuit preserves its measurement list $\pi$. Specializing to the
+    ring of $N$ sites with empty environment set $D=\emptyset$ and dimension bound $B\in\N$:
+    \begin{enumerate}
+        \item Every sequential single-site local-operations circuit along a site list
+              $\pi$ on bases of cardinality in $[1,B]$ is a fixed-order bounded
+              sequential classical-control map along $\pi$.
+        \item Every depth-$\ell$ $\mathrm{QCcc}$ block is a depth-$\ell$ fixed-order bounded block,
+              and every $k$-block depth-$\ell$ $\mathrm{QCcc}$ protocol whose input dimensions lie
+              in $[1,B]$ is a $k$-block fixed-order bounded adaptive protocol of total quantum
+              depth $k\ell$.
+        \item Every environment-free ring asymptotic $\mathrm{QCcc}$ conversion with dimension
+              bound $B$ whose input local dimensions eventually lie in $[1,B]$ implies fixed-order
+              (and hence general) bounded adaptive asymptotic conversion~\cite{Piroli2021LOCC}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:qccc_local_layers, lem:qccc_sequential_locc,
+        lem:qccc_ordered_bounded_adaptive_props}
+    Absorbing a prepended onsite unitary $W$ into the leading onsite unitary $V$ of a sequential
+    local-operations circuit replaces $V$ by $VW$ without changing $\pi$. By induction
+    on the sequential measurement list, each step applies an onsite unitary layer followed by a
+    single-site computational-basis projective measurement (whose branch operators are rank-$1$
+    single-site projectors) and branches along the same tail list, proving~(1). When $D=\emptyset$,
+    the environment preparation and trace-out maps are trivial, so each unitary circuit of depth at
+    most $\ell$ is a $B$-bounded protocol of depth $\ell$ followed by~(1); iterating over $k$
+    blocks sums the depths to $k\ell$, yielding~(2). Multiplying the polylogarithmic per-block
+    depth bound by the fixed block count $k$ yields~(3).
+\end{proof}
+
+\begin{lemma}[Uniform-rank normal form, local Bell teleportation, and site-concentrated wire encodings]
+    \label{lem:qccc_normal_form_and_teleport}
+    \lean{QuantumCircuit.IsUnitaryDilation.comp_isQCccBlock,
+        QuantumCircuit.decOp, QuantumCircuit.decFamily,
+        QuantumCircuit.decFamily_isTP, QuantumCircuit.decFamily_map_embed,
+        QuantumCircuit.IsUniformNormalControl,
+        QuantumCircuit.IsOrderedBoundedSequentialControl.exists_uniformNormalControl,
+        QuantumCircuit.exists_square_stinespring,
+        QuantumCircuit.exists_leaf_stinespring,
+        QuantumCircuit.bellPrep, QuantumCircuit.bellPrep_mem_unitaryGroup,
+        QuantumCircuit.bellPrep_apply_zero,
+        QuantumCircuit.bellMeas, QuantumCircuit.bellMeas_mem_unitaryGroup,
+        QuantumCircuit.bellFrame, QuantumCircuit.bellFrame_mem_unitaryGroup,
+        QuantumCircuit.bell_teleport_entry,
+        QuantumCircuit.siteWire, QuantumCircuit.siteWireConfigEquiv,
+        QuantumCircuit.card_siteWire_ne,
+        QuantumCircuit.wholeSiteLayer, QuantumCircuit.mem_biUnion_inlCells,
+        QuantumCircuit.depth_wholeSiteLayer, QuantumCircuit.wholeSiteLayer_map_single_apply,
+        QuantumCircuit.exists_siteWire_to_qudits, QuantumCircuit.exists_qudits_to_siteWire,
+        QuantumCircuit.twoWireSiteEquiv, QuantumCircuit.swapBell,
+        QuantumCircuit.swapBell_mem_unitaryGroup}
+    \leanok
+    \uses{def:qccc_protocol, def:qccc_ordered_bounded_adaptive, def:protocols_port_ring,
+        thm:protocols_port_code}
+    The following structural reductions hold for fixed-order bounded control on $N$ sites with
+    local dimension bound $B\ge1$:
+    \begin{enumerate}
+        \item On any geometry $\Gamma$ with environment set $D$ and bound $B$, prepending a
+              depth-$T_1$ unitary dilation to a depth-$T_2$ $\mathrm{QCcc}$ block produces a single
+              depth-$(T_1+T_2)$ $\mathrm{QCcc}$ block.
+        \item Every fixed-order bounded sequential classical-control map along $\pi$
+              admits a uniform-rank normal form with intermediate local space $\Fin{B}$ at every
+              site: onsite channels at the next measured site are absorbed into its single-site
+              instrument, onsite channels at unmeasured sites commute to the leaves, and each
+              local space of cardinality in $[1,B]$ embeds isometrically into $\Fin{B}$ with an
+              explicit trace-preserving left-inverse decoding family.
+        \item Every square Kraus family on $\Fin{B}$ and every rectangular leaf Kraus family
+              $\Fin{B}\to\alpha$ admits an exact fixed-ancilla Stinespring unitary on $\Fin{B}$
+              paired with a finite ancilla. The $B$-dimensional maximally entangled
+              preparation unitary, Bell-basis measurement unitary, and Pauli frame unitaries obey
+              the exact teleportation contraction identity.
+        \item On the port ring of $N$ sites and $W=2m+1$ wires per site ($m\ge1$, $B\le d^m$), a
+              depth-$0$ whole-site unitary layer acts independently inside each site's wire
+              register, and site-concentrated registers placing all logical degrees of freedom on a
+              single non-port wire $w_2$ interconvert with $m$-qudit sitewise wire codes by
+              depth-$0$ unitary dilations with environments on the non-port wires.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:qccc_port_ring, lem:qccc_sequential_locc, thm:protocols_port_code}
+    For~(1), composing the two unitary dilations on disjoint auxiliary environment copies and
+    combining them with the trailing sequential site local-operations subcircuit yields a single
+    depth-$(T_1+T_2)$ block. For~(2), given an injection $e\colon\alpha\hookrightarrow\beta$ with
+    basepoint $a_0\in\alpha$, projecting $\beta\setminus e(\alpha)$ onto $a_0$ defines a
+    trace-preserving left inverse to the isometric embedding; inducting on the fixed-order control
+    derivation commutes unmeasured-site channels past single-site measurements and composes
+    measured-site pre-channels with the measurement Kraus operators. Part~(3) extends the stacked
+    isometry of a trace-preserving Kraus family to a unitary matrix on a finite-dimensional Hilbert
+    space. For $B$-dimensional Bell teleportation, setting
+    $U_{\mathrm{Bell}}=C_{\mathrm{add}}(F_B\otimes I_B)$,
+    $M_{\mathrm{Bell}}=U_{\mathrm{Bell}}^\dagger$, and
+    $F_{\mathrm{Bell}}(a,b)_{k',x}=\delta_{k',b+x}\,e^{-2\pi i\,xa/B}$ gives
+    $M_{\mathrm{Bell}}((a,b),(x,k'))=\delta_{k',b+x}\,B^{-1/2}e^{-2\pi i\,xa/B}$, so multiplying
+    by $B^{-1/2}$ yields the exact entry identity
+    \begin{align}
+        M_{\mathrm{Bell}}((a,b),(x,k'))\cdot B^{-1/2}
+        & = B^{-1}F_{\mathrm{Bell}}(a,b)_{k',x}
+        \notag
+    \end{align}
+    for all $a,b,k',x\in\Fin{B}$. For~(4), every single-site wire cell
+    has cost $0$ on the port ring, so grouping all $W$ wires at each site gives a depth-$0$ layer,
+    and local isometric encodings inside each site's wire register yield the depth-$0$
+    interconversion dilations.
+\end{proof}
+
+\begin{theorem}[Constant-block physical-port $\mathrm{QCcc}$ compilation of fixed-order bounded adaptive protocols]
+    \label{thm:qccc_ordered_adaptive_port_ring_compile}
+    \lean{QuantumCircuit.IsUniformNormalControl.exists_portRing_isQCccBlock_zero,
+        QuantumCircuit.IsOrderedBoundedQCccBlock.exists_portRing_isQCccBlock,
+        QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.exists_portRing_isQCccProtocol,
+        QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion.exists_portRing_isQCccAsymptoticConversion,
+        QuantumCircuit.IsOrderedBoundedAdaptivePhaseEquivalent.exists_portRing_isQCccPhaseEquivalent}
+    \leanok
+    \uses{def:qccc_ordered_bounded_adaptive, def:qccc_protocol, def:qccc_phase_equiv,
+        def:protocols_port_ring, thm:port_bounded_asymptotic_compile}
+    Let $N\ge2$, $d\ge1$, $m\ge1$, $B\le d^m$, and let $D_N=\{(i,w)\in\Fin{N}\times\Fin{2m+1}\colon
+    w\ne0\}$ be the non-port wire set on the port ring with $2m+1$ wires per site.
+    \begin{enumerate}
+        \item Every uniform-rank normal-form control map along $\pi$ compiles at depth
+              $0$ into a single $\mathrm{QCcc}$ block on the port ring with environments on $D_N$
+              and port dimension bound $d$ between site-concentrated wire systems on wire $2$.
+        \item Every depth-$T_1$ fixed-order bounded block compiles into a single depth-$2mT_1$
+              $\mathrm{QCcc}$ block on the port ring with environments on $D_N$ and bound $d$.
+        \item Every $K$-block fixed-order bounded adaptive protocol of total quantum depth $T$ on
+              the ring compiles, for arbitrary sitewise input and output wire codes, into a
+              $(K+1)$-block $\mathrm{QCcc}$ protocol of per-block depth at most $2mT$ on the port
+              ring with environments on $D_N$ and port dimension bound $d$. The block
+              count $K+1$ is independent of $N$.
+        \item For $d\ge2$ and families of states on $N$ physical $d$-level qudits, every
+              fixed-order bounded adaptive asymptotic conversion with uniform bound $B$ lifts to
+              asymptotic $\mathrm{QCcc}$ conversion on the port ring with $2\lceil\log_d B\rceil+1$
+              wires per site, environments on $D_N$, and port dimension $d$; mutual fixed-order
+              bounded adaptive phase equivalence with directional bounds $B_1,B_2$ lifts to
+              $\mathrm{QCcc}$ phase equivalence on the common port ring with
+              $2\lceil\log_d\max(B_1,B_2)\rceil+1$ wires per site~\cite{Piroli2021LOCC}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:qccc_normal_form_and_teleport, thm:qccc_port_ring, thm:protocols_port_code,
+        thm:port_bounded_asymptotic_compile, lem:random_kraus_trace_norm_contraction}
+    For~(1), because $2m+1\ge3$, each site $i$ carries two non-port ancilla wires $w_1=1$ and
+    $w_2=2$ in $D_N$. At depth $0$, a whole-site unitary layer prepares a $B$-dimensional Bell
+    pair across $(i,w_1)$ and $(i,w_2)$ for each measured site $i\in\pi$ while moving
+    the logical state from $(i,w_2)$ onto $(i,w_1)$. Sequential single-site local operations along
+    the wire list $\{(i,w_1)\colon i\in\pi\}$ then apply the outcome-conditioned
+    Stinespring dilation and Bell-basis measurement unitary on $(i,w_1)$, measure wire $(i,w_1)$
+    once, and apply the inverse Pauli teleportation frame on $(i,w_2)$, followed at the leaves by
+    the leaf Stinespring unitaries on $(i,w_2)$; tracing out the environment registers in $D_N$
+    recovers the exact normal-form channel by Lemma~\ref{lem:qccc_normal_form_and_teleport}(3).
+    Prepending each block's compiled depth-$2mT_1$ unitary dilation via
+    Lemma~\ref{lem:qccc_normal_form_and_teleport}(1) and~(2) yields~(2). Composing $K$ such
+    single blocks with the depth-$0$ input decoding and output re-encoding of
+    Lemma~\ref{lem:qccc_normal_form_and_teleport}(4) plus one trailing block for the final quantum
+    circuit yields~(3) with block count $K+1$ independent of $N$. Choosing
+    $m=\lceil\log_d B\rceil\ge1$ (and $m=\lceil\log_d\max(B_1,B_2)\rceil\ge1$ for mutual
+    conversions) and applying trace-norm contractivity under the isometric port encoding yields~(4).
+\end{proof}
+
 \input{chapter/ch22_ghz}
 
 \input{chapter/ch22_teleportation}
