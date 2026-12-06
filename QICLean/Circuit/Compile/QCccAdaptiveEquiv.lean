@@ -617,7 +617,7 @@ private def swapTailEquiv' (A B C : Type) : (A × B) × C ≃ (A × C) × B wher
   left_inv _ := rfl
   right_inv _ := rfl
 
-section ReassocHelpers
+section CircuitReassociation
 variable {X Y Z A B C : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
   [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
   [∀ s, Fintype (A s)] [∀ s, DecidableEq (A s)] [∀ s, Fintype (B s)] [∀ s, DecidableEq (B s)]
@@ -683,7 +683,7 @@ private theorem placeSingleSite_single_sandwich_apply (s : S) (y : Y s)
   rw [hdiag, diagonal_conjTranspose, mul_diagonal, diagonal_mul]
   by_cases ha : a s = y <;> by_cases hb : b s = y <;> simp [ha, hb]
 
-end ReassocHelpers
+end CircuitReassociation
 
 /-- Lifting a sequential site LOCC circuit past a spectator environment `F₁` that will be traced
 out at the end: every onsite unitary acts as `V s ⊗ 1`, and every measurement ignores the `F₁`

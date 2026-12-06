@@ -11,7 +11,7 @@ import QICLean.Circuit.Compile.QCccAdaptiveBlockCompile
 Compiles any `K`-block fixed-order bounded adaptive protocol on `Geometry.ring N` (local dimension
 bound `B ≤ d ^ m`, `m ≥ 1`, `N ≥ 2`) into a **`(K + 1)`-block** `QCcc` protocol on
 `Geometry.portRing N (2 * m + 1)` with environments on `nonPortWires N (2 * m + 1)`, fixed port
-dimension `d`, and per-block depth `2 * m * T`. Crucially, the compiled block count `K + 1` depends
+dimension `d`, and per-block depth `2 * m * T`. The compiled block count `K + 1` depends
 only on `K` and is independent of `N`.
 
 Using `QCccAdaptiveBlockCompile`:
