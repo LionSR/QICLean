@@ -49,11 +49,16 @@ below do not include pure-state attainment of the variance maximum.
     \leanok
     \uses{def:matrix_right_variance}
     Unitary diagonalization identifies the positive semidefinite matrix
-    norm with its largest eigenvalue. Apply this to $A^\dagger A$,
-    whose norm is $\|A\|_{\mathrm{op}}^2$.
-    The largest-eigenvalue bound on $A^\dagger A$ gives the trace bound
-    against every density, with equality at the projector onto a unit
-    eigenvector for that eigenvalue.
+    norm with its largest eigenvalue. Applying this to $A^\dagger A$,
+    whose norm is $\|A\|_{\mathrm{op}}^2$, yields for every density matrix $\rho$
+    \[
+      E_A(\rho)=\operatorname{Re}\operatorname{tr}(A^\dagger A\rho)
+        \le \lambda_{\max}(A^\dagger A)\operatorname{tr}(\rho)
+        = \lambda_{\max}(A^\dagger A)
+        = \|A\|_{\mathrm{op}}^2,
+    \]
+    with equality at the pure state $\rho=vv^\dagger$ for a unit
+    eigenvector $v$ achieving $\lambda_{\max}(A^\dagger A)$.
 \end{proof}
 
 \begin{lemma}[Variance-maximizing states center the energy]

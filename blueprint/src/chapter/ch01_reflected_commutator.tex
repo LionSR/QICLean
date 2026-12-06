@@ -71,7 +71,7 @@ norming vector for every matrix.
     In particular, $c$ minimizes $d\mapsto\|A-dI\|$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:matrix_commutator_scalar_upper,lem:matrix_commutator_reflection_lower}
+    \uses{lem:matrix_unit_line_reflection,lem:matrix_commutator_scalar_upper,lem:matrix_commutator_reflection_lower}
     Apply the lower bound to $A-cI$, for which the perpendicular
     residual equals $(A-cI)v$. Since $\|J_v\|=1$, the test is bounded
     by $\|D_A\|$. The scalar upper bound now gives equality. Applying
@@ -111,7 +111,7 @@ norming vector for every matrix.
     $\|D_{A\otimes I}\|=2\|A-cI\|$ for every nonzero finite reference.
 \end{corollary}
 \begin{proof}\leanok
-    \uses{thm:matrix_commutator_centered_norming,lem:matrix_commutator_reference_bounds}
+    \uses{lem:matrix_unit_line_reflection,thm:matrix_commutator_centered_norming,lem:matrix_commutator_reference_bounds}
     The embedding preserves adjoints and identities, hence
     Hermiticity and unitarity. The norm of the embedded commutator
     on $J_v\otimes I$ is the original norm on $J_v$, which equals

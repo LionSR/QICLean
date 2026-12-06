@@ -744,9 +744,16 @@ $v$ is multiplied by a nonzero scalar.
 
 \begin{proof}\leanok
     \uses{thm:matrix_numerical_range_compact_convex}
-    Diagonalize $\rho$ and use its eigenvalues as nonnegative weights
-    summing to one. The trace pairing is then a convex combination
-    of vector expectations and belongs to $W(A)$. Conversely each
+    Spectral decomposition writes any density matrix $\rho$ with
+    orthonormal eigenvectors $v_i$ and eigenvalues $\lambda_i\ge 0$
+    satisfying $\sum_i\lambda_i=1$ as
+    \[
+      \rho=\sum_i \lambda_i v_i v_i^\dagger,
+      \qquad
+      \operatorname{Tr}(A\rho)=\sum_i \lambda_i\,(v_i^\dagger A v_i),
+    \]
+    which is a convex combination of points of $W(A)$ and therefore
+    belongs to $W(A)$. Conversely each
     unit vector specifies a density matrix $uu^\dagger$ with the
     same expectation. In positive dimension $W(A)$ is nonempty,
     and its compactness gives a point of smallest modulus.
