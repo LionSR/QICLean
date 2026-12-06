@@ -2492,3 +2492,701 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     at least two; their disjoint union is the set of nonzero eigenvalues of
     $Z$, giving $\rank(Z)\ge 4$.
 \end{proof}
+
+\begin{theorem}[Sylvester-inertia Kraus-rank ceiling and full-span threshold]
+    \label{thm:confusability_span_sylvester_inertia_kraus_rank}
+    \lean{Kraus.krausRank_le_mul_sub_max_inertia_of_isHermitian_orth,
+        Kraus.krausRank_le_mul_sub_two_of_confusabilitySpan_ne_top,
+        Kraus.confusabilitySpan_eq_top_of_mul_sub_two_lt_krausRank,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_mul_sub_two_lt_krausRank,
+        Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_mul_sub_two_lt_krausRank}
+    \leanok
+    \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
+        def:confusability_span, def:kraus_block, def:wolf_kraus_rank_wielandt_index}
+    Let $D\in\N$ and let $K=(K_i)_{i\in\iota}$ be a Kraus family on $\MN{D}$
+    (without assuming trace preservation).
+    \begin{enumerate}
+        \item For every Hermitian matrix $H\in S(K)^\perp$ with $p$ strictly
+              positive and $q$ strictly negative eigenvalues (counted with
+              multiplicity),
+              \begin{align}
+                  \krausrk(K)\le D\bigl(D-\max(p,q)\bigr).
+                  \label{eq:ch10_sylvester_kraus_rank_ceiling}
+              \end{align}
+        \item If $\iota$ is finite, $\E_K$ is positivity-improving, and
+              $S(K)\neq\MN{D}$, then
+              \begin{align}
+                  \krausrk(K)\le D(D-2)_+.
+                  \notag
+              \end{align}
+        \item Consequently, if $\iota$ is finite, $\E_K$ is
+              positivity-improving, and $\krausrk(K)>D(D-2)_+$, then
+              $S(K)=\MN{D}$ and $C_0(\E_K)=0$. Likewise, for any $n\in\N$, if
+              $\E_K^n$ is positivity-improving and
+              $\krausrk(K^{[n]})>D(D-2)_+$, then $C_0(\E_K^n)=0$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:confusability_span_unital_star,
+        thm:confusability_span_codim_one,
+        thm:confusability_span_hermitian_obstructions_no_tp,
+        thm:kraus_transfer_map_block}
+    For~(1), diagonalize $H=\sum_{a=0}^{D-1}\lambda_a\ketbra{e_a}{e_a}$ in an
+    orthonormal eigenbasis $(e_a)_{a=0}^{D-1}$ of $\C^D$ and set
+    $S_+=\{a:\lambda_a>0\}$. For any $A\in S_1(K)$, expanding $A$ as a linear
+    combination of $\{K_i\}$ gives $A^\dagger A\in S(K)$, so trace
+    orthogonality of $H$ to $S(K)$ yields
+    \begin{align}
+        0=\tr(A^\dagger A H)=\sum_{a=0}^{D-1}\lambda_a\|A e_a\|_2^2.
+        \label{eq:ch10_sylvester_trace_identity}
+    \end{align}
+    Define the linear map $\Phi_+:S_1(K)\to(\C^D)^{\Fin{D}\setminus S_+}$ by
+    $\Phi_+(A)=(A e_a)_{a\notin S_+}$. If $\Phi_+(A)=0$, then
+    $A e_a=0$ for every $a\notin S_+$, so~(\ref{eq:ch10_sylvester_trace_identity})
+    reduces to $\sum_{a\in S_+}\lambda_a\|A e_a\|_2^2=0$, forcing $A e_a=0$ for
+    all $a\in S_+$ as well and hence $A=0$. Injectivity of $\Phi_+$ gives
+    $\krausrk(K)=\dim_{\C} S_1(K)\le D(D-|S_+|)=D(D-p)$. Applying the same
+    argument to $-H\in S(K)^\perp$ yields $\krausrk(K)\le D(D-q)$, proving
+    (\ref{eq:ch10_sylvester_kraus_rank_ceiling}).
+
+    For~(2), if $S(K)\neq\MN{D}$ then $S(K)^\perp\neq\{0\}$ contains a nonzero
+    Hermitian matrix $H$ by Theorem~\ref{thm:confusability_span_unital_star}.
+    Theorem~\ref{thm:confusability_span_hermitian_obstructions_no_tp} shows that
+    $H$ has both $p\ge 2$ positive and $q\ge 2$ negative eigenvalues, so
+    $\max(p,q)\ge 2$ and~(\ref{eq:ch10_sylvester_kraus_rank_ceiling}) yields
+    $\krausrk(K)\le D(D-2)_+$. Part~(3) follows immediately from~(2) by
+    contraposition, Theorem~\ref{thm:confusability_span_codim_one}(2), and
+    Theorem~\ref{thm:kraus_transfer_map_block}.
+\end{proof}
+
+\begin{theorem}[Right-multiplication kernel, rank-three annihilators, and adjoint-kernel refinement]
+    \label{thm:confusability_span_right_mul_and_adjoint_kernel}
+    \lean{Kraus.finrank_ker_mulRight_wordSpan_one_ge,
+        Kraus.exists_mem_wordSpan_one_mul_eq_zero_of_rank_eq_three,
+        Kraus.exists_mem_wordSpan_one_rank_le_sub_four_of_rank_eq_three,
+        Kraus.finrank_orthogonal_confusabilitySpan_le_adjoint_kernel}
+    \leanok
+    \uses{def:positivity_improving_index, def:confusability_span,
+        def:wolf_kraus_rank_wielandt_index}
+    Let $D\in\N$ and let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
+    $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
+    preservation). Write $W=S(K)^\perp$.
+    \begin{enumerate}
+        \item For every $Z\in W$,
+              \begin{align}
+                  \dim_{\C}\{B\in S_1(K) : B Z=0\}
+                   & \ge \krausrk(K)-(D-1)_+(\rank(Z)-1)_+.
+                  \label{eq:ch10_right_mul_kernel_lower}
+              \end{align}
+        \item If $Z\in W$ satisfies $\rank(Z)=3$, then there exists a nonzero
+              $B\in S_1(K)$ with $B Z=0$ and $\rank(B)\le D-3$. If in addition
+              $\krausrk(K)\ge 2D+3$, then there exists a nonzero $B\in S_1(K)$
+              with $B Z=0$ and $\rank(B)\le D-4$.
+        \item For every $B\in S_1(K)$ of rank $b=\rank(B)$,
+              \begin{align}
+                  \dim_{\C} W
+                   & \le (b-1)_+(D-1)_+
+                  \notag \\
+                   & \quad +\min\Bigl((D-b-2)_+(D-2)_+,\;
+                  (b-1)_+(D-b-1)_+
+                  +\mathbf{1}_{D-b\ge 4}(D-b-2)_+^2\Bigr).
+                  \label{eq:ch10_adjoint_kernel_bound}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:kraus_rank_lower_bound_positivity_improving,
+        thm:confusability_span_rank_obstructions,
+        thm:confusability_span_hermitian_obstructions_no_tp,
+        thm:determinantal_rank_avoiding_subspace_bound,
+        thm:confusability_span_kraus_rank_nullity_bound}
+    For~(1), let $V=(K^\dagger)^\perp\subseteq\MN{D}$ as in the proof of
+    Theorem~\ref{thm:confusability_span_kraus_rank_nullity_bound}. Every
+    nonzero matrix in $V$ has rank exceeding one, and right multiplication
+    $g(B)=B Z$ maps $S_1(K)$ into $V\cap\ran(C\mapsto C Z)$. Applying
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with $t=1$
+    yields $\dim_{\C}\ran(g)\le(D-1)_+(\rank(Z)-1)_+$, so rank-nullity on
+    $S_1(K)$ gives~(\ref{eq:ch10_right_mul_kernel_lower}).
+
+    For~(2), when $\rank(Z)=3$, we have $D\ge 3$ and
+    $\krausrk(K)\ge 2D-1$ by
+    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}, so
+    (\ref{eq:ch10_right_mul_kernel_lower}) gives
+    $\dim_{\C}\ker(g)\ge (2D-1)-2(D-1)=1$. Any nonzero $B\in\ker(g)$ satisfies
+    $\ker(B)\supseteq\ran(Z)$, hence $\rank(B)\le D-3$. If moreover
+    $\krausrk(K)\ge 2D+3$, then $\dim_{\C}\ker(g)\ge 5>4$. Choosing a
+    projection $P\in\MN{D}$ with $\ker(P)=\ran(Z)$ and $\rank(P)=D-3$, every
+    $B\in\ker(g)$ satisfies $B=B P\in\ran(C\mapsto C P)$. If every nonzero
+    $B\in\ker(g)$ had $\rank(B)>D-4$, then
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with
+    $t=D-4$ would give $\dim_{\C}\ker(g)\le (D-(D-4))(D-3-(D-4))=4$, a
+    contradiction; thus some nonzero $B\in\ker(g)$ satisfies $\rank(B)\le D-4$.
+
+    For~(3), the first argument of the minimum is
+    Theorem~\ref{thm:confusability_span_kraus_rank_nullity_bound}(1). For the
+    second, set $K_B=\{Z\in W:B Z=0\}$ and $K_B^\dagger=\{Z\in W:Z B^\dagger=0\}$.
+    Because $W$ is closed under conjugate transposition, $Z\mapsto Z^\dagger$
+    is a conjugate-linear bijection $K_B\to K_B^\dagger$, so
+    $\dim_{\C} K_B=\dim_{\C} K_B^\dagger$. Choosing an orthogonal projection
+    $P$ onto $\ker(B)$ of rank $D-b$, every $Z\in K_B^\dagger$ satisfies
+    $Z P=Z$ and every $Z\in K_B\cap K_B^\dagger$ satisfies $P Z P=Z$.
+    Restricting left multiplication $f(Z)=B Z$ to $K_B^\dagger$ yields
+    $\ran(f|_{K_B^\dagger})\subseteq V\cap\ran(C\mapsto B C P)$ (which avoids
+    rank one, so
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) gives
+    $\dim_{\C}\ran(f|_{K_B^\dagger})\le(b-1)_+(D-b-1)_+$) and
+    $\ker(f|_{K_B^\dagger})=K_B\cap K_B^\dagger$. Because $K_B\cap K_B^\dagger$
+    is closed under conjugate transposition, if $D-b\le 3$ any nonzero element
+    would yield a nonzero Hermitian matrix in $W$ of rank at most $D-b\le 3$,
+    contradicting
+    Theorem~\ref{thm:confusability_span_hermitian_obstructions_no_tp}(2), so
+    $K_B\cap K_B^\dagger=\{0\}$; if $D-b\ge 4$, compressing
+    $K_B\cap K_B^\dagger\subseteq W\cap\ran(C\mapsto P C P)$ via
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with $t=2$
+    gives $\dim_{\C}(K_B\cap K_B^\dagger)\le(D-b-2)_+^2$. Hence
+    \begin{align}
+        \dim_{\C} W
+         & =\dim_{\C}\ran(f)+\dim_{\C} K_B^\dagger
+        \notag \\
+         & \le (b-1)_+(D-1)_++(b-1)_+(D-b-1)_+
+          +\mathbf{1}_{D-b\ge 4}(D-b-2)_+^2,
+        \notag
+    \end{align}
+    establishing~(\ref{eq:ch10_adjoint_kernel_bound}).
+\end{proof}
+
+\begin{theorem}[Sharp $D=4$ and sharpened $D=5$ and high-Kraus-rank confusability bounds]
+    \label{thm:confusability_span_sharp_d4_d5_and_high_rank}
+    \lean{Kraus.rank_eq_four_of_mem_orthogonal_confusabilitySpan_of_eq_four,
+        Kraus.finrank_orthogonal_confusabilitySpan_le_one_of_le_four,
+        Kraus.fifteen_le_finrank_confusabilitySpan_of_eq_four,
+        Kraus.finrank_orthogonal_confusabilitySpan_le_six_of_le_five,
+        Kraus.nineteen_le_finrank_confusabilitySpan_of_eq_five,
+        Kraus.finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_three_of_krausRank_ge,
+        Kraus.finrank_orthogonal_confusabilitySpan_le_twelve_of_eq_six_of_fifteen_le_krausRank}
+    \leanok
+    \uses{def:positivity_improving_index, def:confusability_span,
+        def:wolf_kraus_rank_wielandt_index}
+    Let $D\in\N$ and let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
+    $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
+    preservation).
+    \begin{enumerate}
+        \item (Exact sharp $D=4$ bound.) If $D=4$, then every nonzero
+              $Z\in S(K)^\perp$ has $\rank(Z)=4$. Consequently, for every
+              $D\le 4$, $\dim_{\C} S(K)^\perp\le 1$, and for $D=4$,
+              $\dim_{\C} S(K)\ge 15$.
+        \item (Sharpened $D=5$ bound.) For every $D\le 5$,
+              $\dim_{\C} S(K)^\perp\le 6$, and for $D=5$,
+              $\dim_{\C} S(K)\ge 19$.
+        \item (High-Kraus-rank sharpening.) If $D\ge 4$ and
+              $\krausrk(K)\ge 2D+3$, then
+              \begin{align}
+                  \dim_{\C} S(K)^\perp\le(D-2)^2-3.
+                  \label{eq:ch10_high_kraus_rank_codim}
+              \end{align}
+              In particular, at $D=6$ with $\krausrk(K)\ge 15$,
+              $\dim_{\C} S(K)^\perp\le 12$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:confusability_span_rank_obstructions,
+        thm:determinantal_rank_avoiding_subspace_bound,
+        thm:confusability_span_kraus_rank_nullity_bound,
+        thm:confusability_span_kraus_rank_consequences,
+        thm:confusability_span_right_mul_and_adjoint_kernel}
+    Write $W=S(K)^\perp$. For~(1), let $D=4$ and $Z\in W\setminus\{0\}$. By
+    Theorem~\ref{thm:confusability_span_rank_obstructions}, $\rank(Z)\in\{3,4\}$.
+    If $\rank(Z)=3$, then
+    Theorem~\ref{thm:confusability_span_right_mul_and_adjoint_kernel}(2) gives
+    a nonzero $B\in S_1(K)$ with $\rank(B)=1$. Substituting $b=1$ into
+    (\ref{eq:ch10_adjoint_kernel_bound}) gives $\dim_{\C} W\le 0+0=0$,
+    contradicting $Z\neq 0$. Thus every nonzero $Z\in W$ has $\rank(Z)=4$, so
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(1) with $r=3$
+    yields $\dim_{\C} W\le(4-3)^2=1$ and $\dim_{\C} S(K)=16-\dim_{\C} W\ge 15$.
+    For $D\le 3$,
+    Theorem~\ref{thm:confusability_span_kraus_rank_consequences}(1) gives
+    $\dim_{\C} W=0\le 1$.
+
+    For~(2), if $D\le 4$ then~(1) gives $\dim_{\C} W\le 1\le 6$. At $D=5$,
+    either every nonzero $Z\in W$ has $\rank(Z)\ge 4$, in which case
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(1) with $r=3$
+    gives $\dim_{\C} W\le(5-3)^2=4\le 6$, or some $Z\in W$ has $\rank(Z)=3$.
+    In the latter case,
+    Theorem~\ref{thm:confusability_span_right_mul_and_adjoint_kernel}(2) gives
+    a nonzero $B\in S_1(K)$ of rank $b\in\{1,2\}$, and
+    (\ref{eq:ch10_adjoint_kernel_bound}) yields
+    \begin{align}
+        \dim_{\C} W
+         & \le
+        \begin{cases}
+            0+\min(6,0+4)=4, & b=1, \\
+            4+\min(3,2+0)=6, & b=2,
+        \end{cases}
+        \notag
+    \end{align}
+    so $\dim_{\C} W\le 6$ and $\dim_{\C} S(K)=25-\dim_{\C} W\ge 19$.
+
+    For~(3), let $D\ge 4$ and $\krausrk(K)\ge 2D+3$. If every nonzero $Z\in W$
+    satisfies $\rank(Z)\ge 4$, then
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(1) with $r=3$
+    gives $\dim_{\C} W\le(D-3)^2=(D-2)^2-(2D-5)\le(D-2)^2-3$. Otherwise, some
+    $Z\in W$ has $\rank(Z)=3$ by
+    Theorem~\ref{thm:confusability_span_rank_obstructions}, so
+    Theorem~\ref{thm:confusability_span_right_mul_and_adjoint_kernel}(2) yields
+    a nonzero $B\in S_1(K)$ with $1\le b=\rank(B)\le D-4$. Substituting $B$
+    into Theorem~\ref{thm:confusability_span_kraus_rank_nullity_bound}(1) gives
+    \begin{align}
+        \dim_{\C} W
+         & \le (b-1)(D-1)+(D-b-2)(D-2)
+        \notag \\
+         & =(D-2)^2+1-(D-b)\le(D-2)^2-3.
+        \notag
+    \end{align}
+    Setting $D=6$ gives $\dim_{\C} W\le 4^2-3=13$, and when $b\in\{1,2\}$,
+    evaluating~(\ref{eq:ch10_adjoint_kernel_bound}) at $D=6$ gives
+    $\dim_{\C} W\le\min(12,9)=9$ ($b=1$) and
+    $\dim_{\C} W\le 5+\min(8,3+4)=12$ ($b=2$), while the rank-$\ge 4$ branch
+    gives $\dim_{\C} W\le(6-3)^2=9\le 12$.
+\end{proof}
+
+\begin{theorem}[Rank-four-avoiding all-shot and two-shot zero-error vanishing]
+    \label{thm:confusability_span_rank_four_avoiding_bounds}
+    \lean{Kraus.exists_reshaped_succShot_rank_bounds_of_rank_ge_four,
+        Kraus.not_hasKShotZeroErrorBit_of_rank_ge_four_of_le_six,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_rank_ge_four_of_le_six,
+        Kraus.not_hasKShotZeroErrorBit_of_rank_ge_four_of_codim_le_eleven,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_rank_ge_four_of_codim_le_eleven,
+        Kraus.rank_bounds_of_twoShot_ortho_of_rank_ge_four,
+        Kraus.not_hasKShotZeroErrorBit_two_of_rank_ge_four_of_le_ten,
+        Kraus.not_hasKShotZeroErrorBit_two_of_rank_ge_four_of_codim_le_fiftyThree}
+    \leanok
+    \uses{def:regularized_zero_error_capacity, def:confusability_span}
+    Let $D\in\N$ and let $K=(K_i)_{i\in\iota}$ be a Kraus family on $\MN{D}$
+    (without assuming positivity improvement or trace preservation) such that
+    every nonzero matrix $Z\in S(K)^\perp$ satisfies $\rank(Z)\ge 4$.
+    \begin{enumerate}
+        \item Suppose $\iota$ is finite, $k\in\N$, $\E_K$ transmits no $k$-shot
+              zero-error bit, and $\E_K$ transmits a $(k+1)$-shot zero-error
+              bit. Then there exist nonzero matrices
+              $X,Y\in M_{D\times D^k}(\C)$ whose ranks $x=\rank(X)$ and
+              $y=\rank(Y)$ satisfy
+              \begin{align}
+                  xy & \le(x-1)(y-1)+(x-3)(y-3),
+                  \qquad (x-4)(y-4)\ge 6,
+                  \label{eq:ch10_rank4_multishot_ineq} \\
+                  x,y & \ge 5,
+                  \qquad \max(x,y)\ge 7,
+                  \qquad x+y\ge 13,
+                  \qquad xy\ge 42,
+                  \notag
+              \end{align}
+              and $\dim_{\C} S(K)^\perp\ge 12$.
+        \item If $\iota$ is finite and either $D\le 6$ or
+              $D^2\le\dim_{\C} S(K)+11$, then $\E_K$ transmits no $k$-shot
+              zero-error bit for any $k\in\N$, and hence $C_0(\E_K)=0$.
+        \item For any nonzero $X,Y\in\MN{D}$ satisfying
+              $\tr(Y^\dagger A X B^T)=0$ for all $A,B\in S(K)$, their ranks
+              $x=\rank(X)$ and $y=\rank(Y)$ satisfy
+              \begin{align}
+                  xy & \le 2(x-3)(y-3),
+                  \qquad (x-6)(y-6)\ge 18,
+                  \label{eq:ch10_rank4_twoshot_ineq} \\
+                  x,y & \ge 7,
+                  \qquad \max(x,y)\ge 11,
+                  \qquad x+y\ge 21,
+                  \qquad xy\ge 108,
+                  \notag
+              \end{align}
+              and $\dim_{\C} S(K)^\perp\ge 54$.
+        \item Consequently, if $\iota$ is finite and either $D\le 10$ or
+              $D^2\le\dim_{\C} S(K)+53$, then $\E_K$ transmits no two-shot
+              zero-error bit.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:confusability_span_kshot_char,
+        lem:confusability_span_two_shot_rank_sum,
+        thm:determinantal_rank_avoiding_subspace_bound,
+        thm:rect_two_sided_rank_sum_and_bound}
+    Write $W=S(K)^\perp$. For~(1), reshaping a $(k+1)$-shot orthogonal pair via
+    Theorem~\ref{thm:confusability_span_kshot_char} yields nonzero
+    $X,Y\in M_{D\times D^k}(\C)$ and two-sided maps
+    $\Phi(A)=Y^\dagger A X$ and $\Psi(C)=X C Y^\dagger$ obeying
+    $\dim_{\C}\Phi(S(K))+\dim_{\C}(W\cap\ran\Psi)=xy$ by
+    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}(1). As in the proof of
+    Theorem~\ref{thm:confusability_span_inductive_multishot_bounds}, the
+    absence of a $k$-shot zero-error bit excludes rank-one elements from
+    $\Phi(S(K))$, while every nonzero matrix in $W\cap\ran\Psi$ has rank at
+    least $4$. Applying
+    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}(2) with $t=1$ on
+    $\Phi(S(K))$ and $t=3$ on $W\cap\ran\Psi$, together with
+    $\dim_{\C}(W\cap\ran\Psi)\le\dim_{\C} W$, gives
+    \begin{align}
+        xy\le(x-1)(y-1)+\min\bigl(\dim_{\C} W,\;(x-3)_+(y-3)_+\bigr).
+        \notag
+    \end{align}
+    This excludes $\min(x,y)\le 3$ and rearranges to $(x-4)(y-4)\ge 6$ with
+    $x,y\ge 5$, whence $\max(x,y)\ge 7$, $x+y\ge 13$, $xy\ge 42$, and
+    $\dim_{\C} W\ge xy-(x-1)(y-1)=x+y-1\ge 12$. Part~(2) follows by induction
+    on $k\in\N$ since $x,y\le D\le 6$ contradicts $\max(x,y)\ge 7$ and
+    $\dim_{\C} W=D^2-\dim_{\C} S(K)\le 11$ contradicts $\dim_{\C} W\ge 12$.
+
+    For~(3), applying Lemma~\ref{lem:confusability_span_two_shot_rank_sum}
+    gives $\dim_{\C}\Phi(S(K))+\dim_{\C}(W\cap\ran\Psi)=xy$ where both
+    summands are subspaces of two-sided ranges avoiding rank at most $3$ (the
+    first lies in $W^T$ and the second in $W$). Applying
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with $t=3$
+    to each summand gives $xy\le 2(x-3)_+(y-3)_+$ and $xy\le 2\dim_{\C} W$.
+    Hence $x,y\ge 4$, and rewriting gives $(x-6)(y-6)\ge 18$ with $x,y\ge 7$,
+    forcing $\max(x,y)\ge 11$, $x+y\ge 21$, $xy\ge 108$, and
+    $\dim_{\C} W\ge 54$. Part~(4) follows immediately from~(3) via
+    Theorem~\ref{thm:confusability_span_kshot_char} and
+    Lemma~\ref{lem:confusability_span_two_shot_rank_sum}.
+\end{proof}
+
+\begin{definition}[Coordinate block projection and projection-supported slice]
+    \label{def:block_proj_and_supported_slice}
+    \lean{Kraus.blockProj, Kraus.projSupportedSubmodule}
+    \leanok
+    Let $D\in\N$.
+    \begin{enumerate}
+        \item For a block-assignment map $\beta:\Fin{D}\to B$ into a set $B$
+              and a block label $r\in B$, the \emph{coordinate block
+              projection} onto the $r$-th block is the diagonal matrix
+              $P_r\in\MN{D}$ with entries
+              $(P_r)_{a,b}=\delta_{a,b}\mathbf{1}_{\beta(a)=r}$.
+        \item For any subspace $W\subseteq\MN{D}$ and any matrix $P\in\MN{D}$,
+              the \emph{$P$-supported slice} of $W$ is the subspace
+              \begin{align}
+                  W_P := \{Z\in W : P Z=Z\text{ and }Z P=Z\}\subseteq W.
+                  \notag
+              \end{align}
+    \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Subspace-slice Kraus restriction and five-block ceiling]
+    \label{thm:confusability_span_subspace_slice_bounds}
+    \lean{Kraus.exists_mem_wordSpan_one_mul_proj_rank_le,
+        Kraus.finrank_projSupportedSubmodule_le_of_mem_wordSpan_one,
+        Kraus.finrank_projSupportedSubmodule_le_eight_of_rank_eq_five}
+    \leanok
+    \uses{def:positivity_improving_index, def:confusability_span,
+        def:block_proj_and_supported_slice}
+    Let $D\in\N$, let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
+    $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
+    preservation), and write $W=S(K)^\perp$.
+    \begin{enumerate}
+        \item For any $P\in\MN{D}$ of rank $m=\rank(P)\ge 1$ and any $r\in\N$
+              satisfying $(D-r)_+(m-r)_+<D+m-1$, there exists $B\in S_1(K)$
+              with $B P\neq 0$ and $\rank(B P)\le r$.
+        \item For every $P\in\MN{D}$ and every $B\in S_1(K)$,
+              \begin{align}
+                  \dim_{\C} W_P
+                   & \le (\rank(B P)-1)_+(\rank(P)-1)_+
+                  \notag \\
+                   & \quad +(\rank(P)-\rank(B P)-2)_+(\rank(P)-2)_+.
+                  \label{eq:ch10_slice_rank_nullity}
+              \end{align}
+        \item If $D\le 9$ and $P\in\MN{D}$ has $\rank(P)=5$, then
+              $\dim_{\C} W_P\le 8$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:kraus_rank_lower_bound_positivity_improving,
+        thm:confusability_span_rank_obstructions,
+        thm:determinantal_rank_avoiding_subspace_bound}
+    For~(1), let $U=\{B P:B\in S_1(K)\}\subseteq\ran(C\mapsto C P)$ and let
+    $V=(K^\dagger)^\perp$. Because $V$ avoids rank one, the orthogonal
+    complement of $U$ inside $\ran(C\mapsto C P)$ embeds into
+    $V\cap\ran(C\mapsto P C)$ and hence has dimension at most
+    $(D-1)_+(m-1)_+$ by
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with $t=1$.
+    Thus
+    \begin{align}
+        \dim_{\C} U\ge D m-(D-1)(m-1)=D+m-1>(D-r)_+(m-r)_+.
+        \notag
+    \end{align}
+    Applying Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) to
+    $U\subseteq\ran(C\mapsto C P)$ with threshold $r$ produces a nonzero
+    $B P\in U$ of rank at most $r$.
+
+    For~(2), consider left multiplication $f(Z)=(B P)Z=B Z$ on $W_P$. Every
+    $Z\in W_P$ satisfies $Z=P Z=Z P$, so $\ran(f)\subseteq V\cap\ran(C\mapsto(B P)C P)$
+    avoids rank one, giving $\dim_{\C}\ran(f)\le(\rank(B P)-1)_+(m-1)_+$.
+    Picking a linear projection $Q$ onto $\ker(B P)\cap\ran(P)$ of rank
+    $m-\rank(B P)$ gives $\ker(f)\subseteq W\cap\ran(C\mapsto Q C P)$, which
+    avoids rank two by
+    Theorem~\ref{thm:confusability_span_rank_obstructions} and therefore has
+    dimension at most $(m-\rank(B P)-2)_+(m-2)_+$. Rank-nullity on $W_P$
+    yields~(\ref{eq:ch10_slice_rank_nullity}).
+
+    For~(3), when $D\le 9$ and $m=5$, taking $r=3$ gives
+    $(D-3)(5-3)=2(D-3)<D+4=D+m-1$. Part~(1) supplies $B\in S_1(K)$ with
+    $b'=\rank(B P)\in\{1,2,3\}$, and~(\ref{eq:ch10_slice_rank_nullity}) yields
+    \begin{align}
+        \dim_{\C} W_P\le(b'-1)\cdot 4+(3-b')_+\cdot 3\le 8.
+        \notag
+    \end{align}
+\end{proof}
+
+\begin{theorem}[Two-copy output-support rank-three obstruction and $D\le 8$ rank-at-most-two closure]
+    \label{thm:confusability_two_copy_support_obstruction}
+    \lean{Kraus.twoCopySupport_rank_bounds,
+        Kraus.posDef_tensorPow_two_of_rank_le_two,
+        Kraus.mul_eq_zero_of_twoShot_ortho_of_rank_le_two,
+        Kraus.not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_two,
+        Kraus.not_hasKShotZeroErrorBit_two_pow_of_le_eight_of_exists_rank_le_two}
+    \leanok
+    \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
+        def:confusability_span, def:kraus_block}
+    Let $D\in\N$ and let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
+    $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
+    preservation).
+    \begin{enumerate}
+        \item For any nonzero $Y,M\in\MN{D}$ satisfying
+              $\tr(M A Y B^T)=0$ for all $A,B\in S_1(K)$, their ranks
+              $m=\rank(M)$ and $y=\rank(Y)$ satisfy
+              \begin{align}
+                  m\ge 3,\qquad y\ge 3,\qquad (m-2)(y-2)\ge 2,
+                  \qquad \max(m,y)\ge 4.
+                  \label{eq:ch10_two_copy_support_obstruction}
+              \end{align}
+        \item For every nonzero pure state $\ket{\varphi}\in(\C^D)^{\otimes 2}$
+              whose reshaped matrix $Y_{a,b}=\varphi_{a,b}$ has Schmidt rank
+              $\rank(Y)\le 2$, the two-copy output
+              $\E_K^{\otimes 2}(\ketbra{\varphi}{\varphi})$ is positive
+              definite.
+        \item If nonzero $X,Y\in\MN{D}$ satisfy $\tr(Y^\dagger P X Q^T)=0$ for
+              all $P,Q\in S(K)$, then every $A\in S_1(K)$ with $\rank(A)\le 2$
+              satisfies
+              \begin{align}
+                  A X=0,\qquad X A^T=0,\qquad A Y=0,\qquad Y A^T=0.
+                  \label{eq:ch10_rank2_annihilates_witness}
+              \end{align}
+        \item If $D\le 8$ and $S_1(K)$ contains a nonzero matrix $A$ of rank at
+              most $2$, then $\E_K$ transmits no two-shot zero-error bit.
+              Likewise, for any $n\in\N$, if $D\le 8$, $\E_K^n$ is
+              positivity-improving, and $S_1(K^{[n]})$ contains a nonzero
+              matrix of rank at most $2$, then $\E_K^n$ transmits no two-shot
+              zero-error bit.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:kraus_rank_lower_bound_positivity_improving,
+        thm:confusability_span_kshot_char,
+        lem:confusability_span_two_shot_rank_sum,
+        thm:determinantal_rank_avoiding_subspace_bound,
+        thm:confusability_span_two_shot_codim_twenty_three,
+        thm:confusability_span_kraus_rank_consequences,
+        thm:confusability_span_subspace_slice_bounds,
+        thm:kraus_transfer_map_block}
+    For~(1), let $V=(S_1(K)^\dagger)^\perp\subseteq\MN{D}$ (which avoids rank
+    one by positivity improvement) and consider the two-sided map
+    $\Phi(A)=M A Y$ on $S_1(K)$ with trace adjoint $\Psi(C)=Y C M$. By
+    Lemma~\ref{lem:confusability_span_two_shot_rank_sum},
+    \begin{align}
+        \dim_{\C}\Phi(S_1(K))+\dim_{\C}\bigl(S_1(K)^\perp\cap\ran\Psi\bigr)=my.
+        \notag
+    \end{align}
+    The hypothesis $\tr(M A Y B^T)=0$ places $\Phi(S_1(K))$ inside
+    $(S_1(K)^\perp)^T$, whose nonzero elements have rank at least $2$ (since
+    conjugate-transposition identifies $S_1(K)^\perp$ with $V^T$); the second
+    summand $S_1(K)^\perp\cap\ran\Psi$ likewise avoids rank one. Applying
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with $t=1$
+    to both summands gives
+    \begin{align}
+        my\le 2(m-1)(y-1),
+        \notag
+    \end{align}
+    which excludes $\min(m,y)\le 2$ and rearranges to $(m-2)(y-2)\ge 2$,
+    forcing $m,y\ge 3$ and $\max(m,y)\ge 4$.
+
+    For~(2), positivity of $\E_K^{\otimes 2}(\ketbra{\varphi}{\varphi})$ is
+    immediate from complete positivity. If a nonzero vector
+    $\ket{\psi}\in(\C^D)^{\otimes 2}$ lay in its kernel, its reshaped matrix
+    $M_{a,b}=\overline{\psi_{a,b}}$ would satisfy
+    $\sum_{i,j}|\tr(M K_i Y K_j^T)|^2=\bra{\psi}\E_K^{\otimes 2}(\ketbra{\varphi}{\varphi})\ket{\psi}=0$,
+    hence $\tr(M A Y B^T)=0$ for all $A,B\in S_1(K)$, contradicting~(1) because
+    $\rank(Y)\le 2$.
+
+    For~(3), fix any $C\in S_1(K)$ and set $M=(C^\dagger)^T(A Y)^\dagger$. Then
+    $\rank(M)\le\rank(A)\le 2$, and for all $B,E\in S_1(K)$ cyclicity of the
+    trace yields
+    \begin{align}
+        \tr(M B X E^T)
+         & =\tr\bigl(Y^\dagger(A^\dagger B)X(C^\dagger E)^T\bigr)=0,
+        \notag
+    \end{align}
+    because $A^\dagger B,C^\dagger E\in S(K)$. Since $X\neq 0$ and
+    $\rank(M)\le 2$, part~(1) forces $M=0$, so $A Y C^T=0$ and hence
+    $C(A Y)^T=0$ for every $C\in S_1(K)$. Because positivity improvement implies
+    $\spn_{\C}\{K_i v : i\in\iota\}=\C^D$ for every nonzero $v\in\C^D$, every
+    column of $(A Y)^T$ vanishes, giving $A Y=0$. Taking the complex conjugate
+    of the orthogonality relation swaps $(X,Y)$ and yields $A X=0$; transposing
+    the trace replaces $(X,Y)$ by $(X^T,Y^T)$ while swapping $(P,Q)$, giving
+    $A X^T=0$ and $A Y^T=0$, and hence $X A^T=0$ and $Y A^T=0$.
+
+    For~(4), if $D\le 7$ the claim holds unconditionally by
+    Theorem~\ref{thm:confusability_span_kraus_rank_consequences}(4). At $D=8$,
+    if $\rank(A)=2$ and a two-shot orthogonal pair $(X,Y)$ existed, then~(3)
+    would give $A X=0$ and $A Y=0$, forcing $\rank(X),\rank(Y)\le 8-2=6$,
+    contradicting $\max(\rank(X),\rank(Y))\ge 7$ from
+    Theorem~\ref{thm:confusability_span_two_shot_codim_twenty_three}(1). If
+    $\rank(A)=1$, then $A=\ketbra{u}{v}$ with $u,v\neq 0$, so
+    $A^\dagger A=\|u\|_2^2\ketbra{v}{v}\in S(K)$; choosing a rank-$7$
+    projection $P=\Id-\|v\|_2^{-2}\ketbra{v}{v}$ places $W=S(K)^\perp$ inside
+    $W_P$ because every $Z\in W$ satisfies $A Z=0$ (as $A Z\in V$ has rank at
+    most one) and $Z A^\dagger=0$. Applying
+    Theorem~\ref{thm:confusability_span_subspace_slice_bounds}(1)--(2) to $P$
+    with $m=7$ and $r=4$ (since $(8-4)(7-4)=12<14=8+7-1$) produces
+    $B\in S_1(K)$ with $b'=\rank(B P)\in\{1,2,3,4\}$ and hence
+    \begin{align}
+        \dim_{\C} W=\dim_{\C} W_P\le(b'-1)\cdot 6+(5-b')\cdot 5=19+b'\le 23,
+        \notag
+    \end{align}
+    so Theorem~\ref{thm:confusability_span_two_shot_codim_twenty_three}(3)
+    excludes a two-shot zero-error bit. Passing to $K^{[n]}$ via
+    Theorem~\ref{thm:kraus_transfer_map_block} yields the iterated claim.
+\end{proof}
+
+\begin{theorem}[Block-diagonal and twin-block vanishing, $D=6$ reducible closure, and trace-preservation-free commuting vanishing]
+    \label{thm:confusability_block_diag_and_reducible_vanishing}
+    \lean{Kraus.not_hasKShotZeroErrorBit_of_blockDiag_orth_confusabilitySpan,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_blockDiag_orth_confusabilitySpan,
+        Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_blockDiag_orth_confusabilitySpan,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_invariant_subspace_eq_six,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_nontrivial_commutant_eq_six,
+        Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_invariant_subspace_eq_six,
+        Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_nontrivial_commutant_eq_six,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_unitary_diag_orth_of_isPositivityImproving,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_commute_orth_of_isPositivityImproving,
+        Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_commute_orth_of_isPositivityImproving}
+    \leanok
+    \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
+        def:confusability_span, def:kraus_block,
+        def:block_proj_and_supported_slice}
+    Let $D\in\N$ and let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
+    $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
+    preservation).
+    \begin{enumerate}
+        \item (Block-diagonal and twin-block vanishing in all dimensions.) Let
+              $U\in\MN{D}$ be unitary and let $\beta:\Fin{D}\to B$ partition
+              $\Fin{D}$ into blocks $B_r=\{a\in\Fin{D}:\beta(a)=r\}$. Suppose
+              that for every $Z\in S(K)^\perp$ and all $a,b\in\Fin{D}$ with
+              $\beta(a)\neq\beta(b)$ we have $(U^\dagger Z U)_{a,b}=0$, and
+              suppose that every block $r\in B$ satisfies at least one of:
+              \begin{enumerate}
+                  \item there exist a distinct block $r'\neq r$ and a bijection
+                        $\sigma:B_r\simeq B_{r'}$ such that
+                        $(U^\dagger Z U)_{\sigma(a),\sigma(b)}=(U^\dagger Z U)_{a,b}$
+                        for all $Z\in S(K)^\perp$ and $a,b\in B_r$;
+                  \item $|B_r|\le 4$; or
+                  \item $\dim_{\C}\bigl((S(K U)^\perp)_{P_r}\bigr)\le 8$.
+              \end{enumerate}
+              Then $\E_K$ transmits no $k$-shot zero-error bit for any
+              $k\in\N$, and hence $C_0(\E_K)=0$. The same holds for any
+              positivity-improving power $\E_K^n$ whose blocked family
+              $K^{[n]}$ satisfies the hypotheses.
+        \item (Complete reducible and nontrivial-commutant closure at $D=6$.)
+              Suppose $D=6$ and either there exists a proper nontrivial
+              subspace $0\subsetneq E\subsetneq\C^6$ invariant under every
+              $Z\in S(K)^\perp$, or there exists a non-scalar matrix
+              $C\in\MN{6}$ commuting with every $Z\in S(K)^\perp$. Then
+              $C_0(\E_K)=0$. The same holds for any positivity-improving power
+              $\E_K^n$ with the corresponding property on $S(K^{[n]})^\perp$.
+        \item (Trace-preservation-free simultaneously diagonalizable and
+              commuting vanishing.) If a single unitary $U\in\MN{D}$
+              diagonalizes every $Z\in S(K)^\perp$---or, in particular, if the
+              Hermitian matrices in $S(K)^\perp$ pairwise commute---then
+              $C_0(\E_K)=0$. Likewise, for any $n\in\N$, if $\E_K^n$ is
+              positivity-improving and the Hermitian matrices in
+              $S(K^{[n]})^\perp$ pairwise commute, then $C_0(\E_K^n)=0$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:confusability_span_unital_star,
+        thm:confusability_span_kshot_char,
+        thm:confusability_span_codim_one,
+        thm:confusability_span_rank_obstructions,
+        thm:rect_two_sided_rank_sum_and_bound,
+        thm:confusability_span_subspace_slice_bounds,
+        thm:kraus_transfer_map_block}
+    For~(1), replacing $K$ by $K U$ via right unitary invariance
+    (Theorem~\ref{thm:confusability_span_codim_one}(3)) preserves positivity
+    improvement and zero-error transmission, and replaces $W=S(K)^\perp$ by
+    $W'=U^\dagger W U=S(K U)^\perp$. Block-diagonality of $W'$ implies that
+    $S(K U)$ contains every cross-block matrix unit $\ketbra{e_a}{e_b}$ with
+    $\beta(a)\neq\beta(b)$. We prove by induction on $k\in\N$ that $\E_{K U}$
+    transmits no $k$-shot zero-error bit. Suppose $\E_{K U}$ admits no $k$-shot
+    zero-error bit yet admits a $(k+1)$-shot orthogonal pure-state pair,
+    reshaped via Theorem~\ref{thm:confusability_span_kshot_char} into nonzero
+    $X,Y\in M_{D\times D^k}(\C)$ with $\Phi(A)=Y^\dagger A X$.
+
+    For any $a,b\in\Fin{D}$ with $\beta(a)\neq\beta(b)$, testing the
+    cross-block matrix unit $A=\ketbra{e_a}{e_b}\in S(K U)$ produces the
+    rank-at-most-one matrix
+    \begin{align}
+        \Phi(\ketbra{e_a}{e_b})_{t,s}=\overline{Y_{a,t}}\,X_{b,s},
+        \notag
+    \end{align}
+    which must vanish because $\Phi(S(K U))$ avoids rank one by the induction
+    hypothesis. Picking nonzero entries $Y_{a_0,t_0}\neq 0$ and
+    $X_{b_0,s_0}\neq 0$ and setting $r_0=\beta(a_0)$ therefore forces
+    $\beta(b_0)=r_0$ and forces every row of $X$ and $Y$ outside $B_{r_0}$ to
+    vanish, so $P_{r_0} X=X$ and $P_{r_0} Y=Y$.
+
+    If $r_0$ satisfies~(a) with twin $r'\neq r_0$ and bijection
+    $\sigma:B_{r_0}\simeq B_{r'}$, then
+    $A=\ketbra{e_{a_0}}{e_{b_0}}-\ketbra{e_{\sigma(a_0)}}{e_{\sigma(b_0)}}\in S(K U)$.
+    Because $\beta(\sigma(a_0))=r'\neq r_0$, row $\sigma(a_0)$ of $Y$ vanishes,
+    so $\Phi(A)=\Phi(\ketbra{e_{a_0}}{e_{b_0}})$ has $(t_0,s_0)$-entry
+    $\overline{Y_{a_0,t_0}}X_{b_0,s_0}\neq 0$ and rank $1$, contradicting the
+    induction hypothesis. Otherwise $r_0$ satisfies~(b) or~(c). Writing
+    $x=\rank(X)$ and $y=\rank(Y)$, the identities $P_{r_0} X=X$ and
+    $P_{r_0} Y=Y$ give $x,y\le|B_{r_0}|$ and
+    $W'\cap\ran(C\mapsto X C Y^\dagger)\subseteq W'_{P_{r_0}}$. Applying
+    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound} with $t=1$ on
+    $\Phi(S(K U))$ and $t=2$ on $W'\cap\ran(C\mapsto X C Y^\dagger)$ (using
+    Theorem~\ref{thm:confusability_span_rank_obstructions}) yields
+    \begin{align}
+        x y
+         & =\dim_{\C}\Phi(S(K U))
+          +\dim_{\C}\bigl(W'\cap\ran(C\mapsto X C Y^\dagger)\bigr)
+        \notag \\
+         & \le(x-1)(y-1)+\min\bigl(\dim_{\C} W'_{P_{r_0}},\;(x-2)_+(y-2)_+\bigr).
+        \label{eq:ch10_block_diag_active_ineq}
+    \end{align}
+    As in Theorem~\ref{thm:confusability_span_inductive_multishot_bounds},
+    (\ref{eq:ch10_block_diag_active_ineq}) forces $\max(x,y)\ge 5$ (ruling out
+    $|B_{r_0}|\le 4$) and $\dim_{\C} W'_{P_{r_0}}\ge x+y-1\ge 9$ (ruling
+    out~(c)), a contradiction. Passing to $K^{[n]}$ via
+    Theorem~\ref{thm:kraus_transfer_map_block} yields the iterated claim.
+
+    For~(2), because $W$ is closed under conjugate transposition
+    (Theorem~\ref{thm:confusability_span_unital_star}), invariance of $E$ under
+    $W$ implies invariance of $E^\perp$ as well. Choosing an orthonormal basis
+    adapted to $\C^6=E\oplus E^\perp$ produces a unitary $U$ block-diagonalizing
+    $W$ into two blocks of sizes $d=\dim_{\C} E$ and $6-d$ with $1\le d\le 5$.
+    Every block of size at most $4$ satisfies condition~(b) of~(1), and a block
+    of size $5$ satisfies $\dim_{\C} W'_{P_r}\le 8$ (condition~(c)) by
+    Theorem~\ref{thm:confusability_span_subspace_slice_bounds}(3) (since
+    $D=6\le 9$). Hence~(1) gives $C_0(\E_K)=0$. If a non-scalar matrix
+    $C\in\MN{6}$ commutes with every $Z\in W$, then an eigenspace
+    $E=\ker(C-\lambda\Id)$ for any eigenvalue $\lambda\in\C$ of $C$ is a
+    proper nontrivial $W$-invariant subspace, reducing to the invariant-subspace
+    case. Passing to $K^{[n]}$ yields the iterated claims.
+
+    For~(3), applying~(1) to the singleton partition $\beta(a)=a$ (in which
+    every block has size $1\le 4$, satisfying condition~(b)) proves
+    $C_0(\E_K)=0$ whenever a single unitary $U$ diagonalizes $W$, without
+    requiring trace preservation. If the Hermitian matrices in $W$ pairwise
+    commute, simultaneous unitary diagonalization produces such a unitary $U$,
+    and passing to $K^{[n]}$ yields the iterated claim.
+\end{proof}
