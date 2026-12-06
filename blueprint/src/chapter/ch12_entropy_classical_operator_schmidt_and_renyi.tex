@@ -71,6 +71,28 @@
     contribute $h(0)=0$.
 \end{proof}
 
+\begin{theorem}[Entropy of a distribution uniform on its support]
+    \label{thm:probability_entropy_uniform_support}
+    \lean{Entropy.probabilityEntropy_eq_log_of_zero_or_inv}
+    \leanok
+    \uses{def:finite_classical_mutual_information}
+    Let $Z$ be a finite set, let $p=(p_z)_{z\in Z}$ be real weights satisfying
+    $\sum_{z\in Z}p_z=1$, and let $r\in\R$. If every entry satisfies $p_z=0$
+    or $p_z=r^{-1}$, then $H(p)=\log r$.
+\end{theorem}
+\begin{proof}\leanok
+    For every $z\in Z$, the assumption $p_z\in\{0,r^{-1}\}$ gives
+    $-p_z\log p_z=-p_z\log(r^{-1})$, using $0\log 0=0$. Summing over $z\in Z$
+    yields
+    \begin{align}
+        H(p)
+         & =-\Bigl(\sum_{z\in Z}p_z\Bigr)\log(r^{-1})
+        =-\log(r^{-1})
+        =\log r.
+        \notag
+    \end{align}
+\end{proof}
+
 \begin{theorem}[Entropy contribution of a finite set]
     \label{thm:entropy_mass_card}
     \lean{Entropy.sum_negMulLog_le_mass_log_card}

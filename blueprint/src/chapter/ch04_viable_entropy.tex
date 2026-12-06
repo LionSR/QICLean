@@ -67,3 +67,88 @@
     which is precisely the partial trace. Equality of the matrices gives
     equality of their entropies.
 \end{proof}
+
+\begin{theorem}[Projection matrix onto a coordinate extension]
+    \label{thm:star_projection_matrix_prod_ext}
+    \lean{Submodule.starProjectionMatrix_prodExt}
+    \leanok
+    \uses{lem:star_projection_matrices, thm:viable_coordinates}
+    Let $\sigma,\beta$ be finite sets and let $S\subseteq\C^\sigma$ be a
+    subspace with orthogonal projection matrix $P_S$. The orthogonal projection
+    matrix onto the coordinate extension
+    $S\otimes\C^\beta\subseteq\C^{\sigma\times\beta}$ is $P_S\otimes\Id_\beta$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:star_projection_matrices}
+    For any $w\in\C^{\sigma\times\beta}$, the vector
+    $u=(P_S\otimes\Id_\beta)w$ has slices $u(\cdot,b)=P_S w(\cdot,b)\in S$ for
+    every $b\in\beta$, so $u\in S\otimes\C^\beta$. For every
+    $z\in S\otimes\C^\beta$, each slice $z(\cdot,b)\in S$ is orthogonal to
+    $w(\cdot,b)-P_S w(\cdot,b)$, hence $\braket{w-u}{z}=0$. Therefore
+    $P_S\otimes\Id_\beta$ acts as the orthogonal projection onto
+    $S\otimes\C^\beta$.
+\end{proof}
+
+\begin{theorem}[Mixed-state spectral distribution and Ky Fan bound from viable subspaces]
+    \label{thm:mixed_cut_spectral_probability}
+    \lean{Submodule.mixed_cut_spectral_probability}
+    \leanok
+    \uses{def:subspace_viable, def:von_neumann_entropy, def:ky_fan_norm,
+        thm:viable_coordinates}
+    Let $\alpha,\sigma,\beta$ be finite sets, let $c:\alpha\to\sigma\times\beta$
+    be a bijection, and let $U:\C^\alpha\to\C^\sigma\otimes\C^\beta$ be a
+    linear isometry agreeing with $c$ in the canonical tensor coordinates. Let
+    $G\subseteq\C^\alpha$ be a subspace and let $\rho$ be a positive
+    semidefinite matrix on $\C^\alpha$ with $\tr(\rho)=1$ and
+    $\ran(\rho)\subseteq G$. Set
+    $\rho_\sigma=\tr_\beta(\rho_{c^{-1},c^{-1}})$, and list its eigenvalues in
+    descending order as $p_0\ge\cdots\ge p_{|\sigma|-1}$. Then
+    \begin{align*}
+        p_a&\ge0, & \sum_a p_a&=1, & S(\rho_\sigma)&=H(p).
+    \end{align*}
+    For every real $\delta$, every subspace $S\subseteq\C^\sigma$, and every
+    integer $R\ge0$ such that $\dim_\C S\le R$ and $S$ is $\delta$-viable for
+    $UG$, the Ky Fan sum and spectral tail satisfy
+    \begin{align}
+        1-\delta&\le\sum_{a<R}p_a, &
+        \sum_{\substack{0\le a<|\sigma|\\R\le a}}p_a&\le\delta.
+        \label{eq:mixed_cut_spectral_tail}
+    \end{align}
+    This extends Theorem~\ref{thm:unit_cut_spectral_probability} to arbitrary
+    density matrices supported on $G$ and supplies the mixed-state spectral
+    step in \cite[proof of Theorem~4.9]{Arad2016RigorousRG} via Ky Fan's
+    principle \cite[Chapter~3, Lemma~3.1]{Wolf2012Quantum}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:entropy_ordered_eigenvalues, thm:viable_coordinates,
+        thm:star_projection_matrix_prod_ext, thm:trace_star_projection_matrix,
+        thm:ky_fan_upper_bound, thm:ky_fan_eigenvalue_tail}
+    Positivity and unit trace pass to $\rho_\sigma$, giving $p_a\ge0$,
+    $\sum_a p_a=1$, and $S(\rho_\sigma)=H(p)$. Put $P=P_S$ and
+    $Q=(P\otimes\Id_\beta)_{c,c}$. Partial-trace duality yields
+    $\tr(P\rho_\sigma)=\tr(Q\rho)$, and
+    Theorem~\ref{thm:star_projection_matrix_prod_ext} identifies $Q$ in cut
+    coordinates with the orthogonal projection onto $S\otimes\C^\beta$.
+    Expanding $\re\tr(Q\rho)$ in an orthonormal eigenbasis $\{v_k\}$ of $\rho$
+    with eigenvalues $\{\lambda_k\}$ gives
+    \begin{align}
+        \re\tr(P\rho_\sigma)
+        &=\sum_k \lambda_k\,\|P_{S\otimes\C^\beta}(U_c v_k)\|^2,
+        \notag
+    \end{align}
+    where $U_c:\C^\alpha\to\C^{\sigma\times\beta}$ is the coordinate isometry
+    induced by $c$. Every eigenvector with $\lambda_k\neq0$ lies in
+    $\ran(\rho)\subseteq G$, so $\delta$-viability gives
+    $\|P_{S\otimes\C^\beta}(U_c v_k)\|^2\ge1-\delta$ and hence
+    $\re\tr(P\rho_\sigma)\ge1-\delta$. If $\dim_\C S<|\sigma|$,
+    Theorem~\ref{thm:trace_star_projection_matrix} gives
+    $\re\tr(P)=\dim_\C S$, so Theorem~\ref{thm:ky_fan_upper_bound} and
+    monotonicity of the Ky Fan sums give
+    $\re\tr(P\rho_\sigma)\le\sum_{a<R}p_a$; if $\dim_\C S=|\sigma|$, then
+    $P=\Id_\sigma$ and the Ky Fan sum at $R\ge|\sigma|$ equals
+    $\re\tr(\rho_\sigma)$. Subtracting $1-\delta\le\sum_{a<R}p_a$ from
+    $\tr(\rho_\sigma)=1$ via Theorem~\ref{thm:ky_fan_eigenvalue_tail} yields
+    the second inequality in~(\ref{eq:mixed_cut_spectral_tail}).
+\end{proof}
