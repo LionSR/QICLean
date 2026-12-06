@@ -20,13 +20,14 @@ regularized (tensor-power) zero-error classical capacity vanishing for all \(n \
 **Scope restriction (regularized capacity in the intermediate window):** in
 `Kraus.regularizedZeroError_dichotomy_eventually`, regularized zero-error vanishing is
 proved for all \(n \ge i(K)\) via full Kraus span of tensor powers. In
-`QICLean/Kraus/Wielandt/ConfusabilitySpan.lean` and
-`QICLean/Kraus/Wielandt/ConfusabilityLowDim.lean`, regularized vanishing is extended to every
-trace-preserving channel with confusability span of dimension at least \(D^2 - 1\) (including the
-three-Pauli witness at \(n = 1 = q(E) < 2 = i(K)\)) and unconditionally across
-\(q(E) \le n < i(K)\) for all \(D \le 3\); the remaining open scope restriction is strictly
-\(D \ge 4\) with \(\dim_{\mathbb{C}} S(K^{[n]}) \le D^2 - 2\). See
-`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+`QICLean/Kraus/Wielandt/ConfusabilitySpan.lean`,
+`QICLean/Kraus/Wielandt/ConfusabilityLowDim.lean`, and
+`QICLean/Kraus/Wielandt/ConfusabilityMultiShotBound.lean`, regularized vanishing is extended
+unconditionally across \(q(E) \le n < i(K)\) for all \(D \le 4\) and for every confusability
+span of dimension at least \(D^2 - 8\) in every dimension (including the three-Pauli witness at
+\(n = 1 = q(E) < 2 = i(K)\)); the remaining open scope restriction is strictly \(D \ge 5\) with
+\(\dim_{\mathbb{C}} S(K^{[n]}) \le D^2 - 9\) (and non-commuting \(S(K^{[n]})^\perp\) of
+dimension at least \(9\)). See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main definitions
 

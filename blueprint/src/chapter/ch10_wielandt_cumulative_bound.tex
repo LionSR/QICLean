@@ -1097,10 +1097,11 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     whose channel $E=\E_K$ has a full-rank fixed point. Then either $C_0(E^n)>0$
     for every $n\ge 0$, or $C_0(E^n)=0$ for every $n\ge i(K)$. Regularized
     vanishing in the intermediate window $q(E)\le n<i(K)$ is established below
-    for all confusability spans of codimension at most one and unconditionally
-    for $D\le 3$; the remaining open scope restriction for $D\ge 4$ with
-    $\dim_{\C} S(K^{[n]})\le D^2-2$ is documented
-    in~\cite{gap:spwc10_zero_error_capacity}.
+    unconditionally for all $D\le 4$ and for all confusability spans of
+    codimension at most $8$ ($\dim_{\C} S(K^{[n]})\ge D^2-8$); the remaining
+    open scope restriction for $D\ge 5$ with $\dim_{\C} S(K^{[n]})\le D^2-9$
+    (and non-commuting $S(K^{[n]})^\perp$ of dimension at least $9$) is
+    documented in~\cite{gap:spwc10_zero_error_capacity}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1378,9 +1379,12 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
               $n\ge q(E)$.
     \end{enumerate}
     This establishes the regularized form of~\cite[Theorem~2]{Sanz2010Quantum}
-    unconditionally at the exact threshold $q(E)$ for all $D\le 3$; the
-    remaining open scope restriction for $D\ge 4$ with
-    $\dim_{\C} S(K^{[n]})\le D^2-2$ is documented
+    unconditionally at the exact threshold $q(E)$ for all $D\le 3$ (extended
+    below in Theorem~\ref{thm:confusability_span_multishot_le_four_codim_eight}
+    unconditionally to all $D\le 4$ and to $\dim_{\C} S(K^{[n]})\ge D^2-8$);
+    the remaining open scope restriction for $D\ge 5$ with
+    $\dim_{\C} S(K^{[n]})\le D^2-9$ (and non-commuting $S(K^{[n]})^\perp$ of
+    dimension at least $9$) is documented
     in~\cite{gap:spwc10_zero_error_capacity}.
 \end{theorem}
 
@@ -1977,10 +1981,13 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
               is positivity-improving and $D^2\le\dim_{\C} S(K^{[n]})+23$, then
               $\E_K^n$ transmits no two-shot zero-error bit.
     \end{enumerate}
-    The remaining open scope restriction for $D\ge 4$ (multi-shot vanishing for
-    $k\ge 3$ with non-commuting $S(K^{[n]})^\perp$ of dimension at least two,
-    and $k=2$ for $D\ge 7$ with $\operatorname{codim}_{\C} S(K^{[n]})\ge 24$)
-    is documented in~\cite{gap:spwc10_zero_error_capacity}.
+    The remaining open scope restriction for $D\ge 5$ (multi-shot vanishing for
+    $k\ge 3$ with non-commuting $S(K^{[n]})^\perp$ of dimension at least $9$,
+    and $k=2$ for $D\ge 7$ with $\operatorname{codim}_{\C} S(K^{[n]})\ge 24$,
+    since Theorem~\ref{thm:confusability_span_multishot_le_four_codim_eight}
+    below closes all-shot and regularized vanishing unconditionally for all
+    $D\le 4$ and for $\operatorname{codim}_{\C} S(K^{[n]})\le 8$) is documented
+    in~\cite{gap:spwc10_zero_error_capacity}.
 \end{theorem}
 
 \begin{proof}\leanok

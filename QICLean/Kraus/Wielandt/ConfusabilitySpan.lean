@@ -32,11 +32,14 @@ The companion file `QICLean/Kraus/Wielandt/ConfusabilityLowDim.lean` derives the
 spectral obstruction in \(S(K)^\perp\) for positivity-improving channels and the resulting
 unconditional \(D \le 3\) regularized dichotomy at \(q(E)\).
 
-**Scope restriction (general dimension \(D \ge 4\)):** the general-dimension vanishing criterion
+**Scope restriction (general dimension \(D \ge 5\)):** the general-dimension vanishing criterion
 established here covers \(\dim_{\mathbb{C}} S(K^{[n]}) \ge D^2 - 1\) (alongside \(n \ge i(K)\)),
-and `QICLean/Kraus/Wielandt/ConfusabilityLowDim.lean` covers all \(D \le 3\) unconditionally.
-Regularized vanishing in the intermediate window \(q(E) \le n < i(K)\) when \(D \ge 4\) and
-\(\dim_{\mathbb{C}} S(K^{[n]}) \le D^2 - 2\) remains open; see
+`QICLean/Kraus/Wielandt/ConfusabilityLowDim.lean` covers all \(D \le 3\) unconditionally, and
+`QICLean/Kraus/Wielandt/ConfusabilityMultiShotBound.lean` extends all-shot and regularized
+vanishing unconditionally to all \(D \le 4\) and to \(\dim_{\mathbb{C}} S(K^{[n]}) \ge D^2 - 8\)
+in every dimension. Regularized vanishing in the intermediate window \(q(E) \le n < i(K)\) when
+\(D \ge 5\) and \(\dim_{\mathbb{C}} S(K^{[n]}) \le D^2 - 9\) (with non-commuting
+\(S(K^{[n]})^\perp\) of dimension at least \(9\)) remains open; see
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main definitions

@@ -19,12 +19,15 @@ eigenvalue or a unique strictly negative eigenvalue, so the obstruction forces
 unconditional regularized zero-error dichotomy at the exact positivity-improving index \(q(E)\)
 for all \(1 \le D \le 3\).
 
-**Scope restriction (general dimension \(D \ge 4\)):** the unconditional regularized dichotomy
-at \(q(E)\) established here covers \(D \le 3\), while general-dimension vanishing in
-`QICLean/Kraus/Wielandt/ConfusabilitySpan.lean` covers \(\dim_{\mathbb{C}} S(K^{[n]}) \ge D^2 - 1\)
-(alongside \(n \ge i(K)\)). Regularized vanishing in the intermediate window
-\(q(E) \le n < i(K)\) when \(D \ge 4\) and \(\dim_{\mathbb{C}} S(K^{[n]}) \le D^2 - 2\) remains
-open; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 5\)):** the unconditional regularized dichotomy
+at \(q(E)\) established here covers \(D \le 3\), while
+`QICLean/Kraus/Wielandt/ConfusabilityMultiShotBound.lean` extends all-shot and regularized
+vanishing unconditionally to all \(D \le 4\) (including the regularized dichotomy at \(q(E)\)
+for \(D \le 4\)) and to \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 8\) (equivalently
+\(\dim_{\mathbb{C}} S(K^{[n]}) \ge D^2 - 8\)) in every dimension. Regularized vanishing in the
+intermediate window \(q(E) \le n < i(K)\) when \(D \ge 5\) and
+\(\dim_{\mathbb{C}} S(K^{[n]}) \le D^2 - 9\) (with non-commuting \(S(K^{[n]})^\perp\) of
+dimension at least \(9\)) remains open; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
