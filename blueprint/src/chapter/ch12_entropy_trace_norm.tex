@@ -3997,6 +3997,87 @@ Theorem~\ref{thm:trace_norm_abs}.
     gives the stated inequalities.
 \end{proof}
 
+\begin{lemma}[Signed slices with a reference]
+    \label{lem:povm_signed_readout_reference_blocks}
+    \lean{Matrix.rectangularTraceNorm_conditionalSlice_le_trace_abs,
+        Matrix.conditionalSlice_vecMulVec_coefficients,Matrix.conditionalSlice_omegaProj,
+        Matrix.tensorMapId_effectReadoutMap_eq_blockDiagonal,
+        Matrix.rectangularTraceNorm_tensorMapId_effectReadoutMap,
+        Matrix.tensorMapId_effectReadoutMap_sub_diagonal}
+    \leanok
+    \uses{def:positive_effect_readout,lem:rectangular_trace_norm_block_diagonal,
+        lem:boundary_trace_norm_algebra}
+    For a finite family of matrices $F_i$, let
+    $T_F(X)=\operatorname{diag}_i\tr(F_i X)$. On a joint input
+    $\rho$, the output of $T_F\otimes\mathrm{id}$ is block
+    diagonal. Its $i$th block is
+    $L_\rho(F_i)=\operatorname{tr}_A[\rho(F_i\otimes I)]$ and its
+    trace norm is the sum of the block trace norms. On a pure outer
+    product $\lvert v\rangle\langle v\rvert$ with $v_{a,r}=B_{r,a}$,
+    the slice is $BF_i^\top B^\dagger$. In particular, the normalized
+    maximally entangled vector in positive dimension $d$ gives
+    $F_i^\top/d$. If $\rho\ge0$ and $F_i$ is Hermitian, then
+    $\lVert L_\rho(F_i)\rVert_{\tr}\le\tr L_\rho(|F_i|)$.
+    The readout of an effect family $E_i$ minus replacement by a real
+    diagonal $\operatorname{diag}(p)$ is the signed readout of
+    $F_i=E_i-p_i I$, also after tensoring with the identity.
+\end{lemma}
+\begin{proof}\leanok
+    Taking the matrix entries of the readout gives the block formula
+    and the identity for the shifted effects. Substituting
+    $\rho_{(a,r),(b,s)}=B_{r,a}\overline{B_{s,b}}$ in the slice gives
+    the pure-state formula, with $B=I/\sqrt d$ for the maximally
+    entangled vector. When $\rho$ is positive, slicing against $F_i^+$
+    and $F_i^-$ gives positive matrices. The norm of their difference
+    is at most the sum of their traces, which is the trace of the slice
+    against $F_i^++F_i^-=|F_i|$.
+\end{proof}
+
+\begin{theorem}[Finite-reference bounds and a sharp scalar case]
+    \label{thm:povm_signed_readout_reference_bounds}
+    \lean{Matrix.rectangularTraceNorm_effectReadoutMap_reference_le,
+        Matrix.rectangularTraceNorm_effectReadoutMap_reference_le_maxEigenvalue,
+        Matrix.rectangularTraceNorm_effectReadoutMap_omegaProj,
+        Matrix.effectReadoutMap_reference_scalar_bound,
+        Matrix.effectReadoutMap_reference_fixed_diagonal_isGreatest}
+    \leanok
+    \uses{lem:povm_signed_readout_reference_blocks,lem:hermitian_state_expectation_interval}
+    Let $F_i$ be a finite family of Hermitian matrices and put
+    $S=\sum_i|F_i|$. The joint readout of a positive input $\rho$ with
+    system marginal $\rho_A$ satisfies
+    \begin{align}
+        \lVert(T_F\otimes\mathrm{id})(\rho)\rVert_{\tr}
+        &\le \tr(\rho_A S).
+        \notag
+    \end{align}
+    For density inputs on a nonzero-dimensional input space, with any
+    finite reference, this is bounded by $\lambda_{\max}(S)$. The
+    maximally entangled input with reference dimension equal to the
+    positive input dimension $d$ realizes $\tr(S)/d$. These are
+    finite-reference versions of the measurement bounds in
+    \cite[Eq.~(9)]{Puchala2018MeasurementDiscrimination}.
+    In particular, if $S=cI$, then $c$ is the largest error over all
+    finite references and is attained by that input. This applies to
+    errors to a fixed diagonal replacement upon substituting
+    $F_i=E_i-p_iI$, without a normalization condition on $p$.
+\end{theorem}
+\begin{proof}\leanok
+    Sum the signed-slice trace bounds over the outcome blocks. The
+    sum of the slice traces is $\tr(\rho_A S)$ by the defining
+    identity of the partial trace. For a density input on a
+    nonzero-dimensional input space,
+    Lemma~\ref{lem:hermitian_state_expectation_interval} gives
+    \begin{align}
+        m &\le \operatorname{Re}\tr(\rho_A S) \le \lambda_{\max}(S) = M,
+        \notag
+    \end{align}
+    where $m=\lambda_{\min}(S)$ and $M=\lambda_{\max}(S)$ are the extreme
+    eigenvalues of $S$. For the maximally entangled
+    input the norm of the $i$th block is $\lVert F_i\rVert_{\tr}/d$
+    by transpose invariance, hence the value is $\tr(S)/d$. If $S$ is
+    scalar, the upper bound equals this attained value.
+\end{proof}
+
 \begin{definition}[Binary measure-and-prepare map]
     \label{def:binary_measure_prepare}
     \lean{Matrix.binaryMeasurePrepare}
@@ -6295,6 +6376,27 @@ Theorem~\ref{thm:trace_norm_abs}.
     Along the symmetric endpoints,
     $\kappa(T_+)=1/(d+1)\to0$ but the optimal bound is
     $1-1/d\ge1/2$ for every $d\ge2$.
+\end{proof}
+
+\begin{lemma}[Trace norm of block diagonals and transposed observables]
+    \label{lem:rectangular_trace_norm_block_diagonal}
+    \lean{Matrix.sqrt_blockDiagonal,Matrix.rectangularTraceNorm_blockDiagonal,
+        Matrix.IsHermitian.rectangularTraceNorm_transpose}
+    \leanok
+    \uses{lem:rectangular_trace_norm_kronecker}
+    For a finite family of rectangular blocks $A_i$, the trace norm of
+    their block diagonal is $\sum_i\lVert A_i\rVert_{\tr}$. For a
+    square Hermitian matrix $A$, ordinary transpose preserves the trace
+    norm.
+\end{lemma}
+\begin{proof}\leanok
+    The Gram matrix of a block diagonal is block diagonal with blocks
+    $A_i^\dagger A_i$. The block diagonal of their positive square
+    roots is positive and squares to the Gram matrix, so it is the
+    positive square root of the Gram matrix. Its trace is the sum of
+    the block traces. For the Hermitian transpose identity, compare
+    the Gram matrices $A^2$ and $(A^2)^\top$: positive square roots
+    commute with transpose, which preserves trace.
 \end{proof}
 
 \begin{lemma}[Kronecker product of rectangular matrices]
