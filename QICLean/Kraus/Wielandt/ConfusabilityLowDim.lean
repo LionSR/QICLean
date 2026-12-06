@@ -19,12 +19,15 @@ eigenvalue or a unique strictly negative eigenvalue, so the obstruction forces
 unconditional regularized zero-error dichotomy at the exact positivity-improving index \(q(E)\)
 for all \(1 \le D \le 3\).
 
-**Scope restriction (general dimension \(D \ge 4\)):** the unconditional regularized dichotomy
-at \(q(E)\) established here covers \(D \le 3\), while general-dimension vanishing in
-`QICLean/Kraus/Wielandt/ConfusabilitySpan.lean` covers \(\dim_{\mathbb{C}} S(K^{[n]}) \ge D^2 - 1\)
-(alongside \(n \ge i(K)\)). Regularized vanishing in the intermediate window
-\(q(E) \le n < i(K)\) when \(D \ge 4\) and \(\dim_{\mathbb{C}} S(K^{[n]}) \le D^2 - 2\) remains
-open; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 5\)):** the unconditional regularized dichotomy
+at \(q(E)\) established here covers \(D \le 3\), while
+`QICLean/Kraus/Wielandt/ConfusabilityMultiShotBound.lean` extends all-shot and regularized
+vanishing unconditionally to all \(D \le 4\) (including the regularized dichotomy at \(q(E)\)
+for \(D \le 4\)) and to \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 8\) (equivalently
+\(\dim_{\mathbb{C}} S(K^{[n]}) \ge D^2 - 8\)) in every dimension. Regularized vanishing in the
+intermediate window \(q(E) \le n < i(K)\) when \(D \ge 5\) and
+\(\dim_{\mathbb{C}} S(K^{[n]}) \le D^2 - 9\) (with non-commuting \(S(K^{[n]})^\perp\) of
+dimension at least \(9\)) remains open; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
@@ -35,8 +38,9 @@ open; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
   `Kraus.not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_three`: full
   confusability span and \(C_0(E_K) = 0\) for all trace-preserving positivity-improving channels
   with \(D \le 3\).
-* `Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_three`: unconditional
-  regularized zero-error dichotomy at the exact positivity-improving index \(q(E)\) for
+* `Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of`,
+  `Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_three`: parameterized
+  regularized zero-error dichotomy at \(q(E)\) and its unconditional instantiation for
   \(1 \le D \le 3\).
 
 ## References
@@ -306,6 +310,36 @@ theorem not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_three
     (confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three hD K hTP hPI)
 
 open Classical in
+/-- **Parameterized regularized zero-error dichotomy at the exact positivity-improving index
+\(q(E)\).** For a trace-preserving finite Kraus family of Kraus rank
+\(r = \dim_{\mathbb{C}} S_1(K)\) (`Module.finrank ℂ (wordSpan K 1)`) on \(M_D(\mathbb{C})\)
+whose channel \(E\) has a full-rank fixed point, whenever every positivity-improving power \(E^n\)
+has zero regularized zero-error classical capacity, either every power \(E^n\) has nonzero
+regularized zero-error capacity, or \(E\) is irreducible and primitive with
+\(q(E) \le i(K) \le (D^2 - r + 1) D^2\), \(E^{q(E)}\) is positivity-improving, and every power
+\(E^n\) with \(n \ge q(E)\) satisfies \(C_0(E^n) = 0\). -/
+theorem regularizedZeroError_dichotomy_positivityImprovingIndex_of
+    [NeZero D] {ι : Type*} [Fintype ι]
+    (K : ι → Mat) (hTP : IsTP K)
+    {ρ : Mat} (hρ : IsUnit ρ) (hρfix : mapLM K ρ = ρ)
+    (hvanish : ∀ n : ℕ, IsPositivityImproving ((mapLM K) ^ n) →
+      ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n)) :
+    (∀ n : ℕ, HasRegularizedZeroErrorCapacity ((mapLM K) ^ n)) ∨
+      (IsIrreducibleMap (mapLM K) ∧
+        IsPrimitive (mapLM K) ∧
+        IsPositivityImproving ((mapLM K) ^ positivityImprovingIndex (mapLM K)) ∧
+        positivityImprovingIndex (mapLM K) ≤ wielandtIndex K ∧
+        wielandtIndex K ≤ (D ^ 2 - krausRank K + 1) * D ^ 2 ∧
+        ∀ n ≥ positivityImprovingIndex (mapLM K),
+          ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n)) := by
+  rcases zeroError_dichotomy_positivityImprovingIndex K hTP hρ hρfix with
+    hbit | ⟨hIrr, hPrim, hPIq, hqle, hile, _⟩
+  · exact Or.inl fun n ↦ hasRegularizedZeroErrorCapacity_of_hasOneShotZeroErrorBit (hbit n)
+  · refine Or.inr ⟨hIrr, hPrim, hPIq, hqle, hile, fun n hn ↦ ?_⟩
+    have hCh : IsChannel (mapLM K) := isChannel_mapLM K hTP
+    exact hvanish n (hPIq.pow_of_ge hCh.pos hCh.tp hn)
+
+open Classical in
 /-- **Unconditional regularized zero-error dichotomy at the exact positivity-improving index
 \(q(E)\) for \(D \le 3\).** For a trace-preserving finite Kraus family of Kraus rank
 \(r = \dim_{\mathbb{C}} S_1(K)\) (`Module.finrank ℂ (wordSpan K 1)`) on \(M_D(\mathbb{C})\)
@@ -326,13 +360,8 @@ theorem regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_three
         positivityImprovingIndex (mapLM K) ≤ wielandtIndex K ∧
         wielandtIndex K ≤ (D ^ 2 - krausRank K + 1) * D ^ 2 ∧
         ∀ n ≥ positivityImprovingIndex (mapLM K),
-          ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n)) := by
-  rcases zeroError_dichotomy_positivityImprovingIndex K hTP hρ hρfix with
-    hbit | ⟨hIrr, hPrim, hPIq, hqle, hile, _⟩
-  · exact Or.inl fun n ↦ hasRegularizedZeroErrorCapacity_of_hasOneShotZeroErrorBit (hbit n)
-  · refine Or.inr ⟨hIrr, hPrim, hPIq, hqle, hile, fun n hn ↦ ?_⟩
-    have hCh : IsChannel (mapLM K) := isChannel_mapLM K hTP
-    have hPIn : IsPositivityImproving ((mapLM K) ^ n) := hPIq.pow_of_ge hCh.pos hCh.tp hn
+          ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n)) :=
+  regularizedZeroError_dichotomy_positivityImprovingIndex_of K hTP hρ hρfix fun n hPIn ↦ by
     rw [← transferMap_block K n] at hPIn ⊢
     exact not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_three
       hD (block K n) (hTP.block n) hPIn

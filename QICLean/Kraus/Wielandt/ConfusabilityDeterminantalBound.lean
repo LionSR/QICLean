@@ -42,11 +42,13 @@ assuming trace preservation):
    channel with \(D \le 6\) or with \(\operatorname{codim}_{\mathbb{C}} S(K) \le 23\) transmits a
    two-shot zero-error bit.
 
-**Scope restriction (general dimension \(D \ge 4\)):** the two-shot vanishing theorems proved here
+**Scope restriction (general dimension \(D \ge 5\)):** the two-shot vanishing theorems proved here
 close \(k = 2\) unconditionally for \(D \le 6\) and through
 \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 23\) in every dimension (without trace
-preservation). Multi-shot vanishing for \(k \ge 3\) when \(D \ge 4\) with non-commuting
-\(S(K^{[n]})^\perp\) of dimension at least two, together with \(k = 2\) when \(D \ge 7\) and
+preservation), while `ConfusabilityMultiShotBound.lean` closes all-shot regularized vanishing
+unconditionally for \(D \le 4\) and through \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 8\).
+Multi-shot vanishing for \(k \ge 3\) when \(D \ge 5\) with non-commuting \(S(K^{[n]})^\perp\) of
+dimension at least \(9\), together with \(k = 2\) when \(D \ge 7\) and
 \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \ge 24\), remains open; see
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
@@ -54,8 +56,9 @@ preservation). Multi-shot vanishing for \(k \ge 3\) when \(D \ge 4\) with non-co
 
 * `Kraus.finrank_le_mul_sub_of_forall_rank_gt`: sharp complex determinantal bound
   \(\dim_{\mathbb{C}} U \le (m - r)(n - r)\) for subspaces avoiding rank at most \(r\).
-* `Kraus.finrank_le_mul_sub_of_le_range_mulLeft_mulRight`: sharp rank-avoiding dimension bound
-  inside two-sided matrix ranges \(\{A C B\}\).
+* `Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul`,
+  `Kraus.finrank_le_mul_sub_of_le_range_mulLeft_mulRight`: sharp rank-avoiding dimension bounds
+  inside rectangular and square two-sided matrix ranges \(\{A C B\}\).
 * `Kraus.finrank_orthogonal_confusabilitySpan_le_sub_two_sq`,
   `Kraus.four_mul_sub_four_le_finrank_confusabilitySpan`: universal upper bound \((D - 2)^2\) on
   \(\dim_{\mathbb{C}} S(K)^\perp\) and lower bound \(4D - 4\) on \(\dim_{\mathbb{C}} S(K)\).
@@ -594,44 +597,24 @@ theorem finrank_le_mul_sub_of_forall_rank_gt {m n r : ℕ}
 
 /-! ### Sharp rank-avoiding bound inside two-sided matrix ranges -/
 
+/-- **Sharp rank-avoiding dimension bound inside a rectangular two-sided matrix range.**
+If \(U \subseteq \operatorname{ran}(C \mapsto A C B)\) in \(M_{p \times s}(\mathbb{C})\) satisfies
+\(\operatorname{rank}(M) > t\) for every nonzero \(M \in U\), then
+\(\dim_{\mathbb{C}} U \le (\operatorname{rank}(A) - t)(\operatorname{rank}(B) - t)\). -/
+theorem finrank_le_mul_sub_of_le_range_rectTwoSidedMul {p q r s t : ℕ}
+    {A : Matrix (Fin p) (Fin q) ℂ} {B : Matrix (Fin r) (Fin s) ℂ}
+    {U : Submodule ℂ (Matrix (Fin p) (Fin s) ℂ)}
+    (hU_le : U ≤ LinearMap.range (rectTwoSidedMul A B))
+    (hU_rank : ∀ M ∈ U, M ≠ 0 → t < M.rank) :
+    Module.finrank ℂ U ≤ (A.rank - t) * (B.rank - t) := by
+  obtain ⟨V, hVfin, hVrank⟩ :=
+    exists_rank_preserving_submodule_of_le_range_rectTwoSidedMul hU_le hU_rank
+  rw [← hVfin]
+  exact finrank_le_mul_sub_of_forall_rank_gt V hVrank
+
 variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
-
-private lemma exists_col_factor_of_rank (A : Mat) :
-    ∃ (P : Matrix (Fin D) (Fin A.rank) ℂ) (PL : Matrix (Fin A.rank) (Fin D) ℂ),
-      P * (PL * A) = A := by
-  let R := LinearMap.range A.mulVecLin
-  let b : Module.Basis (Fin A.rank) ℂ R := Module.finBasisOfFinrankEq ℂ R rfl
-  let P : Matrix (Fin D) (Fin A.rank) ℂ := Matrix.of fun i α ↦ (b α : Fin D → ℂ) i
-  have hP_mulVec : ∀ y : Fin A.rank → ℂ,
-      P *ᵥ y = ∑ α : Fin A.rank, y α • (b α : Fin D → ℂ) := fun y ↦ by
-    funext i
-    simp only [Matrix.mulVec, dotProduct, P, Matrix.of_apply, Finset.sum_apply,
-      Pi.smul_apply, smul_eq_mul]
-    exact Finset.sum_congr rfl fun α _ ↦ mul_comm _ _
-  have hP_ker : LinearMap.ker P.mulVecLin = ⊥ := by
-    rw [Submodule.eq_bot_iff]; intro y hy
-    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, hP_mulVec] at hy
-    have hsum : ∑ α : Fin A.rank, y α • b α = 0 := Subtype.ext (by simpa using hy)
-    funext α
-    exact Fintype.linearIndependent_iff.mp b.linearIndependent y hsum α
-  obtain ⟨g, hg⟩ := P.mulVecLin.exists_leftInverse_of_injective hP_ker
-  let PL : Matrix (Fin A.rank) (Fin D) ℂ := LinearMap.toMatrix' g
-  have hPL_apply : ∀ v : Fin D → ℂ, PL *ᵥ v = g v := fun v ↦ by simp [PL]
-  refine ⟨P, PL, ?_⟩
-  ext i j
-  let w : R := ⟨A *ᵥ Pi.single j (1 : ℂ), ⟨Pi.single j 1, rfl⟩⟩
-  let y : Fin A.rank → ℂ := fun α ↦ b.repr w α
-  have hPy : P *ᵥ y = A *ᵥ Pi.single j (1 : ℂ) := by
-    rw [hP_mulVec]
-    have hsum := congrArg Subtype.val (b.sum_repr w)
-    simpa only [Submodule.coe_sum, Submodule.coe_smul_of_tower, y, w] using hsum
-  have hvec : (P * (PL * A)) *ᵥ Pi.single j (1 : ℂ) = A *ᵥ Pi.single j (1 : ℂ) := by
-    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← hPy, hPL_apply]
-    have hgy : g (P *ᵥ y) = y := congrArg (fun f ↦ f y) hg
-    rw [hgy]
-  simpa [Matrix.mulVec_single_one] using congrFun hvec i
 
 /-- **Sharp rank-avoiding dimension bound inside a two-sided matrix range.** If
 \(U \subseteq \operatorname{ran}(C \mapsto A C B)\) in \(M_D(\mathbb{C})\) satisfies
@@ -642,47 +625,8 @@ theorem finrank_le_mul_sub_of_le_range_mulLeft_mulRight {A B : Mat} {r : ℕ}
     (hU_le : U ≤ LinearMap.range ((LinearMap.mulLeft ℂ A).comp (LinearMap.mulRight ℂ B)))
     (hU_rank : ∀ M ∈ U, M ≠ 0 → r < M.rank) :
     Module.finrank ℂ U ≤ (A.rank - r) * (B.rank - r) := by
-  obtain ⟨P, PL, hP⟩ := exists_col_factor_of_rank A
-  obtain ⟨Q, QL, hQ⟩ := exists_col_factor_of_rank Bᵀ
-  let eB : Fin B.rank ≃ Fin (Bᵀ).rank := finCongr (Matrix.rank_transpose B).symm
-  let R : Matrix (Fin B.rank) (Fin D) ℂ := Qᵀ.submatrix eB id
-  let RR : Matrix (Fin D) (Fin B.rank) ℂ := QLᵀ.submatrix id eB
-  have hRR_mul : RR * R = (Q * QL)ᵀ := by
-    ext i j
-    simp only [RR, R, Matrix.mul_apply, Matrix.submatrix_apply, Matrix.transpose_apply, id_eq]
-    rw [eB.sum_comp fun β ↦ QL β i * Q j β]
-    exact Finset.sum_congr rfl fun β _ ↦ mul_comm _ _
-  have hB : B * (RR * R) = B := by
-    rw [hRR_mul]
-    have ht := congrArg Matrix.transpose hQ
-    simpa only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc] using ht
-  let f : Mat →ₗ[ℂ] Matrix (Fin A.rank) (Fin B.rank) ℂ :=
-    { toFun := fun Z ↦ PL * Z * RR
-      map_add' := fun X Y ↦ by simp [Matrix.mul_add, Matrix.add_mul]
-      map_smul' := fun c X ↦ by simp [Matrix.mul_smul, Matrix.smul_mul] }
-  have hrec : ∀ Z ∈ U, P * f Z * R = Z := fun Z hZU ↦ by
-    obtain ⟨C, rfl⟩ := hU_le hZU
-    change P * (PL * (A * (C * B)) * RR) * R = A * (C * B)
-    calc P * (PL * (A * (C * B)) * RR) * R
-        = (P * (PL * A)) * (C * (B * (RR * R))) := by simp only [Matrix.mul_assoc]
-      _ = A * (C * B) := by rw [hP, hB]
-  have hfinj : Function.Injective (f.domRestrict U) := by
-    rw [injective_iff_map_eq_zero]
-    rintro ⟨Z, hZU⟩ h0
-    apply Subtype.ext; simp only [Submodule.coe_zero]
-    rw [← hrec Z hZU, show f Z = 0 from h0, Matrix.mul_zero, Matrix.zero_mul]
-  have hfin_eq : Module.finrank ℂ (U.map f) = Module.finrank ℂ U := by
-    have hrange : LinearMap.range (f.domRestrict U) = U.map f := by
-      ext N; simp [Submodule.mem_map]
-    rw [← hrange, LinearMap.finrank_range_of_inj hfinj]
-  rw [← hfin_eq]
-  refine finrank_le_mul_sub_of_forall_rank_gt (U.map f) ?_
-  rintro _ ⟨Z, hZU, rfl⟩ hne
-  have hZne : Z ≠ 0 := fun h0 ↦ hne (by simp [h0])
-  have hle : Z.rank ≤ (f Z).rank := by
-    have h := (Matrix.rank_mul_le_left (P * f Z) R).trans (Matrix.rank_mul_le_right P (f Z))
-    rwa [hrec Z hZU] at h
-  exact (hU_rank Z hZU hZne).trans_le hle
+  rw [mulLeft_comp_mulRight_eq_rectTwoSidedMul] at hU_le
+  exact finrank_le_mul_sub_of_le_range_rectTwoSidedMul hU_le hU_rank
 
 /-! ### Sharp universal confusability-span lower bound -/
 
