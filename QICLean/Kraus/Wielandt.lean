@@ -9,10 +9,13 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Kraus.Wielandt
 
 import QICLean.Kraus.Wielandt.ChoiTraceFactorization
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityBilinearProduct
 import QICLean.Kraus.Wielandt.ConfusabilityBlockVanishing
 import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 import QICLean.Kraus.Wielandt.ConfusabilityHigherRankBounds
+import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
 import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
 import QICLean.Kraus.Wielandt.ConfusabilityLowDim
 import QICLean.Kraus.Wielandt.ConfusabilityMultiShotBound
@@ -20,6 +23,7 @@ import QICLean.Kraus.Wielandt.ConfusabilitySharpBounds
 import QICLean.Kraus.Wielandt.ConfusabilitySpan
 import QICLean.Kraus.Wielandt.ConfusabilityTwoCopySupport
 import QICLean.Kraus.Wielandt.ConfusabilityTwoShotBound
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
 import QICLean.Kraus.Wielandt.Inequality
 import QICLean.Kraus.Wielandt.KrausIterateChoi
 import QICLean.Kraus.Wielandt.KrausRectangularComposition
