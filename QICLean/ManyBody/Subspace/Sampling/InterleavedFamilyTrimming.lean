@@ -25,9 +25,9 @@ procedure incorporates six local fixes documented in
 \(V_{j+1} = \operatorname{Trim}_\xi(\operatorname{span}_i A_i V_j)\) in place of the
 source's literal repeated \(W'\) assignment; (2) sharp normalized error reduction
 \(\Delta \delta / (1 - \delta + \Delta \delta)\) (already available on line 617 of the
-source proof of Lemma `l:er`) in place of the relaxed step
-\(\Delta / (1 - \delta)^2\), which exceeds `1` at round `0` when interleaved trimming
-prevents collapsing `k` rounds to `K^k`;
+source proof of Lemma l:er) in place of the relaxed step
+\(\Delta / (1 - \delta)^2\), which exceeds \(1\) at round \(0\) when interleaved trimming
+prevents collapsing \(k\) rounds to \(K^k\);
 (3) quadratic reference closeness \(\varepsilon_R \le a^2 / 16384\) to the improving
 target `Ttilde`; (4) exit tolerance \(1 / 400\) so that transfer to `Graw` via Lemma l:close
 yields \(3 / 200 = 0.015\); (5) the corrected complex sphere-net exponent \(2 \dim \tilde T\)

@@ -357,10 +357,13 @@ Lemma~\texttt{l:er}.\footnote{Formalized as
 \doclink{QICLean/Analysis/Subspace/ViableSubspaceErrorReduction}.}
 
 In the proof of Theorem~\texttt{t:alg1}
-(\cite[lines~1791--1807]{Arad2016RigorousRG}), the authors invoke the
-untrimmed argument of Proposition \texttt{prop:albootstrap-dg}
-before trimming and then assert that interleaved trimming is absorbed by
-replacing $\Delta$ with $\Delta+\sqrt{nrb}\,\xi$. Without intermediate
+(\cite[lines~1795--1805]{Arad2016RigorousRG}), the authors first invoke
+the untrimmed argument of Proposition \texttt{prop:albootstrap-dg}
+(lines~1795--1799) and then assert (lines~1801--1805) that interleaved
+trimming is absorbed by replacing $\Delta$ with $\Delta+\sqrt{nrb}\,\xi$,
+where $n$ is the chain length, $r=\dim T$, and $b$ is the reference bond
+dimension (the printed trimming increment is separately corrected to
+$2\xi\sqrt{mb}$ across $m$ cuts in note \path{alvv16_trimming_constant}). Without intermediate
 trimming, $k$ consecutive applications of $K$ collapse into the single
 power $K^k$ of contraction parameter $\Delta^k$, for which even the
 one-shot loose formula $\Delta^k/a^2$ stays small when
@@ -395,7 +398,7 @@ Theorem~\texttt{t:ais} (which holds vacuously whenever
 $\Delta/(1-\delta)^2\ge1$) nor the conclusion of
 Theorem~\texttt{t:alg1} admits a counterexample under its stated
 hypotheses; the lapse lies only in the loose relaxation at line~618 and
-the unstated collapse of $k$ trimmed rounds at lines~1791--1807.
+the unstated collapse of $k$ trimmed rounds at lines~1795--1805.
 Conversely, replacing $\delta_{\mathrm{unnorm}}$ by
 $\delta_{\mathrm{sharp}}$ adds no unstated hypothesis and uses only the
 normalized estimate (\ref{eq:bootstrap_sharp_error_reduction}) already
