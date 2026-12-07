@@ -54,7 +54,7 @@ right-projection rigidity; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 noncomputable section
 
-open scoped Matrix BigOperators ComplexOrder
+open scoped Matrix BigOperators
 open Matrix
 
 namespace Kraus
@@ -273,21 +273,6 @@ theorem four_le_finrank_gramSpan_of_eq_six_three
     have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
     change A.rank + _ = 3 at hrn; rw [hrank A hA hAne] at hrn; omega
-  have hGram_posDef : ∀ A ∈ Ksub, A ≠ 0 → (Aᴴ * A).PosDef := fun A hA hAne ↦ by
-    rw [posDef_iff_dotProduct_mulVec]
-    refine ⟨by simp [IsHermitian, conjTranspose_mul], fun v hv ↦ ?_⟩
-    have hAv : A *ᵥ v ≠ 0 := fun h0 ↦ hv (hinj_A A hA hAne (by simpa using h0))
-    obtain ⟨a₀, ha₀⟩ := Function.ne_iff.mp hAv
-    rw [show dotProduct (star v) ((Aᴴ * A) *ᵥ v) = ((∑ a : Fin 6, ‖(A *ᵥ v) a‖ ^ 2 : ℝ) : ℂ) by
-      rw [← mulVec_mulVec, dotProduct_mulVec, ← star_mulVec, Matrix.dotProduct_star_self_ofReal,
-        Matrix.dotProduct_star_self_re]]
-    exact_mod_cast Finset.sum_pos' (fun (a : Fin 6) _ ↦ sq_nonneg ‖(A *ᵥ v) a‖)
-      ⟨a₀, Finset.mem_univ a₀, sq_pos_of_pos (norm_pos_iff.mpr ha₀)⟩
-  have hGram_ne0 : ∀ A ∈ Ksub, A ≠ 0 → Aᴴ * A ≠ 0 := fun A hA hAne h0 ↦ by
-    have he0 : (Pi.single (0 : Fin 3) (1 : ℂ) : Fin 3 → ℂ) ≠ 0 := fun h ↦
-      (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h 0)
-    have hpd := (posDef_iff_dotProduct_mulVec.mp (hGram_posDef A hA hAne)).2 he0
-    rw [h0, zero_mulVec, dotProduct_zero] at hpd; exact lt_irrefl _ hpd
   have hex_orth : ∃ A₁ ∈ K3, ∃ A₂ ∈ K3, A₁ ≠ 0 ∧ A₂ ≠ 0 ∧ A₁ᴴ * A₂ = 0 := by
     let X := (bK (emb 0)).1; let Y := (bK (emb 1)).1
     have hX3 : X ∈ K3 := Submodule.subset_span ⟨0, rfl⟩
@@ -327,13 +312,21 @@ theorem four_le_finrank_gramSpan_of_eq_six_three
     · obtain ⟨⟨Z, hZ3⟩, hXZ, hZne_sub⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker
       exact ⟨X, hX3, Z, hZ3, hXne, fun h0 ↦ hZne_sub (Subtype.ext h0), congrArg Subtype.val hXZ⟩
   obtain ⟨A₁, hA₁3, A₂, hA₂3, hA₁ne, hA₂ne, hA₁₂⟩ := hex_orth
+  obtain ⟨M, Minv, p, Ublk, hMinvM, hMMinv, hp_pos, hC₁₁, hC₁₂, hC₂₂, _,
+    hUblk_Ublkh, hpart, hUblk_eq⟩ := exists_simulDiag_of_orthogonal_fullRank_pair (n := 3)
+      (hinj_A A₁ (hK3_le hA₁3) hA₁ne) (hinj_A A₂ (hK3_le hA₂3) hA₂ne) hA₁₂
+  let C₁ := A₁ * M; let C₂ := A₂ * M
+  change C₁ᴴ * C₁ = 1 at hC₁₁
+  change C₁ᴴ * C₂ = 0 at hC₁₂
   have hli12 : LinearIndependent ℂ ![A₁, A₂] := by
     rw [Fintype.linearIndependent_iff]; intro c hc j
     have hval : c 0 • A₁ + c 1 • A₂ = 0 := by simpa [Fin.sum_univ_two] using hc
-    have h1 := congrArg (A₁ᴴ * ·) hval
-    rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, hA₁₂, smul_zero, add_zero,
-      Matrix.mul_zero] at h1
-    have hc0 : c 0 = 0 := (smul_eq_zero.mp h1).resolve_right (hGram_ne0 A₁ (hK3_le hA₁3) hA₁ne)
+    have h1 : C₁ᴴ * ((c 0 • A₁ + c 1 • A₂) * M) = 0 := by
+      rw [hval, Matrix.zero_mul, Matrix.mul_zero]
+    rw [Matrix.add_mul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_add, Matrix.mul_smul,
+      Matrix.mul_smul, show C₁ᴴ * (A₁ * M) = 1 from hC₁₁, show C₁ᴴ * (A₂ * M) = 0 from hC₁₂,
+      smul_zero, add_zero] at h1
+    have hc0 : c 0 = 0 := by simpa using congrFun (congrFun h1 0) 0
     rw [hc0, zero_smul, zero_add] at hval
     have hc1 : c 1 = 0 := (smul_eq_zero.mp hval).resolve_right hA₂ne
     fin_cases j <;> assumption
@@ -351,158 +344,22 @@ theorem four_le_finrank_gramSpan_of_eq_six_three
     rw [hEq]
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (Or.inl rfl)))
       (Submodule.smul_mem _ _ (Submodule.subset_span (Or.inr rfl)))
-  let G₁ : Mat3 := A₁ᴴ * A₁
-  have hG₁pd : G₁.PosDef := hGram_posDef A₁ (hK3_le hA₁3) hA₁ne
-  have hG₁h : G₁.IsHermitian := hG₁pd.1
-  let U₁ : Mat3 := hG₁h.eigenvectorUnitary
-  have hU₁hU₁ : U₁ᴴ * U₁ = 1 := Matrix.mem_unitaryGroup_iff'.mp hG₁h.eigenvectorUnitary.2
-  have hU₁U₁h : U₁ * U₁ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hG₁h.eigenvectorUnitary.2
-  have hG₁spec : G₁ = U₁ * diagonal (RCLike.ofReal ∘ hG₁h.eigenvalues) * U₁ᴴ := by
-    simpa only [U₁, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using hG₁h.spectral_theorem
-  let R₁ : Mat3 := U₁ * diagonal (fun j ↦ ((Real.sqrt (hG₁h.eigenvalues j))⁻¹ : ℂ)) * U₁ᴴ
-  let S₁ : Mat3 := U₁ * diagonal (fun j ↦ (Real.sqrt (hG₁h.eigenvalues j) : ℂ)) * U₁ᴴ
-  have hR₁h : R₁ᴴ = R₁ := by
-    simp only [R₁, conjTranspose_mul, conjTranspose_conjTranspose, diagonal_conjTranspose,
-      mul_assoc]
-    congr 2; ext i j; by_cases hij : i = j <;> simp [hij]
-  have hR₁S₁ : R₁ * S₁ = 1 := by
-    have hd : diagonal (fun j ↦ ((Real.sqrt (hG₁h.eigenvalues j))⁻¹ : ℂ)) *
-        diagonal (fun j ↦ (Real.sqrt (hG₁h.eigenvalues j) : ℂ)) = 1 := by
-      rw [diagonal_mul_diagonal]; ext i j; by_cases hij : i = j
-      · subst hij
-        have hne : (Real.sqrt (hG₁h.eigenvalues i) : ℂ) ≠ 0 := by
-          exact_mod_cast (Real.sqrt_pos.mpr (hG₁pd.eigenvalues_pos i)).ne'
-        simp [inv_mul_cancel₀ hne]
-      · simp [hij]
-    calc R₁ * S₁ = U₁ * (diagonal (fun j ↦ ((Real.sqrt (hG₁h.eigenvalues j))⁻¹ : ℂ)) *
-            ((U₁ᴴ * U₁) * diagonal (fun j ↦ (Real.sqrt (hG₁h.eigenvalues j) : ℂ)))) * U₁ᴴ := by
-          simp only [R₁, S₁, mul_assoc]
-      _ = U₁ * 1 * U₁ᴴ := by rw [hU₁hU₁, one_mul, hd]
-      _ = 1 := by rw [mul_one, hU₁U₁h]
-  have hS₁R₁ : S₁ * R₁ = 1 := mul_eq_one_comm.mp hR₁S₁
-  have hR₁G₁R₁ : R₁ᴴ * G₁ * R₁ = 1 := by
-    have hd : diagonal (fun j ↦ ((Real.sqrt (hG₁h.eigenvalues j))⁻¹ : ℂ)) *
-        diagonal (RCLike.ofReal ∘ hG₁h.eigenvalues) *
-        diagonal (fun j ↦ ((Real.sqrt (hG₁h.eigenvalues j))⁻¹ : ℂ)) = 1 := by
-      rw [diagonal_mul_diagonal, diagonal_mul_diagonal]; ext i j; by_cases hij : i = j
-      · subst hij; have hpos := hG₁pd.eigenvalues_pos i
-        have hsq : (Real.sqrt (hG₁h.eigenvalues i) : ℂ) * (Real.sqrt (hG₁h.eigenvalues i) : ℂ) =
-            (hG₁h.eigenvalues i : ℂ) := by exact_mod_cast Real.mul_self_sqrt hpos.le
-        have hne : (Real.sqrt (hG₁h.eigenvalues i) : ℂ) ≠ 0 := by
-          exact_mod_cast (Real.sqrt_pos.mpr hpos).ne'
-        simp only [diagonal_apply_eq, one_apply_eq, Function.comp_apply, Complex.coe_algebraMap]
-        rw [← hsq]; field_simp [hne]
-      · simp [hij]
-    calc R₁ᴴ * G₁ * R₁
-        = U₁ * (diagonal (fun j ↦ ((Real.sqrt (hG₁h.eigenvalues j))⁻¹ : ℂ)) *
-            ((U₁ᴴ * U₁) * diagonal (RCLike.ofReal ∘ hG₁h.eigenvalues) * (U₁ᴴ * U₁)) *
-            diagonal (fun j ↦ ((Real.sqrt (hG₁h.eigenvalues j))⁻¹ : ℂ))) * U₁ᴴ := by
-          rw [hR₁h]; conv_lhs => rw [hG₁spec]
-          simp only [R₁, mul_assoc]
-      _ = U₁ * 1 * U₁ᴴ := by rw [hU₁hU₁, one_mul, mul_one, hd]
-      _ = 1 := by rw [mul_one, hU₁U₁h]
-  let B₂ := A₂ * R₁; let G₂ : Mat3 := B₂ᴴ * B₂
-  have hG₂pd : G₂.PosDef := by
-    rw [posDef_iff_dotProduct_mulVec]
-    refine ⟨by simp [IsHermitian, G₂, conjTranspose_mul], fun v hv ↦ ?_⟩
-    have hRv : R₁ *ᵥ v ≠ 0 := fun h0 ↦
-      hv (by simpa [mulVec_mulVec, hS₁R₁] using congrArg (S₁ *ᵥ ·) h0)
-    have h1 := (posDef_iff_dotProduct_mulVec.mp (hGram_posDef A₂ (hK3_le hA₂3) hA₂ne)).2 hRv
-    simpa [G₂, B₂, conjTranspose_mul, star_mulVec, ← dotProduct_mulVec, mulVec_mulVec,
-      Matrix.mul_assoc] using h1
-  have hG₂h : G₂.IsHermitian := hG₂pd.1
-  let W₀ : Mat3 := hG₂h.eigenvectorUnitary
-  have hW₀hW₀ : W₀ᴴ * W₀ = 1 := Matrix.mem_unitaryGroup_iff'.mp hG₂h.eigenvectorUnitary.2
-  have hW₀W₀h : W₀ * W₀ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hG₂h.eigenvectorUnitary.2
-  let p : Fin 3 → ℝ := fun j ↦ Real.sqrt (hG₂h.eigenvalues j)
-  have hp_pos : ∀ j, 0 < p j := fun j ↦ Real.sqrt_pos.mpr (hG₂pd.eigenvalues_pos j)
   let P : Mat3 := diagonal fun j ↦ (p j : ℂ)
   let Pinv : Mat3 := diagonal fun j ↦ ((p j)⁻¹ : ℂ)
   let P2 : Mat3 := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
+  change C₂ᴴ * C₂ = P2 at hC₂₂
+  change Ublk * Ublkᴴ = C₁ * C₁ᴴ + (C₂ * Pinv) * (C₂ * Pinv)ᴴ at hpart
+  have hPinv_eq : Pinv = diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ) := by
+    ext i j; by_cases hij : i = j <;> simp [Pinv, hij]
   have hPinvP : Pinv * P = 1 := by
-    rw [diagonal_mul_diagonal]; ext i j; by_cases hij : i = j
-    · subst hij; simp [inv_mul_cancel₀ (by exact_mod_cast (hp_pos i).ne' : (p i : ℂ) ≠ 0)]
-    · simp [hij]
+    rw [hPinv_eq]; exact diagonal_inv_mul_ofReal fun j ↦ (hp_pos j).ne'
   have hP2_eq : P * P = P2 := by
-    rw [diagonal_mul_diagonal]; ext i j; by_cases hij : i = j
-    · subst hij; simp [P2, sq]
-    · simp [hij, P2]
-  let M : Mat3 := R₁ * W₀; let Minv : Mat3 := W₀ᴴ * S₁
-  have hMinvM : Minv * M = 1 := by
-    simp only [Minv, M, mul_assoc, ← mul_assoc S₁ R₁, hS₁R₁, one_mul, hW₀hW₀]
-  have hMMinv : M * Minv = 1 := by
-    simp only [Minv, M, mul_assoc, ← mul_assoc W₀ W₀ᴴ, hW₀W₀h, one_mul, hR₁S₁]
-  let C₁ := A₁ * M; let C₂ := A₂ * M; let C₃ := A₃ * M
-  have hC₁₁ : C₁ᴴ * C₁ = 1 := by
-    calc C₁ᴴ * C₁ = W₀ᴴ * (R₁ᴴ * G₁ * R₁) * W₀ := by
-          simp only [C₁, M, G₁, conjTranspose_mul, Matrix.mul_assoc]
-      _ = 1 := by rw [hR₁G₁R₁, mul_one, hW₀hW₀]
-  have hC₁₂ : C₁ᴴ * C₂ = 0 := by
-    calc C₁ᴴ * C₂ = Mᴴ * (A₁ᴴ * A₂) * M := by
-          simp only [C₁, C₂, conjTranspose_mul, Matrix.mul_assoc]
-      _ = 0 := by rw [hA₁₂, mul_zero, zero_mul]
-  have hC₂₂ : C₂ᴴ * C₂ = P2 := by
-    have hs : G₂ = W₀ * diagonal (RCLike.ofReal ∘ hG₂h.eigenvalues) * W₀ᴴ := by
-      simpa only [W₀, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using
-        hG₂h.spectral_theorem
-    calc C₂ᴴ * C₂ = W₀ᴴ * G₂ * W₀ := by
-          simp only [C₂, M, G₂, B₂, conjTranspose_mul, Matrix.mul_assoc]
-      _ = diagonal (RCLike.ofReal ∘ hG₂h.eigenvalues) := by
-            conv_lhs => rw [hs]
-            simp only [mul_assoc, ← mul_assoc W₀ᴴ W₀, hW₀hW₀, one_mul, mul_one]
-      _ = P2 := by
-            ext i j; by_cases hij : i = j
-            · subst hij; simp only [diagonal_apply_eq, Function.comp_apply, Complex.coe_algebraMap,
-                P2, p]
-              exact_mod_cast (Real.sq_sqrt (hG₂pd.eigenvalues_pos i).le).symm
-            · simp [hij, P2]
+    rw [diagonal_mul_diagonal_ofReal]; congr 1; funext j; simp [sq]
   have hPinv_h : Pinvᴴ = Pinv := by
-    ext i j; by_cases hij : i = j
-    · subst hij; simp [Pinv]
-    · simp [Pinv, hij, Ne.symm hij]
-  let Ublk : Mat6 := Matrix.of fun i j ↦
-    if hj : j.1 < 3 then C₁ i ⟨j.1, hj⟩ else (C₂ * Pinv) i ⟨j.1 - 3, by omega⟩
-  have hUblk_hUblk : Ublkᴴ * Ublk = 1 := by
-    have hC21 : C₂ᴴ * C₁ = 0 := by simpa [conjTranspose_mul] using congrArg conjTranspose hC₁₂
-    have hC2P_sq : (C₂ * Pinv)ᴴ * (C₂ * Pinv) = 1 := by
-      calc (C₂ * Pinv)ᴴ * (C₂ * Pinv) = Pinvᴴ * (C₂ᴴ * C₂) * Pinv := by
-            simp only [conjTranspose_mul, Matrix.mul_assoc]
-        _ = (Pinv * P) * (P * Pinv) := by rw [hPinv_h, hC₂₂, ← hP2_eq]; simp only [mul_assoc]
-        _ = 1 := by rw [hPinvP, one_mul, mul_eq_one_comm.mp hPinvP]
-    ext a b
-    by_cases ha : a.1 < 3 <;> by_cases hb : b.1 < 3
-    · have h := congrFun (congrFun hC₁₁ ⟨a.1, ha⟩) ⟨b.1, hb⟩
-      rw [show (1 : Mat6) a b = (1 : Mat3) ⟨a.1, ha⟩ ⟨b.1, hb⟩ by
-        by_cases hab : a = b
-        · subst hab; simp
-        · simp [hab, show (⟨a.1, ha⟩ : Fin 3) ≠ ⟨b.1, hb⟩ from fun h0 ↦
-            hab (Fin.ext (by simpa using congrArg Fin.val h0))]]
-      simpa [Ublk, mul_apply, conjTranspose_apply, ha, hb] using h
-    · have h := congrFun (congrFun (show C₁ᴴ * (C₂ * Pinv) = 0 by
-        rw [← Matrix.mul_assoc, hC₁₂, zero_mul]) ⟨a.1, ha⟩) ⟨b.1 - 3, by omega⟩
-      have hab : a ≠ b := fun h0 ↦ hb (h0 ▸ ha)
-      rw [one_apply_ne hab]
-      simpa [Ublk, mul_apply, conjTranspose_apply, ha, hb] using h
-    · have h := congrFun (congrFun (show (C₂ * Pinv)ᴴ * C₁ = 0 by
-        rw [conjTranspose_mul, Matrix.mul_assoc, hC21, mul_zero]) ⟨a.1 - 3, by omega⟩) ⟨b.1, hb⟩
-      have hab : a ≠ b := fun h0 ↦ ha (h0.symm ▸ hb)
-      rw [one_apply_ne hab]
-      simpa only [Ublk, mul_apply, conjTranspose_apply, of_apply, ha, hb, ↓reduceDIte,
-        Matrix.zero_apply] using h
-    · have h := congrFun (congrFun hC2P_sq ⟨a.1 - 3, by omega⟩) ⟨b.1 - 3, by omega⟩
-      rw [show (1 : Mat6) a b = (1 : Mat3) ⟨a.1 - 3, by omega⟩ ⟨b.1 - 3, by omega⟩ by
-        by_cases hab : a = b
-        · subst hab; simp
-        · simp [hab, show (⟨a.1 - 3, by omega⟩ : Fin 3) ≠ ⟨b.1 - 3, by omega⟩ from fun h0 ↦
-            hab (Fin.ext (by have := congrArg Fin.val h0; dsimp only at this; omega))]]
-      simpa only [Ublk, mul_apply, conjTranspose_apply, of_apply, ha, hb, ↓reduceDIte] using h
-  have hUblk_Ublkh : Ublk * Ublkᴴ = 1 := mul_eq_one_comm.mp hUblk_hUblk
+    rw [hPinv_eq]; exact diagonal_conjTranspose_ofReal fun j ↦ (p j)⁻¹
+  let C₃ := A₃ * M
   let U : Mat3 := C₁ᴴ * C₃; let V : Mat3 := Pinv * (C₂ᴴ * C₃)
   have hC₃₃ : C₃ᴴ * C₃ = Uᴴ * U + Vᴴ * V := by
-    have hpart : Ublk * Ublkᴴ = C₁ * C₁ᴴ + (C₂ * Pinv) * (C₂ * Pinv)ᴴ := by
-      ext i j; simp only [mul_apply, Matrix.add_apply, Ublk, conjTranspose_apply,
-        Fin.sum_univ_six, Fin.sum_univ_three]
-      norm_num; ring
     calc C₃ᴴ * C₃ = C₃ᴴ * (Ublk * Ublkᴴ) * C₃ := by rw [hUblk_Ublkh, Matrix.mul_one]
       _ = C₃ᴴ * C₁ * (C₁ᴴ * C₃) + C₃ᴴ * (C₂ * Pinv) * ((C₂ * Pinv)ᴴ * C₃) := by
             rw [hpart, Matrix.mul_add, Matrix.add_mul]; simp only [Matrix.mul_assoc]
@@ -534,9 +391,12 @@ theorem four_le_finrank_gramSpan_of_eq_six_three
         exact sub_eq_zero.mpr hPVv
       have hUhy : Ublkᴴ *ᵥ y = 0 := by
         ext a; by_cases ha : a.1 < 3
-        · simpa [Ublk, mulVec, dotProduct, conjTranspose_apply, ha] using congrFun hy1 ⟨a.1, ha⟩
-        · simpa [Ublk, mulVec, dotProduct, conjTranspose_apply, ha] using
-            congrFun hy2 ⟨a.1 - 3, by omega⟩
+        · have h := congrFun hy1 ⟨a.1, ha⟩
+          simp only [mulVec, dotProduct, conjTranspose_apply, Pi.zero_apply] at h ⊢
+          simpa only [hUblk_eq, ha, ↓reduceDIte] using h
+        · have h := congrFun hy2 ⟨a.1 - 3, by omega⟩
+          simp only [mulVec, dotProduct, conjTranspose_apply, Pi.zero_apply] at h ⊢
+          simpa only [hUblk_eq, ha, ↓reduceDIte] using h
       have hy0 : y = 0 := by simpa [mulVec_mulVec, hUblk_Ublkh] using congrArg (Ublk *ᵥ ·) hUhy
       have hMv : M *ᵥ v ≠ 0 := fun h0 ↦ hv (by
         simpa [mulVec_mulVec, hMinvM] using congrArg (Minv *ᵥ ·) h0)

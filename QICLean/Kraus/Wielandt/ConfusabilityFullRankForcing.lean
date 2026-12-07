@@ -426,7 +426,11 @@ theorem rank_eq_six_of_succShot_slice_of_eq_six {ι : Type*} [Fintype ι]
     exact not_slice_five_six_eq_six K hPI hno1S hW14 (X := Y) (Y := X) hY5 (by omega) (by omega)
   omega
 
-private lemma one_lt_rank_of_mem_confusabilitySpan_of_hasKShot_eq_six {ι : Type*} [Fintype ι]
+/-- **Rank-one avoidance in \(S(K)\) under a \(k\)-shot zero-error bit at \(D = 6\) (without
+trace preservation).** If \(E_K\) is positivity-improving on \(M_6(\mathbb{C})\) and admits a
+\(k\)-shot zero-error bit, then every nonzero matrix in \(S(K)\) has rank strictly greater than
+\(1\). -/
+theorem one_lt_rank_of_mem_confusabilitySpan_of_hasKShot_eq_six {ι : Type*} [Fintype ι]
     (K : ι → Mat6) (hPI : IsPositivityImproving (mapLM K))
     {k : ℕ} (hbit : HasKShotZeroErrorBit k (mapLM K)) :
     ∀ A ∈ confusabilitySpan K, A ≠ 0 → 1 < A.rank := by
