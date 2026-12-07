@@ -15,7 +15,9 @@ import QICLean.Kraus.Wielandt.ConfusabilityBilinearProduct
 import QICLean.Kraus.Wielandt.ConfusabilityBlockVanishing
 import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 import QICLean.Kraus.Wielandt.ConfusabilityDualCompression
+import QICLean.Kraus.Wielandt.ConfusabilityElevenKrausLeftKernel
 import QICLean.Kraus.Wielandt.ConfusabilityElevenKrausRigidity
+import QICLean.Kraus.Wielandt.ConfusabilityElevenKrausUnconditional
 import QICLean.Kraus.Wielandt.ConfusabilityExactStructure
 import QICLean.Kraus.Wielandt.ConfusabilityFlagProduct
 import QICLean.Kraus.Wielandt.ConfusabilityFullRankForcing
@@ -24,8 +26,13 @@ import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
 import QICLean.Kraus.Wielandt.ConfusabilityGramDiagonalRigidity
 import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDimThree
 import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourMatching
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourNonscalar
 import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourPauli
 import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalar
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarGraph
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarHermitian
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarPauli
 import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
 import QICLean.Kraus.Wielandt.ConfusabilityGramScalarRigidity
 import QICLean.Kraus.Wielandt.ConfusabilityGrassmannSlice
