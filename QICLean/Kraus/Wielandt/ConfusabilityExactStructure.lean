@@ -47,9 +47,6 @@ open Matrix
 
 namespace Kraus
 
-variable {D : ℕ}
-
-local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 
 /-! ### Minimal-shot rank-one avoidance -/
