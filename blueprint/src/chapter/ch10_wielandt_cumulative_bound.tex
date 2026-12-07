@@ -6517,6 +6517,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     \label{def:typeI_horiz_stack}
     \lean{Kraus.horizStack3,
         Kraus.topHalf36,
+        Kraus.embedTop36,
         Kraus.topHalf36Lin,
         Kraus.horizStack3PairLin,
         Kraus.horizStack3PairLin_inj,
@@ -6528,12 +6529,14 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $(A\mid B)\in M_{3\times 6}(\C)$ by placing $A$ in the first three columns
     and $B$ in the last three columns; for $X\in\MN{6}$, let
     $\mathrm{top}_{3\times 6}(X)\in M_{3\times 6}(\C)$ denote its first three
-    rows. For any $(u,v)\in\C^2\setminus\{(0,0)\}$, the linear map
-    $M\mapsto(u M\mid v M)$ from $\MN{3}$ to $M_{3\times 6}(\C)$ is injective
-    and preserves matrix rank ($\rank(u M\mid v M)=\rank(M)$). Two-sided
-    multiplication by invertible matrices in $\MN{6}$ preserves rank, and
-    $\rank(\mathrm{top}_{3\times 6}(Y))=\rank(Y)$ whenever the last three rows
-    of $Y\in\MN{6}$ vanish.
+    rows, and for $Y\in M_{3\times 6}(\C)$, let
+    $\mathrm{embed}_{3\times 6}(Y)\in\MN{6}$ place $Y$ in the first three rows
+    and zeros in the last three rows. For any $(u,v)\in\C^2\setminus\{(0,0)\}$,
+    the linear map $M\mapsto(u M\mid v M)$ from $\MN{3}$ to $M_{3\times 6}(\C)$
+    is injective and preserves matrix rank ($\rank(u M\mid v M)=\rank(M)$).
+    Two-sided multiplication by invertible matrices in $\MN{6}$ preserves rank,
+    and $\rank(\mathrm{top}_{3\times 6}(Y))=\rank(Y)$ whenever the last three
+    rows of $Y\in\MN{6}$ vanish.
 \end{definition}
 
 \begin{theorem}[Adapted Type~I coordinates and $D=6$ pencil slice invariants]
@@ -6586,10 +6589,12 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                   \label{eq:ch10_typeI_grassmann}
               \end{align}
         \item (Unconditional $D=6, r=11, \dim_{\C} W\ge 14$ Type~I pencil
-              invariant.) Under the hypotheses of~(2) with
-              $\dim_{\C} S(K)^\perp\ge 14$ (without assuming $C_0(\E_K)>0$ or
-              trace preservation) and linearly independent
-              $C_1,C_2\in K_{Q'}^{\mathrm{left}}$, one has
+              invariant.) Under the hypotheses of~(2), set $W=S(K)^\perp$ and
+              write $K_{R'}^{\mathrm{left}}=\{A\in S_1(K) : R' A=0\}$ for any
+              $R'\in\MN{6}$. If $\dim_{\C} W\ge 14$ (without assuming
+              $C_0(\E_K)>0$ or trace preservation) and
+              $C_1,C_2\in K_{Q'}^{\mathrm{left}}$ are linearly independent,
+              then
               \begin{align}
                   \dim_{\C} V_{P'}=10,
                   \qquad
@@ -6600,8 +6605,9 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
               \end{align}
               and every slice $V(s)$ ($s\in\C$) and $V_{10}$ avoids rank $1$.
         \item ($D=6, r\ge 12, C_0(\E_K)>0$ Type~I pencil invariant.) Under the
-              hypotheses of~(2) with $\dim_{\C} S_1(K)\ge 12$, $C_0(\E_K)>0$
-              (without trace preservation), linearly independent
+              hypotheses of~(2) with $K_{R'}^{\mathrm{left}}$ as in~(3),
+              $\dim_{\C} S_1(K)\ge 12$, $C_0(\E_K)>0$ (without trace
+              preservation), linearly independent
               $C_1,C_2\in K_{Q'}^{\mathrm{left}}$, and
               $d_-=\dim_{\C} K_{P'}^{\mathrm{left}}$, one has
               \begin{align}
@@ -6618,13 +6624,14 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \begin{proof}\leanok
     \uses{lem:confusability_gram_auxiliary_identities,
         lem:confusability_left_range_duality,
+        lem:confusability_span_two_shot_rank_sum,
         thm:kraus_rank_lower_bound_positivity_improving,
         thm:determinantal_rank_avoiding_subspace_bound,
         thm:rect_two_sided_rank_sum_and_bound,
         thm:confusability_asymmetric_slice_engine,
         thm:confusability_bilinear_flag_and_d6_r13_closure,
+        thm:confusability_fullspan_product_and_d6_exact_lock,
         thm:confusability_left_kernel_rigidity_and_s0_filtration,
-        thm:confusability_eleven_kraus_rigidity_d6,
         thm:confusability_eleven_kraus_unconditional_d6}
     For~(1), $\rank(C_1)=\rank(C_2)=3$ and $Q' C_1=Q' C_2=0$ force
     $\ran(C_1)=\ran(C_2)=\ran(P')$ and
@@ -6660,13 +6667,15 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $\{(M\mid M):M\in V_{10}\cap V_{01}\}$, yielding
     (\ref{eq:ch10_typeI_grassmann}).
 
-    For~(3) and~(4), Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}(1)
-    applied to $S_1(K)^\dagger$ and $(P',P_C)$ gives
+    For~(3) and~(4), Lemma~\ref{lem:confusability_span_two_shot_rank_sum}(2)
+    together with Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound} applied
+    to $S_1(K)^\dagger$ and $(P',P_C)$ gives
     $\dim_{\C}(V\cap\ran(Z\mapsto P' Z P_C))+\dim_{\C}(P' S_1(K) P_C)=9$ for
     every rank-$3$ $C=\bar v C_1-\bar u C_2\in K_{Q'}^{\mathrm{left}}\setminus\{0\}$.
     At $\dim_{\C} S(K)^\perp\ge 14$,
     Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving} and
-    Theorem~\ref{thm:confusability_eleven_kraus_rigidity_d6}(1) lock $r=11$;
+    Theorem~\ref{thm:confusability_fullspan_product_and_d6_exact_lock}(2b) lock
+    $r=11$;
     Theorem~\ref{thm:confusability_eleven_kraus_unconditional_d6}(1,3) locks
     $\dim_{\C} K_{P'}^{\mathrm{left}}=3$ and $\dim_{\C}(P' S_1(K) P_C)=5$, so
     Lemma~\ref{lem:confusability_left_range_duality}(2) yields
@@ -7378,7 +7387,9 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 
 \begin{theorem}[$4$-vertex biquadratic graph trichotomy and $C_4$ impossibility]
     \label{thm:confusability_gram_eight_four_biquadratic_c4}
-    \lean{Kraus.fin4_connected_deg1_or_c4_or_diamond,
+    \lean{Kraus.fin4_cases_four,
+        Kraus.fin4_sum_cyc,
+        Kraus.fin4_connected_deg1_or_c4_or_diamond,
         Kraus.biquad_eq_zero_of_diamond,
         Kraus.biquad_eq_c4_canonical,
         Kraus.not_c4_biquad_caseB2,
@@ -7394,10 +7405,11 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     \uses{def:biquad_eval}
     Let $t_0,t_1,t_2,t_3>0$ be pairwise distinct real numbers.
     \begin{enumerate}
-        \item (Connected $4$-vertex graph trichotomy.) Every irreflexive,
-              symmetric, connected graph on four vertices either has a
-              degree-$1$ vertex, is an induced $4$-cycle $C_4$, or contains a
-              diamond subgraph $K_4-e$.
+        \item (Connected $4$-vertex graph trichotomy.) Any four pairwise
+              distinct vertices exhaust the four-element vertex set and reindex
+              sums over it; every irreflexive, symmetric, connected graph on
+              four vertices either has a degree-$1$ vertex, is an induced
+              $4$-cycle $C_4$, or contains a diamond subgraph $K_4-e$.
         \item (Diamond vanishing and $C_4$ canonical biquadratic.) Let $M_c$ be
               a $(2,2)$-biquadratic with $c_{2,0}=c_{0,2}=0$. If $M_c(t_i,t_j)=0$
               on the directed edges of a diamond subgraph, then $c\equiv 0$. If
@@ -7411,14 +7423,36 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                   \qquad(\forall x,y\in\C).
                   \label{eq:ch10_c4_canonical_biquad}
               \end{align}
-        \item (Elementary $C_4$ biquadratic impossibility.) No pair
+        \item (Elementary $C_4$ biquadratic impossibility.) Set
+              $P=\diag(\sqrt{t_0},\sqrt{t_1},\sqrt{t_2},\sqrt{t_3})$ (so
+              $P^2=\diag(t)$), and for $L,N\in\MN{4}$ write
+              $A_2=[P^2;P^{-1} L]$ and $A_3=[N;P^{-1}]$ with Gram matrices
+              $G_{22}=A_2^\dagger A_2=P^4+L^\dagger P^{-2} L$ and
+              $G_{33}=A_3^\dagger A_3=N^\dagger N+P^{-2}$. Given scalars
+              $\beta',\gamma',\beta,\gamma,c_L,c_N\in\C$ satisfying the
+              involution $\overline{J} J=I_2$ for
+              $J=\begin{pmatrix}\beta'&\gamma'\\\beta&\gamma\end{pmatrix}$ and
+              setting $d_L=\overline{c_L}\beta'+\overline{c_N}\beta$ and
+              $d_N=\overline{c_L}\gamma'+\overline{c_N}\gamma$, define
+              \begin{align}
+                  R(x,y)=\begin{pmatrix}
+                             \beta'-c_L y      & x y-c_N y+\gamma' \\
+                             1+\beta x y-d_L x & \gamma x y-d_N x
+                         \end{pmatrix},
+                  \notag
+              \end{align}
+              with first-row entries $a(j)=\beta'-c_L t_j$ and
+              $D(i,j)=t_i t_j-c_N t_j+\gamma'$. No pair
               $(L,N)\in\MN{4}\times\MN{4}$ supported on the edges of an induced
               $4$-cycle $(v_0,v_1,v_2,v_3)$ satisfies the off-diagonal
-              homogeneous system $R(t_i,t_j)(L_{ij},N_{ij})^T=0$ with nonzero
-              $C_4$-canonical determinant ($\kappa\neq 0$), the involutive
-              adjoint closure relations, the diagonal $A_2^\dagger A_2$
-              membership equations, and the two non-edge $A_3^\dagger A_3$
-              vanishing equations.
+              homogeneous equation
+              $a(j) L_{ij}+D(i,j) N_{ij}=0$ ($i\neq j$) together with
+              $\det R(x,y)=\kappa(P_1 Q_0(x)Q_0(y)-P_0 Q_1(x)Q_1(y))$ for
+              $\kappa\neq 0$, the adjoint relation
+              $L^\dagger\in\spn_{\C}\{I_4,P^2\}+\beta' L+\gamma' N$,
+              membership $G_{22}\in\spn_{\C}\{I_4,P^2,L,N\}$, and vanishing of
+              the two opposite non-edge entries $(G_{33})_{v_0 v_2}=0$ and
+              $(G_{33})_{v_1 v_3}=0$.
     \end{enumerate}
 \end{theorem}
 
@@ -7433,24 +7467,40 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     roots and vanishes identically; hence $M_c(x,y)=q(x)(y-t_{v_1})(y-t_{v_3})$
     for a quadratic $q$, and $c_{2,0}=0$ forces the $x^2$-coefficient of $q$
     to vanish, while $c_{0,2}=0$ and the remaining directed edge $(v_1,v_0)$
-    force $q\equiv 0$. On $C_4$, subtracting the appropriate multiple of
-    $Q_0(x)Q_0(y)$ and $Q_1(x)Q_1(y)$ yields a biquadratic vanishing on the
-    $3\times 3$ product grid $\{t_{v_0},t_{v_1},t_{v_2}\}\times\{t_{v_0},t_{v_1},t_{v_2}\}$,
-    hence identically zero by Definition~\ref{def:biquad_eval}, and $c_{2,0}=0$
-    locks the ratio of the two coefficients to $-P_0/P_1$, yielding
-    (\ref{eq:ch10_c4_canonical_biquad}).
+    force $q\equiv 0$. On $C_4$, setting
+    $\lambda_0=M_c(t_{v_1},t_{v_1})/Q_0(t_{v_1})^2$ and
+    $\lambda_1=M_c(t_{v_0},t_{v_0})/Q_1(t_{v_0})^2$, the difference
+    $d(x,y)=M_c(x,y)-\lambda_0 Q_0(x)Q_0(y)-\lambda_1 Q_1(x)Q_1(y)$ vanishes at
+    $(t_{v_0},t_{v_0})$, $(t_{v_1},t_{v_1})$, and along the directed edges of
+    $C_4$. Zeroing four univariate quadratic fibers in sequence via three
+    distinct roots each --- $y\mapsto d(t_{v_0},y)$ at $t_{v_0},t_{v_1},t_{v_3}$,
+    $x\mapsto d(x,t_{v_0})$ at $t_{v_0},t_{v_1},t_{v_3}$ (giving
+    $d(t_{v_2},t_{v_0})=0$), $y\mapsto d(t_{v_1},y)$ at
+    $t_{v_0},t_{v_1},t_{v_2}$, and $y\mapsto d(t_{v_2},y)$ at
+    $t_{v_0},t_{v_1},t_{v_3}$ --- forces $x\mapsto d(x,y)$ to vanish at
+    $t_{v_0},t_{v_1},t_{v_2}$ for every $y\in\C$. Hence $d\equiv 0$ by
+    Definition~\ref{def:biquad_eval}, and $c_{2,0}=0$ locks
+    $\lambda_0 P_0+\lambda_1 P_1=0$, yielding
+    (\ref{eq:ch10_c4_canonical_biquad}) with $\kappa=\lambda_0/P_1$.
 
     For~(3), split according to $P_0=P_1$ (Case~B2, $\beta=0$) versus
-    $P_0\neq P_1$ (Case~B1, $\beta\neq 0$). In Case~B2, the $A_2^\dagger A_2$
-    and $A_3^\dagger A_3$ non-edge equations together with $|L_{ji}|=|L_{ij}|$
-    force the diagonal of $L^\dagger\diag(t)^{-1} L$ to be proportional to $t$,
-    contradicting $\diag(t^2+L^\dagger\diag(t)^{-1} L)\in\spn_{\C}\{1,t\}$.
+    $P_0\neq P_1$ (Case~B1, $\beta\neq 0$). In Case~B2, the $C_4$-canonical
+    coefficients force $\beta=\gamma'=0$, $|\beta'|=|\gamma|=1$,
+    $c_N=P_0 d_L$, and
+    $(\beta'\gamma-1)(1+P_0|d_L|^2)=-d_L(S_0+S_1)$; non-vanishing of
+    $t_i-c_N$ and $a(j)$ (which otherwise contradict $S_0\neq S_1$) allows
+    eliminating $N$ and $L$ between the $(v_0,v_2)$ non-edge entries of
+    $G_{22}$ and $G_{33}$, pinning $|c_N|^2=P_0$ and hence $P_0|d_L|^2=1$.
+    Taking squared moduli in $(\beta'\gamma-1)(1+P_0|d_L|^2)=-d_L(S_0+S_1)$
+    then gives
+    $16\ge|2(\beta'\gamma-1)|^2=|d_L|^2(S_0+S_1)^2=(S_0+S_1)^2/P_0$,
+    contradicting the strict AM--GM bound $(S_0+S_1)^2>16 P_0$.
     In Case~B1, comparing coefficients of (\ref{eq:ch10_c4_canonical_biquad})
-    with the involutive adjoint identities pins
-    $R\Delta_4|\beta|^2=(P_1-P_0)^2$ (where $R=P_0 P_1$ and
+    with $\overline{J}J=I_2$ and the non-edge entries of $G_{22}$ and $G_{33}$
+    pins $R\Delta_4|\beta|^2=(P_1-P_0)^2$ (where $R=P_0 P_1$ and
     $\Delta_4=\prod_{i\in\{v_0,v_2\},j\in\{v_1,v_3\}}(t_i-t_j)$) together with
     the real-part equation
-    $2 R\Delta_4\operatorname{Re}(\beta)=(P_1-P_0)(P_1 S_0^2-P_0 S_1^2)$.
+    $4 R\Delta_4\operatorname{Re}(\beta)=(P_1-P_0)(P_1 S_0^2-P_0 S_1^2)$.
     Thus $\Delta_4>0$, ruling out interlacing orderings, and the Cauchy--Schwarz
     constraint $(\operatorname{Re}\beta)^2\le|\beta|^2$ reduces to
     $(P_1 S_0^2-P_0 S_1^2)^2\le 16 R\Delta_4$. For nested orderings
@@ -7458,14 +7508,17 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $P_1 S_0^2-P_0 S_1^2=(t_{u_1} t_{u_2}-t_{u_0} t_{u_3})(t_{u_2} t_{u_3}-t_{u_0} t_{u_1})$
     and the AM--GM inequality strictly violate this bound. For the surviving
     separated orderings ($0<t_{u_0}<t_{u_2}<t_{u_1}<t_{u_3}$ up to relabeling),
-    factoring the nonvanishing edge numerator eliminates the diagonal shift of
-    $L$ and places $\diag(t^2+L^\dagger\diag(t)^{-1} L)$ in $\spn_{\C}\{1,t\}$;
-    the exact algebraic amplitude identities
-    $Q_1(t_{u_2})|a(u_0)|^2=Q_1(t_{u_0})|a(u_2)|^2$ and
+    the denominator-ratio identity
+    $Q_1(t_{u_2})|a(u_0)|^2=Q_1(t_{u_0})|a(u_2)|^2$ first establishes
+    $a(u_0),a(u_2)\neq 0$; factoring the nonvanishing edge numerator then
+    eliminates the diagonal shift of $L$ and places
+    $t_i^2+d_i$ (where $d_i=\sum_{k\neq i} t_k^{-1}|L_{ki}|^2\ge 0$) in
+    $\spn_{\R}\{1,t\}$. Combining this with the cross-edge modulus identity
     $t_{u_2} t_{u_3} Q_1(t_{u_2})|D(u_1,u_0)|^2=t_{u_0} t_{u_1} Q_1(t_{u_0})|D(u_3,u_2)|^2$
-    then reduce the divided difference $[t_{u_0},t_{u_1},t_{u_2}]$ of the
-    diagonal to $1$ plus a strictly positive combination of squared edge
-    amplitudes, contradicting membership in $\spn_{\C}\{1,t\}$.
+    forces $Q_1(t_{u_2}) d_{u_0}=Q_1(t_{u_0}) d_{u_2}$, which reduces the
+    divided difference $[t_{u_0},t_{u_1},t_{u_2}]$ of $t_i^2+d_i$ to $1$ plus a
+    nonnegative combination of $d_{u_1},d_{u_2}\ge 0$ (hence $\ge 1>0$),
+    contradicting membership in $\spn_{\R}\{1,t\}$.
 \end{proof}
 
 \begin{theorem}[Complete elementary closure of the non-degenerate
@@ -7522,6 +7575,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 
 \begin{proof}\leanok
     \uses{def:biquad_eval,
+        lem:confusability_gram_auxiliary_identities,
         thm:confusability_gram_eight_four_algebra,
         thm:confusability_gram_eight_four_biquadratic_c4}
     For~(1), the determinant of $(w^2+w a)I_4+(w\lambda)N+\lambda\diag(t)$ is a
@@ -7545,10 +7599,13 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     and $A_3^\dagger A_3$ force $L_{v_1 v_2}=N_{v_1 v_2}=0$, contradicting
     $v_1\sim v_2$.
 
-    For~(3), the off-diagonal entries of $P^2 N+L^\dagger P^{-2}$ and its
-    adjoint yield the homogeneous system $R(t_i,t_j)(L_{ij},N_{ij})^T=0$ whose
-    determinant is a $(2,2)$-biquadratic $M_c(x,y)$ with $c_{2,0}=c_{0,2}=0$
-    vanishing on every directed edge of the support graph. By~(2) and
+    For~(3), writing $L^\dagger\equiv\beta' L+\gamma' N$,
+    $N^\dagger\equiv\beta L+\gamma N$, and
+    $P^2 N+L^\dagger P^{-2}\equiv c_L L+c_N N\pmod{D_0}$, the off-diagonal
+    entries of $P^2 N+L^\dagger P^{-2}$ and its adjoint yield the homogeneous
+    system $R(t_i,t_j)(L_{ij},N_{ij})^T=0$ whose determinant is a
+    $(2,2)$-biquadratic $M_c(x,y)$ with $c_{2,0}=c_{0,2}=0$ vanishing on every
+    directed edge of the support graph. By~(2) and
     Theorem~\ref{thm:confusability_gram_eight_four_biquadratic_c4}(1), the
     support graph is either an induced $4$-cycle or contains a diamond; if
     $M_c\not\equiv 0$,

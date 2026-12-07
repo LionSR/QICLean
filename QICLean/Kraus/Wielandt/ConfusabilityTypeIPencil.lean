@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Kraus.Wielandt.ConfusabilityElevenKrausUnconditional
 import QICLean.Kraus.Wielandt.ConfusabilityTypeIPencilCoords
 
 /-!
@@ -58,19 +59,7 @@ local notation "Mat3" => Matrix (Fin 3) (Fin 3) ℂ
 local notation "Mat36" => Matrix (Fin 3) (Fin 6) ℂ
 local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 
-/-! ### Private unit, bottom-vanishing, and two-sided compression helpers -/
-
-private def embedTop36' (Y : Mat36) : Mat6 :=
-  fun i j ↦ if hi : i.1 < 3 then Y ⟨i.1, hi⟩ j else 0
-
-private lemma isUnit_conjTranspose {M : Mat6} (hM : IsUnit M) : IsUnit Mᴴ := by
-  rw [Matrix.isUnit_iff_isUnit_det] at hM ⊢
-  rw [Matrix.det_conjTranspose]
-  exact hM.map (starRingEnd ℂ)
-
-private lemma isUnit_inv_of_isUnit {M : Mat6} (hM : IsUnit M) : IsUnit M⁻¹ := by
-  have hdet : IsUnit M.det := (Matrix.isUnit_iff_isUnit_det M).mp hM
-  exact ⟨⟨M⁻¹, M, Matrix.nonsing_inv_mul M hdet, Matrix.mul_nonsing_inv M hdet⟩, rfl⟩
+/-! ### Invertibility, bottom-row vanishing, and two-sided compression -/
 
 private lemma bot_zero_of_typeI_coord {Q' Uout Sin X : Mat6} (hQ'h : Q'ᴴ = Q')
     (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.1 + 3, by omega⟩ = Uout.col ⟨a.1 + 3, by omega⟩)
@@ -127,10 +116,8 @@ theorem typeIPencil_slice_finrank_and_grassmann {ι : Type*} [Fintype ι]
     {Q' C₁ C₂ Uout Sin : Mat6}
     (hQ'h : Q'ᴴ = Q') (hQ'idem : Q' * Q' = Q')
     (hUunit : IsUnit Uout) (hSunit : IsUnit Sin)
-    (hC₁_nf : Uout⁻¹ * C₁ * Sin =
-      (fun i j ↦ if hi : i.1 < 3 then horizStack3 1 0 ⟨i.1, hi⟩ j else 0))
-    (hC₂_nf : Uout⁻¹ * C₂ * Sin =
-      (fun i j ↦ if hi : i.1 < 3 then horizStack3 0 1 ⟨i.1, hi⟩ j else 0))
+    (hC₁_nf : Uout⁻¹ * C₁ * Sin = embedTop36 (horizStack3 1 0))
+    (hC₂_nf : Uout⁻¹ * C₂ * Sin = embedTop36 (horizStack3 0 1))
     (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.1 + 3, by omega⟩ = Uout.col ⟨a.1 + 3, by omega⟩) :
     let V := (Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K)
     let Φ : Mat6 →ₗ[ℂ] Mat36 :=
@@ -151,8 +138,8 @@ theorem typeIPencil_slice_finrank_and_grassmann {ι : Type*} [Fintype ι]
   intro V Φ VP Vpair
   have hUdet : IsUnit Uout.det := (Matrix.isUnit_iff_isUnit_det Uout).mp hUunit
   have hSdet : IsUnit Sin.det := (Matrix.isUnit_iff_isUnit_det Sin).mp hSunit
-  have hUhd : IsUnit Uoutᴴ := isUnit_conjTranspose hUunit
-  have hSihd : IsUnit (Sin⁻¹)ᴴ := isUnit_conjTranspose (isUnit_inv_of_isUnit hSunit)
+  have hUhd : IsUnit Uoutᴴ := hUunit.star
+  have hSihd : IsUnit (Sin⁻¹)ᴴ := (Matrix.isUnit_nonsing_inv_iff.mpr hSunit).star
   have hΦ_rank : ∀ X : Mat6, Q' * X = 0 → (Φ X).rank = X.rank := fun X hQ'X ↦ by
     change (topHalf36 (Uoutᴴ * (X * (Sin⁻¹)ᴴ))).rank = X.rank
     rw [← Matrix.mul_assoc,
@@ -180,18 +167,18 @@ theorem typeIPencil_slice_finrank_and_grassmann {ι : Type*} [Fintype ι]
         hΦ_inj X 0 hX.2 (mul_zero Q') (by simpa using h0)
     rw [show VP = LinearMap.range (Φ.domRestrict (V ⊓ LinearMap.ker (LinearMap.mulLeft ℂ Q'))) by
       ext Y; simp [VP], LinearMap.finrank_range_of_inj hinj]
-  have hC₁_fac : C₁ = Uout * embedTop36' (horizStack3 1 0) * Sin⁻¹ := by
+  have hC₁_fac : C₁ = Uout * embedTop36 (horizStack3 1 0) * Sin⁻¹ := by
     calc C₁ = (Uout * Uout⁻¹) * C₁ * (Sin * Sin⁻¹) := by
           rw [Matrix.mul_nonsing_inv Uout hUdet, Matrix.mul_nonsing_inv Sin hSdet,
             Matrix.one_mul, Matrix.mul_one]
       _ = Uout * (Uout⁻¹ * C₁ * Sin) * Sin⁻¹ := by simp only [Matrix.mul_assoc]
-      _ = Uout * embedTop36' (horizStack3 1 0) * Sin⁻¹ := by rw [hC₁_nf]; rfl
-  have hC₂_fac : C₂ = Uout * embedTop36' (horizStack3 0 1) * Sin⁻¹ := by
+      _ = Uout * embedTop36 (horizStack3 1 0) * Sin⁻¹ := by rw [hC₁_nf]
+  have hC₂_fac : C₂ = Uout * embedTop36 (horizStack3 0 1) * Sin⁻¹ := by
     calc C₂ = (Uout * Uout⁻¹) * C₂ * (Sin * Sin⁻¹) := by
           rw [Matrix.mul_nonsing_inv Uout hUdet, Matrix.mul_nonsing_inv Sin hSdet,
             Matrix.one_mul, Matrix.mul_one]
       _ = Uout * (Uout⁻¹ * C₂ * Sin) * Sin⁻¹ := by simp only [Matrix.mul_assoc]
-      _ = Uout * embedTop36' (horizStack3 0 1) * Sin⁻¹ := by rw [hC₂_nf]; rfl
+      _ = Uout * embedTop36 (horizStack3 0 1) * Sin⁻¹ := by rw [hC₂_nf]
   have hmul_zero_iff : ∀ (X E : Mat6), Q' * X = 0 →
       (X * (Uout * E * Sin⁻¹)ᴴ = 0 ↔ (Uoutᴴ * X * (Sin⁻¹)ᴴ) * Eᴴ = 0) := fun X E _ ↦ by
     have hUhdet : IsUnit (Uoutᴴ).det := (Matrix.isUnit_iff_isUnit_det Uoutᴴ).mp hUhd
@@ -236,7 +223,7 @@ theorem typeIPencil_slice_finrank_and_grassmann {ι : Type*} [Fintype ι]
         Module.finrank ℂ (V ⊓ LinearMap.range (rectTwoSidedMul (1 - Q') PC) :
           Submodule ℂ Mat6) := by
     intro u v huv PC hPCh hPCidem hPCrange
-    let E : Mat6 := star v • embedTop36' (horizStack3 1 0) - star u • embedTop36' (horizStack3 0 1)
+    let E : Mat6 := star v • embedTop36 (horizStack3 1 0) - star u • embedTop36 (horizStack3 0 1)
     have hCuv : star v • C₁ - star u • C₂ = Uout * E * Sin⁻¹ := by
       rw [hC₁_fac, hC₂_fac]; simp only [E, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc]
     have hYE : ∀ X : Mat6, Q' * X = 0 →
@@ -257,7 +244,7 @@ theorem typeIPencil_slice_finrank_and_grassmann {ι : Type*} [Fintype ι]
               if k = ⟨j.1, by omega⟩ then v else if k = ⟨j.1 + 3, by omega⟩ then -u else 0 := by
             intro k
             simp only [E, Matrix.sub_apply, Matrix.smul_apply, Matrix.conjTranspose_apply,
-              smul_eq_mul, embedTop36', horizStack3, hj, ↓reduceDIte]
+              smul_eq_mul, embedTop36, horizStack3, hj, ↓reduceDIte]
             by_cases hk : k.1 < 3
             · have hk2 : k ≠ ⟨j.1 + 3, by omega⟩ := fun h ↦ by
                 have := congrArg Fin.val h; dsimp at this; omega
@@ -286,7 +273,7 @@ theorem typeIPencil_slice_finrank_and_grassmann {ι : Type*} [Fintype ι]
           rcases hj3 with hj0 | hj0 | hj0 <;> simp [Fin.ext_iff, hj0] <;> ring
         · simp only [hj, ↓reduceDIte]
           exact Finset.sum_eq_zero fun k _ ↦ by
-            have h0 : Eᴴ k j = 0 := by simp [E, Matrix.conjTranspose_apply, embedTop36', hj]
+            have h0 : Eᴴ k j = 0 := by simp [E, Matrix.conjTranspose_apply, embedTop36, hj]
             rw [h0, mul_zero]
       have hΦY : ∀ a : Fin 3, ∀ j : Fin 6, Φ X a j = Y ⟨a.1, by omega⟩ j := fun a j ↦ by
         change (Uoutᴴ * (X * (Sin⁻¹)ᴴ)) ⟨a.1, by omega⟩ j =
@@ -480,10 +467,8 @@ theorem finrank_typeIPencilSlice_eq_four_of_eq_six_of_fourteen_le_codim
     (hC₂ : C₂ ∈ wordSpan K 1) (hQ'C₂ : Q' * C₂ = 0)
     (hli : LinearIndependent ℂ ![C₁, C₂])
     (hUunit : IsUnit Uout) (hSunit : IsUnit Sin)
-    (hC₁_nf : Uout⁻¹ * C₁ * Sin =
-      (fun i j ↦ if hi : i.1 < 3 then horizStack3 1 0 ⟨i.1, hi⟩ j else 0))
-    (hC₂_nf : Uout⁻¹ * C₂ * Sin =
-      (fun i j ↦ if hi : i.1 < 3 then horizStack3 0 1 ⟨i.1, hi⟩ j else 0))
+    (hC₁_nf : Uout⁻¹ * C₁ * Sin = embedTop36 (horizStack3 1 0))
+    (hC₂_nf : Uout⁻¹ * C₂ * Sin = embedTop36 (horizStack3 0 1))
     (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.1 + 3, by omega⟩ = Uout.col ⟨a.1 + 3, by omega⟩) :
     let V := (Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K)
     let Φ : Mat6 →ₗ[ℂ] Mat36 :=
@@ -589,10 +574,8 @@ theorem finrank_typeIPencilSlice_ge_three_of_eq_six_of_twelve_krausRank
     (hC₂ : C₂ ∈ wordSpan K 1) (hQ'C₂ : Q' * C₂ = 0)
     (hli : LinearIndependent ℂ ![C₁, C₂])
     (hUunit : IsUnit Uout) (hSunit : IsUnit Sin)
-    (hC₁_nf : Uout⁻¹ * C₁ * Sin =
-      (fun i j ↦ if hi : i.1 < 3 then horizStack3 1 0 ⟨i.1, hi⟩ j else 0))
-    (hC₂_nf : Uout⁻¹ * C₂ * Sin =
-      (fun i j ↦ if hi : i.1 < 3 then horizStack3 0 1 ⟨i.1, hi⟩ j else 0))
+    (hC₁_nf : Uout⁻¹ * C₁ * Sin = embedTop36 (horizStack3 1 0))
+    (hC₂_nf : Uout⁻¹ * C₂ * Sin = embedTop36 (horizStack3 0 1))
     (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.1 + 3, by omega⟩ = Uout.col ⟨a.1 + 3, by omega⟩) :
     let V := (Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K)
     let Φ : Mat6 →ₗ[ℂ] Mat36 :=

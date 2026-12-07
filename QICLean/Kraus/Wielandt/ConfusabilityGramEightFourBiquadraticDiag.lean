@@ -8,7 +8,7 @@ import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticCycle
 /-!
 # Diagonal elimination and denominator-ratio identity on \(C_4\)
 
-Supplies the two structural bridges between Case B1 pinning on \(C_4\) and the separated-ordering
+Supplies three structural results connecting Case B1 pinning on \(C_4\) to the separated-ordering
 contradiction for the non-degenerate (\(M(x, y) \not\equiv 0\)) \(4\text{B-}0\text{a}\) branch
 of the \((8, 4), \dim_{\mathbb{C}} T = 4\) Gram-span obstruction:
 
@@ -44,53 +44,9 @@ Gram-span branch; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 noncomputable section
 
-open scoped Matrix
-open Matrix
-
 namespace Kraus
 
 local notation "Mat4" => Matrix (Fin 4) (Fin 4) ℂ
-
-private lemma star_ofReal_d (r : ℝ) : star (r : ℂ) = (r : ℂ) := Complex.conj_ofReal r
-
-private lemma cNormSq_eq_d (z : ℂ) : star z * z = ((z.re ^ 2 + z.im ^ 2 : ℝ) : ℂ) := by
-  apply Complex.ext
-  · simp only [Complex.mul_re, Complex.star_def, Complex.conj_re, Complex.conj_im,
-      Complex.ofReal_re]; ring
-  · simp only [Complex.mul_im, Complex.star_def, Complex.conj_re, Complex.conj_im,
-      Complex.ofReal_im]; ring
-
-private lemma cNormSq_re_d (z : ℂ) : (star z * z).re = z.re ^ 2 + z.im ^ 2 := by
-  rw [cNormSq_eq_d, Complex.ofReal_re]
-
-private lemma cNormSq_pos_d {z : ℂ} (hz : z ≠ 0) : 0 < (star z * z).re := by
-  rw [cNormSq_re_d]; by_contra h; push Not at h
-  exact hz (Complex.ext (by simp; nlinarith [sq_nonneg z.re, sq_nonneg z.im])
-    (by simp; nlinarith [sq_nonneg z.re, sq_nonneg z.im]))
-
-private lemma cNormSq_mul_d (z w : ℂ) :
-    (star (z * w) * (z * w)).re = (star z * z).re * (star w * w).re := by
-  rw [cNormSq_re_d, cNormSq_re_d, cNormSq_re_d]; simp only [Complex.mul_re, Complex.mul_im]; ring
-
-private lemma cNormSq_star_d (z : ℂ) : (star (star z) * star z).re = (star z * z).re := by
-  rw [star_star, mul_comm]
-
-private lemma fin4_sum_cyc_d {α : Type*} [AddCommMonoid α] {v₀ v₁ v₂ v₃ : Fin 4}
-    (h01 : v₀ ≠ v₁) (h02 : v₀ ≠ v₂) (h03 : v₀ ≠ v₃)
-    (h12 : v₁ ≠ v₂) (h13 : v₁ ≠ v₃) (h23 : v₂ ≠ v₃) (f : Fin 4 → α) :
-    ∑ k : Fin 4, f k = f v₀ + f v₁ + f v₂ + f v₃ := by
-  have huniv : (Finset.univ : Finset (Fin 4)) = {v₀, v₁, v₂, v₃} := by
-    ext x; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-    have : x.1 = v₀.1 ∨ x.1 = v₁.1 ∨ x.1 = v₂.1 ∨ x.1 = v₃.1 := by
-      have := mt Fin.ext h01; have := mt Fin.ext h02; have := mt Fin.ext h03
-      have := mt Fin.ext h12; have := mt Fin.ext h13; have := mt Fin.ext h23; omega
-    rcases this with h | h | h | h
-    exacts [Or.inl (Fin.ext h), Or.inr (Or.inl (Fin.ext h)), Or.inr (Or.inr (Or.inl (Fin.ext h))),
-      Or.inr (Or.inr (Or.inr (Fin.ext h)))]
-  rw [huniv, Finset.sum_insert (by simp [h01, h02, h03]),
-    Finset.sum_insert (by simp [h12, h13]), Finset.sum_insert (by simp [h23]),
-    Finset.sum_singleton]
-  abel
 
 /-- **Numerator non-vanishing on \(C_4\).** If \(a(w_0), a(w_2) \neq 0\) and vertex \(i\) is
 adjacent to both \(w_0\) and \(w_2\) in the support graph of \((L, N)\), then
@@ -185,11 +141,14 @@ theorem c4_biquad_caseB1_diag_in_span {L N : Mat4} {t : Fin 4 → ℝ}
         simp only [Ls]
         by_cases hki : k = i <;> by_cases hkj : k = j
         · subst hki; subst hkj
-          simp only [↓reduceIte, and_self, star_sub, star_mul, star_ofReal_d]
+          simp only [↓reduceIte, and_self, star_sub, star_mul]
+          simp only [Complex.star_def, Complex.conj_ofReal]
+          simp only [← Complex.star_def]
           linear_combination -(star lam * L k k + lam * star (L k k) -
             star lam * lam * (t k : ℂ)) * ht_mul_inv k
-        · subst hki; simp only [↓reduceIte, hkj, and_false, sub_zero, star_sub, star_mul,
-            star_ofReal_d]
+        · subst hki; simp only [↓reduceIte, hkj, and_false, sub_zero, star_sub, star_mul]
+          simp only [Complex.star_def, Complex.conj_ofReal]
+          simp only [← Complex.star_def]
           linear_combination -(star lam * L k j) * ht_mul_inv k
         · subst hkj; simp only [hki, ↓reduceIte, false_and, sub_zero]
           linear_combination -(lam * star (L k i)) * ht_mul_inv k
@@ -226,10 +185,11 @@ theorem c4_biquad_caseB1_diag_in_span {L N : Mat4} {t : Fin 4 → ℝ}
           exact h12.symm | exact h23 | exact h23.symm
     have hG := hG22s i j
     simp only [hij, ↓reduceIte, zero_add] at hG
-    rw [fin4_sum_cyc_d h01 h02 h03 h12 h13 h23] at hG
+    rw [fin4_sum_cyc h01 h02 h03 h12 h13 h23] at hG
     have hdiag_t : ∀ a b : Fin 4, a ≠ b →
         star (Ls a a) * (((t a)⁻¹ : ℝ) : ℂ) * Ls a b = star (z a) * L a b := fun a b hab ↦ by
-      rw [hLs_diag a, hLs_off a b hab, star_mul, star_ofReal_d]
+      rw [hLs_diag a, hLs_off a b hab, star_mul, Complex.star_def, Complex.conj_ofReal,
+        ← Complex.star_def]
       linear_combination star (z a) * L a b * ht_mul_inv a
     have hdiag_r : ∀ a b : Fin 4, a ≠ b →
         star (Ls b a) * (((t b)⁻¹ : ℝ) : ℂ) * Ls b b = z b * star (L b a) := fun a b hab ↦ by
@@ -313,7 +273,9 @@ theorem c4_biquad_caseB1_diag_in_span {L N : Mat4} {t : Fin 4 → ℝ}
       have hid : γ' * (β' - cL * (t j : ℂ)) - β' * D i j = -((t j : ℂ) * num i) := by
         simp only [D, num]; ring
       linear_combination (β' - cL * (t j : ℂ)) * h2 + β' * h1 + N i j * hid)
-    simp only [star_add, star_mul, star_neg, star_star, star_zero, star_ofReal_d] at hR hA
+    simp only [star_add, star_mul, star_neg, star_star, star_zero] at hR hA
+    simp only [Complex.star_def, Complex.conj_ofReal] at hR hA
+    simp only [← Complex.star_def] at hR hA
     exact sub_eq_zero.mp ((mul_eq_zero.mp (by
       linear_combination -(star (β' - cL * (t j : ℂ)) * hge) + z i * hR - gL' * hA :
         (z i * star (D i j) - gL' * (t j : ℂ) * star (num i)) * star (N i j) = 0)).resolve_right
@@ -323,7 +285,8 @@ theorem c4_biquad_caseB1_diag_in_span {L N : Mat4} {t : Fin 4 → ℝ}
     have hmul : z i * (((t w₂ : ℂ) - (t w₀ : ℂ)) * star γ') = 0 := by
       have hid : (t w₂ : ℂ) * star (D i w₀) - (t w₀ : ℂ) * star (D i w₂) =
           ((t w₂ : ℂ) - (t w₀ : ℂ)) * star γ' := by
-        simp only [D, star_add, star_sub, star_mul, star_ofReal_d]; ring
+        simp only [D, star_add, star_sub, star_mul]
+        simp only [Complex.star_def, Complex.conj_ofReal]; ring
       linear_combination (t w₂ : ℂ) * h0 - (t w₀ : ℂ) * h2 - z i * hid
     exact (mul_eq_zero.mp hmul).resolve_right (mul_ne_zero
       (sub_ne_zero.mpr fun h ↦ h02 (ht_inj (Complex.ofReal_injective h)).symm)
@@ -335,14 +298,7 @@ theorem c4_biquad_caseB1_diag_in_span {L N : Mat4} {t : Fin 4 → ℝ}
       (star_ne_zero.mpr hnum1))).resolve_right (htC_ne w₀)
   refine ⟨g₀'.re, g₁'.re, fun i ↦ ?_⟩
   have hzi : z i = 0 := by
-    have : i = w₀ ∨ i = w₁ ∨ i = w₂ ∨ i = w₃ := by
-      have : i.1 = w₀.1 ∨ i.1 = w₁.1 ∨ i.1 = w₂.1 ∨ i.1 = w₃.1 := by
-        have := mt Fin.ext h01; have := mt Fin.ext h02; have := mt Fin.ext h03
-        have := mt Fin.ext h12; have := mt Fin.ext h13; have := mt Fin.ext h23; omega
-      rcases this with h | h | h | h
-      exacts [Or.inl (Fin.ext h), Or.inr (Or.inl (Fin.ext h)), Or.inr (Or.inr (Or.inl (Fin.ext h))),
-        Or.inr (Or.inr (Or.inr (Fin.ext h)))]
-    rcases this with h | h | h | h
+    rcases fin4_cases_four h01 h02 h03 h12 h13 h23 i with h | h | h | h
     · rw [h]; exact hz0
     · rw [h]; exact hz13 w₁ (Or.inl rfl)
     · rw [h]; exact hz2
@@ -359,7 +315,8 @@ theorem c4_biquad_caseB1_diag_in_span {L N : Mat4} {t : Fin 4 → ℝ}
     · simp only [hki, ↓reduceIte, hLs_off k i hki]
       rw [show star (L k i) * (((t k)⁻¹ : ℝ) : ℂ) * L k i =
         (((t k)⁻¹ : ℝ) : ℂ) * (star (L k i) * L k i) by ring,
-        cNormSq_eq_d, ← Complex.ofReal_mul, Complex.ofReal_re, Complex.ofReal_re]
+        Complex.star_def, ← Complex.normSq_eq_conj_mul_self, ← Complex.ofReal_mul,
+        Complex.ofReal_re, Complex.ofReal_re]
   rw [Complex.add_re, Complex.add_re, hsum_re, ← Complex.ofReal_pow, Complex.ofReal_re,
     Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero] at hre
   exact hre
@@ -442,10 +399,13 @@ theorem c4_biquad_caseB1_a_ratio {t : Fin 4 → ℝ}
   have hR_pos : 0 < R := mul_pos (mul_pos (ht_pos u₀) (ht_pos u₂)) (mul_pos (ht_pos u₁) (ht_pos u₃))
   have hP10_ne : P₁ - P₀ ≠ 0 := sub_ne_zero.mpr hP_ne.symm
   have hβ'_sqC : star β' * β' = 1 + (R : ℂ) * (star β * β) := by
-    have h := hJ1; rw [hγ'_eq, star_neg, star_mul, star_ofReal_d] at h; linear_combination h
+    have h := hJ1
+    rw [hγ'_eq, star_neg, star_mul, Complex.star_def, Complex.conj_ofReal, ← Complex.star_def] at h
+    linear_combination h
   have hsb : star β ≠ 0 := star_ne_zero.mpr hβ_ne
   have hγ_eq : γ = -(star β' * (β / star β)) := by
-    have h := hJ2; rw [hγ'_eq, star_neg, star_mul, star_ofReal_d] at h
+    have h := hJ2
+    rw [hγ'_eq, star_neg, star_mul, Complex.star_def, Complex.conj_ofReal, ← Complex.star_def] at h
     have h0 : (R : ℂ) * (star β' * β + star β * γ) = 0 := by linear_combination -h
     have h1 := (mul_eq_zero.mp h0).resolve_left (Complex.ofReal_ne_zero.mpr hR_pos.ne')
     field_simp [hsb]; linear_combination h1
@@ -464,9 +424,10 @@ theorem c4_biquad_caseB1_a_ratio {t : Fin 4 → ℝ}
       simp only [R, P₀, P₁, S₀, S₁]; push_cast; linear_combination hc01
     have hdL_eq : dL = κ * ((P₀ * S₁ - P₁ * S₀ : ℝ) : ℂ) := by
       simp only [P₀, P₁, S₀, S₁]; push_cast; linear_combination hc21
+    have hb2C : (((star β * β).re : ℝ) : ℂ) = star β * β := by
+      rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re]
     have hbp2 : (bp2 : ℂ) = star β' * β' := by
-      rw [hβ'_sqC]; simp only [bp2]; rw [cNormSq_eq_d, Complex.ofReal_re]; push_cast; ring
-    have hb2C : (((star β * β).re : ℝ) : ℂ) = star β * β := by rw [cNormSq_eq_d, Complex.ofReal_re]
+      rw [hβ'_sqC]; simp only [bp2]; push_cast; rw [hb2C]
     rw [show -(a j * γ * (star β / β)) =
         -(β' * γ * (star β / β)) + (cL * γ) * (t j : ℂ) * (star β / β) by simp only [a]; ring,
       hcL_eq, hγ_eq, hcN_eq, hdL_eq, hκ_eq, hbp2]
@@ -477,23 +438,28 @@ theorem c4_biquad_caseB1_a_ratio {t : Fin 4 → ℝ}
   have ha_norm : ∀ j : Fin 4, (star (a j) * a j).re * bp2 =
       bp2 ^ 2 + 2 * bp2 * (X + β.re * Y) * t j +
         (X ^ 2 + 2 * X * Y * β.re + (star β * β).re * Y ^ 2) * t j ^ 2 := fun j ↦ by
-    have h1 := congrArg (fun z : ℂ ↦ (star z * z).re) (hA_eq j)
-    have hγsq : (star γ * γ).re = bp2 := by
-      rw [hγ_eq, star_neg, neg_mul_neg, cNormSq_mul_d, cNormSq_star_d,
-        show star (β / star β) * (β / star β) = 1 by
-          rw [star_div₀, star_star]; field_simp [hβ_ne, hsb],
-        Complex.one_re, mul_one, hβ'_sqC, Complex.add_re, Complex.one_re,
-        Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-        show (star β * β).im = 0 by rw [cNormSq_eq_d, Complex.ofReal_im], mul_zero, sub_zero]
-    have hrat : (star (star β / β) * (star β / β)).re = 1 := by
-      rw [show star (star β / β) * (star β / β) = 1 by
-        rw [star_div₀, star_star]; field_simp [hβ_ne, hsb], Complex.one_re]
-    rw [star_neg, neg_mul_neg, cNormSq_mul_d, cNormSq_mul_d, hγsq, hrat, mul_one] at h1
-    rw [h1, cNormSq_re_d, cNormSq_re_d]
+    have h1 := congrArg Complex.normSq (hA_eq j)
+    have hγsq : Complex.normSq γ = bp2 := by
+      have hbp : Complex.normSq β' = bp2 := by
+        have h := congrArg Complex.re hβ'_sqC
+        simpa [bp2, Complex.star_def, ← Complex.normSq_eq_conj_mul_self] using h
+      rw [hγ_eq, Complex.normSq_neg, Complex.normSq_mul, Complex.star_def, Complex.normSq_conj,
+        Complex.normSq_div, Complex.normSq_conj, div_self (Complex.normSq_pos.mpr hβ_ne).ne',
+        mul_one, hbp]
+    have hrat : Complex.normSq (star β / β) = 1 := by
+      rw [Complex.normSq_div, Complex.star_def, Complex.normSq_conj,
+        div_self (Complex.normSq_pos.mpr hβ_ne).ne']
+    rw [Complex.normSq_neg, Complex.normSq_mul, Complex.normSq_mul, hγsq, hrat, mul_one] at h1
+    rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, ← Complex.normSq_eq_conj_mul_self,
+      Complex.ofReal_re, Complex.ofReal_re, h1, Complex.normSq_apply, Complex.normSq_apply]
     simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
       Complex.ofReal_re, Complex.ofReal_im, Complex.star_def, Complex.conj_re, Complex.conj_im]
     ring
-  have hbp2_pos : 0 < bp2 := by linarith [mul_pos hR_pos (cNormSq_pos_d hβ_ne)]
+  have hbp2_pos : 0 < bp2 := by
+    have hb_pos : 0 < (star β * β).re := by
+      rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re]
+      exact Complex.normSq_pos.mpr hβ_ne
+    linarith [mul_pos hR_pos hb_pos]
   have hratio : ((t u₂ - t u₁) * (t u₂ - t u₃)) * (star (a u₀) * a u₀).re =
       ((t u₀ - t u₁) * (t u₀ - t u₃)) * (star (a u₂) * a u₂).re := by
     have hid := b1_a_ratio_alg hP10_ne rfl hΔ₄_pos.ne' (by simp only [P₀, P₁]; ring)
@@ -511,7 +477,8 @@ theorem c4_biquad_caseB1_a_ratio {t : Fin 4 → ℝ}
     rw [h0sq, mul_zero] at hratio
     have h2 : a u₂ = 0 := by
       by_contra h2ne
-      exact mul_ne_zero hQ10_ne (cNormSq_pos_d h2ne).ne' hratio.symm
+      rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re] at hratio
+      exact mul_ne_zero hQ10_ne (Complex.normSq_pos.mpr h2ne).ne' hratio.symm
     have hcL0 : cL = 0 := (mul_eq_zero.mp (by linear_combination h2 - h0 :
       cL * ((t u₀ : ℂ) - (t u₂ : ℂ)) = 0)).resolve_right
       (sub_ne_zero.mpr fun h ↦ h02 (ht_inj (Complex.ofReal_injective h)))
@@ -519,8 +486,9 @@ theorem c4_biquad_caseB1_a_ratio {t : Fin 4 → ℝ}
     exact hβ'_ne h0
   have ha2 : a u₂ ≠ 0 := fun h2 ↦ by
     have h2sq : (star (a u₂) * a u₂).re = 0 := by rw [h2, mul_zero, Complex.zero_re]
-    rw [h2sq, mul_zero] at hratio
-    exact mul_ne_zero hQ12_ne (cNormSq_pos_d ha0).ne' hratio
+    rw [h2sq, mul_zero, Complex.star_def, ← Complex.normSq_eq_conj_mul_self,
+      Complex.ofReal_re] at hratio
+    exact mul_ne_zero hQ12_ne (Complex.normSq_pos.mpr ha0).ne' hratio
   exact ⟨hratio, ha0, ha2⟩
 
 end Kraus

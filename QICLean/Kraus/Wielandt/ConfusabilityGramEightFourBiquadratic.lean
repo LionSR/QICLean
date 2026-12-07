@@ -10,7 +10,7 @@ import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticSeparated
 /-!
 # Complete elementary closure of the non-degenerate \(4\text{B-}0\text{a}\) biquadratic branch
 
-Wires the normal-form reduction (`ConfusabilityGramEightFourBiquadraticSetup`), the \(4\)-vertex
+Combines the normal-form reduction (`ConfusabilityGramEightFourBiquadraticSetup`), the \(4\)-vertex
 biquadratic graph classification (`ConfusabilityGramEightFourBiquadraticGraph`), and the \(C_4\)
 biquadratic impossibility theorems (`ConfusabilityGramEightFourBiquadraticSeparated`) into the
 complete closure of the non-degenerate \(4\text{B-}0\text{a}\) branch (\(M(x, y) \not\equiv 0\))
@@ -31,7 +31,7 @@ for the \((8, 4)\) Gram-span problem at \(D = 8, r \ge 16\):
    \(L^\dagger - \beta' L, N^\dagger - \overline{\beta'} N, P^2 N + L^\dagger P^{-2} \in
    \operatorname{span}_{\mathbb{C}}\{I_4, P^2\}\).
 
-**Scope restriction (general \((8, 4)\) non-scalar Gram-span problem):** completes the
+**Scope restriction (general dimension \(D \ge 6\)):** completes the
 non-degenerate \(M(x, y) \not\equiv 0\) sub-branch of the \(4\text{B-}0\text{a}\) two-shot
 obstruction at \(D = 8, r \ge 16\), reducing \(4\text{B-}0\text{a}\) to the degenerate branch
 \(M \equiv 0\); see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
@@ -58,17 +58,7 @@ namespace Kraus
 local notation "Mat4" => Matrix (Fin 4) (Fin 4) ℂ
 local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 
-/-! ### Private algebraic helpers -/
-
-private lemma fin4_exhaust {a b c d : Fin 4}
-    (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
-    (x : Fin 4) : x = a ∨ x = b ∨ x = c ∨ x = d := by
-  have : x.1 = a.1 ∨ x.1 = b.1 ∨ x.1 = c.1 ∨ x.1 = d.1 := by
-    have := mt Fin.ext hab; have := mt Fin.ext hac; have := mt Fin.ext had
-    have := mt Fin.ext hbc; have := mt Fin.ext hbd; have := mt Fin.ext hcd; omega
-  rcases this with h | h | h | h
-  exacts [Or.inl (Fin.ext h), Or.inr (Or.inl (Fin.ext h)),
-    Or.inr (Or.inr (Or.inl (Fin.ext h))), Or.inr (Or.inr (Or.inr (Fin.ext h)))]
+/-! ### Algebraic preliminaries -/
 
 private lemma inv_conj_ids_of_four_li {Dt L N : Mat4} (hDt_adj : Dtᴴ = Dt)
     (hli : LinearIndependent ℂ ![(1 : Mat4), Dt, L, N])
@@ -399,7 +389,7 @@ theorem not_nondegenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat
     ⟨v₀, v₁, v₂, v₃, h01, h02, h03, h12, h13, h23, e01, e12, e23, e30, n02, n13⟩ |
     ⟨v₀, v₁, v₂, v₃, h01, h02, h03, h12, h13, h23, e01, e12, e23, e30, e13⟩
   · have huniq : ∀ w : Fin 4, v₀ ≠ w → L v₀ w ≠ 0 ∨ N v₀ w ≠ 0 → w = v₁ := fun w hw he ↦ by
-      rcases fin4_exhaust h01 h02 h03 h12 h13 h23 w with rfl | rfl | rfl | rfl
+      rcases fin4_cases_four h01 h02 h03 h12 h13 h23 w with rfl | rfl | rfl | rfl
       · exact absurd rfl hw
       · rfl
       · exact absurd ⟨h02, he⟩ n02
@@ -475,12 +465,8 @@ theorem not_nondegenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat
         exact hvan _ hG33_mem
       simp only [Dtinv, Matrix.add_apply, diagonal_apply_ne _ hac, add_zero, Matrix.mul_apply,
         Matrix.conjTranspose_apply] at h0
-      have huniv : (Finset.univ : Finset (Fin 4)) = {a, b, c, d} := by
-        ext x; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-        exact fin4_exhaust hab hac had hbc hbd hcd x
-      rw [huniv, Finset.sum_insert (by simp [hab, hac, had]),
-        Finset.sum_insert (by simp [hbc, hbd]), Finset.sum_insert (by simp [hcd]),
-        Finset.sum_singleton, hNac, hNca, mul_zero, star_zero, zero_mul, zero_add] at h0
+      rw [fin4_sum_cyc hab hac had hbc hbd hcd, hNac, hNca, mul_zero, star_zero, zero_mul,
+        zero_add, add_zero] at h0
       linear_combination h0
     exact not_c4_biquadratic ht_pos ht_inj h01 h02 h03 h12 h13 h23 hκ_ne hJ rfl
       hk22 hk21 hk12 hk11 hk10 hk01 hk00 hR1 hL_adj_e hG22_e hnonedge
@@ -582,25 +568,18 @@ theorem eq_degenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
     not_nondegenerate_biquadratic_of_eq_eight_four hrank hT4 hTno2 hp_pos hp_inj
       hA₀ hA₁ hB₂ hB₃ hliT hL_adj hN_adj hG23 hM_ne
   dsimp only at hM0; push Not at hM0
-  obtain ⟨hβ0, hdL0, hc12, hc11, hc10, hcN0, hγ'0⟩ := hM0
+  obtain ⟨hβ0, hdL0, _, hc11, _, hcN0, hγ'0⟩ := hM0
   replace hβ0 : β = 0 := neg_eq_zero.mp hβ0
   replace hγ'0 : γ' = 0 := neg_eq_zero.mp hγ'0
   have hJ := inv_conj_ids_of_four_li hDt_adj hliT hL_adj hN_adj
   have hβ'n : star β' * β' = 1 := by simpa [hβ0, hγ'0] using hJ.1
-  have hγ_ne : γ ≠ 0 := by
+  have hcL0 : cL = 0 := by
     have h1 : star β' * cL = 0 := by
       have : star (star cL * β' + star cN * β) = 0 := by rw [hdL0, star_zero]
       simpa [hβ0, star_mul] using this
-    have hcL0 : cL = 0 := by
-      have h2 := congrArg (β' * ·) h1; rw [mul_zero] at h2
-      have h3 : (star β' * β') * cL = 0 := by linear_combination h2
-      rwa [hβ'n, one_mul] at h3
-    rw [hγ'0, hβ0, hcL0, hcN0] at hc11
-    have hbg : β' * γ = 1 := by linear_combination hc11
-    intro hγ0; rw [hγ0, mul_zero] at hbg; exact zero_ne_one hbg
-  have hcL0 : cL = 0 := by
-    rw [hcN0, hβ0, mul_zero, zero_sub, neg_eq_zero] at hc12
-    exact (mul_eq_zero.mp hc12).resolve_right hγ_ne
+    have h2 := congrArg (β' * ·) h1; rw [mul_zero] at h2
+    have h3 : (star β' * β') * cL = 0 := by linear_combination h2
+    rwa [hβ'n, one_mul] at h3
   have hγ_eq : γ = star β' := by
     rw [hγ'0, hβ0, hcL0, hcN0] at hc11
     have hbg : β' * γ = 1 := by linear_combination hc11

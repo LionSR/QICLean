@@ -3,7 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityElevenKrausUnconditional
+import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
 
 /-!
 # Adapted Type I coordinates and \(3 \times 6\) block stacking at \(D = 6\)
@@ -14,22 +14,22 @@ by a rank-\(3\) orthogonal projection \(Q'\) with \(\ker C_1 \cap \ker C_2 = \{0
 
 * `Kraus.horizStack3` and `Kraus.horizStack3PairLin` — horizontal \(3 \times 6\) block
   concatenation \((A \mid B)\) and the linear embedding \(M \mapsto (u M \mid v M)\);
-* `Kraus.topHalf36` and `Kraus.topHalf36Lin` — extraction of the top \(3 \times 6\) block of a
-  \(6 \times 6\) matrix;
+* `Kraus.topHalf36`, `Kraus.embedTop36`, and `Kraus.topHalf36Lin` — extraction of the top
+  \(3 \times 6\) block of a \(6 \times 6\) matrix and zero-padded embedding into the top rows;
 * `Kraus.exists_typeI_adapted_basis` — invertible matrices \(U_{\mathrm{out}}, S_{\mathrm{in}}
   \in M_6(\mathbb{C})\) placing \(C_1, C_2\) into the Type I normal form
   \(U_{\mathrm{out}}^{-1} C_1 S_{\mathrm{in}} = \begin{pmatrix} I_3 & 0 \\ 0 & 0 \end{pmatrix}\),
   \(U_{\mathrm{out}}^{-1} C_2 S_{\mathrm{in}} = \begin{pmatrix} 0 & I_3 \\ 0 & 0 \end{pmatrix}\)
   with the last three columns of \(U_{\mathrm{out}}\) lying in \(\operatorname{ran}(Q')\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the adapted Type I coordinate
-construction for the \(D = 6\) pencil slice invariants; see
+These coordinate constructions support the \(D = 6\) Type I pencil slice invariants; see
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
 * `Kraus.horizStack3`
 * `Kraus.topHalf36`
+* `Kraus.embedTop36`
 * `Kraus.topHalf36Lin`
 * `Kraus.horizStack3PairLin`
 * `Kraus.horizStack3PairLin_inj`
@@ -65,7 +65,9 @@ def horizStack3 (A B : Mat3) : Mat36 :=
 /-- Extraction of the top \(3 \times 6\) block of a \(6 \times 6\) complex matrix. -/
 def topHalf36 (X : Mat6) : Mat36 := fun i j ↦ X ⟨i.1, by omega⟩ j
 
-private def embedTop36 (Y : Mat36) : Mat6 :=
+/-- Embedding of a \(3 \times 6\) complex matrix into the top three rows of a \(6 \times 6\)
+complex matrix, with zeros in the bottom three rows. -/
+def embedTop36 (Y : Mat36) : Mat6 :=
   fun i j ↦ if hi : i.1 < 3 then Y ⟨i.1, hi⟩ j else 0
 
 /-- Linear map extracting the top \(3 \times 6\) block of a \(6 \times 6\) complex matrix. -/
@@ -138,17 +140,11 @@ private lemma isUnit_of_forall_mulVec_eq_zero {M : Mat6}
 /-- Two-sided multiplication by invertible \(6 \times 6\) matrices preserves matrix rank. -/
 lemma rank_mul_of_isUnit {A B X : Mat6} (hA : IsUnit A) (hB : IsUnit B) :
     (A * X * B).rank = X.rank := by
-  have hAdet : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA
-  have hBdet : IsUnit B.det := (Matrix.isUnit_iff_isUnit_det B).mp hB
-  refine le_antisymm ((rank_mul_le_left (A * X) B).trans (rank_mul_le_right A X)) ?_
-  have hX : X = A⁻¹ * (A * X * B) * B⁻¹ := by
-    rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_nonsing_inv B hBdet, Matrix.mul_one,
-      ← Matrix.mul_assoc, Matrix.nonsing_inv_mul A hAdet, Matrix.one_mul]
-  conv_lhs => rw [hX]
-  exact (rank_mul_le_left (A⁻¹ * (A * X * B)) B⁻¹).trans (rank_mul_le_right A⁻¹ (A * X * B))
+  rw [Matrix.rank_mul_eq_left_of_isUnit_det B (A * X) ((Matrix.isUnit_iff_isUnit_det B).mp hB),
+    Matrix.rank_mul_eq_right_of_isUnit_det A X ((Matrix.isUnit_iff_isUnit_det A).mp hA)]
 
 /-- If the bottom three rows of \(Y \in M_6(\mathbb{C})\) vanish, then
-\(\operatorname{rank}(\mathrm{topHalf36}(Y)) = \operatorname{rank}(Y)\). -/
+\(\operatorname{rank}(\mathrm{top}_{3 \times 6}(Y)) = \operatorname{rank}(Y)\). -/
 lemma rank_topHalf36_of_bot_eq_zero {Y : Mat6}
     (hbot : ∀ a : Fin 3, ∀ j : Fin 6, Y ⟨a.1 + 3, by omega⟩ j = 0) :
     (topHalf36 Y).rank = Y.rank := by
@@ -189,10 +185,8 @@ theorem exists_typeI_adapted_basis {Q' C₁ C₂ : Mat6}
     (hdisj : (LinearMap.ker C₁.mulVecLin ⊓ LinearMap.ker C₂.mulVecLin :
       Submodule ℂ (Fin 6 → ℂ)) = ⊥) :
     ∃ Uout Sin : Mat6, IsUnit Uout ∧ IsUnit Sin ∧
-      Uout⁻¹ * C₁ * Sin =
-        (fun i j ↦ if hi : i.1 < 3 then horizStack3 1 0 ⟨i.1, hi⟩ j else 0) ∧
-      Uout⁻¹ * C₂ * Sin =
-        (fun i j ↦ if hi : i.1 < 3 then horizStack3 0 1 ⟨i.1, hi⟩ j else 0) ∧
+      Uout⁻¹ * C₁ * Sin = embedTop36 (horizStack3 1 0) ∧
+      Uout⁻¹ * C₂ * Sin = embedTop36 (horizStack3 0 1) ∧
       (∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.1 + 3, by omega⟩ = Uout.col ⟨a.1 + 3, by omega⟩) := by
   set P' : Mat6 := 1 - Q'
   have hP'3 : P'.rank = 3 := by rw [rank_one_sub_idem hQ'idem, hQ'3]
@@ -380,9 +374,9 @@ theorem exists_typeI_adapted_basis {Q' C₁ C₂ : Mat6}
       simp only [Uout, show j.1 - 3 < 3 by omega, ↓reduceDIte]
   refine ⟨Uout, Sin, hUunit, hSunit, ?_, ?_, fun a ↦ ?_⟩
   · rw [Matrix.mul_assoc, hC₁_eq, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul Uout hUdet,
-      Matrix.one_mul]; rfl
+      Matrix.one_mul]
   · rw [Matrix.mul_assoc, hC₂_eq, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul Uout hUdet,
-      Matrix.one_mul]; rfl
+      Matrix.one_mul]
   · have hcol : Uout.col ⟨a.1 + 3, by omega⟩ = z a := by
       ext k; rw [Matrix.col_apply]
       simp only [Uout, show ¬ (a.1 + 3 < 3) by omega, ↓reduceDIte]

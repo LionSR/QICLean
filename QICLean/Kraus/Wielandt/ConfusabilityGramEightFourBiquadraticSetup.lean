@@ -3,7 +3,8 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourNonscalar
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
 
 /-!
 # Normal-form reduction and degree-1 elimination for the 4B-0a branch at \((8, 4)\)
@@ -525,7 +526,6 @@ theorem not_deg1_of_biquadratic_normalForm {Ksub : Submodule ℂ Mat84}
   let P : Mat4 := diagonal fun j ↦ (p j : ℂ)
   let Pinv : Mat4 := diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)
   let Dt : Mat4 := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
-  let Dtinv : Mat4 := diagonal fun j ↦ (((p j ^ 2)⁻¹ : ℝ) : ℂ)
   have ht_inj : Function.Injective (fun j ↦ p j ^ 2) := fun i j h ↦ by
     have h1 : (p i - p j) * (p i + p j) = 0 := by linarith
     rcases mul_eq_zero.mp h1 with h2 | h2

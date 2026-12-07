@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 
@@ -30,14 +29,16 @@ close the non-degenerate (\(M(x, y) \not\equiv 0\)) \(4\text{B-}0\text{a}\) bran
    \(M(x, y) = \kappa (P_1 Q_0(x) Q_0(y) - P_0 Q_1(x) Q_1(y))\), where
    \(Q_0(z) = (z - t_{v_0})(z - t_{v_2})\) and \(Q_1(z) = (z - t_{v_1})(z - t_{v_3})\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the \(4\)-vertex graph trichotomy
-and biquadratic polynomial classification for the non-degenerate \(4\text{B-}0\text{a}\) closure of
-the \((8, 4)\) Gram-span obstruction; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+These graph-theoretic and polynomial results support the non-degenerate \(4\text{B-}0\text{a}\)
+closure of the \((8, 4)\) Gram-span obstruction; see
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
 * `Kraus.biquadEval`
 * `Kraus.biquad_coeff_eq_zero_of_eval_eq_zero`
+* `Kraus.fin4_cases_four`
+* `Kraus.fin4_sum_cyc`
 * `Kraus.fin4_connected_deg1_or_c4_or_diamond`
 * `Kraus.biquad_eq_zero_of_diamond`
 * `Kraus.biquad_eq_c4_canonical`
@@ -125,7 +126,8 @@ private lemma exists_fourth_fin4 {a b c : Fin 4} (hab : a ≠ b) (hac : a ≠ c)
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hd
   exact ⟨d, hd.1, hd.2.1, hd.2.2⟩
 
-private lemma fin4_cases_four {v₀ v₁ v₂ v₃ : Fin 4}
+/-- Four pairwise distinct elements of \(\operatorname{Fin} 4\) exhaust \(\operatorname{Fin} 4\). -/
+lemma fin4_cases_four {v₀ v₁ v₂ v₃ : Fin 4}
     (h01 : v₀ ≠ v₁) (h02 : v₀ ≠ v₂) (h03 : v₀ ≠ v₃)
     (h12 : v₁ ≠ v₂) (h13 : v₁ ≠ v₃) (h23 : v₂ ≠ v₃) (x : Fin 4) :
     x = v₀ ∨ x = v₁ ∨ x = v₂ ∨ x = v₃ := by
@@ -140,6 +142,19 @@ private lemma fin4_cases_four {v₀ v₁ v₂ v₃ : Fin 4}
   · exact Or.inr (Or.inl (Fin.ext h))
   · exact Or.inr (Or.inr (Or.inl (Fin.ext h)))
   · exact Or.inr (Or.inr (Or.inr (Fin.ext h)))
+
+/-- Reindexing a sum over \(\operatorname{Fin} 4\) along four pairwise distinct elements. -/
+lemma fin4_sum_cyc {α : Type*} [AddCommMonoid α] {v₀ v₁ v₂ v₃ : Fin 4}
+    (h01 : v₀ ≠ v₁) (h02 : v₀ ≠ v₂) (h03 : v₀ ≠ v₃)
+    (h12 : v₁ ≠ v₂) (h13 : v₁ ≠ v₃) (h23 : v₂ ≠ v₃) (f : Fin 4 → α) :
+    ∑ k : Fin 4, f k = f v₀ + f v₁ + f v₂ + f v₃ := by
+  have huniv : (Finset.univ : Finset (Fin 4)) = {v₀, v₁, v₂, v₃} := by
+    ext x; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+    exact fin4_cases_four h01 h02 h03 h12 h13 h23 x
+  rw [huniv, Finset.sum_insert (by simp [h01, h02, h03]),
+    Finset.sum_insert (by simp [h12, h13]), Finset.sum_insert (by simp [h23]),
+    Finset.sum_singleton]
+  abel
 
 /-- **Connected \(4\)-vertex graph trichotomy.** Every irreflexive, symmetric, connected graph on
 \(\operatorname{Fin} 4\) admits pairwise distinct vertices \((v_0, v_1, v_2, v_3)\) realizing one
@@ -306,9 +321,9 @@ theorem biquad_eq_zero_of_diamond {c : Fin 3 → Fin 3 → ℂ} (hc20 : c 2 0 = 
 /-- **\(C_4\) biquadratic classification.** Every \((2, 2)\)-biquadratic polynomial
 \(M(x, y) = \sum_{a, b \le 2} c_{ab} x^a y^b\) with \(c_{20} = 0\) vanishing on the directed
 edges of the \(4\)-cycle \(v_0 - v_1 - v_2 - v_3 - v_0\) (at pairwise distinct positive real
-\(t_0, t_1, t_2, t_3\)) equals \(\kappa (P_1 Q_0(x) Q_0(y) - P_0 Q_1(x) Q_1(y))\) for a unique
-scalar \(\kappa \in \mathbb{C}\), with explicit matching of all nine coefficients (in particular
-\(c_{02} = 0\) automatically). -/
+\(t_0, t_1, t_2, t_3\)) equals \(\kappa (P_1 Q_0(x) Q_0(y) - P_0 Q_1(x) Q_1(y))\) for some
+scalar \(\kappa \in \mathbb{C}\), and explicitly determines the seven remaining coefficients
+\(c_{22}, c_{21}, c_{12}, c_{11}, c_{10}, c_{01}, c_{00}\). -/
 theorem biquad_eq_c4_canonical {c : Fin 3 → Fin 3 → ℂ} (hc20 : c 2 0 = 0)
     {t : Fin 4 → ℝ} (ht_pos : ∀ j, 0 < t j) (ht_inj : Function.Injective t)
     {v₀ v₁ v₂ v₃ : Fin 4}

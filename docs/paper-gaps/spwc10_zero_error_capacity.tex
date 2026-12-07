@@ -1751,7 +1751,7 @@ $E_{K^{[n]}} = E_K^n$).
   \doclink{QICLean/Kraus/Wielandt/ConfusabilityTypeIPencilCoords} and
   \doclink{QICLean/Kraus/Wielandt/ConfusabilityTypeIPencil}: declarations
   \leanid{Kraus.horizStack3}, \leanid{Kraus.topHalf36},
-  \leanid{Kraus.topHalf36Lin}, \leanid{Kraus.horizStack3PairLin},
+  \leanid{Kraus.embedTop36}, \leanid{Kraus.topHalf36Lin}, \leanid{Kraus.horizStack3PairLin},
   \leanid{Kraus.horizStack3PairLin_inj}, \leanid{Kraus.rank_horizStack3_pair},
   \leanid{Kraus.rank_mul_of_isUnit},
   \leanid{Kraus.rank_topHalf36_of_bot_eq_zero},
@@ -1783,12 +1783,19 @@ $E_{K^{[n]}} = E_K^n$).
   $M \equiv 0$, while an induced $C_4$ forces
   $M(x, y) = \kappa(P_1 Q_0(x) Q_0(y) - P_0 Q_1(x) Q_1(y))$, whose
   non-degenerate branch $\kappa \neq 0$ is closed completely by elementary
-  algebra: Case~B2 ($P_0 = P_1$, $\beta = 0$) violates
-  $\operatorname{diag}(t^2 + L^\dagger P^{-2} L) \in \operatorname{span}\{1, t\}$,
-  and Case~B1 ($P_0 \neq P_1$, $\beta \neq 0$) pins
+  algebra: Case~B2 ($P_0 = P_1$, $\beta = \gamma' = 0$,
+  $|\beta'| = |\gamma| = 1$) pins $c_N = P_0 d_L$ and
+  $(\beta' \gamma - 1)(1 + P_0 |d_L|^2) = -d_L (S_0 + S_1)$, while the opposite
+  non-edge pair $(v_0, v_2)$ of $G_{22} = A_2^\dagger A_2$ and
+  $G_{33} = A_3^\dagger A_3$ pins $|c_N|^2 = P_0$ (hence $P_0 |d_L|^2 = 1$),
+  contradicting AM--GM via
+  $16 \ge |2(\beta' \gamma - 1)|^2 = |d_L|^2 (S_0 + S_1)^2 =
+  (S_0 + S_1)^2 / P_0 > 16$, and Case~B1 ($P_0 \neq P_1$, $\beta \neq 0$) pins
   $R \Delta_4 |\beta|^2 = (P_1 - P_0)^2$, eliminating interlacing orderings
-  via $\Delta_4 > 0$, nested orderings via the resultant cosine bound
-  $P_1 S_0^2 - P_0 S_1^2 = (t_{u_1} t_{u_2} - t_{u_0} t_{u_3})
+  via $\Delta_4 > 0$, nested orderings
+  ($0 < t_{u_0} < t_{u_1} < t_{u_3} < t_{u_2}$ up to relabeling) via the
+  resultant cosine bound
+  $|P_1 S_0^2 - P_0 S_1^2| = (t_{u_1} t_{u_2} - t_{u_0} t_{u_3})
   (t_{u_2} t_{u_3} - t_{u_0} t_{u_1}) > 4\sqrt{R \Delta_4}$, and separated
   orderings via exact algebraic amplitude ratios and a strictly positive
   divided-difference gap polynomial. Consequently every surviving
@@ -1804,6 +1811,7 @@ $E_{K^{[n]}} = E_K^n$).
   and \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourBiquadratic}:
   declarations \leanid{Kraus.biquadEval},
   \leanid{Kraus.biquad_coeff_eq_zero_of_eval_eq_zero},
+  \leanid{Kraus.fin4_cases_four}, \leanid{Kraus.fin4_sum_cyc},
   \leanid{Kraus.fin4_connected_deg1_or_c4_or_diamond},
   \leanid{Kraus.biquad_eq_zero_of_diamond},
   \leanid{Kraus.biquad_eq_c4_canonical}, \leanid{Kraus.not_c4_biquad_caseB2},
@@ -1975,7 +1983,7 @@ Specifically:
   irreducible, avoids ranks $1$ and $2$, and has exact dimension
   $\dim_{\C} T = 4$ (excluding $\dim_{\C} T \le 3$, the entire scalar
   $P = \lambda I_4$ branch for arbitrary complex Pauli coefficients, the
-  non-scalar decoupled-reflection branch unconditionally, and the scalar
+  non-scalar decoupled-reflection branch unconditionally, the scalar
   quotient-pencil branch $P V_k - \lambda U_k \in
   \operatorname{span}_{\C}\{I_4, P^2\}$, and the entire non-degenerate
   $4\mathrm{B}$-$0\mathrm{a}$ biquadratic branch $M(x, y) \not\equiv 0$,
@@ -2041,7 +2049,10 @@ formalized cases above:
   non-scalar positive diagonal $P$ having four distinct eigenvalues and a
   non-scalar quotient pencil (excluding $\dim_{\C} T \le 3$, the entire scalar
   $P = \lambda I_4$ branch, the non-scalar decoupled-reflection branch
-  unconditionally, and the scalar quotient-pencil branch)), however, these rank and bilinear-dimension
+  unconditionally, the scalar quotient-pencil branch, and the entire
+  non-degenerate $4\mathrm{B}$-$0\mathrm{a}$ biquadratic branch
+  $M(x, y) \not\equiv 0$, reducing $4\mathrm{B}$-$0\mathrm{a}$ to the
+  degenerate branch $M \equiv 0$)), however, these rank and bilinear-dimension
   arguments no longer yield a contradiction.
 
   \item In the proof of \cite[Theorem~2]{Sanz2010Quantum}, the step from
