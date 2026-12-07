@@ -3,7 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityRightProjectionRigidity
+import QICLean.Kraus.Wielandt.ConfusabilityLeftKernelRigidity
 import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDimThree
 
 /-!
@@ -42,6 +42,19 @@ preservation):
 invariants of the \(D = 8, r = 15, \dim W = 33\) two-shot regime; see
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
+## Main results
+
+* `exactFiltration_of_twoShot_eq_eight_of_thirtyThree_le_codim`
+* `finrank_ker_inf_ker_le_one_of_twoShot_eq_eight_of_thirtyThree_le_codim`
+* `not_hasKShotZeroErrorBit_two_of_eq_eight_of_thirtyThree_le_codim_of_leftKernel_le_three`
+  (and `_pow` form)
+* `not_hasKShotZeroErrorBit_two_of_eq_eight_of_thirtyThree_le_codim_of_projSupported_le_two`
+  (and `_pow` form)
+* `not_hasKShotZeroErrorBit_two_of_eq_eight_of_thirtyThree_le_codim_of_rightKernel_le_two`
+  (and `_pow` form)
+* Compression-dimension lock at \(\dim K_P^{\mathrm{right}} = 4\):
+`finrank_projCompress_eq_twelve_of_twoShot_eq_eight_of_thirtyThree_le_codim_of_rightKernel_eq_four`
+
 ## References
 
 * R. Duan, arXiv:0906.2527, Lemma 1; T. S. Cubitt, J. Chen, A. W. Harrow, arXiv:0906.2547;
@@ -59,7 +72,7 @@ local notation "Mat4" => Matrix (Fin 4) (Fin 4) ℂ
 local notation "Mat8" => Matrix (Fin 8) (Fin 8) ℂ
 local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 
-/-! ### Auxiliary two-shot orthogonality and left-kernel squeeze helpers -/
+/-! ### Auxiliary two-shot orthogonality and left-kernel squeeze lemmas -/
 
 private lemma two_lt_rank_of_mem_confSpan_twoShot_eight_fifteen {ι : Type*} [Fintype ι]
     (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
@@ -100,38 +113,6 @@ private lemma ker_mulLeft_conjTranspose_eq_proj_fifteen {B P' : Mat8}
           hP'range.symm ▸ ⟨Pi.single b 1, by ext c; simp⟩)
     rw [← hBhP, mul_assoc, hPA, mul_zero]
 
-private lemma finrank_orth_conjKrausSpan_inf_range_mulLeft_eight_fifteen {ι : Type*}
-    (K : ι → Mat8) {B P' : Mat8} (hB4 : B.rank = 4) (hP'h : P'ᴴ = P') (hP'idem : P' * P' = P')
-    (hP'range : LinearMap.range P'.mulVecLin = LinearMap.range B.mulVecLin) :
-    Module.finrank ℂ ((Matrix.traceBilinForm (Fin 8)).orthogonal (conjKrausSpan K) ⊓
-        LinearMap.range (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat8) + krausRank K =
-    32 + Module.finrank ℂ
-      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat8) := by
-  have hsum := finrank_map_add_finrank_inf_range_eq (conjKrausSpan K) B (1 : Mat8)
-  dsimp only at hsum
-  rw [show (LinearMap.mulLeft ℂ (1 : Mat8)ᴴ).comp (LinearMap.mulRight ℂ B) =
-        LinearMap.mulRight ℂ B by ext M i j; simp,
-      show (LinearMap.mulLeft ℂ B).comp (LinearMap.mulRight ℂ (1 : Mat8)ᴴ) =
-        LinearMap.mulLeft ℂ B by ext M i j; simp, hB4, Matrix.rank_one, Fintype.card_fin] at hsum
-  have hrn := finrank_map_add_inf_ker (conjKrausSpan K) (LinearMap.mulRight ℂ B)
-  have hfin_conj : Module.finrank ℂ (conjKrausSpan K) = krausRank K :=
-    finrank_eq_of_conjTranspose_iff
-      (fun M hM ↦ (mem_conjKrausSpan_iff K Mᴴ).mpr (by simpa using hM))
-      (fun M hM ↦ (mem_conjKrausSpan_iff K M).mp hM)
-  have hKeq : Module.finrank ℂ
-      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ Bᴴ) : Submodule ℂ Mat8) =
-      Module.finrank ℂ
-        (conjKrausSpan K ⊓ LinearMap.ker (LinearMap.mulRight ℂ B) : Submodule ℂ Mat8) :=
-    finrank_eq_of_conjTranspose_iff
-      (fun M hM ↦ ⟨(mem_conjKrausSpan_iff K M).mp hM.1, by
-        change Bᴴ * Mᴴ = 0
-        simpa [conjTranspose_mul] using congrArg conjTranspose (show M * B = 0 from hM.2)⟩)
-      (fun A hA ↦ ⟨(mem_conjKrausSpan_iff K Aᴴ).mpr (by simpa using hA.1), by
-        change Aᴴ * B = 0
-        simpa [conjTranspose_mul] using congrArg conjTranspose (show Bᴴ * A = 0 from hA.2)⟩)
-  rw [ker_mulLeft_conjTranspose_eq_proj_fifteen hP'h hP'idem hP'range] at hKeq
-  rw [hfin_conj] at hrn; omega
-
 private lemma leftKernel_squeeze_of_rank_four_fifteen {ι : Type*} [Fintype ι]
     (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
     (hbit : HasKShotZeroErrorBit 2 (mapLM K))
@@ -163,8 +144,8 @@ private lemma leftKernel_squeeze_of_rank_four_fifteen {ι : Type*} [Fintype ι]
   have hKP'_le4 : Module.finrank ℂ
       (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat8) ≤ 4 :=
     finrank_leftKernel_le_four_of_twoShot_eq_eight K hPI hbit hP'h hP'idem hP'4
-  have hVB_eq :=
-    finrank_orth_conjKrausSpan_inf_range_mulLeft_eight_fifteen K hB4 hP'h hP'idem hP'range
+  have hVB_eq := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq K hP'h hP'idem hP'range
+  rw [hB4] at hVB_eq
   change Module.finrank ℂ (V ⊓ LinearMap.range (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat8) +
     krausRank K = _ at hVB_eq
   have hBW_le_VB : W.map (LinearMap.mulLeft ℂ B) ≤

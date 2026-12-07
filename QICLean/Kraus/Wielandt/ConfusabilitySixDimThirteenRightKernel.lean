@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Kraus.Wielandt.ConfusabilitySixDimCodimThirteen
-import QICLean.Kraus.Wielandt.ConfusabilityElevenKrausUnconditional
 
 /-!
 # \(D = 6, \dim W = 13\) right-kernel closure and exact structural lock
@@ -43,6 +42,14 @@ Closes \(\dim_{\mathbb{C}} K_P^{\mathrm{right}} \ge 3\) on the remaining
 \(D = 6, r = 11, \dim_{\mathbb{C}} S(K^{[n]})^\perp = 13\) frontier; see
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
+## Main results
+
+* `not_rank_two_bilinear_orth_of_finrank_ge_seven`
+* `not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_codim_of_three_le_rightKernel`
+* `not_hasRegularizedZeroErrorCapacity_of_eq_six_of_thirteen_le_codim_of_three_le_rightKernel`
+  (and blocked-power `_pow` form)
+* `exactStruct_of_hasKShot_eq_six_of_thirteen_le_codim`
+
 ## References
 
 * R. Duan, arXiv:0906.2527, Lemma 1; T. S. Cubitt, J. Chen, A. W. Harrow, arXiv:0906.2547;
@@ -58,7 +65,7 @@ namespace Kraus
 
 local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 
-/-! ### Auxiliary projection-rank helpers -/
+/-! ### Auxiliary projection-rank lemmas -/
 
 private lemma exists_rank_le_two_of_two_dim_subspace_in_rect {P R : Mat6}
     (hPidem : P * P = P) (hP3 : P.rank = 3) (hR3 : R.rank = 3)

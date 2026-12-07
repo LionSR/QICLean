@@ -63,7 +63,7 @@ local notation "Mat3" => Matrix (Fin 3) (Fin 3) ℂ
 local notation "Mat36" => Matrix (Fin 3) (Fin 6) ℂ
 local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 
-/-! ### Auxiliary Type II bottom-row and duality helpers -/
+/-! ### Auxiliary Type II bottom-row and duality lemmas -/
 
 private lemma bot_zero_of_typeII_coord {Q' Uout Sin X : Mat6} (hQ'h : Q'ᴴ = Q')
     (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.1 + 3, by omega⟩ = Uout.col ⟨a.1 + 3, by omega⟩)

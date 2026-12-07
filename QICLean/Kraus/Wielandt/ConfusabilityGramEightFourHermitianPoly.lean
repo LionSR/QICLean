@@ -3,7 +3,8 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityHermitianInertia
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Hermitian quartic singularity and quadratic eigenvector extraction
@@ -157,7 +158,7 @@ private lemma exists_mulVec_eq_zero_of_eigenvalue_eq_zero {A : Mat4} (hA : A.IsH
     have hAU : A * U = U * Matrix.diagonal (RCLike.ofReal ∘ hA.eigenvalues) := by
       conv_lhs => rw [hspec]
       rw [Matrix.mul_assoc, Matrix.mul_assoc, hUhU, Matrix.mul_one]
-    have hcol : A *ᵥ u = (A * U).col r₀ := by rw [col_mul_eq_mulVec_col]
+    have hcol : A *ᵥ u = (A * U).col r₀ := by ext i; rfl
     rw [hcol, hAU]; ext i
     simp [Matrix.col_apply, mul_diagonal, hr₀]
   exact ⟨u, hune, hAu⟩

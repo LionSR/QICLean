@@ -1903,8 +1903,9 @@ $E_{K^{[n]}} = E_K^n$).
   For rank-$3$ orthogonal projections $P, P' \in \MN{6}$ ($Q = \Id - P$,
   $Q' = \Id - P'$) and $C_{22} = Q' C_{22} Q$ of rank $2$, any pair of
   rank-$1$-avoiding subspaces $\mathcal{A}_{21} \le Q' \MN{6} P$ and
-  $\mathcal{B} \le Q \MN{6} P$ obeying
-  $\operatorname{tr}(A^\dagger C_{22} B) = 0$ satisfies
+  $\mathcal{B} \le P \MN{6} Q$ obeying
+  $\operatorname{tr}(C_{22}^\dagger X Y) = 0$ for all
+  $X \in \mathcal{A}_{21}$ and $Y \in \mathcal{B}$ satisfies
   $\dim_{\C} \mathcal{A}_{21} + \dim_{\C} \mathcal{B} \le 6$. Combining this
   compression bound with the unconditional $D = 6$ ceiling
   $\dim_{\C} W \le 13$ closes every $k$-shot zero-error bit ($k \in \mathbb{N}$)
@@ -1929,18 +1930,25 @@ $E_{K^{[n]}} = E_K^n$).
 
   \item \emph{Complete elementary closure of the degenerate $4\mathrm{B}$-$0\mathrm{a}$
   ($M \equiv 0$) branch and entire $4\mathrm{B}$-$0\mathrm{a}$ case at $(8, 4)$.}
-  Taking a unit-modulus square root $\omega$ of $\beta'$ and shifting $L, N$
-  by elements of $D_0$ reduces the degenerate $4\mathrm{B}$-$0\mathrm{a}$
-  branch to a Hermitian matrix $A = A^\dagger \in \MN{4}$ with connected
-  off-diagonal support graph, generators
+  Taking a unit-modulus square root $\omega$ of $\beta'$ and shifting
+  $\tilde{L} = \omega L + \alpha_0 I_4 + \alpha_1 D_t$ into Hermitian form
+  (where vanishing of a degree-$\le 3$ polynomial at the four distinct points
+  $t_j = p_j^2$ forces $\alpha_0 = 0$ and
+  $r_1 := \overline{\omega} a_0 - \alpha_1 \in \mathbb{R}$) reduces the
+  degenerate $4\mathrm{B}$-$0\mathrm{a}$ branch via
+  $A = P^{-1} \tilde{L} P^{-1} - r_1 I_4$ to a Hermitian matrix
+  $A = A^\dagger \in \MN{4}$ with connected off-diagonal support graph,
+  generators
   $[\omega D_t; A P], [-P^{-1} A P^{-1}; \overline{\omega} P^{-1}] \in K$,
   a linearly independent Hermitian basis
   $\{I_4, D_t, P A P, P^{-1} A P^{-1}\}$ of $T$, and real scalars
   $g_0, g_1, g_2, g_3, h_0, h_1, h_2, h_3 \in \mathbb{R}$ satisfying
   $A^2 = -D_t + g_0 D_t^{-1} + g_1 I_4 + g_2 A + g_3 D_t^{-1} A D_t^{-1}$
   and $A D_t^{-1} A = -I_4 + h_0 D_t + h_1 D_t^2 + h_2 D_t A D_t + h_3 A$;
-  commuting the first identity with $A$ and invoking connectivity together with
-  vanishing of a degree-$\le 3$ polynomial at four distinct points forces
+  evaluating $[A, A^2] = 0$ with the second identity yields
+  $(1 + g_3 h_2) t_i t_j + (g_0 + g_3 h_3) = 0$ on every off-diagonal edge
+  $A_{ij} \neq 0$, and subtracting along two edges incident to a
+  degree-$\ge 2$ vertex of the connected $4$-vertex support graph forces
   $1 + g_3 h_2 = 0$ and hence $c := g_3 \neq 0$. Setting $\alpha = c / s$ and
   $M(s) = -(A + \alpha D_t^{-1})$, the exact matrix identity
   $s\bigl(s^2 M(s)^2 + (g_2 s^2 - c) M(s) + (-s^3 - g_1 s^2 + g_0 s - g_2 c) I_4\bigr)
