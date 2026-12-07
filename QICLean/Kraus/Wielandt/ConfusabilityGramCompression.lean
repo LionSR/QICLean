@@ -54,7 +54,7 @@ right-projection rigidity; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 noncomputable section
 
-open scoped Matrix BigOperators ComplexOrder
+open scoped Matrix BigOperators
 open Matrix
 
 namespace Kraus
