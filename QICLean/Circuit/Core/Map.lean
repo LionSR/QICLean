@@ -524,7 +524,9 @@ def extendConfigEquiv (X : S → Type) :
     Config (extendSystem e W X) ≃ Config X × ((r : R) → W r) :=
   (Equiv.piCongrLeft (fun t ↦ Sum.elim X W t) e).trans (Equiv.sumPiEquivProdPi _)
 
-private theorem extendConfigEquiv_fst (X : S → Type) (z : Config (extendSystem e W X)) (s : S) :
+/-- The `S`-component of a configuration under `extendConfigEquiv` at site `s` is the entry at
+`e.symm (.inl s)` cast to `X s`. -/
+theorem extendConfigEquiv_fst (X : S → Type) (z : Config (extendSystem e W X)) (s : S) :
     (extendConfigEquiv e W X z).1 s =
       cast (congrArg (Sum.elim X W) (e.apply_symm_apply (.inl s))) (z (e.symm (.inl s))) := by
   change (Equiv.piCongrLeft (fun t ↦ Sum.elim X W t) e z) (.inl s) = _

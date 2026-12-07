@@ -666,21 +666,7 @@ private theorem placeSingleSite_single_sandwich_apply (s : S) (y : Y s)
     (placeSingleSite s (Matrix.single y y (1 : ℂ)) * M *
       (placeSingleSite s (Matrix.single y y (1 : ℂ)))ᴴ) a b =
       if a s = y ∧ b s = y then M a b else 0 := by
-  have hdiag : placeSingleSite s (Matrix.single y y (1 : ℂ)) =
-      Matrix.diagonal fun z : Config Y ↦ if z s = y then (1 : ℂ) else 0 := by
-    ext u v; rw [placeSingleSite, piKronecker_apply, Matrix.diagonal_apply]
-    by_cases huv : u = v
-    · subst huv; rw [ite_eq_left rfl, Finset.prod_eq_single s]
-      · simp [Matrix.single_apply, eq_comm]
-      · intro t _ ht; simp [ht, one_apply]
-      · intro h; exact (h (Finset.mem_univ _)).elim
-    · rw [ite_eq_right huv]; obtain ⟨t, ht⟩ := Function.ne_iff.mp huv
-      refine Finset.prod_eq_zero (Finset.mem_univ t) ?_
-      by_cases hts : t = s
-      · subst hts; simp only [↓reduceDIte, Matrix.single_apply]
-        exact ite_eq_right fun ⟨h1, h2⟩ ↦ ht (h1.symm.trans h2)
-      · simp [hts, one_apply, ht]
-  rw [hdiag, diagonal_conjTranspose, mul_diagonal, diagonal_mul]
+  rw [placeSingleSite_single_eq_diagonal, diagonal_conjTranspose, mul_diagonal, diagonal_mul]
   by_cases ha : a s = y <;> by_cases hb : b s = y <;> simp [ha, hb]
 
 end CircuitReassociation

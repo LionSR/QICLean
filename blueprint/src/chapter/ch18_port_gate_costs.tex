@@ -37,7 +37,11 @@ followed by sequential classical control with internal causal order and at most 
 per site---bridges one-round measurement conversions of Chapter~\ref{ch:measurement} and compiles
 every $K$-block bounded adaptive protocol to a $K$-block fixed-physical-qudit adaptive protocol on
 the port ring with preserved block count $K$ and quantum intersite depth at most
-$2\lceil\log_d B\rceil T$.
+$2\lceil\log_d B\rceil T$. Finally, any $\mathrm{QCcc}$ protocol lifts along a cost-nonincreasing
+geometry morphism into a larger site set with zero overhead in block count, depth, and dimension
+bound while acting as the identity on all idle sites; specializing to the port-wire embedding of
+the ring lifts environment-free ring $\mathrm{QCcc}$ conversions and phase equivalences verbatim to
+the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1$.
 
 \section{Cut Schmidt-rank light cones on port chains and rings}
 \label{sec:port_light_cones}
@@ -855,10 +859,10 @@ $2\lceil\log_d B\rceil T$.
     permutation $\pi_s=\sigma$ and cost $c(s)=0$, or a nearest-neighbour port transposition swapping
     $(p,0)$ and $(p+1,0)$ for some $p\in\Z$, with associated wire permutation
     $\pi_s=((p,0)\,(p+1,0))$ and cost $c(s)=1$. For a finite list of steps, its \emph{composite
-    permutation} is the product of the step permutations applied in list order, and its
+        permutation} is the product of the step permutations applied in list order, and its
     \emph{port-swap count} is the sum of the step costs. For $q\in\N$, a host site $h\in\Z$, and a
     placement $\ell\colon\Fin{2q}\to\Z\times\Fin{W}$ of $2q$ tracked qudits, the \emph{$\ell^1$ site
-    potential} relative to $h$ is
+        potential} relative to $h$ is
     \begin{align}
         \Phi_h(\ell) & = \sum_{i=0}^{2q-1} \lvert (\ell(i))_1 - h \rvert. \notag
     \end{align}
@@ -979,12 +983,15 @@ $2\lceil\log_d B\rceil T$.
 
 \begin{definition}[Bounded sequential control and $K$-block adaptive protocols]
     \label{def:port_bounded_adaptive}
-    \lean{QuantumCircuit.placeSingleSite, QuantumCircuit.IsBoundedSequentialControl,
+    \lean{QuantumCircuit.placeSingleSite, QuantumCircuit.placeSingleSite_single_eq_diagonal,
+        QuantumCircuit.IsBoundedSequentialControl,
         QuantumCircuit.IsBoundedQCccBlock, QuantumCircuit.IsBoundedAdaptiveProtocol}
     \leanok
     \uses{def:protocols_protocol, def:circuits_layer, def:sites_place}
     Let $N,B\in\N$. For a single-site operator $K$ at $s_0\in\Fin{N}$, its single-site placement
-    acts as $K$ at $s_0$ and as the identity on all $s\ne s_0$.
+    acts as $K$ at $s_0$ and as the identity on all $s\ne s_0$; in particular, placing the
+    rank-one basis projector $\ketbra{x}{x}$ at $s_0$ yields the diagonal configuration projector
+    selecting configurations with value $x$ at $s_0$.
     \begin{enumerate}
         \item \emph{Bounded sequential classical control} on the ring with remaining unmeasured
               site budget $R\subseteq\Fin{N}$ is generated inductively by: (i) the identity channel
@@ -1170,4 +1177,244 @@ $2\lceil\log_d B\rceil T$.
     Theorem~\ref{thm:port_adaptive_compile} at every $N\ge 2$ with the physical port embeddings
     and non-port environment wires $D_N$, preserving both $K$ and the trace-norm error bound via
     the isometric port encoding.
+\end{proof}
+
+\section{Zero-overhead site-morphism lifting for $\mathrm{QCcc}$}
+\label{sec:qccc_map_sites}
+
+\begin{lemma}[Dimension bounds, depth, and unitarity under site transport]
+    \label{lem:qccc_map_sites_invariants}
+    \lean{QuantumCircuit.Circuit.IsDimBounded.mapSites,
+        QuantumCircuit.Layer.depth_mapSites_le,
+        QuantumCircuit.Circuit.depth_mapSites_le,
+        QuantumCircuit.Circuit.forall_isUnitary_mapSites}
+    \leanok
+    \uses{def:circuits_geometry_hom, def:circuits_extend_system, def:circuits_transport,
+        def:circuits_dim_bounded, thm:circuits_map_sites}
+    Let $S$ and $S'$ be finite site sets, let $e\colon S'\xrightarrow{\sim} S\sqcup R$ be a site
+    equivalence with finite idle bases $W=(W_r)_{r\in R}$, let $\iota\colon S\hookrightarrow S'$ be
+    the induced site embedding $s\mapsto e^{-1}(\mathrm{inl}(s))$, let $h\colon \Gamma\to\Gamma'$
+    be a geometry morphism along $\iota$, and let $\varphi$ be a gate transport along $(e,W)$.
+    \begin{enumerate}
+        \item Suppose $D\subseteq S$ and $D'\subseteq S'$ satisfy $\iota(D)\subseteq D'$ and every
+              idle site $e^{-1}(\mathrm{inr}(r))\notin D'$ obeys $1\le |W_r|\le B$. If a circuit
+              $c$ on $\Gamma$ is $B$-dimension-bounded outside $D$, then its site-transported
+              circuit on $\Gamma'$ is $B$-dimension-bounded outside $D'$.
+        \item If $h$ is cost-nonincreasing, meaning $\operatorname{cost}_{\Gamma'}(h(b))\le
+                  \operatorname{cost}_\Gamma(b)$ for every cell $b$ of $\Gamma$, then moving any layer
+              $L$ or circuit $c$ along $(e,W,h,\varphi)$ does not increase its depth.
+        \item If $\varphi$ is compatible with gate interpretations on $\Gamma$ and $\Gamma'$, then
+              moving any circuit whose gates and onsite families are all unitary yields a circuit
+              whose gates and onsite families are all unitary.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:circuits_layer_map, thm:circuits_map_sites}
+    For~(1), structural induction on $c$ reduces to checking local basis cardinalities on
+    $S'\setminus D'$: sites of the form $e^{-1}(\mathrm{inl}(s))\notin D'$ have $s\notin D$ since
+    $\iota(D)\subseteq D'$ and inherit the bound from $c$, while idle sites
+    $e^{-1}(\mathrm{inr}(r))\notin D'$ satisfy $1\le |W_r|\le B$ by hypothesis. For~(2), any
+    positive-cost active cell $h(b)$ of the transported layer has positive cost in $\Gamma$ since
+    $\operatorname{cost}_{\Gamma'}(h(b))\le\operatorname{cost}_\Gamma(b)$, so layer depth cannot
+    increase; propagating this layer-depth bound along the deepest branch via
+    Theorem~\ref{thm:circuits_layer_map} yields the circuit depth bound. For~(3), unitarity is
+    preserved under Kraus-index and basis reindexing and holds for the single-operator identity
+    family on idle sites, so local-property transport in Theorem~\ref{thm:circuits_map_sites}
+    applies directly.
+\end{proof}
+
+\begin{lemma}[Sitewise relabelling and idle-site lifting of sequential site LOCC]
+    \label{lem:qccc_locc_relabel_and_map_sites}
+    \lean{QuantumCircuit.IsSequentialSiteLOCC.exists_relabel,
+        QuantumCircuit.IsSequentialSiteLOCC.exists_mapSites}
+    \leanok
+    \uses{def:qccc_sequential_locc, def:circuits_extend_system, def:protocols_dilation_circuits,
+        lem:protocols_dilation_circuits}
+    Let $\Gamma$ be a geometry on a finite site set $S$, let $\Lambda$ be a duplicate-free list of
+    sites in $S$, and let $c$ be a sequential site LOCC circuit along $\Lambda$ on $\Gamma$ with
+    finite local bases $(Y_s)_{s\in S}$.
+    \begin{enumerate}
+        \item For any family of finite local bases $(Y'_s)_{s\in S}$ and sitewise basis bijections
+              $(\sigma_s\colon Y_s\xrightarrow{\sim} Y'_s)_{s\in S}$, there exists a sequential
+              site LOCC circuit $c'$ along the same list $\Lambda$ on $\Gamma$ whose channel
+              satisfies $\Phi_{c'}\circ\mathcal R_\sigma = \mathcal R_\sigma\circ\Phi_c$, where
+              $\mathcal R_\sigma$ is the depth-$0$ sitewise basis relabelling channel.
+        \item For any finite site set $S'$, finite idle set $R$, site equivalence
+              $e\colon S'\xrightarrow{\sim} S\sqcup R$ with induced embedding
+              $\iota\colon S\hookrightarrow S'$, finite idle bases $W=(W_r)_{r\in R}$, and any
+              geometry $\Gamma'$ on $S'$, there exists a sequential site LOCC circuit $c'$ along
+              the mapped site list $\iota(\Lambda)$ on $\Gamma'$ acting as $\Phi_c\otimes\mathrm{id}$
+              under the canonical configuration splitting
+              $\operatorname{Config}(\widetilde Y)\simeq\operatorname{Config}(Y)\times\prod_{r\in R}W_r$,
+              where $\widetilde Y$ extends $Y$ by $W$ along $e$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:qccc_sequential_locc, lem:protocols_dilation_circuits,
+        thm:qccc_converse_ordered_adaptive}
+    Both parts proceed by structural induction on the derivation of sequential site LOCC
+    (Definition~\ref{def:qccc_sequential_locc}). For~(1), each onsite unitary layer
+    $\bigotimes_s V_s$ is conjugated sitewise to $\bigotimes_s \sigma_s V_s \sigma_s^{-1}$, and
+    each single-site projective measurement at $s\in\Lambda$ branches through the bijection
+    $\sigma_s$ on outcomes, commuting with $\mathcal R_\sigma$ entrywise on the diagonal projectors.
+    For~(2), each onsite unitary layer $\bigotimes_s V_s$ lifts to the onsite unitary layer acting
+    as $V_s$ on $\iota(s)$ and as the identity on every idle site $e^{-1}(\mathrm{inr}(r))$, whose
+    Kronecker product is $(\bigotimes_s V_s)\otimes I$ under the configuration splitting; each
+    single-site measurement at $s$ lifts to the single-site measurement at $\iota(s)$, whose
+    diagonal Kraus projectors satisfy $P'_{\iota(s),y} = (P_{s,y}\otimes I)$ under the splitting
+    and preserve every idle-site operator $\omega$ branch by branch.
+\end{proof}
+
+\begin{theorem}[Zero-overhead relabelling and site-morphism lifting for $\mathrm{QCcc}$]
+    \label{thm:qccc_map_sites}
+    \lean{QuantumCircuit.IsQCccBlock.reindex,
+        QuantumCircuit.IsQCccProtocol.reindex,
+        QuantumCircuit.IsQCccBlock.exists_mapSites,
+        QuantumCircuit.IsQCccProtocol.exists_mapSites}
+    \leanok
+    \uses{def:qccc_protocol, def:circuits_geometry_hom, def:circuits_extend_system,
+        def:protocols_dilation_circuits}
+    Let $\Gamma$ and $\Gamma'$ be geometries on finite site sets $S$ and $S'$.
+    \begin{enumerate}
+        \item \emph{Sitewise basis relabelling.} Conjugating any $\mathrm{QCcc}$ block $\Phi$ on
+              $(\Gamma,D,B,\ell)$ by sitewise input and output basis bijections
+              $(\sigma_X,\sigma_Z)$ yields a $\mathrm{QCcc}$ block on $(\Gamma,D,B,\ell)$ with the
+              exact same parameters; similarly, conjugating any endomorphism $k$-block
+              $\mathrm{QCcc}$ protocol $\Phi$ on $(\Gamma,D,B,k,\ell)$ by a sitewise basis
+              bijection $\sigma$ yields a $k$-block $\mathrm{QCcc}$ protocol on
+              $(\Gamma,D,B,k,\ell)$ (including $k=0$).
+        \item \emph{Zero-overhead geometry-morphism lift.} Let
+              $e\colon S'\xrightarrow{\sim} S\sqcup R$ be a site equivalence with finite idle set
+              $R$ and finite idle bases $W=(W_r)_{r\in R}$, let $\iota\colon S\hookrightarrow S'$ be
+              the induced embedding, and let $h\colon \Gamma\to\Gamma'$ be a cost-nonincreasing
+              geometry morphism along $\iota$. Suppose $D\subseteq S$ and $D'\subseteq S'$ satisfy
+              $\iota(D)\subseteq D'$ and $1\le |W_r|\le B$ whenever
+              $e^{-1}(\mathrm{inr}(r))\notin D'$. Then every $\mathrm{QCcc}$ block $\Phi$ on
+              $(\Gamma,D,B,\ell)$ lifts to a $\mathrm{QCcc}$ block $\Phi'$ on $(\Gamma',D',B,\ell)$
+              with the exact same depth $\ell$ and bound $B$ acting as $\Phi\otimes\mathrm{id}$ on
+              the idle sites $R$. Inducting over blocks, every $k$-block $\mathrm{QCcc}$ protocol
+              $\Phi$ on $(\Gamma,D,B,k,\ell)$ lifts to a $k$-block $\mathrm{QCcc}$ protocol $\Phi'$
+              on $(\Gamma',D',B,k,\ell)$ with the exact same $(k,\ell,B)$ acting as
+              $\Phi\otimes\mathrm{id}$ on $R$~\cite{Piroli2021LOCC}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:protocols_dilation_circuits, thm:circuits_map_sites, thm:circuits_layer_map,
+        lem:qccc_map_sites_invariants, lem:qccc_locc_relabel_and_map_sites}
+    For~(1), compose the unitary circuit $u$ of a block on both sides with depth-$0$ sitewise
+    relabelling circuits (Lemma~\ref{lem:protocols_dilation_circuits}), which preserve unitarity,
+    unbranchedness, dimension bounds, and depth, and transport the sequential site LOCC circuit
+    $c$ via Lemma~\ref{lem:qccc_locc_relabel_and_map_sites}(1); induction on $k\ge 1$ handles
+    multi-block protocols, while $k=0$ simplifies to the identity. For~(2), given a block with
+    environments $(E,F)$, extend $E$ and $F$ by trivial $1$-dimensional bases on the idle sites
+    $R$ (so they remain subsingletons outside $D'$), transport the unitary circuit $u$ along
+    $(e,W,h)$ via Theorem~\ref{thm:circuits_map_sites} and compose it on both sides with depth-$0$
+    sitewise distributivity bijections between extended product bases, preserving unitarity,
+    unbranchedness (Theorem~\ref{thm:circuits_layer_map}), the bound $B$ outside $D'$, and depth
+    at most $\ell$ by Lemma~\ref{lem:qccc_map_sites_invariants}. Lifting $c$ via
+    Lemma~\ref{lem:qccc_locc_relabel_and_map_sites}(2) and relabelling via
+    Lemma~\ref{lem:qccc_locc_relabel_and_map_sites}(1) produces a single block $\Phi'$ satisfying
+    $\Phi'(\rho\otimes\omega) = \Phi(\rho)\otimes\omega$ under the configuration splitting;
+    induction on the block count $k$ yields the protocol lift verbatim.
+\end{proof}
+
+\begin{definition}[Physical-port ring morphism and zero-initialized port encoding]
+    \label{def:qccc_port_ring_embedding}
+    \lean{QuantumCircuit.Geometry.ringToPortRingEquiv,
+        QuantumCircuit.Geometry.ringToPortRingHom,
+        QuantumCircuit.portZeroEmbedding,
+        QuantumCircuit.portZeroEncode}
+    \leanok
+    \uses{def:circuits_ring_geometry, def:protocols_port_ring, def:circuits_geometry_hom,
+        def:circuits_extend_system, def:protocols_encoding}
+    For every $N\in\N$ and wire width $W\ge 1$:
+    \begin{enumerate}
+        \item The \emph{ring-to-port-ring site equivalence} splits
+              $\Fin{N}\times\Fin{W}\xrightarrow{\sim}\Fin{N}\sqcup\{(i,w)\mid w\ne 0\}$ by mapping
+              each physical port wire $(i,0)$ to $\mathrm{inl}(i)$ and every non-port wire $(i,w)$
+              ($w\ne 0$) to $\mathrm{inr}(i,w)$.
+        \item The \emph{ring-to-port-ring geometry morphism} sends each ring edge $\{i,i+1\}$ to
+              the adjacent-port cell $\{(i,0),(i+1,0)\}$ of the port ring at identical cost
+              $1=1$.
+        \item For every local dimension $d\ge 1$, the \emph{port-zero configuration embedding}
+              $\iota_{\mathrm{port},0}\colon (\Fin{N}\to\Fin{d})\hookrightarrow
+                  (\Fin{N}\times\Fin{W}\to\Fin{d})$ sends each configuration
+              $x\colon\Fin{N}\to\Fin{d}$ to the wire configuration placing $x_i$ on port wire
+              $(i,0)$ and $0$ on every non-port wire $(i,w)$ ($w\ne 0$), inducing the isometric
+              encoding channel
+              $\mathcal E_{\mathrm{port},0}(\rho) = J_{\iota_{\mathrm{port},0}}\rho
+                  J_{\iota_{\mathrm{port},0}}^\dagger$.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Port-zero encoding identities]
+    \label{lem:qccc_port_zero_encode_identities}
+    \lean{QuantumCircuit.portZeroEncode_eq_portWireEmbedding,
+        QuantumCircuit.portZeroEncode_single_zero}
+    \leanok
+    \uses{def:qccc_port_ring_embedding, def:protocols_port_code}
+    Let $N\in\N$, $W\ge 1$, and $d\ge 1$.
+    \begin{enumerate}
+        \item When $W=2k+1$ with $k\in\N$, the channel $\mathcal E_{\mathrm{port},0}$ coincides
+              identically with the physical port-wire encoding of
+              Definition~\ref{def:protocols_port_code} up to the canonical site-wire reindexing
+              isomorphism.
+        \item For all $W\ge 1$ and $d\ge 1$, $\mathcal E_{\mathrm{port},0}$ sends the
+              computational-basis product state $\ketbra{0\cdots 0}{0\cdots 0}$ on $\Fin{N}$ to the
+              computational-basis product state $\ketbra{0\cdots 0}{0\cdots 0}$ on
+              $\Fin{N}\times\Fin{W}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:protocols_port_code, lem:protocols_encoding}
+    Both identities follow directly from the definition of $\iota_{\mathrm{port},0}$: when
+    $W=2k+1$ with $k\in\N$ the configuration embedding agrees pointwise with the composition of
+    the sitewise port-wire embedding and the block-configuration reindexing, and
+    $\iota_{\mathrm{port},0}$ maps the all-zero configuration on $\Fin{N}$ to the all-zero
+    configuration on $\Fin{N}\times\Fin{W}$.
+\end{proof}
+
+\begin{theorem}[Zero-overhead ring-to-port-ring lifting for $\mathrm{QCcc}$]
+    \label{thm:qccc_port_ring_of_ring}
+    \lean{QuantumCircuit.IsQCccBlock.exists_portRing_of_ring,
+        QuantumCircuit.IsQCccProtocol.exists_portRing_of_ring,
+        QuantumCircuit.IsQCccApproxConversion.portRing_of_ring,
+        QuantumCircuit.IsQCccAsymptoticConversion.portRing_of_ring,
+        QuantumCircuit.IsQCccPhaseEquivalent.portRing_of_ring}
+    \leanok
+    \uses{def:qccc_port_ring_embedding, def:qccc_protocol, def:qccc_phase_equiv}
+    Let $W\ge 1$, $d\ge 1$, and $B\in\N$.
+    \begin{enumerate}
+        \item For any $N,k,\ell\in\N$ and any wire subset $D'\subseteq\Fin{N}\times\Fin{W}$ such
+              that $d\le B$ whenever $(i,w)\notin D'$ with $w\ne 0$ (automatic for
+              $D'=\{(i,w)\mid w\ne 0\}$, and for every $D'$ including $\emptyset$ when $d\le B$),
+              every environment-free $\mathrm{QCcc}$ block (respectively, $k$-block $\mathrm{QCcc}$
+              protocol) $\Phi$ on the ring of $N$ $d$-level qudits with bound $B$ and depth $\ell$
+              lifts to a $\mathrm{QCcc}$ block (respectively, $k$-block $\mathrm{QCcc}$ protocol)
+              $\Phi'$ on the port ring with wire width $W$, environment set $D'$, and identical
+              parameters $(\ell,B)$ (respectively, $(k,\ell,B)$) satisfying
+              $\Phi'\circ\mathcal E_{\mathrm{port},0} = \mathcal E_{\mathrm{port},0}\circ\Phi$.
+        \item Consequently, every approximate $\mathrm{QCcc}$ conversion with parameters
+              $(k,\ell,B,\varepsilon)$, every asymptotic $\mathrm{QCcc}$ conversion with uniform
+              bound $B$, and every $\mathrm{QCcc}$ phase equivalence on the environment-free ring
+              of $d$-level qudits lifts verbatim under $\mathcal E_{\mathrm{port},0}$ to the
+              physical-port ring of wire width $W$ with environment sets $(D'_N)$ obeying the same
+              non-port bound, preserving block counts, depth bounds, dimension bound $B$, and
+              trace-norm errors identically~\cite{Piroli2021LOCC}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:qccc_map_sites, def:qccc_port_ring_embedding, lem:protocols_encoding,
+        lem:random_kraus_trace_norm_contraction}
+    Apply Theorem~\ref{thm:qccc_map_sites}(2) to the cost-preserving morphism of
+    Definition~\ref{def:qccc_port_ring_embedding} with $D=\emptyset$ and constant $d$-level idle
+    bases, then reindex the extended system back to the uniform $d$-level qudit register on
+    $\Fin{N}\times\Fin{W}$ via Theorem~\ref{thm:qccc_map_sites}(1). Under this reindexing,
+    $\mathcal E_{\mathrm{port},0}(\rho)$ corresponds to tensoring $\rho$ with the all-zero state
+    $\ketbra{0\cdots 0}{0\cdots 0}$ on the non-port wires, so the lifted channel intertwines
+    $\mathcal E_{\mathrm{port},0}$. Trace-norm contractivity of the trace-preserving isometric
+    encoding $\mathcal E_{\mathrm{port},0}$ (Lemma~\ref{lem:protocols_encoding} and
+    Lemma~\ref{lem:random_kraus_trace_norm_contraction}) preserves the error bound $\varepsilon$ for
+    approximate conversions, and applying the lift site-size-wise preserves asymptotic conversions
+    and phase equivalence verbatim.
 \end{proof}

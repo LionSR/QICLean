@@ -47,7 +47,7 @@ preservation, and the backward light cone.
     $m\leq n$ then
     $\mathcal N^m(R)\subseteq\mathcal N^n(R')\subseteq\mathcal N^{n+1}(R')$, and
     if $m=n+1$ then $\mathcal N^{n+1}(R)=\mathcal N(\mathcal N^n(R))\subseteq
-    \mathcal N(\mathcal N^n(R'))$ by the first statement.
+        \mathcal N(\mathcal N^n(R'))$ by the first statement.
 \end{proof}
 
 \begin{definition}[The ring geometry]
@@ -151,7 +151,7 @@ preservation, and the backward light cone.
     no cell. Its outcomes are the choices $i$ of an outcome for every cell and
     every remaining site, and its Kraus operators are
     \begin{align}
-        (K_i)_{yx}&=\prod_b g_b(i_b)_{y|_{C_b},x|_{C_b}}\prod_sk_{s,i_s}(y_s,x_s).
+        (K_i)_{yx} & =\prod_b g_b(i_b)_{y|_{C_b},x|_{C_b}}\prod_sk_{s,i_s}(y_s,x_s).
         \notag
     \end{align}
     A property of Kraus families holds locally on the layer when it holds for
@@ -294,7 +294,7 @@ and each Kraus operator is a product of local entries over the blocks.
     remaining blocks $F$, and for all $M$ on $\C^{Y_D}$ and $N$ on $\C^{Y_{V\setminus D}}$
     \begin{align}
         \sum_iK_i^\dagger(M\otimes N)K_i
-        &=\Bigl(\sum_{i_N}(K^{\mathrm{near}}_{i_N})^\dagger MK^{\mathrm{near}}_{i_N}\Bigr)
+         & =\Bigl(\sum_{i_N}(K^{\mathrm{near}}_{i_N})^\dagger MK^{\mathrm{near}}_{i_N}\Bigr)
         \otimes\Bigl(\sum_{i_F}(K^{\mathrm{far}}_{i_F})^\dagger NK^{\mathrm{far}}_{i_F}\Bigr).
         \notag
     \end{align}
@@ -303,7 +303,7 @@ and each Kraus operator is a product of local entries over the blocks.
     $A_1$ on $\C^{Y_D}$
     \begin{align}
         \sum_iK_i^\dagger(A_1\otimes1)K_i
-        &=\Bigl(\sum_{i_N}(K^{\mathrm{near}}_{i_N})^\dagger A_1
+         & =\Bigl(\sum_{i_N}(K^{\mathrm{near}}_{i_N})^\dagger A_1
         K^{\mathrm{near}}_{i_N}\Bigr)\otimes1.
         \notag
     \end{align}
@@ -313,7 +313,7 @@ and each Kraus operator is a product of local entries over the blocks.
     Splitting the product over the blocks into the blocks in $N$ and the others
     gives the Kronecker factorization. Then
     $K_i^\dagger(M\otimes N)K_i=((K^{\mathrm{near}})^\dagger MK^{\mathrm{near}})
-    \otimes((K^{\mathrm{far}})^\dagger NK^{\mathrm{far}})$, and the sum over the
+        \otimes((K^{\mathrm{far}})^\dagger NK^{\mathrm{far}})$, and the sum over the
     outcomes splits into a sum over $i_N$ and a sum over $i_F$; the second identity is
     the case $M=A_1$, $N=1$. By
     Lemma~\ref{lem:sites_partition} the entry of
@@ -376,10 +376,10 @@ and each Kraus operator is a product of local entries over the blocks.
     and $(A_1,B_2)$,
     \begin{align}
         \sum_iK_i^\dagger(A_1\otimes B_2)K_i
-        &=\Bigl(\sum_{i_N}(K^{\mathrm{near}}_{i_N})^\dagger A_1K^{\mathrm{near}}_{i_N}\Bigr)
+         & =\Bigl(\sum_{i_N}(K^{\mathrm{near}}_{i_N})^\dagger A_1K^{\mathrm{near}}_{i_N}\Bigr)
         \otimes\Bigl(\sum_{i_F}(K^{\mathrm{far}}_{i_F})^\dagger B_2K^{\mathrm{far}}_{i_F}\Bigr)
-        \notag\\
-        &=\Bigl(\sum_iK_i^\dagger(A_1\otimes1)K_i\Bigr)
+        \notag                                                                                 \\
+         & =\Bigl(\sum_iK_i^\dagger(A_1\otimes1)K_i\Bigr)
         \Bigl(\sum_iK_i^\dagger(1\otimes B_2)K_i\Bigr).
         \notag
     \end{align}
@@ -473,7 +473,7 @@ and each Kraus operator is a product of local entries over the blocks.
     continuation $c'$ independent of $p$,
     \begin{align}
         \sum_{p,q}K'_qK_p\,\rho\,(K'_qK_p)^\dagger
-        &=\sum_qK'_q\Bigl(\sum_pK_p\rho K_p^\dagger\Bigr)K'^\dagger_q,
+         & =\sum_qK'_q\Bigl(\sum_pK_p\rho K_p^\dagger\Bigr)K'^\dagger_q,
         \notag
     \end{align}
     the map of $c'$ applied to the map of $c$. The empty circuit has the single
@@ -640,7 +640,7 @@ and each Kraus operator is a product of local entries over the blocks.
     starts with a layer $L$ with Kraus operators $K_i$ and continues with $c_i$,
     \begin{align}
         \sum_iK_i^\dagger\Bigl(\sum_pK^{c_i\dagger}_p\,1\,K^{c_i}_p\Bigr)K_i
-        &=\sum_iK_i^\dagger K_i=1,
+         & =\sum_iK_i^\dagger K_i=1,
         \notag
     \end{align}
     by the induction hypothesis in the middle and Theorem~\ref{thm:circuits_layer_tp}
@@ -678,7 +678,7 @@ and each Kraus operator is a product of local entries over the blocks.
     configurations and Kraus outcomes gives
     \begin{align}
         (E_L)_{x,y}
-        &=\prod_\beta (E_\beta)_{x|_\beta,y|_\beta}.
+         & =\prod_\beta (E_\beta)_{x|_\beta,y|_\beta}.
         \notag
     \end{align}
     Corollary~\ref{cor:finite_kronecker_contractions} gives $E_L\le1$.
@@ -686,7 +686,7 @@ and each Kraus operator is a product of local entries over the blocks.
     continuation $c_i$ after outcome $i$, positivity of conjugation gives
     \begin{align}
         \Phi_c^*(1)
-        &=\sum_iK_i^\dagger\Phi_{c_i}^*(1)K_i
+         & =\sum_iK_i^\dagger\Phi_{c_i}^*(1)K_i
         \le\sum_iK_i^\dagger K_i=E_L\le1.
         \notag
     \end{align}
@@ -850,12 +850,12 @@ and each Kraus operator is a product of local entries over the blocks.
     site. Without trace preservation, in the factorization of
     Lemma~\ref{lem:circuits_layer_factorization} the far factor is the effect
     \begin{align}
-        \sum_{i_F}(K^{\mathrm{far}}_{i_F})^\dagger K^{\mathrm{far}}_{i_F}&=E_F,
+        \sum_{i_F}(K^{\mathrm{far}}_{i_F})^\dagger K^{\mathrm{far}}_{i_F} & =E_F,
         \notag
     \end{align}
     so $\sum_iK_i^\dagger(A_1\otimes1)K_i
-    =\bigl(\sum_{i_N}(K^{\mathrm{near}}_{i_N})^\dagger A_1K^{\mathrm{near}}_{i_N}\bigr)
-    \otimes E_F$, which is not supported on $D$ when $E_F$ is not a multiple of the
+        =\bigl(\sum_{i_N}(K^{\mathrm{near}}_{i_N})^\dagger A_1K^{\mathrm{near}}_{i_N}\bigr)
+        \otimes E_F$, which is not supported on $D$ when $E_F$ is not a multiple of the
     identity.
 \end{proof}
 
@@ -871,7 +871,7 @@ and each Kraus operator is a product of local entries over the blocks.
     input $\rho=\bigotimes_s\sigma_s$ with $\operatorname{tr}\sigma_s=1$,
     \begin{align}
         \operatorname{tr}\bigl(\Phi(\rho)AB\bigr)
-        &=\operatorname{tr}\bigl(\Phi(\rho)A\bigr)\operatorname{tr}\bigl(\Phi(\rho)B\bigr).
+         & =\operatorname{tr}\bigl(\Phi(\rho)A\bigr)\operatorname{tr}\bigl(\Phi(\rho)B\bigr).
         \notag
     \end{align}
 \end{theorem}
@@ -978,7 +978,7 @@ sequence on one system.
     disjoint cells carrying gates $g_{b_k}$, under any interpretation. The Kraus
     operator of the layer at an outcome $i$ is
     \begin{align}
-        K_i&=(g_{b_1}(i_{b_1})\otimes1)\cdots(g_{b_m}(i_{b_m})\otimes1),
+        K_i & =(g_{b_1}(i_{b_1})\otimes1)\cdots(g_{b_m}(i_{b_m})\otimes1),
         \notag
     \end{align}
     the product of the placements of the matrices of the gates at $i$, and the map of
@@ -1007,8 +1007,8 @@ sequence on one system.
     an index at every position, with the products of the operators as Kraus
     operators, by induction on $m$:
     $\sum_{\omega,\omega'}(K_\omega K'_{\omega'})\rho(K_\omega K'_{\omega'})^\dagger
-    =\sum_\omega K_\omega\bigl(\sum_{\omega'}K'_{\omega'}\rho K_{\omega'}'^\dagger\bigr)
-    K_\omega^\dagger$. The choices of an index at every position of the enumeration are
+        =\sum_\omega K_\omega\bigl(\sum_{\omega'}K'_{\omega'}\rho K_{\omega'}'^\dagger\bigr)
+        K_\omega^\dagger$. The choices of an index at every position of the enumeration are
     the outcomes of the layer. A layer with no cells has an outcome at every site, which is
     an outcome of the product family, with the same product operator.
 \end{proof}
@@ -1216,7 +1216,8 @@ are embedded.
 \begin{definition}[Systems on a larger set of sites]
     \label{def:circuits_extend_system}
     \lean{QuantumCircuit.siteEmb, QuantumCircuit.extendSystem,
-        QuantumCircuit.extendConfigEquiv, QuantumCircuit.extendRegionEquiv}
+        QuantumCircuit.extendConfigEquiv, QuantumCircuit.extendConfigEquiv_fst,
+        QuantumCircuit.extendRegionEquiv}
     \leanok
     \uses{def:sites_config}
     Let $V'$ be in bijection with the disjoint union of $V$ and a finite set $R$ of
@@ -1256,7 +1257,7 @@ are embedded.
     extended $Z$ on $V'$, carrying the identity at the idle sites. With a compatible
     transport, along corresponding branches
     \begin{align}
-        K'_p&=K_p\otimes1_{W},
+        K'_p & =K_p\otimes1_{W},
         \notag
     \end{align}
     in the identification of the configurations of $V'$ with pairs, so the map of the
@@ -1370,7 +1371,7 @@ are embedded.
     block of $L$, grouped by the blocks of $L'$, so the indices of $L'$ and $L$ correspond and
     the corresponding operators $K'_i$ and $K_i$ satisfy
     \begin{align}
-        K'_i(z,w)&=\prod_{\beta'}\prod_{\beta\mapsto\beta'}K_{i,\beta}(z|_\beta,w|_\beta)
+        K'_i(z,w) & =\prod_{\beta'}\prod_{\beta\mapsto\beta'}K_{i,\beta}(z|_\beta,w|_\beta)
         =\prod_\beta K_{i,\beta}(z|_\beta,w|_\beta)=K_i(z,w).
         \notag
     \end{align}
@@ -1682,7 +1683,7 @@ are embedded.
     if $T_k\subseteq L$, and $h^L_k=0$ otherwise. Then
     \begin{align}
         \label{eq:circuits_restricted_hamiltonian}
-        H_L:=\sum_k h^L_k\otimes1&=\sum_{k:T_k\subseteq L}h_k\otimes1.
+        H_L:=\sum_k h^L_k\otimes1 & =\sum_{k:T_k\subseteq L}h_k\otimes1.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
@@ -1710,8 +1711,8 @@ are embedded.
     \begin{align}
         \label{eq:circuits_truncation_error}
         \|\tau^{H_L}_t(A)-\tau^H_t(A)\|
-        &\leq E_L(t):=4|R|\|A\|M_L|t|
-            e^{4v|b|e^{2\mu r}|t|-\mu d}.
+         & \leq E_L(t):=4|R|\|A\|M_L|t|
+        e^{4v|b|e^{2\mu r}|t|-\mu d}.
     \end{align}
     For a colouring of the overlap graph with $m$ colours, let $o$ be the colour
     order and $U_{L,n}(t)$ the Trotter propagator of the restricted family.
@@ -1720,7 +1721,7 @@ are embedded.
     \begin{align}
         \label{eq:circuits_restricted_trotter_error}
         \|U_{L,n}(t)^*AU_{L,n}(t)-\tau^H_t(A)\|
-        &\leq 2\|A\|\frac{t^2}{2n}c_L(o)+E_L(t).
+         & \leq 2\|A\|\frac{t^2}{2n}c_L(o)+E_L(t).
     \end{align}
     If $L$ also contains the $nm$-fold neighbourhood of $R$ in the support
     geometry, then~(\ref{eq:circuits_restricted_trotter_error}) holds with the full
@@ -1736,8 +1737,8 @@ are embedded.
     to obtain~(\ref{eq:circuits_truncation_error}). The triangle inequality gives
     \begin{align}
         \|U_{L,n}(t)^*AU_{L,n}(t)-\tau^H_t(A)\|
-        &\leq\|U_{L,n}(t)^*AU_{L,n}(t)-\tau^{H_L}_t(A)\|\notag\\
-        &\quad+\|\tau^{H_L}_t(A)-\tau^H_t(A)\|.\notag
+         & \leq\|U_{L,n}(t)^*AU_{L,n}(t)-\tau^{H_L}_t(A)\|\notag \\
+         & \quad+\|\tau^{H_L}_t(A)-\tau^H_t(A)\|.\notag
     \end{align}
     Apply Theorem~\ref{thm:circuits_trotter} to the restricted family and
     (\ref{eq:circuits_truncation_error}) to prove
