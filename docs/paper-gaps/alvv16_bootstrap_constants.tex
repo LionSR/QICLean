@@ -317,22 +317,40 @@ and
 \leanid{Entropy.prod_binary_failure_canonicalRegionalMergePrime_half_scale}).}
 
 \paragraph{Primary-source verification and classification of item~(2).}
-In the proof of Lemma~\texttt{l:er}
-(\cite[lines~597--622]{Arad2016RigorousRG}), the authors first derive
-the normalized overlap display at line~617,
+In Lemma~\texttt{l:er} (\cite[lines~597--622]{Arad2016RigorousRG}),
+let $K$ be a $(D,\Delta)$-spectral approximate ground-state projection
+mapping the target subspace $\tilde T$ and its orthogonal complement
+$\tilde T^\perp$ into themselves, with $\|Kt\|\ge\|t\|$ on $\tilde T$
+and $\|Kq\|^2\le\Delta\|q\|^2$ on $\tilde T^\perp$, and let $S$ be a
+$\delta$-viable subspace for $\tilde T$ with $\delta\in[0,1)$.
+Given any unit vector $v\in\tilde T$, let $r\in\tilde T$ be its
+preimage under $K$ (so $Kr=v$ and $\|r\|\le 1$) and set $v'=r/\|r\|$.
+By Lemma~\texttt{l:2} (\cite[lines~449--465]{Arad2016RigorousRG}), the
+extended space $\mathcal H_L\otimes S\otimes\mathcal H_R$ contains a
+unit vector $u=\alpha v'+\sqrt{1-\alpha^2}\,v^\perp$ with
+$v^\perp\in\tilde T^\perp$ unit and scalar overlap $\alpha>0$
+satisfying $\alpha^2\ge 1-\delta$ (equivalently, the rescaled preimage
+$\tilde u=(\|r\|/\alpha)u$ satisfies $P_{\tilde T}\tilde u=r$ and
+$\|\tilde u\|^2\le\|r\|^2/(1-\delta)$).
+Applying $K$ gives $Ku=\alpha' v+\sqrt{1-\alpha^2}\,Kv^\perp$ with
+$\alpha'=\alpha/\|r\|\ge\alpha$, $Kv^\perp\in\tilde T^\perp$, and
+$\|Kv^\perp\|^2\le\Delta$; hence
 \begin{align}
     \left|\left\langle\frac{Ku}{\|Ku\|}\middle|v\right\rangle\right|^2
-    &\ge \frac{\alpha'^2}{\alpha'^2+(1-\alpha'^2)\Delta}
-     = 1 - \frac{(1-\alpha'^2)\Delta}{\alpha'^2+(1-\alpha'^2)\Delta},
+    &\ge \frac{\alpha'^2}{\alpha'^2+(1-\alpha^2)\Delta}
+     \ge \frac{\alpha^2}{\alpha^2+(1-\alpha^2)\Delta}
+     = 1 - \frac{(1-\alpha^2)\Delta}{\alpha^2+(1-\alpha^2)\Delta}.
     \label{eq:bootstrap_sharp_error_reduction}
 \end{align}
-and only at line~618 drop the denominator term $(1-\alpha'^2)\Delta$ and
-relax $\alpha'^2\ge(1-\delta)^2$ to print the looser bound
-$1-\Delta/(1-\delta)^2$. Retaining the sharp projection-preimage norm
-bound $\|u\|^2\le\|r\|^2/(1-\delta)$ from Lemma~\texttt{l:2} (so that
-$\alpha'^2\ge\alpha^2\ge1-\delta$) in
+This is the normalized estimate at line~617 of
+\cite{Arad2016RigorousRG} (where the authors write $1-\alpha'^2$ in
+the $\Delta$-term before dropping it at line~618 and relaxing
+$\alpha'^2\ge(1-\delta)^2$ to print $1-\Delta/(1-\delta)^2$).
+Substituting the sharp Lemma~\texttt{l:2} bound $\alpha^2\ge 1-\delta$
+(\cite[lines~449--465]{Arad2016RigorousRG}) into
 (\ref{eq:bootstrap_sharp_error_reduction}) directly gives the normalized
-contraction $\delta_{\mathrm{sharp}}(\delta)=\Delta\delta/(1-\delta+\Delta\delta)\in[0,1)$
+contraction
+$\delta_{\mathrm{sharp}}(\delta)=\Delta\delta/(1-\delta+\Delta\delta)\in[0,1)$
 with no additional hypothesis beyond
 Lemma~\texttt{l:er}.\footnote{Formalized as
 \leanid{Submodule.IsCloseTo.map_of_nested_contract_sharp} in
