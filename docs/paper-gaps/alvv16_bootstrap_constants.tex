@@ -224,7 +224,7 @@ $2\xi\sqrt{mb}$ recorded in note \path{alvv16_trimming_constant}):
   $V_0=W'$ and
   $V_{j+1}=\operatorname{Trim}_\xi(\operatorname{span}_i A_i V_j)$.
 \item \emph{Sharp normalized error reduction.} Replacing the unnormalized
-  step $\Delta/(1-\delta)^2$ printed in Lemma \texttt{lem:error-spectral}
+  step $\Delta/(1-\delta)^2$ printed in Lemma \texttt{l:er}
   and Theorem \texttt{t:ais} by the sharp normalized contraction
   $\Delta\delta/(1-\delta+\Delta\delta)$ keeps the error strictly below
   one at every round even when the initial sample overlap $a$ is very
@@ -317,8 +317,8 @@ and
 \leanid{Entropy.prod_binary_failure_canonicalRegionalMergePrime_half_scale}).}
 
 \paragraph{Primary-source verification and classification of item~(2).}
-In the proof of Lemma~\texttt{lem:error-spectral}
-(\cite[lines~597--621]{Arad2016RigorousRG}), the authors first derive
+In the proof of Lemma~\texttt{l:er}
+(\cite[lines~597--622]{Arad2016RigorousRG}), the authors first derive
 the normalized overlap display at line~617,
 \begin{align}
     \left|\left\langle\frac{Ku}{\|Ku\|}\middle|v\right\rangle\right|^2
@@ -334,7 +334,7 @@ $\alpha'^2\ge\alpha^2\ge1-\delta$) in
 (\ref{eq:bootstrap_sharp_error_reduction}) directly gives the normalized
 contraction $\delta_{\mathrm{sharp}}(\delta)=\Delta\delta/(1-\delta+\Delta\delta)\in[0,1)$
 with no additional hypothesis beyond
-Lemma~\texttt{lem:error-spectral}.\footnote{Formalized as
+Lemma~\texttt{l:er}.\footnote{Formalized as
 \leanid{Submodule.IsCloseTo.map_of_nested_contract_sharp} in
 \doclink{QICLean/Analysis/Subspace/ViableSubspaceErrorReduction}.}
 
@@ -372,7 +372,7 @@ contracts the odds ratio $u_j/(1-u_j)$ by $\Delta$ per step.
 Under \path{docs/paper-gaps/policy.tex}, item~(2) remains a
 \emph{local correction} rather than a false source claim or an
 unfaithful theorem. Neither the stated bound
-$\delta'=\Delta/(1-\delta)^2$ of Lemma~\texttt{lem:error-spectral} and
+$\delta'=\Delta/(1-\delta)^2$ of Lemma~\texttt{l:er} and
 Theorem~\texttt{t:ais} (which holds vacuously whenever
 $\Delta/(1-\delta)^2\ge1$) nor the conclusion of
 Theorem~\texttt{t:alg1} admits a counterexample under its stated
@@ -382,7 +382,7 @@ Conversely, replacing $\delta_{\mathrm{unnorm}}$ by
 $\delta_{\mathrm{sharp}}$ adds no unstated hypothesis and uses only the
 normalized estimate (\ref{eq:bootstrap_sharp_error_reduction}) already
 derived inside the source's own proof of
-Lemma~\texttt{lem:error-spectral}.
+Lemma~\texttt{l:er}.
 
 \paragraph{What remains open.}
 Both the repeated-resampling variant and the abstract sample-once binary
