@@ -78,29 +78,32 @@ private lemma sum_fin3_triple_gr {i j k : Fin 3} (hij : i ≠ j) (hki : k ≠ i)
   rw [huniv, Finset.sum_insert (by simp [hij, hki.symm]),
     Finset.sum_insert (by simp [hkj.symm]), Finset.sum_singleton, add_assoc]
 
-private lemma diag_conjTranspose_real_gr (f : Fin 3 → ℝ) :
+/-- A real diagonal matrix in \(M_3(\mathbb{C})\) is self-adjoint. -/
+lemma diagonal_conjTranspose_ofReal (f : Fin 3 → ℝ) :
     (diagonal fun j ↦ (f j : ℂ))ᴴ = diagonal fun j ↦ (f j : ℂ) := by
   ext i j; by_cases hij : i = j
   · subst hij; simp
   · simp [hij, Ne.symm hij]
 
-private lemma diag_mul_diag_real_gr (f g : Fin 3 → ℝ) :
+/-- Product of two real diagonal matrices in \(M_3(\mathbb{C})\). -/
+lemma diagonal_mul_diagonal_ofReal (f g : Fin 3 → ℝ) :
     (diagonal fun j ↦ (f j : ℂ)) * (diagonal fun j ↦ (g j : ℂ)) =
       diagonal fun j ↦ ((f j * g j : ℝ) : ℂ) := by
   rw [diagonal_mul_diagonal]; ext i j; by_cases hij : i = j
   · subst hij; simp
   · simp [hij]
 
-private lemma diag_inv_mul_real_gr {f : Fin 3 → ℝ} (hf : ∀ j, f j ≠ 0) :
+/-- Left inverse of a real diagonal matrix in \(M_3(\mathbb{C})\) with nonzero entries. -/
+lemma diagonal_inv_mul_ofReal {f : Fin 3 → ℝ} (hf : ∀ j, f j ≠ 0) :
     (diagonal fun j ↦ (((f j)⁻¹ : ℝ) : ℂ)) * (diagonal fun j ↦ (f j : ℂ)) = (1 : Mat3) := by
-  rw [diag_mul_diag_real_gr]; ext i j; by_cases hij : i = j
+  rw [diagonal_mul_diagonal_ofReal]; ext i j; by_cases hij : i = j
   · subst hij
     simp only [diagonal_apply_eq, one_apply_eq, inv_mul_cancel₀ (hf i), Complex.ofReal_one]
   · simp [hij]
 
 private lemma diag_mul_inv_real_gr {f : Fin 3 → ℝ} (hf : ∀ j, f j ≠ 0) :
     (diagonal fun j ↦ (f j : ℂ)) * (diagonal fun j ↦ (((f j)⁻¹ : ℝ) : ℂ)) = (1 : Mat3) := by
-  rw [diag_mul_diag_real_gr]; ext i j; by_cases hij : i = j
+  rw [diagonal_mul_diagonal_ofReal]; ext i j; by_cases hij : i = j
   · subst hij
     simp only [diagonal_apply_eq, one_apply_eq, mul_inv_cancel₀ (hf i), Complex.ofReal_one]
   · simp [hij]
@@ -348,12 +351,13 @@ theorem exists_eq_diag_add_rankOne_of_conj_diag_mul_eq_diag {H : Mat3} (hHh : H�
     simp [K, conjTranspose_add, hHh, hzh]
   let Dh : Mat3 := diagonal fun j ↦ (Real.sqrt (d j) : ℂ)
   let Dinv : Mat3 := diagonal fun j ↦ (((Real.sqrt (d j))⁻¹ : ℝ) : ℂ)
-  have hDh_h : Dhᴴ = Dh := diag_conjTranspose_real_gr (fun j ↦ Real.sqrt (d j))
-  have hDinv_h : Dinvᴴ = Dinv := diag_conjTranspose_real_gr (fun j ↦ (Real.sqrt (d j))⁻¹)
+  have hDh_h : Dhᴴ = Dh := diagonal_conjTranspose_ofReal (fun j ↦ Real.sqrt (d j))
+  have hDinv_h : Dinvᴴ = Dinv := diagonal_conjTranspose_ofReal (fun j ↦ (Real.sqrt (d j))⁻¹)
   have hDh_sq : Dh * Dh = diagonal (fun j ↦ (d j : ℂ)) := by
-    rw [diag_mul_diag_real_gr]; congr 1; funext j; exact_mod_cast Real.mul_self_sqrt (hd j).le
+    rw [diagonal_mul_diagonal_ofReal]; congr 1; funext j
+    exact_mod_cast Real.mul_self_sqrt (hd j).le
   have hDinv_Dh : Dinv * Dh = (1 : Mat3) :=
-    diag_inv_mul_real_gr (fun j ↦ (Real.sqrt_pos.mpr (hd j)).ne')
+    diagonal_inv_mul_ofReal (fun j ↦ (Real.sqrt_pos.mpr (hd j)).ne')
   have hDh_Dinv : Dh * Dinv = (1 : Mat3) :=
     diag_mul_inv_real_gr (fun j ↦ (Real.sqrt_pos.mpr (hd j)).ne')
   let S : Mat3 := Dh * K * Dh
@@ -473,7 +477,7 @@ theorem exists_eq_diag_add_rankOne_of_conj_diag_mul_eq_diag {H : Mat3} (hHh : H�
   have hKrec : K = Dinv * S * Dinv := by
     simp only [S, mul_assoc, ← mul_assoc Dinv Dh, hDinv_Dh, one_mul, hDh_Dinv, mul_one]
   have hDinv_sq : Dinv * Dinv = diagonal (fun j ↦ (((d j)⁻¹ : ℝ) : ℂ)) := by
-    rw [diag_mul_diag_real_gr]; congr 1; funext j
+    rw [diagonal_mul_diagonal_ofReal]; congr 1; funext j
     exact_mod_cast (show (Real.sqrt (d j))⁻¹ * (Real.sqrt (d j))⁻¹ = (d j)⁻¹ by
       rw [← mul_inv, Real.mul_self_sqrt (hd j).le])
   have hDinv_vec : Dinv * vecMulVec u (star u) * Dinv = vecMulVec w (star w) := by

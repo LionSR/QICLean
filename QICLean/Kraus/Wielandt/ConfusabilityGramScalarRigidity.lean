@@ -8,8 +8,8 @@ import QICLean.Kraus.Wielandt.ConfusabilityGramDiagonalRigidity
 /-!
 # Scalar \(3\)-dimensional Gram-span rigidity in \(M_3(\mathbb{C})\)
 
-This file proves the scalar branch (Case 1) of the \(3\)-dimensional Gram-span common-eigenvector
-theorem (Engine I1):
+This file proves the scalar branch of the \(3\)-dimensional Gram-span common-eigenvector
+theorem:
 
 1. **Multiplicity forcing for square-scalar Hermitian matrices:** every Hermitian matrix
    \(L \in M_3(\mathbb{C})\) with \(L^2 = \alpha I_3\) admits an eigenspace of dimension at
@@ -45,9 +45,6 @@ open Matrix
 namespace Kraus
 
 local notation "Mat3" => Matrix (Fin 3) (Fin 3) ℂ
-
-private lemma star_mul_self_eq_norm_sq_gs (z : ℂ) : star z * z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
-  rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
 
 private lemma exists_common_eigenvector_of_comm_gs {A B : Mat3} (hcomm : A * B = B * A) :
     ∃ v : Fin 3 → ℂ, v ≠ 0 ∧ (∃ μ : ℂ, A *ᵥ v = μ • v) ∧ (∃ ν : ℂ, B *ᵥ v = ν • v) := by
@@ -288,7 +285,7 @@ theorem exists_common_eigenvector_of_skew_quad {L₁ L₂ : Mat3} (hL₁h : L₁
           refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
           have hMji : M j i = star (M i j) := by
             simpa [conjTranspose_apply] using congrFun (congrFun hMh.symm j) i
-          rw [hMji, mul_comm, star_mul_self_eq_norm_sq_gs]
+          rw [hMji, mul_comm, star_mul_self_eq_norm_sq]
         exact_mod_cast hC
       ext i j
       have hi := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦
@@ -307,7 +304,7 @@ theorem exists_common_eigenvector_of_skew_quad {L₁ L₂ : Mat3} (hL₁h : L₁
         ((smul_eq_zero.mp hdiff).resolve_left (mul_ne_zero two_ne_zero Complex.I_ne_zero))
     exact exists_common_eigenvector_of_comm_gs hcomm
 
-/-- **Scalar \(3\)-dimensional Gram-span common-eigenvector theorem (Engine I1, Case 1).**
+/-- **Scalar \(3\)-dimensional Gram-span common-eigenvector theorem.**
 If a self-adjoint subspace \(T \subseteq M_3(\mathbb{C})\) of dimension at most \(3\) contains
 \(I_3\), \(U\), \(V\), and \(U^\dagger U + V^\dagger V\), then \(U\) and \(V\) share a common
 eigenvector in \(\mathbb{C}^3\). -/
@@ -356,15 +353,8 @@ theorem exists_common_eigenvector_of_scalar_gramSpan_le_three {T : Submodule ℂ
       have hval := congrArg Subtype.val (hz01.symm ▸ hyz)
       ext i j; simpa [Complex.real_smul] using congrFun (congrFun hval.symm i) j
     refine ⟨E₁.1, E₂.1, E₁.2.2, E₂.2.2, fun X hX ↦ hgen ⟨X, hX⟩, fun X hX ↦ ?_⟩
-    let A : Mat3 := (2⁻¹ : ℂ) • (X + Xᴴ); let B : Mat3 := (-(2⁻¹ * Complex.I)) • (X - Xᴴ)
-    have hA : A ∈ TH := ⟨T.smul_mem _ (T.add_mem hX (hTadj X hX)), by
-      simp [A, conjTranspose_smul, conjTranspose_add, add_comm]⟩
-    have hB : B ∈ TH := ⟨T.smul_mem _ (T.sub_mem hX (hTadj X hX)), by
-      simp [B, conjTranspose_smul, conjTranspose_sub, Complex.conj_I, ← smul_neg]⟩
-    have hXeq : X = A + Complex.I • B := by
-      ext i j; simp only [A, B, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
-      linear_combination -((Xᴴ i j - X i j) / 2) * Complex.I_sq
-    obtain ⟨a₀, a₁, a₂, hAe⟩ := hgen ⟨A, hA⟩; obtain ⟨b₀, b₁, b₂, hBe⟩ := hgen ⟨B, hB⟩
+    obtain ⟨hA, hB, hXeq⟩ := hermitianSlice_decomp hTadj X hX
+    obtain ⟨a₀, a₁, a₂, hAe⟩ := hgen ⟨_, hA⟩; obtain ⟨b₀, b₁, b₂, hBe⟩ := hgen ⟨_, hB⟩
     dsimp only at hAe hBe
     refine ⟨a₀ + Complex.I * b₀, a₁ + Complex.I * b₁, a₂ + Complex.I * b₂, ?_⟩
     rw [hXeq, hAe, hBe]; ext i j; simp; ring
@@ -408,13 +398,13 @@ theorem exists_common_eigenvector_of_scalar_gramSpan_le_three {T : Submodule ℂ
     have hΔ_eq : g₁₁ * g₂₂ - g₁₂ ^ 2 - s ^ 2 = ‖a₁ * b₂ - a₂ * b₁‖ ^ 2 := by
       have hC : ((g₁₁ * g₂₂ - g₁₂ ^ 2 - s ^ 2 : ℝ) : ℂ) = ((‖a₁ * b₂ - a₂ * b₁‖ ^ 2 : ℝ) : ℂ) := by
         have hw_sq : ((g₁₂ ^ 2 + s ^ 2 : ℝ) : ℂ) = star w₁₂ * w₁₂ := by
-          rw [star_mul_self_eq_norm_sq_gs, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+          rw [star_mul_self_eq_norm_sq, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
           simp [g₁₂, s, sq]
-        rw [← star_mul_self_eq_norm_sq_gs]
-        have h1 : ((‖a₁‖ ^ 2 : ℝ) : ℂ) = star a₁ * a₁ := (star_mul_self_eq_norm_sq_gs _).symm
-        have h2 : ((‖b₁‖ ^ 2 : ℝ) : ℂ) = star b₁ * b₁ := (star_mul_self_eq_norm_sq_gs _).symm
-        have h3 : ((‖a₂‖ ^ 2 : ℝ) : ℂ) = star a₂ * a₂ := (star_mul_self_eq_norm_sq_gs _).symm
-        have h4 : ((‖b₂‖ ^ 2 : ℝ) : ℂ) = star b₂ * b₂ := (star_mul_self_eq_norm_sq_gs _).symm
+        rw [← star_mul_self_eq_norm_sq]
+        have h1 : ((‖a₁‖ ^ 2 : ℝ) : ℂ) = star a₁ * a₁ := (star_mul_self_eq_norm_sq _).symm
+        have h2 : ((‖b₁‖ ^ 2 : ℝ) : ℂ) = star b₁ * b₁ := (star_mul_self_eq_norm_sq _).symm
+        have h3 : ((‖a₂‖ ^ 2 : ℝ) : ℂ) = star a₂ * a₂ := (star_mul_self_eq_norm_sq _).symm
+        have h4 : ((‖b₂‖ ^ 2 : ℝ) : ℂ) = star b₂ * b₂ := (star_mul_self_eq_norm_sq _).symm
         have h5 : ((g₁₂ ^ 2 : ℝ) : ℂ) + ((s ^ 2 : ℝ) : ℂ) = star w₁₂ * w₁₂ := by
           simpa [Complex.ofReal_add] using hw_sq
         simp only [Complex.ofReal_sub, Complex.ofReal_mul, g₁₁, g₂₂, Complex.ofReal_add,
@@ -461,7 +451,7 @@ theorem exists_common_eigenvector_of_scalar_gramSpan_le_three {T : Submodule ℂ
         ext i j
         simp only [U', V', conjTranspose_add, conjTranspose_smul, hE₁h, hE₂h, add_mul, mul_add,
           Matrix.smul_mul, Matrix.mul_smul, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
-          smul_eq_mul, g₁₁, g₂₂, Complex.ofReal_add, ← star_mul_self_eq_norm_sq_gs]
+          smul_eq_mul, g₁₁, g₂₂, Complex.ofReal_add, ← star_mul_self_eq_norm_sq]
         have h1 : (star a₁ * a₂ + star b₁ * b₂) = (g₁₂ : ℂ) + (s : ℂ) * Complex.I := hw_reim
         have h2 : (a₁ * star a₂ + b₁ * star b₂) = (g₁₂ : ℂ) - (s : ℂ) * Complex.I := by
           simpa [w₁₂, star_add, star_mul', mul_comm] using hw_conj

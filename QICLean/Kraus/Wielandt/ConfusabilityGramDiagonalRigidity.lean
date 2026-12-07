@@ -12,8 +12,7 @@ import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
 # Non-scalar \(3\)-dimensional Gram-span rigidity in \(M_3(\mathbb{C})\)
 
 This file defines the real Hermitian slice of a complex subspace of \(M_3(\mathbb{C})\) and proves
-the non-scalar branch (Case 2) of the \(3\)-dimensional Gram-span common-eigenvector theorem
-(Engine I1):
+the non-scalar branch of the \(3\)-dimensional Gram-span common-eigenvector theorem:
 
 1. **Real Hermitian slice:** for any self-adjoint complex subspace
    \(T \subseteq M_3(\mathbb{C})\), the real subspace
@@ -43,36 +42,17 @@ common-eigenvector theorem consumed by `ConfusabilityGramCompression.lean` for t
 
 noncomputable section
 
-open scoped Matrix BigOperators
+open scoped Matrix
 open Matrix
 
 namespace Kraus
 
 local notation "Mat3" => Matrix (Fin 3) (Fin 3) ℂ
 
-/-! ### Self-adjoint real slice and diagonal helpers -/
+/-! ### Self-adjoint real slice -/
 
-private lemma diag_conjTranspose_real_gd (f : Fin 3 → ℝ) :
-    (diagonal fun j ↦ (f j : ℂ))ᴴ = diagonal fun j ↦ (f j : ℂ) := by
-  ext i j; by_cases hij : i = j
-  · subst hij; simp
-  · simp [hij, Ne.symm hij]
-
-private lemma diag_mul_diag_real_gd (f g : Fin 3 → ℝ) :
-    (diagonal fun j ↦ (f j : ℂ)) * (diagonal fun j ↦ (g j : ℂ)) =
-      diagonal fun j ↦ ((f j * g j : ℝ) : ℂ) := by
-  rw [diagonal_mul_diagonal]; ext i j; by_cases hij : i = j
-  · subst hij; simp
-  · simp [hij]
-
-private lemma diag_inv_mul_real_gd {f : Fin 3 → ℝ} (hf : ∀ j, f j ≠ 0) :
-    (diagonal fun j ↦ (((f j)⁻¹ : ℝ) : ℂ)) * (diagonal fun j ↦ (f j : ℂ)) = (1 : Mat3) := by
-  rw [diag_mul_diag_real_gd]; ext i j; by_cases hij : i = j
-  · subst hij
-    simp only [diagonal_apply_eq, one_apply_eq, inv_mul_cancel₀ (hf i), Complex.ofReal_one]
-  · simp [hij]
-
-private lemma star_mul_self_eq_norm_sq_gd (z : ℂ) : star z * z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
+/-- The product of a complex conjugate with itself equals the squared modulus. -/
+lemma star_mul_self_eq_norm_sq (z : ℂ) : star z * z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
   rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
 
 /-- The real subspace of Hermitian matrices lying inside a complex subspace
@@ -85,7 +65,9 @@ def hermitianSlice (T : Submodule ℂ Mat3) : Submodule ℝ Mat3 where
     change ((r : ℂ) • _)ᴴ = (r : ℂ) • _
     rw [conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, h.2]⟩
 
-private lemma hermitian_decomp_gd {T : Submodule ℂ Mat3} (hTadj : ∀ X ∈ T, Xᴴ ∈ T)
+/-- Every element of a self-adjoint complex subspace \(T \subseteq M_3(\mathbb{C})\) decomposes
+into its real and imaginary Hermitian parts inside `hermitianSlice T`. -/
+lemma hermitianSlice_decomp {T : Submodule ℂ Mat3} (hTadj : ∀ X ∈ T, Xᴴ ∈ T)
     (X : Mat3) (hX : X ∈ T) :
     (2⁻¹ : ℂ) • (X + Xᴴ) ∈ hermitianSlice T ∧
     (-(2⁻¹ * Complex.I)) • (X - Xᴴ) ∈ hermitianSlice T ∧
@@ -105,7 +87,8 @@ theorem finrank_hermitianSlice (T : Submodule ℂ Mat3) (hTadj : ∀ X ∈ T, X�
   let e : (TH × TH) ≃ₗ[ℝ] T :=
     { toFun := fun p ↦ ⟨p.1.1 + Complex.I • p.2.1, T.add_mem p.1.2.1 (T.smul_mem _ p.2.2.1)⟩
       invFun := fun Z ↦
-        (⟨_, (hermitian_decomp_gd hTadj Z.1 Z.2).1⟩, ⟨_, (hermitian_decomp_gd hTadj Z.1 Z.2).2.1⟩)
+        (⟨_, (hermitianSlice_decomp hTadj Z.1 Z.2).1⟩,
+          ⟨_, (hermitianSlice_decomp hTadj Z.1 Z.2).2.1⟩)
       map_add' := fun _ _ ↦ Subtype.ext (by simp [smul_add]; abel)
       map_smul' := fun r p ↦ Subtype.ext (by
         change (r : ℂ) • p.1.1 + Complex.I • ((r : ℂ) • p.2.1) =
@@ -117,13 +100,13 @@ theorem finrank_hermitianSlice (T : Submodule ℂ Mat3) (hTadj : ∀ X ∈ T, X�
         · simp only [conjTranspose_add, conjTranspose_smul, hAh, hBh, Complex.star_def,
             Complex.conj_I, Matrix.smul_apply, Matrix.sub_apply, Matrix.add_apply, smul_eq_mul]
           linear_combination -B i j * Complex.I_sq
-      right_inv := fun ⟨Z, hZ⟩ ↦ Subtype.ext (hermitian_decomp_gd hTadj Z hZ).2.2.symm }
+      right_inv := fun ⟨Z, hZ⟩ ↦ Subtype.ext (hermitianSlice_decomp hTadj Z hZ).2.2.symm }
   have h1 : Module.finrank ℝ (TH × TH) = Module.finrank ℝ TH + Module.finrank ℝ TH :=
     Module.finrank_prod
   have h2 := Module.finrank_mul_finrank ℝ ℂ T; have h3 := e.finrank_eq
   rw [Complex.finrank_real_complex] at h2; omega
 
-/-! ### Non-scalar \(3\)-dimensional Gram-span common-eigenvector theorem (Case 2) -/
+/-! ### Non-scalar \(3\)-dimensional Gram-span common-eigenvector theorem -/
 
 private lemma nonscalar_span_hermitian_gd {T : Submodule ℂ Mat3} (hT3 : Module.finrank ℂ T ≤ 3)
     (hTadj : ∀ X ∈ T, Xᴴ ∈ T) {p : Fin 3 → ℝ} (hp : ∀ j, 0 < p j)
@@ -140,7 +123,7 @@ private lemma nonscalar_span_hermitian_gd {T : Submodule ℂ Mat3} (hT3 : Module
   have hTH_le3 : Module.finrank ℝ TH ≤ 3 := by
     rw [finrank_hermitianSlice T hTadj]; exact hT3
   have hI_TH : (1 : Mat3) ∈ TH := ⟨hI, conjTranspose_one⟩
-  have hP2_TH : P2 ∈ TH := ⟨hP2, diag_conjTranspose_real_gd (fun j ↦ p j ^ 2)⟩
+  have hP2_TH : P2 ∈ TH := ⟨hP2, diagonal_conjTranspose_ofReal (fun j ↦ p j ^ 2)⟩
   have hli : LinearIndependent ℝ ![((⟨1, hI_TH⟩ : TH)), (⟨P2, hP2_TH⟩ : TH)] := by
     rw [Fintype.linearIndependent_iff]; intro c hc t
     have hval : (c 0 : ℂ) • (1 : Mat3) + (c 1 : ℂ) • P2 = 0 := by
@@ -184,7 +167,7 @@ private lemma nonscalar_span_hermitian_gd {T : Submodule ℂ Mat3} (hT3 : Module
       have hval := congrArg Subtype.val (hr.symm ▸ hz.symm ▸ hyz)
       ext i j; simpa [Complex.real_smul] using congrFun (congrFun hval.symm i) j
   refine ⟨H_sub.1, H_sub.2.2, fun X hX ↦ hH_gen ⟨X, hX⟩, fun X hX ↦ ?_⟩
-  obtain ⟨hA, hB, hXeq⟩ := hermitian_decomp_gd hTadj X hX
+  obtain ⟨hA, hB, hXeq⟩ := hermitianSlice_decomp hTadj X hX
   obtain ⟨a₀, a₁, a₂, hAe⟩ := hH_gen ⟨_, hA⟩
   obtain ⟨b₀, b₁, b₂, hBe⟩ := hH_gen ⟨_, hB⟩
   dsimp only at hAe hBe
@@ -226,7 +209,7 @@ private lemma nonscalar_reflection_contra_gd {H : Mat3} {p : Fin 3 → ℝ} (hp 
     have hre : x * star y = ((x * star y).re : ℂ) :=
       Complex.ext rfl (by rw [him, Complex.ofReal_im])
     have hmul : (x * star y) * y = x * ((‖y‖ ^ 2 : ℝ) : ℂ) := by
-      rw [mul_assoc, star_mul_self_eq_norm_sq_gd]
+      rw [mul_assoc, star_mul_self_eq_norm_sq]
     have hne : ((‖y‖ ^ 2 : ℝ) : ℂ) ≠ 0 := by
       exact_mod_cast (sq_pos_of_pos (norm_pos_iff.mpr hy)).ne'
     rw [hre] at hmul; simp only [Complex.ofReal_div]; field_simp [hne]; linear_combination -hmul
@@ -250,7 +233,7 @@ private lemma nonscalar_reflection_contra_gd {H : Mat3} {p : Fin 3 → ℝ} (hp 
       rw [hr0, hr1, ha1_eq, hb0_eq] at hcB; simp only [τ]; linarith
     exact sq_eq_sq_iff_eq_or_eq_neg.mp (by rcases hε with rfl | rfl <;> simpa using hρ_sq_τ)
   have hPinv2P2 : Pinv2 * P2 = (1 : Mat3) :=
-    diag_inv_mul_real_gd (fun j ↦ (sq_pos_of_pos (hp j)).ne')
+    diagonal_inv_mul_ofReal (fun j ↦ (sq_pos_of_pos (hp j)).ne')
   have hH_base : H = ((-(ε * ρ) : ℝ) : ℂ) • diagonal (fun j ↦ (((d j)⁻¹ : ℝ) : ℂ)) -
       diagonal (fun j ↦ (((α * s₁ * t j + β * s₂ * (t j)⁻¹ - r₂ / 2) / d j : ℝ) : ℂ)) +
       ((2 * (ε * ρ) : ℝ) : ℂ) • vecMulVec w (star w) := by
@@ -318,7 +301,7 @@ private lemma nonscalar_reflection_contra_gd {H : Mat3} {p : Fin 3 → ℝ} (hp 
     have hxne : x ≠ 0 := fun h0 ↦ one_ne_zero (by
       rw [← hw_norm, show diagonal (fun j ↦ (d j : ℂ)) *ᵥ w = 0 from h0, dotProduct_zero])
     refine hfinish (diagonal (fun j ↦ (((d j)⁻¹ : ℝ) : ℂ)) - vecMulVec w (star w)) x hxne ?_ ?_
-    · rw [sub_mulVec, mulVec_mulVec, diag_inv_mul_real_gd (fun j ↦ (hd_pos j).ne'), one_mulVec,
+    · rw [sub_mulVec, mulVec_mulVec, diagonal_inv_mul_ofReal (fun j ↦ (hd_pos j).ne'), one_mulVec,
         vecMulVec_mulVec, show dotProduct (star w) x = 1 from hw_norm]; simp
     · rw [hH_base, hsign]; ext i j; by_cases hij : i = j
       · subst hij; have hC := hC_diag i
@@ -327,7 +310,7 @@ private lemma nonscalar_reflection_contra_gd {H : Mat3} {p : Fin 3 → ℝ} (hp 
         push_cast at hC ⊢; linear_combination hC
       · simp [hij, P2]
 
-/-- **Non-scalar \(3\)-dimensional Gram-span common-eigenvector theorem (Engine I1, Case 2).**
+/-- **Non-scalar \(3\)-dimensional Gram-span common-eigenvector theorem.**
 If a self-adjoint subspace \(T \subseteq M_3(\mathbb{C})\) of dimension at most \(3\) contains
 \(I_3\), \(P^2\), \(U\), \(P V\), and \(U^\dagger U + V^\dagger V\) for a non-scalar positive
 diagonal matrix \(P = \operatorname{diag}(p_0, p_1, p_2)\), then \(U\) and \(P^{-1} V\) share a
@@ -345,10 +328,10 @@ theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule 
   let Pinv : Mat3 := diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)
   let P2 : Mat3 := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
   let Pinv2 : Mat3 := diagonal fun j ↦ (((p j ^ 2)⁻¹ : ℝ) : ℂ)
-  have hPinvP : Pinv * P = 1 := diag_inv_mul_real_gd (fun j ↦ (hp j).ne')
-  have hP2_eq : P * P = P2 := by rw [diag_mul_diag_real_gd]; congr 1; funext j; simp [sq]
+  have hPinvP : Pinv * P = 1 := diagonal_inv_mul_ofReal (fun j ↦ (hp j).ne')
+  have hP2_eq : P * P = P2 := by rw [diagonal_mul_diagonal_ofReal]; congr 1; funext j; simp [sq]
   have hPinv2_eq : Pinv * Pinv = Pinv2 := by
-    rw [diag_mul_diag_real_gd]; congr 1; funext j; simp [sq]
+    rw [diagonal_mul_diagonal_ofReal]; congr 1; funext j; simp [sq]
   obtain ⟨H, hHh, hTH_span, hT_span⟩ := nonscalar_span_hermitian_gd hT3 hTadj hp hPnon hI hP2
   obtain ⟨u₀, u₁, u₂, hUeq⟩ := hT_span U hU
   obtain ⟨v₀, v₁, v₂, hPVeq⟩ := hT_span (P * V) hPV
@@ -373,7 +356,7 @@ theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule 
             rw [hPinv_eq, hV'eq, mul_sub, Matrix.mul_smul, hPinvP]; abel,
         add_mulVec, hν, smul_mulVec, one_mulVec, add_smul]⟩⟩
   have hquad'_TH : U'ᴴ * U' + V'ᴴ * V' ∈ hermitianSlice T := by
-    have hPh : Pᴴ = P := diag_conjTranspose_real_gd p
+    have hPh : Pᴴ = P := diagonal_conjTranspose_ofReal p
     have hV'hV' : V'ᴴ * V' = Vᴴ * V - star v₁ • (P * V) - v₁ • (P * V)ᴴ +
         (star v₁ * v₁) • P2 := by
       simp only [hV'eq, conjTranspose_sub, conjTranspose_smul, hPh, sub_mul, mul_sub,
@@ -417,9 +400,9 @@ theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule 
     ((r₀ + r₁ * t j - ‖u₁‖ ^ 2 * t j ^ 2 - ‖v₀‖ ^ 2 * (t j)⁻¹ + d j * ‖z j‖ ^ 2 : ℝ) : ℂ)
   have hKeq : (H + diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ)) * (H + diagonal z) =
       diagonal lam := by
-    have hP2h : P2ᴴ = P2 := diag_conjTranspose_real_gd t
-    have hPinvh : Pinvᴴ = Pinv := diag_conjTranspose_real_gd (fun j ↦ (p j)⁻¹)
-    have hPinv2h : Pinv2ᴴ = Pinv2 := diag_conjTranspose_real_gd (fun j ↦ (t j)⁻¹)
+    have hP2h : P2ᴴ = P2 := diagonal_conjTranspose_ofReal t
+    have hPinvh : Pinvᴴ = Pinv := diagonal_conjTranspose_ofReal (fun j ↦ (p j)⁻¹)
+    have hPinv2h : Pinv2ᴴ = Pinv2 := diagonal_conjTranspose_ofReal (fun j ↦ (t j)⁻¹)
     have hD0_eq : diagonal (fun j ↦ (d j : ℂ)) = (s₁ : ℂ) • (1 : Mat3) + (s₂ : ℂ) • Pinv2 := by
       ext i j; by_cases hij : i = j
       · subst hij; simp [d, Pinv2, t]
@@ -434,7 +417,7 @@ theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule 
     have hZhD_eq : (diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ)) =
         (star u₁ * u₂) • P2 + (star v₀ * v₂) • Pinv2 - ((r₂ / 2 : ℝ) : ℂ) • (1 : Mat3) := by
       have := congrArg conjTranspose hDZ_eq
-      rw [conjTranspose_mul, diag_conjTranspose_real_gd d] at this
+      rw [conjTranspose_mul, diagonal_conjTranspose_ofReal d] at this
       simpa [conjTranspose_sub, conjTranspose_add, conjTranspose_smul, hP2h, hPinv2h,
         mul_comm] using this
     have hZhDZ : (diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ)) * diagonal z =
@@ -449,7 +432,7 @@ theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule 
       ext i j
       simp only [U', conjTranspose_add, conjTranspose_smul, hP2h, hHh, add_mul, mul_add,
         Matrix.smul_mul, Matrix.mul_smul, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, s₁,
-        ← star_mul_self_eq_norm_sq_gd]
+        ← star_mul_self_eq_norm_sq]
       ring
     have hV2 : V'ᴴ * V' = ((‖v₀‖ ^ 2 : ℝ) : ℂ) • Pinv2 + (s₂ : ℂ) • (H * Pinv2 * H) +
         (star v₀ * v₂) • (Pinv2 * H) + (v₀ * star v₂) • (H * Pinv2) := by
@@ -458,7 +441,7 @@ theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule 
       ext i j
       simp only [conjTranspose_add, conjTranspose_smul, conjTranspose_one, hHh, add_mul, mul_add,
         Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one, Matrix.add_apply, Matrix.smul_apply,
-        smul_eq_mul, s₂, ← star_mul_self_eq_norm_sq_gd]
+        smul_eq_mul, s₂, ← star_mul_self_eq_norm_sq]
       ring
     rw [show (H + diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ)) * (H + diagonal z) =
         H * diagonal (fun j ↦ (d j : ℂ)) * H +

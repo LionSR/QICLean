@@ -3996,7 +3996,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                   2\dim_{\C} W_2
                    & \le \dim_{\C} W+\dim_{\C} W_{P_X}
                   \le \dim_{\C} W+(\rank(X)-2)_+^2,
-                  \label{eq:ch10_grassmann_slice_left}             \\
+                  \label{eq:ch10_grassmann_slice_left} \\
                   2\dim_{\C} W_2
                    & \le \dim_{\C} W+\dim_{\C} W_{P_Y}
                   \le \dim_{\C} W+(\rank(Y)-2)_+^2.
@@ -5161,6 +5161,77 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     \end{align}
 \end{definition}
 
+\begin{definition}[Basis-column matrix of a subspace]
+    \label{def:basis_col_matrix}
+    \lean{Kraus.basisColMatrix}
+    \leanok
+    Given a $k$-dimensional complex subspace $S\subseteq\C^D$ with ordered basis
+    $b=(b_0,\dots,b_{k-1})$, its \emph{basis-column matrix} is the rectangular
+    matrix $V_b\in M_{D\times k}(\C)$ whose $j$-th column is $b_j$.
+\end{definition}
+
+\begin{lemma}[Auxiliary diagonal, Hermitian-slice, projection, and basis-column
+        identities]
+    \label{lem:confusability_gram_auxiliary_identities}
+    \lean{Kraus.diagonal_conjTranspose_ofReal,
+        Kraus.diagonal_mul_diagonal_ofReal,
+        Kraus.diagonal_inv_mul_ofReal,
+        Kraus.star_mul_self_eq_norm_sq,
+        Kraus.hermitianSlice_decomp,
+        Kraus.one_le_rank_of_ne_zero,
+        Kraus.rank_one_sub_idem,
+        Kraus.finrank_map_add_inf_ker,
+        Kraus.proj_mul_eq_self_of_col_mem_range,
+        Kraus.conjTranspose_mem_orthogonal_confusabilitySpan,
+        Kraus.conjTranspose_mul_mem_confusabilitySpan,
+        Kraus.finrank_eq_of_conjTranspose_iff,
+        Kraus.finrank_orthogonal_confusabilitySpan_add_finrank,
+        Kraus.eq_zero_of_dotProduct_star_self_zero,
+        Kraus.inj_on_range_of_mul_proj_zero_rank,
+        Kraus.basisColMatrix_spec,
+        Kraus.eq_zero_of_mul_basisColMatrix_eq_zero,
+        Kraus.rank_mul_basisColMatrix_of_mul_proj_zero}
+    \leanok
+    \uses{def:hermitian_slice, def:confusability_span, def:basis_col_matrix}
+    \begin{enumerate}
+        \item For real vectors $f,g\in\R^3$, the diagonal matrix $\diag(f)\in\MN{3}$
+              is Hermitian, $\diag(f)\diag(g)=\diag(f\cdot g)$, and
+              $\diag(f^{-1})\diag(f)=\Id_3$ whenever every $f_j\neq 0$. For every
+              $z\in\C$, $\overline{z}z=|z|^2$, and every element $X$ of a
+              self-adjoint complex subspace $T\subseteq\MN{3}$ decomposes as
+              $X=\tfrac{1}{2}(X+X^\dagger)+i\bigl(-\tfrac{i}{2}(X-X^\dagger)\bigr)$
+              with both components in $T_H$.
+        \item Every nonzero $M\in M_{m\times n}(\C)$ has $\rank(M)\ge 1$, every
+              idempotent $P\in\MD$ satisfies $\rank(\Id-P)=D-\rank(P)$ and
+              $P Z=Z$ whenever every column of $Z$ lies in $\ran(P)$, and every
+              complex linear map $f$ on a finite-dimensional subspace $S$ obeys
+              $\dim_{\C} f(S)+\dim_{\C}(S\cap\ker f)=\dim_{\C} S$. For any finite
+              Kraus family $K$ on $\MD$, $A^\dagger B\in S(K)$ for all
+              $A,B\in S_1(K)$, $S(K)^\perp$ is closed under conjugate transpose,
+              $\dim_{\C} S(K)^\perp+\dim_{\C} S(K)=D^2$, two subspaces of $\MD$
+              exchanged by conjugate transpose have equal complex dimension, and
+              any vector $v\in\C^n$ with $\langle v,v\rangle=0$ is zero.
+        \item For any basis $b$ of a $k$-dimensional subspace $S\subseteq\C^D$,
+              the basis-column matrix $V_b\in M_{D\times k}(\C)$ acts by
+              $V_b c=\sum_j c_j b_j$, is injective, and has range $S$. If
+              $A,Q\in\MD$ satisfy $A Q=A$ and $A V_b=0$ for a basis $b$ of
+              $\ran(Q)$, then $A=0$; if $A,P\in\MD$ satisfy $A P=0$ and
+              $\rank(A)=\rank(\Id-P)$, then $A$ is injective on $\ran(\Id-P)$
+              and $\rank(A V_b)=k$ for any basis $b$ of $\ran(\Id-P)$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:confusability_span_unital_star}
+    Part~(1) follows entrywise from conjugation of real entries and the
+    Cartesian split of $X\in T$ into Hermitian and skew-Hermitian parts. Part~(2)
+    combines rank-nullity, nondegeneracy of the trace pairing, star-closure of
+    $S(K)$ (Theorem~\ref{thm:confusability_span_unital_star}), and the real-linear
+    conjugate-transpose involution on matrix subspaces. Part~(3) follows from
+    linear independence of $b$, rank-nullity on the restriction of $A$ to
+    $\ran(\Id-P)$, and columnwise expansion of $A Q=A$.
+\end{proof}
+
 \begin{theorem}[Gram-span lower bound for $(6,3)$ constant-rank subspaces and
         full-span compression]
     \label{thm:confusability_gram_span_and_fullspan_compression}
@@ -5178,8 +5249,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
         Kraus.finrank_range_projCompress_le_of_span_lt_two_mul,
         Kraus.span_rightKernel_eq_top_of_eq_six_of_five_le_projCompress}
     \leanok
-    \uses{def:hermitian_slice, def:confusability_span,
-        def:block_proj_and_supported_slice}
+    \uses{def:hermitian_slice, def:confusability_span}
     \begin{enumerate}
         \item (Hermitian-plus-diagonal congruence reflection rigidity.) Let
               $H\in\MN{3}$ be Hermitian, let $d_0,d_1,d_2>0$,
@@ -5198,6 +5268,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                   \item If in addition $\operatorname{Im}(z_j)=0$ for all $j$,
                         then there exist $\varepsilon\in\{-1,1\}$, $\rho>0$, and
                         $w\in\C^3$ with $\sum_j d_j|w_j|^2=1$ such that
+                        $d_j\lambda_j=\rho^2$ for all $j$ and
                         $K=-\varepsilon\rho\diag(d)^{-1}+2\varepsilon\rho w w^\dagger$.
               \end{enumerate}
         \item (Three-dimensional Gram-span common-eigenvector rigidity.)
@@ -5211,11 +5282,11 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                         $\Id,P^2,U,P V,U^\dagger U+V^\dagger V\in T$. Then $U$
                         and $P^{-1}V$ share a nonzero common eigenvector: when
                         $P$ is non-scalar (via part~(1)) and when $P=\Id$ (using
-                        that any Hermitian $L\in\MN{3}$ with $L^2=\alpha\Id$ has
-                        an eigenspace of dimension $\ge 2$, and any pair of
-                        Hermitian $L_1,L_2\in\MN{3}$ obeying
-                        $L_1^2+L_2^2+i s'[L_1,L_2]=c\Id$ with $|s'|<1$ share a
-                        common eigenvector).
+                        that any Hermitian $L\in\MN{3}$ with $L^2=\alpha\Id$ for
+                        $\alpha\in\R$ has an eigenspace of dimension $\ge 2$, and
+                        any pair of Hermitian $L_1,L_2\in\MN{3}$ obeying
+                        $L_1^2+L_2^2+i s'[L_1,L_2]=c\Id$ with $s',c\in\R$ and
+                        $|s'|<1$ share a common eigenvector).
               \end{enumerate}
         \item (Gram-span lower bound for $(6,3)$ constant-rank subspaces and
               sharp $D=6$ compression ceiling.)
@@ -5247,8 +5318,8 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                             <2\dim_{\C} K_P$, then
                         \begin{align}
                             \dim_{\C}\{Q Z Q : Z\in S(K)^\perp\}
-                                \le(\rank(Q)-1)_+^2.
-                            \label{eq:ch10_fullspan_compress_b1}
+                            \le(\rank(Q)-1)_+^2.
+                            \label{eq:ch10_fullspan_compress_le}
                         \end{align}
                   \item In particular, at $D=6$ with $\rank(P)=3$,
                         $\dim_{\C} K_P\ge 3$, and
@@ -5259,9 +5330,9 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:confusability_span_unital_star,
+    \uses{lem:confusability_gram_auxiliary_identities,
         lem:confusability_span_two_shot_rank_sum,
-        thm:rect_two_sided_rank_sum_and_bound}
+        thm:determinantal_rank_avoiding_subspace_bound}
     For~(1), expanding the $(i,j)$ off-diagonal entry of
     $K^\dagger\diag(d)K=\diag(\lambda)$ yields~(1a), diagonalizing the
     $2\times 2$ Hermitian block of $H$ on $\spn_{\C}\{e_i,e_j\}$ reduces~(1b)
@@ -5271,14 +5342,15 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $\operatorname{Im}(\overline{H_{01}H_{12}H_{20}})=0$ and hence~(1c), while
     for~(1d) the Hermitian matrix $S=\diag(d)^{1/2}K\diag(d)^{1/2}$ has
     all off-diagonal entries nonzero and $S^2=\diag(d)\diag(\lambda)$ diagonal,
-    forcing $S^2=\rho^2\Id$ ($\rho>0$) and hence a rank-$1$ reflection
-    $S=-\varepsilon\rho(\Id-2 u u^\dagger)$ with $w=\diag(d)^{-1/2}u$.
+    forcing $d_j\lambda_j=\rho^2$ for all $j$ ($\rho>0$), $S^2=\rho^2\Id$, and
+    hence a rank-$1$ reflection $S=-\varepsilon\rho(\Id-2 u u^\dagger)$ with
+    $w=\diag(d)^{-1/2}u$.
 
     For~(2a), splitting $X=\frac{1}{2}(X+X^\dagger)+i\frac{1}{2i}(X-X^\dagger)$
     gives $T\cong_{\R} T_H\oplus T_H$, so $\dim_{\R} T_H=\dim_{\C} T$.
     For~(2b), in the scalar case $P=\Id$, $T_H=\spn_{\R}\{\Id,H_1,H_2\}$ and
     an explicit real Cholesky change of basis reduces $U^\dagger U+V^\dagger V\in T$
-    to $L_1^2+L_2^2+i s'[L_1,L_2]=c\Id$ with $|s'|<1$; setting
+    to $L_1^2+L_2^2+i s'[L_1,L_2]=c\Id$ with $s',c\in\R$ and $|s'|<1$; setting
     $Z=L_1+i L_2$ and $p=(1+s')/2\in(0,1)$ gives
     $p Z^\dagger Z+(1-p)Z Z^\dagger=c\Id$, so $p\neq\frac{1}{2}$ forces
     $[L_1,L_2]=0$ via the trace-square identity
@@ -5287,9 +5359,9 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     so either $L_2^2$ has a $1$-dimensional eigenspace invariant under $L_1$
     or $L_1^2,L_2^2$ are both scalar, yielding $\ge 2$-dimensional eigenspaces
     in $\C^3$ that intersect nontrivially. In the non-scalar case,
-    $T_H=\spn_{\R}\{\Id,P^2,H\}$ and applying~(1) to $U=u_1 P^2+u_2 H$ and
-    $P V=v_0\Id+v_2 H$ yields a common eigenvector of $U$ and $P^{-1}V$ in
-    every branch.
+    $T_H=\spn_{\R}\{\Id,P^2,H\}$ and shifting to $U'=U-u_0\Id=u_1 P^2+u_2 H$
+    and $P V'=P(V-v_1 P)=v_0\Id+v_2 H$ yields a common eigenvector of $U'$ and
+    $P^{-1}V'$ (hence of $U$ and $P^{-1}V$) via~(1) in every branch.
 
     For~(3a), suppose $\dim_{\C} T\le 3$ for
     $T=\spn_{\C}\{A^\dagger B : A,B\in K_P\}$. Choosing an orthogonal pair
@@ -5299,17 +5371,19 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     right multiplication) gives $\Id,P^2,U,P V,U^\dagger U+V^\dagger V\in T$;
     the common eigenvector of $U$ and $P^{-1}V$ from~(2b) produces a nonzero
     linear combination of $A_1,A_2,A_3$ with rank $<3$, contradiction.
-    For~(3b), compressing $K_P$ onto a basis of $\ran(Q)$ gives a subspace
+    For~(3b), compressing $K_P$ onto a basis of $\ran(Q)$ via
+    Lemma~\ref{lem:confusability_gram_auxiliary_identities}(3) gives a subspace
     $K_{\mathrm{rect}}\subseteq M_{6\times 3}(\C)$ obeying~(3a), so
     $\dim_{\C}(S(K)\cap\ran(C\mapsto Q C Q))\ge 4$; trace duality
     (Lemma~\ref{lem:confusability_span_two_shot_rank_sum}(2)) gives
     $\dim_{\C}(Q W Q)=9-\dim_{\C}(S(K)\cap\ran(C\mapsto Q C Q))\le 5$.
 
     For~(4a), if $\dim_{\C}(Q W Q)>(\rank(Q)-1)_+^2$, then
-    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}(2) supplies a rank-$1$
-    matrix $\ketbra{a}{b}=Q Z Q\in Q W Q$ with $a,b\in\ran(Q)\setminus\{0\}$.
-    Trace orthogonality of $Z$ to $A_1^\dagger A_2\in S(K)$ makes the two
-    injective images $K_P a$ and $K_P b$ mutually orthogonal inside
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) supplies a
+    rank-$1$ matrix $\ketbra{a}{b}=Q Z Q\in Q W Q$ with
+    $a,b\in\ran(Q)\setminus\{0\}$. Trace orthogonality of $Z$ to
+    $A_1^\dagger A_2\in S(K)$ makes the two injective images $K_P a$ and
+    $K_P b$ mutually orthogonal inside
     $\spn_{\C}\{A v : A\in K_P,\;v\in\ran(Q)\}$, forcing dimension
     $\ge 2\dim_{\C} K_P$, contradiction. Part~(4b) is immediate from~(4a)
     since $(\rank(Q)-1)^2=4<5$.
@@ -5332,8 +5406,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
         Kraus.exactStruct_of_succShot_eq_six_of_twelve_le_krausRank}
     \leanok
     \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
-        def:confusability_span, def:block_proj_and_supported_slice,
-        def:kraus_block}
+        def:confusability_span, def:kraus_block}
     \begin{enumerate}
         \item (Full-span $(6,3)$ bilinear matrix-product bounds.) Let
               $K_{\mathrm{sub}}\subseteq M_{6\times 3}(\C)$ be a complex
@@ -5350,7 +5423,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                         avoiding rank $1$, then
                         \begin{align}
                             \dim_{\C}\spn_{\C}\{A M : A\in K_{\mathrm{sub}},\;
-                                M\in U'\}\ge 10.
+                            M\in U'\}\ge 10.
                             \label{eq:ch10_fullspan_bilinear_ten}
                         \end{align}
               \end{enumerate}
@@ -5362,9 +5435,12 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
               \begin{enumerate}
                   \item If $S_1(K)$ avoids rank $\le 2$, $B\in S_1(K)$ has
                         rank $3$, $P$ is the orthogonal projection onto
-                        $\ker(B)$ with $Q=\Id-P$,
-                        $\dim_{\C} K_P^{\mathrm{right}}=3$, and
-                        $\dim_{\C}(Q W Q)\ge 5$, then $\dim_{\C}(Q W Q)=5$,
+                        $\ker(B)$ with $Q=\Id-P$, and we set
+                        $K_P^{\mathrm{right}}=\{A\in S_1(K) : A P=0\}$,
+                        $W_0=\{Z\in W : Q Z Q=0\}$, $U'=Q W_0$, and
+                        $K_B=\{Z\in W : B Z=0\}$, then
+                        $\dim_{\C} K_P^{\mathrm{right}}=3$ and
+                        $\dim_{\C}(Q W Q)\ge 5$ imply $\dim_{\C}(Q W Q)=5$,
                         $\dim_{\C} U'\le 3$, $\dim_{\C} K_B\le 3$, and
                         $\dim_{\C} W\le 11$.
                   \item Unconditionally (without assuming $C_0(\E_K)>0$),
@@ -5382,9 +5458,10 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
         \item (Rank-$2$ left-projection forcing at $D=6$, all Kraus ranks.)
               Assume $D=6$, $\E_K$ is positivity-improving, and $\E_K$ admits a
               $k$-shot zero-error bit. Let $P'\in\MN{6}$ be a rank-$3$
-              orthogonal projection whose complementary left kernel
-              $K_{\Id-P'}^{\mathrm{left}}=\{B\in S_1(K) : (\Id-P')B=0\}$ is
-              nonzero. Then:
+              orthogonal projection, set
+              $K_{P'}^{\mathrm{left}}=\{A\in S_1(K) : P' A=0\}$ and
+              $K_{\Id-P'}^{\mathrm{left}}=\{B\in S_1(K) : (\Id-P')B=0\}$, and
+              assume $K_{\Id-P'}^{\mathrm{left}}\neq\{0\}$. Then:
               \begin{enumerate}
                   \item Every $A\in S_1(K)$ with $P' A\neq 0$ satisfies
                         $\rank(P' A)\ge 2$.
@@ -5404,7 +5481,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
               $K_{B^\dagger}=\{Z\in W : Z B^\dagger=0\}$. Then every invariant
               is frozen to an exact integer:
               \begin{align}
-                  r &= 12,
+                  r                & = 12,
                   \quad
                   \dim_{\C} W = 11,
                   \quad
@@ -5413,8 +5490,8 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                   \rank(B) = 3,
                   \quad
                   \dim_{\C} K_P^{\mathrm{right}} = 3,
-                  \notag \\
-                  \dim_{\C}(Q W Q) &= 5,
+                  \notag                   \\
+                  \dim_{\C}(Q W Q) & = 5,
                   \quad
                   \dim_{\C} U' = 3,
                   \quad
@@ -5432,11 +5509,14 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:confusability_span_unital_star,
+    \uses{def:block_proj_and_supported_slice,
+        def:conj_kraus_span,
+        lem:confusability_gram_auxiliary_identities,
+        thm:confusability_span_unital_star,
         thm:confusability_span_rank_obstructions,
         thm:determinantal_rank_avoiding_subspace_bound,
-        thm:rect_two_sided_rank_sum_and_bound,
         thm:confusability_span_right_mul_and_adjoint_kernel,
+        thm:confusability_asymmetric_slice_engine,
         thm:confusability_left_projected_and_slice_adjoint_kernel,
         thm:confusability_kernel_block_compression,
         thm:confusability_grassmann_slice_and_codim_closures,
@@ -5488,8 +5568,10 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 
     For~(2a), (\ref{eq:ch10_d6_proj_compress_le5}) forces $\dim_{\C}(Q W Q)=5$
     and Theorem~\ref{thm:confusability_gram_span_and_fullspan_compression}(4b)
-    gives $K_P^{\mathrm{right}}\cdot\ran(Q)=\C^6$. Coordinating
-    $K_P^{\mathrm{right}}$ and $U'$ on bases of $\ran(Q)$ and $\ran(P)$,
+    gives $K_P^{\mathrm{right}}\cdot\ran(Q)=\C^6$. Setting
+    $V=(S_1(K)^\dagger)^\perp$ and coordinating $K_P^{\mathrm{right}}$ and
+    $U'$ on bases of $\ran(Q)$ and $\ran(P)$ via
+    Lemma~\ref{lem:confusability_gram_auxiliary_identities}(3),
     (\ref{eq:ch10_right_proj_identity}) bounds
     $\dim_{\C}(V\cap\ran(C\mapsto C P))\le 9$, so~(1b) rules out
     $\dim_{\C} U'\ge 4$, leaving $\dim_{\C} U'\le 3$, $\dim_{\C} K_B\le 3$, and
@@ -5514,7 +5596,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $\ran(B)=\ran(P')$, so $B^\dagger u\neq 0$ and
     $B^\dagger A=\ketbra{B^\dagger u}{w}\in S(K)$ is a nonzero rank-$1$ matrix,
     contradiction. Part~(3b) follows from
-    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}(2) on $P' S_1(K)$
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) on $P' S_1(K)$
     ($\dim_{\C}(P' S_1(K))\le(3-1)(6-1)=10$), and~(3c) applies~(3b) twice
     (first to $\Id-Q'$, forcing $K_{\Id-Q'}^{\mathrm{left}}\neq\{0\}$, and then
     to $Q'$, forcing $\dim_{\C} K_{Q'}^{\mathrm{left}}\ge 2$).
@@ -5523,8 +5605,9 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     Theorem~\ref{thm:confusability_full_rank_forcing_and_d6_r12_lock}(5) with
     (2a) and~(2c) locks $r=12$, $\dim_{\C} W=11$, $\dim_{\C} S(K)=25$,
     $\dim_{\C}(Q W Q)=5$, $\dim_{\C} U'=3$, $\dim_{\C} K_B=3$, and
-    $\dim_{\C}(B W)=8$; $K_B\cap K_{B^\dagger}=W_P=\{0\}$ by
-    Theorem~\ref{thm:confusability_kernel_block_compression}(1) gives
+    $\dim_{\C}(B W)=8$; letting $W_P=\{Z\in W : P Z=Z=Z P\}$, the vanishing
+    $K_B\cap K_{B^\dagger}=W_P=\{0\}$ by
+    Theorem~\ref{thm:confusability_asymmetric_slice_engine}(2) gives
     $\dim_{\C}(K_B\oplus K_{B^\dagger})=3+3=6=\dim_{\C} W_0$; and $B$ witnesses
     $K_{\Id-P'}^{\mathrm{left}}\neq\{0\}$, so~(3c) and rank-$\ge 3$ avoidance
     lock $2\le\dim_{\C} K_{\Id-P'}^{\mathrm{left}}\le 4$. Passing to $K^{[n]}$
@@ -5551,8 +5634,8 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
               Assume $D=6$, $\dim_{\C} S_1(K)=12$, and $S_1(K)$ avoids rank
               $\le 2$. For any rank-$4$ Hermitian matrix $H\in S(K)^\perp$ with
               exactly two positive and two negative eigenvalues, its
-              $2$-dimensional positive and negative eigenspaces $E_+,E_-$
-              satisfy that the restriction maps
+              $2$-dimensional positive and negative spectral subspaces
+              $E_+,E_-$ satisfy that the restriction maps
               \begin{align}
                   S_1(K)\longrightarrow\operatorname{Hom}_{\C}(E_\pm,\C^6),
                   \qquad
@@ -5570,10 +5653,13 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:confusability_span_hermitian_obstructions_no_tp,
+    \uses{lem:confusability_gram_auxiliary_identities,
+        thm:confusability_span_unital_star,
+        thm:confusability_span_hermitian_obstructions_no_tp,
         thm:confusability_span_rank_obstructions,
-        thm:rect_two_sided_rank_sum_and_bound,
+        thm:determinantal_rank_avoiding_subspace_bound,
         thm:confusability_span_right_mul_and_adjoint_kernel,
+        thm:confusability_asymmetric_slice_engine,
         thm:confusability_kernel_block_compression,
         thm:confusability_grassmann_slice_and_codim_closures,
         thm:confusability_fullspan_product_and_d6_exact_lock}
@@ -5596,14 +5682,18 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $\dim_{\C} S_1(K)=12=\dim_{\C}\operatorname{Hom}_{\C}(E_\pm,\C^6)$,
     injectivity gives bijectivity.
 
-    For~(3), $C_0(\E_K)>0$ gives $\dim_{\C} W=11$ (supplying a rank-$3$
-    $Z_0\in W$ and rank-$3$ $B\in S_1(K)$ with $B Z_0=0$) and the exact lock
-    (\ref{eq:ch10_d6_r12_exact_lock}) with $\dim_{\C} U'=3$,
-    $W_0=K_B\oplus K_{B^\dagger}$, and $K_B\cap K_{B^\dagger}=\{0\}$. Since
-    $3>(3-2)(3-2)$, Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}(2)
-    yields a rank-$2$ matrix $M\in U'$; writing $M=Q Z_b$ with
-    $Z_b\in K_{B^\dagger}$ and setting $Z=Z_b^\dagger\in K_B\setminus\{0\}$
-    gives $P Z=Z$ and $\rank(P Z Q)=\rank(M^\dagger)=2$. Choose nonzero
+    For~(3), set $W=S(K)^\perp$. Under $C_0(\E_K)>0$,
+    Theorem~\ref{thm:confusability_grassmann_slice_and_codim_closures} forces
+    $\dim_{\C} W\ge 11$, which supplies a rank-$3$ $Z_0\in W$ and rank-$3$
+    $B\in S_1(K)$ with $B Z_0=0$. Letting $P$ be the orthogonal projection
+    onto $\ker(B)$ with $Q=\Id-P$, the exact lock
+    (\ref{eq:ch10_d6_r12_exact_lock}) gives $\dim_{\C} W=11$,
+    $\dim_{\C} U'=3$, $W_0=K_B\oplus K_{B^\dagger}$, and
+    $K_B\cap K_{B^\dagger}=\{0\}$. Since $3>(3-2)(3-2)$,
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) yields a
+    rank-$2$ matrix $M\in U'$; writing $M=Q Z_b$ with $Z_b\in K_{B^\dagger}$
+    and setting $Z=Z_b^\dagger\in K_B\setminus\{0\}$ gives $P Z=Z$ and
+    $\rank(P Z Q)=\rank(M^\dagger)=2$. Choose nonzero
     $w_0\in\ran(Q)\cap\ker(P Z Q)$ and $v_0\in\ran(P)\cap\ker((P Z Q)^\dagger)$,
     and choose $\lambda\in\C\setminus\{0\}$ such that
     $\re(\lambda\langle v_0,P Z P v_0\rangle)=0$. Then
@@ -5616,7 +5706,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \end{proof}
 
 \begin{theorem}[Right-projection rigidity, exact $D=8, r\ge 16$ two-shot
-        filtration, and $n=4$ Gram reduction]
+        filtration, and $(8,4)$ Gram-span reduction]
     \label{thm:confusability_right_projection_rigidity_d8}
     \lean{Kraus.finrank_kerMulLeft_le_of_mulRight_rank,
         Kraus.two_le_rank_mulRight_of_eq_six_of_kerMulLeft_ne_bot,
@@ -5645,8 +5735,8 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                         \begin{align}
                             \dim_{\C} K_B
                              & \le(\rank(A P)-1)_+(D-1)
-                                +(\rank(P)-\rank(A P)-2)_+(D-2).
-                            \label{eq:ch10_lemma_j0}
+                            +(\rank(P)-\rank(A P)-2)_+(D-2).
+                            \label{eq:ch10_ker_mul_left_ceiling}
                         \end{align}
                   \item In particular, at $D=6$ with $\rank(P)=3$ and
                         $K_B\neq\{0\}$, every $A\in S_1(K)$ with $A P\neq 0$
@@ -5665,15 +5755,15 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
               $K_B=\{Z\in W : B Z=0\}$, and
               $K_{B^\dagger}=\{Z\in W : Z B^\dagger=0\}$. Then
               \begin{align}
-                  r &= 16,
+                  r             & = 16,
                   \quad
                   \dim_{\C} W = 32,
                   \quad
                   B W = V\cap\ran(Z\mapsto B Z),
                   \quad
                   \dim_{\C}(B W) = 20,
-                  \notag \\
-                  \dim_{\C} K_B &= 12,
+                  \notag                \\
+                  \dim_{\C} K_B & = 12,
                   \quad
                   \dim_{\C} W_P = 4,
                   \quad
@@ -5684,7 +5774,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
               \end{align}
               and $W_0=K_B+K_{B^\dagger}$.
         \item ($D=8, r\ge 16$ right-projection rigidity, kernel-intersection
-              ceiling, and $n=4$ Gram-span reduction.) Under the hypotheses
+              ceiling, and $(8,4)$ Gram-span reduction.) Under the hypotheses
               of~(3) on $(K,B,P)$:
               \begin{enumerate}
                   \item Every $A\in S_1(K)$ with $A P\neq 0$ satisfies
@@ -5710,7 +5800,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                         satisfies
                         \begin{align}
                             \dim_{\C}\spn_{\C}\{A^\dagger C :
-                                A,C\in K_{\mathrm{rect}}\}\le 4.
+                            A,C\in K_{\mathrm{rect}}\}\le 4.
                             \label{eq:ch10_d8_r16_gram_le4}
                         \end{align}
               \end{enumerate}
@@ -5718,11 +5808,12 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:confusability_span_unital_star,
+    \uses{lem:confusability_gram_auxiliary_identities,
+        thm:confusability_span_unital_star,
         thm:confusability_span_kshot_char,
         thm:confusability_span_rank_obstructions,
         lem:confusability_span_two_shot_rank_sum,
-        thm:rect_two_sided_rank_sum_and_bound,
+        thm:determinantal_rank_avoiding_subspace_bound,
         thm:confusability_asymmetric_slice_engine,
         thm:confusability_two_shot_slice_closures,
         thm:confusability_kernel_block_compression,
@@ -5739,20 +5830,15 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     of $W$ (which avoids rank $\le 2$) supported on $\ran(P)\cap\ker(A)$
     (dimension $\rank(P)-\rank(A P)$), giving dimension
     $\le(\rank(P)-\rank(A P)-2)_+(D-2)$ by
-    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}(2). Part~(1b) follows
-    because $\rank(A P)=1$ and $\rank(P)=3$ at $D=6$ force $\dim_{\C} K_B=0$.
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2). Part~(1b)
+    follows because $\rank(A P)=1$ and $\rank(P)=3$ at $D=6$ force
+    $\dim_{\C} K_B=0$.
 
-    For~(2), if $\E_K$ admitted a two-shot bit, full-rank forcing
-    (Theorem~\ref{thm:confusability_two_shot_slice_closures}(2)) and
-    Theorem~\ref{thm:confusability_dual_compression_and_gauge_tp}(1) would give
-    $\rank(A)\ge 3$ for all nonzero $A\in S(K)$, so
-    (\ref{eq:ch10_dual_compress_lower}) forces $\dim_{\C}(Q W Q)\ge 16-4=12$;
-    meanwhile $S_1(K)$ avoids rank $\le 3$ so every nonzero
-    $A\in K_P^{\mathrm{right}}$ has rank $4$, and $2\dim_{\C} K_P^{\mathrm{right}}\ge 10>8$
-    in~(\ref{eq:ch10_kernel_block_compression}) yields
-    $\dim_{\C}(Q W Q)\le 9<12$, contradiction.
+    For~(2), this is the direct contrapositive of the right-kernel ceiling in
+    Theorem~\ref{thm:confusability_output_support_compression_d8}(2)
+    (\ref{eq:ch10_d8_kernel_ceilings}).
 
-    For~(3), Theorem~\ref{thm:confusability_output_support_compression_d8}(4)
+    For~(3), Theorem~\ref{thm:confusability_output_support_compression_d8}(3)
     gives $r=16$ and $\dim_{\C} W=32$, and
     (\ref{eq:ch10_d8_r16_exact_kernels}) gives
     $\dim_{\C} K_{P'}^{\mathrm{left}}=4$, whence
@@ -5760,8 +5846,8 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $B W\subseteq V\cap\ran(Z\mapsto B Z)$ and $\dim_{\C} K_B\le(4-2)(8-2)=12$
     with $\dim_{\C}(B W)+\dim_{\C} K_B=32$, equality holds in both:
     $B W=V\cap\ran(Z\mapsto B Z)$ of dimension $20$ and $\dim_{\C} K_B=12$.
-    Next, Theorem~\ref{thm:confusability_output_support_compression_d8}(4) and
-    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}(2) lock
+    Next, Theorem~\ref{thm:confusability_output_support_compression_d8}(3) and
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) lock
     $\dim_{\C} W_P=4$, while (\ref{eq:ch10_dual_compress_lower}) gives
     $\dim_{\C}(Q W Q)\ge 12$, and left multiplication by $Q$ on
     $K_{B^\dagger}$ (dimension $12$, kernel in $W_P$) gives
@@ -5773,14 +5859,16 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $\dim_{\C}(K_B+K_{B^\dagger})=12+12-4=20=\dim_{\C} W_0$, so
     $W_0=K_B+K_{B^\dagger}$.
 
-    For~(4a), $\rank(A P)\in\{1,2\}$ in~(\ref{eq:ch10_lemma_j0}) at $D=8$,
-    $\rank(P)=4$ yields $\dim_{\C} K_B\le 7<12$, contradicting~(3). For~(4b),
-    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}(2) on $S_1(K) P$ (which
-    avoids rank $\le 2$ by~(4a)) bounds $\dim_{\C}(S_1(K) P)\le(8-2)(4-2)=12$,
-    so $\dim_{\C} K_P^{\mathrm{right}}\ge 16-12=4$, matching~(2) for exact
+    For~(4a), $\rank(A P)\in\{1,2\}$ in~(\ref{eq:ch10_ker_mul_left_ceiling})
+    at $D=8$, $\rank(P)=4$ yields $\dim_{\C} K_B\le 7<12$, contradicting~(3).
+    For~(4b), Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2)
+    on $S_1(K) P$ (which avoids rank $\le 2$ by~(4a)) bounds
+    $\dim_{\C}(S_1(K) P)\le(8-2)(4-2)=12$, so
+    $\dim_{\C} K_P^{\mathrm{right}}\ge 16-12=4$, matching
+    Theorem~\ref{thm:confusability_output_support_compression_d8}(2) for exact
     equality $\dim_{\C} K_P^{\mathrm{right}}=4$; if
     $\dim_{\C}(K_P^{\mathrm{right}}\cdot\ran(Q))<8=2\cdot 4$,
-    (\ref{eq:ch10_fullspan_compress_b1}) gives $\dim_{\C}(Q W Q)\le 9<12$,
+    (\ref{eq:ch10_fullspan_compress_le}) gives $\dim_{\C}(Q W Q)\le 9<12$,
     contradicting~(3). For~(4c), $\rank(C_1)=\rank(C_2)=4$ and
     $\ran(C_1)=\ran(C_2)=\ran(\Id-Q')$; letting $P_1$ be the orthogonal
     projection onto $\ker(C_1)$, if $C_2 P_1=0$ then $\ker(C_1)=\ker(C_2)$ and
@@ -5788,10 +5876,12 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $C_2-\mu C_1\in S_1(K)$ of rank $\le 3$, contradiction. Thus
     $C_2 P_1\neq 0$, so~(4a) gives $\rank(C_2 P_1)\ge 3$ and hence
     $\dim_{\C}(\ker C_1\cap\ker C_2)\le 4-3=1$. For~(4d), coordinating
-    $K_P^{\mathrm{right}}$ onto a basis of $\ran(Q)$ preserves dimension $4$,
-    constant rank $4$, and full span by~(4b), while its Gram span injects into
-    the image of $S(K)\cap\ran(C\mapsto Q C Q)$, which has dimension
-    $16-\dim_{\C}(Q W Q)=16-12=4$ by
+    $K_P^{\mathrm{right}}$ via a basis-column matrix $V_Q\in M_{8\times 4}(\C)$
+    of $\ran(Q)$ preserves dimension $4$, constant rank $4$, and full span
+    by~(4b) and Lemma~\ref{lem:confusability_gram_auxiliary_identities}(3),
+    while its Gram span is contained in the image of
+    $S(K)\cap\ran(C\mapsto Q C Q)$ under $X\mapsto V_Q^\dagger X V_Q$, which
+    has dimension $16-\dim_{\C}(Q W Q)=16-12=4$ by
     Lemma~\ref{lem:confusability_span_two_shot_rank_sum}(2). Passing to
     $K^{[n]}$ via Theorem~\ref{thm:kraus_transfer_map_block} gives the iterated
     claims.
