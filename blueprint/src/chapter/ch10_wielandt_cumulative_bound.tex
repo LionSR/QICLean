@@ -4593,7 +4593,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \end{proof}
 
 \begin{theorem}[Positivity-improving flag-product bounds, universal flag
-    obstructions, and $D=6$ ceilings]
+        obstructions, and $D=6$ ceilings]
     \label{thm:confusability_flag_product_and_d6_ceilings}
     \lean{Kraus.finrank_krausMul_span_ge_of_flag,
         Kraus.finrank_krausMul_span_ge_of_flag_lastRank,
@@ -4642,29 +4642,36 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                         $\rank(Z_2|_{\ker(Z_3)})\ge 2$.
               \end{enumerate}
         \item (Unconditional $D=6$, $r=11$ kernel ceilings.) If $D=6$ and
-              $r=11$, then every rank-$3$ Hermitian matrix $P\in\MN{6}$
-              satisfies
+              $r=11$, then for every rank-$3$ Hermitian matrix $P\in\MN{6}$,
+              the right and left Kraus kernels
+              $K_P^{\mathrm{right}}=\{A\in S_1(K) : A P=0\}$ and
+              $K_P^{\mathrm{left}}=\{A\in S_1(K) : P A=0\}$ satisfy
               \begin{align}
-                  \dim_{\C}\{A\in S_1(K) : A P=0\}\le 3,
+                  \dim_{\C} K_P^{\mathrm{right}}\le 3,
                   \qquad
-                  \dim_{\C}\{A\in S_1(K) : P A=0\}\le 3.
+                  \dim_{\C} K_P^{\mathrm{left}}\le 3.
                   \label{eq:ch10_d6_r11_kernel_ceilings}
               \end{align}
     \end{enumerate}
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:confusability_span_unital_star,
+    \uses{prop:positivity_improving_le_wielandt_index,
+        thm:confusability_span_unital_star,
         thm:confusability_span_rank_obstructions,
+        lem:confusability_span_two_shot_rank_sum,
         thm:rect_two_sided_rank_sum_and_bound,
         thm:determinantal_rank_avoiding_subspace_bound,
+        thm:kraus_rank_lower_bound_positivity_improving,
+        thm:confusability_span_subspace_slice_bounds,
         thm:confusability_asymmetric_slice_engine,
         thm:confusability_kernel_block_compression}
     For~(1), we induct on $t$ for (\ref{eq:ch10_pi_flag_product}). The base case
     $t=0$ is immediate. For $t+1$, evaluating
     $S_{\mathrm{prod}}=\spn_{\C}\{A M : A\in S_1(K),\,M\in L\}$ at $x_0$
     surjects onto $\C^D$: picking $M_0\in L$ with $M_0 x_0\neq 0$, positivity
-    improvement of $\E_K$ gives $S_1(K)(M_0 x_0)=\C^D$. Meanwhile
+    improvement of $\E_K$ gives $S_1(K)(M_0 x_0)=\C^D$ by
+    Proposition~\ref{prop:positivity_improving_le_wielandt_index}. Meanwhile
     $L_1=\{M\in L : M x_0=0\}$ inherits a $t$-drop flag $(x_1,\dots,x_t)$ and
     $S_1(K)\cdot L_1\subseteq\ker(\mathrm{ev}_{x_0})$, so rank-nullity and the
     induction hypothesis prove~(\ref{eq:ch10_pi_flag_product}). For
@@ -4682,8 +4689,9 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     Theorem~\ref{thm:confusability_span_rank_obstructions}, any $t$-drop flag
     in $W$ ($t\ge 1$) forces $t D+2\le D^2-r$ by~(\ref{eq:ch10_pi_flag_last_rank}),
     contradicting $D^2<t D+2+r$. Since positivity improvement forces
-    $r\ge 2D-1$, setting $t=D-2$ ($D\ge 3$) gives
-    $(D-2)D+2+r\ge D^2+1>D^2$.
+    $r\ge 2D-1$ by
+    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}, setting
+    $t=D-2$ ($D\ge 3$) gives $(D-2)D+2+r\ge D^2+1>D^2$.
 
     For~(3a), set $Q=\Id-P$ of rank $6-\rank(P)$. If $\rank(P)\ge 3$, the
     rank-$\ge 3$ avoidance of $W$ gives
@@ -4703,22 +4711,25 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     dimension $\ge 11-5=6>(6-1)(2-1)=5$. Thus some $Z_1\in W$ has
     $\rank(Z_1|_{U_2})=1$, yielding nonzero $x_0\in U_2$ with $Z_1 x_0=0$ and
     $x_1\in U_2$ with $Z_1 x_1\neq 0$. Some $Z_0\in W$ satisfies $Z_0 x_0\neq 0$
-    (otherwise $W$ is supported on the rank-$5$ projection onto $x_0^\perp$,
-    forcing $\dim_{\C} W\le 8<11$), and picking $x_3$ with $Z_3 x_3\neq 0$
-    gives a $4$-drop flag $(x_0,x_1,x_2,x_3)$ in $W$, contradicting~(2).
+    (otherwise $W$ is supported on the rank-$5$ orthogonal projection onto
+    $x_0^\perp$, forcing $\dim_{\C} W\le 8<11$ by
+    Theorem~\ref{thm:confusability_span_subspace_slice_bounds}(3)), and picking
+    $x_3$ with $Z_3 x_3\neq 0$ gives a $4$-drop flag $(x_0,x_1,x_2,x_3)$ in
+    $W$, contradicting~(2).
 
     For~(4), when $D=6$ and $r=11$, the identity
     (\ref{eq:ch10_right_proj_identity}) together with
     $\dim_{\C}(V\cap\ran(C\mapsto C P))\le(6-1)(3-1)=10$ yields
     $18+\dim_{\C} K_P^{\mathrm{right}}-11\le 10$, hence
-    $\dim_{\C} K_P^{\mathrm{right}}\le 3$. Applying the analogous rectangular
-    rank-sum identity on $S_1(K)^\dagger$ with $(P,\Id)$ and conjugating
-    yields $\dim_{\C} K_P^{\mathrm{left}}\le 3$, proving
+    $\dim_{\C} K_P^{\mathrm{right}}\le 3$. Applying
+    Lemma~\ref{lem:confusability_span_two_shot_rank_sum}(2) to
+    $S_1(K)^\dagger$ with $(P,\Id)$ and conjugating yields
+    $\dim_{\C} K_P^{\mathrm{left}}\le 3$, proving
     (\ref{eq:ch10_d6_r11_kernel_ceilings}).
 \end{proof}
 
 \begin{theorem}[Sharp rank-$5$ slice ceiling, unconditional $D=6$ full-rank
-    forcing, and $r=12$ structural locks]
+        forcing, and $r=12$ structural locks]
     \label{thm:confusability_full_rank_forcing_and_d6_r12_lock}
     \lean{Kraus.finrank_projSupportedSubmodule_le_six_of_rank_eq_five_of_rank_gt,
         Kraus.not_hasKShotZeroErrorBit_of_codim_le_ten_of_rank_gt_sub_five,
@@ -4753,12 +4764,13 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                   \item Every rank-$5$ orthogonal projection $P\in\MN{D}$ obeys
                         $\dim_{\C} W_P\le 6$.
                   \item If $\dim_{\C} W\le 10$ (equivalently
-                        $\dim_{\C} S(K)\ge D^2-10$), then $\E_K$ transmits no
+                        $D^2\le\dim_{\C} S(K)+10$), then $\E_K$ transmits no
                         $k$-shot zero-error bit for any $k\in\N$ and hence
                         $C_0(\E_K)=0$. The same holds for every
                         positivity-improving power $\E_K^n$ whose blocked Kraus
                         span $S_1(K^{[n]})$ avoids rank $\le D-5$ and satisfies
-                        $\codim_{\C} S(K^{[n]})\le 10$.
+                        $\dim_{\C} S(K^{[n]})^\perp\le 10$ (equivalently
+                        $D^2\le\dim_{\C} S(K^{[n]})+10$).
               \end{enumerate}
         \item (Unconditional full-rank $(6,6)$ forcing at $D=6$.) If $D=6$ and
               nonzero rectangular slices $X,Y\in M_{6\times N}(\C)$ satisfy
@@ -4769,11 +4781,12 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
               nonzero $v\in\C^D$ obeys $\spn_{\C}\{Z v : Z\in W\}=\C^D$; hence
               any finite Kraus family $L$ with $S_1(L)=W$ has $\E_L$
               positivity-improving.
-        \item (Complete $D=6$ closures for $\dim K_P\ge 4$ and
+        \item (Complete $D=6$ closures for $\dim K_P^{\mathrm{right}}\ge 4$ and
               $\dim(B W)\le 7$ across all Kraus ranks.) Assume $D=6$.
               \begin{enumerate}
                   \item If some rank-$3$ orthogonal projection $P\in\MN{6}$ has
-                        $\dim_{\C}\{A\in S_1(K) : A P=0\}\ge 4$, then
+                        $\dim_{\C} K_P^{\mathrm{right}}\ge 4$, where
+                        $K_P^{\mathrm{right}}=\{A\in S_1(K) : A P=0\}$, then
                         $\dim_{\C} W\le 12$, $\E_K$ transmits no $k$-shot
                         zero-error bit for any $k\in\N$, and $C_0(\E_K)=0$ (and
                         likewise for $\E_K^n$).
@@ -4786,8 +4799,11 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
               $r\ge 12$, and $C_0(\E_K)>0$. For any rank-$3$ $Z_0\in W$,
               nonzero $B\in S_1(K)$ with $B Z_0=0$, orthogonal projection $P$
               onto $\ker(B)$ with $Q=\Id-P$, orthogonal projection $P'$ onto
-              $\ran(B)$, and off-diagonal image
-              $U'=\{Q Z : Z\in W,\,Q Z Q=0\}$, the parameters are locked to
+              $\ran(B)$, right and left Kraus kernels
+              $K_P^{\mathrm{right}}=\{A\in S_1(K) : A P=0\}$ and
+              $K_{P'}^{\mathrm{left}}=\{A\in S_1(K) : P' A=0\}$, and
+              off-diagonal image $U'=\{Q Z : Z\in W,\,Q Z Q=0\}$, the
+              parameters are locked to
               \begin{align}
                   r=12,\quad 11\le\dim_{\C} W\le 14,\quad \rank(B)=3,\quad
                   \dim_{\C} K_P^{\mathrm{right}}=3,
@@ -4799,19 +4815,26 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                   \label{eq:ch10_d6_r12_lock}
               \end{align}
               with $S_1(K)$ avoiding ranks $1$ and $2$. Consequently, at
-              $D=6$ and $r\ge 12$, both $\dim_{\C} U'\le 2$ and
-              $\dim_{\C} K_{P'}^{\mathrm{left}}\le 1$ force $C_0(\E_K)=0$ (and
-              likewise for $\E_K^n$).
+              $D=6$ and $r\ge 12$, either $\dim_{\C} U'\le 2$ (for $Z_0,B,P$ as
+              above) or $\dim_{\C} K_{P'}^{\mathrm{left}}\le 1$ (for any
+              rank-$3$ $B\in S_1(K)$ and orthogonal projection $P'$ onto
+              $\ran(B)$) forces $C_0(\E_K)=0$ (and likewise for $\E_K^n$).
     \end{enumerate}
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:confusability_span_unital_star,
+    \uses{prop:positivity_improving_le_wielandt_index,
+        thm:confusability_span_unital_star,
         thm:confusability_span_rank_obstructions,
+        lem:confusability_span_two_shot_rank_sum,
         thm:rect_two_sided_rank_sum_and_bound,
         thm:determinantal_rank_avoiding_subspace_bound,
+        thm:confusability_span_kraus_rank_nullity_bound,
         thm:confusability_span_right_mul_and_adjoint_kernel,
+        thm:confusability_span_subspace_slice_bounds,
         thm:confusability_asymmetric_slice_engine,
+        thm:confusability_codim_nine_rank_one_and_codim_ten,
+        thm:confusability_left_projected_and_slice_adjoint_kernel,
         thm:confusability_kernel_block_compression,
         thm:confusability_grassmann_slice_and_codim_closures,
         thm:confusability_dual_compression_and_gauge_tp,
@@ -4823,7 +4846,8 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     nonzero $B\in S_1(K)$ with $B Z_0=0$. Because $S_1(K)$ avoids rank
     $\le D-5$, we have $B P\neq 0$, while
     $\ran(Z_0)\subseteq\ker(B)\cap\ran(P)$ forces $b=\rank(B P)\in\{1,2\}$. If
-    $b=1$, (\ref{eq:ch10_asym_slice_left}) directly gives $\dim_{\C} W_P\le 6$.
+    $b=1$, (\ref{eq:ch10_slice_rank_nullity}) directly gives
+    $\dim_{\C} W_P\le 6$.
     If $b=2$, left multiplication $Z\mapsto B Z$ on $W_P$ has image inside
     $V\cap\ran(C\mapsto(B P)C P)$ of dimension $\le(2-1)(5-1)=4$, while its
     kernel has the same dimension as
@@ -4842,13 +4866,16 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     For~(2), if $S_1(K)$ contained a rank-$1$ matrix then $\dim_{\C} W\le 8$ by
     Theorem~\ref{thm:confusability_codim_nine_rank_one_and_codim_ten}(2),
     contradicting $9\le\rank(X)+\rank(Y)-1\le w_2\le\dim_{\C} W$; hence $S_1(K)$
-    avoids rank $1$. Moreover $\dim_{\C} W\le 14$. On $(X,Y)$, rank $4$ is
-    excluded by $\dim_{\C} W_{P_X}\le 3$ ($18\le 2w_2\le 14+3=17$), $(5,5)$ is
-    excluded by (\ref{eq:ch10_asym_slice_left}) with a Kraus selector of rank
-    $\le 3$ ($9\le w_2\le 8$), and $(5,6)$ (or $(6,5)$ by adjoint swap) is
-    excluded because if $W_{P_X}$ avoids rank $3$ then $20\le 2w_2\le 14+4=18$,
-    while if $W_{P_X}$ contains a rank-$3$ matrix $Z_0$, the rank-$1$-avoidance
-    of $S_1(K)$ gives $B\in S_1(K)$ with $1\le\rank(B X)\le 2$ and
+    avoids rank $1$. Moreover $\dim_{\C} W\le 14$ by
+    Theorem~\ref{thm:confusability_span_kraus_rank_nullity_bound}. On $(X,Y)$,
+    rank $4$ is excluded by $\dim_{\C} W_{P_X}\le 3$ from
+    Theorem~\ref{thm:confusability_left_projected_and_slice_adjoint_kernel}(3a)
+    ($18\le 2w_2\le 14+3=17$), $(5,5)$ is excluded by
+    (\ref{eq:ch10_asym_slice_left}) with a Kraus selector of rank $\le 3$
+    ($9\le w_2\le 8$), and $(5,6)$ (or $(6,5)$ by adjoint swap) is excluded
+    because if $W_{P_X}$ avoids rank $3$ then $20\le 2w_2\le 14+4=18$, while if
+    $W_{P_X}$ contains a rank-$3$ matrix $Z_0$, the rank-$1$-avoidance of
+    $S_1(K)$ gives $B\in S_1(K)$ with $1\le\rank(B X)\le 2$ and
     (\ref{eq:ch10_asym_slice_left}) yields
     $10\le w_2\le 5(\rank(B X)-1)+4(3-\rank(B X))\le 9$. Hence
     $\rank(X)=\rank(Y)=6$.
@@ -4856,29 +4883,33 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     For~(3), if $u\in\C^D$ is orthogonal to $Z v$ for all $Z\in W$, then
     $\ketbra{v}{u}\in W^\perp=S(K)$ has rank $\le 1$, forcing $u=0$; thus
     $\spn_{\C}\{Z v : Z\in W\}=\C^D$ for all $v\neq 0$, which characterizes
-    positivity improvement of $\E_L$.
+    positivity improvement of $\E_L$ by
+    Proposition~\ref{prop:positivity_improving_le_wielandt_index}.
 
-    For~(4a), the rank-$\le 2$ Kraus case already gives $\dim_{\C} W\le 11$ and
-    $C_0(\E_K)=0$. Otherwise every nonzero $A\in K_P$ has rank $3$, so
-    (\ref{eq:ch10_kernel_block_compression}) gives $\dim_{\C}(Q W Q)\le 4$,
-    which in~(\ref{eq:ch10_compression_filtration}) yields
-    $\dim_{\C} W\le 4+4+4=12$; if $\E_K$ admitted a $k$-shot zero-error bit,
-    minimal-shot full-rank forcing~(2) would force every nonzero $A\in S(K)$ to
-    have rank $>1$, and (\ref{eq:ch10_dual_compress_lower}) would force
-    $\dim_{\C}(Q W Q)\ge 5>4$. For~(4b), if $\E_K$ admitted a $k$-shot
-    zero-error bit, (2) again makes $S(K)$ avoid rank $1$, so
-    (\ref{eq:ch10_inverted_compression}) on $P=\mathrm{proj}(\ker(B))$ (with
-    $\dim_{\C} W_P=0$) gives $\dim_{\C} W+5\le 2\dim_{\C}(B W)\le 14$, whence
-    $\dim_{\C} W\le 9$, contradicting codimension-$10$ vanishing.
+    For~(4a), the rank-$\le 2$ Kraus case already gives $\dim_{\C} W\le 11$ by
+    Theorem~\ref{thm:confusability_left_projected_and_slice_adjoint_kernel}(3b)
+    and $C_0(\E_K)=0$. Otherwise every nonzero $A\in K_P^{\mathrm{right}}$ has
+    rank $3$, so (\ref{eq:ch10_kernel_block_compression}) gives
+    $\dim_{\C}(Q W Q)\le 4$, which in~(\ref{eq:ch10_compression_filtration})
+    yields $\dim_{\C} W\le 4+4+4=12$; if $\E_K$ admitted a $k$-shot zero-error
+    bit, minimal-shot full-rank forcing~(2) would force every nonzero
+    $A\in S(K)$ to have rank $>1$, and (\ref{eq:ch10_dual_compress_lower})
+    would force $\dim_{\C}(Q W Q)\ge 5>4$. For~(4b), if $\E_K$ admitted a
+    $k$-shot zero-error bit, (2) again makes $S(K)$ avoid rank $1$, so
+    (\ref{eq:ch10_inverted_compression}) on the orthogonal projection $P$ onto
+    $\ker(B)$ (with $\dim_{\C} W_P=0$) gives
+    $\dim_{\C} W+5\le 2\dim_{\C}(B W)\le 14$, whence $\dim_{\C} W\le 9$,
+    contradicting codimension-$10$ vanishing.
 
     For~(5), $C_0(\E_K)>0$ rules out $r\ge 13$
     (Theorem~\ref{thm:confusability_bilinear_flag_and_d6_r13_closure}(5c)),
-    rank-$\le 2$ Kraus matrices, $\dim_{\C} W\le 10$, $\dim_{\C} K_P\ge 4$ by
-    (4a), and $\dim_{\C}(B W)\le 7$ by~(4b); thus $r=12$, $11\le\dim_{\C} W\le 14$,
-    $\rank(B)=3$, $\dim_{\C} K_P^{\mathrm{right}}\le 3$, and
-    $\dim_{\C}(B W)\ge 8$. Right multiplication $A\mapsto A Z_0^\dagger$ on
-    $S_1(K)$ has kernel of dimension $\le 3$ by~(4a) on
-    $\mathrm{proj}(\ran(Z_0^\dagger))$, forcing
+    rank-$\le 2$ Kraus matrices, $\dim_{\C} W\le 10$,
+    $\dim_{\C} K_P^{\mathrm{right}}\ge 4$ by~(4a), and $\dim_{\C}(B W)\le 7$
+    by~(4b); thus $r=12$, $11\le\dim_{\C} W\le 14$, $\rank(B)=3$,
+    $\dim_{\C} K_P^{\mathrm{right}}\le 3$, and $\dim_{\C}(B W)\ge 8$. Right
+    multiplication $A\mapsto A Z_0^\dagger$ on $S_1(K)$ has kernel of dimension
+    $\le 3$ by~(4a) on the orthogonal projection onto $\ran(Z_0^\dagger)$,
+    forcing
     $9\le\dim_{\C}(V\cap\ran(C\mapsto C P))=18+\dim_{\C} K_P^{\mathrm{right}}-12$
     and hence $\dim_{\C} K_P^{\mathrm{right}}=3$. Then
     Theorem~\ref{thm:confusability_bilinear_flag_and_d6_r13_closure}(4) and
@@ -4886,15 +4917,22 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     filtration~(\ref{eq:ch10_compression_filtration}) with
     $\dim_{\C} U'\le 4$ and $\dim_{\C} K_B\le\dim_{\C} U'$ locks
     $3\le\dim_{\C} U'\le 4$ and $8\le\dim_{\C}(B W)\le 10$; and the left
-    complement identity
-    $\dim_{\C}(V\cap\ran(C\mapsto B C))+12=18+\dim_{\C} K_{P'}^{\mathrm{left}}$
-    with $\dim_{\C}(B W)\ge 8$ and rank-$\ge 3$ avoidance on
+    complement identity from
+    Lemma~\ref{lem:confusability_span_two_shot_rank_sum}(2),
+    $\dim_{\C}(V\cap\ran(C\mapsto B C))+r=18+\dim_{\C} K_{P'}^{\mathrm{left}}$,
+    with $r=12$, $\dim_{\C}(B W)\ge 8$, and rank-$\ge 3$ avoidance on
     $K_{P'}^{\mathrm{left}}$ locks $2\le\dim_{\C} K_{P'}^{\mathrm{left}}\le 4$.
+    Consequently, at $D=6$ and $r\ge 12$, $\dim_{\C} U'\le 2$ contradicts
+    $3\le\dim_{\C} U'$ in~(\ref{eq:ch10_d6_r12_lock}), while for any rank-$3$
+    $B\in S_1(K)$ and orthogonal projection $P'$ onto $\ran(B)$,
+    $\dim_{\C} K_{P'}^{\mathrm{left}}\le 1$ gives
+    $\dim_{\C}(B W)\le\dim_{\C}(V\cap\ran(C\mapsto B C))
+        =18+\dim_{\C} K_{P'}^{\mathrm{left}}-r\le 18+1-12=7$, closing by~(4b).
     Passing to $K^{[n]}$ yields the blocked-power corollaries.
 \end{proof}
 
 \begin{theorem}[Two-shot codimension-$31$ upgrades ($D\le 15$ and general $D$)
-    and $D=8$ left-projection locks]
+        and $D=8$ left-projection locks]
     \label{thm:confusability_twoshot_codim31_and_d8_projection_locks}
     \lean{Kraus.finrank_projSupportedSubmodule_le_twentyFour_of_le_fifteen_of_rank_eq_seven,
         Kraus.not_hasKShotZeroErrorBit_two_of_le_fifteen_of_codim_le_thirtyOne,
@@ -4916,26 +4954,27 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
         def:two_copy_output_support, def:kraus_block}
     Let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on $\MN{D}$ whose map
     $\E_K$ is positivity-improving (without trace preservation), with
-    $r=\dim_{\C} S_1(K)$.
+    $r=\dim_{\C} S_1(K)$ and $W=S(K)^\perp$.
     \begin{enumerate}
         \item (Two-shot codimension-$31$ upgrade to $D\le 15$ and arbitrary
               $D$.)
               \begin{enumerate}
                   \item If $D\le 15$, then every rank-$7$ matrix $P\in\MN{D}$
                         satisfies $\dim_{\C} W_P\le 24$, and whenever
-                        $\codim_{\C} S(K)\le 31$, $\E_K$ admits no two-shot
+                        $\dim_{\C} S(K)^\perp\le 31$ (equivalently
+                        $D^2\le\dim_{\C} S(K)+31$), $\E_K$ admits no two-shot
                         zero-error bit (and likewise for $\E_K^n$).
                   \item In arbitrary dimension $D$, if every nonzero
                         $A\in S_1(K)$ satisfies $\rank(A)>D-7$ and
-                        $\codim_{\C} S(K)\le 31$, then $\E_K$ admits no
+                        $\dim_{\C} S(K)^\perp\le 31$ (equivalently
+                        $D^2\le\dim_{\C} S(K)+31$), then $\E_K$ admits no
                         two-shot zero-error bit (and likewise for $\E_K^n$).
               \end{enumerate}
         \item (Universal $D=8$ two-shot output-support bounds.) If $D=8$ and
               nonzero $X,Y\in\MN{8}$ satisfy the two-shot orthogonality
-              condition $\tr(Y^\dagger A X B^{\mathsf{T}})=0$ for all
+              condition $\tr(Y^\dagger A X B^T)=0$ for all
               $A,B\in S(K)$, then the two-copy output-support complements
-              $W_X=\mathcal{O}_K(X)^\perp$ and $W_Y=\mathcal{O}_K(Y)^\perp$
-              satisfy
+              $W_X=O_X^\perp$ and $W_Y=O_Y^\perp$ satisfy
               \begin{align}
                   31\le\dim_{\C} W_X\le 33,
                   \qquad
@@ -4943,97 +4982,156 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
                   \label{eq:ch10_d8_output_support_bounds}
               \end{align}
         \item (No-rank-$\le 2$ left-projection theorem and left-kernel lower
-              bound at $D=8$ two-shot.) Assume $D=8$ and $\E_K$ admits a
-              two-shot zero-error bit. Let $P'\in\MN{8}$ be a rank-$4$
-              orthogonal projection whose left kernel
-              $K_{P'}=\{A\in S_1(K) : P' A=0\}$ is nonzero. Then:
+              bound at $D=8$ two-shot.) Assume $D=8$, $\E_K$ admits a two-shot
+              zero-error bit, and $P'\in\MN{8}$ is a rank-$4$ orthogonal
+              projection whose left kernel
+              $K_{P'}^{\mathrm{left}}=\{A\in S_1(K) : P' A=0\}$ is nonzero.
+              Then:
               \begin{enumerate}
                   \item For every $C\in S_1(K)$ with $P' C\neq 0$,
                         $\rank(P' C)\ge 3$.
-                  \item $\dim_{\C} K_{P'}\ge r-12$.
-                  \item Consequently, at $D=8$, any rank-$4$ orthogonal
-                        projection $Q'$ with $1\le\dim_{\C} K_{Q'}\le 2$
-                        (unconditionally across all $r$) or with
-                        $1\le\dim_{\C} K_{Q'}\le 3$ and $r\ge 16$ rules out any
-                        two-shot zero-error bit (and likewise for $\E_K^n$).
-                  \item If $r\ge 16$, $B\in S_1(K)$ has $\rank(B)=4$, and $P'$
-                        is the orthogonal projection onto $\ran(B)$, then
-                        \begin{align}
-                            \dim_{\C} K_{P'}=4,
-                            \qquad
-                            \dim_{\C} K_{\Id-P'}=4.
-                            \label{eq:ch10_d8_r16_exact_kernels}
-                        \end{align}
+                  \item $\dim_{\C} K_{P'}^{\mathrm{left}}\ge r-12$.
               \end{enumerate}
-        \item (Bilinear output-compression ceiling at $D=8$.) Let $K$ be a
-              Kraus family on $\MN{8}$ whose span $S_1(K)$ avoids rank $\le 3$,
-              let $X\in\MN{8}$ have $\rank(X)=8$, and let $P\in\MN{8}$ be a
-              rank-$4$ orthogonal projection with
-              $\dim_{\C}\{A\in S_1(K) : P A=0\}\ge 4$. Setting $Q_F=\Id-P$ and
-              $R_F=Q_F^{\mathsf{T}}$, the compressed output complement satisfies
+        \item (Range/complement left-kernel lock at $D=8$, $r\ge 16$ two-shot.)
+              Assume $D=8$, $r\ge 16$, and $\E_K$ admits a two-shot zero-error
+              bit. For any rank-$4$ matrix $B\in S_1(K)$ and orthogonal
+              projection $P'\in\MN{8}$ onto $\ran(B)$,
               \begin{align}
-                  \dim_{\C}\{R_F Z Q_F : Z\in\mathcal{O}_K(X)^\perp\}\le 12.
+                  \dim_{\C} K_{P'}^{\mathrm{left}}=4,
+                  \qquad
+                  \dim_{\C} K_{\Id-P'}^{\mathrm{left}}=4.
+                  \label{eq:ch10_d8_r16_exact_kernels}
+              \end{align}
+        \item (Left-kernel two-shot closures at $D=8$.) At $D=8$, for any
+              rank-$4$ orthogonal projection $Q'\in\MN{8}$ with
+              $K_{Q'}^{\mathrm{left}}=\{A\in S_1(K) : Q' A=0\}$, if
+              $1\le\dim_{\C} K_{Q'}^{\mathrm{left}}\le 2$ (unconditionally), or
+              if $r\ge 16$ and $1\le\dim_{\C} K_{Q'}^{\mathrm{left}}\le 3$,
+              then $\E_K$ admits no two-shot zero-error bit (and likewise for
+              $\E_K^n$).
+        \item (Bilinear output-compression ceiling at $D=8$.) Let $K$ be a
+              finite Kraus family on $\MN{8}$ whose span $S_1(K)$ avoids rank
+              $\le 3$, let $X\in\MN{8}$ have $\rank(X)=8$, and let $P\in\MN{8}$
+              be a rank-$4$ orthogonal projection with
+              $\dim_{\C} K_P^{\mathrm{left}}\ge 4$, where
+              $K_P^{\mathrm{left}}=\{A\in S_1(K) : P A=0\}$. Setting
+              $Q_F=\Id-P$ and $R_F=Q_F^T$, the compressed output complement
+              satisfies
+              \begin{align}
+                  \dim_{\C}\{R_F Z Q_F : Z\in O_X^\perp\}\le 12.
                   \label{eq:ch10_d8_output_compression_le12}
               \end{align}
     \end{enumerate}
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:confusability_span_unital_star,
+    \uses{prop:positivity_improving_le_wielandt_index,
+        thm:confusability_span_unital_star,
+        thm:confusability_span_kshot_char,
         thm:confusability_span_rank_obstructions,
-        thm:rect_two_sided_rank_sum_and_bound,
+        lem:confusability_span_two_shot_rank_sum,
+        thm:confusability_span_two_shot_codim_twelve,
         thm:determinantal_rank_avoiding_subspace_bound,
+        thm:confusability_span_two_shot_codim_twenty_three,
+        thm:rect_two_sided_rank_sum_and_bound,
+        thm:kraus_rank_lower_bound_positivity_improving,
+        thm:confusability_span_right_mul_and_adjoint_kernel,
+        thm:confusability_span_rank_four_avoiding_bounds,
+        thm:confusability_span_subspace_slice_bounds,
         thm:confusability_asymmetric_slice_engine,
+        thm:confusability_two_shot_slice_closures,
         thm:confusability_grassmann_slice_and_codim_closures,
         thm:confusability_output_support_compression_d8,
         thm:confusability_bilinear_flag_and_d6_r13_closure,
         thm:kraus_transfer_map_block}
-    For~(1), if every rank-$7$ orthogonal projection $P$ admits $B\in S_1(K)$
-    with $1\le\rank(B P)\le 5$, then (\ref{eq:ch10_asym_slice_left}) gives
-    $\dim_{\C} W_P\le(5-1)\cdot 6=24$, and on any two-shot orthogonal pair
-    $(X,Y)$ with $\rank(X)\le\rank(Y)$ (by symmetry) and $\dim_{\C} W\le 31$,
-    the sum of the two slice dimensions forces $\rank(X)=7$ while the selector
-    gives $\le 24+24=48<49$ at $(7,7)$ and $\le 55/2+55/2=55<56$ at
-    $\rank(Y)\ge 8$. For~(1a), $D\le 15$ satisfies $2D-1>(D-5)(7-5)$ so
-    Theorem~\ref{thm:confusability_asymmetric_slice_engine}(2) supplies the
-    selector directly; for~(1b), avoiding rank $\le D-7$ makes $A\mapsto A P$
-    injective on $S_1(K)$ so
-    $\dim_{\C}(S_1(K) P)=r\ge 2D-1>2(D-5)=(D-5)(7-5)$ again produces $B$ with
-    $1\le\rank(B P)\le 5$.
+    For~(1), suppose a rank-$7$ matrix $P\in\MN{D}$ admits $B\in S_1(K)$ with
+    $1\le b=\rank(B P)\le 5$; then (\ref{eq:ch10_slice_rank_nullity}) gives
+    $\dim_{\C} W_P\le 6(b-1)+5(5-b)=19+b\le 24$. Whenever every rank-$7$
+    orthogonal projection $P$ admits such a selector $B$ and
+    $\dim_{\C} W\le 31$, any two-shot witness reshapes via
+    Theorem~\ref{thm:confusability_span_kshot_char} and
+    Lemma~\ref{lem:confusability_span_two_shot_rank_sum}(1) to a two-shot
+    orthogonal pair $(X,Y)$ with $\rank(X)\le\rank(Y)$ (by symmetry). Letting
+    $w_1=\dim_{\C}(W\cap\ran(C\mapsto X^T C (Y^T)^\dagger))$ and
+    $w_2=\dim_{\C}(W\cap\ran(C\mapsto X C Y^\dagger))$,
+    Lemma~\ref{lem:confusability_span_two_shot_rank_sum}(2) gives
+    $\rank(X)\rank(Y)\le w_1+w_2$ with $w_1,w_2\le 31$; together with
+    Theorem~\ref{thm:confusability_span_two_shot_codim_twelve},
+    Theorem~\ref{thm:confusability_span_two_shot_codim_twenty_three}, and
+    (\ref{eq:ch10_grassmann_slice_left}), this forces $\rank(X)=7$. Applying
+    the rank-$7$ selector to orthogonal projections onto $\ran(X^T)$ and
+    $\ran(X)$ then yields $w_1,w_2\le 6(b-1)+5(5-b)=19+b\le 24$ via
+    (\ref{eq:ch10_asym_slice_left}) and hence $w_1+w_2\le 24+24=48<49$ at
+    $\rank(Y)=7$, while at $\rank(Y)\ge 8$ the bound $\dim_{\C} W_P\le 24$
+    from~(\ref{eq:ch10_slice_rank_nullity}) and
+    (\ref{eq:ch10_grassmann_slice_left}) give
+    $2w_1,2w_2\le 55\implies w_1+w_2\le 54<56\le 7\rank(Y)$, a contradiction.
+    For~(1a), $D\le 15$ (with $D\ge 7$) satisfies
+    $(D-5)(7-5)=2(D-5)<D+7-1$ (which holds if and only if $D\le 15$), so
+    Theorem~\ref{thm:confusability_span_subspace_slice_bounds}(1) supplies the
+    selector directly for every rank-$7$ $P\in\MN{D}$ (yielding
+    $\dim_{\C} W_P\le 24$ and the codimension-$31$ closure). For~(1b), avoiding
+    rank $\le D-7$ makes $A\mapsto A P$ injective on $S_1(K)$ for every
+    rank-$7$ orthogonal projection $P$, so
+    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving} gives
+    $\dim_{\C}(S_1(K) P)=r\ge 2D-1>2(D-5)=(D-5)(7-5)$, and
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) again
+    produces $B\in S_1(K)$ with $1\le\rank(B P)\le 5$. Passing to $K^{[n]}$ via
+    Theorem~\ref{thm:kraus_transfer_map_block} yields the blocked-power claims.
 
-    For~(2), full-rank forcing gives $\rank(X)=\rank(Y)=8$, and avoiding
-    rank-$3$ in $W$ or rank-$\le 3,5$ in $S_1(K)$ supplies a rank-$4$ matrix
-    $B\in S_1(K)$. Splitting $W_X^\dagger$ by right multiplication by
-    $(X B^{\mathsf{T}})^\dagger$ maps into $V\cap\ran(C\mapsto C(X B^{\mathsf{T}})^\dagger)$,
-    which avoids rank $1$ and has dimension $\le 7(4-1)=21$, while its
-    conjugated kernel consists of elements of $W_X$ (which avoids rank $\le 2$)
-    supported on $\ker(B^{\mathsf{T}})$ (dimension $4$), contributing at most
-    $(4-2)\cdot 6=12$. Thus $\dim_{\C} W_X\le 33$ and symmetrically
-    $\dim_{\C} W_Y\le 33$; combining with $\dim_{\C} W_X+\dim_{\C} W_Y\ge 64$
+    For~(2), full-rank forcing
+    (Theorem~\ref{thm:confusability_two_shot_slice_closures}(2)) gives
+    $\rank(X)=\rank(Y)=8$, while
+    Theorem~\ref{thm:confusability_span_rank_four_avoiding_bounds}(4),
+    Theorem~\ref{thm:confusability_span_right_mul_and_adjoint_kernel}(2), and
+    Theorem~\ref{thm:confusability_two_shot_slice_closures}(3)--(4) supply a
+    rank-$4$ matrix $B\in S_1(K)$. Splitting $W_X^\dagger$ by right
+    multiplication by $(X B^T)^\dagger$ maps into
+    $V\cap\ran(C\mapsto C(X B^T)^\dagger)$, which avoids rank $1$ and has
+    dimension $\le 7(4-1)=21$, while its conjugated kernel consists of elements
+    of $W_X$ (which avoids rank $\le 2$) supported on $\ker(B^T)$ (dimension
+    $4$), contributing at most $(4-2)\cdot 6=12$. Thus $\dim_{\C} W_X\le 33$
+    and symmetrically $\dim_{\C} W_Y\le 33$; combining with
+    $\dim_{\C} W_X+\dim_{\C} W_Y\ge 64$
     yields~(\ref{eq:ch10_d8_output_support_bounds}).
 
     For~(3a), suppose $1\le b=\rank(P' C)\le 2$ for some $C\in S_1(K)$. Put
-    $Q_F=\Id-P'$, $R_F=Q_F^{\mathsf{T}}$, and $P_F^{\mathsf{T}}=(P')^{\mathsf{T}}$,
-    and pick nonzero $B_0\in K_{P'}$ (which has rank $4$ and is injective on
+    $Q_F=\Id-P'$, $R_F=Q_F^T$, and $P_F^T=(P')^T$, and pick nonzero
+    $B_0\in K_{P'}^{\mathrm{left}}$ (which has rank $4$ and is injective on
     $\ran(Q_F)$ as $B_0^\dagger$). Then $R_F W_X$ avoids rank $1$: a rank-$1$
-    matrix $R_F M=\ketbra{u}{w}$ satisfies $B_0^{\mathsf{T}} u\neq 0$, whence
-    $z=X B_0^{\mathsf{T}} u\neq 0$ and trace orthogonality to $K_i X B_0^{\mathsf{T}}$
-    makes $w$ orthogonal to $S_1(K) z=\C^8$. Hence $\dim_{\C}(R_F W_X)\le 21$,
-    leaving $K_g=\{M\in W_X : R_F M=0\}$ of dimension $\ge 31-21=10$. Every
-    $M\in K_g$ satisfies $P_F^{\mathsf{T}} M=M$; splitting $K_g^\dagger$ by
-    right multiplication by $(X(P' C)^{\mathsf{T}})^\dagger$ bounds
-    $\dim_{\C} K_g\le 7(b-1)+(4-b-2)\cdot 6\le 7<10$, contradiction. For~(3b),
+    matrix $R_F M=\ketbra{u}{w}$ satisfies $B_0^T u\neq 0$, whence
+    $z=X B_0^T u\neq 0$ and trace orthogonality to $K_i X B_0^T$ makes $w$
+    orthogonal to $S_1(K) z=\C^8$ (by
+    Proposition~\ref{prop:positivity_improving_le_wielandt_index}). Hence
+    $\dim_{\C}(R_F W_X)\le 21$, leaving $K_g=\{M\in W_X : R_F M=0\}$ of
+    dimension $\ge 31-21=10$. Every $M\in K_g$ satisfies $P_F^T M=M$;
+    splitting $K_g^\dagger$ by right multiplication by $(X(P' C)^T)^\dagger$
+    bounds $\dim_{\C} K_g\le 7(b-1)+(4-b-2)\cdot 6\le 7<10$, contradiction.
+    For~(3b),
     Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) on
     $P' S_1(K)$ (which avoids rank $\le 2$ by~(3a)) gives
-    $\dim_{\C}(P' S_1(K))\le(4-2)(8-2)=12$, so $\dim_{\C} K_{P'}\ge r-12$.
-    Item~(3c) follows immediately from $r\ge 15$ (or $r\ge 16$), and~(3d)
-    combines~(3b) for $\Id-P'$ (which contains $B\neq 0$) with
-    (\ref{eq:ch10_d8_kernel_ceilings}) and
-    Theorem~\ref{thm:confusability_output_support_compression_d8}(4).
+    $\dim_{\C}(P' S_1(K))\le(4-2)(8-2)=12$, so
+    $\dim_{\C} K_{P'}^{\mathrm{left}}\ge r-12$.
 
-    For~(4), assume toward contradiction that
-    $U=\{R_F Z Q_F : Z\in\mathcal{O}_K(X)^\perp\}$ has dimension $\ge 13$. Its
-    complement $T=U^\perp\cap\ran(C\mapsto Q_F C R_F)$ has dimension
+    For~(4), $B\in K_{\Id-P'}^{\mathrm{left}}$ is nonzero, so~(3b) for
+    $\Id-P'$ and (\ref{eq:ch10_d8_kernel_ceilings}) force
+    $\dim_{\C} K_{\Id-P'}^{\mathrm{left}}=4$, while
+    Theorem~\ref{thm:confusability_output_support_compression_d8}(3) (using
+    $\ker(A\mapsto B^\dagger A)=K_{P'}^{\mathrm{left}}$) and
+    (\ref{eq:ch10_d8_kernel_ceilings}) force
+    $\dim_{\C} K_{P'}^{\mathrm{left}}=4$,
+    proving~(\ref{eq:ch10_d8_r16_exact_kernels}).
+
+    For~(5), if $\E_K$ admitted a two-shot zero-error bit, then~(3b) together
+    with $r\ge 15$
+    (Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}) or
+    $r\ge 16$ would yield $\dim_{\C} K_{Q'}^{\mathrm{left}}\ge 3$ (resp.\
+    $\ge 4$), contradicting the hypothesis; passing to $K^{[n]}$ gives the
+    iterated claims.
+
+    For~(6), assume toward contradiction that
+    $U=\{R_F Z Q_F : Z\in O_X^\perp\}$ has dimension $\ge 13$. Its complement
+    $T=U^\perp\cap\ran(C\mapsto Q_F C R_F)$ has dimension
     $k=16-\dim_{\C} U\le 3$, spanned by $H_0,H_1,H_2\in T$. Viewing
     $H_0^\dagger,H_1^\dagger$ as maps $\ran(Q_F)\to\ran(R_F)$ between
     $4$-dimensional spaces produces a nonzero $b_8\in\ran(Q_F)$ such that
@@ -5041,12 +5139,12 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     the codimension-$\le 2$ subspace
     $F=\{a\in\ran(R_F) : \langle w_1,a\rangle=\langle w_2,a\rangle=0\}$ has
     dimension $\ge 2$ and satisfies $\ketbra{a}{b_8}\in U$ for every $a\in F$.
-    Since every nonzero $A\in K_F=\{A\in S_1(K) : P A=0\}$ has $\rank(A)=4$ and
-    $Q_F A=A$, each $A^\dagger$ is injective on $\ran(Q_F)$ and each
-    $X A^{\mathsf{T}}$ is injective on $\ran(R_F)$. Trace orthogonality of
-    $\mathcal{O}_K(X)^\perp$ to $A X B^{\mathsf{T}}$ makes
-    $\spn_{\C}\{X B^{\mathsf{T}} a : B\in K_F,\,a\in F\}$ (dimension
-    $\ge 4+2-1=5$ by~(\ref{eq:ch10_general_bilinear_vec})) orthogonal in
-    $\C^8$ to $\{A^\dagger b_8 : A\in K_F\}$ (dimension $\ge 4$), contradicting
-    $5+4>8$.
+    Since every nonzero $A\in K_P^{\mathrm{left}}$ has $\rank(A)=4$ and
+    $Q_F A=A$, each $A^\dagger$ is injective on $\ran(Q_F)$ and each $X A^T$ is
+    injective on $\ran(R_F)$. Trace orthogonality of $O_X^\perp$ to
+    $A X B^T$ makes
+    $\spn_{\C}\{X B^T a : B\in K_P^{\mathrm{left}},\,a\in F\}$ (dimension
+    $\ge 4+2-1=5$ by~(\ref{eq:ch10_general_bilinear_vec})) orthogonal in $\C^8$
+    to $\{A^\dagger b_8 : A\in K_P^{\mathrm{left}}\}$ (dimension $\ge 4$),
+    contradicting $5+4>8$.
 \end{proof}

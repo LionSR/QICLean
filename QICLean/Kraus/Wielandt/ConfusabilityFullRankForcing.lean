@@ -28,12 +28,13 @@ Develops **Engine G** (without trace preservation) for a positivity-improving Kr
 
 noncomputable section
 
-open scoped Matrix ComplexOrder MatrixOrder BigOperators InnerProductSpace
+open scoped Matrix ComplexOrder
 open Matrix
 
 namespace Kraus
 
 variable {D : ℕ}
+
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 
@@ -46,10 +47,7 @@ private lemma one_le_rank_of_ne_zero_fr {m n : ℕ} {M : Matrix (Fin m) (Fin n) 
     have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
       (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
     simpa [mulVec_single_one] using congrFun hz a
-private lemma rank_one_mat_fr : (1 : Mat).rank = D := by
-  change Module.finrank ℂ (LinearMap.range (1 : Mat).mulVecLin) = D
-  rw [show LinearMap.range (1 : Mat).mulVecLin = ⊤ from eq_top_iff.mpr fun v _ ↦ ⟨v, by simp⟩,
-    finrank_top, Module.finrank_pi, Fintype.card_fin]
+
 private lemma rank_one_sub_idem_fr {P : Mat} (hPidem : P * P = P) : (1 - P).rank = D - P.rank := by
   have hrange : LinearMap.range (1 - P).mulVecLin = LinearMap.ker P.mulVecLin := by
     ext v; exact ⟨by rintro ⟨w, rfl⟩; simp [mulVec_sub, mulVec_mulVec, hPidem],
@@ -58,6 +56,7 @@ private lemma rank_one_sub_idem_fr {P : Mat} (hPidem : P * P = P) : (1 - P).rank
   rw [Module.finrank_pi, Fintype.card_fin] at hrn
   change Module.finrank ℂ (LinearMap.range (1 - P).mulVecLin) =
     D - Module.finrank ℂ (LinearMap.range P.mulVecLin); rw [hrange]; omega
+
 private lemma finrank_orth_add_confSpan_fr {ι : Type*} (K : ι → Mat) :
     Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
       Module.finrank ℂ (confusabilitySpan K) = D ^ 2 := by
@@ -65,6 +64,7 @@ private lemma finrank_orth_add_confSpan_fr {ι : Type*} (K : ι → Mat) :
     (Matrix.traceBilinForm_nondegenerate (n := Fin D)) (confusabilitySpan K)
   have h2 : Module.finrank ℂ Mat = D ^ 2 := by rw [Module.finrank_matrix]; simp [sq]
   have h3 := Submodule.finrank_le (confusabilitySpan K); omega
+
 private lemma conjTranspose_mem_orth_confSpan_fr {ι : Type*} (K : ι → Mat)
     {Z : Mat} (hZ : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) :
     Zᴴ ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) := by
@@ -73,6 +73,7 @@ private lemma conjTranspose_mem_orth_confSpan_fr {ι : Type*} (K : ι → Mat)
   rw [Matrix.traceBilinForm_apply, show (X * Zᴴ).trace = star ((Xᴴ * Z).trace) by
     rw [← trace_conjTranspose, conjTranspose_mul, conjTranspose_conjTranspose, trace_mul_comm],
     h0, star_zero]
+
 private lemma finrank_eq_of_conjTranspose_iff_fr {U V : Submodule ℂ Mat}
     (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
     Module.finrank ℂ V = Module.finrank ℂ U := by
@@ -85,12 +86,13 @@ private lemma finrank_eq_of_conjTranspose_iff_fr {U V : Submodule ℂ Mat}
       right_inv := fun _ ↦ Subtype.ext (conjTranspose_conjTranspose _) }
   have h1 := Module.finrank_mul_finrank ℝ ℂ U; have h2 := Module.finrank_mul_finrank ℝ ℂ V
   have h3 := e.finrank_eq; rw [Complex.finrank_real_complex] at h1 h2; omega
+
 private lemma proj_mul_eq_self_of_col_mem_range_fr {P Z : Mat} (hPidem : P * P = P)
     (hcol : ∀ j, Z.col j ∈ LinearMap.range P.mulVecLin) : P * Z = Z := by
   ext i j; obtain ⟨v, hv⟩ := hcol j
-  have hfix : P *ᵥ Z.col j = Z.col j := by rw [← hv, mulVecLin_apply, mulVec_mulVec, hPidem]
-  exact (show (P * Z) i j = (P *ᵥ Z.col j) i by
-    rw [← mulVec_single_one Z j, mulVec_mulVec, mulVec_single_one]; rfl).trans (congrFun hfix i)
+  exact congrFun (show P *ᵥ Z.col j = Z.col j by
+    rw [← hv, mulVecLin_apply, mulVec_mulVec, hPidem]) i
+
 private lemma finrank_map_add_inf_ker_fr (S : Submodule ℂ Mat) (f : Mat →ₗ[ℂ] Mat) :
     Module.finrank ℂ (S.map f) + Module.finrank ℂ (S ⊓ LinearMap.ker f : Submodule ℂ Mat) =
       Module.finrank ℂ S := by
@@ -99,6 +101,7 @@ private lemma finrank_map_add_inf_ker_fr (S : Submodule ℂ Mat) (f : Mat →ₗ
     ← Submodule.finrank_map_subtype_eq S (LinearMap.ker (f.domRestrict S)),
     show (LinearMap.ker (f.domRestrict S)).map S.subtype =
       (S ⊓ LinearMap.ker f : Submodule ℂ Mat) by ext M; simp [and_comm]] at hrn
+
 private lemma not_hasKShotZeroErrorBit_zero_fr (E : Mat →ₗ[ℂ] Mat) :
     ¬ HasKShotZeroErrorBit 0 E := by
   rintro ⟨ρ₀, ρ₁, _, h0t, _, h1t, horth⟩
@@ -196,11 +199,13 @@ private lemma finrank_projSupported_le_four_of_no_rank_three {ι : Type*} [Finty
       have := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hne
         ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ.1); have := hno3 Z hZ; omega
   rwa [hP5] at h
+
 private lemma finrank_orth_le_fourteen_eq_six_fr {ι : Type*} [Fintype ι]
     (K : ι → Mat6) (hPI : IsPositivityImproving (mapLM K)) :
     Module.finrank ℂ ((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)) ≤ 14 := by
   have := finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_sqrt (D := 6) (by omega) K hPI
   have : 3 ≤ Nat.sqrt (2 * 6 - 2) := Nat.le_sqrt.mpr (by omega); omega
+
 private lemma rank_eq_sub_of_mul_proj_eq_zero_six {ι : Type*} (K : ι → Mat6)
     (hno2 : ∀ A ∈ wordSpan K 1, A ≠ 0 → 3 ≤ A.rank) {P : Mat6} (hPidem : P * P = P)
     (hP3 : P.rank = 3) : ∀ A ∈ wordSpan K 1, A * P = 0 → A ≠ 0 → A.rank = (1 - P).rank := by
@@ -255,11 +260,10 @@ theorem finrank_projSupportedSubmodule_le_six_of_rank_eq_five_of_rank_gt {ι : T
             simpa [conjTranspose_mul] using congrArg conjTranspose (show Z * Bᴴ = 0 from hZ.2)⟩)
       have hP₀_of : ∀ Z ∈ WP, B * Z = 0 → P₀ * Z = Z := fun Z hZ hBZ ↦
         proj_mul_eq_self_of_col_mem_range_fr hP₀idem fun j ↦ by
-          rw [hP₀range]; refine ⟨⟨Z.col j, ⟨Z.col j, by
-            rw [mulVecLin_apply, ← mulVec_single_one Z j, mulVec_mulVec, hZ.2.1,
-              mulVec_single_one]⟩⟩, by
-            change B *ᵥ Z.col j = 0
-            rw [← mulVec_single_one Z j, mulVec_mulVec, hBZ, zero_mulVec], rfl⟩
+          rw [hP₀range]
+          refine ⟨⟨Z.col j, ⟨Z.col j, by
+            rw [mulVecLin_apply, ← col_mul_eq_mulVec_col, hZ.2.1]⟩⟩,
+            by change B *ᵥ Z.col j = 0; rw [← col_mul_eq_mulVec_col, hBZ]; rfl, rfl⟩
       have hZP₀ : ∀ Z ∈ KBadj, Z * P₀ = Z := fun Z hZ ↦ by
         have hBZh : B * Zᴴ = 0 := by
           simpa [conjTranspose_mul] using congrArg conjTranspose (show Z * Bᴴ = 0 from hZ.2)
@@ -328,7 +332,9 @@ theorem not_hasRegularizedZeroErrorCapacity_of_codim_le_ten_of_rank_gt_sub_five
     (hcodim : D ^ 2 ≤ Module.finrank ℂ (confusabilitySpan K) + 10) :
     ¬ HasRegularizedZeroErrorCapacity (mapLM K) := fun ⟨k, _, hbit⟩ ↦
   not_hasKShotZeroErrorBit_of_codim_le_ten_of_rank_gt_sub_five K hPI hno hcodim k hbit
-/-- Blocked-power form of `..._codim_le_ten_of_rank_gt_sub_five`. -/
+
+/-- Blocked-power form of
+`not_hasRegularizedZeroErrorCapacity_of_codim_le_ten_of_rank_gt_sub_five`. -/
 theorem not_hasRegularizedZeroErrorCapacity_pow_of_codim_le_ten_of_rank_gt_sub_five
     {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
     (hPI : IsPositivityImproving ((mapLM K) ^ n))
@@ -463,15 +469,7 @@ theorem isPositivityImproving_of_confusabilitySpan_rank_gt_one {ι κ : Type*} [
           simpa [eLp, dotProduct, star_sum, star_mul', mul_comm] using congrArg star h0
         have hzero : vecMulVec v (star (eLp u)) = 0 := by
           by_contra hne; have := hS _ hmemS hne
-          have hle : (vecMulVec v (star (eLp u))).rank ≤ 1 :=
-            (Submodule.finrank_mono (t := Submodule.span ℂ ({v} : Set (Fin D → ℂ))) <| by
-              rintro _ ⟨w, rfl⟩; rw [mulVecLin_apply,
-                show vecMulVec v (star (eLp u)) *ᵥ w = dotProduct (star (eLp u)) w • v by
-                  funext i; simp [mulVec, dotProduct, vecMulVec_apply, Finset.mul_sum,
-                    mul_comm, mul_left_comm]]
-              exact Submodule.smul_mem _ _ (Submodule.subset_span rfl)).trans
-              (finrank_span_singleton hv).le
-          omega
+          have := Matrix.rank_vecMulVec_le v (star (eLp u)); omega
         obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hv; funext j
         exact star_eq_zero.mp ((mul_eq_zero.mp (by
           simpa [vecMulVec_apply] using congrFun (congrFun hzero i₀) j)).resolve_left hi₀)
@@ -555,6 +553,7 @@ theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_four_le_rightKernel {ι
       (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P) : Submodule ℂ Mat6)) :
     ¬ HasRegularizedZeroErrorCapacity (mapLM K) := fun ⟨k, _, hbit⟩ ↦
   not_hasKShotZeroErrorBit_of_eq_six_of_four_le_rightKernel K hPI hPh hPidem hP3 hKP4 k hbit
+
 /-- Blocked-power form of `not_hasRegularizedZeroErrorCapacity_of_eq_six_of_four_le_rightKernel`. -/
 theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_four_le_rightKernel
     {ι : Type*} [Fintype ι] (K : ι → Mat6) {n : ℕ}
@@ -566,7 +565,9 @@ theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_four_le_rightKernel
   rw [← transferMap_block K n] at hPI ⊢
   exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_four_le_rightKernel
     (block K n) hPI hPh hPidem hP3 hKP4
-/-- **Complete \(D = 6\) all-shot closure for \(\dim(B W) \le 7\) (Engine G5b, no TP).** -/
+
+/-- **Complete \(D = 6\) all-shot closure for \(\dim(B W) \le 7\) (Engine G5b, without trace
+preservation).** -/
 theorem not_hasKShotZeroErrorBit_of_eq_six_of_mulLeft_le_seven {ι : Type*} [Fintype ι]
     (K : ι → Mat6) (hPI : IsPositivityImproving (mapLM K)) {B : Mat6} (hB3 : B.rank = 3)
     (hBW7 : Module.finrank ℂ (((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)).map
@@ -583,12 +584,14 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_mulLeft_le_seven {ι : Type*} [Fin
     K hS hPh hPidem hPrange
   dsimp only at hinv; rw [hB3, hWP0] at hinv; have hadd := finrank_orth_add_confSpan_fr K
   exact not_hasKShotZeroErrorBit_of_le_nine_of_codim_le_ten (by omega) K hPI (by omega) k hbit
+
 /-- Regularized form of `not_hasKShotZeroErrorBit_of_eq_six_of_mulLeft_le_seven`. -/
 theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_mulLeft_le_seven {ι : Type*} [Fintype ι]
     (K : ι → Mat6) (hPI : IsPositivityImproving (mapLM K)) {B : Mat6} (hB3 : B.rank = 3)
     (hBW7 : Module.finrank ℂ (((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)).map
       (LinearMap.mulLeft ℂ B)) ≤ 7) : ¬ HasRegularizedZeroErrorCapacity (mapLM K) :=
   fun ⟨k, _, hbit⟩ ↦ not_hasKShotZeroErrorBit_of_eq_six_of_mulLeft_le_seven K hPI hB3 hBW7 k hbit
+
 /-- Blocked-power form of `not_hasRegularizedZeroErrorCapacity_of_eq_six_of_mulLeft_le_seven`. -/
 theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_mulLeft_le_seven
     {ι : Type*} [Fintype ι] (K : ι → Mat6) {n : ℕ}
@@ -613,7 +616,7 @@ private lemma finrank_orth_conjKrausSpan_inf_range_mulLeft_eq_six {ι : Type*}
   rw [show (LinearMap.mulLeft ℂ (1 : Mat6)ᴴ).comp (LinearMap.mulRight ℂ B) =
         LinearMap.mulRight ℂ B by ext M i j; simp,
       show (LinearMap.mulLeft ℂ B).comp (LinearMap.mulRight ℂ (1 : Mat6)ᴴ) =
-        LinearMap.mulLeft ℂ B by ext M i j; simp, hB3, rank_one_mat_fr] at hsum
+        LinearMap.mulLeft ℂ B by ext M i j; simp, hB3, Matrix.rank_one, Fintype.card_fin] at hsum
   have hrn := finrank_map_add_inf_ker_fr (conjKrausSpan K) (LinearMap.mulRight ℂ B)
   have hfin_conj : Module.finrank ℂ (conjKrausSpan K) = krausRank K :=
     finrank_eq_of_conjTranspose_iff_fr
@@ -629,7 +632,7 @@ private lemma finrank_orth_conjKrausSpan_inf_range_mulLeft_eq_six {ι : Type*}
         simp [mul_apply, dotProduct, col_apply,
           fun k ↦ by simpa [conjTranspose_apply] using congrFun (congrFun hP'h.symm i) k]
       rw [h1, ← hv, mulVecLin_apply, star_mulVec, ← dotProduct_mulVec,
-        show Bᴴ *ᵥ A.col j = 0 by rw [← mulVec_single_one A j, mulVec_mulVec, hBhA, zero_mulVec],
+        show Bᴴ *ᵥ A.col j = 0 by rw [← col_mul_eq_mulVec_col, hBhA]; rfl,
         dotProduct_zero]; rfl
     · intro hPA
       have hBhP : Bᴴ * P' = Bᴴ := by
@@ -705,8 +708,7 @@ theorem struct_of_succShot_eq_six_of_twelve_le_krausRank {ι : Type*} [Fintype �
   have hZ₀hP : Z₀ᴴ * P = Z₀ᴴ := by
     simpa only [conjTranspose_mul, hPh] using congrArg conjTranspose
       (proj_mul_eq_self_of_col_mem_range_fr hPidem fun j ↦ by
-        rw [hPrange]; change B *ᵥ Z₀.col j = 0
-        rw [← mulVec_single_one Z₀ j, mulVec_mulVec, hBZ₀, zero_mulVec])
+        rw [hPrange]; change B *ᵥ Z₀.col j = 0; rw [← col_mul_eq_mulVec_col, hBZ₀]; rfl)
   have hgrn := finrank_map_add_inf_ker_fr (wordSpan K 1) (LinearMap.mulRight ℂ Z₀ᴴ)
   have hgran_mono : Module.finrank ℂ ((wordSpan K 1).map (LinearMap.mulRight ℂ Z₀ᴴ)) ≤
       Module.finrank ℂ ((Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K) ⊓
@@ -725,9 +727,8 @@ theorem struct_of_succShot_eq_six_of_twelve_le_krausRank {ι : Type*} [Fintype �
         change A * P₂ = 0; ext i j
         obtain ⟨v, hv⟩ : P₂.col j ∈ LinearMap.range Z₀ᴴ.mulVecLin :=
           hP₂range ▸ ⟨Pi.single j 1, by ext a; simp⟩
-        exact (show (A * P₂) i j = (A *ᵥ P₂.col j) i by
-          rw [← mulVec_single_one P₂ j, mulVec_mulVec, mulVec_single_one]; rfl).trans (by
-          rw [← hv, mulVecLin_apply, mulVec_mulVec, show A * Z₀ᴴ = 0 from hAZ, zero_mulVec]; rfl)⟩
+        exact congrFun (show A *ᵥ P₂.col j = 0 by
+          rw [← hv, mulVecLin_apply, mulVec_mulVec, show A * Z₀ᴴ = 0 from hAZ, zero_mulVec]) i⟩
     refine (Submodule.finrank_mono hsub).trans ?_
     by_contra h; exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_four_le_rightKernel
       K hPI hP₂h hP₂idem hP₂3 (by omega) hcap
@@ -776,11 +777,12 @@ theorem struct_of_succShot_eq_six_of_twelve_le_krausRank {ι : Type*} [Fintype �
       (U := wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P'))
       (fun A hA ↦ ⟨A, by change (1 - P') * A * 1 = A; simp [sub_mul, show P' * A = 0 from hA.2]⟩)
       (fun A hA hne ↦ by have := hno2 A hA.1 hne; omega)
-    rw [hQ'3, rank_one_mat_fr] at h; omega
+    rw [hQ'3, Matrix.rank_one, Fintype.card_fin] at h; omega
   exact ⟨hr12, hno2, hW11, hW14, hB3, hKP3, hq_ge5, hq_le6, by omega, hU'_le4,
     hBW_ge8, by omega, by omega, hleft_le4⟩
 
-/-- **\(D = 6, r \ge 12\) regularized closure for \(\dim_{\mathbb{C}} U' \le 2\) (no TP).** -/
+/-- **\(D = 6, r \ge 12\) regularized closure for \(\dim_{\mathbb{C}} U' \le 2\) (without trace
+preservation).** -/
 theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_offDiag_le_two
     {ι : Type*} [Fintype ι] (K : ι → Mat6) (hPI : IsPositivityImproving (mapLM K))
     (hr : 12 ≤ krausRank K) {Z₀ B P : Mat6}
@@ -797,7 +799,9 @@ theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_
   have hst := struct_of_succShot_eq_six_of_twelve_le_krausRank K hPI hr hcap
     hZ₀ hZ₀3 hB hBne hBZ₀ hPh hPidem hPrange hP'h hP'idem hP'range
   dsimp only at hst hU'2; omega
-/-- Blocked-power form of `..._twelve_le_krausRank_of_offDiag_le_two`. -/
+
+/-- Blocked-power form of
+`not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_offDiag_le_two`. -/
 theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_twelve_le_krausRank_of_offDiag_le_two
     {ι : Type*} [Fintype ι] (K : ι → Mat6) {n : ℕ}
     (hPI : IsPositivityImproving ((mapLM K) ^ n)) (hr : 12 ≤ krausRank (block K n))
@@ -813,7 +817,9 @@ theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_twelve_le_krausRank
   rw [← transferMap_block K n] at hPI ⊢
   exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_offDiag_le_two
     (block K n) hPI hr hZ₀ hZ₀3 hB hBne hBZ₀ hPh hPidem hPrange hU'2
-/-- **\(D = 6, r \ge 12\) regularized closure for \(\dim K_{P'}^{\mathrm{left}} \le 1\).** -/
+
+/-- **\(D = 6, r \ge 12\) regularized closure for \(\dim K_{P'}^{\mathrm{left}} \le 1\) (without
+trace preservation).** -/
 theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_leftKernel_le_one
     {ι : Type*} [Fintype ι] (K : ι → Mat6) (hPI : IsPositivityImproving (mapLM K))
     (hr : 12 ≤ krausRank K) {B P' : Mat6} (hB : B ∈ wordSpan K 1) (hB3 : B.rank = 3)
@@ -829,7 +835,9 @@ theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_
         LinearMap.range (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat6) :=
     Submodule.finrank_mono fun _ ⟨Z, hZW, hEq⟩ ↦ hEq ▸ ⟨mul_mem_orth_conjKrausSpan K hB hZW, Z, rfl⟩
   exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_mulLeft_le_seven K hPI hB3 (by omega)
-/-- Blocked-power form of `..._twelve_le_krausRank_of_leftKernel_le_one`. -/
+
+/-- Blocked-power form of
+`not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_leftKernel_le_one`. -/
 theorem
     not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_twelve_le_krausRank_of_leftKernel_le_one
     {ι : Type*} [Fintype ι] (K : ι → Mat6) {n : ℕ}

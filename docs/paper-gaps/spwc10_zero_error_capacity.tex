@@ -26,10 +26,13 @@ $\dim_{\C} S(K) \ge 4D - 5 + \lfloor\sqrt{2D - 2}\rfloor$ for $D \ge 3$
 (without trace preservation), full confusability span $S(K) = \MD$ for
 $D \le 3$ without trace preservation, unconditional two-shot vanishing for
 $D \le 7$, through codimension 24 in all dimensions, through codimension 31
-for $D \le 12$, and at $D = 8$ for $r \ge 17$ or $\dim_{\C} S(K)^\perp \ge 34$
+for $D \le 15$ and in arbitrary dimension $D$ when $S_1(K)$ avoids rank
+$\le D - 7$, and at $D = 8$ for $r \ge 17$, $\dim_{\C} S(K)^\perp \ge 34$,
+or a rank-$4$ left kernel of dimension $1$--$2$ (or $1$--$3$ for $r \ge 16$)
 (without trace preservation), and unconditional all-shot and regularized
 zero-error vanishing for all $D \le 5$, through codimension 8 in all
-dimensions, and through codimension 10 for all $D \le 9$ (without trace
+dimensions, and through codimension 10 for all $D \le 9$ and in arbitrary
+dimension $D$ when $S_1(K)$ avoids rank $\le D - 5$ (without trace
 preservation)---upgrading the unconditional regularized dichotomy at the exact
 index $q(E)$ to all $1 \le D \le 5$---together with the Sylvester-inertia
 Kraus-rank ceiling $r \le D(D - 2)$ (closing $r > D(D - 2)$ in all
@@ -43,13 +46,15 @@ regularized vanishing in all dimensions (including complete reducible and
 nontrivial-commutant closure at $D = 6$ and trace-preservation-free commuting
 closure in all dimensions), the two-copy output-support rank-three obstruction
 (yielding full-rank two-copy outputs on all Schmidt-rank-$\le 2$ pure states
-and $D \le 9$ rank-$2$ two-shot closure), and nine trace-preservation-free
+and $D \le 9$ rank-$2$ two-shot closure), and twelve trace-preservation-free
 algebraic engines---rectangular asymmetric two-sided slicing, rank-one Kraus
 reduction and slice-refined adjoint kernels, left-projected Kraus complement
 bounds, kernel-block compression $q(Z) = Q Z Q$, eigenvalue bilinear product
 bounds, Grassmann--adjoint slice ceilings, dual-compression filtrations,
-two-copy output-support compression, and bilinear flag bounds (plus gauge
-equivalence to trace preservation)---which completely close $D = 6$ for all
+two-copy output-support compression, bilinear flag bounds,
+positivity-improving flag-product bounds, unconditional $D = 6$ full-rank
+forcing, and $D = 8$ left-projection rigidity (plus gauge equivalence to
+trace preservation)---which completely close $D = 6$ for all
 $r \ge 13$ ($\dim_{\C} S(K)^\perp \le 11$, $\dim_{\C} S(K) \ge 25$, upgraded
 to $\dim_{\C} S(K) \ge 26$ for $r \ge 14$) and whenever $S_1(K)$ contains a
 nonzero matrix of rank at most $2$, while forcing
@@ -76,8 +81,11 @@ follows.\footnote{See
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityBilinearProduct},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityGrassmannSlice},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityDualCompression},
-\doclink{QICLean/Kraus/Wielandt/ConfusabilityOutputSupportCompression}, and
-\doclink{QICLean/Kraus/Wielandt/ConfusabilityBilinearFlag}, extending
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityOutputSupportCompression},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityBilinearFlag},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityFlagProduct},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityFullRankForcing}, and
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoShotProjection}, extending
 \doclink{QICLean/Kraus/Wielandt/ZeroErrorDichotomy}.}
 Throughout, for a finite Kraus family $K = (K_i)_{i \in \iota}$ on $\MD$,
 we write $r = \dim_{\C}\operatorname{span}_{\C}\{K_i\}$ for its Kraus rank
@@ -1063,9 +1071,13 @@ $E_{K^{[n]}} = E_K^n$).
   obstructions, and $D = 6$ kernel ceilings (without trace preservation).} For
   any positivity-improving Kraus family $K$ on $\MN{D}$ and subspace
   $L \subseteq \MN{D}$ admitting a $t$-drop flag $(x_0, \dots, x_{t-1})$ with
-  trailing annihilator $L_t$, induction on $t$ using $S_1(K)(M_0 x_0) = \C^D$
-  gives $\dim_{\C}(S_1(K) \cdot L) \ge t D + \dim_{\C}(S_1(K) \cdot L_t)$,
-  upgraded via a rank-$m$ last witness $M \in L_{t-1}$ to
+  trailing annihilator
+  $L_t = \{M \in L : M x_j = 0 \text{ for all } j < t\}$, induction on
+  $t$---picking $M_0 \in L$ with $M_0 x_0 \neq 0$ so that
+  $S_1(K)(M_0 x_0) = \C^D$---gives
+  $\dim_{\C}(S_1(K) \cdot L) \ge t D + \dim_{\C}(S_1(K) \cdot L_t)$,
+  upgraded for $t \ge 1$ via a nonzero rank-$m$ last witness
+  $M \in L_{t-1} = \{N \in L : N x_j = 0 \text{ for all } j < t - 1\}$ to
   $\dim_{\C}(S_1(K) \cdot L) \ge t D + m - 1$. Since
   $S_1(K) \cdot W \subseteq (S_1(K)^\dagger)^\perp$ and every nonzero $Z \in W$
   has $\operatorname{rank}(Z) \ge 3$, $W$ admits no $t$-drop flag whenever
@@ -1102,14 +1114,22 @@ $E_{K^{[n]}} = E_K^n$).
   every $v \neq 0$, in any dimension $D$ whenever $S(K)$ avoids rank $1$).
   Combining full-rank forcing with dual compression yields complete $D = 6$
   all-shot and regularized closures across all Kraus ranks whenever any
-  rank-$3$ orthogonal projection $P$ has $\dim_{\C} K_P \ge 4$ (also forcing
+  rank-$3$ orthogonal projection $P$ has
+  $\dim_{\C} K_P^{\mathrm{right}} \ge 4$ (where
+  $K_P^{\mathrm{right}} = \{A \in S_1(K) : A P = 0\}$, also forcing
   $\dim_{\C} W \le 12$) or any rank-$3$ matrix $B$ has
-  $\dim_{\C}(B W) \le 7$, and locks the $D = 6, r = 12$ positive-capacity
-  regime to exact parameters
+  $\dim_{\C}(B W) \le 7$. Moreover, for $D = 6$, $r \ge 12$, and
+  $C_0(E_K) > 0$, given any rank-$3$ $Z_0 \in W$, nonzero $B \in S_1(K)$ with
+  $B Z_0 = 0$, orthogonal projection $P$ onto $\ker(B)$ with $Q = \Id - P$,
+  orthogonal projection $P'$ onto $\operatorname{ran}(B)$, off-diagonal image
+  $U' = \{Q Z : Z \in W,\, Q Z Q = 0\}$, and left kernel
+  $K_{P'}^{\mathrm{left}} = \{A \in S_1(K) : P' A = 0\}$, the parameters are
+  locked to $r = 12$, $\operatorname{rank}(B) = 3$,
   $\dim_{\C} K_P^{\mathrm{right}} = 3$, $5 \le \dim_{\C}(Q W Q) \le 6$,
   $3 \le \dim_{\C} U' \le 4$, $8 \le \dim_{\C}(B W) \le 10$, and
-  $2 \le \dim_{\C} K_{P'}^{\mathrm{left}} \le 4$ (closing
-  $\dim_{\C} U' \le 2$ and $\dim_{\C} K_{P'}^{\mathrm{left}} \le 1$).\footnote{In
+  $2 \le \dim_{\C} K_{P'}^{\mathrm{left}} \le 4$ (closing both
+  $\dim_{\C} U' \le 2$ and $\dim_{\C} K_{P'}^{\mathrm{left}} \le 1$ at
+  $r \ge 12$).\footnote{In
   \doclink{QICLean/Kraus/Wielandt/ConfusabilityFullRankForcing}: declarations
   \leanid{Kraus.finrank_projSupportedSubmodule_le_six_of_rank_eq_five_of_rank_gt},
   \leanid{Kraus.not_hasKShotZeroErrorBit_of_codim_le_ten_of_rank_gt_sub_five},
@@ -1137,16 +1157,22 @@ $E_{K^{[n]}} = E_K^n$).
   codimension-$\le 31$ vanishing from $D \le 12$ to all $D \le 15$, and to
   arbitrary dimension $D$ whenever $S_1(K)$ avoids rank $\le D - 7$ (and
   likewise for $E_K^n$). At $D = 8$ two-shot, the output-support complements
-  unconditionally satisfy $31 \le \dim_{\C} W_X, \dim_{\C} W_Y \le 33$, every
-  rank-$4$ orthogonal projection $P'$ with $K_{P'} \neq \{0\}$ obeys
+  unconditionally satisfy $31 \le \dim_{\C} W_X, \dim_{\C} W_Y \le 33$, and
+  every rank-$4$ orthogonal projection $P' \in \MN{8}$ whose left kernel
+  $K_{P'}^{\mathrm{left}} = \{A \in S_1(K) : P' A = 0\}$ is nonzero obeys
   $\operatorname{rank}(P' C) \ge 3$ for all $C \in S_1(K)$ with $P' C \neq 0$
-  and hence $\dim_{\C} K_{P'} \ge r - 12$. This closes $D = 8$ two-shot
-  whenever any rank-$4$ orthogonal projection $Q'$ satisfies
-  $1 \le \dim_{\C} K_{Q'} \le 2$ (unconditionally across all $r$) or
-  $1 \le \dim_{\C} K_{Q'} \le 3$ with $r \ge 16$, locks every rank-$4$
-  $B \in S_1(K)$ at $r \ge 16$ to exact kernel dimensions
-  $\dim_{\C} K_{P'} = \dim_{\C} K_{\Id - P'} = 4$ ($P' = \mathrm{proj}(\operatorname{ran} B)$),
-  and via the Hopf bilinear bound proves
+  and hence $\dim_{\C} K_{P'}^{\mathrm{left}} \ge r - 12$. This closes $D = 8$
+  two-shot whenever any rank-$4$ orthogonal projection $Q' \in \MN{8}$
+  satisfies $1 \le \dim_{\C} K_{Q'}^{\mathrm{left}} \le 2$ (unconditionally
+  across all $r$) or $1 \le \dim_{\C} K_{Q'}^{\mathrm{left}} \le 3$ with
+  $r \ge 16$, locks every rank-$4$ $B \in S_1(K)$ at $r \ge 16$ to exact
+  left-kernel dimensions
+  $\dim_{\C} K_{P'}^{\mathrm{left}} = \dim_{\C} K_{\Id - P'}^{\mathrm{left}} = 4$,
+  where $P'$ is the orthogonal projection onto $\operatorname{ran}(B)$, and via
+  the Hopf bilinear bound proves for every $X \in \MN{8}$ with
+  $\operatorname{rank}(X) = 8$ and rank-$4$ orthogonal projection
+  $P \in \MN{8}$ (setting $Q_F = \Id - P$, $R_F = Q_F^T$, and
+  $K_F = K_P^{\mathrm{left}}$) that
   $\dim_{\C}\{R_F Z Q_F : Z \in W_X\} \le 12$ whenever $\dim_{\C} K_F \ge 4$
   and $S_1(K)$ avoids rank $\le 3$.\footnote{In
   \doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoShotProjection}: declarations
@@ -1233,15 +1259,24 @@ Specifically:
   most $3$, for $D \le 9$ whenever $S_1(K^{[n]})$ contains a rank-$2$ matrix,
   and at $D = 8$ whenever $S_1(K^{[n]})$ contains a rank-$5$ matrix,
   $\operatorname{kr}(K^{[n]}) \ge 17$, $\dim_{\C} S(K^{[n]})^\perp \ge 34$, or
-  some rank-$4$ orthogonal projection $Q'$ satisfies
-  $1 \le \dim_{\C} K_{Q'} \le 2$ (all $r$) or $1 \le \dim_{\C} K_{Q'} \le 3$
-  ($r \ge 16$). Thus the remaining open two-shot window at $D = 8$ is slashed
-  to $\operatorname{kr}(K^{[n]}) \in \{15, 16\}$,
+  some rank-$4$ orthogonal projection $Q' \in \MN{8}$ satisfies
+  $1 \le \dim_{\C} K_{Q'}^{\mathrm{left}} \le 2$ (all $r$, where
+  $K_{Q'}^{\mathrm{left}} = \{A \in S_1(K^{[n]}) : Q' A = 0\}$) or
+  $1 \le \dim_{\C} K_{Q'}^{\mathrm{left}} \le 3$ ($r \ge 16$). Thus the
+  remaining open two-shot window at $D = 8$ is narrowed to
+  $\operatorname{kr}(K^{[n]}) \in \{15, 16\}$,
   $32 \le \dim_{\C} S(K^{[n]})^\perp \le 33$ (forced to $32$ at $r = 16$),
-  $31 \le \dim_{\C} W_X, \dim_{\C} W_Y \le 33$, $\operatorname{rank}(P' C) \ge 3$
-  and $\dim_{\C} K_{P'} \ge r - 12$ whenever $K_{P'} \neq \{0\}$ (with exact
-  $\dim_{\C} K_{P'} = \dim_{\C} K_{\Id - P'} = 4$ and
-  $\dim_{\C}(R_F W_X Q_F) \le 12$ at $r = 16$), a rank-$3$ element in
+  $31 \le \dim_{\C} W_X, \dim_{\C} W_Y \le 33$ (for full-rank
+  $\operatorname{rank}(X) = \operatorname{rank}(Y) = 8$ witnesses),
+  $\operatorname{rank}(P' C) \ge 3$ and
+  $\dim_{\C} K_{P'}^{\mathrm{left}} \ge r - 12$ whenever
+  $K_{P'}^{\mathrm{left}} \neq \{0\}$ (with exact
+  $\dim_{\C} K_{P'}^{\mathrm{left}} = \dim_{\C} K_{\Id - P'}^{\mathrm{left}} = 4$
+  for the orthogonal projection $P'$ onto $\operatorname{ran}(B)$ of any
+  rank-$4$ $B \in S_1(K^{[n]})$, and
+  $\dim_{\C}\{R_F Z Q_F : Z \in W_X\} \le 12$ for every rank-$4$ orthogonal
+  projection $P \in \MN{8}$ with $Q_F = \Id - P$, $R_F = Q_F^T$, and
+  $\dim_{\C} K_P^{\mathrm{left}} \ge 4$ at $r = 16$), a rank-$3$ element in
   $S(K^{[n]})^\perp$, and $S_1(K^{[n]})$ avoiding ranks $1, 2, 3, 5$.
 \end{itemize}
 
