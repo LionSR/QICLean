@@ -491,8 +491,9 @@ into the physical-port ring of wire width $W\ge1$ lifts every environment-free
 asymptotic conversion, and phase equivalence verbatim under the
 zero-initialized port encoding $\mathcal{E}_{\mathrm{port},0}$ (which places
 each logical $d$-level qudit on port wire $0$, initializes all non-port wires
-in $\ketbra{0}{0}$, coincides with the port-wire encoding whenever $W=2k+1$,
-and maps $\ketbra{0\cdots0}{0\cdots0}$ to $\ketbra{0\cdots0}{0\cdots0}$). The
+in $\ketbra{0}{0}$, coincides with the port-wire encoding whenever $W=2m+1$
+($m\in\mathbb{N}$), and maps $\ketbra{0\cdots0}{0\cdots0}$ to
+$\ketbra{0\cdots0}{0\cdots0}$). The
 lift holds for every $W\ge1$, every $d\ge1$, and every environment wire set
 $D'_N$ obeying $d\le B$ on excluded non-port wires (automatic for the non-port
 wire set $D'_N=\{(i,w)\colon w\ne0\}$, and for every $D'_N$ including
@@ -536,8 +537,9 @@ constant-block wire-level $\mathrm{QCcc}$ protocols, while branch-dependent
 measurement order strictly separates depth-$0$ whole-site adaptive control from
 constant-block depth-$0$ wire-level $\mathrm{QCcc}$. Finally, the matrix
 product state classification showing that every translation-invariant matrix
-product state family with positive bond dimension and nonvanishing periodic
-norm belongs to the trivial fixed-block $\mathrm{QCcc}$ phase is proved in
+product state family with positive bond dimension and eventually nonvanishing
+periodic norm belongs to the trivial fixed-block $\mathrm{QCcc}$ phase is
+proved in
 the companion tensor-network library, and the zero-overhead ring-to-port-ring
 lift above transports it directly to the physical-port ring for every $W\ge1$
 and $d\ge1$ with preserved block counts and depths.\footnote{Proved in the

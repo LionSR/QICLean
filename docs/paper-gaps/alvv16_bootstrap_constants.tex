@@ -453,27 +453,59 @@ for Figure~\texttt{fig:merge-prime} are proved in this library.
 
 In the companion tensor-network library, the physical interval construction
 and sample-once binary merge recursion of Theorem~\texttt{t:alg1} are now
-proved end-to-end under Assumption~(DG): every long interval carries a
-physical improving operator family of single-base count
-$D=D_{\mathrm{inner}}^2$ satisfying $D^6\Delta\le 10^{-5}$; running
+proved end-to-end under Assumption~(DG) for a nearest-neighbour chain of
+length $L$ with local dimension $q$, Hamiltonian $H$, ground energy $\mu$,
+spectral gap $\gamma>0$, ground space $G=T$ of dimension $r=\dim G$, spectral
+span $A=\|H\|-\mu$, and normalized gap ratio $c=\gamma/A$. For calibrated
+cut-window length $\ell\ge 21$ and inner single-cut operator count
+$D_{\mathrm{inner}}=(\max(q,50)\,\ell^2)^{22\ell}$, every long interval
+carries a physical improving operator family of single-base count
+$D=D_{\mathrm{inner}}^2$ satisfying $D^6\Delta\le 10^{-5}$. For any per-merge
+failure target $\beta\in(0,1)$ and uniform sample size $s$, running
 $k=\lceil\log_D s\rceil$ interleaved family-and-trim rounds after a single
-Haar sample maintains the printed node dimension bound
-$M=D^k s\le D s^2$ unconditionally across the full binary merge tree for any
-per-merge failure target $\beta\in(0,1)$ (giving strict tree success
-probability exceeding $1-1/L$ at $\beta=1/L^2$ for $L\ge 2$); and per-sample
-final raw-filter-and-trim refinement extracts a ground-space Ritz subspace
-within error $\eta/2$ of the ground space $G$ with uniform polynomial bond
-dimension $C Z^k$, same-family recursive energy estimation, and the printed
-final-refinement iteration count.\footnote{Formalized in the companion
+Haar sample maintains the printed node dimension bound $M=D^k s\le D s^2$
+unconditionally across the full binary merge tree, with total tree failure
+probability at most $(L-1)\beta$ (giving strict tree success probability
+exceeding $1-1/L$ at $\beta=1/L^2$ for $L\ge 2$). At fixed $(q,\gamma)$,
+uniform polynomial parameters $(C,k_{\mathrm{poly}})$ independent of $L$, $r$,
+the target accuracy, and $\beta$ govern two distinct per-sample final
+raw-filter-and-trim statements on the root of every successful sample-once
+tree:\footnote{Formalized in the companion
     tensor-network library:
     \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/DGSampleOnceParameters.html}{\path{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/DGSampleOnceParameters}},
     \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/PhysicalDGSampleOnceTree.html}{\path{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/PhysicalDGSampleOnceTree}}
     (including
     \leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz}),
     and
-    \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/PhysicalDGSampleOnceOutput.html}{\path{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/PhysicalDGSampleOnceOutput}}
-    (\href{https://github.com/LionSR/TNLean/pull/11267}{TNLean PR~\#11267} and
+    \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/AreaLaw/LowEnergyAlgorithm/PhysicalDGSampleOnceOutput.html}{\path{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/PhysicalDGSampleOnceOutput}}
+    (including
+    \leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy}
+    and
+    \leanid{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_printed_step_closeness};
+    \href{https://github.com/LionSR/TNLean/pull/11267}{TNLean PR~\#11267} and
     \href{https://github.com/LionSR/TNLean/pull/11269}{TNLean PR~\#11269}).}
+\begin{enumerate}
+\item For any target accuracy $\eta>0$ (distinct from the sampling
+  failure-probability parameter $\eta$ in the preceding sections), setting
+  $Z=(L+1)(r+1)(1+1/\eta)$ and $\rho=\eta\gamma/(2A+\eta\gamma)$, running
+  $\lceil(4/c)\log(1/\rho)\rceil+1$ steps of $I-\|H\|^{-1}H$ interleaved with
+  collective trimming extracts an $r$-dimensional Ritz subspace mutually
+  $\eta/2$-close to $G$ whose vectors have open matrix product state bond
+  dimension at most $C Z^{k_{\mathrm{poly}}}$ whenever $\beta\ge(L+1)^{-2}$
+  (in particular at $\beta=1/L^2$ for $L\ge 2$; for general $\beta\in(0,1)$,
+  the same bound holds with $Z_\beta=Z(2+\sqrt{1/\beta})$), accompanied
+  simultaneously by same-family recursive regional energy estimation.
+\item Separately, for every $\delta\in(0,1/2]$, running the printed iteration
+  count $\lfloor(10\|H\|/\gamma)\log(1/\delta)\rfloor$ of the same raw filter
+  and collective trimming achieves $\delta$-closeness (and $\delta$-viability)
+  to $G$ with dimension at most $M\le D s^2$ and the corresponding uniform
+  polynomial open matrix product state bond bound in
+  $(L+1)(r+1)(1+1/\delta)$ whenever $\beta\ge(L+1)^{-2}$ (or in
+  $(L+1)(r+1)(1+1/\delta)(2+\sqrt{1/\beta})$ for general $\beta\in(0,1)$).
+  Note that $\delta$-closeness at $\delta=\eta$ alone does not suffice for
+  mutual $\eta/2$-close $r$-dimensional Ritz extraction, which requires the
+  stronger closeness target $\rho=\eta\gamma/(2A+\eta\gamma)$ of item~(1).
+\end{enumerate}
 
 Remaining physical-algorithm scope beyond the bootstrapping constants and
 sample-once merge-tree approximation---including running-time bounds,

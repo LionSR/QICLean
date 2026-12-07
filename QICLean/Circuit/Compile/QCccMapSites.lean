@@ -15,9 +15,10 @@ along any site equivalence `e : S' ≃ S ⊕ R` and cost-nonincreasing geometry 
 `h : Γ.Hom Γ' (siteEmb e)` with zero overhead: block count `k`, depth `ℓ`, and non-environment
 dimension bound `B` are preserved verbatim, while the lifted channel acts as `Φ ⊗ id` on idle sites.
 Specializing to `Geometry.ringToPortRingHom N W` lifts any environment-free `QCcc` conversion on
-`Geometry.ring N` to `Geometry.portRing N W` (`W ≥ 1`, `d ≥ 1`) for every wire set `D'` (including
-`nonPortWires N W` and `∅`), intertwining `portZeroEncode N W d` (which coincides with
-`portWireEmbedding N k d` when `W = 2 * k + 1`).
+`Geometry.ring N` to `Geometry.portRing N W` (`W ≥ 1`, `d ≥ 1`) for every wire set `D'` obeying
+`d ≤ B` on excluded non-port wires (automatic for `nonPortWires N W`, and requiring `d ≤ B` for
+`∅`), intertwining `portZeroEncode N W d` (which coincides with `portWireEmbedding N k d` when
+`W = 2 * k + 1`).
 
 ## Main definitions
 
@@ -45,8 +46,8 @@ Specializing to `Geometry.ringToPortRingHom N W` lifts any environment-free `QCc
   LOCC", "Phases of matter") and Supplement, proof of Proposition 2, p. 8.
 -/
 
-open Matrix Filter Topology ManyBody
-open scoped BigOperators Kronecker
+open Matrix ManyBody
+open scoped Kronecker
 
 namespace QuantumCircuit
 
@@ -141,13 +142,6 @@ private theorem matrix_eq_of_equiv {α β : Type*} (e : α ≃ β) (A B : Matrix
     (h : ∀ p q, A (e.symm p) (e.symm q) = B (e.symm p) (e.symm q)) : A = B := by
   ext a b; simpa only [Equiv.symm_apply_apply] using h (e a) (e b)
 
-private theorem extendConfigEquiv_fst_apply {S S' R : Type} (e : S' ≃ S ⊕ R) (W_idle : R → Type)
-    (X : S → Type) (z : Config (extendSystem e W_idle X)) (s : S) :
-    (extendConfigEquiv e W_idle X z).1 s =
-      cast (congrArg (Sum.elim X W_idle) (e.apply_symm_apply (.inl s))) (z (e.symm (.inl s))) := by
-  change (Equiv.piCongrLeft (Sum.elim X W_idle) e z) (.inl s) = _
-  rw [Equiv.piCongrLeft_apply_eq_cast]
-
 private theorem extendConfigEquiv_symm_apply {S S' R : Type} (e : S' ≃ S ⊕ R) (W_idle : R → Type)
     (X : S → Type) (a : Config X) (b : (r : R) → W_idle r) (s' : S') :
     (extendConfigEquiv e W_idle X).symm (a, b) s' =
@@ -158,24 +152,6 @@ private theorem extendConfigEquiv_symm_apply {S S' R : Type} (e : S' ≃ S ⊕ R
 section SequentialLOCCMapSites
 
 variable {S S' R : Type} [Fintype S] [DecidableEq S] [Fintype S'] [DecidableEq S']
-
-private theorem placeSingleSite_single_eq_diagonal {Y : S → Type} [∀ s, Fintype (Y s)]
-    [∀ s, DecidableEq (Y s)] (s₀ : S) (y₀ : Y s₀) :
-    placeSingleSite s₀ (Matrix.single y₀ y₀ (1 : ℂ)) =
-      Matrix.diagonal fun z : Config Y ↦ if z s₀ = y₀ then (1 : ℂ) else 0 := by
-  ext a b
-  rw [placeSingleSite, piKronecker_apply, Matrix.diagonal_apply]
-  by_cases hab : a = b
-  · subst hab; simp only [↓reduceIte]; rw [Finset.prod_eq_single s₀]
-    · simp only [↓reduceDIte, Matrix.single_apply, and_self, eq_comm]
-    · intro t _ ht; simp [ht, one_apply]
-    · intro h; exact (h (Finset.mem_univ _)).elim
-  · simp only [hab, ↓reduceIte]; obtain ⟨t, ht⟩ := Function.ne_iff.mp hab
-    refine Finset.prod_eq_zero (Finset.mem_univ t) ?_
-    by_cases hts : t = s₀
-    · subst hts; simp only [↓reduceDIte, Matrix.single_apply]
-      exact ite_eq_right fun ⟨h1, h2⟩ ↦ ht (h1.symm.trans h2)
-    · simp [hts, one_apply, ht]
 
 /-- Transporting a sequential site LOCC circuit along sitewise basis equivalences `σ` preserves the
 measured site list and conjugates the channel by `relabelCircuit Γ σ`. -/
@@ -323,7 +299,7 @@ theorem IsSequentialSiteLOCC.exists_mapSites [Finite R] {Γ : Geometry S} {Γ' :
       ext a b
       rw [Matrix.diagonal_apply, submatrix_apply, kronecker_apply, Matrix.diagonal_apply, one_apply]
       have hfst : (ext a).1 s = eSite (a (siteEmb e s)) :=
-        extendConfigEquiv_fst_apply e W_idle Y a s
+        extendConfigEquiv_fst e W_idle Y a s
       have heq_ab : a = b ↔ (ext a).1 = (ext b).1 ∧ (ext a).2 = (ext b).2 := by
         rw [← Prod.ext_iff, Equiv.apply_eq_iff_eq]
       have hsite_eq : a (siteEmb e s) = eMeas' j ↔ (ext a).1 s = eMeas (idxEquiv j) := by
@@ -468,9 +444,11 @@ private def prodSumElimEquiv (X E : S → Type) (W_idle : R → Type) :
   | .inr r => Equiv.prodPUnit (W_idle r)
 
 /-- **Zero-overhead `Geometry.Hom` lifting of one `QCcc` block.** Along any site equivalence
-`e : S' ≃ S ⊕ R` and cost-nonincreasing geometry morphism `h : Γ.Hom Γ' (siteEmb e)`, every `QCcc`
-block `Φ` on `(Γ, D, B, ℓ)` lifts to a `QCcc` block `Φ'` on `(Γ', D', B, ℓ)` with the exact same
-depth `ℓ` and bound `B`, acting as `Φ ⊗ id` on all idle sites `R`. -/
+`e : S' ≃ S ⊕ R` and cost-nonincreasing geometry morphism `h : Γ.Hom Γ' (siteEmb e)`, whenever
+`D.map (siteEmb e) ⊆ D'` and `∀ r, e.symm (.inr r) ∉ D' → 0 < Nat.card (W_idle r) ∧
+Nat.card (W_idle r) ≤ B`, every `QCcc` block `Φ` on `(Γ, D, B, ℓ)` lifts to a `QCcc` block `Φ'`
+on `(Γ', D', B, ℓ)` with the exact same depth `ℓ` and bound `B`, acting as `Φ ⊗ id` on all idle
+sites `R`. -/
 theorem IsQCccBlock.exists_mapSites [Finite R] {Γ : Geometry S} {Γ' : Geometry S'}
     (e : S' ≃ S ⊕ R) (W_idle : R → Type)
     [∀ r, Fintype (W_idle r)] [∀ r, DecidableEq (W_idle r)]
@@ -602,8 +580,10 @@ theorem IsQCccBlock.exists_mapSites [Finite R] {Γ : Geometry S} {Γ' : Geometry
 
 /-- **Zero-overhead `Geometry.Hom` lifting of a `k`-block `QCcc` protocol.** Along any site
 equivalence `e : S' ≃ S ⊕ R` and cost-nonincreasing geometry morphism `h : Γ.Hom Γ' (siteEmb e)`,
-every `k`-block depth-`ℓ` `QCcc` protocol `Φ` on `(Γ, D, B)` lifts to a `k`-block depth-`ℓ` `QCcc`
-protocol `Φ'` on `(Γ', D', B)` with the exact same `(k, ℓ, B)`, acting as `Φ ⊗ id` on idle sites. -/
+whenever `D.map (siteEmb e) ⊆ D'` and `∀ r, e.symm (.inr r) ∉ D' → 0 < Nat.card (W_idle r) ∧
+Nat.card (W_idle r) ≤ B`, every `k`-block depth-`ℓ` `QCcc` protocol `Φ` on `(Γ, D, B)` lifts to a
+`k`-block depth-`ℓ` `QCcc` protocol `Φ'` on `(Γ', D', B)` with the exact same `(k, ℓ, B)`, acting
+as `Φ ⊗ id` on idle sites `R`. -/
 theorem IsQCccProtocol.exists_mapSites [Finite R] {Γ : Geometry S} {Γ' : Geometry S'}
     (e : S' ≃ S ⊕ R) (W_idle : R → Type)
     [∀ r, Fintype (W_idle r)] [∀ r, DecidableEq (W_idle r)]
@@ -754,13 +734,9 @@ theorem portZeroEncode_single_zero (N W d : ℕ) [NeZero W] [NeZero d] :
       Pi.single_apply, ← h0]
   rw [hv]
 
-private theorem reindexAlgEquiv_symm_cancel {α β : Type} [Fintype α] [Fintype β] [DecidableEq α]
-    [DecidableEq β] (e : α ≃ β) (M : Matrix α α ℂ) :
-    (reindexAlgEquiv ℂ ℂ e.symm) ((reindexAlgEquiv ℂ ℂ e) M) = M := by
-  simp only [coe_reindexAlgEquiv, reindex_apply, submatrix_submatrix]; ext a b; simp
-
 /-- **Zero-overhead `ring` to `portRing` lift for one `QCcc` block.** Preserves `(B, ℓ)`
-identically for all `W ≥ 1`, `d ≥ 1`, and wire sets `D'` with `d ≤ B` on excluded non-port wires. -/
+identically for all `W ≥ 1`, `d ≥ 1`, and wire sets `D'` obeying `d ≤ B` on excluded non-port
+wires (automatic for `nonPortWires N W`, and requiring `d ≤ B` for `∅`). -/
 theorem IsQCccBlock.exists_portRing_of_ring {N W d B ℓ : ℕ} [NeZero W] [NeZero d]
     {D' : Finset (Fin N × Fin W)} (hW : ∀ p : Fin N × Fin W, p.2 ≠ 0 → p ∉ D' → d ≤ B)
     {Φ : Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ →ₗ[ℂ]
@@ -777,10 +753,12 @@ theorem IsQCccBlock.exists_portRing_of_ring {N W d B ℓ : ℕ} [NeZero W] [NeZe
       Φ₀ ∘ₗ (reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight (portRingQuditsEquiv N W d)).symm).toLinearMap,
     hΦ₀.reindex (portRingQuditsEquiv N W d) (portRingQuditsEquiv N W d), LinearMap.ext fun ρ ↦ ?_⟩
   simp only [LinearMap.comp_apply, portZeroEncode_eq_reindex_kronecker, AlgEquiv.toLinearMap_apply,
-    reindexAlgEquiv_symm_cancel]; rw [hm₀ ρ (Matrix.single 0 0 (1 : ℂ))]
+    ← symm_reindexAlgEquiv, AlgEquiv.symm_apply_apply]
+  rw [hm₀ ρ (Matrix.single 0 0 (1 : ℂ))]
 
 /-- **Zero-overhead `ring` to `portRing` lift for a `k`-block `QCcc` protocol.** Preserves
-`(k, ℓ, B)` identically for all `W ≥ 1` and `d ≥ 1`. -/
+`(k, ℓ, B)` identically for all `W ≥ 1`, `d ≥ 1`, and wire sets `D'` obeying `d ≤ B` on excluded
+non-port wires (automatic for `nonPortWires N W`, and requiring `d ≤ B` for `∅`). -/
 theorem IsQCccProtocol.exists_portRing_of_ring {N W d B k ℓ : ℕ} [NeZero W] [NeZero d]
     {D' : Finset (Fin N × Fin W)} (hW : ∀ p : Fin N × Fin W, p.2 ≠ 0 → p ∉ D' → d ≤ B)
     {Φ : Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ →ₗ[ℂ]
@@ -797,10 +775,12 @@ theorem IsQCccProtocol.exists_portRing_of_ring {N W d B k ℓ : ℕ} [NeZero W] 
       Φ₀ ∘ₗ (reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight (portRingQuditsEquiv N W d)).symm).toLinearMap,
     hΦ₀.reindex (portRingQuditsEquiv N W d), LinearMap.ext fun ρ ↦ ?_⟩
   simp only [LinearMap.comp_apply, portZeroEncode_eq_reindex_kronecker, AlgEquiv.toLinearMap_apply,
-    reindexAlgEquiv_symm_cancel]; rw [hm₀ ρ (Matrix.single 0 0 (1 : ℂ))]
+    ← symm_reindexAlgEquiv, AlgEquiv.symm_apply_apply]
+  rw [hm₀ ρ (Matrix.single 0 0 (1 : ℂ))]
 
 /-- **Zero-overhead `ring` to `portRing` lift for approximate `QCcc` conversion.** Preserves
-`(k, ℓ, B, ε)` identically for all `W ≥ 1` and `d ≥ 1`. -/
+`(k, ℓ, B, ε)` identically for all `W ≥ 1`, `d ≥ 1`, and wire sets `D'` obeying `d ≤ B` on excluded
+non-port wires (automatic for `nonPortWires N W`, and requiring `d ≤ B` for `∅`). -/
 theorem IsQCccApproxConversion.portRing_of_ring {N W d B k ℓ : ℕ} [NeZero W] [NeZero d] {ε : ℝ}
     {D' : Finset (Fin N × Fin W)} (hW : ∀ p : Fin N × Fin W, p.2 ≠ 0 → p ∉ D' → d ≤ B)
     {ρ σ : Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ}
@@ -816,7 +796,7 @@ theorem IsQCccApproxConversion.portRing_of_ring {N W d B k ℓ : ℕ} [NeZero W]
 
 /-- **Zero-overhead `ring` to `portRing` lift for asymptotic `QCcc` conversion.** Preserves
 `(k, p, C, B, ε)` identically for all `W ≥ 1`, `d ≥ 1`, and wire sets `D' N` with `d ≤ B` on
-excluded non-port wires (automatic for `nonPortWires N W`, and for `∅` when `d ≤ B`). -/
+excluded non-port wires (automatic for `nonPortWires N W`, and requiring `d ≤ B` for `∅`). -/
 theorem IsQCccAsymptoticConversion.portRing_of_ring {W d B : ℕ} [NeZero W] [NeZero d]
     {D' : ∀ N, Finset (Fin N × Fin W)}
     (hW : ∀ N (p : Fin N × Fin W), p.2 ≠ 0 → p ∉ D' N → d ≤ B)
@@ -829,7 +809,9 @@ theorem IsQCccAsymptoticConversion.portRing_of_ring {W d B : ℕ} [NeZero W] [Ne
 
 /-- **Zero-overhead `ring` to `portRing` lift for `QCcc` phase equivalence.** Lifts mutual
 asymptotic `QCcc` conversion on `Geometry.ring N` (with `D = ∅`) to `Geometry.portRing N W` for
-every `W ≥ 1`, `d ≥ 1`, and environment wire set `D' N`, preserving all parameters verbatim. -/
+every `W ≥ 1`, `d ≥ 1`, and environment wire set `D' N` obeying `d ≤ B` on excluded non-port wires
+(automatic for `nonPortWires N W`, and requiring `d ≤ B` for `∅`), preserving all parameters
+verbatim. -/
 theorem IsQCccPhaseEquivalent.portRing_of_ring {W d B : ℕ} [NeZero W] [NeZero d]
     {D' : ∀ N, Finset (Fin N × Fin W)}
     (hW : ∀ N (p : Fin N × Fin W), p.2 ≠ 0 → p ∉ D' N → d ≤ B)

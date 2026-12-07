@@ -335,7 +335,9 @@ private theorem place_single_eq_diagonal {S : Type} [Fintype S] [DecidableEq S] 
         (congrFun hy ⟨v, hv⟩).symm.trans (congrFun hz ⟨v, hv⟩) else h1 v hv)
     · rw [ite_eq_right h1]
 
-private theorem placeSingleSite_single_eq_diagonal {S : Type} [Fintype S] [DecidableEq S]
+/-- Placing the rank-one basis projector `Matrix.single x x 1` at site `s₀` yields the diagonal
+projector onto configurations taking value `x` at `s₀`. -/
+theorem placeSingleSite_single_eq_diagonal {S : Type} [Fintype S] [DecidableEq S]
     {X : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] (s₀ : S) (x : X s₀) :
     placeSingleSite s₀ (single x x (1 : ℂ)) =
       Matrix.diagonal fun y : Config X ↦ if y s₀ = x then 1 else 0 := by
