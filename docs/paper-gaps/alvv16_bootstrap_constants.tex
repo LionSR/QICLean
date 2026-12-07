@@ -6,10 +6,10 @@
 \input{command}
 \title{The constants of the bootstrapping step for degenerate ground spaces}
 \author{}
-\date{2026-10-26}
+\date{2026-12-07}
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 The bootstrapping estimate of Arad, Landau, Vazirani and Vidick is stated in
 Proposition \texttt{prop:albootstrap-dg} of
@@ -55,8 +55,9 @@ proposition, which replaces the minimality argument by repeated halving
 from the whole factor. The explicit threshold $rD^{24}$, with
 $r=\dim T'\ge1$, is supplied by
 \leanid{Submodule.exists_isViable_finrank_lt_rank_mul_pow} under the same
-improving-family assumptions. The physical interval construction remains
-a separate application.
+improving-family assumptions. The physical interval construction and full
+sample-once recursion are established in the companion tensor-network library
+(Section~\ref{sec:bootstrap_resolution}).
 
 \section{The region in the physical proposition}
 
@@ -123,8 +124,9 @@ Figure \texttt{fig:merge-prime}, lines 1664--1673, which samples once
 before its loop. The abstract sample-once procedure of Figure
 \texttt{fig:merge-prime} is formalized separately in
 Section~\ref{sec:sample_once_merge_prime}; nothing in this section
-identifies the two procedures, and the full physical recursion of
-Theorem \texttt{t:alg1} remains open.
+identifies the two procedures, and the physical sample-once recursion and
+Ritz extraction of Theorem \texttt{t:alg1} are assembled in the companion
+tensor-network library (Section~\ref{sec:bootstrap_resolution}).
 
 Let $T_0$ be the original target and $(T_x)$ a nonempty family of improving
 targets. Suppose $T_0$ is $\varepsilon$-close to every $T_x$, every $T_x$ is
@@ -440,15 +442,45 @@ normalized estimate (\ref{eq:bootstrap_sharp_error_reduction}) already
 derived inside the source's own proof of
 Lemma~\texttt{l:er}.
 
-\paragraph{What remains open.}
-Both the repeated-resampling variant and the abstract sample-once binary
-merge of Figure \texttt{fig:merge-prime} are proved under their stated
-improving-family and reference hypotheses. The following remain open: the
-construction, in the physical interval setting, of an improving operator
-family and a low-Schmidt-rank reference achieving the required quadratic
-$O(a^2)$ closeness to $\tilde T$ (or uniform target closeness); the
-assembly of the full multi-level interval recursion and Ritz ground-space
-extraction of Theorem \texttt{t:alg1}; and any running-time bound.
+\section{Resolution}
+\label{sec:bootstrap_resolution}
+
+The false arbitrary-subset claim of Proposition~\texttt{prop:albootstrap-dg}
+is refuted by the Bell-dimer counterexample above, and all three quantitative
+adjustments to the interval bootstrapping step, the repeated-resampling
+reference-trimming step, and the sharp normalized round-by-round recurrence
+for Figure~\texttt{fig:merge-prime} are proved in this library.
+
+In the companion tensor-network library, the physical interval construction
+and sample-once binary merge recursion of Theorem~\texttt{t:alg1} are now
+proved end-to-end under Assumption~(DG): every long interval carries a
+physical improving operator family of single-base count
+$D=D_{\mathrm{inner}}^2$ satisfying $D^6\Delta\le 10^{-5}$; running
+$k=\lceil\log_D s\rceil$ interleaved family-and-trim rounds after a single
+Haar sample maintains the printed node dimension bound
+$M=D^k s\le D s^2$ unconditionally across the full binary merge tree for any
+per-merge failure target $\beta\in(0,1)$ (giving strict tree success
+probability exceeding $1-1/L$ at $\beta=1/L^2$ for $L\ge 2$); and per-sample
+final raw-filter-and-trim refinement extracts a ground-space Ritz subspace
+within error $\eta/2$ of the ground space $G$ with uniform polynomial bond
+dimension $C Z^k$, same-family recursive energy estimation, and the printed
+final-refinement iteration count.\footnote{Formalized in the companion
+    tensor-network library:
+    \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/DGSampleOnceParameters.html}{\path{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/DGSampleOnceParameters}},
+    \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/PhysicalDGSampleOnceTree.html}{\path{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/PhysicalDGSampleOnceTree}}
+    (including
+    \leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz}),
+    and
+    \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/PhysicalDGSampleOnceOutput.html}{\path{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/PhysicalDGSampleOnceOutput}}
+    (\href{https://github.com/LionSR/TNLean/pull/11267}{TNLean PR~\#11267} and
+    \href{https://github.com/LionSR/TNLean/pull/11269}{TNLean PR~\#11269}).}
+
+Remaining physical-algorithm scope beyond the bootstrapping constants and
+sample-once merge-tree approximation---including running-time bounds,
+leaf-block size, and hard-clipped versus soft-Hamiltonian operator family
+conventions---is tracked in the companion tensor-network library's dedicated
+parameter note.\footnote{See the companion note
+    \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_approximation_parameters.pdf}{\path{alvv16_approximation_parameters}}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

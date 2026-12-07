@@ -5,10 +5,10 @@
 \input{command}
 \title{Asymptotic Conversion by Protocols without Classical Feedforward}
 \author{}
-\date{2026-12-06}
+\date{2026-12-07}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source relation}
 In the paragraph ``Phases of matter'' of~\cite{Piroli2021LOCC}, a sequence
@@ -474,30 +474,82 @@ same duplicate-free site list $\pi$ in $\{0,\dots,N-1\}$:
               \doclink{QICLean/Circuit/Compile/QCccAdaptiveSeparation}.}
 \end{enumerate}
 
-\section{Remaining scope}
-The unrestricted enlarged-site phase relation is now sharply separated from the
-fixed-port $\mathrm{QCcc}$ relation of~\cite{Piroli2021LOCC}: its uniform-$B$
-bounded restriction embeds into $1$-block physical-port $\mathrm{QCcc}$ phase
-equivalence, whereas allowing $B(N)$ to grow with $N$ violates the fixed-port
-$\mathrm{QCcc}$ entanglement-capacity bound. Physical-port
-light-cone correlation factorization is proved for all measurement-free
-$\mathrm{QCcc}$ protocols and unitary dilations, while adaptive classical
-feedforward strictly separates $\mathrm{QCcc}$ phase equivalence from
-non-adaptive phase equivalence (already at $k=1$, $\ell=0$ for mixed states and
-$k=1$, $\ell=2$ for pure $\mathrm{GHZ}$ states). The relation between the
-whole-site adaptive port-ring architecture and wire-level single-site
-$\mathrm{QCcc}$ blocks is likewise completely characterized: fixed-order
-whole-site bounded adaptive protocols unify bidirectionally with constant-block
-wire-level $\mathrm{QCcc}$ protocols, while branch-dependent measurement order
-strictly separates depth-$0$ whole-site adaptive control from constant-block
-depth-$0$ wire-level $\mathrm{QCcc}$. One piece of the full source framework
-remains open:
-\begin{enumerate}
-    \item The classification asserting that every translation-invariant matrix
-          product state belongs to the trivial fixed-block physical-port
-          $\mathrm{QCcc}$ phase of~\cite{Piroli2021LOCC} is not yet proved in
-          this library.
-\end{enumerate}
+\section{Zero-overhead site-morphism lifting and resolution}
+\label{sec:psc21_map_sites_and_resolution}
+
+Every fixed-block $\mathrm{QCcc}$ protocol lifts along any site equivalence
+$e\colon S'\xrightarrow{\sim}S\sqcup R$ and cost-nonincreasing geometry
+morphism $h\colon\Gamma\to\Gamma'$ with zero overhead: the block count $k$,
+per-block quantum depth $\ell$, and non-environment dimension bound $B$ are
+preserved verbatim whenever $D\subseteq S$ and $D'\subseteq S'$ satisfy
+$\iota(D)\subseteq D'$ (for $\iota(s)=e^{-1}(\mathrm{inl}(s))$) and every idle
+site $e^{-1}(\mathrm{inr}(r))\notin D'$ has basis cardinality in $[1,B]$, while
+the lifted channel acts as $\Phi\otimes\mathrm{id}$ on all idle sites $R$.
+Specializing to the cost-preserving geometry morphism from the $N$-site ring
+into the physical-port ring of wire width $W\ge1$ lifts every environment-free
+($D=\emptyset$) ring $\mathrm{QCcc}$ block, protocol, approximate conversion,
+asymptotic conversion, and phase equivalence verbatim under the
+zero-initialized port encoding $\mathcal{E}_{\mathrm{port},0}$ (which places
+each logical $d$-level qudit on port wire $0$, initializes all non-port wires
+in $\ketbra{0}{0}$, coincides with the port-wire encoding whenever $W=2k+1$,
+and maps $\ketbra{0\cdots0}{0\cdots0}$ to $\ketbra{0\cdots0}{0\cdots0}$). The
+lift holds for every $W\ge1$, every $d\ge1$, and every environment wire set
+$D'_N$ obeying $d\le B$ on excluded non-port wires (automatic for the non-port
+wire set $D'_N=\{(i,w)\colon w\ne0\}$, and for every $D'_N$ including
+$\emptyset$ whenever $d\le B$).\footnote{Formal declarations:
+    \leanid{QuantumCircuit.Circuit.IsDimBounded.mapSites},
+    \leanid{QuantumCircuit.Layer.depth_mapSites_le},
+    \leanid{QuantumCircuit.Circuit.depth_mapSites_le},
+    \leanid{QuantumCircuit.Circuit.forall_isUnitary_mapSites},
+    \leanid{QuantumCircuit.IsSequentialSiteLOCC.exists_relabel},
+    \leanid{QuantumCircuit.IsSequentialSiteLOCC.exists_mapSites},
+    \leanid{QuantumCircuit.IsQCccBlock.reindex},
+    \leanid{QuantumCircuit.IsQCccProtocol.reindex},
+    \leanid{QuantumCircuit.IsQCccBlock.exists_mapSites},
+    \leanid{QuantumCircuit.IsQCccProtocol.exists_mapSites},
+    \leanid{QuantumCircuit.Geometry.ringToPortRingEquiv},
+    \leanid{QuantumCircuit.Geometry.ringToPortRingHom},
+    \leanid{QuantumCircuit.portZeroEmbedding},
+    \leanid{QuantumCircuit.portZeroEncode},
+    \leanid{QuantumCircuit.portZeroEncode_eq_portWireEmbedding},
+    \leanid{QuantumCircuit.portZeroEncode_single_zero},
+    \leanid{QuantumCircuit.IsQCccBlock.exists_portRing_of_ring},
+    \leanid{QuantumCircuit.IsQCccProtocol.exists_portRing_of_ring},
+    \leanid{QuantumCircuit.IsQCccApproxConversion.portRing_of_ring},
+    \leanid{QuantumCircuit.IsQCccAsymptoticConversion.portRing_of_ring}, and
+    \leanid{QuantumCircuit.IsQCccPhaseEquivalent.portRing_of_ring} in
+    \doclink{QICLean/Circuit/Compile/QCccMapSites}.}
+
+All components of the source framework of~\cite{Piroli2021LOCC} documented in
+this note are now resolved. First, the unrestricted enlarged-site phase
+relation is sharply separated from the fixed-port $\mathrm{QCcc}$ relation: its
+uniform-$B$ bounded restriction embeds into $1$-block physical-port
+$\mathrm{QCcc}$ phase equivalence, whereas allowing $B(N)$ to grow with $N$
+violates the fixed-port $\mathrm{QCcc}$ entanglement-capacity bound. Second,
+physical-port light-cone correlation factorization holds for all
+measurement-free $\mathrm{QCcc}$ protocols and unitary dilations, while
+adaptive classical feedforward strictly separates $\mathrm{QCcc}$ phase
+equivalence from non-adaptive phase equivalence (already at $k=1$, $\ell=0$ for
+mixed states and $k=1$, $\ell=2$ for pure $\mathrm{GHZ}$ states). Third,
+fixed-order whole-site bounded adaptive protocols unify bidirectionally with
+constant-block wire-level $\mathrm{QCcc}$ protocols, while branch-dependent
+measurement order strictly separates depth-$0$ whole-site adaptive control from
+constant-block depth-$0$ wire-level $\mathrm{QCcc}$. Finally, the matrix
+product state classification showing that every translation-invariant matrix
+product state family with positive bond dimension and nonvanishing periodic
+norm belongs to the trivial fixed-block $\mathrm{QCcc}$ phase is proved in
+the companion tensor-network library, and the zero-overhead ring-to-port-ring
+lift above transports it directly to the physical-port ring for every $W\ge1$
+and $d\ge1$ with preserved block counts and depths.\footnote{Proved in the
+    companion tensor-network library:
+    \leanid{MPSPreparation.isQCccPhaseEquivalent_normalizedMPVState_trivialProduct}
+    and \leanid{MPSPreparation.isQCccPhaseEquivalent_normalizedMPVState} in
+    \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/Preparation/Measurement/MPSQCccClassification.html}{\path{TNLean/MPS/Preparation/Measurement/MPSQCccClassification}}
+    (\href{https://github.com/LionSR/TNLean/pull/11129}{TNLean PR~\#11129}),
+    with companion resolved notes
+    \href{https://sirui-lu.com/TNLean/paper-gaps/psc21_local_channel_phase_scope.pdf}{\path{psc21_local_channel_phase_scope}}
+    and
+    \href{https://sirui-lu.com/TNLean/paper-gaps/psc21_mps_classification_scope.pdf}{\path{psc21_mps_classification_scope}}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

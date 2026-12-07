@@ -9,11 +9,11 @@
 
 \title{Normalization of the tensor printed in CPSV16 Example 4.12}
 \author{}
-\date{2026-08-10}
+\date{2026-12-07}
 
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 \section{Printed representative}
 
@@ -269,17 +269,16 @@ proves Eq.~\ref{eq:cpsv412_literal_transfer_not_idempotent}. Therefore,
 fixed-representative renormalization assertion is false for the tensor exactly
 as printed.
 
-The normalized tensor $\widehat M=(1/2)M$ is the likely local correction. Its
+The normalized tensor $\widehat M=(1/2)M$ is the local correction. Its
 periodic family is identified with the normalized periodic family of $M$ by
 tensor-level scalar rescaling and \leanid{MPOTensor.mpo_smul}; it is not an
 independent tensor presentation. The parity Kraus families in
 Eqs.~\ref{eq:cpsv412_coarse_graining_kraus} and
 \ref{eq:cpsv412_refinement_kraus} prove the bare trace-preserving channel
 predicate without additional hypotheses, discharging the mathematical task
-tracked in \ghissue{6044}. They do not repair the incompatible source
-line-246 unit-weight convention. The conclusion therefore remains separated
-into the false literal claim, the true normalized channel equations, the
-unresolved unit-weight boundary, and the proved full GSNNCH exclusion.
+tracked in \ghissue{6044}. The incompatible source line-246 unit-weight
+convention is recorded and resolved separately in
+\path{docs/paper-gaps/cpsv16_unit_weight_rfp_scale_tension.tex}.
 
 For the normalized four-site state,
 \leanid{MPOTensor.CPSVExample412Literal.fourCycleTripartiteState_not_isSSAEquality}
@@ -295,6 +294,23 @@ the exact coordinate identity then give
 \leanid{MPOTensor.CPSVExample412Literal.M_not_isGSNNCH}, discharging the tasks
 tracked in \ghissue{6072} and \ghissue{6045} without hypotheses beyond the
 source GSNNCH definition.
+
+Combining these results with nonzero scalar invariance of the GSNNCH property
+establishes the complete Example~4.12 witness directly on the normalized
+representative $\widehat M=(1/2)M$: it simultaneously saturates the area law,
+has an idempotent physical-trace transfer matrix, satisfies the bare
+renormalization-fixed-point channel equations via the parity maps, and fails
+the GSNNCH condition.\footnote{Formalized in the companion tensor-network
+    library: \leanid{MPOTensor.isGSNNCH_smul_iff},
+    \leanid{MPOTensor.CPSVExample412NormalizedRFP.Mhat_isSAL},
+    \leanid{MPOTensor.CPSVExample412NormalizedRFP.Mhat_isPhysicalTraceIdempotent},
+    \leanid{MPOTensor.CPSVExample412NormalizedRFP.Mhat_not_isGSNNCH}, and
+    \leanid{MPOTensor.CPSVExample412NormalizedRFP.Mhat_isSAL_isPhysicalTraceIdempotent_not_isGSNNCH_isRFPViaTS}
+    in
+    \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/Examples/IdentityPlusZString/NormalizedSummary.html}{\path{TNLean/MPS/Examples/IdentityPlusZString/NormalizedSummary}}.}
+With the literal fixed-representative refutation, the normalized summary
+witness, and the separate resolution of the line-246 unit-weight scale tension
+all in place, this note is resolved.
 
 \bibliographystyle{alpha}
 \bibliography{references}
