@@ -5,7 +5,7 @@
 \input{command}
 \title{Zero-error capacity: regularized intermediate-window scope}
 \author{}
-\date{2026-12-06}
+\date{2026-12-07}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -25,24 +25,34 @@ $\dim_{\C} S(K)^\perp \le (D - 2)^2 + 1 - \lfloor\sqrt{2D - 2}\rfloor$ and
 $\dim_{\C} S(K) \ge 4D - 5 + \lfloor\sqrt{2D - 2}\rfloor$ for $D \ge 3$
 (without trace preservation), full confusability span $S(K) = \MD$ for
 $D \le 3$ without trace preservation, unconditional two-shot vanishing for
-$D \le 7$ and through codimension 23 in all dimensions (without trace
+$D \le 7$, through codimension 23 in all dimensions, through codimension 27
+for $D \le 12$, and through codimension 31 at $D = 8$ (without trace
 preservation), and unconditional all-shot and regularized zero-error vanishing
-for all $D \le 5$ and through codimension 8 in all dimensions (without trace
-preservation)---upgrading the unconditional regularized dichotomy at the exact
-index $q(E)$ to all $1 \le D \le 5$---together with the Sylvester-inertia
-Kraus-rank ceiling $r \le D(D - 2)$ (closing $r > D(D - 2)$ in all
-dimensions), exact sharp $D = 4$ ($\dim_{\C} S(K)^\perp \le 1$,
-$\dim_{\C} S(K) \ge 15$) and sharpened $D = 5$ ($\dim_{\C} S(K)^\perp \le 6$,
-$\dim_{\C} S(K) \ge 19$) and high-Kraus-rank ($r \ge 2D + 3$) bounds,
-rank-four-avoiding all-shot ($D \le 6$, codimension $\le 11$) and two-shot
-($D \le 10$, codimension $\le 53$) closures, block-diagonal and twin-block
-regularized vanishing in all dimensions (including complete reducible and
+for all $D \le 5$, through codimension 8 in all dimensions, and through
+codimension 9 for all $D \le 9$ (without trace preservation)---upgrading the
+unconditional regularized dichotomy at the exact index $q(E)$ to all
+$1 \le D \le 5$---together with the Sylvester-inertia Kraus-rank ceiling
+$r \le D(D - 2)$ (closing $r > D(D - 2)$ in all dimensions), exact sharp
+$D = 4$ ($\dim_{\C} S(K)^\perp \le 1$, $\dim_{\C} S(K) \ge 15$) and sharpened
+$D = 5$ ($\dim_{\C} S(K)^\perp \le 6$ unconditionally, $\le 5$ for $r \ge 11$,
+$\le 4$ for $r \ge 12$, and $\le 3$ with a rank-$1$ Kraus operator) and
+high-Kraus-rank ($r \ge 2D + 3$) bounds, rank-four-avoiding all-shot
+($D \le 6$, codimension $\le 11$) and two-shot ($D \le 10$,
+codimension $\le 53$) closures, block-diagonal and twin-block regularized
+vanishing in all dimensions (including complete reducible and
 nontrivial-commutant closure at $D = 6$ and trace-preservation-free commuting
-closure in all dimensions), and the two-copy output-support rank-three
-obstruction (yielding full-rank two-copy outputs on all Schmidt-rank-$\le 2$
-pure states and $D \le 8$ two-shot closure whenever $S_1(K)$ contains a
-nonzero matrix of rank $\le 2$) have now been formalized as
-follows.\footnote{See
+closure in all dimensions), the two-copy output-support rank-three obstruction
+(yielding full-rank two-copy outputs on all Schmidt-rank-$\le 2$ pure states
+and $D \le 9$ rank-$2$ two-shot closure), and five trace-preservation-free
+algebraic engines---rectangular asymmetric two-sided slicing, rank-one Kraus
+reduction and slice-refined adjoint kernels, left-projected Kraus complement
+bounds, kernel-block compression $q(Z) = Q Z Q$, and eigenvalue bilinear
+product bounds---which completely close $D = 6$ for all $r \ge 14$
+($\dim_{\C} S(K) \ge 26$), for rank-$1$ in $S_1(K)$ ($\dim_{\C} S(K)^\perp \le 8$),
+and through codimension $10$ when $r \ge 13$ or $S_1(K)$ has a nonzero
+rank-$\le 2$ element, while forcing $\operatorname{rank}(X) = \operatorname{rank}(Y) = 8$
+and closing $D = 8$ two-shot transmission for rank $\le 3$, rank $5$, and
+$r \ge 18$, have now been formalized as follows.\footnote{See
 \doclink{QICLean/Kraus/Wielandt/ZeroErrorCapacity},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilitySpan},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityLowDim},
@@ -53,8 +63,12 @@ follows.\footnote{See
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityKrausRankBound},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilitySharpBounds},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityHigherRankBounds},
-\doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoCopySupport}, and
-\doclink{QICLean/Kraus/Wielandt/ConfusabilityBlockVanishing}, extending
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoCopySupport},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityBlockVanishing},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityAsymmetricSlice},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoShotSlice},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityKernelCompression}, and
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityBilinearProduct}, extending
 \doclink{QICLean/Kraus/Wielandt/ZeroErrorDichotomy}.}
 Throughout, for a finite Kraus family $K = (K_i)_{i \in \iota}$ on $\MD$,
 we write $r = \dim_{\C}\operatorname{span}_{\C}\{K_i\}$ for its Kraus rank
@@ -692,6 +706,186 @@ $E_{K^{[n]}} = E_K^n$).
     and
     \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_commute_orth_of_isPositivityImproving}.}
   \end{itemize}
+
+  \item \emph{Rectangular asymmetric two-sided slicing, $D \le 9$ codimension-9
+  all-shot closure, rank-one Kraus reduction, and $D = 6$ codimension-10
+  closures (without trace preservation).} Writing $S_1(K)^\dagger =
+  \operatorname{span}_{\C}\{K_i^\dagger\}$, $V = (S_1(K)^\dagger)^\perp$
+  (which avoids rank $1$), and $W = S(K)^\perp$, constructing an orthogonal
+  projection $P$ onto any subspace $E \subseteq \C^D$ (and showing $W_P = \{0\}$
+  whenever $P^\dagger = P$ has $\operatorname{rank}(P) \le 3$) yields the
+  rectangular asymmetric slice bounds for arbitrary $X, Y \in M_{D \times N}(\C)$
+  of ranks $x, y$ and any $B \in S_1(K)$:
+  \begin{align}
+    \dim_{\C}\bigl(W \cap \operatorname{ran}(C \mapsto X C Y^\dagger)\bigr)
+      \le (\operatorname{rank}(B X) - 1)_+(y - 1)_+
+      + (x - \operatorname{rank}(B X) - 2)_+(y - 2)_+,
+    \label{eq:spwc10_zero_error_capacity_asym_slice}
+  \end{align}
+  together with the adjoint-swapped bound in $\operatorname{rank}(B Y)$ and a
+  low-rank selector producing $B \in S_1(K)$ with $B X \neq 0$ and
+  $\operatorname{rank}(B X) \le s$ whenever $(D - s)_+(x - s)_+ < D + x - 1$.
+  Three immediate all-shot closures follow:
+  \begin{itemize}
+    \item For all $D \le 9$, $\dim_{\C} W \le 9$ excludes all $k$-shot
+    zero-error bits and forces $C_0(E_K) = 0$ (any minimal $(k + 1)$-shot
+    witness must have $(x, y) = (5, 5)$, where $s = 3$ in
+    (\ref{eq:spwc10_zero_error_capacity_asym_slice}) yields
+    $\dim_{\C} W_2 \le 5 + b \le 8 < 9$).
+    \item If $A \in S_1(K)$ has $\operatorname{rank}(A) = 1$, then $A Z = 0$
+    and $Z A^\dagger = 0$ for all $Z \in W$, placing $W \subseteq W_P$ for the
+    rank-$(D - 1)$ orthogonal projection $P$ onto $\ker(A)$; at $D = 6$ this
+    gives $\dim_{\C} W \le 8$ and $C_0(E_K) = 0$.
+    \item At $D = 6$ with $\dim_{\C} W \le 10$, if either $r \ge 13$ or
+    $S_1(K)$ contains a nonzero matrix of rank at most $2$, then
+    $(x, y) \in \{(5, 6), (6, 5)\}$ admits $B \in S_1(K)$ with
+    $b \in \{1, 2\}$, yielding $\dim_{\C} W_2 \le 7 + b \le 9 < 10$ and
+    forcing $C_0(E_K) = 0$ (and likewise for every positivity-improving power
+    $E_K^n$).\footnote{In
+    \doclink{QICLean/Kraus/Wielandt/ConfusabilityAsymmetricSlice}: declarations
+    \leanid{Kraus.conjKrausSpan}, \leanid{Kraus.mem_conjKrausSpan_iff},
+    \leanid{Kraus.one_lt_rank_of_mem_orth_conjKrausSpan},
+    \leanid{Kraus.mul_mem_orth_conjKrausSpan},
+    \leanid{Kraus.exists_orthProj_onto_submodule},
+    \leanid{Kraus.finrank_projSupportedSubmodule_eq_zero_of_rank_le_three},
+    \leanid{Kraus.finrank_inf_range_rectTwoSidedMul_le_of_mem_wordSpan_one},
+    \leanid{Kraus.finrank_inf_range_rectTwoSidedMul_le_of_mem_wordSpan_one_right},
+    \leanid{Kraus.exists_mem_wordSpan_one_mul_rect_rank_le},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_of_le_nine_of_codim_le_nine},
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_le_nine_of_codim_le_nine},
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_le_nine_of_codim_le_nine},
+    \leanid{Kraus.exists_orthProj_rank_sub_one_le_projSupported_of_rank_one},
+    \leanid{Kraus.finrank_orthogonal_confusabilitySpan_le_eight_of_eq_six_of_exists_rank_one},
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_eq_six_of_exists_rank_one},
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_exists_rank_one},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_of_eq_six_of_codim_le_ten_of_thirteen_le_krausRank},
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_eq_six_of_codim_le_ten_of_thirteen_le_krausRank},
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_codim_le_ten_of_thirteen_le_krausRank},
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_eq_six_of_codim_le_ten_of_exists_rank_le_two},
+    and
+    \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_codim_le_ten_of_exists_rank_le_two}.}
+  \end{itemize}
+
+  \item \emph{Left-projected Kraus complement, slice-refined adjoint kernels,
+  $D = 6$ codimension sharpenings, and $D \le 12, D = 8, D = 9$ two-shot
+  closures (without trace preservation).} Whenever every nonzero $A \in S_1(K)$
+  satisfies $\operatorname{rank}(A) > t$, two-sided rank-nullity on
+  $S_1(K)^\dagger$ yields the left-projected complement ceiling
+  \begin{align}
+    \dim_{\C}\bigl(V \cap \operatorname{ran}(C \mapsto B C)\bigr)
+      \le \operatorname{rank}(B) D
+      + (D - \operatorname{rank}(B) - t)_+(D - t)_+ - r,
+    \label{eq:spwc10_zero_error_capacity_left_proj}
+  \end{align}
+  and refining the adjoint-kernel bound by replacing $(D - b - 2)_+^2$ with
+  $\dim_{\C} W_P$ for the orthogonal projection $P$ onto $\ker(B)$ yields
+  $\dim_{\C} W \le (b - 1)_+(D - 1)_+ + (b - 1)_+(D - b - 1)_+ + \dim_{\C} W_P$.
+  At $D = 6$, rank-$4$ slices satisfy $\dim_{\C} W_P \le 3$, forcing
+  $\dim_{\C} W \le 11$ when $S_1(K)$ has a nonzero rank-$\le 2$ element and
+  $\dim_{\C} W \le 13$ when $r \ge 13$. Applying
+  (\ref{eq:spwc10_zero_error_capacity_asym_slice}) and
+  (\ref{eq:spwc10_zero_error_capacity_left_proj}) to two-shot pairs yields:
+  \begin{itemize}
+    \item Two-shot vanishing for all $D \le 12$ whenever $\dim_{\C} W \le 27$
+    (eliminating $(6, 8), (8, 6), (6, 9), (9, 6), (7, 7)$).
+    \item Full-rank forcing $\operatorname{rank}(X) = \operatorname{rank}(Y) = 8$
+    for every nonzero two-shot orthogonal pair at $D = 8$ (also eliminating
+    $(7, 8), (8, 7)$), hence two-shot vanishing at $D = 8$ whenever
+    $\dim_{\C} W \le 31$.
+    \item Two-shot vanishing for $D \le 8$ whenever $S_1(K)$ contains a nonzero
+    matrix of rank at most $3$ (at $D = 8$ and $b = 3$, $\dim_{\C} W \le 14 + 8 + 8 = 30 < 32$),
+    at $D = 8$ whenever $S_1(K)$ contains a rank-$5$ matrix
+    ($\dim_{\C} W \le 46 - r \le 31$) or $r \ge 18$ ($\dim_{\C} W \le 49 - r \le 31$),
+    and for $D \le 9$ whenever $S_1(K)$ contains a rank-$2$ matrix (forcing
+    $(7, 7)$ at $D = 9$), together with all iterated $E_K^n$ versions.\footnote{In
+    \doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoShotSlice}: declarations
+    \leanid{Kraus.finrank_orth_conjKrausSpan_inf_range_mulLeft_le_of_forall_rank_gt},
+    \leanid{Kraus.finrank_orthogonal_confusabilitySpan_le_adjoint_kernel_projSlice},
+    \leanid{Kraus.finrank_projSupportedSubmodule_le_three_of_eq_six_of_rank_eq_four},
+    \leanid{Kraus.finrank_orthogonal_confusabilitySpan_le_eleven_of_eq_six_of_exists_rank_le_two},
+    \leanid{Kraus.finrank_orthogonal_confusabilitySpan_le_thirteen_of_eq_six_of_thirteen_le_krausRank},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_twentySeven},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_pow_of_le_twelve_of_codim_le_twentySeven},
+    \leanid{Kraus.rank_eq_eight_of_twoShot_ortho_of_eq_eight},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_codim_le_thirtyOne},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_codim_le_thirtyOne},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_three},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_pow_of_le_eight_of_exists_rank_le_three},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_exists_rank_five},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_exists_rank_five},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_eighteen_le_krausRank},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_eighteen_le_krausRank},
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_le_nine_of_exists_rank_eq_two},
+    and
+    \leanid{Kraus.not_hasKShotZeroErrorBit_two_pow_of_le_nine_of_exists_rank_eq_two}.}
+  \end{itemize}
+
+  \item \emph{Kernel-block compression $q(Z) = Q Z Q$, compression filtration,
+  and $D = 5, 6$ sharpenings (without trace preservation).} For an orthogonal
+  projection $P$ with $Q = \Id - P$ and $K_P = \{A \in S_1(K) : A P = 0\}$,
+  whenever every nonzero $A \in K_P$ has $\operatorname{rank}(A) = \operatorname{rank}(Q)$
+  and $2 \dim_{\C} K_P > D$, orthogonality of $\{A b : A \in K_P\}$ and
+  $\{A a : A \in K_P\}$ in $\C^D$ excludes rank-$1$ matrices from
+  $\{Q Z Q : Z \in W\}$, yielding
+  $\dim_{\C}\{Q Z Q : Z \in W\} \le (\operatorname{rank}(Q) - 1)_+^2$.
+  Paired with the exact right-projected identity
+  $\dim_{\C}(V \cap \operatorname{ran}(C \mapsto C P)) + \dim_{\C}\{A P : A \in S_1(K)\}
+  = D \operatorname{rank}(P)$ (which forces $\dim_{\C} W_P \le 1$ at $D = 6$
+  whenever $\operatorname{rank}(P) = 4$ and $\dim_{\C}\{A P\} \ge 11$) and the
+  filtration $\dim_{\C} W = \dim_{\C}\{Q Z Q : Z \in W\} + \dim_{\C} U' + \dim_{\C} K_B$,
+  this gives $\dim_{\C} W \le 10$ at $D = 6$ whenever $r \ge 14$ and $S_1(K)$
+  contains a rank-$2$ matrix (splitting $\dim_{\C} K_P \ge 4$ vs.\ $\le 3$),
+  and at $D = 5$ sharpens $\dim_{\C} W \le 3$ (rank-$1$ in $S_1(K)$) and
+  $\dim_{\C} W \le 5$ ($r \ge 11$).\footnote{In
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilityKernelCompression}: declarations
+  \leanid{Kraus.one_lt_rank_of_projCompress_of_two_mul_finrank_gt},
+  \leanid{Kraus.finrank_range_projCompress_le},
+  \leanid{Kraus.finrank_orth_conjKrausSpan_inf_range_mulRight_eq},
+  \leanid{Kraus.finrank_projSupportedSubmodule_le_one_of_eq_six_of_rank_eq_four_of_eleven_le_finrank},
+  \leanid{Kraus.finrank_orthogonal_confusabilitySpan_eq_projCompress_filtration},
+  \leanid{Kraus.finrank_orthogonal_confusabilitySpan_le_ten_of_eq_six_of_rank_eq_two_of_fourteen_le_krausRank},
+  \leanid{Kraus.finrank_orthogonal_confusabilitySpan_le_three_of_eq_five_of_exists_rank_one},
+  and
+  \leanid{Kraus.finrank_orthogonal_confusabilitySpan_le_five_of_eq_five_of_eleven_le_krausRank}.}
+
+  \item \emph{Eigenvalue bilinear product bounds, complete $D = 6, r \ge 14$
+  zero-error closure, and $D = 5, r \ge 12$ bound (without trace preservation).}
+  Over $\C$, an eigenvalue argument on $e_1^{-1} \circ e_2$ proves
+  $\dim_{\C}\operatorname{span}_{\C}\{A v : A \in K_{\mathrm{sub}},\, v \in F\} \ge k + 1$
+  whenever $\dim_{\C} F \ge 2$ and every nonzero $A \in K_{\mathrm{sub}}$
+  (of dimension $k \ge 1$) is injective on $F$, and upgrades to
+  $\dim_{\C}\operatorname{span}_{\C}\{A M : A \in K_P,\, M \in U\} \ge 2k + 1$
+  for complementary rank-$3$ projections $P + Q = \Id$, $K_P$ injective on
+  $\operatorname{ran}(Q)$, and $U \subseteq \operatorname{ran}(C \mapsto Q C P)$
+  of dimension $\ge 3$ avoiding rank $1$. At $D = 6$ and $r \ge 14$, if
+  $S_1(K)$ avoids rank $\le 2$ and $W$ contains a rank-$3$ matrix $Z_0$, then
+  $r = 14$, $\dim_{\C} K_P = 4$, and
+  $\dim_{\C}(V \cap \operatorname{ran}(C \mapsto C P)) = 8 < 9 = 2 \cdot 4 + 1$
+  forces $\dim_{\C} U' \le 2$, $\dim_{\C} K_B \le \dim_{\C} U' \le 2$, and
+  $\dim_{\C} W \le 4 + 2 + 2 = 8$. Combining all rank branches yields
+  unconditionally at $D = 6, r \ge 14$:
+  \begin{align}
+    \dim_{\C} S(K)^\perp \le 10,
+    \qquad
+    \dim_{\C} S(K) \ge 26,
+    \qquad
+    C_0(E_K) = 0,
+    \label{eq:spwc10_zero_error_capacity_d6_r14}
+  \end{align}
+  closing $D = 6$ completely for all $r \ge 14$ (and all powers $E_K^n$ with
+  $\operatorname{kr}(K^{[n]}) \ge 14$). The same evaluation split at $D = 5, r \ge 12$
+  forces $\dim_{\C} S(K)^\perp \le 4$.\footnote{In
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilityBilinearProduct}: declarations
+  \leanid{Kraus.finrank_mulVec_span_ge_add_one},
+  \leanid{Kraus.finrank_mulSpan_ge_two_mul_add_one_of_rank_three},
+  \leanid{Kraus.finrank_orthogonal_confusabilitySpan_le_eight_of_eq_six_of_fourteen_le_krausRank_of_rank_ge_three},
+  \leanid{Kraus.finrank_orthogonal_confusabilitySpan_le_ten_of_eq_six_of_fourteen_le_krausRank},
+  \leanid{Kraus.twentySix_le_finrank_confusabilitySpan_of_eq_six_of_fourteen_le_krausRank},
+  \leanid{Kraus.not_hasKShotZeroErrorBit_of_eq_six_of_fourteen_le_krausRank},
+  \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_eq_six_of_fourteen_le_krausRank},
+  \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_fourteen_le_krausRank},
+  and
+  \leanid{Kraus.finrank_orthogonal_confusabilitySpan_le_four_of_eq_five_of_twelve_le_krausRank}.}
 \end{enumerate}
 
 \section{Remaining open scope restriction}
@@ -707,38 +901,56 @@ $D \ge 6$ in the intermediate window
   9 \le \dim_{\C} S(K^{[n]})^\perp \le (D - 2)^2 + 1 - \lfloor\sqrt{2D - 2}\rfloor,
   \label{eq:spwc10_zero_error_capacity_intermediate_window}
 \end{align}
-where $K^{[n]}$ is the length-$n$ blocked Kraus family of $E^n$,
-$S(K^{[n]})$ is its confusability span, and $S(K^{[n]})^\perp$ is
-non-commuting (indeed, not block-diagonal into twin, size-$\le 4$, or
-slice-dimension-$\le 8$ blocks). Specifically:
+(with $\dim_{\C} S(K^{[n]})^\perp \ge 10$ whenever $D \le 9$), where $K^{[n]}$
+is the length-$n$ blocked Kraus family of $E^n$, $S(K^{[n]})$ is its
+confusability span, and $S(K^{[n]})^\perp$ is non-commuting (indeed, not
+block-diagonal into twin, size-$\le 4$, or slice-dimension-$\le 8$ blocks).
+Specifically:
 \begin{itemize}
   \item For $D \le 5$, all-shot and regularized vanishing are completely closed
   unconditionally, with sharpened confusability-span bounds
   $\dim_{\C} S(K^{[n]})^\perp \le 1$ (exact sharp $\dim_{\C} S(K^{[n]}) \ge 15$)
-  at $D = 4$ and $\dim_{\C} S(K^{[n]})^\perp \le 6$
-  ($\dim_{\C} S(K^{[n]}) \ge 19$) at $D = 5$.
-  \item At $D = 6$, the remaining open multi-shot window ($k \ge 3$) is
-  confined to \emph{irreducible} $S(K^{[n]})^\perp$ with trivial commutant,
-  containing at least one rank-$3$ matrix, with Kraus rank
-  $11 \le \operatorname{kr}(K^{[n]}) \le 24$ and
-  $9 \le \dim_{\C} S(K^{[n]})^\perp \le 14$ (tightened to
-  $9 \le \dim_{\C} S(K^{[n]})^\perp \le 12$ whenever
-  $\operatorname{kr}(K^{[n]}) \ge 15$).
+  at $D = 4$, and at $D = 5$: $\dim_{\C} S(K^{[n]})^\perp \le 6$
+  ($\dim_{\C} S(K^{[n]}) \ge 19$) unconditionally, $\le 5$ for
+  $\operatorname{kr}(K^{[n]}) \ge 11$, $\le 4$ for
+  $\operatorname{kr}(K^{[n]}) \ge 12$, and $\le 3$ whenever $S_1(K^{[n]})$
+  contains a rank-$1$ matrix.
+  \item At $D = 6$, all-shot and regularized vanishing are completely closed
+  for all $\operatorname{kr}(K^{[n]}) \ge 14$ ($\dim_{\C} S(K^{[n]}) \ge 26$),
+  whenever $S_1(K^{[n]})$ contains a rank-$1$ matrix
+  ($\dim_{\C} S(K^{[n]})^\perp \le 8$), whenever
+  $\dim_{\C} S(K^{[n]})^\perp \le 9$, and whenever
+  $\dim_{\C} S(K^{[n]})^\perp \le 10$ with either
+  $\operatorname{kr}(K^{[n]}) \ge 13$ or a nonzero rank-$\le 2$ element in
+  $S_1(K^{[n]})$. The remaining open multi-shot window ($k \ge 3$) at $D = 6$
+  is therefore slashed to only
+  $11 \le \operatorname{kr}(K^{[n]}) \le 13$, \emph{irreducible}
+  $S(K^{[n]})^\perp$ with trivial commutant containing at least one rank-$3$
+  matrix, $S_1(K^{[n]})$ avoiding rank $1$, and
+  $10 \le \dim_{\C} S(K^{[n]})^\perp \le 14$ (tightened to
+  $11 \le \dim_{\C} S(K^{[n]})^\perp \le 13$ when
+  $\operatorname{kr}(K^{[n]}) = 13$, and to $\dim_{\C} S(K^{[n]})^\perp = 11$
+  whenever $S_1(K^{[n]})$ contains a rank-$2$ matrix).
   \item For $k \ge 3$ in general dimension $D \ge 6$, all-shot vanishing is
-  closed whenever $\operatorname{codim}_{\C} S(K^{[n]}) \le 8$, whenever
+  closed whenever $\operatorname{codim}_{\C} S(K^{[n]}) \le 8$ (and whenever
+  $\operatorname{codim}_{\C} S(K^{[n]}) \le 9$ for $D \le 9$), whenever
   $\operatorname{kr}(K^{[n]}) > D(D - 2)$, whenever $S(K^{[n]})^\perp$ avoids
   rank $3$ with $D \le 6$ or $\operatorname{codim}_{\C} S(K^{[n]}) \le 11$, and
   under the block-diagonal and twin-block conditions above.
   \item For $k = 2$, two-shot vanishing is closed unconditionally for all
-  $D \le 7$ and for all $D \ge 8$ with $\operatorname{codim}_{\C} S(K^{[n]}) \le 23$,
-  whenever $\operatorname{kr}(K^{[n]}) > D(D - 2)$, whenever
-  $S(K^{[n]})^\perp$ avoids rank $3$ with $D \le 10$ or
-  $\operatorname{codim}_{\C} S(K^{[n]}) \le 53$, and at $D = 8$ whenever
-  $S_1(K^{[n]})$ contains a nonzero matrix of rank at most $2$. Thus the
-  remaining open two-shot window at $D = 8$ requires
-  $24 \le \dim_{\C} S(K^{[n]})^\perp \le 34$, a rank-$3$ element in
-  $S(K^{[n]})^\perp$, $15 \le \operatorname{kr}(K^{[n]}) \le 48$, and every
-  nonzero operator in $S_1(K^{[n]})$ to have rank at least $3$.
+  $D \le 7$, for all $D \ge 8$ with $\operatorname{codim}_{\C} S(K^{[n]}) \le 23$,
+  for all $D \le 12$ with $\operatorname{codim}_{\C} S(K^{[n]}) \le 27$, for
+  $D = 8$ with $\operatorname{codim}_{\C} S(K^{[n]}) \le 31$ (with full-rank
+  forcing $\operatorname{rank}(X) = \operatorname{rank}(Y) = 8$), whenever
+  $\operatorname{kr}(K^{[n]}) > D(D - 2)$, whenever $S(K^{[n]})^\perp$ avoids
+  rank $3$ with $D \le 10$ or $\operatorname{codim}_{\C} S(K^{[n]}) \le 53$,
+  for $D \le 8$ whenever $S_1(K^{[n]})$ contains a nonzero matrix of rank at
+  most $3$, for $D \le 9$ whenever $S_1(K^{[n]})$ contains a rank-$2$ matrix,
+  and at $D = 8$ whenever $S_1(K^{[n]})$ contains a rank-$5$ matrix or
+  $\operatorname{kr}(K^{[n]}) \ge 18$. Thus the remaining open two-shot window
+  at $D = 8$ is slashed to only $15 \le \operatorname{kr}(K^{[n]}) \le 17$,
+  $32 \le \dim_{\C} S(K^{[n]})^\perp \le 34$, a rank-$3$ element in
+  $S(K^{[n]})^\perp$, and $S_1(K^{[n]})$ avoiding ranks $1, 2, 3, 5$.
 \end{itemize}
 
 Two genuine mathematical obstructions separate this regime from the
@@ -751,21 +963,21 @@ formalized cases above:
   $2$ in all dimensions). While the rank-one spectral obstruction ceases at
   $D = 4$ (where the sharp bound now confines $15 \le \dim_{\C} S(M) \le 16$),
   combining the inductive rectangular determinantal bound, Kraus-span
-  rank-nullity, Sylvester-inertia ceiling, adjoint-kernel refinement,
-  subspace-slice restriction, and block-diagonal reductions closes all
-  $k \ge 1$ unconditionally for $D \le 5$, all reducible cases at $D = 6$, all
-  commuting and admissible block-diagonal cases in all dimensions, and all
-  two-shot cases for $D \le 7$ (and $D = 8$ with a rank-$\le 2$ Kraus operator).
-  In dimensions $D \ge 6$ with $S(M)^\perp$ containing a rank-$3$ matrix
-  (and irreducible at $D = 6$, or more generally not block-diagonal into twin,
-  size-$\le 4$, or slice-dimension-$\le 8$ blocks),
-  $9 \le \dim_{\C} S(M)^\perp \le (D - 2)^2 + 1 - \lfloor\sqrt{2D - 2}\rfloor$,
-  and $2D - 1 \le \operatorname{kr}(M) \le D(D - 2)$, however,
-  $(x - 3)(y - 3) \ge 4$ admits integer solutions compatible with these bounds,
-  so rank-avoiding and block-diagonal arguments no longer yield a contradiction
-  for $k \ge 3$ (nor for $k = 2$ when $D \ge 8$,
-  $24 \le \operatorname{codim}_{\C} S(M) \le (D - 2)^2 + 1 - \lfloor\sqrt{2D - 2}\rfloor$,
-  and every nonzero $A \in S_1(M)$ has $\operatorname{rank}(A) \ge 3$).
+  rank-nullity, Sylvester-inertia ceiling, slice-refined adjoint-kernel and
+  left-projected Kraus complement bounds, rectangular asymmetric slicing,
+  kernel-block compression, eigenvalue bilinear product bounds, and
+  block-diagonal reductions closes all $k \ge 1$ unconditionally for $D \le 5$,
+  all reducible cases and all $r \ge 14$ and rank-$1$ Kraus cases at $D = 6$,
+  all codimension-$\le 9$ cases for $D \le 9$, all commuting and admissible
+  block-diagonal cases in all dimensions, and all two-shot cases for $D \le 7$
+  (and at $D = 8$ outside $15 \le \operatorname{kr}(M) \le 17$,
+  $32 \le \dim_{\C} S(M)^\perp \le 34$, with $S_1(M)$ avoiding ranks
+  $1, 2, 3, 5$). Inside the narrow remaining windows ($11 \le \operatorname{kr}(M) \le 13$,
+  $10 \le \dim_{\C} S(M)^\perp \le 14$, irreducible $S(M)^\perp$ with a
+  rank-$3$ matrix and $S_1(M)$ avoiding rank $1$ at $D = 6$; and
+  $15 \le \operatorname{kr}(M) \le 17$, $32 \le \dim_{\C} S(M)^\perp \le 34$
+  for $k = 2$ at $D = 8$), however, these trace-preservation-free rank and
+  bilinear-dimension arguments no longer yield a contradiction.
 
   \item In the proof of \cite[Theorem~2]{Sanz2010Quantum}, the step from
   full-rank single-copy outputs at $q(E)$ to $C_0(E^n) = 0$ for all
@@ -779,11 +991,10 @@ Closing the remaining gap in
 (\ref{eq:spwc10_zero_error_capacity_intermediate_window}) requires either
 proving that single-copy positivity improvement of a trace-preserving channel
 $E_M$ excludes rank-one operators in $(S(M)^{\otimes k})^\perp$ for all
-$k \ge 1$ even when $D \ge 6$ and $S(M)^\perp$ has dimension at least 9,
-contains a rank-3 matrix, and is not covered by the block-diagonal reductions
-above (in particular, irreducible at $D = 6$), with
-$2D - 1 \le \operatorname{kr}(M) \le D(D - 2)$, or exhibiting a counterexample
-in dimension $D \ge 6$.
+$k \ge 1$ even inside the narrowed $D \ge 6$ window above (in particular,
+$11 \le \operatorname{kr}(M) \le 13$ and $10 \le \dim_{\C} S(M)^\perp \le 14$
+with irreducible $S(M)^\perp$ at $D = 6$), or exhibiting a counterexample in
+dimension $D \ge 6$.
 
 \bibliographystyle{plain}
 \bibliography{references}
