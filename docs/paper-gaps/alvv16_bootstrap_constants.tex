@@ -359,11 +359,46 @@ Lemma~\texttt{l:er}.\footnote{Formalized as
 In the proof of Theorem~\texttt{t:alg1}
 (\cite[lines~1795--1805]{Arad2016RigorousRG}), the authors first invoke
 the untrimmed argument of Proposition \texttt{prop:albootstrap-dg}
-(lines~1795--1799) and then assert (lines~1801--1805) that interleaved
-trimming is absorbed by replacing $\Delta$ with $\Delta+\sqrt{nrb}\,\xi$,
-where $n$ is the chain length, $r=\dim T$, and $b$ is the reference bond
-dimension (the printed trimming increment is separately corrected to
-$2\xi\sqrt{mb}$ across $m$ cuts in note \path{alvv16_trimming_constant}). Without intermediate
+(lines~1795--1799) and then assert (lines~1801--1805, reused for the
+final error-improvement step at line~1814) that interleaved trimming via
+Lemma~\texttt{lem:trimming} (\cite[lines~660--664]{Arad2016RigorousRG})
+is absorbed by replacing $\Delta$ with $\Delta+\sqrt{nrb}\,\xi$, where
+$n$ is the chain length, $r=\dim T$, and $b$ is the reference bond
+dimension. Let $\ell\le n$ be the number of sites in the merged region,
+$m=\ell-1$ the number of internal cuts, and $s_{\mathrm{tr}}$ the
+dimension of the trimmed subspace; let $\delta'$ denote the viability
+error after trimming a $\delta$-viable subspace. Comparing the printed
+substitution of Theorem~\texttt{t:alg1} with Lemma~\texttt{lem:trimming}
+and the corrected collective-trimming bound of note
+\path{alvv16_trimming_constant} reveals three distinct discrepancies:
+\begin{align}
+    \delta' &\le \delta + \sqrt{\ell b s_{\mathrm{tr}}}\,\xi
+    && \text{(Lemma~\texttt{lem:trimming}, line~661)},
+    \label{eq:bootstrap_trim_lemma_printed}\\
+    \Delta &\longmapsto \Delta + \sqrt{nrb}\,\xi
+    && \text{(Theorem~\texttt{t:alg1}, lines~1801--1805)},
+    \label{eq:bootstrap_trim_alg1_printed}\\
+    \delta' &\le \delta + 2\xi\sqrt{mb} \le \delta + 2\xi\sqrt{(n-1)b}
+    && \text{(corrected bound)}.
+    \label{eq:bootstrap_trim_corrected}
+\end{align} First,
+(\ref{eq:bootstrap_trim_alg1_printed}) replaces $\ell$ by $n$ and prints
+the ground-space dimension $r$ in place of the trimmed-subspace dimension
+$s_{\mathrm{tr}}$ appearing in (\ref{eq:bootstrap_trim_lemma_printed}).
+Second, as proved in note \path{alvv16_trimming_constant}, the proof of
+Lemma~\texttt{lem:trimming} actually eliminates the subspace-dimension
+factor $\sqrt{s_{\mathrm{tr}}}$ altogether while introducing a factor of
+$2$, yielding (\ref{eq:bootstrap_trim_corrected}) with neither
+$s_{\mathrm{tr}}$- nor $r$-dependence (making the $s_{\mathrm{tr}}$ vs.
+$r$ slip in (\ref{eq:bootstrap_trim_alg1_printed}) harmless). Third,
+trimming enters as an additive error increment to the post-round
+viability error $\delta$ rather than to the operator contraction
+parameter $\Delta$; in items~(3)--(4) above, the corrected bound
+(\ref{eq:bootstrap_trim_corrected}) is tracked explicitly as the
+per-round additive increment $\tau\le a/16$ inside the sharp recurrence
+$u_{j+1}=\delta_{\mathrm{sharp}}(u_j)+\tau$.
+
+Returning to the contraction step itself, without intermediate
 trimming, $k$ consecutive applications of $K$ collapse into the single
 power $K^k$ of contraction parameter $\Delta^k$, for which even the
 one-shot loose formula $\Delta^k/a^2$ stays small when
