@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarHermitian
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Data.Matrix.Mul
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
 
 /-!
 # Graph classification and \(P_4 / C_4\) eliminations for the Hermitian-middle scalar branch

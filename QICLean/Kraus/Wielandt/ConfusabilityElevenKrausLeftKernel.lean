@@ -44,7 +44,7 @@ inheritance, dual left-kernel freeze, and pairwise kernel-intersection bounds on
 
 noncomputable section
 
-open scoped Matrix ComplexOrder
+open scoped Matrix
 open Matrix
 
 namespace Kraus

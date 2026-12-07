@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarGraph
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarHermitian
 
 /-!
 # Complete elementary closure of the scalar \((8, 4)\) Gram-span branch
@@ -36,6 +37,7 @@ Hermitian-\(X_a\) restriction of `ConfusabilityGramEightFourPauli`):
 
 * `Kraus.not_scalar_pauli_hermitian_middle_of_eq_eight_four`
 * `Kraus.not_scalar_gramSpan_eq_four_of_eq_eight_four`
+* `Kraus.exists_simulDiag_transport_of_orthogonal_pair`
 * `Kraus.not_scalar_orthPair_gramSpan_le_four_of_eq_eight_four`
 
 ## References
@@ -457,19 +459,36 @@ theorem not_scalar_gramSpan_eq_four_of_eq_eight_four {Ksub : Submodule ℂ Mat84
     (hK'gram.symm ▸ hT4) (fun X hX hne ↦ hTno2 X (hK'gram ▸ hX) hne)
     hL'tr hM'tr hN'tr hli_LMN' hM'h
 
-/-- **Orthogonal-pair closure of the scalar \((8, 4)\) Gram-span branch.** No subspace
-\(K \subseteq M_{8 \times 4}(\mathbb{C})\) of dimension at least \(4\) with constant rank \(4\)
-on \(K \setminus \{0\}\), whose Gram span \(T\) has dimension at most \(4\) and avoids ranks \(1\)
-and \(2\), can contain nonzero orthogonal matrices \(A_0, A_1 \in K\) (\(A_0^\dagger A_1 = 0\))
-with proportional Gram matrices \(A_1^\dagger A_1 = c \, A_0^\dagger A_0\). -/
-theorem not_scalar_orthPair_gramSpan_le_four_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
-    (hdim : 4 ≤ Module.finrank ℂ Ksub) (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
+/-- **Simultaneous-diagonalization transport of an orthogonal pair in
+\(M_{8 \times 4}(\mathbb{C})\).** Given a constant-rank-\(4\) subspace
+\(K \subseteq M_{8 \times 4}(\mathbb{C})\) whose Gram span has dimension at most \(4\) and avoids
+ranks \(1\) and \(2\), and nonzero orthogonal matrices \(A_0, A_1 \in K\) (\(A_0^\dagger A_1 = 0\)),
+left-unitary and right-invertible transport produces a subspace
+\(K' \subseteq M_{8 \times 4}(\mathbb{C})\) of the same dimension and constant rank \(4\), whose
+Gram span has dimension at most \(4\) and avoids ranks \(1\) and \(2\), containing \([I_4; 0]\)
+and \([0; \operatorname{diag}(p)]\) for positive \(p_j > 0\), with \(M \in M_4(\mathbb{C})\)
+satisfying \(M^\dagger (A_0^\dagger A_0) M = I_4\) and
+\(M^\dagger (A_1^\dagger A_1) M = \operatorname{diag}(p_j^2)\). -/
+theorem exists_simulDiag_transport_of_orthogonal_pair {Ksub : Submodule ℂ Mat84}
+    (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
     (hT4 : Module.finrank ℂ
       (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) ≤ 4)
     (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
       X ≠ 0 → 3 ≤ X.rank)
     {A₀ A₁ : Mat84} (hA₀ : A₀ ∈ Ksub) (hA₁ : A₁ ∈ Ksub) (hA₀ne : A₀ ≠ 0) (hA₁ne : A₁ ≠ 0)
-    (hA₀₁ : A₀ᴴ * A₁ = 0) {c : ℂ} (hprop : A₁ᴴ * A₁ = c • (A₀ᴴ * A₀)) : False := by
+    (hA₀₁ : A₀ᴴ * A₁ = 0) :
+    ∃ K' : Submodule ℂ Mat84, ∃ p : Fin 4 → ℝ, ∃ M : Mat4,
+      Module.finrank ℂ K' = Module.finrank ℂ Ksub ∧
+      (∀ A ∈ K', A ≠ 0 → A.rank = 4) ∧
+      Module.finrank ℂ
+        (Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B}) ≤ 4 ∧
+      (∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B},
+        X ≠ 0 → 3 ≤ X.rank) ∧
+      (∀ j, 0 < p j) ∧
+      stackMat4 1 0 ∈ K' ∧
+      stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ K' ∧
+      Mᴴ * (A₀ᴴ * A₀) * M = 1 ∧
+      Mᴴ * (A₁ᴴ * A₁) * M = diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ) := by
   have hinj_A : ∀ A ∈ Ksub, A ≠ 0 → Function.Injective A.mulVecLin := fun A hA hAne ↦ by
     rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
     have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
@@ -488,17 +507,6 @@ theorem not_scalar_orthPair_gramSpan_le_four_of_eq_eight_four {Ksub : Submodule 
     rw [hPinv_eq]; exact diagonal_inv_mul_ofReal fun j ↦ (hp_pos j).ne'
   have hPinv_h : Pinvᴴ = Pinv := by
     rw [hPinv_eq]; exact diagonal_conjTranspose_ofReal fun j ↦ (p j)⁻¹
-  have hp_eq : ∀ j : Fin 4, p j = p 0 := fun j ↦ by
-    have hdiag : (diagonal fun k : Fin 4 ↦ ((p k ^ 2 : ℝ) : ℂ)) = c • (1 : Mat4) := by
-      calc (diagonal fun k : Fin 4 ↦ ((p k ^ 2 : ℝ) : ℂ)) = C₁ᴴ * C₁ := hC₁₁.symm
-        _ = Mᴴ * (A₁ᴴ * A₁) * M := by simp only [C₁, conjTranspose_mul, Matrix.mul_assoc]
-        _ = c • (Mᴴ * (A₀ᴴ * A₀) * M) := by rw [hprop, Matrix.mul_smul, Matrix.smul_mul]
-        _ = c • (C₀ᴴ * C₀) := by simp only [C₀, conjTranspose_mul, Matrix.mul_assoc]
-        _ = c • (1 : Mat4) := by rw [hC₀₀]
-    have hj := congrFun (congrFun hdiag j) j; have h0 := congrFun (congrFun hdiag 0) 0
-    simp only [diagonal_apply_eq, Matrix.smul_apply, one_apply_eq, smul_eq_mul, mul_one] at hj h0
-    have hsq : p j ^ 2 = p 0 ^ 2 := by exact_mod_cast hj.trans h0.symm
-    nlinarith [hp_pos j, hp_pos 0]
   have hUblk_C : ∀ X : Mat84, Ublkᴴ * X = stackMat4 (C₀ᴴ * X) ((C₁ * Pinv)ᴴ * X) := fun X ↦ by
     ext i j; by_cases hi : i.1 < 4
     · simp only [stackMat4, of_apply, hi, ↓reduceDIte]; rw [mul_apply, mul_apply]
@@ -517,10 +525,9 @@ theorem not_scalar_orthPair_gramSpan_le_four_of_eq_eight_four {Ksub : Submodule 
     rwa [← Matrix.mul_assoc Ublk Ublkᴴ, hUblk_Ublkh, Matrix.one_mul, Matrix.mul_assoc, hMMinv,
       Matrix.mul_one] at h1
   let K' : Submodule ℂ Mat84 := Ksub.map φ
-  have hK'dim : 4 ≤ Module.finrank ℂ K' := by
+  have hK'dim : Module.finrank ℂ K' = Module.finrank ℂ Ksub := by
     rw [show K' = LinearMap.range (φ.domRestrict Ksub) by ext X; simp [K'],
       LinearMap.finrank_range_of_inj fun _ _ h ↦ Subtype.ext (hφ_inj h)]
-    exact hdim
   have hK'rank : ∀ A ∈ K', A ≠ 0 → A.rank = 4 := by
     rintro _ ⟨A, hAK, rfl⟩ hne
     have hAne : A ≠ 0 := fun h0 ↦ hne (by simp [φ, h0])
@@ -537,22 +544,13 @@ theorem not_scalar_orthPair_gramSpan_le_four_of_eq_eight_four {Ksub : Submodule 
     rw [conjTranspose_mul, Matrix.mul_assoc,
       show C₁ᴴ * C₀ = 0 by simpa [conjTranspose_mul] using congrArg conjTranspose hC₀₁,
       Matrix.mul_zero]⟩
-  have hA₁' : stackMat4 0 1 ∈ K' := by
-    refine ⟨((p 0 : ℂ)⁻¹) • A₁, Ksub.smul_mem _ hA₁, ?_⟩
-    change Ublkᴴ * (((p 0 : ℂ)⁻¹ • A₁) * M) = stackMat4 0 1
-    rw [Matrix.smul_mul, Matrix.mul_smul, hUblk_C, hC₀₁]
-    have h1 : (C₁ * Pinv)ᴴ * C₁ = P := by
-      rw [conjTranspose_mul, hPinv_h, Matrix.mul_assoc, hC₁₁,
-        show (diagonal fun k : Fin 4 ↦ ((p k ^ 2 : ℝ) : ℂ)) = P * P by
-          rw [diagonal_mul_diagonal_ofReal]; congr 1; funext j; simp [sq],
-        ← Matrix.mul_assoc, hPinvP, Matrix.one_mul]
-    rw [h1]
-    have hp0 : (p 0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hp_pos 0).ne'
-    ext i j; by_cases hi : i.1 < 4
-    · simp [stackMat4, hi]
-    · by_cases hij : (⟨i.1 - 4, by omega⟩ : Fin 4) = j
-      · subst hij; simp [stackMat4, hi, P, hp_eq, inv_mul_cancel₀ hp0]
-      · simp [stackMat4, hi, P, diagonal_apply_ne _ hij, one_apply_ne hij]
+  have hA₁' : stackMat4 0 P ∈ K' := ⟨A₁, hA₁, by
+    change Ublkᴴ * C₁ = stackMat4 0 P
+    rw [hUblk_C, hC₀₁]; congr 1
+    rw [conjTranspose_mul, hPinv_h, Matrix.mul_assoc, hC₁₁,
+      show (diagonal fun k : Fin 4 ↦ ((p k ^ 2 : ℝ) : ℂ)) = P * P by
+        rw [diagonal_mul_diagonal_ofReal]; congr 1; funext j; simp [sq],
+      ← Matrix.mul_assoc, hPinvP, Matrix.one_mul]⟩
   have hT'_eq : Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B} =
       (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}).map
         (rectTwoSidedMul Mᴴ M) := by
@@ -584,7 +582,47 @@ theorem not_scalar_orthPair_gramSpan_le_four_of_eq_eight_four {Ksub : Submodule 
               _ = Minvᴴ * (Mᴴ * X * M) * Minv := by simp only [mul_assoc]]
           exact (rank_mul_le_left _ Minv).trans (rank_mul_le_right Minvᴴ _))
     change 3 ≤ (Mᴴ * X * M).rank; rw [hrk]; exact hTno2 X hXT hXne
-  exact not_scalar_gramSpan_eq_four_of_eq_eight_four hK'dim hK'rank hA₀' hA₁' hT'4 hT'no2
+  have hM0 : Mᴴ * (A₀ᴴ * A₀) * M = 1 := by
+    simpa only [C₀, conjTranspose_mul, Matrix.mul_assoc] using hC₀₀
+  have hM1 : Mᴴ * (A₁ᴴ * A₁) * M = diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ) := by
+    simpa only [C₁, conjTranspose_mul, Matrix.mul_assoc] using hC₁₁
+  exact ⟨K', p, M, hK'dim, hK'rank, hT'4, hT'no2, hp_pos, hA₀', hA₁', hM0, hM1⟩
+
+/-- **Orthogonal-pair closure of the scalar \((8, 4)\) Gram-span branch.** No subspace
+\(K \subseteq M_{8 \times 4}(\mathbb{C})\) of dimension at least \(4\) with constant rank \(4\)
+on \(K \setminus \{0\}\), whose Gram span \(T\) has dimension at most \(4\) and avoids ranks \(1\)
+and \(2\), can contain nonzero orthogonal matrices \(A_0, A_1 \in K\) (\(A_0^\dagger A_1 = 0\))
+with proportional Gram matrices \(A_1^\dagger A_1 = c \, A_0^\dagger A_0\). -/
+theorem not_scalar_orthPair_gramSpan_le_four_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
+    (hdim : 4 ≤ Module.finrank ℂ Ksub) (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
+    (hT4 : Module.finrank ℂ
+      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) ≤ 4)
+    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
+      X ≠ 0 → 3 ≤ X.rank)
+    {A₀ A₁ : Mat84} (hA₀ : A₀ ∈ Ksub) (hA₁ : A₁ ∈ Ksub) (hA₀ne : A₀ ≠ 0) (hA₁ne : A₁ ≠ 0)
+    (hA₀₁ : A₀ᴴ * A₁ = 0) {c : ℂ} (hprop : A₁ᴴ * A₁ = c • (A₀ᴴ * A₀)) : False := by
+  obtain ⟨K', p, M, hK'dim, hK'rank, hT'4, hT'no2, hp_pos, hA₀', hA₁', hM0, hM1⟩ :=
+    exists_simulDiag_transport_of_orthogonal_pair hrank hT4 hTno2 hA₀ hA₁ hA₀ne hA₁ne hA₀₁
+  have hp_eq : ∀ j : Fin 4, p j = p 0 := fun j ↦ by
+    have hdiag : (diagonal fun k : Fin 4 ↦ ((p k ^ 2 : ℝ) : ℂ)) = c • (1 : Mat4) := by
+      calc (diagonal fun k : Fin 4 ↦ ((p k ^ 2 : ℝ) : ℂ)) = Mᴴ * (A₁ᴴ * A₁) * M := hM1.symm
+        _ = c • (Mᴴ * (A₀ᴴ * A₀) * M) := by rw [hprop, Matrix.mul_smul, Matrix.smul_mul]
+        _ = c • (1 : Mat4) := by rw [hM0]
+    have hj := congrFun (congrFun hdiag j) j; have h0 := congrFun (congrFun hdiag 0) 0
+    simp only [diagonal_apply_eq, Matrix.smul_apply, one_apply_eq, smul_eq_mul, mul_one] at hj h0
+    have hsq : p j ^ 2 = p 0 ^ 2 := by exact_mod_cast hj.trans h0.symm
+    nlinarith [hp_pos j, hp_pos 0]
+  have hA₁'' : stackMat4 0 1 ∈ K' := by
+    have hEq : ((p 0 : ℂ)⁻¹) • stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) = stackMat4 0 1 := by
+      have hp0 : (p 0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hp_pos 0).ne'
+      ext i j; by_cases hi : i.1 < 4
+      · simp [stackMat4, hi]
+      · by_cases hij : (⟨i.1 - 4, by omega⟩ : Fin 4) = j
+        · subst hij; simp [stackMat4, hi, hp_eq, inv_mul_cancel₀ hp0]
+        · simp [stackMat4, hi, diagonal_apply_ne _ hij, one_apply_ne hij]
+    exact hEq ▸ K'.smul_mem ((p 0 : ℂ)⁻¹) hA₁'
+  exact not_scalar_gramSpan_eq_four_of_eq_eight_four (hK'dim.symm ▸ hdim) hK'rank hA₀' hA₁''
+    hT'4 hT'no2
 
 end Kraus
 

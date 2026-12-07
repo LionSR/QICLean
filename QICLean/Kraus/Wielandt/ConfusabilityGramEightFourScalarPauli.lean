@@ -29,6 +29,10 @@ for the scalar \((8, 4)\) Gram-span closure; see `docs/paper-gaps/spwc10_zero_er
 
 ## Main results
 
+* `Kraus.topBlock4`
+* `Kraus.botBlock4`
+* `Kraus.stackMat4_top_bot`
+* `Kraus.stackMat4_smul_add`
 * `Kraus.no_common_eig_of_pauli_li`
 * `Kraus.linearIndependent_pauliBlocks_of_scalar_li`
 * `Kraus.exists_pauli_normalized_of_scalar_gramSpan_eq_four`
@@ -51,17 +55,23 @@ local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 
 /-! ### Block extraction and common-eigenvector obstruction -/
 
-private def topBlock4 (A : Mat84) : Mat4 := Matrix.of fun i j ↦ A ⟨i.1, by omega⟩ j
-private def botBlock4 (A : Mat84) : Mat4 := Matrix.of fun i j ↦ A ⟨i.1 + 4, by omega⟩ j
+/-- Top \(4 \times 4\) block of an \(8 \times 4\) complex matrix. -/
+def topBlock4 (A : Mat84) : Mat4 := Matrix.of fun i j ↦ A ⟨i.1, by omega⟩ j
 
-private lemma stackMat4_top_bot (A : Mat84) :
+/-- Bottom \(4 \times 4\) block of an \(8 \times 4\) complex matrix. -/
+def botBlock4 (A : Mat84) : Mat4 := Matrix.of fun i j ↦ A ⟨i.1 + 4, by omega⟩ j
+
+/-- Reassembling the top and bottom \(4 \times 4\) blocks of \(A \in M_{8 \times 4}(\mathbb{C})\)
+via `stackMat4` recovers \(A\). -/
+lemma stackMat4_top_bot (A : Mat84) :
     stackMat4 (topBlock4 A) (botBlock4 A) = A := by
   ext i j; by_cases hi : i.1 < 4
   · simp [stackMat4, topBlock4, hi]
   · have hsub : i.1 - 4 + 4 = i.1 := by omega
     simp [stackMat4, botBlock4, hi, hsub]
 
-private lemma stackMat4_lin (c d : ℂ) (U₁ V₁ U₂ V₂ : Mat4) :
+/-- Linearity of vertical block stacking under \(2\)-term linear combinations. -/
+lemma stackMat4_smul_add (c d : ℂ) (U₁ V₁ U₂ V₂ : Mat4) :
     c • stackMat4 U₁ V₁ + d • stackMat4 U₂ V₂ =
       stackMat4 (c • U₁ + d • U₂) (c • V₁ + d • V₂) := by
   ext i j; by_cases hi : i.1 < 4 <;> simp [stackMat4, hi]
@@ -343,10 +353,10 @@ theorem exists_pauli_normalized_of_scalar_gramSpan_eq_four {Ksub : Submodule ℂ
   let N : Mat4 := α₂ • V₂ + β₂ • V₃; let L : Mat4 := α₃ • U₂ + β₃ • U₃
   have hA₂_eq :
       stackMat4 M N = α₂ • stackMat4 U₂ V₂ + β₂ • stackMat4 U₃ V₃ := by
-    rw [stackMat4_lin, hM_U]
+    rw [stackMat4_smul_add, hM_U]
   have hA₃_eq :
       stackMat4 L M = α₃ • stackMat4 U₂ V₂ + β₃ • stackMat4 U₃ V₃ := by
-    rw [stackMat4_lin, hM_V]
+    rw [stackMat4_smul_add, hM_V]
   have hA₂' : stackMat4 M N ∈ Ksub :=
     hA₂_eq ▸ Ksub.add_mem (Ksub.smul_mem α₂ hA₂K) (Ksub.smul_mem β₂ hA₃K)
   have hA₃' : stackMat4 L M ∈ Ksub :=

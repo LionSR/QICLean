@@ -50,7 +50,7 @@ namespace Kraus
 
 local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 
-/-! ### Auxiliary projection-rank helpers -/
+/-! ### Auxiliary projection-rank identities -/
 
 private lemma finrank_range_rectTwoSidedMul_eq (A B : Mat6) (hBh : Bᴴ = B) :
     Module.finrank ℂ (LinearMap.range (rectTwoSidedMul A B)) = A.rank * B.rank := by

@@ -53,11 +53,6 @@ local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 
 /-! ### Real \(3 \times 3\) determinant pencil and block-Pauli unitaries -/
 
-private lemma stackMat4_lin' (c d : ℂ) (U₁ V₁ U₂ V₂ : Mat4) :
-    c • stackMat4 U₁ V₁ + d • stackMat4 U₂ V₂ =
-      stackMat4 (c • U₁ + d • U₂) (c • V₁ + d • V₂) := by
-  ext i j; by_cases hi : i.1 < 4 <;> simp [stackMat4, hi]
-
 /-- **Real \(3 \times 3\) determinant-pencil root.** Every pair of real \(3 \times 3\) matrices
 \(A, B\) admits \((\alpha, \beta) \in \mathbb{R}^2 \setminus \{(0, 0)\}\) such that
 \(\det(\alpha A + \beta B) = 0\). -/
@@ -534,27 +529,27 @@ theorem exists_hermitian_middle_of_pauli_normalized {Ksub : Submodule ℂ Mat84}
     have h3 : d * star c = -(b * star a) := by linear_combination hU12
     rw [hM'_eq1, h1, h2, h3]; ext i j; simp [sub_eq_add_neg]
   have hq0 : Q8 * (star a • stackMat4 1 0 + (-star b) • stackMat4 0 1) = stackMat4 1 0 := by
-    rw [stackMat4_lin', hQ8_mul_stack]; congr 1 <;> ext i j
+    rw [stackMat4_smul_add, hQ8_mul_stack]; congr 1 <;> ext i j
     · simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, smul_zero,
         add_zero, zero_add]; linear_combination ((1 : Mat4) i j) * hU11'
     · simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.zero_apply,
         smul_eq_mul, smul_zero, add_zero, zero_add]; linear_combination -((1 : Mat4) i j) * hU21'
   have hq1 : Q8 * ((-star c) • stackMat4 1 0 + star d • stackMat4 0 1) = stackMat4 0 1 := by
-    rw [stackMat4_lin', hQ8_mul_stack]; congr 1 <;> ext i j
+    rw [stackMat4_smul_add, hQ8_mul_stack]; congr 1 <;> ext i j
     · simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
         smul_eq_mul, smul_zero, add_zero, zero_add]; linear_combination -((1 : Mat4) i j) * hU12'
     · simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, smul_zero,
         add_zero, zero_add]; linear_combination ((1 : Mat4) i j) * hU22'
   have hq2 : Q8 * ((ζ * star a) • stackMat4 M N + (ζ * star b) • stackMat4 L M) =
       stackMat4 M' N' := by
-    rw [stackMat4_lin', hQ8_mul_stack]; congr 1
+    rw [stackMat4_smul_add, hQ8_mul_stack]; congr 1
     · rw [hM'_eq1]; ext i j
       simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; ring
     · ext i j
       simp only [N', Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; ring
   have hq3 : Q8 * ((ζ * star c) • stackMat4 M N + (ζ * star d) • stackMat4 L M) =
       stackMat4 L' M' := by
-    rw [stackMat4_lin', hQ8_mul_stack]; congr 1
+    rw [stackMat4_smul_add, hQ8_mul_stack]; congr 1
     · ext i j; simp only [L', Matrix.sub_apply, Matrix.add_apply,
         Matrix.smul_apply, smul_eq_mul]; ring
     · rw [hM'_eq2]; ext i j
