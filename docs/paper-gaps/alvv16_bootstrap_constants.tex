@@ -120,9 +120,11 @@ amplification followed by trimming. The formal development treats a
 repeated-resampling variant of it: the sampling step of amplification is
 retained literally at each round. This is a different operation from
 Figure \texttt{fig:merge-prime}, lines 1664--1673, which samples once
-before its loop. Figure \texttt{fig:merge-prime} and Theorem
-\texttt{t:alg1} are not formalized, and nothing below identifies the two
-procedures.
+before its loop. The abstract sample-once procedure of Figure
+\texttt{fig:merge-prime} is formalized separately in
+Section~\ref{sec:sample_once_merge_prime}; nothing in this section
+identifies the two procedures, and the full physical recursion of
+Theorem \texttt{t:alg1} remains open.
 
 Let $T_0$ be the original target and $(T_x)$ a nonempty family of improving
 targets. Suppose $T_0$ is $\varepsilon$-close to every $T_x$, every $T_x$ is
@@ -200,13 +202,129 @@ The proofs use only fixed-input Haar estimates and the dependence of each
 round on the preceding seeds; no measurable selection of success events is
 assumed.
 
-\paragraph{What remains open.}
-The statements above are proved for the repeated-resampling variant under
-their stated family and reference hypotheses. The following are not
-established by them: the sample-once procedure of Figure
-\texttt{fig:merge-prime} and its analysis in Theorem \texttt{t:alg1}; the
-construction, in the physical interval setting, of a common improving
-family and a reference satisfying the uniform target and reference
-hypotheses; and any running-time bound.
+\section{The abstract sample-once merge of Figure~\texttt{fig:merge-prime}}
+\label{sec:sample_once_merge_prime}
 
+The merge procedure of~\cite[Figure~\texttt{fig:merge-prime}, lines
+1664--1673, and lines 1777--1817]{Arad2016RigorousRG} merges two $0.015$-viable
+child subspaces $V_1,V_2$ on disjoint regions $A,B'$ by forming their
+regional tensor merge $W=V_1\otimes_{\mathrm{reg}}V_2$, drawing a single
+Haar-random subspace $W'\subseteq W$ of dimension $\min(s,\dim W)$, and
+running $k$ deterministic rounds of operator-family application
+interleaved with collective trimming. Formalizing this abstract procedure
+and its adaptive binary step requires six local fixes relative to the
+printed text (in addition to the collective trimming constant
+$2\xi\sqrt{mb}$ recorded in note \path{alvv16_trimming_constant}):
+
+\begin{enumerate}
+\item \emph{Recursive loop update.} Lines 1668--1670 write
+  $V\leftarrow\operatorname{Trim}_\xi(\operatorname{span}_i A_i W')$
+  inside the loop, which literally overwrites $V$ from the fixed initial
+  sample $W'$ at every round. The formal loop updates recursively,
+  $V_0=W'$ and
+  $V_{j+1}=\operatorname{Trim}_\xi(\operatorname{span}_i A_i V_j)$.
+\item \emph{Sharp normalized error reduction.} Replacing the unnormalized
+  step $\Delta/(1-\delta)^2$ by the sharp normalized contraction
+  $\Delta\delta/(1-\delta+\Delta\delta)$ keeps the error strictly below
+  one at every round even when the initial sample overlap $a$ is very
+  small.
+\item \emph{Quadratic reference closeness.} At guaranteed overlap
+  $a=3/(32B^{2k}s)$, weighted collective trimming with parameter
+  $\theta=a/64$ bounds the additive trimming loss per round by $a/16$
+  provided the low-Schmidt-rank reference $R$ is mutually
+  $\varepsilon_R$-close to the improving target $\tilde T$ with
+  $\varepsilon_R\le a^2/16384$ and the trimming threshold obeys
+  $\xi\sqrt{mb}\le a/256$.
+\item \emph{Exit tolerance $1/400$.} For any family budget $B\ge2$,
+  round count $k\ge1$ with $s\le B^k$, and contraction parameter
+  $B^6\Delta\le 10^{-5}$, setting $R=B^3$ and $\beta=\sqrt\Delta$ gives
+  $4R\beta\le1$, $\beta+a/16\le 1/400$, and $\beta\le R^{k-1}a$. The
+  sharp recurrence $u_0=1-a$,
+  $u_{j+1}=\Delta u_j/(1-u_j+\Delta u_j)+a/16$ therefore satisfies
+  $0\le u_j<1$ for all $j$ and exits at $u_k\le 1/400$. Transferring from
+  $\tilde T$ back to $G_{\mathrm{raw}}$ across mutual $1/200$-closeness
+  via Lemma \texttt{l:close} yields error
+  $2(1/400+1/200)=3/200=0.015$.
+\item \emph{Corrected complex sphere-net count and uniform sample size.}
+  The sampling failure probability uses the corrected complex sphere-net
+  exponent $2\dim\tilde T$ of note
+  \path{alvv16_random_sampling_net_count}. Choosing the uniform sample
+  size $s=\lceil4096r(1+\log r+\log D+\log(1/\beta))\rceil$ before the
+  inputs ensures $2\le s$ and bounds the fixed-child failure probability
+  by $\beta$ whenever $\dim\tilde T\le r$ and $B^k\le D^6s^2$ (so
+  $\dim W\le(B^ks)^2\le D^{12}s^6$).
+\item \emph{Integer rounded round counts.} The printed half-logarithm
+  $\tfrac12\log_D s$ need not be an integer. For a $D^2$-size family
+  ($B=D^2$, $D^{12}\Delta\le 10^{-5}$), the rounded integer count
+  $k=\lfloor(\lceil\log_D s\rceil+1)/2\rfloor$ gives $s\le D^{2k}$ and
+  dimension invariant $M=D^{2k}s\le D^2s^2$, tightening to $Ds^2$
+  whenever $\lceil\log_D s\rceil$ is even. For a half-scale $D$-size
+  family ($B=D$, $D^6\Delta\le 10^{-5}$), $k=\lceil\log_D s\rceil$ gives
+  $s\le D^k$ and $M=D^ks\le Ds^2$ for every $s\ge2$.
+\end{enumerate}
+
+Unconditionally---for every pair of child subspaces and every unitary
+seed, including failure events---the canonical parent subspace has
+dimension at most $B^ks$ and is spanned by at most $B^ks$ recorded
+generators each of Schmidt rank at most $B^ks/\xi^2$ across every
+monotone cut $C_c$ ($c<m$). Its ambient orthogonal projection and true
+$3/200$-viability event are jointly Borel measurable in the child
+projections and product Haar seed, and combining two independent Borel
+children of failure probabilities at most $p_1,p_2$ with a fresh product
+Haar draw yields parent failure probability at most
+$p_1+p_2+\beta$.\footnote{Formalized across
+\doclink{QICLean/Analysis/Parameter/InterleavedTrimmingIteration}
+(\leanid{Real.interleaved_trim_step_bounds_of_exit},
+\leanid{Real.interleaved_trim_sequence_bounds_of_exit},
+\leanid{Real.interleaved_trim_sequence_stops_of_exit},
+\leanid{Real.interleaved_single_base_stopping_bounds},
+\leanid{Real.interleaved_single_base_sequence_stops},
+\leanid{Real.single_base_sample_overlap_lower},
+\leanid{Nat.merge_single_base_rounds_bounds},
+\leanid{Nat.merge_rounded_rounds_bounds}),
+\doclink{QICLean/ManyBody/Subspace/Sampling/InterleavedFamilyTrimming}
+(\leanid{Entropy.familyTrimStep},
+\leanid{Entropy.familyTrimIterate},
+\leanid{Entropy.finrank_familyTrimStep_le},
+\leanid{Entropy.finrank_familyTrimIterate_le},
+\leanid{Entropy.exists_spanning_schmidtRank_familyTrimIterate_succ},
+\leanid{Entropy.familyTrimStep_eq_trimMatrixRange},
+\leanid{Entropy.measurable_projectionMatrix_familyTrimStep},
+\leanid{Entropy.measurable_projectionMatrix_familyTrimIterate},
+\leanid{Entropy.isCloseTo_prodExt_familyTrimStep_of_reference},
+\leanid{Entropy.isCloseTo_prodExt_familyTrimIterate_of_single_base},
+\leanid{Entropy.isCloseTo_prodExt_familyTrimIterate_of_tensor_decomposition_sharp}),
+and
+\doclink{QICLean/ManyBody/Subspace/Sampling/SampleOnceMergePrime}
+(\leanid{Entropy.uniformMergeSampleSize},
+\leanid{Entropy.sampleOnceInterleavedTrim},
+\leanid{Entropy.exists_measurable_sampleOnceInterleavedTrim_event},
+\leanid{Entropy.canonicalSampleOnceInterleavedTrim},
+\leanid{Entropy.measurable_projectionMatrix_canonicalSampleOnceInterleavedTrim},
+\leanid{Entropy.measurableSet_isCloseTo_prodExt_canonicalSampleOnceInterleavedTrim},
+\leanid{Entropy.rankUnitaryHaar_not_isCloseTo_canonicalSampleOnceInterleavedTrim_le},
+\leanid{Entropy.rankUnitaryHaar_not_isCloseTo_canonicalSampleOnceInterleavedTrim_uniform_le},
+\leanid{Entropy.canonicalRegionalMergePrime},
+\leanid{Entropy.finrank_and_schmidtRank_canonicalRegionalMergePrime},
+\leanid{Entropy.measurable_projectionMatrix_canonicalRegionalMergePrime},
+\leanid{Entropy.measurableSet_isViable_canonicalRegionalMergePrime},
+\leanid{Entropy.rankUnitaryHaar_not_isViable_canonicalRegionalMergePrime_le},
+\leanid{Entropy.rankUnitaryHaar_not_isViable_canonicalRegionalMergePrime_uniform_le},
+\leanid{Entropy.prod_binary_failure_canonicalRegionalMergePrime_le},
+\leanid{Entropy.prod_binary_failure_canonicalRegionalMergePrime_rounded_sq},
+and
+\leanid{Entropy.prod_binary_failure_canonicalRegionalMergePrime_half_scale}).}
+
+\paragraph{What remains open.}
+Both the repeated-resampling variant and the abstract sample-once binary
+merge of Figure \texttt{fig:merge-prime} are proved under their stated
+improving-family and reference hypotheses. The following remain open: the
+construction, in the physical interval setting, of an improving operator
+family and a low-Schmidt-rank reference achieving the required quadratic
+$O(a^2)$ closeness to $\tilde T$ (or uniform target closeness); the
+assembly of the full multi-level interval recursion and Ritz ground-space
+extraction of Theorem \texttt{t:alg1}; and any running-time bound.
+
+\bibliographystyle{alpha}
+\bibliography{references}
 \end{document}
