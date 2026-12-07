@@ -10,15 +10,19 @@ Authors: QICLean contributors
 
 import QICLean.Kraus.Wielandt.ChoiTraceFactorization
 import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityBilinearFlag
 import QICLean.Kraus.Wielandt.ConfusabilityBilinearProduct
 import QICLean.Kraus.Wielandt.ConfusabilityBlockVanishing
 import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityDualCompression
+import QICLean.Kraus.Wielandt.ConfusabilityGrassmannSlice
 import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 import QICLean.Kraus.Wielandt.ConfusabilityHigherRankBounds
 import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
 import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
 import QICLean.Kraus.Wielandt.ConfusabilityLowDim
 import QICLean.Kraus.Wielandt.ConfusabilityMultiShotBound
+import QICLean.Kraus.Wielandt.ConfusabilityOutputSupportCompression
 import QICLean.Kraus.Wielandt.ConfusabilitySharpBounds
 import QICLean.Kraus.Wielandt.ConfusabilitySpan
 import QICLean.Kraus.Wielandt.ConfusabilityTwoCopySupport
