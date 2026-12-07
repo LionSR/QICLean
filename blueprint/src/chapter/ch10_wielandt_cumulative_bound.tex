@@ -6336,6 +6336,170 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     yielding~(\ref{eq:ch10_d6_r11_w14_exact_lock}).
 \end{proof}
 
+\begin{theorem}[Unconditional $D=6, r=11, \dim_{\C} W=14$ left-kernel
+        inheritance, $S_0$-block lock, and compressed rank-$3$ rigidity]
+    \label{thm:confusability_eleven_kraus_unconditional_d6}
+    \lean{Kraus.exactStruct_of_mem_leftKernel_of_eq_six_of_fourteen_le_codim,
+        Kraus.finrank_dualLeftKernel_eq_three_and_inherit_of_eq_six_of_fourteen_le_codim,
+        Kraus.pairwise_ker_inter_le_one_and_disjoint_of_eq_six_of_fourteen_le_codim,
+        Kraus.s0_block_filtration_exact_of_eq_six_of_fourteen_le_codim,
+        Kraus.bilinear_orthogonality_of_eq_six_of_fourteen_le_codim,
+        Kraus.bilinear_orthogonality_and_rank_three_of_eq_six_of_fourteen_le_codim}
+    \leanok
+    \uses{def:positivity_improving_index, def:confusability_span,
+        def:conj_kraus_span}
+    Let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on $\MN{6}$ whose map
+    $\E_K$ is positivity-improving (without trace preservation or any
+    zero-error capacity hypothesis), with $W=S(K)^\perp$,
+    $V=(S_1(K)^\dagger)^\perp$, and $\dim_{\C} W\ge 14$.
+    \begin{enumerate}
+        \item (Left-kernel structural inheritance and dual left-kernel freeze.)
+              For any rank-$3$ orthogonal projection $R'\in\MN{6}$, any nonzero
+              $D\in K_{R'}^{\mathrm{left}}=\{A\in S_1(K):R' A=0\}$, and the
+              orthogonal projection $P_D$ onto $\ker(D)$, one has
+              $\rank(D)=3$, $\ran(D)=\ran(\Id-R')$,
+              $\dim_{\C} K_{\Id-R'}^{\mathrm{left}}=3$, there exists a rank-$3$
+              annihilator $Z_D\in K_D$, and $(Z_D,D,P_D,\Id-R')$ inherits the
+              full exact structural lock~(\ref{eq:ch10_d6_r11_w14_exact_lock}).
+              In particular, for any rank-$3$ pair $(Z_0,B)$ with projections
+              $(P,P_2,P')$ and $Q'=\Id-P'$, both
+              \begin{align}
+                  \dim_{\C} K_{P'}^{\mathrm{left}}
+                  =\dim_{\C} K_{Q'}^{\mathrm{left}}=3,
+                  \label{eq:ch10_d6_dual_left_kernel_freeze}
+              \end{align}
+              and every nonzero element of $K_{P'}^{\mathrm{left}}$ or
+              $K_{Q'}^{\mathrm{left}}$ inherits the lock.
+        \item (Pairwise kernel-intersection ceiling and annihilator
+              disjointness.) For any rank-$3$ orthogonal projection $R'$ and
+              linearly independent $C_1,C_2\in K_{R'}^{\mathrm{left}}$,
+              \begin{align}
+                  \dim_{\C}(\ker C_1\cap\ker C_2)\le 1
+                  \qquad\text{and}\qquad
+                  K_{C_1}\cap K_{C_2}=\{0\}.
+                  \label{eq:ch10_d6_pairwise_ker_disjoint}
+              \end{align}
+        \item (Exact $S_0$-block filtration lock.) For any rank-$3$ pair
+              $(Z_0,B)$ with projections $(P,P_2,P')$, $Q=\Id-P$, $Q'=\Id-P'$,
+              and $S_0=\{A\in S_1(K):P' A P=0\}$, the block $P' S_1(K) P$ is
+              Hilbert--Schmidt orthogonal to $B U'$ inside $P'\MN{6}P$ and
+              satisfies
+              \begin{align}
+                  \dim_{\C}(P' S_1(K) P)    & =5, &
+                  \dim_{\C} S_0             & =6, &
+                  \dim_{\C}\mathcal{A}_{21} & =4, &
+                  \dim_{\C}\mathcal{A}_{12} & =3,
+                  \label{eq:ch10_d6_s0_block_lock}
+              \end{align}
+              where $\mathcal{A}_{21}=Q' S_0 P$ avoids rank $1$ and
+              $\mathcal{A}_{12}=P' S_0 Q$.
+        \item (Bilinear orthogonality and full compressed rank of $Q' C Q$.)
+              For every $C\in K_P^{\mathrm{right}}\setminus\C B$, setting
+              $C_{22}=Q' C Q$ and $\mathcal{B}=\{P Z Q:Z\in K_B\}$, one has
+              $C_{22}\neq 0$, $\dim_{\C}\mathcal{B}=4$, every nonzero element
+              of $\mathcal{B}$ has rank at least $2$,
+              \begin{align}
+                  \tr(C_{22}^\dagger X Y)=0
+                  \quad(\forall X\in\mathcal{A}_{21},\;Y\in\mathcal{B}),
+                  \qquad\text{and}\qquad
+                  \rank(Q' C Q)=3.
+                  \label{eq:ch10_d6_c22_rank3}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:confusability_gram_auxiliary_identities,
+        lem:confusability_left_range_duality,
+        thm:kraus_rank_lower_bound_positivity_improving,
+        thm:determinantal_rank_avoiding_subspace_bound,
+        thm:confusability_span_rank_obstructions,
+        thm:confusability_span_kraus_rank_nullity_bound,
+        thm:confusability_asymmetric_slice_engine,
+        thm:confusability_left_projected_and_slice_adjoint_kernel,
+        thm:confusability_flag_product_and_d6_ceilings,
+        thm:confusability_fullspan_product_and_d6_exact_lock,
+        thm:confusability_eleven_kraus_rigidity_d6}
+    For~(1), $r=11$, $\dim_{\C} W=14$, and avoidance of ranks $1$ and $2$ in
+    $S_1(K)$ follow as in
+    Theorem~\ref{thm:confusability_eleven_kraus_rigidity_d6}(2). Thus any
+    nonzero $D\in K_{R'}^{\mathrm{left}}$ has $\rank(D)=3$ and
+    $\ran(D)=\ran(\Id-R')$.
+    Theorem~\ref{thm:confusability_flag_product_and_d6_ceilings}(4) bounds
+    $\dim_{\C} K_{\Id-R'}^{\mathrm{left}}\le 3$, so
+    Lemma~\ref{lem:confusability_left_range_duality}(2) yields
+    $\dim_{\C}(D W)\le 18-11+3=10$, forcing $\dim_{\C} K_D\ge 4>0$. Any
+    nonzero $Z_D\in K_D$ satisfies $\rank(Z_D)\ge 3$ by
+    Theorem~\ref{thm:confusability_span_rank_obstructions}(1) and
+    $\ran(Z_D)\subseteq\ker(D)$ (dimension $3$), locking $\rank(Z_D)=3$;
+    applying Theorem~\ref{thm:confusability_eleven_kraus_rigidity_d6}(2) to
+    $(Z_D,D)$ delivers the inherited lock and
+    $\dim_{\C} K_{\Id-R'}^{\mathrm{left}}=3$. Picking any nonzero
+    $D_0\in K_{P'}^{\mathrm{left}}$ then gives
+    (\ref{eq:ch10_d6_dual_left_kernel_freeze}) and symmetric inheritance on
+    $K_{P'}^{\mathrm{left}}$ and $K_{Q'}^{\mathrm{left}}$.
+
+    For~(2), if $C_1,C_2\in K_{R'}^{\mathrm{left}}$ are linearly independent,
+    the first step forces $C_2 P_1\neq 0$ (where $P_1$ projects onto
+    $\ker C_1$): otherwise $\ker C_1\subseteq\ker C_2$ and an eigenvalue
+    $\mu\in\C$ of $(C_1|_{\ran(\Id-P_1)})^{-1}\circ C_2|_{\ran(\Id-P_1)}$
+    produces a nonzero $C_2-\mu C_1\in S_1(K)$ of rank $\le 2$, impossible.
+    Thus $A\mapsto A P_1$ has rank $\ge 1$ on $\spn_{\C}\{C_1,C_2\}$, and if
+    $\dim_{\C}(\ker C_1\cap\ker C_2)\ge 2$, then $C_2 P_1$ has rank $1$, so
+    $C_2$ and $C_1$ induce a $2$-dimensional subspace in $\ran(\Id-R')$
+    intersecting $\ker(C_1)$ on a subspace of codimension $1$ and an
+    eigenvalue of the induced $2\times 2$ pencil produces a nonzero
+    $C_2-\mu C_1\in S_1(K)$ of rank $\le 2$, contradiction. If a nonzero
+    $Z\in K_{C_1}\cap K_{C_2}$ existed, then $\ran(Z)\subseteq\ker C_1\cap
+        \ker C_2$ would force $\rank(Z)\le 1$, contradicting
+    Theorem~\ref{thm:confusability_span_rank_obstructions}(1).
+
+    For~(3), every $A\in S_1(K)$ and $Z\in W_0$ satisfy
+    $\tr((P' A P)^\dagger(B Q Z))=\tr((A^\dagger B)(Q Z))=\tr(A^\dagger B Z)
+        =0$ because $P Z P=0$ and $B P=0$ give $B Q Z=B Z$; hence
+    $P' S_1(K) P\perp B U'$ in the $9$-dimensional space $P'\MN{6}P$. Since
+    $B|_{Q}$ is injective on $U'=Q W_0$ (dimension $4$), $\dim_{\C}(B U')=4$
+    and $\dim_{\C}(P' S_1(K) P)\le 5$, forcing $\dim_{\C} S_0\ge 6$. Because
+    $K_{P'}^{\mathrm{left}}\subseteq S_0$ and $K_P^{\mathrm{right}}\subseteq
+        S_0$, the projections $A\mapsto Q' A P$ and $A\mapsto P' A Q$ on $S_0$
+    have kernels $K_P^{\mathrm{right}}$ (dimension $2$) and
+    $K_{P'}^{\mathrm{left}}$ (dimension $3$), respectively, so
+    $\dim_{\C}\mathcal{A}_{21}=\dim_{\C} S_0-2\ge 4$ and
+    $\dim_{\C}\mathcal{A}_{12}=\dim_{\C} S_0-3\ge 3$. Any nonzero
+    $X=Q' A P\in\mathcal{A}_{21}$ satisfies $Q' A P=A P$ and has rank $\ge 2$
+    (since $\rank(A P)=1$ would yield $\dim_{\C}(\ker A\cap\ran P)=2$ and
+    restricting $A$ to $\ker B$ forces $\dim_{\C}(A\ker B)=1$ and a rank-$\le
+        2$ combination $A-\mu B\in S_1(K)$). By
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) on the
+    $3\times 3$ block $Q'\MN{6}P$, $\dim_{\C}\mathcal{A}_{21}\le(3-1)^2=4$,
+    locking~(\ref{eq:ch10_d6_s0_block_lock}).
+
+    For~(4), if $Q' C Q=0$, then $Q' C=0$ (as $C P=0$), so $B,C\in
+        K_{Q'}^{\mathrm{left}}$ are linearly independent with common $3$-dimensional
+    kernel $\ran P$, contradicting~(2). The map $Z\mapsto P Z Q$ is injective
+    on $K_B$ (if $P Z Q=0$, then $Z=P Z=Z P$, giving $Z B^\dagger=0$ and
+    $Z\in K_B\cap K_{B^\dagger}=\{0\}$), so $\dim_{\C}\mathcal{B}=4$; for
+    every nonzero $Z\in K_B$, $B Z^\dagger=B(P Z Q)^\dagger\in V\setminus\{0\}$
+    has rank $\ge 2$ by
+    Theorem~\ref{thm:confusability_span_rank_obstructions}(1), so every nonzero
+    $Y\in\mathcal{B}$ has $\rank(Y)\ge 2$. For $A\in S_0$ and $Z\in K_B$,
+    $C Q=C$, $Q' A P=A P$, and $P Z=Z$ give
+    $\tr((Q' C Q)^\dagger(Q' A P)(P Z Q))=\tr(C^\dagger A Z)=0$. Finally, if
+    $r_C=\rank(C_{22})\le 2$, let $P_E\le Q'$ and $P_F\le Q$ be the orthogonal
+    projections onto $\ran(C_{22})$ and $\ran(C_{22}^\dagger)$ and set
+    $R_1=Q'-P_E$, $R_2=Q-P_F$ (each of rank $3-r_C$). The kernels
+    $\ker(X\mapsto C_{22}^\dagger X)$ on $\mathcal{A}_{21}$ and
+    $\ker(Y\mapsto Y P_F)$ on $\mathcal{B}$ embed into $R_1\MN{6}P$ and
+    $P\MN{6}R_2$ avoiding rank $1$, so
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) bounds each
+    kernel dimension by $2(2-r_C)$. Thus the images $M_1=C_{22}^\dagger
+        \mathcal{A}_{21}$ and $M_2=(\mathcal{B} P_F)^\dagger$ lie inside the
+    $3 r_C$-dimensional space $P_F\MN{6}P$, are mutually Hilbert--Schmidt
+    orthogonal by the bilinear trace identity, and satisfy
+    $\dim_{\C} M_1+\dim_{\C} M_2\ge 8-4(2-r_C)=4 r_C>3 r_C$, contradiction.
+    Hence $\rank(Q' C Q)=3$.
+\end{proof}
+
 \begin{definition}[Vertical block stacking in $M_{8\times 4}(\C)$]
     \label{def:stack_mat4}
     \lean{Kraus.stackMat4,
@@ -6664,4 +6828,288 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     yields a rank drop; if $\gamma\neq 0$, rescaling $J_a=-\gamma^{-1}B_a$
     satisfies the $\mathfrak{su}(2)$ commutation relations and~(4b) yields a
     rank drop.
+\end{proof}
+
+\begin{theorem}[Traceless Pauli normalization and Hermitian middle-block
+        reduction in the scalar $(8,4)$ branch]
+    \label{thm:confusability_gram_eight_four_scalar_reduction}
+    \lean{Kraus.no_common_eig_of_pauli_li,
+        Kraus.linearIndependent_pauliBlocks_of_scalar_li,
+        Kraus.exists_pauli_normalized_of_scalar_gramSpan_eq_four,
+        Kraus.exists_real_det_pencil_zero_of_three,
+        Kraus.exists_pauliBlockUnitary,
+        Kraus.exists_hermitian_middle_of_pauli_normalized}
+    \leanok
+    \uses{def:stack_mat4}
+    The following normalization and reduction results hold in the scalar
+    $(8,4)$ Gram-span branch:
+    \begin{enumerate}
+        \item (Common-eigenvector obstruction and traceless Pauli
+              normalization.) If $K\subseteq M_{8\times 4}(\C)$ has constant
+              rank $4$ on $K\setminus\{0\}$ and contains linearly independent
+              $[I_4;0],[0;I_4],[U_2;V_2],[U_3;V_3]$, then no nontrivial
+              combination $(\alpha U_2+\beta U_3,\alpha V_2+\beta V_3)$ admits
+              a common eigenvector; in particular, if $U_2=V_3=M$ with
+              $V_2=N$ and $U_3=L$, then $L,M,N$ are linearly independent. If
+              $\dim_{\C} K\ge 4$, $[I_4;0],[0;I_4]\in K$, and the Gram span
+              $T$ of $K$ satisfies $\dim_{\C} T\le 4$ and avoids ranks $1$ and
+              $2$, then there exist traceless linearly independent
+              $L,M,N\in T$ such that $[I_4;0],[0;I_4],[M;N],[L;M]\in K$ are
+              linearly independent.
+        \item (Real $3\times 3$ determinant pencil and block-Pauli left
+              unitaries.) For any real $3\times 3$ matrices $A,B$, there exists
+              $(\alpha,\beta)\in\R^2\setminus\{(0,0)\}$ with
+              $\det(\alpha A+\beta B)=0$. Every $2\times 2$ unitary matrix
+              $U=\begin{pmatrix}a & b\\ c & d\end{pmatrix}$ lifts to an
+              $8\times 8$ unitary $Q_8\in\mathrm{U}(8)$ satisfying
+              $Q_8[U_0;V_0]=[a U_0-b V_0;\,-c U_0+d V_0]$ for all
+              $U_0,V_0\in\MN{4}$.
+        \item (Hermitian middle-block reduction for arbitrary complex Pauli
+              coefficients.) Given a constant-rank-$4$ subspace
+              $K\subseteq M_{8\times 4}(\C)$ containing linearly independent
+              $[I_4;0],[0;I_4],[M;N],[L;M]$ with traceless linearly independent
+              $L,M,N$ and Gram span $T$ of dimension $\le 4$, there exist a
+              constant-rank-$4$ subspace $K'\subseteq M_{8\times 4}(\C)$ with
+              the exact same Gram span $T$ and traceless linearly independent
+              $L',M',N'\in T$ with $M'^\dagger=M'$ such that
+              $[I_4;0],[0;I_4],[M';N'],[L';M']\in K'$ are linearly independent.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:hermitian_slice,
+        thm:confusability_gram_span_and_fullspan_compression,
+        thm:confusability_gram_eight_four_matching,
+        thm:confusability_gram_eight_four_dim_and_branches}
+    For~(1), if $(\alpha U_2+\beta U_3)v=\mu v$ and $(\alpha V_2+\beta V_3)v
+        =\nu v$ for nonzero $v\in\C^4$, then the nonzero matrix
+    $\alpha[U_2;V_2]+\beta[U_3;V_3]-\mu[I_4;0]-\nu[0;I_4]\in K$ annihilates
+    $v$, contradicting constant rank $4$. If $L,M,N$ were linearly dependent,
+    $\spn_{\C}\{I_4,L,M,N\}$ would have dimension $\le 3$ and
+    Theorem~\ref{thm:confusability_gram_eight_four_matching}(1) would yield a
+    common eigenvector. Under $\dim_{\C} T\le 4$ and rank-$\le 2$ avoidance,
+    Theorem~\ref{thm:confusability_gram_eight_four_dim_and_branches}(2) forces
+    $\dim_{\C} T=4$; subtracting multiples of $[I_4;0]$ and $[0;I_4]$ from two
+    basis completions of $\{[I_4;0],[0;I_4]\}$ yields traceless
+    $U_2,V_2,U_3,V_3\in T_0$ (of dimension $3$). The $2$-dimensional subspaces
+    $\spn_{\C}\{U_2,U_3\}$ and $\spn_{\C}\{V_2,V_3\}$ inside $T_0$ must
+    intersect nontrivially, giving a nonzero $M\in T_0$ and a basis change in
+    $K$ placing $[M;N],[L;M]\in K$ with traceless linearly independent
+    $L,M,N\in T$.
+
+    For~(2), if $\det A=0$ take $(\alpha,\beta)=(1,0)$; otherwise
+    $t\mapsto\det(t A+B)$ is a real cubic polynomial with nonzero leading
+    coefficient $\det A$, so the intermediate value theorem supplies a real
+    root. Defining $Q_8$ blockwise as $(D_2 U D_2)\otimes I_4$ with
+    $D_2=\diag(1,-1)$ directly verifies $Q_8^\dagger Q_8=I_8$ and
+    $Q_8[U_0;V_0]=[a U_0-b V_0;\,-c U_0+d V_0]$.
+
+    For~(3), set $X_1=\frac{1}{2}(L-N)$, $X_2=\frac{i}{2}(L+N)$, $X_3=M\in
+        T_0$. By
+    Theorem~\ref{thm:confusability_gram_span_and_fullspan_compression}(2a),
+    the traceless Hermitian slice $T_{H,0}$ has real dimension $3$ and spans
+    $T_0$ over $\C$. Expanding $X_a=\sum_{p=1}^3(A_{ap}+i B_{ap})B_p$ in a
+    real basis $(B_1,B_2,B_3)$ of $T_{H,0}$, part~(2) yields
+    $(\alpha,\beta)\in\R^2\setminus\{(0,0)\}$ with $\det(\alpha A+\beta B)=0$
+    and a unit vector $u\in\R^3$ with $u^\top(\alpha A+\beta B)=0$. Setting
+    $\zeta=\beta+i\alpha\neq 0$, the combination
+    $M'=\zeta\sum_{a=1}^3 u_a X_a$ is Hermitian. Diagonalizing
+    $H_u=u_1\sigma_1+u_2\sigma_2+u_3\sigma_3=U^\dagger\sigma_3 U$ via
+    $U\in\mathrm{SU}(2)$, the lifted left unitary $Q_8=(D_2 U D_2)\otimes I_4$
+    from~(2) maps $K$ to $K'=Q_8 K$ (preserving constant rank $4$ and the
+    exact Gram span $T$), and taking linear combinations of $Q_8[I_4;0]$,
+    $Q_8[0;I_4]$, $Q_8[M;N]$, and $Q_8[L;M]$ places $[I_4;0],[0;I_4],[M';N'],
+        [L';M']\in K'$ with traceless linearly independent $L',M',N'$ and
+    $M'^\dagger=M'$.
+\end{proof}
+
+\begin{theorem}[Complete elementary closure of the scalar $(8,4)$ Gram-span
+        branch]
+    \label{thm:confusability_gram_eight_four_scalar_closure}
+    \lean{Kraus.fin4_connected_maxDeg_two,
+        Kraus.not_p4_hermitian_middle_of_eq_eight_four,
+        Kraus.not_c4_hermitian_middle_of_eq_eight_four,
+        Kraus.not_scalar_pauli_hermitian_middle_of_eq_eight_four,
+        Kraus.not_scalar_gramSpan_eq_four_of_eq_eight_four,
+        Kraus.not_scalar_orthPair_gramSpan_le_four_of_eq_eight_four}
+    \leanok
+    \uses{def:stack_mat4}
+    The scalar $P=\lambda I_4$, $\dim_{\C} T\le 4$ branch of the $(8,4)$
+    Gram-span obstruction closes completely for arbitrary complex Pauli
+    coefficients:
+    \begin{enumerate}
+        \item (Graph classification and $P_4$/$C_4$ eliminations.) Every
+              irreflexive, symmetric, connected graph on $4$ vertices of
+              maximum degree at most $2$ is isomorphic to the path $P_4$ or the
+              cycle $C_4$. For diagonal traceless $M_1=\diag(m_0,m_1,m_2,m_3)$
+              with pairwise distinct $m_j\in\R$ and off-diagonal support graph
+              of $(L_1,N_1)$ isomorphic to $P_4$ (under no common eigenvector
+              of $(\alpha M_1+\beta L_1,\alpha N_1+\beta M_1)$ and
+              $(L_1^\dagger L_1)_{v_0 v_2}=(N_1^\dagger N_1)_{v_0 v_2}=0$) or
+              to $C_4$ (under $\dagger$-involution $J\overline{J}=I_2$,
+              cross-Gram linear relations, quadratic determinant vanishing on
+              edges, and vanishing non-edge Gram entries), a contradiction
+              follows.
+        \item (Closure of the Hermitian-middle scalar branch.) No
+              constant-rank-$4$ subspace $K\subseteq M_{8\times 4}(\C)$ with
+              Gram span $T$ of dimension $\le 4$ avoiding ranks $1$ and $2$ can
+              contain linearly independent $[I_4;0],[0;I_4],[M;N],[L;M]$ with
+              traceless linearly independent $L,M,N$ and $M^\dagger=M$.
+        \item (Unconditional scalar and proportional-Gram orthogonal-pair
+              closures.) No subspace $K\subseteq M_{8\times 4}(\C)$ of
+              dimension $\ge 4$ with constant rank $4$ on $K\setminus\{0\}$ and
+              Gram span $T$ of dimension $\le 4$ avoiding ranks $1$ and $2$ can
+              contain $[I_4;0]$ and $[0;I_4]$, nor can it contain nonzero
+              orthogonal matrices $A_0,A_1\in K$ ($A_0^\dagger A_1=0$) with
+              proportional Gram matrices $A_1^\dagger A_1=c\,A_0^\dagger A_0$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:confusability_gram_auxiliary_identities,
+        thm:confusability_gram_span_and_fullspan_compression,
+        thm:confusability_gram_eight_four_algebra,
+        thm:confusability_gram_eight_four_scalar_reduction}
+    For~(1), if some vertex has degree $1$, walking through cuts yields a
+    $P_4$ ordering; otherwise every vertex has degree $2$, yielding a $C_4$
+    ordering. Along $P_4=v_0-v_1-v_2-v_3$, the vanishing of
+    $(L_1^\dagger L_1)_{v_0 v_2}=\overline{(L_1)_{v_1 v_0}}(L_1)_{v_1 v_2}$ and
+    $(N_1^\dagger N_1)_{v_0 v_2}=\overline{(N_1)_{v_1 v_0}}(N_1)_{v_1 v_2}$
+    forces $(L_1)_{v_1 v_0}\neq 0$ and $(N_1)_{v_1 v_0}\neq 0$ (otherwise
+    $e_{v_0}$ is a common eigenvector of $(L_1,M_1)$ or $(M_1,N_1)$), forcing
+    $(L_1)_{v_1 v_2}=(N_1)_{v_1 v_2}=0$, contradicting the edge $v_1-v_2$.
+    Along $C_4$, Vieta root-sum and root-product identities across all four
+    vertices force $m_{v_2}=-m_{v_0}$, $m_{v_3}=-m_{v_1}$, $\gamma'=-\beta$,
+    $\det J=-1$, and constant term $u=-(m_{v_0}^2+m_{v_1}^2)<0$. The
+    involution $J\overline{J}=I_2$ forces $\beta\in\R$,
+    $\beta'=-\overline{\gamma}$, $|\gamma|^2=1+\beta^2\ge 1$, and
+    $u=-2\re(c_L^2)/(1+\beta^2)<0$, whence $\re(c_L)\neq 0$. Substituting the
+    edge relation $(N_1)_{ij}=-\frac{m_i+\beta m_j-c_L}{\gamma m_j-c_N}
+        (L_1)_{ij}$ into $(L_1^\dagger L_1)_{v_0 v_2}=(N_1^\dagger N_1)_{v_0 v_2}
+        =0$ (choosing the diagonal pair with $\gamma^2 m_{v_0}^2\neq c_N^2$)
+    reduces to $-4\re(c_L)m_{v_1}\overline{(L_1)_{v_1 v_0}}(L_1)_{v_1 v_2}=0$,
+    contradiction.
+
+    For~(2), diagonalizing Hermitian $M=U\diag(m_0,m_1,m_2,m_3)U^\dagger$
+    transports $T$ to $T_1=\spn_{\C}\{I_4,M_1,L_1,N_1\}$ with pairwise distinct
+    real $m_j$ (since $T_1$ avoids rank $\le 2$). Self-adjointness of $T_1$
+    yields $J\overline{J}=I_2$, and the cross-Gram inclusions
+    $M_1 L_1+N_1^\dagger M_1\in T_1$ and $L_1^\dagger M_1+M_1 N_1\in T_1$
+    produce a $2\times 2$ homogeneous system on $((L_1)_{ij},(N_1)_{ij})$ for
+    each $i\neq j$ whose determinant is monic quadratic in $m_i$. Hence the
+    symmetric off-diagonal support graph of $(L_1,N_1)$ has maximum degree
+    $\le 2$, while irreducibility of $T_1$
+    (Theorem~\ref{thm:confusability_gram_eight_four_algebra}(2)) forces
+    connectivity; part~(1) rules out both $P_4$ and $C_4$.
+
+    For~(3), combining
+    Theorem~\ref{thm:confusability_gram_eight_four_scalar_reduction}(1),
+    Theorem~\ref{thm:confusability_gram_eight_four_scalar_reduction}(3), and
+    part~(2) rules out $[I_4;0],[0;I_4]\in K$. For an orthogonal pair
+    $A_0,A_1\in K$ with $A_1^\dagger A_1=c\,A_0^\dagger A_0$, simultaneous
+    diagonalization via
+    Theorem~\ref{thm:confusability_gram_span_and_fullspan_compression}(3a)
+    yields $p_j=p_0>0$ for all $j$ and maps $K$ to a constant-rank-$4$
+    subspace $K'$ containing $[I_4;0]$ and $[0;I_4]$ whose Gram span is
+    congruent to $T$, reducing directly to the scalar case.
+\end{proof}
+
+\begin{theorem}[General $2\times 2\oplus 2\times 2$ rank drop, unconditional
+        non-scalar decoupled-reflection and scalar-pencil closures, and
+        surviving $(8,4)$ frontier]
+    \label{thm:confusability_gram_eight_four_nonscalar_closures}
+    \lean{Kraus.exists_rank_le_two_of_blockDiag_two_two,
+        Kraus.not_decoupled_reflection_of_nonscalar_gramSpan_eq_four_unconditional,
+        Kraus.not_scalar_pencil_of_nonscalar_gramSpan_eq_four,
+        Kraus.exists_nonscalar_distinct_nonscalarPencil_of_gramSpan_le_four_of_eq_eight_four}
+    \leanok
+    \uses{def:stack_mat4}
+    The following unconditional non-scalar closures and frontier restrictions
+    hold for the $(8,4)$ Gram-span obstruction:
+    \begin{enumerate}
+        \item (General $2\times 2\oplus 2\times 2$ block-diagonal rank drop.)
+              For pairwise distinct $t_0,t_1,t_2,t_3\in\C$ and any complex
+              matrix $H\in\MN{4}\setminus\spn_{\C}\{I_4,\diag(t)\}$ that is
+              block-diagonal on a $2+2$ partition $\{a,b\}\sqcup\{c,d\}$ (with
+              no Hermiticity or product assumption), there exist $x,y\in\C$
+              such that $x I_4+y\diag(t)+H$ is nonzero and has rank at most $2$.
+        \item (Unconditional non-scalar decoupled-reflection closure.) The
+              length-$2$-path hypothesis of
+              Theorem~\ref{thm:confusability_gram_eight_four_dim_and_branches}(3)
+              is unnecessary whenever $\spn_{\C}\{I_4,P^2,M\}$ avoids ranks $1$
+              and $2$: no constant-rank-$4$ subspace $K\subseteq
+                  M_{8\times 4}(\C)$ containing $[I_4;0]$ and
+              $[M;\alpha P^{-1} M]$ (with injective $p>0$, Hermitian
+              $M\notin\spn_{\C}\{I_4,P^2\}$, and
+              $M(I_4+|\alpha|^2 P^{-2})M\in\spn_{\C}\{I_4,P^2,M\}$) exists.
+        \item (Scalar-pencil closure.) No constant-rank-$4$ subspace
+              $K\subseteq M_{8\times 4}(\C)$ containing linearly independent
+              $[I_4;0],[0;P],[U_2;V_2],[U_3;V_3]$ (with positive diagonal
+              $P=\diag(p)$) admits $\lambda\in\C$ with both
+              $P V_2-\lambda U_2$ and $P V_3-\lambda U_3$ lying in
+              $\spn_{\C}\{I_4,P^2\}$.
+        \item (Surviving $(8,4), \dim_{\C} T\le 4$ Gram-span frontier.) Any
+              $4$-dimensional constant-rank-$4$ subspace
+              $K\subseteq M_{8\times 4}(\C)$ whose Gram span $T$ has
+              $\dim_{\C} T\le 4$ and avoids ranks $1$ and $2$ must satisfy
+              $\dim_{\C} T=4$, and transforms into a $4$-dimensional
+              constant-rank-$4$ subspace $K'\subseteq M_{8\times 4}(\C)$ with
+              Gram span $T'$ of dimension $4$ avoiding ranks $1$ and $2$,
+              containing a basis $[I_4;0],[0;P],[U_2;V_2],[U_3;V_3]$ where
+              $P=\diag(p_0,p_1,p_2,p_3)$ has four pairwise distinct positive
+              eigenvalues and no $\lambda\in\C$ places both
+              $P V_2-\lambda U_2$ and $P V_3-\lambda U_3$ in
+              $\spn_{\C}\{I_4,P^2\}$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:confusability_gram_auxiliary_identities,
+        thm:confusability_gram_span_and_fullspan_compression,
+        thm:confusability_gram_eight_four_algebra,
+        thm:confusability_gram_eight_four_dim_and_branches,
+        thm:confusability_gram_eight_four_scalar_closure}
+    For~(1), the $2\times 2$ block determinants of $x I_4+y\diag(t)+H$ on
+    $\{a,b\}$ and $\{c,d\}$ are $D_k(x,y)=x^2+P_k(y)x+Q_k(y)$ ($k=1,2$) with
+    linear $P_k$ and quadratic $Q_k$. Their resultant in $x$,
+    $R(y)=(Q_1(y)-Q_2(y))^2+(P_1(y)-P_2(y))(P_1(y)Q_2(y)-P_2(y)Q_1(y))$, has
+    exact $y^4$-coefficient $(t_a-t_c)(t_a-t_d)(t_b-t_c)(t_b-t_d)\neq 0$ by
+    injectivity of $t$. The fundamental theorem of algebra yields a root
+    $y_0\in\C$ of $R$. If $P_1(y_0)=P_2(y_0)$, then $Q_1(y_0)=Q_2(y_0)$ and any
+    root $x_0\in\C$ of $x^2+P_1(y_0)x+Q_1(y_0)=0$ annihilates both blocks;
+    otherwise $x_0=-(Q_1(y_0)-Q_2(y_0))/(P_1(y_0)-P_2(y_0))$ annihilates both
+    blocks. Each singular $2\times 2$ block supplies a nonzero kernel vector
+    supported on its pair, yielding $\rank(x_0 I_4+y_0\diag(t)+H)\le 2$, while
+    $H\notin\spn_{\C}\{I_4,\diag(t)\}$ ensures the combination is nonzero.
+
+    For~(2), if the off-diagonal support graph of $M$ contains a path of length
+    $2$, Theorem~\ref{thm:confusability_gram_eight_four_dim_and_branches}(3)
+    applies directly. Otherwise every connected component of the symmetric
+    support graph of $M$ has size at most $2$, so $M$ is block-diagonal on some
+    $2+2$ partition $\{a,b\}\sqcup\{c,d\}$ and~(1) supplies a nonzero matrix in
+    $\spn_{\C}\{I_4,P^2,M\}$ of rank $\le 2$, contradiction.
+
+    For~(3), write $P V_k-\lambda U_k=c_k I_4+d_k P^2$ ($k=2,3$). If
+    $\lambda=0$, choose $(\alpha,\beta)\neq(0,0)$ with
+    $\alpha c_2+\beta c_3=0$, giving
+    $\alpha V_2+\beta V_3=(\alpha d_2+\beta d_3)P$; any eigenvector of
+    $\alpha U_2+\beta U_3$ yields a rank drop in $K$. If $\lambda\neq 0$,
+    setting $M_k=U_k+(c_k/\lambda)I_4$ gives $P(V_k-d_k P)=\lambda M_k$. Either
+    $M_3$ is singular or $M_3^{-1}M_2$ has an eigenvalue $\mu\in\C$, yielding
+    $(\alpha,\beta)\neq(0,0)$ and nonzero $v\in\C^4$ with
+    $(\alpha M_2+\beta M_3)v=0$, which forces
+    $(\alpha V_2+\beta V_3-(\alpha d_2+\beta d_3)P)v=0$ and a rank drop in $K$.
+
+    For~(4), Theorem~\ref{thm:confusability_gram_eight_four_dim_and_branches}(2)
+    locks $\dim_{\C} T=4$,
+    Theorem~\ref{thm:confusability_gram_eight_four_algebra}(1) supplies an
+    orthogonal pair $A_0,A_1\in K$, and simultaneous diagonalization via
+    Theorem~\ref{thm:confusability_gram_span_and_fullspan_compression}(3a)
+    transforms $K$ into $K'$ containing $[I_4;0]$ and $[0;P]$ with positive
+    diagonal $P$. Theorem~\ref{thm:confusability_gram_eight_four_scalar_closure}(3)
+    rules out scalar $P$,
+    Theorem~\ref{thm:confusability_gram_eight_four_algebra}(3) forces the four
+    eigenvalues of $P$ to be pairwise distinct, extending $\{[I_4;0],[0;P]\}$
+    to a basis $\{[I_4;0],[0;P],[U_2;V_2],[U_3;V_3]\}$ of $K'$ yields the
+    normalized form, and~(3) rules out a scalar quotient pencil.
 \end{proof}
