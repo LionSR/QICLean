@@ -655,25 +655,31 @@ theorem finrank_ker_inf_ker_le_one_of_twoShot_eq_eight_of_sixteen_le_krausRank {
   rw [hgran, ← Submodule.finrank_map_subtype_eq (LinearMap.ker C₁.mulVecLin), hker_eq] at hrng
   change (C₂ * P₁).rank + _ = _ at hrng; omega
 
-/-- **\((8, 4)\) Gram-span reduction for \(D = 8, r \ge 16\) two-shot channels (without trace
-preservation).** Under `HasKShotZeroErrorBit 2 (mapLM K)` at \(D = 8, r \ge 16\), any rank-\(4\)
-operator \(B \in S_1(K)\) with orthogonal projection \(P\) onto \(\ker B\) produces a
-\(4\)-dimensional full-span constant-rank-\(4\) subspace
-\(K_{\mathrm{rect}} \subseteq M_{8 \times 4}(\mathbb{C})\) whose Gram span
-\(\operatorname{span}_{\mathbb{C}}\{A^\dagger C : A, C \in K_{\mathrm{rect}}\}\) has dimension
-at most \(4\). -/
-theorem exists_fullSpan_gramSpan_le_four_of_twoShot_eq_eight_of_sixteen_le_krausRank
+/-- **Coordinated \((8, 4)\) Gram-span embedding for \(D = 8, r \ge 16\) two-shot channels
+(without trace preservation).** Under `HasKShotZeroErrorBit 2 (mapLM K)` at \(D = 8, r \ge 16\),
+any rank-\(4\) operator \(B \in S_1(K)\) with orthogonal projection \(P\) onto \(\ker B\) and
+\(Q = 1 - P\) produces a basis-column matrix \(V_Q \in M_{8 \times 4}(\mathbb{C})\) onto
+\(\operatorname{ran}(Q)\) and a \(4\)-dimensional full-span constant-rank-\(4\) subspace
+\(K_{\mathrm{rect}} \subseteq M_{8 \times 4}(\mathbb{C})\) whose Gram span embeds into
+\(V_Q^\dagger (S(K) \cap Q M_8(\mathbb{C}) Q) V_Q\) and has dimension at most \(4\). -/
+theorem exists_basisColMatrix_gramSpan_le_twoShot_eq_eight_of_sixteen_le_krausRank
     {ι : Type*} [Fintype ι] (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
     (hr : 16 ≤ krausRank K) (hbit : HasKShotZeroErrorBit 2 (mapLM K))
     {B P : Mat8} (hB : B ∈ wordSpan K 1) (hB4 : B.rank = 4)
     (hPh : Pᴴ = P) (hPidem : P * P = P)
     (hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin) :
-    ∃ Krect : Submodule ℂ Mat84,
+    let Q : Mat8 := 1 - P
+    ∃ (VQ : Mat84) (Krect : Submodule ℂ Mat84),
+      LinearMap.range VQ.mulVecLin = LinearMap.range Q.mulVecLin ∧
       Module.finrank ℂ Krect = 4 ∧
       (∀ A ∈ Krect, A ≠ 0 → A.rank = 4) ∧
       Submodule.span ℂ {w : Fin 8 → ℂ | ∃ A ∈ Krect, ∃ v : Fin 4 → ℂ, w = A *ᵥ v} = ⊤ ∧
+      Submodule.span ℂ {X : Mat4 | ∃ A ∈ Krect, ∃ C ∈ Krect, X = Aᴴ * C} ≤
+        (confusabilitySpan K ⊓ LinearMap.range (rectTwoSidedMul Q Q)).map
+          (rectTwoSidedMul VQᴴ VQ) ∧
       Module.finrank ℂ (Submodule.span ℂ
         {X : Mat4 | ∃ A ∈ Krect, ∃ C ∈ Krect, X = Aᴴ * C}) ≤ 4 := by
+  intro Q
   obtain ⟨hKP4, hfull⟩ :=
     finrank_rightKernel_eq_four_and_fullSpan_of_twoShot_eq_eight_of_sixteen_le_krausRank
       K hPI hr hbit hB hB4 hPh hPidem hPrange
@@ -686,7 +692,6 @@ theorem exists_fullSpan_gramSpan_le_four_of_twoShot_eq_eight_of_sixteen_le_kraus
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
     change B.rank + _ = 8 at hrn; change Module.finrank ℂ (LinearMap.range P.mulVecLin) = 4
     rw [hPrange]; omega
-  set Q : Mat8 := 1 - P
   have hQh : Qᴴ = Q := by simp [Q, hPh]
   have hQ4 : Q.rank = 4 := by rw [rank_one_sub_idem hPidem, hP4]
   set KP : Submodule ℂ Mat8 := wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P)
@@ -709,7 +714,18 @@ theorem exists_fullSpan_gramSpan_le_four_of_twoShot_eq_eight_of_sixteen_le_kraus
       eq_zero_of_mul_basisColMatrix_eq_zero
         (by simp [Q, mul_sub, show A * P = 0 from hA.2]) bQ h0
   set Krect : Submodule ℂ Mat84 := KP.map rVQ
-  refine ⟨Krect, ?_, ?_, ?_, ?_⟩
+  set S_Q : Submodule ℂ Mat8 := confusabilitySpan K ⊓ LinearMap.range (rectTwoSidedMul Q Q)
+  have hgram_le : Submodule.span ℂ {X : Mat4 | ∃ A ∈ Krect, ∃ C ∈ Krect, X = Aᴴ * C} ≤
+      S_Q.map (rectTwoSidedMul VQᴴ VQ) := by
+    rw [Submodule.span_le]
+    rintro _ ⟨_, ⟨A, hA, rfl⟩, _, ⟨C, hC, rfl⟩, rfl⟩
+    have hAQ : A * Q = A := by simp [Q, mul_sub, show A * P = 0 from hA.2]
+    have hCQ : C * Q = C := by simp [Q, mul_sub, show C * P = 0 from hC.2]
+    have hQAh : Q * Aᴴ = Aᴴ := by simpa [conjTranspose_mul, hQh] using congrArg conjTranspose hAQ
+    refine ⟨Aᴴ * C, ⟨conjTranspose_mul_mem_confusabilitySpan K hA.1 hC.1, Aᴴ * C, by
+      change Q * (Aᴴ * C) * Q = Aᴴ * C; rw [← mul_assoc, hQAh, mul_assoc, hCQ]⟩, ?_⟩
+    change VQᴴ * (Aᴴ * C) * VQ = (A * VQ)ᴴ * (C * VQ); simp [conjTranspose_mul, Matrix.mul_assoc]
+  refine ⟨VQ, Krect, hVQ_ran, ?_, ?_, ?_, hgram_le, ?_⟩
   · rw [show Krect = LinearMap.range (rVQ.domRestrict KP) by ext M; simp [Krect],
       LinearMap.finrank_range_of_inj hrVQ_inj]; exact hKP4
   · rintro _ ⟨A, hA, rfl⟩ hne
@@ -720,27 +736,41 @@ theorem exists_fullSpan_gramSpan_le_four_of_twoShot_eq_eight_of_sixteen_le_kraus
     obtain ⟨c, hc⟩ := hVQ_ran.symm ▸ hvQ
     exact Submodule.subset_span ⟨A * VQ, ⟨A, hA, rfl⟩, c, by
       rw [← hc, mulVecLin_apply, mulVec_mulVec]⟩
-  · set S_Q : Submodule ℂ Mat8 := confusabilitySpan K ⊓ LinearMap.range (rectTwoSidedMul Q Q)
-    have hgram_le : Submodule.span ℂ {X : Mat4 | ∃ A ∈ Krect, ∃ C ∈ Krect, X = Aᴴ * C} ≤
-        S_Q.map (rectTwoSidedMul VQᴴ VQ) := by
-      rw [Submodule.span_le]
-      rintro _ ⟨_, ⟨A, hA, rfl⟩, _, ⟨C, hC, rfl⟩, rfl⟩
-      have hAQ : A * Q = A := by simp [Q, mul_sub, show A * P = 0 from hA.2]
-      have hCQ : C * Q = C := by simp [Q, mul_sub, show C * P = 0 from hC.2]
-      have hQAh : Q * Aᴴ = Aᴴ := by simpa [conjTranspose_mul, hQh] using congrArg conjTranspose hAQ
-      refine ⟨Aᴴ * C, ⟨conjTranspose_mul_mem_confusabilitySpan K hA.1 hC.1, Aᴴ * C, by
-        change Q * (Aᴴ * C) * Q = Aᴴ * C; rw [← mul_assoc, hQAh, mul_assoc, hCQ]⟩, ?_⟩
-      change VQᴴ * (Aᴴ * C) * VQ = (A * VQ)ᴴ * (C * VQ); simp [conjTranspose_mul, Matrix.mul_assoc]
-    set W := (Matrix.traceBilinForm (Fin 8)).orthogonal (confusabilitySpan K)
+  · set W := (Matrix.traceBilinForm (Fin 8)).orthogonal (confusabilitySpan K)
     have hsum := finrank_map_add_finrank_inf_range_eq W Q Q; dsimp only at hsum
     have horthW : (Matrix.traceBilinForm (Fin 8)).orthogonal W = confusabilitySpan K :=
       LinearMap.BilinForm.orthogonal_orthogonal Matrix.traceBilinForm_nondegenerate
         (fun _ _ h ↦ by rw [Matrix.traceBilinForm_apply, trace_mul_comm]; exact h)
         (confusabilitySpan K)
     rw [hQh, horthW, mulLeft_comp_mulRight_eq_rectTwoSidedMul Q Q, hQ4] at hsum
+    change Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) = 12 at hQ12
     change Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) + Module.finrank ℂ S_Q = 4 * 4 at hsum
     have hSQ4 : Module.finrank ℂ S_Q = 4 := by omega
     exact ((Submodule.finrank_mono hgram_le).trans (Submodule.finrank_map_le _ _)).trans_eq hSQ4
+
+/-- **\((8, 4)\) Gram-span reduction for \(D = 8, r \ge 16\) two-shot channels (without trace
+preservation).** Under `HasKShotZeroErrorBit 2 (mapLM K)` at \(D = 8, r \ge 16\), any rank-\(4\)
+operator \(B \in S_1(K)\) with orthogonal projection \(P\) onto \(\ker B\) produces a
+\(4\)-dimensional full-span constant-rank-\(4\) subspace
+\(K_{\mathrm{rect}} \subseteq M_{8 \times 4}(\mathbb{C})\) whose Gram span
+\(\operatorname{span}_{\mathbb{C}}\{A^\dagger C : A, C \in K_{\mathrm{rect}}\}\) has dimension
+at most \(4\). -/
+theorem exists_fullSpan_gramSpan_le_four_of_twoShot_eq_eight_of_sixteen_le_krausRank
+    {ι : Type*} [Fintype ι] (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
+    (hr : 16 ≤ krausRank K) (hbit : HasKShotZeroErrorBit 2 (mapLM K))
+    {B P : Mat8} (hB : B ∈ wordSpan K 1) (hB4 : B.rank = 4)
+    (hPh : Pᴴ = P) (hPidem : P * P = P)
+    (hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin) :
+    ∃ Krect : Submodule ℂ Mat84,
+      Module.finrank ℂ Krect = 4 ∧
+      (∀ A ∈ Krect, A ≠ 0 → A.rank = 4) ∧
+      Submodule.span ℂ {w : Fin 8 → ℂ | ∃ A ∈ Krect, ∃ v : Fin 4 → ℂ, w = A *ᵥ v} = ⊤ ∧
+      Module.finrank ℂ (Submodule.span ℂ
+        {X : Mat4 | ∃ A ∈ Krect, ∃ C ∈ Krect, X = Aᴴ * C}) ≤ 4 := by
+  obtain ⟨_, Krect, _, hdim, hrank, hfull, _, hTle4⟩ :=
+    exists_basisColMatrix_gramSpan_le_twoShot_eq_eight_of_sixteen_le_krausRank
+      K hPI hr hbit hB hB4 hPh hPidem hPrange
+  exact ⟨Krect, hdim, hrank, hfull, hTle4⟩
 
 end Kraus
 

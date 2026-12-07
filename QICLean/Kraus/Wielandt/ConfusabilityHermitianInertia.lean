@@ -72,11 +72,13 @@ private lemma not_posSemidef_of_orth_confSpan_hi {ι : Type*} [Fintype ι]
     exact Finset.sum_pos (fun r _ ↦ hdiag_pos r) Finset.univ_nonempty
   rw [htr0, Complex.zero_re] at htr_pos; exact lt_irrefl 0 htr_pos
 
-private lemma rank_eq_card_eigenvalues_ne_zero_hi {H : Mat6} (hH : H.IsHermitian) :
-    H.rank = (Finset.univ.filter fun r : Fin 6 ↦ hH.eigenvalues r ≠ 0).card := by
-  let U : Mat6 := hH.eigenvectorUnitary
+/-- The rank of a complex Hermitian matrix \(H \in M_D(\mathbb{C})\) equals its number of nonzero
+eigenvalues. -/
+theorem rank_eq_card_eigenvalues_ne_zero {H : Mat} (hH : H.IsHermitian) :
+    H.rank = (Finset.univ.filter fun r : Fin D ↦ hH.eigenvalues r ≠ 0).card := by
+  let U : Mat := hH.eigenvectorUnitary
   have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.2
-  let Dmat : Mat6 := Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues)
+  let Dmat : Mat := Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues)
   have hspec : H = U * Dmat * Uᴴ := by
     simpa only [U, Dmat, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using
       hH.spectral_theorem
@@ -100,13 +102,13 @@ private lemma rank_eq_card_eigenvalues_ne_zero_hi {H : Mat6} (hH : H.IsHermitian
           LinearMap.range (U.mulVecLin.domRestrict (LinearMap.range Dmat.mulVecLin)) by
             ext y; simp,
         LinearMap.finrank_range_of_inj fun _ _ h ↦ Subtype.ext (hU_inj h)]; rfl
-  set Snz := Finset.univ.filter fun r : Fin 6 ↦ hH.eigenvalues r ≠ 0
+  set Snz := Finset.univ.filter fun r : Fin D ↦ hH.eigenvalues r ≠ 0
   have hDran : LinearMap.range Dmat.mulVecLin =
-      Submodule.span ℂ (Set.range fun r : ↥Snz ↦ (Pi.single r.1 (1 : ℂ) : Fin 6 → ℂ)) := by
+      Submodule.span ℂ (Set.range fun r : ↥Snz ↦ (Pi.single r.1 (1 : ℂ) : Fin D → ℂ)) := by
     refine le_antisymm ?_ ?_
     · rintro _ ⟨v, rfl⟩
       have hdecomp : Dmat *ᵥ v =
-          ∑ r ∈ Snz, ((hH.eigenvalues r : ℂ) * v r) • (Pi.single r (1 : ℂ) : Fin 6 → ℂ) := by
+          ∑ r ∈ Snz, ((hH.eigenvalues r : ℂ) * v r) • (Pi.single r (1 : ℂ) : Fin D → ℂ) := by
         funext i
         simp only [Dmat, mulVec_diagonal, Function.comp_apply, RCLike.ofReal_eq_complex_ofReal,
           Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
@@ -131,7 +133,7 @@ private lemma rank_eq_card_eigenvalues_ne_zero_hi {H : Mat6} (hH : H.IsHermitian
           RCLike.ofReal_eq_complex_ofReal, Pi.smul_apply, smul_eq_mul, Pi.single_eq_same,
           mul_one, mul_inv_cancel₀ hne]
       · simp [Dmat, Pi.single_eq_of_ne hi]
-  have hli : LinearIndependent ℂ (fun r : ↥Snz ↦ (Pi.single r.1 (1 : ℂ) : Fin 6 → ℂ)) := by
+  have hli : LinearIndependent ℂ (fun r : ↥Snz ↦ (Pi.single r.1 (1 : ℂ) : Fin D → ℂ)) := by
     rw [Fintype.linearIndependent_iff]; intro c hc ⟨r, hr⟩
     have h0 := congrFun hc r
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at h0
@@ -301,7 +303,7 @@ theorem bijective_domRestrict_eigenSubspace_of_rank_four_inertia_two_two {ι : T
             exact hall r (Finset.mem_filter.mp hr).2
           have hker4 : 4 ≤ Module.finrank ℂ (LinearMap.ker A.mulVecLin) := by
             have := Submodule.finrank_mono hle
-            rw [hfin_span Snz, ← rank_eq_card_eigenvalues_ne_zero_hi hH, hH4] at this; exact this
+            rw [hfin_span Snz, ← rank_eq_card_eigenvalues_ne_zero hH, hH4] at this; exact this
           have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
           rw [Module.finrank_pi, Fintype.card_fin] at hrn
           have := hno2 A hA hAne; change A.rank + _ = 6 at hrn; omega
@@ -591,7 +593,7 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
       ((LinearMap.BilinForm.mem_orthogonal_iff).mp hHW)
   have hrank_sum : H.rank = (Finset.univ.filter fun r : Fin 6 ↦ 0 < hH.eigenvalues r).card +
       (Finset.univ.filter fun r : Fin 6 ↦ hH.eigenvalues r < 0).card := by
-    rw [rank_eq_card_eigenvalues_ne_zero_hi hH, ← Finset.card_union_of_disjoint
+    rw [rank_eq_card_eigenvalues_ne_zero hH, ← Finset.card_union_of_disjoint
       (Finset.disjoint_filter.mpr fun _ _ h1 h2 ↦ lt_asymm h1 h2)]
     congr 1; ext r; simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
     rw [or_comm, ← ne_iff_lt_or_gt]

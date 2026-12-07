@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Kraus.Wielandt.ConfusabilityHermitianInertia
 import QICLean.Kraus.Wielandt.ConfusabilityLeftKernelRigidity
 
 /-!
@@ -32,6 +33,12 @@ Develops the spectral-bijection consequences of the rank-\(4\) \((2, 2)\)-inerti
 block-kernel and block-copy obstructions on the \(D = 6, r = 12\) frontier; see
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
+## Main results
+
+* `Kraus.finrank_ker_spectralBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRank`
+* `Kraus.not_blockCopy_le_orthogonal_confusabilitySpan_of_eq_six`
+* `Kraus.not_gramPreserving_spectralBijection_of_eq_six`
+
 ## References
 * R. Duan, arXiv:0906.2527, Lemma 1; T. S. Cubitt, J. Chen, A. W. Harrow, arXiv:0906.2547;
   M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, arXiv:0909.5347, Theorem 2 (lines 736--771).
@@ -48,79 +55,7 @@ local notation "Mat2" => Matrix (Fin 2) (Fin 2) ℂ
 local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 local notation "Mat62" => Matrix (Fin 6) (Fin 2) ℂ
 
-/-! ### Auxiliary spectral rank and Frobenius-block lemmas -/
-
-private lemma rank_eq_card_eig_ne_zero_sb {H : Mat6} (hH : H.IsHermitian) :
-    H.rank = (Finset.univ.filter fun r : Fin 6 ↦ hH.eigenvalues r ≠ 0).card := by
-  let U : Mat6 := hH.eigenvectorUnitary
-  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.2
-  let Dmat : Mat6 := Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues)
-  have hspec : H = U * Dmat * Uᴴ := by
-    simpa only [U, Dmat, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using
-      hH.spectral_theorem
-  have hU_inj : Function.Injective U.mulVecLin := fun x y hxy ↦ by
-    simpa [mulVec_mulVec, hUhU] using congrArg (Uᴴ *ᵥ ·) (show U *ᵥ x = U *ᵥ y from hxy)
-  have hUh_surj : Function.Surjective Uᴴ.mulVecLin := fun y ↦
-    ⟨U *ᵥ y, by change Uᴴ *ᵥ (U *ᵥ y) = y; rw [mulVec_mulVec, hUhU, one_mulVec]⟩
-  have hHrank : H.rank = Dmat.rank := by
-    conv_lhs => rw [hspec]
-    have hran : LinearMap.range (U * Dmat * Uᴴ).mulVecLin =
-        (LinearMap.range Dmat.mulVecLin).map U.mulVecLin := by
-      ext y; constructor
-      · rintro ⟨v, rfl⟩
-        exact ⟨Dmat *ᵥ (Uᴴ *ᵥ v), ⟨Uᴴ *ᵥ v, rfl⟩,
-          by simp [mulVec_mulVec, mul_assoc]⟩
-      · rintro ⟨_, ⟨w, rfl⟩, rfl⟩; obtain ⟨v, hv⟩ := hUh_surj w
-        exact ⟨v, by
-          change (U * Dmat * Uᴴ) *ᵥ v = U *ᵥ (Dmat *ᵥ w)
-          rw [mul_assoc, ← mulVec_mulVec, ← mulVec_mulVec, show Uᴴ *ᵥ v = w from hv]⟩
-    change Module.finrank ℂ (LinearMap.range (U * Dmat * Uᴴ).mulVecLin) = _
-    rw [hran, show (LinearMap.range Dmat.mulVecLin).map U.mulVecLin =
-          LinearMap.range (U.mulVecLin.domRestrict (LinearMap.range Dmat.mulVecLin)) by
-            ext y; simp,
-        LinearMap.finrank_range_of_inj fun _ _ h ↦ Subtype.ext (hU_inj h)]; rfl
-  set Snz := Finset.univ.filter fun r : Fin 6 ↦ hH.eigenvalues r ≠ 0
-  have hDran : LinearMap.range Dmat.mulVecLin =
-      Submodule.span ℂ
-        (Set.range fun r : ↥Snz ↦ (Pi.single r.1 (1 : ℂ) : Fin 6 → ℂ)) := by
-    refine le_antisymm ?_ ?_
-    · rintro _ ⟨v, rfl⟩
-      have hdecomp : Dmat *ᵥ v =
-          ∑ r ∈ Snz,
-            ((hH.eigenvalues r : ℂ) * v r) • (Pi.single r (1 : ℂ) : Fin 6 → ℂ) := by
-        funext i
-        simp only [Dmat, mulVec_diagonal, Function.comp_apply, RCLike.ofReal_eq_complex_ofReal,
-          Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-        by_cases hi : hH.eigenvalues i = 0
-        · rw [hi, Complex.ofReal_zero, zero_mul, Finset.sum_eq_zero]
-          intro r hr
-          simp [Pi.single_eq_of_ne (fun h : i = r ↦ (Finset.mem_filter.mp hr).2 (h ▸ hi))]
-        · have himem : i ∈ Snz := Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩
-          rw [Finset.sum_eq_single i (fun r _ hne ↦ by simp [Pi.single_eq_of_ne hne.symm])
-            (fun h ↦ absurd himem h)]; simp
-      rw [mulVecLin_apply, hdecomp]
-      exact Submodule.sum_mem _ fun r hr ↦
-        Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨r, hr⟩, rfl⟩)
-    · rw [Submodule.span_le]; rintro _ ⟨⟨r, hr⟩, rfl⟩
-      have hne : (hH.eigenvalues r : ℂ) ≠ 0 :=
-        Complex.ofReal_ne_zero.mpr (Finset.mem_filter.mp hr).2
-      refine ⟨(hH.eigenvalues r : ℂ)⁻¹ • Pi.single r (1 : ℂ), ?_⟩
-      funext i; by_cases hi : i = r
-      · subst hi
-        simp only [Dmat, mulVecLin_apply, mulVec_diagonal, Function.comp_apply,
-          RCLike.ofReal_eq_complex_ofReal, Pi.smul_apply, smul_eq_mul, Pi.single_eq_same,
-          mul_one, mul_inv_cancel₀ hne]
-      · simp [Dmat, Pi.single_eq_of_ne hi]
-  have hli : LinearIndependent ℂ
-      (fun r : ↥Snz ↦ (Pi.single r.1 (1 : ℂ) : Fin 6 → ℂ)) := by
-    rw [Fintype.linearIndependent_iff]; intro c hc ⟨r, hr⟩
-    have h0 := congrFun hc r
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at h0
-    rw [Finset.sum_eq_single ⟨r, hr⟩
-      (fun s _ hne ↦ by simp [Pi.single_eq_of_ne (fun h ↦ hne (Subtype.ext h.symm))])
-      (fun h ↦ absurd (Finset.mem_univ _) h)] at h0; simpa using h0
-  rw [hHrank]; change Module.finrank ℂ (LinearMap.range Dmat.mulVecLin) = Snz.card
-  rw [hDran, finrank_span_eq_card hli, Fintype.card_coe]
+/-! ### Auxiliary Frobenius-block lemmas -/
 
 private lemma finrank_ker_rectMul_six_two_sb {R : Mat6} (hRidem : R * R = R) (hR3 : R.rank = 3) :
     Module.finrank ℂ (LinearMap.ker (rectTwoSidedMul R (1 : Mat2))) = 6 := by
@@ -169,7 +104,7 @@ private lemma ker_inf_sup_eq_bot_sb {P' Q' : Mat6} (hP'h : P'ᴴ = P') (hQ' : Q'
       Submodule ℂ Mat62) = ⊥ := by
   intro V₁ V₂
   rw [eq_bot_iff]; rintro X ⟨⟨h1, h2⟩, hsup⟩; rw [Submodule.mem_bot]
-  refine eq_zero_of_trace_conjTranspose_mul_self ?_
+  refine Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp ?_
   obtain ⟨Y₁, hY₁, Y₂, hY₂, hEq⟩ := Submodule.mem_sup.mp hsup
   rw [show (Xᴴ * X).trace = (Xᴴ * (Y₁ + Y₂)).trace by rw [hEq], Matrix.mul_add, trace_add]
   have hP'X : P' * X = X := by
@@ -252,7 +187,7 @@ theorem finrank_ker_spectralBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRa
   set Spos := Finset.univ.filter fun r : Fin 6 ↦ 0 < hH.eigenvalues r
   set Sneg := Finset.univ.filter fun r : Fin 6 ↦ hH.eigenvalues r < 0
   have hrank_sum : H.rank = Spos.card + Sneg.card := by
-    rw [rank_eq_card_eig_ne_zero_sb hH, ← Finset.card_union_of_disjoint
+    rw [rank_eq_card_eigenvalues_ne_zero hH, ← Finset.card_union_of_disjoint
       (Finset.disjoint_filter.mpr fun _ _ h1 h2 ↦ lt_asymm h1 h2)]
     congr 1; ext r
     simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]

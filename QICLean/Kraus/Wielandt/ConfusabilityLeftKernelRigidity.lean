@@ -3,7 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityHermitianInertia
+import QICLean.Kraus.Wielandt.ConfusabilityExactStructure
 import QICLean.Kraus.Wielandt.ConfusabilityRightProjectionRigidity
 
 /-!
@@ -43,6 +43,17 @@ Advances the trace-preservation-free \(D = 6\) zero-error structure theory beyon
 **Scope restriction (general dimension \(D \ge 6\)):** sharpens the rigid structural constraints
 on the remaining \(D = 6, r = 12\) frontier; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
+## Main results
+
+* `Kraus.rank_sub_le_add`
+* `Kraus.finrank_orth_conjKrausSpan_inf_range_mulLeft_eq`
+* `Kraus.exactStruct_of_mem_leftKernel_of_succShot_eq_six_of_twelve_le_krausRank`
+* `Kraus.finrank_ker_inf_ker_le_one_of_succShot_eq_six_of_twelve_le_krausRank`
+* `Kraus.kerMulLeft_inf_eq_bot_of_succShot_eq_six_of_twelve_le_krausRank`
+* `Kraus.isPositivityImproving_projCompress_of_hasKShot_eq_six`
+* `Kraus.finrank_zeroDiagBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRank`
+* `Kraus.bilinear_orth_zeroDiagBlock_of_succShot_eq_six_of_twelve_le_krausRank`
+
 ## References
 * R. Duan, arXiv:0906.2527, Lemma 1; T. S. Cubitt, J. Chen, A. W. Harrow, arXiv:0906.2547;
   M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, arXiv:0909.5347, Theorem 2 (lines 736--771).
@@ -60,24 +71,7 @@ variable {D : ℕ}
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 
-/-! ### Shared matrix norm, rank, and left-projected Kraus identities -/
-
-/-- A rectangular complex matrix \(X\) with \(\operatorname{tr}(X^\dagger X) = 0\) is zero. -/
-lemma eq_zero_of_trace_conjTranspose_mul_self {m n : ℕ} {X : Matrix (Fin m) (Fin n) ℂ}
-    (htr : (Xᴴ * X).trace = 0) : X = 0 := by
-  have hsumR : ∑ i : Fin m, ∑ j : Fin n, ‖X i j‖ ^ 2 = 0 := by
-    have hC : ((∑ i : Fin m, ∑ j : Fin n, ‖X i j‖ ^ 2 : ℝ) : ℂ) = 0 := by
-      rw [← htr, trace]
-      simp only [diag_apply, mul_apply, conjTranspose_apply, Complex.ofReal_sum]
-      rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ by
-        rw [Complex.ofReal_pow, ← Complex.conj_mul', Complex.star_def]
-    exact_mod_cast hC
-  ext i j
-  have hi := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦
-    Finset.sum_nonneg fun _ _ ↦ sq_nonneg _).mp hsumR i (Finset.mem_univ i)
-  exact norm_eq_zero.mp (sq_eq_zero_iff.mp
-    ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hi j (Finset.mem_univ j)))
+/-! ### Shared matrix rank and left-projected Kraus identities -/
 
 /-- Subadditivity of matrix rank under subtraction. -/
 lemma rank_sub_le_add {m n : ℕ} (A B : Matrix (Fin m) (Fin n) ℂ) :
@@ -101,7 +95,7 @@ orthogonal projection \(P'\) onto \(\operatorname{ran}(B)\),
 \(\dim_{\mathbb{C}}((S_1(K)^\dagger)^\perp \cap \operatorname{ran}(Z \mapsto B Z)) +
 \operatorname{krausRank}(K) = \operatorname{rank}(B) D +
 \dim_{\mathbb{C}}\{A \in S_1(K) : P' A = 0\}\). -/
-theorem finrank_orth_conjKrausSpan_inf_range_mulLeft_eq {ι : Type*} (K : ι → Mat)
+lemma finrank_orth_conjKrausSpan_inf_range_mulLeft_eq {ι : Type*} (K : ι → Mat)
     {B P' : Mat} (hP'h : P'ᴴ = P') (hP'idem : P' * P' = P')
     (hP'range : LinearMap.range P'.mulVecLin = LinearMap.range B.mulVecLin) :
     Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (conjKrausSpan K) ⊓
@@ -150,33 +144,6 @@ theorem finrank_orth_conjKrausSpan_inf_range_mulLeft_eq {ι : Type*} (K : ι →
         change Aᴴ * B = 0
         simpa [conjTranspose_mul] using congrArg conjTranspose (show Bᴴ * A = 0 from hA.2)⟩)
   rw [hker_eq] at hKeq; rw [hfin_conj] at hrn; omega
-
-private lemma one_lt_rank_of_mem_confusabilitySpan_of_hasKShot_eq_six_lkr {ι : Type*} [Fintype ι]
-    (K : ι → Mat6) (hPI : IsPositivityImproving (mapLM K))
-    {k : ℕ} (hbit : HasKShotZeroErrorBit k (mapLM K)) :
-    ∀ A ∈ confusabilitySpan K, A ≠ 0 → 1 < A.rank := by
-  classical
-  have hex : ∃ n : ℕ, HasKShotZeroErrorBit n (mapLM K) := ⟨k, hbit⟩
-  cases h : Nat.find hex with
-  | zero =>
-      exfalso
-      obtain ⟨ρ₀, ρ₁, _, h0t, _, h1t, horth⟩ := h ▸ Nat.find_spec hex
-      have hmap : ∀ X : Matrix (Fin 0 → Fin 6) (Fin 0 → Fin 6) ℂ,
-          tensorPowLinearMap (mapLM K) 0 X = X := fun X ↦ Matrix.ext fun x y ↦ by
-        rw [Subsingleton.elim x default, Subsingleton.elim y default]
-        simp only [tensorPowLinearMap, LinearMap.coe_mk, AddHom.coe_mk, of_apply,
-          Finset.univ_unique, Finset.sum_singleton, Finset.univ_eq_empty, Finset.prod_empty,
-          mul_one]
-        congr 1 <;> exact Subsingleton.elim _ _
-      rw [hmap, hmap, show (ρ₀ * ρ₁).trace = ρ₀.trace * ρ₁.trace by
-        simp [trace, diag, mul_apply], h0t, h1t, mul_one] at horth
-      exact one_ne_zero horth
-  | succ m =>
-      obtain ⟨X, Y, hXne, hYne, hno1⟩ := exists_reshaped_succShot_avoiding_rank_one
-        K (Nat.find_min hex (by omega)) (h ▸ Nat.find_spec hex)
-      obtain ⟨hX6, hY6⟩ := rank_eq_six_of_succShot_slice_of_eq_six K hPI hXne hYne hno1
-      exact fun A hA hAne ↦
-        one_lt_rank_of_mem_confusabilitySpan_of_fullRank_slice K hX6 hY6 hno1 hA hAne
 
 /-! ### Left-kernel rigidity and pairwise kernel-intersection bounds at \(D = 6, r \ge 12\) -/
 
@@ -463,7 +430,7 @@ theorem isPositivityImproving_projCompress_of_hasKShot_eq_six {ι : Type*} [Fint
       ∃ Z ∈ (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K),
         w = (Q * Z * Q) *ᵥ v} = LinearMap.range Q.mulVecLin := by
   set W := (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)
-  have hS := one_lt_rank_of_mem_confusabilitySpan_of_hasKShot_eq_six_lkr K hPI hbit
+  have hS := one_lt_rank_of_mem_confusabilitySpan_of_hasKShot_eq_six K hPI hbit
   let bW := Module.finBasis ℂ W
   let L : Fin (Module.finrank ℂ W) → Mat6 := fun i ↦ (bW i).1
   have hL : wordSpan L 1 = W := by
@@ -604,7 +571,7 @@ theorem finrank_zeroDiagBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRank
       LinearMap.finrank_range_of_inj hBU'_inj]; exact hU'3
   have hdisj : (S₁₁ ⊓ BU' : Submodule ℂ Mat6) = ⊥ := by
     rw [eq_bot_iff]; rintro X ⟨⟨A, hA, hXA⟩, ⟨M, hMU', hBM⟩⟩; rw [Submodule.mem_bot]
-    refine eq_zero_of_trace_conjTranspose_mul_self ?_
+    refine Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp ?_
     have h0 := horth A hA M hMU'
     have hX1 : P' * A * P = X := hXA
     have hX2 : B * M = X := hBM

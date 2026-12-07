@@ -37,6 +37,7 @@ Gram reflection lemmas consumed by `ConfusabilityGramDiagonalRigidity.lean` and
 * `Kraus.exists_eigenvector_of_repeated_param_of_conj_diag_mul_eq_diag`
 * `Kraus.mul_im_eq_of_conj_diag_mul_eq_diag`
 * `Kraus.exists_eq_diag_add_rankOne_of_conj_diag_mul_eq_diag`
+* `Kraus.exists_simulDiag_of_orthogonal_fullRank_pair`
 
 ## References
 
@@ -46,7 +47,7 @@ Gram reflection lemmas consumed by `ConfusabilityGramDiagonalRigidity.lean` and
 
 noncomputable section
 
-open scoped Matrix BigOperators
+open scoped Matrix BigOperators ComplexOrder
 open Matrix
 
 namespace Kraus
@@ -78,24 +79,25 @@ private lemma sum_fin3_triple_gr {i j k : Fin 3} (hij : i ≠ j) (hki : k ≠ i)
   rw [huniv, Finset.sum_insert (by simp [hij, hki.symm]),
     Finset.sum_insert (by simp [hkj.symm]), Finset.sum_singleton, add_assoc]
 
-/-- A real diagonal matrix in \(M_3(\mathbb{C})\) is self-adjoint. -/
-lemma diagonal_conjTranspose_ofReal (f : Fin 3 → ℝ) :
+/-- A real diagonal matrix in \(M_D(\mathbb{C})\) is self-adjoint. -/
+lemma diagonal_conjTranspose_ofReal {D : ℕ} (f : Fin D → ℝ) :
     (diagonal fun j ↦ (f j : ℂ))ᴴ = diagonal fun j ↦ (f j : ℂ) := by
   ext i j; by_cases hij : i = j
   · subst hij; simp
   · simp [hij, Ne.symm hij]
 
-/-- Product of two real diagonal matrices in \(M_3(\mathbb{C})\). -/
-lemma diagonal_mul_diagonal_ofReal (f g : Fin 3 → ℝ) :
+/-- Product of two real diagonal matrices in \(M_D(\mathbb{C})\). -/
+lemma diagonal_mul_diagonal_ofReal {D : ℕ} (f g : Fin D → ℝ) :
     (diagonal fun j ↦ (f j : ℂ)) * (diagonal fun j ↦ (g j : ℂ)) =
       diagonal fun j ↦ ((f j * g j : ℝ) : ℂ) := by
   rw [diagonal_mul_diagonal]; ext i j; by_cases hij : i = j
   · subst hij; simp
   · simp [hij]
 
-/-- Left inverse of a real diagonal matrix in \(M_3(\mathbb{C})\) with nonzero entries. -/
-lemma diagonal_inv_mul_ofReal {f : Fin 3 → ℝ} (hf : ∀ j, f j ≠ 0) :
-    (diagonal fun j ↦ (((f j)⁻¹ : ℝ) : ℂ)) * (diagonal fun j ↦ (f j : ℂ)) = (1 : Mat3) := by
+/-- Left inverse of a real diagonal matrix in \(M_D(\mathbb{C})\) with nonzero entries. -/
+lemma diagonal_inv_mul_ofReal {D : ℕ} {f : Fin D → ℝ} (hf : ∀ j, f j ≠ 0) :
+    (diagonal fun j ↦ (((f j)⁻¹ : ℝ) : ℂ)) * (diagonal fun j ↦ (f j : ℂ)) =
+      (1 : Matrix (Fin D) (Fin D) ℂ) := by
   rw [diagonal_mul_diagonal_ofReal]; ext i j; by_cases hij : i = j
   · subst hij
     simp only [diagonal_apply_eq, one_apply_eq, inv_mul_cancel₀ (hf i), Complex.ofReal_one]
@@ -486,6 +488,226 @@ theorem exists_eq_diag_add_rankOne_of_conj_diag_mul_eq_diag {H : Mat3} (hHh : H�
   change K = _
   rw [hKrec, hS_form, mul_add, add_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul,
     Matrix.smul_mul, mul_one, hDinv_sq, hDinv_vec]
+
+/-! ### Simultaneous Gram diagonalization for an orthogonal full-rank pair -/
+
+/-- **Simultaneous Gram diagonalization of an orthogonal full-rank pair in
+\(M_{2n \times n}(\mathbb{C})\).** Given two injective matrices
+\(A_0, A_1 \in M_{2n \times n}(\mathbb{C})\) with \(A_0^\dagger A_1 = 0\), there exist an
+invertible matrix \(M \in M_n(\mathbb{C})\), a strictly positive vector \(p \in \mathbb{R}_{>0}^n\),
+and a unitary matrix \(U \in M_{2n}(\mathbb{C})\) whose columns are
+\([A_0 M \;\mid\; A_1 M \operatorname{diag}(p)^{-1}]\), such that
+\((A_0 M)^\dagger (A_0 M) = I_n\), \((A_0 M)^\dagger (A_1 M) = 0\), and
+\((A_1 M)^\dagger (A_1 M) = \operatorname{diag}(p^2)\). -/
+theorem exists_simulDiag_of_orthogonal_fullRank_pair {n : ℕ}
+    {A₀ A₁ : Matrix (Fin (2 * n)) (Fin n) ℂ}
+    (hA₀_inj : Function.Injective A₀.mulVecLin)
+    (hA₁_inj : Function.Injective A₁.mulVecLin)
+    (hA₀₁ : A₀ᴴ * A₁ = 0) :
+    ∃ (M Minv : Matrix (Fin n) (Fin n) ℂ) (p : Fin n → ℝ)
+      (Ublk : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ),
+      Minv * M = 1 ∧ M * Minv = 1 ∧
+      (∀ j, 0 < p j) ∧
+      (A₀ * M)ᴴ * (A₀ * M) = 1 ∧
+      (A₀ * M)ᴴ * (A₁ * M) = 0 ∧
+      (A₁ * M)ᴴ * (A₁ * M) = diagonal (fun j ↦ ((p j ^ 2 : ℝ) : ℂ)) ∧
+      Ublkᴴ * Ublk = 1 ∧ Ublk * Ublkᴴ = 1 ∧
+      Ublk * Ublkᴴ = (A₀ * M) * (A₀ * M)ᴴ +
+        (A₁ * M * diagonal (fun k ↦ ((p k)⁻¹ : ℂ))) *
+          (A₁ * M * diagonal (fun k ↦ ((p k)⁻¹ : ℂ)))ᴴ ∧
+      (∀ i j : Fin (2 * n), Ublk i j =
+        if hj : j.1 < n then (A₀ * M) i ⟨j.1, hj⟩
+        else (A₁ * M * diagonal (fun k ↦ ((p k)⁻¹ : ℂ))) i ⟨j.1 - n, by omega⟩) := by
+  have hGram_posDef : ∀ A : Matrix (Fin (2 * n)) (Fin n) ℂ,
+      Function.Injective A.mulVecLin → (Aᴴ * A).PosDef := fun A hinj ↦ by
+    rw [posDef_iff_dotProduct_mulVec]
+    refine ⟨by simp [IsHermitian, conjTranspose_mul], fun v hv ↦ ?_⟩
+    have hAv : A *ᵥ v ≠ 0 := fun h0 ↦ hv (hinj (by simpa using h0))
+    obtain ⟨a₀, ha₀⟩ := Function.ne_iff.mp hAv
+    have hdot : dotProduct (star v) ((Aᴴ * A) *ᵥ v) =
+        ((∑ a : Fin (2 * n), ‖(A *ᵥ v) a‖ ^ 2 : ℝ) : ℂ) := by
+      rw [← mulVec_mulVec, dotProduct_mulVec, ← star_mulVec]
+      simp only [dotProduct, Pi.star_apply, Complex.ofReal_sum]
+      exact Finset.sum_congr rfl fun a _ ↦ by
+        rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+    rw [hdot]
+    exact_mod_cast Finset.sum_pos' (fun (a : Fin (2 * n)) _ ↦ sq_nonneg ‖(A *ᵥ v) a‖)
+      ⟨a₀, Finset.mem_univ a₀, sq_pos_of_pos (norm_pos_iff.mpr ha₀)⟩
+  let G₀ : Matrix (Fin n) (Fin n) ℂ := A₀ᴴ * A₀
+  have hG₀pd : G₀.PosDef := hGram_posDef A₀ hA₀_inj
+  have hG₀h : G₀.IsHermitian := hG₀pd.1
+  let U₀ : Matrix (Fin n) (Fin n) ℂ := hG₀h.eigenvectorUnitary
+  have hU₀hU₀ : U₀ᴴ * U₀ = 1 := Matrix.mem_unitaryGroup_iff'.mp hG₀h.eigenvectorUnitary.2
+  have hU₀U₀h : U₀ * U₀ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hG₀h.eigenvectorUnitary.2
+  have hG₀spec : G₀ = U₀ * diagonal (RCLike.ofReal ∘ hG₀h.eigenvalues) * U₀ᴴ := by
+    simpa only [U₀, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose]
+      using hG₀h.spectral_theorem
+  let Dinv₀ : Matrix (Fin n) (Fin n) ℂ :=
+    diagonal fun j ↦ (((Real.sqrt (hG₀h.eigenvalues j))⁻¹ : ℝ) : ℂ)
+  let Dsq₀ : Matrix (Fin n) (Fin n) ℂ :=
+    diagonal fun j ↦ (Real.sqrt (hG₀h.eigenvalues j) : ℂ)
+  let R₀ : Matrix (Fin n) (Fin n) ℂ := U₀ * Dinv₀ * U₀ᴴ
+  let S₀ : Matrix (Fin n) (Fin n) ℂ := U₀ * Dsq₀ * U₀ᴴ
+  have hR₀h : R₀ᴴ = R₀ := by
+    simp only [R₀, conjTranspose_mul, conjTranspose_conjTranspose, Dinv₀,
+      diagonal_conjTranspose_ofReal, mul_assoc]
+  have hDinv₀_Dsq₀ : Dinv₀ * Dsq₀ = 1 :=
+    diagonal_inv_mul_ofReal fun j ↦ (Real.sqrt_pos.mpr (hG₀pd.eigenvalues_pos j)).ne'
+  have hR₀S₀ : R₀ * S₀ = 1 := by
+    calc R₀ * S₀ = U₀ * (Dinv₀ * ((U₀ᴴ * U₀) * Dsq₀)) * U₀ᴴ := by
+          simp only [R₀, S₀, mul_assoc]
+      _ = U₀ * 1 * U₀ᴴ := by rw [hU₀hU₀, one_mul, hDinv₀_Dsq₀]
+      _ = 1 := by rw [mul_one, hU₀U₀h]
+  have hS₀R₀ : S₀ * R₀ = 1 := mul_eq_one_comm.mp hR₀S₀
+  have hR₀G₀R₀ : R₀ᴴ * G₀ * R₀ = 1 := by
+    have hd : Dinv₀ * diagonal (RCLike.ofReal ∘ hG₀h.eigenvalues) * Dinv₀ = 1 := by
+      dsimp only [Dinv₀]
+      rw [show diagonal (RCLike.ofReal ∘ hG₀h.eigenvalues) =
+            diagonal (fun j ↦ (hG₀h.eigenvalues j : ℂ)) from rfl,
+        diagonal_mul_diagonal_ofReal, diagonal_mul_diagonal_ofReal]
+      ext i j; by_cases hij : i = j
+      · subst hij
+        have hpos := hG₀pd.eigenvalues_pos i
+        have hne : Real.sqrt (hG₀h.eigenvalues i) ≠ 0 := (Real.sqrt_pos.mpr hpos).ne'
+        have hval : (Real.sqrt (hG₀h.eigenvalues i))⁻¹ * hG₀h.eigenvalues i *
+            (Real.sqrt (hG₀h.eigenvalues i))⁻¹ = 1 := by
+          have hsq : Real.sqrt (hG₀h.eigenvalues i) ^ 2 = hG₀h.eigenvalues i :=
+            Real.sq_sqrt hpos.le
+          field_simp [hne]; linarith
+        simp only [diagonal_apply_eq, one_apply_eq, hval, Complex.ofReal_one]
+      · simp [hij]
+    calc R₀ᴴ * G₀ * R₀
+        = U₀ * (Dinv₀ * ((U₀ᴴ * U₀) * diagonal (RCLike.ofReal ∘ hG₀h.eigenvalues) *
+            (U₀ᴴ * U₀)) * Dinv₀) * U₀ᴴ := by
+          rw [hR₀h]; conv_lhs => rw [hG₀spec]
+          simp only [R₀, mul_assoc]
+      _ = U₀ * 1 * U₀ᴴ := by rw [hU₀hU₀, one_mul, mul_one, hd]
+      _ = 1 := by rw [mul_one, hU₀U₀h]
+  let B₁ := A₁ * R₀; let G₁ : Matrix (Fin n) (Fin n) ℂ := B₁ᴴ * B₁
+  have hG₁pd : G₁.PosDef := by
+    rw [posDef_iff_dotProduct_mulVec]
+    refine ⟨by simp [IsHermitian, G₁, conjTranspose_mul], fun v hv ↦ ?_⟩
+    have hRv : R₀ *ᵥ v ≠ 0 := fun h0 ↦
+      hv (by simpa [mulVec_mulVec, hS₀R₀] using congrArg (S₀ *ᵥ ·) h0)
+    have h1 := (posDef_iff_dotProduct_mulVec.mp (hGram_posDef A₁ hA₁_inj)).2 hRv
+    simpa [G₁, B₁, conjTranspose_mul, star_mulVec, ← dotProduct_mulVec, mulVec_mulVec,
+      Matrix.mul_assoc] using h1
+  have hG₁h : G₁.IsHermitian := hG₁pd.1
+  let W₀ : Matrix (Fin n) (Fin n) ℂ := hG₁h.eigenvectorUnitary
+  have hW₀hW₀ : W₀ᴴ * W₀ = 1 := Matrix.mem_unitaryGroup_iff'.mp hG₁h.eigenvectorUnitary.2
+  have hW₀W₀h : W₀ * W₀ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hG₁h.eigenvectorUnitary.2
+  let p : Fin n → ℝ := fun j ↦ Real.sqrt (hG₁h.eigenvalues j)
+  have hp_pos : ∀ j, 0 < p j := fun j ↦ Real.sqrt_pos.mpr (hG₁pd.eigenvalues_pos j)
+  let P : Matrix (Fin n) (Fin n) ℂ := diagonal fun j ↦ (p j : ℂ)
+  let Pinv : Matrix (Fin n) (Fin n) ℂ := diagonal fun j ↦ ((p j)⁻¹ : ℂ)
+  let P2 : Matrix (Fin n) (Fin n) ℂ := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
+  have hPinv_eq : Pinv = diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ) := by
+    ext i j; by_cases hij : i = j <;> simp [Pinv, hij]
+  have hPinvP : Pinv * P = 1 := by
+    rw [hPinv_eq]; exact diagonal_inv_mul_ofReal fun j ↦ (hp_pos j).ne'
+  have hPPinv : P * Pinv = 1 := mul_eq_one_comm.mp hPinvP
+  have hP2_eq : P * P = P2 := by
+    rw [diagonal_mul_diagonal_ofReal]; congr 1; funext j; simp [sq]
+  have hPinv_h : Pinvᴴ = Pinv := by
+    rw [hPinv_eq]; exact diagonal_conjTranspose_ofReal fun j ↦ (p j)⁻¹
+  let M : Matrix (Fin n) (Fin n) ℂ := R₀ * W₀
+  let Minv : Matrix (Fin n) (Fin n) ℂ := W₀ᴴ * S₀
+  have hMinvM : Minv * M = 1 := by
+    simp only [Minv, M, mul_assoc, ← mul_assoc S₀ R₀, hS₀R₀, one_mul, hW₀hW₀]
+  have hMMinv : M * Minv = 1 := by
+    simp only [Minv, M, mul_assoc, ← mul_assoc W₀ W₀ᴴ, hW₀W₀h, one_mul, hR₀S₀]
+  let C₀ := A₀ * M; let C₁ := A₁ * M
+  have hC₀₀ : C₀ᴴ * C₀ = 1 := by
+    calc C₀ᴴ * C₀ = W₀ᴴ * (R₀ᴴ * G₀ * R₀) * W₀ := by
+          simp only [C₀, M, G₀, conjTranspose_mul, Matrix.mul_assoc]
+      _ = 1 := by rw [hR₀G₀R₀, mul_one, hW₀hW₀]
+  have hC₀₁ : C₀ᴴ * C₁ = 0 := by
+    calc C₀ᴴ * C₁ = Mᴴ * (A₀ᴴ * A₁) * M := by
+          simp only [C₀, C₁, conjTranspose_mul, Matrix.mul_assoc]
+      _ = 0 := by rw [hA₀₁, Matrix.mul_zero, Matrix.zero_mul]
+  have hC₁₁ : C₁ᴴ * C₁ = P2 := by
+    have hs : G₁ = W₀ * diagonal (RCLike.ofReal ∘ hG₁h.eigenvalues) * W₀ᴴ := by
+      simpa only [W₀, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using
+        hG₁h.spectral_theorem
+    calc C₁ᴴ * C₁ = W₀ᴴ * G₁ * W₀ := by
+          simp only [C₁, M, G₁, B₁, conjTranspose_mul, Matrix.mul_assoc]
+      _ = diagonal (RCLike.ofReal ∘ hG₁h.eigenvalues) := by
+            conv_lhs => rw [hs]
+            simp only [mul_assoc, ← mul_assoc W₀ᴴ W₀, hW₀hW₀, one_mul, mul_one]
+      _ = P2 := by
+            ext i j; by_cases hij : i = j
+            · subst hij
+              simp only [diagonal_apply_eq, Function.comp_apply, Complex.coe_algebraMap, P2, p]
+              exact_mod_cast (Real.sq_sqrt (hG₁pd.eigenvalues_pos i).le).symm
+            · simp [hij, P2]
+  let Ublk : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ := Matrix.of fun i j ↦
+    if hj : j.1 < n then C₀ i ⟨j.1, hj⟩ else (C₁ * Pinv) i ⟨j.1 - n, by omega⟩
+  have hUblk_hUblk : Ublkᴴ * Ublk = 1 := by
+    have hC10 : C₁ᴴ * C₀ = 0 := by
+      simpa [conjTranspose_mul] using congrArg conjTranspose hC₀₁
+    have hC1P_sq : (C₁ * Pinv)ᴴ * (C₁ * Pinv) = 1 := by
+      calc (C₁ * Pinv)ᴴ * (C₁ * Pinv) = Pinvᴴ * (C₁ᴴ * C₁) * Pinv := by
+            simp only [conjTranspose_mul, Matrix.mul_assoc]
+        _ = (Pinv * P) * (P * Pinv) := by rw [hPinv_h, hC₁₁, ← hP2_eq]; simp only [mul_assoc]
+        _ = 1 := by rw [hPinvP, hPPinv, mul_one]
+    ext a b
+    by_cases ha : a.1 < n <;> by_cases hb : b.1 < n
+    · have h1 := congrFun (congrFun hC₀₀ ⟨a.1, ha⟩) ⟨b.1, hb⟩
+      have hab_iff : (a = b) ↔ (⟨a.1, ha⟩ : Fin n) = ⟨b.1, hb⟩ :=
+        ⟨fun h ↦ Fin.ext (by simp [h]), fun h ↦ Fin.ext (by simpa using congrArg Fin.val h)⟩
+      simpa [mul_apply, conjTranspose_apply, Ublk, ha, hb, one_apply, hab_iff] using h1
+    · have h1 := congrFun (congrFun (show C₀ᴴ * (C₁ * Pinv) = 0 by
+        rw [← Matrix.mul_assoc, hC₀₁, Matrix.zero_mul]) ⟨a.1, ha⟩) ⟨b.1 - n, by omega⟩
+      have hne : a ≠ b := fun h ↦ hb (h ▸ ha)
+      simpa [mul_apply, conjTranspose_apply, Ublk, ha, hb, one_apply_ne hne] using h1
+    · have h1 := congrFun (congrFun (show (C₁ * Pinv)ᴴ * C₀ = 0 by
+        rw [conjTranspose_mul, Matrix.mul_assoc, hC10, Matrix.mul_zero])
+        ⟨a.1 - n, by omega⟩) ⟨b.1, hb⟩
+      have hne : a ≠ b := fun h ↦ ha (h.symm ▸ hb)
+      have h1' : ∑ x : Fin (2 * n),
+          star ((C₁ * Pinv) x ⟨a.1 - n, by omega⟩) * C₀ x ⟨b.1, hb⟩ = 0 := by
+        rw [mul_apply] at h1; exact h1
+      rw [mul_apply, one_apply_ne hne]
+      simpa only [conjTranspose_apply, Ublk, of_apply, ha, hb, ↓reduceDIte] using h1'
+    · have h1 := congrFun (congrFun hC1P_sq ⟨a.1 - n, by omega⟩) ⟨b.1 - n, by omega⟩
+      have hab_iff : (a = b) ↔ (⟨a.1 - n, by omega⟩ : Fin n) = ⟨b.1 - n, by omega⟩ :=
+        ⟨fun h ↦ Fin.ext (by simp [h]),
+          fun h ↦ Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)⟩
+      have h1' : ∑ x : Fin (2 * n), star ((C₁ * Pinv) x ⟨a.1 - n, by omega⟩) *
+          (C₁ * Pinv) x ⟨b.1 - n, by omega⟩ =
+          if (⟨a.1 - n, by omega⟩ : Fin n) = ⟨b.1 - n, by omega⟩ then 1 else 0 := by
+        rw [mul_apply, one_apply] at h1; exact h1
+      rw [mul_apply, one_apply]
+      simpa only [conjTranspose_apply, Ublk, of_apply, ha, hb, ↓reduceDIte, hab_iff] using h1'
+  have hUblk_part : Ublk * Ublkᴴ = C₀ * C₀ᴴ + (C₁ * Pinv) * (C₁ * Pinv)ᴴ := by
+    ext i j
+    simp only [mul_apply, conjTranspose_apply, Matrix.add_apply, Ublk, of_apply]
+    have hsplit : (Finset.univ : Finset (Fin (2 * n))) =
+        (Finset.univ.image fun k : Fin n ↦ (⟨k.1, by omega⟩ : Fin (2 * n))) ∪
+        (Finset.univ.image fun k : Fin n ↦ (⟨k.1 + n, by omega⟩ : Fin (2 * n))) := by
+      ext a; simp only [Finset.mem_univ, Finset.mem_union, Finset.mem_image, true_and, true_iff]
+      by_cases ha : a.1 < n
+      · exact Or.inl ⟨⟨a.1, ha⟩, Fin.ext rfl⟩
+      · exact Or.inr ⟨⟨a.1 - n, by omega⟩, Fin.ext (by dsimp; omega)⟩
+    have hdisj : Disjoint
+        (Finset.univ.image fun k : Fin n ↦ (⟨k.1, by omega⟩ : Fin (2 * n)))
+        (Finset.univ.image fun k : Fin n ↦ (⟨k.1 + n, by omega⟩ : Fin (2 * n))) := by
+      rw [Finset.disjoint_left]; rintro _ h1 h2
+      obtain ⟨k₁, _, rfl⟩ := Finset.mem_image.mp h1
+      obtain ⟨k₂, _, hEq⟩ := Finset.mem_image.mp h2
+      have := congrArg Fin.val hEq; dsimp at this; omega
+    rw [hsplit, Finset.sum_union hdisj,
+      Finset.sum_image (fun _ _ _ _ h ↦ Fin.ext (by simpa using congrArg Fin.val h)),
+      Finset.sum_image (fun _ _ _ _ h ↦
+        Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega))]
+    refine congrArg₂ (· + ·) ?_ ?_
+    · refine Finset.sum_congr rfl fun k _ ↦ ?_
+      simp only [k.2, ↓reduceDIte]
+    · refine Finset.sum_congr rfl fun k _ ↦ ?_
+      have hnot : ¬ (k.1 + n < n) := by omega
+      simp only [hnot, ↓reduceDIte, Nat.add_sub_cancel]
+  exact ⟨M, Minv, p, Ublk, hMinvM, hMMinv, hp_pos, hC₀₀, hC₀₁, hC₁₁, hUblk_hUblk,
+    mul_eq_one_comm.mp hUblk_hUblk, hUblk_part, fun _ _ ↦ rfl⟩
 
 end Kraus
 

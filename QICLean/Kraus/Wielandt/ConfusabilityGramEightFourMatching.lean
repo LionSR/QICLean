@@ -44,7 +44,7 @@ rigidity theorems for the \((8, 4)\) Gram-span obstruction; see
 
 noncomputable section
 
-open scoped Matrix BigOperators ComplexOrder
+open scoped Matrix
 open Matrix
 
 namespace Kraus
@@ -149,13 +149,6 @@ theorem exists_common_eigenvector_of_quotient_le_two
 
 /-! ### Matching-graph rank-\(\le 2\) forcing in \(M_4(\mathbb{C})\) -/
 
-private lemma degree_pos_of_coeff_ne_zero_mg {P : Polynomial ℂ} {n : ℕ}
-    (hn : 0 < n) (hcn : P.coeff n ≠ 0) : 0 < P.degree := by
-  have hPne : P ≠ 0 := fun h0 ↦ hcn (by simp [h0])
-  rw [Polynomial.degree_eq_natDegree hPne]
-  have hle : n ≤ P.natDegree := Polynomial.le_natDegree_of_ne_zero hcn
-  exact_mod_cast (show 0 < P.natDegree by omega)
-
 /-- **Matching-graph rank-\(\le 2\) forcing in \(M_4(\mathbb{C})\).** If \(t : \operatorname{Fin} 4
 \to \mathbb{R}_{>0}\) is injective, \(\{a, b\} \sqcup \{c, d\}\) is a partition of
 \(\operatorname{Fin} 4\) with \(t_a t_b = t_c t_d\), and a Hermitian matrix
@@ -219,8 +212,8 @@ theorem exists_rank_le_two_of_matching_hermitian {t : Fin 4 → ℝ}
     by_cases hQy₀ : Q.eval y₀ = 0
     · let Pquad : Polynomial ℂ := Polynomial.X ^ 2 + Polynomial.C (S1.eval y₀) * Polynomial.X +
         Polynomial.C (q1.eval y₀)
-      have hdeg2 : 0 < Pquad.degree := degree_pos_of_coeff_ne_zero_mg (n := 2) (by omega)
-        (by simp [Pquad])
+      have hdeg2 : 0 < Pquad.degree := Polynomial.natDegree_pos_iff_degree_pos.mp
+        (lt_of_lt_of_le (by decide : 0 < 2) (Polynomial.le_natDegree_of_ne_zero (by simp [Pquad])))
       obtain ⟨x, hx⟩ := Complex.exists_root hdeg2
       have hD1x : (x + y₀ * (t a : ℂ) + H a a) * (x + y₀ * (t b : ℂ) + H b b) -
           H a b * H b a = 0 := by
@@ -267,8 +260,9 @@ theorem exists_rank_le_two_of_matching_hermitian {t : Fin 4 → ℝ}
           simp [Finset.sum_range_succ, hq1_2, hL2_2, hq1_3 3 (by omega), hq1_3 4 (by omega),
             hL2_3 3 (by omega), hL2_3 4 (by omega)]
         simp [F, hQ2_4, hSLQ4, hqL4]
-      have hFdeg : 0 < F.degree := degree_pos_of_coeff_ne_zero_mg (n := 4) (by omega)
-        (by rw [hF4]; exact mul_ne_zero htp (pow_ne_zero 2 hδ))
+      have hFdeg : 0 < F.degree := Polynomial.natDegree_pos_iff_degree_pos.mp
+        (lt_of_lt_of_le (by decide : 0 < 4) (Polynomial.le_natDegree_of_ne_zero
+          (by rw [hF4]; exact mul_ne_zero htp (pow_ne_zero 2 hδ))))
       obtain ⟨y, hy⟩ := Complex.exists_root hFdeg
       have hFeval : Q.eval y ^ 2 - S1.eval y * L.eval y * Q.eval y + q1.eval y * L.eval y ^ 2 = 0 :=
         by simpa [F, Polynomial.IsRoot, Polynomial.eval_add, Polynomial.eval_sub,
@@ -425,27 +419,18 @@ theorem not_nonscalar_gramSpan_le_three_of_eq_eight_four {T' : Submodule ℂ Mat
   let Pinv : Mat4 := diagonal fun j ↦ ((p j)⁻¹ : ℂ)
   let P2 : Mat4 := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
   let Pinv2 : Mat4 := diagonal fun j ↦ (((p j ^ 2)⁻¹ : ℝ) : ℂ)
+  have hPinv_eq : Pinv = diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ) := by
+    ext i j; by_cases hij : i = j <;> simp [Pinv, hij]
   have hPinvP : Pinv * P = 1 := by
-    rw [diagonal_mul_diagonal]; ext i j; by_cases hij : i = j
-    · subst hij; simp [inv_mul_cancel₀ (by exact_mod_cast (hp_pos i).ne' : (p i : ℂ) ≠ 0)]
-    · simp [hij]
+    rw [hPinv_eq]; exact diagonal_inv_mul_ofReal fun j ↦ (hp_pos j).ne'
   have hPPinv : P * Pinv = 1 := mul_eq_one_comm.mp hPinvP
   have hP2_eq : P * P = P2 := by
-    rw [diagonal_mul_diagonal]; ext i j; by_cases hij : i = j
-    · subst hij; simp [P2, sq]
-    · simp [hij, P2]
+    rw [diagonal_mul_diagonal_ofReal]; congr 1; funext j; simp [sq]
   have hPinv2_eq : Pinv * Pinv = Pinv2 := by
-    rw [diagonal_mul_diagonal]; ext i j; by_cases hij : i = j
-    · subst hij; simp [Pinv2, sq]
-    · simp [hij, Pinv2]
+    rw [hPinv_eq, diagonal_mul_diagonal_ofReal]; congr 1; funext j; simp [sq]
   have hPinv_h : Pinvᴴ = Pinv := by
-    ext i j; by_cases hij : i = j
-    · subst hij; simp [Pinv]
-    · simp [Pinv, hij, Ne.symm hij]
-  have hP2_h : P2ᴴ = P2 := by
-    ext i j; by_cases hij : i = j
-    · subst hij; simp [P2]
-    · simp [P2, hij, Ne.symm hij]
+    rw [hPinv_eq]; exact diagonal_conjTranspose_ofReal fun j ↦ (p j)⁻¹
+  have hP2_h : P2ᴴ = P2 := diagonal_conjTranspose_ofReal fun j ↦ p j ^ 2
   have hp_inj : Function.Injective p :=
     distinct_diag_of_nonscalar_gramSpan_rank_ge_three hT'_no2 hp_pos hnon hI_T' hP2_T'
   let t : Fin 4 → ℝ := fun j ↦ p j ^ 2

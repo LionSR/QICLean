@@ -46,7 +46,7 @@ scalar branch of the \((8, 4)\) Gram-span obstruction; see
 
 noncomputable section
 
-open scoped Matrix BigOperators
+open scoped Matrix
 open Matrix
 
 namespace Kraus
@@ -55,6 +55,18 @@ local notation "Mat4" => Matrix (Fin 4) (Fin 4) ℂ
 local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 
 /-! ### Pauli-tensor Gram inclusion in the scalar \((8, 4)\) branch -/
+
+private lemma pauli_recover_LN (L N : Mat4) :
+    L = (2⁻¹ : ℂ) • (L - N) - Complex.I • ((2⁻¹ * Complex.I) • (L + N)) ∧
+    N = -((2⁻¹ : ℂ) • (L - N) + Complex.I • ((2⁻¹ * Complex.I) • (L + N))) := by
+  constructor
+  · ext i j
+    simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, ← mul_assoc]
+    linear_combination ((L i j + N i j) / 2) * Complex.I_sq
+  · ext i j
+    simp only [Matrix.neg_apply, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply,
+      smul_eq_mul, ← mul_assoc]
+    linear_combination ((L i j + N i j) / 2) * Complex.I_sq
 
 /-- **Pauli-tensor Gram inclusion in the scalar \((8, 4)\) branch.** When
 \(A_0 = [I_4; 0]\), \(A_1 = [0; I_4]\), \(A_2 = [M; N]\), and \(A_3 = [L; M]\) lie in a
@@ -97,16 +109,9 @@ theorem pauliTensor_mem_of_scalar_gramSpan_eq_four
   have hG23 : Mᴴ * L + Nᴴ * M ∈ T := hgram M N L M hA₂ hA₃
   have hG32 : Lᴴ * M + Mᴴ * N ∈ T := hgram L M M N hA₃ hA₂
   refine ⟨hI, hX₁, hX₂, hM, hG22, hG33, hG23, hG32, fun h1h h2h h3h ↦ ?_⟩
-  have hL_eq : L = X₁ - Complex.I • X₂ := by
-    ext i j
-    simp only [X₁, X₂, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
-      ← mul_assoc]
-    linear_combination ((L i j + N i j) / 2) * Complex.I_sq
-  have hN_eq : N = -(X₁ + Complex.I • X₂) := by
-    ext i j
-    simp only [X₁, X₂, Matrix.neg_apply, Matrix.sub_apply, Matrix.add_apply,
-      Matrix.smul_apply, smul_eq_mul, ← mul_assoc]
-    linear_combination ((L i j + N i j) / 2) * Complex.I_sq
+  obtain ⟨hL_eq, hN_eq⟩ := pauli_recover_LN L N
+  change L = X₁ - Complex.I • X₂ at hL_eq
+  change N = -(X₁ + Complex.I • X₂) at hN_eq
   have hLh : Lᴴ = -N := by
     rw [hL_eq, hN_eq, conjTranspose_sub, h1h, conjTranspose_smul, h2h, Complex.star_def,
       Complex.conj_I]
@@ -174,19 +179,17 @@ theorem exists_common_eigenvector_of_su2_rep {J₁ J₂ J₃ : Mat4}
     ![x 1 * y 2 - x 2 * y 1, x 2 * y 0 - x 0 * y 2, x 0 * y 1 - x 1 * y 0]
   have hcomm_J : ∀ x y : Fin 3 → ℂ,
       Jlin x * Jlin y - Jlin y * Jlin x = Complex.I • Jlin (cross x y) := fun x y ↦ by
-    calc Jlin x * Jlin y - Jlin y * Jlin x
-        = (x 1 * y 2 - x 2 * y 1) • (J₂ * J₃ - J₃ * J₂) +
-          (x 2 * y 0 - x 0 * y 2) • (J₃ * J₁ - J₁ * J₃) +
-          (x 0 * y 1 - x 1 * y 0) • (J₁ * J₂ - J₂ * J₁) := by
-            simp only [Jlin, Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul,
-              smul_sub, smul_add, smul_smul]
-            ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
-              smul_eq_mul]; ring
-      _ = Complex.I • Jlin (cross x y) := by
-            rw [h23, h31, h12]
-            change _ = Complex.I • ((x 1 * y 2 - x 2 * y 1) • J₁ +
-              (x 2 * y 0 - x 0 * y 2) • J₂ + (x 0 * y 1 - x 1 * y 0) • J₃)
-            module
+    have h1 : Jlin x * Jlin y - Jlin y * Jlin x =
+        (x 1 * y 2 - x 2 * y 1) • (J₂ * J₃ - J₃ * J₂) +
+        (x 2 * y 0 - x 0 * y 2) • (J₃ * J₁ - J₁ * J₃) +
+        (x 0 * y 1 - x 1 * y 0) • (J₁ * J₂ - J₂ * J₁) := by
+      simp only [Jlin, Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul,
+        smul_sub, smul_add, smul_smul]
+      ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; ring
+    rw [h1, h23, h31, h12]
+    change _ = Complex.I • ((x 1 * y 2 - x 2 * y 1) • J₁ +
+      (x 2 * y 0 - x 0 * y 2) • J₂ + (x 0 * y 1 - x 1 * y 0) • J₃)
+    module
   let eA := cross u q; let eB := cross p q; let eC := cross p u
   have hcross_ab : ∀ α β : ℂ,
       cross (α • u + β • p) (α • q + β • u) =
@@ -213,11 +216,8 @@ theorem exists_common_eigenvector_of_su2_rep {J₁ J₂ J₃ : Mat4}
           rw [sq, Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
           simp [Finset.sum_range_succ, sq, Polynomial.coeff_X]
         simp [P, c4, hsq4]
-      have hPne : P ≠ 0 := fun h0 ↦ hC0 (by change c4 = 0; rw [← hP4, h0]; simp)
-      have hdeg : 0 < P.degree := by
-        rw [Polynomial.degree_eq_natDegree hPne]
-        have hle := Polynomial.le_natDegree_of_ne_zero (hP4.symm ▸ hC0 : P.coeff 4 ≠ 0)
-        exact_mod_cast (show 0 < P.natDegree by omega)
+      have hdeg : 0 < P.degree := Polynomial.natDegree_pos_iff_degree_pos.mp
+        (lt_of_lt_of_le (by decide : 0 < 4) (Polynomial.le_natDegree_of_ne_zero (hP4.symm ▸ hC0)))
       obtain ⟨z, hz⟩ := Complex.exists_root hdeg
       refine ⟨1, z, Or.inl one_ne_zero, ?_⟩
       dsimp only; rw [hcross_ab 1 z]
@@ -230,7 +230,7 @@ theorem exists_common_eigenvector_of_su2_rep {J₁ J₂ J₃ : Mat4}
   by_cases he0 : e = 0
   · have hcomm : Jlin U * Jlin W = Jlin W * Jlin U :=
       sub_eq_zero.mp (by rw [hcomm_J U W, show cross U W = 0 from he0]; simp [Jlin])
-    obtain ⟨v, hvne, hμ, hν⟩ := exists_common_eigenvector_of_comm_four hcomm
+    obtain ⟨v, hvne, hμ, hν⟩ := exists_common_eigenvector_of_comm hcomm
     exact ⟨α, β, hab, v, hvne, hμ, hν⟩
   · let a : Fin 3 → ℝ := fun k ↦ (e k).re
     let b : Fin 3 → ℝ := fun k ↦ (e k).im
@@ -245,9 +245,10 @@ theorem exists_common_eigenvector_of_su2_rep {J₁ J₂ J₃ : Mat4}
     have ha_pos : 0 < a 0 ^ 2 + a 1 ^ 2 + a 2 ^ 2 := by
       by_contra hle; push Not at hle
       have hsq0 : ∀ x y z : ℝ, x ^ 2 + y ^ 2 + z ^ 2 ≤ 0 → x = 0 ∧ y = 0 ∧ z = 0 :=
-        fun x y z h ↦ ⟨by nlinarith [sq_nonneg x, sq_nonneg y, sq_nonneg z],
-          by nlinarith [sq_nonneg x, sq_nonneg y, sq_nonneg z],
-          by nlinarith [sq_nonneg x, sq_nonneg y, sq_nonneg z]⟩
+        fun x y z h ↦
+          ⟨sq_eq_zero_iff.mp (le_antisymm (by linarith [sq_nonneg y, sq_nonneg z]) (sq_nonneg x)),
+           sq_eq_zero_iff.mp (le_antisymm (by linarith [sq_nonneg x, sq_nonneg z]) (sq_nonneg y)),
+           sq_eq_zero_iff.mp (le_antisymm (by linarith [sq_nonneg x, sq_nonneg y]) (sq_nonneg z))⟩
       have ha0 := hsq0 (a 0) (a 1) (a 2) hle
       have hb0 := hsq0 (b 0) (b 1) (b 2) (by linarith)
       exact he0 (funext fun k ↦ Complex.ext (by fin_cases k <;> simp [a, ha0])
@@ -272,18 +273,39 @@ theorem exists_common_eigenvector_of_su2_rep {J₁ J₂ J₃ : Mat4}
     let K₁ := Jlin e₁C; let K₂ := Jlin e₂C; let K₃ := Jlin e₃C
     have hK₃h : K₃.IsHermitian := by
       simp [IsHermitian, K₃, Jlin, e₃C, conjTranspose_add, conjTranspose_smul, h1h, h2h, h3h]
+    have he30 : e₃ 0 = e₁ 1 * e₂ 2 - e₁ 2 * e₂ 1 := rfl
+    have he31 : e₃ 1 = e₁ 2 * e₂ 0 - e₁ 0 * e₂ 2 := rfl
+    have he32 : e₃ 2 = e₁ 0 * e₂ 1 - e₁ 1 * e₂ 0 := rfl
     have hc31 : cross e₃C e₁C = e₂C := by
-      ext k; fin_cases k <;> simp only [cross, e₁C, e₂C, e₃C, e₃] <;>
-        (try dsimp) <;> norm_cast <;> first
-        | linear_combination e₂ 0 * he11 - e₁ 0 * he12
-        | linear_combination e₂ 1 * he11 - e₁ 1 * he12
-        | linear_combination e₂ 2 * he11 - e₁ 2 * he12
+      ext k
+      match k with
+      | 0 =>
+        change (e₃ 1 : ℂ) * e₁ 2 - (e₃ 2 : ℂ) * e₁ 1 = e₂ 0
+        exact_mod_cast (by rw [he31, he32]; linear_combination e₂ 0 * he11 - e₁ 0 * he12 :
+          e₃ 1 * e₁ 2 - e₃ 2 * e₁ 1 = e₂ 0)
+      | 1 =>
+        change (e₃ 2 : ℂ) * e₁ 0 - (e₃ 0 : ℂ) * e₁ 2 = e₂ 1
+        exact_mod_cast (by rw [he32, he30]; linear_combination e₂ 1 * he11 - e₁ 1 * he12 :
+          e₃ 2 * e₁ 0 - e₃ 0 * e₁ 2 = e₂ 1)
+      | 2 =>
+        change (e₃ 0 : ℂ) * e₁ 1 - (e₃ 1 : ℂ) * e₁ 0 = e₂ 2
+        exact_mod_cast (by rw [he30, he31]; linear_combination e₂ 2 * he11 - e₁ 2 * he12 :
+          e₃ 0 * e₁ 1 - e₃ 1 * e₁ 0 = e₂ 2)
     have hc32 : cross e₃C e₂C = -e₁C := by
-      ext k; fin_cases k <;> simp only [cross, e₁C, e₂C, e₃C, e₃, Pi.neg_apply] <;>
-        (try dsimp) <;> norm_cast <;> first
-        | linear_combination e₂ 0 * he12 - e₁ 0 * he22
-        | linear_combination e₂ 1 * he12 - e₁ 1 * he22
-        | linear_combination e₂ 2 * he12 - e₁ 2 * he22
+      ext k
+      match k with
+      | 0 =>
+        change (e₃ 1 : ℂ) * e₂ 2 - (e₃ 2 : ℂ) * e₂ 1 = -(e₁ 0 : ℂ)
+        exact_mod_cast (by rw [he31, he32]; linear_combination e₂ 0 * he12 - e₁ 0 * he22 :
+          e₃ 1 * e₂ 2 - e₃ 2 * e₂ 1 = -e₁ 0)
+      | 1 =>
+        change (e₃ 2 : ℂ) * e₂ 0 - (e₃ 0 : ℂ) * e₂ 2 = -(e₁ 1 : ℂ)
+        exact_mod_cast (by rw [he32, he30]; linear_combination e₂ 1 * he12 - e₁ 1 * he22 :
+          e₃ 2 * e₂ 0 - e₃ 0 * e₂ 2 = -e₁ 1)
+      | 2 =>
+        change (e₃ 0 : ℂ) * e₂ 1 - (e₃ 1 : ℂ) * e₂ 0 = -(e₁ 2 : ℂ)
+        exact_mod_cast (by rw [he30, he31]; linear_combination e₂ 2 * he12 - e₁ 2 * he22 :
+          e₃ 0 * e₂ 1 - e₃ 1 * e₂ 0 = -e₁ 2)
     let Kp := K₁ + Complex.I • K₂
     have hK₃Kp : K₃ * Kp = Kp * K₃ + Kp := by
       have h1 : K₃ * K₁ - K₁ * K₃ = Complex.I • K₂ := by rw [hcomm_J, hc31]
@@ -291,12 +313,9 @@ theorem exists_common_eigenvector_of_su2_rep {J₁ J₂ J₃ : Mat4}
         rw [hcomm_J, hc32]; simp only [Jlin, K₁, Pi.neg_apply, neg_smul]; module
       have h3 : K₃ * Kp - Kp * K₃ = Kp := by
         simp only [Kp, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul]
-        calc K₃ * K₁ + Complex.I • (K₃ * K₂) - (K₁ * K₃ + Complex.I • (K₂ * K₃))
-            = (K₃ * K₁ - K₁ * K₃) + Complex.I • (K₃ * K₂ - K₂ * K₃) := by
-                rw [smul_sub]; abel
-          _ = Complex.I • K₂ + Complex.I • (-(Complex.I • K₁)) := by rw [h1, h2]
-          _ = K₁ + Complex.I • K₂ := by
-                rw [smul_neg, smul_smul, Complex.I_mul_I, neg_one_smul, neg_neg, add_comm]
+        rw [show K₃ * K₁ + Complex.I • (K₃ * K₂) - (K₁ * K₃ + Complex.I • (K₂ * K₃)) =
+              (K₃ * K₁ - K₁ * K₃) + Complex.I • (K₃ * K₂ - K₂ * K₃) by rw [smul_sub]; abel,
+          h1, h2, smul_neg, smul_smul, Complex.I_mul_I, neg_one_smul, neg_neg, add_comm]
       exact sub_eq_iff_eq_add'.mp h3
     obtain ⟨idx, _, hmax⟩ := Finset.exists_max_image (Finset.univ : Finset (Fin 4))
       hK₃h.eigenvalues Finset.univ_nonempty
@@ -328,12 +347,9 @@ theorem exists_common_eigenvector_of_su2_rep {J₁ J₂ J₃ : Mat4}
       by_contra hne
       let w := Kp *ᵥ v
       have hK₃w : K₃ *ᵥ w = ((lam + 1 : ℝ) : ℂ) • w := by
-        calc K₃ *ᵥ (Kp *ᵥ v) = (K₃ * Kp) *ᵥ v := mulVec_mulVec v K₃ Kp
-          _ = (Kp * K₃ + Kp) *ᵥ v := by rw [hK₃Kp]
-          _ = Kp *ᵥ (K₃ *ᵥ v) + Kp *ᵥ v := by rw [add_mulVec, mulVec_mulVec]
-          _ = (lam : ℂ) • w + w := by rw [hK₃v, mulVec_smul]
-          _ = ((lam + 1 : ℝ) : ℂ) • w := by
-                rw [Complex.ofReal_add, Complex.ofReal_one, add_smul, one_smul]
+        dsimp only [w]
+        rw [mulVec_mulVec, hK₃Kp, add_mulVec, ← mulVec_mulVec, hK₃v, mulVec_smul,
+          Complex.ofReal_add, Complex.ofReal_one, add_smul, one_smul]
       let y := U₃ᴴ *ᵥ w
       have hy_norm : 0 < ∑ j : Fin 4, ‖y j‖ ^ 2 := by
         have hyne : y ≠ 0 := fun h0 ↦ hne <| by
@@ -345,11 +361,8 @@ theorem exists_common_eigenvector_of_su2_rep {J₁ J₂ J₃ : Mat4}
       have hquad1 : (dotProduct (star w) (K₃ *ᵥ w)).re =
           (lam + 1) * ∑ j : Fin 4, ‖y j‖ ^ 2 := by
         have hwy : dotProduct (star w) w = dotProduct (star y) y := by
-          calc dotProduct (star w) w = dotProduct (star w ᵥ* 1) w := by rw [vecMul_one]
-            _ = dotProduct (star w ᵥ* (U₃ * U₃ᴴ)) w := by rw [mul_eq_one_comm.mp hU₃hU₃]
-            _ = dotProduct ((star w ᵥ* U₃) ᵥ* U₃ᴴ) w := by rw [vecMul_vecMul]
-            _ = dotProduct (star y) y := by
-                  rw [← dotProduct_mulVec, show star y = star w ᵥ* U₃ by simp [y, star_mulVec]]
+          rw [← vecMul_one (star w), ← mul_eq_one_comm.mp hU₃hU₃, ← vecMul_vecMul,
+            ← dotProduct_mulVec, show star w ᵥ* U₃ = star y by simp [y, star_mulVec]]
         rw [hK₃w, dotProduct_smul, smul_eq_mul, hwy,
           show dotProduct (star y) y = ((∑ j : Fin 4, ‖y j‖ ^ 2 : ℝ) : ℂ) by
             simp only [dotProduct, Pi.star_apply, Complex.ofReal_sum]
@@ -380,18 +393,23 @@ theorem exists_common_eigenvector_of_su2_rep {J₁ J₂ J₃ : Mat4}
           if a = b then 1 else 0 := by
       let O : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j ↦ ![e₁, e₂, e₃] j i
       have hOtO : Oᵀ * O = 1 := by
-        ext i j; fin_cases i <;> fin_cases j <;>
-          simp [O, e₃, mul_apply, Fin.sum_univ_three, one_apply]
-        · linear_combination he11
-        · linear_combination he12
-        · ring
-        · linear_combination he12
-        · linear_combination he22
-        · ring
-        · ring
-        · ring
-        · linear_combination (e₂ 0 ^ 2 + e₂ 1 ^ 2 + e₂ 2 ^ 2) * he11 + he22 -
+        have he13 : e₁ 0 * e₃ 0 + e₁ 1 * e₃ 1 + e₁ 2 * e₃ 2 = 0 := by rw [he30, he31, he32]; ring
+        have he23 : e₂ 0 * e₃ 0 + e₂ 1 * e₃ 1 + e₂ 2 * e₃ 2 = 0 := by rw [he30, he31, he32]; ring
+        have he33 : e₃ 0 * e₃ 0 + e₃ 1 * e₃ 1 + e₃ 2 * e₃ 2 = 1 := by
+          rw [he30, he31, he32]
+          linear_combination (e₂ 0 ^ 2 + e₂ 1 ^ 2 + e₂ 2 ^ 2) * he11 + he22 -
             (e₁ 0 * e₂ 0 + e₁ 1 * e₂ 1 + e₁ 2 * e₂ 2) * he12
+        ext i j; rw [mul_apply, Fin.sum_univ_three, one_apply]
+        match i, j with
+        | 0, 0 => change e₁ 0 * e₁ 0 + e₁ 1 * e₁ 1 + e₁ 2 * e₁ 2 = 1; linear_combination he11
+        | 0, 1 => change e₁ 0 * e₂ 0 + e₁ 1 * e₂ 1 + e₁ 2 * e₂ 2 = 0; exact he12
+        | 0, 2 => change e₁ 0 * e₃ 0 + e₁ 1 * e₃ 1 + e₁ 2 * e₃ 2 = 0; exact he13
+        | 1, 0 => change e₂ 0 * e₁ 0 + e₂ 1 * e₁ 1 + e₂ 2 * e₁ 2 = 0; linear_combination he12
+        | 1, 1 => change e₂ 0 * e₂ 0 + e₂ 1 * e₂ 1 + e₂ 2 * e₂ 2 = 1; linear_combination he22
+        | 1, 2 => change e₂ 0 * e₃ 0 + e₂ 1 * e₃ 1 + e₂ 2 * e₃ 2 = 0; exact he23
+        | 2, 0 => change e₃ 0 * e₁ 0 + e₃ 1 * e₁ 1 + e₃ 2 * e₁ 2 = 0; linear_combination he13
+        | 2, 1 => change e₃ 0 * e₂ 0 + e₃ 1 * e₂ 1 + e₃ 2 * e₂ 2 = 0; linear_combination he23
+        | 2, 2 => change e₃ 0 * e₃ 0 + e₃ 1 * e₃ 1 + e₃ 2 * e₃ 2 = 1; exact he33
       have hOOt : O * Oᵀ = 1 := mul_eq_one_comm.mp hOtO
       intro a b
       simpa [mul_apply, transpose_apply, O, Fin.sum_univ_three, one_apply] using
@@ -531,17 +549,9 @@ theorem not_hermitian_pauliTensor_of_eq_eight_four
     have hX1S : X₁ ∈ S := hXS X₁ t1 (show H₁ ∈ S from Submodule.subset_span (by simp))
     have hX2S : X₂ ∈ S := hXS X₂ t2 (show H₂ ∈ S from Submodule.subset_span (by simp))
     have hX3S : M ∈ S := hXS M t3 (show H₃ ∈ S from Submodule.subset_span (by simp))
-    have hLS : L ∈ S := by
-      have hLeq : L = X₁ - Complex.I • X₂ := by
-        ext i j; simp only [X₁, X₂, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply,
-          smul_eq_mul, ← mul_assoc]; linear_combination ((L i j + N i j) / 2) * Complex.I_sq
-      rw [hLeq]; exact S.sub_mem hX1S (S.smul_mem _ hX2S)
-    have hNS : N ∈ S := by
-      have hNeq : N = -(X₁ + Complex.I • X₂) := by
-        ext i j; simp only [X₁, X₂, Matrix.neg_apply, Matrix.sub_apply, Matrix.add_apply,
-          Matrix.smul_apply, smul_eq_mul, ← mul_assoc]
-        linear_combination ((L i j + N i j) / 2) * Complex.I_sq
-      rw [hNeq]; exact S.neg_mem (S.add_mem hX1S (S.smul_mem _ hX2S))
+    obtain ⟨hLeq, hNeq⟩ := pauli_recover_LN L N
+    have hLS : L ∈ S := hLeq ▸ S.sub_mem hX1S (S.smul_mem _ hX2S)
+    have hNS : N ∈ S := hNeq ▸ S.neg_mem (S.add_mem hX1S (S.smul_mem _ hX2S))
     rintro Y (rfl | rfl | rfl); exacts [hLS, hX3S, hNS]
   by_cases hliH : LinearIndependent ℝ ![H₁, H₂, H₃]
   · have hTadj : ∀ X ∈ T, Xᴴ ∈ T := fun X hX ↦ by
@@ -551,40 +561,9 @@ theorem not_hermitian_pauliTensor_of_eq_eight_four
       | zero => simp
       | add _ _ _ _ h1 h2 => rw [conjTranspose_add]; exact T.add_mem h1 h2
       | smul _ _ _ h1 => rw [conjTranspose_smul]; exact T.smul_mem _ h1
-    let TH : Submodule ℝ Mat4 :=
-      { carrier := {X | X ∈ T ∧ Xᴴ = X}
-        zero_mem' := ⟨T.zero_mem, conjTranspose_zero⟩
-        add_mem' := fun h1 h2 ↦ ⟨T.add_mem h1.1 h2.1, by rw [conjTranspose_add, h1.2, h2.2]⟩
-        smul_mem' := fun r _ h ↦ ⟨T.smul_mem (r : ℂ) h.1, by
-          change ((r : ℂ) • _)ᴴ = (r : ℂ) • _
-          rw [conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, h.2]⟩ }
+    let TH : Submodule ℝ Mat4 := hermitianSlice T
     have hTH_le4 : Module.finrank ℝ TH ≤ 4 := by
-      let e : (TH × TH) ≃ₗ[ℝ] T :=
-        { toFun := fun p ↦
-            ⟨p.1.1 + Complex.I • p.2.1, T.add_mem p.1.2.1 (T.smul_mem _ p.2.2.1)⟩
-          invFun := fun Z ↦
-            (⟨(2⁻¹ : ℂ) • (Z.1 + Z.1ᴴ), T.smul_mem _ (T.add_mem Z.2 (hTadj Z.1 Z.2)), by
-              simp [conjTranspose_smul, conjTranspose_add, add_comm]⟩,
-             ⟨(-(2⁻¹ * Complex.I)) • (Z.1 - Z.1ᴴ),
-              T.smul_mem _ (T.sub_mem Z.2 (hTadj Z.1 Z.2)), by
-              simp [conjTranspose_smul, conjTranspose_sub, Complex.conj_I, ← smul_neg]⟩)
-          map_add' := fun _ _ ↦ Subtype.ext (by simp [smul_add]; abel)
-          map_smul' := fun r p ↦ Subtype.ext (by
-            change (r : ℂ) • p.1.1 + Complex.I • ((r : ℂ) • p.2.1) =
-              (r : ℂ) • (p.1.1 + Complex.I • p.2.1); rw [smul_add, smul_comm])
-          left_inv := fun ⟨⟨A, _, hAh⟩, ⟨B, _, hBh⟩⟩ ↦ by
-            refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_) <;> ext i j
-            · simp [hAh, hBh, conjTranspose_add, conjTranspose_smul, Complex.conj_I]; ring
-            · simp only [conjTranspose_add, conjTranspose_smul, hAh, hBh, Complex.star_def,
-                Complex.conj_I, Matrix.smul_apply, Matrix.sub_apply, Matrix.add_apply, smul_eq_mul]
-              linear_combination -B i j * Complex.I_sq
-          right_inv := fun ⟨Z, _⟩ ↦ Subtype.ext <| Matrix.ext fun i j ↦ by
-            simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
-            linear_combination ((Zᴴ i j - Z i j) / 2) * Complex.I_sq }
-      have h1 : Module.finrank ℝ (TH × TH) = Module.finrank ℝ TH + Module.finrank ℝ TH :=
-        Module.finrank_prod
-      have h2 := Module.finrank_mul_finrank ℝ ℂ T; have h3 := e.finrank_eq
-      rw [Complex.finrank_real_complex] at h2; omega
+      rw [finrank_hermitianSlice T hTadj]; exact hT4
     let TH0 : Submodule ℝ Mat4 :=
       { carrier := {X | X ∈ TH ∧ X.trace = 0}
         zero_mem' := ⟨TH.zero_mem, by simp⟩
@@ -749,7 +728,7 @@ theorem not_hermitian_pauliTensor_of_eq_eight_four
         simp only [Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, mul_one,
           one_mul, hc12, hc23, hc31]
         ext i j; simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; ring
-      obtain ⟨v, hvne, hμ, hν⟩ := exists_common_eigenvector_of_comm_four hMN
+      obtain ⟨v, hvne, hμ, hν⟩ := exists_common_eigenvector_of_comm hMN
       exact hno_common 1 0 (Or.inl one_ne_zero) v hvne ⟨by simpa using hμ, by simpa using hν⟩
     · have hγC : (γ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hγ
       let cγ : ℂ := -((γ : ℂ)⁻¹); let J₁ := cγ • B₁; let J₂ := cγ • B₂; let J₃ := cγ • B₃
@@ -808,29 +787,35 @@ theorem not_hermitian_pauliTensor_of_eq_eight_four
             (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
       have hdrop : ∃ A B : Mat4, S ≤ Submodule.span ℂ ({(1 : Mat4), A, B} : Set Mat4) := by
         fin_cases k₀
-        · have hr0 : r 0 ≠ 0 := hrk₀
-          refine ⟨H₂, H₃, Submodule.span_le.mpr ?_⟩
-          rintro Z (rfl | rfl | rfl | rfl) <;> first
-            | (apply Submodule.subset_span; simp; done)
-            | exact hsolve (r 0 : ℂ) (r 1 : ℂ) (r 2 : ℂ) H₁ H₂ H₃
-                (Complex.ofReal_ne_zero.mpr hr0) hHdep
-        · have hr1 : r 1 ≠ 0 := hrk₀
-          refine ⟨H₁, H₃, Submodule.span_le.mpr ?_⟩
-          rintro Z (rfl | rfl | rfl | rfl) <;> first
-            | (apply Submodule.subset_span; simp; done)
-            | exact hsolve (r 1 : ℂ) (r 0 : ℂ) (r 2 : ℂ) H₂ H₁ H₃
-                (Complex.ofReal_ne_zero.mpr hr1) (by rw [← hHdep]; module)
-        · have hr2 : r 2 ≠ 0 := hrk₀
-          refine ⟨H₁, H₂, Submodule.span_le.mpr ?_⟩
-          rintro Z (rfl | rfl | rfl | rfl) <;> first
-            | (apply Submodule.subset_span; simp; done)
-            | exact hsolve (r 2 : ℂ) (r 0 : ℂ) (r 1 : ℂ) H₃ H₁ H₂
-                (Complex.ofReal_ne_zero.mpr hr2) (by rw [← hHdep]; module)
+        · refine ⟨H₂, H₃, Submodule.span_le.mpr ?_⟩
+          rintro Z (rfl | rfl | rfl | rfl)
+          · exact Submodule.subset_span (Or.inl rfl)
+          · exact hsolve (r 0 : ℂ) (r 1 : ℂ) (r 2 : ℂ) H₁ H₂ H₃
+              (Complex.ofReal_ne_zero.mpr hrk₀) hHdep
+          · exact Submodule.subset_span (Or.inr (Or.inl rfl))
+          · exact Submodule.subset_span (Or.inr (Or.inr rfl))
+        · refine ⟨H₁, H₃, Submodule.span_le.mpr ?_⟩
+          rintro Z (rfl | rfl | rfl | rfl)
+          · exact Submodule.subset_span (Or.inl rfl)
+          · exact Submodule.subset_span (Or.inr (Or.inl rfl))
+          · exact hsolve (r 1 : ℂ) (r 0 : ℂ) (r 2 : ℂ) H₂ H₁ H₃
+              (Complex.ofReal_ne_zero.mpr hrk₀) (by rw [← hHdep]; module)
+          · exact Submodule.subset_span (Or.inr (Or.inr rfl))
+        · refine ⟨H₁, H₂, Submodule.span_le.mpr ?_⟩
+          rintro Z (rfl | rfl | rfl | rfl)
+          · exact Submodule.subset_span (Or.inl rfl)
+          · exact Submodule.subset_span (Or.inr (Or.inl rfl))
+          · exact Submodule.subset_span (Or.inr (Or.inr rfl))
+          · exact hsolve (r 2 : ℂ) (r 0 : ℂ) (r 1 : ℂ) H₃ H₁ H₂
+              (Complex.ofReal_ne_zero.mpr hrk₀) (by rw [← hHdep]; module)
       obtain ⟨A, B, hSle⟩ := hdrop
       have h3 : Module.finrank ℂ (Submodule.span ℂ ({(1 : Mat4), A, B} : Set Mat4)) ≤ 3 := by
         rw [show Submodule.span ℂ ({(1 : Mat4), A, B} : Set Mat4) =
               LinearMap.range (Fintype.linearCombination ℂ ![(1 : Mat4), A, B]) by
-            rw [Fintype.range_linearCombination]; congr 1; ext x; simp; tauto]
+            rw [Fintype.range_linearCombination]; congr 1; ext x
+            simp only [Set.mem_range, Fin.exists_fin_succ, Fin.isValue, Matrix.cons_val_zero,
+              Matrix.cons_val_succ, IsEmpty.exists_iff, or_false, Set.mem_insert_iff,
+              Set.mem_singleton_iff, eq_comm]]
         exact (LinearMap.finrank_range_le _).trans (by simp)
       exact (Submodule.finrank_mono hSle).trans h3
     obtain ⟨α, β, hab, v, hvne, hμ, hν⟩ := exists_common_eigenvector_of_quotient_le_two

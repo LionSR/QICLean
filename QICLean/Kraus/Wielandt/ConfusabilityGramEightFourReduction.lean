@@ -44,7 +44,6 @@ two-shot frontier; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 * `Kraus.exists_orthogonal_pair_of_gramSpan_le_finrank`
 * `Kraus.irreducible_of_four_dim_rank_ge_three_of_eq_four`
 * `Kraus.distinct_diag_of_nonscalar_gramSpan_rank_ge_three`
-* `Kraus.exists_orthonormal_basis_of_finrank_le_three_hermitian`
 
 ## References
 
@@ -58,7 +57,7 @@ two-shot frontier; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 noncomputable section
 
-open scoped Matrix BigOperators
+open scoped Matrix
 open Matrix
 
 namespace Kraus
@@ -143,55 +142,11 @@ theorem exists_fullSpan_gramSpan_le_four_rank_ge_three_of_twoShot_eq_eight_of_si
         {X : Mat4 | ∃ A ∈ Krect, ∃ C ∈ Krect, X = Aᴴ * C}) ≤ 4 ∧
       (∀ M ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Krect, ∃ C ∈ Krect, X = Aᴴ * C},
         M ≠ 0 → 3 ≤ M.rank) := by
-  obtain ⟨hKP4, hfull⟩ :=
-    finrank_rightKernel_eq_four_and_fullSpan_of_twoShot_eq_eight_of_sixteen_le_krausRank
+  obtain ⟨VQ, Krect, hVQ_ran, hdim, hrank, hfull, hgram_le, hTle4⟩ :=
+    exists_basisColMatrix_gramSpan_le_twoShot_eq_eight_of_sixteen_le_krausRank
       K hPI hr hbit hB hB4 hPh hPidem hPrange
-  obtain ⟨P', hP'h, hP'idem, _, hP'range⟩ :=
-    exists_orthProj_onto_submodule (LinearMap.range B.mulVecLin)
-  have hQ12 := (exactFiltration_of_twoShot_eq_eight_of_sixteen_le_krausRank
-    K hPI hr hbit hB hB4 hPh hPidem hPrange hP'h hP'idem hP'range).2.2.2.2.2.2.1
-  have hP4 : P.rank = 4 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change B.rank + _ = 8 at hrn; change Module.finrank ℂ (LinearMap.range P.mulVecLin) = 4
-    rw [hPrange]; omega
   set Q : Mat8 := 1 - P
-  have hQh : Qᴴ = Q := by simp [Q, hPh]
   have hQidem : Q * Q = Q := by simp [Q, mul_sub, sub_mul, hPidem]
-  have hQ4 : Q.rank = 4 := by rw [rank_one_sub_idem hPidem, hP4]
-  set KP : Submodule ℂ Mat8 := wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P)
-  have hKPrank : ∀ A ∈ KP, A ≠ 0 → A.rank = (1 - P).rank := fun A hA hAne ↦ by
-    have hAQ : A * Q = A := by simp [Q, mul_sub, show A * P = 0 from hA.2]
-    have hge4 : 4 ≤ A.rank := by
-      by_contra h3
-      exact not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_three
-        (le_refl 8) K hPI hA.1 hAne (by omega) hbit
-    have hle4 : A.rank ≤ 4 := (hAQ ▸ rank_mul_le_right A Q).trans_eq hQ4
-    change A.rank = Q.rank; omega
-  let bQ := Module.finBasisOfFinrankEq ℂ (LinearMap.range Q.mulVecLin) hQ4
-  let VQ : Mat84 := basisColMatrix bQ
-  have hVQ_ran := (basisColMatrix_spec bQ).2.2
-  let rVQ : Mat8 →ₗ[ℂ] Mat84 :=
-    { toFun := fun A ↦ A * VQ, map_add' := fun _ _ ↦ Matrix.add_mul _ _ _,
-      map_smul' := fun _ _ ↦ Matrix.smul_mul _ _ _ }
-  have hrVQ_inj : Function.Injective (rVQ.domRestrict KP) :=
-    (injective_iff_map_eq_zero _).mpr fun ⟨A, hA⟩ h0 ↦ Subtype.ext <|
-      eq_zero_of_mul_basisColMatrix_eq_zero
-        (by simp [Q, mul_sub, show A * P = 0 from hA.2]) bQ h0
-  set Krect : Submodule ℂ Mat84 := KP.map rVQ
-  set S_Q : Submodule ℂ Mat8 := confusabilitySpan K ⊓ LinearMap.range (rectTwoSidedMul Q Q)
-  have hgram_le : Submodule.span ℂ {X : Mat4 | ∃ A ∈ Krect, ∃ C ∈ Krect, X = Aᴴ * C} ≤
-      S_Q.map (rectTwoSidedMul VQᴴ VQ) := by
-    rw [Submodule.span_le]
-    rintro _ ⟨_, ⟨A, hA, rfl⟩, _, ⟨C, hC, rfl⟩, rfl⟩
-    have hAQ : A * Q = A := by simp [Q, mul_sub, show A * P = 0 from hA.2]
-    have hCQ : C * Q = C := by simp [Q, mul_sub, show C * P = 0 from hC.2]
-    have hQAh : Q * Aᴴ = Aᴴ := by
-      simpa [conjTranspose_mul, hQh] using congrArg conjTranspose hAQ
-    refine ⟨Aᴴ * C, ⟨conjTranspose_mul_mem_confusabilitySpan K hA.1 hC.1, Aᴴ * C, by
-      change Q * (Aᴴ * C) * Q = Aᴴ * C; rw [← mul_assoc, hQAh, mul_assoc, hCQ]⟩, ?_⟩
-    change VQᴴ * (Aᴴ * C) * VQ = (A * VQ)ᴴ * (C * VQ)
-    simp [conjTranspose_mul, Matrix.mul_assoc]
   have hconf_ge3 : ∀ Y ∈ confusabilitySpan K, Y ≠ 0 → 3 ≤ Y.rank := by
     obtain ⟨φ, ψ, hφ, hψ, horth⟩ :=
       (hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow K 2).mp hbit
@@ -209,27 +164,7 @@ theorem exists_fullSpan_gramSpan_le_four_rank_ge_three_of_twoShot_eq_eight_of_si
       (hne ψ hψ) (hne φ hφ) horth'
     exact fun Y hY hYne ↦ three_le_rank_of_mem_confusabilitySpan_of_fullRank_twoShot
       K hPI hX8 hY8 horth' hY hYne
-  refine ⟨Krect, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show Krect = LinearMap.range (rVQ.domRestrict KP) by ext M; simp [Krect],
-      LinearMap.finrank_range_of_inj hrVQ_inj]; exact hKP4
-  · rintro _ ⟨A, hA, rfl⟩ hne
-    have hAne : A ≠ 0 := fun h0 ↦ hne (by simp [rVQ, h0])
-    exact rank_mul_basisColMatrix_of_mul_proj_zero hA.2 (hKPrank A hA hAne) bQ
-  · rw [eq_top_iff, ← hfull, Submodule.span_le]
-    rintro _ ⟨A, hA, v, hvQ, rfl⟩
-    obtain ⟨c, hc⟩ := hVQ_ran.symm ▸ hvQ
-    exact Submodule.subset_span ⟨A * VQ, ⟨A, hA, rfl⟩, c, by
-      rw [← hc, mulVecLin_apply, mulVec_mulVec]⟩
-  · set W := (Matrix.traceBilinForm (Fin 8)).orthogonal (confusabilitySpan K)
-    have hsum := finrank_map_add_finrank_inf_range_eq W Q Q; dsimp only at hsum
-    have horthW : (Matrix.traceBilinForm (Fin 8)).orthogonal W = confusabilitySpan K :=
-      LinearMap.BilinForm.orthogonal_orthogonal Matrix.traceBilinForm_nondegenerate
-        (fun _ _ h ↦ by rw [Matrix.traceBilinForm_apply, trace_mul_comm]; exact h)
-        (confusabilitySpan K)
-    rw [hQh, horthW, mulLeft_comp_mulRight_eq_rectTwoSidedMul Q Q, hQ4] at hsum
-    change Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) + Module.finrank ℂ S_Q = 4 * 4 at hsum
-    have hSQ4 : Module.finrank ℂ S_Q = 4 := by omega
-    exact ((Submodule.finrank_mono hgram_le).trans (Submodule.finrank_map_le _ _)).trans_eq hSQ4
+  refine ⟨Krect, hdim, hrank, hfull, hTle4, ?_⟩
   · intro M hM hMne
     obtain ⟨Y, ⟨hYconf, Z, hZ⟩, rfl⟩ := hgram_le hM
     have hYQ : Y * Q = Y := by
@@ -592,156 +527,6 @@ theorem distinct_diag_of_nonscalar_gramSpan_rank_ge_three
   rw [Module.finrank_pi, Fintype.card_fin] at hrn
   have hge3 := hno2 X hXT hXne
   change X.rank + _ = 4 at hrn; omega
-
-/-! ### Orthonormal Hermitian basis in \(M_4(\mathbb{C})\) -/
-
-/-- **Gram--Schmidt orthonormalization of three Hermitian matrices in \(M_4(\mathbb{C})\).**
-If \(H_1, H_2, H_3\) are \(\mathbb{R}\)-linearly independent inside a real subspace
-\(T_{H,0} \subseteq M_4(\mathbb{C})\) of Hermitian matrices with \(\dim_{\mathbb{R}} T_{H,0}
-\le 3\), then there exists a Hilbert--Schmidt orthonormal basis \((B_1, B_2, B_3)\) of
-\(T_{H,0}\) satisfying \(Z = \sum_{a=1}^3 \operatorname{Re}\operatorname{tr}(Z B_a) B_a\) for
-every \(Z \in T_{H,0}\). -/
-theorem exists_orthonormal_basis_of_finrank_le_three_hermitian {TH0 : Submodule ℝ Mat4}
-    (hTH0_le3 : Module.finrank ℝ TH0 ≤ 3)
-    (hTH0_h : ∀ X ∈ TH0, Xᴴ = X)
-    {H₁ H₂ H₃ : Mat4} (hH₁ : H₁ ∈ TH0) (hH₂ : H₂ ∈ TH0) (hH₃ : H₃ ∈ TH0)
-    (hliH : LinearIndependent ℝ ![H₁, H₂, H₃]) :
-    ∃ B₁ B₂ B₃ : Mat4, B₁ ∈ TH0 ∧ B₂ ∈ TH0 ∧ B₃ ∈ TH0 ∧
-      Submodule.span ℝ (Set.range ![B₁, B₂, B₃]) = TH0 ∧
-      (∀ Z ∈ TH0, Z = (Z * B₁).trace.re • B₁ + (Z * B₂).trace.re • B₂ +
-        (Z * B₃).trace.re • B₃) := by
-  let ip : Mat4 → Mat4 → ℝ := fun A B ↦ (A * B).trace.re
-  have hip_comm : ∀ A B : Mat4, ip A B = ip B A := fun A B ↦ by
-    dsimp only [ip]; rw [trace_mul_comm]
-  have hip_smul_left : ∀ (c : ℝ) (A B : Mat4), ip (c • A) B = c * ip A B := fun c A B ↦ by
-    simp only [ip, Complex.real_smul, Matrix.smul_mul, trace_smul, Complex.mul_re,
-      Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-  have hip_smul_right : ∀ (c : ℝ) (A B : Mat4), ip A (c • B) = c * ip A B := fun c A B ↦ by
-    rw [hip_comm, hip_smul_left, hip_comm]
-  have hip_sub_right : ∀ A B C : Mat4, ip A (B - C) = ip A B - ip A C := fun A B C ↦ by
-    simp only [ip, Matrix.mul_sub, trace_sub, Complex.sub_re]
-  have hip_add_left : ∀ A B C : Mat4, ip (A + B) C = ip A C + ip B C := fun A B C ↦ by
-    simp only [ip, Matrix.add_mul, trace_add, Complex.add_re]
-  have hip_add_right : ∀ A B C : Mat4, ip A (B + C) = ip A B + ip A C := fun A B C ↦ by
-    rw [hip_comm, hip_add_left, hip_comm B, hip_comm C]
-  have hip_pos : ∀ A : Mat4, Aᴴ = A → A ≠ 0 → 0 < ip A A := fun A hAh hAne ↦ by
-    have htr :
-        (Aᴴ * A).trace = ((∑ i : Fin 4, ∑ j : Fin 4, ‖A i j‖ ^ 2 : ℝ) : ℂ) := by
-      simp only [trace, diag_apply, mul_apply, conjTranspose_apply, Complex.ofReal_sum]
-      rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
-        rw [Complex.ofReal_pow, ← Complex.conj_mul', Complex.star_def]
-    have htr' : (A * A).trace = ((∑ i : Fin 4, ∑ j : Fin 4, ‖A i j‖ ^ 2 : ℝ) : ℂ) := by
-      simpa [hAh] using htr
-    have hip_eq : ip A A = ∑ i : Fin 4, ∑ j : Fin 4, ‖A i j‖ ^ 2 := by
-      rw [show ip A A = (A * A).trace.re from rfl, htr', Complex.ofReal_re]
-    rw [hip_eq]; by_contra hle; push Not at hle
-    have h0 : (Aᴴ * A).trace = 0 := by
-      rw [htr]
-      have hsum0 : ∑ i : Fin 4, ∑ j : Fin 4, ‖A i j‖ ^ 2 = 0 :=
-        le_antisymm hle (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-      rw [hsum0, Complex.ofReal_zero]
-    exact hAne (eq_zero_of_trace_conjTranspose_mul_self h0)
-  have hH₁ne : H₁ ≠ 0 := fun h0 ↦ by
-    have := Fintype.linearIndependent_iff.mp hliH ![1, 0, 0] (by simp [Fin.sum_univ_three, h0]) 0
-    exact one_ne_zero this
-  have hB₁_ex :
-      ∃ B₁ : Mat4, B₁ ∈ TH0 ∧ ip B₁ B₁ = 1 ∧ ∃ a₁ : ℝ, B₁ = a₁ • H₁ := by
-    let n1 : ℝ := Real.sqrt (ip H₁ H₁)
-    have hn1 : 0 < n1 := Real.sqrt_pos.mpr (hip_pos H₁ (hTH0_h H₁ hH₁) hH₁ne)
-    refine ⟨n1⁻¹ • H₁, TH0.smul_mem _ hH₁, ?_, n1⁻¹, rfl⟩
-    rw [hip_smul_left, hip_smul_right]
-    have hsq : n1 ^ 2 = ip H₁ H₁ := Real.sq_sqrt (hip_pos H₁ (hTH0_h H₁ hH₁) hH₁ne).le
-    field_simp [hn1.ne']; linarith
-  obtain ⟨B₁, hB₁_mem, hB₁_norm, a₁, hB₁_eq⟩ := hB₁_ex
-  have hB₂_ex : ∃ B₂ : Mat4, B₂ ∈ TH0 ∧ ip B₂ B₂ = 1 ∧ ip B₁ B₂ = 0 ∧
-      ∃ b₁ b₂ : ℝ, B₂ = b₁ • H₁ + b₂ • H₂ := by
-    let W₂ : Mat4 := H₂ - ip B₁ H₂ • B₁
-    have hW₂_mem : W₂ ∈ TH0 := TH0.sub_mem hH₂ (TH0.smul_mem _ hB₁_mem)
-    have hW₂_eq : W₂ = (-(ip B₁ H₂ * a₁)) • H₁ + (1 : ℝ) • H₂ := by
-      simp only [W₂, hB₁_eq]; module
-    have hW₂ne : W₂ ≠ 0 := fun h0 ↦ by
-      have hdep :
-          (-(ip B₁ H₂ * a₁)) • H₁ + (1 : ℝ) • H₂ + (0 : ℝ) • H₃ = 0 := by
-        rw [zero_smul, add_zero, ← hW₂_eq, h0]
-      exact one_ne_zero (Fintype.linearIndependent_iff.mp hliH ![-(ip B₁ H₂ * a₁), 1, 0]
-        (by simpa [Fin.sum_univ_three] using hdep) 1)
-    let n2 : ℝ := Real.sqrt (ip W₂ W₂)
-    have hn2 : 0 < n2 := Real.sqrt_pos.mpr (hip_pos W₂ (hTH0_h W₂ hW₂_mem) hW₂ne)
-    refine ⟨n2⁻¹ • W₂, TH0.smul_mem _ hW₂_mem, ?_, ?_,
-      n2⁻¹ * (-(ip B₁ H₂ * a₁)), n2⁻¹, ?_⟩
-    · rw [hip_smul_left, hip_smul_right]
-      have hsq : n2 ^ 2 = ip W₂ W₂ :=
-        Real.sq_sqrt (hip_pos W₂ (hTH0_h W₂ hW₂_mem) hW₂ne).le
-      field_simp [hn2.ne']; linarith
-    · rw [hip_smul_right, show ip B₁ W₂ = 0 by
-        rw [hip_sub_right, hip_smul_right, hB₁_norm, mul_one, sub_self], mul_zero]
-    · rw [hW₂_eq]; module
-  obtain ⟨B₂, hB₂_mem, hB₂_norm, hB₁₂, b₁, b₂, hB₂_eq⟩ := hB₂_ex
-  have hB₂₁ : ip B₂ B₁ = 0 := by rw [hip_comm, hB₁₂]
-  have hB₃_ex :
-      ∃ B₃ : Mat4, B₃ ∈ TH0 ∧ ip B₃ B₃ = 1 ∧ ip B₁ B₃ = 0 ∧ ip B₂ B₃ = 0 := by
-    let W₃ : Mat4 := H₃ - ip B₁ H₃ • B₁ - ip B₂ H₃ • B₂
-    have hW₃_mem : W₃ ∈ TH0 :=
-      TH0.sub_mem (TH0.sub_mem hH₃ (TH0.smul_mem _ hB₁_mem)) (TH0.smul_mem _ hB₂_mem)
-    have hW₃_eq : W₃ = (-(ip B₁ H₃ * a₁) - ip B₂ H₃ * b₁) • H₁ +
-        (-(ip B₂ H₃ * b₂)) • H₂ + (1 : ℝ) • H₃ := by
-      simp only [W₃, hB₁_eq, hB₂_eq]; module
-    have hW₃ne : W₃ ≠ 0 := fun h0 ↦ by
-      exact one_ne_zero (Fintype.linearIndependent_iff.mp hliH
-        ![-(ip B₁ H₃ * a₁) - ip B₂ H₃ * b₁, -(ip B₂ H₃ * b₂), 1]
-        (by simpa [Fin.sum_univ_three] using (hW₃_eq.symm.trans h0)) 2)
-    let n3 : ℝ := Real.sqrt (ip W₃ W₃)
-    have hn3 : 0 < n3 := Real.sqrt_pos.mpr (hip_pos W₃ (hTH0_h W₃ hW₃_mem) hW₃ne)
-    refine ⟨n3⁻¹ • W₃, TH0.smul_mem _ hW₃_mem, ?_, ?_, ?_⟩
-    · rw [hip_smul_left, hip_smul_right]
-      have hsq : n3 ^ 2 = ip W₃ W₃ :=
-        Real.sq_sqrt (hip_pos W₃ (hTH0_h W₃ hW₃_mem) hW₃ne).le
-      field_simp [hn3.ne']; linarith
-    · rw [hip_smul_right, show ip B₁ W₃ = 0 by
-        rw [hip_sub_right, hip_sub_right, hip_smul_right, hip_smul_right, hB₁_norm, hB₁₂]
-        ring, mul_zero]
-    · rw [hip_smul_right, show ip B₂ W₃ = 0 by
-        rw [hip_sub_right, hip_sub_right, hip_smul_right, hip_smul_right, hB₂₁, hB₂_norm]
-        ring, mul_zero]
-  obtain ⟨B₃, hB₃_mem, hB₃_norm, hB₁₃, hB₂₃⟩ := hB₃_ex
-  have hB₃₁ : ip B₃ B₁ = 0 := by rw [hip_comm, hB₁₃]
-  have hB₃₂ : ip B₃ B₂ = 0 := by rw [hip_comm, hB₂₃]
-  have hB_li : LinearIndependent ℝ ![B₁, B₂, B₃] := by
-    rw [Fintype.linearIndependent_iff]; intro c hc k
-    have hsum : c 0 • B₁ + c 1 • B₂ + c 2 • B₃ = 0 := by
-      simpa [Fin.sum_univ_three] using hc
-    have hdot :
-        ∀ Y : Mat4, c 0 * ip Y B₁ + c 1 * ip Y B₂ + c 2 * ip Y B₃ = 0 := fun Y ↦ by
-      have h0 : ip Y (c 0 • B₁ + c 1 • B₂ + c 2 • B₃) = 0 := by
-        rw [hsum]; simp [ip]
-      rwa [hip_add_right, hip_add_right, hip_smul_right, hip_smul_right, hip_smul_right] at h0
-    fin_cases k
-    · change c 0 = 0; have h := hdot B₁; rw [hB₁_norm, hB₁₂, hB₁₃] at h; linarith
-    · change c 1 = 0; have h := hdot B₂; rw [hB₂₁, hB₂_norm, hB₂₃] at h; linarith
-    · change c 2 = 0; have h := hdot B₃; rw [hB₃₁, hB₃₂, hB₃_norm] at h; linarith
-  have hB_span : Submodule.span ℝ (Set.range ![B₁, B₂, B₃]) = TH0 := by
-    have hle : Submodule.span ℝ (Set.range ![B₁, B₂, B₃]) ≤ TH0 := by
-      rw [Submodule.span_le]; rintro _ ⟨k, rfl⟩
-      fin_cases k; exacts [hB₁_mem, hB₂_mem, hB₃_mem]
-    have h3 : Module.finrank ℝ (Submodule.span ℝ (Set.range ![B₁, B₂, B₃])) = 3 := by
-      rw [finrank_span_eq_card hB_li, Fintype.card_fin]
-    exact Submodule.eq_of_le_of_finrank_eq hle (by have := Submodule.finrank_mono hle; omega)
-  refine ⟨B₁, B₂, B₃, hB₁_mem, hB₂_mem, hB₃_mem, hB_span, fun Z hZ ↦ ?_⟩
-  have hmem : Z ∈ Submodule.span ℝ (Set.range ![B₁, B₂, B₃]) := hB_span.symm ▸ hZ
-  rw [Submodule.mem_span_range_iff_exists_fun] at hmem
-  obtain ⟨c, rfl⟩ := hmem
-  have hsum : ∑ i : Fin 3, c i • ![B₁, B₂, B₃] i =
-      c 0 • B₁ + c 1 • B₂ + c 2 • B₃ := by simp [Fin.sum_univ_three]
-  rw [hsum]
-  have hcoeff : ∀ Y : Mat4,
-      ip (c 0 • B₁ + c 1 • B₂ + c 2 • B₃) Y =
-        c 0 * ip B₁ Y + c 1 * ip B₂ Y + c 2 * ip B₃ Y := fun Y ↦ by
-    rw [hip_add_left, hip_add_left, hip_smul_left, hip_smul_left, hip_smul_left]
-  change _ = ip _ B₁ • B₁ + ip _ B₂ • B₂ + ip _ B₃ • B₃
-  rw [hcoeff B₁, hcoeff B₂, hcoeff B₃, hB₁_norm, hB₂_norm, hB₃_norm,
-    hB₁₂, hB₂₁, hB₁₃, hB₃₁, hB₂₃, hB₃₂]
-  simp
 
 end Kraus
 

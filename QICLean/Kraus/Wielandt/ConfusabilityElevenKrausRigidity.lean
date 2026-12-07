@@ -37,6 +37,14 @@ at \(\dim_{\mathbb{C}} S(K^{[n]})^\perp = 14\) and freezes every invariant of th
 \(D = 6, r = 11, \dim_{\mathbb{C}} S(K^{[n]})^\perp = 14\) boundary to exact integers; see
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
+## Main results
+
+* `finrank_orthogonal_confusabilitySpan_le_thirteen_of_eq_six_of_three_le_rightKernel`
+* `twentyThree_le_finrank_confusabilitySpan_of_eq_six_of_three_le_rightKernel`
+* `not_hasRegularizedZeroErrorCapacity_of_eq_six_of_fourteen_le_codim_of_three_le_rightKernel`
+* `not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_fourteen_le_codim_of_three_le_rightKernel`
+* `exactStruct_of_eq_six_of_fourteen_le_codim`
+
 ## References
 * R. Duan, arXiv:0906.2527, Lemma 1; T. S. Cubitt, J. Chen, A. W. Harrow, arXiv:0906.2547;
   M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, arXiv:0909.5347, Theorem 2 (lines 736--771).
@@ -152,7 +160,7 @@ freezes unconditionally to an exact integer:
 \(\dim K_B = 4\), \(\dim U' = 4\), \(B W = V \cap \operatorname{ran}(Z \mapsto B Z)\)
 (dimension \(10\)), \(\dim K_{P'}^{\mathrm{left}} = 3\), \(\dim(Q W Q) = 6\), and
 \(W_0 = K_B \oplus K_{B^\dagger}\) (\(K_B \cap K_{B^\dagger} = \{0\}\)). -/
-theorem exactStruct_of_eq_six_of_eleven_krausRank_of_fourteen_codim
+theorem exactStruct_of_eq_six_of_fourteen_le_codim
     {ι : Type*} [Fintype ι] (K : ι → Mat6) (hPI : IsPositivityImproving (mapLM K))
     (hW14 : 14 ≤ Module.finrank ℂ
       ((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)))
@@ -313,46 +321,11 @@ theorem exactStruct_of_eq_six_of_eleven_krausRank_of_fourteen_codim
       (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') :
         Submodule ℂ Mat6) = 3 := by omega
   have hQ6 : Module.finrank ℂ (W.map (rectTwoSidedMul (1 - P) (1 - P))) = 6 := by omega
-  have hKB_le : KB ≤ W₀ := fun Z ⟨hZW, hBZ⟩ ↦ ⟨⟨Z, hZW⟩, by
-    change (1 - P) * Z * (1 - P) = 0; rw [sub_mul, one_mul, hPZ_of_BZ Z hBZ, sub_self, zero_mul],
-    rfl⟩
-  have hKBadj_le : KBadj ≤ W₀ := fun Z ⟨hZW, hZBh⟩ ↦ by
-    have hBZh : B * Zᴴ = 0 := by
-      simpa [conjTranspose_mul] using congrArg conjTranspose (show Z * Bᴴ = 0 from hZBh)
-    have hZP : Z * P = Z := by
-      simpa only [conjTranspose_mul, conjTranspose_conjTranspose, hPh] using
-        congrArg conjTranspose (hPZ_of_BZ Zᴴ hBZh)
-    exact ⟨⟨Z, hZW⟩, by change (1 - P) * Z * (1 - P) = 0
-                        rw [mul_assoc, mul_sub, mul_one, hZP, sub_self, mul_zero], rfl⟩
-  have hdisj : KB ⊓ KBadj = ⊥ := by
-    rw [eq_bot_iff]; rintro Z ⟨⟨hZW, hBZ⟩, ⟨_, hZBh⟩⟩
-    have hPZ : P * Z = Z := hPZ_of_BZ Z hBZ
-    have hBZh : B * Zᴴ = 0 := by
-      simpa [conjTranspose_mul] using congrArg conjTranspose (show Z * Bᴴ = 0 from hZBh)
-    have hZP : Z * P = Z := by
-      simpa only [conjTranspose_mul, conjTranspose_conjTranspose, hPh] using
-        congrArg conjTranspose (hPZ_of_BZ Zᴴ hBZh)
-    have hWP0 : projSupportedSubmodule W P = ⊥ := Submodule.finrank_eq_zero.mp
-      (finrank_projSupportedSubmodule_eq_zero_of_rank_le_three K hPI hPh (by omega))
-    exact hWP0 ▸ (⟨hZW, hPZ, hZP⟩ : Z ∈ projSupportedSubmodule W P)
-  have hKBadj4 : Module.finrank ℂ KBadj = 4 := hKB4 ▸ finrank_eq_of_conjTranspose_iff
-    (fun Z hZ ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hZ.1, by
-      change Zᴴ * Bᴴ = 0
-      rw [← conjTranspose_mul, show B * Z = 0 from hZ.2, conjTranspose_zero]⟩)
-    (fun Z hZ ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hZ.1, by
-      change B * Zᴴ = 0
-      simpa [conjTranspose_mul] using congrArg conjTranspose (show Z * Bᴴ = 0 from hZ.2)⟩)
-  have hW₀8 : Module.finrank ℂ W₀ = 8 := by
-    have hrn :=
-      LinearMap.finrank_range_add_finrank_ker ((rectTwoSidedMul (1 - P) (1 - P)).domRestrict W)
-    rw [show LinearMap.range ((rectTwoSidedMul (1 - P) (1 - P)).domRestrict W) =
-          W.map (rectTwoSidedMul (1 - P) (1 - P)) by ext M; simp,
-        ← Submodule.finrank_map_subtype_eq W] at hrn
-    change Module.finrank ℂ _ + Module.finrank ℂ W₀ = Module.finrank ℂ W at hrn; omega
-  have hW₀_eq : W₀ = KB ⊔ KBadj :=
-    (Submodule.eq_of_le_of_finrank_eq (sup_le hKB_le hKBadj_le) (by
-      have hgr := Submodule.finrank_sup_add_finrank_inf_eq KB KBadj
-      rw [hdisj, finrank_bot, add_zero] at hgr; omega)).symm
+  obtain ⟨hW₀_eq, hdisj⟩ := ker_projCompress_eq_sup_kerMulLeft_kerMulRight_of_rank_le_three
+    K hPI hPh hPidem (by omega) hPrange (by
+      change Module.finrank ℂ W =
+        Module.finrank ℂ (W.map (rectTwoSidedMul (1 - P) (1 - P))) + 2 * Module.finrank ℂ KB
+      omega)
   exact ⟨hr11, hno2, hWeq14, hS22, hB3, hKP2, hKP₂2, hSZ_eq_VP, hSZ9, hKB4, hU'4, hBW_eq_VB,
     hBW10, hKP'3, hQ6, hW₀_eq, hdisj⟩
 

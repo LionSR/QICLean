@@ -56,8 +56,9 @@ lemma star_mul_self_eq_norm_sq (z : ℂ) : star z * z = ((‖z‖ ^ 2 : ℝ) : �
   rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
 
 /-- The real subspace of Hermitian matrices lying inside a complex subspace
-\(T \subseteq M_3(\mathbb{C})\). -/
-def hermitianSlice (T : Submodule ℂ Mat3) : Submodule ℝ Mat3 where
+\(T \subseteq M_D(\mathbb{C})\). -/
+def hermitianSlice {D : ℕ} (T : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) :
+    Submodule ℝ (Matrix (Fin D) (Fin D) ℂ) where
   carrier := {X | X ∈ T ∧ Xᴴ = X}
   zero_mem' := ⟨T.zero_mem, conjTranspose_zero⟩
   add_mem' h1 h2 := ⟨T.add_mem h1.1 h2.1, by rw [conjTranspose_add, h1.2, h2.2]⟩
@@ -65,10 +66,10 @@ def hermitianSlice (T : Submodule ℂ Mat3) : Submodule ℝ Mat3 where
     change ((r : ℂ) • _)ᴴ = (r : ℂ) • _
     rw [conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, h.2]⟩
 
-/-- Every element of a self-adjoint complex subspace \(T \subseteq M_3(\mathbb{C})\) decomposes
+/-- Every element of a self-adjoint complex subspace \(T \subseteq M_D(\mathbb{C})\) decomposes
 into its real and imaginary Hermitian parts inside `hermitianSlice T`. -/
-lemma hermitianSlice_decomp {T : Submodule ℂ Mat3} (hTadj : ∀ X ∈ T, Xᴴ ∈ T)
-    (X : Mat3) (hX : X ∈ T) :
+lemma hermitianSlice_decomp {D : ℕ} {T : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)}
+    (hTadj : ∀ X ∈ T, Xᴴ ∈ T) (X : Matrix (Fin D) (Fin D) ℂ) (hX : X ∈ T) :
     (2⁻¹ : ℂ) • (X + Xᴴ) ∈ hermitianSlice T ∧
     (-(2⁻¹ * Complex.I)) • (X - Xᴴ) ∈ hermitianSlice T ∧
     X = (2⁻¹ : ℂ) • (X + Xᴴ) + Complex.I • ((-(2⁻¹ * Complex.I)) • (X - Xᴴ)) := by
@@ -79,9 +80,10 @@ lemma hermitianSlice_decomp {T : Submodule ℂ Mat3} (hTadj : ∀ X ∈ T, Xᴴ 
   ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
   linear_combination -((Xᴴ i j - X i j) / 2) * Complex.I_sq
 
-/-- For any self-adjoint complex subspace \(T \subseteq M_3(\mathbb{C})\), the real dimension of
+/-- For any self-adjoint complex subspace \(T \subseteq M_D(\mathbb{C})\), the real dimension of
 its Hermitian slice equals the complex dimension of \(T\). -/
-theorem finrank_hermitianSlice (T : Submodule ℂ Mat3) (hTadj : ∀ X ∈ T, Xᴴ ∈ T) :
+theorem finrank_hermitianSlice {D : ℕ} (T : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ))
+    (hTadj : ∀ X ∈ T, Xᴴ ∈ T) :
     Module.finrank ℝ (hermitianSlice T) = Module.finrank ℂ T := by
   set TH := hermitianSlice T
   let e : (TH × TH) ≃ₗ[ℝ] T :=

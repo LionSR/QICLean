@@ -27,6 +27,7 @@ common-eigenvector theorem consumed by `ConfusabilityGramCompression.lean` for t
 
 ## Main results
 
+* `Kraus.exists_common_eigenvector_of_comm`
 * `Kraus.exists_eigenspace_finrank_ge_two_of_sq_smul`
 * `Kraus.exists_common_eigenvector_of_skew_quad`
 * `Kraus.exists_common_eigenvector_of_scalar_gramSpan_le_three`
@@ -46,8 +47,11 @@ namespace Kraus
 
 local notation "Mat3" => Matrix (Fin 3) (Fin 3) ℂ
 
-private lemma exists_common_eigenvector_of_comm_gs {A B : Mat3} (hcomm : A * B = B * A) :
-    ∃ v : Fin 3 → ℂ, v ≠ 0 ∧ (∃ μ : ℂ, A *ᵥ v = μ • v) ∧ (∃ ν : ℂ, B *ᵥ v = ν • v) := by
+/-- Any two commuting \(D \times D\) complex matrices (\(D \ge 1\)) share a nonzero common
+eigenvector. -/
+theorem exists_common_eigenvector_of_comm {D : ℕ} [NeZero D]
+    {A B : Matrix (Fin D) (Fin D) ℂ} (hcomm : A * B = B * A) :
+    ∃ v : Fin D → ℂ, v ≠ 0 ∧ (∃ μ : ℂ, A *ᵥ v = μ • v) ∧ (∃ ν : ℂ, B *ᵥ v = ν • v) := by
   obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue A.mulVecLin
   let E := Module.End.eigenspace A.mulVecLin μ
   have hB_inv : ∀ v ∈ E, B.mulVecLin v ∈ E := fun v hv ↦ by
@@ -302,7 +306,7 @@ theorem exists_common_eigenvector_of_skew_quad {L₁ L₂ : Mat3} (hL₁h : L₁
         linear_combination h
       exact sub_eq_zero.mp
         ((smul_eq_zero.mp hdiff).resolve_left (mul_ne_zero two_ne_zero Complex.I_ne_zero))
-    exact exists_common_eigenvector_of_comm_gs hcomm
+    exact exists_common_eigenvector_of_comm hcomm
 
 /-- **Scalar \(3\)-dimensional Gram-span common-eigenvector theorem.**
 If a self-adjoint subspace \(T \subseteq M_3(\mathbb{C})\) of dimension at most \(3\) contains
@@ -372,7 +376,7 @@ theorem exists_common_eigenvector_of_scalar_gramSpan_le_three {T : Submodule ℂ
       ⟨ν + v₀, by rw [show V = V' + v₀ • (1 : Mat3) by rw [hV'eq]; abel,
         add_mulVec, hν, smul_mulVec, one_mulVec, add_smul]⟩⟩
   by_cases hdet : a₁ * b₂ - a₂ * b₁ = 0
-  · apply exists_common_eigenvector_of_comm_gs
+  · apply exists_common_eigenvector_of_comm
     ext i j
     simp only [U', V', add_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
       Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
