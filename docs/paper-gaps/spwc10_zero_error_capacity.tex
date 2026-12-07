@@ -62,10 +62,14 @@ improvement and $S_0$-block filtration, spectral-bijection off-diagonal
 block-kernel bounds and block-copy non-containment, unconditional $D = 6,
 r = 11$ ceilings with exact $\dim_{\C} W = 14$ structural lock (including
 unconditional left-kernel inheritance, exact $S_0$-block filtration lock,
-bilinear orthogonality, and compressed invertibility $\operatorname{rank}(Q' C Q) = 3$),
-and elementary $(8, 4)$ Gram-span $\dim_{\C} T \le 3$ closure, complete
-elementary closure of the scalar $P = \lambda I_4$ branch, unconditional
-non-scalar decoupled-reflection closure, and scalar-pencil closure---which
+bilinear orthogonality, compressed invertibility $\operatorname{rank}(Q' C Q) = 3$,
+and Type~I pencil slice dimension and intersection invariants on both $D = 6$
+frontiers), and elementary $(8, 4)$ Gram-span $\dim_{\C} T \le 3$ closure,
+complete elementary closure of the scalar $P = \lambda I_4$ branch,
+unconditional non-scalar decoupled-reflection closure, scalar-pencil closure,
+and complete elementary closure of the non-degenerate $4\mathrm{B}$-$0\mathrm{a}$
+biquadratic branch ($M(x, y) \not\equiv 0$) reducing $4\mathrm{B}$-$0\mathrm{a}$
+to the degenerate $M \equiv 0$ branch---which
 completely close $D = 6$ for all
 $r \ge 13$ ($\dim_{\C} S(K)^\perp \le 11$, $\dim_{\C} S(K) \ge 25$, upgraded
 to $\dim_{\C} S(K) \ge 26$ for $r \ge 14$), for $r \ge 12$ with
@@ -135,6 +139,8 @@ now been formalized as follows.\footnote{See
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityElevenKrausRigidity},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityElevenKrausLeftKernel},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityElevenKrausUnconditional},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityTypeIPencilCoords},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityTypeIPencil},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourReduction},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourMatching},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourDimThree},
@@ -142,8 +148,14 @@ now been formalized as follows.\footnote{See
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourScalarPauli},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourScalarHermitian},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourScalarGraph},
-\doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourScalar}, and
-\doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourNonscalar}, extending
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourScalar},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourNonscalar},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourBiquadraticGraph},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourBiquadraticCycle},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourBiquadraticDiag},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourBiquadraticSeparated},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourBiquadraticSetup}, and
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourBiquadratic}, extending
 \doclink{QICLean/Kraus/Wielandt/ZeroErrorDichotomy}.}
 Throughout, for a finite Kraus family $K = (K_i)_{i \in \iota}$ on $\MD$,
 we write $r = \dim_{\C}\operatorname{span}_{\C}\{K_i\}$ for its Kraus rank
@@ -1705,6 +1717,109 @@ $E_{K^{[n]}} = E_K^n$).
   \leanid{Kraus.not_decoupled_reflection_of_nonscalar_gramSpan_eq_four_unconditional},
   \leanid{Kraus.not_scalar_pencil_of_nonscalar_gramSpan_eq_four}, and
   \leanid{Kraus.exists_nonscalar_distinct_nonscalarPencil_of_gramSpan_le_four_of_eq_eight_four}.}
+
+  \item \emph{Type~I pencil slice dimension and intersection invariants at
+  $D = 6$ (both $r = 11$ and $r = 12$).} Given any rank-$3$ orthogonal
+  projection $Q' \in \MN{6}$ ($P' = \Id - Q'$) and linearly independent
+  $C_1, C_2 \in K_{Q'}^{\mathrm{left}}$ with
+  $\ker(C_1) \cap \ker(C_2) = \{0\}$ (Type~I), the library constructs adapted
+  invertible matrices $U_{\mathrm{out}}, S_{\mathrm{in}} \in \MN{6}$ placing
+  $C_1, C_2$ into the block normal form
+  $U_{\mathrm{out}}^{-1} C_1 S_{\mathrm{in}} = \operatorname{diag}(I_3, 0)$,
+  $U_{\mathrm{out}}^{-1} C_2 S_{\mathrm{in}} =
+  \left(\begin{smallmatrix}0 & I_3 \\ 0 & 0\end{smallmatrix}\right)$ with the
+  last three columns of $U_{\mathrm{out}}$ in $\operatorname{ran}(Q')$. Under
+  the induced rank-preserving map
+  $\Phi(X) = \mathrm{top}_{3 \times 6}(U_{\mathrm{out}}^\dagger X
+  (S_{\mathrm{in}}^{-1})^\dagger)$ on $V \cap \ker(X \mapsto Q' X)$, each
+  pencil slice $V(s) = \{M \in \MN{3} : (s M \mid M) \in V_{P'}\}$ and
+  $V_{10} = \{M \in \MN{3} : (M \mid 0) \in V_{P'}\}$ avoids rank $1$ and
+  identifies with the two-sided compression
+  $V \cap \operatorname{ran}(Z \mapsto P' Z P_C)$ for
+  $C = C_1 - \bar s C_2$ (respectively $C = C_2$), satisfying the Grassmann
+  inequality
+  $\dim_{\C} V(1) + \dim_{\C} V_{10} + \dim_{\C} V_{01} \le
+  \dim_{\C} V_{P'} + \dim_{\C}(V_{10} \cap V_{01})$. At $D = 6$ with
+  $\dim_{\C} W \ge 14$ (unconditionally, with no $C_0(E_K) > 0$ or
+  trace-preservation hypothesis), this locks $\dim_{\C} V_{P'} = 10$,
+  $\dim_{\C} V(s) = \dim_{\C} V_{10} = 4$ for every $s \in \C$, and
+  $\dim_{\C}(V_{10} \cap V_{01}) \ge 2$. At $D = 6$ with $r \ge 12$ and
+  $C_0(E_K) > 0$ (without trace preservation), this yields
+  $\dim_{\C} V_{P'} = 6 + d_-$ ($d_- = \dim_{\C} K_{P'}^{\mathrm{left}}$),
+  $3 \le \dim_{\C} V(s), \dim_{\C} V_{10} \le 4$ for every $s \in \C$, and
+  $d_- = 2 \implies \dim_{\C}(V_{10} \cap V_{01}) \ge 1$.\footnote{In
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilityTypeIPencilCoords} and
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilityTypeIPencil}: declarations
+  \leanid{Kraus.horizStack3}, \leanid{Kraus.topHalf36},
+  \leanid{Kraus.topHalf36Lin}, \leanid{Kraus.horizStack3PairLin},
+  \leanid{Kraus.horizStack3PairLin_inj}, \leanid{Kraus.rank_horizStack3_pair},
+  \leanid{Kraus.rank_mul_of_isUnit},
+  \leanid{Kraus.rank_topHalf36_of_bot_eq_zero},
+  \leanid{Kraus.exists_typeI_adapted_basis},
+  \leanid{Kraus.typeIPencil_slice_finrank_and_grassmann},
+  \leanid{Kraus.finrank_typeIPencilSlice_eq_four_of_eq_six_of_fourteen_le_codim},
+  and
+  \leanid{Kraus.finrank_typeIPencilSlice_ge_three_of_eq_six_of_twelve_krausRank}.}
+
+  \item \emph{Complete elementary closure of the non-degenerate
+  $4\mathrm{B}$-$0\mathrm{a}$ biquadratic branch ($M \not\equiv 0$) and
+  degenerate reduction for the $(8, 4)$ Gram-span obstruction.} In the
+  surviving non-scalar $(8, 4)$ Gram-span branch with positive diagonal
+  $P = \operatorname{diag}(p_0, p_1, p_2, p_3)$ ($t_j = p_j^2$ pairwise
+  distinct), $\dim_{\C} T = 4$, and both $\{U_2, U_3\}$ and
+  $\{P V_2, P V_3\}$ linearly dependent modulo
+  $D_0 = \operatorname{span}_{\C}\{I_4, P^2\}$ (branch
+  $4\mathrm{B}$-$0\mathrm{a}$), a monic-quadratic $4 \times 4$ pencil root
+  argument normalizes the basis to $[I_4; 0], [0; P], [P^2; P^{-1} L],
+  [N; P^{-1}] \in K$ with linearly independent $\{I_4, P^2, L, N\}$. The
+  off-diagonal support graph of $(L, N)$ on four vertices is symmetric and
+  connected by irreducibility of $T$, admits no degree-$1$ vertex by constant
+  rank $4$ and the $(A_2^\dagger A_2, A_3^\dagger A_3)$ entries, and therefore
+  either is an induced $4$-cycle $C_4$ or contains a diamond $K_4 - e$. The
+  off-diagonal entries of $P^2 N + L^\dagger P^{-2}$ and its adjoint produce a
+  homogeneous $2 \times 2$ system $R(t_i, t_j)(L_{ij}, N_{ij})^T = 0$ whose
+  determinant is a $(2, 2)$-biquadratic $M(x, y)$ with zero $x^2$-only and
+  $y^2$-only coefficients vanishing on every directed edge. A diamond forces
+  $M \equiv 0$, while an induced $C_4$ forces
+  $M(x, y) = \kappa(P_1 Q_0(x) Q_0(y) - P_0 Q_1(x) Q_1(y))$, whose
+  non-degenerate branch $\kappa \neq 0$ is closed completely by elementary
+  algebra: Case~B2 ($P_0 = P_1$, $\beta = 0$) violates
+  $\operatorname{diag}(t^2 + L^\dagger P^{-2} L) \in \operatorname{span}\{1, t\}$,
+  and Case~B1 ($P_0 \neq P_1$, $\beta \neq 0$) pins
+  $R \Delta_4 |\beta|^2 = (P_1 - P_0)^2$, eliminating interlacing orderings
+  via $\Delta_4 > 0$, nested orderings via the resultant cosine bound
+  $P_1 S_0^2 - P_0 S_1^2 = (t_{u_1} t_{u_2} - t_{u_0} t_{u_3})
+  (t_{u_2} t_{u_3} - t_{u_0} t_{u_1}) > 4\sqrt{R \Delta_4}$, and separated
+  orderings via exact algebraic amplitude ratios and a strictly positive
+  divided-difference gap polynomial. Consequently every surviving
+  $4\mathrm{B}$-$0\mathrm{a}$ configuration reduces to the degenerate branch
+  $M \equiv 0$, yielding a unit-modulus scalar $\beta' \in \C$ with
+  $L^\dagger - \beta' L$, $N^\dagger - \overline{\beta'} N$, and
+  $P^2 N + L^\dagger P^{-2}$ all lying in $D_0$.\footnote{In
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourBiquadraticGraph},
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourBiquadraticCycle},
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourBiquadraticDiag},
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourBiquadraticSeparated},
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourBiquadraticSetup},
+  and \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourBiquadratic}:
+  declarations \leanid{Kraus.biquadEval},
+  \leanid{Kraus.biquad_coeff_eq_zero_of_eval_eq_zero},
+  \leanid{Kraus.fin4_connected_deg1_or_c4_or_diamond},
+  \leanid{Kraus.biquad_eq_zero_of_diamond},
+  \leanid{Kraus.biquad_eq_c4_canonical}, \leanid{Kraus.not_c4_biquad_caseB2},
+  \leanid{Kraus.c4_biquad_caseB1_pinned},
+  \leanid{Kraus.c4_biquad_caseB1_separated_ordering},
+  \leanid{Kraus.c4_biquad_num_ne_zero},
+  \leanid{Kraus.c4_biquad_caseB1_diag_in_span},
+  \leanid{Kraus.c4_biquad_caseB1_a_ratio},
+  \leanid{Kraus.c4_biquad_caseB1_D_ratio},
+  \leanid{Kraus.not_c4_biquad_caseB1_separated_ordered},
+  \leanid{Kraus.not_c4_biquadratic}, \leanid{Kraus.exists_nonzero_root_quadMat},
+  \leanid{Kraus.exists_biquadratic_normalForm_of_oneDim_quotient},
+  \leanid{Kraus.not_deg1_of_biquadratic_normalForm},
+  \leanid{Kraus.biquadratic_graph_connected_of_normalForm},
+  \leanid{Kraus.not_nondegenerate_biquadratic_of_eq_eight_four}, and
+  \leanid{Kraus.eq_degenerate_biquadratic_of_eq_eight_four}.}
 \end{enumerate}
 
 \section{Remaining open scope restriction}
@@ -1783,7 +1898,10 @@ Specifically:
   $\dim_{\C} \mathcal{A}_{12} = 3$, bilinear orthogonality
   $\operatorname{tr}((Q' C Q)^\dagger (Q' A P)(P Z Q)) = 0$, and compressed
   invertibility $\operatorname{rank}(Q' C Q) = 3$ for every
-  $C \in K_P^{\mathrm{right}} \setminus \C B$), and at $r = 12$ the exact structural lock
+  $C \in K_P^{\mathrm{right}} \setminus \C B$, and for any Type~I pair
+  $C_1, C_2 \in K_{Q'}^{\mathrm{left}}$ the exact pencil-slice invariants
+  $\dim_{\C} V_{P'} = 10$, $\dim_{\C} V(s) = \dim_{\C} V_{10} = 4$ avoiding
+  rank $1$, and $\dim_{\C}(V_{10} \cap V_{01}) \ge 2$), and at $r = 12$ the exact structural lock
   $\dim_{\C} W = 11$, $\dim_{\C} S(K^{[n]}) = 25$,
   $\dim_{\C} K_P^{\mathrm{right}} = 3$ with full span
   $K_P^{\mathrm{right}} \cdot \operatorname{ran}(Q) = \C^6$,
@@ -1792,7 +1910,10 @@ Specifically:
   $2 \le \dim_{\C} K_{P'}^{\mathrm{left}},
   \dim_{\C} K_{\Id - P'}^{\mathrm{left}} \le 4$ (inherited by every nonzero
   $C \in K_{Q'}^{\mathrm{left}}$, with pairwise
-  $\dim_{\C}(\ker C_1 \cap \ker C_2) \le 1$ and $K_{C_1} \cap K_{C_2} = \{0\}$),
+  $\dim_{\C}(\ker C_1 \cap \ker C_2) \le 1$, $K_{C_1} \cap K_{C_2} = \{0\}$,
+  and for any Type~I pair the pencil-slice invariants
+  $\dim_{\C} V_{P'} = 6 + d_-$, $3 \le \dim_{\C} V(s), \dim_{\C} V_{10} \le 4$
+  avoiding rank $1$, and $d_- = 2 \implies \dim_{\C}(V_{10} \cap V_{01}) \ge 1$),
   the $S_0$-block filtration $\dim_{\C} S_0 \in \{6, 7\}$,
   $\dim_{\C} \mathcal{A}_{21} = \dim_{\C} S_0 - 3 \in \{3, 4\}$,
   $\dim_{\C} \mathcal{A}_{12} = \dim_{\C} S_0 - d_- \le 4$ with exact bilinear
@@ -1856,8 +1977,14 @@ Specifically:
   $P = \lambda I_4$ branch for arbitrary complex Pauli coefficients, the
   non-scalar decoupled-reflection branch unconditionally, and the scalar
   quotient-pencil branch $P V_k - \lambda U_k \in
-  \operatorname{span}_{\C}\{I_4, P^2\}$, forcing non-scalar positive diagonal
-  $P$ with four pairwise distinct eigenvalues and a non-scalar quotient pencil).
+  \operatorname{span}_{\C}\{I_4, P^2\}$, and the entire non-degenerate
+  $4\mathrm{B}$-$0\mathrm{a}$ biquadratic branch $M(x, y) \not\equiv 0$,
+  forcing non-scalar positive diagonal $P$ with four pairwise distinct
+  eigenvalues, a non-scalar quotient pencil, and within
+  $4\mathrm{B}$-$0\mathrm{a}$ the degenerate branch $M \equiv 0$ with
+  unit-modulus $\beta'$ satisfying
+  $L^\dagger - \beta' L, N^\dagger - \overline{\beta'} N,
+  P^2 N + L^\dagger P^{-2} \in \operatorname{span}_{\C}\{I_4, P^2\}$).
 \end{itemize}
 
 \paragraph{Unformalized algebraic-geometric remark.}

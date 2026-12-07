@@ -24,6 +24,12 @@ import QICLean.Kraus.Wielandt.ConfusabilityFullRankForcing
 import QICLean.Kraus.Wielandt.ConfusabilityFullSpanProduct
 import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
 import QICLean.Kraus.Wielandt.ConfusabilityGramDiagonalRigidity
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadratic
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticCycle
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticDiag
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticGraph
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticSeparated
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticSetup
 import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDimThree
 import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourMatching
 import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourNonscalar
@@ -53,6 +59,8 @@ import QICLean.Kraus.Wielandt.ConfusabilityTwoCopySupport
 import QICLean.Kraus.Wielandt.ConfusabilityTwoShotBound
 import QICLean.Kraus.Wielandt.ConfusabilityTwoShotProjection
 import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
+import QICLean.Kraus.Wielandt.ConfusabilityTypeIPencil
+import QICLean.Kraus.Wielandt.ConfusabilityTypeIPencilCoords
 import QICLean.Kraus.Wielandt.Inequality
 import QICLean.Kraus.Wielandt.KrausIterateChoi
 import QICLean.Kraus.Wielandt.KrausRectangularComposition
