@@ -9,5 +9,7 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Channel.Distance
 
 import QICLean.Channel.Distance.DiamondNorm
+import QICLean.Channel.Distance.DiamondNormTensor
 import QICLean.Channel.Distance.Fidelity
 import QICLean.Channel.Distance.InducedTraceNorm
+import QICLean.Channel.Distance.PositiveInducedTraceNorm

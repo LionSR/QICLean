@@ -44,6 +44,7 @@ noncomputable section
 
 variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
+set_option linter.unusedFintypeInType false in
 omit [DecidableEq m] [DecidableEq n] in
 /-- **Positive maps commute with the adjoint**, $T(X^\dagger)=T(X)^\dagger$: split `X` into
 Hermitian real and imaginary parts, which positive maps send to Hermitian matrices. -/
@@ -61,6 +62,7 @@ theorem IsPositiveMap.map_conjTranspose {T : Matrix m m ℂ →ₗ[ℂ] Matrix n
     Matrix.conjTranspose_smul, (hT.map_isHermitian hH).eq, (hT.map_isHermitian hK).eq,
     Complex.star_def, Complex.conj_I, neg_smul, ← sub_eq_add_neg]
 
+set_option linter.unusedFintypeInType false in
 omit [DecidableEq m] [DecidableEq n] in
 /-- **Cauchy–Schwarz inequality of a positive map**: for a positive map `T` and vectors
 `w, x, y`,

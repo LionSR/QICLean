@@ -9,6 +9,7 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Channel.POVM
 
 import QICLean.Channel.POVM.Basic
+import QICLean.Channel.POVM.FuchsCaves
 import QICLean.Channel.POVM.Helstrom
 import QICLean.Channel.POVM.PVM
 import QICLean.Channel.POVM.ParallelProjectiveDiameter

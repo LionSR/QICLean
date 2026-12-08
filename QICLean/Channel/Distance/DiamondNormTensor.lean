@@ -72,8 +72,8 @@ def superopKronecker (S₁ : Matrix m₁ m₁ ℂ →ₗ[ℂ] Matrix n₁ n₁ �
     Matrix (m₁ × m₂) (m₁ × m₂) ℂ →ₗ[ℂ] Matrix (n₁ × n₂) (n₁ × n₂) ℂ :=
   idTensorMapLM (δ := n₁) S₂ ∘ₗ tensorMapIdLM (δ := m₂) S₁
 
-omit [Fintype m₁] [DecidableEq m₁] [Fintype n₁] [DecidableEq n₁] [DecidableEq m₂]
-  [DecidableEq n₂] in
+omit [Fintype m₁] [DecidableEq m₁] [Fintype n₁] [DecidableEq n₁] [Fintype m₂] [DecidableEq m₂]
+  [Fintype n₂] [DecidableEq n₂] in
 /-- $(S_1\otimes S_2)(A\otimes B)=S_1(A)\otimes S_2(B)$. -/
 theorem superopKronecker_kronecker (S₁ : Matrix m₁ m₁ ℂ →ₗ[ℂ] Matrix n₁ n₁ ℂ)
     (S₂ : Matrix m₂ m₂ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ) (A : Matrix m₁ m₁ ℂ) (B : Matrix m₂ m₂ ℂ) :
@@ -96,18 +96,23 @@ theorem diamondNorm_superopKronecker (S₁ : Matrix m₁ m₁ ℂ →ₗ[ℂ] Ma
   · -- Upper bound: submultiplicativity and larger ancillas.
     have h1 : superopTraceNorm (tensorMapIdLM (δ := m₁ × m₂) (tensorMapIdLM (δ := m₂) S₁)) =
         superopTraceNorm (tensorMapIdLM (δ := m₂ × (m₁ × m₂)) S₁) := by
-      refine (superopTraceNorm_eq_of_reindex _ _ (Equiv.prodAssoc _ _ _)
-        (Equiv.prodAssoc _ _ _) fun X ↦ ?_)
+      refine (superopTraceNorm_eq_of_reindex _ _ (Equiv.prodAssoc m₁ m₂ (m₁ × m₂)).symm
+        (Equiv.prodAssoc n₁ m₂ (m₁ × m₂)).symm fun X ↦ ?_)
       ext ⟨x, b, c⟩ ⟨x', b', c'⟩
       rfl
     have h2 : superopTraceNorm (tensorMapIdLM (δ := m₁ × m₂) (idTensorMapLM (δ := n₁) S₂)) =
         superopTraceNorm (tensorMapIdLM (δ := n₁ × (m₁ × m₂)) S₂) := by
-      let e (k : Type*) : (n₁ × k) × (m₁ × m₂) ≃ k × (n₁ × (m₁ × m₂)) :=
-        { toFun := fun p ↦ (p.1.2, (p.1.1, p.2))
-          invFun := fun p ↦ ((p.2.1, p.1), p.2.2)
+      let e₁ : m₂ × (n₁ × (m₁ × m₂)) ≃ (n₁ × m₂) × (m₁ × m₂) :=
+        { toFun := fun p ↦ ((p.2.1, p.1), p.2.2)
+          invFun := fun p ↦ (p.1.2, (p.1.1, p.2))
           left_inv := fun _ ↦ rfl
           right_inv := fun _ ↦ rfl }
-      refine (superopTraceNorm_eq_of_reindex _ _ (e m₂) (e n₂) fun X ↦ ?_)
+      let e₂ : n₂ × (n₁ × (m₁ × m₂)) ≃ (n₁ × n₂) × (m₁ × m₂) :=
+        { toFun := fun p ↦ ((p.2.1, p.1), p.2.2)
+          invFun := fun p ↦ (p.1.2, (p.1.1, p.2))
+          left_inv := fun _ ↦ rfl
+          right_inv := fun _ ↦ rfl }
+      refine (superopTraceNorm_eq_of_reindex _ _ e₁ e₂ fun X ↦ ?_)
       ext ⟨y, a, c⟩ ⟨y', a', c'⟩
       rfl
     rw [diamondNorm, superopKronecker, tensorMapIdLM_comp]
@@ -140,21 +145,19 @@ theorem diamondNorm_superopKronecker (S₁ : Matrix m₁ m₁ ℂ →ₗ[ℂ] Ma
             bipartiteSlice X₁ c₁ c₁' ⊗ₖ bipartiteSlice X₂ d d' := by
           ext ⟨a, b⟩ ⟨a', b'⟩
           rfl
-        simp only [tensorMapIdLM_apply, tensorMapId_apply, hslice, superopKronecker_kronecker,
-          reindex_apply, submatrix_apply, kroneckerMap_apply]
+        rw [tensorMapIdLM_apply, tensorMapId_apply, hslice, superopKronecker_kronecker]
         rfl
       have h := rectangularTraceNorm_map_le_superopTraceNorm
         (tensorMapIdLM (δ := m₁ × m₂) (superopKronecker S₁ S₂)) (reindex σ σ (X₁ ⊗ₖ X₂))
       rwa [hmap, rectangularTraceNorm_reindex, rectangularTraceNorm_reindex,
         rectangularTraceNorm_kronecker, rectangularTraceNorm_kronecker] at h
     set d₂ := diamondNorm S₂
-    rcases eq_or_lt_of_le (diamondNorm_nonneg S₂) with h0 | hpos
+    rcases eq_or_lt_of_le (show 0 ≤ d₂ from diamondNorm_nonneg S₂) with h0 | hpos
     · rw [← h0, mul_zero]; exact hc
     rw [← le_div_iff₀ hpos]
     refine superopTraceNorm_le _ (div_nonneg hc hpos.le) fun X₁ ↦ ?_
     set A₁ := rectangularTraceNorm (tensorMapIdLM (δ := m₁) S₁ X₁)
-    rcases eq_or_lt_of_le (rectangularTraceNorm_nonneg (tensorMapIdLM (δ := m₁) S₁ X₁))
-      with hA | hA
+    rcases eq_or_lt_of_le (show 0 ≤ A₁ from rectangularTraceNorm_nonneg _) with hA | hA
     · rw [← hA]
       exact mul_nonneg (div_nonneg hc hpos.le) (rectangularTraceNorm_nonneg _)
     have hd : d₂ ≤ c * rectangularTraceNorm X₁ / A₁ := by
@@ -193,14 +196,12 @@ theorem two_le_superopTraceNorm_tensorMapIdLM_transpose :
   have hmap : tensorMapIdLM (δ := Fin 2) (transposeLinearMapComplex (Fin 2)) Φ = S := by
     ext ⟨a, b⟩ ⟨c, d⟩
     simp only [tensorMapIdLM_apply, tensorMapId_apply, transposeLinearMapComplex,
-      LinearEquiv.coe_coe, transposeLinearEquiv_apply, transpose_apply, bipartiteSlice_apply,
-      Φ, φ, S, vecMulVec_apply, Pi.star_apply, of_apply]
-    fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> simp
+      LinearEquiv.coe_coe, transposeLinearEquiv_apply, Φ, φ, S, of_apply]
+    fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> simp [vecMulVec]
   have hΦ : rectangularTraceNorm Φ = 2 := by
     rw [rectangularTraceNorm_eq_re_trace_of_posSemidef (posSemidef_vecMulVec_self_star φ),
       trace_vecMulVec]
     simp [φ, dotProduct, Fintype.sum_prod_type]
-    norm_num
   have hSS : Sᴴ * S = 1 := by
     ext ⟨a, b⟩ ⟨c, d⟩
     simp only [S, mul_apply, conjTranspose_apply, of_apply, Fintype.sum_prod_type]

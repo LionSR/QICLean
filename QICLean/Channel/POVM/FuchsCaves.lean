@@ -424,8 +424,7 @@ variable {D : ℕ}
 fidelity is the least Bhattacharyya coefficient of the outcome distributions of a measurement,
 over measurements with any finite number of outcomes; the Fuchs–Caves measurement attains it.
 
-**Local fix (Theorem 1.9):** the notes write `inf`; the infimum is attained, so it is stated
-here as a minimum.
+The notes write `inf`; the infimum is attained, so it is stated here as a minimum.
 
 Source: Trivedi, NAT3045 (2026), Preliminaries, Theorem 1.9. -/
 theorem isLeast_bhattacharyya_outcomeProb {ρ σ : Matrix (Fin D) (Fin D) ℂ}
