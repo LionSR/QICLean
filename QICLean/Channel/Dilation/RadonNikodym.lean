@@ -191,6 +191,69 @@ theorem stinespringV_stinespringBlock
 
 /-! ### Wolf Theorem 2.4 (finite-family supplied Stinespring form) -/
 
+open scoped Classical in
+private theorem exists_labeled_kraus_family {ι : Type*} [Fintype ι] {d d' : ℕ}
+    {T : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
+    (Tᵢ : ι → Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ)
+    (hTᵢ : ∀ i, IsKrausCP (Tᵢ i))
+    (hsum : (∑ i, Tᵢ i) = T) :
+    ∃ (m : ℕ) (label : Fin m → ι) (B : Fin m → Matrix (Fin d) (Fin d') ℂ),
+      (∀ i A, Tᵢ i A = ∑ α : Fin m, if label α = i then B α * A * (B α)ᴴ else 0) ∧
+      (∀ A, ∑ α : Fin m, B α * A * (B α)ᴴ = T A) := by
+  classical
+  let s : ι → ℕ := fun i => Classical.choose (hTᵢ i)
+  let B₀ : (i : ι) → Fin (s i) → Matrix (Fin d) (Fin d') ℂ :=
+    fun i => Classical.choose (Classical.choose_spec (hTᵢ i))
+  have hB₀ : ∀ i A, Tᵢ i A = ∑ a : Fin (s i), B₀ i a * A * (B₀ i a)ᴴ := by
+    intro i
+    exact Classical.choose_spec (Classical.choose_spec (hTᵢ i))
+  let Row := Sigma fun i : ι => Fin (s i)
+  let m := Fintype.card Row
+  let e : Row ≃ Fin m := Fintype.equivFin Row
+  let label : Fin m → ι := fun α => (e.symm α).1
+  let B : Fin m → Matrix (Fin d) (Fin d') ℂ := fun α =>
+    B₀ (e.symm α).1 (e.symm α).2
+  have hComponent : ∀ i A,
+      Tᵢ i A = ∑ α : Fin m, if label α = i then B α * A * (B α)ᴴ else 0 := by
+    intro i A
+    rw [hB₀ i A]
+    calc
+      ∑ a : Fin (s i), B₀ i a * A * (B₀ i a)ᴴ =
+          ∑ x : Row,
+            if x.1 = i then B₀ x.1 x.2 * A * (B₀ x.1 x.2)ᴴ else 0 := by
+        rw [Fintype.sum_sigma]
+        simp
+      _ = ∑ α : Fin m,
+            if (e.symm α).1 = i then
+              B₀ (e.symm α).1 (e.symm α).2 * A *
+                (B₀ (e.symm α).1 (e.symm α).2)ᴴ
+            else 0 := by
+        exact (e.symm.sum_comp fun x : Row =>
+          if x.1 = i then B₀ x.1 x.2 * A * (B₀ x.1 x.2)ᴴ else 0).symm
+  have hTotalKraus : ∀ A, ∑ α : Fin m, B α * A * (B α)ᴴ = T A := by
+    intro A
+    change (∑ α : Fin m,
+      B₀ (e.symm α).1 (e.symm α).2 * A *
+        (B₀ (e.symm α).1 (e.symm α).2)ᴴ) = T A
+    calc
+      ∑ α : Fin m,
+          B₀ (e.symm α).1 (e.symm α).2 * A *
+            (B₀ (e.symm α).1 (e.symm α).2)ᴴ =
+          ∑ x : Row, B₀ x.1 x.2 * A * (B₀ x.1 x.2)ᴴ := by
+        exact e.symm.sum_comp fun x : Row => B₀ x.1 x.2 * A * (B₀ x.1 x.2)ᴴ
+      _ = ∑ i : ι, ∑ a : Fin (s i), B₀ i a * A * (B₀ i a)ᴴ := by
+        rw [Fintype.sum_sigma]
+      _ = ∑ i : ι, Tᵢ i A := by
+        refine Finset.sum_congr rfl ?_
+        intro i _
+        exact (hB₀ i A).symm
+      _ = T A := by
+        have happ := congrArg
+          (fun S : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ =>
+            S A) hsum
+        simpa [Finset.sum_apply] using happ
+  exact ⟨m, label, B, hComponent, hTotalKraus⟩
+
 /-- **Wolf Theorem 2.4 (rectangular Radon--Nikodym for quantum instruments).**
 
 Let a finite nonempty family of completely positive linear maps
@@ -234,57 +297,7 @@ theorem IsKrausCP.radon_nikodym_of_stinespring
       subst A
       simp
   · let _ : NeZero d' := ⟨hd'⟩
-    let s : ι → ℕ := fun i => Classical.choose (hTᵢ i)
-    let B₀ : (i : ι) → Fin (s i) → Matrix (Fin d) (Fin d') ℂ :=
-      fun i => Classical.choose (Classical.choose_spec (hTᵢ i))
-    have hB₀ : ∀ i A, Tᵢ i A = ∑ a : Fin (s i), B₀ i a * A * (B₀ i a)ᴴ := by
-      intro i
-      exact Classical.choose_spec (Classical.choose_spec (hTᵢ i))
-    let Row := Sigma fun i : ι => Fin (s i)
-    let m := Fintype.card Row
-    let e : Row ≃ Fin m := Fintype.equivFin Row
-    let label : Fin m → ι := fun α => (e.symm α).1
-    let B : Fin m → Matrix (Fin d) (Fin d') ℂ := fun α =>
-      B₀ (e.symm α).1 (e.symm α).2
-    have hComponent : ∀ i A,
-        Tᵢ i A = ∑ α : Fin m, if label α = i then B α * A * (B α)ᴴ else 0 := by
-      intro i A
-      rw [hB₀ i A]
-      calc
-        ∑ a : Fin (s i), B₀ i a * A * (B₀ i a)ᴴ =
-            ∑ x : Row,
-              if x.1 = i then B₀ x.1 x.2 * A * (B₀ x.1 x.2)ᴴ else 0 := by
-          rw [Fintype.sum_sigma]
-          simp
-        _ = ∑ α : Fin m,
-              if (e.symm α).1 = i then
-                B₀ (e.symm α).1 (e.symm α).2 * A *
-                  (B₀ (e.symm α).1 (e.symm α).2)ᴴ
-              else 0 := by
-          exact (e.symm.sum_comp fun x : Row =>
-            if x.1 = i then B₀ x.1 x.2 * A * (B₀ x.1 x.2)ᴴ else 0).symm
-    have hTotalKraus : ∀ A, ∑ α : Fin m, B α * A * (B α)ᴴ = T A := by
-      intro A
-      change (∑ α : Fin m,
-        B₀ (e.symm α).1 (e.symm α).2 * A *
-          (B₀ (e.symm α).1 (e.symm α).2)ᴴ) = T A
-      calc
-        ∑ α : Fin m,
-            B₀ (e.symm α).1 (e.symm α).2 * A *
-              (B₀ (e.symm α).1 (e.symm α).2)ᴴ =
-            ∑ x : Row, B₀ x.1 x.2 * A * (B₀ x.1 x.2)ᴴ := by
-          exact e.symm.sum_comp fun x : Row => B₀ x.1 x.2 * A * (B₀ x.1 x.2)ᴴ
-        _ = ∑ i : ι, ∑ a : Fin (s i), B₀ i a * A * (B₀ i a)ᴴ := by
-          rw [Fintype.sum_sigma]
-        _ = ∑ i : ι, Tᵢ i A := by
-          refine Finset.sum_congr rfl ?_
-          intro i _
-          exact (hB₀ i A).symm
-        _ = T A := by
-          have happ := congrArg
-            (fun S : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ =>
-              S A) hsum
-          simpa [Finset.sum_apply] using happ
+    obtain ⟨m, label, B, hComponent, hTotalKraus⟩ := exists_labeled_kraus_family Tᵢ hTᵢ hsum
     let Khat : Fin m → Matrix (Fin d') (Fin d) ℂ := fun α => (B α)ᴴ
     let Vhat : Matrix (Fin d' × Fin m) (Fin d) ℂ := stinespringV Khat
     have hTCP : IsKrausCP T :=
@@ -534,12 +547,13 @@ theorem IsCPMap.exists_radon_nikodym
           (∑ i : Fin r₁, (K₁ i)ᴴ * A * (K₁ i)) +
           (∑ j : Fin s, (Lh j)ᴴ * A * (Lh j)) := by
         rw [Fin.sum_univ_add]
-        congr 1 <;>
-        · refine Finset.sum_congr rfl ?_
-          intro i _
-          simp [K, Fin.append_left, Fin.append_right]
-      rw [← hSplit, ← stinespring_dual_representation (K := K) (A := A)]
-      rfl
+        refine congrArg₂ (· + ·) (Finset.sum_congr rfl ?_) (Finset.sum_congr rfl ?_)
+        · intro i _
+          rw [show K (Fin.castAdd s i) = K₁ i by simp [K, Fin.append_left]]
+        · intro j _
+          rw [show K (Fin.natAdd r₁ j) = Lh j by simp [K, Fin.append_right]]
+      rw [← hSplit]
+      exact (stinespring_dual_representation (K := K) (A := A)).symm
     have hT₁_kron : T₁ A =
         (stinespringV K)ᴴ *
           Matrix.kroneckerMap (· * ·) A

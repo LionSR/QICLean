@@ -42,14 +42,14 @@ variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
 variable (Ω) in
 theorem continuous_unitary_apply (i j : Ω) :
     Continuous fun U : unitaryGroup Ω ℂ => (U : Matrix Ω Ω ℂ) i j :=
-  (continuous_apply j).comp ((continuous_apply i).comp continuous_subtype_val)
+  (continuous_apply j).comp ((continuous_apply i).comp continuous_subtypeVal)
 
 /-- Entries of `U^{⊗k} A (U^*)^{⊗k}` depend continuously on `U`. -/
 theorem continuous_twirlIntegrand (A : Matrix (Fin k → Ω) (Fin k → Ω) ℂ) (x y : Fin k → Ω) :
     Continuous fun U : unitaryGroup Ω ℂ =>
       (tensorPow (k := k) (U : Matrix Ω Ω ℂ) * A
           * tensorPow (k := k) (star U : Matrix Ω Ω ℂ)) x y := by
-  simp only [mul_apply, tensorPow_apply]
+  simp only [Matrix.mul_apply, tensorPow_apply]
   refine continuous_finsetSum _ fun w _ => Continuous.mul (continuous_finsetSum _ fun z _ =>
     Continuous.mul (continuous_finsetProd _ fun j _ => continuous_unitary_apply Ω _ _)
       continuous_const) (continuous_finsetProd _ fun j _ => ?_)
@@ -78,7 +78,7 @@ theorem integral_mul_mul_apply (B C : Matrix (Fin k → Ω) (Fin k → Ω) ℂ)
     {T : Matrix (Fin k → Ω) (Fin k → Ω) ℂ} (hT : ∀ x y, T x y = ∫ U, F U x y ∂(unitaryHaar Ω))
     (x y : Fin k → Ω) :
     (B * T * C) x y = ∫ U, (B * F U * C) x y ∂(unitaryHaar Ω) := by
-  simp only [mul_apply, hT]
+  simp only [Matrix.mul_apply, hT]
   rw [integral_finsetSum _ fun w _ => (integrable_finsetSum _ fun z _ =>
     ((hF z w).const_mul (B x z))).mul_const (C w y)]
   refine Finset.sum_congr rfl fun w _ => ?_
@@ -132,7 +132,7 @@ theorem commute_permOp_unitaryTwirl {A : Matrix (Fin k → Ω) (Fin k → Ω) �
   change (permOp (copyPerm Ω k) σ * unitaryTwirl A) x y =
     (unitaryTwirl A * permOp (copyPerm Ω k) σ) x y
   rw [e1, e2]
-  congr 1
+  apply congrArg (fun f : unitaryGroup Ω ℂ → ℂ ↦ ∫ U, f U ∂(unitaryHaar Ω))
   funext U
   rw [mul_one, one_mul]
   have h1 := (commute_permOp_copyPerm_tensorPow (U : Matrix Ω Ω ℂ) σ).eq
@@ -163,7 +163,7 @@ theorem trace_labelProj_mul_unitaryTwirl (A : Matrix (Fin k → Ω) (Fin k → �
     exact this
   simp only [trace, Matrix.diag_apply, e]
   rw [← integral_finsetSum _ fun x _ => by
-    simp only [mul_apply]
+    simp only [Matrix.mul_apply]
     exact integrable_finsetSum _ fun z _ => (hint z x).const_mul _]
   have hconst : ∀ U : unitaryGroup Ω ℂ, ∑ x, (labelProj (copyPerm Ω k) l *
       (tensorPow (k := k) (U : Matrix Ω Ω ℂ) * A
@@ -174,7 +174,7 @@ theorem trace_labelProj_mul_unitaryTwirl (A : Matrix (Fin k → Ω) (Fin k → �
       commute_labelProj_of_forall_commute _
         (fun σ => commute_permOp_copyPerm_tensorPow _ σ) l
     have hUU : tensorPow (k := k) (star U : Matrix Ω Ω ℂ) * tensorPow (U : Matrix Ω Ω ℂ) = 1 := by
-      rw [← tensorPow_mul, (mem_unitaryGroup_iff').mp U.2, tensorPow_one]
+      rw [← tensorPow_mul, (mem_unitaryGroup_iff').mp U.property, tensorPow_one]
     change (labelProj _ l * (tensorPow (k := k) (U : Matrix Ω Ω ℂ) * A *
       tensorPow (k := k) (star U : Matrix Ω Ω ℂ))).trace = (labelProj _ l * A).trace
     rw [← mul_assoc, ← mul_assoc, hc.eq, trace_mul_comm, ← mul_assoc, ← mul_assoc, hUU,

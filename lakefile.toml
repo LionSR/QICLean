@@ -3,6 +3,8 @@ version = "0.1.0"
 keywords = ["math"]
 # The default target builds the whole QICLean library.
 defaultTargets = ["QICLean"]
+# QICLean uses legacy imports while Mathlib supplies module-system dependencies.
+allowNonModules = true
 
 # Lake cloud-release configuration. TNLean pins this package by a semantic-
 # version tag (see docs/UPGRADE_RUNBOOK.md); `preferReleaseBuild` is the flag
@@ -26,12 +28,12 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "Gametheory"
 git = "https://github.com/LionSR/Brouwer.git"
-rev = "439aaeb9caa7a7f943f9e72afc77751cbc5b0098"
+rev = "4e1855b570c86d410a93fba6a9cc3b90284041aa"
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0-rc1"
+rev = "v4.37.0-rc2"
 
 [[require]]
 name = "checkdecls"

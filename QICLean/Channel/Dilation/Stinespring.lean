@@ -321,7 +321,7 @@ variable {α β : Type} [Fintype β]
 theorem stinespringVGen_conjTranspose_mul (K : KrausFamily α β) :
     (stinespringVGen K.op)ᴴ * stinespringVGen K.op = K.effect := by
   ext a a'
-  simp [effect, mul_apply, Matrix.sum_apply, Fintype.sum_prod_type, Finset.sum_comm (γ := β)]
+  simp [effect, Matrix.mul_apply, Matrix.sum_apply, Fintype.sum_prod_type, Finset.sum_comm (γ := β)]
 
 omit [Fintype β] in
 /-- The map of a finite Kraus family is the partial trace of the conjugation by its
@@ -330,7 +330,7 @@ theorem map_eq_partialTraceRight [Fintype α] (K : KrausFamily α β) (X : Matri
     K.map X = partialTraceRight (stinespringVGen K.op * X * (stinespringVGen K.op)ᴴ) := by
   classical
   ext b b'
-  simp [map_apply, mul_apply, Matrix.sum_apply]
+  simp [map_apply, Matrix.mul_apply, Matrix.sum_apply]
 
 end KrausFamily
 
@@ -400,7 +400,7 @@ theorem IsTP.exists_unitary_dilation [Nonempty α] {K : KrausFamily α β} [Deci
     rw [← Matrix.mul_assoc (1 ⊗ₖ Bᴴ), ← mul_kronecker_mul, Matrix.one_mul, hB, one_kronecker_one,
       Matrix.one_mul]
   obtain ⟨U₀, hU₀⟩ := exists_unitary_mul_eq_of_conjTranspose_mul_eq W J hW
-  let U := Matrix.reindex (Equiv.refl _) σ.symm U₀.1
+  let U := Matrix.reindex (Equiv.refl _) σ.symm U₀.val
   let ι := basisInclusion (Function.Embedding.sectL α e₀)
   have hUJ : U * ι = W := by
     rw [hU₀]
@@ -408,7 +408,8 @@ theorem IsTP.exists_unitary_dilation [Nonempty α] {K : KrausFamily α β} [Deci
     simp only [U, J, ι, mul_basisInclusion_apply]
     rfl
   refine ⟨e₀, single U, ⟨⟨inferInstanceAs (Unique Unit)⟩, fun _ ↦ IsUnitaryBetween.reindex _
-    ⟨mem_unitaryGroup_iff'.mp U₀.2, mem_unitaryGroup_iff.mp U₀.2⟩ _ _⟩, LinearMap.ext fun ρ ↦ ?_⟩
+    ⟨mem_unitaryGroup_iff'.mp U₀.property, mem_unitaryGroup_iff.mp U₀.property⟩ _ _⟩,
+    LinearMap.ext fun ρ ↦ ?_⟩
   rw [LinearMap.comp_apply, LinearMap.comp_apply, map_embed_apply, map_single, map_traceRight,
     show U * (ι * ρ * ιᴴ) * Uᴴ = W * ρ * Wᴴ by
       rw [← hUJ, conjTranspose_mul]; simp only [Matrix.mul_assoc],

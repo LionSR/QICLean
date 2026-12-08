@@ -36,7 +36,7 @@ private theorem exists_orthonormalBasis_toMatrix_isUpperTriangular_aux
     ∃ b : OrthonormalBasis (Fin n) ℂ E,
       (LinearMap.toMatrix b.toBasis b.toBasis T).IsUpperTriangular := by
   induction n using Nat.strong_induction_on generalizing E with
-  | h n ih =>
+  | ind n ih =>
       rcases n with _ | n
       · let b := (stdOrthonormalBasis ℂ E).reindex (finCongr hn)
         refine ⟨b, ?_⟩
@@ -143,7 +143,7 @@ namespace Matrix
 
 For every complex square matrix `A`, there is a unitary matrix `U` and an upper-triangular
 matrix `R` such that `A = U * R * Uᴴ`.  The diagonal entries of `R` are exactly the eigenvalues
-of `A`, with the statement expressed using `A.toLin'`.  The result includes `m = 0`. -/
+of `A`, with the statement expressed using `A.mulVecLin`.  The result includes `m = 0`. -/
 theorem exists_unitary_schur_triangularization {m : ℕ}
     (A : Matrix (Fin m) (Fin m) ℂ) :
     ∃ (U : Matrix.unitaryGroup (Fin m) ℂ)
@@ -151,7 +151,7 @@ theorem exists_unitary_schur_triangularization {m : ℕ}
       R.IsUpperTriangular ∧
       A = (U : Matrix (Fin m) (Fin m) ℂ) * R *
         (U : Matrix (Fin m) (Fin m) ℂ)ᴴ ∧
-      (∀ z : ℂ, Module.End.HasEigenvalue A.toLin' z ↔ ∃ i : Fin m, R i i = z) := by
+      (∀ z : ℂ, Module.End.HasEigenvalue A.mulVecLin z ↔ ∃ i : Fin m, R i i = z) := by
   let T : Module.End ℂ (EuclideanSpace ℂ (Fin m)) := A.toLpLin 2 2
   obtain ⟨b, hR⟩ := LinearMap.exists_orthonormalBasis_toMatrix_isUpperTriangular_aux
     m (by simpa only [Fintype.card_fin] using
@@ -190,7 +190,7 @@ theorem exists_unitary_schur_triangularization {m : ℕ}
     rw [hchange]
     simp [T, e, EuclideanSpace.basisFun_toBasis, Matrix.toLpLin_eq_toLin]
   · intro z
-    rw [Module.End.hasEigenvalue_iff_isRoot_charpoly, Matrix.charpoly_toLin']
+    rw [Module.End.hasEigenvalue_iff_isRoot_charpoly, Matrix.charpoly_mulVecLin]
     have hAchar : T.charpoly = A.charpoly := by
       simp [T, Matrix.toLpLin_eq_toLin, Matrix.charpoly_toLin]
     have hRchar : R.charpoly = T.charpoly := LinearMap.charpoly_toMatrix T b.toBasis

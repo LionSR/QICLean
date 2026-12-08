@@ -138,7 +138,11 @@ private theorem jointWeight_bad_label_le (hρ : ρ.PosSemidef) (htr : ρ.trace =
   have hP : hρ.isHermitian.spectralProj p.1 * labelProj φ p.2 ≠ 0 := by
     intro h
     apply hz
-    simp [jointWeight, h]
+    unfold jointWeight
+    rw [h]
+    change (p.1 : ℝ) *
+      (Module.finrank ℂ (Matrix.mulVecLin (0 : Matrix X X ℂ)).range : ℝ) = 0
+    simp [Matrix.mulVecLin_zero]
   have hpos := lt_of_le_of_ne (eigenvalue_nonneg hρ p.1) (Ne.symm hu)
   have hd : (0 : ℝ) < p.2.dim := by exact_mod_cast p.2.dim_pos
   have hlog := Real.log_nonpos (mul_nonneg hpos.le hd.le)

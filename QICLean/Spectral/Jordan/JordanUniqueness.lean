@@ -11,7 +11,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 # Uniqueness of complex Jordan normal form, norm invariance, and block dimensions
 
 This file establishes uniqueness of the Jordan block multiplicities via the
-Weyr characteristic `Module.finrank ℂ (LinearMap.ker ((X - λ • 1) ^ m).toLin')`.
+Weyr characteristic `Module.finrank ℂ (LinearMap.ker ((X - λ • 1) ^ m).mulVecLin)`.
 Each Jordan block of eigenvalue `λ` and dimension `d` contributes `min d m`, so
 the second finite difference in `m` recovers the exact count of `(λ, d)` blocks.
 
@@ -20,7 +20,7 @@ From uniqueness we deduce:
 * Invariance of `‖J ^ n‖` across all normalized Jordan forms `J` similar to `X`,
   discharging the invariance hypothesis of
   `Matrix.l2_opNorm_pow_jordanConditionNumber_bounds`.
-* Identification of `Module.End.maxGenEigenspaceIndex X.toLin' λ` with the
+* Identification of `Module.End.maxGenEigenspaceIndex X.mulVecLin λ` with the
   largest Jordan-block dimension for eigenvalue `λ`.
 * Equivalence between similarity to a diagonal matrix and equality of every
   generalized eigenspace with its eigenspace (all Jordan blocks one-dimensional).
@@ -72,11 +72,11 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-! ### Weyr characteristic and uniqueness of block multiplicities -/
 
 private theorem finrank_ker_nilpotentShift_pow (d m : ℕ) :
-    Module.finrank ℂ (LinearMap.ker ((nilpotentShift d ^ m).toLin')) = min d m := by
-  let S : Submodule ℂ (Fin d → ℂ) := LinearMap.ker ((nilpotentShift d ^ m).toLin')
+    Module.finrank ℂ (LinearMap.ker ((nilpotentShift d ^ m).mulVecLin)) = min d m := by
+  let S : Submodule ℂ (Fin d → ℂ) := LinearMap.ker ((nilpotentShift d ^ m).mulVecLin)
   have hmem : ∀ v : Fin d → ℂ, v ∈ S ↔ ∀ j : Fin d, m ≤ (j : ℕ) → v j = 0 := by
     intro v
-    rw [LinearMap.mem_ker, toLin'_apply]
+    rw [LinearMap.mem_ker, mulVecLin_apply]
     constructor
     · intro hv j hj
       have hi : (j : ℕ) - m < d := by omega
@@ -163,12 +163,13 @@ private theorem finrank_ker_nilpotentShift_pow (d m : ℕ) :
     exact Submodule.sum_mem _ fun r _ ↦
       Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self r))
   let bS : Module.Basis (Fin (min d m)) ℂ S := Module.Basis.mk hf_indep hf_span
-  simpa using Module.finrank_eq_card_basis bS
+  change Module.finrank ℂ S = min d m
+  simpa only [Fintype.card_fin] using Module.finrank_eq_card_basis bS
 
 /-- For a single Jordan block `J_d(a)`, the kernel dimension of
 `(J_d(a) - λ I)^m` is `min d m` when `a = λ` and `0` when `a ≠ λ`. -/
 theorem finrank_ker_jordanBlock_sub_smul_pow (d : ℕ) (a lam : ℂ) (m : ℕ) :
-    Module.finrank ℂ (LinearMap.ker (((jordanBlock d a - lam • 1) ^ m).toLin')) =
+    Module.finrank ℂ (LinearMap.ker (((jordanBlock d a - lam • 1) ^ m).mulVecLin)) =
       if a = lam then min d m else 0 := by
   by_cases h : a = lam
   · subst h
@@ -195,7 +196,7 @@ theorem finrank_ker_jordanBlock_sub_smul_pow (d : ℕ) (a lam : ℂ) (m : ℕ) :
     have hdet_ne : ((jordanBlock d a - lam • 1) ^ m).det ≠ 0 := by
       rw [Matrix.det_pow, hdet, ← pow_mul]
       exact pow_ne_zero _ (sub_ne_zero.mpr h)
-    have hker : LinearMap.ker (((jordanBlock d a - lam • 1) ^ m).toLin') = ⊥ := by
+    have hker : LinearMap.ker (((jordanBlock d a - lam • 1) ^ m).mulVecLin) = ⊥ := by
       rw [LinearMap.ker_eq_bot]
       exact Matrix.mulVec_injective_iff_isUnit.mpr
         ((Matrix.isUnit_iff_isUnit_det _).mpr (Ne.isUnit hdet_ne))
@@ -217,7 +218,7 @@ theorem jordanBlockDirectSum_sub_smul {β : Type*} [DecidableEq β]
 `(J - λ I)^m` sums `min (D i) m` over all blocks with eigenvalue `λ`. -/
 theorem finrank_ker_jordanBlockDirectSum_sub_smul_pow {β : Type*} [Fintype β] [DecidableEq β]
     (D : β → ℕ) (a : β → ℂ) (lam : ℂ) (m : ℕ) :
-    Module.finrank ℂ (LinearMap.ker (((jordanBlockDirectSum D a - lam • 1) ^ m).toLin')) =
+    Module.finrank ℂ (LinearMap.ker (((jordanBlockDirectSum D a - lam • 1) ^ m).mulVecLin)) =
       ∑ i : β, if a i = lam then min (D i) m else 0 := by
   have hpow : (jordanBlockDirectSum D a - lam • 1) ^ m =
       blockDiagonal' (fun i ↦ (jordanBlock (D i) (a i) - lam • 1) ^ m) := by
@@ -237,21 +238,21 @@ theorem finrank_ker_jordanBlockDirectSum_sub_smul_pow {β : Type*} [Fintype β] 
       simp [Ne.symm hji]
     · intro hnot
       exact absurd (Finset.mem_univ i) hnot
-  let e : LinearMap.ker (blockDiagonal' M).toLin' ≃ₗ[ℂ]
-      ∀ i : β, LinearMap.ker (M i).toLin' :=
+  let e : LinearMap.ker (blockDiagonal' M).mulVecLin ≃ₗ[ℂ]
+      ∀ i : β, LinearMap.ker (M i).mulVecLin :=
     { toFun := fun v i ↦
-        ⟨fun r ↦ v.1 ⟨i, r⟩, by
-          rw [LinearMap.mem_ker, toLin'_apply]
+        ⟨fun r ↦ v.val ⟨i, r⟩, by
+          rw [LinearMap.mem_ker, mulVecLin_apply]
           ext r
-          have hv := congrFun (LinearMap.mem_ker.mp v.2) ⟨i, r⟩
-          rw [toLin'_apply, hmulVec_block] at hv
+          have hv := congrFun (LinearMap.mem_ker.mp v.property) ⟨i, r⟩
+          rw [mulVecLin_apply, hmulVec_block] at hv
           exact hv⟩
       invFun := fun w ↦
-        ⟨fun x ↦ (w x.1).1 x.2, by
-          rw [LinearMap.mem_ker, toLin'_apply]
+        ⟨fun x ↦ (w x.1).val x.2, by
+          rw [LinearMap.mem_ker, mulVecLin_apply]
           ext ⟨i, r⟩
           rw [hmulVec_block]
-          exact congrFun (LinearMap.mem_ker.mp (w i).2) r⟩
+          exact congrFun (LinearMap.mem_ker.mp (w i).property) r⟩
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl
       left_inv := fun _ ↦ rfl
@@ -262,8 +263,8 @@ theorem finrank_ker_jordanBlockDirectSum_sub_smul_pow {β : Type*} [Fintype β] 
 
 private theorem finrank_ker_sub_smul_pow_submatrix {α : Type*} [Fintype α] [DecidableEq α]
     (A : Matrix α α ℂ) (e : ι ≃ α) (lam : ℂ) (m : ℕ) :
-    Module.finrank ℂ (LinearMap.ker (((A.submatrix e e - lam • 1) ^ m).toLin')) =
-      Module.finrank ℂ (LinearMap.ker (((A - lam • 1) ^ m).toLin')) := by
+    Module.finrank ℂ (LinearMap.ker (((A.submatrix e e - lam • 1) ^ m).mulVecLin)) =
+      Module.finrank ℂ (LinearMap.ker (((A - lam • 1) ^ m).mulVecLin)) := by
   have hre : A.submatrix e e = Matrix.reindex e.symm e.symm A := by
     ext i j; simp
   have hpow : (A.submatrix e e - lam • 1) ^ m =
@@ -289,27 +290,27 @@ private theorem finrank_ker_sub_smul_pow_submatrix {α : Type*} [Fintype α] [De
     exact (Equiv.sum_comp e.symm (fun i : ι ↦ B x (e i) * v i)).symm.trans (by
       refine Finset.sum_congr rfl fun y _ ↦ ?_
       simp)
-  let eKer : LinearMap.ker (Matrix.reindex e.symm e.symm B).toLin' ≃ₗ[ℂ]
-      LinearMap.ker B.toLin' :=
-    { toFun := fun v ↦ ⟨L v.1, by
-        rw [LinearMap.mem_ker, toLin'_apply, ← hconj]
-        have hv : (Matrix.reindex e.symm e.symm B) *ᵥ v.1 = 0 := v.2
+  let eKer : LinearMap.ker (Matrix.reindex e.symm e.symm B).mulVecLin ≃ₗ[ℂ]
+      LinearMap.ker B.mulVecLin :=
+    { toFun := fun v ↦ ⟨L v.val, by
+        rw [LinearMap.mem_ker, mulVecLin_apply, ← hconj]
+        have hv : (Matrix.reindex e.symm e.symm B) *ᵥ v.val = 0 := v.property
         rw [hv, map_zero]⟩
-      invFun := fun w ↦ ⟨L.symm w.1, by
-        rw [LinearMap.mem_ker, toLin'_apply]
+      invFun := fun w ↦ ⟨L.symm w.val, by
+        rw [LinearMap.mem_ker, mulVecLin_apply]
         apply L.injective
         rw [hconj, L.apply_symm_apply, map_zero]
-        exact w.2⟩
+        exact w.property⟩
       map_add' := fun _ _ ↦ Subtype.ext (map_add L _ _)
       map_smul' := fun _ _ ↦ Subtype.ext (map_smul L _ _)
-      left_inv := fun v ↦ Subtype.ext (L.symm_apply_apply v.1)
-      right_inv := fun w ↦ Subtype.ext (L.apply_symm_apply w.1) }
+      left_inv := fun v ↦ Subtype.ext (L.symm_apply_apply v.val)
+      right_inv := fun w ↦ Subtype.ext (L.apply_symm_apply w.val) }
   exact LinearEquiv.finrank_eq eKer
 
 private theorem finrank_ker_sub_smul_pow_conj (P Q J : Matrix ι ι ℂ)
     (hPQ : P * Q = 1) (hQP : Q * P = 1) (lam : ℂ) (m : ℕ) :
-    Module.finrank ℂ (LinearMap.ker (((P * J * Q - lam • 1) ^ m).toLin')) =
-      Module.finrank ℂ (LinearMap.ker (((J - lam • 1) ^ m).toLin')) := by
+    Module.finrank ℂ (LinearMap.ker (((P * J * Q - lam • 1) ^ m).mulVecLin)) =
+      Module.finrank ℂ (LinearMap.ker (((J - lam • 1) ^ m).mulVecLin)) := by
   have hsub : P * J * Q - lam • 1 = P * (J - lam • 1) * Q := by
     rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hPQ]
   have hpow : (P * J * Q - lam • 1) ^ m = P * (J - lam • 1) ^ m * Q := by
@@ -327,19 +328,19 @@ private theorem finrank_ker_sub_smul_pow_conj (P Q J : Matrix ι ι ℂ)
           simp only [Matrix.mul_one, Matrix.mul_assoc]
   rw [hpow]
   let L : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ) :=
-    { toFun := Q.toLin'
-      invFun := P.toLin'
+    { toFun := Q.mulVecLin
+      invFun := P.mulVecLin
       map_add' := map_add _
       map_smul' := map_smul _
       left_inv := fun v ↦ by
-        simp only [toLin'_apply, Matrix.mulVec_mulVec, hPQ, Matrix.one_mulVec]
+        simp only [mulVecLin_apply, Matrix.mulVec_mulVec, hPQ, Matrix.one_mulVec]
       right_inv := fun v ↦ by
-        simp only [toLin'_apply, Matrix.mulVec_mulVec, hQP, Matrix.one_mulVec] }
-  let eKer : LinearMap.ker (P * (J - lam • 1) ^ m * Q).toLin' ≃ₗ[ℂ]
-      LinearMap.ker ((J - lam • 1) ^ m).toLin' :=
-    { toFun := fun v ↦ ⟨L v.1, by
-        rw [LinearMap.mem_ker, toLin'_apply]
-        have hv : (P * (J - lam • 1) ^ m * Q) *ᵥ v.1 = 0 := v.2
+        simp only [mulVecLin_apply, Matrix.mulVec_mulVec, hQP, Matrix.one_mulVec] }
+  let eKer : LinearMap.ker (P * (J - lam • 1) ^ m * Q).mulVecLin ≃ₗ[ℂ]
+      LinearMap.ker ((J - lam • 1) ^ m).mulVecLin :=
+    { toFun := fun v ↦ ⟨L v.val, by
+        rw [LinearMap.mem_ker, mulVecLin_apply]
+        have hv : (P * (J - lam • 1) ^ m * Q) *ᵥ v.val = 0 := v.property
         have hmul := congrArg (Q *ᵥ ·) hv
         simp only [Matrix.mulVec_mulVec, Matrix.mulVec_zero] at hmul
         have hsimp : Q * (P * (J - lam • 1) ^ m * Q) = (J - lam • 1) ^ m * Q := by
@@ -349,19 +350,19 @@ private theorem finrank_ker_sub_smul_pow_conj (P Q J : Matrix ι ι ℂ)
             _ = (J - lam • 1) ^ m * Q := by rw [hQP, Matrix.one_mul]
         rw [hsimp, ← Matrix.mulVec_mulVec] at hmul
         exact hmul⟩
-      invFun := fun w ↦ ⟨L.symm w.1, by
-        rw [LinearMap.mem_ker, toLin'_apply]
-        have hw : (J - lam • 1) ^ m *ᵥ w.1 = 0 := w.2
+      invFun := fun w ↦ ⟨L.symm w.val, by
+        rw [LinearMap.mem_ker, mulVecLin_apply]
+        have hw : (J - lam • 1) ^ m *ᵥ w.val = 0 := w.property
         calc
-          (P * (J - lam • 1) ^ m * Q) *ᵥ (P *ᵥ w.1) =
-              P *ᵥ ((J - lam • 1) ^ m *ᵥ ((Q * P) *ᵥ w.1)) := by
+          (P * (J - lam • 1) ^ m * Q) *ᵥ (P *ᵥ w.val) =
+              P *ᵥ ((J - lam • 1) ^ m *ᵥ ((Q * P) *ᵥ w.val)) := by
             simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
-          _ = P *ᵥ ((J - lam • 1) ^ m *ᵥ w.1) := by rw [hQP, Matrix.one_mulVec]
+          _ = P *ᵥ ((J - lam • 1) ^ m *ᵥ w.val) := by rw [hQP, Matrix.one_mulVec]
           _ = 0 := by rw [hw, Matrix.mulVec_zero]⟩
       map_add' := fun _ _ ↦ Subtype.ext (map_add L _ _)
       map_smul' := fun _ _ ↦ Subtype.ext (map_smul L _ _)
-      left_inv := fun v ↦ Subtype.ext (L.symm_apply_apply v.1)
-      right_inv := fun w ↦ Subtype.ext (L.apply_symm_apply w.1) }
+      left_inv := fun v ↦ Subtype.ext (L.symm_apply_apply v.val)
+      right_inv := fun w ↦ Subtype.ext (L.apply_symm_apply w.val) }
   exact LinearEquiv.finrank_eq eKer
 
 /-- Weyr characteristic of a matrix in Jordan normal form: the kernel dimension
@@ -371,7 +372,7 @@ theorem finrank_ker_sub_smul_pow_of_jordanSimilarity {K : ℕ}
     (P Q X : Matrix ι ι ℂ) (hPQ : P * Q = 1) (hQP : Q * P = 1)
     (hX : X = P * (jordanBlockDirectSum D a).submatrix e e * Q)
     (lam : ℂ) (m : ℕ) :
-    Module.finrank ℂ (LinearMap.ker (((X - lam • 1) ^ m).toLin')) =
+    Module.finrank ℂ (LinearMap.ker (((X - lam • 1) ^ m).mulVecLin)) =
       ∑ i : Fin K, if a i = lam then min (D i) m else 0 := by
   rw [hX, finrank_ker_sub_smul_pow_conj P Q _ hPQ hQP,
     finrank_ker_sub_smul_pow_submatrix _ e,
@@ -505,18 +506,19 @@ theorem l2_opNorm_pow_jordanConditionNumber_bounds_of_isJordanMatrix [Nonempty �
 
 /-! ### Identification of `maxGenEigenspaceIndex` and diagonalizability -/
 
+omit [DecidableEq ι] in
 private theorem eigenspace_eq_genEigenspace_one (X : Matrix ι ι ℂ) (lam : ℂ) :
-    Module.End.eigenspace X.toLin' lam = Module.End.genEigenspace X.toLin' lam (1 : ℕ) := by
+    Module.End.eigenspace X.mulVecLin lam = Module.End.genEigenspace X.mulVecLin lam (1 : ℕ) := by
   rw [Module.End.genEigenspace_nat, pow_one]
   ext v
   simp [sub_eq_zero]
 
 private theorem genEigenspace_toLin'_eq_ker_sub_smul_pow (X : Matrix ι ι ℂ) (lam : ℂ) (m : ℕ) :
-    Module.End.genEigenspace X.toLin' lam m = LinearMap.ker (((X - lam • 1) ^ m).toLin') := by
+    Module.End.genEigenspace X.mulVecLin lam m = LinearMap.ker (((X - lam • 1) ^ m).mulVecLin) := by
   rw [Module.End.genEigenspace_nat]
   congr 1
-  have h1 : (X.toLin' : Module.End ℂ (ι → ℂ)) - lam • (1 : Module.End ℂ (ι → ℂ)) =
-      (X - lam • 1).toLin' := by
+  have h1 : (X.mulVecLin : Module.End ℂ (ι → ℂ)) - lam • (1 : Module.End ℂ (ι → ℂ)) =
+      (X - lam • 1).mulVecLin := by
     ext v i
     simp
   rw [h1]
@@ -525,7 +527,7 @@ private theorem genEigenspace_toLin'_eq_ker_sub_smul_pow (X : Matrix ι ι ℂ) 
     ext v i
     simp
   | succ k ih =>
-    rw [pow_succ, pow_succ, ih, Matrix.toLin'_mul]
+    rw [pow_succ, pow_succ, ih, Matrix.mulVecLin_mul]
     rfl
 
 /-- For any matrix in Jordan normal form, `maxGenEigenspaceIndex` at `λ` equals
@@ -536,17 +538,17 @@ theorem maxGenEigenspaceIndex_eq_sup_jordanBlock_dim {K : ℕ}
     (P Q X : Matrix ι ι ℂ)
     (hPQ : P * Q = 1) (hQP : Q * P = 1)
     (hX : X = P * (jordanBlockDirectSum D a).submatrix e e * Q) (lam : ℂ) :
-    Module.End.maxGenEigenspaceIndex X.toLin' lam =
+    Module.End.maxGenEigenspaceIndex X.mulVecLin lam =
       (Finset.univ.filter fun i : Fin K ↦ a i = lam).sup D := by
   let M : ℕ := (Finset.univ.filter fun i : Fin K ↦ a i = lam).sup D
   let seq : ℕ →o Submodule ℂ (ι → ℂ) :=
-    (Module.End.genEigenspace X.toLin' lam).comp WithTop.coeOrderHom.toOrderHom
+    (Module.End.genEigenspace X.mulVecLin lam).comp WithTop.coeOrderHom.toOrderHom
   change monotonicSequenceLimitIndex seq = M
   rw [monotonicSequenceLimitIndex]
   have hfin : ∀ m : ℕ, Module.finrank ℂ (seq m) =
       ∑ i : Fin K, if a i = lam then min (D i) m else 0 := by
     intro m
-    change Module.finrank ℂ (Module.End.genEigenspace X.toLin' lam m) = _
+    change Module.finrank ℂ (Module.End.genEigenspace X.mulVecLin lam m) = _
     rw [genEigenspace_toLin'_eq_ker_sub_smul_pow]
     exact finrank_ker_sub_smul_pow_of_jordanSimilarity D a e P Q X hPQ hQP hX lam m
   have hM_mem : M ∈ {n : ℕ | ∀ m, n ≤ m → seq n = seq m} := by
@@ -596,8 +598,8 @@ theorem hasEigenvalue_iff_exists_jordanBlock {K : ℕ}
     (hD : ∀ i, 0 < D i) (P Q X : Matrix ι ι ℂ)
     (hPQ : P * Q = 1) (hQP : Q * P = 1)
     (hX : X = P * (jordanBlockDirectSum D a).submatrix e e * Q) (lam : ℂ) :
-    Module.End.HasEigenvalue X.toLin' lam ↔ ∃ i : Fin K, a i = lam := by
-  have h1 : Module.finrank ℂ (Module.End.eigenspace X.toLin' lam) =
+    Module.End.HasEigenvalue X.mulVecLin lam ↔ ∃ i : Fin K, a i = lam := by
+  have h1 : Module.finrank ℂ (Module.End.eigenspace X.mulVecLin lam) =
       ∑ i : Fin K, if a i = lam then 1 else 0 := by
     rw [eigenspace_eq_genEigenspace_one, genEigenspace_toLin'_eq_ker_sub_smul_pow,
       finrank_ker_sub_smul_pow_of_jordanSimilarity D a e P Q X hPQ hQP hX lam 1]
@@ -607,13 +609,13 @@ theorem hasEigenvalue_iff_exists_jordanBlock {K : ℕ}
     · rfl
   constructor
   · intro hlam
-    have hpos : 0 < Module.finrank ℂ (Module.End.eigenspace X.toLin' lam) :=
+    have hpos : 0 < Module.finrank ℂ (Module.End.eigenspace X.mulVecLin lam) :=
       Module.finrank_pos_iff.mpr (Submodule.nontrivial_iff_ne_bot.mpr hlam)
     rw [h1] at hpos
     obtain ⟨i, _, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero hpos.ne'
     exact ⟨i, by by_contra hne; simp [hne] at hi⟩
   · rintro ⟨i, rfl⟩
-    have hpos : 0 < Module.finrank ℂ (Module.End.eigenspace X.toLin' (a i)) := by
+    have hpos : 0 < Module.finrank ℂ (Module.End.eigenspace X.mulVecLin (a i)) := by
       rw [h1]
       exact Finset.sum_pos' (fun j _ ↦ by split_ifs <;> omega)
         ⟨i, Finset.mem_univ i, by simp⟩
@@ -626,13 +628,13 @@ theorem forall_jordanBlock_dim_eq_one_of_forall_maxGenEigenspace_eq_eigenspace {
     (hD : ∀ i, 0 < D i) (P Q X : Matrix ι ι ℂ)
     (hPQ : P * Q = 1) (hQP : Q * P = 1)
     (hX : X = P * (jordanBlockDirectSum D a).submatrix e e * Q)
-    (hdiag : ∀ lam : ℂ, Module.End.maxGenEigenspace X.toLin' lam =
-      Module.End.eigenspace X.toLin' lam) :
+    (hdiag : ∀ lam : ℂ, Module.End.maxGenEigenspace X.mulVecLin lam =
+      Module.End.eigenspace X.mulVecLin lam) :
     ∀ i : Fin K, D i = 1 := by
   intro i
-  have hidx : Module.End.maxGenEigenspaceIndex X.toLin' (a i) ≤ 1 := by
+  have hidx : Module.End.maxGenEigenspaceIndex X.mulVecLin (a i) ≤ 1 := by
     let seq : ℕ →o Submodule ℂ (ι → ℂ) :=
-      (Module.End.genEigenspace X.toLin' (a i)).comp WithTop.coeOrderHom.toOrderHom
+      (Module.End.genEigenspace X.mulVecLin (a i)).comp WithTop.coeOrderHom.toOrderHom
     change monotonicSequenceLimitIndex seq ≤ 1
     rw [monotonicSequenceLimitIndex]
     refine Nat.sInf_le ?_
@@ -640,11 +642,11 @@ theorem forall_jordanBlock_dim_eq_one_of_forall_maxGenEigenspace_eq_eigenspace {
     have hle1 : seq 1 ≤ seq m := seq.monotone hm
     have hle2 : seq m ≤ seq 1 := by
       calc
-        Module.End.genEigenspace X.toLin' (a i) m ≤
-            Module.End.maxGenEigenspace X.toLin' (a i) :=
-          Module.End.genEigenspace_le_maximal X.toLin' (a i) m
-        _ = Module.End.eigenspace X.toLin' (a i) := hdiag (a i)
-        _ = Module.End.genEigenspace X.toLin' (a i) (1 : ℕ) :=
+        Module.End.genEigenspace X.mulVecLin (a i) m ≤
+            Module.End.maxGenEigenspace X.mulVecLin (a i) :=
+          Module.End.genEigenspace_le_maximal X.mulVecLin (a i) m
+        _ = Module.End.eigenspace X.mulVecLin (a i) := hdiag (a i)
+        _ = Module.End.genEigenspace X.mulVecLin (a i) (1 : ℕ) :=
           eigenspace_eq_genEigenspace_one X (a i)
     exact le_antisymm hle1 hle2
   rw [maxGenEigenspaceIndex_eq_sup_jordanBlock_dim D a e P Q X hPQ hQP hX (a i)] at hidx
@@ -660,31 +662,32 @@ theorem exists_diagonal_similarity_iff_forall_maxGenEigenspace_eq_eigenspace
     (X : Matrix ι ι ℂ) :
     (∃ P Q : Matrix ι ι ℂ, ∃ d : ι → ℂ,
         P * Q = 1 ∧ Q * P = 1 ∧ X = P * diagonal d * Q) ↔
-      ∀ lam : ℂ, Module.End.maxGenEigenspace X.toLin' lam =
-        Module.End.eigenspace X.toLin' lam := by
+      ∀ lam : ℂ, Module.End.maxGenEigenspace X.mulVecLin lam =
+        Module.End.eigenspace X.mulVecLin lam := by
   constructor
   · rintro ⟨P, Q, d, hPQ, hQP, hX⟩ lam
     apply le_antisymm _ Module.End.eigenspace_le_maxGenEigenspace
     rw [Module.End.maxGenEigenspace_eq, eigenspace_eq_genEigenspace_one]
-    by_cases h0 : Module.End.maxGenEigenspaceIndex X.toLin' lam = 0
+    by_cases h0 : Module.End.maxGenEigenspaceIndex X.mulVecLin lam = 0
     · rw [h0]
-      exact (Module.End.genEigenspace X.toLin' lam).monotone (by simp)
-    · set m : ℕ := Module.End.maxGenEigenspaceIndex X.toLin' lam
-      have hle : Module.End.genEigenspace X.toLin' lam (1 : ℕ) ≤
-          Module.End.genEigenspace X.toLin' lam m :=
-        (Module.End.genEigenspace X.toLin' lam).monotone (by exact_mod_cast Nat.pos_of_ne_zero h0)
+      exact (Module.End.genEigenspace X.mulVecLin lam).monotone (by simp)
+    · set m : ℕ := Module.End.maxGenEigenspaceIndex X.mulVecLin lam
+      have hle : Module.End.genEigenspace X.mulVecLin lam (1 : ℕ) ≤
+          Module.End.genEigenspace X.mulVecLin lam m :=
+        (Module.End.genEigenspace X.mulVecLin lam).monotone
+          (by exact_mod_cast Nat.pos_of_ne_zero h0)
       refine (Submodule.eq_of_le_of_finrank_eq hle ?_).ge
       rw [genEigenspace_toLin'_eq_ker_sub_smul_pow, genEigenspace_toLin'_eq_ker_sub_smul_pow,
         hX, finrank_ker_sub_smul_pow_conj P Q _ hPQ hQP,
         finrank_ker_sub_smul_pow_conj P Q _ hPQ hQP]
-      have hker_eq : LinearMap.ker (((diagonal d - lam • 1) ^ m).toLin') =
-            LinearMap.ker ((diagonal d - lam • 1).toLin') := by
+      have hker_eq : LinearMap.ker (((diagonal d - lam • 1) ^ m).mulVecLin) =
+            LinearMap.ker ((diagonal d - lam • 1).mulVecLin) := by
         have hsub : diagonal d - lam • (1 : Matrix ι ι ℂ) = diagonal (fun i ↦ d i - lam) := by
           ext i j
           by_cases h : i = j <;> simp [h]
         rw [hsub, diagonal_pow]
         ext v
-        simp only [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.mulVec_diagonal,
+        simp only [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVec_diagonal,
           funext_iff, Pi.zero_apply, Pi.pow_apply, mul_eq_zero, pow_eq_zero_iff h0]
       rw [pow_one, hker_eq]
   · intro hdiag

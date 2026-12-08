@@ -100,7 +100,7 @@ theorem range_listProd_one_sub_eq_ker_sum
   apply le_antisymm
   · rintro v ⟨x, rfl⟩
     rw [mem_ker]
-    simp only [sum_apply]
+    simp only [LinearMap.sum_apply]
     apply Finset.sum_eq_zero
     intro i _
     have hkill := mul_list_prod_one_sub_eq_zero Ps hpair hidem

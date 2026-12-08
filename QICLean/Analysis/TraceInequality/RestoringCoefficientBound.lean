@@ -60,7 +60,7 @@ private theorem trace_mul_diagonal_mul_re (hM : M.IsHermitian) (w : n → ℝ) :
       ∑ x, ∑ y, w x * ‖M y x‖ ^ 2 := by
   rw [trace_mul_cycle, trace_mul_comm (M * M)]
   simp only [trace, diag_apply, diagonal_mul]
-  simp only [mul_apply, Finset.mul_sum, Complex.re_sum]
+  simp only [Matrix.mul_apply, Finset.mul_sum, Complex.re_sum]
   apply Finset.sum_congr rfl
   intro x _
   apply Finset.sum_congr rfl

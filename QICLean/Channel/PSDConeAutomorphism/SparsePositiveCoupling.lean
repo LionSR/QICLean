@@ -86,13 +86,9 @@ theorem exists_probability_coupling [Nonempty α] [Nonempty β]
     mem_convexHull_of_exists_fintype (fun ij : α × β => a ij.1 * b ij.2) atom
       (fun ij => mul_nonneg (ha ij.1) (hb ij.2)) hWeights
       (fun ij => Set.mem_range_self ij) hVector
-  let t : Finset E := Caratheodory.minCardFinsetOfMemConvexHull hx
-  have ht : (t : Set E) ⊆ Set.range atom :=
-    Caratheodory.minCardFinsetOfMemConvexHull_subseteq hx
-  have hAff : AffineIndependent ℝ ((↑) : t → E) :=
-    Caratheodory.affineIndependent_minCardFinsetOfMemConvexHull hx
-  have hConv : (a, b) ∈ convexHull ℝ (t : Set E) :=
-    Caratheodory.mem_minCardFinsetOfMemConvexHull hx
+  rw [convexHull_eq_union] at hx
+  simp only [Set.mem_iUnion, exists_prop] at hx
+  obtain ⟨t, ht, hAff, hConv⟩ := hx
   obtain ⟨w, hw, hwSum, hwVector⟩ := Finset.mem_convexHull'.mp hConv
   have hRow (x : t) : rowTotal (x : E) = 1 := by
     obtain ⟨ij, hij⟩ := ht x.property
@@ -191,6 +187,7 @@ end SparseCoupling
 
 namespace Matrix
 
+set_option maxRecDepth 2048 in
 private theorem unit_spectral_decomposition {n : Type*} [Fintype n]
     {A : Matrix n n ℂ} (hA : A.PosSemidef) :
     ∃ (w : Fin A.rank → ℝ) (u : Fin A.rank → n → ℂ),

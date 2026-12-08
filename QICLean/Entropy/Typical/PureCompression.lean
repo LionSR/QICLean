@@ -62,7 +62,7 @@ theorem IsHermitian.spectralSelectionEmbedding_mul_conjTranspose {ρ : Matrix A 
     hρ.spectralSelectionEmbedding E * (hρ.spectralSelectionEmbedding E)ᴴ =
       hρ.spectralSelection E := by
   ext a b
-  simp only [spectralSelectionEmbedding, conjTranspose_submatrix, mul_apply,
+  simp only [spectralSelectionEmbedding, conjTranspose_submatrix, Matrix.mul_apply,
     Finset.univ_eq_attach, submatrix_apply, id_eq, eigenvectorUnitary_apply,
     conjTranspose_apply, RCLike.star_def, spectralSelection, Unitary.conjStarAlgAut_apply,
     star_eq_conjTranspose, diagonal_apply, mul_ite, mul_one, mul_zero,
@@ -88,7 +88,7 @@ private theorem kronecker_one_mulVec_matrix {R S : Type*} [Fintype S]
       (fun x : R × B ↦ (J * C) x.1 x.2) := by
   ext x
   simp [mulVec, dotProduct, Fintype.sum_prod_type, kroneckerMap_apply,
-    one_apply, Matrix.mul_apply]
+    Matrix.one_apply, Matrix.mul_apply]
 
 variable (ψ : EuclideanSpace ℂ (A × B)) (E : Finset A)
 

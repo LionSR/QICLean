@@ -50,7 +50,7 @@ variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {k m n : ℕ}
 theorem mul_permOp_apply {G X : Type*} [Group G] [Fintype X] [DecidableEq X]
     (act : G →* Equiv.Perm X) (g : G) (M : Matrix X X ℂ) (x y : X) :
     (M * permOp act g) x y = M x (act g y) := by
-  rw [mul_apply, Finset.sum_eq_single (act g y)]
+  rw [Matrix.mul_apply, Finset.sum_eq_single (act g y)]
   · rw [permOp_apply_apply, ite_eq_left rfl, mul_one]
   · intro z _ hz
     rw [permOp_apply_apply, ite_eq_right (fun h => hz h.symm), mul_zero]
@@ -205,7 +205,7 @@ theorem continuous_coherentExpect (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ)
   have hv : ∀ x : Fin m → Ω, Continuous fun θ : Ω → ℂ => tensorVec m θ x := fun x =>
     continuous_finsetProd _ fun j _ => continuous_apply _
   change Continuous fun θ => (G * coherentProj m θ).trace
-  simp only [coherentProj, trace, diag_apply, mul_apply, vecMulVec_apply, Pi.star_apply]
+  simp only [coherentProj, trace, diag_apply, Matrix.mul_apply, vecMulVec_apply, Pi.star_apply]
   exact continuous_finsetSum _ fun x _ => continuous_finsetSum _ fun y _ =>
     continuous_const.mul ((hv y).mul (hv x).star)
 

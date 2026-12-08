@@ -38,8 +38,8 @@ theorem partialTraceRight_mul_one_kronecker (A : Matrix (X × Y) (X × Y) ℂ)
       partialTraceRight (((1 : Matrix X X ℂ) ⊗ₖ T) * A) := by
   classical
   ext i j
-  simp only [partialTraceRight_apply, mul_apply, Fintype.sum_prod_type,
-    kroneckerMap_apply, one_apply, mul_ite, ite_mul, one_mul, zero_mul, mul_zero]
+  simp only [partialTraceRight_apply, Matrix.mul_apply, Fintype.sum_prod_type,
+    kroneckerMap_apply, Matrix.one_apply, mul_ite, ite_mul, one_mul, zero_mul, mul_zero]
   simp only [Finset.sum_ite_irrel, Finset.sum_const_zero,
     Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rw [Finset.sum_comm]

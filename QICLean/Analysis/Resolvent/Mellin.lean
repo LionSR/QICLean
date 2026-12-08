@@ -52,7 +52,9 @@ theorem integral_inv_add_sub_inv_one_add {l : ℝ} (hl : 0 < l) :
     apply ContinuousAt.continuousWithinAt
     apply ContinuousAt.sub
     · exact (continuousAt_const.add continuousAt_id).log (by simp; linarith)
-    · exact (continuousAt_const.add continuousAt_id).log (by simp)
+    · exact (continuousAt_const.add continuousAt_id).log (by
+        change (1 : ℝ) + 0 ≠ 0
+        norm_num)
   have hlim : Tendsto F atTop (𝓝 0) := by
     have h : Tendsto (fun v : ℝ => (l + v) / (1 + v)) atTop (𝓝 1) := by
       have := ((tendsto_const_nhds (x := l - 1)).div_atTop
@@ -80,6 +82,13 @@ theorem integral_inv_add_sub_inv_one_add {l : ℝ} (hl : 0 < l) :
       exact sub_nonpos.2 (inv_anti₀ (by linarith : 0 < 1 + x) (by linarith : 1 + x ≤ l + x))
   refine ⟨hint, ?_⟩
   rw [integral_Ioi_of_hasDerivAt_of_tendsto hcont hderiv hint hlim, hF0, zero_sub]
+
+/-- The difference of the scalar resolvents is continuous at a positive argument. -/
+theorem continuousAt_inv_add_sub_inv_one_add {l v : ℝ} (hl : 0 < l) (hv : 0 < v) :
+    ContinuousAt (fun x : ℝ => (l + x)⁻¹ - (1 + x)⁻¹) v := by
+  have hc₁ : ContinuousAt (fun x : ℝ => l + x) v := continuousAt_const.add continuousAt_id
+  have hc₂ : ContinuousAt (fun x : ℝ => 1 + x) v := continuousAt_const.add continuousAt_id
+  exact (hc₁.inv₀ (ne_of_gt (add_pos hl hv))).sub (hc₂.inv₀ (ne_of_gt (add_pos one_pos hv)))
 
 namespace Complex
 
@@ -137,8 +146,8 @@ theorem integral_cpow_div_add {l : ℝ} (hl : 0 < l) {z : ℂ} (h1 : -1 < z.re) 
       simp only [f]; push_cast; ring
     have hcpow : (f t : ℂ) ^ z = (l : ℂ) ^ z * (t : ℂ) ^ z * ((1 - t : ℝ) : ℂ) ^ (-z) := by
       rw [show f t = (l * t) * (1 - t)⁻¹ by simp only [f]; ring]
-      rw [Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg (by positivity) (by positivity),
-        Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg hl.le ht0.le, Complex.ofReal_inv,
+      rw [Complex.ofReal_mul, Complex.ofReal_mul_cpow (by positivity) _ _,
+        Complex.ofReal_mul, Complex.ofReal_mul_cpow hl.le _ _, Complex.ofReal_inv,
         Complex.inv_cpow _ _ (by
           rw [Complex.arg_ofReal_of_nonneg h1t.le]; exact Real.pi_pos.ne),
         ← Complex.cpow_neg]
@@ -235,7 +244,8 @@ theorem integrableOn_rpow_mul_abs_inv_sub {l : ℝ} (hl : 0 < l) :
     refine ContinuousAt.mul (Real.continuousAt_rpow_const _ _ (Or.inl hv'.ne')) ?_
     refine ContinuousAt.abs (ContinuousAt.sub ?_ ?_)
     · exact (continuousAt_const.add continuousAt_id).inv₀ (ne_of_gt (by dsimp; linarith))
-    · exact (continuousAt_const.add continuousAt_id).inv₀ (ne_of_gt (by dsimp; linarith))
+    · exact (continuousAt_const.add continuousAt_id).inv₀
+        (show (1 : ℝ) + v ≠ 0 from (add_pos zero_lt_one hv').ne')
   · refine (ae_restrict_iff' measurableSet_Ioi).2 (Filter.Eventually.of_forall fun v hv => ?_)
     have hv' : (0 : ℝ) < v := hv
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (Real.rpow_nonneg hv'.le _) (abs_nonneg _)),
@@ -254,6 +264,19 @@ theorem integrableOn_rpow_mul_abs_inv_sub {l : ℝ} (hl : 0 < l) :
       show |1 - l| / l * (v ^ (-(1 / 2 : ℝ)) / (1 + v)) =
         |1 - l| * (v ^ (-(1 / 2 : ℝ)) / (1 + v)) / l by ring]
     exact div_le_div_of_nonneg_left (by positivity) hl (by linarith)
+
+private theorem continuousAt_mellinFactor (l w : ℂ) [NeZero l] (hs : sin (π * w) ≠ 0) :
+    ContinuousAt (fun ε : ℝ => -(π / sin (π * (w - ε))) * (l ^ (w - ε) - 1)) 0 := by
+  have hshift : Continuous (fun ε : ℝ => w - (ε : ℂ)) :=
+    continuous_const.sub Complex.continuous_ofReal
+  have hscaled : Continuous (fun ε : ℝ => (π : ℂ) * (w - ε)) :=
+    (continuous_const : Continuous (fun _ : ℝ => (π : ℂ))).mul hshift
+  have hsin : Continuous (fun ε : ℝ => sin (π * (w - ε))) := Complex.continuous_sin.comp hscaled
+  have hnonzero : sin (π * (w - ((0 : ℝ) : ℂ))) ≠ 0 := by
+    simpa only [Complex.ofReal_zero, sub_zero] using hs
+  have hpow : Continuous (fun ε : ℝ => l ^ (w - ε)) := (continuous_const_cpow l).comp hshift
+  exact ((continuousAt_const.div hsin.continuousAt hnonzero).neg).mul
+    (hpow.continuousAt.sub continuousAt_const)
 
 /-- **The resolvent integral on the imaginary axis.**  For `λ > 0` and real `u ≠ 0`,
 `∫₀^∞ v^{-iu} (1 / (λ + v) - 1 / (1 + v)) dv = -(π / sin (-iπu)) (λ^{-iu} - 1)`.
@@ -281,14 +304,9 @@ theorem integral_cpow_imag_mul_inv_sub {l : ℝ} (hl : 0 < l) {u : ℝ} (hu : u 
       (𝓝[>] 0) (𝓝 (-(π / sin (π * w)) * ((l : ℂ) ^ w - 1))) := by
     have hl0 : (l : ℂ) ≠ 0 := ofReal_ne_zero.2 hl.ne'
     have : NeZero (l : ℂ) := ⟨hl0⟩
-    have hc : ContinuousAt (fun ε : ℝ => -(π / sin (π * (w - ε))) * ((l : ℂ) ^ (w - ε) - 1)) 0 := by
-      have hs : ContinuousAt (fun ε : ℝ => sin (π * (w - ε))) 0 := by fun_prop
-      have hs0 : sin (π * (w - ((0 : ℝ) : ℂ))) ≠ 0 := by simpa using hsin
-      refine ContinuousAt.mul (ContinuousAt.neg (continuousAt_const.div hs hs0)) ?_
-      refine ContinuousAt.sub ?_ continuousAt_const
-      exact (continuous_const_cpow (l : ℂ)).continuousAt.comp (by fun_prop)
-    have := hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
-    simpa using this
+    have hc := continuousAt_mellinFactor (l : ℂ) w hsin
+    have hright := hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
+    simpa only [Complex.ofReal_zero, sub_zero] using hright
   -- the left-hand side converges by dominated convergence
   have hbound := integrableOn_rpow_mul_abs_inv_sub hl
   have hgint : IntegrableOn (fun v : ℝ => |g v|) (Ioi 0) :=
@@ -304,9 +322,8 @@ theorem integral_cpow_imag_mul_inv_sub {l : ℝ} (hl : 0 < l) {u : ℝ} (hu : u 
       have hv' : (0 : ℝ) < v := hv
       refine ContinuousAt.continuousWithinAt (ContinuousAt.mul ?_ ?_)
       · exact (continuousAt_ofReal_cpow_const _ _ (Or.inr hv'.ne'))
-      · refine Complex.continuous_ofReal.continuousAt.comp (ContinuousAt.sub ?_ ?_)
-        · exact (continuousAt_const.add continuousAt_id).inv₀ (ne_of_gt (by dsimp; linarith))
-        · exact (continuousAt_const.add continuousAt_id).inv₀ (ne_of_gt (by dsimp; linarith))
+      · exact Complex.continuous_ofReal.continuousAt.comp
+          (continuousAt_inv_add_sub_inv_one_add hl hv')
     · filter_upwards [hIoo] with ε hε
       refine (ae_restrict_iff' measurableSet_Ioi).2 (Filter.Eventually.of_forall fun v hv => ?_)
       have hv' : (0 : ℝ) < v := hv

@@ -73,6 +73,13 @@ def regularizedPatchFactorList (regions : Fin m → Finset V) (a : Fin m → ℝ
       (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (regions j)) ℂ) : List (Entropy.PatchFactor n) :=
   (List.ofFn fun j ↦ ⟨regions j, a j, x j⟩).reverse
 
+private theorem rpow_shift_decidableEq {ι : Type*} [Fintype ι]
+    (M : Matrix ι ι ℂ) (b r : ℝ) (d₁ d₂ : DecidableEq ι) :
+    (letI := d₁; (M + b • 1) ^ r) = (letI := d₂; (M + b • 1) ^ r) := by
+  have hd : d₁ = d₂ := Subsingleton.elim _ _
+  subst d₂
+  rfl
+
 /-- The ordered regularized output is the ordered patch-list output.
 Source: polynomial-PEPS Proposition 4.1, `03-patches.tex`, lines 68–99. -/
 theorem regularizedPatchOutput_eq_patchOutput
@@ -88,19 +95,15 @@ theorem regularizedPatchOutput_eq_patchOutput
         ManyBody.place (regions j)
           (Entropy.PatchFactor.filter b ⟨regions j, a j, x j⟩).2 := by
     unfold regularizedPatchFilter Entropy.PatchFactor.filter
-    have hp (d₁ d₂ : DecidableEq (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (regions j))) :
-        (letI := d₁; (x j + b • 1) ^ (-(a j) / 2)) =
-          (letI := d₂; (x j + b • 1) ^ (-(a j) / 2)) := by
-      exact congrArg
-        (fun d : DecidableEq (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (regions j)) ↦
-          letI := d; (x j + b • 1) ^ (-(a j) / 2)) (Subsingleton.elim d₁ d₂)
-    exact congrArg (ManyBody.place (X := fun v ↦ Fin (n v)) (regions j)) (hp _ _)
+    exact congrArg (ManyBody.place (X := fun v ↦ Fin (n v)) (regions j))
+      (rpow_shift_decidableEq (x j) b (-(a j) / 2) _ _)
   have hprod :
       regularizedPatchOperator (Out := fun v ↦ Fin (n v)) regions a b x =
         Entropy.liftProd ((regularizedPatchFactorList regions a x).map
           (Entropy.PatchFactor.filter b)) := by
-    simp only [regularizedPatchOperator, Entropy.liftProd, regularizedPatchFactorList,
-      List.map_reverse, List.map_ofFn, Function.comp_def, hL, Entropy.PatchFactor.filter]
+    unfold regularizedPatchOperator Entropy.liftProd regularizedPatchFactorList
+    simp only [List.map_reverse, List.map_ofFn, Function.comp_def, hL]
+    rfl
   rw [regularizedPatchOutput, Entropy.patchOutput, hprod]
   rfl
 

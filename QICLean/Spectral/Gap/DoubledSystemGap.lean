@@ -86,11 +86,11 @@ theorem doubledHamiltonian_mulVec {H : Matrix n n ℂ} {Ω : n → ℂ} {E₀ : 
   have hleft (i j : n) : ((H ⊗ₖ (1 : Matrix n n ℂ)) *ᵥ doubledVector Ω) (i, j) =
       (H *ᵥ Ω) i * Ω j := by
     simp [mulVec, dotProduct, doubledVector, kroneckerMap_apply,
-      Fintype.sum_prod_type, one_apply, Finset.sum_mul, mul_assoc]
+      Fintype.sum_prod_type, Matrix.one_apply, Finset.sum_mul, mul_assoc]
   have hright (i j : n) : (((1 : Matrix n n ℂ) ⊗ₖ H) *ᵥ doubledVector Ω) (i, j) =
       Ω i * (H *ᵥ Ω) j := by
     simp [mulVec, dotProduct, doubledVector, kroneckerMap_apply,
-      Fintype.sum_prod_type, one_apply, Finset.mul_sum, mul_comm, mul_left_comm]
+      Fintype.sum_prod_type, Matrix.one_apply, Finset.mul_sum, mul_comm, mul_left_comm]
   ext ⟨i, j⟩
   simp only [doubledHamiltonian, add_mulVec, Pi.add_apply, hleft, hright, hΩ,
     Pi.smul_apply, smul_eq_mul, doubledVector]
@@ -127,8 +127,8 @@ theorem tensorSum_gap_eq {m : Type*} [DecidableEq m]
         (delta : ℂ) • ((1 - vecMulVec u (star u)) ⊗ₖ
           (1 - vecMulVec v (star v))) := by
   ext ⟨i, j⟩ ⟨k, l⟩
-  simp only [sub_apply, add_apply, smul_apply, smul_eq_mul, kroneckerMap_apply,
-    vecMulVec_apply, Pi.star_apply, star_mul, one_apply, Prod.mk.injEq]
+  simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, kroneckerMap_apply,
+    vecMulVec_apply, Pi.star_apply, star_mul, Matrix.one_apply, Prod.mk.injEq]
   push_cast
   by_cases hik : i = k <;> by_cases hjl : j = l <;>
     simp only [hik, hjl, and_self, and_false, false_and, ite_true, ite_false] <;> ring

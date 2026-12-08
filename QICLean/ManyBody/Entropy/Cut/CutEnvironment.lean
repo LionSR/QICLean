@@ -96,7 +96,7 @@ theorem cutEnvVector_leftApply_of_cutOperator_eq_kronecker_one (D : Finset V)
     ∑ x', K x x' * w ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm (x', y), b)
   simp_rw [hX]
   rw [← (ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm.sum_comp, Fintype.sum_prod_type]
-  simp [one_apply, Finset.sum_ite_eq]
+  simp [Matrix.one_apply, Finset.sum_ite_eq]
 
 /-- An operator lifted from the region `D` acts on the left factor of the cut at `D`. -/
 theorem cutEnvVector_leftApply_localLift (D : Finset V)
@@ -134,7 +134,7 @@ theorem cutEnvVector_leftApply_of_cutOperator_eq_one_kronecker (D : Finset V)
   rw
       [← (ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm.sum_comp, Fintype.sum_prod_type,
       Fintype.sum_prod_type]
-  simp [one_apply, kroneckerMap_apply, Finset.sum_ite_irrel, Finset.sum_ite_eq, mul_comm]
+  simp [Matrix.one_apply, kroneckerMap_apply, Finset.sum_ite_irrel, Finset.sum_ite_eq, mul_comm]
 
 omit [DecidableEq β] in
 /-- **An operator supported outside the region does not increase the Schmidt rank across it.**
@@ -168,7 +168,8 @@ theorem cutEnvVector_rightApply (D : Finset V) {β' : Type*} [Fintype β']
     ∑ p : ((v : {v // v ∉ D}) → Fin (n v)) × β,
       w ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm (x, p.1), p.2) * (1 ⊗ₖ M)ᵀ p (y, b)
   rw [Fintype.sum_prod_type]
-  simp [transpose_apply, kroneckerMap_apply, one_apply, Finset.sum_ite_irrel, Finset.sum_ite_eq]
+  simp [transpose_apply, kroneckerMap_apply, Matrix.one_apply, Finset.sum_ite_irrel,
+    Finset.sum_ite_eq]
 
 omit [DecidableEq β] in
 /-- An operator on the environment does not increase the Schmidt rank across `D`. -/
@@ -193,7 +194,7 @@ theorem schmidtRank_cutVector_slice_le (D : Finset V) (w : EuclideanSpace ℂ ((
       (WithLp.ofLp (ManyBody.cutVector D (WithLp.toLp 2 fun a ↦ w (a, b)))) =
       schmidtCoeffMatrix (WithLp.ofLp (cutEnvVector D w)) * F := by
     ext x y
-    rw [mul_apply, Finset.sum_eq_single (y, b)]
+    rw [Matrix.mul_apply, Finset.sum_eq_single (y, b)]
     · simp [F]
     · intro p _ hp
       simp [F, hp]

@@ -167,7 +167,7 @@ private theorem pairMarginal_swap
   rw [← partialTraceRight_submatrix_prod_equiv
     (Equiv.prodComm ((Fin Bᶜ.card → Q) × (Fin Bᶜ.card → C))
       ((Fin Bᶜ.card → V) × (Fin Bᶜ.card → R))) eBad]
-  congr 1
+  apply congrArg Matrix.partialTraceRight
   ext x y
   simp only [vecMulVec_apply, Pi.star_apply, RCLike.star_def, Equiv.arrowCongr,
     Equiv.coe_prodComm, Equiv.refl_symm, Equiv.coe_refl, CompTriple.comp_eq,

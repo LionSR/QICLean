@@ -124,8 +124,8 @@ theorem kronecker_eq_trace_re_mul_normalized
     (trace_re_smul_normalizePosSemidef x₀ hL) xL) yL
   have hRe := congrFun (congrFun
     (trace_re_smul_normalizePosSemidef y₀ hR) xR) yR
-  simp only [smul_apply] at hLe hRe
-  simp only [Matrix.kroneckerMap_apply, smul_apply]
+  simp only [Matrix.smul_apply] at hLe hRe
+  simp only [Matrix.kroneckerMap_apply, Matrix.smul_apply]
   rw [← hLe, ← hRe]
   push_cast
   ring

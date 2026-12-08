@@ -121,9 +121,9 @@ theorem exists_mem_spectrum_spectralRadius_eq [Nonempty ι] (A : Matrix ι ι �
   refine ⟨μ, hμ, hmax, ?_⟩
   rw [spectralRadius_eq_of_unital]
   refine le_antisymm (iSup₂_le fun ν hν => ?_) (le_iSup₂_of_le μ hμ ?_)
-  · rw [← ENNReal.ofReal_coe_nnreal, coe_nnnorm]
+  · rw [← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (hmax ν hν)
-  · rw [← ENNReal.ofReal_coe_nnreal, coe_nnnorm]
+  · rw [← ofReal_norm]
 
 omit [DecidableEq ι] in
 /-- **Weak Perron–Frobenius theorem.** A real matrix `M` with nonnegative entries over a
@@ -373,8 +373,8 @@ theorem spectralRadius_map_ofReal_eq_of_pos_vecMul_eq [Nonempty ι] {M : Matrix 
     exact (abs_nonneg r).trans this
   rw [spectralRadius_eq_of_unital]
   refine le_antisymm (iSup₂_le fun μ hμ => ?_) (le_iSup₂_of_le (r : ℂ) hr ?_)
-  · rw [← ENNReal.ofReal_coe_nnreal, coe_nnnorm]
+  · rw [← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (norm_le_of_mem_spectrum_of_pos_vecMul_eq hM hδ h hμ)
-  · rw [← ENNReal.ofReal_coe_nnreal, coe_nnnorm, Complex.norm_real, Real.norm_of_nonneg hr0]
+  · rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg hr0]
 
 end Matrix

@@ -75,7 +75,7 @@ def ofCells (cells : Finset Γ.Cell) (h : (cells : Set Γ.Cell).PairwiseDisjoint
 omit [Fintype S] [GateFamily G] in
 /-- A layer of one gate is the layer of gates on one cell. -/
 theorem single_eq_ofCells (b : Γ.Cell) (g : G (Γ.cell b) X X) :
-    single b g = ofCells {b} (by simp) fun c ↦ (Finset.mem_singleton.mp c.2).symm ▸ g :=
+    single b g = ofCells {b} (by simp) fun c ↦ (Finset.mem_singleton.mp c.property).symm ▸ g :=
   rfl
 
 omit [Fintype S] in
@@ -130,7 +130,7 @@ omit [Fintype S] [GateFamily G] in
 theorem cellCost_single (w : ∀ ⦃X Y : S → Type⦄ (b : Γ.Cell), G (Γ.cell b) X Y → ℕ)
     (b : Γ.Cell) (g : G (Γ.cell b) X X) : (single b g).cellCost w = w b g := by
   let : Unique (single b g).cells :=
-    ⟨⟨⟨b, Finset.mem_singleton_self b⟩⟩, fun c ↦ Subtype.ext (Finset.mem_singleton.mp c.2)⟩
+    ⟨⟨⟨b, Finset.mem_singleton_self b⟩⟩, fun c ↦ Subtype.ext (Finset.mem_singleton.mp c.property)⟩
   rw [cellCost, Fintype.sum_unique]
   rfl
 
@@ -153,8 +153,8 @@ change, as in a measurement or a preparation. -/
 def ofOnsite {X Y : S → Type} (o : (s : S) → KrausFamily (X s) (Y s)) : Layer Γ G X Y where
   cells := ∅
   pairwiseDisjoint := by simp
-  gate b := absurd b.2 (Finset.notMem_empty _)
-  onsite s := o s.1
+  gate b := absurd b.property (Finset.notMem_empty _)
+  onsite s := o s.val
 
 omit [Fintype S] [GateFamily G] in
 /-- An onsite layer has depth `0`. -/
@@ -169,7 +169,8 @@ theorem kraus_ofOnsite {X Y : S → Type} [∀ s, Fintype (X s)] [∀ s, Decidab
     (ofOnsite (Γ := Γ) (G := G) o).kraus ev i =
       piKronecker fun s ↦ (o s).op (i.2 ⟨s, by simp [ofOnsite]⟩) := by
   ext y x
-  rw [kraus, Fintype.prod_eq_one _ fun b ↦ absurd b.2 (Finset.notMem_empty _), one_mul, piKronecker]
+  rw [kraus, Fintype.prod_eq_one _ fun b ↦ absurd b.property (Finset.notMem_empty _),
+    one_mul, piKronecker]
   exact Fintype.prod_equiv (Equiv.subtypeUnivEquiv fun s ↦ by simp [ofOnsite]) _ _
     fun _ ↦ rfl
 
@@ -182,8 +183,8 @@ theorem map_krausFamily_ofOnsite {X Y : S → Type} [∀ s, Fintype (X s)] [∀ 
   rw [KrausFamily.map_apply, KrausFamily.map_apply]
   let e : (ofOnsite (Γ := Γ) (G := G) o).Index ≃ (prodFamily o).Index :=
     { toFun := fun i s ↦ i.2 ⟨s, by simp [ofOnsite]⟩
-      invFun := fun j ↦ (fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦ j s.1)
-      left_inv := fun i ↦ Prod.ext (funext fun b ↦ absurd b.2 (Finset.notMem_empty _)) rfl
+      invFun := fun j ↦ (fun b ↦ absurd b.property (Finset.notMem_empty _), fun s ↦ j s.val)
+      left_inv := fun i ↦ Prod.ext (funext fun b ↦ absurd b.property (Finset.notMem_empty _)) rfl
       right_inv := fun _ ↦ rfl }
   exact Fintype.sum_equiv e _ _ fun i ↦ by
     change (ofOnsite (Γ := Γ) (G := G) o).kraus ev i * ρ *
@@ -203,10 +204,10 @@ def measure (D : Finset S) : Layer Γ G X X :=
 /-- The outcome of a branch of the measurement of `D`: a configuration of `D`. -/
 def measure.outcome {D : Finset S} (i : (measure (Γ := Γ) (G := G) (X := X) D).Index) :
     RegionConfig X D :=
-  fun v ↦ cast (congrArg KrausFamily.Index (by simp [v.2] :
-    (if v.1 ∈ D then KrausFamily.measure (X v) else KrausFamily.single 1) =
+  fun v ↦ cast (congrArg KrausFamily.Index (by simp [v.property] :
+    (if v.val ∈ D then KrausFamily.measure (X v) else KrausFamily.single 1) =
       KrausFamily.measure (X v)))
-    (i.2 ⟨v.1, by simp [measure, ofOnsite]⟩)
+    (i.2 ⟨v.val, by simp [measure, ofOnsite]⟩)
 
 omit [∀ s, Fintype (X s)] in
 private theorem op_eq_of_eq_measure {α : Type} [Fintype α] [DecidableEq α]
@@ -239,7 +240,7 @@ theorem kraus_measure (ev : Interpretation G) (D : Finset S)
       KrausFamily.single 1).op (i.2 ⟨s, by simp [measure, ofOnsite]⟩)) (y s) (x s) =
       if y s = x s then 1 else 0 :=
     fun s hs ↦ (congrFun (congrFun (op_eq_of_eq_single (by simp [hs]) _) (y s)) (x s)).trans
-      (one_apply ..)
+      (Matrix.one_apply ..)
   by_cases h : (∀ v ∉ D, y v = x v) ∧
       measure.outcome i = (fun v : {v // v ∈ D} ↦ y v) ∧
         measure.outcome i = fun v : {v // v ∈ D} ↦ x v
@@ -260,7 +261,8 @@ theorem kraus_measure (ev : Interpretation G) (D : Finset S)
         by_contra hc
         push Not at hc
         exact h2 ⟨funext fun v ↦ (hc v).1, funext fun v ↦ (hc v).2⟩
-      exact Finset.prod_eq_zero (Finset.mem_univ v.1) ((hD v.1 v.2).trans (ite_eq_right hv))
+      exact Finset.prod_eq_zero (Finset.mem_univ v.val)
+        ((hD v.val v.property).trans (ite_eq_right hv))
     · push Not at h1
       obtain ⟨v, hv, hne⟩ := h1
       exact Finset.prod_eq_zero (Finset.mem_univ v) ((hN v hv).trans (ite_eq_right hne))
@@ -317,9 +319,9 @@ private theorem prodOn_apply
       prodOn r V l hl (fun v ↦ y v) (fun v ↦ x v) =
         (l.map fun c ↦ V c (fun v ↦ y v) (fun v ↦ x v)).prod
   | [], _ => by
-    simp only [prodOn, one_apply, List.map_nil, List.prod_nil, ite_eq_left_iff, zero_ne_one,
+    simp only [prodOn, Matrix.one_apply, List.map_nil, List.prod_nil, ite_eq_left_iff, zero_ne_one,
       imp_false, not_not]
-    exact funext fun v ↦ absurd v.2 (Finset.notMem_empty _)
+    exact funext fun v ↦ absurd v.property (Finset.notMem_empty _)
   | c :: l, hl => by
     change (V c ⊗ₖ prodOn r V l hl.of_cons)
       (regionUnionEquiv (disjoint_unionOf r hl) fun v ↦ y v)
@@ -336,7 +338,7 @@ private theorem prod_map_apply {α : Type} [Fintype α] [DecidableEq α]
           ((List.ofFn fun k ↦ (F (l.get k)).op (f k)).prod)ᴴ
   | [], ρ => by simp
   | c :: l, ρ => by
-    rw [List.map_cons, List.prod_cons, Module.End.mul_apply, prod_map_apply F l,
+    rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, prod_map_apply F l,
       KrausFamily.map_apply]
     refine Eq.trans ?_ ((Fin.consEquiv fun k : Fin (l.length + 1) ↦
       (F ((c :: l).get k)).Index).sum_comp _)
@@ -361,11 +363,11 @@ theorem kraus_ofCells (ev : Interpretation G) (cells : Finset Γ.Cell)
     (ofCells cells h g).kraus ev i =
       (l.map fun c : cells ↦ place (Γ.cell c) (ev (g c) (i.1 c))).prod := by
   have hpw : l.Pairwise (Disjoint on fun c : cells ↦ Γ.cell c) :=
-    hl.pairwise_of_forall_ne fun a _ b _ hab ↦ h a.2 b.2 fun e ↦ hab (Subtype.ext e)
+    hl.pairwise_of_forall_ne fun a _ b _ hab ↦ h a.property b.property fun e ↦ hab (Subtype.ext e)
   have hmem : ∀ v, v ∈ unionOf (fun c : cells ↦ Γ.cell c) l ↔ v ∈ cells.biUnion Γ.cell :=
     fun v ↦ by
       rw [mem_unionOf, Finset.mem_biUnion]
-      exact ⟨fun ⟨c, _, hv⟩ ↦ ⟨c, c.2, hv⟩, fun ⟨b, hb, hv⟩ ↦ ⟨⟨b, hb⟩, hall _, hv⟩⟩
+      exact ⟨fun ⟨c, _, hv⟩ ↦ ⟨c, c.property, hv⟩, fun ⟨b, hb, hv⟩ ↦ ⟨⟨b, hb⟩, hall _, hv⟩⟩
   rw [prod_place_eq_place_prodOn (fun c : cells ↦ Γ.cell c) _ l hpw]
   ext y x
   rw [place_apply, prodOn_apply _ _ y x l hpw, ← List.prod_toFinset _ hl,
@@ -377,7 +379,7 @@ theorem kraus_ofCells (ev : Interpretation G) (cells : Finset Γ.Cell)
       (KrausFamily.single (1 : Matrix (X s) (X s) ℂ)).op (i.2 s) (y s) (x s) =
         if ∀ v ∉ unionOf (fun c : cells ↦ Γ.cell c) l, y v = x v then 1 else 0 := by
     change ∏ s : {s // s ∉ cells.biUnion Γ.cell}, (1 : Matrix (X s) (X s) ℂ) (y s) (x s) = _
-    simp only [one_apply]
+    simp only [Matrix.one_apply]
     rw [Finset.prod_boole]
     simp only [Finset.mem_univ, true_implies, Subtype.forall, hmem]
   rw [hfree, mul_ite, mul_one, mul_zero]
@@ -404,7 +406,7 @@ theorem kraus_eq_prod_place_mul_piKronecker (ev : Interpretation G) (L : Layer �
   have hcell (b : L.cells) :
       (fun v : {v // v ∈ Γ.cell b} ↦ z v) = fun v : {v // v ∈ Γ.cell b} ↦ x v :=
     funext fun v ↦ show (if (v : S) ∈ D then x v else y v) = x v from
-      ite_eq_left (show (v : S) ∈ D from Finset.mem_biUnion.mpr ⟨b, b.2, v.2⟩)
+      ite_eq_left (show (v : S) ∈ D from Finset.mem_biUnion.mpr ⟨b, b.property, v.property⟩)
   have hfree (s : S) (hs : s ∉ D) : z s = y s := ite_eq_right hs
   have hD (s : S) (hs : ¬s ∉ D) : z s = x s := ite_eq_left (not_not.mp hs)
   have hu (s : S) (hs : ¬s ∉ D) : L.onsiteOp i s = 1 := dite_eq_right hs
@@ -416,11 +418,11 @@ theorem kraus_eq_prod_place_mul_piKronecker (ev : Interpretation G) (L : Layer �
   · rw [hK, piKronecker_apply, kraus_apply, ← Fintype.prod_subtype_mul_prod_subtype (· ∉ D)]
     simp only [hcell]
     rw [Fintype.prod_eq_one (fun s : {s // ¬s ∉ D} ↦ L.onsiteOp i s (z s) (x s))
-      fun s ↦ by rw [hu s s.2, hD s s.2, one_apply_eq],
+      fun s ↦ by rw [hu s s.property, hD s s.property, one_apply_eq],
       Fintype.prod_eq_one (fun s : L.Free ↦ (1 : Matrix (X s) (X s) ℂ) (y s) (z s))
-        fun s ↦ by rw [hfree s s.2, one_apply_eq], mul_one, mul_one]
+        fun s ↦ by rw [hfree s s.property, one_apply_eq], mul_one, mul_one]
     refine congrArg _ (Fintype.prod_congr _ _ fun s ↦ ?_)
-    rw [onsiteOp, dite_eq_left s.2, hfree s s.2]
+    rw [onsiteOp, dite_eq_left s.property, hfree s s.property]
   · intro w _ hw
     obtain ⟨s, hs⟩ := Function.ne_iff.mp hw
     by_cases hsD : s ∉ D
@@ -492,9 +494,9 @@ theorem map_ofLayer_ofOnsite_single (ev : Interpretation G) (V : ∀ s, Matrix (
       piKronecker V * ρ * (piKronecker V)ᴴ := by
   set L : Layer Γ G X Y := Layer.ofOnsite fun s ↦ KrausFamily.single (V s)
   have : Subsingleton L.Index := ⟨fun i j ↦ Prod.ext
-    (funext fun b : L.cells ↦ absurd b.2 (Finset.notMem_empty _))
+    (funext fun b : L.cells ↦ absurd b.property (Finset.notMem_empty _))
     (funext fun _ ↦ Subsingleton.elim (α := Unit) _ _)⟩
-  let i₀ : L.Index := (fun b ↦ absurd b.2 (Finset.notMem_empty _), fun _ ↦ ())
+  let i₀ : L.Index := (fun b ↦ absurd b.property (Finset.notMem_empty _), fun _ ↦ ())
   rw [ofLayer, map_step, Fintype.sum_subsingleton _ i₀, map_done, LinearMap.id_apply,
     Layer.kraus_ofOnsite]
   rfl

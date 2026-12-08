@@ -45,7 +45,7 @@ omit [Fintype m] [DecidableEq m] in
 theorem conjTranspose_mul_mul_embedMatrix (j : m ↪ n) (A : Matrix n n ℂ) :
     (embedMatrix j)ᴴ * A * embedMatrix j = A.submatrix j j := by
   ext c c'
-  simp only [mul_apply, conjTranspose_apply, embedMatrix, submatrix_apply]
+  simp only [Matrix.mul_apply, conjTranspose_apply, embedMatrix, submatrix_apply]
   rw [sum_eq_single (j c')]
   · rw [sum_eq_single (j c)]
     · simp
@@ -61,7 +61,7 @@ theorem conjTranspose_mul_embedMatrix (j : m ↪ n) :
   rw [Matrix.mul_one] at h
   rw [h]
   ext c c'
-  simp [submatrix_apply, one_apply, j.injective.eq_iff]
+  simp [submatrix_apply, Matrix.one_apply, j.injective.eq_iff]
 
 omit [DecidableEq m] in
 /-- Quadratic forms of `A` at `E v` are quadratic forms of the compression at `v`. -/

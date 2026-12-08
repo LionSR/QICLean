@@ -63,7 +63,7 @@ theorem fiveFactorCopiesEquiv_auxiliary_permOp (k : ℕ)
         y.1 = x.1 ∧ copyPerm (ι 3) k σ y.2.1 = x.2.1 ∧ y.2.2 = x.2.2 := by
       rw [← (fiveFactorCopiesEquiv ι k).injective.eq_iff, hC]
       simp only [Equiv.apply_symm_apply, Prod.ext_iff]
-    simp only [submatrix_apply, permOp_apply_apply, hc, kroneckerMap_apply, one_apply]
+    simp only [submatrix_apply, permOp_apply_apply, hc, kroneckerMap_apply, Matrix.one_apply]
     clear hC hR hc
     split_ifs <;> simp_all [eq_comm]
   · ext x y
@@ -72,7 +72,7 @@ theorem fiveFactorCopiesEquiv_auxiliary_permOp (k : ℕ)
         y.1 = x.1 ∧ y.2.1 = x.2.1 ∧ copyPerm (ι 4) k σ y.2.2 = x.2.2 := by
       rw [← (fiveFactorCopiesEquiv ι k).injective.eq_iff, hR]
       simp only [Equiv.apply_symm_apply, Prod.ext_iff]
-    simp only [submatrix_apply, permOp_apply_apply, hr, kroneckerMap_apply, one_apply]
+    simp only [submatrix_apply, permOp_apply_apply, hr, kroneckerMap_apply, Matrix.one_apply]
     clear hC hR hr
     split_ifs <;> simp_all [eq_comm]
 

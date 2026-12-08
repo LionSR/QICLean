@@ -94,7 +94,7 @@ theorem place_single_self_mulVec_apply {D : Finset S} (m : RegionConfig X D) (v 
     (fun a _ ha ↦ by rw [single_apply, ite_eq_right fun h ↦ ha h.2.symm, zero_mul])
     (fun h ↦ absurd (Finset.mem_univ m) h)]
   by_cases h : ∀ i (hi : i ∈ D), σ i = m ⟨i, hi⟩
-  · have hm : (fun v : {v // v ∈ D} ↦ σ v) = m := funext fun v ↦ h v.1 v.2
+  · have hm : (fun v : {v // v ∈ D} ↦ σ v) = m := funext fun v ↦ h v.val v.property
     rw [ite_eq_left h, single_apply, ite_eq_left ⟨hm.symm, rfl⟩, one_mul, ← hm]
     exact congrArg v ((cutEquiv X D).symm_apply_apply σ)
   · rw [ite_eq_right h, single_apply,
@@ -273,7 +273,7 @@ theorem pairGate₁_mem_unitaryGroup : pairGate₁ d ∈ unitaryGroup (Fin d × 
       fun a ↦ Equiv.subRight a : Equiv.Perm (Fin d × Fin d)) *
         (Qudit.fourier d ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) := by
     ext p q
-    simp only [pairGate₁, of_apply, mul_apply, kroneckerMap_apply, one_apply,
+    simp only [pairGate₁, of_apply, Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply,
       Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def,
       Option.some.injEq, ite_mul, one_mul, zero_mul, mul_ite, mul_one, mul_zero]
     rw [Fintype.sum_eq_single (p.1, p.2 - p.1) fun x hx ↦ by simp [Ne.symm hx]]
@@ -287,7 +287,7 @@ theorem pairGate₂_mem_unitaryGroup : pairGate₂ d ∈ unitaryGroup (Fin d × 
       Equiv.Perm.permMatrix ℂ (Equiv.prodShear (Equiv.refl (Fin d))
         fun a ↦ Equiv.addRight a : Equiv.Perm (Fin d × Fin d)) := by
     ext p q
-    simp only [pairGate₂, of_apply, mul_apply, kroneckerMap_apply, one_apply,
+    simp only [pairGate₂, of_apply, Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply,
       Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def,
       Option.some.injEq, mul_ite, mul_one, mul_zero]
     rw [Fintype.sum_prod_type, Finset.sum_eq_single q.1, Finset.sum_eq_single (q.2 - q.1)]
@@ -383,7 +383,7 @@ omit [NeZero d] in
 private theorem fourier_apply_pow (a b : Fin d) :
     Qudit.fourier d a b = Complex.invSqrt d *
       Complex.exp (2 * Real.pi * Complex.I / d) ^ ((a : ℕ) * b) := by
-  rw [Qudit.fourier_apply, ← Complex.exp_nat_mul]
+  rw [Qudit.fourier_apply, ← Complex.exp_natCast_mul]
   congr 2
   push_cast
   ring
@@ -473,7 +473,8 @@ theorem pre_mulVec (z : Config (Qudits S d)) {v : Config (Qudits S d) → ℂ}
     simp
   rw [hL, hG2, Pi.smul_apply, smul_eq_mul, hframe, ← mulVec_mulVec, ← mulVec_mulVec]
   simp only [piKronecker_update_one_mulVec_apply, sitePermOp_mulVec, Equiv.Perm.permMatrix,
-    PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq, mul_apply,
+    PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq,
+      Matrix.mul_apply,
     diagonal_apply, mul_ite, mul_zero, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
     Finset.sum_ite_eq', Finset.mem_univ, Equiv.subRight_apply, Function.update_apply,
     hce.symm, hcf.symm, hef.symm, ↓reduceIte]

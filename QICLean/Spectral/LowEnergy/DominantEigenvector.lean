@@ -61,8 +61,8 @@ theorem IsHermitian.re_trace_mul_eq_sum_eigenvalues_mul {σ : Matrix n n ℂ}
   rw [trace_mul_comm, hσ.trace_mul_re_eq_sum_eigenbasis]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [mul_comm]
-  congr 2
-  simp only [EuclideanSpace.inner_eq_star_dotProduct, mul_apply, star_apply,
+  apply congrArg (fun z : ℂ ↦ hσ.eigenvalues k * z.re)
+  simp only [EuclideanSpace.inner_eq_star_dotProduct, Matrix.mul_apply, star_apply,
     IsHermitian.eigenvectorUnitary_apply, toLpLin_apply, mulVec, dotProduct, Finset.sum_mul]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by

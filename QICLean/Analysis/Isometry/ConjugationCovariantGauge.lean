@@ -157,14 +157,14 @@ theorem sourceSkewForm_eq_reindex_complexInterleavedSkewFormFin {n : ℕ} (h : E
   rcases (interleavedSkewFinEquiv (n / 2)).symm ((finCongr _).symm i) with ⟨a, b⟩
   rcases (interleavedSkewFinEquiv (n / 2)).symm ((finCongr _).symm j) with ⟨c, e⟩
   fin_cases b <;> fin_cases e <;>
-    simp [kroneckerMap_apply, one_apply, symplecticY, apply_ite Complex.ofReal]
+    simp [kroneckerMap_apply, Matrix.one_apply, symplecticY, apply_ite Complex.ofReal]
 
 /-- The source skew form is real. -/
 theorem map_star_sourceSkewForm {n : ℕ} (h : Even n) :
     (sourceSkewForm h).map (starRingEnd ℂ) = sourceSkewForm h := by
   ext i j
   simp only [sourceSkewForm, reindex_apply, submatrix_apply, map_apply, kroneckerMap_apply,
-    one_apply]
+    Matrix.one_apply]
   rcases (evenPairEquiv h).symm i with ⟨a, b⟩
   rcases (evenPairEquiv h).symm j with ⟨c, e⟩
   fin_cases b <;> fin_cases e <;> split_ifs <;> simp [symplecticY]
@@ -173,8 +173,8 @@ theorem map_star_sourceSkewForm {n : ℕ} (h : Even n) :
 theorem transpose_sourceSkewForm {n : ℕ} (h : Even n) :
     (sourceSkewForm h)ᵀ = -sourceSkewForm h := by
   ext i j
-  simp only [sourceSkewForm, transpose_apply, reindex_apply, submatrix_apply, neg_apply,
-    kroneckerMap_apply, one_apply]
+  simp only [sourceSkewForm, transpose_apply, reindex_apply, submatrix_apply, Matrix.neg_apply,
+    kroneckerMap_apply, Matrix.one_apply]
   rcases (evenPairEquiv h).symm i with ⟨a, b⟩
   rcases (evenPairEquiv h).symm j with ⟨c, e⟩
   by_cases hac : a = c
@@ -303,7 +303,7 @@ private theorem norm_eq_one_of_smul_one_mem_unitaryGroup [Nonempty L] {c : ℂ}
   obtain ⟨i⟩ := ‹Nonempty L›
   have h := congrFun (congrFun (mem_unitaryGroup_iff'.mp hc) i) i
   simp only [Matrix.star_eq_conjTranspose, conjTranspose_smul, conjTranspose_one,
-    smul_mul_smul_comm, smul_apply, one_apply_eq, smul_eq_mul,
+    smul_mul_smul_comm, Matrix.smul_apply, one_apply_eq, smul_eq_mul,
     mul_one] at h
   have h' : (Complex.normSq c : ℂ) = 1 := by
     rw [← Complex.mul_conj, mul_comm]
@@ -510,7 +510,7 @@ theorem reindex_sourceSkewForm_kronecker (hℓ : Even ℓ) (hr : Even r) :
   simp only [evenPairRegroupEquiv, sourceSkewForm, reindex_apply, submatrix_apply,
     kroneckerMap_apply, Equiv.symm_trans_apply, Equiv.prodProdProdComm_symm,
     Equiv.prodProdProdComm_apply, Equiv.prodCongr_symm, Equiv.prodCongr_apply,
-    Equiv.symm_symm, Prod.map_apply, one_apply, Prod.mk.injEq]
+    Equiv.symm_symm, Prod.map_apply, Matrix.one_apply, Prod.mk.injEq]
   split_ifs <;> simp_all
 
 /-- The explicit matrix `R` is symmetric and satisfies the two forms of the

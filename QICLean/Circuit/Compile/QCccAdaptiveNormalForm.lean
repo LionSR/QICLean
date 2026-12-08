@@ -40,7 +40,7 @@ private theorem basisInclusion_proj_add_compl {α β : Type} [Fintype α] [Decid
         Matrix.diagonal (fun b : β ↦ if b ∈ Set.range e then (0 : ℂ) else 1) = 1 := by
   ext b b'
   simp only [Matrix.add_apply, Matrix.mul_apply, conjTranspose_apply, basisInclusion,
-    submatrix_apply, id_eq, one_apply, Matrix.diagonal_apply]
+    submatrix_apply, id_eq, Matrix.one_apply, Matrix.diagonal_apply]
   have h1 : (∑ x : α, (if b = e x then (1 : ℂ) else 0) * star (if b' = e x then (1 : ℂ) else 0)) =
       if b = b' ∧ b ∈ Set.range e then 1 else 0 := by
     by_cases hr : b ∈ Set.range e
@@ -118,23 +118,23 @@ theorem decFamily_map_embed {α β : Type} [Fintype α] [DecidableEq α] [Fintyp
         by_cases hcb : c = b
         · subst hcb
           have hne : c ≠ e a' := fun h ↦ hr ⟨a', h.symm⟩
-          simp [basisInclusion, one_apply, hne]
+          simp [basisInclusion, hne]
         · simp [Ne.symm hcb]
   rw [h0, Finset.sum_eq_zero, add_zero]
   intro b _; simp only [← Matrix.mul_assoc, hs b, Matrix.zero_mul]
 
 private def padOp {α β : Type} {r r' : ℕ} (K : Fin r → Matrix β α ℂ) :
     Fin r' → Matrix β α ℂ :=
-  fun i ↦ if h : i.1 < r then K ⟨i.1, h⟩ else 0
+  fun i ↦ if h : i.val < r then K ⟨i.val, h⟩ else 0
 
 private theorem sum_padOp_conjTranspose_mul {α β : Type} [Fintype β] {r r' : ℕ} (hr : r ≤ r')
     (K : Fin r → Matrix β α ℂ) :
     ∑ i : Fin r', (padOp K i)ᴴ * padOp K i = ∑ j : Fin r, (K j)ᴴ * K j := by
   rw [← Finset.sum_subset (s₁ := Finset.univ.map (Fin.castLEEmb hr)) (Finset.subset_univ _)]
-  · rw [Finset.sum_map]; exact Finset.sum_congr rfl fun j _ ↦ by simp [padOp, j.2]
+  · rw [Finset.sum_map]; exact Finset.sum_congr rfl fun j _ ↦ by simp [padOp, j.isLt]
   · intro i _ hi
-    have hge : ¬ i.1 < r := fun hlt ↦ hi (Finset.mem_map.mpr
-      ⟨⟨i.1, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
+    have hge : ¬ i.val < r := fun hlt ↦ hi (Finset.mem_map.mpr
+      ⟨⟨i.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
     simp [padOp, hge]
 
 private theorem map_ofOnsite_comp_ofOnsite {S : Type} [Fintype S] [DecidableEq S]
@@ -246,10 +246,10 @@ private theorem IsUniformNormalControl.mono {N B : ℕ} [NeZero B] {Z : Fin N �
       simp only [Circuit.map_ofLayer_ofOnsite_piKronecker]; congr 1; funext s
       simp only [KrausFamily.map_apply]
       rw [← Finset.sum_subset (s₁ := Finset.univ.map (Fin.castLEEmb (hl s))) (Finset.subset_univ _)]
-      · rw [Finset.sum_map]; exact Finset.sum_congr rfl fun j _ ↦ by simp [padOp, j.2]
+      · rw [Finset.sum_map]; exact Finset.sum_congr rfl fun j _ ↦ by simp [padOp, j.isLt]
       · intro i _ hi
-        have hge : ¬ i.1 < R_l s := fun hlt ↦ hi (Finset.mem_map.mpr
-          ⟨⟨i.1, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
+        have hge : ¬ i.val < R_l s := fun hlt ↦ hi (Finset.mem_map.mpr
+          ⟨⟨i.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
         simp [padOp, hge]
     rw [hmap]
     exact .nil (fun s ↦ padOp (o s)) fun s ↦ (sum_padOp_conjTranspose_mul (hl s) _).trans (ho s)
@@ -260,17 +260,17 @@ private theorem IsUniformNormalControl.mono {N B : ℕ} [NeZero B] {Z : Fin N �
       have h10 : (1 : Matrix (Fin B) (Fin B) ℂ) 0 0 = 0 := by rw [← hM]; simp [hzero]
       simp at h10
     let r₀ : Fin (R_m s₀) := ⟨0, hpos⟩
-    let Ψ' : Fin (R_m' s₀) → _ := fun i ↦ if hlt : i.1 < R_m s₀ then Ψ ⟨i.1, hlt⟩ else Ψ r₀
+    let Ψ' : Fin (R_m' s₀) → _ := fun i ↦ if hlt : i.val < R_m s₀ then Ψ ⟨i.val, hlt⟩ else Ψ r₀
     have hsum : (∑ r : Fin (R_m s₀), Ψ r ∘ₗ singleKrausMap (placeSingleSite s₀ (M r))) =
         ∑ i : Fin (R_m' s₀), Ψ' i ∘ₗ
           singleKrausMap (placeSingleSite (X := Qudits (Fin N) B) s₀ (padOp M i)) := by
       rw [← Finset.sum_subset (s₁ := Finset.univ.map (Fin.castLEEmb (hm s₀)))
         (Finset.subset_univ _)]
       · rw [Finset.sum_map]
-        exact Finset.sum_congr rfl fun j _ ↦ by simp [Ψ', padOp, j.2]
+        exact Finset.sum_congr rfl fun j _ ↦ by simp [Ψ', padOp, j.isLt]
       · intro i _ hi
-        have hge : ¬ i.1 < R_m s₀ := fun hlt ↦ hi (Finset.mem_map.mpr
-          ⟨⟨i.1, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
+        have hge : ¬ i.val < R_m s₀ := fun hlt ↦ hi (Finset.mem_map.mpr
+          ⟨⟨i.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
         have hzero : placeSingleSite (X := Qudits (Fin N) B) s₀
             (padOp (r' := R_m' s₀) M i) = 0 := by
           ext y x; rw [placeSingleSite, piKronecker_apply, Matrix.zero_apply]
@@ -280,7 +280,7 @@ private theorem IsUniformNormalControl.mono {N B : ℕ} [NeZero B] {Z : Fin N �
     refine .cons s₀ rest hs₀ hrest (padOp M)
       ((sum_padOp_conjTranspose_mul (hm s₀) _).trans hM) Ψ' fun i ↦ ?_
     dsimp only [Ψ']; split_ifs with hlt
-    · exact ih ⟨i.1, hlt⟩
+    · exact ih ⟨i.val, hlt⟩
     · exact ih r₀
 
 private theorem IsUniformNormalControl.of_onsite {N B : ℕ} [NeZero B] {Z : Fin N → Type}
@@ -496,6 +496,55 @@ private theorem IsUniformNormalControl.comp_onsite {N B : ℕ} [NeZero B] {Z : F
       (hΨ_mono (e.symm i).1).congr_ranks fun s hs ↦ by
         dsimp only [Rm']; rw [ite_eq_right fun h : s = s₀ ↦ hs₀ (h ▸ hs)]
 
+private noncomputable def measurementExtensionOp {B : ℕ} {α : Type} [Fintype α]
+    (emb : α ↪ Fin B) (M : KrausFamily α α) : M.Index ⊕ Fin B → Matrix (Fin B) (Fin B) ℂ
+  | Sum.inl m => basisInclusion emb * M.op m * (basisInclusion emb)ᴴ
+  | Sum.inr b => if b ∈ Set.range emb then 0 else Matrix.single b b 1
+
+private theorem measurement_extension_isTP {B : ℕ} {α : Type} [Fintype α] [DecidableEq α]
+    (emb : α ↪ Fin B) (M : KrausFamily α α) (hM : M.IsTP) :
+    ∑ idx, (measurementExtensionOp emb M idx)ᴴ * measurementExtensionOp emb M idx = 1 := by
+  let Mext := measurementExtensionOp emb M
+  have hMext_tp : ∑ idx, (Mext idx)ᴴ * Mext idx = 1 := by
+    rw [Fintype.sum_sum_type]
+    have h1 : (∑ m : M.Index, (Mext (Sum.inl m))ᴴ * Mext (Sum.inl m)) =
+        basisInclusion emb * (basisInclusion emb)ᴴ := by
+      calc ∑ m : M.Index, (Mext (Sum.inl m))ᴴ * Mext (Sum.inl m)
+          = basisInclusion emb * (∑ m : M.Index, (M.op m)ᴴ * M.op m) *
+              (basisInclusion emb)ᴴ := by
+            rw [Matrix.mul_sum, Matrix.sum_mul]
+            refine Finset.sum_congr rfl fun m _ ↦ ?_
+            simp only [Mext, measurementExtensionOp, conjTranspose_mul,
+              conjTranspose_conjTranspose, Matrix.mul_assoc]
+            rw [← Matrix.mul_assoc ((basisInclusion emb)ᴴ), basisInclusion_isIsometry,
+              Matrix.one_mul]
+        _ = basisInclusion emb * (basisInclusion emb)ᴴ := by
+            rw [show (∑ m : M.Index, (M.op m)ᴴ * M.op m) = 1 from
+              KrausFamily.isTP_iff_effect_eq_one.mp hM, Matrix.mul_one]
+    have h2 : (∑ c : Fin B, (Mext (Sum.inr c))ᴴ * Mext (Sum.inr c)) =
+        Matrix.diagonal (fun b : Fin B ↦ if b ∈ Set.range emb then (0 : ℂ) else 1) := by
+      ext b b'
+      simp only [Mext, measurementExtensionOp, Matrix.sum_apply, Matrix.mul_apply,
+        conjTranspose_apply, Matrix.diagonal_apply]
+      rw [Finset.sum_eq_single b]
+      · by_cases hr : b ∈ Set.range emb
+        · simp [hr]
+        · simp only [hr, ↓reduceIte]
+          rw [Finset.sum_eq_single b]
+          · by_cases hbb : b = b' <;> simp [hbb]
+          · intro d _ hd; simp [hd.symm]
+          · intro h; exact absurd (Finset.mem_univ _) h
+      · intro c _ hc; refine Finset.sum_eq_zero fun d _ ↦ ?_
+        by_cases hr : c ∈ Set.range emb
+        · simp [hr]
+        · simp only [hr, ↓reduceIte, Matrix.single_apply]
+          by_cases hcd : c = d
+          · subst hcd; simp [hc]
+          · simp [hcd]
+      · intro h; exact absurd (Finset.mem_univ _) h
+    rw [h1, h2]; exact basisInclusion_proj_add_compl emb
+  exact hMext_tp
+
 /-- **Uniform normal form theorem:** every fixed-order bounded sequential classical-control map on
 `Geometry.ring N` extends (along any sitewise embeddings `eX : ∀ s, X s ↪ Fin B`) to a uniform-rank
 normal-form control map on `Qudits (Fin N) B`. -/
@@ -586,46 +635,9 @@ theorem IsOrderedBoundedSequentialControl.exists_uniformNormalControl
       (hnorm_m m).mono (fun s ↦ (Finset.le_sup (f := fun m ↦ Rm_m m s) (Finset.mem_univ m)).trans
         (le_max_right _ _)) (fun s ↦ (Finset.le_sup (f := fun m ↦ Rl_m m s)
         (Finset.mem_univ m)).trans (le_max_right _ _))
-    let Mext : M.Index ⊕ Fin B → Matrix (Fin B) (Fin B) ℂ
-      | Sum.inl m => basisInclusion (eX s₀) * M.op m * (basisInclusion (eX s₀))ᴴ
-      | Sum.inr b => if b ∈ Set.range (eX s₀) then 0 else Matrix.single b b 1
-    have hMext_tp : ∑ idx, (Mext idx)ᴴ * Mext idx = 1 := by
-      rw [Fintype.sum_sum_type]
-      have h1 : (∑ m : M.Index, (Mext (Sum.inl m))ᴴ * Mext (Sum.inl m)) =
-          basisInclusion (eX s₀) * (basisInclusion (eX s₀))ᴴ := by
-        calc ∑ m : M.Index, (Mext (Sum.inl m))ᴴ * Mext (Sum.inl m)
-            = basisInclusion (eX s₀) * (∑ m : M.Index, (M.op m)ᴴ * M.op m) *
-                (basisInclusion (eX s₀))ᴴ := by
-              rw [Matrix.mul_sum, Matrix.sum_mul]
-              refine Finset.sum_congr rfl fun m _ ↦ ?_
-              simp only [Mext, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
-              rw [← Matrix.mul_assoc ((basisInclusion (eX s₀))ᴴ), basisInclusion_isIsometry,
-                Matrix.one_mul]
-          _ = basisInclusion (eX s₀) * (basisInclusion (eX s₀))ᴴ := by
-              rw [show (∑ m : M.Index, (M.op m)ᴴ * M.op m) = 1 from
-                KrausFamily.isTP_iff_effect_eq_one.mp hM, Matrix.mul_one]
-      have h2 : (∑ c : Fin B, (Mext (Sum.inr c))ᴴ * Mext (Sum.inr c)) =
-          Matrix.diagonal (fun b : Fin B ↦ if b ∈ Set.range (eX s₀) then (0 : ℂ) else 1) := by
-        ext b b'
-        simp only [Mext, Matrix.sum_apply, Matrix.mul_apply, conjTranspose_apply,
-          Matrix.diagonal_apply]
-        rw [Finset.sum_eq_single b]
-        · by_cases hr : b ∈ Set.range (eX s₀)
-          · simp [hr]
-          · simp only [hr, ↓reduceIte]
-            rw [Finset.sum_eq_single b]
-            · by_cases hbb : b = b' <;> simp [hbb]
-            · intro d _ hd; simp [hd.symm]
-            · intro h; exact absurd (Finset.mem_univ _) h
-        · intro c _ hc; refine Finset.sum_eq_zero fun d _ ↦ ?_
-          by_cases hr : c ∈ Set.range (eX s₀)
-          · simp [hr]
-          · simp only [hr, ↓reduceIte, Matrix.single_apply]
-            by_cases hcd : c = d
-            · subst hcd; simp [hc]
-            · simp [hcd]
-        · intro h; exact absurd (Finset.mem_univ _) h
-      rw [h1, h2]; exact basisInclusion_proj_add_compl (eX s₀)
+    let Mext := measurementExtensionOp (eX s₀) M
+    have hMext_tp : ∑ idx, (Mext idx)ᴴ * Mext idx = 1 :=
+      measurement_extension_isTP (eX s₀) M hM
     let R₀ := Fintype.card (M.Index ⊕ Fin B)
     have hR₀ : 0 < R₀ := Fintype.card_pos_iff.mpr ⟨Sum.inl m₀⟩
     let Rm' : Fin N → ℕ := fun s ↦ if s = s₀ then R₀ else Rm_sup s
@@ -661,7 +673,7 @@ theorem IsOrderedBoundedSequentialControl.exists_uniformNormalControl
       rw [placeSingleSite, ← Matrix.piKronecker_basisInclusion eX, piKronecker_mul]
       ext y x; rw [piKronecker_apply, Matrix.zero_apply]
       refine Finset.prod_eq_zero (Finset.mem_univ s₀) ?_
-      simp only [↓reduceDIte, Mext]
+      simp only [↓reduceDIte, Mext, measurementExtensionOp]
       by_cases hr : b ∈ Set.range (eX s₀)
       · simp [hr]
       · simp only [hr, ↓reduceIte, Matrix.mul_apply]
@@ -669,7 +681,7 @@ theorem IsOrderedBoundedSequentialControl.exists_uniformNormalControl
           by_cases hcb : c = b
           · subst hcb
             have hne : c ≠ eX s₀ (x s₀) := fun h ↦ hr ⟨_, h.symm⟩
-            simp [basisInclusion, one_apply, hne]
+            simp [basisInclusion, hne]
           · simp [Ne.symm hcb]
     have hsum_inr : ∑ b : Fin B, term (Sum.inr b) = 0 :=
       Finset.sum_eq_zero fun b _ ↦ by
@@ -684,7 +696,7 @@ theorem IsOrderedBoundedSequentialControl.exists_uniformNormalControl
         piKronecker_mul, piKronecker_mul]
       congr 1; funext s; by_cases h : s = s₀
       · subst h
-        simp only [↓reduceDIte, Mext, Matrix.mul_assoc]
+        simp only [↓reduceDIte, Mext, measurementExtensionOp, Matrix.mul_assoc]
         rw [basisInclusion_isIsometry, Matrix.mul_one]
       · simp [h]
     have hsand : placeSingleSite (X := Qudits (Fin N) B) s₀ (Mext (Sum.inl m)) *

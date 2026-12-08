@@ -134,7 +134,7 @@ omit [DecidableEq a] in
 theorem basisResetOutput_gram (V : Matrix a c ℂ) (z : b) :
     (basisResetOutput V z)ᴴ * basisResetOutput V z = Vᴴ * V := by
   ext i j
-  simp [mul_apply, basisResetOutput, Fintype.sum_prod_type, Pi.single_apply]
+  simp [Matrix.mul_apply, basisResetOutput, Fintype.sum_prod_type, Pi.single_apply]
 
 omit [DecidableEq a] [DecidableEq b] in
 /-- Gram matrices are invariant under a reordering of output coordinates. -/
@@ -151,7 +151,7 @@ theorem partialIsometryDilation_one_kronecker (A : Matrix b b ℂ) :
   simp only [partialIsometryDilation, conjTranspose_kronecker, conjTranspose_one,
     ← mul_kronecker_mul, Matrix.one_mul]
   ext (⟨p, x⟩ | ⟨p, x⟩) (⟨q, y⟩ | ⟨q, y⟩)
-  all_goals simp [reindexLinearEquiv, Matrix.reindex, kroneckerMap_apply, one_apply, mul_sub]
+  all_goals simp [reindexLinearEquiv, Matrix.reindex, kroneckerMap_apply, Matrix.one_apply, mul_sub]
   all_goals split_ifs <;> simp_all
 
 end Matrix

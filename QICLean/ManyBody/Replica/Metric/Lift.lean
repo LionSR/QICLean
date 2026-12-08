@@ -43,7 +43,7 @@ theorem localLift_splitEquiv_apply (Q : Finset V)
         ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) Q).symm (b, c')) =
       M a b * if c = c' then 1 else 0 := by
   simp only [ManyBody.place, ManyBody.place, reindex_apply, submatrix_apply, Equiv.symm_symm,
-    Equiv.apply_symm_apply, kroneckerMap_apply, one_apply]
+    Equiv.apply_symm_apply, kroneckerMap_apply, Matrix.one_apply]
 
 omit [Fintype V] in
 theorem splitEquiv_symm_apply_eq (k : ℕ) (Q : Finset V)
@@ -64,7 +64,7 @@ theorem reindex_tensorPow_localLift (k : ℕ) (Q : Finset V)
         (Fin k → (v : {v // v ∉ Q}) → Fin (n v)) ℂ) := by
   ext p p'
   simp only [reindex_apply, submatrix_apply, kroneckerMap_apply, tensorPow_apply,
-    splitEquiv_symm_apply_eq, localLift_splitEquiv_apply, prod_mul_distrib, one_apply]
+    splitEquiv_symm_apply_eq, localLift_splitEquiv_apply, prod_mul_distrib, Matrix.one_apply]
   congr 1
   by_cases h : p.2 = p'.2
   · simp [h]

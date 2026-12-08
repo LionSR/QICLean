@@ -145,9 +145,10 @@ private theorem hasRectSchmidtDecomp_mul {m m' m'' n n' n'' : Type*}
     Fintype.sum_prod_type]
   simp only [Matrix.sum_mul, Matrix.mul_sum, Matrix.mul_kronecker_mul]; exact Finset.sum_comm
 
-private theorem rank_sum_le {m n ι : Type*} [Fintype n] (s : Finset ι)
+private theorem rank_sum_le {m n ι : Type*} [Finite n] (s : Finset ι)
     (A : ι → Matrix m n ℂ) : (∑ i ∈ s, A i).rank ≤ ∑ i ∈ s, (A i).rank := by
   classical
+  let : Fintype n := Fintype.ofFinite n
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
@@ -159,16 +160,19 @@ private theorem rank_sum_le {m n ι : Type*} [Fintype n] (s : Finset ι)
     have hsup := Submodule.finrank_sup_add_finrank_inf_eq
       (LinearMap.range (A a).mulVecLin) (LinearMap.range (∑ x ∈ s, A x).mulVecLin)
     have hadd : (A a + ∑ x ∈ s, A x).rank ≤ (A a).rank + (∑ x ∈ s, A x).rank := by
-      rw [Matrix.rank, Matrix.rank, Matrix.rank]
-      exact (Submodule.finrank_mono hsub).trans (by omega)
+      rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin,
+        ← Matrix.finrank_range_mulVecLin]
+      refine (Submodule.finrank_mono hsub).trans ?_
+      omega
     exact hadd.trans (Nat.add_le_add_left ih _)
 
 private theorem cutRank_mulVec_le_of_hasRectSchmidtDecomp {S : Type*} [Fintype S] [DecidableEq S]
-    {X Y : S → Type*} [∀ s, Fintype (X s)] [∀ s, Fintype (Y s)]
+    {X Y : S → Type*} [∀ s, Fintype (X s)] [∀ s, Finite (Y s)]
     {A : Finset S} {K : Matrix (Config Y) (Config X) ℂ} {r : ℕ}
     (hK : HasRectSchmidtDecomp (reindex (cutEquiv Y A) (cutEquiv X A) K) r)
     (ψ : Config X → ℂ) : cutRank A (K *ᵥ ψ) ≤ r * cutRank A ψ := by
   classical
+  let (s : S) : Fintype (Y s) := Fintype.ofFinite (Y s)
   obtain ⟨L, R, hdecomp⟩ := hK
   have hKeq : K = ∑ t : Fin r, (reindex (cutEquiv Y A) (cutEquiv X A)).symm (L t ⊗ₖ R t) := by
     ext y x
@@ -225,7 +229,7 @@ private theorem Layer.hasRectSchmidtDecomp_kraus (ev : Interpretation G)
   let isCross (β : L.Block) : Prop := ¬ isIn β ∧ ¬ Disjoint (L.region β) A
   have hcross : ∀ β : L.Block, isCross β → ∀ v ∈ L.region β, v ∈ A → v ∈ U := by
     rintro (b | s) hβ v hv hvA
-    · refine Finset.mem_biUnion.mpr ⟨b.1, Finset.mem_filter.mpr ⟨b.2,
+    · refine Finset.mem_biUnion.mpr ⟨b.val, Finset.mem_filter.mpr ⟨b.property,
         ⟨v, Finset.mem_inter.mpr ⟨hv, hvA⟩⟩, ?_⟩, Finset.mem_inter.mpr ⟨hv, hvA⟩⟩
       by_contra h; rw [Finset.not_nonempty_iff_eq_empty, Finset.sdiff_eq_empty_iff_subset] at h
       exact hβ.1 h
@@ -235,33 +239,35 @@ private theorem Layer.hasRectSchmidtDecomp_kraus (ev : Interpretation G)
   let sOut := Finset.univ.filter isOut
   let sCross := Finset.univ.filter isCross
   let FinM (σ' : RegionConfig Y A) (σ : RegionConfig X A) : ℂ :=
-    ∏ β ∈ sIn.attach, L.blockKraus ev β.1 (j β.1)
-      (fun v ↦ σ' ⟨v.1, (Finset.mem_filter.mp β.2).2 v.2⟩)
-      (fun v ↦ σ ⟨v.1, (Finset.mem_filter.mp β.2).2 v.2⟩)
+    ∏ β ∈ sIn.attach, L.blockKraus ev β.val (j β.val)
+      (fun v ↦ σ' ⟨v.val, (Finset.mem_filter.mp β.property).2 v.property⟩)
+      (fun v ↦ σ ⟨v.val, (Finset.mem_filter.mp β.property).2 v.property⟩)
   let FoutM (τ' : ComplConfig Y A) (τ : ComplConfig X A) : ℂ :=
-    ∏ β ∈ sOut.attach, L.blockKraus ev β.1 (j β.1)
-      (fun v ↦ τ' ⟨v.1, Finset.disjoint_left.mp (Finset.mem_filter.mp β.2).2.2 v.2⟩)
-      (fun v ↦ τ ⟨v.1, Finset.disjoint_left.mp (Finset.mem_filter.mp β.2).2.2 v.2⟩)
+    ∏ β ∈ sOut.attach, L.blockKraus ev β.val (j β.val)
+      (fun v ↦ τ' ⟨v.val, Finset.disjoint_left.mp (Finset.mem_filter.mp β.property).2.2 v.property⟩)
+      (fun v ↦ τ ⟨v.val, Finset.disjoint_left.mp (Finset.mem_filter.mp β.property).2.2 v.property⟩)
   let GM (u' : RegionConfig Y U) (u : RegionConfig X U)
       (τ' : ComplConfig Y A) (τ : ComplConfig X A) : ℂ :=
-    ∏ β ∈ sCross.attach, L.blockKraus ev β.1 (j β.1)
-      (fun v ↦ if hv : v.1 ∈ A then
-        u' ⟨v.1, hcross β.1 (Finset.mem_filter.mp β.2).2 v.1 v.2 hv⟩ else τ' ⟨v.1, hv⟩)
-      (fun v ↦ if hv : v.1 ∈ A then
-        u ⟨v.1, hcross β.1 (Finset.mem_filter.mp β.2).2 v.1 v.2 hv⟩ else τ ⟨v.1, hv⟩)
+    ∏ β ∈ sCross.attach, L.blockKraus ev β.val (j β.val)
+      (fun v ↦ if hv : v.val ∈ A then
+        u' ⟨v.val, hcross β.val (Finset.mem_filter.mp β.property).2 v.val v.property hv⟩
+      else τ' ⟨v.val, hv⟩)
+      (fun v ↦ if hv : v.val ∈ A then
+        u ⟨v.val, hcross β.val (Finset.mem_filter.mp β.property).2 v.val v.property hv⟩
+      else τ ⟨v.val, hv⟩)
   let ι := RegionConfig Y U × RegionConfig X U
   have hcard : Fintype.card ι = ∏ v ∈ U, Fintype.card (Y v) * Fintype.card (X v) := by
     rw [Fintype.card_prod, card_regionConfig, card_regionConfig, Finset.prod_mul_distrib]
   let e' : Fin (∏ v ∈ U, Fintype.card (Y v) * Fintype.card (X v)) ≃ ι :=
     (Equiv.cast (congrArg Fin hcard.symm)).trans (Fintype.equivFin ι).symm
   refine ⟨fun t σ' σ ↦
-      if (fun v : {v // v ∈ U} ↦ σ' ⟨v.1, hUA v.2⟩) = (e' t).1 ∧
-          (fun v : {v // v ∈ U} ↦ σ ⟨v.1, hUA v.2⟩) = (e' t).2
+      if (fun v : {v // v ∈ U} ↦ σ' ⟨v.val, hUA v.property⟩) = (e' t).1 ∧
+          (fun v : {v // v ∈ U} ↦ σ ⟨v.val, hUA v.property⟩) = (e' t).2
       then FinM σ' σ else 0,
     fun t τ' τ ↦ GM (e' t).1 (e' t).2 τ' τ * FoutM τ' τ, ?_⟩
   ext ⟨σ', τ'⟩ ⟨σ, τ⟩
   rw [Matrix.sum_apply]
-  let p₀ : ι := (fun v ↦ σ' ⟨v.1, hUA v.2⟩, fun v ↦ σ ⟨v.1, hUA v.2⟩)
+  let p₀ : ι := (fun v ↦ σ' ⟨v.val, hUA v.property⟩, fun v ↦ σ ⟨v.val, hUA v.property⟩)
   have hrhs : (∑ t : Fin (∏ v ∈ U, Fintype.card (Y v) * Fintype.card (X v)),
       ((if p₀.1 = (e' t).1 ∧ p₀.2 = (e' t).2 then FinM σ' σ else 0) *
         (GM (e' t).1 (e' t).2 τ' τ * FoutM τ' τ))) =
@@ -290,17 +296,17 @@ private theorem Layer.hasRectSchmidtDecomp_kraus (ev : Interpretation G)
   congr 1
   · rw [← Finset.prod_attach sIn f]; refine Finset.prod_congr rfl fun β _ ↦ ?_
     dsimp only [f]; congr 1 <;> funext v
-    · exact cutEquiv_symm_apply_mem σ' τ' ((Finset.mem_filter.mp β.2).2 v.2)
-    · exact cutEquiv_symm_apply_mem σ τ ((Finset.mem_filter.mp β.2).2 v.2)
+    · exact cutEquiv_symm_apply_mem σ' τ' ((Finset.mem_filter.mp β.property).2 v.property)
+    · exact cutEquiv_symm_apply_mem σ τ ((Finset.mem_filter.mp β.property).2 v.property)
   · congr 1
     · rw [← Finset.prod_attach sCross f]
       exact Finset.prod_congr rfl fun β _ ↦ rfl
     · rw [← Finset.prod_attach sOut f]; refine Finset.prod_congr rfl fun β _ ↦ ?_
       dsimp only [f]; congr 1 <;> funext v
       · exact cutEquiv_symm_apply_not_mem σ' τ'
-          (Finset.disjoint_left.mp (Finset.mem_filter.mp β.2).2.2 v.2)
+          (Finset.disjoint_left.mp (Finset.mem_filter.mp β.property).2.2 v.property)
       · exact cutEquiv_symm_apply_not_mem σ τ
-          (Finset.disjoint_left.mp (Finset.mem_filter.mp β.2).2.2 v.2)
+          (Finset.disjoint_left.mp (Finset.mem_filter.mp β.property).2.2 v.property)
 
 /-- **General cut Schmidt-rank light cone for a layer.** -/
 theorem Layer.cutRank_kraus_mulVec_le (ev : Interpretation G)
@@ -543,10 +549,11 @@ arbitrary local ancillas multiply Schmidt rank across any prefix cut by at most 
 Source: arXiv:2103.13367, Supplement, proof of Proposition 2, p. 8. -/
 theorem Circuit.cutRank_kraus_mulVec_le_portChain (ev : Interpretation G)
     {X Z : Fin N × Fin W → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-    [∀ s, Fintype (Z s)] (c : Circuit (Geometry.portChain N W) G X Z)
+    [∀ s, Finite (Z s)] (c : Circuit (Geometry.portChain N W) G X Z)
     (hdim : c.IsDimBounded (portWires N W) d) (m : ℕ) (p : c.Index) (ψ : Config X → ℂ) :
     cutRank (siteCut (prefixSites N m) W) (c.kraus ev p *ᵥ ψ) ≤
       d ^ (2 * c.depth) * cutRank (siteCut (prefixSites N m) W) ψ := by
+  let (s : Fin N × Fin W) : Fintype (Z s) := Fintype.ofFinite (Z s)
   simpa using cutRank_mulVec_le_of_hasRectSchmidtDecomp
     (c.hasRectSchmidtDecomp_kraus_of_crossing ev (siteCut (prefixSites N m) W) 1
       (fun L ↦ crossingLeftSites_portChain_subset L m) hdim p) ψ
@@ -556,10 +563,11 @@ arbitrary local ancillas multiply Schmidt rank across any interval cut by at mos
 Source: arXiv:2103.13367, Supplement, proof of Proposition 2, p. 8. -/
 theorem Circuit.cutRank_kraus_mulVec_le_portRing (ev : Interpretation G)
     {X Z : Fin N × Fin W → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-    [∀ s, Fintype (Z s)] (c : Circuit (Geometry.portRing N W) G X Z)
+    [∀ s, Finite (Z s)] (c : Circuit (Geometry.portRing N W) G X Z)
     (hdim : c.IsDimBounded (portWires N W) d) (a b : ℕ) (p : c.Index) (ψ : Config X → ℂ) :
     cutRank (siteCut (intervalSites N a b) W) (c.kraus ev p *ᵥ ψ) ≤
       d ^ (4 * c.depth) * cutRank (siteCut (intervalSites N a b) W) ψ := by
+  let (s : Fin N × Fin W) : Fintype (Z s) := Fintype.ofFinite (Z s)
   simpa using cutRank_mulVec_le_of_hasRectSchmidtDecomp
     (c.hasRectSchmidtDecomp_kraus_of_crossing ev (siteCut (intervalSites N a b) W) 2
       (fun L ↦ crossingLeftSites_portRing_subset L a b) hdim p) ψ

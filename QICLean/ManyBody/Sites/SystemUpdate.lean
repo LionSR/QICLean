@@ -97,16 +97,17 @@ variable (X D Z) in
 configuration of `X` outside `D`. -/
 def updateOnConfigEquiv : Config (updateOn X D Z) ≃ Config Z × ComplConfig X D :=
   (cutEquiv (updateOn X D Z) D).trans <|
-    Equiv.prodCongr (Equiv.piCongrRight fun v ↦ Equiv.cast (updateOn_of_mem v.2))
-      (Equiv.piCongrRight fun v ↦ Equiv.cast (updateOn_of_notMem v.2))
+    Equiv.prodCongr (Equiv.piCongrRight fun v ↦ Equiv.cast (updateOn_of_mem v.property))
+      (Equiv.piCongrRight fun v ↦ Equiv.cast (updateOn_of_notMem v.property))
 
 @[simp] theorem updateOnConfigEquiv_apply_fst (σ : Config (updateOn X D Z))
-    (v : {v // v ∈ D}) : (updateOnConfigEquiv X D Z σ).1 v = cast (updateOn_of_mem v.2) (σ v) :=
+    (v : {v // v ∈ D}) :
+    (updateOnConfigEquiv X D Z σ).1 v = cast (updateOn_of_mem v.property) (σ v) :=
   rfl
 
 @[simp] theorem updateOnConfigEquiv_apply_snd (σ : Config (updateOn X D Z))
     (v : {v // v ∉ D}) :
-    (updateOnConfigEquiv X D Z σ).2 v = cast (updateOn_of_notMem v.2) (σ v) :=
+    (updateOnConfigEquiv X D Z σ).2 v = cast (updateOn_of_notMem v.property) (σ v) :=
   rfl
 
 variable (X) in
@@ -115,8 +116,8 @@ vectors, the first at `a`. -/
 def pairConfigEquiv {a b : V} (hab : a ≠ b) (hD : D = {a, b}) : RegionConfig X D ≃ X a × X b where
   toFun σ := (σ ⟨a, by simp [hD]⟩, σ ⟨b, by simp [hD]⟩)
   invFun x v :=
-    if hv : v.1 = a then cast (congrArg X hv.symm) x.1
-    else cast (congrArg X (by simpa [hD, hv] using v.2 : v.1 = b).symm) x.2
+    if hv : v.val = a then cast (congrArg X hv.symm) x.1
+    else cast (congrArg X (by simpa [hD, hv] using v.property : v.val = b).symm) x.2
   left_inv σ := by
     funext ⟨v, hv⟩
     have hv' := hv
@@ -147,7 +148,7 @@ which agrees with `Z` at the other sites: pairs of a configuration of the factor
 configuration of `Z`. -/
 def factorConfigEquiv : Config W ≃ α × Config Z :=
   (Equiv.piSplitAt p W).trans <|
-    (e.prodCongr (Equiv.piCongrRight fun s : {s // s ≠ p} ↦ Equiv.cast (h s s.2))).trans <|
+    (e.prodCongr (Equiv.piCongrRight fun s : {s // s ≠ p} ↦ Equiv.cast (h s s.property))).trans <|
       (Equiv.prodAssoc _ _ _).trans ((Equiv.refl α).prodCongr (Equiv.piSplitAt p Z).symm)
 
 /-- The factor of a configuration is read at `p`. -/
@@ -159,7 +160,7 @@ def factorConfigEquiv : Config W ≃ α × Config Z :=
 theorem factorConfigEquiv_apply_snd_eq_iff (w : Config W) (z : Config Z) :
     (factorConfigEquiv p h e w).2 = z ↔
       (e (w p)).2 = z p ∧ ∀ s (hs : s ≠ p), cast (h s hs) (w s) = z s := by
-  change (Equiv.piSplitAt p Z).symm ((e (w p)).2, fun s ↦ cast (h s s.2) (w s)) = z ↔ _
+  change (Equiv.piSplitAt p Z).symm ((e (w p)).2, fun s ↦ cast (h s s.property) (w s)) = z ↔ _
   rw [Equiv.symm_apply_eq, Equiv.piSplitAt_apply, Prod.mk.injEq, funext_iff, Subtype.forall]
 
 /-- A configuration is determined by its factor and its remaining configuration. -/
@@ -177,14 +178,14 @@ variable {X Y W : V → Type u} {D : Finset V}
 
 /-- The configurations outside `D` of two systems that agree outside `D` are the same. -/
 def complCast (hXY : ∀ v ∉ D, Y v = X v) : ComplConfig X D ≃ ComplConfig Y D :=
-  Equiv.piCongrRight fun v ↦ Equiv.cast (hXY v v.2).symm
+  Equiv.piCongrRight fun v ↦ Equiv.cast (hXY v v.property).symm
 
 @[simp] theorem complCast_apply (hXY : ∀ v ∉ D, Y v = X v) (z : ComplConfig X D)
-    (v : {v // v ∉ D}) : complCast hXY z v = cast (hXY v v.2).symm (z v) :=
+    (v : {v // v ∉ D}) : complCast hXY z v = cast (hXY v v.property).symm (z v) :=
   rfl
 
 @[simp] theorem complCast_symm_apply (hXY : ∀ v ∉ D, Y v = X v) (z : ComplConfig Y D)
-    (v : {v // v ∉ D}) : (complCast hXY).symm z v = cast (hXY v v.2) (z v) :=
+    (v : {v // v ∉ D}) : (complCast hXY).symm z v = cast (hXY v v.property) (z v) :=
   rfl
 
 @[simp] theorem complCast_rfl : complCast (fun _ _ ↦ rfl : ∀ v ∉ D, X v = X v) = Equiv.refl _ :=
@@ -219,7 +220,8 @@ theorem placeBetween_apply (hXY : ∀ v ∉ D, Y v = X v)
   simp only [placeBetween, reindex_apply, submatrix_apply, Equiv.symm_symm, kroneckerMap_apply,
     PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq, mul_ite,
     mul_one, mul_zero]
-  exact if_congr ⟨fun h v hv ↦ congrFun h ⟨v, hv⟩, fun h ↦ funext fun v ↦ h v.1 v.2⟩ rfl rfl
+  exact if_congr
+    ⟨fun h v hv ↦ congrFun h ⟨v, hv⟩, fun h ↦ funext fun v ↦ h v.val v.property⟩ rfl rfl
 
 /-- A matrix on a region is recovered from its placement between two systems, at any
 configuration `z` of the other sites. -/
@@ -316,10 +318,10 @@ theorem placeBetween_reindex_one_kronecker {W : V → Type} [∀ v, DecidableEq 
     fun v hv ↦ cast_prod_eq_iff (hXY v hv) _ _ _
   rw [placeBetween_apply]
   simp only [reindex_apply, submatrix_apply, Equiv.symm_symm,
-    Equiv.arrowProdEquivProdArrow_apply, kroneckerMap_apply, one_apply, placeBetween_apply]
+    Equiv.arrowProdEquivProdArrow_apply, kroneckerMap_apply, Matrix.one_apply, placeBetween_apply]
   by_cases hW : (fun v ↦ (y v).1) = fun v ↦ (x v).1
-  · have hWD : (fun v : {v // v ∈ D} ↦ (y v.1).1) = fun v : {v // v ∈ D} ↦ (x v.1).1 :=
-      funext fun v ↦ congrFun hW v.1
+  · have hWD : (fun v : {v // v ∈ D} ↦ (y v.val).1) = fun v : {v // v ∈ D} ↦ (x v.val).1 :=
+      funext fun v ↦ congrFun hW v.val
     rw [ite_eq_left hW, ite_eq_left hWD, one_mul, one_mul]
     exact if_congr ⟨fun h v hv ↦ ((key v hv).mp (h v hv)).2,
       fun h v hv ↦ (key v hv).mpr ⟨congrFun hW v, h v hv⟩⟩ rfl rfl
@@ -349,9 +351,9 @@ theorem norm_submatrix_singleton_le [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)
       (fun y : RegionConfig T {v₀} ↦ y ⟨v₀, Finset.mem_singleton_self v₀⟩) := fun T ↦
     ⟨fun y y' h ↦ funext fun v ↦ by
       obtain rfl : v = ⟨v₀, Finset.mem_singleton_self v₀⟩ :=
-        Subtype.ext (Finset.mem_singleton.mp v.2)
+        Subtype.ext (Finset.mem_singleton.mp v.property)
       exact h,
-    fun a ↦ ⟨fun v ↦ cast (congrArg T (Finset.mem_singleton.mp v.2).symm) a, rfl⟩⟩
+    fun a ↦ ⟨fun v ↦ cast (congrArg T (Finset.mem_singleton.mp v.property).symm) a, rfl⟩⟩
   exact l2_opNorm_reindex_le (Equiv.ofBijective _ (hb Y)).symm (Equiv.ofBijective _ (hb X)).symm A
 
 /-- **A placed product operator is a product operator**: placing `⊗_{w ∈ D} K w` between two
@@ -375,7 +377,7 @@ theorem placeBetween_piKronecker (hXY : ∀ v ∉ D, Y v = X v)
   · rw [mul_one]
     exact Finset.prod_congr (congrArg (@Finset.univ {v // v ∈ D}) (Subsingleton.elim _ _))
       fun _ _ ↦ rfl
-  · exact absurd (fun (w : {a // a ∉ D}) ↦ ha w.1 w.2) hb
+  · exact absurd (fun (w : {a // a ∉ D}) ↦ ha w.val w.property) hb
   · exact absurd (fun v hv ↦ hb ⟨v, hv⟩) ha
   · rw [mul_zero]
 
@@ -392,8 +394,8 @@ equal bases on the sites of `U` outside `D`: the placement of `K` in the system 
 noncomputable def subregionPlaceBetween (hDU : D ⊆ U) (hXY : ∀ v ∉ D, Y v = X v)
     (K : Matrix (RegionConfig Y D) (RegionConfig X D) ℂ) :
     Matrix (RegionConfig Y U) (RegionConfig X U) ℂ :=
-  placeBetween (X := fun w : {v // v ∈ U} ↦ X w.1) (Y := fun w : {v // v ∈ U} ↦ Y w.1)
-    (D.subtype (· ∈ U)) (fun w hw ↦ hXY w.1 (by simpa using hw))
+  placeBetween (X := fun w : {v // v ∈ U} ↦ X w.val) (Y := fun w : {v // v ∈ U} ↦ Y w.val)
+    (D.subtype (· ∈ U)) (fun w hw ↦ hXY w.val (by simpa using hw))
     (reindex (subregionConfigEquiv hDU) (subregionConfigEquiv hDU) K)
 
 omit [Fintype V] in
@@ -403,8 +405,8 @@ theorem subregionPlaceBetween_apply (hDU : D ⊆ U) (hXY : ∀ v ∉ D, Y v = X 
     (K : Matrix (RegionConfig Y D) (RegionConfig X D) ℂ) (y : RegionConfig Y U)
     (x : RegionConfig X U) :
     subregionPlaceBetween hDU hXY K y x =
-      if ∀ (w : {v // v ∈ U}) (hw : w.1 ∉ D), cast (hXY w.1 hw) (y w) = x w then
-        K (fun w ↦ y ⟨w.1, hDU w.2⟩) (fun w ↦ x ⟨w.1, hDU w.2⟩)
+      if ∀ (w : {v // v ∈ U}) (hw : w.val ∉ D), cast (hXY w.val hw) (y w) = x w then
+        K (fun w ↦ y ⟨w.val, hDU w.property⟩) (fun w ↦ x ⟨w.val, hDU w.property⟩)
       else 0 := by
   rw [subregionPlaceBetween, placeBetween_apply]
   exact if_congr ⟨fun h w hw ↦ h w (by simpa using hw), fun h w hw ↦ h w (by simpa using hw)⟩
@@ -450,7 +452,7 @@ theorem placeBetween_subregionPlaceBetween (hDU : D ⊆ U) (hXY : ∀ v ∉ D, Y
     by_cases hvU : v ∈ U
     · exact absurd (hUD ⟨v, hvU⟩ hvD) hne
     · exact absurd (hUc v hvU) hne
-  · exact absurd (fun (w : {v // v ∈ U}) hw ↦ hD w.1 hw) hUD
+  · exact absurd (fun (w : {v // v ∈ U}) hw ↦ hD w.val hw) hUD
   · rfl
   · exact absurd (fun v hvU ↦ hD v fun hvD ↦ hvU (hDU hvD)) hUc
   · rfl
@@ -467,8 +469,8 @@ variable {V' : Type} [Fintype V'] [DecidableEq V'] {V₀ : Type} [Fintype V₀] 
 omit [Fintype V'] [DecidableEq V₀] in
 /-- A site of a block outside a region of blocks lies outside the preimage of the region. -/
 private theorem notMem_blockPreimage {D' : Finset V'} {b : V'} (hb : b ∉ D')
-    (w : {w // w ∈ blockPreimage f {b}}) : w.1 ∉ blockPreimage f D' := by
-  have hw := w.2
+    (w : {w // w ∈ blockPreimage f {b}}) : w.val ∉ blockPreimage f D' := by
+  have hw := w.property
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton] at hw
   simpa [hw] using hb
 
@@ -478,7 +480,7 @@ the region. -/
 theorem blockSystem_eq_of_notMem {D' : Finset V'} (hY : ∀ v ∉ blockPreimage f D', Y v = X v) :
     ∀ b ∉ D', blockSystem f Y b = blockSystem f X b :=
   fun _ hb ↦ congrArg (fun T : {w // w ∈ blockPreimage f {_}} → Type ↦ (w : _) → T w)
-    (funext fun w ↦ hY w.1 (notMem_blockPreimage f hb w))
+    (funext fun w ↦ hY w.val (notMem_blockPreimage f hb w))
 
 /-- Blocking commutes with placement between two systems: a matrix placed on the region `D'` of
 the blocked systems is, read on the sites, the same matrix placed on the preimage of `D'`. -/
@@ -492,12 +494,12 @@ theorem reindex_blockConfigEquiv_placeBetween [∀ v, DecidableEq (X v)] (D' : F
   ext σ τ
   have hAB : ∀ {b} (hb : b ∉ D'), (fun w : {w // w ∈ blockPreimage f {b}} ↦ Y w) =
       fun w : {w // w ∈ blockPreimage f {b}} ↦ X w :=
-    fun hb ↦ funext fun w ↦ hY w.1 (notMem_blockPreimage f hb w)
+    fun hb ↦ funext fun w ↦ hY w.val (notMem_blockPreimage f hb w)
   have key : (∀ b (hb : b ∉ D'), cast (blockSystem_eq_of_notMem f hY b hb)
         ((blockConfigEquiv f Y).symm σ b) = (blockConfigEquiv f X).symm τ b) ↔
       ∀ v (hv : v ∉ blockPreimage f D'), cast (hY v hv) (σ v) = τ v := by
     refine ⟨fun h v hv ↦ ?_, fun h b hb ↦ funext fun w ↦
-      (cast_pi_apply (hAB hb) _ _ w).trans (h w.1 (notMem_blockPreimage f hb w))⟩
+      (cast_pi_apply (hAB hb) _ _ w).trans (h w.val (notMem_blockPreimage f hb w))⟩
     have hb : f v ∉ D' := by simpa using hv
     have hv' : v ∈ blockPreimage f {f v} := by simp
     exact (cast_pi_apply (hAB hb) _ _ ⟨v, hv'⟩).symm.trans (congrFun (h (f v) hb) ⟨v, hv'⟩)

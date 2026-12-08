@@ -73,17 +73,17 @@ private def singleReplicaLinearMap {k : ℕ} (i : Fin k) :
   toFun K := piKronecker (fun j : Fin k ↦ if j = i then K else 1)
   map_add' K L := by
     ext x y
-    simp only [add_apply, singleReplica_entry, add_mul]
+    simp only [Matrix.add_apply, singleReplica_entry, add_mul]
   map_smul' c K := by
     ext x y
-    simp only [singleReplica_entry, smul_apply, smul_eq_mul, RingHom.id_apply, mul_assoc]
+    simp only [singleReplica_entry, Matrix.smul_apply, smul_eq_mul, RingHom.id_apply, mul_assoc]
 
 omit [Fintype A] in
 private theorem singleReplicaLinearMap_one {k : ℕ} (i : Fin k) :
     singleReplicaLinearMap (A := A) i 1 = 1 := by
   ext x y
   simp only [singleReplicaLinearMap, LinearMap.coe_mk, AddHom.coe_mk,
-    ite_self, piKronecker_apply, one_apply, Fintype.prod_boole, ← funext_iff]
+    ite_self, piKronecker_apply, Matrix.one_apply, Fintype.prod_boole, ← funext_iff]
 
 omit [Fintype A] in
 private theorem singleReplicaLinearMap_posSemidef [Finite A] {k : ℕ} (i : Fin k)
@@ -129,7 +129,7 @@ theorem replicaMeanHamiltonian_kronecker_mulVec_prod {C : Type*} [Fintype C]
         (fun y : (Fin k → A) × C ↦ (∏ i, Ω (y.1 i)) * w y.2)) x =
         (replicaHamiltonian H k *ᵥ (fun y : Fin k → A ↦ ∏ i, Ω (y i))) x.1 * w x.2 := by
     simp only [mulVec, dotProduct, kroneckerMap_apply, Fintype.sum_prod_type,
-      one_apply, mul_ite, mul_zero, mul_one, ite_mul, zero_mul]
+      Matrix.one_apply, mul_ite, mul_zero, mul_one, ite_mul, zero_mul]
     simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.sum_mul, mul_assoc]
   ext x
   simp only [smul_kronecker, smul_mulVec, Pi.smul_apply, hprod,

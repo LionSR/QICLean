@@ -334,7 +334,7 @@ private theorem chainMap_site_Z {N : ℕ} (out : Fin N) :
       exact chainMap_outputsAt_of_supported out rest x hs_out hs_not
         (supportedAt_ketProd φ s x hs) z hz
     · have hj_eq : (s :: rest)[j'.succ] = rest[j'] := rfl
-      have hs_ne : s ≠ rest[j'] := fun h ↦ hs_not (h ▸ List.getElem_mem j'.2)
+      have hs_ne : s ≠ rest[j'] := fun h ↦ hs_not (h ▸ List.getElem_mem j'.isLt)
       have hs : φ s = Pi.single 0 1 := by
         have h := hφ s List.mem_cons_self; rw [hj_eq, ite_eq_right hs_ne] at h; exact h
       rw [chainMap_cons_zero_ketProd out s rest φ 0 hs]
@@ -353,10 +353,10 @@ private theorem chainMap_site_X_zero {N : ℕ} (out s : Fin N) (rest : List (Fin
 
 private theorem chainMap_site_X_pos {N : ℕ} (out : Fin N) :
     ∀ (tail : List (Fin N)) (_hnd : tail.Nodup) (_hout : out ∉ tail)
-      (j : Fin tail.length) (hj : 0 < j.1) (x : Fin 2) (φ : ∀ _ : Fin N, Fin 2 → ℂ),
+      (j : Fin tail.length) (hj : 0 < j.val) (x : Fin 2) (φ : ∀ _ : Fin N, Fin 2 → ℂ),
       (∀ s ∈ tail, φ s =
         if s = tail[j] then hadamard2 *ᵥ Pi.single x 1
-        else if s = tail[j.1 - 1]'(by omega) then Pi.single 1 1
+        else if s = tail[j.val - 1]'(by omega) then Pi.single 1 1
         else Pi.single 0 1) →
       OutputsAt (chainMap out 0 tail) (ketProd φ) tail[j] x
   | [], _, _, j, _, _, _, _ => Fin.elim0 j
@@ -364,7 +364,7 @@ private theorem chainMap_site_X_pos {N : ℕ} (out : Fin N) :
     have ⟨hs_not, hnd_rest⟩ := List.nodup_cons.mp hnd
     have hout_rest : out ∉ rest := fun h ↦ hout (List.mem_cons_of_mem s h)
     obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hj)
-    have hk_lt : k < rest.length := by have := j.2; simp only [List.length_cons] at this; omega
+    have hk_lt : k < rest.length := by have := j.isLt; simp only [List.length_cons] at this; omega
     have hj_eq : (s :: rest)[j] = rest[k] := by simp [Fin.getElem_fin, hk]
     rcases k with _ | k'
     · rcases rest with _ | ⟨s₁, rest₁⟩
@@ -372,7 +372,7 @@ private theorem chainMap_site_X_pos {N : ℕ} (out : Fin N) :
       · intro z hz
         have hss1 : s ≠ s₁ := fun h ↦ hs_not (h ▸ List.mem_cons_self)
         have hj1 : (s :: s₁ :: rest₁)[j] = s₁ := by simpa using hj_eq
-        have hj0 : (s :: s₁ :: rest₁)[j.1 - 1]'(by omega) = s := by simp [hk]
+        have hj0 : (s :: s₁ :: rest₁)[j.val - 1]'(by omega) = s := by simp [hk]
         have hs : φ s = Pi.single 1 1 := by
           have h := hφ s List.mem_cons_self
           rw [hj1, hj0, ite_eq_right hss1, ite_eq_left rfl] at h; exact h
@@ -384,10 +384,10 @@ private theorem chainMap_site_X_pos {N : ℕ} (out : Fin N) :
     · intro z hz
       let j' : Fin rest.length := ⟨k' + 1, hk_lt⟩
       have h1 : (s :: rest)[j] = rest[j'] := by simp [Fin.getElem_fin, hk, j']
-      have h2 : (s :: rest)[j.1 - 1]'(by omega) = rest[j'.1 - 1]'(by omega) := by simp [hk, j']
+      have h2 : (s :: rest)[j.val - 1]'(by omega) = rest[j'.val - 1]'(by omega) := by simp [hk, j']
       have hs_ne1 : s ≠ (s :: rest)[j] := by
-        rw [h1]; exact fun h ↦ hs_not (h ▸ List.getElem_mem j'.2)
-      have hs_ne2 : s ≠ (s :: rest)[j.1 - 1]'(by omega) := by
+        rw [h1]; exact fun h ↦ hs_not (h ▸ List.getElem_mem j'.isLt)
+      have hs_ne2 : s ≠ (s :: rest)[j.val - 1]'(by omega) := by
         rw [h2]; exact fun h ↦ hs_not (h ▸ List.getElem_mem (by omega))
       have hs : φ s = Pi.single 0 1 := by
         have h := hφ s List.mem_cons_self
@@ -420,12 +420,12 @@ private theorem measureCtrls_isBoundedSequentialControl {N C : ℕ} (ctrl : Fin 
       Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ →ₗ[ℂ]
         Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ) :
     ∀ (k : ℕ) (hk : k ≤ C) (acc : Fin C → Fin 2) (rem : Finset (Fin N)),
-      (∀ j : Fin C, j.1 < k → ctrl j ∈ rem) →
+      (∀ j : Fin C, j.val < k → ctrl j ∈ rem) →
       (∀ bits, IsBoundedSequentialControl N 2
-        (rem.filter fun s ↦ ∀ j : Fin C, j.1 < k → s ≠ ctrl j) (body bits)) →
+        (rem.filter fun s ↦ ∀ j : Fin C, j.val < k → s ≠ ctrl j) (body bits)) →
       IsBoundedSequentialControl N 2 rem (measureCtrls ctrl body k hk acc)
   | 0, _, acc, rem, _, hbody => by
-    have hflt : (rem.filter fun s ↦ ∀ j : Fin C, j.1 < 0 → s ≠ ctrl j) = rem := by ext s; simp
+    have hflt : (rem.filter fun s ↦ ∀ j : Fin C, j.val < 0 → s ≠ ctrl j) = rem := by ext s; simp
     simpa [measureCtrls, hflt] using hbody acc
   | k + 1, hk, acc, rem, hrem, hbody => by
     let idx : Fin C := ⟨k, hk⟩
@@ -438,13 +438,13 @@ private theorem measureCtrls_isBoundedSequentialControl {N C : ℕ} (ctrl : Fin 
             ⟨fun h ↦ (Nat.ne_of_lt hj) (congrArg Fin.val (ctrl.injective h)),
               hrem j (Nat.lt_succ_of_lt hj)⟩)
           fun bits ↦ ?_
-    have hflt : ((rem.erase (ctrl idx)).filter fun s ↦ ∀ j : Fin C, j.1 < k → s ≠ ctrl j) =
-        rem.filter fun s ↦ ∀ j : Fin C, j.1 < k + 1 → s ≠ ctrl j := by
+    have hflt : ((rem.erase (ctrl idx)).filter fun s ↦ ∀ j : Fin C, j.val < k → s ≠ ctrl j) =
+        rem.filter fun s ↦ ∀ j : Fin C, j.val < k + 1 → s ≠ ctrl j := by
       ext s; simp only [Finset.mem_filter, Finset.mem_erase]
       refine ⟨fun ⟨⟨hne, hs⟩, hall⟩ ↦ ⟨hs, fun j hj ↦ ?_⟩,
         fun ⟨hs, hall⟩ ↦ ⟨⟨hall idx (Nat.lt_succ_self k), hs⟩,
           fun j hj ↦ hall j (Nat.lt_succ_of_lt hj)⟩⟩
-      by_cases hjk : j.1 < k
+      by_cases hjk : j.val < k
       · exact hall j hjk
       · have hjeq : j = idx := Fin.ext (by dsimp only [idx]; omega)
         subst hjeq; exact hne
@@ -456,8 +456,8 @@ private theorem measureCtrls_apply_ketProd {N C : ℕ} (ctrl : Fin C ↪ Fin N)
         Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ)
     (target : Fin C → Fin 2) (φ : ∀ _ : Fin N, Fin 2 → ℂ) :
     ∀ (k : ℕ) (hk : k ≤ C) (acc : Fin C → Fin 2),
-      (∀ j : Fin C, k ≤ j.1 → acc j = target j) →
-      (∀ j : Fin C, j.1 < k → φ (ctrl j) = Pi.single (target j) 1) →
+      (∀ j : Fin C, k ≤ j.val → acc j = target j) →
+      (∀ j : Fin C, j.val < k → φ (ctrl j) = Pi.single (target j) 1) →
       measureCtrls ctrl body k hk acc (vecMulVec (ketProd φ) (star (ketProd φ))) =
         body target (vecMulVec (ketProd φ) (star (ketProd φ)))
   | 0, _, acc, hacc, _ => by
@@ -476,8 +476,8 @@ private theorem measureCtrls_apply_ketProd {N C : ℕ} (ctrl : Fin C ↪ Fin N)
         (fun j hj ↦ hφ j (Nat.lt_succ_of_lt hj))
       by_cases hji : j = idx
       · subst hji; simp
-      · have hgt : k + 1 ≤ j.1 := by
-          have hne : j.1 ≠ k := fun h ↦ hji (Fin.ext h)
+      · have hgt : k + 1 ≤ j.val := by
+          have hne : j.val ≠ k := fun h ↦ hji (Fin.ext h)
           omega
         simp [hji, hacc j hgt]
     · intro b _ hb
@@ -527,7 +527,7 @@ private theorem ctrlMap_apply_ketProd {N C m : ℕ}
   classical
   dsimp only [ctrlMap]
   rw [measureCtrls_apply_ketProd ctrl _ (enc π) φ C le_rfl (fun _ ↦ 0)
-    (fun j hj ↦ absurd hj (Nat.not_le_of_lt j.2)) (fun j _ ↦ hctrl j)]
+    (fun j hj ↦ absurd hj (Nat.not_le_of_lt j.isLt)) (fun j _ ↦ hctrl j)]
   have hex : ∃ π' : Equiv.Perm (Fin m), enc π' = enc π := ⟨π, rfl⟩
   rw [dite_eq_left hex, enc.injective hex.choose_spec]
 
@@ -623,10 +623,10 @@ private noncomputable def ctrlMap_realizesChain {N C m : ℕ} (hm : 1 ≤ m)
       (fun h ↦ hout (List.mem_cons_of_mem sHead h)) j x _ (fun s hs' ↦ ?_) z hz
     have hne : s ≠ sHead := fun h ↦ (List.nodup_cons.mp hnd).1 (h ▸ hs')
     rw [ite_eq_right hne, ite_eq_left hs']
-  · by_cases hj0 : j.1 = 0
+  · by_cases hj0 : j.val = 0
     · rw [dite_eq_left hj0]
       rcases htail_eq : tail with _ | ⟨s₁, rest₁⟩
-      · exact absurd j.2 (by change ¬ j.1 < tail.length; rw [htail_eq]; simp)
+      · exact absurd j.isLt (by change ¬ j.val < tail.length; rw [htail_eq]; simp)
       · intro z hz
         rw [hctrl_step 1 _, htail_eq]
         have hj_s1 : tail[j] = s₁ := by simp [Fin.getElem_fin, htail_eq, hj0]
@@ -656,7 +656,7 @@ private theorem basisInclusion_conjTranspose_mul_self {α β : Type} [DecidableE
     (basisInclusion e)ᴴ * basisInclusion e = 1 := by
   ext i j
   simp only [Matrix.mul_apply, conjTranspose_apply, basisInclusion, submatrix_apply, id_eq,
-    one_apply]
+    Matrix.one_apply]
   rw [Finset.sum_eq_single (e i) (fun y _ hy ↦ by simp [hy])
     (fun h ↦ absurd (Finset.mem_univ _) h)]
   simp [e.injective.eq_iff]
@@ -684,7 +684,7 @@ private theorem outputsAt_encodeCircuit {N : ℕ} {Y : Fin N → Type}
   set M := Φ (vecMulVec (ketProd φ) (star (ketProd φ)))
   set e := Function.Embedding.piCongrRight b
   simp only [Matrix.mul_apply, conjTranspose_apply, basisInclusion, submatrix_apply, id_eq,
-    one_apply]
+    Matrix.one_apply]
   refine Finset.sum_eq_zero fun c₂ _ ↦ ?_
   by_cases h2 : e c₂ = z
   · have hsum : ∑ c₁, (if z = e c₁ then (1 : ℂ) else 0) * M c₁ c₂ = M c₂ c₂ := by
@@ -746,7 +746,7 @@ private def realizesChain_of_encodeSim {N : ℕ} {Y : Fin N → Type}
         · have ho := hR.out_last bit; rw [dite_eq_right ht] at ho ⊢; exact hlift 0 _ out bit ho
       site_Z := fun j x ↦ hlift 0 _ tail[j] x (hR.site_Z j x)
       site_X := fun j x ↦ by
-        by_cases hj0 : j.1 = 0
+        by_cases hj0 : j.val = 0
         · have ho := hR.site_X j x; rw [dite_eq_left hj0] at ho ⊢; exact hlift 1 _ tail[j] x ho
         · have ho := hR.site_X j x; rw [dite_eq_right hj0] at ho ⊢; exact hlift 0 _ tail[j] x ho }
 
@@ -815,15 +815,15 @@ theorem exists_boundedAdaptive_not_depthZero_portRing_isQCccProtocol
   obtain ⟨enc⟩ : Nonempty (Equiv.Perm (Fin m) ↪ (Fin C → Fin 2)) :=
     Function.Embedding.nonempty_of_card_le hcard
   let ctrl : Fin C ↪ Fin N :=
-    ⟨fun i ↦ ⟨i.1, by omega⟩, fun i j h ↦ Fin.ext (by simpa using congrArg Fin.val h)⟩
+    ⟨fun i ↦ ⟨i.val, by omega⟩, fun i j h ↦ Fin.ext (by simpa using congrArg Fin.val h)⟩
   let out : Fin N := ⟨C, by omega⟩
   let data : Fin m ↪ Fin N :=
-    ⟨fun j ↦ ⟨C + 1 + j.1, by omega⟩, fun i j h ↦ Fin.ext (by
+    ⟨fun j ↦ ⟨C + 1 + j.val, by omega⟩, fun i j h ↦ Fin.ext (by
       have hv := congrArg Fin.val h; dsimp only at hv; omega)⟩
   have hdisj_cd : ∀ (i : Fin C) (j : Fin m), ctrl i ≠ data j := fun i j h ↦ by
-    have hv := congrArg Fin.val h; change i.1 = C + 1 + j.1 at hv; omega
+    have hv := congrArg Fin.val h; change i.val = C + 1 + j.val at hv; omega
   have hdisj_do : ∀ j : Fin m, data j ≠ out := fun j h ↦ by
-    have hv := congrArg Fin.val h; change C + 1 + j.1 = C at hv; omega
+    have hv := congrArg Fin.val h; change C + 1 + j.val = C at hv; omega
   let Φ := ctrlMap ctrl data out enc
   refine ⟨N, by omega, Φ,
     (ctrlMap_isBoundedQCccBlock ctrl data out enc hdisj_cd).isBoundedAdaptiveProtocol,
@@ -867,7 +867,7 @@ theorem exists_ring4_boundedAdaptive_not_depthZero_isQCccBlock :
   let ctrl : Fin 1 ↪ Fin 4 := ⟨fun _ ↦ 0, fun i j _ ↦ Subsingleton.elim i j⟩
   let out : Fin 4 := 1
   let data : Fin 2 ↪ Fin 4 :=
-    ⟨fun j ↦ ⟨2 + j.1, by omega⟩, fun i j h ↦ Fin.ext (by
+    ⟨fun j ↦ ⟨2 + j.val, by omega⟩, fun i j h ↦ Fin.ext (by
       have hv := congrArg Fin.val h; dsimp only at hv; omega)⟩
   let enc : Equiv.Perm (Fin 2) ↪ (Fin 1 → Fin 2) :=
     ⟨fun π _ ↦ π 0, fun π₁ π₂ h ↦ Equiv.ext fun x ↦ by
@@ -878,9 +878,9 @@ theorem exists_ring4_boundedAdaptive_not_depthZero_isQCccBlock :
         have h2 : π₂ 1 ≠ π₂ 0 := π₂.injective.ne (by decide)
         exact (by decide : ∀ a b c : Fin 2, a ≠ c → b ≠ c → a = b) (π₁ 1) (π₂ 1) (π₂ 0) h1 h2⟩
   have hdisj_cd : ∀ (i : Fin 1) (j : Fin 2), ctrl i ≠ data j := fun _ j h ↦ by
-    have hv := congrArg Fin.val h; change 0 = 2 + j.1 at hv; omega
+    have hv := congrArg Fin.val h; change 0 = 2 + j.val at hv; omega
   have hdisj_do : ∀ j : Fin 2, data j ≠ out := fun j h ↦ by
-    have hv := congrArg Fin.val h; change 2 + j.1 = 1 at hv; omega
+    have hv := congrArg Fin.val h; change 2 + j.val = 1 at hv; omega
   refine ⟨ctrlMap ctrl data out enc, ctrlMap_isBoundedQCccBlock ctrl data out enc hdisj_cd,
     fun D B hqccc ↦ ?_⟩
   obtain ⟨sites, hnd, hlocc⟩ := isSiteProductLOCC_of_ring_isQCccBlock_depthZero hqccc

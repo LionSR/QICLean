@@ -81,7 +81,7 @@ theorem kerProj_mul_eq_zero (hM : M.IsHermitian) : kerProj hM * M = 0 := by
 
 theorem sqrtSpec_conjTranspose (hM : M.IsHermitian) : (sqrtSpec hM)ᴴ = sqrtSpec hM := by
   rw [sqrtSpec, conjTranspose_spectralFun]
-  congr 1; funext k; simp
+  congr 1
 
 theorem sqrtSpec_mul_self (hM : M.PosSemidef) : sqrtSpec hM.1 * sqrtSpec hM.1 = M := by
   conv_rhs => rw [← hM.1.spectralFun_eigenvectorUnitary]
@@ -161,6 +161,8 @@ theorem embedF_kerProj_mul_sqrtSpec {ρ : Matrix (X × (U × F)) (X × (U × F))
     change (kerProj (posSemidef_marginalXU hρ).1 * marginalXU ρ).trace = 0
     rw [kerProj_mul_eq_zero, trace_zero]
 
+set_option maxHeartbeats 400000 in
+-- Elaborating the embedded support projectors needs a larger proof budget.
 /-- `((I_x ⊗ Π_{ker ρ_U}) ρ̂_{xU}^{iu} ⊗ I_F) √ρ = 0`.  Area-law manuscript,
 `04-conditional.tex`, lines 466–469. -/
 theorem embedF_kerProj_hatPhase_mul_sqrtSpec {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ}
@@ -169,10 +171,11 @@ theorem embedF_kerProj_hatPhase_mul_sqrtSpec {ρ : Matrix (X × (U × F)) (X × 
       hatPhase (posSemidef_marginalXU hρ).1 u) * sqrtSpec hρ.1 = 0 := by
   set hs := posSemidef_marginalXU hρ
   have h1 : ((1 : Matrix X X ℂ) ⊗ₖ kerProj (posSemidef_marginalU hρ).1) * suppProj hs.1 = 0 := by
-    have h0 := one_kronecker_kerProj_mul_sqrtSpec hs (posSemidef_marginalU hρ).1
-    rw [suppProj_eq_sqrtSpec_mul hs, ← Matrix.mul_assoc]
-    erw [h0]
-    rw [Matrix.zero_mul]
+    have h0 : ((1 : Matrix X X ℂ) ⊗ₖ kerProj (posSemidef_marginalU hρ).1) *
+        sqrtSpec hs.1 = 0 :=
+      one_kronecker_kerProj_mul_sqrtSpec (X := X) (T := U) (ρ := marginalXU ρ)
+        hs (posSemidef_marginalU hρ).1
+    rw [suppProj_eq_sqrtSpec_mul hs, ← Matrix.mul_assoc, h0, Matrix.zero_mul]
   rw [hatPhase_eq hs.1 u, Matrix.mul_add, ← Matrix.mul_assoc, h1, Matrix.zero_mul, zero_add,
     ← embedF_mul, Matrix.mul_assoc, embedF_kerProj_mul_sqrtSpec hρ, Matrix.mul_zero]
 

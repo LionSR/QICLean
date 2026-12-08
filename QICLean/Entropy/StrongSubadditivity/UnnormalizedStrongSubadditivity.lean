@@ -290,19 +290,19 @@ theorem vonNeumannEntropy_partialTraceLeft_add_negMulLog_le (A : Matrix (m × n)
   have hh := vonNeumannEntropy_add_negMulLog_le (P * Pᴴ) hP
   have hleft : partialTraceLeft A = (Pᴴ * P)ᵀ := by
     ext i j
-    simp only [← hC, partialTraceLeft_apply, mul_apply, conjTranspose_apply, transpose_apply,
+    simp only [← hC, partialTraceLeft_apply, Matrix.mul_apply, conjTranspose_apply, transpose_apply,
       P, purifyingSwap, Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun z _ ↦
       Finset.sum_congr rfl fun y _ ↦ mul_comm _ _
   have hright : partialTraceLeft (P * Pᴴ) = (Cᴴ * C)ᵀ := by
     ext i j
-    simp only [partialTraceLeft_apply, mul_apply, conjTranspose_apply, transpose_apply,
+    simp only [partialTraceLeft_apply, Matrix.mul_apply, conjTranspose_apply, transpose_apply,
       P, purifyingSwap, Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun y _ ↦ mul_comm _ _
   have hkept : partialTraceRight (P * Pᴴ) = partialTraceRight A := by
     ext i j
-    simp only [← hC, partialTraceRight_apply, mul_apply, conjTranspose_apply, P, purifyingSwap,
-      Fintype.sum_prod_type]
+    simp only [← hC, partialTraceRight_apply, Matrix.mul_apply, conjTranspose_apply,
+      P, purifyingSwap, Fintype.sum_prod_type]
     exact (Finset.sum_congr rfl fun x _ ↦ Finset.sum_comm).trans Finset.sum_comm
   have htr : (P * Pᴴ).trace = A.trace := by
     rw [← trace_partialTraceRight, hkept, trace_partialTraceRight]

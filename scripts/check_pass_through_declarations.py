@@ -323,7 +323,6 @@ PASS_THROUGH: frozenset[str] = frozenset({
     "Matrix.hasSchmidtRankLE_one_product",
     "Matrix.inner_frobeniusLinearEquiv",
     "Matrix.leftMiddleSlice",
-    "Matrix.matrixReindexStarAlgEquiv",
     "Matrix.norm_ofReal_cpow_of_pos",
     "Matrix.norm_sqrt_sub_le",
     "Matrix.pureStateProj_posSemidef",

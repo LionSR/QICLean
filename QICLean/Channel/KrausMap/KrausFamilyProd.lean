@@ -128,7 +128,7 @@ theorem isTP_traceRight [DecidableEq β] {F : Type} [Fintype F] [DecidableEq F] 
   · rw [traceRight_op, conjTranspose_conjTranspose,
       show ((b, g) : β × F) = Function.Embedding.sectL β g b from rfl,
       basisInclusion_mul_apply_self]
-    simp [basisInclusion, one_apply, eq_comm]
+    simp [basisInclusion, Matrix.one_apply, eq_comm]
   · rw [traceRight_op, conjTranspose_conjTranspose]
     exact basisInclusion_mul_apply_of_notMem _ _ (by simpa using hf) _
 

@@ -78,7 +78,7 @@ quant-ph/0405174, Section 4.3, lines 1137--1169):
   evaluation of slices across `Matrix.kroneckerStarAlgEquiv`.
 -/
 
-open scoped BigOperators TensorProduct
+open scoped BigOperators Pointwise TensorProduct
 
 namespace StarSubalgebra
 
@@ -265,7 +265,7 @@ theorem mem_tensorSubmodule_iff (S : Submodule ℂ B₁) (T : Submodule ℂ B₂
       | tmul x y =>
           change leftSlice ω ((x : B₁) ⊗ₜ[ℂ] (y : B₂)) ∈ S
           rw [leftSlice_tmul]
-          exact S.smul_mem _ x.2
+          exact S.smul_mem _ x.property
       | add z₁ z₂ h₁ h₂ =>
           rw [map_add, map_add]
           exact S.add_mem h₁ h₂
@@ -274,7 +274,7 @@ theorem mem_tensorSubmodule_iff (S : Submodule ℂ B₁) (T : Submodule ℂ B₂
       | tmul x y =>
           change rightSlice φ ((x : B₁) ⊗ₜ[ℂ] (y : B₂)) ∈ T
           rw [rightSlice_tmul]
-          exact T.smul_mem _ y.2
+          exact T.smul_mem _ y.property
       | add z₁ z₂ h₁ h₂ =>
           rw [map_add, map_add]
           exact T.add_mem h₁ h₂

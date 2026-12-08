@@ -55,12 +55,12 @@ theorem mul_singletY (U : Matrix (Fin 2) (Fin 2) ℂ) :
     U * singletY = singletY * (adjugate U)ᵀ := by
   rw [adjugate_fin_two]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [singletY, mul_apply, Fin.sum_univ_two]
+  fin_cases a <;> fin_cases b <;> simp [singletY, Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- The singlet matrix is orthogonal: $YY^T=1$. -/
 theorem singletY_mul_transpose : singletY * singletYᵀ = 1 := by
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [singletY, mul_apply, Fin.sum_univ_two]
+  fin_cases a <;> fin_cases b <;> simp [singletY, Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- The adjugate of a special unitary matrix is its conjugate transpose. -/
 theorem adjugate_eq_star_of_mem_specialUnitaryGroup {n : Type*} [Fintype n] [DecidableEq n]

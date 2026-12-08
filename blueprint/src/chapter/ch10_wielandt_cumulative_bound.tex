@@ -6701,6 +6701,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
         Kraus.stackMat4_top_bot,
         Kraus.stackMat4_smul_add,
         Kraus.stackMat4_conjTranspose_mul,
+        Kraus.conjTranspose_mul_of_block_columns,
         Kraus.stackMat4_mulVec_eq_zero_iff}
     \leanok
     Given $U,V\in\MN{4}$, define their vertical block stacking
@@ -9095,6 +9096,8 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     \label{thm:confusability_two_shot_d8_universal_and_exact_lock}
     \lean{Kraus.not_rank_three_bilinear_orth_of_finrank_ge_thirteen,
         Kraus.finrank_s11_add_uprime_le_sixteen_of_eq_eight,
+        Kraus.rank_basis_compression_of_proj_supported,
+        Kraus.two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight,
         Kraus.universal_projCompress_eq_twelve_of_twoShot_eq_eight,
         Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_rightKernel_le_two,
         Kraus.not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_rightKernel_le_two,

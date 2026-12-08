@@ -64,7 +64,7 @@ theorem conditionalSlice_vecMulVec_coefficients (B : Matrix (Fin r) (Fin d) ℂ)
     conditionalSlice (vecMulVec v (star v)) F = B * Fᵀ * Bᴴ := by
   dsimp only
   ext k l
-  simp only [conditionalSlice, vecMulVec_apply, Pi.star_apply, mul_apply,
+  simp only [conditionalSlice, vecMulVec_apply, Pi.star_apply, Matrix.mul_apply,
     transpose_apply, conjTranspose_apply, Finset.sum_mul]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
@@ -98,7 +98,7 @@ theorem tensorMapId_effectReadoutMap_eq_blockDiagonal (F : Fin n → Mat d) (ρ 
     submatrix_apply, Equiv.prodComm_symm, Equiv.prodComm_apply, Prod.swap, blockDiagonal_apply]
   by_cases h : i = j
   · subst j
-    simp only [ite_true, conditionalSlice, trace, diag, mul_apply, bipartiteSlice_apply]
+    simp only [ite_true, conditionalSlice, trace, diag, Matrix.mul_apply, bipartiteSlice_apply]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
   · simp only [ite_eq_right h]
@@ -118,8 +118,8 @@ theorem tensorMapId_effectReadoutMap_sub_diagonal (E : Fin n → Mat d) (p : Fin
       tensorMapId (tracePrepareMap (α := Fin d) (diagonal fun i ↦ (p i : ℂ))) ρ =
       tensorMapId (effectReadoutMap fun i ↦ E i - (p i : ℂ) • 1) ρ := by
   ext ⟨i, k⟩ ⟨j, l⟩
-  simp only [sub_apply, tensorMapId_apply, effectReadoutMap_apply, tracePrepareMap_apply,
-    diagonal_apply, smul_apply, smul_eq_mul]
+  simp only [Matrix.sub_apply, tensorMapId_apply, effectReadoutMap_apply, tracePrepareMap_apply,
+    diagonal_apply, Matrix.smul_apply, smul_eq_mul]
   by_cases h : i = j
   · subst j
     simp only [ite_true, sub_mul, trace_sub, smul_mul_assoc, one_mul, trace_smul, smul_eq_mul]

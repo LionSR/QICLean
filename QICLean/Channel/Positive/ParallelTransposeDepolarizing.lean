@@ -40,7 +40,7 @@ theorem symmetricTransposeDepolarizing_tensor_apply (X : Joint) :
   simp only [idTensorMap_apply, symmetricTransposeDepolarizing_apply, Matrix.smul_apply,
     Matrix.add_apply, transpose_apply, trace, diag, bipartiteBlock_apply,
     tensorMapId_apply, bipartiteSlice_apply, kroneckerMap_apply, partialTraceRight_apply,
-    partialTraceLeft_apply, smul_eq_mul, ← Complex.coe_smul, Complex.ofReal_mul, one_apply,
+    partialTraceLeft_apply, smul_eq_mul, ← Complex.coe_smul, Complex.ofReal_mul, Matrix.one_apply,
     Prod.mk.injEq]
   by_cases h : i = j <;> by_cases g : k = l <;>
     simp [h, g, Fintype.sum_prod_type] <;> ring_nf

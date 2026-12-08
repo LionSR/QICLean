@@ -27,7 +27,7 @@ noncomputable def channelInterval
       Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (a b : ℕ) (h : a ≤ b) :
     Matrix (Fin (D b)) (Fin (D b)) ℂ →ₗ[ℂ] Matrix (Fin (D a)) (Fin (D a)) ℂ :=
-  Nat.leRecOn (C := fun i => Matrix (Fin (D i)) (Fin (D i)) ℂ →ₗ[ℂ]
+  Nat.leRecOn (motive := fun i => Matrix (Fin (D i)) (Fin (D i)) ℂ →ₗ[ℂ]
     Matrix (Fin (D a)) (Fin (D a)) ℂ) h
       (fun {i} T => T.comp (E i)) LinearMap.id
 

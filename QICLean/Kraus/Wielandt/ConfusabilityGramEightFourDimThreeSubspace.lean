@@ -57,6 +57,54 @@ local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 
 /-! ### Non-scalar \(\dim K = 3, \dim T \le 3\) closure at \((8, 4)\) -/
 
+private theorem adjoint_mem_gram_span (Ksub : Submodule ℂ Mat84) :
+    let T := Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
+    ∀ X ∈ T, Xᴴ ∈ T := by
+  intro T X hX
+  induction hX using Submodule.span_induction with
+  | mem _ hx =>
+      obtain ⟨A, hA, B, hB, rfl⟩ := hx
+      exact Submodule.subset_span ⟨B, hB, A, hA, by simp [conjTranspose_mul]⟩
+  | zero => simp
+  | add _ _ _ _ h1 h2 => rw [conjTranspose_add]; exact T.add_mem h1 h2
+  | smul _ _ _ h1 => rw [conjTranspose_smul]; exact T.smul_mem _ h1
+
+private theorem exists_real_hermitian_coordinates {D M G : Mat4}
+    (hDt_h : Dᴴ = D) (hMh : Mᴴ = M) (hli_IDM : LinearIndependent ℂ ![(1 : Mat4), D, M])
+    (hGh : Gᴴ = G) (hG : ∃ d₀ d₁ d₂ : ℂ, G = d₀ • (1 : Mat4) + d₁ • D + d₂ • M) :
+    ∃ c₀ c₁ c₂ : ℝ, G = (c₀ : ℂ) • (1 : Mat4) + (c₁ : ℂ) • D + (c₂ : ℂ) • M := by
+  obtain ⟨d₀, d₁, d₂, hEq⟩ := hG
+  have hstar : star d₀ • (1 : Mat4) + star d₁ • D + star d₂ • M =
+      d₀ • (1 : Mat4) + d₁ • D + d₂ • M := by
+    calc star d₀ • (1 : Mat4) + star d₁ • D + star d₂ • M
+        = (d₀ • (1 : Mat4) + d₁ • D + d₂ • M)ᴴ := by
+          simp [conjTranspose_add, conjTranspose_smul, hDt_h, hMh]
+      _ = G := by rw [← hEq, hGh]
+      _ = d₀ • (1 : Mat4) + d₁ • D + d₂ • M := hEq
+  have hdiff : (star d₀ - d₀) • (1 : Mat4) + (star d₁ - d₁) • D + (star d₂ - d₂) • M = 0 := by
+    have := sub_eq_zero.mpr hstar; rw [← this]; module
+  have hc := Fintype.linearIndependent_iff.mp hli_IDM
+    ![star d₀ - d₀, star d₁ - d₁, star d₂ - d₂]
+    (by simpa [Fin.sum_univ_three, add_assoc] using hdiff)
+  have hreal : ∀ z : ℂ, star z - z = 0 → ((z.re : ℝ) : ℂ) = z := fun z hz ↦ by
+    have h1 : (starRingEnd ℂ) z = z := sub_eq_zero.mp hz
+    exact Complex.ext (by simp) (by
+      have h2 := congrArg Complex.im h1; rw [Complex.conj_im] at h2; simp; linarith)
+  refine ⟨d₀.re, d₁.re, d₂.re, ?_⟩
+  rw [hreal _ (hc 0), hreal _ (hc 1), hreal _ (hc 2), hEq]
+
+private theorem stackMat4_subtract_basis {U V U' V' P : Mat4} {u₀ v₁ : ℂ}
+    (hU_eq : U = U' + u₀ • (1 : Mat4)) (hV_eq : V = V' + v₁ • P) :
+    stackMat4 U' V' = stackMat4 U V - u₀ • stackMat4 1 0 - v₁ • stackMat4 0 P := by
+  ext i j
+  by_cases hi : i.val < 4
+  · simp only [stackMat4, of_apply, hi, ↓reduceDIte, Matrix.sub_apply, Matrix.smul_apply,
+      Matrix.zero_apply, smul_eq_mul, mul_zero, sub_zero, hU_eq, Matrix.add_apply]
+    ring
+  · simp only [stackMat4, of_apply, hi, ↓reduceDIte, Matrix.sub_apply, Matrix.smul_apply,
+      Matrix.zero_apply, smul_eq_mul, mul_zero, sub_zero, hV_eq, Matrix.add_apply]
+    ring
+
 /-- **Closure of the non-scalar \(\dim_{\mathbb{C}} K = 3, \dim_{\mathbb{C}} T \le 3\) branch at
 \((8, 4)\).** No constant-rank-\(4\) subspace \(K \subseteq M_{8 \times 4}(\mathbb{C})\) containing
 linearly independent \([I_4; 0], [0; P], [U; V]\) with non-scalar positive diagonal
@@ -87,14 +135,7 @@ theorem not_nonscalar_dim_three_gramSpan_le_three_of_eq_eight_four {Ksub : Submo
     simp only [Pinv, Dtinv, diagonal_mul_diagonal, sq, Complex.ofReal_mul, mul_inv]
   set T : Submodule ℂ Mat4 :=
     Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
-  have hT_adj : ∀ X ∈ T, Xᴴ ∈ T := fun X hX ↦ by
-    induction hX using Submodule.span_induction with
-    | mem _ hx =>
-        obtain ⟨A, hA, B, hB, rfl⟩ := hx
-        exact Submodule.subset_span ⟨B, hB, A, hA, by simp [conjTranspose_mul]⟩
-    | zero => simp
-    | add _ _ _ _ h1 h2 => rw [conjTranspose_add]; exact T.add_mem h1 h2
-    | smul _ _ _ h1 => rw [conjTranspose_smul]; exact T.smul_mem _ h1
+  have hT_adj := adjoint_mem_gram_span Ksub
   have hgram : ∀ U₁ V₁ U₂ V₂ : Mat4, stackMat4 U₁ V₁ ∈ Ksub →
       stackMat4 U₂ V₂ ∈ Ksub → U₁ᴴ * U₂ + V₁ᴴ * V₂ ∈ T := fun U₁ V₁ U₂ V₂ h1 h2 ↦
     Submodule.subset_span ⟨stackMat4 U₁ V₁, h1, stackMat4 U₂ V₂, h2,
@@ -115,7 +156,7 @@ theorem not_nonscalar_dim_three_gramSpan_le_three_of_eq_eight_four {Ksub : Submo
       (by simpa [Fin.sum_univ_three, C, P, sub_eq_add_neg, add_assoc, add_comm, add_left_comm]
           using h0) 2
     have hCeq : C = stackMat4 (U - μ • 1) (V - ν • P) := by
-      ext i j; by_cases hi : i.1 < 4 <;> simp [C, stackMat4, hi]
+      ext i j; by_cases hi : i.val < 4 <;> simp [C, stackMat4, hi]
     have hVv' : V *ᵥ v = ν • (P *ᵥ v) := by
       have h1 := congrArg (P *ᵥ ·) hVv
       rw [mulVec_mulVec, ← Matrix.mul_assoc, hPPinv, Matrix.one_mul, mulVec_smul] at h1
@@ -127,7 +168,7 @@ theorem not_nonscalar_dim_three_gramSpan_le_three_of_eq_eight_four {Ksub : Submo
     have hC4 : C.rank = 4 := hrank C hCK hCne
     have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change C.rank + Module.finrank ℂ (LinearMap.ker C.mulVecLin) = 4 at hrn
+    rw [Matrix.finrank_range_mulVecLin] at hrn
     have hker0 : LinearMap.ker C.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp (by omega)
     exact hvne ((Submodule.mem_bot ℂ).mp (hker0 ▸ (show v ∈ LinearMap.ker C.mulVecLin from hCv)))
   let D₀ : Submodule ℂ Mat4 := Submodule.span ℂ ({(1 : Mat4), Dt} : Set Mat4)
@@ -249,46 +290,21 @@ theorem not_nonscalar_dim_three_gramSpan_le_three_of_eq_eight_four {Ksub : Submo
       _ = V' + v₁ • P := by
           simp only [V', Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one, ← hPP,
             ← Matrix.mul_assoc, hPinvP, Matrix.one_mul]; abel
+  have hU_shift : U = U' + u₀ • (1 : Mat4) := by
+    rw [hU_eq]; simp only [U']; abel
   have hA₂' : stackMat4 U' V' ∈ Ksub := by
-    have hEq : stackMat4 U' V' = stackMat4 U V - u₀ • stackMat4 1 0 - v₁ • stackMat4 0 P := by
-      ext i j; by_cases hi : i.1 < 4
-      · simp only [stackMat4, of_apply, hi, ↓reduceDIte, Matrix.sub_apply, Matrix.smul_apply,
-          Matrix.zero_apply, smul_eq_mul, mul_zero, sub_zero, U', hU_eq, Matrix.add_apply]; ring
-      · simp only [stackMat4, of_apply, hi, ↓reduceDIte, Matrix.sub_apply, Matrix.smul_apply,
-          Matrix.zero_apply, smul_eq_mul, mul_zero, sub_zero, hV_eq, Matrix.add_apply]; ring
-    rw [hEq]
+    rw [stackMat4_subtract_basis hU_shift hV_eq]
     exact Ksub.sub_mem (Ksub.sub_mem hA₂ (Ksub.smul_mem u₀ hA₀)) (Ksub.smul_mem v₁ hA₁)
   have hG22_T : U'ᴴ * U' + V'ᴴ * V' ∈ T := hgram U' V' U' V' hA₂' hA₂'
-  have hG22_h : (U'ᴴ * U' + V'ᴴ * V')ᴴ = U'ᴴ * U' + V'ᴴ * V' := by
-    simp [conjTranspose_add, conjTranspose_mul]
-  obtain ⟨c₀, c₁, c₂, hmaster⟩ : ∃ c₀ c₁ c₂ : ℝ,
-      U'ᴴ * U' + V'ᴴ * V' = (c₀ : ℂ) • (1 : Mat4) + (c₁ : ℂ) • Dt + (c₂ : ℂ) • M := by
-    obtain ⟨d₀, d₁, d₂, hEq⟩ := hT_expand _ hG22_T
-    have hstar : star d₀ • (1 : Mat4) + star d₁ • Dt + star d₂ • M =
-        d₀ • (1 : Mat4) + d₁ • Dt + d₂ • M := by
-      calc star d₀ • (1 : Mat4) + star d₁ • Dt + star d₂ • M
-          = (d₀ • (1 : Mat4) + d₁ • Dt + d₂ • M)ᴴ := by
-            simp [conjTranspose_add, conjTranspose_smul, hDt_h, hMh]
-        _ = U'ᴴ * U' + V'ᴴ * V' := by rw [← hEq, hG22_h]
-        _ = d₀ • (1 : Mat4) + d₁ • Dt + d₂ • M := hEq
-    have hdiff : (star d₀ - d₀) • (1 : Mat4) + (star d₁ - d₁) • Dt + (star d₂ - d₂) • M = 0 := by
-      have := sub_eq_zero.mpr hstar; rw [← this]; module
-    have hc := Fintype.linearIndependent_iff.mp hli_IDM
-      ![star d₀ - d₀, star d₁ - d₁, star d₂ - d₂]
-      (by simpa [Fin.sum_univ_three, add_assoc] using hdiff)
-    have hreal : ∀ z : ℂ, star z - z = 0 → ((z.re : ℝ) : ℂ) = z := fun z hz ↦ by
-      have h1 : (starRingEnd ℂ) z = z := sub_eq_zero.mp hz
-      exact Complex.ext (by simp) (by
-        have h2 := congrArg Complex.im h1; rw [Complex.conj_im] at h2; simp; linarith)
-    refine ⟨d₀.re, d₁.re, d₂.re, ?_⟩
-    rw [hreal _ (hc 0), hreal _ (hc 1), hreal _ (hc 2), hEq]
+  obtain ⟨c₀, c₁, c₂, hmaster⟩ :=
+    exists_real_hermitian_coordinates hDt_h hMh hli_IDM
+      (by simp [conjTranspose_add, conjTranspose_mul]) (hT_expand _ hG22_T)
   refine not_nonscalar_weighted_master_of_eq_eight_four hp hp_inj hMh hab hli_IDM
     (fun x y z hne ↦ hTno2 _ (T.add_mem (T.add_mem (T.smul_mem _ hI_T) (T.smul_mem _ hDt_T))
       (T.smul_mem _ hM_T)) hne) ?_ hmaster
   rintro v hvne μ ν ⟨hU'v, hV'v⟩
   have hUv : U *ᵥ v = (μ + u₀) • v := by
-    have h1 : U = U' + u₀ • (1 : Mat4) := by rw [hU_eq]; simp only [U']; abel
-    rw [h1, add_mulVec, hU'v, smul_mulVec, one_mulVec, add_smul]
+    rw [hU_shift, add_mulVec, hU'v, smul_mulVec, one_mulVec, add_smul]
   have hPVv : (Pinv * V) *ᵥ v = (ν + v₁) • v := by
     have h1 : Pinv * V = (β • Dtinv + b • (Dtinv * M)) + v₁ • (1 : Mat4) := by
       rw [hV_eq]
@@ -324,13 +340,14 @@ theorem exists_simulDiag_dim_three_of_gramSpan_le_three_of_eq_eight_four
   set T : Submodule ℂ Mat4 :=
     Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
   let bK := Module.finBasis ℂ Ksub
-  let emb : Fin 3 → Fin (Module.finrank ℂ Ksub) := fun j ↦ ⟨j.1, by omega⟩
-  have hK3_li : LinearIndependent ℂ (fun j : Fin 3 ↦ (bK (emb j)).1) :=
+  let emb : Fin 3 → Fin (Module.finrank ℂ Ksub) := fun j ↦ ⟨j.val, by omega⟩
+  have hK3_li : LinearIndependent ℂ (fun j : Fin 3 ↦ (bK (emb j)).val) :=
     (bK.linearIndependent.comp emb
       (fun _ _ h ↦ Fin.ext (by simpa [emb] using congrArg Fin.val h))).map'
       Ksub.subtype (Submodule.ker_subtype Ksub)
-  let K3 : Submodule ℂ Mat84 := Submodule.span ℂ (Set.range fun j : Fin 3 ↦ (bK (emb j)).1)
-  have hK3_le : K3 ≤ Ksub := Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact (bK (emb j)).2)
+  let K3 : Submodule ℂ Mat84 := Submodule.span ℂ (Set.range fun j : Fin 3 ↦ (bK (emb j)).val)
+  have hK3_le : K3 ≤ Ksub :=
+    Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact (bK (emb j)).property)
   have hK3_dim : Module.finrank ℂ K3 = 3 := by rw [finrank_span_eq_card hK3_li, Fintype.card_fin]
   have hT3_le : Submodule.span ℂ {X : Mat4 | ∃ A ∈ K3, ∃ B ∈ K3, X = Aᴴ * B} ≤ T :=
     Submodule.span_mono (by rintro _ ⟨A, hA, B, hB, rfl⟩; exact ⟨A, hK3_le hA, B, hK3_le hB, rfl⟩)
@@ -341,24 +358,36 @@ theorem exists_simulDiag_dim_three_of_gramSpan_le_three_of_eq_eight_four
     rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
     have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change A.rank + _ = 4 at hrn; rw [hrank A hA hAne] at hrn; omega
+    rw [Matrix.finrank_range_mulVecLin] at hrn; rw [hrank A hA hAne] at hrn; omega
   obtain ⟨M, Minv, p, Ublk, hMinvM, hMMinv, hp_pos, hC₀₀, hC₀₁, hC₁₁, _,
     hUblk_Ublkh, _, hUblk_eq⟩ := exists_simulDiag_of_orthogonal_fullRank_pair (n := 4)
       (hinj_A A₀ (hK3_le hA₀3) hA₀ne) (hinj_A A₁ (hK3_le hA₁3) hA₁ne) hA₀₁
   let C₀ := A₀ * M; let C₁ := A₁ * M
   change C₀ᴴ * C₀ = 1 at hC₀₀; change C₀ᴴ * C₁ = 0 at hC₀₁
   let P : Mat4 := diagonal fun j ↦ (p j : ℂ)
-  let Pinv : Mat4 := diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)
-  have hPinvP : Pinv * P = 1 := diagonal_inv_mul_ofReal fun j ↦ (hp_pos j).ne'
-  have hPinv_h : Pinvᴴ = Pinv := diagonal_conjTranspose_ofReal fun j ↦ (p j)⁻¹
-  have hUblk_C : ∀ X : Mat84, Ublkᴴ * X = stackMat4 (C₀ᴴ * X) ((C₁ * Pinv)ᴴ * X) := fun X ↦ by
-    ext i j; by_cases hi : i.1 < 4
-    · simp only [stackMat4, of_apply, hi, ↓reduceDIte]; rw [mul_apply, mul_apply]
-      exact Finset.sum_congr rfl fun x _ ↦ by
-        simp only [conjTranspose_apply, hUblk_eq, hi, ↓reduceDIte]; rfl
-    · simp only [stackMat4, of_apply, hi, ↓reduceDIte]; rw [mul_apply, mul_apply]
-      exact Finset.sum_congr rfl fun x _ ↦ by
-        simp only [conjTranspose_apply, hUblk_eq, hi, ↓reduceDIte, C₁, Pinv, Complex.ofReal_inv]
+  let Pinv : Mat4 := diagonal fun j ↦ ((p j)⁻¹ : ℂ)
+  let P2 : Mat4 := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
+  change C₁ᴴ * C₁ = P2 at hC₁₁
+  have hPinv_eq : Pinv = diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ) := by
+    ext i j; by_cases hij : i = j <;> simp [Pinv, hij]
+  have hPinvP : Pinv * P = 1 := by
+    rw [hPinv_eq]; exact diagonal_inv_mul_ofReal fun j ↦ (hp_pos j).ne'
+  have hP2_eq : P * P = P2 := by
+    rw [diagonal_mul_diagonal_ofReal]; congr 1; funext j; simp [sq]
+  have hPinv_h : Pinvᴴ = Pinv := by
+    rw [hPinv_eq]; exact diagonal_conjTranspose_ofReal fun j ↦ (p j)⁻¹
+  have hUblk_C (X : Mat84) : Ublkᴴ * X = stackMat4 (C₀ᴴ * X) ((C₁ * Pinv)ᴴ * X) :=
+    conjTranspose_mul_of_block_columns hUblk_eq X
+  have hC₁₀ : C₁ᴴ * C₀ = 0 := by
+    simpa only [conjTranspose_mul, conjTranspose_conjTranspose, conjTranspose_zero]
+      using congrArg conjTranspose hC₀₁
+  have hbotC₀ : (C₁ * Pinv)ᴴ * C₀ = 0 := by
+    rw [conjTranspose_mul, Matrix.mul_assoc, hC₁₀, Matrix.mul_zero]
+  have hbotC₁ : (C₁ * Pinv)ᴴ * C₁ = P := by
+    rw [conjTranspose_mul, hPinv_h, Matrix.mul_assoc, hC₁₁, ← hP2_eq,
+      ← mul_assoc, hPinvP, one_mul]
+  have hUblk_C₀ : Ublkᴴ * C₀ = stackMat4 1 0 := by rw [hUblk_C, hC₀₀, hbotC₀]
+  have hUblk_C₁ : Ublkᴴ * C₁ = stackMat4 0 P := by rw [hUblk_C, hC₀₁, hbotC₁]
   let φ : Mat84 →ₗ[ℂ] Mat84 :=
     { toFun := fun A ↦ Ublkᴴ * (A * M)
       map_add' := fun _ _ ↦ by simp [Matrix.add_mul, Matrix.mul_add]
@@ -370,8 +399,9 @@ theorem exists_simulDiag_dim_three_of_gramSpan_le_three_of_eq_eight_four
       Matrix.mul_one] at h1
   let K' : Submodule ℂ Mat84 := K3.map φ
   have hK'dim : Module.finrank ℂ K' = 3 := by
-    rw [show K' = LinearMap.range (φ.domRestrict K3) by ext X; simp [K'],
-      LinearMap.finrank_range_of_inj fun _ _ h ↦ Subtype.ext (hφ_inj h), hK3_dim]
+    have hinj : Function.Injective (φ.domRestrict K3) := hφ_inj.comp Subtype.val_injective
+    rw [show K' = K3.map φ from rfl, ← LinearMap.range_domRestrict,
+      LinearMap.finrank_range_of_inj hinj, hK3_dim]
   have hK'rank : ∀ A ∈ K', A ≠ 0 → A.rank = 4 := by
     rintro _ ⟨A, hAK, rfl⟩ hne
     have hAne : A ≠ 0 := fun h0 ↦ hne (by simp [φ, h0])
@@ -382,19 +412,8 @@ theorem exists_simulDiag_dim_three_of_gramSpan_le_three_of_eq_eight_four
               Matrix.mul_assoc, hMMinv, Matrix.mul_one]]
           exact (rank_mul_le_left _ Minv).trans (rank_mul_le_right Ublk _))
     change (Ublkᴴ * (A * M)).rank = 4; rw [hrk]; exact hrank A (hK3_le hAK) hAne
-  have hA₀' : stackMat4 1 0 ∈ K' := ⟨A₀, hA₀3, by
-    change Ublkᴴ * C₀ = stackMat4 1 0
-    rw [hUblk_C, hC₀₀]; congr 1
-    rw [conjTranspose_mul, Matrix.mul_assoc,
-      show C₁ᴴ * C₀ = 0 by simpa [conjTranspose_mul] using congrArg conjTranspose hC₀₁,
-      Matrix.mul_zero]⟩
-  have hA₁' : stackMat4 0 P ∈ K' := ⟨A₁, hA₁3, by
-    change Ublkᴴ * C₁ = stackMat4 0 P
-    rw [hUblk_C, hC₀₁]; congr 1
-    rw [conjTranspose_mul, hPinv_h, Matrix.mul_assoc, hC₁₁,
-      show (diagonal fun k : Fin 4 ↦ ((p k ^ 2 : ℝ) : ℂ)) = P * P by
-        rw [diagonal_mul_diagonal_ofReal]; congr 1; funext j; simp [sq],
-      ← Matrix.mul_assoc, hPinvP, Matrix.one_mul]⟩
+  have hA₀' : stackMat4 1 0 ∈ K' := ⟨A₀, hA₀3, hUblk_C₀⟩
+  have hA₁' : stackMat4 0 P ∈ K' := ⟨A₁, hA₁3, hUblk_C₁⟩
   have hT'_le : Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B} ≤
       T.map (rectTwoSidedMul Mᴴ M) := by
     rw [Submodule.span_le]
@@ -449,10 +468,10 @@ theorem four_le_finrank_gramSpan_of_three_le_finrank_of_eq_eight_four
   obtain ⟨A₂', hA₂'K', hA₂'not⟩ : ∃ A₂' ∈ K', A₂' ∉ S01 := by
     by_contra hall; push Not at hall
     have := Submodule.finrank_mono (show K' ≤ S01 from hall); omega
-  let U : Mat4 := Matrix.of fun i j ↦ A₂' ⟨i.1, by omega⟩ j
-  let V : Mat4 := Matrix.of fun i j ↦ A₂' ⟨i.1 + 4, by omega⟩ j
+  let U : Mat4 := Matrix.of fun i j ↦ A₂' ⟨i.val, by omega⟩ j
+  let V : Mat4 := Matrix.of fun i j ↦ A₂' ⟨i.val + 4, by omega⟩ j
   have hA₂'_eq : A₂' = stackMat4 U V := by
-    ext i j; by_cases hi : i.1 < 4
+    ext i j; by_cases hi : i.val < 4
     · simp [stackMat4, U, hi]
     · simp only [stackMat4, V, of_apply, hi, ↓reduceDIte]
       congr 1; exact Fin.ext (by dsimp only; omega)
@@ -490,9 +509,9 @@ theorem four_le_finrank_gramSpan_of_three_le_finrank_of_eq_eight_four
   · push Not at hnon
     have hPeq : ((p 0 : ℂ)⁻¹) • stackMat4 0 P = stackMat4 0 1 := by
       have hp0 : (p 0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hp_pos 0).ne'
-      ext i j; by_cases hi : i.1 < 4
+      ext i j; by_cases hi : i.val < 4
       · simp [stackMat4, hi]
-      · by_cases hij : (⟨i.1 - 4, by omega⟩ : Fin 4) = j
+      · by_cases hij : (⟨i.val - 4, by omega⟩ : Fin 4) = j
         · subst hij; simp [stackMat4, P, hi, hnon _ 0, inv_mul_cancel₀ hp0]
         · simp [stackMat4, P, hi, diagonal_apply_ne _ hij, one_apply_ne hij]
     have hA₁'' : stackMat4 0 1 ∈ K' := hPeq ▸ K'.smul_mem ((p 0 : ℂ)⁻¹) hA₁'

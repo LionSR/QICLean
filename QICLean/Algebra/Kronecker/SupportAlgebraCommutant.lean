@@ -50,7 +50,7 @@ Moved from TNLean, `TNLean/QCA/StarSubalgebra/BipartiteSupportAlgebra.lean`,
 
 section BipartiteSupportAlgebra
 
-open scoped BigOperators Kronecker
+open scoped BigOperators Kronecker Pointwise
 
 namespace Matrix
 
@@ -236,8 +236,8 @@ private theorem left_right_kronecker_commute
       ∀ b : T.map (rightKroneckerEmbed (m := m)),
         Commute (a : Matrix (m × n) (m × n) ℂ) (b : Matrix (m × n) (m × n) ℂ) := by
   intro a b
-  obtain ⟨A, _, hA⟩ := StarSubalgebra.mem_map.mp a.2
-  obtain ⟨B, _, hB⟩ := StarSubalgebra.mem_map.mp b.2
+  obtain ⟨A, _, hA⟩ := StarSubalgebra.mem_map.mp a.property
+  obtain ⟨B, _, hB⟩ := StarSubalgebra.mem_map.mp b.property
   change (a : Matrix (m × n) (m × n) ℂ) * b = b * a
   rw [← hA, ← hB, leftKroneckerEmbed_mul_rightKroneckerEmbed,
     rightKroneckerEmbed_mul_leftKroneckerEmbed]
@@ -391,7 +391,7 @@ theorem rightSupportAlgebra_range_leftKroneckerEmbed :
   refine ⟨A i j, ?_⟩
   ext k l
   simp [Algebra.algebraMap_eq_smul_one, operatorBlock_apply, leftKroneckerEmbed_apply,
-    kroneckerMap_apply, smul_apply, smul_eq_mul]
+    kroneckerMap_apply, smul_eq_mul]
 
 /-- The left support of the full right tensor factor consists of scalars;
 GNVW, arXiv:0910.3675v2, inverse orientation of the shift example. -/
@@ -405,7 +405,7 @@ theorem leftSupportAlgebra_range_rightKroneckerEmbed :
   refine ⟨A i j, ?_⟩
   ext k l
   simp [Algebra.algebraMap_eq_smul_one, bipartiteSlice_apply, rightKroneckerEmbed_apply,
-    kroneckerMap_apply, smul_apply, smul_eq_mul, mul_comm]
+    kroneckerMap_apply, smul_eq_mul, mul_comm]
 
 /-- The right support of the full right tensor factor is the whole second
 matrix algebra; GNVW, arXiv:0910.3675v2, inverse orientation of the shift example. -/
@@ -463,7 +463,7 @@ end Matrix
 
 section
 
-open scoped BigOperators Kronecker
+open scoped BigOperators Kronecker Pointwise
 
 namespace Matrix
 

@@ -49,7 +49,7 @@ theorem rank_pow_nilpIndex_eq (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (i₀ : ι) :
     ((K i₀) ^ nilpIndex (toLin' (K i₀))).rank =
       ((K i₀) ^ D).rank := by
-  set f := toLin' (K i₀)
+  set f := (K i₀).mulVecLin
   set r := nilpIndex f
   have hrange : LinearMap.range (f ^ D) =
       LinearMap.range (f ^ r) :=
@@ -57,13 +57,12 @@ theorem rank_pow_nilpIndex_eq (K : ι → Matrix (Fin D) (Fin D) ℂ)
   suffices h :
       LinearMap.range ((K i₀ ^ r).mulVecLin) =
         LinearMap.range ((K i₀ ^ D).mulVecLin) by
-    unfold rank; rw [h]
+    change (K i₀ ^ r).rank = (K i₀ ^ D).rank
+    rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin, h]
   have hr : (K i₀ ^ r).mulVecLin = f ^ r :=
-    ((toLin'_apply' (K i₀ ^ r)).symm).trans
-      (toLin'_pow (K i₀) r)
+    Matrix.mulVecLin_pow (K i₀) r
   have hD : (K i₀ ^ D).mulVecLin = f ^ D :=
-    ((toLin'_apply' (K i₀ ^ D)).symm).trans
-      (toLin'_pow (K i₀) D)
+    Matrix.mulVecLin_pow (K i₀) D
   rw [hr, hD, hrange]
 
 /-- **Rank identity**: `rank((K i₀)^D) + dim(V₀) = D`. -/
@@ -72,16 +71,15 @@ theorem rank_pow_D_add_dimV0 (K : ι → Matrix (Fin D) (Fin D) ℂ)
     ((K i₀) ^ D).rank +
       finrank ℂ ↥(End.maxGenEigenspace
         (toLin' (K i₀)) 0) = D := by
-  set f := toLin' (K i₀)
+  set f := (K i₀).mulVecLin
   rw [← rank_pow_nilpIndex_eq K i₀]
   change ((K i₀) ^ nilpIndex f).rank +
     finrank ℂ ↥(End.maxGenEigenspace f 0) = D
   have mulVecLin_eq :
       (K i₀ ^ nilpIndex f).mulVecLin =
         f ^ nilpIndex f :=
-    ((toLin'_apply' (K i₀ ^ nilpIndex f)).symm).trans
-      (toLin'_pow (K i₀) (nilpIndex f))
-  unfold rank; rw [mulVecLin_eq]
+    Matrix.mulVecLin_pow (K i₀) (nilpIndex f)
+  rw [← Matrix.finrank_range_mulVecLin, mulVecLin_eq]
   convert finrank_range_pow_nilpIndex_add f using 1
   simp [Fintype.card_fin]
 
@@ -92,16 +90,19 @@ theorem range_mulLeft_pow_nilpIndex_eq
       ((K i₀) ^ nilpIndex (toLin' (K i₀)))) =
     LinearMap.range
       (LinearMap.mulLeft ℂ ((K i₀) ^ D)) := by
-  set f := toLin' (K i₀)
+  set f := (K i₀).mulVecLin
   set r := nilpIndex f
   have hrange_eq :
       LinearMap.range (f ^ r) =
         LinearMap.range (f ^ D) :=
     (range_pow_eq_of_nilpIndex_le f
       (nilpIndex_le_D' f)).symm
+  change (LinearMap.mulLeft ℂ (K i₀ ^ r)).range =
+    (LinearMap.mulLeft ℂ (K i₀ ^ D)).range
   rw [range_mulLeft_eq_pi, range_mulLeft_eq_pi]
-  ext M
-  simp [colRangeSubmodule, f, toLin'_pow, hrange_eq]
+  unfold colRangeSubmodule
+  simp only [Matrix.mulVecLin_pow]
+  rw [show ((K i₀).mulVecLin ^ r).range = ((K i₀).mulVecLin ^ D).range from hrange_eq]
 
 /-- Eigenvector in range of `toLin' ((K i₀)^r)`. -/
 theorem eigenvector_mem_range_toLin_pow_nilpIndex

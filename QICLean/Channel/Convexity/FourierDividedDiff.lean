@@ -82,16 +82,16 @@ private theorem iteratedDeriv_eq_zero_of_eventually_zero {g : ℝ → ℂ} {x : 
 private theorem fourierCoeffOn_iteratedDeriv_step {A B : ℝ} (hAB : A < B) {g : ℝ → ℂ}
     (hg : ContDiff ℝ 4 g) (hA : g =ᶠ[𝓝 A] 0) (hB : g =ᶠ[𝓝 B] 0) (k : ℕ) (hk : k < 4)
     {n : ℤ} (hn : n ≠ 0) :
-    fourierCoeffOn hAB (iteratedDeriv k g) n =
+    AddCircle.fourierCoeffOn hAB (iteratedDeriv k g) n =
       ((B - A : ℂ) / (2 * π * Complex.I * n)) *
-        fourierCoeffOn hAB (iteratedDeriv (k + 1) g) n := by
+        AddCircle.fourierCoeffOn hAB (iteratedDeriv (k + 1) g) n := by
   have hd : ∀ x ∈ uIcc A B,
       HasDerivAt (iteratedDeriv k g) (iteratedDeriv (k + 1) g x) x := fun x _ ↦ by
     rw [iteratedDeriv_succ]
     exact (hg.differentiable_iteratedDeriv k (by exact_mod_cast hk) x).hasDerivAt
   have hint : IntervalIntegrable (iteratedDeriv (k + 1) g) volume A B :=
     (hg.continuous_iteratedDeriv (k + 1) (by exact_mod_cast hk)).intervalIntegrable A B
-  rw [fourierCoeffOn_of_hasDerivAt hAB hn hd hint,
+  rw [AddCircle.fourierCoeffOn_of_hasDerivAt hAB hn hd hint,
     iteratedDeriv_eq_zero_of_eventually_zero hA k,
     iteratedDeriv_eq_zero_of_eventually_zero hB k,
     sub_self, mul_zero, zero_sub]
@@ -174,24 +174,27 @@ theorem exists_fourier_rep_of_contDiffOn {I : Set ℝ} (hI : IsOpen I) {f : ℝ 
     filter_upwards [Metric.isClosed_closedBall.isOpen_compl.mem_nhds hmem] with y hy
     simp only [Set.mem_compl_iff, Metric.mem_closedBall, not_le] at hy
     simp [g, χ.zero_of_le_dist hy.le]
-  let c : ℤ → ℂ := fourierCoeffOn hAB g
+  let c : ℤ → ℂ := AddCircle.fourierCoeffOn hAB g
   let ω : ℝ := 2 * π / T
   have hω : 0 < ω := div_pos (by positivity) hT
   have hg4_cont : Continuous (iteratedDeriv 4 g) := hg_smooth.continuous_iteratedDeriv 4 le_rfl
   obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
     (hg4_cont.continuousOn (s := Set.Icc A B))
   have hM_nonneg : 0 ≤ M := (norm_nonneg _).trans (hM A ⟨le_rfl, hAB.le⟩)
-  have hc4_bound : ∀ n : ℤ, ‖fourierCoeffOn hAB (iteratedDeriv 4 g) n‖ ≤ M := by
+  have hc4_bound : ∀ n : ℤ, ‖AddCircle.fourierCoeffOn hAB (iteratedDeriv 4 g) n‖ ≤ M := by
     intro n
-    rw [fourierCoeffOn_eq_integral, norm_smul, Real.norm_eq_abs, abs_of_pos (one_div_pos.mpr hT)]
+    rw [AddCircle.fourierCoeffOn_eq_integral, norm_smul, Real.norm_eq_abs,
+      abs_of_pos (one_div_pos.mpr hT)]
     have hint : ‖∫ x in A..B,
-        fourier (-n) (x : AddCircle (B - A)) • iteratedDeriv 4 g x‖ ≤ M * |B - A| := by
+        AddCircle.fourier (-n) (x : AddCircle (B - A)) • iteratedDeriv 4 g x‖ ≤ M * |B - A| := by
       refine intervalIntegral.norm_integral_le_of_norm_le_const fun x hx ↦ ?_
       rw [Set.uIoc_of_le hAB.le] at hx
-      rw [norm_smul, fourier_apply, Circle.norm_coe, one_mul]
+      have hnorm : ‖AddCircle.fourier (-n) (x : AddCircle (B - A))‖ = 1 := by
+        rw [AddCircle.fourier_apply, Circle.norm_coe]
+      rw [norm_smul, hnorm, one_mul]
       exact hM x ⟨hx.1.le, hx.2⟩
     rw [abs_of_pos hT] at hint
-    calc (1 / T) * ‖∫ x in A..B, fourier (-n) (x : AddCircle T) • iteratedDeriv 4 g x‖
+    calc (1 / T) * ‖∫ x in A..B, AddCircle.fourier (-n) (x : AddCircle T) • iteratedDeriv 4 g x‖
         ≤ (1 / T) * (M * T) := mul_le_mul_of_nonneg_left hint (one_div_pos.mpr hT).le
       _ = M := by field_simp [hT.ne']
   have hdecay : ∀ n : ℤ, n ≠ 0 →
@@ -203,8 +206,8 @@ theorem exists_fourier_rep_of_contDiffOn {I : Set ℝ} (hI : IsOpen I) {f : ℝ 
     have h3 := fourierCoeffOn_iteratedDeriv_step hAB hg_smooth hA_zero hB_zero 3 (by norm_num) hn
     simp only [iteratedDeriv_zero] at h0
     have hstep : c n = ((T : ℂ) / (2 * π * Complex.I * n)) ^ 4 *
-        fourierCoeffOn hAB (iteratedDeriv 4 g) n := by
-      change fourierCoeffOn hAB g n = _
+        AddCircle.fourierCoeffOn hAB (iteratedDeriv 4 g) n := by
+      change AddCircle.fourierCoeffOn hAB g n = _
       rw [h0, h1, h2, h3]
       dsimp [T]; push_cast; ring
     rw [hstep, norm_mul, norm_pow, norm_div]
@@ -219,7 +222,7 @@ theorem exists_fourier_rep_of_contDiffOn {I : Set ℝ} (hI : IsOpen I) {f : ℝ 
     rw [h4]
     have hnr : (n : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hn
     calc ((T / (2 * π)) ^ 4 / (n : ℝ) ^ 4) *
-            ‖fourierCoeffOn hAB (iteratedDeriv 4 g) n‖ * (n : ℝ) ^ 2
+            ‖AddCircle.fourierCoeffOn hAB (iteratedDeriv 4 g) n‖ * (n : ℝ) ^ 2
         ≤ ((T / (2 * π)) ^ 4 / (n : ℝ) ^ 4) * M * (n : ℝ) ^ 2 := by
           gcongr; exact hc4_bound n
       _ = ((T / (2 * π)) ^ 4 * M) * (1 / (n : ℝ) ^ 2) := by field_simp [hnr]
@@ -234,17 +237,12 @@ theorem exists_fourier_rep_of_contDiffOn {I : Set ℝ} (hI : IsOpen I) {f : ℝ 
     rw [hA_zero.self_of_nhds, hB_zero.self_of_nhds]; rfl
   let G : C(AddCircle T, ℂ) :=
     ⟨AddCircle.liftIco T A g, AddCircle.liftIco_continuous hgAB hg_smooth.continuous.continuousOn⟩
-  have hcoeff : ∀ n : ℤ, fourierCoeff G n = c n := fun n ↦ by
-    change fourierCoeff (AddCircle.liftIco T A g) n = fourierCoeffOn hAB g n
-    rw [fourierCoeff_liftIco_eq (hT := ⟨hT⟩), fourierCoeffOn_eq_integral,
-      fourierCoeffOn_eq_integral]
-    have hAB' : A + T = B := by dsimp [T]; ring
-    simp only [hAB']
-    congr 1
-    refine intervalIntegral.integral_congr fun y _ ↦ ?_
-    simp only [fourier_coe_apply, hAB']
-  have hsummG : Summable (fourierCoeff G) := hsumm_c.congr fun n ↦ (hcoeff n).symm
-  have hsum := has_pointwise_sum_fourier_series_of_summable (hT := ⟨hT⟩) hsummG (x : AddCircle T)
+  have hcoeff : ∀ n : ℤ, AddCircle.fourierCoeff G n = c n := fun n ↦ by
+    change AddCircle.fourierCoeff (AddCircle.liftIco T A g) n =
+      AddCircle.fourierCoeff (AddCircle.liftIoc T A g) n
+    rw [AddCircle.liftIoc_eq_liftIco hgAB]
+  have hsummG : Summable (AddCircle.fourierCoeff G) := hsumm_c.congr fun n ↦ (hcoeff n).symm
+  have hsum := AddCircle.hasSum_fourier_series_apply_of_summable hsummG (x : AddCircle T)
   have hx_mem : x ∈ Set.Ico A (A + T) := by
     refine ⟨by dsimp [A]; linarith [hx.1], by dsimp [A, T, B]; linarith [hx.2]⟩
   have hGx : G (x : AddCircle T) = (f x : ℂ) := by
@@ -259,7 +257,7 @@ theorem exists_fourier_rep_of_contDiffOn {I : Set ℝ} (hI : IsOpen I) {f : ℝ 
     simp [g, hχ1]
   rw [← hGx, ← hsum.tsum_eq]
   refine tsum_congr fun n ↦ ?_
-  rw [hcoeff n, smul_eq_mul, fourier_coe_apply]
+  rw [hcoeff n, smul_eq_mul, AddCircle.fourier_coe_apply]
   congr 2
   dsimp [ω]; push_cast; ring
 
@@ -519,16 +517,12 @@ theorem tsum_expDiv1_eq_dividedDiff {g : ℝ → ℝ} {ω : ℝ} {c : ℤ → �
         (u := fun k : ℤ ↦ ‖c k‖ * (|(k : ℝ)| * ω))
         (by simpa only [mul_assoc] using hc_abs.mul_right ω)
         (fun k z ↦ ?_) (fun k z ↦ ?_) (hsumm_exp x) x
-      · have h1 : HasDerivAt (fun w : ℝ ↦ Complex.I * ((k : ℂ) * (ω : ℂ) * (w : ℂ)))
-            (Complex.I * (k * ω)) z := by
-          have h0 : HasDerivAt (fun w : ℝ ↦ (Complex.I * ((k : ℂ) * (ω : ℂ))) * (w : ℂ))
-              (Complex.I * ((k : ℂ) * (ω : ℂ))) z := by
-            simpa using (Complex.ofRealCLM.hasDerivAt (x := z)).const_mul
-              (Complex.I * ((k : ℂ) * (ω : ℂ)))
-          exact h0.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦ by ring)
-        have h2 := (Complex.hasDerivAt_exp (Complex.I * ((k : ℂ) * (ω : ℂ) * (z : ℂ)))).comp z h1
-        have h3 := h2.const_mul (c k)
-        exact h3.congr_deriv (by ring)
+      · let a : ℂ := Complex.I * ((k : ℂ) * (ω : ℂ))
+        have harg (u : ℝ) : a * u = Complex.I * ((k : ℂ) * (ω : ℂ) * (u : ℂ)) := by
+          simp only [a, mul_assoc]
+        have hd := (hasDerivAt_exp_mul_ofReal a z).const_mul (c k)
+        simp only [harg] at hd
+        exact hd.congr_deriv (by rw [mul_comm (Complex.exp _) a])
       · rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, one_mul,
           show Complex.I * ((k : ℂ) * (ω : ℂ) * (z : ℂ)) = ((k * ω * z : ℝ) : ℂ) * Complex.I
             by push_cast; ring, Complex.norm_exp_ofReal_mul_I, mul_one,

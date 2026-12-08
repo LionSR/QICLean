@@ -72,8 +72,8 @@ theorem kronecker_one_mulVec_coefficientVector [DecidableEq β] (T : Matrix γ �
     (T ⊗ₖ (1 : Matrix β β ℂ)) *ᵥ coefficientVector C = coefficientVector (T * C) := by
   funext ij
   rcases ij with ⟨i, j⟩
-  simp [coefficientVector, mulVec, dotProduct, kroneckerMap_apply, one_apply, mul_apply,
-    Fintype.sum_prod_type]
+  simp [coefficientVector, mulVec, dotProduct, kroneckerMap_apply, Matrix.one_apply,
+    Matrix.mul_apply, Fintype.sum_prod_type]
 
 omit [Fintype α] [Fintype β] [Fintype γ] in
 theorem coefficientVector_eq_zero_iff (C : Matrix α β ℂ) :
@@ -125,7 +125,7 @@ theorem one_kronecker_mul_reshuffle (B : Matrix P P ℂ) (Z : Matrix (X × Y) (P
     ((1 : Matrix X X ℂ) ⊗ₖ B) * reshuffle Z =
       reshuffle (Z * (Bᵀ ⊗ₖ (1 : Matrix F F ℂ))) := by
   ext ⟨x, p⟩ ⟨y, f⟩
-  simp [reshuffle, mul_apply, kroneckerMap_apply, one_apply, Fintype.sum_prod_type,
+  simp [reshuffle, Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply, Fintype.sum_prod_type,
     mul_comm]
 
 omit [Fintype X] [Fintype Y] [Fintype P] [Fintype F]
@@ -213,14 +213,14 @@ theorem movementMarginalXU_eq (C : Matrix (X × U) (P × F) ℂ) :
     movementMarginalXU (coefficientVector C) = C * Cᴴ := by
   ext i j
   simp [movementMarginalXU, partialTraceRight_apply, vecMulVec_apply, coefficientVector,
-    mul_apply, Fintype.sum_prod_type]
+    Matrix.mul_apply, Fintype.sum_prod_type]
 
 omit [Fintype X] [Fintype P] [DecidableEq X] [DecidableEq U] [DecidableEq P] [DecidableEq F] in
 theorem movementMarginalXP_eq (C : Matrix (X × U) (P × F) ℂ) :
     movementMarginalXP (coefficientVector C) = reshuffle C * (reshuffle C)ᴴ := by
   ext i j
   simp [movementMarginalXP, partialTraceRight_apply, vecMulVec_apply, coefficientVector,
-    reshuffle, mul_apply, Fintype.sum_prod_type, Equiv.prodProdProdComm]
+    reshuffle, Matrix.mul_apply, Fintype.sum_prod_type, Equiv.prodProdProdComm]
 
 theorem conditionalEntropy_eq_quantumSSA {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] (A : Matrix (m × n) (m × n) ℂ) (hA : A.IsHermitian) :

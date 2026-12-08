@@ -144,9 +144,20 @@ theorem continuous_qDensity (sign : Bool) : Continuous (qDensity sign) := by
   have key : ∀ τ : ℝ, |τ| ≤ (1 / 4 : ℝ) / 2 →
       Continuous fun u : ℝ => Complex.sinhRatioDensity ((1 / 4 : ℝ) / 2) (u + τ * Complex.I) := by
     intro τ hσ
-    refine continuous_const.div ((Complex.differentiable_densityDenom _).continuous.comp
-      (by fun_prop)) fun u => ?_
-    exact Complex.densityDenom_half_ne_zero hs (by simpa using hσ)
+    let shift : ℝ → ℂ := fun u ↦ (u : ℂ) + τ * Complex.I
+    have hshift : Continuous shift := Complex.continuous_ofReal.add continuous_const
+    let s : ℝ := (1 / 4 : ℝ) / 2
+    have hden : Continuous (fun u ↦ Complex.densityDenom s (shift u)) := by
+      unfold Complex.densityDenom
+      exact (Complex.continuous_cosh.comp (continuous_const.mul hshift)).add continuous_const
+    have hnum : Continuous (fun _ : ℝ ↦ (Real.sin (2 * Real.pi * s) : ℂ)) :=
+      continuous_const
+    have hne (u : ℝ) : Complex.densityDenom s (shift u) ≠ 0 := by
+      apply Complex.densityDenom_half_ne_zero hs
+      simpa [shift] using hσ
+    change Continuous (fun u ↦ (Real.sin (2 * Real.pi * s) : ℂ) /
+      Complex.densityDenom s (shift u))
+    exact hnum.div hden hne
   cases sign
   · exact (key _ (by rw [abs_neg, abs_of_pos (by norm_num)])).neg
   · exact key _ (by rw [abs_of_pos (by norm_num)])
@@ -257,7 +268,8 @@ theorem integral_qDensity_mul_inner (hR : R.PosDef) (L : Matrix m m ℂ) (sign :
       simp only [ph, ← Complex.exp_conj, Complex.star_def, map_mul, map_neg, Complex.conj_ofReal,
         Complex.conj_I, ← Complex.exp_add]
       congr 1; push_cast; ring
-    simp only [diagonal_conjTranspose, sub_apply, diagonal_mul, mul_diagonal, Pi.star_apply, c]
+    simp only [diagonal_conjTranspose, Matrix.sub_apply, diagonal_mul, mul_diagonal,
+      Pi.star_apply, c]
     calc _ = (star (ph u a) * ph u b) * ((ex (1 / 2) a * ex (-(1 / 2)) b -
           ex (-(1 / 2)) a * ex (1 / 2) b) * (star ((star U *ᵥ y) a) * L' a b *
             (star U *ᵥ x) b)) := by ring
@@ -273,7 +285,7 @@ theorem integral_qDensity_mul_inner (hR : R.PosDef) (L : Matrix m m ℂ) (sign :
     have h := integral_qDensity_mul_cexp_mul sign (ℓ a - ℓ b)
     simp_rw [← mul_assoc]
     rw [integral_mul_const, integral_mul_const]
-    simp only [sub_apply, diagonal_mul, mul_diagonal, c, ex]
+    simp only [Matrix.sub_apply, diagonal_mul, mul_diagonal, c, ex]
     have e1 : ((Real.exp (1 / 2 * ℓ a) : ℂ) * (Real.exp (-(1 / 2) * ℓ b) : ℂ) -
         (Real.exp (-(1 / 2) * ℓ a) : ℂ) * (Real.exp (1 / 2 * ℓ b) : ℂ)) =
         (Real.exp ((ℓ a - ℓ b) / 2) : ℂ) - (Real.exp (-((ℓ a - ℓ b) / 2)) : ℂ) := by
@@ -340,7 +352,9 @@ theorem inner_imagPow_eq_sum (hR : R.PosDef) (Z : Matrix m m ℂ) (x y : m → �
 theorem continuous_inner_imagPow (hR : R.PosDef) (Z : Matrix m m ℂ) (x y : m → ℂ) :
     Continuous fun u : ℝ => star (imagPow R u *ᵥ y) ⬝ᵥ (Z *ᵥ (imagPow R u *ᵥ x)) := by
   simp_rw [inner_imagPow_eq_sum hR]
-  fun_prop
+  refine continuous_finsetSum _ fun a _ ↦ continuous_finsetSum _ fun b _ ↦ ?_
+  exact (Complex.continuous_exp.comp
+    ((continuous_const.mul Complex.continuous_ofReal).mul continuous_const)).mul continuous_const
 
 theorem norm_inner_imagPow_le (hR : R.PosDef) (Z : Matrix m m ℂ) (x y : m → ℂ) :
     ∃ C, ∀ u : ℝ, ‖star (imagPow R u *ᵥ y) ⬝ᵥ (Z *ᵥ (imagPow R u *ᵥ x))‖ ≤ C := by
@@ -560,7 +574,7 @@ theorem imagPow_eq_cfc {R : Matrix m m ℂ} (hR : R.PosDef) (u : ℝ) :
     ext a b
     by_cases hab : a = b
     · subst hab
-      simp only [diagonal_apply_eq, sub_apply, smul_apply, smul_eq_mul]
+      simp only [diagonal_apply_eq, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
       rw [show -(u : ℂ) * Complex.I * (Real.log (hR.isHermitian.eigenvalues a) : ℂ) =
         ((-(u * Real.log (hR.isHermitian.eigenvalues a)) : ℝ) : ℂ) * Complex.I by push_cast; ring,
         Complex.exp_mul_I]

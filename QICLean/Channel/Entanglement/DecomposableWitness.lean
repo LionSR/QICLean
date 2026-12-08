@@ -118,7 +118,7 @@ theorem trace_partialTransposeLeft_mul
     (partialTransposeLeft X * Y).trace =
       (X * partialTransposeLeft Y).trace := by
   classical
-  simp only [trace, diag, mul_apply, partialTransposeLeft_apply,
+  simp only [trace, diag, Matrix.mul_apply, partialTransposeLeft_apply,
     Fintype.sum_prod_type]
   calc
     ∑ i₁, ∑ k, ∑ i₂, ∑ l,

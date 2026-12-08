@@ -57,10 +57,10 @@ theorem regionUnit_apply (Q : Finset V) (a b : (ManyBody.RegionConfig (fun v ↦
         ∀ v ∉ Q, σ v = τ v then 1 else 0 := by
   simp only
       [regionUnit, ManyBody.place, ManyBody.place, reindex_apply, submatrix_apply, Equiv.symm_symm,
-    kroneckerMap_apply, Matrix.single_apply, one_apply]
+    kroneckerMap_apply, Matrix.single_apply, Matrix.one_apply]
   have h2 : ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) Q) σ).2 =
       ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) Q) τ).2 ↔ ∀ v ∉ Q, σ v = τ v :=
-    ⟨fun h v hv => congrFun h ⟨v, hv⟩, fun h => funext fun v => h v v.2⟩
+    ⟨fun h v hv => congrFun h ⟨v, hv⟩, fun h => funext fun v => h v v.property⟩
   have e1 : ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) Q) σ).1 = fun v : {v // v ∈ Q} => σ v := rfl
   have e2 : ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) Q) τ).1 = fun v : {v // v ∈ Q} => τ v := rfl
   rw [e1, e2]
@@ -129,8 +129,8 @@ theorem permOp_subsystemPerm_swap_eq_sum (Q : Finset V) {i j : Fin k} (hij : i �
         rw [← h]
         simp [Equiv.swap_inv]
       refine ⟨funext fun v => ?_, funext fun v => ?_, fun v hv => ?_, fun v hv => ?_⟩
-      · rw [hx i v, ite_eq_left v.2, Equiv.swap_apply_left]
-      · rw [hx j v, ite_eq_left v.2, Equiv.swap_apply_right]
+      · rw [hx i v, ite_eq_left v.property, Equiv.swap_apply_left]
+      · rw [hx j v, ite_eq_left v.property, Equiv.swap_apply_right]
       · rw [hx i v, ite_eq_right hv]
       · rw [hx j v, ite_eq_right hv]
     · obtain ⟨h1, h2, h3, h4⟩ := h

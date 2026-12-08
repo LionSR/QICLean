@@ -72,15 +72,14 @@ def sqrtRatio (v : ℝ) : ℝ := √(R.defect v / v)
 theorem defect_continuousOn : ContinuousOn R.defect (Ici 0) := by
   have hfun : R.defect = fun v => ∑ k, (R.lam k + v)⁻¹ * R.weightA k -
       ∑ j, (R.mu j + v)⁻¹ * R.weightB j := funext R.defect_eq_sum
+  have hterm (a w : ℝ) (ha : 0 < a) :
+      ContinuousOn (fun v : ℝ ↦ (a + v)⁻¹ * w) (Ici 0) := by
+    have hadd : Continuous (fun v : ℝ ↦ a + v) := continuous_const.add continuous_id
+    exact (hadd.continuousOn.inv₀ (fun v hv ↦
+      ne_of_gt (add_pos_of_pos_of_nonneg ha hv))).mul continuousOn_const
   rw [hfun]
-  refine ContinuousOn.sub (continuousOn_finsetSum _ fun k _ => ?_)
-    (continuousOn_finsetSum _ fun j _ => ?_)
-  · refine ContinuousOn.mul (ContinuousOn.inv₀ (by fun_prop) fun v hv => ?_) continuousOn_const
-    have : (0 : ℝ) ≤ v := hv
-    linarith [R.lam_pos k]
-  · refine ContinuousOn.mul (ContinuousOn.inv₀ (by fun_prop) fun v hv => ?_) continuousOn_const
-    have : (0 : ℝ) ≤ v := hv
-    linarith [R.mu_pos j]
+  exact (continuousOn_finsetSum Finset.univ fun k _ ↦ hterm _ _ (R.lam_pos k)).sub
+    (continuousOn_finsetSum Finset.univ fun j _ ↦ hterm _ _ (R.mu_pos j))
 
 theorem sqrtRatio_continuousOn : ContinuousOn R.sqrtRatio (Ioi 0) := by
   refine ContinuousOn.sqrt (ContinuousOn.div (R.defect_continuousOn.mono Ioi_subset_Ici_self)

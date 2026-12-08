@@ -71,7 +71,7 @@ theorem qubitDephasedFlip_fixed_iff (X : Qubit) (hX : X.trace = 1) :
   · intro h
     rw [h, qubitDephasedFlip_apply]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [smul_apply, smul_eq_mul]
+    fin_cases i <;> fin_cases j <;> simp [smul_eq_mul]
 
 /-- Every power preserves the trace distance between the two coordinate
 states, so no length of the constant dephased-flip process forgets. -/
@@ -100,9 +100,9 @@ theorem traceMemoryCoefficient_qubitDephasedFlip_pow (n : ℕ) :
     | succ k ih =>
       rcases ih with ⟨h0, h1⟩ | ⟨h0, h1⟩
       · right
-        simp [pow_succ', Module.End.mul_apply, h0, h1, qubitDephasedFlip_single, qubitSwapBasis]
+        simp [pow_succ', h0, h1, qubitDephasedFlip_single, qubitSwapBasis]
       · left
-        simp [pow_succ', Module.End.mul_apply, h0, h1, qubitDephasedFlip_single, qubitSwapBasis]
+        simp [pow_succ', h0, h1, qubitDephasedFlip_single, qubitSwapBasis]
   rcases himages n with ⟨h0, h1⟩ | ⟨h0, h1⟩
   · exact traceMemoryCoefficient_eq_one_of_fixed_pair (hpow n) hp hq hne h0 h1
   · have hb := traceNorm_map_sub_le_traceMemoryCoefficient (qubitDephasedFlip ^ n) hp hq
@@ -152,7 +152,7 @@ theorem qubitResetFlip_two (phase : Bool) :
       tracePrepareMap (qubitResetFlipState phase) := by
   apply LinearMap.ext
   intro X
-  rw [Module.End.mul_apply, tracePrepareMap_apply]
+  rw [mul_apply_eq_comp, tracePrepareMap_apply]
   cases phase
   · change qubitDephasedFlip (tracePrepareMap (P 0) X) = X.trace • P 1
     rw [tracePrepareMap_apply, map_smul, qubitDephasedFlip_single]
@@ -178,7 +178,7 @@ theorem channelTimeWindow_qubitResetFlip_eq_tracePrepare
     rw [show n + 1 + 2 = (n + 2) + 1 by omega, channelTimeWindow, ih]
     apply LinearMap.ext
     intro X
-    simp only [Module.End.mul_apply, Function.comp_apply, tracePrepareMap_apply, map_smul,
+    simp only [mul_apply_eq_comp, Function.comp_apply, tracePrepareMap_apply, map_smul,
       Nat.cast_add, Nat.cast_one, ← add_assoc, hs, qubitResetFlipState_stationary]
 
 /-- The alternating phase process can be realized on the integer timeline,
@@ -208,7 +208,7 @@ theorem qubitResetFlipState_unique (ρ : Bool → Qubit)
     ρ = qubitResetFlipState := by
   funext b
   have hw := LinearMap.congr_fun (qubitResetFlip_two b) (ρ b)
-  rw [Module.End.mul_apply, hstat, hstat, Bool.not_not, tracePrepareMap_apply,
+  rw [mul_apply_eq_comp, hstat, hstat, Bool.not_not, tracePrepareMap_apply,
     (hρ b).2, one_smul] at hw
   exact hw
 
@@ -240,6 +240,32 @@ theorem qubitResetFlipMean_not_fixed :
   rw [qubitResetFlipMean_apply] at hv
   norm_num [Matrix.trace, Fin.sum_univ_two, one_apply, smul_apply, smul_eq_mul] at hv
 
+private theorem qubitResetFlipMean_fixed_populations (a b : ℂ)
+    (ha : (1 + b) / 2 = a) (hb : a / 2 = b) :
+    a = 2 / 3 ∧ b = 1 / 3 := by
+  have h : a = 2 / 3 := by linear_combination -(4 / 3 : ℂ) * ha - (2 / 3 : ℂ) * hb
+  exact ⟨h, by linear_combination (1 / 2 : ℂ) * h - hb⟩
+
+private theorem qubit_eq_of_entries {X Y : Qubit}
+    (e00 : X 0 0 = Y 0 0) (e01 : X 0 1 = Y 0 1)
+    (e10 : X 1 0 = Y 1 0) (e11 : X 1 1 = Y 1 1) : X = Y := by
+  ext i j
+  fin_cases i <;> fin_cases j
+  · exact e00
+  · exact e01
+  · exact e10
+  · exact e11
+
+private theorem eq_qubitResetFlipMean_fixed_of_entries (X : Qubit)
+    (h : !![(1 + X 1 1) / 2, 0; 0, X 0 0 / 2] = X) :
+    X = !![2 / 3, 0; 0, 1 / 3] := by
+  have h00 : (1 + X 1 1) / 2 = X 0 0 := congrArg (fun Y : Qubit ↦ Y 0 0) h
+  have h11 : X 0 0 / 2 = X 1 1 := congrArg (fun Y : Qubit ↦ Y 1 1) h
+  have h01 : X 0 1 = 0 := congrArg (fun Y : Qubit ↦ Y 0 1) h.symm
+  have h10 : X 1 0 = 0 := congrArg (fun Y : Qubit ↦ Y 1 0) h.symm
+  obtain ⟨ha, hb⟩ := qubitResetFlipMean_fixed_populations (X 0 0) (X 1 1) h00 h11
+  exact qubit_eq_of_entries ha h01 h10 hb
+
 /-- The mean channel has a different unique trace-one fixed point, with
 populations two thirds and one third. -/
 theorem qubitResetFlipMean_fixed_iff (X : Qubit) (hX : X.trace = 1) :
@@ -247,17 +273,7 @@ theorem qubitResetFlipMean_fixed_iff (X : Qubit) (hX : X.trace = 1) :
   constructor
   · intro h
     rw [qubitResetFlipMean_apply, hX] at h
-    have entry (i j : Fin 2) := congrArg (fun Y : Qubit => Y i j) h
-    have h00 : (1 + X 1 1) / 2 = X 0 0 := entry 0 0
-    have h11 : X 0 0 / 2 = X 1 1 := entry 1 1
-    have ha : X 0 0 = 2 / 3 := by linear_combination -(4 / 3 : ℂ) * h00 - (2 / 3 : ℂ) * h11
-    have hb : X 1 1 = 1 / 3 := by linear_combination (1 / 2 : ℂ) * ha - h11
-    ext i j
-    fin_cases i <;> fin_cases j
-    · exact ha
-    · exact (entry 0 1).symm
-    · exact (entry 1 0).symm
-    · exact hb
+    exact eq_qubitResetFlipMean_fixed_of_entries X h
   · intro h
     rw [qubitResetFlipMean_apply, hX, h]
     ext i j

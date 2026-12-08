@@ -128,13 +128,16 @@ theorem levelGap_pos (r : ℕ → Fin n → ℝ) (ℓ : ℕ) : 0 < levelGap r �
     exact abs_pos.mpr (sub_ne_zero.mpr hne)
   · exact one_pos
 
+private theorem ite_inf'_le_of_mem {α : Type*} (pairs : Finset α) (gap : α → ℝ)
+    {p : α} (hp : p ∈ pairs) :
+    (if h : pairs.Nonempty then pairs.inf' h gap else 1) ≤ gap p := by
+  rw [dite_eq_left ⟨p, hp⟩]
+  exact Finset.inf'_le gap hp
+
 theorem levelGap_le {r : ℕ → Fin n → ℝ} {ℓ : ℕ} {a b : Fin n} (hb : b ∈ labelClass r ℓ a)
     (hab : r ℓ a ≠ r ℓ b) : levelGap r ℓ ≤ |r ℓ a - r ℓ b| := by
   have hp : (a, b) ∈ levelPairs r ℓ := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb, hab⟩
-  unfold levelGap
-  split_ifs with h
-  · exact Finset.inf'_le (fun p => |r ℓ p.1 - r ℓ p.2|) hp
-  · exact absurd ⟨_, hp⟩ h
+  exact ite_inf'_le_of_mem (levelPairs r ℓ) (fun p => |r ℓ p.1 - r ℓ p.2|) hp
 
 theorem labelClass_eq_of_mem {r : ℕ → Fin n → ℝ} {ℓ : ℕ} {a b : Fin n}
     (hb : b ∈ labelClass r ℓ a) : labelClass r ℓ b = labelClass r ℓ a := by

@@ -85,7 +85,7 @@ letter-count profile. -/
 theorem symDim_le (k : ℕ) : symDim Ω k ≤ (k + 1) ^ Fintype.card Ω := by
   classical
   let R := Set.range (letterCount (Ω := Ω) k)
-  let rep : R → (Fin k → Ω) := fun c => c.2.choose
+  let rep : R → (Fin k → Ω) := fun c => c.property.choose
   let L : invariantSubspace (copyPerm Ω k) →ₗ[ℂ] (R → ℂ) :=
     { toFun := fun v c => (v : (Fin k → Ω) → ℂ) (rep c)
       map_add' := fun _ _ => rfl
@@ -95,9 +95,9 @@ theorem symDim_le (k : ℕ) : symDim Ω k ≤ (k + 1) ^ Fintype.card Ω := by
     intro v hv
     ext x
     let c : R := ⟨letterCount k x, x, rfl⟩
-    obtain ⟨σ, hσ⟩ := exists_perm_of_letterCount_eq (c.2.choose_spec)
+    obtain ⟨σ, hσ⟩ := exists_perm_of_letterCount_eq (c.property.choose_spec)
     have h0 : (v : (Fin k → Ω) → ℂ) (rep c) = 0 := congrFun hv c
-    rw [show rep c = x ∘ σ from hσ.symm, apply_comp_of_mem_invariantSubspace v.2] at h0
+    rw [show rep c = x ∘ σ from hσ.symm, apply_comp_of_mem_invariantSubspace v.property] at h0
     simpa using h0
   calc symDim Ω k ≤ Module.finrank ℂ (R → ℂ) := LinearMap.finrank_le_finrank_of_injective hL
     _ = Fintype.card R := Module.finrank_fintype_fun_eq_card ℂ
@@ -119,10 +119,10 @@ theorem trace_symProj (k : ℕ) : (symProj (copyPerm Ω k)).trace = symDim Ω k 
       invariantSubspace (copyPerm Ω k) := by
     apply le_antisymm
     · rintro _ ⟨v, rfl⟩
-      rw [Matrix.toLin'_apply]
-      exact symProj_mulVec_mem _ v
+      exact (show symProj (copyPerm Ω k) *ᵥ v ∈ invariantSubspace (copyPerm Ω k) from
+        symProj_mulVec_mem _ v)
     · intro v hv
-      exact ⟨v, by rw [Matrix.toLin'_apply]; exact symProj_mulVec_of_mem _ hv⟩
+      exact ⟨v, show symProj (copyPerm Ω k) *ᵥ v = v from symProj_mulVec_of_mem _ hv⟩
   rw [trace_eq_finrank_range_of_mul_self (symProj_mul_self k), hR]
 
 /-- `D_k ≥ 1`: the product vector `e_a^{⊗k}` is symmetric and nonzero. -/
@@ -297,8 +297,8 @@ theorem exists_spectrum_subset_Icc {X : Matrix m m ℂ} (hX : X.PosDef) :
     ∃ lo hi : ℝ, 0 < lo ∧ lo ≤ hi ∧ ∀ z ∈ spectrum ℝ X, lo ≤ z ∧ z ≤ hi := by
   rcases (spectrum ℝ X).eq_empty_or_nonempty with he | hne
   · exact ⟨1, 1, one_pos, le_rfl, by simp [he]⟩
-  obtain ⟨zl, hzl, hl⟩ := (spectrum.isCompact X).exists_isMinOn hne continuousOn_id
-  obtain ⟨zh, hzh, hh⟩ := (spectrum.isCompact X).exists_isMaxOn hne continuousOn_id
+  obtain ⟨zl, hzl, hl⟩ := (spectrum.isCompact ℝ X).exists_isMinOn hne continuousOn_id
+  obtain ⟨zh, hzh, hh⟩ := (spectrum.isCompact ℝ X).exists_isMaxOn hne continuousOn_id
   exact ⟨zl, zh, hX.isStrictlyPositive.spectrum_pos hzl, hl hzh, fun z hz => ⟨hl hz, hh hz⟩⟩
 
 /-- **Resolvent representation of the matrix logarithm**:
@@ -374,7 +374,6 @@ section AverageAlgebra
 variable (k : ℕ) (a : Ω)
 
 omit [DecidableEq Ω] [Fintype Ω] in
-variable [Finite Ω] in
 theorem isHermitian_coherentProj (θ : Ω → ℂ) : (coherentProj k θ).IsHermitian :=
   (posSemidef_vecMulVec_self_star _).isHermitian
 
@@ -441,7 +440,7 @@ variable (k : ℕ) (a : Ω)
 theorem star_coherentVec_dotProduct (U : unitaryGroup Ω ℂ) :
     star ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) ⬝ᵥ ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) = 1 := by
   rw [star_mulVec, dotProduct_mulVec, vecMul_vecMul, ← star_eq_conjTranspose,
-    Matrix.mem_unitaryGroup_iff'.mp U.2, vecMul_one]
+    Matrix.mem_unitaryGroup_iff'.mp U.property, vecMul_one]
   simp [dotProduct, Pi.single_apply]
 
 /-- A coherent average of a nonnegative function is positive semidefinite. -/

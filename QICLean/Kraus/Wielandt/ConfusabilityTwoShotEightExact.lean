@@ -77,16 +77,16 @@ private lemma exists_rank_le_three_in_rect_eight {Q Q' : Mat8}
   let i1 : Fin (Module.finrank ℂ S) := ⟨1, by omega⟩
   have h01 : i0 ≠ i1 := fun h ↦ by
     have := congrArg Fin.val h; dsimp only [i0, i1] at this; omega
-  let X₁ : Mat8 := (bS i0).1; let X₂ : Mat8 := (bS i1).1
+  let X₁ : Mat8 := (bS i0).val; let X₂ : Mat8 := (bS i1).val
   have hX₁ne : X₁ ≠ 0 := fun h0 ↦ bS.ne_zero i0 (Subtype.ext h0)
   by_cases h1 : X₁.rank ≤ 3
-  · exact ⟨X₁, (bS i0).2, hX₁ne, h1⟩
+  · exact ⟨X₁, (bS i0).property, hX₁ne, h1⟩
   · have hfix : ∀ X ∈ S, Q' * X * Q = X := fun X hX ↦ by
       obtain ⟨Z, rfl⟩ := hSle hX
       change Q' * (Q' * Z * Q) * Q = Q' * Z * Q
       rw [← mul_assoc Q' (Q' * Z), ← mul_assoc Q' Q', hQ'idem, mul_assoc, hQidem]
     have hX₁4 : X₁.rank = 4 := le_antisymm
-      ((hfix X₁ (bS i0).2 ▸ rank_mul_le_right (Q' * X₁) Q).trans_eq hQ4) (by omega)
+      ((hfix X₁ (bS i0).property ▸ rank_mul_le_right (Q' * X₁) Q).trans_eq hQ4) (by omega)
     have hXQ : ∀ X ∈ S, X * Q = X := fun X hX ↦ by
       rw [← hfix X hX, mul_assoc, hQidem]
     have hQ'X : ∀ X ∈ S, Q' * X = X := fun X hX ↦ by
@@ -94,11 +94,11 @@ private lemma exists_rank_le_three_in_rect_eight {Q Q' : Mat8}
     have hran_le : ∀ X ∈ S, ∀ v : Fin 8 → ℂ, X *ᵥ v ∈ LinearMap.range Q'.mulVecLin := fun X hX v ↦
       ⟨X *ᵥ v, by change Q' *ᵥ (X *ᵥ v) = X *ᵥ v; rw [mulVec_mulVec, hQ'X X hX]⟩
     let f₁ : LinearMap.range Q.mulVecLin →ₗ[ℂ] LinearMap.range Q'.mulVecLin :=
-      { toFun := fun v ↦ ⟨X₁ *ᵥ v.1, hran_le X₁ (bS i0).2 v.1⟩
+      { toFun := fun v ↦ ⟨X₁ *ᵥ v.val, hran_le X₁ (bS i0).property v.val⟩
         map_add' := fun _ _ ↦ Subtype.ext (by simp [mulVec_add])
         map_smul' := fun _ _ ↦ Subtype.ext (by simp [mulVec_smul]) }
     let f₂ : LinearMap.range Q.mulVecLin →ₗ[ℂ] LinearMap.range Q'.mulVecLin :=
-      { toFun := fun v ↦ ⟨X₂ *ᵥ v.1, hran_le X₂ (bS i1).2 v.1⟩
+      { toFun := fun v ↦ ⟨X₂ *ᵥ v.val, hran_le X₂ (bS i1).property v.val⟩
         map_add' := fun _ _ ↦ Subtype.ext (by simp [mulVec_add])
         map_smul' := fun _ _ ↦ Subtype.ext (by simp [mulVec_smul]) }
     have hf₁_ran : Module.finrank ℂ (LinearMap.range f₁) = 4 := by
@@ -108,23 +108,29 @@ private lemma exists_rank_le_three_in_rect_eight {Q Q' : Mat8}
         constructor
         · rintro ⟨_, ⟨⟨v, _⟩, rfl⟩, rfl⟩; exact ⟨v, rfl⟩
         · rintro ⟨v, rfl⟩
-          refine ⟨⟨X₁ *ᵥ v, hran_le X₁ (bS i0).2 v⟩, ⟨⟨Q *ᵥ v, ⟨v, rfl⟩⟩, Subtype.ext ?_⟩, rfl⟩
-          change X₁ *ᵥ (Q *ᵥ v) = X₁ *ᵥ v; rw [mulVec_mulVec, hXQ X₁ (bS i0).2]
-      rw [← Submodule.finrank_map_subtype_eq (LinearMap.range Q'.mulVecLin), h1]; exact hX₁4
+          refine ⟨⟨X₁ *ᵥ v, hran_le X₁ (bS i0).property v⟩,
+            ⟨⟨Q *ᵥ v, ⟨v, rfl⟩⟩, Subtype.ext ?_⟩, rfl⟩
+          change X₁ *ᵥ (Q *ᵥ v) = X₁ *ᵥ v; rw [mulVec_mulVec, hXQ X₁ (bS i0).property]
+      rw [← Submodule.finrank_map_subtype_eq (LinearMap.range Q'.mulVecLin), h1,
+        Matrix.finrank_range_mulVecLin, hX₁4]
     have hf₁_inj : Function.Injective f₁ := by
       rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
       have hrn := LinearMap.finrank_range_add_finrank_ker f₁
-      rw [hf₁_ran] at hrn; change 4 + _ = Q.rank at hrn; omega
+      rw [hf₁_ran] at hrn; rw [Matrix.finrank_range_mulVecLin] at hrn
+      omega
     let e₁ : LinearMap.range Q.mulVecLin ≃ₗ[ℂ] LinearMap.range Q'.mulVecLin :=
       LinearEquiv.ofBijective f₁ ⟨hf₁_inj, LinearMap.range_eq_top.mp
-        (Submodule.eq_top_of_finrank_eq (by rw [hf₁_ran]; change 4 = Q'.rank; omega))⟩
-    have : Nontrivial (LinearMap.range Q.mulVecLin) :=
-      (Module.finrank_pos_iff (R := ℂ)).mp (by change 0 < Q.rank; omega)
+        (Submodule.eq_top_of_finrank_eq (by
+          rw [hf₁_ran, Matrix.finrank_range_mulVecLin, hQ'4]))⟩
+    have hQdim : 0 < Module.finrank ℂ (LinearMap.range Q.mulVecLin) := by
+      rw [Matrix.finrank_range_mulVecLin, hQ4]
+      decide
+    have : Nontrivial (LinearMap.range Q.mulVecLin) := Module.finrank_pos_iff.mp hQdim
     obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue (e₁.symm.toLinearMap.comp f₂)
     obtain ⟨⟨v, hvQ⟩, hv⟩ := hμ.exists_hasEigenvector
     have hvne : v ≠ 0 := fun h0 ↦ hv.2 (Subtype.ext h0)
     let M : Mat8 := X₂ - μ • X₁
-    have hMS : M ∈ S := S.sub_mem (bS i1).2 (S.smul_mem μ (bS i0).2)
+    have hMS : M ∈ S := S.sub_mem (bS i1).property (S.smul_mem μ (bS i0).property)
     have hMne : M ≠ 0 := fun h0 ↦ by
       have hsub : bS i1 - μ • bS i0 = 0 := Subtype.ext h0
       have hlin := Fintype.linearIndependent_iff.mp bS.linearIndependent
@@ -135,10 +141,10 @@ private lemma exists_rank_le_three_in_rect_eight {Q Q' : Mat8}
           simp [h01, ← sub_eq_add_neg, hsub]) i1
       simp at hlin
     have hMv : M *ᵥ v = 0 := by
-      have h1 := congrArg (fun x ↦ (e₁ x).1) hv.apply_eq_smul
-      have h2 : (e₁ ((e₁.symm.toLinearMap.comp f₂) ⟨v, hvQ⟩)).1 = X₂ *ᵥ v := by
+      have h1 := congrArg (fun x ↦ (e₁ x).val) hv.apply_eq_smul
+      have h2 : (e₁ ((e₁.symm.toLinearMap.comp f₂) ⟨v, hvQ⟩)).val = X₂ *ᵥ v := by
         simp [LinearMap.comp_apply, e₁.apply_symm_apply, f₂]
-      have h3 : (e₁ (μ • ⟨v, hvQ⟩)).1 = μ • (X₁ *ᵥ v) := by rw [e₁.map_smul]; rfl
+      have h3 : (e₁ (μ • ⟨v, hvQ⟩)).val = μ • (X₁ *ᵥ v) := by rw [e₁.map_smul]; rfl
       rw [h2, h3] at h1; rw [sub_mulVec, smul_mulVec, h1, sub_self]
     have hkerQ_le : LinearMap.ker Q.mulVecLin ≤ LinearMap.ker M.mulVecLin := fun u hu ↦ by
       change M *ᵥ u = 0
@@ -151,15 +157,87 @@ private lemma exists_rank_le_three_in_rect_eight {Q Q' : Mat8}
       lt_of_le_of_ne hkerQ_le fun hEq ↦ hv_not (hEq ▸ hMv)
     have hkerQ4 : Module.finrank ℂ (LinearMap.ker Q.mulVecLin) = 4 := by
       have hrn := LinearMap.finrank_range_add_finrank_ker Q.mulVecLin
-      rw [Module.finrank_pi, Fintype.card_fin] at hrn; change Q.rank + _ = 8 at hrn; omega
+      rw [Module.finrank_pi, Fintype.card_fin] at hrn
+      rw [Matrix.finrank_range_mulVecLin] at hrn
+      omega
     have hkerM5 : 5 ≤ Module.finrank ℂ (LinearMap.ker M.mulVecLin) := by
       have := Submodule.finrank_lt_finrank_of_lt hlt; omega
     have hrnM := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
     rw [Module.finrank_pi, Fintype.card_fin] at hrnM
-    change M.rank + _ = 8 at hrnM
+    rw [Matrix.finrank_range_mulVecLin] at hrnM
     exact ⟨M, hMS, hMne, by omega⟩
 
 /-! ### Exact \(D = 8, r = 15, \dim W = 33\) two-shot integer lock -/
+
+private theorem two_le_rank_of_nonzero_kernel_compression
+    {ι : Type*} [Fintype ι] (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
+    {B P : Mat8} (hB : B ∈ wordSpan K 1) (hPh : Pᴴ = P)
+    (hPZ_of_BZ : ∀ Z : Mat8, B * Z = 0 → P * Z = Z) (hBQ : B * (1 - P) = B) :
+    let W := (Matrix.traceBilinForm (Fin 8)).orthogonal (confusabilitySpan K)
+    let KB : Submodule ℂ Mat8 := W ⊓ LinearMap.ker (LinearMap.mulLeft ℂ B)
+    ∀ Y ∈ KB.map (rectTwoSidedMul P (1 - P)), Y ≠ 0 → 2 ≤ Y.rank := by
+  intro W KB
+  let Q : Mat8 := 1 - P
+  have hQh : Qᴴ = Q := by simp [Q, hPh]
+  rintro _ ⟨Z, hZ, rfl⟩ hne
+  have hPZ : P * Z = Z := hPZ_of_BZ Z hZ.2
+  have hZ'W : Zᴴ ∈ W := conjTranspose_mem_orthogonal_confusabilitySpan K hZ.1
+  have hZ'P : Zᴴ * P = Zᴴ := by
+    simpa [conjTranspose_mul, hPh] using congrArg conjTranspose hPZ
+  have hQZh : Q * Zᴴ = (P * Z * Q)ᴴ := by
+    simp [conjTranspose_mul, hPh, hQh, mul_assoc, hZ'P]
+  have hBZ'_mem := mul_mem_orth_conjKrausSpan K hB hZ'W
+  have hBZ'_eq : B * Zᴴ = B * (P * Z * Q)ᴴ := by rw [← hQZh, ← mul_assoc, hBQ]
+  have hBZ'_ne : B * Zᴴ ≠ 0 := fun h0 ↦ hne <| by
+    have hPZh : P * Zᴴ = Zᴴ := hPZ_of_BZ Zᴴ h0
+    have hQZh0 : Q * Zᴴ = 0 := by simp [Q, sub_mul, hPZh]
+    rw [hQZh] at hQZh0
+    change P * Z * Q = 0
+    simpa using congrArg conjTranspose hQZh0
+  have hge2 := one_lt_rank_of_mem_orth_conjKrausSpan K hPI hBZ'_mem hBZ'_ne
+  have hle : (B * Zᴴ).rank ≤ (P * Z * Q).rank := by
+    rw [hBZ'_eq, ← rank_conjTranspose (P * Z * Q)]
+    exact rank_mul_le_right B (P * Z * Q)ᴴ
+  change 2 ≤ (P * Z * Q).rank; omega
+
+private theorem finrank_compressed_right_kernel_le_one
+    {ι : Type*} [Fintype ι] (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
+    (hbit : HasKShotZeroErrorBit 2 (mapLM K))
+    (hW33 : 33 ≤ Module.finrank ℂ
+      ((Matrix.traceBilinForm (Fin 8)).orthogonal (confusabilitySpan K)))
+    {B P Q' : Mat8} (hB : B ∈ wordSpan K 1) (hB4 : B.rank = 4)
+    (hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin)
+    (hQ'idem : Q' * Q' = Q') (hQ'4 : Q'.rank = 4) (hQ'B : Q' * B = 0) :
+    let KP : Submodule ℂ Mat8 := wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P)
+    Module.finrank ℂ (KP ⊓ LinearMap.ker (rectTwoSidedMul Q' (1 - P)) : Submodule ℂ Mat8) ≤ 1 := by
+  intro KP
+  let Q : Mat8 := 1 - P
+  have hle : (KP ⊓ LinearMap.ker (rectTwoSidedMul Q' Q) : Submodule ℂ Mat8) ≤
+      Submodule.span ℂ ({B} : Set Mat8) := by
+    intro A ⟨hAKP, hQ'AQ⟩
+    have hAQ : A * Q = A := by simp [Q, mul_sub, show A * P = 0 from hAKP.2]
+    have hQ'A : Q' * A = 0 := by rw [← hAQ, ← mul_assoc]; exact hQ'AQ
+    by_contra hnot
+    have hBne : B ≠ 0 := fun hB0 ↦ by rw [hB0, Matrix.rank_zero] at hB4; omega
+    have hli : LinearIndependent ℂ ![B, A] :=
+      (LinearIndependent.pair_iff' hBne).mpr fun c h ↦
+        hnot (h ▸ Submodule.smul_mem _ c (Submodule.subset_span rfl))
+    have hinter1 := finrank_ker_inf_ker_le_one_of_twoShot_eq_eight_of_thirtyThree_le_codim
+      K hPI hbit hW33 hQ'idem hQ'4 hB hQ'B hAKP.1 hQ'A hli
+    have hker_le : LinearMap.ker B.mulVecLin ≤
+        (LinearMap.ker B.mulVecLin ⊓ LinearMap.ker A.mulVecLin : Submodule ℂ (Fin 8 → ℂ)) := by
+      intro v hv; refine ⟨hv, ?_⟩
+      obtain ⟨w, hw⟩ : v ∈ LinearMap.range P.mulVecLin := hPrange.symm ▸ hv
+      change A *ᵥ v = 0
+      rw [← hw, mulVecLin_apply, mulVec_mulVec, show A * P = 0 from hAKP.2, zero_mulVec]
+    have hkerB4 : Module.finrank ℂ (LinearMap.ker B.mulVecLin) = 4 := by
+      have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
+      rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin, hB4] at hrn
+      omega
+    have := Submodule.finrank_mono hker_le; omega
+  exact (Submodule.finrank_mono hle).trans (by
+    have hBne : B ≠ 0 := fun hB0 ↦ by rw [hB0, Matrix.rank_zero] at hB4; omega
+    rw [finrank_span_singleton hBne])
 
 /-- **Exact \(D = 8, r = 15, \dim W = 33\) two-shot integer lock (without trace preservation).**
 Under `HasKShotZeroErrorBit 2 (mapLM K)` at \(D = 8\) with \(\dim_{\mathbb{C}} W \ge 33\), every
@@ -232,10 +310,11 @@ theorem exactLock_of_twoShot_eq_eight_of_thirtyThree_le_codim {ι : Type*} [Fint
   have hP4 : P.rank = 4 := by
     have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change B.rank + _ = 8 at hrn; change Module.finrank ℂ (LinearMap.range P.mulVecLin) = 4
-    rw [hPrange]; omega
+    rw [Matrix.finrank_range_mulVecLin] at hrn
+    rw [← Matrix.finrank_range_mulVecLin, hPrange]
+    omega
   have hP'4 : P'.rank = 4 := by
-    change Module.finrank ℂ (LinearMap.range P'.mulVecLin) = 4; rw [hP'range]; exact hB4
+    rw [← Matrix.finrank_range_mulVecLin, hP'range, Matrix.finrank_range_mulVecLin, hB4]
   have hQh : Qᴴ = Q := by simp [Q, hPh]
   have hQidem : Q * Q = Q := by simp [Q, mul_sub, sub_mul, hPidem]
   have hQ4 : Q.rank = 4 := by rw [rank_one_sub_idem hPidem, hP4]
@@ -320,66 +399,13 @@ theorem exactLock_of_twoShot_eq_eight_of_thirtyThree_le_codim {ι : Type*} [Fint
   rw [hkerBblk] at hrnBblk
   change Module.finrank ℂ Bblk + Module.finrank ℂ (projSupportedSubmodule W P) =
     Module.finrank ℂ KB at hrnBblk
-  have hBblk_no1 : ∀ Y ∈ Bblk, Y ≠ 0 → 2 ≤ Y.rank := by
-    rintro _ ⟨Z, hZ, rfl⟩ hne
-    have hPZ : P * Z = Z := hPZ_of_BZ Z hZ.2
-    have hZ'W : Zᴴ ∈ W := conjTranspose_mem_orthogonal_confusabilitySpan K hZ.1
-    have hZ'P : Zᴴ * P = Zᴴ := by
-      simpa [conjTranspose_mul, hPh] using congrArg conjTranspose hPZ
-    have hQZh : Q * Zᴴ = (P * Z * Q)ᴴ := by
-      simp [conjTranspose_mul, hPh, hQh, mul_assoc, hZ'P]
-    have hBZ'_mem := mul_mem_orth_conjKrausSpan K hB hZ'W
-    have hBZ'_eq : B * Zᴴ = B * (P * Z * Q)ᴴ := by rw [← hQZh, ← mul_assoc, hBQ]
-    have hBZ'_ne : B * Zᴴ ≠ 0 := fun h0 ↦ hne <| by
-      have hPZh : P * Zᴴ = Zᴴ := hPZ_of_BZ Zᴴ h0
-      have hQZh0 : Q * Zᴴ = 0 := by simp [Q, sub_mul, hPZh]
-      rw [hQZh] at hQZh0
-      change P * Z * Q = 0
-      simpa using congrArg conjTranspose hQZh0
-    have hge2 := one_lt_rank_of_mem_orth_conjKrausSpan K hPI hBZ'_mem hBZ'_ne
-    have hle : (B * Zᴴ).rank ≤ (P * Z * Q).rank := by
-      rw [hBZ'_eq, ← rank_conjTranspose (P * Z * Q)]
-      exact rank_mul_le_right B (P * Z * Q)ᴴ
-    change 2 ≤ (P * Z * Q).rank; omega
+  have hBblk_no1 : ∀ Y ∈ Bblk, Y ≠ 0 → 2 ≤ Y.rank :=
+    two_le_rank_of_nonzero_kernel_compression K hPI hB hPh hPZ_of_BZ hBQ
   -- Construct singular nonzero M₀ ∈ C₂₂ = KP.map (rectTwoSidedMul Q' Q)
   set C₂₂ : Submodule ℂ Mat8 := KP.map (rectTwoSidedMul Q' Q)
   have hkerC₂₂_le1 : Module.finrank ℂ (KP ⊓ LinearMap.ker (rectTwoSidedMul Q' Q) :
-      Submodule ℂ Mat8) ≤ 1 := by
-    have hle : (KP ⊓ LinearMap.ker (rectTwoSidedMul Q' Q) : Submodule ℂ Mat8) ≤
-        Submodule.span ℂ ({B} : Set Mat8) := by
-      intro A ⟨hAKP, hQ'AQ⟩
-      have hAQ : A * Q = A := by simp [Q, mul_sub, show A * P = 0 from hAKP.2]
-      have hQ'A : Q' * A = 0 := by rw [← hAQ, ← mul_assoc]; exact hQ'AQ
-      by_contra hnot
-      have hli : LinearIndependent ℂ ![B, A] := by
-        rw [Fintype.linearIndependent_iff]; intro c hc j
-        have h0 : c 0 • B + c 1 • A = 0 := by simpa [Fin.sum_univ_two] using hc
-        have hc1 : c 1 = 0 := by
-          by_contra h1
-          have hAeq : A = (-(c 0 / c 1)) • B := by
-            ext r s; have hrs := congrFun (congrFun h0 r) s
-            simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.zero_apply, smul_eq_mul]
-              at hrs ⊢
-            field_simp [h1]; linear_combination hrs
-          exact hnot (hAeq ▸ Submodule.smul_mem _ _ (Submodule.subset_span rfl))
-        rw [hc1, zero_smul, add_zero] at h0
-        have hBne : B ≠ 0 := fun hB0 ↦ by rw [hB0, Matrix.rank_zero] at hB4; omega
-        have hc0 : c 0 = 0 := (smul_eq_zero.mp h0).resolve_right hBne
-        fin_cases j <;> assumption
-      have hinter1 := finrank_ker_inf_ker_le_one_of_twoShot_eq_eight_of_thirtyThree_le_codim
-        K hPI hbit hW33 hQ'idem hQ'4 hB hQ'B hAKP.1 hQ'A hli
-      have hker_le : LinearMap.ker B.mulVecLin ≤
-          (LinearMap.ker B.mulVecLin ⊓ LinearMap.ker A.mulVecLin : Submodule ℂ (Fin 8 → ℂ)) := by
-        intro v hv; refine ⟨hv, ?_⟩
-        obtain ⟨w, hw⟩ : v ∈ LinearMap.range P.mulVecLin := hPrange.symm ▸ hv
-        change A *ᵥ v = 0
-        rw [← hw, mulVecLin_apply, mulVec_mulVec, show A * P = 0 from hAKP.2, zero_mulVec]
-      have hkerB4 : Module.finrank ℂ (LinearMap.ker B.mulVecLin) = 4 := by
-        rw [← hPrange]; exact hP4
-      have := Submodule.finrank_mono hker_le; omega
-    exact (Submodule.finrank_mono hle).trans (by
-      have hBne : B ≠ 0 := fun hB0 ↦ by rw [hB0, Matrix.rank_zero] at hB4; omega
-      rw [finrank_span_singleton hBne])
+      Submodule ℂ Mat8) ≤ 1 :=
+    finrank_compressed_right_kernel_le_one K hPI hbit hW33 hB hB4 hPrange hQ'idem hQ'4 hQ'B
   have hrnC₂₂ := finrank_map_add_inf_ker KP (rectTwoSidedMul Q' Q)
   change Module.finrank ℂ C₂₂ + _ = Module.finrank ℂ KP at hrnC₂₂
   obtain ⟨M₀, ⟨C, hCKP, hCeq⟩, hM₀_ne, hM₀_le3⟩ := exists_rank_le_three_in_rect_eight hQidem hQ4
@@ -546,8 +572,9 @@ theorem exists_nonscalar_distinct_twoDimQuotient_of_twoShot_eq_eight_of_thirtyTh
   have hP4 : P.rank = 4 := by
     have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change B.rank + _ = 8 at hrn; change Module.finrank ℂ (LinearMap.range P.mulVecLin) = 4
-    rw [hPrange]; omega
+    rw [Matrix.finrank_range_mulVecLin] at hrn
+    rw [← Matrix.finrank_range_mulVecLin, hPrange]
+    omega
   set Q : Mat8 := 1 - P
   have hQh : Qᴴ = Q := by simp [Q, hPh]
   have hQidem : Q * Q = Q := by simp [Q, mul_sub, sub_mul, hPidem]
@@ -561,7 +588,8 @@ theorem exists_nonscalar_distinct_twoDimQuotient_of_twoShot_eq_eight_of_thirtyTh
         (le_refl 8) K hPI hA.1 hAne (by omega) hbit
     have hle4 : A.rank ≤ 4 := (hAQ ▸ rank_mul_le_right A Q).trans_eq hQ4
     omega
-  let bQ := Module.finBasisOfFinrankEq ℂ (LinearMap.range Q.mulVecLin) hQ4
+  let bQ := Module.finBasisOfFinrankEq ℂ (LinearMap.range Q.mulVecLin)
+    ((Matrix.finrank_range_mulVecLin _).trans hQ4)
   let VQ : Mat84 := basisColMatrix bQ
   have hVQ_ran := (basisColMatrix_spec bQ).2.2
   let rVQ : Mat8 →ₗ[ℂ] Mat84 :=
@@ -592,21 +620,7 @@ theorem exists_nonscalar_distinct_twoDimQuotient_of_twoShot_eq_eight_of_thirtyTh
     change VQᴴ * (Aᴴ * C) * VQ = (A * VQ)ᴴ * (C * VQ); simp [conjTranspose_mul, Matrix.mul_assoc]
   have hT4 : Module.finrank ℂ T ≤ 4 :=
     ((Submodule.finrank_mono hT_le).trans (Submodule.finrank_map_le _ _)).trans (le_of_eq hSQ4)
-  have hS2 : ∀ A ∈ confusabilitySpan K, A ≠ 0 → 2 < A.rank := by
-    obtain ⟨φ, ψ, hφ, hψ, horth⟩ :=
-      (hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow K 2).mp hbit
-    have hne : ∀ f : (Fin 2 → Fin 8) → ℂ, f ≠ 0 → (Matrix.of fun a b ↦ f ![a, b]) ≠ 0 :=
-      fun f hf h0 ↦ hf <| funext fun x ↦ by
-        rw [show x = ![x 0, x 1] by ext j; fin_cases j <;> rfl]; exact congrFun (congrFun h0 _) _
-    let X : Mat8 := Matrix.of fun c d ↦ ψ ![c, d]
-    let Y : Mat8 := Matrix.of fun a b ↦ φ ![a, b]
-    have hXY : ∀ A ∈ confusabilitySpan K, ∀ C ∈ confusabilitySpan K,
-        (Yᴴ * A * X * Cᵀ).trace = 0 := fun A hA C hC ↦
-      (twoShot_trace_eq φ ψ A C).trans (horth ![A, C] fun j ↦ by fin_cases j <;> simpa)
-    obtain ⟨hX8, hY8⟩ :=
-      rank_eq_eight_of_twoShot_ortho_of_eq_eight K hPI (hne ψ hψ) (hne φ hφ) hXY
-    exact fun A hA hAne ↦ Nat.lt_of_lt_of_le (by decide)
-      (three_le_rank_of_mem_confusabilitySpan_of_fullRank_twoShot K hPI hX8 hY8 hXY hA hAne)
+  have hS2 := two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight K hPI hbit
   have hTno2 : ∀ X ∈ T, X ≠ 0 → 3 ≤ X.rank := fun X hXT hXne ↦ by
     obtain ⟨Y, ⟨hYS, Z, hZY⟩, rfl⟩ := hT_le hXT
     have hQYQ : Q * Y * Q = Y := by
@@ -615,42 +629,9 @@ theorem exists_nonscalar_distinct_twoDimQuotient_of_twoShot_eq_eight_of_thirtyTh
         hQidem]
     have hYne : Y ≠ 0 := fun h0 ↦ hXne (by simp [rectTwoSidedMul, h0])
     have hY_ge3 : 3 ≤ Y.rank := hS2 Y hYS hYne
-    have hYQ_ran : LinearMap.range (Y * VQ).mulVecLin = LinearMap.range Y.mulVecLin := by
-      refine le_antisymm ?_ ?_
-      · rintro _ ⟨c, rfl⟩; exact ⟨VQ *ᵥ c, by simp [mulVec_mulVec]⟩
-      · rintro _ ⟨v, rfl⟩
-        obtain ⟨c, hc⟩ : Q *ᵥ v ∈ LinearMap.range VQ.mulVecLin := hVQ_ran.symm ▸ ⟨v, rfl⟩
-        refine ⟨c, ?_⟩
-        change (Y * VQ) *ᵥ c = Y *ᵥ v
-        rw [← mulVec_mulVec, show VQ *ᵥ c = Q *ᵥ v from hc, mulVec_mulVec,
-          show Y * Q = Y by rw [← hQYQ, Matrix.mul_assoc, hQidem]]
-    have hVQh_inj : ∀ z ∈ LinearMap.range (Y * VQ).mulVecLin, VQᴴ *ᵥ z = 0 → z = 0 := by
-      intro z hz h0
-      have hzQ : z ∈ LinearMap.range Q.mulVecLin := by
-        rw [hYQ_ran] at hz; obtain ⟨v, rfl⟩ := hz
-        exact ⟨Y *ᵥ v, by
-          change Q *ᵥ (Y *ᵥ v) = Y *ᵥ v
-          rw [mulVec_mulVec, show Q * Y = Y by
-            rw [← hQYQ, ← Matrix.mul_assoc Q (Q * Y), ← Matrix.mul_assoc Q Q, hQidem]]⟩
-      obtain ⟨c, hc⟩ : z ∈ LinearMap.range VQ.mulVecLin := hVQ_ran.symm ▸ hzQ
-      refine eq_zero_of_dotProduct_star_self_zero ?_
-      rw [← hc, mulVecLin_apply, star_mulVec, ← dotProduct_mulVec,
-        show VQᴴ *ᵥ (VQ *ᵥ c) = 0 by rw [show VQ *ᵥ c = z from hc]; exact h0, dotProduct_zero]
-    have hker_zero :
-        LinearMap.ker (VQᴴ.mulVecLin.domRestrict (LinearMap.range (Y * VQ).mulVecLin)) = ⊥ := by
-      rw [eq_bot_iff]; rintro ⟨z, hz⟩ h0; rw [Submodule.mem_bot]
-      exact Subtype.ext (hVQh_inj z hz h0)
-    have hrn := LinearMap.finrank_range_add_finrank_ker
-      (VQᴴ.mulVecLin.domRestrict (LinearMap.range (Y * VQ).mulVecLin))
-    have hran_eq : LinearMap.range (VQᴴ.mulVecLin.domRestrict
-        (LinearMap.range (Y * VQ).mulVecLin)) = LinearMap.range (VQᴴ * Y * VQ).mulVecLin := by
-      ext u; constructor
-      · rintro ⟨⟨_, ⟨c, rfl⟩⟩, rfl⟩; exact ⟨c, by simp [mulVec_mulVec, Matrix.mul_assoc]⟩
-      · rintro ⟨c, rfl⟩
-        exact ⟨⟨(Y * VQ) *ᵥ c, ⟨c, rfl⟩⟩, by simp [mulVec_mulVec, Matrix.mul_assoc]⟩
-    rw [hran_eq, hker_zero, finrank_bot, add_zero, hYQ_ran] at hrn
     change 3 ≤ (VQᴴ * Y * VQ).rank
-    change (VQᴴ * Y * VQ).rank = Y.rank at hrn; omega
+    rw [rank_basis_compression_of_proj_supported hQidem hVQ_ran hQYQ]
+    exact hY_ge3
   exact (exists_nonscalar_distinct_twoDimQuotient_of_gramSpan_le_four_of_eq_eight_four
     hKrect_dim hKrect_rank hT4 hTno2).2
 

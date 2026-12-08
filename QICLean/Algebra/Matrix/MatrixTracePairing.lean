@@ -367,10 +367,11 @@ theorem traceAdjointMap_smul {n m : Type*} [Fintype m]
 /-- The trace-pairing adjoint of a map precomposed with a reindexing is the trace-pairing adjoint
 of the map followed by the inverse reindexing. -/
 theorem traceAdjointMap_comp_reindexAlgEquiv {m n k : Type*} [Fintype m] [Fintype n] [Fintype k]
-    [DecidableEq m] [DecidableEq n] (e : m ≃ n) (E : Matrix m m ℂ →ₗ[ℂ] Matrix k k ℂ)
+    (e : m ≃ n) (E : Matrix m m ℂ →ₗ[ℂ] Matrix k k ℂ)
     (A : Matrix k k ℂ) :
     traceAdjointMap (E ∘ₗ (reindexAlgEquiv ℂ ℂ e.symm).toLinearMap) A =
       reindexAlgEquiv ℂ ℂ e (traceAdjointMap E A) := by
+  classical
   refine Matrix.ext_iff_trace_mul_right.mpr fun N ↦ ?_
   rw [trace_traceAdjointMap_mul, LinearMap.comp_apply, AlgEquiv.toLinearMap_apply,
     ← trace_traceAdjointMap_mul, coe_reindexAlgEquiv, coe_reindexAlgEquiv, ← trace_reindex e,
@@ -552,7 +553,7 @@ theorem inner_toEuclideanLin_eq_trace {m : Type*} [Fintype m] [DecidableEq m]
     (Y : Matrix m m ℂ) (ψ : EuclideanSpace ℂ m) :
     ⟪ψ, toEuclideanLin Y ψ⟫_ℂ = (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) * Y).trace := by
   simp only [PiLp.inner_apply, RCLike.inner_apply, toLpLin_apply, mulVec, dotProduct, trace,
-    diag, mul_apply, vecMulVec_apply, Pi.star_apply]
+    diag, Matrix.mul_apply, vecMulVec_apply, Pi.star_apply]
   conv_rhs => rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [Finset.sum_mul]
@@ -566,7 +567,7 @@ theorem eq_of_forall_trace_mul_eq {m : Type*} [Fintype m] {M N : Matrix m m ℂ}
   classical
   ext i j
   have hM : ∀ Y : Matrix m m ℂ, (Y * single j i (1 : ℂ)).trace = Y i j := fun Y ↦ by
-    simp [trace, mul_apply, single_apply, ite_and, Finset.sum_ite_eq]
+    simp [trace, Matrix.mul_apply, single_apply, ite_and, Finset.sum_ite_eq]
   rw [← hM M, ← hM N, h]
 
 end Matrix

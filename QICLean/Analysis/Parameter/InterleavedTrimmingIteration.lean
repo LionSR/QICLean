@@ -558,7 +558,7 @@ theorem merge_single_base_rounds_bounds {B s : ℕ} (hB : 2 ≤ B) (hs : 2 ≤ s
   intro k
   have hk1 : 1 ≤ k := Nat.clog_pos hB hs
   have hlower : s ≤ B ^ k := Nat.le_pow_clog hB s
-  have hprev : B ^ k.pred < s := Nat.pow_pred_clog_lt_self hB hs
+  have hprev : B ^ k.pred < s := Nat.pow_pred_clog_lt_self B hs
   have hupper : B ^ k ≤ B * s := by
     calc
       B ^ k = B * B ^ k.pred := by

@@ -90,7 +90,7 @@ def geometryHom : (Qubit.geometry t).Hom (geometry t) (siteEmb (Equiv.refl (Fin 
   cellMap :=
     ⟨fun
       | .inl a => .inl (.inl a)
-      | .inr p => .inr ⟨(.inl p.1.1, .inl p.1.2), fun h ↦ p.2 (Sum.inl_injective h)⟩,
+      | .inr p => .inr ⟨(.inl p.val.1, .inl p.val.2), fun h ↦ p.property (Sum.inl_injective h)⟩,
      by
       rintro (a | ⟨⟨a, b⟩, h⟩) (a' | ⟨⟨a', b'⟩, h'⟩) hab <;> simp_all⟩
   cell_cellMap := by
@@ -410,7 +410,7 @@ private theorem query_mulVec {U : Matrix (Fin m) (Fin m) ℂ} {u : Fin m → ℂ
   · have hx : Function.update x j 0 = x := h ▸ Function.update_eq_self j x
     simp only [Qubit.controlled_apply, h, hx, ite_true, Fin.zero_eq_one_iff, OfNat.ofNat_ne_one,
       ite_false, zero_mul, Finset.sum_const_zero, add_zero, Fin.val_zero, pow_zero, one_mul,
-      one_apply, ite_mul, mul_comm (f x), ← mul_assoc]
+      Matrix.one_apply, ite_mul, mul_comm (f x), ← mul_assoc]
     rw [Finset.sum_ite_eq]
     simp
   · have hx : Function.update x j 1 = x := h ▸ Function.update_eq_self j x
@@ -423,11 +423,11 @@ private theorem query_mulVec {U : Matrix (Fin m) (Fin m) ℂ} {u : Fin m → ℂ
 /-- The outcomes of the measurement layer are the configurations of the control register. -/
 def measuredEquiv : (measureLayer t m).Index ≃ Config (Qudits (Fin t) 2) where
   toFun := measured t m
-  invFun x := (fun b ↦ absurd b.2 (Finset.notMem_empty _), fun
+  invFun x := (fun b ↦ absurd b.property (Finset.notMem_empty _), fun
     | ⟨.inl j, _⟩ => x j
     | ⟨.inr _, _⟩ => ())
   left_inv i := by
-    refine Prod.ext (funext fun b ↦ absurd b.2 (Finset.notMem_empty _)) (funext fun s ↦ ?_)
+    refine Prod.ext (funext fun b ↦ absurd b.property (Finset.notMem_empty _)) (funext fun s ↦ ?_)
     rcases s with ⟨j | u, h⟩
     · rfl
     · rfl
@@ -443,7 +443,7 @@ theorem measure_entry (ev : Interpretation (Gate t m)) (i : (measureLayer t m).I
       if measured t m i j = control t m y j ∧ measured t m i j = control t m x j then 1 else 0 :=
     fun j ↦ Matrix.single_apply ..
   have hinr : ∀ o, (measureFamily t m (.inr ())).op o (y (.inr ())) (x (.inr ())) =
-      if y (.inr ()) = x (.inr ()) then 1 else 0 := fun _ ↦ one_apply
+      if y (.inr ()) = x (.inr ()) then 1 else 0 := fun _ ↦ Matrix.one_apply
   split_ifs with h
   · obtain ⟨rfl, hy⟩ := h
     refine Fintype.prod_eq_one _ fun s ↦ ?_
@@ -489,7 +489,7 @@ private theorem kron_one_mulVec
   funext σ
   simp only [registerState, mulVec, dotProduct, h1, h2]
   rw [← E.symm.sum_comp, Fintype.sum_prod_type]
-  simp only [submatrix_apply, Equiv.apply_symm_apply, kroneckerMap_apply, one_apply, mul_ite,
+  simp only [submatrix_apply, Equiv.apply_symm_apply, kroneckerMap_apply, Matrix.one_apply, mul_ite,
     mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
     Finset.sum_mul]
   exact Finset.sum_congr rfl fun x _ ↦ by ring
@@ -549,25 +549,46 @@ theorem kraus_qftInv (V : Matrix (Fin 2 × Fin m) (Fin 2 × Fin m) ℂ)
   rw [gateLayers, Qudit.gateLayers, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
   exact List.forall₂_same.mpr fun b _ i ↦ Layer.kraus_single KrausGate.ev b (Qubit.qftGate b) i
 
+private theorem kraus_hadamardLayer (U : Matrix (Fin m) (Fin m) ℂ) (j : Fin t)
+    (i : (hadamardLayer t m j).Index) :
+    (hadamardLayer t m j).kraus (Interpretation.sum KrausGate.ev (Oracle.ev (controlled U))) i =
+      place {Sum.inl j} (hadamard.submatrix (siteEquiv (system t m) (.inl j))
+        (siteEquiv (system t m) (.inl j))) :=
+  Layer.kraus_single (Γ := geometry t) (G := Gate t m)
+    (Interpretation.sum KrausGate.ev (Oracle.ev (controlled U)))
+    (.inl (.inl j)) (.inl (KrausGate.ofMatrix (siteEquiv (system t m) (.inl j)) hadamard)) i
+
+private theorem kraus_queryLayer (U : Matrix (Fin m) (Fin m) ℂ) (j : Fin t)
+    (i : (queryLayer t m j).Index) :
+    (queryLayer t m j).kraus (Interpretation.sum KrausGate.ev (Oracle.ev (controlled U))) i =
+      place ({Sum.inl j} ∪ {Sum.inr ()}) ((controlled U).submatrix
+        (pairEquiv (system t m) Sum.inl_ne_inr) (pairEquiv (system t m) Sum.inl_ne_inr)) :=
+  Layer.kraus_single (Γ := geometry t) (G := Gate t m)
+    (Interpretation.sum KrausGate.ev (Oracle.ev (controlled U)))
+    (.inr ⟨(.inl j, .inr ()), Sum.inl_ne_inr⟩)
+    (.inr (Oracle.call (pairEquiv (system t m) Sum.inl_ne_inr))) i
+
 /-- The preparation maps `|0…0⟩ ⊗ u` to `2^{-t/2} ∑ₓ e^{2πiφ⟨x⟩} |x⟩ ⊗ u`. -/
 theorem kraus_prepare_mulVec {U : Matrix (Fin m) (Fin m) ℂ} {u : Fin m → ℂ} {φ : ℝ}
     (huφ : U *ᵥ u = exp (2 * Real.pi * I * φ) • u) (p : (prepare t m).Index) :
     (prepare t m).kraus (Interpretation.sum KrausGate.ev (Oracle.ev (controlled U))) p *ᵥ
       input t m u =
       registerState u fun x ↦ invSqrtTwo ^ t * exp (2 * Real.pi * I * φ) ^ (encode t x : ℕ) := by
-  rw [Circuit.kraus_comp, ← mulVec_mulVec,
-    Circuit.kraus_seq_map _ (hadamardLayer t m)
-      (fun j ↦ place {Sum.inl j} (hadamard.submatrix (siteEquiv (system t m) (.inl j))
-        (siteEquiv (system t m) (.inl j)))) _ (fun j _ i ↦ Layer.kraus_single _ _ _ i),
-    reverse_prod_mulVec, input]
-  rw [show (registerState u (Pi.single 0 1)) = registerState u (hadamardState ∅) by
-    congr 1; funext x; simp [hadamardState, Pi.single_apply, funext_iff], foldl_hadamard u _ ∅
-      (List.nodup_finRange t) fun _ _ ↦ Finset.notMem_empty _]
+  let ev : Interpretation (Gate t m) := Interpretation.sum KrausGate.ev (Oracle.ev (controlled U))
+  have hhadamard := Circuit.kraus_seq_map ev (hadamardLayer t m)
+    (fun j ↦ place {Sum.inl j} (hadamard.submatrix (siteEquiv (system t m) (.inl j))
+      (siteEquiv (system t m) (.inl j)))) (List.finRange t)
+    (fun j _ i ↦ kraus_hadamardLayer (t := t) (m := m) U j i)
+  rw [Circuit.kraus_comp, ← mulVec_mulVec, hhadamard, reverse_prod_mulVec, input]
+  have hzero : (Pi.single (0 : Config (Qudits (Fin t) 2)) (1 : ℂ)) = hadamardState ∅ := by
+    funext x
+    simp [hadamardState, Pi.single_apply, funext_iff]
+  rw [hzero, foldl_hadamard u _ ∅ (List.nodup_finRange t) fun _ _ ↦ Finset.notMem_empty _]
   have hq := Circuit.kraus_seq_map (Interpretation.sum KrausGate.ev (Oracle.ev (controlled U)))
     (queryLayer t m) (fun j ↦ place ({Sum.inl j} ∪ {Sum.inr ()}) ((controlled U).submatrix
       (pairEquiv (system t m) Sum.inl_ne_inr) (pairEquiv (system t m) Sum.inl_ne_inr)))
     ((List.finRange t).reverse.flatMap fun j : Fin t ↦ List.replicate (2 ^ (t - 1 - (j : ℕ))) j)
-    (fun j _ i ↦ Layer.kraus_single _ _ _ i)
+    (fun j _ i ↦ kraus_queryLayer (t := t) (m := m) U j i)
   rw [← queries_eq] at hq
   rw [hq, reverse_prod_mulVec, show registerState u (hadamardState (∅ ∪ (List.finRange t).toFinset))
     = registerState u fun _ ↦ invSqrtTwo ^ t by

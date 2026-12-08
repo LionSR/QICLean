@@ -264,13 +264,13 @@ private theorem contraction_mul_conjTranspose_le_one {n : Type*} [Fintype n] [De
   change X * star X ≤ 1
   have h' : star X * X ≤ 1 := by simpa [Matrix.star_eq_conjTranspose] using hX
   have h_norm_sq : ‖X‖₊ * ‖X‖₊ ≤ 1 := by
-    simpa only [mul_self_le_one_iff, CStarRing.nnnorm_star_mul_self] using
-      (CStarAlgebra.nnnorm_le_one_iff_of_nonneg _ (star_mul_self_nonneg X)).2 h'
+    simpa only [mul_self_le_one_iff, CStarRing.nnNorm_star_mul_self] using
+      (CStarAlgebra.nnNorm_le_one_iff_of_nonneg _ (star_mul_self_nonneg X)).2 h'
   have h_norm_mul_star : ‖X * star X‖₊ ≤ 1 := by
     rw [show X * star X = star (star X) * star X from by rw [star_star],
-      CStarRing.nnnorm_star_mul_self]
-    simpa only [nnnorm_star, mul_self_le_one_iff] using h_norm_sq
-  exact (CStarAlgebra.nnnorm_le_one_iff_of_nonneg _ (mul_star_self_nonneg X)).1 h_norm_mul_star
+      CStarRing.nnNorm_star_mul_self]
+    simpa only [nnNorm_star, mul_self_le_one_iff] using h_norm_sq
+  exact (CStarAlgebra.nnNorm_le_one_iff_of_nonneg _ (mul_star_self_nonneg X)).1 h_norm_mul_star
 
 private theorem posDef_rpow_neg_half_conj_cfc {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ}
     (hM : M.PosDef) (g : ℝ → ℝ) :
@@ -577,9 +577,10 @@ theorem isOperatorConvexOn_Ici_continuousWithinAt_zero_iff {f : ℝ → ℝ}
         have hxpos : 0 < x := hx
         simp [opConvexKernel, hxpos.ne']
       · simp only [ite_eq_right_iff.mpr (fun h0 ↦ absurd h0 hspos.ne')]
+        have hs0 : (fun x : ℝ ↦ s + x) 0 ≠ 0 := by simpa using hspos.ne'
         have hcont : ContinuousAt (fun x : ℝ ↦ x * (s * x - 1) / (s + x)) 0 := by
           refine ((continuousAt_id.mul ((continuousAt_const.mul continuousAt_id).sub
-            continuousAt_const)).div (continuousAt_const.add continuousAt_id) (by linarith))
+            continuousAt_const)).div (continuousAt_const.add continuousAt_id) hs0)
         have h0 : Tendsto (fun x : ℝ ↦ x * (s * x - 1) / (s + x)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
           simpa using hcont.tendsto.mono_left nhdsWithin_le_nhds
         refine h0.congr' ?_

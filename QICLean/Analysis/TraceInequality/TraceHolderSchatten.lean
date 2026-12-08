@@ -440,7 +440,10 @@ private theorem norm_trace_le_of_interp (N : ℕ)
     have hF : Differentiable ℂ fun z ↦ ((Lz z).map HolderFactor.mat).prod := by
       simp only [hLz, List.map_cons, List.prod_cons, List.map_map, Function.comp_def]
       refine Differentiable.mul ?_ (differentiable_list_prod T _ fun x _ ↦ ?_)
-      all_goals exact (differentiable_const _).mul (differentiable_exp_smul_comp _ (by fun_prop))
+      · exact (differentiable_const x₀.B).mul
+          (differentiable_exp_smul_comp x₀.K (by dsimp [interpHead]; fun_prop))
+      · exact (differentiable_const x.B).mul
+          (differentiable_exp_smul_comp x.K (by dsimp [interpTail]; fun_prop))
     let tr := LinearMap.toContinuousLinearMap (traceLinearMap n ℂ ℂ)
     have htr : f = fun z ↦ tr (((Lz z).map HolderFactor.mat).prod) := by
       funext z
@@ -451,13 +454,16 @@ private theorem norm_trace_le_of_interp (N : ℕ)
     let G : ℝ → ℝ := fun s ↦ (1 : Matrix n n ℂ).trace.re *
       ((‖x₀.B‖ * ‖NormedSpace.exp ((s : ℂ) • x₀.K)‖) *
         (T.map fun x ↦ ‖x.B‖ * ‖NormedSpace.exp ((((1 - s) * (x.w.re / S) : ℝ) : ℂ) • x.K)‖).prod)
-    have hG : Continuous G := by
-      refine continuous_const.mul (Continuous.mul (continuous_const.mul ?_)
-        (continuous_list_prod _ fun x _ ↦ continuous_const.mul ?_))
-      · exact continuous_norm.comp
-          ((differentiable_exp_smul x₀.K).continuous.comp Complex.continuous_ofReal)
-      · exact continuous_norm.comp ((differentiable_exp_smul x.K).continuous.comp
-          (Complex.continuous_ofReal.comp (by fun_prop)))
+    have hHead : Continuous fun s : ℝ ↦ ‖x₀.B‖ * ‖NormedSpace.exp ((s : ℂ) • x₀.K)‖ :=
+      continuous_const.mul (continuous_norm.comp
+        ((differentiable_exp_smul x₀.K).continuous.comp Complex.continuous_ofReal))
+    have hTail (x : HolderFactor n) : Continuous fun s : ℝ ↦
+        ‖x.B‖ * ‖NormedSpace.exp ((((1 - s) * (x.w.re / S) : ℝ) : ℂ) • x.K)‖ :=
+      continuous_const.mul (continuous_norm.comp
+        ((differentiable_exp_smul x.K).continuous.comp
+          (Complex.continuous_ofReal.comp (by fun_prop))))
+    have hG : Continuous G :=
+      continuous_const.mul (hHead.mul (continuous_list_prod T fun x _ ↦ hTail x))
     obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_bound_of_continuousOn
       hG.continuousOn
     refine ⟨C, ?_⟩
@@ -720,7 +726,7 @@ theorem norm_trace_list_prod_mul_le_of_posSemidef {m : ℕ} (B X : Fin m → Mat
       simp only [List.ofFn_eq_map]
       exact continuous_list_prod _ fun j _ ↦ by fun_prop
     exact continuous_norm.comp ((continuous_id.matrix_trace).comp hl)
-  have hG : Continuous G := continuous_const.mul (continuous_finsetProd _ fun j _ ↦
+  have hG : Continuous G := continuous_const.mul (continuous_finsetProd Finset.univ fun j _ ↦
     (hX j).isHermitian.continuous_schattenWeight_add_smul_one (hθ j))
   have hFG : ∀ ε : ℝ, 0 < ε → F ε ≤ G ε := fun ε hε ↦
     norm_trace_list_prod_mul_le_of_posDef B (fun j ↦ X j + ε • 1)

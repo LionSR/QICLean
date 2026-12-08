@@ -68,7 +68,7 @@ private theorem ConstEntries.mul {α β γ : Type} [Fintype β] [Subsingleton β
     {M : Matrix α β ℂ} {N : Matrix β γ ℂ} {c d : ℂ} (hM : ConstEntries M c)
     (hN : ConstEntries N d) : ConstEntries (M * N) (c * d) := fun a b ↦ by
   obtain ⟨m⟩ := ‹Nonempty β›
-  rw [mul_apply, Fintype.sum_subsingleton _ m, hM, hN]
+  rw [Matrix.mul_apply, Fintype.sum_subsingleton _ m, hM, hN]
 
 /-- The matrix of an equivalence onto a one-point type has all entries `1`. -/
 private theorem ConstEntries.toMatrix {α β : Type} [DecidableEq β] [Subsingleton β] (e : α ≃ β) :
@@ -86,7 +86,7 @@ entries. -/
 private theorem ConstEntries.one_kronecker {W α β : Type} [DecidableEq W] [Subsingleton W]
     {M : Matrix α β ℂ} {c : ℂ} (hM : ConstEntries M c) :
     ConstEntries ((1 : Matrix W W ℂ) ⊗ₖ M) c := fun a b ↦ by
-  rw [kroneckerMap_apply, one_apply, ite_eq_left (Subsingleton.elim _ _), one_mul, hM]
+  rw [kroneckerMap_apply, Matrix.one_apply, ite_eq_left (Subsingleton.elim _ _), one_mul, hM]
 
 /-- One basis element, transported along an equality of types. -/
 private theorem subsingleton_of_eq {α β : Type} (h : α = β) [Subsingleton β] : Subsingleton α :=
@@ -244,7 +244,7 @@ theorem norm_emptyGateScalar_le_one [Fintype P] : {X Y : P → Type} → [∀ p,
     rw [emptyGateScalar_gate]
     split_ifs with hD
     · exact norm_one.le
-    · have : IsEmpty ↥D := ⟨fun s ↦ hD ⟨s.1, s.2⟩⟩
+    · have : IsEmpty ↥D := ⟨fun s ↦ hD ⟨s.val, s.property⟩⟩
       exact g.gate.norm_coeffSum_le_one_of_isEmpty
   | _, _, _, _, PartyCircuit.localOp _ _ _ => norm_one.le
   | _, _, _, _, PartyCircuit.localOps _ => norm_one.le
@@ -340,9 +340,9 @@ private theorem constEntries_localPartOp_partialWord_all : {X Y : P → Type} �
       intro y x
       erw [subregionPlaceBetween_apply]
       rw [ite_eq_left fun (v : {v // v ∈ blockPreimage (affectedOwner fun _ : P ↦ true) {none}})
-        _ ↦ (affectedOwner_true_ne_none v.1
-          ((mem_blockPreimage_singleton (f := affectedOwner fun _ : P ↦ true)).mp v.2)).elim]
-      have : IsEmpty ↥D := ⟨fun s ↦ hD ⟨s.1, s.2⟩⟩
+        _ ↦ (affectedOwner_true_ne_none v.val
+          ((mem_blockPreimage_singleton (f := affectedOwner fun _ : P ↦ true)).mp v.property)).elim]
+      have : IsEmpty ↥D := ⟨fun s ↦ hD ⟨s.val, s.property⟩⟩
       exact g.gate.eval_apply_of_isEmpty _ _
   | _, _, _, _, PartyCircuit.localOp p hY U, _ => by
     rw [partialWord_localOp]
@@ -392,15 +392,15 @@ theorem localPartOp_partialWord_all_gate_of_notMem (D : Finset P) (hY : ∀ s �
       intro s hs
       rw [Word.sources_onCell] at hs
       obtain ⟨t, -, -, rfl⟩ := (SourceInventory.mem_mapOwner _ _ _).mp hs
-      exact ⟨fun e ↦ hp (e ▸ t.left.2), fun e ↦ hp (e ▸ t.right.2)⟩
+      exact ⟨fun e ↦ hp (e ▸ t.left.property), fun e ↦ hp (e ▸ t.right.property)⟩
     obtain ⟨h', e'⟩ := Word.localPartOp_onCell_of_notMem D hY
       (g.gate.branchWord (choiceLabel _ hY g ht ξ)) hp
     obtain ⟨h₁, h₂, eC⟩ := Word.coarsenFiberEquiv_apply_of_forall_ne _ hf
       (Word.onCell D hY (g.gate.branchWord (choiceLabel _ hY g ht ξ)))
       (blockFiberEquiv _ hf X) hS
     have hAB : (fun v : {v // v ∈ blockPreimage (affectedOwner fun _ : P ↦ true)
-        {some ⟨p, rfl⟩}} ↦ Y v.1) = fun v ↦ X v.1 :=
-      funext fun v ↦ hY v.1 (by rw [eq_of_mem_blockPreimage_of_fiber _ hf v.2]; exact hp)
+        {some ⟨p, rfl⟩}} ↦ Y v.val) = fun v ↦ X v.val :=
+      funext fun v ↦ hY v.val (by rw [eq_of_mem_blockPreimage_of_fiber _ hf v.property]; exact hp)
     have hB : blockSystem (affectedOwner fun _ : P ↦ true) Y (some ⟨p, rfl⟩) =
         blockSystem (affectedOwner fun _ : P ↦ true) X (some ⟨p, rfl⟩) :=
       blockSystem_eq_of_notMem _ (D' := D.image (affectedOwner fun _ : P ↦ true))

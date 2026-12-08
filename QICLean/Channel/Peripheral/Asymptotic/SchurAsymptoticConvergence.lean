@@ -85,10 +85,10 @@ theorem transferMatrixFin_pow
 eigenvalues of the represented endomorphism. -/
 theorem transferMatrixFin_hasEigenvalue_iff
     (T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (z : ℂ) :
-    Module.End.HasEigenvalue (transferMatrixFin T).toLin' z ↔
+    Module.End.HasEigenvalue (transferMatrixFin T).mulVecLin z ↔
       Module.End.HasEigenvalue T z := by
-  rw [Module.End.hasEigenvalue_iff_isRoot_charpoly, Matrix.charpoly_toLin',
-    transferMatrixFin, Matrix.charpoly_reindex, ← Matrix.charpoly_toLin',
+  rw [Module.End.hasEigenvalue_iff_isRoot_charpoly, Matrix.charpoly_mulVecLin,
+    transferMatrixFin, Matrix.charpoly_reindex, ← Matrix.charpoly_mulVecLin,
     ← Module.End.hasEigenvalue_iff_isRoot_charpoly]
   exact (transferMatrix_hasEigenvalue_iff T z).symm
 
@@ -335,7 +335,8 @@ theorem IsPositiveMap.exists_wolf_eq_111_schur_data
     by_cases hEq : i = j
     · subst j
       simp [N, Λ]
-    · have hji : j < i := by omega
+    · change j ≤ i at hij
+      have hji : j < i := lt_of_le_of_ne hij (Ne.symm hEq)
       simp [N, Λ, hR_upper hji, hEq]
   · change A = _
     calc

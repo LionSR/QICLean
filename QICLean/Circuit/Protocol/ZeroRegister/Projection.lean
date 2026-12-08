@@ -52,7 +52,7 @@ theorem basisInclusion_mul_conjTranspose {ι κ : Type*} [Fintype κ] [Decidable
   · obtain ⟨u, rfl⟩ := hx
     rw [basisInclusion_mul_apply_self, conjTranspose_apply, diagonal_apply,
       ite_eq_left (Set.mem_range_self u)]
-    simp [basisInclusion, one_apply, eq_comm]
+    simp [basisInclusion, Matrix.one_apply, eq_comm]
   · rw [basisInclusion_mul_apply_of_notMem _ _ hx, diagonal_apply]
     simp [hx]
 
@@ -71,8 +71,8 @@ noncomputable def zeroFlagEmbedding (s : Fin a → Fin n) :
     exact if hi : i ∈ Set.range s then 0 else u ⟨i, hi⟩
   inj' u v huv := by
     funext i
-    have h := congrFun huv i.1
-    simpa only [dite_eq_right i.2] using h
+    have h := congrFun huv i.val
+    simpa only [dite_eq_right i.property] using h
 
 /-- The selected flags of an included configuration are `0`. -/
 theorem zeroFlagEmbedding_apply_selected (s : Fin a → Fin n)
@@ -90,7 +90,7 @@ theorem zeroFlagEmbedding_apply_of_notMem (s : Fin a → Fin n)
 sites are arbitrary. -/
 theorem mem_range_zeroFlagEmbedding_iff (s : Fin a → Fin n) (x : Fin n → Fin d) :
     x ∈ Set.range (zeroFlagEmbedding (d := d) s) ↔ ∀ j, x (s j) = 0 := by
-  refine ⟨?_, fun hx ↦ ⟨fun i ↦ x i.1, funext fun i ↦ ?_⟩⟩
+  refine ⟨?_, fun hx ↦ ⟨fun i ↦ x i.val, funext fun i ↦ ?_⟩⟩
   · rintro ⟨u, rfl⟩ j
     exact zeroFlagEmbedding_apply_selected s u j
   · by_cases hi : i ∈ Set.range s

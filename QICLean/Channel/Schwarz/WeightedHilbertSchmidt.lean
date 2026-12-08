@@ -102,7 +102,7 @@ private theorem norm_apply_le_of_spectralRadius_adjoint_comp_le_one
   have hGnorm : ‖G‖ ≤ 1 := by
     have hGnnorm : ‖G‖₊ ≤ 1 := by
       have hGenn : (↑‖G‖₊ : ENNReal) ≤ 1 := by
-        rw [← G.spectralRadius_eq_nnnorm hGsa]
+        rw [← eNorm_eq_nnNorm, ← G.spectralRadius_eq_eNorm hGsa]
         exact hRad
       exact_mod_cast hGenn
     exact_mod_cast hGnnorm

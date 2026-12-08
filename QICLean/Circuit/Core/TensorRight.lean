@@ -110,7 +110,7 @@ private theorem gate_tensorRight_op (L : Layer Γ KrausGate X Y) (b : (L.tensorR
     ((L.tensorRight W).gate b).op o y x =
       (L.gate b).op o.1 (fun v ↦ (y v).1) (fun v ↦ (x v).1) *
         if (fun v ↦ (y v).2) = (fun v ↦ (x v).2) then 1 else 0 := by
-  rw [← one_apply]
+  rw [← Matrix.one_apply]
   rfl
 
 omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)]
@@ -119,7 +119,7 @@ private theorem onsite_tensorRight_op (L : Layer Γ KrausGate X Y) (s : (L.tenso
     (o : ((L.tensorRight W).onsite s).Index) (y : Y s × W s) (x : X s × W s) :
     ((L.tensorRight W).onsite s).op o y x =
       (L.onsite s).op o.1 y.1 x.1 * if y.2 = x.2 then 1 else 0 := by
-  rw [← one_apply]
+  rw [← Matrix.one_apply]
   rfl
 
 /-- The Kraus operators of the tensored layer are those of the layer tensored with the identity
@@ -132,7 +132,7 @@ theorem kraus_tensorRight (L : Layer Γ KrausGate X Y) (i : (L.tensorRight W).In
   rw [submatrix_apply, kronecker_apply, kraus_apply, kraus_apply, ← prod_one_mul_prod_one W L,
     tensorRightIndexEquiv_apply]
   simp only [KrausGate.ev_apply, gate_tensorRight_op, onsite_tensorRight_op,
-    Finset.prod_mul_distrib, one_apply, Equiv.arrowProdEquivProdArrow_apply]
+    Finset.prod_mul_distrib, Matrix.one_apply, Equiv.arrowProdEquivProdArrow_apply]
   rw [mul_mul_mul_comm]
   rfl
 
@@ -148,8 +148,21 @@ theorem forall_tensorRight
       [Fintype α'] [DecidableEq α'] [Fintype β'] [DecidableEq β'] (K : KrausFamily α β)
       (e : α' ≃ α) (f : β' ≃ β), P K → P (K.reindex e f))
     {L : Layer Γ KrausGate X Y} (hL : L.Forall KrausGate.ev P) :
-    (L.tensorRight W).Forall KrausGate.ev P :=
-  ⟨fun b ↦ hR _ _ _ (hT _ (hL.1 b)), fun s ↦ hT _ (hL.2 s)⟩
+    (L.tensorRight W).Forall KrausGate.ev P := by
+  constructor
+  · intro b
+    let K := (L.gate b).tensorRight (RegionConfig W (Γ.cell b))
+    let e : RegionConfig (fun s ↦ X s × W s) (Γ.cell b) ≃
+        RegionConfig X (Γ.cell b) × RegionConfig W (Γ.cell b) :=
+      Equiv.arrowProdEquivProdArrow _ _ _
+    let f : RegionConfig (fun s ↦ Y s × W s) (Γ.cell b) ≃
+        RegionConfig Y (Γ.cell b) × RegionConfig W (Γ.cell b) :=
+      Equiv.arrowProdEquivProdArrow _ _ _
+    have hK : P K := hT (L.gate b) (hL.1 b)
+    change P (K.reindex e f)
+    exact hR K e f hK
+  · intro s
+    exact hT (L.onsite s) (hL.2 s)
 
 end Layer
 

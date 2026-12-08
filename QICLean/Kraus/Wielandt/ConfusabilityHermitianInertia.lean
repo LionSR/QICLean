@@ -77,7 +77,7 @@ eigenvalues. -/
 theorem rank_eq_card_eigenvalues_ne_zero {H : Mat} (hH : H.IsHermitian) :
     H.rank = (Finset.univ.filter fun r : Fin D ↦ hH.eigenvalues r ≠ 0).card := by
   let U : Mat := hH.eigenvectorUnitary
-  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.2
+  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.property
   let Dmat : Mat := Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues)
   have hspec : H = U * Dmat * Uᴴ := by
     simpa only [U, Dmat, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using
@@ -97,14 +97,15 @@ theorem rank_eq_card_eigenvalues_ne_zero {H : Mat} (hH : H.IsHermitian) :
       · rintro ⟨_, ⟨w, rfl⟩, rfl⟩; obtain ⟨v, hv⟩ := hUh_surj w
         exact ⟨v, by change (U * Dmat * Uᴴ) *ᵥ v = U *ᵥ (Dmat *ᵥ w)
                      rw [mul_assoc, ← mulVec_mulVec, ← mulVec_mulVec, show Uᴴ *ᵥ v = w from hv]⟩
-    change Module.finrank ℂ (LinearMap.range (U * Dmat * Uᴴ).mulVecLin) = _
-    rw [hran, show (LinearMap.range Dmat.mulVecLin).map U.mulVecLin =
+    rw [← Matrix.finrank_range_mulVecLin (U * Dmat * Uᴴ), hran,
+      show (LinearMap.range Dmat.mulVecLin).map U.mulVecLin =
           LinearMap.range (U.mulVecLin.domRestrict (LinearMap.range Dmat.mulVecLin)) by
             ext y; simp,
-        LinearMap.finrank_range_of_inj fun _ _ h ↦ Subtype.ext (hU_inj h)]; rfl
+        LinearMap.finrank_range_of_inj fun _ _ h ↦ Subtype.ext (hU_inj h),
+        Matrix.finrank_range_mulVecLin Dmat]
   set Snz := Finset.univ.filter fun r : Fin D ↦ hH.eigenvalues r ≠ 0
   have hDran : LinearMap.range Dmat.mulVecLin =
-      Submodule.span ℂ (Set.range fun r : ↥Snz ↦ (Pi.single r.1 (1 : ℂ) : Fin D → ℂ)) := by
+      Submodule.span ℂ (Set.range fun r : ↥Snz ↦ (Pi.single r.val (1 : ℂ) : Fin D → ℂ)) := by
     refine le_antisymm ?_ ?_
     · rintro _ ⟨v, rfl⟩
       have hdecomp : Dmat *ᵥ v =
@@ -133,7 +134,7 @@ theorem rank_eq_card_eigenvalues_ne_zero {H : Mat} (hH : H.IsHermitian) :
           RCLike.ofReal_eq_complex_ofReal, Pi.smul_apply, smul_eq_mul, Pi.single_eq_same,
           mul_one, mul_inv_cancel₀ hne]
       · simp [Dmat, Pi.single_eq_of_ne hi]
-  have hli : LinearIndependent ℂ (fun r : ↥Snz ↦ (Pi.single r.1 (1 : ℂ) : Fin D → ℂ)) := by
+  have hli : LinearIndependent ℂ (fun r : ↥Snz ↦ (Pi.single r.val (1 : ℂ) : Fin D → ℂ)) := by
     rw [Fintype.linearIndependent_iff]; intro c hc ⟨r, hr⟩
     have h0 := congrFun hc r
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at h0
@@ -141,8 +142,8 @@ theorem rank_eq_card_eigenvalues_ne_zero {H : Mat} (hH : H.IsHermitian) :
       (fun s _ hne ↦ by simp [Pi.single_eq_of_ne (fun h ↦ hne (Subtype.ext h.symm))])
       (fun h ↦ absurd (Finset.mem_univ _) h)] at h0
     simpa using h0
-  rw [hHrank]; change Module.finrank ℂ (LinearMap.range Dmat.mulVecLin) = Snz.card
-  rw [hDran, finrank_span_eq_card hli, Fintype.card_coe]
+  rw [hHrank, ← Matrix.finrank_range_mulVecLin Dmat, hDran, finrank_span_eq_card hli,
+    Fintype.card_coe]
 
 /-! ### General-\(D\) Hermitian inertia \(\ge (2, 2)\) -/
 
@@ -201,6 +202,18 @@ theorem two_le_pos_neg_eigenvalues_of_isHermitian_mem_orthogonal_confusabilitySp
 
 /-! ### Kraus spectral bijections from a rank-\(4\) \((2, 2)\) Hermitian witness -/
 
+private lemma trace_gram_mul_real_diagonal {m n : ℕ}
+    (M : Matrix (Fin m) (Fin n) ℂ) (weights : Fin n → ℝ) :
+    (Mᴴ * M * Matrix.diagonal (RCLike.ofReal ∘ weights)).trace =
+      ((∑ r : Fin n, weights r * (∑ a : Fin m, ‖M.col r a‖ ^ 2) : ℝ) : ℂ) := by
+  simp only [trace, diag, mul_diagonal, Complex.ofReal_sum, Complex.ofReal_mul,
+    Function.comp_apply, RCLike.ofReal_eq_complex_ofReal]
+  refine Finset.sum_congr rfl fun r _ ↦ ?_
+  have hdiag : (Mᴴ * M) r r = dotProduct (star (M.col r)) (M.col r) := by
+    simp only [Matrix.mul_apply, conjTranspose_apply, dotProduct, Pi.star_apply, col_apply]
+  rw [hdiag, Matrix.dotProduct_star_self_ofReal, Matrix.dotProduct_star_self_re,
+    Complex.ofReal_sum, mul_comm]
+
 /-- **Kraus spectral bijections on the positive and negative spectral subspaces of a rank-\(4\)
 \((2, 2)\) Hermitian element of \(S(K)^\perp\) (without trace preservation).** At
 \(D = 6, \operatorname{krausRank}(K) = 12\) with \(S_1(K)\) avoiding rank \(\le 2\), any
@@ -222,11 +235,11 @@ theorem bijective_domRestrict_eigenSubspace_of_rank_four_inertia_two_two {ι : T
       Submodule.span ℂ {v | ∃ r : Fin 6, hH.eigenvalues r < 0 ∧
         v = (hH.eigenvectorUnitary : Mat6).col r}
     Module.finrank ℂ Epos = 2 ∧ Module.finrank ℂ Eneg = 2 ∧
-      Function.Bijective (fun A : wordSpan K 1 ↦ A.1.mulVecLin.domRestrict Epos) ∧
-      Function.Bijective (fun A : wordSpan K 1 ↦ A.1.mulVecLin.domRestrict Eneg) := by
+      Function.Bijective (fun A : wordSpan K 1 ↦ A.val.mulVecLin.domRestrict Epos) ∧
+      Function.Bijective (fun A : wordSpan K 1 ↦ A.val.mulVecLin.domRestrict Eneg) := by
   intro Epos Eneg
   let U : Mat6 := hH.eigenvectorUnitary
-  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.2
+  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.property
   have hU_inj : Function.Injective U.mulVecLin := fun a b hab ↦ by
     have := congrArg (Uᴴ *ᵥ ·) (show U *ᵥ a = U *ᵥ b from hab)
     simpa [mulVec_mulVec, hUhU] using this
@@ -241,8 +254,8 @@ theorem bijective_domRestrict_eigenSubspace_of_rank_four_inertia_two_two {ι : T
       Module.finrank ℂ (Submodule.span ℂ {v : Fin 6 → ℂ | ∃ r ∈ S, v = U.col r}) = S.card :=
     fun S ↦ by
       have hset : ({v : Fin 6 → ℂ | ∃ r ∈ S, v = U.col r} : Set (Fin 6 → ℂ)) =
-          Set.range (fun r : ↥S ↦ U.col r.1) := by ext v; simp [eq_comm]
-      have hliS : LinearIndependent ℂ (fun r : ↥S ↦ U.col r.1) :=
+          Set.range (fun r : ↥S ↦ U.col r.val) := by ext v; simp [eq_comm]
+      have hliS : LinearIndependent ℂ (fun r : ↥S ↦ U.col r.val) :=
         hcol_li.comp Subtype.val Subtype.val_injective
       rw [hset, finrank_span_eq_card hliS, Fintype.card_coe]
   have hEpos2 : Module.finrank ℂ Epos = 2 := by
@@ -272,24 +285,15 @@ theorem bijective_domRestrict_eigenSubspace_of_rank_four_inertia_two_two {ι : T
       rw [← mul_assoc (Aᴴ * A), trace_mul_comm _ Uᴴ, conjTranspose_mul]
       simp only [mul_assoc]
     rw [hcyc] at htr0
-    have hC : ((A * U)ᴴ * (A * U) * Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues)).trace =
-        ((∑ r : Fin 6, hH.eigenvalues r * (∑ a : Fin 6, ‖(A *ᵥ U.col r) a‖ ^ 2) : ℝ) : ℂ) := by
-      simp only [trace, diag, mul_diagonal, Complex.ofReal_sum, Complex.ofReal_mul,
-        Function.comp_apply, RCLike.ofReal_eq_complex_ofReal]
-      refine Finset.sum_congr rfl fun r _ ↦ ?_
-      rw [mul_comm (hH.eigenvalues r : ℂ)]; congr 1
-      have hdiag : ((A * U)ᴴ * (A * U)) r r = dotProduct (star (A *ᵥ U.col r)) (A *ᵥ U.col r) := by
-        simp only [mul_apply, conjTranspose_apply, dotProduct, Pi.star_apply, mulVec, col_apply]
-      rw [hdiag, Matrix.dotProduct_star_self_ofReal, Matrix.dotProduct_star_self_re,
-        Complex.ofReal_sum]
-    rw [hC] at htr0; exact_mod_cast htr0
+    rw [trace_gram_mul_real_diagonal] at htr0
+    simpa only [Matrix.col_mul_eq_mulVec_col] using Complex.ofReal_eq_zero.mp htr0
   have hbij_of_van : ∀ (S : Submodule ℂ (Fin 6 → ℂ)) (hS2 : Module.finrank ℂ S = 2),
       (∀ A ∈ wordSpan K 1, A.mulVecLin.domRestrict S = 0 →
         ∀ r : Fin 6, hH.eigenvalues r ≠ 0 → A *ᵥ U.col r = 0) →
-      Function.Bijective (fun A : wordSpan K 1 ↦ A.1.mulVecLin.domRestrict S) :=
+      Function.Bijective (fun A : wordSpan K 1 ↦ A.val.mulVecLin.domRestrict S) :=
     fun S hS2 hkill ↦ by
       let res : wordSpan K 1 →ₗ[ℂ] (S →ₗ[ℂ] (Fin 6 → ℂ)) :=
-        { toFun := fun A ↦ A.1.mulVecLin.domRestrict S
+        { toFun := fun A ↦ A.val.mulVecLin.domRestrict S
           map_add' := fun _ _ ↦ LinearMap.ext fun v ↦ by simp
           map_smul' := fun _ _ ↦ LinearMap.ext fun v ↦ by simp }
       have hinj : Function.Injective res := (injective_iff_map_eq_zero _).mpr fun ⟨A, hA⟩ h0 ↦
@@ -306,7 +310,9 @@ theorem bijective_domRestrict_eigenSubspace_of_rank_four_inertia_two_two {ι : T
             rw [hfin_span Snz, ← rank_eq_card_eigenvalues_ne_zero hH, hH4] at this; exact this
           have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
           rw [Module.finrank_pi, Fintype.card_fin] at hrn
-          have := hno2 A hA hAne; change A.rank + _ = 6 at hrn; omega
+          have := hno2 A hA hAne
+          rw [Matrix.finrank_range_mulVecLin] at hrn
+          omega
       have hfin : Module.finrank ℂ (wordSpan K 1) = Module.finrank ℂ (S →ₗ[ℂ] (Fin 6 → ℂ)) := by
         rw [Module.finrank_linearMap ℂ ℂ S (Fin 6 → ℂ), hS2, Module.finrank_pi, Fintype.card_fin]
         exact hr12
@@ -352,95 +358,17 @@ theorem bijective_domRestrict_eigenSubspace_of_rank_four_inertia_two_two {ι : T
 
 /-! ### Existence of a rank-\(4\) \((2, 2)\) Hermitian witness at \(D = 6, r \ge 12\) -/
 
-/-- **Rank-\(4\) Hermitian witness of exact inertia \((2, 2)\) and Kraus spectral bijections at
-\(D = 6, r \ge 12\) (without trace preservation).** Under \(C_0(E_K) > 0\) at
-\(D = 6, \operatorname{krausRank}(K) \ge 12\), there exists a nonzero Hermitian matrix
-\(H \in S(K)^\perp\) of rank \(4\) with exactly two positive and two negative eigenvalues,
-whose \(2\)-dimensional positive and negative spectral subspaces \(E_+, E_-\) yield bijections
-\(A \mapsto A|_{E_\pm} : S_1(K) \xrightarrow{\sim}
-\operatorname{Hom}_{\mathbb{C}}(E_\pm, \mathbb{C}^6)\). -/
-theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_le_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Mat6) (hPI : IsPositivityImproving (mapLM K))
-    (hr : 12 ≤ krausRank K) (hcap : HasRegularizedZeroErrorCapacity (mapLM K)) :
-    ∃ (H : Mat6) (hH : H.IsHermitian),
-      H ∈ (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K) ∧
-      H ≠ 0 ∧ H.rank = 4 ∧
-      (Finset.univ.filter fun r : Fin 6 ↦ 0 < hH.eigenvalues r).card = 2 ∧
-      (Finset.univ.filter fun r : Fin 6 ↦ hH.eigenvalues r < 0).card = 2 ∧
-      let Epos : Submodule ℂ (Fin 6 → ℂ) :=
-        Submodule.span ℂ {v | ∃ r : Fin 6, 0 < hH.eigenvalues r ∧
-          v = (hH.eigenvectorUnitary : Mat6).col r}
-      let Eneg : Submodule ℂ (Fin 6 → ℂ) :=
-        Submodule.span ℂ {v | ∃ r : Fin 6, hH.eigenvalues r < 0 ∧
-          v = (hH.eigenvectorUnitary : Mat6).col r}
-      Module.finrank ℂ Epos = 2 ∧ Module.finrank ℂ Eneg = 2 ∧
-      Function.Bijective (fun A : wordSpan K 1 ↦ A.1.mulVecLin.domRestrict Epos) ∧
-      Function.Bijective (fun A : wordSpan K 1 ↦ A.1.mulVecLin.domRestrict Eneg) := by
-  set W := (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)
-  have hW11 : 11 ≤ Module.finrank ℂ W := by
-    by_contra h
-    have hadd := finrank_orthogonal_confusabilitySpan_add_finrank K
-    exact not_hasRegularizedZeroErrorCapacity_of_le_nine_of_codim_le_ten (by omega) K hPI
-      (by change Module.finrank ℂ W + _ = 6 * 6 at hadd; omega) hcap
-  have hex3 : ∃ Z₀ ∈ W, Z₀.rank = 3 := by
-    by_contra hall; push Not at hall
-    have := finrank_le_mul_sub_of_forall_rank_gt (m := 6) (n := 6) (r := 3) W fun Z hZ hne ↦ by
-      have := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hne
-        ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ)
-      have := hall Z hZ; omega
-    omega
-  obtain ⟨Z₀, hZ₀, hZ₀3⟩ := hex3
-  obtain ⟨B, hB, hBne, hBZ₀, _⟩ :=
-    exists_mem_wordSpan_one_mul_eq_zero_of_rank_eq_three K hPI hZ₀ hZ₀3
-  obtain ⟨P, hPh, hPidem, _, hPrange⟩ := exists_orthProj_onto_submodule (LinearMap.ker B.mulVecLin)
-  obtain ⟨P', hP'h, hP'idem, _, hP'range⟩ :=
-    exists_orthProj_onto_submodule (LinearMap.range B.mulVecLin)
-  obtain ⟨hr12, hno2, _, _, hB3, _, _, hU'3, _, _, hW₀_eq, hdisj, _, _, _, _⟩ :=
-    exactStruct_of_succShot_eq_six_of_twelve_le_krausRank K hPI hr hcap
-      hZ₀ hZ₀3 hB hBne hBZ₀ hPh hPidem hPrange hP'h hP'idem hP'range
+private lemma exists_hermitian_part_rank_le_four_of_offDiag_rank_two {P Z : Mat6}
+    (hPh : Pᴴ = P) (hPidem : P * P = P) (hP3 : P.rank = 3) (hPZ : P * Z = Z)
+    (hPZQ2 : (P * Z * (1 - P)).rank = 2) :
+    ∃ lam : ℂ, lam ≠ 0 ∧ (lam • Z + star lam • Zᴴ).IsHermitian ∧
+      (lam • Z + star lam • Zᴴ).rank ≤ 4 := by
   set Q : Mat6 := 1 - P
   have hQh : Qᴴ = Q := by simp [Q, hPh]
   have hQidem : Q * Q = Q := by simp [Q, mul_sub, sub_mul, hPidem]
-  have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change B.rank + _ = 6 at hrn; change Module.finrank ℂ (LinearMap.range P.mulVecLin) = 3
-    rw [hPrange]; omega
   have hQ3 : Q.rank = 3 := by rw [rank_one_sub_idem hPidem, hP3]
-  set W₀ := (LinearMap.ker ((rectTwoSidedMul Q Q).domRestrict W)).map W.subtype
-  set U' := W₀.map (LinearMap.mulLeft ℂ Q)
-  set KB : Submodule ℂ Mat6 := W ⊓ LinearMap.ker (LinearMap.mulLeft ℂ B)
-  set KBadj : Submodule ℂ Mat6 := W ⊓ LinearMap.ker (LinearMap.mulRight ℂ Bᴴ)
-  obtain ⟨_, hU'_le, hU'_rank, _, _, _, _⟩ :=
-    finrank_orthogonal_confusabilitySpan_eq_projCompress_filtration K hPI hB hPh hPidem hPrange
-  have hexM : ∃ M ∈ U', M ≠ 0 ∧ M.rank ≤ 2 := by
-    by_contra hall; push Not at hall
-    have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := Q) (B := P) (t := 2) (U := U')
-      hU'_le hall
-    rw [hQ3, hP3] at h; omega
-  obtain ⟨M, hMU', hMne, hMle2⟩ := hexM
-  have hMeq2 : M.rank = 2 := le_antisymm hMle2 (hU'_rank M hMU' hMne)
-  obtain ⟨Z₁, hZ₁W₀, hQZ₁⟩ := hMU'
-  have hZ₁sup : Z₁ ∈ KB ⊔ KBadj := hW₀_eq ▸ hZ₁W₀
-  obtain ⟨Za, hZa, Zb, hZb, hZab⟩ := Submodule.mem_sup.mp hZ₁sup
-  have hPZ_of_BZ : ∀ Z : Mat6, B * Z = 0 → P * Z = Z := fun Z hBZ ↦
-    proj_mul_eq_self_of_col_mem_range hPidem fun j ↦ by
-      rw [hPrange]; change B *ᵥ Z.col j = 0
-      rw [← mulVec_single_one Z j, mulVec_mulVec, hBZ, zero_mulVec]
-  have hQZa : Q * Za = 0 := by simp [Q, sub_mul, hPZ_of_BZ Za hZa.2]
-  have hQZb : Q * Zb = M := by
-    rw [← hQZ₁]; change Q * Zb = Q * Z₁; rw [← hZab, mul_add, hQZa, zero_add]
-  let Z : Mat6 := Zbᴴ
-  have hZKB : Z ∈ KB := ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hZb.1, by
-    change B * Zbᴴ = 0
-    simpa [conjTranspose_mul] using congrArg conjTranspose (show Zb * Bᴴ = 0 from hZb.2)⟩
-  have hZne : Z ≠ 0 := fun h0 ↦ hMne (by
-    have hZb0 : Zb = 0 := by simpa [Z] using congrArg conjTranspose h0
-    rw [← hQZb, hZb0, mul_zero])
-  have hPZ : P * Z = Z := hPZ_of_BZ Z hZKB.2
-  have hZhP : Zᴴ * P = Zᴴ := by simpa [conjTranspose_mul, hPh] using congrArg conjTranspose hPZ
-  have hPZQ_eq : P * Z * Q = Mᴴ := by rw [hPZ, ← hQZb, conjTranspose_mul, hQh]
-  have hPZQ2 : (P * Z * Q).rank = 2 := by rw [hPZQ_eq, rank_conjTranspose, hMeq2]
+  have hZhP : Zᴴ * P = Zᴴ := by
+    simpa [conjTranspose_mul, hPh] using congrArg conjTranspose hPZ
   let gQ := (P * Z * Q).mulVecLin.domRestrict (LinearMap.range Q.mulVecLin)
   have hgQ_ran : LinearMap.range gQ = LinearMap.range (P * Z * Q).mulVecLin := by
     ext y; exact ⟨by rintro ⟨⟨v, _⟩, rfl⟩; exact ⟨v, rfl⟩,
@@ -450,7 +378,8 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
   have hgQ_ker_ne : LinearMap.ker gQ ≠ ⊥ := fun h0 ↦ by
     have hrn := LinearMap.finrank_range_add_finrank_ker gQ
     rw [hgQ_ran, h0, finrank_bot, add_zero] at hrn
-    change (P * Z * Q).rank = Q.rank at hrn; omega
+    rw [Matrix.finrank_range_mulVecLin (P * Z * Q), Matrix.finrank_range_mulVecLin Q] at hrn
+    omega
   obtain ⟨⟨w₀, hw₀Q⟩, hw₀ker, hw₀ne_sub⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hgQ_ker_ne
   have hw₀ne : w₀ ≠ 0 := fun h0 ↦ hw₀ne_sub (Subtype.ext h0)
   have hQw₀ : Q *ᵥ w₀ = w₀ := by
@@ -469,7 +398,9 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
   have hgP_ker_ne : LinearMap.ker gP ≠ ⊥ := fun h0 ↦ by
     have hrn := LinearMap.finrank_range_add_finrank_ker gP
     rw [hgP_ran, h0, finrank_bot, add_zero] at hrn
-    change (P * Z * Q)ᴴ.rank = P.rank at hrn; rw [rank_conjTranspose, hPZQ2, hP3] at hrn; omega
+    rw [Matrix.finrank_range_mulVecLin (P * Z * Q)ᴴ, Matrix.finrank_range_mulVecLin P,
+      rank_conjTranspose, hPZQ2, hP3] at hrn
+    omega
   obtain ⟨⟨v₀, hv₀P⟩, hv₀ker, hv₀ne_sub⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hgP_ker_ne
   have hv₀ne : v₀ ≠ 0 := fun h0 ↦ hv₀ne_sub (Subtype.ext h0)
   have hPv₀ : P *ᵥ v₀ = v₀ := by
@@ -490,16 +421,6 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
   have hH : H.IsHermitian := by
     change (lam • Z + star lam • Zᴴ)ᴴ = lam • Z + star lam • Zᴴ
     simp [conjTranspose_add, conjTranspose_smul, add_comm]
-  have hHW : H ∈ W := W.add_mem (W.smul_mem lam hZKB.1)
-    (W.smul_mem (star lam) (conjTranspose_mem_orthogonal_confusabilitySpan K hZKB.1))
-  have hHne : H ≠ 0 := fun h0 ↦ by
-    have heq : lam • Z = -(star lam • Zᴴ) := eq_neg_of_add_eq_zero_left h0
-    have hmem_inf : lam • Z ∈ KB ⊓ KBadj := ⟨KB.smul_mem lam hZKB, by
-      rw [heq]; refine KBadj.neg_mem (KBadj.smul_mem (star lam)
-        ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hZKB.1, ?_⟩)
-      change Zᴴ * Bᴴ = 0; rw [← conjTranspose_mul, show B * Z = 0 from hZKB.2, conjTranspose_zero]⟩
-    rw [hdisj, Submodule.mem_bot] at hmem_inf
-    exact hZne ((smul_eq_zero.mp hmem_inf).resolve_left hlam_ne)
   have hHw₀ : H *ᵥ w₀ = 0 := by
     have hZw₀ : Z *ᵥ w₀ = 0 := by rw [← hPZ, ← hQw₀, mulVec_mulVec]; exact hPZQ_w₀
     have hZhw₀ : Zᴴ *ᵥ w₀ = 0 := by rw [← hZhP, ← mulVec_mulVec, hPw₀, mulVec_zero]
@@ -532,7 +453,7 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
       rw [star_mul, mul_comm (star c)]
     rw [hsum, Complex.star_def, Complex.add_conj, hlam_re]; simp
   let ℓv : LinearMap.range P.mulVecLin →ₗ[ℂ] ℂ :=
-    { toFun := fun x ↦ dotProduct (star v₀) x.1
+    { toFun := fun x ↦ dotProduct (star v₀) x.val
       map_add' := fun _ _ ↦ dotProduct_add _ _ _
       map_smul' := fun _ _ ↦ by simp [dotProduct_smul] }
   set Vsub : Submodule ℂ (Fin 6 → ℂ) := (LinearMap.ker ℓv).map (LinearMap.range P.mulVecLin).subtype
@@ -544,7 +465,8 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
       ⟨(a * (ℓv ⟨v₀, hv₀P⟩)⁻¹) • ⟨v₀, hv₀P⟩, by
         rw [LinearMap.map_smul, smul_eq_mul, mul_assoc, inv_mul_cancel₀ hℓne, mul_one]⟩
     rw [htop, finrank_top, Module.finrank_self] at hrn
-    change 1 + _ = P.rank at hrn; omega
+    rw [Matrix.finrank_range_mulVecLin P] at hrn
+    omega
   have hS_eq_V : LinearMap.range (P * Z * Q).mulVecLin = Vsub :=
     Submodule.eq_of_le_of_finrank_eq (by
       rintro _ ⟨t, rfl⟩
@@ -552,7 +474,7 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
       change dotProduct (star v₀) ((P * Z * Q) *ᵥ t) = 0
       rw [dotProduct_mulVec, show star v₀ ᵥ* (P * Z * Q) = star ((P * Z * Q)ᴴ *ᵥ v₀) by
             rw [star_mulVec, conjTranspose_conjTranspose], hPZQh_v₀, star_zero, zero_dotProduct])
-      (by rw [hVsub2]; exact hPZQ2)
+      (by rwa [hVsub2, Matrix.finrank_range_mulVecLin])
   obtain ⟨u₁, hu₁⟩ : y ∈ LinearMap.range (P * Z * Q).mulVecLin :=
     hS_eq_V.symm ▸ ⟨⟨y, hyP⟩, hy_orth, rfl⟩
   let u : Fin 6 → ℂ := (-lam⁻¹) • (Q *ᵥ u₁)
@@ -587,7 +509,112 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
     rw [finrank_span_eq_card hli_ker, Fintype.card_fin] at this; exact this
   have hH_le4 : H.rank ≤ 4 := by
     have hrn := LinearMap.finrank_range_add_finrank_ker H.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn; change H.rank + _ = 6 at hrn; omega
+    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    omega
+  exact ⟨lam, hlam_ne, hH, hH_le4⟩
+
+/-- **Rank-\(4\) Hermitian witness of exact inertia \((2, 2)\) and Kraus spectral bijections at
+\(D = 6, r \ge 12\) (without trace preservation).** Under \(C_0(E_K) > 0\) at
+\(D = 6, \operatorname{krausRank}(K) \ge 12\), there exists a nonzero Hermitian matrix
+\(H \in S(K)^\perp\) of rank \(4\) with exactly two positive and two negative eigenvalues,
+whose \(2\)-dimensional positive and negative spectral subspaces \(E_+, E_-\) yield bijections
+\(A \mapsto A|_{E_\pm} : S_1(K) \xrightarrow{\sim}
+\operatorname{Hom}_{\mathbb{C}}(E_\pm, \mathbb{C}^6)\). -/
+theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_le_krausRank
+    {ι : Type*} [Fintype ι] (K : ι → Mat6) (hPI : IsPositivityImproving (mapLM K))
+    (hr : 12 ≤ krausRank K) (hcap : HasRegularizedZeroErrorCapacity (mapLM K)) :
+    ∃ (H : Mat6) (hH : H.IsHermitian),
+      H ∈ (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K) ∧
+      H ≠ 0 ∧ H.rank = 4 ∧
+      (Finset.univ.filter fun r : Fin 6 ↦ 0 < hH.eigenvalues r).card = 2 ∧
+      (Finset.univ.filter fun r : Fin 6 ↦ hH.eigenvalues r < 0).card = 2 ∧
+      let Epos : Submodule ℂ (Fin 6 → ℂ) :=
+        Submodule.span ℂ {v | ∃ r : Fin 6, 0 < hH.eigenvalues r ∧
+          v = (hH.eigenvectorUnitary : Mat6).col r}
+      let Eneg : Submodule ℂ (Fin 6 → ℂ) :=
+        Submodule.span ℂ {v | ∃ r : Fin 6, hH.eigenvalues r < 0 ∧
+          v = (hH.eigenvectorUnitary : Mat6).col r}
+      Module.finrank ℂ Epos = 2 ∧ Module.finrank ℂ Eneg = 2 ∧
+      Function.Bijective (fun A : wordSpan K 1 ↦ A.val.mulVecLin.domRestrict Epos) ∧
+      Function.Bijective (fun A : wordSpan K 1 ↦ A.val.mulVecLin.domRestrict Eneg) := by
+  set W := (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)
+  have hW11 : 11 ≤ Module.finrank ℂ W := by
+    by_contra h
+    have hadd := finrank_orthogonal_confusabilitySpan_add_finrank K
+    exact not_hasRegularizedZeroErrorCapacity_of_le_nine_of_codim_le_ten (by omega) K hPI
+      (by change Module.finrank ℂ W + _ = 6 * 6 at hadd; omega) hcap
+  have hex3 : ∃ Z₀ ∈ W, Z₀.rank = 3 := by
+    by_contra hall; push Not at hall
+    have := finrank_le_mul_sub_of_forall_rank_gt (m := 6) (n := 6) (r := 3) W fun Z hZ hne ↦ by
+      have := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hne
+        ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ)
+      have := hall Z hZ; omega
+    omega
+  obtain ⟨Z₀, hZ₀, hZ₀3⟩ := hex3
+  obtain ⟨B, hB, hBne, hBZ₀, _⟩ :=
+    exists_mem_wordSpan_one_mul_eq_zero_of_rank_eq_three K hPI hZ₀ hZ₀3
+  obtain ⟨P, hPh, hPidem, _, hPrange⟩ := exists_orthProj_onto_submodule (LinearMap.ker B.mulVecLin)
+  obtain ⟨P', hP'h, hP'idem, _, hP'range⟩ :=
+    exists_orthProj_onto_submodule (LinearMap.range B.mulVecLin)
+  obtain ⟨hr12, hno2, _, _, hB3, _, _, hU'3, _, _, hW₀_eq, hdisj, _, _, _, _⟩ :=
+    exactStruct_of_succShot_eq_six_of_twelve_le_krausRank K hPI hr hcap
+      hZ₀ hZ₀3 hB hBne hBZ₀ hPh hPidem hPrange hP'h hP'idem hP'range
+  set Q : Mat6 := 1 - P
+  have hQh : Qᴴ = Q := by simp [Q, hPh]
+  have hP3 : P.rank = 3 := by
+    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
+    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    rw [← Matrix.finrank_range_mulVecLin P, hPrange]
+    omega
+  have hQ3 : Q.rank = 3 := by rw [rank_one_sub_idem hPidem, hP3]
+  set W₀ := (LinearMap.ker ((rectTwoSidedMul Q Q).domRestrict W)).map W.subtype
+  set U' := W₀.map (LinearMap.mulLeft ℂ Q)
+  set KB : Submodule ℂ Mat6 := W ⊓ LinearMap.ker (LinearMap.mulLeft ℂ B)
+  set KBadj : Submodule ℂ Mat6 := W ⊓ LinearMap.ker (LinearMap.mulRight ℂ Bᴴ)
+  obtain ⟨_, hU'_le, hU'_rank, _, _, _, _⟩ :=
+    finrank_orthogonal_confusabilitySpan_eq_projCompress_filtration K hPI hB hPh hPidem hPrange
+  have hexM : ∃ M ∈ U', M ≠ 0 ∧ M.rank ≤ 2 := by
+    by_contra hall; push Not at hall
+    have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := Q) (B := P) (t := 2) (U := U')
+      hU'_le hall
+    rw [hQ3, hP3] at h; omega
+  obtain ⟨M, hMU', hMne, hMle2⟩ := hexM
+  have hMeq2 : M.rank = 2 := le_antisymm hMle2 (hU'_rank M hMU' hMne)
+  obtain ⟨Z₁, hZ₁W₀, hQZ₁⟩ := hMU'
+  have hZ₁sup : Z₁ ∈ KB ⊔ KBadj := hW₀_eq ▸ hZ₁W₀
+  obtain ⟨Za, hZa, Zb, hZb, hZab⟩ := Submodule.mem_sup.mp hZ₁sup
+  have hPZ_of_BZ : ∀ Z : Mat6, B * Z = 0 → P * Z = Z := fun Z hBZ ↦
+    proj_mul_eq_self_of_col_mem_range hPidem fun j ↦ by
+      rw [hPrange]; change B *ᵥ Z.col j = 0
+      rw [← mulVec_single_one Z j, mulVec_mulVec, hBZ, zero_mulVec]
+  have hQZa : Q * Za = 0 := by simp [Q, sub_mul, hPZ_of_BZ Za hZa.2]
+  have hQZb : Q * Zb = M := by
+    rw [← hQZ₁]; change Q * Zb = Q * Z₁; rw [← hZab, mul_add, hQZa, zero_add]
+  let Z : Mat6 := Zbᴴ
+  have hZKB : Z ∈ KB := ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hZb.1, by
+    change B * Zbᴴ = 0
+    simpa [conjTranspose_mul] using congrArg conjTranspose (show Zb * Bᴴ = 0 from hZb.2)⟩
+  have hZne : Z ≠ 0 := fun h0 ↦ hMne (by
+    have hZb0 : Zb = 0 := by simpa [Z] using congrArg conjTranspose h0
+    rw [← hQZb, hZb0, mul_zero])
+  have hPZ : P * Z = Z := hPZ_of_BZ Z hZKB.2
+  have hPZQ_eq : P * Z * Q = Mᴴ := by rw [hPZ, ← hQZb, conjTranspose_mul, hQh]
+  have hPZQ2 : (P * Z * Q).rank = 2 := by rw [hPZQ_eq, rank_conjTranspose, hMeq2]
+  obtain ⟨lam, hlam_ne, hH, hH_le4⟩ :=
+    exists_hermitian_part_rank_le_four_of_offDiag_rank_two hPh hPidem hP3 hPZ hPZQ2
+  let H : Mat6 := lam • Z + star lam • Zᴴ
+  change H.IsHermitian at hH
+  change H.rank ≤ 4 at hH_le4
+  have hHW : H ∈ W := W.add_mem (W.smul_mem lam hZKB.1)
+    (W.smul_mem (star lam) (conjTranspose_mem_orthogonal_confusabilitySpan K hZKB.1))
+  have hHne : H ≠ 0 := fun h0 ↦ by
+    have heq : lam • Z = -(star lam • Zᴴ) := eq_neg_of_add_eq_zero_left h0
+    have hmem_inf : lam • Z ∈ KB ⊓ KBadj := ⟨KB.smul_mem lam hZKB, by
+      rw [heq]; refine KBadj.neg_mem (KBadj.smul_mem (star lam)
+        ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hZKB.1, ?_⟩)
+      change Zᴴ * Bᴴ = 0; rw [← conjTranspose_mul, show B * Z = 0 from hZKB.2, conjTranspose_zero]⟩
+    rw [hdisj, Submodule.mem_bot] at hmem_inf
+    exact hZne ((smul_eq_zero.mp hmem_inf).resolve_left hlam_ne)
   obtain ⟨hpos_ge2, hneg_ge2⟩ :=
     two_le_pos_neg_eigenvalues_of_isHermitian_mem_orthogonal_confusabilitySpan K hPI hH hHne
       ((LinearMap.BilinForm.mem_orthogonal_iff).mp hHW)

@@ -149,6 +149,110 @@ theorem exists_common_eigenvector_of_quotient_le_two
 
 /-! ### Matching-graph rank-\(\le 2\) forcing in \(M_4(\mathbb{C})\) -/
 
+private theorem rank_le_two_of_vanishing_matching_blocks {t : Fin 4 → ℝ}
+    {a b c d : Fin 4} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
+    (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
+    {H : Mat4} (hHh : Hᴴ = H) (hHab : H a b ≠ 0) (hHcd : H c d ≠ 0)
+    (hzero : ∀ i j : Fin 4, i ≠ j →
+      ¬ ((i = a ∧ j = b) ∨ (i = b ∧ j = a) ∨ (i = c ∧ j = d) ∨ (i = d ∧ j = c)) →
+        H i j = 0)
+    {x y : ℂ}
+    (hD1 : (x + y * (t a : ℂ) + H a a) * (x + y * (t b : ℂ) + H b b) - H a b * H b a = 0)
+    (hD2 : (x + y * (t c : ℂ) + H c c) * (x + y * (t d : ℂ) + H d d) - H c d * H d c = 0) :
+    (x • (1 : Mat4) + y • diagonal (fun j ↦ (t j : ℂ)) + H).rank ≤ 2 := by
+  let M : Mat4 := x • (1 : Mat4) + y • diagonal (fun j ↦ (t j : ℂ)) + H
+  have hM_diag : ∀ i : Fin 4, M i i = x + y * (t i : ℂ) + H i i := fun i ↦ by simp [M]
+  have hM_off : ∀ i j : Fin 4, i ≠ j → M i j = H i j := fun i j hij ↦ by
+    simp [M, one_apply_ne hij, diagonal_apply_ne _ hij]
+  have hHba : H b a ≠ 0 := by
+    have : H b a = star (H a b) := by
+      simpa [conjTranspose_apply] using congrFun (congrFun hHh.symm b) a
+    rw [this]; exact star_ne_zero.mpr hHab
+  have hHdc : H d c ≠ 0 := by
+    have : H d c = star (H c d) := by
+      simpa [conjTranspose_apply] using congrFun (congrFun hHh.symm d) c
+    rw [this]; exact star_ne_zero.mpr hHcd
+  let v₁ : Fin 4 → ℂ := M b b • Pi.single a (1 : ℂ) - M b a • Pi.single b (1 : ℂ)
+  let v₂ : Fin 4 → ℂ := M d d • Pi.single c (1 : ℂ) - M d c • Pi.single d (1 : ℂ)
+  have hMv₁ : M *ᵥ v₁ = 0 := by
+    ext i
+    simp only [v₁, mulVec_sub, mulVec_smul, mulVec_single_one, Pi.sub_apply, Pi.smul_apply,
+      smul_eq_mul, col_apply, Pi.zero_apply]
+    by_cases hia : i = a
+    · rw [hia, hM_diag a, hM_diag b, hM_off a b hab, hM_off b a hab.symm]
+      linear_combination hD1
+    · by_cases hib : i = b
+      · subst hib; ring
+      · have hi1 : M i a = 0 := by
+          rw [hM_off i a hia]; refine hzero i a hia ?_
+          rintro (⟨h1, _⟩ | ⟨h1, _⟩ | ⟨_, h2⟩ | ⟨_, h2⟩)
+          · exact hia h1
+          · exact hib h1
+          · exact had h2
+          · exact hac h2
+        have hi2 : M i b = 0 := by
+          rw [hM_off i b hib]; refine hzero i b hib ?_
+          rintro (⟨h1, _⟩ | ⟨h1, _⟩ | ⟨_, h2⟩ | ⟨_, h2⟩)
+          · exact hia h1
+          · exact hib h1
+          · exact hbd h2
+          · exact hbc h2
+        rw [hi1, hi2]; ring
+  have hMv₂ : M *ᵥ v₂ = 0 := by
+    ext i
+    simp only [v₂, mulVec_sub, mulVec_smul, mulVec_single_one, Pi.sub_apply, Pi.smul_apply,
+      smul_eq_mul, col_apply, Pi.zero_apply]
+    by_cases hic : i = c
+    · rw [hic, hM_diag c, hM_diag d, hM_off c d hcd, hM_off d c hcd.symm]
+      linear_combination hD2
+    · by_cases hid : i = d
+      · subst hid; ring
+      · have hi1 : M i c = 0 := by
+          rw [hM_off i c hic]; refine hzero i c hic ?_
+          rintro (⟨_, h2⟩ | ⟨_, h2⟩ | ⟨h1, _⟩ | ⟨h1, _⟩)
+          · exact hbc h2.symm
+          · exact hac h2.symm
+          · exact hic h1
+          · exact hid h1
+        have hi2 : M i d = 0 := by
+          rw [hM_off i d hid]; refine hzero i d hid ?_
+          rintro (⟨_, h2⟩ | ⟨_, h2⟩ | ⟨h1, _⟩ | ⟨h1, _⟩)
+          · exact hbd h2.symm
+          · exact had h2.symm
+          · exact hic h1
+          · exact hid h1
+        rw [hi1, hi2]; ring
+  have hli : LinearIndependent ℂ ![v₁, v₂] := by
+    rw [Fintype.linearIndependent_iff]; intro coef hcoef k
+    have hb := congrFun hcoef b
+    have hd := congrFun hcoef d
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Finset.sum_apply,
+      Pi.smul_apply, Pi.sub_apply, smul_eq_mul, Pi.zero_apply, v₁, v₂, Pi.single_eq_same,
+      Pi.single_eq_of_ne hab.symm, Pi.single_eq_of_ne hbc, Pi.single_eq_of_ne hbd,
+      Pi.single_eq_of_ne hbd.symm, Pi.single_eq_of_ne had.symm, Pi.single_eq_of_ne hcd.symm,
+      mul_zero, mul_one, zero_sub] at hb hd
+    have hc0 : coef 0 = 0 := by
+      have h0 : coef 0 * M b a = 0 := by linear_combination -hb
+      exact (mul_eq_zero.mp h0).resolve_right (by rwa [hM_off b a hab.symm])
+    have hc1 : coef 1 = 0 := by
+      have h1 : coef 1 * M d c = 0 := by linear_combination -hd
+      exact (mul_eq_zero.mp h1).resolve_right (by rwa [hM_off d c hcd.symm])
+    fin_cases k; exacts [hc0, hc1]
+  let K2 : Submodule ℂ (Fin 4 → ℂ) := Submodule.span ℂ {v₁, v₂}
+  have hK2_le : K2 ≤ LinearMap.ker M.mulVecLin := by
+    rw [Submodule.span_le]; rintro v (rfl | rfl); exacts [hMv₁, hMv₂]
+  have hK2_dim : Module.finrank ℂ K2 = 2 := by
+    change Module.finrank ℂ (Submodule.span ℂ ({v₁, v₂} : Set (Fin 4 → ℂ))) = 2
+    rw [show ({v₁, v₂} : Set (Fin 4 → ℂ)) = Set.range ![v₁, v₂] by
+        ext v; simp [or_comm],
+      finrank_span_eq_card hli, Fintype.card_fin]
+  have hker2 : 2 ≤ Module.finrank ℂ (LinearMap.ker M.mulVecLin) :=
+    hK2_dim ▸ Submodule.finrank_mono hK2_le
+  have hrn := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
+  rw [Module.finrank_pi, Fintype.card_fin] at hrn
+  rw [Matrix.finrank_range_mulVecLin] at hrn
+  change M.rank ≤ 2
+  omega
 /-- **Matching-graph rank-\(\le 2\) forcing in \(M_4(\mathbb{C})\).** If \(t : \operatorname{Fin} 4
 \to \mathbb{R}_{>0}\) is injective, \(\{a, b\} \sqcup \{c, d\}\) is a partition of
 \(\operatorname{Fin} 4\) with \(t_a t_b = t_c t_d\), and a Hermitian matrix
@@ -294,99 +398,202 @@ theorem exists_rank_le_two_of_matching_hermitian {t : Fin 4 → ℝ}
   refine ⟨x, y, ?_, ?_⟩
   · intro h0
     exact hHab (by simpa [hab, one_apply_ne hab] using congrFun (congrFun h0 a) b)
-  · set M : Mat4 := x • (1 : Mat4) + y • diagonal (fun j ↦ (t j : ℂ)) + H
-    have hM_diag : ∀ i : Fin 4, M i i = x + y * (t i : ℂ) + H i i := fun i ↦ by simp [M]
-    have hM_off : ∀ i j : Fin 4, i ≠ j → M i j = H i j := fun i j hij ↦ by
-      simp [M, one_apply_ne hij, diagonal_apply_ne _ hij]
-    have hHba : H b a ≠ 0 := by
-      have : H b a = star (H a b) := by
-        simpa [conjTranspose_apply] using congrFun (congrFun hHh.symm b) a
-      rw [this]; exact star_ne_zero.mpr hHab
+  · exact rank_le_two_of_vanishing_matching_blocks hab hac had hbc hbd hcd
+      hHh hHab hHcd hzero hD1 hD2
+
+/-! ### Non-scalar \(\dim T \le 3\) obstruction in \(M_4(\mathbb{C})\) -/
+
+private theorem exists_hermitian_spanning_with_diagonal {T' : Submodule ℂ Mat4}
+    (hT'_dim : Module.finrank ℂ T' ≤ 3) (hT'_adj : ∀ X ∈ T', Xᴴ ∈ T')
+    {t : Fin 4 → ℝ} (ht_inj : Function.Injective t)
+    (hI_T' : (1 : Mat4) ∈ T') (hP2_T' : diagonal (fun j ↦ (t j : ℂ)) ∈ T') :
+    let P2 : Mat4 := diagonal fun j ↦ (t j : ℂ)
+    ∃ H ∈ T', Hᴴ = H ∧ ∀ X ∈ T', ∃ c₀ c₁ c₂ : ℂ,
+      X = c₀ • (1 : Mat4) + c₁ • P2 + c₂ • H := by
+  intro P2
+  have hli_IP2 : LinearIndependent ℂ ![(1 : Mat4), P2] := by
+    rw [Fintype.linearIndependent_iff]; intro c hc k
+    have h0 : c 0 • (1 : Mat4) + c 1 • P2 = 0 := by simpa [Fin.sum_univ_two] using hc
+    let i : Fin 4 := 0
+    let j : Fin 4 := 1
+    have hij : i ≠ j := by decide
+    have hdiag : ∀ a : Fin 4, c 0 + c 1 * (t a : ℂ) = 0 := fun a ↦ by
+      simpa [P2] using congrFun (congrFun h0 a) a
+    have hc1 : c 1 = 0 := (mul_eq_zero.mp (by linear_combination hdiag i - hdiag j :
+      c 1 * ((t i : ℂ) - (t j : ℂ)) = 0)).resolve_right
+        (sub_ne_zero.mpr (by exact_mod_cast fun h ↦ hij (ht_inj h)))
+    have hc0 : c 0 = 0 := by have hi := hdiag i; rw [hc1, zero_mul, add_zero] at hi; exact hi
+    fin_cases k; exacts [hc0, hc1]
+  let S2 : Submodule ℂ Mat4 := Submodule.span ℂ {(1 : Mat4), P2}
+  have hS2_le : S2 ≤ T' :=
+    Submodule.span_le.mpr (by rintro X (rfl | rfl); exacts [hI_T', hP2_T'])
+  have hS2_dim : Module.finrank ℂ S2 = 2 := by
+    change Module.finrank ℂ (Submodule.span ℂ ({(1 : Mat4), P2} : Set Mat4)) = 2
+    rw [show ({(1 : Mat4), P2} : Set Mat4) = Set.range ![(1 : Mat4), P2] by ext x; simp [or_comm],
+      finrank_span_eq_card hli_IP2, Fintype.card_fin]
+  by_cases hEq : S2 = T'
+  · refine ⟨0, T'.zero_mem, conjTranspose_zero, fun X hXT' ↦ ?_⟩
+    obtain ⟨c₀, c₁, hc⟩ := Submodule.mem_span_pair.mp (hEq.symm ▸ hXT')
+    exact ⟨c₀, c₁, 0, by simp [hc.symm]⟩
+  · obtain ⟨X₀, hX₀T', hX₀not⟩ : ∃ X₀ ∈ T', X₀ ∉ S2 := by
+      by_contra hall; push Not at hall; exact hEq (le_antisymm hS2_le hall)
+    let H₁ := X₀ + X₀ᴴ; let H₂ := Complex.I • (X₀ - X₀ᴴ)
+    have hH₁h : H₁ᴴ = H₁ := by simp [H₁, conjTranspose_add, add_comm]
+    have hH₂h : H₂ᴴ = H₂ := by
+      simp [H₂, conjTranspose_smul, conjTranspose_sub, Complex.conj_I, ← smul_neg]
+    obtain ⟨H, hHT', hHh, hHnot⟩ : ∃ H ∈ T', Hᴴ = H ∧ H ∉ S2 := by
+      by_cases h1 : H₁ ∈ S2
+      · refine ⟨H₂, T'.smul_mem _ (T'.sub_mem hX₀T' (hT'_adj X₀ hX₀T')), hH₂h,
+          fun h2 ↦ hX₀not ?_⟩
+        have hXeq : X₀ = (2⁻¹ : ℂ) • (H₁ - Complex.I • H₂) := by
+          ext i j; simp only [H₁, H₂, Matrix.smul_apply, Matrix.sub_apply, Matrix.add_apply,
+            smul_eq_mul, ← mul_assoc, Complex.I_mul_I]
+          ring
+        rw [hXeq]; exact S2.smul_mem _ (S2.sub_mem h1 (S2.smul_mem _ h2))
+      · exact ⟨H₁, T'.add_mem hX₀T' (hT'_adj X₀ hX₀T'), hH₁h, h1⟩
+    have hS3_eq : S2 ⊔ Submodule.span ℂ {H} = T' := by
+      have hle : S2 ⊔ Submodule.span ℂ {H} ≤ T' :=
+        sup_le hS2_le (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hHT'))
+      have hlt : S2 < S2 ⊔ Submodule.span ℂ {H} := lt_of_le_of_ne le_sup_left
+        (fun h ↦ hHnot (h ▸ Submodule.mem_sup_right (Submodule.mem_span_singleton_self H)))
+      have hdim_lt := Submodule.finrank_lt_finrank_of_lt hlt
+      exact Submodule.eq_of_le_of_finrank_eq hle (by have := Submodule.finrank_mono hle; omega)
+    refine ⟨H, hHT', hHh, fun X hXT' ↦ ?_⟩
+    obtain ⟨Y, hY, Z, hZ, rfl⟩ := Submodule.mem_sup.mp (hS3_eq.symm ▸ hXT')
+    obtain ⟨c₀, c₁, rfl⟩ := Submodule.mem_span_pair.mp hY
+    obtain ⟨c₂, rfl⟩ := Submodule.mem_span_singleton.mp hZ
+    exact ⟨c₀, c₁, c₂, rfl⟩
+
+private theorem not_rank_ge_three_of_hermitian_matching {T' : Submodule ℂ Mat4}
+    (hT'_no2 : ∀ X ∈ T', X ≠ 0 → 3 ≤ X.rank)
+    {t : Fin 4 → ℝ} (ht_pos : ∀ j, 0 < t j) (ht_inj : Function.Injective t)
+    (hI_T' : (1 : Mat4) ∈ T') (hP2_T' : diagonal (fun j ↦ (t j : ℂ)) ∈ T')
+    {H : Mat4} (hHT' : H ∈ T') (hHh : Hᴴ = H)
+    {product : ℂ}
+    (hedge : ∀ i j : Fin 4, i ≠ j → H i j ≠ 0 → ((t i * t j : ℝ) : ℂ) = product)
+    (hdeg_pos : ∀ i : Fin 4, ∃ j : Fin 4, i ≠ j ∧ H i j ≠ 0) : False := by
+  have huniq : ∀ i j k : Fin 4, i ≠ j → i ≠ k → H i j ≠ 0 → H i k ≠ 0 → j = k :=
+    fun i j k hij hik h1 h2 ↦ by
+      have heq : ((t i * t j : ℝ) : ℂ) = ((t i * t k : ℝ) : ℂ) :=
+        (hedge i j hij h1).trans (hedge i k hik h2).symm
+      have hR : t i * t j = t i * t k := by exact_mod_cast heq
+      exact ht_inj (mul_left_cancel₀ (ht_pos i).ne' hR)
+  obtain ⟨b, h0b, hH0b⟩ := hdeg_pos 0
+  obtain ⟨c, h0c, hbc⟩ : ∃ c : Fin 4, (0 : Fin 4) ≠ c ∧ b ≠ c := by
+    fin_cases b
+    · exact absurd rfl h0b
+    · exact ⟨2, by decide, by decide⟩
+    · exact ⟨1, by decide, by decide⟩
+    · exact ⟨1, by decide, by decide⟩
+  obtain ⟨d, hcd, hHcd⟩ := hdeg_pos c
+  have h0d : (0 : Fin 4) ≠ d := fun h ↦ by
+    subst h
+    have hH0c : H 0 c ≠ 0 := by
+      have : H 0 c = star (H c 0) := by
+        simpa [conjTranspose_apply] using congrFun (congrFun hHh.symm 0) c
+      rw [this]; exact star_ne_zero.mpr hHcd
+    exact hbc (huniq 0 b c h0b h0c hH0b hH0c)
+  have hbd : b ≠ d := fun h ↦ by
+    subst h
+    have hHb0 : H b 0 ≠ 0 := by
+      have : H b 0 = star (H 0 b) := by
+        simpa [conjTranspose_apply] using congrFun (congrFun hHh.symm b) 0
+      rw [this]; exact star_ne_zero.mpr hH0b
+    have hHbc : H b c ≠ 0 := by
+      have : H b c = star (H c b) := by
+        simpa [conjTranspose_apply] using congrFun (congrFun hHh.symm b) c
+      rw [this]; exact star_ne_zero.mpr hHcd
+    exact h0c (huniq b 0 c h0b.symm hbc hHb0 hHbc)
+  have hprod : t 0 * t b = t c * t d := by
+    have hC : ((t 0 * t b : ℝ) : ℂ) = ((t c * t d : ℝ) : ℂ) :=
+      (hedge 0 b h0b hH0b).trans (hedge c d hcd hHcd).symm
+    exact_mod_cast hC
+  have hzero : ∀ i j : Fin 4, i ≠ j →
+      ¬ ((i = 0 ∧ j = b) ∨ (i = b ∧ j = 0) ∨ (i = c ∧ j = d) ∨ (i = d ∧ j = c)) →
+        H i j = 0 := by
+    intro i j hij hnot; by_contra hHij
+    have hHb0 : H b 0 ≠ 0 := by
+      have : H b 0 = star (H 0 b) := by
+        simpa [conjTranspose_apply] using congrFun (congrFun hHh.symm b) 0
+      rw [this]; exact star_ne_zero.mpr hH0b
     have hHdc : H d c ≠ 0 := by
       have : H d c = star (H c d) := by
         simpa [conjTranspose_apply] using congrFun (congrFun hHh.symm d) c
       rw [this]; exact star_ne_zero.mpr hHcd
-    let v₁ : Fin 4 → ℂ := M b b • Pi.single a (1 : ℂ) - M b a • Pi.single b (1 : ℂ)
-    let v₂ : Fin 4 → ℂ := M d d • Pi.single c (1 : ℂ) - M d c • Pi.single d (1 : ℂ)
-    have hMv₁ : M *ᵥ v₁ = 0 := by
-      ext i
-      simp only [v₁, mulVec_sub, mulVec_smul, mulVec_single_one, Pi.sub_apply, Pi.smul_apply,
-        smul_eq_mul, col_apply, Pi.zero_apply]
-      by_cases hia : i = a
-      · rw [hia, hM_diag a, hM_diag b, hM_off a b hab, hM_off b a hab.symm]
-        linear_combination hD1
-      · by_cases hib : i = b
-        · subst hib; ring
-        · have hi1 : M i a = 0 := by
-            rw [hM_off i a hia]; refine hzero i a hia ?_
-            rintro (⟨h1, _⟩ | ⟨h1, _⟩ | ⟨_, h2⟩ | ⟨_, h2⟩)
-            · exact hia h1
-            · exact hib h1
-            · exact had h2
-            · exact hac h2
-          have hi2 : M i b = 0 := by
-            rw [hM_off i b hib]; refine hzero i b hib ?_
-            rintro (⟨h1, _⟩ | ⟨h1, _⟩ | ⟨_, h2⟩ | ⟨_, h2⟩)
-            · exact hia h1
-            · exact hib h1
-            · exact hbd h2
-            · exact hbc h2
-          rw [hi1, hi2]; ring
-    have hMv₂ : M *ᵥ v₂ = 0 := by
-      ext i
-      simp only [v₂, mulVec_sub, mulVec_smul, mulVec_single_one, Pi.sub_apply, Pi.smul_apply,
-        smul_eq_mul, col_apply, Pi.zero_apply]
-      by_cases hic : i = c
-      · rw [hic, hM_diag c, hM_diag d, hM_off c d hcd, hM_off d c hcd.symm]
-        linear_combination hD2
-      · by_cases hid : i = d
-        · subst hid; ring
-        · have hi1 : M i c = 0 := by
-            rw [hM_off i c hic]; refine hzero i c hic ?_
-            rintro (⟨_, h2⟩ | ⟨_, h2⟩ | ⟨h1, _⟩ | ⟨h1, _⟩)
-            · exact hbc h2.symm
-            · exact hac h2.symm
-            · exact hic h1
-            · exact hid h1
-          have hi2 : M i d = 0 := by
-            rw [hM_off i d hid]; refine hzero i d hid ?_
-            rintro (⟨_, h2⟩ | ⟨_, h2⟩ | ⟨h1, _⟩ | ⟨h1, _⟩)
-            · exact hbd h2.symm
-            · exact had h2.symm
-            · exact hic h1
-            · exact hid h1
-          rw [hi1, hi2]; ring
-    have hli : LinearIndependent ℂ ![v₁, v₂] := by
-      rw [Fintype.linearIndependent_iff]; intro coef hcoef k
-      have hb := congrFun hcoef b
-      have hd := congrFun hcoef d
-      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Finset.sum_apply,
-        Pi.smul_apply, Pi.sub_apply, smul_eq_mul, Pi.zero_apply, v₁, v₂, Pi.single_eq_same,
-        Pi.single_eq_of_ne hab.symm, Pi.single_eq_of_ne hbc, Pi.single_eq_of_ne hbd,
-        Pi.single_eq_of_ne hbd.symm, Pi.single_eq_of_ne had.symm, Pi.single_eq_of_ne hcd.symm,
-        mul_zero, mul_one, zero_sub] at hb hd
-      have hc0 : coef 0 = 0 := by
-        have h0 : coef 0 * M b a = 0 := by linear_combination -hb
-        exact (mul_eq_zero.mp h0).resolve_right (by rwa [hM_off b a hab.symm])
-      have hc1 : coef 1 = 0 := by
-        have h1 : coef 1 * M d c = 0 := by linear_combination -hd
-        exact (mul_eq_zero.mp h1).resolve_right (by rwa [hM_off d c hcd.symm])
-      fin_cases k; exacts [hc0, hc1]
-    let K2 : Submodule ℂ (Fin 4 → ℂ) := Submodule.span ℂ {v₁, v₂}
-    have hK2_le : K2 ≤ LinearMap.ker M.mulVecLin := by
-      rw [Submodule.span_le]; rintro v (rfl | rfl); exacts [hMv₁, hMv₂]
-    have hK2_dim : Module.finrank ℂ K2 = 2 := by
-      change Module.finrank ℂ (Submodule.span ℂ ({v₁, v₂} : Set (Fin 4 → ℂ))) = 2
-      rw [show ({v₁, v₂} : Set (Fin 4 → ℂ)) = Set.range ![v₁, v₂] by
-          ext v; simp [or_comm],
-        finrank_span_eq_card hli, Fintype.card_fin]
-    have hker2 : 2 ≤ Module.finrank ℂ (LinearMap.ker M.mulVecLin) :=
-      hK2_dim ▸ Submodule.finrank_mono hK2_le
-    have hrn := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change M.rank + _ = 4 at hrn; omega
+    have hi_mem : i = 0 ∨ i = b ∨ i = c ∨ i = d := by
+      have h0b' : (0 : ℕ) ≠ b.val := fun h ↦ h0b (Fin.ext h)
+      have h0c' : (0 : ℕ) ≠ c.val := fun h ↦ h0c (Fin.ext h)
+      have h0d' : (0 : ℕ) ≠ d.val := fun h ↦ h0d (Fin.ext h)
+      have hbc' : b.val ≠ c.val := fun h ↦ hbc (Fin.ext h)
+      have hbd' : b.val ≠ d.val := fun h ↦ hbd (Fin.ext h)
+      have hcd' : c.val ≠ d.val := fun h ↦ hcd (Fin.ext h)
+      rcases show i.val = 0 ∨ i.val = b.val ∨ i.val = c.val ∨ i.val = d.val by omega with
+        h | h | h | h
+      · exact Or.inl (Fin.ext h)
+      · exact Or.inr (Or.inl (Fin.ext h))
+      · exact Or.inr (Or.inr (Or.inl (Fin.ext h)))
+      · exact Or.inr (Or.inr (Or.inr (Fin.ext h)))
+    rcases hi_mem with hi | hi | hi | hi
+    · rw [hi] at hij hHij hnot
+      exact hnot (Or.inl ⟨rfl, huniq 0 j b hij h0b hHij hH0b⟩)
+    · rw [hi] at hij hHij hnot
+      exact hnot (Or.inr (Or.inl ⟨rfl, huniq b j 0 hij h0b.symm hHij hHb0⟩))
+    · rw [hi] at hij hHij hnot
+      exact hnot (Or.inr (Or.inr (Or.inl ⟨rfl, huniq c j d hij hcd hHij hHcd⟩)))
+    · rw [hi] at hij hHij hnot
+      exact hnot (Or.inr (Or.inr (Or.inr ⟨rfl, huniq d j c hij hcd.symm hHij hHdc⟩)))
+  obtain ⟨x, y, hMne, hMrk2⟩ := exists_rank_le_two_of_matching_hermitian
+    ht_pos ht_inj h0b h0c h0d hbc hbd hcd hprod H hHh hH0b hHcd hzero
+  have hMT' : x • (1 : Mat4) + y • diagonal (fun j ↦ (t j : ℂ)) + H ∈ T' :=
+    T'.add_mem (T'.add_mem (T'.smul_mem x hI_T') (T'.smul_mem y hP2_T')) hHT'
+  have hge3 := hT'_no2 _ hMT' hMne; omega
 
-/-! ### Non-scalar \(\dim T \le 3\) obstruction in \(M_4(\mathbb{C})\) -/
+private theorem matching_edge_product {t : Fin 4 → ℝ}
+    (ht_pos : ∀ i, 0 < t i) (ht_inj : Function.Injective t)
+    {i j : Fin 4} (hij : i ≠ j) {c₁ c₂ g₂ : ℂ} (hc₁ : c₁ ≠ 0)
+    (h1 : c₁ * (t i : ℂ) + c₂ * (t j : ℂ)⁻¹ = g₂)
+    (h2 : c₁ * (t j : ℂ) + c₂ * (t i : ℂ)⁻¹ = g₂) :
+    ((t i * t j : ℝ) : ℂ) = -(c₂ / c₁) := by
+  have hti : (t i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ht_pos i).ne'
+  have htj : (t j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ht_pos j).ne'
+  have hsub : ((t i : ℂ) - (t j : ℂ)) * (c₁ * ((t i : ℂ) * (t j : ℂ)) + c₂) = 0 := by
+    have h0 : c₁ * (t i : ℂ) + c₂ * (t j : ℂ)⁻¹ -
+        (c₁ * (t j : ℂ) + c₂ * (t i : ℂ)⁻¹) = 0 := by
+      rw [h1, h2, sub_self]
+    have hm := congrArg (· * ((t i : ℂ) * (t j : ℂ))) h0
+    field_simp [hti, htj] at hm; linear_combination hm
+  have hne_t : (t i : ℂ) - (t j : ℂ) ≠ 0 :=
+    sub_ne_zero.mpr (by exact_mod_cast fun h ↦ hij (ht_inj h))
+  have hzero_fac := (mul_eq_zero.mp hsub).resolve_left hne_t
+  simp only [Complex.ofReal_mul]; field_simp [hc₁]; linear_combination hzero_fac
+
+private theorem matching_neighbors_of_no_common_eigenvector {t : Fin 4 → ℝ}
+    {H : Mat4} (hHh : Hᴴ = H) (u₁ v₀ v₂ : ℂ)
+    (hno : ∀ v : Fin 4 → ℂ, v ≠ 0 →
+      ¬ ((∃ μ : ℂ, (u₁ • diagonal (fun j ↦ (t j : ℂ))) *ᵥ v = μ • v) ∧
+         (∃ ν : ℂ, (diagonal (fun j ↦ (((t j)⁻¹ : ℝ) : ℂ)) *
+            (v₀ • (1 : Mat4) + v₂ • H)) *ᵥ v = ν • v))) :
+    ∀ i : Fin 4, ∃ j : Fin 4, i ≠ j ∧ H i j ≠ 0 := by
+  intro i
+  by_contra hall; push Not at hall
+  let ei : Fin 4 → ℂ := Pi.single i (1 : ℂ)
+  have hei : ei ≠ 0 := fun h ↦
+    (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa [ei] using congrFun h i)
+  refine hno ei hei
+    ⟨⟨u₁ * (t i : ℂ), ?_⟩,
+     ⟨(((t i)⁻¹ : ℝ) : ℂ) * (v₀ + v₂ * H i i), ?_⟩⟩
+  · ext k; by_cases hki : k = i <;> simp [ei, hki]
+  · rw [← mulVec_mulVec]
+    ext k
+    simp only [mulVec_diagonal, mulVec_single_one, Pi.smul_apply, smul_eq_mul,
+      col_apply, ei]
+    by_cases hki : k = i
+    · subst hki; simp [mul_add]
+    · have hHki : H k i = 0 := by
+        have : H k i = star (H i k) := by
+          simpa [conjTranspose_apply] using congrFun (congrFun hHh.symm k) i
+        rw [this, hall k (Ne.symm hki), star_zero]
+      simp [hki, hHki]
 
 /-- **Non-scalar \(\dim T \le 3\) obstruction in \(M_4(\mathbb{C})\).** If a self-adjoint subspace
 \(T' \subseteq M_4(\mathbb{C})\) of dimension at most \(3\) avoids ranks \(1\) and \(2\),
@@ -437,59 +644,8 @@ theorem not_nonscalar_gramSpan_le_three_of_eq_eight_four {T' : Submodule ℂ Mat
   have ht_pos : ∀ j, 0 < t j := fun j ↦ sq_pos_of_pos (hp_pos j)
   have ht_inj : Function.Injective t := fun i j hij ↦
     hp_inj (by nlinarith [hp_pos i, hp_pos j])
-  have hli_IP2 : LinearIndependent ℂ ![(1 : Mat4), P2] := by
-    rw [Fintype.linearIndependent_iff]; intro c hc k
-    have h0 : c 0 • (1 : Mat4) + c 1 • P2 = 0 := by simpa [Fin.sum_univ_two] using hc
-    obtain ⟨i, j, hij⟩ := hnon
-    have hdiag : ∀ a : Fin 4, c 0 + c 1 * (t a : ℂ) = 0 := fun a ↦ by
-      simpa [P2, t] using congrFun (congrFun h0 a) a
-    have hc1 : c 1 = 0 := (mul_eq_zero.mp (by linear_combination hdiag i - hdiag j :
-      c 1 * ((t i : ℂ) - (t j : ℂ)) = 0)).resolve_right
-        (sub_ne_zero.mpr (by exact_mod_cast fun h ↦ hij (congrArg p (ht_inj h))))
-    have hc0 : c 0 = 0 := by have hi := hdiag i; rw [hc1, zero_mul, add_zero] at hi; exact hi
-    fin_cases k; exacts [hc0, hc1]
-  obtain ⟨H, hHT', hHh, hT'_span⟩ : ∃ H ∈ T', Hᴴ = H ∧
-      ∀ X ∈ T', ∃ c₀ c₁ c₂ : ℂ,
-        X = c₀ • (1 : Mat4) + c₁ • P2 + c₂ • H := by
-    let S2 : Submodule ℂ Mat4 := Submodule.span ℂ {(1 : Mat4), P2}
-    have hS2_le : S2 ≤ T' :=
-      Submodule.span_le.mpr (by rintro X (rfl | rfl); exacts [hI_T', hP2_T'])
-    have hS2_dim : Module.finrank ℂ S2 = 2 := by
-      change Module.finrank ℂ (Submodule.span ℂ ({(1 : Mat4), P2} : Set Mat4)) = 2
-      rw [show ({(1 : Mat4), P2} : Set Mat4) = Set.range ![(1 : Mat4), P2] by ext x; simp [or_comm],
-        finrank_span_eq_card hli_IP2, Fintype.card_fin]
-    by_cases hEq : S2 = T'
-    · refine ⟨0, T'.zero_mem, conjTranspose_zero, fun X hXT' ↦ ?_⟩
-      obtain ⟨c₀, c₁, hc⟩ := Submodule.mem_span_pair.mp (hEq.symm ▸ hXT')
-      exact ⟨c₀, c₁, 0, by simp [hc.symm]⟩
-    · obtain ⟨X₀, hX₀T', hX₀not⟩ : ∃ X₀ ∈ T', X₀ ∉ S2 := by
-        by_contra hall; push Not at hall; exact hEq (le_antisymm hS2_le hall)
-      let H₁ := X₀ + X₀ᴴ; let H₂ := Complex.I • (X₀ - X₀ᴴ)
-      have hH₁h : H₁ᴴ = H₁ := by simp [H₁, conjTranspose_add, add_comm]
-      have hH₂h : H₂ᴴ = H₂ := by
-        simp [H₂, conjTranspose_smul, conjTranspose_sub, Complex.conj_I, ← smul_neg]
-      obtain ⟨H, hHT', hHh, hHnot⟩ : ∃ H ∈ T', Hᴴ = H ∧ H ∉ S2 := by
-        by_cases h1 : H₁ ∈ S2
-        · refine ⟨H₂, T'.smul_mem _ (T'.sub_mem hX₀T' (hT'_adj X₀ hX₀T')), hH₂h,
-            fun h2 ↦ hX₀not ?_⟩
-          have hXeq : X₀ = (2⁻¹ : ℂ) • (H₁ - Complex.I • H₂) := by
-            ext i j; simp only [H₁, H₂, Matrix.smul_apply, Matrix.sub_apply, Matrix.add_apply,
-              smul_eq_mul, ← mul_assoc, Complex.I_mul_I]
-            ring
-          rw [hXeq]; exact S2.smul_mem _ (S2.sub_mem h1 (S2.smul_mem _ h2))
-        · exact ⟨H₁, T'.add_mem hX₀T' (hT'_adj X₀ hX₀T'), hH₁h, h1⟩
-      have hS3_eq : S2 ⊔ Submodule.span ℂ {H} = T' := by
-        have hle : S2 ⊔ Submodule.span ℂ {H} ≤ T' :=
-          sup_le hS2_le (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hHT'))
-        have hlt : S2 < S2 ⊔ Submodule.span ℂ {H} := lt_of_le_of_ne le_sup_left
-          (fun h ↦ hHnot (h ▸ Submodule.mem_sup_right (Submodule.mem_span_singleton_self H)))
-        have hdim_lt := Submodule.finrank_lt_finrank_of_lt hlt
-        exact Submodule.eq_of_le_of_finrank_eq hle (by have := Submodule.finrank_mono hle; omega)
-      refine ⟨H, hHT', hHh, fun X hXT' ↦ ?_⟩
-      obtain ⟨Y, hY, Z, hZ, rfl⟩ := Submodule.mem_sup.mp (hS3_eq.symm ▸ hXT')
-      obtain ⟨c₀, c₁, rfl⟩ := Submodule.mem_span_pair.mp hY
-      obtain ⟨c₂, rfl⟩ := Submodule.mem_span_singleton.mp hZ
-      exact ⟨c₀, c₁, c₂, rfl⟩
+  obtain ⟨H, hHT', hHh, hT'_span⟩ :=
+    exists_hermitian_spanning_with_diagonal hT'_dim hT'_adj ht_inj hI_T' hP2_T'
   obtain ⟨a₂, b₂, c₂, hU₂_eq⟩ := hT'_span U₂ hU₂_T'
   obtain ⟨a₃, b₃, c₃, hU₃_eq⟩ := hT'_span U₃ hU₃_T'
   obtain ⟨d₂, e₂, f₂, hPV₂_eq⟩ := hT'_span (P * V₂) hPV₂_T'
@@ -625,119 +781,15 @@ theorem not_nonscalar_gramSpan_le_three_of_eq_eight_four {T' : Submodule ℂ Mat
           zero_add, t, Complex.ofReal_inv]
         ring
       rw [hLH] at h
-      simp only [Matrix.add_apply, Matrix.smul_apply, one_apply_ne hab, P2,
+      simp only [Matrix.add_apply, Matrix.smul_apply, one_apply_ne hab,
         diagonal_apply_ne _ hab, smul_eq_mul, mul_zero, zero_add] at h
       exact mul_right_cancel₀ hHab h
-    have h1 := hent i j hij hHij
-    have h2 := hent j i hij.symm hHji
-    have hti : (t i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ht_pos i).ne'
-    have htj : (t j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ht_pos j).ne'
-    have hsub : ((t i : ℂ) - (t j : ℂ)) * (c₁ * ((t i : ℂ) * (t j : ℂ)) + c₂) = 0 := by
-      have h0 : c₁ * (t i : ℂ) + c₂ * (t j : ℂ)⁻¹ -
-          (c₁ * (t j : ℂ) + c₂ * (t i : ℂ)⁻¹) = 0 := by
-        rw [h1, h2, sub_self]
-      have hm := congrArg (· * ((t i : ℂ) * (t j : ℂ))) h0
-      field_simp [hti, htj] at hm; linear_combination hm
-    have hne_t : (t i : ℂ) - (t j : ℂ) ≠ 0 :=
-      sub_ne_zero.mpr (by exact_mod_cast fun h ↦ hij (ht_inj h))
-    have hzero_fac := (mul_eq_zero.mp hsub).resolve_left hne_t
-    simp only [Complex.ofReal_mul]; field_simp [hc₁]; linear_combination hzero_fac
-  have huniq : ∀ i j k : Fin 4, i ≠ j → i ≠ k → H i j ≠ 0 → H i k ≠ 0 → j = k :=
-    fun i j k hij hik h1 h2 ↦ by
-      have heq : ((t i * t j : ℝ) : ℂ) = ((t i * t k : ℝ) : ℂ) :=
-        (hedge i j hij h1).trans (hedge i k hik h2).symm
-      have hR : t i * t j = t i * t k := by exact_mod_cast heq
-      exact ht_inj (mul_left_cancel₀ (ht_pos i).ne' hR)
-  have hdeg_pos : ∀ i : Fin 4, ∃ j : Fin 4, i ≠ j ∧ H i j ≠ 0 := fun i ↦ by
-    by_contra hall; push Not at hall
-    let ei : Fin 4 → ℂ := Pi.single i (1 : ℂ)
-    have hei : ei ≠ 0 := fun h ↦
-      (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa [ei] using congrFun h i)
-    refine hno_UV' ei hei
-      ⟨⟨u₁ * (t i : ℂ), ?_⟩,
-       ⟨(((t i)⁻¹ : ℝ) : ℂ) * (v₀ + v₂ * H i i), ?_⟩⟩
-    · ext k; by_cases hki : k = i <;> simp [U', P2, ei, t, hki]
-    · rw [show Pinv * V' = Pinv2 * (v₀ • (1 : Mat4) + v₂ • H) by
-        simp only [V', ← mul_assoc, hPinv2_eq], ← mulVec_mulVec]
-      ext k
-      simp only [mulVec_diagonal, mulVec_single_one, Pi.smul_apply, smul_eq_mul,
-        col_apply, Pinv2, ei, t]
-      by_cases hki : k = i
-      · subst hki; simp [mul_add]
-      · have hHki : H k i = 0 := by
-          have : H k i = star (H i k) := by
-            simpa [conjTranspose_apply] using congrFun (congrFun hHh.symm k) i
-          rw [this, hall k (Ne.symm hki), star_zero]
-        simp [hki, hHki]
-  obtain ⟨b, h0b, hH0b⟩ := hdeg_pos 0
-  obtain ⟨c, h0c, hbc⟩ : ∃ c : Fin 4, (0 : Fin 4) ≠ c ∧ b ≠ c := by
-    fin_cases b
-    · exact absurd rfl h0b
-    · exact ⟨2, by decide, by decide⟩
-    · exact ⟨1, by decide, by decide⟩
-    · exact ⟨1, by decide, by decide⟩
-  obtain ⟨d, hcd, hHcd⟩ := hdeg_pos c
-  have h0d : (0 : Fin 4) ≠ d := fun h ↦ by
-    subst h
-    have hH0c : H 0 c ≠ 0 := by
-      have : H 0 c = star (H c 0) := by
-        simpa [conjTranspose_apply] using congrFun (congrFun hHh.symm 0) c
-      rw [this]; exact star_ne_zero.mpr hHcd
-    exact hbc (huniq 0 b c h0b h0c hH0b hH0c)
-  have hbd : b ≠ d := fun h ↦ by
-    subst h
-    have hHb0 : H b 0 ≠ 0 := by
-      have : H b 0 = star (H 0 b) := by
-        simpa [conjTranspose_apply] using congrFun (congrFun hHh.symm b) 0
-      rw [this]; exact star_ne_zero.mpr hH0b
-    have hHbc : H b c ≠ 0 := by
-      have : H b c = star (H c b) := by
-        simpa [conjTranspose_apply] using congrFun (congrFun hHh.symm b) c
-      rw [this]; exact star_ne_zero.mpr hHcd
-    exact h0c (huniq b 0 c h0b.symm hbc hHb0 hHbc)
-  have hprod : t 0 * t b = t c * t d := by
-    have hC : ((t 0 * t b : ℝ) : ℂ) = ((t c * t d : ℝ) : ℂ) :=
-      (hedge 0 b h0b hH0b).trans (hedge c d hcd hHcd).symm
-    exact_mod_cast hC
-  have hzero : ∀ i j : Fin 4, i ≠ j →
-      ¬ ((i = 0 ∧ j = b) ∨ (i = b ∧ j = 0) ∨ (i = c ∧ j = d) ∨ (i = d ∧ j = c)) →
-        H i j = 0 := by
-    intro i j hij hnot; by_contra hHij
-    have hHb0 : H b 0 ≠ 0 := by
-      have : H b 0 = star (H 0 b) := by
-        simpa [conjTranspose_apply] using congrFun (congrFun hHh.symm b) 0
-      rw [this]; exact star_ne_zero.mpr hH0b
-    have hHdc : H d c ≠ 0 := by
-      have : H d c = star (H c d) := by
-        simpa [conjTranspose_apply] using congrFun (congrFun hHh.symm d) c
-      rw [this]; exact star_ne_zero.mpr hHcd
-    have hi_mem : i = 0 ∨ i = b ∨ i = c ∨ i = d := by
-      have h0b' : (0 : ℕ) ≠ b.1 := fun h ↦ h0b (Fin.ext h)
-      have h0c' : (0 : ℕ) ≠ c.1 := fun h ↦ h0c (Fin.ext h)
-      have h0d' : (0 : ℕ) ≠ d.1 := fun h ↦ h0d (Fin.ext h)
-      have hbc' : b.1 ≠ c.1 := fun h ↦ hbc (Fin.ext h)
-      have hbd' : b.1 ≠ d.1 := fun h ↦ hbd (Fin.ext h)
-      have hcd' : c.1 ≠ d.1 := fun h ↦ hcd (Fin.ext h)
-      rcases show i.1 = 0 ∨ i.1 = b.1 ∨ i.1 = c.1 ∨ i.1 = d.1 by omega with
-        h | h | h | h
-      · exact Or.inl (Fin.ext h)
-      · exact Or.inr (Or.inl (Fin.ext h))
-      · exact Or.inr (Or.inr (Or.inl (Fin.ext h)))
-      · exact Or.inr (Or.inr (Or.inr (Fin.ext h)))
-    rcases hi_mem with hi | hi | hi | hi
-    · rw [hi] at hij hHij hnot
-      exact hnot (Or.inl ⟨rfl, huniq 0 j b hij h0b hHij hH0b⟩)
-    · rw [hi] at hij hHij hnot
-      exact hnot (Or.inr (Or.inl ⟨rfl, huniq b j 0 hij h0b.symm hHij hHb0⟩))
-    · rw [hi] at hij hHij hnot
-      exact hnot (Or.inr (Or.inr (Or.inl ⟨rfl, huniq c j d hij hcd hHij hHcd⟩)))
-    · rw [hi] at hij hHij hnot
-      exact hnot (Or.inr (Or.inr (Or.inr ⟨rfl, huniq d j c hij hcd.symm hHij hHdc⟩)))
-  obtain ⟨x, y, hMne, hMrk2⟩ := exists_rank_le_two_of_matching_hermitian
-    ht_pos ht_inj h0b h0c h0d hbc hbd hcd hprod H hHh hH0b hHcd hzero
-  have hMT' : x • (1 : Mat4) + y • diagonal (fun j ↦ (t j : ℂ)) + H ∈ T' :=
-    T'.add_mem (T'.add_mem (T'.smul_mem x hI_T') (T'.smul_mem y hP2_T')) hHT'
-  have hge3 := hT'_no2 _ hMT' hMne; omega
+    exact matching_edge_product ht_pos ht_inj hij hc₁ (hent i j hij hHij)
+      (hent j i hij.symm hHji)
+  have hdeg_pos := matching_neighbors_of_no_common_eigenvector hHh u₁ v₀ v₂
+    (by simpa only [U', P2, V', ← mul_assoc, hPinv2_eq, Pinv2] using hno_UV')
+  exact not_rank_ge_three_of_hermitian_matching hT'_no2 ht_pos ht_inj
+    hI_T' hP2_T' hHT' hHh hedge hdeg_pos
 
 end Kraus
 

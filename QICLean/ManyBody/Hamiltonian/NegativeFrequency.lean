@@ -275,6 +275,8 @@ theorem negativeFrequencyPart_apply_ground_eq_zero {H : Matrix n n ℂ}
       InnerProductSpace.rankOne_apply, hzero, zero_smul, smul_zero]
   · simp only [ite_eq_right hij, _root_.zero_apply]
 
+set_option maxRecDepth 2048 in
+-- Ground-space membership uses the transported spectral coordinates.
 private theorem inner_ground_negativeFrequencyPart_apply
     {H : Matrix n n ℂ} (hH : H.IsHermitian) {E₀ : ℝ}
     (hmin : ∀ i, E₀ ≤ hH.eigenvalues i) (A : Matrix n n ℂ)
@@ -494,7 +496,7 @@ theorem inner_gaussianNegativeFrequencyOperator
       (GaussianFilter.kernel h⁻¹ 0 : ℂ) * gaussianCauchyTransform h ε (E - E') *
         ⟪v, Matrix.toEuclideanLin A w⟫_ℂ := by
   simpa only [EuclideanSpace.inner_eq_star_dotProduct, Matrix.ofLp_toLpLin,
-    Matrix.toLin'_apply, dotProduct_comm] using
+    Matrix.mulVecLin_apply, dotProduct_comm] using
     dotProduct_gaussianNegativeFrequencyOperator_mulVec h hH A hε hv hw
 
 /-- The regularized observable converges entrywise between energy
@@ -705,6 +707,8 @@ private theorem centered_ground_line_inner_eq_zero
   obtain ⟨c, rfl⟩ := hφ
   rw [inner_smul_left, hcenter, mul_zero]
 
+set_option maxRecDepth 2048 in
+-- The limit statement reduces the Gaussian filter in its ground-space eigenbasis.
 /-- regularized operators and their adjoints have ground-vector
 limits with the two Gaussian separation bounds. Neither the limits nor
 their spectral coefficients are hypotheses. Source: Hastings–Koma,

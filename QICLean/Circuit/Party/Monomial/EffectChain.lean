@@ -255,7 +255,7 @@ theorem norm_replace_sub_le {m : ℕ} (hm : m ≠ 0) : {X : Type} → [Fintype X
   | _, _, _, final F, _ => by
       simp only [replace, stackVector, eval, sub_self, norm_zero, effectCount,
         CharP.cast_eq_zero, zero_div, le_refl]
-  | _, _, _, effect α β S F η rest, h => by
+  | X, _, _, effect α β S F η rest, h => by
       obtain ⟨hF, hη, hrest⟩ := h
       rw [prepMatrix_mul_eval_effect]
       set A := rest.replace m
@@ -272,7 +272,10 @@ theorem norm_replace_sub_le {m : ℕ} (hm : m ≠ 0) : {X : Type} → [Fintype X
               ((1 : Matrix (Fin m → α × β) (Fin m → α × β) ℂ) ⊗ₖ I) *
                 ((T - P) ⊗ₖ (1 : Matrix S S ℂ))) * F) := by
         rw [replace, ← coe_reindexLinearEquiv ℂ ℂ, ← map_sub, ← Matrix.sub_mul]
-        congr 2
+        apply congrArg (fun H : Matrix ((Fin m → α × β) × (Y × stackIndex m rest))
+            ((α × β) × S) ℂ ↦
+          reindexLinearEquiv ℂ ℂ (Equiv.prodLeftComm (Fin m → α × β) Y (stackIndex m rest))
+            (Equiv.refl X) (H * F))
         simp only [← mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one]
         ext ⟨a, b⟩ ⟨c, d⟩
         simp only [Matrix.sub_apply, Matrix.add_apply, kronecker_apply]

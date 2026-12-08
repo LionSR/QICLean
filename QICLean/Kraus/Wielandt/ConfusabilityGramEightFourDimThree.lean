@@ -56,49 +56,12 @@ local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 
 /-! ### Complete closure of \(\dim T \le 3\) at \((8, 4)\) -/
 
-/-- **Closure of \(\dim_{\mathbb{C}} T \le 3\) for \((8, 4)\) constant-rank-\(4\) subspaces.**
-Every complex subspace \(K \subseteq M_{8 \times 4}(\mathbb{C})\) of dimension at least \(4\)
-whose nonzero elements all have rank \(4\), and whose Gram span
-\(T = \operatorname{span}_{\mathbb{C}}\{A^\dagger B : A, B \in K\} \subseteq M_4(\mathbb{C})\)
-avoids ranks \(1\) and \(2\), satisfies \(\dim_{\mathbb{C}} T \ge 4\). -/
-theorem four_le_finrank_gramSpan_of_eq_eight_four
-    {Ksub : Submodule ℂ Mat84} (hdim : 4 ≤ Module.finrank ℂ Ksub)
-    (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank) :
-    4 ≤ Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) := by
-  by_contra hlt
-  set T : Submodule ℂ Mat4 :=
-    Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
-  have hT3 : Module.finrank ℂ T ≤ 3 := by omega
-  let bK := Module.finBasis ℂ Ksub
-  let emb : Fin 4 → Fin (Module.finrank ℂ Ksub) := fun j ↦ ⟨j.1, by omega⟩
-  have hK4_li : LinearIndependent ℂ (fun j : Fin 4 ↦ (bK (emb j)).1) :=
-    (bK.linearIndependent.comp emb
-      (fun _ _ h ↦ Fin.ext (by simpa [emb] using congrArg Fin.val h))).map'
-      Ksub.subtype (Submodule.ker_subtype Ksub)
-  let K4 : Submodule ℂ Mat84 := Submodule.span ℂ (Set.range fun j : Fin 4 ↦ (bK (emb j)).1)
-  have hK4_le : K4 ≤ Ksub :=
-    Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact (bK (emb j)).2)
-  have hK4_dim : Module.finrank ℂ K4 = 4 := by rw [finrank_span_eq_card hK4_li, Fintype.card_fin]
-  have hT4_le : Submodule.span ℂ {X : Mat4 | ∃ A ∈ K4, ∃ B ∈ K4, X = Aᴴ * B} ≤ T :=
-    Submodule.span_mono
-      (by rintro _ ⟨A, hA, B, hB, rfl⟩; exact ⟨A, hK4_le hA, B, hK4_le hB, rfl⟩)
-  obtain ⟨A₀, hA₀4, A₁, hA₁4, hA₀ne, hA₁ne, hA₀₁⟩ :=
-    exists_orthogonal_pair_of_gramSpan_le_finrank (Ksub := K4) (by omega)
-      ((Submodule.finrank_mono hT4_le).trans (by omega))
-  have hinj_A : ∀ A ∈ Ksub, A ≠ 0 → Function.Injective A.mulVecLin := fun A hA hAne ↦ by
-    rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
-    have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change A.rank + _ = 4 at hrn; rw [hrank A hA hAne] at hrn; omega
-  obtain ⟨M, Minv, p, Ublk, hMinvM, hMMinv, hp_pos, hC₀₀, hC₀₁, hC₁₁, _,
-    hUblk_Ublkh, _, hUblk_eq⟩ := exists_simulDiag_of_orthogonal_fullRank_pair (n := 4)
-      (hinj_A A₀ (hK4_le hA₀4) hA₀ne) (hinj_A A₁ (hK4_le hA₁4) hA₁ne) hA₀₁
-  let C₀ := A₀ * M; let C₁ := A₁ * M
-  change C₀ᴴ * C₀ = 1 at hC₀₀
-  change C₀ᴴ * C₁ = 0 at hC₀₁
+private theorem exists_pair_extension_gramEightFour {K4 : Submodule ℂ Mat84}
+    (hK4_dim : Module.finrank ℂ K4 = 4) {A₀ A₁ : Mat84} (hA₁ne : A₁ ≠ 0)
+    {M : Mat4} (hC₀₀ : (A₀ * M)ᴴ * (A₀ * M) = 1) (hC₀₁ : (A₀ * M)ᴴ * (A₁ * M) = 0) :
+    ∃ A₂ ∈ K4, ∃ A₃ ∈ K4, ∀ α β μ ν : ℂ, (α ≠ 0 ∨ β ≠ 0) →
+      α • A₂ + β • A₃ - μ • A₀ - ν • A₁ ≠ 0 := by
+  let C₀ := A₀ * M
   have hli01 : LinearIndependent ℂ ![A₀, A₁] := by
     rw [Fintype.linearIndependent_iff]; intro c hc j
     have hval : c 0 • A₀ + c 1 • A₁ = 0 := by simpa [Fin.sum_univ_two] using hc
@@ -153,6 +116,54 @@ theorem four_le_finrank_gramSpan_of_eq_eight_four
           (Submodule.mem_sup_right
             (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self A₂)))
       exact hA₃not (by simpa [inv_smul_smul₀ hβ] using S012.smul_mem β⁻¹ hβ3)
+  exact ⟨A₂, hA₂4, A₃, hA₃4, hcomb_ne⟩
+
+/-- **Closure of \(\dim_{\mathbb{C}} T \le 3\) for \((8, 4)\) constant-rank-\(4\) subspaces.**
+Every complex subspace \(K \subseteq M_{8 \times 4}(\mathbb{C})\) of dimension at least \(4\)
+whose nonzero elements all have rank \(4\), and whose Gram span
+\(T = \operatorname{span}_{\mathbb{C}}\{A^\dagger B : A, B \in K\} \subseteq M_4(\mathbb{C})\)
+avoids ranks \(1\) and \(2\), satisfies \(\dim_{\mathbb{C}} T \ge 4\). -/
+theorem four_le_finrank_gramSpan_of_eq_eight_four
+    {Ksub : Submodule ℂ Mat84} (hdim : 4 ≤ Module.finrank ℂ Ksub)
+    (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
+    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
+      X ≠ 0 → 3 ≤ X.rank) :
+    4 ≤ Module.finrank ℂ
+      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) := by
+  by_contra hlt
+  set T : Submodule ℂ Mat4 :=
+    Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
+  have hT3 : Module.finrank ℂ T ≤ 3 := by omega
+  let bK := Module.finBasis ℂ Ksub
+  let emb : Fin 4 → Fin (Module.finrank ℂ Ksub) := fun j ↦ ⟨j.val, by omega⟩
+  have hK4_li : LinearIndependent ℂ (fun j : Fin 4 ↦ (bK (emb j)).val) :=
+    (bK.linearIndependent.comp emb
+      (fun _ _ h ↦ Fin.ext (by simpa [emb] using congrArg Fin.val h))).map'
+      Ksub.subtype (Submodule.ker_subtype Ksub)
+  let K4 : Submodule ℂ Mat84 := Submodule.span ℂ (Set.range fun j : Fin 4 ↦ (bK (emb j)).val)
+  have hK4_le : K4 ≤ Ksub :=
+    Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact (bK (emb j)).property)
+  have hK4_dim : Module.finrank ℂ K4 = 4 := by rw [finrank_span_eq_card hK4_li, Fintype.card_fin]
+  have hT4_le : Submodule.span ℂ {X : Mat4 | ∃ A ∈ K4, ∃ B ∈ K4, X = Aᴴ * B} ≤ T :=
+    Submodule.span_mono
+      (by rintro _ ⟨A, hA, B, hB, rfl⟩; exact ⟨A, hK4_le hA, B, hK4_le hB, rfl⟩)
+  obtain ⟨A₀, hA₀4, A₁, hA₁4, hA₀ne, hA₁ne, hA₀₁⟩ :=
+    exists_orthogonal_pair_of_gramSpan_le_finrank (Ksub := K4) (by omega)
+      ((Submodule.finrank_mono hT4_le).trans (by omega))
+  have hinj_A : ∀ A ∈ Ksub, A ≠ 0 → Function.Injective A.mulVecLin := fun A hA hAne ↦ by
+    rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
+    have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
+    rw [Module.finrank_pi, Fintype.card_fin] at hrn
+    rw [Matrix.finrank_range_mulVecLin, hrank A hA hAne] at hrn
+    omega
+  obtain ⟨M, Minv, p, Ublk, hMinvM, hMMinv, hp_pos, hC₀₀, hC₀₁, hC₁₁, _,
+    hUblk_Ublkh, _, hUblk_eq⟩ := exists_simulDiag_of_orthogonal_fullRank_pair (n := 4)
+      (hinj_A A₀ (hK4_le hA₀4) hA₀ne) (hinj_A A₁ (hK4_le hA₁4) hA₁ne) hA₀₁
+  let C₀ := A₀ * M; let C₁ := A₁ * M
+  change C₀ᴴ * C₀ = 1 at hC₀₀
+  change C₀ᴴ * C₁ = 0 at hC₀₁
+  obtain ⟨A₂, hA₂4, A₃, hA₃4, hcomb_ne⟩ :=
+    exists_pair_extension_gramEightFour hK4_dim hA₁ne hC₀₀ hC₀₁
   let P : Mat4 := diagonal fun j ↦ (p j : ℂ)
   let Pinv : Mat4 := diagonal fun j ↦ ((p j)⁻¹ : ℂ)
   let P2 : Mat4 := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
@@ -201,24 +212,18 @@ theorem four_le_finrank_gramSpan_of_eq_eight_four
   have hP2_T' : P2 ∈ T' := hC₁₁ ▸ hmemT' A₁ hA₁4 A₁ hA₁4
   let U₂ : Mat4 := C₀ᴴ * C₂; let V₂ : Mat4 := (C₁ * Pinv)ᴴ * C₂
   let U₃ : Mat4 := C₀ᴴ * C₃; let V₃ : Mat4 := (C₁ * Pinv)ᴴ * C₃
-  have hUblk_C :
-      ∀ X : Mat84, Ublkᴴ * X = stackMat4 (C₀ᴴ * X) ((C₁ * Pinv)ᴴ * X) := fun X ↦ by
-    ext i j; by_cases hi : i.1 < 4
-    · simp only [stackMat4, of_apply, hi, ↓reduceDIte]; rw [mul_apply, mul_apply]
-      exact Finset.sum_congr rfl fun x _ ↦ by
-        simp only [conjTranspose_apply, hUblk_eq, hi, ↓reduceDIte]; rfl
-    · simp only [stackMat4, of_apply, hi, ↓reduceDIte]; rw [mul_apply, mul_apply]
-      exact Finset.sum_congr rfl fun x _ ↦ by
-        simp only [conjTranspose_apply, hUblk_eq, hi, ↓reduceDIte]; rfl
-  have hUblk_C₀ : Ublkᴴ * C₀ = stackMat4 1 0 := by
-    rw [hUblk_C, hC₀₀]; congr 1
-    rw [conjTranspose_mul, Matrix.mul_assoc,
-      show C₁ᴴ * C₀ = 0 by simpa [conjTranspose_mul] using congrArg conjTranspose hC₀₁,
-      Matrix.mul_zero]
-  have hUblk_C₁ : Ublkᴴ * C₁ = stackMat4 0 P := by
-    rw [hUblk_C, hC₀₁]; congr 1
+  have hUblk_C (X : Mat84) : Ublkᴴ * X = stackMat4 (C₀ᴴ * X) ((C₁ * Pinv)ᴴ * X) :=
+    conjTranspose_mul_of_block_columns hUblk_eq X
+  have hC₁₀ : C₁ᴴ * C₀ = 0 := by
+    simpa only [conjTranspose_mul, conjTranspose_conjTranspose, conjTranspose_zero]
+      using congrArg conjTranspose hC₀₁
+  have hbotC₀ : (C₁ * Pinv)ᴴ * C₀ = 0 := by
+    rw [conjTranspose_mul, Matrix.mul_assoc, hC₁₀, Matrix.mul_zero]
+  have hbotC₁ : (C₁ * Pinv)ᴴ * C₁ = P := by
     rw [conjTranspose_mul, hPinv_h, Matrix.mul_assoc, hC₁₁, ← hP2_eq,
       ← mul_assoc, hPinvP, one_mul]
+  have hUblk_C₀ : Ublkᴴ * C₀ = stackMat4 1 0 := by rw [hUblk_C, hC₀₀, hbotC₀]
+  have hUblk_C₁ : Ublkᴴ * C₁ = stackMat4 0 P := by rw [hUblk_C, hC₀₁, hbotC₁]
   have hU₂_T' : U₂ ∈ T' := hmemT' A₀ hA₀4 A₂ hA₂4
   have hU₃_T' : U₃ ∈ T' := hmemT' A₀ hA₀4 A₃ hA₃4
   have hPV₂_T' : P * V₂ ∈ T' := by
@@ -229,6 +234,16 @@ theorem four_le_finrank_gramSpan_of_eq_eight_four
     have hEq : P * V₃ = C₁ᴴ * C₃ := by
       simp only [V₃, conjTranspose_mul, hPinv_h, ← Matrix.mul_assoc, hPPinv, Matrix.one_mul]
     rw [hEq]; exact hmemT' A₁ hA₁4 A₃ hA₃4
+  have hUX : ∀ (s t u v : ℂ),
+      Ublkᴴ * ((s • A₂ + t • A₃ - u • A₀ - v • A₁) * M) =
+        stackMat4 (s • U₂ + t • U₃ - u • 1)
+          (s • V₂ + t • V₃ - v • P) := fun s t u v ↦ by
+    have h1 : (s • A₂ + t • A₃ - u • A₀ - v • A₁) * M =
+        s • C₂ + t • C₃ - u • C₀ - v • C₁ := by
+      simp [C₀, C₁, C₂, C₃, Matrix.sub_mul, Matrix.add_mul, Matrix.smul_mul]
+    rw [h1, Matrix.mul_sub, Matrix.mul_sub, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
+      Matrix.mul_smul, Matrix.mul_smul, hUblk_C₀, hUblk_C₁, hUblk_C C₂, hUblk_C C₃]
+    ext i j; by_cases hi : i.val < 4 <;> simp [stackMat4, U₂, V₂, U₃, V₃, hi]
   have hno_common : ∀ α β : ℂ, (α ≠ 0 ∨ β ≠ 0) →
       ∀ v : Fin 4 → ℂ, v ≠ 0 →
         ¬ ((∃ μ : ℂ, (α • U₂ + β • U₃) *ᵥ v = μ • v) ∧
@@ -241,14 +256,8 @@ theorem four_le_finrank_gramSpan_of_eq_eight_four
     have hDne : Dcomb ≠ 0 := hcomb_ne α β μ ν hab
     have hMv : M *ᵥ v ≠ 0 := fun h0 ↦
       hvne (by simpa [mulVec_mulVec, hMinvM] using congrArg (Minv *ᵥ ·) h0)
-    have hUD : Ublkᴴ * (Dcomb * M) =
-        stackMat4 ((α • U₂ + β • U₃) - μ • 1)
-          ((α • V₂ + β • V₃) - ν • P) := by
-      have hDM : Dcomb * M = α • C₂ + β • C₃ - μ • C₀ - ν • C₁ := by
-        simp [Dcomb, C₀, C₁, C₂, C₃, Matrix.sub_mul, Matrix.add_mul, Matrix.smul_mul]
-      rw [hDM, Matrix.mul_sub, Matrix.mul_sub, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
-        Matrix.mul_smul, Matrix.mul_smul, hUblk_C₀, hUblk_C₁, hUblk_C C₂, hUblk_C C₃]
-      ext i j; by_cases hi : i.1 < 4 <;> simp [stackMat4, U₂, V₂, U₃, V₃, hi]
+    have hUD := hUX α β μ ν
+    change Ublkᴴ * (Dcomb * M) = _ at hUD
     have hkill : (Ublkᴴ * (Dcomb * M)) *ᵥ v = 0 := by
       rw [hUD, stackMat4_mulVec_eq_zero_iff]; refine ⟨?_, ?_⟩
       · rw [sub_mulVec, hμ, smul_mulVec, one_mulVec, sub_self]
@@ -273,16 +282,6 @@ theorem four_le_finrank_gramSpan_of_eq_eight_four
       (K4.smul_mem β hA₃4)) (K4.smul_mem a hA₀4)) (K4.smul_mem b hA₁4)
     have hX₂ : X₂ ∈ K4 := K4.sub_mem (K4.sub_mem (K4.add_mem (K4.smul_mem γ hA₂4)
       (K4.smul_mem δ hA₃4)) (K4.smul_mem c hA₀4)) (K4.smul_mem d hA₁4)
-    have hUX : ∀ (s t u v : ℂ),
-        Ublkᴴ * ((s • A₂ + t • A₃ - u • A₀ - v • A₁) * M) =
-          stackMat4 (s • U₂ + t • U₃ - u • 1)
-            (s • V₂ + t • V₃ - v • P) := fun s t u v ↦ by
-      have h1 : (s • A₂ + t • A₃ - u • A₀ - v • A₁) * M =
-          s • C₂ + t • C₃ - u • C₀ - v • C₁ := by
-        simp [C₀, C₁, C₂, C₃, Matrix.sub_mul, Matrix.add_mul, Matrix.smul_mul]
-      rw [h1, Matrix.mul_sub, Matrix.mul_sub, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
-        Matrix.mul_smul, Matrix.mul_smul, hUblk_C₀, hUblk_C₁, hUblk_C C₂, hUblk_C C₃]
-      ext i j; by_cases hi : i.1 < 4 <;> simp [stackMat4, U₂, V₂, U₃, V₃, hi]
     have hEq : (α • U₂ + β • U₃ - a • 1)ᴴ * (γ • U₂ + δ • U₃ - c • 1) +
         (α • V₂ + β • V₃ - b • P)ᴴ * (γ • V₂ + δ • V₃ - d • P) =
         (X₁ * M)ᴴ * (X₂ * M) := by
@@ -317,6 +316,69 @@ theorem four_le_finrank_gramSpan_of_eq_eight_four
 
 /-! ### Closure of the non-scalar decoupled-reflection branch at \((8, 4)\) -/
 
+private theorem exists_real_gram_coefficients {t : Fin 4 → ℝ}
+    (ht_inj : Function.Injective t)
+    {M D₁ : Mat4} (hMh : Mᴴ = M) (hD₁h : D₁ᴴ = D₁)
+    (hMnot : M ∉ Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ (t j : ℂ)} : Set Mat4))
+    (hMsq : M * D₁ * M ∈
+      Submodule.span ℂ ({(1 : Mat4), diagonal (fun j ↦ (t j : ℂ)), M} : Set Mat4)) :
+    let P2 : Mat4 := diagonal fun j ↦ (t j : ℂ)
+    ∃ aR bR cR : ℝ, M * D₁ * M = (aR : ℂ) • (1 : Mat4) + (bR : ℂ) • P2 + (cR : ℂ) • M := by
+  intro P2
+  have hli_IP2M : LinearIndependent ℂ ![(1 : Mat4), P2, M] := by
+    rw [Fintype.linearIndependent_iff]; intro c hc k
+    have hsum : c 0 • (1 : Mat4) + c 1 • P2 + c 2 • M = 0 := by
+      simpa [Fin.sum_univ_three] using hc
+    have hc2 : c 2 = 0 := by
+      by_contra hne
+      have hMeq : M = (-(c 0 / c 2)) • (1 : Mat4) + (-(c 1 / c 2)) • P2 := by
+        ext i j; have h := congrFun (congrFun hsum i) j
+        simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.zero_apply, smul_eq_mul] at h ⊢
+        field_simp [hne]; linear_combination h
+      exact hMnot (hMeq ▸ Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span
+        (Or.inl rfl))) (Submodule.smul_mem _ _ (Submodule.subset_span (Or.inr rfl))))
+    rw [hc2, zero_smul, add_zero] at hsum
+    have hdiag : ∀ j : Fin 4, c 0 + c 1 * (t j : ℂ) = 0 := fun j ↦ by
+      simpa [P2] using congrFun (congrFun hsum j) j
+    have hc1 : c 1 = 0 := (mul_eq_zero.mp (by linear_combination hdiag 0 - hdiag 1 :
+      c 1 * ((t 0 : ℂ) - (t 1 : ℂ)) = 0)).resolve_right
+        (sub_ne_zero.mpr (by exact_mod_cast fun h ↦ (by decide : (0 : Fin 4) ≠ 1) (ht_inj h)))
+    have hc0 : c 0 = 0 := by have h0 := hdiag 0; rw [hc1, zero_mul, add_zero] at h0; exact h0
+    fin_cases k; exacts [hc0, hc1, hc2]
+  have hmem_range : M * D₁ * M ∈ Submodule.span ℂ (Set.range ![(1 : Mat4), P2, M]) := by
+    rwa [show ({(1 : Mat4), P2, M} : Set Mat4) = Set.range ![(1 : Mat4), P2, M] by
+      ext x; simp [or_comm, or_left_comm]] at hMsq
+  rw [Submodule.mem_span_range_iff_exists_fun] at hmem_range
+  obtain ⟨c, hc⟩ := hmem_range
+  have hMsq_eq : M * D₁ * M = c 0 • (1 : Mat4) + c 1 • P2 + c 2 • M := by
+    rw [← hc, Fin.sum_univ_three]; simp [add_assoc]
+  have hP2h : P2ᴴ = P2 := diagonal_conjTranspose_ofReal t
+  have hc_real : ∀ k : Fin 3, c k = ((c k).re : ℂ) := fun k ↦ by
+    have hst_eq : (M * D₁ * M)ᴴ = M * D₁ * M := by
+      simp only [conjTranspose_mul, hMh, hD₁h, mul_assoc]
+    have hdiff : (c 0 - star (c 0)) • (1 : Mat4) + (c 1 - star (c 1)) • P2 +
+        (c 2 - star (c 2)) • M = 0 := by
+      have h1 : (c 0 • (1 : Mat4) + c 1 • P2 + c 2 • M)ᴴ =
+          c 0 • (1 : Mat4) + c 1 • P2 + c 2 • M := by rw [← hMsq_eq, hst_eq]
+      simp only [conjTranspose_add, conjTranspose_smul, conjTranspose_one, hP2h, hMh] at h1
+      ext i j; have h := congrFun (congrFun h1 i) j
+      simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.zero_apply, smul_eq_mul] at h ⊢
+      linear_combination -h
+    have h0 := Fintype.linearIndependent_iff.mp hli_IP2M
+      ![c 0 - star (c 0), c 1 - star (c 1), c 2 - star (c 2)]
+      (by simpa [Fin.sum_univ_three] using hdiff) k
+    have hck : c k - star (c k) = 0 := by fin_cases k <;> exact h0
+    apply Complex.ext
+    · simp
+    · have := congrArg Complex.im hck
+      simp only [Complex.sub_im, Complex.star_def, Complex.conj_im, Complex.zero_im,
+        Complex.ofReal_im] at this ⊢; linarith
+  let aR : ℝ := (c 0).re; let bR : ℝ := (c 1).re; let cR : ℝ := (c 2).re
+  have hMsq_R :
+      M * D₁ * M = (aR : ℂ) • (1 : Mat4) + (bR : ℂ) • P2 + (cR : ℂ) • M := by
+    rw [hMsq_eq, hc_real 0, hc_real 1, hc_real 2]
+  exact ⟨aR, bR, cR, hMsq_R⟩
+
 /-- **Closure of the non-scalar decoupled-reflection branch at \((8, 4)\).** If
 \(p : \operatorname{Fin} 4 \to \mathbb{R}_{>0}\) is injective,
 \(K \subseteq M_{8 \times 4}(\mathbb{C})\) has constant rank \(4\) on \(K \setminus \{0\}\),
@@ -347,7 +409,8 @@ theorem not_decoupled_reflection_of_nonscalar_gramSpan_eq_four
     rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
     have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change A.rank + _ = 4 at hrn; rw [hrank A hA hAne] at hrn; omega
+    rw [Matrix.finrank_range_mulVecLin, hrank A hA hAne] at hrn
+    omega
   by_cases hα : α = 0
   · obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue M.mulVecLin
     obtain ⟨v, hveig⟩ := hμ.exists_hasEigenvector
@@ -355,11 +418,11 @@ theorem not_decoupled_reflection_of_nonscalar_gramSpan_eq_four
     have hDmem : Dcomb ∈ Ksub := Ksub.sub_mem hB (Ksub.smul_mem μ hA₀)
     have hDne : Dcomb ≠ 0 := fun h0 ↦ hMnot <| by
       have hMeq : M = μ • (1 : Mat4) := Matrix.ext fun i j ↦ by
-        have h := congrFun (congrFun h0 ⟨i.1, by omega⟩) j
-        simpa [Dcomb, B, stackMat4, i.2, sub_eq_zero] using h
+        have h := congrFun (congrFun h0 ⟨i.val, by omega⟩) j
+        simpa [Dcomb, B, stackMat4, i.isLt, sub_eq_zero] using h
       rw [hMeq]; exact Submodule.smul_mem _ μ (Submodule.subset_span (Or.inl rfl))
     have hDeq : Dcomb = stackMat4 (M - μ • 1) 0 := by
-      ext i j; by_cases hi : i.1 < 4 <;> simp [Dcomb, B, hα, stackMat4, hi]
+      ext i j; by_cases hi : i.val < 4 <;> simp [Dcomb, B, hα, stackMat4, hi]
     have hkill : Dcomb *ᵥ v = 0 := by
       rw [hDeq, stackMat4_mulVec_eq_zero_iff]
       exact ⟨by rw [sub_mulVec, show M *ᵥ v = μ • v from hveig.apply_eq_smul, smul_mulVec,
@@ -379,59 +442,8 @@ theorem not_decoupled_reflection_of_nonscalar_gramSpan_eq_four
       · subst hij; simp [D₁, d, s, t, sq]
       · simp [D₁, one_apply_ne hij, hij]
     rw [hD₁_eq] at hMsq
-    have hli_IP2M : LinearIndependent ℂ ![(1 : Mat4), P2, M] := by
-      rw [Fintype.linearIndependent_iff]; intro c hc k
-      have hsum : c 0 • (1 : Mat4) + c 1 • P2 + c 2 • M = 0 := by
-        simpa [Fin.sum_univ_three] using hc
-      have hc2 : c 2 = 0 := by
-        by_contra hne
-        have hMeq : M = (-(c 0 / c 2)) • (1 : Mat4) + (-(c 1 / c 2)) • P2 := by
-          ext i j; have h := congrFun (congrFun hsum i) j
-          simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.zero_apply, smul_eq_mul] at h ⊢
-          field_simp [hne]; linear_combination h
-        exact hMnot (hMeq ▸ Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span
-          (Or.inl rfl))) (Submodule.smul_mem _ _ (Submodule.subset_span (Or.inr rfl))))
-      rw [hc2, zero_smul, add_zero] at hsum
-      have hdiag : ∀ j : Fin 4, c 0 + c 1 * (t j : ℂ) = 0 := fun j ↦ by
-        simpa [P2, t] using congrFun (congrFun hsum j) j
-      have hc1 : c 1 = 0 := (mul_eq_zero.mp (by linear_combination hdiag 0 - hdiag 1 :
-        c 1 * ((t 0 : ℂ) - (t 1 : ℂ)) = 0)).resolve_right
-          (sub_ne_zero.mpr (by exact_mod_cast fun h ↦ (by decide : (0 : Fin 4) ≠ 1) (ht_inj h)))
-      have hc0 : c 0 = 0 := by have h0 := hdiag 0; rw [hc1, zero_mul, add_zero] at h0; exact h0
-      fin_cases k; exacts [hc0, hc1, hc2]
-    have hmem_range : M * D₁ * M ∈ Submodule.span ℂ (Set.range ![(1 : Mat4), P2, M]) := by
-      rwa [show ({(1 : Mat4), P2, M} : Set Mat4) = Set.range ![(1 : Mat4), P2, M] by
-        ext x; simp [or_comm, or_left_comm]] at hMsq
-    rw [Submodule.mem_span_range_iff_exists_fun] at hmem_range
-    obtain ⟨c, hc⟩ := hmem_range
-    have hMsq_eq : M * D₁ * M = c 0 • (1 : Mat4) + c 1 • P2 + c 2 • M := by
-      rw [← hc, Fin.sum_univ_three]; simp [add_assoc]
-    have hD₁h : D₁ᴴ = D₁ := diagonal_conjTranspose_ofReal d
-    have hP2h : P2ᴴ = P2 := diagonal_conjTranspose_ofReal fun j ↦ p j ^ 2
-    have hc_real : ∀ k : Fin 3, c k = ((c k).re : ℂ) := fun k ↦ by
-      have hst_eq : (M * D₁ * M)ᴴ = M * D₁ * M := by
-        simp only [conjTranspose_mul, hMh, hD₁h, mul_assoc]
-      have hdiff : (c 0 - star (c 0)) • (1 : Mat4) + (c 1 - star (c 1)) • P2 +
-          (c 2 - star (c 2)) • M = 0 := by
-        have h1 : (c 0 • (1 : Mat4) + c 1 • P2 + c 2 • M)ᴴ =
-            c 0 • (1 : Mat4) + c 1 • P2 + c 2 • M := by rw [← hMsq_eq, hst_eq]
-        simp only [conjTranspose_add, conjTranspose_smul, conjTranspose_one, hP2h, hMh] at h1
-        ext i j; have h := congrFun (congrFun h1 i) j
-        simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.zero_apply, smul_eq_mul] at h ⊢
-        linear_combination -h
-      have h0 := Fintype.linearIndependent_iff.mp hli_IP2M
-        ![c 0 - star (c 0), c 1 - star (c 1), c 2 - star (c 2)]
-        (by simpa [Fin.sum_univ_three] using hdiff) k
-      have hck : c k - star (c k) = 0 := by fin_cases k <;> exact h0
-      apply Complex.ext
-      · simp
-      · have := congrArg Complex.im hck
-        simp only [Complex.sub_im, Complex.star_def, Complex.conj_im, Complex.zero_im,
-          Complex.ofReal_im] at this ⊢; linarith
-    let aR : ℝ := (c 0).re; let bR : ℝ := (c 1).re; let cR : ℝ := (c 2).re
-    have hMsq_R :
-        M * D₁ * M = (aR : ℂ) • (1 : Mat4) + (bR : ℂ) • P2 + (cR : ℂ) • M := by
-      rw [hMsq_eq, hc_real 0, hc_real 1, hc_real 2]
+    obtain ⟨aR, bR, cR, hMsq_R⟩ :=
+      exists_real_gram_coefficients ht_inj hMh (diagonal_conjTranspose_ofReal d) hMnot hMsq
     let Dsq : Mat4 := diagonal fun j ↦ (Real.sqrt (d j) : ℂ)
     let Dinv : Mat4 := diagonal fun j ↦ ((d j)⁻¹ : ℂ)
     have hDsq_mul : Dsq * Dsq = D₁ := by
@@ -553,8 +565,8 @@ theorem not_decoupled_reflection_of_nonscalar_gramSpan_eq_four
       exact (mul_eq_zero.mp hj).resolve_left
         (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (hd_pos j)).ne')
     have hBne : B ≠ 0 := fun h0 ↦ hM01 <| by
-      have := congrFun (congrFun h0 ⟨i₀.1, by omega⟩) i₁
-      simpa [B, stackMat4, i₀.2] using this
+      have := congrFun (congrFun h0 ⟨i₀.val, by omega⟩) i₁
+      simpa [B, stackMat4, i₀.isLt] using this
     have hBv : B *ᵥ v = 0 := by
       rw [show B = stackMat4 M (α • (Pinv * M)) from rfl, stackMat4_mulVec_eq_zero_iff]
       exact ⟨hMv, by rw [smul_mulVec, ← mulVec_mulVec, hMv, mulVec_zero, smul_zero]⟩
@@ -594,7 +606,7 @@ theorem exists_orthonormal_basis_of_finrank_le_three_hermitian {TH0 : Submodule 
   have hip_pos : ∀ A : Mat4, Aᴴ = A → A ≠ 0 → 0 < ip A A := fun A hAh hAne ↦ by
     have htr :
         (Aᴴ * A).trace = ((∑ i : Fin 4, ∑ j : Fin 4, ‖A i j‖ ^ 2 : ℝ) : ℂ) := by
-      simp only [trace, diag_apply, mul_apply, conjTranspose_apply, Complex.ofReal_sum]
+      simp only [trace, diag_apply, Matrix.mul_apply, conjTranspose_apply, Complex.ofReal_sum]
       rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
         rw [Complex.ofReal_pow, ← Complex.conj_mul', Complex.star_def]

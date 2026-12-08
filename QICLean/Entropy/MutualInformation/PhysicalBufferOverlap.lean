@@ -73,7 +73,7 @@ variable [Fintype P] [DecidableEq P] [Fintype Q]
 /-- An identity on the reference factor leaves precisely the buffer sum. -/
 theorem one_kronecker_mulVec_apply (V : Matrix X Q ℂ) (Ω : P × Q → ℂ) (p : P) (x : X) :
     (((1 : Matrix P P ℂ) ⊗ₖ V) *ᵥ Ω) (p, x) = ∑ q, V x q * Ω (p, q) := by
-  simp [mulVec, dotProduct, Fintype.sum_prod_type, one_apply]
+  simp [mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply]
 
 /-- Applying the buffer map in each replica commutes with doubling and regrouping. -/
 theorem doubledRegroup_one_kronecker_mulVec (V : Matrix X Q ℂ) (Ω : P × Q → ℂ) :
@@ -277,7 +277,7 @@ theorem exists_hermitian_contraction_physicalBuffer_overlap
   have hpurity : Real.exp (-2 * b) ≤ (σ ^ 2).trace.re := by
     have hpower := pow_le_pow_left₀ (Real.exp_nonneg (-(b / 2))) hnorm 4
     have hexp : Real.exp (-(b / 2)) ^ 4 = Real.exp (-2 * b) := by
-      rw [← Real.exp_nat_mul]
+      rw [← Real.exp_natCast_mul]
       congr 1
       ring
     rw [hexp] at hpower

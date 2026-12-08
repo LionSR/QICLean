@@ -137,6 +137,7 @@ open Matrix SupportedCurve SpectralCurve MatrixInterpolation QuantumSSA
 variable {X Y P F : Type*} [Fintype X] [Fintype Y] [Fintype P] [Fintype F]
   [DecidableEq X] [DecidableEq Y] [DecidableEq P] [DecidableEq F]
 
+set_option maxRecDepth 2048 in
 omit [DecidableEq F] in
 theorem paired_entropy_boundary [Nonempty X] [Nonempty P]
     (W : Matrix Y (X × (P × F)) ℂ) (r : Y → ℝ) (hr : ∀ y, 0 ≤ r y)
@@ -162,20 +163,9 @@ theorem paired_entropy_boundary [Nonempty X] [Nonempty P]
         Real.exp (-β * (conditionalEntropy W r + H) + 2 * ε +
           100000 * Real.rpow β (5 / 4 : ℝ) * l ^ 2 * (1 + (t / β) ^ 2)) := by
   classical
-  dsimp only
-  let hA := (density_pos W).isHermitian
-  let A := power 1 (fun j : X × Y => r j.2) ((-β / 2 : ℝ) : ℂ) *
-    power hA.eigenvectorUnitary hA.eigenvalues ((1 / 2 : ℝ) : ℂ)
+  intro hA A E K ε H Ht
   let T := (posSemidef_self_mul_conjTranspose A).isHermitian.eigenvectorUnitary
   let q := optimizerWeights A β
-  let E := phase 1 (fun j : X × Y => r j.2) t
-  let K := phase V s (-t) * E
-  let ε := 3 * β ^ 2 / (1 - β) * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)
-  let H := QuantumSSA.conditionalEntropy (reshuffle (coefficient W) * (reshuffle
-      (coefficient W)).conjTranspose)
-  let Ht := QuantumSSA.conditionalEntropy (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ)
-      * coefficient W) *
-      (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ) * coefficient W)).conjTranspose)
   let d := 1 - (trace (power (E * T) q ((1 - β : ℝ) : ℂ) * power V s (β : ℂ))).re
   let Q := 100000 * Real.rpow β (5 / 4 : ℝ) * l ^ 2 * (1 + (t / β) ^ 2)
   let M := gramMoment A (1 / (1 - β)) ^ (1 - β)
@@ -183,9 +173,8 @@ theorem paired_entropy_boundary [Nonempty X] [Nonempty P]
   obtain ⟨_, hZ, hu⟩ := conditional_gramMoment_bounds W r hr hW hsum β hβ
     (by linarith only [hβfourth]) hsmall
   change M ≤ Real.exp (-β * conditionalEntropy W r + ε) at hu
-  have habs := opposite_entropy_absorbed W r hr hW hsum V s hs hss β t l hβ hβfourth hl hl' hsmall
-  dsimp only at habs
-  change β * |Ht - H| ≤ d + Q at habs
+  have habs : β * |Ht - H| ≤ d + Q :=
+    opposite_entropy_absorbed W r hr hW hsum V s hs hss β t l hβ hβfourth hl hl' hsmall
   have hd : 0 ≤ 1 - d := by
     dsimp only [d]
     rw [sub_sub_cancel, trace_two_powers (E * T) V q s (optimizerWeights_nonneg A β) hs
@@ -355,8 +344,7 @@ theorem right_boundary_entropy [Nonempty X]
         (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ) * coefficient W)).conjTranspose) +
         3 * β ^ 2 / (1 - β) * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)) := by
   classical
-  dsimp only
-  let K := phase V v (-t) * phase 1 (fun j : X × Y => r j.2) t
+  intro K
   have hV : power V v (-Complex.I * (t : ℂ)) = (phase V v (-t) : Matrix (X × Y) (X × Y) ℂ) := by
     convert power_imag_phase V v hv (-t) using 1; congr 1; push_cast; ring
   have hD : power V v (-Complex.I * (t : ℂ)) *
@@ -366,12 +354,13 @@ theorem right_boundary_entropy [Nonempty X]
     rfl
   rw [hD, Matrix.mul_assoc, hsEnergy_phase_real, ← Matrix.mul_assoc]
   have hPP := (ptrL_reshuffle_unitary (coefficient W) K).trans hP
-  convert one_filter_with_marginal_phase (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ)
-      * coefficient W))
-    p hp hPP hpsum S s hs hsum β (-t) hβ hβthird hsmall using 1
-  congr 2
-  push_cast
-  ring_nf
+  have hexp : ((-β / 2 : ℝ) : ℂ) - Complex.I * (t : ℂ) =
+      ((-β / 2 : ℝ) : ℂ) + Complex.I * ((-t : ℝ) : ℂ) := by
+    push_cast
+    ring
+  rw [hexp]
+  exact one_filter_with_marginal_phase (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ) * coefficient W))
+    p hp hPP hpsum S s hs hsum β (-t) hβ hβthird hsmall
 
 omit [DecidableEq F] in
 theorem boundary_pair_energy [Nonempty X] [Nonempty P]

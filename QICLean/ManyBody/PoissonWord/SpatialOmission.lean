@@ -114,8 +114,17 @@ theorem norm_spectatorRootChannel_sub_self_le_exp_of_component_support
         ((2 + 8 * Real.sqrt C * Real.exp (c / 2)) *
           Real.exp (-(c / 2 * (l : ℝ) ^ α))) *
             ∑ z ∈ ManyBody.graphBall G a l, siteOscillation q z B := by
-  simpa only [localRootChannel_graphBall_eq_of_component_support G a hk hn] using
-    norm_localRootChannel_sub_self_le_exp_sum_siteOscillation
+  have hloc : localRootChannel (ManyBody.graphBall G a n) k B = spectatorRootChannel k B := by
+    apply localRootChannel_graphBall_eq_of_component_support G a _ hn
+    have hk' := hk
+    change IsSupportedOn _ _ at hk' ⊢
+    convert hk' using 1
+    ext z
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  calc
+    _ = ‖localRootChannel (ManyBody.graphBall G a n) k B - B‖ :=
+      congrArg (fun M : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ ↦ ‖M - B‖) hloc.symm
+    _ ≤ _ := norm_localRootChannel_sub_self_le_exp_sum_siteOscillation
       (ManyBody.graphBall G a) (ManyBody.graphBall_mono G a) hk₀ hk₁ hC hc hα hα₁ n hε B
 
 end ManyBody
@@ -259,7 +268,12 @@ theorem graph_integrable_and_integral_channelWordOmissionDefect_le
       ((Finset.univ.filter fun i : {i // P i} => a' i = x).card : ℝ) ≤ μ :=
     (Nat.cast_le.mpr (card_anchor_fiber_subtype_le a P x)).trans (hfiber x)
   obtain ⟨hrow, _⟩ := hkernel ι {i // P i} Aux q G a' k'
-    (fun i => hk₀ i) (fun i => hk₁ i) (fun i => hk i)
+    (fun i => hk₀ i) (fun i => hk₁ i) (fun i => by
+      have hi := hk i
+      change IsSupportedOn _ _ at hi ⊢
+      convert hi using 1
+      ext z
+      simp only [a', Finset.mem_filter, Finset.mem_univ, true_and])
     hball hfiber' N (fun i => hN i) (fun i => hε i)
   let W (u : PoissonWord.Word {i // P i}) := spectatorRootChannelWord k' (List.ofFn u.2) B
   let d (u : PoissonWord.Word {i // P i}) (z : ι) := siteOscillation q z (W u)

@@ -97,8 +97,7 @@ theorem toAdjointLinearMap_apply (F : LindbladForm D) (A : Mat) :
     rw [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, Matrix.conjTranspose_smul,
       F.H_hermitian, hS_herm]
     congr 1
-    · rw [Complex.star_def, Complex.conj_I, neg_smul]
-    · simp only [one_div, star_inv₀, star_ofNat]
+    simp only [one_div, star_inv₀, star_ofNat]
   have hsum :
       (∑ j : Fin F.r, adjointDissipator (F.L j) A) =
         (∑ j : Fin F.r, (F.L j)ᴴ * A * F.L j) -

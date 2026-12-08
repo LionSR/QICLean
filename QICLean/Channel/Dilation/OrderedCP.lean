@@ -690,10 +690,11 @@ theorem CPDominates.exists_stinespring_contraction
         (∑ i : Fin r₁, (K₁h i)ᴴ * A * (K₁h i)) +
         (∑ j : Fin s, (Lh j)ᴴ * A * (Lh j)) := by
       rw [Fin.sum_univ_add]
-      congr 1 <;>
-      · refine Finset.sum_congr rfl ?_
-        intro i _
-        simp [K₂, Fin.append_left, Fin.append_right]
+      refine congrArg₂ (· + ·) (Finset.sum_congr rfl ?_) (Finset.sum_congr rfl ?_)
+      · intro i _
+        rw [show K₂ (Fin.castAdd s i) = K₁h i by simp [K₂, Fin.append_left]]
+      · intro j _
+        rw [show K₂ (Fin.natAdd r₁ j) = Lh j by simp [K₂, Fin.append_right]]
     rw [← hStK₁, ← hStK₂, hSplit]
   · exact Matrix.blockTopRows_conjTranspose_mul_le_one r₁ s
   · exact stinespringV_eq_kronecker_blockTopRows_mul_append K₁h Lh

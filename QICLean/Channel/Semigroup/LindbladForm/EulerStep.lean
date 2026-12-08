@@ -436,7 +436,7 @@ theorem cp_semigroup_implies_ccp_generator
       simpa [slope, hgp0] using hscaled
     have hproj_psd : (ChoiJamiolkowski.projectedChoiMatrix L).PosSemidef := by
       have : (nhdsWithin (0 : ℝ) (Set.Ioi 0)).NeBot := nhdsWithin_Ioi_neBot le_rfl
-      exact Matrix.posSemidef_is_closed.mem_of_tendsto hgp_slope hslope_proj_psd
+      exact isClosed_setOfPred_posSemidef.mem_of_tendsto hgp_slope hslope_proj_psd
     have hclosed_herm : IsClosed {X : MatChoi D | X.IsHermitian} := by
       change IsClosed {X : MatChoi D | star X = X}
       exact isClosed_eq continuous_star continuous_id
@@ -562,6 +562,8 @@ private theorem norm_expSemigroupCLM_sub_one_add_smul_le [NeZero D]
           exact norm_smul_of_nonneg hs A]
         ring
 
+set_option maxHeartbeats 400000 in
+-- The continuous-linear operator norm calculations require reducing the matrix instances.
 private theorem norm_eulerStep_sub_expSemigroupCLM_le [NeZero D]
     (G : GeneratorDecomp D) {s : ℝ} (hs : 0 ≤ s) :
     ‖(endEquiv (D := D)) (eulerStep G s) -
@@ -590,8 +592,8 @@ private theorem norm_eulerStep_sub_expSemigroupCLM_le [NeZero D]
     _ = ‖expSemigroupCLM ((endEquiv (D := D)) G.toLinearMap) s -
             (1 + (s : ℂ) • (endEquiv (D := D)) G.toLinearMap)‖ +
           ‖((s ^ 2 : ℝ) : ℂ) • (endEquiv (D := D)) (quadMap G)‖ := by
-          congr 1
-          exact norm_sub_rev _ _
+          exact congrArg (fun r : ℝ ↦
+            r + ‖((s ^ 2 : ℝ) : ℂ) • (endEquiv (D := D)) (quadMap G)‖) (norm_sub_rev _ _)
     _ ≤ s ^ 2 * ‖(endEquiv (D := D)) G.toLinearMap‖ ^ 2 *
             Real.exp (s * ‖(endEquiv (D := D)) G.toLinearMap‖) +
           ‖((s ^ 2 : ℝ) : ℂ) • (endEquiv (D := D)) (quadMap G)‖ := by
@@ -731,7 +733,7 @@ private theorem generatorDecomp_cp_semigroup (G : GeneratorDecomp D) :
             (pow_le_pow_right₀ hM (Nat.sub_le _ _)) (Nat.cast_nonneg _)) (norm_nonneg _))
       have hMpow : (Real.exp (s * C0)) ^ (n + 1) = Real.exp (t * C0) := by
         dsimp [s]
-        rw [← Real.exp_nat_mul]
+        rw [← Real.exp_natCast_mul]
         congr 1
         rw [Nat.cast_add, Nat.cast_one]
         field_simp

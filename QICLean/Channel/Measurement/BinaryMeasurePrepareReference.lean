@@ -35,7 +35,7 @@ bipartite input slice. -/
 theorem conditionalSlice_eq_trace_mul_bipartiteSlice
     (ρ : BiMat a r) (F : Mat a) (i j : Fin r) :
     conditionalSlice ρ F i j = (F * bipartiteSlice ρ i j).trace := by
-  simp only [conditionalSlice, trace, diag, mul_apply, bipartiteSlice_apply]
+  simp only [conditionalSlice, trace, diag, Matrix.mul_apply, bipartiteSlice_apply]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
 
@@ -91,8 +91,9 @@ theorem tensorMapId_binaryMeasurePrepare_sub_mixture (E : Mat a) (A B : Mat b)
         (((1 - c : ℝ) : ℂ) • A + (c : ℂ) • B)) ρ =
       (B - A) ⊗ₖ conditionalSlice ρ (E - (c : ℂ) • 1) := by
   ext ⟨i, k⟩ ⟨j, l⟩
-  simp only [sub_apply, tensorMapId_apply, binaryMeasurePrepare_apply, tracePrepareMap_apply,
-    kroneckerMap_apply, add_apply, smul_apply, smul_eq_mul, sub_mul, one_mul, trace_sub]
+  simp only [Matrix.sub_apply, tensorMapId_apply, binaryMeasurePrepare_apply, tracePrepareMap_apply,
+    kroneckerMap_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+    sub_mul, one_mul, trace_sub]
   rw [conditionalSlice_eq_trace_mul_bipartiteSlice]
   simp only [sub_mul, smul_mul_assoc, one_mul, trace_sub, trace_smul, smul_eq_mul,
     Complex.ofReal_sub, Complex.ofReal_one]

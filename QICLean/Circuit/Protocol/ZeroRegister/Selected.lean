@@ -208,6 +208,6 @@ theorem isCleanImplementation_selectedZeroRegisterReflection (hd : 2 ≤ d) (s :
   ext z x
   rw [mul_basisInclusion_apply, selectedZeroRegisterLogical, mul_diagonal,
     workspaceEmbedding_apply, selectedZeroRegisterReflection_apply_clean hd,
-    basisInclusion, submatrix_apply, id, one_apply, workspaceEmbedding_apply, mul_comm]
+    basisInclusion, submatrix_apply, id, Matrix.one_apply, workspaceEmbedding_apply, mul_comm]
 
 end QuantumCircuit

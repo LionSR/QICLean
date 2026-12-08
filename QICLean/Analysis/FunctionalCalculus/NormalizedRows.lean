@@ -293,6 +293,8 @@ theorem gramMoment_interpolation
   rw [he, ← Real.rpow_div_two_eq_sqrt θ hM] at hh
   exact (Real.rpow_le_rpow_iff hZ0 hM (by linarith : 0 < θ / 2)).mp hh
 
+set_option maxHeartbeats 400000 in
+-- The interpolated matrix powers need extra elaboration at their dependent indices.
 theorem alt_spectral (U V : unitary (Matrix ι ι ℂ)) (p r : ι → ℝ)
     (α : ℝ) (hα : 1 ≤ α) :
     gramMoment (power U p ((1 / 2 : ℝ) : ℂ) *
@@ -311,7 +313,9 @@ theorem alt_spectral (U V : unitary (Matrix ι ι ℂ)) (p r : ι → ℝ)
     congr 2 <;> push_cast <;> field_simp
   have hM : hsSquare (F 1) = (trace (power U p (α : ℂ) * power V r ((1 - α : ℝ) : ℂ))).re := by
     rw [stripProduct_hsSquare_one]
-    congr 3 <;> ring_nf
+    have hs₁ : 2 * (α / 2) = α := by ring
+    have hs₂ : 2 * ((1 - α) / 2) = 1 - α := by ring
+    rw [hs₁, hs₂]
   rw [he, hM] at hh
   simpa only [one_div_one_div] using hh
 

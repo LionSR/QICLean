@@ -45,11 +45,11 @@ theorem bipartiteSlice_reference_sandwich (V W : Matrix s r ℂ)
   have hleft (v : r) :
       (((1 : Matrix a a ℂ) ⊗ₖ V) * X) (x, i) (y, v) =
         ∑ u, V i u * X (x, u) (y, v) := by
-    simp [mul_apply, Fintype.sum_prod_type_right, one_apply]
+    simp [Matrix.mul_apply, Fintype.sum_prod_type_right, Matrix.one_apply]
   have hright (Z : Matrix (a × s) (a × r) ℂ) :
       (Z * ((1 : Matrix a a ℂ) ⊗ₖ W)ᴴ) (x, i) (y, j) =
         ∑ v, Z (x, i) (y, v) * star (W j v) := by
-    simp [mul_apply, Fintype.sum_prod_type_right, one_apply, conjTranspose_apply,
+    simp [Matrix.mul_apply, Fintype.sum_prod_type_right, Matrix.one_apply, conjTranspose_apply,
       apply_ite (starRingEnd ℂ)]
   simp only [bipartiteSlice_apply, hright, hleft, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
     Finset.sum_mul]
@@ -98,6 +98,7 @@ section PureReduction
 
 variable {a b : Type*} [Fintype a] [Fintype b] [DecidableEq b]
 
+set_option maxRecDepth 2048 in
 /-- A bound for the trace norm of a linear map on every unit-vector projector
 implies the same bound on all density matrices. No positivity or adjoint
 preservation is imposed on the map. -/
@@ -121,7 +122,8 @@ theorem rectangularTraceNorm_density_le_iff_unit_outerProduct
       intro i
       have hU := (Unitary.mem_iff.mp hX.isHermitian.eigenvectorUnitary.property).1
       have hi := congr_fun (congr_fun hU i) i
-      simpa [w, Matrix.star_eq_conjTranspose, mul_apply, conjTranspose_apply, dotProduct] using hi
+      simpa [w, Matrix.star_eq_conjTranspose, Matrix.mul_apply, conjTranspose_apply,
+        dotProduct] using hi
     have hdecomp : X = ∑ i, (l i : ℂ) • vecMulVec (w i) (star (w i)) :=
       hX.eq_sum_eigenvalue_smul_eigenprojector
     conv_lhs => rw [hdecomp]
@@ -163,7 +165,7 @@ theorem exists_unit_outerProduct_reference_schmidt (v : a × r → ℂ)
     ext ⟨x, i⟩
     rw [← hrepr]
     simp only [K, mulVec, dotProduct, Fintype.sum_prod_type_right,
-      kroneckerMap_apply, one_apply, ite_mul, one_mul, zero_mul,
+      kroneckerMap_apply, Matrix.one_apply, ite_mul, one_mul, zero_mul,
       Finset.sum_ite_eq, Finset.mem_univ, ite_true, schmidtFrameVector, w]
     apply Finset.sum_congr rfl
     intro j _
@@ -181,7 +183,7 @@ private theorem exists_reference_isometry {r s : ℕ} (hrs : r ≤ s) :
     Matrix.of fun i j ↦ if i = j.castLE hrs then 1 else 0
   refine ⟨V, ?_⟩
   ext i j
-  rw [mul_apply, one_apply]
+  rw [Matrix.mul_apply, Matrix.one_apply]
   simp [conjTranspose_apply, V, apply_ite (starRingEnd ℂ), Fin.castLE_inj, eq_comm]
 
 variable {d b k : ℕ}

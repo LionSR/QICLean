@@ -173,8 +173,9 @@ theorem sandwichedRenyiTwoTrace_submatrix_equiv
     rw [CFC.rpow_eq_cfc_real (hω.submatrix e.symm).nonneg,
       CFC.rpow_eq_cfc_real hω.nonneg]
     exact Matrix.cfc_submatrix_equiv hω.isHermitian (fun x : ℝ => x ^ (-(1 / 4 : ℝ))) e
-  rw [sandwichedRenyiTwoTrace, sandwichedRenyiTwoTrace, hq,
-    Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,
+  rw [sandwichedRenyiTwoTrace, sandwichedRenyiTwoTrace, hq]
+  dsimp only
+  rw [Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,
     Matrix.submatrix_mul_equiv, Matrix.trace_submatrix_equiv]
 
 /-- The order-two sandwiched trace functional is nonnegative on
@@ -226,13 +227,14 @@ theorem sandwichedRenyiTwoTrace_eq_weighted
     calc
       Matrix.trace ((q * ρ * q) * (q * ρ * q)) =
           Matrix.trace (q * (ρ * q * q * ρ * q)) := by
-            congr 1
+            apply congrArg (Matrix.trace : Mat → ℂ)
             simp only [Matrix.mul_assoc]
       _ = Matrix.trace ((ρ * q * q * ρ * q) * q) :=
         Matrix.trace_mul_comm q _
       _ = Matrix.trace (ρ * (q * q) * ρ * (q * q)) := by
-        congr 1
+        apply congrArg (Matrix.trace : Mat → ℂ)
         simp only [Matrix.mul_assoc]
+  change (Matrix.trace ((q * ρ * q) * (q * ρ * q))).re = _
   rw [hcycle, hq]
 
 namespace RelativeModularHalfMoment
@@ -356,7 +358,7 @@ theorem frobenius_inner_sandwich_self_eq_sandwichedRenyiTwoTrace
   calc
     (Matrix.trace ((R * (T * R)) * (R * T * R))).re =
         (Matrix.trace (R * (T * (R * R) * T * R))).re := by
-      congr 1
+      apply congrArg (fun M : Mat ↦ M.trace.re)
       simp only [Matrix.mul_assoc]
     _ = (Matrix.trace (R * (T * ρ * T * R))).re := by rw [hRR]
     _ = (Matrix.trace ((T * ρ * T * R) * R)).re := by

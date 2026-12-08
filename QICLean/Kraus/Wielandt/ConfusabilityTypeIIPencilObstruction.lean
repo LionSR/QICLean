@@ -72,8 +72,8 @@ theorem finrank_le_four_of_typeII_cols234_zero {H : Submodule ℂ Mat36}
     have hran : LinearMap.range (π Y).mulVecLin = LinearMap.range Y.mulVecLin := by
       refine le_antisymm ?_ ?_
       · rintro _ ⟨v, rfl⟩
-        refine ⟨fun j : Fin 6 ↦ if j.1 = 0 then v 0 else if j.1 = 1 then v 1
-          else if j.1 = 5 then v 2 else 0, ?_⟩
+        refine ⟨fun j : Fin 6 ↦ if j.val = 0 then v 0 else if j.val = 1 then v 1
+          else if j.val = 5 then v 2 else 0, ?_⟩
         ext i
         simp only [mulVecLin_apply, mulVec, dotProduct, hπ_apply, colMap, Fin.sum_univ_six,
           Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
@@ -86,9 +86,7 @@ theorem finrank_le_four_of_typeII_cols234_zero {H : Submodule ℂ Mat36}
           Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
           hc.1, hc.2.1, hc.2.2]
         ring
-    change Module.finrank ℂ (LinearMap.range (π Y).mulVecLin) =
-      Module.finrank ℂ (LinearMap.range Y.mulVecLin)
-    rw [hran]
+    rw [← Matrix.finrank_range_mulVecLin (π Y), ← Matrix.finrank_range_mulVecLin Y, hran]
   have hπ_inj : Function.Injective (π.domRestrict H) :=
     (injective_iff_map_eq_zero _).mpr fun ⟨Y, hY⟩ h0 ↦ Subtype.ext <| by
       ext i j; have hc := hcols Y hY i
@@ -118,7 +116,7 @@ theorem exists_rank_le_one_of_two_maps_from_plane
     {U : Submodule ℂ (Fin 3 → ℂ)} (hU2 : Module.finrank ℂ U = 2)
     (T₁ T₂ : U →ₗ[ℂ] (Fin 3 → ℂ)) :
     ∃ u : U, u ≠ 0 ∧ ∃ α β γ : ℂ, (α ≠ 0 ∨ β ≠ 0) ∧
-      α • T₁ u + β • T₂ u = γ • u.1 := by
+      α • T₁ u + β • T₂ u = γ • u.val := by
   have hQ1 : Module.finrank ℂ ((Fin 3 → ℂ) ⧸ U) = 1 := by
     have h := Submodule.finrank_quotient_add_finrank U
     rw [Module.finrank_pi, Fintype.card_fin, hU2] at h; omega
@@ -225,11 +223,11 @@ theorem exists_rank_le_one_of_two_maps_from_plane
     · have he₂_ne : e₂ ≠ 0 := fun h0 ↦ one_ne_zero (by rw [← h22, h0, map_zero])
       have hw₂_eq : w₂ = b₂ • e₂ := by
         have h := hdecomp w₂; rwa [show ℓ₁ w₂ = 0 from ha₂, zero_smul, zero_add] at h
-      have hT₁e₂ : T₁ e₂ = (-b₂) • e₂.1 := by
-        have h1 : -T₁ e₂ = b₂ • e₂.1 := congrArg Subtype.val hw₂_eq
+      have hT₁e₂ : T₁ e₂ = (-b₂) • e₂.val := by
+        have h1 : -T₁ e₂ = b₂ • e₂.val := congrArg Subtype.val hw₂_eq
         calc T₁ e₂ = -(-T₁ e₂) := (neg_neg _).symm
-          _ = -(b₂ • e₂.1) := by rw [h1]
-          _ = (-b₂) • e₂.1 := (neg_smul _ _).symm
+          _ = -(b₂ • e₂.val) := by rw [h1]
+          _ = (-b₂) • e₂.val := (neg_smul _ _).symm
       exact ⟨e₂, he₂_ne, 1, 0, -b₂, Or.inl one_ne_zero, by simp [hT₁e₂]⟩
     · let P : Polynomial ℂ :=
         Polynomial.C (-a₂) * Polynomial.X ^ 3 + Polynomial.C (b₂ - a₁) * Polynomial.X ^ 2 +
@@ -257,7 +255,7 @@ theorem exists_rank_le_one_of_two_maps_from_plane
         exact h
       refine ⟨u, hune, -lam, 1, a₀ + a₁ * lam + a₂ * lam ^ 2, Or.inr one_ne_zero, ?_⟩
       have hcomb : (-lam) • T₁ u + (1 : ℂ) • T₂ u =
-          w₀.1 + lam • w₁.1 + (lam ^ 2) • w₂.1 := by
+          w₀.val + lam • w₁.val + (lam ^ 2) • w₂.val := by
         simp only [u, w₀, w₁, w₂, map_add, LinearMap.map_smul, one_smul]
         ext i; simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul]
         ring
@@ -266,7 +264,7 @@ theorem exists_rank_le_one_of_two_maps_from_plane
       ext i
       simp only [u, a₀, a₁, a₂, Submodule.coe_add, Submodule.coe_smul_of_tower,
         Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      linear_combination hPeval * e₂.1 i
+      linear_combination hPeval * e₂.val i
 
 /-! ### Pure \(M_{3 \times 6}(\mathbb{C})\) Type II slice obstruction -/
 
@@ -295,6 +293,7 @@ private lemma eq_zero_of_cols01234_zero {VP : Submodule ℂ Mat36}
           hi.2.2.2.2, zero_mul, zero_add, Pi.smul_apply, smul_eq_mul, col_apply]; ring
       rw [mulVecLin_apply, hvec]
       exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
+    rw [← Matrix.finrank_range_mulVecLin Y]
     exact (Submodule.finrank_mono hran).trans (finrank_span_singleton_le_one _)
   have := hno1 Y hY hYne; omega
 
@@ -328,8 +327,8 @@ private lemma exists_typeII_common_plane {VP : Submodule ℂ Mat36}
     let K : ℂ → Submodule ℂ Mat36 := fun s ↦
       VP ⊓ LinearMap.range (typeIISliceLin s 1) ⊓ LinearMap.ker (colLin 3)
     ∃ U : Submodule ℂ (Fin 3 → ℂ), Module.finrank ℂ U = 2 ∧
-      (∃ e₁ : K 1 ≃ₗ[ℂ] U, ∀ Y, (e₁ Y).1 = colLin 1 Y.1) ∧
-      (∃ e₂ : K 2 ≃ₗ[ℂ] U, ∀ Y, (e₂ Y).1 = colLin 1 Y.1) := by
+      (∃ e₁ : K 1 ≃ₗ[ℂ] U, ∀ Y, (e₁ Y).val = colLin 1 Y.val) ∧
+      (∃ e₂ : K 2 ≃ₗ[ℂ] U, ∀ Y, (e₂ Y).val = colLin 1 Y.val) := by
   intro K
   let W : ℂ → ℂ → Submodule ℂ Mat36 := fun u v ↦ VP ⊓ LinearMap.range (typeIISliceLin u v)
   have hW10_01 : (W 1 0 ⊓ W 0 1 : Submodule ℂ Mat36) = ⊥ := by
@@ -460,14 +459,14 @@ private lemma exists_typeII_common_plane {VP : Submodule ℂ Mat36}
     (Submodule.eq_of_le_of_finrank_eq hU3_le2 (hU3_dim.trans hU2_dim.symm)).symm
   refine ⟨U 3, hU3_dim,
     ⟨LinearEquiv.ofBijective
-      (((colLin 1).domRestrict (K 1)).codRestrict (U 3) fun Y ↦ hU1_eq3 ▸ ⟨Y.1, Y.2, rfl⟩)
+      (((colLin 1).domRestrict (K 1)).codRestrict (U 3) fun Y ↦ hU1_eq3 ▸ ⟨Y.val, Y.property, rfl⟩)
       ⟨fun _ _ h ↦ hcol1_inj 1 one_ne_zero (congrArg Subtype.val h),
        fun ⟨a, ha⟩ ↦ by
          obtain ⟨Y, hY, hEq⟩ : a ∈ U 1 := hU1_eq3.symm ▸ ha
          exact ⟨⟨Y, hY⟩, Subtype.ext hEq⟩⟩,
      fun _ ↦ rfl⟩,
     ⟨LinearEquiv.ofBijective
-      (((colLin 1).domRestrict (K 2)).codRestrict (U 3) fun Y ↦ hU2_eq3 ▸ ⟨Y.1, Y.2, rfl⟩)
+      (((colLin 1).domRestrict (K 2)).codRestrict (U 3) fun Y ↦ hU2_eq3 ▸ ⟨Y.val, Y.property, rfl⟩)
       ⟨fun _ _ h ↦ hcol1_inj 2 (by norm_num) (congrArg Subtype.val h),
        fun ⟨a, ha⟩ ↦ by
          obtain ⟨Y, hY, hEq⟩ : a ∈ U 2 := hU2_eq3.symm ▸ ha
@@ -494,42 +493,43 @@ theorem not_typeII_slices_of_finrank_sum_ge {VP : Submodule ℂ Mat36}
   let T₂ : U →ₗ[ℂ] (Fin 3 → ℂ) := (colLin 5).comp ((K 2).subtype.comp e₂.symm.toLinearMap)
   obtain ⟨u, hune, α, β, γ, hab, hcomb⟩ :=
     exists_rank_le_one_of_two_maps_from_plane hU2 T₁ T₂
-  set Y₁ : Mat36 := (e₁.symm u).1
-  set Y₂ : Mat36 := (e₂.symm u).1
-  have hY₁K : Y₁ ∈ K 1 := (e₁.symm u).2
-  have hY₂K : Y₂ ∈ K 2 := (e₂.symm u).2
-  have hY₁1 : ∀ i, Y₁ i 1 = u.1 i := fun i ↦
+  set Y₁ : Mat36 := (e₁.symm u).val
+  set Y₂ : Mat36 := (e₂.symm u).val
+  have hY₁K : Y₁ ∈ K 1 := (e₁.symm u).property
+  have hY₂K : Y₂ ∈ K 2 := (e₂.symm u).property
+  have hY₁1 : ∀ i, Y₁ i 1 = u.val i := fun i ↦
     congrFun ((he₁ (e₁.symm u)).symm.trans (congrArg Subtype.val (e₁.apply_symm_apply u))) i
-  have hY₂1 : ∀ i, Y₂ i 1 = u.1 i := fun i ↦
+  have hY₂1 : ∀ i, Y₂ i 1 = u.val i := fun i ↦
     congrFun ((he₂ (e₂.symm u)).symm.trans (congrArg Subtype.val (e₂.apply_symm_apply u))) i
   set Y : Mat36 := α • Y₁ + β • Y₂
   have hYVP : Y ∈ VP := VP.add_mem (VP.smul_mem α hY₁K.1.1) (VP.smul_mem β hY₂K.1.1)
-  have hY_cols : ∀ i : Fin 3, Y i 0 = (α + 2 * β) * u.1 i ∧ Y i 1 = (α + β) * u.1 i ∧
-      Y i 2 = 0 ∧ Y i 3 = 0 ∧ Y i 4 = 0 ∧ Y i 5 = γ * u.1 i := fun i ↦ by
+  have hY_cols : ∀ i : Fin 3, Y i 0 = (α + 2 * β) * u.val i ∧ Y i 1 = (α + β) * u.val i ∧
+      Y i 2 = 0 ∧ Y i 3 = 0 ∧ Y i 4 = 0 ∧ Y i 5 = γ * u.val i := fun i ↦ by
     have hf1 := typeII_slice_ker_form one_ne_zero hY₁K i
     have hf2 := typeII_slice_ker_form (by norm_num : (2 : ℂ) ≠ 0) hY₂K i
-    have h5 : α * Y₁ i 5 + β * Y₂ i 5 = γ * u.1 i := congrFun hcomb i
+    have h5 : α * Y₁ i 5 + β * Y₂ i 5 = γ * u.val i := congrFun hcomb i
     simp only [Y, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hf1.1, hf1.2.1, hf1.2.2.1,
       hf1.2.2.2, hf2.1, hf2.2.1, hf2.2.2.1, hf2.2.2.2, hY₁1 i, hY₂1 i]
     exact ⟨by ring, by ring, by ring, by ring, by ring, h5⟩
   have hYne : Y ≠ 0 := fun h0 ↦ hune <| Subtype.ext <| funext fun i ↦ by
     have hc := hY_cols i
-    have h00 : (α + 2 * β) * u.1 i = 0 := by rw [← hc.1, h0]; rfl
-    have h01 : (α + β) * u.1 i = 0 := by rw [← hc.2.1, h0]; rfl
-    have hβu : β * u.1 i = 0 := by linear_combination h00 - h01
-    have hαu : α * u.1 i = 0 := by linear_combination h01 - hβu
+    have h00 : (α + 2 * β) * u.val i = 0 := by rw [← hc.1, h0]; rfl
+    have h01 : (α + β) * u.val i = 0 := by rw [← hc.2.1, h0]; rfl
+    have hβu : β * u.val i = 0 := by linear_combination h00 - h01
+    have hαu : α * u.val i = 0 := by linear_combination h01 - hβu
     rcases hab with hα | hβ
     · exact (mul_eq_zero.mp hαu).resolve_left hα
     · exact (mul_eq_zero.mp hβu).resolve_left hβ
   have hYrk : Y.rank ≤ 1 := by
-    have hran : LinearMap.range Y.mulVecLin ≤ Submodule.span ℂ {u.1} := by
+    have hran : LinearMap.range Y.mulVecLin ≤ Submodule.span ℂ {u.val} := by
       rintro _ ⟨v, rfl⟩
-      have hvec : Y *ᵥ v = ((α + 2 * β) * v 0 + (α + β) * v 1 + γ * v 5) • u.1 := by
+      have hvec : Y *ᵥ v = ((α + 2 * β) * v 0 + (α + β) * v 1 + γ * v 5) • u.val := by
         ext i; have hc := hY_cols i
         simp only [mulVec, dotProduct, Fin.sum_univ_six, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2.1,
           hc.2.2.2.2.1, hc.2.2.2.2.2, zero_mul, add_zero, Pi.smul_apply, smul_eq_mul]; ring
       rw [mulVecLin_apply, hvec]
       exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
+    rw [← Matrix.finrank_range_mulVecLin Y]
     exact (Submodule.finrank_mono hran).trans (finrank_span_singleton_le_one _)
   have := hno1 Y hYVP hYne; omega
 

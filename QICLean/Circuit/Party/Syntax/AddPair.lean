@@ -293,7 +293,7 @@ theorem piKronecker_addPairMatrix [Fintype P] [Fintype A] [Fintype B]
   simp only [piKronecker_apply, addPairMatrix, reindex_apply, submatrix_apply, Equiv.symm_symm,
     kroneckerMap_apply, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map, Equiv.refl_apply,
     Equiv.piCongrRight_apply, Equiv.arrowProdEquivProdArrow_apply, Finset.prod_mul_distrib,
-    one_apply, Finset.prod_boole, Finset.mem_univ, forall_const,
+    Matrix.one_apply, Finset.prod_boole, Finset.mem_univ, forall_const,
     (pairFactorConfigEquiv hpq A B).injective.eq_iff]
   congr 1
   exact if_congr ⟨fun h ↦ funext h, fun h s ↦ congrFun h s⟩ rfl rfl

@@ -109,10 +109,10 @@ theorem partialTraceRight_mul_op_mul_mul_conjTranspose_apply [Fintype n] [Fintyp
       (u : Word S Y) (H : Matrix (Config S) m ℂ) (z : Phys) (e : Env) (k : m),
       (physicalComponent K z u * H) e k = (K * u.op * H) (z, e) k := by
     intro S _ _ m u H z e k
-    simp only [mul_apply (M := physicalComponent K z u), physicalComponent_apply,
-      mul_apply (M := K * u.op)]
-  simp only [partialTraceRight_apply, mul_apply (M := K * v.op * F * ρ),
-    mul_apply (M := K * v.op * F), conjTranspose_apply, physicalFrameGramMatrix_apply, hc,
+    simp only [Matrix.mul_apply (M := physicalComponent K z u), physicalComponent_apply,
+      Matrix.mul_apply (M := K * u.op)]
+  simp only [partialTraceRight_apply, Matrix.mul_apply (M := K * v.op * F * ρ),
+    Matrix.mul_apply (M := K * v.op * F), conjTranspose_apply, physicalFrameGramMatrix_apply, hc,
     Finset.mul_sum, Finset.sum_mul]
   conv_lhs => rw [Finset.sum_comm]
   refine (Finset.sum_congr rfl fun j _ ↦ Finset.sum_comm).trans ?_

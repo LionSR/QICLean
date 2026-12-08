@@ -292,6 +292,192 @@ theorem weighted_master_eq_X_add_I_comm {p : Fin 4 → ℝ} (hp : ∀ j, 0 < p j
   simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul]
   ring
 
+private theorem weighted_scalar_square_eigenvector_or_diagonal
+    {t sd : Fin 4 → ℝ} (ht_pos : ∀ j, 0 < t j) (hsd_pos : ∀ j, 0 < sd j)
+    {M : Mat4} {α β a b : ℂ} (hab : a ≠ 0 ∨ b ≠ 0) {c₀ c₁ c₂ : ℝ}
+    (hsd_sq : ∀ j, sd j ^ 2 = ‖a‖ ^ 2 + ‖b‖ ^ 2 * (t j)⁻¹)
+    (hAC : (‖a‖ ^ 2 * c₁ - ‖b‖ ^ 2 * ‖α‖ ^ 2 - c₂ * (star α * a).re = 0) ∧
+      (‖b‖ ^ 2 * c₀ - ‖a‖ ^ 2 * ‖β‖ ^ 2 - c₂ * (star β * b).re = 0))
+    (hY : (star α * a).im = 0 ∧ (star β * b).im = 0)
+    (hXsq_B0 :
+      let Dhalf : Mat4 := diagonal fun j ↦ (sd j : ℂ)
+      let Rmat : Mat4 := diagonal fun j ↦
+        (((star α * a).re * t j + (star β * b).re * (t j)⁻¹ - c₂ / 2 : ℝ) : ℂ)
+      let X : Mat4 := Dhalf * M * Dhalf + Rmat
+      let B₀ : ℝ := ‖a‖ ^ 2 * c₀ + ‖b‖ ^ 2 * c₁ +
+        2 * ((star α * a).re * (star β * b).re + (star α * a).im * (star β * b).im) + c₂ ^ 2 / 4
+      X * X = (B₀ : ℂ) • (1 : Mat4)) :
+    let Dt : Mat4 := diagonal fun j ↦ (t j : ℂ)
+    let Dtinv : Mat4 := diagonal fun j ↦ (((t j)⁻¹ : ℝ) : ℂ)
+    (∃ v : Fin 4 → ℂ, v ≠ 0 ∧ ∃ μ ν : ℂ, (α • Dt + a • M) *ᵥ v = μ • v ∧
+       (β • Dtinv + b • (Dtinv * M)) *ᵥ v = ν • v) ∨
+      (∀ i j : Fin 4, i ≠ j → M i j = 0) := by
+  let Dt : Mat4 := diagonal fun j ↦ (t j : ℂ)
+  let Dtinv : Mat4 := diagonal fun j ↦ (((t j)⁻¹ : ℝ) : ℂ)
+  have hDtinvDt : Dtinv * Dt = 1 := diagonal_inv_mul_ofReal fun j ↦ (ht_pos j).ne'
+  let d : Fin 4 → ℝ := fun j ↦ ‖a‖ ^ 2 + ‖b‖ ^ 2 * (t j)⁻¹
+  let x₁ : ℝ := (star α * a).re; let y₁ : ℝ := (star α * a).im
+  let x₂ : ℝ := (star β * b).re; let y₂ : ℝ := (star β * b).im
+  let r : Fin 4 → ℝ := fun j ↦ x₁ * t j + x₂ * (t j)⁻¹ - c₂ / 2
+  let Dhalf : Mat4 := diagonal fun j ↦ (sd j : ℂ)
+  let Rmat : Mat4 := diagonal fun j ↦ (r j : ℂ)
+  let X : Mat4 := Dhalf * M * Dhalf + Rmat
+  let A : ℝ := ‖a‖ ^ 2 * c₁ - ‖b‖ ^ 2 * ‖α‖ ^ 2 - c₂ * x₁
+  let B₀ : ℝ := ‖a‖ ^ 2 * c₀ + ‖b‖ ^ 2 * c₁ + 2 * (x₁ * x₂ + y₁ * y₂) + c₂ ^ 2 / 4
+  let C : ℝ := ‖b‖ ^ 2 * c₀ - ‖a‖ ^ 2 * ‖β‖ ^ 2 - c₂ * x₂
+  change A = 0 ∧ C = 0 at hAC
+  change y₁ = 0 ∧ y₂ = 0 at hY
+  change X * X = (B₀ : ℂ) • (1 : Mat4) at hXsq_B0
+  have hnormC : ∀ z : ℂ, star z * z = ((‖z‖ ^ 2 : ℝ) : ℂ) := fun z ↦ by
+    rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  by_cases ha0 : a = 0
+  · have hbne : b ≠ 0 := hab.resolve_left (not_not.mpr ha0)
+    have hα0 : α = 0 := by
+      have hA0 : A = 0 := hAC.1
+      simp only [A, ha0, norm_zero, zero_pow two_ne_zero, zero_mul, zero_sub, x₁, mul_zero,
+        Complex.zero_re, mul_zero, sub_zero, neg_eq_zero, mul_eq_zero] at hA0
+      have hbn : ‖b‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hbne)
+      exact norm_eq_zero.mp (sq_eq_zero_iff.mp (hA0.resolve_left hbn))
+    obtain ⟨ν, hν⟩ := Module.End.exists_eigenvalue
+      (β • Dtinv + b • (Dtinv * M)).mulVecLin
+    obtain ⟨v, hv⟩ := hν.exists_hasEigenvector
+    exact Or.inl ⟨v, hv.2, 0, ν, by simp [hα0, ha0], hv.apply_eq_smul⟩
+  · by_cases hb0 : b = 0
+    · have hβ0 : β = 0 := by
+        have hC0 : C = 0 := hAC.2
+        simp only [C, hb0, norm_zero, zero_pow two_ne_zero, zero_mul, zero_sub, x₂, mul_zero,
+          Complex.zero_re, mul_zero, sub_zero, neg_eq_zero, mul_eq_zero] at hC0
+        have han : ‖a‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr ha0)
+        exact norm_eq_zero.mp (sq_eq_zero_iff.mp (hC0.resolve_left han))
+      obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue (α • Dt + a • M).mulVecLin
+      obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
+      exact Or.inl ⟨v, hv.2, μ, 0, hv.apply_eq_smul, by simp [hβ0, hb0]⟩
+    · -- Both a ≠ 0 and b ≠ 0: α = u a, β = w b, B₀ = r₀² exact square!
+      have han_pos : 0 < ‖a‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr ha0)
+      have hbn_pos : 0 < ‖b‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hb0)
+      let u : ℝ := x₁ / ‖a‖ ^ 2
+      let w : ℝ := x₂ / ‖b‖ ^ 2
+      have hα_eq : α = (u : ℂ) * a := by
+        have h1 : star α * a = (x₁ : ℂ) :=
+          Complex.ext rfl (by rw [Complex.ofReal_im]; exact hY.1)
+        have h2 : star a * α = (x₁ : ℂ) := by
+          have := congrArg star h1; simpa [star_mul', mul_comm] using this
+        have h3 : star a * α = star a * ((u : ℂ) * a) := by
+          rw [h2, mul_left_comm, hnormC a]
+          simp only [u, Complex.ofReal_div]
+          rw [div_mul_cancel₀ _ (Complex.ofReal_ne_zero.mpr han_pos.ne')]
+        exact mul_left_cancel₀ (star_ne_zero.mpr ha0) h3
+      have hβ_eq : β = (w : ℂ) * b := by
+        have h1 : star β * b = (x₂ : ℂ) :=
+          Complex.ext rfl (by rw [Complex.ofReal_im]; exact hY.2)
+        have h2 : star b * β = (x₂ : ℂ) := by
+          have := congrArg star h1; simpa [star_mul', mul_comm] using this
+        have h3 : star b * β = star b * ((w : ℂ) * b) := by
+          rw [h2, mul_left_comm, hnormC b]
+          simp only [w, Complex.ofReal_div]
+          rw [div_mul_cancel₀ _ (Complex.ofReal_ne_zero.mpr hbn_pos.ne')]
+        exact mul_left_cancel₀ (star_ne_zero.mpr hb0) h3
+      have hx₁_eq : x₁ = u * ‖a‖ ^ 2 := by simp only [u]; field_simp [han_pos.ne']
+      have hx₂_eq : x₂ = w * ‖b‖ ^ 2 := by simp only [w]; field_simp [hbn_pos.ne']
+      have hαn : ‖α‖ ^ 2 = u ^ 2 * ‖a‖ ^ 2 := by
+        rw [hα_eq, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+      have hβn : ‖β‖ ^ 2 = w ^ 2 * ‖b‖ ^ 2 := by
+        rw [hβ_eq, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+      have hc₁_eq : c₁ = ‖b‖ ^ 2 * u ^ 2 + c₂ * u := by
+        have hA0 : A = 0 := hAC.1
+        simp only [A, hαn, hx₁_eq] at hA0
+        have : ‖a‖ ^ 2 * (c₁ - (‖b‖ ^ 2 * u ^ 2 + c₂ * u)) = 0 := by linear_combination hA0
+        exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left han_pos.ne')
+      have hc₀_eq : c₀ = ‖a‖ ^ 2 * w ^ 2 + c₂ * w := by
+        have hC0 : C = 0 := hAC.2
+        simp only [C, hβn, hx₂_eq] at hC0
+        have : ‖b‖ ^ 2 * (c₀ - (‖a‖ ^ 2 * w ^ 2 + c₂ * w)) = 0 := by linear_combination hC0
+        exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hbn_pos.ne')
+      let r₀ : ℝ := ‖a‖ ^ 2 * w + ‖b‖ ^ 2 * u + c₂ / 2
+      have hB₀_sq : B₀ = r₀ ^ 2 := by
+        simp only [B₀, r₀, hc₀_eq, hc₁_eq, hx₁_eq, hx₂_eq, hY.1, hY.2]; ring
+      have hXplus : X + (r₀ : ℂ) • (1 : Mat4) =
+          Dhalf * (M + (u : ℂ) • Dt + (w : ℂ) • (1 : Mat4)) * Dhalf := by
+        have hdiag : Rmat + (r₀ : ℂ) • (1 : Mat4) =
+            Dhalf * ((u : ℂ) • Dt + (w : ℂ) • (1 : Mat4)) * Dhalf := by
+          ext i j; by_cases hij : i = j
+          · subst hij
+            have hti : t i ≠ 0 := (ht_pos i).ne'
+            have hr_eq : r i + r₀ = d i * (u * t i + w) := by
+              simp only [r, r₀, d, hx₁_eq, hx₂_eq]; field_simp [hti]; ring
+            simp only [Rmat, Dhalf, Dt, Matrix.add_apply, Matrix.smul_apply, diagonal_apply_eq,
+              one_apply_eq, diagonal_mul, mul_diagonal, smul_eq_mul, mul_one]
+            rw [← Complex.ofReal_add, hr_eq, ← (show sd i ^ 2 = d i from hsd_sq i)]
+            push_cast; ring
+          · simp [Rmat, Dhalf, Dt, diagonal_mul, mul_diagonal, diagonal_apply_ne _ hij,
+              one_apply_ne hij]
+        calc X + (r₀ : ℂ) • (1 : Mat4)
+            = Dhalf * M * Dhalf + (Rmat + (r₀ : ℂ) • (1 : Mat4)) := by simp only [X, add_assoc]
+          _ = Dhalf * M * Dhalf + Dhalf * ((u : ℂ) • Dt + (w : ℂ) • (1 : Mat4)) * Dhalf := by
+              rw [hdiag]
+          _ = Dhalf * (M + (u : ℂ) • Dt + (w : ℂ) • (1 : Mat4)) * Dhalf := by
+              simp only [Matrix.mul_add, Matrix.add_mul, add_assoc]
+      have hfac : (X - (r₀ : ℂ) • (1 : Mat4)) * (X + (r₀ : ℂ) • (1 : Mat4)) = 0 := by
+        simp only [Matrix.sub_mul, Matrix.mul_add, Matrix.mul_smul, Matrix.smul_mul,
+          Matrix.one_mul, Matrix.mul_one, hXsq_B0, hB₀_sq, Complex.ofReal_pow]
+        ext i j
+        simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
+          smul_eq_mul]
+        ring
+      by_cases hsing : ∃ z : Fin 4 → ℂ, z ≠ 0 ∧ (X + (r₀ : ℂ) • (1 : Mat4)) *ᵥ z = 0
+      · obtain ⟨z, hzne, hz0⟩ := hsing
+        let v : Fin 4 → ℂ := Dhalf *ᵥ z
+        have hvne : v ≠ 0 := fun h0 ↦ hzne <| funext fun j ↦ by
+          have hj := congrFun h0 j
+          simp only [v, Dhalf, mulVec_diagonal, Pi.zero_apply] at hj
+          exact (mul_eq_zero.mp hj).resolve_left (Complex.ofReal_ne_zero.mpr (hsd_pos j).ne')
+        have hMv_eq : (M + (u : ℂ) • Dt + (w : ℂ) • (1 : Mat4)) *ᵥ v = 0 := by
+          rw [hXplus, ← mulVec_mulVec, ← mulVec_mulVec] at hz0
+          ext j; have hj := congrFun hz0 j
+          simp only [Dhalf, mulVec_diagonal, Pi.zero_apply] at hj
+          exact (mul_eq_zero.mp hj).resolve_left (Complex.ofReal_ne_zero.mpr (hsd_pos j).ne')
+        have hMv : M *ᵥ v = -((u : ℂ) • (Dt *ᵥ v)) - (w : ℂ) • v := by
+          ext j; have hj := congrFun hMv_eq j
+          simp only [add_mulVec, smul_mulVec, one_mulVec, Pi.add_apply, Pi.sub_apply,
+            Pi.neg_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hj ⊢
+          linear_combination hj
+        have hUv : (α • Dt + a • M) *ᵥ v = (-(a * (w : ℂ))) • v := by
+          rw [hα_eq, add_mulVec, smul_mulVec, smul_mulVec, hMv]
+          ext j; simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply,
+            smul_eq_mul]; ring
+        have hVv : (β • Dtinv + b • (Dtinv * M)) *ᵥ v = (-(b * (u : ℂ))) • v := by
+          rw [hβ_eq, add_mulVec, smul_mulVec, smul_mulVec, ← mulVec_mulVec, hMv]
+          simp only [mulVec_sub, mulVec_neg, mulVec_smul, mulVec_mulVec, hDtinvDt, one_mulVec]
+          ext j; simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply,
+            smul_eq_mul]; ring
+        exact Or.inl ⟨v, hvne, _, _, hUv, hVv⟩
+      · push Not at hsing
+        have hker0 : LinearMap.ker (X + (r₀ : ℂ) • (1 : Mat4)).mulVecLin = ⊥ := by
+          rw [eq_bot_iff]; intro z hz; rw [Submodule.mem_bot]
+          by_contra hzne; exact hsing z hzne hz
+        have hsurj : Function.Surjective (X + (r₀ : ℂ) • (1 : Mat4)).mulVecLin :=
+          LinearMap.range_eq_top.mp (Submodule.eq_top_of_finrank_eq (by
+            have hrn := LinearMap.finrank_range_add_finrank_ker
+              (X + (r₀ : ℂ) • (1 : Mat4)).mulVecLin
+            rw [hker0, finrank_bot, add_zero] at hrn; exact hrn))
+        have hX_eq_r0 : X = (r₀ : ℂ) • (1 : Mat4) := by
+          have hsub0 : X - (r₀ : ℂ) • (1 : Mat4) = 0 := by
+            ext i j
+            obtain ⟨z, hz⟩ := hsurj (Pi.single j (1 : ℂ))
+            have hmv : (X - (r₀ : ℂ) • (1 : Mat4)) *ᵥ Pi.single j (1 : ℂ) = 0 := by
+              rw [← hz, mulVecLin_apply, mulVec_mulVec, hfac, zero_mulVec]
+            simpa [mulVec_single_one] using congrFun hmv i
+          exact sub_eq_zero.mp hsub0
+        have hMdiag : ∀ i j : Fin 4, i ≠ j → M i j = 0 := fun i j hij ↦ by
+          have h1 := congrFun (congrFun hX_eq_r0 i) j
+          simp only [X, Dhalf, Rmat, Matrix.add_apply, Matrix.smul_apply, diagonal_mul,
+            mul_diagonal, diagonal_apply_ne _ hij, one_apply_ne hij, add_zero, smul_eq_mul,
+            mul_zero] at h1
+          have h2 := (mul_eq_zero.mp h1).resolve_right
+            (Complex.ofReal_ne_zero.mpr (hsd_pos j).ne')
+          exact (mul_eq_zero.mp h2).resolve_left (Complex.ofReal_ne_zero.mpr (hsd_pos i).ne')
+        exact Or.inr hMdiag
+
 /-- **Weighted-master closure for non-scalar \(\dim K = 3, \dim T \le 3\) at \((8, 4)\).**
 No Hermitian \(M\) linearly independent of \(\{I_4, \operatorname{diag}(p_j^2)\}\) whose
 span avoids ranks \(1\) and \(2\) can satisfy the shifted diagonal-weight Gram equation
@@ -319,7 +505,6 @@ theorem not_nonscalar_weighted_master_of_eq_eight_four {p : Fin 4 → ℝ} (hp :
     dsimp only [t] at hij; nlinarith [hp i, hp j])
   let Dt : Mat4 := diagonal fun j ↦ ((t j : ℝ) : ℂ)
   let Dtinv : Mat4 := diagonal fun j ↦ (((t j)⁻¹ : ℝ) : ℂ)
-  have hDtinvDt : Dtinv * Dt = 1 := diagonal_inv_mul_ofReal fun j ↦ (ht_pos j).ne'
   let d : Fin 4 → ℝ := fun j ↦ ‖a‖ ^ 2 + ‖b‖ ^ 2 * (t j)⁻¹
   have hd_pos : ∀ j, 0 < d j := fun j ↦ by
     rcases hab with ha | hb
@@ -436,155 +621,12 @@ theorem not_nonscalar_weighted_master_of_eq_eight_four {p : Fin 4 → ℝ} (hp :
         rw [h1]; ext i j; by_cases hij : i = j
         · subst hij; simp [Fmat, f, hAC.1, hAC.2]
         · simp [Fmat, diagonal_apply_ne _ hij, one_apply_ne hij]
-      by_cases ha0 : a = 0
-      · have hbne : b ≠ 0 := hab.resolve_left (not_not.mpr ha0)
-        have hα0 : α = 0 := by
-          have hA0 : A = 0 := hAC.1
-          simp only [A, ha0, norm_zero, zero_pow two_ne_zero, zero_mul, zero_sub, x₁, mul_zero,
-            Complex.zero_re, mul_zero, sub_zero, neg_eq_zero, mul_eq_zero] at hA0
-          have hbn : ‖b‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hbne)
-          exact norm_eq_zero.mp (sq_eq_zero_iff.mp (hA0.resolve_left hbn))
-        obtain ⟨ν, hν⟩ := Module.End.exists_eigenvalue
-          (β • Dtinv + b • (Dtinv * M)).mulVecLin
-        obtain ⟨v, hv⟩ := hν.exists_hasEigenvector
-        exact hno_common v hv.2 0 ν ⟨by simp [hα0, ha0], hv.apply_eq_smul⟩
-      · by_cases hb0 : b = 0
-        · have hβ0 : β = 0 := by
-            have hC0 : C = 0 := hAC.2
-            simp only [C, hb0, norm_zero, zero_pow two_ne_zero, zero_mul, zero_sub, x₂, mul_zero,
-              Complex.zero_re, mul_zero, sub_zero, neg_eq_zero, mul_eq_zero] at hC0
-            have han : ‖a‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr ha0)
-            exact norm_eq_zero.mp (sq_eq_zero_iff.mp (hC0.resolve_left han))
-          obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue (α • Dt + a • M).mulVecLin
-          obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
-          exact hno_common v hv.2 μ 0 ⟨hv.apply_eq_smul, by simp [hβ0, hb0]⟩
-        · -- Both a ≠ 0 and b ≠ 0: α = u a, β = w b, B₀ = r₀² exact square!
-          have han_pos : 0 < ‖a‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr ha0)
-          have hbn_pos : 0 < ‖b‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hb0)
-          let u : ℝ := x₁ / ‖a‖ ^ 2
-          let w : ℝ := x₂ / ‖b‖ ^ 2
-          have hα_eq : α = (u : ℂ) * a := by
-            have h1 : star α * a = (x₁ : ℂ) :=
-              Complex.ext rfl (by rw [Complex.ofReal_im]; exact hY.1)
-            have h2 : star a * α = (x₁ : ℂ) := by
-              have := congrArg star h1; simpa [star_mul', mul_comm] using this
-            have h3 : star a * α = star a * ((u : ℂ) * a) := by
-              rw [h2, mul_left_comm, hnormC a]
-              simp only [u, Complex.ofReal_div]
-              rw [div_mul_cancel₀ _ (Complex.ofReal_ne_zero.mpr han_pos.ne')]
-            exact mul_left_cancel₀ (star_ne_zero.mpr ha0) h3
-          have hβ_eq : β = (w : ℂ) * b := by
-            have h1 : star β * b = (x₂ : ℂ) :=
-              Complex.ext rfl (by rw [Complex.ofReal_im]; exact hY.2)
-            have h2 : star b * β = (x₂ : ℂ) := by
-              have := congrArg star h1; simpa [star_mul', mul_comm] using this
-            have h3 : star b * β = star b * ((w : ℂ) * b) := by
-              rw [h2, mul_left_comm, hnormC b]
-              simp only [w, Complex.ofReal_div]
-              rw [div_mul_cancel₀ _ (Complex.ofReal_ne_zero.mpr hbn_pos.ne')]
-            exact mul_left_cancel₀ (star_ne_zero.mpr hb0) h3
-          have hx₁_eq : x₁ = u * ‖a‖ ^ 2 := by simp only [u]; field_simp [han_pos.ne']
-          have hx₂_eq : x₂ = w * ‖b‖ ^ 2 := by simp only [w]; field_simp [hbn_pos.ne']
-          have hαn : ‖α‖ ^ 2 = u ^ 2 * ‖a‖ ^ 2 := by
-            rw [hα_eq, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-          have hβn : ‖β‖ ^ 2 = w ^ 2 * ‖b‖ ^ 2 := by
-            rw [hβ_eq, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-          have hc₁_eq : c₁ = ‖b‖ ^ 2 * u ^ 2 + c₂ * u := by
-            have hA0 : A = 0 := hAC.1
-            simp only [A, hαn, hx₁_eq] at hA0
-            have : ‖a‖ ^ 2 * (c₁ - (‖b‖ ^ 2 * u ^ 2 + c₂ * u)) = 0 := by linear_combination hA0
-            exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left han_pos.ne')
-          have hc₀_eq : c₀ = ‖a‖ ^ 2 * w ^ 2 + c₂ * w := by
-            have hC0 : C = 0 := hAC.2
-            simp only [C, hβn, hx₂_eq] at hC0
-            have : ‖b‖ ^ 2 * (c₀ - (‖a‖ ^ 2 * w ^ 2 + c₂ * w)) = 0 := by linear_combination hC0
-            exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hbn_pos.ne')
-          let r₀ : ℝ := ‖a‖ ^ 2 * w + ‖b‖ ^ 2 * u + c₂ / 2
-          have hB₀_sq : B₀ = r₀ ^ 2 := by
-            simp only [B₀, r₀, hc₀_eq, hc₁_eq, hx₁_eq, hx₂_eq, hY.1, hY.2]; ring
-          have hXplus : X + (r₀ : ℂ) • (1 : Mat4) =
-              Dhalf * (M + (u : ℂ) • Dt + (w : ℂ) • (1 : Mat4)) * Dhalf := by
-            have hdiag : Rmat + (r₀ : ℂ) • (1 : Mat4) =
-                Dhalf * ((u : ℂ) • Dt + (w : ℂ) • (1 : Mat4)) * Dhalf := by
-              ext i j; by_cases hij : i = j
-              · subst hij
-                have hti : t i ≠ 0 := (ht_pos i).ne'
-                have hr_eq : r i + r₀ = d i * (u * t i + w) := by
-                  simp only [r, r₀, d, hx₁_eq, hx₂_eq]; field_simp [hti]; ring
-                simp only [Rmat, Dhalf, Dt, Matrix.add_apply, Matrix.smul_apply, diagonal_apply_eq,
-                  one_apply_eq, diagonal_mul, mul_diagonal, smul_eq_mul, mul_one]
-                rw [← Complex.ofReal_add, hr_eq, ← hsd_sq i]
-                push_cast; ring
-              · simp [Rmat, Dhalf, Dt, diagonal_mul, mul_diagonal, diagonal_apply_ne _ hij,
-                  one_apply_ne hij]
-            calc X + (r₀ : ℂ) • (1 : Mat4)
-                = Dhalf * M * Dhalf + (Rmat + (r₀ : ℂ) • (1 : Mat4)) := by simp only [X, add_assoc]
-              _ = Dhalf * M * Dhalf + Dhalf * ((u : ℂ) • Dt + (w : ℂ) • (1 : Mat4)) * Dhalf := by
-                  rw [hdiag]
-              _ = Dhalf * (M + (u : ℂ) • Dt + (w : ℂ) • (1 : Mat4)) * Dhalf := by
-                  simp only [Matrix.mul_add, Matrix.add_mul, add_assoc]
-          have hfac : (X - (r₀ : ℂ) • (1 : Mat4)) * (X + (r₀ : ℂ) • (1 : Mat4)) = 0 := by
-            simp only [Matrix.sub_mul, Matrix.mul_add, Matrix.mul_smul, Matrix.smul_mul,
-              Matrix.one_mul, Matrix.mul_one, hXsq_B0, hB₀_sq, Complex.ofReal_pow]
-            ext i j
-            simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
-              smul_eq_mul]
-            ring
-          by_cases hsing : ∃ z : Fin 4 → ℂ, z ≠ 0 ∧ (X + (r₀ : ℂ) • (1 : Mat4)) *ᵥ z = 0
-          · obtain ⟨z, hzne, hz0⟩ := hsing
-            let v : Fin 4 → ℂ := Dhalf *ᵥ z
-            have hvne : v ≠ 0 := fun h0 ↦ hzne <| funext fun j ↦ by
-              have hj := congrFun h0 j
-              simp only [v, Dhalf, mulVec_diagonal, Pi.zero_apply] at hj
-              exact (mul_eq_zero.mp hj).resolve_left (Complex.ofReal_ne_zero.mpr (hsd_pos j).ne')
-            have hMv_eq : (M + (u : ℂ) • Dt + (w : ℂ) • (1 : Mat4)) *ᵥ v = 0 := by
-              rw [hXplus, ← mulVec_mulVec, ← mulVec_mulVec] at hz0
-              ext j; have hj := congrFun hz0 j
-              simp only [Dhalf, mulVec_diagonal, Pi.zero_apply] at hj
-              exact (mul_eq_zero.mp hj).resolve_left (Complex.ofReal_ne_zero.mpr (hsd_pos j).ne')
-            have hMv : M *ᵥ v = -((u : ℂ) • (Dt *ᵥ v)) - (w : ℂ) • v := by
-              ext j; have hj := congrFun hMv_eq j
-              simp only [add_mulVec, smul_mulVec, one_mulVec, Pi.add_apply, Pi.sub_apply,
-                Pi.neg_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hj ⊢
-              linear_combination hj
-            have hUv : (α • Dt + a • M) *ᵥ v = (-(a * (w : ℂ))) • v := by
-              rw [hα_eq, add_mulVec, smul_mulVec, smul_mulVec, hMv]
-              ext j; simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply,
-                smul_eq_mul]; ring
-            have hVv : (β • Dtinv + b • (Dtinv * M)) *ᵥ v = (-(b * (u : ℂ))) • v := by
-              rw [hβ_eq, add_mulVec, smul_mulVec, smul_mulVec, ← mulVec_mulVec, hMv]
-              simp only [mulVec_sub, mulVec_neg, mulVec_smul, mulVec_mulVec, hDtinvDt, one_mulVec]
-              ext j; simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply,
-                smul_eq_mul]; ring
-            exact hno_common v hvne _ _ ⟨hUv, hVv⟩
-          · push Not at hsing
-            have hker0 : LinearMap.ker (X + (r₀ : ℂ) • (1 : Mat4)).mulVecLin = ⊥ := by
-              rw [eq_bot_iff]; intro z hz; rw [Submodule.mem_bot]
-              by_contra hzne; exact hsing z hzne hz
-            have hsurj : Function.Surjective (X + (r₀ : ℂ) • (1 : Mat4)).mulVecLin :=
-              LinearMap.range_eq_top.mp (Submodule.eq_top_of_finrank_eq (by
-                have hrn := LinearMap.finrank_range_add_finrank_ker
-                  (X + (r₀ : ℂ) • (1 : Mat4)).mulVecLin
-                rw [hker0, finrank_bot, add_zero] at hrn; exact hrn))
-            have hX_eq_r0 : X = (r₀ : ℂ) • (1 : Mat4) := by
-              have hsub0 : X - (r₀ : ℂ) • (1 : Mat4) = 0 := by
-                ext i j
-                obtain ⟨z, hz⟩ := hsurj (Pi.single j (1 : ℂ))
-                have hmv : (X - (r₀ : ℂ) • (1 : Mat4)) *ᵥ Pi.single j (1 : ℂ) = 0 := by
-                  rw [← hz, mulVecLin_apply, mulVec_mulVec, hfac, zero_mulVec]
-                simpa [mulVec_single_one] using congrFun hmv i
-              exact sub_eq_zero.mp hsub0
-            have hMdiag : ∀ i j : Fin 4, i ≠ j → M i j = 0 := fun i j hij ↦ by
-              have h1 := congrFun (congrFun hX_eq_r0 i) j
-              simp only [X, Dhalf, Rmat, Matrix.add_apply, Matrix.smul_apply, diagonal_mul,
-                mul_diagonal, diagonal_apply_ne _ hij, one_apply_ne hij, add_zero, smul_eq_mul,
-                mul_zero] at h1
-              have h2 := (mul_eq_zero.mp h1).resolve_right
-                (Complex.ofReal_ne_zero.mpr (hsd_pos j).ne')
-              exact (mul_eq_zero.mp h2).resolve_left (Complex.ofReal_ne_zero.mpr (hsd_pos i).ne')
-            exact hkill_part 0 1 2 3 (by decide) (by decide) (by decide) (by decide) (by decide)
-              (by decide) fun i j hij ↦ hMdiag i j (by
-                rcases hij with ⟨rfl | rfl, rfl | rfl⟩ | ⟨rfl | rfl, rfl | rfl⟩ <;> decide)
+      rcases weighted_scalar_square_eigenvector_or_diagonal ht_pos hsd_pos hab
+          hsd_sq hAC hY hXsq_B0 with ⟨v, hv, μ, ν, hUv, hVv⟩ | hMdiag
+      · exact hno_common v hv μ ν ⟨hUv, hVv⟩
+      · exact hkill_part 0 1 2 3 (by decide) (by decide) (by decide) (by decide) (by decide)
+          (by decide) fun i j hij ↦ hMdiag i j (by
+            rcases hij with ⟨rfl | rfl, rfl | rfl⟩ | ⟨rfl | rfl, rfl | rfl⟩ <;> decide)
 
 end Kraus
 

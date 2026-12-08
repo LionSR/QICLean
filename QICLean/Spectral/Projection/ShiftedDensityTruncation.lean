@@ -196,9 +196,8 @@ theorem PosSemidef.range_shiftedPowerHead (hA : A.PosSemidef) {b : ℝ}
 /-- The head and the threshold projection have the same rank. -/
 theorem PosSemidef.rank_shiftedPowerHead (hA : A.PosSemidef) {b : ℝ}
     (hb : 0 < b) (r : ℝ) : (shiftedPowerHead A b r).rank = (spectralProjectionGE A b).rank := by
-  change Module.finrank ℂ (LinearMap.range (shiftedPowerHead A b r).mulVecLin) =
-    Module.finrank ℂ (LinearMap.range (spectralProjectionGE A b).mulVecLin)
-  rw [hA.range_shiftedPowerHead hb r]
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin,
+    hA.range_shiftedPowerHead hb r]
 
 /-- The closed-threshold spectral counting bound, with no trace-one assumption. -/
 theorem PosSemidef.mul_rank_spectralProjectionGE_le_trace (hA : A.PosSemidef) (b : ℝ) :

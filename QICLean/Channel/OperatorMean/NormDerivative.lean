@@ -93,20 +93,28 @@ theorem integral_fourierWeight_mul_re_sum {κ : Type*} [Fintype κ] (z : κ → 
       (∑ k, β k * (Real.sinhRatio (1 / 4) (z k) : ℂ)).re := by
   have hint : ∀ k, Integrable fun u : ℝ => β k * (cexp (I * u * z k) * (fourierWeight u : ℂ)) :=
     fun k => (integrable_cexp_mul_fourierWeight (z k)).const_mul _
+  let term (k : κ) (u : ℝ) : ℂ := β k * (cexp (I * u * z k) * (fourierWeight u : ℂ))
+  have hpoint (u : ℝ) :
+      fourierWeight u * (∑ k, β k * cexp (I * u * z k)).re = (∑ k, term k u).re := by
+    rw [← Complex.re_ofReal_mul, Finset.mul_sum]
+    apply congrArg Complex.re
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    change _ = β k * (cexp (I * u * z k) * (fourierWeight u : ℂ))
+    ac_rfl
+  have hintSum : Integrable fun u : ℝ ↦ ∑ k, term k u :=
+    integrable_finsetSum _ fun k _ ↦ hint k
+  have hterm (k : κ) :
+      (∫ u : ℝ, term k u) = β k * (Real.sinhRatio (1 / 4) (z k) : ℂ) := by
+    dsimp only [term]
+    rw [integral_const_mul, Complex.integral_exp_mul_sinhRatioDensity quarter_mem_Ioo]
   calc ∫ u : ℝ, fourierWeight u * (∑ k, β k * cexp (I * u * z k)).re
-      = ∫ u : ℝ, (∑ k, β k * (cexp (I * u * z k) * (fourierWeight u : ℂ))).re := by
-        congr 1; funext u
-        rw [← Complex.re_ofReal_mul, Finset.mul_sum]
-        congr 1
-        refine Finset.sum_congr rfl fun k _ => ?_
-        ring
-    _ = (∫ u : ℝ, ∑ k, β k * (cexp (I * u * z k) * (fourierWeight u : ℂ))).re :=
-        integral_re (integrable_finsetSum _ fun k _ => hint k)
+      = ∫ u : ℝ, (∑ k, term k u).re := integral_congr_ae (Eventually.of_forall hpoint)
+    _ = (∫ u : ℝ, ∑ k, term k u).re := integral_re hintSum
+    _ = (∑ k, ∫ u : ℝ, term k u).re :=
+        congrArg Complex.re (integral_finsetSum _ fun k _ ↦ hint k)
     _ = (∑ k, β k * (Real.sinhRatio (1 / 4) (z k) : ℂ)).re := by
-        rw [integral_finsetSum _ fun k _ => hint k]
-        congr 1
-        refine Finset.sum_congr rfl fun k _ => ?_
-        rw [integral_const_mul, Complex.integral_exp_mul_sinhRatioDensity quarter_mem_Ioo]
+        apply congrArg Complex.re
+        exact Finset.sum_congr rfl fun k _ ↦ hterm k
 
 /-! ### Spectral coordinates -/
 
@@ -151,7 +159,7 @@ theorem imagPow_eq_eigen {M : Matrix n n ℂ} (hM : M.IsHermitian) (u : ℝ) :
     rw [hUinv]
     have : diagonal (fun i => ((-u : ℝ) : ℂ) * (I * (Real.log (hM.eigenvalues i) : ℂ))) =
         (-u : ℝ) • (I • diagonal (fun i => ((Real.log (hM.eigenvalues i) : ℝ) : ℂ))) := by
-      ext i j; simp only [diagonal_apply, smul_apply]; split_ifs <;> simp [Complex.real_smul]
+      ext i j; simp only [diagonal_apply, Matrix.smul_apply]; split_ifs <;> simp [Complex.real_smul]
     rw [this]
     simp only [Matrix.mul_smul, Matrix.smul_mul]
   rw [hsm, Matrix.exp_conj _ _ hunit, exp_diagonal, Pi.exp_def, hUinv]
@@ -376,7 +384,7 @@ theorem relation_eigen {M G' D : Matrix n n ℂ} (hM : M.PosDef)
   simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc, hc, hUU, Matrix.mul_one,
     Matrix.mul_zero, Matrix.zero_mul] at h2
   have h3 := congrFun (congrFun h2 r) t
-  simp only [← Matrix.mul_assoc, add_apply, zero_apply, mul_diagonal, diagonal_mul,
+  simp only [← Matrix.mul_assoc, Matrix.add_apply, Matrix.zero_apply, mul_diagonal, diagonal_mul,
     diagonal_mul_diagonal] at h3
   have e : ∀ i, ((x i : ℝ) : ℂ) * ((x i ^ (-(1 / 2) : ℝ) : ℝ) : ℂ) =
       ((x i ^ (1 / 2 : ℝ) : ℝ) : ℂ) := by

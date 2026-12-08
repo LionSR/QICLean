@@ -188,6 +188,16 @@ theorem tendsto_phaseFam_mul [Nonempty X] [Nonempty U] [Nonempty F] {n m : Type*
       exact norm_cpow_imag_eq_one (affF_pos hc hε.1 hε.2 le_rfl) v) hY hK
   exact h
 
+private theorem mul_hatPhase_mul_sqrtSpec_eq_zero {n : Type*} [Fintype n] [DecidableEq n]
+    {M : Matrix n n ℂ} (hM : M.IsHermitian) (u : ℝ) (K : Matrix n n ℂ)
+    (hK : K * sqrtSpec hM = 0) : K * (hatPhase hM u * sqrtSpec hM) = 0 := by
+  have hcomm : hatPhase hM u * sqrtSpec hM = sqrtSpec hM * hatPhase hM u := by
+    rw [hatPhase, sqrtSpec, spectralFun_mul, spectralFun_mul, mul_comm]
+  rw [hcomm, ← Matrix.mul_assoc, hK, Matrix.zero_mul]
+
+set_option maxRecDepth 2048 in
+set_option maxHeartbeats 500000 in
+-- The marginal estimate reduces through the singular spectral factors.
 /-- **Marginal-phase comparison** (area-law manuscript, Lemma 5.2,
 `lem:conditional-phases`, `04-conditional.tex`, lines 321–339).  For a density matrix `ρ`
 on `x (U F)`, possibly singular, `d = dim x`, `η = I(x:F|U)_ρ` and every real `u`,
@@ -243,14 +253,8 @@ theorem norm_phaseDifference_le (htr : ρ.trace = 1) (u : ℝ) :
       exact (tendsto_cpow_affF hk' _).mul (tendsto_rpow_affF 1 _ _ (by norm_num))
   -- the `UF` phase
   have hUF := tendsto_phaseFam_mul (X := X) (U := U) (F := F) hUFP (c := Fintype.card X) hcX
-    (-u) oneKron hQP (by
-    change ((1 : Matrix X X ℂ) ⊗ₖ kerProj hUFP.1) * (hatPhase hρH u * sqrtSpec hρH) = 0
-    have hcomm : hatPhase hρH u * sqrtSpec hρH = sqrtSpec hρH * hatPhase hρH u := by
-      rw [hatPhase, sqrtSpec, spectralFun_mul, spectralFun_mul, mul_comm]
-    have h0 := one_kronecker_kerProj_mul_sqrtSpec hρ hUFP.1
-    rw [hcomm, ← Matrix.mul_assoc]
-    erw [h0]
-    rw [Matrix.zero_mul])
+    (-u) oneKron hQP
+    (mul_hatPhase_mul_sqrtSpec_eq_zero hρH u _ (one_kronecker_kerProj_mul_sqrtSpec hρ hUFP.1))
   -- the `xU` phase
   have hXU := tendsto_phaseFam_mul (X := X) (U := U) (F := F) hsP (c := Fintype.card F) hcF u
     (embedFLin (X := X) (U := U) (F := F)) hP (embedF_kerProj_mul_sqrtSpec hρ)
@@ -352,6 +356,17 @@ theorem norm_toLp_sq_eq_re {n : Type*} [Fintype n] (v : n → ℂ) :
   rw [@norm_sq_eq_re_inner ℂ, EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
   rfl
 
+omit [DecidableEq P] in
+private theorem trace_sqrtSpec_filter {S : Type*} [Fintype S] [DecidableEq S]
+    {ρ : Matrix S S ℂ} (hρ : ρ.PosSemidef) (T : Matrix S S ℂ) :
+    ((T * sqrtSpec hρ.1)ᴴ * (T * sqrtSpec hρ.1)).trace = (ρ * (Tᴴ * T)).trace := by
+  rw [conjTranspose_mul, sqrtSpec_conjTranspose]
+  calc
+    _ = (sqrtSpec hρ.1 * (Tᴴ * T) * sqrtSpec hρ.1).trace := by
+      simp only [Matrix.mul_assoc]
+    _ = (sqrtSpec hρ.1 * (sqrtSpec hρ.1 * (Tᴴ * T))).trace := trace_mul_comm _ _
+    _ = _ := by rw [← Matrix.mul_assoc, sqrtSpec_mul_self hρ]
+
 /-- For a vector `θ` on `S ⊗ P` with marginal `ρ` on `S` and an operator `T` on `S`,
 `‖(T ⊗ I_P) θ‖ = ‖T √ρ‖₂`.  Area-law manuscript, `04-conditional.tex`, line 453. -/
 theorem norm_kronecker_one_mulVec {S : Type*} [Fintype S] [DecidableEq S]
@@ -360,16 +375,19 @@ theorem norm_kronecker_one_mulVec {S : Type*} [Fintype S] [DecidableEq S]
       ‖(WithLp.toLp 2
           (vec (T * sqrtSpec ((posSemidef_vecMulVec_self_star θ).partialTraceRight).1)) :
         EuclideanSpace ℂ (S × S))‖ := by
-  set hρ := (posSemidef_vecMulVec_self_star θ).partialTraceRight
+  let W := vecMulVec θ (star θ)
+  let ρ := partialTraceRight W
+  have hρ : ρ.PosSemidef := (posSemidef_vecMulVec_self_star θ).partialTraceRight
   refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-  rw [norm_toLp_sq_eq_re, norm_toLp_sq_eq_re, star_vec_dotProduct_vec, star_mulVec_dotProduct,
-    mulVec_mulVec, dotProduct_mulVec_eq_trace, conjTranspose_kronecker, conjTranspose_one,
-    ← mul_kronecker_mul, Matrix.one_mul, trace_mul_comm, ← trace_partialTraceRight_mul,
-    conjTranspose_mul, sqrtSpec_conjTranspose]
-  conv_rhs => rw [Matrix.mul_assoc, trace_mul_comm]
-  simp only [Matrix.mul_assoc]
-  erw [sqrtSpec_mul_self hρ]
-  rw [trace_mul_comm, Matrix.mul_assoc]
+  have hleft : ‖(WithLp.toLp 2 ((T ⊗ₖ (1 : Matrix P P ℂ)) *ᵥ θ) :
+      EuclideanSpace ℂ (S × P))‖ ^ 2 = (ρ * (Tᴴ * T)).trace.re := by
+    rw [norm_toLp_sq_eq_re, star_mulVec_dotProduct, mulVec_mulVec,
+      dotProduct_mulVec_eq_trace, conjTranspose_kronecker, conjTranspose_one,
+      ← mul_kronecker_mul, Matrix.one_mul, trace_mul_comm, ← trace_partialTraceRight_mul]
+  have hright : ‖(WithLp.toLp 2 (vec (T * sqrtSpec hρ.1)) :
+      EuclideanSpace ℂ (S × S))‖ ^ 2 = (ρ * (Tᴴ * T)).trace.re := by
+    rw [norm_toLp_sq_eq_re, star_vec_dotProduct_vec, trace_sqrtSpec_filter hρ T]
+  exact hleft.trans hright.symm
 
 /-- **Marginal-phase comparison** (area-law manuscript, Lemma 5.2,
 `lem:conditional-phases`, `04-conditional.tex`, lines 321–339).  Let `θ` be a unit vector

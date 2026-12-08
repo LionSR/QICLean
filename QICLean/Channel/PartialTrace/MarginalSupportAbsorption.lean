@@ -498,8 +498,8 @@ theorem PosSemidef.rank_le_rank_partialTraceRight_mul_rank_partialTraceLeft
   have hρdim := ρ.mulVecLin.finrank_range_add_finrank_ker
   have hωdim := ω.mulVecLin.finrank_range_add_finrank_ker
   rw [← rank_kronecker]
-  change Module.finrank ℂ (LinearMap.range ρ.mulVecLin) ≤
-    Module.finrank ℂ (LinearMap.range ω.mulVecLin)
+  change ρ.rank ≤ ω.rank
+  rw [← Matrix.finrank_range_mulVecLin ρ, ← Matrix.finrank_range_mulVecLin ω]
   omega
 
 end Matrix

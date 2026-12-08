@@ -92,34 +92,34 @@ def basisInclusion {ι κ : Type*} [DecidableEq ι] (e : κ ↪ ι) : Matrix ι 
 theorem basisInclusion_isIsometry {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     [DecidableEq κ] (e : κ ↪ ι) : (basisInclusion e).IsIsometry := by
   ext a b
-  simp [basisInclusion, mul_apply, one_apply, e.injective.eq_iff]
+  simp [basisInclusion, Matrix.mul_apply, Matrix.one_apply, e.injective.eq_iff]
 
 /-- The columns of `M * J_e` are the columns of `M` at the image of `e`. -/
 theorem mul_basisInclusion_apply {κ ι μ : Type*} [Fintype ι] [DecidableEq ι]
     (e : κ ↪ ι) (M : Matrix μ ι ℂ) (y : μ) (a : κ) :
     (M * basisInclusion e) y a = M y (e a) := by
-  simp [basisInclusion, mul_apply, one_apply]
+  simp [basisInclusion, Matrix.mul_apply, Matrix.one_apply]
 
 /-- The rows of `J_eᴴ * M` are the rows of `M` at the image of `e`. -/
 theorem conjTranspose_basisInclusion_mul_apply {κ ι μ : Type*} [Fintype ι]
     [DecidableEq ι] (e : κ ↪ ι) (M : Matrix ι μ ℂ) (a : κ) (x : μ) :
     ((basisInclusion e)ᴴ * M) a x = M (e a) x := by
-  simp [basisInclusion, mul_apply, one_apply]
+  simp [basisInclusion, Matrix.mul_apply, Matrix.one_apply]
 
 /-- The rows of `J_e * M` at the image of `e` are the rows of `M`. -/
 theorem basisInclusion_mul_apply_self {κ ι μ : Type*} [Fintype κ] [DecidableEq ι]
     (e : κ ↪ ι) (M : Matrix κ μ ℂ) (a : κ) (x : μ) :
     (basisInclusion e * M) (e a) x = M a x := by
-  rw [mul_apply, Finset.sum_eq_single a (fun b _ hb ↦ by
+  rw [Matrix.mul_apply, Finset.sum_eq_single a (fun b _ hb ↦ by
     simp [basisInclusion, e.injective.ne (Ne.symm hb)]) (by simp)]
-  simp [basisInclusion, one_apply]
+  simp [basisInclusion, Matrix.one_apply]
 
 /-- The rows of `J_e * M` outside the image of `e` vanish. -/
 theorem basisInclusion_mul_apply_of_notMem {κ ι μ : Type*} [Fintype κ] [DecidableEq ι]
     (e : κ ↪ ι) (M : Matrix κ μ ℂ) {y : ι} (hy : y ∉ Set.range e) (x : μ) :
     (basisInclusion e * M) y x = 0 := by
   refine Finset.sum_eq_zero fun a _ ↦ ?_
-  simp only [basisInclusion, submatrix_apply, id, one_apply]
+  simp only [basisInclusion, submatrix_apply, id, Matrix.one_apply]
   rw [ite_eq_right fun h ↦ absurd ⟨a, h.symm⟩ hy, zero_mul]
 
 /-- The columns of `M * J_eᴴ` at the image of `e` are the columns of `M`. -/
@@ -177,10 +177,11 @@ theorem basisInclusion_mul_basisInclusion {κ ι μ : Type*} [Fintype ι]
   rfl
 
 /-- Relabelling along an equivalence `σ` is conjugation by `J_σ`. -/
-theorem reindexAlgEquiv_eq_basisInclusion_mul {κ ι : Type*} [Fintype κ] [DecidableEq κ]
+theorem reindexAlgEquiv_eq_basisInclusion_mul {κ ι : Type*} [Fintype κ]
     [Fintype ι] [DecidableEq ι] (σ : κ ≃ ι) (ρ : Matrix κ κ ℂ) :
     reindexAlgEquiv ℂ ℂ σ ρ =
       basisInclusion σ.toEmbedding * ρ * (basisInclusion σ.toEmbedding)ᴴ := by
+  classical
   rw [basisInclusion_equiv_mul_mul_conjTranspose, coe_reindexAlgEquiv, reindex_apply]
 
 /-- If $YZ=1$, then the dressed Gram equation
@@ -665,12 +666,12 @@ variable {m n o m' n' : Type*} [Fintype m] [Fintype n] [DecidableEq m] [Decidabl
 /-- A member of the unitary group is unitary between its coordinate spaces. -/
 theorem isUnitaryBetween_coe_unitaryGroup (x : unitaryGroup m ℂ) :
     (x : Matrix m m ℂ).IsUnitaryBetween :=
-  (isUnitaryBetween_iff_mem_unitaryGroup _).mpr x.2
+  (isUnitaryBetween_iff_mem_unitaryGroup _).mpr x.property
 
 /-- The adjoint of a member of the unitary group is unitary between its coordinate spaces. -/
 theorem isUnitaryBetween_star_coe_unitaryGroup (x : unitaryGroup m ℂ) :
     (star (x : Matrix m m ℂ)).IsUnitaryBetween :=
-  (isUnitaryBetween_iff_mem_unitaryGroup _).mpr (Unitary.star_mem x.2)
+  (isUnitaryBetween_iff_mem_unitaryGroup _).mpr (Unitary.star_mem x.property)
 
 /-- Left multiplication by a unitary-between matrix preserves and reflects unitarity. -/
 theorem isUnitaryBetween_mul_iff_of_left [Fintype o] [DecidableEq o] {K : Matrix m n ℂ}

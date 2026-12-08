@@ -94,13 +94,13 @@ def threeCutEquiv (hAB : A ⊆ B) :
   right_inv p := by
     obtain ⟨⟨x, y⟩, z⟩ := p
     refine Prod.ext (Prod.ext ?_ ?_) ?_
-    · funext v; simp [v.2]
+    · funext v; simp [v.property]
     · funext v
-      have h := Finset.mem_sdiff.1 v.2
+      have h := Finset.mem_sdiff.1 v.property
       simp [h.1, h.2]
     · funext v
-      have hA : v.1 ∉ A := fun h ↦ v.2 (hAB h)
-      simp [hA, v.2]
+      have hA : v.val ∉ A := fun h ↦ v.property (hAB h)
+      simp [hA, v.property]
 
 variable {X} (hAB : A ⊆ B)
 
@@ -143,18 +143,18 @@ variable (X) in
 /-- The split of a configuration on `B` into its parts on `A` and on `B \ A`, for `A ⊆ B`. -/
 def subsetSplitEquiv (hAB : A ⊆ B) :
     RegionConfig X B ≃ RegionConfig X A × RegionConfig X (B \ A) where
-  toFun c := (fun v ↦ c ⟨v, hAB v.2⟩, fun v ↦ c ⟨v, (Finset.mem_sdiff.1 v.2).1⟩)
+  toFun c := (fun v ↦ c ⟨v, hAB v.property⟩, fun v ↦ c ⟨v, (Finset.mem_sdiff.1 v.property).1⟩)
   invFun p v :=
-    if hA : v.1 ∈ A then p.1 ⟨v, hA⟩ else p.2 ⟨v, Finset.mem_sdiff.2 ⟨v.2, hA⟩⟩
+    if hA : v.val ∈ A then p.1 ⟨v, hA⟩ else p.2 ⟨v, Finset.mem_sdiff.2 ⟨v.property, hA⟩⟩
   left_inv c := by
     funext v
-    by_cases hA : v.1 ∈ A <;> simp [hA]
+    by_cases hA : v.val ∈ A <;> simp [hA]
   right_inv p := by
     obtain ⟨x, y⟩ := p
     refine Prod.ext ?_ ?_
-    · funext v; simp [v.2]
+    · funext v; simp [v.property]
     · funext v
-      simp [(Finset.mem_sdiff.1 v.2).2]
+      simp [(Finset.mem_sdiff.1 v.property).2]
 
 /-- **The three-way coordinates refine the two-way cut at `B`**: they are the cut coordinates at
 `B` followed by the split of the part on `B` into its parts on `A` and `B \ A`. -/
@@ -185,7 +185,7 @@ theorem IsSupportedOn.reindex_threeCutEquiv_eq_kronecker_one
   change M ((threeCutEquiv X hAB).symm (p, z)) ((threeCutEquiv X hAB).symm (p', z')) =
     M ((threeCutEquiv X hAB).symm (p, z₀)) ((threeCutEquiv X hAB).symm (p', z₀)) *
       (1 : Matrix _ _ ℂ) z z'
-  simp only [one_apply, mul_ite, mul_one, mul_zero]
+  simp only [Matrix.one_apply, mul_ite, mul_one, mul_zero]
   split_ifs with hz
   · subst hz
     refine hM.apply_eq (fun v hv ↦ ?_) (fun v hv ↦ ?_) (fun v hv ↦ ?_)
@@ -204,9 +204,9 @@ theorem IsSupportedOn.reindex_threeCutEquiv_eq_kronecker_one
             (Finset.mem_sdiff.2 ⟨hvB, hA⟩)]
       · simp only [threeCutEquiv_symm_apply_of_not_mem hAB hvB]
   · obtain ⟨w, hw⟩ := Function.ne_iff.mp hz
-    refine hM.1 _ _ ⟨w.1, fun h ↦ w.2 (hDB h), ?_⟩
-    rwa [threeCutEquiv_symm_apply_of_not_mem hAB w.2,
-      threeCutEquiv_symm_apply_of_not_mem hAB w.2]
+    refine hM.1 _ _ ⟨w.val, fun h ↦ w.property (hDB h), ?_⟩
+    rwa [threeCutEquiv_symm_apply_of_not_mem hAB w.property,
+      threeCutEquiv_symm_apply_of_not_mem hAB w.property]
 
 omit [Fintype V] in
 /-- **An operator supported outside `A`** is, in three-way cut coordinates reassociated to
@@ -226,7 +226,7 @@ theorem IsSupportedOn.reindex_threeCutEquiv_eq_one_kronecker
       ((threeCutEquiv X hAB).symm ((x', y'), z')) =
     (1 : Matrix _ _ ℂ) x x' *
       M ((threeCutEquiv X hAB).symm ((x₀, y), z)) ((threeCutEquiv X hAB).symm ((x₀, y'), z'))
-  simp only [one_apply, ite_mul, one_mul, zero_mul]
+  simp only [Matrix.one_apply, ite_mul, one_mul, zero_mul]
   -- On the sites outside `A`, the coordinates do not depend on the part on `A`.
   have hout (x₁ x₂ : RegionConfig X A) (q : RegionConfig X (B \ A)) (r : ComplConfig X B)
       {v : V} (hv : v ∉ A) :
@@ -242,18 +242,20 @@ theorem IsSupportedOn.reindex_threeCutEquiv_eq_one_kronecker
     · simp only [threeCutEquiv_symm_apply_of_mem hAB hvA]
     · rw [hout x x₀ y z hvA, hout x x₀ y' z' hvA]
   · obtain ⟨w, hw⟩ := Function.ne_iff.mp hx
-    refine hM.1 _ _ ⟨w.1, fun h ↦ hnot _ h w.2, ?_⟩
-    rwa [threeCutEquiv_symm_apply_of_mem hAB w.2, threeCutEquiv_symm_apply_of_mem hAB w.2]
+    refine hM.1 _ _ ⟨w.val, fun h ↦ hnot _ h w.property, ?_⟩
+    rwa [threeCutEquiv_symm_apply_of_mem hAB w.property,
+      threeCutEquiv_symm_apply_of_mem hAB w.property]
 
 omit [∀ v, DecidableEq (X v)] in
 /-- In three-way cut coordinates, a product operator is the Kronecker product of its parts on
 `A`, on `B \ A` and on `Bᶜ`. -/
 theorem reindex_threeCutEquiv_piKronecker (m : (v : V) → Matrix (X v) (X v) ℂ) :
     reindex (threeCutEquiv X hAB) (threeCutEquiv X hAB) (piKronecker m) =
-      (piKronecker (ι := fun w : {v // v ∈ A} ↦ X w.1) (κ := fun w ↦ X w.1) (fun w ↦ m w.1) ⊗ₖ
-        piKronecker (ι := fun w : {v // v ∈ B \ A} ↦ X w.1) (κ := fun w ↦ X w.1)
-          (fun w ↦ m w.1)) ⊗ₖ
-        piKronecker (ι := fun w : {v // v ∉ B} ↦ X w.1) (κ := fun w ↦ X w.1) (fun w ↦ m w.1) := by
+      (piKronecker (ι := fun w : {v // v ∈ A} ↦ X w.val) (κ := fun w ↦ X w.val) (fun w ↦ m w.val) ⊗ₖ
+        piKronecker (ι := fun w : {v // v ∈ B \ A} ↦ X w.val) (κ := fun w ↦ X w.val)
+          (fun w ↦ m w.val)) ⊗ₖ
+        piKronecker (ι := fun w : {v // v ∉ B} ↦ X w.val) (κ := fun w ↦ X w.val)
+          (fun w ↦ m w.val) := by
   ext ⟨⟨x, y⟩, z⟩ ⟨⟨x', y'⟩, z'⟩
   simp only [reindex_apply, submatrix_apply, kroneckerMap_apply, piKronecker_apply]
   rw [← Finset.prod_mul_prod_compl B, ← Finset.prod_sdiff hAB,
@@ -264,28 +266,34 @@ theorem reindex_threeCutEquiv_piKronecker (m : (v : V) → Matrix (X v) (X v) �
   congr 1
   · congr 1
     · refine Finset.prod_congr rfl fun w _ ↦ ?_
-      rw [threeCutEquiv_symm_apply_of_mem hAB w.2, threeCutEquiv_symm_apply_of_mem hAB w.2]
+      rw [threeCutEquiv_symm_apply_of_mem hAB w.property,
+        threeCutEquiv_symm_apply_of_mem hAB w.property]
     · refine Finset.prod_congr rfl fun w _ ↦ ?_
-      rw [threeCutEquiv_symm_apply_of_mem_sdiff hAB w.2,
-        threeCutEquiv_symm_apply_of_mem_sdiff hAB w.2]
+      rw [threeCutEquiv_symm_apply_of_mem_sdiff hAB w.property,
+        threeCutEquiv_symm_apply_of_mem_sdiff hAB w.property]
   · refine Finset.prod_congr rfl fun w _ ↦ ?_
-    rw [threeCutEquiv_symm_apply_of_not_mem hAB w.2, threeCutEquiv_symm_apply_of_not_mem hAB w.2]
+    rw [threeCutEquiv_symm_apply_of_not_mem hAB w.property,
+      threeCutEquiv_symm_apply_of_not_mem hAB w.property]
 
 omit [DecidableEq V] [Fintype V] in
 /-- On the sites of a set `S`, the parts of a product operator that is the identity outside `D`
 are the identity when `S` misses `D`. -/
 private theorem piKronecker_restrict_eq_one {S : Finset V} {D : Finset V}
     {m : (v : V) → Matrix (X v) (X v) ℂ} (hm : ∀ v ∉ D, m v = 1) (hS : ∀ v ∈ S, v ∉ D) :
-    piKronecker (ι := fun w : {v // v ∈ S} ↦ X w.1) (κ := fun w ↦ X w.1) (fun w ↦ m w.1) = 1 := by
-  rw [show (fun w : {v // v ∈ S} ↦ m w.1) = fun w : {v // v ∈ S} ↦ (1 : Matrix (X w.1) (X w.1) ℂ)
-    from funext fun w ↦ hm w.1 (hS w.1 w.2), piKronecker_one]
+    piKronecker (ι := fun w : {v // v ∈ S} ↦ X w.val) (κ := fun w ↦ X w.val)
+      (fun w ↦ m w.val) = 1 := by
+  rw [show (fun w : {v // v ∈ S} ↦ m w.val) =
+      fun w : {v // v ∈ S} ↦ (1 : Matrix (X w.val) (X w.val) ℂ)
+    from funext fun w ↦ hm w.val (hS w.val w.property), piKronecker_one]
 
 /-- The same for the sites outside `B`, when `D ⊆ B`. -/
 private theorem piKronecker_compl_eq_one {D : Finset V} (hDB : D ⊆ B)
     {m : (v : V) → Matrix (X v) (X v) ℂ} (hm : ∀ v ∉ D, m v = 1) :
-    piKronecker (ι := fun w : {v // v ∉ B} ↦ X w.1) (κ := fun w ↦ X w.1) (fun w ↦ m w.1) = 1 := by
-  rw [show (fun w : {v // v ∉ B} ↦ m w.1) = fun w : {v // v ∉ B} ↦ (1 : Matrix (X w.1) (X w.1) ℂ)
-    from funext fun w ↦ hm w.1 fun h ↦ w.2 (hDB h), piKronecker_one]
+    piKronecker (ι := fun w : {v // v ∉ B} ↦ X w.val) (κ := fun w ↦ X w.val)
+      (fun w ↦ m w.val) = 1 := by
+  rw [show (fun w : {v // v ∉ B} ↦ m w.val) =
+      fun w : {v // v ∉ B} ↦ (1 : Matrix (X w.val) (X w.val) ℂ)
+    from funext fun w ↦ hm w.val fun h ↦ w.property (hDB h), piKronecker_one]
 
 variable [∀ v, Fintype (X v)]
 
@@ -317,10 +325,10 @@ theorem exists_reindex_threeCutEquiv_eq_kronecker_one {M : Matrix (Config X) (Co
         K ⊗ₖ (1 : Matrix (ComplConfig X B) (ComplConfig X B) ℂ) := by
   refine exists_reindex_eq_of_mem_supportedOperators (threeCutEquiv X hAB)
     ((kroneckerBilinear (R := ℂ)).flip (1 : Matrix (ComplConfig X B) (ComplConfig X B) ℂ))
-    (fun m hm ↦ ⟨piKronecker (ι := fun w : {v // v ∈ A} ↦ X w.1) (κ := fun w ↦ X w.1)
-      (fun w ↦ m w.1) ⊗ₖ
-      piKronecker (ι := fun w : {v // v ∈ B \ A} ↦ X w.1) (κ := fun w ↦ X w.1)
-      (fun w ↦ m w.1), ?_⟩) hM
+    (fun m hm ↦ ⟨piKronecker (ι := fun w : {v // v ∈ A} ↦ X w.val) (κ := fun w ↦ X w.val)
+      (fun w ↦ m w.val) ⊗ₖ
+      piKronecker (ι := fun w : {v // v ∈ B \ A} ↦ X w.val) (κ := fun w ↦ X w.val)
+      (fun w ↦ m w.val), ?_⟩) hM
   rw [reindex_threeCutEquiv_piKronecker hAB m, piKronecker_compl_eq_one subset_rfl hm]
   rfl
 
@@ -337,8 +345,8 @@ theorem exists_reindex_threeCutEquiv_eq_kronecker_one_kronecker_one {D : Finset 
       (1 : Matrix (ComplConfig X B) (ComplConfig X B) ℂ)).comp
       ((kroneckerBilinear (R := ℂ)).flip
         (1 : Matrix (RegionConfig X (B \ A)) (RegionConfig X (B \ A)) ℂ)))
-    (fun m hm ↦ ⟨piKronecker (ι := fun w : {v // v ∈ A} ↦ X w.1) (κ := fun w ↦ X w.1)
-      (fun w ↦ m w.1), ?_⟩) hM
+    (fun m hm ↦ ⟨piKronecker (ι := fun w : {v // v ∈ A} ↦ X w.val) (κ := fun w ↦ X w.val)
+      (fun w ↦ m w.val), ?_⟩) hM
   rw [reindex_threeCutEquiv_piKronecker hAB m, piKronecker_compl_eq_one (hD.trans hAB) hm,
     piKronecker_restrict_eq_one hm fun v hv hvD ↦ (Finset.mem_sdiff.1 hv).2 (hD hvD)]
   rfl
@@ -355,8 +363,8 @@ theorem exists_reindex_threeCutEquiv_eq_one_kronecker_kronecker_one {D : Finset 
     (((kroneckerBilinear (R := ℂ)).flip
       (1 : Matrix (ComplConfig X B) (ComplConfig X B) ℂ)).comp
       (kroneckerBilinear (R := ℂ) (1 : Matrix (RegionConfig X A) (RegionConfig X A) ℂ)))
-    (fun m hm ↦ ⟨piKronecker (ι := fun w : {v // v ∈ B \ A} ↦ X w.1) (κ := fun w ↦ X w.1)
-      (fun w ↦ m w.1), ?_⟩) hM
+    (fun m hm ↦ ⟨piKronecker (ι := fun w : {v // v ∈ B \ A} ↦ X w.val) (κ := fun w ↦ X w.val)
+      (fun w ↦ m w.val), ?_⟩) hM
   rw [reindex_threeCutEquiv_piKronecker hAB m,
     piKronecker_compl_eq_one (hD.trans Finset.sdiff_subset) hm,
     piKronecker_restrict_eq_one hm fun v hv hvD ↦ (Finset.mem_sdiff.1 (hD hvD)).2 hv]
@@ -373,8 +381,8 @@ theorem exists_reindex_threeCutEquiv_eq_one_kronecker {D : Finset V} (hD : D ⊆
   refine exists_reindex_eq_of_mem_supportedOperators (threeCutEquiv X hAB)
     (kroneckerBilinear (R := ℂ) (1 : Matrix (RegionConfig X A × RegionConfig X (B \ A))
       (RegionConfig X A × RegionConfig X (B \ A)) ℂ))
-    (fun m hm ↦ ⟨piKronecker (ι := fun w : {v // v ∉ B} ↦ X w.1) (κ := fun w ↦ X w.1)
-      (fun w ↦ m w.1), ?_⟩) hM
+    (fun m hm ↦ ⟨piKronecker (ι := fun w : {v // v ∉ B} ↦ X w.val) (κ := fun w ↦ X w.val)
+      (fun w ↦ m w.val), ?_⟩) hM
   rw [reindex_threeCutEquiv_piKronecker hAB m,
     piKronecker_restrict_eq_one hm fun v hv hvD ↦ Finset.mem_compl.1 (hD hvD) (hAB hv),
     piKronecker_restrict_eq_one hm fun v hv hvD ↦
@@ -396,10 +404,10 @@ theorem exists_reindex_threeCutEquiv_eq_reindex_one_kronecker {D : Finset V}
   refine exists_reindex_eq_of_mem_supportedOperators (threeCutEquiv X hAB)
     ((reindexLinearEquiv ℂ ℂ (Equiv.prodAssoc _ _ _).symm (Equiv.prodAssoc _ _ _).symm).toLinearMap
       ∘ₗ kroneckerBilinear (R := ℂ) (1 : Matrix (RegionConfig X A) (RegionConfig X A) ℂ))
-    (fun m hm ↦ ⟨piKronecker (ι := fun w : {v // v ∈ B \ A} ↦ X w.1) (κ := fun w ↦ X w.1)
-      (fun w ↦ m w.1) ⊗ₖ
-      piKronecker (ι := fun w : {v // v ∉ B} ↦ X w.1) (κ := fun w ↦ X w.1)
-      (fun w ↦ m w.1), ?_⟩) hM
+    (fun m hm ↦ ⟨piKronecker (ι := fun w : {v // v ∈ B \ A} ↦ X w.val) (κ := fun w ↦ X w.val)
+      (fun w ↦ m w.val) ⊗ₖ
+      piKronecker (ι := fun w : {v // v ∉ B} ↦ X w.val) (κ := fun w ↦ X w.val)
+      (fun w ↦ m w.val), ?_⟩) hM
   rw [reindex_threeCutEquiv_piKronecker hAB m,
     piKronecker_restrict_eq_one hm fun v hv hvD ↦ Finset.disjoint_left.1 hD hvD hv]
   change _ = reindex (Equiv.prodAssoc _ _ _).symm (Equiv.prodAssoc _ _ _).symm
@@ -451,8 +459,8 @@ theorem exists_reindex_threeCutEquiv_eq_kronecker_one_operatorSchmidtRank_le (hD
         e.symm ((x, y), z₀) v = γ y v := by
       dsimp only [γ]
       by_cases hvB : v.val ∈ B
-      · rw [threeCutEquiv_symm_apply_of_mem_sdiff hAB (Finset.mem_sdiff.2 ⟨hvB, v.2⟩),
-          threeCutEquiv_symm_apply_of_mem_sdiff hAB (Finset.mem_sdiff.2 ⟨hvB, v.2⟩)]
+      · rw [threeCutEquiv_symm_apply_of_mem_sdiff hAB (Finset.mem_sdiff.2 ⟨hvB, v.property⟩),
+          threeCutEquiv_symm_apply_of_mem_sdiff hAB (Finset.mem_sdiff.2 ⟨hvB, v.property⟩)]
       · rw [threeCutEquiv_symm_apply_of_not_mem hAB hvB,
           threeCutEquiv_symm_apply_of_not_mem hAB hvB]
     have hglue (x : RegionConfig (fun _ : V ↦ Fin q) A)
@@ -461,7 +469,7 @@ theorem exists_reindex_threeCutEquiv_eq_kronecker_one_operatorSchmidtRank_le (hD
       apply (cutEquiv (fun _ ↦ Fin q) A).injective
       rw [Equiv.apply_symm_apply]
       refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_)
-      · exact (threeCutEquiv_symm_apply_of_mem hAB (p := ((x, y), z₀)) v.2).symm
+      · exact (threeCutEquiv_symm_apply_of_mem hAB (p := ((x, y), z₀)) v.property).symm
       · exact (houtside x y v).symm
     have hslice (x x' : RegionConfig (fun _ : V ↦ Fin q) A)
         (y y' : RegionConfig (fun _ : V ↦ Fin q) (B \ A)) :
@@ -524,7 +532,7 @@ theorem exists_reindex_threeCutEquiv_eq_reindex_one_kronecker_operatorSchmidtRan
       dsimp only [γ]
       by_cases hvA : v.val ∈ A
       · rw [threeCutEquiv_symm_apply_of_mem hAB hvA, threeCutEquiv_symm_apply_of_mem hAB hvA]
-      · have hvB : v.val ∉ B := fun hvB ↦ v.2 (Finset.mem_sdiff.2 ⟨hvB, hvA⟩)
+      · have hvB : v.val ∉ B := fun hvB ↦ v.property (Finset.mem_sdiff.2 ⟨hvB, hvA⟩)
         rw [threeCutEquiv_symm_apply_of_not_mem hAB hvB,
           threeCutEquiv_symm_apply_of_not_mem hAB hvB]
     have hglue (y : RegionConfig (fun _ : V ↦ Fin q) (B \ A))
@@ -533,7 +541,7 @@ theorem exists_reindex_threeCutEquiv_eq_reindex_one_kronecker_operatorSchmidtRan
       apply (cutEquiv (fun _ ↦ Fin q) (B \ A)).injective
       rw [Equiv.apply_symm_apply]
       refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_)
-      · exact (threeCutEquiv_symm_apply_of_mem_sdiff hAB (p := ((x₀, y), z)) v.2).symm
+      · exact (threeCutEquiv_symm_apply_of_mem_sdiff hAB (p := ((x₀, y), z)) v.property).symm
       · exact (houtside y z v).symm
     have hslice (y y' : RegionConfig (fun _ : V ↦ Fin q) (B \ A))
         (z z' : ComplConfig (fun _ : V ↦ Fin q) B) :

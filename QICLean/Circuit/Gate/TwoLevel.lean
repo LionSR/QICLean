@@ -64,12 +64,12 @@ theorem twoLevelIdx_of_ne (hab : a ≠ b) : twoLevelIdx a b = 1 := by
 theorem twoLevel_mul [Fintype ι] (hab : a ≠ b) (g h : Matrix (Fin 2) (Fin 2) ℂ) :
     twoLevel a b g * twoLevel a b h = twoLevel a b (g * h) := by
   ext x y
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   by_cases hx : x = a ∨ x = b
   · by_cases hy : y = a ∨ y = b
     · rw [Finset.sum_eq_add_of_mem a b (Finset.mem_univ _) (Finset.mem_univ _) hab]
       · simp only [twoLevel, of_apply, hx, hy, true_or, or_true, and_self, ite_true,
-          twoLevelIdx_self, twoLevelIdx_of_ne hab, mul_apply, Fin.sum_univ_two]
+          twoLevelIdx_self, twoLevelIdx_of_ne hab, Matrix.mul_apply, Fin.sum_univ_two]
       · rintro z - ⟨hza, hzb⟩
         rw [twoLevel_apply_of_not_mem_right g x (by tauto)]
         rw [ite_eq_right (by rintro rfl; tauto), zero_mul]
@@ -84,7 +84,7 @@ theorem twoLevel_mul [Fintype ι] (hab : a ≠ b) (g h : Matrix (Fin 2) (Fin 2) 
 
 @[simp] theorem twoLevel_one (a b : ι) : twoLevel a b (1 : Matrix (Fin 2) (Fin 2) ℂ) = 1 := by
   ext x y
-  simp only [twoLevel, of_apply, one_apply]
+  simp only [twoLevel, of_apply, Matrix.one_apply]
   by_cases hxy : x = y
   · subst hxy; split_ifs <;> simp_all
   · have hidx : (x = a ∨ x = b) ∧ (y = a ∨ y = b) → twoLevelIdx a x ≠ twoLevelIdx a y := by
@@ -150,7 +150,7 @@ def quarterTwo : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; -1, 0]
 theorem rotTwo_mul (z w : ℂ) : rotTwo z * rotTwo w = rotTwo (z * w) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [rotTwo, mul_apply, Fin.sum_univ_two, Complex.mul_re, Complex.mul_im] <;> ring
+    simp [rotTwo, Matrix.mul_apply, Fin.sum_univ_two, Complex.mul_re, Complex.mul_im] <;> ring
 
 theorem rotTwo_one : rotTwo 1 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [rotTwo]
@@ -170,12 +170,12 @@ theorem rotTwo_mem_unitary {z : ℂ} (hz : ‖z‖ = 1) :
 theorem phaseTwo_mem_unitary : phaseTwo ∈ unitary (Matrix (Fin 2) (Fin 2) ℂ) := by
   rw [Unitary.mem_iff, star_eq_conjTranspose]
   constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [phaseTwo, mul_apply, Fin.sum_univ_two, conjTranspose_apply]
+    simp [phaseTwo, Matrix.mul_apply, Fin.sum_univ_two, conjTranspose_apply]
 
 theorem quarterTwo_mem_unitary : quarterTwo ∈ unitary (Matrix (Fin 2) (Fin 2) ℂ) := by
   rw [Unitary.mem_iff, star_eq_conjTranspose]
   constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [quarterTwo, mul_apply, Fin.sum_univ_two, conjTranspose_apply]
+    simp [quarterTwo, Matrix.mul_apply, Fin.sum_univ_two, conjTranspose_apply]
 
 theorem diagTwo_mem_unitary {ν : ℂ} (hν : ‖ν‖ = 1) :
     diagTwo ν ∈ unitary (Matrix (Fin 2) (Fin 2) ℂ) := by
@@ -184,7 +184,7 @@ theorem diagTwo_mem_unitary {ν : ℂ} (hν : ‖ν‖ = 1) :
   have h2 : ν * conj ν = 1 := by rw [mul_comm, h1]
   rw [Unitary.mem_iff, star_eq_conjTranspose]
   constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [diagTwo, mul_apply, Fin.sum_univ_two, conjTranspose_apply, h1, h2]
+    simp [diagTwo, Matrix.mul_apply, Fin.sum_univ_two, conjTranspose_apply, h1, h2]
 
 /-- A rotation by `w²` is the group commutator of the rotation by `w` and `diag(i, -i)`. -/
 theorem rotTwo_sq_eq_commutator {w : ℂ} :
@@ -192,7 +192,7 @@ theorem rotTwo_sq_eq_commutator {w : ℂ} :
   have h : phaseTwo * rotTwo (conj w) * phaseTwoᴴ = rotTwo w := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [phaseTwo, rotTwo, mul_apply, Fin.sum_univ_two, conjTranspose_apply] <;>
+      simp [phaseTwo, rotTwo, Matrix.mul_apply, Fin.sum_univ_two, conjTranspose_apply] <;>
       ring_nf <;> simp [Complex.I_sq]
   rw [Matrix.mul_assoc (rotTwo w * phaseTwo), Matrix.mul_assoc (rotTwo w), ← Matrix.mul_assoc
     phaseTwo, h, rotTwo_mul]
@@ -203,7 +203,8 @@ theorem diagTwo_sq_eq_commutator {w : ℂ} :
     diagTwo (w * w) = diagTwo w * quarterTwo * diagTwo (star w) * quarterTwoᴴ := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [diagTwo, quarterTwo, mul_apply, Fin.sum_univ_two, conjTranspose_apply]
+    simp [diagTwo, quarterTwo, Matrix.mul_apply, Fin.sum_univ_two,
+      conjTranspose_apply]
 
 /-! ### Rotations and phases of unit modulus -/
 
