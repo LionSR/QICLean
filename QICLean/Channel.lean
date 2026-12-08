@@ -25,6 +25,7 @@ import QICLean.Channel.Determinant.KrausRankTwo
 import QICLean.Channel.Determinant.PositiveExtremality
 import QICLean.Channel.Determinant.UnitaryCharacterization
 import QICLean.Channel.Dilation
+import QICLean.Channel.Distance
 import QICLean.Channel.Entanglement
 import QICLean.Channel.FixedPoint
 import QICLean.Channel.Gluing
