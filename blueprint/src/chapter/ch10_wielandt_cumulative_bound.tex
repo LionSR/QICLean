@@ -7615,3 +7615,778 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     $\gamma=\overline{\beta'}$, which yields
     (\ref{eq:ch10_biquad_degenerate_reduction}).
 \end{proof}
+
+\begin{definition}[Canonical Type~II Kronecker pencil and slice embedding]
+    \label{def:typeII_pencil_slice}
+    \lean{Kraus.typeIIBase1,
+        Kraus.typeIIBase2,
+        Kraus.typeIISliceLin,
+        Kraus.typeIISliceLin_apply,
+        Kraus.typeIISliceLin_inj}
+    \leanok
+    Define the canonical $3\times 6$ Type~II Kronecker pencil
+    $L_1\oplus L_2\oplus 0_{3\times 1}$ by the pair
+    \begin{align}
+        E_1=\begin{pmatrix}
+                1 & 0 & 0 & 0 & 0 & 0 \\
+                0 & 0 & 1 & 0 & 0 & 0 \\
+                0 & 0 & 0 & 1 & 0 & 0
+            \end{pmatrix},
+        \qquad
+        E_2=\begin{pmatrix}
+                0 & 1 & 0 & 0 & 0 & 0 \\
+                0 & 0 & 0 & 1 & 0 & 0 \\
+                0 & 0 & 0 & 0 & 1 & 0
+            \end{pmatrix}.
+        \label{eq:ch10_typeII_base}
+    \end{align}
+    For any $(u,v)\in\C^2$, define the linear embedding
+    $\Psi_{u,v}:\MN{3}\to M_{3\times 6}(\C)$ sending a matrix with columns
+    $(a\mid b\mid d)$ to the six-column matrix
+    \begin{align}
+        \Psi_{u,v}(a\mid b\mid d)
+        =\bigl(u a \;\big|\; v a \;\big|\; u^2 b \;\big|\; u v b \;\big|\;
+        v^2 b \;\big|\; d\bigr).
+        \label{eq:ch10_typeII_slice_lin}
+    \end{align}
+    Whenever $(u,v)\neq(0,0)$, the linear map $\Psi_{u,v}$ is injective.
+\end{definition}
+
+\begin{theorem}[Type~II Kronecker pencil coordinates and $M_{3\times 6}$ slice obstruction]
+    \label{thm:confusability_typeII_pencil_obstruction}
+    \lean{Kraus.exists_typeII_pair_of_three_dim_leftKernel,
+        Kraus.exists_typeII_adapted_basis,
+        Kraus.finrank_le_four_of_typeII_cols234_zero,
+        Kraus.exists_rank_le_one_of_two_maps_from_plane,
+        Kraus.not_typeII_slices_of_finrank_sum_ge}
+    \leanok
+    \uses{def:typeI_horiz_stack, def:typeII_pencil_slice}
+    Let $Q'\in\MN{6}$ be a rank-$3$ idempotent ($Q'^2=Q'$) with $P'=\Id-Q'$.
+    \begin{enumerate}
+        \item (Existence of a Type~II pair.) If $K_{Q'}\subseteq\MN{6}$ is a
+              subspace of dimension at least $3$ satisfying $Q' A=0$ and
+              $\rank(A)=3$ for all $A\in K_{Q'}\setminus\{0\}$, and
+              $\dim_{\C}(\ker C_1\cap\ker C_2)\le 1$ for every linearly
+              independent pair $C_1,C_2\in K_{Q'}$, then there exist linearly
+              independent $C_1,C_2\in K_{Q'}$ with
+              $\dim_{\C}(\ker C_1\cap\ker C_2)=1$.
+        \item (Adapted Type~II basis.) For any $C_1,C_2\in\MN{6}$ with
+              $Q' C_1=Q' C_2=0$, $\rank(C_1)=\rank(C_2)=3$,
+              $\dim_{\C}(\ker C_1\cap\ker C_2)=1$, and
+              $\rank(\alpha C_1+\beta C_2)=3$ for all
+              $(\alpha,\beta)\neq(0,0)$, there exist invertible
+              $U_{\mathrm{out}},S_{\mathrm{in}}\in\MN{6}$ whose last three
+              columns of $U_{\mathrm{out}}$ lie in $\ran(Q')$ such that
+              $U_{\mathrm{out}}^{-1} C_k S_{\mathrm{in}}
+                  =\mathrm{embed}_{3\times 6}(E_k)$ for $k=1,2$.
+        \item (Three-column compression ceiling.) Any subspace
+              $H\subseteq M_{3\times 6}(\C)$ avoiding rank $1$ whose columns
+              $2,3,4$ vanish has $\dim_{\C} H\le 4$.
+        \item (Plane pencil eigenvector.) For any $2$-dimensional subspace
+              $U\subseteq\C^3$ and linear maps $T_1,T_2:U\to\C^3$, there exist
+              $u\in U\setminus\{0\}$ and scalars $\alpha,\beta,\gamma\in\C$
+              with $(\alpha,\beta)\neq(0,0)$ such that
+              $\alpha T_1(u)+\beta T_2(u)=\gamma u$.
+        \item (Pure $M_{3\times 6}$ Type~II slice-sum obstruction.) Let
+              $V_{P'}\subseteq M_{3\times 6}(\C)$ avoid rank $1$, and set
+              $W(u,v)=V_{P'}\cap\ran(\Psi_{u,v})$. Then the inequality
+              \begin{align}
+                  \dim_{\C} V_{P'}+2
+                  \le\dim_{\C} W(s,1)+\dim_{\C} W(1,0)+\dim_{\C} W(0,1)
+                  \label{eq:ch10_typeII_slice_sum}
+              \end{align}
+              cannot hold simultaneously for all $s\in\{1,2,3\}$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:confusability_gram_auxiliary_identities,
+        thm:determinantal_rank_avoiding_subspace_bound,
+        thm:confusability_typeI_pencil_invariants}
+    For~(1), pick three linearly independent elements
+    $C_1,C_2,C_3\in K_{Q'}$. If $\ker(C_1)\cap\ker(C_2)\neq\{0\}$, then
+    $(C_1,C_2)$ already has $1$-dimensional kernel intersection. Otherwise
+    place $(C_1,C_2)$ into Type~I normal form
+    (\ref{eq:ch10_typeI_normal_form}) by
+    Theorem~\ref{thm:confusability_typeI_pencil_invariants}(1) and write the
+    top three rows of $U_{\mathrm{out}}^{-1} C_3 S_{\mathrm{in}}$ as $(X\mid Y)$
+    (the bottom three rows vanish since $Q' C_3=0$). If $X$ is singular with
+    nonzero $w\in\ker(X)$, then $S_{\mathrm{in}}(w,0)$ lies in
+    $\ker(C_2)\cap\ker(C_3)$, giving $(C_2,C_3)$ a nontrivial kernel
+    intersection. Otherwise $X$ is invertible; choosing an eigenvalue
+    $\lambda\in\C$ of $X^{-1} Y$ yields a nonzero vector $v$ with
+    $Y v=\lambda X v$, so $S_{\mathrm{in}}(-\lambda v,v)$ lies in
+    $\ker(C_3)\cap\ker(C_1+\lambda C_2)$, forcing a $1$-dimensional kernel
+    intersection for the linearly independent pair $(C_1+\lambda C_2,C_3)$.
+
+    For~(2), set $K_1=\ker(C_1)$, $K_2=\ker(C_2)$, $K_0=K_1\cap K_2$
+    (dimension $1$), $A=C_1(K_2)$, and $B=C_2(K_1)$. Both $A$ and $B$ are
+    $2$-dimensional subspaces of the $3$-dimensional space $\ran(P')$, while
+    $\dim_{\C}(K_1+K_2)=5$; pick $x\notin K_1+K_2$. If $A=B$, then
+    $A\oplus\C(C_1 x)=\ran(P')$ (as $C_1 x\notin A$), so writing
+    $C_2 x=a+\lambda C_1 x$ with $a\in A$ puts
+    $\ran(C_2-\lambda C_1)\subseteq A$ (of dimension $2$), contradicting the
+    constant-rank-$3$ hypothesis $\rank(\alpha C_1+\beta C_2)=3$. Hence
+    $A\neq B$, forcing $A+B=\ran(P')$ and $\dim_{\C}(A\cap B)=1$. Decomposing
+    $C_1 x=C_1 k_2+w_2$ ($k_2\in K_2$, $w_2\in B\setminus A$) and
+    $C_2(x-k_2)=w_1+C_2 k_1$ ($k_1\in K_1$, $w_1\in A\setminus B$) yields
+    $e_3=x-k_2-k_1$ with $C_1 e_3=w_2$ and $C_2 e_3=w_1$. Choosing nonzero
+    $w_0\in A\cap B$ with $C_1 e_0=w_0=C_2 e_1$ ($e_0\in K_2$, $e_1\in K_1$),
+    $e_2\in K_2$ with $C_1 e_2=w_1$, $e_4\in K_1$ with $C_2 e_4=w_2$, and
+    nonzero $e_5\in K_0$ yields linearly independent bases
+    $S_{\mathrm{in}}=(e_0,\dots,e_5)$ and
+    $U_{\mathrm{out}}=(w_0,w_1,w_2,z_0,z_1,z_2)$ (where $\{z_0,z_1,z_2\}$ spans
+    $\ran(Q')$) placing $(C_1,C_2)$ into (\ref{eq:ch10_typeII_base}).
+
+    For~(3), dropping the vanishing columns $2,3,4$ embeds $H$
+    rank-preservingly into $\MN{3}$, where
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(1) gives
+    $\dim_{\C} H\le 4$.
+
+    For~(4), pick a nonzero linear functional $\ell:\C^3\to\C$ with
+    $\ker\ell=U$ (via a basis coordinate on the $1$-dimensional quotient
+    $\C^3/U$). If $\ell\circ T_1$ and $\ell\circ T_2$ are linearly dependent,
+    a nontrivial combination $\alpha T_1+\beta T_2$ maps $U$ into $U$ and
+    admits an eigenvector in $U$. Otherwise $(\ell\circ T_1,\ell\circ T_2)$
+    gives a dual basis $\{e_1,e_2\}$ of $U$, so
+    $w(\lambda)=T_2(e_1+\lambda e_2)-\lambda T_1(e_1+\lambda e_2)$ lies in $U$
+    for every $\lambda\in\C$; setting its second coordinate equal to $\lambda$
+    times its first coordinate gives a polynomial equation of degree at most
+    $3$ in $\lambda$ (which is either solved directly by $e_2$ if the cubic
+    coefficient vanishes, or admits a complex root $\lambda_0$ giving
+    $u=e_1+\lambda_0 e_2$).
+
+    For~(5), rank-$1$ avoidance forces $W(1,0)\cap W(0,1)=\{0\}$ (any common
+    element is supported only in column $5$ and hence has rank at most $1$).
+    Since column $3$ vanishes on both $W(1,0)$ and $W(0,1)$, the image
+    $\mathrm{col}_3(V_{P'})$ has dimension at most
+    $\dim_{\C} V_{P'}-\dim_{\C} W(1,0)-\dim_{\C} W(0,1)$, so for each
+    $s\in\{1,2,3\}$ the kernel $K_s=W(s,1)\cap\ker(\mathrm{col}_3)$ has
+    dimension at least $2$ by (\ref{eq:ch10_typeII_slice_sum}). Every element
+    of $K_s$ has vanishing columns $2,3,4$ and form
+    $(s a\mid a\mid 0\mid 0\mid 0\mid d)$, so $K_1\cap K_2=\{0\}$ and
+    $K_1,K_2,K_3$ all lie inside the subspace $H$ of matrices in $V_{P'}$ with
+    vanishing columns $2,3,4$. By~(3), $\dim_{\C} H\le 4$, which together with
+    $\dim_{\C} K_1,\dim_{\C} K_2\ge 2$ forces $\dim_{\C} K_1=\dim_{\C} K_2=2$
+    and $H=K_1\oplus K_2$. The column-$1$ projection maps each $K_s$
+    injectively onto a subspace $U_s\subseteq\C^3$ (as $a=0$ leaves only column
+    $5$, contradicting rank-$1$ avoidance), with
+    $\dim_{\C} U_1=\dim_{\C} U_2=2$, $\dim_{\C} U_3\ge 2$, and
+    $K_s=\{(s a\mid a\mid 0\mid 0\mid 0\mid T_s a):a\in U_s\}$. For any
+    $Y_3\in K_3$ written as $Y_1+Y_2\in K_1\oplus K_2$, comparing columns $0$
+    and $1$ gives $a_1=-a_3$ and $a_2=2 a_3$, forcing
+    $U_3\subseteq U_1\cap U_2$; since
+    $\dim_{\C} U_3\ge 2=\dim_{\C} U_1=\dim_{\C} U_2$, this immediately gives
+    $U_1=U_2=U_3=:U$. Applying~(4) to $T_1,T_2:U\to\C^3$ yields
+    $u\in U\setminus\{0\}$ and $(\alpha,\beta)\neq(0,0)$, $\gamma\in\C$ with
+    $\alpha T_1 u+\beta T_2 u=\gamma u$; the corresponding nonzero matrix in
+    $K_1\oplus K_2\subseteq V_{P'}$ has every column a scalar multiple of $u$,
+    contradicting rank-$1$ avoidance.
+\end{proof}
+
+\begin{theorem}[Unconditional $D=6$ codimension-$13$ ceiling and $r=12$ Type~II exclusion]
+    \label{thm:confusability_d6_codim_le13}
+    \lean{Kraus.typeIIPencil_slice_finrank,
+        Kraus.finrank_orthogonal_confusabilitySpan_le_thirteen_of_eq_six,
+        Kraus.twentyThree_le_finrank_confusabilitySpan_of_eq_six,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_eq_six_of_fourteen_le_codim,
+        Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_fourteen_le_codim,
+        Kraus.not_both_s0_eq_seven_of_typeII_pair_of_dMinus_eq_three}
+    \leanok
+    \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
+        def:confusability_span, def:conj_kraus_span,
+        def:typeI_horiz_stack, def:typeII_pencil_slice, def:kraus_block}
+    Let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on $\MN{6}$ whose
+    associated map $\E_K$ is positivity-improving (without assuming trace
+    preservation or $C_0(\E_K)>0$), and set $W=S(K)^\perp$ and
+    $V=(S_1(K)^\dagger)^\perp$.
+    \begin{enumerate}
+        \item (Type~II slice identification.) Given a rank-$3$ orthogonal
+              projection $Q'\in\MN{6}$ ($P'=\Id-Q'$), matrices
+              $C_1,C_2\in\MN{6}$, and invertible
+              $U_{\mathrm{out}},S_{\mathrm{in}}\in\MN{6}$ whose last three
+              columns of $U_{\mathrm{out}}$ lie in $\ran(Q')$ and which satisfy
+              $U_{\mathrm{out}}^{-1} C_k S_{\mathrm{in}}
+                  =\mathrm{embed}_{3\times 6}(E_k)$ ($k=1,2$), let
+              $\Phi(X)=\mathrm{top}_{3\times 6}(U_{\mathrm{out}}^\dagger X
+                  (S_{\mathrm{in}}^{-1})^\dagger)$. Then the image
+              $V_{P'}=\Phi(V\cap\ker(X\mapsto Q' X))\subseteq M_{3\times 6}(\C)$
+              avoids rank $1$, has
+              $\dim_{\C} V_{P'}=\dim_{\C}(V\cap\ran(Z\mapsto P' Z))$, and for
+              every $(u,v)\in\C^2\setminus\{(0,0)\}$ and orthogonal projection
+              $P_{\bar v C_1-\bar u C_2}$ onto
+              $\ker(\bar v C_1-\bar u C_2)$ satisfies
+              \begin{align}
+                  \dim_{\C}\bigl(V_{P'}\cap\ran(\Psi_{u,v})\bigr)
+                  =\dim_{\C}\bigl(V\cap\ran(Z\mapsto P' Z P_{\bar v C_1-\bar u C_2})\bigr).
+                  \label{eq:ch10_typeII_slice_id}
+              \end{align}
+        \item (Unconditional $D=6$ codimension-$13$ ceiling.) For every
+              positivity-improving Kraus family $K$ on $\MN{6}$,
+              \begin{align}
+                  \dim_{\C} S(K)^\perp\le 13
+                  \qquad\text{and}\qquad
+                  \dim_{\C} S(K)\ge 23.
+                  \label{eq:ch10_d6_codim_le13}
+              \end{align}
+              In particular, no positivity-improving Kraus family $K$ on
+              $\MN{6}$ with $\dim_{\C} S(K)^\perp\ge 14$ (nor any $n$-th
+              blocked power $K^{[n]}$ with $\dim_{\C} S(K^{[n]})^\perp\ge 14$)
+              has positive regularized zero-error capacity.
+        \item ($D=6, r=12, C_0(\E_K)>0$ Type~II $S_0$-dimension exclusion.)
+              Assume $C_0(\E_K)>0$, $\dim_{\C} S_1(K)\ge 12$, and let
+              $Q'\in\MN{6}$ be a rank-$3$ orthogonal projection ($P'=\Id-Q'$)
+              with $\dim_{\C} K_{P'}^{\mathrm{left}}=3$. Then no Type~II pair
+              $C_1,C_2\in K_{Q'}^{\mathrm{left}}$ (linearly independent with
+              $\dim_{\C}(\ker C_1\cap\ker C_2)=1$ and orthogonal kernel
+              projections $P_{C_1},P_{C_2}$) can simultaneously satisfy
+              $\dim_{\C} S_0(C_1)=7$ and $\dim_{\C} S_0(C_2)=7$, where
+              $S_0(C_k)=\{A\in S_1(K):P' A P_{C_k}=0\}$ (equivalently,
+              $\dim_{\C}(P' S_1(K) P_{C_k})=5$ at $r=12$).
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:confusability_gram_auxiliary_identities,
+        lem:confusability_span_two_shot_rank_sum,
+        lem:confusability_left_range_duality,
+        thm:determinantal_rank_avoiding_subspace_bound,
+        thm:confusability_span_rank_obstructions,
+        thm:confusability_span_right_mul_and_adjoint_kernel,
+        thm:confusability_asymmetric_slice_engine,
+        thm:confusability_bilinear_flag_and_d6_r13_closure,
+        thm:confusability_left_kernel_rigidity_and_s0_filtration,
+        thm:confusability_eleven_kraus_rigidity_d6,
+        thm:confusability_eleven_kraus_unconditional_d6,
+        thm:confusability_typeII_pencil_obstruction,
+        thm:kraus_transfer_map_block}
+    For~(1), because the last three columns of $U_{\mathrm{out}}$ lie in
+    $\ran(Q')$, every $X$ with $Q' X=0$ has vanishing last three rows in
+    $U_{\mathrm{out}}^\dagger X(S_{\mathrm{in}}^{-1})^\dagger$; by
+    Definition~\ref{def:typeI_horiz_stack}, $\Phi$ is injective and
+    rank-preserving on $\ker(X\mapsto Q' X)=\ran(Z\mapsto P' Z)$, and
+    $V_{P'}$ avoids rank $1$ by
+    Theorem~\ref{thm:confusability_asymmetric_slice_engine}(1). Direct block
+    multiplication in the adapted coordinates (\ref{eq:ch10_typeII_base})
+    identifies $X(\bar v C_1-\bar u C_2)^\dagger=0$ (equivalently
+    $X\in\ran(Z\mapsto P' Z P_{\bar v C_1-\bar u C_2})$) with
+    $\Phi(X)\in\ran(\Psi_{u,v})$, yielding (\ref{eq:ch10_typeII_slice_id}).
+
+    For~(2), suppose for contradiction that $\dim_{\C} S(K)^\perp\ge 14$.
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(1) together
+    with Theorem~\ref{thm:confusability_span_rank_obstructions}(1) yields a
+    rank-$3$ element $Z_0\in W$,
+    Theorem~\ref{thm:confusability_span_right_mul_and_adjoint_kernel} supplies
+    a nonzero $B\in S_1(K)$ with $B Z_0=0$ (and range projection $P'$,
+    $Q'=\Id-P'$), and
+    Theorems~\ref{thm:confusability_eleven_kraus_rigidity_d6}(2) and
+    \ref{thm:confusability_eleven_kraus_unconditional_d6}(1,2,3) lock $r=11$,
+    $\dim_{\C} K_{Q'}^{\mathrm{left}}=\dim_{\C} K_{P'}^{\mathrm{left}}=3$,
+    every nonzero element of $K_{Q'}^{\mathrm{left}}$ of rank $3$, every
+    linearly independent pair in $K_{Q'}^{\mathrm{left}}$ with kernel
+    intersection of dimension at most $1$, and
+    $\dim_{\C}(P' S_1(K) P_C)=5$ for every nonzero
+    $C\in K_{Q'}^{\mathrm{left}}$. Left-range duality
+    (Lemma~\ref{lem:confusability_left_range_duality}(2)) gives
+    $\dim_{\C} V_{P'}=18+3-11=10$, while trace duality
+    (Lemma~\ref{lem:confusability_span_two_shot_rank_sum}(2)) gives
+    $\dim_{\C}(V\cap\ran(Z\mapsto P' Z P_C))=9-5=4$ for every nonzero
+    $C\in K_{Q'}^{\mathrm{left}}$.
+    Theorem~\ref{thm:confusability_typeII_pencil_obstruction}(1,2) extracts a
+    Type~II pair $(C_1,C_2)$ in $K_{Q'}^{\mathrm{left}}$ and adapted
+    coordinates; by~(1), every slice $W(u,v)=V_{P'}\cap\ran(\Psi_{u,v})$ has
+    dimension $4$, giving
+    $\dim_{\C} W(s,1)+\dim_{\C} W(1,0)+\dim_{\C} W(0,1)=12=\dim_{\C} V_{P'}+2$
+    for all $s\in\{1,2,3\}$, contradicting
+    Theorem~\ref{thm:confusability_typeII_pencil_obstruction}(5). Thus
+    $\dim_{\C} S(K)^\perp\le 13$, whence
+    $\dim_{\C} S(K)=36-\dim_{\C} S(K)^\perp\ge 23$; the blocked-power form
+    follows from Theorem~\ref{thm:kraus_transfer_map_block}.
+
+    For~(3), Theorem~\ref{thm:confusability_bilinear_flag_and_d6_r13_closure}
+    locks $r=12$, and at $d_-=\dim_{\C} K_{P'}^{\mathrm{left}}=3$,
+    Lemma~\ref{lem:confusability_left_range_duality}(2) yields
+    $\dim_{\C} V_{P'}=18+3-12=9$. By
+    Theorem~\ref{thm:confusability_left_kernel_rigidity_and_s0_filtration}(2a,3a),
+    every nonzero combination in $\spn_{\C}\{C_1,C_2\}$ has rank $3$ and
+    satisfies $\dim_{\C}(P' S_1(K) P_C)\le 6$, so trace duality gives
+    $\dim_{\C} W(s,1)\ge 9-6=3$ for all $s\in\C$; meanwhile
+    $\dim_{\C} S_0(C_k)=7$ gives $\dim_{\C}(P' S_1(K) P_{C_k})=12-7=5$ and
+    hence $\dim_{\C} W(0,1)=\dim_{\C} W(1,0)=9-5=4$, yielding
+    $\dim_{\C} W(s,1)+\dim_{\C} W(1,0)+\dim_{\C} W(0,1)\ge 11=\dim_{\C} V_{P'}+2$
+    for all $s\in\{1,2,3\}$, again contradicting
+    Theorem~\ref{thm:confusability_typeII_pencil_obstruction}(5).
+\end{proof}
+
+\begin{theorem}[Rank-$2$ bilinear orthogonality bound and $D=6, \dim_{\C} W=13$ right-kernel lock]
+    \label{thm:confusability_d6_dim13_right_kernel_lock}
+    \lean{Kraus.not_rank_two_bilinear_orth_of_finrank_ge_seven,
+        Kraus.not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_codim_of_three_le_rightKernel,
+        Kraus.not_hasRegularizedZeroErrorCapacity_of_eq_six_of_thirteen_le_codim_of_three_le_rightKernel,
+        Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_thirteen_le_codim_of_three_le_rightKernel,
+        Kraus.exactStruct_of_hasKShot_eq_six_of_thirteen_le_codim}
+    \leanok
+    \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
+        def:confusability_span, def:conj_kraus_span, def:kraus_block}
+    \begin{enumerate}
+        \item (Rank-$2$ bilinear orthogonality ceiling.) Let
+              $P,P'\in\MN{6}$ be rank-$3$ orthogonal projections with
+              $Q=\Id-P$, $Q'=\Id-P'$, and let $C_{22}\in\ran(Z\mapsto Q' Z Q)$
+              have $\rank(C_{22})=2$. If subspaces
+              $\mathcal{A}_{21}\subseteq\ran(Z\mapsto Q' Z P)$ and
+              $\mathcal{B}\subseteq\ran(Z\mapsto P Z Q)$ satisfy
+              $\tr(C_{22}^\dagger X Y)=0$ for all $X\in\mathcal{A}_{21}$ and
+              $Y\in\mathcal{B}$, and every nonzero element of
+              $\mathcal{A}_{21}$ or $\mathcal{B}$ has rank at least $2$, then
+              $\dim_{\C}\mathcal{A}_{21}+\dim_{\C}\mathcal{B}\le 6$.
+        \item ($D=6, \dim_{\C} W\ge 13, \dim_{\C} K_P^{\mathrm{right}}\ge 3$
+              closure.) Let $K$ be a positivity-improving Kraus family on
+              $\MN{6}$ (without trace preservation) with
+              $\dim_{\C} S(K)^\perp\ge 13$. If there exists a rank-$3$
+              orthogonal projection $P\in\MN{6}$ satisfying
+              $\dim_{\C} K_P^{\mathrm{right}}\ge 3$, then $\E_K$ admits no
+              $k$-shot zero-error bit ($k\in\N$) and hence has zero
+              regularized zero-error capacity (and likewise for any $n$-th
+              blocked power $K^{[n]}$).
+        \item (Exact structural lock at $D=6, \dim_{\C} W=13$.) If a
+              positivity-improving Kraus family $K$ on $\MN{6}$ satisfies
+              $\dim_{\C} S(K)^\perp\ge 13$ and admits a $k$-shot zero-error
+              bit ($k\in\N$), then $\dim_{\C} S(K)^\perp=13$,
+              $\dim_{\C} S(K)=23$, $\dim_{\C} S_1(K)=11$, and every nonzero
+              $A\in S_1(K)$ has $\rank(A)\ge 3$. Moreover, for any rank-$3$
+              $Z_0\in W$ and nonzero $B\in S_1(K)$ with $B Z_0=0$, letting
+              $P$, $P_2$, $P'$ denote the orthogonal projections onto
+              $\ker(B)$, $\ran(Z_0^\dagger)$, $\ran(B)$ respectively ($Q=\Id-P$),
+              and setting $V=(S_1(K)^\dagger)^\perp$,
+              $K_B=W\cap\ker(X\mapsto B X)$,
+              $W_0=W\cap\ker(X\mapsto Q X Q)$, and $U'=Q W_0$:
+              \begin{align}
+                  \rank(B)=3,
+                  \quad
+                  \dim_{\C} K_P^{\mathrm{right}}
+                  =\dim_{\C} K_{P_2}^{\mathrm{right}}=2,
+                  \quad
+                  S_1(K)Z_0^\dagger=V\cap\ran(X\mapsto X P)
+                  \;\;(\text{dim }9),
+                  \label{eq:ch10_d6_dim13_lock}
+              \end{align}
+              together with $3\le\dim_{\C} K_B\le 4$,
+              $\dim_{\C} K_B\le\dim_{\C} U'\le 4$,
+              $9\le\dim_{\C}(B W)\le 10$,
+              $2\le\dim_{\C} K_{P'}^{\mathrm{left}}\le 3$, and
+              $5\le\dim_{\C}(Q W Q)\le 7$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:confusability_gram_auxiliary_identities,
+        lem:confusability_span_two_shot_rank_sum,
+        lem:confusability_left_range_duality,
+        thm:determinantal_rank_avoiding_subspace_bound,
+        thm:kraus_rank_lower_bound_positivity_improving,
+        thm:confusability_asymmetric_slice_engine,
+        thm:confusability_left_projected_and_slice_adjoint_kernel,
+        thm:confusability_kernel_block_compression,
+        thm:confusability_flag_product_and_d6_ceilings,
+        thm:confusability_gram_span_and_fullspan_compression,
+        thm:confusability_fullspan_product_and_d6_exact_lock,
+        thm:confusability_right_projection_rigidity_d8,
+        thm:confusability_d6_codim_le13,
+        thm:kraus_transfer_map_block}
+    For~(1), suppose $\dim_{\C}\mathcal{A}_{21}+\dim_{\C}\mathcal{B}\ge 7$.
+    Let $P_E\le Q'$ and $P_F\le Q$ be the rank-$2$ orthogonal projections onto
+    $\ran(C_{22})$ and $\ran(C_{22}^\dagger)$, respectively, and set
+    $R_1=Q'-P_E$ and $R_2=Q-P_F$ (each of rank $1$). Consider the linear maps
+    $f_1(X)=C_{22}^\dagger X$ on $\mathcal{A}_{21}$ and $f_2(Y)=Y P_F$ on
+    $\mathcal{B}$. Any $X\in\mathcal{A}_{21}\cap\ker f_1$ obeys $P_E X=0$ and
+    hence lies in $R_1\MN{6} P$ (a $1\times 3$ block); since $\mathcal{A}_{21}$
+    avoids rank $1$,
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) forces
+    $\mathcal{A}_{21}\cap\ker f_1=\{0\}$. Symmetrically, any
+    $Y\in\mathcal{B}\cap\ker f_2$ lies in $P\MN{6} R_2$ (a $3\times 1$ block)
+    and avoids rank $1$, forcing $\mathcal{B}\cap\ker f_2=\{0\}$. Thus $f_1$
+    and $f_2$ are injective on $\mathcal{A}_{21}$ and $\mathcal{B}$, so
+    $M_1=C_{22}^\dagger\mathcal{A}_{21}$ and $M_2=(\mathcal{B} P_F)^\dagger$
+    satisfy $\dim_{\C} M_1=\dim_{\C}\mathcal{A}_{21}$ and
+    $\dim_{\C} M_2=\dim_{\C}\mathcal{B}$. Since $P_F C_{22}^\dagger=C_{22}^\dagger$,
+    both $M_1$ and $M_2$ lie inside the $6$-dimensional block $P_F\MN{6} P$.
+    Moreover $M_1\cap M_2=\{0\}$: any
+    $M=C_{22}^\dagger X=(Y P_F)^\dagger\in M_1\cap M_2$
+    ($X\in\mathcal{A}_{21}$, $Y\in\mathcal{B}$) satisfies
+    $\tr(M^\dagger M)=\tr(Y P_F C_{22}^\dagger X)=\tr(C_{22}^\dagger X Y)=0$,
+    whence $M=0$. Therefore
+    $\dim_{\C}\mathcal{A}_{21}+\dim_{\C}\mathcal{B}=\dim_{\C} M_1+\dim_{\C} M_2
+        =\dim_{\C}(M_1\oplus M_2)\le\dim_{\C}(P_F\MN{6} P)=6<7$, contradiction.
+
+    For~(2), suppose $\E_K$ admits a $k$-shot zero-error bit with
+    $\dim_{\C} W\ge 13$ and a rank-$3$ orthogonal projection $P$ ($Q=\Id-P$)
+    satisfying $\dim_{\C} K_P^{\mathrm{right}}\ge 3$. By
+    Theorem~\ref{thm:confusability_d6_codim_le13}(2), $\dim_{\C} W=13$; by
+    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving} and
+    Theorem~\ref{thm:confusability_fullspan_product_and_d6_exact_lock}(2b),
+    $r=11$; and by
+    Theorem~\ref{thm:confusability_left_projected_and_slice_adjoint_kernel},
+    every nonzero $A\in S_1(K)$ has $\rank(A)\ge 3$. Choose any nonzero
+    $B\in K_P^{\mathrm{right}}$ (so $\rank(B)=3$ and $\ker(B)=\ran(P)$) and let
+    $P'$ be the rank-$3$ orthogonal projection onto $\ran(B)$ ($Q'=\Id-P'$).
+    By Theorem~\ref{thm:confusability_kernel_block_compression},
+    $\dim_{\C} W=\dim_{\C}(Q W Q)+\dim_{\C} U'+\dim_{\C} K_B$ with
+    $\dim_{\C} K_B\le\dim_{\C} U'\le 4$; if $\dim_{\C} K_P^{\mathrm{right}}\ge 4$,
+    then Theorem~\ref{thm:confusability_kernel_block_compression} would force
+    $\dim_{\C}(Q W Q)\le 4$ and $\dim_{\C} W\le 12$, contradiction. Hence
+    $\dim_{\C} K_P^{\mathrm{right}}=3$, and
+    Theorem~\ref{thm:confusability_gram_span_and_fullspan_compression}(3b)
+    gives $\dim_{\C}(Q W Q)\le 5$, locking $\dim_{\C}(Q W Q)=5$,
+    $\dim_{\C} U'=4$, and $\dim_{\C} K_B=4$. Consequently
+    $\dim_{\C} W=\dim_{\C}(Q W Q)+2\dim_{\C} K_B$, so
+    Theorem~\ref{thm:confusability_fullspan_product_and_d6_exact_lock}(4) gives
+    $K_B\cap K_{B^\dagger}=\{0\}$. Since $\dim_{\C}(B W)=13-4=9$ and
+    $B W\subseteq V\cap\ran(Z\mapsto B Z)$, left-range duality
+    (Lemma~\ref{lem:confusability_left_range_duality}(2)) yields
+    $\dim_{\C} K_{P'}^{\mathrm{left}}\ge 9+11-18=2$, so
+    $K_{P'}^{\mathrm{left}}\neq\{0\}$. Next, $B U'$ has dimension $4$ and is
+    Hilbert--Schmidt orthogonal to $S_{11}=P' S_1(K) P$ inside $P'\MN{6} P$,
+    giving $\dim_{\C} S_{11}\le 5$ and $\dim_{\C} S_0\ge 6$ for
+    $S_0=\{A\in S_1(K):P' A P=0\}$. Since
+    $\ker(A\mapsto Q' A P)|_{S_0}=K_P^{\mathrm{right}}$ has dimension $3$, the
+    subspace $\mathcal{A}_{21}=Q' S_0 P\subseteq Q'\MN{6} P$ satisfies
+    $\dim_{\C}\mathcal{A}_{21}\ge 3$ and avoids rank $1$ by
+    Theorem~\ref{thm:confusability_right_projection_rigidity_d8}(1b) (using
+    $K_B\neq\{0\}$ and $Q' A P=A P$ on $S_0$). Similarly,
+    $\mathcal{B}=P K_B Q\subseteq P\MN{6} Q$ has
+    $\dim_{\C}\mathcal{B}=\dim_{\C} K_B=4$ (as $P Z Q=0$ on $K_B$ implies
+    $Z\in K_B\cap K_{B^\dagger}=\{0\}$) and avoids rank $1$ (since
+    $B Z^\dagger=B(P Z Q)^\dagger\in V\setminus\{0\}$ has rank $\ge 2$ by
+    Theorem~\ref{thm:confusability_asymmetric_slice_engine}(1)). Finally, the
+    image $Q' K_P^{\mathrm{right}} Q\subseteq Q'\MN{6} Q$ has dimension at
+    least $2$ (a $2$-dimensional kernel inside $P'\MN{6} Q$ would admit a
+    nonzero element of rank $\le 2$ via a $3\times 3$ pencil eigenvalue,
+    contradicting $\rank\ge 3$ on $S_1(K)\setminus\{0\}$) and avoids rank $1$
+    by Theorem~\ref{thm:confusability_fullspan_product_and_d6_exact_lock}(3a)
+    (using the $k$-shot bit and $K_{P'}^{\mathrm{left}}\neq\{0\}$). Applying
+    the same $3\times 3$ pencil eigenvalue argument inside
+    $Q' K_P^{\mathrm{right}} Q$ produces a nonzero matrix $M_0=Q' C_0 Q$ of
+    rank at most $2$, hence $\rank(M_0)=2$. For all $A\in S_0$ and $Z\in K_B$,
+    $\tr(M_0^\dagger(Q' A P)(P Z Q))=\tr(C_0^\dagger A Z)=0$, so
+    $\dim_{\C}\mathcal{A}_{21}+\dim_{\C}\mathcal{B}\ge 7$ contradicts~(1). The
+    regularized-capacity and blocked-power claims follow directly via
+    Theorem~\ref{thm:kraus_transfer_map_block}.
+
+    For~(3), $\dim_{\C} W=13$, $\dim_{\C} S(K)=23$, $r=11$, avoidance of ranks
+    $1,2$ in $S_1(K)$, and $\rank(B)=3$ follow from
+    Theorem~\ref{thm:confusability_d6_codim_le13}(2),
+    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving},
+    Theorem~\ref{thm:confusability_fullspan_product_and_d6_exact_lock}(2b), and
+    Theorem~\ref{thm:confusability_left_projected_and_slice_adjoint_kernel}.
+    Applying~(2) to $P$ and $P_2$ forces $\dim_{\C} K_P^{\mathrm{right}}\le 2$
+    and $\dim_{\C} K_{P_2}^{\mathrm{right}}\le 2$. Because $B Z_0=0$ implies
+    $Z_0^\dagger P=Z_0^\dagger$, we have
+    $S_1(K)Z_0^\dagger\subseteq V\cap\ran(X\mapsto X P)$ and
+    $S_1(K)\cap\ker(A\mapsto A Z_0^\dagger)\subseteq K_{P_2}^{\mathrm{right}}$.
+    Combining rank-nullity on $A\mapsto A Z_0^\dagger$ and on $A\mapsto A P$
+    with right-range duality
+    $\dim_{\C}(V\cap\ran(X\mapsto X P))+\dim_{\C}(S_1(K) P)=18$
+    (Theorem~\ref{thm:confusability_kernel_block_compression}) yields
+    $11-\dim_{\C} K_{P_2}^{\mathrm{right}}\le\dim_{\C}(S_1(K)Z_0^\dagger)
+        \le\dim_{\C}(V\cap\ran(X\mapsto X P))=7+\dim_{\C} K_P^{\mathrm{right}}$,
+    forcing $\dim_{\C} K_P^{\mathrm{right}}=\dim_{\C} K_{P_2}^{\mathrm{right}}=2$
+    and $S_1(K)Z_0^\dagger=V\cap\ran(X\mapsto X P)$ of dimension $9$. Finally,
+    Theorem~\ref{thm:confusability_flag_product_and_d6_ceilings}(4) gives
+    $\dim_{\C} K_{P'}^{\mathrm{left}}\le 3$, so left-range duality
+    (Lemma~\ref{lem:confusability_left_range_duality}(2)) bounds
+    $\dim_{\C}(B W)\le\dim_{\C}(V\cap\ran(Z\mapsto B Z))=7+\dim_{\C} K_{P'}^{\mathrm{left}}\le 10$;
+    together with $\dim_{\C}(B W)+\dim_{\C} K_B=13$ and the compression
+    filtration $\dim_{\C} W=\dim_{\C}(Q W Q)+\dim_{\C} U'+\dim_{\C} K_B$ with
+    $\dim_{\C} K_B\le\dim_{\C} U'\le 4$
+    (Theorem~\ref{thm:confusability_kernel_block_compression}), this locks
+    $3\le\dim_{\C} K_B\le\dim_{\C} U'\le 4$, $9\le\dim_{\C}(B W)\le 10$,
+    $2\le\dim_{\C} K_{P'}^{\mathrm{left}}\le 3$, and
+    $5\le\dim_{\C}(Q W Q)\le 7$.
+\end{proof}
+
+\begin{theorem}[Complete elementary closure of branch $4\mathrm{B}$-$0\mathrm{a}$ at $(8,4)$]
+    \label{thm:confusability_gram_eight_four_4b0a_closure}
+    \lean{Kraus.exists_unit_sqrt,
+        Kraus.cubic_coeffs_eq_zero_of_four_roots,
+        Kraus.exists_hermitian_degenerate_normalForm,
+        Kraus.g3_ne_zero_of_hermitian_degenerate_normalForm,
+        Kraus.abs_re_dotProduct_mulVec_le,
+        Kraus.exists_pos_singular_of_hermitian_quartic,
+        Kraus.exists_eigenvector_root_of_quad_eval_mulVec_eq_zero,
+        Kraus.quad_eval_hermitian_factor_eq,
+        Kraus.not_degenerate_biquadratic_of_eq_eight_four,
+        Kraus.not_oneDim_quotient_of_eq_eight_four,
+        Kraus.exists_nonscalar_distinct_twoDimQuotient_of_gramSpan_le_four_of_eq_eight_four}
+    \leanok
+    \uses{def:stack_mat4}
+    \begin{enumerate}
+        \item (Hermitian normal form of the degenerate branch.) Under the
+              degenerate reduction (\ref{eq:ch10_biquad_degenerate_reduction})
+              with $P=\diag(p_0,p_1,p_2,p_3)$ ($p_j>0$ pairwise distinct) and
+              $D_t=P^2$, there exist a unit-modulus scalar $\omega\in\C$, a
+              Hermitian matrix $A=A^\dagger\in\MN{4}$ whose off-diagonal
+              support graph is connected, and real scalars
+              $g_0,g_1,g_2,g_3,h_0,h_1,h_2,h_3\in\R$ such that
+              $[\omega D_t;A P],[-P^{-1} A P^{-1};\overline{\omega} P^{-1}]\in K$,
+              $\{I_4,D_t,P A P,P^{-1} A P^{-1}\}$ is linearly independent,
+              \begin{align}
+                  A^2          & = -D_t+g_0 D_t^{-1}+g_1 I_4+g_2 A+g_3 D_t^{-1} A D_t^{-1},
+                  \label{eq:ch10_84_deg_eqI}                                                \\
+                  A D_t^{-1} A & = -I_4+h_0 D_t+h_1 D_t^2+h_2 D_t A D_t+h_3 A,
+                  \label{eq:ch10_84_deg_eqII}
+              \end{align}
+              and necessarily $1+g_3 h_2=0$ and $g_3\neq 0$.
+        \item (Hermitian quartic singularity and quadratic eigenvector
+              extraction.) For every $M\in\MN{n}$ and $v\in\C^n$,
+              $|\operatorname{Re}(\bar v\cdot M v)|
+                  \le(\sum_{i,j}|M_{ij}|)\sum_k|v_k|^2$. Consequently, for any
+              Hermitian $H_0,H_1,H_2,H_3\in\MN{4}$ with $H_0$ strictly positive
+              definite, there exist $s_0>0$ and $u\in\C^4\setminus\{0\}$ with
+              $(H_0+s_0 H_1+s_0^2 H_2+s_0^3 H_3-s_0^4 I_4)u=0$. Moreover, if
+              $(a M^2+b M+c_0 I_4)u=0$ with $a\neq 0$ and $u\neq 0$, then
+              there exist $x_1\in\C$ and $w\in\C^4\setminus\{0\}$ such that
+              $M w=x_1 w$ and $a x_1^2+b x_1+c_0=0$.
+        \item (Complete closure of branch $4\mathrm{B}$-$0\mathrm{a}$ and
+              upgraded $(8,4)$ frontier.) No constant-rank-$4$ subspace
+              $K\subseteq M_{8\times 4}(\C)$ with $4$-dimensional
+              rank-$1,2$-avoiding Gram span admits a $4\mathrm{B}$-$0\mathrm{a}$
+              configuration ($\dim_{\C} S_U\le 1$ and $\dim_{\C} S_V\le 1$).
+              Consequently, every $4$-dimensional constant-rank-$4$ subspace
+              $K\subseteq M_{8\times 4}(\C)$ whose Gram span $T$ has
+              $\dim_{\C} T\le 4$ and avoids ranks $1$ and $2$ satisfies
+              $\dim_{\C} T=4$ and transforms into a normalized $4$-dimensional
+              constant-rank-$4$ subspace $K'\subseteq M_{8\times 4}(\C)$ (with
+              $4$-dimensional rank-$1,2$-avoiding Gram span) containing
+              linearly independent $[I_4;0],[0;P],[U_2;V_2],[U_3;V_3]$ with $P$
+              positive diagonal having four pairwise distinct eigenvalues such
+              that no $\lambda\in\C$ places both $P V_2-\lambda U_2$ and
+              $P V_3-\lambda U_3$ in $\spn_{\C}\{I_4,P^2\}$ and at least one of
+              $\{U_2,U_3\}$ or $\{P V_2,P V_3\}$ is linearly independent modulo
+              $\spn_{\C}\{I_4,P^2\}$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:confusability_gram_auxiliary_identities,
+        thm:confusability_gram_eight_four_biquadratic_c4,
+        thm:confusability_gram_eight_four_biquadratic_closure,
+        thm:confusability_gram_eight_four_nonscalar_closures}
+    For~(1), pick a unit-modulus square root $\omega$ of $\beta'$
+    ($\omega^2=\beta'$, $\overline{\omega}\omega=1$). Writing
+    $L^\dagger-\beta' L=u_0 I_4+u_1 D_t$,
+    $N^\dagger-\overline{\beta'} N=v_0 I_4+v_1 D_t$, and
+    $D_t N+L^\dagger D_t^{-1}=a_0 I_4+a_1 D_t$, skew-Hermiticity of
+    $\overline{\omega} L^\dagger-\omega L$ forces
+    $\alpha_0=\frac{1}{2}\overline{\omega} u_0$ and
+    $\alpha_1=\frac{1}{2}\overline{\omega} u_1$ to be purely imaginary, so
+    $\tilde{L}=\omega L+\alpha_0 I_4+\alpha_1 D_t$ is Hermitian and satisfies
+    $\overline{\omega} N+D_t^{-1}\tilde{L} D_t^{-1}
+        =-\alpha_0 D_t^{-2}+(\overline{\omega} a_0-\alpha_1)D_t^{-1}+\overline{\omega} a_1 I_4$.
+    Taking the skew-Hermitian part $X-X^\dagger$ on the four diagonal entries
+    and multiplying by $t_j^2$ ($t_j=p_j^2$) yields a degree-$\le 3$ polynomial
+    vanishing at the four pairwise distinct points $t_0,t_1,t_2,t_3$; hence all
+    four coefficients vanish, forcing $\alpha_0=0$ and
+    $r_1:=\overline{\omega} a_0-\alpha_1\in\R$. Setting
+    $A=P^{-1}\tilde{L} P^{-1}-r_1 I_4
+        =\omega P^{-1} L P^{-1}+(\alpha_1-r_1)I_4$ makes $A^\dagger=A$, gives
+    $P A P=\omega L+(\alpha_1-r_1)D_t$ and
+    $-P^{-1} A P^{-1}=\overline{\omega} N-\overline{\omega} a_1 I_4$, places
+    $[\omega D_t;A P]$ and $[-P^{-1} A P^{-1};\overline{\omega} P^{-1}]$ in
+    $K$, and transfers support-graph connectivity from $(L,N)$
+    (Theorem~\ref{thm:confusability_gram_eight_four_biquadratic_closure}(2)) to
+    $A$. Expanding the Hermitian self-Grams in the Hermitian basis
+    $\{I_4,D_t,P A P,P^{-1} A P^{-1}\}$ of $T$ yields real coefficients
+    $g_k,h_k\in\R$ satisfying (\ref{eq:ch10_84_deg_eqI}) and
+    (\ref{eq:ch10_84_deg_eqII}). Commuting (\ref{eq:ch10_84_deg_eqI}) with $A$
+    ($[A,A^2]=0$) and substituting (\ref{eq:ch10_84_deg_eqII}) into
+    $[A,D_t^{-1} A D_t^{-1}]=(A D_t^{-1} A)D_t^{-1}-D_t^{-1}(A D_t^{-1} A)$
+    gives $-(1+g_3 h_2)[A,D_t]+(g_0+g_3 h_3)[A,D_t^{-1}]=0$, whose $(i,j)$
+    entry on every off-diagonal edge $A_{ij}\neq 0$ yields
+    $(1+g_3 h_2)t_i t_j+(g_0+g_3 h_3)=0$. By connectivity of the $4$-vertex
+    support graph of $A$
+    (Theorem~\ref{thm:confusability_gram_eight_four_biquadratic_c4}(1)), some
+    vertex $i$ has two distinct neighbors $j_1\neq j_2$; subtracting the two
+    edge equations gives $(1+g_3 h_2)t_i(t_{j_1}-t_{j_2})=0$, whence
+    $1+g_3 h_2=0$ (as $t_i>0$ and $t_{j_1}\neq t_{j_2}$) and thus $g_3\neq 0$.
+
+    For~(2), the quadratic-form bound follows from the triangle inequality and
+    $|v_i||v_j|\le\sum_k|v_k|^2$. Setting
+    $S=\{s>0:\exists v\neq 0,\operatorname{Re}(\bar v\cdot H(s)v)\le 0\}$,
+    the negative $-s^4 I_4$ term makes $S$ nonempty, while strict positive
+    definiteness of $H_0$ and the entrywise Lipschitz bound bound $S$ below by
+    a positive constant $\varepsilon>0$. Thus $s_0=\inf S>0$, continuity of the
+    quartic form forces $H(s_0)\succeq 0$, and if every eigenvalue of $H(s_0)$
+    were strictly positive then the spectral lower bound plus the Lipschitz
+    bound would keep $H(s)\succ 0$ on $[s_0,s_0+\eta)$ for some $\eta>0$,
+    contradicting $s_0=\inf S$. Hence $H(s_0)$ has a zero eigenvalue and a
+    nonzero null vector $u$. For the quadratic pencil, factoring
+    $a X^2+b X+c_0=a(X-r_1)(X-r_2)$ over $\C$ gives
+    $(M-r_1 I_4)(M-r_2 I_4)u=0$, yielding an eigenvector for $r_2$ or $r_1$.
+
+    For~(3), put $c=g_3\neq 0$, $\alpha=c/s$, and $M(s)=-(A+\alpha D_t^{-1})$.
+    A direct matrix identity from (\ref{eq:ch10_84_deg_eqI}) gives
+    $s\bigl(s^2 M(s)^2+(g_2 s^2-c)M(s)+(-s^3-g_1 s^2+g_0 s-g_2 c)I_4\bigr)
+        =H_0+s H_1+s^2 H_2+s^3 H_3-s^4 I_4$, where $H_0=c^2 D_t^{-1}\succ 0$ and
+    each $H_k$ is Hermitian. Applying~(2) supplies $s_0>0$, $x_1\in\C$, and
+    $w\in\C^4\setminus\{0\}$ with $M(s_0)w=x_1 w$ and
+    $s_0^2 x_1^2+(g_2 s_0^2-c)x_1+(-s_0^3-g_1 s_0^2+g_0 s_0-g_2 c)=0$.
+    Since $c+\alpha t_j=c(1+t_j/s_0)\neq 0$ for every $j\in\{0,1,2,3\}$ (as
+    $c\neq 0$ and $s_0,t_j>0$), comparing the two evaluations of $A^2 w$
+    yields $\alpha A D_t^{-1} w=(y_0 I_4+D_t)w$ with
+    $y_0=x_1^2+g_2 x_1-g_1-s_0$. Then the nonzero operator
+    $C=\omega y_0[I_4;0]+x_1[0;P]+[\omega D_t;A P]
+        +\alpha\omega[-P^{-1} A P^{-1};\overline{\omega} P^{-1}]\in K$ annihilates
+    $v=P^{-1} w\neq 0$, contradicting constant rank $4$. Combining this with
+    Theorem~\ref{thm:confusability_gram_eight_four_biquadratic_closure}(3)
+    closes the entire branch $4\mathrm{B}$-$0\mathrm{a}$, and combining with
+    Theorem~\ref{thm:confusability_gram_eight_four_nonscalar_closures}(4)
+    leaves only configurations with $\dim_{\C} S_U=2$ or $\dim_{\C} S_V=2$.
+\end{proof}
+
+\begin{theorem}[Exact $D=8, r=15, \dim_{\C} W=33$ two-shot filtration lock]
+    \label{thm:confusability_two_shot_d8_r15_lock}
+    \lean{Kraus.exactFiltration_of_twoShot_eq_eight_of_thirtyThree_le_codim,
+        Kraus.finrank_ker_inf_ker_le_one_of_twoShot_eq_eight_of_thirtyThree_le_codim,
+        Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_thirtyThree_le_codim_of_leftKernel_le_three,
+        Kraus.not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_thirtyThree_le_codim_of_leftKernel_le_three,
+        Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_thirtyThree_le_codim_of_projSupported_le_two,
+        Kraus.not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_thirtyThree_le_codim_of_projSupported_le_two,
+        Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_thirtyThree_le_codim_of_rightKernel_le_two,
+        Kraus.not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_thirtyThree_le_codim_of_rightKernel_le_two,
+        Kraus.finrank_projCompress_eq_twelve_of_twoShot_eq_eight_of_thirtyThree_le_codim_of_rightKernel_eq_four}
+    \leanok
+    \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
+        def:confusability_span, def:conj_kraus_span,
+        def:block_proj_and_supported_slice, def:kraus_block}
+    Let $K$ be a positivity-improving Kraus family on $\MN{8}$ (without trace
+    preservation) admitting a $2$-shot zero-error bit and satisfying
+    $\dim_{\C} W\ge 33$, where $W=S(K)^\perp$. Let $B\in S_1(K)$ have rank
+    $4$, with kernel projection $P$ ($Q=\Id-P$) and range projection $P'$
+    ($Q'=\Id-P'$), and set $K_B=W\cap\ker(X\mapsto B X)$,
+    $W_0=W\cap\ker(X\mapsto Q X Q)$, $U'=Q W_0$,
+    $W_P=W\cap\ran(Z\mapsto P Z P)$.
+    \begin{enumerate}
+        \item (Exact filtration lock.) One has $\dim_{\C} W=33$,
+              $\dim_{\C} S_1(K)=15$,
+              $B W=V\cap\ran(X\mapsto B X)$ where $V=(S_1(K)^\dagger)^\perp$,
+              and
+              \begin{align}
+                  \dim_{\C}(B W)=21,
+                  \quad
+                  \dim_{\C} K_B=12,
+                  \quad
+                  \dim_{\C} K_{P'}^{\mathrm{left}}=\dim_{\C} K_{Q'}^{\mathrm{left}}=4,
+                  \label{eq:ch10_d8_r15_exact_lock}
+              \end{align}
+              together with $\dim_{\C} W_P\in\{3,4\}$, $\dim_{\C} U'\in\{8,9\}$,
+              $\dim_{\C}(Q W Q)\in\{12,13\}$, $\rank(A P)\ge 3$ for every
+              $A\in S_1(K)$ with $A P\neq 0$, and
+              $\dim_{\C} K_P^{\mathrm{right}}\in\{3,4\}$.
+        \item (Pairwise kernel intersection ceiling.) For any rank-$4$
+              idempotent $Q'\in\MN{8}$ and any linearly independent pair
+              $C_1,C_2\in S_1(K)$ with $Q' C_1=Q' C_2=0$,
+              $\dim_{\C}(\ker C_1\cap\ker C_2)\le 1$.
+        \item (Boundary exclusions.) No positivity-improving Kraus family $K$
+              on $\MN{8}$ (nor any blocked power $K^{[n]}$) with
+              $\dim_{\C} W\ge 33$ admits a $2$-shot zero-error bit if any
+              rank-$4$ $B\in S_1(K)$ satisfies
+              $\dim_{\C}(S_1(K)\cap\ker(A\mapsto B^\dagger A))\le 3$,
+              $\dim_{\C} W_P\le 2$, or $\dim_{\C} K_P^{\mathrm{right}}\le 2$.
+        \item (Compression-dimension lock at $\dim_{\C} K_P^{\mathrm{right}}=4$.)
+              Whenever $\dim_{\C} K_P^{\mathrm{right}}=4$, the $(8,4)$
+              Gram-span lower bound forces $\dim_{\C}(S(K)\cap Q\MN{8} Q)\ge 4$
+              and locks $\dim_{\C}(Q W Q)=12$ and $\dim_{\C} U'=9$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:basis_col_matrix,
+        lem:confusability_gram_auxiliary_identities,
+        lem:confusability_span_two_shot_rank_sum,
+        lem:confusability_left_range_duality,
+        thm:kraus_rank_lower_bound_positivity_improving,
+        thm:confusability_span_kshot_char,
+        thm:confusability_span_rank_obstructions,
+        thm:determinantal_rank_avoiding_subspace_bound,
+        thm:confusability_asymmetric_slice_engine,
+        thm:confusability_two_shot_slice_closures,
+        thm:confusability_kernel_block_compression,
+        thm:confusability_dual_compression_and_gauge_tp,
+        thm:confusability_output_support_compression_d8,
+        thm:confusability_right_projection_rigidity_d8,
+        thm:confusability_gram_eight_four_dim_and_branches,
+        thm:kraus_transfer_map_block}
+    For~(1), by
+    Theorem~\ref{thm:confusability_output_support_compression_d8}(3),
+    $\dim_{\C} W+r\le 48$, while $\dim_{\C} W\ge 33$ and the
+    positivity-improving Kraus-rank lower bound
+    (Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}) gives
+    $r\ge 2\cdot 8-1=15$, locking $\dim_{\C} W=33$ and $r=15$. Every
+    $Z\in K_B$ obeys $P Z=Z$ and avoids rank $\le 2$
+    (Theorem~\ref{thm:confusability_span_rank_obstructions}(1)), so
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) bounds
+    $\dim_{\C} K_B\le(4-2)(8-2)=12$. Meanwhile
+    Theorem~\ref{thm:confusability_output_support_compression_d8}(2) bounds
+    $\dim_{\C} K_{P'}^{\mathrm{left}}\le 4$, so left-range duality
+    (Lemma~\ref{lem:confusability_left_range_duality}(2)) gives
+    $\dim_{\C}(B W)\le\dim_{\C}(V\cap\ran(X\mapsto B X))
+        =32+\dim_{\C} K_{P'}^{\mathrm{left}}-15\le 21$. Since
+    $\dim_{\C}(B W)+\dim_{\C} K_B=33$, every inequality is forced to equality:
+    $\dim_{\C} K_B=12$, $\dim_{\C}(B W)=21$, $B W=V\cap\ran(X\mapsto B X)$,
+    and $\dim_{\C} K_{P'}^{\mathrm{left}}=4$. Picking any nonzero
+    $D\in K_{P'}^{\mathrm{left}}$ (so $Q' D=D$, $\rank(D)=4$ by
+    Theorem~\ref{thm:confusability_two_shot_slice_closures}(3), and
+    $\ran(D)=\ran(Q')$) and repeating the same squeeze on $D$ locks
+    $\dim_{\C} K_{Q'}^{\mathrm{left}}=4$. Next,
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) on
+    $W_P\subseteq P\MN{8} P$ gives $\dim_{\C} W_P\le(4-2)^2=4$; because the
+    $2$-shot zero-error bit forces every nonzero element of $S(K)$ to have rank
+    at least $3$ (Theorems~\ref{thm:confusability_two_shot_slice_closures}(2)
+    and \ref{thm:confusability_dual_compression_and_gauge_tp}(1)), dual
+    compression (Theorem~\ref{thm:confusability_dual_compression_and_gauge_tp}(2))
+    gives $\dim_{\C}(Q W Q)\ge 16-(4-2)^2=12$; and left multiplication by $Q$
+    on $K_{B^\dagger}\subseteq W_0$ (dimension $12$, kernel contained in $W_P$)
+    yields $12\le\dim_{\C} U'+\dim_{\C} W_P$. Combining these bounds with the
+    compression filtration
+    $33=\dim_{\C}(Q W Q)+\dim_{\C} U'+12$
+    (Theorem~\ref{thm:confusability_kernel_block_compression}) locks
+    $\dim_{\C} W_P\in\{3,4\}$, $\dim_{\C} U'\in\{8,9\}$, and
+    $\dim_{\C}(Q W Q)\in\{12,13\}$. Finally,
+    Theorem~\ref{thm:confusability_right_projection_rigidity_d8}(1a) at $D=8$
+    and $\rank(P)=4$ shows that any $A\in S_1(K)$ with $\rank(A P)\in\{1,2\}$
+    would force $\dim_{\C} K_B\le 7<12$, so $\rank(A P)\ge 3$ whenever
+    $A P\neq 0$; hence $S_1(K) P\subseteq\MN{8} P$ avoids rank $\le 2$,
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) gives
+    $\dim_{\C}(S_1(K) P)\le(8-2)(4-2)=12$, and rank-nullity on $A\mapsto A P$
+    yields $\dim_{\C} K_P^{\mathrm{right}}\ge 15-12=3$, paired with
+    $\dim_{\C} K_P^{\mathrm{right}}\le 4$ from
+    Theorem~\ref{thm:confusability_output_support_compression_d8}(2).
+
+    For~(2), both $C_1$ and $C_2$ have rank $4$ and range $\ran(\Id-Q')$. Let
+    $P_1$ be the orthogonal projection onto $\ker(C_1)$. If $C_2 P_1=0$, then
+    $\ker(C_1)\subseteq\ker(C_2)$, so the restrictions of $C_1,C_2$ to
+    $\ran(\Id-P_1)$ map a $4$-dimensional space onto $\ran(\Id-Q')$ with $C_1$
+    invertible; choosing an eigenvalue $\mu$ of $C_1^{-1} C_2$ produces a
+    nonzero $C_2-\mu C_1\in S_1(K)$ whose kernel strictly contains $\ker(C_1)$,
+    contradicting $\rank\ge 4$. Hence $C_2 P_1\neq 0$, so~(1) applied to $C_1$
+    gives $\rank(C_2 P_1)\ge 3$, and rank--nullity on $C_2|_{\ker(C_1)}$ yields
+    $\dim_{\C}(\ker C_1\cap\ker C_2)=4-\rank(C_2 P_1)\le 1$.
+
+    For~(3), each of $\dim_{\C}(S_1(K)\cap\ker(A\mapsto B^\dagger A))\le 3$,
+    $\dim_{\C} W_P\le 2$, and $\dim_{\C} K_P^{\mathrm{right}}\le 2$ directly
+    contradicts the exact bounds in~(1); the blocked-power forms follow from
+    Theorem~\ref{thm:kraus_transfer_map_block}.
+
+    For~(4), compressing the $4$-dimensional constant-rank-$4$ subspace
+    $K_P^{\mathrm{right}}$ onto $\ran(Q)$ via a basis-column matrix
+    $V_Q\in M_{8\times 4}(\C)$ with $\ran(V_Q)=\ran(Q)$ yields a
+    $4$-dimensional constant-rank-$4$ subspace of $M_{8\times 4}(\C)$ whose
+    Gram span avoids ranks $1$ and $2$ and embeds into
+    $V_Q^\dagger(S(K)\cap Q\MN{8} Q)V_Q$. By
+    Theorem~\ref{thm:confusability_gram_eight_four_dim_and_branches}(2), this
+    Gram span has dimension at least $4$, whence
+    $\dim_{\C}(S(K)\cap Q\MN{8} Q)\ge 4$ and trace duality
+    (Lemma~\ref{lem:confusability_span_two_shot_rank_sum}(2)) gives
+    $\dim_{\C}(Q W Q)=16-\dim_{\C}(S(K)\cap Q\MN{8} Q)\le 12$, locking
+    $\dim_{\C}(Q W Q)=12$ and $\dim_{\C} U'=33-12-12=9$.
+\end{proof}
