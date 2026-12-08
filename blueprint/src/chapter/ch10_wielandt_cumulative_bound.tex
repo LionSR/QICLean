@@ -8646,7 +8646,7 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
         \item (Rank-$3$ annihilator and pairwise kernel-intersection ceiling.)
               Assume $\dim_{\C} W\ge 13$. Then for every rank-$3$ operator
               $B\in S_1(K)$, there exists $Z_0\in W$ with $\rank(Z_0)=3$ and
-              $B Z_0=0$. Furthermore, for any rank-$3$ idempotent $Q'\in\MN{6}$
+              $B Z_0=0$. For any rank-$3$ idempotent $Q'\in\MN{6}$
               and any linearly independent $C_1,C_2\in S_1(K)$ with
               $Q' C_1=Q' C_2=0$, one has
               $\dim_{\C}(\ker C_1\cap\ker C_2)\le 1$.
@@ -8876,17 +8876,13 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 \end{theorem}
 
 \begin{proof}\leanok
-    For~(1), taking adjoints of $X^2+i[X,Y]=\Delta$ shows $\Delta^\dagger=\Delta$,
-    and taking the commutator with $Y$ gives
-    $[[X,Y],Y]=i[X^2,Y]=i(X[X,Y]+[X,Y]X)$. Multiplying on the right by $[X,Y]$
-    and taking traces uses cyclicity of the trace to give
-    $\tr((i[X,Y])^\dagger(i[X,Y]))=\tr([X,Y]^\dagger[X,Y])
-        =-\tr([X,Y]^2)=0$ (explicitly,
-    $\tr(X^2[X,Y])=\tr(\Delta[X,Y])=\tr(\Delta X Y-\Delta Y X)=0$ since
-    $\Delta Y=Y\Delta$, while
-    $i\tr([X,Y]^2)=\tr((\Delta-X^2)[X,Y])=0$, forcing
-    $(i[X,Y])^\dagger(i[X,Y])$ to have trace $0$). Hence $[X,Y]=0$ and
-    $X^2=\Delta$.
+    For~(1), set $C=i(X Y-Y X)$. Since $X^\dagger=X$ and $Y^\dagger=Y$, one
+    has $C^\dagger=C$, and the hypothesis gives $C=\Delta-X^2$. By cyclicity
+    of the trace and $\Delta Y=Y\Delta$, both
+    $\tr(\Delta(X Y-Y X))=\tr(\Delta X Y)-\tr(Y\Delta X)=0$ and
+    $\tr(X^2(X Y-Y X))=\tr(X^2 X Y)-\tr(X^2 Y X)=0$. Therefore
+    $\tr(C^\dagger C)=\tr(C^2)=i\tr((\Delta-X^2)(X Y-Y X))=0$, forcing $C=0$
+    and hence $X Y=Y X$ and $X^2=\Delta$.
 
     For~(2), let $p_k(x,y,z)=x^2+(a_k y+b_k z)x+(c_k y^2+d_k y z+e_k z^2)$ and
     consider the homogeneous resultant $R(y,z)$ of $p_1$ and $p_2$ with respect
@@ -9004,9 +9000,9 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
               whose Gram span $T$ avoids ranks $1$ and $2$ and has
               $\dim_{\C} T\le 3$ transforms into a normalized $3$-dimensional
               subspace $K'$ containing $[I_4;0]$ and $[0;P]$ with positive
-              diagonal $P$; combining this with~(3) and
-              Theorem~\ref{thm:confusability_gram_eight_four_dim3_scalar}(4)
-              proves
+              diagonal $P$; in particular, every constant-rank-$4$ subspace
+              $K\subseteq M_{8\times 4}(\C)$ whose Gram span $T$ avoids ranks
+              $1$ and $2$ satisfies
               \begin{align}
                   \dim_{\C} K\ge 3
                   \implies
