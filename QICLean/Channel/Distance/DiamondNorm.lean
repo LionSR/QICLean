@@ -20,6 +20,8 @@ $\lVert T\rVert_\diamond=\lVert T\otimes\mathrm{id}_{m}\rVert_{1\to1}$.
 
 ## Main results
 
+* `Matrix.exists_unit_rectangularTraceNorm_tensorMapIdLM_eq` — a rank-one test on an ancilla
+  of any size equals one on an ancilla of the system's size, pure tests staying pure.
 * `Matrix.superopTraceNorm_tensorMapIdLM_le_diamondNorm` — an ancilla of any size gives at
   most the diamond norm (the Remark after Definition 2.4).
 * `Matrix.superopTraceNorm_le_diamondNorm` — $\lVert T\rVert_{1\to1}\le\lVert T\rVert_\diamond$.
@@ -148,6 +150,70 @@ private theorem exists_isometry_of_card_le {k : ℕ} (hk : k ≤ Fintype.card m)
   ext i j
   simp [Matrix.mul_apply, Matrix.one_apply, ι.injective.eq_iff]
 
+/-- **Schmidt reduction of a rank-one test.** For unit vectors `u, v` on `m × r`, an ancilla
+of any finite size `r`, there are unit vectors `w, z` on `m × m` with
+$\lVert(T\otimes\mathrm{id}_r)(|u\rangle\langle v|)\rVert_1=
+\lVert(T\otimes\mathrm{id}_m)(|w\rangle\langle z|)\rVert_1$; when `u = v` one may take
+`w = z`, so a pure test stays a pure test. A unit vector on `m × r` has Schmidt rank at most
+`|m|`. No positivity or Hermiticity preservation of `T` is assumed.
+
+Source: Trivedi, NAT3045 (2026), Preliminaries, Remark after Definition 2.4; the proof is
+the Schmidt argument of Watrous, Section 3.3.2. -/
+theorem exists_unit_rectangularTraceNorm_tensorMapIdLM_eq {r : Type*} [Fintype r]
+    [DecidableEq r] (T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) (u v : EuclideanSpace ℂ (m × r))
+    (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) :
+    ∃ w z : EuclideanSpace ℂ (m × m), ‖w‖ = 1 ∧ ‖z‖ = 1 ∧ (u = v → w = z) ∧
+      rectangularTraceNorm (tensorMapIdLM (δ := r) T (euclideanOuterProduct u v)) =
+        rectangularTraceNorm (tensorMapIdLM (δ := m) T (euclideanOuterProduct w z)) := by
+  classical
+  set k := min (Fintype.card m) (Fintype.card r)
+  obtain ⟨J, hJ⟩ := exists_isometry_of_card_le (m := m) (min_le_left _ (Fintype.card r))
+  set KJ := (1 : Matrix m m ℂ) ⊗ₖ J
+  have hKJ : KJᴴ * KJ = 1 := one_kronecker_reference_isometry J hJ
+  have houter (K L : Matrix (m × r) (m × Fin k) ℂ) (x y : m × Fin k → ℂ) :
+      vecMulVec (K *ᵥ x) (star (L *ᵥ y)) = K * vecMulVec x (star y) * Lᴴ := by
+    rw [mul_vecMulVec, vecMulVec_mul, star_mulVec, vecMul_conjTranspose, star_star]
+  have houter' (x y : m × Fin k → ℂ) :
+      vecMulVec (KJ *ᵥ x) (star (KJ *ᵥ y)) = KJ * vecMulVec x (star y) * KJᴴ := by
+    rw [mul_vecMulVec, vecMulVec_mul, star_mulVec, vecMul_conjTranspose, star_star]
+  -- The reduction, for given Schmidt isometries of the two vectors.
+  have key (V W : Matrix r (Fin k) ℂ) (w z : m × Fin k → ℂ) (hV : Vᴴ * V = 1)
+      (hW : Wᴴ * W = 1) (hw : ((1 : Matrix m m ℂ) ⊗ₖ V) *ᵥ w = u.ofLp)
+      (hz : ((1 : Matrix m m ℂ) ⊗ₖ W) *ᵥ z = v.ofLp) :
+      ‖(WithLp.toLp 2 (KJ *ᵥ w) : EuclideanSpace ℂ (m × m))‖ = 1 ∧
+      ‖(WithLp.toLp 2 (KJ *ᵥ z) : EuclideanSpace ℂ (m × m))‖ = 1 ∧
+      rectangularTraceNorm (tensorMapIdLM (δ := r) T (euclideanOuterProduct u v)) =
+        rectangularTraceNorm (tensorMapIdLM (δ := m) T
+          (euclideanOuterProduct (WithLp.toLp 2 (KJ *ᵥ w)) (WithLp.toLp 2 (KJ *ᵥ z)))) := by
+    have hKV := one_kronecker_reference_isometry (a := m) V hV
+    have hKW := one_kronecker_reference_isometry (a := m) W hW
+    have hw1 : star w ⬝ᵥ w = 1 := by
+      rw [← star_mulVec_dotProduct_mulVec_of_isometry hKV w, hw]
+      exact star_dotProduct_ofLp_self_of_norm_eq_one hu
+    have hz1 : star z ⬝ᵥ z = 1 := by
+      rw [← star_mulVec_dotProduct_mulVec_of_isometry hKW z, hz]
+      exact star_dotProduct_ofLp_self_of_norm_eq_one hv
+    refine ⟨norm_toLp_eq_one_of_star_dotProduct_self
+      ((star_mulVec_dotProduct_mulVec_of_isometry hKJ w).trans hw1),
+      norm_toLp_eq_one_of_star_dotProduct_self
+      ((star_mulVec_dotProduct_mulVec_of_isometry hKJ z).trans hz1), ?_⟩
+    simp only [tensorMapIdLM_apply, euclideanOuterProduct]
+    rw [← hw, ← hz, houter, tensorMapId_reference_sandwich,
+      rectangularTraceNorm_isometry_sandwich _ _ _ (one_kronecker_reference_isometry V hV)
+        (one_kronecker_reference_isometry W hW)]
+    rw [houter', tensorMapId_reference_sandwich,
+      rectangularTraceNorm_isometry_sandwich _ _ _ (one_kronecker_reference_isometry J hJ)
+        (one_kronecker_reference_isometry J hJ)]
+  by_cases huv : u = v
+  · subst huv
+    obtain ⟨V, w, hV, hw⟩ := exists_reference_isometry_mulVec u
+    obtain ⟨h1, -, h2⟩ := key V V w w hV hV hw hw
+    exact ⟨_, _, h1, h1, fun _ ↦ rfl, h2⟩
+  · obtain ⟨V, w, hV, hw⟩ := exists_reference_isometry_mulVec u
+    obtain ⟨W, z, hW, hz⟩ := exists_reference_isometry_mulVec v
+    obtain ⟨h1, h1', h2⟩ := key V W w z hV hW hw hz
+    exact ⟨_, _, h1, h1', fun h ↦ (huv h).elim, h2⟩
+
 /-- **Stability under enlarging the ancilla.** For an ancilla of any finite size `r`,
 $\lVert T\otimes\mathrm{id}_r\rVert_{1\to1}\le\lVert T\rVert_\diamond$. A unit vector on
 `m × r` has Schmidt rank at most `|m|`, so every rank-one test on the larger ancilla is
@@ -160,56 +226,13 @@ the Schmidt argument of Watrous, Section 3.3.2. -/
 theorem superopTraceNorm_tensorMapIdLM_le_diamondNorm {r : Type*} [Fintype r]
     [DecidableEq r] (T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
     superopTraceNorm (tensorMapIdLM (δ := r) T) ≤ diamondNorm T := by
-  classical
   rw [superopTraceNorm_le_iff_unit_dyads _ (diamondNorm_nonneg T)]
   intro u v hu hv
-  set k := min (Fintype.card m) (Fintype.card r)
-  obtain ⟨V, w, hV, hw⟩ := exists_reference_isometry_mulVec u
-  obtain ⟨W, z, hW, hz⟩ := exists_reference_isometry_mulVec v
-  obtain ⟨J, hJ⟩ := exists_isometry_of_card_le (m := m) (min_le_left _ (Fintype.card r))
-  set KV := (1 : Matrix m m ℂ) ⊗ₖ V
-  set KW := (1 : Matrix m m ℂ) ⊗ₖ W
-  set KJ := (1 : Matrix m m ℂ) ⊗ₖ J
-  have hKV : KVᴴ * KV = 1 := one_kronecker_reference_isometry V hV
-  have hKW : KWᴴ * KW = 1 := one_kronecker_reference_isometry W hW
-  have hKJ : KJᴴ * KJ = 1 := one_kronecker_reference_isometry J hJ
-  -- The two vectors on the small ancilla are unit vectors.
-  have hw1 : star w ⬝ᵥ w = 1 := by
-    rw [← star_mulVec_dotProduct_mulVec_of_isometry hKV w, hw]
-    exact star_dotProduct_ofLp_self_of_norm_eq_one hu
-  have hz1 : star z ⬝ᵥ z = 1 := by
-    rw [← star_mulVec_dotProduct_mulVec_of_isometry hKW z, hz]
-    exact star_dotProduct_ofLp_self_of_norm_eq_one hv
-  -- Their images on an ancilla of size `|m|`.
-  set w' := KJ *ᵥ w
-  set z' := KJ *ᵥ z
-  have hw' : ‖(WithLp.toLp 2 w' : EuclideanSpace ℂ (m × m))‖ = 1 :=
-    norm_toLp_eq_one_of_star_dotProduct_self
-      ((star_mulVec_dotProduct_mulVec_of_isometry hKJ w).trans hw1)
-  have hz' : ‖(WithLp.toLp 2 z' : EuclideanSpace ℂ (m × m))‖ = 1 :=
-    norm_toLp_eq_one_of_star_dotProduct_self
-      ((star_mulVec_dotProduct_mulVec_of_isometry hKJ z).trans hz1)
-  have houter (K L : Matrix (m × r) (m × Fin k) ℂ) (x y : m × Fin k → ℂ) :
-      vecMulVec (K *ᵥ x) (star (L *ᵥ y)) = K * vecMulVec x (star y) * Lᴴ := by
-    rw [mul_vecMulVec, vecMulVec_mul, star_mulVec, vecMul_conjTranspose, star_star]
-  have houter' (x y : m × Fin k → ℂ) :
-      vecMulVec (KJ *ᵥ x) (star (KJ *ᵥ y)) = KJ * vecMulVec x (star y) * KJᴴ := by
-    rw [mul_vecMulVec, vecMulVec_mul, star_mulVec, vecMul_conjTranspose, star_star]
-  have hsmall : rectangularTraceNorm (tensorMapIdLM (δ := r) T (euclideanOuterProduct u v)) =
-      rectangularTraceNorm (tensorMapIdLM (δ := m) T
-        (euclideanOuterProduct (WithLp.toLp 2 w') (WithLp.toLp 2 z'))) := by
-    simp only [tensorMapIdLM_apply, euclideanOuterProduct]
-    rw [← hw, ← hz, houter, tensorMapId_reference_sandwich,
-      rectangularTraceNorm_isometry_sandwich _ _ _ (one_kronecker_reference_isometry V hV)
-        (one_kronecker_reference_isometry W hW)]
-    change _ = rectangularTraceNorm (tensorMapId T (vecMulVec (KJ *ᵥ w) (star (KJ *ᵥ z))))
-    rw [houter', tensorMapId_reference_sandwich,
-      rectangularTraceNorm_isometry_sandwich _ _ _ (one_kronecker_reference_isometry J hJ)
-        (one_kronecker_reference_isometry J hJ)]
-  rw [hsmall]
+  obtain ⟨w, z, hw, hz, -, heq⟩ := exists_unit_rectangularTraceNorm_tensorMapIdLM_eq T u v hu hv
+  rw [heq]
   have h := rectangularTraceNorm_map_le_superopTraceNorm (tensorMapIdLM (δ := m) T)
-    (euclideanOuterProduct (WithLp.toLp 2 w') (WithLp.toLp 2 z'))
-  rwa [rectangularTraceNorm_euclideanOuterProduct_of_unit _ _ hw' hz', mul_one] at h
+    (euclideanOuterProduct w z)
+  rwa [rectangularTraceNorm_euclideanOuterProduct_of_unit _ _ hw hz, mul_one] at h
 
 /-- The induced trace norm is at most the diamond norm,
 $\lVert T\rVert_{1\to1}\le\lVert T\rVert_\diamond$: embed `X` as `X ⊗ |i⟩⟨i|`.
