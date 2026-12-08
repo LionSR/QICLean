@@ -8,6 +8,7 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Trace
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import Mathlib.Order.Interval.Finset.Fin
+import Mathlib.Data.Fintype.Powerset
 
 /-!
 # The Kronecker product of a finite family of matrices
@@ -28,6 +29,12 @@ coisometries, unitaries and basis inclusions.
 * `Matrix.piKronecker` — the Kronecker product `⊗ₖ K k` of a finite family of matrices.
 * `Matrix.piKronecker_mul`, `Matrix.piKronecker_one`, `Matrix.piKronecker_smul`,
   `Matrix.sum_piKronecker`, `Matrix.piKronecker_kronecker`.
+* `Matrix.piKronecker_update_apply`, `Matrix.piKronecker_update_add`,
+  `Matrix.piKronecker_update_smul_eq_smul` — linearity in each factor.
+* `Matrix.piKronecker_pi_smul`, `Matrix.piKronecker_eq_smul_piKronecker_ite` — sitewise scalars.
+* `Matrix.piKronecker_one_add` — `⊗ₖ (1 + B k)` as a sum over sets of sites.
+* `Matrix.single_eq_piKronecker`, `Matrix.span_range_piKronecker` — matrix units of the product
+  basis, and the span of the Kronecker products.
 * `Matrix.conjTranspose_piKronecker`, `Matrix.transpose_piKronecker`,
   `Matrix.trace_piKronecker`, `Matrix.piKronecker_diagonal`.
 * `Matrix.piKronecker_eq_zero_iff`, `Matrix.piKronecker_ne_zero`.
@@ -42,6 +49,10 @@ coisometries, unitaries and basis inclusions.
 
 Moved from TNLean, `TNLean/MPS/Tensor/TruncationCommutator.lean`,
 `TNLean/MPS/MPU/DomainWall/FiniteGroupDetectorEndpoint.lean` at commit `021ba0bd19` (Apache-2.0).
+
+The lemmas from `Matrix.piKronecker_update_apply` to `Matrix.span_range_piKronecker` are moved
+from FTQCLean, `FTQCLean/Quantum/Register/PiKronecker.lean`, `Quantum/Channel/Noise.lean` and
+`Quantum/Code/Bounds.lean` at commit `951350f2a7` (Apache-2.0); unchanged apart from variable names.
 -/
 
 open scoped BigOperators Matrix ComplexOrder Kronecker
@@ -129,6 +140,89 @@ theorem sum_piKronecker [DecidableEq ν] {α : ν → Type*} [∀ k, Fintype (α
   ext x y
   simp only [Matrix.sum_apply, piKronecker_apply]
   exact (Fintype.prod_sum fun k j ↦ K k j (x k) (y k)).symm
+
+/-- An entry of a Kronecker product whose factor at the site `i` is replaced by `M`. -/
+theorem piKronecker_update_apply [DecidableEq ν] (K : (k : ν) → Matrix (ι k) (κ k) ℂ) (i : ν)
+    (M : Matrix (ι i) (κ i) ℂ) (x : (k : ν) → ι k) (y : (k : ν) → κ k) :
+    piKronecker (Function.update K i M) x y = M (x i) (y i) * ∏ j ∈ {i}ᶜ, K j (x j) (y j) := by
+  rw [piKronecker_apply, Fintype.prod_eq_mul_prod_compl i, Function.update_self]
+  congr 1
+  refine Finset.prod_congr rfl fun j hj ↦ ?_
+  rw [Function.update_of_ne (by simpa using hj)]
+
+/-- The Kronecker product is additive in each factor. -/
+theorem piKronecker_update_add [DecidableEq ν] (K : (k : ν) → Matrix (ι k) (κ k) ℂ) (i : ν)
+    (M N : Matrix (ι i) (κ i) ℂ) :
+    piKronecker (Function.update K i (M + N)) =
+      piKronecker (Function.update K i M) + piKronecker (Function.update K i N) := by
+  ext x y
+  simp only [add_apply, piKronecker_update_apply, add_mul]
+
+/-- The Kronecker product is homogeneous in each factor. Compare `Matrix.piKronecker_update_smul`,
+which rescales the factor already present. -/
+theorem piKronecker_update_smul_eq_smul [DecidableEq ν] (K : (k : ν) → Matrix (ι k) (κ k) ℂ)
+    (i : ν) (c : ℂ) (M : Matrix (ι i) (κ i) ℂ) :
+    piKronecker (Function.update K i (c • M)) = c • piKronecker (Function.update K i M) := by
+  ext x y
+  simp only [smul_apply, piKronecker_update_apply, smul_eq_mul, mul_assoc]
+
+/-- Sitewise scalars factor out of a Kronecker product: `⊗ₖ c k • K k = (∏ₖ c k) • ⊗ₖ K k`. The
+case of a constant scalar is `Matrix.piKronecker_smul`. -/
+theorem piKronecker_pi_smul (c : ν → ℂ) (K : (k : ν) → Matrix (ι k) (κ k) ℂ) :
+    piKronecker (fun k ↦ c k • K k) = (∏ k, c k) • piKronecker K := by
+  ext x y
+  simp [Finset.prod_mul_distrib]
+
+/-- Expansion of a Kronecker product of on-site operators around the identity:
+`⊗ₖ (1 + B k) = ∑_S ⊗ₖ (B k if k ∈ S, else 1)`, a sum over the sets `S` of sites. -/
+theorem piKronecker_one_add [DecidableEq ν] [∀ k, DecidableEq (ι k)]
+    (B : (k : ν) → Matrix (ι k) (ι k) ℂ) :
+    piKronecker (fun k ↦ 1 + B k) =
+      ∑ S : Finset ν, piKronecker fun k ↦ if k ∈ S then B k else 1 := by
+  ext x y
+  simp only [piKronecker_apply, add_apply, sum_apply, add_comm (1 : Matrix _ _ ℂ) _]
+  rw [Finset.prod_add (fun k ↦ B k (x k) (y k)) fun k ↦ (1 : Matrix (ι k) (ι k) ℂ) (x k) (y k),
+    Finset.powerset_univ]
+  refine Finset.sum_congr rfl fun S _ ↦ ?_
+  rw [← Finset.prod_mul_prod_compl S, Finset.compl_eq_univ_sdiff]
+  congr 1 <;> refine Finset.prod_congr rfl fun k hk ↦ ?_
+  · rw [ite_eq_left hk]
+  · rw [ite_eq_right (Finset.mem_sdiff.1 hk).2]
+
+/-- If the factors outside `S` are scalar multiples `c k • 1` of the identity, the Kronecker
+product is the product of those scalars times the Kronecker product with the identity outside
+`S`. -/
+theorem piKronecker_eq_smul_piKronecker_ite [DecidableEq ν] [∀ k, DecidableEq (ι k)] (S : Finset ν)
+    (B : (k : ν) → Matrix (ι k) (ι k) ℂ) (c : ν → ℂ) (hc : ∀ k ∉ S, B k = c k • 1) :
+    piKronecker B =
+      (∏ k, if k ∈ S then 1 else c k) • piKronecker fun k ↦ if k ∈ S then B k else 1 := by
+  ext x y
+  simp only [piKronecker_apply, Matrix.smul_apply, smul_eq_mul, ← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl fun k _ ↦ ?_
+  by_cases hk : k ∈ S
+  · simp [hk]
+  · simp [hk, hc k hk, one_apply]
+
+/-- A matrix unit of the product basis is the Kronecker product of the on-site matrix units. -/
+theorem single_eq_piKronecker [∀ k, DecidableEq (ι k)] [∀ k, DecidableEq (κ k)]
+    (x : (k : ν) → ι k) (y : (k : ν) → κ k) :
+    single x y (1 : ℂ) = piKronecker fun k ↦ single (x k) (y k) 1 := by
+  ext σ τ
+  simp only [single_apply, piKronecker_apply, Finset.prod_ite_zero, Finset.prod_const_one,
+    Finset.mem_univ, forall_const, funext_iff, forall_and]
+
+/-- The Kronecker products of on-site matrices span all matrices of the product basis. -/
+theorem span_range_piKronecker [∀ k, Finite (ι k)] [∀ k, Finite (κ k)] :
+    Submodule.span ℂ (Set.range fun K : (k : ν) → Matrix (ι k) (κ k) ℂ ↦ piKronecker K) = ⊤ := by
+  classical
+  have := fun k ↦ Fintype.ofFinite (ι k)
+  have := fun k ↦ Fintype.ofFinite (κ k)
+  refine eq_top_iff.mpr fun A _ ↦ ?_
+  rw [matrix_eq_sum_single A]
+  refine Submodule.sum_mem _ fun x _ ↦ Submodule.sum_mem _ fun y _ ↦ ?_
+  rw [show single x y (A x y) = A x y • single x y 1 by rw [smul_single, smul_eq_mul, mul_one],
+    single_eq_piKronecker]
+  exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
 
 /-- The conjugate transpose of a Kronecker product is the Kronecker product of the conjugate
 transposes. -/

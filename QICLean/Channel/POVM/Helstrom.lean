@@ -25,6 +25,7 @@ is $\tfrac12+\tfrac14\lVert\rho-\sigma\rVert_1$.
 ## Main definitions
 
 * `totalVariationDistance` — $d_{TV}(p,q)$ (Definition 1.10).
+* `IsProbDist` — a function on a finite type is a probability distribution.
 * `classicalGuessSuccess` — the success probability of a randomized guessing rule.
 * `POVM.outcomeProb` — the outcome distribution
   $i\mapsto\operatorname{Re}\operatorname{tr}(E_i\rho)$.
@@ -34,6 +35,11 @@ is $\tfrac12+\tfrac14\lVert\rho-\sigma\rVert_1$.
 
 * `isGreatest_eventDifference_totalVariationDistance` — $d_{TV}$ as the largest event
   difference (Remark after Definition 1.10).
+* `totalVariationDistance_triangle`, `totalVariationDistance_le_one` — metric properties.
+* `totalVariationDistance_map_le` — coarse-graining the outcomes does not increase $d_{TV}$.
+* `totalVariationDistance_mixture_le` — a mixture whose components agree with `e` outside a set
+  of bad indices is within the weight of the bad indices of `e`
+  (Gottesman, *Surviving as a Quantum Computer in a Classical World*, eq. (14.59)).
 * `isGreatest_classicalGuessSuccess` — Theorem 1.11 (classical Holevo–Helstrom).
 * `POVM.totalVariationDistance_outcomeProb_le` and
   `POVM.isGreatest_totalVariationDistance_outcomeProb` — Theorem 1.13.
@@ -44,6 +50,11 @@ is $\tfrac12+\tfrac14\lVert\rho-\sigma\rVert_1$.
 * R. Trivedi, *NAT3045: Quantum error correction and fault tolerance* (Summer 2026),
   Preliminaries: Quantum Information, Section 1.2, Definition 1.10, Theorem 1.11,
   Definition 1.12, Theorem 1.13 and Theorem 1.14.
+
+`IsProbDist` and the lemmas from `totalVariationDistance_eq_half_mul` to
+`totalVariationDistance_mixture_le` are moved from FTQCLean,
+`FTQCLean/ForMathlib/Probability/TotalVariation.lean` at commit `951350f2a7` (Apache-2.0); unchanged
+apart from variable names.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder
@@ -76,6 +87,105 @@ Source: Trivedi, NAT3045 (2026), Preliminaries, Definition 1.10. -/
 theorem totalVariationDistance_comm (p q : α → ℝ) :
     totalVariationDistance p q = totalVariationDistance q p := by
   simp only [totalVariationDistance, abs_sub_comm]
+
+/-- A real function on a finite type is a probability distribution: its values are nonnegative
+and sum to one. -/
+structure IsProbDist (p : α → ℝ) : Prop where
+  /-- The values are nonnegative. -/
+  nonneg : ∀ x, 0 ≤ p x
+  /-- The values sum to one. -/
+  sum_eq_one : ∑ x, p x = 1
+
+/-- The total variation distance is half the `ℓ¹` distance, written as a product. -/
+theorem totalVariationDistance_eq_half_mul (p q : α → ℝ) :
+    totalVariationDistance p q = (1 / 2) * ∑ x, |p x - q x| := by
+  rw [totalVariationDistance]
+  ring
+
+@[simp]
+theorem totalVariationDistance_self (p : α → ℝ) : totalVariationDistance p p = 0 := by
+  simp [totalVariationDistance]
+
+/-- The triangle inequality for the total variation distance. -/
+theorem totalVariationDistance_triangle (p₁ p₂ p₃ : α → ℝ) :
+    totalVariationDistance p₁ p₃ ≤
+      totalVariationDistance p₁ p₂ + totalVariationDistance p₂ p₃ := by
+  simp only [totalVariationDistance_eq_half_mul]
+  rw [← mul_add, ← sum_add_distrib]
+  gcongr with x
+  exact abs_sub_le _ _ _
+
+/-- The `ℓ¹` distance of two probability distributions is at most `2`. -/
+theorem sum_abs_sub_le_two {p q : α → ℝ} (hp : IsProbDist p) (hq : IsProbDist q) :
+    ∑ x, |p x - q x| ≤ 2 := by
+  calc ∑ x, |p x - q x| ≤ ∑ x, (p x + q x) := by
+        refine sum_le_sum fun x _ => ?_
+        have h1 := hp.nonneg x
+        have h2 := hq.nonneg x
+        rw [abs_le]
+        constructor <;> linarith
+    _ = 2 := by rw [sum_add_distrib, hp.sum_eq_one, hq.sum_eq_one]; norm_num
+
+/-- The total variation distance of two probability distributions is at most `1`. -/
+theorem totalVariationDistance_le_one {p q : α → ℝ} (hp : IsProbDist p)
+    (hq : IsProbDist q) : totalVariationDistance p q ≤ 1 := by
+  have h := sum_abs_sub_le_two hp hq
+  rw [totalVariationDistance_eq_half_mul]
+  linarith
+
+/-- Coarse-graining the outcomes along a map `g` does not increase the total variation
+distance. -/
+theorem totalVariationDistance_map_le {β : Type*} [Fintype β] [DecidableEq β] (g : α → β)
+    (p q : α → ℝ) :
+    totalVariationDistance (fun y => ∑ x with g x = y, p x) (fun y => ∑ x with g x = y, q x)
+      ≤ totalVariationDistance p q := by
+  simp only [totalVariationDistance_eq_half_mul]
+  gcongr
+  calc ∑ y, |∑ x with g x = y, p x - ∑ x with g x = y, q x|
+      ≤ ∑ y, ∑ x with g x = y, |p x - q x| := by
+        refine sum_le_sum fun y _ => ?_
+        rw [← sum_sub_distrib]
+        exact abs_sum_le_sum_abs _ _
+    _ = ∑ x, |p x - q x| :=
+        sum_fiberwise_of_maps_to (g := g) (fun x _ => mem_univ _) _
+
+/-- A mixture of probability distributions whose components outside a set of bad indices are
+all equal to `e` is within the total weight of the bad indices of `e`: the total variation
+distance is at most the probability of the bad event. -/
+theorem totalVariationDistance_mixture_le {ι : Type*} [Fintype ι] {w : ι → ℝ}
+    (hw : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1) {d : ι → α → ℝ} (hd : ∀ i, IsProbDist (d i))
+    {e : α → ℝ} (he : IsProbDist e) (bad : ι → Prop) [DecidablePred bad]
+    (hgood : ∀ i, ¬ bad i → d i = e) :
+    totalVariationDistance (fun x => ∑ i, w i * d i x) e ≤ ∑ i with bad i, w i := by
+  have hdiff : ∀ x, ∑ i, w i * d i x - e x = ∑ i with bad i, w i * (d i x - e x) := by
+    intro x
+    have h1 : ∑ i, w i * e x = e x := by rw [← sum_mul, hw1, one_mul]
+    rw [sum_filter]
+    calc ∑ i, w i * d i x - e x = ∑ i, (w i * d i x - w i * e x) := by
+          rw [sum_sub_distrib, h1]
+      _ = ∑ i, if bad i then w i * (d i x - e x) else 0 := by
+          refine sum_congr rfl fun i _ => ?_
+          by_cases h : bad i
+          · simp [h, mul_sub]
+          · simp [h, hgood i h]
+  rw [totalVariationDistance_eq_half_mul]
+  calc (1 / 2) * ∑ x, |∑ i, w i * d i x - e x|
+      ≤ (1 / 2) * ∑ x, ∑ i with bad i, w i * |d i x - e x| := by
+        gcongr with x
+        rw [hdiff x]
+        refine (abs_sum_le_sum_abs _ _).trans (le_of_eq ?_)
+        refine sum_congr rfl fun i _ => ?_
+        rw [abs_mul, abs_of_nonneg (hw i)]
+    _ = (1 / 2) * ∑ i with bad i, w i * ∑ x, |d i x - e x| := by
+        rw [sum_comm]
+        simp_rw [mul_sum]
+    _ ≤ (1 / 2) * ∑ i with bad i, w i * 2 := by
+        gcongr with i
+        · exact hw i
+        · exact sum_abs_sub_le_two (hd i) he
+    _ = ∑ i with bad i, w i := by
+        rw [← sum_mul]
+        ring
 
 /-- **Event form of the total variation distance**: for two distributions of equal total
 mass, $d_{TV}(p,q)=\max_{E}\bigl(p(E)-q(E)\bigr)$ over events $E$, attained at

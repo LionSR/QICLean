@@ -64,6 +64,11 @@ its restriction to the region.
 * `ManyBody.trace_piKronecker_mul_mul` — the factorization of a product state over disjoint
   regions.
 * `ManyBody.posSemidef_place`, `ManyBody.posSemidef_place_iff`, `ManyBody.place_le_place_iff`.
+* `ManyBody.place_piKronecker` — a placed product operator is the product operator with the
+  identity outside the region.
+
+`ManyBody.place_piKronecker` is moved from FTQCLean, `FTQCLean/Quantum/Register/Support.lean` at
+commit `951350f2a7` (Apache-2.0); unchanged.
 -/
 
 open Matrix
@@ -359,6 +364,16 @@ theorem piKronecker_eq_place (m : (v : V) → Matrix (X v) (X v) ℂ) (hm : ∀ 
     show reindex (cutEquiv X D) (cutEquiv X D) (place D _) = _ from cutOperator_place _,
     show (fun w : {v // v ∉ D} ↦ m w.1) = fun (w : {v // v ∉ D}) ↦ (1 : Matrix (X w.1) (X w.1) ℂ)
       from funext fun w ↦ hm w.1 w.2, piKronecker_one]
+
+omit [∀ v, Fintype (X v)] in
+/-- The operator `(⊗_{v ∈ S} L v) ⊗ 1` is the product operator whose factor is `L v` on `S` and
+the identity off `S`. -/
+theorem place_piKronecker (S : Finset V) (L : (v : {v // v ∈ S}) → Matrix (X v) (X v) ℂ) :
+    place S (piKronecker L) = piKronecker fun v ↦ if h : v ∈ S then L ⟨v, h⟩ else 1 := by
+  rw [piKronecker_eq_place (D := S) _ fun v hv ↦ dite_eq_right hv]
+  congr 2
+  funext v
+  simp
 
 /-- A nonzero product over the sites outside `D` cancels: a placed matrix times a product
 operator vanishes exactly when the regional matrix times the product over `D` does. -/

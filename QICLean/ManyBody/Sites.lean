@@ -21,6 +21,7 @@ import QICLean.ManyBody.Sites.GraphBall
 import QICLean.ManyBody.Sites.GraphBoundary
 import QICLean.ManyBody.Sites.Hierarchy
 import QICLean.ManyBody.Sites.Lattice
+import QICLean.ManyBody.Sites.LeastSupport
 import QICLean.ManyBody.Sites.OneMagnon
 import QICLean.ManyBody.Sites.OperatorSchmidtRank
 import QICLean.ManyBody.Sites.PairSwap
@@ -32,6 +33,7 @@ import QICLean.ManyBody.Sites.Placement.Basic
 import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.ManyBody.Sites.Placement.PlaceAlongMonomial
+import QICLean.ManyBody.Sites.Placement.RegionMatrixPlace
 import QICLean.ManyBody.Sites.Placement.RegionPlacement
 import QICLean.ManyBody.Sites.Product
 import QICLean.ManyBody.Sites.RegionExpectation

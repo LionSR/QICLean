@@ -37,7 +37,11 @@ and every operator is supported on every region.
 * `ManyBody.apply_eq_zero_of_mem_supportedOperators`,
   `ManyBody.IsSupportedOn.apply_eq` — the two halves of that condition in the
   form used in computations.
-* `ManyBody.supportedOperators_mono`, `ManyBody.supportedOperators_univ`.
+* `ManyBody.supportedOperators_mono`, `ManyBody.supportedOperators_univ`,
+  `ManyBody.supportedOperators_inter`.
+* `ManyBody.IsSupportedOn.inter`, `ManyBody.IsSupportedOn.submatrix_equiv`,
+  `ManyBody.IsSupportedOn.exists_eq_smul_one_of_empty` — intersections of supports, relabelling
+  the sites, and the operators supported on the empty region.
 * `ManyBody.diagonal_mem_supportedOperators` — a diagonal matrix reading only the sites of `D` is
   supported on `D`.
 * `ManyBody.reindex_kronecker_mem_supportedOperators`: two systems on the same sites, paired at
@@ -48,7 +52,13 @@ and every operator is supported on every region.
 
 `ManyBody.IsSupportedOn` is the condition on matrix entries, stated without the finiteness and
 decidability assumptions that the algebra structure of the matrices needs. It is the carrier
-of the subalgebra and has no interface of its own.
+of the subalgebra. Its closure lemmas (`IsSupportedOn.add`, `IsSupportedOn.smul`,
+`IsSupportedOn.conjTranspose`, ...) are for statements that do without those assumptions;
+statements that have them use membership in the subalgebra.
+
+The closure lemmas of `IsSupportedOn`, `isSupportedOn_univ` and `supportedOperators_inter` are
+moved from FTQCLean, `FTQCLean/Quantum/Register/Support.lean` at commit `951350f2a7` (Apache-2.0);
+unchanged.
 -/
 
 section Support
@@ -91,6 +101,124 @@ theorem IsSupportedOn.mono {A : Matrix (Config X) (Config X) ℂ} {D D' : Finset
   by_cases hv' : v ∈ D'
   · rw [h1 v hv', h2 v hv']
   · exact ⟨fun _ ↦ h4 v hv', fun _ ↦ h3 v hv'⟩
+
+/-! ### Closure of the entry condition
+
+The lemmas below state the closure properties of `IsSupportedOn` without the finiteness and
+decidability assumptions of the subalgebra `supportedOperators X D`. -/
+
+namespace IsSupportedOn
+
+variable {A B : Matrix (Config X) (Config X) ℂ} {S T : Finset V}
+
+/-- Entries of a supported operator between configurations that differ outside the support
+vanish. -/
+theorem apply_eq_zero (hA : IsSupportedOn A S) {σ τ : Config X} {v : V} (hv : v ∉ S)
+    (hne : σ v ≠ τ v) : A σ τ = 0 :=
+  hA.1 σ τ ⟨v, hv, hne⟩
+
+/-- **Intersection of supports.** An operator supported on `S` and on `T` is supported on
+`S ∩ T`. -/
+theorem inter [DecidableEq V] (hS : IsSupportedOn A S) (hT : IsSupportedOn A T) :
+    IsSupportedOn A (S ∩ T) := by
+  refine ⟨fun σ τ ⟨v, hv, hne⟩ ↦ ?_, fun σ τ σ' τ' h1 h2 h3 h4 ↦ ?_⟩
+  · by_cases hvS : v ∈ S
+    · exact hT.1 σ τ ⟨v, fun hvT ↦ hv (Finset.mem_inter.mpr ⟨hvS, hvT⟩), hne⟩
+    · exact hS.1 σ τ ⟨v, hvS, hne⟩
+  · -- change the configurations outside `T` first, then outside `S`
+    let σ₁ : Config X := fun v ↦ if v ∈ T then σ v else σ' v
+    let τ₁ : Config X := fun v ↦ if v ∈ T then τ v else τ' v
+    have hσ₁T : ∀ v ∈ T, σ₁ v = σ v := fun v hv ↦ ite_eq_left hv
+    have hτ₁T : ∀ v ∈ T, τ₁ v = τ v := fun v hv ↦ ite_eq_left hv
+    have hσ₁T' : ∀ v ∉ T, σ₁ v = σ' v := fun v hv ↦ ite_eq_right hv
+    have hτ₁T' : ∀ v ∉ T, τ₁ v = τ' v := fun v hv ↦ ite_eq_right hv
+    have hnot : ∀ {v}, v ∉ T → v ∉ S ∩ T := fun hv h ↦ hv (Finset.mem_inter.mp h).2
+    have hnot' : ∀ {v}, v ∉ S → v ∉ S ∩ T := fun hv h ↦ hv (Finset.mem_inter.mp h).1
+    have step₁ : A σ τ = A σ₁ τ₁ :=
+      hT.2 σ τ σ₁ τ₁ (fun v hv ↦ (hσ₁T v hv).symm) (fun v hv ↦ (hτ₁T v hv).symm)
+        (fun v hv ↦ h3 v (hnot hv))
+        (fun v hv ↦ by rw [hσ₁T' v hv, hτ₁T' v hv]; exact h4 v (hnot hv))
+    have step₂ : A σ₁ τ₁ = A σ' τ' := by
+      refine hS.2 σ₁ τ₁ σ' τ' (fun v hv ↦ ?_) (fun v hv ↦ ?_) (fun v hv ↦ ?_)
+        (fun v hv ↦ h4 v (hnot' hv))
+      · by_cases hvT : v ∈ T
+        · rw [hσ₁T v hvT]; exact h1 v (Finset.mem_inter.mpr ⟨hv, hvT⟩)
+        · exact hσ₁T' v hvT
+      · by_cases hvT : v ∈ T
+        · rw [hτ₁T v hvT]; exact h2 v (Finset.mem_inter.mpr ⟨hv, hvT⟩)
+        · exact hτ₁T' v hvT
+      · by_cases hvT : v ∈ T
+        · rw [hσ₁T v hvT, hτ₁T v hvT]; exact h3 v (hnot' hv)
+        · rw [hσ₁T' v hvT, hτ₁T' v hvT]; exact h4 v (hnot hvT)
+    exact step₁.trans step₂
+
+/-- The zero operator is supported on every region. -/
+theorem zero (S : Finset V) : IsSupportedOn (0 : Matrix (Config X) (Config X) ℂ) S :=
+  ⟨fun _ _ _ ↦ rfl, fun _ _ _ _ _ _ _ _ ↦ rfl⟩
+
+theorem add (hA : IsSupportedOn A S) (hB : IsSupportedOn B S) : IsSupportedOn (A + B) S := by
+  refine ⟨fun σ τ h ↦ ?_, fun σ τ σ' τ' h1 h2 h3 h4 ↦ ?_⟩
+  · rw [Matrix.add_apply, hA.1 σ τ h, hB.1 σ τ h, add_zero]
+  · rw [Matrix.add_apply, Matrix.add_apply, hA.2 σ τ σ' τ' h1 h2 h3 h4,
+      hB.2 σ τ σ' τ' h1 h2 h3 h4]
+
+theorem smul (c : ℂ) (hA : IsSupportedOn A S) : IsSupportedOn (c • A) S := by
+  refine ⟨fun σ τ h ↦ ?_, fun σ τ σ' τ' h1 h2 h3 h4 ↦ ?_⟩
+  · rw [Matrix.smul_apply, hA.1 σ τ h, smul_zero]
+  · rw [Matrix.smul_apply, Matrix.smul_apply, hA.2 σ τ σ' τ' h1 h2 h3 h4]
+
+theorem neg (hA : IsSupportedOn A S) : IsSupportedOn (-A) S := by
+  simpa using hA.smul (-1)
+
+theorem sub (hA : IsSupportedOn A S) (hB : IsSupportedOn B S) : IsSupportedOn (A - B) S := by
+  simpa [sub_eq_add_neg] using hA.add hB.neg
+
+/-- The adjoint of an operator supported on `S` is supported on `S`. -/
+theorem conjTranspose (hA : IsSupportedOn A S) : IsSupportedOn Aᴴ S := by
+  refine ⟨fun σ τ ⟨v, hv, hne⟩ ↦ ?_, fun σ τ σ' τ' h1 h2 h3 h4 ↦ ?_⟩
+  · rw [conjTranspose_apply, hA.1 τ σ ⟨v, hv, hne.symm⟩, star_zero]
+  · rw [conjTranspose_apply, conjTranspose_apply,
+      hA.2 τ σ τ' σ' h2 h1 (fun v hv ↦ (h3 v hv).symm) fun v hv ↦ (h4 v hv).symm]
+
+/-- **Relabelling the sites.** If `A` is supported on `S`, then the operator obtained by moving
+the site `i` to `e i` is supported on the image of `S`. -/
+theorem submatrix_equiv {κ α : Type*} {A : Matrix (V → α) (V → α) ℂ} {S : Finset V}
+    (hA : IsSupportedOn A S) (e : V ≃ κ) :
+    IsSupportedOn (A.submatrix (· ∘ e) (· ∘ e) : Matrix (κ → α) (κ → α) ℂ)
+      (S.map e.toEmbedding) := by
+  refine ⟨fun σ τ ⟨v, hv, hne⟩ ↦ hA.1 _ _ ⟨e.symm v, ?_, ?_⟩,
+    fun σ τ σ' τ' h1 h2 h3 h4 ↦ hA.2 _ _ _ _ (fun w hw ↦ ?_) (fun w hw ↦ ?_) (fun w hw ↦ ?_)
+      fun w hw ↦ ?_⟩
+  · rwa [← Finset.mem_map_equiv]
+  · change σ (e (e.symm v)) ≠ τ (e (e.symm v))
+    rwa [e.apply_symm_apply]
+  all_goals
+    have hw' : e w ∈ S.map e.toEmbedding ↔ w ∈ S := by simp
+  · exact h1 (e w) (hw'.mpr hw)
+  · exact h2 (e w) (hw'.mpr hw)
+  · exact h3 (e w) (mt hw'.mp hw)
+  · exact h4 (e w) (mt hw'.mp hw)
+
+/-- An operator supported on the empty region is a multiple of the identity: its entries vanish
+off the diagonal and are constant on it. -/
+theorem exists_eq_smul_one_of_empty [Fintype V] [∀ v, DecidableEq (X v)]
+    (hA : IsSupportedOn A ∅) : ∃ c : ℂ, A = c • 1 := by
+  rcases isEmpty_or_nonempty (Config X) with h | ⟨⟨σ₀⟩⟩
+  · exact ⟨0, ext fun σ ↦ (IsEmpty.false σ).elim⟩
+  refine ⟨A σ₀ σ₀, ext fun σ τ ↦ ?_⟩
+  by_cases hστ : σ = τ
+  · subst hστ
+    simpa using hA.2 σ σ σ₀ σ₀ (by simp) (by simp) (by simp) (by simp)
+  · obtain ⟨v, hv⟩ := Function.ne_iff.mp hστ
+    simp [hA.apply_eq_zero (Finset.notMem_empty v) hv, hστ]
+
+end IsSupportedOn
+
+/-- Every operator is supported on the set of all sites. -/
+theorem isSupportedOn_univ [Fintype V] (A : Matrix (Config X) (Config X) ℂ) :
+    IsSupportedOn A Finset.univ := by
+  refine ⟨fun σ τ ⟨v, hv, _⟩ ↦ absurd (Finset.mem_univ v) hv, fun σ τ σ' τ' h1 h2 _ _ ↦ ?_⟩
+  rw [funext fun v ↦ h1 v (Finset.mem_univ v), funext fun v ↦ h2 v (Finset.mem_univ v)]
 
 section Carrier
 
@@ -199,6 +327,14 @@ theorem apply_eq_zero_of_mem_supportedOperators (hA : A ∈ supportedOperators X
 theorem supportedOperators_mono (h : D ⊆ D') :
     supportedOperators X D ≤ supportedOperators X D' :=
   fun _ hA ↦ IsSupportedOn.mono hA h
+
+/-- The operators supported on `S ∩ T` are those supported on `S` and on `T`. -/
+theorem supportedOperators_inter (S T : Finset V) :
+    supportedOperators X (S ∩ T) = supportedOperators X S ⊓ supportedOperators X T :=
+  le_antisymm
+    (le_inf (supportedOperators_mono Finset.inter_subset_left)
+      (supportedOperators_mono Finset.inter_subset_right))
+    fun _ hA ↦ IsSupportedOn.inter hA.1 hA.2
 
 /-- Every operator is supported on the set of all sites. -/
 @[simp]

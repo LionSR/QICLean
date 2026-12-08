@@ -19,12 +19,26 @@ Local dimensions may vary, and empty regions are allowed.
 The coordinate construction uses `Equiv.piEquivPiSubtypeProd`. All positivity and
 normalization properties follow from the existing matrix partial trace.
 
+## Main results
+
+* `ManyBody.regionMatrix_posSemidef`, `ManyBody.trace_regionMatrix`.
+* `ManyBody.sum_cutEquiv` — a sum over configurations, split along a cut.
+* `ManyBody.regionMatrix_add`, `ManyBody.regionMatrix_smul`,
+  `ManyBody.regionMatrix_conjTranspose`.
+* `ManyBody.sum_piecewise_eq_trace`, `ManyBody.eq_zero_of_regionMatrix_eq` — exchanging two
+  configurations on a region, and the algebraic core of the no-cloning argument.
+
 ## References
 
 * Wolf, *Quantum Channels & Operations*, Chapter 1, partial traces.
 * OpenAI, *A two-dimensional area law from a global spectral gap* (2026),
   Lemma 11.1 (`geometry:cancellation`). The finite-product constructions and
   proofs here are independently written; no OpenAI Lean code is copied.
+
+The section `Linear` is moved from FTQCLean, `FTQCLean/Quantum/Register/RegionMatrix.lean` and
+`Quantum/Code/Singleton.lean` at commit `951350f2a7` (Apache-2.0); the lemmas of
+`Singleton.lean` move from the namespace `QCode` to `ManyBody`, and `piecewise_cut_symm` is
+renamed `piecewise_cutEquiv_symm`.
 -/
 
 /-
@@ -171,5 +185,85 @@ theorem partialTraceLeft_regionMatrix_union
     simp only [Matrix.submatrix_apply, regionUnionEquiv_symm_swap, Prod.swap_prod_mk]
   rw [hswap]
   exact partialTraceRight_regionMatrix_union β ρ T R h.symm
+
+/-! ### Linearity, adjoints and exchanged configurations -/
+
+section Linear
+
+variable {β}
+
+/-- A sum over configurations, split along the cut by `D`: first over the part on `D`, then over
+the part off `D`. -/
+theorem sum_cutEquiv (D : Finset V) (f : ((v : V) → β v) → ℂ) :
+    ∑ σ, f σ = ∑ a : RegionConfig β D, ∑ y : ComplConfig β D, f ((cutEquiv β D).symm (a, y)) := by
+  rw [← Fintype.sum_prod_type', Equiv.sum_comp (cutEquiv β D).symm f]
+
+/-- The regional matrix is additive. -/
+theorem regionMatrix_add (A B : Matrix ((v : V) → β v) ((v : V) → β v) ℂ) (D : Finset V) :
+    regionMatrix (A + B) D = regionMatrix A D + regionMatrix B D := by
+  ext a b
+  simp [Finset.sum_add_distrib]
+
+/-- The regional matrix is homogeneous. -/
+theorem regionMatrix_smul (c : ℂ) (A : Matrix ((v : V) → β v) ((v : V) → β v) ℂ)
+    (D : Finset V) : regionMatrix (c • A) D = c • regionMatrix A D := by
+  ext a b
+  simp [Finset.mul_sum]
+
+/-- The regional matrix commutes with the conjugate transpose. -/
+theorem regionMatrix_conjTranspose (A : Matrix ((v : V) → β v) ((v : V) → β v) ℂ)
+    (D : Finset V) : (regionMatrix A D)ᴴ = regionMatrix Aᴴ D := by
+  ext a b
+  simp [Matrix.conjTranspose_apply]
+
+omit [Fintype V] [∀ v, Fintype (β v)] in
+/-- The configuration equal to `(a, y)` on `S` and to `(b, z)` off `S` is `(a, z)`. -/
+theorem piecewise_cutEquiv_symm (S : Finset V) (a b : RegionConfig β S)
+    (y z : ComplConfig β S) :
+    S.piecewise ((cutEquiv β S).symm (a, y)) ((cutEquiv β S).symm (b, z)) =
+      (cutEquiv β S).symm (a, z) := by
+  funext i
+  by_cases hi : i ∈ S
+  · simp [Finset.piecewise, hi]
+  · simp [Finset.piecewise, hi]
+
+/-- A sum of products of four vectors in which two configurations are exchanged on the sites of
+`S` is the trace of the product of two regional matrices on `S`. -/
+theorem sum_piecewise_eq_trace (S : Finset V) (φ₁ ψ₁ φ₂ ψ₂ : ((v : V) → β v) → ℂ) :
+    ∑ σ, ∑ τ, φ₁ σ * star (ψ₁ (S.piecewise τ σ)) * (φ₂ τ * star (ψ₂ (S.piecewise σ τ))) =
+      (regionMatrix (Matrix.vecMulVec φ₁ (star ψ₁)) S *
+        regionMatrix (Matrix.vecMulVec φ₂ (star ψ₂)) S).trace := by
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, regionMatrix_apply,
+    Matrix.vecMulVec_apply, Pi.star_apply, Finset.sum_mul_sum, sum_cutEquiv S,
+    piecewise_cutEquiv_symm]
+  exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_comm
+
+/-- If the regional matrix on `S` of `φ ψ†` vanishes and `φ`, `ψ` have the same regional
+matrix on the complement of `S`, then `φ = 0`. This is the algebraic core of the no-cloning
+argument. -/
+theorem eq_zero_of_regionMatrix_eq (S : Finset V) {φ ψ : ((v : V) → β v) → ℂ}
+    (h₁ : regionMatrix (Matrix.vecMulVec φ (star ψ)) S = 0)
+    (h₂ : regionMatrix (Matrix.vecMulVec φ (star φ)) Sᶜ =
+      regionMatrix (Matrix.vecMulVec ψ (star ψ)) Sᶜ) :
+    φ = 0 := by
+  set G := regionMatrix (Matrix.vecMulVec φ (star φ)) Sᶜ with hGdef
+  have hG : Gᴴ = G := by
+    rw [hGdef, regionMatrix_conjTranspose, Matrix.conjTranspose_vecMulVec, star_star]
+  have key : (Gᴴ * G).trace = 0 := by
+    conv_lhs => rw [hG]; arg 1; arg 2; rw [h₂]
+    rw [hGdef, ← sum_piecewise_eq_trace]
+    have h0 := sum_piecewise_eq_trace S φ ψ ψ φ
+    rw [h₁, Matrix.zero_mul, Matrix.trace_zero] at h0
+    rw [← h0]
+    refine Finset.sum_congr rfl fun σ _ ↦ Finset.sum_congr rfl fun τ _ ↦ ?_
+    rw [Finset.piecewise_compl, Finset.piecewise_compl]
+    ring
+  rw [Matrix.trace_conjTranspose_mul_self_eq_zero_iff] at key
+  have htr := congrArg Matrix.trace key
+  rw [hGdef, trace_regionMatrix, Matrix.trace_vecMulVec, Matrix.trace_zero] at htr
+  rw [dotProduct_comm] at htr
+  exact dotProduct_star_self_eq_zero.mp htr
+
+end Linear
 
 end ManyBody
