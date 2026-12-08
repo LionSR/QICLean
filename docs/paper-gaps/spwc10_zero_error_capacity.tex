@@ -5,7 +5,7 @@
 \input{command}
 \title{Zero-error capacity: regularized intermediate-window scope}
 \author{}
-\date{2026-12-07}
+\date{2026-12-08}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -46,7 +46,7 @@ regularized vanishing in all dimensions (including complete reducible and
 nontrivial-commutant closure at $D = 6$ and trace-preservation-free commuting
 closure in all dimensions), the two-copy output-support rank-three obstruction
 (yielding full-rank two-copy outputs on all Schmidt-rank-$\le 2$ pure states
-and $D \le 9$ rank-$2$ two-shot closure), and twenty-three
+and $D \le 9$ rank-$2$ two-shot closure), and twenty-seven
 trace-preservation-free
 algebraic engines---rectangular asymmetric two-sided slicing, rank-one Kraus
 reduction and slice-refined adjoint kernels, left-projected Kraus complement
@@ -63,16 +63,24 @@ improvement and $S_0$-block filtration, spectral-bijection off-diagonal
 block-kernel bounds and block-copy non-containment, unconditional $D = 6,
 r = 11$ ceilings and Type~I/Type~II Kronecker pencil slice obstructions
 (including the pure $M_{3 \times 6}(\C)$ Type~II slice-sum obstruction, the
-rank-$2$ bilinear orthogonality ceiling, and the $D = 6, \dim_{\C} W = 13$
-right-kernel closure and structural lock), elementary $(8, 4)$ Gram-span
-$\dim_{\C} T \le 3$ closure, complete elementary closure of the scalar
+rank-$2$ bilinear orthogonality ceiling, the $D = 6, r = 12$ exact
+$S_0$-block lock and dual left-kernel symmetry, the $9$-dimensional
+adjoint-closed Type~I pencil obstruction, and the $D = 6, \dim_{\C} W = 13$
+right- and left-kernel closures and exact locks), elementary $(8, 4)$ Gram-span
+$\dim_{\C} T \le 3$ closure upgraded to all $\dim_{\C} K \ge 3$ (via the
+Hermitian commutator trace identity, homogeneous two-block resultant, and
+non-scalar weighted master equation), complete elementary closure of the scalar
 $P = \lambda I_4$ branch, unconditional non-scalar decoupled-reflection
-closure, scalar-pencil closure, and complete elementary closure of the entire
+closure, scalar-pencil closure, complete elementary closure of the entire
 $4\mathrm{B}$-$0\mathrm{a}$ branch ($\dim_{\C} S_U \le 1$ and
 $\dim_{\C} S_V \le 1$, covering both the non-degenerate biquadratic case
 $M(x, y) \not\equiv 0$ and the degenerate case $M \equiv 0$ via Hermitian
-normal form and a positive Hermitian quartic singularity), and exact
-$D = 8, r = 15, \dim_{\C} W = 33$ two-shot filtration rigidity---which
+normal form and a positive Hermitian quartic singularity), the $4 \times 4$
+bilinear rank-$\le 3$ orthogonality ceiling, universal $D = 8$ two-shot
+compression rigidity ($\dim_{\C}(Q W Q) = 12$ and
+$\dim_{\C} K_P^{\mathrm{right}} \in \{3, 4\}$ across all $r \in \{15, 16\}$),
+and exact $D = 8, r = 15, \dim_{\C} W = 33$ integer lock and frontier
+reduction---which
 completely close $D = 6$ unconditionally for all $\dim_{\C} S(K)^\perp \ge 14$
 (giving the unconditional ceiling $\dim_{\C} S(K)^\perp \le 13$ and
 $\dim_{\C} S(K) \ge 23$ for every positivity-improving Kraus family on
@@ -81,31 +89,43 @@ $r \ge 13$ ($\dim_{\C} S(K)^\perp \le 11$, $\dim_{\C} S(K) \ge 25$, upgraded
 to $\dim_{\C} S(K) \ge 26$ for $r \ge 14$), for $r \ge 12$ with
 $\dim_{\C} S(K)^\perp \ge 12$ (giving unconditional
 $\dim_{\C} S(K)^\perp \le 12$, $\dim_{\C} S(K) \ge 24$ at $r \ge 12$), for
-$r = 12$ with a $1$-dimensional left kernel $\{A \in S_1(K) : Q' A = 0\}$ or
+$r = 12$ with a $1$-dimensional left kernel $\{A \in S_1(K) : Q' A = 0\}$,
 with $d_- = 3$ and a Type~II pair in $K_{Q'}^{\mathrm{left}}$ both attaining
-$\dim_{\C} S_0 = 7$, for $\dim_{\C} S(K)^\perp \ge 13$ whenever some rank-$3$
-orthogonal projection $P$ obeys $\dim_{\C} K_P^{\mathrm{right}} \ge 3$
-(freezing every remaining $\dim_{\C} W = 13$ configuration to $r = 11$,
+$\dim_{\C} S_0 = 7$, or with asymmetric $d_- = 2 \neq d_+$ (and forcing exact
+$\dim_{\C} S_0 = 6$ and pure Type~I pairs when $d_- = d_+ = 2$), for
+$\dim_{\C} S(K)^\perp \ge 13$ whenever some rank-$3$ orthogonal projection
+$P$ obeys $\dim_{\C} K_P^{\mathrm{right}} \ge 3$, some rank-$3$ orthogonal
+projection $P'$ with $K_{\Id - P'}^{\mathrm{left}} \neq \{0\}$ obeys
+$\dim_{\C} K_{P'}^{\mathrm{left}} \le 2$, or some rank-$3$ $B \in S_1(K)$
+obeys $\dim_{\C} K_B \ge 4$ (freezing every remaining $\dim_{\C} W = 13$
+configuration to $r = 11$,
 $\dim_{\C} K_P^{\mathrm{right}} = \dim_{\C} K_{P_2}^{\mathrm{right}} = 2$,
-and exact filtration ranges), and whenever $S_1(K)$ contains a
+$\dim_{\C} K_B = 3$, $B W = V \cap \operatorname{ran}(X \mapsto B X)$ of
+dimension $10$, $\dim_{\C} K_{P'}^{\mathrm{left}} = \dim_{\C} K_{Q'}^{\mathrm{left}} = 3$,
+and a Type~II witness with $\dim_{\C} U'_C = 3, \dim_{\C}(Q_C W Q_C) = 7,
+\dim_{\C} S_0(C) = 5$), and whenever $S_1(K)$ contains a
 nonzero matrix of rank at most $2$, while freezing every invariant at
-$D = 6, r = 12$ to unique exact integers (with a rank-$4$ $(2, 2)$ Hermitian
-witness whose $2$-dimensional positive and negative spectral subspaces
-$E_+, E_-$ induce bijections
-$S_1(K) \xrightarrow{\sim} \operatorname{Hom}_{\C}(E_\pm, \C^6)$ and
+$D = 6, r = 12$ to unique exact integers (with $\dim_{\C} S_0 = 6$,
+$\dim_{\C}(P' S_1(K) P) = 6$, $\dim_{\C}\mathcal{A}_{21} = 3$,
+$\dim_{\C}\mathcal{A}_{12} = 6 - d_-$, $d_- = 2 \iff d_+ = 2$, a rank-$4$
+$(2, 2)$ Hermitian witness whose $2$-dimensional positive and negative
+spectral subspaces $E_+, E_-$ induce bijections
+$S_1(K) \xrightarrow{\sim} \operatorname{Hom}_{\C}(E_\pm, \C^6)$, and
 block-copy non-containment in $W$), and at
-$D = 8$ two-shot force $\operatorname{rank}(X) = \operatorname{rank}(Y) = 8$
-and $\dim_{\C} S(K)^\perp + r \le 48$ (closing rank $\le 3$, rank $5$,
-$r \ge 17$, $\dim_{\C} S(K)^\perp \ge 34$, rank-$4$ right kernels
-$\{A \in S_1(K) : A P = 0\}$ of dimension at least $5$ unconditionally, the
-boundary strata $\dim_{\C} K_{B^\dagger}^{\mathrm{left}} \le 3$,
-$\dim_{\C} W_P \le 2$, and $\dim_{\C} K_P^{\mathrm{right}} \le 2$ at
-$r = 15, \dim_{\C} S(K)^\perp = 33$ while locking its exact filtration and
-forcing $\dim_{\C}(Q W Q) = 12, \dim_{\C} U' = 9$ when
-$\dim_{\C} K_P^{\mathrm{right}} = 4$, and $r = 16$ outside exact filtration
-lock with $\dim_{\C} S(K)^\perp = 32$, a $4$-dimensional full-span right
-kernel, and an irreducible rank-$\ge 3$ $(8, 4)$ Gram span of exact dimension
-$\dim_{\C} T = 4$, excluding $\dim_{\C} T \le 3$, the entire scalar
+$D = 8$ two-shot force $\operatorname{rank}(X) = \operatorname{rank}(Y) = 8$,
+$\dim_{\C} S(K)^\perp + r \le 48$, $\dim_{\C}(Q W Q) = 12$,
+$\dim_{\C}(S(K) \cap Q \MN{8} Q) = 4$, and
+$3 \le \dim_{\C} K_P^{\mathrm{right}} \le 4$ universally (closing rank
+$\le 3$, rank $5$, $r \ge 17$, $\dim_{\C} S(K)^\perp \ge 34$, rank-$4$ right
+kernels $\{A \in S_1(K) : A P = 0\}$ of dimension at least $5$ or at most $2$
+unconditionally, the boundary strata
+$\dim_{\C} K_{B^\dagger}^{\mathrm{left}} \le 3$,
+$\dim_{\C} K_P^{\mathrm{right}} \le 3$, and $\dim_{\C} W_P \le 3$ at
+$r = 15, \dim_{\C} S(K)^\perp = 33$ while freezing all its invariants to exact
+integers, and reducing both $r = 16$ and $r = 15, \dim_{\C} S(K)^\perp = 33$
+to a $4$-dimensional full-span right kernel and an irreducible rank-$\ge 3$
+$(8, 4)$ Gram span of exact dimension $\dim_{\C} T = 4$, excluding
+$\dim_{\C} T \le 3$ for all $\dim_{\C} K \ge 3$, the entire scalar
 $P = \lambda I_4$ branch for arbitrary complex Pauli coefficients, the
 non-scalar decoupled-reflection branch unconditionally, the scalar
 quotient-pencil branch, and the entire $4\mathrm{B}$-$0\mathrm{a}$ branch
@@ -172,8 +192,17 @@ now been formalized as follows.\footnote{See
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourBiquadratic},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourDegenerateNormalForm},
 \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourHermitianPoly},
-\doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourDegenerate}, and
-\doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoShotEightFifteenLock}, extending
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourDegenerate},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoShotEightFifteenLock},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilitySixDimTwelveBlockLock},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilitySixDimThirteenTypeI},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilitySixDimThirteenLeftKernel},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilitySixDimThirteenExactLock},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourDimThreeScalar},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourDimThreeWeighted},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourDimThreeSubspace},
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoShotEightUniversalLock}, and
+\doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoShotEightExact}, extending
 \doclink{QICLean/Kraus/Wielandt/ZeroErrorDichotomy}.}
 Throughout, for a finite Kraus family $K = (K_i)_{i \in \iota}$ on $\MD$,
 we write $r = \dim_{\C}\operatorname{span}_{\C}\{K_i\}$ for its Kraus rank
@@ -2012,6 +2041,172 @@ $E_{K^{[n]}} = E_K^n$).
   \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_thirtyThree_le_codim_of_rightKernel_le_two},
   \leanid{Kraus.not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_thirtyThree_le_codim_of_rightKernel_le_two},
   and \leanid{Kraus.finrank_projCompress_eq_twelve_of_twoShot_eq_eight_of_thirtyThree_le_codim_of_rightKernel_eq_four}.}
+
+  \item \emph{$D = 6, r \ge 12$ exact $S_0$-block lock and dual left-kernel
+  symmetry (without trace preservation).}
+  For any positivity-improving Kraus family $K$ on $\MN{6}$ with
+  $\operatorname{kr}(K) \ge 12$ and $C_0(E_K) > 0$, every rank-$3$ operator
+  $B \in S_1(K)$ (with kernel projection $P$, $Q = \Id - P$, and range
+  projection $P'$, $Q' = \Id - P'$) locks $\dim_{\C} S_0 = 6$ (killing
+  $\dim_{\C} S_0 = 7$ across all $d_- \in \{2, 3, 4\}$ via the rank-$2$
+  bilinear orthogonality ceiling), $\dim_{\C}(P' S_1(K) P) = 6$,
+  $\dim_{\C} \mathcal{A}_{21} = 3$, $\dim_{\C} \mathcal{A}_{12} + d_- = 6$,
+  and $\dim_{\C}(V \cap \operatorname{ran}(Z \mapsto P' Z P)) = 3$. In
+  addition, dual bilinear orthogonality
+  $\operatorname{tr}((P' D P)^\dagger (P' A Q)(Q Z' P)) = 0$ holds for all
+  $D \in K_{Q'}^{\mathrm{left}}$, $A \in S_0$, $Z' \in K_{B^\dagger}$, with
+  $\dim_{\C} \mathcal{D}_{11} = d_+ - 1$ and $\dim_{\C} \mathcal{B}^\dagger = 3$
+  both avoiding rank $1$; consequently, for any rank-$3$ orthogonal projection
+  $Q'$ with $K_{Q'}^{\mathrm{left}} \neq \{0\}$, one has exact dual
+  left-kernel symmetry $d_- = 2 \iff d_+ = 2$ (eliminating $(2, 3), (3, 2),
+  (2, 4), (4, 2)$), and when $d_- = 2$, every linearly independent pair in
+  $K_{Q'}^{\mathrm{left}}$ is pure Type~I ($\ker C_1 \cap \ker C_2 = \{0\}$).\footnote{In
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilitySixDimTwelveBlockLock}:
+  declarations \leanid{Kraus.finrank_s0_eq_six_of_succShot_eq_six_of_twelve_le_krausRank},
+  \leanid{Kraus.dual_bilinear_orth_of_succShot_eq_six_of_twelve_le_krausRank},
+  and \leanid{Kraus.dual_leftKernel_eq_two_iff_and_typeI_of_succShot_eq_six_of_twelve_le_krausRank}.}
+
+  \item \emph{$9$-dimensional Type~I $M_{3 \times 6}(\C)$ pencil obstruction
+  under adjoint closure.}
+  No $9$-dimensional rank-$1$-avoiding subspace $V_{P'} \subseteq M_{3 \times 6}(\C)$
+  with $\dim_{\C} V(u, v) = 4$ for every $(u, v) \neq (0, 0)$ can have
+  $\dim_{\C}(V(1, 0) \cap V(0, 1)) = 3$ (a pure $M_{3 \times 6}(\C)$
+  obstruction), nor can it arise from a $\dagger$-closed subspace
+  $W \subseteq \MN{6}$ in Type~I adapted coordinates with
+  $\dim_{\C}(V(1, 0) \cap V(0, 1)) = 4$; combining both subcases rules out
+  all $9$-dimensional adjoint-closed Type~I pencils with every slice of
+  dimension $4$.\footnote{In
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilitySixDimThirteenTypeI}:
+  declarations \leanid{Kraus.not_typeI_nine_dim_slices_eq_four_of_inter_eq_three},
+  \leanid{Kraus.not_typeI_nine_dim_slices_eq_four_of_inter_eq_four_dagClosed},
+  and \leanid{Kraus.not_typeI_nine_dim_slices_eq_four_of_dagClosed}.}
+
+  \item \emph{$D = 6, \dim_{\C} W = 13$ left-kernel closures, exact symmetric
+  lock, and Type~II witness (without trace preservation).}
+  For any positivity-improving Kraus family $K$ on $\MN{6}$ with
+  $\dim_{\C} W \ge 13$, every rank-$3$ operator $B \in S_1(K)$ admits a
+  rank-$3$ annihilator $Z_0 \in W$ ($B Z_0 = 0$), every linearly independent
+  pair $C_1, C_2 \in K_{Q'}^{\mathrm{left}}$ obeys
+  $\dim_{\C}(\ker C_1 \cap \ker C_2) \le 1$, and
+  $\dim_{\C}(P' S_1(K) P) + \dim_{\C} U' \le 9$. No such family (nor any
+  blocked power $K^{[n]}$) admits a $k$-shot zero-error bit or positive
+  regularized capacity if some rank-$3$ orthogonal projection $P'$ with
+  $K_{\Id - P'}^{\mathrm{left}} \neq \{0\}$ obeys
+  $\dim_{\C} K_{P'}^{\mathrm{left}} \le 2$ (closed via both Type~I and Type~II
+  pencil obstructions), or if some rank-$3$ $B \in S_1(K)$ obeys
+  $\dim_{\C} K_B \ge 4$ (closed via the dual rank-$2$ bilinear orthogonality
+  ceiling). Consequently, every remaining $D = 6, \dim_{\C} W = 13$
+  configuration locks $\dim_{\C} K_B = 3$,
+  $B W = V \cap \operatorname{ran}(X \mapsto B X)$ of dimension $10$, and
+  $\dim_{\C} K_{P'}^{\mathrm{left}} = \dim_{\C} K_{Q'}^{\mathrm{left}} = 3$
+  with full inheritance ($K_C \cap K_{C^\dagger} = \{0\}$,
+  $6 \le \dim_{\C}(Q_C W Q_C) \le 7$, $3 \le \dim_{\C} U'_C \le 4$) on both
+  left kernels, and admits a Type~II witness $C \in K_{Q'}^{\mathrm{left}} \setminus \{0\}$
+  with $\dim_{\C} U'_C = 3$, $\dim_{\C}(Q_C W Q_C) = 7$,
+  $\dim_{\C} S_0(C) = 5$, $\dim_{\C}(Q' S_0(C) P_C) = 3$, and
+  $\dim_{\C}(P' S_0(C) Q_C) = 2$.\footnote{In
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilitySixDimThirteenLeftKernel}:
+  declarations \leanid{Kraus.exists_rank_three_annihilator_of_eq_six_of_thirteen_le_codim},
+  \leanid{Kraus.finrank_ker_inf_ker_le_one_of_hasKShot_eq_six_of_thirteen_le_codim},
+  \leanid{Kraus.finrank_s11_add_uprime_le_nine_of_eq_six},
+  \leanid{Kraus.not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_codim_of_leftKernel_le_two},
+  \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_eq_six_of_thirteen_le_codim_of_leftKernel_le_two},
+  and \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_thirteen_le_codim_of_leftKernel_le_two}.
+  In \doclink{QICLean/Kraus/Wielandt/ConfusabilitySixDimThirteenExactLock}:
+  declarations \leanid{Kraus.not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_codim_of_four_le_kerMulLeft},
+  \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_of_eq_six_of_thirteen_le_codim_of_four_le_kerMulLeft},
+  \leanid{Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_thirteen_le_codim_of_four_le_kerMulLeft},
+  and \leanid{Kraus.exactLeftKernelLock_of_hasKShot_eq_six_of_thirteen_le_codim}.}
+
+  \item \emph{Commutator trace identity, two-block resultant, and scalar
+  $\dim_{\C} K = 3$ closure at $(8, 4)$.}
+  Any Hermitian $X, Y \in \MN{n}$ and $\Delta$ commuting with $Y$ such that
+  $X^2 + i[X, Y] = \Delta$ satisfy $X Y = Y X$ and $X^2 = \Delta$; any two
+  homogeneous monic quadratics in $(x, y, z)$ share a nonzero complex root;
+  consequently any linearly independent $I_4, A, B \in \MN{4}$ with $A, B$
+  block-diagonal along a $2 + 2$ partition admit a nonzero linear combination
+  of rank at most $2$. Combining these tools with real Cholesky congruence on
+  the positive-definite real part of the $2 \times 2$ coefficient Gram matrix
+  rules out every constant-rank-$4$ subspace $K \subseteq M_{8 \times 4}(\C)$
+  containing linearly independent $[I_4; 0], [0; I_4], [U; V]$ whose Gram
+  span $T$ has $\dim_{\C} T \le 3$ and avoids ranks $1$ and $2$.\footnote{In
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourDimThreeScalar}:
+  declarations \leanid{Kraus.commute_and_sq_eq_of_add_I_comm_eq_diag},
+  \leanid{Kraus.exists_common_root_of_two_monic_quadratics},
+  \leanid{Kraus.exists_rank_le_two_of_two_blockDiag_two_two}, and
+  \leanid{Kraus.not_scalar_dim_three_gramSpan_le_three_of_eq_eight_four}.}
+
+  \item \emph{Non-scalar weighted-master closure and strengthened
+  $\dim_{\C} K \ge 3 \implies \dim_{\C} T \ge 4$ $(8, 4)$ Gram-span lower
+  bound.}
+  Any map on $\operatorname{Fin} 4$ whose fibers have size at most $2$
+  (in particular, the real Laurent map $j \mapsto A t_j + B_0 + C t_j^{-1}$ on
+  four distinct positive $t_j$ with $(A, C) \neq (0, 0)$) admits a separating
+  $2 + 2$ partition. Conjugating the non-scalar $\dim_{\C} K = 3,
+  \dim_{\C} T \le 3$ weighted master equation by
+  $D^{1/2} = \operatorname{diag}(|a|^2 + |b|^2 t_j^{-1})^{1/2}$ transforms it
+  into $X^2 + i[X, -J] = \Delta$, which is ruled out via the commutator trace
+  identity, $2 + 2$ block-diagonal rank drop, and exact square factorization
+  $B_0 = r_0^2$. Combining this with simultaneous diagonalization and the
+  scalar closure upgrades the $(8, 4)$ Gram-span lower bound from
+  $\dim_{\C} K \ge 4$ to all $\dim_{\C} K \ge 3$: every constant-rank-$4$
+  subspace $K \subseteq M_{8 \times 4}(\C)$ of dimension at least $3$ whose
+  Gram span $T$ avoids ranks $1$ and $2$ satisfies $\dim_{\C} T \ge 4$.\footnote{In
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourDimThreeWeighted}:
+  declarations \leanid{Kraus.exists_two_two_partition_of_fiber_le_two},
+  \leanid{Kraus.laurent_fiber_le_two},
+  \leanid{Kraus.weighted_master_eq_X_add_I_comm}, and
+  \leanid{Kraus.not_nonscalar_weighted_master_of_eq_eight_four}.
+  In \doclink{QICLean/Kraus/Wielandt/ConfusabilityGramEightFourDimThreeSubspace}:
+  declarations \leanid{Kraus.not_nonscalar_dim_three_gramSpan_le_three_of_eq_eight_four},
+  \leanid{Kraus.exists_simulDiag_dim_three_of_gramSpan_le_three_of_eq_eight_four},
+  and \leanid{Kraus.four_le_finrank_gramSpan_of_three_le_finrank_of_eq_eight_four}.}
+
+  \item \emph{$4 \times 4$ bilinear orthogonality ceiling, universal $D = 8$
+  two-shot compression lock, exact $D = 8, r = 15, \dim_{\C} W = 33$ integer
+  lock, and frontier reduction (without trace preservation).}
+  For rank-$4$ orthogonal projections $P, P' \in \MN{8}$ ($Q = \Id - P$,
+  $Q' = \Id - P'$), nonzero singular $M_0 \in Q' \MN{8} Q$ ($\operatorname{rank} M_0 \le 3$),
+  $\mathcal{A}_{21} \subseteq Q' \MN{8} P$ avoiding ranks $1$ and $2$, and
+  $\mathcal{B} \subseteq P \MN{8} Q$ avoiding rank $1$ with
+  $\operatorname{tr}(M_0^\dagger X Y) = 0$, one has
+  $\dim_{\C} \mathcal{A}_{21} + \dim_{\C} \mathcal{B} \le 12$; also
+  $\dim_{\C}(P' S_1(K) P) + \dim_{\C} U' \le 16$. Applying the strengthened
+  $\dim_{\C} K \ge 3 \implies \dim_{\C} T \ge 4$ bound universally across all
+  $D = 8$ two-shot configurations ($r \in \{15, 16\}$,
+  $\dim_{\C} W \in \{32, 33\}$) forces $\operatorname{rank}(A P) \ge 3$
+  whenever $A P \neq 0$, $3 \le \dim_{\C} K_P^{\mathrm{right}} \le 4$ (closing
+  $\dim_{\C} K_P^{\mathrm{right}} \le 2$ unconditionally for all $r$ and all
+  blocked powers), $\dim_{\C}(Q W Q) = 12$,
+  $\dim_{\C}(S(K) \cap Q \MN{8} Q) = 4$,
+  $\dim_{\C} U' + \dim_{\C} K_B = \dim_{\C} W - 12$, and
+  $\dim_{\C} U' = 9 \implies \dim_{\C} K_P^{\mathrm{right}} = 4$ with full
+  output span $\C^8$. At $\dim_{\C} W \ge 33$, combining this with the
+  $4 \times 4$ bilinear orthogonality ceiling freezes every invariant to exact
+  integers ($\dim_{\C} W = 33$, $r = 15$, $\dim_{\C} K_B = 12$,
+  $\dim_{\C}(Q W Q) = 12$, $\dim_{\C}(S(K) \cap Q \MN{8} Q) = 4$,
+  $\dim_{\C} U' = 9$, $\dim_{\C} K_P^{\mathrm{right}} = 4$ with full output
+  span $\C^8$, $\dim_{\C}(P' S_1(K) P) = 7$, $\dim_{\C} S_0 = 8$,
+  $\dim_{\C} \mathcal{A}_{21} = \dim_{\C} \mathcal{A}_{12} = 4$,
+  $\dim_{\C} W_P = 4$, and $\dim_{\C}(P K_B Q) = 8$), closes the boundary
+  strata $\dim_{\C} K_P^{\mathrm{right}} \le 3$ and $\dim_{\C} W_P \le 3$
+  (and their blocked-power forms), and reduces all of
+  $D = 8, r = 15, \dim_{\C} W = 33$ directly to the surviving
+  $(8, 4), \dim_{\C} T = 4$ non-scalar, distinct-eigenvalue,
+  non-scalar-pencil, two-dimensional-quotient Gram-span frontier.\footnote{In
+  \doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoShotEightUniversalLock}:
+  declarations \leanid{Kraus.not_rank_three_bilinear_orth_of_finrank_ge_thirteen},
+  \leanid{Kraus.finrank_s11_add_uprime_le_sixteen_of_eq_eight},
+  \leanid{Kraus.universal_projCompress_eq_twelve_of_twoShot_eq_eight},
+  \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_rightKernel_le_two},
+  and \leanid{Kraus.not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_rightKernel_le_two}.
+  In \doclink{QICLean/Kraus/Wielandt/ConfusabilityTwoShotEightExact}:
+  declarations \leanid{Kraus.exactLock_of_twoShot_eq_eight_of_thirtyThree_le_codim},
+  \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_thirtyThree_le_codim_of_rightKernel_le_three},
+  \leanid{Kraus.not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_thirtyThree_le_codim_of_rightKernel_le_three},
+  \leanid{Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_thirtyThree_le_codim_of_projSupported_le_three},
+  \leanid{Kraus.not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_thirtyThree_le_codim_of_projSupported_le_three},
+  and \leanid{Kraus.exists_nonscalar_distinct_twoDimQuotient_of_twoShot_eq_eight_of_thirtyThree_le_codim}.}
 \end{enumerate}
 
 \section{Remaining open scope restriction}
@@ -2058,14 +2253,18 @@ Specifically:
   rank-$3$ orthogonal projection $P$ has $\dim_{\C} K_P^{\mathrm{right}} \ge 4$
   (forcing $\dim_{\C} S(K^{[n]})^\perp \le 12$) or
   $\dim_{\C} K_P^{\mathrm{right}} \ge 3$ with
-  $\dim_{\C} S(K^{[n]})^\perp \ge 13$,
+  $\dim_{\C} S(K^{[n]})^\perp \ge 13$, whenever $\dim_{\C} S(K^{[n]})^\perp \ge 13$
+  and either some rank-$3$ orthogonal projection $P'$ with
+  $K_{\Id - P'}^{\mathrm{left}} \neq \{0\}$ has
+  $\dim_{\C} K_{P'}^{\mathrm{left}} \le 2$ or some rank-$3$
+  $B \in S_1(K^{[n]})$ has $\dim_{\C} K_B \ge 4$,
   whenever any rank-$3$ matrix $B$ has $\dim_{\C}(B W) \le 7$, and at
   $\operatorname{kr}(K^{[n]}) = 12$ whenever $\dim_{\C} U' \le 2$,
   $\dim_{\C} K_{P'}^{\mathrm{left}} \le 1$,
   $\dim_{\C} K_{Q'}^{\mathrm{left}} = 1$ for any rank-$3$ orthogonal projection
-  $Q'$, or $d_- = \dim_{\C} K_{P'}^{\mathrm{left}} = 3$ with a Type~II pair
-  $C_1, C_2 \in K_{Q'}^{\mathrm{left}}$ simultaneously satisfying
-  $\dim_{\C}(P' S_1(K^{[n]}) P_{C_1}) = \dim_{\C}(P' S_1(K^{[n]}) P_{C_2}) = 5$.
+  $Q'$, $d_- = 2 \neq d_+$, or $d_- = \dim_{\C} K_{P'}^{\mathrm{left}} = 3$
+  with a Type~II pair $C_1, C_2 \in K_{Q'}^{\mathrm{left}}$ simultaneously
+  satisfying $\dim_{\C}(P' S_1(K^{[n]}) P_{C_1}) = \dim_{\C}(P' S_1(K^{[n]}) P_{C_2}) = 5$.
   Any remaining $D = 6$ multi-shot ($k \ge 3$) counterexample must
   therefore satisfy $\operatorname{kr}(K^{[n]}) \in \{11, 12\}$, full-rank
   $(6, 6)$ minimal slices, $S(K^{[n]})$ avoiding rank $1$, dual
@@ -2085,28 +2284,36 @@ Specifically:
   $\dim_{\C} W = 13$ freezing $\dim_{\C} S(K^{[n]}) = 23$,
   $\dim_{\C} K_P^{\mathrm{right}} = \dim_{\C} K_{P_2}^{\mathrm{right}} = 2$,
   $S_1(K^{[n]}) \cdot Z_0^\dagger = V \cap \operatorname{ran}(M \mapsto M P)$
-  of dimension $9$, $3 \le \dim_{\C} K_B \le 4$,
-  $\dim_{\C} K_B \le \dim_{\C} U' \le 4$,
-  $9 \le \dim_{\C}(B W) \le 10$,
-  $2 \le \dim_{\C} K_{P'}^{\mathrm{left}} \le 3$, and
-  $5 \le \dim_{\C}(Q W Q) \le 7$), and at $r = 12$ the exact structural lock
+  of dimension $9$, $\dim_{\C} K_B = 3$,
+  $B W = V \cap \operatorname{ran}(X \mapsto B X)$ of dimension $10$,
+  $\dim_{\C} K_{P'}^{\mathrm{left}} = \dim_{\C} K_{Q'}^{\mathrm{left}} = 3$
+  with full inheritance $K_C \cap K_{C^\dagger} = \{0\}$,
+  $6 \le \dim_{\C}(Q_C W Q_C) \le 7$, $3 \le \dim_{\C} U'_C \le 4$, and a
+  Type~II witness $C \in K_{Q'}^{\mathrm{left}} \setminus \{0\}$ with
+  $\dim_{\C} U'_C = 3$, $\dim_{\C}(Q_C W Q_C) = 7$,
+  $\dim_{\C} S_0(C) = 5$, $\dim_{\C}(Q' S_0(C) P_C) = 3$, and
+  $\dim_{\C}(P' S_0(C) Q_C) = 2$), and at $r = 12$ the exact structural lock
   $\dim_{\C} W = 11$, $\dim_{\C} S(K^{[n]}) = 25$,
   $\dim_{\C} K_P^{\mathrm{right}} = 3$ with full span
   $K_P^{\mathrm{right}} \cdot \operatorname{ran}(Q) = \C^6$,
   $\dim_{\C}(Q W Q) = 5$, $\dim_{\C} U' = 3$, $\dim_{\C} K_B = 3$,
   $\dim_{\C}(B W) = 8$, $W_0 = K_B \oplus K_{B^\dagger}$,
   $2 \le \dim_{\C} K_{P'}^{\mathrm{left}},
-  \dim_{\C} K_{\Id - P'}^{\mathrm{left}} \le 4$ (inherited by every nonzero
+  \dim_{\C} K_{\Id - P'}^{\mathrm{left}} \le 4$ with exact symmetry
+  $d_- = 2 \iff d_+ = 2$ (and pure Type~I pairs $\ker C_1 \cap \ker C_2 = \{0\}$
+  whenever $d_- = d_+ = 2$; inherited by every nonzero
   $C \in K_{Q'}^{\mathrm{left}}$, with pairwise
   $\dim_{\C}(\ker C_1 \cap \ker C_2) \le 1$, $K_{C_1} \cap K_{C_2} = \{0\}$,
-  for any Type~I pair the pencil-slice invariants
+  and for any Type~I pair the pencil-slice invariants
   $\dim_{\C} V_{P'} = 6 + d_-$, $3 \le \dim_{\C} V(s), \dim_{\C} V_{10} \le 4$
-  avoiding rank $1$, and $d_- = 2 \implies \dim_{\C}(V_{10} \cap V_{01}) \ge 1$,
-  and at $d_- = 3$ no Type~II pair with both $\dim_{\C} S_0 = 7$),
-  the $S_0$-block filtration $\dim_{\C} S_0 \in \{6, 7\}$,
-  $\dim_{\C} \mathcal{A}_{21} = \dim_{\C} S_0 - 3 \in \{3, 4\}$,
-  $\dim_{\C} \mathcal{A}_{12} = \dim_{\C} S_0 - d_- \le 4$ with exact bilinear
-  orthogonality $\operatorname{tr}((Q' C Q)^\dagger (Q' A P)(P Z Q)) = 0$,
+  avoiding rank $1$, and $d_- = 2 \implies \dim_{\C}(V_{10} \cap V_{01}) \ge 1$),
+  the exact $S_0$-block lock $\dim_{\C} S_0 = 6$,
+  $\dim_{\C}(P' S_1(K^{[n]}) P) = 6$, $\dim_{\C} \mathcal{A}_{21} = 3$,
+  $\dim_{\C} \mathcal{A}_{12} = 6 - d_-$,
+  $\dim_{\C}(V \cap \operatorname{ran}(Z \mapsto P' Z P)) = 3$ with exact
+  primal and dual bilinear orthogonality
+  $\operatorname{tr}((Q' C Q)^\dagger (Q' A P)(P Z Q)) = 0$ and
+  $\operatorname{tr}((P' D P)^\dagger (P' A Q)(Q Z' P)) = 0$,
   together with a rank-$4$ Hermitian witness $H \in W$ of exact inertia $(2, 2)$
   inducing a Hilbert--Schmidt unitary spectral bijection
   $\Phi : M_{6 \times 2}(\C) \xrightarrow{\sim} M_{6 \times 2}(\C)$
@@ -2133,11 +2340,12 @@ Specifically:
   $\operatorname{kr}(K^{[n]}) \ge 17$, $\dim_{\C} S(K^{[n]})^\perp \ge 34$,
   some rank-$4$ orthogonal projection $P \in \MN{8}$ satisfies
   $\dim_{\C} K_P^{\mathrm{right}} \ge 5$ (all $r$),
-  $\dim_{\C} K_P^{\mathrm{right}} \le 2$ (at $\dim_{\C} W \ge 33$, where $P$
-  projects onto $\ker(B)$ for a rank-$4$ $B \in S_1(K^{[n]})$), or
-  $\dim_{\C} K_P^{\mathrm{right}} \le 3$ ($r \ge 16$), some rank-$4$
+  $\dim_{\C} K_P^{\mathrm{right}} \le 2$ (all $r$, where $P$ projects onto
+  $\ker(B)$ for a rank-$4$ $B \in S_1(K^{[n]})$), or
+  $\dim_{\C} K_P^{\mathrm{right}} \le 3$ (at $r \ge 16$ or at
+  $\dim_{\C} W \ge 33$), some rank-$4$
   $B \in S_1(K^{[n]})$ at $\dim_{\C} W \ge 33$ satisfies
-  $\dim_{\C} K_{B^\dagger}^{\mathrm{left}} \le 3$ or $\dim_{\C} W_P \le 2$,
+  $\dim_{\C} K_{B^\dagger}^{\mathrm{left}} \le 3$ or $\dim_{\C} W_P \le 3$,
   or some rank-$4$ orthogonal projection $Q' \in \MN{8}$ satisfies
   $1 \le \dim_{\C} K_{Q'}^{\mathrm{left}} \le 2$ (all $r$, where
   $K_{Q'}^{\mathrm{left}} = \{A \in S_1(K^{[n]}) : Q' A = 0\}$) or
@@ -2149,18 +2357,22 @@ Specifically:
   $\operatorname{rank}(X) = \operatorname{rank}(Y) = 8$ witnesses),
   $\operatorname{rank}(P' C) \ge 3$ and
   $\dim_{\C} K_{P'}^{\mathrm{left}} \ge r - 12$ whenever
-  $K_{P'}^{\mathrm{left}} \neq \{0\}$, a rank-$3$ element in
+  $K_{P'}^{\mathrm{left}} \neq \{0\}$, universally
+  $\operatorname{rank}(A P) \ge 3$ whenever $A P \neq 0$,
+  $3 \le \dim_{\C} K_P^{\mathrm{right}} \le 4$, $\dim_{\C}(Q W Q) = 12$,
+  $\dim_{\C}(S(K^{[n]}) \cap Q \MN{8} Q) = 4$, and
+  $\dim_{\C} U' + \dim_{\C} K_B = \dim_{\C} W - 12$, a rank-$3$ element in
   $S(K^{[n]})^\perp$, $S_1(K^{[n]})$ avoiding ranks $1, 2, 3, 5$, at
-  $r = 15, \dim_{\C} W = 33$ the exact filtration lock
+  $r = 15, \dim_{\C} W = 33$ the exact integer lock
   $B W = V \cap \operatorname{ran}(Z \mapsto B Z)$ of dimension $21$,
   $\dim_{\C} K_B = 12$,
   $\dim_{\C} K_{P'}^{\mathrm{left}} = \dim_{\C} K_{\Id - P'}^{\mathrm{left}} = 4$,
-  $3 \le \dim_{\C} W_P \le 4$, $8 \le \dim_{\C} U' \le 9$,
-  $12 \le \dim_{\C}(Q W Q) \le 13$, $\operatorname{rank}(A P) \ge 3$
-  whenever $A P \neq 0$, $3 \le \dim_{\C} K_P^{\mathrm{right}} \le 4$,
-  pairwise $\dim_{\C}(\ker C_1 \cap \ker C_2) \le 1$, and
-  $\dim_{\C} K_P^{\mathrm{right}} = 4 \implies
-  \dim_{\C}(Q W Q) = 12 \wedge \dim_{\C} U' = 9$, and at
+  $\dim_{\C} W_P = 4$, $\dim_{\C}(P K_B Q) = 8$, $\dim_{\C} U' = 9$,
+  $\dim_{\C}(Q W Q) = 12$, $\dim_{\C} K_P^{\mathrm{right}} = 4$ with full
+  span $K_P^{\mathrm{right}} \cdot \operatorname{ran}(Q) = \C^8$,
+  $\dim_{\C}(P' S_1(K^{[n]}) P) = 7$, $\dim_{\C} S_0 = 8$,
+  $\dim_{\C}(Q' S_0 P) = \dim_{\C}(P' S_0 Q) = 4$, and pairwise
+  $\dim_{\C}(\ker C_1 \cap \ker C_2) \le 1$, at
   $r = 16$ the exact filtration lock
   $\dim_{\C} K_{P'}^{\mathrm{left}} = \dim_{\C} K_{\Id - P'}^{\mathrm{left}} = 4$,
   $B W = V \cap \operatorname{ran}(Z \mapsto B Z)$ of dimension $20$,
@@ -2172,10 +2384,12 @@ Specifically:
   $\dim_{\C}(\ker C_1 \cap \ker C_2) \le 1$ for linearly independent
   $C_1, C_2 \in K_{Q'}^{\mathrm{left}}$,
   $\dim_{\C}\{R_F Z Q_F : Z \in W_X\} \le 12$ ($Q_F = \Id - P$, $R_F = Q_F^T$),
-  and a $4$-dimensional rank-$4$-constant full-span subspace
+  and---in both $r = 16$ and $r = 15, \dim_{\C} W = 33$---a $4$-dimensional
+  rank-$4$-constant full-span subspace
   $K_{\mathrm{rect}} \subseteq M_{8 \times 4}(\C)$ whose Gram span $T$ is
   irreducible, avoids ranks $1$ and $2$, and has exact dimension
-  $\dim_{\C} T = 4$ (excluding $\dim_{\C} T \le 3$, the entire scalar
+  $\dim_{\C} T = 4$ (excluding $\dim_{\C} T \le 3$ for all
+  $\dim_{\C} K_{\mathrm{rect}} \ge 3$, the entire scalar
   $P = \lambda I_4$ branch for arbitrary complex Pauli coefficients, the
   non-scalar decoupled-reflection branch unconditionally, the scalar
   quotient-pencil branch $P V_k - \lambda U_k \in
@@ -2238,14 +2452,16 @@ formalized cases above:
   irreducible $S(M)^\perp$ with a rank-$3$ matrix, a rank-$4$ $(2, 2)$
   Hermitian witness, and $S_1(M)$ avoiding ranks $1, 2$ at $D = 6$; and
   $\operatorname{kr}(M) \in \{15, 16\}$, $32 \le \dim_{\C} S(M)^\perp \le 33$
-  for $k = 2$ at $D = 8$, reduced at $r = 16$ to an irreducible rank-$\ge 3$
+  for $k = 2$ at $D = 8$, reduced both at $r = 16$ and at
+  $r = 15, \dim_{\C} S(M)^\perp = 33$ to an irreducible rank-$\ge 3$
   $(8, 4)$ Gram-span obstruction of exact dimension $\dim_{\C} T = 4$ with
   non-scalar positive diagonal $P$ having four distinct eigenvalues, a
   non-scalar quotient pencil, and $\dim_{\C} S_U = 2$ or $\dim_{\C} S_V = 2$,
-  having excluded $\dim_{\C} T \le 3$, the entire scalar $P = \lambda I_4$
-  branch, the non-scalar decoupled-reflection branch unconditionally, the
-  scalar quotient-pencil branch, and the entire $4\mathrm{B}$-$0\mathrm{a}$
-  branch $\dim_{\C} S_U \le 1 \wedge \dim_{\C} S_V \le 1$), however, these
+  having excluded $\dim_{\C} T \le 3$ for all $\dim_{\C} K \ge 3$, the entire
+  scalar $P = \lambda I_4$ branch, the non-scalar decoupled-reflection branch
+  unconditionally, the scalar quotient-pencil branch, and the entire
+  $4\mathrm{B}$-$0\mathrm{a}$ branch
+  $\dim_{\C} S_U \le 1 \wedge \dim_{\C} S_V \le 1$), however, these
   rank and bilinear-dimension arguments no longer yield a contradiction.
 
   \item In the proof of \cite[Theorem~2]{Sanz2010Quantum}, the step from
