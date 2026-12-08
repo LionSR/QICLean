@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import Mathlib.Algebra.QuadraticDiscriminant
 import QICLean.Channel.Distance.InducedTraceNorm
+import QICLean.Channel.Schwarz.PositiveMapProperties
 import QICLean.Channel.Schmidt.NumericalRadiusTraceFunctional
 
 /-!
@@ -21,7 +22,6 @@ inequality of the positive sesquilinear form $(x,y)\mapsto\langle u_k|T(|x\rangl
 
 ## Main results
 
-* `IsPositiveMap.map_conjTranspose` — positive maps commute with the adjoint.
 * `IsPositiveMap.norm_sq_dotProduct_map_vecMulVec_le` — the Cauchy–Schwarz inequality of a
   positive map.
 * `Matrix.rectangularTraceNorm_map_le_of_isPositiveMap` — positive trace-preserving maps
@@ -45,23 +45,6 @@ noncomputable section
 variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
 set_option linter.unusedFintypeInType false in
-omit [DecidableEq m] [DecidableEq n] in
-/-- **Positive maps commute with the adjoint**, $T(X^\dagger)=T(X)^\dagger$: split `X` into
-Hermitian real and imaginary parts, which positive maps send to Hermitian matrices. -/
-theorem IsPositiveMap.map_conjTranspose {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
-    (hT : IsPositiveMap T) (X : Matrix m m ℂ) : T Xᴴ = (T X)ᴴ := by
-  set H := Matrix.matrixHermitianPart X
-  set K := Matrix.matrixHermitianPart (-Complex.I • X)
-  have hH : H.IsHermitian := Matrix.matrixHermitianPart_isHermitian X
-  have hK : K.IsHermitian := Matrix.matrixHermitianPart_isHermitian _
-  have hX : X = H + Complex.I • K := Matrix.eq_matrixHermitianPart_add_I_smul X
-  have hXH : Xᴴ = H - Complex.I • K := by
-    rw [hX, Matrix.conjTranspose_add, Matrix.conjTranspose_smul, hH.eq, hK.eq,
-      Complex.star_def, Complex.conj_I, neg_smul, ← sub_eq_add_neg]
-  rw [hXH, hX, map_sub, map_add, map_smul, Matrix.conjTranspose_add,
-    Matrix.conjTranspose_smul, (hT.map_isHermitian hH).eq, (hT.map_isHermitian hK).eq,
-    Complex.star_def, Complex.conj_I, neg_smul, ← sub_eq_add_neg]
-
 set_option linter.unusedFintypeInType false in
 omit [DecidableEq m] [DecidableEq n] in
 /-- **Cauchy–Schwarz inequality of a positive map**: for a positive map `T` and vectors
