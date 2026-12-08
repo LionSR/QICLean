@@ -17,7 +17,9 @@ import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Channel.KrausMap.KrausCornerCompression
 import QICLean.Channel.KrausMap.KrausFamily
 import QICLean.Channel.KrausMap.KrausFamilyAncilla
+import QICLean.Channel.KrausMap.KrausFamilyComp
 import QICLean.Channel.KrausMap.KrausFamilyEncoding
+import QICLean.Channel.KrausMap.KrausFamilyMixture
 import QICLean.Channel.KrausMap.KrausFamilyProd
 import QICLean.Channel.KrausMap.KrausFreedom
 import QICLean.Channel.KrausMap.KrausGauge
