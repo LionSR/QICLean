@@ -50,6 +50,7 @@ IMPORT_COMMAND_RE = re.compile(
 # docs/library_layers.md describes the layers below ManyBody and Circuit;
 # docs/import_structure.md describes ManyBody and Circuit.
 LAYERS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("init", ("QICLean.Init",)),
     ("sites", ("QICLean.ManyBody.Sites",)),
     ("dynamics", ("QICLean.ManyBody.Dynamics",)),
     ("hamiltonian", ("QICLean.ManyBody.Hamiltonian",)),
@@ -131,6 +132,12 @@ ALLOWED: dict[str, frozenset[str]] = {
     # QICLean #1062: simulation consumes both circuits and many-body evolution.
     "simulation": MATRIX | CHANNEL | {"sites", "gate", "circuit", "dynamics", "hamiltonian"},
 }
+# `QICLean.Init` holds library-wide settings below every layer: it imports no other
+# QICLean module, and every layer may import it (docs/import_structure.md).
+ALLOWED = {layer: allowed | {"init"} for layer, allowed in ALLOWED.items()}
+ALLOWED["init"] = frozenset()
+# Every module imports this one, directly or through another QICLean module.
+INIT_MODULE = "QICLean.Init.Irreducible"
 DEBT: frozenset[str] = frozenset({})
 # The order of the subdirectories inside each layer: a module-name prefix (a layer, or a
 # part of one such as QICLean.Circuit without its own layers) maps each subdirectory, and
@@ -242,6 +249,20 @@ def violations(sources: Mapping[str, str]) -> set[str]:
             if target is None or (target != layer and target not in ALLOWED[layer]):
                 found.add(f"{module} -> {target_module}")
     return found
+
+
+def missing_init(sources: Mapping[str, str]) -> set[str]:
+    """Return every module with declarations outside ``QICLean.Init`` that imports no
+    QICLean module.
+
+    Every other module reaches ``INIT_MODULE`` through its QICLean imports, so once each
+    module returned here imports it, every module in the tree does.
+    """
+    return {
+        module
+        for module, targets in resolved_imports(sources).items()
+        if layer_of(module) != "init" and not targets
+    }
 
 
 def directory_of(module: str) -> str | None:
@@ -681,6 +702,8 @@ def main() -> int:
     errors += check_mutual_directories(sources, MUTUAL_DIRECTORIES, base["MUTUAL_DIRECTORIES"])
     errors += check_examples_imports(sources, EXAMPLES_IMPORTS, base["EXAMPLES_IMPORTS"])
     errors += check_sublayers(sources, tables, SUBLAYER_DEBT, base["SUBLAYER_DEBT"], inner)
+    errors += [f"{module} imports no QICLean module; import {INIT_MODULE}"
+               for module in sorted(missing_init(sources))]
     for message in errors:
         print(f"::error title=Import layer policy::{message}")
     if errors:

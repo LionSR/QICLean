@@ -14,8 +14,9 @@ contents are masked: a declaration is a ``theorem``, ``lemma``, ``def``,
 ``axiom``, ``irreducible_def`` or ``alias`` that starts in the first column,
 after any attributes and modifiers; one marked ``private`` is not counted.
 Generated aggregators and other import-only modules are not counted, nor are
-the modules of ``QICLean/Archive``.  A module with no counted declaration (one
-that declares only notation, say) is small.
+the modules of ``QICLean/Archive`` and ``QICLean/Init`` (library-wide settings, not
+objects).  A module with no counted declaration (one that declares only notation, say) is
+small.
 
 The directory of a module is that of ``check_import_layers.directory_of``: its
 first two path components below ``QICLean/ManyBody`` and ``QICLean/Circuit``, its
@@ -39,7 +40,7 @@ from collections import Counter
 from collections.abc import Mapping
 from pathlib import Path
 
-from check_import_layers import IMPORT_COMMAND_RE, directory_of, tracked_sources
+from check_import_layers import IMPORT_COMMAND_RE, directory_of, layer_of, tracked_sources
 
 CEILINGS_PATH = "scripts/small_lean_module_ceilings.txt"
 MAX_DECLARATIONS = 2
@@ -164,6 +165,8 @@ def small_modules(sources: Mapping[str, str]) -> dict[str, dict[str, int]]:
     """Return, per directory, each small module with its number of public declarations."""
     found: dict[str, dict[str, int]] = {}
     for module in sorted(sources):
+        if layer_of(module) == "init":
+            continue
         count = public_declarations(sources[module])
         if count is not None and count <= MAX_DECLARATIONS:
             found.setdefault(directory(module), {})[module] = count

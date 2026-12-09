@@ -4,6 +4,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Amelia Livingston, Joël Riou, QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 
 /-!

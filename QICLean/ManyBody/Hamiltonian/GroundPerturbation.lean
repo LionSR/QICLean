@@ -60,8 +60,6 @@ private theorem unit_energy_error_le {H M : Matrix n n ℂ} {ε : ℝ}
   rw [← inner_conj_symm (toEuclideanLin (H - M) v) v, Complex.conj_re] at hq
   simpa only [map_sub, LinearMap.sub_apply, inner_sub_right, Complex.sub_re] using hq
 
-set_option maxRecDepth 2048 in
--- The eigenbasis identities reduce through the ground-space projection.
 /-- The eigenvalue gap is the quadratic-form gap above the canonical ground eigenspace.
 Hastings, arXiv:cond-mat/0508554v3, lines 359–367. -/
 theorem groundSpace_gap_le_of_eigenvalues {H : Matrix n n ℂ} (hH : H.IsHermitian)

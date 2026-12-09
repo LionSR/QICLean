@@ -298,6 +298,7 @@ class SmallModuleCeilingTests(unittest.TestCase):
             "QICLean.Algebra.Deep.B": "def b := 0\n",
             "QICLean.Root": "def r := 0\n",
             "QICLean.ManyBody.Replica.Big": "def x := 0\ndef y := 0\ndef z := 0\n",
+            "QICLean.Init.Settings": "attribute [irreducible] f\n",
         }
         self.assertEqual(
             small.small_modules(sources),

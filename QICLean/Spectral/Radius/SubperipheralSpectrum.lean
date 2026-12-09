@@ -3,6 +3,7 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.Complex.Norm
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 import Mathlib.Order.ConditionallyCompleteLattice.Finset

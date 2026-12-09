@@ -141,14 +141,20 @@ theorem compress_add (v : ℝ) : R.Vᴴ * (R.opA + (v : ℂ) • 1) * R.V = R.op
 theorem resA_isHermitian (v : ℝ) : (R.resA v).IsHermitian := by
   rw [IsHermitian, resA, conjTranspose_spectralFun]
   congr 1
+  funext k
+  simp
 
 theorem resB_isHermitian (v : ℝ) : (R.resB v).IsHermitian := by
   rw [IsHermitian, resB, conjTranspose_spectralFun]
   congr 1
+  funext k
+  simp
 
 theorem opA_isHermitian : R.opA.IsHermitian := by
   rw [IsHermitian, opA, conjTranspose_spectralFun]
   congr 1
+  funext k
+  simp
 
 theorem opB_add_mul_resB {v : ℝ} (hv : 0 ≤ v) : (R.opB + (v : ℂ) • 1) * R.resB v = 1 := by
   rw [opB, ← spectralFun_const R.UB (v : ℂ), ← spectralFun_add, resB, spectralFun_mul,
@@ -171,6 +177,8 @@ theorem opA_add_eq_spectralFun (v : ℝ) :
 theorem opA_add_isHermitian (v : ℝ) : (R.opA + (v : ℂ) • 1).IsHermitian := by
   rw [opA_add_eq_spectralFun, IsHermitian, conjTranspose_spectralFun]
   congr 1
+  funext k
+  simp
 
 /-- The resolvent compression identity `⟨δ_v, (A + v) δ_v⟩ = ⟨a₀, (A + v)⁻¹ a₀⟩ -
 ⟨b₀, (B + v)⁻¹ b₀⟩` (Carlen--Vershynina, Lemma 2.1).  Area-law manuscript,

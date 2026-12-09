@@ -174,7 +174,6 @@ theorem spectral_mean_eq_neg_entropy (W : Matrix P (X × F) ℂ) (r : P → ℝ)
       Finset.sum_neg_distrib, lam]
   ring
 
-set_option maxRecDepth 2048 in
 omit [DecidableEq F] in
 theorem one_filter_entropy_bound [Nonempty X]
     (W : Matrix P (X × F) ℂ) (r : P → ℝ) (hr : ∀ p, 0 ≤ r p)

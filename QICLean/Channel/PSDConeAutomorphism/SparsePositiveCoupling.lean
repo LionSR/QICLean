@@ -187,7 +187,6 @@ end SparseCoupling
 
 namespace Matrix
 
-set_option maxRecDepth 2048 in
 private theorem unit_spectral_decomposition {n : Type*} [Fintype n]
     {A : Matrix n n ℂ} (hA : A.PosSemidef) :
     ∃ (w : Fin A.rank → ℝ) (u : Fin A.rank → n → ℂ),

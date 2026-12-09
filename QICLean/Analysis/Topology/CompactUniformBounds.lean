@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Topology.Compactness.Compact
 import Mathlib.Basic.Real.Basic
 import Mathlib.Topology.Order.Basic

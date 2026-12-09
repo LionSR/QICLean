@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Data.Finset.Sort
 import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric

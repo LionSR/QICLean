@@ -210,8 +210,6 @@ theorem coefficient_energy (W : Matrix Y (X × F) ℂ) (r : Y → ℝ)
   simpa only [Complex.re_sum, Function.comp_def, RCLike.ofReal_eq_complex_ofReal,
       Complex.ofReal_re] using density_spectrum_sum W r hW hsum
 
-set_option maxRecDepth 2048 in
--- The conditional optimizer reduces nested finite matrix coordinate maps.
 omit [DecidableEq F] in
 theorem conditional_modular_distance [Nonempty X]
     (W : Matrix Y (X × F) ℂ) (r : Y → ℝ) (hr : ∀ y, 0 ≤ r y)

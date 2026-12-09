@@ -111,8 +111,6 @@ theorem dotProduct_phaseGap (u : n → ℂ) (z : ℂ) :
   simp only [sub_mul, one_mul, Finset.sum_sub_distrib, hs]
   ring
 
-set_option maxHeartbeats 400000 in
--- The two spectral sums are elaborated over the restricted real integral in the final rewrite.
 /-- **Integral representation of the phase gap on the imaginary axis.**  For real
 `u ≠ 0` and `w = -iu`,
 `⟨x, A^w a₀ - V B^w b₀⟩ = -(sin π w / π) ∫₀^∞ v^w ⟨x, δ_v⟩ dv`.

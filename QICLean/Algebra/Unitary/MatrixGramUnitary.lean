@@ -3,6 +3,7 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Data.Matrix.Block
@@ -193,6 +194,7 @@ private theorem inv_sqrt_star_eq_and_mul_self_of_pos
   constructor
   · rw [star_inv₀]
     congr 1
+    exact Complex.conj_ofReal _
   · rw [show ((ω : ℝ) : ℂ) =
         (Real.sqrt ω : ℂ) * (Real.sqrt ω : ℂ) by
       rw [← Complex.ofReal_mul, Real.mul_self_sqrt hω.le]]

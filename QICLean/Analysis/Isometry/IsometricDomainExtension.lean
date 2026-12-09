@@ -267,8 +267,6 @@ namespace Matrix
 
 variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
-set_option maxHeartbeats 400000 in
--- The Euclidean transport of several matrix products exceeds the default elaboration budget.
 /-- A Hermitian intertwining through an orthogonal projection and a rectangular
 isometry gives a norm comparison. This is the finite-dimensional norm step for
 the restricted powers in the area-law manuscript, `07-comparators.tex`,

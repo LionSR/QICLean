@@ -137,7 +137,6 @@ open Matrix SupportedCurve SpectralCurve MatrixInterpolation QuantumSSA
 variable {X Y P F : Type*} [Fintype X] [Fintype Y] [Fintype P] [Fintype F]
   [DecidableEq X] [DecidableEq Y] [DecidableEq P] [DecidableEq F]
 
-set_option maxRecDepth 2048 in
 omit [DecidableEq F] in
 theorem paired_entropy_boundary [Nonempty X] [Nonempty P]
     (W : Matrix Y (X × (P × F)) ℂ) (r : Y → ℝ) (hr : ∀ y, 0 ≤ r y)

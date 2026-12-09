@@ -253,7 +253,6 @@ namespace Matrix.PosSemidef
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-set_option maxRecDepth 2048 in
 /-- **Support-aware vector-state Jensen inequality for the logarithm.**
 
 If $A$ is positive semidefinite, $v$ is a unit vector, and the support projection

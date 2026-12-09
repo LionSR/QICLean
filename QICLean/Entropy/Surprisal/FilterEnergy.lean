@@ -116,6 +116,8 @@ private lemma inner_filter_conj_eq_rowWeight
       conjTranspose_kronecker, conjTranspose_one, diagonal_conjTranspose,
       toEuclideanLin_diagonal_kronecker_one, toEuclideanLin_diagonal_kronecker_one]
     congr 2
+    funext j
+    simp
   exact hconj
 
 /-- **Conjugation by a filter commuting with the marginal.** Let `φ` be a unit vector with

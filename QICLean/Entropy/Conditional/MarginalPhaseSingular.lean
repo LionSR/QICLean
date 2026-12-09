@@ -195,9 +195,6 @@ private theorem mul_hatPhase_mul_sqrtSpec_eq_zero {n : Type*} [Fintype n] [Decid
     rw [hatPhase, sqrtSpec, spectralFun_mul, spectralFun_mul, mul_comm]
   rw [hcomm, ← Matrix.mul_assoc, hK, Matrix.zero_mul]
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 500000 in
--- The marginal estimate reduces through the singular spectral factors.
 /-- **Marginal-phase comparison** (area-law manuscript, Lemma 5.2,
 `lem:conditional-phases`, `04-conditional.tex`, lines 321–339).  For a density matrix `ρ`
 on `x (U F)`, possibly singular, `d = dim x`, `η = I(x:F|U)_ρ` and every real `u`,

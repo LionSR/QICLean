@@ -28,9 +28,6 @@ open scoped BigOperators TensorProduct InnerProductSpace Matrix.Norms.L2Operator
 
 namespace Matrix
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 400000 in
--- The transported continuous-linear maps and their spectral spans require extra reduction.
 /-- A common polynomial family gives one actual Chebyshev filter and its
 finite tensor decomposition before any viable subspace is chosen. It
 improves viability from the upper closed spectral span to the lower one,

@@ -81,7 +81,7 @@ theorem kerProj_mul_eq_zero (hM : M.IsHermitian) : kerProj hM * M = 0 := by
 
 theorem sqrtSpec_conjTranspose (hM : M.IsHermitian) : (sqrtSpec hM)ᴴ = sqrtSpec hM := by
   rw [sqrtSpec, conjTranspose_spectralFun]
-  congr 1
+  congr 1; funext k; simp
 
 theorem sqrtSpec_mul_self (hM : M.PosSemidef) : sqrtSpec hM.1 * sqrtSpec hM.1 = M := by
   conv_rhs => rw [← hM.1.spectralFun_eigenvectorUnitary]
@@ -161,8 +161,6 @@ theorem embedF_kerProj_mul_sqrtSpec {ρ : Matrix (X × (U × F)) (X × (U × F))
     change (kerProj (posSemidef_marginalXU hρ).1 * marginalXU ρ).trace = 0
     rw [kerProj_mul_eq_zero, trace_zero]
 
-set_option maxHeartbeats 400000 in
--- Elaborating the embedded support projectors needs a larger proof budget.
 /-- `((I_x ⊗ Π_{ker ρ_U}) ρ̂_{xU}^{iu} ⊗ I_F) √ρ = 0`.  Area-law manuscript,
 `04-conditional.tex`, lines 466–469. -/
 theorem embedF_kerProj_hatPhase_mul_sqrtSpec {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ}

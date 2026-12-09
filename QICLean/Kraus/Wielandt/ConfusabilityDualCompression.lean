@@ -507,11 +507,11 @@ private theorem exists_hermitian_whitener (G : Mat) (hGpos : G.PosDef) :
   have hRh : Rᴴ = R := by
     simp only [R, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
-    rfl
+    rw [show star dR = dR from funext fun j ↦ by simp [dR]]
   have hSh : Sᴴ = S := by
     simp only [S, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
-    rfl
+    rw [show star dS = dS from funext fun j ↦ by simp [dS]]
   have hRS : R * S = 1 := by
     have hdiag : Matrix.diagonal dR * Matrix.diagonal dS = 1 := by
       rw [Matrix.diagonal_mul_diagonal]
