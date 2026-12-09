@@ -67,7 +67,7 @@ private theorem leftAction_pow_apply (L : Matrix m m ℂ) (k : ℕ) (X : Matrix 
   induction k generalizing X with
   | zero => simp
   | succ k ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, pow_succ', Matrix.mul_assoc]
+      rw [pow_succ', mul_apply_eq_comp, ih, pow_succ', Matrix.mul_assoc]
       rfl
 
 omit [Fintype m] [DecidableEq m] in
@@ -76,7 +76,7 @@ private theorem rightAction_pow_apply (R : Matrix n n ℂ) (k : ℕ) (X : Matrix
   induction k generalizing X with
   | zero => simp
   | succ k ih =>
-      rw [pow_succ, Module.End.mul_apply, ih, pow_succ', ← Matrix.mul_assoc]
+      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ', ← Matrix.mul_assoc]
       rfl
 
 omit [DecidableEq m] [DecidableEq n] in
@@ -214,7 +214,7 @@ private theorem norm_end_pow_apply_le
   induction j with
   | zero => simp
   | succ k ih =>
-      rw [pow_succ', Module.End.mul_apply, pow_succ', mul_assoc]
+      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_assoc]
       exact (hT _).trans (mul_le_mul_of_nonneg_left ih hM)
 
 omit [DecidableEq m] [DecidableEq n] in
@@ -253,7 +253,7 @@ theorem sylvesterNilpotentPart_sq_apply_of_sq_eq_zero
     {L : Matrix m m ℂ} {R : Matrix n n ℂ} (hL : L ^ 2 = 0) (hR : R ^ 2 = 0)
     (X : Matrix m n ℂ) :
     (sylvesterNilpotentPart L R ^ 2) X = -(2 : ℂ) • (L * X * R) := by
-  rw [pow_two, Module.End.mul_apply, sylvesterNilpotentPart_apply,
+  rw [pow_two, mul_apply_eq_comp, sylvesterNilpotentPart_apply,
     sylvesterNilpotentPart_apply, Matrix.sub_mul, Matrix.mul_sub, ← Matrix.mul_assoc L L,
     Matrix.mul_assoc X R R, ← pow_two, ← pow_two, hL, hR, Matrix.zero_mul, Matrix.mul_zero,
     Matrix.mul_assoc L X R]

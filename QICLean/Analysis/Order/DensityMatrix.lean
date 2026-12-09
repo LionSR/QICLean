@@ -154,7 +154,7 @@ theorem densityMatrices_isCompact :
     IsCompact (densityMatrices D) := by
   have : ProperSpace (Matrix (Fin D) (Fin D) ℂ) := FiniteDimensional.proper_rclike ℂ _
   exact Metric.isCompact_of_isClosed_isBounded
-    (Matrix.posSemidef_is_closed.inter (isClosed_eq continuous_id.matrix_trace continuous_const))
+    (isClosed_setOfPred_posSemidef.inter (isClosed_eq continuous_id.matrix_trace continuous_const))
     ((posSemidef_trace_bounded_isBounded 1).subset fun _ ⟨h1, h2⟩ => ⟨h1, by rw [h2]; simp⟩)
 
 /-- The set of density matrices is convex.

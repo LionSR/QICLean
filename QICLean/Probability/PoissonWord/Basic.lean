@@ -92,8 +92,8 @@ lemma measure_length (t : ℝ≥0) (m : ℕ) :
   classical
   rw [measure, Measure.sum_apply _ MeasurableSet.of_discrete]
   change (∑' w : Σ k : ℕ, (Fin k → ι), _) = _
-  rw [ENNReal.tsum_sigma']
-  simp only [Measure.smul_apply, Measure.dirac_apply' _ MeasurableSet.of_discrete,
+  rw [tsum_sigma']
+  simp only [smul_apply, Measure.dirac_apply' _ MeasurableSet.of_discrete,
     Set.indicator_apply, Set.mem_ofPred_eq, Pi.one_apply, smul_eq_mul]
   simp only [tsum_fintype]
   simp_rw [mul_ite, mul_one, mul_zero, Finset.sum_ite_irrel, Finset.sum_const_zero]

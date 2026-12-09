@@ -252,7 +252,7 @@ theorem exists_ge_pow_sub_one_norm_le {ι : Type*} [Finite ι] (θ : ι → ℂ)
       calc
         θ k ^ n₀ = Complex.exp (t k * Complex.I) ^ n₀ := by rw [ht k]
         _ = Complex.exp ((n₀ : ℂ) * (t k * Complex.I)) := by
-          rw [← Complex.exp_nat_mul]
+          rw [← Complex.exp_natCast_mul]
         _ = _ := by
           rw [hu, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
     calc

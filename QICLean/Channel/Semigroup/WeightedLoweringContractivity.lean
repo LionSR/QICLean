@@ -69,7 +69,7 @@ theorem exists_ne_zero_mem_ker_of_map_le_of_pow_eq_zero
   · rw [LinearMap.mem_ker]
     have hksucc : k - 1 + 1 = k := Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.2 hk0)
     rw [show f y = (f ^ (k - 1 + 1)) x by
-      simp [y, pow_succ', Module.End.mul_apply]]
+      simp [y, pow_succ', mul_apply_eq_comp]]
     simpa [hksucc] using hk
 
 /-- If a nilpotent endomorphism has kernel `span K {v}`, every nonzero invariant submodule
@@ -146,7 +146,7 @@ private theorem pow_apply_eq_zero_of_dimension_le {n k : ℕ} (w : Fin n → ℂ
   induction k generalizing i with
   | zero => omega
   | succ k ih =>
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       revert h
       refine Fin.lastCases ?_ (fun j h => ?_) i
       · intro _

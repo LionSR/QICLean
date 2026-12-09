@@ -89,6 +89,19 @@ theorem ConcaveOn.monotoneOn_of_nonneg {f : ℝ → ℝ}
   have hnn : 0 ≤ b * f z := mul_nonneg hb_nn (hf_nn z hz_nn)
   linarith
 
+/-- A function on `Fin m` that does not decrease from each index to the next is monotone. -/
+private theorem monotone_of_le_succ_val {m : ℕ} {α : Fin m → ℝ}
+    (hstep : ∀ (r : ℕ) (hr : r + 1 < m), α ⟨r, by omega⟩ ≤ α ⟨r + 1, hr⟩) : Monotone α := by
+  intro a b hab
+  have hind : ∀ k (hk : a.val + k < m), α a ≤ α ⟨a.val + k, hk⟩ := fun k ↦ by
+    induction k with
+    | zero => intro _; exact le_rfl
+    | succ k ih =>
+      intro hk
+      exact (ih (by omega)).trans (hstep (a.val + k) hk)
+  have hb_eq : (⟨a.val + (b.val - a.val), by omega⟩ : Fin m) = b := Fin.ext (by dsimp; omega)
+  simpa [hb_eq] using hind (b.val - a.val) (by omega)
+
 /-- On any finite subset `S ⊆ [0, ∞)`, a nonnegative convex function `f` with `f 0 = 0` equals a
 finite nonnegative linear combination of hinge functions `x ↦ max (x - t) 0` (`t ≥ 0`). -/
 theorem ConvexOn.exists_hinge_representation {f : ℝ → ℝ}
@@ -116,40 +129,29 @@ theorem ConvexOn.exists_hinge_representation {f : ℝ → ℝ}
         rw [Finset.range_orderEmbOfFin]; exact Finset.mem_insert_self 0 S
       obtain ⟨j, hj⟩ := h0mem
       rw [← hj]
-      exact e.monotone (Nat.zero_le j.1)
+      exact e.monotone (Nat.zero_le j.val)
     · exact hT_nn _ (he_mem _)
   let α : Fin m → ℝ := fun r ↦
-    (f (e ⟨r.1 + 1, by omega⟩) - f (e ⟨r.1, by omega⟩)) /
-      (e ⟨r.1 + 1, by omega⟩ - e ⟨r.1, by omega⟩)
-  have hstep_pos (r : Fin m) : 0 < e ⟨r.1 + 1, by omega⟩ - e ⟨r.1, by omega⟩ :=
-    sub_pos.mpr (e.strictMono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self r.1)))
+    (f (e ⟨r.val + 1, by omega⟩) - f (e ⟨r.val, by omega⟩)) /
+      (e ⟨r.val + 1, by omega⟩ - e ⟨r.val, by omega⟩)
+  have hstep_pos (r : Fin m) : 0 < e ⟨r.val + 1, by omega⟩ - e ⟨r.val, by omega⟩ :=
+    sub_pos.mpr (e.strictMono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self r.val)))
   have hα_nn (r : Fin m) : 0 ≤ α r := by
     apply div_nonneg _ (hstep_pos r).le
     exact sub_nonneg.mpr (hf_conv.monotoneOn_of_nonneg_zero hf_nn hf0
       (hT_nn _ (he_mem _)) (hT_nn _ (he_mem _))
-      (e.monotone (Fin.mk_le_mk.mpr (Nat.le_succ r.1))))
-  have hα_mono : Monotone α := by
-    intro a b hab
-    suffices hstep : ∀ (r : ℕ) (hr : r + 1 < m), α ⟨r, by omega⟩ ≤ α ⟨r + 1, hr⟩ by
-      have hind : ∀ k (hk : a.1 + k < m), α a ≤ α ⟨a.1 + k, hk⟩ := fun k ↦ by
-        induction k with
-        | zero => intro _; exact le_rfl
-        | succ k ih =>
-          intro hk
-          exact (ih (by omega)).trans (hstep (a.1 + k) hk)
-      have hb_eq : (⟨a.1 + (b.1 - a.1), by omega⟩ : Fin m) = b := Fin.ext (by dsimp; omega)
-      simpa [hb_eq] using hind (b.1 - a.1) (by omega)
-    intro r hr
-    exact hf_conv.slope_mono_adjacent (hT_nn _ (he_mem ⟨r, by omega⟩))
+      (e.monotone (Fin.mk_le_mk.mpr (Nat.le_succ r.val))))
+  have hα_mono : Monotone α := monotone_of_le_succ_val fun r hr ↦
+    hf_conv.slope_mono_adjacent (hT_nn _ (he_mem ⟨r, by omega⟩))
       (hT_nn _ (he_mem ⟨r + 2, by omega⟩))
       (e.strictMono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self r)))
       (e.strictMono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self (r + 1))))
   let c : Fin m → ℝ := fun r ↦
-    if h : r.1 = 0 then α r else α r - α ⟨r.1 - 1, by omega⟩
-  let t : Fin m → ℝ := fun r ↦ e ⟨r.1, by omega⟩
+    if h : r.val = 0 then α r else α r - α ⟨r.val - 1, by omega⟩
+  let t : Fin m → ℝ := fun r ↦ e ⟨r.val, by omega⟩
   refine ⟨m, c, t, ?_, fun r ↦ hT_nn _ (he_mem _), ?_⟩
   · intro r
-    by_cases hr : r.1 = 0
+    by_cases hr : r.val = 0
     · simp only [c, hr, ↓reduceDIte]; exact hα_nn r
     · simp only [c, hr, ↓reduceDIte]
       exact sub_nonneg.mpr (hα_mono (Fin.mk_le_mk.mpr (by omega)))
@@ -158,34 +160,34 @@ theorem ConvexOn.exists_hinge_representation {f : ℝ → ℝ}
     have hxrange : x ∈ Set.range e := by rw [Finset.range_orderEmbOfFin]; exact hxT
     obtain ⟨j, rfl⟩ := hxrange
     have hsum_c : ∀ q : Fin m,
-        ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.1 ≤ q.1), c r = α q := by
+        ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.val ≤ q.val), c r = α q := by
       intro q
       have hind : ∀ (n : ℕ) (hn : n < m),
-          ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.1 ≤ n), c r = α ⟨n, hn⟩ := fun n ↦ by
+          ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.val ≤ n), c r = α ⟨n, hn⟩ := fun n ↦ by
         induction n with
         | zero =>
           intro hn
-          have hfilt : Finset.univ.filter (fun r : Fin m ↦ r.1 ≤ 0) = {⟨0, hn⟩} := by
+          have hfilt : Finset.univ.filter (fun r : Fin m ↦ r.val ≤ 0) = {⟨0, hn⟩} := by
             ext r; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
               Fin.ext_iff, Nat.le_zero]
           rw [hfilt, Finset.sum_singleton]
           simp [c]
         | succ n ih =>
           intro hn
-          have hfilt : Finset.univ.filter (fun r : Fin m ↦ r.1 ≤ n + 1) =
-              insert ⟨n + 1, hn⟩ (Finset.univ.filter (fun r : Fin m ↦ r.1 ≤ n)) := by
+          have hfilt : Finset.univ.filter (fun r : Fin m ↦ r.val ≤ n + 1) =
+              insert ⟨n + 1, hn⟩ (Finset.univ.filter (fun r : Fin m ↦ r.val ≤ n)) := by
             ext r
             simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, Fin.ext_iff]
             omega
-          have hnot : (⟨n + 1, hn⟩ : Fin m) ∉ Finset.univ.filter (fun r : Fin m ↦ r.1 ≤ n) := by
+          have hnot : (⟨n + 1, hn⟩ : Fin m) ∉ Finset.univ.filter (fun r : Fin m ↦ r.val ≤ n) := by
             simp
           rw [hfilt, Finset.sum_insert hnot, ih (by omega)]
           simp [c]
-      exact hind q.1 q.2
+      exact hind q.val q.isLt
     have htele : ∀ (n : ℕ) (hn : n < N),
         f (e ⟨n, hn⟩) =
-          ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.1 < n),
-            α q * (e ⟨q.1 + 1, by omega⟩ - e ⟨q.1, by omega⟩) := fun n ↦ by
+          ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.val < n),
+            α q * (e ⟨q.val + 1, by omega⟩ - e ⟨q.val, by omega⟩) := fun n ↦ by
       induction n with
       | zero =>
         intro hn
@@ -194,56 +196,56 @@ theorem ConvexOn.exists_hinge_representation {f : ℝ → ℝ}
         simp
       | succ n ih =>
         intro hn
-        have hfilt : Finset.univ.filter (fun q : Fin m ↦ q.1 < n + 1) =
-            insert ⟨n, by omega⟩ (Finset.univ.filter (fun q : Fin m ↦ q.1 < n)) := by
+        have hfilt : Finset.univ.filter (fun q : Fin m ↦ q.val < n + 1) =
+            insert ⟨n, by omega⟩ (Finset.univ.filter (fun q : Fin m ↦ q.val < n)) := by
           ext q; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
             Fin.ext_iff]; omega
-        have hnot : (⟨n, by omega⟩ : Fin m) ∉ Finset.univ.filter (fun q : Fin m ↦ q.1 < n) := by
+        have hnot : (⟨n, by omega⟩ : Fin m) ∉ Finset.univ.filter (fun q : Fin m ↦ q.val < n) := by
           simp
         rw [hfilt, Finset.sum_insert hnot, ← ih (by omega)]
         have hmul : α ⟨n, by omega⟩ * (e ⟨n + 1, hn⟩ - e ⟨n, by omega⟩) =
             f (e ⟨n + 1, hn⟩) - f (e ⟨n, by omega⟩) :=
           div_mul_cancel₀ _ (hstep_pos ⟨n, by omega⟩).ne'
         linarith
-    have hdiff_sum : ∀ r : Fin m, r.1 < j.1 →
+    have hdiff_sum : ∀ r : Fin m, r.val < j.val →
         e j - t r =
-          ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ r.1 ≤ q.1 ∧ q.1 < j.1),
-            (e ⟨q.1 + 1, by omega⟩ - e ⟨q.1, by omega⟩) := by
+          ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ r.val ≤ q.val ∧ q.val < j.val),
+            (e ⟨q.val + 1, by omega⟩ - e ⟨q.val, by omega⟩) := by
       intro r hr
-      have hind : ∀ (n : ℕ) (hn : n < N), r.1 ≤ n →
-          e ⟨n, hn⟩ - e ⟨r.1, by omega⟩ =
-            ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ r.1 ≤ q.1 ∧ q.1 < n),
-              (e ⟨q.1 + 1, by omega⟩ - e ⟨q.1, by omega⟩) := fun n ↦ by
+      have hind : ∀ (n : ℕ) (hn : n < N), r.val ≤ n →
+          e ⟨n, hn⟩ - e ⟨r.val, by omega⟩ =
+            ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ r.val ≤ q.val ∧ q.val < n),
+              (e ⟨q.val + 1, by omega⟩ - e ⟨q.val, by omega⟩) := fun n ↦ by
         induction n with
         | zero =>
           intro hn hr0
-          have hr_eq : r.1 = 0 := by omega
-          have heq : (⟨0, hn⟩ : Fin N) = ⟨r.1, by omega⟩ := Fin.ext hr_eq.symm
+          have hr_eq : r.val = 0 := by omega
+          have heq : (⟨0, hn⟩ : Fin N) = ⟨r.val, by omega⟩ := Fin.ext hr_eq.symm
           rw [heq, sub_self]; simp
         | succ n ih =>
           intro hn hrle
-          by_cases hreq : r.1 = n + 1
-          · have heq : (⟨n + 1, hn⟩ : Fin N) = ⟨r.1, by omega⟩ := Fin.ext hreq.symm
+          by_cases hreq : r.val = n + 1
+          · have heq : (⟨n + 1, hn⟩ : Fin N) = ⟨r.val, by omega⟩ := Fin.ext hreq.symm
             rw [heq, sub_self]
-            have hemp : Finset.univ.filter (fun q : Fin m ↦ r.1 ≤ q.1 ∧ q.1 < n + 1) = ∅ := by
+            have hemp : Finset.univ.filter (fun q : Fin m ↦ r.val ≤ q.val ∧ q.val < n + 1) = ∅ := by
               ext q; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty,
                 iff_false]; omega
             rw [hemp, Finset.sum_empty]
-          · have hfilt : Finset.univ.filter (fun q : Fin m ↦ r.1 ≤ q.1 ∧ q.1 < n + 1) =
+          · have hfilt : Finset.univ.filter (fun q : Fin m ↦ r.val ≤ q.val ∧ q.val < n + 1) =
                 insert ⟨n, by omega⟩
-                  (Finset.univ.filter (fun q : Fin m ↦ r.1 ≤ q.1 ∧ q.1 < n)) := by
+                  (Finset.univ.filter (fun q : Fin m ↦ r.val ≤ q.val ∧ q.val < n)) := by
               ext q; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
                 Fin.ext_iff]; omega
             have hnot : (⟨n, by omega⟩ : Fin m) ∉
-                Finset.univ.filter (fun q : Fin m ↦ r.1 ≤ q.1 ∧ q.1 < n) := by simp
+                Finset.univ.filter (fun q : Fin m ↦ r.val ≤ q.val ∧ q.val < n) := by simp
             rw [hfilt, Finset.sum_insert hnot, ← ih (by omega) (by omega)]
             ring
-      simpa [t] using hind j.1 j.2 hr.le
-    rw [htele j.1 j.2]
+      simpa [t] using hind j.val j.isLt hr.le
+    rw [htele j.val j.isLt]
     have hsplit_r : ∑ r : Fin m, c r * max (e j - t r) 0 =
-        ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.1 < j.1), c r * (e j - t r) := by
-      rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun r : Fin m ↦ r.1 < j.1)]
-      have h2 : ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ ¬r.1 < j.1),
+        ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.val < j.val), c r * (e j - t r) := by
+      rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun r : Fin m ↦ r.val < j.val)]
+      have h2 : ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ ¬r.val < j.val),
           c r * max (e j - t r) 0 = 0 := by
         refine Finset.sum_eq_zero fun r hr ↦ ?_
         simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hr
@@ -255,40 +257,40 @@ theorem ConvexOn.exists_hinge_representation {f : ℝ → ℝ}
       rw [max_eq_left (sub_nonneg.mpr (e.monotone (Fin.mk_le_mk.mpr hr.le)))]
     rw [hsplit_r]
     have hswap :
-        ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.1 < j.1), c r * (e j - t r) =
-          ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.1 < j.1),
-            (∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.1 ≤ q.1), c r) *
-              (e ⟨q.1 + 1, by omega⟩ - e ⟨q.1, by omega⟩) := by
-      calc ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.1 < j.1), c r * (e j - t r)
-          = ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.1 < j.1),
-              ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ r.1 ≤ q.1 ∧ q.1 < j.1),
-                c r * (e ⟨q.1 + 1, by omega⟩ - e ⟨q.1, by omega⟩) := by
+        ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.val < j.val), c r * (e j - t r) =
+          ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.val < j.val),
+            (∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.val ≤ q.val), c r) *
+              (e ⟨q.val + 1, by omega⟩ - e ⟨q.val, by omega⟩) := by
+      calc ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.val < j.val), c r * (e j - t r)
+          = ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.val < j.val),
+              ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ r.val ≤ q.val ∧ q.val < j.val),
+                c r * (e ⟨q.val + 1, by omega⟩ - e ⟨q.val, by omega⟩) := by
               refine Finset.sum_congr rfl fun r hr ↦ ?_
               simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hr
               rw [hdiff_sum r hr, Finset.mul_sum]
         _ = ∑ r : Fin m, ∑ q : Fin m,
-              if r.1 ≤ q.1 ∧ q.1 < j.1 then
-                c r * (e ⟨q.1 + 1, by omega⟩ - e ⟨q.1, by omega⟩)
+              if r.val ≤ q.val ∧ q.val < j.val then
+                c r * (e ⟨q.val + 1, by omega⟩ - e ⟨q.val, by omega⟩)
               else 0 := by
               rw [Finset.sum_filter]
               refine Finset.sum_congr rfl fun r _ ↦ ?_
-              by_cases hr : r.1 < j.1
+              by_cases hr : r.val < j.val
               · simp only [hr, ↓reduceIte, Finset.sum_filter]
               · simp only [hr, ↓reduceIte]
                 symm
                 refine Finset.sum_eq_zero fun q _ ↦ ?_
-                have hno : ¬(r.1 ≤ q.1 ∧ q.1 < j.1) := by omega
+                have hno : ¬(r.val ≤ q.val ∧ q.val < j.val) := by omega
                 simp only [hno, ↓reduceIte]
         _ = ∑ q : Fin m, ∑ r : Fin m,
-              if r.1 ≤ q.1 ∧ q.1 < j.1 then
-                c r * (e ⟨q.1 + 1, by omega⟩ - e ⟨q.1, by omega⟩)
+              if r.val ≤ q.val ∧ q.val < j.val then
+                c r * (e ⟨q.val + 1, by omega⟩ - e ⟨q.val, by omega⟩)
               else 0 := Finset.sum_comm
-        _ = ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.1 < j.1),
-              (∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.1 ≤ q.1), c r) *
-                (e ⟨q.1 + 1, by omega⟩ - e ⟨q.1, by omega⟩) := by
+        _ = ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.val < j.val),
+              (∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.val ≤ q.val), c r) *
+                (e ⟨q.val + 1, by omega⟩ - e ⟨q.val, by omega⟩) := by
               rw [Finset.sum_filter]
               refine Finset.sum_congr rfl fun q _ ↦ ?_
-              by_cases hq : q.1 < j.1
+              by_cases hq : q.val < j.val
               · simp only [hq, ↓reduceIte, Finset.sum_mul, Finset.sum_filter]
                 refine Finset.sum_congr rfl fun r _ ↦ by simp
               · simp only [hq, ↓reduceIte]
@@ -323,57 +325,57 @@ theorem ConcaveOn.exists_cap_representation {f : ℝ → ℝ}
         rw [Finset.range_orderEmbOfFin]; exact Finset.mem_insert_self 0 S
       obtain ⟨j, hj⟩ := h0mem
       rw [← hj]
-      exact e.monotone (Nat.zero_le j.1)
+      exact e.monotone (Nat.zero_le j.val)
     · exact hT_nn _ (he_mem _)
   let α : Fin m → ℝ := fun r ↦
-    (f (e ⟨r.1 + 1, by omega⟩) - f (e ⟨r.1, by omega⟩)) /
-      (e ⟨r.1 + 1, by omega⟩ - e ⟨r.1, by omega⟩)
-  have hstep_pos (r : Fin m) : 0 < e ⟨r.1 + 1, by omega⟩ - e ⟨r.1, by omega⟩ :=
-    sub_pos.mpr (e.strictMono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self r.1)))
+    (f (e ⟨r.val + 1, by omega⟩) - f (e ⟨r.val, by omega⟩)) /
+      (e ⟨r.val + 1, by omega⟩ - e ⟨r.val, by omega⟩)
+  have hstep_pos (r : Fin m) : 0 < e ⟨r.val + 1, by omega⟩ - e ⟨r.val, by omega⟩ :=
+    sub_pos.mpr (e.strictMono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self r.val)))
   have hα_nn (r : Fin m) : 0 ≤ α r := by
     apply div_nonneg _ (hstep_pos r).le
     exact sub_nonneg.mpr (hf_conc.monotoneOn_of_nonneg hf_nn
       (hT_nn _ (he_mem _)) (hT_nn _ (he_mem _))
-      (e.monotone (Fin.mk_le_mk.mpr (Nat.le_succ r.1))))
+      (e.monotone (Fin.mk_le_mk.mpr (Nat.le_succ r.val))))
   have hα_anti : Antitone α := by
     intro a b hab
     suffices hstep : ∀ (r : ℕ) (hr : r + 1 < m), α ⟨r + 1, hr⟩ ≤ α ⟨r, by omega⟩ by
-      have hind : ∀ k (hk : a.1 + k < m), α ⟨a.1 + k, hk⟩ ≤ α a := fun k ↦ by
+      have hind : ∀ k (hk : a.val + k < m), α ⟨a.val + k, hk⟩ ≤ α a := fun k ↦ by
         induction k with
         | zero => intro _; exact le_rfl
         | succ k ih =>
           intro hk
-          exact (hstep (a.1 + k) hk).trans (ih (by omega))
-      have hb_eq : (⟨a.1 + (b.1 - a.1), by omega⟩ : Fin m) = b := Fin.ext (by dsimp; omega)
-      simpa [hb_eq] using hind (b.1 - a.1) (by omega)
+          exact (hstep (a.val + k) hk).trans (ih (by omega))
+      have hb_eq : (⟨a.val + (b.val - a.val), by omega⟩ : Fin m) = b := Fin.ext (by dsimp; omega)
+      simpa [hb_eq] using hind (b.val - a.val) (by omega)
     intro r hr
     exact hf_conc.slope_anti_adjacent (hT_nn _ (he_mem ⟨r, by omega⟩))
       (hT_nn _ (he_mem ⟨r + 2, by omega⟩))
       (e.strictMono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self r)))
       (e.strictMono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self (r + 1))))
   let c : Fin m → ℝ := fun r ↦
-    if h : r.1 + 1 < m then α r - α ⟨r.1 + 1, h⟩ else α r
-  let t : Fin m → ℝ := fun r ↦ e ⟨r.1 + 1, by omega⟩
+    if h : r.val + 1 < m then α r - α ⟨r.val + 1, h⟩ else α r
+  let t : Fin m → ℝ := fun r ↦ e ⟨r.val + 1, by omega⟩
   refine ⟨m, c, t, ?_, fun r ↦ hT_nn _ (he_mem _), ?_⟩
   · intro r
-    by_cases hr : r.1 + 1 < m
+    by_cases hr : r.val + 1 < m
     · simp only [c, hr, ↓reduceDIte]
-      exact sub_nonneg.mpr (hα_anti (Fin.mk_le_mk.mpr (Nat.le_succ r.1)))
+      exact sub_nonneg.mpr (hα_anti (Fin.mk_le_mk.mpr (Nat.le_succ r.val)))
     · simp only [c, hr, ↓reduceDIte]; exact hα_nn r
   · intro x hx
     have hxrange : x ∈ Set.range e := by
       rw [Finset.range_orderEmbOfFin]; exact Finset.mem_insert_of_mem hx
     obtain ⟨j, rfl⟩ := hxrange
     have hsum_c : ∀ q : Fin m,
-        ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ q.1 ≤ r.1), c r = α q := by
+        ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ q.val ≤ r.val), c r = α q := by
       intro q
       have hind : ∀ (k : ℕ) (hk : k < m),
-          ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ m - 1 - k ≤ r.1), c r =
+          ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ m - 1 - k ≤ r.val), c r =
             α ⟨m - 1 - k, by omega⟩ := fun k ↦ by
         induction k with
         | zero =>
           intro hk
-          have hfilt : Finset.univ.filter (fun r : Fin m ↦ m - 1 - 0 ≤ r.1) =
+          have hfilt : Finset.univ.filter (fun r : Fin m ↦ m - 1 - 0 ≤ r.val) =
               {⟨m - 1, by omega⟩} := by
             ext r; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
               Fin.ext_iff]; omega
@@ -382,13 +384,13 @@ theorem ConcaveOn.exists_cap_representation {f : ℝ → ℝ}
           simp [c, hnot]
         | succ k ih =>
           intro hk
-          have hfilt : Finset.univ.filter (fun r : Fin m ↦ m - 1 - (k + 1) ≤ r.1) =
+          have hfilt : Finset.univ.filter (fun r : Fin m ↦ m - 1 - (k + 1) ≤ r.val) =
               insert ⟨m - 1 - (k + 1), by omega⟩
-                (Finset.univ.filter (fun r : Fin m ↦ m - 1 - k ≤ r.1)) := by
+                (Finset.univ.filter (fun r : Fin m ↦ m - 1 - k ≤ r.val)) := by
             ext r; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
               Fin.ext_iff]; omega
           have hnot : (⟨m - 1 - (k + 1), by omega⟩ : Fin m) ∉
-              Finset.univ.filter (fun r : Fin m ↦ m - 1 - k ≤ r.1) := by
+              Finset.univ.filter (fun r : Fin m ↦ m - 1 - k ≤ r.val) := by
             simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega
           rw [hfilt, Finset.sum_insert hnot, ih (by omega)]
           have hlt : (m - 1 - (k + 1)) + 1 < m := by omega
@@ -396,13 +398,13 @@ theorem ConcaveOn.exists_cap_representation {f : ℝ → ℝ}
             Fin.ext (by dsimp; omega)
           simp only [c, hlt, ↓reduceDIte, heq]
           ring
-      have hq_eq : m - 1 - (m - 1 - q.1) = q.1 := by omega
-      have h := hind (m - 1 - q.1) (by omega)
+      have hq_eq : m - 1 - (m - 1 - q.val) = q.val := by omega
+      have h := hind (m - 1 - q.val) (by omega)
       simpa [hq_eq] using h
     have htele : ∀ (n : ℕ) (hn : n < N),
         f (e ⟨n, hn⟩) = f 0 +
-          ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.1 < n),
-            α q * (e ⟨q.1 + 1, by omega⟩ - e ⟨q.1, by omega⟩) := fun n ↦ by
+          ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.val < n),
+            α q * (e ⟨q.val + 1, by omega⟩ - e ⟨q.val, by omega⟩) := fun n ↦ by
       induction n with
       | zero =>
         intro hn
@@ -410,11 +412,11 @@ theorem ConcaveOn.exists_cap_representation {f : ℝ → ℝ}
         rw [h0, he0]; simp
       | succ n ih =>
         intro hn
-        have hfilt : Finset.univ.filter (fun q : Fin m ↦ q.1 < n + 1) =
-            insert ⟨n, by omega⟩ (Finset.univ.filter (fun q : Fin m ↦ q.1 < n)) := by
+        have hfilt : Finset.univ.filter (fun q : Fin m ↦ q.val < n + 1) =
+            insert ⟨n, by omega⟩ (Finset.univ.filter (fun q : Fin m ↦ q.val < n)) := by
           ext q; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
             Fin.ext_iff]; omega
-        have hnot : (⟨n, by omega⟩ : Fin m) ∉ Finset.univ.filter (fun q : Fin m ↦ q.1 < n) := by
+        have hnot : (⟨n, by omega⟩ : Fin m) ∉ Finset.univ.filter (fun q : Fin m ↦ q.val < n) := by
           simp
         rw [hfilt, Finset.sum_insert hnot]
         have hmul : α ⟨n, by omega⟩ * (e ⟨n + 1, hn⟩ - e ⟨n, by omega⟩) =
@@ -423,12 +425,12 @@ theorem ConcaveOn.exists_cap_representation {f : ℝ → ℝ}
         linarith [ih (by omega)]
     have hmin_sum : ∀ r : Fin m,
         min (e j) (t r) =
-          ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.1 < j.1 ∧ q.1 ≤ r.1),
-            (e ⟨q.1 + 1, by omega⟩ - e ⟨q.1, by omega⟩) := by
+          ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.val < j.val ∧ q.val ≤ r.val),
+            (e ⟨q.val + 1, by omega⟩ - e ⟨q.val, by omega⟩) := by
       intro r
       have hpref : ∀ (n : ℕ) (hn : n < N),
-          e ⟨n, hn⟩ = ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.1 < n),
-            (e ⟨q.1 + 1, by omega⟩ - e ⟨q.1, by omega⟩) := fun n ↦ by
+          e ⟨n, hn⟩ = ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.val < n),
+            (e ⟨q.val + 1, by omega⟩ - e ⟨q.val, by omega⟩) := fun n ↦ by
         induction n with
         | zero =>
           intro hn
@@ -436,44 +438,44 @@ theorem ConcaveOn.exists_cap_representation {f : ℝ → ℝ}
           rw [h0, he0]; simp
         | succ n ih =>
           intro hn
-          have hfilt : Finset.univ.filter (fun q : Fin m ↦ q.1 < n + 1) =
-              insert ⟨n, by omega⟩ (Finset.univ.filter (fun q : Fin m ↦ q.1 < n)) := by
+          have hfilt : Finset.univ.filter (fun q : Fin m ↦ q.val < n + 1) =
+              insert ⟨n, by omega⟩ (Finset.univ.filter (fun q : Fin m ↦ q.val < n)) := by
             ext q; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
               Fin.ext_iff]; omega
-          have hnot : (⟨n, by omega⟩ : Fin m) ∉ Finset.univ.filter (fun q : Fin m ↦ q.1 < n) := by
+          have hnot : (⟨n, by omega⟩ : Fin m) ∉ Finset.univ.filter (fun q : Fin m ↦ q.val < n) := by
             simp
           rw [hfilt, Finset.sum_insert hnot, ← ih (by omega)]
           ring
-      by_cases hjr : j.1 ≤ r.1 + 1
-      · rw [min_eq_left (e.monotone (Fin.mk_le_mk.mpr hjr)), hpref j.1 j.2]
+      by_cases hjr : j.val ≤ r.val + 1
+      · rw [min_eq_left (e.monotone (Fin.mk_le_mk.mpr hjr)), hpref j.val j.isLt]
         refine Finset.sum_congr ?_ fun _ _ ↦ rfl
         ext q; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega
-      · rw [min_eq_right (e.monotone (Fin.mk_le_mk.mpr (by omega))), hpref (r.1 + 1) (by omega)]
+      · rw [min_eq_right (e.monotone (Fin.mk_le_mk.mpr (by omega))), hpref (r.val + 1) (by omega)]
         refine Finset.sum_congr ?_ fun _ _ ↦ rfl
         ext q; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega
-    rw [htele j.1 j.2]
+    rw [htele j.val j.isLt]
     congr 1
-    calc ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.1 < j.1),
-            α q * (e ⟨q.1 + 1, by omega⟩ - e ⟨q.1, by omega⟩)
-        = ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.1 < j.1),
-            (∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ q.1 ≤ r.1), c r) *
-              (e ⟨q.1 + 1, by omega⟩ - e ⟨q.1, by omega⟩) :=
+    calc ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.val < j.val),
+            α q * (e ⟨q.val + 1, by omega⟩ - e ⟨q.val, by omega⟩)
+        = ∑ q ∈ Finset.univ.filter (fun q : Fin m ↦ q.val < j.val),
+            (∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ q.val ≤ r.val), c r) *
+              (e ⟨q.val + 1, by omega⟩ - e ⟨q.val, by omega⟩) :=
             Finset.sum_congr rfl fun q _ ↦ by rw [hsum_c q]
       _ = ∑ q : Fin m, ∑ r : Fin m,
-            if q.1 < j.1 ∧ q.1 ≤ r.1 then
-              c r * (e ⟨q.1 + 1, by omega⟩ - e ⟨q.1, by omega⟩)
+            if q.val < j.val ∧ q.val ≤ r.val then
+              c r * (e ⟨q.val + 1, by omega⟩ - e ⟨q.val, by omega⟩)
             else 0 := by
             rw [Finset.sum_filter]
             refine Finset.sum_congr rfl fun q _ ↦ ?_
-            by_cases hq : q.1 < j.1
+            by_cases hq : q.val < j.val
             · simp only [hq, ↓reduceIte, Finset.sum_mul, Finset.sum_filter]
               refine Finset.sum_congr rfl fun r _ ↦ by simp
             · simp only [hq, ↓reduceIte]
               symm
               refine Finset.sum_eq_zero fun r _ ↦ by simp
       _ = ∑ r : Fin m, ∑ q : Fin m,
-            if q.1 < j.1 ∧ q.1 ≤ r.1 then
-              c r * (e ⟨q.1 + 1, by omega⟩ - e ⟨q.1, by omega⟩)
+            if q.val < j.val ∧ q.val ≤ r.val then
+              c r * (e ⟨q.val + 1, by omega⟩ - e ⟨q.val, by omega⟩)
             else 0 := Finset.sum_comm
       _ = ∑ r : Fin m, c r * min (e j) (t r) := by
             refine Finset.sum_congr rfl fun r _ ↦ ?_

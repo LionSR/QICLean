@@ -111,7 +111,7 @@ private lemma exists_pos_quad_lb_of_eigenvalues_pos {A : Mat4} (hA : A.IsHermiti
     (heig_pos : ∀ r : Fin 4, 0 < hA.eigenvalues r) :
     ∃ μ : ℝ, 0 < μ ∧ ∀ v : Fin 4 → ℂ, μ * (∑ k : Fin 4, ‖v k‖ ^ 2) ≤ (star v ⬝ᵥ A *ᵥ v).re := by
   let U : Mat4 := hA.eigenvectorUnitary
-  have hUUh : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hA.eigenvectorUnitary.2
+  have hUUh : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hA.eigenvectorUnitary.property
   have hspec : A = U * Matrix.diagonal (RCLike.ofReal ∘ hA.eigenvalues) * Uᴴ := by
     simpa only [U, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using hA.spectral_theorem
   let μ : ℝ := Finset.univ.inf' Finset.univ_nonempty hA.eigenvalues
@@ -145,7 +145,7 @@ private lemma exists_pos_quad_lb_of_eigenvalues_pos {A : Mat4} (hA : A.IsHermiti
 private lemma exists_mulVec_eq_zero_of_eigenvalue_eq_zero {A : Mat4} (hA : A.IsHermitian)
     {r₀ : Fin 4} (hr₀ : hA.eigenvalues r₀ = 0) : ∃ u : Fin 4 → ℂ, u ≠ 0 ∧ A *ᵥ u = 0 := by
   let U : Mat4 := hA.eigenvectorUnitary
-  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hA.eigenvectorUnitary.2
+  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hA.eigenvectorUnitary.property
   have hspec : A = U * Matrix.diagonal (RCLike.ofReal ∘ hA.eigenvalues) * Uᴴ := by
     simpa only [U, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using hA.spectral_theorem
   let u : Fin 4 → ℂ := U.col r₀

@@ -39,8 +39,8 @@ variable {V V' : Type*}
 variable [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
 variable [NormedAddCommGroup V'] [InnerProductSpace ℝ V'] [FiniteDimensional ℝ V']
 
-local instance : CompleteSpace V := FiniteDimensional.complete ℝ V
-local instance : CompleteSpace V' := FiniteDimensional.complete ℝ V'
+local instance : CompleteSpace V := FiniteDimensional.completeSpace ℝ V
+local instance : CompleteSpace V' := FiniteDimensional.completeSpace ℝ V'
 
 /-- The feasible set of Wolf's primal problem
 `inf {<c, x> | x ∈ K, T x = b}`.
@@ -199,8 +199,8 @@ variable {W Z : Type*}
 variable [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W]
 variable [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [FiniteDimensional ℝ Z]
 
-local instance : CompleteSpace W := FiniteDimensional.complete ℝ W
-local instance : CompleteSpace Z := FiniteDimensional.complete ℝ Z
+local instance : CompleteSpace W := FiniteDimensional.completeSpace ℝ W
+local instance : CompleteSpace Z := FiniteDimensional.completeSpace ℝ Z
 
 /-- The lifted map used in the finite-dimensional separation proof. Its codomain is restricted to
 the range of `A`, so the map is surjective without requiring `A` itself to be surjective. -/
@@ -357,7 +357,7 @@ private theorem exists_dual_of_strictlyFeasible_of_isGLB
   have hα_neg : α < 0 := lt_of_le_of_ne hα_nonpos hα_ne
   let fA : StrongDual ℝ A.range :=
     f.comp (ContinuousLinearMap.inl ℝ A.range ℝ)
-  let _ : CompleteSpace A.range := FiniteDimensional.complete ℝ A.range
+  let _ : CompleteSpace A.range := FiniteDimensional.completeSpace ℝ A.range
   let u : A.range := (InnerProductSpace.toDual ℝ A.range).symm fA
   have hf_decomp (z : A.range) (t : ℝ) : f (z, t) = inner ℝ u z + α * t := by
     calc
@@ -435,7 +435,7 @@ private theorem ereal_iInf_eq_of_isGLB {I : Type*} [Nonempty I] (f : I → ℝ) 
     _ = ((↑(⨅ i, f i) : WithTop ℝ) : WithBot (WithTop ℝ)) := by
       exact congrArg (fun z : WithTop ℝ ↦ (z : WithBot (WithTop ℝ)))
         (WithTop.coe_iInf hb).symm
-    _ = ((p : WithTop ℝ) : WithBot (WithTop ℝ)) := by rw [hp.ciInf_eq]
+    _ = ((p : WithTop ℝ) : WithBot (WithTop ℝ)) := by rw [hp.iInf_eq]
 
 /-- A real least upper bound of a nonempty family gives the corresponding finite supremum in the
 extended reals. -/
@@ -452,7 +452,7 @@ private theorem ereal_iSup_eq_of_isLUB {I : Type*} [Nonempty I] (f : I → ℝ) 
     _ = ((↑(⨆ i, f i) : WithTop ℝ) : WithBot (WithTop ℝ)) := by
       exact congrArg (fun z : WithTop ℝ ↦ (z : WithBot (WithTop ℝ)))
         (WithTop.coe_iSup f hb).symm
-    _ = ((p : WithTop ℝ) : WithBot (WithTop ℝ)) := by rw [hp.ciSup_eq]
+    _ = ((p : WithTop ℝ) : WithBot (WithTop ℝ)) := by rw [hp.iSup_eq]
 
 omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ V'] in
 /-- A finite extended-real infimum of a nonempty real family is its real greatest lower bound. -/

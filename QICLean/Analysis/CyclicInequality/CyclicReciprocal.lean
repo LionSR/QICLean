@@ -48,7 +48,7 @@ variable (d m : ℕ) [NeZero d]
 stride `l = 1`. -/
 noncomputable def forwardDenominator (s : ℝ) (x : ZMod d → ℝ) (i : ZMod d) : ℝ :=
   (s - (m : ℝ)) * x i +
-    ∑ k : Fin m, x (i + ((k.1 + 1 : ℕ) : ZMod d))
+    ∑ k : Fin m, x (i + ((k.val + 1 : ℕ) : ZMod d))
 
 /-- Yamagami's homogeneous forward-window reciprocal functional. -/
 noncomputable def functional (s : ℝ) (x : ZMod d → ℝ) : ℝ :=
@@ -64,7 +64,7 @@ backward window used by the Choi-type rank-one weight. -/
 theorem forwardDenominator_comp_neg (s : ℝ) (x : ZMod d → ℝ) (i : ZMod d) :
     forwardDenominator d m s (fun j ↦ x (-j)) (-i) =
       (s - (m : ℝ)) * x i +
-        ∑ k : Fin m, x (i - ((k.1 + 1 : ℕ) : ZMod d)) := by
+        ∑ k : Fin m, x (i - ((k.val + 1 : ℕ) : ZMod d)) := by
   simp only [forwardDenominator, neg_neg]
   congr 1
   refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -76,7 +76,7 @@ theorem functional_comp_neg (s : ℝ) (x : ZMod d → ℝ) :
     functional d m s (fun i ↦ x (-i)) =
       ∑ i, x i /
         ((s - (m : ℝ)) * x i +
-          ∑ k : Fin m, x (i - ((k.1 + 1 : ℕ) : ZMod d))) := by
+          ∑ k : Fin m, x (i - ((k.val + 1 : ℕ) : ZMod d))) := by
   rw [functional]
   calc
     (∑ i, x (-i) / forwardDenominator d m s (fun j ↦ x (-j)) i) =
@@ -145,7 +145,7 @@ indexed by `j`. -/
 noncomputable def symbol (s : ℝ) (j : ZMod d) : ℂ :=
   ((s - (m : ℝ) : ℝ) : ℂ) +
     ∑ k : Fin m,
-      ZMod.stdAddChar (j * ((k.1 + 1 : ℕ) : ZMod d))
+      ZMod.stdAddChar (j * ((k.val + 1 : ℕ) : ZMod d))
 
 private theorem norm_weighted_sum_lt_sum_of_ne
     {I : Type*} [Fintype I] (w : I → ℝ) (z : I → ℂ)
@@ -184,11 +184,11 @@ private theorem norm_weighted_sum_lt_sum_of_ne
   exact (div_lt_one hW).mp hdiv
 
 private theorem finEquiv_apply_natCast (n : ℕ) [NeZero n] (k : Fin n) :
-    ZMod.finEquiv n k = (k.1 : ZMod n) := by
+    ZMod.finEquiv n k = (k.val : ZMod n) := by
   apply ZMod.val_injective n
   cases n with
   | zero => exact (NeZero.ne 0 rfl).elim
-  | succ n => exact (ZMod.val_natCast_of_lt k.2).symm
+  | succ n => exact (ZMod.val_natCast_of_lt k.isLt).symm
 
 /-- The corrected Wolf-range part of Yamagami's Lemma 6, specialized to stride
 `l = 1`: for `m ≤ d - 2`, every nonconstant Fourier eigenvalue lies in the
@@ -228,8 +228,8 @@ theorem norm_symbol_sub_half_lt_half
       (ZMod.finEquiv d).toEquiv.trans (Equiv.addRight (1 : ZMod d))
     have he := Equiv.sum_comp e
       (fun x : ZMod d ↦ ZMod.stdAddChar (j * x))
-    have hfin : ∑ k : Fin d, root k.1 = 0 := by
-      rw [show (∑ k : Fin d, root k.1) =
+    have hfin : ∑ k : Fin d, root k.val = 0 := by
+      rw [show (∑ k : Fin d, root k.val) =
           ∑ x : ZMod d, ZMod.stdAddChar (j * x) by
         simpa [e, root, finEquiv_apply_natCast] using he]
       exact hchar_sum
@@ -243,14 +243,14 @@ theorem norm_symbol_sub_half_lt_half
         have hlowR : 2 * (m : ℝ) ≤ (d : ℝ) := by exact_mod_cast hlow
         linarith
       let w : Fin (m + 1) → ℝ := Fin.cases A fun _ ↦ 1
-      let z : Fin (m + 1) → ℂ := Fin.cases 1 fun k ↦ root k.1
+      let z : Fin (m + 1) → ℂ := Fin.cases 1 fun k ↦ root k.val
       have hw : ∀ k, 0 ≤ w k := by
         intro k
         refine Fin.cases hAnonneg (fun _ ↦ zero_le_one) k
       have hz : ∀ k, ‖z k‖ ≤ 1 := by
         intro k
         refine Fin.cases (by change ‖(1 : ℂ)‖ ≤ 1; norm_num) (fun r ↦ ?_) k
-        rw [show z r.succ = root r.1 by rfl, hroot_norm]
+        rw [show z r.succ = root r.val by rfl, hroot_norm]
       have hsumw : ∑ k, w k = (d : ℝ) / 2 := by
         rw [Fin.sum_univ_succ]
         simp only [w, Fin.cases_zero, Fin.cases_succ, Finset.sum_const,
@@ -292,13 +292,13 @@ theorem norm_symbol_sub_half_lt_half
         rw [Fin.sum_univ_succ]
         change
           symbol d m (d : ℝ) j - ((((d : ℝ) / 2 : ℝ)) : ℂ) =
-            (A : ℂ) * 1 + ∑ k : Fin m, (1 : ℂ) * root k.1
+            (A : ℂ) * 1 + ∑ k : Fin m, (1 : ℂ) * root k.val
         simp only [mul_one, one_mul]
         simp only [symbol]
         rw [show
           (∑ k : Fin m,
-              ZMod.stdAddChar (j * ((k.1 + 1 : ℕ) : ZMod d))) =
-            ∑ k : Fin m, root k.1 by rfl]
+              ZMod.stdAddChar (j * ((k.val + 1 : ℕ) : ZMod d))) =
+            ∑ k : Fin m, root k.val by rfl]
         dsimp [A]
         push_cast
         ring
@@ -315,7 +315,7 @@ theorem norm_symbol_sub_half_lt_half
         linarith
       let w : Fin (q + 1) → ℝ := Fin.cases B fun _ ↦ 1
       let z : Fin (q + 1) → ℂ :=
-        Fin.cases (-1) fun k ↦ -root (m + k.1)
+        Fin.cases (-1) fun k ↦ -root (m + k.val)
       let k₀ : Fin q := ⟨0, by omega⟩
       let k₁ : Fin q := ⟨1, by omega⟩
       have hw : ∀ k, 0 ≤ w k := by
@@ -327,7 +327,7 @@ theorem norm_symbol_sub_half_lt_half
         refine Fin.cases ?_ (fun r ↦ ?_) k
         · change ‖(-1 : ℂ)‖ ≤ 1
           norm_num
-        · rw [show z r.succ = -root (m + r.1) by rfl, norm_neg,
+        · rw [show z r.succ = -root (m + r.val) by rfl, norm_neg,
             hroot_norm]
       have hsumw : ∑ k, w k = (d : ℝ) / 2 := by
         rw [Fin.sum_univ_succ]
@@ -348,7 +348,7 @@ theorem norm_symbol_sub_half_lt_half
         rw [hmq]
         exact hfull
       have hwindow :
-          (∑ k : Fin m, root k.1) = -∑ k : Fin q, root (m + k.1) := by
+          (∑ k : Fin m, root k.val) = -∑ k : Fin q, root (m + k.val) := by
         rw [Fin.sum_univ_eq_sum_range root m,
           Fin.sum_univ_eq_sum_range (fun k : ℕ ↦ root (m + k)) q]
         exact eq_neg_of_add_eq_zero_left hsplit
@@ -359,18 +359,18 @@ theorem norm_symbol_sub_half_lt_half
         change
           symbol d m (d : ℝ) j - ((((d : ℝ) / 2 : ℝ)) : ℂ) =
             (B : ℂ) * (-1) +
-              ∑ k : Fin q, (1 : ℂ) * (-root (m + k.1))
+              ∑ k : Fin q, (1 : ℂ) * (-root (m + k.val))
         simp only [mul_neg, mul_one, one_mul, Finset.sum_neg_distrib]
         rw [← hwindow]
         simp only [symbol]
         rw [show
           (∑ k : Fin m,
-              ZMod.stdAddChar (j * ((k.1 + 1 : ℕ) : ZMod d))) =
-            ∑ k : Fin m, root k.1 by rfl]
+              ZMod.stdAddChar (j * ((k.val + 1 : ℕ) : ZMod d))) =
+            ∑ k : Fin m, root k.val by rfl]
         change
           ((((d : ℝ) - (m : ℝ) : ℝ)) : ℂ) +
-                ∑ k : Fin m, root k.1 - ((((d : ℝ) / 2 : ℝ)) : ℂ) =
-            -(B : ℂ) + ∑ k : Fin m, root k.1
+                ∑ k : Fin m, root k.val - ((((d : ℝ) / 2 : ℝ)) : ℂ) =
+            -(B : ℂ) + ∑ k : Fin m, root k.val
         dsimp [B]
         push_cast
         ring

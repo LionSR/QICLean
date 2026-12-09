@@ -35,8 +35,8 @@ lemma norm_sum_powerset_biUnion_sign_le_two_pow
   let V := W.filter (fun I ↦ I ⊆ U)
   have hcardV : V.card ≤ U.card := by
     let f : V → U := fun I ↦
-      ⟨marker ⟨I.1, (Finset.mem_filter.mp I.2).1⟩,
-        (Finset.mem_filter.mp I.2).2 (hmarker ⟨I.1, (Finset.mem_filter.mp I.2).1⟩)⟩
+      ⟨marker ⟨I.val, (Finset.mem_filter.mp I.property).1⟩,
+        (Finset.mem_filter.mp I.property).2 (hmarker ⟨I.val, (Finset.mem_filter.mp I.property).1⟩)⟩
     apply Finset.card_le_card_of_injective (f := f)
     exact fun I J hij ↦ Subtype.ext (congrArg (fun K : W ↦ (K : Finset κ))
       (hinj (congrArg (fun K : U ↦ (K : κ)) hij)))

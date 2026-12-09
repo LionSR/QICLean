@@ -176,7 +176,7 @@ private theorem measurable_frameOfCount :
   let g := fun (S : Finset (Fin n)) (f : X) ↦ if hS : S.card = r then
     (fun i : Fin r ↦ gramSchmidtNormed 𝕜 f.val (S.orderEmbOfFin hS i)) else 0
   have hcoord (i : Fin n) : Measurable (fun f : X ↦ gramSchmidtNormed 𝕜 f.val i) :=
-    (measurable_pi_apply i).comp ((measurable_gramSchmidtNormed 𝕜).comp measurable_subtype_coe)
+    (measurable_pi_apply i).comp ((measurable_gramSchmidtNormed 𝕜).comp measurable_subtypeVal)
   have ht (S : Finset (Fin n)) : MeasurableSet (t S) := by
     have heq : t S = ⋂ i : Fin n,
         {f : X | (gramSchmidtNormed 𝕜 f.val i ≠ 0) ↔ i ∈ S} := by
@@ -220,7 +220,7 @@ theorem measurable_finiteOrthonormalFrame :
       Module.finrank 𝕜 (Submodule.span 𝕜 (Set.range f)) = r} ↦
       (⟨f.val, (card_nonzeroGSIndices 𝕜 f.val).trans f.property⟩ :
         {f : Fin n → E // (nonzeroGSIndices 𝕜 f).card = r})) :=
-    measurable_subtype_coe.subtype_mk
+    measurable_subtypeVal.subtype_mk
   exact (measurable_frameOfCount 𝕜).comp hmap
 
 end FiniteFrameMeasurable

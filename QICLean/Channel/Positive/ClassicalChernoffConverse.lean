@@ -254,6 +254,41 @@ theorem chebyshev_tail_le {R : α → ℝ}
       ((N : ℝ) * ε) ^ 2 * ∑ ω ∈ bad, ∏ t : Fin N, R (ω t) := by ring
   nlinarith
 
+/-- The logarithmic ratio of `p` to the tilted weight `p ^ s r ^ (1 - s) / q`. -/
+private theorem log_div_tilt_left {p r q s : ℝ} (hp : 0 < p) (hr : 0 < r) (hq : 0 < q) :
+    Real.log (p / (p ^ s * r ^ (1 - s) / q)) = Real.log q + (1 - s) * Real.log (p / r) := by
+  rw [div_div_eq_mul_div,
+    Real.log_div (mul_pos hp hq).ne' (mul_pos (Real.rpow_pos_of_pos hp _)
+      (Real.rpow_pos_of_pos hr _)).ne',
+    Real.log_mul hp.ne' hq.ne',
+    Real.log_mul (Real.rpow_pos_of_pos hp _).ne' (Real.rpow_pos_of_pos hr _).ne',
+    Real.log_rpow hp, Real.log_rpow hr, Real.log_div hp.ne' hr.ne']
+  ring
+
+/-- The logarithmic ratio of `r` to the tilted weight `p ^ s r ^ (1 - s) / q`. -/
+private theorem log_div_tilt_right {p r q s : ℝ} (hp : 0 < p) (hr : 0 < r) (hq : 0 < q) :
+    Real.log (r / (p ^ s * r ^ (1 - s) / q)) = Real.log q - s * Real.log (p / r) := by
+  rw [div_div_eq_mul_div,
+    Real.log_div (mul_pos hr hq).ne' (mul_pos (Real.rpow_pos_of_pos hp _)
+      (Real.rpow_pos_of_pos hr _)).ne',
+    Real.log_mul hr.ne' hq.ne',
+    Real.log_mul (Real.rpow_pos_of_pos hp _).ne' (Real.rpow_pos_of_pos hr _).ne',
+    Real.log_rpow hp, Real.log_rpow hr, Real.log_div hp.ne' hr.ne']
+  ring
+
+/-- A lower bound `c` on the summed log-likelihood ratio of positive weights `P` against `R`
+gives `(∏ R) exp c ≤ ∏ P`. -/
+private theorem prod_mul_exp_le_prod_of_le_sum_log {N : ℕ} {P R : Fin N → ℝ}
+    (hP : ∀ t, 0 < P t) (hR : ∀ t, 0 < R t) {c : ℝ}
+    (h : c ≤ ∑ t, Real.log (P t / R t)) :
+    (∏ t, R t) * Real.exp c ≤ ∏ t, P t := by
+  have hexp : Real.exp (∑ t, Real.log (P t / R t)) = (∏ t, P t) / ∏ t, R t := by
+    rw [Real.exp_sum, ← Finset.prod_div_distrib]
+    exact Finset.prod_congr rfl fun t _ ↦ Real.exp_log (div_pos (hP t) (hR t))
+  have hle := Real.exp_le_exp.mpr h
+  rw [hexp, le_div_iff₀ (Finset.prod_pos fun t _ ↦ hR t), mul_comm] at hle
+  exact hle
+
 /-- **Classical finite-alphabet Chernoff converse.** On nonempty common support
 `commonSupp P Q`, the `N`-copy classical minimum error
 `∑_ω min (P^{⊗N}(ω)) (Q^{⊗N}(ω))` is eventually bounded below by
@@ -318,29 +353,15 @@ theorem exists_min_iid_ge_exp {P Q : α → ℝ}
   have hlogP : ∀ x ∈ commonSupp P Q,
       Real.log (P x / R x) = Real.log q + (1 - s₀) * Real.log (P x / Q x) := by
     intro x hx
-    have hP : 0 < P x := (Finset.mem_filter.mp hx).2.1
-    have hQ : 0 < Q x := (Finset.mem_filter.mp hx).2.2
     have hRx : R x = P x ^ s₀ * Q x ^ (1 - s₀) / q := by simp [R, hx]
-    rw [hRx, div_div_eq_mul_div,
-      Real.log_div (mul_pos hP hqpos).ne' (mul_pos (Real.rpow_pos_of_pos hP _)
-        (Real.rpow_pos_of_pos hQ _)).ne',
-      Real.log_mul hP.ne' hqpos.ne',
-      Real.log_mul (Real.rpow_pos_of_pos hP _).ne' (Real.rpow_pos_of_pos hQ _).ne',
-      Real.log_rpow hP, Real.log_rpow hQ, Real.log_div hP.ne' hQ.ne']
-    ring
+    rw [hRx]
+    exact log_div_tilt_left (Finset.mem_filter.mp hx).2.1 (Finset.mem_filter.mp hx).2.2 hqpos
   have hlogQ : ∀ x ∈ commonSupp P Q,
       Real.log (Q x / R x) = Real.log q - s₀ * Real.log (P x / Q x) := by
     intro x hx
-    have hP : 0 < P x := (Finset.mem_filter.mp hx).2.1
-    have hQ : 0 < Q x := (Finset.mem_filter.mp hx).2.2
     have hRx : R x = P x ^ s₀ * Q x ^ (1 - s₀) / q := by simp [R, hx]
-    rw [hRx, div_div_eq_mul_div,
-      Real.log_div (mul_pos hQ hqpos).ne' (mul_pos (Real.rpow_pos_of_pos hP _)
-        (Real.rpow_pos_of_pos hQ _)).ne',
-      Real.log_mul hQ.ne' hqpos.ne',
-      Real.log_mul (Real.rpow_pos_of_pos hP _).ne' (Real.rpow_pos_of_pos hQ _).ne',
-      Real.log_rpow hP, Real.log_rpow hQ, Real.log_div hP.ne' hQ.ne']
-    ring
+    rw [hRx]
+    exact log_div_tilt_right (Finset.mem_filter.mp hx).2.1 (Finset.mem_filter.mp hx).2.2 hqpos
   have hμL : ∑ x ∈ commonSupp P Q, R x * Real.log (P x / Q x) = g' / q := by
     rw [Finset.sum_div]
     refine Finset.sum_congr rfl fun x hx ↦ ?_
@@ -459,26 +480,11 @@ theorem exists_min_iid_ge_exp {P Q : α → ℝ}
       exact div_pos (mul_pos (Real.rpow_pos_of_pos h.1 _) (Real.rpow_pos_of_pos h.2 _)) hqpos
     have hPpos : ∀ t : Fin N, 0 < P (ω t) := fun t ↦ (Finset.mem_filter.mp (hsupp t)).2.1
     have hQpos : ∀ t : Fin N, 0 < Q (ω t) := fun t ↦ (Finset.mem_filter.mp (hsupp t)).2.2
-    have hRprod : 0 < ∏ t : Fin N, R (ω t) := Finset.prod_pos fun t _ ↦ hRpos t
     apply le_min
-    · have hexpP : Real.exp (∑ t : Fin N, fP (ω t)) =
-          (∏ t : Fin N, P (ω t)) / (∏ t : Fin N, R (ω t)) := by
-        rw [Real.exp_sum, ← Finset.prod_div_distrib]
-        refine Finset.prod_congr rfl fun t _ ↦ ?_
-        simp only [fP, hsupp t, ↓reduceIte]
-        exact Real.exp_log (div_pos (hPpos t) (hRpos t))
-      have hle := Real.exp_le_exp.mpr h1
-      rw [hexpP, le_div_iff₀ hRprod, mul_comm] at hle
-      exact hle
-    · have hexpQ : Real.exp (∑ t : Fin N, fQ (ω t)) =
-          (∏ t : Fin N, Q (ω t)) / (∏ t : Fin N, R (ω t)) := by
-        rw [Real.exp_sum, ← Finset.prod_div_distrib]
-        refine Finset.prod_congr rfl fun t _ ↦ ?_
-        simp only [fQ, hsupp t, ↓reduceIte]
-        exact Real.exp_log (div_pos (hQpos t) (hRpos t))
-      have hle := Real.exp_le_exp.mpr h2
-      rw [hexpQ, le_div_iff₀ hRprod, mul_comm] at hle
-      exact hle
+    · refine prod_mul_exp_le_prod_of_le_sum_log (P := fun t ↦ P (ω t)) hPpos hRpos
+        (h1.trans_eq (Finset.sum_congr rfl fun t _ ↦ by simp only [fP, hsupp t, ↓reduceIte]))
+    · refine prod_mul_exp_le_prod_of_le_sum_log (P := fun t ↦ Q (ω t)) hQpos hRpos
+        (h2.trans_eq (Finset.sum_congr rfl fun t _ ↦ by simp only [fQ, hsupp t, ↓reduceIte]))
   rw [hq_eq]
   calc (1 / 2 : ℝ) * Real.exp ((N : ℝ) * (Real.log q - ε))
       ≤ (∑ ω ∈ good, ∏ t : Fin N, R (ω t)) * Real.exp ((N : ℝ) * (Real.log q - ε)) :=

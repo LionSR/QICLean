@@ -57,8 +57,8 @@ def twoMarkerMiddleFactor {R : Type*} [Monoid R]
     {r i j rU rV : ℕ} (A : R) (U : Fin rU → R) (V : Fin rV → R)
     (p : TwoMarkerMiddleIndex r i j rU rV) : R :=
   (List.ofFn (fun h : Fin (i + j) ↦
-    A ^ (p.1.2 h.castSucc).val * Sum.elim U V (p.1.1 h))).prod *
-      A ^ (p.1.2 (Fin.last (i + j))).val
+    A ^ (p.val.2 h.castSucc).val * Sum.elim U V (p.val.1 h))).prod *
+      A ^ (p.val.2 (Fin.last (i + j))).val
 
 /-- The ordered coefficient with `i` occurrences of `U` and `j` occurrences of `V`.
 The outer variable marks `U`; the inner variable marks `V`.
@@ -159,17 +159,17 @@ private theorem card_colored_marker_words_le (i j rU rV : ℕ) :
     (Finset.univ.filter (fun h ↦ (w h).isLeft)).card = i ∧
     (Finset.univ.filter (fun h ↦ (w h).isRight)).card = j}
   let S := {s : Finset (Fin (i + j)) // s.card = i}
-  let Y := Σ s : S, (↥s.1 → Fin rU) × (↥(s.1ᶜ) → Fin rV)
+  let Y := Σ s : S, (↥s.val → Fin rU) × (↥(s.valᶜ) → Fin rV)
   let encode (w : W) : Y :=
-    ⟨⟨Finset.univ.filter (fun h ↦ (w.1 h).isLeft), w.2.1⟩,
-      (fun x ↦ (w.1 x.1).getLeft (Finset.mem_filter.mp x.2).2),
-      fun x ↦ (w.1 x.1).getRight (Sum.not_isLeft.mp (by
+    ⟨⟨Finset.univ.filter (fun h ↦ (w.val h).isLeft), w.property.1⟩,
+      (fun x ↦ (w.val x.val).getLeft (Finset.mem_filter.mp x.property).2),
+      fun x ↦ (w.val x.val).getRight (Sum.not_isLeft.mp (by
         simpa only [Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and]
-          using x.2))⟩
+          using x.property))⟩
   let decode (y : Y) : Fin (i + j) → Fin rU ⊕ Fin rV := fun h ↦
-    if hh : h ∈ y.1.1 then Sum.inl (y.2.1 ⟨h, hh⟩)
+    if hh : h ∈ y.1.val then Sum.inl (y.2.1 ⟨h, hh⟩)
     else Sum.inr (y.2.2 ⟨h, by simpa only [Finset.mem_compl] using hh⟩)
-  have hdecode (w : W) : decode (encode w) = w.1 := by
+  have hdecode (w : W) : decode (encode w) = w.val := by
     funext h
     dsimp only [decode, encode]
     split_ifs <;> simp only [Sum.inl_getLeft, Sum.inr_getRight]
@@ -178,13 +178,13 @@ private theorem card_colored_marker_words_le (i j rU rV : ℕ) :
     apply Subtype.ext
     rw [← hdecode a, ← hdecode b, hab]
   have hcard (s : S) :
-      Fintype.card ((↥s.1 → Fin rU) × (↥(s.1ᶜ) → Fin rV)) = rU ^ i * rV ^ j := by
+      Fintype.card ((↥s.val → Fin rU) × (↥(s.valᶜ) → Fin rV)) = rU ^ i * rV ^ j := by
     simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin,
-      Fintype.card_coe, Finset.card_compl, s.2, Nat.add_sub_cancel_left]
+      Fintype.card_coe, Finset.card_compl, s.property, Nat.add_sub_cancel_left]
   calc
     Fintype.card W ≤ Fintype.card Y := Fintype.card_le_of_injective encode hinj
     _ = (i + j).choose i * rU ^ i * rV ^ j := by
-      change Fintype.card (Σ s : S, (↥s.1 → Fin rU) × (↥(s.1ᶜ) → Fin rV)) = _
+      change Fintype.card (Σ s : S, (↥s.val → Fin rU) × (↥(s.valᶜ) → Fin rV)) = _
       simp only [Fintype.card_sigma, hcard]
       simp [S, Nat.mul_assoc]
 
@@ -197,11 +197,11 @@ private theorem card_bounded_marker_runs_le (k m : ℕ) (hm : m ≤ k) :
   classical
   let R := {a : Fin (m + 1) → Fin (k + 1) // (∑ h, (a h).val) + m ≤ k}
   let C := ↥(Finset.piAntidiag (Finset.univ : Finset (Fin (m + 2))) (k - m))
-  have hsum (a : R) : (∑ h, (a.1 h).val) ≤ k - m := by
-    have ha := a.2
+  have hsum (a : R) : (∑ h, (a.val h).val) ≤ k - m := by
+    have ha := a.property
     omega
   let encode (a : R) : C :=
-    ⟨Fin.cons (k - m - ∑ h, (a.1 h).val) (fun h ↦ (a.1 h).val), by
+    ⟨Fin.cons (k - m - ∑ h, (a.val h).val) (fun h ↦ (a.val h).val), by
       apply Finset.mem_piAntidiag.mpr
       constructor
       · simpa only [Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ] using
@@ -213,7 +213,7 @@ private theorem card_bounded_marker_runs_le (k m : ℕ) (hm : m ≤ k) :
     apply Subtype.ext
     funext h
     apply Fin.ext
-    have hv := congrArg (fun c : C ↦ c.1 h.succ) hab
+    have hv := congrArg (fun c : C ↦ c.val h.succ) hab
     simpa only [encode, Fin.cons_succ] using hv
   calc
     Fintype.card R ≤ Fintype.card C := Fintype.card_le_of_injective encode hinj
@@ -240,8 +240,8 @@ private theorem card_twoMarkerMiddleIndex_marker_run_le (k i j rU rV : ℕ)
   let R := {a : Fin (i + j + 1) → Fin (k + 1) //
     (∑ h, (a h).val) + i + j ≤ k}
   let e : TwoMarkerMiddleIndex k i j rU rV ≃ W × R :=
-    { toFun := fun p ↦ ⟨⟨p.1.1, p.2.1, p.2.2.1⟩, ⟨p.1.2, p.2.2.2⟩⟩
-      invFun := fun p ↦ ⟨(p.1.1, p.2.1), p.1.2.1, p.1.2.2, p.2.2⟩
+    { toFun := fun p ↦ ⟨⟨p.val.1, p.property.1, p.property.2.1⟩, ⟨p.val.2, p.property.2.2⟩⟩
+      invFun := fun p ↦ ⟨(p.1.val, p.2.val), p.1.property.1, p.1.property.2, p.2.property⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
   rw [Fintype.card_congr e, Fintype.card_prod]
@@ -261,7 +261,7 @@ theorem card_twoMarkerMiddleIndex_two_binomial_le (k i j rU rV : ℕ) :
   · exact (card_twoMarkerMiddleIndex_marker_run_le k i j rU rV h).trans
       (marker_run_two_binomial_bound k i j rU rV)
   · let : IsEmpty (TwoMarkerMiddleIndex k i j rU rV) := ⟨fun p ↦ by
-      have hp := p.2.2.2
+      have hp := p.property.2.2
       omega⟩
     rw [Fintype.card_eq_zero]
     exact Nat.zero_le _

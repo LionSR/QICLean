@@ -252,7 +252,7 @@ theorem choose_le_exp_mul_div_pow (v j : ℕ) (hj : 0 < j) :
   have hj0 : (j : ℝ) ≠ 0 := by positivity
   have hfactorial := Real.pow_div_factorial_le_exp (j : ℝ) (Nat.cast_nonneg j) j
   have hexp : Real.exp (j : ℝ) = Real.exp 1 ^ j := by
-    rw [← Real.exp_nat_mul, mul_one]
+    rw [← Real.exp_natCast_mul, mul_one]
   rw [hexp] at hfactorial
   calc
     (v.choose j : ℝ) ≤ (v : ℝ) ^ j / j.factorial := Nat.choose_le_pow_div j v

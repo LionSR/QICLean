@@ -38,7 +38,7 @@ variable {n} in
 theorem norm_apply_le_one_of_mem_unitaryGroup {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ)
     (i j : n) : ‖U i j‖ ≤ 1 := by
   have h := congrFun (congrFun ((mem_unitaryGroup_iff').mp hU) j) j
-  simp only [mul_apply, star_apply, one_apply_eq] at h
+  simp only [one_apply_eq] at h
   have hsum : ∑ i, ‖U i j‖ ^ 2 = 1 := by
     have : ∑ i, ((‖U i j‖ ^ 2 : ℝ) : ℂ) = 1 := by
       rw [← h]

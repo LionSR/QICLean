@@ -236,9 +236,9 @@ Source: Beigi, J. Phys. A 45 (2012) 025306, equations (7)--(10). -/
 private noncomputable def repeatPositiveCycle (w : V → V → ℕ) {N m : ℕ}
     (hN : 0 < N) (hm : 0 < m) :
     PositiveCycle w hN → PositiveCycle w (Nat.mul_pos hm hN) :=
-  fun x ↦ ⟨Fin.repeat m x.1, by
+  fun x ↦ ⟨Fin.repeat m x.val, by
     rw [cycleWeight_repeat w hN hm]
-    exact pow_ne_zero _ x.2⟩
+    exact pow_ne_zero _ x.property⟩
 
 omit [Fintype V] in
 private theorem repeatPositiveCycle_injective (w : V → V → ℕ)
@@ -338,15 +338,15 @@ theorem cycle_eq_constant {w : V → V → ℕ}
   let y : PositiveCycle w hN := repeatPositiveCycle w hK ht ⟨x, hx⟩
   let z : PositiveCycle w hL₁ := repeatPositiveCycle w hN hNp y
   let z' : PositiveCycle w hL₂ := ⟨
-    z.1 ∘ Fin.cast (Nat.mul_comm N (N + 1)), by
+    z.val ∘ Fin.cast (Nat.mul_comm N (N + 1)), by
       rw [cycleWeight_cast w (Nat.mul_comm (N + 1) N) hL₁ hL₂]
-      exact z.2⟩
+      exact z.property⟩
   have hsum₂ : cycleWeightSum w hNp = cycleWeightSum w hL₂ := by
     rw [hlarge (N + 1) hN₀p hNp, hlarge _ hN₀L₂ hL₂]
   obtain ⟨e, he⟩ := repeatPositiveCycle_surjective
     ⟨c, N₀, hlarge⟩ hNp hN hsum₂ z'
-  have hrepetition : Fin.repeat (N + 1) y.1 =
-      Fin.repeat N e.1 ∘ Fin.cast (Nat.mul_comm (N + 1) N) := by
+  have hrepetition : Fin.repeat (N + 1) y.val =
+      Fin.repeat N e.val ∘ Fin.cast (Nat.mul_comm (N + 1) N) := by
     funext i
     have hei := congrFun (congrArg Subtype.val he)
       (Fin.cast (Nat.mul_comm (N + 1) N) i)
@@ -355,7 +355,7 @@ theorem cycle_eq_constant {w : V → V → ℕ}
       apply Fin.ext
       rfl
     simpa only [z', z, repeatPositiveCycle, Function.comp_apply, hcast] using hei.symm
-  have hyconst := constant_of_repeat_succ_eq_repeat hN y.1 e.1 hrepetition
+  have hyconst := constant_of_repeat_succ_eq_repeat hN y.val e.val hrepetition
   intro i
   let j : Fin N := ⟨i.val, i.isLt.trans_le (by
     simpa [N, Nat.mul_comm] using Nat.le_mul_of_pos_right K ht)⟩
@@ -376,18 +376,18 @@ noncomputable instance (w : V → V → ℕ) : Fintype (Loop w) := by
 private noncomputable def positiveCycleEquivLoop {w : V → V → ℕ}
     (hconst : HasEventuallyConstantCycleWeightSum w) {N : ℕ} (hN : 0 < N) :
     PositiveCycle w hN ≃ Loop w where
-  toFun x := ⟨x.1 ⟨0, hN⟩, by
-    have hedge := cyclicEdgeWeight_eq_one hconst hN x.1 x.2 ⟨0, hN⟩
-    rw [cycle_eq_constant hconst hN x.1 x.2 (next hN ⟨0, hN⟩)] at hedge
+  toFun x := ⟨x.val ⟨0, hN⟩, by
+    have hedge := cyclicEdgeWeight_eq_one hconst hN x.val x.property ⟨0, hN⟩
+    rw [cycle_eq_constant hconst hN x.val x.property (next hN ⟨0, hN⟩)] at hedge
     omega⟩
-  invFun v := ⟨fun _ ↦ v.1, by
+  invFun v := ⟨fun _ ↦ v.val, by
     unfold cycleWeight
     simp only
-    exact Finset.prod_ne_zero_iff.mpr fun _ _ ↦ v.2⟩
+    exact Finset.prod_ne_zero_iff.mpr fun _ _ ↦ v.property⟩
   left_inv x := by
     apply Subtype.ext
     funext i
-    exact (cycle_eq_constant hconst hN x.1 x.2 i).symm
+    exact (cycle_eq_constant hconst hN x.val x.property i).symm
   right_inv v := rfl
 
 /-- At every positive length, the ordered-cycle weight sum is the number of

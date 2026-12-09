@@ -92,7 +92,7 @@ theorem entrywiseConjTransport_mul
       entrywiseConjTransport Φ * entrywiseConjTransport Ψ := by
   apply LinearMap.ext
   intro X
-  simp [Module.End.mul_apply]
+  simp [mul_apply_eq_comp]
 
 /-- Transport along entrywise conjugation sends the scalar `μ` to `conj μ`. -/
 theorem entrywiseConjTransport_algebraMap (μ : ℂ) :

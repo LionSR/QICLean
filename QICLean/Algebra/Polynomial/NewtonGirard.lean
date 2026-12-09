@@ -140,7 +140,7 @@ private lemma jacobi_formula_charpolyRev (M : Matrix n n R) :
   simp_rw [det_updateCol_eq_adjugate_mulVec]
   simp only [mul_neg, Finset.sum_neg_distrib]
   apply congrArg Neg.neg
-  simp only [trace, diag_apply, mul_apply, map_apply]
+  simp only [trace, diag_apply]
   rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)]
   apply Finset.sum_congr rfl
   intro j _
@@ -293,7 +293,7 @@ theorem charpolyRev_eq_of_forall_trace_pow_eq
     (h : ∀ k : ℕ, 0 < k → trace (A ^ k) = trace (B ^ k)) :
     A.charpolyRev = B.charpolyRev := by
   suffices ∀ m : ℕ, A.charpolyRev.coeff m = B.charpolyRev.coeff m from
-    Polynomial.ext this
+    by ext m; exact this m
   intro m
   induction m using Nat.strong_induction_on with
   | _ m ih =>
@@ -328,7 +328,7 @@ theorem charpolyRev_eq_of_trace_pow_eq_of_le_card
     (h : ∀ k : ℕ, 0 < k → k ≤ Fintype.card n → trace (A ^ k) = trace (B ^ k)) :
     A.charpolyRev = B.charpolyRev := by
   suffices ∀ m : ℕ, A.charpolyRev.coeff m = B.charpolyRev.coeff m from
-    Polynomial.ext this
+    by ext m; exact this m
   intro m
   by_cases hm_card : m ≤ Fintype.card n
   · induction m using Nat.strong_induction_on with

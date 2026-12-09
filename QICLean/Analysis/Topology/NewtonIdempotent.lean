@@ -222,7 +222,7 @@ private theorem newton_limit_mem_adjoin {n : ℕ}
     (X P : Matrix (Fin n) (Fin n) ℂ)
     (hP : Tendsto (fun k => ((fun x => 3 * x ^ 2 - 2 * x ^ 3)^[k]) X)
       atTop (𝓝 P)) : P ∈ Algebra.adjoin ℂ {X} :=
-  (Algebra.adjoin ℂ {X}).toSubmodule.closed_of_finiteDimensional.mem_of_tendsto hP
+  (Algebra.adjoin ℂ {X}).toSubmodule.isClosed_of_finiteDimensional.mem_of_tendsto hP
     (Eventually.of_forall (newton_iterate_mem_adjoin X))
 
 
@@ -247,7 +247,7 @@ theorem exists_local_continuous_idempotent_in_adjoin
     · exact lt_add_one _
   let f : S →ᵇ Matrix (Fin n) (Fin n) ℂ :=
     BoundedContinuousFunction.ofNormedAddCommGroup (fun t : S => X t)
-      (hX.comp continuous_subtype_val) (‖X t₀‖ + 1) (fun t => t.property.2.le)
+      (hX.comp continuous_subtypeVal) (‖X t₀‖ + 1) (fun t => t.property.2.le)
   have hf : ∀ t : S, f t = X t := fun _ => rfl
   have hOneMatrix : ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ ≤ 1 := by
     rcases subsingleton_or_nontrivial (Matrix (Fin n) (Fin n) ℂ) with h | h
@@ -261,7 +261,7 @@ theorem exists_local_continuous_idempotent_in_adjoin
   have hDef : ‖f ^ 2 - f‖ ≤ 1 / 16 := by
     apply (BoundedContinuousFunction.norm_le (by norm_num)).mpr
     intro t
-    simpa only [BoundedContinuousFunction.sub_apply, BoundedContinuousFunction.pow_apply, hf]
+    simpa only [sub_apply, pow_apply, hf]
       using t.property.1.le
   obtain ⟨p, hLim, hpPow⟩ := idempotent_newton_tendsto_of_small_defect hOne f hDef
   have hp : IsIdempotentElem p := by simpa only [pow_two, IsIdempotentElem] using hpPow

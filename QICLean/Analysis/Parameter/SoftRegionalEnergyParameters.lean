@@ -53,7 +53,7 @@ theorem soft_regional_fixed_residual_lt :
       (3375 : ℝ) = 15 ^ 3 := by norm_num
       _ ≤ exp 14 ^ 3 := pow_le_pow_left₀ (by norm_num)
         (by linarith only [add_one_le_exp 14]) 3
-      _ = exp 42 := by rw [← exp_nat_mul]; norm_num
+      _ = exp 42 := by rw [← exp_natCast_mul]; norm_num
   have hInv : exp (-42) ≤ 1 / 3375 := by
     simpa only [exp_neg, one_div] using
       one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 3375) hExp

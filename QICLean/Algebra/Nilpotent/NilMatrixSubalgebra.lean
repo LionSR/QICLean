@@ -128,7 +128,7 @@ theorem list_prod_eq_zero_of_forall_isNilpotent
     induction l with
     | nil => simp
     | cons a l ih =>
-        simp only [List.prod_cons, List.length_cons, Module.End.mul_apply]
+        simp only [List.prod_cons, List.length_cons, mul_apply_eq_comp]
         rw [LieModule.lowerCentralSeries_succ]
         have ha : a ∈ L := by
           change a ∈ A

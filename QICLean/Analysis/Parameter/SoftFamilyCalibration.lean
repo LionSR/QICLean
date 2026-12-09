@@ -100,7 +100,7 @@ private theorem exp_le_inv_powers_of_log_budget {D M eta x : ℝ} {a b : ℕ}
   have hx : x ≤ log eta - ((a : ℝ) * log D + (b : ℝ) * log M) := by
     linarith only [hbudget]
   refine (exp_le_exp.mpr hx).trans_eq ?_
-  rw [exp_sub, exp_log heta, exp_add, exp_nat_mul, exp_nat_mul, exp_log hD, exp_log hM]
+  rw [exp_sub, exp_log heta, exp_add, exp_natCast_mul, exp_natCast_mul, exp_log hD, exp_log hM]
 
 private theorem soft_family_budgets_of_log_bound
     {u g D M xi : ℝ} {m a b c : ℕ}
@@ -158,7 +158,7 @@ private theorem soft_family_budgets_of_log_bound
       (by linarith only [hcost, hlog9, neg_le_abs (log (g / 2000000)), hg, htime, hu9])
     have hid : exp (log 9 - (m : ℝ) * log (3 * u)) = 9 * (1 / (3 * u)) ^ m := by
       rw [sub_eq_add_neg, exp_add, exp_log (by norm_num : (0 : ℝ) < 9), exp_neg,
-        exp_nat_mul, exp_log (by positivity : 0 < 3 * u)]
+        exp_natCast_mul, exp_log (by positivity : 0 < 3 * u)]
       simp only [one_div, inv_pow]
     exact hid ▸ he
   have hratio : u ^ 9 / (3 * (m : ℝ)) = 1 / (3 * u) := by
@@ -190,7 +190,7 @@ private theorem soft_family_budgets_of_log_bound
         linarith only [hcostCheby, hgain, hu9])
   have hid : (2 * exp (-2 * u ^ 16 * sqrt ((g / 2) / (M + xi + 4 + g)))) ^ 2 =
       exp (log 4 - 4 * u ^ 16 * sqrt ((g / 2) / (M + xi + 4 + g))) := by
-    rw [mul_pow, show (2 : ℝ) ^ 2 = 4 by norm_num, ← exp_nat_mul,
+    rw [mul_pow, show (2 : ℝ) ^ 2 = 4 by norm_num, ← exp_natCast_mul,
       sub_eq_add_neg, exp_add, exp_log (by norm_num : (0 : ℝ) < 4)]
     congr 2
     ring

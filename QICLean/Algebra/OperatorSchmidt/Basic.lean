@@ -567,10 +567,11 @@ arXiv:1602.08828v2, Proposition 5.7.
 operator Schmidt rank into ordinary matrix rank. This is the matrix-rank
 characterization of the decomposition in arXiv:1903.05373, equation (1). -/
 theorem operatorSchmidtRank_eq_rank_realignment
-    {R m n : Type*} [Field R] [Fintype m] [Fintype n]
+    {R m n : Type*} [Field R] [Fintype m] [Finite n]
     (M : Matrix (m × n) (m × n) R) :
     operatorSchmidtRank M =
       Matrix.rank (fun (ij : m × m) (kl : n × n) ↦ M (ij.1, kl.1) (ij.2, kl.2)) := by
+  have := Fintype.ofFinite n
   let C : Matrix (m × m) (n × n) R :=
     fun ij kl ↦ M (ij.1, kl.1) (ij.2, kl.2)
   let e : Matrix n n R ≃ₗ[R] ((n × n) → R) :=
@@ -581,7 +582,7 @@ theorem operatorSchmidtRank_eq_rank_realignment
     rfl
   rw [operatorSchmidtRank_eq_finrank_operatorBlockSpan]
   change Module.finrank R (operatorBlockSpan M) = C.rank
-  rw [Matrix.rank_eq_finrank_span_row, ← hspan]
+  rw [← Matrix.finrank_span_range_row, ← hspan]
   exact (e.finrank_map_eq (operatorBlockSpan M)).symm
 
 /-- Exchanging the two finite tensor factors preserves operator Schmidt rank: the realignment

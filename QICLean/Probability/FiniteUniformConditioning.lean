@@ -42,7 +42,7 @@ theorem restrict_eq_smul_count_of_finite_constant_singletons (μ : Measure Ω)
     {s : Set Ω} (hs : s.Finite) {c : ℝ≥0∞} (hc : ∀ x ∈ s, μ {x} = c) :
     μ.restrict s = c • Measure.count.restrict s := by
   ext t ht
-  rw [Measure.restrict_apply ht, Measure.smul_apply, Measure.restrict_apply ht]
+  rw [Measure.restrict_apply ht, smul_apply, Measure.restrict_apply ht]
   simpa only [smul_eq_mul, mul_comm] using
     measure_eq_count_mul_of_finite_constant_singletons μ (hs.inter_of_right t)
       (fun x hx => hc x hx.2)

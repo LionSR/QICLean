@@ -9,11 +9,11 @@ import Mathlib.Analysis.InnerProductSpace.Spectrum
 /-!
 # Irreducible definitions whose bodies Mathlib no longer hides
 
-Mathlib #45063 replaced `irreducible_def` by `@[no_expose] def`. The attribute `no_expose`
-hides the body of a definition only from files that use the module system. QICLean does not
-use it (`allowNonModules = true` in the lakefile), so these definitions became ordinary
-definitions here. The unifier then unfolds them, and elaboration exhausts the recursion
-depth or the heartbeat budget.
+Since v4.37, Mathlib defines these with `@[no_expose] def` instead of
+`irreducible_def`. The attribute `no_expose` hides the body of a definition only from files
+that use the module system. QICLean does not use it (`allowNonModules = true` in the
+lakefile), so these definitions became ordinary definitions here. The unifier then unfolds
+them, and elaboration exhausts the recursion depth or the heartbeat budget.
 
 This module makes irreducible again the definitions for which that happens in QICLean:
 

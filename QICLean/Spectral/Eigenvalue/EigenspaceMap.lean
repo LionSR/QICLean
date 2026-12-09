@@ -93,7 +93,7 @@ theorem exists_eigenvector_mem_ker_of_commute
   obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue (f.restrict hmaps)
   obtain ⟨y, hy_eig, hy_ne⟩ := hμ.exists_hasEigenvector
   rw [Module.End.mem_eigenspace_iff] at hy_eig
-  refine ⟨μ, y, ?_, y.2, ?_⟩
+  refine ⟨μ, y, ?_, y.property, ?_⟩
   · intro hy_zero
     exact hy_ne (Subtype.ext hy_zero)
   · exact congrArg Subtype.val hy_eig
@@ -201,8 +201,8 @@ theorem LinearMap.spectrum_mapQ_span_singleton_subset_of_simple
     simp only [one_smul] at hc
     have hxGen : x ∈ Module.End.maxGenEigenspace f 1 :=
       (Module.End.mem_maxGenEigenspace f 1 x).mpr ⟨2, by
-        simp only [pow_two, Module.End.mul_apply, LinearMap.sub_apply,
-          Module.End.one_apply, one_smul, ← hc,
+        simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply,
+          one_apply_eq_self, one_smul, ← hc,
           map_smul, hfv, sub_self, smul_zero]⟩
     exact hu.2 ((Submodule.Quotient.mk_eq_zero p).mpr
       ((LinearMap.span_singleton_eq_maxGenEigenspace_one_of_simple f v hv hfv hSimple).ge hxGen))

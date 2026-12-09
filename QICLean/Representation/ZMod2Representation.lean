@@ -220,6 +220,6 @@ lemma mul_of_anticommuting_neg_involution (P₁ P₂ : Matrix n n ℂ)
     | rw [mul_assoc, hc, mul_neg, ← mul_assoc, h₁, neg_mul, one_mul, neg_neg]
     | rw [mul_assoc, ← mul_assoc P₂ P₁ P₂, hc, neg_mul, mul_assoc P₁ P₂ P₂,
         h₂, mul_one, mul_neg, h₁]
-  all_goals simp
+  simp
 
 end Matrix

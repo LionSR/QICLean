@@ -198,7 +198,7 @@ theorem linfty_opNorm_hadamard_self_pow_le_one
       (fun x y ↦ mul_nonneg
         (Matrix.nonneg_of_mem_rowStochastic hStoch)
         (Matrix.nonneg_of_mem_rowStochastic hStoch)) k a b
-  simp_rw [Real.nnnorm_of_nonneg (hHnonneg i _)]
+  simp_rw [Real.nnNorm_of_nonneg (hHnonneg i _)]
   have hPkStoch : P ^ k ∈ Matrix.rowStochastic ℝ n :=
     (Matrix.rowStochastic ℝ n).pow_mem hStoch k
   have hrow : ∑ j, ((P ⊙ P) ^ k) i j ≤ (1 : ℝ) := by
@@ -233,7 +233,7 @@ theorem exists_hadamard_self_pow_linfty_opNorm_lt_one [Nontrivial n]
       (fun x y ↦ mul_nonneg
         (Matrix.nonneg_of_mem_rowStochastic hStoch)
         (Matrix.nonneg_of_mem_rowStochastic hStoch)) k a b
-  simp_rw [Real.nnnorm_of_nonneg (hHnonneg i _)]
+  simp_rw [Real.nnNorm_of_nonneg (hHnonneg i _)]
   rw [← NNReal.coe_lt_coe]
   simpa only [NNReal.coe_sum, NNReal.coe_mk, NNReal.coe_one] using hrow i
 

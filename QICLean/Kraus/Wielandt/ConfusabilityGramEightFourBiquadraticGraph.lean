@@ -132,13 +132,14 @@ lemma fin4_cases_four {v₀ v₁ v₂ v₃ : Fin 4}
     (h01 : v₀ ≠ v₁) (h02 : v₀ ≠ v₂) (h03 : v₀ ≠ v₃)
     (h12 : v₁ ≠ v₂) (h13 : v₁ ≠ v₃) (h23 : v₂ ≠ v₃) (x : Fin 4) :
     x = v₀ ∨ x = v₁ ∨ x = v₂ ∨ x = v₃ := by
-  have h1 : v₀.1 ≠ v₁.1 := fun h ↦ h01 (Fin.ext h)
-  have h2 : v₀.1 ≠ v₂.1 := fun h ↦ h02 (Fin.ext h)
-  have h3 : v₀.1 ≠ v₃.1 := fun h ↦ h03 (Fin.ext h)
-  have h4 : v₁.1 ≠ v₂.1 := fun h ↦ h12 (Fin.ext h)
-  have h5 : v₁.1 ≠ v₃.1 := fun h ↦ h13 (Fin.ext h)
-  have h6 : v₂.1 ≠ v₃.1 := fun h ↦ h23 (Fin.ext h)
-  rcases show x.1 = v₀.1 ∨ x.1 = v₁.1 ∨ x.1 = v₂.1 ∨ x.1 = v₃.1 by omega with h | h | h | h
+  have h1 : v₀.val ≠ v₁.val := fun h ↦ h01 (Fin.ext h)
+  have h2 : v₀.val ≠ v₂.val := fun h ↦ h02 (Fin.ext h)
+  have h3 : v₀.val ≠ v₃.val := fun h ↦ h03 (Fin.ext h)
+  have h4 : v₁.val ≠ v₂.val := fun h ↦ h12 (Fin.ext h)
+  have h5 : v₁.val ≠ v₃.val := fun h ↦ h13 (Fin.ext h)
+  have h6 : v₂.val ≠ v₃.val := fun h ↦ h23 (Fin.ext h)
+  rcases show x.val = v₀.val ∨ x.val = v₁.val ∨ x.val = v₂.val ∨ x.val = v₃.val by omega with
+    h | h | h | h
   · exact Or.inl (Fin.ext h)
   · exact Or.inr (Or.inl (Fin.ext h))
   · exact Or.inr (Or.inr (Or.inl (Fin.ext h)))
