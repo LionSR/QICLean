@@ -204,6 +204,7 @@ open scoped InnerProductSpace MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 
 namespace Matrix.IsHermitian
 
+set_option maxRecDepth 2048 in
 /-- A candidate close to the full ground space determines an actual Ritz
 space of the ground-space dimension, with a two-sided projection-error bound.
 The trial space is constructed by projection. Auxiliary to the final

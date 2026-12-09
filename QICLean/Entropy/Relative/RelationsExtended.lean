@@ -330,6 +330,7 @@ private theorem tendsto_sub_rpow_mul_rpow_div_one_sub {l m : ℝ} (hl : 0 < l) (
   field_simp [hne, hne']
   ring
 
+set_option maxRecDepth 2048 in
 /-- **Finite limit at \(\alpha = 1\) (Wolf Section 8.4, lines 472–473).**
 For positive-semidefinite \(\rho, \sigma\) satisfying
 \(\ker\sigma \subseteq \ker\rho\),
@@ -379,6 +380,7 @@ theorem tendsto_tsallisRelativeEntropy_one {ρ σ : Matrix n n ℂ}
       · exact hmj
     exact (tendsto_sub_rpow_mul_rpow_div_one_sub hli hμpos).mul_const (P i j)
 
+set_option maxRecDepth 2048 in
 /-- **Divergence from the left at \(\alpha = 1\) outside the support domain.**
 For positive-semidefinite \(\rho, \sigma\) with
 \(\ker\sigma \not\subseteq \ker\rho\),

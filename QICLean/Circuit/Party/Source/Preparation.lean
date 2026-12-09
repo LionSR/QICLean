@@ -495,7 +495,7 @@ theorem piKronecker_pairMapMatrix [Fintype P] (A : Matrix α' α ℂ) (B : Matri
   simp only [piKronecker_apply, pairMapMatrix, reindex_apply, submatrix_apply, Equiv.symm_symm,
     kroneckerMap_apply, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map, Equiv.refl_apply,
     Equiv.piCongrRight_apply, Equiv.arrowProdEquivProdArrow_apply, Finset.prod_mul_distrib,
-    one_apply, Finset.prod_boole, Finset.mem_univ, forall_const, prod_pairFactorMatrix]
+    Matrix.one_apply, Finset.prod_boole, Finset.mem_univ, forall_const, prod_pairFactorMatrix]
   congr 1
   exact if_congr ⟨fun h ↦ funext h, fun h s ↦ congrFun h s⟩ rfl rfl
 
@@ -531,8 +531,9 @@ theorem Word.op_mapPair_source [Fintype α] [DecidableEq α] [Fintype β] [Decid
   unfold Word.op
   rw [Word.mapPair, PartyCircuit.op_localOps, piKronecker_pairMapMatrix]
   ext y x
-  rw [mul_apply, ← (addPairConfigEquiv (X := X) hpq α β).symm.sum_comp, Fintype.sum_prod_type]
-  simp [kroneckerMap_apply, one_apply, EuclideanSpace.pairMap, mulVec, dotProduct]
+  rw [Matrix.mul_apply, ← (addPairConfigEquiv (X := X) hpq α β).symm.sum_comp,
+    Fintype.sum_prod_type]
+  simp [kroneckerMap_apply, Matrix.one_apply, EuclideanSpace.pairMap, mulVec, dotProduct]
 
 end PairMaps
 

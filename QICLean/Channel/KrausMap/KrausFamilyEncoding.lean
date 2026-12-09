@@ -68,7 +68,7 @@ sends the part of the input outside the code to `x₀`. -/
 def decode [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β] (e : α ↪ β) (x₀ : α) :
     KrausFamily β α :=
   ⟨Unit ⊕ {b // b ∉ Set.range e},
-    Sum.elim (fun _ ↦ (basisInclusion e)ᴴ) fun b ↦ Matrix.single x₀ b.1 (1 : ℂ)⟩
+    Sum.elim (fun _ ↦ (basisInclusion e)ᴴ) fun b ↦ Matrix.single x₀ b.val (1 : ℂ)⟩
 
 section Decode
 
@@ -79,14 +79,14 @@ variable [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β] (e : α ↪
   rfl
 
 @[simp] theorem decode_op_inr (b : {b // b ∉ Set.range e}) :
-    (decode e x₀).op (Sum.inr b : Unit ⊕ {b // b ∉ Set.range e}) = Matrix.single x₀ b.1 (1 : ℂ) :=
+    (decode e x₀).op (Sum.inr b : Unit ⊕ {b // b ∉ Set.range e}) = Matrix.single x₀ b.val (1 : ℂ) :=
   rfl
 
 /-- The decoding is the conjugation by `J_eᴴ` plus the operators sending the rest to `x₀`. -/
 theorem map_decode_apply (ρ : Matrix β β ℂ) :
     (decode e x₀).map ρ = (basisInclusion e)ᴴ * ρ * (basisInclusion e)ᴴᴴ +
       ∑ b : {b // b ∉ Set.range e},
-        Matrix.single x₀ b.1 (1 : ℂ) * ρ * (Matrix.single x₀ b.1 (1 : ℂ))ᴴ := by
+        Matrix.single x₀ b.val (1 : ℂ) * ρ * (Matrix.single x₀ b.val (1 : ℂ))ᴴ := by
   rw [map_apply]
   exact (Fintype.sum_sum_type _).trans (by simp)
 
@@ -94,7 +94,7 @@ theorem map_decode_apply (ρ : Matrix β β ℂ) :
 theorem effect_decode :
     (decode e x₀).effect = (basisInclusion e)ᴴᴴ * (basisInclusion e)ᴴ +
       ∑ b : {b // b ∉ Set.range e},
-        (Matrix.single x₀ b.1 (1 : ℂ))ᴴ * Matrix.single x₀ b.1 (1 : ℂ) := by
+        (Matrix.single x₀ b.val (1 : ℂ))ᴴ * Matrix.single x₀ b.val (1 : ℂ) := by
   rw [effect]
   exact (Fintype.sum_sum_type _).trans (by simp)
 
@@ -104,13 +104,13 @@ theorem isTP_decode : (decode e x₀).IsTP := by
   simp only [conjTranspose_conjTranspose, conjTranspose_single, star_one,
     single_mul_single_same, mul_one]
   ext i j
-  rw [Matrix.add_apply, Matrix.sum_apply, one_apply]
+  rw [Matrix.add_apply, Matrix.sum_apply, Matrix.one_apply]
   by_cases hi : i ∈ Set.range e
   · obtain ⟨a, rfl⟩ := hi
     rw [basisInclusion_mul_apply_self,
       Finset.sum_eq_zero fun (c : {b // b ∉ Set.range e}) _ ↦
-      single_apply_of_row_ne (fun h ↦ c.2 ⟨a, h.symm⟩) _ _ _, add_zero]
-    simp [basisInclusion, one_apply, eq_comm]
+      single_apply_of_row_ne (fun h ↦ c.property ⟨a, h.symm⟩) _ _ _, add_zero]
+    simp [basisInclusion, Matrix.one_apply, eq_comm]
   · rw [basisInclusion_mul_apply_of_notMem _ _ hi, zero_add,
       Finset.sum_eq_single (⟨i, hi⟩ : {b // b ∉ Set.range e}) (fun c _ hc ↦
         single_apply_of_row_ne (fun h ↦ hc (Subtype.ext h)) _ _ _)
@@ -130,12 +130,12 @@ theorem decode_op_inr_mul (b : {b // b ∉ Set.range e}) :
       0 := by
   ext x a
   rw [decode_op_inr, mul_basisInclusion_apply, single_apply, Matrix.zero_apply]
-  exact ite_eq_right_iff.mpr fun h ↦ absurd ⟨a, h.2.symm⟩ b.2
+  exact ite_eq_right_iff.mpr fun h ↦ absurd ⟨a, h.2.symm⟩ b.property
 
 /-- Decoding after encoding is the identity. -/
 theorem map_decode_map_embed (ρ : Matrix α α ℂ) : (decode e x₀).map ((embed e).map ρ) = ρ := by
   have hz : ∀ b : {b // b ∉ Set.range e},
-      Matrix.single x₀ b.1 (1 : ℂ) * basisInclusion e = 0 := fun b ↦ by
+      Matrix.single x₀ b.val (1 : ℂ) * basisInclusion e = 0 := fun b ↦ by
     rw [← decode_op_inr e x₀ b]
     exact decode_op_inr_mul e x₀ b
   have hJ := basisInclusion_isIsometry e

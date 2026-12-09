@@ -253,6 +253,7 @@ namespace Matrix.PosSemidef
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
+set_option maxRecDepth 2048 in
 /-- **Support-aware vector-state Jensen inequality for the logarithm.**
 
 If $A$ is positive semidefinite, $v$ is a unit vector, and the support projection
@@ -281,15 +282,21 @@ theorem re_dotProduct_cfc_log_mulVec_le_log
     exact Unitary.coe_star_mul_self hH.eigenvectorUnitary
   have hsupportDiag :
       Matrix.diagonal (fun i => if μ i ≠ 0 then (1 : ℂ) else 0) *ᵥ w = w := by
-    have hs := congrArg (fun x => Uᴴ *ᵥ x) hsupport
-    change Uᴴ *ᵥ
-        ((U * Matrix.diagonal (fun i => if μ i ≠ 0 then (1 : ℂ) else 0) * Uᴴ) *ᵥ v) =
-      Uᴴ *ᵥ v at hs
-    rw [Matrix.mulVec_mulVec] at hs
-    rw [← Matrix.mul_assoc Uᴴ
-        (U * Matrix.diagonal (fun i => if μ i ≠ 0 then (1 : ℂ) else 0)) Uᴴ,
-      ← Matrix.mul_assoc Uᴴ U, hUstarU, Matrix.one_mul] at hs
-    simpa only [w, ← Matrix.mulVec_mulVec] using hs
+    let D : Matrix n n ℂ := Matrix.diagonal (fun i => if μ i ≠ 0 then 1 else 0)
+    have hv : (U * D * Uᴴ) *ᵥ v = v := by
+      change (U * D * star U) *ᵥ v = v at hsupport
+      rwa [Matrix.star_eq_conjTranspose] at hsupport
+    have hs : Uᴴ *ᵥ ((U * D * Uᴴ) *ᵥ v) = Uᴴ *ᵥ v := by rw [hv]
+    have hcancel : ∀ (X Y : Matrix n n ℂ), X * Y = 1 →
+        X * (Y * D * X) = D * X := by
+      intro X Y hXY
+      rw [← Matrix.mul_assoc X (Y * D) X, ← Matrix.mul_assoc X Y, hXY, Matrix.one_mul]
+    calc
+      D *ᵥ w = (D * Uᴴ) *ᵥ v := Matrix.mulVec_mulVec _ _ _
+      _ = (Uᴴ * (U * D * Uᴴ)) *ᵥ v :=
+        congrArg (fun M : Matrix n n ℂ => M *ᵥ v) (hcancel Uᴴ U hUstarU).symm
+      _ = Uᴴ *ᵥ ((U * D * Uᴴ) *ᵥ v) := (Matrix.mulVec_mulVec _ _ _).symm
+      _ = w := hs
   have hwZero : ∀ i, μ i = 0 → w i = 0 := by
     intro i hi
     have hi' := congrFun hsupportDiag i

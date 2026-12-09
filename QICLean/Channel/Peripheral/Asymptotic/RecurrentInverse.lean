@@ -8,6 +8,7 @@ import QICLean.Channel.Determinant.Bound
 import QICLean.Channel.Schwarz.Closure
 import QICLean.Channel.Schwarz.TwoPositive
 import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
+import Mathlib.Topology.MetricSpace.Sequences
 
 /-!
 # The recurrent inverse on Wolf's asymptotic image
@@ -47,9 +48,24 @@ implication between the two orientations is asserted.
 -/
 
 open Filter Matrix TNLean
-open scoped Topology TNOperatorSpace Matrix ComplexOrder MatrixOrder
+open scoped Topology Matrix ComplexOrder MatrixOrder
 
 noncomputable section
+
+open scoped Matrix.Norms.Frobenius in
+private theorem pow_bounded_in_operator_norm {D : ℕ} [NeZero D]
+    {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+    (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T) (X : Matrix (Fin D) (Fin D) ℂ) :
+    ∃ C : ℝ, ∀ m : ℕ, (open scoped Matrix.Norms.Operator in ‖(T ^ m) X‖) ≤ C := by
+  obtain ⟨C, hC⟩ :=
+    isBounded_iff_forall_norm_le.mp ((hPos.hasBoundedOrbits_of_tracePreserving hTP) X)
+  refine ⟨√(Fintype.card (Fin D)) * C, fun m ↦ ?_⟩
+  have hm : ‖(T ^ m) X‖ ≤ C := by
+    simpa only [FunLike.coe_pow_eq_iterate] using hC (T^[m] X) ⟨m, rfl⟩
+  exact (Matrix.linfty_opNorm_le_sqrt_card_mul_frobenius_norm ((T ^ m) X)).trans
+    (mul_le_mul_of_nonneg_left hm (Real.sqrt_nonneg _))
+
+open scoped TNOperatorSpace
 
 -- Supply the native normability witness for the already chosen matrix operator topology.
 local instance {D : ℕ} : IsNormableSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
@@ -58,10 +74,63 @@ local instance {D : ℕ} : IsNormableSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
 
 /-! ## Wolf's recurrent predecessor-power limit -/
 
+private theorem exists_strictMono_tendsto_of_pointwise_bounded
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    [ProperSpace (E →L[ℂ] E)] (U : ℕ → E →L[ℂ] E)
+    (hU : ∀ x, ∃ C : ℝ, ∀ i, ‖U i x‖ ≤ C) :
+    ∃ S : E →L[ℂ] E, ∃ k : ℕ → ℕ, StrictMono k ∧ Tendsto (U ∘ k) atTop (𝓝 S) := by
+  obtain ⟨C, hC⟩ := banach_steinhaus (g := U) hU
+  have hb : Bornology.IsBounded (Set.range U) := by
+    rw [isBounded_iff_forall_norm_le]
+    exact ⟨C, fun A ⟨j, hj⟩ ↦ hj ▸ hC j⟩
+  obtain ⟨S, _, k, hkmono, hklim⟩ :=
+    tendsto_subseq_of_bounded hb (fun i ↦ Set.mem_range_self i)
+  exact ⟨S, k, hkmono, hklim⟩
+
+private theorem exists_common_subsequence
+    {E V : Type*} [TopologicalSpace E] (u v : ℕ → E) (e : V → E) (L : E)
+    (hu : ∃ n : ℕ → ℕ, StrictMono n ∧ 0 < n 0 ∧ Tendsto (u ∘ n) atTop (𝓝 L))
+    (hv : ∀ n : ℕ → ℕ, ∃ (k : ℕ → ℕ) (S : V),
+      StrictMono k ∧ Tendsto (v ∘ n ∘ k) atTop (𝓝 (e S))) :
+    ∃ (n : ℕ → ℕ) (S : V), StrictMono n ∧ 0 < n 0 ∧
+      Tendsto (u ∘ n) atTop (𝓝 L) ∧ Tendsto (v ∘ n) atTop (𝓝 (e S)) := by
+  obtain ⟨n, hn, hn₀, hlim⟩ := hu
+  obtain ⟨k, S, hk, hklim⟩ := hv n
+  exact ⟨n ∘ k, S, hn.comp hk, hn₀.trans_le (hn.monotone (Nat.zero_le (k 0))),
+    hlim.comp hk.tendsto_atTop, hklim⟩
+
 namespace IsPositiveMap
 
 variable {D : ℕ} [NeZero D]
   {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+
+private theorem predecessor_pow_has_bounded_subsequence
+    (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T) (n : ℕ → ℕ) :
+    ∃ (k : ℕ → ℕ) (S : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)),
+      StrictMono k ∧ Tendsto (fun i : ℕ ↦ endEquiv (T ^ (n (k i) - 1))) atTop
+        (𝓝 (endEquiv S)) := by
+  let U : ℕ → MatrixCLM (Fin D) := fun i ↦ endEquiv (T ^ (n i - 1))
+  have hU (X : Matrix (Fin D) (Fin D) ℂ) :
+      ∃ CX : ℝ, ∀ i, ‖U i X‖ ≤ CX := by
+    obtain ⟨CX, hCX⟩ := pow_bounded_in_operator_norm hPos hTP X
+    exact ⟨CX, fun i ↦ hCX (n i - 1)⟩
+  have hComplete : CompleteSpace (Matrix (Fin D) (Fin D) ℂ) :=
+    FiniteDimensional.completeSpace ℂ _
+  have hProper : ProperSpace (MatrixCLM (Fin D)) :=
+    @FiniteDimensional.proper ℂ _ (MatrixCLM (Fin D)) _ _ _
+      ContinuousLinearMap.finiteDimensional
+  obtain ⟨Sclm, k, hkmono, hklim⟩ :=
+    @exists_strictMono_tendsto_of_pointwise_bounded
+      (Matrix (Fin D) (Fin D) ℂ) _ _ hComplete hProper U hU
+  let S : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) := Sclm.toLinearMap
+  refine ⟨k, S, hkmono, ?_⟩
+  change Tendsto (U ∘ k) atTop (𝓝 (endEquiv S))
+  have hES : endEquiv S = Sclm := by
+    apply ContinuousLinearMap.ext
+    intro X
+    rfl
+  rw [hES]
+  exact hklim
 
 /-- **Wolf Theorem 6.16, recurrent predecessor-power construction.**
 
@@ -82,40 +151,16 @@ theorem exists_strictMono_tendsto_pow_peripheralProjection_and_predecessor
         (𝓝 (endEquiv T.peripheralProjection)) ∧
       Tendsto (fun i : ℕ ↦ endEquiv (T ^ (n i - 1))) atTop
         (𝓝 (endEquiv S)) := by
-  obtain ⟨n, hnmono, hn0, _hnpoint, hnclm⟩ :=
-    hPos.exists_strictMono_tendsto_pow_peripheralProjection_clm hTP
-  let U : ℕ → MatrixCLM (Fin D) := fun i ↦ endEquiv (T ^ (n i - 1))
-  have hb := hPos.hasBoundedOrbits_of_tracePreserving hTP
-  have hbU : Bornology.IsBounded (Set.range U) := by
-    let _ : CompleteSpace (Matrix (Fin D) (Fin D) ℂ) :=
-      FiniteDimensional.complete ℂ (Matrix (Fin D) (Fin D) ℂ)
-    obtain ⟨C, hC⟩ := banach_steinhaus (g := U) (fun X ↦ by
-      obtain ⟨CX, hCX⟩ := isBounded_iff_forall_norm_le.mp (hb X)
-      refine ⟨CX, fun i ↦ ?_⟩
-      change ‖(T ^ (n i - 1)) X‖ ≤ CX
-      simpa only [Module.End.coe_pow] using
-        hCX (T^[n i - 1] X) ⟨n i - 1, rfl⟩)
-    rw [isBounded_iff_forall_norm_le]
-    exact ⟨C, fun A hA ↦ by obtain ⟨i, rfl⟩ := hA; exact hC i⟩
-  let hFinite : FiniteDimensional ℂ (MatrixCLM (Fin D)) :=
-    (endEquiv (D := D)).toLinearEquiv.finiteDimensional
-  let hProper : ProperSpace (MatrixCLM (Fin D)) :=
-    @FiniteDimensional.proper ℂ _ (MatrixCLM (Fin D)) _ _ _ hFinite
-  let : ProperSpace (MatrixCLM (Fin D)) := hProper
-  obtain ⟨R, hR⟩ := hbU.subset_closedBall 0
-  obtain ⟨Sclm, _hSball, k, hkmono, hklim⟩ :=
-    (ProperSpace.isCompact_closedBall (0 : MatrixCLM (Fin D)) R).tendsto_subseq
-      (fun i ↦ hR ⟨i, rfl⟩)
-  let S : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    (endEquiv (D := D)).symm Sclm
-  refine ⟨n ∘ k, S, hnmono.comp hkmono, ?_, ?_, ?_⟩
-  · exact hn0.trans_le (hnmono.monotone (Nat.zero_le (k 0)))
-  · exact hnclm.comp hkmono.tendsto_atTop
-  · change Tendsto (U ∘ k) atTop (𝓝 (endEquiv S))
-    have hES : endEquiv S = Sclm := by
-      simp only [S, AlgEquiv.apply_symm_apply]
-    rw [hES]
-    exact hklim
+  let u : ℕ → MatrixCLM (Fin D) := fun m ↦ endEquiv (T ^ m)
+  let v : ℕ → MatrixCLM (Fin D) := fun m ↦ endEquiv (T ^ (m - 1))
+  have hu : ∃ n : ℕ → ℕ, StrictMono n ∧ 0 < n 0 ∧
+      Tendsto (u ∘ n) atTop (𝓝 (endEquiv T.peripheralProjection)) := by
+    obtain ⟨n, hnmono, hn0, hn⟩ := hPos.exists_strictMono_tendsto_pow_peripheralProjection hTP
+    exact ⟨n, hnmono, hn0, ContinuousLinearMap.tendsto_of_tendsto_apply_of_finiteDimensional hn⟩
+  exact exists_common_subsequence u v
+    (fun S : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) ↦ endEquiv S)
+    (endEquiv T.peripheralProjection) hu
+    (predecessor_pow_has_bounded_subsequence hPos hTP)
 
 /-- The recurrent/peripheral projection of a positive trace-preserving Schwarz
 map is Schwarz.  This transports only the Schwarz hypothesis for `T` through
@@ -125,13 +170,7 @@ Source: Wolf Theorem 6.16 proof, local source lines 1629--1633. -/
 theorem peripheralProjection_isSchwarzMap
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (hSchwarz : IsSchwarzMap T) : IsSchwarzMap T.peripheralProjection := by
-  obtain ⟨n, _hnmono, _hn0, _hnpoint, hnclm⟩ :=
-    hPos.exists_strictMono_tendsto_pow_peripheralProjection_clm hTP
-  let Mat := Matrix (Fin D) (Fin D) ℂ
-  have hP (X : Mat) : Tendsto (fun i : ℕ ↦ (T ^ n i) X) atTop
-      (𝓝 (T.peripheralProjection X)) :=
-    ((ContinuousLinearMap.apply ℂ Mat X).continuous.tendsto
-      (endEquiv T.peripheralProjection)).comp hnclm
+  obtain ⟨n, _hnmono, _hn0, hP⟩ := hPos.exists_strictMono_tendsto_pow_peripheralProjection hTP
   exact IsSchwarzMap.of_tendsto (fun i ↦ hSchwarz.pow hPos (n i)) hP
 
 /-- Under the separate Schwarz hypothesis for `T*`, the trace-pairing adjoint
@@ -148,13 +187,7 @@ theorem traceAdjointMap_peripheralProjection_isSchwarzMap
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (hAdjointSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T)) :
     IsSchwarzMap (Matrix.traceAdjointMap T.peripheralProjection) := by
-  obtain ⟨n, _hnmono, _hn0, _hnpoint, hnclm⟩ :=
-    hPos.exists_strictMono_tendsto_pow_peripheralProjection_clm hTP
-  let Mat := Matrix (Fin D) (Fin D) ℂ
-  have hP (X : Mat) : Tendsto (fun i : ℕ ↦ (T ^ n i) X) atTop
-      (𝓝 (T.peripheralProjection X)) :=
-    ((ContinuousLinearMap.apply ℂ Mat X).continuous.tendsto
-      (endEquiv T.peripheralProjection)).comp hnclm
+  obtain ⟨n, _hnmono, _hn0, hP⟩ := hPos.exists_strictMono_tendsto_pow_peripheralProjection hTP
   have hAdjointPos : IsPositiveMap (Matrix.traceAdjointMap T) :=
     hPos.traceAdjointMap
   exact IsSchwarzMap.of_tendsto

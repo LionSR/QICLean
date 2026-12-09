@@ -329,7 +329,7 @@ private theorem isOperatorConvexOn_add_const {I : Set ℝ} {f : ℝ → ℝ}
       have hd : diagonal (fun _ : Fin m ↦ (c : ℂ)) = (c : ℂ) • (1 : Matrix (Fin m) (Fin m) ℂ) := by
         ext i j; by_cases hij : i = j <;> simp [hij]
       rw [hd, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-        Unitary.mul_star_self_of_mem hM.eigenvectorUnitary.2, Algebra.algebraMap_eq_smul_one]
+        Unitary.mul_star_self_of_mem hM.eigenvectorUnitary.property, Algebra.algebraMap_eq_smul_one]
       ext i j; simp [Complex.real_smul]
     rw [hconst, ← Matrix.add_mul, ← Matrix.mul_add]
     congr 2; ext i j; by_cases hij : i = j <;> simp [hij]
@@ -348,6 +348,86 @@ private theorem isOperatorConvexOn_add_const {I : Set ℝ} {f : ℝ → ℝ}
   rw [Matrix.le_iff] at h0 ⊢
   simpa [add_sub_add_right_eq_sub] using h0
 
+private theorem deriv_neg_dualOpMon_add_one {f : ℝ → ℝ}
+    (hf_smooth : ContDiff ℝ ∞ f) (hf1 : f 1 = 1) :
+    deriv (fun s : ℝ ↦ -dualOpMon f (s + 1) + 1) 0 = deriv f 1 - 1 := by
+  have hev : (fun s : ℝ ↦ -dualOpMon f (s + 1) + 1) =ᶠ[𝓝 (0 : ℝ)]
+      (fun s ↦ -((s + 1) * f (s + 1)⁻¹) + 1) := by
+    filter_upwards [isOpen_Ioi.mem_nhds (by norm_num : (0 : ℝ) ∈ Set.Ioi (-1))] with s hs
+    have hs' : 0 < s + 1 := by have : -1 < s := hs; linarith
+    simp [dualOpMon, not_le.mpr hs']
+  rw [hev.deriv_eq]
+  have h1 : HasDerivAt (fun s : ℝ ↦ s + 1) 1 (0 : ℝ) := by
+    simpa using (hasDerivAt_id (0 : ℝ)).add_const 1
+  have hinv : HasDerivAt (fun s : ℝ ↦ (s + 1)⁻¹) (-1) (0 : ℝ) := by
+    have h0 := h1.inv (by norm_num : (0 : ℝ) + 1 ≠ 0)
+    change HasDerivAt (fun s : ℝ ↦ (s + 1)⁻¹) _ (0 : ℝ) at h0
+    exact h0.congr_deriv (by norm_num)
+  have hfcomp : HasDerivAt (fun s : ℝ ↦ f (s + 1)⁻¹) (-deriv f 1) (0 : ℝ) := by
+    have hd : HasDerivAt f (deriv f 1) 1 :=
+      (hf_smooth.differentiable (by simp) 1).hasDerivAt
+    have h0 : (1 : ℝ) = ((0 : ℝ) + 1)⁻¹ := by norm_num
+    have hc : HasDerivAt (fun s : ℝ ↦ f ((s + 1)⁻¹)) ((-1 : ℝ) • deriv f 1) 0 :=
+      hd.scomp_of_eq 0 hinv h0
+    simpa only [neg_smul, one_smul] using hc
+  have hmul : HasDerivAt (fun s : ℝ ↦ (s + 1) * f (s + 1)⁻¹) (1 - deriv f 1) (0 : ℝ) := by
+    have hm := h1.mul hfcomp
+    change HasDerivAt (fun s : ℝ ↦ (s + 1) * f (s + 1)⁻¹) _ (0 : ℝ) at hm
+    exact hm.congr_deriv (by simp [hf1]; ring)
+  have hall : HasDerivAt (fun s : ℝ ↦ -((s + 1) * f (s + 1)⁻¹) + 1)
+      (deriv f 1 - 1) (0 : ℝ) := by
+    have hneg := hmul.neg.add_const 1
+    change HasDerivAt (fun s : ℝ ↦ -((s + 1) * f (s + 1)⁻¹) + 1) _ (0 : ℝ) at hneg
+    exact hneg.congr_deriv (by ring)
+  exact hall.deriv
+
+private theorem one_sub_dividedDiff_opMon {ε : ℝ} (hε : 0 < ε) {f : ℝ → ℝ}
+    (hf_smooth : ContDiff ℝ ∞ f) (hf_mon : IsOperatorMonotoneOn (Set.Ioi (-ε)) f)
+    (hf1 : f 1 = 1) :
+    IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ 1 - dividedDiff f t 1) := by
+  let φ : ℝ → ℝ := fun s ↦ -f (s + 1) + 1
+  have hφ_conv : IsOperatorConvexOn (Set.Ioi (-1 - ε)) φ := by
+    have h1 := isOperatorConvexOn_comp_add_const hf_mon.isOperatorConvexOn_neg_Ioi
+      (I := Set.Ioi (-1 - ε)) (c := 1) fun s hs ↦ by
+        have hs' : -1 - ε < s := hs
+        change -ε < s + 1; linarith
+    exact isOperatorConvexOn_add_const h1 1
+  have hφ_smooth : ContDiffOn ℝ 5 φ (Set.Ioi (-1 - ε)) :=
+    (((hf_smooth.of_le (by simp : (5 : WithTop ℕ∞) ≤ ∞)).comp
+      (contDiff_id.add contDiff_const)).neg.add contDiff_const).contDiffOn
+  have hφ0 : φ 0 = 0 := by simp [φ, hf1]
+  have hkraus := isOperatorMonotoneOn_div_of_isOperatorConvexOn isOpen_Ioi (convex_Ioi _)
+    (show (-1 - ε : ℝ) < 0 by linarith) hφ_smooth hφ0 hφ_conv
+  have hshift := (hkraus.comp_add_const (I := Set.Ici (0 : ℝ)) (c := -1) fun t ht ↦ by
+    have ht' : 0 ≤ t := ht
+    change -1 - ε < t + (-1); linarith).add_const 1
+  refine hshift.congr fun t _ ↦ ?_
+  by_cases ht1 : t = 1
+  · subst ht1
+    have hderiv : deriv φ 0 = -deriv f 1 := by
+      have hd : HasDerivAt φ (-deriv f 1) 0 := by
+        have h1 : HasDerivAt (fun s : ℝ ↦ s + 1) 1 (0 : ℝ) := by
+          simpa using (hasDerivAt_id (0 : ℝ)).add_const 1
+        have hfd : HasDerivAt f (deriv f 1) ((0 : ℝ) + 1) := by
+          simpa using (hf_smooth.differentiable (by simp) 1).hasDerivAt
+        have h2 : HasDerivAt (fun s : ℝ ↦ f (s + 1)) (deriv f 1) (0 : ℝ) := by
+          have hc := hfd.comp (0 : ℝ) h1
+          change HasDerivAt (fun s : ℝ ↦ f (s + 1)) _ (0 : ℝ) at hc
+          exact hc.congr_deriv (mul_one _)
+        have h3 : HasDerivAt (fun s : ℝ ↦ -f (s + 1) + 1) (-deriv f 1) (0 : ℝ) :=
+          h2.neg.add_const 1
+        exact h3
+      exact hd.deriv
+    simp [dividedDiff, hderiv]; ring
+  · have hne : t + -1 ≠ 0 := by intro h; exact ht1 (by linarith)
+    simp only [dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1),
+      ite_eq_right_iff.mpr (fun heq ↦ absurd heq hne), φ, sub_zero, hf1]
+    have hsub1 : t + -1 + 1 = t := by ring
+    have hsub2 : t + -1 = t - 1 := by ring
+    rw [hsub1, hsub2, zero_add, hf1]
+    field_simp [sub_ne_zero.mpr ht1]
+    ring
+
 private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → ℝ}
     (hf_smooth : ContDiff ℝ ∞ f) (hf_mon : IsOperatorMonotoneOn (Set.Ioi (-ε)) f)
     (hf0 : f 0 = 0) (hf1 : f 1 = 1) :
@@ -360,50 +440,8 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
     hf_mon.subset fun x hx ↦ by
       have hx' : 0 ≤ x := hx
       change -ε < x; linarith
-  -- Part A: `1 - g` is operator monotone on `[0, ∞)` via Kraus on `φ(s) = -(f(1 + s) - 1)`
-  have h1g_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ 1 - g t) := by
-    let φ : ℝ → ℝ := fun s ↦ -f (s + 1) + 1
-    have hφ_conv : IsOperatorConvexOn (Set.Ioi (-1 - ε)) φ := by
-      have h1 := isOperatorConvexOn_comp_add_const hf_mon.isOperatorConvexOn_neg_Ioi
-        (I := Set.Ioi (-1 - ε)) (c := 1) fun s hs ↦ by
-          have hs' : -1 - ε < s := hs
-          change -ε < s + 1; linarith
-      exact isOperatorConvexOn_add_const h1 1
-    have hφ_smooth : ContDiffOn ℝ 5 φ (Set.Ioi (-1 - ε)) :=
-      (((hf_smooth.of_le (by simp : (5 : WithTop ℕ∞) ≤ ∞)).comp
-        (contDiff_id.add contDiff_const)).neg.add contDiff_const).contDiffOn
-    have hφ0 : φ 0 = 0 := by simp [φ, hf1]
-    have hkraus := isOperatorMonotoneOn_div_of_isOperatorConvexOn isOpen_Ioi (convex_Ioi _)
-      (show (-1 - ε : ℝ) < 0 by linarith) hφ_smooth hφ0 hφ_conv
-    have hshift := (hkraus.comp_add_const (I := Set.Ici (0 : ℝ)) (c := -1) fun t ht ↦ by
-      have ht' : 0 ≤ t := ht
-      change -1 - ε < t + (-1); linarith).add_const 1
-    refine hshift.congr fun t _ ↦ ?_
-    by_cases ht1 : t = 1
-    · subst ht1
-      have hderiv : deriv φ 0 = -deriv f 1 := by
-        have hd : HasDerivAt φ (-deriv f 1) 0 := by
-          have h1 : HasDerivAt (fun s : ℝ ↦ s + 1) 1 (0 : ℝ) := by
-            simpa using (hasDerivAt_id (0 : ℝ)).add_const 1
-          have hfd : HasDerivAt f (deriv f 1) ((0 : ℝ) + 1) := by
-            simpa using (hf_smooth.differentiable (by simp) 1).hasDerivAt
-          have h2 : HasDerivAt (fun s : ℝ ↦ f (s + 1)) (deriv f 1) (0 : ℝ) := by
-            have hc := hfd.comp (0 : ℝ) h1
-            change HasDerivAt (fun s : ℝ ↦ f (s + 1)) _ (0 : ℝ) at hc
-            exact hc.congr_deriv (mul_one _)
-          have h3 : HasDerivAt (fun s : ℝ ↦ -f (s + 1) + 1) (-deriv f 1) (0 : ℝ) :=
-            h2.neg.add_const 1
-          exact h3
-        exact hd.deriv
-      simp [g, dividedDiff, hderiv]; ring
-    · have hne : t + -1 ≠ 0 := by intro h; exact ht1 (by linarith)
-      simp only [g, dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1),
-        ite_eq_right_iff.mpr (fun heq ↦ absurd heq hne), φ, sub_zero, hf1]
-      have hsub1 : t + -1 + 1 = t := by ring
-      have hsub2 : t + -1 = t - 1 := by ring
-      rw [hsub1, hsub2, zero_add, hf1]
-      field_simp [sub_ne_zero.mpr ht1]
-      ring
+  have h1g_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ 1 - g t) :=
+    one_sub_dividedDiff_opMon hε hf_smooth hf_mon hf1
   -- Part B: `t ↦ t * g t` is operator monotone on `[0, ∞)` via Kraus on `f*` and duality
   have htg_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ t * g t) := by
     let fStar : ℝ → ℝ := dualOpMon f
@@ -435,7 +473,7 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
     have hψ0 : ψ 0 = 0 := by
       simp [ψ, fStar, dualOpMon, show ¬((1 : ℝ) ≤ 0) by norm_num, hf1]
     have hkraus := isOperatorMonotoneOn_div_of_isOperatorConvexOn isOpen_Ioi (convex_Ioi _)
-      (by norm_num : (-1 : ℝ) < 0) hψ_smooth hψ0 hψ_conv
+      (by norm_num : (0 : ℝ) ∈ Set.Ioi (-1)) hψ_smooth hψ0 hψ_conv
     have hq_mon_Ioi : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ)) (fun u ↦ g u⁻¹) := by
       have hshift := (hkraus.comp_add_const (I := Set.Ioi (0 : ℝ)) (c := -1) fun u hu ↦ by
         have hu' : 0 < u := hu
@@ -444,32 +482,8 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
       have hu' : 0 < u := hu
       by_cases hu1 : u = 1
       · subst hu1
-        have hderiv_ψ : deriv ψ 0 = deriv f 1 - 1 := by
-          have hev : ψ =ᶠ[𝓝 (0 : ℝ)] (fun s ↦ -((s + 1) * f (s + 1)⁻¹) + 1) := by
-            filter_upwards [isOpen_Ioi.mem_nhds (by norm_num : (-1 : ℝ) < 0)] with s hs
-            have hs' : 0 < s + 1 := by have : -1 < s := hs; linarith
-            simp [ψ, fStar, dualOpMon, not_le.mpr hs']
-          rw [hev.deriv_eq]
-          have h1 : HasDerivAt (fun s : ℝ ↦ s + 1) 1 (0 : ℝ) := by
-            simpa using (hasDerivAt_id (0 : ℝ)).add_const 1
-          have hinv : HasDerivAt (fun s : ℝ ↦ (s + 1)⁻¹) (-1) (0 : ℝ) := by
-            have h0 := h1.inv (by norm_num : (0 : ℝ) + 1 ≠ 0)
-            change HasDerivAt (fun s : ℝ ↦ (s + 1)⁻¹) _ (0 : ℝ) at h0
-            exact h0.congr_deriv (by norm_num)
-          have hfcomp : HasDerivAt (fun s : ℝ ↦ f (s + 1)⁻¹) (-deriv f 1) (0 : ℝ) := by
-            have hd : HasDerivAt f (deriv f 1) (((0 : ℝ) + 1)⁻¹) := by
-              simpa using (hf_smooth.differentiable (by simp) 1).hasDerivAt
-            exact (hd.comp (0 : ℝ) hinv).congr_deriv (by ring)
-          have hmul : HasDerivAt (fun s : ℝ ↦ (s + 1) * f (s + 1)⁻¹) (1 - deriv f 1) (0 : ℝ) := by
-            have hm := h1.mul hfcomp
-            change HasDerivAt (fun s : ℝ ↦ (s + 1) * f (s + 1)⁻¹) _ (0 : ℝ) at hm
-            exact hm.congr_deriv (by simp [hf1]; ring)
-          have hall : HasDerivAt (fun s : ℝ ↦ -((s + 1) * f (s + 1)⁻¹) + 1)
-              (deriv f 1 - 1) (0 : ℝ) := by
-            have hneg := hmul.neg.add_const 1
-            change HasDerivAt (fun s : ℝ ↦ -((s + 1) * f (s + 1)⁻¹) + 1) _ (0 : ℝ) at hneg
-            exact hneg.congr_deriv (by ring)
-          exact hall.deriv
+        have hderiv_ψ : deriv ψ 0 = deriv f 1 - 1 :=
+          deriv_neg_dualOpMon_add_one hf_smooth hf1
         simp [g, dividedDiff, hderiv_ψ]
       · have hne : u + -1 ≠ 0 := by intro h; exact hu1 (by linarith)
         have huinv_ne : u⁻¹ ≠ 1 := fun h ↦ hu1 (by rw [← inv_inv u, h, inv_one])
@@ -531,10 +545,11 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
           exact hball hvpos hvd
       · have hcont_Ioi : ContinuousOn (fun v : ℝ ↦ g v⁻¹) (Set.Ioi 0) :=
           hq_mon_Ioi.continuousOn_Ioi_of_Ioi
-        have hca := hcont_Ioi.continuousAt (isOpen_Ioi.mem_nhds hupos)
+        have hu_mem : u ∈ Set.Ioi (0 : ℝ) := hupos
+        have hca := hcont_Ioi.continuousAt (isOpen_Ioi.mem_nhds hu_mem)
         have hev : qExt =ᶠ[𝓝 u] (fun v : ℝ ↦ g v⁻¹) := by
-          filter_upwards [isOpen_Ioi.mem_nhds hupos] with v hv
-          exact ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr hv))
+          filter_upwards [isOpen_Ioi.mem_nhds hu_mem] with v hv
+          exact ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr (show 0 < v from hv)))
         exact (hca.congr hev.symm).continuousWithinAt
     have hqExt_mon_Ioi : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ)) qExt :=
       hq_mon_Ioi.congr fun u hu ↦ by simp [qExt, not_le.mpr (show (0 : ℝ) < u from hu)]

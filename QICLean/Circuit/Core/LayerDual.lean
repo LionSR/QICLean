@@ -77,7 +77,7 @@ abbrev Block : Type := L.cells ⊕ L.Free
 /-- The sites of a block. -/
 def region : L.Block → Finset S
   | .inl b => Γ.cell b
-  | .inr s => {s.1}
+  | .inr s => {s.val}
 
 /-- The outcomes of the family on a block. -/
 def BlockIndex : L.Block → Type
@@ -95,11 +95,12 @@ def indexEquiv : L.Index ≃ ((β : L.Block) → L.BlockIndex β) :=
 omit [Fintype S] [GateFamily G] in
 theorem region_disjoint {β β' : L.Block} (h : β ≠ β') :
     Disjoint (L.region β) (L.region β') := by
-  have hfree : ∀ (b : L.cells) (s : L.Free), Disjoint (Γ.cell b) {s.1} := fun b s ↦
-    Finset.disjoint_singleton_right.mpr fun hs ↦ s.2 (Finset.mem_biUnion.mpr ⟨b, b.2, hs⟩)
+  have hfree : ∀ (b : L.cells) (s : L.Free), Disjoint (Γ.cell b) {s.val} := fun b s ↦
+    Finset.disjoint_singleton_right.mpr fun hs ↦
+      s.property (Finset.mem_biUnion.mpr ⟨b, b.property, hs⟩)
   match β, β' with
   | .inl b, .inl b' =>
-    exact L.pairwiseDisjoint b.2 b'.2 fun e ↦ h (congrArg Sum.inl (Subtype.ext e))
+    exact L.pairwiseDisjoint b.property b'.property fun e ↦ h (congrArg Sum.inl (Subtype.ext e))
   | .inl b, .inr s => exact hfree b s
   | .inr s, .inl b => exact (hfree b s).symm
   | .inr s, .inr s' =>
@@ -126,9 +127,9 @@ theorem blockOf_eq_of_mem {v : S} {β : L.Block} (hv : v ∈ L.region β) : L.bl
 omit [Fintype S] [GateFamily G] in
 /-- The blocks partition the sites. -/
 theorem isComplPartition_region :
-    IsComplPartition (∅ : Finset S) L.region (fun v ↦ L.blockOf v.1) where
+    IsComplPartition (∅ : Finset S) L.region (fun v ↦ L.blockOf v.val) where
   disjoint _ := Finset.disjoint_empty_right _
-  mem v := L.mem_region_blockOf v.1
+  mem v := L.mem_region_blockOf v.val
   eq_of_mem _ _ hv := L.blockOf_eq_of_mem hv
 
 omit [GateFamily G] in
@@ -173,15 +174,15 @@ theorem blockEffect_eq_one (ev : Interpretation G) (h : L.Forall ev KrausFamily.
   | .inr s =>
     have hs : (L.onsite s).effect = 1 := h.2 s
     let : Unique {v // v ∈ L.region (.inr s)} :=
-      ⟨⟨⟨s, Finset.mem_singleton_self _⟩⟩, fun v ↦ Subtype.ext (Finset.mem_singleton.mp v.2)⟩
+      ⟨⟨⟨s, Finset.mem_singleton_self _⟩⟩, fun v ↦ Subtype.ext (Finset.mem_singleton.mp v.property)⟩
     ext a c
     have hac : a = c ↔ a default = c default :=
       ⟨fun h ↦ h ▸ rfl, fun h ↦ funext fun v ↦ by rwa [Subsingleton.elim v default]⟩
     have key := congrFun (congrFun hs (a default)) (c default)
-    simp only [KrausFamily.effect, Matrix.sum_apply, mul_apply, conjTranspose_apply] at key
-    simp only [blockEffect, Matrix.sum_apply, mul_apply, conjTranspose_apply, one_apply,
-      hac]
-    rw [one_apply] at key
+    simp only [KrausFamily.effect, Matrix.sum_apply, Matrix.mul_apply, conjTranspose_apply] at key
+    simp only [blockEffect, Matrix.sum_apply, Matrix.mul_apply, conjTranspose_apply,
+      Matrix.one_apply, hac]
+    rw [Matrix.one_apply] at key
     rw [← key]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     exact (Equiv.piUnique fun v : {v // v ∈ L.region (.inr s)} ↦ Y v).sum_comp
@@ -197,11 +198,11 @@ theorem blockEffect_le_one (ev : Interpretation G)
   | .inl b => exact h.1 b
   | .inr s =>
     let : Unique {v // v ∈ L.region (.inr s)} :=
-      ⟨⟨⟨s, Finset.mem_singleton_self _⟩⟩, fun v ↦ Subtype.ext (Finset.mem_singleton.mp v.2)⟩
+      ⟨⟨⟨s, Finset.mem_singleton_self _⟩⟩, fun v ↦ Subtype.ext (Finset.mem_singleton.mp v.property)⟩
     let e := Equiv.piUnique fun v : {v // v ∈ L.region (.inr s)} ↦ X v
     have he : L.blockEffect ev (.inr s) = (L.onsite s).effect.submatrix e e := by
       ext a c
-      simp only [blockEffect, KrausFamily.effect, Matrix.sum_apply, mul_apply,
+      simp only [blockEffect, KrausFamily.effect, Matrix.sum_apply, Matrix.mul_apply,
         conjTranspose_apply, submatrix_apply]
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       exact (Equiv.piUnique fun v : {v // v ∈ L.region (.inr s)} ↦ Y v).sum_comp
@@ -218,7 +219,7 @@ noncomputable def configEquivBlocks (Z : S → Type) :
   (show Config Z ≃ ComplConfig Z ∅ from
     ⟨fun x v ↦ x v, fun w v ↦ w ⟨v, Finset.notMem_empty v⟩,
       fun _ ↦ rfl, fun _ ↦ rfl⟩).trans
-    (complPartitionEquiv (show IsComplPartition ∅ L.region (fun v ↦ L.blockOf v.1) from
+    (complPartitionEquiv (show IsComplPartition ∅ L.region (fun v ↦ L.blockOf v.val) from
       ⟨fun _ ↦ Finset.disjoint_empty_right _, fun v ↦ L.mem_region_blockOf v,
         fun _ _ hv ↦ L.blockOf_eq_of_mem hv⟩))
 
@@ -228,7 +229,7 @@ theorem effect_apply_eq_prod (ev : Interpretation G) (x y : Config X) :
       ∏ β, L.blockEffect ev β (fun v ↦ x v) (fun v ↦ y v) := by
   classical
   change (∑ i : L.Index, (L.kraus ev i)ᴴ * L.kraus ev i) x y = _
-  simp only [Matrix.sum_apply, mul_apply, conjTranspose_apply]
+  simp only [Matrix.sum_apply, Matrix.mul_apply, conjTranspose_apply]
   simp_rw [show ∀ i z, L.kraus ev i z x =
     ∏ β, L.blockKraus ev β (L.indexEquiv i β) (fun v ↦ z v) (fun v ↦ x v)
     from fun i z ↦ L.kraus_apply_eq_prod ev i z x]
@@ -253,7 +254,7 @@ theorem effect_apply_eq_prod (ev : Interpretation G) (x y : Config X) :
   rw [← Fintype.prod_sum (fun β j ↦ ∑ z,
     star (L.blockKraus ev β j z (fun v ↦ x v)) *
       L.blockKraus ev β j z (fun v ↦ y v))]
-  simp only [blockEffect, Matrix.sum_apply, mul_apply, conjTranspose_apply]
+  simp only [blockEffect, Matrix.sum_apply, Matrix.mul_apply, conjTranspose_apply]
 
 end Blocks
 
@@ -280,25 +281,25 @@ theorem disjoint_unionRegion (β : {β // ¬p β}) :
     Disjoint (L.region β) (L.unionRegion p) := by
   refine (Finset.disjoint_biUnion_right _ _ _).mpr fun β' hβ' ↦ L.region_disjoint ?_
   rintro rfl
-  exact β.2 (Finset.mem_filter.mp hβ').2
+  exact β.property (Finset.mem_filter.mp hβ').2
 
 omit [GateFamily G] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)]
   [∀ s, DecidableEq (Y s)] in
 /-- The blocks outside `p` partition the sites outside the union of the blocks in `p`. -/
 theorem isComplPartition :
     IsComplPartition (L.unionRegion p) (fun β : {β // ¬p β} ↦ L.region β)
-      (fun v ↦ ⟨L.blockOf v.1, fun h ↦ v.2
-        (L.region_subset_unionRegion p h (L.mem_region_blockOf v.1))⟩) where
+      (fun v ↦ ⟨L.blockOf v.val, fun h ↦ v.property
+        (L.region_subset_unionRegion p h (L.mem_region_blockOf v.val))⟩) where
   disjoint := L.disjoint_unionRegion p
-  mem v := L.mem_region_blockOf v.1
+  mem v := L.mem_region_blockOf v.val
   eq_of_mem _ _ hv := Subtype.ext (L.blockOf_eq_of_mem hv)
 
 /-- The Kraus operators of the blocks in `p`, on the configurations of their union. -/
 def nearKraus (j : (β : {β // p β}) → L.BlockIndex β) :
     Matrix (RegionConfig Y (L.unionRegion p)) (RegionConfig X (L.unionRegion p)) ℂ :=
   fun u' u ↦ ∏ β : {β // p β}, L.blockKraus ev β (j β)
-    (fun v ↦ u' ⟨v, L.region_subset_unionRegion p β.2 v.2⟩)
-    (fun v ↦ u ⟨v, L.region_subset_unionRegion p β.2 v.2⟩)
+    (fun v ↦ u' ⟨v, L.region_subset_unionRegion p β.property v.property⟩)
+    (fun v ↦ u ⟨v, L.region_subset_unionRegion p β.property v.property⟩)
 
 /-- The Kraus operators of the blocks outside `p`, on the configurations outside their union. -/
 def farKraus (j : (β : {β // ¬p β}) → L.BlockIndex β) :
@@ -342,7 +343,7 @@ theorem sum_farKraus (hF : ∀ β, ¬p β → L.blockEffect ev β = 1) :
         L.blockKraus ev β (j β) (complRestrict hP.disjoint z β)
           (complRestrict hP.disjoint w β) := by
     intro j
-    rw [mul_apply]
+    rw [Matrix.mul_apply]
     refine Finset.sum_congr rfl fun z _ ↦ ?_
     rw [conjTranspose_apply, farKraus_apply, farKraus_apply, star_prod,
       ← Finset.prod_mul_distrib]
@@ -356,14 +357,14 @@ theorem sum_farKraus (hF : ∀ β, ¬p β → L.blockEffect ev β = 1) :
       (complRestrict hP.disjoint w' β)) * L.blockKraus ev β j z (complRestrict hP.disjoint w β) =
       if complRestrict hP.disjoint w' β = complRestrict hP.disjoint w β then 1 else 0 := by
     intro β
-    have := congrFun (congrFun (hF β.1 β.2) (complRestrict hP.disjoint w' β))
+    have := congrFun (congrFun (hF β.val β.property) (complRestrict hP.disjoint w' β))
       (complRestrict hP.disjoint w β)
-    rw [blockEffect, Matrix.sum_apply, one_apply] at this
+    rw [blockEffect, Matrix.sum_apply, Matrix.one_apply] at this
     refine (Finset.sum_congr rfl fun j _ ↦ ?_).trans this
-    rw [mul_apply]
+    rw [Matrix.mul_apply]
     rfl
   simp_rw [hblock]
-  rw [prod_ite_complPartition hP, one_apply]
+  rw [prod_ite_complPartition hP, Matrix.one_apply]
 
 /-- The Heisenberg picture `A ↦ ∑ᵢ Kᵢᴴ A Kᵢ` of a layer. -/
 noncomputable def dual (A : Matrix (Config Y) (Config Y) ℂ) : Matrix (Config X) (Config X) ℂ :=
@@ -421,13 +422,13 @@ theorem dual_one (h : L.Forall ev KrausFamily.IsTP) : L.dual ev 1 = 1 := by
       (1 : Matrix (RegionConfig Y (L.unionRegion fun _ ↦ False)) _ ℂ) *
         L.nearKraus ev (fun _ ↦ False) j = 1 := by
     have hX : ∀ z z' : RegionConfig X (L.unionRegion fun _ ↦ False), z = z' := fun _ _ ↦
-      funext fun v ↦ absurd v.2 (hD v)
+      funext fun v ↦ absurd v.property (hD v)
     let : Unique ((β : {β : L.Block // False}) → L.BlockIndex β) :=
-      ⟨⟨fun β ↦ β.2.elim⟩, fun _ ↦ funext fun β ↦ β.2.elim⟩
+      ⟨⟨fun β ↦ β.property.elim⟩, fun _ ↦ funext fun β ↦ β.property.elim⟩
     let : Unique (RegionConfig Y (L.unionRegion fun _ ↦ False)) :=
-      ⟨⟨fun v ↦ absurd v.2 (hD v)⟩, fun _ ↦ funext fun v ↦ absurd v.2 (hD v)⟩
+      ⟨⟨fun v ↦ absurd v.property (hD v)⟩, fun _ ↦ funext fun v ↦ absurd v.property (hD v)⟩
     ext a c
-    rw [Fintype.sum_unique, Matrix.mul_one, mul_apply, Fintype.sum_unique, one_apply,
+    rw [Fintype.sum_unique, Matrix.mul_one, Matrix.mul_apply, Fintype.sum_unique, Matrix.one_apply,
       ite_eq_left (hX a c)]
     simp [nearKraus]
   rw [hnear, place_one, place_one] at hdual
@@ -497,10 +498,10 @@ private theorem unionRegion_subset_lightCone (R : Finset S) :
   match β with
   | .inl b =>
     refine Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨b, ?_, hvβ⟩)
-    exact Finset.mem_filter.mpr ⟨b.2, ⟨w, Finset.mem_inter.mpr ⟨hwβ, hwR⟩⟩⟩
+    exact Finset.mem_filter.mpr ⟨b.property, ⟨w, Finset.mem_inter.mpr ⟨hwβ, hwR⟩⟩⟩
   | .inr s =>
-    have hv' : v = s.1 := Finset.mem_singleton.mp hvβ
-    have hw' : w = s.1 := Finset.mem_singleton.mp hwβ
+    have hv' : v = s.val := Finset.mem_singleton.mp hvβ
+    have hw' : w = s.val := Finset.mem_singleton.mp hwβ
     exact Finset.mem_union_left _ (hv' ▸ hw' ▸ hwR)
 
 /-- The backward light cone of one layer: when its gates and onsite families are
@@ -615,9 +616,9 @@ theorem sum_prod_mul_prod {R : Type*} [CommSemiring R] (L : Layer Γ G X Y) {F :
     | .inr t => fun z ↦ Ψ t (z ⟨t, Finset.mem_singleton_self _⟩)
   simp only [Fintype.prod_sum_type] at h
   refine h.trans (congrArg _ (Fintype.prod_congr _ _ fun t ↦ ?_))
-  let : Unique {v // v ∈ ({t.1} : Finset S)} :=
-    ⟨⟨⟨t, Finset.mem_singleton_self _⟩⟩, fun v ↦ Subtype.ext (Finset.mem_singleton.mp v.2)⟩
-  exact (Equiv.piUnique fun v : {v // v ∈ ({t.1} : Finset S)} ↦ F v).sum_comp (Ψ t)
+  let : Unique {v // v ∈ ({t.val} : Finset S)} :=
+    ⟨⟨⟨t, Finset.mem_singleton_self _⟩⟩, fun v ↦ Subtype.ext (Finset.mem_singleton.mp v.property)⟩
+  exact (Equiv.piUnique fun v : {v // v ∈ ({t.val} : Finset S)} ↦ F v).sum_comp (Ψ t)
 
 variable [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)]
   [∀ s, DecidableEq (Y s)]

@@ -166,19 +166,20 @@ theorem hsSquare_left_real_power (U : unitary (Matrix ι ι ℂ)) (p : ι → �
       (trace (power U p (β : ℂ) * (A * A.conjTranspose))).re := by
   rw [hsSquare_trace, conjTranspose_mul, power_conjTranspose]
   simp only [Complex.star_def, Complex.conj_ofReal]
-  congr 1
+  apply congrArg Complex.re
   calc
     _ = trace (power U p ((β / 2 : ℝ) : ℂ) * ((A * A.conjTranspose) * power U p
         ((β / 2 : ℝ) : ℂ))) := by
-      congr 1; simp only [Matrix.mul_assoc]
+      apply congrArg (Matrix.trace : Matrix ι ι ℂ → ℂ)
+      simp only [Matrix.mul_assoc]
     _ = trace (power U p ((β / 2 : ℝ) : ℂ) * power U p ((β / 2 : ℝ) : ℂ) *
         (A * A.conjTranspose)) := by
       rw [← Matrix.mul_assoc, trace_mul_cycle]
     _ = _ := by
-      rw [← power_add]
-      congr 3
-      push_cast
-      ring
+      have hexp : ((β / 2 : ℝ) : ℂ) + ((β / 2 : ℝ) : ℂ) = (β : ℂ) := by
+        push_cast
+        ring
+      rw [← power_add, hexp]
 
 omit [DecidableEq ι] in
 theorem trace_root_cycle (C D E : Matrix ι ι ℂ) :
@@ -421,6 +422,7 @@ theorem density_spectrum_sum (W : Matrix P (X × F) ℂ) (r : P → ℝ)
   rw [Finset.sum_comm] at hh
   simpa only [← Finset.mul_sum, u, MatrixEntropy.unitary_col_normSq, mul_one] using hh
 
+set_option maxRecDepth 2048 in
 omit [DecidableEq F] in
 /-- The lower trace-pairing bound, positivity, and entropy upper bound for the
 conditional filtered Gram moment.

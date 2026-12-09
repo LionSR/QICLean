@@ -104,6 +104,7 @@ open Matrix NormalizedRows
 variable {X P F : Type*} [Fintype X] [Fintype P] [Fintype F]
   [DecidableEq X] [DecidableEq P] [DecidableEq F]
 
+set_option maxRecDepth 2048 in
 omit [DecidableEq F] in
 theorem conditional_spectral_second_moment [Nonempty X]
     (W : Matrix P (X × F) ℂ) (r : P → ℝ) (hr : ∀ p, 0 ≤ r p)
@@ -201,6 +202,7 @@ open scoped BigOperators Matrix.Norms.L2Operator ComplexOrder
 variable {X P F : Type*} [Fintype X] [Fintype P] [Fintype F]
   [DecidableEq X] [DecidableEq P] [DecidableEq F]
 
+set_option maxRecDepth 2048 in
 omit [DecidableEq F] in
 theorem conditional_phase_continuity [Nonempty X]
     (W : Matrix P (X × F) ℂ) (r : P → ℝ) (hr : ∀ p, 0 ≤ r p)

@@ -244,7 +244,7 @@ theorem Circuit.exists_unit_product_branches (e₀ : ∀ s, E s)
   refine ⟨K, η, hη, fun A ↦ ?_, fun f ↦ ?_⟩
   · ext z z'
     rw [LinearMap.comp_apply, LinearMap.comp_apply, map_traceCircuit_apply, hc_map]
-    simp only [Matrix.sum_apply, mul_apply, conjTranspose_apply]
+    simp only [Matrix.sum_apply, Matrix.mul_apply, conjTranspose_apply]
     refine Finset.sum_congr rfl fun f _ ↦ ?_
     have hinner (w : Config fun s ↦ X s × E s) :
         ∑ w₁, U (fun s ↦ (z s, f s)) w₁ *

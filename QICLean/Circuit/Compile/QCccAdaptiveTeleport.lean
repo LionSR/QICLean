@@ -48,7 +48,7 @@ theorem exists_square_stinespring {B R : ℕ} [NeZero B] (hR : 0 < R)
   have hWJ : Wᴴ * W = Jᴴ * J := by
     rw [basisInclusion_isIsometry, stinespringV_conjTranspose_mul, hM]
   obtain ⟨V, hV⟩ := exists_unitary_mul_eq_of_conjTranspose_mul_eq W J hWJ
-  refine ⟨V.1, V.2, fun y x r ↦ ?_⟩
+  refine ⟨V.val, V.property, fun y x r ↦ ?_⟩
   have := congrFun (congrFun hV (y, r)) x
   simpa only [W, J, mul_basisInclusion_apply, Function.Embedding.sectL_apply,
     stinespringV_apply] using this.symm
@@ -81,7 +81,7 @@ theorem exists_leaf_stinespring {B R : ℕ} [NeZero B] (hR : 0 < R)
           · intro h; exact absurd (Finset.mem_univ _) h
       _ = ∑ r : Fin R, ∑ a : α, star (K r a x) * K r a x' := Finset.sum_comm
   obtain ⟨U, hU⟩ := exists_unitary_mul_eq_of_conjTranspose_mul_eq W J hWJ
-  refine ⟨U.1, U.2, fun a b r x ↦ ?_⟩
+  refine ⟨U.val, U.property, fun a b r x ↦ ?_⟩
   have h1 := congrFun (congrFun hU (a, (b, r))) x
   rw [mul_basisInclusion_apply] at h1
   exact h1.symm
@@ -112,7 +112,7 @@ theorem bellPrep_mem_unitaryGroup (B : ℕ) [NeZero B] :
 theorem bellPrep_apply_zero (B : ℕ) [NeZero B] (j k : Fin B) :
     bellPrep B (j, k) (0, 0) = if j = k then invSqrt B else 0 := by
   simp only [bellPrep, caddMatrix, Matrix.mul_apply, Fintype.sum_prod_type, basisInclusion,
-    submatrix_apply, id_eq, Equiv.coe_toEmbedding, caddEquiv, Equiv.coe_fn_mk, one_apply,
+    submatrix_apply, id_eq, Equiv.coe_toEmbedding, caddEquiv, Equiv.coe_fn_mk, Matrix.one_apply,
     kroneckerMap_apply]
   rw [Finset.sum_eq_single j]
   · rw [Finset.sum_eq_single (0 : Fin B)]
@@ -141,7 +141,7 @@ theorem bellFrame_mem_unitaryGroup (B : ℕ) [NeZero B] (a b : Fin B) :
     bellFrame B a b ∈ unitaryGroup (Fin B) ℂ := by
   rw [mem_unitaryGroup_iff', star_eq_conjTranspose]
   ext x y
-  simp only [Matrix.mul_apply, conjTranspose_apply, bellFrame, one_apply]
+  simp only [Matrix.mul_apply, conjTranspose_apply, bellFrame, Matrix.one_apply]
   rw [Finset.sum_eq_single (b + x)]
   · by_cases hxy : x = y
     · subst hxy
@@ -161,16 +161,16 @@ private theorem bellMeas_apply (B : ℕ) [NeZero B] (a b x k : Fin B) :
   rw [Finset.sum_eq_single x]
   · rw [Finset.sum_eq_single b]
     · simp only [caddMatrix, basisInclusion, submatrix_apply, id_eq, Equiv.coe_toEmbedding,
-        caddEquiv, Equiv.coe_fn_mk, one_apply, kroneckerMap_apply, Prod.mk.injEq, true_and,
+        caddEquiv, Equiv.coe_fn_mk, Matrix.one_apply, kroneckerMap_apply, Prod.mk.injEq, true_and,
         ↓reduceIte, mul_one]
       by_cases hk : k = b + x
       · simp only [hk, ↓reduceIte, one_mul, Qudit.fourier_apply, star_mul']
         rw [show star (invSqrt B) = invSqrt B by simp [invSqrt]]
       · simp [hk]
-    · intro v _ hv; simp [kroneckerMap_apply, one_apply, hv]
+    · intro v _ hv; simp [kroneckerMap_apply, hv]
     · intro h; exact absurd (Finset.mem_univ _) h
   · intro u _ hu; refine Finset.sum_eq_zero fun v _ ↦ ?_
-    simp [caddMatrix, basisInclusion, caddEquiv, one_apply, Prod.mk.injEq, hu.symm]
+    simp [caddMatrix, basisInclusion, caddEquiv, Matrix.one_apply, Prod.mk.injEq, hu.symm]
   · intro h; exact absurd (Finset.mem_univ _) h
 
 /-- **Exact `B`-dimensional Bell-teleportation contraction.** -/
@@ -239,9 +239,9 @@ private def siteWireCellEquiv (w₂ : Fin W) (X : Fin N → Type) (i : Fin N) :
   toFun f := cast (by unfold siteWire; simp only [↓reduceIte])
     (f ⟨(i, w₂), Finset.mem_product.mpr ⟨Finset.mem_singleton_self i, Finset.mem_univ _⟩⟩)
   invFun x p :=
-    if h : p.1.2 = w₂ then
+    if h : p.val.2 = w₂ then
       cast (by
-        have hi : p.1.1 = i := Finset.mem_singleton.mp (Finset.mem_product.mp p.2).1
+        have hi : p.val.1 = i := Finset.mem_singleton.mp (Finset.mem_product.mp p.property).1
         unfold siteWire; simp only [h, ↓reduceIte, hi]) x
     else cast (by unfold siteWire; simp only [h, ↓reduceIte]) PUnit.unit
   left_inv f := funext fun ⟨⟨j, w⟩, hp⟩ ↦ by
@@ -257,10 +257,10 @@ private def siteWireCellEquiv (w₂ : Fin W) (X : Fin N → Type) (i : Fin N) :
 
 private def siteCellBlockEquiv (Xw : Fin N × Fin W → Type) (i : Fin N) :
     RegionConfig Xw ((Geometry.portRing N W).cell (Sum.inl i)) ≃ blockSystem Prod.fst Xw i where
-  toFun f p := f ⟨p.1, Finset.mem_product.mpr ⟨by simpa [blockPreimage] using p.2,
+  toFun f p := f ⟨p.val, Finset.mem_product.mpr ⟨by simpa [blockPreimage] using p.property,
     Finset.mem_univ _⟩⟩
-  invFun f p := f ⟨p.1, by
-    simpa [blockPreimage] using Finset.mem_singleton.mp (Finset.mem_product.mp p.2).1⟩
+  invFun f p := f ⟨p.val, by
+    simpa [blockPreimage] using Finset.mem_singleton.mp (Finset.mem_product.mp p.property).1⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -297,10 +297,10 @@ def wholeSiteLayer {Xw Zw : Fin N × Fin W → Type}
     Layer (Geometry.portRing N W) KrausGate Xw Zw where
   cells := Finset.univ.map (inlCellEmb N W)
   pairwiseDisjoint := pairwiseDisjoint_inlCells N W
-  gate b := match hb : b.1 with
+  gate b := match hb : b.val with
     | Sum.inl i => K i
-    | Sum.inr j => absurd (hb ▸ b.2) (inr_notMem_inlCells j)
-  onsite s := absurd (mem_biUnion_inlCells s.1) s.2
+    | Sum.inr j => absurd (hb ▸ b.property) (inr_notMem_inlCells j)
+  onsite s := absurd (mem_biUnion_inlCells s.val) s.property
 
 theorem depth_wholeSiteLayer {Xw Zw : Fin N × Fin W → Type}
     (K : ∀ i : Fin N, KrausFamily
@@ -324,15 +324,15 @@ private theorem wholeSiteLayer_isUnitaryDilation {d : ℕ}
     IsUnitaryDilation (Geometry.portRing N W) D d 0
       ((Circuit.ofLayer (wholeSiteLayer K)).map KrausGate.ev) := by
   have hTP : (wholeSiteLayer K).Forall KrausGate.ev KrausFamily.IsTP := by
-    refine ⟨fun ⟨b, hb⟩ ↦ ?_, fun s ↦ absurd (mem_biUnion_inlCells s.1) s.2⟩
+    refine ⟨fun ⟨b, hb⟩ ↦ ?_, fun s ↦ absurd (mem_biUnion_inlCells s.val) s.property⟩
     rcases b with i | j
     · exact hK i
     · exact absurd hb (inr_notMem_inlCells j)
   have hOff : (wholeSiteLayer K).IsUnitaryOff D := by
-    refine ⟨fun b _ hdis ↦ ?_, fun s _ ↦ absurd (mem_biUnion_inlCells s.1) s.2⟩
-    obtain ⟨i, -, hi⟩ := Finset.mem_map.mp b.2
+    refine ⟨fun b _ hdis ↦ ?_, fun s _ ↦ absurd (mem_biUnion_inlCells s.val) s.property⟩
+    obtain ⟨i, -, hi⟩ := Finset.mem_map.mp b.property
     obtain ⟨w, hw⟩ := hD i
-    have hmem : (i, w) ∈ (Geometry.portRing N W).cell b.1 := by
+    have hmem : (i, w) ∈ (Geometry.portRing N W).cell b.val := by
       rw [← hi]; exact Finset.mem_product.mpr ⟨Finset.mem_singleton_self i, Finset.mem_univ w⟩
     exact (Finset.disjoint_left.mp hdis hmem hw).elim
   have hDim : (Circuit.ofLayer (wholeSiteLayer K)).IsDimBounded Dᶜ d :=
@@ -348,9 +348,9 @@ private def wholeSiteCellsEquiv (N W : ℕ) [NeZero W]
       (RegionConfig Zw ((Geometry.portRing N W).cell (Sum.inl i)))) :
     Fin N ≃ (wholeSiteLayer K).cells where
   toFun i := ⟨Sum.inl i, Finset.mem_map.mpr ⟨i, Finset.mem_univ _, rfl⟩⟩
-  invFun b := match hb : b.1 with
+  invFun b := match hb : b.val with
     | Sum.inl i => i
-    | Sum.inr j => absurd (hb ▸ b.2) (inr_notMem_inlCells j)
+    | Sum.inr j => absurd (hb ▸ b.property) (inr_notMem_inlCells j)
   left_inv _ := rfl
   right_inv := fun ⟨b, hb⟩ ↦ by
     rcases b with i | j
@@ -367,12 +367,12 @@ private def wholeSiteLayerIndexEquiv {Xw Zw : Fin N × Fin W → Type}
     (fun ⟨b, hb⟩ ↦ match hb' : b with
       | Sum.inl i => f i
       | Sum.inr j => absurd (hb' ▸ hb) (inr_notMem_inlCells (W := W) j),
-     fun s ↦ absurd (mem_biUnion_inlCells s.1) s.2)
+     fun s ↦ absurd (mem_biUnion_inlCells s.val) s.property)
   left_inv idx := Prod.ext (funext fun ⟨b, hb⟩ ↦ by
     rcases b with i | j
     · rfl
     · exact absurd hb (inr_notMem_inlCells j))
-    (funext fun s ↦ absurd (mem_biUnion_inlCells s.1) s.2)
+    (funext fun s ↦ absurd (mem_biUnion_inlCells s.val) s.property)
   right_inv _ := rfl
 
 private theorem wholeSiteLayer_kraus_eq {Xw Zw : Fin N × Fin W → Type}
@@ -385,7 +385,8 @@ private theorem wholeSiteLayer_kraus_eq {Xw Zw : Fin N × Fin W → Type}
     (wholeSiteLayer K).kraus KrausGate.ev idx =
       Matrix.of fun y x ↦ ∏ i : Fin N, (K i).op (wholeSiteLayerIndexEquiv K idx i)
         (fun v ↦ y v) (fun v ↦ x v) := by
-  have hfree : IsEmpty (wholeSiteLayer K).Free := ⟨fun s ↦ absurd (mem_biUnion_inlCells s.1) s.2⟩
+  have hfree : IsEmpty (wholeSiteLayer K).Free :=
+    ⟨fun s ↦ absurd (mem_biUnion_inlCells s.val) s.property⟩
   ext y x
   rw [Layer.kraus_apply, Finset.prod_eq_one (fun s _ ↦ hfree.elim s), mul_one, Matrix.of_apply]
   exact (Fintype.prod_equiv (wholeSiteCellsEquiv N W K) _ _ fun _ ↦ rfl).symm
@@ -415,7 +416,7 @@ theorem wholeSiteLayer_map_single_apply {Xw Zw : Fin N × Fin W → Type}
 
 private theorem siteWireCellEquiv_config_symm (w₂ : Fin W) (X : Fin N → Type) (x : Config X)
     (i : Fin N) :
-    siteWireCellEquiv w₂ X i (fun v ↦ (siteWireConfigEquiv W w₂ X).symm x v.1) = x i := by
+    siteWireCellEquiv w₂ X i (fun v ↦ (siteWireConfigEquiv W w₂ X).symm x v.val) = x i := by
   dsimp only [siteWireCellEquiv, siteWireConfigEquiv, Equiv.coe_fn_mk, Equiv.coe_fn_symm_mk]
   simp only [↓reduceDIte]; exact cast_cast _ _ _
 
@@ -456,18 +457,18 @@ theorem exists_siteWire_to_qudits {d : ℕ} [NeZero d] {w₂ : Fin W} (hw₂ : w
         (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding) := by
     ext y x
     rw [mul_basisInclusion_apply]
-    simp only [M, Matrix.of_apply, basisInclusion, submatrix_apply, id_eq, one_apply,
+    simp only [M, Matrix.of_apply, basisInclusion, submatrix_apply, id_eq, Matrix.one_apply,
       Function.Embedding.trans_apply, Equiv.coe_toEmbedding]
-    change (∏ i : Fin N, if (fun v ↦ y v.1) =
-        emb i (fun v ↦ (siteWireConfigEquiv W w₂ X).symm x v.1) then (1 : ℂ) else 0) =
+    change (∏ i : Fin N, if (fun v ↦ y v.val) =
+        emb i (fun v ↦ (siteWireConfigEquiv W w₂ X).symm x v.val) then (1 : ℂ) else 0) =
       if y = blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun i ↦ a i (x i))
       then 1 else 0
-    have hiff : (∀ i : Fin N, (fun v : (Geometry.portRing N W).cell (Sum.inl i) ↦ y v.1) =
-          emb i (fun v ↦ (siteWireConfigEquiv W w₂ X).symm x v.1)) ↔
+    have hiff : (∀ i : Fin N, (fun v : (Geometry.portRing N W).cell (Sum.inl i) ↦ y v.val) =
+          emb i (fun v ↦ (siteWireConfigEquiv W w₂ X).symm x v.val)) ↔
         y = blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun i ↦ a i (x i)) := by
       have hemb : ∀ i (v : (Geometry.portRing N W).cell (Sum.inl i)),
-          emb i (fun u ↦ (siteWireConfigEquiv W w₂ X).symm x u.1) v =
-            blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.1 := by
+          emb i (fun u ↦ (siteWireConfigEquiv W w₂ X).symm x u.val) v =
+            blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.val := by
         intro i ⟨⟨j, w⟩, hp⟩
         have hj : j = i := Finset.mem_singleton.mp (Finset.mem_product.mp hp).1
         subst hj
@@ -482,8 +483,8 @@ theorem exists_siteWire_to_qudits {d : ℕ} [NeZero d] {w₂ : Fin W} (hw₂ : w
     by_cases hy : y = blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun i ↦ a i (x i))
     · rw [ite_eq_left hy]; exact Finset.prod_eq_one fun i _ ↦ ite_eq_left (hiff.mpr hy i)
     · rw [ite_eq_right hy]
-      have hne' : ∃ i, (fun v : (Geometry.portRing N W).cell (Sum.inl i) ↦ y v.1) ≠
-          emb i (fun v ↦ (siteWireConfigEquiv W w₂ X).symm x v.1) := by
+      have hne' : ∃ i, (fun v : (Geometry.portRing N W).cell (Sum.inl i) ↦ y v.val) ≠
+          emb i (fun v ↦ (siteWireConfigEquiv W w₂ X).symm x v.val) := by
         by_contra hall; push Not at hall; exact hy (hiff.mp hall)
       obtain ⟨i, hi⟩ := hne'
       exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
@@ -562,21 +563,22 @@ theorem exists_qudits_to_siteWire {d : ℕ} [NeZero d] {w₂ : Fin W} (hw₂ : w
       ext y x
       rw [mul_basisInclusion_apply]
       simp only [Mf, Matrix.of_apply, K, decFamily, decOp, conjTranspose_apply, basisInclusion,
-        submatrix_apply, id_eq, one_apply, Function.Embedding.trans_apply, Equiv.coe_toEmbedding]
+        submatrix_apply, id_eq, Matrix.one_apply, Function.Embedding.trans_apply,
+          Equiv.coe_toEmbedding]
       change (∏ i : Fin N, star (if (fun v : (Geometry.portRing N W).cell (Sum.inl i) ↦
-          blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.1) =
-          emb i (fun v ↦ y v.1) then (1 : ℂ) else 0)) =
+          blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.val) =
+          emb i (fun v ↦ y v.val) then (1 : ℂ) else 0)) =
         if y = (siteWireConfigEquiv W w₂ X).symm x then 1 else 0
-      have hiff : (∀ i : Fin N, emb i (fun v ↦ y v.1) =
+      have hiff : (∀ i : Fin N, emb i (fun v ↦ y v.val) =
             fun v : (Geometry.portRing N W).cell (Sum.inl i) ↦
-              blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.1) ↔
+              blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.val) ↔
           y = (siteWireConfigEquiv W w₂ X).symm x := by
         constructor
         · intro h; funext ⟨i, w⟩
           by_cases hw : w = w₂
           · subst w
             have hi := congrFun (h i)
-            have hinj : siteWireCellEquiv w₂ X i (fun v ↦ y v.1) = x i :=
+            have hinj : siteWireCellEquiv w₂ X i (fun v ↦ y v.val) = x i :=
               (a i).injective (by
                 funext ⟨⟨k, u⟩, hp⟩
                 have hk : k = i := by simpa [blockPreimage] using hp
@@ -602,9 +604,9 @@ theorem exists_qudits_to_siteWire {d : ℕ} [NeZero d] {w₂ : Fin W} (hw₂ : w
       · rw [ite_eq_left hy]
         exact Finset.prod_eq_one fun i _ ↦ by rw [ite_eq_left (hiff.mpr hy i).symm, star_one]
       · rw [ite_eq_right hy]
-        have hne' : ∃ i, emb i (fun v ↦ y v.1) ≠
+        have hne' : ∃ i, emb i (fun v ↦ y v.val) ≠
             fun v : (Geometry.portRing N W).cell (Sum.inl i) ↦
-              blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.1 := by
+              blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.val := by
           by_contra hall; push Not at hall; exact hy (hiff.mp hall)
         obtain ⟨i, hi⟩ := hne'
         exact Finset.prod_eq_zero (Finset.mem_univ i) (by rw [ite_eq_right hi.symm, star_zero])
@@ -623,7 +625,7 @@ theorem exists_qudits_to_siteWire {d : ℕ} [NeZero d] {w₂ : Fin W} (hw₂ : w
       · rw [ite_eq_left hr]; rfl
       · rw [ite_eq_right hr]
         have hmem : (fun v : (Geometry.portRing N W).cell (Sum.inl i₀) ↦
-            blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.1) ∈
+            blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.val) ∈
             Set.range (emb i₀) :=
           ⟨(siteWireCellEquiv w₂ X i₀).symm (x i₀), by
             funext ⟨⟨j, w⟩, hp⟩
@@ -632,7 +634,7 @@ theorem exists_qudits_to_siteWire {d : ℕ} [NeZero d] {w₂ : Fin W} (hw₂ : w
             simp only [emb, Function.Embedding.trans_apply, Equiv.coe_toEmbedding,
               Equiv.apply_symm_apply, blockConfigEquiv_apply]; rfl⟩
         have hne : b₀ ≠ fun v : (Geometry.portRing N W).cell (Sum.inl i₀) ↦
-            blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.1 :=
+            blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.val :=
           fun h ↦ hr (h ▸ hmem)
         simp only [Matrix.single_apply]
         exact ite_eq_right fun h ↦ hne h.2

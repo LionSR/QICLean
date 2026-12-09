@@ -167,6 +167,8 @@ part of this statement.
 
 namespace Polynomial
 
+set_option maxHeartbeats 650000 in
+-- Expansion of both coefficient indices exceeds the default elaboration budget.
 /-- Exchanging which distinguished letter is counted by the outer variable
 preserves the same ordered-word coefficient. ALVV, arXiv:1602.08828v2,
 prop:Cheby-AGSP-eff, lines 1324 and 1332; AKLV, arXiv:1301.1162v1,
@@ -185,8 +187,8 @@ theorem coeff_coeff_pow_two_markers_swap
   | succ k ih =>
     cases i <;> cases j <;>
       simp only [pow_succ', coeff_C_add_C_mul_X_mul_succ, mul_coeff_zero,
-        coeff_add, coeff_C_mul, coeff_C_zero, coeff_X_zero, mul_zero, add_zero, zero_add,
-        ih, add_assoc, add_comm]
+        coeff_C_mul, coeff_add, coeff_C_zero, coeff_X_zero, mul_zero, add_zero, ih]
+    ac_rfl
 
 end Polynomial
 

@@ -164,7 +164,7 @@ theorem sum_star_mul_prod_eq_sum_conjTranspose_mul {M : ℕ} {n : Fin M → Type
     _ = _ := by
         refine Finset.sum_congr rfl fun τ _ => Finset.sum_congr rfl fun τ' _ => ?_
         rw [← Fintype.prod_sum (fun j i => star (W j i (τ j)) * W j i (τ' j))]
-        simp only [mul_apply, conjTranspose_apply]
+        simp only [Matrix.mul_apply, conjTranspose_apply]
 
 /-- **Partial isometries on the sites preserve inner products of supported vectors.** Let
 `W_k : ℂ^κ → ℂ^{n_k}`, one on each of `M` sites, have orthonormal columns on a set `S_k` of
@@ -184,7 +184,7 @@ theorem sum_star_mul_prod_of_support {M : ℕ} {n : Fin M → Type*} [∀ k, Fin
   classical
   have hprod : ∀ τ τ' : Fin M → κ, ∏ j, ((W j)ᴴ * W j) (τ j) (τ' j) =
       if τ = τ' ∧ ∀ j, τ j ∈ S j then 1 else 0 := fun τ τ' => by
-    simp only [mul_apply, conjTranspose_apply, hW]
+    simp only [Matrix.mul_apply, conjTranspose_apply, hW]
     by_cases h : τ = τ' ∧ ∀ j, τ j ∈ S j
     · obtain ⟨rfl, hS⟩ := h
       simp [hS]

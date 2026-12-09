@@ -224,7 +224,7 @@ theorem exists_dg_scalar_parameters (C_H M : ℝ) (hC : 0 < C_H) :
       calc
         (D : ℝ) ^ 12 = (exp (log (D : ℝ))) ^ 12 := by rw [exp_log hDpos]
         _ = exp (12 * log (D : ℝ)) := by
-          simpa only [Nat.cast_ofNat] using (exp_nat_mul (log (D : ℝ)) 12).symm
+          simpa only [Nat.cast_ofNat] using (exp_natCast_mul 12 (log (D : ℝ))).symm
     calc
       (D : ℝ) ^ 12 * (4 * exp (-E)) =
           4 * exp (12 * log (D : ℝ) - E) := by

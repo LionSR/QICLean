@@ -141,7 +141,7 @@ theorem IsUnitaryOrMeasurement.isTP {K : KrausFamily α β} (h : K.IsUnitaryOrMe
     ext a b
     rcases eq_or_ne a b with rfl | hab
     · simp [Matrix.sum_apply, single_apply]
-    · simp [Matrix.sum_apply, single_apply, one_apply, hab]
+    · simp [Matrix.sum_apply, single_apply, hab]
 
 end KrausFamily
 
@@ -234,9 +234,9 @@ theorem IsImplementationOn.exists_smul_of_isometry [∀ s, Fintype (Z s)] {c : C
     intro v _ z hz
     rw [hz, mulVec_smul, mulVec_mulVec, hW, one_mulVec]
   have hmem : ∀ v : E, Wᴴ *ᵥ (K *ᵥ (v : Config X → ℂ)) ∈ E := fun v ↦ by
-    obtain ⟨z, hz⟩ := hpoint v v.2
-    rw [hback v v.2 z hz]
-    exact E.smul_mem z v.2
+    obtain ⟨z, hz⟩ := hpoint v v.property
+    rw [hback v v.property z hz]
+    exact E.smul_mem z v.property
   let f : E →ₗ[ℂ] E :=
     { toFun := fun v ↦ ⟨Wᴴ *ᵥ (K *ᵥ (v : Config X → ℂ)), hmem v⟩
       map_add' := fun u v ↦ Subtype.ext (by simp [mulVec_add])
@@ -246,8 +246,8 @@ theorem IsImplementationOn.exists_smul_of_isometry [∀ s, Fintype (Z s)] {c : C
       by_cases hv : v = 0
       · simp [hv, linearIndependent_fin2]
       · rw [LinearIndependent.pair_iff' hv]
-        obtain ⟨a, ha⟩ := hpoint v v.2
-        exact fun hlin ↦ hlin a (Subtype.ext (hback v v.2 a ha)).symm
+        obtain ⟨a, ha⟩ := hpoint v v.property
+        exact fun hlin ↦ hlin a (Subtype.ext (hback v v.property a ha)).symm
   refine ⟨z, fun v hv ↦ ?_⟩
   obtain ⟨a, ha⟩ := hpoint v hv
   have hf : Wᴴ *ᵥ (K *ᵥ v) = z • v :=
@@ -413,13 +413,13 @@ theorem forall_measureCorrect (D : Finset S)
     (hV : ∀ m s, V m s ∈ unitaryGroup (X s) ℂ) :
     (measureCorrect (Γ := Γ) (G := KrausGate) D V).Forall KrausGate.ev
       KrausFamily.IsUnitaryOrMeasurement := by
-  refine ⟨⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦ ?_⟩, fun i ↦ ?_⟩
-  · change (if s.1 ∈ D then KrausFamily.measure (X s) else
+  refine ⟨⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun s ↦ ?_⟩, fun i ↦ ?_⟩
+  · change (if s.val ∈ D then KrausFamily.measure (X s) else
       KrausFamily.single 1).IsUnitaryOrMeasurement
     split_ifs
     · exact KrausFamily.isUnitaryOrMeasurement_measure
     · exact Or.inl (KrausFamily.isUnitary_single (one_mem _))
-  · refine ⟨⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦ ?_⟩, fun _ ↦ trivial⟩
+  · refine ⟨⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun s ↦ ?_⟩, fun _ ↦ trivial⟩
     exact Or.inl (KrausFamily.isUnitary_single (hV _ _))
 
 end MeasureCorrect
@@ -473,7 +473,7 @@ theorem rounds_measureCorrect_le (D : Finset S)
   let L : Layer Γ G X X :=
     Layer.ofOnsite fun s ↦ KrausFamily.single (V (Layer.measure.outcome i) s)
   have : Subsingleton L.Index := ⟨fun j k ↦ Prod.ext
-    (funext fun b ↦ absurd b.2 (Finset.notMem_empty _))
+    (funext fun b ↦ absurd b.property (Finset.notMem_empty _))
     (funext fun _ ↦ Subsingleton.elim (α := Unit) _ _)⟩
   change L.branching + Finset.univ.sup (fun _ ↦ 0) ≤ 0
   rw [L.branching_eq_zero, zero_add]
@@ -602,7 +602,7 @@ theorem IsMeasurementConversion.of_piKronecker {T : ℕ} {U : (s : S) → Matrix
   let L : Layer Γ KrausGate X X := Layer.ofOnsite fun s ↦ KrausFamily.single (U s)
   have hL : ∀ i, L.kraus KrausGate.ev i = piKronecker U := fun i ↦ Layer.kraus_ofOnsite _ _ i
   refine ⟨fun h0 ↦ hφ (by rw [h0, mulVec_zero]), (Circuit.ofLayer L).comp c,
-    Circuit.Forall.comp _ ⟨⟨fun b ↦ absurd b.2 (Finset.notMem_empty _),
+    Circuit.Forall.comp _ ⟨⟨fun b ↦ absurd b.property (Finset.notMem_empty _),
       fun s ↦ Or.inl (KrausFamily.isUnitary_single (hU s))⟩, fun _ ↦ trivial⟩ hc,
     ?_, fun q ↦ ?_⟩
   · refine (Circuit.depth_comp _ c).trans ?_
@@ -680,7 +680,7 @@ private theorem isMeasurementConversion_relabelBasis {A B : S → Type}
   let L : Layer Γ KrausGate A B :=
     Layer.ofOnsite fun s ↦
       (KrausFamily.single (1 : Matrix (A s) (A s) ℂ)).reindex (Equiv.refl _) (f s).symm
-  refine ⟨hφ, Circuit.ofLayer L, ⟨⟨fun b ↦ absurd b.2 (Finset.notMem_empty _),
+  refine ⟨hφ, Circuit.ofLayer L, ⟨⟨fun b ↦ absurd b.property (Finset.notMem_empty _),
     fun s ↦ Or.inl ((KrausFamily.isUnitary_single (one_mem _)).reindex _ _)⟩,
     fun _ ↦ trivial⟩, by rw [Circuit.depth_ofLayer, Layer.depth_ofOnsite], fun p ↦ ⟨1, ?_⟩⟩
   rw [Circuit.kraus_ofLayer, Layer.kraus_ofOnsite, one_smul]
@@ -695,7 +695,7 @@ private theorem isMeasurementConversion_relabelBasis {A B : S → Type}
         ((KrausFamily.single (1 : Matrix (A s) (A s) ℂ)).reindex
           (Equiv.refl _) (f s).symm).op (p.1.2 ⟨s, by simp [L, Layer.ofOnsite]⟩) (σ s) (τ s) =
           if (f s).symm (σ s) = τ s then 1 else 0 :=
-      one_apply
+      Matrix.one_apply
     simp_rw [hentry, Fintype.prod_boole]
     exact if_congr ⟨fun h ↦ funext h, fun h s ↦ congrFun h s⟩ rfl rfl
   have hsum : (∑ τ : Config A,
@@ -837,10 +837,10 @@ theorem IsUnitaryCircuit.isOneRoundConversion {T : ℕ} {U : Matrix (Config X) (
   have hplace : ManyBody.place (∅ : Finset S) (single m m (1 : ℂ)) = 1 := by
     ext y x
     have hy : (fun v : {v // v ∈ (∅ : Finset S)} ↦ y v) = m :=
-      funext fun v ↦ absurd v.2 (Finset.notMem_empty _)
+      funext fun v ↦ absurd v.property (Finset.notMem_empty _)
     have hx : (fun v : {v // v ∈ (∅ : Finset S)} ↦ x v) = m :=
-      funext fun v ↦ absurd v.2 (Finset.notMem_empty _)
-    rw [ManyBody.place_apply, single_apply, one_apply, hy, hx]
+      funext fun v ↦ absurd v.property (Finset.notMem_empty _)
+    rw [ManyBody.place_apply, single_apply, Matrix.one_apply, hy, hx]
     by_cases hxy : y = x
     · simp [hxy]
     · rw [ite_eq_right_iff.mpr fun h ↦ absurd (funext fun v ↦ h v (by simp)) hxy,

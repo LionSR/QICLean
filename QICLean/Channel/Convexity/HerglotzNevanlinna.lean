@@ -184,6 +184,253 @@ private theorem herglotz_on_smaller_disk {g : ℂ → ℂ} {R : ℝ} (hR0 : 0 < 
   rw [hsub0, sub_eq_zero] at hD_eq
   exact hD_eq.symm
 
+private theorem herglotz_eq_imaginary_of_re_zero {g : ℂ → ℂ}
+    (hg : DifferentiableOn ℂ g (ball (0 : ℂ) 1))
+    (hre_nonneg : ∀ w ∈ ball (0 : ℂ) 1, 0 ≤ (g w).re)
+    (hg0_zero : 0 = (g 0).re) {w : ℂ} (hw : w ∈ ball (0 : ℂ) 1) :
+    g w = I * ((g 0).im : ℂ) := by
+  let R : ℝ := (‖w‖ + 1) / 2
+  have hR0 : 0 < R := by dsimp [R]; linarith [norm_nonneg w]
+  have hR1 : R < 1 := by dsimp [R]; linarith [mem_ball_zero_iff.mp hw]
+  have hwR : w ∈ ball (0 : ℂ) R := by
+    rw [mem_ball_zero_iff]; dsimp [R]; linarith [mem_ball_zero_iff.mp hw]
+  have hrep := herglotz_on_smaller_disk hR0 hR1 hg hwR
+  have hrep0 := herglotz_on_smaller_disk hR0 hR1 hg (mem_ball_self hR0)
+  have hker0 : ∀ ζ ∈ sphere (0 : ℂ) |R|,
+      herglotzRieszKernel 0 0 ζ • ((g ζ).re : ℂ) = ((g ζ).re : ℂ) := by
+    intro ζ hζ
+    have hζ0 : ζ ≠ 0 := by
+      rw [mem_sphere_zero_iff_norm, abs_of_pos hR0] at hζ
+      exact norm_pos_iff.mp (hζ ▸ hR0)
+    simp [herglotzRieszKernel, div_self hζ0]
+  have hcont_re : Continuous (fun θ : ℝ ↦ (g (circleMap 0 R θ)).re) := by
+    refine Complex.continuous_re.comp ?_
+    refine hg.continuousOn.comp_continuous (continuous_circleMap 0 R) fun θ ↦ ?_
+    rw [mem_ball_zero_iff, norm_circleMap_zero, abs_of_pos hR0]
+    exact hR1
+  have hint_zero : ∫ θ in (0 : ℝ)..(2 * π), (g (circleMap 0 R θ)).re = 0 := by
+    have hre_eq := congrArg Complex.re hrep0
+    rw [Real.circleAverage_congr_sphere hker0] at hre_eq
+    have hci_re : CircleIntegrable (fun ζ ↦ ((g ζ).re : ℂ)) 0 R :=
+      (Complex.continuous_ofReal.comp_continuousOn
+        (Complex.continuous_re.comp_continuousOn (hg.continuousOn.mono
+          (t := sphere (0 : ℂ) R) fun z hz ↦ by
+            rw [mem_ball_zero_iff]; rw [mem_sphere_zero_iff_norm] at hz; linarith)))
+        |>.circleIntegrable hR0.le
+    have hcomm := Complex.reCLM.circleAverage_comp_comm hci_re
+    have havg0 : circleAverage (fun ζ ↦ (g ζ).re) 0 R = 0 := by
+      have hcomp : (Complex.reCLM ∘ fun ζ ↦ ((g ζ).re : ℂ)) = fun ζ ↦ (g ζ).re := by
+        ext ζ; simp
+      rw [← hcomp, hcomm]
+      change (circleAverage (fun ζ ↦ ((g ζ).re : ℂ)) 0 R).re = 0
+      simp only [Complex.add_re, Complex.mul_re, Complex.I_re, zero_mul, Complex.I_im,
+        Complex.ofReal_im, mul_zero, sub_self, zero_add] at hre_eq
+      linarith [hre_eq, hg0_zero]
+    rw [Real.circleAverage_def, smul_eq_mul, mul_eq_zero] at havg0
+    exact havg0.resolve_left (inv_ne_zero (mul_ne_zero two_ne_zero pi_ne_zero))
+  have hre_zero_sph : ∀ θ ∈ Set.Icc (0 : ℝ) (2 * π), (g (circleMap 0 R θ)).re = 0 := by
+    intro θ hθ
+    have hnonneg : ∀ t : ℝ, 0 ≤ (g (circleMap 0 R t)).re := fun t ↦
+      hre_nonneg _ (by rw [mem_ball_zero_iff, norm_circleMap_zero, abs_of_pos hR0]; exact hR1)
+    rw [intervalIntegral.integral_of_le (by positivity : (0 : ℝ) ≤ 2 * π)] at hint_zero
+    have hae := (integral_eq_zero_iff_of_nonneg hnonneg
+      (hcont_re.integrableOn_Ioc)).mp hint_zero
+    by_contra hne
+    have hpos : 0 < (g (circleMap 0 R θ)).re :=
+      lt_of_le_of_ne (hnonneg θ) (Ne.symm hne)
+    obtain ⟨δ, hδ, hball⟩ := Metric.continuousAt_iff.mp (hcont_re.continuousAt (x := θ))
+      ((g (circleMap 0 R θ)).re / 2) (half_pos hpos)
+    have hI_nonempty : ∃ a b : ℝ, a < b ∧ Set.Ioo a b ⊆ Set.Ioc 0 (2 * π) ∩ ball θ δ := by
+      by_cases hθ0 : θ = 0
+      · subst hθ0
+        refine ⟨0, min δ (2 * π), lt_min hδ (by positivity), fun t ht ↦
+          ⟨⟨ht.1, ht.2.le.trans (min_le_right _ _)⟩, ?_⟩⟩
+        rw [mem_ball, Real.dist_eq, sub_zero, abs_of_pos ht.1]
+        exact ht.2.trans_le (min_le_left _ _)
+      · have hθpos : 0 < θ := lt_of_le_of_ne hθ.1 (Ne.symm hθ0)
+        refine ⟨max 0 (θ - δ), θ, max_lt hθpos (by linarith), fun t ht ↦
+          ⟨⟨lt_of_le_of_lt (le_max_left _ _) ht.1, ht.2.le.trans hθ.2⟩, ?_⟩⟩
+        rw [mem_ball, Real.dist_eq, abs_of_neg (sub_neg.mpr ht.2)]
+        have : θ - δ < t := lt_of_le_of_lt (le_max_right _ _) ht.1
+        linarith
+    obtain ⟨a, b, hab, hsub⟩ := hI_nonempty
+    have hmeas_pos : 0 < volume (Set.Ioo a b) := by
+      rw [Real.volume_Ioo]; exact ENNReal.ofReal_pos.mpr (sub_pos.mpr hab)
+    have hnull : volume (Set.Ioo a b) = 0 := by
+      have hnull_rest : (volume.restrict (Set.Ioc 0 (2 * π))) (Set.Ioo a b) = 0 := by
+        refine measure_mono_null (fun t ht ↦ ?_) (ae_iff.mp hae)
+        have hmem := hsub ht
+        have hdist := hball hmem.2
+        rw [Real.dist_eq, abs_lt] at hdist
+        intro hzero
+        have hgt0 : 0 < (g (circleMap 0 R t)).re := by linarith
+        exact hgt0.ne' hzero
+      rwa [Measure.restrict_apply measurableSet_Ioo,
+        Set.inter_eq_left.mpr (fun t ht ↦ (hsub ht).1)] at hnull_rest
+    exact hmeas_pos.ne' hnull
+  rw [hrep, Real.circleAverage_def]
+  have hzero_int : ∫ θ in (0 : ℝ)..(2 * π),
+      herglotzRieszKernel 0 w (circleMap 0 R θ) • ((g (circleMap 0 R θ)).re : ℂ) = 0 := by
+    have hcongr : Set.EqOn
+        (fun θ ↦ herglotzRieszKernel 0 w (circleMap 0 R θ) • ((g (circleMap 0 R θ)).re : ℂ))
+        (fun _ ↦ (0 : ℂ)) (Set.uIoc 0 (2 * π)) := by
+      intro θ hθ
+      rw [Set.uIoc_of_le (by positivity : (0 : ℝ) ≤ 2 * π)] at hθ
+      simp [hre_zero_sph θ ⟨hθ.1.le, hθ.2⟩]
+    rw [intervalIntegral.integral_congr_ae (ae_of_all _ fun θ hθ ↦ hcongr hθ),
+      intervalIntegral.integral_zero]
+  rw [hzero_int, smul_zero, add_zero]
+
+private theorem herglotz_boundary_integral_limit {g : ℂ → ℂ}
+    (hg : DifferentiableOn ℂ g (ball (0 : ℂ) 1)) {w : ℂ} (hw_lt : ‖w‖ < 1)
+    (RSeq : ℕ → ℝ) (hR0 : ∀ k, 0 < RSeq k) (hR1 : ∀ k, RSeq k < 1)
+    (hR_lim : Tendsto RSeq atTop (𝓝 1))
+    (clamp : ℝ → Set.Icc (0 : ℝ) (2 * π))
+    (hclamp_eq : ∀ θ ∈ Set.Icc (0 : ℝ) (2 * π), (clamp θ).val = θ)
+    (m₀ : Measure (Set.Icc (0 : ℝ) (2 * π)))
+    (hm₀_int_complex : ∀ (φ : Set.Icc (0 : ℝ) (2 * π) → ℂ), Continuous φ →
+      ∫ θ, φ θ ∂m₀ = ∫ θ in (0 : ℝ)..(2 * π), φ (clamp θ))
+    (ρSeq : ℕ → ProbabilityMeasure (Set.Icc (0 : ℝ) (2 * π)))
+    (K : Set.Icc (0 : ℝ) (2 * π) → ℂ)
+    (hK : ∀ θ, K θ =
+      (Complex.exp ((θ.val : ℂ) * I) + w) / (Complex.exp ((θ.val : ℂ) * I) - w))
+    (hK_cont : Continuous K)
+    (hK_den_ne : ∀ θ : Set.Icc (0 : ℝ) (2 * π), Complex.exp ((θ.val : ℂ) * I) - w ≠ 0)
+    (dens : ℕ → Set.Icc (0 : ℝ) (2 * π) → ℝ)
+    (hdens : ∀ k θ, dens k θ = (g (circleMap 0 (RSeq k) θ.val)).re / ((2 * π) * (g 0).re))
+    (hdens_cont : ∀ k, Continuous (dens k)) (hdens_nonneg : ∀ k θ, 0 ≤ dens k θ)
+    (hρSeq : ∀ k, (ρSeq k : Measure _) = m₀.withDensity fun θ ↦ ENNReal.ofReal (dens k θ)) :
+    Tendsto (fun k ↦ ∫ θ, K θ ∂(ρSeq k : Measure _)) atTop
+      (𝓝 ((g w - I * ((g 0).im : ℂ)) / ((g 0).re : ℂ))) := by
+  let target : ℂ := (g w - I * ((g 0).im : ℂ)) / ((g 0).re : ℂ)
+  change Tendsto _ atTop (𝓝 target)
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  have hmargin : 0 < 1 - ‖w‖ := sub_pos.mpr hw_lt
+  let δ : ℝ := (1 - ‖w‖) / 2
+  have hδ_pos : 0 < δ := half_pos hmargin
+  have hR_large : ∀ᶠ k in atTop, max ((1 + ‖w‖) / 2) (1 - ε * δ ^ 2 / (4 * (‖w‖ + 1))) <
+      RSeq k := by
+    refine hR_lim.eventually (lt_mem_nhds ?_)
+    refine max_lt (by linarith) ?_
+    have hpos : 0 < ε * δ ^ 2 / (4 * (‖w‖ + 1)) := by positivity
+    linarith
+  obtain ⟨N, hN⟩ := eventually_atTop.mp hR_large
+  refine ⟨N, fun k hk ↦ ?_⟩
+  have hRk_gt1 : (1 + ‖w‖) / 2 < RSeq k := lt_of_le_of_lt (le_max_left _ _) (hN k hk)
+  have hRk_gt2 : 1 - ε * δ ^ 2 / (4 * (‖w‖ + 1)) < RSeq k :=
+    lt_of_le_of_lt (le_max_right _ _) (hN k hk)
+  have hwR : w ∈ ball (0 : ℂ) (RSeq k) := by rw [mem_ball_zero_iff]; linarith
+  let Kk : Set.Icc (0 : ℝ) (2 * π) → ℂ := fun θ ↦
+    herglotzRieszKernel 0 w (circleMap 0 (RSeq k) θ.val)
+  have hKk_cont : Continuous Kk := by
+    have hnsph : w ∉ sphere (0 : ℂ) |RSeq k| := by
+      rw [mem_sphere_zero_iff_norm, abs_of_pos (hR0 k)]; linarith [mem_ball_zero_iff.mp hwR]
+    exact (continuousOn_herglotzRieszKernel_sphere hnsph).comp_continuous
+      ((continuous_circleMap 0 (RSeq k)).comp continuous_subtypeVal) fun θ ↦ by
+        rw [mem_sphere_zero_iff_norm, norm_circleMap_zero]
+  have hKk_int_eq : ∫ θ : Set.Icc (0 : ℝ) (2 * π), Kk θ ∂(ρSeq k : Measure _) = target := by
+    have hd_meas : Measurable (fun θ : Set.Icc (0 : ℝ) (2 * π) ↦ ENNReal.ofReal (dens k θ)) :=
+      (hdens_cont k).measurable.ennreal_ofReal
+    rw [hρSeq k]
+    rw [integral_withDensity_eq_integral_toReal_smul hd_meas
+      (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
+    have hsmul : ∀ θ : Set.Icc (0 : ℝ) (2 * π),
+        (ENNReal.ofReal (dens k θ)).toReal • Kk θ =
+          (((g 0).re : ℂ)⁻¹ * (2 * π : ℂ)⁻¹) *
+            (Kk θ * ((g (circleMap 0 (RSeq k) θ.val)).re : ℂ)) := fun θ ↦ by
+      rw [ENNReal.toReal_ofReal (hdens_nonneg k θ), Complex.real_smul]
+      rw [hdens]
+      push_cast
+      ring
+    simp_rw [hsmul]
+    rw [integral_const_mul,
+      hm₀_int_complex (fun θ ↦ Kk θ * ((g (circleMap 0 (RSeq k) θ.val)).re : ℂ))
+      (hKk_cont.mul (Complex.continuous_ofReal.comp
+        (Complex.continuous_re.comp (hg.continuousOn.comp_continuous
+          ((continuous_circleMap 0 (RSeq k)).comp continuous_subtypeVal) fun θ ↦ by
+            simp only [mem_ball_zero_iff, norm_circleMap_zero, abs_of_pos (hR0 k)]
+            exact hR1 k))))]
+    have hcongr : Set.EqOn
+        (fun θ ↦ Kk (clamp θ) * ((g (circleMap 0 (RSeq k) (clamp θ).val)).re : ℂ))
+        (fun θ ↦ herglotzRieszKernel 0 w (circleMap 0 (RSeq k) θ) *
+          ((g (circleMap 0 (RSeq k) θ)).re : ℂ)) (Set.uIoc 0 (2 * π)) := by
+      intro θ hθ
+      rw [Set.uIoc_of_le (by positivity : (0 : ℝ) ≤ 2 * π)] at hθ
+      simp [Kk, hclamp_eq θ ⟨hθ.1.le, hθ.2⟩]
+    rw [intervalIntegral.integral_congr_ae (ae_of_all _ fun θ hθ ↦ hcongr hθ)]
+    have hrep := herglotz_on_smaller_disk (hR0 k) (hR1 k) hg hwR
+    rw [Real.circleAverage_def, Complex.real_smul] at hrep
+    simp only [smul_eq_mul, Complex.ofReal_inv, Complex.ofReal_mul, Complex.ofReal_ofNat]
+      at hrep
+    have hval : (2 * (π : ℂ))⁻¹ * ∫ θ in (0 : ℝ)..(2 * π),
+        herglotzRieszKernel 0 w (circleMap 0 (RSeq k) θ) *
+          ((g (circleMap 0 (RSeq k) θ)).re : ℂ) = g w - I * ((g 0).im : ℂ) := by
+      linear_combination -hrep
+    dsimp [target]
+    rw [mul_assoc, hval, inv_mul_eq_div]
+  -- Uniform bound `‖K θ - Kk θ‖ < ε` on `[0, 2π]`
+  have hdiff_bd : ∀ θ : Set.Icc (0 : ℝ) (2 * π), ‖K θ - Kk θ‖ ≤ ε / 2 := fun θ ↦ by
+    set ζ : ℂ := Complex.exp ((θ.val : ℂ) * I)
+    have hζ_norm : ‖ζ‖ = 1 := Complex.norm_exp_ofReal_mul_I θ.val
+    have hcm : circleMap 0 (RSeq k) θ.val = (RSeq k : ℂ) * ζ := by
+      simp [circleMap, ζ]
+    have hKk_eq : Kk θ = ((RSeq k : ℂ) * ζ + w) / ((RSeq k : ℂ) * ζ - w) := by
+      simp [Kk, herglotzRieszKernel, hcm]
+    have hd1 : ζ - w ≠ 0 := hK_den_ne θ
+    have hd2 : (RSeq k : ℂ) * ζ - w ≠ 0 := by
+      intro h0
+      have heq : (RSeq k : ℂ) * ζ = w := sub_eq_zero.mp h0
+      have hnorm : ‖(RSeq k : ℂ) * ζ‖ = RSeq k := by
+        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hR0 k).le, hζ_norm, mul_one]
+      rw [heq] at hnorm; linarith [mem_ball_zero_iff.mp hwR]
+    have hsub_eq : K θ - Kk θ =
+        2 * (((RSeq k : ℂ) - 1) * (ζ * w)) / ((ζ - w) * ((RSeq k : ℂ) * ζ - w)) := by
+      have hK_eq : K θ = (ζ + w) / (ζ - w) := hK θ
+      rw [hK_eq, hKk_eq, div_sub_div _ _ hd1 hd2]
+      congr 1; ring
+    have hnd1 : δ ≤ ‖ζ - w‖ := by
+      calc δ ≤ 1 - ‖w‖ := by dsimp [δ]; linarith
+        _ = ‖ζ‖ - ‖w‖ := by rw [hζ_norm]
+        _ ≤ ‖ζ - w‖ := norm_sub_norm_le ζ w
+    have hnd2 : δ ≤ ‖(RSeq k : ℂ) * ζ - w‖ := by
+      have hnorm : ‖(RSeq k : ℂ) * ζ‖ = RSeq k := by
+        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hR0 k).le, hζ_norm, mul_one]
+      calc δ = (1 - ‖w‖) / 2 := rfl
+        _ ≤ RSeq k - ‖w‖ := by linarith
+        _ = ‖(RSeq k : ℂ) * ζ‖ - ‖w‖ := by rw [hnorm]
+        _ ≤ ‖(RSeq k : ℂ) * ζ - w‖ := norm_sub_norm_le _ w
+    rw [hsub_eq, norm_div, norm_mul, norm_mul, norm_mul, norm_mul,
+      show ‖(2 : ℂ)‖ = 2 by simp, hζ_norm, one_mul,
+      show ‖(RSeq k : ℂ) - 1‖ = 1 - RSeq k by
+        rw [show (RSeq k : ℂ) - 1 = -((1 - RSeq k : ℝ) : ℂ) by push_cast; ring,
+          norm_neg, Complex.norm_real, Real.norm_of_nonneg (sub_pos.mpr (hR1 k)).le]]
+    have hnum_le : 2 * ((1 - RSeq k) * ‖w‖) ≤ ε / 2 * δ ^ 2 := by
+      have h1R : 1 - RSeq k < ε * δ ^ 2 / (4 * (‖w‖ + 1)) := by linarith
+      have hmul : (1 - RSeq k) * (4 * (‖w‖ + 1)) < ε * δ ^ 2 :=
+        (lt_div_iff₀ (by positivity)).mp h1R
+      nlinarith [norm_nonneg w, h1R]
+    calc 2 * ((1 - RSeq k) * ‖w‖) / (‖ζ - w‖ * ‖(RSeq k : ℂ) * ζ - w‖)
+        ≤ 2 * ((1 - RSeq k) * ‖w‖) / (δ * δ) :=
+          div_le_div_of_nonneg_left
+            (mul_nonneg zero_le_two (mul_nonneg (sub_pos.mpr (hR1 k)).le (norm_nonneg w)))
+            (mul_pos hδ_pos hδ_pos)
+            (mul_le_mul hnd1 hnd2 hδ_pos.le (norm_nonneg _))
+      _ ≤ (ε / 2 * δ ^ 2) / (δ * δ) :=
+          div_le_div_of_nonneg_right hnum_le (by positivity)
+      _ = ε / 2 := by field_simp [hδ_pos.ne']
+  rw [dist_eq_norm, ← hKk_int_eq, ← integral_sub
+    (hK_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+    (hKk_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))]
+  calc ‖∫ θ : Set.Icc (0 : ℝ) (2 * π), (K θ - Kk θ) ∂(ρSeq k : Measure _)‖
+      ≤ ∫ θ : Set.Icc (0 : ℝ) (2 * π), ‖K θ - Kk θ‖ ∂(ρSeq k : Measure _) :=
+        norm_integral_le_integral_norm _
+    _ ≤ ∫ _ : Set.Icc (0 : ℝ) (2 * π), (ε / 2) ∂(ρSeq k : Measure _) :=
+        integral_mono_of_nonneg (Eventually.of_forall fun _ ↦ norm_nonneg _)
+          (integrable_const _) (Eventually.of_forall hdiff_bd)
+    _ = ε / 2 := by rw [integral_const, probReal_univ, one_smul]
+    _ < ε := half_lt_self hε
+
 /-- **Herglotz integral representation on the open unit disk:** Every holomorphic function `g` on
 `ball 0 1` with `0 ≤ (g w).re` admits a Borel probability measure `ρ` on `[0, 2π]` such that
 `g w = I * (g 0).im + (g 0).re * ∫ θ, (exp (θ * I) + w) / (exp (θ * I) - w) ∂ρ` for all
@@ -195,7 +442,7 @@ theorem herglotz_representation_ball {g : ℂ → ℂ}
       ∀ w ∈ ball (0 : ℂ) 1,
         g w = I * ((g 0).im : ℂ) +
           ((g 0).re : ℂ) * ∫ θ : Set.Icc (0 : ℝ) (2 * π),
-            (Complex.exp ((θ.1 : ℂ) * I) + w) / (Complex.exp ((θ.1 : ℂ) * I) - w)
+            (Complex.exp ((θ.val : ℂ) * I) + w) / (Complex.exp ((θ.val : ℂ) * I) - w)
               ∂(ρ : Measure _) := by
   have h0_mem : (0 : ℂ) ∈ ball (0 : ℂ) 1 := mem_ball_self zero_lt_one
   have hg0_nonneg : 0 ≤ (g 0).re := hre_nonneg 0 h0_mem
@@ -203,104 +450,14 @@ theorem herglotz_representation_ball {g : ℂ → ℂ}
   · -- `(g 0).re = 0`: `(g w).re = 0` everywhere on `ball 0 1`, so `g w = I * (g 0).im`
     refine ⟨MeasureTheory.diracProba ⟨0, le_rfl, by positivity⟩, fun w hw ↦ ?_⟩
     rw [← hg0_zero, Complex.ofReal_zero, zero_mul, add_zero]
-    let R : ℝ := (‖w‖ + 1) / 2
-    have hR0 : 0 < R := by dsimp [R]; linarith [norm_nonneg w]
-    have hR1 : R < 1 := by dsimp [R]; linarith [mem_ball_zero_iff.mp hw]
-    have hwR : w ∈ ball (0 : ℂ) R := by
-      rw [mem_ball_zero_iff]; dsimp [R]; linarith [mem_ball_zero_iff.mp hw]
-    have hrep := herglotz_on_smaller_disk hR0 hR1 hg hwR
-    have hrep0 := herglotz_on_smaller_disk hR0 hR1 hg (mem_ball_self hR0)
-    have hker0 : ∀ ζ ∈ sphere (0 : ℂ) |R|,
-        herglotzRieszKernel 0 0 ζ • ((g ζ).re : ℂ) = ((g ζ).re : ℂ) := by
-      intro ζ hζ
-      have hζ0 : ζ ≠ 0 := by
-        rw [mem_sphere_zero_iff_norm, abs_of_pos hR0] at hζ
-        exact norm_pos_iff.mp (hζ ▸ hR0)
-      simp [herglotzRieszKernel, div_self hζ0]
-    have hcont_re : Continuous (fun θ : ℝ ↦ (g (circleMap 0 R θ)).re) := by
-      refine Complex.continuous_re.comp ?_
-      refine hg.continuousOn.comp_continuous (continuous_circleMap 0 R) fun θ ↦ ?_
-      rw [mem_ball_zero_iff, norm_circleMap_zero, abs_of_pos hR0]
-      exact hR1
-    have hint_zero : ∫ θ in (0 : ℝ)..(2 * π), (g (circleMap 0 R θ)).re = 0 := by
-      have hre_eq := congrArg Complex.re hrep0
-      rw [Real.circleAverage_congr_sphere hker0] at hre_eq
-      have hci_re : CircleIntegrable (fun ζ ↦ ((g ζ).re : ℂ)) 0 R :=
-        (Complex.continuous_ofReal.comp_continuousOn
-          (Complex.continuous_re.comp_continuousOn (hg.continuousOn.mono
-            (t := sphere (0 : ℂ) R) fun z hz ↦ by
-              rw [mem_ball_zero_iff]; rw [mem_sphere_zero_iff_norm] at hz; linarith)))
-          |>.circleIntegrable hR0.le
-      have hcomm := Complex.reCLM.circleAverage_comp_comm hci_re
-      have havg0 : circleAverage (fun ζ ↦ (g ζ).re) 0 R = 0 := by
-        have hcomp : (Complex.reCLM ∘ fun ζ ↦ ((g ζ).re : ℂ)) = fun ζ ↦ (g ζ).re := by
-          ext ζ; simp
-        rw [← hcomp, hcomm]
-        change (circleAverage (fun ζ ↦ ((g ζ).re : ℂ)) 0 R).re = 0
-        simp only [Complex.add_re, Complex.mul_re, Complex.I_re, zero_mul, Complex.I_im,
-          Complex.ofReal_im, mul_zero, sub_self, zero_add] at hre_eq
-        linarith [hre_eq, hg0_zero]
-      rw [Real.circleAverage_def, smul_eq_mul, mul_eq_zero] at havg0
-      exact havg0.resolve_left (inv_ne_zero (mul_ne_zero two_ne_zero pi_ne_zero))
-    have hre_zero_sph : ∀ θ ∈ Set.Icc (0 : ℝ) (2 * π), (g (circleMap 0 R θ)).re = 0 := by
-      intro θ hθ
-      have hnonneg : ∀ t : ℝ, 0 ≤ (g (circleMap 0 R t)).re := fun t ↦
-        hre_nonneg _ (by rw [mem_ball_zero_iff, norm_circleMap_zero, abs_of_pos hR0]; exact hR1)
-      rw [intervalIntegral.integral_of_le (by positivity : (0 : ℝ) ≤ 2 * π)] at hint_zero
-      have hae := (integral_eq_zero_iff_of_nonneg hnonneg
-        (hcont_re.integrableOn_Ioc)).mp hint_zero
-      by_contra hne
-      have hpos : 0 < (g (circleMap 0 R θ)).re :=
-        lt_of_le_of_ne (hnonneg θ) (Ne.symm hne)
-      obtain ⟨δ, hδ, hball⟩ := Metric.continuousAt_iff.mp (hcont_re.continuousAt (x := θ))
-        ((g (circleMap 0 R θ)).re / 2) (half_pos hpos)
-      have hI_nonempty : ∃ a b : ℝ, a < b ∧ Set.Ioo a b ⊆ Set.Ioc 0 (2 * π) ∩ ball θ δ := by
-        by_cases hθ0 : θ = 0
-        · subst hθ0
-          refine ⟨0, min δ (2 * π), lt_min hδ (by positivity), fun t ht ↦
-            ⟨⟨ht.1, ht.2.le.trans (min_le_right _ _)⟩, ?_⟩⟩
-          rw [mem_ball, Real.dist_eq, sub_zero, abs_of_pos ht.1]
-          exact ht.2.trans_le (min_le_left _ _)
-        · have hθpos : 0 < θ := lt_of_le_of_ne hθ.1 (Ne.symm hθ0)
-          refine ⟨max 0 (θ - δ), θ, max_lt hθpos (by linarith), fun t ht ↦
-            ⟨⟨lt_of_le_of_lt (le_max_left _ _) ht.1, ht.2.le.trans hθ.2⟩, ?_⟩⟩
-          rw [mem_ball, Real.dist_eq, abs_of_neg (sub_neg.mpr ht.2)]
-          have : θ - δ < t := lt_of_le_of_lt (le_max_right _ _) ht.1
-          linarith
-      obtain ⟨a, b, hab, hsub⟩ := hI_nonempty
-      have hmeas_pos : 0 < volume (Set.Ioo a b) := by
-        rw [Real.volume_Ioo]; exact ENNReal.ofReal_pos.mpr (sub_pos.mpr hab)
-      have hnull : volume (Set.Ioo a b) = 0 := by
-        have hnull_rest : (volume.restrict (Set.Ioc 0 (2 * π))) (Set.Ioo a b) = 0 := by
-          refine measure_mono_null (fun t ht ↦ ?_) (ae_iff.mp hae)
-          have hmem := hsub ht
-          have hdist := hball hmem.2
-          rw [Real.dist_eq, abs_lt] at hdist
-          intro hzero
-          have hgt0 : 0 < (g (circleMap 0 R t)).re := by linarith
-          exact hgt0.ne' hzero
-        rwa [Measure.restrict_apply measurableSet_Ioo,
-          Set.inter_eq_left.mpr (fun t ht ↦ (hsub ht).1)] at hnull_rest
-      exact hmeas_pos.ne' hnull
-    rw [hrep, Real.circleAverage_def]
-    have hzero_int : ∫ θ in (0 : ℝ)..(2 * π),
-        herglotzRieszKernel 0 w (circleMap 0 R θ) • ((g (circleMap 0 R θ)).re : ℂ) = 0 := by
-      have hcongr : Set.EqOn
-          (fun θ ↦ herglotzRieszKernel 0 w (circleMap 0 R θ) • ((g (circleMap 0 R θ)).re : ℂ))
-          (fun _ ↦ (0 : ℂ)) (Set.uIoc 0 (2 * π)) := by
-        intro θ hθ
-        rw [Set.uIoc_of_le (by positivity : (0 : ℝ) ≤ 2 * π)] at hθ
-        simp [hre_zero_sph θ ⟨hθ.1.le, hθ.2⟩]
-      rw [intervalIntegral.integral_congr_ae (ae_of_all _ fun θ hθ ↦ hcongr hθ),
-        intervalIntegral.integral_zero]
-    rw [hzero_int, smul_zero, add_zero]
+    exact herglotz_eq_imaginary_of_re_zero hg hre_nonneg hg0_zero hw
   · -- `0 < (g 0).re`: build probability measures `ρSeq k` on `[0, 2π]` for `R_k = 1 - (k + 2)⁻¹`
     let clamp : ℝ → Set.Icc (0 : ℝ) (2 * π) := fun θ ↦
       ⟨max 0 (min (2 * π) θ), le_max_left _ _,
         max_le (by positivity) (min_le_left _ _)⟩
     have hclamp_cont : Continuous clamp :=
       Continuous.subtype_mk (continuous_const.max (continuous_const.min continuous_id)) _
-    have hclamp_eq : ∀ θ ∈ Set.Icc (0 : ℝ) (2 * π), (clamp θ).1 = θ := fun θ hθ ↦ by
+    have hclamp_eq : ∀ θ ∈ Set.Icc (0 : ℝ) (2 * π), (clamp θ).val = θ := fun θ hθ ↦ by
       simp [clamp, min_eq_right hθ.2, max_eq_right hθ.1]
     let m₀ : Measure (Set.Icc (0 : ℝ) (2 * π)) :=
       Measure.map clamp (volume.restrict (Set.Ioc (0 : ℝ) (2 * π)))
@@ -326,11 +483,11 @@ theorem herglotz_representation_ball {g : ℂ → ℂ}
         tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
       simpa [RSeq] using tendsto_const_nhds.sub hinv
     let dens : ℕ → Set.Icc (0 : ℝ) (2 * π) → ℝ := fun k θ ↦
-      (g (circleMap 0 (RSeq k) θ.1)).re / ((2 * π) * (g 0).re)
+      (g (circleMap 0 (RSeq k) θ.val)).re / ((2 * π) * (g 0).re)
     have hdens_cont : ∀ k, Continuous (dens k) := fun k ↦ by
       refine (Complex.continuous_re.comp ?_).div_const _
       refine hg.continuousOn.comp_continuous ((continuous_circleMap 0 (RSeq k)).comp
-        continuous_subtype_val) fun θ ↦ ?_
+        continuous_subtypeVal) fun θ ↦ ?_
       rw [mem_ball_zero_iff, norm_circleMap_zero, abs_of_pos (hR0 k)]
       exact hR1 k
     have hdens_nonneg : ∀ k θ, 0 ≤ dens k θ := fun k θ ↦
@@ -395,148 +552,24 @@ theorem herglotz_representation_ball {g : ℂ → ℂ}
     refine ⟨ρ, fun w hw ↦ ?_⟩
     have hw_lt : ‖w‖ < 1 := mem_ball_zero_iff.mp hw
     let K : Set.Icc (0 : ℝ) (2 * π) → ℂ := fun θ ↦
-      (Complex.exp ((θ.1 : ℂ) * I) + w) / (Complex.exp ((θ.1 : ℂ) * I) - w)
+      (Complex.exp ((θ.val : ℂ) * I) + w) / (Complex.exp ((θ.val : ℂ) * I) - w)
     have hK_den_ne : ∀ θ : Set.Icc (0 : ℝ) (2 * π),
-        Complex.exp ((θ.1 : ℂ) * I) - w ≠ 0 := fun θ h0 ↦ by
-      have heq : Complex.exp ((θ.1 : ℂ) * I) = w := sub_eq_zero.mp h0
-      have hnorm : ‖Complex.exp ((θ.1 : ℂ) * I)‖ = 1 := Complex.norm_exp_ofReal_mul_I θ.1
+        Complex.exp ((θ.val : ℂ) * I) - w ≠ 0 := fun θ h0 ↦ by
+      have heq : Complex.exp ((θ.val : ℂ) * I) = w := sub_eq_zero.mp h0
+      have hnorm : ‖Complex.exp ((θ.val : ℂ) * I)‖ = 1 := Complex.norm_exp_ofReal_mul_I θ.val
       rw [heq] at hnorm; linarith
     have hK_cont : Continuous K :=
-      ((Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp continuous_subtype_val).mul
+      ((Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp continuous_subtypeVal).mul
         continuous_const)).add continuous_const).div
-        ((Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp continuous_subtype_val).mul
+        ((Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp continuous_subtypeVal).mul
           continuous_const)).sub continuous_const) hK_den_ne
     -- For large `k` (`‖w‖ < RSeq k`), `∫ K_k ∂ρSeq k = (g w - I * (g 0).im) / (g 0).re`
     -- and `‖K_k - K‖ → 0` uniformly, hence `∫ K ∂ρSeq k → (g w - I * (g 0).im) / (g 0).re`!
     let target : ℂ := (g w - I * ((g 0).im : ℂ)) / ((g 0).re : ℂ)
-    have hK_lim : Tendsto (fun k ↦ ∫ θ : Set.Icc (0 : ℝ) (2 * π), K θ ∂(ρSeq k : Measure _))
-        atTop (𝓝 target) := by
-      rw [Metric.tendsto_atTop]
-      intro ε hε
-      have hmargin : 0 < 1 - ‖w‖ := sub_pos.mpr hw_lt
-      let δ : ℝ := (1 - ‖w‖) / 2
-      have hδ_pos : 0 < δ := half_pos hmargin
-      have hR_large : ∀ᶠ k in atTop, max ((1 + ‖w‖) / 2) (1 - ε * δ ^ 2 / (4 * (‖w‖ + 1))) <
-          RSeq k := by
-        refine hR_lim.eventually (lt_mem_nhds ?_)
-        refine max_lt (by linarith) ?_
-        have hpos : 0 < ε * δ ^ 2 / (4 * (‖w‖ + 1)) := by positivity
-        linarith
-      obtain ⟨N, hN⟩ := eventually_atTop.mp hR_large
-      refine ⟨N, fun k hk ↦ ?_⟩
-      have hRk_gt1 : (1 + ‖w‖) / 2 < RSeq k := lt_of_le_of_lt (le_max_left _ _) (hN k hk)
-      have hRk_gt2 : 1 - ε * δ ^ 2 / (4 * (‖w‖ + 1)) < RSeq k :=
-        lt_of_le_of_lt (le_max_right _ _) (hN k hk)
-      have hwR : w ∈ ball (0 : ℂ) (RSeq k) := by rw [mem_ball_zero_iff]; linarith
-      let Kk : Set.Icc (0 : ℝ) (2 * π) → ℂ := fun θ ↦
-        herglotzRieszKernel 0 w (circleMap 0 (RSeq k) θ.1)
-      have hKk_cont : Continuous Kk := by
-        have hnsph : w ∉ sphere (0 : ℂ) |RSeq k| := by
-          rw [mem_sphere_zero_iff_norm, abs_of_pos (hR0 k)]; linarith [mem_ball_zero_iff.mp hwR]
-        exact (continuousOn_herglotzRieszKernel_sphere hnsph).comp_continuous
-          ((continuous_circleMap 0 (RSeq k)).comp continuous_subtype_val) fun θ ↦ by
-            rw [mem_sphere_zero_iff_norm, norm_circleMap_zero]
-      have hKk_int_eq : ∫ θ : Set.Icc (0 : ℝ) (2 * π), Kk θ ∂(ρSeq k : Measure _) = target := by
-        have hd_meas : Measurable (fun θ : Set.Icc (0 : ℝ) (2 * π) ↦ ENNReal.ofReal (dens k θ)) :=
-          (hdens_cont k).measurable.ennreal_ofReal
-        change ∫ θ, Kk θ ∂(m₀.withDensity fun θ ↦ ENNReal.ofReal (dens k θ)) = target
-        rw [integral_withDensity_eq_integral_toReal_smul hd_meas
-          (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
-        have hsmul : ∀ θ : Set.Icc (0 : ℝ) (2 * π),
-            (ENNReal.ofReal (dens k θ)).toReal • Kk θ =
-              (((g 0).re : ℂ)⁻¹ * (2 * π : ℂ)⁻¹) *
-                (Kk θ * ((g (circleMap 0 (RSeq k) θ.1)).re : ℂ)) := fun θ ↦ by
-          rw [ENNReal.toReal_ofReal (hdens_nonneg k θ), Complex.real_smul]
-          dsimp [dens]
-          push_cast
-          ring
-        simp_rw [hsmul]
-        rw [integral_const_mul,
-          hm₀_int_complex (fun θ ↦ Kk θ * ((g (circleMap 0 (RSeq k) θ.1)).re : ℂ))
-          (hKk_cont.mul (Complex.continuous_ofReal.comp
-            (Complex.continuous_re.comp (hg.continuousOn.comp_continuous
-              ((continuous_circleMap 0 (RSeq k)).comp continuous_subtype_val) fun θ ↦ by
-                simp only [mem_ball_zero_iff, norm_circleMap_zero, abs_of_pos (hR0 k)]
-                exact hR1 k))))]
-        have hcongr : Set.EqOn
-            (fun θ ↦ Kk (clamp θ) * ((g (circleMap 0 (RSeq k) (clamp θ).1)).re : ℂ))
-            (fun θ ↦ herglotzRieszKernel 0 w (circleMap 0 (RSeq k) θ) *
-              ((g (circleMap 0 (RSeq k) θ)).re : ℂ)) (Set.uIoc 0 (2 * π)) := by
-          intro θ hθ
-          rw [Set.uIoc_of_le (by positivity : (0 : ℝ) ≤ 2 * π)] at hθ
-          simp [Kk, hclamp_eq θ ⟨hθ.1.le, hθ.2⟩]
-        rw [intervalIntegral.integral_congr_ae (ae_of_all _ fun θ hθ ↦ hcongr hθ)]
-        have hrep := herglotz_on_smaller_disk (hR0 k) (hR1 k) hg hwR
-        rw [Real.circleAverage_def, Complex.real_smul] at hrep
-        simp only [smul_eq_mul, Complex.ofReal_inv, Complex.ofReal_mul, Complex.ofReal_ofNat]
-          at hrep
-        have hval : (2 * (π : ℂ))⁻¹ * ∫ θ in (0 : ℝ)..(2 * π),
-            herglotzRieszKernel 0 w (circleMap 0 (RSeq k) θ) *
-              ((g (circleMap 0 (RSeq k) θ)).re : ℂ) = g w - I * ((g 0).im : ℂ) := by
-          linear_combination -hrep
-        dsimp [target]
-        rw [mul_assoc, hval, inv_mul_eq_div]
-      -- Uniform bound `‖K θ - Kk θ‖ < ε` on `[0, 2π]`
-      have hdiff_bd : ∀ θ : Set.Icc (0 : ℝ) (2 * π), ‖K θ - Kk θ‖ ≤ ε / 2 := fun θ ↦ by
-        set ζ : ℂ := Complex.exp ((θ.1 : ℂ) * I)
-        have hζ_norm : ‖ζ‖ = 1 := Complex.norm_exp_ofReal_mul_I θ.1
-        have hcm : circleMap 0 (RSeq k) θ.1 = (RSeq k : ℂ) * ζ := by
-          simp [circleMap, ζ]
-        have hKk_eq : Kk θ = ((RSeq k : ℂ) * ζ + w) / ((RSeq k : ℂ) * ζ - w) := by
-          simp [Kk, herglotzRieszKernel, hcm]
-        have hd1 : ζ - w ≠ 0 := hK_den_ne θ
-        have hd2 : (RSeq k : ℂ) * ζ - w ≠ 0 := by
-          intro h0
-          have heq : (RSeq k : ℂ) * ζ = w := sub_eq_zero.mp h0
-          have hnorm : ‖(RSeq k : ℂ) * ζ‖ = RSeq k := by
-            rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hR0 k).le, hζ_norm, mul_one]
-          rw [heq] at hnorm; linarith [mem_ball_zero_iff.mp hwR]
-        have hsub_eq : K θ - Kk θ =
-            2 * (((RSeq k : ℂ) - 1) * (ζ * w)) / ((ζ - w) * ((RSeq k : ℂ) * ζ - w)) := by
-          have hK_eq : K θ = (ζ + w) / (ζ - w) := rfl
-          rw [hK_eq, hKk_eq, div_sub_div _ _ hd1 hd2]
-          congr 1; ring
-        have hnd1 : δ ≤ ‖ζ - w‖ := by
-          calc δ ≤ 1 - ‖w‖ := by dsimp [δ]; linarith
-            _ = ‖ζ‖ - ‖w‖ := by rw [hζ_norm]
-            _ ≤ ‖ζ - w‖ := norm_sub_norm_le ζ w
-        have hnd2 : δ ≤ ‖(RSeq k : ℂ) * ζ - w‖ := by
-          have hnorm : ‖(RSeq k : ℂ) * ζ‖ = RSeq k := by
-            rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hR0 k).le, hζ_norm, mul_one]
-          calc δ = (1 - ‖w‖) / 2 := rfl
-            _ ≤ RSeq k - ‖w‖ := by linarith
-            _ = ‖(RSeq k : ℂ) * ζ‖ - ‖w‖ := by rw [hnorm]
-            _ ≤ ‖(RSeq k : ℂ) * ζ - w‖ := norm_sub_norm_le _ w
-        rw [hsub_eq, norm_div, norm_mul, norm_mul, norm_mul, norm_mul,
-          show ‖(2 : ℂ)‖ = 2 by simp, hζ_norm, one_mul,
-          show ‖(RSeq k : ℂ) - 1‖ = 1 - RSeq k by
-            rw [show (RSeq k : ℂ) - 1 = -((1 - RSeq k : ℝ) : ℂ) by push_cast; ring,
-              norm_neg, Complex.norm_real, Real.norm_of_nonneg (sub_pos.mpr (hR1 k)).le]]
-        have hnum_le : 2 * ((1 - RSeq k) * ‖w‖) ≤ ε / 2 * δ ^ 2 := by
-          have h1R : 1 - RSeq k < ε * δ ^ 2 / (4 * (‖w‖ + 1)) := by linarith
-          have hmul : (1 - RSeq k) * (4 * (‖w‖ + 1)) < ε * δ ^ 2 :=
-            (lt_div_iff₀ (by positivity)).mp h1R
-          nlinarith [norm_nonneg w, h1R]
-        calc 2 * ((1 - RSeq k) * ‖w‖) / (‖ζ - w‖ * ‖(RSeq k : ℂ) * ζ - w‖)
-            ≤ 2 * ((1 - RSeq k) * ‖w‖) / (δ * δ) :=
-              div_le_div_of_nonneg_left
-                (mul_nonneg zero_le_two (mul_nonneg (sub_pos.mpr (hR1 k)).le (norm_nonneg w)))
-                (mul_pos hδ_pos hδ_pos)
-                (mul_le_mul hnd1 hnd2 hδ_pos.le (norm_nonneg _))
-          _ ≤ (ε / 2 * δ ^ 2) / (δ * δ) :=
-              div_le_div_of_nonneg_right hnum_le (by positivity)
-          _ = ε / 2 := by field_simp [hδ_pos.ne']
-      rw [dist_eq_norm, ← hKk_int_eq, ← integral_sub
-        (hK_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
-        (hKk_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))]
-      calc ‖∫ θ : Set.Icc (0 : ℝ) (2 * π), (K θ - Kk θ) ∂(ρSeq k : Measure _)‖
-          ≤ ∫ θ : Set.Icc (0 : ℝ) (2 * π), ‖K θ - Kk θ‖ ∂(ρSeq k : Measure _) :=
-            norm_integral_le_integral_norm _
-        _ ≤ ∫ _ : Set.Icc (0 : ℝ) (2 * π), (ε / 2) ∂(ρSeq k : Measure _) :=
-            integral_mono_of_nonneg (Eventually.of_forall fun _ ↦ norm_nonneg _)
-              (integrable_const _) (Eventually.of_forall hdiff_bd)
-        _ = ε / 2 := by rw [integral_const, probReal_univ, one_smul]
-        _ < ε := half_lt_self hε
+    have hK_lim : Tendsto (fun k ↦ ∫ θ, K θ ∂(ρSeq k : Measure _)) atTop (𝓝 target) :=
+      herglotz_boundary_integral_limit hg hw_lt RSeq hR0 hR1 hR_lim clamp hclamp_eq m₀
+        hm₀_int_complex ρSeq K (fun _ ↦ rfl) hK_cont hK_den_ne dens (fun _ _ ↦ rfl)
+        hdens_cont hdens_nonneg (fun _ ↦ rfl)
     -- Pass to the weak-* cluster point `ρ` on real and imaginary parts of `K`
     have hre_eq : ∫ θ : Set.Icc (0 : ℝ) (2 * π), (K θ).re ∂(ρ : Measure _) = target.re := by
       let φ : C(Set.Icc (0 : ℝ) (2 * π), ℝ) :=
@@ -685,24 +718,26 @@ theorem nevanlinna_representation_upperHalfPlane {F : ℂ → ℂ}
   let θ₀ : Set.Icc (0 : ℝ) (2 * π) := ⟨0, le_rfl, by positivity⟩
   let θ₁ : Set.Icc (0 : ℝ) (2 * π) := ⟨2 * π, by positivity, le_rfl⟩
   let B : Set (Set.Icc (0 : ℝ) (2 * π)) := {θ₀, θ₁}
-  let U : Set (Set.Icc (0 : ℝ) (2 * π)) := {θ : Set.Icc (0 : ℝ) (2 * π) | 0 < θ.1 ∧ θ.1 < 2 * π}
-  have hU_meas : MeasurableSet U :=
-    (measurableSet_lt measurable_const measurable_subtype_coe).inter
-      (measurableSet_lt measurable_subtype_coe measurable_const)
+  let U : Set (Set.Icc (0 : ℝ) (2 * π)) := {θ : Set.Icc (0 : ℝ) (2 * π) | 0 < θ.val ∧ θ.val < 2 * π}
+  have hU_meas : MeasurableSet U := by
+    have hval : Measurable (fun θ : Set.Icc (0 : ℝ) (2 * π) ↦ (θ : ℝ)) :=
+      measurable_subtypeVal
+    exact (measurableSet_lt (f := fun _ ↦ (0 : ℝ)) measurable_const hval).inter
+      (measurableSet_lt (g := fun _ ↦ (2 * π : ℝ)) hval measurable_const)
   have hB_meas : MeasurableSet B := (measurableSet_singleton θ₀).union (measurableSet_singleton θ₁)
   let b : ℝ := c * ((ρ : Measure _) B).toReal
   have hb_nonneg : 0 ≤ b := mul_nonneg hc_nonneg ENNReal.toReal_nonneg
-  let ψ : Set.Icc (0 : ℝ) (2 * π) → ℝ := fun θ ↦ -Real.cos (θ.1 / 2) / Real.sin (θ.1 / 2)
+  let ψ : Set.Icc (0 : ℝ) (2 * π) → ℝ := fun θ ↦ -Real.cos (θ.val / 2) / Real.sin (θ.val / 2)
   have hψ_meas : Measurable ψ :=
-    ((Real.continuous_cos.comp (continuous_subtype_val.div_const 2)).measurable.neg).div
-      (Real.continuous_sin.comp (continuous_subtype_val.div_const 2)).measurable
+    ((Real.continuous_cos.comp (continuous_subtypeVal.div_const 2)).measurable.neg).div
+      (Real.continuous_sin.comp (continuous_subtypeVal.div_const 2)).measurable
   let σ : Measure (Set.Icc (0 : ℝ) (2 * π)) :=
     (ENNReal.ofReal c • (ρ : Measure (Set.Icc (0 : ℝ) (2 * π)))).restrict U
   have hσ_fin : IsFiniteMeasure σ := ⟨by
     calc σ Set.univ
         ≤ (ENNReal.ofReal c • (ρ : Measure (Set.Icc (0 : ℝ) (2 * π)))) Set.univ :=
           Measure.restrict_le_self _
-      _ = ENNReal.ofReal c := by simp [Measure.smul_apply]
+      _ = ENNReal.ofReal c := by simp
       _ < ∞ := ENNReal.ofReal_lt_top⟩
   let μ : Measure ℝ := Measure.map ψ σ
   have hμ_fin : IsFiniteMeasure μ := Measure.isFiniteMeasure_map σ ψ
@@ -723,17 +758,17 @@ theorem nevanlinna_representation_upperHalfPlane {F : ℂ → ℂ}
   rw [hFz, hρ w hw_mem, mul_add, ← mul_assoc, Complex.I_mul_I, neg_one_mul]
   -- Split the `ρ`-integral over `univ = B ∪ U`
   let K : Set.Icc (0 : ℝ) (2 * π) → ℂ := fun θ ↦
-    I * ((Complex.exp ((θ.1 : ℂ) * I) + w) / (Complex.exp ((θ.1 : ℂ) * I) - w))
+    I * ((Complex.exp ((θ.val : ℂ) * I) + w) / (Complex.exp ((θ.val : ℂ) * I) - w))
   have hK_cont : Continuous K := by
     refine continuous_const.mul ?_
     refine ((Complex.continuous_exp.comp
-      ((Complex.continuous_ofReal.comp continuous_subtype_val).mul continuous_const)).add
+      ((Complex.continuous_ofReal.comp continuous_subtypeVal).mul continuous_const)).add
       continuous_const).div
       ((Complex.continuous_exp.comp
-        ((Complex.continuous_ofReal.comp continuous_subtype_val).mul continuous_const)).sub
+        ((Complex.continuous_ofReal.comp continuous_subtypeVal).mul continuous_const)).sub
         continuous_const) fun θ h0 ↦ ?_
-    have heq : Complex.exp ((θ.1 : ℂ) * I) = w := sub_eq_zero.mp h0
-    have hnorm : ‖Complex.exp ((θ.1 : ℂ) * I)‖ = 1 := Complex.norm_exp_ofReal_mul_I θ.1
+    have heq : Complex.exp ((θ.val : ℂ) * I) = w := sub_eq_zero.mp h0
+    have hnorm : ‖Complex.exp ((θ.val : ℂ) * I)‖ = 1 := Complex.norm_exp_ofReal_mul_I θ.val
     rw [heq] at hnorm
     linarith [norm_cayley_lt_one hz]
   have hK_int : Integrable K (ρ : Measure _) :=
@@ -742,9 +777,9 @@ theorem nevanlinna_representation_upperHalfPlane {F : ℂ → ℂ}
     ext θ
     simp only [Set.mem_univ, Set.mem_union, B, U, Set.mem_insert_iff, Set.mem_singleton_iff,
       Set.mem_ofPred_eq, Subtype.ext_iff, θ₀, θ₁, true_iff]
-    rcases eq_or_lt_of_le θ.2.1 with h0 | h0
+    rcases eq_or_lt_of_le θ.property.1 with h0 | h0
     · exact Or.inl (Or.inl h0.symm)
-    · rcases eq_or_lt_of_le θ.2.2 with h2 | h2
+    · rcases eq_or_lt_of_le θ.property.2 with h2 | h2
       · exact Or.inl (Or.inr h2)
       · exact Or.inr ⟨h0, h2⟩
   have hdisj : Disjoint B U := Set.disjoint_left.mpr fun θ hθB hθU ↦ by
@@ -752,7 +787,7 @@ theorem nevanlinna_representation_upperHalfPlane {F : ℂ → ℂ}
     · exact lt_irrefl (0 : ℝ) hθU.1
     · exact lt_irrefl (2 * π) hθU.2
   have hK_on_B : ∀ θ ∈ B, K θ = z := fun θ hθ ↦ by
-    have hexp1 : Complex.exp ((θ.1 : ℂ) * I) = 1 := by
+    have hexp1 : Complex.exp ((θ.val : ℂ) * I) = 1 := by
       rcases hθ with rfl | rfl
       · simp [θ₀]
       · simp only [θ₁]
@@ -764,14 +799,16 @@ theorem nevanlinna_representation_upperHalfPlane {F : ℂ → ℂ}
   have hK_on_U : ∀ θ ∈ U, K θ = (1 + z * (ψ θ : ℂ)) / ((ψ θ : ℂ) - z) := fun θ hθ ↦ by
     dsimp [K, ψ, w]
     rw [exp_mul_I_eq_cayley_neg_cot hθ.1 hθ.2]
-    exact cayley_herglotz_kernel_eq_nevanlinna hz (-Real.cos (θ.1 / 2) / Real.sin (θ.1 / 2))
+    exact cayley_herglotz_kernel_eq_nevanlinna hz (-Real.cos (θ.val / 2) / Real.sin (θ.val / 2))
   have hmul_int : I * (((g 0).re : ℂ) * ∫ θ : Set.Icc (0 : ℝ) (2 * π),
-      (Complex.exp ((θ.1 : ℂ) * I) + w) / (Complex.exp ((θ.1 : ℂ) * I) - w) ∂(ρ : Measure _)) =
+      (Complex.exp ((θ.val : ℂ) * I) + w) / (Complex.exp ((θ.val : ℂ) * I) - w) ∂(ρ : Measure _)) =
       (c : ℂ) * ∫ θ : Set.Icc (0 : ℝ) (2 * π), K θ ∂(ρ : Measure _) := by
     rw [show I * (((g 0).re : ℂ) * ∫ θ : Set.Icc (0 : ℝ) (2 * π),
-        (Complex.exp ((θ.1 : ℂ) * I) + w) / (Complex.exp ((θ.1 : ℂ) * I) - w) ∂(ρ : Measure _)) =
+        (Complex.exp ((θ.val : ℂ) * I) + w) /
+          (Complex.exp ((θ.val : ℂ) * I) - w) ∂(ρ : Measure _)) =
         (c : ℂ) * (I * ∫ θ : Set.Icc (0 : ℝ) (2 * π),
-          (Complex.exp ((θ.1 : ℂ) * I) + w) / (Complex.exp ((θ.1 : ℂ) * I) - w) ∂(ρ : Measure _))
+          (Complex.exp ((θ.val : ℂ) * I) + w) /
+            (Complex.exp ((θ.val : ℂ) * I) - w) ∂(ρ : Measure _))
         by dsimp [c]; ring]
     rw [← integral_const_mul]
   rw [hmul_int, ← setIntegral_univ, huniv_eq,

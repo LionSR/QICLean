@@ -111,7 +111,7 @@ theorem ChainInteraction.gap_le_four_mul_of_range_one (h : ChainInteraction L q 
       _ ≤ ‖v‖ * (‖h.term X‖ * ‖v‖) :=
         mul_le_mul_of_nonneg_left (Entropy.norm_toEuclideanLin_le _ _) (norm_nonneg _)
       _ ≤ J := by simpa only [hv, mul_one, one_mul] using hhJ X
-  have hsame (X : ChainSupport L 1) (hx : x ∉ X.1) :
+  have hsame (X : ChainSupport L 1) (hx : x ∉ X.val) :
       ⟪toEuclideanLin K Ω, toEuclideanLin (h.term X) (toEuclideanLin K Ω)⟫_ℂ =
         ⟪Ω, toEuclideanLin (h.term X) Ω⟫_ℂ := by
     have hc := commute_of_mem_supportedOperators_of_disjoint
@@ -122,20 +122,20 @@ theorem ChainInteraction.gap_le_four_mul_of_range_one (h : ChainInteraction L q 
       ← hc.eq, ← Matrix.mul_assoc, hK, Matrix.one_mul]
   have hdiff (X : ChainSupport L 1) :
       (⟪toEuclideanLin K Ω, toEuclideanLin (h.term X) (toEuclideanLin K Ω)⟫_ℂ).re -
-        (⟪Ω, toEuclideanLin (h.term X) Ω⟫_ℂ).re ≤ if x ∈ X.1 then 2 * J else 0 := by
+        (⟪Ω, toEuclideanLin (h.term X) Ω⟫_ℂ).re ≤ if x ∈ X.val then 2 * J else 0 := by
     split_ifs with hx
     · linarith [(abs_le.mp (hnorm X (toEuclideanLin K Ω) hφ)).2,
         (abs_le.mp (hnorm X Ω hΩ)).1]
     · simp only [hsame X hx, sub_self, le_refl]
-  have hcard : (Finset.univ.filter (fun X : ChainSupport L 1 ↦ x ∈ X.1)).card ≤ 2 := by
+  have hcard : (Finset.univ.filter (fun X : ChainSupport L 1 ↦ x ∈ X.val)).card ≤ 2 := by
     let t := Finset.univ.filter (fun y : Fin L ↦ y.val = 1)
     have ht : t.card ≤ 1 := Finset.card_le_one.mpr fun a ha b hb ↦
       Fin.ext ((Finset.mem_filter.mp ha).2.trans (Finset.mem_filter.mp hb).2.symm)
-    have hbound : (Finset.univ.filter (fun X : ChainSupport L 1 ↦ x ∈ X.1)).card ≤
+    have hbound : (Finset.univ.filter (fun X : ChainSupport L 1 ↦ x ∈ X.val)).card ≤
         t.powerset.card := by
-      apply Finset.card_le_card_of_injOn (fun X : ChainSupport L 1 ↦ X.1.erase x)
+      apply Finset.card_le_card_of_injOn (fun X : ChainSupport L 1 ↦ X.val.erase x)
       · refine fun X hX ↦ Finset.mem_powerset.mpr fun y hy ↦ ?_
-        have hval := X.2.2 x (Finset.mem_filter.mp hX).2 y (Finset.mem_erase.mp hy).2
+        have hval := X.property.2 x (Finset.mem_filter.mp hX).2 y (Finset.mem_erase.mp hy).2
         have hy0 : y.val ≠ 0 := fun hy0 ↦ (Finset.mem_erase.mp hy).1 (Fin.ext hy0)
         exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
           Nat.le_antisymm hval (Nat.one_le_iff_ne_zero.mpr hy0)⟩
@@ -150,10 +150,10 @@ theorem ChainInteraction.gap_le_four_mul_of_range_one (h : ChainInteraction L q 
       (∑ X : ChainSupport L 1,
         ((⟪toEuclideanLin K Ω, toEuclideanLin (h.term X) (toEuclideanLin K Ω)⟫_ℂ).re -
           (⟪Ω, toEuclideanLin (h.term X) Ω⟫_ℂ).re)) ≤
-        ((Finset.univ.filter (fun X : ChainSupport L 1 ↦ x ∈ X.1)).card : ℝ) * (2 * J) := by
+        ((Finset.univ.filter (fun X : ChainSupport L 1 ↦ x ∈ X.val)).card : ℝ) * (2 * J) := by
     simpa only [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul] using
       Finset.sum_le_sum (s := Finset.univ) (fun X _ ↦ hdiff X)
-  have hmul : ((Finset.univ.filter (fun X : ChainSupport L 1 ↦ x ∈ X.1)).card : ℝ) *
+  have hmul : ((Finset.univ.filter (fun X : ChainSupport L 1 ↦ x ∈ X.val)).card : ℝ) *
       (2 * J) ≤ 4 * J := by
     calc
       _ ≤ 2 * (2 * J) := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard)
@@ -476,6 +476,8 @@ theorem BondInteraction.pow_le_finrank_ground_of_lt_gap :
     omega
   exact ⟨hmL, hmain m hmL.le hmγ⟩
 
+set_option maxRecDepth 2048 in
+-- The concrete chain ground-space dimensions unfold nested register configurations.
 /-- **A ground space of dimension below the local dimension has gap at most
 one.** In particular a unique ground state has gap at most one.
 Arad–Landau–Vazirani–Vidick, arXiv:1602.08828v2, Assumption (DG), lines 275–279. -/
@@ -497,6 +499,8 @@ theorem BondInteraction.gap_le_one_of_finrank_lt (L q : ℕ)
   rw [pow_one] at this
   exact (not_le.mpr hlt) this
 
+set_option maxRecDepth 2048 in
+-- The concrete chain ground-space dimensions unfold nested register configurations.
 /-- **Logarithmic gap bound.** The gap above the ground space of dimension `r`
 satisfies `γ ≤ 1 + log r / log q`. Arad–Landau–Vazirani–Vidick, arXiv:1602.08828v2,
 Assumption (DG), lines 275–279, with the normalization `0 ≤ h_i ≤ 1` of lines 267 and 806. -/

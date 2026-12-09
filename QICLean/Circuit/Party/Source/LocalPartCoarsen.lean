@@ -79,7 +79,8 @@ private theorem addPairMatrix_submatrix_prodCongr [Fintype α] [DecidableEq α] 
         ((φ.prodCongr e₂).trans (addPairSiteEquiv hlr α β Z₂ s).symm)) := by
   ext y x
   simp only [addPairMatrix, reindex_apply, submatrix_apply, Equiv.symm_symm, kroneckerMap_apply,
-    Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map, Equiv.apply_symm_apply, hAB, one_apply,
+    Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map, Equiv.apply_symm_apply, hAB,
+      Matrix.one_apply,
     φ.apply_eq_iff_eq]
 
 /-- `addPairSiteEquiv` at the first party, through `addPairLeft`. -/
@@ -359,8 +360,10 @@ theorem localPartOp_coarsen_of_fiber : {X Y : P → Type} → [∀ p, Fintype (X
       obtain ⟨hpl, hpr⟩ := ne_of_fiber_of_eq f hf g.distinct h
       have hb : b ≠ f g.left := fun e ↦ hpl ((hf g.left).mp e.symm).symm
       have hpD : p ∉ D := by rw [g.cell_eq]; simp [hpl, hpr]
-      have hAB : (fun v : {v // v ∈ blockPreimage f {b}} ↦ Y v.1) = fun v ↦ X v.1 :=
-        funext fun v ↦ hY v.1 (by rw [eq_of_mem_blockPreimage_of_fiber f hf v.2]; exact hpD)
+      have hAB : (fun v : {v // v ∈ blockPreimage f {b}} ↦ Y v.val) = fun v ↦ X v.val :=
+        funext fun v ↦ hY v.val (by
+              rw [eq_of_mem_blockPreimage_of_fiber f hf v.property]
+              exact hpD)
       rw [localPartOp_localOp, PartyCircuit.localOpFamily_of_ne _ _ _ hb, localPartOp_gate]
       refine toMatrix_eq_submatrix_of_apply fun y ↦ ?_
       change cast (addPair_of_ne g.distinct g.leftBasis g.rightBasis hpl hpr).symm
@@ -398,8 +401,10 @@ theorem localPartOp_coarsen_of_fiber : {X Y : P → Type} → [∀ p, Fintype (X
           have hbl : b ≠ f g.left := fun e ↦ hl ((hf g.left).mp e.symm).symm
           have hbr : b ≠ f g.right := fun e ↦ hr ((hf g.right).mp e.symm).symm
           have hbD : b ∉ D.image f := by rw [g.image_eq f]; simp [hbl, hbr]
-          have hAB : (fun v : {v // v ∈ blockPreimage f {b}} ↦ Y v.1) = fun v ↦ X v.1 :=
-            funext fun v ↦ hY v.1 (by rw [eq_of_mem_blockPreimage_of_fiber f hf v.2]; exact hpD)
+          have hAB : (fun v : {v // v ∈ blockPreimage f {b}} ↦ Y v.val) = fun v ↦ X v.val :=
+            funext fun v ↦ hY v.val (by
+              rw [eq_of_mem_blockPreimage_of_fiber f hf v.property]
+              exact hpD)
           refine (addPairFiberEquiv_apply_of_ne f hf g.distinct h _ _ _ hbl hbr hl hr _).trans ?_
           erw [hO hbD y, cast_cast, cast_eq]
           change cast (addPair_of_ne g.distinct g.leftBasis g.rightBasis hl hr).symm

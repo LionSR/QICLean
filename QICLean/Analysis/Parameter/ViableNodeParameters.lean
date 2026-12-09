@@ -34,7 +34,7 @@ lemma viable_node_power_bounds {D s : ℕ} (hD : 2 ≤ D) (hs : 1 ≤ s) :
     simpa only [Nat.clog_pow D 2 hD1] using Nat.clog_mono_right D hthreshold
   have hlower : D ^ 2 * s ≤ D ^ k := Nat.le_pow_clog hD1 _
   have hprev : D ^ k.pred < D ^ 2 * s :=
-    Nat.pow_pred_clog_lt_self hD1 (by nlinarith only [hD, hs])
+    Nat.pow_pred_clog_lt_self D (by nlinarith only [hD, hs])
   have hupper : D ^ k ≤ D ^ 3 * s := by
     calc
       D ^ k = D * D ^ k.pred := by

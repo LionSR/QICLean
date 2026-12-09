@@ -233,13 +233,13 @@ private theorem kraus_ofCells_permMatrix_mulVec {S : Type} [Fintype S] [Decidabl
     rw [Layer.kraus_apply]
     change (∏ b : C, (e b).permMatrix ℂ (fun v ↦ y v) (fun v ↦ x v)) *
       ∏ s : {s // s ∉ C.biUnion Γ.cell}, (1 : Matrix (X s) (X s) ℂ) (y s) (x s) = _
-    simp only [permMatrix_apply', one_apply]
+    simp only [permMatrix_apply', Matrix.one_apply]
     by_cases h : Q y = x
     · subst h
       rw [ite_eq_left rfl,
         Fintype.prod_eq_one _ fun b ↦ ite_eq_left (funext fun s ↦ (hQ y b s).symm),
         Fintype.prod_eq_one _ fun s : {s // s ∉ C.biUnion Γ.cell} ↦
-          ite_eq_left (hQ' y s.1 s.2).symm, mul_one]
+          ite_eq_left (hQ' y s.val s.property).symm, mul_one]
     · rw [ite_eq_right h]
       obtain ⟨s, hs⟩ := Function.ne_iff.mp h
       by_cases hc : s ∈ C.biUnion Γ.cell
@@ -359,13 +359,13 @@ private def secondShiftEquiv (k : Fin (M * 2)) :
 private noncomputable def firstLayer :
     Layer (Geometry.ring (M * 2)) KrausGate (fun _ ↦ β) (fun _ ↦ β) :=
   Layer.ofCells firstCells firstCells_pairwiseDisjoint fun b ↦
-    KrausFamily.single ((firstShiftEquiv b.1).permMatrix ℂ)
+    KrausFamily.single ((firstShiftEquiv b.val).permMatrix ℂ)
 
 /-- The second layer of controlled shifts. -/
 private noncomputable def secondLayer :
     Layer (Geometry.ring (M * 2)) KrausGate (fun _ ↦ β) (fun _ ↦ β) :=
   Layer.ofCells ghzMeasured ghzMeasured_pairwiseDisjoint fun b ↦
-    KrausFamily.single ((secondShiftEquiv b.1).permMatrix ℂ)
+    KrausFamily.single ((secondShiftEquiv b.val).permMatrix ℂ)
 
 private theorem forall_firstLayer :
     (firstLayer (β := β) (M := M)).Forall KrausGate.ev KrausFamily.IsUnitary :=

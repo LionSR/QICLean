@@ -199,7 +199,7 @@ theorem exists_mul_eq_of_range_le {ρ ρ' : Type*} [Fintype ρ] [Fintype ρ']
   ext a c
   have h1 := congrFun (hu c) a
   simp only [mulVecLin_apply, mulVec, dotProduct] at h1
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   simpa [Pi.single_apply] using h1
 
 /-- The positive part has a right factor onto the support projector: `P R = Π` for some `R`. -/

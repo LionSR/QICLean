@@ -108,7 +108,7 @@ private theorem sum_one_kronecker_single_mul_mul {α β : Type*} [Fintype α] [F
       (Matrix.of fun a b ↦ ∑ y, M (a, y) (b, y)) ⊗ₖ (1 : Matrix β β ℂ) := by
   ext ⟨a, z⟩ ⟨b, z'⟩
   simp [Matrix.sum_apply, Matrix.mul_apply, Fintype.sum_prod_type, kroneckerMap_apply,
-    one_apply, single_apply, ite_and, mul_ite, ite_mul, Finset.sum_ite_eq, eq_comm]
+    Matrix.one_apply, single_apply, ite_and, mul_ite, ite_mul, Finset.sum_ite_eq, eq_comm]
 
 /-- The operator `c^{-1/2} (1 ⊗ |y⟩⟨y'|)` of the conjugation formula, for configurations
 `y, y'` outside the region and `c` the number of such configurations. -/
@@ -269,7 +269,7 @@ theorem regionExpectation_one :
         (1 : Matrix (Config X) (Config X) ℂ) ((cutEquiv X D).symm (a, y))
           ((cutEquiv X D).symm (b, y))) = (Fintype.card (ComplConfig X D) : ℂ) • 1 := by
       ext a b
-      simp only [of_apply, one_apply, (cutEquiv X D).symm.injective.eq_iff, Prod.mk.injEq,
+      simp only [of_apply, Matrix.one_apply, (cutEquiv X D).symm.injective.eq_iff, Prod.mk.injEq,
         Matrix.smul_apply, smul_eq_mul]
       by_cases hab : a = b <;> simp [hab]
     rw [regionExpectation, hK, place_smul, place_one, smul_smul, inv_mul_cancel₀ hc, one_smul]

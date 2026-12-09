@@ -58,14 +58,14 @@ theorem mixedMapLM_smul_left (c : ℂ) (A : ι → Matrix (Fin D₁) (Fin D₁) 
     (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ) :
     mixedMapLM (fun i ↦ c • A i) B = c • mixedMapLM A B := by
   ext X
-  simp [← Finset.smul_sum]
+  simp [Finset.mul_sum]
 
 /-- Scaling the right matrix family conjugates the scalar. -/
 theorem mixedMapLM_smul_right (c : ℂ) (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)
     (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ) :
     mixedMapLM A (fun i ↦ c • B i) = starRingEnd ℂ c • mixedMapLM A B := by
   ext X
-  simp [← Finset.smul_sum]
+  simp [Finset.mul_sum]
 
 /-- Scaling both matrix families scales the mixed map by `c * conj e`. -/
 theorem mixedMapLM_smul (c e : ℂ) (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)

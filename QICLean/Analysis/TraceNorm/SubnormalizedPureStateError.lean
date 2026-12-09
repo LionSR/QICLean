@@ -54,7 +54,7 @@ theorem trace_euclideanOuterProduct_conjTranspose_mul
       ⟪u, (EuclideanSpace.equiv m ℂ).symm (U *ᵥ WithLp.ofLp v)⟫_ℂ := by
   change ((euclideanOuterProduct u v)ᴴ * U).trace =
     ⟪u, WithLp.toLp 2 (U *ᵥ WithLp.ofLp v)⟫_ℂ
-  simp only [euclideanOuterProduct, trace, diag, mul_apply, conjTranspose_apply,
+  simp only [euclideanOuterProduct, trace, diag, Matrix.mul_apply, conjTranspose_apply,
     vecMulVec_apply, Pi.star_apply, star_mul, star_star,
     EuclideanSpace.inner_eq_star_dotProduct, mulVec, dotProduct,
     Finset.sum_mul]
@@ -85,7 +85,7 @@ theorem euclideanOuterProduct_self_sub
     euclideanOuterProduct v v - euclideanOuterProduct w w =
       euclideanOuterProduct (v - w) v + euclideanOuterProduct w (v - w) := by
   ext i j
-  simp only [euclideanOuterProduct, sub_apply, add_apply, vecMulVec_apply,
+  simp only [euclideanOuterProduct, Matrix.sub_apply, Matrix.add_apply, vecMulVec_apply,
     WithLp.ofLp_sub, Pi.sub_apply, Pi.star_apply, star_sub]
   ring
 

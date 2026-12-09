@@ -213,7 +213,7 @@ theorem tensorMapIdSub_isHermitian {S : Submodule ℂ (Matrix (Fin m) (Fin m) �
     real_smul_one_mem_tensorSubmodule hS nA
   have hsum_mem : nA • (1 : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ) + (A : _) ∈
       tensorSubmodule S n :=
-    (tensorSubmodule S n).add_mem hscalar_mem A.2
+    (tensorSubmodule S n).add_mem hscalar_mem A.property
   have hsum_psd := hT ⟨_, hsum_mem⟩ hA.norm_smul_one_add_posSemidef
   have hscalar_psd := hT ⟨_, hscalar_mem⟩ (real_smul_one_posSemidef (norm_nonneg _))
   have hA_eq : (⟨nA • (1 : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ) + (A : _), hsum_mem⟩ :
@@ -287,7 +287,7 @@ theorem tau_le_norm_mul_tau_one {S : Submodule ℂ (Matrix (Fin m) (Fin m) ℂ)}
     real_smul_one_mem_tensorSubmodule hS nA
   have hsub_mem : nA • (1 : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ) - (A : _) ∈
       tensorSubmodule S n :=
-    (tensorSubmodule S n).sub_mem hscalar_mem A.2
+    (tensorSubmodule S n).sub_mem hscalar_mem A.property
   have hsub_eq : (⟨nA • (1 : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ) - (A : _), hsub_mem⟩ :
       ↥(tensorSubmodule S n)) =
       (⟨_, hscalar_mem⟩ : ↥(tensorSubmodule S n)) - A := rfl
@@ -330,18 +330,18 @@ def hermitianTensorSubmodule (S : Submodule ℂ (Matrix (Fin m) (Fin m) ℂ)) (k
 noncomputable def tauReLM {S : Submodule ℂ (Matrix (Fin m) (Fin m) ℂ)}
     (T : ↥S →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ) :
     ↥(hermitianTensorSubmodule S n) →ₗ[ℝ] ℝ where
-  toFun A := (tau T ⟨A.1, A.2.2⟩).re
+  toFun A := (tau T ⟨A.val, A.property.2⟩).re
   map_add' A B := by
-    change (tau T ⟨(A + B : ↥(hermitianTensorSubmodule S n)).1, _⟩).re = _
-    have hval : (⟨(A + B : ↥(hermitianTensorSubmodule S n)).1, (A + B).2.2⟩ :
-        ↥(tensorSubmodule S n)) = ⟨A.1, A.2.2⟩ + ⟨B.1, B.2.2⟩ := rfl
+    change (tau T ⟨(A + B : ↥(hermitianTensorSubmodule S n)).val, _⟩).re = _
+    have hval : (⟨(A + B : ↥(hermitianTensorSubmodule S n)).val, (A + B).property.2⟩ :
+        ↥(tensorSubmodule S n)) = ⟨A.val, A.property.2⟩ + ⟨B.val, B.property.2⟩ := rfl
     rw [hval, map_add, Complex.add_re]
   map_smul' c A := by
-    change (tau T ⟨(c • A : ↥(hermitianTensorSubmodule S n)).1, _⟩).re = _
-    have hval : (⟨(c • A : ↥(hermitianTensorSubmodule S n)).1, (c • A).2.2⟩ :
-        ↥(tensorSubmodule S n)) = (c : ℂ) • (⟨A.1, A.2.2⟩ : ↥(tensorSubmodule S n)) := by
+    change (tau T ⟨(c • A : ↥(hermitianTensorSubmodule S n)).val, _⟩).re = _
+    have hval : (⟨(c • A : ↥(hermitianTensorSubmodule S n)).val, (c • A).property.2⟩ :
+        ↥(tensorSubmodule S n)) = (c : ℂ) • (⟨A.val, A.property.2⟩ : ↥(tensorSubmodule S n)) := by
       apply Subtype.ext
-      change c • A.1 = (c : ℂ) • A.1
+      change c • A.val = (c : ℂ) • A.val
       ext i j; simp [Complex.real_smul]
     rw [hval, map_smul, smul_eq_mul, Complex.mul_re]
     simp
@@ -758,7 +758,6 @@ theorem reconstructedMap_eq_kraus_sum [NeZero m] [NeZero n]
         ((n : ℝ).sqrt : ℂ) * v k (p, j0) := by
       rw [star_mul', star_star]
       congr 1
-      simp
     rw [hstar]
     calc ((n : ℝ).sqrt : ℂ) * star (v k (q, i0)) * B q p *
           (((n : ℝ).sqrt : ℂ) * v k (p, j0))

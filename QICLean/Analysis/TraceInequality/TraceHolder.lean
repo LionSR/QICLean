@@ -40,7 +40,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 theorem sum_normSq_row_of_mul_conjTranspose {W : Matrix n n ℂ} (hW : W * Wᴴ = 1) (i : n) :
     ∑ j, Complex.normSq (W i j) = 1 := by
   have h := congrFun (congrFun hW i) i
-  simp only [mul_apply, conjTranspose_apply, one_apply_eq] at h
+  simp only [Matrix.mul_apply, conjTranspose_apply, one_apply_eq] at h
   have h2 : ((∑ j, Complex.normSq (W i j) : ℝ) : ℂ) = 1 := by
     rw [← h, Complex.ofReal_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -62,7 +62,7 @@ theorem trace_mul_eq_sum_mul_normSq {U V : Matrix n n ℂ} (a b : n → ℝ) :
     rw [trace_mul_comm U]
     simp only [Matrix.mul_assoc]
   rw [hcyc]
-  simp only [trace, diag, mul_apply, diagonal_apply, conjTranspose_apply, ite_mul, zero_mul,
+  simp only [trace, diag, Matrix.mul_apply, diagonal_apply, conjTranspose_apply, ite_mul, zero_mul,
     mul_ite, mul_zero, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   generalize (∑ k, star (U k i) * V k j) = c

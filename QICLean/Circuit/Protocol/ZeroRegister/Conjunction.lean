@@ -233,7 +233,7 @@ private theorem permMatrix_mem_supportedOperators_of_local {m : ℕ} {S : Finset
   have hone := one_mem (supportedOperators (Qudits (Fin m) d) S)
   have happly : ∀ x y : Fin m → Fin d, σ.permMatrix ℂ x y = (1 : Matrix _ _ ℂ) (σ x) y :=
     fun x y ↦ by
-      simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, one_apply]
+      simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Matrix.one_apply]
   refine ⟨fun x y ⟨v, hv, hne⟩ ↦ ?_, fun x y x' y' hx hy hxy hxy' ↦ ?_⟩
   · rw [happly, apply_eq_zero_of_mem_supportedOperators hone hv (by rwa [h₁ x v hv])]
   · rw [happly, happly]

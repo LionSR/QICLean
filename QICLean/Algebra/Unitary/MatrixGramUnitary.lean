@@ -193,7 +193,6 @@ private theorem inv_sqrt_star_eq_and_mul_self_of_pos
   constructor
   · rw [star_inv₀]
     congr 1
-    exact Complex.conj_ofReal _
   · rw [show ((ω : ℝ) : ℂ) =
         (Real.sqrt ω : ℂ) * (Real.sqrt ω : ℂ) by
       rw [← Complex.ofReal_mul, Real.mul_self_sqrt hω.le]]

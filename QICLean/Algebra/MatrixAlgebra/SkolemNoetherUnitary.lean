@@ -215,7 +215,7 @@ noncomputable def blockComponentStarAlgEquiv
 noncomputable abbrev matrixReindexStarAlgEquiv
     {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     (p : m ≃ n) : Matrix m m ℂ ≃⋆ₐ[ℂ] Matrix n n ℂ :=
-  reindexStarAlgEquiv p
+  reindexStarAlgEquiv ℂ ℂ p
 
 /-- The restriction of a product star-algebra equivalence to each supplied
 pair of equally sized simple matrix summands is implemented by a unitary.
@@ -245,7 +245,7 @@ theorem exists_unitary_block_implementers_of_starAlgEquiv_pi_matrix
             (U : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ) *
               Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i)) M *
                 (U : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ)ᴴ := by
-    let reindexEquiv := reindexStarAlgEquiv (finCongr (hDim i))
+    let reindexEquiv := reindexStarAlgEquiv ℂ ℂ (finCongr (hDim i))
     let componentEquiv := blockComponentStarAlgEquiv T sigma hsigma i
     let automorphism := reindexEquiv.symm.trans componentEquiv
     obtain ⟨U, hU⟩ := exists_unitary_conj_of_starAlgEquiv_matrix automorphism
@@ -295,8 +295,8 @@ theorem exists_partial_isometry_transporting_compressions
     (VP VQ : Matrix (Fin D) (Fin n) ℂ)
     (hVP_iso : VPᴴ * VP = 1) (hVP_range : VP * VPᴴ = P)
     (hVQ_iso : VQᴴ * VQ = 1) (hVQ_range : VQ * VQᴴ = Q)
-    (hφP : ∀ X : Matrix (Fin n) (Fin n) ℂ, (φP X).1 = VP * X * VPᴴ)
-    (hφQ : ∀ X : Matrix (Fin n) (Fin n) ℂ, (φQ X).1 = VQ * X * VQᴴ)
+    (hφP : ∀ X : Matrix (Fin n) (Fin n) ℂ, (φP X).val = VP * X * VPᴴ)
+    (hφQ : ∀ X : Matrix (Fin n) (Fin n) ℂ, (φQ X).val = VQ * X * VQᴴ)
     (W : Matrix.unitaryGroup (Fin n) ℂ) :
     ∃ U : MatrixAlg D,
       U = P * U * Q ∧
@@ -304,8 +304,8 @@ theorem exists_partial_isometry_transporting_compressions
       U * Uᴴ = P ∧
       ∀ X : Matrix (Fin n) (Fin n) ℂ,
         (φP ((W : Matrix (Fin n) (Fin n) ℂ) * X *
-          (W : Matrix (Fin n) (Fin n) ℂ)ᴴ)).1 =
-            U * (φQ X).1 * Uᴴ := by
+          (W : Matrix (Fin n) (Fin n) ℂ)ᴴ)).val =
+            U * (φQ X).val * Uᴴ := by
   let Wmat : Matrix (Fin n) (Fin n) ℂ := W
   let U : MatrixAlg D := VP * Wmat * VQᴴ
   have hWstarW : Wmatᴴ * Wmat = 1 := by
@@ -350,32 +350,32 @@ theorem exists_partial_isometry_implementing_corner_linearEquiv
     {D : ℕ} (P Q : MatrixAlg D)
     (hP : IsOrthogonalProjection P) (hQ : IsOrthogonalProjection Q)
     (f : cornerSubmodule Q ≃ₗ[ℂ] cornerSubmodule P)
-    (hMul : ∀ X Y : cornerSubmodule Q, (f ⟨X.1 * Y.1, by
-      have hQX : Q * X.1 = X.1 := by
+    (hMul : ∀ X Y : cornerSubmodule Q, (f ⟨X.val * Y.val, by
+      have hQX : Q * X.val = X.val := by
         calc
-          Q * X.1 = Q * (Q * X.1 * Q) := by rw [X.2]
-          _ = (Q * Q) * X.1 * Q := by simp only [Matrix.mul_assoc]
-          _ = X.1 := by rw [hQ.2, X.2]
-      have hYQ : Y.1 * Q = Y.1 := by
+          Q * X.val = Q * (Q * X.val * Q) := by rw [X.property]
+          _ = (Q * Q) * X.val * Q := by simp only [Matrix.mul_assoc]
+          _ = X.val := by rw [hQ.2, X.property]
+      have hYQ : Y.val * Q = Y.val := by
         calc
-          Y.1 * Q = (Q * Y.1 * Q) * Q := by rw [Y.2]
-          _ = Q * Y.1 * (Q * Q) := by simp only [Matrix.mul_assoc]
-          _ = Y.1 := by rw [hQ.2, Y.2]
+          Y.val * Q = (Q * Y.val * Q) * Q := by rw [Y.property]
+          _ = Q * Y.val * (Q * Q) := by simp only [Matrix.mul_assoc]
+          _ = Y.val := by rw [hQ.2, Y.property]
       calc
-        Q * (X.1 * Y.1) * Q = (Q * X.1) * (Y.1 * Q) := by
+        Q * (X.val * Y.val) * Q = (Q * X.val) * (Y.val * Q) := by
           simp only [Matrix.mul_assoc]
-        _ = X.1 * Y.1 := by rw [hQX, hYQ]⟩).1 = (f X).1 * (f Y).1)
-    (hStar : ∀ X : cornerSubmodule Q, (f ⟨X.1ᴴ, by
-      change Q * X.1ᴴ * Q = X.1ᴴ
+        _ = X.val * Y.val := by rw [hQX, hYQ]⟩).val = (f X).val * (f Y).val)
+    (hStar : ∀ X : cornerSubmodule Q, (f ⟨X.valᴴ, by
+      change Q * X.valᴴ * Q = X.valᴴ
       rw [Matrix.mul_assoc]
       simpa only [Matrix.conjTranspose_mul, hQ.1.eq,
-        Matrix.conjTranspose_conjTranspose] using congrArg Matrix.conjTranspose X.2⟩).1 =
-          (f X).1ᴴ) :
+        Matrix.conjTranspose_conjTranspose] using congrArg Matrix.conjTranspose X.property⟩).val =
+          (f X).valᴴ) :
     ∃ U : MatrixAlg D,
       U = P * U * Q ∧
       Uᴴ * U = Q ∧
       U * Uᴴ = P ∧
-      ∀ X : cornerSubmodule Q, (f X).1 = U * X.1 * Uᴴ := by
+      ∀ X : cornerSubmodule Q, (f X).val = U * X.val * Uᴴ := by
   classical
   obtain ⟨UP, SP, TP, nP, -, eSTP, eSP, hUPUP, hUPstarUP, hPdiag_std,
     hP_decomp, hPdiag_back, hPtrace, -⟩ :=
@@ -404,16 +404,16 @@ theorem exists_partial_isometry_implementing_corner_linearEquiv
   have hRank : nQ = nP := Nat.pow_left_injective (by norm_num) hsq
   subst nP
   have hφP_mul (X Y : Matrix (Fin nQ) (Fin nQ) ℂ) :
-      (φP (X * Y)).1 = (φP X).1 * (φP Y).1 := by
+      (φP (X * Y)).val = (φP X).val * (φP Y).val := by
     exact cornerCompressionExpand_mul UP eSTP eSP hUPstarUP X Y
   have hφQ_mul (X Y : Matrix (Fin nQ) (Fin nQ) ℂ) :
-      (φQ (X * Y)).1 = (φQ X).1 * (φQ Y).1 := by
+      (φQ (X * Y)).val = (φQ X).val * (φQ Y).val := by
     exact cornerCompressionExpand_mul UQ eSTQ eSQ hUQstarUQ X Y
   have hφP_star (X : Matrix (Fin nQ) (Fin nQ) ℂ) :
-      (φP Xᴴ).1 = (φP X).1ᴴ := by
+      (φP Xᴴ).val = (φP X).valᴴ := by
     exact (cornerCompressionExpand_conjTranspose UP eSTP eSP X).symm
   have hφQ_star (X : Matrix (Fin nQ) (Fin nQ) ℂ) :
-      (φQ Xᴴ).1 = (φQ X).1ᴴ := by
+      (φQ Xᴴ).val = (φQ X).valᴴ := by
     exact (cornerCompressionExpand_conjTranspose UQ eSTQ eSQ X).symm
   let g : Matrix (Fin nQ) (Fin nQ) ℂ →⋆ₙₐ[ℂ]
       Matrix (Fin nQ) (Fin nQ) ℂ :=
@@ -428,9 +428,9 @@ theorem exists_partial_isometry_implementing_corner_linearEquiv
         simp only [gLinear, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
         rw [hφP_mul]
         simp only [LinearEquiv.apply_symm_apply]
-        have hprod : φQ (X * Y) = ⟨(φQ X).1 * (φQ Y).1, by
+        have hprod : φQ (X * Y) = ⟨(φQ X).val * (φQ Y).val, by
             rw [← hφQ_mul X Y]
-            exact (φQ (X * Y)).2⟩ :=
+            exact (φQ (X * Y)).property⟩ :=
           Subtype.ext (hφQ_mul X Y)
         rw [hprod]
         exact hMul (φQ X) (φQ Y)
@@ -442,9 +442,9 @@ theorem exists_partial_isometry_implementing_corner_linearEquiv
         simp only [Matrix.star_eq_conjTranspose]
         rw [hφP_star]
         simp only [LinearEquiv.apply_symm_apply]
-        have hstarQ : φQ Xᴴ = ⟨(φQ X).1ᴴ, by
+        have hstarQ : φQ Xᴴ = ⟨(φQ X).valᴴ, by
             rw [← hφQ_star X]
-            exact (φQ Xᴴ).2⟩ :=
+            exact (φQ Xᴴ).property⟩ :=
           Subtype.ext (hφQ_star X)
         rw [hstarQ]
         exact hStar (φQ X) }
@@ -462,8 +462,8 @@ theorem exists_partial_isometry_implementing_corner_linearEquiv
       refine ⟨0, by simp [hPzero, hQzero], by simp [hQzero],
         by simp [hPzero], ?_⟩
       intro X
-      have hXzero : X.1 = 0 := by simpa [hQzero] using X.2.symm
-      have hfXzero : (f X).1 = 0 := by simpa [hPzero] using (f X).2.symm
+      have hXzero : X.val = 0 := by simpa [hQzero] using X.property.symm
+      have hfXzero : (f X).val = 0 := by simpa [hPzero] using (f X).property.symm
       simp [hXzero, hfXzero]
   | succ n =>
       obtain ⟨W, hW⟩ := Matrix.exists_unitary_conj_of_starAlgEquiv_matrix gEquiv
@@ -488,10 +488,10 @@ theorem exists_partial_isometry_implementing_corner_linearEquiv
         exact cornerCompressionExpand_one Q (UQᴴ * Q * UQ) UQ eSTQ eSQ Q0 rfl
           hQ_decomp hQdiag_back
       have hφP_apply (X : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :
-          (φP X).1 = VP * X * VPᴴ := by
+          (φP X).val = VP * X * VPᴴ := by
         exact cornerCompressionExpand_eq_isometry UP eSTP eSP X
       have hφQ_apply (X : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :
-          (φQ X).1 = VQ * X * VQᴴ := by
+          (φQ X).val = VQ * X * VQᴴ := by
         exact cornerCompressionExpand_eq_isometry UQ eSTQ eSQ X
       obtain ⟨U, hUsupp, hUstarU, hUUstar, hTransport⟩ :=
         exists_partial_isometry_transporting_compressions P Q φP φQ VP VQ

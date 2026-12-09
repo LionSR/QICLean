@@ -61,7 +61,7 @@ theorem exists_latticeChannelEventKernel_bounds {p : ℕ} (hp : 1 ≤ p)
     ∃ C c v : ℝ, 0 ≤ C ∧ 0 < c ∧ 0 ≤ v ∧
       ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
           (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
         ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
         ∀ (P : AdmissibleSupport Λ R → Prop) [DecidablePred P]
@@ -89,7 +89,12 @@ theorem exists_latticeChannelEventKernel_bounds {p : ℕ} (hp : 1 ≤ p)
   intro q _ Λ h hh hhJ a ha E₀ Ω hΩ hgap hspan P _ Aux _ _ N hN α aP k D
   obtain ⟨-, hk, -, -, -, htail, hcomp⟩ := hpos Λ h hh hhJ a ha E₀ Ω hΩ hgap hspan
   exact hbounds ↥Λ {i // P i} Aux q (planeDomainGraph Λ) aP k
-    (fun i => (hk i).1) (fun i => (hk i).2.1) (fun i => hcomp i)
+    (fun i => (hk i).1) (fun i => (hk i).2.1) (fun i => by
+      have hi := hcomp i
+      change IsSupportedOn _ _ at hi ⊢
+      convert hi using 1
+      ext x
+      simp only [aP, Finset.mem_filter, Finset.mem_univ, true_and])
     card_graphBall_planeDomainGraph_le
     (fun x => by
       exact_mod_cast (card_anchor_fiber_subtype_le a P x).trans (card_anchor_fiber_le a ha x))
@@ -244,7 +249,12 @@ theorem integrable_and_integral_siteOscillation_le_graphChannelEventKernel
       (c / 2) α N) (by positivity) hα hα₁ hv
     (graphChannelEventKernel_nonneg G a (by positivity) (c / 2) α N)
     (sum_siteOscillation_spectatorRootChannel_sub_le_graphChannelEventKernel
-      G a k hk₀ hk₁ hk hC hc hα hα₁ N hN hε)
+      G a k hk₀ hk₁ (fun i ↦ by
+        have hi := hk i
+        change IsSupportedOn _ _ at hi ⊢
+        convert hi using 1
+        ext x
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and]) hC hc hα hα₁ N hN hε)
     (graphChannelEventKernel_eq_zero_of_not_reachable G a _ _ _ _) hrow S B hB t y
 
 end ManyBody
@@ -296,7 +306,7 @@ theorem exists_latticeChannelWord_spatial_growth {p : ℕ} (hp : 1 ≤ p)
     ∃ c v : ℝ, 0 < c ∧ 0 ≤ v ∧
       ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
           (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
         ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
         ∀ (P : AdmissibleSupport Λ R → Prop) [DecidablePred P]

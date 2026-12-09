@@ -126,8 +126,8 @@ theorem physicalBuffer_ground_pair
         e.symm e.symm = K - ((2 * E₀ : ℝ) : ℂ) • 1 -
           (Δ : ℂ) • (1 - vecMulVec ψ (star ψ)) := by
       ext i j
-      simp only [K, reindex_apply, submatrix_apply, sub_apply, smul_apply,
-        one_apply, vecMulVec_apply, Pi.star_apply, e.symm.injective.eq_iff]
+      simp only [K, reindex_apply, submatrix_apply, Matrix.sub_apply, Matrix.smul_apply,
+        Matrix.one_apply, vecMulVec_apply, Pi.star_apply, e.symm.injective.eq_iff]
       rfl
     rw [hdef] at hg
     exact hg

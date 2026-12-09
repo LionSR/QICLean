@@ -62,7 +62,8 @@ theorem isUnit_iff_rank_eq_card (A : Matrix (Fin d) (Fin d) ℂ) :
     change Function.Surjective A.mulVecLin
     rw [← LinearMap.range_eq_top]
     apply Submodule.eq_top_of_finrank_eq
-    simpa [Matrix.rank] using hA
+    rw [Matrix.finrank_range_mulVecLin, Module.finrank_fin_fun]
+    exact hA
 
 /-- A scalar belongs to the spectrum of a square complex matrix exactly when
 subtracting that scalar from the matrix lowers its rank.

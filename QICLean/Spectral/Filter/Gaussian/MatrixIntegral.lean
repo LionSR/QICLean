@@ -253,8 +253,8 @@ theorem gaussianIntertwiner_add_smul_one (h : ℝ≥0) (H' H W : Matrix n n ℂ)
     gaussianIntertwiner h (H' + (c : ℂ) • 1) (H + (c : ℂ) • 1) W =
       gaussianIntertwiner h H' H W := by
   unfold gaussianIntertwiner
-  congr 1
-  funext t
+  apply MeasureTheory.integral_congr_ae
+  filter_upwards with t
   rw [hermitianUnitaryPath_add_smul_one, hermitianUnitaryPath_add_smul_one, smul_mul_assoc,
     smul_mul_assoc, mul_smul_comm, smul_smul, ← Complex.exp_add]
   have : (t * Complex.I * c + (↑(-t) * Complex.I * c) : ℂ) = 0 := by push_cast; ring
@@ -313,7 +313,7 @@ theorem inner_gaussianIntertwiner (h : ℝ≥0) {H' H : Matrix n n ℂ}
     ⟪v, toEuclideanLin (gaussianIntertwiner h H' H W) w⟫_ℂ =
       Complex.exp (-(h : ℂ) * ((E - E' : ℝ) : ℂ) ^ 2 / 2) * ⟪v, toEuclideanLin W w⟫_ℂ := by
   simpa only [EuclideanSpace.inner_eq_star_dotProduct, Matrix.ofLp_toLpLin,
-    Matrix.toLin'_apply, dotProduct_comm] using
+    dotProduct_comm] using
     dotProduct_gaussianIntertwiner_mulVec h hH' hH W hv hw
 
 end GaussianFilter
@@ -490,7 +490,7 @@ theorem gaussianIntertwiner_eq_exp_commutator (h : ℝ≥0) {H : Matrix n n ℂ}
   apply InnerProductSpace.ext_inner_left_basis hH.eigenvectorBasis.toBasis
   intro i
   simpa only [OrthonormalBasis.coe_toBasis, EuclideanSpace.inner_eq_star_dotProduct,
-    Matrix.ofLp_toLpLin, Matrix.toLin'_apply, matrixCoefficientCLM_apply, dotProduct_comm] using
+    Matrix.ofLp_toLpLin, matrixCoefficientCLM_apply, dotProduct_comm] using
     (dotProduct_gaussianIntertwiner_mulVec h hH hH W
       (SpectralFilter.mulVec_eigenvectorBasis_complex hH i)
       (SpectralFilter.mulVec_eigenvectorBasis_complex hH j)).trans

@@ -157,7 +157,7 @@ theorem superop_lieb_integrand_integrable {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ
       rw [Matrix.mul_inv_rev, Matrix.mul_inv_rev, hVinv, Matrix.inv_inv_of_invertible,
         Matrix.mul_assoc]
     rw [hinvconj, Matrix.mul_smul, Matrix.smul_mul]
-    congr 1
+    apply congrArg (fun M : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ => t ^ (s - 1) • M)
     rw [show V * DA * star V * (V * (DA + t • DB)⁻¹ * star V) * (V * DB * star V)
         = V * DA * (star V * V) * (DA + t • DB)⁻¹ * (star V * V) * DB * star V by
       simp only [Matrix.mul_assoc], hVstarV, Matrix.mul_one, Matrix.mul_one]

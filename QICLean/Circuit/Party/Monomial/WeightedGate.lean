@@ -193,7 +193,7 @@ theorem op_prepGate (L : List (ℂ × Monomial D A B)) :
   induction L with
   | nil =>
     ext y x
-    simp [prepGate, gateEquiv, inventoryVector, one_apply]
+    simp [prepGate, gateEquiv, inventoryVector, Matrix.one_apply]
   | cons t L ih =>
     change Word.op ((prepGate m L).comp (prepStack m t.2.chainEffects (gateOut m L))) = _
     rw [Word.op_comp, Monomial.op_prepStack, ih, reindex_symm_prepMatrix, reindex_symm_prepMatrix,
@@ -242,7 +242,8 @@ theorem termList_toGate (L : List (ℂ × Monomial D A B)) :
         id_eq, Equiv.coe_prodComm, Prod.map_apply, Prod.swap_prod_mk, Equiv.prodAssoc_symm_apply,
         Equiv.refl_symm, Equiv.refl_apply, Equiv.symm_symm, submatrix_apply,
         Equiv.apply_symm_apply, kroneckerMap_apply, prepMatrix_apply, Equiv.prodComm_apply,
-        Prod.snd_swap, Prod.fst_swap, one_apply, mul_ite, mul_one, mul_zero, Equiv.symm_trans,
+        Prod.snd_swap, Prod.fst_swap, Matrix.one_apply, mul_ite, mul_one, mul_zero,
+          Equiv.symm_trans,
         Equiv.coe_trans, Function.comp_apply, ite_mul, zero_mul, Finset.sum_ite_eq,
         Finset.mem_univ, ↓reduceIte]
       refine Eq.trans ?_ (sum_ite_eq_mul (ι := Config B) _ _ _).symm
@@ -254,14 +255,13 @@ theorem termList_toGate (L : List (ℂ × Monomial D A B)) :
       ext r x
       obtain ⟨y, rfl⟩ := (gateEquiv m (t :: L)).surjective r
       simp only [gateEquiv, Monomial.stackEquiv, prodPrependEquiv, reindex_apply,
-        submatrix_apply, mul_apply, Equiv.trans_apply]
+        submatrix_apply, Equiv.trans_apply]
       simp only [Equiv.symm_trans, Equiv.prodCongr_symm, Equiv.refl_symm, Equiv.prodComm_symm,
         Equiv.coe_trans, Equiv.prodCongr_apply, Equiv.coe_refl, Equiv.coe_prodComm,
         Function.comp_apply, Equiv.prodAssoc_apply, Prod.map_fst, Prod.map_snd, id_eq,
         Prod.map_apply, Prod.swap_prod_mk, submatrix_apply, Equiv.prodAssoc_symm_apply,
         Prod.mk.eta, prepMatrix_prodComm_mul_apply, Equiv.symm_apply_apply, Equiv.symm_symm,
-        Equiv.trans_apply, Equiv.refl_apply, prepMatrix_apply, Equiv.prodComm_apply,
-        Prod.snd_swap, Prod.fst_swap]
+        Equiv.trans_apply, Equiv.refl_apply]
       refine Eq.trans ?_ (sum_ite_eq_mul (ι := Config (gateOut m L)) _ _ _).symm
       rfl
 

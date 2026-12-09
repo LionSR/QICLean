@@ -52,6 +52,69 @@ local notation "Mat4" => Matrix (Fin 4) (Fin 4) ℂ
 
 /-! ### Case B2 (\(P_0 = P_1\), \(\beta = 0\)) -/
 
+private theorem c4_equalProducts_norm_contradiction
+    {t : Fin 4 → ℝ} {v₀ v₁ v₂ v₃ : Fin 4}
+    (ht_pos : ∀ j, 0 < t j) (ht_inj : Function.Injective t)
+    (h02 : v₀ ≠ v₂) (h13 : v₁ ≠ v₃) (hP_eq : t v₀ * t v₂ = t v₁ * t v₃)
+    {β' γ cN dL : ℂ} (hβ'n : star β' * β' = 1) (hγn : star γ * γ = 1)
+    (hcN_eq : cN = ((t v₀ * t v₂ : ℝ) : ℂ) * dL)
+    (hcN_sq : Complex.normSq cN = t v₀ * t v₂)
+    (hc11_eq : (β' * γ - 1) * (1 + ((t v₀ * t v₂ : ℝ) : ℂ) * (star dL * dL)) =
+      -(dL * (((t v₀ + t v₂) + (t v₁ + t v₃) : ℝ) : ℂ))) : False := by
+  let P₀ : ℝ := t v₀ * t v₂
+  let S₀ : ℝ := t v₀ + t v₂
+  let S₁ : ℝ := t v₁ + t v₃
+  have hP₀_pos : 0 < P₀ := mul_pos (ht_pos v₀) (ht_pos v₂)
+  have hdL_sq : P₀ * Complex.normSq dL = 1 := by
+    have h1 := Complex.normSq_mul (P₀ : ℂ) dL
+    rw [← hcN_eq, hcN_sq, Complex.normSq_ofReal] at h1
+    exact mul_left_cancel₀ hP₀_pos.ne' (by linarith)
+  have hdL_eqC : (P₀ : ℂ) * (star dL * dL) = 1 := by
+    rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, ← Complex.ofReal_mul, hdL_sq,
+      Complex.ofReal_one]
+  rw [hdL_eqC] at hc11_eq
+  have hnorm_eq := congrArg Complex.normSq hc11_eq
+  have hLHS_le : Complex.normSq ((β' * γ - 1) * (1 + 1)) ≤ 16 := by
+    rw [Complex.normSq_mul, show (1 + 1 : ℂ) = ((2 : ℝ) : ℂ) by norm_num, Complex.normSq_ofReal]
+    have hunit : Complex.normSq (β' * γ) = 1 := by
+      have hb' : Complex.normSq β' = 1 := by
+        have h := congrArg Complex.re hβ'n
+        simpa [Complex.star_def, ← Complex.normSq_eq_conj_mul_self] using h
+      have hg : Complex.normSq γ = 1 := by
+        have h := congrArg Complex.re hγn
+        simpa [Complex.star_def, ← Complex.normSq_eq_conj_mul_self] using h
+      rw [Complex.normSq_mul, hb', hg, mul_one]
+    rw [Complex.normSq_apply] at hunit ⊢
+    simp only [Complex.sub_re, Complex.one_re, Complex.sub_im, Complex.one_im, sub_zero]
+    have hid : (((β' * γ).re - 1) * ((β' * γ).re - 1) + (β' * γ).im * (β' * γ).im) * (2 * 2) =
+        16 - 4 * ((β' * γ).re + 1) ^ 2 +
+          8 * ((β' * γ).re * (β' * γ).re + (β' * γ).im * (β' * γ).im - 1) -
+          4 * (β' * γ).im ^ 2 := by ring
+    linarith [sq_nonneg ((β' * γ).re + 1), sq_nonneg (β' * γ).im]
+  have hRHS_eq : Complex.normSq (-(dL * ((S₀ + S₁ : ℝ) : ℂ))) =
+      Complex.normSq dL * (S₀ + S₁) ^ 2 := by
+    rw [Complex.normSq_neg, Complex.normSq_mul, Complex.normSq_ofReal, sq]
+  rw [hRHS_eq] at hnorm_eq
+  have hS_gt : 16 * P₀ < (S₀ + S₁) ^ 2 := by
+    have hS0 : 4 * P₀ < S₀ ^ 2 := by
+      have : S₀ ^ 2 - 4 * P₀ = (t v₀ - t v₂) ^ 2 := by simp only [S₀, P₀]; ring
+      linarith [sq_pos_of_ne_zero (sub_ne_zero.mpr fun h ↦ h02 (ht_inj h))]
+    have hS1 : 4 * P₀ < S₁ ^ 2 := by
+      have : S₁ ^ 2 - 4 * P₀ = (t v₁ - t v₃) ^ 2 := by simp only [S₁, P₀, hP_eq]; ring
+      linarith [sq_pos_of_ne_zero (sub_ne_zero.mpr fun h ↦ h13 (ht_inj h))]
+    have h4 : (4 * P₀) * (4 * P₀) < S₀ ^ 2 * S₁ ^ 2 :=
+      mul_lt_mul'' hS0 hS1 (by positivity) (by positivity)
+    have hprod_lt : 4 * P₀ < S₀ * S₁ := by
+      by_contra hle; push Not at hle
+      have hpos : 0 ≤ S₀ * S₁ := mul_nonneg (by linarith [ht_pos v₀, ht_pos v₂])
+        (by linarith [ht_pos v₁, ht_pos v₃])
+      linarith [mul_le_mul hle hle hpos (by linarith)]
+    linarith [sq_nonneg (S₀ - S₁)]
+  have h16 : 16 * P₀ < P₀ * (Complex.normSq dL * (S₀ + S₁) ^ 2) := by
+    rw [show P₀ * (Complex.normSq dL * (S₀ + S₁) ^ 2) =
+      (P₀ * Complex.normSq dL) * (S₀ + S₁) ^ 2 by ring, hdL_sq, one_mul]; exact hS_gt
+  linarith [mul_le_mul_of_nonneg_left (hnorm_eq ▸ hLHS_le) hP₀_pos.le]
+
 /-- **Case B2 (\(P_0 = P_1\)) closure on \(C_4\).** No non-degenerate \(C_4\) biquadratic
 solution can have equal opposite products \(t_{v_0} t_{v_2} = t_{v_1} t_{v_3}\). -/
 theorem not_c4_biquad_caseB2 {L N : Mat4} {t : Fin 4 → ℝ}
@@ -246,55 +309,8 @@ theorem not_c4_biquad_caseB2 {L N : Mat4} {t : Fin 4 → ℝ}
       (t v₁ - t v₃) * (Complex.normSq cN - t v₁ * t v₃) = 0)).resolve_left
       (sub_ne_zero.mpr fun h ↦ h13 (ht_inj h)))
     exact hsq.trans hP_eq.symm
-  have hdL_sq : P₀ * Complex.normSq dL = 1 := by
-    have h1 := Complex.normSq_mul (P₀ : ℂ) dL
-    rw [← hcN_eq, hcN_sq, Complex.normSq_ofReal] at h1
-    exact mul_left_cancel₀ hP₀_pos.ne' (by linarith)
-  have hdL_eqC : (P₀ : ℂ) * (star dL * dL) = 1 := by
-    rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, ← Complex.ofReal_mul, hdL_sq,
-      Complex.ofReal_one]
-  rw [hdL_eqC] at hc11_eq
-  have hnorm_eq := congrArg Complex.normSq hc11_eq
-  have hLHS_le : Complex.normSq ((β' * γ - 1) * (1 + 1)) ≤ 16 := by
-    rw [Complex.normSq_mul, show (1 + 1 : ℂ) = ((2 : ℝ) : ℂ) by norm_num, Complex.normSq_ofReal]
-    have hunit : Complex.normSq (β' * γ) = 1 := by
-      have hb' : Complex.normSq β' = 1 := by
-        have h := congrArg Complex.re hβ'n
-        simpa [Complex.star_def, ← Complex.normSq_eq_conj_mul_self] using h
-      have hg : Complex.normSq γ = 1 := by
-        have h := congrArg Complex.re hγn
-        simpa [Complex.star_def, ← Complex.normSq_eq_conj_mul_self] using h
-      rw [Complex.normSq_mul, hb', hg, mul_one]
-    rw [Complex.normSq_apply] at hunit ⊢
-    simp only [Complex.sub_re, Complex.one_re, Complex.sub_im, Complex.one_im, sub_zero]
-    have hid : (((β' * γ).re - 1) * ((β' * γ).re - 1) + (β' * γ).im * (β' * γ).im) * (2 * 2) =
-        16 - 4 * ((β' * γ).re + 1) ^ 2 +
-          8 * ((β' * γ).re * (β' * γ).re + (β' * γ).im * (β' * γ).im - 1) -
-          4 * (β' * γ).im ^ 2 := by ring
-    linarith [sq_nonneg ((β' * γ).re + 1), sq_nonneg (β' * γ).im]
-  have hRHS_eq : Complex.normSq (-(dL * ((S₀ + S₁ : ℝ) : ℂ))) =
-      Complex.normSq dL * (S₀ + S₁) ^ 2 := by
-    rw [Complex.normSq_neg, Complex.normSq_mul, Complex.normSq_ofReal, sq]
-  rw [hRHS_eq] at hnorm_eq
-  have hS_gt : 16 * P₀ < (S₀ + S₁) ^ 2 := by
-    have hS0 : 4 * P₀ < S₀ ^ 2 := by
-      have : S₀ ^ 2 - 4 * P₀ = (t v₀ - t v₂) ^ 2 := by simp only [S₀, P₀]; ring
-      linarith [sq_pos_of_ne_zero (sub_ne_zero.mpr fun h ↦ h02 (ht_inj h))]
-    have hS1 : 4 * P₀ < S₁ ^ 2 := by
-      have : S₁ ^ 2 - 4 * P₀ = (t v₁ - t v₃) ^ 2 := by simp only [S₁, P₀, hP_eq]; ring
-      linarith [sq_pos_of_ne_zero (sub_ne_zero.mpr fun h ↦ h13 (ht_inj h))]
-    have h4 : (4 * P₀) * (4 * P₀) < S₀ ^ 2 * S₁ ^ 2 :=
-      mul_lt_mul'' hS0 hS1 (by positivity) (by positivity)
-    have hprod_lt : 4 * P₀ < S₀ * S₁ := by
-      by_contra hle; push Not at hle
-      have hpos : 0 ≤ S₀ * S₁ := mul_nonneg (by linarith [ht_pos v₀, ht_pos v₂])
-        (by linarith [ht_pos v₁, ht_pos v₃])
-      linarith [mul_le_mul hle hle hpos (by linarith)]
-    linarith [sq_nonneg (S₀ - S₁)]
-  have h16 : 16 * P₀ < P₀ * (Complex.normSq dL * (S₀ + S₁) ^ 2) := by
-    rw [show P₀ * (Complex.normSq dL * (S₀ + S₁) ^ 2) =
-      (P₀ * Complex.normSq dL) * (S₀ + S₁) ^ 2 by ring, hdL_sq, one_mul]; exact hS_gt
-  linarith [mul_le_mul_of_nonneg_left (hnorm_eq ▸ hLHS_le) hP₀_pos.le]
+  exact c4_equalProducts_norm_contradiction ht_pos ht_inj h02 h13 hP_eq
+    hβ'n hγn hcN_eq hcN_sq hc11_eq
 
 /-! ### Case B1 (\(P_0 \neq P_1\), \(\beta \neq 0\)): pinning and ordering exclusion -/
 
@@ -328,6 +344,53 @@ private lemma b1_cos_algebra_id {P₀ P₁ S₀ S₁ R Δ₄ : ℝ} {β β' γ �
   rw [hsub] at h1
   linear_combination -h1
 
+private theorem b1_pinned_cosine_bound {P₀ P₁ S₀ S₁ R Δ₄ : ℝ} {β : ℂ}
+    (hR_pos : 0 < R) (hβ_sq_pos : 0 < (star β * β).re) (hP10_ne : P₁ - P₀ ≠ 0)
+    (hpin : R * Δ₄ * (star β * β).re = (P₁ - P₀) ^ 2)
+    (hid : (β + star β) * (((P₁ - P₀ : ℝ) : ℂ) ^ 2 + (R : ℂ) * (Δ₄ : ℂ) * (star β * β)) =
+      (star β * β) * ((P₁ - P₀ : ℝ) : ℂ) * ((P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2 : ℝ) : ℂ)) :
+    0 < Δ₄ ∧
+      4 * (P₁ - P₀) * β.re = (star β * β).re * (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2) ∧
+      (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2) ^ 2 ≤ 16 * R * Δ₄ := by
+  have hΔ₄_pos : 0 < Δ₄ := by
+    have hpos : 0 < (R * (star β * β).re) * Δ₄ := by
+      have : (R * (star β * β).re) * Δ₄ = (P₁ - P₀) ^ 2 := by linarith
+      rw [this]; exact sq_pos_of_ne_zero hP10_ne
+    exact pos_of_mul_pos_right hpos (mul_pos hR_pos hβ_sq_pos).le
+  have hcos_eq : 4 * (P₁ - P₀) * β.re = (star β * β).re * (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2) := by
+    have h5 := hid
+    have hre' : 2 * β.re * ((P₁ - P₀) ^ 2 + R * Δ₄ * (star β * β).re) =
+        (star β * β).re * (P₁ - P₀) * (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2) := by
+      have h5' : (((2 * β.re * ((P₁ - P₀) ^ 2 + R * Δ₄ * (star β * β).re) : ℝ) : ℂ)) =
+          (((star β * β).re * (P₁ - P₀) * (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2) : ℝ) : ℂ) := by
+        rw [show β + star β = ((2 * β.re : ℝ) : ℂ) from Complex.ext (by simp; ring) (by simp),
+          show star β * β = (((star β * β).re : ℝ) : ℂ) from by
+            rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re]]
+          at h5
+        push_cast at h5 ⊢; linear_combination h5
+      exact Complex.ofReal_injective h5'
+    rw [hpin] at hre'
+    have hfac : (P₁ - P₀) * (4 * (P₁ - P₀) * β.re -
+        (star β * β).re * (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2)) = 0 := by linarith
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hfac).resolve_left hP10_ne)
+  have hbound : (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2) ^ 2 ≤ 16 * R * Δ₄ := by
+    have hre_le : β.re ^ 2 ≤ (star β * β).re := by
+      rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re, sq]
+      exact Complex.re_sq_le_normSq β
+    have h1 : (star β * β).re ^ 2 * (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2) ^ 2 =
+        16 * (P₁ - P₀) ^ 2 * β.re ^ 2 := by
+      linear_combination -(4 * (P₁ - P₀) * β.re +
+        (star β * β).re * (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2)) * hcos_eq
+    have hsq : (star β * β).re ^ 2 * (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2) ^ 2 ≤
+        (star β * β).re ^ 2 * (16 * R * Δ₄) := by
+      have h2 : 16 * (P₁ - P₀) ^ 2 * β.re ^ 2 ≤ 16 * (P₁ - P₀) ^ 2 * (star β * β).re :=
+        mul_le_mul_of_nonneg_left hre_le (by positivity)
+      rw [h1]; rw [← hpin] at h2 ⊢; linarith
+    exact le_of_mul_le_mul_left hsq (sq_pos_of_ne_zero hβ_sq_pos.ne')
+  exact ⟨hΔ₄_pos, hcos_eq, hbound⟩
+
+set_option maxHeartbeats 400000 in
+-- The pairwise non-edge Gram calculations exceed the default elaboration budget.
 /-- **Case B1 (\(P_0 \neq P_1\)) pinning and cosine bound on \(C_4\).** When
 \(t_{v_0} t_{v_2} \neq t_{v_1} t_{v_3}\), the \(\dagger\)-involution, \(C_4\) biquadratic
 coefficients, and non-edge Gram equations pin \(R \Delta_4 |\beta|^2 = (P_1 - P_0)^2\), forcing
@@ -517,52 +580,20 @@ theorem c4_biquad_caseB1_pinned {L N : Mat4} {t : Fin 4 → ℝ}
           exact ⟨fun h1 ↦ huniq v₂ v₁ h12.symm h2 h1, fun h3 ↦ huniq v₂ v₃ h23 h2 h3⟩
       exact hpin_pair v₁ v₀ v₃ v₂ h01.symm h12 h03 h02 h23.symm
         (Or.inr ⟨rfl, rfl, rfl, rfl⟩) ha13.1 ha13.2 he01 he03 hG22_13 hG33_13
-  have hΔ₄_pos : 0 < Δ₄ := by
-    have hpos : 0 < (R * (star β * β).re) * Δ₄ := by
-      have : (R * (star β * β).re) * Δ₄ = (P₁ - P₀) ^ 2 := by linarith
-      rw [this]; exact sq_pos_of_ne_zero hP10_ne
-    exact pos_of_mul_pos_right hpos (mul_pos hR_pos hβ_sq_pos).le
-  have hcos_eq : 4 * (P₁ - P₀) * β.re = (star β * β).re * (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2) := by
-    have hcN' : cN = κ * ((R * (S₁ - S₀) : ℝ) : ℂ) := by
-      simp only [R, P₀, P₁, S₀, S₁]; push_cast; linear_combination hc01
-    have hdL' : dL = κ * ((P₀ * S₁ - P₁ * S₀ : ℝ) : ℂ) := by
-      simp only [P₀, P₁, S₀, S₁]; push_cast; linear_combination hc21
-    have hcL' : cL * γ = cN * β - dL := by linear_combination -hc12 + hc21
-    have hdN' : β' * dN = γ' * dL - cN := by linear_combination -hc10 + hc01
-    have hc11' : (β' * γ - γ' * β) - 1 + (cL * dN - cN * dL) =
-        κ * ((P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2 : ℝ) : ℂ) := by
-      simp only [P₀, P₁, S₀, S₁]; push_cast; linear_combination hc11
-    have h5 := b1_cos_algebra_id (P₀ := P₀) (P₁ := P₁) (S₀ := S₀) (S₁ := S₁) (R := R) (Δ₄ := Δ₄)
-      hP10_ne rfl (by simp only [P₀, P₁, S₀, S₁, Δ₄]; ring)
-      hβ_ne hβ'_ne hγ_ne hβ'_sqC hγ_eq hγ'_eq hκP hcN' hdL' hcL' hdN' hc11'
-    have hre' : 2 * β.re * ((P₁ - P₀) ^ 2 + R * Δ₄ * (star β * β).re) =
-        (star β * β).re * (P₁ - P₀) * (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2) := by
-      have h5' : (((2 * β.re * ((P₁ - P₀) ^ 2 + R * Δ₄ * (star β * β).re) : ℝ) : ℂ)) =
-          (((star β * β).re * (P₁ - P₀) * (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2) : ℝ) : ℂ) := by
-        rw [show β + star β = ((2 * β.re : ℝ) : ℂ) from Complex.ext (by simp; ring) (by simp),
-          show star β * β = (((star β * β).re : ℝ) : ℂ) from by
-            rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re]]
-          at h5
-        push_cast at h5 ⊢; linear_combination h5
-      exact Complex.ofReal_injective h5'
-    rw [hpin] at hre'
-    have hfac : (P₁ - P₀) * (4 * (P₁ - P₀) * β.re -
-        (star β * β).re * (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2)) = 0 := by linarith
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hfac).resolve_left hP10_ne)
-  have hbound : (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2) ^ 2 ≤ 16 * R * Δ₄ := by
-    have hre_le : β.re ^ 2 ≤ (star β * β).re := by
-      rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re, sq]
-      exact Complex.re_sq_le_normSq β
-    have h1 : (star β * β).re ^ 2 * (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2) ^ 2 =
-        16 * (P₁ - P₀) ^ 2 * β.re ^ 2 := by
-      linear_combination -(4 * (P₁ - P₀) * β.re +
-        (star β * β).re * (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2)) * hcos_eq
-    have hsq : (star β * β).re ^ 2 * (P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2) ^ 2 ≤
-        (star β * β).re ^ 2 * (16 * R * Δ₄) := by
-      have h2 : 16 * (P₁ - P₀) ^ 2 * β.re ^ 2 ≤ 16 * (P₁ - P₀) ^ 2 * (star β * β).re :=
-        mul_le_mul_of_nonneg_left hre_le (by positivity)
-      rw [h1]; rw [← hpin] at h2 ⊢; linarith
-    exact le_of_mul_le_mul_left hsq (sq_pos_of_ne_zero hβ_sq_pos.ne')
+  have hcN' : cN = κ * ((R * (S₁ - S₀) : ℝ) : ℂ) := by
+    simp only [R, P₀, P₁, S₀, S₁]; push_cast; linear_combination hc01
+  have hdL' : dL = κ * ((P₀ * S₁ - P₁ * S₀ : ℝ) : ℂ) := by
+    simp only [P₀, P₁, S₀, S₁]; push_cast; linear_combination hc21
+  have hcL' : cL * γ = cN * β - dL := by linear_combination -hc12 + hc21
+  have hdN' : β' * dN = γ' * dL - cN := by linear_combination -hc10 + hc01
+  have hc11' : (β' * γ - γ' * β) - 1 + (cL * dN - cN * dL) =
+      κ * ((P₁ * S₀ ^ 2 - P₀ * S₁ ^ 2 : ℝ) : ℂ) := by
+    simp only [P₀, P₁, S₀, S₁]; push_cast; linear_combination hc11
+  have h5 := b1_cos_algebra_id (P₀ := P₀) (P₁ := P₁) (S₀ := S₀) (S₁ := S₁) (R := R) (Δ₄ := Δ₄)
+    hP10_ne rfl (by simp only [P₀, P₁, S₀, S₁, Δ₄]; ring)
+    hβ_ne hβ'_ne hγ_ne hβ'_sqC hγ_eq hγ'_eq hκP hcN' hdL' hcL' hdN' hc11'
+  obtain ⟨hΔ₄_pos, hcos_eq, hbound⟩ :=
+    b1_pinned_cosine_bound hR_pos hβ_sq_pos hP10_ne hpin h5
   exact ⟨hβ_ne, hβ'_ne, hγ_ne, hdetJ_ne, hγ'_eq, hpin, hΔ₄_pos, hcos_eq, hbound⟩
 
 private lemma b1_nested_strict {a b c d : ℝ}

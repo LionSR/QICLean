@@ -117,12 +117,12 @@ theorem commute_diagOp_of_commute_tensorPow_rotation {P J : Matrix Ω Ω ℂ}
   ext x y
   have hd1 : HasDerivAt (fun θ : ℝ => (X * tensorPow (k := k) (rotation P J θ)) x y)
       (∑ z, X x z * diagOp J z y) 0 := by
-    simp only [mul_apply]
+    simp only [Matrix.mul_apply]
     exact HasDerivAt.fun_sum fun z _ =>
       (hasDerivAt_tensorPow_rotation_apply P J z y).const_mul (X x z)
   have hd2 : HasDerivAt (fun θ : ℝ => (tensorPow (k := k) (rotation P J θ) * X) x y)
       (∑ z, diagOp J x z * X z y) 0 := by
-    simp only [mul_apply]
+    simp only [Matrix.mul_apply]
     exact HasDerivAt.fun_sum fun z _ =>
       (hasDerivAt_tensorPow_rotation_apply P J x z).mul_const (X z y)
   have hzero : HasDerivAt (fun θ : ℝ => (X * tensorPow (k := k) (rotation P J θ)) x y -
@@ -132,7 +132,7 @@ theorem commute_diagOp_of_commute_tensorPow_rotation {P J : Matrix Ω Ω ℂ}
       funext θ; rw [(hX θ).eq, sub_self]
     rw [this]; exact hasDerivAt_const _ _
   have := (hd1.sub hd2).unique hzero
-  rw [mul_apply, mul_apply]
+  rw [Matrix.mul_apply, Matrix.mul_apply]
   exact sub_eq_zero.mp this
 
 /-! ### The three families of rotations -/

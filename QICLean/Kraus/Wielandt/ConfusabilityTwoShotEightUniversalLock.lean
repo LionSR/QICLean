@@ -99,6 +99,8 @@ private lemma orthProj_sub_rank_add {Q E : Mat8} (hQidem : Q * Q = Q)
   have hgr := Submodule.finrank_sup_add_finrank_inf_eq
     (LinearMap.range (Q - E).mulVecLin) (LinearMap.range E.mulVecLin)
   rw [hsup, hinf, finrank_bot, add_zero] at hgr
+  rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin,
+    Matrix.finrank_range_mulVecLin] at hgr
   exact ⟨hRidem, hgr.symm⟩
 
 /-- **\(4 \times 4\) bilinear orthogonality ceiling at \(D = 8\).** Let
@@ -140,8 +142,9 @@ theorem not_rank_three_bilinear_orth_of_finrank_ge_thirteen
     exists_orthProj_onto_submodule (LinearMap.range M₀.mulVecLin)
   obtain ⟨PF, hPFh, hPFidem, hPFrank, hPFrange⟩ :=
     exists_orthProj_onto_submodule (LinearMap.range M₀ᴴ.mulVecLin)
-  have hPE_rk : PE.rank = M₀.rank := hPErank
-  have hPF_rk : PF.rank = M₀.rank := hPFrank.trans (rank_conjTranspose M₀)
+  have hPE_rk : PE.rank = M₀.rank := hPErank.trans (Matrix.finrank_range_mulVecLin _)
+  have hPF_rk : PF.rank = M₀.rank :=
+    hPFrank.trans ((Matrix.finrank_range_mulVecLin _).trans (rank_conjTranspose M₀))
   have hQ'PE : Q' * PE = PE := proj_mul_eq_self_of_col_mem_range hQ'idem fun j ↦ by
     obtain ⟨v, hv⟩ : PE.col j ∈ LinearMap.range M₀.mulVecLin :=
       hPErange ▸ ⟨Pi.single j 1, by ext a; simp⟩
@@ -184,7 +187,7 @@ theorem not_rank_three_bilinear_orth_of_finrank_ge_thirteen
       obtain ⟨v, hv⟩ : PE.col i ∈ LinearMap.range M₀.mulVecLin :=
         hPErange ▸ ⟨Pi.single i 1, by ext a; simp⟩
       have h1 : (PE * X) i j = dotProduct (star (PE.col i)) (X.col j) := by
-        simp [mul_apply, dotProduct, col_apply,
+        simp [Matrix.mul_apply, dotProduct, col_apply,
           fun k ↦ by simpa [conjTranspose_apply] using congrFun (congrFun hPEh.symm i) k]
       rw [h1, ← hv, mulVecLin_apply, star_mulVec, ← dotProduct_mulVec,
         show M₀ᴴ *ᵥ X.col j = 0 by
@@ -286,7 +289,9 @@ theorem not_rank_three_bilinear_orth_of_finrank_ge_thirteen
 
 /-! ### Universal \(D = 8\) two-shot compression and right-kernel locks -/
 
-private lemma two_lt_rank_of_mem_confSpan_twoShot_eight_univ {ι : Type*} [Fintype ι]
+/-- A two-shot zero-error bit in dimension eight forces the confusability span to avoid ranks
+one and two. -/
+theorem two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight {ι : Type*} [Fintype ι]
     (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
     (hbit : HasKShotZeroErrorBit 2 (mapLM K)) :
     ∀ A ∈ confusabilitySpan K, A ≠ 0 → 2 < A.rank := by
@@ -325,10 +330,11 @@ theorem finrank_s11_add_uprime_le_sixteen_of_eq_eight {ι : Type*}
   have hP4 : P.rank = 4 := by
     have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change B.rank + _ = 8 at hrn; change Module.finrank ℂ (LinearMap.range P.mulVecLin) = 4
-    rw [hPrange]; omega
+    rw [Matrix.finrank_range_mulVecLin] at hrn
+    rw [← Matrix.finrank_range_mulVecLin, hPrange]
+    omega
   have hP'4 : P'.rank = 4 := by
-    change Module.finrank ℂ (LinearMap.range P'.mulVecLin) = 4; rw [hP'range]; exact hB4
+    rw [← Matrix.finrank_range_mulVecLin, hP'range, Matrix.finrank_range_mulVecLin, hB4]
   have hP'B : P' * B = B := proj_mul_eq_self_of_col_mem_range hP'idem fun j ↦
     hP'range.symm ▸ ⟨Pi.single j 1, by ext a; simp⟩
   have hBP : B * P = 0 := by
@@ -407,6 +413,46 @@ theorem finrank_s11_add_uprime_le_sixteen_of_eq_eight {ι : Type*}
       fun _ ⟨A, _, hEq⟩ ↦ ⟨A, hEq⟩) hBU'_le)
   omega
 
+/-- Compressing a supported matrix to a basis spanning the projection range preserves rank. -/
+theorem rank_basis_compression_of_proj_supported {Q Y : Mat8} {VQ : Mat84}
+    (hQidem : Q * Q = Q) (hVQ_ran : LinearMap.range VQ.mulVecLin = LinearMap.range Q.mulVecLin)
+    (hQYQ : Q * Y * Q = Y) : (VQᴴ * Y * VQ).rank = Y.rank := by
+  have hYQ_ran : LinearMap.range (Y * VQ).mulVecLin = LinearMap.range Y.mulVecLin := by
+    refine le_antisymm ?_ ?_
+    · rintro _ ⟨c, rfl⟩; exact ⟨VQ *ᵥ c, by simp [mulVec_mulVec]⟩
+    · rintro _ ⟨v, rfl⟩
+      obtain ⟨c, hc⟩ : Q *ᵥ v ∈ LinearMap.range VQ.mulVecLin := hVQ_ran.symm ▸ ⟨v, rfl⟩
+      refine ⟨c, ?_⟩
+      change (Y * VQ) *ᵥ c = Y *ᵥ v
+      rw [← mulVec_mulVec, show VQ *ᵥ c = Q *ᵥ v from hc, mulVec_mulVec,
+        show Y * Q = Y by rw [← hQYQ, Matrix.mul_assoc, hQidem]]
+  have hVQh_inj : ∀ z ∈ LinearMap.range (Y * VQ).mulVecLin, VQᴴ *ᵥ z = 0 → z = 0 := by
+    intro z hz h0
+    have hzQ : z ∈ LinearMap.range Q.mulVecLin := by
+      rw [hYQ_ran] at hz; obtain ⟨v, rfl⟩ := hz
+      exact ⟨Y *ᵥ v, by
+        change Q *ᵥ (Y *ᵥ v) = Y *ᵥ v
+        rw [mulVec_mulVec, show Q * Y = Y by
+          rw [← hQYQ, ← Matrix.mul_assoc Q (Q * Y), ← Matrix.mul_assoc Q Q, hQidem]]⟩
+    obtain ⟨c, hc⟩ : z ∈ LinearMap.range VQ.mulVecLin := hVQ_ran.symm ▸ hzQ
+    refine eq_zero_of_dotProduct_star_self_zero ?_
+    rw [← hc, mulVecLin_apply, star_mulVec, ← dotProduct_mulVec,
+      show VQᴴ *ᵥ (VQ *ᵥ c) = 0 by rw [show VQ *ᵥ c = z from hc]; exact h0, dotProduct_zero]
+  have hker_zero :
+      LinearMap.ker (VQᴴ.mulVecLin.domRestrict (LinearMap.range (Y * VQ).mulVecLin)) = ⊥ := by
+    rw [eq_bot_iff]; rintro ⟨z, hz⟩ h0; rw [Submodule.mem_bot]
+    exact Subtype.ext (hVQh_inj z hz h0)
+  have hrn := LinearMap.finrank_range_add_finrank_ker
+    (VQᴴ.mulVecLin.domRestrict (LinearMap.range (Y * VQ).mulVecLin))
+  have hran_eq : LinearMap.range (VQᴴ.mulVecLin.domRestrict
+      (LinearMap.range (Y * VQ).mulVecLin)) = LinearMap.range (VQᴴ * Y * VQ).mulVecLin := by
+    ext u; constructor
+    · rintro ⟨⟨_, ⟨c, rfl⟩⟩, rfl⟩; exact ⟨c, by simp [mulVec_mulVec, Matrix.mul_assoc]⟩
+    · rintro ⟨c, rfl⟩
+      exact ⟨⟨(Y * VQ) *ᵥ c, ⟨c, rfl⟩⟩, by simp [mulVec_mulVec, Matrix.mul_assoc]⟩
+  rw [hran_eq, hker_zero, finrank_bot, add_zero, hYQ_ran] at hrn
+  simpa only [Matrix.finrank_range_mulVecLin] using hrn
+
 /-- **Universal \(D = 8\) two-shot compression and right-kernel lock (without trace
 preservation).** Under `HasKShotZeroErrorBit 2 (mapLM K)` on \(M_8(\mathbb{C})\) (for all
 \(\operatorname{krausRank}(K) \in \{15, 16\}\) and \(\dim_{\mathbb{C}} W \in \{32, 33\}\)),
@@ -445,10 +491,11 @@ theorem universal_projCompress_eq_twelve_of_twoShot_eq_eight {ι : Type*} [Finty
   have hP4 : P.rank = 4 := by
     have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change B.rank + _ = 8 at hrn; change Module.finrank ℂ (LinearMap.range P.mulVecLin) = 4
-    rw [hPrange]; omega
+    rw [Matrix.finrank_range_mulVecLin] at hrn
+    rw [← Matrix.finrank_range_mulVecLin, hPrange]
+    omega
   have hP'4 : P'.rank = 4 := by
-    change Module.finrank ℂ (LinearMap.range P'.mulVecLin) = 4; rw [hP'range]; exact hB4
+    rw [← Matrix.finrank_range_mulVecLin, hP'range, Matrix.finrank_range_mulVecLin, hB4]
   set Q : Mat8 := 1 - P
   have hQh : Qᴴ = Q := by simp [Q, hPh]
   have hQidem : Q * Q = Q := by simp [Q, mul_sub, sub_mul, hPidem]
@@ -503,7 +550,8 @@ theorem universal_projCompress_eq_twelve_of_twoShot_eq_eight {ι : Type*} [Finty
         (le_refl 8) K hPI hA.1 hAne (by omega) hbit
     have hle4 : A.rank ≤ 4 := (hAQ ▸ rank_mul_le_right A Q).trans_eq hQ4
     omega
-  let bQ := Module.finBasisOfFinrankEq ℂ (LinearMap.range Q.mulVecLin) hQ4
+  let bQ := Module.finBasisOfFinrankEq ℂ (LinearMap.range Q.mulVecLin)
+    ((Matrix.finrank_range_mulVecLin _).trans hQ4)
   let VQ : Mat84 := basisColMatrix bQ
   have hVQ_ran := (basisColMatrix_spec bQ).2.2
   let rVQ : Mat8 →ₗ[ℂ] Mat84 :=
@@ -532,7 +580,7 @@ theorem universal_projCompress_eq_twelve_of_twoShot_eq_eight {ι : Type*} [Finty
     refine ⟨Aᴴ * C, ⟨conjTranspose_mul_mem_confusabilitySpan K hA.1 hC.1, Aᴴ * C, by
       change Q * (Aᴴ * C) * Q = Aᴴ * C; rw [← mul_assoc, hQAh, mul_assoc, hCQ]⟩, ?_⟩
     change VQᴴ * (Aᴴ * C) * VQ = (A * VQ)ᴴ * (C * VQ); simp [conjTranspose_mul, Matrix.mul_assoc]
-  have hS2 := two_lt_rank_of_mem_confSpan_twoShot_eight_univ K hPI hbit
+  have hS2 := two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight K hPI hbit
   have hTno2 : ∀ X ∈ T, X ≠ 0 → 3 ≤ X.rank := fun X hXT hXne ↦ by
     obtain ⟨Y, ⟨hYS, Z, hZY⟩, rfl⟩ := hT_le hXT
     have hQYQ : Q * Y * Q = Y := by
@@ -541,42 +589,9 @@ theorem universal_projCompress_eq_twelve_of_twoShot_eq_eight {ι : Type*} [Finty
         hQidem]
     have hYne : Y ≠ 0 := fun h0 ↦ hXne (by simp [rectTwoSidedMul, h0])
     have hY_ge3 : 3 ≤ Y.rank := hS2 Y hYS hYne
-    have hYQ_ran : LinearMap.range (Y * VQ).mulVecLin = LinearMap.range Y.mulVecLin := by
-      refine le_antisymm ?_ ?_
-      · rintro _ ⟨c, rfl⟩; exact ⟨VQ *ᵥ c, by simp [mulVec_mulVec]⟩
-      · rintro _ ⟨v, rfl⟩
-        obtain ⟨c, hc⟩ : Q *ᵥ v ∈ LinearMap.range VQ.mulVecLin := hVQ_ran.symm ▸ ⟨v, rfl⟩
-        refine ⟨c, ?_⟩
-        change (Y * VQ) *ᵥ c = Y *ᵥ v
-        rw [← mulVec_mulVec, show VQ *ᵥ c = Q *ᵥ v from hc, mulVec_mulVec,
-          show Y * Q = Y by rw [← hQYQ, Matrix.mul_assoc, hQidem]]
-    have hVQh_inj : ∀ z ∈ LinearMap.range (Y * VQ).mulVecLin, VQᴴ *ᵥ z = 0 → z = 0 := by
-      intro z hz h0
-      have hzQ : z ∈ LinearMap.range Q.mulVecLin := by
-        rw [hYQ_ran] at hz; obtain ⟨v, rfl⟩ := hz
-        exact ⟨Y *ᵥ v, by
-          change Q *ᵥ (Y *ᵥ v) = Y *ᵥ v
-          rw [mulVec_mulVec, show Q * Y = Y by
-            rw [← hQYQ, ← Matrix.mul_assoc Q (Q * Y), ← Matrix.mul_assoc Q Q, hQidem]]⟩
-      obtain ⟨c, hc⟩ : z ∈ LinearMap.range VQ.mulVecLin := hVQ_ran.symm ▸ hzQ
-      refine eq_zero_of_dotProduct_star_self_zero ?_
-      rw [← hc, mulVecLin_apply, star_mulVec, ← dotProduct_mulVec,
-        show VQᴴ *ᵥ (VQ *ᵥ c) = 0 by rw [show VQ *ᵥ c = z from hc]; exact h0, dotProduct_zero]
-    have hker_zero :
-        LinearMap.ker (VQᴴ.mulVecLin.domRestrict (LinearMap.range (Y * VQ).mulVecLin)) = ⊥ := by
-      rw [eq_bot_iff]; rintro ⟨z, hz⟩ h0; rw [Submodule.mem_bot]
-      exact Subtype.ext (hVQh_inj z hz h0)
-    have hrn := LinearMap.finrank_range_add_finrank_ker
-      (VQᴴ.mulVecLin.domRestrict (LinearMap.range (Y * VQ).mulVecLin))
-    have hran_eq : LinearMap.range (VQᴴ.mulVecLin.domRestrict
-        (LinearMap.range (Y * VQ).mulVecLin)) = LinearMap.range (VQᴴ * Y * VQ).mulVecLin := by
-      ext u; constructor
-      · rintro ⟨⟨_, ⟨c, rfl⟩⟩, rfl⟩; exact ⟨c, by simp [mulVec_mulVec, Matrix.mul_assoc]⟩
-      · rintro ⟨c, rfl⟩
-        exact ⟨⟨(Y * VQ) *ᵥ c, ⟨c, rfl⟩⟩, by simp [mulVec_mulVec, Matrix.mul_assoc]⟩
-    rw [hran_eq, hker_zero, finrank_bot, add_zero, hYQ_ran] at hrn
     change 3 ≤ (VQᴴ * Y * VQ).rank
-    change (VQᴴ * Y * VQ).rank = Y.rank at hrn; omega
+    rw [rank_basis_compression_of_proj_supported hQidem hVQ_ran hQYQ]
+    exact hY_ge3
   have hT_ge4 : 4 ≤ Module.finrank ℂ T :=
     four_le_finrank_gramSpan_of_three_le_finrank_of_eq_eight_four hKrect_dim hKrect_rank hTno2
   have hSQ_ge4 : 4 ≤ Module.finrank ℂ S_Q :=

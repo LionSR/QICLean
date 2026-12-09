@@ -60,7 +60,7 @@ theorem trace_mul_integral {X : Type*} [Fintype X] {μ : Measure (unitaryGroup �
     (hF : ∀ x y, Integrable (fun U => F U x y) μ) {T : Matrix X X ℂ}
     (hT : ∀ x y, T x y = ∫ U, F U x y ∂μ) :
     (M * T).trace = ∫ U, (M * F U).trace ∂μ := by
-  simp only [trace, Matrix.diag_apply, mul_apply, hT]
+  simp only [trace, Matrix.diag_apply, Matrix.mul_apply, hT]
   symm
   rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => (hF j i).const_mul (M i j)]
   refine Finset.sum_congr rfl fun i _ => ?_

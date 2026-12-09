@@ -120,6 +120,7 @@ theorem range_familySupportProj_eq_iSup_range (A : ι → Matrix m n ℂ) :
   (range_familySupportProj_eq_range_familyColumns A).trans (range_familyColumns_eq_iSup_range A)
 
 
+set_option maxRecDepth 2048 in
 omit [DecidableEq ι] [DecidableEq n] in
 /-- For a fixed operator family, the existing support of its products
 with an input matrix is Borel in that input matrix. -/
@@ -128,7 +129,9 @@ theorem measurable_familySupportProj_mul (F : ι → Matrix m n ℂ) :
   let : DecidableEq ι := Classical.decEq ι
   let : DecidableEq n := Classical.decEq n
   have hfamily : Continuous (fun P : Matrix n n ℂ ↦ fun i ↦ F i * P) := by fun_prop
-  exact measurable_familySupportProj.comp hfamily.measurable
+  have hproj : Measurable (familySupportProj : (ι → Matrix m n ℂ) → Matrix m m ℂ) :=
+    measurable_familySupportProj
+  exact hproj.comp hfamily.measurable
 
 omit [DecidableEq ι] [DecidableEq n] in
 /-- The same existing support of the products represents precisely the

@@ -99,7 +99,7 @@ theorem noncommProd_apply_of_pairwiseDisjoint (Y : ι → Finset V)
         ∏ C ∈ S, O C u (fun j ↦ if j ∈ Y C then v j else u j) := by
   classical
   induction S using Finset.induction_on generalizing u with
-  | empty => simp [one_apply, Finset.prod_boole, funext_iff]
+  | empty => simp [Matrix.one_apply, Finset.prod_boole, funext_iff]
   | insert C S hC ih =>
     have hS' : (S : Set ι).PairwiseDisjoint Y := hS.subset (by simp)
     have hCS : ∀ C' ∈ S, Disjoint (Y C) (Y C') := fun C' hC' ↦
@@ -739,7 +739,7 @@ theorem hasProductForm_truncatedExp_of_dist_le [PseudoMetricSpace V] [Nonempty V
     {l : ℝ} (hl : 0 ≤ l) (β : ℝ) :
     HasProductForm X (fun i j ↦ dist i j ≤ l)
       (truncatedExp (overlapGraph T) (IsLargeDiam T l) Φ.term β) := by
-  have hlarge : IsLargeSupport (fun i j ↦ dist i j ≤ l) T = IsLargeDiam T l := by
+  have hlarge : IsLargeSupport (fun i j : V ↦ dist i j ≤ l) T = IsLargeDiam T l := by
     funext C
     simp only [IsLargeSupport, IsLargeDiam, not_le]
   rw [← hlarge]

@@ -161,6 +161,7 @@ theorem IsRankOneOrthogonalProjection.mem_extremePoints_densityMatrices
       _ = (a : ℂ) • P := by rw [← hac, hvecP]
   exact smul_right_injective _ (by exact_mod_cast ha.ne') hscaledEq
 
+set_option maxRecDepth 2048 in
 /-- Every density matrix is a convex combination of rank-one orthogonal
 projections, exactly as in Wolf's spectral-decomposition argument. -/
 theorem densityMatrices_eq_convexHull_pureDensityMatrices :
@@ -272,6 +273,7 @@ theorem pureDirectSumDensityMatrices_subset_directSumDensityMatrices :
       rw [Pi.single_eq_of_ne hl, Matrix.trace_zero]
     · simp
 
+set_option maxRecDepth 2048 in
 /-- The direct-sum density states are the convex hull of the one-block
 rank-one states. -/
 theorem directSumDensityMatrices_eq_convexHull_pureDirectSumDensityMatrices :

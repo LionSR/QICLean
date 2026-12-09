@@ -122,7 +122,7 @@ theorem IsFeasibleFilter.of_common_basis {f a : ℝ} (hf : 0 < f) (ha : 0 < a)
         rw [conjTranspose_mul, conjTranspose_conjTranspose, show Wᴴ * U * (Uᴴ * W) =
           Wᴴ * (U * Uᴴ) * W by simp only [Matrix.mul_assoc], hU', Matrix.mul_one, hW,
           one_apply_eq]
-      rw [mul_apply] at hWW
+      rw [Matrix.mul_apply] at hWW
       simp only [conjTranspose_apply, h, star_zero, zero_mul, Finset.sum_const_zero,
         zero_ne_one] at hWW
     obtain ⟨j, hj⟩ := hcol

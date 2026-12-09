@@ -149,8 +149,8 @@ theorem schmidtRow_cutBasisChange_inner {Ψ : EuclideanSpace ℂ (α × β)} {ρ
         schmidtRow (toEuclideanLin (cutBasisChange U) Ψ) k⟫_ℂ = (Uᴴ * ρ * U) k j := by
   subst hρdef
   simp only [schmidtRow, PiLp.inner_apply, RCLike.inner_apply, toLpLin_apply, mulVec,
-    dotProduct, kroneckerMap_apply, mul_apply, partialTraceRight_apply, vecMulVec_apply,
-    Fintype.sum_prod_type, conjTranspose_apply, one_apply, mul_ite, mul_one, mul_zero,
+    dotProduct, kroneckerMap_apply, Matrix.mul_apply, partialTraceRight_apply, vecMulVec_apply,
+    Fintype.sum_prod_type, conjTranspose_apply, Matrix.one_apply, mul_ite, mul_one, mul_zero,
     Pi.star_apply, star_def, map_sum, map_mul, Finset.sum_mul, Finset.mul_sum]
   simp only [ite_mul, apply_ite (starRingEnd ℂ), map_zero, zero_mul, Finset.sum_ite_eq,
     Finset.mem_univ, ite_true, RCLike.conj_conj]

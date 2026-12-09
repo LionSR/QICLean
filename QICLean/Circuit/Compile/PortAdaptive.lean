@@ -76,12 +76,14 @@ private theorem reindex_mul_basisInclusion {α β : Type*} [Fintype α] [Fintype
     (e : α ≃ β) (A : Matrix α α ℂ) :
     reindex e e A * basisInclusion e.toEmbedding = basisInclusion e.toEmbedding * A := by
   ext b a
-  rw [mul_apply, mul_apply, Finset.sum_eq_single (e a), Finset.sum_eq_single (e.symm b)]
-  · simp [reindex_apply, basisInclusion, one_apply]
-  · intro x _ hx; rw [basisInclusion, submatrix_apply, id_eq, one_apply, Equiv.coe_toEmbedding,
+  rw [Matrix.mul_apply, Matrix.mul_apply, Finset.sum_eq_single (e a),
+    Finset.sum_eq_single (e.symm b)]
+  · simp [reindex_apply, basisInclusion, Matrix.one_apply]
+  · intro x _ hx; rw [basisInclusion, submatrix_apply, id_eq, Matrix.one_apply,
+    Equiv.coe_toEmbedding,
       ite_eq_right fun h ↦ hx (e.symm_apply_eq.mpr h).symm, zero_mul]
   · exact fun h ↦ (h (Finset.mem_univ _)).elim
-  · intro y _ hy; simp [basisInclusion, one_apply, hy]
+  · intro y _ hy; simp [basisInclusion, hy]
   · exact fun h ↦ (h (Finset.mem_univ _)).elim
 
 private theorem krausFamily_op_cast {α β : Type} (F G : KrausFamily α β) (h : F = G) (i : F.Index) :
@@ -176,10 +178,11 @@ theorem IsBoundedSequentialControl.isAdaptiveProtocol {rem : Finset (Fin N)}
     let e₀ : (o s₀).Index ≃ M.Index := Equiv.cast (congrArg KrausFamily.Index hself)
     let eIdx : L.Index ≃ M.Index :=
       { toFun := fun p ↦ e₀ (p.2 s₀')
-        invFun := fun m ↦ (fun b ↦ absurd b.2 (Finset.notMem_empty _), fun ⟨s, _⟩ ↦
+        invFun := fun m ↦ (fun b ↦ absurd b.property (Finset.notMem_empty _), fun ⟨s, _⟩ ↦
           if hs : s = s₀ then cast (congrArg (fun t ↦ (o t).Index) hs.symm) (e₀.symm m)
           else (Equiv.cast (congrArg KrausFamily.Index (hne s hs))).symm PUnit.unit)
-        left_inv := fun ⟨_, p₂⟩ ↦ Prod.ext (funext fun b ↦ absurd b.2 (Finset.notMem_empty _))
+        left_inv := fun ⟨_, p₂⟩ ↦ Prod.ext (funext fun b ↦ absurd b.property
+          (Finset.notMem_empty _))
           (funext fun ⟨s, hs⟩ ↦ by
             by_cases hss : s = s₀
             · subst hss; rw [show (⟨s, hs⟩ : L.Free) = s₀' from Subtype.ext rfl]
@@ -326,7 +329,7 @@ section OneRoundBridge
 private theorem place_single_eq_diagonal {S : Type} [Fintype S] [DecidableEq S] {X : S → Type}
     [∀ s, DecidableEq (X s)] (D : Finset S) (m : RegionConfig X D) :
     place D (single m m (1 : ℂ)) =
-      Matrix.diagonal fun y : Config X ↦ if (fun v : {v // v ∈ D} ↦ y v.1) = m then 1 else 0 := by
+      Matrix.diagonal fun y : Config X ↦ if (fun v : {v // v ∈ D} ↦ y v.val) = m then 1 else 0 := by
   ext y z; rw [place_apply, Matrix.diagonal_apply]; by_cases hyz : y = z
   · subst hyz; simp [single_apply, eq_comm]
   · rw [ite_eq_right hyz]; by_cases h1 : ∀ v ∉ D, y v = z v
@@ -344,13 +347,13 @@ theorem placeSingleSite_single_eq_diagonal {S : Type} [Fintype S] [DecidableEq S
   ext y z; rw [placeSingleSite, piKronecker_apply, Matrix.diagonal_apply]; by_cases hyz : y = z
   · subst hyz; rw [ite_eq_left rfl, Finset.prod_eq_single s₀]
     · simp [single_apply, eq_comm]
-    · intro s _ hs; simp [hs, one_apply]
+    · intro s _ hs; simp [hs]
     · intro h; exact (h (Finset.mem_univ _)).elim
   · rw [ite_eq_right hyz]; obtain ⟨s, hs⟩ := Function.ne_iff.mp hyz
     refine Finset.prod_eq_zero (Finset.mem_univ s) ?_; by_cases hss : s = s₀
     · subst hss; simp only [↓reduceDIte, single_apply]
       exact ite_eq_right fun ⟨h1, h2⟩ ↦ hs (h1.symm.trans h2)
-    · simp [hss, one_apply, hs]
+    · simp [hss, hs]
 
 private theorem isBoundedSequentialControl_measureCorrect {N B : ℕ} {X : Fin N → Type}
     [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
@@ -363,11 +366,11 @@ private theorem isBoundedSequentialControl_measureCorrect {N B : ℕ} {X : Fin N
         singleKrausMap (piKronecker (V m) * place D (single m m (1 : ℂ)))) := by
   induction D using Finset.induction_on generalizing rem with
   | empty =>
-    let m₀ : RegionConfig X ∅ := fun v ↦ absurd v.2 (Finset.notMem_empty _)
+    let m₀ : RegionConfig X ∅ := fun v ↦ absurd v.property (Finset.notMem_empty _)
     have : Unique (RegionConfig X ∅) :=
-      ⟨⟨m₀⟩, fun m ↦ funext fun v ↦ absurd v.2 (Finset.notMem_empty _)⟩
+      ⟨⟨m₀⟩, fun m ↦ funext fun v ↦ absurd v.property (Finset.notMem_empty _)⟩
     have hplace : place (∅ : Finset (Fin N)) (single m₀ m₀ (1 : ℂ)) = 1 := by
-      rw [place_single_eq_diagonal]; ext y z; rw [Matrix.diagonal_apply, one_apply]
+      rw [place_single_eq_diagonal]; ext y z; rw [Matrix.diagonal_apply, Matrix.one_apply]
       by_cases h : y = z <;> simp [h, Subsingleton.elim _ m₀]
     have hons := IsBoundedSequentialControl.onsite (rem := rem) (N := N) (B := B)
       (fun s ↦ KrausFamily.single (V m₀ s))
@@ -377,10 +380,10 @@ private theorem isBoundedSequentialControl_measureCorrect {N B : ℕ} {X : Fin N
     ext1 ρ; rw [Circuit.map_ofLayer_ofOnsite_single, singleKrausMap_apply]
   | @insert s₀ D' hs₀ ih =>
     let eReg : X s₀ × RegionConfig X D' ≃ RegionConfig X (insert s₀ D') :=
-      { toFun := fun ⟨x, m'⟩ v ↦ if h : v.1 = s₀ then cast (congrArg X h.symm) x else
-          m' ⟨v.1, (Finset.mem_insert.mp v.2).resolve_left h⟩
+      { toFun := fun ⟨x, m'⟩ v ↦ if h : v.val = s₀ then cast (congrArg X h.symm) x else
+          m' ⟨v.val, (Finset.mem_insert.mp v.property).resolve_left h⟩
         invFun := fun m ↦ (m ⟨s₀, Finset.mem_insert_self _ _⟩,
-          fun v ↦ m ⟨v.1, Finset.mem_insert_of_mem v.2⟩)
+          fun v ↦ m ⟨v.val, Finset.mem_insert_of_mem v.property⟩)
         left_inv := fun ⟨x, m'⟩ ↦ Prod.ext (by simp) (funext fun ⟨v, hv⟩ ↦ by
           have hne : v ≠ s₀ := fun h ↦ hs₀ (h ▸ hv); simp [hne])
         right_inv := fun m ↦ funext fun ⟨v, hv⟩ ↦ by
@@ -399,8 +402,8 @@ private theorem isBoundedSequentialControl_measureCorrect {N B : ℕ} {X : Fin N
           place (insert s₀ D') (single (eReg (x, m')) (eReg (x, m')) (1 : ℂ)) := by
       rw [place_single_eq_diagonal, placeSingleSite_single_eq_diagonal,
         Matrix.diagonal_mul_diagonal, place_single_eq_diagonal]; congr 1; funext y
-      have hiff : ((fun v : {v // v ∈ D'} ↦ y v.1) = m' ∧ y s₀ = x) ↔
-          (fun v : {v // v ∈ insert s₀ D'} ↦ y v.1) = eReg (x, m') := by
+      have hiff : ((fun v : {v // v ∈ D'} ↦ y v.val) = m' ∧ y s₀ = x) ↔
+          (fun v : {v // v ∈ insert s₀ D'} ↦ y v.val) = eReg (x, m') := by
         refine ⟨fun ⟨hm', hx⟩ ↦ funext fun ⟨v, hv⟩ ↦ ?_, fun he ↦ ⟨funext fun ⟨v, hv⟩ ↦ ?_, ?_⟩⟩
         · by_cases hvs : v = s₀
           · subst hvs; simpa [eReg] using hx
@@ -408,7 +411,7 @@ private theorem isBoundedSequentialControl_measureCorrect {N B : ℕ} {X : Fin N
         · have hvs : v ≠ s₀ := fun h ↦ hs₀ (h ▸ hv)
           simpa [eReg, hvs] using congrFun he ⟨v, Finset.mem_insert_of_mem hv⟩
         · simpa [eReg] using congrFun he ⟨s₀, Finset.mem_insert_self _ _⟩
-      by_cases h1 : (fun v : {v // v ∈ D'} ↦ y v.1) = m' <;> by_cases h2 : y s₀ = x <;>
+      by_cases h1 : (fun v : {v // v ∈ D'} ↦ y v.val) = m' <;> by_cases h2 : y s₀ = x <;>
         simp [h1, h2, ← hiff]
     convert hmeas using 1; ext1 ρ
     simp only [LinearMap.sum_apply, LinearMap.comp_apply, singleKrausMap_apply]
@@ -559,7 +562,7 @@ theorem IsPortSequentialControl.isAdaptiveProtocol {D : Finset (Fin N × Fin (2 
       rw [Layer.depth, ite_eq_right]; rintro ⟨b, hb⟩; obtain ⟨hb1, hb2⟩ := Finset.mem_filter.mp hb
       obtain rfl : b = Sum.inl s₀ := Finset.mem_singleton.mp hb1; simp [Geometry.portRing] at hb2
     let : Unique L.cells := ⟨⟨⟨Sum.inl s₀, Finset.mem_singleton_self _⟩⟩,
-      fun b ↦ Subtype.ext (Finset.mem_singleton.mp b.2)⟩
+      fun b ↦ Subtype.ext (Finset.mem_singleton.mp b.property)⟩
     let eIdx : L.Index ≃ M.Index :=
       { toFun := fun p ↦ p.1 default
         invFun := fun q ↦ (fun ⟨b, hb⟩ ↦ by obtain rfl := Finset.mem_singleton.mp hb; exact q,
@@ -579,13 +582,14 @@ theorem IsPortSequentialControl.isAdaptiveProtocol {D : Finset (Fin N × Fin (2 
         exact ⟨fun h hw ↦ h (Sum.inl s₀) ⟨Finset.mem_singleton_self _,
             hcell ▸ (mem_blockPreimage_singleton _).mpr hw⟩, fun h b ⟨hb, hwb⟩ ↦
           h ((mem_blockPreimage_singleton _).mp (hcell ▸ Finset.mem_singleton.mp hb ▸ hwb))⟩
-      have hfree : (∏ s : L.Free, (L.onsite s).op (p.2 s) (y s.1) (x s.1)) =
+      have hfree : (∏ s : L.Free, (L.onsite s).op (p.2 s) (y s.val) (x s.val)) =
           if ∀ w : Fin N × Fin (2 * k + 1), w.1 ≠ s₀ → y w = x w then 1 else 0 := by
-        simp_rw [show ∀ s : L.Free, (L.onsite s).op (p.2 s) (y s.1) (x s.1) =
-            if y s.1 = x s.1 then 1 else 0 from fun _ ↦ one_apply]
+        simp_rw [show ∀ s : L.Free, (L.onsite s).op (p.2 s) (y s.val) (x s.val) =
+            if y s.val = x s.val then 1 else 0 from fun _ ↦ Matrix.one_apply]
         by_cases hc : ∀ w : Fin N × Fin (2 * k + 1), w.1 ≠ s₀ → y w = x w
         · rw [ite_eq_left hc]
-          exact Finset.prod_eq_one fun s _ ↦ ite_eq_left (hc s.1 ((hfree_iff s.1).mp s.2))
+          exact Finset.prod_eq_one fun s _ ↦ ite_eq_left (hc s.val ((hfree_iff s.val).mp
+            s.property))
         · rw [ite_eq_right hc]; push Not at hc; obtain ⟨w, hw, hne⟩ := hc
           exact Finset.prod_eq_zero (Finset.mem_univ ⟨w, (hfree_iff w).mpr hw⟩) (ite_eq_right hne)
       have hprod_rhs : (∏ s : Fin N, (if h : s = s₀ then h ▸ M.op (eIdx p) else 1)
@@ -594,15 +598,15 @@ theorem IsPortSequentialControl.isAdaptiveProtocol {D : Finset (Fin N × Fin (2 
         by_cases hc : ∀ w : Fin N × Fin (2 * k + 1), w.1 ≠ s₀ → y w = x w
         · rw [ite_eq_left hc, mul_one, Finset.prod_eq_single s₀]
           · simp
-          · intro s _ hs; rw [dite_eq_right hs, one_apply, ite_eq_left]
+          · intro s _ hs; rw [dite_eq_right hs, Matrix.one_apply, ite_eq_left]
             funext ⟨w, hw⟩; exact hc w (by rw [show w.1 = s by simpa using hw]; exact hs)
           · exact fun h ↦ (h (Finset.mem_univ _)).elim
         · rw [ite_eq_right hc, mul_zero]; push Not at hc; obtain ⟨w, hw, hne⟩ := hc
           refine Finset.prod_eq_zero (Finset.mem_univ w.1) ?_
-          rw [dite_eq_right hw, one_apply]
+          rw [dite_eq_right hw, Matrix.one_apply]
           exact ite_eq_right fun heq ↦ hne (congrFun heq ⟨w, by simp⟩)
-      change (L.gate default).ev (p.1 default) (fun v ↦ y v.1) (fun v ↦ x v.1) *
-        (∏ s : L.Free, (L.onsite s).op (p.2 s) (y s.1) (x s.1)) = _
+      change (L.gate default).ev (p.1 default) (fun v ↦ y v.val) (fun v ↦ x v.val) *
+        (∏ s : L.Free, (L.onsite s).op (p.2 s) (y s.val) (x s.val)) = _
       rw [hfree, hprod_rhs]; rfl
     have hstep := IsAdaptiveProtocol.step L hLTP (Ψ := fun p ↦ Ψ (eIdx p)) (fun p ↦ ih (eIdx p))
     rw [hLdepth, zero_add] at hstep

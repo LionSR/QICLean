@@ -277,7 +277,7 @@ theorem coeff_pow_sum_smul_add_C_mul_X_eq_sum_counts
         | some j => Polynomial.C (z j • H j) := by
     simp [Fintype.sum_option, add_comm]
   simp_rw [hbase, Fintype.sum_pow_eq_sum_ordered_words,
-    Polynomial.finsetSum_coeff, word_polynomial, Polynomial.coeff_monomial]
+    Polynomial.finsetSum_coeff, word_polynomial, Polynomial.coeff_monomial, Finsupp.single_apply]
   have hmem (w : Fin (m + k) → Option ι)
       (hw : WordMultiplicity.countsFinsupp w none = k) :
       (fun j : ι ↦ WordMultiplicity.countsFinsupp w (some j)) ∈

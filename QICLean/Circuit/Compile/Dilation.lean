@@ -111,8 +111,8 @@ theorem map_prepareCircuit_apply (e₀ : ∀ s, E s) (ρ : Matrix (Config X) (Co
     · rintro ⟨h, rfl⟩
       funext s
       exact Prod.ext rfl (congrFun h s)
-  simp only [mul_apply, conjTranspose_apply, basisInclusion, submatrix_apply, id,
-    one_apply, key, ite_and]
+  simp only [Matrix.mul_apply, conjTranspose_apply, basisInclusion, submatrix_apply, id,
+    Matrix.one_apply, key, ite_and]
   by_cases hw : (fun s ↦ (w s).2) = e₀ <;> by_cases hw' : (fun s ↦ (w' s).2) = e₀ <;>
     simp [hw, hw', Finset.sum_ite_eq']
 
@@ -125,8 +125,8 @@ theorem map_traceCircuit_apply (M : Matrix (Config fun s ↦ Z s × F s)
   have hmem : ∀ s, s ∉ L.cells.biUnion Γ.cell := fun s ↦ by simp [L, Layer.ofOnsite]
   let e : L.Index ≃ Config F :=
     { toFun := fun i s ↦ i.2 ⟨s, hmem s⟩
-      invFun := fun f ↦ (fun b ↦ absurd b.2 (Finset.notMem_empty _), fun t ↦ f t.1)
-      left_inv := fun i ↦ Prod.ext (funext fun b ↦ absurd b.2 (Finset.notMem_empty _)) rfl
+      invFun := fun f ↦ (fun b ↦ absurd b.property (Finset.notMem_empty _), fun t ↦ f t.val)
+      left_inv := fun i ↦ Prod.ext (funext fun b ↦ absurd b.property (Finset.notMem_empty _)) rfl
       right_inv := fun _ ↦ rfl }
   have hK : ∀ (i : L.Index) (w : Config fun s ↦ Z s × F s) (z : Config Z),
       L.kraus KrausGate.ev i z w =
@@ -136,16 +136,16 @@ theorem map_traceCircuit_apply (M : Matrix (Config fun s ↦ Z s × F s)
     split_ifs with h
     · subst h
       refine Finset.prod_eq_one fun s _ ↦ ?_
-      simp only [basisInclusion, conjTranspose_apply, submatrix_apply, id, one_apply]
+      simp only [basisInclusion, conjTranspose_apply, submatrix_apply, id, Matrix.one_apply]
       exact (congrArg star (ite_eq_left rfl)).trans (star_one ℂ)
     · obtain ⟨s, hs⟩ := Function.ne_iff.mp h
       refine Finset.prod_eq_zero (Finset.mem_univ s) ?_
-      simp only [basisInclusion, conjTranspose_apply, submatrix_apply, id, one_apply]
+      simp only [basisInclusion, conjTranspose_apply, submatrix_apply, id, Matrix.one_apply]
       exact (congrArg star (ite_eq_right hs)).trans (star_zero ℂ)
   rw [traceCircuit, Circuit.map_ofLayer, KrausFamily.map_apply, Matrix.sum_apply]
   refine Fintype.sum_equiv e _ _ fun i ↦ ?_
   change (L.kraus KrausGate.ev i * M * (L.kraus KrausGate.ev i)ᴴ) y y' = _
-  simp only [mul_apply, conjTranspose_apply, hK]
+  simp only [Matrix.mul_apply, conjTranspose_apply, hK]
   simp only [apply_ite star, star_one, star_zero, mul_ite, ite_mul, mul_one, one_mul,
     mul_zero, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rfl
@@ -163,8 +163,8 @@ theorem map_relabelCircuit_apply (σ : ∀ s, X s ≃ Y s) (ρ : Matrix (Config 
 omit [Fintype S] in
 theorem forall_isUnitary_relabelCircuit (σ : ∀ s, X s ≃ Y s) :
     (relabelCircuit Γ σ).Forall KrausGate.ev KrausFamily.IsUnitary :=
-  ⟨⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦
-    (KrausFamily.isUnitary_single (one_mem _)).reindex (σ s.1) (Equiv.refl _)⟩, fun _ ↦ trivial⟩
+  ⟨⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun s ↦
+    (KrausFamily.isUnitary_single (one_mem _)).reindex (σ s.val) (Equiv.refl _)⟩, fun _ ↦ trivial⟩
 
 omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] in
 theorem isUnbranched_relabelCircuit (σ : ∀ s, X s ≃ Y s) : (relabelCircuit Γ σ).IsUnbranched :=
@@ -207,7 +207,7 @@ theorem map_traceCircuit_map_tensorRight (c : Circuit Γ KrausGate X Z)
         r.toLinearMap := by
     refine linearMap_ext_kronecker fun ρ ω ↦ ?_
     have hr : r (ρ ⊗ₖ ω) = (ρ ⊗ₖ ω).submatrix e e := rfl
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hr]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hr]
     rw [Circuit.map_tensorRight, map_traceCircuit_kronecker, map_traceCircuit_kronecker, map_smul]
   have := LinearMap.congr_fun key (r.symm N)
   simpa using this
@@ -290,12 +290,12 @@ variable {G : Finset S → (S → Type) → (S → Type) → Type 1} [GateFamily
 
 /-- The designated site of the nonempty cell `b`: a site of `b` in `D` if `b` meets `D`, and a
 site of `b` otherwise. -/
-noncomputable def repSite (D : Finset S) (b : L.cells) (h : (Γ.cell b.1).Nonempty) : S :=
-  if h' : (Γ.cell b.1 ∩ D).Nonempty then h'.choose else h.choose
+noncomputable def repSite (D : Finset S) (b : L.cells) (h : (Γ.cell b.val).Nonempty) : S :=
+  if h' : (Γ.cell b.val ∩ D).Nonempty then h'.choose else h.choose
 
 /-- The site `s` is the designated site of the cell `b`. -/
 def IsRep (D : Finset S) (b : L.cells) (s : S) : Prop :=
-  ∃ h : (Γ.cell b.1).Nonempty, L.repSite D b h = s
+  ∃ h : (Γ.cell b.val).Nonempty, L.repSite D b h = s
 
 /-- The cells a site is designated for, decided classically. -/
 @[instance_reducible] noncomputable def decIsRep (D : Finset S) (s : S) :
@@ -307,7 +307,8 @@ attribute [local instance] decIsRep
 variable {L} {D : Finset S}
 
 omit [Fintype S] [GateFamily G] in
-theorem repSite_mem (b : L.cells) (h : (Γ.cell b.1).Nonempty) : L.repSite D b h ∈ Γ.cell b.1 := by
+theorem repSite_mem (b : L.cells) (h : (Γ.cell b.val).Nonempty) :
+    L.repSite D b h ∈ Γ.cell b.val := by
   unfold repSite
   split_ifs with h'
   · exact (Finset.mem_inter.mp h'.choose_spec).1
@@ -315,64 +316,68 @@ theorem repSite_mem (b : L.cells) (h : (Γ.cell b.1).Nonempty) : L.repSite D b h
 
 omit [Fintype S] [GateFamily G] in
 /-- A cell meeting `D` is designated a site of `D`. -/
-theorem repSite_mem_of_not_disjoint {b : L.cells} (h : (Γ.cell b.1).Nonempty)
-    (hD : ¬ Disjoint (Γ.cell b.1) D) : L.repSite D b h ∈ D := by
+theorem repSite_mem_of_not_disjoint {b : L.cells} (h : (Γ.cell b.val).Nonempty)
+    (hD : ¬ Disjoint (Γ.cell b.val) D) : L.repSite D b h ∈ D := by
   have h' := Finset.not_disjoint_iff_nonempty_inter.mp hD
   simp only [repSite, h', ↓reduceDIte]
   exact (Finset.mem_inter.mp h'.choose_spec).2
 
 omit [Fintype S] [GateFamily G] in
-theorem IsRep.mem {b : L.cells} {s : S} (h : L.IsRep D b s) : s ∈ Γ.cell b.1 := by
+theorem IsRep.mem {b : L.cells} {s : S} (h : L.IsRep D b s) : s ∈ Γ.cell b.val := by
   obtain ⟨h, rfl⟩ := h
   exact repSite_mem b h
 
 omit [Fintype S] [GateFamily G] in
 /-- A site is the designated site of at most the one cell containing it. -/
-theorem IsRep.eq {b c : L.cells} {s : S} (h : L.IsRep D c s) (hb : s ∈ Γ.cell b.1) : c = b :=
-  Subtype.ext (Set.PairwiseDisjoint.elim_finset L.pairwiseDisjoint c.2 b.2 s h.mem hb)
+theorem IsRep.eq {b c : L.cells} {s : S} (h : L.IsRep D c s) (hb : s ∈ Γ.cell b.val) : c = b :=
+  Subtype.ext (Set.PairwiseDisjoint.elim_finset L.pairwiseDisjoint c.property b.property s h.mem hb)
 
 omit [Fintype S] [GateFamily G] in
-theorem not_isRep_of_free {c : L.cells} (t : L.Free) : ¬ L.IsRep D c t.1 :=
-  fun h ↦ t.2 (Finset.subset_biUnion_of_mem Γ.cell c.2 h.mem)
+theorem not_isRep_of_free {c : L.cells} (t : L.Free) : ¬ L.IsRep D c t.val :=
+  fun h ↦ t.property (Finset.subset_biUnion_of_mem Γ.cell c.property h.mem)
 
 variable (L) in
 /-- Types `T b` on the cells and `T' t` at the free sites of a layer, as a system: the site `s`
 carries `T b` for the cells `b` it is designated for, at most one, and `T' t` if it is the free
 site `t`. -/
 abbrev Distribute (D : Finset S) (T : L.cells → Type) (T' : L.Free → Type) (s : S) : Type :=
-  ((c : {c : L.cells // L.IsRep D c s}) → T c.1) × ((t : {t : L.Free // t.1 = s}) → T' t.1)
+  ((c : {c : L.cells // L.IsRep D c s}) → T c.val) × ((t : {t : L.Free // t.val = s}) → T' t.val)
 
 omit [Fintype S] [GateFamily G] in
 /-- On a nonempty cell `b` the distributed system is `T b`. -/
 noncomputable def distributeCellEquiv (D : Finset S) (T : L.cells → Type) (T' : L.Free → Type)
-    (b : L.cells) (h : (Γ.cell b.1).Nonempty) :
+    (b : L.cells) (h : (Γ.cell b.val).Nonempty) :
     RegionConfig (L.Distribute D T T') (Γ.cell b) ≃ T b where
   toFun φ := (φ ⟨L.repSite D b h, repSite_mem b h⟩).1 ⟨b, h, rfl⟩
-  invFun t v := (fun c ↦ cast (congrArg T (c.2.eq v.2).symm) t,
-    fun t' ↦ (t'.1.2 (by rw [t'.2]; exact Finset.subset_biUnion_of_mem Γ.cell b.2 v.2)).elim)
+  invFun t v := (fun c ↦ cast (congrArg T (c.property.eq v.property).symm) t,
+    fun t' ↦ (t'.val.property (by
+      rw [t'.property]
+      exact Finset.subset_biUnion_of_mem Γ.cell b.property v.property)).elim)
   left_inv φ := by
     funext ⟨v, hvb⟩
     refine Prod.ext (funext fun ⟨c, hcv⟩ ↦ ?_) (funext fun t' ↦ ?_)
     · obtain rfl : c = b := hcv.eq hvb
-      have key : ∀ (w : S) (hw : w ∈ Γ.cell c.1) (_ : w = L.repSite D c h) (p : L.IsRep D c w),
+      have key : ∀ (w : S) (hw : w ∈ Γ.cell c.val) (_ : w = L.repSite D c h) (p : L.IsRep D c w),
           cast (congrArg T (p.eq hw).symm)
             ((φ ⟨L.repSite D c h, repSite_mem c h⟩).1 ⟨c, h, rfl⟩) =
             (φ ⟨w, hw⟩).1 ⟨c, p⟩ := by
         rintro w hw rfl p
         rfl
       exact key v hvb hcv.2.symm hcv
-    · exact (t'.1.2 (by rw [t'.2]; exact Finset.subset_biUnion_of_mem Γ.cell b.2 hvb)).elim
+    · exact (t'.val.property (by
+        rw [t'.property]
+        exact Finset.subset_biUnion_of_mem Γ.cell b.property hvb)).elim
   right_inv t := rfl
 
 omit [Fintype S] [GateFamily G] in
 /-- At a free site `t` the distributed system is `T' t`. -/
 def distributeFreeEquiv (D : Finset S) (T : L.cells → Type) (T' : L.Free → Type) (t : L.Free) :
-    L.Distribute D T T' t.1 ≃ T' t where
+    L.Distribute D T T' t.val ≃ T' t where
   toFun p := p.2 ⟨t, rfl⟩
-  invFun x := (fun c ↦ (not_isRep_of_free t c.2).elim,
-    fun t' ↦ cast (congrArg T' (Subtype.ext t'.2).symm) x)
+  invFun x := (fun c ↦ (not_isRep_of_free t c.property).elim,
+    fun t' ↦ cast (congrArg T' (Subtype.ext t'.property).symm) x)
   left_inv p := by
-    refine Prod.ext (funext fun c ↦ (not_isRep_of_free t c.2).elim) (funext fun t' ↦ ?_)
+    refine Prod.ext (funext fun c ↦ (not_isRep_of_free t c.property).elim) (funext fun t' ↦ ?_)
     obtain ⟨t', ht'⟩ := t'
     obtain rfl : t' = t := Subtype.ext ht'
     rfl
@@ -392,8 +397,8 @@ variable {Γ} {X Y : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s
 /-- Every gate of the layer on a nonempty cell disjoint from `D` and every onsite family at a
 site outside `D` is unitary: the families that are not unitary act on sites of `D`. -/
 def Layer.IsUnitaryOff (D : Finset S) (L : Layer Γ KrausGate X Y) : Prop :=
-  (∀ b : L.cells, (Γ.cell b.1).Nonempty → Disjoint (Γ.cell b.1) D → (L.gate b).IsUnitary) ∧
-    ∀ t : L.Free, t.1 ∉ D → (L.onsite t).IsUnitary
+  (∀ b : L.cells, (Γ.cell b.val).Nonempty → Disjoint (Γ.cell b.val) D → (L.gate b).IsUnitary) ∧
+    ∀ t : L.Free, t.val ∉ D → (L.onsite t).IsUnitary
 
 namespace Circuit
 
@@ -409,7 +414,7 @@ theorem isUnitaryOff_univ : {X Z : S → Type} → [∀ s, Fintype (X s)] →
   | _, _, _, _, done _ => trivial
   | _, _, _, _, step _ next => ⟨⟨fun _ h hd ↦ absurd (Finset.disjoint_self_iff_empty _ |>.mp
         (hd.mono_right (Finset.subset_univ _))) h.ne_empty,
-      fun t ht ↦ absurd (Finset.mem_univ t.1) ht⟩, fun i ↦ isUnitaryOff_univ (next i)⟩
+      fun t ht ↦ absurd (Finset.mem_univ t.val) ht⟩, fun i ↦ isUnitaryOff_univ (next i)⟩
 
 omit [Fintype S] in
 /-- A circuit of unitary gates and onsite families is unitary off every set of sites. -/
@@ -551,7 +556,7 @@ private theorem _root_.KrausFamily.IsTP.exists_local_dilation {α β : Type} [Fi
       KrausFamily.map_embed_apply, partialTraceRight_apply, Fintype.sum_unique,
       KrausFamily.map_apply, KrausFamily.map_apply, Matrix.sum_apply, Matrix.sum_apply]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    simp [mul_apply, basisInclusion, Fintype.sum_prod_type, one_apply]
+    simp [Matrix.mul_apply, basisInclusion, Fintype.sum_prod_type, Matrix.one_apply]
     rfl
   · classical
     obtain ⟨e₀, U, hU', hK'⟩ := hK.exists_unitary_dilation
@@ -569,7 +574,7 @@ variable (L : Layer Γ KrausGate X Y) {D : Finset S} {T T₂ : L.cells → Type}
 environment `T b` of its gate. -/
 private noncomputable def cellEquiv {W : S → Type} (D : Finset S) (T : L.cells → Type)
     (T' : L.Free → Type)
-    (b : L.cells) (h : (Γ.cell b.1).Nonempty) :
+    (b : L.cells) (h : (Γ.cell b.val).Nonempty) :
     RegionConfig (fun s ↦ W s × L.Distribute D T T' s) (Γ.cell b) ≃
       RegionConfig W (Γ.cell b) × T b :=
   (Equiv.arrowProdEquivProdArrow _ _ _).trans ((Equiv.refl _).prodCongr
@@ -585,7 +590,7 @@ private noncomputable abbrev dilate (D : Finset S)
       (fun s ↦ Y s × L.Distribute D T₂ T₂' s) where
   cells := L.cells
   pairwiseDisjoint := L.pairwiseDisjoint
-  gate b := if h : (Γ.cell b.1).Nonempty then
+  gate b := if h : (Γ.cell b.val).Nonempty then
       (Ub b).reindex (L.cellEquiv D T T' b h) (L.cellEquiv D T₂ T₂' b h)
     else
       KrausFamily.single (Matrix.of fun _ _ ↦ 1)
@@ -598,14 +603,14 @@ variable {Ub : ∀ b : L.cells,
 
 omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)]
   [∀ s, DecidableEq (Y s)] in
-private theorem dilate_gate_of_nonempty {b : L.cells} (h : (Γ.cell b.1).Nonempty) :
+private theorem dilate_gate_of_nonempty {b : L.cells} (h : (Γ.cell b.val).Nonempty) :
     (L.dilate D Ub Us).gate b =
       (Ub b).reindex (L.cellEquiv D T T' b h) (L.cellEquiv D T₂ T₂' b h) := by
   simp only [dilate, h, ↓reduceDIte]
 
 omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)]
   [∀ s, DecidableEq (Y s)] in
-private theorem dilate_gate_of_not_nonempty {b : L.cells} (h : ¬ (Γ.cell b.1).Nonempty) :
+private theorem dilate_gate_of_not_nonempty {b : L.cells} (h : ¬ (Γ.cell b.val).Nonempty) :
     (L.dilate D Ub Us).gate b = KrausFamily.single (Matrix.of fun _ _ ↦ 1) := by
   simp only [dilate, h, ↓reduceDIte]
 
@@ -620,18 +625,18 @@ private theorem forall_isUnitary_dilate (hb : ∀ b, (Ub b).IsUnitary)
     (L.dilate D Ub Us).Forall KrausGate.ev KrausFamily.IsUnitary := by
   refine ⟨fun b ↦ ?_, fun t ↦ (ht t).reindex _ _⟩
   rw [gateFamily_krausGate]
-  by_cases h : (Γ.cell b.1).Nonempty
+  by_cases h : (Γ.cell b.val).Nonempty
   · rw [L.dilate_gate_of_nonempty h]
     exact (hb b).reindex _ _
   · rw [L.dilate_gate_of_not_nonempty h]
-    have : IsEmpty {v // v ∈ Γ.cell b.1} :=
+    have : IsEmpty {v // v ∈ Γ.cell b.val} :=
       Finset.isEmpty_coe_sort.mpr (Finset.not_nonempty_iff_eq_empty.mp h)
     exact isUnitary_single_ones
 
 /-- The dilated layer, prepared and traced, has the map of the layer when every family `Ub b` on
 a nonempty cell and every `Us t` dilates the corresponding gate or onsite family of the layer. -/
 private theorem map_dilate (hTP : ∀ b, (L.gate b).IsTP) (eb : ∀ b, T b) (es : ∀ t, T' t)
-    (hKb : ∀ b, (Γ.cell b.1).Nonempty → (L.gate b).map =
+    (hKb : ∀ b, (Γ.cell b.val).Nonempty → (L.gate b).map =
       (KrausFamily.traceRight _ (T₂ b)).map ∘ₗ (Ub b).map ∘ₗ
         (KrausFamily.embed (Function.Embedding.sectL _ (eb b))).map)
     (hKs : ∀ t, (L.onsite t).map = (KrausFamily.traceRight _ (T₂' t)).map ∘ₗ (Us t).map ∘ₗ
@@ -639,9 +644,9 @@ private theorem map_dilate (hTP : ∀ b, (L.gate b).IsTP) (eb : ∀ b, T b) (es 
     (Circuit.ofLayer L).map KrausGate.ev =
       (traceCircuit Γ Y (L.Distribute D T₂ T₂')).map KrausGate.ev ∘ₗ
         (Circuit.ofLayer (L.dilate D Ub Us)).map KrausGate.ev ∘ₗ
-          (prepareCircuit Γ fun s ↦ ((fun c ↦ eb c.1, fun t ↦ es t.1) :
+          (prepareCircuit Γ fun s ↦ ((fun c ↦ eb c.val, fun t ↦ es t.val) :
             L.Distribute D T T' s)).map KrausGate.ev := by
-  let e₀ : ∀ s, L.Distribute D T T' s := fun s ↦ (fun c ↦ eb c.1, fun t ↦ es t.1)
+  let e₀ : ∀ s, L.Distribute D T T' s := fun s ↦ (fun c ↦ eb c.val, fun t ↦ es t.val)
   apply Matrix.ext_linearMap
   intro x x'
   apply LinearMap.ext_ring
@@ -657,19 +662,19 @@ private theorem map_dilate (hTP : ∀ b, (L.gate b).IsTP) (eb : ∀ b, T b) (es 
       (y t, g) (y' t, g))).symm
   congr 1
   · refine Fintype.prod_congr _ _ fun b ↦ ?_
-    by_cases h : (Γ.cell b.1).Nonempty
+    by_cases h : (Γ.cell b.val).Nonempty
     · rw [L.dilate_gate_of_nonempty h, ← sum_map_matrixUnit_of_dilation (hKb b h)]
       refine (Fintype.sum_equiv (distributeCellEquiv D T₂ T₂' b h) _ _ fun g ↦ ?_).symm
       rw [KrausFamily.map_matrixUnit_apply, KrausFamily.map_matrixUnit_apply]
       rfl
-    · have : IsEmpty {v // v ∈ Γ.cell b.1} :=
+    · have : IsEmpty {v // v ∈ Γ.cell b.val} :=
         Finset.isEmpty_coe_sort.mpr (Finset.not_nonempty_iff_eq_empty.mp h)
       rw [L.dilate_gate_of_not_nonempty h,
-        (hTP b).map_apply_of_subsingleton _ (fun v : {v // v ∈ Γ.cell b.1} ↦ x v)
-          (fun v : {v // v ∈ Γ.cell b.1} ↦ x' v), Fintype.sum_unique,
+        (hTP b).map_apply_of_subsingleton _ (fun v : {v // v ∈ Γ.cell b.val} ↦ x v)
+          (fun v : {v // v ∈ Γ.cell b.val} ↦ x' v), Fintype.sum_unique,
         isUnitary_single_ones.isTP.map_apply_of_subsingleton _
-          (fun v : {v // v ∈ Γ.cell b.1} ↦ (x v, e₀ v))
-          (fun v : {v // v ∈ Γ.cell b.1} ↦ (x' v, e₀ v)), single_apply_same, single_apply_same]
+          (fun v : {v // v ∈ Γ.cell b.val} ↦ (x v, e₀ v))
+          (fun v : {v // v ∈ Γ.cell b.val} ↦ (x' v, e₀ v)), single_apply_same, single_apply_same]
   · refine Fintype.prod_congr _ _ fun t ↦ ?_
     rw [← sum_map_matrixUnit_of_dilation (hKs t)]
     refine (Fintype.sum_equiv (distributeFreeEquiv D T₂ T₂' t) _ _ fun g ↦ ?_).symm
@@ -701,21 +706,21 @@ theorem Layer.isUnitaryDilation [∀ s, Nonempty (X s)] (L : Layer Γ KrausGate 
   let : ∀ s, DecidableEq (L.Distribute D T₂ T₂' s) := fun _ ↦ Classical.decEq _
   have hU : ∀ s ∉ D, Nat.card (L.Distribute D T T' s) = 1 ∧
       Nat.card (L.Distribute D T₂ T₂' s) = 1 := fun s hs ↦ by
-    have hc : ∀ c : {c : L.cells // L.IsRep D c s}, (L.gate c.1).IsUnitary := by
+    have hc : ∀ c : {c : L.cells // L.IsRep D c s}, (L.gate c.val).IsUnitary := by
       rintro ⟨c, hn, rfl⟩
       exact hD.1 c hn (by by_contra h; exact hs (repSite_mem_of_not_disjoint hn h))
-    have ht : ∀ t : {t : L.Free // t.1 = s}, (L.onsite t.1).IsUnitary := fun t ↦
-      hD.2 t.1 fun h ↦ hs (t.2 ▸ h)
-    have := fun c ↦ (hTb c.1 (hc c)).1
-    have := fun c ↦ (hTb c.1 (hc c)).2.1
-    have := fun t ↦ (hTs t.1 (ht t)).1
-    have := fun t ↦ (hTs t.1 (ht t)).2.1
-    exact ⟨Nat.card_eq_one_iff_unique.2 ⟨inferInstance, ⟨(fun c ↦ eb c.1, fun t ↦ es t.1)⟩⟩,
-      Nat.card_eq_one_iff_unique.2 ⟨inferInstance, ⟨(fun c ↦ (hTb c.1 (hc c)).2.2.some,
-        fun t ↦ (hTs t.1 (ht t)).2.2.some)⟩⟩⟩
+    have ht : ∀ t : {t : L.Free // t.val = s}, (L.onsite t.val).IsUnitary := fun t ↦
+      hD.2 t.val fun h ↦ hs (t.property ▸ h)
+    have := fun c ↦ (hTb c.val (hc c)).1
+    have := fun c ↦ (hTb c.val (hc c)).2.1
+    have := fun t ↦ (hTs t.val (ht t)).1
+    have := fun t ↦ (hTs t.val (ht t)).2.1
+    exact ⟨Nat.card_eq_one_iff_unique.2 ⟨inferInstance, ⟨(fun c ↦ eb c.val, fun t ↦ es t.val)⟩⟩,
+      Nat.card_eq_one_iff_unique.2 ⟨inferInstance, ⟨(fun c ↦ (hTb c.val (hc c)).2.2.some,
+        fun t ↦ (hTs t.val (ht t)).2.2.some)⟩⟩⟩
   have i₀ := L.nonempty_index_of_forall_isTP KrausGate.ev hL
   refine ⟨L.Distribute D T T', L.Distribute D T₂ T₂', inferInstance, inferInstance, inferInstance,
-    inferInstance, fun s ↦ (fun c ↦ eb c.1, fun t ↦ es t.1), Circuit.ofLayer (L.dilate D Ub Us),
+    inferInstance, fun s ↦ (fun c ↦ eb c.val, fun t ↦ es t.val), Circuit.ofLayer (L.dilate D Ub Us),
     fun s hs ↦ ⟨Finite.card_le_one_iff_subsingleton.1 (hU s hs).1.le,
       Finite.card_le_one_iff_subsingleton.1 (hU s hs).2.le⟩,
     Circuit.isDimBounded_ofLayer _ (fun s hs ↦ ?_) (fun s hs ↦ ?_),

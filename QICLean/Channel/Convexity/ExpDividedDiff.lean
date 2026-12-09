@@ -47,6 +47,15 @@ noncomputable def expDiv1 (ξ x y : ℝ) : ℂ :=
   if x = y then Complex.I * ξ * Complex.exp (Complex.I * (ξ * x))
   else (Complex.exp (Complex.I * (ξ * x)) - Complex.exp (Complex.I * (ξ * y))) / (x - y : ℂ)
 
+/-- The derivative of a complex exponential with a real argument scaled by a complex constant. -/
+theorem hasDerivAt_exp_mul_ofReal (c : ℂ) (x : ℝ) :
+    HasDerivAt (fun y : ℝ => Complex.exp (c * (y : ℂ))) (Complex.exp (c * x) * c) x := by
+  let h : ℝ → ℂ := fun y => c * (y : ℂ)
+  have hh : HasDerivAt h c x := by
+    simpa only [h, Complex.ofRealCLM_apply, Complex.ofReal_one, mul_one] using
+      (Complex.ofRealCLM.hasDerivAt (x := x)).const_mul c
+  exact (Complex.hasDerivAt_exp (h x)).comp (h := h) x hh
+
 /-- Evaluation of the first scalar Duhamel integral for complex exponentials. -/
 theorem integral_exp_first (ξ x y : ℝ) :
     (Complex.I * ξ) * ∫ s in (0 : ℝ)..1,
@@ -58,7 +67,7 @@ theorem integral_exp_first (ξ x y : ℝ) :
     have hfun : ∀ s : ℝ,
         Complex.exp (Complex.I * (s * ξ * x)) * Complex.exp (Complex.I * ((1 - s) * ξ * x)) =
         Complex.exp (Complex.I * (ξ * x)) := by
-      intro s; rw [← Complex.exp_add]; congr 1; ring
+      intro s; rw [← Complex.exp_add]; apply congrArg Complex.exp; ring
     simp_rw [hfun, intervalIntegral.integral_const]
     simp
   · by_cases hξ : ξ = 0
@@ -79,10 +88,7 @@ theorem integral_exp_first (ξ x y : ℝ) :
         have hd : ∀ s ∈ uIcc (0 : ℝ) 1,
             HasDerivAt (fun u : ℝ ↦ Complex.exp (c * u) / c) (Complex.exp (c * s)) s := by
           intro s _
-          have h1 : HasDerivAt (fun u : ℝ ↦ c * (u : ℂ)) c s := by
-            simpa using (Complex.ofRealCLM.hasDerivAt (x := s)).const_mul c
-          have h2 : HasDerivAt (fun u : ℝ ↦ Complex.exp (c * (u : ℂ)))
-              (Complex.exp (c * s) * c) s := (Complex.hasDerivAt_exp (c * s)).comp s h1
+          have h2 := hasDerivAt_exp_mul_ofReal c s
           have h3 := h2.div_const c
           rwa [mul_div_cancel_right₀ _ hc] at h3
         have hi : IntervalIntegrable (fun s : ℝ ↦ Complex.exp (c * s)) volume 0 1 :=
@@ -93,7 +99,7 @@ theorem integral_exp_first (ξ x y : ℝ) :
       rw [hftc]
       have hexp : Complex.exp (Complex.I * (ξ * y)) * Complex.exp c =
           Complex.exp (Complex.I * (ξ * x)) := by
-        rw [← Complex.exp_add]; congr 1; simp only [c, Complex.ofReal_sub]; ring
+        rw [← Complex.exp_add]; apply congrArg Complex.exp; simp only [c, Complex.ofReal_sub]; ring
       rw [← mul_div_assoc, mul_sub, mul_one, hexp]
       simp only [c]
       have hξc : (ξ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hξ
@@ -158,15 +164,15 @@ private theorem hasDerivAt_expQuot0_integral (ξ x : ℝ) :
       exact mul_le_of_le_one_left (abs_nonneg ξ) hu.2
     · exact intervalIntegrable_const
     · refine Filter.Eventually.of_forall fun u _ z _ ↦ ?_
-      have h1 : HasDerivAt (fun w : ℝ ↦ Complex.I * ((u : ℂ) * (ξ : ℂ) * (w : ℂ)))
-          (Complex.I * (u : ℂ) * (ξ : ℂ)) z := by
-        have h0 : HasDerivAt (fun w : ℝ ↦ (Complex.I * (u : ℂ) * (ξ : ℂ)) * (w : ℂ))
-            (Complex.I * (u : ℂ) * (ξ : ℂ)) z := by
-          simpa using (Complex.ofRealCLM.hasDerivAt (x := z)).const_mul
-            (Complex.I * (u : ℂ) * (ξ : ℂ))
-        exact h0.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦ by ring)
-      have h2 := (Complex.hasDerivAt_exp (Complex.I * ((u : ℂ) * (ξ : ℂ) * (z : ℂ)))).comp z h1
-      exact h2.congr_deriv (by ring)
+      let c : ℂ := Complex.I * (u : ℂ) * (ξ : ℂ)
+      have harg (y : ℝ) : c * y = Complex.I * ((u : ℂ) * (ξ : ℂ) * (y : ℂ)) := by
+        simp only [c, mul_assoc]
+      have hEq : (fun y : ℝ => Complex.exp (c * y)) =
+          fun y : ℝ => Complex.exp (Complex.I * ((u : ℂ) * (ξ : ℂ) * (y : ℂ))) :=
+        funext fun y => congrArg Complex.exp (harg y)
+      have hD := hasDerivAt_exp_mul_ofReal c z
+      rw [hEq] at hD
+      exact hD.congr_deriv (by rw [harg, mul_comm])
   convert hd_int.const_mul (Complex.I * (ξ : ℂ)) using 1
   have hpull : ∫ u in (0 : ℝ)..1,
       Complex.I * (u : ℂ) * (ξ : ℂ) * Complex.exp (Complex.I * ((u : ℂ) * (ξ : ℂ) * (x : ℂ))) =
@@ -204,11 +210,7 @@ private theorem expQuot0Deriv_eq_integral (ξ x : ℝ) :
           intro u _
           have hlin : HasDerivAt (fun s : ℝ ↦ c * (s : ℂ) - 1) c u := by
             simpa using ((Complex.ofRealCLM.hasDerivAt (x := u)).const_mul c).sub_const 1
-          have hexp : HasDerivAt (fun s : ℝ ↦ Complex.exp (c * (s : ℂ)))
-              (Complex.exp (c * u) * c) u := by
-            have h1 : HasDerivAt (fun s : ℝ ↦ c * (s : ℂ)) c u := by
-              simpa using (Complex.ofRealCLM.hasDerivAt (x := u)).const_mul c
-            exact (Complex.hasDerivAt_exp (c * u)).comp u h1
+          have hexp := hasDerivAt_exp_mul_ofReal c u
           have hmul := (hlin.mul hexp).div_const (c ^ 2)
           convert hmul using 1
           field_simp [hc]; ring
@@ -295,7 +297,8 @@ theorem continuous_expDiv2 (ξ : ℝ) : Continuous (fun p : ℝ × ℝ ↦ expDi
           have h2 : HasDerivAt (fun u : ℝ ↦ (1 - u) * y) (-y) t := by
             simpa using ((hasDerivAt_id t).const_sub 1).mul_const y
           exact (h1.add h2).congr_deriv (sub_eq_add_neg x y).symm
-        have hc := (hasDerivAt_expQuot0 ξ (t * x + (1 - t) * y)).scomp t hlin
+        have hc := (hasDerivAt_expQuot0 ξ (t * x + (1 - t) * y)).scomp
+          (h := fun u : ℝ => u * x + (1 - u) * y) t hlin
         simpa [Function.comp_def, Complex.real_smul] using hc
       have hint : IntervalIntegrable (fun t : ℝ ↦
           ((x - y : ℝ) : ℂ) * expQuot0Deriv ξ (t * x + (1 - t) * y)) volume 0 1 :=

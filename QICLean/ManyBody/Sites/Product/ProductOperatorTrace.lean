@@ -111,7 +111,7 @@ theorem exists_isHermitian_piKronecker_ne_zero
       exact ⟨funext fun i => (h i).1, funext fun i => (h i).2⟩
     · rintro ⟨rfl, rfl⟩
       simp
-  let k : MultilinearMap ℂ (fun _ : Fin n => Matrix (Fin d) (Fin d) ℂ)
+  let k : MultilinearMap (RingHom.id ℂ) (fun _ : Fin n => Matrix (Fin d) (Fin d) ℂ)
       (Matrix (Fin n → Fin d) (Fin n → Fin d) ℂ) :=
     MultilinearMap.pi fun a => MultilinearMap.pi fun b =>
       (MultilinearMap.mkPiAlgebra ℂ (Fin n) ℂ).compLinearMap
@@ -133,7 +133,7 @@ theorem exists_isHermitian_piKronecker_ne_zero
         have heq : F p = F (Function.update p i H) +
             Complex.I * F (Function.update p i K) := by
           conv_lhs => rw [← Function.update_eq_self i p]
-          rw [hpi, F.map_update_add, F.map_update_smul, smul_eq_mul]
+          rw [hpi, F.map_update_add, F.map_update_smul, RingHom.id_apply, smul_eq_mul]
         have hchoose : ∃ M : Matrix (Fin d) (Fin d) ℂ,
             M.IsHermitian ∧ F (Function.update p i M) ≠ 0 := by
           by_cases hz : F (Function.update p i H) = 0

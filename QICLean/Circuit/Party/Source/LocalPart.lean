@@ -87,7 +87,7 @@ private theorem addPairMatrix_frame [Fintype α] [DecidableEq α] [Fintype β] [
   ext y x
   simp only [addPairMatrix, addPairFrameEquiv, hAB, reindex_apply, submatrix_apply,
     Equiv.symm_symm, kroneckerMap_apply, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map,
-    Equiv.refl_apply, Equiv.prodLeftComm_apply, Equiv.apply_symm_apply, one_apply]
+    Equiv.refl_apply, Equiv.prodLeftComm_apply, Equiv.apply_symm_apply, Matrix.one_apply]
   split_ifs <;> simp [mul_comm]
 
 /-- `addPairFrameEquiv` at the first party, through `addPairLeft`. -/
@@ -469,14 +469,14 @@ theorem localPartOp_onCell_of_notMem [Finite P] (D : Finset P) {X Y : P → Type
     intro s hs
     rw [sources_coarsen] at hs
     obtain ⟨t, -, -, rfl⟩ := (SourceInventory.mem_mapOwner _ _ _).mp hs
-    exact ⟨fun e ↦ hp (e ▸ t.left.2), fun e ↦ hp (e ▸ t.right.2)⟩
+    exact ⟨fun e ↦ hp (e ▸ t.left.property), fun e ↦ hp (e ▸ t.right.property)⟩
   have hSF : ∀ s ∈ Word.sources ((coarsen (Subtype.val : ↥D → P) w).frame
       fun q ↦ q ∉ D → X q), s.left ≠ p ∧ s.right ≠ p := by
     rw [sources_frame]
     exact hS
   have hcc : p ∉ PartyCircuit.parties (coarsen (Subtype.val : ↥D → P) w) := fun h ↦ by
     obtain ⟨q, -, hq⟩ := Finset.mem_image.mp (parties_coarsen_subset _ w h)
-    exact hp (hq ▸ q.2)
+    exact hp (hq ▸ q.property)
   obtain ⟨h₀, e₀⟩ := localPartOp_of_notMem_parties (coarsen (Subtype.val : ↥D → P) w) p hcc
   obtain ⟨h₁, h₂, eF⟩ := frameSystemEquiv_apply_of_forall_ne (fun q ↦ q ∉ D → X q)
     (coarsen (Subtype.val : ↥D → P) w)

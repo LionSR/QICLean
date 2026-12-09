@@ -57,13 +57,12 @@ namespace Matrix
 theorem trace_eq_rank_of_idempotent {n : ℕ}
     (P : Matrix (Fin n) (Fin n) ℂ) (hP : IsIdempotentElem P) :
     P.trace = (P.rank : ℂ) := by
-  have hLin : IsIdempotentElem P.toLin' := by
-    change P.toLin'.comp P.toLin' = P.toLin'
-    rw [← Matrix.toLin'_mul, hP.eq]
+  have hLin : IsIdempotentElem P.mulVecLin := by
+    change P.mulVecLin.comp P.mulVecLin = P.mulVecLin
+    rw [← Matrix.mulVecLin_mul, hP.eq]
   have hTrace := (LinearMap.IsIdempotentElem.isProj_range _ hLin).trace
-  rw [Matrix.trace_toLin'_eq] at hTrace
-  rw [Matrix.toLin'_apply'] at hTrace
-  simpa only [Matrix.rank] using hTrace
+  rw [Matrix.trace_mulVecLin_eq] at hTrace
+  simpa only [Matrix.finrank_range_mulVecLin] using hTrace
 
 /-- A continuous family of complex idempotents has locally constant rank. -/
 theorem exists_open_constantRank_of_idempotent
@@ -90,7 +89,8 @@ theorem exists_fixedSection_of_rank {d r : ℕ}
   classical
   let f := G.mulVecLin
   let e : (Fin r → ℂ) ≃ₗ[ℂ] LinearMap.range f :=
-    (Module.finBasisOfFinrankEq ℂ (LinearMap.range f) hRank).equivFun.symm
+    (Module.finBasisOfFinrankEq ℂ (LinearMap.range f)
+      ((Matrix.finrank_range_mulVecLin G).trans hRank)).equivFun.symm
   obtain ⟨g, hg⟩ := f.rangeRestrict.exists_rightInverse_of_surjective f.range_rangeRestrict
   let F := LinearMap.toMatrix' (g.comp e.toLinearMap)
   have hFormula : ∀ x, (G * F) *ᵥ x = (e x : Fin d → ℂ) := by
@@ -128,11 +128,8 @@ theorem exists_open_fixedSection_range
     apply Submodule.eq_of_le_of_finrank_eq
     · simpa only [mulVecLin_mul] using
         LinearMap.range_comp_le_range F.mulVecLin (G t).mulVecLin
-    · change (G t * F).rank = (G t).rank
-      rw [hRank]
-      change Module.finrank ℂ (LinearMap.range (G t * F).mulVecLin) = r
-      rw [LinearMap.finrank_range_of_inj hInj]
-      simp
+    · rw [Matrix.finrank_range_mulVecLin (G t), hRank,
+        LinearMap.finrank_range_of_inj hInj, Module.finrank_pi, Fintype.card_fin]
 
 
 /-! ### Gram left inverses -/
@@ -185,7 +182,7 @@ theorem exists_open_continuous_rangeFrame_of_constantRank
       (fun t => ((P t * F)ᴴ * (P t * F))⁻¹ * (P t * F)ᴴ) S := by
     rw [continuousOn_iff_continuous_domRestrict]
     exact continuous_gramLeftInverse (fun t : S => P t * F)
-      ((hP.comp continuous_subtype_val).matrix_mul continuous_const)
+      ((hP.comp continuous_subtypeVal).matrix_mul continuous_const)
       (fun t => (hSection t t.property).1)
   exact ⟨F, S, hS, ht₀, (hP.matrix_mul continuous_const).continuousOn,
     hH, fun t ht => ⟨(hSection t ht).1, (hSection t ht).2,
@@ -210,7 +207,7 @@ theorem exists_local_continuous_rangeFrame_of_idempotent
     exists_open_constantRank_of_idempotent P hP hIdem t₀
   obtain ⟨F, q, hqopen, hp₀, hC, hH, hdata⟩ :=
     exists_open_continuous_rangeFrame_of_constantRank
-      (fun t : s => P t) (hP.comp continuous_subtype_val)
+      (fun t : s => P t) (hP.comp continuous_subtypeVal)
       (fun t => (hsRank t t.property).trans hRank) (⟨t₀, ht₀⟩ : s)
   let w : Set T := Subtype.val '' q
   have hSub : w ⊆ s := by
@@ -224,8 +221,8 @@ theorem exists_local_continuous_rangeFrame_of_idempotent
   have hInj : ∀ t : w, Function.Injective (P t * F).mulVec :=
     fun t => (hdata (j t).val (j t).property).1
   have hCcont : Continuous (fun t : w => P t * F) :=
-    (hP.comp continuous_subtype_val).matrix_mul continuous_const
-  refine ⟨w, hsopen.isOpenMap_subtype_val q hqopen,
+    (hP.comp continuous_subtypeVal).matrix_mul continuous_const
+  refine ⟨w, hsopen.isOpenMap_subtypeVal q hqopen,
     ⟨(⟨t₀, ht₀⟩ : s), hp₀, rfl⟩, F,
     (fun t : w => P t * F),
     (fun t : w => ((P t * F)ᴴ * (P t * F))⁻¹ * (P t * F)ᴴ),

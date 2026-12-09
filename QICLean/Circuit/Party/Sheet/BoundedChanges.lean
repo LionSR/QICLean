@@ -285,17 +285,17 @@ def swapInEquiv (p : P) :
     (swapIn S₁ S₂ Y).system q p × (swapIn S₂ S₁ Y).system q p ≃
       S₁.system q p × S₂.system q p where
   toFun b := (fun v ↦ if hv : (v : ι) ∈ Y then
-        b.2 ⟨v, mem_blockPreimage_swapIn_of_mem Y v.2 hv⟩
-      else b.1 ⟨v, mem_blockPreimage_swapIn_of_notMem Y v.2 hv⟩,
+        b.2 ⟨v, mem_blockPreimage_swapIn_of_mem Y v.property hv⟩
+      else b.1 ⟨v, mem_blockPreimage_swapIn_of_notMem Y v.property hv⟩,
     fun v ↦ if hv : (v : ι) ∈ Y then
-        b.1 ⟨v, mem_blockPreimage_swapIn_of_mem Y v.2 hv⟩
-      else b.2 ⟨v, mem_blockPreimage_swapIn_of_notMem Y v.2 hv⟩)
+        b.1 ⟨v, mem_blockPreimage_swapIn_of_mem Y v.property hv⟩
+      else b.2 ⟨v, mem_blockPreimage_swapIn_of_notMem Y v.property hv⟩)
   invFun a := (fun v ↦ if hv : (v : ι) ∈ Y then
-        a.2 ⟨v, mem_blockPreimage_of_mem_swapIn Y v.2 hv⟩
-      else a.1 ⟨v, mem_blockPreimage_of_mem_swapIn_of_notMem Y v.2 hv⟩,
+        a.2 ⟨v, mem_blockPreimage_of_mem_swapIn Y v.property hv⟩
+      else a.1 ⟨v, mem_blockPreimage_of_mem_swapIn_of_notMem Y v.property hv⟩,
     fun v ↦ if hv : (v : ι) ∈ Y then
-        a.1 ⟨v, mem_blockPreimage_of_mem_swapIn Y v.2 hv⟩
-      else a.2 ⟨v, mem_blockPreimage_of_mem_swapIn_of_notMem Y v.2 hv⟩)
+        a.1 ⟨v, mem_blockPreimage_of_mem_swapIn Y v.property hv⟩
+      else a.2 ⟨v, mem_blockPreimage_of_mem_swapIn_of_notMem Y v.property hv⟩)
   left_inv b := by
     refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_) <;>
       by_cases hv : (v : ι) ∈ Y <;> simp [hv]
@@ -322,7 +322,7 @@ theorem twoConfigEquiv_symm_permCongr_pairSwap
   rw [permCongr_pairSwap_apply]
   funext p
   refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_)
-  · have hv := (mem_blockPreimage_singleton _).mp v.2
+  · have hv := (mem_blockPreimage_singleton _).mp v.property
     by_cases hY : (v : ι) ∈ Y
     · exact (ite_eq_left hY).trans ((twoConfigEquiv_snd_eq _ _ y
         (show (swapIn S₂ S₁ Y).owner v = p from
@@ -330,7 +330,7 @@ theorem twoConfigEquiv_symm_permCongr_pairSwap
     · exact (ite_eq_right hY).trans ((twoConfigEquiv_fst_eq _ _ y
         (show (swapIn S₁ S₂ Y).owner v = p from
           (ite_eq_right hY).trans hv)).trans (by simp [swapInEquiv, hY]))
-  · have hv := (mem_blockPreimage_singleton _).mp v.2
+  · have hv := (mem_blockPreimage_singleton _).mp v.property
     by_cases hY : (v : ι) ∈ Y
     · exact (ite_eq_left hY).trans ((twoConfigEquiv_fst_eq _ _ y
         (show (swapIn S₁ S₂ Y).owner v = p from
@@ -446,17 +446,17 @@ theorem op_correctionWord
   rw [correctionWord, Word.op, PartyCircuit.op_localOps, piKronecker_apply,
     ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ P₀), Function.update_self,
     Finset.prod_congr rfl fun r hr ↦ by
-      rw [Function.update_of_ne (Finset.ne_of_mem_erase hr), one_apply],
+      rw [Function.update_of_ne (Finset.ne_of_mem_erase hr), Matrix.one_apply],
     Finset.prod_boole, correctionAt, reindex_apply, submatrix_apply, Equiv.symm_symm,
-    kroneckerMap_apply, one_apply, reindex_apply, submatrix_apply, Equiv.symm_symm,
-    submatrix_apply, submatrix_apply, kroneckerMap_apply, one_apply, mul_right_comm,
+    kroneckerMap_apply, Matrix.one_apply, reindex_apply, submatrix_apply, Equiv.symm_symm,
+    submatrix_apply, submatrix_apply, kroneckerMap_apply, Matrix.one_apply, mul_right_comm,
     ite_zero_mul_ite_zero, mul_one]
   -- the parts on the two copies of `U`
   have hW : ∀ z : Config fun p ↦ S₁'.system q p × S₂'.system q p,
       (exchangeEquivP S₁ S₂ Y P₀ Z hZ (z P₀)).2 = (Equiv.prodProdProdComm _ _ _ _
         (threeCutEquiv₂ (X := fun _ : ι ↦ Fin q) hAB (twoConfigEquiv q S₁' S₂' z))).2 := fun z ↦
-    Prod.ext (funext fun v ↦ (twoConfigEquiv_fst_eq _ _ z (hU₁ v v.2)).symm)
-      (funext fun v ↦ (twoConfigEquiv_snd_eq _ _ z (hU₂ v v.2)).symm)
+    Prod.ext (funext fun v ↦ (twoConfigEquiv_fst_eq _ _ z (hU₁ v v.property)).symm)
+      (funext fun v ↦ (twoConfigEquiv_snd_eq _ _ z (hU₂ v v.property)).symm)
   -- the agreement on the sites of `Z`
   have hZcut : (Equiv.prodProdProdComm _ _ _ _
         (threeCutEquiv₂ (X := fun _ : ι ↦ Fin q) hAB (twoConfigEquiv q S₁' S₂' y))).1 =
@@ -476,10 +476,10 @@ theorem op_correctionWord
     · intro h
       refine Prod.ext (Prod.ext (funext fun w ↦ ?_) (funext fun w ↦ ?_))
         (Prod.ext (funext fun w ↦ ?_) (funext fun w ↦ ?_))
-      · exact (h w (Finset.mem_union_left _ w.2)).1
-      · exact (h w (Finset.mem_sdiff.mp w.2).1).1
-      · exact (h w (Finset.mem_union_left _ w.2)).2
-      · exact (h w (Finset.mem_sdiff.mp w.2).1).2
+      · exact (h w (Finset.mem_union_left _ w.property)).1
+      · exact (h w (Finset.mem_sdiff.mp w.property).1).1
+      · exact (h w (Finset.mem_union_left _ w.property)).2
+      · exact (h w (Finset.mem_sdiff.mp w.property).1).2
   have hP : ((exchangeEquivP S₁ S₂ Y P₀ Z hZ (y P₀)).1 = (exchangeEquivP S₁ S₂ Y P₀ Z hZ (x P₀)).1 ∧
       ∀ r ∈ Finset.univ.erase P₀, y r = x r) ↔
       ∀ v ∈ Z ∩ Y ∪ Z \ Y,
@@ -500,19 +500,21 @@ theorem op_correctionWord
             h₂ _ (Finset.mem_erase.mpr ⟨hvP, Finset.mem_univ _⟩)]
     · intro h
       refine ⟨Prod.ext (funext fun w ↦ ?_) (funext fun w ↦ ?_), fun r hr ↦ ?_⟩
-      · have h' := (h w w.2.1).1
-        rwa [twoConfigEquiv_fst_eq _ _ y w.2.2, twoConfigEquiv_fst_eq _ _ x w.2.2] at h'
-      · have h' := (h w w.2.1).2
-        rwa [twoConfigEquiv_snd_eq _ _ y w.2.2, twoConfigEquiv_snd_eq _ _ x w.2.2] at h'
+      · have h' := (h w w.property.1).1
+        rwa [twoConfigEquiv_fst_eq _ _ y w.property.2,
+          twoConfigEquiv_fst_eq _ _ x w.property.2] at h'
+      · have h' := (h w w.property.1).2
+        rwa [twoConfigEquiv_snd_eq _ _ y w.property.2,
+          twoConfigEquiv_snd_eq _ _ x w.property.2] at h'
       have hrP := Finset.ne_of_mem_erase hr
       refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_)
-      · have hvr := (mem_blockPreimage_singleton _).mp v.2
+      · have hvr := (mem_blockPreimage_singleton _).mp v.property
         have hvB : (v : ι) ∈ Z ∩ Y ∪ Z \ Y := by
           by_contra hvB
           exact hrP (hvr.symm.trans (hU₁ v hvB))
         have h' := (h v hvB).1
         rwa [twoConfigEquiv_fst_eq _ _ y hvr, twoConfigEquiv_fst_eq _ _ x hvr] at h'
-      · have hvr := (mem_blockPreimage_singleton _).mp v.2
+      · have hvr := (mem_blockPreimage_singleton _).mp v.property
         have hvB : (v : ι) ∈ Z ∩ Y ∪ Z \ Y := by
           by_contra hvB
           exact hrP (hvr.symm.trans (hU₂ v hvB))
@@ -544,7 +546,7 @@ theorem usesOnly_correctionWord
     (σ : SplittingData (fun _ : ι ↦ Fin q) (Z ∩ Y) (Z ∩ Y ∪ Z \ Y)) :
     (correctionWord S₁ S₂ Y P₀ Z hZ σ).UsesOnly {P₀} := fun r hr ↦
   ⟨rfl, fun y x ↦ by
-    rw [Function.update_of_ne hr, one_apply, cast_eq]
+    rw [Function.update_of_ne hr, Matrix.one_apply, cast_eq]
     split_ifs <;> rfl⟩
 
 omit [Fintype P] in

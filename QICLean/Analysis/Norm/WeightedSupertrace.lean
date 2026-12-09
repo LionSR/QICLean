@@ -89,22 +89,22 @@ private noncomputable def weightedEquivEuclidean
     {n : Type*} [Fintype n] [DecidableEq n]
     (ρ : Matrix n n ℂ) (hρ : ρ.PosDef) :
     letI : NormedAddCommGroup (Matrix n n ℂ) :=
-      Matrix.toMatrixNormedAddCommGroup ρ hρ
+      Matrix.toMatrixNormedAddCommGroup n ρ hρ
     letI : SeminormedAddCommGroup (Matrix n n ℂ) :=
-      (Matrix.toMatrixNormedAddCommGroup ρ hρ).toSeminormedAddCommGroup
+      (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toSeminormedAddCommGroup
     letI : InnerProductSpace ℂ (Matrix n n ℂ) :=
-      Matrix.toMatrixInnerProductSpace ρ hρ.posSemidef
+      Matrix.toMatrixInnerProductSpace n ρ hρ.posSemidef
     letI : Norm (Matrix n n ℂ) :=
-      (Matrix.toMatrixNormedAddCommGroup ρ hρ).toNorm
+      (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toNorm
     Matrix n n ℂ ≃ₗᵢ[ℂ] EuclideanSpace ℂ (n × n) := by
   letI : NormedAddCommGroup (Matrix n n ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup ρ hρ
+    Matrix.toMatrixNormedAddCommGroup n ρ hρ
   letI : SeminormedAddCommGroup (Matrix n n ℂ) :=
-    (Matrix.toMatrixNormedAddCommGroup ρ hρ).toSeminormedAddCommGroup
+    (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toSeminormedAddCommGroup
   letI : InnerProductSpace ℂ (Matrix n n ℂ) :=
-    Matrix.toMatrixInnerProductSpace ρ hρ.posSemidef
+    Matrix.toMatrixInnerProductSpace n ρ hρ.posSemidef
   letI : Norm (Matrix n n ℂ) :=
-    (Matrix.toMatrixNormedAddCommGroup ρ hρ).toNorm
+    (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toNorm
   let s := CFC.sqrt ρ
   exact {
     toFun X := frobeniusLinearEquiv n (X * s)
@@ -157,23 +157,23 @@ private theorem entryL2Norm_mul_sqrt_eq_weighted_norm
     {n : Type*} [Fintype n]
     (ρ : Matrix n n ℂ) (hρ : ρ.PosDef) (X : Matrix n n ℂ) :
     letI : NormedAddCommGroup (Matrix n n ℂ) :=
-      Matrix.toMatrixNormedAddCommGroup ρ hρ
+      Matrix.toMatrixNormedAddCommGroup n ρ hρ
     letI : SeminormedAddCommGroup (Matrix n n ℂ) :=
-      (Matrix.toMatrixNormedAddCommGroup ρ hρ).toSeminormedAddCommGroup
+      (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toSeminormedAddCommGroup
     letI : InnerProductSpace ℂ (Matrix n n ℂ) :=
-      Matrix.toMatrixInnerProductSpace ρ hρ.posSemidef
+      Matrix.toMatrixInnerProductSpace n ρ hρ.posSemidef
     letI : Norm (Matrix n n ℂ) :=
-      (Matrix.toMatrixNormedAddCommGroup ρ hρ).toNorm
+      (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toNorm
     entryL2Norm (X * CFC.sqrt ρ) = ‖X‖ := by
   classical
   let : NormedAddCommGroup (Matrix n n ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup ρ hρ
+    Matrix.toMatrixNormedAddCommGroup n ρ hρ
   let : SeminormedAddCommGroup (Matrix n n ℂ) :=
-    (Matrix.toMatrixNormedAddCommGroup ρ hρ).toSeminormedAddCommGroup
+    (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toSeminormedAddCommGroup
   let : InnerProductSpace ℂ (Matrix n n ℂ) :=
-    Matrix.toMatrixInnerProductSpace ρ hρ.posSemidef
+    Matrix.toMatrixInnerProductSpace n ρ hρ.posSemidef
   let : Norm (Matrix n n ℂ) :=
-    (Matrix.toMatrixNormedAddCommGroup ρ hρ).toNorm
+    (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toNorm
   have h := (weightedEquivEuclidean ρ hρ).norm_map X
   change ‖frobeniusLinearEquiv n (X * CFC.sqrt ρ)‖ = ‖X‖ at h
   rwa [norm_frobeniusLinearEquiv_eq_entryL2Norm] at h
@@ -380,12 +380,12 @@ private theorem trace_comp_twoSided_factorization
   simp only [smul_eq_mul, Matrix.trace, Matrix.diag, Matrix.mul_apply,
     Matrix.conjTranspose_apply, twoSidedTraceRightFactor, star_mul, star_star]
   rw [Finset.sum_comm_cycle]
-  congr with a
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
   rw [Finset.sum_comm_cycle]
-  congr with d
+  refine Finset.sum_congr rfl fun d _ ↦ ?_
   rw [Finset.sum_comm]
-  congr with b
-  congr with c
+  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  refine Finset.sum_congr rfl fun c _ ↦ ?_
   ring
 
 private theorem weightedLinearEquiv_conj_twoSidedMul
@@ -498,26 +498,26 @@ theorem norm_trace_comp_two_sided_mul_le_weighted
     (F : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (B C : Matrix (Fin D) (Fin D) ℂ) :
     letI : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-      Matrix.toMatrixNormedAddCommGroup ρ hρ
+      Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     letI : SeminormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-      (Matrix.toMatrixNormedAddCommGroup ρ hρ).toSeminormedAddCommGroup
+      (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toSeminormedAddCommGroup
     letI : InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-      Matrix.toMatrixInnerProductSpace ρ hρ.posSemidef
+      Matrix.toMatrixInnerProductSpace (Fin D) ρ hρ.posSemidef
     letI : Norm (Matrix (Fin D) (Fin D) ℂ) :=
-      (Matrix.toMatrixNormedAddCommGroup ρ hρ).toNorm
+      (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toNorm
     ‖LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
         (F.comp ((LinearMap.mulLeft ℂ Bᴴ).comp (LinearMap.mulRight ℂ C)))‖ ≤
       (Matrix.trace ρ⁻¹).re *
         ‖(Module.End.toContinuousLinearMap (𝕜 := ℂ)
           (Matrix (Fin D) (Fin D) ℂ)) F‖ * ‖B‖ * ‖C‖ := by
   let : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup ρ hρ
+    Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   let : SeminormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    (Matrix.toMatrixNormedAddCommGroup ρ hρ).toSeminormedAddCommGroup
+    (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toSeminormedAddCommGroup
   let : InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixInnerProductSpace ρ hρ.posSemidef
+    Matrix.toMatrixInnerProductSpace (Fin D) ρ hρ.posSemidef
   let : Norm (Matrix (Fin D) (Fin D) ℂ) :=
-    (Matrix.toMatrixNormedAddCommGroup ρ hρ).toNorm
+    (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toNorm
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ)
     (Matrix (Fin D) (Fin D) ℂ)
   let s := CFC.sqrt ρ

@@ -66,7 +66,7 @@ theorem piKronecker_mul [∀ k, Fintype (κ k)] [DecidableEq ν]
     (K : (k : ν) → Matrix (ι k) (κ k) ℂ) (L : (k : ν) → Matrix (κ k) (μ k) ℂ) :
     piKronecker K * piKronecker L = piKronecker fun k ↦ K k * L k := by
   ext x y
-  simp only [mul_apply, piKronecker_apply]
+  simp only [Matrix.mul_apply, piKronecker_apply]
   rw [Fintype.prod_sum]
   exact Finset.sum_congr rfl fun z _ ↦ (Finset.prod_mul_distrib).symm
 
@@ -74,7 +74,7 @@ theorem piKronecker_mul [∀ k, Fintype (κ k)] [DecidableEq ν]
 @[simp] theorem piKronecker_one [∀ k, DecidableEq (ι k)] :
     piKronecker (fun k ↦ (1 : Matrix (ι k) (ι k) ℂ)) = 1 := by
   ext x y
-  simp only [piKronecker_apply, one_apply, Fintype.prod_boole, ← funext_iff]
+  simp only [piKronecker_apply, Matrix.one_apply, Fintype.prod_boole, ← funext_iff]
 
 /-- The Kronecker product of sitewise Kronecker products is the Kronecker product of the two
 Kronecker products, read along the pairing of configurations. -/
@@ -255,7 +255,7 @@ theorem piKronecker_basisInclusion [∀ k, DecidableEq (κ k)] (e : ∀ k, ι k 
     piKronecker (fun k ↦ basisInclusion (e k)) =
       basisInclusion (Function.Embedding.piCongrRight e) := by
   ext y x
-  simp [basisInclusion, one_apply, funext_iff, Finset.prod_ite_zero]
+  simp [basisInclusion, Matrix.one_apply, funext_iff, Finset.prod_ite_zero]
 
 /-- `⟨(⊗ₖ W k) ψ, (⊗ₖ W' k) φ⟩ = ⟨ψ, (⊗ₖ (W k)ᴴ W' k) φ⟩`. -/
 theorem sum_star_piKronecker_mulVec_mul {n : ν → Type*} [∀ k, Fintype (n k)]
@@ -522,7 +522,7 @@ theorem cyclicTwoTruncationDetector_leftDressedOnSiteInterval_pauliX
     onSiteTruncation, Matrix.piKronecker_mul, Matrix.conjTranspose_piKronecker]
   rw [← neg_one_smul ℂ (1 : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ),
     ← Matrix.piKronecker_ite_smul_one (ι := fun _ ↦ Fin 2) a₁]
-  congr 1
+  apply congrArg (fun K : Fin N → Matrix (Fin 2) (Fin 2) ℂ => Matrix.piKronecker K)
   funext k
   simp only [Finset.mem_singleton, Finset.mem_Icc, Fin.le_def, Fin.ext_iff]
   simp only [Fin.lt_def] at h₀ h₁ h₂ h₃ h₄

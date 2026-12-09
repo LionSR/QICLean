@@ -36,8 +36,8 @@ Hilbert--Schmidt pairing, without Hermiticity assumptions. -/
 theorem trace_partialTraceRight_conjTranspose_mul
     (H : Matrix (a × b) (a × b) ℂ) (M : Matrix a a ℂ) :
     ((partialTraceRight H)ᴴ * M).trace = (Hᴴ * (M ⊗ₖ (1 : Matrix b b ℂ))).trace := by
-  simp only [trace, diag, mul_apply, conjTranspose_apply, partialTraceRight_apply,
-    star_sum, Finset.sum_mul, Fintype.sum_prod_type, kroneckerMap_apply, one_apply,
+  simp only [trace, diag, Matrix.mul_apply, conjTranspose_apply, partialTraceRight_apply,
+    star_sum, Finset.sum_mul, Fintype.sum_prod_type, kroneckerMap_apply, Matrix.one_apply,
     mul_ite, mul_one, mul_zero]
   simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm

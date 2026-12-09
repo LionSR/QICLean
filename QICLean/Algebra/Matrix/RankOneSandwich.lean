@@ -105,7 +105,7 @@ theorem vecMulVec_mul_mul_vecMulVec_eq_trace_smul
       trace (P * vecMulVec ρ Φ) • vecMulVec ρ Φ := by
   classical
   have hscalar : (Φ ᵥ* P) ⬝ᵥ ρ = trace (P * vecMulVec ρ Φ) := by
-    simp only [vecMul, dotProduct, trace, diag, mul_apply, vecMulVec_apply]
+    simp only [vecMul, dotProduct, trace, diag, Matrix.mul_apply, vecMulVec_apply]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro i _

@@ -126,17 +126,14 @@ private lemma finrank_orth_add_confusabilitySpan_eq {ι : Type*} (K : ι → Mat
 private lemma one_le_rank_of_ne_zero' {M : Mat} (hM : M ≠ 0) : 1 ≤ M.rank := by
   by_contra h0
   have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (show M.rank = 0 by omega)
+    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
   apply hM; ext a j
   have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
     (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
   simpa [Matrix.mulVec_single_one] using congrFun hz a
 
 private lemma rank_one_mat' : (1 : Mat).rank = D := by
-  change Module.finrank ℂ (LinearMap.range (1 : Mat).mulVecLin) = D
-  have htop : LinearMap.range (1 : Mat).mulVecLin = ⊤ :=
-    eq_top_iff.mpr fun v _ ↦ ⟨v, by simp⟩
-  rw [htop, finrank_top, Module.finrank_pi, Fintype.card_fin]
+  simpa only [Fintype.card_fin] using (Matrix.rank_one (n := Fin D) (R := ℂ))
 
 private lemma rank_add_le_of_mul_eq_zero {A B : Mat} (h : A * B = 0) :
     A.rank + B.rank ≤ D := by
@@ -146,8 +143,10 @@ private lemma rank_add_le_of_mul_eq_zero {A B : Mat} (h : A * B = 0) :
       Matrix.mulVec_mulVec, h, Matrix.zero_mulVec]
   have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
   rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  have hB : B.rank ≤ Module.finrank ℂ (LinearMap.ker A.mulVecLin) := Submodule.finrank_mono hle
-  change Module.finrank ℂ (LinearMap.range A.mulVecLin) + B.rank ≤ D; omega
+  have hB : B.rank ≤ Module.finrank ℂ (LinearMap.ker A.mulVecLin) := by
+    simpa only [Matrix.finrank_range_mulVecLin] using Submodule.finrank_mono hle
+  rw [← Matrix.finrank_range_mulVecLin A]
+  omega
 
 private lemma exists_proj_onto_ker (B : Mat) :
     ∃ P : Mat, P.rank = D - B.rank ∧ ∀ Z : Mat, B * Z = 0 → P * Z = Z := by
@@ -161,8 +160,7 @@ private lemma exists_proj_onto_ker (B : Mat) :
     le_antisymm (by rintro _ ⟨v, rfl⟩; simp [P, π])
       fun v hv ↦ ⟨v, hP_fix v hv⟩
   have hP_rank : P.rank = D - B.rank := by
-    change Module.finrank ℂ (LinearMap.range P.mulVecLin) =
-      D - Module.finrank ℂ (LinearMap.range B.mulVecLin)
+    rw [← Matrix.finrank_range_mulVecLin P, ← Matrix.finrank_range_mulVecLin B]
     have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
     rw [Module.finrank_pi, Fintype.card_fin] at hrn; rw [hP_range]; omega
   refine ⟨P, hP_rank, fun Z hBZ ↦ ?_⟩
@@ -178,7 +176,7 @@ private lemma finrank_eq_of_conjTranspose_iff {U V : Submodule ℂ Mat}
     (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
     Module.finrank ℂ V = Module.finrank ℂ U := by
   let b := Module.finBasis ℂ U
-  let f : Fin (Module.finrank ℂ U) → V := fun t ↦ ⟨(b t : Mat)ᴴ, hUV _ (b t).2⟩
+  let f : Fin (Module.finrank ℂ U) → V := fun t ↦ ⟨(b t : Mat)ᴴ, hUV _ (b t).property⟩
   have hf_li : LinearIndependent ℂ f := by
     rw [Fintype.linearIndependent_iff]; intro c hc t
     have hval : (∑ s, c s • (b s : Mat)ᴴ) = 0 := by
@@ -298,7 +296,7 @@ private lemma krausRank_le_mul_sub_of_weighted_norm_sq_zero {ι : Type*} (K : ι
       Finset.disjoint_filter.mpr fun _ _ h1 h2 ↦ h2 h1
     rw [← Finset.card_union_of_disjoint hdisj, hun, Finset.card_univ, Fintype.card_fin]
   let Φ : wordSpan K 1 →ₗ[ℂ] ({a : Fin D // a ∈ Snonpos} → (Fin D → ℂ)) :=
-    { toFun := fun A a ↦ A.1 *ᵥ fun c ↦ (U : Mat) c a.1
+    { toFun := fun A a ↦ A.val *ᵥ fun c ↦ (U : Mat) c a.val
       map_add' := fun A B ↦ by funext a b; simp [Matrix.add_mulVec]
       map_smul' := fun s A ↦ by funext a b; simp [Matrix.smul_mulVec] }
   have hΦ_inj : Function.Injective Φ := by
@@ -330,7 +328,7 @@ private lemma krausRank_le_mul_sub_of_weighted_norm_sq_zero {ι : Type*} (K : ι
     have hAU : A * (U : Mat) = 0 := by
       ext b a
       simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct] using congrFun (hall a) b
-    have hUUh : (U : Mat) * (U : Mat)ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp U.2
+    have hUUh : (U : Mat) * (U : Mat)ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp U.property
     calc A = A * ((U : Mat) * (U : Mat)ᴴ) := by rw [hUUh, Matrix.mul_one]
       _ = (A * (U : Mat)) * (U : Mat)ᴴ := by rw [Matrix.mul_assoc]
       _ = 0 := by rw [hAU, Matrix.zero_mul]
@@ -422,7 +420,7 @@ theorem krausRank_le_mul_sub_two_of_confusabilitySpan_ne_top {ι : Type*} [Finty
     K hPI hHH hHne hHorth
   have hbound := krausRank_le_mul_sub_max_inertia_of_isHermitian_orth K hHH hHorth
   let U : Mat := hHH.eigenvectorUnitary
-  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hHH.eigenvectorUnitary.2
+  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hHH.eigenvectorUnitary.property
   have hspec : H =
       U * Matrix.diagonal (RCLike.ofReal (K := ℂ) ∘ hHH.eigenvalues) * Uᴴ := by
     simpa only [U, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using

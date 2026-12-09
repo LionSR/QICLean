@@ -104,6 +104,16 @@ private theorem listProd_whiten {K : ℕ} {A B : Fin K → Matrix m m ℂ} (hA :
     simp only [Matrix.mul_assoc]
     rw [c1.left_comm, c2.left_comm, c3.left_comm]
 
+private theorem commute_whitened {A A' B B' : Matrix m m ℂ} (hA : A.PosDef) (hA' : A'.PosDef)
+    (hAA : Commute A A') (hAB : Commute A B') (hBA : Commute B A') (hBB : Commute B B')
+    (r : ℝ) : Commute (A ^ r * B * A ^ r) (A' ^ r * B' * A' ^ r) := by
+  have hpow := hA.commute_rpow hA' hAA r r
+  have hleft := hA.commute_rpow_left hAB r
+  have hright := (hA'.commute_rpow_left hBA.symm r).symm
+  have h1 := (hpow.mul_right hleft).mul_right hpow
+  have h2 := (hright.mul_right hBB).mul_right hright
+  exact (h1.mul_left h2).mul_left h1
+
 end Helpers
 
 omit [Fintype V] [DecidableEq V] in
@@ -265,11 +275,10 @@ theorem integrable_fourierWeight_mul_trace_state (t : ℝ) (k : ℕ)
     (D.input n t k) j).toLinearMap
   let G : Matrix (Config k fun v => Fin (n v)) (Config k fun v => Fin (n v)) ℂ → ℝ := fun U =>
     (Φ (vecMulVec (U *ᵥ v) (star (U *ᵥ v))) * Y).trace.re
-  have hvec : Continuous fun U : Matrix (Config k fun v => Fin (n v))
-      (Config k fun v => Fin (n v)) ℂ => vecMulVec (U *ᵥ v) (star (U *ᵥ v)) := by
-    refine continuous_pi fun x => continuous_pi fun y => ?_
-    simp only [vecMulVec_apply, mulVec, dotProduct, Pi.star_apply]
-    fun_prop
+  have hv : Continuous fun U : Matrix (Config k fun v => Fin (n v))
+      (Config k fun v => Fin (n v)) ℂ => U *ᵥ v :=
+    continuous_id.matrix_mulVec continuous_const
+  have hvec := hv.matrix_vecMulVec hv.star
   have hG : Continuous G := Complex.continuous_re.comp
     (((Φ.continuous_of_finiteDimensional.comp hvec).mul continuous_const).matrix_trace)
   have hstate : ∀ u, (D.state n t k pre p j u * Y).trace.re =
@@ -318,22 +327,49 @@ theorem cfc_log_relRatio_eq_sum (hD : D.IsAdmissible) {t : ℝ} (ht : 0 ≤ t) {
       Matrix.MeanTree.eval_listProd_ofFn (fun c g => hN c g) hNN]
     exact listProd_whiten hA hB hAA hAB
   rw [hrel]
-  refine Matrix.cfc_log_listProd_ofFn
+  refine Matrix.cfc_log_listProd_ofFn (X := D.bandRelRatio n t k h)
     (fun g => D.posDef_bandRelRatio hD ht k h g) fun g g' hg => ?_
-  have hBB := Matrix.MeanTree.commute_eval_band (fun c g => hN c g) hNN (D.choiceTree h) hg
-  have r1 : ∀ r : ℝ, Commute (symBandMetric n t k (D.old h g) ^ r)
-      (symBandMetric n t k (D.old h g') ^ (-(1 / 2) : ℝ)) := fun r =>
-    (hA g).commute_rpow (hA g') (hAA g g' hg) r _
-  have r2 : ∀ r : ℝ, Commute (symBandMetric n t k (D.old h g) ^ r)
-      ((D.choiceTree h).eval fun c => symBandMetric n t k (D.new h c g')) := fun r =>
-    (hA g).commute_rpow_left (hAB g g' hg) r
-  have r3 : ∀ r : ℝ, Commute ((D.choiceTree h).eval fun c => symBandMetric n t k (D.new h c g))
-      (symBandMetric n t k (D.old h g') ^ r) := fun r =>
-    ((hA g').commute_rpow_left (hAB g' g hg.symm) r).symm
-  unfold bandRelRatio
-  refine Commute.mul_left (Commute.mul_left ?_ ?_) ?_
-  all_goals refine Commute.mul_right (Commute.mul_right ?_ ?_) ?_
-  all_goals first | exact r1 _ | exact r2 _ | exact r3 _ | exact hBB
+  have hBB := Matrix.MeanTree.commute_eval_band hN hNN (D.choiceTree h) hg
+  exact commute_whitened (hA g) (hA g') (hAA g g' hg) (hAB g g' hg)
+    (hAB g' g hg.symm).symm hBB (-(1 / 2))
+
+private lemma exists_common_log_prefactor {ι : Type*} [Finite ι]
+    (b : ι → ℕ → ℝ) (hpos : ∀ i k, 0 < b i k)
+    (hO : ∀ i, (fun k ↦ -Real.log (b i k)) =O[atTop] (fun k : ℕ ↦ Real.log (k + 1))) :
+    ∃ L : ℕ → ℝ, (L =O[atTop] fun k : ℕ ↦ Real.log (k + 1)) ∧
+      ∀ i k, Real.exp (-L k) ≤ b i k := by
+  let := Fintype.ofFinite ι
+  let L : ℕ → ℝ := fun k ↦ ∑ i, max (-Real.log (b i k)) 0
+  refine ⟨L, ?_, ?_⟩
+  · refine Asymptotics.IsBigO.fun_sum fun i _ ↦ ?_
+    refine (Asymptotics.IsBigO.of_bound 1 (Filter.Eventually.of_forall fun k ↦ ?_)).trans (hO i)
+    simp only [Real.norm_eq_abs, one_mul]
+    rw [abs_of_nonneg (le_max_right _ _)]
+    exact max_le (le_abs_self _) (abs_nonneg _)
+  · intro i k
+    have hlog : -Real.log (b i k) ≤ L k :=
+      (le_max_left _ _).trans (Finset.single_le_sum
+        (f := fun j ↦ max (-Real.log (b j k)) 0) (fun _ _ ↦ le_max_right _ _)
+        (Finset.mem_univ i))
+    calc Real.exp (-L k) ≤ Real.exp (Real.log (b i k)) := Real.exp_le_exp.mpr (by linarith)
+      _ = b i k := Real.exp_log (hpos i k)
+
+private lemma rpow_error_le_of_one_le_le {a x ℓ C e : ℝ}
+    (ha : 0 ≤ a) (hx1 : 1 ≤ x) (hxℓ : x ≤ ℓ) :
+    C * a ^ (1 / 4 : ℝ) * x ^ e ≤ |C| * a ^ (1 / 4 : ℝ) * ℓ ^ max e 0 := by
+  have hpow : x ^ e ≤ ℓ ^ (max e 0) := by
+    rcases le_total 0 e with he | he
+    · rw [max_eq_left he]
+      exact Real.rpow_le_rpow (by linarith) hxℓ he
+    · rw [max_eq_right he, Real.rpow_zero]
+      exact Real.rpow_le_one_of_one_le_of_nonpos hx1 he
+  have hA : 0 ≤ a ^ (1 / 4 : ℝ) := Real.rpow_nonneg ha _
+  have hx0 : 0 ≤ x ^ e := Real.rpow_nonneg (by linarith) _
+  calc C * a ^ (1 / 4 : ℝ) * x ^ e
+      ≤ |C| * a ^ (1 / 4 : ℝ) * x ^ e :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self _) hA) hx0
+    _ ≤ |C| * a ^ (1 / 4 : ℝ) * ℓ ^ max e 0 :=
+      mul_le_mul_of_nonneg_left hpow (mul_nonneg (abs_nonneg _) hA)
 
 /-- **Entropy-gain lower bound at explicit constants** (area-law paper, Proposition 7.4,
 display `transport:entropy-gain`, `06-transport.tex` lines 409--416 and 495--583). From
@@ -367,46 +403,20 @@ theorem exists_entropyGain_le_exactDerivative_of_relativePinBoundAt {c₁ Cpin e
       exact (mul_le_mul_of_nonneg_left (hdim h c g) ha.le).trans haℓc
   choose b hbpos hbO hbpin using fun h (c : C h) g => hpinAll n (D.old h g)
     (hD.old_isPartition h g) (D.move h c g) (hD.move_isValid h c g) ht0 ht4 (hbound h c g)
-  -- A common prefactor `b_k = exp(-L_k)`.
-  set L : ℕ → ℝ := fun k => ∑ x : (Σ h, C h × Fin K),
-    max (-Real.log (b x.1 x.2.1 x.2.2 k)) 0 with hL
-  have hLx : ∀ k h (c : C h) g, -Real.log (b h c g k) ≤ L k := fun k h c g =>
-    (le_max_left _ _).trans (Finset.single_le_sum (f := fun x : (Σ h, C h × Fin K) =>
-      max (-Real.log (b x.1 x.2.1 x.2.2 k)) 0) (fun _ _ => le_max_right _ _)
-      (Finset.mem_univ ⟨h, c, g⟩))
-  set bmin : ℕ → ℝ := fun k => Real.exp (-L k) with hbmin
-  have hbmin_pos : ∀ k, 0 < bmin k := fun k => Real.exp_pos _
-  have hbmin_le : ∀ k h (c : C h) g, bmin k ≤ b h c g k := fun k h c g => by
-    calc Real.exp (-L k) ≤ Real.exp (Real.log (b h c g k)) :=
-          Real.exp_le_exp.mpr (by linarith [hLx k h c g])
-      _ = b h c g k := Real.exp_log (hbpos h c g k)
-  have hLO : L =O[atTop] fun k : ℕ => Real.log (k + 1) := by
-    refine Asymptotics.IsBigO.fun_sum fun x _ => ?_
-    refine (Asymptotics.IsBigO.of_bound 1 (Filter.Eventually.of_forall fun k => ?_)).trans
-      (hbO x.1 x.2.1 x.2.2)
-    simp only [Real.norm_eq_abs, one_mul]
-    rw [abs_of_nonneg (le_max_right _ _)]
-    exact max_le (le_abs_self _) (abs_nonneg _)
-  -- A common error `E = |C| a^{1/4} ℓ^{max(e,0)}`.
-  set Err : ℝ := |Cpin| * a ^ (1 / 4 : ℝ) * ℓ ^ (max epin 0) with hErrDef
+  obtain ⟨L, hLO, hLle⟩ := exists_common_log_prefactor
+    (fun x : Σ h, C h × Fin K ↦ b x.1 x.2.1 x.2.2)
+    (fun x ↦ hbpos x.1 x.2.1 x.2.2) (fun x ↦ hbO x.1 x.2.1 x.2.2)
+  let bmin (k : ℕ) : ℝ := Real.exp (-L k)
+  have hbmin_pos : ∀ k, 0 < bmin k := fun k ↦ Real.exp_pos _
+  have hbmin_le : ∀ k h (c : C h) g, bmin k ≤ b h c g k :=
+    fun k h c g ↦ hLle ⟨h, c, g⟩ k
+  set Err : ℝ := |Cpin| * a ^ (1 / 4 : ℝ) * ℓ ^ max epin 0 with hErrDef
   have hErr : ∀ h (c : C h) g, Cpin * (2 * (a / 2)) ^ (1 / 4 : ℝ) *
       logDim n (D.move h c g).subsystem ^ epin ≤ Err := by
     intro h c g
     rw [h2t]
-    have hx1 := one_le_logDim (n := n) (D.move h c g).subsystem
-    have hxℓ := hdim h c g
-    have hpow : logDim n (D.move h c g).subsystem ^ epin ≤ ℓ ^ (max epin 0) := by
-      rcases le_total 0 epin with he | he
-      · rw [max_eq_left he]
-        exact Real.rpow_le_rpow (by linarith) hxℓ he
-      · rw [max_eq_right he, Real.rpow_zero]
-        exact Real.rpow_le_one_of_one_le_of_nonpos hx1 he
-    have hA : 0 ≤ a ^ (1 / 4 : ℝ) := Real.rpow_nonneg ha.le _
-    have hx0 : 0 ≤ logDim n (D.move h c g).subsystem ^ epin := Real.rpow_nonneg (by linarith) _
-    calc Cpin * a ^ (1 / 4 : ℝ) * logDim n (D.move h c g).subsystem ^ epin
-        ≤ |Cpin| * a ^ (1 / 4 : ℝ) * logDim n (D.move h c g).subsystem ^ epin :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self _) hA) hx0
-      _ ≤ Err := mul_le_mul_of_nonneg_left hpow (mul_nonneg (abs_nonneg _) hA)
+    exact rpow_error_le_of_one_le_le ha.le (one_le_logDim (n := n) (D.move h c g).subsystem)
+      (hdim h c g)
   -- Per-move pins with the common prefactor and error.
   have hpinU : ∀ (k : ℕ) h g (θ : (∀ v, Fin (n v)) → ℂ), star θ ⬝ᵥ θ = 1 → ∀ c : C h,
       (bmin k * Real.exp ((k : ℝ) * (2 * (a / 2)) *

@@ -81,6 +81,167 @@ private theorem range_ne_top_of_isNilpotent {V : Type*} [AddCommGroup V] [Module
   rw [hk, LinearMap.zero_apply] at hw
   exact hv hw.symm
 
+private theorem linearIndependent_jordanChainExtension
+    {V : Type*} [AddCommGroup V] [Module ℂ V] (N : Module.End ℂ V)
+    {K₀ S : ℕ} {D₀ : Fin K₀ → ℕ} {D : Fin (K₀ + S) → ℕ}
+    (b₀ : Module.Basis (Σ i : Fin K₀, Fin (D₀ i)) ℂ (LinearMap.range N))
+    (ker0 : Fin K₀ → LinearMap.ker N) (hker0_indep : LinearIndependent ℂ ker0)
+    {Q : Submodule ℂ (LinearMap.ker N)} (qBasis : Module.Basis (Fin S) ℂ Q)
+    (hPQ : IsCompl (Submodule.span ℂ (Set.range ker0)) Q)
+    (v : (Σ i : Fin (K₀ + S), Fin (D i)) → V)
+    (hD_left : ∀ i₀ : Fin K₀, D (Fin.castAdd S i₀) = D₀ i₀ + 1)
+    (hD_right : ∀ s : Fin S, D (Fin.natAdd K₀ s) = 1)
+    (hv_cast_lt : ∀ (i₀ : Fin K₀) (r : ℕ) (hr : r < D₀ i₀)
+      (hr' : r < D (Fin.castAdd S i₀)),
+      v ⟨Fin.castAdd S i₀, ⟨r, hr'⟩⟩ = (b₀ ⟨i₀, ⟨r, hr⟩⟩ : V))
+    (hv_left_zero : ∀ i₀ : Fin K₀,
+      v ⟨Fin.castAdd S i₀, ⟨0, by rw [hD_left]; omega⟩⟩ = (ker0 i₀ : V))
+    (hv_nat : ∀ (s : Fin S) (j : Fin (D (Fin.natAdd K₀ s))),
+      v ⟨Fin.natAdd K₀ s, j⟩ = ((qBasis s : LinearMap.ker N) : V))
+    (hv_action : ∀ (i : Fin (K₀ + S)) (j : Fin (D i)),
+      N (v ⟨i, j⟩) = if h : (j : ℕ) = 0 then 0 else v ⟨i, ⟨j - 1, by omega⟩⟩) :
+    LinearIndependent ℂ v := by
+  let P : Submodule ℂ (LinearMap.ker N) := Submodule.span ℂ (Set.range ker0)
+  rw [Fintype.linearIndependent_iff]
+  intro c hc
+  -- Step 1: apply `N` to eliminate all positive-index coefficients.
+  have hNc : ∑ x : (Σ i : Fin (K₀ + S), Fin (D i)), c x • N (v x) = 0 := by
+    have h1 := congrArg N hc
+    rw [map_sum, map_zero] at h1
+    simpa only [map_smul] using h1
+  have hN_sum :
+      ∑ p : (Σ i₀ : Fin K₀, Fin (D₀ i₀)),
+        c ⟨Fin.castAdd S p.1, ⟨p.2 + 1, by rw [hD_left]; omega⟩⟩ • (b₀ p : V) = 0 := by
+    rw [← hNc, Fintype.sum_sigma, Fintype.sum_sigma, Fin.sum_univ_add]
+    have hright_zero :
+        ∑ s : Fin S, ∑ j : Fin (D (Fin.natAdd K₀ s)),
+          c ⟨Fin.natAdd K₀ s, j⟩ • N (v ⟨Fin.natAdd K₀ s, j⟩) = 0 := by
+      refine Finset.sum_eq_zero fun s _ ↦ Finset.sum_eq_zero fun j _ ↦ ?_
+      rw [hv_action]
+      have hj0 : (j : ℕ) = 0 := by have := j.isLt; have := hD_right s; omega
+      rw [dite_eq_left hj0, smul_zero]
+    rw [hright_zero, add_zero]
+    refine Finset.sum_congr rfl fun i₀ _ ↦ ?_
+    let eFin : Fin (D₀ i₀ + 1) ≃ Fin (D (Fin.castAdd S i₀)) :=
+      finCongr (hD_left i₀).symm
+    rw [← Equiv.sum_comp eFin, Fin.sum_univ_succ]
+    have hzero_term :
+        c ⟨Fin.castAdd S i₀, eFin 0⟩ • N (v ⟨Fin.castAdd S i₀, eFin 0⟩) = 0 := by
+      rw [hv_action]
+      have h0 : ((eFin 0 : Fin (D (Fin.castAdd S i₀))) : ℕ) = 0 := rfl
+      rw [dite_eq_left h0, smul_zero]
+    rw [hzero_term, zero_add]
+    refine Finset.sum_congr rfl fun r _ ↦ ?_
+    have hsucc_eq : eFin r.succ = ⟨r + 1, by rw [hD_left]; omega⟩ := by ext; simp [eFin]
+    rw [hsucc_eq, hv_action, dite_eq_right (Nat.succ_ne_zero _)]
+    have hv_back :
+        v ⟨Fin.castAdd S i₀, ⟨(r : ℕ) + 1 - 1, by rw [hD_left]; omega⟩⟩ =
+          (b₀ ⟨i₀, r⟩ : V) := by
+      rw [← hv_cast_lt i₀ r r.isLt (by rw [hD_left]; omega)]
+      have heq_idx : (⟨Fin.castAdd S i₀, ⟨(r : ℕ) + 1 - 1, by rw [hD_left]; omega⟩⟩ :
+          Σ i, Fin (D i)) = ⟨Fin.castAdd S i₀, ⟨(r : ℕ), by rw [hD_left]; omega⟩⟩ :=
+        sigma_fin_ext rfl (by simp)
+      exact congrArg v heq_idx
+    rw [hv_back]
+  have hN_sum_W :
+      ∑ p : (Σ i₀ : Fin K₀, Fin (D₀ i₀)),
+        c ⟨Fin.castAdd S p.1, ⟨p.2 + 1, by rw [hD_left]; omega⟩⟩ • b₀ p = 0 := by
+    apply Subtype.val_injective
+    simpa only [Submodule.coe_sum, Submodule.coe_smul_of_tower, ZeroMemClass.coe_zero]
+      using hN_sum
+  have hc_pos : ∀ (i₀ : Fin K₀) (r : Fin (D₀ i₀)),
+      c ⟨Fin.castAdd S i₀, ⟨r + 1, by rw [hD_left]; omega⟩⟩ = 0 := fun i₀ r ↦
+    Fintype.linearIndependent_iff.mp b₀.linearIndependent _ hN_sum_W ⟨i₀, r⟩
+  -- Step 2: substitute back into `hc`, leaving only `ker N` basis vectors.
+  have hker_sum_V :
+      (∑ i₀ : Fin K₀,
+        c ⟨Fin.castAdd S i₀, ⟨0, by rw [hD_left]; omega⟩⟩ • (ker0 i₀ : V)) +
+      (∑ s : Fin S,
+        c ⟨Fin.natAdd K₀ s, ⟨0, by rw [hD_right]; omega⟩⟩ •
+          ((qBasis s : LinearMap.ker N) : V)) = 0 := by
+    rw [← hc, Fintype.sum_sigma, Fin.sum_univ_add]
+    congr 1
+    · refine Finset.sum_congr rfl fun i₀ _ ↦ ?_
+      let eFin : Fin (D₀ i₀ + 1) ≃ Fin (D (Fin.castAdd S i₀)) :=
+        finCongr (hD_left i₀).symm
+      rw [← Equiv.sum_comp eFin, Fin.sum_univ_succ]
+      have htail :
+          ∑ r : Fin (D₀ i₀),
+            c ⟨Fin.castAdd S i₀, eFin r.succ⟩ • v ⟨Fin.castAdd S i₀, eFin r.succ⟩ = 0 := by
+        refine Finset.sum_eq_zero fun r _ ↦ ?_
+        have hsucc_eq : eFin r.succ = ⟨r + 1, by rw [hD_left]; omega⟩ := by
+          ext; simp [eFin]
+        rw [hsucc_eq, hc_pos i₀ r, zero_smul]
+      rw [htail, add_zero]
+      have h0_eq : eFin 0 = ⟨0, by rw [hD_left]; omega⟩ := by ext; rfl
+      rw [h0_eq, hv_left_zero]
+    · refine Finset.sum_congr rfl fun s _ ↦ ?_
+      let eFin : Fin 1 ≃ Fin (D (Fin.natAdd K₀ s)) := finCongr (hD_right s).symm
+      rw [← Equiv.sum_comp eFin, Fin.sum_univ_one]
+      have h0_eq : eFin 0 = ⟨0, by rw [hD_right]; omega⟩ := by ext; rfl
+      rw [h0_eq, hv_nat]
+  let pVec : LinearMap.ker N :=
+    ∑ i₀ : Fin K₀, c ⟨Fin.castAdd S i₀, ⟨0, by rw [hD_left]; omega⟩⟩ • ker0 i₀
+  let qVec : LinearMap.ker N :=
+    ∑ s : Fin S, c ⟨Fin.natAdd K₀ s, ⟨0, by rw [hD_right]; omega⟩⟩ •
+      (qBasis s : LinearMap.ker N)
+  have hpq_zero : pVec + qVec = 0 := by
+    apply Subtype.val_injective
+    simpa only [pVec, qVec, Submodule.coe_add, Submodule.coe_sum,
+      Submodule.coe_smul_of_tower, ZeroMemClass.coe_zero] using hker_sum_V
+  have hp_mem : pVec ∈ P :=
+    Submodule.sum_mem P fun i₀ _ ↦
+      Submodule.smul_mem P _ (Submodule.subset_span (Set.mem_range_self i₀))
+  have hq_mem : qVec ∈ Q :=
+    Submodule.sum_mem Q fun s _ ↦ Submodule.smul_mem Q _ (qBasis s).property
+  have hp_zero : pVec = 0 := by
+    have hp_in_Q : pVec ∈ Q := by
+      rw [eq_neg_of_add_eq_zero_left hpq_zero]
+      exact Q.neg_mem hq_mem
+    have hbot : pVec ∈ (⊥ : Submodule ℂ (LinearMap.ker N)) :=
+      hPQ.disjoint.le_bot ⟨hp_mem, hp_in_Q⟩
+    simpa using hbot
+  have hq_zero : qVec = 0 := by
+    rw [hp_zero, zero_add] at hpq_zero
+    exact hpq_zero
+  have hc_left_zero : ∀ i₀ : Fin K₀,
+      c ⟨Fin.castAdd S i₀, ⟨0, by rw [hD_left]; omega⟩⟩ = 0 :=
+    Fintype.linearIndependent_iff.mp hker0_indep _ hp_zero
+  have hq_zero_Q :
+      ∑ s : Fin S, c ⟨Fin.natAdd K₀ s, ⟨0, by rw [hD_right]; omega⟩⟩ • qBasis s = 0 := by
+    apply Subtype.val_injective
+    simpa only [qVec, Submodule.coe_sum, Submodule.coe_smul_of_tower,
+      ZeroMemClass.coe_zero] using hq_zero
+  have hc_right_zero : ∀ s : Fin S,
+      c ⟨Fin.natAdd K₀ s, ⟨0, by rw [hD_right]; omega⟩⟩ = 0 :=
+    Fintype.linearIndependent_iff.mp qBasis.linearIndependent _ hq_zero_Q
+  rintro ⟨i, j⟩
+  by_cases hi : (i : ℕ) < K₀
+  · let i₀ : Fin K₀ := ⟨i, hi⟩
+    have hi_eq : i = Fin.castAdd S i₀ := Fin.ext rfl
+    have hDi : D i = D₀ i₀ + 1 := by rw [hi_eq, hD_left]
+    rcases Nat.eq_zero_or_pos (j : ℕ) with hj0 | hjpos
+    · have hpair : (⟨i, j⟩ : Σ i, Fin (D i)) =
+          ⟨Fin.castAdd S i₀, ⟨0, by rw [hD_left]; omega⟩⟩ :=
+        sigma_fin_ext hi_eq hj0
+      rw [hpair]
+      exact hc_left_zero i₀
+    · let r : Fin (D₀ i₀) := ⟨(j : ℕ) - 1, by have := j.isLt; omega⟩
+      have hpair : (⟨i, j⟩ : Σ i, Fin (D i)) =
+          ⟨Fin.castAdd S i₀, ⟨(r : ℕ) + 1, by rw [hD_left]; omega⟩⟩ :=
+        sigma_fin_ext hi_eq (by simp [r]; omega)
+      rw [hpair]
+      exact hc_pos i₀ r
+  · let s : Fin S := ⟨(i : ℕ) - K₀, by omega⟩
+    have hi_eq : i = Fin.natAdd K₀ s := Fin.ext (by simp [s]; omega)
+    have hDi : D i = 1 := by rw [hi_eq, hD_right]
+    have hj0 : (j : ℕ) = 0 := by have := j.isLt; omega
+    have hpair : (⟨i, j⟩ : Σ i, Fin (D i)) =
+        ⟨Fin.natAdd K₀ s, ⟨0, by rw [hD_right]; omega⟩⟩ :=
+      sigma_fin_ext hi_eq hj0
+    rw [hpair]
+    exact hc_right_zero s
+
 private theorem exists_nilpotent_jordanBasis_aux :
     ∀ (n : ℕ) {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
       (_hn : Module.finrank ℂ V = n) (N : Module.End ℂ V) (_hN : IsNilpotent N),
@@ -90,7 +251,7 @@ private theorem exists_nilpotent_jordanBasis_aux :
           N (b ⟨i, j⟩) = if h : (j : ℕ) = 0 then 0 else b ⟨i, ⟨j - 1, by omega⟩⟩) := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro V _ _ _ hn N hN
     rcases Nat.eq_zero_or_pos n with rfl | hn_pos
     · have hsub : Subsingleton V := Module.finrank_zero_iff.mp hn
@@ -119,7 +280,7 @@ private theorem exists_nilpotent_jordanBasis_aux :
           | zero => intro x; rfl
           | succ m ihm =>
             intro x
-            rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply]
+            rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp]
             exact congrArg N (ihm x)
         rw [hpow k ⟨w, hw⟩, hk]
         rfl
@@ -135,7 +296,7 @@ private theorem exists_nilpotent_jordanBasis_aux :
       -- Pull back the top vector of each chain in `W = range N`.
       have hpre : ∀ i : Fin K₀,
           ∃ u : V, N u = (b₀ ⟨i, ⟨D₀ i - 1, by have := hD₀ i; omega⟩⟩ : V) :=
-        fun i ↦ (b₀ ⟨i, ⟨D₀ i - 1, by have := hD₀ i; omega⟩⟩).2
+        fun i ↦ (b₀ ⟨i, ⟨D₀ i - 1, by have := hD₀ i; omega⟩⟩).property
       choose u hu using hpre
       -- The chain bottoms `b₀ ⟨i, 0⟩` lie in `ker N` and are linearly independent.
       let ker0 : Fin K₀ → LinearMap.ker N := fun i ↦
@@ -224,7 +385,7 @@ private theorem exists_nilpotent_jordanBasis_aux :
           have hj0 : (j : ℕ) = 0 := by have := j.isLt; omega
           rw [dite_eq_left hj0]
           simp only [v, hi, ↓reduceDIte]
-          exact (qBasis ⟨(i : ℕ) - K₀, by omega⟩ : LinearMap.ker N).2
+          exact (qBasis ⟨(i : ℕ) - K₀, by omega⟩ : LinearMap.ker N).property
       -- Cardinality equals `finrank ℂ V` by Rank--Nullity.
       have hcard : Fintype.card (Σ i : Fin (K₀ + S), Fin (D i)) = Module.finrank ℂ V := by
         rw [Fintype.card_sigma]
@@ -244,147 +405,12 @@ private theorem exists_nilpotent_jordanBasis_aux :
         have hrn := LinearMap.finrank_range_add_finrank_ker N
         change Module.finrank ℂ W + Module.finrank ℂ (LinearMap.ker N) = Module.finrank ℂ V at hrn
         omega
-      -- Linear independence of the combined family `v`.
-      have hv_indep : LinearIndependent ℂ v := by
-        rw [Fintype.linearIndependent_iff]
-        intro c hc
-        -- Step 1: apply `N` to eliminate all positive-index coefficients.
-        have hNc : ∑ x : (Σ i : Fin (K₀ + S), Fin (D i)), c x • N (v x) = 0 := by
-          have h1 := congrArg N hc
-          rw [map_sum, map_zero] at h1
-          simpa only [map_smul] using h1
-        have hN_sum :
-            ∑ p : (Σ i₀ : Fin K₀, Fin (D₀ i₀)),
-              c ⟨Fin.castAdd S p.1, ⟨p.2 + 1, by rw [hD_left]; omega⟩⟩ • (b₀ p : V) = 0 := by
-          rw [← hNc, Fintype.sum_sigma, Fintype.sum_sigma, Fin.sum_univ_add]
-          have hright_zero :
-              ∑ s : Fin S, ∑ j : Fin (D (Fin.natAdd K₀ s)),
-                c ⟨Fin.natAdd K₀ s, j⟩ • N (v ⟨Fin.natAdd K₀ s, j⟩) = 0 := by
-            refine Finset.sum_eq_zero fun s _ ↦ Finset.sum_eq_zero fun j _ ↦ ?_
-            rw [hv_action]
-            have hj0 : (j : ℕ) = 0 := by have := j.isLt; have := hD_right s; omega
-            rw [dite_eq_left hj0, smul_zero]
-          rw [hright_zero, add_zero]
-          refine Finset.sum_congr rfl fun i₀ _ ↦ ?_
-          let eFin : Fin (D₀ i₀ + 1) ≃ Fin (D (Fin.castAdd S i₀)) :=
-            finCongr (hD_left i₀).symm
-          rw [← Equiv.sum_comp eFin, Fin.sum_univ_succ]
-          have hzero_term :
-              c ⟨Fin.castAdd S i₀, eFin 0⟩ • N (v ⟨Fin.castAdd S i₀, eFin 0⟩) = 0 := by
-            rw [hv_action]
-            have h0 : ((eFin 0 : Fin (D (Fin.castAdd S i₀))) : ℕ) = 0 := rfl
-            rw [dite_eq_left h0, smul_zero]
-          rw [hzero_term, zero_add]
-          refine Finset.sum_congr rfl fun r _ ↦ ?_
-          have hsucc_eq : eFin r.succ = ⟨r + 1, by rw [hD_left]; omega⟩ := by ext; simp [eFin]
-          rw [hsucc_eq, hv_action, dite_eq_right (Nat.succ_ne_zero _)]
-          have hv_back :
-              v ⟨Fin.castAdd S i₀, ⟨(r : ℕ) + 1 - 1, by rw [hD_left]; omega⟩⟩ =
-                (b₀ ⟨i₀, r⟩ : V) := by
-            rw [← hv_cast_lt i₀ r r.isLt (by rw [hD_left]; omega)]
-            have heq_idx : (⟨Fin.castAdd S i₀, ⟨(r : ℕ) + 1 - 1, by rw [hD_left]; omega⟩⟩ :
-                Σ i, Fin (D i)) = ⟨Fin.castAdd S i₀, ⟨(r : ℕ), by rw [hD_left]; omega⟩⟩ :=
-              sigma_fin_ext rfl (by simp)
-            exact congrArg v heq_idx
-          rw [hv_back]
-        have hN_sum_W :
-            ∑ p : (Σ i₀ : Fin K₀, Fin (D₀ i₀)),
-              c ⟨Fin.castAdd S p.1, ⟨p.2 + 1, by rw [hD_left]; omega⟩⟩ • b₀ p = 0 := by
-          apply Subtype.val_injective
-          simpa only [Submodule.coe_sum, Submodule.coe_smul_of_tower, ZeroMemClass.coe_zero]
-            using hN_sum
-        have hc_pos : ∀ (i₀ : Fin K₀) (r : Fin (D₀ i₀)),
-            c ⟨Fin.castAdd S i₀, ⟨r + 1, by rw [hD_left]; omega⟩⟩ = 0 := fun i₀ r ↦
-          Fintype.linearIndependent_iff.mp b₀.linearIndependent _ hN_sum_W ⟨i₀, r⟩
-        -- Step 2: substitute back into `hc`, leaving only `ker N` basis vectors.
-        have hker_sum_V :
-            (∑ i₀ : Fin K₀,
-              c ⟨Fin.castAdd S i₀, ⟨0, by rw [hD_left]; omega⟩⟩ • (ker0 i₀ : V)) +
-            (∑ s : Fin S,
-              c ⟨Fin.natAdd K₀ s, ⟨0, by rw [hD_right]; omega⟩⟩ •
-                ((qBasis s : LinearMap.ker N) : V)) = 0 := by
-          rw [← hc, Fintype.sum_sigma, Fin.sum_univ_add]
-          congr 1
-          · refine Finset.sum_congr rfl fun i₀ _ ↦ ?_
-            let eFin : Fin (D₀ i₀ + 1) ≃ Fin (D (Fin.castAdd S i₀)) :=
-              finCongr (hD_left i₀).symm
-            rw [← Equiv.sum_comp eFin, Fin.sum_univ_succ]
-            have htail :
-                ∑ r : Fin (D₀ i₀),
-                  c ⟨Fin.castAdd S i₀, eFin r.succ⟩ • v ⟨Fin.castAdd S i₀, eFin r.succ⟩ = 0 := by
-              refine Finset.sum_eq_zero fun r _ ↦ ?_
-              have hsucc_eq : eFin r.succ = ⟨r + 1, by rw [hD_left]; omega⟩ := by
-                ext; simp [eFin]
-              rw [hsucc_eq, hc_pos i₀ r, zero_smul]
-            rw [htail, add_zero]
-            have h0_eq : eFin 0 = ⟨0, by rw [hD_left]; omega⟩ := by ext; rfl
-            rw [h0_eq, hv_cast_lt i₀ 0 (hD₀ i₀) (by rw [hD_left]; omega)]
-          · refine Finset.sum_congr rfl fun s _ ↦ ?_
-            let eFin : Fin 1 ≃ Fin (D (Fin.natAdd K₀ s)) := finCongr (hD_right s).symm
-            rw [← Equiv.sum_comp eFin, Fin.sum_univ_one]
-            have h0_eq : eFin 0 = ⟨0, by rw [hD_right]; omega⟩ := by ext; rfl
-            rw [h0_eq, hv_nat]
-        let pVec : LinearMap.ker N :=
-          ∑ i₀ : Fin K₀, c ⟨Fin.castAdd S i₀, ⟨0, by rw [hD_left]; omega⟩⟩ • ker0 i₀
-        let qVec : LinearMap.ker N :=
-          ∑ s : Fin S, c ⟨Fin.natAdd K₀ s, ⟨0, by rw [hD_right]; omega⟩⟩ •
-            (qBasis s : LinearMap.ker N)
-        have hpq_zero : pVec + qVec = 0 := by
-          apply Subtype.val_injective
-          simpa only [pVec, qVec, Submodule.coe_add, Submodule.coe_sum,
-            Submodule.coe_smul_of_tower, ZeroMemClass.coe_zero] using hker_sum_V
-        have hp_mem : pVec ∈ P :=
-          Submodule.sum_mem P fun i₀ _ ↦
-            Submodule.smul_mem P _ (Submodule.subset_span (Set.mem_range_self i₀))
-        have hq_mem : qVec ∈ Q :=
-          Submodule.sum_mem Q fun s _ ↦ Submodule.smul_mem Q _ (qBasis s).2
-        have hp_zero : pVec = 0 := by
-          have hp_in_Q : pVec ∈ Q := by
-            rw [eq_neg_of_add_eq_zero_left hpq_zero]
-            exact Q.neg_mem hq_mem
-          have hbot : pVec ∈ (⊥ : Submodule ℂ (LinearMap.ker N)) :=
-            hPQ.disjoint.le_bot ⟨hp_mem, hp_in_Q⟩
-          simpa using hbot
-        have hq_zero : qVec = 0 := by
-          rw [hp_zero, zero_add] at hpq_zero
-          exact hpq_zero
-        have hc_left_zero : ∀ i₀ : Fin K₀,
-            c ⟨Fin.castAdd S i₀, ⟨0, by rw [hD_left]; omega⟩⟩ = 0 :=
-          Fintype.linearIndependent_iff.mp hker0_indep _ hp_zero
-        have hq_zero_Q :
-            ∑ s : Fin S, c ⟨Fin.natAdd K₀ s, ⟨0, by rw [hD_right]; omega⟩⟩ • qBasis s = 0 := by
-          apply Subtype.val_injective
-          simpa only [qVec, Submodule.coe_sum, Submodule.coe_smul_of_tower,
-            ZeroMemClass.coe_zero] using hq_zero
-        have hc_right_zero : ∀ s : Fin S,
-            c ⟨Fin.natAdd K₀ s, ⟨0, by rw [hD_right]; omega⟩⟩ = 0 :=
-          Fintype.linearIndependent_iff.mp qBasis.linearIndependent _ hq_zero_Q
-        rintro ⟨i, j⟩
-        by_cases hi : (i : ℕ) < K₀
-        · let i₀ : Fin K₀ := ⟨i, hi⟩
-          have hi_eq : i = Fin.castAdd S i₀ := Fin.ext rfl
-          have hDi : D i = D₀ i₀ + 1 := by rw [hi_eq, hD_left]
-          rcases Nat.eq_zero_or_pos (j : ℕ) with hj0 | hjpos
-          · have hpair : (⟨i, j⟩ : Σ i, Fin (D i)) =
-                ⟨Fin.castAdd S i₀, ⟨0, by rw [hD_left]; omega⟩⟩ :=
-              sigma_fin_ext hi_eq hj0
-            rw [hpair]
-            exact hc_left_zero i₀
-          · let r : Fin (D₀ i₀) := ⟨(j : ℕ) - 1, by have := j.isLt; omega⟩
-            have hpair : (⟨i, j⟩ : Σ i, Fin (D i)) =
-                ⟨Fin.castAdd S i₀, ⟨(r : ℕ) + 1, by rw [hD_left]; omega⟩⟩ :=
-              sigma_fin_ext hi_eq (by simp [r]; omega)
-            rw [hpair]
-            exact hc_pos i₀ r
-        · let s : Fin S := ⟨(i : ℕ) - K₀, by omega⟩
-          have hi_eq : i = Fin.natAdd K₀ s := Fin.ext (by simp [s]; omega)
-          have hDi : D i = 1 := by rw [hi_eq, hD_right]
-          have hj0 : (j : ℕ) = 0 := by have := j.isLt; omega
-          have hpair : (⟨i, j⟩ : Σ i, Fin (D i)) =
-              ⟨Fin.natAdd K₀ s, ⟨0, by rw [hD_right]; omega⟩⟩ :=
-            sigma_fin_ext hi_eq hj0
-          rw [hpair]
-          exact hc_right_zero s
+      have hv_left_zero (i₀ : Fin K₀) :
+          v ⟨Fin.castAdd S i₀, ⟨0, by rw [hD_left]; omega⟩⟩ = (ker0 i₀ : V) :=
+        hv_cast_lt i₀ 0 (hD₀ i₀) (by rw [hD_left]; omega)
+      have hv_indep : LinearIndependent ℂ v :=
+        linearIndependent_jordanChainExtension N b₀ ker0 hker0_indep qBasis hPQ v
+          hD_left hD_right hv_cast_lt hv_left_zero hv_nat hv_action
       have : Nonempty (Σ i : Fin (K₀ + S), Fin (D i)) :=
         Fintype.card_pos_iff.mp (by omega)
       let b : Module.Basis (Σ i : Fin (K₀ + S), Fin (D i)) ℂ V :=
@@ -467,29 +493,29 @@ theorem Module.End.exists_jordanBasis {V : Type*}
   -- Build a nilpotent Jordan basis on each maximal generalized eigenspace `V_μ`.
   have hblock : ∀ μ : S,
       ∃ (Kμ : ℕ) (Dμ : Fin Kμ → ℕ)
-        (bμ : Module.Basis (Σ i : Fin Kμ, Fin (Dμ i)) ℂ (f.maxGenEigenspace μ.1)),
+        (bμ : Module.Basis (Σ i : Fin Kμ, Fin (Dμ i)) ℂ (f.maxGenEigenspace μ.val)),
         (∀ i, 0 < Dμ i) ∧
         (∀ (i : Fin Kμ) (j : Fin (Dμ i)),
-          f (bμ ⟨i, j⟩ : V) = μ.1 • (bμ ⟨i, j⟩ : V) +
+          f (bμ ⟨i, j⟩ : V) = μ.val • (bμ ⟨i, j⟩ : V) +
             if h : (j : ℕ) = 0 then 0 else (bμ ⟨i, ⟨j - 1, by omega⟩⟩ : V)) := by
     intro μ
-    have hmaps : Set.MapsTo (f - algebraMap ℂ (Module.End ℂ V) μ.1)
-        ↑(f.maxGenEigenspace μ.1) ↑(f.maxGenEigenspace μ.1) :=
-      f.mapsTo_maxGenEigenspace_of_comm (Algebra.mul_sub_algebraMap_commutes f μ.1) μ.1
-    let Nμ : Module.End ℂ (f.maxGenEigenspace μ.1) :=
-      (f - algebraMap ℂ (Module.End ℂ V) μ.1).restrict hmaps
+    have hmaps : Set.MapsTo (f - algebraMap ℂ (Module.End ℂ V) μ.val)
+        ↑(f.maxGenEigenspace μ.val) ↑(f.maxGenEigenspace μ.val) :=
+      f.mapsTo_maxGenEigenspace_of_comm (Algebra.mul_sub_algebraMap_commutes f μ.val) μ.val
+    let Nμ : Module.End ℂ (f.maxGenEigenspace μ.val) :=
+      (f - algebraMap ℂ (Module.End ℂ V) μ.val).restrict hmaps
     have hNμ : IsNilpotent Nμ :=
-      f.isNilpotent_restrict_maxGenEigenspace_sub_algebraMap μ.1
+      f.isNilpotent_restrict_maxGenEigenspace_sub_algebraMap μ.val
     obtain ⟨Kμ, Dμ, bμ, hDμ, hbμ⟩ :=
-      exists_nilpotent_jordanBasis_aux (Module.finrank ℂ (f.maxGenEigenspace μ.1)) rfl Nμ hNμ
+      exists_nilpotent_jordanBasis_aux (Module.finrank ℂ (f.maxGenEigenspace μ.val)) rfl Nμ hNμ
     refine ⟨Kμ, Dμ, bμ, hDμ, fun i j ↦ ?_⟩
     have h1 := congrArg Subtype.val (hbμ i j)
-    change (f - algebraMap ℂ (Module.End ℂ V) μ.1) (bμ ⟨i, j⟩ : V) = _ at h1
+    change (f - algebraMap ℂ (Module.End ℂ V) μ.val) (bμ ⟨i, j⟩ : V) = _ at h1
     rw [LinearMap.sub_apply, Module.algebraMap_end_eq_smul_id, LinearMap.smul_apply,
       LinearMap.id_apply] at h1
-    have h2 : f (bμ ⟨i, j⟩ : V) = μ.1 • (bμ ⟨i, j⟩ : V) +
-        ((if h : (j : ℕ) = 0 then (0 : f.maxGenEigenspace μ.1)
-          else bμ ⟨i, ⟨j - 1, by omega⟩⟩ : f.maxGenEigenspace μ.1) : V) :=
+    have h2 : f (bμ ⟨i, j⟩ : V) = μ.val • (bμ ⟨i, j⟩ : V) +
+        ((if h : (j : ℕ) = 0 then (0 : f.maxGenEigenspace μ.val)
+          else bμ ⟨i, ⟨j - 1, by omega⟩⟩ : f.maxGenEigenspace μ.val) : V) :=
       eq_add_of_sub_eq' h1
     rw [h2]
     split_ifs <;> rfl
@@ -498,7 +524,7 @@ theorem Module.End.exists_jordanBasis {V : Type*}
   let K : ℕ := Fintype.card (Σ μ : S, Fin (Kμ μ))
   let eK : (Σ μ : S, Fin (Kμ μ)) ≃ Fin K := Fintype.equivFin _
   let D : Fin K → ℕ := fun k ↦ Dμ (eK.symm k).1 (eK.symm k).2
-  let a : Fin K → ℂ := fun k ↦ (eK.symm k).1.1
+  let a : Fin K → ℂ := fun k ↦ (eK.symm k).1.val
   have hD_pos : ∀ k : Fin K, 0 < D k := fun k ↦ hDμ (eK.symm k).1 (eK.symm k).2
   have hD_eK : ∀ (μ : S) (i : Fin (Kμ μ)), D (eK ⟨μ, i⟩) = Dμ μ i := by
     intro μ i
@@ -521,9 +547,9 @@ theorem Module.End.exists_jordanBasis {V : Type*}
     let w : S → V := fun μ ↦
       ∑ i : Fin (Kμ μ), ∑ j : Fin (Dμ μ i),
         c ⟨eK ⟨μ, i⟩, finCongr (hD_eK μ i).symm j⟩ • (bμ μ ⟨i, j⟩ : V)
-    have hw_mem : ∀ μ : S, w μ ∈ f.maxGenEigenspace μ.1 := fun μ ↦
+    have hw_mem : ∀ μ : S, w μ ∈ f.maxGenEigenspace μ.val := fun μ ↦
       Submodule.sum_mem _ fun i _ ↦ Submodule.sum_mem _ fun j _ ↦
-        Submodule.smul_mem _ _ (bμ μ ⟨i, j⟩).2
+        Submodule.smul_mem _ _ (bμ μ ⟨i, j⟩).property
     have hw_sum : ∑ μ : S, w μ = 0 := by
       rw [← hc, Fintype.sum_sigma, ← Equiv.sum_comp eK, Fintype.sum_sigma]
       refine Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
@@ -532,28 +558,28 @@ theorem Module.End.exists_jordanBasis {V : Type*}
       rw [hv_eK]
     have hw_zero : ∀ μ : S, w μ = 0 := by
       intro μ
-      have hdisj : Disjoint (f.maxGenEigenspace μ.1)
-          ((S.erase μ.1).sup f.maxGenEigenspace) := by
-        have hle : (S.erase μ.1).sup f.maxGenEigenspace ≤
-            ⨆ (ν : ℂ) (_ : ν ≠ μ.1), f.maxGenEigenspace ν :=
+      have hdisj : Disjoint (f.maxGenEigenspace μ.val)
+          ((S.erase μ.val).sup f.maxGenEigenspace) := by
+        have hle : (S.erase μ.val).sup f.maxGenEigenspace ≤
+            ⨆ (ν : ℂ) (_ : ν ≠ μ.val), f.maxGenEigenspace ν :=
           Finset.sup_le fun ν hν ↦ le_iSup₂_of_le ν (Finset.ne_of_mem_erase hν) le_rfl
-        exact (f.independent_maxGenEigenspace μ.1).mono_right hle
+        exact (f.independent_maxGenEigenspace μ.val).mono_right hle
       let g : ℂ → V := fun ν ↦ if hν : ν ∈ S then w ⟨ν, hν⟩ else 0
       have hg_sum : ∑ ν ∈ S, g ν = 0 := by
         have : ∑ ν ∈ S, g ν = ∑ ν : S, w ν := by
           rw [← Finset.sum_coe_sort S g]
-          refine Finset.sum_congr rfl fun ν _ ↦ dite_eq_left ν.2
+          refine Finset.sum_congr rfl fun ν _ ↦ dite_eq_left ν.property
         rw [this, hw_sum]
-      have hsplit : g μ.1 + ∑ ν ∈ S.erase μ.1, g ν = 0 := by
-        simpa [Finset.add_sum_erase S g μ.2] using hg_sum
-      have hrest_mem : ∑ ν ∈ S.erase μ.1, g ν ∈ (S.erase μ.1).sup f.maxGenEigenspace := by
+      have hsplit : g μ.val + ∑ ν ∈ S.erase μ.val, g ν = 0 := by
+        simpa [Finset.add_sum_erase S g μ.property] using hg_sum
+      have hrest_mem : ∑ ν ∈ S.erase μ.val, g ν ∈ (S.erase μ.val).sup f.maxGenEigenspace := by
         refine Submodule.sum_mem _ fun ν hν ↦ ?_
         have hνS : ν ∈ S := Finset.mem_of_mem_erase hν
         simp only [g, dite_eq_left hνS]
         exact (Finset.le_sup (f := f.maxGenEigenspace) hν) (hw_mem ⟨ν, hνS⟩)
-      have hw_in_rest : w μ ∈ (S.erase μ.1).sup f.maxGenEigenspace := by
-        have h1 : w μ = -(∑ ν ∈ S.erase μ.1, g ν) := by
-          have hgμ : g μ.1 = w μ := dite_eq_left μ.2
+      have hw_in_rest : w μ ∈ (S.erase μ.val).sup f.maxGenEigenspace := by
+        have h1 : w μ = -(∑ ν ∈ S.erase μ.val, g ν) := by
+          have hgμ : g μ.val = w μ := dite_eq_left μ.property
           rw [← hgμ]
           exact eq_neg_of_add_eq_zero_left hsplit
         rw [h1]
@@ -665,7 +691,8 @@ theorem exists_jordanNormalForm (X : Matrix ι ι ℂ) :
     have hcol : ∀ k : ι, P k j = b' j k := fun k ↦ by
       simp [P, std, Module.Basis.toMatrix_apply]
     have hLHS : (X * P) i j = (X.toLin' (b' j)) i := by
-      simp only [Matrix.mul_apply, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, hcol]
+      change (X * P) i j = (X *ᵥ b' j) i
+      simp only [Matrix.mul_apply, Matrix.mulVec, dotProduct, hcol]
     have hRHS : (P * J) i j = (X.toLin' (b' j)) i := by
       have hrepr := (b'.sum_repr (X.toLin' (b' j))).symm
       have hi := congrFun hrepr i

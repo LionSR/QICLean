@@ -201,13 +201,13 @@ theorem noncommProd_placeAlong_apply {ι : Type*} {m : ι → ℕ} (e : ∀ k, F
   | empty =>
     intro _ _ x y
     simp only [Finset.noncommProd_empty, Finset.notMem_empty, IsEmpty.forall_iff,
-      implies_true, forall_const, Finset.prod_empty, one_apply]
+      implies_true, forall_const, Finset.prod_empty, Matrix.one_apply]
     by_cases h : x = y
     · simp [h]
     · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (funext h')]
   | insert a s ha ih =>
     intro hdisj hcomm x y
-    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, mul_apply]
+    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, Matrix.mul_apply]
     have hdisj' : (s : Set ι).PairwiseDisjoint fun k ↦ Set.range (e k) :=
       hdisj.subset (by simp)
     have hsa : ∀ k ∈ s, ∀ j j', e k j ≠ e a j' := fun k hk j j' h ↦ by

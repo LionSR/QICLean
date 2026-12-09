@@ -76,6 +76,97 @@ namespace Matrix
 
 variable {dA dB : ℕ}
 
+private theorem orthonormal_conjugate_rescale {ι n : Type*} [DecidableEq ι] [Fintype n]
+    (lam : ι → ℝ) (w : ι → EuclideanSpace ℂ n) (hlam0 : ∀ k, 0 ≤ lam k)
+    (hgram : ∀ k l, lam k ≠ 0 → lam l ≠ 0 →
+      ⟪w k, w l⟫_ℂ = if k = l then (lam k : ℂ) else 0) :
+    let v : ι → EuclideanSpace ℂ n := fun k ↦
+      WithLp.toLp 2 (star ((Real.sqrt (lam k) : ℂ)⁻¹ • ⇑(w k)))
+    Orthonormal ℂ (({k | lam k ≠ 0} : Set ι).domRestrict v) := by
+  intro v
+  rw [orthonormal_iff_ite]
+  rintro ⟨k, hk⟩ ⟨l, hl⟩
+  have hk' : lam k ≠ 0 := hk
+  have hl' : lam l ≠ 0 := hl
+  have hstar (x : ℝ) : star (x : ℂ) = (x : ℂ) := by
+    rw [Complex.star_def, Complex.conj_ofReal]
+  have hinner : ⟪v k, v l⟫_ℂ =
+      (Real.sqrt (lam l) : ℂ)⁻¹ * (Real.sqrt (lam k) : ℂ)⁻¹ * ⟪w l, w k⟫_ℂ := by
+    dsimp only [v]
+    rw [EuclideanSpace.inner_toLp_toLp, star_star, star_smul, smul_dotProduct,
+      dotProduct_smul, star_inv₀, hstar, dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct,
+      smul_eq_mul, smul_eq_mul, mul_assoc]
+  change ⟪v k, v l⟫_ℂ = _
+  rw [hinner, hgram l k hl' hk']
+  rcases eq_or_ne k l with rfl | hkl
+  · rw [ite_eq_left rfl, ite_eq_left rfl]
+    have hsqrt : (Real.sqrt (lam k) : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr ((hlam0 k).lt_of_ne hk'.symm)).ne'
+    field_simp
+    rw [← Complex.ofReal_pow, Real.sq_sqrt (hlam0 k)]
+  · rw [ite_eq_right hkl.symm, ite_eq_right (by simpa [Subtype.ext_iff] using hkl), mul_zero]
+
+private theorem exists_conjugate_rescale_basis {ι n : Type*} [Fintype ι] [DecidableEq ι]
+    [Fintype n] (hcard : Module.finrank ℂ (EuclideanSpace ℂ n) = Fintype.card ι)
+    (lam : ι → ℝ) (w : ι → EuclideanSpace ℂ n) (hlam0 : ∀ j, 0 ≤ lam j)
+    (hgram : ∀ j k, ⟪w j, w k⟫_ℂ = if j = k then (lam j : ℂ) else 0) :
+    ∃ f : OrthonormalBasis ι ℂ (EuclideanSpace ℂ n), ∀ (j : ι) (b : n),
+      star ((w j).ofLp b) = (Real.sqrt (lam j) : ℂ) * (f j).ofLp b := by
+  classical
+  let v : ι → EuclideanSpace ℂ n :=
+    fun k ↦ WithLp.toLp 2 (star ((Real.sqrt (lam k) : ℂ)⁻¹ • ⇑(w k)))
+  let support : Set ι := {k | lam k ≠ 0}
+  have hvortho : Orthonormal ℂ (support.domRestrict v) :=
+    orthonormal_conjugate_rescale lam w hlam0 (fun j k _ _ ↦ hgram j k)
+  obtain ⟨f, hf⟩ := hvortho.exists_orthonormalBasis_extension_of_card_eq hcard
+  refine ⟨f, ?_⟩
+  intro j b
+  by_cases hj : lam j = 0
+  · have hwj : w j = 0 := by
+      have hjj := hgram j j
+      rw [ite_eq_left rfl, hj, Complex.ofReal_zero] at hjj
+      exact inner_self_eq_zero.mp hjj
+    simp [hwj, hj]
+  · have hsqrtne : (Real.sqrt (lam j) : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr ((hlam0 j).lt_of_ne (Ne.symm hj))).ne'
+    have hsr : star ((Real.sqrt (lam j) : ℂ)) = (Real.sqrt (lam j) : ℂ) := by
+      rw [Complex.star_def, Complex.conj_ofReal]
+    rw [hf j (show j ∈ support from hj)]
+    simp only [v, Pi.star_apply, Pi.smul_apply, smul_eq_mul,
+      star_mul, star_inv₀, hsr, mul_comm (star ((w j).ofLp b)), mul_inv_cancel_left₀ hsqrtne]
+
+private theorem exists_schmidt_right_basis (h : dA ≤ dB) (lam : Fin dA → ℝ)
+    (w : Fin dA → EuclideanSpace ℂ (Fin dB)) (hlam0 : ∀ j, 0 ≤ lam j)
+    (hgram : ∀ j k, ⟪w j, w k⟫_ℂ = if j = k then (lam j : ℂ) else 0) :
+    ∃ f : OrthonormalBasis (Fin dB) ℂ (EuclideanSpace ℂ (Fin dB)), ∀ (j : Fin dA) (b : Fin dB),
+      star ((w j).ofLp b) = (Real.sqrt (lam j) : ℂ) * (f (j.castLE h)).ofLp b := by
+  classical
+  -- Complete the family after padding the orthogonal vectors with zeros.
+  let lamP (k : Fin dB) : ℝ := if hk : k.val < dA then lam ⟨k.val, hk⟩ else 0
+  let wP (k : Fin dB) : EuclideanSpace ℂ (Fin dB) :=
+    if hk : k.val < dA then w ⟨k.val, hk⟩ else 0
+  have hpos (k : Fin dB) : 0 ≤ lamP k := by
+    simp only [lamP]
+    split_ifs with hk
+    · exact hlam0 ⟨k.val, hk⟩
+    · exact le_rfl
+  have hgramP (k l : Fin dB) : ⟪wP k, wP l⟫_ℂ = if k = l then (lamP k : ℂ) else 0 := by
+    by_cases hk : k.val < dA <;> by_cases hl : l.val < dA
+    · have hkl : (⟨k.val, hk⟩ : Fin dA) = ⟨l.val, hl⟩ ↔ k = l := by
+        rw [Fin.ext_iff, Fin.ext_iff]
+      simp only [wP, lamP, dite_eq_left hk, dite_eq_left hl, hgram, hkl]
+    · have hkl : k ≠ l := fun heq ↦ hl (heq ▸ hk)
+      simp [wP, hk, hl, hkl]
+    · simp [wP, lamP, hk]
+    · simp [wP, lamP, hk]
+  obtain ⟨f, hf⟩ := exists_conjugate_rescale_basis finrank_euclideanSpace lamP wP hpos hgramP
+  refine ⟨f, fun j b ↦ ?_⟩
+  have hlamP : lamP (j.castLE h) = lam j := dite_eq_left j.isLt
+  have hwP : wP (j.castLE h) = w j := dite_eq_left j.isLt
+  simpa only [hlamP, hwP] using hf (j.castLE h) b
+
+set_option maxHeartbeats 400000 in
+-- The spectral basis and the entrywise reconstruction exceed the default elaboration budget.
 /-- **Schmidt decomposition when the left factor is the smaller one.**
 For `dA ≤ dB`, every `ψ : Fin dA × Fin dB → ℂ` decomposes as
 `ψ (a, b) = ∑ j, √(λ j) * e j a * f j b` with orthonormal bases `e` of
@@ -115,60 +206,7 @@ theorem exists_schmidtDecomposition_of_le (h : dA ≤ dB) (ψ : Fin dA × Fin dB
       rfl
     rw [hstep, orthonormal_iff_ite.mp e.orthonormal j k]
     by_cases hjk : j = k <;> simp [hjk]
-  -- pad the data to `Fin dB`; the zero-padded slots are never used
-  set lamP : Fin dB → ℝ := fun k ↦ if hk : k.val < dA then lam ⟨k.val, hk⟩ else 0 with hlamP
-  set wP : Fin dB → EuclideanSpace ℂ (Fin dB) :=
-    fun k ↦ if hk : k.val < dA then w ⟨k.val, hk⟩ else 0 with hwP
-  have hlamP_cast : ∀ j : Fin dA, lamP (j.castLE h) = lam j := fun j ↦ dite_eq_left j.isLt
-  have hwP_cast : ∀ j : Fin dA, wP (j.castLE h) = w j := fun j ↦ dite_eq_left j.isLt
-  -- the conjugated normalized images, extended by zero outside the support
-  set v : Fin dB → EuclideanSpace ℂ (Fin dB) :=
-    fun k ↦ WithLp.toLp 2 (star ((Real.sqrt (lamP k) : ℂ)⁻¹ • ⇑(wP k))) with hv
-  set s : Set (Fin dB) := {k | lamP k ≠ 0} with hs
-  have hvortho : Orthonormal ℂ (s.domRestrict v) := by
-    rw [orthonormal_iff_ite]
-    rintro ⟨k, hks⟩ ⟨l, hls⟩
-    have hks' : lamP k ≠ 0 := hks
-    have hls' : lamP l ≠ 0 := hls
-    have hk : k.val < dA := by
-      by_contra hc
-      exact hks' (dite_eq_right hc)
-    have hl : l.val < dA := by
-      by_contra hc
-      exact hls' (dite_eq_right hc)
-    have hlamk : lamP k = lam ⟨k.val, hk⟩ := dite_eq_left hk
-    have hlaml : lamP l = lam ⟨l.val, hl⟩ := dite_eq_left hl
-    have hlamk0 : lam ⟨k.val, hk⟩ ≠ 0 := by rw [← hlamk]; exact hks'
-    have hlaml0 : lam ⟨l.val, hl⟩ ≠ 0 := by rw [← hlaml]; exact hls'
-    have hwk : wP k = w ⟨k.val, hk⟩ := dite_eq_left hk
-    have hwl : wP l = w ⟨l.val, hl⟩ := dite_eq_left hl
-    have hsr : ∀ x : ℝ, star ((x : ℂ)) = (x : ℂ) := fun x ↦ by
-      rw [Complex.star_def, Complex.conj_ofReal]
-    have hinner : ⟪v k, v l⟫_ℂ =
-        ((Real.sqrt (lam ⟨l.val, hl⟩) : ℂ))⁻¹ * ((Real.sqrt (lam ⟨k.val, hk⟩) : ℂ))⁻¹ *
-          ⟪w ⟨l.val, hl⟩, w ⟨k.val, hk⟩⟫_ℂ := by
-      simp only [hv]
-      rw [EuclideanSpace.inner_toLp_toLp, star_star, star_smul, smul_dotProduct,
-        dotProduct_smul, star_inv₀, hsr, hwk, hwl, hlamk, hlaml, dotProduct_comm,
-        ← EuclideanSpace.inner_eq_star_dotProduct, smul_eq_mul, smul_eq_mul, mul_assoc]
-    change ⟪v k, v l⟫_ℂ = _
-    rw [hinner, hgram]
-    rcases eq_or_ne k l with rfl | hkl
-    · rw [ite_eq_left rfl, ite_eq_left rfl]
-      have hpos : (0:ℝ) < lam ⟨k.val, hl⟩ := (hlam0 _).lt_of_ne (Ne.symm hlaml0)
-      have hne : (Real.sqrt (lam ⟨k.val, hl⟩) : ℂ) ≠ 0 :=
-        Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hpos).ne'
-      field_simp
-      have h2 : (Real.sqrt (lam ⟨k.val, hl⟩) : ℂ) ^ 2 = (lam ⟨k.val, hl⟩ : ℂ) := by
-        rw [← Complex.ofReal_pow, Real.sq_sqrt (hlam0 _)]
-      rw [h2]
-    · have hlk : (⟨l.val, hl⟩ : Fin dA) ≠ ⟨k.val, hk⟩ := by
-        intro hll
-        exact hkl (Fin.ext (Fin.ext_iff.mp hll).symm)
-      rw [ite_eq_right hlk, ite_eq_right (by simpa [Subtype.ext_iff] using hkl), mul_zero]
-  -- extend the conjugated normalized images to an orthonormal basis of `ℂ^dB`
-  obtain ⟨f, hf⟩ :=
-    hvortho.exists_orthonormalBasis_extension_of_card_eq finrank_euclideanSpace
+  obtain ⟨f, hf⟩ := exists_schmidt_right_basis h lam w hlam0 hgram
   -- the `b`-th Fourier coefficient of `C *ᵥ single b` in the basis `e`
   have hstar : ∀ x : Fin dA → ℂ, star (Cᴴ *ᵥ x) = star x ᵥ* C := fun x ↦ by
     rw [Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose]
@@ -181,26 +219,7 @@ theorem exists_schmidtDecomposition_of_le (h : dA ≤ dB) (ψ : Fin dA × Fin dB
         Matrix.dotProduct_mulVec, ← hstar, dotProduct_single_one]
       simp only [hw, WithLp.ofLp_toLp, Pi.star_apply]
     rw [h1]
-    by_cases hj : lam j = 0
-    · have hwj : w j = 0 := by
-        have hjj := hgram j j
-        rw [ite_eq_left rfl, hj, Complex.ofReal_zero] at hjj
-        exact inner_self_eq_zero.mp hjj
-      rw [hwj]
-      simp [hj]
-    · have hmem : j.castLE h ∈ s := by
-        have hne : lamP (j.castLE h) ≠ 0 := by rw [hlamP_cast j]; exact hj
-        exact hne
-      have hsqrtne : (Real.sqrt (lam j) : ℂ) ≠ 0 :=
-        Complex.ofReal_ne_zero.mpr
-          (Real.sqrt_pos.mpr ((hlam0 j).lt_of_ne (Ne.symm hj))).ne'
-      have hsr : star ((Real.sqrt (lam j) : ℂ)) = (Real.sqrt (lam j) : ℂ) := by
-        rw [Complex.star_def, Complex.conj_ofReal]
-      rw [hf (j.castLE h) hmem]
-      simp only [hv]
-      rw [hlamP_cast j, hwP_cast j, WithLp.ofLp_toLp, Pi.star_apply, Pi.smul_apply,
-        smul_eq_mul, star_mul, star_inv₀, hsr, mul_comm (star ((w j).ofLp b)),
-        mul_inv_cancel_left₀ hsqrtne]
+    exact hf j b
   -- assemble the entrywise decomposition
   have hpsi : ∀ a b, ψ (a, b) =
       ∑ j : Fin dA, (Real.sqrt (lam j) : ℂ) * e j a * (f (j.castLE h)).ofLp b := by

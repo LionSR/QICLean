@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+import Mathlib.Combinatorics.SimpleGraph.Metric
+import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
 import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
@@ -32,6 +35,30 @@ the namespace `SimpleGraph`.
 -/
 
 namespace SimpleGraph
+
+section ComponentDistance
+
+variable {V : Type*} {G : SimpleGraph V}
+
+/-- The graph induced on a connected component has the ambient extended distance. -/
+theorem ConnectedComponent.edist_eq (C : G.ConnectedComponent) (u v : C) :
+    C.toSimpleGraph.edist u v = G.edist u.val v.val := by
+  classical
+  apply le_antisymm ?_ (C.toSimpleGraph_hom.edist_le u v)
+  rw [edist_eq_sInf (G := G)]
+  refine le_sInf ?_
+  rintro _ ⟨p, rfl⟩
+  have hSupp : ∀ x ∈ p.support, x ∈ C.supp := fun x hx ↦
+    (C.mem_supp_iff x).mpr
+      ((ConnectedComponent.sound (p.takeUntil x hx).reachable).symm.trans u.property)
+  have hlen : (p.induce C.supp hSupp).length = p.length := by
+    exact (Walk.length_map (Embedding.induce C.supp).toHom
+      (p.induce C.supp hSupp)).symm.trans
+        (congrArg (fun w : G.Walk u.val v.val ↦ w.length) (p.map_induce hSupp))
+  exact (p.induce C.supp hSupp).edist_le.trans_eq
+    (congrArg (fun n : ℕ ↦ (n : ℕ∞)) hlen)
+
+end ComponentDistance
 
 section ConnectedSetCount
 
@@ -76,11 +103,11 @@ theorem exists_closedWalk_support_toFinset_eq [DecidableEq V] (G : SimpleGraph V
       by have := card_le_card h; omega
     obtain ⟨W⟩ := hS.preconnected (⟨v, by simpa using hv⟩ : (S : Set V))
       ⟨b, by simp [hbS]⟩
-    obtain ⟨d, -, hdT, hdT'⟩ := W.exists_boundary_dart {x | x.1 ∈ T}
+    obtain ⟨d, -, hdT, hdT'⟩ := W.exists_boundary_dart {x | x.val ∈ T}
       (by simp [← hpT]) (by simpa using hbT)
-    have hadj : G.Adj d.fst.1 d.snd.1 := d.adj
+    have hadj : G.Adj d.fst.val d.snd.val := d.adj
     obtain ⟨q, hq, hqsupp⟩ := exists_detour_walk G p (by simpa [← hpT] using hdT) hadj
-    refine ⟨insert d.snd.1 T, insert_subset (by simp) hTS,
+    refine ⟨insert d.snd.val T, insert_subset (by simp) hTS,
       by rw [card_insert_of_notMem hdT', hT], q, by rw [hq, hp]; omega, ?_⟩
     ext x
     simp [hqsupp, ← hpT, or_comm]

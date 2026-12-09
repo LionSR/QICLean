@@ -94,7 +94,7 @@ theorem latticePositiveConstraints_of_locality {p : ℕ} (hp : 1 ≤ p) (R : ℕ
         C₃ * Real.exp (-(c₃ * l ^ kernelExponent p))) :
     ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
         (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
       ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
       groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
       let cs := positiveNormalization p (Δ / 2) J
@@ -118,10 +118,17 @@ theorem latticePositiveConstraints_of_locality {p : ℕ} (hp : 1 ≤ p) (R : ℕ
       (ManyBody.Interaction.isHermitian_hamiltonian hh) hΩ hspan
   obtain ⟨hk, hsum, hgapk, htail, hcomp⟩ := positiveQuasilocalConstraints_of_locality hp R
     (1 + 2 * R * (R + 1)) (((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) * J) 2 2 hΔ htail
-    (q := q) (ι := ↥Λ) (κ := AdmissibleSupport Λ R) (planeDomainGraph Λ) (fun X => X.1) a ha
-    h.term hh h.mem (fun X => X.2.edist_le) (fun X => X.2.card_le)
+    (q := q) (ι := ↥Λ) (κ := AdmissibleSupport Λ R) (planeDomainGraph Λ) (fun X => X.val) a ha
+    h.term hh h.mem (fun X => X.property.edist_le) (fun X => X.property.card_le)
     (h.sum_norm_term_containing_le hhJ hJ) (card_planeDomainGraph_sphere_le Λ) hhJ E₀ Ω hΩ hHΩ hgap
-  exact ⟨positiveNormalization_pos p _ J, hk, hsum, hgapk, hgapk.trans hsum, htail, hcomp⟩
+  refine ⟨positiveNormalization_pos p _ J, hk, hsum, hgapk, hgapk.trans hsum, htail, ?_⟩
+  intro i
+  unfold ManyBody.Interaction.hamiltonian
+  have hi := hcomp i
+  change ManyBody.IsSupportedOn _ _ at hi ⊢
+  convert hi using 1
+  ext x
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
 
 /-- The prefactor `C₃` of the tail of the positive constraints on a lattice domain: the
 QICLean filter-locality constant at the lattice localization prefactor
@@ -192,7 +199,7 @@ theorem latticePositiveConstraints_explicit {p : ℕ} (hp : 1 ≤ p) (R : ℕ) {
     (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
     ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
         (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
       ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
       groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
       let cs := positiveNormalization p (Δ / 2) J
@@ -234,7 +241,7 @@ theorem exists_latticePositiveConstraints {p : ℕ} (hp : 1 ≤ p) (R : ℕ) {J 
     ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧
       ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
           (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
         ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
         let cs := positiveNormalization p (Δ / 2) J
@@ -273,7 +280,7 @@ theorem exists_latticeQuasilocalRoots {p : ℕ} (hp : 1 ≤ p) (R : ℕ) {J Δ :
     ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧
       ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
           (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
         ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
         ∀ (i : AdmissibleSupport Λ R) (l : ℕ),
@@ -367,7 +374,7 @@ theorem latticeFiniteSetTruncation_of_locality (R : ℕ) {J Δ C₀ C₃ c₃ : 
         C₃ * Real.exp (-(c₃ * l ^ kernelExponent 1))) :
     ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
         (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
       ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
       groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
       ∀ n : ℝ, 2 ≤ n → ∀ S₀ : Finset ↥Λ, (S₀.card : ℝ) ≤ C₀ * n ^ 2 →
@@ -400,8 +407,8 @@ theorem latticeFiniteSetTruncation_of_locality (R : ℕ) {J Δ C₀ C₃ c₃ : 
     (((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) * J) 2 2 (Kb := 2)
     (μ := ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ)) hΔ zero_le_two (Nat.cast_nonneg _) hC₀ hC₃
     hc₃ htail (q := q) (ι := ↥Λ) (κ := AdmissibleSupport Λ R) (planeDomainGraph Λ)
-    (fun X => X.1) a ha
-    h.term hh h.mem (fun X => X.2.edist_le) (fun X => X.2.card_le)
+    (fun X => X.val) a ha
+    h.term hh h.mem (fun X => X.property.edist_le) (fun X => X.property.card_le)
     (h.sum_norm_term_containing_le hhJ hJ) (card_planeDomainGraph_sphere_le Λ)
         card_graphBall_planeDomainGraph_le
     (fun x => by exact_mod_cast card_anchor_fiber_le a ha x) hhJ E₀ Ω hΩ hHΩ hgap n hn S₀
@@ -433,7 +440,7 @@ theorem latticeFiniteSetTruncation_explicit (R : ℕ) {J Δ C₀ : ℝ} (hJ : 0 
     (hC₀ : 0 ≤ C₀) :
     ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
         (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
       ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
       groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
       ∀ n : ℝ, 2 ≤ n → ∀ S₀ : Finset ↥Λ, (S₀.card : ℝ) ≤ C₀ * n ^ 2 →
@@ -481,7 +488,7 @@ theorem exists_latticeFiniteSetTruncation (R : ℕ) {J Δ C₀ : ℝ} (hJ : 0 �
     ∃ C₁ : ℝ, 0 < C₁ ∧
       ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
           (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
         ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
         ∀ n : ℝ, 2 ≤ n → ∀ S₀ : Finset ↥Λ, (S₀.card : ℝ) ≤ C₀ * n ^ 2 →
@@ -521,7 +528,7 @@ theorem exists_latticeFiniteSetTruncation_eigenspace_eq_span (R : ℕ) {J Δ C�
     ∃ C₁ : ℝ, 0 < C₁ ∧
       ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
           (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
         ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
         ∀ n : ℝ, 2 ≤ n → ∀ S₀ : Finset ↥Λ, (S₀.card : ℝ) ≤ C₀ * n ^ 2 →
@@ -567,7 +574,7 @@ is the ball of radius `r₀` about its anchor, `|𝒞_X| ≤ C b_X (r₀ + 1)²`
 `log dᵢ ≤ C (r₀ + 1)²` for `i ∈ 𝒞_X`, and `ℬ_X ≤ C (1 + b_X) (r₀ + 1)⁶`. -/
 theorem exists_latticeCrossingBudget {q : ℕ} (hq : 1 ≤ q) (R : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧
-      ∀ (Λ : Finset (ℤ × ℤ)) (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+      ∀ (Λ : Finset (ℤ × ℤ)) (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
       ∀ (S₀ : Finset ↥Λ) (r₀ : ℕ) (X : Finset ↥Λ), X ⊆ S₀ →
         (∀ i ∈ ManyBody.crossingTerms
             (fun i ↦ designatedSupport (planeDomainGraph Λ) S₀ r₀ (a i)) X,
@@ -625,7 +632,7 @@ noncomputable def latticeCutCoefficient (q R : ℕ) : ℝ :=
 (Proposition 4.5, `eq:quasilocal-cut-budget`, `03-quasilocal.tex`, lines 434–451 and
 505–518): `ℬ_X ≤ latticeCutCoefficient q R (1 + b_X) (r₀ + 1)⁶` for every `X ⊆ S₀`. -/
 theorem cutLogBudget_le_latticeCutCoefficient {q : ℕ} (hq : 1 ≤ q) (R : ℕ)
-    (Λ : Finset (ℤ × ℤ)) (a : AdmissibleSupport Λ R → ↥Λ) (ha : ∀ X, a X ∈ X.1)
+    (Λ : Finset (ℤ × ℤ)) (a : AdmissibleSupport Λ R → ↥Λ) (ha : ∀ X, a X ∈ X.val)
     (S₀ : Finset ↥Λ) (r₀ : ℕ) {X : Finset ↥Λ} (hX : X ⊆ S₀) :
     ManyBody.cutLogBudget (fun i ↦ designatedSupport (planeDomainGraph Λ) S₀ r₀ (a i))
         (fun _ ↦ q) X ≤
@@ -659,7 +666,7 @@ sentence, `03-quasilocal.tex`, lines 452–455 and 519–520): with `r₀ = ⌈C
 `ℬ_X ≤ latticeCutBudgetConstant q R C₁ C₂ · n D (log n)¹²`. -/
 theorem latticeCutBudget_le_log {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {C₁ C₂ : ℝ}
     (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) (Λ : Finset (ℤ × ℤ)) (a : AdmissibleSupport Λ R → ↥Λ)
-    (ha : ∀ X, a X ∈ X.1) (S₀ X : Finset ↥Λ) (hX : X ⊆ S₀) {n D : ℝ} (hn : 2 ≤ n)
+    (ha : ∀ X, a X ∈ X.val) (S₀ X : Finset ↥Λ) (hX : X ⊆ S₀) {n D : ℝ} (hn : 2 ≤ n)
     (hD : 1 ≤ D) (hb : ((edgeBoundary (planeDomainGraph Λ) X).card : ℝ) ≤ C₂ * n * D) :
     ManyBody.cutLogBudget
         (fun i ↦ designatedSupport (planeDomainGraph Λ) S₀ ⌈C₁ * Real.log n ^ 2⌉₊ (a i))
@@ -675,7 +682,7 @@ and `D ≥ 1` has `ℬ_X ≤ C n D (log n)¹²`. -/
 theorem exists_latticeCutBudget_le_log {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {C₁ C₂ : ℝ}
     (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) :
     ∃ C : ℝ, 0 ≤ C ∧
-      ∀ (Λ : Finset (ℤ × ℤ)) (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+      ∀ (Λ : Finset (ℤ × ℤ)) (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
       ∀ (S₀ X : Finset ↥Λ), X ⊆ S₀ → ∀ n D : ℝ, 2 ≤ n → 1 ≤ D →
         ((edgeBoundary (planeDomainGraph Λ) X).card : ℝ) ≤ C₂ * n * D →
         ManyBody.cutLogBudget

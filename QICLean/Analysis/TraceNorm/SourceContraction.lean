@@ -34,11 +34,12 @@ variable {P : Type*} [Fintype P] [DecidableEq P] {R C : P → Type*}
 has its own arbitrary rectangular row and column spaces. -/
 noncomputable def sourceContraction
     (coeff : ((p : P) → R p × C p) → Matrix m n ℂ) :
-    MultilinearMap ℂ (fun p => Matrix (R p) (C p) ℂ) (Matrix m n ℂ) :=
+    MultilinearMap (RingHom.id ℂ) (fun p => Matrix (R p) (C p) ℂ) (Matrix m n ℂ) :=
   ∑ x, ((MultilinearMap.mkPiAlgebra ℂ P ℂ).compLinearMap fun p =>
-    { toFun := fun X => X (x p).1 (x p).2
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }).smulRight (coeff x)
+    (show Matrix (R p) (C p) ℂ →ₗ[ℂ] ℂ from
+      { toFun := fun X => X (x p).1 (x p).2
+        map_add' := fun _ _ => rfl
+        map_smul' := fun _ _ => rfl })).smulRight (coeff x)
 
 /-- The construction evaluates to the literal sum of products of source entries. -/
 theorem sourceContraction_apply
@@ -130,7 +131,8 @@ theorem sourceContraction_vecMulVec_eq_mul_piKronecker {I : Type} [Fintype I]
   ext r s
   rw [sourceContraction_apply_apply,
     ← (Equiv.arrowProdEquivProdArrow I K K).symm.sum_comp, Fintype.sum_prod_type]
-  simp only [mul_apply, piKronecker_apply, conjTranspose_apply, Finset.sum_mul, vecMulVec_apply]
+  simp only [Matrix.mul_apply, piKronecker_apply, conjTranspose_apply,
+    Finset.sum_mul, vecMulVec_apply]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
   simp only [Equiv.arrowProdEquivProdArrow, Equiv.coe_fn_symm_mk, starRingEnd_apply]

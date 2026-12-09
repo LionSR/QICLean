@@ -75,14 +75,14 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 private lemma one_le_rank_of_ne_zero_kc {M : Mat} (hM : M ≠ 0) : 1 ≤ M.rank := by
   by_contra h0
   have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (show M.rank = 0 by omega)
+    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
   apply hM; ext a j
   have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
     (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
   simpa [Matrix.mulVec_single_one] using congrFun hz a
 
 private lemma rank_one_mat_kc : (1 : Mat).rank = D := by
-  change Module.finrank ℂ (LinearMap.range (1 : Mat).mulVecLin) = D
+  rw [← Matrix.finrank_range_mulVecLin]
   have htop : LinearMap.range (1 : Mat).mulVecLin = ⊤ := eq_top_iff.mpr fun v _ ↦ ⟨v, by simp⟩
   rw [htop, finrank_top, Module.finrank_pi, Fintype.card_fin]
 
@@ -120,7 +120,7 @@ private lemma finrank_eq_of_conjTranspose_iff_kc {U V : Submodule ℂ Mat}
     (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
     Module.finrank ℂ V = Module.finrank ℂ U := by
   let b := Module.finBasis ℂ U
-  let f : Fin (Module.finrank ℂ U) → V := fun t ↦ ⟨(b t : Mat)ᴴ, hUV _ (b t).2⟩
+  let f : Fin (Module.finrank ℂ U) → V := fun t ↦ ⟨(b t : Mat)ᴴ, hUV _ (b t).property⟩
   have hf_li : LinearIndependent ℂ f := by
     rw [Fintype.linearIndependent_iff]; intro c hc t
     have hval : (∑ s, c s • (b s : Mat)ᴴ) = 0 := by
@@ -156,8 +156,7 @@ private lemma rank_one_sub_idem_kc {P : Mat} (hPidem : P * P = P) :
         show P *ᵥ v = 0 from hv, sub_zero]
   have hrn := LinearMap.finrank_range_add_finrank_ker P.mulVecLin
   rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  change Module.finrank ℂ (LinearMap.range (1 - P).mulVecLin) =
-    D - Module.finrank ℂ (LinearMap.range P.mulVecLin)
+  rw [← Matrix.finrank_range_mulVecLin (1 - P), ← Matrix.finrank_range_mulVecLin P]
   rw [hrange]; omega
 
 private lemma inj_on_range_of_mul_proj_zero_rank_kc {P A : Mat}
@@ -173,7 +172,7 @@ private lemma inj_on_range_of_mul_proj_zero_rank_kc {P A : Mat}
   have hgrn := LinearMap.finrank_range_add_finrank_ker g
   rw [hgran] at hgrn
   have hker0 : Module.finrank ℂ (LinearMap.ker g) = 0 := by
-    change A.rank + Module.finrank ℂ (LinearMap.ker g) = Q.rank at hgrn; omega
+    rw [Matrix.finrank_range_mulVecLin A, Matrix.finrank_range_mulVecLin Q] at hgrn; omega
   have hker_bot : LinearMap.ker g = ⊥ := Submodule.finrank_eq_zero.mp hker0
   intro v hv hAv
   have hmem : (⟨v, hv⟩ : LinearMap.range Q.mulVecLin) ∈ LinearMap.ker g := hAv
@@ -246,11 +245,11 @@ theorem one_lt_rank_of_projCompress_of_two_mul_finrank_gt {ι : Type*} (K : ι �
     exact htr0
   let eLp : EuclideanSpace ℂ (Fin D) ≃ₗ[ℂ] (Fin D → ℂ) := WithLp.linearEquiv 2 ℂ (Fin D → ℂ)
   let Φb : KP →ₗ[ℂ] EuclideanSpace ℂ (Fin D) :=
-    { toFun := fun A ↦ eLp.symm (A.1 *ᵥ b)
+    { toFun := fun A ↦ eLp.symm (A.val *ᵥ b)
       map_add' := fun _ _ ↦ by simp [Matrix.add_mulVec]
       map_smul' := fun _ _ ↦ by simp [Matrix.smul_mulVec] }
   let Φa : KP →ₗ[ℂ] EuclideanSpace ℂ (Fin D) :=
-    { toFun := fun A ↦ eLp.symm (A.1 *ᵥ a)
+    { toFun := fun A ↦ eLp.symm (A.val *ᵥ a)
       map_add' := fun _ _ ↦ by simp [Matrix.add_mulVec]
       map_smul' := fun _ _ ↦ by simp [Matrix.smul_mulVec] }
   have hinj_v : ∀ v : Fin D → ℂ, Q *ᵥ v = v → v ≠ 0 →
@@ -380,10 +379,11 @@ theorem finrank_projSupportedSubmodule_le_one_of_eq_six_of_rank_eq_four_of_eleve
       change A *ᵥ (Z *ᵥ v) = 0; rw [Matrix.mulVec_mulVec, hAZ0, Matrix.zero_mulVec]
     have hker_ge3 : 3 ≤ Module.finrank ℂ (LinearMap.ker rA) := by
       rw [← Submodule.finrank_map_subtype_eq (LinearMap.range P.mulVecLin) (LinearMap.ker rA)]
-      exact hZ3 ▸ Submodule.finrank_mono hZle_ker
+      rw [← hZ3, ← Matrix.finrank_range_mulVecLin]
+      exact Submodule.finrank_mono hZle_ker
     have hM1 : (A * P).rank = 1 := by
       rw [hrAran] at hrArn
-      change (A * P).rank + Module.finrank ℂ (LinearMap.ker rA) = P.rank at hrArn; omega
+      rw [Matrix.finrank_range_mulVecLin (A * P), Matrix.finrank_range_mulVecLin P] at hrArn; omega
     have hAZ'_zero : ∀ Z' ∈ WP, A * Z' = 0 := fun Z' hZ' ↦ by
       by_contra hne
       have hgt := one_lt_rank_of_mem_orth_conjKrausSpan K hPI
@@ -422,8 +422,8 @@ theorem finrank_projSupportedSubmodule_le_one_of_eq_six_of_rank_eq_four_of_eleve
       have h1 := Submodule.finrank_mono hHle_ker
       rw [Submodule.finrank_map_subtype_eq] at h1
       rw [hrAran] at hrArn
-      change (A * P).rank + Module.finrank ℂ (LinearMap.ker rA) = P.rank at hrArn
-      change H.rank ≤ Module.finrank ℂ (LinearMap.ker rA) at h1; omega
+      rw [Matrix.finrank_range_mulVecLin (A * P), Matrix.finrank_range_mulVecLin P] at hrArn
+      rw [Matrix.finrank_range_mulVecLin] at h1; omega
     omega
   have hle := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := P) (B := P) (t := 3)
     (U := WP) (fun Z hZ ↦ ⟨Z, by change P * Z * P = Z; rw [hZ.2.1, hZ.2.2]⟩) hno3
@@ -625,7 +625,7 @@ theorem
     have hP4 : P.rank = 4 := by
       have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
       rw [Module.finrank_pi, Fintype.card_fin] at hrn
-      change Module.finrank ℂ (LinearMap.range B.mulVecLin) = 2 at hB2; omega
+      rw [← Matrix.finrank_range_mulVecLin B] at hB2; omega
     have hQ2 : (1 - P).rank = 2 := by rw [rank_one_sub_idem_kc hPidem, hP4]
     let gP := (LinearMap.mulRight ℂ P).domRestrict (wordSpan K 1)
     have hrnP := LinearMap.finrank_range_add_finrank_ker gP
@@ -707,13 +707,16 @@ theorem finrank_orthogonal_confusabilitySpan_le_five_of_eq_five_of_eleven_le_kra
       have hP3 : P.rank = 3 := by
         have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
         rw [Module.finrank_pi, Fintype.card_fin] at hrn
-        change Module.finrank ℂ (LinearMap.range B.mulVecLin) = 2 at hB2; omega
+        rw [← Matrix.finrank_range_mulVecLin B] at hB2; omega
       have hQ2 : (1 - P).rank = 2 := by rw [rank_one_sub_idem_kc hPidem, hP3]
       have hZ₀range : LinearMap.range Z₀.mulVecLin = LinearMap.range P.mulVecLin := by
-        refine Submodule.eq_of_le_of_finrank_eq ?_ (by change Z₀.rank = P.rank; omega)
-        rw [hPrange]; rintro _ ⟨v, rfl⟩
-        rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
-          Matrix.mulVec_mulVec, hBZ₀, Matrix.zero_mulVec]
+        refine Submodule.eq_of_le_of_finrank_eq ?_ ?_
+        · rw [hPrange]
+          rintro _ ⟨v, rfl⟩
+          rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+            Matrix.mulVec_mulVec, hBZ₀, Matrix.zero_mulVec]
+        · rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin]
+          omega
       set KP : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ) :=
         wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P)
       have hKP_ge3 : 3 ≤ Module.finrank ℂ KP := by

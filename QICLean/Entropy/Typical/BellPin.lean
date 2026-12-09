@@ -90,7 +90,7 @@ private theorem selectedBellVector_star_dotProduct_self (hz : 0 < zE) :
     star (selectedBellVector ψ E) ⬝ᵥ selectedBellVector ψ E = 1 := by
   have hJ := (hρA).isHermitian.isIsometry_spectralSelectionEmbedding E
   have hE : 0 < E.card := Finset.card_pos.mpr
-    (Finset.nonempty_iff_ne_empty.mpr fun he ↦ by
+    (Finset.ne_empty_iff_nonempty.symm.mpr fun he ↦ by
       simp [he, IsHermitian.spectralRestrictionMass] at hz)
   have hK := hJ.kronecker JE (1 : Matrix E E ℂ) (by simp [IsIsometry])
   exact (star_mulVec_dotProduct_mulVec_of_conjTranspose_mul_eq_one hK
@@ -145,12 +145,12 @@ theorem selectedBellProjection_bellPinPrevector (hz : 0 < zE) :
   ext x
   rcases x with ⟨⟨a, c⟩, r, b⟩
   simp only [mulVec, dotProduct, selectedBellProjection, kroneckerMap_apply, vecMulVec_apply,
-    selectedBellVector_apply, Pi.star_apply, RCLike.star_def, one_apply, mul_ite, mul_one,
+    selectedBellVector_apply, Pi.star_apply, RCLike.star_def, Matrix.one_apply, mul_ite, mul_one,
     mul_zero, bellPinPrevector, selectedUniformPair_apply, ite_mul, zero_mul,
     Fintype.sum_prod_type, Finset.univ_eq_attach, Prod.mk.injEq, Finset.sum_ite_irrel,
     Finset.sum_const_zero, Finset.sum_ite_eq, Finset.mem_attach, ↓reduceIte, map_mul,
     map_inv₀, Complex.conj_ofReal, bellPinPostvector, compressedTypicalPureState,
-    mul_apply, conjTranspose_apply, schmidtCoeffMatrix_apply, PiLp.smul_apply, smul_eq_mul]
+    Matrix.mul_apply, conjTranspose_apply, schmidtCoeffMatrix_apply, PiLp.smul_apply, smul_eq_mul]
   simp only [ite_and, Finset.sum_ite_irrel, Finset.sum_ite_eq, Finset.mem_univ,
     ↓reduceIte, Finset.sum_const_zero, Finset.mem_attach]
   have hzs : (Real.sqrt zE : ℂ) ≠ 0 :=

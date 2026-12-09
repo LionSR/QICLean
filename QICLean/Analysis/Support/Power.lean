@@ -72,7 +72,7 @@ theorem conjTranspose_supportCPow (hA : A.PosSemidef) (z : ℂ) :
 
 theorem spectralFun_apply (U : unitary (Matrix n n ℂ)) (f : n → ℂ) (i j : n) :
     spectralFun U f i j = ∑ k, (U : Matrix n n ℂ) i k * f k * star (U : Matrix n n ℂ) k j := by
-  simp [spectralFun, mul_apply, diagonal, mul_assoc]
+  simp [spectralFun, Matrix.mul_apply, diagonal, mul_assoc]
 
 theorem differentiable_spectralFun_apply (U : unitary (Matrix n n ℂ)) {φ : ℂ → n → ℂ}
     (hφ : ∀ k, Differentiable ℂ (fun z => φ z k)) (i j : n) :
@@ -93,7 +93,7 @@ theorem differentiable_mul_apply {l m p : Type*} [Fintype m] {M : ℂ → Matrix
     {N : ℂ → Matrix m p ℂ} (hM : ∀ i j, Differentiable ℂ (fun z => M z i j))
     (hN : ∀ i j, Differentiable ℂ (fun z => N z i j)) (i : l) (j : p) :
     Differentiable ℂ (fun z => (M z * N z) i j) := by
-  simp only [mul_apply]
+  simp only [Matrix.mul_apply]
   exact Differentiable.fun_sum fun k _ => (hM i k).mul (hN k j)
 
 theorem norm_ofReal_cpow_of_pos {a : ℝ} (ha : 0 < a) (z : ℂ) :
@@ -110,18 +110,18 @@ theorem re_diag_conj_le_one {c : Matrix n n ℂ} (hc : c * cᴴ ≤ 1) (U : unit
         (star (U : Matrix n n ℂ) * c * (U : Matrix n n ℂ))ᴴ := by
     rw [conjTranspose_mul, conjTranspose_mul, star_eq_conjTranspose, conjTranspose_conjTranspose]
     simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, ← star_eq_conjTranspose,
-      Unitary.star_mul_self_of_mem U.2, Matrix.mul_assoc]
+      Unitary.star_mul_self_of_mem U.property, Matrix.mul_assoc]
     rw [← Matrix.mul_assoc (U : Matrix n n ℂ) (star (U : Matrix n n ℂ)),
-      Unitary.mul_star_self_of_mem U.2, Matrix.one_mul]
+      Unitary.mul_star_self_of_mem U.property, Matrix.one_mul]
   rw [heq] at hd
   rw [Complex.nonneg_iff] at hd
-  simp only [sub_apply, one_apply_eq, Complex.sub_re, Complex.one_re] at hd
+  simp only [Matrix.sub_apply, one_apply_eq, Complex.sub_re, Complex.one_re] at hd
   linarith [hd.1]
 
 omit [DecidableEq n] in
 theorem re_trace_conjTranspose_mul_self_eq_sum {m : Type*} [Fintype m] (N : Matrix n m ℂ) :
     (Nᴴ * N).trace.re = ∑ j, ∑ k, Complex.normSq (N j k) := by
-  simp only [trace, diag, mul_apply, conjTranspose_apply, Complex.re_sum]
+  simp only [trace, diag, Matrix.mul_apply, conjTranspose_apply, Complex.re_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
   simp [Complex.normSq_apply, Complex.mul_re]
@@ -129,7 +129,7 @@ theorem re_trace_conjTranspose_mul_self_eq_sum {m : Type*} [Fintype m] (N : Matr
 omit [Fintype n] [DecidableEq n] in
 theorem sum_normSq_row_eq {m : Type*} [Fintype m] (N : Matrix n m ℂ) (j : n) :
     ∑ k, Complex.normSq (N j k) = ((N * Nᴴ) j j).re := by
-  simp only [mul_apply, conjTranspose_apply, Complex.re_sum]
+  simp only [Matrix.mul_apply, conjTranspose_apply, Complex.re_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   simp [Complex.normSq_apply, Complex.mul_re]
 
@@ -158,8 +158,10 @@ theorem re_trace_supportCPow_sandwich_le (hA : A.PosSemidef) (htr : A.trace.re �
   set φ : ℂ → n → ℂ := fun w k => if a k = 0 then 0 else ((a k : ℝ) : ℂ) ^ w
   set c' := star (U : Matrix n n ℂ) * c * (U : Matrix n n ℂ)
   set M := supportCPow hA.1 z * c * supportCPow hA.1 (1 / 2 - z)
-  have hUU : star (U : Matrix n n ℂ) * (U : Matrix n n ℂ) = 1 := Unitary.star_mul_self_of_mem U.2
-  have hUU' : (U : Matrix n n ℂ) * star (U : Matrix n n ℂ) = 1 := Unitary.mul_star_self_of_mem U.2
+  have hUU : star (U : Matrix n n ℂ) * (U : Matrix n n ℂ) = 1 :=
+    Unitary.star_mul_self_of_mem U.property
+  have hUU' : (U : Matrix n n ℂ) * star (U : Matrix n n ℂ) = 1 :=
+    Unitary.mul_star_self_of_mem U.property
   -- conjugate to the eigenbasis
   set N := diagonal (φ z) * c' * diagonal (φ (1 / 2 - z))
   have hM : M = (U : Matrix n n ℂ) * N * star (U : Matrix n n ℂ) := by

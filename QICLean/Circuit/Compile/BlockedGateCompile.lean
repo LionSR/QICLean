@@ -79,7 +79,7 @@ private theorem card_blockSystem_of_injective {V : Type} [Fintype V] {W : V → 
     rw [Nat.card_congr (blockFiberEquiv f (fun _ ↦ ⟨fun h ↦ hf h, (· ▸ rfl)⟩) W)]; exact hW v
   · push Not at h
     have : IsEmpty {u // u ∈ blockPreimage f {s}} :=
-      ⟨fun u ↦ h u.1 ((mem_blockPreimage_singleton f).mp u.2)⟩
+      ⟨fun u ↦ h u.val ((mem_blockPreimage_singleton f).mp u.property)⟩
     have : Unique (blockSystem f W s) := Pi.uniqueOfIsEmpty _
     rw [Nat.card_unique]; exact ⟨Nat.one_pos, hB1⟩
 variable [Fintype S] {Γ : Geometry S}
@@ -149,14 +149,14 @@ private noncomputable def reblockLayerCirc (W : V → Type) [∀ v, Fintype (W v
   let eb (b : cells) :
       RegionConfig (blockSystem f₁ W) (Γ.cell b) ≃ RegionConfig (blockSystem f₂ W) (Γ.cell b) :=
     (blockRegionConfigEquiv f₁ W (Γ.cell b)).trans ((Equiv.piCongrLeft' _
-      (Equiv.subtypeEquivRight fun _ ↦ by rw [hc b.1 b.2])).trans
+      (Equiv.subtypeEquivRight fun _ ↦ by rw [hc b.val b.property])).trans
       (blockRegionConfigEquiv f₂ W (Γ.cell b)).symm)
-  let es (s : {s // s ∉ cells.biUnion Γ.cell}) : blockSystem f₁ W s.1 ≃ blockSystem f₂ W s.1 :=
-    Equiv.piCongrLeft' _ (Equiv.subtypeEquivRight fun _ ↦ by rw [hf s.1 s.2])
+  let es (s : {s // s ∉ cells.biUnion Γ.cell}) : blockSystem f₁ W s.val ≃ blockSystem f₂ W s.val :=
+    Equiv.piCongrLeft' _ (Equiv.subtypeEquivRight fun _ ↦ by rw [hf s.val s.property])
   let φ := (blockConfigEquiv f₁ W).trans (blockConfigEquiv f₂ W).symm
   have hφs (s : {s // s ∉ cells.biUnion Γ.cell}) (σ) : φ σ s = es s (σ s) := funext fun ⟨w, hw⟩ ↦ by
     have key : ∀ t, f₁ w = t → ∀ p, σ (f₁ w) ⟨w, by simp⟩ = σ t ⟨w, p⟩ := by rintro _ rfl _; rfl
-    exact key s.1 ((mem_blockPreimage_singleton f₁).mp ((hf s.1 s.2).symm ▸ hw)) _
+    exact key s.val ((mem_blockPreimage_singleton f₁).mp ((hf s.val s.property).symm ▸ hw)) _
   let L : Layer Γ KrausGate (blockSystem f₁ W) (blockSystem f₂ W) := ⟨cells, hdis,
     fun b ↦ KrausFamily.embed (eb b).toEmbedding, fun s ↦ KrausFamily.embed (es s).toEmbedding⟩
   refine ⟨Circuit.ofLayer L, Circuit.isUnbranched_ofLayer L,
@@ -169,7 +169,7 @@ private noncomputable def reblockLayerCirc (W : V → Type) [∀ v, Fintype (W v
   have hk : L.kraus KrausGate.ev u.default = basisInclusion φ.toEmbedding := by
     ext y x; rw [Layer.kraus_apply]
     simp only [L, KrausGate.ev, KrausFamily.embed, KrausFamily.single, basisInclusion,
-      submatrix_apply, id, one_apply, Equiv.coe_toEmbedding]
+      submatrix_apply, id, Matrix.one_apply, Equiv.coe_toEmbedding]
     by_cases h : y = φ x
     · rw [ite_eq_left h, Fintype.prod_eq_one _ fun b ↦ ite_eq_left (funext fun _ ↦ by rw [h]; rfl),
         Fintype.prod_eq_one _ fun s ↦ ite_eq_left (by rw [h, hφs s x]), one_mul]
@@ -586,10 +586,10 @@ private noncomputable def gatherParkedCirc (hq : 1 ≤ q) (d : Fin M → Bool)
       (AllInBound (Blk W)) (parkEq hq d W).symm := by
   let f : Fin (M * q) → Fin (M * q) := anchor M q hq d ∘ Fin.divNat
   let e (p) : blockSystem f W p ≃ Anchored hq d (Blk W) p :=
-    ⟨fun h b u ↦ h ⟨u.1, by simp [f, (mem_blockPreimage_singleton _).mp u.2,
-        (mem_blockPreimage_singleton _).mp b.2]⟩,
-      fun k u ↦ k ⟨u.1.divNat, (mem_blockPreimage_singleton _).mpr
-        ((mem_blockPreimage_singleton f).mp u.2)⟩ ⟨u.1, by simp⟩,
+    ⟨fun h b u ↦ h ⟨u.val, by simp [f, (mem_blockPreimage_singleton _).mp u.property,
+        (mem_blockPreimage_singleton _).mp b.property]⟩,
+      fun k u ↦ k ⟨u.val.divNat, (mem_blockPreimage_singleton _).mpr
+        ((mem_blockPreimage_singleton f).mp u.property)⟩ ⟨u.val, by simp⟩,
       fun _ ↦ rfl, fun _ ↦ funext fun ⟨b, _⟩ ↦ funext fun ⟨u, hu⟩ ↦ by
         obtain rfl : u.divNat = b := (mem_blockPreimage_singleton _).mp hu; rfl⟩
   let φ := (blockConfigEquiv f W).trans (parkEq hq d W)
@@ -701,7 +701,7 @@ private theorem exists_unblock_parked (hM : 2 ≤ M) (hq : 1 ≤ q) :
     have hdL : L.depth = if L.cells = ∅ then 0 else 1 := by
       by_cases h : L.cells = ∅
       · simp [Layer.depth, h]
-      · obtain ⟨b, hb⟩ := Finset.nonempty_iff_ne_empty.mpr h
+      · obtain ⟨b, hb⟩ := Finset.ne_empty_iff_nonempty.symm.mpr h
         rw [ite_eq_right h]
         exact ite_eq_left ⟨b, Finset.mem_filter.mpr ⟨hb, Geometry.ring_cost_pos b⟩⟩
     refine ⟨dL, d₂, (Circuit.ofLayer L').comp (rSh.c.comp cR), ?_,
@@ -763,6 +763,7 @@ variable [∀ s, DecidableEq (Z s)]
   {Φ : Matrix (Config (blockSystem Fin.divNat X)) (Config (blockSystem Fin.divNat X)) ℂ →ₗ[ℂ]
     Matrix (Config (blockSystem Fin.divNat Z)) (Config (blockSystem Fin.divNat Z)) ℂ}
 
+omit [∀ s, DecidableEq (Z s)] in
 /-- **Unblocking a protocol on the ring.** For `2 ≤ M` and `1 ≤ q`, a depth-`T` protocol `Φ` on
 `Geometry.ring M` compiles to a protocol on `Geometry.ring (M * q)` of depth at most
 `max (2 * (q - 1)) (q * T + (q - 1))`
@@ -772,10 +773,12 @@ theorem IsProtocol.unblock_ring {T : ℕ} (hM : 2 ≤ M) (hq : 1 ≤ q) [∀ s, 
     IsProtocol (Geometry.ring (M * q)) (max (2 * (q - 1)) (q * T + (q - 1)))
       ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat Z)).toLinearMap ∘ₗ Φ ∘ₗ
         (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X).symm).toLinearMap) := by
+  let : ∀ s, DecidableEq (Z s) := fun _ ↦ Classical.decEq _
   obtain ⟨c, hTP, hd, rfl, hu⟩ := h
   obtain ⟨c', hu', hTP', hd', -, hm'⟩ := exists_unblock_circuit hM hq c hu hTP hd
   exact ⟨c', hTP', hd', hm', hu'⟩
 
+omit [∀ s, DecidableEq (Z s)] in
 /-- **Unblocking a positive-depth protocol on the ring.** For `2 ≤ M`, `1 ≤ q`, and `1 ≤ T`, a
 depth-`T` protocol on `Geometry.ring M` compiles to a protocol on `Geometry.ring (M * q)` of depth
 at most `(2 * q - 1) * T < 2 * q ^ 2 * T`
@@ -788,6 +791,7 @@ theorem IsProtocol.unblock_ring_of_pos {T : ℕ} (hM : 2 ≤ M) (hq : 1 ≤ q) (
   have ⟨hmax, hle, _⟩ := unblock_ring_depth_le_and_lt hq hT
   exact (h.unblock_ring hM hq).mono (by rw [hmax]; exact hle)
 
+omit [∀ s, DecidableEq (Z s)] in
 /-- **Unblocking a bounded protocol on the ring.** For `2 ≤ M` and `1 ≤ q`, a `B`-bounded depth-`T`
 protocol on `Geometry.ring M` compiles to a `B`-bounded protocol on `Geometry.ring (M * q)` of
 depth at most `max (2 * (q - 1)) (q * T + (q - 1))`, preserving `B` verbatim
@@ -800,6 +804,7 @@ theorem IsBoundedProtocol.unblock_ring {B T : ℕ} (hM : 2 ≤ M) (hq : 1 ≤ q)
   have : ∀ s, Nonempty (X s) := fun s ↦
     (Nat.card_pos_iff.mp (card_pos_of_card_blockSystem_pos
       (fun j ↦ (h.dimension_bounds.1 j).1) s)).1
+  let : ∀ s, DecidableEq (Z s) := fun _ ↦ Classical.decEq _
   obtain ⟨c, hTP, hd, rfl, hu, hdim⟩ := h
   obtain ⟨c', hu', hTP', hd', hB', hm'⟩ := exists_unblock_circuit hM hq c hu hTP hd
   exact ⟨c', hTP', hd', hm', hu', hB' B hdim⟩

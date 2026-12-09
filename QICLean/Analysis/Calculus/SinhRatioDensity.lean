@@ -104,8 +104,8 @@ theorem continuous_sinhRatio (s : ℝ) : Continuous (sinhRatio s) := by
       exact sinhRatio_of_ne_zero s hw
     refine ContinuousAt.congr ?_ hev.symm
     refine ContinuousAt.div (by fun_prop) (by fun_prop) ?_
-    rw [Ne, sinh_eq_zero]
-    exact div_ne_zero hz two_ne_zero
+    change Real.sinh (z / 2) ≠ 0
+    exact fun h => div_ne_zero hz two_ne_zero (Real.sinh_eq_zero.mp h)
 
 /-- **Positivity of the density** for `0 < s < 1/2`.
 

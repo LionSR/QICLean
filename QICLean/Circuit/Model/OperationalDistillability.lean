@@ -652,7 +652,11 @@ private theorem isSeparableTPChannelClosure_comp_separableOperation
       simp only [SeparableOperation.map_apply, Matrix.sum_apply, Matrix.mul_apply, Finset.sum_mul]
       refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
     simp_rw [hentry]
-    fun_prop
+    refine continuous_finsetSum _ fun i _ ↦ continuous_finsetSum _ fun u _ ↦ ?_
+    refine continuous_finsetSum _ fun v _ ↦ ?_
+    have hentry_cont : Continuous (fun X : Matrix (Am × Bm) (Am × Bm) ℂ ↦ X u v) :=
+      continuous_apply_apply u v
+    exact (continuous_const.mul hentry_cont).mul continuous_const
   refine ⟨fun m ↦ D.map.comp (Ψ m), fun m ↦ ?_, fun X ↦ (hcontD.tendsto _).comp (htend X)⟩
   obtain ⟨S, hSTP, hSmap⟩ := hΨsep m
   have hcompTP : (D.comp S).IsTP := by

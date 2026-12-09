@@ -49,7 +49,7 @@ namespace StarSubalgebra
 
 private theorem sum_subtype_eq_sum_of_zero {ι M : Type*} [Fintype ι] [AddCommMonoid M]
     (P : ι → Prop) [DecidablePred P] (f : ι → M) (h0 : ∀ x, ¬ P x → f x = 0) :
-    (∑ x : {x : ι // P x}, f x.1) = ∑ x : ι, f x := by
+    (∑ x : {x : ι // P x}, f x.val) = ∑ x : ι, f x := by
   rw [← Finset.sum_subtype (Finset.univ.filter P) (fun _ ↦ by simp)]
   exact Finset.sum_subset (Finset.filter_subset _ _) fun x _ hx ↦ h0 x (by simpa using hx)
 
@@ -82,7 +82,12 @@ private noncomputable def singleBlockHom (μ : α) :
 
 private theorem sum_singleBlockHom [Fintype α] (f : ∀ μ : α, Matrix (Fin (n μ)) (Fin (n μ)) ℂ) :
     ∑ μ : α, singleBlockHom eA μ (f μ) = (eA.symm f : C) := by
-  have hpi : (∑ μ : α, Pi.single μ (f μ)) = f := by ext μ r c; simp [Finset.sum_apply]
+  have hpi : (∑ μ : α, Pi.single μ (f μ)) = f := by
+    funext μ
+    rw [Finset.sum_apply, Finset.sum_eq_single μ]
+    · exact Pi.single_eq_same _ _
+    · exact fun ν _ hν => Pi.single_eq_of_ne hν.symm _
+    · exact fun hμ => (hμ (Finset.mem_univ μ)).elim
   change (∑ μ : α, (eA.symm (Pi.single μ (f μ)) : C)) = (eA.symm f : C)
   rw [show (∑ μ : α, (eA.symm (Pi.single μ (f μ)) : C)) =
       ((∑ μ : α, eA.symm (Pi.single μ (f μ)) : A) : C) by simp, ← map_sum, hpi]
@@ -92,7 +97,7 @@ Source: Schumacher--Werner, arXiv:quant-ph/0405174, Proposition `Cscom`, lines 2
 noncomputable def blockProj (μ : α) : C := (eA.symm (Pi.single μ 1) : C)
 
 /-- Each central block projection belongs to its subalgebra. -/
-theorem blockProj_mem (μ : α) : blockProj eA μ ∈ A := (eA.symm (Pi.single μ 1)).2
+theorem blockProj_mem (μ : α) : blockProj eA μ ∈ A := (eA.symm (Pi.single μ 1)).property
 
 /-- Distinct central block projections are orthogonal, and each is idempotent. -/
 theorem blockProj_mul (μ₁ μ₂ : α) :
@@ -210,7 +215,8 @@ private noncomputable def blockPairTensorMap (μ : α) (ν : β) :
               rw [Algebra.TensorProduct.tmul_mul_tmul]
               change fA (a₁ * a₂) * fB (b₁ * b₂) = (fA a₁ * fB b₁) * (fA a₂ * fB b₂)
               have hc : fB b₁ * fA a₂ = fA a₂ * fB b₁ :=
-                (hAB _ (eA.symm (Pi.single μ a₂)).2 _ (eB.symm (Pi.single ν b₁)).2).symm.eq
+                (hAB _ (eA.symm (Pi.single μ a₂)).property _
+                  (eB.symm (Pi.single ν b₁)).property).symm.eq
               rw [map_mul, map_mul]; simp only [mul_assoc, ← mul_assoc (fA a₂), ← hc]
     map_star' := fun x ↦ by
       induction x with
@@ -218,8 +224,8 @@ private noncomputable def blockPairTensorMap (μ : α) (ν : β) :
       | tmul a b =>
           rw [TensorProduct.star_tmul]; change fA (star a) * fB (star b) = star (fA a * fB b)
           rw [map_star, map_star, star_mul]
-          exact (hAB _ (star (eA.symm (Pi.single μ a))).2 _
-            (star (eB.symm (Pi.single ν b))).2).eq }
+          exact (hAB _ (star (eA.symm (Pi.single μ a))).property _
+            (star (eB.symm (Pi.single ν b))).property).eq }
 
 /-- Block-pair multiplication star-algebra homomorphism `Φ μ ν : M_{n μ × m ν}(ℂ) →⋆ₙₐ[ℂ] C`
 sending `a ⊗ₖ b` to the product of the corresponding block elements in `A` and `B`.
@@ -254,8 +260,8 @@ theorem blockPairMulMap_mem_sup (μ : α) (ν : β)
   induction x with
   | add _ _ hx₁ hx₂ => rw [map_add]; exact (A ⊔ B).add_mem hx₁ hx₂
   | tmul a b =>
-      exact (A ⊔ B).mul_mem ((show A ≤ A ⊔ B from le_sup_left) (eA.symm (Pi.single μ a)).2)
-        ((show B ≤ A ⊔ B from le_sup_right) (eB.symm (Pi.single ν b)).2)
+      exact (A ⊔ B).mul_mem ((show A ≤ A ⊔ B from le_sup_left) (eA.symm (Pi.single μ a)).property)
+        ((show B ≤ A ⊔ B from le_sup_right) (eB.symm (Pi.single ν b)).property)
 
 /-- If the joint block projection vanishes, then the block-pair representation vanishes.
 Source: Schumacher--Werner, arXiv:quant-ph/0405174, lines 2135--2137. -/
@@ -283,25 +289,25 @@ theorem blockPairMulMap_mul_eq_zero_of_ne {μ₁ μ₂ : α} {ν₁ ν₂ : β} 
 private noncomputable def activeBlockPairSumHom [Fintype α] [Fintype β]
     [DecidablePred (fun p : α × β ↦ jointBlockProj eA eB p.1 p.2 ≠ 0)] :
     (∀ p : {p : α × β // jointBlockProj eA eB p.1 p.2 ≠ 0},
-      Matrix (Fin (n p.1.1) × Fin (m p.1.2))
-        (Fin (n p.1.1) × Fin (m p.1.2)) ℂ) →⋆ₐ[ℂ] ↥(A ⊔ B) :=
+      Matrix (Fin (n p.val.1) × Fin (m p.val.2))
+        (Fin (n p.val.1) × Fin (m p.val.2)) ℂ) →⋆ₐ[ℂ] ↥(A ⊔ B) :=
   let hone :
       (∑ p : {p : α × β // jointBlockProj eA eB p.1 p.2 ≠ 0},
-        blockPairMulMap hAB eA eB p.1.1 p.1.2 1) = 1 := by
+        blockPairMulMap hAB eA eB p.val.1 p.val.2 1) = 1 := by
     simp only [blockPairMulMap_one]
     rw [sum_subtype_eq_sum_of_zero _ (fun p : α × β ↦ jointBlockProj eA eB p.1 p.2)
       (fun _ hp ↦ not_not.mp hp), Fintype.sum_prod_type, sum_jointBlockProj]
   let ambient :
       (∀ p : {p : α × β // jointBlockProj eA eB p.1 p.2 ≠ 0},
-        Matrix (Fin (n p.1.1) × Fin (m p.1.2))
-          (Fin (n p.1.1) × Fin (m p.1.2)) ℂ) →⋆ₐ[ℂ] C :=
-    { toFun := fun X ↦ ∑ p, blockPairMulMap hAB eA eB p.1.1 p.1.2 (X p)
+        Matrix (Fin (n p.val.1) × Fin (m p.val.2))
+          (Fin (n p.val.1) × Fin (m p.val.2)) ℂ) →⋆ₐ[ℂ] C :=
+    { toFun := fun X ↦ ∑ p, blockPairMulMap hAB eA eB p.val.1 p.val.2 (X p)
       map_one' := by simp only [Pi.one_apply]; exact hone
       map_mul' := fun X Y ↦ by
         simp only [Pi.mul_apply]; symm; rw [Finset.sum_mul]
         refine Finset.sum_congr rfl fun p _ ↦ ?_
         rw [Finset.mul_sum, Finset.sum_eq_single p]
-        · exact (map_mul (blockPairMulMap hAB eA eB p.1.1 p.1.2) (X p) (Y p)).symm
+        · exact (map_mul (blockPairMulMap hAB eA eB p.val.1 p.val.2) (X p) (Y p)).symm
         · exact fun q _ hqp ↦ blockPairMulMap_mul_eq_zero_of_ne hAB eA eB
             (fun h ↦ hqp (Subtype.ext h.symm)) (X p) (Y q)
         · exact fun hp ↦ absurd (Finset.mem_univ p) hp
@@ -312,14 +318,14 @@ private noncomputable def activeBlockPairSumHom [Fintype α] [Fintype β]
           ← Finset.smul_sum, hone]
       map_star' := fun _ ↦ by simp only [Pi.star_apply, map_star, star_sum] }
   ambient.codRestrict (A ⊔ B) fun X ↦
-    (A ⊔ B).sum_mem fun p _ ↦ blockPairMulMap_mem_sup hAB eA eB p.1.1 p.1.2 (X p)
+    (A ⊔ B).sum_mem fun p _ ↦ blockPairMulMap_mem_sup hAB eA eB p.val.1 p.val.2 (X p)
 
 private theorem activeBlockPairSumHom_apply_kronecker [Fintype α] [Fintype β]
     [DecidablePred (fun p : α × β ↦ jointBlockProj eA eB p.1 p.2 ≠ 0)] (a : A) (b : B) :
-    (activeBlockPairSumHom hAB eA eB (fun p ↦ eA a p.1.1 ⊗ₖ eB b p.1.2) : C) =
+    (activeBlockPairSumHom hAB eA eB (fun p ↦ eA a p.val.1 ⊗ₖ eB b p.val.2) : C) =
       (a : C) * (b : C) := by
   change (∑ p : {p : α × β // jointBlockProj eA eB p.1 p.2 ≠ 0},
-      blockPairMulMap hAB eA eB p.1.1 p.1.2 (eA a p.1.1 ⊗ₖ eB b p.1.2)) = (a : C) * (b : C)
+      blockPairMulMap hAB eA eB p.val.1 p.val.2 (eA a p.val.1 ⊗ₖ eB b p.val.2)) = (a : C) * (b : C)
   rw [sum_subtype_eq_sum_of_zero _
     (fun p : α × β ↦ blockPairMulMap hAB eA eB p.1 p.2 (eA a p.1 ⊗ₖ eB b p.2))
     (fun p hp ↦ by
@@ -334,28 +340,28 @@ private theorem activeBlockPairSumHom_bijective [Fintype α] [Fintype β]
     Function.Bijective (activeBlockPairSumHom hAB eA eB) := by
   refine ⟨fun X Y hXY ↦ funext fun p ↦ ?_, fun z ↦ ?_⟩
   · have hval : (∑ q : {p : α × β // jointBlockProj eA eB p.1 p.2 ≠ 0},
-        blockPairMulMap hAB eA eB q.1.1 q.1.2 (X q - Y q)) = 0 :=
+        blockPairMulMap hAB eA eB q.val.1 q.val.2 (X q - Y q)) = 0 :=
       congrArg Subtype.val (show activeBlockPairSumHom hAB eA eB (X - Y) = 0 by
         rw [map_sub, hXY, sub_self])
-    have hmul : jointBlockProj eA eB p.1.1 p.1.2 *
+    have hmul : jointBlockProj eA eB p.val.1 p.val.2 *
         (∑ q : {p : α × β // jointBlockProj eA eB p.1 p.2 ≠ 0},
-          blockPairMulMap hAB eA eB q.1.1 q.1.2 (X q - Y q)) = 0 := by rw [hval, mul_zero]
+          blockPairMulMap hAB eA eB q.val.1 q.val.2 (X q - Y q)) = 0 := by rw [hval, mul_zero]
     rw [Finset.mul_sum, Finset.sum_eq_single p] at hmul
-    · rw [← blockPairMulMap_one hAB eA eB p.1.1 p.1.2, ← map_mul, one_mul] at hmul
-      exact sub_eq_zero.mp (blockPairMulMap_injective_of_jointBlockProj_ne_zero hAB eA eB p.2
+    · rw [← blockPairMulMap_one hAB eA eB p.val.1 p.val.2, ← map_mul, one_mul] at hmul
+      exact sub_eq_zero.mp (blockPairMulMap_injective_of_jointBlockProj_ne_zero hAB eA eB p.property
         (hmul.trans (map_zero _).symm))
     · exact fun q _ hqp ↦ by
-        rw [← blockPairMulMap_one hAB eA eB p.1.1 p.1.2]
+        rw [← blockPairMulMap_one hAB eA eB p.val.1 p.val.2]
         exact blockPairMulMap_mul_eq_zero_of_ne hAB eA eB
           (fun h ↦ hqp (Subtype.ext h.symm)) 1 (X q - Y q)
     · exact fun hp ↦ absurd (Finset.mem_univ p) hp
   · have hle : A ⊔ B ≤ StarAlgHom.range ((A ⊔ B).subtype.comp (activeBlockPairSumHom hAB eA eB)) :=
       sup_le
-        (fun a ha ↦ ⟨fun p ↦ eA ⟨a, ha⟩ p.1.1 ⊗ₖ 1, by
+        (fun a ha ↦ ⟨fun p ↦ eA ⟨a, ha⟩ p.val.1 ⊗ₖ 1, by
           simpa using activeBlockPairSumHom_apply_kronecker hAB eA eB ⟨a, ha⟩ 1⟩)
-        (fun b hb ↦ ⟨fun p ↦ 1 ⊗ₖ eB ⟨b, hb⟩ p.1.2, by
+        (fun b hb ↦ ⟨fun p ↦ 1 ⊗ₖ eB ⟨b, hb⟩ p.val.2, by
           simpa using activeBlockPairSumHom_apply_kronecker hAB eA eB 1 ⟨b, hb⟩⟩)
-    obtain ⟨X, hX⟩ := hle z.2; exact ⟨X, Subtype.ext hX⟩
+    obtain ⟨X, hX⟩ := hle z.property; exact ⟨X, Subtype.ext hX⟩
 
 /-- **Schumacher--Werner Proposition `Cscom` (direct-sum product decomposition).**
 For two commuting unital star-subalgebras presented as finite direct sums of full complex matrix
@@ -365,7 +371,7 @@ Source: Schumacher--Werner, arXiv:quant-ph/0405174, Proposition `Cscom`, lines 2
 noncomputable def commutingSupEquivPiMatrix [Finite α] [Finite β] :
     ↥(A ⊔ B) ≃⋆ₐ[ℂ]
       ∀ p : {p : α × β // jointBlockProj eA eB p.1 p.2 ≠ 0},
-        Matrix (Fin (n p.1.1) × Fin (m p.1.2)) (Fin (n p.1.1) × Fin (m p.1.2)) ℂ := by
+        Matrix (Fin (n p.val.1) × Fin (m p.val.2)) (Fin (n p.val.1) × Fin (m p.val.2)) ℂ := by
   classical
   haveI := Fintype.ofFinite α; haveI := Fintype.ofFinite β
   exact (StarAlgEquiv.ofBijective (activeBlockPairSumHom hAB eA eB)
@@ -375,10 +381,10 @@ open scoped Classical in
 /-- The inverse of `commutingSupEquivPiMatrix` sums the active block-pair multiplication images. -/
 theorem commutingSupEquivPiMatrix_symm_coe [Fintype α] [Fintype β]
     (X : ∀ p : {p : α × β // jointBlockProj eA eB p.1 p.2 ≠ 0},
-      Matrix (Fin (n p.1.1) × Fin (m p.1.2)) (Fin (n p.1.1) × Fin (m p.1.2)) ℂ) :
+      Matrix (Fin (n p.val.1) × Fin (m p.val.2)) (Fin (n p.val.1) × Fin (m p.val.2)) ℂ) :
     ((commutingSupEquivPiMatrix hAB eA eB).symm X : C) =
       ∑ p : {p : α × β // jointBlockProj eA eB p.1 p.2 ≠ 0},
-        blockPairMulMap hAB eA eB p.1.1 p.1.2 (X p) :=
+        blockPairMulMap hAB eA eB p.val.1 p.val.2 (X p) :=
   Finset.sum_congr (by ext p; simp) fun _ _ ↦ rfl
 
 /-- In the direct-sum product coordinates, an ambient product `a * b` has active `(μ, ν)`-block
@@ -386,14 +392,14 @@ equal to `eA a μ ⊗ₖ eB b ν`. -/
 theorem commutingSupEquivPiMatrix_apply_mul [Finite α] [Finite β]
     (a : A) (b : B) (p : {p : α × β // jointBlockProj eA eB p.1 p.2 ≠ 0}) :
     commutingSupEquivPiMatrix hAB eA eB
-      ⟨(a : C) * (b : C), (A ⊔ B).mul_mem ((show A ≤ A ⊔ B from le_sup_left) a.2)
-        ((show B ≤ A ⊔ B from le_sup_right) b.2)⟩ p = eA a p.1.1 ⊗ₖ eB b p.1.2 := by
+      ⟨(a : C) * (b : C), (A ⊔ B).mul_mem ((show A ≤ A ⊔ B from le_sup_left) a.property)
+        ((show B ≤ A ⊔ B from le_sup_right) b.property)⟩ p = eA a p.val.1 ⊗ₖ eB b p.val.2 := by
   classical
   have := Fintype.ofFinite α; have := Fintype.ofFinite β
   have hsymm :
-      (commutingSupEquivPiMatrix hAB eA eB).symm (fun q ↦ eA a q.1.1 ⊗ₖ eB b q.1.2) =
-        ⟨(a : C) * (b : C), (A ⊔ B).mul_mem ((show A ≤ A ⊔ B from le_sup_left) a.2)
-          ((show B ≤ A ⊔ B from le_sup_right) b.2)⟩ := by
+      (commutingSupEquivPiMatrix hAB eA eB).symm (fun q ↦ eA a q.val.1 ⊗ₖ eB b q.val.2) =
+        ⟨(a : C) * (b : C), (A ⊔ B).mul_mem ((show A ≤ A ⊔ B from le_sup_left) a.property)
+          ((show B ≤ A ⊔ B from le_sup_right) b.property)⟩ := by
     apply Subtype.ext; rw [commutingSupEquivPiMatrix_symm_coe]
     exact activeBlockPairSumHom_apply_kronecker hAB eA eB a b
   rw [← hsymm, StarAlgEquiv.apply_symm_apply]
@@ -421,9 +427,9 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 
 private noncomputable def piRangeEquivRangeSum {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Q : ι → Matrix I I ℂ) (hQ : ∀ a b, Q a * Q b = if a = b then Q a else 0) :
-    (∀ a : ι, LinearMap.range (Matrix.toLin' (Q a))) ≃ₗ[ℂ]
-      LinearMap.range (Matrix.toLin' (∑ a : ι, Q a)) :=
-  have hQ_vec : ∀ (b a : ι) (v : LinearMap.range (Matrix.toLin' (Q a))),
+    (∀ a : ι, LinearMap.range (Matrix.mulVecLin (Q a))) ≃ₗ[ℂ]
+      LinearMap.range (Matrix.mulVecLin (∑ a : ι, Q a)) :=
+  have hQ_vec : ∀ (b a : ι) (v : LinearMap.range (Matrix.mulVecLin (Q a))),
       Q b *ᵥ (v : I → ℂ) = if b = a then (v : I → ℂ) else 0 := by
     rintro b a ⟨_, u, rfl⟩; change Q b *ᵥ (Q a *ᵥ u) = _
     rw [Matrix.mulVec_mulVec, hQ b a]
@@ -436,7 +442,7 @@ private noncomputable def piRangeEquivRangeSum {ι : Type*} [Fintype ι] [Decida
     · rw [hQ a a, ite_eq_left rfl]
     · exact fun b _ hba ↦ by rw [hQ a b, ite_eq_right hba.symm]
     · exact fun ha ↦ absurd (Finset.mem_univ a) ha
-  have hproj : ∀ (v : ∀ a : ι, LinearMap.range (Matrix.toLin' (Q a))) (b : ι),
+  have hproj : ∀ (v : ∀ a : ι, LinearMap.range (Matrix.mulVecLin (Q a))) (b : ι),
       Q b *ᵥ (∑ a : ι, (v a : I → ℂ)) = (v b : I → ℂ) := fun v b ↦ by
     rw [Matrix.mulVec_sum, Finset.sum_eq_single b]
     · rw [hQ_vec b b (v b), ite_eq_left rfl]
@@ -445,23 +451,27 @@ private noncomputable def piRangeEquivRangeSum {ι : Type*} [Fintype ι] [Decida
   { toFun := fun v ↦ ⟨∑ a : ι, (v a : I → ℂ), ⟨∑ a : ι, (v a : I → ℂ), by
       change (∑ b : ι, Q b) *ᵥ (∑ a : ι, (v a : I → ℂ)) = ∑ a : ι, (v a : I → ℂ)
       rw [Matrix.sum_mulVec]; exact Finset.sum_congr rfl fun b _ ↦ hproj v b⟩⟩
-    map_add' := fun _ _ ↦ Subtype.ext (by simp [Finset.sum_add_distrib])
-    map_smul' := fun _ _ ↦ Subtype.ext (by simp [Finset.smul_sum])
-    invFun := fun w a ↦ ⟨Matrix.toLin' (Q a) (w : I → ℂ), ⟨w, rfl⟩⟩
+    map_add' := fun _ _ ↦ Subtype.ext (by
+      simp only [Pi.add_apply, Submodule.coe_add, Finset.sum_add_distrib])
+    map_smul' := fun _ _ ↦ Subtype.ext (by
+      simp only [Pi.smul_apply, Submodule.coe_smul, Finset.smul_sum, RingHom.id_apply])
+    invFun := fun w a ↦ ⟨Matrix.mulVecLin (Q a) (w : I → ℂ), ⟨w, rfl⟩⟩
     left_inv := fun v ↦ funext fun b ↦ Subtype.ext (hproj v b)
     right_inv := fun ⟨_, u, rfl⟩ ↦ Subtype.ext (by
       change (∑ a : ι, Q a *ᵥ ((∑ a : ι, Q a) *ᵥ u)) = (∑ a : ι, Q a) *ᵥ u
       rw [← Matrix.sum_mulVec, Matrix.mulVec_mulVec, hS]) }
 
+omit [DecidableEq I] in
 /-- For a non-unital star-algebra homomorphism `Φ : M_κ(ℂ) →⋆ₙₐ[ℂ] M_I(ℂ)` from a nonempty full
 matrix algebra, `finrank (range (Φ 1)) = |κ| * finrank (range (Φ (E_{i₀, i₀})))`.
 Source: Schumacher--Werner, arXiv:quant-ph/0405174, Propositions `Cshom` and `Cscom`,
 lines 2101--2138. -/
 theorem finrank_range_map_one_eq_card_mul {κ : Type*} [Fintype κ] [DecidableEq κ]
     (Φ : Matrix κ κ ℂ →⋆ₙₐ[ℂ] Matrix I I ℂ) (i₀ : κ) :
-    Module.finrank ℂ (LinearMap.range (Matrix.toLin' (Φ 1))) =
+    Module.finrank ℂ (LinearMap.range (Matrix.mulVecLin (Φ 1))) =
       Fintype.card κ *
-        Module.finrank ℂ (LinearMap.range (Matrix.toLin' (Φ (Matrix.single i₀ i₀ 1)))) := by
+        Module.finrank ℂ (LinearMap.range (Matrix.mulVecLin (Φ (Matrix.single i₀ i₀ 1)))) := by
+  classical
   let P : κ → Matrix I I ℂ := fun i ↦ Φ (Matrix.single i i 1)
   have hP_orth : ∀ i j : κ, P i * P j = if i = j then P i else 0 := by
     intro i j; change Φ (Matrix.single i i 1) * Φ (Matrix.single j j 1) = _
@@ -476,20 +486,21 @@ theorem finrank_range_map_one_eq_card_mul {κ : Type*} [Fintype κ] [DecidableEq
       simp [hij, h0]
   have hP_sum : ∑ i : κ, P i = Φ 1 := by simp only [P, ← map_sum, Matrix.sum_single_one]
   have hiso : ∀ i : κ,
-      LinearMap.range (Matrix.toLin' (P i₀)) ≃ₗ[ℂ] LinearMap.range (Matrix.toLin' (P i)) := by
+      LinearMap.range (Matrix.mulVecLin (P i₀)) ≃ₗ[ℂ] LinearMap.range (Matrix.mulVecLin (P i)) := by
     intro i
     have hE_left : ∀ a b : κ, Φ (Matrix.single a b 1) * Φ (Matrix.single b a 1) = P a :=
       fun a b ↦ by rw [← map_mul, Matrix.single_mul_single_same, mul_one]
     have hE_mem : ∀ (a b : κ) (v : I → ℂ),
-        Φ (Matrix.single a b 1) *ᵥ v ∈ LinearMap.range (Matrix.toLin' (P a)) := fun a b v ↦
+        Φ (Matrix.single a b 1) *ᵥ v ∈ LinearMap.range (Matrix.mulVecLin (P a)) := fun a b v ↦
       ⟨Φ (Matrix.single a b 1) *ᵥ v, by
         change P a *ᵥ (Φ (Matrix.single a b 1) *ᵥ v) = _
         rw [Matrix.mulVec_mulVec]; dsimp [P]
         rw [← map_mul, Matrix.single_mul_single_same, one_mul]⟩
     exact
       { toFun := fun v ↦ ⟨Φ (Matrix.single i i₀ 1) *ᵥ (v : I → ℂ), hE_mem i i₀ v⟩
-        map_add' := fun _ _ ↦ Subtype.ext (by simp [Matrix.mulVec_add])
-        map_smul' := fun _ _ ↦ Subtype.ext (by simp [Matrix.mulVec_smul])
+        map_add' := fun _ _ ↦ Subtype.ext (by simp only [Submodule.coe_add, Matrix.mulVec_add])
+        map_smul' := fun _ _ ↦ Subtype.ext (by
+          simp only [Submodule.coe_smul, Matrix.mulVec_smul, RingHom.id_apply])
         invFun := fun w ↦ ⟨Φ (Matrix.single i₀ i 1) *ᵥ (w : I → ℂ), hE_mem i₀ i w⟩
         left_inv := fun ⟨_, u, rfl⟩ ↦ Subtype.ext (by
           change Φ (Matrix.single i₀ i 1) *ᵥ (Φ (Matrix.single i i₀ 1) *ᵥ (P i₀ *ᵥ u)) = P i₀ *ᵥ u
@@ -498,7 +509,12 @@ theorem finrank_range_map_one_eq_card_mul {κ : Type*} [Fintype κ] [DecidableEq
           change Φ (Matrix.single i i₀ 1) *ᵥ (Φ (Matrix.single i₀ i 1) *ᵥ (P i *ᵥ u)) = P i *ᵥ u
           rw [Matrix.mulVec_mulVec, hE_left i i₀, Matrix.mulVec_mulVec, hP_orth, ite_eq_left rfl]) }
   rw [← hP_sum, ← (piRangeEquivRangeSum P hP_orth).finrank_eq, Module.finrank_pi_fintype ℂ]
-  simp [fun i ↦ (hiso i).finrank_eq.symm, P]
+  calc
+    _ = ∑ _i : κ, Module.finrank ℂ (LinearMap.range (Matrix.mulVecLin (P i₀))) :=
+      Finset.sum_congr rfl fun i _ => (hiso i).finrank_eq.symm
+    _ = _ := by
+      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      rfl
 
 section BlockMultiplicity
 
@@ -522,29 +538,29 @@ private theorem jointBlockProj_mul_prod (p q : α × β) :
 Source: Schumacher--Werner, arXiv:quant-ph/0405174, Proposition `Cscom`, lines 2119--2138. -/
 theorem isInternal_range_jointBlockProj [Finite α] [Finite β] :
     DirectSum.IsInternal
-      (fun p : α × β ↦ LinearMap.range (Matrix.toLin' (jointBlockProj eA eB p.1 p.2))) := by
+      (fun p : α × β ↦ LinearMap.range (Matrix.mulVecLin (jointBlockProj eA eB p.1 p.2))) := by
   classical
   have := Fintype.ofFinite α; have := Fintype.ofFinite β
   let Q : α × β → Matrix I I ℂ := fun p ↦ jointBlockProj eA eB p.1 p.2
   have hsum : ∑ p : α × β, Q p = 1 := by rw [Fintype.sum_prod_type]; exact sum_jointBlockProj eA eB
-  let eFull : (⨁ p : α × β, LinearMap.range (Matrix.toLin' (Q p))) ≃ₗ[ℂ] (I → ℂ) :=
+  let eFull : (⨁ p : α × β, LinearMap.range (Matrix.mulVecLin (Q p))) ≃ₗ[ℂ] (I → ℂ) :=
     (DirectSum.linearEquivFunOnFintype ℂ (α × β) _).trans <|
       (piRangeEquivRangeSum Q (jointBlockProj_mul_prod hAB eA eB)).trans <|
-        (LinearEquiv.ofEq _ ⊤ (by rw [hsum, Matrix.toLin'_one, LinearMap.range_id])).trans
+        (LinearEquiv.ofEq _ ⊤ (by rw [hsum, Matrix.mulVecLin_one, LinearMap.range_id])).trans
           Submodule.topEquiv
   have hcoe : DirectSum.coeLinearMap
-      (fun p : α × β ↦ LinearMap.range (Matrix.toLin' (Q p))) = eFull.toLinearMap := by
+      (fun p : α × β ↦ LinearMap.range (Matrix.mulVecLin (Q p))) = eFull.toLinearMap := by
     refine DirectSum.linearMap_ext ℂ fun p ↦ LinearMap.ext fun v ↦ ?_
     rw [LinearMap.comp_apply, LinearMap.comp_apply, DirectSum.coeLinearMap_lof]
     change (v : I → ℂ) = ∑ q : α × β,
-      ((DirectSum.of (fun r : α × β ↦ LinearMap.range (Matrix.toLin' (Q r))) p v q :
-        LinearMap.range (Matrix.toLin' (Q q))) : I → ℂ)
+      ((DirectSum.of (fun r : α × β ↦ LinearMap.range (Matrix.mulVecLin (Q r))) p v q :
+        LinearMap.range (Matrix.mulVecLin (Q q))) : I → ℂ)
     rw [Finset.sum_eq_single p]
-    · simp
+    · rw [DirectSum.of_eq_same]
     · exact fun q _ hqp ↦ by rw [DirectSum.of_apply, dite_eq_right hqp.symm]; rfl
     · exact fun hp ↦ absurd (Finset.mem_univ p) hp
   rw [DirectSum.IsInternal, show (DirectSum.coeAddMonoidHom
-      (fun p : α × β ↦ LinearMap.range (Matrix.toLin' (jointBlockProj eA eB p.1 p.2))) :
+      (fun p : α × β ↦ LinearMap.range (Matrix.mulVecLin (jointBlockProj eA eB p.1 p.2))) :
         _ → _) = eFull from congrArg DFunLike.coe hcoe]
   exact eFull.bijective
 
@@ -555,14 +571,14 @@ minimal diagonal matrix unit under `blockPairMulMap hAB eA eB μ ν`.
 Source: Schumacher--Werner, arXiv:quant-ph/0405174, Proposition `Cscom` and Equation `multip`,
 lines 2119--2138. -/
 noncomputable def blockPairMultiplicity (μ : α) (ν : β) : ℕ :=
-  Module.finrank ℂ (LinearMap.range (Matrix.toLin'
+  Module.finrank ℂ (LinearMap.range (Matrix.mulVecLin
     (blockPairMulMap hAB eA eB μ ν
       (Matrix.single (⟨0, hn μ⟩, ⟨0, hm ν⟩) (⟨0, hn μ⟩, ⟨0, hm ν⟩) 1))))
 
 /-- The range of `e μ ν` has dimension `r μ ν * n μ * m ν`.
 Source: Schumacher--Werner, arXiv:quant-ph/0405174, Proposition `Cscom`, lines 2119--2138. -/
 theorem finrank_range_jointBlockProj (μ : α) (ν : β) :
-    Module.finrank ℂ (LinearMap.range (Matrix.toLin' (jointBlockProj eA eB μ ν))) =
+    Module.finrank ℂ (LinearMap.range (Matrix.mulVecLin (jointBlockProj eA eB μ ν))) =
       blockPairMultiplicity hAB eA eB hn hm μ ν * n μ * m ν := by
   have h := finrank_range_map_one_eq_card_mul (blockPairMulMap hAB eA eB μ ν)
     (⟨0, hn μ⟩, ⟨0, hm ν⟩)
@@ -576,13 +592,15 @@ theorem blockPairMultiplicity_eq_zero_iff (μ : α) (ν : β) :
   have hnm : n μ * m ν ≠ 0 := Nat.mul_ne_zero (Nat.ne_of_gt (hn μ)) (Nat.ne_of_gt (hm ν))
   constructor
   · intro hr0
-    exact Matrix.toLin'.injective <|
-      (LinearMap.range_eq_bot.mp (Submodule.finrank_eq_zero.mp (by rw [hdim, hr0]; simp))).trans
-        (map_zero _).symm
+    have hfr0 : Module.finrank ℂ (jointBlockProj eA eB μ ν).mulVecLin.range = 0 := by
+      rw [hdim, hr0, zero_mul, zero_mul]
+    exact Matrix.mulVecLin_injective <|
+      (LinearMap.range_eq_bot.mp (Submodule.finrank_eq_zero.mp hfr0)).trans
+        Matrix.mulVecLin_zero.symm
   · intro he0
     have hfr0 : Module.finrank ℂ
-        (LinearMap.range (Matrix.toLin' (jointBlockProj eA eB μ ν))) = 0 := by
-      rw [he0, map_zero, LinearMap.range_zero, finrank_bot]
+        (LinearMap.range (Matrix.mulVecLin (jointBlockProj eA eB μ ν))) = 0 := by
+      rw [he0, Matrix.mulVecLin_zero, LinearMap.range_zero, finrank_bot]
     rw [hdim, mul_assoc] at hfr0; exact (Nat.mul_eq_zero.mp hfr0).resolve_right hnm
 
 /-- **Schumacher--Werner Equation `multip`.**
@@ -597,7 +615,7 @@ theorem sum_blockPairMultiplicity_mul_eq_card [Fintype α] [Fintype β] :
   rw [Module.finrank_pi_fintype ℂ,
     show (∑ p : α × β, jointBlockProj eA eB p.1 p.2) = 1 by
       rw [Fintype.sum_prod_type, sum_jointBlockProj],
-    Matrix.toLin'_one, LinearMap.range_id, finrank_top,
+    Matrix.mulVecLin_one, LinearMap.range_id, finrank_top,
     Module.finrank_fintype_fun_eq_card, Fintype.sum_prod_type] at hsum
   simp_rw [← finrank_range_jointBlockProj hAB eA eB hn hm]; exact hsum
 
@@ -674,7 +692,8 @@ theorem exists_starAlgEquiv_pi_matrix (S : StarSubalgebra ℂ (Matrix I I ℂ)) 
         · simp [Matrix.star_eq_conjTranspose, Matrix.blockDiagonal'_apply_ne _ _ _ hk,
             Matrix.blockDiagonal'_apply_ne _ _ _ (Ne.symm hk)] }
   let conjU := Unitary.conjStarAlgAut ℂ (Matrix I I ℂ) ⟨U, hU⟩
-  let fullHom := conjU.toStarAlgHom.comp ((Matrix.reindexStarAlgEquiv e).toStarAlgHom.comp blkHom)
+  let fullHom :=
+    conjU.toStarAlgHom.comp ((Matrix.reindexStarAlgEquiv ℂ ℂ e).toStarAlgHom.comp blkHom)
   have hmem : ∀ B, fullHom B ∈ S := fun B ↦ (hiff _).mpr ⟨B, by
     change star U * (U * Matrix.reindex e e (blkHom B) * star U) * U =
       Matrix.reindex e e (blkHom B)
@@ -682,7 +701,7 @@ theorem exists_starAlgEquiv_pi_matrix (S : StarSubalgebra ℂ (Matrix I I ℂ)) 
   let ψ := fullHom.codRestrict S hmem
   have hbij : Function.Bijective ψ := ⟨fun B₁ B₂ hB ↦ by
     have hre : blkHom B₁ = blkHom B₂ :=
-      (Matrix.reindexStarAlgEquiv e).injective (conjU.injective (congrArg Subtype.val hB))
+      (Matrix.reindexStarAlgEquiv ℂ ℂ e).injective (conjU.injective (congrArg Subtype.val hB))
     funext k; ext j₁ j₂
     simpa only [blkHom, StarAlgHom.coe_mk', AlgHom.coe_mk, RingHom.coe_mk, MonoidHom.coe_mk,
       OneHom.coe_mk, Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply,
@@ -711,7 +730,7 @@ theorem exists_commutingSup_decomp_and_multiplicity
       Nonempty (↥B ≃⋆ₐ[ℂ] ∀ ν : Fin KB, Matrix (Fin (m ν)) (Fin (m ν)) ℂ) ∧
       Nonempty (↥(A ⊔ B) ≃⋆ₐ[ℂ]
         ∀ p : {p : Fin KA × Fin KB // r p.1 p.2 ≠ 0},
-          Matrix (Fin (n p.1.1) × Fin (m p.1.2)) (Fin (n p.1.1) × Fin (m p.1.2)) ℂ) ∧
+          Matrix (Fin (n p.val.1) × Fin (m p.val.2)) (Fin (n p.val.1) × Fin (m p.val.2)) ℂ) ∧
       ∑ μ : Fin KA, ∑ ν : Fin KB, r μ ν * n μ * m ν = Fintype.card I := by
   obtain ⟨KA, n, hn, ⟨eA⟩⟩ := exists_starAlgEquiv_pi_matrix A
   obtain ⟨KB, m, hm, ⟨eB⟩⟩ := exists_starAlgEquiv_pi_matrix B
@@ -720,9 +739,9 @@ theorem exists_commutingSup_decomp_and_multiplicity
     not_congr (blockPairMultiplicity_eq_zero_iff hAB eA eB hn hm p.1 p.2).symm
   let ePi :
       (∀ p : {p : Fin KA × Fin KB // jointBlockProj eA eB p.1 p.2 ≠ 0},
-        Matrix (Fin (n p.1.1) × Fin (m p.1.2)) (Fin (n p.1.1) × Fin (m p.1.2)) ℂ) ≃⋆ₐ[ℂ]
+        Matrix (Fin (n p.val.1) × Fin (m p.val.2)) (Fin (n p.val.1) × Fin (m p.val.2)) ℂ) ≃⋆ₐ[ℂ]
       (∀ p : {p : Fin KA × Fin KB // r p.1 p.2 ≠ 0},
-        Matrix (Fin (n p.1.1) × Fin (m p.1.2)) (Fin (n p.1.1) × Fin (m p.1.2)) ℂ) :=
+        Matrix (Fin (n p.val.1) × Fin (m p.val.2)) (Fin (n p.val.1) × Fin (m p.val.2)) ℂ) :=
     { toFun := fun f p ↦ f (eIdx.symm p), invFun := fun g p ↦ g (eIdx p),
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl, map_mul' := fun _ _ ↦ rfl,
       map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl, map_star' := fun _ ↦ rfl }

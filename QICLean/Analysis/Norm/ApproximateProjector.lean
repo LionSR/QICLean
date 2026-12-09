@@ -202,11 +202,9 @@ theorem overlap_ge_of_norm_sub_vecMulVec_le {Ψ : EuclideanSpace ℂ N} (hΨ : �
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun i _ ↦ by ring
       _ = ε ^ 2 := by rw [hnorm, mul_one]
-  have hAT : A ≤ T := by
-    have : 0 ≤ T - A := by
-      rw [hTsubA]
-      exact Finset.sum_nonneg fun i _ ↦ mul_nonneg (hw i) (hexc0 _)
-    linarith
+  have hAT : A ≤ T := sub_nonneg.mp (by
+    rw [hTsubA]
+    exact Finset.sum_nonneg fun i _ ↦ mul_nonneg (hw i) (hexc0 _))
   -- The overlap: `A ≥ (√P - ε)²` by Minkowski's inequality in the weighted `ℓ²` norm.
   have hAlow : ε ≤ Real.sqrt P → (Real.sqrt P - ε) ^ 2 ≤ A := by
     intro hεle
@@ -267,40 +265,41 @@ theorem overlap_ge_of_norm_sub_vecMulVec_le {Ψ : EuclideanSpace ℂ N} (hΨ : �
     have hsB : Real.sqrt B ≤ ε := by
       rw [show ε = Real.sqrt (ε ^ 2) from (Real.sqrt_sq hε).symm]
       exact Real.sqrt_le_sqrt hB
-    have hsB0 : 0 ≤ Real.sqrt B := Real.sqrt_nonneg B
     have hsqP : Real.sqrt P ^ 2 = P := Real.sq_sqrt hP.le
     have hsqB : Real.sqrt B ^ 2 = B := Real.sq_sqrt hB0
-    nlinarith [mul_le_mul_of_nonneg_left hsB (by linarith : 0 ≤ Real.sqrt P - Real.sqrt B)]
+    calc (Real.sqrt P - ε) ^ 2 ≤ (Real.sqrt P - Real.sqrt B) ^ 2 :=
+          pow_le_pow_left₀ (sub_nonneg.mpr hεle) (sub_le_sub_left hsB _) 2
+      _ ≤ A := by nlinarith only [hsqP, hsqB, hge]
   have hsq : Real.sqrt P ^ 2 = P := Real.sq_sqrt hP.le
   have hA0 : 0 ≤ A := Finset.sum_nonneg fun i _ ↦ mul_nonneg (hw i) (by positivity)
   refine ⟨fun hlt ↦ ?_, ?_⟩
-  · have h1 := hAlow hlt.le
-    have h2 : 0 < (Real.sqrt P - ε) ^ 2 := pow_pos (sub_pos.mpr hlt) 2
-    linarith
+  · exact (pow_pos (sub_pos.mpr hlt) 2).trans_le ((hAlow hlt.le).trans hAT)
   by_cases hlt : ε < Real.sqrt P
   · -- `b / (a + b) ≤ ε² / ((√P - ε)² + ε²) ≤ 2 ε² / P` with `a = A`, `b = T - A`.
     set a₀ := (Real.sqrt P - ε) ^ 2 with ha₀
     have hA₀ : a₀ ≤ A := hAlow hlt.le
-    have hb0 : 0 ≤ T - A := by linarith
+    have hb0 : 0 ≤ T - A := sub_nonneg.mpr hAT
     have ha₀0 : 0 ≤ a₀ := sq_nonneg _
     have hkey : (T - A) * (a₀ + ε ^ 2) ≤ ε ^ 2 * T := by
-      nlinarith [mul_le_mul hTA hA₀ ha₀0 (sq_nonneg ε)]
+      nlinarith only [mul_le_mul hTA hA₀ ha₀0 (sq_nonneg ε)]
     have hhalf : P / 2 ≤ a₀ + ε ^ 2 := by
-      rw [ha₀]; nlinarith [sq_nonneg (ε - Real.sqrt P / 2)]
+      rw [ha₀]
+      nlinarith only [hsq, sq_nonneg (ε - Real.sqrt P / 2)]
     have hbT : (T - A) * (P / 2) ≤ ε ^ 2 * T :=
       (mul_le_mul_of_nonneg_left hhalf hb0).trans hkey
     have : 2 * ε ^ 2 / P * T = 2 * (ε ^ 2 * T) / P := by ring
     rw [sub_mul, one_mul, this]
     have : T - A ≤ 2 * (ε ^ 2 * T) / P := by
-      rw [le_div_iff₀ hP]; linarith
-    linarith
+      rw [le_div_iff₀ hP]
+      linarith only [hbT]
+    linarith only [this]
   · -- For `ε ≥ √P` the coefficient is at most `-1`.
     push Not at hlt
-    have hεP : P ≤ ε ^ 2 := by nlinarith [Real.sqrt_nonneg P]
+    have hεP : P ≤ ε ^ 2 := hsq ▸ pow_le_pow_left₀ (Real.sqrt_nonneg P) hlt 2
     have hcoef : 1 - 2 * ε ^ 2 / P ≤ 0 := by
-      rw [sub_nonpos, le_div_iff₀ hP]; linarith
-    have hT0 : 0 ≤ T := hA0.trans hAT
-    nlinarith
+      rw [sub_nonpos, le_div_iff₀ hP]
+      linarith only [hεP, sq_nonneg ε]
+    exact (mul_nonpos_of_nonpos_of_nonneg hcoef (hA0.trans hAT)).trans hA0
 
 end Matrix
 
@@ -447,11 +446,12 @@ theorem norm_inner_sub_le_of_projector_factorization {Ω : EuclideanSpace ℂ n}
           · calc ‖T (A * BL * OR) Ω‖ ≤ ‖A * BL * OR‖ * ‖Ω‖ := (T _).le_opNorm _
               _ ≤ 1 := by rw [hΩ, mul_one]; exact hcontr _ _ (hcontr _ _ hA hBL) hOR1
       _ = δ := mul_one _
-  have e2 : ⟪Ω, T (OB * (A * BL * OR)) Ω⟫_ℂ = ⟪Ω, T (A * OB * OR) (T BR Ω)⟫_ℂ := by
-    rw [← hB, ← mul_apply_eq_comp, ← map_mul]
-    congr 2
+  have horderBL : OB * (A * BL * OR) = A * OB * OR * BL := by
     rw [mul_assoc A BL OR, ← hRB.eq, ← mul_assoc OB A, hBA.eq]
     simp only [mul_assoc]
+  have e2 : ⟪Ω, T (OB * (A * BL * OR)) Ω⟫_ℂ = ⟪Ω, T (A * OB * OR) (T BR Ω)⟫_ℂ := by
+    rw [← hB, ← mul_apply_eq_comp, ← map_mul]
+    exact congrArg (fun M : Matrix n n ℂ ↦ ⟪Ω, T M Ω⟫_ℂ) horderBL
   have s3 : ‖⟪Ω, T (A * OB * OR) (T BR Ω)⟫_ℂ - ⟪Ω, T (A * OB * OR * BR * OL) Ω⟫_ℂ‖ ≤ δ := by
     have h : ⟪Ω, T (A * OB * OR) (T BR Ω)⟫_ℂ = ⟪Ω, T (A * OB * OR * BR) Ω⟫_ℂ := by
       rw [map_mul (T) (A * OB * OR) BR, mul_apply_eq_comp]
@@ -461,10 +461,11 @@ theorem norm_inner_sub_le_of_projector_factorization {Ω : EuclideanSpace ℂ n}
         rw [hΩ, mul_one, norm_sub_rev]
         exact (mul_le_of_le_one_left (norm_nonneg _)
           (hcontr _ _ (hcontr _ _ (hcontr _ _ hA hOB1) hOR1) hBR)).trans dL
-  have e3 : ⟪Ω, T (A * OB * OR * BR * OL) Ω⟫_ℂ = ⟪Ω, T (A * (OB * OL * OR) * BR) Ω⟫_ℂ := by
-    congr 2
+  have hordered : A * OB * OR * BR * OL = A * (OB * OL * OR) * BR := by
     rw [mul_assoc (A * OB * OR), hBRL.eq, ← mul_assoc, mul_assoc (A * OB), ← hLR.eq]
-    noncomm_ring
+    simp only [mul_assoc]
+  have e3 : ⟪Ω, T (A * OB * OR * BR * OL) Ω⟫_ℂ = ⟪Ω, T (A * (OB * OL * OR) * BR) Ω⟫_ℂ :=
+    congrArg (fun M : Matrix n n ℂ ↦ ⟪Ω, T M Ω⟫_ℂ) hordered
   have s4 : ‖⟪Ω, T (A * (OB * OL * OR) * BR) Ω⟫_ℂ - ⟪Ω, T (A * P * BR) Ω⟫_ℂ‖ ≤ ε := by
     rw [← inner_sub_right, ← _root_.sub_apply, ← map_sub, ← sub_mul, ← mul_sub]
     calc _ ≤ ‖A * (OB * OL * OR - P) * BR‖ * ‖Ω‖ * ‖Ω‖ := norm_inner_toEuclideanCLM_le _ _ _
@@ -491,7 +492,7 @@ theorem norm_inner_sub_le_of_projector_factorization {Ω : EuclideanSpace ℂ n}
   have t1 := norm_sub_le_norm_sub_add_norm_sub a b e
   have t2 := norm_sub_le_norm_sub_add_norm_sub b c e
   have t3 := norm_sub_le_norm_sub_add_norm_sub c d e
-  linarith
+  linarith only [s1, s2, s3, s4, t1, t2, t3]
 
 /-! ## Pure-state expectation bounds from an approximate projector -/
 

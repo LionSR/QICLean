@@ -431,9 +431,11 @@ theorem sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank_of_marg
       ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
     simp only [Matrix.conjTranspose_one, Matrix.mul_one, Matrix.one_mul]
     rw [hstarU]
-    congr 1
-    simpa [U, p, Function.comp_def, Unitary.conjStarAlgAut_star_apply] using
-      hA.isHermitian.conjStarAlgAut_star_eigenvectorUnitary
+    have h_diag : star (U : Matrix α α ℂ) * partialTraceRight ρ * (U : Matrix α α ℂ) =
+        Matrix.diagonal (fun a ↦ (p a : ℂ)) := by
+      simpa [U, p, Function.comp_def, Unitary.conjStarAlgAut_star_apply] using
+        hA.isHermitian.conjStarAlgAut_star_eigenvectorUnitary
+    rw [h_diag]
   have hQ2 :
       sandwichedRenyiTwoTrace ρ'
           (partialTraceRight ρ' ⊗ₖ partialTraceLeft ρ') =

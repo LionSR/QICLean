@@ -268,47 +268,50 @@ theorem bellOverlap_localUnitary_separableOperation_le
     (N : ℕ)
     (Λ : SeparableOperation (Fin N → A_out) (Fin N → B_out) (Fin 2) (Fin 2))
     (U V : Matrix.unitaryGroup (Fin 2) ℂ) :
-    (((U.1 ⊗ₖ V.1) * Matrix.omegaProj 2 * (U.1 ⊗ₖ V.1)ᴴ) *
+    (((U.val ⊗ₖ V.val) * Matrix.omegaProj 2 * (U.val ⊗ₖ V.val)ᴴ) *
         Λ.map (QuantumInfo.bipartiteCopies N ρ)).trace.re ≤
       ((1 + Real.sqrt 2) / 4) * (Λ.map (QuantumInfo.bipartiteCopies N ρ)).trace.re := by
-  let Λ' := (SeparableOperation.single U.1ᴴ V.1ᴴ).comp Λ
+  let Λ' := (SeparableOperation.single U.valᴴ V.valᴴ).comp Λ
   have hbase := bellOverlap_separableOperation_le hL hM hC hadd hsub hcop hu hc hρ N Λ'
   have hmap : Λ'.map (QuantumInfo.bipartiteCopies N ρ) =
-      (U.1 ⊗ₖ V.1)ᴴ * Λ.map (QuantumInfo.bipartiteCopies N ρ) * (U.1 ⊗ₖ V.1) := by
+      (U.val ⊗ₖ V.val)ᴴ * Λ.map (QuantumInfo.bipartiteCopies N ρ) * (U.val ⊗ₖ V.val) := by
     simp only [Λ', SeparableOperation.map_comp, SeparableOperation.map_single,
       Matrix.conjTranspose_kronecker, Matrix.conjTranspose_conjTranspose]
-  have hUV_unit : (U.1 ⊗ₖ V.1) * (U.1 ⊗ₖ V.1)ᴴ = 1 := by
-    have hU : U.1 * U.1ᴴ = 1 := by
-      simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp U.2
-    have hV : V.1 * V.1ᴴ = 1 := by
-      simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp V.2
+  have hUV_unit : (U.val ⊗ₖ V.val) * (U.val ⊗ₖ V.val)ᴴ = 1 := by
+    have hU : U.val * U.valᴴ = 1 := by
+      simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp U.property
+    have hV : V.val * V.valᴴ = 1 := by
+      simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp V.property
     rw [Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, hU, hV,
       Matrix.one_kronecker_one]
   have hoverlap :
       Matrix.maxEntangledOverlap 2 (Λ'.map (QuantumInfo.bipartiteCopies N ρ)) =
-        (((U.1 ⊗ₖ V.1) * Matrix.omegaProj 2 * (U.1 ⊗ₖ V.1)ᴴ) *
+        (((U.val ⊗ₖ V.val) * Matrix.omegaProj 2 * (U.val ⊗ₖ V.val)ᴴ) *
           Λ.map (QuantumInfo.bipartiteCopies N ρ)).trace.re := by
     rw [Matrix.maxEntangledOverlap_def, hmap]
-    congr 1
+    apply congrArg Complex.re
     calc
       (Matrix.omegaProj 2 *
-          ((U.1 ⊗ₖ V.1)ᴴ * Λ.map (QuantumInfo.bipartiteCopies N ρ) * (U.1 ⊗ₖ V.1))).trace
-        = ((Matrix.omegaProj 2 * (U.1 ⊗ₖ V.1)ᴴ * Λ.map (QuantumInfo.bipartiteCopies N ρ)) *
-            (U.1 ⊗ₖ V.1)).trace := by simp [Matrix.mul_assoc]
-      _ = ((U.1 ⊗ₖ V.1) *
-            (Matrix.omegaProj 2 * (U.1 ⊗ₖ V.1)ᴴ * Λ.map (QuantumInfo.bipartiteCopies N ρ))).trace :=
+          ((U.val ⊗ₖ V.val)ᴴ * Λ.map (QuantumInfo.bipartiteCopies N ρ) * (U.val ⊗ₖ V.val))).trace
+        = ((Matrix.omegaProj 2 * (U.val ⊗ₖ V.val)ᴴ * Λ.map (QuantumInfo.bipartiteCopies N ρ)) *
+            (U.val ⊗ₖ V.val)).trace := by simp [Matrix.mul_assoc]
+      _ = ((U.val ⊗ₖ V.val) *
+            (Matrix.omegaProj 2 * (U.val ⊗ₖ V.val)ᴴ *
+              Λ.map (QuantumInfo.bipartiteCopies N ρ))).trace :=
           Matrix.trace_mul_comm _ _
-      _ = (((U.1 ⊗ₖ V.1) * Matrix.omegaProj 2 * (U.1 ⊗ₖ V.1)ᴴ) *
+      _ = (((U.val ⊗ₖ V.val) * Matrix.omegaProj 2 * (U.val ⊗ₖ V.val)ᴴ) *
             Λ.map (QuantumInfo.bipartiteCopies N ρ)).trace := by simp [Matrix.mul_assoc]
   have htr :
       (Λ'.map (QuantumInfo.bipartiteCopies N ρ)).trace =
         (Λ.map (QuantumInfo.bipartiteCopies N ρ)).trace := by
     rw [hmap]
     calc
-      ((U.1 ⊗ₖ V.1)ᴴ * Λ.map (QuantumInfo.bipartiteCopies N ρ) * (U.1 ⊗ₖ V.1)).trace
-        = ((U.1 ⊗ₖ V.1) * ((U.1 ⊗ₖ V.1)ᴴ * Λ.map (QuantumInfo.bipartiteCopies N ρ))).trace :=
+      ((U.val ⊗ₖ V.val)ᴴ * Λ.map (QuantumInfo.bipartiteCopies N ρ) * (U.val ⊗ₖ V.val)).trace
+        = ((U.val ⊗ₖ V.val) *
+            ((U.val ⊗ₖ V.val)ᴴ * Λ.map (QuantumInfo.bipartiteCopies N ρ))).trace :=
           Matrix.trace_mul_comm _ _
-      _ = (((U.1 ⊗ₖ V.1) * (U.1 ⊗ₖ V.1)ᴴ) * Λ.map (QuantumInfo.bipartiteCopies N ρ)).trace := by
+      _ = (((U.val ⊗ₖ V.val) * (U.val ⊗ₖ V.val)ᴴ) *
+            Λ.map (QuantumInfo.bipartiteCopies N ρ)).trace := by
           simp [Matrix.mul_assoc]
       _ = (Λ.map (QuantumInfo.bipartiteCopies N ρ)).trace := by rw [hUV_unit, Matrix.one_mul]
   rwa [hoverlap, htr] at hbase

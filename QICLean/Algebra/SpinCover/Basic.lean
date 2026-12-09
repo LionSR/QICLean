@@ -345,7 +345,7 @@ private lemma pauliConjAd_su2_conj (U : Matrix (Fin 2) (Fin 2) ℂ)
   have hUinv := su2ToGL_inv_coe_eq_star U hU
   rw [pauliConjAd, starRingEnd_apply, star_div₀, ← Matrix.trace_conjTranspose,
     show star (2 : ℂ) = 2 from by norm_num]
-  congr 1
+  apply congrArg (fun z : ℂ => z / 2)
   rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
     su2ToGL_coe, hUinv]
   simp only [← Matrix.star_eq_conjTranspose, star_star, pauli_star, Matrix.mul_assoc]
@@ -470,7 +470,8 @@ possible by the real-valuedness, orthogonality, and unit-determinant of `R(U)` f
 special unitary `U` (arXiv:2011.12127, around line 1159). -/
 noncomputable def spinHalfCoverSO3 :
     Matrix.specialUnitaryGroup (Fin 2) ℂ →* Matrix.specialOrthogonalGroup (Fin 3) ℝ where
-  toFun A := ⟨pauliConjAdReal (A : Matrix (Fin 2) (Fin 2) ℂ) A.2, pauliConjAdReal_mem _ A.2⟩
+  toFun A :=
+    ⟨pauliConjAdReal (A : Matrix (Fin 2) (Fin 2) ℂ) A.property, pauliConjAdReal_mem _ A.property⟩
   map_one' := by
     ext i j
     simp only [Submonoid.coe_one]
@@ -479,12 +480,13 @@ noncomputable def spinHalfCoverSO3 :
     ext i j
     simp only [Submonoid.coe_mul]
     exact congrFun (congrFun
-      (pauliConjAdReal_mul _ _ A.2 B.2 (Submonoid.mul_mem _ A.2 B.2)) i) j
+      (pauliConjAdReal_mul _ _ A.property B.property
+        (Submonoid.mul_mem _ A.property B.property)) i) j
 
 /-- The corestricted cover embeds back into the complex matrices as `R(U)`. -/
 @[simp] lemma spinHalfCoverSO3_coe_map (A : Matrix.specialUnitaryGroup (Fin 2) ℂ) :
     ((spinHalfCoverSO3 A : Matrix (Fin 3) (Fin 3) ℝ)).map Complex.ofReal
-      = pauliConjAd (su2ToGL (A : Matrix (Fin 2) (Fin 2) ℂ) A.2) :=
-  pauliConjAdReal_map _ A.2
+      = pauliConjAd (su2ToGL (A : Matrix (Fin 2) (Fin 2) ℂ) A.property) :=
+  pauliConjAdReal_map _ A.property
 
 end SpinCover

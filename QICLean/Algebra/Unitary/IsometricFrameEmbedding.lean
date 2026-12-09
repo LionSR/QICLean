@@ -413,7 +413,7 @@ def diagPairEmbedding (κ : Type*) [DecidableEq κ] : Matrix (κ × κ) κ ℂ :
 
 theorem diagPairEmbedding_mul_apply {ρ : Type*} (X : Matrix κ ρ ℂ) (p : κ × κ)
     (r : ρ) : (diagPairEmbedding κ * X) p r = if p.1 = p.2 then X p.1 r else 0 := by
-  rw [mul_apply, Finset.sum_eq_single p.1]
+  rw [Matrix.mul_apply, Finset.sum_eq_single p.1]
   · by_cases h : p.1 = p.2
     · simp [diagPairEmbedding, h]
     · simp [diagPairEmbedding, h, Ne.symm h]
@@ -424,7 +424,7 @@ theorem diagPairEmbedding_mul_apply {ρ : Type*} (X : Matrix κ ρ ℂ) (p : κ 
 theorem mul_conjTranspose_diagPairEmbedding_apply {ρ : Type*}
     (X : Matrix ρ κ ℂ) (r : ρ) (p : κ × κ) :
     (X * (diagPairEmbedding κ)ᴴ) r p = if p.1 = p.2 then X r p.1 else 0 := by
-  rw [mul_apply, Finset.sum_eq_single p.1]
+  rw [Matrix.mul_apply, Finset.sum_eq_single p.1]
   · by_cases h : p.1 = p.2
     · simp [diagPairEmbedding, conjTranspose_apply, h]
     · simp [diagPairEmbedding, conjTranspose_apply, h, Ne.symm h]
@@ -436,9 +436,9 @@ theorem mul_conjTranspose_diagPairEmbedding_apply {ρ : Type*}
 theorem conjTranspose_diagPairEmbedding_mul_self :
     (diagPairEmbedding κ)ᴴ * diagPairEmbedding κ = 1 := by
   ext e e'
-  rw [mul_apply, Fintype.sum_prod_type, Finset.sum_eq_single e]
+  rw [Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_eq_single e]
   · rw [Finset.sum_eq_single e]
-    · by_cases h : e = e' <;> simp [diagPairEmbedding, conjTranspose_apply, h, one_apply]
+    · by_cases h : e = e' <;> simp [diagPairEmbedding, conjTranspose_apply, h, Matrix.one_apply]
     · intro x _ hx; simp [diagPairEmbedding, conjTranspose_apply, hx]
     · simp
   · intro x _ hx

@@ -30,7 +30,7 @@ theorem posDef_sum_vecMulVec_iff_span_eq_top (v : ι → n → ℂ) :
   let B : Matrix n ι ℂ := fun j i => v i j
   have hsum : ∑ i : ι, vecMulVec (v i) (star (v i)) = B * Bᴴ := by
     ext j k
-    rw [Matrix.sum_apply, mul_apply]
+    rw [Matrix.sum_apply, Matrix.mul_apply]
     congr 1
   have hspan : Submodule.span ℂ (Set.range v) = ⊤ ↔ Function.Surjective B.mulVec := by
     change Submodule.span ℂ (Set.range v) = ⊤ ↔ Function.Surjective B.mulVecLin
