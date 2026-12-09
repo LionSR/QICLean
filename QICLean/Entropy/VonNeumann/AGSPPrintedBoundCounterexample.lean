@@ -262,7 +262,8 @@ theorem operatorSchmidtRank_agspBellOperator {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s 
         (2 : ℂ)⁻¹ * (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) (i, j) (k, l) := by
       by_cases hik : i = k <;> by_cases hjl : j = l <;>
         simp [Matrix.one_apply, agspBellProj, agspBellVec, vecMulVec_apply, hik, hjl, hsqrt]
-    simp only [R, agspBellOperator, add_apply, smul_apply, Complex.real_smul, smul_eq_mul, h1, h2]
+    simp only [R, agspBellOperator, Matrix.add_apply, Matrix.smul_apply, Complex.real_smul,
+      smul_eq_mul, h1, h2]
     push_cast; ring
   have hR_pd : R.PosDef :=
     (PosDef.one.smul (by linarith : (0 : ℝ) < (1 - s) / 2)).add_posSemidef

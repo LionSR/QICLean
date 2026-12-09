@@ -102,7 +102,7 @@ theorem map_matrixUnit_apply [DecidableEq α] (K : KrausFamily α β) (a a' : α
     K.map (Matrix.single a a' 1) c c' = ∑ i, K.op i c a * star (K.op i c' a') := by
   rw [map_apply, Matrix.sum_apply]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  simp [mul_apply, Matrix.single_apply, ite_and]
+  simp [Matrix.mul_apply, Matrix.single_apply, ite_and]
 
 omit [Fintype α] in
 theorem effect_single (V : Matrix β α ℂ) : (single V).effect = Vᴴ * V :=
@@ -215,7 +215,7 @@ def measure (α : Type) [Fintype α] [DecidableEq α] : KrausFamily α α :=
 theorem isTP_prepare {β : Type} [Fintype β] [DecidableEq β] (b : β) : (prepare b).IsTP := by
   rw [isTP_iff_effect_eq_one]
   ext x y
-  simp [prepare, effect_single, mul_apply, Matrix.single_apply]
+  simp [prepare, effect_single, Matrix.mul_apply, Matrix.single_apply]
 
 theorem isTP_discard (α : Type) [Fintype α] [DecidableEq α] : (discard α).IsTP := by
   rw [isTP_iff_effect_eq_one, effect]
@@ -257,7 +257,7 @@ theorem IsTP.map_apply_of_subsingleton {α β : Type} [Fintype α] [DecidableEq 
   rw [effect, Matrix.sum_apply, one_apply_eq] at hK
   rw [map_apply, Matrix.sum_apply, ← mul_one (ρ a a), ← hK, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  simp only [mul_apply, Fintype.sum_unique, conjTranspose_apply, Subsingleton.elim default a,
+  simp only [Matrix.mul_apply, Fintype.sum_unique, conjTranspose_apply, Subsingleton.elim default a,
     Subsingleton.elim default b]
   ring
 

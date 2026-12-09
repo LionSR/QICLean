@@ -104,7 +104,7 @@ private lemma one_le_rank_of_ne_zero₂ {m n : ℕ} {M : Matrix (Fin m) (Fin n) 
     (hM : M ≠ 0) : 1 ≤ M.rank := by
   by_contra h0
   have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (show M.rank = 0 by omega)
+    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
   apply hM; ext a j
   have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
     (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
@@ -210,7 +210,7 @@ private lemma exists_proj_onto_submodule₂ (S : Submodule ℂ (Fin D → ℂ)) 
   have hP_range : LinearMap.range P.mulVecLin = S :=
     le_antisymm (by rintro _ ⟨v, rfl⟩; simp [P, π]) fun v hv ↦ ⟨v, hP_fix v hv⟩
   refine ⟨P, ?_, hP_fix⟩
-  change Module.finrank ℂ (LinearMap.range P.mulVecLin) = _; rw [hP_range]
+  rw [← Matrix.finrank_range_mulVecLin, hP_range]
 
 /-! ### Subspace-restriction Kraus-span bound and five-block ceiling -/
 
@@ -225,7 +225,8 @@ theorem exists_mem_wordSpan_one_mul_proj_rank_le {ι : Type*} [Fintype ι]
   set m : ℕ := P.rank with hm_def
   have hmD : m ≤ D := Matrix.rank_le_height P
   let bR : Module.Basis (Fin m) ℂ (LinearMap.range P.mulVecLin) :=
-    Module.finBasisOfFinrankEq ℂ (LinearMap.range P.mulVecLin) hm_def.symm
+    Module.finBasisOfFinrankEq ℂ (LinearMap.range P.mulVecLin)
+      ((Matrix.finrank_range_mulVecLin P).trans hm_def.symm)
   let ιV : Matrix (Fin D) (Fin m) ℂ := Matrix.of fun i α ↦ (bR α : Fin D → ℂ) i
   have hιV_mulVec : ∀ w : Fin m → ℂ,
       ιV *ᵥ w = ∑ α : Fin m, w α • (bR α : Fin D → ℂ) := fun w ↦ by
@@ -243,7 +244,7 @@ theorem exists_mem_wordSpan_one_mul_proj_rank_le {ι : Type*} [Fintype ι]
     refine le_antisymm ?_ fun v hv ↦ ?_
     · rintro _ ⟨w, rfl⟩
       rw [Matrix.mulVecLin_apply, hιV_mulVec]
-      exact Submodule.sum_mem _ fun α _ ↦ Submodule.smul_mem _ _ (bR α).2
+      exact Submodule.sum_mem _ fun α _ ↦ Submodule.smul_mem _ _ (bR α).property
     · refine ⟨fun α ↦ bR.repr ⟨v, hv⟩ α, ?_⟩
       rw [Matrix.mulVecLin_apply, hιV_mulVec]
       simpa only [Submodule.coe_sum, Submodule.coe_smul_of_tower] using
@@ -259,9 +260,7 @@ theorem exists_mem_wordSpan_one_mul_proj_rank_le {ι : Type*} [Fintype ι]
         have hmem : P *ᵥ v ∈ LinearMap.range ιV.mulVecLin := hιV_range.symm ▸ ⟨v, rfl⟩
         obtain ⟨w, hw⟩ := hmem
         exact ⟨w, by simpa [Matrix.mulVec_mulVec] using congrArg (fun x ↦ B *ᵥ x) hw⟩
-    change Module.finrank ℂ (LinearMap.range (B * ιV).mulVecLin) =
-      Module.finrank ℂ (LinearMap.range (B * P).mulVecLin)
-    rw [hreq]
+    rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin, hreq]
   let toRect : Mat →ₗ[ℂ] Matrix (Fin D) (Fin m) ℂ :=
     { toFun := fun B ↦ B * ιV
       map_add' := fun _ _ ↦ Matrix.add_mul _ _ _
@@ -380,7 +379,7 @@ theorem finrank_projSupportedSubmodule_le_of_mem_wordSpan_one {ι : Type*} [Fint
         fun ⟨hv, hBv⟩ ↦ ⟨⟨v, hv⟩, hBv, rfl⟩⟩
     rw [hgran, ← Submodule.finrank_map_subtype_eq (LinearMap.range P.mulVecLin) (LinearMap.ker g),
       hgker] at hgrn
-    change (B * P).rank + Module.finrank ℂ S = P.rank at hgrn; omega
+    rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin] at hgrn; omega
   obtain ⟨P₀, hP₀rank, hP₀fix⟩ := exists_proj_onto_submodule₂ S
   let Ksub : Submodule ℂ Mat := (LinearMap.ker f).map WP.subtype
   have hKfin : Module.finrank ℂ Ksub = Module.finrank ℂ (LinearMap.ker f) :=
@@ -799,7 +798,7 @@ theorem not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_two (hD : D �
       have hPrank : P.rank = 7 := by
         have hrn := LinearMap.finrank_range_add_finrank_ker P.mulVecLin
         rw [Module.finrank_pi, Fintype.card_fin, hPker, finrank_span_singleton hv] at hrn
-        change Module.finrank ℂ (LinearMap.range P.mulVecLin) = 7; omega
+        rw [← Matrix.finrank_range_mulVecLin]; omega
       set W := (Matrix.traceBilinForm (Fin 8)).orthogonal (confusabilitySpan K)
       have hAZ0 : ∀ Z ∈ W, A * Z = 0 := fun Z hZ ↦ by
         by_contra hne
@@ -850,8 +849,8 @@ theorem not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_two (hD : D �
         have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
         rw [Module.finrank_pi, Fintype.card_fin] at hrn
         have hMle : M.rank ≤ Module.finrank ℂ (LinearMap.ker A.mulVecLin) :=
-          Submodule.finrank_mono hle
-        change Module.finrank ℂ (LinearMap.range A.mulVecLin) = 2 at hA2; omega
+          Matrix.finrank_range_mulVecLin M ▸ Submodule.finrank_mono hle
+        rw [Matrix.finrank_range_mulVecLin] at hrn; omega
       have hmax7 := (rank_bounds_of_twoShot_ortho K hPI hXne hYne horth).2.1
       have hmax6 : max X.rank Y.rank ≤ 6 := max_le (hle_of_mul X hAX) (hle_of_mul Y hAY)
       omega

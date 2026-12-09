@@ -331,7 +331,7 @@ theorem IsPositiveMap.exists_wolf_eq_111_schur_data
         hPos.hasEigenvalue_sub_peripheralWeightedProjection_iff hTP z
   refine ⟨U, Λ, N, ?_, ?_, ?_, ?_, ?_⟩
   · exact Matrix.isDiag_diagonal _
-  · intro i j hij
+  · intro i j (hij : j ≤ i)
     by_cases hEq : i = j
     · subst j
       simp [N, Λ]

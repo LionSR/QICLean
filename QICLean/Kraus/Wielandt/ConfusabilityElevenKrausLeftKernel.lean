@@ -130,7 +130,7 @@ theorem exactStruct_of_mem_leftKernel_of_eq_six_of_fourteen_le_codim
     Submodule.eq_of_le_of_finrank_eq
       (by rintro _ ⟨v, rfl⟩; exact ⟨D *ᵥ v, by
             change R'' *ᵥ (D *ᵥ v) = D *ᵥ v; rw [mulVec_mulVec, hR''D]⟩)
-      (by change D.rank = R''.rank; omega)
+      (by simp only [Matrix.finrank_range_mulVecLin]; omega)
   have hKR''_le3 : Module.finrank ℂ
       (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ R'') : Submodule ℂ Mat6) ≤ 3 :=
     finrank_leftKernel_le_three_of_eq_six_of_krausRank_eq_eleven K hPI hr11 hR''h hR''3
@@ -156,8 +156,9 @@ theorem exactStruct_of_mem_leftKernel_of_eq_six_of_fourteen_le_codim
         rw [mulVec_mulVec, show D * ZD = 0 from hZDKD.2, zero_mulVec]
       have hker3 : Module.finrank ℂ (LinearMap.ker D.mulVecLin) = 3 := by
         have hrn := LinearMap.finrank_range_add_finrank_ker D.mulVecLin
-        rw [Module.finrank_pi, Fintype.card_fin] at hrn; change D.rank + _ = 6 at hrn; omega
-      exact (Submodule.finrank_mono hsub).trans_eq hker3
+        rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn; omega
+      exact (Matrix.finrank_range_mulVecLin ZD).symm.trans_le
+        ((Submodule.finrank_mono hsub).trans_eq hker3)
     omega
   obtain ⟨P₂, hP₂h, hP₂idem, _, hP₂range⟩ :=
     exists_orthProj_onto_submodule (LinearMap.range ZDᴴ.mulVecLin)
@@ -224,7 +225,9 @@ theorem finrank_dualLeftKernel_eq_three_and_inherit_of_eq_six_of_fourteen_le_cod
       hZ₀ hZ₀3 hB hBne hBZ₀ hPh hPidem hPrange hP₂h hP₂idem hP₂range
       hP'h hP'idem hP'range
   have hP'3 : P'.rank = 3 := by
-    change Module.finrank ℂ (LinearMap.range P'.mulVecLin) = 3; rw [hP'range]; exact hB3
+    simp only [← Matrix.finrank_range_mulVecLin]; change Module.finrank ℂ
+        (LinearMap.range P'.mulVecLin) = 3; rw [hP'range]; exact
+            ((Matrix.finrank_range_mulVecLin _).trans hB3)
   set Q' : Mat6 := 1 - P'
   have hQ'h : Q'ᴴ = Q' := by simp [Q', hP'h]
   have hQ'idem : Q' * Q' = Q' := by simp [Q', mul_sub, sub_mul, hP'idem]
@@ -278,7 +281,7 @@ theorem pairwise_ker_inter_le_one_and_disjoint_of_eq_six_of_fourteen_le_codim
       K hPI hW14 hR'h hR'idem hR'3 hC₁ hR'C₁ hC₁ne hP₁h hP₁idem hP₁range
   have hkerC₁3 : Module.finrank ℂ (LinearMap.ker C₁.mulVecLin) = 3 := by
     have hrn := LinearMap.finrank_range_add_finrank_ker C₁.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn; change C₁.rank + _ = 6 at hrn; omega
+    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn; omega
   have hP₁3 : P₁.rank = 3 := hP₁rank.trans hkerC₁3
   have hC₂P₁_ne : C₂ * P₁ ≠ 0 := fun h0 ↦ by
     set R'' : Mat6 := 1 - R'; set Q₁ : Mat6 := 1 - P₁
@@ -292,9 +295,9 @@ theorem pairwise_ker_inter_le_one_and_disjoint_of_eq_six_of_fourteen_le_codim
       obtain ⟨w, hw⟩ : v ∈ LinearMap.range P₁.mulVecLin := hP₁range.symm ▸ hv
       change C₂ *ᵥ v = 0; rw [← hw, mulVecLin_apply, mulVec_mulVec, h0, zero_mulVec]
     let f₁ := (C₁.mulVecLin.domRestrict (LinearMap.range Q₁.mulVecLin)).codRestrict
-      (LinearMap.range R''.mulVecLin) fun v ↦ hranC₁ ▸ ⟨v.1, rfl⟩
+      (LinearMap.range R''.mulVecLin) fun v ↦ hranC₁ ▸ ⟨v.val, rfl⟩
     let f₂ := (C₂.mulVecLin.domRestrict (LinearMap.range Q₁.mulVecLin)).codRestrict
-      (LinearMap.range R''.mulVecLin) fun v ↦ hranC₂_le ⟨v.1, rfl⟩
+      (LinearMap.range R''.mulVecLin) fun v ↦ hranC₂_le ⟨v.val, rfl⟩
     have hkerQ : ∀ v ∈ LinearMap.range Q₁.mulVecLin,
         v ∈ LinearMap.ker C₁.mulVecLin → v = 0 := by
       rintro v ⟨u, hu⟩ hvK
@@ -303,19 +306,19 @@ theorem pairwise_ker_inter_le_one_and_disjoint_of_eq_six_of_fourteen_le_codim
       rw [← hPv, ← hu, mulVecLin_apply, mulVec_mulVec,
         show P₁ * Q₁ = 0 by simp [Q₁, mul_sub, hP₁idem], zero_mulVec]
     have hf₁_inj : Function.Injective f₁ := (injective_iff_map_eq_zero _).mpr fun v hfv ↦
-      Subtype.ext (hkerQ v.1 v.2 (congrArg Subtype.val hfv))
+      Subtype.ext (hkerQ v.val v.property (congrArg Subtype.val hfv))
     let e₁ := LinearEquiv.ofBijective f₁ ⟨hf₁_inj, LinearMap.range_eq_top.mp
       (Submodule.eq_top_of_finrank_eq ((LinearMap.finrank_range_of_inj hf₁_inj).trans
-        (by change Q₁.rank = R''.rank; omega)))⟩
+        (by simp only [Matrix.finrank_range_mulVecLin]; omega)))⟩
     have : Nontrivial (LinearMap.range Q₁.mulVecLin) :=
-      Module.finrank_pos_iff.mp (by change 0 < Q₁.rank; omega)
+      (Module.finrank_pos_iff (R := ℂ)).mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
     obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue (e₁.symm.toLinearMap.comp f₂)
     obtain ⟨⟨v, hvQ⟩, hveig⟩ := hμ.exists_hasEigenvector
     have hCcomb_v : (C₂ - μ • C₁) *ᵥ v = 0 := by
-      have h1 := congrArg (fun x ↦ (e₁ x).1) hveig.apply_eq_smul
-      have h2 : (e₁ ((e₁.symm.toLinearMap.comp f₂) ⟨v, hvQ⟩)).1 = C₂ *ᵥ v := by
+      have h1 := congrArg (fun x ↦ (e₁ x).val) hveig.apply_eq_smul
+      have h2 : (e₁ ((e₁.symm.toLinearMap.comp f₂) ⟨v, hvQ⟩)).val = C₂ *ᵥ v := by
         simp [LinearMap.comp_apply, e₁.apply_symm_apply, f₂]
-      have h3 : (e₁ (μ • ⟨v, hvQ⟩)).1 = μ • (C₁ *ᵥ v) := by rw [e₁.map_smul]; rfl
+      have h3 : (e₁ (μ • ⟨v, hvQ⟩)).val = μ • (C₁ *ᵥ v) := by rw [e₁.map_smul]; rfl
       rw [h2, h3] at h1; rw [sub_mulVec, smul_mulVec, h1, sub_self]
     have hcomb_ne : C₂ - μ • C₁ ≠ 0 := fun h0 ↦ one_ne_zero <|
       Fintype.linearIndependent_iff.mp hli ![-μ, 1] (by
@@ -332,7 +335,8 @@ theorem pairwise_ker_inter_le_one_and_disjoint_of_eq_six_of_fourteen_le_codim
     have hge3 := hno2 (C₂ - μ • C₁)
       ((wordSpan K 1).sub_mem hC₂ ((wordSpan K 1).smul_mem μ hC₁)) hcomb_ne
     have hker4 := Submodule.finrank_lt_finrank_of_lt hlt_ker
-    change (C₂ - μ • C₁).rank + _ = 6 at hrn; omega
+    simp only [Matrix.finrank_range_mulVecLin] at hrn; change
+        (C₂ - μ • C₁).rank + _ = 6 at hrn; omega
   have hKC₁ne : (W ⊓ LinearMap.ker (LinearMap.mulLeft ℂ C₁) :
       Submodule ℂ Mat6) ≠ ⊥ := fun h0 ↦ by
     rw [h0, finrank_bot] at hKC₁4; omega
@@ -358,7 +362,9 @@ theorem pairwise_ker_inter_le_one_and_disjoint_of_eq_six_of_fourteen_le_codim
   have hrng := LinearMap.finrank_range_add_finrank_ker g
   rw [hgran, ← Submodule.finrank_map_subtype_eq (LinearMap.ker C₁.mulVecLin), hker_eq] at hrng
   have hle1 : Module.finrank ℂ (LinearMap.ker C₁.mulVecLin ⊓ LinearMap.ker C₂.mulVecLin :
-      Submodule ℂ (Fin 6 → ℂ)) ≤ 1 := by change (C₂ * P₁).rank + _ = _ at hrng; omega
+      Submodule ℂ
+          (Fin 6 → ℂ)) ≤ 1 := by simp only [Matrix.finrank_range_mulVecLin] at hrng; change
+              (C₂ * P₁).rank + _ = _ at hrng; omega
   refine ⟨hle1, ?_⟩
   rw [eq_bot_iff]; rintro Z ⟨⟨hZW, hC₁Z⟩, ⟨_, hC₂Z⟩⟩; rw [Submodule.mem_bot]
   by_contra hZne
@@ -372,7 +378,8 @@ theorem pairwise_ker_inter_le_one_and_disjoint_of_eq_six_of_fourteen_le_codim
               rw [mulVec_mulVec, show C₁ * Z = 0 from hC₁Z, zero_mulVec],
       by change C₂ *ᵥ (Z *ᵥ v) = 0
          rw [mulVec_mulVec, show C₂ * Z = 0 from hC₂Z, zero_mulVec]⟩
-  have hle1' : Z.rank ≤ 1 := (Submodule.finrank_mono hran_le).trans hle1
+  have hle1' : Z.rank ≤ 1 :=
+    (Matrix.finrank_range_mulVecLin Z).symm.trans_le ((Submodule.finrank_mono hran_le).trans hle1)
   omega
 
 end Kraus

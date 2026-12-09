@@ -388,7 +388,7 @@ private theorem phase_factor_eq (B : Fin t → Fin 2) (i : Fin t) :
     simp only [Fin.revPerm_apply, Fin.val_rev]
     congr 2
     omega
-  have hi : (i : ℕ) < t := i.2
+  have hi : (i : ℕ) < t := i.isLt
   have hw : (2 : ℝ) ^ (t - 1 - (i : ℕ)) * k / 2 ^ t =
       M + ((B i : ℕ) : ℝ) / 2 + correction t B i := by
     have h2t : (2 : ℝ) ^ t = 2 ^ (t - 1 - (i : ℕ)) * 2 ^ ((i : ℕ) + 1) := by
@@ -556,7 +556,7 @@ theorem kraus_qftInv_measure_apply (V : Matrix (Fin 2 × Fin m) (Fin 2 × Fin m)
   have hE2 : ((E τ).2 = (E σ).2) ↔ τ (.inr ()) = σ (.inr ()) :=
     ⟨fun h ↦ congrFun h (), fun h ↦ funext fun _ ↦ h⟩
   rw [Circuit.kraus_comp, Circuit.kraus_ofLayer, Matrix.mul_apply]
-  simp only [measure_entry, kraus_qftInv, submatrix_apply, kroneckerMap_apply, one_apply]
+  simp only [measure_entry, kraus_qftInv, submatrix_apply, kroneckerMap_apply, Matrix.one_apply]
   rw [Finset.sum_eq_single τ]
   · change (if τ = τ ∧ control t m τ = measured t m ((qftInv t m).compIndexEquiv _ p).2.1
         then (1 : ℂ) else 0) *

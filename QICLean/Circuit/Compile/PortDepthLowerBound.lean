@@ -108,11 +108,11 @@ theorem cutRank_bellState {N B : ℕ} [NeZero B] (hN : 2 ≤ N) :
     simpa [Qudits, hcard] using cutRank_le_prod_card (D := prefixSites N 1) (bellState N B hN)
   · let rEmb : Fin B → RegionConfig (Qudits (Fin N) B) (prefixSites N 1) := fun b _ ↦ b
     let cEmb : Fin B → ComplConfig (Qudits (Fin N) B) (prefixSites N 1) :=
-      fun b v ↦ if v.1.val = 1 then b else 0
+      fun b v ↦ if v.val.val = 1 then b else 0
     have hsub : (cutMatrix (prefixSites N 1) (bellState N B hN)).submatrix rEmb cEmb =
         ((Real.sqrt (B : ℝ) : ℂ))⁻¹ • (1 : Matrix (Fin B) (Fin B) ℂ) := by
       ext a b
-      simp only [submatrix_apply, cutMatrix_apply, Matrix.smul_apply, one_apply, smul_eq_mul,
+      simp only [submatrix_apply, cutMatrix_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
         mul_ite, mul_one, mul_zero, bellState]
       rw [cutEquiv_symm_apply_mem (rEmb a) (cEmb b) (by simp),
         cutEquiv_symm_apply_not_mem (rEmb a) (cEmb b) (by simp)]
@@ -123,8 +123,7 @@ theorem cutRank_bellState {N B : ℕ} [NeZero B] (hN : 2 ≤ N) :
       (Real.sqrt_ne_zero'.mpr (Nat.cast_pos.mpr (NeZero.pos B)))
     have hle : B ≤ (((Real.sqrt (B : ℝ) : ℂ))⁻¹ • (1 : Matrix (Fin B) (Fin B) ℂ)).rank := by
       calc B = (1 : Matrix (Fin B) (Fin B) ℂ).rank := by
-            rw [Matrix.rank, Matrix.mulVecLin_one, LinearMap.range_id, finrank_top,
-              Module.finrank_fin_fun]
+            rw [Matrix.rank_one, Fintype.card_fin]
         _ = ((((Real.sqrt (B : ℝ) : ℂ))⁻¹ • (1 : Matrix (Fin B) (Fin B) ℂ)) *
               ((Real.sqrt (B : ℝ) : ℂ) • (1 : Matrix (Fin B) (Fin B) ℂ))).rank := by
             rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hne, one_smul,
@@ -142,10 +141,10 @@ private theorem isTP_resetFamily {α β : Type} [Fintype α] [DecidableEq α] [F
   rw [KrausFamily.isTP_iff_effect_eq_one]; ext a b
   change (∑ x : α, (Matrix.of fun y c ↦ if c = x then v y else 0)ᴴ *
     Matrix.of fun y c ↦ if c = x then v y else 0) a b = (1 : Matrix α α ℂ) a b
-  rw [Matrix.sum_apply, one_apply]
+  rw [Matrix.sum_apply, Matrix.one_apply]
   have hterm (x : α) : ((Matrix.of fun y c ↦ if c = x then v y else 0)ᴴ *
       Matrix.of fun y c ↦ if c = x then v y else 0) a b = if a = x ∧ b = x then 1 else 0 := by
-    simp only [mul_apply, conjTranspose_apply, Matrix.of_apply]
+    simp only [Matrix.mul_apply, conjTranspose_apply, Matrix.of_apply]
     by_cases hax : a = x <;> by_cases hbx : b = x <;>
       [simpa [hax, hbx] using hv; simp [hax, hbx]; simp [hax, hbx]; simp [hax, hbx]]
   simp_rw [hterm]
@@ -189,7 +188,7 @@ private theorem isBoundedProtocol_bellState_of_cell {N B d : ℕ} [NeZero B] [Ne
       { toFun := fun σ ↦ (σ ⟨⟨0, by omega⟩, hb₀ ▸ Finset.mem_insert_self _ _⟩,
           σ ⟨⟨1, by omega⟩,
             hb₀ ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _)⟩)
-        invFun := fun p v ↦ if v.1.val = 0 then p.1 else p.2
+        invFun := fun p v ↦ if v.val.val = 0 then p.1 else p.2
         left_inv := fun σ ↦ funext fun ⟨v, hv⟩ ↦ by
           rw [hb₀, Finset.mem_insert, Finset.mem_singleton] at hv
           rcases hv with rfl | rfl <;> simp
@@ -224,7 +223,7 @@ private theorem isBoundedProtocol_bellState_of_cell {N B d : ℕ} [NeZero B] [Ne
       (Circuit.isDimBounded_ofLayer L₁ (fun _ _ ↦ ?_) (fun _ _ ↦ ?_)) <;>
       simp [Qudits, NeZero.pos]
   · rw [Circuit.map_comp, LinearMap.comp_apply]
-    let p₀ : L₀.Index := (fun b ↦ (Finset.notMem_empty _ b.2).elim, fun _ ↦ (0 : Fin d))
+    let p₀ : L₀.Index := (fun b ↦ (Finset.notMem_empty _ b.property).elim, fun _ ↦ (0 : Fin d))
     have hL₀ : (Circuit.ofLayer L₀).map KrausGate.ev
         (vecMulVec (Pi.single (0 : Config (Qudits (Fin N) d)) 1)
           (star (Pi.single (0 : Config (Qudits (Fin N) d)) 1))) =
@@ -245,19 +244,19 @@ private theorem isBoundedProtocol_bellState_of_cell {N B d : ℕ} [NeZero B] [Ne
       · intro p _ hp
         have ⟨s, hs⟩ : ∃ s : L₀.Free, p.2 s ≠ (0 : Fin d) := by
           by_contra hall; push Not at hall
-          exact hp (Prod.ext (funext fun b ↦ (Finset.notMem_empty _ b.2).elim) (funext hall))
+          exact hp (Prod.ext (funext fun b ↦ (Finset.notMem_empty _ b.property).elim) (funext hall))
         have hz : L₀.kraus KrausGate.ev p *ᵥ Pi.single (0 : Config (Qudits (Fin N) d)) 1 = 0 := by
           funext y; simp only [mulVec_single, MulOpposite.op_one, one_smul, col_apply]
           dsimp only [L₀]; rw [Layer.kraus_ofOnsite, piKronecker_apply]
           let x : Fin d := p.2 s
-          exact Finset.prod_eq_zero (Finset.mem_univ s.1) (by
-            change (if (0 : Fin d) = x then e0 (y s.1) else 0) = 0
+          exact Finset.prod_eq_zero (Finset.mem_univ s.val) (by
+            change (if (0 : Fin d) = x then e0 (y s.val) else 0) = 0
             exact ite_eq_right fun h ↦ hs h.symm)
         rw [hz, star_zero, vecMulVec_zero]
       · intro h; exact (h (Finset.mem_univ _)).elim
     rw [hL₀, map_vecMulVec_ofLayer]
     let : Unique L₁.cells := ⟨⟨⟨b₀, Finset.mem_singleton_self b₀⟩⟩,
-      fun b ↦ Subtype.ext (Finset.mem_singleton.mp b.2)⟩
+      fun b ↦ Subtype.ext (Finset.mem_singleton.mp b.property)⟩
     let q₀ : L₁.Index := (fun ⟨b', hb'⟩ ↦ by
       obtain rfl := Finset.mem_singleton.mp hb'
       exact (0 : RegionConfig (Qudits (Fin N) B) (Γ.cell b')), fun _ ↦ ())
@@ -268,28 +267,28 @@ private theorem isBoundedProtocol_bellState_of_cell {N B d : ℕ} [NeZero B] [Ne
         funext y
         simp only [mulVec_single, MulOpposite.op_one, one_smul, col_apply, Layer.kraus_apply]
         rw [Fintype.prod_unique]
-        have hcell : (L₁.gate default).ev (q₀.1 default) (fun v ↦ y v.1) (fun _ ↦ 0) =
-            vCell (fun v ↦ y v.1) := by
+        have hcell : (L₁.gate default).ev (q₀.1 default) (fun v ↦ y v.val) (fun _ ↦ 0) =
+            vCell (fun v ↦ y v.val) := by
           let x : RegionConfig (Qudits (Fin N) B) (Γ.cell b₀) := q₀.1 default
           change (if (0 : RegionConfig (Qudits (Fin N) B) (Γ.cell b₀)) = x then
-            vCell (fun v ↦ y v.1) else 0) = _
+            vCell (fun v ↦ y v.val) else 0) = _
           have hx : x = 0 := hq₀_def; simp only [hx, ↓reduceIte]
         have hiff (i : Fin N) : i ∉ L₁.cells.biUnion Γ.cell ↔ 2 ≤ i.val := by
           rw [Layer.free_single_iff, hb₀, Finset.mem_insert, Finset.mem_singleton, Fin.ext_iff,
             Fin.ext_iff]; change ¬ (i.val = 0 ∨ i.val = 1) ↔ 2 ≤ i.val; omega
-        have hfree : (∏ s : L₁.Free, (L₁.onsite s).op (q₀.2 s) (y s.1) 0) =
+        have hfree : (∏ s : L₁.Free, (L₁.onsite s).op (q₀.2 s) (y s.val) 0) =
             if ∀ i : Fin N, 2 ≤ i.val → y i = 0 then 1 else 0 := by
-          have h1 (s : L₁.Free) : (L₁.onsite s).op (q₀.2 s) (y s.1) 0 =
-              if y s.1 = 0 then 1 else 0 := by
-            change (1 : Matrix (Fin B) (Fin B) ℂ) (y s.1) 0 = _; exact one_apply
+          have h1 (s : L₁.Free) : (L₁.onsite s).op (q₀.2 s) (y s.val) 0 =
+              if y s.val = 0 then 1 else 0 := by
+            change (1 : Matrix (Fin B) (Fin B) ℂ) (y s.val) 0 = _; exact Matrix.one_apply
           simp_rw [h1]
           by_cases hc : ∀ i : Fin N, 2 ≤ i.val → y i = 0
           · rw [ite_eq_left hc]
-            exact Finset.prod_eq_one fun s _ ↦ ite_eq_left (hc s.1 ((hiff s.1).mp s.2))
+            exact Finset.prod_eq_one fun s _ ↦ ite_eq_left (hc s.val ((hiff s.val).mp s.property))
           · rw [ite_eq_right hc]; push Not at hc; obtain ⟨i, hi, hne⟩ := hc
             exact Finset.prod_eq_zero (Finset.mem_univ ⟨i, (hiff i).mpr hi⟩) (ite_eq_right hne)
-        change (L₁.gate default).ev (q₀.1 default) (fun v ↦ y v.1) (fun _ ↦ 0) *
-          (∏ s : L₁.Free, (L₁.onsite s).op (q₀.2 s) (y s.1) 0) = _
+        change (L₁.gate default).ev (q₀.1 default) (fun v ↦ y v.val) (fun _ ↦ 0) *
+          (∏ s : L₁.Free, (L₁.onsite s).op (q₀.2 s) (y s.val) 0) = _
         rw [hcell, hfree]; simp only [bellState, vCell]
         by_cases h1 : y ⟨0, by omega⟩ = y ⟨1, by omega⟩ <;>
           by_cases h2 : ∀ i : Fin N, 2 ≤ i.val → y i = 0 <;> simp [h1, h2]
@@ -304,7 +303,7 @@ private theorem isBoundedProtocol_bellState_of_cell {N B d : ℕ} [NeZero B] [Ne
         rw [Fintype.prod_unique]
         let x : RegionConfig (Qudits (Fin N) B) (Γ.cell b₀) := q.1 default
         change (if (0 : RegionConfig (Qudits (Fin N) B) (Γ.cell b₀)) = x
-          then vCell (fun v ↦ y v.1) else 0) * _ = 0
+          then vCell (fun v ↦ y v.val) else 0) * _ = 0
         rw [ite_eq_right fun heq ↦ hne heq.symm, zero_mul]
       rw [hz, star_zero, vecMulVec_zero]
     · intro h; exact (h (Finset.mem_univ _)).elim
@@ -337,9 +336,10 @@ end BellState
 section DepthLowerBound
 
 private theorem cutRank_single_le_one {S : Type*} [Fintype S] [DecidableEq S]
-    {X : S → Type*} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    {X : S → Type*} [∀ s, Finite (X s)] [∀ s, DecidableEq (X s)]
     (A : Finset S) (w₀ : Config X) :
     cutRank A (fun w ↦ if w = w₀ then (1 : ℂ) else 0) ≤ 1 := by
+  let _ : ∀ s, Fintype (X s) := fun s ↦ Fintype.ofFinite (X s)
   let p₀ := cutEquiv X A w₀
   let u : RegionConfig X A → ℂ := fun σ ↦ if σ = p₀.1 then 1 else 0
   have hsub : LinearMap.range
@@ -357,7 +357,7 @@ private theorem cutRank_single_le_one {S : Type*} [Fintype S] [DecidableEq S]
     · intro τ _ hτ
       rw [ite_eq_right fun hc ↦ hτ (congrArg Prod.snd ((Equiv.symm_apply_eq _).mp hc)), zero_mul]
     · intro h; exact (h (Finset.mem_univ _)).elim
-  rw [cutRank, Matrix.rank]
+  rw [cutRank, ← Matrix.finrank_range_mulVecLin]
   exact (Submodule.finrank_mono hsub).trans ((finrank_span_le_card ({u} : Set _)).trans (by simp))
 
 private theorem sum_comp_le_of_embedding {ι κ : Type*} [Fintype ι] [Fintype κ]
@@ -463,7 +463,7 @@ private theorem bell_rank_approx_lower_bound {B : ℕ} [NeZero B]
       rw [show ‖K.starProjection (mCol j)‖ = ‖K.orthogonalProjectionOnto (mCol j)‖ from rfl,
         ← bK.sum_sq_norm_inner_right (K.orthogonalProjectionOnto (mCol j))]
       refine Finset.sum_congr rfl fun t _ ↦ congrArg (fun z : ℂ ↦ ‖z‖ ^ 2) ?_
-      have horth := Submodule.inner_right_of_mem_orthogonal (bK t).2
+      have horth := Submodule.inner_right_of_mem_orthogonal (bK t).property
         (Submodule.sub_starProjection_mem_orthogonal (mCol j))
       rw [inner_sub_right, sub_eq_zero] at horth; exact horth.symm
     simp_rw [hparseval]; rw [Finset.sum_comm]
@@ -522,7 +522,7 @@ private theorem bell_approx_rank_of_vec {N W B d R : ℕ} [NeZero W] [NeZero B] 
     (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding
   let rowMap : Fin B × RegionConfig F A ↪
       RegionConfig (fun s ↦ Qudits (Fin N × Fin W) d s × F s) A :=
-    { toFun := fun p v ↦ (b v.1.1 p.1 ⟨v.1, by simp⟩, p.2 v)
+    { toFun := fun p v ↦ (b v.val.1 p.1 ⟨v.val, by simp⟩, p.2 v)
       inj' := fun ⟨a₁, f₁⟩ ⟨a₂, f₂⟩ h ↦ Prod.ext
         ((b ⟨0, by omega⟩).injective (funext fun ⟨⟨i, j⟩, hw⟩ ↦ by
           have hi : i = ⟨0, by omega⟩ := by simpa using hw
@@ -531,7 +531,7 @@ private theorem bell_approx_rank_of_vec {N W B d R : ℕ} [NeZero W] [NeZero B] 
         (funext fun v ↦ congrArg Prod.snd (congrFun h v)) }
   let colMap : Fin B × ComplConfig F A ↪
       ComplConfig (fun s ↦ Qudits (Fin N × Fin W) d s × F s) A :=
-    { toFun := fun p v ↦ (b v.1.1 (if v.1.1.val = 1 then p.1 else 0) ⟨v.1, by simp⟩, p.2 v)
+    { toFun := fun p v ↦ (b v.val.1 (if v.val.1.val = 1 then p.1 else 0) ⟨v.val, by simp⟩, p.2 v)
       inj' := fun ⟨a₁, f₁⟩ ⟨a₂, f₂⟩ h ↦ Prod.ext
         ((b ⟨1, by omega⟩).injective (funext fun ⟨⟨i, j⟩, hw⟩ ↦ by
           have hi : i = ⟨1, by omega⟩ := by simpa using hw
@@ -652,7 +652,7 @@ private theorem bellState_approx_bound_of_cutRank {N W B d : ℕ} [NeZero W] [Ne
     have hψ'_s : ψ' (fun s ↦ (w s).1) = if (fun s ↦ (w s).1) = embA 0 then 1 else 0 := by
       change (basisInclusion embA *ᵥ Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ)) _ = _
       simp only [mulVec_single, MulOpposite.op_one, one_smul, col_apply, basisInclusion,
-        submatrix_apply, id_eq, one_apply]
+        submatrix_apply, id_eq, Matrix.one_apply]
     simp only [vIn, hψ'_s]
     have hc : ((fun s ↦ (w s).2) = e₀ ∧ (fun s ↦ (w s).1) = embA 0) ↔
         w = fun s ↦ (embA 0 s, e₀ s) :=
@@ -672,8 +672,8 @@ private theorem bellState_approx_bound_of_cutRank {N W B d : ℕ} [NeZero W] [Ne
       (WithLp.ofLp φ') (embB σ) = bellState N B hN σ := by
     change (basisInclusion embB *ᵥ bellState N B hN) (embB σ) = _
     rw [mulVec, dotProduct, Finset.sum_eq_single σ]
-    · simp [basisInclusion, one_apply]
-    · intro x _ hx; simp [basisInclusion, one_apply, hx.symm]
+    · simp [basisInclusion, Matrix.one_apply]
+    · intro x _ hx; simp [basisInclusion, hx.symm]
     · simp
   have happrox_sq : ∑ w : Config (fun s ↦ Qudits (Fin N × Fin W) d s × F s),
       ‖(c.kraus KrausGate.ev u.default *ᵥ vIn) w -

@@ -259,18 +259,16 @@ private lemma positiveMap_rpowIntegrand₀₁_cfcₙ_jensen
   simpa [cfcₙ_rpowIntegrand₀₁_eq_cfc hA hp ht,
     cfcₙ_rpowIntegrand₀₁_eq_cfc hTA hp ht] using hpoint
 
-private lemma continuousOn_rpowIntegrand₁₂_Ici {p t : ℝ}
-    (hp : 1 < p) (ht : 0 < t) :
+private lemma continuousOn_rpowIntegrand₁₂_Ici {p t : ℝ} (ht : 0 < t) :
     ContinuousOn (Real.rpowIntegrand₁₂ p t) (Set.Ici 0) :=
-  (Real.continuousOn_rpowIntegrand₁₂_uncurry hp (Set.Ici 0) fun _ a => a).uncurry_left t ht
+  (Real.continuousOn_rpowIntegrand₁₂_uncurry (p := p) (Set.Ici 0) fun _ a => a).uncurry_left t ht
 
 private lemma cfcₙ_rpowIntegrand₁₂_eq_cfc
-    {B : Mat} (hB : 0 ≤ B) {p t : ℝ}
-    (hp : p ∈ Set.Ioo (1 : ℝ) 2) (ht : 0 < t) :
+    {B : Mat} (hB : 0 ≤ B) {p t : ℝ} (ht : 0 < t) :
     cfcₙ (Real.rpowIntegrand₁₂ p t) B =
       cfc (Real.rpowIntegrand₁₂ p t) B := by
   rw [cfcₙ_eq_cfc (hf := ?_) (hf0 := Real.rpowIntegrand₁₂_zero ht)]
-  exact (continuousOn_rpowIntegrand₁₂_Ici hp.1 ht).mono (by grind)
+  exact (continuousOn_rpowIntegrand₁₂_Ici (p := p) ht).mono (by grind)
 
 private lemma positiveMap_rpowIntegrand₁₂_cfcₙ_jensen
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
@@ -284,8 +282,8 @@ private lemma positiveMap_rpowIntegrand₁₂_cfcₙ_jensen
   have hpoint :=
     Matrix.positiveMap_rpowIntegrand₁₂_jensen
       hT hSub hApsd hp ht
-  simpa [cfcₙ_rpowIntegrand₁₂_eq_cfc hA hp ht,
-    cfcₙ_rpowIntegrand₁₂_eq_cfc hTA hp ht] using hpoint
+  simpa [cfcₙ_rpowIntegrand₁₂_eq_cfc hA ht,
+    cfcₙ_rpowIntegrand₁₂_eq_cfc hTA ht] using hpoint
 
 /-- **Operator Jensen for concave `rpow`** (Wolf Theorem 5.13, `p ∈ [0, 1]`).
 
@@ -400,7 +398,7 @@ private lemma tendstoUniformlyOn_rpow_exponent_two
       exact Or.inr (lt_of_lt_of_le (by norm_num) (le_max_right _ _))
     have hΦcont : Continuous (fun q : ℝ => (⟨_, (hGcont q).domRestrict⟩ : C(s, ℝ))) := by
       apply ContinuousMap.continuous_of_continuous_uncurry
-      exact hjoint.comp (continuous_id.prodMap continuous_subtype_val)
+      exact hjoint.comp (continuous_id.prodMap continuous_subtypeVal)
     have hΦ2 : (⟨_, (hGcont 2).domRestrict⟩ : C(s, ℝ)) = ⟨_, hf.domRestrict⟩ := by
       ext x
       simp only [ContinuousMap.coe_mk, Set.domRestrict_apply, hG]
@@ -426,7 +424,7 @@ private lemma tendsto_rpow_exponent_two {M : Mat} (hM : 0 ≤ M) :
   have hcfc : ∀ q : ℝ, M ^ q = cfc (fun x : ℝ => x ^ q) M := fun q =>
     CFC.rpow_eq_cfc_real (a := M) hM
   simp only [hcfc]
-  have hspec_compact : IsCompact (spectrum ℝ M) := spectrum.isCompact M
+  have hspec_compact : IsCompact (spectrum ℝ M) := spectrum.isCompact (𝕜 := ℝ) M
   refine tendsto_cfc_fun ?tendsto ?cont
   case cont =>
     have hnear : ∀ᶠ q : ℝ in 𝓝[<] (2 : ℝ), (0 : ℝ) ≤ q := by

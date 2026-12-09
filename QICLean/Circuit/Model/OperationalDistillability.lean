@@ -644,15 +644,8 @@ private theorem isSeparableTPChannelClosure_comp_separableOperation
     IsSeparableTPChannelClosure (D.map.comp Φ) := by
   obtain ⟨Ψ, hΨsep, htend⟩ := hΦ
   have hcontD : Continuous (D.map :
-      Matrix (Am × Bm) (Am × Bm) ℂ → Matrix (Aout × Bout) (Aout × Bout) ℂ) := by
-    refine continuous_matrix fun p q ↦ ?_
-    have hentry : ∀ X, D.map X p q = ∑ i : D.Index, ∑ u, ∑ v,
-        (D.left i ⊗ₖ D.right i) p u * X u v * (D.left i ⊗ₖ D.right i)ᴴ v q := by
-      intro X
-      simp only [SeparableOperation.map_apply, Matrix.sum_apply, Matrix.mul_apply, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
-    simp_rw [hentry]
-    fun_prop
+      Matrix (Am × Bm) (Am × Bm) ℂ → Matrix (Aout × Bout) (Aout × Bout) ℂ) :=
+    LinearMap.continuous_of_finiteDimensional _
   refine ⟨fun m ↦ D.map.comp (Ψ m), fun m ↦ ?_, fun X ↦ (hcontD.tendsto _).comp (htend X)⟩
   obtain ⟨S, hSTP, hSmap⟩ := hΨsep m
   have hcompTP : (D.comp S).IsTP := by

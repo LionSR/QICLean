@@ -100,11 +100,8 @@ theorem exists_supported_gaussian_integral_of_projection_bounds
       ‖regionExpectation Bobs (heisenbergEvolution H' t W) * U t -
         Matrix.hermitianUnitaryPath H' t * W * Matrix.hermitianUnitaryPath H (-t)‖ ≤
           ‖W‖ * (εobs + T * εgen) := by
-    refine (hfactor t) ▸ (norm_sub_le_norm_sub_add_norm_sub
-      (regionExpectation Bobs (heisenbergEvolution H' t W) * U t)
-      (heisenbergEvolution H' t W * U t)
-      (heisenbergEvolution H' t W *
-        (Matrix.hermitianUnitaryPath H' t * Matrix.hermitianUnitaryPath H (-t)))).trans ?_
+    rw [← hfactor t]
+    refine (norm_sub_le_norm_sub_add_norm_sub _ (heisenbergEvolution H' t W * U t) _).trans ?_
     rw [← sub_mul, ← mul_sub, CStarRing.norm_mul_mem_unitary _ (hunit t),
       norm_sub_rev (regionExpectation Bobs (heisenbergEvolution H' t W))
         (heisenbergEvolution H' t W)]

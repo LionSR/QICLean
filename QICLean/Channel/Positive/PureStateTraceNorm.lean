@@ -105,7 +105,7 @@ theorem traceNorm_pureStateProj_sub_le {ψ φ : EuclideanSpace ℂ (Fin D)} (hψ
         vecMulVec (WithLp.ofLp φ') (star (WithLp.ofLp (ψ - φ'))) := by
     rw [← hproj]
     ext i j
-    simp only [pureStateProj, sub_apply, add_apply, vecMulVec_apply, WithLp.ofLp_sub,
+    simp only [pureStateProj, Matrix.sub_apply, Matrix.add_apply, vecMulVec_apply, WithLp.ofLp_sub,
       Pi.sub_apply, Pi.star_apply, star_sub]
     ring
   have hsub : ‖ψ - φ'‖ = Real.sqrt (2 * (1 - ‖z‖)) := by

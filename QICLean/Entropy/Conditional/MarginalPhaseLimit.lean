@@ -121,9 +121,11 @@ theorem tendsto_phaseRate {D : ℝ} (hD : 1 ≤ D) {ι : Type*} {l : Filter ι} 
       have hmin : 0 < min 1 η₀ := lt_min one_pos hpos
       refine ContinuousAt.add (Real.continuous_sqrt.continuousAt.comp ?_) ?_
       · exact (continuous_const.min continuous_id).continuousAt
-      · refine Real.continuous_sqrt.continuousAt.comp (ContinuousAt.mul continuousAt_id ?_)
-        refine ContinuousAt.log (continuousAt_const.div
-          (continuous_const.min continuous_id).continuousAt hmin.ne') ?_
+      · have hmc : ContinuousAt (fun x : ℝ ↦ min 1 x) η₀ :=
+          (continuous_const.min continuous_id).continuousAt
+        refine Real.continuous_sqrt.continuousAt.comp (ContinuousAt.mul continuousAt_id ?_)
+        refine ContinuousAt.log (f := fun x : ℝ ↦ Real.exp 1 * D / min 1 x)
+          (continuousAt_const.div hmc hmin.ne') ?_
         have : 0 < D := by linarith
         positivity
     have := hcont.tendsto.comp hη

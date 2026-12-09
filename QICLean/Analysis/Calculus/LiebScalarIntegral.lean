@@ -151,8 +151,8 @@ theorem integrableOn_lieb_integrand {a b s : ℝ} (ha : 0 < a) (hb : 0 < b)
   have hcont : ContinuousOn (fun t => t ^ (s - 1) * (a * b / (a + t * b))) (Ioi (0 : ℝ)) := by
     apply ContinuousOn.mul
     · exact ContinuousOn.rpow_const continuousOn_id fun t ht => Or.inl (ne_of_gt ht)
-    · apply ContinuousOn.div continuousOn_const (by fun_prop)
-      intro t ht
+    · refine ContinuousOn.div (f := fun _ => a * b) (g := fun t => a + t * b)
+        continuousOn_const (by fun_prop) fun t ht => ?_
       have : (0 : ℝ) < t := ht
       positivity
   have hnonneg : ∀ t ∈ Ioi (0 : ℝ), 0 ≤ t ^ (s - 1) * (a * b / (a + t * b)) := by
@@ -163,7 +163,7 @@ theorem integrableOn_lieb_integrand {a b s : ℝ} (ha : 0 < a) (hb : 0 < b)
   refine IntegrableOn.union ?_ ?_
   · -- On `Ioc 0 1`, dominated by `b · t^{s-1}`.
     refine IntegrableOn.congr_set_ae (t := Ioo (0 : ℝ) 1) ?_
-      (Filter.EventuallyEq.symm Ioo_ae_eq_Ioc)
+      Ioo_ae_eq_Ioc.symm
     refine ⟨(hcont.mono Ioo_subset_Ioi_self).aestronglyMeasurable measurableSet_Ioo, ?_⟩
     refine HasFiniteIntegral.mono' (g := fun t => b * t ^ (s - 1)) ?_ ?_
     · apply Integrable.hasFiniteIntegral

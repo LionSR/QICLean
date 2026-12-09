@@ -114,16 +114,16 @@ on one of its two endpoint coordinates only: the affected coordinate is the left
 left endpoint is affected, and the right one otherwise. Source: Theorem 5.2,
 `04-compression.tex`, lines 409–434. -/
 theorem crossingSlotEquiv_congr (i : cross) (x x' : (basis).left i × (basis).right i) :
-    ((mask (w.endpoints (partialSlotEquiv mask w i).1).1 = true → x.1 = x'.1) →
-      (mask (w.endpoints (partialSlotEquiv mask w i).1).1 = false → x.2 = x'.2) →
+    ((mask (w.endpoints (partialSlotEquiv mask w i).val).1 = true → x.1 = x'.1) →
+      (mask (w.endpoints (partialSlotEquiv mask w i).val).1 = false → x.2 = x'.2) →
         (w.crossingSlotEquiv S i x).1 = (w.crossingSlotEquiv S i x').1) ∧
-    ((mask (w.endpoints (partialSlotEquiv mask w i).1).1 = true → x.2 = x'.2) →
-      (mask (w.endpoints (partialSlotEquiv mask w i).1).1 = false → x.1 = x'.1) →
+    ((mask (w.endpoints (partialSlotEquiv mask w i).val).1 = true → x.2 = x'.2) →
+      (mask (w.endpoints (partialSlotEquiv mask w i).val).1 = false → x.1 = x'.1) →
         (w.crossingSlotEquiv S i x).2 = (w.crossingSlotEquiv S i x').2) := by
-  by_cases h : mask (w.endpoints (partialSlotEquiv mask w i).1).1 = true
+  by_cases h : mask (w.endpoints (partialSlotEquiv mask w i).val).1 = true
   · rw [w.crossingSlotEquiv_apply_of_left S i h x, w.crossingSlotEquiv_apply_of_left S i h x']
     exact ⟨fun h₁ _ ↦ by rw [h₁ h], fun h₁ _ ↦ by rw [h₁ h]⟩
-  · have h' : mask (w.endpoints (partialSlotEquiv mask w i).1).1 = false := by simpa using h
+  · have h' : mask (w.endpoints (partialSlotEquiv mask w i).val).1 = false := by simpa using h
     rw [w.crossingSlotEquiv_apply_of_right S i h x, w.crossingSlotEquiv_apply_of_right S i h x']
     exact ⟨fun _ h₂ ↦ by rw [h₂ h'], fun _ h₂ ↦ by rw [h₂ h']⟩
 
@@ -147,17 +147,17 @@ theorem isSome_selectedPartialSlot (i : Fin (partialSlots mask w).length) (hi : 
 position, which differ. -/
 theorem isSome_crossingSlot (i : cross) :
     ((partialSlots mask w).get i).left.isSome =
-        mask (w.endpoints (partialSlotEquiv mask w i).1).1 ∧
+        mask (w.endpoints (partialSlotEquiv mask w i).val).1 ∧
       ((partialSlots mask w).get i).right.isSome =
-        !mask (w.endpoints (partialSlotEquiv mask w i).1).1 := by
-  have hne : mask (w.endpoints (partialSlotEquiv mask w i).1).1 ≠
-      mask (w.endpoints (partialSlotEquiv mask w i).1).2 := (Finset.mem_filter.mp i.2).2
+        !mask (w.endpoints (partialSlotEquiv mask w i).val).1 := by
+  have hne : mask (w.endpoints (partialSlotEquiv mask w i).val).1 ≠
+      mask (w.endpoints (partialSlotEquiv mask w i).val).2 := (Finset.mem_filter.mp i.property).2
   rw [(partialSlot_spec mask w i).1, (partialSlot_spec mask w i).2, isSome_affectedOwner,
     isSome_affectedOwner]
   refine ⟨rfl, ?_⟩
   revert hne
-  cases mask (w.endpoints (partialSlotEquiv mask w i).1).1 <;>
-    cases mask (w.endpoints (partialSlotEquiv mask w i).1).2 <;> simp
+  cases mask (w.endpoints (partialSlotEquiv mask w i).val).1 <;>
+    cases mask (w.endpoints (partialSlotEquiv mask w i).val).2 <;> simp
 
 variable [Fintype P]
 
@@ -209,7 +209,7 @@ theorem freeSideCoordinates_fst_congr {y y' : Config FS}
     (w.freeSideCoordinates S y).1 = (w.freeSideCoordinates S y').1 := by
   refine Prod.ext (Prod.ext (funext fun i ↦ ?_) (funext fun i ↦ ?_))
     (funext fun b ↦ funext fun q ↦ ?_)
-  · have hi := w.isSome_selectedPartialSlot S i i.2
+  · have hi := w.isSome_selectedPartialSlot S i i.property
     exact Prod.ext
       (SourceInventory.freeSlotColumnEquiv_fst_congr _ _ _ _
         ((w.correctedFreeSlotEquiv S).symm (.inl i)) (h _ hi.1))
@@ -222,8 +222,8 @@ theorem freeSideCoordinates_fst_congr {y y' : Config FS}
       (fun hm ↦ SourceInventory.freeSlotColumnEquiv_snd_congr _ _ _ _
         ((w.correctedFreeSlotEquiv S).symm (.inr i)) (h _ (hi.2.trans (by rw [hm]; rfl))))
   · have hq : (q : Option {p // mask p = true}).isSome = true :=
-      ((mem_blockPreimage_singleton side).mp q.2).trans (Finset.mem_singleton.mp b.2)
-    exact SourceInventory.freeSlotColumnEquiv_base_congr _ _ _ _ q.1 (h _ hq)
+      ((mem_blockPreimage_singleton side).mp q.property).trans (Finset.mem_singleton.mp b.property)
+    exact SourceInventory.freeSlotColumnEquiv_base_congr _ _ _ _ q.val (h _ hq)
 
 /-- The exterior side coordinates depend only on the configuration of the exterior. -/
 theorem freeSideCoordinates_snd_congr {y y' : Config FS}
@@ -237,11 +237,11 @@ theorem freeSideCoordinates_snd_congr {y y' : Config FS}
       (fun hm ↦ SourceInventory.freeSlotColumnEquiv_fst_congr _ _ _ _
         ((w.correctedFreeSlotEquiv S).symm (.inr i)) (h _ (hi.1.trans hm)))
   · have hb : (b : Bool) = false := by
-      have := b.2
+      have := b.property
       simpa using this
     have hq : (q : Option {p // mask p = true}).isSome = false :=
-      ((mem_blockPreimage_singleton side).mp q.2).trans hb
-    exact SourceInventory.freeSlotColumnEquiv_base_congr _ _ _ _ q.1 (h _ hq)
+      ((mem_blockPreimage_singleton side).mp q.property).trans hb
+    exact SourceInventory.freeSlotColumnEquiv_base_congr _ _ _ _ q.val (h _ hq)
 
 end SourceCircuit
 

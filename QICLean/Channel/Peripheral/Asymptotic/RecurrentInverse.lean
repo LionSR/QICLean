@@ -46,6 +46,20 @@ implication between the two orientations is asserted.
   lines 1626--1640.
 -/
 
+open scoped Matrix.Norms.Frobenius in
+/-- The orbit of a positive trace-preserving map is entrywise bounded.  The bound is read
+from the bounded Frobenius-norm orbit of Wolf Proposition 6.3; entries carry no matrix norm,
+so the bound transfers to the operator norm used below. -/
+private theorem IsPositiveMap.exists_forall_norm_pow_apply_le_of_tracePreserving {D : ℕ}
+    {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+    (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T) (X : Matrix (Fin D) (Fin D) ℂ) :
+    ∃ C, 0 ≤ C ∧ ∀ (k : ℕ) (p q : Fin D), ‖(T ^ k) X p q‖ ≤ C := by
+  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp (hPos.hasBoundedOrbits_of_tracePreserving hTP X)
+  refine ⟨max C 0, le_max_right _ _, fun k p q ↦ ?_⟩
+  refine (Matrix.norm_apply_le_frobenius_norm _ p q).trans
+    ((hC _ ⟨k, ?_⟩).trans (le_max_left _ _))
+  simp only [FunLike.coe_pow_eq_iterate]
+
 open Filter Matrix TNLean
 open scoped Topology TNOperatorSpace Matrix ComplexOrder MatrixOrder
 
@@ -85,16 +99,13 @@ theorem exists_strictMono_tendsto_pow_peripheralProjection_and_predecessor
   obtain ⟨n, hnmono, hn0, _hnpoint, hnclm⟩ :=
     hPos.exists_strictMono_tendsto_pow_peripheralProjection_clm hTP
   let U : ℕ → MatrixCLM (Fin D) := fun i ↦ endEquiv (T ^ (n i - 1))
-  have hb := hPos.hasBoundedOrbits_of_tracePreserving hTP
   have hbU : Bornology.IsBounded (Set.range U) := by
     let _ : CompleteSpace (Matrix (Fin D) (Fin D) ℂ) :=
-      FiniteDimensional.complete ℂ (Matrix (Fin D) (Fin D) ℂ)
+      FiniteDimensional.completeSpace ℂ (Matrix (Fin D) (Fin D) ℂ)
     obtain ⟨C, hC⟩ := banach_steinhaus (g := U) (fun X ↦ by
-      obtain ⟨CX, hCX⟩ := isBounded_iff_forall_norm_le.mp (hb X)
-      refine ⟨CX, fun i ↦ ?_⟩
-      change ‖(T ^ (n i - 1)) X‖ ≤ CX
-      simpa only [Module.End.coe_pow] using
-        hCX (T^[n i - 1] X) ⟨n i - 1, rfl⟩)
+      obtain ⟨CX, hCX0, hCX⟩ := hPos.exists_forall_norm_pow_apply_le_of_tracePreserving hTP X
+      exact ⟨D * CX, fun i ↦ Matrix.linfty_opNorm_le_of_forall_norm_apply_le hCX0
+        (hCX (n i - 1))⟩)
     rw [isBounded_iff_forall_norm_le]
     exact ⟨C, fun A hA ↦ by obtain ⟨i, rfl⟩ := hA; exact hC i⟩
   let hFinite : FiniteDimensional ℂ (MatrixCLM (Fin D)) :=

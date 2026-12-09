@@ -427,10 +427,7 @@ private theorem finrank_range_block_compression_ge
             _ = (U : Mat) * (1 - D₁) * E * (D₁ * star (U : Mat)) := by
                   rw [hUsP]
             _ = (U : Mat) * ((1 - D₁) * E * D₁) * star (U : Mat) := by
-                  rw [← Matrix.mul_assoc ((U : Mat) * (1 - D₁) * E) D₁]
-                  congr 1
-                  rw [Matrix.mul_assoc (U : Mat) (1 - D₁) E,
-                    Matrix.mul_assoc (U : Mat) ((1 - D₁) * E) D₁]
+                  simp only [Matrix.mul_assoc]
             _ = (U : Mat) * E * star (U : Mat) := by
                   rw [hDE]
         set S₀ := Finset.univ.filter (fun i : Fin D => eig i = 0)
@@ -461,7 +458,7 @@ private theorem finrank_range_block_compression_ge
           change LinearIndependent ℂ (fun p : ↥S₀ × ↥S₁ => (fam p : Mat))
           have hfam_eq : (fun p : ↥S₀ × ↥S₁ => (fam p : Mat)) =
               (fun M : Mat => (U : Mat) * M * star (U : Mat)) ∘
-                (fun p : ↥S₀ × ↥S₁ => Matrix.single p.1.1 p.2.1 (1 : ℂ)) := by
+                (fun p : ↥S₀ × ↥S₁ => Matrix.single p.1.val p.2.val (1 : ℂ)) := by
             ext ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
             rfl
           rw [hfam_eq]
@@ -482,12 +479,12 @@ private theorem finrank_range_block_compression_ge
               LinearMap.mulRight_apply, Matrix.mul_assoc]
           rw [hfam_eq2]
           apply LinearIndependent.map' _ conjMap hconj_ker
-          let ι : ↥S₀ × ↥S₁ → Fin D × Fin D := fun p => (p.1.1, p.2.1)
+          let ι : ↥S₀ × ↥S₁ → Fin D × Fin D := fun p => (p.1.val, p.2.val)
           have hι_inj : Function.Injective ι := by
             intro ⟨a₁, b₁⟩ ⟨a₂, b₂⟩ h
             simp only [ι, Prod.mk.injEq] at h
             exact Prod.ext (Subtype.ext h.1) (Subtype.ext h.2)
-          have hv_eq : (fun p : ↥S₀ × ↥S₁ => Matrix.single p.1.1 p.2.1 (1 : ℂ)) =
+          have hv_eq : (fun p : ↥S₀ × ↥S₁ => Matrix.single p.1.val p.2.val (1 : ℂ)) =
               (fun ij : Fin D × Fin D => Matrix.stdBasis ℂ (Fin D) (Fin D) ij) ∘ ι := by
             ext ⟨⟨a, _⟩, ⟨b, _⟩⟩
             simp [ι, Matrix.stdBasis_eq_single]

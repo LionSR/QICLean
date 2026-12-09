@@ -135,10 +135,12 @@ theorem integral_exp_mul_sinhRatioDensity_shift (hs : s ∈ Ioo (0 : ℝ) (1 / 2
   -- Integrability of the shifted integrand.
   have hint₀ : Integrable fun x : ℝ ↦ f ((x : ℂ) + σ * I) := by
     have hcont : Continuous fun x : ℝ ↦ f ((x : ℂ) + σ * I) := by
+      have hn : Continuous fun x : ℝ ↦ fourierNumer (s / 2) z ((x : ℂ) + σ * I) :=
+        hdiff.continuous.comp (by fun_prop)
+      have hd : Continuous fun x : ℝ ↦ densityDenom (s / 2) ((x : ℂ) + σ * I) :=
+        (differentiable_densityDenom _).continuous.comp (by fun_prop)
       rw [hfdiv]
-      refine Continuous.div (hdiff.continuous.comp (by fun_prop))
-        ((differentiable_densityDenom _).continuous.comp (by fun_prop)) fun x ↦ ?_
-      exact densityDenom_half_ne_zero hs (hstrip x σ le_rfl)
+      exact hn.div hd fun x ↦ densityDenom_half_ne_zero hs (hstrip x σ le_rfl)
     refine ((Real.integrable_sinhRatioDensity (by norm_num : (1 / 4 : ℝ) ∈ Ioo 0 (1 / 2))).const_mul
       K).mono' hcont.aestronglyMeasurable (Eventually.of_forall fun x ↦ hbound x σ le_rfl)
   have hint : Integrable fun x : ℝ ↦ f x := integrable_fourierIntegrand hs2 z

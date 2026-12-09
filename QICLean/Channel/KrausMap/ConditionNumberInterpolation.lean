@@ -387,8 +387,8 @@ theorem exists_isKrausCP_unital_map_smul_iff_conditionNumber_le
     · rw [LinearMap.add_apply, measurePrepareMap_apply hψ₁, measurePrepareMap_apply hψ₂,
         dotProduct_mulVec_of_mulVec_eq hψ₁ hPψ₁, dotProduct_mulVec_of_mulVec_eq hψ₂ hPψ₂]
       ext i j
-      simp only [Q₁, Q₂, c, add_apply, smul_apply, sub_apply, one_apply, smul_eq_mul,
-        Complex.real_smul]
+      simp only [Q₁, Q₂, c, Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply,
+        Matrix.one_apply, smul_eq_mul, Complex.real_smul]
       have hne : ((M - m : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (sub_pos.mpr hlt).ne'
       push_cast at hne ⊢
       field_simp

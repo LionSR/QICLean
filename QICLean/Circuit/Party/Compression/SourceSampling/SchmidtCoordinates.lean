@@ -69,10 +69,10 @@ lines 383–434. -/
 abbrev PartialSchmidtCoordinates (A : P → Bool) (w : SourceCircuit X Y)
     (S : Finset w.sourceLocations) :=
   ∀ i : selectedPartialSlots A w S,
-    Fin (min (w.sourceDims (partialSlotEquiv A w i.1).1).1
-      (w.sourceDims (partialSlotEquiv A w i.1).1).2) ×
-    Fin (min (w.sourceDims (partialSlotEquiv A w i.1).1).1
-      (w.sourceDims (partialSlotEquiv A w i.1).1).2)
+    Fin (min (w.sourceDims (partialSlotEquiv A w i.val).val).1
+      (w.sourceDims (partialSlotEquiv A w i.val).val).2) ×
+    Fin (min (w.sourceDims (partialSlotEquiv A w i.val).val).1
+      (w.sourceDims (partialSlotEquiv A w i.val).val).2)
 
 /-- The partial Schmidt coordinates read at the selected positions, when every selected position
 has an affected endpoint. Source: Theorem 5.2, `04-compression.tex`, lines 383–434. -/
@@ -81,8 +81,8 @@ noncomputable def partialSchmidtCoordinateEquiv (A : P → Bool) (w : SourceCirc
     (hS : ∀ e ∈ S, A (w.endpoints e).1 = true ∨ A (w.endpoints e).2 = true) :
     PartialSchmidtCoordinates A w S ≃ CorrectedSchmidtCoordinates w S :=
   Equiv.piCongrLeft
-    (fun e : S ↦ Fin (min (w.sourceDims e.1).1 (w.sourceDims e.1).2) ×
-      Fin (min (w.sourceDims e.1).1 (w.sourceDims e.1).2))
+    (fun e : S ↦ Fin (min (w.sourceDims e.val).1 (w.sourceDims e.val).2) ×
+      Fin (min (w.sourceDims e.val).1 (w.sourceDims e.val).2))
     (selectedPartialSlotEquiv A w S hS)
 
 /-- The reindexed coordinates at the position of a selected slot are those of the slot. -/
@@ -110,9 +110,9 @@ noncomputable def partialSchmidtSourceVectors (ξ : Choices A w)
     EuclideanSpace ℂ ((partialSlotBases A w).left i × (partialSlotBases A w).right i) :=
   if h : i ∈ selectedPartialSlots A w S then
     EuclideanSpace.vecKron
-      (WithLp.toLp 2 fun x ↦ E (partialSlotEquiv A w i).1 (partialSlotChoice A w ξ i) x
+      (WithLp.toLp 2 fun x ↦ E (partialSlotEquiv A w i).val (partialSlotChoice A w ξ i) x
         (u ⟨i, h⟩).1)
-      (WithLp.toLp 2 fun x ↦ F (partialSlotEquiv A w i).1 (partialSlotChoice A w ξ i) x
+      (WithLp.toLp 2 fun x ↦ F (partialSlotEquiv A w i).val (partialSlotChoice A w ξ i) x
         (u ⟨i, h⟩).2)
   else partialSlotVector A w ξ i
 
@@ -148,9 +148,9 @@ theorem correctedSourceTerm_gaussian_eq_sum
       ∑ ξ, ∑ ζ, (coefficient A w ξ * conj (coefficient A w ζ)) •
         ∑ u : PartialSchmidtCoordinates A w S, ∑ v : PartialSchmidtCoordinates A w S,
           (∏ i : selectedPartialSlots A w S,
-            sourceCorrection k (lam _ (partialSlotChoice A w ξ i.1))
-              (lam _ (partialSlotChoice A w ζ i.1))
-              (ω _ (partialSlotChoice A w ξ i.1, partialSlotChoice A w ζ i.1)) (u i) (v i)) •
+            sourceCorrection k (lam _ (partialSlotChoice A w ξ i.val))
+              (lam _ (partialSlotChoice A w ζ i.val))
+              (ω _ (partialSlotChoice A w ξ i.val, partialSlotChoice A w ζ i.val)) (u i) (v i)) •
             (partialSchmidtMatrix A w S E F ξ u * ρ * (partialSchmidtMatrix A w S E F ζ v)ᴴ) := by
   classical
   rw [correctedSourceTerm_eq_sourceContraction A w S hS]
@@ -158,10 +158,10 @@ theorem correctedSourceTerm_gaussian_eq_sum
   simp_rw [sourceGaussianCorrection_eq_kroneckerSandwich w k lam E F hsource]
   have h := Word.sourceContraction_preparedDensityCoefficient_selected_frames (partialSlots A w)
     (partialSlotBases A w) (blockSystem (affectedOwner A) X)
-    (fun i j ↦ WithLp.toLp 2 fun x ↦ E (partialSlotEquiv A w i).1 (partialSlotChoice A w ξ i) x j)
-    (fun i j ↦ WithLp.toLp 2 fun x ↦ F (partialSlotEquiv A w i).1 (partialSlotChoice A w ξ i) x j)
-    (fun i j ↦ WithLp.toLp 2 fun x ↦ E (partialSlotEquiv A w i).1 (partialSlotChoice A w ζ i) x j)
-    (fun i j ↦ WithLp.toLp 2 fun x ↦ F (partialSlotEquiv A w i).1 (partialSlotChoice A w ζ i) x j)
+    (fun i j ↦ WithLp.toLp 2 fun x ↦ E (partialSlotEquiv A w i).val (partialSlotChoice A w ξ i) x j)
+    (fun i j ↦ WithLp.toLp 2 fun x ↦ F (partialSlotEquiv A w i).val (partialSlotChoice A w ξ i) x j)
+    (fun i j ↦ WithLp.toLp 2 fun x ↦ E (partialSlotEquiv A w i).val (partialSlotChoice A w ζ i) x j)
+    (fun i j ↦ WithLp.toLp 2 fun x ↦ F (partialSlotEquiv A w i).val (partialSlotChoice A w ζ i) x j)
     (partialSlotVector A w ξ) (partialSlotVector A w ζ) (selectedPartialSlots A w S)
     (fun i ↦ sourceCorrection k (lam _ (partialSlotChoice A w ξ i))
       (lam _ (partialSlotChoice A w ζ i))
@@ -192,9 +192,9 @@ theorem correctedSourceTerm_gaussian_euclideanOuterProduct_eq_sum
       ∑ ξ, ∑ ζ, (coefficient A w ξ * conj (coefficient A w ζ)) •
         ∑ u : PartialSchmidtCoordinates A w S, ∑ v : PartialSchmidtCoordinates A w S,
           (∏ i : selectedPartialSlots A w S,
-            sourceCorrection k (lam _ (partialSlotChoice A w ξ i.1))
-              (lam _ (partialSlotChoice A w ζ i.1))
-              (ω _ (partialSlotChoice A w ξ i.1, partialSlotChoice A w ζ i.1)) (u i) (v i)) •
+            sourceCorrection k (lam _ (partialSlotChoice A w ξ i.val))
+              (lam _ (partialSlotChoice A w ζ i.val))
+              (ω _ (partialSlotChoice A w ξ i.val, partialSlotChoice A w ζ i.val)) (u i) (v i)) •
             euclideanOuterProduct (partialSchmidtOutput A w S E F ξ u ψ)
               (partialSchmidtOutput A w S E F ζ v φ) := by
   rw [correctedSourceTerm_gaussian_eq_sum A w S E F hS k lam hsource]
@@ -219,9 +219,9 @@ noncomputable def gaussianSchmidtBranchDensity (k : ℕ)
     Matrix (Config Y) (Config Y) ℂ :=
   ∑ u : PartialSchmidtCoordinates A w S, ∑ v : PartialSchmidtCoordinates A w S,
     (∏ i : selectedPartialSlots A w S,
-      sourceCorrection k (lam _ (partialSlotChoice A w ξ i.1))
-        (lam _ (partialSlotChoice A w ζ i.1))
-        (ω _ (partialSlotChoice A w ξ i.1, partialSlotChoice A w ζ i.1)) (u i) (v i)) •
+      sourceCorrection k (lam _ (partialSlotChoice A w ξ i.val))
+        (lam _ (partialSlotChoice A w ζ i.val))
+        (ω _ (partialSlotChoice A w ξ i.val, partialSlotChoice A w ζ i.val)) (u i) (v i)) •
       euclideanOuterProduct (partialSchmidtOutput A w S E F ξ u ψ)
         (partialSchmidtOutput A w S E F ζ v φ)
 
@@ -241,10 +241,13 @@ theorem gaussianSchmidtBranchDensity_eq_sum_original
     gaussianSchmidtBranchDensity A w S k lam E F ω ψ φ ξ ζ =
       ∑ u : CorrectedSchmidtCoordinates w S, ∑ v : CorrectedSchmidtCoordinates w S,
         (∏ s : S, sourceCorrection k
-          (lam s.1 (choiceAt A w ξ s.1.1 (isTouched_of_source_endpoint A w s.1 (hS s.1 s.2))))
-          (lam s.1 (choiceAt A w ζ s.1.1 (isTouched_of_source_endpoint A w s.1 (hS s.1 s.2))))
-          (ω s.1 (choiceAt A w ξ s.1.1 (isTouched_of_source_endpoint A w s.1 (hS s.1 s.2)),
-            choiceAt A w ζ s.1.1 (isTouched_of_source_endpoint A w s.1 (hS s.1 s.2))))
+          (lam s.val (choiceAt A w ξ s.val.1
+            (isTouched_of_source_endpoint A w s.val (hS s.val s.property))))
+          (lam s.val (choiceAt A w ζ s.val.1
+            (isTouched_of_source_endpoint A w s.val (hS s.val s.property))))
+          (ω s.val (choiceAt A w ξ s.val.1
+              (isTouched_of_source_endpoint A w s.val (hS s.val s.property)),
+            choiceAt A w ζ s.val.1 (isTouched_of_source_endpoint A w s.val (hS s.val s.property))))
           (u s) (v s)) •
           euclideanOuterProduct
             (partialSchmidtOutput A w S E F ξ ((partialSchmidtCoordinateEquiv A w S hS).symm u) ψ)

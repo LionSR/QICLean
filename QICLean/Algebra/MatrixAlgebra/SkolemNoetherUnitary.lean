@@ -215,7 +215,7 @@ noncomputable def blockComponentStarAlgEquiv
 noncomputable abbrev matrixReindexStarAlgEquiv
     {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     (p : m ≃ n) : Matrix m m ℂ ≃⋆ₐ[ℂ] Matrix n n ℂ :=
-  reindexStarAlgEquiv p
+  reindexStarAlgEquiv ℂ ℂ p
 
 /-- The restriction of a product star-algebra equivalence to each supplied
 pair of equally sized simple matrix summands is implemented by a unitary.
@@ -245,7 +245,7 @@ theorem exists_unitary_block_implementers_of_starAlgEquiv_pi_matrix
             (U : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ) *
               Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i)) M *
                 (U : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ)ᴴ := by
-    let reindexEquiv := reindexStarAlgEquiv (finCongr (hDim i))
+    let reindexEquiv := reindexStarAlgEquiv ℂ ℂ (finCongr (hDim i))
     let componentEquiv := blockComponentStarAlgEquiv T sigma hsigma i
     let automorphism := reindexEquiv.symm.trans componentEquiv
     obtain ⟨U, hU⟩ := exists_unitary_conj_of_starAlgEquiv_matrix automorphism

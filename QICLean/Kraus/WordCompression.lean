@@ -138,7 +138,8 @@ lemma exists_reachableSpan_eq_succ (B : Fin n → Matrix (Fin D) (Fin D) ℂ)
   have hd_le_R0 : d ≤ Module.finrank ℂ (reachableSpan B V 0) := by
     have hfin := LinearMap.finrank_range_of_inj hVinj
     have hmono := Submodule.finrank_mono hrange_le
-    simpa [Vlin, hfin] using hmono
+    rw [hfin] at hmono
+    simpa using hmono
   have hdim : ∀ k ≤ D - d + 1,
       d + k ≤ Module.finrank ℂ (reachableSpan B V k) := by
     intro k hk
@@ -295,7 +296,7 @@ noncomputable def invariantSubquotient_of_finiteWordCompression
   · rw [LinearMap.range_eq_top]
     intro x
     refine ⟨⟨V *ᵥ x, image_mem_reachableSpan B V m x⟩, ?_⟩
-    simp [q, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hWV]
+    simp [q, Matrix.mulVec_mulVec, hWV]
   · intro i x
     change W *ᵥ (B i *ᵥ x) = A i *ᵥ (W *ᵥ x)
     exact reachable_q_intertwines

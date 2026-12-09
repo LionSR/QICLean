@@ -247,10 +247,9 @@ theorem norm_phaseDifference_le (htr : ρ.trace = 1) (u : ℝ) :
     change ((1 : Matrix X X ℂ) ⊗ₖ kerProj hUFP.1) * (hatPhase hρH u * sqrtSpec hρH) = 0
     have hcomm : hatPhase hρH u * sqrtSpec hρH = sqrtSpec hρH * hatPhase hρH u := by
       rw [hatPhase, sqrtSpec, spectralFun_mul, spectralFun_mul, mul_comm]
-    have h0 := one_kronecker_kerProj_mul_sqrtSpec hρ hUFP.1
-    rw [hcomm, ← Matrix.mul_assoc]
-    erw [h0]
-    rw [Matrix.zero_mul])
+    have h0 : ((1 : Matrix X X ℂ) ⊗ₖ kerProj hUFP.1) * sqrtSpec hρH = 0 :=
+      one_kronecker_kerProj_mul_sqrtSpec hρ hUFP.1
+    rw [hcomm, ← Matrix.mul_assoc, h0, Matrix.zero_mul])
   -- the `xU` phase
   have hXU := tendsto_phaseFam_mul (X := X) (U := U) (F := F) hsP (c := Fintype.card F) hcF u
     (embedFLin (X := X) (U := U) (F := F)) hP (embedF_kerProj_mul_sqrtSpec hρ)
@@ -366,10 +365,8 @@ theorem norm_kronecker_one_mulVec {S : Type*} [Fintype S] [DecidableEq S]
     mulVec_mulVec, dotProduct_mulVec_eq_trace, conjTranspose_kronecker, conjTranspose_one,
     ← mul_kronecker_mul, Matrix.one_mul, trace_mul_comm, ← trace_partialTraceRight_mul,
     conjTranspose_mul, sqrtSpec_conjTranspose]
-  conv_rhs => rw [Matrix.mul_assoc, trace_mul_comm]
-  simp only [Matrix.mul_assoc]
-  erw [sqrtSpec_mul_self hρ]
-  rw [trace_mul_comm, Matrix.mul_assoc]
+  conv_rhs => rw [← Matrix.mul_assoc, trace_mul_comm, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+    sqrtSpec_mul_self hρ, Matrix.mul_assoc]
 
 /-- **Marginal-phase comparison** (area-law manuscript, Lemma 5.2,
 `lem:conditional-phases`, `04-conditional.tex`, lines 321–339).  Let `θ` be a unit vector

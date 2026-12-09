@@ -39,8 +39,9 @@ Moved from TNLean, `TNLean/Algebra/BlockTriangularWord.lean` at commit `49b78ed8
   the biorthogonality relations `Matrix.blockProj_mul_blockEmbed_self`,
   `Matrix.blockProj_mul_blockEmbed_of_ne`, `Matrix.blockProj_mul_mul_blockEmbed`, and the
   reassembly identity `Matrix.sum_blockEmbed_mul_mul_blockProj`.
-* `Matrix.StrictBlockTriangular` and `Matrix.evalWord_eq_zero_of_strictBlockTriangular` — a
-  product of as many strictly block upper-triangular matrices as there are blocks vanishes.
+* `Matrix.evalWord_eq_zero_of_strictBlockTriangular` — a product of as many strictly block
+  upper-triangular matrices (Mathlib's `Matrix.StrictBlockTriangular` for the labelling
+  `fun x => b x.1`) as there are blocks vanishes.
 
 ## References
 
@@ -229,18 +230,13 @@ section Strict
 
 variable {α : Type*} [LinearOrder α]
 
-/-- Strictly block upper triangular for the block labelling `b`: entries whose column block
-label is at most their row block label vanish. -/
-def StrictBlockTriangular (b : o → α) (M : Matrix (Σ k, Fin (n k)) (Σ k, Fin (n k)) ℂ) : Prop :=
-  ∀ ⦃x y⦄, b y.1 ≤ b x.1 → M x y = 0
-
 variable {b : o → α}
 
 omit [Fintype o] [DecidableEq o] in
 theorem strictBlockTriangular_of_blockTriangular_of_blockDiag'_eq_zero
     (hb : Function.Injective b) {M : Matrix (Σ k, Fin (n k)) (Σ k, Fin (n k)) ℂ}
     (hM : M.BlockTriangular fun x => b x.1) (hd : ∀ k, M.blockDiag' k = 0) :
-    StrictBlockTriangular b M := by
+    M.StrictBlockTriangular fun x => b x.1 := by
   rintro ⟨kx, ix⟩ ⟨ky, iy⟩ hxy
   rcases hxy.lt_or_eq with hlt | heq
   · exact hM hlt
@@ -252,7 +248,7 @@ omit [Fintype o] in
 theorem StrictBlockTriangular.sub_blockDiagonal'_blockDiag' (hb : Function.Injective b)
     {M : Matrix (Σ k, Fin (n k)) (Σ k, Fin (n k)) ℂ}
     (hM : M.BlockTriangular fun x => b x.1) :
-    StrictBlockTriangular b (M - Matrix.blockDiagonal' M.blockDiag') := by
+    (M - Matrix.blockDiagonal' M.blockDiag').StrictBlockTriangular fun x => b x.1 := by
   have hdiag : (Matrix.blockDiagonal' M.blockDiag').BlockTriangular fun x => b x.1 := by
     rintro ⟨kx, ix⟩ ⟨ky, iy⟩ hlt
     have hne : kx ≠ ky := by
@@ -273,7 +269,7 @@ variable {r : ℕ} {b : o → Fin r}
 matrices: `m` letters move the block label up by at least `m`. -/
 theorem entry_evalWord_eq_zero_of_lt
     {R : ι → Matrix (Σ k, Fin (n k)) (Σ k, Fin (n k)) ℂ}
-    (hR : ∀ i, StrictBlockTriangular b (R i)) :
+    (hR : ∀ i, (R i).StrictBlockTriangular fun x => b x.1) :
     ∀ (w : List ι) (x y : Σ k, Fin (n k)),
       (b y.1 : ℕ) < (b x.1 : ℕ) + w.length → Kraus.evalWord R w x y = 0 := by
   intro w
@@ -301,7 +297,7 @@ theorem entry_evalWord_eq_zero_of_lt
 `r` values vanishes. -/
 theorem evalWord_eq_zero_of_strictBlockTriangular
     {R : ι → Matrix (Σ k, Fin (n k)) (Σ k, Fin (n k)) ℂ}
-    (hR : ∀ i, StrictBlockTriangular b (R i)) (w : List ι) (hw : r ≤ w.length) :
+    (hR : ∀ i, (R i).StrictBlockTriangular fun x => b x.1) (w : List ι) (hw : r ≤ w.length) :
     Kraus.evalWord R w = 0 := by
   ext x y
   have hy : (b y.1 : ℕ) < r := (b y.1).isLt
@@ -353,7 +349,7 @@ theorem entry_evalWord_eq_zero_of_blockDiag'_eq_zero (hb : Function.Injective b)
         obtain ⟨kx, jx⟩ := x
         obtain rfl : kz = kx := hb hzx
         have h0 := congrFun (congrFun (hdiag kz le_rfl hxy i) jx) jz
-        rw [blockDiag'_apply, zero_apply] at h0
+        rw [blockDiag'_apply, Matrix.zero_apply] at h0
         rw [h0, zero_mul]
       · have hzx' : (b x.1 : ℕ) < (b z.1 : ℕ) := Fin.lt_def.mp hzx
         have hzy : (b y.1 : ℕ) < (b z.1 : ℕ) + w'.length := by omega

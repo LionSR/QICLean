@@ -77,7 +77,7 @@ eigenvalues. -/
 theorem rank_eq_card_eigenvalues_ne_zero {H : Mat} (hH : H.IsHermitian) :
     H.rank = (Finset.univ.filter fun r : Fin D ↦ hH.eigenvalues r ≠ 0).card := by
   let U : Mat := hH.eigenvectorUnitary
-  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.2
+  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.property
   let Dmat : Mat := Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues)
   have hspec : H = U * Dmat * Uᴴ := by
     simpa only [U, Dmat, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using
@@ -97,14 +97,14 @@ theorem rank_eq_card_eigenvalues_ne_zero {H : Mat} (hH : H.IsHermitian) :
       · rintro ⟨_, ⟨w, rfl⟩, rfl⟩; obtain ⟨v, hv⟩ := hUh_surj w
         exact ⟨v, by change (U * Dmat * Uᴴ) *ᵥ v = U *ᵥ (Dmat *ᵥ w)
                      rw [mul_assoc, ← mulVec_mulVec, ← mulVec_mulVec, show Uᴴ *ᵥ v = w from hv]⟩
-    change Module.finrank ℂ (LinearMap.range (U * Dmat * Uᴴ).mulVecLin) = _
-    rw [hran, show (LinearMap.range Dmat.mulVecLin).map U.mulVecLin =
+    rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin, hran,
+        show (LinearMap.range Dmat.mulVecLin).map U.mulVecLin =
           LinearMap.range (U.mulVecLin.domRestrict (LinearMap.range Dmat.mulVecLin)) by
             ext y; simp,
-        LinearMap.finrank_range_of_inj fun _ _ h ↦ Subtype.ext (hU_inj h)]; rfl
+        LinearMap.finrank_range_of_inj fun _ _ h ↦ Subtype.ext (hU_inj h)]
   set Snz := Finset.univ.filter fun r : Fin D ↦ hH.eigenvalues r ≠ 0
   have hDran : LinearMap.range Dmat.mulVecLin =
-      Submodule.span ℂ (Set.range fun r : ↥Snz ↦ (Pi.single r.1 (1 : ℂ) : Fin D → ℂ)) := by
+      Submodule.span ℂ (Set.range fun r : ↥Snz ↦ (Pi.single r.val (1 : ℂ) : Fin D → ℂ)) := by
     refine le_antisymm ?_ ?_
     · rintro _ ⟨v, rfl⟩
       have hdecomp : Dmat *ᵥ v =
@@ -133,7 +133,7 @@ theorem rank_eq_card_eigenvalues_ne_zero {H : Mat} (hH : H.IsHermitian) :
           RCLike.ofReal_eq_complex_ofReal, Pi.smul_apply, smul_eq_mul, Pi.single_eq_same,
           mul_one, mul_inv_cancel₀ hne]
       · simp [Dmat, Pi.single_eq_of_ne hi]
-  have hli : LinearIndependent ℂ (fun r : ↥Snz ↦ (Pi.single r.1 (1 : ℂ) : Fin D → ℂ)) := by
+  have hli : LinearIndependent ℂ (fun r : ↥Snz ↦ (Pi.single r.val (1 : ℂ) : Fin D → ℂ)) := by
     rw [Fintype.linearIndependent_iff]; intro c hc ⟨r, hr⟩
     have h0 := congrFun hc r
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at h0
@@ -141,7 +141,8 @@ theorem rank_eq_card_eigenvalues_ne_zero {H : Mat} (hH : H.IsHermitian) :
       (fun s _ hne ↦ by simp [Pi.single_eq_of_ne (fun h ↦ hne (Subtype.ext h.symm))])
       (fun h ↦ absurd (Finset.mem_univ _) h)] at h0
     simpa using h0
-  rw [hHrank]; change Module.finrank ℂ (LinearMap.range Dmat.mulVecLin) = Snz.card
+  rw [hHrank]; simp only [← Matrix.finrank_range_mulVecLin]; change Module.finrank ℂ
+      (LinearMap.range Dmat.mulVecLin) = Snz.card
   rw [hDran, finrank_span_eq_card hli, Fintype.card_coe]
 
 /-! ### General-\(D\) Hermitian inertia \(\ge (2, 2)\) -/
@@ -222,11 +223,11 @@ theorem bijective_domRestrict_eigenSubspace_of_rank_four_inertia_two_two {ι : T
       Submodule.span ℂ {v | ∃ r : Fin 6, hH.eigenvalues r < 0 ∧
         v = (hH.eigenvectorUnitary : Mat6).col r}
     Module.finrank ℂ Epos = 2 ∧ Module.finrank ℂ Eneg = 2 ∧
-      Function.Bijective (fun A : wordSpan K 1 ↦ A.1.mulVecLin.domRestrict Epos) ∧
-      Function.Bijective (fun A : wordSpan K 1 ↦ A.1.mulVecLin.domRestrict Eneg) := by
+      Function.Bijective (fun A : wordSpan K 1 ↦ A.val.mulVecLin.domRestrict Epos) ∧
+      Function.Bijective (fun A : wordSpan K 1 ↦ A.val.mulVecLin.domRestrict Eneg) := by
   intro Epos Eneg
   let U : Mat6 := hH.eigenvectorUnitary
-  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.2
+  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.property
   have hU_inj : Function.Injective U.mulVecLin := fun a b hab ↦ by
     have := congrArg (Uᴴ *ᵥ ·) (show U *ᵥ a = U *ᵥ b from hab)
     simpa [mulVec_mulVec, hUhU] using this
@@ -241,8 +242,8 @@ theorem bijective_domRestrict_eigenSubspace_of_rank_four_inertia_two_two {ι : T
       Module.finrank ℂ (Submodule.span ℂ {v : Fin 6 → ℂ | ∃ r ∈ S, v = U.col r}) = S.card :=
     fun S ↦ by
       have hset : ({v : Fin 6 → ℂ | ∃ r ∈ S, v = U.col r} : Set (Fin 6 → ℂ)) =
-          Set.range (fun r : ↥S ↦ U.col r.1) := by ext v; simp [eq_comm]
-      have hliS : LinearIndependent ℂ (fun r : ↥S ↦ U.col r.1) :=
+          Set.range (fun r : ↥S ↦ U.col r.val) := by ext v; simp [eq_comm]
+      have hliS : LinearIndependent ℂ (fun r : ↥S ↦ U.col r.val) :=
         hcol_li.comp Subtype.val Subtype.val_injective
       rw [hset, finrank_span_eq_card hliS, Fintype.card_coe]
   have hEpos2 : Module.finrank ℂ Epos = 2 := by
@@ -277,19 +278,20 @@ theorem bijective_domRestrict_eigenSubspace_of_rank_four_inertia_two_two {ι : T
       simp only [trace, diag, mul_diagonal, Complex.ofReal_sum, Complex.ofReal_mul,
         Function.comp_apply, RCLike.ofReal_eq_complex_ofReal]
       refine Finset.sum_congr rfl fun r _ ↦ ?_
-      rw [mul_comm (hH.eigenvalues r : ℂ)]; congr 1
+      rw [mul_comm (hH.eigenvalues r : ℂ)]; refine congrArg (· * _) ?_
       have hdiag : ((A * U)ᴴ * (A * U)) r r = dotProduct (star (A *ᵥ U.col r)) (A *ᵥ U.col r) := by
-        simp only [mul_apply, conjTranspose_apply, dotProduct, Pi.star_apply, mulVec, col_apply]
+        simp only [Matrix.mul_apply, conjTranspose_apply, dotProduct, Pi.star_apply, mulVec,
+          col_apply]
       rw [hdiag, Matrix.dotProduct_star_self_ofReal, Matrix.dotProduct_star_self_re,
         Complex.ofReal_sum]
     rw [hC] at htr0; exact_mod_cast htr0
   have hbij_of_van : ∀ (S : Submodule ℂ (Fin 6 → ℂ)) (hS2 : Module.finrank ℂ S = 2),
       (∀ A ∈ wordSpan K 1, A.mulVecLin.domRestrict S = 0 →
         ∀ r : Fin 6, hH.eigenvalues r ≠ 0 → A *ᵥ U.col r = 0) →
-      Function.Bijective (fun A : wordSpan K 1 ↦ A.1.mulVecLin.domRestrict S) :=
+      Function.Bijective (fun A : wordSpan K 1 ↦ A.val.mulVecLin.domRestrict S) :=
     fun S hS2 hkill ↦ by
       let res : wordSpan K 1 →ₗ[ℂ] (S →ₗ[ℂ] (Fin 6 → ℂ)) :=
-        { toFun := fun A ↦ A.1.mulVecLin.domRestrict S
+        { toFun := fun A ↦ A.val.mulVecLin.domRestrict S
           map_add' := fun _ _ ↦ LinearMap.ext fun v ↦ by simp
           map_smul' := fun _ _ ↦ LinearMap.ext fun v ↦ by simp }
       have hinj : Function.Injective res := (injective_iff_map_eq_zero _).mpr fun ⟨A, hA⟩ h0 ↦
@@ -305,8 +307,8 @@ theorem bijective_domRestrict_eigenSubspace_of_rank_four_inertia_two_two {ι : T
             have := Submodule.finrank_mono hle
             rw [hfin_span Snz, ← rank_eq_card_eigenvalues_ne_zero hH, hH4] at this; exact this
           have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-          rw [Module.finrank_pi, Fintype.card_fin] at hrn
-          have := hno2 A hA hAne; change A.rank + _ = 6 at hrn; omega
+          rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+          have := hno2 A hA hAne; omega
       have hfin : Module.finrank ℂ (wordSpan K 1) = Module.finrank ℂ (S →ₗ[ℂ] (Fin 6 → ℂ)) := by
         rw [Module.finrank_linearMap ℂ ℂ S (Fin 6 → ℂ), hS2, Module.finrank_pi, Fintype.card_fin]
         exact hr12
@@ -352,6 +354,56 @@ theorem bijective_domRestrict_eigenSubspace_of_rank_four_inertia_two_two {ι : T
 
 /-! ### Existence of a rank-\(4\) \((2, 2)\) Hermitian witness at \(D = 6, r \ge 12\) -/
 
+/-- A matrix `X` with `X R = X` for an idempotent `R` of larger rank kills a nonzero vector of
+the range of `R`. -/
+private lemma exists_ne_zero_mulVec_eq_zero_of_rank_lt_hi {X R : Mat6} (hRidem : R * R = R)
+    (hXR : X * R = X) (hlt : X.rank < R.rank) :
+    ∃ w : Fin 6 → ℂ, w ≠ 0 ∧ R *ᵥ w = w ∧ X *ᵥ w = 0 := by
+  let g := X.mulVecLin.domRestrict (LinearMap.range R.mulVecLin)
+  have hg_ran : LinearMap.range g = LinearMap.range X.mulVecLin := by
+    ext y; exact ⟨by rintro ⟨⟨v, _⟩, rfl⟩; exact ⟨v, rfl⟩,
+      by rintro ⟨v, rfl⟩; exact ⟨⟨R *ᵥ v, ⟨v, rfl⟩⟩, by
+        change X *ᵥ (R *ᵥ v) = X *ᵥ v
+        rw [mulVec_mulVec, hXR]⟩⟩
+  have hker_ne : LinearMap.ker g ≠ ⊥ := fun h0 ↦ by
+    have hrn := LinearMap.finrank_range_add_finrank_ker g
+    rw [hg_ran, h0, finrank_bot, add_zero, Matrix.finrank_range_mulVecLin,
+      Matrix.finrank_range_mulVecLin] at hrn
+    omega
+  obtain ⟨⟨w, hwR⟩, hwker, hwne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker_ne
+  refine ⟨w, fun h0 ↦ hwne (Subtype.ext h0), ?_, hwker⟩
+  obtain ⟨t, ht⟩ := hwR
+  rw [← ht, mulVecLin_apply, mulVec_mulVec, hRidem]
+
+/-- Every complex number is rotated onto the imaginary axis by a nonzero factor. -/
+private lemma exists_ne_zero_re_mul_eq_zero_hi (c : ℂ) : ∃ lam : ℂ, lam ≠ 0 ∧ (lam * c).re = 0 := by
+  by_cases hc : c = 0
+  · exact ⟨1, one_ne_zero, by simp [hc]⟩
+  · refine ⟨Complex.I * star c, mul_ne_zero Complex.I_ne_zero (star_ne_zero.mpr hc), ?_⟩
+    rw [mul_assoc, Complex.star_def, mul_comm (starRingEnd ℂ c) c, Complex.mul_conj]
+    simp [Complex.mul_re]
+
+/-- Two kernel vectors of `H`, one killed by `P` and one not, bound the rank of `H` by `4`. -/
+private lemma rank_le_four_of_two_kernel_vectors_hi {H P : Mat6} {w x : Fin 6 → ℂ} (hw : w ≠ 0)
+    (hPw : P *ᵥ w = 0) (hPx : P *ᵥ x ≠ 0) (hHw : H *ᵥ w = 0) (hHx : H *ᵥ x = 0) :
+    H.rank ≤ 4 := by
+  have hli : LinearIndependent ℂ ![w, x] := by
+    rw [Fintype.linearIndependent_iff]; intro a ha
+    have hsum : a 0 • w + a 1 • x = 0 := by simpa [Fin.sum_univ_two] using ha
+    have hPsum := congrArg (P *ᵥ ·) hsum
+    simp only [mulVec_add, mulVec_smul, hPw, smul_zero, zero_add, mulVec_zero] at hPsum
+    have ha1 : a 1 = 0 := (smul_eq_zero.mp hPsum).resolve_right hPx
+    have ha0 : a 0 = 0 := (smul_eq_zero.mp (by simpa [ha1] using hsum)).resolve_right hw
+    intro i; fin_cases i <;> assumption
+  have hle : Submodule.span ℂ (Set.range ![w, x]) ≤ LinearMap.ker H.mulVecLin := by
+    rw [Submodule.span_le]; rintro _ ⟨i, rfl⟩; fin_cases i
+    · exact hHw
+    · exact hHx
+  have h2 := Submodule.finrank_mono hle
+  rw [finrank_span_eq_card hli, Fintype.card_fin] at h2
+  have hrn := LinearMap.finrank_range_add_finrank_ker H.mulVecLin
+  rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn; omega
+
 /-- **Rank-\(4\) Hermitian witness of exact inertia \((2, 2)\) and Kraus spectral bijections at
 \(D = 6, r \ge 12\) (without trace preservation).** Under \(C_0(E_K) > 0\) at
 \(D = 6, \operatorname{krausRank}(K) \ge 12\), there exists a nonzero Hermitian matrix
@@ -374,8 +426,8 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
         Submodule.span ℂ {v | ∃ r : Fin 6, hH.eigenvalues r < 0 ∧
           v = (hH.eigenvectorUnitary : Mat6).col r}
       Module.finrank ℂ Epos = 2 ∧ Module.finrank ℂ Eneg = 2 ∧
-      Function.Bijective (fun A : wordSpan K 1 ↦ A.1.mulVecLin.domRestrict Epos) ∧
-      Function.Bijective (fun A : wordSpan K 1 ↦ A.1.mulVecLin.domRestrict Eneg) := by
+      Function.Bijective (fun A : wordSpan K 1 ↦ A.val.mulVecLin.domRestrict Epos) ∧
+      Function.Bijective (fun A : wordSpan K 1 ↦ A.val.mulVecLin.domRestrict Eneg) := by
   set W := (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)
   have hW11 : 11 ≤ Module.finrank ℂ W := by
     by_contra h
@@ -403,9 +455,8 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
   have hQidem : Q * Q = Q := by simp [Q, mul_sub, sub_mul, hPidem]
   have hP3 : P.rank = 3 := by
     have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change B.rank + _ = 6 at hrn; change Module.finrank ℂ (LinearMap.range P.mulVecLin) = 3
-    rw [hPrange]; omega
+    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    rw [← Matrix.finrank_range_mulVecLin, hPrange]; omega
   have hQ3 : Q.rank = 3 := by rw [rank_one_sub_idem hPidem, hP3]
   set W₀ := (LinearMap.ker ((rectTwoSidedMul Q Q).domRestrict W)).map W.subtype
   set U' := W₀.map (LinearMap.mulLeft ℂ Q)
@@ -441,51 +492,17 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
   have hZhP : Zᴴ * P = Zᴴ := by simpa [conjTranspose_mul, hPh] using congrArg conjTranspose hPZ
   have hPZQ_eq : P * Z * Q = Mᴴ := by rw [hPZ, ← hQZb, conjTranspose_mul, hQh]
   have hPZQ2 : (P * Z * Q).rank = 2 := by rw [hPZQ_eq, rank_conjTranspose, hMeq2]
-  let gQ := (P * Z * Q).mulVecLin.domRestrict (LinearMap.range Q.mulVecLin)
-  have hgQ_ran : LinearMap.range gQ = LinearMap.range (P * Z * Q).mulVecLin := by
-    ext y; exact ⟨by rintro ⟨⟨v, _⟩, rfl⟩; exact ⟨v, rfl⟩,
-      by rintro ⟨v, rfl⟩; exact ⟨⟨Q *ᵥ v, ⟨v, rfl⟩⟩, by
-        change (P * Z * Q) *ᵥ (Q *ᵥ v) = (P * Z * Q) *ᵥ v
-        rw [mulVec_mulVec, mul_assoc (P * Z), hQidem]⟩⟩
-  have hgQ_ker_ne : LinearMap.ker gQ ≠ ⊥ := fun h0 ↦ by
-    have hrn := LinearMap.finrank_range_add_finrank_ker gQ
-    rw [hgQ_ran, h0, finrank_bot, add_zero] at hrn
-    change (P * Z * Q).rank = Q.rank at hrn; omega
-  obtain ⟨⟨w₀, hw₀Q⟩, hw₀ker, hw₀ne_sub⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hgQ_ker_ne
-  have hw₀ne : w₀ ≠ 0 := fun h0 ↦ hw₀ne_sub (Subtype.ext h0)
-  have hQw₀ : Q *ᵥ w₀ = w₀ := by
-    obtain ⟨t, ht⟩ := hw₀Q; rw [← ht, mulVecLin_apply, mulVec_mulVec, hQidem]
+  obtain ⟨w₀, hw₀ne, hQw₀, hPZQ_w₀⟩ := exists_ne_zero_mulVec_eq_zero_of_rank_lt_hi
+    (X := P * Z * Q) hQidem (by rw [mul_assoc, hQidem]) (by omega)
   have hPw₀ : P *ᵥ w₀ = 0 := by
     have : (1 - P) *ᵥ w₀ = w₀ := hQw₀; rw [sub_mulVec, one_mulVec, sub_eq_self] at this; exact this
-  have hPZQ_w₀ : (P * Z * Q) *ᵥ w₀ = 0 := hw₀ker
-  let gP := (P * Z * Q)ᴴ.mulVecLin.domRestrict (LinearMap.range P.mulVecLin)
   have hPZQh_P : (P * Z * Q)ᴴ * P = (P * Z * Q)ᴴ := by
     simp [conjTranspose_mul, hPh, hQh, mul_assoc, hPidem]
-  have hgP_ran : LinearMap.range gP = LinearMap.range (P * Z * Q)ᴴ.mulVecLin := by
-    ext y; exact ⟨by rintro ⟨⟨v, _⟩, rfl⟩; exact ⟨v, rfl⟩,
-      by rintro ⟨v, rfl⟩; exact ⟨⟨P *ᵥ v, ⟨v, rfl⟩⟩, by
-        change (P * Z * Q)ᴴ *ᵥ (P *ᵥ v) = (P * Z * Q)ᴴ *ᵥ v
-        rw [mulVec_mulVec, hPZQh_P]⟩⟩
-  have hgP_ker_ne : LinearMap.ker gP ≠ ⊥ := fun h0 ↦ by
-    have hrn := LinearMap.finrank_range_add_finrank_ker gP
-    rw [hgP_ran, h0, finrank_bot, add_zero] at hrn
-    change (P * Z * Q)ᴴ.rank = P.rank at hrn; rw [rank_conjTranspose, hPZQ2, hP3] at hrn; omega
-  obtain ⟨⟨v₀, hv₀P⟩, hv₀ker, hv₀ne_sub⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hgP_ker_ne
-  have hv₀ne : v₀ ≠ 0 := fun h0 ↦ hv₀ne_sub (Subtype.ext h0)
-  have hPv₀ : P *ᵥ v₀ = v₀ := by
-    obtain ⟨t, ht⟩ := hv₀P; rw [← ht, mulVecLin_apply, mulVec_mulVec, hPidem]
-  have hPZQh_v₀ : (P * Z * Q)ᴴ *ᵥ v₀ = 0 := hv₀ker
+  obtain ⟨v₀, hv₀ne, hPv₀, hPZQh_v₀⟩ := exists_ne_zero_mulVec_eq_zero_of_rank_lt_hi hPidem
+    hPZQh_P (by rw [rank_conjTranspose]; omega)
+  have hv₀P : v₀ ∈ LinearMap.range P.mulVecLin := ⟨v₀, hPv₀⟩
   let c : ℂ := dotProduct (star v₀) ((P * Z * P) *ᵥ v₀)
-  let lam : ℂ := if c = 0 then 1 else Complex.I * star c
-  have hlam_ne : lam ≠ 0 := by
-    dsimp only [lam]; split_ifs with hc
-    · exact one_ne_zero
-    · exact mul_ne_zero Complex.I_ne_zero (star_ne_zero.mpr hc)
-  have hlam_re : (lam * c).re = 0 := by
-    dsimp only [lam]; split_ifs with hc
-    · simp [hc]
-    · rw [mul_assoc, Complex.star_def, mul_comm (starRingEnd ℂ c) c, Complex.mul_conj]
-      simp [Complex.mul_re]
+  obtain ⟨lam, hlam_ne, hlam_re⟩ := exists_ne_zero_re_mul_eq_zero_hi c
   let H : Mat6 := lam • Z + star lam • Zᴴ
   have hH : H.IsHermitian := by
     change (lam • Z + star lam • Zᴴ)ᴴ = lam • Z + star lam • Zᴴ
@@ -532,7 +549,7 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
       rw [star_mul, mul_comm (star c)]
     rw [hsum, Complex.star_def, Complex.add_conj, hlam_re]; simp
   let ℓv : LinearMap.range P.mulVecLin →ₗ[ℂ] ℂ :=
-    { toFun := fun x ↦ dotProduct (star v₀) x.1
+    { toFun := fun x ↦ dotProduct (star v₀) x.val
       map_add' := fun _ _ ↦ dotProduct_add _ _ _
       map_smul' := fun _ _ ↦ by simp [dotProduct_smul] }
   set Vsub : Submodule ℂ (Fin 6 → ℂ) := (LinearMap.ker ℓv).map (LinearMap.range P.mulVecLin).subtype
@@ -543,8 +560,7 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
     have htop : LinearMap.range ℓv = ⊤ := eq_top_iff.mpr fun a _ ↦
       ⟨(a * (ℓv ⟨v₀, hv₀P⟩)⁻¹) • ⟨v₀, hv₀P⟩, by
         rw [LinearMap.map_smul, smul_eq_mul, mul_assoc, inv_mul_cancel₀ hℓne, mul_one]⟩
-    rw [htop, finrank_top, Module.finrank_self] at hrn
-    change 1 + _ = P.rank at hrn; omega
+    rw [htop, finrank_top, Module.finrank_self, Matrix.finrank_range_mulVecLin] at hrn; omega
   have hS_eq_V : LinearMap.range (P * Z * Q).mulVecLin = Vsub :=
     Submodule.eq_of_le_of_finrank_eq (by
       rintro _ ⟨t, rfl⟩
@@ -552,7 +568,7 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
       change dotProduct (star v₀) ((P * Z * Q) *ᵥ t) = 0
       rw [dotProduct_mulVec, show star v₀ ᵥ* (P * Z * Q) = star ((P * Z * Q)ᴴ *ᵥ v₀) by
             rw [star_mulVec, conjTranspose_conjTranspose], hPZQh_v₀, star_zero, zero_dotProduct])
-      (by rw [hVsub2]; exact hPZQ2)
+      (by rw [hVsub2]; exact ((Matrix.finrank_range_mulVecLin _).trans hPZQ2))
   obtain ⟨u₁, hu₁⟩ : y ∈ LinearMap.range (P * Z * Q).mulVecLin :=
     hS_eq_V.symm ▸ ⟨⟨y, hyP⟩, hy_orth, rfl⟩
   let u : Fin 6 → ℂ := (-lam⁻¹) • (Q *ᵥ u₁)
@@ -569,25 +585,8 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
       hZu, hZhu, smul_zero, add_zero, smul_smul, mul_neg, mul_inv_cancel₀ hlam_ne, neg_one_smul]
   have hHvu : H *ᵥ (v₀ + u) = 0 := by
     rw [mulVec_add, show H *ᵥ v₀ = y from rfl, hHu, add_neg_cancel]
-  have hli_ker : LinearIndependent ℂ ![w₀, v₀ + u] := by
-    rw [Fintype.linearIndependent_iff]; intro a ha
-    have hsum : a 0 • w₀ + a 1 • (v₀ + u) = 0 := by simpa [Fin.sum_univ_two] using ha
-    have hPsum := congrArg (P *ᵥ ·) hsum
-    rw [mulVec_add, mulVec_smul, mulVec_smul, hPw₀, mulVec_add, hPv₀, hPu, add_zero, smul_zero,
-      zero_add, mulVec_zero] at hPsum
-    have ha1 : a 1 = 0 := (smul_eq_zero.mp hPsum).resolve_right hv₀ne
-    have ha0 : a 0 = 0 := (smul_eq_zero.mp (by simpa [ha1] using hsum)).resolve_right hw₀ne
-    intro i; fin_cases i <;> assumption
-  have hker_ge2 : 2 ≤ Module.finrank ℂ (LinearMap.ker H.mulVecLin) := by
-    have hle : Submodule.span ℂ (Set.range ![w₀, v₀ + u]) ≤ LinearMap.ker H.mulVecLin := by
-      rw [Submodule.span_le]; rintro _ ⟨i, rfl⟩; fin_cases i
-      · exact hHw₀
-      · exact hHvu
-    have := Submodule.finrank_mono hle
-    rw [finrank_span_eq_card hli_ker, Fintype.card_fin] at this; exact this
-  have hH_le4 : H.rank ≤ 4 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker H.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn; change H.rank + _ = 6 at hrn; omega
+  have hH_le4 : H.rank ≤ 4 := rank_le_four_of_two_kernel_vectors_hi hw₀ne hPw₀
+    (by rw [mulVec_add, hPv₀, hPu, add_zero]; exact hv₀ne) hHw₀ hHvu
   obtain ⟨hpos_ge2, hneg_ge2⟩ :=
     two_le_pos_neg_eigenvalues_of_isHermitian_mem_orthogonal_confusabilitySpan K hPI hH hHne
       ((LinearMap.BilinForm.mem_orthogonal_iff).mp hHW)

@@ -174,7 +174,7 @@ private theorem bijective_singleSiteOutcome {S : Type} [DecidableEq S] (Γ : Geo
   let L := singleSiteMeasureLayer (Y := Y) Γ s₀
   refine ⟨fun ⟨_, _⟩ ⟨_, _⟩ hij ↦ ?_, fun u ↦ ?_⟩
   · congr 1
-    · funext b; exact (Finset.notMem_empty b.1 b.2).elim
+    · funext b; exact (Finset.notMem_empty b.val b.property).elim
     · funext ⟨t, ht⟩
       by_cases hts : t = s₀
       · subst hts
@@ -184,7 +184,7 @@ private theorem bijective_singleSiteOutcome {S : Type} [DecidableEq S] (Γ : Geo
           dsimp only [L, singleSiteMeasureLayer, Layer.ofOnsite]
           rw [ite_eq_right hts]; exact inferInstanceAs (Subsingleton Unit)
         exact Subsingleton.elim _ _
-  · refine ⟨⟨fun b ↦ (Finset.notMem_empty b.1 b.2).elim, fun ⟨t, _⟩ ↦
+  · refine ⟨⟨fun b ↦ (Finset.notMem_empty b.val b.property).elim, fun ⟨t, _⟩ ↦
       if hts : t = s₀ then cast (by subst hts; simp [singleSiteMeasureLayer, Layer.ofOnsite,
         KrausFamily.measure]) u
       else cast (by simp [singleSiteMeasureLayer, Layer.ofOnsite, hts,
@@ -198,6 +198,65 @@ private theorem absurd_quarter_le_approx_bound {ε a b : ℝ} (hε0 : 0 ≤ ε) 
   have h1 : ε * a * b ≤ ε := by rw [mul_assoc]; exact mul_le_of_le_one_right hε0 hab
   have h2 := mul_le_mul_of_nonneg_right h1 (by linarith : 0 ≤ 1 + 2 * 1 + ε)
   nlinarith
+
+/-- The Hadamard block `hadamardOnTwo d`, reindexed to `Fin d × Unit`, sends `|0⟩` to
+`(|0⟩ + |1⟩) / √2`. -/
+private theorem reindex_hadamardOnTwo_mulVec_single_zero {d : ℕ} [NeZero d] (hd : 2 ≤ d) :
+    Matrix.reindex (Equiv.prodPUnit (Fin d)).symm (Equiv.prodPUnit (Fin d)).symm
+        (hadamardOnTwo d) *ᵥ (Pi.single ((0 : Fin d), ()) (1 : ℂ) : Fin d × Unit → ℂ) =
+      Complex.invSqrtTwo • (Pi.single ((0 : Fin d), ()) 1 +
+        Pi.single ((⟨1, by omega⟩ : Fin d), ()) 1) := by
+  funext u; have h := congrFun (hadamardOnTwo_mulVec_single_zero hd) u.1
+  rw [Matrix.mulVec_single_one, Matrix.col_apply] at h ⊢
+  have hiff (a : Fin d) : u = (a, ()) ↔ u.1 = a :=
+    ⟨fun hu ↦ congrArg Prod.fst hu, fun hu ↦ Prod.ext hu (Subsingleton.elim _ _)⟩
+  simpa only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm,
+    Equiv.prodPUnit_apply, Pi.smul_apply, Pi.add_apply, Pi.single_apply, smul_eq_mul, hiff] using h
+
+/-- A Kraus operator of the single-site measurement layer fixes a basis vector whose value at the
+measured site is the branch outcome, and annihilates every other basis vector. -/
+private theorem singleSiteMeasureLayer_kraus_mulVec_single {S : Type} [Fintype S] [DecidableEq S]
+    (Γ : Geometry S) {Y : S → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] (s₀ : S)
+    (i : (singleSiteMeasureLayer (Y := Y) Γ s₀).Index) (z : Config Y) :
+    (singleSiteMeasureLayer (Y := Y) Γ s₀).kraus KrausGate.ev i *ᵥ Pi.single z (1 : ℂ) =
+      if z s₀ = singleSiteOutcome s₀ i then Pi.single z 1 else 0 := by
+  funext w; rw [Matrix.mulVec_single_one, Matrix.col_apply, kraus_singleSiteMeasureLayer]
+  by_cases hz : z s₀ = singleSiteOutcome s₀ i <;> simp [hz, Pi.single_apply]
+
+/-- Conjugating the projector onto `|a⟩ / √2` by a matrix sending `|a⟩` to `|b⟩` gives
+`(1 / 2) |b⟩⟨b|`. -/
+private theorem conj_vecMulVec_invSqrtTwo_single {α : Type*} [Fintype α]
+    [DecidableEq α] (U : Matrix α α ℂ) (a b : α)
+    (hact : U *ᵥ Pi.single a (1 : ℂ) = Pi.single b 1) :
+    U * vecMulVec (Complex.invSqrtTwo • Pi.single a 1)
+        (star (Complex.invSqrtTwo • Pi.single a 1)) * Uᴴ =
+      ((1 : ℂ) / 2) • Matrix.single b b 1 := by
+  have hhalf : Complex.invSqrtTwo * star Complex.invSqrtTwo = (1 : ℂ) / 2 := by
+    rw [Complex.star_def, Complex.conj_invSqrtTwo, Complex.invSqrtTwo_mul_self, one_div]
+  rw [star_smul, Matrix.smul_vecMulVec, Matrix.vecMulVec_smul, smul_smul, hhalf,
+    Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_vecMulVec, Matrix.vecMulVec_mul,
+    ← Matrix.star_mulVec, hact, vecMulVec_piSingle_eq_single]
+
+/-- Attaching a trivial environment `Unit` at every site sends the all-zero product state of
+qudits to the all-zero basis projector of the enlarged configuration space. -/
+private theorem map_qcccPrepareLayer_piKronecker_single_zero {S : Type} [Fintype S]
+    [DecidableEq S] (Γ : Geometry S) {d : ℕ} [NeZero d] :
+    (Circuit.ofLayer (qcccPrepareLayer Γ (X := Qudits S d) fun _ ↦ ())).map KrausGate.ev
+        (piKronecker fun _ : S ↦ Matrix.single (0 : Fin d) (0 : Fin d) (1 : ℂ)) =
+      Matrix.single (fun _ ↦ ((0 : Fin d), ())) (fun _ ↦ ((0 : Fin d), ())) 1 := by
+  let cfg0 : Config (Qudits S d) := fun _ ↦ 0
+  rw [show (piKronecker fun _ : S ↦ Matrix.single (0 : Fin d) (0 : Fin d) (1 : ℂ)) =
+    Matrix.single cfg0 cfg0 1 from piKronecker_single_zero]
+  ext y y'
+  change (prepareCircuit Γ (X := Qudits S d) fun _ ↦ ()).map KrausGate.ev
+    (Matrix.single cfg0 cfg0 1) y y' = _
+  rw [map_prepareCircuit_apply, Matrix.single_apply, Matrix.single_apply,
+    ite_eq_left ⟨funext fun _ ↦ rfl, funext fun _ ↦ rfl⟩]
+  have hiff (z : Config fun _ : S ↦ Fin d × Unit) :
+      cfg0 = (fun s ↦ (z s).1) ↔ (fun _ ↦ ((0 : Fin d), ())) = z :=
+    ⟨fun h ↦ funext fun s ↦ Prod.ext (congrFun h s) (Subsingleton.elim _ _),
+      fun h ↦ funext fun s ↦ congrArg Prod.fst (congrFun h s)⟩
+  exact if_congr (and_congr (hiff y) (hiff y')) rfl rfl
 
 end AuxiliaryLemmas
 
@@ -278,28 +337,14 @@ theorem exists_isQCccBlock_depth_zero_correlated_portRing {N W d : ℕ} (hN : 2 
   let y0 : Config Y := e.symm cfg0; let y1 : Config Y := Function.update y0 s₀ (d1, ())
   let y11 : Config Y := e.symm cfg1
   have hprep : (Circuit.ofLayer (qcccPrepareLayer (Geometry.portRing N W) (X := X)
-      fun _ ↦ ())).map KrausGate.ev ρ₀ = Matrix.single y0 y0 1 := by
-    rw [show ρ₀ = Matrix.single cfg0 cfg0 1 from piKronecker_single_zero]; ext y y'
-    change (prepareCircuit (Geometry.portRing N W) (X := X) fun _ ↦ ()).map KrausGate.ev
-      (Matrix.single cfg0 cfg0 1) y y' = _
-    rw [map_prepareCircuit_apply, Matrix.single_apply, Matrix.single_apply,
-      ite_eq_left ⟨funext fun _ ↦ rfl, funext fun _ ↦ rfl⟩]
-    have hiff (z : Config Y) : cfg0 = (fun s ↦ (z s).1) ↔ y0 = z :=
-      ⟨fun h ↦ funext fun s ↦ Prod.ext (congrFun h s) (Subsingleton.elim _ _),
-        fun h ↦ funext fun s ↦ congrArg Prod.fst (congrFun h s)⟩
-    exact if_congr (and_congr (hiff y) (hiff y')) rfl rfl
+      fun _ ↦ ())).map KrausGate.ev ρ₀ = Matrix.single y0 y0 1 :=
+    map_qcccPrepareLayer_piKronecker_single_zero _
   have hw1 : piKronecker V₁ *ᵥ Pi.single y0 (1 : ℂ) =
       Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1) := by
     rw [piSingle_eq_prod y0, piKronecker_mulVec_prod]
     have hs0 : V₁ s₀ *ᵥ (Pi.single (d0, ()) (1 : ℂ) : Y s₀ → ℂ) =
         Complex.invSqrtTwo • (Pi.single (d0, ()) 1 + Pi.single (d1, ()) 1) := by
-      funext u; have h := congrFun (hadamardOnTwo_mulVec_single_zero hd) u.1
-      rw [Matrix.mulVec_single_one, Matrix.col_apply] at h ⊢
-      have hiff (a : Fin d) : u = (a, ()) ↔ u.1 = a :=
-        ⟨fun hu ↦ congrArg Prod.fst hu, fun hu ↦ Prod.ext hu (Subsingleton.elim _ _)⟩
-      simpa only [V₁, ite_true, Matrix.reindex_apply, Matrix.submatrix_apply, eSite,
-        Equiv.symm_symm, Equiv.prodPUnit_apply, Pi.smul_apply, Pi.add_apply, Pi.single_apply,
-        smul_eq_mul, hiff] using h
+      simp only [V₁, ite_true]; exact reindex_hadamardOnTwo_mulVec_single_zero hd
     funext z
     rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ s₀),
       show y0 s₀ = (d0, ()) from rfl, hs0,
@@ -323,10 +368,7 @@ theorem exists_isQCccBlock_depth_zero_correlated_portRing {N W d : ℕ} (hN : 2 
         if singleSiteOutcome s₀ i = (d0, ()) then Complex.invSqrtTwo • Pi.single y0 1
         else if singleSiteOutcome s₀ i = (d1, ()) then Complex.invSqrtTwo • Pi.single y1 1
         else 0 := by
-    have hK (z : Config Y) : L₂.kraus KrausGate.ev i *ᵥ Pi.single z (1 : ℂ) =
-        if z s₀ = singleSiteOutcome s₀ i then Pi.single z 1 else 0 := by
-      funext w; rw [Matrix.mulVec_single_one, Matrix.col_apply, kraus_singleSiteMeasureLayer]
-      by_cases hz : z s₀ = singleSiteOutcome s₀ i <;> simp [hz, Pi.single_apply]
+    have hK := singleSiteMeasureLayer_kraus_mulVec_single (Geometry.portRing N W) s₀ i
     rw [Matrix.mulVec_smul, Matrix.mulVec_add, hK y0, hK y1,
       show y0 s₀ = (d0, ()) from rfl, show y1 s₀ = (d1, ()) from by simp [y1]]
     have hpair01 : ((d0, ()) : Y s₀) ≠ (d1, ()) := fun h ↦ hd01 (congrArg Prod.fst h)
@@ -365,7 +407,7 @@ theorem exists_isQCccBlock_depth_zero_correlated_portRing {N W d : ℕ} (hN : 2 
     simp only [Φ, LinearMap.comp_apply, Circuit.map_done, LinearMap.id_apply, hprep]
     have hc : cLocc = (Circuit.ofLayer L₁).comp (Circuit.step L₂ next) :=
       Circuit.step_eq_ofLayer_comp L₁ (fun _ _ ↦ rfl)
-        ⟨fun b ↦ (Finset.notMem_empty b.1 b.2).elim, fun _ ↦ ()⟩
+        ⟨fun b ↦ (Finset.notMem_empty b.val b.property).elim, fun _ ↦ ()⟩
     have hL1 : (Circuit.ofLayer L₁).map KrausGate.ev (Matrix.single y0 y0 1) =
         vecMulVec (Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1))
           (star (Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1))) := by
@@ -377,16 +419,6 @@ theorem exists_isQCccBlock_depth_zero_correlated_portRing {N W d : ℕ} (hN : 2 
     let g : Y s₀ → Matrix (Config Y) (Config Y) ℂ := fun u ↦
       if u = (d0, ()) then ((1 : ℂ) / 2) • Matrix.single y0 y0 1
       else if u = (d1, ()) then ((1 : ℂ) / 2) • Matrix.single y11 y11 1 else 0
-    have hbranch (u : Y s₀) (a b : Config Y)
-        (hact : piKronecker (V₂ u) *ᵥ Pi.single a (1 : ℂ) = Pi.single b 1) :
-        piKronecker (V₂ u) * vecMulVec (Complex.invSqrtTwo • Pi.single a 1)
-            (star (Complex.invSqrtTwo • Pi.single a 1)) * (piKronecker (V₂ u))ᴴ =
-          ((1 : ℂ) / 2) • Matrix.single b b 1 := by
-      have hhalf : Complex.invSqrtTwo * star Complex.invSqrtTwo = (1 : ℂ) / 2 := by
-        rw [Complex.star_def, Complex.conj_invSqrtTwo, Complex.invSqrtTwo_mul_self, one_div]
-      rw [star_smul, Matrix.smul_vecMulVec, Matrix.vecMulVec_smul, smul_smul, hhalf,
-        Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_vecMulVec, Matrix.vecMulVec_mul,
-        ← Matrix.star_mulVec, hact, vecMulVec_piSingle_eq_single]
     have hterm (i : L₂.Index) :
         (next i).map KrausGate.ev (L₂.kraus KrausGate.ev i *
           vecMulVec (Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1))
@@ -401,11 +433,12 @@ theorem exists_isQCccBlock_depth_zero_correlated_portRing {N W d : ℕ} (hN : 2 
       dsimp only [g]
       by_cases h0 : singleSiteOutcome s₀ i = (d0, ())
       · rw [ite_eq_left h0, ite_eq_left h0, hnext, h0]
-        exact hbranch _ _ _ (by rw [show V₂ (d0, ()) = fun _ ↦ 1 from
-          funext fun t ↦ by simp [V₂, hd01], piKronecker_one, Matrix.one_mulVec])
+        exact conj_vecMulVec_invSqrtTwo_single _ _ _ (by
+          rw [show V₂ (d0, ()) = fun _ ↦ 1 from funext fun t ↦ by simp [V₂, hd01],
+            piKronecker_one, Matrix.one_mulVec])
       · by_cases h1 : singleSiteOutcome s₀ i = (d1, ())
         · rw [ite_eq_right h0, ite_eq_left h1, ite_eq_right h0, ite_eq_left h1, hnext, h1]
-          exact hbranch _ _ _ hV2_y1
+          exact conj_vecMulVec_invSqrtTwo_single _ _ _ hV2_y1
         · simp [h0, h1]
     have hpair01 : ((d0, ()) : Y s₀) ≠ (d1, ()) := fun h ↦ hd01 (congrArg Prod.fst h)
     rw [Finset.sum_congr rfl fun i _ ↦ hterm i,

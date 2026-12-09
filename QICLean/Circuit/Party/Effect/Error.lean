@@ -151,7 +151,7 @@ theorem referenceOp_comp (m : ℕ) {X Y Z : P → Type} [∀ p, Fintype (X p)]
   rw [submatrix_apply, Matrix.mul_apply,
     ← (Equiv.arrowProdEquivProdArrow P (auxiliary m c) Y).symm.sum_comp, Fintype.sum_prod_type]
   simp only [referenceOp, prepMatrix_mul_apply, PartyCircuit.op_comp, reindex_apply,
-    submatrix_apply, Equiv.symm_symm, Equiv.apply_symm_apply, kroneckerMap_apply, one_apply,
+    submatrix_apply, Equiv.symm_symm, Equiv.apply_symm_apply, kroneckerMap_apply, Matrix.one_apply,
     ite_mul, one_mul, zero_mul]
   rw [Finset.sum_comm]
   simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true, Matrix.mul_apply, Finset.mul_sum]
@@ -167,11 +167,11 @@ theorem referenceOp_gate (m : ℕ) (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
     referenceOp m (PartyCircuit.gate D hY g : EffectCircuit X Y) =
       (PartyCircuit.relabel (G := PreparedGate) (gateRelabelEquiv m g)).op PreparedGate.ev *
         placeBetween D (gateOutSystem_of_notMem m hY g)
-          (reindex (Equiv.piCongrRight fun s : ↥D ↦ Equiv.cast (updateOn_of_mem s.2)).symm
+          (reindex (Equiv.piCongrRight fun s : ↥D ↦ Equiv.cast (updateOn_of_mem s.property)).symm
             (Equiv.refl _)
             ((WeightedGate.prepGate m g.terms).op * gate (WeightedGate.toGate g.terms))) := by
   set e : ∀ s : ↥D, gateOutSystem m g s ≃ WeightedGate.gateOut m g.terms s :=
-    fun s ↦ Equiv.cast (updateOn_of_mem s.2)
+    fun s ↦ Equiv.cast (updateOn_of_mem s.property)
   refine Eq.trans ?_ (PartyCircuit.op_relabel_mul _ _ _).symm
   ext w x
   simp only [referenceOp, prepMatrix_mul_apply, submatrix_apply, id, placeBetween_apply,
@@ -191,8 +191,8 @@ theorem referenceOp_gate (m : ℕ) (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
     simp only [Equiv.prodComm_apply, Prod.fst_swap, Prod.snd_swap]
     rw [WeightedGate.ev_eq_gate_toGate]
     have hu : ∀ s : ↥D, (WeightedGate.auxFactorEquiv m g.terms s)
-        ((Equiv.cast (updateOn_of_mem s.2)) ((gateRelabelEquiv m g s) (w s))) =
-          (Equiv.cast (updateOn_of_mem s.2) (w s).1, (w s).2) := fun s ↦
+        ((Equiv.cast (updateOn_of_mem s.property)) ((gateRelabelEquiv m g s) (w s))) =
+          (Equiv.cast (updateOn_of_mem s.property) (w s).1, (w s).2) := fun s ↦
       (congrArg (WeightedGate.auxFactorEquiv m g.terms s)
         (cast_gateRelabelEquiv_of_mem m g s (w s))).trans (Equiv.apply_symm_apply _ _)
     refine congrArg₂ (· * ·) ?_ ?_
@@ -218,7 +218,7 @@ theorem norm_gate_sub_reference_le {r : ℕ} {S δ : ℝ} (hδ : 0 < δ) (D : Fi
         2 * δ := by
   set m := stackLength r S δ
   set e : ∀ s : ↥D, gateOutSystem m g s ≃ WeightedGate.gateOut m g.terms s :=
-    fun s ↦ Equiv.cast (updateOn_of_mem s.2)
+    fun s ↦ Equiv.cast (updateOn_of_mem s.property)
   set N := reindex (Equiv.piCongrRight e).symm (Equiv.refl _)
     ((WeightedGate.prepGate m g.terms).op * gate (WeightedGate.toGate g.terms))
   have hN : ‖(gatePrepared hδ g hw hb).gate.eval - N‖ ≤ 2 * δ := by
@@ -345,12 +345,12 @@ theorem toEuclideanLin_extendedReadout_prepMatrix {A Y : P → Type} [∀ p, Fin
         (Matrix.toEuclideanLin (prepMatrix (Equiv.arrowProdEquivProdArrow P A Y) γ) v) =
       appendAuxiliaryVector (Matrix.toEuclideanLin K v) γ := by
   ext ⟨ph, en, a⟩
-  simp only [Matrix.ofLp_toLpLin, Matrix.toLin'_apply, appendAuxiliaryVector, mulVec,
+  simp only [Matrix.ofLp_toLpLin, appendAuxiliaryVector, mulVec,
     dotProduct]
   rw [← (Equiv.arrowProdEquivProdArrow P A Y).symm.sum_comp, Fintype.sum_prod_type]
   simp only [extendedReadout, reindex_apply, submatrix_apply, Equiv.symm_symm,
     Equiv.trans_apply, Equiv.apply_symm_apply, Equiv.prodComm_apply, Prod.swap_prod_mk,
-    Equiv.prodAssoc_symm_apply, kroneckerMap_apply, one_apply, prepMatrix_apply, mul_ite,
+    Equiv.prodAssoc_symm_apply, kroneckerMap_apply, Matrix.one_apply, prepMatrix_apply, mul_ite,
     mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
     Finset.sum_mul]
   rw [Finset.sum_comm]

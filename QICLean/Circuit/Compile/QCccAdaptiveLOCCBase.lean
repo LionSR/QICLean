@@ -96,7 +96,7 @@ theorem conjTranspose_mul_self_eq_smul_one {α : Type} [Fintype α]
     rw [mul_comm, Complex.star_def, Complex.mul_conj]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.smul_apply, one_apply, hZ, h10, ← hdiag, h00]
+    simp [Matrix.smul_apply, hZ, h10, ← hdiag, h00]
 
 theorem singleKrausMap_vecMulVec {α β : Type} [Fintype α]
     (K : Matrix β α ℂ) (u : α → ℂ) :
@@ -268,10 +268,10 @@ private theorem isTP_prodKraus {N : ℕ} {Y Y' : Fin N → Type}
       (piKronecker fun s ↦ (K s).op (f s))ᴴ * piKronecker (fun s ↦ (K s).op (f s)) = 1
   simp_rw [conjTranspose_piKronecker, piKronecker_mul]
   ext x y
-  simp only [Matrix.sum_apply, piKronecker_apply, one_apply]
+  simp only [Matrix.sum_apply, piKronecker_apply, Matrix.one_apply]
   rw [← Fintype.prod_sum fun s idx ↦ (((K s).op idx)ᴴ * (K s).op idx) (x s) (y s)]
   have hsite : ∀ s : Fin N, (∑ idx : (K s).Index, ((K s).op idx)ᴴ * (K s).op idx) (x s) (y s) =
-      if x s = y s then 1 else 0 := fun s ↦ by rw [hK s, one_apply]
+      if x s = y s then 1 else 0 := fun s ↦ by rw [hK s, Matrix.one_apply]
   simp_rw [← Matrix.sum_apply, hsite]
   by_cases hxy : x = y
   · subst hxy; simp
@@ -400,7 +400,7 @@ theorem IsSiteProductLOCC.isKrausCPTP {N : ℕ} {seq : List (Fin N)}
         _ = 1 := by
               simp_rw [placeSingleSite, conjTranspose_piKronecker, piKronecker_mul]
               ext x y
-              simp only [Matrix.sum_apply, piKronecker_apply, one_apply]
+              simp only [Matrix.sum_apply, piKronecker_apply, Matrix.one_apply]
               have hterm : ∀ idx : M.Index,
                   (∏ s : Fin N, ((if h : s = s₀ then h ▸ M.op idx else 1)ᴴ *
                     (if h : s = s₀ then h ▸ M.op idx else 1)) (x s) (y s)) =
@@ -410,9 +410,9 @@ theorem IsSiteProductLOCC.isKrausCPTP {N : ℕ} {seq : List (Fin N)}
                 simp only [↓reduceDIte]
                 congr 1
                 exact Finset.prod_congr rfl fun s hs ↦ by
-                  simp [(Finset.mem_erase.mp hs).1, one_apply]
+                  simp [(Finset.mem_erase.mp hs).1, Matrix.one_apply]
               simp_rw [hterm, ← Finset.sum_mul, ← Matrix.sum_apply,
-                show ∑ idx : M.Index, (M.op idx)ᴴ * M.op idx = 1 from hM, one_apply]
+                show ∑ idx : M.Index, (M.op idx)ᴴ * M.op idx = 1 from hM, Matrix.one_apply]
               by_cases hxy : x = y
               · subst hxy; simp
               · rw [ite_eq_right hxy]
@@ -510,13 +510,13 @@ structure RealizesChain {N : ℕ} {Y Z : Fin N → Type}
       tail[j] (zbit tail[j] x)
   site_X : ∀ (j : Fin tail.length) (x : Fin 2),
     OutputsAt Φ
-      (if hj : j.1 = 0 then
+      (if hj : j.val = 0 then
         chainKet sHead tail φ_bg v0 v1 V 1
           (fun s ↦ if s = tail[j] then hadamard2 *ᵥ Pi.single x 1 else Pi.single 0 1)
       else
         chainKet sHead tail φ_bg v0 v1 V 0
           (fun s ↦ if s = tail[j] then hadamard2 *ᵥ Pi.single x 1
-            else if s = tail[j.1 - 1]'(by omega) then Pi.single 1 1
+            else if s = tail[j.val - 1]'(by omega) then Pi.single 1 1
             else Pi.single 0 1))
       tail[j] (zbit tail[j] x)
 
@@ -583,7 +583,7 @@ theorem exists_pos_scaled_isometry_of_tp {α β : Type} [Fintype α] [DecidableE
             Vᴴ * (∑ k : K.Index, (K.op k)ᴴ * K.op k) * V := by
           rw [Matrix.mul_sum, Matrix.sum_mul]
           exact Finset.sum_congr rfl fun k _ ↦ by simp only [conjTranspose_mul, Matrix.mul_assoc]
-        rw [hmat, hK, Matrix.mul_one, hV, one_apply_eq]
+        rw [hmat, hK, Matrix.mul_one, hV, Matrix.one_apply_eq]
       rw [← h1, Matrix.sum_apply, Complex.ofReal_sum]
       exact Finset.sum_congr rfl fun k _ ↦ by rw [hck_eq k]; simp
     exact Complex.ofReal_eq_one.mp hC

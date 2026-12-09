@@ -204,7 +204,8 @@ theorem idTensorMap_tEta_eq (η : ℝ) (ρ : Matrix (Fin D × Fin D') (Fin D × 
   have ht : (bipartiteBlock ρ i₁ j₁).trace = traceRight ρ i₁ j₁ := by
     simp only [Matrix.trace, Matrix.diag, bipartiteBlock_apply, traceRight_apply]
   rw [idTensorMap_apply, tEta_apply]
-  simp only [sub_apply, smul_apply, bipartiteBlock_apply, ht, kroneckerMap_apply, smul_eq_mul]
+  simp only [Matrix.sub_apply, Matrix.smul_apply, bipartiteBlock_apply, ht, kroneckerMap_apply,
+    smul_eq_mul]
 
 /-- **Operator-implication step of Wolf's reduction criterion (eq. (3.18)), first
 form.** If applying `T_n` to the first tensor factor of a bipartite matrix `ρ`

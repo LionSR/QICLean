@@ -86,13 +86,9 @@ theorem exists_probability_coupling [Nonempty α] [Nonempty β]
     mem_convexHull_of_exists_fintype (fun ij : α × β => a ij.1 * b ij.2) atom
       (fun ij => mul_nonneg (ha ij.1) (hb ij.2)) hWeights
       (fun ij => Set.mem_range_self ij) hVector
-  let t : Finset E := Caratheodory.minCardFinsetOfMemConvexHull hx
-  have ht : (t : Set E) ⊆ Set.range atom :=
-    Caratheodory.minCardFinsetOfMemConvexHull_subseteq hx
-  have hAff : AffineIndependent ℝ ((↑) : t → E) :=
-    Caratheodory.affineIndependent_minCardFinsetOfMemConvexHull hx
-  have hConv : (a, b) ∈ convexHull ℝ (t : Set E) :=
-    Caratheodory.mem_minCardFinsetOfMemConvexHull hx
+  rw [convexHull_eq_union] at hx
+  simp only [Set.mem_iUnion] at hx
+  obtain ⟨t, ht, hAff, hConv⟩ := hx
   obtain ⟨w, hw, hwSum, hwVector⟩ := Finset.mem_convexHull'.mp hConv
   have hRow (x : t) : rowTotal (x : E) = 1 := by
     obtain ⟨ij, hij⟩ := ht x.property
@@ -202,7 +198,8 @@ private theorem unit_spectral_decomposition {n : Type*} [Fintype n]
   let term : n → Matrix n n ℂ := fun j =>
     (hA.isHermitian.eigenvalues j : ℂ) •
       vecMulVec (fun p => U p j) (fun p => star (U p j))
-  have hAll : A = ∑ j : n, term j := hA.eq_sum_eigenvalue_smul_eigenprojector
+  have hAll : A = ∑ j : n, term j := by
+    convert hA.eq_sum_eigenvalue_smul_eigenprojector using 0
   have hSplit := Fintype.sum_subtype_add_sum_subtype
     (p := fun j : n => hA.isHermitian.eigenvalues j ≠ 0) term
   have hZero : ∑ j : {j : n // ¬ hA.isHermitian.eigenvalues j ≠ 0}, term j = 0 := by

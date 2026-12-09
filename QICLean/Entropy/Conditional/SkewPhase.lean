@@ -95,13 +95,13 @@ omit [Fintype n] [DecidableEq n] [DecidableEq m] in
 theorem partialTraceRight_vecMulVec (θ : n × m → ℂ) :
     partialTraceRight (vecMulVec θ (star θ)) =
       schmidtCoeffMatrix θ * (schmidtCoeffMatrix θ)ᴴ := by
-  ext i j; simp [vecMulVec, mul_apply]
+  ext i j; simp [vecMulVec, Matrix.mul_apply]
 
 omit [DecidableEq n] [Fintype m] [DecidableEq m] in
 theorem partialTraceLeft_vecMulVec (θ : n × m → ℂ) :
     partialTraceLeft (vecMulVec θ (star θ)) =
       ((schmidtCoeffMatrix θ)ᴴ * schmidtCoeffMatrix θ)ᵀ := by
-  ext i j; simp [vecMulVec, mul_apply, mul_comm]
+  ext i j; simp [vecMulVec, Matrix.mul_apply, mul_comm]
 
 /-- **Schmidt mirroring.**  For a vector `θ` on `n ⊗ m` with marginals `ρ_n`, `ρ_m` and any
 function `g`, `(g(ρ_n) ⊗ I) θ = (I ⊗ g(ρ_m)) θ`.  Area-law manuscript,
@@ -348,7 +348,7 @@ theorem liftR_one_kronecker_eq (K : Matrix (U × F) (U × F) ℂ) :
         regroup regroup := by
   ext ⟨⟨a, b⟩, ⟨⟨c, d⟩, e⟩⟩ ⟨⟨a', b'⟩, ⟨⟨c', d'⟩, e'⟩⟩
   simp only [liftR, regroup, kronecker_apply, submatrix_apply, Equiv.prodAssoc_apply,
-    one_apply, Prod.mk.injEq]
+    Matrix.one_apply, Prod.mk.injEq]
   split_ifs <;> simp_all
 
 theorem liftR_one_kronecker_comm_liftH (K : Matrix (U × F) (U × F) ℂ)

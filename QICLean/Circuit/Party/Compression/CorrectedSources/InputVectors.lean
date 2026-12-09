@@ -66,7 +66,7 @@ theorem product_partialSchmidtSourceVectors (ξ : Choices mask w)
   congr 1
   · exact (w.correctedSourceFrame_apply S E F ξ u a).symm
   · have hslot (i : cross) : (i : Fin (partialSlots mask w).length) ∉ slots := fun hi ↦
-      Finset.disjoint_left.mp (disjoint_selectedPartialSlots_crossingSlots w S) hi i.2
+      Finset.disjoint_left.mp (disjoint_selectedPartialSlots_crossingSlots w S) hi i.property
     change (∏ i : cross, partialSchmidtSourceVectors mask w S E F ξ u i (b i)) = _
     simp only [partialSchmidtSourceVectors, dite_eq_right (hslot _)]
     let e := ((Equiv.piCongrRight (w.crossingSlotEquiv S)).trans

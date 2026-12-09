@@ -75,10 +75,12 @@ theorem defect_continuousOn : ContinuousOn R.defect (Ici 0) := by
   rw [hfun]
   refine ContinuousOn.sub (continuousOn_finsetSum _ fun k _ => ?_)
     (continuousOn_finsetSum _ fun j _ => ?_)
-  · refine ContinuousOn.mul (ContinuousOn.inv₀ (by fun_prop) fun v hv => ?_) continuousOn_const
+  · refine ContinuousOn.mul (ContinuousOn.inv₀ (f := fun v : ℝ => R.lam k + v) (by fun_prop)
+      fun v hv => ?_) continuousOn_const
     have : (0 : ℝ) ≤ v := hv
     linarith [R.lam_pos k]
-  · refine ContinuousOn.mul (ContinuousOn.inv₀ (by fun_prop) fun v hv => ?_) continuousOn_const
+  · refine ContinuousOn.mul (ContinuousOn.inv₀ (f := fun v : ℝ => R.mu j + v) (by fun_prop)
+      fun v hv => ?_) continuousOn_const
     have : (0 : ℝ) ≤ v := hv
     linarith [R.mu_pos j]
 

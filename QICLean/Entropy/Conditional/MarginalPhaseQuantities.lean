@@ -83,8 +83,7 @@ theorem compression_quadB : (compression hρ).quadB = ρ.trace.re := by
   rw [ResolventCompression.quadB]
   simp only [ResolventCompression.weightB]
   rw [← re_dotProduct_spectralFun_ofReal]
-  change (star (vec (rpowSpec hs (1 / 2))) ⬝ᵥ
-    (spectralFun (unitaryB hρ) (fun p => (eigB hρ p : ℂ)) *ᵥ vec (rpowSpec hs (1 / 2)))).re = _
+  simp only [compression]
   rw [spectralFun_eigB, kronecker_mulVec_vec, transpose_transpose, star_vec_dotProduct_vec,
     rpowSpec_isHermitian, ← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.mul_assoc,
     Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc, Matrix.mul_assoc, rpowSpec_mul,
@@ -284,6 +283,7 @@ theorem compression_logGap :
     rw [trace_marginalXU] at h
     simp only [ResolventCompression.weightB]
     rw [← re_dotProduct_spectralFun_ofReal]
+    simp only [compression]
     exact h
   rw [ResolventCompression.logGap, hA, hB]
   unfold condMutualInfo marginalUF

@@ -196,7 +196,7 @@ theorem exists_centered_norming_pair [Nonempty n] (A : Matrix n n ℂ) :
   let v : EuclideanSpace ℂ n := E.symm v'
   have hreindex_sub (z : ℂ) : reindex e e (A - z • 1) = A' - z • 1 := by
     ext i j
-    simp [A', reindex_apply, submatrix_apply, one_apply]
+    simp [A', reindex_apply, submatrix_apply, Matrix.one_apply]
   have hnorm_sub (z : ℂ) : ‖A' - z • 1‖ = ‖A - z • 1‖ := by
     rw [← hreindex_sub z, l2_opNorm_reindex_equiv]
   have hEv : E v = v' := E.apply_symm_apply v'

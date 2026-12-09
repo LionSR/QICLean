@@ -239,11 +239,11 @@ theorem gaugePhaseEquiv_of_gauged_intertwining [NeZero D]
       simpa [B', gaugeTensor] using this.symm
     rw [hBi', hper i]
     simp only [smul_mul_assoc, mul_smul_comm]
-    congr 1
+    refine congrArg (μ⁻¹ • ·) ?_
     simp only [A', gaugeTensor, Kraus.gaugeFamily, Ymat, Yinv, Matrix.mul_assoc]
   have hYinvB : Yinv * B i = μ⁻¹ • (A i * Yinv) := by
     rw [hBi, mul_smul_comm]
-    congr 1
+    refine congrArg (μ⁻¹ • ·) ?_
     simp only [← Matrix.mul_assoc, hYinv_mul, Matrix.one_mul]
   calc
     A i * Yinv = (1 : ℂ) • (A i * Yinv) := (one_smul _ _).symm
@@ -274,12 +274,12 @@ theorem dim_eq_of_gauged_intertwining [Finite ι] [NeZero D₁] [NeZero D₂]
   have h_D₂_le : D₂ ≤ D₁ := by
     have hXinj : ∀ v : Fin D₂ → ℂ, X *ᵥ v = 0 → v = 0 :=
       injective_of_ker_all X hX (ker_all_of_inj B hB X hker_X)
-    let f : (Fin D₂ → ℂ) →ₗ[ℂ] (Fin D₁ → ℂ) := Matrix.toLin' X
+    let f : (Fin D₂ → ℂ) →ₗ[ℂ] (Fin D₁ → ℂ) := X.mulVecLin
     have hf_inj : Function.Injective f := by
       intro u v huv
       have hsub : f (u - v) = 0 := by
         rw [map_sub, huv, sub_self]
-      exact sub_eq_zero.mp <| hXinj (u - v) (by simpa [f, Matrix.toLin'_apply] using hsub)
+      exact sub_eq_zero.mp <| hXinj (u - v) (by simpa [f, Matrix.mulVecLin_apply] using hsub)
     have hfinrank :
         Module.finrank ℂ (Fin D₂ → ℂ) ≤ Module.finrank ℂ (Fin D₁ → ℂ) :=
       LinearMap.finrank_le_finrank_of_injective hf_inj
@@ -303,12 +303,12 @@ theorem dim_eq_of_gauged_intertwining [Finite ι] [NeZero D₁] [NeZero D₂]
   have h_D₁_le : D₁ ≤ D₂ := by
     have hXhinj : ∀ v : Fin D₁ → ℂ, Xᴴ *ᵥ v = 0 → v = 0 :=
       injective_of_ker_all Xᴴ hXh_ne (ker_all_of_inj A hA Xᴴ hker_Xh)
-    let f : (Fin D₁ → ℂ) →ₗ[ℂ] (Fin D₂ → ℂ) := Matrix.toLin' Xᴴ
+    let f : (Fin D₁ → ℂ) →ₗ[ℂ] (Fin D₂ → ℂ) := Xᴴ.mulVecLin
     have hf_inj : Function.Injective f := by
       intro u v huv
       have hsub : f (u - v) = 0 := by
         rw [map_sub, huv, sub_self]
-      exact sub_eq_zero.mp <| hXhinj (u - v) (by simpa [f, Matrix.toLin'_apply] using hsub)
+      exact sub_eq_zero.mp <| hXhinj (u - v) (by simpa [f, Matrix.mulVecLin_apply] using hsub)
     have hfinrank :
         Module.finrank ℂ (Fin D₁ → ℂ) ≤ Module.finrank ℂ (Fin D₂ → ℂ) :=
       LinearMap.finrank_le_finrank_of_injective hf_inj

@@ -121,8 +121,8 @@ theorem integrable_exp_sum_mul_norm_coordinate_sq (c : ι → ℝ) (hc : ∀ i, 
   rw [law, ← map_pi_eq_stdGaussian, integrable_map_measure
     (measurable_exp_sum_mul_norm_coordinate_sq c).aestronglyMeasurable (by fun_prop)]
   simp only [Function.comp_def, exp_sum_mul_norm_coordinate_sq]
-  exact Integrable.fintype_prod fun p ↦
-    integrable_exp_mul_sq_gaussianReal (by linarith [hc p.1])
+  exact Integrable.fintype_prod (f := fun (p : ι × Fin 2) (t : ℝ) ↦ rexp (c p.1 / 2 * t ^ 2))
+    fun p ↦ integrable_exp_mul_sq_gaussianReal (by linarith [hc p.1])
 
 /-- The joint moment generating function of the squared moduli of independent standard circular
 complex Gaussians: `E exp (∑_i c_i |g_i|²) = ∏_i (1 - c_i)⁻¹` for weights `c_i < 1`. -/

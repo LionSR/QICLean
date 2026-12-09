@@ -141,14 +141,16 @@ noncomputable def op : Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N
 
 /-- Viewing a long-range gate as a register gate of width one preserves its operator on the ring. -/
 theorem toRegisterGate_op : g.toRegisterGate.op = g.op := by
+  have h : g.toRegisterGate.sitesEmb = Function.Embedding.embFinTwo g.a_ne_far := by
+    refine Function.Embedding.ext fun t ↦ ?_
+    fin_cases t
+    · simp [toRegisterGate, RegisterGate.sitesEmb, RegisterGate.sites, RegisterGate.offset,
+        Function.Embedding.embFinTwo_apply_zero]
+    · simp [toRegisterGate, RegisterGate.sitesEmb, RegisterGate.sites, RegisterGate.offset,
+        Function.Embedding.embFinTwo_apply_one, far, add_comm]
   unfold RegisterGate.op op
-  congr 1
-  refine Function.Embedding.ext fun t ↦ ?_
-  fin_cases t
-  · simp [toRegisterGate, RegisterGate.sitesEmb, RegisterGate.sites, RegisterGate.offset,
-      Function.Embedding.embFinTwo_apply_zero]
-  · simp [toRegisterGate, RegisterGate.sitesEmb, RegisterGate.sites, RegisterGate.offset,
-      Function.Embedding.embFinTwo_apply_one, far, add_comm]
+  rw [h]
+  rfl
 
 theorem op_mem_unitaryGroup : g.op ∈ unitaryGroup (Config (Qudits (Fin N) d)) ℂ :=
   placeAlong_mem_unitaryGroup _ g.u_mem_unitaryGroup

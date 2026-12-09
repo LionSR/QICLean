@@ -277,8 +277,9 @@ theorem exists_pure_max_norm_trace_mul {d : ℕ} (hd : 0 < d)
   obtain ⟨j, _, hj⟩ := exists_max_image univ (fun j ↦ f (pureStateProj (u j))) hn
   refine ⟨u j, eigenvectorUnitary_isUnitVector hQp.isHermitian j, fun P hP ↦
     (hmax P hP).trans ?_⟩
-  have hsumQ : Q = ∑ i, (lam i : ℂ) • pureStateProj (u i) :=
-    hQp.eq_sum_eigenvalue_smul_eigenprojector
+  have hsumQ : Q = ∑ i, (lam i : ℂ) • pureStateProj (u i) := by
+    simp only [pureStateProj, u, lam]
+    convert hQp.eq_sum_eigenvalue_smul_eigenprojector using 0
   change ‖(A * Q).trace‖ ≤ f (pureStateProj (u j))
   rw [hsumQ, Matrix.mul_sum, trace_sum]
   simp only [Matrix.mul_smul, trace_smul]

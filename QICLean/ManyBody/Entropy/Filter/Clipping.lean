@@ -86,7 +86,7 @@ noncomputable def conjDiagonalCLM (U : Matrix m m ℂ) : (m → ℂ) →L[ℝ] M
           Matrix.mul_add, Matrix.add_mul]
       map_smul' := fun r c ↦ by
         ext i j
-        simp [mul_apply, diagonal, Finset.mul_sum, mul_assoc,
+        simp [Matrix.mul_apply, diagonal, Finset.mul_sum, mul_assoc,
           mul_left_comm (r : ℂ)] }
 
 /-- **Derivative of a diagonal variation.** For `x > 0`, the curve

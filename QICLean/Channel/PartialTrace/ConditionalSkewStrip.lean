@@ -98,7 +98,7 @@ theorem liftH_eq_sum (h : Matrix (P₀ × X) (P₀ × X) ℂ) :
   obtain ⟨⟨p₀', p₁'⟩, ⟨⟨x', u'⟩, f'⟩⟩ := q'
   simp only [liftH, liftP, liftY, unitP, unitY, ← mul_kronecker_mul, Matrix.one_mul,
     Matrix.mul_one, submatrix_apply, regroup, kroneckerMap_apply, Matrix.sum_apply,
-    Matrix.smul_apply, smul_eq_mul, single_apply, one_apply, Fintype.sum_prod_type]
+    Matrix.smul_apply, smul_eq_mul, single_apply, Matrix.one_apply, Fintype.sum_prod_type]
   simp only [ite_and, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.sum_ite_irrel,
     Finset.sum_const_zero, Prod.mk.injEq]
@@ -111,7 +111,7 @@ theorem single_mul_conjTranspose_le_one {n : Type*} [Fintype n] [DecidableEq n] 
   rw [conjTranspose_single, star_one, single_mul_single_same, mul_one, le_iff]
   have : (1 : Matrix n n ℂ) - single a a 1 = diagonal (fun k => if k = a then 0 else 1) := by
     ext i j; by_cases hij : i = j <;> by_cases hi : i = a <;> simp [hij, hi, single_apply,
-        one_apply]
+        Matrix.one_apply]
       <;> aesop
   rw [this]
   exact PosSemidef.diagonal fun k => by dsimp; split_ifs <;> norm_num
@@ -121,7 +121,7 @@ theorem kronecker_one_le_one {n m : Type*} [Finite n] [DecidableEq n]
   have h : (1 : Matrix (n × m) (n × m) ℂ) - A ⊗ₖ (1 : Matrix m m ℂ) =
       (1 - A) ⊗ₖ (1 : Matrix m m ℂ) := by
     ext ⟨a, b⟩ ⟨c, d⟩
-    by_cases h1 : a = c <;> by_cases h2 : b = d <;> simp [one_apply, h1, h2]
+    by_cases h1 : a = c <;> by_cases h2 : b = d <;> simp [h1, h2]
   rw [le_iff, h]
   exact (le_iff.1 hA).kronecker PosSemidef.one
 
@@ -149,7 +149,7 @@ theorem re_trace_sandwich_mul_le {n : Type*} [Fintype n] [DecidableEq n] {A : Ma
   have hXR : X * R = supportCPow hA.1 z * c * supportCPow hA.1 (1 / 2 - z) := by
     rw [hcfc, hcfc]
     simp only [X, R, Matrix.mul_assoc, suppPow_mul hA.1]
-    congr 3; ring
+    rw [neg_add_eq_sub]
   have h := re_trace_supportCPow_sandwich_le hA htr hc1 hc2 hz0 hz1
   rw [← hXR, conjTranspose_mul, hR] at h
   calc (Xᴴ * X * A).trace.re = (R * Xᴴ * (X * R)).trace.re := by

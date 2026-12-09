@@ -431,7 +431,7 @@ theorem sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank_of_marg
       ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
     simp only [Matrix.conjTranspose_one, Matrix.mul_one, Matrix.one_mul]
     rw [hstarU]
-    congr 1
+    refine congrArg (· ⊗ₖ partialTraceLeft ρ) ?_
     simpa [U, p, Function.comp_def, Unitary.conjStarAlgAut_star_apply] using
       hA.isHermitian.conjStarAlgAut_star_eigenvectorUnitary
   have hQ2 :

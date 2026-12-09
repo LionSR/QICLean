@@ -226,10 +226,10 @@ def gateRelabelEquiv (m : ℕ) (g : WeightedGate D X Y) (s : P) :
 basis of the gate as the output of the replaced gate. -/
 theorem cast_gateRelabelEquiv_of_mem (m : ℕ) (g : WeightedGate D X Y) (s : ↥D)
     (w : updateOn (fun _ ↦ PUnit) D (WeightedGate.auxFactor m g.terms) s × Y s) :
-    Equiv.cast (updateOn_of_mem s.2) (gateRelabelEquiv m g s w) =
+    Equiv.cast (updateOn_of_mem s.property) (gateRelabelEquiv m g s w) =
       (WeightedGate.auxFactorEquiv m g.terms s).symm
-        (Equiv.cast (updateOn_of_mem s.2) w.1, w.2) := by
-  simp [gateRelabelEquiv, s.2]
+        (Equiv.cast (updateOn_of_mem s.property) w.1, w.2) := by
+  simp [gateRelabelEquiv, s.property]
   rfl
 
 /-- Outside the cell, the relabelling of the replaced gate drops the trivial auxiliary factor. -/
@@ -253,7 +253,7 @@ def gatePrepared (hδ : 0 < δ) (g : WeightedGate D X Y)
       (fun t ht ↦ ⟨hw.2 t ht, hb.1 t ht⟩)
       ((congrArg norm (WeightedGate.ev_eq_gate_toGate g _)).symm.trans_le hw.1) hb.2
       (B' := fun s : ↥D ↦ gateOutSystem (stackLength r S δ) g s)
-      fun s ↦ Equiv.cast (updateOn_of_mem s.2))
+      fun s ↦ Equiv.cast (updateOn_of_mem s.property))
 
 /-- **The matrix of the prepared gate of a gate**, read back on the cell along the identifications
 of the output bases and along `gateEquiv`, is the rescaled replaced gate `(1 + δ)⁻¹ G'_m`. Source:
@@ -262,23 +262,23 @@ theorem gatePrepared_eval (hδ : 0 < δ) (g : WeightedGate D X Y)
     (hw : ‖WeightedGate.ev g (GateFamily.UniqueOutcome.outcome g)‖ ≤ 1 ∧ WeightedGate.IsAllowed g)
     (hb : (∀ t ∈ g.terms, t.2.effectCount ≤ r) ∧ (g.terms.map fun t ↦ ‖t.1‖).sum ≤ S) :
     reindex (WeightedGate.gateEquiv (stackLength r S δ) g.terms) (Equiv.refl _)
-        (reindex (Equiv.piCongrRight fun s : ↥D ↦ Equiv.cast (updateOn_of_mem s.2)) (Equiv.refl _)
-          (gatePrepared hδ g hw hb).gate.eval) =
+        (reindex (Equiv.piCongrRight fun s : ↥D ↦ Equiv.cast (updateOn_of_mem s.property))
+          (Equiv.refl _) (gatePrepared hδ g hw hb).gate.eval) =
       (((1 + δ)⁻¹ : ℝ) : ℂ) • replaceGate (stackLength r S δ) (WeightedGate.toGate g.terms) :=
   (Classical.choose_spec
     (WeightedGate.exists_prepared_effectReplacement_relabel hδ g.terms
       (fun t ht ↦ ⟨hw.2 t ht, hb.1 t ht⟩)
       ((congrArg norm (WeightedGate.ev_eq_gate_toGate g _)).symm.trans_le hw.1) hb.2
       (B' := fun s : ↥D ↦ gateOutSystem (stackLength r S δ) g s)
-      fun s ↦ Equiv.cast (updateOn_of_mem s.2))).2.1
+      fun s ↦ Equiv.cast (updateOn_of_mem s.property))).2.1
 
 /-- The prepared gate of a gate is within `2 δ` of the gate followed by the preparation of its
 stacks, read on the cell. Source: `04-compression.tex`, lines 210–212. -/
 theorem gatePrepared_spec (hδ : 0 < δ) (g : WeightedGate D X Y)
     (hw : ‖WeightedGate.ev g (GateFamily.UniqueOutcome.outcome g)‖ ≤ 1 ∧ WeightedGate.IsAllowed g)
     (hb : (∀ t ∈ g.terms, t.2.effectCount ≤ r) ∧ (g.terms.map fun t ↦ ‖t.1‖).sum ≤ S) :
-    ‖reindex (Equiv.piCongrRight fun s : ↥D ↦ Equiv.cast (updateOn_of_mem s.2)) (Equiv.refl _)
-        (gatePrepared hδ g hw hb).gate.eval -
+    ‖reindex (Equiv.piCongrRight fun s : ↥D ↦ Equiv.cast (updateOn_of_mem s.property))
+          (Equiv.refl _) (gatePrepared hδ g hw hb).gate.eval -
       (WeightedGate.prepGate (stackLength r S δ) g.terms).op *
         gate (WeightedGate.toGate g.terms)‖ ≤ 2 * δ :=
   (Classical.choose_spec
@@ -286,7 +286,7 @@ theorem gatePrepared_spec (hδ : 0 < δ) (g : WeightedGate D X Y)
       (fun t ht ↦ ⟨hw.2 t ht, hb.1 t ht⟩)
       ((congrArg norm (WeightedGate.ev_eq_gate_toGate g _)).symm.trans_le hw.1) hb.2
       (B' := fun s : ↥D ↦ gateOutSystem (stackLength r S δ) g s)
-      fun s ↦ Equiv.cast (updateOn_of_mem s.2))).2.2
+      fun s ↦ Equiv.cast (updateOn_of_mem s.property))).2.2
 
 end Gate
 

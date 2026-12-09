@@ -85,25 +85,14 @@ private lemma spectrum_submatrix_equiv {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] (A : Matrix m m ℂ) (e : m ≃ n) :
     spectrum ℝ (A.submatrix e.symm e.symm) = spectrum ℝ A := by
   let φ : Matrix m m ℂ ≃ₐ[ℝ] Matrix n n ℂ :=
-    { (Matrix.reindexAlgEquiv ℂ ℂ e).toRingEquiv with
-      commutes' := fun r ↦ by
-        change (algebraMap ℝ (Matrix m m ℂ) r).submatrix e.symm e.symm =
-          algebraMap ℝ (Matrix n n ℂ) r
-        ext i j
-        simp [Algebra.algebraMap_eq_smul_one, Matrix.one_apply] }
+    (Matrix.reindexAlgEquiv ℂ ℂ e).restrictScalars ℝ
   exact AlgEquiv.spectrum_eq φ A
 
 private lemma spectrum_conj_unitary {k : Type*} [Fintype k] [DecidableEq k]
     (A : Matrix k k ℂ) (U : unitary (Matrix k k ℂ)) :
     spectrum ℝ ((U : Matrix k k ℂ) * A * star (U : Matrix k k ℂ)) = spectrum ℝ A := by
   let φ : Matrix k k ℂ ≃ₐ[ℝ] Matrix k k ℂ :=
-    { (Unitary.conjStarAlgAut ℂ (Matrix k k ℂ) U).toRingEquiv with
-      commutes' := fun r ↦ by
-        change (U : Matrix k k ℂ) * algebraMap ℝ (Matrix k k ℂ) r *
-            star (U : Matrix k k ℂ) =
-          algebraMap ℝ (Matrix k k ℂ) r
-        rw [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul,
-          Unitary.mul_star_self_of_mem U.prop] }
+    (Unitary.conjStarAlgAut ℂ (Matrix k k ℂ) U).toAlgEquiv.restrictScalars ℝ
   exact AlgEquiv.spectrum_eq φ A
 
 /-- Transport operator convexity from `Fin d` to an arbitrary finite index type. -/
@@ -909,14 +898,14 @@ theorem spectrum_blockDiagonal_subset {ι m : Type*} [Fintype ι] [DecidableEq �
       IsUnit (algebraMap ℝ (Matrix (m × ι) (m × ι) ℂ) x - Matrix.blockDiagonal A) := by
     rw [hdiff]
     refine ⟨⟨Matrix.blockDiagonal (fun i ↦ algebraMap ℝ (Matrix m m ℂ) x - A i),
-      Matrix.blockDiagonal (fun i ↦ ((u i)⁻¹ : (Matrix m m ℂ)ˣ).1), ?_, ?_⟩, rfl⟩
+      Matrix.blockDiagonal (fun i ↦ ((u i)⁻¹ : (Matrix m m ℂ)ˣ).val), ?_, ?_⟩, rfl⟩
     · rw [← Matrix.blockDiagonal_mul]
       have h1 : (fun i ↦ (algebraMap ℝ (Matrix m m ℂ) x - A i) *
-          ((u i)⁻¹ : (Matrix m m ℂ)ˣ).1) = 1 := funext fun i ↦ by
+          ((u i)⁻¹ : (Matrix m m ℂ)ˣ).val) = 1 := funext fun i ↦ by
         rw [← hu i]; exact Units.mul_inv (u i)
       rw [h1, Matrix.blockDiagonal_one]
     · rw [← Matrix.blockDiagonal_mul]
-      have h1 : (fun i ↦ ((u i)⁻¹ : (Matrix m m ℂ)ˣ).1 *
+      have h1 : (fun i ↦ ((u i)⁻¹ : (Matrix m m ℂ)ˣ).val *
           (algebraMap ℝ (Matrix m m ℂ) x - A i)) = 1 := funext fun i ↦ by
         rw [← hu i]; exact Units.inv_mul (u i)
       rw [h1, Matrix.blockDiagonal_one]

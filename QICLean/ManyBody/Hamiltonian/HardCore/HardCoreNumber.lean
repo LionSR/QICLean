@@ -119,8 +119,6 @@ theorem isStarProjection_lowering_number (v : ι) :
     rcases hv with hv | hv <;> simp [hv]
   · simp only [star_eq_conjTranspose, diagonal_conjTranspose]
     congr 1
-    funext σ
-    simp
 
 theorem norm_lowering_le_one (v : ι) : ‖lowering v‖ ≤ 1 := by
   have hp := IsStarProjection.norm_le _ (isStarProjection_lowering_number v)

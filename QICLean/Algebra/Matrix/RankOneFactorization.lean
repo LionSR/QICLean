@@ -74,11 +74,12 @@ namespace Matrix
 variable {K m n : Type*} [Field K]
 
 /-- A matrix of rank one is an outer product of two nonzero vectors. -/
-theorem exists_eq_vecMulVec_of_rank_eq_one [Finite m] [Fintype n]
+theorem exists_eq_vecMulVec_of_rank_eq_one [Finite m] [Finite n]
     (M : Matrix m n K) (hrank : M.rank = 1) :
     ∃ (w : m → K) (v : n → K), w ≠ 0 ∧ v ≠ 0 ∧ M = Matrix.vecMulVec w v := by
   classical
   let _ := Fintype.ofFinite m
+  let _ := Fintype.ofFinite n
   have hrange : finrank K (LinearMap.range (Matrix.toLin' M)) = 1 := by
     rw [← Matrix.toLin_eq_toLin', ← M.rank_eq_finrank_range_toLin
       (Pi.basisFun K m) (Pi.basisFun K n)]
@@ -88,7 +89,7 @@ theorem exists_eq_vecMulVec_of_rank_eq_one [Finite m] [Fintype n]
   let w : m → K := (Pi.basisFun K m).repr y
   let v : n → K := φ ∘ Pi.basisFun K n
   have hM : M = Matrix.vecMulVec w v := by
-    rw [← LinearMap.toMatrix'_toLin' M]
+    rw [← Matrix.toMatrix'_mulVecLin M]
     change LinearMap.toMatrix (Pi.basisFun K n) (Pi.basisFun K m) (Matrix.toLin' M) = _
     rw [hfac, LinearMap.toMatrix_smulRight]
   have hw : w ≠ 0 := by
@@ -110,7 +111,7 @@ theorem exists_eq_vecMulVec_of_rank_eq_one [Finite m] [Fintype n]
 `W : D_B × D_A` and `V : D_A × D_B`. The index order is explicit in both the outer-product
 identity and its entrywise form. -/
 theorem exists_rectangular_factors_of_rank_eq_one
-    {D_A D_B : Type*} [Fintype D_A] [Fintype D_B]
+    {D_A D_B : Type*} [Finite D_A] [Finite D_B]
     (M : Matrix (D_B × D_A) (D_B × D_A) K) (hrank : M.rank = 1) :
     ∃ (W : Matrix D_B D_A K) (V : Matrix D_A D_B K),
       W ≠ 0 ∧ V ≠ 0 ∧
@@ -137,13 +138,14 @@ theorem exists_rectangular_factors_of_rank_eq_one
     simpa [W, V, Matrix.vecMulVec_apply] using congrFun (congrFun hM (b, a)) (b', a')
 
 /-- Every two-by-two minor of a matrix of rank at most one vanishes. -/
-theorem cross_mul_eq_of_rank_le_one {α β : Type*} [Fintype β]
+theorem cross_mul_eq_of_rank_le_one {α β : Type*} [Finite β]
     (C : Matrix α β K) (hr : C.rank ≤ 1) (a a₀ : α) (b b₀ : β) :
     C a b * C a₀ b₀ = C a b₀ * C a₀ b := by
   classical
+  have := Fintype.ofFinite β
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hr with h0 | h1
   · have hrange : LinearMap.range C.mulVecLin = ⊥ :=
-      Submodule.finrank_eq_zero.mp (by simpa [Matrix.rank] using h0)
+      Submodule.finrank_eq_zero.mp (C.finrank_range_mulVecLin.trans h0)
     have hzero : ∀ x y, C x y = 0 := fun x y => by
       have hmem : C.mulVecLin (Pi.single y 1) ∈ (⊥ : Submodule K (α → K)) :=
         hrange ▸ LinearMap.mem_range_self C.mulVecLin (Pi.single y 1)
@@ -152,7 +154,7 @@ theorem cross_mul_eq_of_rank_le_one {α β : Type*} [Fintype β]
     rw [hzero, hzero, hzero, zero_mul, zero_mul]
   · obtain ⟨φ, y, _, _, _, _, _, hfac⟩ :=
       LinearMap.exists_smulRight_of_finrank_range_eq_one C.mulVecLin
-        (by simpa [Matrix.rank] using h1)
+        (C.finrank_range_mulVecLin.trans h1)
     have hentry : ∀ x z, C x z = φ (Pi.single z 1) * y x := fun x z => by
       have h := congrFun (LinearMap.congr_fun hfac (Pi.single z 1)) x
       simpa [Matrix.mulVecLin_apply, Matrix.mulVec_single_one, smul_eq_mul] using h

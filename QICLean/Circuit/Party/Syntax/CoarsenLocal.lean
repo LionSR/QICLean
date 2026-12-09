@@ -179,7 +179,7 @@ theorem partyOp_frame : {X Y : P → Type} → [∀ p, Fintype (X p)] → [∀ p
       ext ⟨a, y⟩ ⟨b, x⟩
       rw [kroneckerMap_apply, PEquiv.toMatrix_apply, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply,
         Equiv.toPEquiv_apply, Equiv.cast_apply, Equiv.cast_apply, cast_prod_mk W (hY p hp),
-        one_apply]
+        Matrix.one_apply]
       by_cases hab : a = b <;> simp [hab, Prod.ext_iff]
   | _, _, _, _, @localOps _ _ _ _ _ _ _, _ => rfl
   | _, _, _, _, @comp _ _ _ _ _ _ _ c c', p => by
@@ -246,15 +246,15 @@ theorem partyOp_coarsen : {X Y : P → Type} → [∀ p, Fintype (X p)] → [∀
       rw [subregionPlaceBetween_apply, piKronecker_apply, submatrix_apply,
         ← Finset.mul_prod_erase _ _ (Finset.mem_univ ⟨p, hp⟩)]
       have hf : ∀ v (hv : v ≠ (⟨p, hp⟩ : {v // v ∈ blockPreimage f {f p}})),
-          PartyCircuit.localOpFamily p hY A v.1 (y v) (x v) =
-            if cast (hY v.1 fun e ↦ hv (Subtype.ext e)) (y v) = x v then 1 else 0 := by
+          PartyCircuit.localOpFamily p hY A v.val (y v) (x v) =
+            if cast (hY v.val fun e ↦ hv (Subtype.ext e)) (y v) = x v then 1 else 0 := by
         intro v hv
         rw [PartyCircuit.localOpFamily_of_ne p hY A fun e ↦ hv (Subtype.ext e)]
         simp [PEquiv.toMatrix_apply, eq_comm]
       have hrest : ∏ v ∈ Finset.univ.erase (⟨p, hp⟩ : {v // v ∈ blockPreimage f {f p}}),
-          PartyCircuit.localOpFamily p hY A v.1 (y v) (x v) =
-            if ∀ (v : {v // v ∈ blockPreimage f {f p}}) (hv : v.1 ∉ ({p} : Finset P)),
-              cast (hY v.1 (Finset.notMem_singleton.mp hv)) (y v) = x v then 1 else 0 := by
+          PartyCircuit.localOpFamily p hY A v.val (y v) (x v) =
+            if ∀ (v : {v // v ∈ blockPreimage f {f p}}) (hv : v.val ∉ ({p} : Finset P)),
+              cast (hY v.val (Finset.notMem_singleton.mp hv)) (y v) = x v then 1 else 0 := by
         split_ifs with h
         · refine Finset.prod_eq_one fun v hv ↦ ?_
           have hv' := Finset.ne_of_mem_erase hv
@@ -267,11 +267,11 @@ theorem partyOp_coarsen : {X Y : P → Type} → [∀ p, Fintype (X p)] → [∀
           rw [hf v hv']
           simp [hne]
       have h0 : PartyCircuit.localOpFamily p hY A
-          (⟨p, hp⟩ : {v // v ∈ blockPreimage f {f p}}).1 = A :=
+          (⟨p, hp⟩ : {v // v ∈ blockPreimage f {f p}}).val = A :=
         PartyCircuit.localOpFamily_self p hY A
       rw [hrest, mul_ite, mul_one, mul_zero, h0]
-    · have hne : ∀ v : {v // v ∈ blockPreimage f {b}}, v.1 ≠ p := fun v e ↦
-        hb (e ▸ (mem_blockPreimage_singleton f).mp v.2).symm
+    · have hne : ∀ v : {v // v ∈ blockPreimage f {b}}, v.val ≠ p := fun v e ↦
+        hb (e ▸ (mem_blockPreimage_singleton f).mp v.property).symm
       rw [PartyCircuit.localOpFamily_of_ne _ _ _ hb]
       simp only [PartyCircuit.localOpFamily_of_ne p hY A (hne _)]
       exact (piKronecker_cast _ _).symm
@@ -293,7 +293,7 @@ theorem partyOp_coarsen_of_fiber {X Y : P → Type} [∀ p, Fintype (X p)] [∀ 
   rw [PartyCircuit.regionOp, piKronecker_apply, submatrix_apply]
   have hp : p ∈ blockPreimage f {b} := by simpa using (hf p).mpr rfl
   rw [Fintype.prod_eq_single (⟨p, hp⟩ : {v // v ∈ blockPreimage f {b}}) fun v hv ↦
-    absurd (Subtype.ext ((hf v.1).mp ((mem_blockPreimage_singleton f).mp v.2))) hv]
+    absurd (Subtype.ext ((hf v.val).mp ((mem_blockPreimage_singleton f).mp v.property))) hv]
 
 /-- **At a block containing no party**, every entry of the party operation of a coarsened local
 word is `1`: the block has one configuration. -/
@@ -302,7 +302,7 @@ theorem partyOp_coarsen_apply_of_forall_ne {X Y : P → Type} [∀ p, Fintype (X
     (hb : ∀ p, f p ≠ b) (y : blockSystem f Y b) (x : blockSystem f X b) :
     (coarsen f w).partyOp b y x = 1 := by
   rw [partyOp_coarsen f w hw, PartyCircuit.regionOp, piKronecker_apply]
-  exact Finset.prod_eq_one fun v _ ↦ (hb v.1 ((mem_blockPreimage_singleton f).mp v.2)).elim
+  exact Finset.prod_eq_one fun v _ ↦ (hb v.val ((mem_blockPreimage_singleton f).mp v.property)).elim
 
 /-- **The region operation of a coarsened local word on a region of blocks is the region
 operation of the word on its preimage**, read along `blockRegionConfigEquiv`. -/
@@ -311,11 +311,11 @@ theorem regionOp_coarsen {X Y : P → Type} [∀ p, Fintype (X p)] [∀ p, Decid
     (coarsen f w).regionOp R =
       reindex (blockRegionConfigEquiv f Y R).symm (blockRegionConfigEquiv f X R).symm
         (w.regionOp (blockPreimage f R)) := by
-  let e : {v // v ∈ blockPreimage f R} ≃ Σ b : {b // b ∈ R}, {v // v ∈ blockPreimage f {b.1}} :=
-    { toFun := fun v ↦ ⟨⟨f v.1, (Finset.mem_filter.mp v.2).2⟩, v.1,
+  let e : {v // v ∈ blockPreimage f R} ≃ Σ b : {b // b ∈ R}, {v // v ∈ blockPreimage f {b.val}} :=
+    { toFun := fun v ↦ ⟨⟨f v.val, (Finset.mem_filter.mp v.property).2⟩, v.val,
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_singleton_self _⟩⟩
-      invFun := fun s ↦ ⟨s.2.1, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-        simp [(mem_blockPreimage_singleton f).mp s.2.2]⟩⟩
+      invFun := fun s ↦ ⟨s.2.val, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
+        simp [(mem_blockPreimage_singleton f).mp s.2.property]⟩⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun ⟨⟨b, hb⟩, v, hv⟩ ↦ by
         obtain rfl : f v = b := (mem_blockPreimage_singleton f).mp hv
@@ -324,10 +324,10 @@ theorem regionOp_coarsen {X Y : P → Type} [∀ p, Fintype (X p)] [∀ p, Decid
   simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, PartyCircuit.regionOp,
     piKronecker_apply]
   rw [Finset.prod_congr rfl fun b _ ↦
-    congrFun (congrFun (partyOp_coarsen f w hw b.1) (z b)) (z' b)]
+    congrFun (congrFun (partyOp_coarsen f w hw b.val) (z b)) (z' b)]
   simp only [PartyCircuit.regionOp, piKronecker_apply]
-  rw [← Fintype.prod_sigma (fun s : (Σ b : {b // b ∈ R}, {v // v ∈ blockPreimage f {b.1}}) ↦
-    w.partyOp s.2.1 (z s.1 s.2) (z' s.1 s.2))]
+  rw [← Fintype.prod_sigma (fun s : (Σ b : {b // b ∈ R}, {v // v ∈ blockPreimage f {b.val}}) ↦
+    w.partyOp s.2.val (z s.1 s.2) (z' s.1 s.2))]
   exact (Fintype.prod_equiv e _ _ fun _ ↦ rfl).symm
 
 /-- **The parties of a coarsened word lie in the image of the parties of the word.** -/
@@ -349,7 +349,7 @@ theorem parties_coarsen_subset [Fintype Q] : {X Y : P → Type} → [∀ p, Fint
       true_and] at hb
     refine Finset.mem_image.mpr (by_contra fun hbi ↦ hb ?_)
     have hv (v : {v // v ∈ blockPreimage f {b}}) := fun hmem ↦
-      hbi ⟨v.1, hmem, (mem_blockPreimage_singleton f).mp v.2⟩
+      hbi ⟨v.val, hmem, (mem_blockPreimage_singleton f).mp v.property⟩
     simp only [PartyCircuit.parties, Finset.mem_filter, Finset.mem_univ, true_and, imp_false,
       not_not] at hv
     choose h hA using hv
@@ -400,18 +400,19 @@ theorem partyOp_onCell (D : Finset P) {X Y : P → Type} [∀ p, Fintype (X p)]
     (cellEquiv D X X (fun _ _ ↦ rfl) p).symm.toPEquiv.toMatrix) = _
   rw [PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv]
   ext y x
-  simp only [submatrix_apply, id, Equiv.symm_symm, kroneckerMap_apply, one_apply,
+  simp only [submatrix_apply, id, Equiv.symm_symm, kroneckerMap_apply, Matrix.one_apply,
     PartyCircuit.regionOp, piKronecker_apply]
   by_cases hp : p ∈ D
   · have hk : (⟨p, hp⟩ : ↥D) ∈ blockPreimage (Subtype.val : ↥D → P) {p} := by simp
     rw [dite_eq_left hp, ite_eq_left (funext fun h ↦ (h hp).elim), one_mul,
       Fintype.prod_eq_single (⟨⟨p, hp⟩, hk⟩ : {k // k ∈ blockPreimage (Subtype.val : ↥D → P) {p}})
         fun k hk' ↦ absurd (Subtype.ext (Subtype.ext
-          ((mem_blockPreimage_singleton Subtype.val).mp k.2))) hk']
+          ((mem_blockPreimage_singleton Subtype.val).mp k.property))) hk']
     rfl
   · rw [dite_eq_right hp, Finset.prod_eq_one
       fun (k : {k // k ∈ blockPreimage (Subtype.val : ↥D → P) {p}}) _ ↦
-        (hp ((mem_blockPreimage_singleton Subtype.val).mp k.2 ▸ k.1.2)).elim, mul_one]
+        (hp ((mem_blockPreimage_singleton Subtype.val).mp k.property ▸ k.val.property)).elim,
+      mul_one]
     simp [cellEquiv, PEquiv.toMatrix_apply, funext_iff, hp, eq_comm]
 end Word
 
@@ -423,7 +424,7 @@ variable (S : Finset P)
 
 /-- **The party operations of a restricted word are those of the word.** -/
 theorem partyOp_restrict : {X Y : P → Type} → [∀ p, DecidableEq (X p)] → (w : Word X Y) →
-    (h : w.UsesOnly ↑S) → (v : ↥S) → (restrict S w h).partyOp v = w.partyOp v.1
+    (h : w.UsesOnly ↑S) → (v : ↥S) → (restrict S w h).partyOp v = w.partyOp v.val
   | _, _, _, .done _, _, _ => rfl
   | _, _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ _, _, _ => rfl
   | X, Y, _, @PartyCircuit.localOp _ _ _ _ _ _ p hY A, h, ⟨v, hv⟩ => by
@@ -457,14 +458,14 @@ theorem op_apply_of_isEmpty [Fintype P] [IsEmpty P] : {X Y : P → Type} →
     [∀ p, Fintype (X p)] → [∀ p, DecidableEq (X p)] → (w : Word X Y) →
       (y : Config Y) → (x : Config X) → w.op y x = 1
   | _, _, _, _, .done _, y, x => by
-    rw [Word.op, PartyCircuit.op_done, one_apply, ite_eq_left (Subsingleton.elim y x)]
+    rw [Word.op, PartyCircuit.op_done, Matrix.one_apply, ite_eq_left (Subsingleton.elim y x)]
   | _, _, _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ g, _, _ => (IsEmpty.false g.left).elim
   | _, _, _, _, @PartyCircuit.localOp _ _ _ _ _ _ p _ _, _, _ => (IsEmpty.false p).elim
   | _, _, _, _, @PartyCircuit.localOps _ _ _ _ _ _ _, y, x => by
     rw [Word.op, PartyCircuit.op_localOps, piKronecker_apply, Finset.univ_eq_empty,
       Finset.prod_empty]
   | _, _, _, _, @PartyCircuit.comp _ _ _ _ _ _ _ w w', y, x => by
-    rw [Word.op_comp, mul_apply]
+    rw [Word.op_comp, Matrix.mul_apply]
     simp only [op_apply_of_isEmpty w, op_apply_of_isEmpty w', mul_one, Finset.sum_const,
       Finset.card_univ, Fintype.card_unique, one_smul]
 

@@ -223,10 +223,9 @@ theorem norm_heisenbergEvolution_sub_sub_regionExpectation_le
   let L := ContinuousLinearMap.id ℂ _ - regionExpectationCLM (X := X) K
   have hL (B : Matrix (Config X) (Config X) ℂ) : L B = B - regionExpectation K B := rfl
   have hcont : Continuous (fun s : ℝ => heisenbergEvolution H s
-      (Complex.I • (H * A - A * H))) := by
-    have := continuous_hermitianUnitaryPath H
-    simp only [heisenbergEvolution]
-    fun_prop
+      (Complex.I • (H * A - A * H))) :=
+    ((continuous_hermitianUnitaryPath H).mul continuous_const).mul
+      ((continuous_hermitianUnitaryPath H).comp continuous_neg)
   rw [← hL (heisenbergEvolution H t A - A), heisenbergEvolution_sub_eq_integral,
     ← L.intervalIntegral_comp_comm (hcont.intervalIntegrable (μ := MeasureTheory.volume) 0 t)]
   simpa only [sub_zero] using intervalIntegral.norm_integral_le_of_norm_le_const

@@ -54,7 +54,7 @@ theorem ofLp_rightApply {n' : Type*} [Fintype n'] (Q : Matrix n' n ℂ)
     (ψ : EuclideanSpace ℂ (m × n)) :
     WithLp.ofLp (rightApply Q ψ) = ((1 : Matrix m m ℂ) ⊗ₖ Q) *ᵥ WithLp.ofLp ψ := by
   ext ⟨i, j⟩
-  simp [rightApply, toEuclid, Matrix.mulVec, dotProduct, Fintype.sum_prod_type, one_apply,
+  simp [rightApply, toEuclid, Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply,
     Matrix.mul_apply, mul_comm]
 
 omit [Fintype n] [DecidableEq m] [DecidableEq n] in
@@ -74,9 +74,9 @@ theorem leftApply_rightApply {n' : Type*} [Fintype n'] (A : Matrix m m ℂ) (Q :
     toEuclid (schmidtCoeffMatrix (WithLp.ofLp (leftApply A ψ)) * Qᵀ)
   rw [schmidtCoeffMatrix_ofLp_rightApply, schmidtCoeffMatrix_ofLp_leftApply, Matrix.mul_assoc]
 
-omit [DecidableEq m] [DecidableEq n] in
+omit [Fintype n] [DecidableEq m] [DecidableEq n] in
 /-- `(P ⊗ 1) φ` has Schmidt rank at most the rank of `P`. -/
-theorem schmidtRank_leftApply_le_rank (P : Matrix m m ℂ) (φ : EuclideanSpace ℂ (m × n)) :
+theorem schmidtRank_leftApply_le_rank [Finite n] (P : Matrix m m ℂ) (φ : EuclideanSpace ℂ (m × n)) :
     schmidtRank (WithLp.ofLp (leftApply P φ)) ≤ P.rank := by
   rw [schmidtRank, schmidtCoeffMatrix_ofLp_leftApply]
   exact rank_mul_le_left _ _

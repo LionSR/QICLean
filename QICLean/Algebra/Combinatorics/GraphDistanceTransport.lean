@@ -10,8 +10,9 @@ import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
 /-!
 # Extended graph distance under isomorphisms and component inclusion
 
-Mapping a walk by a graph homomorphism preserves its length. Consequently a
-homomorphism does not increase extended graph distance, and an isomorphism
+Mapping a walk by a graph homomorphism preserves its length; Mathlib's
+`SimpleGraph.Hom.edist_le` and `SimpleGraph.Iso.edist_eq` record that a
+homomorphism does not increase extended graph distance and an isomorphism
 preserves it. An ambient walk between vertices of one connected component
 remains in that component; inducing the walk preserves its length and gives
 equality between the component and ambient extended distances.
@@ -24,23 +25,7 @@ Moved from TNLean, `TNLean/Algebra/GraphDistanceTransport.lean` at commit `49b78
 
 namespace SimpleGraph
 
-variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
-
-/-- Mapping walks by a graph homomorphism does not increase extended distance. -/
-theorem Hom.edist_le (f : G →g H) (u v : V) :
-    H.edist (f u) (f v) ≤ G.edist u v := by
-  rw [edist_eq_sInf (G := G)]
-  refine le_sInf ?_
-  rintro _ ⟨p, rfl⟩
-  simpa only [Walk.length_map] using (p.map f).edist_le
-
-/-- A graph isomorphism preserves extended graph distance, including infinite distance. -/
-theorem Iso.edist_eq (e : G ≃g H) (u v : V) :
-    H.edist (e u) (e v) = G.edist u v := by
-  apply le_antisymm (e.toHom.edist_le u v)
-  simpa only [RelEmbedding.coe_toRelHom, RelIso.coe_toRelEmbedding,
-    RelIso.symm_apply_apply] using
-    e.symm.toHom.edist_le (e u) (e v)
+variable {V : Type*} {G : SimpleGraph V}
 
 /-- The graph induced on a connected component has the ambient extended distance. -/
 theorem ConnectedComponent.edist_eq (C : G.ConnectedComponent) (u v : C) :

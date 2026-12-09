@@ -43,7 +43,7 @@ arXiv:1602.08828v2, Lemma `l:rs`, lines 530–558.
 namespace Matrix
 
 /-- Finite complex matrix rank is a Borel function. -/
-theorem measurable_rank {m n : Type*} [Finite m] [Fintype n] :
+theorem measurable_rank {m n : Type*} [Finite m] [Finite n] :
     Measurable (Matrix.rank : Matrix m n ℂ → ℕ) :=
   lowerSemicontinuous_rank.measurable
 
@@ -52,7 +52,7 @@ end Matrix
 /-- Borel restrictions to the matrix-rank strata give a Borel map on the
 whole domain. No measurable choice of bases is assumed. -/
 theorem measurable_of_matrix_rank_strata {X Y m n : Type*}
-    [MeasurableSpace X] [MeasurableSpace Y] [Finite m] [Fintype n]
+    [MeasurableSpace X] [MeasurableSpace Y] [Finite m] [Finite n]
     {P : X → Matrix m n ℂ} (hP : Measurable P) {f : X → Y}
     (hf : ∀ r : ℕ, Measurable (fun x : {x : X // (P x).rank = r} ↦ f x.val)) :
     Measurable f := by
@@ -120,9 +120,9 @@ theorem measurable_randomRangeSubspace_projection_rank_size {d : ℕ} (s : ℕ �
         rankUnitaryProduct d // x.1.rank = r} ↦
         ((⟨x.val.1, x.property⟩ : {P : Matrix (Fin d) (Fin d) ℂ // P.rank = r}),
           x.val.2 ⟨r, Nat.lt_succ_of_le hr⟩)) :=
-      ((measurable_fst.comp measurable_subtype_coe).subtype_mk).prodMk
+      ((measurable_fst.comp measurable_subtypeVal).subtype_mk).prodMk
         ((measurable_pi_apply (⟨r, Nat.lt_succ_of_le hr⟩ : Fin (d + 1))).comp
-          (measurable_snd.comp measurable_subtype_coe))
+          (measurable_snd.comp measurable_subtypeVal))
     have h := (measurable_randomSubspace_rangeOrthonormalBasis_projection
       (d := d) (r := r) (Finset.univ.map (Fin.castLEEmb (Nat.min_le_right (s r) r)))).comp hmap
     convert h using 1
@@ -151,8 +151,9 @@ theorem measurable_familySupportProj_randomRangeSubspace_rank_size
     Measurable (fun p : Matrix (Fin d) (Fin d) ℂ × rankUnitaryProduct d ↦
       familySupportProj (fun i ↦ F i *
         (toEuclideanCLM (n := Fin d) (𝕜 := ℂ)).symm
-          (randomRangeSubspace p.1 (s p.1.rank) p.2).starProjection)) :=
-  (measurable_familySupportProj_mul F).comp (measurable_randomRangeSubspace_projection_rank_size s)
+          (randomRangeSubspace p.1 (s p.1.rank) p.2).starProjection)) := by
+  simpa only [Function.comp_def] using (measurable_familySupportProj_mul F).comp
+    (measurable_randomRangeSubspace_projection_rank_size s)
 
 /-- Applying a fixed finite operator family to the actual canonical
 sample has a Borel support projector, jointly in input matrix and unitaries. -/

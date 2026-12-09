@@ -14,16 +14,13 @@ import Mathlib.Algebra.Module.Equiv.Basic
 import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
-# Reindexing complex matrix star algebras
+# Reindexing complex matrices
 
-Simultaneous reindexing of rows and columns gives a star-algebra equivalence.
-Its underlying map is `Matrix.reindex`; inversion and composition agree with
-those of the index equivalences.
+Simultaneous reindexing of rows and columns, as a star-algebra equivalence, is Mathlib's
+`Matrix.reindexStarAlgEquiv`. This file collects further facts about reindexing.
 
 ## Main definitions
 
-* `Matrix.reindexStarAlgEquiv`: simultaneous reindexing as a star-algebra
-  equivalence.
 * `Matrix.reindexEndomorphism`: a matrix endomorphism carried along a
   reindexing.
 * `Matrix.equivReindexMap`: simultaneous reindexing along an equivalence as a
@@ -45,34 +42,6 @@ moved from TNLean, `TNLean/MPS/AreaLaw/Spectral/TwoWindowPolynomialRank.lean` at
 -/
 
 section MatrixReindex
-
-namespace Matrix
-
-variable {m n o : Type*} [Fintype m] [DecidableEq m]
-  [Fintype n] [DecidableEq n] [Fintype o] [DecidableEq o]
-
-/-- Reindexing both matrix indices along the same equivalence is a
-star-algebra equivalence. -/
-noncomputable def reindexStarAlgEquiv (e : m ≃ n) :
-    Matrix m m ℂ ≃⋆ₐ[ℂ] Matrix n n ℂ :=
-  StarAlgEquiv.ofAlgEquiv (reindexAlgEquiv ℂ ℂ e) fun M ↦ by
-    change reindex e e (star M) = star (reindex e e M)
-    rw [star_eq_conjTranspose, star_eq_conjTranspose, conjTranspose_reindex]
-
-@[simp]
-theorem reindexStarAlgEquiv_apply (e : m ≃ n) (M : Matrix m m ℂ) :
-    reindexStarAlgEquiv e M = reindex e e M := rfl
-
-@[simp]
-theorem symm_reindexStarAlgEquiv (e : m ≃ n) :
-    (reindexStarAlgEquiv e).symm = reindexStarAlgEquiv e.symm := rfl
-
-@[simp]
-theorem reindexStarAlgEquiv_trans_reindexStarAlgEquiv (e : m ≃ n) (f : n ≃ o) :
-    (reindexStarAlgEquiv e).trans (reindexStarAlgEquiv f) =
-      reindexStarAlgEquiv (e.trans f) := rfl
-
-end Matrix
 
 section MatrixDependentEntries
 
@@ -329,7 +298,8 @@ theorem reindex_mul_mul_conjTranspose {m m' n n' : Type*} [Fintype n] [Fintype n
     reindex e f M * ρ * (reindex e f N)ᴴ =
       reindex e e (M * reindex f.symm f.symm ρ * Nᴴ) := by
   ext i j
-  simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, mul_apply, conjTranspose_apply]
+  simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, Matrix.mul_apply,
+    conjTranspose_apply]
   rw [← f.sum_comp]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [← f.sum_comp]

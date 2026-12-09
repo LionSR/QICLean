@@ -669,8 +669,8 @@ theorem sitePermOp_inv_mul_localProd_mul_sitePermOp :
   have h := sitePermOp_mul_placeAlong_mul_conjTranspose (α := Fin d) g.localSitesEmb π⁻¹ g.X
   rw [conjTranspose_sitePermOp, inv_inv] at h
   rw [Function.comp_apply, localOp, h, op]
-  congr 1
-  ext t
+  refine congrArg (placeAlong (X := Qudits (Fin N) d) · g.X)
+    (Function.Embedding.ext fun t ↦ Fin.ext ?_)
   have := congrFun (therePerm_comp_sites hgs hg) t
   simp only [Function.comp_apply] at this
   change (π⁻¹ (g.localSites t) : ℕ) = g.sites t

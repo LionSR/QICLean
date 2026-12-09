@@ -145,8 +145,8 @@ theorem sum_multiplicity_le_finrank_commutant :
       (LinearMap.range (toLin' (E l))) := fun l => Module.finBasisOfFinrankEq _ _ rfl
   have hb : ∀ l a, E l *ᵥ (b l a : X → ℂ) = b l a := by
     intro l a
-    obtain ⟨v, hv⟩ := LinearMap.mem_range.mp (b l a).2
-    rw [← hv, toLin'_apply, mulVec_mulVec, hEE]
+    obtain ⟨v, hv⟩ := LinearMap.mem_range.mp (b l a).property
+    rw [← hv, toLin'_apply', mulVecLin_apply, mulVec_mulVec, hEE]
   -- A nonzero row fixed by `E l` whenever `m_λ > 0`.
   have hrow : ∀ l, multiplicity φ l ≠ 0 → ∃ r : X → ℂ, r ≠ 0 ∧ r ᵥ* E l = r := by
     intro l hl
@@ -198,7 +198,7 @@ theorem sum_multiplicity_le_finrank_commutant :
       have h2 := eq_zero_of_vecMulVec_eq_zero h1 (hrl ▸ hr.1)
       have h3 : ∑ a', c ⟨l, a'⟩ • b l a' = 0 := by
         apply Subtype.ext
-        simpa [Submodule.coe_sum] using h2
+        simpa only [Submodule.coe_sum, Submodule.coe_smul, Submodule.coe_zero] using h2
       exact (Fintype.linearIndependent_iff.mp (b l).linearIndependent _ h3) a
     · intro l' _ hl'
       refine Finset.sum_eq_zero fun a' _ => ?_
@@ -252,7 +252,7 @@ theorem finrank_commutant_le_card_pairOrbits :
     obtain ⟨g, h1, h2⟩ := Quotient.mk_out (s := pairSetoid φ) (x, y)
     have := congrFun hM (Quotient.mk (pairSetoid φ) (x, y))
     simp only [L, LinearMap.coe_mk, AddHom.coe_mk, Pi.zero_apply] at this
-    rw [← apply_eq_of_mem_commutant φ M.2 g] at this
+    rw [← apply_eq_of_mem_commutant φ M.property g] at this
     simpa [h1, h2] using this
   calc finrank ℂ (commutant φ) ≤ finrank ℂ (Quotient (pairSetoid φ) → ℂ) :=
         LinearMap.finrank_le_finrank_of_injective hL
@@ -405,12 +405,12 @@ theorem exists_eq_smul_of_commute_corner {P N : Matrix X X ℂ} (hP : P * P = P)
   have hc := congrFun (congrFun (h (Matrix.single i a (1 : ℂ))).eq x) b
   have e1 : (N * (P * Matrix.single i a (1 : ℂ) * P)) x b = N x i * P a b := by
     rw [← mul_assoc, ← mul_assoc, hNP]
-    simp [mul_apply, single_apply, ite_and]
+    simp [Matrix.mul_apply, single_apply, ite_and]
   have e2 : (P * Matrix.single i a (1 : ℂ) * P * N) x b = P x i * N a b := by
     rw [mul_assoc, hPN]
-    simp [mul_apply, single_apply, ite_and, mul_comm]
+    simp [Matrix.mul_apply, single_apply, ite_and, mul_comm]
   rw [e1, e2] at hc
-  rw [smul_apply, smul_eq_mul]
+  rw [Matrix.smul_apply, smul_eq_mul]
   field_simp
   linear_combination hc
 

@@ -204,8 +204,8 @@ omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
 /-- The Schmidt indices at both endpoints of every position of a set `S`. Source: Theorem 5.2,
 `04-compression.tex`, lines 383–434. -/
 abbrev CorrectedSchmidtCoordinates (w : SourceCircuit X Y) (S : Finset w.sourceLocations) :=
-  ∀ e : S, Fin (min (w.sourceDims e.1).1 (w.sourceDims e.1).2) ×
-    Fin (min (w.sourceDims e.1).1 (w.sourceDims e.1).2)
+  ∀ e : S, Fin (min (w.sourceDims e.val).1 (w.sourceDims e.val).2) ×
+    Fin (min (w.sourceDims e.val).1 (w.sourceDims e.val).2)
 
 /-! ### The kept sources of a branch -/
 
@@ -222,8 +222,8 @@ def sourceAt : {X Y : P → Type} → (w : SourceCircuit X Y) → Choices A w �
     if h : PreparedGate.IsTouched A D then
       let j : Fin g.gate.slots.length := e.2
       PairSource.mapOwner (affectedOwner A)
-        { left := (g.gate.slots.get j).left.1
-          right := (g.gate.slots.get j).right.1
+        { left := (g.gate.slots.get j).left.val
+          right := (g.gate.slots.get j).right.val
           distinct := fun h' ↦ (g.gate.slots.get j).distinct (Subtype.ext h')
           leftBasis := g.gate.bases.left j
           rightBasis := g.gate.bases.right j
@@ -361,7 +361,7 @@ theorem sources_partialWord_eq_filterMap [Fintype P] : {X Y : P → Type} →
     · rw [partialWord_gate_of_isTouched A D hY g h, Word.sources_coarsen, Word.sources_onCell,
         g.gate.sources_branchWord, SourceInventory.mapOwner, SourceInventory.mapOwner,
         SourceInventory.ofSlots, List.ofFn_eq_map, List.filterMap_map, List.filterMap_filterMap]
-      refine List.filterMap_congr fun i _ ↦ ?_
+      refine List.filterMap_congr rfl fun i _ ↦ ?_
       simp only [Function.comp_apply, PairSource.mapOwner]
       rw [dite_eq_right fun h' ↦ (g.gate.slots.get i).distinct (Subtype.ext h')]
       rw [show sourceAt A (PartyCircuit.gate D hY g : SourceCircuit _ _) ξ ⟨(), i⟩ = _ from

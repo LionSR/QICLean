@@ -95,7 +95,7 @@ private theorem edist_le_one_of_mem_cell {e : (graph G).Cell} {u v : V}
   by_cases huv : u = v
   · simp [huv]
   · have he : (e : Sym2 V) = s(u, v) := (Sym2.mem_and_mem_iff huv).mp ⟨hu, hv⟩
-    have hadj : G.Adj u v := (SimpleGraph.mem_edgeSet G).mp (he ▸ e.2)
+    have hadj : G.Adj u v := (SimpleGraph.mem_edgeSet G).mp (he ▸ e.property)
     exact (SimpleGraph.edist_eq_one_iff_adj.mpr hadj).le
 
 variable [DecidableRel G.Adj]

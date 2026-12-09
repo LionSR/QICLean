@@ -103,13 +103,13 @@ private lemma contraction_mul_conjTranspose_le_one {n : Type*} [Fintype n] [Deci
   change X * star X ≤ 1
   have h' : star X * X ≤ 1 := by simpa [Matrix.star_eq_conjTranspose] using hX
   have h_norm_sq : ‖X‖₊ * ‖X‖₊ ≤ 1 := by
-    simpa only [mul_self_le_one_iff, CStarRing.nnnorm_star_mul_self] using
-      (CStarAlgebra.nnnorm_le_one_iff_of_nonneg _ (star_mul_self_nonneg X)).2 h'
+    simpa only [mul_self_le_one_iff, CStarRing.nnNorm_star_mul_self] using
+      (CStarAlgebra.nnNorm_le_one_iff_of_nonneg _ (star_mul_self_nonneg X)).2 h'
   have h_norm_mul_star : ‖X * star X‖₊ ≤ 1 := by
     rw [show X * star X = star (star X) * star X from by rw [star_star],
-      CStarRing.nnnorm_star_mul_self]
-    simpa only [nnnorm_star, mul_self_le_one_iff] using h_norm_sq
-  exact (CStarAlgebra.nnnorm_le_one_iff_of_nonneg _ (mul_star_self_nonneg X)).1 h_norm_mul_star
+      CStarRing.nnNorm_star_mul_self]
+    simpa only [nnNorm_star, mul_self_le_one_iff] using h_norm_sq
+  exact (CStarAlgebra.nnNorm_le_one_iff_of_nonneg _ (mul_star_self_nonneg X)).1 h_norm_mul_star
 
 private lemma scalar_monotoneOn_of_isOperatorMonotoneOn {f : ℝ → ℝ}
     (hf : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) f) :
@@ -296,8 +296,8 @@ theorem IsOperatorMonotoneOn.jensen_contraction_add_eps {f : ℝ → ℝ}
         Matrix.mul_zero, add_zero, zero_add]
     rw [hprod]
     ext i j
-    simp only [sub_apply, submatrix_apply, fromBlocks_apply₁₁, Matrix.mul_smul, Matrix.mul_one,
-      Matrix.smul_mul, hDRsq]
+    simp only [Matrix.sub_apply, submatrix_apply, fromBlocks_apply₁₁, Matrix.mul_smul,
+      Matrix.mul_one, Matrix.smul_mul, hDRsq]
   rwa [h11eq] at h11
 
 /-- Every operator-monotone function `f` on `[0, ∞)` is automatically concave on `(0, ∞)`. -/
@@ -469,7 +469,7 @@ theorem tendsto_cfc_add_inv_nat {n : Type*} [Fintype n] [DecidableEq n]
     Tendsto (fun k : ℕ ↦ cfc h (Z + ((1 / ((k : ℝ) + 1)) • (1 : Matrix n n ℂ))))
       atTop (𝓝 (cfc h Z)) := by
   let ev := hZ.isHermitian.eigenvalues
-  let U : Matrix n n ℂ := hZ.isHermitian.eigenvectorUnitary.1
+  let U : Matrix n n ℂ := hZ.isHermitian.eigenvectorUnitary.val
   have hUU : U * star U = 1 := Unitary.mul_star_self_of_mem hZ.isHermitian.eigenvectorUnitary.prop
   have hform (k : ℕ) : cfc h (Z + ((1 / ((k : ℝ) + 1)) • (1 : Matrix n n ℂ))) =
       U * diagonal (fun i ↦ (h (ev i + 1 / ((k : ℝ) + 1)) : ℂ)) * star U := by
@@ -516,9 +516,9 @@ private lemma cfc_decomp_posSemidef {k : Type*} [Fintype k] [DecidableEq k]
   have hsupp :
       hM.isHermitian.supportProj = cfc (fun x : ℝ ↦ if 0 < x then (1 : ℝ) else 0) M := by
     rw [hM.isHermitian.cfc_eq, hM.isHermitian.cfc_form]
-    change hM.isHermitian.eigenvectorUnitary.1 *
+    change hM.isHermitian.eigenvectorUnitary.val *
       diagonal (fun i ↦ if hM.isHermitian.eigenvalues i ≠ 0 then (1 : ℂ) else 0) *
-      star hM.isHermitian.eigenvectorUnitary.1 = _
+      star hM.isHermitian.eigenvectorUnitary.val = _
     congr 2; ext i j
     by_cases hij : i = j
     · subst hij
@@ -540,6 +540,118 @@ private lemma cfc_decomp_posSemidef {k : Type*} [Fintype k] [DecidableEq k]
   rcases eq_or_lt_of_le (spectrum_nonneg_of_nonneg hM.nonneg hx) with rfl | hxpos
   · simp
   · simp [hxpos]
+
+/-- Support-projection step of Wolf Theorem 5.13: a positive subunital map sends the support
+projection of a positive semidefinite `A` below the support projection of `T A`. -/
+private theorem map_supportProj_le_supportProj_map
+    {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+    {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsPositiveMap T) (hSub : T 1 ≤ 1)
+    {A : Matrix m m ℂ} (hA : A.PosSemidef) :
+    T hA.isHermitian.supportProj ≤ (hT A hA).isHermitian.supportProj := by
+  set PA := hA.isHermitian.supportProj
+  set PTA := (hT A hA).isHermitian.supportProj
+  have hPA_psd : PA.PosSemidef := by
+    have hEq : PA = PAᴴ * PA := by
+      rw [hA.isHermitian.supportProj_isHermitian.eq, hA.isHermitian.supportProj_idem]
+    rw [hEq]
+    exact posSemidef_conjTranspose_mul_self PA
+  have hPA_le_one : PA ≤ 1 := by
+    rw [Matrix.le_iff]
+    have hQ := hA.isHermitian.one_sub_supportProj_isHermitian
+    have hQQ := hA.isHermitian.one_sub_supportProj_idem
+    have hEq : 1 - PA = (1 - PA)ᴴ * (1 - PA) := by rw [hQ.eq, hQQ]
+    rw [hEq]
+    exact posSemidef_conjTranspose_mul_self _
+  have hTPA_le_one : T PA ≤ 1 :=
+    (Matrix.le_iff.mpr (by rw [← map_sub]; exact hT _ (Matrix.le_iff.mp hPA_le_one))).trans hSub
+  have hTPA_psd : (T PA).PosSemidef := hT _ hPA_psd
+  have hker : ∀ v, (T A) *ᵥ v = 0 → (T PA) *ᵥ v = 0 := by
+    intro v hv
+    have hPA_le_cA : ∃ c : ℝ, 0 < c ∧ PA ≤ c • A := by
+      let s := Finset.univ.filter fun i : m ↦ hA.isHermitian.eigenvalues i ≠ 0
+      by_cases hs : s.Nonempty
+      · let μmin := s.inf' hs fun i ↦ hA.isHermitian.eigenvalues i
+        have hμpos : 0 < μmin := by
+          rw [Finset.lt_inf'_iff]
+          intro i hi
+          exact lt_of_le_of_ne (hA.eigenvalues_nonneg i) (Ne.symm (Finset.mem_filter.mp hi).2)
+        refine ⟨μmin⁻¹, inv_pos.mpr hμpos, ?_⟩
+        rw [Matrix.le_iff]
+        have hEq : μmin⁻¹ • A - PA = hA.isHermitian.eigenvectorUnitary.val *
+            diagonal (fun i ↦ ((μmin⁻¹ * hA.isHermitian.eigenvalues i -
+              if hA.isHermitian.eigenvalues i ≠ 0 then 1 else 0 : ℝ) : ℂ)) *
+            star hA.isHermitian.eigenvectorUnitary.val := by
+          have hA_part : μmin⁻¹ • A = hA.isHermitian.eigenvectorUnitary.val *
+              (μmin⁻¹ • diagonal (fun i ↦ (hA.isHermitian.eigenvalues i : ℂ))) *
+              star hA.isHermitian.eigenvectorUnitary.val := by
+            conv_lhs => rw [hA.isHermitian.spectral_form]
+            rw [← Matrix.smul_mul, ← Matrix.mul_smul]
+          have hPA_part : PA = hA.isHermitian.eigenvectorUnitary.val *
+              diagonal (fun i ↦ if hA.isHermitian.eigenvalues i ≠ 0 then (1 : ℂ) else 0) *
+              star hA.isHermitian.eigenvectorUnitary.val := rfl
+          rw [hA_part, hPA_part, ← Matrix.sub_mul, ← Matrix.mul_sub]
+          congr 2; ext i j
+          by_cases hij : i = j
+          · subst hij
+            by_cases hi : hA.isHermitian.eigenvalues i = 0 <;> simp [hi, Complex.real_smul]
+          · simp [diagonal_apply_ne _ hij]
+        rw [hEq, Matrix.star_eq_conjTranspose]
+        have hd_psd : (diagonal (fun i ↦ ((μmin⁻¹ * hA.isHermitian.eigenvalues i -
+            if hA.isHermitian.eigenvalues i ≠ 0 then 1 else 0 : ℝ) : ℂ))).PosSemidef := by
+          refine PosSemidef.diagonal fun i ↦ Complex.le_def.mpr ⟨?_, rfl⟩
+          by_cases hi : hA.isHermitian.eigenvalues i = 0
+          · simp [hi]
+          · have hge : μmin ≤ hA.isHermitian.eigenvalues i :=
+              Finset.inf'_le (f := fun j ↦ hA.isHermitian.eigenvalues j)
+                (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩)
+            have hnn : 0 ≤ μmin⁻¹ * hA.isHermitian.eigenvalues i - 1 := by
+              rw [sub_nonneg, inv_mul_eq_div, one_le_div hμpos]
+              exact hge
+            simpa [hi] using hnn
+        simpa [conjTranspose_conjTranspose] using
+          hd_psd.conjTranspose_mul_mul_same hA.isHermitian.eigenvectorUnitary.valᴴ
+      · refine ⟨1, zero_lt_one, ?_⟩
+        have hPA0 : PA = 0 := by
+          have hall : ∀ i, hA.isHermitian.eigenvalues i = 0 := by
+            intro i; by_contra hi
+            exact hs ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩⟩
+          change hA.isHermitian.eigenvectorUnitary.val *
+            diagonal (fun i ↦ if hA.isHermitian.eigenvalues i ≠ 0 then (1 : ℂ) else 0) *
+            star hA.isHermitian.eigenvectorUnitary.val = 0
+          simp [hall]
+        rw [hPA0, one_smul]
+        exact hA.nonneg
+    obtain ⟨c, _, hPAcA⟩ := hPA_le_cA
+    have hTPA_le : T PA ≤ c • T A := by
+      rw [Matrix.le_iff, ← T.map_smul_of_tower, ← map_sub]
+      exact hT _ (Matrix.le_iff.mp hPAcA)
+    have hq : star v ⬝ᵥ (T PA *ᵥ v) = 0 := by
+      have hle := (Matrix.le_iff.mp hTPA_le).dotProduct_mulVec_nonneg v
+      rw [Matrix.sub_mulVec, dotProduct_sub, Matrix.smul_mulVec, hv, smul_zero, dotProduct_zero,
+        zero_sub, Complex.le_def] at hle
+      have hge := hTPA_psd.dotProduct_mulVec_nonneg v
+      rw [Complex.le_def] at hge
+      have hre : (star v ⬝ᵥ T PA *ᵥ v).re = 0 := by
+        have h1 := hle.1; have h2 := hge.1
+        simp only [Complex.zero_re, Complex.neg_re] at h1 h2
+        linarith
+      have him : (star v ⬝ᵥ T PA *ᵥ v).im = 0 := by
+        have h2 := hge.2
+        simp only [Complex.zero_im] at h2
+        exact h2.symm
+      exact Complex.ext hre him
+    exact hTPA_psd.dotProduct_mulVec_zero_iff.mp hq
+  have hmul_PTA : T PA * PTA = T PA :=
+    (hT A hA).isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
+  have hPTA_mul : PTA * T PA = T PA := by
+    have := congrArg Matrix.conjTranspose hmul_PTA
+    rwa [conjTranspose_mul, hTPA_psd.isHermitian.eq,
+      (hT A hA).isHermitian.supportProj_isHermitian.eq] at this
+  have hTPA_PTA : PTA * T PA * PTA = T PA := by rw [hPTA_mul, hmul_PTA]
+  rw [← hTPA_PTA, Matrix.le_iff]
+  have hconj := (Matrix.le_iff.mp hTPA_le_one).conjTranspose_mul_mul_same PTA
+  rwa [(hT A hA).isHermitian.supportProj_isHermitian.eq, Matrix.mul_sub, Matrix.sub_mul,
+    Matrix.mul_one, (hT A hA).isHermitian.supportProj_idem] at hconj
 
 /-- **Wolf Theorem 5.13 (corrected domain `[0, ∞)`, Equation (5.34)).**
 For any operator-monotone function `f` on `[0, ∞)` with `f 0 ≥ 0` (without any extra continuity
@@ -676,111 +788,8 @@ theorem IsOperatorMonotoneOn.jensen_subunital {f : ℝ → ℝ}
       exact h1.submatrix Sum.inr
     exact ge_of_tendsto (tendsto_cfc_add_inv_nat hh_cont (hT A hA))
       (Filter.Eventually.of_forall hstep_eps)
-  have hsupp_le : T hA.isHermitian.supportProj ≤ (hT A hA).isHermitian.supportProj := by
-    set PA := hA.isHermitian.supportProj
-    set PTA := (hT A hA).isHermitian.supportProj
-    have hPA_psd : PA.PosSemidef := by
-      have hEq : PA = PAᴴ * PA := by
-        rw [hA.isHermitian.supportProj_isHermitian.eq, hA.isHermitian.supportProj_idem]
-      rw [hEq]
-      exact posSemidef_conjTranspose_mul_self PA
-    have hPA_le_one : PA ≤ 1 := by
-      rw [Matrix.le_iff]
-      have hQ := hA.isHermitian.one_sub_supportProj_isHermitian
-      have hQQ := hA.isHermitian.one_sub_supportProj_idem
-      have hEq : 1 - PA = (1 - PA)ᴴ * (1 - PA) := by rw [hQ.eq, hQQ]
-      rw [hEq]
-      exact posSemidef_conjTranspose_mul_self _
-    have hTPA_le_one : T PA ≤ 1 :=
-      (Matrix.le_iff.mpr (by rw [← map_sub]; exact hT _ (Matrix.le_iff.mp hPA_le_one))).trans hSub
-    have hTPA_psd : (T PA).PosSemidef := hT _ hPA_psd
-    have hker : ∀ v, (T A) *ᵥ v = 0 → (T PA) *ᵥ v = 0 := by
-      intro v hv
-      have hPA_le_cA : ∃ c : ℝ, 0 < c ∧ PA ≤ c • A := by
-        let s := Finset.univ.filter fun i : m ↦ hA.isHermitian.eigenvalues i ≠ 0
-        by_cases hs : s.Nonempty
-        · let μmin := s.inf' hs fun i ↦ hA.isHermitian.eigenvalues i
-          have hμpos : 0 < μmin := by
-            rw [Finset.lt_inf'_iff]
-            intro i hi
-            exact lt_of_le_of_ne (hA.eigenvalues_nonneg i) (Ne.symm (Finset.mem_filter.mp hi).2)
-          refine ⟨μmin⁻¹, inv_pos.mpr hμpos, ?_⟩
-          rw [Matrix.le_iff]
-          have hEq : μmin⁻¹ • A - PA = hA.isHermitian.eigenvectorUnitary.1 *
-              diagonal (fun i ↦ ((μmin⁻¹ * hA.isHermitian.eigenvalues i -
-                if hA.isHermitian.eigenvalues i ≠ 0 then 1 else 0 : ℝ) : ℂ)) *
-              star hA.isHermitian.eigenvectorUnitary.1 := by
-            have hA_part : μmin⁻¹ • A = hA.isHermitian.eigenvectorUnitary.1 *
-                (μmin⁻¹ • diagonal (fun i ↦ (hA.isHermitian.eigenvalues i : ℂ))) *
-                star hA.isHermitian.eigenvectorUnitary.1 := by
-              conv_lhs => rw [hA.isHermitian.spectral_form]
-              rw [← Matrix.smul_mul, ← Matrix.mul_smul]
-            have hPA_part : PA = hA.isHermitian.eigenvectorUnitary.1 *
-                diagonal (fun i ↦ if hA.isHermitian.eigenvalues i ≠ 0 then (1 : ℂ) else 0) *
-                star hA.isHermitian.eigenvectorUnitary.1 := rfl
-            rw [hA_part, hPA_part, ← Matrix.sub_mul, ← Matrix.mul_sub]
-            congr 2; ext i j
-            by_cases hij : i = j
-            · subst hij
-              by_cases hi : hA.isHermitian.eigenvalues i = 0 <;> simp [hi, Complex.real_smul]
-            · simp [diagonal_apply_ne _ hij]
-          rw [hEq, Matrix.star_eq_conjTranspose]
-          have hd_psd : (diagonal (fun i ↦ ((μmin⁻¹ * hA.isHermitian.eigenvalues i -
-              if hA.isHermitian.eigenvalues i ≠ 0 then 1 else 0 : ℝ) : ℂ))).PosSemidef := by
-            refine PosSemidef.diagonal fun i ↦ Complex.le_def.mpr ⟨?_, rfl⟩
-            by_cases hi : hA.isHermitian.eigenvalues i = 0
-            · simp [hi]
-            · have hge : μmin ≤ hA.isHermitian.eigenvalues i :=
-                Finset.inf'_le (f := fun j ↦ hA.isHermitian.eigenvalues j)
-                  (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩)
-              have hnn : 0 ≤ μmin⁻¹ * hA.isHermitian.eigenvalues i - 1 := by
-                rw [sub_nonneg, inv_mul_eq_div, one_le_div hμpos]
-                exact hge
-              simpa [hi] using hnn
-          simpa [conjTranspose_conjTranspose] using
-            hd_psd.conjTranspose_mul_mul_same hA.isHermitian.eigenvectorUnitary.1ᴴ
-        · refine ⟨1, zero_lt_one, ?_⟩
-          have hPA0 : PA = 0 := by
-            have hall : ∀ i, hA.isHermitian.eigenvalues i = 0 := by
-              intro i; by_contra hi
-              exact hs ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩⟩
-            change hA.isHermitian.eigenvectorUnitary.1 *
-              diagonal (fun i ↦ if hA.isHermitian.eigenvalues i ≠ 0 then (1 : ℂ) else 0) *
-              star hA.isHermitian.eigenvectorUnitary.1 = 0
-            simp [hall]
-          rw [hPA0, one_smul]
-          exact hA.nonneg
-      obtain ⟨c, _, hPAcA⟩ := hPA_le_cA
-      have hTPA_le : T PA ≤ c • T A := by
-        rw [Matrix.le_iff, ← T.map_smul_of_tower, ← map_sub]
-        exact hT _ (Matrix.le_iff.mp hPAcA)
-      have hq : star v ⬝ᵥ (T PA *ᵥ v) = 0 := by
-        have hle := (Matrix.le_iff.mp hTPA_le).dotProduct_mulVec_nonneg v
-        rw [Matrix.sub_mulVec, dotProduct_sub, Matrix.smul_mulVec, hv, smul_zero, dotProduct_zero,
-          zero_sub, Complex.le_def] at hle
-        have hge := hTPA_psd.dotProduct_mulVec_nonneg v
-        rw [Complex.le_def] at hge
-        have hre : (star v ⬝ᵥ T PA *ᵥ v).re = 0 := by
-          have h1 := hle.1; have h2 := hge.1
-          simp only [Complex.zero_re, Complex.neg_re] at h1 h2
-          linarith
-        have him : (star v ⬝ᵥ T PA *ᵥ v).im = 0 := by
-          have h2 := hge.2
-          simp only [Complex.zero_im] at h2
-          exact h2.symm
-        exact Complex.ext hre him
-      exact hTPA_psd.dotProduct_mulVec_zero_iff.mp hq
-    have hmul_PTA : T PA * PTA = T PA :=
-      (hT A hA).isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-    have hPTA_mul : PTA * T PA = T PA := by
-      have := congrArg Matrix.conjTranspose hmul_PTA
-      rwa [conjTranspose_mul, hTPA_psd.isHermitian.eq,
-        (hT A hA).isHermitian.supportProj_isHermitian.eq] at this
-    have hTPA_PTA : PTA * T PA * PTA = T PA := by rw [hPTA_mul, hmul_PTA]
-    rw [← hTPA_PTA, Matrix.le_iff]
-    have hconj := (Matrix.le_iff.mp hTPA_le_one).conjTranspose_mul_mul_same PTA
-    rwa [(hT A hA).isHermitian.supportProj_isHermitian.eq, Matrix.mul_sub, Matrix.sub_mul,
-      Matrix.mul_one, (hT A hA).isHermitian.supportProj_idem] at hconj
+  have hsupp_le : T hA.isHermitian.supportProj ≤ (hT A hA).isHermitian.supportProj :=
+    map_supportProj_le_supportProj_map hT hSub hA
   rw [cfc_decomp_posSemidef c0 hA, cfc_decomp_posSemidef c0 (hT A hA), map_add, map_add,
     T.map_smul_of_tower, T.map_smul_of_tower]
   exact add_le_add

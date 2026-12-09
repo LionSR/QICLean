@@ -161,8 +161,7 @@ theorem LindbladForm.toLinearMap_eq_generatorDecomp (F : LindbladForm D) :
     rw [conjTranspose_add, conjTranspose_smul, conjTranspose_smul,
       F.H_hermitian, hS_herm]
     congr 1
-    · rw [Complex.star_def, Complex.conj_I, neg_smul]
-    · simp only [one_div, star_inv₀, star_ofNat]
+    simp only [one_div, star_inv₀, star_ofNat]
   rw [hκ_conj]
   -- Expand dissipator
   simp only [dissipator]

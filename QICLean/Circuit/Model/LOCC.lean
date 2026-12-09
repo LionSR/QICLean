@@ -77,7 +77,7 @@ variable {P : Type}
 /-- Configurations on a singleton region `{p}` are equivalent to the local basis `X p`. -/
 def singletonRegionConfigEquiv (X : P → Type) (p : P) : RegionConfig X {p} ≃ X p where
   toFun f := f ⟨p, Finset.mem_singleton_self p⟩
-  invFun x v := (Finset.mem_singleton.mp v.2).symm ▸ x
+  invFun x v := (Finset.mem_singleton.mp v.property).symm ▸ x
   left_inv f := by
     funext ⟨v, hv⟩
     obtain rfl : v = p := Finset.mem_singleton.mp hv
@@ -133,10 +133,10 @@ theorem Layer.kraus_eq_piKronecker_siteKraus [Fintype P] (ev : Interpretation G)
   congr 1
   · refine @Fintype.prod_equiv _ _ ℂ (Finset.Subtype.fintype L.cells)
       (Subtype.fintype fun x ↦ x ∈ L.cells) _ (Equiv.refl _) _ _ fun b ↦ ?_
-    simp only [Equiv.refl_apply, Layer.siteKraus, b.2, ↓reduceDIte, Matrix.submatrix_apply]
+    simp only [Equiv.refl_apply, Layer.siteKraus, b.property, ↓reduceDIte, Matrix.submatrix_apply]
     exact congrArg₂ (ev (L.gate b) (i.1 b))
-      (singletonRegionConfigEquiv_symm_apply_config b.1 y).symm
-      (singletonRegionConfigEquiv_symm_apply_config b.1 x).symm
+      (singletonRegionConfigEquiv_symm_apply_config b.val y).symm
+      (singletonRegionConfigEquiv_symm_apply_config b.val x).symm
   · let e : L.Free ≃ {p : P // p ∉ L.cells} :=
       Equiv.subtypeEquivRight fun p ↦ not_congr (L.mem_biUnion_sites_iff p)
     refine Fintype.prod_equiv e _ _ fun ⟨p, hp⟩ ↦ ?_

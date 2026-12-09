@@ -105,7 +105,7 @@ private lemma exists_sum_vecMulVec_of_rank (Z : Mat) :
         Z = ∑ α : Fin Z.rank, vecMulVec (u α) (star (v α)) := by
   classical
   let R := LinearMap.range Z.mulVecLin
-  let b : Module.Basis (Fin Z.rank) ℂ R := Module.finBasisOfFinrankEq ℂ R rfl
+  let b : Module.Basis (Fin Z.rank) ℂ R := Module.finBasisOfFinrankEq ℂ R Z.finrank_range_mulVecLin
   let u : Fin Z.rank → Fin D → ℂ := fun α ↦ (b α : Fin D → ℂ)
   have hcol_mem : ∀ j : Fin D, Z.col j ∈ R := fun j ↦ ⟨Pi.single j (1 : ℂ), by ext a; simp⟩
   let w : Fin Z.rank → Fin D → ℂ := fun α j ↦ b.repr ⟨Z.col j, hcol_mem j⟩ α
@@ -244,7 +244,8 @@ theorem rank_ge_three_of_mem_orthogonal_confusabilitySpan {ι : Type*} [Fintype 
   have hrank_pos : 0 < Z.rank := by
     by_contra h0
     have hbot : LinearMap.range Z.mulVecLin = ⊥ :=
-      Submodule.finrank_eq_zero.mp (show Z.rank = 0 by omega)
+      Submodule.finrank_eq_zero.mp
+        (Z.finrank_range_mulVecLin.trans (show Z.rank = 0 by omega))
     apply hZne; ext a j
     have hz : Z *ᵥ Pi.single j (1 : ℂ) = 0 := by
       have hm : Z *ᵥ Pi.single j (1 : ℂ) ∈ (⊥ : Submodule ℂ (Fin D → ℂ)) :=
@@ -358,7 +359,7 @@ theorem four_le_rank_of_isHermitian_mem_orthogonal_confusabilitySpan {ι : Type*
     simpa only [RCLike.ofReal_eq_complex_ofReal, ← Complex.ofReal_sum,
       Complex.ofReal_eq_zero] using h1.symm
   let U : Mat := hZ.eigenvectorUnitary
-  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hZ.eigenvectorUnitary.2
+  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hZ.eigenvectorUnitary.property
   have hspec : Z = U * Matrix.diagonal (RCLike.ofReal ∘ hZ.eigenvalues) * Uᴴ := by
     simpa only [U, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using
       hZ.spectral_theorem
@@ -420,7 +421,7 @@ theorem not_hasRegularizedZeroErrorCapacity_of_unitary_diag_orth_confusabilitySp
       ∀ a b : Fin D, a ≠ b → ((U : Mat)ᴴ * Z * (U : Mat)) a b = 0) :
     ¬ HasRegularizedZeroErrorCapacity (mapLM K) := by
   let Um : Mat := U
-  have hUhU : Umᴴ * Um = 1 := Matrix.mem_unitaryGroup_iff'.mp U.2
+  have hUhU : Umᴴ * Um = 1 := Matrix.mem_unitaryGroup_iff'.mp U.property
   let KU : ι → Mat := fun i ↦ K i * Um
   have hTPU : IsTP KU := by
     unfold IsTP
@@ -488,13 +489,13 @@ private lemma exists_unitary_diag_of_commute_hermitian
       ∀ A ∈ F, ∀ a b : Fin D, a ≠ b → ((U : Mat)ᴴ * A * (U : Mat)) a b = 0 := by
   classical
   let τ : F → EuclideanSpace ℂ (Fin D) →L[ℂ] EuclideanSpace ℂ (Fin D) :=
-    fun A ↦ (Matrix.toEuclideanLin A.1).toContinuousLinearMap
+    fun A ↦ (Matrix.toEuclideanLin A.val).toContinuousLinearMap
   have hT : ∀ A : F, IsSelfAdjoint (τ A) := fun A ↦
     ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr
-      (Matrix.isSymmetric_toEuclideanLin_iff.mpr (hH A.1 A.2))
+      (Matrix.isSymmetric_toEuclideanLin_iff.mpr (hH A.val A.property))
   have hτcomm : ∀ A B : F, Commute (τ A) (τ B) := fun A B ↦ by
     ext x i
-    simp [τ, Matrix.toLpLin_apply, Matrix.mulVec_mulVec, hcomm A.1 A.2 B.1 B.2]
+    simp [τ, Matrix.toLpLin_apply, Matrix.mulVec_mulVec, hcomm A.val A.property B.val B.property]
   obtain ⟨b₀, hb₀⟩ := LowEnergyBasis.exists_orthonormalBasis_joint_eigenvectors τ hT hτcomm
   let e := finCongr (finrank_euclideanSpace_fin (𝕜 := ℂ) (n := D))
   let b : OrthonormalBasis (Fin D) ℂ (EuclideanSpace ℂ (Fin D)) := b₀.reindex e
@@ -615,8 +616,7 @@ private lemma finrank_range_rectTwoSidedMul {p q r s : ℕ}
       LinearMap.range (A ⊗ₖ Bᵀ).mulVecLin :=
     LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr e₁.surjective)
   rw [h1, hconj, h2]
-  change (A ⊗ₖ Bᵀ).rank = A.rank * B.rank
-  rw [Matrix.rank_kronecker, Matrix.rank_transpose]
+  rw [Matrix.finrank_range_mulVecLin, Matrix.rank_kronecker, Matrix.rank_transpose]
 
 /-- **Exact rectangular rank-nullity identity.** For any subspace
 \(S \subseteq M_m(\mathbb{C})\) with trace-orthogonal complement \(W = S^\perp\) and any
@@ -699,14 +699,14 @@ private lemma two_mul_finrank_le_of_no_nonzero_hermitian {U V : Submodule ℂ Ma
     2 * Module.finrank ℂ U ≤ Module.finrank ℂ V := by
   let b : Module.Basis (Fin (Module.finrank ℂ U)) ℂ U := Module.finBasis ℂ U
   let f : Fin (Module.finrank ℂ U) ⊕ Fin (Module.finrank ℂ U) → V :=
-    Sum.elim (fun i ↦ ⟨(b i : Mat), hUV (b i).2⟩)
-      (fun i ↦ ⟨(b i : Mat)ᴴ, hVadj _ (hUV (b i).2)⟩)
+    Sum.elim (fun i ↦ ⟨(b i : Mat), hUV (b i).property⟩)
+      (fun i ↦ ⟨(b i : Mat)ᴴ, hVadj _ (hUV (b i).property)⟩)
   have hf_li : LinearIndependent ℂ f := by
     rw [Fintype.linearIndependent_iff]; intro c hc
     let Z₁ : Mat := ∑ i : Fin (Module.finrank ℂ U), c (Sum.inl i) • (b i : Mat)
     let Z₂ : Mat := ∑ i : Fin (Module.finrank ℂ U), star (c (Sum.inr i)) • (b i : Mat)
-    have hZ₁U : Z₁ ∈ U := Submodule.sum_mem U fun i _ ↦ Submodule.smul_mem U _ (b i).2
-    have hZ₂U : Z₂ ∈ U := Submodule.sum_mem U fun i _ ↦ Submodule.smul_mem U _ (b i).2
+    have hZ₁U : Z₁ ∈ U := Submodule.sum_mem U fun i _ ↦ Submodule.smul_mem U _ (b i).property
+    have hZ₂U : Z₂ ∈ U := Submodule.sum_mem U fun i _ ↦ Submodule.smul_mem U _ (b i).property
     have hsum0 : Z₁ + Z₂ᴴ = 0 := by
       have hval := congrArg Subtype.val hc
       rw [Fintype.sum_sum_type, Submodule.coe_add, Submodule.coe_sum, Submodule.coe_sum] at hval
@@ -854,7 +854,7 @@ theorem not_hasKShotZeroErrorBit_two_of_codim_le_seven {ι : Type*} [Fintype ι]
   have hWT_fin : Module.finrank ℂ WT = Module.finrank ℂ W :=
     LinearEquiv.finrank_map_eq transEquiv W
   have hmem_WT_iff : ∀ Z : Mat, Z ∈ WT ↔ Zᵀ ∈ W := fun Z ↦ by
-    simp only [WT, Submodule.mem_map, LinearEquiv.coe_coe, transEquiv,
+    simp only [WT, Submodule.mem_map, LinearEquiv.coe_toLinearMap, transEquiv,
       Matrix.transposeLinearEquiv_apply]
     exact ⟨by rintro ⟨M, hM, rfl⟩; simpa using hM, fun h ↦ ⟨Zᵀ, h, Matrix.transpose_transpose Z⟩⟩
   have hW₁_le_WT : W₁ ≤ WT := by

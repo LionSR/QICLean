@@ -43,6 +43,29 @@ theorem Matrix.rectangularTraceNorm_sandwich_le_sqrt_of_posSemidef
   exact Matrix.rectangularTraceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef hblk A B
 
 
+/-- The real trace of a positive-semidefinite sandwich is nonnegative. -/
+private theorem trace_re_nonneg_sandwich {ι κ : Type*} [Fintype ι] [Fintype κ]
+    {R : Matrix ι ι ℂ} (hR : R.PosSemidef) (x : Matrix κ ι ℂ) :
+    0 ≤ (x * R * xᴴ).trace.re :=
+  (Complex.nonneg_iff.mp ((hR.mul_mul_conjTranspose_same x).trace_nonneg)).1
+
+/-- A four-term split of a sandwiched matrix whose two cross terms have zero trace. -/
+private theorem trace_re_split_of_cross_eq_zero {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (x : Matrix κ ι ℂ) {R R₁ R₂ R₃ R₄ : Matrix ι ι ℂ} (hR : R = R₁ + R₂ + R₃ + R₄)
+    (h₃ : (x * R₃ * xᴴ).trace = 0) (h₄ : (x * R₄ * xᴴ).trace = 0) :
+    (x * R * xᴴ).trace.re = (x * R₁ * xᴴ).trace.re + (x * R₂ * xᴴ).trace.re := by
+  subst hR
+  simp [Matrix.mul_add, Matrix.add_mul, Matrix.trace_add, h₃, h₄]
+
+/-- The two-by-two block outer product of a pair of vectors is positive semidefinite. -/
+private theorem fromBlocks_vecMulVec_posSemidef {ι : Type*} (w v : ι → ℂ) :
+    (Matrix.fromBlocks
+      (Matrix.vecMulVec w (star w)) (Matrix.vecMulVec w (star v))
+      (Matrix.vecMulVec v (star w)) (Matrix.vecMulVec v (star v))).PosSemidef := by
+  convert Matrix.posSemidef_vecMulVec_self_star (Sum.elim w v) using 1
+  ext p q
+  cases p <;> cases q <;> simp [Matrix.vecMulVec_apply]
+
 /-- Four-term coherence bound on every tensor power, for arbitrary local factors.
 No nonsingularity or nonzero-population assumption is required. -/
 theorem QuantumInfo.traceNorm_coherence_four_term_le
@@ -94,7 +117,7 @@ theorem QuantumInfo.traceNorm_coherence_four_term_le
     hMN_cp.traceAdjointMap_isKrausCP.map_posSemidef (Matrix.posSemidef_conjTranspose_mul_self b₁)
   obtain ⟨v, w, hvw, hcross, hdiff⟩ :=
     Matrix.exists_twoForms_bipartite_split hE₀ hE₁ u_N ![F₀, F₁]
-      (fun j => by fin_cases j <;> assumption)
+      (Fin.forall_fin_two.mpr ⟨hF₀, hF₁⟩)
   let R_vv := C_N (Matrix.vecMulVec v (star v))
   let R_ww := C_N (Matrix.vecMulVec w (star w))
   let R_wv := C_N (Matrix.vecMulVec w (star v))
@@ -136,74 +159,30 @@ theorem QuantumInfo.traceNorm_coherence_four_term_le
   let b11 := ((x11 * R_ww * x11ᴴ).trace).re
   have hRvv_psd : R_vv.PosSemidef := hCN_cp.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star v)
   have hRww_psd : R_ww.PosSemidef := hCN_cp.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star w)
-  have ha00_nn : 0 ≤ a00 :=
-    (Complex.nonneg_iff.mp ((hRvv_psd.mul_mul_conjTranspose_same x00).trace_nonneg)).1
-  have ha01_nn : 0 ≤ a01 :=
-    (Complex.nonneg_iff.mp ((hRvv_psd.mul_mul_conjTranspose_same x01).trace_nonneg)).1
-  have ha10_nn : 0 ≤ a10 :=
-    (Complex.nonneg_iff.mp ((hRvv_psd.mul_mul_conjTranspose_same x10).trace_nonneg)).1
-  have ha11_nn : 0 ≤ a11 :=
-    (Complex.nonneg_iff.mp ((hRvv_psd.mul_mul_conjTranspose_same x11).trace_nonneg)).1
-  have hb00_nn : 0 ≤ b00 :=
-    (Complex.nonneg_iff.mp ((hRww_psd.mul_mul_conjTranspose_same x00).trace_nonneg)).1
-  have hb01_nn : 0 ≤ b01 :=
-    (Complex.nonneg_iff.mp ((hRww_psd.mul_mul_conjTranspose_same x01).trace_nonneg)).1
-  have hb10_nn : 0 ≤ b10 :=
-    (Complex.nonneg_iff.mp ((hRww_psd.mul_mul_conjTranspose_same x10).trace_nonneg)).1
-  have hb11_nn : 0 ≤ b11 :=
-    (Complex.nonneg_iff.mp ((hRww_psd.mul_mul_conjTranspose_same x11).trace_nonneg)).1
-  have hp00_eq : p00 = a00 + b00 := by
-    have h1 : (x00 * R_N * x00ᴴ).trace =
-        (x00 * R_vv * x00ᴴ).trace + (x00 * R_ww * x00ᴴ).trace +
-          (x00 * R_wv * x00ᴴ).trace + (x00 * R_vw * x00ᴴ).trace := by
-      rw [hsplit]; simp [Matrix.mul_add, Matrix.add_mul, Matrix.trace_add]
-    have hcwv : (x00 * R_wv * x00ᴴ).trace = 0 := by
-      simpa [x00, R_wv, E₀, F₀, hpull] using (hcross 0).2.2.1
-    have hcvw : (x00 * R_vw * x00ᴴ).trace = 0 := by
-      simpa [x00, R_vw, E₀, F₀, hpull] using (hcross 0).1
-    have hsum : (x00 * R_N * x00ᴴ).trace =
-        (x00 * R_vv * x00ᴴ).trace + (x00 * R_ww * x00ᴴ).trace := by
-      rw [h1, hcwv, hcvw, add_zero, add_zero]
-    exact congrArg Complex.re hsum
-  have hp01_eq : p01 = a01 + b01 := by
-    have h1 : (x01 * R_N * x01ᴴ).trace =
-        (x01 * R_vv * x01ᴴ).trace + (x01 * R_ww * x01ᴴ).trace +
-          (x01 * R_wv * x01ᴴ).trace + (x01 * R_vw * x01ᴴ).trace := by
-      rw [hsplit]; simp [Matrix.mul_add, Matrix.add_mul, Matrix.trace_add]
-    have hcwv : (x01 * R_wv * x01ᴴ).trace = 0 := by
-      simpa [x01, R_wv, E₀, F₁, hpull] using (hcross 1).2.2.1
-    have hcvw : (x01 * R_vw * x01ᴴ).trace = 0 := by
-      simpa [x01, R_vw, E₀, F₁, hpull] using (hcross 1).1
-    have hsum : (x01 * R_N * x01ᴴ).trace =
-        (x01 * R_vv * x01ᴴ).trace + (x01 * R_ww * x01ᴴ).trace := by
-      rw [h1, hcwv, hcvw, add_zero, add_zero]
-    exact congrArg Complex.re hsum
-  have hp10_eq : p10 = a10 + b10 := by
-    have h1 : (x10 * R_N * x10ᴴ).trace =
-        (x10 * R_vv * x10ᴴ).trace + (x10 * R_ww * x10ᴴ).trace +
-          (x10 * R_wv * x10ᴴ).trace + (x10 * R_vw * x10ᴴ).trace := by
-      rw [hsplit]; simp [Matrix.mul_add, Matrix.add_mul, Matrix.trace_add]
-    have hcwv : (x10 * R_wv * x10ᴴ).trace = 0 := by
-      simpa [x10, R_wv, E₁, F₀, hpull] using (hcross 0).2.2.2
-    have hcvw : (x10 * R_vw * x10ᴴ).trace = 0 := by
-      simpa [x10, R_vw, E₁, F₀, hpull] using (hcross 0).2.1
-    have hsum : (x10 * R_N * x10ᴴ).trace =
-        (x10 * R_vv * x10ᴴ).trace + (x10 * R_ww * x10ᴴ).trace := by
-      rw [h1, hcwv, hcvw, add_zero, add_zero]
-    exact congrArg Complex.re hsum
-  have hp11_eq : p11 = a11 + b11 := by
-    have h1 : (x11 * R_N * x11ᴴ).trace =
-        (x11 * R_vv * x11ᴴ).trace + (x11 * R_ww * x11ᴴ).trace +
-          (x11 * R_wv * x11ᴴ).trace + (x11 * R_vw * x11ᴴ).trace := by
-      rw [hsplit]; simp [Matrix.mul_add, Matrix.add_mul, Matrix.trace_add]
-    have hcwv : (x11 * R_wv * x11ᴴ).trace = 0 := by
-      simpa [x11, R_wv, E₁, F₁, hpull] using (hcross 1).2.2.2
-    have hcvw : (x11 * R_vw * x11ᴴ).trace = 0 := by
-      simpa [x11, R_vw, E₁, F₁, hpull] using (hcross 1).2.1
-    have hsum : (x11 * R_N * x11ᴴ).trace =
-        (x11 * R_vv * x11ᴴ).trace + (x11 * R_ww * x11ᴴ).trace := by
-      rw [h1, hcwv, hcvw, add_zero, add_zero]
-    exact congrArg Complex.re hsum
+  have ha00_nn : 0 ≤ a00 := trace_re_nonneg_sandwich hRvv_psd x00
+  have ha01_nn : 0 ≤ a01 := trace_re_nonneg_sandwich hRvv_psd x01
+  have ha10_nn : 0 ≤ a10 := trace_re_nonneg_sandwich hRvv_psd x10
+  have ha11_nn : 0 ≤ a11 := trace_re_nonneg_sandwich hRvv_psd x11
+  have hb00_nn : 0 ≤ b00 := trace_re_nonneg_sandwich hRww_psd x00
+  have hb01_nn : 0 ≤ b01 := trace_re_nonneg_sandwich hRww_psd x01
+  have hb10_nn : 0 ≤ b10 := trace_re_nonneg_sandwich hRww_psd x10
+  have hb11_nn : 0 ≤ b11 := trace_re_nonneg_sandwich hRww_psd x11
+  have hp00_eq : p00 = a00 + b00 :=
+    trace_re_split_of_cross_eq_zero x00 hsplit
+      (by simpa [x00, R_wv, E₀, F₀, hpull] using (hcross 0).2.2.1)
+      (by simpa [x00, R_vw, E₀, F₀, hpull] using (hcross 0).1)
+  have hp01_eq : p01 = a01 + b01 :=
+    trace_re_split_of_cross_eq_zero x01 hsplit
+      (by simpa [x01, R_wv, E₀, F₁, hpull] using (hcross 1).2.2.1)
+      (by simpa [x01, R_vw, E₀, F₁, hpull] using (hcross 1).1)
+  have hp10_eq : p10 = a10 + b10 :=
+    trace_re_split_of_cross_eq_zero x10 hsplit
+      (by simpa [x10, R_wv, E₁, F₀, hpull] using (hcross 0).2.2.2)
+      (by simpa [x10, R_vw, E₁, F₀, hpull] using (hcross 0).2.1)
+  have hp11_eq : p11 = a11 + b11 :=
+    trace_re_split_of_cross_eq_zero x11 hsplit
+      (by simpa [x11, R_wv, E₁, F₁, hpull] using (hcross 1).2.2.2)
+      (by simpa [x11, R_vw, E₁, F₁, hpull] using (hcross 1).2.1)
   have ha11_le_a01 : a11 ≤ a01 := by
     have h := (Complex.nonneg_iff.mp (hdiff 1).1).1
     have hsub_eq : (E₀ - E₁) ⊗ₖ F₁ = E₀ ⊗ₖ F₁ - E₁ ⊗ₖ F₁ := by
@@ -233,14 +212,7 @@ theorem QuantumInfo.traceNorm_coherence_four_term_le
   have h2 : Matrix.rectangularTraceNorm (x00 * R_ww * x11ᴴ) ≤ Real.sqrt (b00 * b11) :=
     Matrix.rectangularTraceNorm_sandwich_le_sqrt_of_posSemidef hRww_psd x00 x11
   have h3 : Matrix.rectangularTraceNorm (x00 * R_wv * x11ᴴ) ≤ Real.sqrt (b00 * a11) := by
-    have hblk_in :
-        (Matrix.fromBlocks
-          (Matrix.vecMulVec w (star w)) (Matrix.vecMulVec w (star v))
-          (Matrix.vecMulVec v (star w)) (Matrix.vecMulVec v (star v))).PosSemidef := by
-      convert Matrix.posSemidef_vecMulVec_self_star (Sum.elim w v) using 1
-      ext p q
-      cases p <;> cases q <;> simp [Matrix.vecMulVec_apply]
-    have hblk_out := hCN_cp.fromBlocks_posSemidef hblk_in
+    have hblk_out := hCN_cp.fromBlocks_posSemidef (fromBlocks_vecMulVec_posSemidef w v)
     exact Matrix.rectangularTraceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef hblk_out x00 x11
   have h4 : Matrix.rectangularTraceNorm (x00 * R_vw * x11ᴴ) ≤ Real.sqrt (b00 * a11) := by
     let eIn := Equiv.arrowProdEquivProdArrow (Fin N) (fun _ => A_in) (fun _ => B_in)

@@ -307,11 +307,15 @@ theorem alt_spectral (U V : unitary (Matrix ι ι ℂ)) (p r : ι → ℝ)
     (1 / α) (one_div_pos.mpr hαp) ht
   have he : F ((1 / α : ℝ) : ℂ) = power U p ((1 / 2 : ℝ) : ℂ) *
       power V r (((1 - α) / (2 * α) : ℝ) : ℂ) := by
+    have h1 : ((α / 2 : ℝ) : ℂ) * ((1 / α : ℝ) : ℂ) = ((1 / 2 : ℝ) : ℂ) := by
+      push_cast; field_simp
+    have h2 : (((1 - α) / 2 : ℝ) : ℂ) * ((1 / α : ℝ) : ℂ) = (((1 - α) / (2 * α) : ℝ) : ℂ) := by
+      push_cast; field_simp
     dsimp only [F, stripProduct]
-    congr 2 <;> push_cast <;> field_simp
+    rw [h1, h2]
   have hM : hsSquare (F 1) = (trace (power U p (α : ℂ) * power V r ((1 - α : ℝ) : ℂ))).re := by
-    rw [stripProduct_hsSquare_one]
-    congr 3 <;> ring_nf
+    rw [stripProduct_hsSquare_one, mul_div_cancel₀ _ (two_ne_zero : (2 : ℝ) ≠ 0),
+      mul_div_cancel₀ _ (two_ne_zero : (2 : ℝ) ≠ 0)]
   rw [he, hM] at hh
   simpa only [one_div_one_div] using hh
 

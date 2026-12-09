@@ -68,7 +68,7 @@ local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 lemma one_le_rank_of_ne_zero {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ}
     (hM : M ≠ 0) : 1 ≤ M.rank := by
   by_contra h0
-  have hbot := Submodule.finrank_eq_zero.mp (show M.rank = 0 by omega)
+  have hbot := Submodule.finrank_eq_zero.mp ((Matrix.finrank_range_mulVecLin M).trans (by omega))
   exact hM <| Matrix.ext fun a j ↦ by
     have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
       (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
@@ -82,6 +82,7 @@ lemma rank_one_sub_idem {D : ℕ} {P : Matrix (Fin D) (Fin D) ℂ}
       fun hv ↦ ⟨v, by simp [show P *ᵥ v = 0 from hv]⟩⟩
   have hrn := LinearMap.finrank_range_add_finrank_ker P.mulVecLin
   rw [Module.finrank_pi, Fintype.card_fin] at hrn
+  simp only [← Matrix.finrank_range_mulVecLin]
   change Module.finrank ℂ (LinearMap.range (1 - P).mulVecLin) =
     D - Module.finrank ℂ (LinearMap.range P.mulVecLin); rw [hrange]; omega
 
@@ -134,10 +135,11 @@ lemma finrank_eq_of_conjTranspose_iff {D : ℕ} {U V : Submodule ℂ (Matrix (Fi
     (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
     Module.finrank ℂ V = Module.finrank ℂ U := by
   let e : U ≃ₗ[ℝ] V :=
-    { toFun := fun x ↦ ⟨x.1ᴴ, hUV x.1 x.2⟩, invFun := fun y ↦ ⟨y.1ᴴ, hVU y.1 y.2⟩
+    { toFun := fun x ↦ ⟨x.valᴴ, hUV x.val x.property⟩, invFun :=
+        fun y ↦ ⟨y.valᴴ, hVU y.val y.property⟩
       map_add' := fun _ _ ↦ Subtype.ext (conjTranspose_add _ _)
       map_smul' := fun r x ↦ Subtype.ext (by
-        change ((r : ℂ) • x.1)ᴴ = (r : ℂ) • x.1ᴴ; simp [conjTranspose_smul])
+        change ((r : ℂ) • x.val)ᴴ = (r : ℂ) • x.valᴴ; simp [conjTranspose_smul])
       left_inv := fun _ ↦ Subtype.ext (conjTranspose_conjTranspose _)
       right_inv := fun _ ↦ Subtype.ext (conjTranspose_conjTranspose _) }
   have h1 := Module.finrank_mul_finrank ℝ ℂ U; have h2 := Module.finrank_mul_finrank ℝ ℂ V
@@ -176,6 +178,7 @@ lemma inj_on_range_of_mul_proj_zero_rank {D : ℕ}
       by rintro ⟨v, rfl⟩; exact ⟨⟨Q *ᵥ v, ⟨v, rfl⟩⟩, by simp [g, mulVec_mulVec, hAQ]⟩⟩
   have hgrn := LinearMap.finrank_range_add_finrank_ker g; rw [hgran] at hgrn
   have hker_bot : LinearMap.ker g = ⊥ := Submodule.finrank_eq_zero.mp (by
+    simp only [Matrix.finrank_range_mulVecLin] at hgrn
     change A.rank + Module.finrank ℂ (LinearMap.ker g) = Q.rank at hgrn; omega)
   intro v hv hAv
   have hm : (⟨v, hv⟩ : LinearMap.range Q.mulVecLin) ∈ LinearMap.ker g := hAv
@@ -185,15 +188,15 @@ lemma inj_on_range_of_mul_proj_zero_rank {D : ℕ}
 subspace \(S \subseteq \mathbb{C}^D\). -/
 def basisColMatrix {D k : ℕ} {S : Submodule ℂ (Fin D → ℂ)}
     (b : Module.Basis (Fin k) ℂ S) : Matrix (Fin D) (Fin k) ℂ :=
-  Matrix.of fun i j ↦ (b j).1 i
+  Matrix.of fun i j ↦ (b j).val i
 
 /-- Action, injectivity, and column range of `basisColMatrix b`. -/
 lemma basisColMatrix_spec {D k : ℕ} {S : Submodule ℂ (Fin D → ℂ)}
     (b : Module.Basis (Fin k) ℂ S) :
-    (∀ c : Fin k → ℂ, basisColMatrix b *ᵥ c = ∑ j : Fin k, c j • (b j).1) ∧
+    (∀ c : Fin k → ℂ, basisColMatrix b *ᵥ c = ∑ j : Fin k, c j • (b j).val) ∧
     Function.Injective (basisColMatrix b).mulVecLin ∧
     LinearMap.range (basisColMatrix b).mulVecLin = S := by
-  have hmv : ∀ c : Fin k → ℂ, basisColMatrix b *ᵥ c = ∑ j : Fin k, c j • (b j).1 := fun c ↦ by
+  have hmv : ∀ c : Fin k → ℂ, basisColMatrix b *ᵥ c = ∑ j : Fin k, c j • (b j).val := fun c ↦ by
     funext i; simp only [mulVec, dotProduct, basisColMatrix, of_apply, Finset.sum_apply,
       Pi.smul_apply, smul_eq_mul, mul_comm]
   have hinj : Function.Injective (basisColMatrix b).mulVecLin :=
@@ -203,7 +206,7 @@ lemma basisColMatrix_spec {D k : ℕ} {S : Submodule ℂ (Fin D → ℂ)}
           ZeroMemClass.coe_zero] using (show basisColMatrix b *ᵥ c = 0 from hc))) j
   refine ⟨hmv, hinj, Submodule.eq_of_le_of_finrank_eq ?_ ?_⟩
   · rintro _ ⟨c, rfl⟩; rw [mulVecLin_apply, hmv]
-    exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ (b j).2
+    exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ (b j).property
   · rw [LinearMap.finrank_range_of_inj hinj, Module.finrank_pi, Fintype.card_fin,
       Module.finrank_eq_card_basis b, Fintype.card_fin]
 
@@ -216,7 +219,7 @@ lemma eq_zero_of_mul_basisColMatrix_eq_zero {D k : ℕ} {Q A : Matrix (Fin D) (F
   exact Matrix.ext fun i j ↦ by
     have hcol : Q.col j ∈ LinearMap.range Q.mulVecLin := ⟨Pi.single j 1, by ext a; simp⟩
     obtain ⟨c, hc⟩ := hVran.symm ▸ hcol
-    have h1 : (A * Q) i j = (A *ᵥ Q.col j) i := by simp [mul_apply, mulVec, dotProduct]
+    have h1 : (A * Q) i j = (A *ᵥ Q.col j) i := by simp [Matrix.mul_apply, mulVec, dotProduct]
     rw [← hAQ, h1, ← hc, mulVecLin_apply, mulVec_mulVec, hAV, zero_mulVec]; rfl
 
 /-- If \(A P = 0\) and \(\operatorname{rank}(A) = \operatorname{rank}(1 - P)\), then multiplying
@@ -234,9 +237,47 @@ lemma rank_mul_basisColMatrix_of_mul_proj_zero {D k : ℕ} {P A : Matrix (Fin D)
   have hrn := LinearMap.finrank_range_add_finrank_ker (A * basisColMatrix b).mulVecLin
   rw [LinearMap.ker_eq_bot.mpr hinj, finrank_bot, add_zero, Module.finrank_pi,
     Fintype.card_fin] at hrn
-  exact hrn
+  exact ((Matrix.finrank_range_mulVecLin _).symm.trans hrn)
 
 /-! ### Gram-span lower bound at \((6, 3)\) -/
+
+private lemma injective_mulVecLin_of_rank_eq_three_gc {A : Matrix (Fin 6) (Fin 3) ℂ}
+    (hA : A.rank = 3) : Function.Injective A.mulVecLin := by
+  rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
+  have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
+  rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin, hA] at hrn
+  omega
+
+private lemma linearIndependent_pair_of_gram_gc {A₁ A₂ : Matrix (Fin 6) (Fin 3) ℂ} {M : Mat3}
+    (hA₂ne : A₂ ≠ 0) (h11 : (A₁ * M)ᴴ * (A₁ * M) = 1) (h12 : (A₁ * M)ᴴ * (A₂ * M) = 0) :
+    LinearIndependent ℂ ![A₁, A₂] := by
+  rw [Fintype.linearIndependent_iff]; intro c hc j
+  have hval : c 0 • A₁ + c 1 • A₂ = 0 := by simpa [Fin.sum_univ_two] using hc
+  have h1 : (A₁ * M)ᴴ * ((c 0 • A₁ + c 1 • A₂) * M) = 0 := by
+    rw [hval, Matrix.zero_mul, Matrix.mul_zero]
+  rw [Matrix.add_mul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_add, Matrix.mul_smul,
+    Matrix.mul_smul, h11, h12, smul_zero, add_zero] at h1
+  have hc0 : c 0 = 0 := by simpa using congrFun (congrFun h1 0) 0
+  rw [hc0, zero_smul, zero_add] at hval
+  have hc1 : c 1 = 0 := (smul_eq_zero.mp hval).resolve_right hA₂ne
+  fin_cases j <;> assumption
+
+/-- Congruence `X ↦ Mᴴ X M` by an invertible matrix, as a linear equivalence. -/
+@[simps apply]
+private def congrConjEquiv_gc {M Minv : Mat3} (hMinvM : Minv * M = 1) (hMMinv : M * Minv = 1) :
+    Mat3 ≃ₗ[ℂ] Mat3 where
+  toFun X := Mᴴ * X * M
+  invFun X := Minvᴴ * X * Minv
+  left_inv X := by
+    calc Minvᴴ * (Mᴴ * X * M) * Minv = (M * Minv)ᴴ * X * (M * Minv) := by
+          simp only [conjTranspose_mul, mul_assoc]
+      _ = X := by rw [hMMinv, conjTranspose_one, one_mul, mul_one]
+  right_inv X := by
+    calc Mᴴ * (Minvᴴ * X * Minv) * M = (Minv * M)ᴴ * X * (Minv * M) := by
+          simp only [conjTranspose_mul, mul_assoc]
+      _ = X := by rw [hMinvM, conjTranspose_one, one_mul, mul_one]
+  map_add' _ _ := by simp [mul_add, add_mul]
+  map_smul' _ _ := by simp
 
 /-- **Gram-span lower bound at \((6, 3)\).**
 For any complex subspace \(K_P \subseteq M_{6 \times 3}(\mathbb{C})\) of dimension at least \(3\)
@@ -259,31 +300,31 @@ theorem four_le_finrank_gramSpan_of_eq_six_three
     | add _ _ _ _ h1 h2 => rw [conjTranspose_add]; exact T.add_mem h1 h2
     | smul _ _ _ h1 => rw [conjTranspose_smul]; exact T.smul_mem _ h1
   let bK := Module.finBasis ℂ Ksub
-  let emb : Fin 3 → Fin (Module.finrank ℂ Ksub) := fun j ↦ ⟨j.1, by omega⟩
-  have hK3_li : LinearIndependent ℂ (fun j : Fin 3 ↦ (bK (emb j)).1) :=
+  let emb : Fin 3 → Fin (Module.finrank ℂ Ksub) := fun j ↦ ⟨j.val, by omega⟩
+  have hK3_li : LinearIndependent ℂ (fun j : Fin 3 ↦ (bK (emb j)).val) :=
     (bK.linearIndependent.comp emb
       (fun _ _ h ↦ Fin.ext (by simpa [emb] using congrArg Fin.val h))).map'
       Ksub.subtype (Submodule.ker_subtype Ksub)
   let K3 : Submodule ℂ (Matrix (Fin 6) (Fin 3) ℂ) :=
-    Submodule.span ℂ (Set.range fun j : Fin 3 ↦ (bK (emb j)).1)
-  have hK3_le : K3 ≤ Ksub := Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact (bK (emb j)).2)
+    Submodule.span ℂ (Set.range fun j : Fin 3 ↦ (bK (emb j)).val)
+  have hK3_le : K3 ≤ Ksub :=
+    Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact (bK (emb j)).property)
   have hK3_dim : Module.finrank ℂ K3 = 3 := by rw [finrank_span_eq_card hK3_li, Fintype.card_fin]
-  have hinj_A : ∀ A ∈ Ksub, A ≠ 0 → Function.Injective A.mulVecLin := fun A hA hAne ↦ by
-    rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
-    have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change A.rank + _ = 3 at hrn; rw [hrank A hA hAne] at hrn; omega
+  have hinj_A : ∀ A ∈ Ksub, A ≠ 0 → Function.Injective A.mulVecLin := fun A hA hAne ↦
+    injective_mulVecLin_of_rank_eq_three_gc (hrank A hA hAne)
   have hex_orth : ∃ A₁ ∈ K3, ∃ A₂ ∈ K3, A₁ ≠ 0 ∧ A₂ ≠ 0 ∧ A₁ᴴ * A₂ = 0 := by
-    let X := (bK (emb 0)).1; let Y := (bK (emb 1)).1
+    let X := (bK (emb 0)).val; let Y := (bK (emb 1)).val
     have hX3 : X ∈ K3 := Submodule.subset_span ⟨0, rfl⟩
     have hY3 : Y ∈ K3 := Submodule.subset_span ⟨1, rfl⟩
     have hXne : X ≠ 0 := fun h0 ↦ bK.ne_zero (emb 0) (Subtype.ext h0)
     let φX : K3 →ₗ[ℂ] T :=
-      { toFun := fun Z ↦ ⟨Xᴴ * Z.1, Submodule.subset_span ⟨X, hK3_le hX3, Z.1, hK3_le Z.2, rfl⟩⟩
+      { toFun := fun Z ↦ ⟨Xᴴ * Z.val, Submodule.subset_span ⟨X, hK3_le hX3, Z.val,
+          hK3_le Z.property, rfl⟩⟩
         map_add' := fun _ _ ↦ Subtype.ext (Matrix.mul_add _ _ _)
         map_smul' := fun _ _ ↦ Subtype.ext (Matrix.mul_smul _ _ _) }
     let φY : K3 →ₗ[ℂ] T :=
-      { toFun := fun Z ↦ ⟨Yᴴ * Z.1, Submodule.subset_span ⟨Y, hK3_le hY3, Z.1, hK3_le Z.2, rfl⟩⟩
+      { toFun := fun Z ↦ ⟨Yᴴ * Z.val, Submodule.subset_span ⟨Y, hK3_le hY3, Z.val,
+          hK3_le Z.property, rfl⟩⟩
         map_add' := fun _ _ ↦ Subtype.ext (Matrix.mul_add _ _ _)
         map_smul' := fun _ _ ↦ Subtype.ext (Matrix.mul_smul _ _ _) }
     by_cases hker : LinearMap.ker φX = ⊥
@@ -318,18 +359,8 @@ theorem four_le_finrank_gramSpan_of_eq_six_three
   let C₁ := A₁ * M; let C₂ := A₂ * M
   change C₁ᴴ * C₁ = 1 at hC₁₁
   change C₁ᴴ * C₂ = 0 at hC₁₂
-  have hli12 : LinearIndependent ℂ ![A₁, A₂] := by
-    rw [Fintype.linearIndependent_iff]; intro c hc j
-    have hval : c 0 • A₁ + c 1 • A₂ = 0 := by simpa [Fin.sum_univ_two] using hc
-    have h1 : C₁ᴴ * ((c 0 • A₁ + c 1 • A₂) * M) = 0 := by
-      rw [hval, Matrix.zero_mul, Matrix.mul_zero]
-    rw [Matrix.add_mul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_add, Matrix.mul_smul,
-      Matrix.mul_smul, show C₁ᴴ * (A₁ * M) = 1 from hC₁₁, show C₁ᴴ * (A₂ * M) = 0 from hC₁₂,
-      smul_zero, add_zero] at h1
-    have hc0 : c 0 = 0 := by simpa using congrFun (congrFun h1 0) 0
-    rw [hc0, zero_smul, zero_add] at hval
-    have hc1 : c 1 = 0 := (smul_eq_zero.mp hval).resolve_right hA₂ne
-    fin_cases j <;> assumption
+  have hli12 : LinearIndependent ℂ ![A₁, A₂] :=
+    linearIndependent_pair_of_gram_gc hA₂ne hC₁₁ hC₁₂
   obtain ⟨A₃, hA₃3, hA₃not⟩ :
       ∃ A₃ ∈ K3, A₃ ∉ Submodule.span ℂ ({A₁, A₂} : Set (Matrix (Fin 6) (Fin 3) ℂ)) := by
     by_contra hall; push Not at hall
@@ -390,11 +421,11 @@ theorem four_le_finrank_gramSpan_of_eq_six_three
           zero_mulVec, smul_zero, sub_zero]
         exact sub_eq_zero.mpr hPVv
       have hUhy : Ublkᴴ *ᵥ y = 0 := by
-        ext a; by_cases ha : a.1 < 3
-        · have h := congrFun hy1 ⟨a.1, ha⟩
+        ext a; by_cases ha : a.val < 3
+        · have h := congrFun hy1 ⟨a.val, ha⟩
           simp only [mulVec, dotProduct, conjTranspose_apply, Pi.zero_apply] at h ⊢
           simpa only [hUblk_eq, ha, ↓reduceDIte] using h
-        · have h := congrFun hy2 ⟨a.1 - 3, by omega⟩
+        · have h := congrFun hy2 ⟨a.val - 3, by omega⟩
           simp only [mulVec, dotProduct, conjTranspose_apply, Pi.zero_apply] at h ⊢
           simpa only [hUblk_eq, ha, ↓reduceDIte] using h
       have hy0 : y = 0 := by simpa [mulVec_mulVec, hUblk_Ublkh] using congrArg (Ublk *ᵥ ·) hUhy
@@ -405,19 +436,7 @@ theorem four_le_finrank_gramSpan_of_eq_six_three
         exact hy0
       exact hMv (hinj_A _ (hK3_le (K3.sub_mem (K3.sub_mem hA₃3 (K3.smul_mem _ hA₁3))
         (K3.smul_mem _ hA₂3))) (hli123 μ ν) (by rw [mulVecLin_apply, hcomb_v, map_zero]))
-  let eM : Mat3 ≃ₗ[ℂ] Mat3 :=
-    { toFun := fun X ↦ Mᴴ * X * M
-      invFun := fun X ↦ Minvᴴ * X * Minv
-      left_inv := fun X ↦ by
-        calc Minvᴴ * (Mᴴ * X * M) * Minv = (M * Minv)ᴴ * X * (M * Minv) := by
-              simp only [conjTranspose_mul, mul_assoc]
-          _ = X := by rw [hMMinv, conjTranspose_one, one_mul, mul_one]
-      right_inv := fun X ↦ by
-        calc Mᴴ * (Minvᴴ * X * Minv) * M = (Minv * M)ᴴ * X * (Minv * M) := by
-              simp only [conjTranspose_mul, mul_assoc]
-          _ = X := by rw [hMinvM, conjTranspose_one, one_mul, mul_one]
-      map_add' := fun _ _ ↦ by simp [mul_add, add_mul]
-      map_smul' := fun _ _ ↦ by simp }
+  let eM : Mat3 ≃ₗ[ℂ] Mat3 := congrConjEquiv_gc hMinvM hMMinv
   let T' : Submodule ℂ Mat3 := T.map eM.toLinearMap
   have hT'3 : Module.finrank ℂ T' ≤ 3 := by rwa [LinearEquiv.finrank_map_eq]
   have hT'adj : ∀ X ∈ T', Xᴴ ∈ T' := by
@@ -476,7 +495,8 @@ theorem finrank_range_projCompress_le_five_of_eq_six_of_three_le_rightKernel {ι
   have hQh : Qᴴ = Q := by simp [Q, hPh]
   have hQ3 : Q.rank = 3 := by rw [rank_one_sub_idem hPidem, hP3]
   set KP : Submodule ℂ Mat6 := wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P)
-  let bQ := Module.finBasisOfFinrankEq ℂ (LinearMap.range Q.mulVecLin) hQ3
+  let bQ := Module.finBasisOfFinrankEq ℂ (LinearMap.range Q.mulVecLin)
+    ((Matrix.finrank_range_mulVecLin _).trans hQ3)
   let V : Matrix (Fin 6) (Fin 3) ℂ := basisColMatrix bQ
   let rV : Mat6 →ₗ[ℂ] Matrix (Fin 6) (Fin 3) ℂ :=
     { toFun := fun A ↦ A * V, map_add' := fun _ _ ↦ Matrix.add_mul _ _ _,
@@ -590,10 +610,10 @@ theorem finrank_range_projCompress_le_of_span_lt_two_mul {D : ℕ} {ι : Type*}
         ← star_mulVec] at htr0
       exact htr0
   let Φa : KP →ₗ[ℂ] (Fin D → ℂ) :=
-    { toFun := fun A ↦ A.1 *ᵥ a, map_add' := fun _ _ ↦ add_mulVec _ _ _,
+    { toFun := fun A ↦ A.val *ᵥ a, map_add' := fun _ _ ↦ add_mulVec _ _ _,
       map_smul' := fun _ _ ↦ smul_mulVec _ _ _ }
   let Φb : KP →ₗ[ℂ] (Fin D → ℂ) :=
-    { toFun := fun A ↦ A.1 *ᵥ b, map_add' := fun _ _ ↦ add_mulVec _ _ _,
+    { toFun := fun A ↦ A.val *ᵥ b, map_add' := fun _ _ ↦ add_mulVec _ _ _,
       map_smul' := fun _ _ ↦ smul_mulVec _ _ _ }
   have hinj_v : ∀ v : Fin D → ℂ, Q *ᵥ v = v → v ≠ 0 → ∀ A ∈ KP, A *ᵥ v = 0 → A = 0 :=
     fun v hvQ hvne A hA hAv ↦ by

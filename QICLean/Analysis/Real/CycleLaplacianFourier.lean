@@ -48,9 +48,7 @@ theorem stdAddChar_one_add_neg_one_div_two (N : ℕ) [NeZero N] :
       stdAddChar_coe (N := N) (-1)
   rw [hp, hm]
   push_cast
-  congr 2
-  all_goals congr 1
-  all_goals ring
+  ring_nf
 
 /-- The first standard Fourier character has eigenvalue
 \(1-\cos(2\pi/N)\) for the normalized cycle Laplacian. -/

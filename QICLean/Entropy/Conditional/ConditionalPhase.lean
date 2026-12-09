@@ -185,13 +185,13 @@ theorem conditional_spectral_second_moment [Nonempty X]
         change star (A k j) = A j k at he
         rw [← he, norm_star]
       _ ≤ (Fintype.card X : ℝ) := hh
-  exact RelativeLogMoment.spectral_second_moment lam (fun j : X × P => r j.2) u
+  convert RelativeLogMoment.spectral_second_moment lam (fun j : X × P => r j.2) u
     hp (fun j => hr j.2) hu hlamsum (MatrixEntropy.unitary_col_normSq U)
     (fun j => (MatrixEntropy.unitary_row_normSq U j).le) hz
     (Fintype.card X : ℝ) (by exact_mod_cast Fintype.card_pos (α := X))
     (by simp only [Fintype.sum_prod_type, hs, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
         mul_one]; exact le_rfl)
-    hcollision
+    hcollision using 0
 
 end ConditionalCollision
 
@@ -225,8 +225,10 @@ theorem conditional_phase_continuity [Nonempty X]
   rw [he]
   have hm := conditional_spectral_second_moment W r hr hW hs
   dsimp only at hm
-  change (∑ j : X × P, ∑ i : X × P, lam i * Complex.normSq ((U : Matrix (X × P) (X × P) ℂ) j i) *
-    (Real.log (lam i) - Real.log (r j.2)) ^ 2) ≤ _ at hm
+  replace hm : (∑ j : X × P, ∑ i : X × P,
+      lam i * Complex.normSq ((U : Matrix (X × P) (X × P) ℂ) j i) *
+      (Real.log (lam i) - Real.log (r j.2)) ^ 2) ≤ 2 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 8 := by
+    convert hm using 0
   calc
     _ ≤ ∑ j : X × P, ∑ i : X × P, lam i * Complex.normSq ((U : Matrix (X × P) (X × P) ℂ) j i) *
         (t ^ 2 * (Real.log (lam i) - Real.log (r j.2)) ^ 2) := by

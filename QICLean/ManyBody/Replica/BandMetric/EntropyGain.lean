@@ -267,9 +267,10 @@ theorem integrable_fourierWeight_mul_trace_state (t : ℝ) (k : ℕ)
     (Φ (vecMulVec (U *ᵥ v) (star (U *ᵥ v))) * Y).trace.re
   have hvec : Continuous fun U : Matrix (Config k fun v => Fin (n v))
       (Config k fun v => Fin (n v)) ℂ => vecMulVec (U *ᵥ v) (star (U *ᵥ v)) := by
-    refine continuous_pi fun x => continuous_pi fun y => ?_
-    simp only [vecMulVec_apply, mulVec, dotProduct, Pi.star_apply]
-    fun_prop
+    have hmv : Continuous fun U : Matrix (Config k fun v => Fin (n v))
+        (Config k fun v => Fin (n v)) ℂ => U *ᵥ v :=
+      continuous_id.matrix_mulVec continuous_const
+    exact hmv.matrix_vecMulVec hmv.star
   have hG : Continuous G := Complex.continuous_re.comp
     (((Φ.continuous_of_finiteDimensional.comp hvec).mul continuous_const).matrix_trace)
   have hstate : ∀ u, (D.state n t k pre p j u * Y).trace.re =
@@ -333,7 +334,33 @@ theorem cfc_log_relRatio_eq_sum (hD : D.IsAdmissible) {t : ℝ} (ht : 0 ≤ t) {
   unfold bandRelRatio
   refine Commute.mul_left (Commute.mul_left ?_ ?_) ?_
   all_goals refine Commute.mul_right (Commute.mul_right ?_ ?_) ?_
-  all_goals first | exact r1 _ | exact r2 _ | exact r3 _ | exact hBB
+  exacts [r1 _, r2 _, r1 _, r3 _, hBB, r3 _, r1 _, r2 _, r1 _]
+
+/-- The pin error `C (2t)^{1/4} x^e` at `2t = a` and `1 ≤ x ≤ ℓ` is at most
+`|C| a^{1/4} ℓ^{max(e,0)}`. -/
+private theorem mul_rpow_le_abs_mul_rpow_max {Cpin epin a ℓ x : ℝ} (ha : 0 < a) (hx1 : 1 ≤ x)
+    (hxℓ : x ≤ ℓ) :
+    Cpin * a ^ (1 / 4 : ℝ) * x ^ epin ≤ |Cpin| * a ^ (1 / 4 : ℝ) * ℓ ^ (max epin 0) := by
+  have hpow : x ^ epin ≤ ℓ ^ (max epin 0) := by
+    rcases le_total 0 epin with he | he
+    · rw [max_eq_left he]
+      exact Real.rpow_le_rpow (by linarith) hxℓ he
+    · rw [max_eq_right he, Real.rpow_zero]
+      exact Real.rpow_le_one_of_one_le_of_nonpos hx1 he
+  have hA : 0 ≤ a ^ (1 / 4 : ℝ) := Real.rpow_nonneg ha.le _
+  have hx0 : 0 ≤ x ^ epin := Real.rpow_nonneg (by linarith) _
+  calc Cpin * a ^ (1 / 4 : ℝ) * x ^ epin ≤ |Cpin| * a ^ (1 / 4 : ℝ) * x ^ epin :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self _) hA) hx0
+    _ ≤ |Cpin| * a ^ (1 / 4 : ℝ) * ℓ ^ (max epin 0) :=
+        mul_le_mul_of_nonneg_left hpow (mul_nonneg (abs_nonneg _) hA)
+
+/-- Averaging an affine expression against weights of total mass one. -/
+private theorem sum_weight_mul_sub_of_sum_eq_one {ι : Type*} [Fintype ι] {w : ι → ℝ}
+    (hw : ∑ i, w i = 1) (X : ι → ℝ) (c β : ℝ) :
+    ∑ i, w i * (c * X i - β) = c * ∑ i, w i * X i - β := by
+  have e : ∀ i, w i * (c * X i - β) = c * (w i * X i) - w i * β := fun i ↦ by ring
+  simp_rw [e]
+  rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul, hw, one_mul]
 
 /-- **Entropy-gain lower bound at explicit constants** (area-law paper, Proposition 7.4,
 display `transport:entropy-gain`, `06-transport.tex` lines 409--416 and 495--583). From
@@ -393,20 +420,7 @@ theorem exists_entropyGain_le_exactDerivative_of_relativePinBoundAt {c₁ Cpin e
       logDim n (D.move h c g).subsystem ^ epin ≤ Err := by
     intro h c g
     rw [h2t]
-    have hx1 := one_le_logDim (n := n) (D.move h c g).subsystem
-    have hxℓ := hdim h c g
-    have hpow : logDim n (D.move h c g).subsystem ^ epin ≤ ℓ ^ (max epin 0) := by
-      rcases le_total 0 epin with he | he
-      · rw [max_eq_left he]
-        exact Real.rpow_le_rpow (by linarith) hxℓ he
-      · rw [max_eq_right he, Real.rpow_zero]
-        exact Real.rpow_le_one_of_one_le_of_nonpos hx1 he
-    have hA : 0 ≤ a ^ (1 / 4 : ℝ) := Real.rpow_nonneg ha.le _
-    have hx0 : 0 ≤ logDim n (D.move h c g).subsystem ^ epin := Real.rpow_nonneg (by linarith) _
-    calc Cpin * a ^ (1 / 4 : ℝ) * logDim n (D.move h c g).subsystem ^ epin
-        ≤ |Cpin| * a ^ (1 / 4 : ℝ) * logDim n (D.move h c g).subsystem ^ epin :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self _) hA) hx0
-      _ ≤ Err := mul_le_mul_of_nonneg_left hpow (mul_nonneg (abs_nonneg _) hA)
+    exact mul_rpow_le_abs_mul_rpow_max ha (one_le_logDim (n := n) _) (hdim h c g)
   -- Per-move pins with the common prefactor and error.
   have hpinU : ∀ (k : ℕ) h g (θ : (∀ v, Fin (n v)) → ℂ), star θ ⬝ᵥ θ = 1 → ∀ c : C h,
       (bmin k * Real.exp ((k : ℝ) * (2 * (a / 2)) *
@@ -545,18 +559,6 @@ theorem exists_entropyGain_le_exactDerivative_of_relativePinBoundAt {c₁ Cpin e
           unfold entropyGain
           simp only [Finset.mul_sum]
           rfl
-        have hRHS : ∑ h, D.histTree.weight h * ((k : ℝ) * a * ∑ g,
-            (∫ u, Matrix.Transport.fourierWeight u *
-              realCoherentIntegral k (base n) (D.state n (a / 2) k pre p ⟨h, none⟩ u) (F h g)) -
-                β' / 2) = (k : ℝ) * a * ∑ h, D.histTree.weight h * ∑ g,
-            (∫ u, Matrix.Transport.fourierWeight u *
-              realCoherentIntegral k (base n) (D.state n (a / 2) k pre p ⟨h, none⟩ u) (F h g)) -
-                β' / 2 := by
-          have e2 : ∀ (h : H) (X : ℝ), D.histTree.weight h * ((k : ℝ) * a * X - β' / 2) =
-              (k : ℝ) * a * (D.histTree.weight h * X) - D.histTree.weight h * (β' / 2) :=
-            fun h X => by ring
-          simp_rw [e2]
-          rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul, hw, one_mul]
         have hlogb : Real.log (bmin k) = -L k := Real.log_exp _
         have key : ∀ S : ℝ, (k : ℝ) * a * S -
             |Cpin| / 2 * k * a * K * a ^ (1 / 4 : ℝ) * ℓ ^ max epin 0 -
@@ -564,7 +566,7 @@ theorem exists_entropyGain_le_exactDerivative_of_relativePinBoundAt {c₁ Cpin e
             (k : ℝ) * a * S - β' / 2 := fun S => by
           simp only [β', hlogb, hErrDef]
           ring
-        rw [hEG, hRHS]
+        rw [hEG, sum_weight_mul_sub_of_sum_eq_one hw]
         exact key _
     _ ≤ D.exactDerivative n (a / 2) k pre p :=
         Finset.sum_le_sum fun h _ => mul_le_mul_of_nonneg_left (hhist h)

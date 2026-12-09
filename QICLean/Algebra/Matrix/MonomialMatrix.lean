@@ -75,7 +75,7 @@ phases equal to one. -/
 theorem monomial_one [MulZeroOneClass R] :
     monomial (1 : Equiv.Perm ι) (fun _ ↦ (1 : R)) = 1 := by
   ext t s
-  by_cases h : t = s <;> simp [monomial_apply, one_apply, h]
+  by_cases h : t = s <;> simp [monomial_apply, Matrix.one_apply, h]
 
 /-- The adjoint of a monomial matrix is monomial for the inverse permutation, with
 conjugated phases. -/
@@ -147,7 +147,7 @@ with the phases multiplied along the way. -/
 theorem monomial_mul_monomial [NonAssocSemiring R] (σ τ : Equiv.Perm ι) (φ ψ : ι → R) :
     monomial σ φ * monomial τ ψ = monomial (σ * τ) fun s ↦ φ (τ s) * ψ s := by
   ext t s
-  simp only [mul_apply, monomial_apply]
+  simp only [Matrix.mul_apply, monomial_apply]
   rw [Finset.sum_eq_single (τ s)]
   · by_cases h : t = σ (τ s) <;> simp [h, Equiv.Perm.mul_apply]
   · intro r _ hr

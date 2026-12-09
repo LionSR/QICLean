@@ -62,7 +62,7 @@ theorem cross_distance :
 theorem sylvester_witness :
     diagonal leftSpectrum * witness - witness * diagonal rightSpectrum = data := by
   ext i j
-  rw [sub_apply, diagonal_mul, mul_diagonal]
+  rw [Matrix.sub_apply, diagonal_mul, mul_diagonal]
   fin_cases i <;> fin_cases j <;> simp [leftSpectrum, rightSpectrum, witness, data] <;> ring
 
 private theorem data_gram : dataᴴ * data = (96 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
@@ -113,7 +113,7 @@ theorem norm_witness : ‖witness‖ = 6 := by
       intro i
       fin_cases i <;> simp [v, witness, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
       all_goals ring_nf
-      all_goals norm_num [s_sq]
+      norm_num [s_sq]
     have h := l2_opNorm_mulVec witness v
     change ‖WithLp.toLp 2 (witness *ᵥ WithLp.ofLp v)‖ ≤ _ at h
     rw [he, norm_smul] at h

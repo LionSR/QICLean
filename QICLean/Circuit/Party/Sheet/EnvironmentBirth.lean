@@ -25,6 +25,8 @@ variable {ι P : Type} [Fintype ι] [DecidableEq ι] [DecidableEq P]
   {q : ℕ} {S : Sheet ι P} {T E : Finset ι} {P₀ Q : P}
 
 local notation "A" => RegionConfig (fun _ : ι ↦ Fin q) T
+-- The order-aware `∪` notation has no quotation precheck.
+set_option quotPrecheck false in
 local notation "U" => ComplConfig (fun _ : ι ↦ Fin q) (T ∪ E)
 local notation "VEnv" => ({x // x ∈ E ∧ S.owner x = P₀} → Fin q)
 local notation "S'" => S.changeOwner T Q
@@ -128,8 +130,8 @@ private theorem configBirthOp_apply_environment
   let c' := blockConfigEquiv (S').owner (fun _ ↦ Fin q) y
   let c := blockConfigEquiv S.owner (fun _ ↦ Fin q) x
   rw [configBirthOp, submatrix_apply, birthOp_eq_submatrix, submatrix_apply, kroneckerMap_apply]
-  congr 1
-  · rw [one_apply]
+  refine congrArg₂ (· * ·) ?_ ?_
+  · rw [Matrix.one_apply]
     refine if_congr ?_ rfl rfl
     change (threeCutEquiv _ Finset.subset_union_left c').1.2 =
       (threeCutEquiv _ Finset.subset_union_left c).1.2 ↔ _
@@ -140,7 +142,7 @@ private theorem configBirthOp_apply_environment
       exact h ⟨v, Finset.mem_sdiff.mpr ⟨Finset.mem_union_right _ hv,
         fun ht ↦ Finset.disjoint_left.mp hTE ht hv⟩⟩
     · intro h v
-      obtain ⟨hv, ht⟩ := Finset.mem_sdiff.mp v.2
+      obtain ⟨hv, ht⟩ := Finset.mem_sdiff.mp v.property
       exact h v (Finset.mem_union.mp hv |>.resolve_left ht)
   · have hy : (teuShuffle _ _ _ (threeCutEquiv (fun _ : ι ↦ Fin q)
         (Finset.subset_union_left (s₂ := E)) c')).2 =
@@ -148,19 +150,19 @@ private theorem configBirthOp_apply_environment
           (birthEnvironmentEquivAfter hTE hQP hU (y P₀)).2) := by
       refine Prod.ext ?_ ?_
       · funext v
-        exact blockConfigEquiv_apply_of_eq (S').owner y (by simp [changeOwner, v.2])
+        exact blockConfigEquiv_apply_of_eq (S').owner y (by simp [changeOwner, v.property])
       · funext v
         exact blockConfigEquiv_apply_of_eq (S').owner y (by
-          have ht : (v : ι) ∉ T := fun ht ↦ v.2 (Finset.mem_union_left _ ht)
-          simpa [changeOwner, ht] using hU v v.2)
+          have ht : (v : ι) ∉ T := fun ht ↦ v.property (Finset.mem_union_left _ ht)
+          simpa [changeOwner, ht] using hU v v.property)
     have hx : (teuShuffle _ _ _ (threeCutEquiv (fun _ : ι ↦ Fin q)
         (Finset.subset_union_left (s₂ := E)) c)).2 =
         (birthEnvironmentEquiv hTE hTP hU (x P₀)).2 := by
       refine Prod.ext ?_ ?_
       · funext v
-        exact blockConfigEquiv_apply_of_eq S.owner x (hTP v v.2)
+        exact blockConfigEquiv_apply_of_eq S.owner x (hTP v v.property)
       · funext v
-        exact blockConfigEquiv_apply_of_eq S.owner x (hU v v.2)
+        exact blockConfigEquiv_apply_of_eq S.owner x (hU v v.property)
     rw [hy, hx]
 
 /-- In the party bases, the distinct-party birth word is the canonical birth
@@ -177,7 +179,7 @@ theorem op_environmentBirthWord [Fintype P]
     Word.op (PartyCircuit.localOps (environmentBirthFamily hTE hTP hU hQP σ)) =
       piKronecker (environmentBirthFamily hTE hTP hU hQP σ) from PartyCircuit.op_localOps _ _,
     Word.op_sourceAt, reindex_apply, submatrix_apply, Equiv.symm_symm, Equiv.symm_symm,
-    mul_apply, ← (addPairConfigEquiv hQP A A).symm.sum_comp, Fintype.sum_prod_type]
+    Matrix.mul_apply, ← (addPairConfigEquiv hQP A A).symm.sum_comp, Fintype.sum_prod_type]
   simp only [prepMatrix_apply, Equiv.apply_symm_apply, mul_ite, mul_zero, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true, piKronecker_apply]
   rw [configBirthOp_apply_environment hTE hTP hU hQP σ y x]
@@ -247,8 +249,8 @@ theorem op_environmentBirthWord [Fintype P]
       exact h ⟨v, hv⟩
     · intro h v
       exact (blockConfigEquiv_apply_of_eq (S').owner y
-        ((S.changeOwner_owner_eq_iff v).mpr (Or.inr v.2))).symm.trans
-        ((h v v.2).trans (blockConfigEquiv_apply_of_eq S.owner x v.2))
+        ((S.changeOwner_owner_eq_iff v).mpr (Or.inr v.property))).symm.trans
+        ((h v v.property).trans (blockConfigEquiv_apply_of_eq S.owner x v.property))
   have hPx : u'.1 = u.1 ↔ ∀ v ∈ E, S.owner v = P₀ → c' v = c v := by
     have hy (v : ι) (hE : v ∈ E) (hv : S.owner v = P₀) :
         c' v = u'.1 ⟨v, hE, hv⟩ := by
@@ -262,8 +264,8 @@ theorem op_environmentBirthWord [Fintype P]
       rw [hy v hE hv, hx v hE hv, h]
     · intro h
       funext v
-      rw [← hy v v.2.1 v.2.2, ← hx v v.2.1 v.2.2]
-      exact h v v.2.1 v.2.2
+      rw [← hy v v.property.1 v.property.2, ← hx v v.property.1 v.property.2]
+      exact h v v.property.1 v.property.2
   have hE : (∀ v ∈ E, c' v = c v) ↔ z.2 = x Q ∧ u'.1 = u.1 ∧ D := by
     rw [hQx, hPx]
     have mem (v : ι) (hv : S.owner v ≠ P₀) : v ∈ E := by

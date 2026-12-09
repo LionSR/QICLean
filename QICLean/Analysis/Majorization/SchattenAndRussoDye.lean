@@ -159,7 +159,7 @@ private lemma rank_eq_card_pos_abs_eigenvalues (A : Matrix (Fin d) (Fin d) ℂ) 
   let P : Matrix (Fin d) (Fin d) ℂ := CFC.abs A
   have hP : P.PosSemidef := abs_posSemidef A
   let E : Matrix (Fin d) (Fin d) ℂ := hP.isHermitian.eigenvectorUnitary
-  have hE : E ∈ unitaryGroup (Fin d) ℂ := hP.isHermitian.eigenvectorUnitary.2
+  have hE : E ∈ unitaryGroup (Fin d) ℂ := hP.isHermitian.eigenvectorUnitary.property
   have hE' : Eᴴ ∈ unitaryGroup (Fin d) ℂ := by
     simpa [star_eq_conjTranspose] using Unitary.star_mem hE
   have hspec : A = (U * E) * diagonal (fun i ↦ (hP.isHermitian.eigenvalues i : ℂ)) * Eᴴ := by
@@ -268,7 +268,8 @@ theorem l2_opNorm_le_schattenNorm (A : Matrix (Fin d) (Fin d) ℂ) {p : ℝ} (hp
   have hnormA : ‖A‖ = ‖fun i : Fin d ↦ (lam i : ℂ)‖ := by
     obtain ⟨U, hU, hAU⟩ := exists_unitary_mul_abs A
     let E : Matrix (Fin d) (Fin d) ℂ := (abs_posSemidef A).isHermitian.eigenvectorUnitary
-    have hE : E ∈ unitaryGroup (Fin d) ℂ := (abs_posSemidef A).isHermitian.eigenvectorUnitary.2
+    have hE : E ∈ unitaryGroup (Fin d) ℂ :=
+      (abs_posSemidef A).isHermitian.eigenvectorUnitary.property
     have hE' : Eᴴ ∈ unitaryGroup (Fin d) ℂ := by
       simpa [star_eq_conjTranspose] using Unitary.star_mem hE
     have hspec : A = (U * E) * diagonal (fun i ↦ (lam i : ℂ)) * Eᴴ := by
@@ -450,7 +451,7 @@ theorem PosSemidef.re_trace_mul_rpow_le {ρ X : Matrix (Fin d) (Fin d) ℂ}
     (ρ * X ^ p).trace.re ^ p' ≤ (ρ * X ^ p').trace.re ^ p := by
   have hp0 : 0 < p := by linarith
   let U : Matrix (Fin d) (Fin d) ℂ := hX.isHermitian.eigenvectorUnitary
-  have hU : U ∈ unitaryGroup (Fin d) ℂ := hX.isHermitian.eigenvectorUnitary.2
+  have hU : U ∈ unitaryGroup (Fin d) ℂ := hX.isHermitian.eigenvectorUnitary.property
   have hUU : U * Uᴴ = 1 := by simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hU
   let Q : Matrix (Fin d) (Fin d) ℂ := Uᴴ * ρ * U
   have hQ : Q.PosSemidef := hρ.conjTranspose_mul_mul_same U
@@ -513,6 +514,59 @@ private lemma exists_unitary_mul_diagonal_decreasingSort_singularValues
   refine ⟨U * P, Submonoid.mul_mem _ hU hP, Pᴴ * V, Submonoid.mul_mem _ hP' hV, ?_⟩
   conv_lhs => rw [hSVD, ← hdiag]
   simp only [Matrix.mul_assoc]
+
+/-- The trace norm is invariant under multiplication by unitaries on both sides. -/
+private lemma schattenNorm_one_conjTranspose_mul_mul_conjTranspose
+    {U V : Matrix (Fin d) (Fin d) ℂ} (hU : U ∈ unitaryGroup (Fin d) ℂ)
+    (hV : V ∈ unitaryGroup (Fin d) ℂ) (B : Matrix (Fin d) (Fin d) ℂ) :
+    schattenNorm (Uᴴ * B * Vᴴ) 1 = schattenNorm B 1 := by
+  set C : Matrix (Fin d) (Fin d) ℂ := Uᴴ * B * Vᴴ with hCdef
+  have hCabs : (Cᴴ * C).charpoly = (Bᴴ * B).charpoly := by
+    have hUU : U * Uᴴ = 1 := by
+      simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hU
+    have hVV : Vᴴ * V = 1 := by
+      simpa [star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hV
+    have hC2 : Cᴴ * C = V * (Bᴴ * B) * Vᴴ := by
+      simp only [hCdef, conjTranspose_mul, conjTranspose_conjTranspose]
+      calc V * (Bᴴ * U) * (Uᴴ * B * Vᴴ)
+          = V * Bᴴ * (U * Uᴴ) * B * Vᴴ := by simp only [Matrix.mul_assoc]
+        _ = V * (Bᴴ * B) * Vᴴ := by rw [hUU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+    rw [hC2, Matrix.charpoly_mul_comm, ← Matrix.mul_assoc, hVV, Matrix.one_mul]
+  have hC_sv : TNLean.decreasingSort (singularValues C) =
+      TNLean.decreasingSort (singularValues B) := by
+    have hC_h := (posSemidef_conjTranspose_mul_self C).isHermitian
+    have hsort := hC_h.decreasingSort_eigenvalues_eq_of_charpoly
+      (posSemidef_conjTranspose_mul_self B).isHermitian hCabs
+    have hsqrt_sort (M : Matrix (Fin d) (Fin d) ℂ) :
+        TNLean.decreasingSort (singularValues M) =
+          fun i ↦ √(TNLean.decreasingSort
+            (posSemidef_conjTranspose_mul_self M).isHermitian.eigenvalues i) := by
+      let v := (posSemidef_conjTranspose_mul_self M).isHermitian.eigenvalues
+      have hanti : Antitone (fun i ↦ √(TNLean.decreasingSort v i)) :=
+        fun a b hab ↦ Real.sqrt_le_sqrt (TNLean.antitone_decreasingSort v hab)
+      have hcomp : (fun i ↦ √(TNLean.decreasingSort v i)) =
+          (fun i ↦ √(v i)) ∘ TNLean.decreasingPerm v := rfl
+      rw [show singularValues M = fun i ↦ √(v i) from rfl,
+        ← TNLean.decreasingSort_comp_perm _ (TNLean.decreasingPerm v), ← hcomp,
+        TNLean.decreasingSort_eq_self hanti]
+    rw [hsqrt_sort C, hsqrt_sort B, hsort]
+  have hsch1 (M : Matrix (Fin d) (Fin d) ℂ) :
+      schattenNorm M 1 = ∑ i : Fin d, TNLean.decreasingSort (singularValues M) i := by
+    rw [schattenNorm_eq_sum]
+    simp only [inv_one, Real.rpow_one]
+    rw [← Equiv.sum_comp (TNLean.decreasingPerm (abs_posSemidef M).isHermitian.eigenvalues)
+      (abs_posSemidef M).isHermitian.eigenvalues]
+    have hAbs_sv : TNLean.decreasingSort (abs_posSemidef M).isHermitian.eigenvalues =
+        TNLean.decreasingSort (singularValues M) := by
+      rw [← (abs_posSemidef M).decreasingSort_singularValues_eq_eigenvalues]
+      have hAA : (CFC.abs M)ᴴ * CFC.abs M = Mᴴ * M := by
+        rw [(abs_posSemidef M).isHermitian.eq, CFC.abs, star_eq_conjTranspose,
+          CFC.sqrt_mul_sqrt_self _ (posSemidef_conjTranspose_mul_self M).nonneg]
+      have hsv_eq : singularValues (CFC.abs M) = singularValues M := by
+        ext i; simp only [singularValues]; congr 3
+      rw [hsv_eq]
+    exact Finset.sum_congr rfl fun i _ ↦ congrFun hAbs_sv i
+  rw [hsch1 C, hsch1 B, hC_sv]
 
 private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (Fin d) ℂ)
     {k : ℕ} (hk : k ≤ d) (hB1 : Bᴴ * B ≤ 1) (hBrank : B.rank ≤ k) :
@@ -593,53 +647,8 @@ private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (F
         rw [div_mul_eq_mul_div, Complex.conj_mul']
         have hne : (‖C i i‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr h0)
         field_simp
-    have hC1_eq : schattenNorm C 1 = schattenNorm B 1 := by
-      have hCabs : (Cᴴ * C).charpoly = (Bᴴ * B).charpoly := by
-        have hUU : U * Uᴴ = 1 := by
-          simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hU
-        have hVV : Vᴴ * V = 1 := by
-          simpa [star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hV
-        have hC2 : Cᴴ * C = V * (Bᴴ * B) * Vᴴ := by
-          simp only [C, conjTranspose_mul, conjTranspose_conjTranspose]
-          calc V * (Bᴴ * U) * (Uᴴ * B * Vᴴ)
-              = V * Bᴴ * (U * Uᴴ) * B * Vᴴ := by simp only [Matrix.mul_assoc]
-            _ = V * (Bᴴ * B) * Vᴴ := by rw [hUU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-        rw [hC2, Matrix.charpoly_mul_comm, ← Matrix.mul_assoc, hVV, Matrix.one_mul]
-      have hC_sv : TNLean.decreasingSort (singularValues C) =
-          TNLean.decreasingSort (singularValues B) := by
-        have hC_h := (posSemidef_conjTranspose_mul_self C).isHermitian
-        have hsort := hC_h.decreasingSort_eigenvalues_eq_of_charpoly
-          (posSemidef_conjTranspose_mul_self B).isHermitian hCabs
-        have hsqrt_sort (M : Matrix (Fin d) (Fin d) ℂ) :
-            TNLean.decreasingSort (singularValues M) =
-              fun i ↦ √(TNLean.decreasingSort
-                (posSemidef_conjTranspose_mul_self M).isHermitian.eigenvalues i) := by
-          let v := (posSemidef_conjTranspose_mul_self M).isHermitian.eigenvalues
-          have hanti : Antitone (fun i ↦ √(TNLean.decreasingSort v i)) :=
-            fun a b hab ↦ Real.sqrt_le_sqrt (TNLean.antitone_decreasingSort v hab)
-          have hcomp : (fun i ↦ √(TNLean.decreasingSort v i)) =
-              (fun i ↦ √(v i)) ∘ TNLean.decreasingPerm v := rfl
-          rw [show singularValues M = fun i ↦ √(v i) from rfl,
-            ← TNLean.decreasingSort_comp_perm _ (TNLean.decreasingPerm v), ← hcomp,
-            TNLean.decreasingSort_eq_self hanti]
-        rw [hsqrt_sort C, hsqrt_sort B, hsort]
-      have hsch1 (M : Matrix (Fin d) (Fin d) ℂ) :
-          schattenNorm M 1 = ∑ i : Fin d, TNLean.decreasingSort (singularValues M) i := by
-        rw [schattenNorm_eq_sum]
-        simp only [inv_one, Real.rpow_one]
-        rw [← Equiv.sum_comp (TNLean.decreasingPerm (abs_posSemidef M).isHermitian.eigenvalues)
-          (abs_posSemidef M).isHermitian.eigenvalues]
-        have hAbs_sv : TNLean.decreasingSort (abs_posSemidef M).isHermitian.eigenvalues =
-            TNLean.decreasingSort (singularValues M) := by
-          rw [← (abs_posSemidef M).decreasingSort_singularValues_eq_eigenvalues]
-          have hAA : (CFC.abs M)ᴴ * CFC.abs M = Mᴴ * M := by
-            rw [(abs_posSemidef M).isHermitian.eq, CFC.abs, star_eq_conjTranspose,
-              CFC.sqrt_mul_sqrt_self _ (posSemidef_conjTranspose_mul_self M).nonneg]
-          have hsv_eq : singularValues (CFC.abs M) = singularValues M := by
-            ext i; simp only [singularValues]; congr 3
-          rw [hsv_eq]
-        exact Finset.sum_congr rfl fun i _ ↦ congrFun hAbs_sv i
-      rw [hsch1 C, hsch1 B, hC_sv]
+    have hC1_eq : schattenNorm C 1 = schattenNorm B 1 :=
+      schattenNorm_one_conjTranspose_mul_mul_conjTranspose hU hV B
     have hD_norm : ‖D‖ ≤ 1 := by
       rcases isEmpty_or_nonempty (Fin d) with h | h
       · rw [Subsingleton.elim D 0, norm_zero]; exact zero_le_one
@@ -665,7 +674,7 @@ private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (F
             obtain ⟨W, hW, hBW⟩ := exists_unitary_mul_abs B
             let E : Matrix (Fin d) (Fin d) ℂ := (abs_posSemidef B).isHermitian.eigenvectorUnitary
             have hE : E ∈ unitaryGroup (Fin d) ℂ :=
-              (abs_posSemidef B).isHermitian.eigenvectorUnitary.2
+              (abs_posSemidef B).isHermitian.eigenvectorUnitary.property
             have hE' : Eᴴ ∈ unitaryGroup (Fin d) ℂ := by
               simpa [star_eq_conjTranspose] using Unitary.star_mem hE
             have hspec : B = (W * E) * diagonal (fun j ↦ (P j : ℂ)) * Eᴴ := by
@@ -692,7 +701,7 @@ private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (F
         _ = (posB.card : ℝ) := by simp
         _ = (B.rank : ℝ) := by rw [rank_eq_card_pos_abs_eigenvalues B]
         _ ≤ (k : ℝ) := by exact_mod_cast hBrank
-    exact hsum_le_C1.trans (hC1_eq ▸ hB1_le_k)
+    exact hsum_le_C1.trans (hC1_eq.trans_le hB1_le_k)
   have htri : ‖(Aᴴ * B).trace‖ ≤ ∑ i : Fin d, q i * s i := by
     rw [htr_eq]
     refine (norm_sum_le _ _).trans ?_
@@ -702,20 +711,20 @@ private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (F
   rw [kyFanNorm]
   rcases eq_or_lt_of_le hk with rfl | hk_lt
   · simp only [TNLean.vectorPrefix]
-    rw [Finset.filter_true_of_mem fun i _ ↦ i.2]
+    rw [Finset.filter_true_of_mem fun i _ ↦ i.isLt]
     exact Finset.sum_le_sum fun i _ ↦ mul_le_of_le_one_left (hs_nn i) (hq1 i)
   · set t : ℝ := s ⟨k, hk_lt⟩
     have ht_nn : 0 ≤ t := hs_nn _
-    let S : Finset (Fin d) := Finset.univ.filter fun i : Fin d ↦ i.1 < k
+    let S : Finset (Fin d) := Finset.univ.filter fun i : Fin d ↦ i.val < k
     have hScard : (S.card : ℝ) = (k : ℝ) := by
       have hc : S.card = k := by
-        rw [show S = Finset.univ.map ⟨fun r : Fin k ↦ ⟨r.1, lt_of_lt_of_le r.2 hk⟩,
+        rw [show S = Finset.univ.map ⟨fun r : Fin k ↦ ⟨r.val, lt_of_lt_of_le r.isLt hk⟩,
             fun a b h ↦ Fin.ext (congrArg (Fin.val : Fin d → ℕ) h)⟩ from by
           ext i
           simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map]
-          exact ⟨fun hi ↦ ⟨⟨i.1, hi⟩, Fin.ext rfl⟩, fun ⟨r, hr⟩ ↦ by
-            have : r.1 = i.1 := congrArg Fin.val hr
-            exact this ▸ r.2⟩]
+          exact ⟨fun hi ↦ ⟨⟨i.val, hi⟩, Fin.ext rfl⟩, fun ⟨r, hr⟩ ↦ by
+            have : r.val = i.val := congrArg Fin.val hr
+            exact this ▸ r.isLt⟩]
         simp
       exact_mod_cast hc
     have hdiff : (∑ i : Fin d, q i * s i) - TNLean.vectorPrefix s k =
@@ -759,7 +768,7 @@ theorem isGreatest_norm_trace_conjTranspose_mul_kyFanNorm (A : Matrix (Fin d) (F
       (kyFanNorm A k) := by
   constructor
   · obtain ⟨U, hU, V, hV, hSVD⟩ := exists_unitary_mul_diagonal_decreasingSort_singularValues A
-    let D : Matrix (Fin d) (Fin d) ℂ := diagonal fun i : Fin d ↦ if i.1 < k then (1 : ℂ) else 0
+    let D : Matrix (Fin d) (Fin d) ℂ := diagonal fun i : Fin d ↦ if i.val < k then (1 : ℂ) else 0
     let B : Matrix (Fin d) (Fin d) ℂ := U * D * V
     have hUU : Uᴴ * U = 1 := by
       simpa [star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hU
@@ -768,13 +777,13 @@ theorem isGreatest_norm_trace_conjTranspose_mul_kyFanNorm (A : Matrix (Fin d) (F
     have hB1 : Bᴴ * B ≤ 1 := by
       rw [Matrix.le_iff]
       have hD_le : (1 - Dᴴ * D).PosSemidef := by
-        have heq : 1 - Dᴴ * D = diagonal fun i : Fin d ↦ if i.1 < k then (0 : ℂ) else 1 := by
+        have heq : 1 - Dᴴ * D = diagonal fun i : Fin d ↦ if i.val < k then (0 : ℂ) else 1 := by
           ext i j; by_cases hij : i = j
-          · subst hij; by_cases hik : i.1 < k <;> simp [D, diagonal_conjTranspose, hik]
+          · subst hij; by_cases hik : i.val < k <;> simp [D, diagonal_conjTranspose, hik]
           · simp [D, diagonal_conjTranspose, hij]
         rw [heq]
         exact PosSemidef.diagonal fun i ↦ by
-          change (0 : ℂ) ≤ if i.1 < k then 0 else 1
+          change (0 : ℂ) ≤ if i.val < k then 0 else 1
           split_ifs <;> simp
       have h1B : 1 - Bᴴ * B = Vᴴ * (1 - Dᴴ * D) * V := by
         have hBB : Bᴴ * B = Vᴴ * (Dᴴ * D) * V := by
@@ -788,21 +797,21 @@ theorem isGreatest_norm_trace_conjTranspose_mul_kyFanNorm (A : Matrix (Fin d) (F
     have hBrank : B.rank ≤ k := by
       have hDrank : D.rank = k := by
         rw [Matrix.rank_diagonal]
-        have hfilt : (Finset.univ.filter fun i : Fin d ↦ (if i.1 < k then (1 : ℂ) else 0) ≠ 0) =
-            Finset.univ.filter fun i : Fin d ↦ i.1 < k := by
+        have hfilt : (Finset.univ.filter fun i : Fin d ↦ (if i.val < k then (1 : ℂ) else 0) ≠ 0) =
+            Finset.univ.filter fun i : Fin d ↦ i.val < k := by
           ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
           split_ifs with h <;> simp [h]
-        have hcard : Fintype.card {i : Fin d // (if i.1 < k then (1 : ℂ) else 0) ≠ 0} =
-            (Finset.univ.filter fun i : Fin d ↦ i.1 < k).card := by
+        have hcard : Fintype.card {i : Fin d // (if i.val < k then (1 : ℂ) else 0) ≠ 0} =
+            (Finset.univ.filter fun i : Fin d ↦ i.val < k).card := by
           rw [Fintype.card_subtype, hfilt]
         rw [hcard]
-        rw [show Finset.univ.filter (fun i : Fin d ↦ i.1 < k) =
-            Finset.univ.map ⟨fun r : Fin k ↦ ⟨r.1, lt_of_lt_of_le r.2 hk⟩,
+        rw [show Finset.univ.filter (fun i : Fin d ↦ i.val < k) =
+            Finset.univ.map ⟨fun r : Fin k ↦ ⟨r.val, lt_of_lt_of_le r.isLt hk⟩,
               fun a b h ↦ Fin.ext (congrArg (Fin.val : Fin d → ℕ) h)⟩ from by
           ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map]
-          exact ⟨fun hi ↦ ⟨⟨i.1, hi⟩, Fin.ext rfl⟩, fun ⟨r, hr⟩ ↦ by
-            have : r.1 = i.1 := congrArg Fin.val hr
-            exact this ▸ r.2⟩]
+          exact ⟨fun hi ↦ ⟨⟨i.val, hi⟩, Fin.ext rfl⟩, fun ⟨r, hr⟩ ↦ by
+            have : r.val = i.val := congrArg Fin.val hr
+            exact this ▸ r.isLt⟩]
         simp
       calc B.rank ≤ (U * D).rank := Matrix.rank_mul_le_left (U * D) V
         _ ≤ D.rank := Matrix.rank_mul_le_right U D

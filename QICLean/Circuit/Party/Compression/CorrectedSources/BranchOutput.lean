@@ -228,7 +228,7 @@ instance (A B : Type) [DecidableEq A] [DecidableEq B] (b : Bool) :
 /-- The configurations of the side `true` of `sidePair A B` are the elements of `A`. -/
 private def sidePairTrueEquiv (A B : Type) : RegionConfig (sidePair A B) {true} ≃ A where
   toFun a := a ⟨true, Finset.mem_singleton_self _⟩
-  invFun x b := cast (congrArg (sidePair A B) (Finset.mem_singleton.mp b.2).symm) x
+  invFun x b := cast (congrArg (sidePair A B) (Finset.mem_singleton.mp b.property).symm) x
   left_inv a := by
     funext ⟨b, hb⟩
     obtain rfl := Finset.mem_singleton.mp hb
@@ -238,7 +238,8 @@ private def sidePairTrueEquiv (A B : Type) : RegionConfig (sidePair A B) {true} 
 /-- The configurations of the side `false` of `sidePair A B` are the elements of `B`. -/
 private def sidePairFalseEquiv (A B : Type) : ComplConfig (sidePair A B) {true} ≃ B where
   toFun a := a ⟨false, by simp⟩
-  invFun x b := cast (congrArg (sidePair A B) (by simpa using b.2 : (b : Bool) = false).symm) x
+  invFun x b :=
+    cast (congrArg (sidePair A B) (by simpa using b.property : (b : Bool) = false).symm) x
   left_inv a := by
     funext ⟨b, hb⟩
     obtain rfl : b = false := by simpa using hb
@@ -318,9 +319,10 @@ theorem hasSchmidtOutput_partialSchmidtOutput (hw : w.IsLocalContractive)
             ((cutEquiv (blockSystem side Yb) {true}).symm y)))) := by
   classical
   let uT : Unique {b : Bool // b ∈ ({true} : Finset Bool)} :=
-    ⟨⟨⟨true, Finset.mem_singleton_self _⟩⟩, fun b ↦ Subtype.ext (Finset.mem_singleton.mp b.2)⟩
+    ⟨⟨⟨true, Finset.mem_singleton_self _⟩⟩,
+      fun b ↦ Subtype.ext (Finset.mem_singleton.mp b.property)⟩
   let uF : Unique {b : Bool // b ∉ ({true} : Finset Bool)} :=
-    ⟨⟨⟨false, by simp⟩⟩, fun b ↦ Subtype.ext (by have := b.2; simpa using this)⟩
+    ⟨⟨⟨false, by simp⟩⟩, fun b ↦ Subtype.ext (by have := b.property; simpa using this)⟩
   obtain ⟨c, d, hc, hd, hcs, hds, -, -, hop⟩ := exists_corrected_source_partition w hw S ξ
   obtain ⟨cA, cE, hcA, hcE, hψ⟩ := Word.exists_side_product_of_sources_eq_nil side
     (p₀.coarsen (affectedOwner mask)) (Word.isAllowed_coarsen _ hp₀)

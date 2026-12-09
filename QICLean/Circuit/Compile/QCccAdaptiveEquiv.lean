@@ -75,7 +75,7 @@ def singleSiteMeasureLayerIndexEquiv {Y : S → Type} [∀ s, Fintype (Y s)]
       = Y s₀; simp only [↓reduceIte]; rfl)
     (i.2 ⟨s₀, by simp [singleSiteMeasureLayer, Layer.ofOnsite]⟩)
   invFun y :=
-    (fun b ↦ absurd b.2 (Finset.notMem_empty _),
+    (fun b ↦ absurd b.property (Finset.notMem_empty _),
      fun ⟨s, _⟩ ↦ if h : s = s₀ then
        cast (by
          subst h
@@ -88,7 +88,8 @@ def singleSiteMeasureLayerIndexEquiv {Y : S → Type} [∀ s, Fintype (Y s)]
            (if s = s₀ then KrausFamily.measure (Y s) else KrausFamily.single 1)
          simp only [h, ↓reduceIte]; rfl) PUnit.unit)
   left_inv i := by
-    refine Prod.ext (funext fun b ↦ absurd b.2 (Finset.notMem_empty _)) (funext fun ⟨s, hs⟩ ↦ ?_)
+    refine Prod.ext (funext fun b ↦ absurd b.property (Finset.notMem_empty _))
+      (funext fun ⟨s, hs⟩ ↦ ?_)
     by_cases h : s = s₀
     · subst h; simp only [↓reduceDIte]; exact cast_cast _ _ _
     · simp only [h, ↓reduceDIte]
@@ -706,7 +707,7 @@ private theorem lift_isSequentialSiteLOCC {Z F₂ F₁ : S → Type}
           ((Circuit.ofLayer (onsiteUnitaryLayer Γ V)).tensorRight F₁).map KrausGate.ev ∘ₗ
           r.toLinearMap := by
       refine linearMap_ext_kronecker fun A ω ↦ ?_
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, show r (A ⊗ₖ ω) =
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, show r (A ⊗ₖ ω) =
         (A ⊗ₖ ω).submatrix ea ea from rfl]
       rw [Circuit.map_tensorRight]
       simp only [onsiteUnitaryLayer, Circuit.map_ofLayer_ofOnsite_single]
@@ -718,7 +719,7 @@ private theorem lift_isSequentialSiteLOCC {Z F₂ F₁ : S → Type}
           (piKronecker V ⊗ₖ (1 : Matrix (Config F₁) (Config F₁) ℂ)).submatrix
             (e.trans ea) (e.trans ea) := by
         ext a b
-        simp only [piKronecker_apply, submatrix_apply, kroneckerMap_apply, one_apply, V',
+        simp only [piKronecker_apply, submatrix_apply, kroneckerMap_apply, Matrix.one_apply, V',
           Equiv.trans_apply, Equiv.prodAssoc_symm_apply, reindex_apply]
         dsimp only [ea, e]
         simp only [Equiv.arrowProdEquivProdArrow_apply, Equiv.piCongrRight_apply, Pi.map_apply,
@@ -798,7 +799,9 @@ private theorem lift_isSequentialSiteLOCC {Z F₂ F₁ : S → Type}
       Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     dsimp only; rw [← map_sum, ← map_sum, singleSiteMeasureLayer_kraus]
-    congr 2; ext y y'
+    refine congrArg (fun M ↦ (traceCircuit Γ Z F₂).map KrausGate.ev
+      ((next j).map KrausGate.ev M)) ?_
+    ext y y'
     rw [Matrix.sum_apply, placeSingleSite_single_sandwich_apply, map_traceCircuit_apply]
     simp only [map_traceCircuit_apply]; rw [Finset.sum_comm]
     have hsumf (f : Config F₁) :

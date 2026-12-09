@@ -36,7 +36,7 @@ private theorem exists_orthonormalBasis_toMatrix_isUpperTriangular_aux
     ∃ b : OrthonormalBasis (Fin n) ℂ E,
       (LinearMap.toMatrix b.toBasis b.toBasis T).IsUpperTriangular := by
   induction n using Nat.strong_induction_on generalizing E with
-  | h n ih =>
+  | ind n ih =>
       rcases n with _ | n
       · let b := (stdOrthonormalBasis ℂ E).reindex (finCongr hn)
         refine ⟨b, ?_⟩
@@ -190,7 +190,8 @@ theorem exists_unitary_schur_triangularization {m : ℕ}
     rw [hchange]
     simp [T, e, EuclideanSpace.basisFun_toBasis, Matrix.toLpLin_eq_toLin]
   · intro z
-    rw [Module.End.hasEigenvalue_iff_isRoot_charpoly, Matrix.charpoly_toLin']
+    rw [Module.End.hasEigenvalue_iff_isRoot_charpoly, Matrix.toLin'_apply',
+      Matrix.charpoly_mulVecLin]
     have hAchar : T.charpoly = A.charpoly := by
       simp [T, Matrix.toLpLin_eq_toLin, Matrix.charpoly_toLin]
     have hRchar : R.charpoly = T.charpoly := LinearMap.charpoly_toMatrix T b.toBasis

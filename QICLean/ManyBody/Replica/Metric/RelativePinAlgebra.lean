@@ -251,7 +251,7 @@ theorem posDef_relativeMetric_and_inv {t : ℝ} (ht : 0 ≤ t) (k : ℕ) {P x Y�
       simp only [Matrix.mul_assoc]
     rw [hinv, ← leafRoot_inv_mul_leafRoot ht k h, norm_euclidean_sq, ← mulVec_mulVec,
       star_mulVec (RB⁻¹ * RA)]
-    congr 1
+    refine congrArg Complex.re ?_
     rw [← dotProduct_mulVec, conjTranspose_mul, hAh, hBih]
 
 /-- The inverse Cauchy–Schwarz inequality for the relative metric:

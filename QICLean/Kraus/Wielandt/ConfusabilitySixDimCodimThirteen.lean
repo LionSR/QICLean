@@ -66,13 +66,13 @@ local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 /-! ### Auxiliary Type II bottom-row and duality lemmas -/
 
 private lemma bot_zero_of_typeII_coord {Q' Uout Sin X : Mat6} (hQ'h : Q'ᴴ = Q')
-    (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.1 + 3, by omega⟩ = Uout.col ⟨a.1 + 3, by omega⟩)
+    (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.val + 3, by omega⟩ = Uout.col ⟨a.val + 3, by omega⟩)
     (hQ'X : Q' * X = 0) :
-    ∀ a : Fin 3, ∀ j : Fin 6, (Uoutᴴ * X * (Sin⁻¹)ᴴ) ⟨a.1 + 3, by omega⟩ j = 0 := by
-  have hUX : ∀ a : Fin 3, ∀ k : Fin 6, (Uoutᴴ * X) ⟨a.1 + 3, by omega⟩ k = 0 := fun a k ↦ by
-    have h1 : (Uoutᴴ * X) ⟨a.1 + 3, by omega⟩ k =
-        dotProduct (star (Uout.col ⟨a.1 + 3, by omega⟩)) (X.col k) := by
-      simp [mul_apply, dotProduct, col_apply]
+    ∀ a : Fin 3, ∀ j : Fin 6, (Uoutᴴ * X * (Sin⁻¹)ᴴ) ⟨a.val + 3, by omega⟩ j = 0 := by
+  have hUX : ∀ a : Fin 3, ∀ k : Fin 6, (Uoutᴴ * X) ⟨a.val + 3, by omega⟩ k = 0 := fun a k ↦ by
+    have h1 : (Uoutᴴ * X) ⟨a.val + 3, by omega⟩ k =
+        dotProduct (star (Uout.col ⟨a.val + 3, by omega⟩)) (X.col k) := by
+      simp [Matrix.mul_apply, dotProduct, col_apply]
     rw [h1, ← hUbot a, star_mulVec, hQ'h, ← dotProduct_mulVec,
       show Q' *ᵥ X.col k = 0 by rw [← col_mul_eq_mulVec_col, hQ'X]; rfl, dotProduct_zero]
   intro a j
@@ -106,6 +106,90 @@ private lemma finrank_orth_inf_range_rectTwoSidedMul_t2 {ι : Type*} (K : ι →
 
 /-! ### Type II pencil slice identification -/
 
+/-- Vanishing of \(Y E^\dagger\) in adapted Type II coordinates is membership of the compressed
+matrix in the Type II slice. -/
+private lemma mul_typeII_eq_zero_iff_sct {Q' Uout Sin X : Mat6} {u v : ℂ} (huv : u ≠ 0 ∨ v ≠ 0)
+    (hQ'h : Q'ᴴ = Q')
+    (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.val + 3, by omega⟩ = Uout.col ⟨a.val + 3, by omega⟩)
+    (hQ'X : Q' * X = 0) (E : Mat6)
+    (hE : E = star v • embedTop36 typeIIBase1 - star u • embedTop36 typeIIBase2)
+    (Φ : Mat6 →ₗ[ℂ] Mat36) (hΦ : ∀ X, Φ X = topHalf36 (Uoutᴴ * (X * (Sin⁻¹)ᴴ))) :
+    (Uoutᴴ * X * (Sin⁻¹)ᴴ) * Eᴴ = 0 ↔ Φ X ∈ LinearMap.range (typeIISliceLin u v) := by
+  have hbot := bot_zero_of_typeII_coord (Sin := Sin) hQ'h hUbot hQ'X
+  set Y : Mat6 := Uoutᴴ * X * (Sin⁻¹)ᴴ
+  have hΦY : ∀ a : Fin 3, ∀ j : Fin 6, Φ X a j = Y ⟨a.val, by omega⟩ j := fun a j ↦ by
+    rw [hΦ]
+    change (Uoutᴴ * (X * (Sin⁻¹)ᴴ)) ⟨a.val, by omega⟩ j =
+      ((Uoutᴴ * X) * (Sin⁻¹)ᴴ) ⟨a.val, by omega⟩ j
+    rw [Matrix.mul_assoc]
+  have hYE_entry : ∀ i j : Fin 6, (Y * Eᴴ) i j =
+      if j.val = 0 then v * Y i 0 - u * Y i 1
+      else if j.val = 1 then v * Y i 2 - u * Y i 3
+      else if j.val = 2 then v * Y i 3 - u * Y i 4
+      else 0 := fun i j ↦ by
+    rw [Matrix.mul_apply, Fin.sum_univ_six]
+    fin_cases j <;>
+      simp [hE, Matrix.conjTranspose_apply, embedTop36, typeIIBase1, typeIIBase2] <;> ring
+  constructor
+  · intro h0
+    have hr0 : ∀ a : Fin 3, v * Y ⟨a.val, by omega⟩ 0 = u * Y ⟨a.val, by omega⟩ 1 := fun a ↦
+      sub_eq_zero.mp <| by
+        have h := congrFun (congrFun h0 ⟨a.val, by omega⟩) 0
+        simpa [hYE_entry] using h
+    have hr1 : ∀ a : Fin 3, v * Y ⟨a.val, by omega⟩ 2 = u * Y ⟨a.val, by omega⟩ 3 := fun a ↦
+      sub_eq_zero.mp <| by
+        have h := congrFun (congrFun h0 ⟨a.val, by omega⟩) 1
+        simpa [hYE_entry] using h
+    have hr2 : ∀ a : Fin 3, v * Y ⟨a.val, by omega⟩ 3 = u * Y ⟨a.val, by omega⟩ 4 := fun a ↦
+      sub_eq_zero.mp <| by
+        have h := congrFun (congrFun h0 ⟨a.val, by omega⟩) 2
+        simpa [hYE_entry] using h
+    rcases huv with hu | hv
+    · let M : Mat3 := fun a c ↦
+        if c.val = 0 then u⁻¹ * Y ⟨a.val, by omega⟩ 0
+        else if c.val = 1 then (u ^ 2)⁻¹ * Y ⟨a.val, by omega⟩ 2
+        else Y ⟨a.val, by omega⟩ 5
+      refine ⟨M, ?_⟩
+      ext a j; rw [hΦY]
+      have h0a := hr0 a; have h1a := hr1 a; have h2a := hr2 a
+      fin_cases j
+      · rw [typeIISliceLin_apply]; simp only [M]; norm_num; field_simp [hu]
+      · rw [typeIISliceLin_apply]; simp only [M]; norm_num
+        field_simp [hu]; linear_combination h0a
+      · rw [typeIISliceLin_apply]; simp only [M]; norm_num; field_simp [hu]
+      · rw [typeIISliceLin_apply]; simp only [M]; norm_num
+        field_simp [hu]; linear_combination h1a
+      · rw [typeIISliceLin_apply]; simp only [M]; norm_num
+        field_simp [hu]; linear_combination v * h1a + u * h2a
+      · rw [typeIISliceLin_apply]; simp only [M]; norm_num
+    · let M : Mat3 := fun a c ↦
+        if c.val = 0 then v⁻¹ * Y ⟨a.val, by omega⟩ 1
+        else if c.val = 1 then (v ^ 2)⁻¹ * Y ⟨a.val, by omega⟩ 4
+        else Y ⟨a.val, by omega⟩ 5
+      refine ⟨M, ?_⟩
+      ext a j; rw [hΦY]
+      have h0a := hr0 a; have h1a := hr1 a; have h2a := hr2 a
+      fin_cases j
+      · rw [typeIISliceLin_apply]; simp only [M]; norm_num
+        field_simp [hv]; linear_combination -h0a
+      · rw [typeIISliceLin_apply]; simp only [M]; norm_num; field_simp [hv]
+      · rw [typeIISliceLin_apply]; simp only [M]; norm_num
+        field_simp [hv]; linear_combination -(v * h1a + u * h2a)
+      · rw [typeIISliceLin_apply]; simp only [M]; norm_num
+        field_simp [hv]; linear_combination -h2a
+      · rw [typeIISliceLin_apply]; simp only [M]; norm_num; field_simp [hv]
+      · rw [typeIISliceLin_apply]; simp only [M]; norm_num
+  · rintro ⟨M, hM⟩
+    ext i j; rw [hYE_entry, Matrix.zero_apply]
+    by_cases hi : i.val < 3
+    · have hval : ∀ k : Fin 6, Y i k = (typeIISliceLin u v M) ⟨i.val, hi⟩ k := fun k ↦ by
+        have hk := congrFun (congrFun hM ⟨i.val, hi⟩) k
+        rw [hΦY] at hk; exact hk.symm
+      fin_cases j <;> simp [hval, typeIISliceLin_apply] <;> ring
+    · have hi' : i = ⟨(i.val - 3) + 3, by omega⟩ := Fin.ext (show i.val = (i.val - 3) + 3 by omega)
+      have hzb : ∀ k : Fin 6, Y i k = 0 := fun k ↦ hi' ▸ hbot ⟨i.val - 3, by omega⟩ k
+      fin_cases j <;> simp [hzb]
+
 /-- **Type II pencil slice identification and rank-\(1\) avoidance.** In any adapted Type II
 coordinate system \((U_{\mathrm{out}}, S_{\mathrm{in}})\), the compressed dual space
 \(V_{P'} \le M_{3 \times 6}(\mathbb{C})\) has dimension matching
@@ -120,7 +204,7 @@ theorem typeIIPencil_slice_finrank {ι : Type*} [Fintype ι]
     (hUunit : IsUnit Uout) (hSunit : IsUnit Sin)
     (hC₁_nf : Uout⁻¹ * C₁ * Sin = embedTop36 typeIIBase1)
     (hC₂_nf : Uout⁻¹ * C₂ * Sin = embedTop36 typeIIBase2)
-    (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.1 + 3, by omega⟩ = Uout.col ⟨a.1 + 3, by omega⟩) :
+    (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.val + 3, by omega⟩ = Uout.col ⟨a.val + 3, by omega⟩) :
     let V := (Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K)
     let Φ : Mat6 →ₗ[ℂ] Mat36 :=
       topHalf36Lin.comp ((LinearMap.mulLeft ℂ Uoutᴴ).comp (LinearMap.mulRight ℂ (Sin⁻¹)ᴴ))
@@ -206,7 +290,7 @@ theorem typeIIPencil_slice_finrank {ι : Type*} [Fintype ι]
     have hCPC : C * PC = 0 := Matrix.ext fun i j ↦ by
       have hcol : PC.col j ∈ LinearMap.ker C.mulVecLin :=
         hPCrange ▸ ⟨Pi.single j 1, by ext a; simp⟩
-      have h1 : (C * PC) i j = (C *ᵥ PC.col j) i := by simp [mul_apply, mulVec, dotProduct]
+      have h1 : (C * PC) i j = (C *ᵥ PC.col j) i := by simp [Matrix.mul_apply, mulVec, dotProduct]
       rw [h1, show C *ᵥ PC.col j = 0 from hcol]; rfl
     have hPCCh : PC * Cᴴ = 0 := by
       simpa [conjTranspose_mul, hPCh] using congrArg conjTranspose hCPC
@@ -226,81 +310,8 @@ theorem typeIIPencil_slice_finrank {ι : Type*} [Fintype ι]
   have hCuv : star v • C₁ - star u • C₂ = Uout * E * Sin⁻¹ := by
     rw [hC₁_fac, hC₂_fac]; simp only [E, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc]
   have hYE : ∀ X : Mat6, Q' * X = 0 →
-      ((Uoutᴴ * X * (Sin⁻¹)ᴴ) * Eᴴ = 0 ↔ Φ X ∈ LinearMap.range (typeIISliceLin u v)) := by
-    intro X hQ'X
-    have hbot := bot_zero_of_typeII_coord (Sin := Sin) hQ'h hUbot hQ'X
-    set Y : Mat6 := Uoutᴴ * X * (Sin⁻¹)ᴴ
-    have hΦY : ∀ a : Fin 3, ∀ j : Fin 6, Φ X a j = Y ⟨a.1, by omega⟩ j := fun a j ↦ by
-      change (Uoutᴴ * (X * (Sin⁻¹)ᴴ)) ⟨a.1, by omega⟩ j =
-        ((Uoutᴴ * X) * (Sin⁻¹)ᴴ) ⟨a.1, by omega⟩ j
-      rw [Matrix.mul_assoc]
-    have hYE_entry : ∀ i j : Fin 6, (Y * Eᴴ) i j =
-        if j.1 = 0 then v * Y i 0 - u * Y i 1
-        else if j.1 = 1 then v * Y i 2 - u * Y i 3
-        else if j.1 = 2 then v * Y i 3 - u * Y i 4
-        else 0 := fun i j ↦ by
-      rw [Matrix.mul_apply, Fin.sum_univ_six]
-      fin_cases j <;>
-        simp [E, Matrix.conjTranspose_apply, embedTop36, typeIIBase1, typeIIBase2] <;> ring
-    constructor
-    · intro h0
-      have hr0 : ∀ a : Fin 3, v * Y ⟨a.1, by omega⟩ 0 = u * Y ⟨a.1, by omega⟩ 1 := fun a ↦
-        sub_eq_zero.mp <| by
-          have h := congrFun (congrFun h0 ⟨a.1, by omega⟩) 0
-          simpa [hYE_entry] using h
-      have hr1 : ∀ a : Fin 3, v * Y ⟨a.1, by omega⟩ 2 = u * Y ⟨a.1, by omega⟩ 3 := fun a ↦
-        sub_eq_zero.mp <| by
-          have h := congrFun (congrFun h0 ⟨a.1, by omega⟩) 1
-          simpa [hYE_entry] using h
-      have hr2 : ∀ a : Fin 3, v * Y ⟨a.1, by omega⟩ 3 = u * Y ⟨a.1, by omega⟩ 4 := fun a ↦
-        sub_eq_zero.mp <| by
-          have h := congrFun (congrFun h0 ⟨a.1, by omega⟩) 2
-          simpa [hYE_entry] using h
-      rcases huv with hu | hv
-      · let M : Mat3 := fun a c ↦
-          if c.1 = 0 then u⁻¹ * Y ⟨a.1, by omega⟩ 0
-          else if c.1 = 1 then (u ^ 2)⁻¹ * Y ⟨a.1, by omega⟩ 2
-          else Y ⟨a.1, by omega⟩ 5
-        refine ⟨M, ?_⟩
-        ext a j; rw [hΦY]
-        have h0a := hr0 a; have h1a := hr1 a; have h2a := hr2 a
-        fin_cases j
-        · rw [typeIISliceLin_apply]; simp only [M]; norm_num; field_simp [hu]
-        · rw [typeIISliceLin_apply]; simp only [M]; norm_num
-          field_simp [hu]; linear_combination h0a
-        · rw [typeIISliceLin_apply]; simp only [M]; norm_num; field_simp [hu]
-        · rw [typeIISliceLin_apply]; simp only [M]; norm_num
-          field_simp [hu]; linear_combination h1a
-        · rw [typeIISliceLin_apply]; simp only [M]; norm_num
-          field_simp [hu]; linear_combination v * h1a + u * h2a
-        · rw [typeIISliceLin_apply]; simp only [M]; norm_num
-      · let M : Mat3 := fun a c ↦
-          if c.1 = 0 then v⁻¹ * Y ⟨a.1, by omega⟩ 1
-          else if c.1 = 1 then (v ^ 2)⁻¹ * Y ⟨a.1, by omega⟩ 4
-          else Y ⟨a.1, by omega⟩ 5
-        refine ⟨M, ?_⟩
-        ext a j; rw [hΦY]
-        have h0a := hr0 a; have h1a := hr1 a; have h2a := hr2 a
-        fin_cases j
-        · rw [typeIISliceLin_apply]; simp only [M]; norm_num
-          field_simp [hv]; linear_combination -h0a
-        · rw [typeIISliceLin_apply]; simp only [M]; norm_num; field_simp [hv]
-        · rw [typeIISliceLin_apply]; simp only [M]; norm_num
-          field_simp [hv]; linear_combination -(v * h1a + u * h2a)
-        · rw [typeIISliceLin_apply]; simp only [M]; norm_num
-          field_simp [hv]; linear_combination -h2a
-        · rw [typeIISliceLin_apply]; simp only [M]; norm_num; field_simp [hv]
-        · rw [typeIISliceLin_apply]; simp only [M]; norm_num
-    · rintro ⟨M, hM⟩
-      ext i j; rw [hYE_entry, Matrix.zero_apply]
-      by_cases hi : i.1 < 3
-      · have hval : ∀ k : Fin 6, Y i k = (typeIISliceLin u v M) ⟨i.1, hi⟩ k := fun k ↦ by
-          have hk := congrFun (congrFun hM ⟨i.1, hi⟩) k
-          rw [hΦY] at hk; exact hk.symm
-        fin_cases j <;> simp [hval, typeIISliceLin_apply] <;> ring
-      · have hi' : i = ⟨(i.1 - 3) + 3, by omega⟩ := Fin.ext (show i.1 = (i.1 - 3) + 3 by omega)
-        have hzb : ∀ k : Fin 6, Y i k = 0 := fun k ↦ hi' ▸ hbot ⟨i.1 - 3, by omega⟩ k
-        fin_cases j <;> simp [hzb]
+      ((Uoutᴴ * X * (Sin⁻¹)ᴴ) * Eᴴ = 0 ↔ Φ X ∈ LinearMap.range (typeIISliceLin u v)) :=
+    fun X hQ'X ↦ mul_typeII_eq_zero_iff_sct huv hQ'h hUbot hQ'X E rfl Φ fun _ ↦ rfl
   have hmap_eq : (V ⊓ LinearMap.range (rectTwoSidedMul (1 - Q') PC) : Submodule ℂ Mat6).map Φ =
       (VP ⊓ LinearMap.range (typeIISliceLin u v) : Submodule ℂ Mat36) := by
     ext Z; constructor
@@ -366,7 +377,9 @@ theorem finrank_orthogonal_confusabilitySpan_le_thirteen_of_eq_six
     exactStruct_of_eq_six_of_fourteen_le_codim K hPI hW14
       hZ₀ hZ₀3 hB hBne hBZ₀ hPh hPidem hPrange hP₂h hP₂idem hP₂range hP'h hP'idem hP'range
   have hP'3 : P'.rank = 3 := by
-    change Module.finrank ℂ (LinearMap.range P'.mulVecLin) = 3; rw [hP'range]; exact hB3
+    simp only [← Matrix.finrank_range_mulVecLin]; change Module.finrank ℂ
+        (LinearMap.range P'.mulVecLin) = 3; rw [hP'range]; exact
+            ((Matrix.finrank_range_mulVecLin _).trans hB3)
   set Q' : Mat6 := 1 - P'
   have hQ'h : Q'ᴴ = Q' := by simp [Q', hP'h]
   have hQ'idem : Q' * Q' = Q' := by simp [Q', mul_sub, sub_mul, hP'idem]
@@ -433,8 +446,8 @@ theorem finrank_orthogonal_confusabilitySpan_le_thirteen_of_eq_six
     have hPC3 : PC.rank = 3 := by
       have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
       rw [Module.finrank_pi, Fintype.card_fin] at hrn
-      change C.rank + _ = 6 at hrn; change Module.finrank ℂ (LinearMap.range PC.mulVecLin) = 3
-      rw [hPCrange]; omega
+      rw [Matrix.finrank_range_mulVecLin] at hrn
+      rw [← Matrix.finrank_range_mulVecLin, hPCrange]; omega
     obtain ⟨P₂C, hP₂Ch, hP₂Cidem, _, hP₂Crange⟩ :=
       exists_orthProj_onto_submodule (LinearMap.range ZCᴴ.mulVecLin)
     obtain ⟨_, hS₁₁5, _, _, _, _, _, _⟩ :=
@@ -560,8 +573,8 @@ theorem not_both_s0_eq_seven_of_typeII_pair_of_dMinus_eq_three
     have hP₁3 : P₁.rank = 3 := by
       have hrn := LinearMap.finrank_range_add_finrank_ker C₁.mulVecLin
       rw [Module.finrank_pi, Fintype.card_fin] at hrn
-      change C₁.rank + _ = 6 at hrn; change Module.finrank ℂ (LinearMap.range P₁.mulVecLin) = 3
-      rw [hP₁range]; omega
+      rw [Matrix.finrank_range_mulVecLin] at hrn
+      rw [← Matrix.finrank_range_mulVecLin, hP₁range]; omega
     have hdim := hslice_dim 0 1 (Or.inr one_ne_zero) P₁ hP₁h hP₁idem (by simpa using hP₁range)
     have hsum9 := finrank_orth_inf_range_rectTwoSidedMul_t2 K hP'h hP'3 hP₁h hP₁3
     have hrn := finrank_map_add_inf_ker (wordSpan K 1) (rectTwoSidedMul P' P₁)
@@ -581,8 +594,8 @@ theorem not_both_s0_eq_seven_of_typeII_pair_of_dMinus_eq_three
     have hP₂3 : P₂.rank = 3 := by
       have hrn := LinearMap.finrank_range_add_finrank_ker C₂.mulVecLin
       rw [Module.finrank_pi, Fintype.card_fin] at hrn
-      change C₂.rank + _ = 6 at hrn; change Module.finrank ℂ (LinearMap.range P₂.mulVecLin) = 3
-      rw [hP₂range]; omega
+      rw [Matrix.finrank_range_mulVecLin] at hrn
+      rw [← Matrix.finrank_range_mulVecLin, hP₂range]; omega
     have hker_neg : LinearMap.range P₂.mulVecLin =
         LinearMap.ker (star (0 : ℂ) • C₁ - star (1 : ℂ) • C₂).mulVecLin := by
       rw [hP₂range]; ext v; simp [LinearMap.mem_ker]
@@ -618,8 +631,8 @@ theorem not_both_s0_eq_seven_of_typeII_pair_of_dMinus_eq_three
     have hPC3 : PC.rank = 3 := by
       have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
       rw [Module.finrank_pi, Fintype.card_fin] at hrn
-      change C.rank + _ = 6 at hrn; change Module.finrank ℂ (LinearMap.range PC.mulVecLin) = 3
-      rw [hPCrange]; omega
+      rw [Matrix.finrank_range_mulVecLin] at hrn
+      rw [← Matrix.finrank_range_mulVecLin, hPCrange]; omega
     obtain ⟨_, hS₁₁le6, _, _, _, _, _, _, _, _, _, _⟩ :=
       finrank_zeroDiagBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRank K hPI hr hcap
         hZCW hZC3 hC hCne hCZC hPCh hPCidem hPCrange hP'h hP'idem hCrange.symm

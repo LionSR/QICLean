@@ -62,7 +62,7 @@ theorem cfc_submatrix_equiv {A : Matrix m m ℂ} (hA : A.IsHermitian) (f : ℝ �
     (e : m ≃ n) :
     cfc f (A.submatrix e.symm e.symm) = (cfc f A).submatrix e.symm e.symm := by
   have hcont : ContinuousOn f (spectrum ℝ A) := A.finite_real_spectrum.continuousOn f
-  let φ := (reindexStarAlgEquiv e).toStarAlgHom
+  let φ := (reindexStarAlgEquiv ℂ ℂ e).toStarAlgHom
   have hcontφ : Continuous φ := φ.toLinearMap.continuous_of_finiteDimensional
   have hsa : IsSelfAdjoint A := hA
   have hsa' : IsSelfAdjoint (φ A) := hsa.map φ
@@ -205,14 +205,14 @@ diagonal matrix by uniqueness, which is the content of `cfc_diagonal`. -/
 private noncomputable def diagonalCfcAux (g : n → ℝ) :
     C(spectrum ℝ (diagonal (fun i => (g i : ℂ))), ℝ) →⋆ₐ[ℝ] Matrix n n ℂ where
   toFun p := diagonal fun i => ((p ⟨g i, mem_spectrum_real_ofReal_diagonal g i⟩ : ℝ) : ℂ)
-  map_zero' := by simp only [ContinuousMap.coe_zero, Pi.zero_apply, Complex.ofReal_zero,
+  map_zero' := by simp only [FunLike.coe_zero, Pi.zero_apply, Complex.ofReal_zero,
     diagonal_zero]
   map_one' := by
-    simp only [ContinuousMap.coe_one, Pi.one_apply, Complex.ofReal_one, diagonal_one]
+    simp only [FunLike.coe_one, Pi.one_apply, Complex.ofReal_one, diagonal_one]
   map_mul' p q := by
-    simp only [ContinuousMap.coe_mul, Pi.mul_apply, Complex.ofReal_mul, diagonal_mul_diagonal]
+    simp only [FunLike.coe_mul, Pi.mul_apply, Complex.ofReal_mul, diagonal_mul_diagonal]
   map_add' p q := by
-    simp only [ContinuousMap.coe_add, Pi.add_apply, Complex.ofReal_add, diagonal_add]
+    simp only [FunLike.coe_add, Pi.add_apply, Complex.ofReal_add, diagonal_add]
   commutes' r := by
     change diagonal (fun _ => ((r : ℝ) : ℂ)) = algebraMap ℝ (Matrix n n ℂ) r
     rw [Matrix.algebraMap_eq_diagonal]
@@ -221,8 +221,7 @@ private noncomputable def diagonalCfcAux (g : n → ℝ) :
     show diagonal (fun i => (((star p) ⟨g i, _⟩ : ℝ) : ℂ))
       = star (diagonal (fun i => ((p ⟨g i, _⟩ : ℝ) : ℂ)))
     rw [star_eq_conjTranspose, diagonal_conjTranspose]
-    congr 1; ext i
-    simp only [Pi.star_apply, RCLike.star_def, star_trivial, Complex.conj_ofReal]
+    congr 1
 
 /-- **Continuous functional calculus of a real-valued diagonal matrix.** For a
 real-valued diagonal `diagonal (fun i => (g i : ℂ))` and a function `f` continuous on the
@@ -235,12 +234,12 @@ theorem cfc_diagonal (g : n → ℝ) (f : ℝ → ℝ)
   set D : Matrix n n ℂ := diagonal (fun i => (g i : ℂ)) with hD
   have hsa : IsSelfAdjoint D := by
     rw [isSelfAdjoint_iff, hD, star_eq_conjTranspose, diagonal_conjTranspose]
-    congr 1; ext i; simp [Complex.conj_ofReal]
+    congr 1
   have hfspec : ContinuousOn f (spectrum ℝ D) := by
     rw [hD, spectrum_real_ofReal_diagonal]; exact hf
   -- The hand-built map agrees with `cfcHom` by uniqueness.
   have hfindim : FiniteDimensional ℝ C(spectrum ℝ D, ℝ) :=
-    FiniteDimensional.of_injective (ContinuousMap.coeFnLinearMap ℝ (M := ℝ))
+    FiniteDimensional.of_injective (FunLike.coeLinearMap ℝ C(spectrum ℝ D, ℝ))
       DFunLike.coe_injective
   have hcont : Continuous (diagonalCfcAux g) := by
     have : Continuous ((diagonalCfcAux g).toLinearMap) :=
@@ -305,7 +304,7 @@ theorem cfc_fromBlocks_diag {X : Matrix n n ℂ} {Y : Matrix m m ℂ} (hX : X.Is
       diagonal (fun i ↦ (g i : ℂ)) * star (Wu : Matrix (n ⊕ m) (n ⊕ m) ℂ) := by
     rw [hblock, ← hXs, ← hYs]
   have hdh : (diagonal (fun i ↦ (g i : ℂ))).IsHermitian := by
-    rw [IsHermitian, diagonal_conjTranspose]; congr 1; ext i; simp [Complex.conj_ofReal]
+    rw [IsHermitian, diagonal_conjTranspose]; congr 1
   rw [hbd, cfc_conj_unitary hdh f Wu, cfc_diagonal g f ((Set.finite_range g).continuousOn _)]
   change W * diagonal (fun i ↦ ((f (Sum.elim hX.eigenvalues hY.eigenvalues i) : ℝ) : ℂ)) *
     star W = _

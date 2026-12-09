@@ -107,7 +107,7 @@ theorem finrank_le_of_forall_rank_gt {m n r : ℕ} (hm : 1 ≤ m) (hr : 1 ≤ r)
   have hpos : 1 ≤ m * (n - r) := Nat.mul_pos (by omega) (by omega)
   have hge : m * (n - r) ≤ Module.finrank ℂ U := by omega
   let π : U →ₗ[ℂ] Matrix (Fin m) (Fin (n - r)) ℂ :=
-    { toFun := fun M i j ↦ M.1 i ⟨j.1, by omega⟩
+    { toFun := fun M i j ↦ M.val i ⟨j.val, by omega⟩
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl }
   have hπ_inj : Function.Injective π := by
@@ -115,19 +115,19 @@ theorem finrank_le_of_forall_rank_gt {m n r : ℕ} (hm : 1 ≤ m) (hr : 1 ≤ r)
     rintro ⟨M, hM⟩ hπM
     apply Subtype.ext; dsimp only
     by_contra hMne
-    have hcol_zero : ∀ j : Fin n, j.1 < n - r → M.col j = 0 := fun j hj ↦ by
+    have hcol_zero : ∀ j : Fin n, j.val < n - r → M.col j = 0 := fun j hj ↦ by
       funext i
-      exact congrFun (congrFun hπM i) ⟨j.1, hj⟩
-    let g : Fin r → (Fin m → ℂ) := fun t ↦ M.col ⟨(n - r) + t.1, by omega⟩
+      exact congrFun (congrFun hπM i) ⟨j.val, hj⟩
+    let g : Fin r → (Fin m → ℂ) := fun t ↦ M.col ⟨(n - r) + t.val, by omega⟩
     have hspan : Submodule.span ℂ (Set.range M.col) ≤ Submodule.span ℂ (Set.range g) := by
       rw [Submodule.span_le]
       rintro _ ⟨j, rfl⟩
-      by_cases hj : j.1 < n - r
+      by_cases hj : j.val < n - r
       · rw [hcol_zero j hj]; exact Submodule.zero_mem _
-      · refine Submodule.subset_span ⟨⟨j.1 - (n - r), by omega⟩, ?_⟩
+      · refine Submodule.subset_span ⟨⟨j.val - (n - r), by omega⟩, ?_⟩
         simp only [g]; congr 1; ext; dsimp only; omega
     have hrank_le : M.rank ≤ r := by
-      rw [Matrix.rank_eq_finrank_span_cols]
+      rw [← Matrix.finrank_span_range_col]
       exact (Submodule.finrank_mono hspan).trans (finrank_span_range_le g)
     exact absurd (hU M hM hMne) (by omega)
   have hfin_cod : Module.finrank ℂ (Matrix (Fin m) (Fin (n - r)) ℂ) = m * (n - r) := by
@@ -139,7 +139,7 @@ theorem finrank_le_of_forall_rank_gt {m n r : ℕ} (hm : 1 ≤ m) (hr : 1 ≤ r)
   let e : U ≃ₗ[ℂ] Matrix (Fin m) (Fin (n - r)) ℂ :=
     LinearEquiv.ofBijective π ⟨hπ_inj, hπ_surj⟩
   let ι : (Fin m → ℂ) →ₗ[ℂ] Matrix (Fin m) (Fin (n - r)) ℂ :=
-    { toFun := fun v ↦ Matrix.of fun i j ↦ if j.1 = 0 then v i else 0
+    { toFun := fun v ↦ Matrix.of fun i j ↦ if j.val = 0 then v i else 0
       map_add' := fun _ _ ↦ by
         ext i j; simp only [Matrix.add_apply, Matrix.of_apply, Pi.add_apply]; split_ifs <;> simp
       map_smul' := fun _ _ ↦ by
@@ -147,16 +147,16 @@ theorem finrank_le_of_forall_rank_gt {m n r : ℕ} (hm : 1 ≤ m) (hr : 1 ≤ r)
         simp only [Matrix.smul_apply, Matrix.of_apply, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
         split_ifs <;> simp }
   let L : Module.End ℂ (Fin m → ℂ) :=
-    { toFun := fun v ↦ (e.symm (ι v)).1.col ⟨n - r, by omega⟩
+    { toFun := fun v ↦ (e.symm (ι v)).val.col ⟨n - r, by omega⟩
       map_add' := fun _ _ ↦ by funext i; simp [Matrix.col_apply, map_add]
       map_smul' := fun _ _ ↦ by funext i; simp [Matrix.col_apply] }
   have : Nonempty (Fin m) := ⟨⟨0, by omega⟩⟩
   obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue L
   obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
-  let M : Matrix (Fin m) (Fin n) ℂ := (e.symm (ι v)).1
-  have hMU : M ∈ U := (e.symm (ι v)).2
+  let M : Matrix (Fin m) (Fin n) ℂ := (e.symm (ι v)).val
+  have hMU : M ∈ U := (e.symm (ι v)).property
   have hM_pref : ∀ (i : Fin m) (j : Fin (n - r)),
-      M i ⟨j.1, by omega⟩ = if j.1 = 0 then v i else 0 := fun i j ↦
+      M i ⟨j.val, by omega⟩ = if j.val = 0 then v i else 0 := fun i j ↦
     congrFun (congrFun (e.apply_symm_apply (ι v)) i) j
   have hM_col0 : M.col ⟨0, by omega⟩ = v := by
     funext i; simpa [Matrix.col_apply] using hM_pref i ⟨0, by omega⟩
@@ -164,28 +164,28 @@ theorem finrank_le_of_forall_rank_gt {m n r : ℕ} (hm : 1 ≤ m) (hr : 1 ≤ r)
   have hM_col_nr : M.col ⟨n - r, by omega⟩ = μ • v := by
     simpa [L, M] using hv.apply_eq_smul
   let g : Fin r → (Fin m → ℂ) := fun t ↦
-    if ht : t.1 = 0 then v else M.col ⟨(n - r) + t.1, by omega⟩
+    if ht : t.val = 0 then v else M.col ⟨(n - r) + t.val, by omega⟩
   have hv_mem : v ∈ Submodule.span ℂ (Set.range g) :=
     Submodule.subset_span ⟨⟨0, by omega⟩, by simp [g]⟩
   have hspan : Submodule.span ℂ (Set.range M.col) ≤ Submodule.span ℂ (Set.range g) := by
     rw [Submodule.span_le]
     rintro _ ⟨j, rfl⟩
-    by_cases h0 : j.1 = 0
+    by_cases h0 : j.val = 0
     · have hj : j = ⟨0, by omega⟩ := Fin.ext h0
       rw [hj, hM_col0]; exact hv_mem
-    · by_cases hlt' : j.1 < n - r
+    · by_cases hlt' : j.val < n - r
       · have hcol0 : M.col j = 0 := by
-          funext i; simpa [Matrix.col_apply, h0] using hM_pref i ⟨j.1, hlt'⟩
+          funext i; simpa [Matrix.col_apply, h0] using hM_pref i ⟨j.val, hlt'⟩
         rw [hcol0]; exact Submodule.zero_mem _
-      · by_cases heq : j.1 = n - r
+      · by_cases heq : j.val = n - r
         · have hj : j = ⟨n - r, by omega⟩ := Fin.ext heq
           rw [hj, hM_col_nr]; exact Submodule.smul_mem _ μ hv_mem
-        · refine Submodule.subset_span ⟨⟨j.1 - (n - r), by omega⟩, ?_⟩
-          have hpos' : j.1 - (n - r) ≠ 0 := by omega
+        · refine Submodule.subset_span ⟨⟨j.val - (n - r), by omega⟩, ?_⟩
+          have hpos' : j.val - (n - r) ≠ 0 := by omega
           simp only [g, hpos', ↓reduceDIte]
           congr 1; ext; dsimp only; omega
   have hrank_le : M.rank ≤ r := by
-    rw [Matrix.rank_eq_finrank_span_cols]
+    rw [← Matrix.finrank_span_range_col]
     exact (Submodule.finrank_mono hspan).trans (finrank_span_range_le g)
   exact absurd (hU M hMU hMne) (by omega)
 
@@ -210,7 +210,8 @@ private lemma exists_rect_col_factor_of_rank {p q : ℕ} (A : Matrix (Fin p) (Fi
     ∃ (P : Matrix (Fin p) (Fin A.rank) ℂ) (PL : Matrix (Fin A.rank) (Fin p) ℂ),
       P * (PL * A) = A := by
   let R := LinearMap.range A.mulVecLin
-  let b : Module.Basis (Fin A.rank) ℂ R := Module.finBasisOfFinrankEq ℂ R rfl
+  let b : Module.Basis (Fin A.rank) ℂ R :=
+    Module.finBasisOfFinrankEq ℂ R A.finrank_range_mulVecLin
   let P : Matrix (Fin p) (Fin A.rank) ℂ := Matrix.of fun i α ↦ (b α : Fin p → ℂ) i
   have hP_mulVec : ∀ y : Fin A.rank → ℂ,
       P *ᵥ y = ∑ α : Fin A.rank, y α • (b α : Fin p → ℂ) := fun y ↦ by

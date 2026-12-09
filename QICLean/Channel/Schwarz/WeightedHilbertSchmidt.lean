@@ -101,10 +101,10 @@ private theorem norm_apply_le_of_spectralRadius_adjoint_comp_le_one
     simp [G]
   have hGnorm : ‖G‖ ≤ 1 := by
     have hGnnorm : ‖G‖₊ ≤ 1 := by
-      have hGenn : (↑‖G‖₊ : ENNReal) ≤ 1 := by
-        rw [← G.spectralRadius_eq_nnnorm hGsa]
+      have hGenn : ‖G‖ₑ ≤ 1 := by
+        rw [← G.spectralRadius_eq_eNorm hGsa]
         exact hRad
-      exact_mod_cast hGenn
+      simpa [eNorm_eq_nnNorm] using hGenn
     exact_mod_cast hGnnorm
   have hLnorm : ‖L‖ ≤ 1 := by
     rw [ContinuousLinearMap.norm_adjoint_comp_self] at hGnorm

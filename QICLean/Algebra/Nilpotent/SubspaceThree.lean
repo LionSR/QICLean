@@ -49,7 +49,7 @@ theorem Matrix.rank_le_one_of_sq_eq_zero {M : Matrix (Fin 3) (Fin 3) ℂ}
     (hM : M ^ 2 = 0) : Matrix.rank M ≤ 1 := by
   have hsub : LinearMap.range (Matrix.toLin' M) ≤ LinearMap.ker (Matrix.toLin' M) := by
     rintro y ⟨x, rfl⟩
-    simp only [LinearMap.mem_ker, Matrix.toLin'_apply]
+    simp only [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [Matrix.mulVec_mulVec, ← pow_two, hM, Matrix.zero_mulVec]
   have hrk := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' M)
   have hle := Submodule.finrank_mono hsub
@@ -57,7 +57,7 @@ theorem Matrix.rank_le_one_of_sq_eq_zero {M : Matrix (Fin 3) (Fin 3) ℂ}
     simp [Module.finrank_fintype_fun_eq_card]
   rw [h3] at hrk
   have hrank : Matrix.rank M = Module.finrank ℂ (LinearMap.range (Matrix.toLin' M)) :=
-    rfl
+    (Matrix.finrank_range_mulVecLin M).symm
   omega
 
 /-- A nonzero matrix of rank at most one has a one-dimensional range. -/
@@ -77,7 +77,7 @@ theorem exists_range_eq_span_singleton_of_rank_le_one {M : Matrix (Fin 3) (Fin 3
     exact hij h_entry
   refine ⟨M *ᵥ (Pi.single j 1), hu0, ?_⟩
   · have hmem : M *ᵥ (Pi.single j 1) ∈ LinearMap.range (Matrix.toLin' M) :=
-      ⟨Pi.single j 1, by simp [Matrix.toLin'_apply]⟩
+      ⟨Pi.single j 1, by simp⟩
     have hle : ℂ ∙ (M *ᵥ Pi.single j 1) ≤ LinearMap.range (Matrix.toLin' M) :=
       (Submodule.span_singleton_le_iff_mem _ _).2 hmem
     have hfin1 : Module.finrank ℂ (ℂ ∙ (M *ᵥ Pi.single j 1) : Submodule ℂ _) = 1 :=
@@ -90,7 +90,8 @@ theorem exists_range_eq_span_singleton_of_rank_le_one {M : Matrix (Fin 3) (Fin 3
         exact Module.finrank_pos_iff.mpr hn
       have hle1 : Module.finrank ℂ (LinearMap.range (Matrix.toLin' M)) ≤ 1 := by
         have := hrank
-        rwa [Matrix.rank] at this
+        rw [← Matrix.finrank_range_mulVecLin] at this
+        exact this
       omega
     exact (Submodule.eq_of_le_of_finrank_eq hle (by rw [hfin1, hfinr])).symm
 
@@ -137,7 +138,7 @@ theorem exists_common_ker_of_forall_sq_eq_zero
   have hc : ∀ j : Fin 3, ∃ c : ℂ, A *ᵥ (Pi.single j 1) = c • u := by
     intro j
     have hmem : A *ᵥ (Pi.single j 1) ∈ LinearMap.range (Matrix.toLin' A) :=
-      ⟨Pi.single j 1, by simp [Matrix.toLin'_apply]⟩
+      ⟨Pi.single j 1, by simp⟩
     rw [hrange] at hmem
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
     exact ⟨c, hc.symm⟩

@@ -49,9 +49,9 @@ open Classical in
 affected parties. Source: Theorem 5.2, `04-compression.tex`, lines 409–434. -/
 def correctedFreeSlots (w : SourceCircuit X Y) (S : Finset w.sourceLocations) :
     Fin (partialSlots (correctedMask w S) w).length → Bool :=
-  fun i ↦ decide ((partialSlotEquiv (correctedMask w S) w i).1 ∈ S ∨
-    correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).1).1 ≠
-      correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).1).2)
+  fun i ↦ decide ((partialSlotEquiv (correctedMask w S) w i).val ∈ S ∨
+    correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).val).1 ≠
+      correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).val).2)
 
 omit [Fintype P] in
 /-- The free mask depends only on the original positions and their endpoint sides. Source:
@@ -59,9 +59,9 @@ Theorem 5.2, `04-compression.tex`, lines 409–434. -/
 theorem correctedFreeSlots_eq_true_iff (w : SourceCircuit X Y) (S : Finset w.sourceLocations)
     (i : Fin (partialSlots (correctedMask w S) w).length) :
     correctedFreeSlots w S i = true ↔
-      (partialSlotEquiv (correctedMask w S) w i).1 ∈ S ∨
-        correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).1).1 ≠
-          correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).1).2 := by
+      (partialSlotEquiv (correctedMask w S) w i).val ∈ S ∨
+        correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).val).1 ≠
+          correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).val).2 := by
   classical
   simp only [correctedFreeSlots, decide_eq_true_eq]
 
@@ -71,12 +71,12 @@ omit [Fintype P] in
 theorem exists_correctedFreeSlot (w : SourceCircuit X Y) (S : Finset w.sourceLocations)
     (e : w.sourceLocations) (he : e ∈ S) :
     ∃ i : Fin (partialSlots (correctedMask w S) w).length,
-      (partialSlotEquiv (correctedMask w S) w i).1 = e ∧ correctedFreeSlots w S i = true := by
+      (partialSlotEquiv (correctedMask w S) w i).val = e ∧ correctedFreeSlots w S i = true := by
   have hl : correctedMask w S (w.endpoints e).1 = true := by
     simp only [correctedMask, decide_eq_true_eq, GateIncidence.mem_correctedParties]
     exact ⟨e, he, Or.inl rfl⟩
   let j := (partialSlotEquiv (correctedMask w S) w).symm ⟨e, Or.inl hl⟩
-  have hj : (partialSlotEquiv (correctedMask w S) w j).1 = e :=
+  have hj : (partialSlotEquiv (correctedMask w S) w j).val = e :=
     congrArg Subtype.val ((partialSlotEquiv (correctedMask w S) w).apply_symm_apply _)
   exact ⟨j, hj, (correctedFreeSlots_eq_true_iff w S j).mpr (Or.inl (hj.symm ▸ he))⟩
 

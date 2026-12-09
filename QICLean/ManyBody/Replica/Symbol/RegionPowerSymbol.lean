@@ -61,7 +61,7 @@ theorem commute_localLift_of_disjoint {X T : Finset V} (hXT : Disjoint X T)
   have h2 : ManyBody.place T B = ManyBody.place (X ∪ T) (reindex e.symm e.symm (1 ⊗ₖ B)) := by
     rw [ManyBody.place_union_kronecker, ManyBody.place_one, one_mul]
   rw [h1, h2, Commute, SemiconjBy, ← ManyBody.place_mul, ← ManyBody.place_mul]
-  congr 1
+  refine congrArg (ManyBody.place (X ∪ T)) ?_
   simp only [reindex_apply, submatrix_mul_equiv, ← mul_kronecker_mul, Matrix.mul_one,
     Matrix.one_mul]
 

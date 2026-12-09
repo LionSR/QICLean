@@ -102,7 +102,7 @@ theorem FixesOutside.mono {T T' : Finset ι} (h : T ⊆ T') {X : Matrix ι ι �
 theorem FixesOutside.mul {T : Finset ι} {X Y : Matrix ι ι ℂ} (hX : FixesOutside T X)
     (hY : FixesOutside T Y) : FixesOutside T (X * Y) := by
   intro x y hxy
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   rcases hxy with hx | hy
   · simp_rw [hX x _ (Or.inl hx)]
     simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
@@ -120,7 +120,7 @@ theorem fixesOutside_twoLevel (a b : ι) (g : Matrix (Fin 2) (Fin 2) ℂ) :
 
 omit [Fintype ι] in
 theorem fixesOutside_empty {X : Matrix ι ι ℂ} (hX : FixesOutside ∅ X) : X = 1 := by
-  ext x y; rw [hX x y (Or.inl (Finset.notMem_empty x)), one_apply]
+  ext x y; rw [hX x y (Or.inl (Finset.notMem_empty x)), Matrix.one_apply]
 
 /-! ### Determinants -/
 
@@ -130,7 +130,7 @@ theorem det_twoLevel {a b : ι} (hab : a ≠ b) (g : Matrix (Fin 2) (Fin 2) ℂ)
   let p : ι → Prop := fun x => x = a ∨ x = b
   let e₂ : Fin 2 ≃ {x // p x} :=
     { toFun := fun i => ⟨![a, b] i, by fin_cases i <;> simp [p]⟩
-      invFun := fun x => twoLevelIdx a x.1
+      invFun := fun x => twoLevelIdx a x.val
       left_inv := fun i => by fin_cases i <;> simp [twoLevelIdx, Ne.symm hab]
       right_inv := fun x => by
         obtain ⟨x, rfl | rfl⟩ := x
@@ -151,17 +151,17 @@ theorem det_twoLevel {a b : ι} (hab : a ≠ b) (g : Matrix (Fin 2) (Fin 2) ℂ)
     · simp only [submatrix_apply, fromBlocks_apply₁₂, e, e₂, Equiv.trans_apply,
         Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr, Equiv.coe_fn_mk,
         Equiv.sumCompl_apply_inl, Equiv.sumCompl_apply_inr, Equiv.refl_apply, Matrix.zero_apply]
-      rw [twoLevel_apply_of_not_mem_right g _ y.2, ite_eq_right]
-      intro h; exact y.2 (h ▸ (by fin_cases i <;> simp [p]))
+      rw [twoLevel_apply_of_not_mem_right g _ y.property, ite_eq_right]
+      intro h; exact y.property (h ▸ (by fin_cases i <;> simp [p]))
     · simp only [submatrix_apply, fromBlocks_apply₂₁, e, e₂, Equiv.trans_apply,
         Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr, Equiv.coe_fn_mk,
         Equiv.sumCompl_apply_inl, Equiv.sumCompl_apply_inr, Equiv.refl_apply, Matrix.zero_apply]
-      rw [twoLevel_apply_of_not_mem_left g x.2, ite_eq_right]
-      intro h; exact x.2 (h ▸ (by fin_cases j <;> simp [p]))
+      rw [twoLevel_apply_of_not_mem_left g x.property, ite_eq_right]
+      intro h; exact x.property (h ▸ (by fin_cases j <;> simp [p]))
     · simp only [submatrix_apply, fromBlocks_apply₂₂, e, Equiv.trans_apply,
         Equiv.sumCongr_apply, Sum.map_inr, Equiv.sumCompl_apply_inr, Equiv.refl_apply,
-        one_apply]
-      rw [twoLevel_apply_of_not_mem_left g x.2]
+        Matrix.one_apply]
+      rw [twoLevel_apply_of_not_mem_left g x.property]
       simp [Subtype.ext_iff]
   rw [← det_submatrix_equiv_self e, h, det_fromBlocks_zero₂₁, det_one, mul_one]
 
@@ -235,7 +235,7 @@ theorem exists_twoLevel_elim (x y : ℂ) :
     exact ⟨Or.inl ⟨z, hz, rfl⟩, Or.inr ⟨ν, hν, rfl⟩⟩
   · have hx' : x = ‖x‖ * p := by simp only [p]; field_simp
     have hy' : y = ‖y‖ * q := by simp only [q]; field_simp
-    simp only [List.prod_cons, List.prod_nil, mul_one, rotTwo, diagTwo, mul_apply,
+    simp only [List.prod_cons, List.prod_nil, mul_one, rotTwo, diagTwo, Matrix.mul_apply,
       Fin.sum_univ_two, of_apply, cons_val', cons_val_zero, cons_val_one, empty_val',
       cons_val_fin_one, mul_zero, add_zero, zero_add, z]
     push_cast
@@ -339,14 +339,14 @@ theorem isTwoLevelWord_of_fixesOutside :
     have hYu' : Yᴴ * Y = 1 ∧ Y * Yᴴ = 1 := Unitary.mem_iff.mp hYu
     have hlam1 : star lam * lam = 1 := by
       have h := congrFun (congrFun hYu'.1 a) a
-      rw [mul_apply, one_apply_eq, Finset.sum_eq_single a] at h
+      rw [Matrix.mul_apply, one_apply_eq, Finset.sum_eq_single a] at h
       · simpa [conjTranspose_apply] using h
       · intro c _ hca; simp [conjTranspose_apply, hcol c hca]
       · simp
     have hrow : ∀ c, c ≠ a → Y a c = 0 := by
       intro c hca
       have h := congrFun (congrFun hYu'.1 a) c
-      rw [mul_apply, one_apply_ne (Ne.symm hca), Finset.sum_eq_single a] at h
+      rw [Matrix.mul_apply, one_apply_ne (Ne.symm hca), Finset.sum_eq_single a] at h
       · simp only [conjTranspose_apply] at h
         have hl0 : star lam ≠ 0 := fun h0 => by
           rw [h0, zero_mul] at hlam1; exact zero_ne_one hlam1
@@ -431,7 +431,7 @@ theorem isTwoLevelWord_of_fixesOutside :
             have h' : lam * (starRingEnd ℂ) lam = 1 := by rw [mul_comm]; exact hlam1
             have h'' : (starRingEnd ℂ) lam * lam = 1 := hlam1
             ext i j; fin_cases i <;> fin_cases j <;>
-              simp [diagTwo, mul_apply, Fin.sum_univ_two, h', h'']
+              simp [diagTwo, Matrix.mul_apply, Fin.sum_univ_two, h', h'']
           rw [this, twoLevel_one]
         rw [hZ, ← Matrix.mul_assoc, hGG, Matrix.one_mul]
       rw [hXW, hYZ, ← Matrix.mul_assoc, Finset.card_insert_of_notMem haT]

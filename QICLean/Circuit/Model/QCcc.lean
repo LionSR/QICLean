@@ -109,24 +109,25 @@ variable {Γ}
 theorem forall_qcccPrepareLayer {X E : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (E s)] [∀ s, DecidableEq (E s)] (e₀ : ∀ s, E s) :
     (qcccPrepareLayer (X := X) Γ e₀).Forall KrausGate.ev KrausFamily.IsTP :=
-  ⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun _ ↦ KrausFamily.isTP_embed _⟩
+  ⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun _ ↦ KrausFamily.isTP_embed _⟩
 
 theorem forall_qcccTraceLayer (Z F : S → Type) [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
     [∀ s, Fintype (F s)] [∀ s, DecidableEq (F s)] :
     (qcccTraceLayer Γ Z F).Forall KrausGate.ev KrausFamily.IsTP :=
-  ⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun _ ↦ KrausFamily.isTP_traceRight⟩
+  ⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun _ ↦ KrausFamily.isTP_traceRight⟩
 
 theorem forall_onsiteUnitaryLayer {Y : S → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
     {V : ∀ s, Matrix (Y s) (Y s) ℂ} (hV : ∀ s, V s ∈ unitaryGroup (Y s) ℂ) :
     (onsiteUnitaryLayer Γ V).Forall KrausGate.ev KrausFamily.IsUnitary :=
-  ⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦ KrausFamily.isUnitary_single (hV s.1)⟩
+  ⟨fun b ↦ absurd b.property (Finset.notMem_empty _),
+    fun s ↦ KrausFamily.isUnitary_single (hV s.val)⟩
 
 theorem forall_singleSiteMeasureLayer {Y : S → Type} [∀ s, Fintype (Y s)]
     [∀ s, DecidableEq (Y s)] (s₀ : S) :
     (singleSiteMeasureLayer (Y := Y) Γ s₀).Forall
       KrausGate.ev KrausFamily.IsUnitaryOrMeasurement := by
-  refine ⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦ ?_⟩
-  change (if s.1 = s₀ then KrausFamily.measure (Y s.1)
+  refine ⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun s ↦ ?_⟩
+  change (if s.val = s₀ then KrausFamily.measure (Y s.val)
     else KrausFamily.single 1).IsUnitaryOrMeasurement
   split_ifs
   · exact KrausFamily.isUnitaryOrMeasurement_measure

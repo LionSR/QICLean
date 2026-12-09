@@ -271,8 +271,9 @@ theorem norm_replace_sub_le {m : ℕ} (hm : m ≠ 0) : {X : Type} → [Fintype X
                 (T ⊗ₖ (1 : Matrix S S ℂ)) +
               ((1 : Matrix (Fin m → α × β) (Fin m → α × β) ℂ) ⊗ₖ I) *
                 ((T - P) ⊗ₖ (1 : Matrix S S ℂ))) * F) := by
-        rw [replace, ← coe_reindexLinearEquiv ℂ ℂ, ← map_sub, ← Matrix.sub_mul]
-        congr 2
+        rw [replace, ← coe_reindexLinearEquiv ℂ ℂ, ← map_sub, ← Matrix.sub_mul,
+          coe_reindexLinearEquiv]
+        refine congrArg (fun Z ↦ reindex (Equiv.prodLeftComm _ _ _) (Equiv.refl _) (Z * F)) ?_
         simp only [← mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one]
         ext ⟨a, b⟩ ⟨c, d⟩
         simp only [Matrix.sub_apply, Matrix.add_apply, kronecker_apply]

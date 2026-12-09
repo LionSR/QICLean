@@ -521,10 +521,12 @@ theorem commute_copyPerm_markedSimilarity_succ {t : ℝ} (ht0 : 0 ≤ t) (m : �
       (markedSimilarity n t (m + 1) P Y F h) := by
   rw [markedSimilarity_succ_eq ht0 m hPY hPF hYF hh, replicaMetric_inv_eq ht0,
     replicaMetric_inv_eq ht0]
-  refine (((Commute.mul_right ?_ ?_).mul_right ?_).mul_right (Commute.mul_right ?_ ?_)) <;>
-    first
-    | exact commute_copyPerm_labelObservable _ _ _ τ
-    | exact commute_copyPerm_copyMean _ h τ
+  refine (((Commute.mul_right ?_ ?_).mul_right ?_).mul_right (Commute.mul_right ?_ ?_))
+  · exact commute_copyPerm_labelObservable _ Y _ τ
+  · exact commute_copyPerm_labelObservable _ P _ τ
+  · exact commute_copyPerm_copyMean _ h τ
+  · exact commute_copyPerm_labelObservable _ P _ τ
+  · exact commute_copyPerm_labelObservable _ Y _ τ
 
 /-- **The quadratic form of the similarity transform** (`05-replicas.tex`, lines 672–686):
 writing `h = ∑_i b_i a_i` with `b_i` supported on `Y` and `a_i` on `P`, for symmetric `u, z`,

@@ -91,8 +91,7 @@ private theorem trace_mul_re_eq_sum_eigenbasis_inner
       (⟪hρ.eigenvectorBasis k, Matrix.toEuclideanLin Q (hρ.eigenvectorBasis k)⟫_ℂ).re *
         hρ.eigenvalues k := by
   rw [hρ.trace_mul_re_eq_sum_eigenbasis Q]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  congr 2
+  refine Finset.sum_congr rfl fun k _ ↦ congrArg (· * _) (congrArg Complex.re ?_)
   rw [PiLp.inner_apply]
   simp only [Matrix.mul_apply, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply,
     Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, hρ.eigenvectorUnitary_apply,

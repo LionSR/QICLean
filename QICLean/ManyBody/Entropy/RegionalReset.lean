@@ -165,18 +165,18 @@ private theorem reindex_replicaCoords_partialSwap :
       rw [replicaSwap_inr_of_mem hv]
     simp only [Equiv.partialSwap_apply]
     refine Prod.ext (Prod.ext (Prod.ext ?_ ?_) (Prod.ext ?_ ?_)) (Prod.ext ?_ ?_)
-    · exact congrArg (Fintype.equivFin _) (funext fun v : R ↦ hlR v v.2)
-    · exact congrArg (Fintype.equivFin _) (funext fun v : C ↦ hl v (hC v v.2))
-    · exact congrArg (Fintype.equivFin _) (funext fun v : R ↦ hrR v v.2)
-    · exact congrArg (Fintype.equivFin _) (funext fun v : C ↦ hr v (hC v v.2))
-    · exact funext fun v ↦ hl v (hQ v v.2)
-    · exact funext fun v ↦ hr v (hQ v v.2)
+    · exact congrArg (Fintype.equivFin _) (funext fun v : R ↦ hlR v v.property)
+    · exact congrArg (Fintype.equivFin _) (funext fun v : C ↦ hl v (hC v v.property))
+    · exact congrArg (Fintype.equivFin _) (funext fun v : R ↦ hrR v v.property)
+    · exact congrArg (Fintype.equivFin _) (funext fun v : C ↦ hr v (hC v v.property))
+    · exact funext fun v ↦ hl v (hQ v v.property)
+    · exact funext fun v ↦ hr v (hQ v v.property)
   ext x y
   have hiff : y = x ∘ π ↔ (G.symm y).1 = Equiv.partialSwap _ _ (G.symm x).1 ∧
       (G.symm x).2 = (G.symm y).2 := by
     rw [← G.symm.apply_eq_iff_eq, hswap, Prod.ext_iff]
     exact and_congr Iff.rfl eq_comm
-  rw [reindex_apply, submatrix_apply, kroneckerMap_apply, partialSwap_apply, one_apply,
+  rw [reindex_apply, submatrix_apply, kroneckerMap_apply, partialSwap_apply, Matrix.one_apply,
     sitePermOp_apply, ite_zero_mul_ite_zero, mul_one]
   exact if_congr hiff.symm rfl rfl
 
@@ -186,7 +186,7 @@ private theorem reindex_prodCongr_doubledHamiltonian {m n : Type*} [DecidableEq 
     reindex (e.prodCongr e) (e.prodCongr e) (doubledHamiltonian H) =
       doubledHamiltonian (reindex e e H) := by
   ext ⟨a, b⟩ ⟨c, d⟩
-  simp [doubledHamiltonian, kroneckerMap_apply, one_apply, e.symm.injective.eq_iff]
+  simp [doubledHamiltonian, kroneckerMap_apply, Matrix.one_apply, e.symm.injective.eq_iff]
 
 /-- In these coordinates, the doubled Hamiltonian is the doubled Hamiltonian of the
 regional coordinates of one replica. -/
@@ -254,7 +254,7 @@ private theorem reindex_replicaCoords_one_kronecker
       place (((R ∪ C)ᶜ).disjSum (R ∪ C)ᶜ)
         (reindex (bufferPairEquiv R C) (bufferPairEquiv R C) W) := by
   ext x y
-  rw [reindex_apply, submatrix_apply, kroneckerMap_apply, one_apply, place_apply,
+  rw [reindex_apply, submatrix_apply, kroneckerMap_apply, Matrix.one_apply, place_apply,
     reindex_apply, submatrix_apply]
   by_cases h : ∀ w ∉ ((R ∪ C)ᶜ).disjSum (R ∪ C)ᶜ, x w = y w
   · rw [ite_eq_left ((agree_iff_replicaCoords R C hRC x y).mpr h), ite_eq_left h, one_mul]
@@ -319,7 +319,7 @@ theorem regional_physicalBuffer_filter {Δ r : ℝ} (hΔ : 0 < Δ) (hr : 0 ≤ r
       (Δ : ℂ) • (1 - vecMulVec Ωs (star Ωs))).PosSemidef := by
     convert hgap.submatrix s.symm using 1
     ext x y
-    simp [hΩsv, vecMulVec_apply, one_apply, s.symm.injective.eq_iff]
+    simp [hΩsv, vecMulVec_apply, Matrix.one_apply, s.symm.injective.eq_iff]
   have hbound : quantumRelativeEntropy (partialTraceRight (vecMulVec Ωs (star Ωs)))
       (partialTraceRight (partialTraceRight (vecMulVec Ωs (star Ωs))) ⊗ₖ
         partialTraceLeft (partialTraceRight (vecMulVec Ωs (star Ωs)))) ≤ b := by

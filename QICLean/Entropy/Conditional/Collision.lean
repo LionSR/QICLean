@@ -129,7 +129,6 @@ abbrev density (W : Matrix P (X × F) ℂ) : Matrix (X × P) (X × P) ℂ :=
   coefficient W * (coefficient W).conjTranspose
 
 omit [DecidableEq X] [DecidableEq P] [DecidableEq F] [Fintype X] [Fintype P] in
-variable [Finite X] [Finite P] in
 theorem density_pos (W : Matrix P (X × F) ℂ) : (density W).PosSemidef :=
   Matrix.posSemidef_self_mul_conjTranspose _
 
@@ -226,13 +225,14 @@ theorem conditional_spectral_mgf [Nonempty X]
         change star (A k j) = A j k at he
         rw [← he, norm_star]
       _ ≤ (Fintype.card X : ℝ) := hh
-  exact RelativeLogMoment.spectral_mgf lam (fun j : X × P => r j.2) u
+  have key := RelativeLogMoment.spectral_mgf lam (fun j : X × P => r j.2) u
     hp (fun j => hr j.2) hu hlamsum (MatrixEntropy.unitary_col_normSq U)
     (fun j => (MatrixEntropy.unitary_row_normSq U j).le) hz
     (Fintype.card X : ℝ) (by exact_mod_cast Fintype.card_pos (α := X))
     (by simp only [Fintype.sum_prod_type, hs, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
         mul_one]; exact le_rfl)
     hcollision b hb hbhalf hbD
+  convert key using 2
 
 end ConditionalCollision
 

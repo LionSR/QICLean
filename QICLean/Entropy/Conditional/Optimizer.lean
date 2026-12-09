@@ -166,11 +166,11 @@ theorem hsSquare_left_real_power (U : unitary (Matrix ι ι ℂ)) (p : ι → �
       (trace (power U p (β : ℂ) * (A * A.conjTranspose))).re := by
   rw [hsSquare_trace, conjTranspose_mul, power_conjTranspose]
   simp only [Complex.star_def, Complex.conj_ofReal]
-  congr 1
+  refine congrArg Complex.re ?_
   calc
     _ = trace (power U p ((β / 2 : ℝ) : ℂ) * ((A * A.conjTranspose) * power U p
         ((β / 2 : ℝ) : ℂ))) := by
-      congr 1; simp only [Matrix.mul_assoc]
+      simp only [Matrix.mul_assoc]
     _ = trace (power U p ((β / 2 : ℝ) : ℂ) * power U p ((β / 2 : ℝ) : ℂ) *
         (A * A.conjTranspose)) := by
       rw [← Matrix.mul_assoc, trace_mul_cycle]
@@ -458,7 +458,7 @@ lemma conditional_gramMoment_bounds [Nonempty X]
   have hβ1 : β < 1 := by linarith
   have hlow := one_filter_self_lower hA.eigenvectorUnitary hA.eigenvalues
     (fun j : X × P => r j.2) hp (fun j => hr j.2) hmass
-    (spectral_support W r hW) β hβ
+    (by have h := spectral_support W r hW; dsimp only at h; convert h using 0) β hβ
   dsimp only at hlow
   rw [spectral_mean_eq_neg_entropy W r hW] at hlow
   have hZ : 0 < gramMoment A (1 / (1 - β)) :=

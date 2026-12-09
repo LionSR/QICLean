@@ -88,11 +88,11 @@ theorem sum_birthPartyMatrix_mul (V : Matrix (BT × BE) U ℂ) (s : T × BT → 
       ((birthKernel V s)ᴴ * birthKernel V s) (t', u) tu := by
   have hl : ∀ b, birthPartyMatrix V s u (b, tu) =
       ∑ be, star (V (b, be) u) * birthKernel V s be tu := fun b ↦ by
-    simp only [birthPartyMatrix, mul_apply, conjTranspose_apply, kroneckerMap_apply,
+    simp only [birthPartyMatrix, Matrix.mul_apply, conjTranspose_apply, kroneckerMap_apply,
       Fintype.sum_prod_type]
     rw [Fintype.sum_eq_single b fun b' hb ↦ by simp [one_apply_ne hb]]
     simp
-  simp only [hl, mul_apply, conjTranspose_apply, Finset.sum_mul]
+  simp only [hl, Matrix.mul_apply, conjTranspose_apply, Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun be _ ↦ ?_
   simp only [birthKernel, of_apply, star_sum, star_mul, star_star, Finset.sum_mul]
@@ -159,7 +159,7 @@ theorem op_birthWord (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
   rw [birthWord, Word.op_comp, show Word.op (PartyCircuit.localOps (birthFamily hTP hQP σ)) =
       piKronecker (birthFamily hTP hQP σ) from PartyCircuit.op_localOps _ _, Word.op_sourceAt,
     reindex_apply,
-    submatrix_apply, Equiv.symm_symm, Equiv.symm_symm, mul_apply,
+    submatrix_apply, Equiv.symm_symm, Equiv.symm_symm, Matrix.mul_apply,
     ← (addPairConfigEquiv hQP _ _).symm.sum_comp, Fintype.sum_prod_type]
   simp only [prepMatrix_apply, Equiv.apply_symm_apply, mul_ite, mul_zero, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true, piKronecker_apply]
@@ -321,7 +321,7 @@ theorem op_deathChain (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
     SourceGate.configEquiv_ofAddPair hQP _ _ _ _
   rw [deathChain, PartyCircuit.op_comp (P := P) (G := ChainGate), ChainGate.op_gate_inr,
     PartyCircuit.op_localOps, reindex_apply, submatrix_apply, Equiv.symm_symm,
-    Equiv.symm_symm, mul_apply,
+    Equiv.symm_symm, Matrix.mul_apply,
     ← (PairEffectGate.ofAddPair hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
       (RegionConfig (fun _ : ι ↦ Fin q) T) (WithLp.toLp 2 σ.s)
         (S.system q)).configEquiv.symm.sum_comp,

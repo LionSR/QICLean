@@ -98,11 +98,11 @@ theorem PosSemidef.eq_sum_vecMulVec_nonzero_eigs
       ∑ i : {j // hApsd.1.eigenvalues j ≠ 0},
         Matrix.vecMulVec
           (fun p : n =>
-            ((Real.sqrt (hApsd.1.eigenvalues i.1) : ℂ)) *
-              hApsd.1.eigenvectorUnitary p i.1)
+            ((Real.sqrt (hApsd.1.eigenvalues i.val) : ℂ)) *
+              hApsd.1.eigenvectorUnitary p i.val)
           (fun p : n =>
-            star (((Real.sqrt (hApsd.1.eigenvalues i.1) : ℂ)) *
-              hApsd.1.eigenvectorUnitary p i.1)) := by
+            star (((Real.sqrt (hApsd.1.eigenvalues i.val) : ℂ)) *
+              hApsd.1.eigenvectorUnitary p i.val)) := by
   let hA : A.IsHermitian := hApsd.1
   let c : n → ℂ := fun i => (Real.sqrt (hA.eigenvalues i) : ℂ)
   let term : n → Matrix n n ℂ := fun i =>
@@ -141,34 +141,34 @@ theorem PosSemidef.eq_sum_vecMulVec_nonzero_eigs
               (mul_single_mul_conjTranspose_eq_vecMulVec
                 (K := (hA.eigenvectorUnitary : Matrix n n ℂ)) (c := c i) i i)
   have hsplit :
-      (∑ i : {j // hA.eigenvalues j ≠ 0}, term i.1) +
-      ∑ i : {j // ¬ hA.eigenvalues j ≠ 0}, term i.1 =
+      (∑ i : {j // hA.eigenvalues j ≠ 0}, term i.val) +
+      ∑ i : {j // ¬ hA.eigenvalues j ≠ 0}, term i.val =
         ∑ i : n, term i := by
     simpa using
       (Fintype.sum_subtype_add_sum_subtype (p := fun j => hA.eigenvalues j ≠ 0) term)
   have hzero :
-      ∑ i : {j // ¬ hA.eigenvalues j ≠ 0}, term i.1 = 0 := by
-    exact Fintype.sum_eq_zero (fun i : {j // ¬ hA.eigenvalues j ≠ 0} => term i.1) <| by
+      ∑ i : {j // ¬ hA.eigenvalues j ≠ 0}, term i.val = 0 := by
+    exact Fintype.sum_eq_zero (fun i : {j // ¬ hA.eigenvalues j ≠ 0} => term i.val) <| by
       intro i
-      have hi : hA.eigenvalues i.1 = 0 := by simpa using i.2
+      have hi : hA.eigenvalues i.val = 0 := by simpa using i.property
       ext a b
       dsimp [term, c]
       simp [Matrix.vecMulVec_apply, hi]
   have hsubtype :
-      ∑ i : {j // hA.eigenvalues j ≠ 0}, term i.1 = ∑ i : n, term i := by
+      ∑ i : {j // hA.eigenvalues j ≠ 0}, term i.val = ∑ i : n, term i := by
     simpa [hzero] using hsplit
   calc
     A = ∑ i : n, term i := hsum_all
-    _ = ∑ i : {j // hA.eigenvalues j ≠ 0}, term i.1 := hsubtype.symm
+    _ = ∑ i : {j // hA.eigenvalues j ≠ 0}, term i.val := hsubtype.symm
     _ =
         ∑ i : {j // hApsd.1.eigenvalues j ≠ 0},
           Matrix.vecMulVec
             (fun p : n =>
-              ((Real.sqrt (hApsd.1.eigenvalues i.1) : ℂ)) *
-                hApsd.1.eigenvectorUnitary p i.1)
+              ((Real.sqrt (hApsd.1.eigenvalues i.val) : ℂ)) *
+                hApsd.1.eigenvectorUnitary p i.val)
             (fun p : n =>
-              star (((Real.sqrt (hApsd.1.eigenvalues i.1) : ℂ)) *
-                hApsd.1.eigenvectorUnitary p i.1)) := by
+              star (((Real.sqrt (hApsd.1.eigenvalues i.val) : ℂ)) *
+                hApsd.1.eigenvectorUnitary p i.val)) := by
           simp [term, c]
 
 /-- The weighted spectral decomposition of a positive semidefinite matrix into
@@ -212,7 +212,8 @@ theorem PosSemidef.exists_compact_spectral_isometry {n : Type*} [Fintype n]
   let term : n → Matrix n n ℂ := fun j =>
     (hA.isHermitian.eigenvalues j : ℂ) •
       vecMulVec (fun p => V p j) (fun p => star (V p j))
-  have hAll : A = ∑ j : n, term j := hA.eq_sum_eigenvalue_smul_eigenprojector
+  have hAll : A = ∑ j : n, term j := by
+    convert hA.eq_sum_eigenvalue_smul_eigenprojector using 0
   have hSplit := Fintype.sum_subtype_add_sum_subtype
     (p := fun j : n => hA.isHermitian.eigenvalues j ≠ 0) term
   have hZero : ∑ j : {j : n // ¬ hA.isHermitian.eigenvalues j ≠ 0}, term j = 0 := by
@@ -353,7 +354,7 @@ theorem exists_unitary_diagonal_of_pairwise_commute {ι : Type*} [Finite ι]
       have h := congrArg (fun v : EuclideanSpace ℂ n ↦ v i) (hT j)
       simp only [toLpLin_apply, PiLp.smul_apply, smul_eq_mul, PiLp.toLp_apply, mulVec,
         dotProduct] at h
-      rw [mul_diagonal, mul_apply, hU]
+      rw [mul_diagonal, Matrix.mul_apply, hU]
       simp only [hU]
       rw [h, mul_comm]
     calc T = T * (U * Uᴴ) := by rw [hUu', Matrix.mul_one]

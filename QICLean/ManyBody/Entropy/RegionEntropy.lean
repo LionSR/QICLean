@@ -256,11 +256,11 @@ def tripleEquiv : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (A ∪ (B ∪ C))
 omit [Fintype V] in
 theorem tripleEquiv_apply (σ : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (A ∪ (B ∪ C)))) :
     tripleEquiv hAB hAC hBC σ =
-      ((fun v ↦ σ ⟨v.1, Finset.mem_union_left _ v.2⟩ :
+      ((fun v ↦ σ ⟨v.val, Finset.mem_union_left _ v.property⟩ :
           (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A)),
-        ((fun v ↦ σ ⟨v.1, Finset.mem_union_right _ (Finset.mem_union_left _ v.2)⟩ :
+        ((fun v ↦ σ ⟨v.val, Finset.mem_union_right _ (Finset.mem_union_left _ v.property)⟩ :
           (ManyBody.RegionConfig (fun v ↦ Fin (n v)) B)),
-          (fun v ↦ σ ⟨v.1, Finset.mem_union_right _ (Finset.mem_union_right _ v.2)⟩ :
+          (fun v ↦ σ ⟨v.val, Finset.mem_union_right _ (Finset.mem_union_right _ v.property)⟩ :
             (ManyBody.RegionConfig (fun v ↦ Fin (n v)) C)))) := rfl
 
 /-- The lift of `M ⊗ 1_C` from `A ∪ (B ∪ C)` is the lift of `M` from `A ∪ B`. -/
@@ -280,7 +280,7 @@ theorem localLift_tripleEquiv_kronecker_one
   ext σ τ
   rw [ManyBody.place_apply, ManyBody.place_apply]
   simp only [submatrix_apply, tripleEquiv_apply, Equiv.prodAssoc_symm_apply, kroneckerMap_apply,
-    one_apply]
+    Matrix.one_apply]
   have hCAB : ∀ v ∈ C, v ∉ A ∪ B := fun v hv hvAB ↦ by
     rcases Finset.mem_union.mp hvAB with h | h
     · exact Finset.disjoint_left.mp hAC h hv
@@ -288,9 +288,9 @@ theorem localLift_tripleEquiv_kronecker_one
   by_cases h : ∀ v ∉ A ∪ B, σ v = τ v
   · have h1 : ∀ v ∉ A ∪ (B ∪ C), σ v = τ v := fun v hv ↦ h v (by
       simp only [Finset.mem_union, not_or] at hv ⊢; exact ⟨hv.1, hv.2.1⟩)
-    have h2 : (fun v ↦ σ v.1 : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) C)) =
-        (fun v ↦ τ v.1 : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) C)) :=
-      funext fun v ↦ h v.1 (hCAB v.1 v.2)
+    have h2 : (fun v ↦ σ v.val : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) C)) =
+        (fun v ↦ τ v.val : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) C)) :=
+      funext fun v ↦ h v.val (hCAB v.val v.property)
     rw [ite_eq_left h1, ite_eq_left h]
     simp only [h2, ite_true, mul_one]
     rfl

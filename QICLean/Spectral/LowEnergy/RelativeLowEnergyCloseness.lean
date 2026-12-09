@@ -95,8 +95,8 @@ theorem groundEnergy_compare_and_isCloseTo_spectralSpanLE_of_norm_domRestrict_le
     hF.eigenvalues₀_antitone (hj j)
   have hgroundLower : E' ≤ E := hF.eigenvalues₀_mono hH hFH jmin
   have hgroundUpper : E ≤ E' + ξ :=
-    hH.eigenvalues₀_le_add_of_norm_domRestrict_low_le hF (E + η) ξ hresF jmin
-      (by change E' ≤ E + η; linarith)
+    hH.eigenvalues₀_le_add_of_norm_domRestrict_low_le hF (E + η) ξ
+      (by convert hresF using 0) jmin (by change E' ≤ E + η; linarith)
   have hdiagH (j : Fin (Fintype.card n)) :
       toEuclideanLin H (bH j) = (hH.eigenvalues₀ j : ℂ) • bH j :=
     (isSymmetric_toEuclideanLin_iff.mpr hH).apply_eigenvectorBasis

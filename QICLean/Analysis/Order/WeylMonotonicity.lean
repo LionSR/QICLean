@@ -85,30 +85,30 @@ private theorem exists_nonzero_mem_span_Iic_inter_span_Ici
       x ∈ Submodule.span ℂ (c '' Set.Ici i) := by
   let P := Submodule.span ℂ (b '' Set.Iic i)
   let Q := Submodule.span ℂ (c '' Set.Ici i)
-  have hliP : LinearIndependent ℂ (fun j : Set.Iic i ↦ b j.1) :=
-    b.linearIndependent.comp (fun j : Set.Iic i ↦ j.1) Subtype.val_injective
-  have hrangeP : Set.range (fun j : Set.Iic i ↦ b j.1) = b '' Set.Iic i := by
+  have hliP : LinearIndependent ℂ (fun j : Set.Iic i ↦ b j.val) :=
+    b.linearIndependent.comp (fun j : Set.Iic i ↦ j.val) Subtype.val_injective
+  have hrangeP : Set.range (fun j : Set.Iic i ↦ b j.val) = b '' Set.Iic i := by
     ext x
     constructor
     · rintro ⟨j, rfl⟩
-      exact ⟨j.1, j.2, rfl⟩
+      exact ⟨j.val, j.property, rfl⟩
     · rintro ⟨j, hj, rfl⟩
       exact ⟨⟨j, hj⟩, rfl⟩
-  have hdimP : Module.finrank ℂ P = i.1 + 1 := by
-    change Module.finrank ℂ (Submodule.span ℂ (b '' Set.Iic i)) = i.1 + 1
+  have hdimP : Module.finrank ℂ P = i.val + 1 := by
+    change Module.finrank ℂ (Submodule.span ℂ (b '' Set.Iic i)) = i.val + 1
     rw [← hrangeP, finrank_span_eq_card hliP]
     simp
-  have hliQ : LinearIndependent ℂ (fun j : Set.Ici i ↦ c j.1) :=
-    c.linearIndependent.comp (fun j : Set.Ici i ↦ j.1) Subtype.val_injective
-  have hrangeQ : Set.range (fun j : Set.Ici i ↦ c j.1) = c '' Set.Ici i := by
+  have hliQ : LinearIndependent ℂ (fun j : Set.Ici i ↦ c j.val) :=
+    c.linearIndependent.comp (fun j : Set.Ici i ↦ j.val) Subtype.val_injective
+  have hrangeQ : Set.range (fun j : Set.Ici i ↦ c j.val) = c '' Set.Ici i := by
     ext x
     constructor
     · rintro ⟨j, rfl⟩
-      exact ⟨j.1, j.2, rfl⟩
+      exact ⟨j.val, j.property, rfl⟩
     · rintro ⟨j, hj, rfl⟩
       exact ⟨⟨j, hj⟩, rfl⟩
-  have hdimQ : Module.finrank ℂ Q = n - i.1 := by
-    change Module.finrank ℂ (Submodule.span ℂ (c '' Set.Ici i)) = n - i.1
+  have hdimQ : Module.finrank ℂ Q = n - i.val := by
+    change Module.finrank ℂ (Submodule.span ℂ (c '' Set.Ici i)) = n - i.val
     rw [← hrangeQ, finrank_span_eq_card hliQ]
     simp
   have hnotdisjoint : ¬ Disjoint P Q := by
@@ -123,7 +123,7 @@ private theorem exists_nonzero_mem_span_Iic_inter_span_Ici
     rw [disjoint_iff]
     exact heq
   obtain ⟨x, hx⟩ := Submodule.nonzero_mem_of_bot_lt hinf
-  refine ⟨x, ?_, x.2.1, x.2.2⟩
+  refine ⟨x, ?_, x.property.1, x.property.2⟩
   intro hzero
   apply hx
   exact Subtype.ext hzero
@@ -292,7 +292,8 @@ theorem eigenvalues₀_le_add_of_norm_domRestrict_low_le
     exact Submodule.subset_span ⟨j, (hF.eigenvalues₀_antitone hj).trans hic, rfl⟩
   have hnorm : ‖D x‖ ≤ ξ * ‖x‖ := by
     have h := (D.domRestrict G).le_opNorm ⟨x, hxG⟩
-    exact h.trans (mul_le_mul_of_nonneg_right hres (norm_nonneg x))
+    have hres' : ‖D.domRestrict G‖ ≤ ξ := by convert hres using 0
+    exact h.trans (mul_le_mul_of_nonneg_right hres' (norm_nonneg x))
   have hmiddle : (inner ℂ (S x) x).re - (inner ℂ (T x) x).re ≤ ξ * ‖x‖ ^ 2 := by
     calc
       _ = (inner ℂ (D x) x).re := by

@@ -75,6 +75,19 @@ counted with multiplicity. Wolf §8.1, `ch08_distance_measures.tex` lines 70--74
 noncomputable def kyFanNorm (A : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) : ℝ :=
   TNLean.vectorPrefix (TNLean.decreasingSort (singularValues A)) k
 
+/-- Two Hermitian matrices that are equal have the same square-root spectral sandwich. -/
+private lemma eigenvector_diagonal_sqrt_congr {M M' : Matrix (Fin d) (Fin d) ℂ} (h : M = M')
+    (hM : M.IsHermitian) (hM' : M'.IsHermitian) :
+    (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
+        ((diagonal fun i ↦ ((√(hM.eigenvalues i) : ℝ) : ℂ)) *
+          star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)) =
+      (hM'.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
+        ((diagonal fun i ↦ ((√(hM'.eigenvalues i) : ℝ) : ℂ)) *
+          star (hM'.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)) := by
+  subst h
+  obtain rfl : hM = hM' := Subsingleton.elim _ _
+  rfl
+
 /-- Singular value decomposition `A = U diag(s(A)) V` with unitary `U, V`, from the polar
 decomposition `A = W √(A†A)` and the spectral decomposition of `A†A`. -/
 theorem exists_unitary_mul_diagonal_singularValues_mul (A : Matrix (Fin d) (Fin d) ℂ) :
@@ -83,12 +96,12 @@ theorem exists_unitary_mul_diagonal_singularValues_mul (A : Matrix (Fin d) (Fin 
   obtain ⟨W, hW, -⟩ := exists_unitary_polar_correction A
   set hH := (posSemidef_conjTranspose_mul_self A).isHermitian
   set E := hH.eigenvectorUnitary
-  refine ⟨(W : Matrix (Fin d) (Fin d) ℂ) * E, Submonoid.mul_mem _ W.2 E.2,
-    star (E : Matrix (Fin d) (Fin d) ℂ), Unitary.star_mem E.2, ?_⟩
+  refine ⟨(W : Matrix (Fin d) (Fin d) ℂ) * E, Submonoid.mul_mem _ W.property E.property,
+    star (E : Matrix (Fin d) (Fin d) ℂ), Unitary.star_mem E.property, ?_⟩
   conv_lhs => rw [hW, (posSemidef_conjTranspose_mul_self A).sqrt_eq_cfc_real_sqrt]
   rw [IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
-  simp only [Matrix.mul_assoc]
-  rfl
+  simp only [Matrix.mul_assoc, E, singularValues, Function.comp_def]
+  exact congrArg (_ * ·) (eigenvector_diagonal_sqrt_congr rfl _ _)
 
 namespace IsUnitarilyInvariantNorm
 

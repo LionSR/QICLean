@@ -68,7 +68,7 @@ theorem pinProj_mul_self {U : Matrix m m ℂ} (hU : Uᴴ * U = 1) (i : m) :
 theorem sum_pinProj {U : Matrix m m ℂ} (hU' : U * Uᴴ = 1) : ∑ i, pinProj U i = 1 := by
   have hd : ∑ i : m, diagonal (fun k ↦ if k = i then (1 : ℂ) else 0) = 1 := by
     ext a b
-    simp [Matrix.sum_apply, diagonal_apply, one_apply]
+    simp [Matrix.sum_apply, diagonal_apply, Matrix.one_apply]
   simp only [pinProj]
   rw [← Finset.sum_mul, ← Finset.mul_sum, hd, Matrix.mul_one, hU']
 
@@ -266,7 +266,7 @@ theorem norm_projection_mulVec_sub_sq {ι : Type*} [Fintype ι]
     rw [h1P, neg_sub, toLpLin_apply]
   have htr : (vecMulVec ψ.ofLp (star ψ.ofLp) * P).trace = ⟪ψ, toEuclideanLin P ψ⟫_ℂ := by
     rw [EuclideanSpace.inner_eq_star_dotProduct, toLpLin_apply]
-    simp only [trace, diag, mul_apply, vecMulVec_apply, dotProduct, mulVec, Pi.star_apply,
+    simp only [trace, diag, Matrix.mul_apply, vecMulVec_apply, dotProduct, mulVec, Pi.star_apply,
       Finset.sum_mul]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring

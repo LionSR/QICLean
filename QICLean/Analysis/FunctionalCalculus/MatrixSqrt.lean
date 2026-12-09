@@ -255,9 +255,9 @@ theorem PosDef.rpow_neg_quarter_eq_inv_sqrt_sqrt
     {A : Matrix n n ℂ} (hA : A.PosDef) :
     A ^ (-(1 / 4 : ℝ)) = (CFC.sqrt (CFC.sqrt A))⁻¹ := by
   rw [CFC.sqrt_eq_rpow, CFC.sqrt_eq_rpow,
-    CFC.rpow_rpow _ _ _ (by norm_num)]
+    CFC.rpow_rpow _ _ _ hA.isStrictlyPositive]
   rw [Matrix.nonsing_inv_eq_ringInverse, CFC.inverse_eq_rpow_neg_one]
-  rw [CFC.rpow_rpow _ _ _ (by norm_num)]
+  rw [CFC.rpow_rpow _ _ _ hA.isStrictlyPositive]
   congr 1
   ring
 

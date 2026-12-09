@@ -59,6 +59,115 @@ instance instDecidableEqBellOutputBasis (N m : ℕ) (i : Fin N) :
   unfold bellOutputBasis
   split_ifs <;> infer_instance
 
+/-- Away from sites `0` and `1`, the Bell output basis is `Unit`. -/
+private lemma bellOutputBasis_eq_unit {N m : ℕ} {i : Fin N} (h0 : i.val ≠ 0) (h1 : i.val ≠ 1) :
+    bellOutputBasis N m i = Unit := by
+  simp only [bellOutputBasis, ite_eq_right (not_or.mpr ⟨h0, h1⟩)]
+
+/-- The Bell vector `z ↦ c₀ [z₀ = z₁]` on `bellOutputBasis N m` has unit norm whenever
+`m ‖c₀‖² = 1`. -/
+private theorem norm_bellVector {N m : ℕ} {i₀ i₁ : Fin N} (hi₀ : i₀.val = 0) (hi₁ : i₁.val = 1)
+    (hZ0 : bellOutputBasis N m i₀ = Fin m) (hZ1 : bellOutputBasis N m i₁ = Fin m) {c₀ : ℂ}
+    (hc₀ : (m : ℝ) * ‖c₀‖ ^ 2 = 1) :
+    ‖(WithLp.toLp 2 (fun z : Config (bellOutputBasis N m) ↦
+      if cast hZ0 (z i₀) = cast hZ1 (z i₁) then c₀ else 0) :
+        EuclideanSpace ℂ (Config (bellOutputBasis N m)))‖ = 1 := by
+  let Z := bellOutputBasis N m
+  let Ωv : Config Z → ℂ := fun z ↦ if cast hZ0 (z i₀) = cast hZ1 (z i₁) then c₀ else 0
+  let Ω : EuclideanSpace ℂ (Config Z) := WithLp.toLp 2 Ωv
+  change ‖Ω‖ = 1
+  have hne01 : i₀ ≠ i₁ := fun h ↦ by simpa [hi₀, hi₁] using congrArg Fin.val h
+  have hunit : ∀ i : Fin N, i ≠ i₀ → i ≠ i₁ → Z i = Unit := fun i h0 h1i ↦
+    bellOutputBasis_eq_unit (fun h ↦ h0 (Fin.ext (h.trans hi₀.symm)))
+      (fun h ↦ h1i (Fin.ext (h.trans hi₁.symm)))
+  let cfgEquiv : Config Z ≃ Fin m × Fin m :=
+    { toFun := fun z ↦ (cast hZ0 (z i₀), cast hZ1 (z i₁))
+      invFun := fun p i ↦
+        if h0 : i = i₀ then cast (h0 ▸ hZ0.symm) p.1
+        else if h1i : i = i₁ then cast (h1i ▸ hZ1.symm) p.2
+        else cast (hunit i h0 h1i).symm ()
+      left_inv := fun z ↦ by
+        funext i
+        by_cases h0 : i = i₀
+        · subst h0; simp
+        · by_cases h1i : i = i₁
+          · subst h1i; simp [h0]
+          · simp only [h0, h1i, ↓reduceDIte]
+            let _ : Subsingleton (Z i) := hunit i h0 h1i ▸ inferInstanceAs (Subsingleton Unit)
+            exact Subsingleton.elim _ _
+      right_inv := fun ⟨a, b⟩ ↦ by
+        ext <;> simp [hne01.symm] }
+  refine (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp ?_
+  rw [one_pow, EuclideanSpace.norm_sq_eq]
+  have hsum : ∑ z : Config Z, ‖Ω z‖ ^ 2 =
+      ∑ p : Fin m × Fin m, if p.1 = p.2 then ‖c₀‖ ^ 2 else 0 := by
+    rw [← cfgEquiv.symm.sum_comp]
+    refine Finset.sum_congr rfl fun p _ ↦ ?_
+    have h0 : cast hZ0 (cfgEquiv.symm p i₀) = p.1 :=
+      congrArg Prod.fst (cfgEquiv.apply_symm_apply p)
+    have h1' : cast hZ1 (cfgEquiv.symm p i₁) = p.2 :=
+      congrArg Prod.snd (cfgEquiv.apply_symm_apply p)
+    change ‖Ωv (cfgEquiv.symm p)‖ ^ 2 = _
+    simp only [Ωv, h0, h1']
+    split_ifs <;> simp
+  rw [hsum, Fintype.sum_prod_type]
+  simp [Finset.sum_ite_eq, hc₀]
+
+/-- The Bell vector `z ↦ c₀ [z₀ = z₁]` on `bellOutputBasis N m` has Schmidt rank `m` across
+`{i₀}` whenever `c₀ ≠ 0`. -/
+private theorem cutSchmidtRank_bellVector {N m : ℕ} {i₀ i₁ : Fin N} (hi₀ : i₀.val = 0)
+    (hi₁ : i₁.val = 1) (hZ0 : bellOutputBasis N m i₀ = Fin m)
+    (hZ1 : bellOutputBasis N m i₁ = Fin m) {c₀ : ℂ} (hc₀_ne : c₀ ≠ 0) :
+    cutSchmidtRank ({i₀} : Finset (Fin N)) (fun z : Config (bellOutputBasis N m) ↦
+      if cast hZ0 (z i₀) = cast hZ1 (z i₁) then c₀ else 0) = m := by
+  let Z := bellOutputBasis N m
+  let Ωv : Config Z → ℂ := fun z ↦ if cast hZ0 (z i₀) = cast hZ1 (z i₁) then c₀ else 0
+  change cutSchmidtRank ({i₀} : Finset (Fin N)) Ωv = m
+  have hne01 : i₀ ≠ i₁ := fun h ↦ by simpa [hi₀, hi₁] using congrArg Fin.val h
+  have hunit : ∀ i : Fin N, i ≠ i₀ → i ≠ i₁ → Z i = Unit := fun i h0 h1i ↦
+    bellOutputBasis_eq_unit (fun h ↦ h0 (Fin.ext (h.trans hi₀.symm)))
+      (fun h ↦ h1i (Fin.ext (h.trans hi₁.symm)))
+  let eL : RegionConfig Z ({i₀} : Finset (Fin N)) ≃ Fin m :=
+    { toFun := fun zL ↦ cast hZ0 (zL ⟨i₀, Finset.mem_singleton_self i₀⟩)
+      invFun := fun a s ↦
+        cast (hZ0.symm.trans (congrArg Z (Finset.mem_singleton.mp s.property).symm)) a
+      left_inv := fun zL ↦ by
+        funext ⟨s, hs⟩
+        obtain rfl : s = i₀ := Finset.mem_singleton.mp hs
+        simp
+      right_inv := fun a ↦ by simp }
+  let eR : ComplConfig Z ({i₀} : Finset (Fin N)) ≃ Fin m :=
+    { toFun := fun zR ↦ cast hZ1 (zR ⟨i₁, by simp [hne01.symm]⟩)
+      invFun := fun b s ↦
+        if h1s : s.val = i₁ then cast (h1s ▸ hZ1.symm) b
+        else cast (hunit s.val (Finset.mem_singleton.not.mp s.property) h1s).symm ()
+      left_inv := fun zR ↦ by
+        funext ⟨s, hs⟩
+        have h0s : s ≠ i₀ := Finset.mem_singleton.not.mp hs
+        by_cases h1s : s = i₁
+        · subst h1s; simp
+        · simp only [h1s, ↓reduceDIte]
+          let _ : Subsingleton (Z s) := hunit s h0s h1s ▸ inferInstanceAs (Subsingleton Unit)
+          exact Subsingleton.elim _ _
+      right_inv := fun b ↦ by simp }
+  have hcoeff : Matrix.schmidtCoeffMatrix (fun p : RegionConfig Z {i₀} × ComplConfig Z {i₀} ↦
+      Ωv ((cutEquiv Z {i₀}).symm p)) =
+      Matrix.reindex eL.symm eR.symm (c₀ • (1 : Matrix (Fin m) (Fin m) ℂ)) := by
+    ext zL zR
+    simp only [Matrix.schmidtCoeffMatrix_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
+      Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
+      Equiv.symm_symm, Ωv]
+    have h0 : (cutEquiv Z {i₀}).symm (zL, zR) i₀ = zL ⟨i₀, Finset.mem_singleton_self i₀⟩ :=
+      cutEquiv_symm_apply_mem zL zR (Finset.mem_singleton_self i₀)
+    have h1' : (cutEquiv Z {i₀}).symm (zL, zR) i₁ = zR ⟨i₁, by simp [hne01.symm]⟩ :=
+      cutEquiv_symm_apply_not_mem zL zR (by simp [hne01.symm])
+    simp only [h0, h1']
+    rfl
+  change (Matrix.schmidtCoeffMatrix _).rank = m
+  rw [hcoeff, Matrix.rank_reindex,
+    Matrix.rank_smul_of_mem_nonZeroDivisors _ (mem_nonZeroDivisors_of_ne_zero hc₀_ne),
+    Matrix.rank_one, Fintype.card_fin]
+
 /-- **Unrestricted depth-1 ring protocols generate arbitrary Schmidt rank.** On `Geometry.ring N`
 (`N ≥ 2`), for every `m ≥ 1`, there exists a depth-`1` protocol `Φ` mapping the trivial basis
 `fun _ ↦ Unit` to `bellOutputBasis N m` whose image on `|0⟩⟨0|` is the pure state `|Ω⟩⟨Ω|` of a
@@ -129,10 +238,10 @@ theorem exists_depth_one_ring_protocol_schmidtRank {N m : ℕ} (hN : 2 ≤ N) (h
     let pairEquiv : RegionConfig Z ((Geometry.ring N).cell i₀) ≃ Fin m × Fin m :=
       { toFun := fun z ↦ (hval0 z, hval1 z)
         invFun := fun p s ↦
-          if h : s.1 = i₀ then cast (hZ0.symm.trans (congrArg Z h.symm)) p.1
+          if h : s.val = i₀ then cast (hZ0.symm.trans (congrArg Z h.symm)) p.1
           else
-            have h1s : s.1 = i₁ := by
-              have hs : s.1 ∈ ({i₀, i₁} : Finset (Fin N)) := hcell0 ▸ s.2
+            have h1s : s.val = i₁ := by
+              have hs : s.val ∈ ({i₀, i₁} : Finset (Fin N)) := hcell0 ▸ s.property
               rw [Finset.mem_insert, Finset.mem_singleton] at hs
               exact hs.resolve_left h
             cast (hZ1.symm.trans (congrArg Z h1s.symm)) p.2
@@ -165,32 +274,32 @@ theorem exists_depth_one_ring_protocol_schmidtRank {N m : ℕ} (hN : 2 ≤ N) (h
   let L : Layer (Geometry.ring N) KrausGate X Z :=
     { cells := {i₀}
       pairwiseDisjoint := by simp
-      gate := fun b ↦ (Finset.mem_singleton.mp b.2).symm ▸ gate0
-      onsite := fun s ↦ KrausFamily.single (Matrix.of fun (_ : Z s.1) (_ : X s.1) ↦ (1 : ℂ)) }
+      gate := fun b ↦ (Finset.mem_singleton.mp b.property).symm ▸ gate0
+      onsite := fun s ↦ KrausFamily.single (Matrix.of fun (_ : Z s.val) (_ : X s.val) ↦ (1 : ℂ)) }
   have hL_tp : L.Forall KrausGate.ev KrausFamily.IsTP := by
     refine ⟨fun b ↦ ?_, fun s ↦ ?_⟩
-    · have hb : b.1 = i₀ := Finset.mem_singleton.mp b.2
+    · have hb : b.val = i₀ := Finset.mem_singleton.mp b.property
       have hsub : b = ⟨i₀, Finset.mem_singleton_self i₀⟩ := Subtype.ext hb
       subst hsub
       exact hgate0_tp
-    · have hnot : ¬ (s.1.val = 0 ∨ s.1.val = 1) := by
+    · have hnot : ¬ (s.val.val = 0 ∨ s.val.val = 1) := by
         rintro (h | h)
-        · apply s.2
+        · apply s.property
           rw [Finset.mem_biUnion]
           exact ⟨i₀, Finset.mem_singleton_self i₀, by
             rw [hcell0]; exact Finset.mem_insert.mpr (Or.inl (Fin.ext h))⟩
-        · apply s.2
+        · apply s.property
           rw [Finset.mem_biUnion]
           exact ⟨i₀, Finset.mem_singleton_self i₀, by
             rw [hcell0]
             exact Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr (Fin.ext h)))⟩
-      have hZs : Z s.1 = Unit := by simp only [Z, bellOutputBasis, ite_eq_right hnot]
-      let _ : Unique (Z s.1) := hZs ▸ inferInstanceAs (Unique Unit)
+      have hZs : Z s.val = Unit := by simp only [Z, bellOutputBasis, ite_eq_right hnot]
+      let _ : Unique (Z s.val) := hZs ▸ inferInstanceAs (Unique Unit)
       change (L.onsite s).IsTP
       rw [KrausFamily.isTP_iff_effect_eq_one, KrausFamily.effect]
       change ∑ _ : Unit,
-        (Matrix.of fun (_ : Z s.1) (_ : X s.1) ↦ (1 : ℂ))ᴴ *
-          (Matrix.of fun (_ : Z s.1) (_ : X s.1) ↦ (1 : ℂ)) = 1
+        (Matrix.of fun (_ : Z s.val) (_ : X s.val) ↦ (1 : ℂ))ᴴ *
+          (Matrix.of fun (_ : Z s.val) (_ : X s.val) ↦ (1 : ℂ)) = 1
       rw [Fintype.sum_unique]
       ext u v
       have huv : u = v := Subsingleton.elim _ _
@@ -202,7 +311,7 @@ theorem exists_depth_one_ring_protocol_schmidtRank {N m : ℕ} (hN : 2 ≤ N) (h
   let Ω : EuclideanSpace ℂ (Config Z) := WithLp.toLp 2 Ωv
   let _ : Unique (Config X) := ⟨⟨fun _ ↦ ()⟩, fun f ↦ funext fun _ ↦ rfl⟩
   let hLcell : Unique L.cells :=
-    ⟨⟨⟨i₀, Finset.mem_singleton_self i₀⟩⟩, fun b ↦ Subtype.ext (Finset.mem_singleton.mp b.2)⟩
+    ⟨⟨⟨i₀, Finset.mem_singleton_self i₀⟩⟩, fun b ↦ Subtype.ext (Finset.mem_singleton.mp b.property)⟩
   let hLidx : Unique L.Index :=
     ⟨⟨(fun b ↦ by
         have hb : b = ⟨i₀, Finset.mem_singleton_self i₀⟩ := hLcell.uniq b
@@ -225,110 +334,19 @@ theorem exists_depth_one_ring_protocol_schmidtRank {N m : ℕ} (hN : 2 ≤ N) (h
       Finset.prod_eq_one fun _ _ ↦ rfl
     rw [hfree, mul_one]
     rfl
-  let cfgEquiv : Config Z ≃ Fin m × Fin m :=
-    { toFun := fun z ↦ (cast hZ0 (z i₀), cast hZ1 (z i₁))
-      invFun := fun p i ↦
-        if h0 : i = i₀ then cast (h0 ▸ hZ0.symm) p.1
-        else if h1i : i = i₁ then cast (h1i ▸ hZ1.symm) p.2
-        else
-          have hnot : ¬ (i.val = 0 ∨ i.val = 1) := by
-            rintro (h | h)
-            · exact h0 (Fin.ext h)
-            · exact h1i (Fin.ext h)
-          cast (show Z i = Unit by simp only [Z, bellOutputBasis, ite_eq_right hnot]).symm ()
-      left_inv := fun z ↦ by
-        funext i
-        by_cases h0 : i = i₀
-        · subst h0; simp
-        · by_cases h1i : i = i₁
-          · subst h1i; simp [h0]
-          · simp only [h0, h1i, ↓reduceDIte]
-            have hnot : ¬ (i.val = 0 ∨ i.val = 1) := by
-              rintro (h | h)
-              · exact h0 (Fin.ext h)
-              · exact h1i (Fin.ext h)
-            have hZi : Z i = Unit := by simp only [Z, bellOutputBasis, ite_eq_right hnot]
-            let _ : Subsingleton (Z i) := hZi ▸ inferInstanceAs (Subsingleton Unit)
-            exact Subsingleton.elim _ _
-      right_inv := fun ⟨a, b⟩ ↦ by
-        ext <;> simp [hne01.symm] }
-  have hΩ_norm : ‖Ω‖ = 1 := by
-    refine (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp ?_
-    rw [one_pow, EuclideanSpace.norm_sq_eq]
-    have hsum : ∑ z : Config Z, ‖Ω z‖ ^ 2 =
-        ∑ p : Fin m × Fin m, if p.1 = p.2 then ‖c₀‖ ^ 2 else 0 := by
-      rw [← cfgEquiv.symm.sum_comp]
-      refine Finset.sum_congr rfl fun p _ ↦ ?_
-      have h0 : cast hZ0 (cfgEquiv.symm p i₀) = p.1 :=
-        congrArg Prod.fst (cfgEquiv.apply_symm_apply p)
-      have h1' : cast hZ1 (cfgEquiv.symm p i₁) = p.2 :=
-        congrArg Prod.snd (cfgEquiv.apply_symm_apply p)
-      change ‖Ωv (cfgEquiv.symm p)‖ ^ 2 = _
-      simp only [Ωv, h0, h1']
-      split_ifs <;> simp
-    rw [hsum, Fintype.sum_prod_type]
-    have hc₀_norm : (m : ℝ) * ‖c₀‖ ^ 2 = 1 := by
-      have hm_pos : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
-      have hsq : Real.sqrt (m : ℝ) ^ 2 = m := Real.sq_sqrt hm_pos.le
-      have hc0n : ‖c₀‖ = (Real.sqrt (m : ℝ))⁻¹ := by
-        simp [c₀]
-      rw [hc0n, inv_pow, hsq, mul_inv_cancel₀ hm_pos.ne']
-    simp [Finset.sum_ite_eq, hc₀_norm]
-  have hΩ_rank : cutSchmidtRank ({i₀} : Finset (Fin N)) (WithLp.ofLp Ω) = m := by
-    let eL : RegionConfig Z ({i₀} : Finset (Fin N)) ≃ Fin m :=
-      { toFun := fun zL ↦ cast hZ0 (zL ⟨i₀, Finset.mem_singleton_self i₀⟩)
-        invFun := fun a s ↦ cast (hZ0.symm.trans (congrArg Z (Finset.mem_singleton.mp s.2).symm)) a
-        left_inv := fun zL ↦ by
-          funext ⟨s, hs⟩
-          obtain rfl : s = i₀ := Finset.mem_singleton.mp hs
-          simp
-        right_inv := fun a ↦ by simp }
-    let eR : ComplConfig Z ({i₀} : Finset (Fin N)) ≃ Fin m :=
-      { toFun := fun zR ↦ cast hZ1 (zR ⟨i₁, by simp [hne01.symm]⟩)
-        invFun := fun b s ↦
-          if h1s : s.1 = i₁ then cast (h1s ▸ hZ1.symm) b
-          else
-            have h0s : s.1 ≠ i₀ := Finset.mem_singleton.not.mp s.2
-            have hnot : ¬ (s.1.val = 0 ∨ s.1.val = 1) := by
-              rintro (h | h)
-              · exact h0s (Fin.ext h)
-              · exact h1s (Fin.ext h)
-            cast (show Z s.1 = Unit by simp only [Z, bellOutputBasis, ite_eq_right hnot]).symm ()
-        left_inv := fun zR ↦ by
-          funext ⟨s, hs⟩
-          have h0s : s ≠ i₀ := Finset.mem_singleton.not.mp hs
-          by_cases h1s : s = i₁
-          · subst h1s; simp
-          · simp only [h1s, ↓reduceDIte]
-            have hnot : ¬ (s.val = 0 ∨ s.val = 1) := by
-              rintro (h | h)
-              · exact h0s (Fin.ext h)
-              · exact h1s (Fin.ext h)
-            have hZs : Z s = Unit := by simp only [Z, bellOutputBasis, ite_eq_right hnot]
-            let _ : Subsingleton (Z s) := hZs ▸ inferInstanceAs (Subsingleton Unit)
-            exact Subsingleton.elim _ _
-        right_inv := fun b ↦ by simp }
-    have hcoeff : Matrix.schmidtCoeffMatrix (fun p : RegionConfig Z {i₀} × ComplConfig Z {i₀} ↦
-        Ωv ((cutEquiv Z {i₀}).symm p)) =
-        Matrix.reindex eL.symm eR.symm (c₀ • (1 : Matrix (Fin m) (Fin m) ℂ)) := by
-      ext zL zR
-      simp only [Matrix.schmidtCoeffMatrix_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
-        Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
-        Equiv.symm_symm, Ωv]
-      have h0 : (cutEquiv Z {i₀}).symm (zL, zR) i₀ = zL ⟨i₀, Finset.mem_singleton_self i₀⟩ :=
-        cutEquiv_symm_apply_mem zL zR (Finset.mem_singleton_self i₀)
-      have h1' : (cutEquiv Z {i₀}).symm (zL, zR) i₁ = zR ⟨i₁, by simp [hne01.symm]⟩ :=
-        cutEquiv_symm_apply_not_mem zL zR (by simp [hne01.symm])
-      simp only [h0, h1']
-      rfl
-    have hc₀_ne : c₀ ≠ 0 := by
-      intro h
-      rw [h, mul_zero, mul_zero] at hc₀_sq
-      exact zero_ne_one hc₀_sq
-    change (Matrix.schmidtCoeffMatrix _).rank = m
-    rw [hcoeff, Matrix.rank_reindex,
-      Matrix.rank_smul_of_mem_nonZeroDivisors _ (mem_nonZeroDivisors_of_ne_zero hc₀_ne),
-      Matrix.rank_one, Fintype.card_fin]
+  have hc₀_norm : (m : ℝ) * ‖c₀‖ ^ 2 = 1 := by
+    have hm_pos : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
+    have hsq : Real.sqrt (m : ℝ) ^ 2 = m := Real.sq_sqrt hm_pos.le
+    have hc0n : ‖c₀‖ = (Real.sqrt (m : ℝ))⁻¹ := by
+      simp [c₀]
+    rw [hc0n, inv_pow, hsq, mul_inv_cancel₀ hm_pos.ne']
+  have hc₀_ne : c₀ ≠ 0 := by
+    intro h
+    rw [h, mul_zero, mul_zero] at hc₀_sq
+    exact zero_ne_one hc₀_sq
+  have hΩ_norm : ‖Ω‖ = 1 := norm_bellVector rfl rfl hZ0 hZ1 hc₀_norm
+  have hΩ_rank : cutSchmidtRank ({i₀} : Finset (Fin N)) (WithLp.ofLp Ω) = m :=
+    cutSchmidtRank_bellVector rfl rfl hZ0 hZ1 hc₀_ne
   refine ⟨c.map KrausGate.ev, Ω, ⟨c, ⟨hL_tp, fun _ ↦ trivial⟩, ?_, rfl,
     Circuit.isUnbranched_ofLayer L⟩, hΩ_norm, hΩ_rank, ?_⟩
   · rw [Circuit.depth_ofLayer, Layer.depth]
@@ -391,12 +409,12 @@ theorem portRing_depth_lower_bound_of_product_input {N W d m : ℕ} [NeZero W]
       cutSchmidtRank ({i₀} : Finset (Fin N))
         (basisInclusion (Function.Embedding.piCongrRight a) *ᵥ Ω) := by
     let eL : RegionConfig Y A ≃ RegionConfig (blockSystem Prod.fst Y) ({i₀} : Finset (Fin N)) :=
-      { toFun := fun yA i w ↦ yA ⟨w.1, Finset.mem_product.mpr
+      { toFun := fun yA i w ↦ yA ⟨w.val, Finset.mem_product.mpr
           ⟨by
-            have hwi : w.1.1 = i.1 := (mem_blockPreimage_singleton Prod.fst).mp w.2
-            exact hwi.symm ▸ i.2, Finset.mem_univ _⟩⟩
-        invFun := fun bA w ↦ bA ⟨w.1.1, (Finset.mem_product.mp w.2).1⟩
-          ⟨w.1, (mem_blockPreimage_singleton Prod.fst).mpr rfl⟩
+            have hwi : w.val.1 = i.val := (mem_blockPreimage_singleton Prod.fst).mp w.property
+            exact hwi.symm ▸ i.property, Finset.mem_univ _⟩⟩
+        invFun := fun bA w ↦ bA ⟨w.val.1, (Finset.mem_product.mp w.property).1⟩
+          ⟨w.val, (mem_blockPreimage_singleton Prod.fst).mpr rfl⟩
         left_inv := fun _ ↦ rfl
         right_inv := fun bA ↦ by
           funext ⟨i, hi⟩ ⟨w, hw⟩
@@ -404,13 +422,13 @@ theorem portRing_depth_lower_bound_of_product_input {N W d m : ℕ} [NeZero W]
           cases hwi
           rfl }
     let eR : ComplConfig Y A ≃ ComplConfig (blockSystem Prod.fst Y) ({i₀} : Finset (Fin N)) :=
-      { toFun := fun yC i w ↦ yC ⟨w.1, fun hmem ↦ i.2 (by
+      { toFun := fun yC i w ↦ yC ⟨w.val, fun hmem ↦ i.property (by
           have h1 := (Finset.mem_product.mp hmem).1
-          have h2 : w.1.1 = i.1 := (mem_blockPreimage_singleton Prod.fst).mp w.2
+          have h2 : w.val.1 = i.val := (mem_blockPreimage_singleton Prod.fst).mp w.property
           rwa [← h2])⟩
         invFun := fun bC w ↦
-          bC ⟨w.1.1, fun hi ↦ w.2 (Finset.mem_product.mpr ⟨hi, Finset.mem_univ _⟩)⟩
-            ⟨w.1, (mem_blockPreimage_singleton Prod.fst).mpr rfl⟩
+          bC ⟨w.val.1, fun hi ↦ w.property (Finset.mem_product.mpr ⟨hi, Finset.mem_univ _⟩)⟩
+            ⟨w.val, (mem_blockPreimage_singleton Prod.fst).mpr rfl⟩
         left_inv := fun _ ↦ rfl
         right_inv := fun bC ↦ by
           funext ⟨i, hi⟩ ⟨w, hw⟩

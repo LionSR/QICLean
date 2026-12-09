@@ -52,7 +52,7 @@ theorem integral_inv_add_sub_inv_one_add {l : ℝ} (hl : 0 < l) :
     apply ContinuousAt.continuousWithinAt
     apply ContinuousAt.sub
     · exact (continuousAt_const.add continuousAt_id).log (by simp; linarith)
-    · exact (continuousAt_const.add continuousAt_id).log (by simp)
+    · exact ((continuousAt_const (y := (1 : ℝ))).add continuousAt_id).log (by simp)
   have hlim : Tendsto F atTop (𝓝 0) := by
     have h : Tendsto (fun v : ℝ => (l + v) / (1 + v)) atTop (𝓝 1) := by
       have := ((tendsto_const_nhds (x := l - 1)).div_atTop
@@ -137,8 +137,8 @@ theorem integral_cpow_div_add {l : ℝ} (hl : 0 < l) {z : ℂ} (h1 : -1 < z.re) 
       simp only [f]; push_cast; ring
     have hcpow : (f t : ℂ) ^ z = (l : ℂ) ^ z * (t : ℂ) ^ z * ((1 - t : ℝ) : ℂ) ^ (-z) := by
       rw [show f t = (l * t) * (1 - t)⁻¹ by simp only [f]; ring]
-      rw [Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg (by positivity) (by positivity),
-        Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg hl.le ht0.le, Complex.ofReal_inv,
+      rw [Complex.ofReal_mul, Complex.ofReal_mul_cpow (by positivity),
+        Complex.ofReal_mul, Complex.ofReal_mul_cpow hl.le, Complex.ofReal_inv,
         Complex.inv_cpow _ _ (by
           rw [Complex.arg_ofReal_of_nonneg h1t.le]; exact Real.pi_pos.ne),
         ← Complex.cpow_neg]
@@ -235,7 +235,8 @@ theorem integrableOn_rpow_mul_abs_inv_sub {l : ℝ} (hl : 0 < l) :
     refine ContinuousAt.mul (Real.continuousAt_rpow_const _ _ (Or.inl hv'.ne')) ?_
     refine ContinuousAt.abs (ContinuousAt.sub ?_ ?_)
     · exact (continuousAt_const.add continuousAt_id).inv₀ (ne_of_gt (by dsimp; linarith))
-    · exact (continuousAt_const.add continuousAt_id).inv₀ (ne_of_gt (by dsimp; linarith))
+    · exact ((continuousAt_const (y := (1 : ℝ))).add continuousAt_id).inv₀
+        (ne_of_gt (by dsimp; linarith))
   · refine (ae_restrict_iff' measurableSet_Ioi).2 (Filter.Eventually.of_forall fun v hv => ?_)
     have hv' : (0 : ℝ) < v := hv
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (Real.rpow_nonneg hv'.le _) (abs_nonneg _)),
@@ -284,7 +285,8 @@ theorem integral_cpow_imag_mul_inv_sub {l : ℝ} (hl : 0 < l) {u : ℝ} (hu : u 
     have hc : ContinuousAt (fun ε : ℝ => -(π / sin (π * (w - ε))) * ((l : ℂ) ^ (w - ε) - 1)) 0 := by
       have hs : ContinuousAt (fun ε : ℝ => sin (π * (w - ε))) 0 := by fun_prop
       have hs0 : sin (π * (w - ((0 : ℝ) : ℂ))) ≠ 0 := by simpa using hsin
-      refine ContinuousAt.mul (ContinuousAt.neg (continuousAt_const.div hs hs0)) ?_
+      refine ContinuousAt.mul (ContinuousAt.neg
+        (ContinuousAt.div (f := fun _ => (π : ℂ)) continuousAt_const hs hs0)) ?_
       refine ContinuousAt.sub ?_ continuousAt_const
       exact (continuous_const_cpow (l : ℂ)).continuousAt.comp (by fun_prop)
     have := hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
@@ -306,7 +308,8 @@ theorem integral_cpow_imag_mul_inv_sub {l : ℝ} (hl : 0 < l) {u : ℝ} (hu : u 
       · exact (continuousAt_ofReal_cpow_const _ _ (Or.inr hv'.ne'))
       · refine Complex.continuous_ofReal.continuousAt.comp (ContinuousAt.sub ?_ ?_)
         · exact (continuousAt_const.add continuousAt_id).inv₀ (ne_of_gt (by dsimp; linarith))
-        · exact (continuousAt_const.add continuousAt_id).inv₀ (ne_of_gt (by dsimp; linarith))
+        · exact ((continuousAt_const (y := (1 : ℝ))).add continuousAt_id).inv₀
+            (ne_of_gt (by dsimp; linarith))
     · filter_upwards [hIoo] with ε hε
       refine (ae_restrict_iff' measurableSet_Ioi).2 (Filter.Eventually.of_forall fun v hv => ?_)
       have hv' : (0 : ℝ) < v := hv

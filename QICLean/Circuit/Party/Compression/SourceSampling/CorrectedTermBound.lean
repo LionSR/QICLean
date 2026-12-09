@@ -171,6 +171,6 @@ theorem integral_actualCorrectedSourceTerm_le_lifetime (e : ∀ p, Y p ≃ Fin (
     fun p _ ↦ hphysical p
   · exact hlifetime p
   · apply NNReal.coe_le_coe.mp
-    simpa only [NNReal.coe_sum, coe_nnnorm] using hcoeff j
+    simpa only [NNReal.coe_sum, coe_nnNorm] using hcoeff j
 
 end QuantumCircuit.Party.SourceCircuit

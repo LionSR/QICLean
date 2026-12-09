@@ -66,7 +66,7 @@ private theorem cfc_const_eq {n : Type*} [Fintype n] [DecidableEq n]
   have hdiag : diagonal (fun _ : n ↦ (c : ℂ)) = (c : ℂ) • (1 : Matrix n n ℂ) := by
     ext i j; by_cases hij : i = j <;> simp [hij]
   rw [hdiag, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-    Unitary.mul_star_self_of_mem hA.eigenvectorUnitary.2, Algebra.algebraMap_eq_smul_one]
+    Unitary.mul_star_self_of_mem hA.eigenvectorUnitary.property, Algebra.algebraMap_eq_smul_one]
   ext i j; simp [Complex.real_smul]
 
 private theorem cfc_id_eq {n : Type*} [Fintype n] [DecidableEq n]
@@ -502,11 +502,12 @@ theorem IsOperatorMonotoneOn.dual_continuousOn_Ici {h : ℝ → ℝ}
       exact hball hypos hyd
   · have hca : ContinuousAt (fun t : ℝ ↦ t * h t⁻¹) x :=
       continuousAt_id.mul
-        ((hcont_Ioi.continuousAt (isOpen_Ioi.mem_nhds (inv_pos.mpr hxpos))).comp
+        (ContinuousAt.comp (g := h) (f := fun t : ℝ ↦ t⁻¹)
+          (hcont_Ioi.continuousAt (Ioi_mem_nhds (inv_pos.mpr hxpos)))
           (continuousAt_inv₀ hxpos.ne'))
     have hev : dualOpMon h =ᶠ[𝓝 x] (fun t : ℝ ↦ t * h t⁻¹) := by
-      filter_upwards [isOpen_Ioi.mem_nhds hxpos] with t ht
-      exact ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr ht))
+      filter_upwards [Ioi_mem_nhds hxpos] with t ht
+      exact ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr (Set.mem_Ioi.mp ht)))
     exact (hca.congr hev.symm).continuousWithinAt
 
 private theorem posDef_rpow_eq_cfc {n : Type*} [Fintype n] [DecidableEq n]
@@ -525,7 +526,7 @@ private theorem posDef_rpow_half_mul_cfc_inv_mul {n : Type*} [Fintype n] [Decida
   let ev : n → ℝ := hA.isHermitian.eigenvalues
   have hev_pos : ∀ i, 0 < ev i := hA.eigenvalues_pos
   have hU'_mul : star U * U = 1 :=
-    Unitary.star_mul_self_of_mem hA.isHermitian.eigenvectorUnitary.2
+    Unitary.star_mul_self_of_mem hA.isHermitian.eigenvectorUnitary.property
   have hAhalf : A ^ (1 / 2 : ℝ) =
       U * diagonal (fun i ↦ ((ev i ^ (1 / 2 : ℝ) : ℝ) : ℂ)) * star U := by
     rw [posDef_rpow_eq_cfc hA, hA.isHermitian.cfc_eq, hA.isHermitian.cfc_form]

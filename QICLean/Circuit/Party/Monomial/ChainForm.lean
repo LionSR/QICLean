@@ -289,7 +289,7 @@ private theorem reindex_effect_step {A₁ B₁ O A₂ S Z' X' F Q : Type} [Finty
   conv_lhs => rw [hV]
   rw [submatrix_mul_equiv]
   ext y x
-  simp [mul_apply, kroneckerMap_apply]
+  simp [Matrix.mul_apply, kroneckerMap_apply]
   rfl
 
 /-- **The replacement words of the chain form are the replaced terms of its chain**, read along
@@ -381,8 +381,7 @@ pair effect. -/
 theorem PairEffectGate.op_toChain [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] {D : Finset P} (g : PairEffectGate D X Y) :
     g.toChain.op chainEv = (PartyCircuit.gate D g.outside g).op PairEffectGate.ev :=
-  (PartyCircuit.op_gate (G := ChainGate) chainEv D g.outside (.inr g)).trans
-    (PartyCircuit.op_gate PairEffectGate.ev D g.outside g).symm
+  (ChainGate.op_gate_inr g).trans (PairEffectGate.op_gate_eq_effectMatrix g).symm
 
 end Constructors
 

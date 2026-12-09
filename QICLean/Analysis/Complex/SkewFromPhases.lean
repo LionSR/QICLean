@@ -199,7 +199,7 @@ theorem re_deriv_eq_zero_of_symm {f : ℂ → ℂ} (hf : Differentiable ℂ f)
       convert this using 1
       · funext x; push_cast; ring
       · simp
-    have := ((hf (-((0 : ℝ) : ℂ))).hasDerivAt).comp (0 : ℝ) hn
+    have := ((hf 0).hasDerivAt).comp_of_eq (0 : ℝ) hn (by simp)
     simpa [Function.comp_def] using this
   have h2 : HasDerivAt (fun x : ℝ => conj (f (x : ℂ))) (conj D) 0 := by
     have := ((hf ((0 : ℝ) : ℂ)).hasDerivAt).comp_ofReal
@@ -237,9 +237,7 @@ theorem norm_sub_re_le_of_phase_bounds {f : ℂ → ℂ} (hf : Differentiable �
   set m' := min 1 R
   have hm'0 : 0 ≤ m' := le_min zero_le_one hR
   have hm'1 : m' ≤ 1 := min_le_left _ _
-  have hp1 : p ≤ 1 := by
-    have := him 0
-    simpa [hf0, abs_of_nonneg hp] using this
+  have hp1 : p ≤ 1 := by simpa [hf0, abs_of_nonneg hp] using him 0
   -- the narrow strip bound
   have hnarrow : ∀ z : ℂ, |z.re| ≤ b → ‖f z‖ ≤ Real.exp 1 := fun z hz => by
     simpa using norm_le_exp_one_mul_of_strip hf zero_le_one hm hℓ hlog him

@@ -74,7 +74,7 @@ theorem uniqueDiffWithinAt_hermitianSet {A : Matrix n n ℂ} (hA : A.IsHermitian
     have hM : M = (1 / 2 : ℂ) • (M + Mᴴ) + Complex.I • ((-Complex.I / 2) • (M - Mᴴ)) := by
       rw [smul_smul]
       ext i j
-      simp only [add_apply, smul_apply, sub_apply, smul_eq_mul]
+      simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul]
       ring_nf
       rw [Complex.I_sq]
       ring
@@ -93,7 +93,8 @@ theorem differentiableWithinAt_rpow_neg_half {A : Matrix n n ℂ} (hA : A.PosDef
     (hasFDerivWithinAt_rpow_Icc hA ⟨by norm_num, by norm_num⟩).differentiableWithinAt
   have h2 : DifferentiableWithinAt ℂ (fun X : Matrix n n ℂ => Ring.inverse (X ^ (1 / 2 : ℝ)))
       (hermitianSet n) A :=
-    (differentiableAt_inverse (hA.rpow (1 / 2)).isUnit).comp_differentiableWithinAt A h1
+    DifferentiableAt.comp_differentiableWithinAt (g := Ring.inverse) A
+      (differentiableAt_inverse (hA.rpow (1 / 2)).isUnit) h1
   refine h2.congr_of_eventuallyEq ?_ ?_
   · filter_upwards [eventually_posDef_nhdsWithin hA] with X hX
     rw [← Matrix.nonsing_inv_eq_ringInverse, Matrix.inv_eq_left_inv (hX.rpow_neg_mul_rpow _)]
@@ -129,7 +130,8 @@ theorem differentiableWithinAt_geomMean {A B : Matrix n n ℂ} (hA : A.PosDef) (
       (fun x : Matrix n n ℂ × Matrix n n ℂ =>
         (x.1 ^ (-(1 / 2) : ℝ) * x.2 * x.1 ^ (-(1 / 2) : ℝ)) ^ r)
       (hermitianSet n ×ˢ hermitianSet n) (A, B) :=
-    ((hasFDerivWithinAt_rpow_Icc (hA.whiten hB) hr).differentiableWithinAt).comp (A, B) hmid hmaps
+    DifferentiableWithinAt.comp (g := fun X : Matrix n n ℂ ↦ X ^ r) (A, B)
+      (hasFDerivWithinAt_rpow_Icc (hA.whiten hB) hr).differentiableWithinAt hmid hmaps
   exact (hs.mul hpow).mul hs
 
 /-- **Joint derivative of the weighted geometric mean** within the Hermitian matrices: the sum
@@ -244,7 +246,7 @@ theorem geomMeanDerivLeft_sandwich_log {A B : Matrix n n ℂ} (hA : A.PosDef) (h
   have h2 : HasDerivAt (fun δ => S * C ^ (δ * (1 - p) + p) * S)
       (S * ((1 - p) • (C ^ p * CFC.log C)) * S) 0 := by
     have hg := hC.hasDerivAt_rpow_exponent ((fun δ : ℝ => δ * (1 - p) + p) 0)
-    have := hg.scomp 0 he
+    have := HasDerivAt.scomp (g₁ := fun t : ℝ ↦ C ^ t) (h := fun δ : ℝ ↦ δ * (1 - p) + p) 0 hg he
     simp only [zero_mul, zero_add, one_mul] at this
     exact (this.const_mul S).mul_const S
   rw [hcurve] at h1

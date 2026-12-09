@@ -124,7 +124,7 @@ private lemma finrank_conjKrausSpan {ι : Type*} (K : ι → Mat) :
     | add _ _ _ _ hx hy => rw [Matrix.conjTranspose_add]; exact Submodule.add_mem _ hx hy
     | smul _ _ _ hx => rw [Matrix.conjTranspose_smul]; exact Submodule.smul_mem _ _ hx
   let b : Module.Basis (Fin (krausRank K)) ℂ (wordSpan K 1) := Module.finBasis ℂ (wordSpan K 1)
-  let f : Fin (krausRank K) → conjKrausSpan K := fun t ↦ ⟨(b t : Mat)ᴴ, hmem_conj _ (b t).2⟩
+  let f : Fin (krausRank K) → conjKrausSpan K := fun t ↦ ⟨(b t : Mat)ᴴ, hmem_conj _ (b t).property⟩
   have hf_li : LinearIndependent ℂ f := by
     rw [Fintype.linearIndependent_iff]; intro c hc t
     have hval : (∑ s : Fin (krausRank K), c s • (b s : Mat)ᴴ) = 0 := by
@@ -170,7 +170,7 @@ private lemma finrank_orth_add_confusabilitySpan {ι : Type*} (K : ι → Mat) :
 private lemma one_le_rank_of_ne_zero {M : Mat} (hM : M ≠ 0) : 1 ≤ M.rank := by
   by_contra h0
   have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (show M.rank = 0 by omega)
+    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
   apply hM; ext a j
   have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 := by
     have hm : M *ᵥ Pi.single j (1 : ℂ) ∈ (⊥ : Submodule ℂ (Fin D → ℂ)) :=
@@ -260,11 +260,9 @@ private lemma exists_proj_onto_ker_mulVecLin (B : Mat) :
     refine le_antisymm ?_ fun v hv ↦ ⟨v, hP_fix v hv⟩
     rintro _ ⟨v, rfl⟩
     change P *ᵥ v ∈ LinearMap.ker B.mulVecLin
-    rw [hP_apply]; exact (Submodule.projectionOnto _ _ hC v).2
+    rw [hP_apply]; exact (Submodule.projectionOnto _ _ hC v).property
   have hP_rank : P.rank = D - B.rank := by
-    change Module.finrank ℂ (LinearMap.range P.mulVecLin) =
-      D - Module.finrank ℂ (LinearMap.range B.mulVecLin)
-    rw [hP_range]
+    rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin, hP_range]
     have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
     omega
@@ -280,7 +278,7 @@ private lemma exists_proj_onto_ker_mulVecLin (B : Mat) :
   rw [h2, h1]; rfl
 
 private lemma rank_one_mat : (1 : Mat).rank = D := by
-  change Module.finrank ℂ (LinearMap.range (1 : Mat).mulVecLin) = D
+  rw [← Matrix.finrank_range_mulVecLin]
   have htop : LinearMap.range (1 : Mat).mulVecLin = ⊤ := eq_top_iff.mpr fun v _ ↦ ⟨v, by simp⟩
   rw [htop, finrank_top, Module.finrank_pi, Fintype.card_fin]
 
@@ -662,7 +660,7 @@ private lemma weighted_spread_zero_of_orth_confusabilitySpan {ι : Type*} [Finty
   let e : Fin D → Fin D → ℂ := fun r a ↦ U a r
   have horth_e : ∀ r s : Fin D, dotProduct (star (e r)) (e s) = if r = s then 1 else 0 := by
     intro r s
-    have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hZ.eigenvectorUnitary.2
+    have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hZ.eigenvectorUnitary.property
     simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply, dotProduct, e] using
       congrFun (congrFun hUhU r) s
   have hZeq : Z = ∑ r : Fin D, ((hZ.eigenvalues r : ℝ) : ℂ) • vecMulVec (e r) (star (e r)) := by
@@ -742,7 +740,7 @@ theorem four_le_rank_of_isHermitian_mem_orthogonal_confusabilitySpan_of_isPositi
   obtain ⟨hpos1, hneg1⟩ :=
     card_pos_eigenvalues_ne_one_of_orth_confusabilitySpan_of_isPositivityImproving K hPI hZ hZorth
   let U : Mat := hZ.eigenvectorUnitary
-  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hZ.eigenvectorUnitary.2
+  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hZ.eigenvectorUnitary.property
   have hspec : Z = U * Matrix.diagonal (RCLike.ofReal ∘ hZ.eigenvalues) * Uᴴ := by
     simpa only [U, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using
       hZ.spectral_theorem

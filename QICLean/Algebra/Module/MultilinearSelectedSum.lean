@@ -29,7 +29,7 @@ theorem map_piecewise_sum_smul {I : Type} [DecidableEq I]
     {V : I → Type} [∀ i, AddCommMonoid (V i)] [∀ i, Module ℂ (V i)]
     {K : I → Type} [∀ i, Fintype (K i)]
     {M : Type} [AddCommMonoid M] [Module ℂ M]
-    (F : MultilinearMap ℂ V M) (S : Finset I)
+    (F : (Π i, V i) →ₘₗ[ℂ] M) (S : Finset I)
     (c : ∀ i, K i → ℂ) (v : ∀ i, K i → V i) (X : ∀ i, V i) :
     F (S.piecewise (fun i ↦ ∑ j, c i j • v i j) X) =
       ∑ z : ∀ i : S, K i, (∏ i : S, c i (z i)) •

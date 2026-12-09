@@ -52,14 +52,14 @@ private noncomputable def windowEquiv (a : Fin n) (m : ℕ) :
       ManyBody.mem_interval.mpr ⟨by simp, by have := j.isLt; simp; omega⟩⟩) (by
     constructor
     · intro j j' h
-      have := congrArg (fun s : {s // s ∈ ManyBody.interval n a (a + m)} ↦ s.1.val) h
+      have := congrArg (fun s : {s // s ∈ ManyBody.interval n a (a + m)} ↦ s.val.val) h
       exact Fin.ext (by simpa using this)
     · rintro ⟨s, hs⟩
       obtain ⟨h₁, h₂⟩ := ManyBody.mem_interval.mp hs
       exact ⟨⟨s.val - a.val, by have := s.isLt; omega⟩, Subtype.ext (Fin.ext (by simp; omega))⟩)
 
 private theorem windowEquiv_val (a : Fin n) (m : ℕ) (j : Fin (min m (n - a.val))) :
-    ((windowEquiv a m j).1 : ℕ) = a.val + j.val :=
+    ((windowEquiv a m j).val : ℕ) = a.val + j.val :=
   rfl
 
 /-- **Unitaries on a window of `m` sites.** With at least two basis vectors per site, a unitary

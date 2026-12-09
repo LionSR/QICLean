@@ -55,19 +55,19 @@ namespace Kraus
 local notation "Mat3" => Matrix (Fin 3) (Fin 3) ℂ
 
 private lemma exists_third_fin3_gr {i j : Fin 3} (hij : i ≠ j) : ∃ k : Fin 3, k ≠ i ∧ k ≠ j :=
-  ⟨⟨3 - i.1 - j.1, by omega⟩,
+  ⟨⟨3 - i.val - j.val, by omega⟩,
    fun h ↦ by have := congrArg Fin.val h; dsimp only at this; omega,
    fun h ↦ by have := congrArg Fin.val h; dsimp only at this; omega⟩
 
 private lemma fin3_cases_triple_gr {i j k : Fin 3} (hij : i ≠ j) (hki : k ≠ i) (hkj : k ≠ j)
     (x : Fin 3) : x = i ∨ x = j ∨ x = k := by
-  have := x.2; have := i.2; have := j.2; have := k.2
-  have h1 : i.1 ≠ j.1 := fun h ↦ hij (Fin.ext h)
-  have h2 : k.1 ≠ i.1 := fun h ↦ hki (Fin.ext h)
-  have h3 : k.1 ≠ j.1 := fun h ↦ hkj (Fin.ext h)
-  by_cases hxi : x.1 = i.1
+  have := x.isLt; have := i.isLt; have := j.isLt; have := k.isLt
+  have h1 : i.val ≠ j.val := fun h ↦ hij (Fin.ext h)
+  have h2 : k.val ≠ i.val := fun h ↦ hki (Fin.ext h)
+  have h3 : k.val ≠ j.val := fun h ↦ hkj (Fin.ext h)
+  by_cases hxi : x.val = i.val
   · exact Or.inl (Fin.ext hxi)
-  · by_cases hxj : x.1 = j.1
+  · by_cases hxj : x.val = j.val
     · exact Or.inr (Or.inl (Fin.ext hxj))
     · exact Or.inr (Or.inr (Fin.ext (by omega)))
 
@@ -115,7 +115,7 @@ private lemma conj_diag_mul_offdiag_apply_gr {H : Mat3} (hHh : Hᴴ = H)
     ((H + diagonal z)ᴴ * diagonal (fun r ↦ (d r : ℂ)) * (H + diagonal z)) i j =
       ((d i : ℂ) * star (H i i + z i) + (d j : ℂ) * (H j j + z j)) * H i j +
         (d k : ℂ) * H i k * H k j := by
-  rw [mul_assoc, mul_apply, sum_fin3_triple_gr hij hki hkj]
+  rw [mul_assoc, Matrix.mul_apply, sum_fin3_triple_gr hij hki hkj]
   have hHji : star (H j i) = H i j := by
     simpa [conjTranspose_apply] using congrFun (congrFun hHh i) j
   have hHki : star (H k i) = H i k := by
@@ -176,12 +176,12 @@ theorem exists_eigenvector_of_repeated_param_of_conj_diag_mul_eq_diag {H : Mat3}
       exacts [⟨0, rfl⟩, ⟨1, rfl⟩, ⟨2, rfl⟩]⟩
   let H' : Mat3 := H.submatrix σ σ
   have hH'h : H'ᴴ = H' := by rw [show H' = H.submatrix σ σ from rfl, conjTranspose_submatrix, hHh]
-  let H₂ : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun a b ↦ H' ⟨a.1, by omega⟩ ⟨b.1, by omega⟩
+  let H₂ : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun a b ↦ H' ⟨a.val, by omega⟩ ⟨b.val, by omega⟩
   have hH₂h : H₂.IsHermitian := by
     ext a b; simpa [H₂, conjTranspose_apply] using
-      congrFun (congrFun hH'h ⟨a.1, by omega⟩) ⟨b.1, by omega⟩
+      congrFun (congrFun hH'h ⟨a.val, by omega⟩) ⟨b.val, by omega⟩
   let U₂ : Matrix (Fin 2) (Fin 2) ℂ := hH₂h.eigenvectorUnitary
-  have hU₂hU₂ : U₂ᴴ * U₂ = 1 := Matrix.mem_unitaryGroup_iff'.mp hH₂h.eigenvectorUnitary.2
+  have hU₂hU₂ : U₂ᴴ * U₂ = 1 := Matrix.mem_unitaryGroup_iff'.mp hH₂h.eigenvectorUnitary.property
   have hU₂diag : U₂ᴴ * H₂ * U₂ = diagonal (RCLike.ofReal ∘ hH₂h.eigenvalues) := by
     have hs : H₂ = U₂ * diagonal (RCLike.ofReal ∘ hH₂h.eigenvalues) * U₂ᴴ := by
       simpa only [U₂, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using
@@ -189,23 +189,23 @@ theorem exists_eigenvector_of_repeated_param_of_conj_diag_mul_eq_diag {H : Mat3}
     conv_lhs => rw [hs]
     simp only [mul_assoc, ← mul_assoc U₂ᴴ U₂, hU₂hU₂, one_mul, mul_one]
   let W : Mat3 := Matrix.of fun a b ↦
-    if ha : a.1 < 2 then if hb : b.1 < 2 then U₂ ⟨a.1, ha⟩ ⟨b.1, hb⟩ else 0
+    if ha : a.val < 2 then if hb : b.val < 2 then U₂ ⟨a.val, ha⟩ ⟨b.val, hb⟩ else 0
     else if b = 2 then 1 else 0
   have hWhW : Wᴴ * W = 1 := by
     ext a b; fin_cases a <;> fin_cases b
-    · simpa [W, mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, conjTranspose_apply] using
+    · simpa [W, Matrix.mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, conjTranspose_apply] using
         congrFun (congrFun hU₂hU₂ 0) 0
-    · simpa [W, mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, conjTranspose_apply] using
+    · simpa [W, Matrix.mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, conjTranspose_apply] using
         congrFun (congrFun hU₂hU₂ 0) 1
-    · simp [W, mul_apply, Fin.sum_univ_three, conjTranspose_apply]
-    · simpa [W, mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, conjTranspose_apply] using
+    · simp [W, Matrix.mul_apply, Fin.sum_univ_three, conjTranspose_apply]
+    · simpa [W, Matrix.mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, conjTranspose_apply] using
         congrFun (congrFun hU₂hU₂ 1) 0
-    · simpa [W, mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, conjTranspose_apply] using
+    · simpa [W, Matrix.mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, conjTranspose_apply] using
         congrFun (congrFun hU₂hU₂ 1) 1
-    · simp [W, mul_apply, Fin.sum_univ_three, conjTranspose_apply]
-    · simp [W, mul_apply, Fin.sum_univ_three, conjTranspose_apply]
-    · simp [W, mul_apply, Fin.sum_univ_three, conjTranspose_apply]
-    · simp [W, mul_apply, Fin.sum_univ_three, conjTranspose_apply]
+    · simp [W, Matrix.mul_apply, Fin.sum_univ_three, conjTranspose_apply]
+    · simp [W, Matrix.mul_apply, Fin.sum_univ_three, conjTranspose_apply]
+    · simp [W, Matrix.mul_apply, Fin.sum_univ_three, conjTranspose_apply]
+    · simp [W, Matrix.mul_apply, Fin.sum_univ_three, conjTranspose_apply]
   have hWWh : W * Wᴴ = 1 := mul_eq_one_comm.mp hWhW
   have hW_diag : ∀ f : Fin 3 → ℂ, f 0 = f 1 → Wᴴ * diagonal f * W = diagonal f := fun f hf01 ↦ by
     have hcomm : diagonal f * W = W * diagonal f := by
@@ -216,7 +216,8 @@ theorem exists_eigenvector_of_repeated_param_of_conj_diag_mul_eq_diag {H : Mat3}
   have hH''01 : H'' 0 1 = 0 := by
     have h := congrFun (congrFun hU₂diag 0) 1
     simp only [diagonal_apply_ne _ (by decide : (0 : Fin 2) ≠ 1)] at h
-    simpa [H'', W, H₂, mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, conjTranspose_apply] using h
+    simpa [H'', W, H₂, Matrix.mul_apply, Fin.sum_univ_three, Fin.sum_univ_two,
+      conjTranspose_apply] using h
   have hK'eq : (H' + diagonal (z ∘ σ))ᴴ * diagonal (fun a ↦ (d (σ a) : ℂ)) *
       (H' + diagonal (z ∘ σ)) = diagonal (lam ∘ σ) := by
     have h1 := congrArg (fun M : Mat3 ↦ M.submatrix σ σ) hKeq
@@ -248,7 +249,7 @@ theorem exists_eigenvector_of_repeated_param_of_conj_diag_mul_eq_diag {H : Mat3}
   let v : Fin 3 → ℂ := fun x ↦ W (σ.symm x) a
   have hvne : v ≠ 0 := fun h0 ↦ one_ne_zero <| by
     have := congrFun (congrFun hWhW a) a
-    simp only [mul_apply, conjTranspose_apply, one_apply_eq] at this
+    simp only [Matrix.mul_apply, conjTranspose_apply, one_apply_eq] at this
     rw [← this]; refine Finset.sum_eq_zero fun r _ ↦ ?_
     simp [show W r a = 0 by simpa [v] using congrFun h0 (σ r)]
   have hsupp : ∀ x : Fin 3, x ≠ i → x ≠ j → v x = 0 := fun x hxi hxj ↦ by
@@ -388,7 +389,7 @@ theorem exists_eq_diag_add_rankOne_of_conj_diag_mul_eq_diag {H : Mat3} (hHh : H�
         ((d i : ℂ) * lam i - (d j : ℂ) * lam j) * S i j = 0)).resolve_right (hS_off i j hij))
   let μR : ℝ := ∑ k : Fin 3, ‖S 0 k‖ ^ 2
   have hmu_eq : (d 0 : ℂ) * lam 0 = (μR : ℂ) := by
-    have h := congrFun (congrFun hS_sq 0) 0; simp only [diagonal_apply_eq, mul_apply] at h
+    have h := congrFun (congrFun hS_sq 0) 0; simp only [diagonal_apply_eq, Matrix.mul_apply] at h
     rw [← h, Complex.ofReal_sum]; refine Finset.sum_congr rfl fun k _ ↦ ?_
     have hk : S k 0 = star (S 0 k) := by
       simpa [conjTranspose_apply] using congrFun (congrFun hSh.eq.symm k) 0
@@ -403,8 +404,8 @@ theorem exists_eq_diag_add_rankOne_of_conj_diag_mul_eq_diag {H : Mat3} (hHh : H�
     · subst hij; simp [hdlam i]
     · simp [hij]
   let U : Mat3 := hSh.eigenvectorUnitary
-  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hSh.eigenvectorUnitary.2
-  have hUUh : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hSh.eigenvectorUnitary.2
+  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hSh.eigenvectorUnitary.property
+  have hUUh : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hSh.eigenvectorUnitary.property
   have hSspec : S = U * diagonal (RCLike.ofReal ∘ hSh.eigenvalues) * Uᴴ := by
     simpa only [U, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using hSh.spectral_theorem
   have heig_pm : ∀ j : Fin 3, hSh.eigenvalues j = ρ ∨ hSh.eigenvalues j = -ρ := fun j ↦ by
@@ -456,7 +457,8 @@ theorem exists_eq_diag_add_rankOne_of_conj_diag_mul_eq_diag {H : Mat3} (hHh : H�
     have hUvec : U * vecMulVec (Pi.single a₀ (1 : ℂ)) (Pi.single a₀ (1 : ℂ)) * Uᴴ =
         vecMulVec u (star u) := by
       ext i j
-      simp only [mul_apply, vecMulVec_apply, conjTranspose_apply, u, col_apply, Pi.star_apply]
+      simp only [Matrix.mul_apply, vecMulVec_apply, conjTranspose_apply, u, col_apply,
+        Pi.star_apply]
       rw [Finset.sum_eq_single a₀ (fun _ _ hr ↦ by simp [hr])
             (fun h ↦ absurd (Finset.mem_univ _) h),
           Finset.sum_eq_single a₀ (fun _ _ hr ↦ by simp [hr])
@@ -473,7 +475,7 @@ theorem exists_eq_diag_add_rankOne_of_conj_diag_mul_eq_diag {H : Mat3} (hHh : H�
             rw [hDinv_h, show Dinv * (Dh * Dh) * Dinv = (Dinv * Dh) * (Dh * Dinv) by
               simp only [mul_assoc], hDinv_Dh, hDh_Dinv, one_mul, one_mulVec]
       _ = 1 := by
-            simpa [mul_apply, conjTranspose_apply, dotProduct, u, col_apply] using
+            simpa [Matrix.mul_apply, conjTranspose_apply, dotProduct, u, col_apply] using
               congrFun (congrFun hUhU a₀) a₀
   refine ⟨ρ, ε, w, Real.sqrt_pos.mpr hμR_pos, hε, hdlam, hw_norm, ?_⟩
   have hKrec : K = Dinv * S * Dinv := by
@@ -490,6 +492,28 @@ theorem exists_eq_diag_add_rankOne_of_conj_diag_mul_eq_diag {H : Mat3} (hHh : H�
     Matrix.smul_mul, mul_one, hDinv_sq, hDinv_vec]
 
 /-! ### Simultaneous Gram diagonalization for an orthogonal full-rank pair -/
+
+/-- Splitting a sum over \(\{0, \dots, 2n - 1\}\) into the first and the last \(n\) indices. -/
+private lemma sum_fin_two_mul_split {n : ℕ} (f : Fin (2 * n) → ℂ) :
+    ∑ a, f a = ∑ k : Fin n, f ⟨k.val, by omega⟩ + ∑ k : Fin n, f ⟨k.val + n, by omega⟩ := by
+  have hsplit : (Finset.univ : Finset (Fin (2 * n))) =
+      (Finset.univ.image fun k : Fin n ↦ (⟨k.val, by omega⟩ : Fin (2 * n))) ∪
+      (Finset.univ.image fun k : Fin n ↦ (⟨k.val + n, by omega⟩ : Fin (2 * n))) := by
+    ext a; simp only [Finset.mem_univ, Finset.mem_union, Finset.mem_image, true_and, true_iff]
+    by_cases ha : a.val < n
+    · exact Or.inl ⟨⟨a.val, ha⟩, Fin.ext rfl⟩
+    · exact Or.inr ⟨⟨a.val - n, by omega⟩, Fin.ext (by dsimp; omega)⟩
+  have hdisj : Disjoint
+      (Finset.univ.image fun k : Fin n ↦ (⟨k.val, by omega⟩ : Fin (2 * n)))
+      (Finset.univ.image fun k : Fin n ↦ (⟨k.val + n, by omega⟩ : Fin (2 * n))) := by
+    rw [Finset.disjoint_left]; rintro _ h1 h2
+    obtain ⟨k₁, _, rfl⟩ := Finset.mem_image.mp h1
+    obtain ⟨k₂, _, hEq⟩ := Finset.mem_image.mp h2
+    have := congrArg Fin.val hEq; dsimp at this; omega
+  rw [hsplit, Finset.sum_union hdisj,
+    Finset.sum_image (fun _ _ _ _ h ↦ Fin.ext (by simpa using congrArg Fin.val h)),
+    Finset.sum_image (fun _ _ _ _ h ↦
+      Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega))]
 
 /-- **Simultaneous Gram diagonalization of an orthogonal full-rank pair in
 \(M_{2n \times n}(\mathbb{C})\).** Given two injective matrices
@@ -516,8 +540,8 @@ theorem exists_simulDiag_of_orthogonal_fullRank_pair {n : ℕ}
         (A₁ * M * diagonal (fun k ↦ ((p k)⁻¹ : ℂ))) *
           (A₁ * M * diagonal (fun k ↦ ((p k)⁻¹ : ℂ)))ᴴ ∧
       (∀ i j : Fin (2 * n), Ublk i j =
-        if hj : j.1 < n then (A₀ * M) i ⟨j.1, hj⟩
-        else (A₁ * M * diagonal (fun k ↦ ((p k)⁻¹ : ℂ))) i ⟨j.1 - n, by omega⟩) := by
+        if hj : j.val < n then (A₀ * M) i ⟨j.val, hj⟩
+        else (A₁ * M * diagonal (fun k ↦ ((p k)⁻¹ : ℂ))) i ⟨j.val - n, by omega⟩) := by
   have hGram_posDef : ∀ A : Matrix (Fin (2 * n)) (Fin n) ℂ,
       Function.Injective A.mulVecLin → (Aᴴ * A).PosDef := fun A hinj ↦ by
     rw [posDef_iff_dotProduct_mulVec]
@@ -537,8 +561,8 @@ theorem exists_simulDiag_of_orthogonal_fullRank_pair {n : ℕ}
   have hG₀pd : G₀.PosDef := hGram_posDef A₀ hA₀_inj
   have hG₀h : G₀.IsHermitian := hG₀pd.1
   let U₀ : Matrix (Fin n) (Fin n) ℂ := hG₀h.eigenvectorUnitary
-  have hU₀hU₀ : U₀ᴴ * U₀ = 1 := Matrix.mem_unitaryGroup_iff'.mp hG₀h.eigenvectorUnitary.2
-  have hU₀U₀h : U₀ * U₀ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hG₀h.eigenvectorUnitary.2
+  have hU₀hU₀ : U₀ᴴ * U₀ = 1 := Matrix.mem_unitaryGroup_iff'.mp hG₀h.eigenvectorUnitary.property
+  have hU₀U₀h : U₀ * U₀ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hG₀h.eigenvectorUnitary.property
   have hG₀spec : G₀ = U₀ * diagonal (RCLike.ofReal ∘ hG₀h.eigenvalues) * U₀ᴴ := by
     simpa only [U₀, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose]
       using hG₀h.spectral_theorem
@@ -594,8 +618,8 @@ theorem exists_simulDiag_of_orthogonal_fullRank_pair {n : ℕ}
       Matrix.mul_assoc] using h1
   have hG₁h : G₁.IsHermitian := hG₁pd.1
   let W₀ : Matrix (Fin n) (Fin n) ℂ := hG₁h.eigenvectorUnitary
-  have hW₀hW₀ : W₀ᴴ * W₀ = 1 := Matrix.mem_unitaryGroup_iff'.mp hG₁h.eigenvectorUnitary.2
-  have hW₀W₀h : W₀ * W₀ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hG₁h.eigenvectorUnitary.2
+  have hW₀hW₀ : W₀ᴴ * W₀ = 1 := Matrix.mem_unitaryGroup_iff'.mp hG₁h.eigenvectorUnitary.property
+  have hW₀W₀h : W₀ * W₀ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hG₁h.eigenvectorUnitary.property
   let p : Fin n → ℝ := fun j ↦ Real.sqrt (hG₁h.eigenvalues j)
   have hp_pos : ∀ j, 0 < p j := fun j ↦ Real.sqrt_pos.mpr (hG₁pd.eigenvalues_pos j)
   let P : Matrix (Fin n) (Fin n) ℂ := diagonal fun j ↦ (p j : ℂ)
@@ -641,7 +665,7 @@ theorem exists_simulDiag_of_orthogonal_fullRank_pair {n : ℕ}
               exact_mod_cast (Real.sq_sqrt (hG₁pd.eigenvalues_pos i).le).symm
             · simp [hij, P2]
   let Ublk : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ := Matrix.of fun i j ↦
-    if hj : j.1 < n then C₀ i ⟨j.1, hj⟩ else (C₁ * Pinv) i ⟨j.1 - n, by omega⟩
+    if hj : j.val < n then C₀ i ⟨j.val, hj⟩ else (C₁ * Pinv) i ⟨j.val - n, by omega⟩
   have hUblk_hUblk : Ublkᴴ * Ublk = 1 := by
     have hC10 : C₁ᴴ * C₀ = 0 := by
       simpa [conjTranspose_mul] using congrArg conjTranspose hC₀₁
@@ -651,60 +675,44 @@ theorem exists_simulDiag_of_orthogonal_fullRank_pair {n : ℕ}
         _ = (Pinv * P) * (P * Pinv) := by rw [hPinv_h, hC₁₁, ← hP2_eq]; simp only [mul_assoc]
         _ = 1 := by rw [hPinvP, hPPinv, mul_one]
     ext a b
-    by_cases ha : a.1 < n <;> by_cases hb : b.1 < n
-    · have h1 := congrFun (congrFun hC₀₀ ⟨a.1, ha⟩) ⟨b.1, hb⟩
-      have hab_iff : (a = b) ↔ (⟨a.1, ha⟩ : Fin n) = ⟨b.1, hb⟩ :=
+    by_cases ha : a.val < n <;> by_cases hb : b.val < n
+    · have h1 := congrFun (congrFun hC₀₀ ⟨a.val, ha⟩) ⟨b.val, hb⟩
+      have hab_iff : (a = b) ↔ (⟨a.val, ha⟩ : Fin n) = ⟨b.val, hb⟩ :=
         ⟨fun h ↦ Fin.ext (by simp [h]), fun h ↦ Fin.ext (by simpa using congrArg Fin.val h)⟩
-      simpa [mul_apply, conjTranspose_apply, Ublk, ha, hb, one_apply, hab_iff] using h1
+      simpa [Matrix.mul_apply, conjTranspose_apply, Ublk, ha, hb, Matrix.one_apply, hab_iff] using
+        h1
     · have h1 := congrFun (congrFun (show C₀ᴴ * (C₁ * Pinv) = 0 by
-        rw [← Matrix.mul_assoc, hC₀₁, Matrix.zero_mul]) ⟨a.1, ha⟩) ⟨b.1 - n, by omega⟩
+        rw [← Matrix.mul_assoc, hC₀₁, Matrix.zero_mul]) ⟨a.val, ha⟩) ⟨b.val - n, by omega⟩
       have hne : a ≠ b := fun h ↦ hb (h ▸ ha)
-      simpa [mul_apply, conjTranspose_apply, Ublk, ha, hb, one_apply_ne hne] using h1
+      simpa [Matrix.mul_apply, conjTranspose_apply, Ublk, ha, hb, one_apply_ne hne] using h1
     · have h1 := congrFun (congrFun (show (C₁ * Pinv)ᴴ * C₀ = 0 by
         rw [conjTranspose_mul, Matrix.mul_assoc, hC10, Matrix.mul_zero])
-        ⟨a.1 - n, by omega⟩) ⟨b.1, hb⟩
+        ⟨a.val - n, by omega⟩) ⟨b.val, hb⟩
       have hne : a ≠ b := fun h ↦ ha (h.symm ▸ hb)
       have h1' : ∑ x : Fin (2 * n),
-          star ((C₁ * Pinv) x ⟨a.1 - n, by omega⟩) * C₀ x ⟨b.1, hb⟩ = 0 := by
-        rw [mul_apply] at h1; exact h1
-      rw [mul_apply, one_apply_ne hne]
+          star ((C₁ * Pinv) x ⟨a.val - n, by omega⟩) * C₀ x ⟨b.val, hb⟩ = 0 := by
+        rw [Matrix.mul_apply] at h1; exact h1
+      rw [Matrix.mul_apply, one_apply_ne hne]
       simpa only [conjTranspose_apply, Ublk, of_apply, ha, hb, ↓reduceDIte] using h1'
-    · have h1 := congrFun (congrFun hC1P_sq ⟨a.1 - n, by omega⟩) ⟨b.1 - n, by omega⟩
-      have hab_iff : (a = b) ↔ (⟨a.1 - n, by omega⟩ : Fin n) = ⟨b.1 - n, by omega⟩ :=
+    · have h1 := congrFun (congrFun hC1P_sq ⟨a.val - n, by omega⟩) ⟨b.val - n, by omega⟩
+      have hab_iff : (a = b) ↔ (⟨a.val - n, by omega⟩ : Fin n) = ⟨b.val - n, by omega⟩ :=
         ⟨fun h ↦ Fin.ext (by simp [h]),
           fun h ↦ Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)⟩
-      have h1' : ∑ x : Fin (2 * n), star ((C₁ * Pinv) x ⟨a.1 - n, by omega⟩) *
-          (C₁ * Pinv) x ⟨b.1 - n, by omega⟩ =
-          if (⟨a.1 - n, by omega⟩ : Fin n) = ⟨b.1 - n, by omega⟩ then 1 else 0 := by
-        rw [mul_apply, one_apply] at h1; exact h1
-      rw [mul_apply, one_apply]
+      have h1' : ∑ x : Fin (2 * n), star ((C₁ * Pinv) x ⟨a.val - n, by omega⟩) *
+          (C₁ * Pinv) x ⟨b.val - n, by omega⟩ =
+          if (⟨a.val - n, by omega⟩ : Fin n) = ⟨b.val - n, by omega⟩ then 1 else 0 := by
+        rw [Matrix.mul_apply, Matrix.one_apply] at h1; exact h1
+      rw [Matrix.mul_apply, Matrix.one_apply]
       simpa only [conjTranspose_apply, Ublk, of_apply, ha, hb, ↓reduceDIte, hab_iff] using h1'
   have hUblk_part : Ublk * Ublkᴴ = C₀ * C₀ᴴ + (C₁ * Pinv) * (C₁ * Pinv)ᴴ := by
     ext i j
-    simp only [mul_apply, conjTranspose_apply, Matrix.add_apply, Ublk, of_apply]
-    have hsplit : (Finset.univ : Finset (Fin (2 * n))) =
-        (Finset.univ.image fun k : Fin n ↦ (⟨k.1, by omega⟩ : Fin (2 * n))) ∪
-        (Finset.univ.image fun k : Fin n ↦ (⟨k.1 + n, by omega⟩ : Fin (2 * n))) := by
-      ext a; simp only [Finset.mem_univ, Finset.mem_union, Finset.mem_image, true_and, true_iff]
-      by_cases ha : a.1 < n
-      · exact Or.inl ⟨⟨a.1, ha⟩, Fin.ext rfl⟩
-      · exact Or.inr ⟨⟨a.1 - n, by omega⟩, Fin.ext (by dsimp; omega)⟩
-    have hdisj : Disjoint
-        (Finset.univ.image fun k : Fin n ↦ (⟨k.1, by omega⟩ : Fin (2 * n)))
-        (Finset.univ.image fun k : Fin n ↦ (⟨k.1 + n, by omega⟩ : Fin (2 * n))) := by
-      rw [Finset.disjoint_left]; rintro _ h1 h2
-      obtain ⟨k₁, _, rfl⟩ := Finset.mem_image.mp h1
-      obtain ⟨k₂, _, hEq⟩ := Finset.mem_image.mp h2
-      have := congrArg Fin.val hEq; dsimp at this; omega
-    rw [hsplit, Finset.sum_union hdisj,
-      Finset.sum_image (fun _ _ _ _ h ↦ Fin.ext (by simpa using congrArg Fin.val h)),
-      Finset.sum_image (fun _ _ _ _ h ↦
-        Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega))]
+    simp only [Matrix.mul_apply, conjTranspose_apply, Matrix.add_apply, Ublk, of_apply]
+    rw [sum_fin_two_mul_split]
     refine congrArg₂ (· + ·) ?_ ?_
     · refine Finset.sum_congr rfl fun k _ ↦ ?_
-      simp only [k.2, ↓reduceDIte]
+      simp only [k.isLt, ↓reduceDIte]
     · refine Finset.sum_congr rfl fun k _ ↦ ?_
-      have hnot : ¬ (k.1 + n < n) := by omega
+      have hnot : ¬ (k.val + n < n) := by omega
       simp only [hnot, ↓reduceDIte, Nat.add_sub_cancel]
   exact ⟨M, Minv, p, Ublk, hMinvM, hMMinv, hp_pos, hC₀₀, hC₀₁, hC₁₁, hUblk_hUblk,
     mul_eq_one_comm.mp hUblk_hUblk, hUblk_part, fun _ _ ↦ rfl⟩

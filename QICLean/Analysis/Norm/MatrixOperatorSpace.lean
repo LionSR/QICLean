@@ -168,7 +168,7 @@ instance (n : Type*) [Fintype n] [DecidableEq n] :
 
 instance (n : Type*) [Fintype n] [DecidableEq n] :
     FiniteDimensional ℂ (TNLean.MatrixCLM n) :=
-  (Module.End.toContinuousLinearMap (Matrix n n ℂ)).toLinearEquiv.finiteDimensional
+  ContinuousLinearMap.finiteDimensional
 
 instance (n : Type*) [Fintype n] [DecidableEq n] :
     IsUniformAddGroup (TNLean.MatrixCLM n) :=
@@ -203,7 +203,7 @@ instance instContinuousSMulComplexMatrixCLM
 
 instance (n : Type*) [Fintype n] [DecidableEq n] :
     CompleteSpace (TNLean.MatrixCLM n) :=
-  FiniteDimensional.complete ℂ (TNLean.MatrixCLM n)
+  FiniteDimensional.completeSpace ℂ (TNLean.MatrixCLM n)
 
 section MatrixCLMCompatibleSmul
 
@@ -333,7 +333,7 @@ theorem Matrix.norm_linearMap_trace_le_mul_norm
   classical
   have hentry : ∀ (M : Matrix (Fin D) (Fin D) ℂ) (p q : Fin D), ‖M p q‖ ≤ ‖M‖ := by
     intro M p q
-    rw [← coe_nnnorm, ← coe_nnnorm, NNReal.coe_le_coe, Matrix.linfty_opNNNorm_def]
+    rw [← coe_nnNorm, ← coe_nnNorm, NNReal.coe_le_coe, Matrix.linfty_opNNNorm_def]
     calc ‖M p q‖₊ ≤ ∑ j, ‖M p j‖₊ :=
           Finset.single_le_sum (f := fun j ↦ ‖M p j‖₊) (fun _ _ ↦ bot_le)
             (Finset.mem_univ q)
@@ -367,12 +367,12 @@ theorem Matrix.linfty_opNorm_le_of_forall_norm_apply_le {M : Matrix (Fin D) (Fin
   have hrow : ∀ i, (∑ j, ‖M i j‖₊) ≤ Real.toNNReal (D * B) := fun i ↦ by
     rw [← NNReal.coe_le_coe, NNReal.coe_sum, Real.coe_toNNReal _ hDB]
     calc ∑ j, (‖M i j‖₊ : ℝ) ≤ ∑ _j : Fin D, B :=
-          Finset.sum_le_sum fun j _ ↦ by rw [coe_nnnorm]; exact h i j
+          Finset.sum_le_sum fun j _ ↦ by rw [coe_nnNorm]; exact h i j
       _ = D * B := by simp
   have hsup : ‖M‖₊ ≤ Real.toNNReal (D * B) := by
     rw [Matrix.linfty_opNNNorm_def]
     exact Finset.sup_le fun i _ ↦ hrow i
-  rw [← coe_nnnorm, ← Real.coe_toNNReal _ hDB]
+  rw [← coe_nnNorm, ← Real.coe_toNNReal _ hDB]
   exact_mod_cast hsup
 
 end

@@ -288,7 +288,7 @@ theorem norm_trace_prod_add_sub_le_of_le (he : IsIdempotentElem e) (Z : ℕ → 
   have hρexp : (1 + 2 * z ^ 2) ^ M ≤ Real.exp y := by
     calc (1 + 2 * z ^ 2) ^ M ≤ Real.exp (2 * z ^ 2) ^ M := by
           gcongr; linarith [Real.add_one_le_exp (2 * z ^ 2)]
-      _ = Real.exp y := (Real.exp_nat_mul _ M).symm
+      _ = Real.exp y := (Real.exp_natCast_mul M _).symm
   have hρ1 := one_add_pow_sub_one_le_mul_exp (by positivity : 0 ≤ 2 * z ^ 2) M
   have hzM : z ^ M ≤ z ^ 2 := pow_le_pow_of_le_one hz0 (by linarith) hM
   have hexp1 : 1 ≤ Real.exp y := Real.one_le_exp hy

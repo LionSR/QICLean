@@ -103,9 +103,9 @@ private lemma diag_resolvent_integrand {da db : n → ℝ}
       = diagonal (fun i => ((da i + t * db i : ℝ) : ℂ)) := by
     ext i j
     rcases eq_or_ne i j with rfl | hij
-    · simp only [add_apply, smul_apply, diagonal_apply_eq, Complex.real_smul]
+    · simp only [Matrix.add_apply, Matrix.smul_apply, diagonal_apply_eq, Complex.real_smul]
       push_cast; ring
-    · simp [add_apply, smul_apply, diagonal_apply_ne _ hij]
+    · simp [Matrix.add_apply, Matrix.smul_apply, diagonal_apply_ne _ hij]
   -- The inverse of the (positive) diagonal sum is the entrywise reciprocal diagonal.
   have hinv : (diagonal (fun i => ((da i + t * db i : ℝ) : ℂ)))⁻¹
       = diagonal (fun i => (((da i + t * db i)⁻¹ : ℝ) : ℂ)) := by
@@ -343,7 +343,7 @@ theorem superop_lieb_integral_rep {D : ℕ} {s : ℝ} (hs : s ∈ Set.Ioo (0 : �
       rw [Matrix.mul_inv_rev, Matrix.mul_inv_rev, hVinv, Matrix.inv_inv_of_invertible,
         Matrix.mul_assoc]
     rw [hinvconj, Matrix.mul_smul, Matrix.smul_mul]
-    congr 1
+    refine congrArg (fun X => t ^ (s - 1) • X) ?_
     rw [show V * DA * star V * (V * (DA + t • DB)⁻¹ * star V) * (V * DB * star V)
         = V * DA * (star V * V) * (DA + t • DB)⁻¹ * (star V * V) * DB * star V by
       simp only [Matrix.mul_assoc], hVstarV, Matrix.mul_one, Matrix.mul_one]

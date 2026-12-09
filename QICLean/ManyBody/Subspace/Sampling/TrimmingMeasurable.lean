@@ -58,9 +58,8 @@ private theorem continuous_localLift (D : Finset V) :
     Continuous
         (ManyBody.place D : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ →
-      Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ) := by
-  unfold ManyBody.place Matrix.kroneckerMap
-  fun_prop
+      Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ) :=
+  (ManyBody.placeHom (X := fun v ↦ Fin (n v)) D).toLinearMap.continuous_of_finiteDimensional
 
 private theorem measurable_trimStep_of_measurable_trimProj {s : ℕ}
     (D : ℕ → Finset V) (xi : ℝ) (j : ℕ)

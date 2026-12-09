@@ -72,7 +72,7 @@ theorem exists_eigenspace_finrank_ge_two_of_sq_smul {L : Mat3} (hLh : L.IsHermit
     {α : ℝ} (hL2 : L * L = (α : ℂ) • (1 : Mat3)) :
     ∃ μ : ℂ, 2 ≤ Module.finrank ℂ (Module.End.eigenspace L.mulVecLin μ) := by
   let U : Mat3 := hLh.eigenvectorUnitary
-  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hLh.eigenvectorUnitary.2
+  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hLh.eigenvectorUnitary.property
   have hLspec : L = U * diagonal (RCLike.ofReal ∘ hLh.eigenvalues) * Uᴴ := by
     simpa only [U, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using hLh.spectral_theorem
   have heig_sq : ∀ j : Fin 3, (hLh.eigenvalues j) ^ 2 = α := fun j ↦ by
@@ -157,8 +157,8 @@ theorem exists_common_eigenvector_of_skew_quad {L₁ L₂ : Mat3} (hL₁h : L₁
       exact ⟨v, hvne, ⟨μ₁, Module.End.mem_eigenspace_iff.mp hv.1⟩,
         ⟨μ₂, Module.End.mem_eigenspace_iff.mp hv.2⟩⟩
     · let U : Mat3 := hL2sq_h.eigenvectorUnitary
-      have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hL2sq_h.eigenvectorUnitary.2
-      have hUUh : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hL2sq_h.eigenvectorUnitary.2
+      have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hL2sq_h.eigenvectorUnitary.property
+      have hUUh : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hL2sq_h.eigenvectorUnitary.property
       have hspec : L₂ * L₂ = U * diagonal (RCLike.ofReal ∘ hL2sq_h.eigenvalues) * Uᴴ := by
         simpa only [U, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using
           hL2sq_h.spectral_theorem
@@ -187,7 +187,7 @@ theorem exists_common_eigenvector_of_skew_quad {L₁ L₂ : Mat3} (hL₁h : L₁
       let v : Fin 3 → ℂ := U.col a₀
       have hvne : v ≠ 0 := fun h0 ↦ one_ne_zero <| by
         have := congrFun (congrFun hUhU a₀) a₀
-        simp only [mul_apply, conjTranspose_apply, one_apply_eq] at this
+        simp only [Matrix.mul_apply, conjTranspose_apply, one_apply_eq] at this
         rw [← this]; refine Finset.sum_eq_zero fun r _ ↦ ?_
         simp [show U r a₀ = 0 by simpa [v, col_apply] using congrFun h0 r]
       have hL2sq_v : (L₂ * L₂) *ᵥ v = lam₀ • v := by
@@ -285,7 +285,7 @@ theorem exists_common_eigenvector_of_skew_quad {L₁ L₂ : Mat3} (hL₁h : L₁
     have hM0 : M = 0 := by
       have hsumR : ∑ i : Fin 3, ∑ j : Fin 3, ‖M i j‖ ^ 2 = 0 := by
         have hC : ((∑ i : Fin 3, ∑ j : Fin 3, ‖M i j‖ ^ 2 : ℝ) : ℂ) = 0 := by
-          rw [← htrM2, trace]; simp only [diag_apply, mul_apply, Complex.ofReal_sum]
+          rw [← htrM2, trace]; simp only [diag_apply, Matrix.mul_apply, Complex.ofReal_sum]
           refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
           have hMji : M j i = star (M i j) := by
             simpa [conjTranspose_apply] using congrFun (congrFun hMh.symm j) i
@@ -308,6 +308,59 @@ theorem exists_common_eigenvector_of_skew_quad {L₁ L₂ : Mat3} (hL₁h : L₁
         ((smul_eq_zero.mp hdiff).resolve_left (mul_ne_zero two_ne_zero Complex.I_ne_zero))
     exact exists_common_eigenvector_of_comm hcomm
 
+/-- A self-adjoint subspace of \(M_3(\mathbb{C})\) of dimension at most \(3\) containing the
+identity is spanned by the identity and two self-adjoint matrices, and its self-adjoint part is
+their real span. -/
+private theorem exists_selfAdjoint_span_of_finrank_le_three {T : Submodule ℂ Mat3}
+    (hT3 : Module.finrank ℂ T ≤ 3) (hTadj : ∀ X ∈ T, Xᴴ ∈ T) (hI : (1 : Mat3) ∈ T) :
+    ∃ E₁ E₂ : Mat3, E₁ᴴ = E₁ ∧ E₂ᴴ = E₂ ∧
+      (∀ X ∈ hermitianSlice T,
+        ∃ r₀ r₁ r₂ : ℝ, X = (r₀ : ℂ) • (1 : Mat3) + (r₁ : ℂ) • E₁ + (r₂ : ℂ) • E₂) ∧
+      (∀ X ∈ T, ∃ c₀ c₁ c₂ : ℂ, X = c₀ • (1 : Mat3) + c₁ • E₁ + c₂ • E₂) := by
+  set TH := hermitianSlice T
+  have hTH_le3 : Module.finrank ℝ TH ≤ 3 := by rw [finrank_hermitianSlice T hTadj]; exact hT3
+  have hI_TH : (1 : Mat3) ∈ TH := ⟨hI, conjTranspose_one⟩
+  set S1 : Submodule ℝ ↥TH := Submodule.span ℝ {(⟨1, hI_TH⟩ : ↥TH)}
+  have hS1_dim : Module.finrank ℝ S1 = 1 :=
+    finrank_span_singleton (fun h0 ↦ (one_ne_zero : (1 : Mat3) ≠ 0) (congrArg Subtype.val h0))
+  have hex_step : ∀ S : Submodule ℝ ↥TH, ∃ E : ↥TH,
+      S ≠ ⊤ → Module.finrank ℝ S < Module.finrank ℝ ↥(S ⊔ Submodule.span ℝ ({E} : Set ↥TH)) :=
+    fun S ↦ by
+      by_cases htop : S = ⊤
+      · exact ⟨0, fun h ↦ absurd htop h⟩
+      · obtain ⟨E, hEnot⟩ : ∃ E : ↥TH, E ∉ S := by
+          by_contra hall; push Not at hall; exact htop (eq_top_iff.mpr fun x _ ↦ hall x)
+        refine ⟨E, fun _ ↦ Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne le_sup_left ?_)⟩
+        exact fun h ↦ hEnot (h ▸ Submodule.mem_sup_right (Submodule.mem_span_singleton_self E))
+  obtain ⟨E₁, hE₁⟩ := hex_step S1
+  set S2 : Submodule ℝ ↥TH := S1 ⊔ Submodule.span ℝ ({E₁} : Set ↥TH)
+  obtain ⟨E₂, hE₂⟩ := hex_step S2
+  set S3 : Submodule ℝ ↥TH := S2 ⊔ Submodule.span ℝ ({E₂} : Set ↥TH)
+  have hS3_top : S3 = ⊤ := by
+    by_cases h1 : S1 = ⊤
+    · exact eq_top_iff.mpr (h1 ▸ le_trans le_sup_left le_sup_left)
+    · by_cases h2 : S2 = ⊤
+      · exact eq_top_iff.mpr (h2 ▸ le_sup_left)
+      · have hd1 := hE₁ h1; have hd2 := hE₂ h2; have hle := Submodule.finrank_le S3
+        exact Submodule.eq_top_of_finrank_eq (by omega)
+  have hgen : ∀ X : ↥TH, ∃ r₀ r₁ r₂ : ℝ,
+      X.val = (r₀ : ℂ) • (1 : Mat3) + (r₁ : ℂ) • E₁.val + (r₂ : ℂ) • E₂.val := fun X ↦ by
+    obtain ⟨y, hy, z₂, hz₂, hyz⟩ :=
+      Submodule.mem_sup.mp (hS3_top.symm ▸ Submodule.mem_top : X ∈ S3)
+    obtain ⟨z₀, hz₀, z₁, hz₁, hz01⟩ := Submodule.mem_sup.mp hy
+    obtain ⟨r₀, rfl⟩ := Submodule.mem_span_singleton.mp hz₀
+    obtain ⟨r₁, rfl⟩ := Submodule.mem_span_singleton.mp hz₁
+    obtain ⟨r₂, rfl⟩ := Submodule.mem_span_singleton.mp hz₂
+    refine ⟨r₀, r₁, r₂, ?_⟩
+    have hval := congrArg Subtype.val (hz01.symm ▸ hyz)
+    ext i j; simpa [Complex.real_smul] using congrFun (congrFun hval.symm i) j
+  refine ⟨E₁.val, E₂.val, E₁.property.2, E₂.property.2, fun X hX ↦ hgen ⟨X, hX⟩, fun X hX ↦ ?_⟩
+  obtain ⟨hA, hB, hXeq⟩ := hermitianSlice_decomp hTadj X hX
+  obtain ⟨a₀, a₁, a₂, hAe⟩ := hgen ⟨_, hA⟩; obtain ⟨b₀, b₁, b₂, hBe⟩ := hgen ⟨_, hB⟩
+  dsimp only at hAe hBe
+  refine ⟨a₀ + Complex.I * b₀, a₁ + Complex.I * b₁, a₂ + Complex.I * b₂, ?_⟩
+  rw [hXeq, hAe, hBe]; ext i j; simp; ring
+
 /-- **Scalar \(3\)-dimensional Gram-span common-eigenvector theorem.**
 If a self-adjoint subspace \(T \subseteq M_3(\mathbb{C})\) of dimension at most \(3\) contains
 \(I_3\), \(U\), \(V\), and \(U^\dagger U + V^\dagger V\), then \(U\) and \(V\) share a common
@@ -317,52 +370,8 @@ theorem exists_common_eigenvector_of_scalar_gramSpan_le_three {T : Submodule ℂ
     (hI : (1 : Mat3) ∈ T) (hU : U ∈ T) (hV : V ∈ T) (hquad : Uᴴ * U + Vᴴ * V ∈ T) :
     ∃ v : Fin 3 → ℂ, v ≠ 0 ∧ (∃ μ : ℂ, U *ᵥ v = μ • v) ∧ (∃ ν : ℂ, V *ᵥ v = ν • v) := by
   set TH := hermitianSlice T
-  have hTH_le3 : Module.finrank ℝ TH ≤ 3 := by rw [finrank_hermitianSlice T hTadj]; exact hT3
-  have hI_TH : (1 : Mat3) ∈ TH := ⟨hI, conjTranspose_one⟩
-  have hex_span : ∃ E₁ E₂ : Mat3, E₁ᴴ = E₁ ∧ E₂ᴴ = E₂ ∧
-      (∀ X ∈ TH, ∃ r₀ r₁ r₂ : ℝ, X = (r₀ : ℂ) • (1 : Mat3) + (r₁ : ℂ) • E₁ + (r₂ : ℂ) • E₂) ∧
-      (∀ X ∈ T, ∃ c₀ c₁ c₂ : ℂ, X = c₀ • (1 : Mat3) + c₁ • E₁ + c₂ • E₂) := by
-    set S1 : Submodule ℝ ↥TH := Submodule.span ℝ {(⟨1, hI_TH⟩ : ↥TH)}
-    have hS1_dim : Module.finrank ℝ S1 = 1 :=
-      finrank_span_singleton (fun h0 ↦ (one_ne_zero : (1 : Mat3) ≠ 0) (congrArg Subtype.val h0))
-    have hex_step : ∀ S : Submodule ℝ ↥TH, ∃ E : ↥TH,
-        S ≠ ⊤ → Module.finrank ℝ S < Module.finrank ℝ ↥(S ⊔ Submodule.span ℝ ({E} : Set ↥TH)) :=
-      fun S ↦ by
-        by_cases htop : S = ⊤
-        · exact ⟨0, fun h ↦ absurd htop h⟩
-        · obtain ⟨E, hEnot⟩ : ∃ E : ↥TH, E ∉ S := by
-            by_contra hall; push Not at hall; exact htop (eq_top_iff.mpr fun x _ ↦ hall x)
-          refine ⟨E, fun _ ↦ Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne le_sup_left ?_)⟩
-          exact fun h ↦ hEnot (h ▸ Submodule.mem_sup_right (Submodule.mem_span_singleton_self E))
-    obtain ⟨E₁, hE₁⟩ := hex_step S1
-    set S2 : Submodule ℝ ↥TH := S1 ⊔ Submodule.span ℝ ({E₁} : Set ↥TH)
-    obtain ⟨E₂, hE₂⟩ := hex_step S2
-    set S3 : Submodule ℝ ↥TH := S2 ⊔ Submodule.span ℝ ({E₂} : Set ↥TH)
-    have hS3_top : S3 = ⊤ := by
-      by_cases h1 : S1 = ⊤
-      · exact eq_top_iff.mpr (h1 ▸ le_trans le_sup_left le_sup_left)
-      · by_cases h2 : S2 = ⊤
-        · exact eq_top_iff.mpr (h2 ▸ le_sup_left)
-        · have hd1 := hE₁ h1; have hd2 := hE₂ h2; have hle := Submodule.finrank_le S3
-          exact Submodule.eq_top_of_finrank_eq (by omega)
-    have hgen : ∀ X : ↥TH, ∃ r₀ r₁ r₂ : ℝ,
-        X.1 = (r₀ : ℂ) • (1 : Mat3) + (r₁ : ℂ) • E₁.1 + (r₂ : ℂ) • E₂.1 := fun X ↦ by
-      obtain ⟨y, hy, z₂, hz₂, hyz⟩ :=
-        Submodule.mem_sup.mp (hS3_top.symm ▸ Submodule.mem_top : X ∈ S3)
-      obtain ⟨z₀, hz₀, z₁, hz₁, hz01⟩ := Submodule.mem_sup.mp hy
-      obtain ⟨r₀, rfl⟩ := Submodule.mem_span_singleton.mp hz₀
-      obtain ⟨r₁, rfl⟩ := Submodule.mem_span_singleton.mp hz₁
-      obtain ⟨r₂, rfl⟩ := Submodule.mem_span_singleton.mp hz₂
-      refine ⟨r₀, r₁, r₂, ?_⟩
-      have hval := congrArg Subtype.val (hz01.symm ▸ hyz)
-      ext i j; simpa [Complex.real_smul] using congrFun (congrFun hval.symm i) j
-    refine ⟨E₁.1, E₂.1, E₁.2.2, E₂.2.2, fun X hX ↦ hgen ⟨X, hX⟩, fun X hX ↦ ?_⟩
-    obtain ⟨hA, hB, hXeq⟩ := hermitianSlice_decomp hTadj X hX
-    obtain ⟨a₀, a₁, a₂, hAe⟩ := hgen ⟨_, hA⟩; obtain ⟨b₀, b₁, b₂, hBe⟩ := hgen ⟨_, hB⟩
-    dsimp only at hAe hBe
-    refine ⟨a₀ + Complex.I * b₀, a₁ + Complex.I * b₁, a₂ + Complex.I * b₂, ?_⟩
-    rw [hXeq, hAe, hBe]; ext i j; simp; ring
-  obtain ⟨E₁, E₂, hE₁h, hE₂h, hTH_span, hT_span⟩ := hex_span
+  obtain ⟨E₁, E₂, hE₁h, hE₂h, hTH_span, hT_span⟩ :=
+    exists_selfAdjoint_span_of_finrank_le_three hT3 hTadj hI
   obtain ⟨u₀, a₁, a₂, hUeq⟩ := hT_span U hU
   obtain ⟨v₀, b₁, b₂, hVeq⟩ := hT_span V hV
   let U' : Mat3 := a₁ • E₁ + a₂ • E₂; let V' : Mat3 := b₁ • E₁ + b₂ • E₂

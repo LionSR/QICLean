@@ -138,7 +138,7 @@ is one by `Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one`. Source:
 Theorem 5.2, `eq:compression-one-choice`, `04-compression.tex`, lines 454–538. -/
 theorem integral_rectangularTraceNorm_gaussianPhysicalSource_le (circuit : SourceCircuit X₀ Y₀)
     (k : ℕ) (hk : 0 < k) (S : Finset circuit.sourceLocations)
-    (ξ ζ : ∀ e : S, circuit.branchLabels e.1.1)
+    (ξ ζ : ∀ e : S, circuit.branchLabels e.val.1)
     (lam : ∀ e : circuit.sourceLocations, circuit.branchLabels e.1 →
       Fin (min (circuit.sourceDims e).1 (circuit.sourceDims e).2) → ℝ)
     (hnonneg : ∀ e ξ j, 0 ≤ lam e ξ j) (hmass : ∀ e ξ, ∑ j, lam e ξ j = 1)
@@ -153,27 +153,27 @@ theorem integral_rectangularTraceNorm_gaussianPhysicalSource_le (circuit : Sourc
     (htausum : ∑ t, tau t = 1) (htau'sum : ∑ u, tau' u = 1) :
     (∫ ω, rectangularTraceNorm (partialTraceRight (K' * v'.op * G *
       halfWeightedBlockCombination tau tau' (Word.physicalFrameGramMatrix K x y v w F F')
-        (fun q ↦ ∏ e : S, sourceCorrection k (lam e.1 (ξ e)) (lam e.1 (ζ e))
-          (ω e.1 (ξ e, ζ e)) (q.1 e) (q.2 e)) * (K' * w'.op * G')ᴴ))
+        (fun q ↦ ∏ e : S, sourceCorrection k (lam e.val (ξ e)) (lam e.val (ζ e))
+          (ω e.val (ξ e, ζ e)) (q.1 e) (q.2 e)) * (K' * w'.op * G')ᴴ))
       ∂sourceGaussianLaw circuit k) ≤ (k : ℝ) ^ (-(S.card : ℝ) / 2) := by
   classical
-  let p := pairedProductProbability (fun e : S ↦ lam e.1 (ξ e))
-  let p' := pairedProductProbability (fun e : S ↦ lam e.1 (ζ e))
-  have hp : ∀ i, 0 ≤ p i := pairedProductProbability_nonneg _ (fun e ↦ hnonneg e.1 (ξ e))
-  have hp' : ∀ i, 0 ≤ p' i := pairedProductProbability_nonneg _ (fun e ↦ hnonneg e.1 (ζ e))
+  let p := pairedProductProbability (fun e : S ↦ lam e.val (ξ e))
+  let p' := pairedProductProbability (fun e : S ↦ lam e.val (ζ e))
+  have hp : ∀ i, 0 ≤ p i := pairedProductProbability_nonneg _ (fun e ↦ hnonneg e.val (ξ e))
+  have hp' : ∀ i, 0 ≤ p' i := pairedProductProbability_nonneg _ (fun e ↦ hnonneg e.val (ζ e))
   have hpsum : ∑ i : CorrectedSchmidtCoordinates circuit S, p i = 1 := by
-    convert sum_pairedProductProbability_eq_one (fun e : S ↦ lam e.1 (ξ e))
-      (fun e ↦ hmass e.1 (ξ e)) using 1
+    convert sum_pairedProductProbability_eq_one (fun e : S ↦ lam e.val (ξ e))
+      (fun e ↦ hmass e.val (ξ e)) using 1
     exact Finset.sum_congr (by ext; simp only [Finset.mem_univ]) fun _ _ ↦ rfl
   have hp'sum : ∑ i : CorrectedSchmidtCoordinates circuit S, p' i = 1 := by
-    convert sum_pairedProductProbability_eq_one (fun e : S ↦ lam e.1 (ζ e))
-      (fun e ↦ hmass e.1 (ζ e)) using 1
+    convert sum_pairedProductProbability_eq_one (fun e : S ↦ lam e.val (ζ e))
+      (fun e ↦ hmass e.val (ζ e)) using 1
     exact Finset.sum_congr (by ext; simp only [Finset.mem_univ]) fun _ _ ↦ rfl
   have hcov (q r : CorrectedSchmidtCoordinates circuit S × CorrectedSchmidtCoordinates circuit S) :
-      (∫ ω, (∏ e : S, sourceCorrection k (lam e.1 (ξ e)) (lam e.1 (ζ e))
-          (ω e.1 (ξ e, ζ e)) (q.1 e) (q.2 e)) *
-        conj (∏ e : S, sourceCorrection k (lam e.1 (ξ e)) (lam e.1 (ζ e))
-          (ω e.1 (ξ e, ζ e)) (r.1 e) (r.2 e)) ∂sourceGaussianLaw circuit k) =
+      (∫ ω, (∏ e : S, sourceCorrection k (lam e.val (ξ e)) (lam e.val (ζ e))
+          (ω e.val (ξ e, ζ e)) (q.1 e) (q.2 e)) *
+        conj (∏ e : S, sourceCorrection k (lam e.val (ξ e)) (lam e.val (ζ e))
+          (ω e.val (ξ e, ζ e)) (r.1 e) (r.2 e)) ∂sourceGaussianLaw circuit k) =
         if q = r then (((k : ℝ) ^ (-(S.card : ℝ)) * Real.sqrt (p q.1 * p' q.2) : ℝ) : ℂ)
         else 0 := by
     have hc := integral_sourceCorrection_product_mul_conj circuit k hk S ξ ζ lam hnonneg
@@ -181,8 +181,8 @@ theorem integral_rectangularTraceNorm_gaussianPhysicalSource_le (circuit : Sourc
     by_cases hqr : q = r <;> simpa only [← Prod.ext_iff, hqr, and_self, ↓reduceIte] using hc
   have h := Word.integral_rectangularTraceNorm_weightedPhysicalSource_le K x y v w F F' hK hv hw
     hF hF' K' v' w' G G' hK' hv' hw' hG hG' (sourceGaussianLaw circuit k) p p' tau tau'
-    (fun q ω ↦ ∏ e : S, sourceCorrection k (lam e.1 (ξ e)) (lam e.1 (ζ e))
-      (ω e.1 (ξ e, ζ e)) (q.1 e) (q.2 e)) ((k : ℝ) ^ (-(S.card : ℝ)))
+    (fun q ω ↦ ∏ e : S, sourceCorrection k (lam e.val (ξ e)) (lam e.val (ζ e))
+      (ω e.val (ξ e, ζ e)) (q.1 e) (q.2 e)) ((k : ℝ) ^ (-(S.card : ℝ)))
     hp hp' htau htau' hpsum hp'sum htausum htau'sum (Real.rpow_nonneg (Nat.cast_nonneg k) _)
     (fun q r ↦ integrable_sourceCorrection_product_mul_conj circuit k hk S ξ ζ lam hnonneg
       q.1 r.1 q.2 r.2) hcov
@@ -199,7 +199,7 @@ most `d² k ^ (-|S|/2)`**, `d` the number of affected physical indices. The fram
 `eq:compression-one-choice`, `04-compression.tex`, lines 454–538. -/
 theorem integrable_gaussianSeparatedPhysicalDensity_and_integral_le
     (circuit : SourceCircuit X₀ Y₀) (k : ℕ) (hk : 0 < k) (S : Finset circuit.sourceLocations)
-    (ξ ζ : ∀ e : S, circuit.branchLabels e.1.1)
+    (ξ ζ : ∀ e : S, circuit.branchLabels e.val.1)
     (lam : ∀ e : circuit.sourceLocations, circuit.branchLabels e.1 →
       Fin (min (circuit.sourceDims e).1 (circuit.sourceDims e).2) → ℝ)
     (hnonneg : ∀ e ξ j, 0 ≤ lam e ξ j) (hmass : ∀ e ξ, ∑ j, lam e ξ j = 1)
@@ -213,8 +213,8 @@ theorem integrable_gaussianSeparatedPhysicalDensity_and_integral_le
     (tau : T → ℝ) (tau' : U → ℝ) (htau : ∀ t, 0 ≤ tau t) (htau' : ∀ u, 0 ≤ tau' u)
     (htausum : ∑ t, tau t = 1) (htau'sum : ∑ u, tau' u = 1) :
     let M := fun ω : SourceGaussianSamples circuit k ↦ Word.separatedPhysicalDensity K v w F F'
-      tau tau' K' v' w' G G' (fun q ↦ ∏ e : S, sourceCorrection k (lam e.1 (ξ e))
-        (lam e.1 (ζ e)) (ω e.1 (ξ e, ζ e)) (q.1 e) (q.2 e))
+      tau tau' K' v' w' G G' (fun q ↦ ∏ e : S, sourceCorrection k (lam e.val (ξ e))
+        (lam e.val (ζ e)) (ω e.val (ξ e, ζ e)) (q.1 e) (q.2 e))
     Integrable (fun ω ↦ rectangularTraceNorm (M ω)) (sourceGaussianLaw circuit k) ∧
       (∫ ω, rectangularTraceNorm (M ω) ∂sourceGaussianLaw circuit k) ≤
         (Fintype.card Phys : ℝ) ^ 2 * (k : ℝ) ^ (-(S.card : ℝ) / 2) := by
@@ -224,8 +224,8 @@ theorem integrable_gaussianSeparatedPhysicalDensity_and_integral_le
     partialTraceRight (vecMulVec (Word.separatedPhysicalCoordinates K v F tau K' v' G q.1)
       (fun h ↦ conj (Word.separatedPhysicalCoordinates K w F' tau' K' w' G' q.2 h)))
   have hM (ω : SourceGaussianSamples circuit k) :
-      M ω = ∑ q, (∏ e : S, sourceCorrection k (lam e.1 (ξ e)) (lam e.1 (ζ e))
-        (ω e.1 (ξ e, ζ e)) (q.1 e) (q.2 e)) • R q := by
+      M ω = ∑ q, (∏ e : S, sourceCorrection k (lam e.val (ξ e)) (lam e.val (ζ e))
+        (ω e.val (ξ e, ζ e)) (q.1 e) (q.2 e)) • R q := by
     change partialTraceRightLM (∑ q, _ • vecMulVec _ _) = _
     simp only [map_sum, map_smul]
     rfl
@@ -236,8 +236,8 @@ theorem integrable_gaussianSeparatedPhysicalDensity_and_integral_le
       ((M ω).submatrix (fun i ↦ (x, i)) (fun j ↦ (y, j)))) (sourceGaussianLaw circuit k) := by
     have he (ω : SourceGaussianSamples circuit k) :
         (M ω).submatrix (fun i ↦ (x, i)) (fun j ↦ (y, j)) =
-          ∑ q, (∏ e : S, sourceCorrection k (lam e.1 (ξ e)) (lam e.1 (ζ e))
-            (ω e.1 (ξ e, ζ e)) (q.1 e) (q.2 e)) •
+          ∑ q, (∏ e : S, sourceCorrection k (lam e.val (ξ e)) (lam e.val (ζ e))
+            (ω e.val (ξ e, ζ e)) (q.1 e) (q.2 e)) •
             (R q).submatrix (fun i ↦ (x, i)) (fun j ↦ (y, j)) := by
       rw [hM]
       ext i j

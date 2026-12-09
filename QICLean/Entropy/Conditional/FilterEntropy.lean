@@ -223,7 +223,14 @@ theorem one_filter_entropy_bound [Nonempty X]
     congr 1
     dsimp only [b]
     field_simp [ne_of_gt hd]
-  exact h1.trans ((Real.rpow_le_rpow hnon h2 hd.le).trans_eq heq)
+  replace h2 : ∑ j : X × P, ∑ i : X × P, hA.eigenvalues i *
+      Complex.normSq ((hA.eigenvectorUnitary : Matrix (X × P) (X × P) ℂ) j i) *
+      Real.exp (b * (Real.log (hA.eigenvalues i) - Real.log (r j.2))) ≤
+      Real.exp (b * -conditionalEntropy W r +
+        3 * b ^ 2 * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)) := by
+    convert h2 using 0
+  refine le_trans ?_ ((Real.rpow_le_rpow hnon h2 hd.le).trans_eq heq)
+  convert h1 using 0
 
 end ConditionalCollision
 

@@ -312,8 +312,8 @@ private theorem liftUnitCircuit_spec :
     rw [qcccTraceLayer, Circuit.map_ofLayer, KrausFamily.map_apply]
     let hidx : Unique (Layer.ofOnsite (Γ := Γ) (G := KrausGate)
         fun s ↦ KrausFamily.traceRight (U s) Unit).Index :=
-      ⟨⟨(fun b ↦ absurd b.2 (Finset.notMem_empty _), fun _ ↦ ())⟩, fun i ↦
-        Prod.ext (funext fun b ↦ absurd b.2 (Finset.notMem_empty _)) (funext fun _ ↦ rfl)⟩
+      ⟨⟨(fun b ↦ absurd b.property (Finset.notMem_empty _), fun _ ↦ ())⟩, fun i ↦
+        Prod.ext (funext fun b ↦ absurd b.property (Finset.notMem_empty _)) (funext fun _ ↦ rfl)⟩
     let _ : Unique ((Layer.ofOnsite (Γ := Γ) (G := KrausGate)
         fun s ↦ KrausFamily.traceRight (U s) Unit).krausFamily KrausGate.ev).Index := hidx
     rw [Fintype.sum_unique]
@@ -533,6 +533,62 @@ theorem IsUnitaryCircuit.isQCccBlock {D : Finset S} {B T : ℕ}
     Matrix.smul_mul, smul_smul, star_star,
     Complex.mul_star_self_of_norm_eq_one u.norm_phase, one_smul]
 
+/-- Every branch of the preparation layer with trivial environments `Unit` is the basis
+inclusion of `Config X` into `Config (fun s ↦ X s × Unit)`. -/
+private theorem kraus_ofLayer_qcccPrepareLayer_unit
+    (q : (Circuit.ofLayer (qcccPrepareLayer (X := X) Γ fun _ ↦ ())).Index) :
+    (Circuit.ofLayer (qcccPrepareLayer (X := X) Γ fun _ ↦ ())).kraus KrausGate.ev q =
+      basisInclusion (Equiv.piCongrRight fun s ↦ Equiv.prodPUnit (X s)).symm.toEmbedding := by
+  let e : Config (fun s ↦ X s × Unit) ≃ Config X :=
+    Equiv.piCongrRight fun _ ↦ Equiv.prodPUnit _
+  ext w x
+  dsimp only [qcccPrepareLayer] at q ⊢
+  rw [Circuit.kraus_ofLayer, Layer.kraus_ofOnsite, piKronecker_apply]
+  simp only [KrausFamily.embed, basisInclusion, Matrix.submatrix_apply,
+    Matrix.one_apply, id_eq, Equiv.toEmbedding_apply]
+  by_cases h : w = e.symm x
+  · rw [ite_eq_left h]
+    exact Finset.prod_eq_one fun s _ ↦ ite_eq_left (congrFun h s)
+  · rw [ite_eq_right h]
+    obtain ⟨s, hs⟩ := Function.ne_iff.mp h
+    exact Finset.prod_eq_zero (Finset.mem_univ s) (ite_eq_right hs)
+
+/-- Every branch of the trace layer over trivial environments `Unit` is the adjoint of the
+basis inclusion of `Config X` into `Config (fun s ↦ X s × Unit)`. -/
+private theorem kraus_ofLayer_qcccTraceLayer_unit
+    (q : (Circuit.ofLayer (qcccTraceLayer Γ X (fun _ ↦ Unit))).Index) :
+    (Circuit.ofLayer (qcccTraceLayer Γ X (fun _ ↦ Unit))).kraus KrausGate.ev q =
+      (basisInclusion (Equiv.piCongrRight fun s ↦ Equiv.prodPUnit (X s)).symm.toEmbedding)ᴴ := by
+  let e : Config (fun s ↦ X s × Unit) ≃ Config X :=
+    Equiv.piCongrRight fun _ ↦ Equiv.prodPUnit _
+  ext x w
+  dsimp only [qcccTraceLayer] at q ⊢
+  rw [Circuit.kraus_ofLayer, Layer.kraus_ofOnsite, piKronecker_apply]
+  simp only [Matrix.conjTranspose_apply, basisInclusion, Matrix.submatrix_apply,
+    Matrix.one_apply, id_eq, Equiv.toEmbedding_apply]
+  by_cases h : w = e.symm x
+  · rw [ite_eq_left h, star_one]
+    refine Finset.prod_eq_one fun s _ ↦ ?_
+    have hs : w s = (x s, ()) := congrFun h s
+    have hu : q.fst.2 ⟨s, by simp [Layer.ofOnsite]⟩ = () := Subsingleton.elim _ ()
+    simp [Function.Embedding.sectL_apply, hs, hu]
+  · rw [ite_eq_right h, star_zero]
+    obtain ⟨s, hs⟩ := Function.ne_iff.mp h
+    refine Finset.prod_eq_zero (Finset.mem_univ s) ?_
+    have hne : w s ≠ (x s, ()) := hs
+    have hu : q.fst.2 ⟨s, by simp [Layer.ofOnsite]⟩ = () := Subsingleton.elim _ ()
+    simp [Function.Embedding.sectL_apply, hne, hu]
+
+omit [∀ s, DecidableEq (X s)] in
+/-- The rank-one projector onto a unit vector has trace one. -/
+private theorem trace_vecMulVec_ofLp_of_norm_eq_one {φ : EuclideanSpace ℂ (Config X)}
+    (hφ : ‖φ‖ = 1) : (vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))).trace = 1 := by
+  rw [Matrix.trace_vecMulVec]
+  have hinner : @inner ℂ _ _ φ φ = 1 := by
+    rw [inner_self_eq_norm_sq_to_K, hφ]; norm_num
+  simpa only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Pi.star_apply, mul_comm]
+    using hinner
+
 /-- **One-round measurement conversions embed into `2`-block `QCcc` protocols.** Every
 `IsOneRoundConversion Γ T₁ T₂ φ ψ` between normalized pure states on a system bounded by `B`
 outside `D` is realized on `|φ⟩⟨φ|` by a `2`-block `QCcc` protocol of per-block depth
@@ -557,7 +613,7 @@ theorem IsOneRoundConversion.exists_isQCccProtocol {D : Finset S} {B T₁ T₂ :
   let corr : ((s : S) → s ∈ M.toList → X s × Unit) →
       (s : S) → Matrix (X s × Unit) (X s × Unit) ℂ := fun f s ↦
     Matrix.reindex (Equiv.prodPUnit _).symm (Equiv.prodPUnit _).symm
-      (V (fun v ↦ (f v.1 (Finset.mem_toList.mpr v.2)).1) s)
+      (V (fun v ↦ (f v.val (Finset.mem_toList.mpr v.property)).1) s)
   have hcorr : ∀ f s, corr f s ∈ unitaryGroup (X s × Unit) ℂ := fun f s ↦
     submatrix_equiv_mem_unitary.mpr (hV _ s)
   let cLocc := seqMeasureCircuit (Γ := Γ) M.toList corr
@@ -588,45 +644,17 @@ theorem IsOneRoundConversion.exists_isQCccProtocol {D : Finset S} {B T₁ T₂ :
     intro p
     have hprep_kr : ∀ q : (Circuit.ofLayer (qcccPrepareLayer (X := X) Γ fun _ ↦ ())).Index,
         (Circuit.ofLayer (qcccPrepareLayer (X := X) Γ fun _ ↦ ())).kraus KrausGate.ev q =
-          basisInclusion e.symm.toEmbedding := by
-      intro q
-      ext w x
-      dsimp only [qcccPrepareLayer] at q ⊢
-      rw [Circuit.kraus_ofLayer, Layer.kraus_ofOnsite, piKronecker_apply]
-      simp only [KrausFamily.embed, basisInclusion, Matrix.submatrix_apply,
-        Matrix.one_apply, id_eq, Equiv.toEmbedding_apply]
-      by_cases h : w = e.symm x
-      · rw [ite_eq_left h]
-        exact Finset.prod_eq_one fun s _ ↦ ite_eq_left (congrFun h s)
-      · rw [ite_eq_right h]
-        obtain ⟨s, hs⟩ := Function.ne_iff.mp h
-        exact Finset.prod_eq_zero (Finset.mem_univ s) (ite_eq_right hs)
+          basisInclusion e.symm.toEmbedding :=
+        kraus_ofLayer_qcccPrepareLayer_unit
     have htrace_kr : ∀ q : (Circuit.ofLayer (qcccTraceLayer Γ X (fun _ ↦ Unit))).Index,
         (Circuit.ofLayer (qcccTraceLayer Γ X (fun _ ↦ Unit))).kraus KrausGate.ev q =
-          (basisInclusion e.symm.toEmbedding)ᴴ := by
-      intro q
-      ext x w
-      dsimp only [qcccTraceLayer] at q ⊢
-      rw [Circuit.kraus_ofLayer, Layer.kraus_ofOnsite, piKronecker_apply]
-      simp only [Matrix.conjTranspose_apply, basisInclusion, Matrix.submatrix_apply,
-        Matrix.one_apply, id_eq, Equiv.toEmbedding_apply]
-      by_cases h : w = e.symm x
-      · rw [ite_eq_left h, star_one]
-        refine Finset.prod_eq_one fun s _ ↦ ?_
-        have hs : w s = (x s, ()) := congrFun h s
-        have hu : q.fst.2 ⟨s, by simp [Layer.ofOnsite]⟩ = () := Subsingleton.elim _ ()
-        simp [Function.Embedding.sectL_apply, hs, hu]
-      · rw [ite_eq_right h, star_zero]
-        obtain ⟨s, hs⟩ := Function.ne_iff.mp h
-        refine Finset.prod_eq_zero (Finset.mem_univ s) ?_
-        have hne : w s ≠ (x s, ()) := hs
-        have hu : q.fst.2 ⟨s, by simp [Layer.ofOnsite]⟩ = () := Subsingleton.elim _ ()
-        simp [Function.Embedding.sectL_apply, hne, hu]
+          (basisInclusion e.symm.toEmbedding)ᴴ :=
+        kraus_ofLayer_qcccTraceLayer_unit
     rw [Circuit.kraus_comp, Circuit.kraus_comp, Circuit.kraus_comp, hprep_kr, htrace_kr,
       liftUnitCircuit_kraus u.toCircuit]
     obtain ⟨f, hf⟩ := exists_outcome_kraus_seqMeasureCircuit M.toList M.nodup_toList corr _
     rw [hf]
-    let m : RegionConfig X M := fun v ↦ (f v.1 (Finset.mem_toList.mpr v.2)).1
+    let m : RegionConfig X M := fun v ↦ (f v.val (Finset.mem_toList.mpr v.property)).1
     have hconj :
         (basisInclusion e.symm.toEmbedding)ᴴ *
           (piKronecker (corr f) *
@@ -642,27 +670,27 @@ theorem IsOneRoundConversion.exists_isQCccProtocol {D : Finset S} {B T₁ T₂ :
       · rw [Finset.sum_eq_single (e.symm y)]
         · rw [Finset.sum_eq_single (e.symm x)]
           · have h1 : (∀ s (hs : s ∈ M.toList), (e.symm x) s = f s hs) ↔
-                (fun v : {v // v ∈ M} ↦ x v.1) = m := by
+                (fun v : {v // v ∈ M} ↦ x v.val) = m := by
               constructor
               · intro hall
                 funext v
-                exact congrArg Prod.fst (hall v.1 (Finset.mem_toList.mpr v.2))
+                exact congrArg Prod.fst (hall v.val (Finset.mem_toList.mpr v.property))
               · intro hm s hs
                 exact Prod.ext (congrFun hm ⟨s, Finset.mem_toList.mp hs⟩) rfl
             have hcorr_eq : (∏ s : S, corr f s ((e.symm y) s) ((e.symm x) s)) =
                 ∏ s : S, V m s (y s) (x s) := rfl
-            by_cases hxm : (fun v : {v // v ∈ M} ↦ x v.1) = m
+            by_cases hxm : (fun v : {v // v ∈ M} ↦ x v.val) = m
             · have hsum_rhs : ∑ z : Config X,
                   (∏ s : S, V m s (y s) (z s)) *
                     (if ∀ v ∉ M, z v = x v then
-                      if m = (fun v : {v // v ∈ M} ↦ z v.1) ∧ m = (fun v : {v // v ∈ M} ↦ x v.1)
+                      if m = (fun v : {v // v ∈ M} ↦ z v.val) ∧ m = (fun v : {v // v ∈ M} ↦ x v.val)
                       then (1 : ℂ) else 0 else 0) =
                   ∏ s : S, V m s (y s) (x s) := by
                 rw [Finset.sum_eq_single x]
                 · simp [hxm]
                 · intro z _ hzx
                   by_cases h1' : ∀ v ∉ M, z v = x v
-                  · by_cases h2' : m = (fun v : {v // v ∈ M} ↦ z v.1)
+                  · by_cases h2' : m = (fun v : {v // v ∈ M} ↦ z v.val)
                     · exfalso
                       apply hzx
                       funext v
@@ -678,7 +706,7 @@ theorem IsOneRoundConversion.exists_isQCccProtocol {D : Finset S} {B T₁ T₂ :
             · have hsum_rhs : ∑ z : Config X,
                   (∏ s : S, V m s (y s) (z s)) *
                     (if ∀ v ∉ M, z v = x v then
-                      if m = (fun v : {v // v ∈ M} ↦ z v.1) ∧ m = (fun v : {v // v ∈ M} ↦ x v.1)
+                      if m = (fun v : {v // v ∈ M} ↦ z v.val) ∧ m = (fun v : {v // v ∈ M} ↦ x v.val)
                       then (1 : ℂ) else 0 else 0) = 0 :=
                 Finset.sum_eq_zero fun z _ ↦ by simp [Ne.symm hxm]
               rw [hsum_rhs]
@@ -740,20 +768,13 @@ theorem IsOneRoundConversion.exists_isQCccProtocol {D : Finset S} {B T₁ T₂ :
   have hsum_z : (∑ p : cTot.Index, z p * star (z p)) = 1 := by
     have htr_lhs : (Φ (vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)))).trace = 1 := by
       have htp : IsKrausCPTP Φ := hΦ_prot.isKrausCPTP
-      rw [htp.trace_map, Matrix.trace_vecMulVec]
-      have hinner : @inner ℂ _ _ φ φ = 1 := by
-        rw [inner_self_eq_norm_sq_to_K, hφ]; norm_num
-      simpa only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Pi.star_apply, mul_comm]
-        using hinner
+      rw [htp.trace_map]
+      exact trace_vecMulVec_ofLp_of_norm_eq_one hφ
     have htr_rhs : (Φ (vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)))).trace =
         (∑ p : cTot.Index, z p * star (z p)) * 1 := by
       rw [hΦ_apply, Matrix.trace_sum]
-      have hψ_dot : (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))).trace = 1 := by
-        rw [Matrix.trace_vecMulVec]
-        have hinner : @inner ℂ _ _ ψ ψ = 1 := by
-          rw [inner_self_eq_norm_sq_to_K, hψ]; norm_num
-        simpa only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Pi.star_apply, mul_comm]
-          using hinner
+      have hψ_dot : (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))).trace = 1 :=
+        trace_vecMulVec_ofLp_of_norm_eq_one hψ
       calc
         ∑ p : cTot.Index, (vecMulVec ((U' * cTot.kraus KrausGate.ev p) *ᵥ WithLp.ofLp φ)
             (star ((U' * cTot.kraus KrausGate.ev p) *ᵥ WithLp.ofLp φ))).trace

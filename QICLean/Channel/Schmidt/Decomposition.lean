@@ -167,8 +167,8 @@ theorem exists_schmidtDecomposition_of_le (h : dA ≤ dB) (ψ : Fin dA × Fin dB
         exact hkl (Fin.ext (Fin.ext_iff.mp hll).symm)
       rw [ite_eq_right hlk, ite_eq_right (by simpa [Subtype.ext_iff] using hkl), mul_zero]
   -- extend the conjugated normalized images to an orthonormal basis of `ℂ^dB`
-  obtain ⟨f, hf⟩ :=
-    hvortho.exists_orthonormalBasis_extension_of_card_eq finrank_euclideanSpace
+  obtain ⟨f, hf⟩ := hvortho.exists_orthonormalBasis_extension_of_card_eq
+    (finrank_euclideanSpace (𝕜 := ℂ) (ι := Fin dB))
   -- the `b`-th Fourier coefficient of `C *ᵥ single b` in the basis `e`
   have hstar : ∀ x : Fin dA → ℂ, star (Cᴴ *ᵥ x) = star x ᵥ* C := fun x ↦ by
     rw [Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose]

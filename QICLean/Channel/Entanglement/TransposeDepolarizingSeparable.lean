@@ -191,8 +191,8 @@ theorem one_add_swapMatrix_eq_fourthPhaseGram_average :
     intro z _
     simp only [kroneckerMap_apply, fourthPhaseGram, vecMulVec_apply, fourthPhaseMonomial]
     ring
-  rw [Matrix.add_apply, Matrix.add_apply, smul_apply, smul_eq_mul, hm, sum_fourthPhaseMonomial,
-    phaseDiagonalCorrection_apply, Matrix.one_apply, swapMatrix_apply]
+  rw [Matrix.add_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hm,
+    sum_fourthPhaseMonomial, phaseDiagonalCorrection_apply, Matrix.one_apply, swapMatrix_apply]
   simp only [Prod.mk.injEq]
   by_cases hd : i = j ∧ k = l <;> by_cases hs : i = l ∧ k = j
   · have hh : i = j ∧ i = k ∧ i = l := ⟨hd.1, hd.1.trans hs.2.symm, hs.1⟩

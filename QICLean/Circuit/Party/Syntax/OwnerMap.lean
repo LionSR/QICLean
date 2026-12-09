@@ -235,14 +235,15 @@ omit [DecidableEq P] in
 form an empty type. -/
 instance isEmpty_affectedOwner_true_eq_none :
     IsEmpty {p : P // affectedOwner (fun _ ↦ true) p = none} :=
-  ⟨fun p ↦ affectedOwner_true_ne_none p.1 p.2⟩
+  ⟨fun p ↦ affectedOwner_true_ne_none p.val p.property⟩
 
 /-- When every party is affected, the exterior block contains no party, so it has exactly one
 configuration. Source: Theorem 5.2, `04-compression.tex`, lines 357–361. -/
 @[instance_reducible] def uniqueBlockSystemNone [Fintype P] (X : P → Type) :
     Unique (ManyBody.blockSystem (affectedOwner fun _ : P ↦ true) X none) :=
   haveI : IsEmpty {v // v ∈ ManyBody.blockPreimage (affectedOwner fun _ : P ↦ true) {none}} :=
-    ⟨fun v ↦ affectedOwner_true_ne_none v.1 ((ManyBody.mem_blockPreimage_singleton _).mp v.2)⟩
+    ⟨fun v ↦ affectedOwner_true_ne_none v.val
+      ((ManyBody.mem_blockPreimage_singleton _).mp v.property)⟩
   Pi.uniqueOfIsEmpty _
 
 end QuantumCircuit.Party

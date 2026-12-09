@@ -47,7 +47,6 @@ Source: Wolf (2012), Chapter 8, Eq. (8.104), lines 1197--1215.
 * `nilpotentShift_pow_D_eq_zero` -- $N^D=0$.
 * `jordanBlock` -- the Jordan block $J_D(\lambda) = \lambda I + N$.
 * `jordanBlock_pow` -- truncated binomial expansion of $J_D(\lambda)^n$.
-* `norm_apply_le_l2_opNorm` -- the largest singular value dominates every entry.
 * `conjTranspose_nilpotentShift_mul_self` -- $N^{\dagger}N=\operatorname{diag}(0,1,\dots,1)$.
 * `l2_opNorm_nilpotentShift_le_one` -- $\|N\|_\infty \le 1$.
 * `l2_opNorm_nilpotentShift_pow_le_one` -- $\|N^k\|_\infty \le 1$.
@@ -306,20 +305,6 @@ end JordanBlock
 section OperatorNorm
 
 open scoped Matrix.Norms.L2Operator
-
-/-- The largest singular value dominates every entry: $|A_{i,j}| \le \|A\|_\infty$.
-Evaluating the associated Euclidean operator on the $j$-th standard basis vector
-returns the $j$-th column of $A$, whose $i$-th coordinate is $A_{i,j}$.
-Source: Wolf (2012), Chapter 8, lines 1213--1214. -/
-lemma norm_apply_le_l2_opNorm {n : Type*} [Fintype n] [DecidableEq n]
-    (A : Matrix n n ℂ) (i j : n) : ‖A i j‖ ≤ ‖A‖ := by
-  set x : EuclideanSpace ℂ n := PiLp.single 2 j (1 : ℂ) with hxdef
-  have hx : ‖x‖ = 1 := by simp [hxdef]
-  have hcol : ‖toEuclideanCLM (n := n) (𝕜 := ℂ) A x‖ ≤ ‖A‖ := by
-    have h := (toEuclideanCLM (n := n) (𝕜 := ℂ) A).le_opNorm x
-    rwa [hx, mul_one, l2_opNorm_toEuclideanCLM] at h
-  refine le_trans (le_of_eq ?_) ((PiLp.norm_apply_le _ i).trans hcol)
-  simp [hxdef, PiLp.ofLp_single]
 
 /-- The Gram matrix of the nilpotent shift is the diagonal projection that kills
 the first coordinate: $N^{\dagger}N = \operatorname{diag}(0,1,\dots,1)$. -/

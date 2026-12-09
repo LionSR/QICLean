@@ -77,7 +77,7 @@ instance instFintypeSourceLocations (w : SourceCircuit X Y) : Fintype w.sourceLo
 def endpoints : {X Y : P → Type} → (w : SourceCircuit X Y) → w.sourceLocations → P × P
   | _, _, PartyCircuit.done _ => fun e ↦ Empty.elim e.1
   | _, _, PartyCircuit.gate _ _ g => fun e ↦
-    ((g.gate.slots.get e.2).left.1, (g.gate.slots.get e.2).right.1)
+    ((g.gate.slots.get e.2).left.val, (g.gate.slots.get e.2).right.val)
   | _, _, PartyCircuit.localOp _ _ _ => fun e ↦ Empty.elim e.1
   | _, _, PartyCircuit.localOps _ => fun e ↦ Empty.elim e.1
   | _, _, PartyCircuit.comp c c' => fun
@@ -91,7 +91,7 @@ theorem endpoints_mem_participants : {X Y : P → Type} → (w : SourceCircuit X
       (w.endpoints e).1 ∈ w.participants e.1 ∧ (w.endpoints e).2 ∈ w.participants e.1
   | _, _, PartyCircuit.done _, e => Empty.elim e.1
   | _, _, PartyCircuit.gate _ _ g, e =>
-    ⟨(g.gate.slots.get e.2).left.2, (g.gate.slots.get e.2).right.2⟩
+    ⟨(g.gate.slots.get e.2).left.property, (g.gate.slots.get e.2).right.property⟩
   | _, _, PartyCircuit.localOp _ _ _, e => Empty.elim e.1
   | _, _, PartyCircuit.localOps _, e => Empty.elim e.1
   | _, _, PartyCircuit.comp c c', e => match e with
@@ -206,7 +206,7 @@ omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
 theorem endpoints_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : PreparedGate D X Y)
     (e : sourceLocations (PartyCircuit.gate D hY g : SourceCircuit X Y)) :
     endpoints (PartyCircuit.gate D hY g : SourceCircuit X Y) e =
-      ((g.gate.slots.get e.2).left.1, (g.gate.slots.get e.2).right.1) :=
+      ((g.gate.slots.get e.2).left.val, (g.gate.slots.get e.2).right.val) :=
   rfl
 
 /-- A source position of the first part of a composition keeps its endpoints. -/

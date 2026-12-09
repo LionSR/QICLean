@@ -131,7 +131,7 @@ private noncomputable def mapCells (L : Layer Γ G X Y) (D : L.cells → Finset 
   cells := L.cells.map h.cellMap
   pairwiseDisjoint := h.pairwiseDisjoint_map L.pairwiseDisjoint
   gate b' := Eq.ndrec (motive := fun R ↦ G' R X' Y') (g ((L.cells.equivMap h.cellMap).symm b'))
-    ((hD _).trans (congrArg (fun c ↦ Γ'.cell c.1)
+    ((hD _).trans (congrArg (fun c ↦ Γ'.cell c.val)
       ((L.cells.equivMap h.cellMap).apply_symm_apply b')))
   onsite := o
 
@@ -193,7 +193,7 @@ private theorem forall_gate_mapCells {ev' : Interpretation G'} [∀ s, Fintype (
     (b' : (L.mapCells h D hD g o).cells) :
     P (⟨GateFamily.Outcome ((L.mapCells h D hD g o).gate b'),
       ev' ((L.mapCells h D hD g o).gate b')⟩ :
-        KrausFamily (RegionConfig X' (Γ'.cell b'.1)) (RegionConfig Y' (Γ'.cell b'.1))) :=
+        KrausFamily (RegionConfig X' (Γ'.cell b'.val)) (RegionConfig Y' (Γ'.cell b'.val))) :=
   prop_ndrec _ _ (hg _)
 
 end Layer
@@ -403,7 +403,7 @@ private theorem cell_mapGate (b : Γ.Cell) : Γ.cell b = Δ.cell (h.cellMap b) :
 systems. -/
 noncomputable def mapGate (L : Layer Γ G₁ X Y) : Layer Δ G₂ X Y :=
   L.mapCells h (fun b ↦ Γ.cell b) (fun b ↦ cell_mapGate h b) (fun b ↦ φ.map (L.gate b))
-    fun s ↦ L.onsite ⟨s.1, fun hs ↦ s.2 ((mem_biUnion_mapGate h L s.1).mpr hs)⟩
+    fun s ↦ L.onsite ⟨s.val, fun hs ↦ s.property ((mem_biUnion_mapGate h L s.val).mpr hs)⟩
 
 /-- The Kraus indices of a layer with its cells and gates moved. -/
 noncomputable def mapGateIndexEquiv (L : Layer Γ G₁ X Y) : (L.mapGate h φ).Index ≃ L.Index :=
@@ -541,16 +541,16 @@ private theorem extendConfigEquiv_snd (X : S → Type) (z : Config (extendSystem
 /-- The configurations of the image of a region. -/
 noncomputable def extendRegionEquiv (X : S → Type) (D : Finset S) :
     RegionConfig (extendSystem e W X) (D.map (siteEmb e)) ≃ RegionConfig X D :=
-  (Equiv.piCongrLeft (fun v' : D.map (siteEmb e) ↦ extendSystem e W X v'.1)
-    (D.equivMap (siteEmb e))).symm.trans (Equiv.piCongrRight fun v ↦ extendSiteEquiv e W X v.1)
+  (Equiv.piCongrLeft (fun v' : D.map (siteEmb e) ↦ extendSystem e W X v'.val)
+    (D.equivMap (siteEmb e))).symm.trans (Equiv.piCongrRight fun v ↦ extendSiteEquiv e W X v.val)
 
 private theorem extendRegionEquiv_restrict {Z : S → Type} (D : Finset S)
     (z : Config (extendSystem e W Z)) :
-    extendRegionEquiv e W Z D (fun v : D.map (siteEmb e) ↦ z v.1) =
-      fun v : D ↦ (extendConfigEquiv e W Z z).1 v.1 := by
+    extendRegionEquiv e W Z D (fun v : D.map (siteEmb e) ↦ z v.val) =
+      fun v : D ↦ (extendConfigEquiv e W Z z).1 v.val := by
   funext v
-  change extendSiteEquiv e W Z v.1 (z (e.symm (.inl v.1))) =
-    (Equiv.piCongrLeft (fun t ↦ Sum.elim Z W t) e z) (.inl v.1)
+  change extendSiteEquiv e W Z v.val (z (e.symm (.inl v.val))) =
+    (Equiv.piCongrLeft (fun t ↦ Sum.elim Z W t) e z) (.inl v.val)
   rw [Equiv.piCongrLeft_apply_eq_cast]
   rfl
 
@@ -618,15 +618,16 @@ at the idle sites. -/
 noncomputable def mapSites (L : Layer Γ G X Y) :
     Layer Γ' G' (extendSystem e W X) (extendSystem e W Y) :=
   L.mapCells h (fun b ↦ (Γ.cell b).map (siteEmb e)) (fun b ↦ (h.cell_cellMap b).symm)
-    (fun b ↦ φ.map (L.gate b)) fun s' ↦ extendOnsite W L (e s') (not_mem_of_mapSites e h L s'.2)
+    (fun b ↦ φ.map (L.gate b)) fun s' ↦
+      extendOnsite W L (e s') (not_mem_of_mapSites e h L s'.property)
 
 /-- The free sites of the layer and the idle sites are the free sites of the moved layer. -/
 private noncomputable def freeEquiv (L : Layer Γ G X Y) : L.Free ⊕ R ≃ (L.mapSites e W h φ).Free :=
   Equiv.ofBijective
-    (Sum.elim (fun s ↦ ⟨siteEmb e s.1, fun hmem ↦ by
+    (Sum.elim (fun s ↦ ⟨siteEmb e s.val, fun hmem ↦ by
         rw [show (L.mapSites e W h φ).cells = L.cells.map h.cellMap from rfl, h.biUnion_map]
           at hmem
-        exact s.2 ((Finset.mem_map' _).mp hmem)⟩)
+        exact s.property ((Finset.mem_map' _).mp hmem)⟩)
       (fun r ↦ ⟨e.symm (.inr r), fun hmem ↦ by
         rw [show (L.mapSites e W h φ).cells = L.cells.map h.cellMap from rfl, h.biUnion_map]
           at hmem
@@ -650,12 +651,12 @@ private noncomputable def freeEquiv (L : Layer Γ G X Y) : L.Free ⊕ R ≃ (L.m
 
 omit [Fintype S] [Fintype S'] [∀ r, Fintype (W r)] in
 private theorem freeEquiv_inl (L : Layer Γ G X Y) (a : L.Free) :
-    e (L.freeEquiv e W h φ (.inl a)).1 = .inl a.1 :=
+    e (L.freeEquiv e W h φ (.inl a)).val = .inl a.val :=
   e.apply_symm_apply _
 
 omit [Fintype S] [Fintype S'] [∀ r, Fintype (W r)] in
 private theorem freeEquiv_inr (L : Layer Γ G X Y) (r : R) :
-    e (L.freeEquiv e W h φ (.inr r)).1 = .inr r :=
+    e (L.freeEquiv e W h φ (.inr r)).val = .inr r :=
   e.apply_symm_apply _
 
 /-- The Kraus indices of the onsite family of the moved layer at a site of `S`. -/
@@ -727,7 +728,7 @@ theorem kraus_mapSites [Fintype R] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X
       rfl
     · refine (Finset.prod_congr rfl fun r _ ↦
         extendOnsite_op_inr W L _ (L.freeEquiv_inr e W h φ r) _ _ _).trans ?_
-      simp only [one_apply, Finset.prod_boole, Finset.mem_univ, true_implies]
+      simp only [Matrix.one_apply, Finset.prod_boole, Finset.mem_univ, true_implies]
       refine if_congr ?_ rfl rfl
       rw [funext_iff]
       simp only [extendConfigEquiv_snd]

@@ -48,8 +48,6 @@ an element of the relative commutant, and the inclusion at lines 1306--1314 (equ
 
 * `Matrix.isSimpleModule_pi` -- the defining module of a full matrix algebra over a field is
   simple.
-* `IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule` -- any two simple modules over a
-  simple Artinian ring are isomorphic.
 * `Matrix.AlgHom.size_eq_of_centralizer_range_eq_bot` -- a unital homomorphism of full complex
   matrix algebras with scalar relative commutant has equal source and target sizes.
 * `Matrix.AlgHom.surjective_of_centralizer_range_eq_bot` -- such a homomorphism is onto.
@@ -82,23 +80,6 @@ lemma Matrix.isSimpleModule_pi {n : Type*} [Fintype n] [DecidableEq n] [Nonempty
       map_add' := fun _ _ => rfl
       map_smul' := fun A v => by simp [Matrix.toLinAlgEquiv'_apply] }
   exact (l.isSimpleModule_iff_of_bijective Function.bijective_id).2 inferInstance
-
-/-- Any two simple modules over a simple Artinian ring are isomorphic.
-
-Both are isomorphic to simple left ideals, and over a simple Artinian ring the regular module
-is isotypic, so its simple left ideals are mutually isomorphic. This is the general form of
-the property of `M_d` that Schumacher and Werner invoke as the uniqueness of the irreducible
-representation (`LionSR/TNLean/Papers/quant-ph_0405174/qca.tex`, lines 2112--2114). -/
-lemma IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule
-    (R : Type*) [Ring R] [IsSimpleRing R] [IsArtinianRing R]
-    (M : Type*) [AddCommGroup M] [Module R M] [IsSimpleModule R M]
-    (N : Type*) [AddCommGroup N] [Module R N] [IsSimpleModule R N] :
-    Nonempty (M ≃ₗ[R] N) := by
-  obtain ⟨I, ⟨eM⟩⟩ := IsSemisimpleRing.exists_linearEquiv_ideal_of_isSimpleModule R M
-  obtain ⟨J, ⟨eN⟩⟩ := IsSemisimpleRing.exists_linearEquiv_ideal_of_isSimpleModule R N
-  have : IsSimpleModule R I := IsSimpleModule.congr eM.symm
-  have : IsSimpleModule R J := IsSimpleModule.congr eN.symm
-  exact ⟨eM.trans ((IsSimpleRing.isIsotypic R R J I).some.trans eN.symm)⟩
 
 namespace Matrix.AlgHom
 
@@ -136,8 +117,7 @@ theorem size_eq_of_centralizer_range_eq_bot
     have hTv : ∀ v, (LinearMap.toMatrix' (((W.projection W' hW').restrictScalars ℂ))) *ᵥ v
         = W.projection W' hW' v := by
       intro v
-      rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
-      rfl
+      exact LinearMap.toMatrix'_mulVec _ v
     have hmem : LinearMap.toMatrix' ((W.projection W' hW').restrictScalars ℂ) ∈
         Subalgebra.centralizer ℂ (Set.range Φ) := by
       rintro _ ⟨A, rfl⟩

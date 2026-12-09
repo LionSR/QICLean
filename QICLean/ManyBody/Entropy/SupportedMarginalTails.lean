@@ -134,7 +134,7 @@ private theorem cut_transport (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (D i)
     convert h1 using 1
     rw [hsum]
     ext a b
-    simp [reindex_apply, Matrix.sub_apply, Matrix.smul_apply, one_apply, vecMulVec_apply]
+    simp [reindex_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, vecMulVec_apply]
 
 /-- **Lemma 3.1, moment bound.** Let `𝓗 = ⊗_{v ∈ V} ℂ^{n_v}` and `H = ∑_i h_i`, where
 each `h_i` is Hermitian, supported on `D_i`, and `‖h_i‖ ≤ c₀` with `c₀ ≥ 0`. Let `Ψ` be a
@@ -224,12 +224,12 @@ private theorem ManyBody.ChainInteraction.log_surprisalMoment_region_le
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
     (X : Finset (Fin L)) {u : ℝ}
     (hu : |u| ≤ Entropy.tailRadius (J / Δ)
-      (ManyBody.cutLogBudget (fun Y : ChainSupport L R ↦ Y.1) (fun _ ↦ q) X)) :
+      (ManyBody.cutLogBudget (fun Y : ChainSupport L R ↦ Y.val) (fun _ ↦ q) X)) :
     Real.log (Entropy.surprisalMoment
       (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) X Ω).eigenvalues u) ≤
     u * ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω X +
       512 * Real.exp 1 * (J / Δ) *
-        ManyBody.cutLogBudget (fun Y : ChainSupport L R ↦ Y.1) (fun _ ↦ q) X * u ^ 2 := by
+        ManyBody.cutLogBudget (fun Y : ChainSupport L R ↦ Y.val) (fun _ ↦ q) X * u ^ 2 := by
   have heig : toEuclideanLin h.hamiltonian Ω = (E₀ : ℂ) • Ω :=
     ManyBody.mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self Ω)
   have hgap := hgap.posSemidef_sub_smul_one

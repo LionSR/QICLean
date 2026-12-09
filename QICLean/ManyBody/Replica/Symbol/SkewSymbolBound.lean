@@ -223,7 +223,7 @@ theorem equiv_apply (σ : (∀ v, Fin (n v))) :
 omit [Fintype V] [DecidableEq V] hp in
 theorem restrict_eq_iff {D : Finset V} {σ τ : (∀ v, Fin (n v))} :
     ((fun v : {v // v ∈ D} => σ v) = fun v : {v // v ∈ D} => τ v) ↔ ∀ v ∈ D, σ v = τ v :=
-  ⟨fun h v hv => congrFun h ⟨v, hv⟩, fun h => funext fun v => h v.1 v.2⟩
+  ⟨fun h v hv => congrFun h ⟨v, hv⟩, fun h => funext fun v => h v.val v.property⟩
 
 omit [Fintype V] in
 theorem mem_cases (v : V) : v ∈ P₀ ∨ v ∈ P₁ ∨ v ∈ x ∨ v ∈ U ∨ v ∈ F := by
@@ -326,8 +326,8 @@ theorem liftY_eq {A₀ A₁ X' U' F' : Type*} [DecidableEq A₀] [DecidableEq A�
     liftY (P₀ := A₀) (P₁ := A₁) (F := F') B =
       (B ⊗ₖ (1 : Matrix ((A₀ × A₁) × F') ((A₀ × A₁) × F') ℂ)).submatrix regroupY regroupY := by
   ext q q'
-  simp only [liftY, regroupY, Equiv.coe_fn_mk, submatrix_apply, kroneckerMap_apply, one_apply,
-    Prod.ext_iff]
+  simp only [liftY, regroupY, Equiv.coe_fn_mk, submatrix_apply, kroneckerMap_apply,
+    Matrix.one_apply, Prod.ext_iff]
   split_ifs <;> simp_all
 
 variable (n) in
@@ -446,7 +446,7 @@ theorem markedScalarSymbol_skew_le
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) x)) ℂ) - K.submatrix φ.symm φ.symm =
             (1 - K).submatrix φ.symm φ.symm := by
       ext i j
-      simp [one_apply]
+      simp [Matrix.one_apply]
     rw [this]
     exact hK1.submatrix _
   have hcard :

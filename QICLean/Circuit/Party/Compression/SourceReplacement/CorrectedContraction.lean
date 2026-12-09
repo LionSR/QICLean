@@ -179,7 +179,8 @@ theorem partialSourceBasisMatrix_eq_ite (w : SourceCircuit X Y) (S : Finset w.so
     (u : SourceBasisChoice w S) (ξ : Choices A w) :
     partialSourceBasisMatrix A w S u ξ =
       if (fun e : S ↦ (u e).1) =
-          fun e : S ↦ choiceAt A w ξ e.1.1 (isTouched_of_source_endpoint A w e.1 (hS e.1 e.2))
+          fun e : S ↦ choiceAt A w ξ e.val.1
+            (isTouched_of_source_endpoint A w e.val (hS e.val e.property))
       then partialCoordinateBasisMatrix A w S (fun e ↦ (u e).2) ξ else 0 := by
   split_ifs with hu
   · unfold partialSourceBasisMatrix partialCoordinateBasisMatrix
@@ -191,11 +192,11 @@ theorem partialSourceBasisMatrix_eq_ite (w : SourceCircuit X Y) (S : Finset w.so
     · simp only [selectedSourceVectors, he, ite_false]
   · obtain ⟨e, he⟩ := Function.ne_iff.mp hu
     unfold partialSourceBasisMatrix
-    rw [op_partialWithSources_eq_zero A w _ ξ e.1
-      (isTouched_of_source_endpoint A w e.1 (hS e.1 e.2))]
+    rw [op_partialWithSources_eq_zero A w _ ξ e.val
+      (isTouched_of_source_endpoint A w e.val (hS e.val e.property))]
     · ext
       rfl
-    · simp only [selectedSourceVectors, e.2, ite_true, labelBasisVectors, dite_true,
+    · simp only [selectedSourceVectors, e.property, ite_true, labelBasisVectors, dite_true,
         ite_eq_right_iff]
       exact fun h ↦ absurd h.symm he
 
@@ -211,9 +212,9 @@ theorem correctedSourceTerm_eq_sum_coordinates (w : SourceCircuit X Y)
     correctedSourceTerm w S E ρ =
       ∑ ξ, ∑ ζ, (coefficient A w ξ * conj (coefficient A w ζ)) •
         (∑ u : SelectedSourceCoordinates w S, ∑ v : SelectedSourceCoordinates w S,
-          (∏ e : S, E e.1
-            (choiceAt A w ξ e.1.1 (isTouched_of_source_endpoint A w e.1 (hS e.1 e.2)))
-            (choiceAt A w ζ e.1.1 (isTouched_of_source_endpoint A w e.1 (hS e.1 e.2)))
+          (∏ e : S, E e.val
+            (choiceAt A w ξ e.val.1 (isTouched_of_source_endpoint A w e.val (hS e.val e.property)))
+            (choiceAt A w ζ e.val.1 (isTouched_of_source_endpoint A w e.val (hS e.val e.property)))
             (u e) (v e)) •
             (partialCoordinateBasisMatrix A w S u ξ * ρ *
               (partialCoordinateBasisMatrix A w S v ζ)ᴴ)) := by
@@ -223,8 +224,8 @@ theorem correctedSourceTerm_eq_sum_coordinates (w : SourceCircuit X Y)
   have hK (u : SourceBasisChoice w S) := partialSourceBasisMatrix_eq_ite A w S hS u ξ
   have hK' (u : SourceBasisChoice w S) := partialSourceBasisMatrix_eq_ite A w S hS u ζ
   simp only [hK, hK']
-  exact sum_labelBasis_density (L := fun e : S ↦ w.branchLabels e.1.1)
-    (C := fun e : S ↦ w.leftBasis e.1 × w.rightBasis e.1) _ _ (fun e ↦ E e.1)
+  exact sum_labelBasis_density (L := fun e : S ↦ w.branchLabels e.val.1)
+    (C := fun e : S ↦ w.leftBasis e.val × w.rightBasis e.val) _ _ (fun e ↦ E e.val)
     (partialCoordinateBasisMatrix A w S · ξ) (partialCoordinateBasisMatrix A w S · ζ) ρ
 
 variable [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
@@ -240,7 +241,7 @@ theorem partialCoordinateBasisMatrix_eq_preparedMatrix (w : SourceCircuit X Y)
       reindex (blockConfigEquiv (affectedOwner A) Y) (blockConfigEquiv (affectedOwner A) X)
         ((partialResidual A w ξ).preparedMatrix (partialSlots A w) (partialSlotBases A w)
           (fun i ↦ selectedSourceVectors w S (coordinateBasisVectors w S u)
-            (partialSlotEquiv A w i).1 (partialSlotChoice A w ξ i))
+            (partialSlotEquiv A w i).val (partialSlotChoice A w ξ i))
           (blockSystem (affectedOwner A) X)) := by
   exact congrArg _ (op_partialResidual_mul_prepareSlots_substituted A w _
     (selectedSourceVectors_exterior A w S (coordinateBasisVectors w S u) hS) ξ).symm
@@ -252,7 +253,7 @@ theorem partialCoordinateBasisMatrix_reindex (w : SourceCircuit X Y)
     (S : Finset w.sourceLocations)
     (hS : ∀ e ∈ S, A (w.endpoints e).1 = true ∨ A (w.endpoints e).2 = true)
     (u : ∀ i : selectedPartialSlots A w S,
-      w.leftBasis (partialSlotEquiv A w i.1).1 × w.rightBasis (partialSlotEquiv A w i.1).1)
+      w.leftBasis (partialSlotEquiv A w i.val).val × w.rightBasis (partialSlotEquiv A w i.val).val)
     (ξ : Choices A w) :
     partialCoordinateBasisMatrix A w S (selectedSourceCoordinateEquiv A w S hS u) ξ =
       reindex (blockConfigEquiv (affectedOwner A) Y) (blockConfigEquiv (affectedOwner A) X)
@@ -261,8 +262,10 @@ theorem partialCoordinateBasisMatrix_reindex (w : SourceCircuit X Y)
             else partialSlotVector A w ξ i)
           (blockSystem (affectedOwner A) X)) := by
   rw [partialCoordinateBasisMatrix_eq_preparedMatrix A w S hS]
-  congr 3
-  funext i
+  refine congrArg (fun v ↦ reindex (blockConfigEquiv (affectedOwner A) Y)
+    (blockConfigEquiv (affectedOwner A) X) ((partialResidual A w ξ).preparedMatrix
+      (partialSlots A w) (partialSlotBases A w) v (blockSystem (affectedOwner A) X)))
+    (funext fun i ↦ ?_)
   by_cases hi : i ∈ selectedPartialSlots A w S
   · have he := (mem_selectedPartialSlots A w S i).mp hi
     have hc := selectedSourceCoordinateEquiv_apply A w S hS u ⟨i, hi⟩
@@ -295,7 +298,8 @@ theorem correctedSourceTerm_eq_sourceContraction (w : SourceCircuit X Y)
                 (blockConfigEquiv (affectedOwner A) X).symm ρ)
               (fun i ↦ (z i).1) (fun i ↦ (z i).2))
             (fun i ↦ if i ∈ selectedPartialSlots A w S then
-                E (partialSlotEquiv A w i).1 (partialSlotChoice A w ξ i) (partialSlotChoice A w ζ i)
+                E (partialSlotEquiv A w i).val (partialSlotChoice A w ξ i)
+                  (partialSlotChoice A w ζ i)
               else vecMulVec (fun a ↦ partialSlotVector A w ξ i a)
                 (fun a ↦ conj (partialSlotVector A w ζ i a)))) := by
   classical
@@ -304,7 +308,7 @@ theorem correctedSourceTerm_eq_sourceContraction (w : SourceCircuit X Y)
   rw [Word.sourceContraction_preparedDensityCoefficient_selected (partialSlots A w)
     (partialSlotBases A w) (blockSystem (affectedOwner A) X) (partialSlotVector A w ξ)
     (partialSlotVector A w ζ) (selectedPartialSlots A w S)
-    (fun i ↦ E (partialSlotEquiv A w i).1 (partialSlotChoice A w ξ i) (partialSlotChoice A w ζ i))
+    (fun i ↦ E (partialSlotEquiv A w i).val (partialSlotChoice A w ξ i) (partialSlotChoice A w ζ i))
     (partialResidual A w ξ) (partialResidual A w ζ)]
   rw [← Matrix.coe_reindexLinearEquiv ℂ ℂ, map_sum]
   symm

@@ -170,9 +170,9 @@ bases of their slots; the zero vectors record no preparation. Source: Theorem 5.
 `04-compression.tex`, lines 253–267 and 342–417. -/
 def partialSlots (w : SourceCircuit X Y) : SourceInventory (Option {p // A p = true}) :=
   (partialPositions A w).attach.map fun e ↦
-    ⟨affectedOwner A (w.endpoints e.1).1, affectedOwner A (w.endpoints e.1).2,
-      affectedOwner_endpoints_ne A w ((mem_partialPositions_iff A w e.1).mp e.2),
-      w.leftBasis e.1, w.rightBasis e.1, 0⟩
+    ⟨affectedOwner A (w.endpoints e.val).1, affectedOwner A (w.endpoints e.val).2,
+      affectedOwner_endpoints_ne A w ((mem_partialPositions_iff A w e.val).mp e.property),
+      w.leftBasis e.val, w.rightBasis e.val, 0⟩
 
 /-- The slots are enumerated by the kept positions, in preparation order. Source: Theorem 5.2,
 `04-compression.tex`, lines 342–417. -/
@@ -187,25 +187,25 @@ noncomputable def partialSlotEquiv (w : SourceCircuit X Y) :
 /-- The enumeration reads the list of kept positions. Source: Theorem 5.2, `04-compression.tex`,
 lines 342–417. -/
 theorem partialSlotEquiv_apply (w : SourceCircuit X Y) (i : Fin (partialSlots A w).length) :
-    (partialSlotEquiv A w i).1 =
-      (partialPositions A w).get ⟨i.1, by simpa [partialSlots] using i.2⟩ :=
+    (partialSlotEquiv A w i).val =
+      (partialPositions A w).get ⟨i.val, by simpa [partialSlots] using i.isLt⟩ :=
   rfl
 
 /-- The bases of the slots: the bases of the kept positions. Source: Theorem 5.2,
 `04-compression.tex`, lines 253–267 and 342–417. -/
 noncomputable def partialSlotBases (w : SourceCircuit X Y) :
     SourceInventory.SlotBases (partialSlots A w).length where
-  left i := w.leftBasis (partialSlotEquiv A w i).1
-  right i := w.rightBasis (partialSlotEquiv A w i).1
+  left i := w.leftBasis (partialSlotEquiv A w i).val
+  right i := w.rightBasis (partialSlotEquiv A w i).val
 
 /-- The endpoints of a slot are those of its position, read on the affected parties.
 Source: Theorem 5.2, `04-compression.tex`, lines 253–267 and 342–417. -/
 theorem partialSlot_spec (w : SourceCircuit X Y) (i : Fin (partialSlots A w).length) :
     ((partialSlots A w).get i).left =
-        affectedOwner A (w.endpoints (partialSlotEquiv A w i).1).1 ∧
+        affectedOwner A (w.endpoints (partialSlotEquiv A w i).val).1 ∧
       ((partialSlots A w).get i).right =
-        affectedOwner A (w.endpoints (partialSlotEquiv A w i).1).2 := by
-  change ((partialSlots A w)[i.1]'i.2).left = _ ∧ ((partialSlots A w)[i.1]'i.2).right = _
+        affectedOwner A (w.endpoints (partialSlotEquiv A w i).val).2 := by
+  change ((partialSlots A w)[i.val]'i.isLt).left = _ ∧ ((partialSlots A w)[i.val]'i.isLt).right = _
   simp only [partialSlots, List.getElem_map, List.getElem_attach]
   exact ⟨rfl, rfl⟩
 
@@ -214,16 +214,17 @@ theorem partialSlot_spec (w : SourceCircuit X Y) (i : Fin (partialSlots A w).len
 /-- The label chosen at the gate of a slot. Source: Theorem 5.2, `04-compression.tex`,
 lines 342–417. -/
 noncomputable def partialSlotChoice (w : SourceCircuit X Y) (ξ : Choices A w)
-    (i : Fin (partialSlots A w).length) : w.branchLabels (partialSlotEquiv A w i).1.1 :=
-  choiceAt A w ξ (partialSlotEquiv A w i).1.1
-    (isTouched_of_source_endpoint A w (partialSlotEquiv A w i).1 (partialSlotEquiv A w i).2)
+    (i : Fin (partialSlots A w).length) : w.branchLabels (partialSlotEquiv A w i).val.1 :=
+  choiceAt A w ξ (partialSlotEquiv A w i).val.1
+    (isTouched_of_source_endpoint A w (partialSlotEquiv A w i).val
+      (partialSlotEquiv A w i).property)
 
 /-- The vector in a slot: the vector of its gate at the chosen label, which reads no other
 label. Source: Theorem 5.2, `04-compression.tex`, lines 342–417. -/
 noncomputable def partialSlotVector (w : SourceCircuit X Y) (ξ : Choices A w)
     (i : Fin (partialSlots A w).length) :
     EuclideanSpace ℂ ((partialSlotBases A w).left i × (partialSlotBases A w).right i) :=
-  w.sourceVectorAt (partialSlotEquiv A w i).1 (partialSlotChoice A w ξ i)
+  w.sourceVectorAt (partialSlotEquiv A w i).val (partialSlotChoice A w ξ i)
 
 /-- The slot vectors are normalized. -/
 theorem norm_partialSlotVector (w : SourceCircuit X Y) (ξ : Choices A w)
@@ -257,7 +258,7 @@ preparation order, for every family of vectors at the positions. Source: Theorem
 theorem ofSlots_partialSlots (w : SourceCircuit X Y)
     (v : ∀ e : w.sourceLocations, EuclideanSpace ℂ (w.leftBasis e × w.rightBasis e)) :
     SourceInventory.ofSlots (partialSlots A w) (partialSlotBases A w)
-        (fun i ↦ v (partialSlotEquiv A w i).1) =
+        (fun i ↦ v (partialSlotEquiv A w i).val) =
       (sourceOrder w).filterMap fun e ↦ (pairSourceAt w e (v e)).mapOwner (affectedOwner A) := by
   let p : w.sourceLocations → Prop := fun e ↦ A (w.endpoints e).1 = true ∨ A (w.endpoints e).2
   let G : ∀ e, p e → PairSource (Option {p // A p = true}) := fun e h ↦
@@ -282,11 +283,11 @@ theorem ofSlots_partialSlots (w : SourceCircuit X Y)
     have hi : j < (partialSlots A w).length := by simpa [SourceInventory.ofSlots] using hj
     have hs := partialSlot_spec A w ⟨j, hi⟩
     refine (pairSource_mk_eq hs.1 hs.2 _
-      (affectedOwner_endpoints_ne A w (partialSlotEquiv A w ⟨j, hi⟩).2) _ _ _).trans ?_
+      (affectedOwner_endpoints_ne A w (partialSlotEquiv A w ⟨j, hi⟩).property) _ _ _).trans ?_
     have hG : ∀ e e' (_ : e = e') (he : p e) (he' : p e'), G e he = G e' he' := by
       rintro e _ rfl _ _
       rfl
-    refine hG _ _ (List.getElem_of_eq hf.symm _) (partialSlotEquiv A w ⟨j, hi⟩).2 ?_
+    refine hG _ _ (List.getElem_of_eq hf.symm _) (partialSlotEquiv A w ⟨j, hi⟩).property ?_
     have hm' := (List.mem_filter.mp (List.getElem_mem (l := (sourceOrder w).filter
       fun a ↦ decide (p a)) (n := j) (by simpa [hf, partialSlots] using hi))).2
     exact of_decide_eq_true hm'
@@ -299,12 +300,13 @@ theorem ofSlots_partialSlotVector [Fintype P] [∀ s, Fintype (X s)] [∀ s, Dec
       (partialSlotVector A w ξ) = (partialWord A w ξ).sources := by
   let v : ∀ e : w.sourceLocations, EuclideanSpace ℂ (w.leftBasis e × w.rightBasis e) :=
     fun e ↦ if h : IsTouched A w e.1 then w.sourceVectorAt e (choiceAt A w ξ e.1 h) else 0
-  have hv : partialSlotVector A w ξ = fun i ↦ v (partialSlotEquiv A w i).1 :=
+  have hv : partialSlotVector A w ξ = fun i ↦ v (partialSlotEquiv A w i).val :=
     funext fun i ↦ by
-      simp only [v, dite_eq_left (isTouched_of_source_endpoint A w _ (partialSlotEquiv A w i).2)]
+      simp only [v,
+        dite_eq_left (isTouched_of_source_endpoint A w _ (partialSlotEquiv A w i).property)]
       rfl
   rw [hv, ofSlots_partialSlots, sources_partialWord_eq_filterMap]
-  refine List.filterMap_congr fun e _ ↦ ?_
+  refine List.filterMap_congr rfl fun e _ ↦ ?_
   rw [sourceAt_eq_dite]
   by_cases h : IsTouched A w e.1
   · simp only [v, dite_eq_left h]
@@ -323,7 +325,7 @@ theorem eq_partialSlotVector_of_inventory_eq [Fintype P] [∀ s, Fintype (X s)]
     η = partialSlotVector A w ξ := by
   have h := hη.trans (ofSlots_partialSlotVector A w ξ).symm
   funext i
-  have hi := congrArg (fun L ↦ L[i.1]?) h
+  have hi := congrArg (fun L ↦ L[i.val]?) h
   simp only [SourceInventory.ofSlots, List.getElem?_ofFn, Fin.eta] at hi
   simpa using hi
 
@@ -397,7 +399,7 @@ noncomputable def allSourceSlotEquiv (w : SourceCircuit X Y) :
 `04-compression.tex`, lines 342–355. -/
 theorem allSourceSlotEquiv_apply (w : SourceCircuit X Y)
     (i : Fin (partialSlots (fun _ ↦ true) w).length) :
-    allSourceSlotEquiv w i = (partialSlotEquiv (fun _ ↦ true) w i).1 :=
+    allSourceSlotEquiv w i = (partialSlotEquiv (fun _ ↦ true) w i).val :=
   rfl
 
 open Classical in

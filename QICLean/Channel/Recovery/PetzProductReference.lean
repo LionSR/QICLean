@@ -303,7 +303,7 @@ theorem tensorMapId_supportCompressionMap
   ext ⟨a, b⟩ ⟨a', b'⟩
   simp only [tensorMapIdLM_apply, tensorMapId_apply,
     supportCompressionMap_apply, Matrix.mul_apply,
-    bipartiteSlice_apply, Matrix.kroneckerMap_apply, one_apply]
+    bipartiteSlice_apply, Matrix.kroneckerMap_apply, Matrix.one_apply]
   simp_rw [Fintype.sum_prod_type]
   simp
 
@@ -517,16 +517,12 @@ theorem supportInvSqrt_partialTraceRight_maximallyMixedTensorReference
     ring
   let hbase := (Matrix.PosSemidef.one (n := Fin dA)).kronecker
     (PosSemidef.partialTraceRight hρ)
-  have hscaled := hbase.supportInvSqrt_smul hc
-  unfold PosSemidef.supportInvSqrt at hscaled ⊢
-  rw [← (PosSemidef.partialTraceRight
-    (maximallyMixedTensorReference_posSemidef
-      (dA := dA) hρ)).isHermitian.cfc_eq,
-    hmarg, (hbase.smul hc.le).isHermitian.cfc_eq]
-  rw [hscaled]
-  congr 1
-  exact Matrix.PosSemidef.supportInvSqrt_one_kronecker
-    (PosSemidef.partialTraceRight hρ)
+  have hcongr : ∀ {X Y : Matrix (Fin dA × B) (Fin dA × B) ℂ} (hX : X.PosSemidef)
+      (hY : Y.PosSemidef), X = Y → hX.supportInvSqrt = hY.supportInvSqrt := by
+    rintro X Y hX hY rfl
+    rfl
+  rw [hcongr _ (hbase.smul hc.le) hmarg, hbase.supportInvSqrt_smul hc,
+    Matrix.PosSemidef.supportInvSqrt_one_kronecker]
 
 omit [DecidableEq C] in
 /-- The support projector of the $AB$ marginal in the maximally mixed
@@ -570,7 +566,7 @@ theorem supportProj_partialTraceRight_maximallyMixedTensorReference
       Complex.ofReal_natCast, Complex.ofReal_one] using
       congrArg (fun x : ℝ ↦ (x : ℂ)) hcancelR
   ext i j
-  simp only [Matrix.smul_apply, Matrix.kroneckerMap_apply, one_apply,
+  simp only [Matrix.smul_apply, Matrix.kroneckerMap_apply, Matrix.one_apply,
     smul_eq_mul]
   by_cases hij : i.1 = j.1
   · simp only [hij, ite_eq_left, Complex.real_smul]

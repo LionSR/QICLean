@@ -35,7 +35,7 @@ open scoped Topology
 
 namespace Matrix
 
-variable {m n : Type*} [Finite m] [Fintype n]
+variable {m n : Type*} [Finite m] [Finite n]
 
 /-- **Lower semicontinuity of rank.** The set of complex matrices of rank at most `k`
 is closed in the topology of entrywise convergence. Equivalently, having rank greater
@@ -44,6 +44,7 @@ theorem isClosed_setOf_rank_le (k : ℕ) :
     IsClosed {A : Matrix m n ℂ | A.rank ≤ k} := by
   classical
   let _ := Fintype.ofFinite m
+  let _ := Fintype.ofFinite n
   rw [← isOpen_compl_iff]
   let e : Matrix m n ℂ ≃L[ℂ] ((n → ℂ) →L[ℂ] (m → ℂ)) :=
     (Matrix.toLin' ≪≫ₗ LinearMap.toContinuousLinearMap).toContinuousLinearEquiv
@@ -53,9 +54,8 @@ theorem isClosed_setOf_rank_le (k : ℕ) :
   ext A
   simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_le, Set.mem_preimage]
   change k < A.rank ↔ ↑(k + 1) ≤ Module.rank ℂ (Matrix.toLin' A).range
-  rw [← Module.finrank_eq_rank]
-  simp [Matrix.rank, Matrix.toLin'_apply']
-  rfl
+  rw [← Module.finrank_eq_rank, Matrix.toLin'_apply', finrank_range_mulVecLin]
+  norm_cast
 
 /-- Matrix rank over finite complex matrices is lower semicontinuous.
 
@@ -71,7 +71,7 @@ end Matrix
 
 /-- The rank along a continuous path of finite complex matrices is lower semicontinuous. -/
 theorem Continuous.lowerSemicontinuous_matrix_rank
-    {X m n : Type*} [TopologicalSpace X] [Finite m] [Fintype n]
+    {X m n : Type*} [TopologicalSpace X] [Finite m] [Finite n]
     {A : X → Matrix m n ℂ} (hA : Continuous A) :
     LowerSemicontinuous fun x => (A x).rank := by
   simpa only [Function.comp_def] using

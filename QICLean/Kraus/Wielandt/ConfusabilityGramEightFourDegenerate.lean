@@ -110,6 +110,83 @@ lemma quad_eval_hermitian_factor_eq {p : Fin 4 → ℝ} {A : Mat4} {g₀ g₁ g�
 
 /-! ### Closure of the degenerate \(4\mathrm{B}\)-\(0\mathrm{a}\) branch -/
 
+/-- The top-block identity behind the kernel vector of the degenerate branch. -/
+private lemma htop_vec_dg {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) {A Dt Dtinv : Mat4}
+    (hDt : Dt = diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)) (hDtDtinv : Dt * Dtinv = 1)
+    {g₀ g₁ g₂ c s₀ α : ℝ} (hc_ne : c ≠ 0) (hs₀_pos : 0 < s₀) (hα : α = c / s₀)
+    (hI : A * A = -Dt + (g₀ : ℂ) • Dtinv + (g₁ : ℂ) • (1 : Mat4) + (g₂ : ℂ) • A +
+      (c : ℂ) • (Dtinv * A * Dtinv))
+    {x₁ : ℂ} {w : Fin 4 → ℂ}
+    (hroot : (s₀ : ℂ) ^ 2 * x₁ ^ 2 + ((g₂ : ℂ) * (s₀ : ℂ) ^ 2 - (c : ℂ)) * x₁ +
+      (-((s₀ : ℂ) ^ 3) - (g₁ : ℂ) * (s₀ : ℂ) ^ 2 + (g₀ : ℂ) * (s₀ : ℂ) - (g₂ : ℂ) * (c : ℂ)) = 0)
+    (hAw : A *ᵥ w = -(x₁ • w) - (α : ℂ) • (Dtinv *ᵥ w)) {y₀ : ℂ}
+    (hy₀ : y₀ = x₁ ^ 2 + (g₂ : ℂ) * x₁ - (g₁ : ℂ) - (s₀ : ℂ)) :
+    (α : ℂ) • (A *ᵥ (Dtinv *ᵥ w)) = (y₀ • (1 : Mat4) + Dt) *ᵥ w := by
+  have ht_pos : ∀ j : Fin 4, 0 < p j ^ 2 := fun j ↦ sq_pos_of_pos (hp_pos j)
+  have hAA1 : (A * A) *ᵥ w = x₁ ^ 2 • w + ((α : ℂ) * x₁) • (Dtinv *ᵥ w) -
+      (α : ℂ) • (A *ᵥ (Dtinv *ᵥ w)) := by
+    rw [← mulVec_mulVec, hAw, mulVec_sub, mulVec_neg, mulVec_smul, mulVec_smul, hAw]
+    ext i; simp only [Pi.sub_apply, Pi.add_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul]; ring
+  have hAA2 : (A * A) *ᵥ w = -(Dt *ᵥ w) + ((g₁ : ℂ) - (g₂ : ℂ) * x₁) • w +
+      ((g₀ : ℂ) - (g₂ : ℂ) * (α : ℂ)) • (Dtinv *ᵥ w) +
+      (c : ℂ) • (Dtinv *ᵥ (A *ᵥ (Dtinv *ᵥ w))) := by
+    conv_lhs => rw [hI]
+    simp only [add_mulVec, neg_mulVec, smul_mulVec, one_mulVec, ← mulVec_mulVec, hAw]
+    ext i; simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul]; ring
+  have hbal : ((c : ℂ) • Dtinv + (α : ℂ) • (1 : Mat4)) *ᵥ (A *ᵥ (Dtinv *ᵥ w)) =
+      (Dt + (x₁ ^ 2 + (g₂ : ℂ) * x₁ - (g₁ : ℂ)) • (1 : Mat4) +
+        ((α : ℂ) * x₁ + (g₂ : ℂ) * (α : ℂ) - (g₀ : ℂ)) • Dtinv) *ᵥ w := by
+    have heq := hAA1.symm.trans hAA2
+    ext i; have hi := congrFun heq i
+    simp only [add_mulVec, smul_mulVec, one_mulVec, Pi.add_apply, Pi.sub_apply, Pi.neg_apply,
+      Pi.smul_apply, smul_eq_mul] at hi ⊢
+    linear_combination -hi
+  have hmulDt : ((c : ℂ) • (1 : Mat4) + (α : ℂ) • Dt) *ᵥ (A *ᵥ (Dtinv *ᵥ w)) =
+      (Dt * Dt + (x₁ ^ 2 + (g₂ : ℂ) * x₁ - (g₁ : ℂ)) • Dt +
+        ((α : ℂ) * x₁ + (g₂ : ℂ) * (α : ℂ) - (g₀ : ℂ)) • (1 : Mat4)) *ᵥ w := by
+    have h1 := congrArg (Dt *ᵥ ·) hbal
+    rw [mulVec_mulVec (A *ᵥ (Dtinv *ᵥ w)) Dt, mulVec_mulVec w Dt, Matrix.mul_add,
+      Matrix.mul_smul, Matrix.mul_smul, hDtDtinv, Matrix.mul_one, Matrix.mul_add, Matrix.mul_add,
+      Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_one, hDtDtinv] at h1
+    exact h1
+  have hαs : (α : ℂ) * (s₀ : ℂ) = (c : ℂ) := by
+    simp only [hα, Complex.ofReal_div]
+    exact div_mul_cancel₀ _ (Complex.ofReal_ne_zero.mpr hs₀_pos.ne')
+  have hconst : (c : ℂ) * y₀ = (α : ℂ) * ((α : ℂ) * x₁ + (g₂ : ℂ) * (α : ℂ) - (g₀ : ℂ)) := by
+    have hs2 : ((s₀ : ℂ) ^ 2) ≠ 0 := pow_ne_zero 2 (Complex.ofReal_ne_zero.mpr hs₀_pos.ne')
+    have hmul : ((s₀ : ℂ) ^ 2) * ((c : ℂ) * y₀ -
+        (α : ℂ) * ((α : ℂ) * x₁ + (g₂ : ℂ) * (α : ℂ) - (g₀ : ℂ))) = 0 := by
+      rw [hy₀]
+      linear_combination (c : ℂ) * hroot - ((α : ℂ) * x₁ + (g₂ : ℂ) * (α : ℂ)) * (s₀ : ℂ) * hαs -
+        (c : ℂ) * (x₁ + (g₂ : ℂ)) * hαs + (g₀ : ℂ) * (s₀ : ℂ) * hαs
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_left hs2)
+  have hdiag_kill : ((c : ℂ) • (1 : Mat4) + (α : ℂ) • Dt) *ᵥ
+      ((α : ℂ) • (A *ᵥ (Dtinv *ᵥ w)) - (y₀ • (1 : Mat4) + Dt) *ᵥ w) = 0 := by
+    rw [mulVec_sub, mulVec_smul, hmulDt, mulVec_mulVec, Matrix.add_mul, Matrix.mul_add,
+      Matrix.mul_add, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul,
+      Matrix.one_mul, Matrix.mul_one, smul_smul, smul_smul, hconst]
+    ext i
+    simp only [Matrix.one_mul, Matrix.smul_mul, add_mulVec, smul_mulVec, one_mulVec,
+      Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
+    rw [hy₀]
+    linear_combination (Dt *ᵥ w) i * hαs
+  ext i
+  have hi := congrFun hdiag_kill i
+  have hdiag_i : (((c : ℂ) • (1 : Mat4) + (α : ℂ) • Dt) *ᵥ
+      ((α : ℂ) • (A *ᵥ (Dtinv *ᵥ w)) - (y₀ • (1 : Mat4) + Dt) *ᵥ w)) i =
+      ((c + α * p i ^ 2 : ℝ) : ℂ) *
+        (((α : ℂ) • (A *ᵥ (Dtinv *ᵥ w)) - (y₀ • (1 : Mat4) + Dt) *ᵥ w) i) := by
+    simp only [add_mulVec, smul_mulVec, one_mulVec, mulVec_diagonal, hDt, Pi.add_apply,
+      Pi.smul_apply, smul_eq_mul, Complex.ofReal_add, Complex.ofReal_mul]
+    ring
+  rw [hdiag_i, Pi.zero_apply] at hi
+  have hdi_ne : ((c + α * p i ^ 2 : ℝ) : ℂ) ≠ 0 := by
+    rw [Complex.ofReal_ne_zero]
+    have hfac : c + α * p i ^ 2 = c * (1 + p i ^ 2 / s₀) := by rw [hα]; field_simp
+    rw [hfac]
+    exact mul_ne_zero hc_ne (by linarith [div_pos (ht_pos i) hs₀_pos])
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hi).resolve_left hdi_ne)
+
 /-- **Closure of the degenerate \(4\mathrm{B}\)-\(0\mathrm{a}\) (\(M \equiv 0\)) branch at
 \((8, 4)\).** No constant-rank-\(4\) subspace \(K \subseteq M_{8 \times 4}(\mathbb{C})\) with
 \(4\)-dimensional rank-\(\ge 3\) Gram span can satisfy the degenerate normal-form equations
@@ -230,70 +307,8 @@ theorem not_degenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
     simp only [Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul] at hi ⊢
     linear_combination -hi
   let y₀ : ℂ := x₁ ^ 2 + (g₂ : ℂ) * x₁ - (g₁ : ℂ) - (s₀ : ℂ)
-  have htop_vec : (α : ℂ) • (A *ᵥ (Dtinv *ᵥ w)) = (y₀ • (1 : Mat4) + Dt) *ᵥ w := by
-    have hAA1 : (A * A) *ᵥ w = x₁ ^ 2 • w + ((α : ℂ) * x₁) • (Dtinv *ᵥ w) -
-        (α : ℂ) • (A *ᵥ (Dtinv *ᵥ w)) := by
-      rw [← mulVec_mulVec, hAw, mulVec_sub, mulVec_neg, mulVec_smul, mulVec_smul, hAw]
-      ext i; simp only [Pi.sub_apply, Pi.add_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul]; ring
-    have hAA2 : (A * A) *ᵥ w = -(Dt *ᵥ w) + ((g₁ : ℂ) - (g₂ : ℂ) * x₁) • w +
-        ((g₀ : ℂ) - (g₂ : ℂ) * (α : ℂ)) • (Dtinv *ᵥ w) +
-        (c : ℂ) • (Dtinv *ᵥ (A *ᵥ (Dtinv *ᵥ w))) := by
-      conv_lhs => rw [hI]
-      simp only [add_mulVec, neg_mulVec, smul_mulVec, one_mulVec, ← mulVec_mulVec, hAw]
-      ext i; simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul]; ring
-    have hbal : ((c : ℂ) • Dtinv + (α : ℂ) • (1 : Mat4)) *ᵥ (A *ᵥ (Dtinv *ᵥ w)) =
-        (Dt + (x₁ ^ 2 + (g₂ : ℂ) * x₁ - (g₁ : ℂ)) • (1 : Mat4) +
-          ((α : ℂ) * x₁ + (g₂ : ℂ) * (α : ℂ) - (g₀ : ℂ)) • Dtinv) *ᵥ w := by
-      have heq := hAA1.symm.trans hAA2
-      ext i; have hi := congrFun heq i
-      simp only [add_mulVec, smul_mulVec, one_mulVec, Pi.add_apply, Pi.sub_apply, Pi.neg_apply,
-        Pi.smul_apply, smul_eq_mul] at hi ⊢
-      linear_combination -hi
-    have hmulDt : ((c : ℂ) • (1 : Mat4) + (α : ℂ) • Dt) *ᵥ (A *ᵥ (Dtinv *ᵥ w)) =
-        (Dt * Dt + (x₁ ^ 2 + (g₂ : ℂ) * x₁ - (g₁ : ℂ)) • Dt +
-          ((α : ℂ) * x₁ + (g₂ : ℂ) * (α : ℂ) - (g₀ : ℂ)) • (1 : Mat4)) *ᵥ w := by
-      have h1 := congrArg (Dt *ᵥ ·) hbal
-      rw [mulVec_mulVec (A *ᵥ (Dtinv *ᵥ w)) Dt, mulVec_mulVec w Dt, Matrix.mul_add,
-        Matrix.mul_smul, Matrix.mul_smul, hDtDtinv, Matrix.mul_one, Matrix.mul_add, Matrix.mul_add,
-        Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_one, hDtDtinv] at h1
-      exact h1
-    have hαs : (α : ℂ) * (s₀ : ℂ) = (c : ℂ) := by
-      simp only [α, Complex.ofReal_div]
-      exact div_mul_cancel₀ _ (Complex.ofReal_ne_zero.mpr hs₀_pos.ne')
-    have hconst : (c : ℂ) * y₀ = (α : ℂ) * ((α : ℂ) * x₁ + (g₂ : ℂ) * (α : ℂ) - (g₀ : ℂ)) := by
-      have hs2 : ((s₀ : ℂ) ^ 2) ≠ 0 := pow_ne_zero 2 (Complex.ofReal_ne_zero.mpr hs₀_pos.ne')
-      have hmul : ((s₀ : ℂ) ^ 2) * ((c : ℂ) * y₀ -
-          (α : ℂ) * ((α : ℂ) * x₁ + (g₂ : ℂ) * (α : ℂ) - (g₀ : ℂ))) = 0 := by
-        dsimp only [y₀]
-        linear_combination (c : ℂ) * hroot - ((α : ℂ) * x₁ + (g₂ : ℂ) * (α : ℂ)) * (s₀ : ℂ) * hαs -
-          (c : ℂ) * (x₁ + (g₂ : ℂ)) * hαs + (g₀ : ℂ) * (s₀ : ℂ) * hαs
-      exact sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_left hs2)
-    have hdiag_kill : ((c : ℂ) • (1 : Mat4) + (α : ℂ) • Dt) *ᵥ
-        ((α : ℂ) • (A *ᵥ (Dtinv *ᵥ w)) - (y₀ • (1 : Mat4) + Dt) *ᵥ w) = 0 := by
-      rw [mulVec_sub, mulVec_smul, hmulDt, mulVec_mulVec, Matrix.add_mul, Matrix.mul_add,
-        Matrix.mul_add, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul,
-        Matrix.one_mul, Matrix.mul_one, smul_smul, smul_smul, hconst]
-      ext i
-      simp only [Matrix.one_mul, Matrix.smul_mul, add_mulVec, smul_mulVec, one_mulVec,
-        Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
-      dsimp only [y₀]
-      linear_combination (Dt *ᵥ w) i * hαs
-    ext i
-    have hi := congrFun hdiag_kill i
-    have hdiag_i : (((c : ℂ) • (1 : Mat4) + (α : ℂ) • Dt) *ᵥ
-        ((α : ℂ) • (A *ᵥ (Dtinv *ᵥ w)) - (y₀ • (1 : Mat4) + Dt) *ᵥ w)) i =
-        ((c + α * p i ^ 2 : ℝ) : ℂ) *
-          (((α : ℂ) • (A *ᵥ (Dtinv *ᵥ w)) - (y₀ • (1 : Mat4) + Dt) *ᵥ w) i) := by
-      simp only [add_mulVec, smul_mulVec, one_mulVec, mulVec_diagonal, Dt, Pi.add_apply,
-        Pi.smul_apply, smul_eq_mul, Complex.ofReal_add, Complex.ofReal_mul]
-      ring
-    rw [hdiag_i, Pi.zero_apply] at hi
-    have hdi_ne : ((c + α * p i ^ 2 : ℝ) : ℂ) ≠ 0 := by
-      rw [Complex.ofReal_ne_zero]
-      have hfac : c + α * p i ^ 2 = c * (1 + p i ^ 2 / s₀) := by dsimp only [α]; field_simp
-      rw [hfac]
-      exact mul_ne_zero hc_ne (by linarith [div_pos (ht_pos i) hs₀_pos])
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hi).resolve_left hdi_ne)
+  have htop_vec := htop_vec_dg hp_pos (Dt := Dt) rfl hDtDtinv hc_ne hs₀_pos (α := α) rfl hI
+    hroot hAw (y₀ := y₀) rfl
   let x₀ : ℂ := ω * y₀
   let lam : ℂ := (α : ℂ) * ω
   let C : Mat84 := x₀ • stackMat4 1 0 + x₁ • stackMat4 0 P + stackMat4 (ω • Dt) (A * P) +
@@ -320,12 +335,12 @@ theorem not_degenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
     have hCeq : C = stackMat4 (x₀ • (1 : Mat4) + ω • Dt - lam • (Pinv * A * Pinv))
         (x₁ • P + A * P + (α : ℂ) • Pinv) := by
       have hωc : ω * star ω = 1 := hωn'
-      ext i j; by_cases hi : i.1 < 4
+      ext i j; by_cases hi : i.val < 4
       · simp [C, stackMat4, hi]; ring
       · simp only [C, stackMat4, Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply, hi,
           ↓reduceDIte, Matrix.zero_apply, smul_eq_mul, mul_zero, zero_add]
         dsimp only [lam]
-        linear_combination (α : ℂ) * Pinv ⟨i.1 - 4, by omega⟩ j * hωc
+        linear_combination (α : ℂ) * Pinv ⟨i.val - 4, by omega⟩ j * hωc
     rw [hCeq]
     have htop0 : (x₀ • (1 : Mat4) + ω • Dt - lam • (Pinv * A * Pinv)) *ᵥ v = 0 := by
       have hPDt : Dt * Pinv = Pinv * Dt := by
@@ -353,15 +368,15 @@ theorem not_degenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
       simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul,
         Pi.zero_apply]
       ring
-    ext i; by_cases hi : i.1 < 4
-    · have := congrFun htop0 ⟨i.1, hi⟩
+    ext i; by_cases hi : i.val < 4
+    · have := congrFun htop0 ⟨i.val, hi⟩
       simpa [mulVec, dotProduct, stackMat4, hi] using this
-    · have := congrFun hbot0 ⟨i.1 - 4, by omega⟩
+    · have := congrFun hbot0 ⟨i.val - 4, by omega⟩
       simpa [mulVec, dotProduct, stackMat4, hi] using this
   have hC4 : C.rank = 4 := hrank C hCmem hCne
   have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
   rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  change C.rank + Module.finrank ℂ (LinearMap.ker C.mulVecLin) = 4 at hrn
+  rw [Matrix.finrank_range_mulVecLin] at hrn
   have hker0 : LinearMap.ker C.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp (by omega)
   exact hvne ((Submodule.mem_bot ℂ).mp (hker0 ▸ (show v ∈ LinearMap.ker C.mulVecLin from hCv)))
 

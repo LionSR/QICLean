@@ -181,8 +181,7 @@ theorem sum_normSq_trace_conjTranspose_mul_evalWord
       Matrix.trace (Bᴴ * Kraus.evalWord K (List.ofFn σ)) *
         star (Matrix.trace (Bᴴ * Kraus.evalWord K (List.ofFn σ)))).re := by
     rw [Complex.re_sum]
-    congr 1
-    ext σ
+    refine Finset.sum_congr rfl fun σ _ ↦ ?_
     rw [← Complex.normSq_eq_norm_sq (Matrix.trace (Bᴴ * Kraus.evalWord K (List.ofFn σ)))]
     simpa using
       (congrArg Complex.re
@@ -213,12 +212,10 @@ theorem sum_normSq_trace_conjTranspose_mul_evalWord
             Bᴴ * Kraus.evalWord K (List.ofFn σ) * Matrix.single i k 1 *
               ((Kraus.evalWord K (List.ofFn σ))ᴴ * B) := by
         rw [Matrix.mul_sum, Finset.sum_mul]
-        congr 1
-        ext σ
+        refine Finset.sum_congr rfl fun σ _ ↦ ?_
         simp only [Matrix.mul_assoc]
       rw [hdist, Matrix.sum_apply]
-      congr 1
-      ext σ
+      refine Finset.sum_congr rfl fun σ _ ↦ ?_
       exact entry_mul_single_mul
         (Bᴴ * Kraus.evalWord K (List.ofFn σ))
         ((Kraus.evalWord K (List.ofFn σ))ᴴ * B) i k
@@ -228,16 +225,8 @@ theorem sum_normSq_trace_conjTranspose_mul_evalWord
             ((Kraus.evalWord K (List.ofFn σ))ᴴ * B) k k) =
         ∑ σ : Fin n → ι, ∑ i : Fin D, ∑ k : Fin D,
           (Bᴴ * Kraus.evalWord K (List.ofFn σ)) i i *
-            ((Kraus.evalWord K (List.ofFn σ))ᴴ * B) k k from by
-      simpa using Finset.sum_comm_cycle
-        (s := (Finset.univ : Finset (Fin D)))
-        (t := (Finset.univ : Finset (Fin D)))
-        (u := (Finset.univ : Finset (Fin n → ι)))
-        (f := fun i k σ =>
-          (Bᴴ * Kraus.evalWord K (List.ofFn σ)) i i *
-            ((Kraus.evalWord K (List.ofFn σ))ᴴ * B) k k)]
-    congr 1
-    ext σ
+            ((Kraus.evalWord K (List.ofFn σ))ᴴ * B) k k from Finset.sum_comm_cycle]
+    refine Finset.sum_congr rfl fun σ _ ↦ ?_
     have hfactor :
         ∑ i : Fin D, ∑ k : Fin D,
           (Bᴴ * Kraus.evalWord K (List.ofFn σ)) i i *
@@ -252,7 +241,7 @@ theorem sum_normSq_trace_conjTranspose_mul_evalWord
       star (Matrix.trace (Bᴴ * Kraus.evalWord K (List.ofFn σ))) =
       Matrix.trace (Bᴴ * Kraus.evalWord K (List.ofFn σ)) *
         Matrix.trace ((Kraus.evalWord K (List.ofFn σ))ᴴ * B)
-    congr 1
+    refine congrArg (_ * ·) ?_
     rw [← Matrix.trace_conjTranspose (Bᴴ * Kraus.evalWord K (List.ofFn σ))]
     simp [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
   exact congrArg Complex.re hcomplex
@@ -291,7 +280,7 @@ theorem PosDef.exists_congruence_isDiag {L R : Matrix (Fin m) (Fin m) ℂ}
     simpa only [hGh] using hR.conjTranspose_mul_mul_same (mulVec_injective_of_isUnit hGu)
   let U := hM.isHermitian.eigenvectorUnitary
   have hUU : (U : Matrix (Fin m) (Fin m) ℂ) * (U : Matrix (Fin m) (Fin m) ℂ)ᴴ = 1 :=
-    Matrix.mem_unitaryGroup_iff.mp U.2
+    Matrix.mem_unitaryGroup_iff.mp U.property
   have hdiag := hM.isHermitian.conjStarAlgAut_star_eigenvectorUnitary
   rw [Unitary.conjStarAlgAut_apply, Unitary.coe_star, star_star] at hdiag
   refine ⟨star (U : Matrix (Fin m) (Fin m) ℂ) * G, ?_, ?_, ?_, ?_⟩

@@ -100,7 +100,7 @@ private theorem preparedMatrix_single_mulVec (v : Word (SourceInventory.slotSyst
       fun r ↦ v.pureSourceMatrix R B X ψ r a := by
   rw [preparedMatrix, ← mulVec_mulVec, SourceInventory.op_prepareSlots, slotVector_single]
   ext r
-  simp only [pureSourceMatrix, mulVec, dotProduct, mul_apply]
+  simp only [pureSourceMatrix, mulVec, dotProduct, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun z _ ↦ congrArg (_ * ·) ?_
   simp only [prepMatrix_apply, PiLp.single_apply, Equiv.trans_apply, Equiv.prodComm_apply,
     Prod.fst_swap, Prod.snd_swap, ite_mul, zero_mul]
@@ -276,7 +276,7 @@ private theorem pureSourceMatrix_partialResidual (w : SourceCircuit X Y)
       partialSourceGlobalMatrix w φ ξ := by
   rw [partialSourceGlobalMatrix, op_partialSourceWord, Word.pureSourceMatrix]
   ext r a
-  simp only [submatrix_apply, id_eq, mul_apply]
+  simp only [submatrix_apply, id_eq, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun z _ ↦ congrArg (_ * ·) ?_
   simp only [prepMatrix_apply, Equiv.trans_apply, Equiv.prodComm_apply, Prod.fst_swap,
     Prod.snd_swap, reindex_apply, submatrix_apply, Equiv.symm_symm, kroneckerMap_apply,
@@ -317,7 +317,7 @@ theorem sourceReplacedDensity_pure_eq_sum_actualColumns (w : SourceCircuit X Y)
       ∑ ξ, ∑ ζ, (coefficient (fun _ ↦ true) w ξ * conj (coefficient (fun _ ↦ true) w ζ)) •
         ((partialSourceGlobalMatrix w φ ξ).submatrix
             (blockConfigEquiv (affectedOwner fun _ ↦ true) Y).symm id *
-          (piKronecker (fun i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).1
+          (piKronecker (fun i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).val
             (partialSlotChoice (fun _ ↦ true) w ξ i) (partialSlotChoice (fun _ ↦ true) w ζ i)) :
             Matrix (∀ i, (partialSlotBases (fun _ ↦ true) w).left i ×
               (partialSlotBases (fun _ ↦ true) w).right i)
@@ -335,7 +335,7 @@ theorem sourceReplacedDensity_pure_eq_sum_actualColumns (w : SourceCircuit X Y)
   rw [sourceReplacedDensity_eq_sum_sourceContraction, hin]
   refine Finset.sum_congr rfl fun ξ _ ↦ Finset.sum_congr rfl fun ζ _ ↦ congrArg (_ • ·) ?_
   rw [sourceContraction_preparedDensityCoefficient_pure_eq_mul w φ ξ ζ
-    (fun i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).1 (partialSlotChoice (fun _ ↦ true) w ξ i)
+    (fun i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).val (partialSlotChoice (fun _ ↦ true) w ξ i)
       (partialSlotChoice (fun _ ↦ true) w ζ i)), reindex_apply,
     conjTranspose_submatrix, ← submatrix_mul_equiv (e₂ := Equiv.refl _), ← submatrix_mul_equiv
       (e₂ := Equiv.refl _)]
@@ -356,7 +356,7 @@ theorem physicalSourceReplacedDensity_pure_eq_sum_actualColumnTraces {Phys Env :
         partialTraceRight
           (K * (partialSourceGlobalMatrix w φ ξ).submatrix
               (blockConfigEquiv (affectedOwner fun _ ↦ true) Y).symm id *
-            (piKronecker (fun i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).1
+            (piKronecker (fun i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).val
               (partialSlotChoice (fun _ ↦ true) w ξ i) (partialSlotChoice (fun _ ↦ true) w ζ i)) :
               Matrix (∀ i, (partialSlotBases (fun _ ↦ true) w).left i ×
                 (partialSlotBases (fun _ ↦ true) w).right i)

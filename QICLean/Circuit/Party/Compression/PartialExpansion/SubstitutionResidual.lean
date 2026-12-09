@@ -62,7 +62,7 @@ private theorem sources_partialWithSources_eq_filterMap : {X Y : P → Type} →
       erw [PreparedSourceGate.sources_branchWithSources]
       simp only [SourceInventory.mapOwner, SourceInventory.ofSlots, List.ofFn_eq_map,
         List.filterMap_map, List.filterMap_filterMap]
-      refine List.filterMap_congr fun i _ ↦ ?_
+      refine List.filterMap_congr rfl fun i _ ↦ ?_
       let w₀ : SourceCircuit _ _ := PartyCircuit.gate D hY g
       let e₀ : w₀.sourceLocations := ⟨(), i⟩
       refine Eq.trans ?_ (dite_eq_left (c := IsTouched A w₀ e₀.1)
@@ -217,7 +217,7 @@ private theorem Variant.frame (W : Q → Type) [∀ q, Fintype (W q)] [∀ q, De
 private theorem Variant.onCell (D : Finset Q) {R : Q → Q → Prop} {X Y : Q → Type}
     [∀ q, Fintype (X q)] [∀ q, DecidableEq (X q)] [∀ q, Fintype (Y q)] [∀ q, DecidableEq (Y q)]
     (hY : ∀ s ∉ D, Y s = X s) {w w' : Word (fun s : ↥D ↦ X s) (fun s : ↥D ↦ Y s)}
-    (h : Variant (fun a b ↦ R a.1 b.1) w w') :
+    (h : Variant (fun a b ↦ R a.val b.val) w w') :
     Variant R (Word.onCell D hY w) (Word.onCell D hY w') :=
   .comp (.comp (.refl _) ((h.coarsen Subtype.val (fun _ _ hab h ↦ (hab (Subtype.ext h)).elim)
     fun _ _ h ↦ h).frame _)) (.refl _)
@@ -296,17 +296,18 @@ theorem ofSlots_partialWithSources (w : SourceCircuit X Y)
     (η : ∀ e : w.sourceLocations, w.branchLabels e.1 →
       EuclideanSpace ℂ (w.leftBasis e × w.rightBasis e)) (ξ : Choices A w) :
     SourceInventory.ofSlots (partialSlots A w) (partialSlotBases A w)
-        (fun i ↦ η (partialSlotEquiv A w i).1 (partialSlotChoice A w ξ i)) =
+        (fun i ↦ η (partialSlotEquiv A w i).val (partialSlotChoice A w ξ i)) =
       (partialWithSources A w η ξ).sources := by
   let v : ∀ e : w.sourceLocations, EuclideanSpace ℂ (w.leftBasis e × w.rightBasis e) :=
     fun e ↦ if h : IsTouched A w e.1 then η e (choiceAt A w ξ e.1 h) else 0
-  have hv : (fun i ↦ η (partialSlotEquiv A w i).1 (partialSlotChoice A w ξ i)) =
-      fun i ↦ v (partialSlotEquiv A w i).1 :=
+  have hv : (fun i ↦ η (partialSlotEquiv A w i).val (partialSlotChoice A w ξ i)) =
+      fun i ↦ v (partialSlotEquiv A w i).val :=
     funext fun i ↦ by
-      simp only [v, dite_eq_left (isTouched_of_source_endpoint A w _ (partialSlotEquiv A w i).2)]
+      simp only [v,
+        dite_eq_left (isTouched_of_source_endpoint A w _ (partialSlotEquiv A w i).property)]
       rfl
   rw [hv, ofSlots_partialSlots, sources_partialWithSources_eq_filterMap]
-  refine List.filterMap_congr fun e _ ↦ ?_
+  refine List.filterMap_congr rfl fun e _ ↦ ?_
   by_cases h : IsTouched A w e.1
   · simp only [v, dite_eq_left h]
   · rw [dite_eq_right h]
@@ -326,7 +327,7 @@ theorem op_partialResidual_mul_prepareSlots_substituted [∀ p, Fintype (Y p)]
       η e ξ = w.sourceVectorAt e ξ) (ξ : Choices A w) :
     (partialResidual A w ξ).op *
         (SourceInventory.prepareSlots (partialSlots A w) (partialSlotBases A w)
-          (fun i ↦ η (partialSlotEquiv A w i).1 (partialSlotChoice A w ξ i))
+          (fun i ↦ η (partialSlotEquiv A w i).val (partialSlotChoice A w ξ i))
           (blockSystem (affectedOwner A) X)).op =
       Word.op (partialWithSources A w η ξ) := by
   rw [← Word.op_residualInSlots_mul_prepareSlots _ _ _ _ (ofSlots_partialWithSources A w η ξ),

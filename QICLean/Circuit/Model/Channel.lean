@@ -137,7 +137,7 @@ theorem forall_ofOnsite [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s
       KrausFamily α β → Prop}
     {o : (s : S) → KrausFamily (X s) (Y s)} (ho : ∀ s, P (o s)) :
     (ofOnsite (Γ := Γ) (G := G) o).Forall ev P :=
-  ⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦ ho s.1⟩
+  ⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun s ↦ ho s.val⟩
 
 end Layer
 

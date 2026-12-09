@@ -89,9 +89,9 @@ noncomputable def qftMatrix (d : ℕ) : (b : (geometry n).Cell) →
       (RegionConfig (Qudits (Fin n) d) ((geometry n).cell b)) ℂ
   | .inl a => (fourier d).submatrix (siteEquiv (Qudits (Fin n) d) a)
       (siteEquiv (Qudits (Fin n) d) a)
-  | .inr p => (if p.1.2 < p.1.1 then controlledPhase d ((p.1.1 : ℕ) - p.1.2 + 1)
-      else swapMatrix d).submatrix (pairEquiv (Qudits (Fin n) d) p.2)
-        (pairEquiv (Qudits (Fin n) d) p.2)
+  | .inr p => (if p.val.2 < p.val.1 then controlledPhase d ((p.val.1 : ℕ) - p.val.2 + 1)
+      else swapMatrix d).submatrix (pairEquiv (Qudits (Fin n) d) p.property)
+        (pairEquiv (Qudits (Fin n) d) p.property)
 
 /-- The gate of the Fourier transform on a cell. -/
 noncomputable def qftGate (d : ℕ) (b : (geometry n).Cell) :
@@ -124,7 +124,8 @@ theorem gateOp_mem_unitaryGroup (b : (geometry n).Cell) :
 /-- The Fourier and controlled phase cells: every qudit, and every ordered pair `(j, i)` with
 `i < j`. -/
 def coreCells (n : ℕ) : Finset (geometry n).Cell :=
-  Finset.univ.disjSum (Finset.univ.filter fun p : {p : Fin n × Fin n // p.1 ≠ p.2} ↦ p.1.2 < p.1.1)
+  Finset.univ.disjSum
+    (Finset.univ.filter fun p : {p : Fin n × Fin n // p.1 ≠ p.2} ↦ p.val.2 < p.val.1)
 
 /-- The qudits `A` together with those whose Fourier gate is in the list. -/
 def fourierAfter (A : Finset (Fin n)) : List (geometry n).Cell → Finset (Fin n)
@@ -139,7 +140,7 @@ transformed. -/
 def IsGateOrder : Finset (Fin n) → List (geometry n).Cell → Prop
   | _, [] => True
   | A, .inl a :: L => a ∉ A ∧ IsGateOrder (insert a A) L
-  | A, .inr p :: L => p.1.2 < p.1.1 ∧ p.1.2 ∈ A ∧ p.1.1 ∉ A ∧ IsGateOrder A L
+  | A, .inr p :: L => p.val.2 < p.val.1 ∧ p.val.2 ∈ A ∧ p.val.1 ∉ A ∧ IsGateOrder A L
 
 theorem fourierAfter_append (A : Finset (Fin n)) (L₁ L₂ : List (geometry n).Cell) :
     fourierAfter A (L₁ ++ L₂) = fourierAfter (fourierAfter A L₁) L₂ := by
@@ -221,9 +222,8 @@ private theorem fourier_phaseState {A : Finset (Fin n)} {θ : Fin n → ℂ} {a 
         exp (2 * Real.pi * I * ((y a : ℕ) : ℂ) * (((x a : ℕ) : ℂ) / d)) *
           ∏ i ∈ A, exp (2 * Real.pi * I * ((y i : ℕ) : ℂ) * θ i) := by
       rw [Finset.prod_insert ha, Function.update_self]
-      congr 1
-      exact Finset.prod_congr rfl fun i hi ↦ by
-        rw [Function.update_of_ne (ne_of_mem_of_not_mem hi ha)]
+      exact congrArg (_ * ·) (Finset.prod_congr rfl fun i hi ↦ by
+        rw [Function.update_of_ne (ne_of_mem_of_not_mem hi ha)])
     rw [phaseState, phaseState, hprod, if_congr hind rfl rfl, hprod',
       Finset.card_insert_of_notMem ha,
       fourier_apply, pow_succ, show 2 * (Real.pi : ℂ) * I * (((y a : ℕ) : ℂ) * ((x a : ℕ) : ℂ)) /
@@ -234,11 +234,11 @@ private theorem fourier_phaseState {A : Finset (Fin n)} {θ : Fin n → ℂ} {a 
       zero_mul, mul_zero]
 
 private theorem rotation_phaseState {A : Finset (Fin n)} {θ : Fin n → ℂ}
-    {p : {p : Fin n × Fin n // p.1 ≠ p.2}} (hp : p.1.2 < p.1.1) (hi : p.1.2 ∈ A)
-    (hj : p.1.1 ∉ A) :
+    {p : {p : Fin n × Fin n // p.1 ≠ p.2}} (hp : p.val.2 < p.val.1) (hi : p.val.2 ∈ A)
+    (hj : p.val.1 ∉ A) :
     gateOp d (.inr p) *ᵥ phaseState x A θ =
-      phaseState x A (Function.update θ p.1.2
-        (θ p.1.2 + ((x p.1.1 : ℕ) : ℂ) / (d : ℂ) ^ ((p.1.1 : ℕ) - p.1.2 + 1))) := by
+      phaseState x A (Function.update θ p.val.2
+        (θ p.val.2 + ((x p.val.1 : ℕ) : ℂ) / (d : ℂ) ^ ((p.val.1 : ℕ) - p.val.2 + 1))) := by
   obtain ⟨⟨j, i⟩, h⟩ := p
   funext y
   change (place ({j} ∪ {i}) ((if i < j then controlledPhase d ((j : ℕ) - i + 1)
@@ -272,8 +272,8 @@ private theorem rotation_phaseState {A : Finset (Fin n)} {θ : Fin n → ℂ}
 private noncomputable def phaseStep (b : (geometry n).Cell) (k : Fin n) : ℂ :=
   match b with
   | .inl a => if a = k then ((x a : ℕ) : ℂ) / d else 0
-  | .inr p => if p.1.2 = k ∧ p.1.2 < p.1.1 then
-      ((x p.1.1 : ℕ) : ℂ) / (d : ℂ) ^ ((p.1.1 : ℕ) - p.1.2 + 1) else 0
+  | .inr p => if p.val.2 = k ∧ p.val.2 < p.val.1 then
+      ((x p.val.1 : ℕ) : ℂ) / (d : ℂ) ^ ((p.val.1 : ℕ) - p.val.2 + 1) else 0
 
 private theorem foldl_phaseState :
     (L : List (geometry n).Cell) → (A : Finset (Fin n)) → (θ : Fin n → ℂ) → IsGateOrder A L →
@@ -297,11 +297,11 @@ private theorem foldl_phaseState :
   | .inr p :: L, A, θ, ⟨hp, hi, hj, hL⟩, hθ => by
     rw [List.foldl_cons, rotation_phaseState x hp hi hj,
       phaseState_congr x (θ' := fun k ↦ θ k + phaseStep x (.inr p) k) fun k hk ↦ by
-        by_cases hk' : k = p.1.2
+        by_cases hk' : k = p.val.2
         · subst hk'; simp [phaseStep, hp]
         · simp [phaseStep, Function.update_of_ne hk', Ne.symm hk'],
       foldl_phaseState L _ _ hL fun k hk ↦ by
-        have hpk : p.1.2 ≠ k := fun e ↦ hk (e ▸ hi)
+        have hpk : p.val.2 ≠ k := fun e ↦ hk (e ▸ hi)
         simp [phaseStep, hθ k hk, hpk]]
     congr 1
     funext k
@@ -321,7 +321,7 @@ private theorem sum_phaseStep (k : Fin n) : ∑ b ∈ coreCells n, phaseStep x b
     pow_one]
   congr 1
   rw [← Finset.sum_filter]
-  refine Finset.sum_bij' (fun p _ ↦ p.1.1)
+  refine Finset.sum_bij' (fun p _ ↦ p.val.1)
     (fun j hj ↦ ⟨(j, k), (Finset.mem_filter.mp hj).2.ne'⟩) ?_ ?_ ?_ ?_ ?_
   · intro p hp
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
@@ -352,7 +352,7 @@ private theorem encode_rev_cast (y : Config (Qudits (Fin n) d)) :
 private theorem pow_ratio (hd : (d : ℂ) ≠ 0) (i j : Fin n) :
     (d : ℂ) ^ (i : ℕ) * (d : ℂ) ^ (n - 1 - (j : ℕ)) / (d : ℂ) ^ n =
       if i ≤ j then 1 / (d : ℂ) ^ ((j : ℕ) - i + 1) else (d : ℂ) ^ ((i : ℕ) - j - 1) := by
-  have hj := j.2
+  have hj := j.isLt
   split_ifs with h
   · rw [div_eq_div_iff (pow_ne_zero _ hd) (pow_ne_zero _ hd), one_mul,
       ← pow_add, ← pow_add]
@@ -406,9 +406,9 @@ private theorem phaseState_univ (y : Config (Qudits (Fin n) d)) :
   exact congrArg _ (Finset.sum_congr rfl fun i _ ↦ by ring)
 
 /-- The swap on the cell `(a, b)` with `a < b` exchanges the two qudits. -/
-private theorem swap_mulVec {p : {p : Fin n × Fin n // p.1 ≠ p.2}} (hp : ¬ p.1.2 < p.1.1)
+private theorem swap_mulVec {p : {p : Fin n × Fin n // p.1 ≠ p.2}} (hp : ¬ p.val.2 < p.val.1)
     (ψ : Config (Qudits (Fin n) d) → ℂ) (y : Config (Qudits (Fin n) d)) :
-    (gateOp d (.inr p) *ᵥ ψ) y = ψ (fun v ↦ y (Equiv.swap p.1.1 p.1.2 v)) := by
+    (gateOp d (.inr p) *ᵥ ψ) y = ψ (fun v ↦ y (Equiv.swap p.val.1 p.val.2 v)) := by
   obtain ⟨⟨a, b⟩, h⟩ := p
   change (place ({a} ∪ {b}) ((if b < a then controlledPhase d ((a : ℕ) - b + 1)
     else swapMatrix d).submatrix (pairEquiv (Qudits (Fin n) d) h)
@@ -547,7 +547,7 @@ noncomputable def qft (d n : ℕ) :
 
 private theorem mem_siteCells {i : Fin n} {b : (geometry n).Cell} :
     b ∈ siteCells i ↔ b = .inl i ∨ ∃ p : {p : Fin n × Fin n // p.1 ≠ p.2},
-      p.1.2 = i ∧ i < p.1.1 ∧ b = .inr p := by
+      p.val.2 = i ∧ i < p.val.1 ∧ b = .inr p := by
   simp only [siteCells, List.mem_cons, List.mem_filterMap, List.mem_finRange, true_and]
   refine or_congr_right ⟨fun ⟨j, hj⟩ ↦ ?_, fun ⟨p, hp, hlt, hb⟩ ↦ ?_⟩
   · by_cases h : i < j
@@ -555,7 +555,7 @@ private theorem mem_siteCells {i : Fin n} {b : (geometry n).Cell} :
       exact ⟨_, rfl, h, (Option.some.inj hj).symm⟩
     · rw [dite_eq_right_of_eq_false (eq_false h)] at hj
       cases hj
-  · refine ⟨p.1.1, ?_⟩
+  · refine ⟨p.val.1, ?_⟩
     rw [dite_eq_left_of_eq_true (eq_true hlt), hb]
     obtain ⟨⟨j, i'⟩, h⟩ := p
     obtain rfl : i' = i := hp
@@ -646,8 +646,8 @@ theorem toFinset_seqCells : (seqCells n).toFinset = coreCells n := by
   · intro hb
     rcases b with a | p
     · exact ⟨a, List.mem_finRange _, mem_siteCells.mpr (Or.inl rfl)⟩
-    · have : p.1.2 < p.1.1 := by simpa [coreCells] using hb
-      exact ⟨p.1.2, List.mem_finRange _, mem_siteCells.mpr (Or.inr ⟨p, rfl, this, rfl⟩)⟩
+    · have : p.val.2 < p.val.1 := by simpa [coreCells] using hb
+      exact ⟨p.val.2, List.mem_finRange _, mem_siteCells.mpr (Or.inr ⟨p, rfl, this, rfl⟩)⟩
 
 private theorem length_siteCells (i : Fin n) : (siteCells i).length = n - i := by
   rw [siteCells, List.length_cons, List.length_filterMap_eq_countP]

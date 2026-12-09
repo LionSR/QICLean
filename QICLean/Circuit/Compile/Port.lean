@@ -79,7 +79,7 @@ private theorem scratchWire_inj {t s : Fin k} : scratchWire t = scratchWire s �
 
 /-- The data wire carried by a wire of a site, if any. -/
 private def dataIndex (u : Fin (2 * k + 1)) : Option (Fin k) :=
-  if h : 1 ≤ u.1 ∧ u.1 < 1 + k then some ⟨u.1 - 1, by omega⟩ else none
+  if h : 1 ≤ u.val ∧ u.val < 1 + k then some ⟨u.val - 1, by omega⟩ else none
 
 private theorem dataIndex_dataWire (t : Fin k) : dataIndex (dataWire t) = some t := by
   simp [dataIndex, dataWire]
@@ -224,7 +224,7 @@ private def siteLayer (D : Finset (Fin N)) (σ : Equiv.Perm (Fin (2 * k + 1))) :
     Layer (Geometry.portRing N (2 * k + 1)) KrausGate (Qudits (Fin N × Fin (2 * k + 1)) d)
       (Qudits (Fin N × Fin (2 * k + 1)) d) :=
   Layer.ofCells _ (pairwiseDisjoint_inl D) fun b ↦
-    permGate (sitewisePerm D σ) _ (sitewisePerm_mem D σ b b.2)
+    permGate (sitewisePerm D σ) _ (sitewisePerm_mem D σ b b.property)
 
 private theorem kraus_siteLayer (D : Finset (Fin N)) (σ : Equiv.Perm (Fin (2 * k + 1)))
     (i : (siteLayer d D σ).Index) :
@@ -293,7 +293,7 @@ private def portLayer (C : Finset (Fin N))
     Layer (Geometry.portRing N (2 * k + 1)) KrausGate (Qudits (Fin N × Fin (2 * k + 1)) d)
       (Qudits (Fin N × Fin (2 * k + 1)) d) :=
   Layer.ofCells _ (pairwiseDisjoint_inr hring) fun b ↦
-    permGate (portPerm (k := k) C hC) _ (portPerm_mem (k := k) C hC b b.2)
+    permGate (portPerm (k := k) C hC) _ (portPerm_mem (k := k) C hC b b.property)
 
 private theorem kraus_portLayer (C : Finset (Fin N))
     (hring : (C : Set (Fin N)).PairwiseDisjoint (Geometry.ring N).cell)
@@ -478,12 +478,12 @@ private theorem forall_isUnitary_routeLayer (C : Finset (Fin N))
   fin_cases j
   · exact Layer.forall_ofCells _ hone _ _ _ fun b ↦
       isUnitary_permGate (sitewisePerm C (Equiv.swap 0 (dataWire t))) _
-        (sitewisePerm_mem C _ b b.2)
+        (sitewisePerm_mem C _ b b.property)
   · exact Layer.forall_ofCells _ hone _ _ _ fun b ↦
-      isUnitary_permGate _ _ (portPerm_mem (k := k) C hC b b.2)
+      isUnitary_permGate _ _ (portPerm_mem (k := k) C hC b b.property)
   · exact Layer.forall_ofCells _ hone _ _ _ fun b ↦
       isUnitary_permGate (sitewisePerm (C.map (finRotate N).toEmbedding)
-        (Equiv.swap 0 (scratchWire t))) _ (sitewisePerm_mem _ _ b b.2)
+        (Equiv.swap 0 (scratchWire t))) _ (sitewisePerm_mem _ _ b b.property)
 
 private theorem depth_routeLayer (C : Finset (Fin N))
     (hring : (C : Set (Fin N)).PairwiseDisjoint (Geometry.ring N).cell)
@@ -634,8 +634,8 @@ variable {Y Z : Fin N → Type} (L : Layer (Geometry.sites (Fin N)) KrausGate Y 
 
 /-- The site of a block of a layer on single sites. -/
 private def blockSite : L.Block → Fin N
-  | .inl b => b.1
-  | .inr s => s.1
+  | .inl b => b.val
+  | .inr s => s.val
 
 private theorem region_eq_singleton (β : L.Block) : L.region β = {blockSite L β} := by
   cases β <;> rfl
@@ -665,13 +665,13 @@ variable {X : Fin N × Fin (2 * k + 1) → Type} [∀ w, Fintype (X w)] [∀ w, 
 private def wireEquiv (i : Fin N) :
     RegionConfig X ((Geometry.portRing N (2 * k + 1)).cell (inlCell i)) ≃
       RegionConfig (blockSystem Prod.fst X) (L.region (L.blockOf i)) where
-  toFun y v w := y ⟨w.1, mem_cell_inlCell.mpr <| by
-    have hv := (mem_region_blockOf_iff L).mp v.2
-    have hw := w.2
+  toFun y v w := y ⟨w.val, mem_cell_inlCell.mpr <| by
+    have hv := (mem_region_blockOf_iff L).mp v.property
+    have hw := w.property
     simp only [Finset.mem_filter, Finset.mem_univ, Finset.mem_singleton, true_and] at hw
     rw [hw, hv]⟩
-  invFun z w := z ⟨i, (mem_region_blockOf_iff L).mpr rfl⟩ ⟨w.1, by
-    simpa using mem_cell_inlCell.mp w.2⟩
+  invFun z w := z ⟨i, (mem_region_blockOf_iff L).mpr rfl⟩ ⟨w.val, by
+    simpa using mem_cell_inlCell.mp w.property⟩
   left_inv _ := rfl
   right_inv z := by
     funext ⟨v, hv⟩ w
@@ -687,12 +687,12 @@ private noncomputable def refineGate : (c : (Geometry.portRing N (2 * k + 1)).Ce
 
 /-- The layer of whole-site gates carrying the families of `L` on the blocks of the wires. -/
 private noncomputable def refine : Layer (Geometry.portRing N (2 * k + 1)) KrausGate X X :=
-  Layer.ofCells _ (pairwiseDisjoint_inl Finset.univ) fun b ↦ refineGate L b.1
+  Layer.ofCells _ (pairwiseDisjoint_inl Finset.univ) fun b ↦ refineGate L b.val
 
 /-- The cells of the refined layer are the sites. -/
 private noncomputable def refineCellEquiv : Fin N ≃ (refine L).cells where
   toFun i := ⟨inlCell i, Finset.mem_map_of_mem _ (Finset.mem_univ i)⟩
-  invFun b := Sum.elim id id b.1
+  invFun b := Sum.elim id id b.val
   left_inv _ := rfl
   right_inv := by
     rintro ⟨b, hb⟩
@@ -700,8 +700,8 @@ private noncomputable def refineCellEquiv : Fin N ≃ (refine L).cells where
     rfl
 
 private theorem refine_free_isEmpty (s : (refine L).Free) : False :=
-  s.2 (Finset.mem_biUnion.mpr ⟨inlCell s.1.1, Finset.mem_map_of_mem _ (Finset.mem_univ _),
-    mem_cell_inlCell.mpr rfl⟩)
+  s.property (Finset.mem_biUnion.mpr
+    ⟨inlCell s.val.1, Finset.mem_map_of_mem _ (Finset.mem_univ _), mem_cell_inlCell.mpr rfl⟩)
 
 /-- The Kraus indices of the refined layer are those of `L`. -/
 private noncomputable def refineIndexEquiv : (refine L).Index ≃ L.Index :=
@@ -797,7 +797,7 @@ variable (N k d) in
 and `0` on the port and on the scratch wires. -/
 def portDataEmbedding (i : Fin N) :
     (Fin k → Fin d) ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i where
-  toFun x w := (dataIndex w.1.2).elim 0 x
+  toFun x w := (dataIndex w.val.2).elim 0 x
   inj' x x' h := funext fun t ↦ by
     have := congrFun h ⟨(i, dataWire t), by simp⟩
     simpa [dataIndex_dataWire] using this
@@ -808,8 +808,8 @@ private def routedEmbedding (C : Finset (Fin N)) (τ : Equiv.Perm (Fin N × Fin 
     (hτ : ∀ r t, (τ (r, dataWire t)).1 = host C r) (i : Fin N) :
     blockSystem (host C) (fun _ : Fin N ↦ Fin k → Fin d) i ↪
       blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i where
-  toFun z w := (dataIndex (τ.symm w.1).2).elim 0 fun t ↦
-    if h : host C (τ.symm w.1).1 = i then z ⟨(τ.symm w.1).1, by simp [h]⟩ t else 0
+  toFun z w := (dataIndex (τ.symm w.val).2).elim 0 fun t ↦
+    if h : host C (τ.symm w.val).1 = i then z ⟨(τ.symm w.val).1, by simp [h]⟩ t else 0
   inj' z z' h := by
     funext ⟨r, hr⟩ t
     have hri : host C r = i := by simpa using hr
@@ -819,15 +819,15 @@ private def routedEmbedding (C : Finset (Fin N)) (τ : Equiv.Perm (Fin N × Fin 
 
 private theorem portDataEmbedding_apply (i : Fin N) (x : Fin k → Fin d)
     (w : {w // w ∈ blockPreimage Prod.fst {i}}) :
-    portDataEmbedding N k d i x w = (dataIndex w.1.2).elim 0 x :=
+    portDataEmbedding N k d i x w = (dataIndex w.val.2).elim 0 x :=
   rfl
 
 private theorem routedEmbedding_apply (C : Finset (Fin N))
     (τ : Equiv.Perm (Fin N × Fin (2 * k + 1))) (hτ : ∀ r t, (τ (r, dataWire t)).1 = host C r)
     (i : Fin N) (z : blockSystem (host C) (fun _ : Fin N ↦ Fin k → Fin d) i)
     (w : {w // w ∈ blockPreimage Prod.fst {i}}) :
-    routedEmbedding (d := d) C τ hτ i z w = (dataIndex (τ.symm w.1).2).elim 0 fun t ↦
-      if h : host C (τ.symm w.1).1 = i then z ⟨(τ.symm w.1).1, by simp [h]⟩ t else 0 :=
+    routedEmbedding (d := d) C τ hτ i z w = (dataIndex (τ.symm w.val).2).elim 0 fun t ↦
+      if h : host C (τ.symm w.val).1 = i then z ⟨(τ.symm w.val).1, by simp [h]⟩ t else 0 :=
   rfl
 
 /-- The routed code is the code of the data wires moved along `τ`. -/
@@ -858,7 +858,7 @@ private theorem routed_code (C : Finset (Fin N)) (τ : Equiv.Perm (Fin N × Fin 
         rw [← eq_dataWire_of_dataIndex ht, Prod.mk.eta, Equiv.apply_symm_apply]
       have h : host C (τ.symm w).1 = w.1 := by rw [← hτ, ← hw]
       simp [h]
-  simp only [basisInclusion, submatrix_apply, id, one_apply]
+  simp only [basisInclusion, submatrix_apply, id_eq, Matrix.one_apply]
   refine if_congr ⟨fun h ↦ ?_, fun h ↦ ?_⟩ rfl rfl
   · funext v
     rw [h, Function.comp_apply, key, Equiv.symm_apply_apply]

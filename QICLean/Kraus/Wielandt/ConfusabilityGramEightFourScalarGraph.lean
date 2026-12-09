@@ -61,13 +61,13 @@ private lemma fin4_sum_perm {v₀ v₁ v₂ v₃ : Fin 4}
     ∑ k : Fin 4, f k = f v₀ + f v₁ + f v₂ + f v₃ := by
   have huniv : (Finset.univ : Finset (Fin 4)) = {v₀, v₁, v₂, v₃} := by
     ext x; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-    have h1 : v₀.1 ≠ v₁.1 := fun h ↦ h01 (Fin.ext h)
-    have h2 : v₀.1 ≠ v₂.1 := fun h ↦ h02 (Fin.ext h)
-    have h3 : v₀.1 ≠ v₃.1 := fun h ↦ h03 (Fin.ext h)
-    have h4 : v₁.1 ≠ v₂.1 := fun h ↦ h12 (Fin.ext h)
-    have h5 : v₁.1 ≠ v₃.1 := fun h ↦ h13 (Fin.ext h)
-    have h6 : v₂.1 ≠ v₃.1 := fun h ↦ h23 (Fin.ext h)
-    rcases show x.1 = v₀.1 ∨ x.1 = v₁.1 ∨ x.1 = v₂.1 ∨ x.1 = v₃.1 by omega with
+    have h1 : v₀.val ≠ v₁.val := fun h ↦ h01 (Fin.ext h)
+    have h2 : v₀.val ≠ v₂.val := fun h ↦ h02 (Fin.ext h)
+    have h3 : v₀.val ≠ v₃.val := fun h ↦ h03 (Fin.ext h)
+    have h4 : v₁.val ≠ v₂.val := fun h ↦ h12 (Fin.ext h)
+    have h5 : v₁.val ≠ v₃.val := fun h ↦ h13 (Fin.ext h)
+    have h6 : v₂.val ≠ v₃.val := fun h ↦ h23 (Fin.ext h)
+    rcases show x.val = v₀.val ∨ x.val = v₁.val ∨ x.val = v₂.val ∨ x.val = v₃.val by omega with
       h | h | h | h
     · exact Or.inl (Fin.ext h)
     · exact Or.inr (Or.inl (Fin.ext h))
@@ -126,15 +126,15 @@ theorem fin4_connected_maxDeg_two {adj : Fin 4 → Fin 4 → Prop}
     obtain ⟨y, hy, z, hznot, hyz⟩ := hconn {v₀, v₁, v₂} ⟨v₀, by simp⟩ hS012_ne
     have hzv₃ : z = v₃ := by
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hznot
-      have h1 : v₀.1 ≠ v₁.1 := fun h ↦ hv01 (Fin.ext h)
-      have h2 : v₀.1 ≠ v₂.1 := fun h ↦ hv₂not.1 (Fin.ext h.symm)
-      have h3 : v₁.1 ≠ v₂.1 := fun h ↦ hv₂not.2 (Fin.ext h.symm)
-      have h4 : v₃.1 ≠ v₀.1 := fun h ↦ hv₃0 (Fin.ext h)
-      have h5 : v₃.1 ≠ v₁.1 := fun h ↦ hv₃1 (Fin.ext h)
-      have h6 : v₃.1 ≠ v₂.1 := fun h ↦ hv₃2 (Fin.ext h)
-      have h7 : z.1 ≠ v₀.1 := fun h ↦ hznot.1 (Fin.ext h)
-      have h8 : z.1 ≠ v₁.1 := fun h ↦ hznot.2.1 (Fin.ext h)
-      have h9 : z.1 ≠ v₂.1 := fun h ↦ hznot.2.2 (Fin.ext h)
+      have h1 : v₀.val ≠ v₁.val := fun h ↦ hv01 (Fin.ext h)
+      have h2 : v₀.val ≠ v₂.val := fun h ↦ hv₂not.1 (Fin.ext h.symm)
+      have h3 : v₁.val ≠ v₂.val := fun h ↦ hv₂not.2 (Fin.ext h.symm)
+      have h4 : v₃.val ≠ v₀.val := fun h ↦ hv₃0 (Fin.ext h)
+      have h5 : v₃.val ≠ v₁.val := fun h ↦ hv₃1 (Fin.ext h)
+      have h6 : v₃.val ≠ v₂.val := fun h ↦ hv₃2 (Fin.ext h)
+      have h7 : z.val ≠ v₀.val := fun h ↦ hznot.1 (Fin.ext h)
+      have h8 : z.val ≠ v₁.val := fun h ↦ hznot.2.1 (Fin.ext h)
+      have h9 : z.val ≠ v₂.val := fun h ↦ hznot.2.2 (Fin.ext h)
       exact Fin.ext (by omega)
     subst hzv₃
     have h23 : adj v₂ z := by
@@ -165,15 +165,15 @@ theorem fin4_connected_maxDeg_two {adj : Fin 4 → Fin 4 → Prop}
     have hw_in : ∀ w : Fin 4, adj v₂ w → w = v₁ ∨ w = v₃ := fun w h2w ↦ by
       have hw2 : w ≠ v₂ := fun h ↦ hirr v₂ (h ▸ h2w)
       have hw0 : w ≠ 0 := fun h ↦ hnot02 (hsym _ _ (h ▸ h2w))
-      have h1 : (0 : ℕ) ≠ v₁.1 := fun h ↦ hv01 (Fin.ext h)
-      have h2 : (0 : ℕ) ≠ v₃.1 := fun h ↦ hv03 (Fin.ext h)
-      have h3 : v₁.1 ≠ v₃.1 := fun h ↦ hv13 (Fin.ext h)
-      have h4 : v₂.1 ≠ 0 := fun h ↦ hv20 (Fin.ext h)
-      have h5 : v₂.1 ≠ v₁.1 := fun h ↦ hv21 (Fin.ext h)
-      have h6 : v₂.1 ≠ v₃.1 := fun h ↦ hv23 (Fin.ext h)
-      have h7 : w.1 ≠ 0 := fun h ↦ hw0 (Fin.ext h)
-      have h8 : w.1 ≠ v₂.1 := fun h ↦ hw2 (Fin.ext h)
-      rcases show w.1 = v₁.1 ∨ w.1 = v₃.1 by omega with h | h
+      have h1 : (0 : ℕ) ≠ v₁.val := fun h ↦ hv01 (Fin.ext h)
+      have h2 : (0 : ℕ) ≠ v₃.val := fun h ↦ hv03 (Fin.ext h)
+      have h3 : v₁.val ≠ v₃.val := fun h ↦ hv13 (Fin.ext h)
+      have h4 : v₂.val ≠ 0 := fun h ↦ hv20 (Fin.ext h)
+      have h5 : v₂.val ≠ v₁.val := fun h ↦ hv21 (Fin.ext h)
+      have h6 : v₂.val ≠ v₃.val := fun h ↦ hv23 (Fin.ext h)
+      have h7 : w.val ≠ 0 := fun h ↦ hw0 (Fin.ext h)
+      have h8 : w.val ≠ v₂.val := fun h ↦ hw2 (Fin.ext h)
+      rcases show w.val = v₁.val ∨ w.val = v₃.val by omega with h | h
       · exact Or.inl (Fin.ext h)
       · exact Or.inr (Fin.ext h)
     have h12_23 : adj v₁ v₂ ∧ adj v₂ v₃ := by
@@ -207,20 +207,20 @@ theorem not_p4_hermitian_middle_of_eq_eight_four {L₁ M₁ N₁ : Mat4} {m : Fi
     (hno_diag : ∀ α β : ℂ, (α ≠ 0 ∨ β ≠ 0) → ∀ v : Fin 4 → ℂ, v ≠ 0 →
       ¬ ((∃ μ : ℂ, (α • M₁ + β • L₁) *ᵥ v = μ • v) ∧
          (∃ ν : ℂ, (α • N₁ + β • M₁) *ᵥ v = ν • v))) : False := by
-  rw [mul_apply, fin4_sum_perm h01 h02 h03 h12 h13 h23] at hLL02 hNN02
+  rw [Matrix.mul_apply, fin4_sum_perm h01 h02 h03 h12 h13 h23] at hLL02 hNN02
   simp only [conjTranspose_apply, hL02, hL20, hL30, hN02, hN20, hN30, star_zero, mul_zero,
     zero_mul, zero_add, add_zero] at hLL02 hNN02
   have hcol_v3 : ∀ k : Fin 4, k ≠ v₀ → k ≠ v₁ → k ≠ v₂ → k = v₃ := by
     intro k hk0 hk1 hk2
-    have h1 : v₀.1 ≠ v₁.1 := fun h ↦ h01 (Fin.ext h)
-    have h2 : v₀.1 ≠ v₂.1 := fun h ↦ h02 (Fin.ext h)
-    have h3 : v₀.1 ≠ v₃.1 := fun h ↦ h03 (Fin.ext h)
-    have h4 : v₁.1 ≠ v₂.1 := fun h ↦ h12 (Fin.ext h)
-    have h5 : v₁.1 ≠ v₃.1 := fun h ↦ h13 (Fin.ext h)
-    have h6 : v₂.1 ≠ v₃.1 := fun h ↦ h23 (Fin.ext h)
-    have h7 : k.1 ≠ v₀.1 := fun h ↦ hk0 (Fin.ext h)
-    have h8 : k.1 ≠ v₁.1 := fun h ↦ hk1 (Fin.ext h)
-    have h9 : k.1 ≠ v₂.1 := fun h ↦ hk2 (Fin.ext h)
+    have h1 : v₀.val ≠ v₁.val := fun h ↦ h01 (Fin.ext h)
+    have h2 : v₀.val ≠ v₂.val := fun h ↦ h02 (Fin.ext h)
+    have h3 : v₀.val ≠ v₃.val := fun h ↦ h03 (Fin.ext h)
+    have h4 : v₁.val ≠ v₂.val := fun h ↦ h12 (Fin.ext h)
+    have h5 : v₁.val ≠ v₃.val := fun h ↦ h13 (Fin.ext h)
+    have h6 : v₂.val ≠ v₃.val := fun h ↦ h23 (Fin.ext h)
+    have h7 : k.val ≠ v₀.val := fun h ↦ hk0 (Fin.ext h)
+    have h8 : k.val ≠ v₁.val := fun h ↦ hk1 (Fin.ext h)
+    have h9 : k.val ≠ v₂.val := fun h ↦ hk2 (Fin.ext h)
     exact Fin.ext (by omega)
   let ev : Fin 4 → ℂ := Pi.single v₀ (1 : ℂ)
   have hev : ev ≠ 0 := fun h0 ↦
@@ -256,6 +256,26 @@ theorem not_p4_hermitian_middle_of_eq_eight_four {L₁ M₁ N₁ : Mat4} {m : Fi
   have hL12 : L₁ v₁ v₂ = 0 := (mul_eq_zero.mp hLL02).resolve_left (star_ne_zero.mpr hL10_ne)
   have hN12 : N₁ v₁ v₂ = 0 := (mul_eq_zero.mp hNN02).resolve_left (star_ne_zero.mpr hN10_ne)
   rcases e12 with h | h; exacts [h hL12, h hN12]
+
+/-- Pairing the off-diagonal Gram equations at two vertices: if the relations
+\((y + \beta x - c_L) a + (\gamma x - c_N) b = 0\) hold along the four edges of a \(4\)-cycle with
+the signs of \(x, y\) flipped across the cycle, and the non-edge Gram entries of both families
+vanish, then \(-2 y (c_L + \bar c_L) \, \bar a_{10} a_{12} = 0\). -/
+private lemma c4_gram_pair_aux {β γ cL cN x y a10 a12 a30 a32 b10 b12 b30 b32 : ℂ}
+    (hx : star x = x) (hy : star y = y) (hβ : star β = β)
+    (h10 : (y + β * x - cL) * a10 + (γ * x - cN) * b10 = 0)
+    (h12 : (y + β * -x - cL) * a12 + (γ * -x - cN) * b12 = 0)
+    (h30 : (-y + β * x - cL) * a30 + (γ * x - cN) * b30 = 0)
+    (h32 : (-y + β * -x - cL) * a32 + (γ * -x - cN) * b32 = 0)
+    (hL : star a10 * a12 + star a30 * a32 = 0) (hN : star b10 * b12 + star b30 * b32 = 0) :
+    (-(2 * y * (cL + star cL))) * (star a10 * a12) = 0 := by
+  have s10 := congrArg star h10
+  have s30 := congrArg star h30
+  simp only [star_add, star_mul, star_sub, star_neg, star_zero, hx, hy, hβ] at s10 s30
+  linear_combination (x * star γ - star cN) * (γ * -x - cN) * hN - (γ * -x - cN) * b12 * s10 +
+    (y + x * β - star cL) * star a10 * h12 - (γ * -x - cN) * b32 * s30 +
+    (-y + x * β - star cL) * star a30 * h32 -
+    (-y + x * β - star cL) * (-y + β * -x - cL) * hL
 
 /-- **\(C_4\) elimination in the Hermitian-middle scalar \((8, 4)\) branch.** Along a \(4\)-cycle
 \(v_0 - v_1 - v_2 - v_3 - v_0\), the involution identities \(J \bar{J} = I_2\), the quadratic
@@ -411,49 +431,15 @@ theorem not_c4_hermitian_middle_of_eq_eight_four {L₁ N₁ : Mat4} {m : Fin 4 �
     have hLN20 : L₁ w₂ w₀ = 0 ∧ N₁ w₂ w₀ = 0 :=
       ⟨by_contra fun hL ↦ hnw02 (hadj_sym _ _ ((hadj_def _ _).mpr ⟨hw02.symm, Or.inl hL⟩)),
        by_contra fun hN ↦ hnw02 (hadj_sym _ _ ((hadj_def _ _).mpr ⟨hw02.symm, Or.inr hN⟩))⟩
-    rw [mul_apply, fin4_sum_perm hw01 hw02 hw03 hw12 hw13 hw23] at hLL02 hNN02
+    rw [Matrix.mul_apply, fin4_sum_perm hw01 hw02 hw03 hw12 hw13 hw23] at hLL02 hNN02
     simp only [conjTranspose_apply, hLN02.1, hLN02.2, hLN20.1, hLN20.2, star_zero, mul_zero,
       zero_mul, zero_add, add_zero] at hLL02 hNN02
     have heq10 := hG23_off w₁ w₀ hw01.symm; have heq12 := hG23_off w₁ w₂ hw12
     have heq30 := hG23_off w₃ w₀ hw03.symm; have heq32 := hG23_off w₃ w₂ hw23.symm
     rw [hmw2] at heq12 heq32; rw [hmw3] at heq30 heq32
-    have heq10' := congrArg star heq10; have heq30' := congrArg star heq30
-    simp only [star_add, star_mul, star_sub, star_zero, star_neg, Complex.star_def,
-      Complex.conj_ofReal, hβ_real] at heq10' heq30'
-    let mw0 : ℂ := (m w₀ : ℂ); let mw1 : ℂ := (m w₁ : ℂ)
-    have hprodN : (-(2 * mw1 * (cL + star cL))) * (star (L₁ w₁ w₀) * L₁ w₁ w₂) = 0 := by
-      have hsc := congrArg (star (γ * mw0 - cN) * (-(γ * mw0) - cN) * ·) hNN02
-      simp only [mul_zero] at hsc
-      have hre1 : (star (γ * mw0 - cN) * star (N₁ w₁ w₀)) *
-          ((-(γ * mw0) - cN) * N₁ w₁ w₂) =
-          (mw1 + β * mw0 - star cL) * (mw1 - β * mw0 - cL) *
-            (star (L₁ w₁ w₀) * L₁ w₁ w₂) := by
-        have hs1 : star (γ * mw0 - cN) * star (N₁ w₁ w₀) =
-            -(mw1 + β * mw0 - star cL) * star (L₁ w₁ w₀) := by
-          simp only [mw0, mw1, star_sub, star_mul, Complex.star_def,
-            Complex.conj_ofReal] at heq10' ⊢
-          linear_combination heq10'
-        have hs2 : (-(γ * mw0) - cN) * N₁ w₁ w₂ = -(mw1 - β * mw0 - cL) * L₁ w₁ w₂ := by
-          linear_combination heq12
-        rw [hs1, hs2]; ring
-      have hre3 : (star (γ * mw0 - cN) * star (N₁ w₃ w₀)) *
-          ((-(γ * mw0) - cN) * N₁ w₃ w₂) =
-          (-mw1 + β * mw0 - star cL) * (-mw1 - β * mw0 - cL) *
-            (star (L₁ w₃ w₀) * L₁ w₃ w₂) := by
-        have hs1 : star (γ * mw0 - cN) * star (N₁ w₃ w₀) =
-            -(-mw1 + β * mw0 - star cL) * star (L₁ w₃ w₀) := by
-          simp only [mw0, mw1, star_sub, star_mul, Complex.star_def,
-            Complex.conj_ofReal] at heq30' ⊢
-          linear_combination heq30'
-        have hs2 : (-(γ * mw0) - cN) * N₁ w₃ w₂ = -(-mw1 - β * mw0 - cL) * L₁ w₃ w₂ := by
-          linear_combination heq32
-        rw [hs1, hs2]; ring
-      have hcomb :
-          (mw1 + β * mw0 - star cL) * (mw1 - β * mw0 - cL) * (star (L₁ w₁ w₀) * L₁ w₁ w₂) +
-          (-mw1 + β * mw0 - star cL) * (-mw1 - β * mw0 - cL) * (star (L₁ w₃ w₀) * L₁ w₃ w₂) = 0 :=
-        by linear_combination hsc - hre1 - hre3
-      linear_combination hcomb - (-mw1 + β * mw0 - star cL) * (-mw1 - β * mw0 - cL) * hLL02
-    have hfac_ne : -(2 * mw1 * (cL + star cL)) ≠ 0 := by
+    have hprodN : (-(2 * (m w₁ : ℂ) * (cL + star cL))) * (star (L₁ w₁ w₀) * L₁ w₁ w₂) = 0 :=
+      c4_gram_pair_aux (by simp) (by simp) hβ_real heq10 heq12 heq30 heq32 hLL02 hNN02
+    have hfac_ne : -(2 * (m w₁ : ℂ) * (cL + star cL)) ≠ 0 := by
       have hre2 : cL + star cL = ((2 * cL.re : ℝ) : ℂ) := by
         apply Complex.ext <;> simp [two_mul]
       rw [hre2]

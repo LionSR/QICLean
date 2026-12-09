@@ -58,7 +58,7 @@ theorem exists_minkowskiCanonicalPair_of_nonreal {C : Matrix (Fin 4) (Fin 4) ℝ
       X * minkowskiMetric * X.transpose = data.metric := by
   obtain ⟨w, hw_mem, hw_ne⟩ := hμ.exists_hasEigenvector
   have hw_eq : (C.map (algebraMap ℝ ℂ)) *ᵥ w = μ • w := by
-    simpa [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] using hw_mem
+    simpa [Module.End.mem_eigenspace_iff] using hw_mem
   have hreal_part : ∀ (v : Fin 4 → ℂ),
       (C.map (algebraMap ℝ ℂ)) *ᵥ v = μ • v →
       C *ᵥ (fun i ↦ (v i).re) = μ.re • (fun i ↦ (v i).re) - μ.im • (fun i ↦ (v i).im) ∧
@@ -249,6 +249,20 @@ theorem exists_minkowskiCanonicalPair_of_timelike_eigenvector {C : Matrix (Fin 4
         minkowskiForm_symm (e 1) u₀, minkowskiForm_symm (e 2) u₀, heorth])
   exact ⟨data, X, hXu, hCX, hXM⟩
 
+/-- A vector orthogonal to two null vectors `v₀`, `v₂` with `⟪v₀, v₂⟫ = -1` is spacelike or
+zero. It is stated separately because, with `v₀` and `v₂` local definitions, unfolding the strict
+order on `ℝ` in the timelike witness `v₀ - v₂` exhausts the heartbeat budget. -/
+private theorem minkowskiForm_neg_of_orth_null_pair {v₀ v₂ w : Fin 4 → ℝ}
+    (hg00 : minkowskiForm v₀ v₀ = 0) (hg02 : minkowskiForm v₀ v₂ = -1)
+    (hg22 : minkowskiForm v₂ v₂ = 0) (h0 : minkowskiForm v₀ w = 0)
+    (h2 : minkowskiForm v₂ w = 0) (hne : w ≠ 0) : minkowskiForm w w < 0 := by
+  have htl : 0 < minkowskiForm (v₀ - v₂) (v₀ - v₂) := by
+    rw [minkowskiForm_sub_left v₀ v₂, minkowskiForm_sub_right v₀ v₀ v₂,
+      minkowskiForm_sub_right v₂ v₀ v₂, minkowskiForm_symm v₂ v₀, hg00, hg02, hg22]; norm_num
+  have horth : minkowskiForm (v₀ - v₂) w = 0 := by
+    rw [minkowskiForm_sub_left v₀ v₂ w, h0, h2, sub_zero]
+  exact minkowskiForm_neg_of_orth_timelike htl horth hne
+
 /-- Size-3 real Jordan-block canonical-pair reduction when `C - a • 1` has a generalized
 eigenvector chain of length 3. -/
 theorem exists_minkowskiCanonicalPair_of_nilpotent_order3 {C : Matrix (Fin 4) (Fin 4) ℝ}
@@ -408,15 +422,8 @@ theorem exists_minkowskiCanonicalPair_of_nilpotent_order3 {C : Matrix (Fin 4) (F
     · change minkowskiForm v₂ (C *ᵥ w) = 0
       rw [← minkowskiForm_selfAdjoint hC, hCv2, minkowskiForm_add_left, minkowskiForm_smul_left,
         h1, h2]; ring
-  have hW_neg : ∀ w ∈ W, w ≠ 0 → minkowskiForm w w < 0 := fun w hw hne ↦ by
-    have h0 : minkowskiForm v₀ w = 0 := hw 0
-    have h2 : minkowskiForm v₂ w = 0 := hw 2
-    have htl : 0 < minkowskiForm (v₀ - v₂) (v₀ - v₂) := by
-      rw [minkowskiForm_sub_left v₀ v₂, minkowskiForm_sub_right v₀ v₀ v₂,
-        minkowskiForm_sub_right v₂ v₀ v₂, minkowskiForm_symm v₂ v₀, hg00, hg02, hg22]; norm_num
-    have horth : minkowskiForm (v₀ - v₂) w = 0 := by
-      rw [minkowskiForm_sub_left v₀ v₂ w, h0, h2, sub_zero]
-    exact minkowskiForm_neg_of_orth_timelike htl horth hne
+  have hW_neg : ∀ w ∈ W, w ≠ 0 → minkowskiForm w w < 0 := fun w hw hne ↦
+    minkowskiForm_neg_of_orth_null_pair hg00 hg02 hg22 (hw 0) (hw 2) hne
   have hW_dim : Module.finrank ℝ W = 1 := by
     have hG : IsUnit (Matrix.of fun i j : Fin 3 ↦
         minkowskiForm (![v₀, v₁, v₂] i) (![v₀, v₁, v₂] j)) := by
@@ -583,10 +590,10 @@ private theorem pow_four_eq_zero_of_mem_maxGenEigenspace {C : Matrix (Fin 4) (Fi
     induction m with
     | zero => simp
     | succ m ih =>
-      rw [pow_succ', pow_succ', Module.End.mul_apply, ih]
-      simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
-        Matrix.toLin'_apply, sub_mul, smul_mul_assoc, one_mul, sub_mulVec, smul_mulVec,
-        mulVec_mulVec]
+      rw [pow_succ', pow_succ', mul_apply_eq_comp, ih]
+      simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
+        Matrix.toLin'_apply', Matrix.mulVecLin_apply, sub_mul, smul_mul_assoc, one_mul,
+        sub_mulVec, smul_mulVec, mulVec_mulVec]
   rwa [hpow 4] at hx
 
 /-- **Four-dimensional real Minkowski canonical-pair theorem (GLR Theorem 5.3 in signature
@@ -683,8 +690,8 @@ theorem exists_minkowskiCanonicalPair {C : Matrix (Fin 4) (Fin 4) ℝ}
           obtain ⟨m, hm⟩ := hx₀V
           refine ⟨m, ?_⟩
           have hz_eq : z₀ = (C.toLin' - a • (1 : Module.End ℝ (Fin 4 → ℝ))) x₀ := by
-            simp [z₀, N, sub_mulVec, smul_mulVec, Matrix.toLin'_apply]
-          rw [hz_eq, ← Module.End.mul_apply, ← pow_succ, pow_succ', Module.End.mul_apply, hm,
+            simp [z₀, N, sub_mulVec, smul_mulVec]
+          rw [hz_eq, ← mul_apply_eq_comp, ← pow_succ, pow_succ', mul_apply_eq_comp, hm,
             map_zero]
         let w : Fin 4 → ℝ := minkowskiMetric *ᵥ z₀
         have hw_pair : minkowskiForm w z₀ ≠ 0 := by

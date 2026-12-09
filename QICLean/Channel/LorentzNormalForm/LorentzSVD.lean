@@ -201,6 +201,16 @@ private theorem nonDiagonalGram_rPos_rNeg {A : Matrix (Fin 4) (Fin 4) ℝ} {a d�
       Matrix.head_cons, Matrix.tail_cons]
     ring
 
+/-- A future-cone vector of Minkowski square `2` has positive time component. -/
+private theorem pos_zero_of_inFutureCone_of_minkowskiForm_eq_two {v : Fin 4 → ℝ}
+    (hv : InFutureCone v) (hvv : Matrix.minkowskiForm v v = 2) : 0 < v 0 := by
+  have hne : v 0 ≠ 0 := by
+    intro h0
+    have hform := Matrix.minkowskiForm_eq v v
+    rw [h0] at hform
+    nlinarith [sq_nonneg (v 1), sq_nonneg (v 2), sq_nonneg (v 3)]
+  exact lt_of_le_of_ne hv.1 (Ne.symm hne)
+
 /-- Singular branch of the qubit channel Lorentz SVD: a `(0, 3)` non-diagonal Gram block with
 vanishing parameter `a = 0` reduces to the rank-1 singular transfer matrix. -/
 theorem lorentz_transfer_case_singular {T : QubitMap}
@@ -214,8 +224,11 @@ theorem lorentz_transfer_case_singular {T : QubitMap}
       IsSpecialOrthochronousLorentz L₁ ∧ IsSpecialOrthochronousLorentz L₂ ∧ 0 < s ∧
       s⁻¹ • (L₁ * pauliTransferMatrixReal T * L₂) =
         !![1, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0; 1, 0, 0, 0] := by
-  let R : Matrix (Fin 4) (Fin 4) ℝ := pauliTransferMatrixReal T
-  let A : Matrix (Fin 4) (Fin 4) ℝ := L⁻¹ * R
+  -- Keep `R` and `A` opaque: unfolding them (a matrix inverse and Pauli traces) during
+  -- unification of real inequalities is prohibitively expensive.
+  set R : Matrix (Fin 4) (Fin 4) ℝ := pauliTransferMatrixReal T
+  set A : Matrix (Fin 4) (Fin 4) ℝ := L⁻¹ * R with hAdef
+  clear_value A R
   have hAgram : A * Matrix.minkowskiMetric * Aᵀ = Matrix.nonDiagonalGramBlock 0 d₂ d₃ := hgram
   have hLinv : IsSpecialOrthochronousLorentz L⁻¹ := hL.inv
   let r : Fin 4 → Fin 4 → ℝ := fun i ↦ Aᵀ *ᵥ Pi.single i 1
@@ -224,7 +237,9 @@ theorem lorentz_transfer_case_singular {T : QubitMap}
     rw [row_minkowskiForm_eq_gram A i j, hAgram]
   let rPos : Fin 4 → ℝ := r 0 + r 3
   let rNeg : Fin 4 → ℝ := r 0 - r 3
-  obtain ⟨hpp, hmm, hpm0⟩ := nonDiagonalGram_rPos_rNeg hAgram
+  obtain ⟨hpp, hmm, hpm0⟩ : Matrix.minkowskiForm rPos rPos = 0 ∧
+      Matrix.minkowskiForm rNeg rNeg = 2 ∧ Matrix.minkowskiForm rPos rNeg = 2 * 0 :=
+    nonDiagonalGram_rPos_rNeg hAgram
   have hpm : Matrix.minkowskiForm rNeg rPos = 0 := by
     rw [Matrix.minkowskiForm_symm]; linarith [hpm0]
   have hrm_cone : InFutureCone rNeg := by
@@ -232,13 +247,7 @@ theorem lorentz_transfer_case_singular {T : QubitMap}
       ext k; simp [rNeg, r, Matrix.mulVec, dotProduct, Fin.sum_univ_four]; ring
     rw [hvec]
     exact hAT_cone ![1, 0, 0, -1] ⟨by norm_num, by simp [minkowskiQuadratic]⟩
-  have hrm0_pos : 0 < rNeg 0 := by
-    have hne : rNeg 0 ≠ 0 := by
-      intro h0
-      have hform := Matrix.minkowskiForm_eq rNeg rNeg
-      rw [h0] at hform
-      nlinarith [sq_nonneg (rNeg 1), sq_nonneg (rNeg 2), sq_nonneg (rNeg 3)]
-    exact lt_of_le_of_ne hrm_cone.1 (Ne.symm hne)
+  have hrm0_pos : 0 < rNeg 0 := pos_zero_of_inFutureCone_of_minkowskiForm_eq_two hrm_cone hmm
   have htl : 0 < Matrix.minkowskiForm rNeg rNeg := by linarith
   have hrp0 : rPos = 0 := by
     by_contra hne
@@ -306,10 +315,43 @@ theorem lorentz_transfer_case_singular {T : QubitMap}
   ext i j
   rw [Matrix.smul_apply, smul_eq_mul,
     show lorentzFlipYZ * L⁻¹ * R * L₂ = lorentzFlipYZ * (A * L₂) by
-      simp only [A, Matrix.mul_assoc]]
+      simp only [hAdef, Matrix.mul_assoc]]
   fin_cases i <;> fin_cases j <;>
     simp [lorentzFlipYZ, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_four, hAL₂,
       hs_pos.ne']
+
+/-- Rows of `(F Λ_t A)ᵀ` for the flip `F = lorentzFlipYZ` and the `z`-boost `Λ_t`, expressed
+through the rows `r i = Aᵀ eᵢ`; used in the non-diagonal branch of the Lorentz SVD. -/
+private theorem flipYZ_zBoost_rows (t : ℝ) (A : Matrix (Fin 4) (Fin 4) ℝ) :
+    let r : Fin 4 → Fin 4 → ℝ := fun i ↦ Aᵀ *ᵥ Pi.single i 1
+    let r' : Fin 4 → Fin 4 → ℝ :=
+      fun i ↦ ((lorentzFlipYZ * lorentzZBoost t) * A)ᵀ *ᵥ Pi.single i 1
+    r' 0 = (t / 2) • (r 0 + r 3) + (t⁻¹ / 2) • (r 0 - r 3) ∧
+      r' 3 = (-(t / 2)) • (r 0 + r 3) + (t⁻¹ / 2) • (r 0 - r 3) ∧ r' 1 = r 1 ∧ r' 2 = -r 2 := by
+  intro r r'
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · ext k
+    simp only [r', r, lorentzFlipYZ, lorentzZBoost, Matrix.mulVec,
+      dotProduct, Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply,
+      Pi.single_apply, Fin.sum_univ_four, Fin.isValue, Pi.add_apply, Pi.sub_apply,
+      Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
+      Matrix.of_apply, Fin.reduceEq, ↓reduceIte, zero_mul, mul_zero, add_zero, zero_add,
+      one_mul, mul_one]
+    ring
+  · ext k
+    simp only [r', r, lorentzFlipYZ, lorentzZBoost, Matrix.mulVec,
+      dotProduct, Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply,
+      Pi.single_apply, Fin.sum_univ_four, Fin.isValue, Pi.add_apply, Pi.sub_apply,
+      Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
+      Matrix.of_apply, Fin.reduceEq, ↓reduceIte, zero_mul, mul_zero, add_zero, zero_add,
+      one_mul, mul_one, neg_mul]
+    ring
+  · ext k
+    simp [r', r, lorentzFlipYZ, lorentzZBoost, Matrix.mul_apply, Fin.sum_univ_four]
+  · ext k
+    simp [r', r, lorentzFlipYZ, lorentzZBoost, Matrix.mul_apply, Fin.sum_univ_four]
 
 /-- Non-diagonal branch of the qubit channel Lorentz SVD: a `(0, 3)` non-diagonal Gram block with
 positive parameter `a > 0` reduces to the `(2/3, 1/3)` non-diagonal transfer matrix. -/
@@ -325,14 +367,19 @@ theorem lorentz_transfer_case_nondiagonal {T : QubitMap}
       ∃ α β : ℝ,
         s⁻¹ • (L₁ * pauliTransferMatrixReal T * L₂) =
           !![1, 0, 0, 0; 0, α, 0, 0; 0, 0, β, 0; 2 / 3, 0, 0, 1 / 3] := by
-  let R : Matrix (Fin 4) (Fin 4) ℝ := pauliTransferMatrixReal T
-  let A : Matrix (Fin 4) (Fin 4) ℝ := L⁻¹ * R
+  -- Keep `R` and `A` opaque: unfolding them (a matrix inverse and Pauli traces) during
+  -- unification of real inequalities is prohibitively expensive.
+  set R : Matrix (Fin 4) (Fin 4) ℝ := pauliTransferMatrixReal T
+  set A : Matrix (Fin 4) (Fin 4) ℝ := L⁻¹ * R with hAdef
+  clear_value A R
   have hAgram : A * Matrix.minkowskiMetric * Aᵀ = Matrix.nonDiagonalGramBlock a d₂ d₃ := hgram
   have hLinv : IsSpecialOrthochronousLorentz L⁻¹ := hL.inv
   let r : Fin 4 → Fin 4 → ℝ := fun i ↦ Aᵀ *ᵥ Pi.single i 1
   let rPos : Fin 4 → ℝ := r 0 + r 3
   let rNeg : Fin 4 → ℝ := r 0 - r 3
-  obtain ⟨hpp, hmm, hpm⟩ := nonDiagonalGram_rPos_rNeg hAgram
+  obtain ⟨hpp, hmm, hpm⟩ : Matrix.minkowskiForm rPos rPos = 0 ∧
+      Matrix.minkowskiForm rNeg rNeg = 2 ∧ Matrix.minkowskiForm rPos rNeg = 2 * a :=
+    nonDiagonalGram_rPos_rNeg hAgram
   have hrp_cone : InFutureCone rPos := by
     have hvec : rPos = Aᵀ *ᵥ ![1, 0, 0, 1] := by
       ext k; simp [rPos, r, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
@@ -343,13 +390,7 @@ theorem lorentz_transfer_case_nondiagonal {T : QubitMap}
       ext k; simp [rNeg, r, Matrix.mulVec, dotProduct, Fin.sum_univ_four]; ring
     rw [hvec]
     exact hAT_cone ![1, 0, 0, -1] ⟨by norm_num, by simp [minkowskiQuadratic]⟩
-  have hrm0_pos : 0 < rNeg 0 := by
-    have hne : rNeg 0 ≠ 0 := by
-      intro h0
-      have hform := Matrix.minkowskiForm_eq rNeg rNeg
-      rw [h0] at hform
-      nlinarith [sq_nonneg (rNeg 1), sq_nonneg (rNeg 2), sq_nonneg (rNeg 3)]
-    exact lt_of_le_of_ne hrm_cone.1 (Ne.symm hne)
+  have hrm0_pos : 0 < rNeg 0 := pos_zero_of_inFutureCone_of_minkowskiForm_eq_two hrm_cone hmm
   let t : ℝ := (2 * Real.sqrt a)⁻¹
   have ht_pos : 0 < t := inv_pos.mpr (by positivity)
   have ht_sq : 1 / (2 * t ^ 2) = 2 * a := by
@@ -366,33 +407,14 @@ theorem lorentz_transfer_case_nondiagonal {T : QubitMap}
   let A' : Matrix (Fin 4) (Fin 4) ℝ := L₁ * R
   let r' : Fin 4 → Fin 4 → ℝ := fun i ↦ A'ᵀ *ᵥ Pi.single i 1
   have hA'_eq : A' = (lorentzFlipYZ * lorentzZBoost t) * A := by
-    simp only [A', L₁, A, Matrix.mul_assoc]
-  have hr'0 : r' 0 = (t / 2) • rPos + (t⁻¹ / 2) • rNeg := by
-    ext k
-    simp only [r', hA'_eq, rPos, rNeg, r, lorentzFlipYZ, lorentzZBoost, Matrix.mulVec,
-      dotProduct, Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply,
-      Pi.single_apply, Fin.sum_univ_four, Fin.isValue, Pi.add_apply, Pi.sub_apply,
-      Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-      Matrix.of_apply, Fin.reduceEq, ↓reduceIte, zero_mul, mul_zero, add_zero, zero_add,
-      one_mul, mul_one]
-    ring
-  have hr'3 : r' 3 = (-(t / 2)) • rPos + (t⁻¹ / 2) • rNeg := by
-    ext k
-    simp only [r', hA'_eq, rPos, rNeg, r, lorentzFlipYZ, lorentzZBoost, Matrix.mulVec,
-      dotProduct, Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply,
-      Pi.single_apply, Fin.sum_univ_four, Fin.isValue, Pi.add_apply, Pi.sub_apply,
-      Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-      Matrix.of_apply, Fin.reduceEq, ↓reduceIte, zero_mul, mul_zero, add_zero, zero_add,
-      one_mul, mul_one, neg_mul]
-    ring
-  have hr'1 : r' 1 = r 1 := by
-    ext k
-    simp [r', hA'_eq, r, lorentzFlipYZ, lorentzZBoost, Matrix.mul_apply, Fin.sum_univ_four]
-  have hr'2 : r' 2 = -r 2 := by
-    ext k
-    simp [r', hA'_eq, r, lorentzFlipYZ, lorentzZBoost, Matrix.mul_apply, Fin.sum_univ_four]
+    simp only [A', L₁, hAdef, Matrix.mul_assoc]
+  -- `L₁` contains `L⁻¹`; keep it opaque for the same reason as `A`.
+  clear_value L₁
+  obtain ⟨hr'0, hr'3, hr'1, hr'2⟩ :
+      r' 0 = (t / 2) • rPos + (t⁻¹ / 2) • rNeg ∧
+        r' 3 = (-(t / 2)) • rPos + (t⁻¹ / 2) • rNeg ∧ r' 1 = r 1 ∧ r' 2 = -r 2 := by
+    simp only [r', hA'_eq]
+    exact flipYZ_zBoost_rows t A
   have h00' : Matrix.minkowskiForm (r' 0) (r' 0) = 3 * a := by
     rw [hr'0, Matrix.minkowskiForm_add_left, Matrix.minkowskiForm_add_right,
       Matrix.minkowskiForm_add_right, Matrix.minkowskiForm_smul_left,

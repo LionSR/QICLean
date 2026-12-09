@@ -263,7 +263,7 @@ theorem kraus_sum_eq_double_sum {r n : ℕ}
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl; intro l _
   rw [← Finset.sum_smul]; congr 1
-  simp [conjTranspose_apply, mul_apply, mul_comm]
+  simp [conjTranspose_apply, Matrix.mul_apply, mul_comm]
 
 /-- Adjoint variant: `Σⱼ Lⱼ†Lⱼ = Σₗ Σₖ (B†B)_{lk} • (Fₗ†Fₖ)`. -/
 theorem adj_kraus_sum_eq_double_sum {r n : ℕ}
@@ -413,12 +413,11 @@ theorem tracelessBasisKossakowski_iff_lindbladForm
       ⟨G'.r, G'.H, fun j ↦ ∑ k, M j k • (b k : Matrix (Fin D) (Fin D) ℂ),
         G'.H_hermitian⟩
     have hF : F.toLinearMap = G'.toLinearMap := by
-      ext1 ρ
-      simp only [F, LindbladForm.toLinearMap, LinearMap.coe_mk, AddHom.coe_mk]
-      congr 1
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [← h_expand j]
+      have hL : (fun j ↦ ∑ k, M j k • (b k : Matrix (Fin D) (Fin D) ℂ)) = G'.L :=
+        funext fun j ↦ (h_expand j).symm
+      have hFG : F = G' := by
+        simp only [F, hL]
+      rw [hFG]
     have hfactor : K.toLinearMap = F.toLinearMap := by
       exact K.toKossakowskiForm.toLinearMap_eq_lindblad_of_factor M rfl
     calc

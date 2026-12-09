@@ -94,8 +94,8 @@ theorem finrank_orthogonal_confusabilitySpan_le_thirteen_of_eq_six_of_three_le_r
       Submodule.eq_of_le_of_finrank_eq
         (by rintro _ ⟨v, rfl⟩; simp [mulVec_mulVec, show B * P = 0 from hBP])
         (by have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-            rw [Module.finrank_pi, Fintype.card_fin] at hrn
-            change P.rank = _; change B.rank + _ = 6 at hrn; omega)
+            rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+            rw [Matrix.finrank_range_mulVecLin]; omega)
     have hq5 := finrank_range_projCompress_le_five_of_eq_six_of_three_le_rightKernel
       K hPh hPidem hP3 hKPrank hKP3
     obtain ⟨hdimW, _, _, hU'le, _, hKBle, _⟩ :=
@@ -222,20 +222,19 @@ theorem exactStruct_of_eq_six_of_fourteen_le_codim
       K hPI hA hAne (by omega)
     change Module.finrank ℂ W ≤ 11 at this; omega
   have hBrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin] at hBrn
+  rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hBrn
   have hB3 : B.rank = 3 := by
     have hker3 : 3 ≤ Module.finrank ℂ (LinearMap.ker B.mulVecLin) :=
-      hZ₀3 ▸ Submodule.finrank_mono
-        (by rintro _ ⟨v, rfl⟩; simp [mulVec_mulVec, hBZ₀])
-    have := hno2 B hB hBne; change B.rank + _ = 6 at hBrn; omega
+      by rw [← hZ₀3, ← Matrix.finrank_range_mulVecLin]
+         exact Submodule.finrank_mono (by rintro _ ⟨v, rfl⟩; simp [mulVec_mulVec, hBZ₀])
+    have := hno2 B hB hBne; omega
   have hP3 : P.rank = 3 := by
-    change B.rank + _ = 6 at hBrn; change Module.finrank ℂ (LinearMap.range P.mulVecLin) = 3
-    rw [hPrange]; omega
+    rw [← Matrix.finrank_range_mulVecLin, hPrange]; omega
   have hP₂3 : P₂.rank = 3 := by
-    change Module.finrank ℂ (LinearMap.range P₂.mulVecLin) = 3
-    rw [hP₂range]; change Z₀ᴴ.rank = 3; rw [rank_conjTranspose, hZ₀3]
+    rw [← Matrix.finrank_range_mulVecLin, hP₂range, Matrix.finrank_range_mulVecLin,
+      rank_conjTranspose, hZ₀3]
   have hP'3 : P'.rank = 3 := by
-    change Module.finrank ℂ (LinearMap.range P'.mulVecLin) = 3; rw [hP'range]; exact hB3
+    rw [← Matrix.finrank_range_mulVecLin, hP'range, Matrix.finrank_range_mulVecLin, hB3]
   set KP : Submodule ℂ Mat6 := wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P)
   set KP₂ : Submodule ℂ Mat6 := wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P₂)
   have hKP_le2 : Module.finrank ℂ KP ≤ 2 := by

@@ -42,7 +42,9 @@ private theorem norm_label_intertwine_of_isometry
     _ = ‖toEuclideanLin (J * Q) ψ‖ := by rw [hPQ]
     _ = ‖toEuclideanLin J (toEuclideanLin Q ψ)‖ := by
       simp only [toLpLin_mul_same, LinearMap.comp_apply]
-    _ = _ := Matrix.norm_toLp_mulVec_of_isometry J hJ _
+    _ = _ := by
+      rw [toLpLin_apply]
+      exact Matrix.norm_toLp_mulVec_of_isometry J hJ _
 
 section GeneralInsertion
 

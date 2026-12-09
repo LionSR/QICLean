@@ -39,7 +39,7 @@ preserves `D`, as a gate: the matrix with entries `[u ∘ π = u']`. -/
 def permGate (π : Equiv.Perm V) (D : Finset V) (hD : ∀ v ∈ D, π v ∈ D) :
     KrausGate D (fun _ ↦ α) (fun _ ↦ α) :=
   KrausFamily.single (Matrix.of fun u u' ↦
-    if (fun v : {v // v ∈ D} ↦ u ⟨π v, hD v v.2⟩) = u' then 1 else 0)
+    if (fun v : {v // v ∈ D} ↦ u ⟨π v, hD v v.property⟩) = u' then 1 else 0)
 
 omit [Fintype V] in
 /-- The permutation gate is unitary: it is the permutation matrix of the relabelling of the
@@ -55,12 +55,12 @@ theorem isUnitary_permGate (π : Equiv.Perm V) (D : Finset V)
     obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp hv
     simpa using hu
   let e : RegionConfig (fun _ ↦ α) D ≃ RegionConfig (fun _ ↦ α) D :=
-    { toFun := fun u v ↦ u ⟨π v, hD v v.2⟩
-      invFun := fun u v ↦ u ⟨π.symm v, hD' v v.2⟩
+    { toFun := fun u v ↦ u ⟨π v, hD v v.property⟩
+      invFun := fun u v ↦ u ⟨π.symm v, hD' v v.property⟩
       left_inv := fun u ↦ funext fun v ↦ congrArg u (Subtype.ext (by simp))
       right_inv := fun u ↦ funext fun v ↦ congrArg u (Subtype.ext (by simp)) }
   have h : (Matrix.of fun u u' ↦
-      if (fun v : {v // v ∈ D} ↦ u ⟨π v, hD v v.2⟩) = u' then (1 : ℂ) else 0) =
+      if (fun v : {v // v ∈ D} ↦ u ⟨π v, hD v v.property⟩) = u' then (1 : ℂ) else 0) =
       Equiv.Perm.permMatrix ℂ e := by
     ext u u'
     simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, e]
@@ -75,24 +75,25 @@ theorem kraus_ofCells_permGate (C : Finset Γ.Cell)
     (hπ : ∀ b ∈ C, ∀ v ∈ Γ.cell b, π v ∈ Γ.cell b)
     (hfix : ∀ v, v ∉ C.biUnion Γ.cell → π v = v)
     (i : (Layer.ofCells (G := KrausGate) C hC fun b ↦ permGate (α := α) π (Γ.cell b)
-      (hπ b b.2)).Index) :
+      (hπ b b.property)).Index) :
     (Layer.ofCells (G := KrausGate) C hC fun b ↦ permGate (α := α) π (Γ.cell b)
-      (hπ b b.2)).kraus KrausGate.ev i = sitePermOp π := by
+      (hπ b b.property)).kraus KrausGate.ev i = sitePermOp π := by
   ext y x
   rw [Layer.kraus_apply, sitePermOp_apply]
   by_cases h : x = y ∘ π
   · subst h
     have h₁ : ∏ b : C, KrausGate.ev ((Layer.ofCells (G := KrausGate) C hC fun b ↦
-        permGate (α := α) π (Γ.cell b) (hπ b b.2)).gate b) (i.1 b) (fun v ↦ y v)
+        permGate (α := α) π (Γ.cell b) (hπ b b.property)).gate b) (i.1 b) (fun v ↦ y v)
         (fun v ↦ (y ∘ π) v) = 1 :=
       Fintype.prod_eq_one _ fun b ↦ ite_eq_left rfl
     have h₂ : ∏ t : (Layer.ofCells (G := KrausGate) C hC fun b ↦
-        permGate (α := α) π (Γ.cell b) (hπ b b.2)).Free, ((Layer.ofCells (G := KrausGate) C hC
-        fun b ↦ permGate (α := α) π (Γ.cell b) (hπ b b.2)).onsite t).op (i.2 t) (y t)
+        permGate (α := α) π (Γ.cell b) (hπ b b.property)).Free,
+        ((Layer.ofCells (G := KrausGate) C hC
+          fun b ↦ permGate (α := α) π (Γ.cell b) (hπ b b.property)).onsite t).op (i.2 t) (y t)
         ((y ∘ π) t) = 1 :=
       Fintype.prod_eq_one _ fun t ↦ by
         change (1 : Matrix α α ℂ) (y t) (y (π t)) = 1
-        rw [hfix t t.2, one_apply_eq]
+        rw [hfix t t.property, one_apply_eq]
     rw [ite_eq_left rfl]
     exact (congrArg₂ (· * ·) h₁ h₂).trans (mul_one 1)
   · rw [ite_eq_right h]

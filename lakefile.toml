@@ -17,6 +17,10 @@ defaultTargets = ["QICLean"]
 releaseRepo = "https://github.com/LionSR/QICLean"
 preferReleaseBuild = true
 
+# Mathlib uses the module system and this library does not yet; without this Lake warns
+# on every Mathlib import of every file.
+allowNonModules = true
+
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
@@ -26,12 +30,12 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "Gametheory"
 git = "https://github.com/LionSR/Brouwer.git"
-rev = "439aaeb9caa7a7f943f9e72afc77751cbc5b0098"
+rev = "4e1855b570c86d410a93fba6a9cc3b90284041aa"
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0-rc1"
+rev = "v4.37.0-rc2"
 
 [[require]]
 name = "checkdecls"

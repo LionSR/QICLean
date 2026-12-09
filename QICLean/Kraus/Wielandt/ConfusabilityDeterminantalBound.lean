@@ -118,11 +118,11 @@ private lemma exists_linearIndependent_cols_of_le_rank {m n k : ℕ}
   have : Finite κ := Finite.of_injective a ha_inj
   let : Fintype κ := Fintype.ofFinite κ
   have hcard : Fintype.card κ = A.rank := by
-    rw [Matrix.rank_eq_finrank_span_cols, ← hspan, ← finrank_span_eq_card hli]
+    rw [← Matrix.finrank_span_range_col, ← hspan, ← finrank_span_eq_card hli]
   let e : Fin (Fintype.card κ) ≃ κ := (Fintype.equivFin κ).symm
-  let f : Fin k → κ := fun t ↦ e ⟨t.1, by omega⟩
+  let f : Fin k → κ := fun t ↦ e ⟨t.val, by omega⟩
   have hf_inj : Function.Injective f := fun t₁ t₂ h ↦
-    Fin.ext (congrArg (fun x : Fin (Fintype.card κ) ↦ x.1) (e.injective h))
+    Fin.ext (congrArg (fun x : Fin (Fintype.card κ) ↦ x.val) (e.injective h))
   refine ⟨a ∘ f, ?_⟩
   have hcol : (A.submatrix id (a ∘ f)).col = (A.col ∘ a) ∘ f := by ext t i; rfl
   rw [hcol]
@@ -183,6 +183,65 @@ private lemma prime_chain_height_ge {A : Type*} [CommRing A] {N : ℕ}
     rw [hcast]
     exact (add_le_add hsub le_rfl).trans hstep
 
+/-- Enumeration of the parameter variables of the prime chain, with the variables of the
+lower-left block first and those of the upper-left block last. -/
+private def paramIdxEquiv (m n r : ℕ) :
+    ParamIdx m n r ≃ Fin ((m - r) * r + (r * (n - r) + r * r)) :=
+  (Equiv.sumCongr finProdFinEquiv
+    ((Equiv.sumCongr finProdFinEquiv finProdFinEquiv).trans finSumFinEquiv)).trans finSumFinEquiv
+
+private lemma paramIdxEquiv_inl_lt {m n r : ℕ} (y : Fin (m - r) × Fin r) :
+    (paramIdxEquiv m n r (Sum.inl y)).val < (m - r) * r := by
+  simp only [paramIdxEquiv, Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inl]
+  exact (finProdFinEquiv y).isLt
+
+private lemma le_paramIdxEquiv_inr_inr {m n r : ℕ} (q1 : Fin r × Fin r) :
+    (m - r) * r ≤ (paramIdxEquiv m n r (Sum.inr (Sum.inr q1))).val := by
+  simp only [paramIdxEquiv, Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inr,
+    finSumFinEquiv_apply_right]
+  exact Nat.le_add_right _ _
+
+private lemma det_smul_paramMatrix_ne_zero {m n r : ℕ} :
+    ((MvPolynomial.X none : MvPolynomial (Option (ParamIdx m n r)) ℂ) •
+      Matrix.of fun k l : Fin r ↦
+        (MvPolynomial.X (some (Sum.inr (Sum.inr (k, l)))) :
+          MvPolynomial (Option (ParamIdx m n r)) ℂ)).det ≠ 0 := by
+  let ev : MvPolynomial (Option (ParamIdx m n r)) ℂ →ₐ[ℂ] ℂ := MvPolynomial.aeval fun o ↦
+    match o with
+    | none => (1 : ℂ)
+    | some (Sum.inr (Sum.inr (k, l))) => if k = l then (1 : ℂ) else 0
+    | some _ => 0
+  intro h0
+  have hev0 := congrArg ev h0
+  rw [AlgHom.map_det, map_zero] at hev0
+  have hmat : ev.mapMatrix ((MvPolynomial.X none : MvPolynomial (Option (ParamIdx m n r)) ℂ) •
+      Matrix.of fun k l : Fin r ↦
+        (MvPolynomial.X (some (Sum.inr (Sum.inr (k, l)))) :
+          MvPolynomial (Option (ParamIdx m n r)) ℂ)) =
+      (1 : Matrix (Fin r) (Fin r) ℂ) := Matrix.ext fun k l ↦ by
+    simp only [AlgHom.mapMatrix_apply, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, map_mul,
+      ev, Matrix.of_apply, MvPolynomial.aeval_X, one_mul, Matrix.one_apply]
+  rw [hmat, Matrix.det_one] at hev0
+  exact one_ne_zero hev0
+
+/-- A strictly increasing chain of `N + 1` primes containing `Pr` gives height at least `N` to
+the image of its top in the quotient by `Pr`. -/
+private lemma height_map_quotient_ge {A : Type*} [CommRing A] {N : ℕ} (Pr : Ideal A)
+    (q : Fin (N + 1) → Ideal A) (hprime : ∀ u, (q u).IsPrime) (hle : ∀ u, Pr ≤ q u)
+    (hlt : ∀ u : Fin N, q u.castSucc < q u.succ) :
+    (N : ENat) ≤ ((q (Fin.last N)).map (Ideal.Quotient.mk Pr)).height := by
+  let mk : A →+* A ⧸ Pr := Ideal.Quotient.mk Pr
+  have hmk_surj : Function.Surjective mk := Ideal.Quotient.mk_surjective
+  refine prime_chain_height_ge (fun u ↦ (q u).map mk) (fun u ↦ ?_) fun u ↦ ?_
+  · have := hprime u
+    exact Ideal.map_isPrime_of_surjective hmk_surj (by rw [Ideal.mk_ker]; exact hle u)
+  · refine lt_of_le_of_ne (Ideal.map_mono (hlt u).le) fun heq ↦ (hlt u).ne ?_
+    have hcomap := congrArg (Ideal.comap mk) heq
+    rw [Ideal.comap_map_of_surjective mk hmk_surj, Ideal.comap_map_of_surjective mk hmk_surj,
+      ← RingHom.ker_eq_comap_bot, Ideal.mk_ker,
+      sup_eq_left.mpr (hle u.castSucc), sup_eq_left.mpr (hle u.succ)] at hcomap
+    exact hcomap
+
 private lemma determinantal_prime_height_ge {m n r : ℕ} (hrm : r ≤ m) (hrn : r ≤ n) :
     let φ : MvPolynomial (Fin m × Fin n) ℂ →ₐ[ℂ]
         MvPolynomial ((Fin m × Fin r) ⊕ (Fin r × Fin n)) ℂ :=
@@ -196,11 +255,7 @@ private lemma determinantal_prime_height_ge {m n r : ℕ} (hrm : r ≤ m) (hrn :
   classical
   intro φ Pr m₀
   let N : ℕ := (m - r) * r + (r * (n - r) + r * r)
-  let eY : Fin (m - r) × Fin r ≃ Fin ((m - r) * r) := finProdFinEquiv
-  let eQ2 : Fin r × Fin (n - r) ≃ Fin (r * (n - r)) := finProdFinEquiv
-  let eQ1 : Fin r × Fin r ≃ Fin (r * r) := finProdFinEquiv
-  let eIdx : ParamIdx m n r ≃ Fin N :=
-    (Equiv.sumCongr eY ((Equiv.sumCongr eQ2 eQ1).trans finSumFinEquiv)).trans finSumFinEquiv
+  let eIdx : ParamIdx m n r ≃ Fin N := paramIdxEquiv m n r
   let tVar : MvPolynomial (Option (ParamIdx m n r)) ℂ := MvPolynomial.X none
   have htVar_ne : tVar ≠ 0 := MvPolynomial.X_ne_zero none
   let σ₀ : MvPolynomial ((Fin m × Fin r) ⊕ (Fin r × Fin n)) ℂ →ₐ[ℂ]
@@ -208,22 +263,22 @@ private lemma determinantal_prime_height_ge {m n r : ℕ} (hrm : r ≤ m) (hrn :
     MvPolynomial.aeval fun s ↦
       match s with
       | Sum.inl (i, k) =>
-          if hi : i.1 < r then
-            if i.1 = k.1 then tVar else 0
+          if hi : i.val < r then
+            if i.val = k.val then tVar else 0
           else
-            MvPolynomial.X (some (Sum.inl (⟨i.1 - r, by omega⟩, k)))
+            MvPolynomial.X (some (Sum.inl (⟨i.val - r, by omega⟩, k)))
       | Sum.inr (k, j) =>
-          if hj : j.1 < r then
-            MvPolynomial.X (some (Sum.inr (Sum.inr (k, ⟨j.1, hj⟩))))
+          if hj : j.val < r then
+            MvPolynomial.X (some (Sum.inr (Sum.inr (k, ⟨j.val, hj⟩))))
           else
-            MvPolynomial.X (some (Sum.inr (Sum.inl (k, ⟨j.1 - r, by omega⟩))))
+            MvPolynomial.X (some (Sum.inr (Sum.inl (k, ⟨j.val - r, by omega⟩))))
   let kill : Fin (N + 1) →
       (MvPolynomial (Option (ParamIdx m n r)) ℂ →ₐ[ℂ]
         MvPolynomial (Option (ParamIdx m n r)) ℂ) := fun u ↦
     MvPolynomial.aeval fun o ↦
       match o with
       | none => tVar
-      | some p => if (eIdx p).1 < u.1 then 0 else MvPolynomial.X (some p)
+      | some p => if (eIdx p).val < u.val then 0 else MvPolynomial.X (some p)
   let ψ : Fin (N + 1) →
       (MvPolynomial (Fin m × Fin n) ℂ →ₐ[ℂ] MvPolynomial (Option (ParamIdx m n r)) ℂ) :=
     fun u ↦ (kill u).comp (σ₀.comp φ)
@@ -239,8 +294,8 @@ private lemma determinantal_prime_height_ge {m n r : ℕ} (hrm : r ≤ m) (hrn :
     rintro (_ | p)
     · simp only [AlgHom.comp_apply, kill, tVar, MvPolynomial.aeval_X]
     · simp only [AlgHom.comp_apply, kill, MvPolynomial.aeval_X, Fin.val_castSucc, Fin.val_succ]
-      by_cases h : (eIdx p).1 < u.1
-      · have h' : (eIdx p).1 < u.1 + 1 := by omega
+      by_cases h : (eIdx p).val < u.val
+      · have h' : (eIdx p).val < u.val + 1 := by omega
         simp only [h, h', ↓reduceIte, map_zero]
       · simp only [h, ↓reduceIte, MvPolynomial.aeval_X]
   have hq_mono : ∀ u : Fin N, qChain u.castSucc ≤ qChain u.succ := fun u f hf ↦ by
@@ -250,67 +305,46 @@ private lemma determinantal_prime_height_ge {m n r : ℕ} (hrm : r ≤ m) (hrn :
     have hf0 : ψ u.castSucc f = 0 := hf
     rw [hψ, AlgHom.comp_apply, hf0, map_zero]
   have hψ_top_left : ∀ (u : Fin (N + 1)) (i j : Fin r),
-      ψ u (MvPolynomial.X (⟨i.1, by omega⟩, ⟨j.1, by omega⟩)) =
+      ψ u (MvPolynomial.X (⟨i.val, by omega⟩, ⟨j.val, by omega⟩)) =
         tVar * kill u (MvPolynomial.X (some (Sum.inr (Sum.inr (i, j))))) := fun u i j ↦ by
     simp only [ψ, AlgHom.comp_apply, φ, MvPolynomial.aeval_X, map_sum, map_mul, σ₀,
-      show i.1 < r from i.2, show j.1 < r from j.2, ↓reduceDIte]
+      show i.val < r from i.isLt, show j.val < r from j.isLt, ↓reduceDIte]
     rw [Finset.sum_eq_single i]
     · simp only [↓reduceIte, kill, tVar, MvPolynomial.aeval_X]
     · intro k _ hki
-      have hne : i.1 ≠ k.1 := fun h ↦ hki (Fin.ext h.symm)
+      have hne : i.val ≠ k.val := fun h ↦ hki (Fin.ext h.symm)
       simp only [hne, ↓reduceIte, map_zero, zero_mul]
     · intro hi; exact absurd (Finset.mem_univ i) hi
   have hψ_top_right : ∀ (u : Fin (N + 1)) (i : Fin r) (b : Fin (n - r)),
-      ψ u (MvPolynomial.X (⟨i.1, by omega⟩, ⟨r + b.1, by omega⟩)) =
+      ψ u (MvPolynomial.X (⟨i.val, by omega⟩, ⟨r + b.val, by omega⟩)) =
         tVar * kill u (MvPolynomial.X (some (Sum.inr (Sum.inl (i, b))))) := fun u i b ↦ by
-    have hnot : ¬ r + b.1 < r := by omega
+    have hnot : ¬ r + b.val < r := by omega
     simp only [ψ, AlgHom.comp_apply, φ, MvPolynomial.aeval_X, map_sum, map_mul, σ₀,
-      show i.1 < r from i.2, hnot, ↓reduceDIte]
+      show i.val < r from i.isLt, hnot, ↓reduceDIte]
     rw [Finset.sum_eq_single i]
-    · have hb : (⟨r + b.1 - r, by omega⟩ : Fin (n - r)) = b := Fin.ext (by simp)
+    · have hb : (⟨r + b.val - r, by omega⟩ : Fin (n - r)) = b := Fin.ext (by simp)
       simp only [↓reduceIte, kill, tVar, MvPolynomial.aeval_X, hb]
     · intro k _ hki
-      have hne : i.1 ≠ k.1 := fun h ↦ hki (Fin.ext h.symm)
+      have hne : i.val ≠ k.val := fun h ↦ hki (Fin.ext h.symm)
       simp only [hne, ↓reduceIte, map_zero, zero_mul]
     · intro hi; exact absurd (Finset.mem_univ i) hi
   have hψ_bot_left : ∀ (u : Fin (N + 1)) (a : Fin (m - r)) (j : Fin r),
-      ψ u (MvPolynomial.X (⟨r + a.1, by omega⟩, ⟨j.1, by omega⟩)) =
+      ψ u (MvPolynomial.X (⟨r + a.val, by omega⟩, ⟨j.val, by omega⟩)) =
         ∑ k : Fin r,
           kill u (MvPolynomial.X (some (Sum.inl (a, k)))) *
             kill u (MvPolynomial.X (some (Sum.inr (Sum.inr (k, j))))) := fun u a j ↦ by
-    have hnot : ¬ r + a.1 < r := by omega
+    have hnot : ¬ r + a.val < r := by omega
     simp only [ψ, AlgHom.comp_apply, φ, MvPolynomial.aeval_X, map_sum, map_mul, σ₀,
-      hnot, show j.1 < r from j.2, ↓reduceDIte]
+      hnot, show j.val < r from j.isLt, ↓reduceDIte]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     congr 3; ext; simp
   let Q₁ : Matrix (Fin r) (Fin r) (MvPolynomial (Option (ParamIdx m n r)) ℂ) :=
     Matrix.of fun k l ↦ MvPolynomial.X (some (Sum.inr (Sum.inr (k, l))))
-  have hdet_tQ₁_ne : (tVar • Q₁).det ≠ 0 := by
-    let ev : MvPolynomial (Option (ParamIdx m n r)) ℂ →ₐ[ℂ] ℂ := MvPolynomial.aeval fun o ↦
-      match o with
-      | none => (1 : ℂ)
-      | some (Sum.inr (Sum.inr (k, l))) => if k = l then (1 : ℂ) else 0
-      | some _ => 0
-    intro h0
-    have hev0 : ev (tVar • Q₁).det = 0 := by rw [h0, map_zero]
-    rw [AlgHom.map_det] at hev0
-    have hmat : ev.mapMatrix (tVar • Q₁) = (1 : Matrix (Fin r) (Fin r) ℂ) := Matrix.ext fun k l ↦ by
-      simp only [AlgHom.mapMatrix_apply, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, map_mul,
-        ev, tVar, Q₁, Matrix.of_apply, MvPolynomial.aeval_X, one_mul, Matrix.one_apply]
-    rw [hmat, Matrix.det_one] at hev0
-    exact one_ne_zero hev0
-  have heIdx_Y_lt : ∀ y : Fin (m - r) × Fin r, (eIdx (Sum.inl y)).1 < (m - r) * r := fun y ↦ by
-    simp only [eIdx, Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inl]
-    exact (eY y).2
-  have heIdx_Q1_ge : ∀ q1 : Fin r × Fin r,
-      (m - r) * r ≤ (eIdx (Sum.inr (Sum.inr q1))).1 := fun q1 ↦ by
-    simp only [eIdx, Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inr,
-      finSumFinEquiv_apply_right]
-    exact Nat.le_add_right _ _
+  have hdet_tQ₁_ne : (tVar • Q₁).det ≠ 0 := det_smul_paramMatrix_ne_zero
   have hq_strict : ∀ u : Fin N, qChain u.castSucc < qChain u.succ := fun u ↦ by
     refine lt_of_le_of_ne (hq_mono u) fun heq ↦ ?_
     let p : ParamIdx m n r := eIdx.symm u
-    have hp_val : (eIdx p).1 = u.1 := congrArg Fin.val (eIdx.apply_symm_apply u)
+    have hp_val : (eIdx p).val = u.val := congrArg Fin.val (eIdx.apply_symm_apply u)
     have hkill_cast : kill u.castSucc (MvPolynomial.X (some p)) = MvPolynomial.X (some p) := by
       simp only [kill, MvPolynomial.aeval_X, Fin.val_castSucc, hp_val, lt_irrefl, ↓reduceIte]
     have hkill_succ : kill u.succ (MvPolynomial.X (some p)) = 0 := by
@@ -318,23 +352,23 @@ private lemma determinantal_prime_height_ge {m n r : ℕ} (hrm : r ≤ m) (hrn :
     have hwitness : ∃ f : MvPolynomial (Fin m × Fin n) ℂ,
         f ∈ qChain u.succ ∧ f ∉ qChain u.castSucc := by
       rcases hp_def : p with ⟨a, k⟩ | (⟨k, b⟩ | ⟨k, l⟩)
-      · have hu_lt : u.1 < (m - r) * r := by
-          rw [← hp_val, hp_def]; exact heIdx_Y_lt (a, k)
+      · have hu_lt : u.val < (m - r) * r := by
+          rw [← hp_val, hp_def]; exact paramIdxEquiv_inl_lt (a, k)
         let X₁₁ : Matrix (Fin r) (Fin r) (MvPolynomial (Fin m × Fin n) ℂ) :=
-          Matrix.of fun i j ↦ MvPolynomial.X (⟨i.1, by omega⟩, ⟨j.1, by omega⟩)
+          Matrix.of fun i j ↦ MvPolynomial.X (⟨i.val, by omega⟩, ⟨j.val, by omega⟩)
         let X₂₁ : Matrix (Fin (m - r)) (Fin r) (MvPolynomial (Fin m × Fin n) ℂ) :=
-          Matrix.of fun a' j ↦ MvPolynomial.X (⟨r + a'.1, by omega⟩, ⟨j.1, by omega⟩)
+          Matrix.of fun a' j ↦ MvPolynomial.X (⟨r + a'.val, by omega⟩, ⟨j.val, by omega⟩)
         let f : MvPolynomial (Fin m × Fin n) ℂ := (X₂₁ * X₁₁.adjugate) a k
-        have hmul_id : ∀ w : Fin (N + 1), w.1 ≤ (m - r) * r →
+        have hmul_id : ∀ w : Fin (N + 1), w.val ≤ (m - r) * r →
             tVar * ψ w f =
               (tVar • Q₁).det * kill w (MvPolynomial.X (some (Sum.inl (a, k)))) := fun w hw ↦ by
           have hkill_Q1 : ∀ p' q' : Fin r,
               kill w (MvPolynomial.X (some (Sum.inr (Sum.inr (p', q'))))) = Q₁ p' q' :=
             fun p' q' ↦ by
-              have hge : w.1 ≤ (eIdx (Sum.inr (Sum.inr (p', q')))).1 :=
-                hw.trans (heIdx_Q1_ge (p', q'))
+              have hge : w.val ≤ (eIdx (Sum.inr (Sum.inr (p', q')))).val :=
+                hw.trans (le_paramIdxEquiv_inr_inr (p', q'))
               simp only [kill, MvPolynomial.aeval_X, Q₁, Matrix.of_apply,
-                show ¬ (eIdx (Sum.inr (Sum.inr (p', q')))).1 < w.1 by omega, ↓reduceIte]
+                show ¬ (eIdx (Sum.inr (Sum.inr (p', q')))).val < w.val by omega, ↓reduceIte]
           let Yw : Matrix (Fin (m - r)) (Fin r) (MvPolynomial (Option (ParamIdx m n r)) ℂ) :=
             Matrix.of fun a' s ↦ kill w (MvPolynomial.X (some (Sum.inl (a', s))))
           have hX11_map : (ψ w).mapMatrix X₁₁ = tVar • Q₁ := Matrix.ext fun i j ↦ by
@@ -367,19 +401,19 @@ private lemma determinantal_prime_height_ge {m n r : ℕ} (hrm : r ≤ m) (hrn :
             rw [hf0, mul_zero, ← hp_def, hkill_cast, hp_def] at h1
             exact h1.symm
           exact mul_ne_zero hdet_tQ₁_ne (MvPolynomial.X_ne_zero _) h0
-      · refine ⟨MvPolynomial.X (⟨k.1, by omega⟩, ⟨r + b.1, by omega⟩), ?_, ?_⟩
-        · change ψ u.succ (MvPolynomial.X (⟨k.1, by omega⟩, ⟨r + b.1, by omega⟩)) = 0
+      · refine ⟨MvPolynomial.X (⟨k.val, by omega⟩, ⟨r + b.val, by omega⟩), ?_, ?_⟩
+        · change ψ u.succ (MvPolynomial.X (⟨k.val, by omega⟩, ⟨r + b.val, by omega⟩)) = 0
           rw [hψ_top_right u.succ k b, ← hp_def, hkill_succ, mul_zero]
         · intro hf_mem
-          have hf0 : ψ u.castSucc (MvPolynomial.X (⟨k.1, by omega⟩, ⟨r + b.1, by omega⟩)) = 0 :=
+          have hf0 : ψ u.castSucc (MvPolynomial.X (⟨k.val, by omega⟩, ⟨r + b.val, by omega⟩)) = 0 :=
             hf_mem
           rw [hψ_top_right u.castSucc k b, ← hp_def, hkill_cast] at hf0
           exact mul_ne_zero htVar_ne (MvPolynomial.X_ne_zero (some p)) hf0
-      · refine ⟨MvPolynomial.X (⟨k.1, by omega⟩, ⟨l.1, by omega⟩), ?_, ?_⟩
-        · change ψ u.succ (MvPolynomial.X (⟨k.1, by omega⟩, ⟨l.1, by omega⟩)) = 0
+      · refine ⟨MvPolynomial.X (⟨k.val, by omega⟩, ⟨l.val, by omega⟩), ?_, ?_⟩
+        · change ψ u.succ (MvPolynomial.X (⟨k.val, by omega⟩, ⟨l.val, by omega⟩)) = 0
           rw [hψ_top_left u.succ k l, ← hp_def, hkill_succ, mul_zero]
         · intro hf_mem
-          have hf0 : ψ u.castSucc (MvPolynomial.X (⟨k.1, by omega⟩, ⟨l.1, by omega⟩)) = 0 :=
+          have hf0 : ψ u.castSucc (MvPolynomial.X (⟨k.val, by omega⟩, ⟨l.val, by omega⟩)) = 0 :=
             hf_mem
           rw [hψ_top_left u.castSucc k l, ← hp_def, hkill_cast] at hf0
           exact mul_ne_zero htVar_ne (MvPolynomial.X_ne_zero (some p)) hf0
@@ -403,23 +437,8 @@ private lemma determinantal_prime_height_ge {m n r : ℕ} (hrm : r ≤ m) (hrn :
     rw [hψ_last, AlgHom.comp_apply, MvPolynomial.mem_vanishingIdeal_singleton_iff]
     change MvPolynomial.C (MvPolynomial.aeval (0 : Fin m × Fin n → ℂ) f) = 0 ↔ _
     exact MvPolynomial.C_eq_zero
-  let mk : MvPolynomial (Fin m × Fin n) ℂ →+* MvPolynomial (Fin m × Fin n) ℂ ⧸ Pr :=
-    Ideal.Quotient.mk Pr
-  have hmk_surj : Function.Surjective mk := Ideal.Quotient.mk_surjective
-  let barQ : Fin (N + 1) → Ideal (MvPolynomial (Fin m × Fin n) ℂ ⧸ Pr) :=
-    fun u ↦ (qChain u).map mk
-  have hbarQ_prime : ∀ u, (barQ u).IsPrime := fun u ↦ by
-    have := hq_prime u
-    exact Ideal.map_isPrime_of_surjective hmk_surj (by rw [Ideal.mk_ker]; exact hPr_le u)
-  have hbarQ_strict : ∀ u : Fin N, barQ u.castSucc < barQ u.succ := fun u ↦ by
-    refine lt_of_le_of_ne (Ideal.map_mono (hq_mono u)) fun heq ↦ (hq_strict u).ne ?_
-    have hcomap := congrArg (Ideal.comap mk) heq
-    rw [Ideal.comap_map_of_surjective mk hmk_surj, Ideal.comap_map_of_surjective mk hmk_surj,
-      ← RingHom.ker_eq_comap_bot, Ideal.mk_ker,
-      sup_eq_left.mpr (hPr_le u.castSucc), sup_eq_left.mpr (hPr_le u.succ)] at hcomap
-    exact hcomap
-  have hheight := prime_chain_height_ge barQ hbarQ_prime hbarQ_strict
-  simpa only [barQ, hlast_eq] using hheight
+  rw [← hlast_eq]
+  exact height_map_quotient_ge Pr qChain hq_prime hPr_le hq_strict
 
 /-- **Sharp complex determinantal rank-avoiding subspace bound (Flanders 1962; Westwick 1987).**
 Over \(\mathbb{C}\), for any \(m, n, r \in \mathbb{N}\) and any complex subspace

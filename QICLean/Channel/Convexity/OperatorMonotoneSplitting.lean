@@ -329,7 +329,7 @@ private theorem isOperatorConvexOn_add_const {I : Set ℝ} {f : ℝ → ℝ}
       have hd : diagonal (fun _ : Fin m ↦ (c : ℂ)) = (c : ℂ) • (1 : Matrix (Fin m) (Fin m) ℂ) := by
         ext i j; by_cases hij : i = j <;> simp [hij]
       rw [hd, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-        Unitary.mul_star_self_of_mem hM.eigenvectorUnitary.2, Algebra.algebraMap_eq_smul_one]
+        Unitary.mul_star_self_of_mem hM.eigenvectorUnitary.property, Algebra.algebraMap_eq_smul_one]
       ext i j; simp [Complex.real_smul]
     rw [hconst, ← Matrix.add_mul, ← Matrix.mul_add]
     congr 2; ext i j; by_cases hij : i = j <;> simp [hij]
@@ -348,6 +348,247 @@ private theorem isOperatorConvexOn_add_const {I : Set ℝ} {f : ℝ → ℝ}
   rw [Matrix.le_iff] at h0 ⊢
   simpa [add_sub_add_right_eq_sub] using h0
 
+/-- Part A of the splitting: `1 - g` is operator monotone on `[0, ∞)`, by the Kraus criterion
+applied to `φ(s) = -(f(1 + s) - 1)`. -/
+private theorem one_sub_dividedDiff_isOperatorMonotoneOn {ε : ℝ} (hε : 0 < ε) {f : ℝ → ℝ}
+    (hf_smooth : ContDiff ℝ ∞ f) (hf_mon : IsOperatorMonotoneOn (Set.Ioi (-ε)) f)
+    (hf1 : f 1 = 1) :
+    let g : ℝ → ℝ := fun t ↦ dividedDiff f t 1
+    IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ 1 - g t) := by
+  intro g
+  let φ : ℝ → ℝ := fun s ↦ -f (s + 1) + 1
+  have hφ_conv : IsOperatorConvexOn (Set.Ioi (-1 - ε)) φ := by
+    have h1 := isOperatorConvexOn_comp_add_const hf_mon.isOperatorConvexOn_neg_Ioi
+      (I := Set.Ioi (-1 - ε)) (c := 1) fun s hs ↦ by
+        have hs' : -1 - ε < s := hs
+        change -ε < s + 1; linarith
+    exact isOperatorConvexOn_add_const h1 1
+  have hφ_smooth : ContDiffOn ℝ 5 φ (Set.Ioi (-1 - ε)) :=
+    (((hf_smooth.of_le (by simp : (5 : WithTop ℕ∞) ≤ ∞)).comp
+      (contDiff_id.add contDiff_const)).neg.add contDiff_const).contDiffOn
+  have hφ0 : φ 0 = 0 := by simp [φ, hf1]
+  have hkraus := isOperatorMonotoneOn_div_of_isOperatorConvexOn isOpen_Ioi (convex_Ioi _)
+    (show (-1 - ε : ℝ) < 0 by linarith) hφ_smooth hφ0 hφ_conv
+  have hshift := (hkraus.comp_add_const (I := Set.Ici (0 : ℝ)) (c := -1) fun t ht ↦ by
+    have ht' : 0 ≤ t := ht
+    change -1 - ε < t + (-1); linarith).add_const 1
+  refine hshift.congr fun t _ ↦ ?_
+  by_cases ht1 : t = 1
+  · subst ht1
+    have hderiv : deriv φ 0 = -deriv f 1 := by
+      have hd : HasDerivAt φ (-deriv f 1) 0 := by
+        have h1 : HasDerivAt (fun s : ℝ ↦ s + 1) 1 (0 : ℝ) := by
+          simpa using (hasDerivAt_id (0 : ℝ)).add_const 1
+        have hfd : HasDerivAt f (deriv f 1) ((0 : ℝ) + 1) := by
+          simpa using (hf_smooth.differentiable (by simp) 1).hasDerivAt
+        have h2 : HasDerivAt (fun s : ℝ ↦ f (s + 1)) (deriv f 1) (0 : ℝ) := by
+          have hc := hfd.comp (0 : ℝ) h1
+          change HasDerivAt (fun s : ℝ ↦ f (s + 1)) _ (0 : ℝ) at hc
+          exact hc.congr_deriv (mul_one _)
+        have h3 : HasDerivAt (fun s : ℝ ↦ -f (s + 1) + 1) (-deriv f 1) (0 : ℝ) :=
+          h2.neg.add_const 1
+        exact h3
+      exact hd.deriv
+    simp [g, dividedDiff, hderiv]; ring
+  · have hne : t + -1 ≠ 0 := by intro h; exact ht1 (by linarith)
+    simp only [g, dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1),
+      ite_eq_right_iff.mpr (fun heq ↦ absurd heq hne), φ, sub_zero, hf1]
+    have hsub1 : t + -1 + 1 = t := by ring
+    have hsub2 : t + -1 = t - 1 := by ring
+    rw [hsub1, hsub2, zero_add, hf1]
+    field_simp [sub_ne_zero.mpr ht1]
+    ring
+
+/-- The reciprocal divided difference `u ↦ g u⁻¹` is operator monotone on `(0, ∞)`, by the Kraus
+criterion applied to the dual function `f*`. -/
+private theorem dividedDiff_inv_isOperatorMonotoneOn_Ioi {f : ℝ → ℝ}
+    (hf_smooth : ContDiff ℝ ∞ f) (hf_Ici : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) f)
+    (hf0 : f 0 = 0) (hf1 : f 1 = 1) :
+    let g : ℝ → ℝ := fun t ↦ dividedDiff f t 1
+    IsOperatorMonotoneOn (Set.Ioi (0 : ℝ)) (fun u ↦ g u⁻¹) := by
+  intro g
+  let fStar : ℝ → ℝ := dualOpMon f
+  have hfStar_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) fStar := hf_Ici.dual hf0
+  have hfStar_conv : IsOperatorConvexOn (Set.Ioi (0 : ℝ)) (fun u ↦ -fStar u) :=
+    hfStar_mon.isOperatorConvexOn_neg.subset Set.Ioi_subset_Ici_self
+  let ψ : ℝ → ℝ := fun s ↦ -fStar (s + 1) + 1
+  have hψ_conv : IsOperatorConvexOn (Set.Ioi (-1 : ℝ)) ψ := by
+    have h1 := isOperatorConvexOn_comp_add_const hfStar_conv (I := Set.Ioi (-1 : ℝ)) (c := 1)
+      fun s hs ↦ by
+        have hs' : -1 < s := hs
+        change 0 < s + 1; linarith
+    exact isOperatorConvexOn_add_const h1 1
+  have hψ_smooth : ContDiffOn ℝ 5 ψ (Set.Ioi (-1 : ℝ)) := by
+    have hEq : Set.EqOn ψ (fun s ↦ -((s + 1) * f (s + 1)⁻¹) + 1) (Set.Ioi (-1 : ℝ)) := by
+      intro s hs
+      have hs' : 0 < s + 1 := by have : -1 < s := hs; linarith
+      simp [ψ, fStar, dualOpMon, not_le.mpr hs']
+    have hsmooth_rhs : ContDiffOn ℝ 5 (fun s : ℝ ↦ -((s + 1) * f (s + 1)⁻¹) + 1)
+        (Set.Ioi (-1 : ℝ)) := by
+      have hadd : ContDiffOn ℝ 5 (fun s : ℝ ↦ s + 1) (Set.Ioi (-1 : ℝ)) :=
+        (contDiff_id.add contDiff_const).contDiffOn
+      have hinv : ContDiffOn ℝ 5 (fun s : ℝ ↦ (s + 1)⁻¹) (Set.Ioi (-1 : ℝ)) :=
+        hadd.inv fun s hs ↦ by have : -1 < s := hs; linarith
+      have hfcomp : ContDiffOn ℝ 5 (fun s : ℝ ↦ f (s + 1)⁻¹) (Set.Ioi (-1 : ℝ)) :=
+        (hf_smooth.of_le (by simp : (5 : WithTop ℕ∞) ≤ ∞)).comp_contDiffOn hinv
+      exact ((hadd.mul hfcomp).neg).add contDiffOn_const
+    exact hsmooth_rhs.congr hEq
+  have hψ0 : ψ 0 = 0 := by
+    simp [ψ, fStar, dualOpMon, show ¬((1 : ℝ) ≤ 0) by norm_num, hf1]
+  have hkraus := isOperatorMonotoneOn_div_of_isOperatorConvexOn isOpen_Ioi (convex_Ioi _)
+    (Set.mem_Ioi.mpr (by norm_num : (-1 : ℝ) < 0)) hψ_smooth hψ0 hψ_conv
+  have hshift := (hkraus.comp_add_const (I := Set.Ioi (0 : ℝ)) (c := -1) fun u hu ↦ by
+    have hu' : 0 < u := hu
+    change -1 < u + (-1); linarith).add_const 1
+  refine hshift.congr fun u hu ↦ ?_
+  have hu' : 0 < u := hu
+  by_cases hu1 : u = 1
+  · subst hu1
+    have hderiv_ψ : deriv ψ 0 = deriv f 1 - 1 := by
+      have hev : ψ =ᶠ[𝓝 (0 : ℝ)] (fun s ↦ -((s + 1) * f (s + 1)⁻¹) + 1) := by
+        filter_upwards [isOpen_Ioi.mem_nhds (Set.mem_Ioi.mpr (by norm_num : (-1 : ℝ) < 0))]
+          with s hs
+        have hs' : 0 < s + 1 := by have : -1 < s := hs; linarith
+        simp [ψ, fStar, dualOpMon, not_le.mpr hs']
+      rw [hev.deriv_eq]
+      have h1 : HasDerivAt (fun s : ℝ ↦ s + 1) 1 (0 : ℝ) := by
+        simpa using (hasDerivAt_id (0 : ℝ)).add_const 1
+      have hinv : HasDerivAt (fun s : ℝ ↦ (s + 1)⁻¹) (-1) (0 : ℝ) := by
+        have h0 := h1.inv (by norm_num : (0 : ℝ) + 1 ≠ 0)
+        change HasDerivAt (fun s : ℝ ↦ (s + 1)⁻¹) _ (0 : ℝ) at h0
+        exact h0.congr_deriv (by norm_num)
+      have hfcomp : HasDerivAt (fun s : ℝ ↦ f (s + 1)⁻¹) (-deriv f 1) (0 : ℝ) := by
+        have hd : HasDerivAt f (deriv f 1) (((0 : ℝ) + 1)⁻¹) := by
+          simpa using (hf_smooth.differentiable (by simp) 1).hasDerivAt
+        exact (HasDerivAt.comp (h := fun s : ℝ ↦ (s + 1)⁻¹) (0 : ℝ) hd hinv).congr_deriv
+          (by ring)
+      have hmul : HasDerivAt (fun s : ℝ ↦ (s + 1) * f (s + 1)⁻¹) (1 - deriv f 1) (0 : ℝ) := by
+        have hm := h1.mul hfcomp
+        change HasDerivAt (fun s : ℝ ↦ (s + 1) * f (s + 1)⁻¹) _ (0 : ℝ) at hm
+        exact hm.congr_deriv (by simp [hf1]; ring)
+      have hall : HasDerivAt (fun s : ℝ ↦ -((s + 1) * f (s + 1)⁻¹) + 1)
+          (deriv f 1 - 1) (0 : ℝ) := by
+        have hneg := hmul.neg.add_const 1
+        change HasDerivAt (fun s : ℝ ↦ -((s + 1) * f (s + 1)⁻¹) + 1) _ (0 : ℝ) at hneg
+        exact hneg.congr_deriv (by ring)
+      exact hall.deriv
+    simp [g, dividedDiff, hderiv_ψ]
+  · have hne : u + -1 ≠ 0 := by intro h; exact hu1 (by linarith)
+    have huinv_ne : u⁻¹ ≠ 1 := fun h ↦ hu1 (by rw [← inv_inv u, h, inv_one])
+    have h1_not_le : ¬((1 : ℝ) ≤ 0) := by norm_num
+    simp only [g, dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq hne),
+      ite_eq_right_iff.mpr (fun heq ↦ absurd heq huinv_ne), ψ, sub_zero, zero_add,
+      show u + -1 + 1 = u by ring, fStar, dualOpMon,
+      ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr hu')),
+      ite_eq_right_iff.mpr (fun hle ↦ absurd hle h1_not_le), hf1]
+    have hu0 : u ≠ 0 := hu'.ne'
+    have hu1' : u - 1 ≠ 0 := sub_ne_zero.mpr hu1
+    have hu1'' : u⁻¹ - 1 ≠ 0 := sub_ne_zero.mpr huinv_ne
+    have huadd : u + -1 = u - 1 := by ring
+    rw [huadd]
+    field_simp [hu0, hu1', hu1'']
+    rw [hf1]; ring
+
+/-- Part B of the splitting: `t ↦ t * g t` is operator monotone on `[0, ∞)`, by duality from
+the reciprocal divided difference. -/
+private theorem mul_dividedDiff_isOperatorMonotoneOn {f : ℝ → ℝ}
+    (hf_smooth : ContDiff ℝ ∞ f) (hf_Ici : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) f)
+    (hf0 : f 0 = 0) (hf1 : f 1 = 1) :
+    let g : ℝ → ℝ := fun t ↦ dividedDiff f t 1
+    IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ t * g t) := by
+  intro g
+  have hq_mon_Ioi : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ)) (fun u ↦ g u⁻¹) :=
+    dividedDiff_inv_isOperatorMonotoneOn_Ioi hf_smooth hf_Ici hf0 hf1
+  let L : ℝ := sInf ((fun s : ℝ ↦ f s / s) '' Set.Ioi (0 : ℝ))
+  have hL_nonneg : 0 ≤ L := by
+    refine Real.sInf_nonneg ?_
+    rintro _ ⟨s, hs, rfl⟩
+    have hs' : 0 < s := hs
+    have hfs : 0 ≤ f s := by
+      rw [← hf0]; exact hf_Ici.monotoneOn (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hs'.le) hs'.le
+    exact div_nonneg hfs hs'.le
+  let qExt : ℝ → ℝ := fun u ↦ if u ≤ 0 then L else g u⁻¹
+  have hqExt_cont : ContinuousOn qExt (Set.Ici (0 : ℝ)) := by
+    intro u hu
+    rcases eq_or_lt_of_le (show (0 : ℝ) ≤ u from hu) with rfl | hupos
+    · rw [ContinuousWithinAt]
+      have hq0 : qExt 0 = L := by simp [qExt]
+      rw [hq0]
+      have hlim_pos : Tendsto (fun v : ℝ ↦ g v⁻¹) (𝓝[>] 0) (𝓝 L) := by
+        have hslope : Tendsto (fun v : ℝ ↦ f v⁻¹ / v⁻¹) (𝓝[>] 0) (𝓝 L) :=
+          (tendsto_slope_atTop hf_Ici hf0).comp tendsto_inv_nhdsGT_zero
+        have hsub : Tendsto (fun v : ℝ ↦ (f v⁻¹ / v⁻¹ - v) / (1 - v)) (𝓝[>] 0)
+            (𝓝 ((L - 0) / (1 - 0))) :=
+          (hslope.sub (tendsto_id.mono_left nhdsWithin_le_nhds)).div
+            (tendsto_const_nhds.sub (tendsto_id.mono_left nhdsWithin_le_nhds)) (by norm_num)
+        simp only [sub_zero, div_one] at hsub
+        refine hsub.congr' ?_
+        filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1)] with v hv
+        have hv0 : v ≠ 0 := hv.1.ne'
+        have hv1 : v⁻¹ ≠ 1 := fun h ↦ by
+          have : v = 1 := by rw [← inv_inv v, h, inv_one]
+          linarith [hv.2]
+        simp only [g, dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq hv1), hf1]
+        have h1v : 1 - v ≠ 0 := by linarith [hv.2]
+        have hv1' : v⁻¹ - 1 ≠ 0 := sub_ne_zero.mpr hv1
+        field_simp [hv0, h1v, hv1']
+      rw [Metric.tendsto_nhdsWithin_nhds] at hlim_pos ⊢
+      intro δ hδ
+      obtain ⟨r, hr, hball⟩ := hlim_pos δ hδ
+      refine ⟨r, hr, fun v hv hvd ↦ ?_⟩
+      rcases eq_or_lt_of_le (show (0 : ℝ) ≤ v from hv) with rfl | hvpos
+      · simpa [qExt] using hδ
+      · have hqv : qExt v = g v⁻¹ :=
+          ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr hvpos))
+        rw [hqv]
+        exact hball hvpos hvd
+    · have hcont_Ioi : ContinuousOn (fun v : ℝ ↦ g v⁻¹) (Set.Ioi 0) :=
+        hq_mon_Ioi.continuousOn_Ioi_of_Ioi
+      have hca := hcont_Ioi.continuousAt (Ioi_mem_nhds hupos)
+      have hev : qExt =ᶠ[𝓝 u] (fun v : ℝ ↦ g v⁻¹) := by
+        filter_upwards [Ioi_mem_nhds hupos] with v hv
+        exact ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr hv))
+      exact (hca.congr hev.symm).continuousWithinAt
+  have hqExt_mon_Ioi : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ)) qExt :=
+    hq_mon_Ioi.congr fun u hu ↦ by simp [qExt, not_le.mpr (show (0 : ℝ) < u from hu)]
+  have hqExt_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) qExt :=
+    hqExt_mon_Ioi.Ici_of_Ioi_continuousOn hqExt_cont
+  let r : ℝ → ℝ := fun u ↦ qExt u + (-L)
+  have hr_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) r := hqExt_mon.add_const (-L)
+  have hr0 : r 0 = 0 := by simp [r, qExt]
+  have hrStar_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (dualOpMon r) := hr_mon.dual hr0
+  have hsum_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ dualOpMon r t + L * t) :=
+    hrStar_mon.add ((isOperatorMonotoneOn_id _).const_mul hL_nonneg)
+  refine hsum_mon.congr fun t ht ↦ ?_
+  rcases eq_or_lt_of_le (show (0 : ℝ) ≤ t from ht) with rfl | htpos
+  · simp only [mul_zero, add_zero, zero_mul]
+    have hr_lim0 : Tendsto (fun s : ℝ ↦ r s / s) atTop (𝓝 0) := by
+      have hgs_lim : Tendsto (fun s : ℝ ↦ g s⁻¹) atTop (𝓝 1) := by
+        have h1 : Tendsto (fun s : ℝ ↦ (f s⁻¹ - 1) / (s⁻¹ - 1)) atTop
+            (𝓝 ((f 0 - 1) / (0 - 1))) :=
+          (((hf_smooth.continuous.tendsto 0).comp tendsto_inv_atTop_zero).sub
+            tendsto_const_nhds).div (tendsto_inv_atTop_zero.sub tendsto_const_nhds)
+            (by norm_num)
+        simp only [hf0, zero_sub, div_self (by norm_num : (-1 : ℝ) ≠ 0)] at h1
+        refine h1.congr' ?_
+        filter_upwards [Filter.eventually_gt_atTop (1 : ℝ)] with s hs
+        have hs1 : s⁻¹ ≠ 1 := fun h ↦ by
+          have : s = 1 := by rw [← inv_inv s, h, inv_one]
+          linarith
+        simp [g, dividedDiff, hs1, hf1]
+      have hnum : Tendsto (fun s : ℝ ↦ r s) atTop (𝓝 (1 + (-L))) := by
+        refine (hgs_lim.add tendsto_const_nhds).congr' ?_
+        filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with s hs
+        simp [r, qExt, not_le.mpr hs]
+      have hdiv := hnum.mul tendsto_inv_atTop_zero
+      simp only [mul_zero] at hdiv
+      simpa [div_eq_mul_inv] using hdiv
+    have huniq := tendsto_nhds_unique (tendsto_slope_atTop hr_mon hr0) hr_lim0
+    simpa [dualOpMon] using huniq
+  · simp only [dualOpMon, ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr htpos)), r, qExt,
+      ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr (inv_pos.mpr htpos))), inv_inv]
+    ring
+
 private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → ℝ}
     (hf_smooth : ContDiff ℝ ∞ f) (hf_mon : IsOperatorMonotoneOn (Set.Ioi (-ε)) f)
     (hf0 : f 0 = 0) (hf1 : f 1 = 1) :
@@ -360,221 +601,10 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
     hf_mon.subset fun x hx ↦ by
       have hx' : 0 ≤ x := hx
       change -ε < x; linarith
-  -- Part A: `1 - g` is operator monotone on `[0, ∞)` via Kraus on `φ(s) = -(f(1 + s) - 1)`
-  have h1g_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ 1 - g t) := by
-    let φ : ℝ → ℝ := fun s ↦ -f (s + 1) + 1
-    have hφ_conv : IsOperatorConvexOn (Set.Ioi (-1 - ε)) φ := by
-      have h1 := isOperatorConvexOn_comp_add_const hf_mon.isOperatorConvexOn_neg_Ioi
-        (I := Set.Ioi (-1 - ε)) (c := 1) fun s hs ↦ by
-          have hs' : -1 - ε < s := hs
-          change -ε < s + 1; linarith
-      exact isOperatorConvexOn_add_const h1 1
-    have hφ_smooth : ContDiffOn ℝ 5 φ (Set.Ioi (-1 - ε)) :=
-      (((hf_smooth.of_le (by simp : (5 : WithTop ℕ∞) ≤ ∞)).comp
-        (contDiff_id.add contDiff_const)).neg.add contDiff_const).contDiffOn
-    have hφ0 : φ 0 = 0 := by simp [φ, hf1]
-    have hkraus := isOperatorMonotoneOn_div_of_isOperatorConvexOn isOpen_Ioi (convex_Ioi _)
-      (show (-1 - ε : ℝ) < 0 by linarith) hφ_smooth hφ0 hφ_conv
-    have hshift := (hkraus.comp_add_const (I := Set.Ici (0 : ℝ)) (c := -1) fun t ht ↦ by
-      have ht' : 0 ≤ t := ht
-      change -1 - ε < t + (-1); linarith).add_const 1
-    refine hshift.congr fun t _ ↦ ?_
-    by_cases ht1 : t = 1
-    · subst ht1
-      have hderiv : deriv φ 0 = -deriv f 1 := by
-        have hd : HasDerivAt φ (-deriv f 1) 0 := by
-          have h1 : HasDerivAt (fun s : ℝ ↦ s + 1) 1 (0 : ℝ) := by
-            simpa using (hasDerivAt_id (0 : ℝ)).add_const 1
-          have hfd : HasDerivAt f (deriv f 1) ((0 : ℝ) + 1) := by
-            simpa using (hf_smooth.differentiable (by simp) 1).hasDerivAt
-          have h2 : HasDerivAt (fun s : ℝ ↦ f (s + 1)) (deriv f 1) (0 : ℝ) := by
-            have hc := hfd.comp (0 : ℝ) h1
-            change HasDerivAt (fun s : ℝ ↦ f (s + 1)) _ (0 : ℝ) at hc
-            exact hc.congr_deriv (mul_one _)
-          have h3 : HasDerivAt (fun s : ℝ ↦ -f (s + 1) + 1) (-deriv f 1) (0 : ℝ) :=
-            h2.neg.add_const 1
-          exact h3
-        exact hd.deriv
-      simp [g, dividedDiff, hderiv]; ring
-    · have hne : t + -1 ≠ 0 := by intro h; exact ht1 (by linarith)
-      simp only [g, dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1),
-        ite_eq_right_iff.mpr (fun heq ↦ absurd heq hne), φ, sub_zero, hf1]
-      have hsub1 : t + -1 + 1 = t := by ring
-      have hsub2 : t + -1 = t - 1 := by ring
-      rw [hsub1, hsub2, zero_add, hf1]
-      field_simp [sub_ne_zero.mpr ht1]
-      ring
-  -- Part B: `t ↦ t * g t` is operator monotone on `[0, ∞)` via Kraus on `f*` and duality
-  have htg_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ t * g t) := by
-    let fStar : ℝ → ℝ := dualOpMon f
-    have hfStar_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) fStar := hf_Ici.dual hf0
-    have hfStar_conv : IsOperatorConvexOn (Set.Ioi (0 : ℝ)) (fun u ↦ -fStar u) :=
-      hfStar_mon.isOperatorConvexOn_neg.subset Set.Ioi_subset_Ici_self
-    let ψ : ℝ → ℝ := fun s ↦ -fStar (s + 1) + 1
-    have hψ_conv : IsOperatorConvexOn (Set.Ioi (-1 : ℝ)) ψ := by
-      have h1 := isOperatorConvexOn_comp_add_const hfStar_conv (I := Set.Ioi (-1 : ℝ)) (c := 1)
-        fun s hs ↦ by
-          have hs' : -1 < s := hs
-          change 0 < s + 1; linarith
-      exact isOperatorConvexOn_add_const h1 1
-    have hψ_smooth : ContDiffOn ℝ 5 ψ (Set.Ioi (-1 : ℝ)) := by
-      have hEq : Set.EqOn ψ (fun s ↦ -((s + 1) * f (s + 1)⁻¹) + 1) (Set.Ioi (-1 : ℝ)) := by
-        intro s hs
-        have hs' : 0 < s + 1 := by have : -1 < s := hs; linarith
-        simp [ψ, fStar, dualOpMon, not_le.mpr hs']
-      have hsmooth_rhs : ContDiffOn ℝ 5 (fun s : ℝ ↦ -((s + 1) * f (s + 1)⁻¹) + 1)
-          (Set.Ioi (-1 : ℝ)) := by
-        have hadd : ContDiffOn ℝ 5 (fun s : ℝ ↦ s + 1) (Set.Ioi (-1 : ℝ)) :=
-          (contDiff_id.add contDiff_const).contDiffOn
-        have hinv : ContDiffOn ℝ 5 (fun s : ℝ ↦ (s + 1)⁻¹) (Set.Ioi (-1 : ℝ)) :=
-          hadd.inv fun s hs ↦ by have : -1 < s := hs; linarith
-        have hfcomp : ContDiffOn ℝ 5 (fun s : ℝ ↦ f (s + 1)⁻¹) (Set.Ioi (-1 : ℝ)) :=
-          (hf_smooth.of_le (by simp : (5 : WithTop ℕ∞) ≤ ∞)).comp_contDiffOn hinv
-        exact ((hadd.mul hfcomp).neg).add contDiffOn_const
-      exact hsmooth_rhs.congr hEq
-    have hψ0 : ψ 0 = 0 := by
-      simp [ψ, fStar, dualOpMon, show ¬((1 : ℝ) ≤ 0) by norm_num, hf1]
-    have hkraus := isOperatorMonotoneOn_div_of_isOperatorConvexOn isOpen_Ioi (convex_Ioi _)
-      (by norm_num : (-1 : ℝ) < 0) hψ_smooth hψ0 hψ_conv
-    have hq_mon_Ioi : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ)) (fun u ↦ g u⁻¹) := by
-      have hshift := (hkraus.comp_add_const (I := Set.Ioi (0 : ℝ)) (c := -1) fun u hu ↦ by
-        have hu' : 0 < u := hu
-        change -1 < u + (-1); linarith).add_const 1
-      refine hshift.congr fun u hu ↦ ?_
-      have hu' : 0 < u := hu
-      by_cases hu1 : u = 1
-      · subst hu1
-        have hderiv_ψ : deriv ψ 0 = deriv f 1 - 1 := by
-          have hev : ψ =ᶠ[𝓝 (0 : ℝ)] (fun s ↦ -((s + 1) * f (s + 1)⁻¹) + 1) := by
-            filter_upwards [isOpen_Ioi.mem_nhds (by norm_num : (-1 : ℝ) < 0)] with s hs
-            have hs' : 0 < s + 1 := by have : -1 < s := hs; linarith
-            simp [ψ, fStar, dualOpMon, not_le.mpr hs']
-          rw [hev.deriv_eq]
-          have h1 : HasDerivAt (fun s : ℝ ↦ s + 1) 1 (0 : ℝ) := by
-            simpa using (hasDerivAt_id (0 : ℝ)).add_const 1
-          have hinv : HasDerivAt (fun s : ℝ ↦ (s + 1)⁻¹) (-1) (0 : ℝ) := by
-            have h0 := h1.inv (by norm_num : (0 : ℝ) + 1 ≠ 0)
-            change HasDerivAt (fun s : ℝ ↦ (s + 1)⁻¹) _ (0 : ℝ) at h0
-            exact h0.congr_deriv (by norm_num)
-          have hfcomp : HasDerivAt (fun s : ℝ ↦ f (s + 1)⁻¹) (-deriv f 1) (0 : ℝ) := by
-            have hd : HasDerivAt f (deriv f 1) (((0 : ℝ) + 1)⁻¹) := by
-              simpa using (hf_smooth.differentiable (by simp) 1).hasDerivAt
-            exact (hd.comp (0 : ℝ) hinv).congr_deriv (by ring)
-          have hmul : HasDerivAt (fun s : ℝ ↦ (s + 1) * f (s + 1)⁻¹) (1 - deriv f 1) (0 : ℝ) := by
-            have hm := h1.mul hfcomp
-            change HasDerivAt (fun s : ℝ ↦ (s + 1) * f (s + 1)⁻¹) _ (0 : ℝ) at hm
-            exact hm.congr_deriv (by simp [hf1]; ring)
-          have hall : HasDerivAt (fun s : ℝ ↦ -((s + 1) * f (s + 1)⁻¹) + 1)
-              (deriv f 1 - 1) (0 : ℝ) := by
-            have hneg := hmul.neg.add_const 1
-            change HasDerivAt (fun s : ℝ ↦ -((s + 1) * f (s + 1)⁻¹) + 1) _ (0 : ℝ) at hneg
-            exact hneg.congr_deriv (by ring)
-          exact hall.deriv
-        simp [g, dividedDiff, hderiv_ψ]
-      · have hne : u + -1 ≠ 0 := by intro h; exact hu1 (by linarith)
-        have huinv_ne : u⁻¹ ≠ 1 := fun h ↦ hu1 (by rw [← inv_inv u, h, inv_one])
-        have h1_not_le : ¬((1 : ℝ) ≤ 0) := by norm_num
-        simp only [g, dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq hne),
-          ite_eq_right_iff.mpr (fun heq ↦ absurd heq huinv_ne), ψ, sub_zero, zero_add,
-          show u + -1 + 1 = u by ring, fStar, dualOpMon,
-          ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr hu')),
-          ite_eq_right_iff.mpr (fun hle ↦ absurd hle h1_not_le), hf1]
-        have hu0 : u ≠ 0 := hu'.ne'
-        have hu1' : u - 1 ≠ 0 := sub_ne_zero.mpr hu1
-        have hu1'' : u⁻¹ - 1 ≠ 0 := sub_ne_zero.mpr huinv_ne
-        have huadd : u + -1 = u - 1 := by ring
-        rw [huadd]
-        field_simp [hu0, hu1', hu1'']
-        rw [hf1]; ring
-    let L : ℝ := sInf ((fun s : ℝ ↦ f s / s) '' Set.Ioi (0 : ℝ))
-    have hL_nonneg : 0 ≤ L := by
-      refine Real.sInf_nonneg ?_
-      rintro _ ⟨s, hs, rfl⟩
-      have hs' : 0 < s := hs
-      have hfs : 0 ≤ f s := by
-        rw [← hf0]; exact hf_Ici.monotoneOn (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hs'.le) hs'.le
-      exact div_nonneg hfs hs'.le
-    let qExt : ℝ → ℝ := fun u ↦ if u ≤ 0 then L else g u⁻¹
-    have hqExt_cont : ContinuousOn qExt (Set.Ici (0 : ℝ)) := by
-      intro u hu
-      rcases eq_or_lt_of_le (show (0 : ℝ) ≤ u from hu) with rfl | hupos
-      · rw [ContinuousWithinAt]
-        have hq0 : qExt 0 = L := by simp [qExt]
-        rw [hq0]
-        have hlim_pos : Tendsto (fun v : ℝ ↦ g v⁻¹) (𝓝[>] 0) (𝓝 L) := by
-          have hslope : Tendsto (fun v : ℝ ↦ f v⁻¹ / v⁻¹) (𝓝[>] 0) (𝓝 L) :=
-            (tendsto_slope_atTop hf_Ici hf0).comp tendsto_inv_nhdsGT_zero
-          have hsub : Tendsto (fun v : ℝ ↦ (f v⁻¹ / v⁻¹ - v) / (1 - v)) (𝓝[>] 0)
-              (𝓝 ((L - 0) / (1 - 0))) :=
-            (hslope.sub (tendsto_id.mono_left nhdsWithin_le_nhds)).div
-              (tendsto_const_nhds.sub (tendsto_id.mono_left nhdsWithin_le_nhds)) (by norm_num)
-          simp only [sub_zero, div_one] at hsub
-          refine hsub.congr' ?_
-          filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1)] with v hv
-          have hv0 : v ≠ 0 := hv.1.ne'
-          have hv1 : v⁻¹ ≠ 1 := fun h ↦ by
-            have : v = 1 := by rw [← inv_inv v, h, inv_one]
-            linarith [hv.2]
-          simp only [g, dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq hv1), hf1]
-          have h1v : 1 - v ≠ 0 := by linarith [hv.2]
-          have hv1' : v⁻¹ - 1 ≠ 0 := sub_ne_zero.mpr hv1
-          field_simp [hv0, h1v, hv1']
-        rw [Metric.tendsto_nhdsWithin_nhds] at hlim_pos ⊢
-        intro δ hδ
-        obtain ⟨r, hr, hball⟩ := hlim_pos δ hδ
-        refine ⟨r, hr, fun v hv hvd ↦ ?_⟩
-        rcases eq_or_lt_of_le (show (0 : ℝ) ≤ v from hv) with rfl | hvpos
-        · simpa [qExt] using hδ
-        · have hqv : qExt v = g v⁻¹ :=
-            ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr hvpos))
-          rw [hqv]
-          exact hball hvpos hvd
-      · have hcont_Ioi : ContinuousOn (fun v : ℝ ↦ g v⁻¹) (Set.Ioi 0) :=
-          hq_mon_Ioi.continuousOn_Ioi_of_Ioi
-        have hca := hcont_Ioi.continuousAt (isOpen_Ioi.mem_nhds hupos)
-        have hev : qExt =ᶠ[𝓝 u] (fun v : ℝ ↦ g v⁻¹) := by
-          filter_upwards [isOpen_Ioi.mem_nhds hupos] with v hv
-          exact ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr hv))
-        exact (hca.congr hev.symm).continuousWithinAt
-    have hqExt_mon_Ioi : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ)) qExt :=
-      hq_mon_Ioi.congr fun u hu ↦ by simp [qExt, not_le.mpr (show (0 : ℝ) < u from hu)]
-    have hqExt_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) qExt :=
-      hqExt_mon_Ioi.Ici_of_Ioi_continuousOn hqExt_cont
-    let r : ℝ → ℝ := fun u ↦ qExt u + (-L)
-    have hr_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) r := hqExt_mon.add_const (-L)
-    have hr0 : r 0 = 0 := by simp [r, qExt]
-    have hrStar_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (dualOpMon r) := hr_mon.dual hr0
-    have hsum_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ dualOpMon r t + L * t) :=
-      hrStar_mon.add ((isOperatorMonotoneOn_id _).const_mul hL_nonneg)
-    refine hsum_mon.congr fun t ht ↦ ?_
-    rcases eq_or_lt_of_le (show (0 : ℝ) ≤ t from ht) with rfl | htpos
-    · simp only [mul_zero, add_zero, zero_mul]
-      have hr_lim0 : Tendsto (fun s : ℝ ↦ r s / s) atTop (𝓝 0) := by
-        have hgs_lim : Tendsto (fun s : ℝ ↦ g s⁻¹) atTop (𝓝 1) := by
-          have h1 : Tendsto (fun s : ℝ ↦ (f s⁻¹ - 1) / (s⁻¹ - 1)) atTop
-              (𝓝 ((f 0 - 1) / (0 - 1))) :=
-            (((hf_smooth.continuous.tendsto 0).comp tendsto_inv_atTop_zero).sub
-              tendsto_const_nhds).div (tendsto_inv_atTop_zero.sub tendsto_const_nhds)
-              (by norm_num)
-          simp only [hf0, zero_sub, div_self (by norm_num : (-1 : ℝ) ≠ 0)] at h1
-          refine h1.congr' ?_
-          filter_upwards [Filter.eventually_gt_atTop (1 : ℝ)] with s hs
-          have hs1 : s⁻¹ ≠ 1 := fun h ↦ by
-            have : s = 1 := by rw [← inv_inv s, h, inv_one]
-            linarith
-          simp [g, dividedDiff, hs1, hf1]
-        have hnum : Tendsto (fun s : ℝ ↦ r s) atTop (𝓝 (1 + (-L))) := by
-          refine (hgs_lim.add tendsto_const_nhds).congr' ?_
-          filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with s hs
-          simp [r, qExt, not_le.mpr hs]
-        have hdiv := hnum.mul tendsto_inv_atTop_zero
-        simp only [mul_zero] at hdiv
-        simpa [div_eq_mul_inv] using hdiv
-      have huniq := tendsto_nhds_unique (tendsto_slope_atTop hr_mon hr0) hr_lim0
-      simpa [dualOpMon] using huniq
-    · simp only [dualOpMon, ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr htpos)), r, qExt,
-        ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr (inv_pos.mpr htpos))), inv_inv]
-      ring
+  have h1g_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ 1 - g t) :=
+    one_sub_dividedDiff_isOperatorMonotoneOn hε hf_smooth hf_mon hf1
+  have htg_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ t * g t) :=
+    mul_dividedDiff_isOperatorMonotoneOn hf_smooth hf_Ici hf0 hf1
   -- Part C: `deriv f 1 ∈ [0, 1]`
   have hderiv_mem : deriv f 1 ∈ Set.Icc (0 : ℝ) 1 := by
     refine ⟨?_, ?_⟩

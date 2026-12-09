@@ -91,9 +91,8 @@ theorem regularizedPatchOutput_eq_patchOutput
     have hp (d₁ d₂ : DecidableEq (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (regions j))) :
         (letI := d₁; (x j + b • 1) ^ (-(a j) / 2)) =
           (letI := d₂; (x j + b • 1) ^ (-(a j) / 2)) := by
-      exact congrArg
-        (fun d : DecidableEq (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (regions j)) ↦
-          letI := d; (x j + b • 1) ^ (-(a j) / 2)) (Subsingleton.elim d₁ d₂)
+      obtain rfl := Subsingleton.elim d₁ d₂
+      rfl
     exact congrArg (ManyBody.place (X := fun v ↦ Fin (n v)) (regions j)) (hp _ _)
   have hprod :
       regularizedPatchOperator (Out := fun v ↦ Fin (n v)) regions a b x =

@@ -104,7 +104,7 @@ theorem le_scaleRecurrenceConst_mul_rpow (hF : Monotone F) (hM : 2 ≤ M)
   have hrj : r ≤ M ^ j := Nat.le_pow_clog (by omega) r
   have hjr : ((M : ℝ) ^ j) ≤ M * r := by
     rcases Nat.lt_or_ge 1 r with h1 | h1
-    · have := Nat.pow_pred_clog_lt_self (b := M) (by omega) h1
+    · have := Nat.pow_pred_clog_lt_self M h1
       have hj : 1 ≤ j := Nat.clog_pos (by omega) h1
       have h2 : M ^ j = M * M ^ (j - 1) := by
         rw [← pow_succ', Nat.sub_add_cancel hj]

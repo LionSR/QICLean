@@ -231,22 +231,22 @@ theorem conditional_modular_distance [Nonempty X]
       (24 / β + 216 * (1 + |t| / β + t ^ 2 / β)) * ε + 216 * (1 + |t| / β + t ^ 2 / β) * d +
         2 * t ^ 2 * (2 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 8) := by
   classical
-  dsimp only
-  let hA := (density_pos W).isHermitian
-  let A := power 1 (fun j : X × Y => r j.2) ((-β / 2 : ℝ) : ℂ) *
-    power hA.eigenvectorUnitary hA.eigenvalues ((1 / 2 : ℝ) : ℂ)
-  let T := (posSemidef_self_mul_conjTranspose A).isHermitian.eigenvectorUnitary
-  let q := optimizerWeights A β
-  let ε := 3 * β ^ 2 / (1 - β) * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)
-  let E := phase 1 (fun j : X × Y => r j.2) t
+  intro hA A T q E ε d
+  -- Rewriting `hA` to its value avoids a deep defeq check between the two spellings.
+  have e1 : hA = (density_pos W).isHermitian := rfl
   let K := 1 + |t| / β + t ^ 2 / β
   have hp := (density_pos W).eigenvalues_nonneg
   have hmass := density_spectrum_sum W r hW hsum
   have hβthird : β ≤ 1 / 3 := by linarith
   have hβ1 : β < 1 := by linarith
+  have hsupp : ∀ j : X × Y, r j.2 = 0 → ∀ i, hA.eigenvalues i *
+      Complex.normSq ((hA.eigenvectorUnitary : Matrix (X × Y) (X × Y) ℂ) j i) = 0 := by
+    have h0 := spectral_support W r hW
+    intro j hj i
+    rw [e1]
+    exact h0 j hj i
   have hlow := one_filter_self_lower hA.eigenvectorUnitary hA.eigenvalues
-    (fun j : X × Y => r j.2) hp (fun j => hr j.2) hmass
-    (spectral_support W r hW) β hβ
+    (fun j : X × Y => r j.2) hp (fun j => hr j.2) hmass hsupp β hβ
   dsimp only at hlow
   have hZ : 0 < gramMoment A (1 / (1 - β)) :=
     gramMoment_pos_of_filter_pos hA.eigenvectorUnitary hA.eigenvalues hp hmass.le
@@ -271,6 +271,7 @@ theorem conditional_modular_distance [Nonempty X]
       Matrix (X × Y) (X × Y) ℂ) - (phase 1 (fun j : X × Y => r j.2) (-t) :
       Matrix (X × Y) (X × Y) ℂ)) * coefficient W) ≤
       t ^ 2 * (2 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 8) := by
+    rw [e1]
     simpa only [phase_apply, spectralHom_apply, OneMemClass.coe_one,
       Matrix.conjTranspose_one, Matrix.star_eq_conjTranspose, one_mul, mul_one, neg_sq,
           hsEnergy] using hphase

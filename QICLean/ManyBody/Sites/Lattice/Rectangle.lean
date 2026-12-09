@@ -89,17 +89,17 @@ Polynomial-PEPS, `eq:model`. -/
 theorem squareLatticeSiteOrEdgeSupport_injective (width height : ℕ) :
     Function.Injective (squareLatticeSiteOrEdgeSupport (width := width) (height := height)) := by
   have hcard (e : Edge (squareLatticeGraph width height)) :
-      ({e.1.1, e.1.2} : Finset _).card = 2 :=
-    Finset.card_pair ((squareLatticeGraph width height).ne_of_adj e.2.2)
+      ({e.val.1, e.val.2} : Finset _).card = 2 :=
+    Finset.card_pair ((squareLatticeGraph width height).ne_of_adj e.property.2)
   rintro (v | e) (w | f) h <;> simp only [squareLatticeSiteOrEdgeSupport] at h
   · rw [Finset.singleton_inj.mp h]
   · simpa [← h] using hcard f
   · simpa [h] using hcard e
-  · have hs : ({e.1.1, e.1.2} : Set _) = {f.1.1, f.1.2} := by
+  · have hs : ({e.val.1, e.val.2} : Set _) = {f.val.1, f.val.2} := by
       rw [← Finset.coe_pair, h, Finset.coe_pair]
     exact congrArg Sum.inr
-      ((Edge.ofAdj_eq_of_endpoints e.2.2 e (Or.inl ⟨rfl, rfl⟩)).symm.trans
-        (Edge.ofAdj_eq_of_endpoints e.2.2 f (Set.pair_eq_pair_iff.mp hs)))
+      ((Edge.ofAdj_eq_of_endpoints e.property.2 e (Or.inl ⟨rfl, rfl⟩)).symm.trans
+        (Edge.ofAdj_eq_of_endpoints e.property.2 f (Set.pair_eq_pair_iff.mp hs)))
 
 /-- The support of range one in the rectangular domain of a vertex or an edge of the square
 lattice: the image of its vertex, or of the two endpoints of its edge. Area law, Corollary 1.2,
@@ -114,14 +114,15 @@ noncomputable def rectangleSupport (i : SquareLatticeSiteOrEdge width height) :
           (rectangleSiteEquiv width height v)
     | inr e =>
       simpa [squareLatticeSiteOrEdgeSupport] using isAdmissibleSupport_pair_of_adj
-        (x := rectangleSiteEquiv width height e.1.1) (y := rectangleSiteEquiv width height e.1.2)
-        ((rectangleGraphIso width height).map_rel_iff.mpr e.2.2)⟩
+        (x := rectangleSiteEquiv width height e.val.1)
+        (y := rectangleSiteEquiv width height e.val.2)
+        ((rectangleGraphIso width height).map_rel_iff.mpr e.property.2)⟩
 
 /-- A site of the domain lies in the support of a vertex or an edge exactly when the
 corresponding vertex lies in its region. -/
 theorem mem_rectangleSupport_iff (i : SquareLatticeSiteOrEdge width height)
     (v : SquareLatticeVertex width height) :
-    rectangleSiteEquiv width height v ∈ (rectangleSupport i).1 ↔
+    rectangleSiteEquiv width height v ∈ (rectangleSupport i).val ↔
       v ∈ squareLatticeSiteOrEdgeSupport i := by
   simp [rectangleSupport]
 
@@ -163,11 +164,11 @@ theorem card_edgeBoundary_rectangular {width height : ℕ}
       σ a ∈ A.map σ.toEmbedding ↔ a ∈ A := fun a ↦ by simp [σ]
   rw [Fintype.card_subtype]
   symm
-  refine Finset.card_bij (fun e _ ↦ s(σ e.1.1, σ e.1.2)) ?_ ?_ ?_
+  refine Finset.card_bij (fun e _ ↦ s(σ e.val.1, σ e.val.2)) ?_ ?_ ?_
   · intro e he
     rw [Finset.mem_filter] at he
     rw [ManyBody.mk_mem_edgeBoundary_iff, hadj, hmem, hmem]
-    refine ⟨e.2.2, ?_⟩
+    refine ⟨e.property.2, ?_⟩
     rcases he.2 with h | h
     · exact Or.inl h
     · exact Or.inr ⟨h.2, h.1⟩
@@ -176,15 +177,15 @@ theorem card_edgeBoundary_rectangular {width height : ℕ}
     · exact Subtype.ext (Prod.ext (σ.injective h₁) (σ.injective h₂))
     · have h₁ := σ.injective h₁
       have h₂ := σ.injective h₂
-      have he := e.2.1
-      have hf := f.2.1
+      have he := e.property.1
+      have hf := f.property.1
       rw [h₁, h₂] at he
       exact (@lt_asymm (SquareLatticeVertex width height)
         instDistribLatticeOfLinearOrder.toSemilatticeInf.toPartialOrder.toPreorder _ _
         he hf).elim
   · intro z hz
     induction z using Sym2.ind with
-    | h x y =>
+    | mk x y =>
       rw [ManyBody.mk_mem_edgeBoundary_iff] at hz
       obtain ⟨hxy, hcut⟩ := hz
       obtain ⟨a, rfl⟩ := σ.surjective x

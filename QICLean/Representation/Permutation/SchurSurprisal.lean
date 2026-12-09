@@ -153,9 +153,9 @@ theorem dim_le_finrank_joint (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G)
   refine dim_le_finrank_of_invariant φ p.2 (fun g w hw => ?_) (fun w hw => ?_) ?_
   · obtain ⟨v, rfl⟩ := LinearMap.mem_range.mp hw
     refine LinearMap.mem_range.mpr ⟨permOp φ g *ᵥ v, ?_⟩
-    simp only [toLin'_apply, mulVec_mulVec, (hPg g).eq]
+    simp only [toLin'_apply', mulVecLin_apply, mulVec_mulVec, (hPg g).eq]
   · obtain ⟨v, rfl⟩ := LinearMap.mem_range.mp hw
-    simp only [toLin'_apply, mulVec_mulVec, P]
+    simp only [toLin'_apply', mulVecLin_apply, mulVec_mulVec, P]
     rw [← mul_assoc, ← (commute_spectralProj_labelProj hρ hinv p.1 p.2).eq, mul_assoc,
       labelProj_mul_self, (commute_spectralProj_labelProj hρ hinv p.1 p.2).eq]
   · rw [Ne, LinearMap.range_eq_bot, ← map_zero toLin', toLin'.injective.eq_iff]
@@ -163,7 +163,7 @@ theorem dim_le_finrank_joint (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G)
 
 omit [Fintype G] hinv in
 theorem eigenvalue_nonneg (u : hρ.isHermitian.eigenvalueSet) : 0 ≤ (u : ℝ) := by
-  obtain ⟨i, -, hi⟩ := Finset.mem_image.mp u.2
+  obtain ⟨i, -, hi⟩ := Finset.mem_image.mp u.property
   rw [← hi]
   exact hρ.eigenvalues_nonneg i
 
@@ -217,9 +217,6 @@ theorem neg_log_eq_joint_hom :
       (fun p => ((-Real.log (p.1 : ℝ) : ℝ) : ℂ)) := by
   rw [CFC.log, Matrix.IsHermitian.cfc_eq hρ.isHermitian, ← joint_hom_fst hρ hinv, ← map_neg]
   congr 1
-  funext p
-  push_cast
-  rfl
 
 theorem labelEntropy_eq_joint_hom :
     labelEntropy φ = (isOrthogonalResolution_joint hρ hinv).hom

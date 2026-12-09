@@ -60,20 +60,22 @@ local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 /-- First canonical \(3 \times 6\) Type II Kronecker pencil block \(L_1 \oplus L_2 \oplus
 0_{3 \times 1}\) with nonzero entries \((0, 0), (1, 2), (2, 3)\). -/
 def typeIIBase1 : Mat36 :=
-  fun i j ↦ if (i.1 = 0 ∧ j.1 = 0) ∨ (i.1 = 1 ∧ j.1 = 2) ∨ (i.1 = 2 ∧ j.1 = 3) then 1 else 0
+  fun i j ↦ if (i.val = 0 ∧ j.val = 0) ∨ (i.val = 1 ∧ j.val = 2) ∨
+      (i.val = 2 ∧ j.val = 3) then 1 else 0
 
 /-- Second canonical \(3 \times 6\) Type II Kronecker pencil block \(L_1 \oplus L_2 \oplus
 0_{3 \times 1}\) with nonzero entries \((0, 1), (1, 3), (2, 4)\). -/
 def typeIIBase2 : Mat36 :=
-  fun i j ↦ if (i.1 = 0 ∧ j.1 = 1) ∨ (i.1 = 1 ∧ j.1 = 3) ∨ (i.1 = 2 ∧ j.1 = 4) then 1 else 0
+  fun i j ↦ if (i.val = 0 ∧ j.val = 1) ∨ (i.val = 1 ∧ j.val = 3) ∨
+      (i.val = 2 ∧ j.val = 4) then 1 else 0
 
 private def typeIISliceFun (u v : ℂ) (M : Mat3) : Mat36 :=
   fun i j ↦
-    if j.1 = 0 then u * M i 0
-    else if j.1 = 1 then v * M i 0
-    else if j.1 = 2 then u ^ 2 * M i 1
-    else if j.1 = 3 then u * v * M i 1
-    else if j.1 = 4 then v ^ 2 * M i 1
+    if j.val = 0 then u * M i 0
+    else if j.val = 1 then v * M i 0
+    else if j.val = 2 then u ^ 2 * M i 1
+    else if j.val = 3 then u * v * M i 1
+    else if j.val = 4 then v ^ 2 * M i 1
     else M i 2
 
 /-- Linear slice embedding \(M_3(\mathbb{C}) \to M_{3 \times 6}(\mathbb{C})\) sending columns
@@ -90,11 +92,11 @@ def typeIISliceLin (u v : ℂ) : Mat3 →ₗ[ℂ] Mat36 where
 /-- Entrywise formula for `typeIISliceLin`. -/
 lemma typeIISliceLin_apply (u v : ℂ) (M : Mat3) (i : Fin 3) (j : Fin 6) :
     typeIISliceLin u v M i j =
-      if j.1 = 0 then u * M i 0
-      else if j.1 = 1 then v * M i 0
-      else if j.1 = 2 then u ^ 2 * M i 1
-      else if j.1 = 3 then u * v * M i 1
-      else if j.1 = 4 then v ^ 2 * M i 1
+      if j.val = 0 then u * M i 0
+      else if j.val = 1 then v * M i 0
+      else if j.val = 2 then u ^ 2 * M i 1
+      else if j.val = 3 then u * v * M i 1
+      else if j.val = 4 then v ^ 2 * M i 1
       else M i 2 := rfl
 
 /-- Injectivity of `typeIISliceLin u v` whenever \((u, v) \neq (0, 0)\). -/
@@ -135,6 +137,34 @@ private lemma isUnit_of_forall_mulVec_eq_zero_t2 {M : Mat6}
 
 /-! ### Existence of a Type II pair inside a \(3\)-dimensional left kernel -/
 
+private lemma exists_linearIndependent_three_t2 {KL : Submodule ℂ Mat6}
+    (hKL3 : 3 ≤ Module.finrank ℂ KL) :
+    ∃ A₁ ∈ KL, ∃ A₂ ∈ KL, ∃ A₃ ∈ KL, LinearIndependent ℂ ![A₁, A₂, A₃] := by
+  let b := Module.finBasis ℂ KL
+  let i0 : Fin (Module.finrank ℂ KL) := ⟨0, by omega⟩
+  let i1 : Fin (Module.finrank ℂ KL) := ⟨1, by omega⟩
+  let i2 : Fin (Module.finrank ℂ KL) := ⟨2, by omega⟩
+  have h01 : i0 ≠ i1 := fun h ↦ by have := congrArg Fin.val h; dsimp [i0, i1] at this; omega
+  have h02 : i0 ≠ i2 := fun h ↦ by have := congrArg Fin.val h; dsimp [i0, i2] at this; omega
+  have h12 : i1 ≠ i2 := fun h ↦ by have := congrArg Fin.val h; dsimp [i1, i2] at this; omega
+  let A₁ : Mat6 := (b i0).val
+  let A₂ : Mat6 := (b i1).val
+  let A₃ : Mat6 := (b i2).val
+  have hli3 : LinearIndependent ℂ ![A₁, A₂, A₃] := by
+    rw [Fintype.linearIndependent_iff]; intro c hc k
+    have h0 : c 0 • b i0 + c 1 • b i1 + c 2 • b i2 = 0 := Subtype.ext <| by
+      simpa [Fin.sum_univ_three, A₁, A₂, A₃, add_assoc] using hc
+    have hr := fun idx ↦ congrArg (fun x ↦ b.repr x idx) h0
+    have hr0 := hr i0; have hr1 := hr i1; have hr2 := hr i2
+    simp only [map_add, LinearEquiv.map_smul, map_zero, Finsupp.coe_add, Finsupp.coe_smul,
+      Pi.add_apply, Pi.smul_apply, smul_eq_mul, b.repr_self, Finsupp.single_eq_same,
+      Finsupp.single_eq_of_ne h01, Finsupp.single_eq_of_ne h01.symm,
+      Finsupp.single_eq_of_ne h02, Finsupp.single_eq_of_ne h02.symm,
+      Finsupp.single_eq_of_ne h12, Finsupp.single_eq_of_ne h12.symm,
+      mul_one, mul_zero, add_zero, zero_add] at hr0 hr1 hr2
+    fin_cases k; exacts [hr0, hr1, hr2]
+  exact ⟨A₁, (b i0).property, A₂, (b i1).property, A₃, (b i2).property, hli3⟩
+
 /-- **Existence of a Type II pair in a \(3\)-dimensional rank-\(3\) left kernel.** Let
 \(Q' \in M_6(\mathbb{C})\) be a rank-\(3\) idempotent and let \(K_L \le M_6(\mathbb{C})\) have
 dimension at least \(3\) such that every \(C \in K_L\) satisfies \(Q' C = 0\), every nonzero
@@ -152,32 +182,7 @@ theorem exists_typeII_pair_of_three_dim_leftKernel {Q' : Mat6}
     ∃ C₁ ∈ KL, ∃ C₂ ∈ KL, LinearIndependent ℂ ![C₁, C₂] ∧
       Module.finrank ℂ (LinearMap.ker C₁.mulVecLin ⊓ LinearMap.ker C₂.mulVecLin :
         Submodule ℂ (Fin 6 → ℂ)) = 1 := by
-  let b := Module.finBasis ℂ KL
-  let i0 : Fin (Module.finrank ℂ KL) := ⟨0, by omega⟩
-  let i1 : Fin (Module.finrank ℂ KL) := ⟨1, by omega⟩
-  let i2 : Fin (Module.finrank ℂ KL) := ⟨2, by omega⟩
-  have h01 : i0 ≠ i1 := fun h ↦ by have := congrArg Fin.val h; dsimp [i0, i1] at this; omega
-  have h02 : i0 ≠ i2 := fun h ↦ by have := congrArg Fin.val h; dsimp [i0, i2] at this; omega
-  have h12 : i1 ≠ i2 := fun h ↦ by have := congrArg Fin.val h; dsimp [i1, i2] at this; omega
-  let A₁ : Mat6 := (b i0).1
-  let A₂ : Mat6 := (b i1).1
-  let A₃ : Mat6 := (b i2).1
-  have hA₁ : A₁ ∈ KL := (b i0).2
-  have hA₂ : A₂ ∈ KL := (b i1).2
-  have hA₃ : A₃ ∈ KL := (b i2).2
-  have hli3 : LinearIndependent ℂ ![A₁, A₂, A₃] := by
-    rw [Fintype.linearIndependent_iff]; intro c hc k
-    have h0 : c 0 • b i0 + c 1 • b i1 + c 2 • b i2 = 0 := Subtype.ext <| by
-      simpa [Fin.sum_univ_three, A₁, A₂, A₃, add_assoc] using hc
-    have hr := fun idx ↦ congrArg (fun x ↦ b.repr x idx) h0
-    have hr0 := hr i0; have hr1 := hr i1; have hr2 := hr i2
-    simp only [map_add, LinearEquiv.map_smul, map_zero, Finsupp.coe_add, Finsupp.coe_smul,
-      Pi.add_apply, Pi.smul_apply, smul_eq_mul, b.repr_self, Finsupp.single_eq_same,
-      Finsupp.single_eq_of_ne h01, Finsupp.single_eq_of_ne h01.symm,
-      Finsupp.single_eq_of_ne h02, Finsupp.single_eq_of_ne h02.symm,
-      Finsupp.single_eq_of_ne h12, Finsupp.single_eq_of_ne h12.symm,
-      mul_one, mul_zero, add_zero, zero_add] at hr0 hr1 hr2
-    fin_cases k; exacts [hr0, hr1, hr2]
+  obtain ⟨A₁, hA₁, A₂, hA₂, A₃, hA₃, hli3⟩ := exists_linearIndependent_three_t2 hKL3
   have hli12 : LinearIndependent ℂ ![A₁, A₂] := by
     rw [Fintype.linearIndependent_iff]; intro c hc k
     have h := Fintype.linearIndependent_iff.mp hli3 ![c 0, c 1, 0]
@@ -215,63 +220,65 @@ theorem exists_typeII_pair_of_three_dim_leftKernel {Q' : Mat6}
     have hA₁S : A₁ * Sin = Uout * embedTop36 (horizStack3 1 0) := by
       rw [← hA₁_nf, ← Matrix.mul_assoc Uout, ← Matrix.mul_assoc Uout,
         Matrix.mul_nonsing_inv Uout hUdet, Matrix.one_mul]
-    have hUtop_kill : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.1, by omega⟩ = 0 := fun a ↦ by
-      have hcol : Uout.col ⟨a.1, by omega⟩ = (A₁ * Sin).col ⟨a.1, by omega⟩ := by
+    have hUtop_kill : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.val, by omega⟩ = 0 := fun a ↦ by
+      have hcol : Uout.col ⟨a.val, by omega⟩ = (A₁ * Sin).col ⟨a.val, by omega⟩ := by
         rw [hA₁S]; ext i
         rw [Matrix.col_apply, Matrix.col_apply, Matrix.mul_apply]
-        rw [Finset.sum_eq_single (⟨a.1, by omega⟩ : Fin 6)]
-        · simp [embedTop36, horizStack3, a.2]
+        rw [Finset.sum_eq_single (⟨a.val, by omega⟩ : Fin 6)]
+        · simp [embedTop36, horizStack3, a.isLt]
         · intro k _ hk
-          by_cases hk3 : k.1 < 3
-          · have hne : (⟨k.1, hk3⟩ : Fin 3) ≠ a := fun h ↦
-              hk (Fin.ext (show k.1 = a.1 from congrArg (Fin.val : Fin 3 → ℕ) h))
-            simp [embedTop36, horizStack3, hk3, a.2, one_apply_ne hne]
+          by_cases hk3 : k.val < 3
+          · have hne : (⟨k.val, hk3⟩ : Fin 3) ≠ a := fun h ↦
+              hk (Fin.ext (show k.val = a.val from congrArg (Fin.val : Fin 3 → ℕ) h))
+            simp [embedTop36, horizStack3, hk3, a.isLt, one_apply_ne hne]
           · simp [embedTop36, hk3]
         · intro h; exact absurd (Finset.mem_univ _) h
       rw [hcol, ← col_mul_eq_mulVec_col, ← Matrix.mul_assoc, hQ'KL A₁ hA₁, Matrix.zero_mul]; rfl
     set M₃ : Mat6 := Uout⁻¹ * A₃ * Sin
-    have hM₃_bot : ∀ a : Fin 3, ∀ j : Fin 6, M₃ ⟨a.1 + 3, by omega⟩ j = 0 := fun a j ↦ by
+    have hM₃_bot : ∀ a : Fin 3, ∀ j : Fin 6, M₃ ⟨a.val + 3, by omega⟩ j = 0 := fun a j ↦ by
       set v : Fin 6 → ℂ := M₃.col j
       have hUv : Uout *ᵥ v = (A₃ * Sin).col j := by
         rw [← col_mul_eq_mulVec_col, show Uout * M₃ = A₃ * Sin by
           simp only [M₃, ← Matrix.mul_assoc, Matrix.mul_nonsing_inv Uout hUdet, Matrix.one_mul]]
       have hQUv : Q' *ᵥ (Uout *ᵥ v) = 0 := by
         rw [hUv, ← col_mul_eq_mulVec_col, ← Matrix.mul_assoc, hQ'KL A₃ hA₃, Matrix.zero_mul]; rfl
-      have hUsplit : Uout *ᵥ v = (∑ b : Fin 3, v ⟨b.1, by omega⟩ • Uout.col ⟨b.1, by omega⟩) +
-          (∑ b : Fin 3, v ⟨b.1 + 3, by omega⟩ • Uout.col ⟨b.1 + 3, by omega⟩) := by
+      have hUsplit : Uout *ᵥ v = (∑ b : Fin 3, v ⟨b.val, by omega⟩ • Uout.col ⟨b.val, by omega⟩) +
+          (∑ b : Fin 3, v ⟨b.val + 3, by omega⟩ • Uout.col ⟨b.val + 3, by omega⟩) := by
         ext i; simp only [mulVec, dotProduct, Fin.sum_univ_six, Fin.sum_univ_three, Pi.add_apply,
           Pi.smul_apply, smul_eq_mul, col_apply]; norm_num; ring
       rw [hUsplit, mulVec_add, mulVec_sum, mulVec_sum] at hQUv
-      have hsum1 : ∑ b : Fin 3, Q' *ᵥ (v ⟨b.1, by omega⟩ • Uout.col ⟨b.1, by omega⟩) = 0 :=
+      have hsum1 : ∑ b : Fin 3, Q' *ᵥ (v ⟨b.val, by omega⟩ • Uout.col ⟨b.val, by omega⟩) = 0 :=
         Finset.sum_eq_zero fun b _ ↦ by rw [mulVec_smul, hUtop_kill b, smul_zero]
-      have hsum2 : ∑ b : Fin 3, Q' *ᵥ (v ⟨b.1 + 3, by omega⟩ • Uout.col ⟨b.1 + 3, by omega⟩) =
-          Uout *ᵥ (fun k : Fin 6 ↦ if k.1 < 3 then 0 else v k) := by
+      have hsum2 : ∑ b : Fin 3, Q' *ᵥ (v ⟨b.val + 3, by omega⟩ • Uout.col ⟨b.val + 3, by omega⟩) =
+          Uout *ᵥ (fun k : Fin 6 ↦ if k.val < 3 then 0 else v k) := by
         ext i; simp only [mulVec_smul, hUbot, mulVec, dotProduct, Fin.sum_univ_six,
           Fin.sum_univ_three]
         norm_num; ring
       rw [hsum1, zero_add, hsum2] at hQUv
-      have hv0 := congrFun (hU_inj _ hQUv) ⟨a.1 + 3, by omega⟩
-      simpa [v, col_apply, show ¬ (a.1 + 3 < 3) by omega] using hv0
-    let X : Mat3 := fun a b ↦ M₃ ⟨a.1, by omega⟩ ⟨b.1, by omega⟩
-    let Y : Mat3 := fun a b ↦ M₃ ⟨a.1, by omega⟩ ⟨b.1 + 3, by omega⟩
+      have hv0 := congrFun (hU_inj _ hQUv) ⟨a.val + 3, by omega⟩
+      simpa [v, col_apply, show ¬ (a.val + 3 < 3) by omega] using hv0
+    let X : Mat3 := fun a b ↦ M₃ ⟨a.val, by omega⟩ ⟨b.val, by omega⟩
+    let Y : Mat3 := fun a b ↦ M₃ ⟨a.val, by omega⟩ ⟨b.val + 3, by omega⟩
     have hM₃_vec : ∀ w₁ w₂ : Fin 3 → ℂ,
-        let z : Fin 6 → ℂ := fun k ↦ if hk : k.1 < 3 then w₁ ⟨k.1, hk⟩ else w₂ ⟨k.1 - 3, by omega⟩
+        let z : Fin 6 → ℂ :=
+            fun k ↦ if hk : k.val < 3 then w₁ ⟨k.val, hk⟩ else w₂ ⟨k.val - 3, by omega⟩
         (M₃ *ᵥ z = 0 ↔ X *ᵥ w₁ + Y *ᵥ w₂ = 0) := fun w₁ w₂ ↦ by
       dsimp only; constructor
       · intro h; ext a
-        have ha := congrFun h ⟨a.1, by omega⟩
+        have ha := congrFun h ⟨a.val, by omega⟩
         simp only [mulVec, dotProduct, Fin.sum_univ_six, Fin.sum_univ_three, Pi.add_apply,
           Pi.zero_apply, X, Y] at ha ⊢
         norm_num at ha ⊢; linear_combination ha
       · intro h; ext i
-        by_cases hi : i.1 < 3
-        · have ha := congrFun h ⟨i.1, hi⟩
+        by_cases hi : i.val < 3
+        · have ha := congrFun h ⟨i.val, hi⟩
           simp only [mulVec, dotProduct, Fin.sum_univ_six, Fin.sum_univ_three, Pi.add_apply,
             Pi.zero_apply, X, Y] at ha ⊢
           norm_num at ha ⊢; linear_combination ha
-        · have hi' : i = ⟨(i.1 - 3) + 3, by omega⟩ := Fin.ext (show i.1 = (i.1 - 3) + 3 by omega)
+        · have hi' : i = ⟨(i.val - 3) + 3, by omega⟩ :=
+            Fin.ext (show i.val = (i.val - 3) + 3 by omega)
           rw [hi', mulVec, dotProduct, Pi.zero_apply]
-          exact Finset.sum_eq_zero fun j _ ↦ by rw [hM₃_bot ⟨i.1 - 3, by omega⟩ j, zero_mul]
+          exact Finset.sum_eq_zero fun j _ ↦ by rw [hM₃_bot ⟨i.val - 3, by omega⟩ j, zero_mul]
     have hA₃_ker : ∀ z : Fin 6 → ℂ, M₃ *ᵥ z = 0 → A₃ *ᵥ (Sin *ᵥ z) = 0 := fun z hz ↦ by
       have h1 := congrArg (Uout *ᵥ ·) hz
       rw [mulVec_mulVec, show Uout * M₃ = A₃ * Sin by
@@ -286,14 +293,16 @@ theorem exists_typeII_pair_of_three_dim_leftKernel {Q' : Mat6}
       obtain ⟨w, hweig⟩ := hlam.exists_hasEigenvector
       have hYw : Y *ᵥ w = lam • (X *ᵥ w) := by
         have h1 := congrArg eX hweig.apply_eq_smul
-        rw [LinearMap.comp_apply, LinearEquiv.coe_coe, eX.apply_symm_apply, eX.map_smul] at h1
+        rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, eX.apply_symm_apply,
+            eX.map_smul] at h1
         exact h1
       let z : Fin 6 → ℂ := fun k ↦
-        if hk : k.1 < 3 then (-lam) • w ⟨k.1, hk⟩ else w ⟨k.1 - 3, by omega⟩
+        if hk : k.val < 3 then (-lam) • w ⟨k.val, hk⟩ else w ⟨k.val - 3, by omega⟩
       have hzne : z ≠ 0 := fun h0 ↦ hweig.2 <| funext fun a ↦ by
-        have h1 := congrFun h0 ⟨a.1 + 3, by omega⟩
-        simp only [z, show ¬ (a.1 + 3 < 3) by omega, ↓reduceDIte, Pi.zero_apply] at h1
-        have ha : (⟨a.1 + 3 - 3, by omega⟩ : Fin 3) = a := Fin.ext (show a.1 + 3 - 3 = a.1 by omega)
+        have h1 := congrFun h0 ⟨a.val + 3, by omega⟩
+        simp only [z, show ¬ (a.val + 3 < 3) by omega, ↓reduceDIte, Pi.zero_apply] at h1
+        have ha : (⟨a.val + 3 - 3, by omega⟩ : Fin 3) = a :=
+            Fin.ext (show a.val + 3 - 3 = a.val by omega)
         rwa [ha] at h1
       have hC₁mem : A₁ + lam • A₂ ∈ KL := KL.add_mem hA₁ (KL.smul_mem lam hA₂)
       have hli_new : LinearIndependent ℂ ![A₁ + lam • A₂, A₃] := by
@@ -325,10 +334,10 @@ theorem exists_typeII_pair_of_three_dim_leftKernel {Q' : Mat6}
       exact hzne (hS_inj z ((Submodule.mem_bot ℂ).mp (hbot ▸ hSz_mem)))
     · have hXker_ne : LinearMap.ker X.mulVecLin ≠ ⊥ := fun h0 ↦ hXinj (LinearMap.ker_eq_bot.mp h0)
       obtain ⟨w, hwker, hwne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hXker_ne
-      let z : Fin 6 → ℂ := fun k ↦ if hk : k.1 < 3 then w ⟨k.1, hk⟩ else 0
+      let z : Fin 6 → ℂ := fun k ↦ if hk : k.val < 3 then w ⟨k.val, hk⟩ else 0
       have hzne : z ≠ 0 := fun h0 ↦ hwne <| funext fun a ↦ by
-        have h1 := congrFun h0 ⟨a.1, by omega⟩
-        simpa [z, a.2] using h1
+        have h1 := congrFun h0 ⟨a.val, by omega⟩
+        simpa [z, a.isLt] using h1
       refine hfinish A₂ hA₂ A₃ hA₃ hli23 fun hbot ↦ ?_
       have hM₃z : M₃ *ᵥ z = 0 := (hM₃_vec w 0).mpr <| by
         rw [mulVec_zero, add_zero]; exact hwker
@@ -337,7 +346,7 @@ theorem exists_typeII_pair_of_three_dim_leftKernel {Q' : Mat6}
           rw [hA₂_nf]; ext i
           simp only [mulVec, dotProduct, Fin.sum_univ_six, embedTop36, horizStack3, z,
             Pi.zero_apply]
-          by_cases hi : i.1 < 3 <;> simp [hi]
+          by_cases hi : i.val < 3 <;> simp [hi]
         have h1 := congrArg (Uout *ᵥ ·) h0
         rw [mulVec_mulVec, ← Matrix.mul_assoc Uout, ← Matrix.mul_assoc Uout,
           Matrix.mul_nonsing_inv Uout hUdet, Matrix.one_mul, ← mulVec_mulVec, mulVec_zero] at h1
@@ -348,6 +357,123 @@ theorem exists_typeII_pair_of_three_dim_leftKernel {Q' : Mat6}
   · exact hfinish A₁ hA₁ A₂ hA₂ hli12 hdisj
 
 /-! ### Adapted Type II coordinate construction -/
+
+/-- The Type II normal form from six input vectors and their images under \(C_1, C_2\). -/
+private lemma exists_typeII_basis_of_vectors_t2 {Q' C₁ C₂ : Mat6}
+    (hQ'idem : Q' * Q' = Q') (hQ'3 : Q'.rank = 3) (hQ'C₁ : Q' * C₁ = 0) (hQ'C₂ : Q' * C₂ = 0)
+    {e₀ e₁ e₂ e₃ e₄ e₅ w₀ w₁ w₂ : Fin 6 → ℂ}
+    (hC₁e₀ : C₁ *ᵥ e₀ = w₀) (he₁K₁ : C₁ *ᵥ e₁ = 0) (hC₁e₂ : C₁ *ᵥ e₂ = w₁)
+    (hC₁e₃ : C₁ *ᵥ e₃ = w₂) (he₄K₁ : C₁ *ᵥ e₄ = 0) (he₅K₁ : C₁ *ᵥ e₅ = 0)
+    (he₀K₂ : C₂ *ᵥ e₀ = 0) (hC₂e₁ : C₂ *ᵥ e₁ = w₀) (he₂K₂ : C₂ *ᵥ e₂ = 0)
+    (hC₂e₃ : C₂ *ᵥ e₃ = w₁) (hC₂e₄ : C₂ *ᵥ e₄ = w₂) (he₅K₂ : C₂ *ᵥ e₅ = 0)
+    (hw_li : ∀ c : Fin 3 → ℂ, (∑ a : Fin 3, c a • ![w₀, w₁, w₂] a) = 0 → ∀ a, c a = 0)
+    (he₅ne : e₅ ≠ 0) :
+    ∃ Uout Sin : Mat6, IsUnit Uout ∧ IsUnit Sin ∧
+      Uout⁻¹ * C₁ * Sin = embedTop36 typeIIBase1 ∧
+      Uout⁻¹ * C₂ * Sin = embedTop36 typeIIBase2 ∧
+      (∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.val + 3, by omega⟩ = Uout.col ⟨a.val + 3, by omega⟩) := by
+  let bQ' : Module.Basis (Fin 3) ℂ (LinearMap.range Q'.mulVecLin) :=
+    Module.finBasisOfFinrankEq ℂ _ ((Matrix.finrank_range_mulVecLin _).trans hQ'3)
+  let z : Fin 3 → (Fin 6 → ℂ) := fun a ↦ (bQ' a).val
+  let wVec : Fin 3 → (Fin 6 → ℂ) := ![w₀, w₁, w₂]
+  let eVec : Fin 6 → (Fin 6 → ℂ) := ![e₀, e₁, e₂, e₃, e₄, e₅]
+  have hz_fix : ∀ a, Q' *ᵥ z a = z a := fun a ↦ by
+    obtain ⟨v, hv⟩ := (bQ' a).property
+    change Q' *ᵥ (bQ' a).val = (bQ' a).val; rw [← hv, mulVecLin_apply, mulVec_mulVec, hQ'idem]
+  have hw_kill : ∀ a : Fin 3, Q' *ᵥ wVec a = 0 := fun a ↦ by
+    fin_cases a
+    · change Q' *ᵥ w₀ = 0; rw [← show C₁ *ᵥ e₀ = w₀ from hC₁e₀, mulVec_mulVec, hQ'C₁, zero_mulVec]
+    · change Q' *ᵥ w₁ = 0; rw [← show C₁ *ᵥ e₂ = w₁ from hC₁e₂, mulVec_mulVec, hQ'C₁, zero_mulVec]
+    · change Q' *ᵥ w₂ = 0; rw [← show C₂ *ᵥ e₄ = w₂ from hC₂e₄, mulVec_mulVec, hQ'C₂, zero_mulVec]
+  have hz_li : ∀ c : Fin 3 → ℂ, (∑ a : Fin 3, c a • z a) = 0 → ∀ a, c a = 0 := fun c hc ↦ by
+    have hc' : (∑ a : Fin 3, c a • bQ' a : LinearMap.range Q'.mulVecLin) = 0 :=
+      Subtype.ext (by simpa [z, Submodule.coe_sum, Submodule.coe_smul_of_tower] using hc)
+    exact Fintype.linearIndependent_iff.mp bQ'.linearIndependent c hc'
+  let Sin : Mat6 := fun i j ↦ eVec j i
+  let Uout : Mat6 :=
+      fun i j ↦ if hj : j.val < 3 then wVec ⟨j.val, hj⟩ i else z ⟨j.val - 3, by omega⟩ i
+  have hSunit : IsUnit Sin := isUnit_of_forall_mulVec_eq_zero_t2 fun v hv ↦ by
+    have hsum : v 0 • e₀ + v 1 • e₁ + v 2 • e₂ + v 3 • e₃ + v 4 • e₄ + v 5 • e₅ = 0 := by
+      ext i; have hi := congrFun hv i
+      simp only [Sin, mulVec, dotProduct, Fin.sum_univ_six, eVec, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Matrix.cons_val, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+        Pi.zero_apply] at hi ⊢
+      linear_combination hi
+    have hC₁v : v 0 • w₀ + v 2 • w₁ + v 3 • w₂ = 0 := by
+      have h := congrArg (C₁ *ᵥ ·) hsum
+      simp only [mulVec_add, mulVec_smul, mulVec_zero, show C₁ *ᵥ e₀ = w₀ from hC₁e₀,
+        show C₁ *ᵥ e₁ = 0 from he₁K₁, show C₁ *ᵥ e₂ = w₁ from hC₁e₂, hC₁e₃,
+        show C₁ *ᵥ e₄ = 0 from he₄K₁, show C₁ *ᵥ e₅ = 0 from he₅K₁, smul_zero, add_zero] at h
+      exact h
+    have hC₂v : v 1 • w₀ + v 3 • w₁ + v 4 • w₂ = 0 := by
+      have h := congrArg (C₂ *ᵥ ·) hsum
+      simp only [mulVec_add, mulVec_smul, mulVec_zero, show C₂ *ᵥ e₀ = 0 from he₀K₂,
+        show C₂ *ᵥ e₁ = w₀ from hC₂e₁, show C₂ *ᵥ e₂ = 0 from he₂K₂, hC₂e₃,
+        show C₂ *ᵥ e₄ = w₂ from hC₂e₄, show C₂ *ᵥ e₅ = 0 from he₅K₂, smul_zero, zero_add,
+        add_zero] at h
+      exact h
+    have hc1 := hw_li ![v 0, v 2, v 3] (by simpa [Fin.sum_univ_three, wVec, add_assoc] using hC₁v)
+    have hc2 := hw_li ![v 1, v 3, v 4] (by simpa [Fin.sum_univ_three, wVec, add_assoc] using hC₂v)
+    have hv0 : v 0 = 0 := hc1 0
+    have hv1 : v 1 = 0 := hc2 0
+    have hv2 : v 2 = 0 := hc1 1
+    have hv3 : v 3 = 0 := hc1 2
+    have hv4 : v 4 = 0 := hc2 2
+    have hv5 : v 5 = 0 := by
+      rw [hv0, hv1, hv2, hv3, hv4] at hsum
+      simp only [zero_smul, zero_add] at hsum
+      exact (smul_eq_zero.mp hsum).resolve_right he₅ne
+    ext j; fin_cases j; exacts [hv0, hv1, hv2, hv3, hv4, hv5]
+  have hUunit : IsUnit Uout := isUnit_of_forall_mulVec_eq_zero_t2 fun v hv ↦ by
+    have hUvec : Uout *ᵥ v = (∑ a : Fin 3, v ⟨a.val, by omega⟩ • wVec a) +
+        (∑ a : Fin 3, v ⟨a.val + 3, by omega⟩ • z a) := by
+      ext i; simp only [Uout, mulVec, dotProduct, Fin.sum_univ_six, Fin.sum_univ_three,
+        Pi.add_apply, Pi.smul_apply, smul_eq_mul]; norm_num; ring
+    rw [hUvec] at hv
+    set y₁ := ∑ a : Fin 3, v ⟨a.val, by omega⟩ • wVec a
+    set y₂ := ∑ a : Fin 3, v ⟨a.val + 3, by omega⟩ • z a
+    have hy₂0 : y₂ = 0 := by
+      have h0 : Q' *ᵥ (y₁ + y₂) = 0 := by rw [hv, mulVec_zero]
+      rw [mulVec_add, mulVec_sum, mulVec_sum] at h0
+      have h1 : ∑ a : Fin 3, Q' *ᵥ (v ⟨a.val, by omega⟩ • wVec a) = 0 :=
+        Finset.sum_eq_zero fun a _ ↦ by rw [mulVec_smul, hw_kill a, smul_zero]
+      have h2 : ∑ a : Fin 3, Q' *ᵥ (v ⟨a.val + 3, by omega⟩ • z a) = y₂ :=
+        Finset.sum_congr rfl fun a _ ↦ by rw [mulVec_smul, hz_fix a]
+      rw [h1, h2, zero_add] at h0; exact h0
+    have hy₁0 : y₁ = 0 := by rw [hy₂0, add_zero] at hv; exact hv
+    have hc1 := hw_li (fun a ↦ v ⟨a.val, by omega⟩) hy₁0
+    have hc2 := hz_li (fun a ↦ v ⟨a.val + 3, by omega⟩) hy₂0
+    ext j; by_cases hj : j.val < 3
+    · exact hc1 ⟨j.val, hj⟩
+    · have hj' : j = ⟨(j.val - 3) + 3, by omega⟩ := Fin.ext (show j.val = (j.val - 3) + 3 by omega)
+      rw [hj']; exact hc2 ⟨j.val - 3, by omega⟩
+  have hUdet : IsUnit Uout.det := (Matrix.isUnit_iff_isUnit_det Uout).mp hUunit
+  have hC₁_eq : C₁ * Sin = Uout * embedTop36 typeIIBase1 := Matrix.ext fun i j ↦ by
+    have hL : (C₁ * Sin) i j = (C₁ *ᵥ eVec j) i := by rw [Matrix.mul_apply]; rfl
+    rw [hL, Matrix.mul_apply, Fin.sum_univ_six]
+    fin_cases j <;>
+      simp [eVec, embedTop36, typeIIBase1, Uout, wVec, show C₁ *ᵥ e₀ = w₀ from hC₁e₀,
+        show C₁ *ᵥ e₁ = 0 from he₁K₁, show C₁ *ᵥ e₂ = w₁ from hC₁e₂, hC₁e₃,
+        show C₁ *ᵥ e₄ = 0 from he₄K₁, show C₁ *ᵥ e₅ = 0 from he₅K₁]
+  have hC₂_eq : C₂ * Sin = Uout * embedTop36 typeIIBase2 := Matrix.ext fun i j ↦ by
+    have hL : (C₂ * Sin) i j = (C₂ *ᵥ eVec j) i := by rw [Matrix.mul_apply]; rfl
+    rw [hL, Matrix.mul_apply, Fin.sum_univ_six]
+    fin_cases j <;>
+      simp [eVec, embedTop36, typeIIBase2, Uout, wVec, show C₂ *ᵥ e₀ = 0 from he₀K₂,
+        show C₂ *ᵥ e₁ = w₀ from hC₂e₁, show C₂ *ᵥ e₂ = 0 from he₂K₂, hC₂e₃,
+        show C₂ *ᵥ e₄ = w₂ from hC₂e₄, show C₂ *ᵥ e₅ = 0 from he₅K₂]
+  refine ⟨Uout, Sin, hUunit, hSunit, ?_, ?_, fun a ↦ ?_⟩
+  · rw [Matrix.mul_assoc, hC₁_eq, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul Uout hUdet,
+      Matrix.one_mul]
+  · rw [Matrix.mul_assoc, hC₂_eq, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul Uout hUdet,
+      Matrix.one_mul]
+  · have hcol : Uout.col ⟨a.val + 3, by omega⟩ = z a := by
+      ext k; rw [Matrix.col_apply]
+      simp only [Uout, show ¬ (a.val + 3 < 3) by omega, ↓reduceDIte]
+      have ha : (⟨a.val + 3 - 3, by omega⟩ : Fin 3) = a :=
+          Fin.ext (show a.val + 3 - 3 = a.val by omega)
+      rw [ha]
+    rw [hcol]; exact hz_fix a
 
 /-- **Adapted Type II basis construction.** Given a rank-\(3\) idempotent \(Q' \in M_6(\mathbb{C})\)
 and a Type II pair \(C_1, C_2 \in M_6(\mathbb{C})\) with \(Q' C_1 = Q' C_2 = 0\),
@@ -367,7 +493,7 @@ theorem exists_typeII_adapted_basis {Q' C₁ C₂ : Mat6}
     ∃ Uout Sin : Mat6, IsUnit Uout ∧ IsUnit Sin ∧
       Uout⁻¹ * C₁ * Sin = embedTop36 typeIIBase1 ∧
       Uout⁻¹ * C₂ * Sin = embedTop36 typeIIBase2 ∧
-      (∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.1 + 3, by omega⟩ = Uout.col ⟨a.1 + 3, by omega⟩) := by
+      (∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.val + 3, by omega⟩ = Uout.col ⟨a.val + 3, by omega⟩) := by
   set P' : Mat6 := 1 - Q'
   have hP'3 : P'.rank = 3 := by rw [rank_one_sub_idem hQ'idem, hQ'3]
   have hC₁3 : C₁.rank = 3 := by simpa using hcomb3 1 0 (Or.inl one_ne_zero)
@@ -378,23 +504,25 @@ theorem exists_typeII_adapted_basis {Q' C₁ C₂ : Mat6}
     Submodule.eq_of_le_of_finrank_eq
       (by rintro _ ⟨v, rfl⟩; exact ⟨C₁ *ᵥ v, by
             change P' *ᵥ (C₁ *ᵥ v) = C₁ *ᵥ v; rw [mulVec_mulVec, hP'C₁]⟩)
-      (by change C₁.rank = P'.rank; omega)
+      (by simp only [Matrix.finrank_range_mulVecLin]; omega)
   have hranC₂ : LinearMap.range C₂.mulVecLin = LinearMap.range P'.mulVecLin :=
     Submodule.eq_of_le_of_finrank_eq
       (by rintro _ ⟨v, rfl⟩; exact ⟨C₂ *ᵥ v, by
             change P' *ᵥ (C₂ *ᵥ v) = C₂ *ᵥ v; rw [mulVec_mulVec, hP'C₂]⟩)
-      (by change C₂.rank = P'.rank; omega)
+      (by simp only [Matrix.finrank_range_mulVecLin]; omega)
   set K₁ : Submodule ℂ (Fin 6 → ℂ) := LinearMap.ker C₁.mulVecLin
   set K₂ : Submodule ℂ (Fin 6 → ℂ) := LinearMap.ker C₂.mulVecLin
   set K₀ : Submodule ℂ (Fin 6 → ℂ) := K₁ ⊓ K₂
   have hK₁3 : Module.finrank ℂ K₁ = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker C₁.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change C₁.rank + Module.finrank ℂ K₁ = 6 at hrn; omega
+    have hrn : C₁.rank + Module.finrank ℂ K₁ = 6 := by
+      rw [← Matrix.finrank_range_mulVecLin, LinearMap.finrank_range_add_finrank_ker,
+        Module.finrank_pi, Fintype.card_fin]
+    omega
   have hK₂3 : Module.finrank ℂ K₂ = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker C₂.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change C₂.rank + Module.finrank ℂ K₂ = 6 at hrn; omega
+    have hrn : C₂.rank + Module.finrank ℂ K₂ = 6 := by
+      rw [← Matrix.finrank_range_mulVecLin, LinearMap.finrank_range_add_finrank_ker,
+        Module.finrank_pi, Fintype.card_fin]
+    omega
   have hKsup5 : Module.finrank ℂ (K₁ ⊔ K₂ : Submodule ℂ (Fin 6 → ℂ)) = 5 := by
     have h := Submodule.finrank_sup_add_finrank_inf_eq K₁ K₂
     change _ + Module.finrank ℂ K₀ = _ at h; omega
@@ -439,7 +567,7 @@ theorem exists_typeII_adapted_basis {Q' C₁ C₂ : Mat6}
       rw [hdisj, finrank_bot, add_zero, hA2, finrank_span_singleton hne] at hgr
       exact Submodule.eq_of_le_of_finrank_eq
         (sup_le hA_le (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr (hranC₁ ▸ ⟨x, rfl⟩))))
-        (by change _ = P'.rank; omega)
+        (by simp only [Matrix.finrank_range_mulVecLin]; change _ = P'.rank; omega)
     have hC₂x_mem : C₂ *ᵥ x ∈ A ⊔ Submodule.span ℂ {C₁ *ᵥ x} :=
       hspan_top.symm ▸ (hranC₂ ▸ ⟨x, rfl⟩)
     obtain ⟨a, haA, y, hy, hEq⟩ := Submodule.mem_sup.mp hC₂x_mem
@@ -475,18 +603,20 @@ theorem exists_typeII_adapted_basis {Q' C₁ C₂ : Mat6}
       exact A.add_mem (A.add_mem (hAB ▸ ⟨u₁, hu₁, rfl⟩) (A.smul_mem _ ⟨u₂, hu₂, rfl⟩))
         (A.smul_mem c haA)
     have hle2 : ((-lam) • C₁ + (1 : ℂ) • C₂).rank ≤ 2 :=
-      (Submodule.finrank_mono hran_leA).trans_eq hA2
+      (Matrix.finrank_range_mulVecLin _).symm.trans_le
+        ((Submodule.finrank_mono hran_leA).trans_eq hA2)
     have h3 := hcomb3 (-lam) 1 (Or.inr one_ne_zero); omega
   have hAsupB : A ⊔ B = LinearMap.range P'.mulVecLin := by
     have hlt : A < A ⊔ B := lt_of_le_of_ne le_sup_left fun hEq ↦
       hA_ne_B (Submodule.eq_of_le_of_finrank_eq (hEq ▸ le_sup_right) (by omega)).symm
     have hgt2 := Submodule.finrank_lt_finrank_of_lt hlt
     have hle3 : Module.finrank ℂ (A ⊔ B : Submodule ℂ (Fin 6 → ℂ)) ≤ P'.rank :=
-      Submodule.finrank_mono (sup_le hA_le hB_le)
-    exact Submodule.eq_of_le_of_finrank_eq (sup_le hA_le hB_le) (by change _ = P'.rank; omega)
+      (Submodule.finrank_mono (sup_le hA_le hB_le)).trans_eq (Matrix.finrank_range_mulVecLin P')
+    exact Submodule.eq_of_le_of_finrank_eq (sup_le hA_le hB_le)
+      (by rw [Matrix.finrank_range_mulVecLin]; omega)
   have hAinfB1 : Module.finrank ℂ (A ⊓ B : Submodule ℂ (Fin 6 → ℂ)) = 1 := by
     have h := Submodule.finrank_sup_add_finrank_inf_eq A B
-    rw [hAsupB] at h; change P'.rank + _ = _ at h; omega
+    rw [hAsupB, Matrix.finrank_range_mulVecLin] at h; omega
   have hC₁x_notA : C₁ *ᵥ x ∉ A := fun ⟨k₂, hk₂, hEq⟩ ↦ hxnot <| by
     have hk₁ : x - k₂ ∈ K₁ := by
       change C₁ *ᵥ (x - k₂) = 0; rw [mulVec_sub, show C₁ *ᵥ k₂ = C₁ *ᵥ x from hEq, sub_self]
@@ -522,22 +652,10 @@ theorem exists_typeII_adapted_basis {Q' C₁ C₂ : Mat6}
   obtain ⟨e₄, he₄K₁, hC₂e₄⟩ := hw₂B
   have hK₀_ne : K₀ ≠ ⊥ := fun h0 ↦ by rw [h0, finrank_bot] at hinter1; omega
   obtain ⟨e₅, he₅K₀, he₅ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hK₀_ne
-  let bQ' : Module.Basis (Fin 3) ℂ (LinearMap.range Q'.mulVecLin) :=
-    Module.finBasisOfFinrankEq ℂ _ hQ'3
-  let z : Fin 3 → (Fin 6 → ℂ) := fun a ↦ (bQ' a).1
-  let wVec : Fin 3 → (Fin 6 → ℂ) := ![w₀, w₁, w₂]
-  let eVec : Fin 6 → (Fin 6 → ℂ) := ![e₀, e₁, e₂, e₃, e₄, e₅]
-  have hz_fix : ∀ a, Q' *ᵥ z a = z a := fun a ↦ by
-    obtain ⟨v, hv⟩ := (bQ' a).2
-    change Q' *ᵥ (bQ' a).1 = (bQ' a).1; rw [← hv, mulVecLin_apply, mulVec_mulVec, hQ'idem]
-  have hw_kill : ∀ a : Fin 3, Q' *ᵥ wVec a = 0 := fun a ↦ by
-    fin_cases a
-    · change Q' *ᵥ w₀ = 0; rw [← show C₁ *ᵥ e₀ = w₀ from hC₁e₀, mulVec_mulVec, hQ'C₁, zero_mulVec]
-    · change Q' *ᵥ w₁ = 0; rw [← show C₁ *ᵥ e₂ = w₁ from hC₁e₂, mulVec_mulVec, hQ'C₁, zero_mulVec]
-    · change Q' *ᵥ w₂ = 0; rw [← show C₂ *ᵥ e₄ = w₂ from hC₂e₄, mulVec_mulVec, hQ'C₂, zero_mulVec]
-  have hw_li : ∀ c : Fin 3 → ℂ, (∑ a : Fin 3, c a • wVec a) = 0 → ∀ a, c a = 0 := fun c hc a ↦ by
+  have hw_li : ∀ c : Fin 3 → ℂ, (∑ a : Fin 3, c a • ![w₀, w₁, w₂] a) = 0 → ∀ a, c a = 0 :=
+    fun c hc a ↦ by
     have hsum : c 0 • w₀ + c 1 • w₁ + c 2 • w₂ = 0 := by
-      simpa [Fin.sum_univ_three, wVec, add_assoc] using hc
+      simpa [Fin.sum_univ_three, add_assoc] using hc
     have hc2 : c 2 = 0 := by
       by_contra hne
       have hw₂A : w₂ ∈ A := by
@@ -557,93 +675,8 @@ theorem exists_typeII_adapted_basis {Q' C₁ C₂ : Mat6}
     rw [hc1, zero_smul, add_zero] at hsum
     have hc0 : c 0 = 0 := (smul_eq_zero.mp hsum).resolve_right hw₀ne
     fin_cases a; exacts [hc0, hc1, hc2]
-  have hz_li : ∀ c : Fin 3 → ℂ, (∑ a : Fin 3, c a • z a) = 0 → ∀ a, c a = 0 := fun c hc ↦ by
-    have hc' : (∑ a : Fin 3, c a • bQ' a : LinearMap.range Q'.mulVecLin) = 0 :=
-      Subtype.ext (by simpa [z, Submodule.coe_sum, Submodule.coe_smul_of_tower] using hc)
-    exact Fintype.linearIndependent_iff.mp bQ'.linearIndependent c hc'
-  let Sin : Mat6 := fun i j ↦ eVec j i
-  let Uout : Mat6 := fun i j ↦ if hj : j.1 < 3 then wVec ⟨j.1, hj⟩ i else z ⟨j.1 - 3, by omega⟩ i
-  have hSunit : IsUnit Sin := isUnit_of_forall_mulVec_eq_zero_t2 fun v hv ↦ by
-    have hsum : v 0 • e₀ + v 1 • e₁ + v 2 • e₂ + v 3 • e₃ + v 4 • e₄ + v 5 • e₅ = 0 := by
-      ext i; have hi := congrFun hv i
-      simp only [Sin, mulVec, dotProduct, Fin.sum_univ_six, eVec, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
-        Pi.zero_apply] at hi ⊢
-      linear_combination hi
-    have hC₁v : v 0 • w₀ + v 2 • w₁ + v 3 • w₂ = 0 := by
-      have h := congrArg (C₁ *ᵥ ·) hsum
-      simp only [mulVec_add, mulVec_smul, mulVec_zero, show C₁ *ᵥ e₀ = w₀ from hC₁e₀,
-        show C₁ *ᵥ e₁ = 0 from he₁K₁, show C₁ *ᵥ e₂ = w₁ from hC₁e₂, hC₁e₃,
-        show C₁ *ᵥ e₄ = 0 from he₄K₁, show C₁ *ᵥ e₅ = 0 from he₅K₀.1, smul_zero, add_zero] at h
-      exact h
-    have hC₂v : v 1 • w₀ + v 3 • w₁ + v 4 • w₂ = 0 := by
-      have h := congrArg (C₂ *ᵥ ·) hsum
-      simp only [mulVec_add, mulVec_smul, mulVec_zero, show C₂ *ᵥ e₀ = 0 from he₀K₂,
-        show C₂ *ᵥ e₁ = w₀ from hC₂e₁, show C₂ *ᵥ e₂ = 0 from he₂K₂, hC₂e₃,
-        show C₂ *ᵥ e₄ = w₂ from hC₂e₄, show C₂ *ᵥ e₅ = 0 from he₅K₀.2, smul_zero, zero_add,
-        add_zero] at h
-      exact h
-    have hc1 := hw_li ![v 0, v 2, v 3] (by simpa [Fin.sum_univ_three, wVec, add_assoc] using hC₁v)
-    have hc2 := hw_li ![v 1, v 3, v 4] (by simpa [Fin.sum_univ_three, wVec, add_assoc] using hC₂v)
-    have hv0 : v 0 = 0 := hc1 0
-    have hv1 : v 1 = 0 := hc2 0
-    have hv2 : v 2 = 0 := hc1 1
-    have hv3 : v 3 = 0 := hc1 2
-    have hv4 : v 4 = 0 := hc2 2
-    have hv5 : v 5 = 0 := by
-      rw [hv0, hv1, hv2, hv3, hv4] at hsum
-      simp only [zero_smul, zero_add] at hsum
-      exact (smul_eq_zero.mp hsum).resolve_right he₅ne
-    ext j; fin_cases j; exacts [hv0, hv1, hv2, hv3, hv4, hv5]
-  have hUunit : IsUnit Uout := isUnit_of_forall_mulVec_eq_zero_t2 fun v hv ↦ by
-    have hUvec : Uout *ᵥ v = (∑ a : Fin 3, v ⟨a.1, by omega⟩ • wVec a) +
-        (∑ a : Fin 3, v ⟨a.1 + 3, by omega⟩ • z a) := by
-      ext i; simp only [Uout, mulVec, dotProduct, Fin.sum_univ_six, Fin.sum_univ_three,
-        Pi.add_apply, Pi.smul_apply, smul_eq_mul]; norm_num; ring
-    rw [hUvec] at hv
-    set y₁ := ∑ a : Fin 3, v ⟨a.1, by omega⟩ • wVec a
-    set y₂ := ∑ a : Fin 3, v ⟨a.1 + 3, by omega⟩ • z a
-    have hy₂0 : y₂ = 0 := by
-      have h0 : Q' *ᵥ (y₁ + y₂) = 0 := by rw [hv, mulVec_zero]
-      rw [mulVec_add, mulVec_sum, mulVec_sum] at h0
-      have h1 : ∑ a : Fin 3, Q' *ᵥ (v ⟨a.1, by omega⟩ • wVec a) = 0 :=
-        Finset.sum_eq_zero fun a _ ↦ by rw [mulVec_smul, hw_kill a, smul_zero]
-      have h2 : ∑ a : Fin 3, Q' *ᵥ (v ⟨a.1 + 3, by omega⟩ • z a) = y₂ :=
-        Finset.sum_congr rfl fun a _ ↦ by rw [mulVec_smul, hz_fix a]
-      rw [h1, h2, zero_add] at h0; exact h0
-    have hy₁0 : y₁ = 0 := by rw [hy₂0, add_zero] at hv; exact hv
-    have hc1 := hw_li (fun a ↦ v ⟨a.1, by omega⟩) hy₁0
-    have hc2 := hz_li (fun a ↦ v ⟨a.1 + 3, by omega⟩) hy₂0
-    ext j; by_cases hj : j.1 < 3
-    · exact hc1 ⟨j.1, hj⟩
-    · have hj' : j = ⟨(j.1 - 3) + 3, by omega⟩ := Fin.ext (show j.1 = (j.1 - 3) + 3 by omega)
-      rw [hj']; exact hc2 ⟨j.1 - 3, by omega⟩
-  have hUdet : IsUnit Uout.det := (Matrix.isUnit_iff_isUnit_det Uout).mp hUunit
-  have hC₁_eq : C₁ * Sin = Uout * embedTop36 typeIIBase1 := Matrix.ext fun i j ↦ by
-    have hL : (C₁ * Sin) i j = (C₁ *ᵥ eVec j) i := by rw [Matrix.mul_apply]; rfl
-    rw [hL, Matrix.mul_apply, Fin.sum_univ_six]
-    fin_cases j <;>
-      simp [eVec, embedTop36, typeIIBase1, Uout, wVec, show C₁ *ᵥ e₀ = w₀ from hC₁e₀,
-        show C₁ *ᵥ e₁ = 0 from he₁K₁, show C₁ *ᵥ e₂ = w₁ from hC₁e₂, hC₁e₃,
-        show C₁ *ᵥ e₄ = 0 from he₄K₁, show C₁ *ᵥ e₅ = 0 from he₅K₀.1]
-  have hC₂_eq : C₂ * Sin = Uout * embedTop36 typeIIBase2 := Matrix.ext fun i j ↦ by
-    have hL : (C₂ * Sin) i j = (C₂ *ᵥ eVec j) i := by rw [Matrix.mul_apply]; rfl
-    rw [hL, Matrix.mul_apply, Fin.sum_univ_six]
-    fin_cases j <;>
-      simp [eVec, embedTop36, typeIIBase2, Uout, wVec, show C₂ *ᵥ e₀ = 0 from he₀K₂,
-        show C₂ *ᵥ e₁ = w₀ from hC₂e₁, show C₂ *ᵥ e₂ = 0 from he₂K₂, hC₂e₃,
-        show C₂ *ᵥ e₄ = w₂ from hC₂e₄, show C₂ *ᵥ e₅ = 0 from he₅K₀.2]
-  refine ⟨Uout, Sin, hUunit, hSunit, ?_, ?_, fun a ↦ ?_⟩
-  · rw [Matrix.mul_assoc, hC₁_eq, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul Uout hUdet,
-      Matrix.one_mul]
-  · rw [Matrix.mul_assoc, hC₂_eq, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul Uout hUdet,
-      Matrix.one_mul]
-  · have hcol : Uout.col ⟨a.1 + 3, by omega⟩ = z a := by
-      ext k; rw [Matrix.col_apply]
-      simp only [Uout, show ¬ (a.1 + 3 < 3) by omega, ↓reduceDIte]
-      have ha : (⟨a.1 + 3 - 3, by omega⟩ : Fin 3) = a := Fin.ext (show a.1 + 3 - 3 = a.1 by omega)
-      rw [ha]
-    rw [hcol]; exact hz_fix a
+  exact exists_typeII_basis_of_vectors_t2 hQ'idem hQ'3 hQ'C₁ hQ'C₂ hC₁e₀ he₁K₁ hC₁e₂ hC₁e₃
+    he₄K₁ he₅K₀.1 he₀K₂ hC₂e₁ he₂K₂ hC₂e₃ hC₂e₄ he₅K₀.2 hw_li he₅ne
 
 end Kraus
 

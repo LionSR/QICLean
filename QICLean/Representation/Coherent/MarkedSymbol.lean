@@ -91,7 +91,7 @@ theorem commute_placeOp_siteOp (ι : Fin m ↪ Fin k) (G : Matrix (Fin m → Ω)
       G (x ∘ ι) (y ∘ ι) * A (x j) (y j) *
         if ∀ i, (∀ a, ι a ≠ i) → i ≠ j → x i = y i then 1 else 0 := by
     intro x y
-    rw [mul_apply, Finset.sum_eq_single (Function.update y j (x j))]
+    rw [Matrix.mul_apply, Finset.sum_eq_single (Function.update y j (x j))]
     · rw [placeOp_apply', siteOp_apply]
       have h1 : (Function.update y j (x j)) ∘ ι = y ∘ ι := funext fun a => by
         simp [Function.update_of_ne (hj a)]
@@ -126,7 +126,7 @@ theorem commute_placeOp_siteOp (ι : Fin m ↪ Fin k) (G : Matrix (Fin m → Ω)
       G (x ∘ ι) (y ∘ ι) * A (x j) (y j) *
         if ∀ i, (∀ a, ι a ≠ i) → i ≠ j → x i = y i then 1 else 0 := by
     intro x y
-    rw [mul_apply, Finset.sum_eq_single (Function.update x j (y j))]
+    rw [Matrix.mul_apply, Finset.sum_eq_single (Function.update x j (y j))]
     · rw [placeOp_apply', siteOp_apply]
       have h1 : (Function.update x j (y j)) ∘ ι = x ∘ ι := funext fun a => by
         simp [Function.update_of_ne (hj a)]
@@ -309,12 +309,12 @@ theorem add (hY : IsMarkedPoly Y F) (hY' : IsMarkedPoly Y' F') :
   refine ⟨N + N', Fin.append A A', Fin.append G G', fun k => ?_, fun θ => ?_⟩
   · change Y k + Y' k = _
     rw [Fin.sum_univ_add, hY, hY']
-    congr 1
+    refine congrArg₂ (· + ·) ?_ ?_
     · exact Finset.sum_congr rfl fun i _ => by rw [Fin.append_left, Fin.append_left]
     · exact Finset.sum_congr rfl fun i _ => by rw [Fin.append_right, Fin.append_right]
   · change F θ + F' θ = _
     rw [Fin.sum_univ_add, hF, hF']
-    congr 1
+    refine congrArg₂ (· + ·) ?_ ?_
     · exact Finset.sum_congr rfl fun i _ => by rw [Fin.append_left, Fin.append_left]
     · exact Finset.sum_congr rfl fun i _ => by rw [Fin.append_right, Fin.append_right]
 

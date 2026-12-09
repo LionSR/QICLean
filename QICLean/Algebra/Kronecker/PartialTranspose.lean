@@ -332,7 +332,7 @@ theorem partialTransposeLeft_product_sandwich {dA dB dAout dBout : ℕ}
     partialTransposeLeft ((A ⊗ₖ B) * ρ * (A ⊗ₖ B)ᴴ) =
       (A.map star ⊗ₖ B) * partialTransposeLeft ρ * (A.map star ⊗ₖ B)ᴴ := by
   ext ⟨i, k⟩ ⟨j, l⟩
-  simp only [partialTransposeLeft_apply, mul_apply, conjTranspose_apply,
+  simp only [partialTransposeLeft_apply, Matrix.mul_apply, conjTranspose_apply,
     kroneckerMap_apply, map_apply, star_mul, star_star,
     Fintype.sum_prod_type, Finset.sum_mul]
   conv_lhs =>

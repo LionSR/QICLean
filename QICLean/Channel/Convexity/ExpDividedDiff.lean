@@ -82,7 +82,7 @@ theorem integral_exp_first (ξ x y : ℝ) :
           have h1 : HasDerivAt (fun u : ℝ ↦ c * (u : ℂ)) c s := by
             simpa using (Complex.ofRealCLM.hasDerivAt (x := s)).const_mul c
           have h2 : HasDerivAt (fun u : ℝ ↦ Complex.exp (c * (u : ℂ)))
-              (Complex.exp (c * s) * c) s := (Complex.hasDerivAt_exp (c * s)).comp s h1
+              (Complex.exp (c * s) * c) s := h1.cexp
           have h3 := h2.div_const c
           rwa [mul_div_cancel_right₀ _ hc] at h3
         have hi : IntervalIntegrable (fun s : ℝ ↦ Complex.exp (c * s)) volume 0 1 :=
@@ -165,7 +165,7 @@ private theorem hasDerivAt_expQuot0_integral (ξ x : ℝ) :
           simpa using (Complex.ofRealCLM.hasDerivAt (x := z)).const_mul
             (Complex.I * (u : ℂ) * (ξ : ℂ))
         exact h0.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦ by ring)
-      have h2 := (Complex.hasDerivAt_exp (Complex.I * ((u : ℂ) * (ξ : ℂ) * (z : ℂ)))).comp z h1
+      have h2 := h1.cexp
       exact h2.congr_deriv (by ring)
   convert hd_int.const_mul (Complex.I * (ξ : ℂ)) using 1
   have hpull : ∫ u in (0 : ℝ)..1,
@@ -208,7 +208,7 @@ private theorem expQuot0Deriv_eq_integral (ξ x : ℝ) :
               (Complex.exp (c * u) * c) u := by
             have h1 : HasDerivAt (fun s : ℝ ↦ c * (s : ℂ)) c u := by
               simpa using (Complex.ofRealCLM.hasDerivAt (x := u)).const_mul c
-            exact (Complex.hasDerivAt_exp (c * u)).comp u h1
+            exact h1.cexp
           have hmul := (hlin.mul hexp).div_const (c ^ 2)
           convert hmul using 1
           field_simp [hc]; ring
@@ -295,7 +295,8 @@ theorem continuous_expDiv2 (ξ : ℝ) : Continuous (fun p : ℝ × ℝ ↦ expDi
           have h2 : HasDerivAt (fun u : ℝ ↦ (1 - u) * y) (-y) t := by
             simpa using ((hasDerivAt_id t).const_sub 1).mul_const y
           exact (h1.add h2).congr_deriv (sub_eq_add_neg x y).symm
-        have hc := (hasDerivAt_expQuot0 ξ (t * x + (1 - t) * y)).scomp t hlin
+        have hc := (hasDerivAt_expQuot0 ξ (t * x + (1 - t) * y)).scomp
+          (h := fun u : ℝ ↦ u * x + (1 - u) * y) t hlin
         simpa [Function.comp_def, Complex.real_smul] using hc
       have hint : IntervalIntegrable (fun t : ℝ ↦
           ((x - y : ℝ) : ℂ) * expQuot0Deriv ξ (t * x + (1 - t) * y)) volume 0 1 :=

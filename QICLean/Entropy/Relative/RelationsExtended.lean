@@ -377,7 +377,7 @@ theorem tendsto_tsallisRelativeEntropy_one {ρ σ : Matrix n n ℂ}
         have hzero := eigenvalues_mul_normSq_eq_zero_of_ker_le hρ hσh hsupp i j hmj.symm
         exact hli.ne' ((mul_eq_zero.mp hzero).resolve_right hPz)
       · exact hmj
-    exact (tendsto_sub_rpow_mul_rpow_div_one_sub hli hμpos).mul_const (P i j)
+    convert (tendsto_sub_rpow_mul_rpow_div_one_sub hli hμpos).mul_const (P i j) using 0
 
 /-- **Divergence from the left at \(\alpha = 1\) outside the support domain.**
 For positive-semidefinite \(\rho, \sigma\) with
@@ -394,7 +394,8 @@ theorem tendsto_tsallisRelativeEntropy_nhdsLT_one_atTop {ρ σ : Matrix n n ℂ}
       (hσh.eigenvectorUnitary : Matrix n n ℂ)) i j)
   set c : ℝ := ∑ i, ∑ j,
     if hσh.eigenvalues j = 0 then hρh.eigenvalues i * P i j else 0
-  have hc_pos : 0 < c := sum_eigenvalues_mul_normSq_ker_pos_of_not_ker_le hρ hσ hnsupp
+  have hc_pos : 0 < c := by
+    convert sum_eigenvalues_mul_normSq_ker_pos_of_not_ker_le hρ hσ hnsupp using 0
   have hnum :
       Tendsto (fun α : ℝ ↦ (ρ - ρ ^ α * σ ^ (1 - α)).trace.re) (𝓝[<] 1) (𝓝 c) := by
     simp_rw [re_trace_sub_rpow_mul_rpow_eq_double_sum hρ hσ]
@@ -431,7 +432,7 @@ theorem tendsto_tsallisRelativeEntropy_nhdsLT_one_atTop {ρ σ : Matrix n n ℂ}
               P i j = 0 := by
           simp
         rw [← hval]
-        exact hcont.tendsto.mono_left nhdsWithin_le_nhds
+        convert hcont.tendsto.mono_left nhdsWithin_le_nhds using 0
   have hsub : Tendsto (fun α : ℝ ↦ (1 : ℝ) - α) (𝓝[<] 1) (𝓝[>] 0) := by
     refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
     · have hcont : Tendsto (fun α : ℝ ↦ (1 : ℝ) - α) (𝓝 1) (𝓝 ((1 : ℝ) - 1)) :=

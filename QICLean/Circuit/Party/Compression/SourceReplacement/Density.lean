@@ -96,7 +96,7 @@ noncomputable def sourceReplacedDensity (w : SourceCircuit X Y)
       (coefficient (fun _ ↦ true) w) (partialResidual (fun _ ↦ true) w)
       (reindex (blockConfigEquiv (affectedOwner fun _ ↦ true) X).symm
         (blockConfigEquiv (affectedOwner fun _ ↦ true) X).symm ρ)
-      (fun ξ ζ i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).1
+      (fun ξ ζ i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).val
         (partialSlotChoice (fun _ ↦ true) w ξ i) (partialSlotChoice (fun _ ↦ true) w ζ i)))
 
 /-- The source-replaced density is the weighted sum over pairs of branches of the source
@@ -120,7 +120,7 @@ theorem sourceReplacedDensity_eq_sum_sourceContraction (w : SourceCircuit X Y)
               (reindex (blockConfigEquiv (affectedOwner fun _ ↦ true) X).symm
                 (blockConfigEquiv (affectedOwner fun _ ↦ true) X).symm ρ)
               (fun i ↦ (z i).1) (fun i ↦ (z i).2))
-            (fun i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).1
+            (fun i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).val
               (partialSlotChoice (fun _ ↦ true) w ξ i)
               (partialSlotChoice (fun _ ↦ true) w ζ i))) := by
   unfold sourceReplacedDensity Word.sourceOperatorDensity
@@ -157,7 +157,7 @@ theorem sourceReplacedDensity_piecewise (w : SourceCircuit X Y) (S : Finset w.so
   refine Finset.sum_congr rfl fun ξ _ ↦ Finset.sum_congr rfl fun ζ _ ↦ ?_
   congr 4
   funext i
-  by_cases hi : (partialSlotEquiv (fun _ ↦ true) w i).1 ∈ S
+  by_cases hi : (partialSlotEquiv (fun _ ↦ true) w i).val ∈ S
   · have h' := (mem_selectedPartialSlots _ w S i).mpr hi
     simp [h', Finset.piecewise_eq_of_mem _ _ _ hi]
   · have h' := mt (mem_selectedPartialSlots _ w S i).mp hi
@@ -193,8 +193,8 @@ theorem sourceReplacedDensity_sub_exact (w : SourceCircuit X Y)
   rw [map_sum, ← sum_nonempty_allSourceSlots w (fun S ↦ correctedSourceTerm w S E ρ)]
   refine Finset.sum_congr rfl fun S _ ↦ ?_
   rw [← sourceReplacedDensity_piecewise, sourceReplacedDensity, coe_reindexLinearEquiv]
-  congr 2
-  funext ξ ζ i
+  refine congrArg (reindex _ _) (congrArg (Word.sourceOperatorDensity _ _ _ _ _ _ _ _)
+    (funext fun ξ ↦ funext fun ζ ↦ funext fun i ↦ ?_))
   by_cases hi : i ∈ S <;> simp [Finset.piecewise, hi, ← allSourceSlotEquiv_apply] <;> rfl
 
 /-! ### Physical densities -/
@@ -353,7 +353,7 @@ theorem rectangularTraceNorm_physicalCorrectedSourceTerm_reindex {Phys' Env' : T
       ((1 : Matrix Phys Phys ℂ).submatrix eP.symm id ⊗ₖ
         (1 : Matrix Env Env ℂ).submatrix eE.symm id) * K := by
     ext ⟨a, b⟩ y
-    simp [reindex_apply, mul_apply, Fintype.sum_prod_type, Matrix.one_apply, ite_mul]
+    simp [reindex_apply, Matrix.mul_apply, Fintype.sum_prod_type, Matrix.one_apply, ite_mul]
   rw [hK, rectangularTraceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul w S E K _ _
     (conjTranspose_mul_submatrix_one eP) (conjTranspose_mul_submatrix_one eE)]
 

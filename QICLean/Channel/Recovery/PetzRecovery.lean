@@ -410,7 +410,7 @@ theorem partialTraceRightPetzMap_partialTraceRight
       _ = 0 := by rw [hQσ, Matrix.trace_zero]
   have hQSQ : S * Q * S = 0 := hQSQ_pos.trace_eq_zero_iff.mp hQSQ_trace
   calc
-    S * P * S = S * (1 - Q) * S := by rw [hQ]; congr 2; abel
+    S * P * S = S * (1 - Q) * S := by rw [hQ, sub_sub_cancel]
     _ = S * S - S * Q * S := by noncomm_ring
     _ = σ := by rw [hQSQ, sub_zero, hS_sq]
 

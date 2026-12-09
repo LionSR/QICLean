@@ -56,7 +56,7 @@ theorem partialTraceRight_mixed_sampledSourceMatrix
       Matrix (w.rightBasis e) (Fin (min (w.sourceDims e).1 (w.sourceDims e).2)) ℂ)
     (ω : SourceGaussianSamples w k) :
     let e := Equiv.arrowProdEquivProdArrow Parties Phys Env
-    let s := fun i ↦ (partialSlotEquiv A w i).1
+    let s := fun i ↦ (partialSlotEquiv A w i).val
     let labels := fun i ↦ (partialSlotChoice A w ξ i, partialSlotChoice A w ζ i)
     let L := fun i j ↦ sampledEndpointLeft w k lam E (s i) (labels i) j ω
     let M := fun i j ↦ sampledEndpointRight w k lam F (s i) (labels i) j ω

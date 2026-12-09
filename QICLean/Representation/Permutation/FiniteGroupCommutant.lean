@@ -220,9 +220,8 @@ private def unitaryConjugation {n : Type*} [Fintype n] [DecidableEq n]
       W * (A * B) * star W = W * A * (star W * W) * B * star W := by rw [hW.1]; simp [mul_assoc]
       _ = (W * A * star W) * (W * B * star W) := by simp only [mul_assoc]
   map_add' A B := by simp only [mul_add, add_mul]
-  commutes' c := by
-    simp only [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul,
-      Matrix.mul_one, hW.2]
+  map_smul' c A := by
+    simp only [Matrix.mul_smul, Matrix.smul_mul]
 
 
 /-- Every unital complex matrix star-subalgebra is the commutant of a unitary

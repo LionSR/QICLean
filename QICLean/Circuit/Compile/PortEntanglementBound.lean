@@ -77,7 +77,7 @@ noncomputable def cutSchmidtRank {X : S → Type} [∀ s, Fintype (X s)]
 /-- Rectangular sum-of-products rank bound: a sum over `ι` of terms `P t * C * (Q t)ᵀ` has rank
 at most `|ι| * C.rank`. -/
 private theorem rank_sum_mul_mul_transpose_le {ι m m' n n' : Type*}
-    [Fintype ι] [Fintype m] [Fintype n] [Fintype n']
+    [Fintype ι] [Fintype m] [Fintype n] [Finite n']
     (P : ι → Matrix m' m ℂ) (Q : ι → Matrix n' n ℂ) (C : Matrix m n ℂ) :
     (∑ t : ι, P t * C * (Q t)ᵀ).rank ≤ Fintype.card ι * C.rank := by
   classical
@@ -145,17 +145,18 @@ private theorem cutSchmidtRank_mulVec_le_of_decomp {X Y : S → Type}
   rw [hcoeff]
   exact rank_sum_mul_mul_transpose_le P Q C
 
+omit [Fintype S] in
 /-- A product across the cut `(A, Aᶜ)` has Schmidt rank at most `1`. -/
 theorem cutSchmidtRank_factor_le_one {X : S → Type} [∀ s, Fintype (X s)] (A : Finset S)
     (u : RegionConfig X A → ℂ) (v : ComplConfig X A → ℂ) :
-    cutSchmidtRank A (fun x ↦ u (fun s ↦ x s.1) * v (fun s ↦ x s.1)) ≤ 1 := by
+    cutSchmidtRank A (fun x ↦ u (fun s ↦ x s.val) * v (fun s ↦ x s.val)) ≤ 1 := by
   have heq : (fun p : RegionConfig X A × ComplConfig X A ↦
-      u (fun s ↦ (cutEquiv X A).symm p s.1) * v (fun s ↦ (cutEquiv X A).symm p s.1)) =
+      u (fun s ↦ (cutEquiv X A).symm p s.val) * v (fun s ↦ (cutEquiv X A).symm p s.val)) =
       fun p ↦ u p.1 * v p.2 := by
     funext ⟨a, b⟩
     congr 1
-    · congr 1; funext s; exact cutEquiv_symm_apply_mem a b s.2
-    · congr 1; funext s; exact cutEquiv_symm_apply_not_mem a b s.2
+    · congr 1; funext s; exact cutEquiv_symm_apply_mem a b s.property
+    · congr 1; funext s; exact cutEquiv_symm_apply_not_mem a b s.property
   rw [cutSchmidtRank, heq]
   exact Matrix.schmidtRank_product_le_one u v
 
@@ -164,29 +165,32 @@ theorem cutSchmidtRank_piProduct_le_one {X : S → Type} [∀ s, Fintype (X s)] 
     (v : ∀ s : S, X s → ℂ) :
     cutSchmidtRank A (fun x ↦ ∏ s : S, v s (x s)) ≤ 1 := by
   have hprod : (fun x : Config X ↦ ∏ s : S, v s (x s)) =
-      fun x ↦ (∏ s : {s // s ∈ A}, v s.1 (x s.1)) *
-        (∏ s : {s // s ∉ A}, v s.1 (x s.1)) := by
+      fun x ↦ (∏ s : {s // s ∈ A}, v s.val (x s.val)) *
+        (∏ s : {s // s ∉ A}, v s.val (x s.val)) := by
     funext x
     convert (Fintype.prod_subtype_mul_prod_subtype (p := (· ∈ A)) (fun s ↦ v s (x s))).symm
   rw [hprod]
-  exact cutSchmidtRank_factor_le_one A (fun a ↦ ∏ s : {s // s ∈ A}, v s.1 (a s))
-    (fun b ↦ ∏ s : {s // s ∉ A}, v s.1 (b s))
+  exact cutSchmidtRank_factor_le_one A (fun a ↦ ∏ s : {s // s ∈ A}, v s.val (a s))
+    (fun b ↦ ∏ s : {s // s ∉ A}, v s.val (b s))
 
+omit [Fintype S] in
 /-- Tensoring a vector with a nonzero environment does not decrease its Schmidt rank across any
 cut `A`. -/
-theorem cutSchmidtRank_le_tensor {X E : S → Type} [∀ s, Fintype (X s)] [∀ s, Fintype (E s)]
+theorem cutSchmidtRank_le_tensor [Finite S] {X E : S → Type} [∀ s, Fintype (X s)]
+    [∀ s, Fintype (E s)]
     (A : Finset S) (ψ : Config X → ℂ) (η : Config E → ℂ) (hη : η ≠ 0) :
     cutSchmidtRank A ψ ≤
       cutSchmidtRank (X := fun s ↦ X s × E s) A
         (fun w ↦ ψ (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)) := by
   classical
+  let _ : Fintype S := Fintype.ofFinite S
   have hex : ∃ e : Config E, η e ≠ 0 := by
     by_contra h
     push Not at h
     exact hη (funext h)
   obtain ⟨e₀, he₀⟩ := hex
-  let eA : RegionConfig E A := fun s ↦ e₀ s.1
-  let eC : ComplConfig E A := fun s ↦ e₀ s.1
+  let eA : RegionConfig E A := fun s ↦ e₀ s.val
+  let eC : ComplConfig E A := fun s ↦ e₀ s.val
   let injA : RegionConfig X A → RegionConfig (fun s ↦ X s × E s) A :=
     fun xA s ↦ (xA s, eA s)
   let injC : ComplConfig X A → ComplConfig (fun s ↦ X s × E s) A :=
@@ -225,9 +229,10 @@ theorem cutSchmidtRank_le_tensor {X E : S → Type} [∀ s, Fintype (X s)] [∀ 
   rw [hfac]
   exact (Matrix.rank_mul_le_left (L * M) R).trans (Matrix.rank_mul_le_right L M)
 
+omit [Fintype S] in
 /-- Tensoring a vector `η` with a vector `φ` of Schmidt rank at most `1` across `A` does not
 increase the Schmidt rank beyond `cutSchmidtRank A η`. -/
-theorem cutSchmidtRank_tensor_le_of_le_one {Z F : S → Type}
+theorem cutSchmidtRank_tensor_le_of_le_one [Finite S] {Z F : S → Type}
     [∀ s, Fintype (Z s)] [∀ s, Fintype (F s)] (A : Finset S)
     (φ : Config Z → ℂ) (hφ : cutSchmidtRank A φ ≤ 1) (η : Config F → ℂ) :
     cutSchmidtRank (X := fun s ↦ Z s × F s) A
@@ -284,11 +289,11 @@ theorem cutSchmidtRank_basisInclusion_eq {X Y : S → Type} [∀ s, Fintype (X s
       cutSchmidtRank A ψ := by
   classical
   let fA : RegionConfig X A ↪ RegionConfig Y A :=
-    { toFun := fun xA s ↦ e s.1 (xA s)
-      inj' := fun x₁ x₂ h ↦ funext fun s ↦ (e s.1).injective (congrFun h s) }
+    { toFun := fun xA s ↦ e s.val (xA s)
+      inj' := fun x₁ x₂ h ↦ funext fun s ↦ (e s.val).injective (congrFun h s) }
   let fC : ComplConfig X A ↪ ComplConfig Y A :=
-    { toFun := fun xC s ↦ e s.1 (xC s)
-      inj' := fun x₁ x₂ h ↦ funext fun s ↦ (e s.1).injective (congrFun h s) }
+    { toFun := fun xC s ↦ e s.val (xC s)
+      inj' := fun x₁ x₂ h ↦ funext fun s ↦ (e s.val).injective (congrFun h s) }
   let Cψ : Matrix (RegionConfig X A) (ComplConfig X A) ℂ :=
     Matrix.schmidtCoeffMatrix (fun p ↦ ψ ((cutEquiv X A).symm p))
   let Cemb : Matrix (RegionConfig Y A) (ComplConfig Y A) ℂ :=
@@ -321,11 +326,12 @@ theorem cutSchmidtRank_basisInclusion_eq {X Y : S → Type} [∀ s, Fintype (X s
       constructor
       · intro h
         refine ⟨funext fun s ↦ ?_, funext fun s ↦ ?_⟩
-        · have hs := congrFun h s.1
-          rw [cutEquiv_symm_apply_mem _ _ s.2, cutEquiv_symm_apply_mem _ _ s.2] at hs
+        · have hs := congrFun h s.val
+          rw [cutEquiv_symm_apply_mem _ _ s.property, cutEquiv_symm_apply_mem _ _ s.property] at hs
           exact hs
-        · have hs := congrFun h s.1
-          rw [cutEquiv_symm_apply_not_mem _ _ s.2, cutEquiv_symm_apply_not_mem _ _ s.2] at hs
+        · have hs := congrFun h s.val
+          rw [cutEquiv_symm_apply_not_mem _ _ s.property,
+            cutEquiv_symm_apply_not_mem _ _ s.property] at hs
           exact hs
       · rintro ⟨rfl, rfl⟩
         funext s
@@ -379,24 +385,22 @@ def layerCrossingLeft {X Y : S → Type} (L : Layer Γ G X Y)
     (A : Finset S) : Finset S :=
   (layerCrossingCells L A).biUnion Γ.cell ∩ A
 
-/-- **Schmidt-rank growth through a single layer.** Applying one Kraus operator of a layer `L`
-multiplies the Schmidt rank across `A` by at most the product of the input and output dimensions
-of the crossing sites on the `A` side. In particular, a layer with no cells crossing `A` does not
-increase the Schmidt rank across `A`.
-
-Source: arXiv:2103.13367, Supplement, Proposition 2, pp. 7–8. -/
-theorem Layer.cutSchmidtRank_mulVec_le (ev : Interpretation G)
-    {X Y : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-    [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    (L : Layer Γ G X Y) (i : L.Index) (A : Finset S) (ψ : Config X → ℂ) :
-    cutSchmidtRank A (L.kraus ev i *ᵥ ψ) ≤
-      (∏ s ∈ layerCrossingLeft L A, Nat.card (Y s)) *
-        (∏ s ∈ layerCrossingLeft L A, Nat.card (X s)) *
-          cutSchmidtRank A ψ := by
+omit [Fintype S] [GateFamily G] in
+/-- The cells of a layer split disjointly into those inside `A`, those disjoint from `A`, and
+those crossing the cut `(A, Aᶜ)`. -/
+private theorem layer_cells_partition {X Y : S → Type} (L : Layer Γ G X Y) (A : Finset S) :
+    L.cells = L.cells.filter (fun b ↦ Γ.cell b ⊆ A) ∪
+        (L.cells.filter (fun b ↦ ¬ Γ.cell b ⊆ A ∧ Disjoint (Γ.cell b) A) ∪
+          layerCrossingCells L A) ∧
+      Disjoint (L.cells.filter fun b ↦ Γ.cell b ⊆ A)
+        (L.cells.filter (fun b ↦ ¬ Γ.cell b ⊆ A ∧ Disjoint (Γ.cell b) A) ∪
+          layerCrossingCells L A) ∧
+      Disjoint (L.cells.filter fun b ↦ ¬ Γ.cell b ⊆ A ∧ Disjoint (Γ.cell b) A)
+        (layerCrossingCells L A) := by
   let Cin : Finset Γ.Cell := L.cells.filter fun b ↦ Γ.cell b ⊆ A
   let Cout : Finset Γ.Cell := L.cells.filter fun b ↦ ¬ Γ.cell b ⊆ A ∧ Disjoint (Γ.cell b) A
   let Ccross : Finset Γ.Cell := layerCrossingCells L A
-  let DL : Finset S := layerCrossingLeft L A
+  change L.cells = Cin ∪ (Cout ∪ Ccross) ∧ Disjoint Cin (Cout ∪ Ccross) ∧ Disjoint Cout Ccross
   have hpart : ∀ b ∈ L.cells,
       (b ∈ Cin ∧ b ∉ Cout ∧ b ∉ Ccross) ∨
       (b ∉ Cin ∧ b ∈ Cout ∧ b ∉ Ccross) ∨
@@ -422,8 +426,8 @@ theorem Layer.cutSchmidtRank_mulVec_le (ev : Interpretation G)
         obtain ⟨s₂, hs₂, hs₂A⟩ := hsub
         obtain ⟨s₁, hs₁, hs₁A⟩ := hdisj
         exact Finset.mem_filter.mpr ⟨hb, ⟨s₁, hs₁, hs₁A⟩, ⟨s₂, hs₂, hs₂A⟩⟩
-  have hcells_union : L.cells = Cin ∪ (Cout ∪ Ccross) := by
-    ext b
+  refine ⟨?_, ?_, ?_⟩
+  · ext b
     constructor
     · intro hb
       rcases hpart b hb with ⟨h, _, _⟩ | ⟨_, h, _⟩ | ⟨_, _, h⟩
@@ -436,8 +440,7 @@ theorem Layer.cutSchmidtRank_mulVec_le (ev : Interpretation G)
       · rcases Finset.mem_union.mp h with h | h
         · exact (Finset.mem_filter.mp h).1
         · exact (Finset.mem_filter.mp h).1
-  have hdisj1 : Disjoint Cin (Cout ∪ Ccross) := by
-    rw [Finset.disjoint_left]
+  · rw [Finset.disjoint_left]
     intro b hb hbc
     rcases hpart b (Finset.mem_filter.mp hb).1 with ⟨_, hno1, hno2⟩ | ⟨hno, _, _⟩ | ⟨hno, _, _⟩
     · rcases Finset.mem_union.mp hbc with h | h
@@ -445,58 +448,102 @@ theorem Layer.cutSchmidtRank_mulVec_le (ev : Interpretation G)
       · exact hno2 h
     · exact hno hb
     · exact hno hb
-  have hdisj2 : Disjoint Cout Ccross := by
-    rw [Finset.disjoint_left]
+  · rw [Finset.disjoint_left]
     intro b hb hbc
     rcases hpart b (Finset.mem_filter.mp hb).1 with ⟨_, hno, _⟩ | ⟨_, _, hno⟩ | ⟨_, hno, _⟩
     · exact hno hb
     · exact hno hbc
     · exact hno hb
+
+/-- The onsite factor of a layer Kraus operator splits across the cut `(A, Aᶜ)`. -/
+private theorem layer_onsite_prod_split {X Y : S → Type} (L : Layer Γ G X Y) (i : L.Index)
+    (A : Finset S) (yA : RegionConfig Y A) (yC : ComplConfig Y A) (xA : RegionConfig X A)
+    (xC : ComplConfig X A) :
+    ∏ s : L.Free, (L.onsite s).op (i.2 s) ((cutEquiv Y A).symm (yA, yC) s)
+        ((cutEquiv X A).symm (xA, xC) s) =
+      (∏ s : {s : L.Free // s.val ∈ A},
+        (L.onsite s.val).op (i.2 s.val) (yA ⟨s.val.val, s.property⟩)
+          (xA ⟨s.val.val, s.property⟩)) *
+      (∏ s : {s : L.Free // s.val ∉ A},
+        (L.onsite s.val).op (i.2 s.val) (yC ⟨s.val.val, s.property⟩)
+          (xC ⟨s.val.val, s.property⟩)) := by
+  rw [← Fintype.prod_subtype_mul_prod_subtype (p := fun s : L.Free ↦ s.val ∈ A)]
+  congr 1
+  · refine Fintype.prod_congr _ _ fun s ↦ ?_
+    rw [cutEquiv_symm_apply_mem yA yC s.property, cutEquiv_symm_apply_mem xA xC s.property]
+  · refine Fintype.prod_congr _ _ fun s ↦ ?_
+    rw [cutEquiv_symm_apply_not_mem yA yC s.property,
+      cutEquiv_symm_apply_not_mem xA xC s.property]
+
+/-- **Schmidt-rank growth through a single layer.** Applying one Kraus operator of a layer `L`
+multiplies the Schmidt rank across `A` by at most the product of the input and output dimensions
+of the crossing sites on the `A` side. In particular, a layer with no cells crossing `A` does not
+increase the Schmidt rank across `A`.
+
+Source: arXiv:2103.13367, Supplement, Proposition 2, pp. 7–8. -/
+theorem Layer.cutSchmidtRank_mulVec_le (ev : Interpretation G)
+    {X Y : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
+    (L : Layer Γ G X Y) (i : L.Index) (A : Finset S) (ψ : Config X → ℂ) :
+    cutSchmidtRank A (L.kraus ev i *ᵥ ψ) ≤
+      (∏ s ∈ layerCrossingLeft L A, Nat.card (Y s)) *
+        (∏ s ∈ layerCrossingLeft L A, Nat.card (X s)) *
+          cutSchmidtRank A ψ := by
+  let Cin : Finset Γ.Cell := L.cells.filter fun b ↦ Γ.cell b ⊆ A
+  let Cout : Finset Γ.Cell := L.cells.filter fun b ↦ ¬ Γ.cell b ⊆ A ∧ Disjoint (Γ.cell b) A
+  let Ccross : Finset Γ.Cell := layerCrossingCells L A
+  let DL : Finset S := layerCrossingLeft L A
+  obtain ⟨hcells_union, hdisj1, hdisj2⟩ :
+      L.cells = Cin ∪ (Cout ∪ Ccross) ∧ Disjoint Cin (Cout ∪ Ccross) ∧ Disjoint Cout Ccross :=
+    layer_cells_partition L A
   let Lin (yA : RegionConfig Y A) (xA : RegionConfig X A) : ℂ :=
     (∏ b : Cin,
-      let hb := (Finset.mem_filter.mp b.2).1
-      let hsub := (Finset.mem_filter.mp b.2).2
-      ev (L.gate ⟨b.1, hb⟩) (i.1 ⟨b.1, hb⟩)
-        (fun v ↦ yA ⟨v.1, hsub v.2⟩) (fun v ↦ xA ⟨v.1, hsub v.2⟩)) *
+      let hb := (Finset.mem_filter.mp b.property).1
+      let hsub := (Finset.mem_filter.mp b.property).2
+      ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩)
+        (fun v ↦ yA ⟨v.val, hsub v.property⟩) (fun v ↦ xA ⟨v.val, hsub v.property⟩)) *
     (∏ s : {s : L.Free // s.val ∈ A},
       (L.onsite s.val).op (i.2 s.val) (yA ⟨s.val.val, s.property⟩) (xA ⟨s.val.val, s.property⟩))
   let Lout (yC : ComplConfig Y A) (xC : ComplConfig X A) : ℂ :=
     (∏ b : Cout,
-      let hb := (Finset.mem_filter.mp b.2).1
-      let hdisj := (Finset.mem_filter.mp b.2).2.2
-      ev (L.gate ⟨b.1, hb⟩) (i.1 ⟨b.1, hb⟩)
-        (fun v ↦ yC ⟨v.1, Finset.disjoint_left.mp hdisj v.2⟩)
-        (fun v ↦ xC ⟨v.1, Finset.disjoint_left.mp hdisj v.2⟩)) *
+      let hb := (Finset.mem_filter.mp b.property).1
+      let hdisj := (Finset.mem_filter.mp b.property).2.2
+      ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩)
+        (fun v ↦ yC ⟨v.val, Finset.disjoint_left.mp hdisj v.property⟩)
+        (fun v ↦ xC ⟨v.val, Finset.disjoint_left.mp hdisj v.property⟩)) *
     (∏ s : {s : L.Free // s.val ∉ A},
       (L.onsite s.val).op (i.2 s.val) (yC ⟨s.val.val, s.property⟩) (xC ⟨s.val.val, s.property⟩))
   let ι := RegionConfig Y DL × RegionConfig X DL
   let P : ι → Matrix (RegionConfig Y A) (RegionConfig X A) ℂ := fun t yA xA ↦
-    if (fun s : {s // s ∈ DL} ↦ yA ⟨s.1, (Finset.mem_inter.mp s.2).2⟩) = t.1 ∧
-       (fun s : {s // s ∈ DL} ↦ xA ⟨s.1, (Finset.mem_inter.mp s.2).2⟩) = t.2
+    if (fun s : {s // s ∈ DL} ↦ yA ⟨s.val, (Finset.mem_inter.mp s.property).2⟩) = t.1 ∧
+       (fun s : {s // s ∈ DL} ↦ xA ⟨s.val, (Finset.mem_inter.mp s.property).2⟩) = t.2
     then Lin yA xA else 0
   let Q : ι → Matrix (ComplConfig Y A) (ComplConfig X A) ℂ := fun t yC xC ↦
     Lout yC xC * ∏ b : Ccross,
-      let hb := (Finset.mem_filter.mp b.2).1
-      ev (L.gate ⟨b.1, hb⟩) (i.1 ⟨b.1, hb⟩)
-        (fun v ↦ if hv : v.1 ∈ A then
-          t.1 ⟨v.1, Finset.mem_inter.mpr ⟨Finset.mem_biUnion.mpr ⟨b.1, b.2, v.2⟩, hv⟩⟩
-          else yC ⟨v.1, hv⟩)
-        (fun v ↦ if hv : v.1 ∈ A then
-          t.2 ⟨v.1, Finset.mem_inter.mpr ⟨Finset.mem_biUnion.mpr ⟨b.1, b.2, v.2⟩, hv⟩⟩
-          else xC ⟨v.1, hv⟩)
+      let hb := (Finset.mem_filter.mp b.property).1
+      ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩)
+        (fun v ↦ if hv : v.val ∈ A then
+          t.1 ⟨v.val, Finset.mem_inter.mpr
+            ⟨Finset.mem_biUnion.mpr ⟨b.val, b.property, v.property⟩, hv⟩⟩
+          else yC ⟨v.val, hv⟩)
+        (fun v ↦ if hv : v.val ∈ A then
+          t.2 ⟨v.val, Finset.mem_inter.mpr
+            ⟨Finset.mem_biUnion.mpr ⟨b.val, b.property, v.property⟩, hv⟩⟩
+          else xC ⟨v.val, hv⟩)
   have hdecomp : ∀ (yA : RegionConfig Y A) (yC : ComplConfig Y A)
       (xA : RegionConfig X A) (xC : ComplConfig X A),
       L.kraus ev i ((cutEquiv Y A).symm (yA, yC)) ((cutEquiv X A).symm (xA, xC)) =
         ∑ t : ι, P t yA xA * Q t yC xC := by
     intro yA yC xA xC
-    let t₀ : ι := (fun s ↦ yA ⟨s.1, (Finset.mem_inter.mp s.2).2⟩,
-      fun s ↦ xA ⟨s.1, (Finset.mem_inter.mp s.2).2⟩)
+    let t₀ : ι := (fun s ↦ yA ⟨s.val, (Finset.mem_inter.mp s.property).2⟩,
+      fun s ↦ xA ⟨s.val, (Finset.mem_inter.mp s.property).2⟩)
     have hsum : ∑ t : ι, P t yA xA * Q t yC xC = Lin yA xA * Q t₀ yC xC := by
       rw [Finset.sum_eq_single t₀]
       · simp [P, t₀]
       · intro t _ ht
-        have hne : ¬ ((fun s : {s // s ∈ DL} ↦ yA ⟨s.1, (Finset.mem_inter.mp s.2).2⟩) = t.1 ∧
-            (fun s : {s // s ∈ DL} ↦ xA ⟨s.1, (Finset.mem_inter.mp s.2).2⟩) = t.2) := by
+        have hne :
+            ¬ ((fun s : {s // s ∈ DL} ↦ yA ⟨s.val, (Finset.mem_inter.mp s.property).2⟩) = t.1 ∧
+              (fun s : {s // s ∈ DL} ↦ xA ⟨s.val, (Finset.mem_inter.mp s.property).2⟩) = t.2) := by
           rintro ⟨h1, h2⟩
           exact ht (Prod.ext h1.symm h2.symm)
         simp [P, hne]
@@ -507,41 +554,41 @@ theorem Layer.cutSchmidtRank_mulVec_le (ev : Interpretation G)
     have hcell_split :
         ∏ b : L.cells, ev (L.gate b) (i.1 b) (fun v ↦ y v) (fun v ↦ x v) =
           (∏ b : Cin,
-            let hb := (Finset.mem_filter.mp b.2).1
-            ev (L.gate ⟨b.1, hb⟩) (i.1 ⟨b.1, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) *
+            let hb := (Finset.mem_filter.mp b.property).1
+            ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) *
           ((∏ b : Cout,
-            let hb := (Finset.mem_filter.mp b.2).1
-            ev (L.gate ⟨b.1, hb⟩) (i.1 ⟨b.1, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) *
+            let hb := (Finset.mem_filter.mp b.property).1
+            ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) *
            (∏ b : Ccross,
-            let hb := (Finset.mem_filter.mp b.2).1
-            ev (L.gate ⟨b.1, hb⟩) (i.1 ⟨b.1, hb⟩) (fun v ↦ y v) (fun v ↦ x v))) := by
+            let hb := (Finset.mem_filter.mp b.property).1
+            ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩) (fun v ↦ y v) (fun v ↦ x v))) := by
       let f : Γ.Cell → ℂ := fun b ↦ if hb : b ∈ L.cells then
         ev (L.gate ⟨b, hb⟩) (i.1 ⟨b, hb⟩) (fun v ↦ y v) (fun v ↦ x v) else 1
       have hL : ∏ b : L.cells, ev (L.gate b) (i.1 b) (fun v ↦ y v) (fun v ↦ x v) =
           ∏ b ∈ L.cells, f b := by
         rw [← Finset.prod_coe_sort L.cells f]
-        exact Fintype.prod_congr _ _ fun b ↦ by simp [f, b.2]
+        exact Fintype.prod_congr _ _ fun b ↦ by simp [f, b.property]
       have hCin : (∏ b : Cin,
-            let hb := (Finset.mem_filter.mp b.2).1
-            ev (L.gate ⟨b.1, hb⟩) (i.1 ⟨b.1, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) =
+            let hb := (Finset.mem_filter.mp b.property).1
+            ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) =
           ∏ b ∈ Cin, f b := by
         rw [← Finset.prod_coe_sort Cin f]
         exact Fintype.prod_congr _ _ fun b ↦ by
-          simp [f, (Finset.mem_filter.mp b.2).1]
+          simp [f, (Finset.mem_filter.mp b.property).1]
       have hCout : (∏ b : Cout,
-            let hb := (Finset.mem_filter.mp b.2).1
-            ev (L.gate ⟨b.1, hb⟩) (i.1 ⟨b.1, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) =
+            let hb := (Finset.mem_filter.mp b.property).1
+            ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) =
           ∏ b ∈ Cout, f b := by
         rw [← Finset.prod_coe_sort Cout f]
         exact Fintype.prod_congr _ _ fun b ↦ by
-          simp [f, (Finset.mem_filter.mp b.2).1]
+          simp [f, (Finset.mem_filter.mp b.property).1]
       have hCcross : (∏ b : Ccross,
-            let hb := (Finset.mem_filter.mp b.2).1
-            ev (L.gate ⟨b.1, hb⟩) (i.1 ⟨b.1, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) =
+            let hb := (Finset.mem_filter.mp b.property).1
+            ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) =
           ∏ b ∈ Ccross, f b := by
         rw [← Finset.prod_coe_sort Ccross f]
         exact Fintype.prod_congr _ _ fun b ↦ by
-          simp [f, (Finset.mem_filter.mp b.2).1]
+          simp [f, (Finset.mem_filter.mp b.property).1]
       rw [hL, hCin, hCout, hCcross, hcells_union, Finset.prod_union hdisj1,
         Finset.prod_union hdisj2]
     have hfree_split :
@@ -551,66 +598,62 @@ theorem Layer.cutSchmidtRank_mulVec_le (ev : Interpretation G)
               (xA ⟨s.val.val, s.property⟩)) *
           (∏ s : {s : L.Free // s.val ∉ A},
             (L.onsite s.val).op (i.2 s.val) (yC ⟨s.val.val, s.property⟩)
-              (xC ⟨s.val.val, s.property⟩)) := by
-      rw [← Fintype.prod_subtype_mul_prod_subtype (p := fun s : L.Free ↦ s.val ∈ A)]
-      congr 1
-      · refine Fintype.prod_congr _ _ fun s ↦ ?_
-        dsimp only [y, x]
-        rw [cutEquiv_symm_apply_mem yA yC s.property, cutEquiv_symm_apply_mem xA xC s.property]
-      · refine Fintype.prod_congr _ _ fun s ↦ ?_
-        dsimp only [y, x]
-        rw [cutEquiv_symm_apply_not_mem yA yC s.property,
-          cutEquiv_symm_apply_not_mem xA xC s.property]
+              (xC ⟨s.val.val, s.property⟩)) :=
+      layer_onsite_prod_split L i A yA yC xA xC
     have hCin_eq : (∏ b : Cin,
-        let hb := (Finset.mem_filter.mp b.2).1
-        ev (L.gate ⟨b.1, hb⟩) (i.1 ⟨b.1, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) =
+        let hb := (Finset.mem_filter.mp b.property).1
+        ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) =
         ∏ b : Cin,
-          let hb := (Finset.mem_filter.mp b.2).1
-          let hsub := (Finset.mem_filter.mp b.2).2
-          ev (L.gate ⟨b.1, hb⟩) (i.1 ⟨b.1, hb⟩)
-            (fun v ↦ yA ⟨v.1, hsub v.2⟩) (fun v ↦ xA ⟨v.1, hsub v.2⟩) := by
+          let hb := (Finset.mem_filter.mp b.property).1
+          let hsub := (Finset.mem_filter.mp b.property).2
+          ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩)
+            (fun v ↦ yA ⟨v.val, hsub v.property⟩) (fun v ↦ xA ⟨v.val, hsub v.property⟩) := by
       refine Fintype.prod_congr _ _ fun b ↦ ?_
-      have hsub := (Finset.mem_filter.mp b.2).2
-      exact congrArg₂ (ev (L.gate ⟨b.1, (Finset.mem_filter.mp b.2).1⟩)
-          (i.1 ⟨b.1, (Finset.mem_filter.mp b.2).1⟩))
-        (funext fun v ↦ cutEquiv_symm_apply_mem yA yC (hsub v.2))
-        (funext fun v ↦ cutEquiv_symm_apply_mem xA xC (hsub v.2))
+      have hsub := (Finset.mem_filter.mp b.property).2
+      exact congrArg₂ (ev (L.gate ⟨b.val, (Finset.mem_filter.mp b.property).1⟩)
+          (i.1 ⟨b.val, (Finset.mem_filter.mp b.property).1⟩))
+        (funext fun v ↦ cutEquiv_symm_apply_mem yA yC (hsub v.property))
+        (funext fun v ↦ cutEquiv_symm_apply_mem xA xC (hsub v.property))
     have hCout_eq : (∏ b : Cout,
-        let hb := (Finset.mem_filter.mp b.2).1
-        ev (L.gate ⟨b.1, hb⟩) (i.1 ⟨b.1, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) =
+        let hb := (Finset.mem_filter.mp b.property).1
+        ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) =
         ∏ b : Cout,
-          let hb := (Finset.mem_filter.mp b.2).1
-          let hdisj := (Finset.mem_filter.mp b.2).2.2
-          ev (L.gate ⟨b.1, hb⟩) (i.1 ⟨b.1, hb⟩)
-            (fun v ↦ yC ⟨v.1, Finset.disjoint_left.mp hdisj v.2⟩)
-            (fun v ↦ xC ⟨v.1, Finset.disjoint_left.mp hdisj v.2⟩) := by
+          let hb := (Finset.mem_filter.mp b.property).1
+          let hdisj := (Finset.mem_filter.mp b.property).2.2
+          ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩)
+            (fun v ↦ yC ⟨v.val, Finset.disjoint_left.mp hdisj v.property⟩)
+            (fun v ↦ xC ⟨v.val, Finset.disjoint_left.mp hdisj v.property⟩) := by
       refine Fintype.prod_congr _ _ fun b ↦ ?_
-      have hdisj := (Finset.mem_filter.mp b.2).2.2
-      exact congrArg₂ (ev (L.gate ⟨b.1, (Finset.mem_filter.mp b.2).1⟩)
-          (i.1 ⟨b.1, (Finset.mem_filter.mp b.2).1⟩))
-        (funext fun v ↦ cutEquiv_symm_apply_not_mem yA yC (Finset.disjoint_left.mp hdisj v.2))
-        (funext fun v ↦ cutEquiv_symm_apply_not_mem xA xC (Finset.disjoint_left.mp hdisj v.2))
+      have hdisj := (Finset.mem_filter.mp b.property).2.2
+      exact congrArg₂ (ev (L.gate ⟨b.val, (Finset.mem_filter.mp b.property).1⟩)
+          (i.1 ⟨b.val, (Finset.mem_filter.mp b.property).1⟩))
+        (funext fun v ↦
+          cutEquiv_symm_apply_not_mem yA yC (Finset.disjoint_left.mp hdisj v.property))
+        (funext fun v ↦
+          cutEquiv_symm_apply_not_mem xA xC (Finset.disjoint_left.mp hdisj v.property))
     have hCcross_eq : (∏ b : Ccross,
-        let hb := (Finset.mem_filter.mp b.2).1
-        ev (L.gate ⟨b.1, hb⟩) (i.1 ⟨b.1, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) =
+        let hb := (Finset.mem_filter.mp b.property).1
+        ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩) (fun v ↦ y v) (fun v ↦ x v)) =
         ∏ b : Ccross,
-          let hb := (Finset.mem_filter.mp b.2).1
-          ev (L.gate ⟨b.1, hb⟩) (i.1 ⟨b.1, hb⟩)
-            (fun v ↦ if hv : v.1 ∈ A then
-              t₀.1 ⟨v.1, Finset.mem_inter.mpr ⟨Finset.mem_biUnion.mpr ⟨b.1, b.2, v.2⟩, hv⟩⟩
-              else yC ⟨v.1, hv⟩)
-            (fun v ↦ if hv : v.1 ∈ A then
-              t₀.2 ⟨v.1, Finset.mem_inter.mpr ⟨Finset.mem_biUnion.mpr ⟨b.1, b.2, v.2⟩, hv⟩⟩
-              else xC ⟨v.1, hv⟩) := by
+          let hb := (Finset.mem_filter.mp b.property).1
+          ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩)
+            (fun v ↦ if hv : v.val ∈ A then
+              t₀.1 ⟨v.val, Finset.mem_inter.mpr
+                ⟨Finset.mem_biUnion.mpr ⟨b.val, b.property, v.property⟩, hv⟩⟩
+              else yC ⟨v.val, hv⟩)
+            (fun v ↦ if hv : v.val ∈ A then
+              t₀.2 ⟨v.val, Finset.mem_inter.mpr
+                ⟨Finset.mem_biUnion.mpr ⟨b.val, b.property, v.property⟩, hv⟩⟩
+              else xC ⟨v.val, hv⟩) := by
       refine Fintype.prod_congr _ _ fun b ↦ congrArg₂
-        (ev (L.gate ⟨b.1, (Finset.mem_filter.mp b.2).1⟩)
-          (i.1 ⟨b.1, (Finset.mem_filter.mp b.2).1⟩)) ?_ ?_
+        (ev (L.gate ⟨b.val, (Finset.mem_filter.mp b.property).1⟩)
+          (i.1 ⟨b.val, (Finset.mem_filter.mp b.property).1⟩)) ?_ ?_
       · funext v
-        by_cases hv : v.1 ∈ A
+        by_cases hv : v.val ∈ A
         · rw [dite_eq_left hv]; exact cutEquiv_symm_apply_mem yA yC hv
         · rw [dite_eq_right hv]; exact cutEquiv_symm_apply_not_mem yA yC hv
       · funext v
-        by_cases hv : v.1 ∈ A
+        by_cases hv : v.val ∈ A
         · rw [dite_eq_left hv]; exact cutEquiv_symm_apply_mem xA xC hv
         · rw [dite_eq_right hv]; exact cutEquiv_symm_apply_not_mem xA xC hv
     rw [hcell_split, hfree_split, hCin_eq, hCout_eq, hCcross_eq]

@@ -29,7 +29,7 @@ open Matrix Module Submodule Set
 
 namespace Matrix
 
-variable {K m n : Type*} [Field K] [Fintype n]
+variable {K m n : Type*} [Field K]
 
 variable [Finite m]
 
@@ -51,7 +51,7 @@ theorem rank_map_algebraMap {L : Type*}
     rw [hcols]
     exact linearIndependent_algebraMap_comp_iff
   apply le_antisymm
-  · rw [Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_cols]
+  · rw [← Matrix.finrank_span_range_col, ← Matrix.finrank_span_range_col]
     obtain ⟨v, hv_mem, _, hv_ind⟩ :=
       Submodule.exists_fun_fin_finrank_span_eq L
         (Set.range (A.map (algebraMap K L)).col)
@@ -65,9 +65,10 @@ theorem rank_map_algebraMap {L : Type*}
     have hrange : Set.range (fun i ↦ A.col (j i)) ⊆ Set.range A.col := by
       rintro _ ⟨i, rfl⟩
       exact ⟨j i, rfl⟩
-    simpa using (linearIndependent_iff_card_le_finrank_span.mp hselectedK).trans
+    have h := (linearIndependent_iff_card_le_finrank_span.mp hselectedK).trans
       (Submodule.finrank_mono (Submodule.span_mono hrange))
-  · rw [Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_cols]
+    rwa [Fintype.card_fin] at h
+  · rw [← Matrix.finrank_span_range_col, ← Matrix.finrank_span_range_col]
     obtain ⟨v, hv_mem, _, hv_ind⟩ :=
       Submodule.exists_fun_fin_finrank_span_eq K (Set.range A.col)
     choose j hj using hv_mem
@@ -82,8 +83,9 @@ theorem rank_map_algebraMap {L : Type*}
           Set.range (A.map (algebraMap K L)).col := by
       rintro _ ⟨i, rfl⟩
       exact ⟨j i, rfl⟩
-    simpa using (linearIndependent_iff_card_le_finrank_span.mp hselectedL).trans
+    have h := (linearIndependent_iff_card_le_finrank_span.mp hselectedL).trans
       (Submodule.finrank_mono (Submodule.span_mono hrange))
+    rwa [Fintype.card_fin] at h
 
 end Matrix
 
@@ -103,12 +105,14 @@ open scoped Kronecker
 
 namespace Matrix
 
-variable {K m n p q : Type*} [Field K] [Finite m] [Fintype n] [Finite p] [Fintype q]
+variable {K m n p q : Type*} [Field K] [Finite m] [Finite n] [Finite p] [Finite q]
 
 /-- Matrix rank is multiplicative under the Kronecker product over a field. -/
 theorem rank_kronecker (A : Matrix m n K) (B : Matrix p q K) :
     (A ⊗ₖ B).rank = A.rank * B.rank := by
   classical
+  have := Fintype.ofFinite n
+  have := Fintype.ofFinite q
   rw [Matrix.rank_eq_finrank_range_toLin (A ⊗ₖ B)
       ((Pi.basisFun K m).tensorProduct (Pi.basisFun K p))
       ((Pi.basisFun K n).tensorProduct (Pi.basisFun K q)),

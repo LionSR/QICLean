@@ -650,7 +650,7 @@ private theorem succMap_postselectedIsotropicTwirl (σ : Matrix (Fin 2 × Fin 2)
     rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul,
       mul_comm, h12]
   simp_rw [hsc, ← Finset.smul_sum]
-  congr 1
+  refine congrArg ((12 : ℂ)⁻¹ • ·) ?_
   rw [← twirlL1Equiv.symm.sum_comp, Fintype.sum_prod_type]
   simp only [Equiv.apply_symm_apply, Fintype.sum_unique]
   rw [isotropicTwirl12, SeparableOperation.map_comp, SeparableOperation.map_apply,

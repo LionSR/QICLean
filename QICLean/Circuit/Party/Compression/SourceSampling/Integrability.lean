@@ -63,22 +63,22 @@ variable {P : Type} [DecidableEq P] {X Y : P → Type}
 fixed labels. Source: Theorem 5.2, `eq:compression-product-covariance`, `04-compression.tex`,
 lines 390–407. -/
 theorem sourceCorrection_product_memLp_two (w : SourceCircuit X Y) (k : ℕ) (hk : 0 < k)
-    (S : Finset w.sourceLocations) (ξ ζ : ∀ e : S, w.branchLabels e.1.1)
+    (S : Finset w.sourceLocations) (ξ ζ : ∀ e : S, w.branchLabels e.val.1)
     (lam : ∀ e : w.sourceLocations, w.branchLabels e.1 →
       Fin (min (w.sourceDims e).1 (w.sourceDims e).2) → ℝ)
     (hnonneg : ∀ e ξ j, 0 ≤ lam e ξ j) (i l : CorrectedSchmidtCoordinates w S) :
     MemLp (fun ω : SourceGaussianSamples w k ↦
-      ∏ e : S, sourceCorrection k (lam e.1 (ξ e)) (lam e.1 (ζ e))
-        (ω e.1 (ξ e, ζ e)) (i e) (l e)) 2 (sourceGaussianLaw w k) := by
+      ∏ e : S, sourceCorrection k (lam e.val (ξ e)) (lam e.val (ζ e))
+        (ω e.val (ξ e, ζ e)) (i e) (l e)) 2 (sourceGaussianLaw w k) := by
   have hm : Integrable (fun ω : SourceGaussianSamples w k ↦
-      ∏ e : S, sourceCorrection k (lam e.1 (ξ e)) (lam e.1 (ζ e))
-        (ω e.1 (ξ e, ζ e)) (i e) (l e)) (sourceGaussianLaw w k) := by
+      ∏ e : S, sourceCorrection k (lam e.val (ξ e)) (lam e.val (ζ e))
+        (ω e.val (ξ e, ζ e)) (i e) (l e)) (sourceGaussianLaw w k) := by
     simp_rw [sourceCorrection_product_eq_selected w k hk S ξ ζ lam hnonneg]
     exact integrable_selectedBranchDensityCoefficient
       (B := fun e : w.sourceLocations ↦ w.branchLabels e.1 × w.branchLabels e.1)
       (A := fun e _ ↦ Fin (min (w.sourceDims e).1 (w.sourceDims e).2))
       (C := fun e _ ↦ Fin (min (w.sourceDims e).1 (w.sourceDims e).2)) k S
-      (fun e ↦ (ξ e, ζ e)) (fun e ↦ lam e.1 (ξ e)) (fun e ↦ lam e.1 (ζ e)) i l
+      (fun e ↦ (ξ e, ζ e)) (fun e ↦ lam e.val (ξ e)) (fun e ↦ lam e.val (ζ e)) i l
   apply (memLp_two_iff_integrable_sq_norm hm.aestronglyMeasurable).mpr
   simpa only [norm_mul, Complex.norm_conj, ← pow_two] using
     (integrable_sourceCorrection_product_mul_conj w k hk S ξ ζ lam hnonneg i i l l).norm
@@ -96,18 +96,20 @@ theorem partialSourceCorrection_product_memLp_two (A : P → Bool) (w : SourceCi
     (ξ ζ : Choices A w) (u v : PartialSchmidtCoordinates A w S) :
     MemLp (fun ω : SourceGaussianSamples w k ↦
       ∏ i : selectedPartialSlots A w S,
-        sourceCorrection k (lam _ (partialSlotChoice A w ξ i.1))
-          (lam _ (partialSlotChoice A w ζ i.1))
-          (ω _ (partialSlotChoice A w ξ i.1, partialSlotChoice A w ζ i.1)) (u i) (v i))
+        sourceCorrection k (lam _ (partialSlotChoice A w ξ i.val))
+          (lam _ (partialSlotChoice A w ζ i.val))
+          (ω _ (partialSlotChoice A w ξ i.val, partialSlotChoice A w ζ i.val)) (u i) (v i))
       2 (sourceGaussianLaw w k) := by
-  let ξ₀ := fun e : S ↦ choiceAt A w ξ e.1.1 (isTouched_of_source_endpoint A w e.1 (hS e.1 e.2))
-  let ζ₀ := fun e : S ↦ choiceAt A w ζ e.1.1 (isTouched_of_source_endpoint A w e.1 (hS e.1 e.2))
+  let ξ₀ := fun e : S ↦
+    choiceAt A w ξ e.val.1 (isTouched_of_source_endpoint A w e.val (hS e.val e.property))
+  let ζ₀ := fun e : S ↦
+    choiceAt A w ζ e.val.1 (isTouched_of_source_endpoint A w e.val (hS e.val e.property))
   have he (ω : SourceGaussianSamples w k) :
       (∏ i : selectedPartialSlots A w S,
-        sourceCorrection k (lam _ (partialSlotChoice A w ξ i.1))
-          (lam _ (partialSlotChoice A w ζ i.1))
-          (ω _ (partialSlotChoice A w ξ i.1, partialSlotChoice A w ζ i.1)) (u i) (v i)) =
-      ∏ e : S, sourceCorrection k (lam e.1 (ξ₀ e)) (lam e.1 (ζ₀ e)) (ω e.1 (ξ₀ e, ζ₀ e))
+        sourceCorrection k (lam _ (partialSlotChoice A w ξ i.val))
+          (lam _ (partialSlotChoice A w ζ i.val))
+          (ω _ (partialSlotChoice A w ξ i.val, partialSlotChoice A w ζ i.val)) (u i) (v i)) =
+      ∏ e : S, sourceCorrection k (lam e.val (ξ₀ e)) (lam e.val (ζ₀ e)) (ω e.val (ξ₀ e, ζ₀ e))
         (partialSchmidtCoordinateEquiv A w S hS u e)
         (partialSchmidtCoordinateEquiv A w S hS v e) := by
     refine Fintype.prod_equiv (selectedPartialSlotEquiv A w S hS) _ _ fun i ↦ ?_
@@ -146,9 +148,9 @@ theorem integrable_rectangularTraceNorm_map_correctedSourceTerm_gaussian {r s : 
   let z (q : J) (ω : SourceGaussianSamples w k) :=
     (coefficient A w q.1.1 * conj (coefficient A w q.1.2)) *
       ∏ i : selectedPartialSlots A w S,
-        sourceCorrection k (lam _ (partialSlotChoice A w q.1.1 i.1))
-          (lam _ (partialSlotChoice A w q.1.2 i.1))
-          (ω _ (partialSlotChoice A w q.1.1 i.1, partialSlotChoice A w q.1.2 i.1))
+        sourceCorrection k (lam _ (partialSlotChoice A w q.1.1 i.val))
+          (lam _ (partialSlotChoice A w q.1.2 i.val))
+          (ω _ (partialSlotChoice A w q.1.1 i.val, partialSlotChoice A w q.1.2 i.val))
           (q.2.1 i) (q.2.2 i)
   let M (q : J) := L (partialSchmidtMatrix A w S E F q.1.1 q.2.1 * ρ *
     (partialSchmidtMatrix A w S E F q.1.2 q.2.2)ᴴ)
@@ -289,9 +291,9 @@ theorem integrable_rectangularTraceNorm_map_gaussianSchmidtBranchDensity {r s : 
   let z := fun (q : PartialSchmidtCoordinates A w S × PartialSchmidtCoordinates A w S)
       (ω : SourceGaussianSamples w k) ↦
     ∏ i : selectedPartialSlots A w S,
-      sourceCorrection k (lam _ (partialSlotChoice A w ξ i.1))
-        (lam _ (partialSlotChoice A w ζ i.1))
-        (ω _ (partialSlotChoice A w ξ i.1, partialSlotChoice A w ζ i.1)) (q.1 i) (q.2 i)
+      sourceCorrection k (lam _ (partialSlotChoice A w ξ i.val))
+        (lam _ (partialSlotChoice A w ζ i.val))
+        (ω _ (partialSlotChoice A w ξ i.val, partialSlotChoice A w ζ i.val)) (q.1 i) (q.2 i)
   let M := fun q : PartialSchmidtCoordinates A w S × PartialSchmidtCoordinates A w S ↦
     L (euclideanOuterProduct (partialSchmidtOutput A w S E F ξ q.1 ψ)
       (partialSchmidtOutput A w S E F ζ q.2 φ))

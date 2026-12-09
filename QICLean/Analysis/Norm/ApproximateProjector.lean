@@ -449,7 +449,7 @@ theorem norm_inner_sub_le_of_projector_factorization {Ω : EuclideanSpace ℂ n}
       _ = δ := mul_one _
   have e2 : ⟪Ω, T (OB * (A * BL * OR)) Ω⟫_ℂ = ⟪Ω, T (A * OB * OR) (T BR Ω)⟫_ℂ := by
     rw [← hB, ← mul_apply_eq_comp, ← map_mul]
-    congr 2
+    refine congrArg (fun M ↦ ⟪Ω, T M Ω⟫_ℂ) ?_
     rw [mul_assoc A BL OR, ← hRB.eq, ← mul_assoc OB A, hBA.eq]
     simp only [mul_assoc]
   have s3 : ‖⟪Ω, T (A * OB * OR) (T BR Ω)⟫_ℂ - ⟪Ω, T (A * OB * OR * BR * OL) Ω⟫_ℂ‖ ≤ δ := by
@@ -462,7 +462,7 @@ theorem norm_inner_sub_le_of_projector_factorization {Ω : EuclideanSpace ℂ n}
         exact (mul_le_of_le_one_left (norm_nonneg _)
           (hcontr _ _ (hcontr _ _ (hcontr _ _ hA hOB1) hOR1) hBR)).trans dL
   have e3 : ⟪Ω, T (A * OB * OR * BR * OL) Ω⟫_ℂ = ⟪Ω, T (A * (OB * OL * OR) * BR) Ω⟫_ℂ := by
-    congr 2
+    refine congrArg (fun M ↦ ⟪Ω, T M Ω⟫_ℂ) ?_
     rw [mul_assoc (A * OB * OR), hBRL.eq, ← mul_assoc, mul_assoc (A * OB), ← hLR.eq]
     noncomm_ring
   have s4 : ‖⟪Ω, T (A * (OB * OL * OR) * BR) Ω⟫_ℂ - ⟪Ω, T (A * P * BR) Ω⟫_ℂ‖ ≤ ε := by

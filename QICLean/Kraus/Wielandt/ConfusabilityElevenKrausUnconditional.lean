@@ -72,17 +72,20 @@ private lemma proj_ids_of_rank_three {B P P' : Mat6} (hB3 : B.rank = 3)
   have hP3 : P.rank = 3 := by
     have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change B.rank + _ = 6 at hrn; change Module.finrank ℂ (LinearMap.range P.mulVecLin) = 3
+    simp only [Matrix.finrank_range_mulVecLin] at hrn; change B.rank + _ = 6 at hrn; simp only [←
+        Matrix.finrank_range_mulVecLin]; change Module.finrank ℂ (LinearMap.range P.mulVecLin) = 3
     rw [hPrange]; omega
   have hP'3 : P'.rank = 3 := by
-    change Module.finrank ℂ (LinearMap.range P'.mulVecLin) = 3; rw [hP'range]; exact hB3
+    simp only [← Matrix.finrank_range_mulVecLin]; change Module.finrank ℂ
+        (LinearMap.range P'.mulVecLin) = 3; rw [hP'range]; exact
+            ((Matrix.finrank_range_mulVecLin _).trans hB3)
   have hBP : B * P = 0 := Matrix.ext fun i j ↦ by
     have hcol : P.col j ∈ LinearMap.ker B.mulVecLin :=
-      hPrange ▸ ⟨Pi.single j 1, by ext a; simp⟩
-    have h1 : (B * P) i j = (B *ᵥ P.col j) i := by simp [mul_apply, mulVec, dotProduct]
+      hPrange ▸ ⟨Pi.single j 1, by rw [mulVecLin_apply, mulVec_single_one]⟩
+    have h1 : (B * P) i j = (B *ᵥ P.col j) i := by simp [Matrix.mul_apply, mulVec, dotProduct]
     rw [h1, show B *ᵥ P.col j = 0 from hcol]; rfl
   have hP'B : P' * B = B := proj_mul_eq_self_of_col_mem_range hP'idem fun j ↦
-    hP'range.symm ▸ ⟨Pi.single j 1, by ext a; simp⟩
+    hP'range.symm ▸ ⟨Pi.single j 1, by rw [mulVecLin_apply, mulVec_single_one]⟩
   exact ⟨hP3, hP'3, by rw [rank_one_sub_idem hPidem, hP3],
     by rw [rank_one_sub_idem hP'idem, hP'3],
     hBP, by simp [mul_sub, hBP], hP'B, by simp [sub_mul, hP'B]⟩
@@ -110,7 +113,8 @@ private lemma rank_sub_proj_eq {Q E : Mat6} (hQidem : Q * Q = Q) (hEidem : E * E
     rw [← hEw, mulVec_mulVec, show E * (Q - E) = 0 by simp [mul_sub, hEQ, hEidem], zero_mulVec]
   have hgr := Submodule.finrank_sup_add_finrank_inf_eq
     (LinearMap.range (Q - E).mulVecLin) (LinearMap.range E.mulVecLin)
-  rw [hsup, hinf, finrank_bot, add_zero] at hgr; exact hgr.symm
+  rw [hsup, hinf, finrank_bot, add_zero] at hgr
+  simp only [Matrix.finrank_range_mulVecLin] at hgr; exact hgr.symm
 
 /-! ### Exact unconditional \(S_0\)-block lock -/
 
@@ -319,7 +323,8 @@ theorem bilinear_orthogonality_of_eq_six_of_fourteen_le_codim
       rintro _ ⟨v, rfl⟩
       exact ⟨by change B *ᵥ (P *ᵥ v) = 0; rw [mulVec_mulVec, hBP, zero_mulVec],
         by change C *ᵥ (P *ᵥ v) = 0; rw [mulVec_mulVec, show C * P = 0 from hC.2]; simp⟩
-    have hP_le1 := Submodule.finrank_mono hPle; change P.rank ≤ _ at hP_le1; omega
+    have hP_le1 := Submodule.finrank_mono hPle
+    rw [Matrix.finrank_range_mulVecLin] at hP_le1; omega
   have hBblk_inj : Function.Injective ((rectTwoSidedMul P Q).domRestrict KB) :=
     (injective_iff_map_eq_zero _).mpr fun ⟨Z, hZKB⟩ hPZQ ↦ Subtype.ext <| by
       have hPZ : P * Z = Z := hPZ_of_BZ Z hZKB.2
@@ -435,18 +440,19 @@ theorem bilinear_orthogonality_and_rank_three_of_eq_six_of_fourteen_le_codim
       exists_orthProj_onto_submodule (LinearMap.range C₂₂.mulVecLin)
     obtain ⟨PF, hPFh, hPFidem, hPFrank, hPFrange⟩ :=
       exists_orthProj_onto_submodule (LinearMap.range C₂₂ᴴ.mulVecLin)
-    have hPErk : PE.rank = rC := hPErank
-    have hPFrk : PF.rank = rC := hPFrank.trans (rank_conjTranspose C₂₂)
+    have hPErk : PE.rank = rC := hPErank.trans (Matrix.finrank_range_mulVecLin C₂₂)
+    have hPFrk : PF.rank = rC :=
+      hPFrank.trans ((Matrix.finrank_range_mulVecLin _).trans (rank_conjTranspose C₂₂))
     have hQ'PE : Q' * PE = PE := proj_mul_eq_self_of_col_mem_range hQ'idem fun j ↦ by
       obtain ⟨v, hv⟩ : PE.col j ∈ LinearMap.range C₂₂.mulVecLin :=
-        hPErange ▸ ⟨Pi.single j 1, by ext a; simp⟩
+        hPErange ▸ ⟨Pi.single j 1, by rw [mulVecLin_apply, mulVec_single_one]⟩
       rw [← hv]; exact ⟨(C * Q) *ᵥ v, by
         change Q' *ᵥ ((C * Q) *ᵥ v) = (Q' * C * Q) *ᵥ v; simp [mulVec_mulVec, mul_assoc]⟩
     have hPEQ' : PE * Q' = PE := by
       simpa [conjTranspose_mul, hPEh, hQ'h] using congrArg conjTranspose hQ'PE
     have hQPF : Q * PF = PF := proj_mul_eq_self_of_col_mem_range hQidem fun j ↦ by
       obtain ⟨v, hv⟩ : PF.col j ∈ LinearMap.range C₂₂ᴴ.mulVecLin :=
-        hPFrange ▸ ⟨Pi.single j 1, by ext a; simp⟩
+        hPFrange ▸ ⟨Pi.single j 1, by rw [mulVecLin_apply, mulVec_single_one]⟩
       rw [← hv]; exact ⟨(Cᴴ * Q') *ᵥ v, by
         change Q *ᵥ ((Cᴴ * Q') *ᵥ v) = (Q' * C * Q)ᴴ *ᵥ v
         simp [conjTranspose_mul, hQh, hQ'h, mulVec_mulVec, mul_assoc]⟩
@@ -454,7 +460,7 @@ theorem bilinear_orthogonality_and_rank_three_of_eq_six_of_fourteen_le_codim
       simpa [conjTranspose_mul, hPFh, hQh] using congrArg conjTranspose hQPF
     have hPFC22h : PF * C₂₂ᴴ = C₂₂ᴴ :=
       proj_mul_eq_self_of_col_mem_range hPFidem fun j ↦
-        hPFrange.symm ▸ ⟨Pi.single j 1, by ext a; simp⟩
+        hPFrange.symm ▸ ⟨Pi.single j 1, by rw [mulVecLin_apply, mulVec_single_one]⟩
     set R₁ : Mat6 := Q' - PE; set R₂ : Mat6 := Q - PF
     have hR₁_rank : R₁.rank = 3 - rC := by
       have h := rank_sub_proj_eq hQ'idem hPEidem hQ'PE hPEQ'
@@ -471,7 +477,7 @@ theorem bilinear_orthogonality_and_rank_three_of_eq_six_of_fourteen_le_codim
           hPErange ▸ ⟨Pi.single i 1, by ext a; simp⟩
         have h1 : (PE * (Q' * A * P)) i j =
             dotProduct (star (PE.col i)) ((Q' * A * P).col j) := by
-          simp only [mul_apply, dotProduct, Pi.star_apply, col_apply]
+          simp only [Matrix.mul_apply, dotProduct, Pi.star_apply, col_apply]
           exact Finset.sum_congr rfl fun k _ ↦ by
             rw [show star (PE k i) = PE i k by
               simpa [conjTranspose_apply] using congrFun (congrFun hPEh i) k]

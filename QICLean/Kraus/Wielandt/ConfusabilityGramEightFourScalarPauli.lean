@@ -56,25 +56,25 @@ local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 /-! ### Block extraction and common-eigenvector obstruction -/
 
 /-- Top \(4 \times 4\) block of an \(8 \times 4\) complex matrix. -/
-def topBlock4 (A : Mat84) : Mat4 := Matrix.of fun i j ↦ A ⟨i.1, by omega⟩ j
+def topBlock4 (A : Mat84) : Mat4 := Matrix.of fun i j ↦ A ⟨i.val, by omega⟩ j
 
 /-- Bottom \(4 \times 4\) block of an \(8 \times 4\) complex matrix. -/
-def botBlock4 (A : Mat84) : Mat4 := Matrix.of fun i j ↦ A ⟨i.1 + 4, by omega⟩ j
+def botBlock4 (A : Mat84) : Mat4 := Matrix.of fun i j ↦ A ⟨i.val + 4, by omega⟩ j
 
 /-- Reassembling the top and bottom \(4 \times 4\) blocks of \(A \in M_{8 \times 4}(\mathbb{C})\)
 via `stackMat4` recovers \(A\). -/
 lemma stackMat4_top_bot (A : Mat84) :
     stackMat4 (topBlock4 A) (botBlock4 A) = A := by
-  ext i j; by_cases hi : i.1 < 4
+  ext i j; by_cases hi : i.val < 4
   · simp [stackMat4, topBlock4, hi]
-  · have hsub : i.1 - 4 + 4 = i.1 := by omega
+  · have hsub : i.val - 4 + 4 = i.val := by omega
     simp [stackMat4, botBlock4, hi, hsub]
 
 /-- Linearity of vertical block stacking under \(2\)-term linear combinations. -/
 lemma stackMat4_smul_add (c d : ℂ) (U₁ V₁ U₂ V₂ : Mat4) :
     c • stackMat4 U₁ V₁ + d • stackMat4 U₂ V₂ =
       stackMat4 (c • U₁ + d • U₂) (c • V₁ + d • V₂) := by
-  ext i j; by_cases hi : i.1 < 4 <;> simp [stackMat4, hi]
+  ext i j; by_cases hi : i.val < 4 <;> simp [stackMat4, hi]
 
 private lemma gram_top_bot (A : Mat84) :
     (stackMat4 1 0)ᴴ * A = topBlock4 A ∧ (stackMat4 0 1)ᴴ * A = botBlock4 A := by
@@ -110,14 +110,15 @@ theorem no_common_eig_of_pauli_li {Ksub : Submodule ℂ Mat84} {U₂ V₂ U₃ V
     rcases hab with hα | hβ; exacts [hα (hlin 2), hβ (hlin 3)]
   have hDeq : Dcomb =
       stackMat4 (α • U₂ + β • U₃ - μ • 1) (α • V₂ + β • V₃ - ν • 1) := by
-    ext i j; by_cases hi : i.1 < 4 <;> simp [Dcomb, stackMat4, hi]
+    ext i j; by_cases hi : i.val < 4 <;> simp [Dcomb, stackMat4, hi]
   have hkill : Dcomb *ᵥ v = 0 := by
     rw [hDeq, stackMat4_mulVec_eq_zero_iff]
     exact ⟨by rw [sub_mulVec, hμ, smul_mulVec, one_mulVec, sub_self],
       by rw [sub_mulVec, hν, smul_mulVec, one_mulVec, sub_self]⟩
   have hrn := LinearMap.finrank_range_add_finrank_ker Dcomb.mulVecLin
   rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  change Dcomb.rank + _ = 4 at hrn; rw [hrank Dcomb hDmem hDne] at hrn
+  simp only [Matrix.finrank_range_mulVecLin] at hrn; change Dcomb.rank + _ = 4 at hrn; rw [hrank
+      Dcomb hDmem hDne] at hrn
   exact hvne ((Submodule.mem_bot ℂ).mp
     ((Submodule.finrank_eq_zero.mp (by omega) : LinearMap.ker Dcomb.mulVecLin = ⊥) ▸ hkill))
 
@@ -182,6 +183,105 @@ theorem linearIndependent_pauliBlocks_of_scalar_li {Ksub : Submodule ℂ Mat84} 
 
 /-! ### Traceless Pauli normalization -/
 
+/-- Subtracting the trace parts of both blocks of a stacked matrix. -/
+private lemma stackMat4_traceless_eq_sp (B : Mat84) :
+    stackMat4 (topBlock4 B - ((topBlock4 B).trace / 4) • 1)
+        (botBlock4 B - ((botBlock4 B).trace / 4) • 1) =
+      B - ((topBlock4 B).trace / 4) • stackMat4 1 0 -
+        ((botBlock4 B).trace / 4) • stackMat4 0 1 := by
+  conv_rhs => rw [← stackMat4_top_bot B]
+  ext i j; by_cases hi : i.val < 4 <;> simp [stackMat4, topBlock4, botBlock4, hi]
+
+/-- The traceless parts of two vectors outside the successive spans stay independent. -/
+private lemma linearIndependent_traceless_stack_sp {B₂ B₃ : Mat84}
+    (hli01 : LinearIndependent ℂ ![stackMat4 1 0, stackMat4 0 1])
+    (hB₂not : B₂ ∉ Submodule.span ℂ ({stackMat4 1 0, stackMat4 0 1} : Set Mat84))
+    (hB₃not : B₃ ∉ Submodule.span ℂ ({stackMat4 1 0, stackMat4 0 1} : Set Mat84) ⊔
+      Submodule.span ℂ {B₂}) :
+    LinearIndependent ℂ ![stackMat4 1 0, stackMat4 0 1,
+      stackMat4 (topBlock4 B₂ - ((topBlock4 B₂).trace / 4) • 1)
+        (botBlock4 B₂ - ((botBlock4 B₂).trace / 4) • 1),
+      stackMat4 (topBlock4 B₃ - ((topBlock4 B₃).trace / 4) • 1)
+        (botBlock4 B₃ - ((botBlock4 B₃).trace / 4) • 1)] := by
+  set S01 : Submodule ℂ Mat84 :=
+    Submodule.span ℂ ({stackMat4 1 0, stackMat4 0 1} : Set Mat84)
+  set S012 : Submodule ℂ Mat84 := S01 ⊔ Submodule.span ℂ {B₂}
+  have hUV_eq := stackMat4_traceless_eq_sp
+  let U₂ : Mat4 := topBlock4 B₂ - ((topBlock4 B₂).trace / 4) • (1 : Mat4)
+  let V₂ : Mat4 := botBlock4 B₂ - ((botBlock4 B₂).trace / 4) • (1 : Mat4)
+  let U₃ : Mat4 := topBlock4 B₃ - ((topBlock4 B₃).trace / 4) • (1 : Mat4)
+  let V₃ : Mat4 := botBlock4 B₃ - ((botBlock4 B₃).trace / 4) • (1 : Mat4)
+  rw [Fintype.linearIndependent_iff]; intro c hc j
+  have hsum : c 0 • stackMat4 1 0 + c 1 • stackMat4 0 1 +
+      c 2 • stackMat4 U₂ V₂ + c 3 • stackMat4 U₃ V₃ = 0 := by
+    simpa [Fin.sum_univ_four, add_assoc] using hc
+  have hmem01 : ∀ a b : ℂ, a • stackMat4 1 0 + b • stackMat4 0 1 ∈ S01 := fun a b ↦
+    S01.add_mem (S01.smul_mem a (Submodule.subset_span (Or.inl rfl)))
+      (S01.smul_mem b (Submodule.subset_span (Or.inr rfl)))
+  rw [hUV_eq B₂, hUV_eq B₃] at hsum
+  have hrew : c 3 • B₃ + c 2 • B₂ +
+      (c 0 - c 2 * ((topBlock4 B₂).trace / 4) - c 3 * ((topBlock4 B₃).trace / 4)) •
+        stackMat4 1 0 +
+      (c 1 - c 2 * ((botBlock4 B₂).trace / 4) - c 3 * ((botBlock4 B₃).trace / 4)) •
+        stackMat4 0 1 = 0 := by rw [← hsum]; module
+  have hc3 : c 3 = 0 := by
+    by_contra hne
+    have hB₃mem : c 3 • B₃ ∈ S012 := by
+      rw [show c 3 • B₃ = -(c 2 • B₂ +
+          ((c 0 - c 2 * ((topBlock4 B₂).trace / 4) - c 3 * ((topBlock4 B₃).trace / 4)) •
+            stackMat4 1 0 +
+          (c 1 - c 2 * ((botBlock4 B₂).trace / 4) - c 3 * ((botBlock4 B₃).trace / 4)) •
+            stackMat4 0 1)) from eq_neg_of_add_eq_zero_left (by rw [← hrew]; abel)]
+      exact S012.neg_mem (S012.add_mem
+        (Submodule.mem_sup_right
+          (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self B₂)))
+        (Submodule.mem_sup_left (hmem01 _ _)))
+    exact hB₃not (by simpa [inv_smul_smul₀ hne] using S012.smul_mem (c 3)⁻¹ hB₃mem)
+  rw [hc3, zero_smul, zero_add, zero_mul, sub_zero, zero_mul, sub_zero] at hrew
+  have hc2 : c 2 = 0 := by
+    by_contra hne
+    have hB₂mem : c 2 • B₂ ∈ S01 := by
+      rw [show c 2 • B₂ = -((c 0 - c 2 * ((topBlock4 B₂).trace / 4)) • stackMat4 1 0 +
+          (c 1 - c 2 * ((botBlock4 B₂).trace / 4)) • stackMat4 0 1) from
+        eq_neg_of_add_eq_zero_left (by rw [← hrew]; abel)]
+      exact S01.neg_mem (hmem01 _ _)
+    exact hB₂not (by simpa [inv_smul_smul₀ hne] using S01.smul_mem (c 2)⁻¹ hB₂mem)
+  rw [hc2, zero_smul, zero_add, zero_mul, sub_zero, zero_mul, sub_zero] at hrew
+  have h01 := Fintype.linearIndependent_iff.mp hli01 ![c 0, c 1]
+    (by simpa [Fin.sum_univ_two] using hrew)
+  fin_cases j; exacts [h01 0, h01 1, hc2, hc3]
+
+/-- Linear independence survives an invertible change of the last two stacked matrices. -/
+private lemma linearIndependent_stack_change_sp {U₂ V₂ U₃ V₃ L M N : Mat4}
+    {α₂ β₂ α₃ β₃ : ℂ}
+    (hli_init : LinearIndependent ℂ
+      ![stackMat4 1 0, stackMat4 0 1, stackMat4 U₂ V₂, stackMat4 U₃ V₃])
+    (hA₂_eq : stackMat4 M N = α₂ • stackMat4 U₂ V₂ + β₂ • stackMat4 U₃ V₃)
+    (hA₃_eq : stackMat4 L M = α₃ • stackMat4 U₂ V₂ + β₃ • stackMat4 U₃ V₃)
+    (hdet_ne : α₂ * β₃ - β₂ * α₃ ≠ 0) :
+    LinearIndependent ℂ
+      ![stackMat4 1 0, stackMat4 0 1, stackMat4 M N, stackMat4 L M] := by
+  rw [Fintype.linearIndependent_iff]; intro c hc j
+  have h1 : c 0 • stackMat4 1 0 + c 1 • stackMat4 0 1 +
+      c 2 • stackMat4 M N + c 3 • stackMat4 L M = 0 := by
+    simpa [Fin.sum_univ_four, add_assoc] using hc
+  rw [hA₂_eq, hA₃_eq] at h1
+  have h1' : c 0 • stackMat4 1 0 + c 1 • stackMat4 0 1 +
+      (c 2 * α₂ + c 3 * α₃) • stackMat4 U₂ V₂ +
+      (c 2 * β₂ + c 3 * β₃) • stackMat4 U₃ V₃ = 0 := by rw [← h1]; module
+  have hlin := Fintype.linearIndependent_iff.mp hli_init
+    ![c 0, c 1, c 2 * α₂ + c 3 * α₃, c 2 * β₂ + c 3 * β₃]
+    (by simpa [Fin.sum_univ_four, add_assoc] using h1')
+  have hl2 : c 2 * α₂ + c 3 * α₃ = 0 := hlin 2
+  have hl3 : c 2 * β₂ + c 3 * β₃ = 0 := hlin 3
+  have hc2 : c 2 = 0 := (mul_eq_zero.mp (by
+    linear_combination β₃ * hl2 - α₃ * hl3 :
+      c 2 * (α₂ * β₃ - β₂ * α₃) = 0)).resolve_right hdet_ne
+  have hc3 : c 3 = 0 := (mul_eq_zero.mp (by
+    linear_combination α₂ * hl3 - β₂ * hl2 :
+      c 3 * (α₂ * β₃ - β₂ * α₃) = 0)).resolve_right hdet_ne
+  fin_cases j; exacts [hlin 0, hlin 1, hc2, hc3]
+
 /-- **Traceless Pauli normalization in the scalar \((8, 4)\) branch.** If
 \(K \subseteq M_{8 \times 4}(\mathbb{C})\) has dimension at least \(4\), constant rank \(4\) on
 \(K \setminus \{0\}\), contains \([I_4; 0]\) and \([0; I_4]\), and has Gram span \(T\) of
@@ -242,13 +342,7 @@ theorem exists_pauli_normalized_of_scalar_gramSpan_eq_four {Ksub : Submodule ℂ
   let V₃ : Mat4 := botBlock4 B₃ - ((botBlock4 B₃).trace / 4) • (1 : Mat4)
   have htr0 : ∀ X : Mat4, (X - (X.trace / 4) • (1 : Mat4)).trace = 0 := fun X ↦ by
     rw [trace_sub, trace_smul, trace_one, Fintype.card_fin, smul_eq_mul]; ring
-  have hUV_eq : ∀ B : Mat84,
-      stackMat4 (topBlock4 B - ((topBlock4 B).trace / 4) • 1)
-        (botBlock4 B - ((botBlock4 B).trace / 4) • 1) =
-      B - ((topBlock4 B).trace / 4) • stackMat4 1 0 -
-        ((botBlock4 B).trace / 4) • stackMat4 0 1 := fun B ↦ by
-    conv_rhs => rw [← stackMat4_top_bot B]
-    ext i j; by_cases hi : i.1 < 4 <;> simp [stackMat4, topBlock4, botBlock4, hi]
+  have hUV_eq := stackMat4_traceless_eq_sp
   have hA₂K : stackMat4 U₂ V₂ ∈ Ksub := by
     rw [hUV_eq B₂]
     exact Ksub.sub_mem (Ksub.sub_mem hB₂K (Ksub.smul_mem _ hA₀)) (Ksub.smul_mem _ hA₁)
@@ -256,46 +350,8 @@ theorem exists_pauli_normalized_of_scalar_gramSpan_eq_four {Ksub : Submodule ℂ
     rw [hUV_eq B₃]
     exact Ksub.sub_mem (Ksub.sub_mem hB₃K (Ksub.smul_mem _ hA₀)) (Ksub.smul_mem _ hA₁)
   have hli_init : LinearIndependent ℂ
-      ![stackMat4 1 0, stackMat4 0 1, stackMat4 U₂ V₂, stackMat4 U₃ V₃] := by
-    rw [Fintype.linearIndependent_iff]; intro c hc j
-    have hsum : c 0 • stackMat4 1 0 + c 1 • stackMat4 0 1 +
-        c 2 • stackMat4 U₂ V₂ + c 3 • stackMat4 U₃ V₃ = 0 := by
-      simpa [Fin.sum_univ_four, add_assoc] using hc
-    have hmem01 : ∀ a b : ℂ, a • stackMat4 1 0 + b • stackMat4 0 1 ∈ S01 := fun a b ↦
-      S01.add_mem (S01.smul_mem a (Submodule.subset_span (Or.inl rfl)))
-        (S01.smul_mem b (Submodule.subset_span (Or.inr rfl)))
-    rw [hUV_eq B₂, hUV_eq B₃] at hsum
-    have hrew : c 3 • B₃ + c 2 • B₂ +
-        (c 0 - c 2 * ((topBlock4 B₂).trace / 4) - c 3 * ((topBlock4 B₃).trace / 4)) •
-          stackMat4 1 0 +
-        (c 1 - c 2 * ((botBlock4 B₂).trace / 4) - c 3 * ((botBlock4 B₃).trace / 4)) •
-          stackMat4 0 1 = 0 := by rw [← hsum]; module
-    have hc3 : c 3 = 0 := by
-      by_contra hne
-      have hB₃mem : c 3 • B₃ ∈ S012 := by
-        rw [show c 3 • B₃ = -(c 2 • B₂ +
-            ((c 0 - c 2 * ((topBlock4 B₂).trace / 4) - c 3 * ((topBlock4 B₃).trace / 4)) •
-              stackMat4 1 0 +
-            (c 1 - c 2 * ((botBlock4 B₂).trace / 4) - c 3 * ((botBlock4 B₃).trace / 4)) •
-              stackMat4 0 1)) from eq_neg_of_add_eq_zero_left (by rw [← hrew]; abel)]
-        exact S012.neg_mem (S012.add_mem
-          (Submodule.mem_sup_right
-            (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self B₂)))
-          (Submodule.mem_sup_left (hmem01 _ _)))
-      exact hB₃not (by simpa [inv_smul_smul₀ hne] using S012.smul_mem (c 3)⁻¹ hB₃mem)
-    rw [hc3, zero_smul, zero_add, zero_mul, sub_zero, zero_mul, sub_zero] at hrew
-    have hc2 : c 2 = 0 := by
-      by_contra hne
-      have hB₂mem : c 2 • B₂ ∈ S01 := by
-        rw [show c 2 • B₂ = -((c 0 - c 2 * ((topBlock4 B₂).trace / 4)) • stackMat4 1 0 +
-            (c 1 - c 2 * ((botBlock4 B₂).trace / 4)) • stackMat4 0 1) from
-          eq_neg_of_add_eq_zero_left (by rw [← hrew]; abel)]
-        exact S01.neg_mem (hmem01 _ _)
-      exact hB₂not (by simpa [inv_smul_smul₀ hne] using S01.smul_mem (c 2)⁻¹ hB₂mem)
-    rw [hc2, zero_smul, zero_add, zero_mul, sub_zero, zero_mul, sub_zero] at hrew
-    have h01 := Fintype.linearIndependent_iff.mp hli01 ![c 0, c 1]
-      (by simpa [Fin.sum_univ_two] using hrew)
-    fin_cases j; exacts [h01 0, h01 1, hc2, hc3]
+      ![stackMat4 1 0, stackMat4 0 1, stackMat4 U₂ V₂, stackMat4 U₃ V₃] :=
+    linearIndependent_traceless_stack_sp hli01 hB₂not hB₃not
   have hno := no_common_eig_of_pauli_li hrank hA₀ hA₁ hA₂K hA₃K hli_init
   have hmemT_block : ∀ U V : Mat4, stackMat4 U V ∈ Ksub → U ∈ T ∧ V ∈ T := by
     intro U V hUV
@@ -383,28 +439,7 @@ theorem exists_pauli_normalized_of_scalar_gramSpan_eq_four {Ksub : Submodule ℂ
          change N *ᵥ v = (c * μ) • v
          rw [hNc, smul_mulVec]
          simpa [smul_smul] using congrArg (c • ·) hveig.apply_eq_smul⟩⟩
-  have hli_new : LinearIndependent ℂ
-      ![stackMat4 1 0, stackMat4 0 1, stackMat4 M N, stackMat4 L M] := by
-    rw [Fintype.linearIndependent_iff]; intro c hc j
-    have h1 : c 0 • stackMat4 1 0 + c 1 • stackMat4 0 1 +
-        c 2 • stackMat4 M N + c 3 • stackMat4 L M = 0 := by
-      simpa [Fin.sum_univ_four, add_assoc] using hc
-    rw [hA₂_eq, hA₃_eq] at h1
-    have h1' : c 0 • stackMat4 1 0 + c 1 • stackMat4 0 1 +
-        (c 2 * α₂ + c 3 * α₃) • stackMat4 U₂ V₂ +
-        (c 2 * β₂ + c 3 * β₃) • stackMat4 U₃ V₃ = 0 := by rw [← h1]; module
-    have hlin := Fintype.linearIndependent_iff.mp hli_init
-      ![c 0, c 1, c 2 * α₂ + c 3 * α₃, c 2 * β₂ + c 3 * β₃]
-      (by simpa [Fin.sum_univ_four, add_assoc] using h1')
-    have hl2 : c 2 * α₂ + c 3 * α₃ = 0 := hlin 2
-    have hl3 : c 2 * β₂ + c 3 * β₃ = 0 := hlin 3
-    have hc2 : c 2 = 0 := (mul_eq_zero.mp (by
-      linear_combination β₃ * hl2 - α₃ * hl3 :
-        c 2 * (α₂ * β₃ - β₂ * α₃) = 0)).resolve_right hdet_ne
-    have hc3 : c 3 = 0 := (mul_eq_zero.mp (by
-      linear_combination α₂ * hl3 - β₂ * hl2 :
-        c 3 * (α₂ * β₃ - β₂ * α₃) = 0)).resolve_right hdet_ne
-    fin_cases j; exacts [hlin 0, hlin 1, hc2, hc3]
+  have hli_new := linearIndependent_stack_change_sp hli_init hA₂_eq hA₃_eq hdet_ne
   have hLMN_T₀ : L ∈ T₀ ∧ M ∈ T₀ ∧ N ∈ T₀ :=
     ⟨T₀.add_mem (T₀.smul_mem α₃ ⟨hU₂T, htr0 _⟩)
         (T₀.smul_mem β₃ ⟨hU₃T, htr0 _⟩),

@@ -59,7 +59,7 @@ private lemma kill_rank_four {Ksub : Submodule ℂ Mat84}
   have hAv : stackMat4 U V *ᵥ v = 0 := (stackMat4_mulVec_eq_zero_iff U V v).mpr ⟨hU, hV⟩
   have hrn := LinearMap.finrank_range_add_finrank_ker (stackMat4 U V).mulVecLin
   rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  change (stackMat4 U V).rank + _ = 4 at hrn
+  simp only [Matrix.finrank_range_mulVecLin] at hrn; change (stackMat4 U V).rank + _ = 4 at hrn
   rw [hrank _ hmem hne] at hrn
   exact hv ((Submodule.mem_bot ℂ).mp
     ((Submodule.finrank_eq_zero.mp (by omega) : LinearMap.ker (stackMat4 U V).mulVecLin = ⊥) ▸ hAv))
@@ -174,6 +174,147 @@ theorem exists_nonzero_root_quadMat {t : Fin 4 → ℝ} (ht_pos : ∀ j, 0 < t j
 
 /-! ### Normal-form reduction for one-dimensional quotients (4B-0a) -/
 
+/-- Linear independence of \(\{I_4, P^2, L, N\}\) in the normal form, from the constant-rank
+property. -/
+private lemma linearIndependent_normalForm_bq {Ksub : Submodule ℂ Mat84}
+    (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
+    {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) (hp_inj : Function.Injective p) {L N : Mat4}
+    (hA₀ : stackMat4 1 0 ∈ Ksub) (hA₁ : stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub) :
+    let P : Mat4 := diagonal fun j ↦ (p j : ℂ)
+    let Pinv : Mat4 := diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)
+    let Dt : Mat4 := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
+    stackMat4 Dt (Pinv * L) ∈ Ksub → stackMat4 N Pinv ∈ Ksub →
+    (∀ r₀ r₁ c₂ c₃ : ℂ, (c₂ ≠ 0 ∨ c₃ ≠ 0) →
+      r₀ • stackMat4 1 0 + r₁ • stackMat4 0 P +
+        c₂ • stackMat4 Dt (Pinv * L) + c₃ • stackMat4 N Pinv ≠ 0) →
+    LinearIndependent ℂ ![(1 : Mat4), Dt, L, N] := by
+  intro P Pinv Dt hB₂_mem hB₃_mem hB23_ne
+  have hPinvP : Pinv * P = 1 := diagonal_inv_mul_ofReal fun j ↦ (hp_pos j).ne'
+  have hDt_eq : Dt = P * P := by simp only [Dt, P, diagonal_mul_diagonal, sq, Complex.ofReal_mul]
+  have hPinvDt : Pinv * Dt = P := by rw [hDt_eq, ← mul_assoc, hPinvP, one_mul]
+  have ht_pos : ∀ j : Fin 4, 0 < p j ^ 2 := fun j ↦ sq_pos_of_pos (hp_pos j)
+  have ht_inj : Function.Injective (fun j ↦ p j ^ 2) := fun i j h ↦ by
+    have h1 : (p i - p j) * (p i + p j) = 0 := by linarith
+    rcases mul_eq_zero.mp h1 with h2 | h2
+    · exact hp_inj (sub_eq_zero.mp h2)
+    · linarith [hp_pos i, hp_pos j]
+  rw [Fintype.linearIndependent_iff]; intro c hc
+  have hsum : c 0 • (1 : Mat4) + c 1 • Dt + c 2 • L + c 3 • N = 0 := by
+    simpa [Fin.sum_univ_four, add_assoc] using hc
+  have hB23_stack : ∀ r₀ r₁ c₂ c₃ : ℂ,
+      r₀ • stackMat4 1 0 + r₁ • stackMat4 0 P +
+        c₂ • stackMat4 Dt (Pinv * L) + c₃ • stackMat4 N Pinv =
+      stackMat4 (r₀ • 1 + c₂ • Dt + c₃ • N) (r₁ • P + c₂ • (Pinv * L) + c₃ • Pinv) :=
+    fun r₀ r₁ c₂ c₃ ↦ by ext i j; by_cases hi : i.val < 4 <;> simp [stackMat4, hi]
+  have hc23_zero : c 2 = 0 ∧ c 3 = 0 := by
+    by_cases hc2 : c 2 = 0
+    · refine ⟨hc2, ?_⟩
+      by_contra hc3
+      have hN : N = (-(c 0 / c 3)) • (1 : Mat4) + (-(c 1 / c 3)) • Dt := by
+        rw [hc2, zero_smul, add_zero] at hsum
+        have h1 : c 3 • N = -(c 0 • 1 + c 1 • Dt) := eq_neg_of_add_eq_zero_right hsum
+        have h2 := congrArg ((c 3)⁻¹ • ·) h1
+        simp only [smul_smul, inv_mul_cancel₀ hc3, one_smul, smul_neg, smul_add] at h2
+        rw [h2]; simp only [div_eq_inv_mul, neg_smul]; abel
+      let e₀ : Fin 4 → ℂ := Pi.single 0 1
+      have he₀ : e₀ ≠ 0 := fun h0 ↦ (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa [e₀] using congrFun h0 0)
+      let r₀ : ℂ := c 0 / c 3 + (c 1 / c 3) * ((p 0 ^ 2 : ℝ) : ℂ)
+      let r₁ : ℂ := -(((p 0 ^ 2)⁻¹ : ℝ) : ℂ)
+      have hmem := Ksub.add_mem (Ksub.add_mem (Ksub.add_mem (Ksub.smul_mem r₀ hA₀)
+        (Ksub.smul_mem r₁ hA₁)) (Ksub.smul_mem 0 hB₂_mem)) (Ksub.smul_mem 1 hB₃_mem)
+      have hne := hB23_ne r₀ r₁ 0 1 (Or.inr one_ne_zero)
+      rw [hB23_stack] at hmem hne
+      refine kill_rank_four hrank hmem hne he₀ ?_ ?_
+      · rw [zero_smul, add_zero, one_smul, hN]
+        ext i; by_cases hi : i = 0
+        · subst hi; simp [e₀, r₀, Dt]; ring
+        · simp [e₀, hi, Dt, one_apply_ne hi]
+      · rw [zero_smul, add_zero, one_smul]
+        ext i; by_cases hi : i = 0
+        · subst hi
+          have hp0 : (p 0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hp_pos 0).ne'
+          simp only [e₀, r₁, P, Pinv, add_mulVec, smul_mulVec, mulVec_diagonal, Pi.add_apply,
+            Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one, Pi.zero_apply]
+          push_cast; field_simp [hp0]; ring
+        · simp [e₀, hi, P, Pinv]
+    · by_cases hc3 : c 3 = 0
+      · exfalso
+        have hL : L = (-(c 0 / c 2)) • (1 : Mat4) + (-(c 1 / c 2)) • Dt := by
+          rw [hc3, zero_smul, add_zero] at hsum
+          have h1 : c 2 • L = -(c 0 • 1 + c 1 • Dt) := eq_neg_of_add_eq_zero_right hsum
+          have h2 := congrArg ((c 2)⁻¹ • ·) h1
+          simp only [smul_smul, inv_mul_cancel₀ hc2, one_smul, smul_neg, smul_add] at h2
+          rw [h2]; simp only [div_eq_inv_mul, neg_smul]; abel
+        let e₀ : Fin 4 → ℂ := Pi.single 0 1
+        have he₀ : e₀ ≠ 0 := fun h0 ↦
+          (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa [e₀] using congrFun h0 0)
+        let r₀ : ℂ := -((p 0 ^ 2 : ℝ) : ℂ)
+        let r₁ : ℂ := (c 0 / c 2) * (((p 0 ^ 2)⁻¹ : ℝ) : ℂ) + c 1 / c 2
+        have hmem := Ksub.add_mem (Ksub.add_mem (Ksub.add_mem (Ksub.smul_mem r₀ hA₀)
+          (Ksub.smul_mem r₁ hA₁)) (Ksub.smul_mem 1 hB₂_mem)) (Ksub.smul_mem 0 hB₃_mem)
+        have hne := hB23_ne r₀ r₁ 1 0 (Or.inl one_ne_zero)
+        rw [hB23_stack] at hmem hne
+        refine kill_rank_four hrank hmem hne he₀ ?_ ?_
+        · rw [zero_smul, add_zero, one_smul]
+          ext i; by_cases hi : i = 0
+          · subst hi; simp [e₀, r₀, Dt]
+          · simp [e₀, hi, Dt, one_apply_ne hi]
+        · rw [zero_smul, add_zero, one_smul, hL, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
+            Matrix.mul_one, hPinvDt]
+          ext i; by_cases hi : i = 0
+          · subst hi
+            have hp0 : (p 0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hp_pos 0).ne'
+            simp only [e₀, r₁, P, Pinv, add_mulVec, smul_mulVec, mulVec_diagonal, Pi.add_apply,
+              Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one, Pi.zero_apply]
+            push_cast; field_simp [hp0]; ring
+          · simp [e₀, hi, P, Pinv]
+      · exfalso
+        let lam : ℂ := -(c 3 / c 2); let a : ℂ := -(c 0 / c 2); let b : ℂ := -(c 1 / c 2)
+        have hlam : lam ≠ 0 := neg_ne_zero.mpr (div_ne_zero hc3 hc2)
+        have hL : L = lam • N + a • (1 : Mat4) + b • Dt := by
+          have h1 : c 2 • L = -(c 0 • 1 + c 1 • Dt + c 3 • N) :=
+            eq_neg_of_add_eq_zero_right (by rw [← hsum]; abel)
+          have h2 := congrArg ((c 2)⁻¹ • ·) h1
+          simp only [smul_smul, inv_mul_cancel₀ hc2, one_smul, smul_neg, smul_add] at h2
+          rw [h2]; simp only [lam, a, b, div_eq_inv_mul, neg_smul]; abel
+        obtain ⟨w, hw_ne, v, hv_ne, hMv⟩ := exists_nonzero_root_quadMat ht_pos hlam N
+        let M : Mat4 := (w ^ 2 + w * a) • (1 : Mat4) + (w * lam) • N + lam • Dt
+        have hMv' : M *ᵥ v = 0 := hMv
+        let r₀ : ℂ := w ^ 2 + w * a
+        let r₁ : ℂ := lam ^ 2 / w - lam * b
+        have hmem := Ksub.add_mem (Ksub.add_mem (Ksub.add_mem (Ksub.smul_mem r₀ hA₀)
+          (Ksub.smul_mem r₁ hA₁)) (Ksub.smul_mem lam hB₂_mem)) (Ksub.smul_mem (w * lam) hB₃_mem)
+        have hne := hB23_ne r₀ r₁ lam (w * lam) (Or.inl hlam)
+        rw [hB23_stack] at hmem hne
+        refine kill_rank_four hrank hmem hne hv_ne ?_ ?_
+        · rw [show r₀ • (1 : Mat4) + lam • Dt + (w * lam) • N = M by simp only [M, r₀]; abel]
+          exact hMv'
+        · have hbot : r₁ • P + lam • (Pinv * L) + (w * lam) • Pinv = (lam / w) • (Pinv * M) := by
+            rw [hL]
+            simp only [M, r₁, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one, hPinvDt]
+            rw [show (lam ^ 2 / w - lam * b) • P +
+                lam • (lam • (Pinv * N) + a • Pinv + b • P) + (w * lam) • Pinv =
+                ((lam ^ 2 / w) • P + (lam * a + w * lam) • Pinv + (lam * lam) • (Pinv * N)) by
+                module]
+            rw [show (lam / w) • ((w ^ 2 + w * a) • Pinv + (w * lam) • (Pinv * N) + lam • P) =
+                ((lam / w * lam) • P + (lam / w * (w ^ 2 + w * a)) • Pinv +
+                  (lam / w * (w * lam)) • (Pinv * N)) by module]
+            have e1 : lam / w * lam = lam ^ 2 / w := by field_simp
+            have e2 : lam / w * (w ^ 2 + w * a) = lam * a + w * lam := by field_simp; ring
+            have e3 : lam / w * (w * lam) = lam * lam := by field_simp
+            rw [e1, e2, e3]
+          rw [hbot, smul_mulVec, ← mulVec_mulVec, hMv', mulVec_zero, smul_zero]
+  rw [hc23_zero.1, hc23_zero.2, zero_smul, zero_smul, add_zero, add_zero] at hsum
+  have h00 : c 0 + c 1 * ((p 0 ^ 2 : ℝ) : ℂ) = 0 := by
+    simpa [Dt] using congrFun (congrFun hsum 0) 0
+  have h11 : c 0 + c 1 * ((p 1 ^ 2 : ℝ) : ℂ) = 0 := by
+    simpa [Dt] using congrFun (congrFun hsum 1) 1
+  have hc1 : c 1 = 0 := (mul_eq_zero.mp (by linear_combination h11 - h00 :
+    c 1 * (((p 1 ^ 2 : ℝ) : ℂ) - ((p 0 ^ 2 : ℝ) : ℂ)) = 0)).resolve_right
+    (sub_ne_zero.mpr fun h ↦ (by decide : (1 : Fin 4) ≠ 0) (ht_inj (Complex.ofReal_injective h)))
+  have hc0 : c 0 = 0 := by rw [hc1, zero_mul, add_zero] at h00; exact h00
+  intro j; fin_cases j; exacts [hc0, hc1, hc23_zero.1, hc23_zero.2]
+
 /-- **Normal-form reduction for the \(4\text{B-}0\text{a}\) branch.** Given a constant-rank-\(4\)
 subspace \(K \subseteq M_{8 \times 4}(\mathbb{C})\) containing linearly independent
 \([I_4; 0], [0; P], [U_2; V_2], [U_3; V_3]\) with strictly positive pairwise distinct diagonal
@@ -209,12 +350,6 @@ theorem exists_biquadratic_normalForm_of_oneDim_quotient {Ksub : Submodule ℂ M
     exact hPinvP
   have hDt_eq : Dt = P * P := by simp only [Dt, P, diagonal_mul_diagonal, sq, Complex.ofReal_mul]
   have hPinvDt : Pinv * Dt = P := by rw [hDt_eq, ← mul_assoc, hPinvP, one_mul]
-  have ht_pos : ∀ j : Fin 4, 0 < p j ^ 2 := fun j ↦ sq_pos_of_pos (hp_pos j)
-  have ht_inj : Function.Injective (fun j ↦ p j ^ 2) := fun i j h ↦ by
-    have h1 : (p i - p j) * (p i + p j) = 0 := by linarith
-    rcases mul_eq_zero.mp h1 with h2 | h2
-    · exact hp_inj (sub_eq_zero.mp h2)
-    · linarith [hp_pos i, hp_pos j]
   have hcomb_ne : ∀ r₀ r₁ c₂ c₃ : ℂ, (c₂ ≠ 0 ∨ c₃ ≠ 0) →
       r₀ • stackMat4 1 0 + r₁ • stackMat4 0 P + c₂ • stackMat4 U₂ V₂ + c₃ • stackMat4 U₃ V₃ ≠ 0 :=
     fun r₀ r₁ c₂ c₃ hne h0 ↦ by
@@ -224,7 +359,7 @@ theorem exists_biquadratic_normalForm_of_oneDim_quotient {Ksub : Submodule ℂ M
   have hstack_lin : ∀ r₀ r₁ c₂ c₃ : ℂ,
       r₀ • stackMat4 1 0 + r₁ • stackMat4 0 P + c₂ • stackMat4 U₂ V₂ + c₃ • stackMat4 U₃ V₃ =
       stackMat4 (r₀ • 1 + c₂ • U₂ + c₃ • U₃) (r₁ • P + c₂ • V₂ + c₃ • V₃) := fun r₀ r₁ c₂ c₃ ↦ by
-    ext i j; by_cases hi : i.1 < 4 <;> simp [stackMat4, hi]
+    ext i j; by_cases hi : i.val < 4 <;> simp [stackMat4, hi]
   obtain ⟨a₂, a₃, ha_ne, ha_mem⟩ := hU_dep
   obtain ⟨α₀, α₁, hα_eq⟩ := Submodule.mem_span_pair.mp ha_mem
   obtain ⟨b₂, b₃, hb_ne, hb_mem⟩ := hV_dep
@@ -381,123 +516,8 @@ theorem exists_biquadratic_normalForm_of_oneDim_quotient {Ksub : Submodule ℂ M
     rcases hne with h | h
     · exact mul_ne_zero h (inv_ne_zero hα₁_ne) ((mul_eq_zero.mp h2).resolve_right hdet_ab)
     · exact mul_ne_zero h (inv_ne_zero hβ₀_ne) ((mul_eq_zero.mp h3).resolve_right hdet_ab)
-  refine ⟨L, N, hB₂_mem, hB₃_mem, ?_⟩
-  rw [Fintype.linearIndependent_iff]; intro c hc
-  have hsum : c 0 • (1 : Mat4) + c 1 • Dt + c 2 • L + c 3 • N = 0 := by
-    simpa [Fin.sum_univ_four, add_assoc] using hc
-  have hB23_stack : ∀ r₀ r₁ c₂ c₃ : ℂ,
-      r₀ • stackMat4 1 0 + r₁ • stackMat4 0 P +
-        c₂ • stackMat4 Dt (Pinv * L) + c₃ • stackMat4 N Pinv =
-      stackMat4 (r₀ • 1 + c₂ • Dt + c₃ • N) (r₁ • P + c₂ • (Pinv * L) + c₃ • Pinv) :=
-    fun r₀ r₁ c₂ c₃ ↦ by ext i j; by_cases hi : i.1 < 4 <;> simp [stackMat4, hi]
-  have hc23_zero : c 2 = 0 ∧ c 3 = 0 := by
-    by_cases hc2 : c 2 = 0
-    · refine ⟨hc2, ?_⟩
-      by_contra hc3
-      have hN : N = (-(c 0 / c 3)) • (1 : Mat4) + (-(c 1 / c 3)) • Dt := by
-        rw [hc2, zero_smul, add_zero] at hsum
-        have h1 : c 3 • N = -(c 0 • 1 + c 1 • Dt) := eq_neg_of_add_eq_zero_right hsum
-        have h2 := congrArg ((c 3)⁻¹ • ·) h1
-        simp only [smul_smul, inv_mul_cancel₀ hc3, one_smul, smul_neg, smul_add] at h2
-        rw [h2]; simp only [div_eq_inv_mul, neg_smul]; abel
-      let e₀ : Fin 4 → ℂ := Pi.single 0 1
-      have he₀ : e₀ ≠ 0 := fun h0 ↦ (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa [e₀] using congrFun h0 0)
-      let r₀ : ℂ := c 0 / c 3 + (c 1 / c 3) * ((p 0 ^ 2 : ℝ) : ℂ)
-      let r₁ : ℂ := -(((p 0 ^ 2)⁻¹ : ℝ) : ℂ)
-      have hmem := Ksub.add_mem (Ksub.add_mem (Ksub.add_mem (Ksub.smul_mem r₀ hA₀)
-        (Ksub.smul_mem r₁ hA₁)) (Ksub.smul_mem 0 hB₂_mem)) (Ksub.smul_mem 1 hB₃_mem)
-      have hne := hB23_ne r₀ r₁ 0 1 (Or.inr one_ne_zero)
-      rw [hB23_stack] at hmem hne
-      refine kill_rank_four hrank hmem hne he₀ ?_ ?_
-      · rw [zero_smul, add_zero, one_smul, hN]
-        ext i; by_cases hi : i = 0
-        · subst hi; simp [e₀, r₀, Dt]; ring
-        · simp [e₀, hi, Dt, one_apply_ne hi]
-      · rw [zero_smul, add_zero, one_smul]
-        ext i; by_cases hi : i = 0
-        · subst hi
-          have hp0 : (p 0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hp_pos 0).ne'
-          simp only [e₀, r₁, P, Pinv, add_mulVec, smul_mulVec, mulVec_diagonal, Pi.add_apply,
-            Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one, Pi.zero_apply]
-          push_cast; field_simp [hp0]; ring
-        · simp [e₀, hi, P, Pinv]
-    · by_cases hc3 : c 3 = 0
-      · exfalso
-        have hL : L = (-(c 0 / c 2)) • (1 : Mat4) + (-(c 1 / c 2)) • Dt := by
-          rw [hc3, zero_smul, add_zero] at hsum
-          have h1 : c 2 • L = -(c 0 • 1 + c 1 • Dt) := eq_neg_of_add_eq_zero_right hsum
-          have h2 := congrArg ((c 2)⁻¹ • ·) h1
-          simp only [smul_smul, inv_mul_cancel₀ hc2, one_smul, smul_neg, smul_add] at h2
-          rw [h2]; simp only [div_eq_inv_mul, neg_smul]; abel
-        let e₀ : Fin 4 → ℂ := Pi.single 0 1
-        have he₀ : e₀ ≠ 0 := fun h0 ↦
-          (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa [e₀] using congrFun h0 0)
-        let r₀ : ℂ := -((p 0 ^ 2 : ℝ) : ℂ)
-        let r₁ : ℂ := (c 0 / c 2) * (((p 0 ^ 2)⁻¹ : ℝ) : ℂ) + c 1 / c 2
-        have hmem := Ksub.add_mem (Ksub.add_mem (Ksub.add_mem (Ksub.smul_mem r₀ hA₀)
-          (Ksub.smul_mem r₁ hA₁)) (Ksub.smul_mem 1 hB₂_mem)) (Ksub.smul_mem 0 hB₃_mem)
-        have hne := hB23_ne r₀ r₁ 1 0 (Or.inl one_ne_zero)
-        rw [hB23_stack] at hmem hne
-        refine kill_rank_four hrank hmem hne he₀ ?_ ?_
-        · rw [zero_smul, add_zero, one_smul]
-          ext i; by_cases hi : i = 0
-          · subst hi; simp [e₀, r₀, Dt]
-          · simp [e₀, hi, Dt, one_apply_ne hi]
-        · rw [zero_smul, add_zero, one_smul, hL, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
-            Matrix.mul_one, hPinvDt]
-          ext i; by_cases hi : i = 0
-          · subst hi
-            have hp0 : (p 0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hp_pos 0).ne'
-            simp only [e₀, r₁, P, Pinv, add_mulVec, smul_mulVec, mulVec_diagonal, Pi.add_apply,
-              Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one, Pi.zero_apply]
-            push_cast; field_simp [hp0]; ring
-          · simp [e₀, hi, P, Pinv]
-      · exfalso
-        let lam : ℂ := -(c 3 / c 2); let a : ℂ := -(c 0 / c 2); let b : ℂ := -(c 1 / c 2)
-        have hlam : lam ≠ 0 := neg_ne_zero.mpr (div_ne_zero hc3 hc2)
-        have hL : L = lam • N + a • (1 : Mat4) + b • Dt := by
-          have h1 : c 2 • L = -(c 0 • 1 + c 1 • Dt + c 3 • N) :=
-            eq_neg_of_add_eq_zero_right (by rw [← hsum]; abel)
-          have h2 := congrArg ((c 2)⁻¹ • ·) h1
-          simp only [smul_smul, inv_mul_cancel₀ hc2, one_smul, smul_neg, smul_add] at h2
-          rw [h2]; simp only [lam, a, b, div_eq_inv_mul, neg_smul]; abel
-        obtain ⟨w, hw_ne, v, hv_ne, hMv⟩ := exists_nonzero_root_quadMat ht_pos hlam N
-        let M : Mat4 := (w ^ 2 + w * a) • (1 : Mat4) + (w * lam) • N + lam • Dt
-        have hMv' : M *ᵥ v = 0 := hMv
-        let r₀ : ℂ := w ^ 2 + w * a
-        let r₁ : ℂ := lam ^ 2 / w - lam * b
-        have hmem := Ksub.add_mem (Ksub.add_mem (Ksub.add_mem (Ksub.smul_mem r₀ hA₀)
-          (Ksub.smul_mem r₁ hA₁)) (Ksub.smul_mem lam hB₂_mem)) (Ksub.smul_mem (w * lam) hB₃_mem)
-        have hne := hB23_ne r₀ r₁ lam (w * lam) (Or.inl hlam)
-        rw [hB23_stack] at hmem hne
-        refine kill_rank_four hrank hmem hne hv_ne ?_ ?_
-        · rw [show r₀ • (1 : Mat4) + lam • Dt + (w * lam) • N = M by simp only [M, r₀]; abel]
-          exact hMv'
-        · have hbot : r₁ • P + lam • (Pinv * L) + (w * lam) • Pinv = (lam / w) • (Pinv * M) := by
-            rw [hL]
-            simp only [M, r₁, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one, hPinvDt]
-            rw [show (lam ^ 2 / w - lam * b) • P +
-                lam • (lam • (Pinv * N) + a • Pinv + b • P) + (w * lam) • Pinv =
-                ((lam ^ 2 / w) • P + (lam * a + w * lam) • Pinv + (lam * lam) • (Pinv * N)) by
-                module]
-            rw [show (lam / w) • ((w ^ 2 + w * a) • Pinv + (w * lam) • (Pinv * N) + lam • P) =
-                ((lam / w * lam) • P + (lam / w * (w ^ 2 + w * a)) • Pinv +
-                  (lam / w * (w * lam)) • (Pinv * N)) by module]
-            congr 1; · congr 1
-                       · congr 1; field_simp [hw_ne]
-                       · congr 1; field_simp [hw_ne]; ring
-            · congr 1; field_simp [hw_ne]
-          rw [hbot, smul_mulVec, ← mulVec_mulVec, hMv', mulVec_zero, smul_zero]
-  rw [hc23_zero.1, hc23_zero.2, zero_smul, zero_smul, add_zero, add_zero] at hsum
-  have h00 : c 0 + c 1 * ((p 0 ^ 2 : ℝ) : ℂ) = 0 := by
-    simpa [Dt] using congrFun (congrFun hsum 0) 0
-  have h11 : c 0 + c 1 * ((p 1 ^ 2 : ℝ) : ℂ) = 0 := by
-    simpa [Dt] using congrFun (congrFun hsum 1) 1
-  have hc1 : c 1 = 0 := (mul_eq_zero.mp (by linear_combination h11 - h00 :
-    c 1 * (((p 1 ^ 2 : ℝ) : ℂ) - ((p 0 ^ 2 : ℝ) : ℂ)) = 0)).resolve_right
-    (sub_ne_zero.mpr fun h ↦ (by decide : (1 : Fin 4) ≠ 0) (ht_inj (Complex.ofReal_injective h)))
-  have hc0 : c 0 = 0 := by rw [hc1, zero_mul, add_zero] at h00; exact h00
-  intro j; fin_cases j; exacts [hc0, hc1, hc23_zero.1, hc23_zero.2]
+  exact ⟨L, N, hB₂_mem, hB₃_mem,
+    linearIndependent_normalForm_bq hrank hp_pos hp_inj hA₀ hA₁ hB₂_mem hB₃_mem hB23_ne⟩
 
 /-! ### Degree-1 vertex elimination -/
 
@@ -547,11 +567,11 @@ theorem not_deg1_of_biquadratic_normalForm {Ksub : Submodule ℂ Mat84}
     have hmem := Ksub.add_mem (Ksub.add_mem hB₂ (Ksub.smul_mem c₀ hA₀)) (Ksub.smul_mem c₁ hA₁)
     have hstk : stackMat4 Dt (Pinv * L) + c₀ • stackMat4 1 0 + c₁ • stackMat4 0 P =
         stackMat4 (Dt + c₀ • 1) (Pinv * L + c₁ • P) := by
-      ext i j; by_cases hi : i.1 < 4 <;> simp [stackMat4, hi]
+      ext i j; by_cases hi : i.val < 4 <;> simp [stackMat4, hi]
     rw [hstk] at hmem
     have hne : stackMat4 (Dt + c₀ • 1) (Pinv * L + c₁ • P) ≠ 0 := fun hzero ↦ by
       have htop : Dt + c₀ • 1 = 0 := by
-        ext i j; simpa [stackMat4] using congrFun (congrFun hzero ⟨i.1, by omega⟩) j
+        ext i j; simpa [stackMat4] using congrFun (congrFun hzero ⟨i.val, by omega⟩) j
       have hv1 := congrFun (congrFun htop v₁) v₁
       simp only [Dt, c₀, Matrix.add_apply, diagonal_apply_eq, Matrix.smul_apply, one_apply_eq,
         smul_eq_mul, mul_one, Matrix.zero_apply] at hv1
@@ -576,13 +596,13 @@ theorem not_deg1_of_biquadratic_normalForm {Ksub : Submodule ℂ Mat84}
     have hmem := Ksub.add_mem (Ksub.add_mem hB₃ (Ksub.smul_mem c₀ hA₀)) (Ksub.smul_mem c₁ hA₁)
     have hstk : stackMat4 N Pinv + c₀ • stackMat4 1 0 + c₁ • stackMat4 0 P =
         stackMat4 (N + c₀ • 1) (Pinv + c₁ • P) := by
-      ext i j; by_cases hi : i.1 < 4 <;> simp [stackMat4, hi]
+      ext i j; by_cases hi : i.val < 4 <;> simp [stackMat4, hi]
     rw [hstk] at hmem
     have hne : stackMat4 (N + c₀ • 1) (Pinv + c₁ • P) ≠ 0 := fun hzero ↦ by
       have hbot : Pinv + c₁ • P = 0 := by
         ext i j
-        have h := congrFun (congrFun hzero ⟨i.1 + 4, by omega⟩) j
-        simpa [stackMat4, show ¬ (i.1 + 4 < 4) by omega] using h
+        have h := congrFun (congrFun hzero ⟨i.val + 4, by omega⟩) j
+        simpa [stackMat4, show ¬ (i.val + 4 < 4) by omega] using h
       have hv1 := congrFun (congrFun hbot v₁) v₁
       simp only [Pinv, P, c₁, Matrix.add_apply, diagonal_apply_eq, Matrix.smul_apply, smul_eq_mul,
         Matrix.zero_apply] at hv1

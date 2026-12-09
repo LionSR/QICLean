@@ -57,7 +57,7 @@ theorem amplitude_eq_geom_sum (t : ℕ) (φ : ℝ) (k : Fin (2 ^ t)) :
   rw [amplitude, Fin.sum_univ_eq_sum_range (fun j ↦ exp (2 * Real.pi * I * j * (φ - k / 2 ^ t)))]
   congr 1
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [← Complex.exp_nat_mul]
+  rw [← Complex.exp_natCast_mul]
   congr 1
   ring
 
@@ -74,7 +74,7 @@ theorem dft_conjTranspose_mulVec (φ : ℝ) (y : Config (Qudits (Fin t) 2)) :
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   have hstar : star (invSqrtTwo ^ t) = invSqrtTwo ^ t := by simp
   simp only [conjTranspose_apply, Qubit.dft_apply, star_mul', hstar, Equiv.apply_symm_apply,
-    Complex.star_def, ← Complex.exp_conj, ← Complex.exp_nat_mul]
+    Complex.star_def, ← Complex.exp_conj, ← Complex.exp_natCast_mul]
   rw [mul_mul_mul_comm, ← Complex.exp_add, ← mul_pow, invSqrtTwo_mul_self, inv_pow]
   congr 2
   simp only [map_div₀, map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I, map_pow,
@@ -171,8 +171,8 @@ private theorem offset_injective (t : ℕ) (φ : ℝ) : Function.Injective (offs
   have h' : ((k : ℕ) : ℤ) - k' =
       2 ^ t * (round ((k : ℝ) / 2 ^ t - φ) - round ((k' : ℝ) / 2 ^ t - φ)) := by
     simp only [offset] at h; linarith
-  have hk1 : ((k : ℕ) : ℤ) < 2 ^ t := by exact_mod_cast k.2
-  have hk2 : ((k' : ℕ) : ℤ) < 2 ^ t := by exact_mod_cast k'.2
+  have hk1 : ((k : ℕ) : ℤ) < 2 ^ t := by exact_mod_cast k.isLt
+  have hk2 : ((k' : ℕ) : ℤ) < 2 ^ t := by exact_mod_cast k'.isLt
   have hlt : |((k : ℕ) : ℤ) - k'| < 2 ^ t := by
     rw [abs_lt]; constructor <;> omega
   have hzero : round ((k : ℝ) / 2 ^ t - φ) - round ((k' : ℝ) / 2 ^ t - φ) = 0 := by

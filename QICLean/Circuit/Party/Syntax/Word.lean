@@ -291,11 +291,11 @@ theorem op_sourceAt_mul_piKronecker [Fintype P] {Y Y' : P → Type} [∀ p, Fint
       piKronecker (addPairMatrix hpq α β A) * (sourceAt hpq α β η Y).op := by
   rw [op_sourceAt, op_sourceAt, piKronecker_addPairMatrix]
   ext y x
-  rw [prepMatrix_mul_apply, mul_apply, ← (addPairConfigEquiv hpq α β).symm.sum_comp,
+  rw [prepMatrix_mul_apply, Matrix.mul_apply, ← (addPairConfigEquiv hpq α β).symm.sum_comp,
     Fintype.sum_prod_type]
   simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, Equiv.apply_symm_apply,
     kroneckerMap_apply, prepMatrix_apply, mul_ite, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true, one_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq]
+    Finset.mem_univ, ite_true, Matrix.one_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq]
   exact mul_comm _ _
 
 /-! ### Source lists -/

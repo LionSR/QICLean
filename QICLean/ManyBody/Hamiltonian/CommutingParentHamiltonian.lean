@@ -87,7 +87,7 @@ theorem reindex_place_eq_kronecker_one (g : Config X ≃ R × C) (g₁ : RegionC
   have hq := h₁ (g.symm q)
   have hpq := h₂ (g.symm p) (g.symm q)
   simp only [Equiv.apply_symm_apply] at hp hq hpq
-  simp only [reindex_apply, submatrix_apply, place_apply, kroneckerMap_apply, one_apply,
+  simp only [reindex_apply, submatrix_apply, place_apply, kroneckerMap_apply, Matrix.one_apply,
     hp, hq, Equiv.symm_apply_apply, ← hpq, mul_ite, mul_one, mul_zero]
 
 omit [∀ v, Fintype (X v)] in
@@ -105,7 +105,7 @@ theorem reindex_place_eq_one_kronecker (g : Config X ≃ C × R) (g₁ : RegionC
   have hq := h₁ (g.symm q)
   have hpq := h₂ (g.symm p) (g.symm q)
   simp only [Equiv.apply_symm_apply] at hp hq hpq
-  simp only [reindex_apply, submatrix_apply, place_apply, kroneckerMap_apply, one_apply,
+  simp only [reindex_apply, submatrix_apply, place_apply, kroneckerMap_apply, Matrix.one_apply,
     hp, hq, Equiv.symm_apply_apply, ← hpq, ite_mul, one_mul, zero_mul]
 
 end Coordinates
@@ -191,7 +191,7 @@ theorem reindex_place_right (K : Matrix (RegionConfig X b) (RegionConfig X b) �
     simp only [reindex_apply, submatrix_apply, Equiv.symm_trans_apply, Equiv.symm_symm,
       Equiv.apply_symm_apply] at hpq
     rw [reindex_apply, submatrix_apply, hpq]
-    simp only [liftB, rightKroneckerEmbed_apply, kroneckerMap_apply, one_apply,
+    simp only [liftB, rightKroneckerEmbed_apply, kroneckerMap_apply, Matrix.one_apply,
       Equiv.prodAssoc_symm_apply, Equiv.refl_symm, Equiv.coe_refl, submatrix_id_id]
     split_ifs <;> simp_all
   · simp only [Equiv.trans_apply, tripartiteEquiv_apply, Equiv.prodAssoc_symm_apply,

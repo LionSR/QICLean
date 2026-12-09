@@ -338,8 +338,8 @@ theorem hasDCLBTwoTermForm_of_schmidtRank_eq_two
             mul_comm]
         simp [hstar0, h0]
   have hMleS : M.rank ≤ S.card := by
-    let P : Matrix X S ℂ := Matrix.of fun x i => (b i.1 : X → ℂ) x
-    let Q : Matrix S Y ℂ := Matrix.of fun i y => (Mᵀ *ᵥ star (b i.1 : X → ℂ)) y
+    let P : Matrix X S ℂ := Matrix.of fun x i => (b i.val : X → ℂ) x
+    let Q : Matrix S Y ℂ := Matrix.of fun i y => (Mᵀ *ᵥ star (b i.val : X → ℂ)) y
     have hPQ : M = P * Q := by
       ext x y
       rw [hM_expand x y, Matrix.mul_apply]
@@ -358,16 +358,16 @@ theorem hasDCLBTwoTermForm_of_schmidtRank_eq_two
       rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec]
       change (μ i : ℂ)⁻¹ • (H *ᵥ (b i : X → ℂ)) = (b i : X → ℂ)
       rw [hmul i, smul_smul, inv_mul_cancel₀ hμne, one_smul]
-    have hli : LinearIndependent ℂ (fun i : S => (b i.1 : X → ℂ)) := by
+    have hli : LinearIndependent ℂ (fun i : S => (b i.val : X → ℂ)) := by
       have hli_all : LinearIndependent ℂ (fun i : X => (b i : X → ℂ)) :=
         b.orthonormal.linearIndependent.map' (WithLp.linearEquiv 2 ℂ (X → ℂ)).toLinearMap
           (LinearEquiv.ker _)
-      exact hli_all.comp (fun i : S => i.1) Subtype.val_injective
+      exact hli_all.comp (fun i : S => i.val) Subtype.val_injective
     have hcard_eq : Module.finrank ℂ
         (Submodule.span ℂ ((fun i : X => (b i : X → ℂ)) '' (S : Set X))) = S.card := by
       rw [Set.image_eq_range]
       simpa [Fintype.card_coe] using finrank_span_eq_card hli
-    rw [← hcard_eq]
+    rw [← hcard_eq, ← Matrix.finrank_range_mulVecLin]
     exact Submodule.finrank_mono hsub
   have hScard : S.card = 2 := by omega
   obtain ⟨i₀, i₁, hne, hS_eq⟩ := Finset.card_eq_two.mp hScard

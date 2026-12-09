@@ -178,6 +178,8 @@ theorem densityMatrices_eq_convexHull_pureDensityMatrices :
       exact IsUnitVector.isRankOneOrthogonalProjection_pureStateProj
         (eigenvectorUnitary_isUnitVector hA.1.isHermitian i)
     · have hdecomp := hA.1.eq_sum_eigenvalue_smul_eigenprojector
+      -- Align the two proofs of hermiticity before comparing eigenbases.
+      rw [show hA.1.1 = hA.1.isHermitian from rfl] at hdecomp
       simpa only [w, z, pureStateProj, Complex.coe_smul] using hdecomp.symm
   · exact convexHull_min
       (fun _ hP ↦ IsRankOneOrthogonalProjection.mem_densityMatrices hP)
@@ -326,6 +328,8 @@ theorem directSumDensityMatrices_eq_convexHull_pureDirectSumDensityMatrices :
           simp [w, z, Complex.coe_smul, Pi.single_eq_same]
         _ = A k := by
           have hdecomp := (hA.1 k).eq_sum_eigenvalue_smul_eigenprojector
+          -- Align the two proofs of hermiticity before comparing eigenbases.
+          rw [show (hA.1 k).1 = (hA.1 k).isHermitian from rfl] at hdecomp
           simpa only [pureStateProj] using hdecomp.symm
   · exact convexHull_min
       (pureDirectSumDensityMatrices_subset_directSumDensityMatrices (d := d))

@@ -148,7 +148,7 @@ private lemma posSemidef_l2_opNorm_rpow {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℂ} (hA : A.PosSemidef) {p : ℝ} (hp : 0 < p) :
     ‖A ^ p‖ = ‖A‖ ^ p := by
   let U : Matrix n n ℂ := hA.isHermitian.eigenvectorUnitary
-  have hU : U ∈ unitaryGroup n ℂ := hA.isHermitian.eigenvectorUnitary.2
+  have hU : U ∈ unitaryGroup n ℂ := hA.isHermitian.eigenvectorUnitary.property
   have hU' : Uᴴ ∈ unitaryGroup n ℂ := by
     simpa [star_eq_conjTranspose] using Unitary.star_mem hU
   have hA_eq : A = U * diagonal (fun i ↦ (hA.isHermitian.eigenvalues i : ℂ)) * Uᴴ := by
@@ -199,10 +199,10 @@ private lemma posSemidef_l2_opNorm_rpow {n : Type*} [Fintype n] [DecidableEq n]
 `∏_{i < k} s_i↓(A B) ≤ ∏_{i < k} (s_i↓(A) s_i↓(B))`. -/
 theorem prod_decreasingSort_singularValues_mul_le (A B : Matrix (Fin d) (Fin d) ℂ)
     {k : ℕ} (hk : k ≤ d) :
-    ∏ r : Fin k, TNLean.decreasingSort (singularValues (A * B)) ⟨r.1, lt_of_lt_of_le r.2 hk⟩ ≤
+    ∏ r : Fin k, TNLean.decreasingSort (singularValues (A * B)) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ ≤
       ∏ r : Fin k,
-        (TNLean.decreasingSort (singularValues A) ⟨r.1, lt_of_lt_of_le r.2 hk⟩ *
-          TNLean.decreasingSort (singularValues B) ⟨r.1, lt_of_lt_of_le r.2 hk⟩) := by
+        (TNLean.decreasingSort (singularValues A) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ *
+          TNLean.decreasingSort (singularValues B) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩) := by
   rw [Finset.prod_mul_distrib, ← l2_opNorm_compoundMatrix (A * B) hk,
     ← l2_opNorm_compoundMatrix A hk, ← l2_opNorm_compoundMatrix B hk, compoundMatrix_mul]
   exact norm_mul_le _ _
@@ -378,10 +378,10 @@ theorem IsUnitarilyInvariantNorm.mul_le_abs_mul_opNorm
       simp [compoundMatrix, Matrix.submatrix_smul]
     have hB_bound : ‖compoundMatrix k B‖ ≤ ‖B‖ ^ k := by
       rw [l2_opNorm_compoundMatrix B hk]
-      calc ∏ r : Fin k, TNLean.decreasingSort (singularValues B) ⟨r.1, lt_of_lt_of_le r.2 hk⟩
+      calc ∏ r : Fin k, TNLean.decreasingSort (singularValues B) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩
           ≤ ∏ _r : Fin k, ‖B‖ := by
             refine Finset.prod_le_prod₀ (fun r _ ↦ singularValues_nonneg B _) fun r _ ↦ ?_
-            have h1k : 1 ≤ d := lt_of_le_of_lt (Nat.zero_le _) (lt_of_lt_of_le r.2 hk)
+            have h1k : 1 ≤ d := lt_of_le_of_lt (Nat.zero_le _) (lt_of_lt_of_le r.isLt hk)
             have htop : TNLean.decreasingSort (singularValues B) ⟨0, h1k⟩ = ‖B‖ := by
               have hc1 := l2_opNorm_compoundMatrix B h1k
               have hnorm1 : ‖compoundMatrix 1 B‖ = ‖B‖ := by
@@ -400,7 +400,7 @@ theorem IsUnitarilyInvariantNorm.mul_le_abs_mul_opNorm
                   intro i
                   let I : CompoundIndex d 1 := ⟨{i}, Finset.card_singleton i⟩
                   have hI0 : compoundEmb I 0 = i :=
-                    Finset.mem_singleton.mp (Finset.orderEmbOfFin_mem I.1 I.2 0)
+                    Finset.mem_singleton.mp (Finset.orderEmbOfFin_mem I.val I.property 0)
                   simpa [hI0] using norm_le_pi_norm
                     (fun J : CompoundIndex d 1 ↦
                       ∏ r : Fin 1, (singularValues B (compoundEmb J r) : ℂ)) I
@@ -450,8 +450,8 @@ theorem IsUnitarilyInvariantNorm.mul_le_mul_comm_of_isStarNormal
       spectralRadius ℂ (compoundMatrix k (B * A)) := by
     simp only [spectralRadius, hqspec]
   have hle : (‖compoundMatrix k (A * B)‖₊ : ENNReal) ≤ ‖compoundMatrix k (B * A)‖₊ := by
-    rw [← IsStarNormal.spectralRadius_eq_nnnorm (compoundMatrix k (A * B)), hsr]
-    exact spectralRadius_le_nnnorm (compoundMatrix k (B * A))
+    rw [← IsStarNormal.spectralRadius_eq_nnNorm (compoundMatrix k (A * B)), hsr]
+    simpa [eNorm_eq_nnNorm] using spectralRadius_le_eNorm ℂ (compoundMatrix k (B * A))
   exact_mod_cast hle
 
 /-! ### Wolf Theorem 8.2(6): Araki--Lieb--Thirring inequalities -/
@@ -562,9 +562,9 @@ private lemma l2_opNorm_conj_rpow_le {n : Type*} [Fintype n] [DecidableEq n]
       CFC.rpow_eq_cfc_real (hB.add (PosSemidef.one.smul (by positivity))).nonneg
     simp_rw [hEq, CFC.rpow_eq_cfc_real hB.nonneg]
     let ev := hB.isHermitian.eigenvalues
-    let U : Matrix n n ℂ := hB.isHermitian.eigenvectorUnitary.1
+    let U : Matrix n n ℂ := hB.isHermitian.eigenvectorUnitary.val
     have hUU : U * star U = 1 :=
-      Unitary.mul_star_self_of_mem hB.isHermitian.eigenvectorUnitary.2
+      Unitary.mul_star_self_of_mem hB.isHermitian.eigenvectorUnitary.property
     have hform (k : ℕ) :
         cfc (fun x : ℝ ↦ x ^ p) (B + (1 / ((k : ℝ) + 1)) • (1 : Matrix n n ℂ)) =
           U * diagonal (fun i ↦ (((ev i + 1 / ((k : ℝ) + 1)) ^ p : ℝ) : ℂ)) * star U := by

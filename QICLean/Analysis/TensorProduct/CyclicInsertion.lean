@@ -78,7 +78,7 @@ def piTensor (v : κ → EuclideanSpace ℂ ι) : EuclideanSpace ℂ (κ → ι)
 /-- The product vector as a multilinear map of the family of factors, assembled from the
 coordinate projections. Its value on `v` is `piTensor v` (`piTensorMultilinear_apply`). -/
 private def piTensorCoord :
-    MultilinearMap ℂ (fun _ : κ => EuclideanSpace ℂ ι) (EuclideanSpace ℂ (κ → ι)) :=
+    (κ → EuclideanSpace ℂ ι) →ₘₗ[ℂ] EuclideanSpace ℂ (κ → ι) :=
   (WithLp.linearEquiv 2 ℂ ((κ → ι) → ℂ)).symm.toLinearMap.compMultilinearMap
     (MultilinearMap.pi fun f =>
       (MultilinearMap.mkPiAlgebra ℂ κ ℂ).compLinearMap fun j =>
@@ -92,7 +92,7 @@ private theorem piTensorCoord_apply (v : κ → EuclideanSpace ℂ ι) :
 
 /-- The product vector `⊗ⱼ vⱼ` as a multilinear map of the family `v`. -/
 def piTensorMultilinear :
-    MultilinearMap ℂ (fun _ : κ => EuclideanSpace ℂ ι) (EuclideanSpace ℂ (κ → ι)) where
+    (κ → EuclideanSpace ℂ ι) →ₘₗ[ℂ] EuclideanSpace ℂ (κ → ι) where
   toFun := piTensor
   map_update_add' v i x y := by
     simpa only [piTensorCoord_apply] using piTensorCoord.map_update_add v i x y
@@ -531,7 +531,8 @@ theorem exists_unit_factors_of_piTensor_norm_one {K : ℕ} {α : Type*} [Fintype
     have hprodInv : (∏ i, (‖v i‖ : ℂ)⁻¹) = 1 := by
       rw [Finset.prod_inv_distrib, hprodC, inv_one]
     change EuclideanSpace.piTensorMultilinear (fun i ↦ (‖v i‖ : ℂ)⁻¹ • v i) = _
-    rw [EuclideanSpace.piTensorMultilinear.map_smul_univ, hprodInv, one_smul]
+    simp only [EuclideanSpace.piTensorMultilinear.map_smul_univ, RingHom.id_apply, hprodInv,
+      one_smul]
     rfl
 
 /-- Prefix rank-one identities force a normalized vector to be a product of normalized block

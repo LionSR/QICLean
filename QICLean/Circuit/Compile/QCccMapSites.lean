@@ -238,7 +238,7 @@ private theorem piKronecker_extendOnsiteMatrix {S S' R : Type} [Fintype S] [Fint
   rw [Fintype.prod_equiv e _ (fun t ↦ extendOnsiteMatrix W_idle V t (Sum.rec a b t)
       (Sum.rec a' b' t)) (fun _ ↦ rfl), Fintype.prod_sum_type]
   congr 1; dsimp only [extendOnsiteMatrix]
-  simp only [one_apply, Finset.prod_boole, Finset.mem_univ, true_implies]
+  simp only [Matrix.one_apply, Finset.prod_boole, Finset.mem_univ, true_implies]
   exact if_congr funext_iff.symm rfl rfl
 
 /-- Lifting a sequential site LOCC circuit along `e : S' ≃ S ⊕ R` produces a sequential site LOCC
@@ -297,7 +297,8 @@ theorem IsSequentialSiteLOCC.exists_mapSites [Finite R] {Γ : Geometry S} {Γ' :
       rw [singleSiteMeasureLayer_kraus, singleSiteMeasureLayer_kraus,
         placeSingleSite_single_eq_diagonal, placeSingleSite_single_eq_diagonal]
       ext a b
-      rw [Matrix.diagonal_apply, submatrix_apply, kronecker_apply, Matrix.diagonal_apply, one_apply]
+      rw [Matrix.diagonal_apply, submatrix_apply, kronecker_apply, Matrix.diagonal_apply,
+        Matrix.one_apply]
       have hfst : (ext a).1 s = eSite (a (siteEmb e s)) :=
         extendConfigEquiv_fst e W_idle Y a s
       have heq_ab : a = b ↔ (ext a).1 = (ext b).1 ∧ (ext a).2 = (ext b).2 := by
@@ -622,7 +623,7 @@ namespace Geometry
 def ringToPortRingEquiv (N W : ℕ) [NeZero W] :
     Fin N × Fin W ≃ Fin N ⊕ {p : Fin N × Fin W // p.2 ≠ 0} where
   toFun p := if h : p.2 = 0 then .inl p.1 else .inr ⟨p, h⟩
-  invFun | .inl i => (i, 0) | .inr p => p.1
+  invFun | .inl i => (i, 0) | .inr p => p.val
   left_inv p := by by_cases h : p.2 = 0 <;> simp only [h, ↓reduceDIte]; exact Prod.ext rfl h.symm
   right_inv | .inl _ => by simp | .inr ⟨_, hp⟩ => by simp [hp]
 
@@ -702,8 +703,8 @@ private theorem portZeroEncode_eq_reindex_kronecker (N W d : ℕ) [NeZero W] [Ne
       extendConfigEquiv (Geometry.ringToPortRingEquiv N W) (fun _ ↦ Fin d) (Qudits (Fin N) d)
         ((Equiv.piCongrRight (portRingQuditsEquiv N W d)).symm (ext.symm p)) = p :=
     ext.apply_symm_apply p
-  simp only [mul_apply, conjTranspose_apply, basisInclusion, submatrix_apply, id, one_apply,
-    hbi, ite_and, happly]
+  simp only [Matrix.mul_apply, conjTranspose_apply, basisInclusion, submatrix_apply, id,
+    Matrix.one_apply, hbi, ite_and, happly]
   by_cases hb : b = 0 <;> by_cases hb' : b' = 0 <;> simp [hb, hb', eq_comm]
 
 /-- For `W = 2 * k + 1`, `portZeroEncode N (2 * k + 1) d` coincides with the `portWireEmbedding`
@@ -730,8 +731,8 @@ theorem portZeroEncode_single_zero (N W d : ℕ) [NeZero W] [NeZero d] :
     ext y
     have h0 : portZeroEmbedding N W d 0 = 0 := funext fun ⟨i, w⟩ ↦ by
       simp [portZeroEmbedding_apply]
-    rw [mulVec_single_one, col_apply, basisInclusion, submatrix_apply, id, one_apply,
-      Pi.single_apply, ← h0]
+    rw [mulVec_single_one, col_apply, basisInclusion, submatrix_apply, id,
+      Matrix.one_apply, Pi.single_apply, ← h0]
   rw [hv]
 
 /-- **Zero-overhead `ring` to `portRing` lift for one `QCcc` block.** Preserves `(B, ℓ)`
@@ -748,7 +749,7 @@ theorem IsQCccBlock.exists_portRing_of_ring {N W d B ℓ : ℕ} [NeZero W] [NeZe
       Φ' ∘ₗ portZeroEncode N W d = portZeroEncode N W d ∘ₗ Φ := by
   obtain ⟨Φ₀, hΦ₀, hm₀⟩ := hΦ.exists_mapSites (Geometry.ringToPortRingEquiv N W) (fun _ ↦ Fin d)
     (Geometry.ringToPortRingHom N W) (fun _ ↦ le_rfl) (Finset.empty_subset _)
-    (fun r hr ↦ ⟨by simpa using NeZero.pos d, by simpa using hW r.1 r.2 hr⟩)
+    (fun r hr ↦ ⟨by simpa using NeZero.pos d, by simpa using hW r.val r.property hr⟩)
   refine ⟨(reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight (portRingQuditsEquiv N W d))).toLinearMap ∘ₗ
       Φ₀ ∘ₗ (reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight (portRingQuditsEquiv N W d)).symm).toLinearMap,
     hΦ₀.reindex (portRingQuditsEquiv N W d) (portRingQuditsEquiv N W d), LinearMap.ext fun ρ ↦ ?_⟩
@@ -770,7 +771,7 @@ theorem IsQCccProtocol.exists_portRing_of_ring {N W d B k ℓ : ℕ} [NeZero W] 
       Φ' ∘ₗ portZeroEncode N W d = portZeroEncode N W d ∘ₗ Φ := by
   obtain ⟨Φ₀, hΦ₀, hm₀⟩ := hΦ.exists_mapSites (Geometry.ringToPortRingEquiv N W) (fun _ ↦ Fin d)
     (Geometry.ringToPortRingHom N W) (fun _ ↦ le_rfl) (Finset.empty_subset _)
-    (fun r hr ↦ ⟨by simpa using NeZero.pos d, by simpa using hW r.1 r.2 hr⟩)
+    (fun r hr ↦ ⟨by simpa using NeZero.pos d, by simpa using hW r.val r.property hr⟩)
   refine ⟨(reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight (portRingQuditsEquiv N W d))).toLinearMap ∘ₗ
       Φ₀ ∘ₗ (reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight (portRingQuditsEquiv N W d)).symm).toLinearMap,
     hΦ₀.reindex (portRingQuditsEquiv N W d), LinearMap.ext fun ρ ↦ ?_⟩

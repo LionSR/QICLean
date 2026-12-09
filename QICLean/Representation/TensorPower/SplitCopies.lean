@@ -199,7 +199,7 @@ theorem permOp_leftCopies (σ : Equiv.Perm (Fin m)) :
       splitOp (permOp (copyPerm (Fin q) m) σ) 1 := by
   refine ext_append fun x x' z z' => ?_
   simp only [splitOp_append, permOp_apply_apply, copyPerm_leftCopies_append,
-    append_eq_append_iff, one_apply]
+    append_eq_append_iff, Matrix.one_apply]
   by_cases h1 : copyPerm (Fin q) m σ x' = x <;> by_cases h2 : z' = z <;>
   simp [h1, h2, eq_comm (a := z)]
 
@@ -208,7 +208,7 @@ theorem permOp_rightCopies (τ : Equiv.Perm (Fin r)) :
       splitOp 1 (permOp (copyPerm (Fin q) r) τ) := by
   refine ext_append fun x x' z z' => ?_
   simp only [splitOp_append, permOp_apply_apply, copyPerm_rightCopies_append,
-    append_eq_append_iff, one_apply]
+    append_eq_append_iff, Matrix.one_apply]
   by_cases h1 : x' = x <;> by_cases h2 : copyPerm (Fin q) r τ z' = z <;>
   simp [h1, h2, eq_comm (a := x)]
 
@@ -349,16 +349,16 @@ theorem card_injective_image_eq {S : Finset (Fin q)} (hS : S.card = r) :
       r.factorial := by
   classical
   have e : {z : Fin r → Fin q // Function.Injective z ∧ univ.image z = S} ≃ (Fin r ↪ S) :=
-    { toFun := fun z => ⟨fun j => ⟨z.1 j, by
-          have h := mem_image_of_mem z.1 (mem_univ j)
-          rwa [z.2.2] at h⟩,
-        fun a b h => z.2.1 (congrArg Subtype.val h)⟩
+    { toFun := fun z => ⟨fun j => ⟨z.val j, by
+          have h := mem_image_of_mem z.val (mem_univ j)
+          rwa [z.property.2] at h⟩,
+        fun a b h => z.property.1 (congrArg Subtype.val h)⟩
       invFun := fun f => ⟨fun j => (f j : Fin q),
         fun a b h => f.injective (Subtype.ext h), by
           apply eq_of_subset_of_card_le
           · intro x hx
             obtain ⟨j, -, rfl⟩ := mem_image.mp hx
-            exact (f j).2
+            exact (f j).property
           · rw [hS, card_image_of_injective _ fun a b h => f.injective (Subtype.ext h)]
             simp⟩
       left_inv := fun z => rfl

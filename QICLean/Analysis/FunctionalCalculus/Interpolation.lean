@@ -46,8 +46,8 @@ theorem hsSquare_nonneg (A : Matrix ι ι ℂ) : 0 ≤ hsSquare A :=
 omit [DecidableEq ι] in
 theorem hsSquare_trace (A : Matrix ι ι ℂ) :
     hsSquare A = (trace (A * A.conjTranspose)).re := by
-  simp only [hsSquare, trace, diag, mul_apply, conjTranspose_apply, Complex.re_sum, RCLike.star_def,
-    Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+  simp only [hsSquare, trace, diag, Matrix.mul_apply, conjTranspose_apply, Complex.re_sum,
+    RCLike.star_def, Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
 
 theorem entry_le_op (A : Matrix ι ι ℂ) (i j : ι) : ‖A i j‖ ≤ ‖A‖ := by
   have hh := Matrix.l2_opNorm_mulVec A (EuclideanSpace.single j (1 : ℂ))
@@ -382,7 +382,7 @@ theorem stripProduct_hsSquare_one (U V : unitary (Matrix ι ι ℂ))
   rw [hsSquare_trace]
   simp only [stripProduct, mul_one, conjTranspose_mul, power_conjTranspose, RCLike.star_def,
     Complex.conj_ofReal]
-  congr 1
+  refine congrArg Complex.re ?_
   calc
     _ = trace (power U p (s : ℂ) * (power V r (t : ℂ) * power V r (t : ℂ)) * power U p
         (s : ℂ)) := by
@@ -390,8 +390,8 @@ theorem stripProduct_hsSquare_one (U V : unitary (Matrix ι ι ℂ))
     _ = trace ((power U p (s : ℂ) * power U p (s : ℂ)) * (power V r (t : ℂ) * power V r (t : ℂ))) :=
       trace_mul_cycle _ _ _
     _ = _ := by
-      rw [← power_add, ← power_add]
-      congr 2 <;> push_cast <;> ring_nf
+      rw [← power_add, ← power_add, show (s : ℂ) + s = ((2 * s : ℝ) : ℂ) by push_cast; ring,
+        show (t : ℂ) + t = ((2 * t : ℝ) : ℂ) by push_cast; ring]
 
 end MatrixInterpolation
 

@@ -65,7 +65,7 @@ theorem exists_rankFactorization_of_idempotent
   classical
   let f := P.mulVecLin
   let e : (Fin P.rank → K) ≃ₗ[K] LinearMap.range f :=
-    (Module.finBasisOfFinrankEq K (LinearMap.range f) rfl).equivFun.symm
+    (Module.finBasisOfFinrankEq K (LinearMap.range f) P.finrank_range_mulVecLin).equivFun.symm
   let W := LinearMap.toMatrix' ((LinearMap.range f).subtype.comp e.toLinearMap)
   let V := LinearMap.toMatrix' (e.symm.toLinearMap.comp f.rangeRestrict)
   have hW (x : Fin P.rank → K) : W *ᵥ x = (e x : Fin n → K) := by
@@ -136,7 +136,7 @@ theorem sum_multiplicityBlocks_mul
       ∑ i : n, ∑ j : n, M i j • (A i * B j) := by
   ext a b
   simp only [Matrix.sum_apply, Matrix.mul_apply, of_apply, Finset.sum_mul,
-    Finset.mul_sum, smul_apply, smul_eq_mul]
+    Finset.mul_sum, Matrix.smul_apply, smul_eq_mul]
   rw [Finset.sum_comm]
   conv_lhs =>
     arg 2

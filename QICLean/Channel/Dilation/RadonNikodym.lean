@@ -191,6 +191,49 @@ theorem stinespringV_stinespringBlock
 
 /-! ### Wolf Theorem 2.4 (finite-family supplied Stinespring form) -/
 
+/-- Degenerate input dimension `d' = 0` of the rectangular Radon--Nikodym theorem: every
+operator on the zero space vanishes, so the effect `𝟙_r` placed on one index works. -/
+private theorem radon_nikodym_of_stinespring_inputDim_zero
+    {ι : Type*} [Fintype ι] [Nonempty ι] {d : ℕ}
+    (Tᵢ : ι → Matrix (Fin 0) (Fin 0) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ)
+    (V : Matrix (Fin 0 × Fin r) (Fin d) ℂ) :
+    ∃ P : ι → Matrix (Fin r) (Fin r) ℂ,
+      (∀ i, (P i).PosSemidef) ∧
+      (∑ i, P i = 1) ∧
+      ∀ i A,
+        Tᵢ i A = Vᴴ * Matrix.kroneckerMap (· * ·) A (P i) * V := by
+  classical
+  let i₀ : ι := Classical.choice ‹Nonempty ι›
+  refine ⟨fun i => if i = i₀ then 1 else 0, ?_, ?_, ?_⟩
+  · intro i
+    by_cases hi : i = i₀
+    · simp [hi, Matrix.PosSemidef.one]
+    · simp [hi, Matrix.PosSemidef.zero]
+  · simp [i₀]
+  · intro i A
+    have hA : A = 0 := Subsingleton.elim _ _
+    subst A
+    simp
+
+/-- Splitting the rows of `C` according to a labelling `label` splits `Cᴴ C` accordingly. -/
+private theorem sum_conjTranspose_mul_self_rowRestrict
+    {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ} (label : Fin m → ι)
+    (C : Matrix (Fin m) (Fin r) ℂ) (F : ι → Matrix (Fin m) (Fin r) ℂ)
+    (hF : ∀ i α j, F i α j = if label α = i then C α j else 0) :
+    ∑ i, (F i)ᴴ * F i = Cᴴ * C := by
+  ext j k
+  simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl ?_
+  intro α _
+  rw [Finset.sum_eq_single (label α)]
+  · simp [hF]
+  · intro i _ hi
+    have hne : label α ≠ i := fun h => hi h.symm
+    simp [hF, hne]
+  · intro h
+    exact absurd (Finset.mem_univ (label α)) h
+
 /-- **Wolf Theorem 2.4 (rectangular Radon--Nikodym for quantum instruments).**
 
 Let a finite nonempty family of completely positive linear maps
@@ -222,17 +265,7 @@ theorem IsKrausCP.radon_nikodym_of_stinespring
   classical
   by_cases hd' : d' = 0
   · subst d'
-    let i₀ : ι := Classical.choice ‹Nonempty ι›
-    refine ⟨fun i => if i = i₀ then 1 else 0, ?_, ?_, ?_⟩
-    · intro i
-      by_cases hi : i = i₀
-      · simp [hi, Matrix.PosSemidef.one]
-      · simp [hi, Matrix.PosSemidef.zero]
-    · simp [i₀]
-    · intro i A
-      have hA : A = 0 := Subsingleton.elim _ _
-      subst A
-      simp
+    exact radon_nikodym_of_stinespring_inputDim_zero Tᵢ V
   · let _ : NeZero d' := ⟨hd'⟩
     let s : ι → ℕ := fun i => Classical.choose (hTᵢ i)
     let B₀ : (i : ι) → Fin (s i) → Matrix (Fin d) (Fin d') ℂ :=
@@ -360,19 +393,8 @@ theorem IsKrausCP.radon_nikodym_of_stinespring
                 Matrix.kroneckerMap (· * ·) A ((F i)ᴴ * F i) * stinespringV K
             rw [weighted_stinespring_eq_kraus_sum_gen]
         _ = Vᴴ * Matrix.kroneckerMap (· * ·) A (E i) * V := by rw [hVeq]
-    have hsumE : ∑ i, E i = Cᴴ * C := by
-      ext j k
-      simp only [E, Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl ?_
-      intro α _
-      rw [Finset.sum_eq_single (label α)]
-      · simp [F]
-      · intro i _ hi
-        have hne : label α ≠ i := fun h => hi h.symm
-        simp [F, hne]
-      · intro h
-        exact absurd (Finset.mem_univ (label α)) h
+    have hsumE : ∑ i, E i = Cᴴ * C :=
+      sum_conjTranspose_mul_self_rowRestrict label C F fun _ _ _ ↦ rfl
     have htotalC : ∀ A : Matrix (Fin d') (Fin d') ℂ,
         Vᴴ * Matrix.kroneckerMap (· * ·) A (Cᴴ * C) * V = T A := by
       intro A
@@ -534,10 +556,9 @@ theorem IsCPMap.exists_radon_nikodym
           (∑ i : Fin r₁, (K₁ i)ᴴ * A * (K₁ i)) +
           (∑ j : Fin s, (Lh j)ᴴ * A * (Lh j)) := by
         rw [Fin.sum_univ_add]
-        congr 1 <;>
-        · refine Finset.sum_congr rfl ?_
-          intro i _
-          simp [K, Fin.append_left, Fin.append_right]
+        exact congrArg₂ (· + ·)
+          (Finset.sum_congr rfl fun i _ ↦ by simp [K, Fin.append_left])
+          (Finset.sum_congr rfl fun j _ ↦ by simp [K, Fin.append_right])
       rw [← hSplit, ← stinespring_dual_representation (K := K) (A := A)]
       rfl
     have hT₁_kron : T₁ A =

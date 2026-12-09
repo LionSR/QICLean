@@ -76,8 +76,9 @@ def gateAt [∀ s, DecidableEq (X s)] (b : Γ.Cell) (hY : ∀ s ∉ Γ.cell b, Y
     (g : G (Γ.cell b) X Y) : Layer Γ G X Y where
   cells := {b}
   pairwiseDisjoint := by simp
-  gate x := (Finset.mem_singleton.mp x.2).symm ▸ g
-  onsite s := KrausFamily.single (Equiv.cast (hY s.1 (by simpa using s.2))).toPEquiv.toMatrix
+  gate x := (Finset.mem_singleton.mp x.property).symm ▸ g
+  onsite s :=
+    KrausFamily.single (Equiv.cast (hY s.val (by simpa using s.property))).toPEquiv.toMatrix
 
 omit [Fintype S] [GateFamily G] in
 theorem free_gateAt_iff [∀ s, DecidableEq (X s)] (b : Γ.Cell)
@@ -106,7 +107,7 @@ theorem kraus_gateAt [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, F
   have hcell : ev ((gateAt b hY g).gate default) (i.1 default) (fun v ↦ y v) (fun v ↦ x v) =
       ev g (i.1 ⟨b, Finset.mem_singleton_self b⟩) (fun v ↦ y v) (fun v ↦ x v) := rfl
   have hone : ∀ s : (gateAt b hY g).Free, ((gateAt b hY g).onsite s).op (i.2 s) (y s) (x s) =
-      if cast (hY s.1 ((free_gateAt_iff b hY g s.1).mp s.2)) (y s) = x s then 1 else 0 :=
+      if cast (hY s.val ((free_gateAt_iff b hY g s.val).mp s.property)) (y s) = x s then 1 else 0 :=
     fun s ↦ by simp [gateAt, PEquiv.toMatrix_apply]
   rw [hcell, Finset.prod_congr rfl fun s _ ↦ hone s, Finset.prod_boole, mul_ite, mul_one,
     mul_zero]
@@ -114,7 +115,7 @@ theorem kraus_gateAt [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, F
   · rfl
   · exact absurd (fun v hv ↦ h₁ ⟨v, (free_gateAt_iff b hY g v).mpr hv⟩ (Finset.mem_univ _)) h₂
   · exact absurd (fun (s : (gateAt b hY g).Free) _ ↦
-      h₂ s.1 ((free_gateAt_iff b hY g s.1).mp s.2)) h₁
+      h₂ s.val ((free_gateAt_iff b hY g s.val).mp s.property)) h₁
   · rfl
 
 omit [Fintype S] in
@@ -209,7 +210,7 @@ theorem forall_onsiteOpAt [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀
     (s₀ : S) (hY : ∀ s ≠ s₀, Y s = X s) (A : Matrix (Y s₀) (X s₀) ℂ)
     (hA : P (KrausFamily.single A)) :
     (onsiteOpAt (Γ := Γ) (G := G) s₀ hY A).Forall ev P := by
-  refine ⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun ⟨s, _⟩ ↦ ?_⟩
+  refine ⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun ⟨s, _⟩ ↦ ?_⟩
   change P (KrausFamily.single
     (if h : s = s₀ then h ▸ A else (Equiv.cast (hY s h)).toPEquiv.toMatrix))
   by_cases h : s = s₀
@@ -224,7 +225,7 @@ omit [Fintype S] [GateFamily G] in
 theorem gateCount_onsiteOpAt [∀ s, DecidableEq (X s)] (s₀ : S) (hY : ∀ s ≠ s₀, Y s = X s)
     (A : Matrix (Y s₀) (X s₀) ℂ) : (onsiteOpAt (Γ := Γ) (G := G) s₀ hY A).gateCount = 0 := by
   rw [gateCount, cellCost]
-  exact Fintype.sum_eq_zero _ fun b ↦ absurd b.2 (Finset.notMem_empty _)
+  exact Fintype.sum_eq_zero _ fun b ↦ absurd b.property (Finset.notMem_empty _)
 
 omit [Fintype S] [GateFamily G] in
 /-- The layer of one matrix at one site meets no site. -/
@@ -232,7 +233,7 @@ theorem meets_onsiteOpAt [∀ s, DecidableEq (X s)] (s₀ : S) (hY : ∀ s ≠ s
     (A : Matrix (Y s₀) (X s₀) ℂ) (s : S) :
     (onsiteOpAt (Γ := Γ) (G := G) s₀ hY A).meets s = 0 := by
   rw [meets, cellCost]
-  exact Fintype.sum_eq_zero _ fun b ↦ absurd b.2 (Finset.notMem_empty _)
+  exact Fintype.sum_eq_zero _ fun b ↦ absurd b.property (Finset.notMem_empty _)
 
 /-! ### One operation per step -/
 
@@ -241,12 +242,12 @@ open Classical in
 unchanged there and every member of the onsite family is the identity matrix. The identity is
 read with classical decidability, so that the condition needs no instances. -/
 def IsIdentityAt (L : Layer Γ G X Y) (s : L.Free) : Prop :=
-  ∃ h : Y s.1 = X s.1, ∀ i y x, (L.onsite s).op i y x = if cast h y = x then 1 else 0
+  ∃ h : Y s.val = X s.val, ∀ i y x, (L.onsite s).op i y x = if cast h y = x then 1 else 0
 
 omit [Fintype S] [GateFamily G] in
 /-- An onsite family of identity matrices between equal basis types acts as the identity. -/
-theorem isIdentityAt_of_op_eq {L : Layer Γ G X Y} (s : L.Free) [DecidableEq (X s.1)]
-    (h : Y s.1 = X s.1) (hop : ∀ i, (L.onsite s).op i = (Equiv.cast h).toPEquiv.toMatrix) :
+theorem isIdentityAt_of_op_eq {L : Layer Γ G X Y} (s : L.Free) [DecidableEq (X s.val)]
+    (h : Y s.val = X s.val) (hop : ∀ i, (L.onsite s).op i = (Equiv.cast h).toPEquiv.toMatrix) :
     L.IsIdentityAt s :=
   ⟨h, fun i y x ↦ by
     rw [hop, PEquiv.toMatrix_apply]

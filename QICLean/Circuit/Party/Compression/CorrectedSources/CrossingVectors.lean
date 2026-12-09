@@ -34,7 +34,7 @@ crossing sources. Source: Theorem 5.2, `04-compression.tex`, lines 409–416. -/
 noncomputable def crossingSlots (w : SourceCircuit X Y) (S : Finset w.sourceLocations) :
     Finset (Fin (partialSlots (correctedMask w S) w).length) :=
   Finset.univ.filter fun i ↦
-    let e := (partialSlotEquiv (correctedMask w S) w i).1
+    let e := (partialSlotEquiv (correctedMask w S) w i).val
     correctedMask w S (w.endpoints e).1 ≠ correctedMask w S (w.endpoints e).2
 
 /-- A free slot is either a slot of a corrected source or a crossing slot. -/
@@ -53,7 +53,7 @@ theorem disjoint_selectedPartialSlots_crossingSlots (w : SourceCircuit X Y)
     Disjoint (selectedPartialSlots (correctedMask w S) w S) (w.crossingSlots S) := by
   classical
   refine Finset.disjoint_left.mpr fun i hi hc ↦ ?_
-  let e := (partialSlotEquiv (correctedMask w S) w i).1
+  let e := (partialSlotEquiv (correctedMask w S) w i).val
   have he : e ∈ S := (mem_selectedPartialSlots _ _ _ _).mp hi
   have hleft : correctedMask w S (w.endpoints e).1 = true := by
     simp only [correctedMask, decide_eq_true_eq, GateIncidence.mem_correctedParties]
@@ -67,7 +67,7 @@ theorem disjoint_selectedPartialSlots_crossingSlots (w : SourceCircuit X Y)
 Source: `04-compression.tex`, lines 409–420. -/
 noncomputable def crossingSlotBasis (w : SourceCircuit X Y) (S : Finset w.sourceLocations)
     (i : w.crossingSlots S) (side : Bool) : Type :=
-  if correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).1).1 = side then
+  if correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).val).1 = side then
     (partialSlotBases (correctedMask w S) w).left i
   else (partialSlotBases (correctedMask w S) w).right i
 
@@ -90,7 +90,7 @@ noncomputable def crossingSlotEquiv (w : SourceCircuit X Y) (S : Finset w.source
     ((partialSlotBases (correctedMask w S) w).left i ×
       (partialSlotBases (correctedMask w S) w).right i) ≃
         w.crossingSlotBasis S i true × w.crossingSlotBasis S i false :=
-  if h : correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).1).1 = true
+  if h : correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).val).1 = true
   then
     (Equiv.cast (by simp [crossingSlotBasis, h])).prodCongr
       (Equiv.cast (by simp [crossingSlotBasis, h]))
@@ -103,7 +103,7 @@ noncomputable def crossingSlotEquiv (w : SourceCircuit X Y) (S : Finset w.source
 one and its exterior coordinate the right one. -/
 theorem crossingSlotEquiv_apply_of_left (w : SourceCircuit X Y) (S : Finset w.sourceLocations)
     (i : w.crossingSlots S)
-    (h : correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).1).1 = true)
+    (h : correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).val).1 = true)
     (x : (partialSlotBases (correctedMask w S) w).left i ×
       (partialSlotBases (correctedMask w S) w).right i) :
     w.crossingSlotEquiv S i x =
@@ -115,7 +115,7 @@ theorem crossingSlotEquiv_apply_of_left (w : SourceCircuit X Y) (S : Finset w.so
 right one and its exterior coordinate the left one. -/
 theorem crossingSlotEquiv_apply_of_right (w : SourceCircuit X Y) (S : Finset w.sourceLocations)
     (i : w.crossingSlots S)
-    (h : ¬correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).1).1 = true)
+    (h : ¬correctedMask w S (w.endpoints (partialSlotEquiv (correctedMask w S) w i).val).1 = true)
     (x : (partialSlotBases (correctedMask w S) w).left i ×
       (partialSlotBases (correctedMask w S) w).right i) :
     w.crossingSlotEquiv S i x =

@@ -151,7 +151,7 @@ identity elsewhere. -/
 def productLayer (c : (overlapGraph T).Coloring (Fin m)) (g : (k : κ) → G (T k) X X)
     (i : Fin m) : Layer (Geometry.ofSupports T) G X X :=
   Layer.ofCells (Γ := Geometry.ofSupports T) (colourClass c i) (pairwiseDisjoint_colourClass c i)
-    fun b ↦ g b.1
+    fun b ↦ g b.val
 
 /-- **The product-formula circuit**: `n` sweeps, each the `m` colour layers in order. -/
 def productCircuit (c : (overlapGraph T).Coloring (Fin m)) (g : (k : κ) → G (T k) X X)
@@ -177,7 +177,7 @@ omit [∀ s, Fintype (X s)] [Fintype S] in
 private theorem nonempty_index_productLayer (hg : ∀ k, Nonempty (GateFamily.Outcome (g k))) :
     ∀ L ∈ (colourSweeps n m).map (productLayer c g), Nonempty L.Index := fun L hL ↦ by
   obtain ⟨i, -, rfl⟩ := List.mem_map.mp hL
-  exact Layer.nonempty_index_ofCells (Γ := Geometry.ofSupports T) _ _ _ fun b ↦ hg b.1
+  exact Layer.nonempty_index_ofCells (Γ := Geometry.ofSupports T) _ _ _ fun b ↦ hg b.val
 
 /-- When every gate has an outcome, the product-formula circuit has `n |κ|` gates. -/
 theorem gateCount_productCircuit (hg : ∀ k, Nonempty (GateFamily.Outcome (g k))) :
@@ -232,14 +232,14 @@ private theorem kraus_productLayer_single (i : Fin m)
     (productLayer (G := KrausGate) c (fun k ↦ KrausFamily.single (V k)) i).kraus KrausGate.ev p =
       ((colourClass c i).toList.map fun k ↦ place (T k) (V k)).reverse.prod := by
   let e : {k // k ∈ (colourClass c i).toList} → {k // k ∈ colourClass c i} :=
-    fun k ↦ ⟨k.1, Finset.mem_toList.mp k.2⟩
+    fun k ↦ ⟨k.val, Finset.mem_toList.mp k.property⟩
   have he : Function.Injective e := fun a b hab ↦
     Subtype.ext (by simpa [e] using congrArg Subtype.val hab)
   refine (Layer.kraus_ofCells (Γ := Geometry.ofSupports T) KrausGate.ev _ _ _
     ((colourClass c i).toList.attach.map e).reverse
     (List.nodup_reverse.mpr ((List.nodup_attach.mpr (Finset.nodup_toList _)).map he))
     (fun b ↦ List.mem_reverse.mpr (List.mem_map.mpr
-      ⟨⟨b.1, Finset.mem_toList.mpr b.2⟩, List.mem_attach _ _, rfl⟩)) p).trans ?_
+      ⟨⟨b.val, Finset.mem_toList.mpr b.property⟩, List.mem_attach _ _, rfl⟩)) p).trans ?_
   rw [List.map_reverse, List.map_map, ← List.map_reverse]
   rw [List.map_reverse]
   congr 1
@@ -337,7 +337,7 @@ theorem forall_isUnitary_trotterCircuit (t : ℝ) (n : ℕ) :
   refine Circuit.forall_seq _ _ fun L hL ↦ ?_
   obtain ⟨i, -, rfl⟩ := List.mem_map.mp hL
   exact Layer.forall_ofCells _ (fun {_} _ _ ↦ KrausFamily.isUnitary_single (one_mem _)) _ _ _
-    fun b ↦ KrausFamily.isUnitary_single (hermitianUnitaryPath_mem_unitary (hh b.1) _)
+    fun b ↦ KrausFamily.isUnitary_single (hermitianUnitaryPath_mem_unitary (hh b.val) _)
 
 /-- **The light cone of the Trotter circuit.** -/
 theorem dual_trotterCircuit_mem_supportedOperators (t : ℝ) (n : ℕ) {R : Finset S}

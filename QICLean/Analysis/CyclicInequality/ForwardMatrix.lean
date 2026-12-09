@@ -40,7 +40,7 @@ noncomputable def forwardMatrix (s : ℝ) : Matrix (ZMod N) (ZMod N) ℝ :=
   fun i j ↦
     (s - (m : ℝ)) * (if j = i then 1 else 0)
       + ∑ k : Fin m,
-          if j = i + ((k.1 + 1 : ℕ) : ZMod N) then 1 else 0
+          if j = i + ((k.val + 1 : ℕ) : ZMod N) then 1 else 0
 
 omit [NeZero N] in
 @[simp]
@@ -48,7 +48,7 @@ theorem forwardMatrix_apply (s : ℝ) (i j : ZMod N) :
     forwardMatrix N m s i j =
       (s - (m : ℝ)) * (if j = i then 1 else 0)
         + ∑ k : Fin m,
-            if j = i + ((k.1 + 1 : ℕ) : ZMod N) then 1 else 0 :=
+            if j = i + ((k.val + 1 : ℕ) : ZMod N) then 1 else 0 :=
   rfl
 
 /-- Matrix multiplication by the forward cyclic matrix is exactly the
@@ -156,8 +156,8 @@ theorem forwardMatrix_transpose_mulVec_one (s : ℝ) :
   rw [Finset.sum_comm]
   have hshift (k : Fin m) :
       ∑ j : ZMod N,
-        (if i = j + ((k.1 + 1 : ℕ) : ZMod N) then (1 : ℝ) else 0) = 1 :=
-    sum_ite_eq_add_right N ((k.1 + 1 : ℕ) : ZMod N) i
+        (if i = j + ((k.val + 1 : ℕ) : ZMod N) then (1 : ℝ) else 0) = 1 :=
+    sum_ite_eq_add_right N ((k.val + 1 : ℕ) : ZMod N) i
   simp_rw [hshift]
   simp
 
@@ -226,7 +226,7 @@ private theorem map_forwardMatrix_mulVec (s : ℝ) (x : ZMod N → ℂ) :
     (forwardMatrix N m s).map Complex.ofRealHom *ᵥ x =
       fun i ↦
         ((s - (m : ℝ) : ℝ) : ℂ) * x i +
-          ∑ k : Fin m, x (i + ((k.1 + 1 : ℕ) : ZMod N)) := by
+          ∑ k : Fin m, x (i + ((k.val + 1 : ℕ) : ZMod N)) := by
   classical
   funext i
   simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, forwardMatrix_apply,
@@ -332,10 +332,10 @@ theorem dft_map_forwardMatrix_mulVec (s : ℝ) (x : ZMod N → ℂ)
   have haction :
       (fun i ↦
         ((s - (m : ℝ) : ℝ) : ℂ) * x i +
-          ∑ k : Fin m, x (i + ((k.1 + 1 : ℕ) : ZMod N))) =
+          ∑ k : Fin m, x (i + ((k.val + 1 : ℕ) : ZMod N))) =
         ((s - (m : ℝ) : ℝ) : ℂ) • x +
           ∑ k : Fin m,
-            (fun i ↦ x (i + ((k.1 + 1 : ℕ) : ZMod N))) := by
+            (fun i ↦ x (i + ((k.val + 1 : ℕ) : ZMod N))) := by
     funext i
     simp [smul_eq_mul]
   rw [haction, map_add, map_smul, map_sum]
@@ -351,11 +351,10 @@ theorem symbol_neg (s : ℝ) (j : ZMod N) :
   simp only [symbol, neg_mul]
   rw [star_add, star_sum]
   congr 1
-  · simp
-  · apply Finset.sum_congr rfl
-    intro k _
-    rw [map_neg_eq_inv, inv_apply_eq_conj]
-    rfl
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [map_neg_eq_inv, inv_apply_eq_conj]
+  rfl
 
 private theorem sum_ite_mul_eq_sub_right
     (x : ZMod N → ℂ) (q i : ZMod N) :
@@ -374,7 +373,7 @@ private theorem map_transpose_forwardMatrix_mulVec
     (forwardMatrix N m s).transpose.map Complex.ofRealHom *ᵥ x =
       fun i ↦
         ((s - (m : ℝ) : ℝ) : ℂ) * x i +
-          ∑ k : Fin m, x (i - ((k.1 + 1 : ℕ) : ZMod N)) := by
+          ∑ k : Fin m, x (i - ((k.val + 1 : ℕ) : ZMod N)) := by
   classical
   funext i
   simp only [Matrix.mulVec, dotProduct, Matrix.map_apply,
@@ -389,7 +388,7 @@ private theorem map_transpose_forwardMatrix_mulVec
     apply Finset.sum_congr rfl
     intro k _
     exact sum_ite_mul_eq_sub_right N x
-      ((k.1 + 1 : ℕ) : ZMod N) i
+      ((k.val + 1 : ℕ) : ZMod N) i
 
 /-- The transpose cyclic matrix has the conjugate Fourier multiplier. -/
 theorem dft_map_transpose_forwardMatrix_mulVec
@@ -401,10 +400,10 @@ theorem dft_map_transpose_forwardMatrix_mulVec
   have haction :
       (fun i ↦
         ((s - (m : ℝ) : ℝ) : ℂ) * x i +
-          ∑ k : Fin m, x (i - ((k.1 + 1 : ℕ) : ZMod N))) =
+          ∑ k : Fin m, x (i - ((k.val + 1 : ℕ) : ZMod N))) =
         ((s - (m : ℝ) : ℝ) : ℂ) • x +
           ∑ k : Fin m,
-            (fun i ↦ x (i + (-((k.1 + 1 : ℕ) : ZMod N)))) := by
+            (fun i ↦ x (i + (-((k.val + 1 : ℕ) : ZMod N)))) := by
     funext i
     simp [smul_eq_mul, sub_eq_add_neg]
   rw [haction, map_add, map_smul, map_sum]

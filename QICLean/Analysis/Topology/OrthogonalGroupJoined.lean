@@ -91,7 +91,8 @@ theorem joined_hyperplaneReflection (hF : 1 < finrank ℝ F) {v w : F} (hv : v �
       funext t
       exact coe_hyperplaneReflection_of_norm_eq_one (mem_sphere_zero_iff_norm.mp (hγ t))
     rw [this]
-    have h : Continuous fun t ↦ ContinuousLinearMap.smulRightL ℝ F F (innerSL ℝ (γ t)) (γ t) := by
+    have h : Continuous fun t ↦
+        ContinuousLinearMap.smulRightL ℝ ℝ ℝ F F (innerSL ℝ (γ t)) (γ t) := by
       fun_prop
     exact continuous_const.sub ((continuous_const (y := (2 : ℝ))).smul h)
   have hv' := hyperplaneReflection_smul v (inv_ne_zero (norm_ne_zero_iff.mpr hv))
@@ -188,7 +189,7 @@ theorem joined_one_unitaryGroup_real (A : unitaryGroup n ℝ)
     (hA : (A : Matrix n n ℝ).det = 1) : Joined 1 A := by
   let E := EuclideanSpace ℝ n
   let T := toEuclideanCLM (n := n) (𝕜 := ℝ)
-  let U : unitary (E →L[ℝ] E) := ⟨T A, mem_unitary_starAlgEquiv T A.2⟩
+  let U : unitary (E →L[ℝ] E) := ⟨T A, mem_unitary_starAlgEquiv T A.property⟩
   have hdet : LinearMap.det (Unitary.linearIsometryEquiv U).toLinearMap = 1 := by
     have : (Unitary.linearIsometryEquiv U).toLinearMap = toEuclideanLin (A : Matrix n n ℝ) :=
       LinearMap.ext fun x ↦ rfl
@@ -198,8 +199,8 @@ theorem joined_one_unitaryGroup_real (A : unitaryGroup n ℝ)
   have hc : Continuous fun f : E →L[ℝ] E ↦ T.symm f :=
     LinearMap.continuous_of_finiteDimensional T.symm.toAlgEquiv.toLinearMap
   let ψ : unitary (E →L[ℝ] E) → unitaryGroup n ℝ := fun u ↦
-    ⟨T.symm u, mem_unitary_starAlgEquiv T.symm u.2⟩
-  have hψ : Continuous ψ := (hc.comp continuous_subtype_val).subtype_mk _
+    ⟨T.symm u, mem_unitary_starAlgEquiv T.symm u.property⟩
+  have hψ : Continuous ψ := (hc.comp continuous_subtypeVal).subtype_mk _
   have h1 : ψ 1 = 1 := Subtype.ext (map_one T.symm)
   have hU : ψ U = A := Subtype.ext (T.symm_apply_apply _)
   simpa [h1, hU] using hJ.map hψ
@@ -210,7 +211,7 @@ lines 1438--1442. -/
 theorem joined_unitaryGroup_real_of_det_eq (A B : unitaryGroup n ℝ)
     (h : (A : Matrix n n ℝ).det = (B : Matrix n n ℝ).det) : Joined A B := by
   have hA : (A : Matrix n n ℝ).det * (A : Matrix n n ℝ).det = 1 := by
-    have := congrArg det (Unitary.mem_iff.mp A.2).1
+    have := congrArg det (Unitary.mem_iff.mp A.property).1
     rwa [det_mul, star_eq_conjTranspose, det_conjTranspose, det_one,
       star_trivial] at this
   have hC : ((B * star A : unitaryGroup n ℝ) : Matrix n n ℝ).det = 1 := by
@@ -283,7 +284,7 @@ theorem IsUnitaryBetween.joinedIn_real_of_det_eq {m k : Type*} [Fintype m] [Deci
   let F : unitaryGroup m ℝ → Matrix m k ℂ := fun g ↦
     ((g : Matrix m m ℝ).map Complex.ofRealHom).submatrix id e.symm
   have hF : Continuous F :=
-    ((continuous_subtype_val.matrix_map Complex.continuous_ofReal).matrix_submatrix _ _)
+    ((continuous_subtypeVal.matrix_map Complex.continuous_ofReal).matrix_submatrix _ _)
   have hback : ∀ {X : Matrix m k ℂ}, X.map (starRingEnd ℂ) = X →
       (((X.submatrix id e).map Complex.re).map Complex.ofRealHom).submatrix id e.symm = X := by
     intro X hX
@@ -293,7 +294,7 @@ theorem IsUnitaryBetween.joinedIn_real_of_det_eq {m k : Type*} [Fintype m] [Deci
   refine ⟨(γ.map hF).cast (hback hAr).symm (hback hBr).symm, fun t ↦ ⟨?_, ?_⟩⟩
   · have hsq : (((γ t : unitaryGroup m ℝ) : Matrix m m ℝ).map Complex.ofRealHom) ∈
         unitaryGroup m ℂ := by
-      have h := (γ t).2
+      have h := (γ t).property
       rw [mem_unitaryGroup_iff] at h ⊢
       rw [star_eq_conjTranspose, hstar, ← Matrix.map_mul, h, Matrix.map_one _ (map_zero _)
         (map_one _)]

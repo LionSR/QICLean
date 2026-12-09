@@ -204,7 +204,7 @@ theorem diagReducedMap_complexSign_link
     CFixed hf b i₀ hab ↔ CFixed hf b i₀ hbc := by
   have hψne : masterVec b ≠ 0 := masterVec_ne_zero b a
   have hφne : (diagReducedMap hf b i₀ (Projectivization.mk ℂ (masterVec b) hψne)).rep ≠ 0 :=
-    Projectivization.rep_nonzero _
+    Projectivization.rep_ne_zero _
   have hFpos : (0 : ℝ)
       < ‖(diagReducedMap hf b i₀ (Projectivization.mk ℂ (masterVec b) hψne)).rep‖ ^ 2 :=
     pow_pos (norm_pos_iff.mpr hφne) 2
@@ -374,17 +374,17 @@ lemma projMap_comp (e₁ e₂ : E ≃ₗᵢ[ℂ] E) (p : ℙ ℂ E) :
     projMap e₁ (projMap e₂ p) = projMap (e₂.trans e₁) p := by
   conv_lhs => rw [← p.mk_rep]
   conv_rhs => rw [← p.mk_rep]
-  rw [projMap_mk e₂ p.rep p.rep_nonzero,
-      projMap_mk e₁ (e₂ p.rep) (e₂.toLinearEquiv.map_ne_zero_iff.mpr p.rep_nonzero),
-      projMap_mk (e₂.trans e₁) p.rep p.rep_nonzero]
+  rw [projMap_mk e₂ p.rep p.rep_ne_zero,
+      projMap_mk e₁ (e₂ p.rep) (e₂.toLinearEquiv.map_ne_zero_iff.mpr p.rep_ne_zero),
+      projMap_mk (e₂.trans e₁) p.rep p.rep_ne_zero]
   simp only [LinearIsometryEquiv.trans_apply]
 
 /-- `projMap e` and `projMap e.symm` are inverse. -/
 lemma projMap_symm_projMap (e : E ≃ₗᵢ[ℂ] E) (p : ℙ ℂ E) :
     projMap e (projMap e.symm p) = p := by
   conv_lhs => rw [← p.mk_rep]
-  rw [projMap_mk e.symm p.rep p.rep_nonzero,
-      projMap_mk e (e.symm p.rep) (e.symm.toLinearEquiv.map_ne_zero_iff.mpr p.rep_nonzero)]
+  rw [projMap_mk e.symm p.rep p.rep_ne_zero,
+      projMap_mk e (e.symm p.rep) (e.symm.toLinearEquiv.map_ne_zero_iff.mpr p.rep_ne_zero)]
   conv_rhs => rw [← p.mk_rep]
   congr 1
   exact e.apply_symm_apply p.rep
@@ -415,7 +415,7 @@ theorem wigner_rigidity
   rcases Nat.eq_zero_or_pos N with hN | hN
   · subst hN
     exact Or.inl ⟨LinearIsometryEquiv.refl ℂ _,
-      fun p => absurd (Subsingleton.elim p.rep 0) p.rep_nonzero⟩
+      fun p => absurd (Subsingleton.elim p.rep 0) p.rep_ne_zero⟩
   · set b := EuclideanSpace.basisFun (Fin N) ℂ with hb
     set i₀ : Fin N := ⟨0, hN⟩ with hi0
     set U := candidateUnitary hf b with hU
@@ -430,11 +430,11 @@ theorem wigner_rigidity
     rcases diagReducedMap_dichotomy hf b i₀ with hid | hconj
     · refine Or.inl ⟨D.trans U, fun p => ?_⟩
       have hthis : diagReducedMap hf b i₀ p = p := by
-        have hp := hid p.rep p.rep_nonzero; rwa [p.mk_rep] at hp
+        have hp := hid p.rep p.rep_ne_zero; rwa [p.mk_rep] at hp
       rw [hfe p, hthis, projMap_comp]
     · refine Or.inr ⟨D.trans U, fun p => ?_⟩
       have hthis : diagReducedMap hf b i₀ p = conjProj p := by
-        have hp := hconj p.rep p.rep_nonzero
+        have hp := hconj p.rep p.rep_ne_zero
         rw [p.mk_rep] at hp
         rw [hp]
         refine (Projectivization.mk_eq_mk_iff' ℂ _ _ _ _).mpr ⟨1, ?_⟩
@@ -519,8 +519,7 @@ lemma unitaryOfIsometry_apply
           rw [Matrix.mulVec_single_one, Matrix.col_apply]
     _ = (Matrix.toEuclideanLin (unitaryOfIsometry e)
           (EuclideanSpace.basisFun (Fin N) ℂ j)).ofLp i := by
-          rw [EuclideanSpace.basisFun_apply, Matrix.ofLp_toLpLin, Matrix.toLin'_apply,
-            PiLp.ofLp_single]
+          rw [EuclideanSpace.basisFun_apply, Matrix.ofLp_toLpLin, PiLp.ofLp_single]
     _ = e (EuclideanSpace.basisFun (Fin N) ℂ j) i := by rw [h]
 
 /-- `unitaryOfIsometry e` is a unitary matrix: `star M * M = 1`, because the
@@ -566,8 +565,8 @@ theorem projMap_eq_smul_unitary
     projMap e p = unitaryGroupOfIsometry e • p := by
   conv_lhs => rw [← p.mk_rep]
   conv_rhs => rw [← p.mk_rep]
-  rw [projMap_mk e p.rep p.rep_nonzero,
-      smul_mk_eq_mk_toEuclideanLin (unitaryGroupOfIsometry e) p.rep_nonzero]
+  rw [projMap_mk e p.rep p.rep_ne_zero,
+      smul_mk_eq_mk_toEuclideanLin (unitaryGroupOfIsometry e) p.rep_ne_zero]
   have hvec : Matrix.toEuclideanLin ((unitaryGroupOfIsometry e).val) p.rep = e p.rep := by
     change Matrix.toEuclideanLin (unitaryOfIsometry e) p.rep = e p.rep
     rw [unitaryOfIsometry_toEuclideanLin]; rfl

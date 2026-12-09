@@ -63,12 +63,11 @@ theorem sum_norm_coeff_wordList {m : ℕ} (hm : m ≠ 0) : (L : List (ℂ × Mon
   | [] => rfl
   | t :: L => by
     simp only [wordList, List.map_append, List.sum_append, List.map_map, List.map_cons,
-      List.sum_cons]
+      List.sum_cons, Function.comp_def]
     congr 1
-    · rw [show ((fun q : ℂ × Word A (gateOut m (t :: L)) ↦ ‖q.1‖) ∘ _) =
-          fun _ ↦ ‖t.1 * ((m : ℂ) ^ t.2.toEffectChain.effectCount)⁻¹‖ from rfl, List.map_const',
-        List.sum_replicate, Finset.length_toList, Finset.card_univ, Fintype.card_fun,
-        Fintype.card_fin, nsmul_eq_mul, norm_mul, norm_inv, norm_pow, Complex.norm_natCast]
+    · rw [List.map_const', List.sum_replicate, Finset.length_toList, Finset.card_univ,
+        Fintype.card_fun, Fintype.card_fin, nsmul_eq_mul, norm_mul, norm_inv, norm_pow,
+        Complex.norm_natCast]
       have : ((m : ℝ) ^ t.2.toEffectChain.effectCount) ≠ 0 := pow_ne_zero _ (by exact_mod_cast hm)
       push_cast
       field_simp

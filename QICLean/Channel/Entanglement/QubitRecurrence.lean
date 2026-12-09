@@ -412,13 +412,12 @@ theorem recurrenceStep_map_isotropicState2 (f : ℝ) :
   have hD_ne : (qubitRecurrenceDenom f : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (ne_of_gt (qubitRecurrenceDenom_pos f))
   rw [smul_add, smul_add, smul_smul, smul_smul, smul_smul, smul_smul]
-  congr 1
-  · congr 1
-    push_cast
+  refine congrArg₂ (· + ·) (congrArg (· • omegaProj 2) ?_)
+    (congrArg (· • (1 - omegaProj 2)) ?_)
+  · push_cast
     field_simp [hD_ne]
     ring
-  · congr 1
-    push_cast
+  · push_cast
     field_simp [hD_ne]
     unfold qubitRecurrenceDenom
     push_cast

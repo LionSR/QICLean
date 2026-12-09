@@ -79,8 +79,8 @@ theorem replicaPairEquiv_apply (σ : Config fun _ : V ⊕ V ↦ α) (v : V) :
 /-- Pairing the two replicas of the sites of a region `S`. -/
 def replicaPairRegionEquiv (S : Finset V) :
     RegionConfig (fun _ : V ⊕ V ↦ α) (S.disjSum S) ≃ RegionConfig (fun _ : V ↦ α × α) S where
-  toFun c v := (c ⟨.inl v, Finset.inl_mem_disjSum.mpr v.2⟩,
-    c ⟨.inr v, Finset.inr_mem_disjSum.mpr v.2⟩)
+  toFun c v := (c ⟨.inl v, Finset.inl_mem_disjSum.mpr v.property⟩,
+    c ⟨.inr v, Finset.inr_mem_disjSum.mpr v.property⟩)
   invFun d w := match w with
     | ⟨.inl v, h⟩ => (d ⟨v, Finset.inl_mem_disjSum.mp h⟩).1
     | ⟨.inr v, h⟩ => (d ⟨v, Finset.inr_mem_disjSum.mp h⟩).2
@@ -276,7 +276,7 @@ private theorem reindex_replicaPairEquiv_sitePermOp_replicaSwap (A : Finset V) :
       (if v ∈ A then Equiv.Perm.permMatrix ℂ (Equiv.prodComm α α) else 1) (σ v) (τ v) =
         if (if v ∈ A then (σ v).swap else σ v) = τ v then (1 : ℂ) else 0 := by
     by_cases hv : v ∈ A <;>
-      simp [hv, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, one_apply, eq_comm]
+      simp [hv, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Matrix.one_apply, eq_comm]
   have hiff : (replicaPairEquiv V α).symm τ = (replicaPairEquiv V α).symm σ ∘ replicaSwap A ↔
       ∀ v ∈ Finset.univ, (if v ∈ A then (σ v).swap else σ v) = τ v := by
     refine ⟨fun h v _ ↦ ?_, fun h ↦ funext fun w ↦ ?_⟩

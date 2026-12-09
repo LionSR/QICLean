@@ -45,7 +45,7 @@ omit [DecidableEq Y] in
 theorem dotProduct_one_kronecker_mulVec (M : Matrix Y Y ℂ) (x : X × Y → ℂ) :
     star x ⬝ᵥ (((1 : Matrix X X ℂ) ⊗ₖ M) *ᵥ x) =
       ∑ a, star (fun y => x (a, y)) ⬝ᵥ (M *ᵥ fun y => x (a, y)) := by
-  simp only [dotProduct, mulVec, kroneckerMap_apply, one_apply, Fintype.sum_prod_type,
+  simp only [dotProduct, mulVec, kroneckerMap_apply, Matrix.one_apply, Fintype.sum_prod_type,
     Pi.star_apply, ite_mul, one_mul, zero_mul]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun y _ => ?_
   congr 1
@@ -58,7 +58,8 @@ theorem partialTraceLeft_conjTranspose_mul_self {K : Type*} [Fintype K]
     partialTraceLeft (Bᴴ * B) = ∑ b, (Matrix.of fun k y => B k (b, y))ᴴ *
       (Matrix.of fun k y => B k (b, y) : Matrix K Y ℂ) := by
   ext y y'
-  simp only [partialTraceLeft_apply, mul_apply, conjTranspose_apply, Matrix.sum_apply, of_apply]
+  simp only [partialTraceLeft_apply, Matrix.mul_apply, conjTranspose_apply, Matrix.sum_apply,
+    of_apply]
 
 omit [DecidableEq Y] [Fintype Y] in
 variable [Finite Y] in

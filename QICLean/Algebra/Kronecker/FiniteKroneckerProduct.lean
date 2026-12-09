@@ -39,8 +39,8 @@ theorem piKronecker_mul_apply_of_eq_ite {u : Matrix ι ι ℂ} {f : ι → ι}
     (hu : ∀ i j, u i j = if j = f i then 1 else 0) (B : Matrix (Fin N → ι) κ ℂ)
     (σ : Fin N → ι) (τ : κ) :
     ((piKronecker fun _ : Fin N => u) * B) σ τ = B (fun k => f (σ k)) τ := by
-  simp only [mul_apply, piKronecker_apply, hu, Fintype.prod_boole, ← funext_iff, ite_mul, one_mul,
-    zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  simp only [Matrix.mul_apply, piKronecker_apply, hu, Fintype.prod_boole, ← funext_iff, ite_mul,
+    one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /-- Right multiplication by the Kronecker power of the transposed matrix of a map `g` moves
 the column configuration along `g`. -/
@@ -48,8 +48,8 @@ theorem mul_piKronecker_apply_of_eq_ite {u : Matrix ι ι ℂ} {g : ι → ι}
     (hu : ∀ i j, u i j = if i = g j then 1 else 0) (B : Matrix κ (Fin N → ι) ℂ)
     (σ : κ) (τ : Fin N → ι) :
     (B * piKronecker fun _ : Fin N => u) σ τ = B σ (fun k => g (τ k)) := by
-  simp only [mul_apply, piKronecker_apply, hu, Fintype.prod_boole, ← funext_iff, mul_ite, mul_one,
-    mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  simp only [Matrix.mul_apply, piKronecker_apply, hu, Fintype.prod_boole, ← funext_iff, mul_ite,
+    mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 end ConstantFamily
 

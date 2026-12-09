@@ -185,6 +185,13 @@ theorem paired_entropy_boundary [Nonempty X] [Nonempty P]
   change M ≤ Real.exp (-β * conditionalEntropy W r + ε) at hu
   have habs := opposite_entropy_absorbed W r hr hW hsum V s hs hss β t l hβ hβfourth hl hl' hsmall
   dsimp only at habs
+  -- Fold the let-bound values back into `habs` step by step: comparing `d` with its fully
+  -- expanded value in one go exceeds the recursion depth.
+  rw [show power 1 (fun j : X × Y => r j.2) ((-β / 2 : ℝ) : ℂ) *
+      power hA.eigenvectorUnitary hA.eigenvalues ((1 / 2 : ℝ) : ℂ) = A from rfl] at habs
+  rw [show (posSemidef_self_mul_conjTranspose A).isHermitian.eigenvectorUnitary = T from rfl,
+    show optimizerWeights A β = q from rfl, show phase 1 (fun j : X × Y => r j.2) t = E from rfl]
+    at habs
   change β * |Ht - H| ≤ d + Q at habs
   have hd : 0 ≤ 1 - d := by
     dsimp only [d]
@@ -369,9 +376,8 @@ theorem right_boundary_entropy [Nonempty X]
   convert one_filter_with_marginal_phase (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ)
       * coefficient W))
     p hp hPP hpsum S s hs hsum β (-t) hβ hβthird hsmall using 1
-  congr 2
-  push_cast
-  ring_nf
+  rw [show ((-β / 2 : ℝ) : ℂ) - Complex.I * (t : ℂ) =
+    ((-β / 2 : ℝ) : ℂ) + Complex.I * ((-t : ℝ) : ℂ) by push_cast; ring]
 
 omit [DecidableEq F] in
 theorem boundary_pair_energy [Nonempty X] [Nonempty P]

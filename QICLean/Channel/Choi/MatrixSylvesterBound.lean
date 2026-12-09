@@ -46,7 +46,7 @@ omit [DecidableEq n] in
 /-- Cauchy–Schwarz for an entry of a product: `|(A B)ₐᵢ|² ≤ (∑ₖ |Aₐₖ|²)(∑ₖ |Bₖᵢ|²)`. -/
 private theorem norm_mul_apply_sq_le (A B : Matrix n n ℂ) (a i : n) :
     ‖(A * B) a i‖ ^ 2 ≤ (∑ k, ‖A a k‖ ^ 2) * ∑ k, ‖B k i‖ ^ 2 := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   calc ‖∑ k, A a k * B k i‖ ^ 2 ≤ (∑ k, ‖A a k‖ * ‖B k i‖) ^ 2 :=
         pow_le_pow_left₀ (norm_nonneg _) ((norm_sum_le _ _).trans_eq (by simp only [norm_mul])) 2
     _ ≤ _ := Finset.sum_mul_sq_le_sq_mul_sq _ _ _
@@ -55,7 +55,7 @@ omit [DecidableEq n] in
 /-- The squared norm of the row `a` of `A` is the diagonal entry `(A Aᴴ)ₐₐ`. -/
 private theorem ofReal_sum_norm_sq_row (A : Matrix n n ℂ) (a : n) :
     ((∑ k, ‖A a k‖ ^ 2 : ℝ) : ℂ) = (A * Aᴴ) a a := by
-  simp only [mul_apply, conjTranspose_apply, Complex.ofReal_sum, Complex.ofReal_pow]
+  simp only [Matrix.mul_apply, conjTranspose_apply, Complex.ofReal_sum, Complex.ofReal_pow]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [RCLike.star_def, Complex.mul_conj']
 
@@ -107,7 +107,7 @@ theorem norm_le_of_mul_add_mul_eq_mul {P S W₁ W₂ R Z : Matrix n n ℂ} (hP :
     have he : star U * (R * Z) * V =
         diagonal (fun a => (p a : ℂ)) * X' + X' * diagonal (fun i => (s i : ℂ)) := by
       rw [← h, Matrix.mul_add, Matrix.add_mul, hconj, hconj', hPd, hSd]
-    rw [he, add_apply, diagonal_mul, mul_diagonal]
+    rw [he, Matrix.add_apply, diagonal_mul, mul_diagonal]
     ring
   -- Entries with `pₐ = sᵢ = 0` vanish.
   have hzero : ∀ a i, p a = 0 → s i = 0 → X' a i = 0 := fun a i hp hs => by
@@ -115,7 +115,7 @@ theorem norm_le_of_mul_add_mul_eq_mul {P S W₁ W₂ R Z : Matrix n n ℂ} (hP :
         (star U * W₂ * V) * diagonal (fun i => (s i : ℂ)) := by
       simp only [X', hXdef, Matrix.mul_add, Matrix.add_mul]
       rw [hconj, hconj', hPd, hSd]
-    rw [he, add_apply, diagonal_mul, mul_diagonal, hp, hs]
+    rw [he, Matrix.add_apply, diagonal_mul, mul_diagonal, hp, hs]
     simp
   -- The rows of `Uᴴ R` are controlled by the eigenvalues of `P`.
   have hrow : ∀ a, l * ∑ k, ‖(star U * R) a k‖ ^ 2 ≤ p a ^ 2 := fun a => by
@@ -135,7 +135,7 @@ theorem norm_le_of_mul_add_mul_eq_mul {P S W₁ W₂ R Z : Matrix n n ℂ} (hP :
         diagonal (fun a => (p a : ℂ)) * diagonal (fun a => (p a : ℂ)) -
           (l : ℂ) • ((star U * R) * (star U * R)ᴴ) := by
       rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, hPP, hRR]
-    rw [he, sub_apply, smul_apply, diagonal_mul_diagonal, diagonal_apply_eq,
+    rw [he, Matrix.sub_apply, Matrix.smul_apply, diagonal_mul_diagonal, diagonal_apply_eq,
       ← ofReal_sum_norm_sq_row, smul_eq_mul, ← Complex.ofReal_mul, ← Complex.ofReal_mul,
       ← Complex.ofReal_sub, Complex.zero_le_real] at hd
     nlinarith [hd]

@@ -137,8 +137,9 @@ theorem dotProduct_phaseGap_eq_integral (x : n → ℂ) {u : ℝ} (hu : u ≠ 0)
       refine ContinuousAt.continuousWithinAt (ContinuousAt.mul ?_ ?_)
       · exact Complex.continuousAt_ofReal_cpow_const _ _ (Or.inr hv'.ne')
       · refine Complex.continuous_ofReal.continuousAt.comp (ContinuousAt.sub ?_ ?_)
-        · exact (continuousAt_const.add continuousAt_id).inv₀ (ne_of_gt (by dsimp; linarith))
-        · exact (continuousAt_const.add continuousAt_id).inv₀ (ne_of_gt (by dsimp; linarith))
+        · exact ((continuousAt_const (y := l)).add continuousAt_id).inv₀ (add_pos hl hv').ne'
+        · exact ((continuousAt_const (y := (1 : ℝ))).add continuousAt_id).inv₀
+            (add_pos one_pos hv').ne'
     · refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun v hv => ?_)
       have hv' : (0 : ℝ) < v := hv
       rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hv', Complex.norm_real]
@@ -166,7 +167,8 @@ theorem dotProduct_phaseGap_eq_integral (x : n → ℂ) {u : ℝ} (hu : u ≠ 0)
   simp only [integral_const_mul, hval _ (R.lam_pos _), hval _ (R.mu_pos _)]
   rw [R.dotProduct_phaseGap]
   simp only [mul_sub, Finset.mul_sum]
-  congr 1 <;> refine Finset.sum_congr rfl fun k _ => ?_ <;> field_simp
+  refine congrArg₂ (· - ·) (Finset.sum_congr rfl fun k _ => ?_)
+    (Finset.sum_congr rfl fun k _ => ?_) <;> field_simp
 
 end ResolventCompression
 

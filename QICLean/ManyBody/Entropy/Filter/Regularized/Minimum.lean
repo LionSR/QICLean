@@ -61,15 +61,15 @@ variable {m : ℕ} (regions : Fin m → Finset V)
 /-- Independent density matrices, one for each occurrence of a region.
 Source: OpenAI `03-patches.tex`, lines 68–99. -/
 def regularizedPatchDomain :
-    Set (∀ j, Matrix ((v : regions j) → Out v.1)
-      ((v : regions j) → Out v.1) ℂ) :=
+    Set (∀ j, Matrix ((v : regions j) → Out v.val)
+      ((v : regions j) → Out v.val) ℂ) :=
   {x | ∀ j, (x j).PosSemidef ∧ (x j).trace = 1}
 
 /-- A local full-space regularized power, extended by the identity outside its region.
 Source: OpenAI `03-patches.tex`, lines 68–99. -/
 noncomputable def regularizedPatchFilter (a : Fin m → ℝ) (b : ℝ)
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1)
-      ((v : regions j) → Out v.1) ℂ) (j : Fin m) :
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val)
+      ((v : regions j) → Out v.val) ℂ) (j : Fin m) :
     Matrix ((v : V) → Out v)
       ((v : V) → Out v) ℂ := by
   classical
@@ -78,8 +78,8 @@ noncomputable def regularizedPatchFilter (a : Fin m → ℝ) (b : ℝ)
 /-- The ordered matrix product `L_(m-1) ⋯ L_0`.
 Source: OpenAI `03-patches.tex`, lines 68–99. -/
 noncomputable def regularizedPatchOperator (a : Fin m → ℝ) (b : ℝ)
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1)
-      ((v : regions j) → Out v.1) ℂ) :
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val)
+      ((v : regions j) → Out v.val) ℂ) :
     Matrix ((v : V) → Out v)
       ((v : V) → Out v) ℂ := by
   classical
@@ -89,8 +89,8 @@ noncomputable def regularizedPatchOperator (a : Fin m → ℝ) (b : ℝ)
 Source: OpenAI `03-patches.tex`, lines 68–99. -/
 noncomputable def regularizedPatchOutput (a : Fin m → ℝ) (b : ℝ)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1)
-      ((v : regions j) → Out v.1) ℂ) :
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val)
+      ((v : regions j) → Out v.val) ℂ) :
     EuclideanSpace ℂ ((v : V) → Out v) :=
   WithLp.toLp 2 (regularizedPatchOperator regions a b x *ᵥ Ω)
 
@@ -98,8 +98,8 @@ noncomputable def regularizedPatchOutput (a : Fin m → ℝ) (b : ℝ)
 Source: OpenAI `03-patches.tex`, lines 68–99. -/
 noncomputable def regularizedPatchObjective (a : Fin m → ℝ) (b : ℝ)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1)
-      ((v : regions j) → Out v.1) ℂ) : ℝ :=
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val)
+      ((v : regions j) → Out v.val) ℂ) : ℝ :=
   ‖regularizedPatchOutput regions a b Ω x‖
 
 omit [Fintype V] [∀ v, DecidableEq (Out v)] in
@@ -117,10 +117,10 @@ theorem regularizedPatchDomain_nonempty
   have hΩne : Ω ≠ 0 := norm_ne_zero_iff.mp (hΩ.trans_ne one_ne_zero)
   obtain ⟨σ, _⟩ := Function.ne_iff.mp (show (Ω : _ → ℂ) ≠ 0 from by
     intro h; apply hΩne; simpa using congrArg (WithLp.toLp 2) h)
-  have hn (j : Fin m) : Nonempty ((v : regions j) → Out v.1) :=
-    ⟨fun v ↦ σ v.1⟩
+  have hn (j : Fin m) : Nonempty ((v : regions j) → Out v.val) :=
+    ⟨fun v ↦ σ v.val⟩
   choose x hx using fun j ↦ @Matrix.setOf_posSemidef_trace_eq_one_nonempty
-    ((v : regions j) → Out v.1) inferInstance (hn j)
+    ((v : regions j) → Out v.val) inferInstance (hn j)
   exact ⟨x, hx⟩
 
 /-- Each full-space regularized regional filter depends continuously on all densities. -/
@@ -164,7 +164,7 @@ theorem exists_isMinOn_regularizedPatchObjective (a : Fin m → ℝ) {b : ℝ} (
 bound uses cancellation with the positive power of the same shifted density. -/
 theorem regularizedPatchFilter_norm_bounds (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j)
     {b : ℝ} (hb : 0 < b)
-    {x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ}
+    {x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ}
     (hx : x ∈ regularizedPatchDomain regions) (j : Fin m)
     (ξ : EuclideanSpace ℂ ((v : V) → Out v)) :
     (1 + b) ^ (-a j / 2) * ‖ξ‖ ≤
@@ -201,7 +201,7 @@ theorem regularizedPatchFilter_norm_bounds (a : Fin m → ℝ) (ha : ∀ j, 0 �
 open Classical in
 private theorem regularizedPatchProduct_norm_bounds (a : Fin m → ℝ)
     (ha : ∀ j, 0 ≤ a j) {b : ℝ} (hb : 0 < b)
-    {x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ}
+    {x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ}
     (hx : x ∈ regularizedPatchDomain regions) (l : List (Fin m))
     (ξ : EuclideanSpace ℂ ((v : V) → Out v)) :
     (1 + b) ^ (l.map (fun j ↦ -a j / 2)).sum * ‖ξ‖ ≤
@@ -228,7 +228,7 @@ Source: OpenAI `03-patches.tex`, lines 80–99. -/
 theorem regularizedPatchObjective_bounds (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j)
     {b : ℝ} (hb : 0 < b)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v)) (hΩ : ‖Ω‖ = 1)
-    {x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ}
+    {x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ}
     (hx : x ∈ regularizedPatchDomain regions) :
     (1 + b) ^ (-(∑ j, a j) / 2) ≤ regularizedPatchObjective regions a b Ω x ∧
       regularizedPatchObjective regions a b Ω x ≤ b ^ (-(∑ j, a j) / 2) := by
@@ -248,7 +248,7 @@ noncomputable def regularizedPatchMinimum (a : Fin m → ℝ) (b : ℝ)
 /-- Every feasible minimizer has exactly the same minimum value. -/
 theorem regularizedPatchObjective_eq_minimum (a : Fin m → ℝ) (b : ℝ)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    {x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ}
+    {x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ}
     (hx : x ∈ regularizedPatchDomain regions)
     (hmin : IsMinOn (regularizedPatchObjective regions a b Ω) (regularizedPatchDomain regions) x) :
     regularizedPatchObjective regions a b Ω x = regularizedPatchMinimum regions a b Ω := by
@@ -272,7 +272,7 @@ theorem regularizedPatchMinimum_bounds (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a 
 theorem regularizedPatchObjective_pos (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j)
     {b : ℝ} (hb : 0 < b)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v)) (hΩ : ‖Ω‖ = 1)
-    {x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ}
+    {x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ}
     (hx : x ∈ regularizedPatchDomain regions) :
     0 < regularizedPatchObjective regions a b Ω x :=
   (Real.rpow_pos_of_pos (by positivity) _).trans_le
@@ -290,7 +290,7 @@ theorem regularizedPatchMinimum_pos (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j)
 Source: OpenAI `03-patches.tex`, lines 68–99. -/
 noncomputable def normalizedRegularizedPatchOutput (a : Fin m → ℝ) (b : ℝ)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ) :
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ) :
     EuclideanSpace ℂ ((v : V) → Out v) :=
   (regularizedPatchObjective regions a b Ω x)⁻¹ • regularizedPatchOutput regions a b Ω x
 
@@ -298,7 +298,7 @@ noncomputable def normalizedRegularizedPatchOutput (a : Fin m → ℝ) (b : ℝ)
 theorem norm_normalizedRegularizedPatchOutput (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j)
     {b : ℝ} (hb : 0 < b)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v)) (hΩ : ‖Ω‖ = 1)
-    {x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ}
+    {x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ}
     (hx : x ∈ regularizedPatchDomain regions) :
     ‖normalizedRegularizedPatchOutput regions a b Ω x‖ = 1 := by
   have hp := regularizedPatchObjective_pos regions a ha hb Ω hΩ hx
@@ -308,7 +308,7 @@ theorem norm_normalizedRegularizedPatchOutput (a : Fin m → ℝ) (ha : ∀ j, 0
 /-- At every minimizer, normalization can equivalently use the common minimum value. -/
 theorem normalizedRegularizedPatchOutput_eq_minimum_smul (a : Fin m → ℝ) (b : ℝ)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    {x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ}
+    {x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ}
     (hx : x ∈ regularizedPatchDomain regions)
     (hmin : IsMinOn (regularizedPatchObjective regions a b Ω) (regularizedPatchDomain regions) x) :
     normalizedRegularizedPatchOutput regions a b Ω x =
@@ -320,7 +320,7 @@ all feasible tuples, for every real `R`.
 Source: OpenAI `03-patches.tex`, lines 80–99. -/
 theorem regularizedPatchObjective_exp_bounds (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j)
     (R : ℝ) (Ω : EuclideanSpace ℂ ((v : V) → Out v)) (hΩ : ‖Ω‖ = 1)
-    {x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ}
+    {x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ}
     (hx : x ∈ regularizedPatchDomain regions) :
     (1 + Real.exp (-R)) ^ (-(∑ j, a j) / 2) ≤
         regularizedPatchObjective regions a (Real.exp (-R)) Ω x ∧
@@ -451,10 +451,10 @@ theorem exists_mem_iSup_dependentRegionCylinder_norm_sub_le
     (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j) {b : ℝ} (hb : 0 < b)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
     (_hΩ : ‖Ω‖ = 1)
-    {x : ∀ j, Matrix ((w : regions j) → Out w.1)
-      ((w : regions j) → Out w.1) ℂ}
+    {x : ∀ j, Matrix ((w : regions j) → Out w.val)
+      ((w : regions j) → Out w.val) ℂ}
     (hx : x ∈ regularizedPatchDomain (Out := Out) regions) :
-    ∃ (S : (j : Fin m) → Submodule ℂ (((w : regions j) → Out w.1) → ℂ))
+    ∃ (S : (j : Fin m) → Submodule ℂ (((w : regions j) → Out w.val) → ℂ))
       (v : EuclideanSpace ℂ ((v : V) → Out v)),
       (∀ j, (Module.finrank ℂ (S j) : ℝ) ≤ 1 / b) ∧
       (v : (((v : V) → Out v) → ℂ)) ∈
@@ -470,12 +470,13 @@ theorem exists_mem_iSup_dependentRegionCylinder_norm_sub_le
         (hregions (Fin.le_iff_val_le_val.mpr (Nat.le_of_lt i.isLt)))
         (T ⟨i.val, Nat.lt_trans i.isLt j.isLt⟩)).prod
   let S (j : Fin m) := ((P j * H j).mulVecLin).range
-  have hS (j : Fin m) : (Module.finrank ℂ (S j) : ℝ) ≤ 1 / b :=
-    (show ((P j * H j).rank : ℝ) ≤ (H j).rank from
+  have hS (j : Fin m) : (Module.finrank ℂ (S j) : ℝ) ≤ 1 / b := by
+    rw [Matrix.finrank_range_mulVecLin]
+    exact (show ((P j * H j).rank : ℝ) ≤ (H j).rank from
       Nat.cast_le.mpr (Matrix.rank_mul_le_right (P j) (H j))).trans
         ((hx j).1.rank_shiftedPowerHead_le (hx j).2 hb (a j / 2))
   let lift (j : Fin m) :
-      Matrix ((w : regions j) → Out w.1) ((w : regions j) → Out w.1) ℂ →*
+      Matrix ((w : regions j) → Out w.val) ((w : regions j) → Out w.val) ℂ →*
         Matrix ((v : V) → Out v)
           ((v : V) → Out v) ℂ :=
     { toFun := ManyBody.place (X := Out) (regions j)
@@ -639,8 +640,8 @@ theorem continuous_regularizedPatchMinimum_exp_neg (a : Fin m → ℝ)
         regularizedPatchFilter regions a (Real.exp (-z.1)) z.2.val j) := by
     have hshift : Continuous (fun z : ℝ × K ↦
         z.2.val j + Real.exp (-z.1) •
-          (1 : Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)) :=
-      ((continuous_apply j).comp (continuous_subtype_val.comp continuous_snd)).add
+          (1 : Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)) :=
+      ((continuous_apply j).comp (continuous_subtypeVal.comp continuous_snd)).add
         ((Real.continuous_exp.comp continuous_fst.neg).smul continuous_const)
     exact (continuous_place (regions j)).comp
       ((CFC.continuousOn_rpow (-(a j) / 2)).comp_continuous hshift fun z ↦

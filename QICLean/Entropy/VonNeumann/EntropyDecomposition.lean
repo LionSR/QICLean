@@ -171,7 +171,7 @@ theorem vonNeumannEntropy_kronecker {A : Matrix m m ℂ} {B : Matrix n n ℂ}
       Matrix.star_eq_conjTranspose, Matrix.star_eq_conjTranspose]
   have hUmem : U ∈ Matrix.unitaryGroup (m × n) ℂ :=
     Matrix.kronecker_mem_unitary
-      (hA.isHermitian.eigenvectorUnitary).2 (hB.isHermitian.eigenvectorUnitary).2
+      (hA.isHermitian.eigenvectorUnitary).property (hB.isHermitian.eigenvectorUnitary).property
   have hUmulstar : U * star U = 1 := (Matrix.mem_unitaryGroup_iff).mp hUmem
   have hstarmulU : star U * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hUmem
   set Uu : (Matrix (m × n) (m × n) ℂ)ˣ :=
@@ -196,12 +196,7 @@ theorem vonNeumannEntropy_kronecker {A : Matrix m m ℂ} {B : Matrix n n ℂ}
     rw [hU, hD, hg,
       Matrix.mul_kronecker_mul, Matrix.mul_kronecker_mul,
       Matrix.kroneckerMap_diagonal_diagonal _ (by intro x; simp) (by intro x; simp)]
-    congr 1
-    ext p
-    simp only [Matrix.diagonal]
-    by_cases h : p = p
-    · push_cast; ring
-    · exact absurd rfl h
+    simp only [hUA, hUB, hevA, hevB, Complex.ofReal_mul]
   have hconj_herm : (Uu.val * D * Uu.val⁻¹).IsHermitian := by
     rw [← hconj_eq]; exact (hA.kronecker hB).isHermitian
   have step1 : vonNeumannEntropy (A ⊗ₖ B) (hA.kronecker hB).isHermitian
@@ -257,7 +252,7 @@ theorem vonNeumannEntropy_smul {ω : Matrix n n ℂ} (hω : ω.PosSemidef)
   set ev := hω.isHermitian.eigenvalues with hev
   set U : Matrix n n ℂ := (hω.isHermitian.eigenvectorUnitary : Matrix n n ℂ) with hU
   have hUstar : star U = star (hω.isHermitian.eigenvectorUnitary : Matrix n n ℂ) := rfl
-  have hUmem : U ∈ Matrix.unitaryGroup n ℂ := hω.isHermitian.eigenvectorUnitary.2
+  have hUmem : U ∈ Matrix.unitaryGroup n ℂ := hω.isHermitian.eigenvectorUnitary.property
   have hUmulstar : U * star U = 1 := (Matrix.mem_unitaryGroup_iff).mp hUmem
   have hstarmulU : star U * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hUmem
   set Uu : (Matrix n n ℂ)ˣ := ⟨U, star U, hUmulstar, hstarmulU⟩ with hUu
@@ -325,7 +320,7 @@ theorem blockDiagonal'_eigenvectorUnitary_mem_unitary
       * ((hM k).eigenvectorUnitary : Matrix (dm k) (dm k) ℂ)ᴴ)
       = (1 : ∀ k, Matrix (dm k) (dm k) ℂ) from by
     funext k
-    have := (hM k).eigenvectorUnitary.2
+    have := (hM k).eigenvectorUnitary.property
     rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose] at this
     exact this]
   exact Matrix.blockDiagonal'_one

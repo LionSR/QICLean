@@ -299,7 +299,8 @@ private theorem inner_ground_negativeFrequencyPart_apply
           have hge := hmin j
           rw [hi] at hij
           linarith
-        have hmem : b j ∈ groundSpace H E₀ := eigenvectorBasis_mem_groundSpace hH hj
+        have hmem : b j ∈ groundSpace H E₀ := by
+          convert eigenvectorBasis_mem_groundSpace hH hj using 0
         have hz := ((groundSpace H E₀).mem_orthogonal x).mp hx (b j) hmem
         simp only [hz, zero_mul]
       · have hz : ⟪ψ, b i⟫_ℂ = 0 := inner_eq_zero_symm.mpr
@@ -494,7 +495,7 @@ theorem inner_gaussianNegativeFrequencyOperator
       (GaussianFilter.kernel h⁻¹ 0 : ℂ) * gaussianCauchyTransform h ε (E - E') *
         ⟪v, Matrix.toEuclideanLin A w⟫_ℂ := by
   simpa only [EuclideanSpace.inner_eq_star_dotProduct, Matrix.ofLp_toLpLin,
-    Matrix.toLin'_apply, dotProduct_comm] using
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply, dotProduct_comm] using
     dotProduct_gaussianNegativeFrequencyOperator_mulVec h hH A hε hv hw
 
 /-- The regularized observable converges entrywise between energy
@@ -748,8 +749,8 @@ theorem exists_gaussianNegativeFrequency_ground_limits
     (fun ε ↦ L (F ε)ᴴ ψ) _ hminus
   have hcenterAdj : ⟪ψ, L Aᴴ ψ⟫_ℂ = 0 := by
     rw [inner_adjoint_matrix, hcenter, star_zero]
-  have hground (i : n) (hi : hH.eigenvalues i = E₀) : b i ∈ groundSpace H E₀ :=
-    eigenvectorBasis_mem_groundSpace hH hi
+  have hground (i : n) (hi : hH.eigenvalues i = E₀) : b i ∈ groundSpace H E₀ := by
+    convert eigenvectorBasis_mem_groundSpace hH hi using 0
   refine ⟨ξ, η, hξ, hη, ?_, ?_⟩
   · apply norm_le_of_inner_coefficients_le b ξ (L A ψ) (Real.exp_pos _).le
     intro i

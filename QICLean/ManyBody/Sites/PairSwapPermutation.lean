@@ -109,7 +109,7 @@ theorem pairSwapOp_eq_permMatrix (A : Finset V) :
       (if v ∈ A then Equiv.Perm.permMatrix ℂ (Equiv.prodComm (X v) (X v)) else 1) (σ v) (τ v) =
         if pairSwap A σ v = τ v then 1 else 0 := by
     by_cases hv : v ∈ A <;>
-      simp [hv, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, one_apply]
+      simp [hv, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Matrix.one_apply]
   rw [pairSwapOp, piKronecker_apply, Finset.prod_congr rfl fun v _ ↦ hsite v, Fintype.prod_boole,
     Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
   exact if_congr (by rw [Option.mem_some_iff, funext_iff]) rfl rfl
@@ -204,7 +204,7 @@ theorem cutEquiv_permCongr_pairSwap_fst (S : Finset V) (r : Config X × Config X
     cutEquiv X S ((Equiv.arrowProdEquivProdArrow V X X).permCongr (pairSwap S) r).1 =
       ((cutEquiv X S r.2).1, (cutEquiv X S r.1).2) := by
   rw [permCongr_pairSwap_apply]
-  refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_) <;> simp [v.2]
+  refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_) <;> simp [v.property]
 
 omit [Fintype V] in
 /-- In the coordinates of the cut along `S`, the exchange on `S` takes the part on `S` of the
@@ -213,7 +213,7 @@ theorem cutEquiv_permCongr_pairSwap_snd (S : Finset V) (r : Config X × Config X
     cutEquiv X S ((Equiv.arrowProdEquivProdArrow V X X).permCongr (pairSwap S) r).2 =
       ((cutEquiv X S r.1).1, (cutEquiv X S r.2).2) := by
   rw [permCongr_pairSwap_apply]
-  refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_) <;> simp [v.2]
+  refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_) <;> simp [v.property]
 
 end TwoCopies
 

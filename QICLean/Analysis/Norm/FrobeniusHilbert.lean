@@ -241,29 +241,31 @@ open scoped ComplexOrder Matrix MatrixOrder Matrix.Norms.Frobenius
 
 macro "weighted_matrix_instances " ρ:term:max ppSpace hρ:term:max " in" ppLine
     body:term : term =>
-  `(letI : NormedAddCommGroup _ := Matrix.toMatrixNormedAddCommGroup $ρ $hρ
-    letI : SeminormedAddCommGroup _ :=
-      (Matrix.toMatrixNormedAddCommGroup $ρ $hρ).toSeminormedAddCommGroup
-    letI : InnerProductSpace ℂ _ := Matrix.toMatrixInnerProductSpace $ρ ($hρ).posSemidef
+  `(letI : NormedAddCommGroup (type_of% $ρ) := Matrix.toMatrixNormedAddCommGroup _ $ρ $hρ
+    letI : SeminormedAddCommGroup (type_of% $ρ) :=
+      (Matrix.toMatrixNormedAddCommGroup _ $ρ $hρ).toSeminormedAddCommGroup
+    letI : InnerProductSpace ℂ (type_of% $ρ) :=
+      Matrix.toMatrixInnerProductSpace _ $ρ ($hρ).posSemidef
     $body)
 
 macro "weighted_matrix_instances " ρ:term:max ppSpace hρ:term:max : tactic =>
   `(tactic|
-    (let : NormedAddCommGroup _ := Matrix.toMatrixNormedAddCommGroup $ρ $hρ
-     let : SeminormedAddCommGroup _ :=
-       (Matrix.toMatrixNormedAddCommGroup $ρ $hρ).toSeminormedAddCommGroup
-     let : InnerProductSpace ℂ _ := Matrix.toMatrixInnerProductSpace $ρ ($hρ).posSemidef))
+    (let : NormedAddCommGroup (type_of% $ρ) := Matrix.toMatrixNormedAddCommGroup _ $ρ $hρ
+     let : SeminormedAddCommGroup (type_of% $ρ) :=
+       (Matrix.toMatrixNormedAddCommGroup _ $ρ $hρ).toSeminormedAddCommGroup
+     let : InnerProductSpace ℂ (type_of% $ρ) :=
+       Matrix.toMatrixInnerProductSpace _ $ρ ($hρ).posSemidef))
 
 macro "weighted_matrix_norm_instances " ρ:term:max ppSpace hρ:term:max " in" ppLine
     body:term : term =>
   `(weighted_matrix_instances $ρ $hρ in
-    letI : Norm _ := (Matrix.toMatrixNormedAddCommGroup $ρ $hρ).toNorm
+    letI : Norm (type_of% $ρ) := (Matrix.toMatrixNormedAddCommGroup _ $ρ $hρ).toNorm
     $body)
 
 macro "weighted_matrix_norm_instances " ρ:term:max ppSpace hρ:term:max : tactic =>
   `(tactic|
     (weighted_matrix_instances $ρ $hρ
-     let : Norm _ := (Matrix.toMatrixNormedAddCommGroup $ρ $hρ).toNorm))
+     let : Norm (type_of% $ρ) := (Matrix.toMatrixNormedAddCommGroup _ $ρ $hρ).toNorm))
 
 namespace Matrix
 

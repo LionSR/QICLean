@@ -82,16 +82,14 @@ private lemma traceBilinForm_isRefl_dc : (Matrix.traceBilinForm (Fin D)).IsRefl 
 private lemma one_le_rank_of_ne_zero_dc {M : Mat} (hM : M ≠ 0) : 1 ≤ M.rank := by
   by_contra h0
   have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (show M.rank = 0 by omega)
+    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
   apply hM; ext a j
   have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
     (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
   simpa [Matrix.mulVec_single_one] using congrFun hz a
 
 private lemma rank_one_mat_dc : (1 : Mat).rank = D := by
-  change Module.finrank ℂ (LinearMap.range (1 : Mat).mulVecLin) = D
-  have htop : LinearMap.range (1 : Mat).mulVecLin = ⊤ := eq_top_iff.mpr fun v _ ↦ ⟨v, by simp⟩
-  rw [htop, finrank_top, Module.finrank_pi, Fintype.card_fin]
+  rw [Matrix.rank_one, Fintype.card_fin]
 
 private lemma finrank_orth_add_confSpan_dc {ι : Type*} (K : ι → Mat) :
     Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
@@ -119,7 +117,7 @@ private lemma finrank_eq_of_conjTranspose_iff_dc {U V : Submodule ℂ Mat}
     (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
     Module.finrank ℂ V = Module.finrank ℂ U := by
   let b := Module.finBasis ℂ U
-  let f : Fin (Module.finrank ℂ U) → V := fun t ↦ ⟨(b t : Mat)ᴴ, hUV _ (b t).2⟩
+  let f : Fin (Module.finrank ℂ U) → V := fun t ↦ ⟨(b t : Mat)ᴴ, hUV _ (b t).property⟩
   have hf_li : LinearIndependent ℂ f := by
     rw [Fintype.linearIndependent_iff]; intro c hc t
     have hval : (∑ s, c s • (b s : Mat)ᴴ) = 0 := by
@@ -147,7 +145,7 @@ private lemma exists_right_inv_of_rank_eq_dc {N : ℕ} {X : Matrix (Fin D) (Fin 
     (hXD : X.rank = D) : ∃ R : Matrix (Fin N) (Fin D) ℂ, X * R = 1 := by
   have htop : LinearMap.range X.mulVecLin = ⊤ :=
     Submodule.eq_top_of_finrank_eq (by
-      rw [Module.finrank_pi, Fintype.card_fin]; exact hXD)
+      rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin]; exact hXD)
   obtain ⟨Rlm, hRlm⟩ := X.mulVecLin.exists_rightInverse_of_surjective htop
   refine ⟨Matrix.of fun a b ↦ Rlm (Pi.single b (1 : ℂ)) a, ?_⟩
   ext i j
@@ -191,9 +189,7 @@ private lemma rank_one_sub_idem_dc {P : Mat} (hPidem : P * P = P) :
         show P *ᵥ v = 0 from hv, sub_zero]
   have hrn := LinearMap.finrank_range_add_finrank_ker P.mulVecLin
   rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  change Module.finrank ℂ (LinearMap.range (1 - P).mulVecLin) =
-    D - Module.finrank ℂ (LinearMap.range P.mulVecLin)
-  rw [hrange]; omega
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin, hrange]; omega
 
 /-! ### Engine B: Full-rank confusability obstructions and inverted compression filtration -/
 
@@ -279,9 +275,9 @@ theorem finrank_orthogonal_confusabilitySpan_le_of_confusabilitySpan_rank_gt {ι
     have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
     have hPrank : P.rank = Module.finrank ℂ (LinearMap.ker B.mulVecLin) := by
-      change Module.finrank ℂ (LinearMap.range P.mulVecLin) = _; rw [hPrange]
+      rw [← Matrix.finrank_range_mulVecLin, hPrange]
     have h1 := rank_one_sub_idem_dc hPidem
-    change B.rank + Module.finrank ℂ (LinearMap.ker B.mulVecLin) = D at hrn
+    rw [Matrix.finrank_range_mulVecLin] at hrn
     change Q.rank = D - P.rank at h1; omega
   have hBP : B * P = 0 := by
     ext i j
@@ -428,7 +424,7 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_exists_rank_le_two {ι : Type*} [F
         have hP4 : P.rank = 4 := by
           have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
           rw [Module.finrank_pi, Fintype.card_fin] at hrn
-          change Module.finrank ℂ (LinearMap.range A.mulVecLin) = 2 at hAeq2; omega
+          rw [← Matrix.finrank_range_mulVecLin] at hAeq2; omega
         have hWP3 := finrank_projSupportedSubmodule_le_three_of_eq_six_of_rank_eq_four K hPI hP4
         set W := (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)
         have hAW5 : Module.finrank ℂ (W.map (LinearMap.mulLeft ℂ A)) ≤ 5 := by
@@ -489,56 +485,45 @@ private lemma dotProduct_star_self_eq_dc (v : Fin D → ℂ) :
   exact Finset.sum_congr rfl fun a _ ↦ by
     rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
 
-/-- **Gauge equivalence to trace preservation for positivity-improving Kraus families.**
-For any positivity-improving finite Kraus family \(K\) on \(M_D(\mathbb{C})\), the Gram operator
-\(G = \sum_i K_i^\dagger K_i\) is positive definite, and rescaling \(\tilde{K}_i = K_i G^{-1/2}\)
-produces a trace-preserving, positivity-improving Kraus family with identical Kraus rank,
-confusability-span dimension, complement dimension, and \(k\)-shot zero-error transmission for
-every \(k \in \mathbb{N}\). -/
-theorem exists_isTracePreserving_same_zeroError_of_isPositivityImproving {ι : Type*} [Fintype ι]
-    (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) :
-    ∃ K' : ι → Mat,
-      IsTP K' ∧
-      IsPositivityImproving (mapLM K') ∧
-      krausRank K' = krausRank K ∧
-      Module.finrank ℂ (confusabilitySpan K') = Module.finrank ℂ (confusabilitySpan K) ∧
-      Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K')) =
-        Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) ∧
-      (∀ k : ℕ, HasKShotZeroErrorBit k (mapLM K') ↔ HasKShotZeroErrorBit k (mapLM K)) := by
+private lemma posDef_gram_of_isPositivityImproving_dc {ι : Type*} [Fintype ι] (K : ι → Mat)
+    (hPI : IsPositivityImproving (mapLM K)) : (∑ i : ι, (K i)ᴴ * K i).PosDef := by
   let G : Mat := ∑ i : ι, (K i)ᴴ * K i
   have hGh : G.IsHermitian := by
     simp only [Matrix.IsHermitian, G, Matrix.conjTranspose_sum, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_conjTranspose]
-  have hGpos : G.PosDef := by
-    rw [Matrix.posDef_iff_dotProduct_mulVec]
-    refine ⟨hGh, fun v hv ↦ ?_⟩
-    have hspread : vectorSpreadSpan K v 1 = ⊤ :=
-      (isPositivityImproving_mapLM_pow_iff_vectorSpreadSpan K 1).mp
-        (by simpa only [pow_one] using hPI) v hv
-    have hex : ∃ i₀ : ι, K i₀ *ᵥ v ≠ 0 := by
-      by_contra hall; push Not at hall
-      have hle_bot : vectorSpreadSpan K v 1 ≤ ⊥ := by
-        rw [vectorSpreadSpan, Submodule.span_le]
-        rintro _ ⟨σ, rfl⟩; simp [evalWord, List.ofFn_succ, hall (σ 0)]
-      exact hv ((Submodule.mem_bot ℂ).mp (hle_bot (hspread ▸ Submodule.mem_top)))
-    obtain ⟨i₀, hi₀⟩ := hex
-    obtain ⟨a₀, ha₀⟩ := Function.ne_iff.mp hi₀
-    have hdot : dotProduct (star v) (G *ᵥ v) =
-        ((∑ i : ι, ∑ a : Fin D, ‖(K i *ᵥ v) a‖ ^ 2 : ℝ) : ℂ) := by
-      simp only [G, Matrix.sum_mulVec, dotProduct_sum, Complex.ofReal_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.star_mulVec,
-        dotProduct_star_self_eq_dc, Complex.ofReal_sum]
-    have hreal : (0 : ℝ) < ∑ i : ι, ∑ a : Fin D, ‖(K i *ᵥ v) a‖ ^ 2 :=
-      Finset.sum_pos' (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-        ⟨i₀, Finset.mem_univ i₀,
-          Finset.sum_pos' (fun _ _ ↦ sq_nonneg _)
-            ⟨a₀, Finset.mem_univ a₀, sq_pos_of_pos (norm_pos_iff.mpr ha₀)⟩⟩
-    rw [hdot]; exact_mod_cast hreal
+  change G.PosDef
+  rw [Matrix.posDef_iff_dotProduct_mulVec]
+  refine ⟨hGh, fun v hv ↦ ?_⟩
+  have hspread : vectorSpreadSpan K v 1 = ⊤ :=
+    (isPositivityImproving_mapLM_pow_iff_vectorSpreadSpan K 1).mp
+      (by simpa only [pow_one] using hPI) v hv
+  have hex : ∃ i₀ : ι, K i₀ *ᵥ v ≠ 0 := by
+    by_contra hall; push Not at hall
+    have hle_bot : vectorSpreadSpan K v 1 ≤ ⊥ := by
+      rw [vectorSpreadSpan, Submodule.span_le]
+      rintro _ ⟨σ, rfl⟩; simp [evalWord, List.ofFn_succ, hall (σ 0)]
+    exact hv ((Submodule.mem_bot ℂ).mp (hle_bot (hspread ▸ Submodule.mem_top)))
+  obtain ⟨i₀, hi₀⟩ := hex
+  obtain ⟨a₀, ha₀⟩ := Function.ne_iff.mp hi₀
+  have hdot : dotProduct (star v) (G *ᵥ v) =
+      ((∑ i : ι, ∑ a : Fin D, ‖(K i *ᵥ v) a‖ ^ 2 : ℝ) : ℂ) := by
+    simp only [G, Matrix.sum_mulVec, dotProduct_sum, Complex.ofReal_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.star_mulVec,
+      dotProduct_star_self_eq_dc, Complex.ofReal_sum]
+  have hreal : (0 : ℝ) < ∑ i : ι, ∑ a : Fin D, ‖(K i *ᵥ v) a‖ ^ 2 :=
+    Finset.sum_pos' (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+      ⟨i₀, Finset.mem_univ i₀,
+        Finset.sum_pos' (fun _ _ ↦ sq_nonneg _)
+          ⟨a₀, Finset.mem_univ a₀, sq_pos_of_pos (norm_pos_iff.mpr ha₀)⟩⟩
+  rw [hdot]; exact_mod_cast hreal
+
+private lemma exists_gauge_of_posDef_dc {G : Mat} (hGh : G.IsHermitian) (hGpos : G.PosDef) :
+    ∃ R S : Mat, Rᴴ = R ∧ Sᴴ = S ∧ R * S = 1 ∧ S * R = 1 ∧ Rᴴ * G * R = 1 := by
   let U : Matrix.unitaryGroup (Fin D) ℂ := hGh.eigenvectorUnitary
   let Um : Mat := U
-  have hU_mul : Um * Umᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp U.2
-  have hUh_mul : Umᴴ * Um = 1 := Matrix.mem_unitaryGroup_iff'.mp U.2
+  have hU_mul : Um * Umᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp U.property
+  have hUh_mul : Umᴴ * Um = 1 := Matrix.mem_unitaryGroup_iff'.mp U.property
   have hGspec : G = Um * Matrix.diagonal (RCLike.ofReal ∘ hGh.eigenvalues) * Umᴴ := by
     simpa only [Um, U, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using
       hGh.spectral_theorem
@@ -550,11 +535,11 @@ theorem exists_isTracePreserving_same_zeroError_of_isPositivityImproving {ι : T
   have hRh : Rᴴ = R := by
     simp only [R, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
-    congr 2; ext i j; by_cases hij : i = j <;> simp [dR, hij]
+    congr 2
   have hSh : Sᴴ = S := by
     simp only [S, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
-    congr 2; ext i j; by_cases hij : i = j <;> simp [dS, hij]
+    congr 2
   have hRS : R * S = 1 := by
     have hdiag : Matrix.diagonal dR * Matrix.diagonal dS = 1 := by
       rw [Matrix.diagonal_mul_diagonal]
@@ -616,6 +601,30 @@ theorem exists_isTracePreserving_same_zeroError_of_isPositivityImproving {ι : T
             Matrix.diagonal dR) * Umᴴ := by
             simp only [hUh_mul, Matrix.one_mul, Matrix.mul_assoc]
       _ = 1 := by rw [hdiag, Matrix.mul_one, hU_mul]
+  exact ⟨R, S, hRh, hSh, hRS, hSR, hRGR⟩
+
+/-- **Gauge equivalence to trace preservation for positivity-improving Kraus families.**
+For any positivity-improving finite Kraus family \(K\) on \(M_D(\mathbb{C})\), the Gram operator
+\(G = \sum_i K_i^\dagger K_i\) is positive definite, and rescaling \(\tilde{K}_i = K_i G^{-1/2}\)
+produces a trace-preserving, positivity-improving Kraus family with identical Kraus rank,
+confusability-span dimension, complement dimension, and \(k\)-shot zero-error transmission for
+every \(k \in \mathbb{N}\). -/
+theorem exists_isTracePreserving_same_zeroError_of_isPositivityImproving {ι : Type*} [Fintype ι]
+    (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) :
+    ∃ K' : ι → Mat,
+      IsTP K' ∧
+      IsPositivityImproving (mapLM K') ∧
+      krausRank K' = krausRank K ∧
+      Module.finrank ℂ (confusabilitySpan K') = Module.finrank ℂ (confusabilitySpan K) ∧
+      Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K')) =
+        Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) ∧
+      (∀ k : ℕ, HasKShotZeroErrorBit k (mapLM K') ↔ HasKShotZeroErrorBit k (mapLM K)) := by
+  let G : Mat := ∑ i : ι, (K i)ᴴ * K i
+  have hGh : G.IsHermitian := by
+    simp only [Matrix.IsHermitian, G, Matrix.conjTranspose_sum, Matrix.conjTranspose_mul,
+      Matrix.conjTranspose_conjTranspose]
+  have hGpos : G.PosDef := posDef_gram_of_isPositivityImproving_dc K hPI
+  obtain ⟨R, S, hRh, hSh, hRS, hSR, hRGR⟩ := exists_gauge_of_posDef_dc hGh hGpos
   let K' : ι → Mat := fun i ↦ K i * R
   have hTP : IsTP K' := by
     unfold IsTP

@@ -73,7 +73,7 @@ family at a site outside `R` has the Kraus operator `1`.
 Source: arXiv:2307.01696, paragraph "The sequential-RG circuit" (the unitaries `U_i` of eq. (10)
 act on blocks of sites). -/
 def IsIn (L : Layer Γ G X X) (R : Finset S) : Prop :=
-  (∀ b ∈ L.cells, Γ.cell b ⊆ R) ∧ ∀ s : L.Free, s.1 ∉ R → ∀ i, (L.onsite s).op i = 1
+  (∀ b ∈ L.cells, Γ.cell b ⊆ R) ∧ ∀ s : L.Free, s.val ∉ R → ∀ i, (L.onsite s).op i = 1
 
 variable {L : Layer Γ G X X} {R R' : Finset S}
 
@@ -100,11 +100,11 @@ theorem kraus_mem_supportedOperators (ev : Interpretation G) (h : L.IsIn R) (i :
     congr 1
     · refine Finset.prod_congr rfl fun b _ ↦ ?_
       rw [show (fun v : {v // v ∈ Γ.cell b} ↦ σ v) = fun v : {v // v ∈ Γ.cell b} ↦ σ' v from
-          funext fun v ↦ h1 v (h.1 b b.2 v.2),
+          funext fun v ↦ h1 v (h.1 b b.property v.property),
         show (fun v : {v // v ∈ Γ.cell b} ↦ τ v) = fun v : {v // v ∈ Γ.cell b} ↦ τ' v from
-          funext fun v ↦ h2 v (h.1 b b.2 v.2)]
+          funext fun v ↦ h2 v (h.1 b b.property v.property)]
     · refine Finset.prod_congr rfl fun s _ ↦ ?_
-      by_cases hs : s.1 ∈ R
+      by_cases hs : s.val ∈ R
       · rw [h1 s hs, h2 s hs]
       · rw [h.2 s hs, h3 s hs, h4 s hs, one_apply_eq, one_apply_eq]
 
@@ -118,7 +118,7 @@ omit [Fintype S] [∀ s, Fintype (X s)] [GateFamily G] in
 /-- A layer with no cells acts inside `R` when its onsite families outside `R` are `1`. -/
 theorem isIn_ofOnsite (o : (s : S) → KrausFamily (X s) (X s))
     (ho : ∀ s ∉ R, ∀ i, (o s).op i = 1) : (ofOnsite (Γ := Γ) (G := G) o).IsIn R :=
-  ⟨fun b hb ↦ absurd hb (Finset.notMem_empty b), fun s hs ↦ ho s.1 hs⟩
+  ⟨fun b hb ↦ absurd hb (Finset.notMem_empty b), fun s hs ↦ ho s.val hs⟩
 
 end IsIn
 
@@ -336,10 +336,10 @@ def par (L₁ L₂ : Layer Γ KrausGate X X) (h₁ : L₁.IsIn R₁) (h₂ : L�
     · exact hR.mono (h₁.1 b hb) (h₂.1 b' hb')
     · exact (hR.mono (h₁.1 b' hb') (h₂.1 b hb)).symm
     · exact L₂.pairwiseDisjoint hb hb' hbb'
-  gate b := if hb : b.1 ∈ L₁.cells then L₁.gate ⟨b.1, hb⟩
-    else L₂.gate ⟨b.1, (Finset.mem_union.mp b.2).resolve_left hb⟩
-  onsite s := if s.1 ∈ R₁ then L₁.onsite ⟨s.1, not_mem_biUnion_left s.2⟩
-    else L₂.onsite ⟨s.1, not_mem_biUnion_right s.2⟩
+  gate b := if hb : b.val ∈ L₁.cells then L₁.gate ⟨b.val, hb⟩
+    else L₂.gate ⟨b.val, (Finset.mem_union.mp b.property).resolve_left hb⟩
+  onsite s := if s.val ∈ R₁ then L₁.onsite ⟨s.val, not_mem_biUnion_left s.property⟩
+    else L₂.onsite ⟨s.val, not_mem_biUnion_right s.property⟩
 
 variable {L₁ L₂ : Layer Γ KrausGate X X}
 
@@ -359,23 +359,23 @@ theorem forall_isUnitary_par (h₁ : L₁.IsIn R₁) (h₂ : L₂.IsIn R₂) (hR
     (hu₂ : L₂.Forall KrausGate.ev KrausFamily.IsUnitary) :
     (par L₁ L₂ h₁ h₂ hR).Forall KrausGate.ev KrausFamily.IsUnitary := by
   refine ⟨fun b ↦ ?_, fun s ↦ ?_⟩
-  · by_cases hb : b.1 ∈ L₁.cells
-    · have key : ∀ K, K = L₁.gate ⟨b.1, hb⟩ → KrausFamily.IsUnitary K := by
+  · by_cases hb : b.val ∈ L₁.cells
+    · have key : ∀ K, K = L₁.gate ⟨b.val, hb⟩ → KrausFamily.IsUnitary K := by
         rintro K rfl
         exact hu₁.1 _
       exact key _ (dite_eq_left hb)
-    · have key : ∀ K, K = L₂.gate ⟨b.1, (Finset.mem_union.mp b.2).resolve_left hb⟩ →
+    · have key : ∀ K, K = L₂.gate ⟨b.val, (Finset.mem_union.mp b.property).resolve_left hb⟩ →
           KrausFamily.IsUnitary K := by
         rintro K rfl
         exact hu₂.1 _
       exact key _ (dite_eq_right hb)
-  · by_cases hs : s.1 ∈ R₁
-    · have key : ∀ K, K = L₁.onsite ⟨s.1, not_mem_biUnion_left s.2⟩ →
+  · by_cases hs : s.val ∈ R₁
+    · have key : ∀ K, K = L₁.onsite ⟨s.val, not_mem_biUnion_left s.property⟩ →
           KrausFamily.IsUnitary K := by
         rintro K rfl
         exact hu₁.2 _
       exact key _ (ite_eq_left hs)
-    · have key : ∀ K, K = L₂.onsite ⟨s.1, not_mem_biUnion_right s.2⟩ →
+    · have key : ∀ K, K = L₂.onsite ⟨s.val, not_mem_biUnion_right s.property⟩ →
           KrausFamily.IsUnitary K := by
         rintro K rfl
         exact hu₂.2 _
@@ -390,7 +390,7 @@ theorem isIn_par (h₁ : L₁.IsIn R₁) (h₂ : L₂.IsIn R₂) (hR : Disjoint 
     · exact (h₁.1 b hb).trans Finset.subset_union_left
     · exact (h₂.1 b hb).trans Finset.subset_union_right
   · rw [Finset.mem_union, not_or] at hs
-    have key : ∀ K, K = L₂.onsite ⟨s.1, not_mem_biUnion_right s.2⟩ → ∀ i, K.op i = 1 := by
+    have key : ∀ K, K = L₂.onsite ⟨s.val, not_mem_biUnion_right s.property⟩ → ∀ i, K.op i = 1 := by
       rintro K rfl
       exact h₂.2 _ hs.2
     exact key _ (ite_eq_right hs.1)
@@ -401,8 +401,8 @@ disjoint. -/
 private theorem prod_cells_par {L₁ L₂ : Layer Γ KrausGate X X} (h₁ : L₁.IsIn R₁) (h₂ : L₂.IsIn R₂)
     (hR : Disjoint R₁ R₂) (hcells : Disjoint L₁.cells L₂.cells)
     (f : (par L₁ L₂ h₁ h₂ hR).cells → ℂ) :
-    ∏ b, f b = (∏ b : L₁.cells, f ⟨b.1, Finset.mem_union_left _ b.2⟩) *
-      ∏ b : L₂.cells, f ⟨b.1, Finset.mem_union_right _ b.2⟩ :=
+    ∏ b, f b = (∏ b : L₁.cells, f ⟨b.val, Finset.mem_union_left _ b.property⟩) *
+      ∏ b : L₂.cells, f ⟨b.val, Finset.mem_union_right _ b.property⟩ :=
   ((Equiv.Finset.union _ _ hcells).prod_comp f).symm.trans (Fintype.prod_sum_type _)
 
 /-- **Two layers in parallel.** On a geometry whose cells are nonempty, the Kraus operator of two
@@ -426,11 +426,12 @@ theorem kraus_par (hne : ∀ b, (Γ.cell b).Nonempty) (h₁ : L₁.IsIn R₁) (h
     refine congrArg₂ (· * ·) (Fintype.prod_congr _ _ fun b ↦ ?_)
       (Fintype.prod_congr _ _ fun b ↦ ?_)
     · rw [show (fun v : {v // v ∈ Γ.cell b} ↦ z v) = fun v : {v // v ∈ Γ.cell b} ↦ x v from
-        funext fun v ↦ ite_eq_left (h₁.1 b b.2 v.2)]
-      exact congrFun (congrFun ((hu₁.1 b).op_eq_of_eq (dite_eq_left b.2) _ _) _) _
-    · have hb : b.1 ∉ L₁.cells := Finset.disjoint_right.mp hcells b.2
+        funext fun v ↦ ite_eq_left (h₁.1 b b.property v.property)]
+      exact congrFun (congrFun ((hu₁.1 b).op_eq_of_eq (dite_eq_left b.property) _ _) _) _
+    · have hb : b.val ∉ L₁.cells := Finset.disjoint_right.mp hcells b.property
       rw [show (fun v : {v // v ∈ Γ.cell b} ↦ z v) = fun v : {v // v ∈ Γ.cell b} ↦ y v from
-        funext fun v ↦ ite_eq_right fun hv ↦ Finset.disjoint_left.mp hR hv (h₂.1 b b.2 v.2)]
+        funext fun v ↦ ite_eq_right fun hv ↦
+          Finset.disjoint_left.mp hR hv (h₂.1 b b.property v.property)]
       exact congrFun (congrFun ((hu₂.1 b).op_eq_of_eq (dite_eq_right hb) _ _) _) _
   · rw [prod_free, prod_free, prod_free, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun s _ ↦ ?_

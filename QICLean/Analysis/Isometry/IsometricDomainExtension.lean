@@ -292,8 +292,9 @@ theorem norm_projected_le_of_isometric_intertwine
         (toEuclideanLin Z (toEuclideanLin A (toEuclideanLin Zᴴ u)))‖ := by
       rw [hreverse]
       simp only [toLpLin_mul_same, LinearMap.comp_apply]
-    _ ≤ ‖P‖ * ‖toEuclideanLin Z (toEuclideanLin A (toEuclideanLin Zᴴ u))‖ :=
-      P.l2_opNorm_mulVec _
+    _ ≤ ‖P‖ * ‖toEuclideanLin Z (toEuclideanLin A (toEuclideanLin Zᴴ u))‖ := by
+      rw [toLpLin_apply]
+      exact P.l2_opNorm_mulVec _
     _ ≤ 1 * ‖toEuclideanLin Z (toEuclideanLin A (toEuclideanLin Zᴴ u))‖ :=
       mul_le_mul_of_nonneg_right (IsStarProjection.norm_le P hP) (norm_nonneg _)
     _ = ‖toEuclideanLin A (toEuclideanLin Zᴴ u)‖ := by
@@ -324,13 +325,13 @@ theorem exists_unitary_mul_diagonal_of_isHermitian {m : ℕ} {E : Matrix (Fin m)
   classical
   set U : Matrix (Fin m) (Fin m) ℂ := ↑hE.eigenvectorUnitary with hUdef
   set μ : Fin m → ℂ := fun j => (hE.eigenvalues j : ℂ) with hμ
-  have hU : U ∈ unitary (Matrix (Fin m) (Fin m) ℂ) := hE.eigenvectorUnitary.2
+  have hU : U ∈ unitary (Matrix (Fin m) (Fin m) ℂ) := hE.eigenvectorUnitary.property
   have hEU : E * U = U * diagonal μ := by
     ext i j
     have h := congrFun (hE.mulVec_eigenvectorBasis j) i
     simp only [mulVec, dotProduct, Pi.smul_apply, RCLike.real_smul_eq_coe_smul (K := ℂ),
       smul_eq_mul] at h
-    rw [mul_diagonal, mul_apply]
+    rw [mul_diagonal, Matrix.mul_apply]
     simpa [U, μ, mul_comm] using h
   have hμμ : ∀ j, μ j = 0 ∨ μ j = 1 := fun j => by
     have h : U * (diagonal μ * diagonal μ) = U * diagonal μ := by
@@ -351,11 +352,11 @@ theorem exists_unitary_mul_diagonal_of_isHermitian {m : ℕ} {E : Matrix (Fin m)
   · simpa using S.card_le_univ
   · refine (Matrix.mem_unitaryGroup_iff' (α := ℂ)).mpr ?_
     calc star (U.submatrix id ρ) * U.submatrix id ρ = (star U * U).submatrix ρ ρ := by
-          ext; simp [mul_apply, star_eq_conjTranspose]
+          ext; simp [Matrix.mul_apply, star_eq_conjTranspose]
       _ = 1 := by rw [Unitary.star_mul_self_of_mem hU, submatrix_one_equiv]
   · ext i y
     have h := congrFun (congrFun hEU i) (ρ y)
-    rw [mul_apply, mul_diagonal] at h ⊢
+    rw [Matrix.mul_apply, mul_diagonal] at h ⊢
     simp only [submatrix_apply, id] at h ⊢
     rw [h]
     congr 1

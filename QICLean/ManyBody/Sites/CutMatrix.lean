@@ -136,6 +136,7 @@ theorem card_complConfig [∀ v, Fintype (X v)] (D : Finset V) :
   rw [Fintype.card_pi]
   exact (Finset.prod_subtype Dᶜ (fun _ ↦ Finset.mem_compl) fun v ↦ Fintype.card (X v)).symm
 
+omit [Fintype V] in
 /-- The cut rank is at most the dimension `∏_{v ∈ D} dim 𝓗_v` of the region. -/
 theorem cutRank_le_prod_card (ψ : Config X → ℂ) :
     cutRank D ψ ≤ ∏ v ∈ D, Fintype.card (X v) :=
@@ -146,6 +147,7 @@ theorem cutRank_le_prod_card_compl (ψ : Config X → ℂ) :
     cutRank D ψ ≤ ∏ v ∈ Dᶜ, Fintype.card (X v) :=
   (rank_le_card_width _).trans_eq (card_complConfig D)
 
+omit [Fintype V] in
 /-- With `q` states at every site, the cut rank is at most `q ^ |D|`. -/
 theorem cutRank_le_pow_card {q : ℕ} (ψ : (V → Fin q) → ℂ) :
     cutRank (X := fun _ ↦ Fin q) D ψ ≤ q ^ D.card := by
@@ -156,40 +158,53 @@ theorem cutRank_le_pow_card_compl {q : ℕ} (ψ : (V → Fin q) → ℂ) :
     cutRank (X := fun _ ↦ Fin q) D ψ ≤ q ^ Dᶜ.card := by
   simpa using cutRank_le_prod_card_compl (D := D) ψ
 
+omit [Fintype V] [∀ v, Fintype (X v)] in
 /-- Only the zero vector has cut rank zero. -/
-@[simp] theorem cutRank_eq_zero_iff {ψ : Config X → ℂ} : cutRank D ψ = 0 ↔ ψ = 0 := by
-  classical
-  rw [cutRank, rank, Submodule.finrank_eq_zero, LinearMap.range_eq_bot, ← toLin'_apply',
-    LinearEquiv.map_eq_zero_iff, cutMatrix_eq_zero_iff]
+@[simp] theorem cutRank_eq_zero_iff [∀ v, Finite (X v)] {ψ : Config X → ℂ} :
+    cutRank D ψ = 0 ↔ ψ = 0 := by
+  rw [cutRank, ← finrank_span_range_col, Submodule.finrank_eq_zero, Submodule.span_eq_bot,
+    ← cutMatrix_eq_zero_iff (D := D), Set.forall_mem_range]
+  exact ⟨fun h ↦ Matrix.ext fun i j ↦ congrFun (h j) i, fun h j ↦ by simp [h]⟩
 
+omit [Fintype V] [∀ v, Fintype (X v)] in
 /-- A nonzero vector has positive cut rank across every region. -/
-theorem cutRank_pos {ψ : Config X → ℂ} (hψ : ψ ≠ 0) : 0 < cutRank D ψ :=
+theorem cutRank_pos [∀ v, Finite (X v)] {ψ : Config X → ℂ} (hψ : ψ ≠ 0) : 0 < cutRank D ψ :=
   Nat.pos_of_ne_zero (cutRank_eq_zero_iff.not.mpr hψ)
 
+omit [Fintype V] [∀ v, Fintype (X v)] in
 /-- Across the empty region the cut matrix has one row, so the cut rank is at most one. -/
-theorem cutRank_empty_le_one (ψ : Config X → ℂ) : cutRank ∅ ψ ≤ 1 :=
+theorem cutRank_empty_le_one [∀ v, Finite (X v)] (ψ : Config X → ℂ) : cutRank ∅ ψ ≤ 1 :=
+  have := fun v ↦ Fintype.ofFinite (X v)
   (cutRank_le_prod_card ψ).trans_eq Finset.prod_empty
 
+omit [∀ v, Fintype (X v)] in
 /-- Across the region of all sites the cut matrix has one column, so the cut rank is at most
 one. -/
-theorem cutRank_univ_le_one (ψ : Config X → ℂ) : cutRank Finset.univ ψ ≤ 1 :=
+theorem cutRank_univ_le_one [∀ v, Finite (X v)] (ψ : Config X → ℂ) :
+    cutRank Finset.univ ψ ≤ 1 :=
+  have := fun v ↦ Fintype.ofFinite (X v)
   (cutRank_le_prod_card_compl ψ).trans_eq (by simp)
 
+omit [Fintype V] [∀ v, Fintype (X v)] in
 /-- A nonzero vector has cut rank one across the empty region. -/
-theorem cutRank_empty {ψ : Config X → ℂ} (hψ : ψ ≠ 0) : cutRank ∅ ψ = 1 :=
+theorem cutRank_empty [∀ v, Finite (X v)] {ψ : Config X → ℂ} (hψ : ψ ≠ 0) : cutRank ∅ ψ = 1 :=
   le_antisymm (cutRank_empty_le_one ψ) (cutRank_pos hψ)
 
+omit [∀ v, Fintype (X v)] in
 /-- A nonzero vector has cut rank one across the region of all sites. -/
-theorem cutRank_univ {ψ : Config X → ℂ} (hψ : ψ ≠ 0) : cutRank Finset.univ ψ = 1 :=
+theorem cutRank_univ [∀ v, Finite (X v)] {ψ : Config X → ℂ} (hψ : ψ ≠ 0) :
+    cutRank Finset.univ ψ = 1 :=
   le_antisymm (cutRank_univ_le_one ψ) (cutRank_pos hψ)
 
+omit [∀ v, Fintype (X v)] in
 /-- Complementary regions have the same cut rank: exchanging a region and its complement
 transposes the cut matrix, up to relabelling the configurations of each side.
 Source: arXiv:quant-ph/0608197, lines 456–458, the two reduced density operators of a cut. -/
-@[simp] theorem cutRank_compl (ψ : Config X → ℂ) : cutRank Dᶜ ψ = cutRank D ψ := by
+@[simp] theorem cutRank_compl [∀ v, Finite (X v)] (ψ : Config X → ℂ) :
+    cutRank Dᶜ ψ = cutRank D ψ := by
   let e : RegionConfig X D ≃ ComplConfig X Dᶜ :=
-    { toFun := fun x v ↦ x ⟨v, not_not.mp (mt Finset.mem_compl.mpr v.2)⟩
-      invFun := fun x v ↦ x ⟨v, fun h ↦ Finset.mem_compl.mp h v.2⟩
+    { toFun := fun x v ↦ x ⟨v, not_not.mp (mt Finset.mem_compl.mpr v.property)⟩
+      invFun := fun x v ↦ x ⟨v, fun h ↦ Finset.mem_compl.mp h v.property⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
   have h : cutMatrix Dᶜ ψ = (cutMatrix D ψ)ᵀ.submatrix (complementEquiv X D).symm e.symm := by
@@ -235,7 +250,7 @@ theorem cutMatrix_mulVec_of_cutOperator_eq_kronecker {T : Matrix (Config Y) (Con
   have hentry (a : RegionConfig X D) (b : ComplConfig X D) :
       T ((cutEquiv Y D).symm (σ, τ)) ((cutEquiv X D).symm (a, b)) = L σ a * R τ b := by
     simpa using congrFun (congrFun hT (σ, τ)) (a, b)
-  simp only [cutMatrix_apply, mulVec, dotProduct, mul_apply, transpose_apply]
+  simp only [cutMatrix_apply, mulVec, dotProduct, Matrix.mul_apply, transpose_apply]
   rw [← (cutEquiv X D).symm.sum_comp, Fintype.sum_prod_type]
   simp only [hentry, Finset.sum_mul, mul_assoc]
   rw [Finset.sum_comm]
@@ -244,7 +259,7 @@ theorem cutMatrix_mulVec_of_cutOperator_eq_kronecker {T : Matrix (Config Y) (Con
 
 /-- An operator factoring across the cut does not increase the cut rank. Source:
 arXiv:1001.3807, Corollary 6.10, lines 2074–2090. -/
-theorem cutRank_mulVec_le_of_cutOperator_eq_kronecker [∀ v, Fintype (Y v)]
+theorem cutRank_mulVec_le_of_cutOperator_eq_kronecker [∀ v, Finite (Y v)]
     {T : Matrix (Config Y) (Config X) ℂ}
     {L : Matrix (RegionConfig Y D) (RegionConfig X D) ℂ}
     {R : Matrix (ComplConfig Y D) (ComplConfig X D) ℂ}

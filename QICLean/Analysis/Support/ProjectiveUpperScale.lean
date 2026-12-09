@@ -35,9 +35,7 @@ theorem le_smul_iff_kernel_le_and_norm_supportInvSqrt
   have hpos {s : ℝ} (hs : 0 < s) (hk : ∀ v : n → ℂ, B *ᵥ v = 0 → A *ᵥ v = 0) :
       A ≤ s • B ↔ ‖K * A * K‖ ≤ s := by
     calc
-      A ≤ s • B ↔ s⁻¹ • A ≤ B := by
-        simpa only [inv_inv] using
-          (le_inv_smul_iff_of_pos (b₁ := A) (b₂ := B) (inv_pos.mpr hs))
+      A ≤ s • B ↔ s⁻¹ • A ≤ B := (inv_smul_le_iff_of_pos hs).symm
       _ ↔ s⁻¹ * ‖K * A * K‖ ≤ 1 := by
         rw [Matrix.le_iff]
         exact hB.sub_smul_posSemidef_iff hA (inv_pos.mpr hs) hk

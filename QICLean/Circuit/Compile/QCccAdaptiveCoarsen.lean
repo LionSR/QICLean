@@ -42,6 +42,19 @@ section Coarsen
 
 /-! ### Depth-zero coarsening on `Geometry.portRing N W` -/
 
+/-- The block of `i` under `Prod.fst : Fin N × Fin W → Fin N` is the product of its `W` wires. -/
+private def blockFstEquiv {N W : ℕ} (T : Fin N × Fin W → Type) (i : Fin N) :
+    blockSystem Prod.fst T i ≃ (∀ w : Fin W, T (i, w)) where
+  toFun y w := y ⟨(i, w), (mem_blockPreimage_singleton Prod.fst).mpr rfl⟩
+  invFun g := fun ⟨⟨j, w⟩, hj⟩ ↦
+    cast (by
+      have hji : j = i := (mem_blockPreimage_singleton Prod.fst).mp hj
+      subst hji; rfl) (g w)
+  left_inv y := funext fun ⟨⟨j, w⟩, hj⟩ ↦ by
+    have hji : j = i := (mem_blockPreimage_singleton Prod.fst).mp hj
+    subst hji; rfl
+  right_inv _ := rfl
+
 /-- Every depth-`0` TP layer on `Geometry.portRing N W`, conjugated by `blockConfigEquiv Prod.fst`,
 is a sitewise product TP channel (`IsSiteProductLOCC N []`). -/
 private theorem isSiteProductLOCC_of_portRing_depthZero_layer {N W : ℕ} [NeZero W]
@@ -99,63 +112,8 @@ private theorem isSiteProductLOCC_of_portRing_depthZero_layer {N W : ℕ} [NeZer
       simp_rw [conjTranspose_submatrix, submatrix_mul_equiv (e₂ := (cellEquiv Y i).symm)]
       have hgtp : (L.gate ⟨cInl i, hi⟩).IsTP := hTP.1 ⟨cInl i, hi⟩
       rw [← submatrix_sum, hgtp, submatrix_one_equiv]
-    · change ∑ f, _ = 1
-      ext x x'
-      simp only [Matrix.sum_apply, Matrix.mul_apply, conjTranspose_apply, Matrix.of_apply,
-        one_apply]
-      have hterm : ∀ f : ∀ w : Fin W,
-          (L.onsite ⟨(i, w), (hfree i w).mpr hi⟩).Index,
-          (∑ y : blockSystem Prod.fst Y i,
-            star (∏ w : Fin W, (L.onsite ⟨(i, w), (hfree i w).mpr hi⟩).op (f w)
-              (y (pw i w)) (x (pw i w))) *
-            ∏ w : Fin W, (L.onsite ⟨(i, w), (hfree i w).mpr hi⟩).op (f w)
-              (y (pw i w)) (x' (pw i w))) =
-          ∏ w : Fin W,
-            (((L.onsite ⟨(i, w), (hfree i w).mpr hi⟩).op (f w))ᴴ *
-              (L.onsite ⟨(i, w), (hfree i w).mpr hi⟩).op (f w))
-              (x (pw i w)) (x' (pw i w)) := fun f ↦ by
-        let eW : blockSystem Prod.fst Y i ≃ (∀ w : Fin W, Y (i, w)) :=
-          { toFun := fun y w ↦ y (pw i w)
-            invFun := fun g ⟨⟨j, w⟩, hj⟩ ↦
-              cast (by
-                have hji : j = i := (mem_blockPreimage_singleton Prod.fst).mp hj
-                subst hji; rfl) (g w)
-            left_inv := fun y ↦ funext fun ⟨⟨j, w⟩, hj⟩ ↦ by
-              have hji : j = i := (mem_blockPreimage_singleton Prod.fst).mp hj
-              subst hji; rfl
-            right_inv := fun _ ↦ rfl }
-        rw [Fintype.sum_equiv eW _ (fun g ↦ ∏ w : Fin W,
-            star ((L.onsite ⟨(i, w), (hfree i w).mpr hi⟩).op (f w)
-              (g w) (x (pw i w))) *
-            (L.onsite ⟨(i, w), (hfree i w).mpr hi⟩).op (f w)
-              (g w) (x' (pw i w)))
-          (fun y ↦ by simp [eW, star_prod, ← Finset.prod_mul_distrib])]
-        rw [← Fintype.prod_sum fun w g ↦
-            star ((L.onsite ⟨(i, w), (hfree i w).mpr hi⟩).op (f w) g (x (pw i w))) *
-            (L.onsite ⟨(i, w), (hfree i w).mpr hi⟩).op (f w) g (x' (pw i w))]
-        exact Finset.prod_congr rfl fun w _ ↦ by simp [Matrix.mul_apply, conjTranspose_apply]
-      simp_rw [hterm]
-      rw [← Fintype.prod_sum fun w idx ↦
-        (((L.onsite ⟨(i, w), (hfree i w).mpr hi⟩).op idx)ᴴ *
-          (L.onsite ⟨(i, w), (hfree i w).mpr hi⟩).op idx)
-            (x (pw i w)) (x' (pw i w))]
-      have hw : ∀ w : Fin W,
-          (∑ idx, (((L.onsite ⟨(i, w), (hfree i w).mpr hi⟩).op idx)ᴴ *
-            (L.onsite ⟨(i, w), (hfree i w).mpr hi⟩).op idx)
-              (x (pw i w)) (x' (pw i w))) =
-          if x (pw i w) = x' (pw i w) then 1 else 0 := fun w ↦ by
-        rw [← Matrix.sum_apply, hTP.2 ⟨(i, w), (hfree i w).mpr hi⟩, one_apply]
-      simp_rw [hw]
-      by_cases hxx' : x = x'
-      · subst hxx'; simp
-      · rw [ite_eq_right hxx']
-        have hex : ∃ w : Fin W, x (pw i w) ≠ x' (pw i w) := by
-          by_contra hall; push Not at hall; apply hxx'
-          funext ⟨⟨j, w⟩, hj⟩
-          have hji : j = i := (mem_blockPreimage_singleton Prod.fst).mp hj
-          subst hji; exact hall w
-        obtain ⟨w, hwne⟩ := hex
-        exact Finset.prod_eq_zero (Finset.mem_univ w) (ite_eq_right hwne)
+    · exact (KrausFamily.IsTP.prodFamily (K := fun w ↦ L.onsite ⟨(i, w), (hfree i w).mpr hi⟩)
+        fun w ↦ hTP.2 _).reindex (blockFstEquiv X i) (blockFstEquiv Y i)
   have heq : (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst Y).symm).toLinearMap ∘ₗ
         (Circuit.ofLayer L).map KrausGate.ev ∘ₗ
         (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst X)).toLinearMap =
@@ -236,12 +194,12 @@ private theorem isSiteProductLOCC_of_portRing_depthZero_layer {N W : ℕ} [NeZer
             rfl
           rw [h2]
           have hvy : (fun v : (Geometry.portRing N W).cell (cInl i) ↦
-              blockConfigEquiv Prod.fst Y y v.1) = (cellEquiv Y i).symm (y i) := by
+              blockConfigEquiv Prod.fst Y y v.val) = (cellEquiv Y i).symm (y i) := by
             funext ⟨⟨j, w⟩, hmem⟩
             have hj : j = i := Finset.mem_singleton.mp (Finset.mem_product.mp hmem).1
             subst hj; rfl
           have hvx : (fun v : (Geometry.portRing N W).cell (cInl i) ↦
-              blockConfigEquiv Prod.fst X x v.1) = (cellEquiv X i).symm (x i) := by
+              blockConfigEquiv Prod.fst X x v.val) = (cellEquiv X i).symm (x i) := by
             funext ⟨⟨j, w⟩, hmem⟩
             have hj : j = i := Finset.mem_singleton.mp (Finset.mem_product.mp hmem).1
             subst hj; rfl
@@ -254,11 +212,11 @@ private theorem isSiteProductLOCC_of_portRing_depthZero_layer {N W : ℕ} [NeZer
             invFun := fun ⟨⟨i, hi⟩, w⟩ ↦ ⟨(i, w), (hfree i w).mpr (Finset.mem_filter.mp hi).2⟩
             left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
         have hunc_site : ∀ i : {i // i ∈ Finset.univ.filter fun i : Fin N ↦ cInl i ∉ L.cells},
-            (K_site i.1).op (eIdx idx i.1) (y i.1) (x i.1) =
+            (K_site i.val).op (eIdx idx i.val) (y i.val) (x i.val) =
               ∏ w : Fin W, (L.onsite
-                  ⟨(i.1, w), (hfree i.1 w).mpr (Finset.mem_filter.mp i.2).2⟩).op
-                (idx.2 ⟨(i.1, w), (hfree i.1 w).mpr (Finset.mem_filter.mp i.2).2⟩)
-                (y i.1 (pw i.1 w)) (x i.1 (pw i.1 w)) := fun ⟨i, hi'⟩ ↦ by
+                  ⟨(i.val, w), (hfree i.val w).mpr (Finset.mem_filter.mp i.property).2⟩).op
+                (idx.2 ⟨(i.val, w), (hfree i.val w).mpr (Finset.mem_filter.mp i.property).2⟩)
+                (y i.val (pw i.val w)) (x i.val (pw i.val w)) := fun ⟨i, hi'⟩ ↦ by
           have hi : cInl i ∉ L.cells := (Finset.mem_filter.mp hi').2
           dsimp only
           have hK : K_site i = ⟨∀ w : Fin W, (L.onsite ⟨(i, w), (hfree i w).mpr hi⟩).Index,
@@ -275,7 +233,7 @@ private theorem isSiteProductLOCC_of_portRing_depthZero_layer {N W : ℕ} [NeZer
         simp_rw [hunc_site]
         rw [Fintype.prod_equiv eU _
           (fun p ↦ (L.onsite (eU.symm p)).op (idx.2 (eU.symm p))
-            (y p.1.1 (pw p.1.1 p.2)) (x p.1.1 (pw p.1.1 p.2)))
+            (y p.1.val (pw p.1.val p.2)) (x p.1.val (pw p.1.val p.2)))
           (fun ⟨⟨i, w⟩, hu⟩ ↦ rfl)]
         exact Fintype.prod_sigma _
     ext ρ y y'
@@ -380,7 +338,7 @@ private theorem isSiteProductLOCC_of_portRing_sequentialSiteLOCC {N W : ℕ} [Ne
       change ∑ y : Y (s₀, w₀), (M.op y)ᴴ * M.op y = 1
       ext cfg cfg'
       simp only [M, Matrix.sum_apply, Matrix.mul_apply, conjTranspose_apply, Matrix.diagonal_apply,
-        one_apply]
+        Matrix.one_apply]
       by_cases h : cfg = cfg'
       · subst h
         rw [Finset.sum_eq_single (cfg pw0)]
@@ -614,7 +572,7 @@ private theorem isSiteProductLOCC_of_ring_depthZero_layer {N : ℕ}
   have heq : (Circuit.ofLayer L).map KrausGate.ev = LinearMap.id ∘ₗ prodChannel K := by
     let eIdx : L.Index ≃ (∀ s : Fin N, (K s).Index) :=
       { toFun := fun idx s ↦ idx.2 ⟨s, hfree s⟩
-        invFun := fun f ↦ (fun b ↦ (hno b).elim, fun s ↦ f s.1)
+        invFun := fun f ↦ (fun b ↦ (hno b).elim, fun s ↦ f s.val)
         left_inv := fun idx ↦ Prod.ext (funext fun b ↦ (hno b).elim) (funext fun _ ↦ rfl)
         right_inv := fun _ ↦ rfl }
     ext ρ y y'
@@ -625,7 +583,7 @@ private theorem isSiteProductLOCC_of_ring_depthZero_layer {N : ℕ}
       ext a b
       simp only [Layer.kraus_apply, piKronecker_apply, K, eIdx]
       have h1 : (∏ c : L.cells,
-          KrausGate.ev (L.gate c) (idx.1 c) (fun v ↦ a v.1) (fun v ↦ b v.1)) = 1 :=
+          KrausGate.ev (L.gate c) (idx.1 c) (fun v ↦ a v.val) (fun v ↦ b v.val)) = 1 :=
         Finset.prod_eq_one fun c _ ↦ (hno c).elim
       rw [h1, one_mul]
       let eS : L.Free ≃ Fin N :=
@@ -772,7 +730,8 @@ theorem card_sublist_perms_le {N m : ℕ} (data : Fin m ↪ Fin N) (seq : List (
     Finset.univ.filter fun k : Fin seq.length ↦ seq[k] = data i
   have hpos_ex : ∀ π : {π : Equiv.Perm (Fin m) //
       List.Sublist ((List.finRange m).map fun j ↦ data (π j)) seq},
-      ∃ pos : Fin m → Fin seq.length, StrictMono pos ∧ ∀ j : Fin m, seq[pos j] = data (π.1 j) := by
+      ∃ pos : Fin m → Fin seq.length, StrictMono pos ∧
+        ∀ j : Fin m, seq[pos j] = data (π.val j) := by
     intro ⟨π, hsub⟩
     obtain ⟨pos, hsm, heq⟩ := exists_strictMono_of_sublist hsub
     have hlen : ((List.finRange m).map fun j ↦ data (π j)).length = m := by simp
@@ -784,28 +743,28 @@ theorem card_sublist_perms_le {N m : ℕ} (data : Fin m ↪ Fin N) (seq : List (
   let F : {π : Equiv.Perm (Fin m) //
       List.Sublist ((List.finRange m).map fun j ↦ data (π j)) seq} →
       (∀ i : Fin m, occ i) := fun π i ↦
-    ⟨pos π (π.1.symm i), Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-      simpa using hpos_eq π (π.1.symm i)⟩⟩
+    ⟨pos π (π.val.symm i), Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
+      simpa using hpos_eq π (π.val.symm i)⟩⟩
   have hF_inj : Function.Injective F := fun π₁ π₂ h ↦ by
-    have hpos_rel : ∀ j : Fin m, pos π₁ j = pos π₂ (π₂.1.symm (π₁.1 j)) := fun j ↦ by
-      have hi := congrArg Subtype.val (congrFun h (π₁.1 j))
+    have hpos_rel : ∀ j : Fin m, pos π₁ j = pos π₂ (π₂.val.symm (π₁.val j)) := fun j ↦ by
+      have hi := congrArg Subtype.val (congrFun h (π₁.val j))
       simpa [F] using hi
-    let σ : Equiv.Perm (Fin m) := π₁.1.trans π₂.1.symm
+    let σ : Equiv.Perm (Fin m) := π₁.val.trans π₂.val.symm
     have hσ_sm : StrictMono σ := fun a b hab ↦ (hpos_sm π₂).lt_iff_lt.mp (by
       dsimp only [σ, Equiv.trans_apply]
       rw [← hpos_rel a, ← hpos_rel b]; exact hpos_sm π₁ hab)
     have hσ_id : σ = Equiv.refl _ := by
       ext j
-      have hge : ∀ k : ℕ, ∀ x : Fin m, x.1 = k → (σ x).1 = x.1 := fun k ↦ by
+      have hge : ∀ k : ℕ, ∀ x : Fin m, x.val = k → (σ x).val = x.val := fun k ↦ by
         induction k using Nat.strong_induction_on with
         | _ k ihk =>
           intro x hxk
-          have hle1 : x.1 ≤ (σ x).1 := by
+          have hle1 : x.val ≤ (σ x).val := by
             by_contra hlt; push Not at hlt
             have hlt' : σ x < x := hlt
-            have h1 := ihk (σ x).1 (by omega) (σ x) rfl
+            have h1 := ihk (σ x).val (by omega) (σ x) rfl
             exact (hσ_sm.injective.ne hlt'.ne) (Fin.ext h1)
-          have hle2 : (σ x).1 ≤ x.1 := by
+          have hle2 : (σ x).val ≤ x.val := by
             by_contra hlt; push Not at hlt
             let y := σ.symm x
             have hy_ne : y ≠ x := fun hy ↦ by
@@ -817,15 +776,15 @@ theorem card_sublist_perms_le {N m : ℕ} (data : Fin m ↪ Fin N) (seq : List (
               have := hσ_sm this
               simp only [y, Equiv.apply_symm_apply] at this
               exact lt_asymm hlt this
-            have h1 := ihk y.1 (by omega) y rfl
+            have h1 := ihk y.val (by omega) y rfl
             simp only [y, Equiv.apply_symm_apply] at h1
             exact hy_lt.ne (Fin.ext h1.symm)
           omega
-      exact hge j.1 j rfl
+      exact hge j.val j rfl
     apply Subtype.ext
     exact Equiv.ext fun j ↦ by
       have h1 := congrFun (congrArg DFunLike.coe hσ_id) j
-      exact π₂.1.symm.injective (by simpa [σ] using h1)
+      exact π₂.val.symm.injective (by simpa [σ] using h1)
   calc
     Fintype.card {π : Equiv.Perm (Fin m) //
         List.Sublist ((List.finRange m).map fun j ↦ data (π j)) seq}

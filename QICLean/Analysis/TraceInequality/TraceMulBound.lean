@@ -59,13 +59,13 @@ theorem PosSemidef.norm_trace_mul_le {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef)
   set v : n → n → ℂ := fun i l => star (B i l)
   have htr : (star B * B * M).trace = ∑ i, star (v i) ⬝ᵥ (M *ᵥ v i) := by
     rw [Matrix.mul_assoc, trace_mul_comm]
-    simp only [trace, diag_apply, mul_apply, dotProduct, mulVec, v, Pi.star_apply, star_star,
+    simp only [trace, diag_apply, Matrix.mul_apply, dotProduct, mulVec, v, Pi.star_apply, star_star,
       Finset.sum_mul, Finset.mul_sum, star_apply]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => by ring
   have hre : (star B * B).trace.re = ∑ i, ∑ l, ‖v i l‖ ^ 2 := by
-    simp only [trace, diag_apply, mul_apply, star_apply, Complex.re_sum, v, norm_star]
+    simp only [trace, diag_apply, Matrix.mul_apply, star_apply, Complex.re_sum, v, norm_star]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun i _ => ?_
     rw [Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
@@ -80,8 +80,8 @@ omit [DecidableEq n] in
 theorem PosSemidef.norm_trace_mul_mul_le {σ A B : Matrix n n ℂ} (hσ : σ.PosSemidef) :
     ‖(σ * A * B).trace‖ ≤
       Real.sqrt (σ * A * Aᴴ).trace.re * Real.sqrt (σ * Bᴴ * B).trace.re := by
-  let _ := σ.toMatrixSeminormedAddCommGroup hσ
-  let _ := σ.toMatrixInnerProductSpace hσ
+  let _ := σ.toMatrixSeminormedAddCommGroup n hσ
+  let _ := σ.toMatrixInnerProductSpace n hσ
   have hinner (X Y : Matrix n n ℂ) : inner ℂ X Y = (σ * Xᴴ * Y).trace := by
     change (Y * σ * Xᴴ).trace = _
     rw [Matrix.mul_assoc, trace_mul_comm]

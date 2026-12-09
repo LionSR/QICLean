@@ -109,13 +109,13 @@ namespace Layer
 
 variable {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S} {X : S → Type}
   [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] {D : Finset S}
-  {L : Layer (Γ.restrict D) KrausGate (fun s ↦ X s.1) (fun s ↦ X s.1)}
+  {L : Layer (Γ.restrict D) KrausGate (fun s ↦ X s.val) (fun s ↦ X s.val)}
 
 omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] in
 private theorem cell_subset_of_mem_map {b : Γ.Cell}
     (hb : b ∈ L.cells.map (Γ.restrictHom D).cellMap) : Γ.cell b ⊆ D := by
   obtain ⟨c, -, rfl⟩ := Finset.mem_map.mp hb
-  exact c.2
+  exact c.property
 
 omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] in
 private theorem mem_cells_of_mem_map {b : Γ.Cell}
@@ -137,23 +137,25 @@ omit [∀ s, Fintype (X s)] in
 /-- A layer on the cells inside `D` placed on the whole geometry: the cells as cells of `Γ`, the
 gates on the configurations of the cells, the onsite families at the sites of `D`, and the
 identity outside `D`. -/
-def place (D : Finset S) (L : Layer (Γ.restrict D) KrausGate (fun s ↦ X s.1) (fun s ↦ X s.1)) :
+def place (D : Finset S) (L : Layer (Γ.restrict D) KrausGate (fun s ↦ X s.val) (fun s ↦ X s.val)) :
     Layer Γ KrausGate X X where
   cells := L.cells.map (Γ.restrictHom D).cellMap
   pairwiseDisjoint := (Γ.restrictHom D).pairwiseDisjoint_map L.pairwiseDisjoint
-  gate b := (L.gate ⟨⟨b.1, cell_subset_of_mem_map b.2⟩, mem_cells_of_mem_map b.2⟩).reindex
-    (subregionConfigEquiv (cell_subset_of_mem_map b.2))
-    (subregionConfigEquiv (cell_subset_of_mem_map b.2))
-  onsite s := if h : s.1 ∈ D then
-      L.onsite ⟨⟨s.1, h⟩, fun hs ↦ s.2 ((mem_biUnion_place_iff h).mpr hs)⟩
+  gate b :=
+    (L.gate ⟨⟨b.val, cell_subset_of_mem_map b.property⟩, mem_cells_of_mem_map b.property⟩).reindex
+    (subregionConfigEquiv (cell_subset_of_mem_map b.property))
+    (subregionConfigEquiv (cell_subset_of_mem_map b.property))
+  onsite s := if h : s.val ∈ D then
+      L.onsite ⟨⟨s.val, h⟩, fun hs ↦ s.property ((mem_biUnion_place_iff h).mpr hs)⟩
     else KrausFamily.single 1
 
 omit [Fintype S] in
 theorem forall_isUnitary_place (hu : L.Forall KrausGate.ev KrausFamily.IsUnitary) :
     (L.place D).Forall KrausGate.ev KrausFamily.IsUnitary := by
   refine ⟨fun b ↦ (hu.1 _).reindex _ _, fun s ↦ ?_⟩
-  by_cases h : s.1 ∈ D
-  · have key : ∀ K, K = L.onsite ⟨⟨s.1, h⟩, fun hs ↦ s.2 ((mem_biUnion_place_iff h).mpr hs)⟩ →
+  by_cases h : s.val ∈ D
+  · have key : ∀ K,
+        K = L.onsite ⟨⟨s.val, h⟩, fun hs ↦ s.property ((mem_biUnion_place_iff h).mpr hs)⟩ →
         KrausFamily.IsUnitary K := by
       rintro K rfl
       exact hu.2 _
@@ -185,7 +187,7 @@ theorem depth_place : (L.place D).depth = L.depth := by
 
 omit [Fintype S] [∀ s, Fintype (X s)] in
 private theorem prod_cells_place (f : (L.place D).cells → ℂ) :
-    ∏ b, f b = ∏ c : L.cells, f ⟨c.1.1, Finset.mem_map_of_mem _ c.2⟩ :=
+    ∏ b, f b = ∏ c : L.cells, f ⟨c.val.val, Finset.mem_map_of_mem _ c.property⟩ :=
   ((L.cells.equivMap (Γ.restrictHom D).cellMap).prod_comp f).symm
 
 /-- The Kraus operator of a unitary layer placed on `D` is the placement on `D` of its Kraus
@@ -195,9 +197,10 @@ theorem kraus_place (hu : L.Forall KrausGate.ev KrausFamily.IsUnitary) (i : (L.p
     (L.place D).kraus KrausGate.ev i = ManyBody.place D (L.kraus KrausGate.ev i') := by
   ext y x
   rw [ManyBody.place_apply, kraus_apply, kraus_apply, prod_cells_place, prod_free, prod_free]
-  have hG : ∏ c : L.cells, KrausGate.ev ((L.place D).gate ⟨c.1.1, Finset.mem_map_of_mem _ c.2⟩)
-      (i.1 ⟨c.1.1, Finset.mem_map_of_mem _ c.2⟩) (fun v ↦ y v) (fun v ↦ x v) =
-      ∏ c : L.cells, KrausGate.ev (L.gate c) (i'.1 c) (fun v ↦ y v.1) (fun v ↦ x v.1) :=
+  have hG : ∏ c : L.cells,
+      KrausGate.ev ((L.place D).gate ⟨c.val.val, Finset.mem_map_of_mem _ c.property⟩)
+      (i.1 ⟨c.val.val, Finset.mem_map_of_mem _ c.property⟩) (fun v ↦ y v) (fun v ↦ x v) =
+      ∏ c : L.cells, KrausGate.ev (L.gate c) (i'.1 c) (fun v ↦ y v.val) (fun v ↦ x v.val) :=
     Fintype.prod_congr _ _ fun c ↦ congrFun (congrFun ((hu.1 c).op_eq_of_eq rfl _ _) _) _
   have hsplit : ∀ s, (if h : s ∈ (L.place D).cells.biUnion Γ.cell then 1 else
       ((L.place D).onsite ⟨s, h⟩).op (i.2 ⟨s, h⟩) (y s) (x s)) =
@@ -208,21 +211,23 @@ theorem kraus_place (hu : L.Forall KrausGate.ev KrausFamily.IsUnitary) (i : (L.p
     by_cases hs : s ∈ D
     · rw [ite_eq_left hs, ite_eq_left (Or.inl hs), mul_one]
     · have hfree : s ∉ (L.place D).cells.biUnion Γ.cell := isIn_place.not_mem_biUnion hs
-      rw [ite_eq_right hs, one_mul, dite_eq_right hfree, isIn_place.2 ⟨s, hfree⟩ hs, one_apply]
+      rw [ite_eq_right hs, one_mul, dite_eq_right hfree, isIn_place.2 ⟨s, hfree⟩ hs,
+        Matrix.one_apply]
       exact if_congr (or_iff_right hs).symm rfl rfl
-  have hin : ∀ t : {s // s ∈ D}, (if h : t.1 ∈ (L.place D).cells.biUnion Γ.cell then 1 else
-      ((L.place D).onsite ⟨t.1, h⟩).op (i.2 ⟨t.1, h⟩) (y t.1) (x t.1)) =
+  have hin : ∀ t : {s // s ∈ D}, (if h : t.val ∈ (L.place D).cells.biUnion Γ.cell then 1 else
+      ((L.place D).onsite ⟨t.val, h⟩).op (i.2 ⟨t.val, h⟩) (y t.val) (x t.val)) =
       (if h : t ∈ L.cells.biUnion (Γ.restrict D).cell then 1 else
-        (L.onsite ⟨t, h⟩).op (i'.2 ⟨t, h⟩) (y t.1) (x t.1)) := by
+        (L.onsite ⟨t, h⟩).op (i'.2 ⟨t, h⟩) (y t.val) (x t.val)) := by
     intro t
     by_cases ht : t ∈ L.cells.biUnion (Γ.restrict D).cell
-    · have ht' : t.1 ∈ (L.place D).cells.biUnion Γ.cell := (mem_biUnion_place_iff t.2).mpr ht
+    · have ht' : t.val ∈ (L.place D).cells.biUnion Γ.cell :=
+        (mem_biUnion_place_iff t.property).mpr ht
       rw [dite_eq_left ht', dite_eq_left ht]
-    · have ht' : t.1 ∉ (L.place D).cells.biUnion Γ.cell :=
-        fun h ↦ ht ((mem_biUnion_place_iff t.2).mp h)
+    · have ht' : t.val ∉ (L.place D).cells.biUnion Γ.cell :=
+        fun h ↦ ht ((mem_biUnion_place_iff t.property).mp h)
       rw [dite_eq_right ht', dite_eq_right ht]
       exact congrFun (congrFun ((hu.2 ⟨t, ht⟩).op_eq_of_eq
-        (K := (L.place D).onsite ⟨t.1, ht'⟩) (dite_eq_left t.2) _ _) _) _
+        (K := (L.place D).onsite ⟨t.val, ht'⟩) (dite_eq_left t.property) _ _) _) _
   dsimp only
   rw [hG, Finset.prod_congr rfl fun s _ ↦ hsplit s, Finset.prod_mul_distrib,
     Fintype.prod_ite_mem, ← Finset.prod_coe_sort D, Fintype.prod_congr _ _ hin,
@@ -241,13 +246,13 @@ variable {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S} {X : S → Typ
 
 /-- **Placement on a region.** A unitary circuit on the cells inside `D`, as a geometry on the
 sites of `D`, as a unitary circuit on `Γ` with the identity outside `D` and the same phase. -/
-def place (D : Finset S) (c : UnitaryCircuit (Γ.restrict D) (fun s ↦ X s.1)) :
+def place (D : Finset S) (c : UnitaryCircuit (Γ.restrict D) (fun s ↦ X s.val)) :
     UnitaryCircuit Γ X :=
   ⟨c.layers.map (Layer.place D), fun L hL ↦ by
     obtain ⟨L', hL', rfl⟩ := List.mem_map.mp hL
     exact Layer.forall_isUnitary_place (c.isUnitary L' hL'), c.phase, c.norm_phase⟩
 
-variable (c : UnitaryCircuit (Γ.restrict D) (fun s ↦ X s.1))
+variable (c : UnitaryCircuit (Γ.restrict D) (fun s ↦ X s.val))
 
 /-- The operator of a circuit placed on `D` is the placement of its operator. -/
 theorem op_place : (c.place D).op = ManyBody.place D c.op :=
@@ -313,11 +318,11 @@ private theorem mem_cell_iff {c : Δ.Cell} {b : Γ.Cell} (hc : h.cellMap c = b) 
 
 /-- The gate of a relabelled layer on the image `b` of the cell `c`. -/
 private def relabelGate (L : Layer Δ KrausGate (fun t ↦ Y (e t)) (fun t ↦ Y (e t)))
-    {b : Γ.Cell} (c : L.cells) (hc : h.cellMap c.1 = b) : KrausGate (Γ.cell b) Y Y :=
+    {b : Γ.Cell} (c : L.cells) (hc : h.cellMap c.val = b) : KrausGate (Γ.cell b) Y Y :=
   (L.gate c).reindex
-    (regionConfigurationEquiv (Δ.cell c.1) (Γ.cell b) e (mem_cell_iff h hc)
+    (regionConfigurationEquiv (Δ.cell c.val) (Γ.cell b) e (mem_cell_iff h hc)
       fun _ ↦ Equiv.refl _).symm
-    (regionConfigurationEquiv (Δ.cell c.1) (Γ.cell b) e (mem_cell_iff h hc)
+    (regionConfigurationEquiv (Δ.cell c.val) (Γ.cell b) e (mem_cell_iff h hc)
       fun _ ↦ Equiv.refl _).symm
 
 /-- The onsite family of a relabelled layer at the image of the site `t`: that of the layer, or
@@ -335,7 +340,7 @@ noncomputable def relabel (L : Layer Δ KrausGate (fun t ↦ Y (e t)) (fun t ↦
   pairwiseDisjoint := h.pairwiseDisjoint_map L.pairwiseDisjoint
   gate b := relabelGate h L ((L.cells.equivMap h.cellMap).symm b)
     (congrArg Subtype.val ((L.cells.equivMap h.cellMap).apply_symm_apply b))
-  onsite s := Equiv.piCongrLeft (fun s ↦ KrausFamily (Y s) (Y s)) e (relabelOnsite L) s.1
+  onsite s := Equiv.piCongrLeft (fun s ↦ KrausFamily (Y s) (Y s)) e (relabelOnsite L) s.val
 
 variable {L : Layer Δ KrausGate (fun t ↦ Y (e t)) (fun t ↦ Y (e t))}
 
@@ -351,7 +356,7 @@ theorem forall_isUnitary_relabel (hu : L.Forall KrausGate.ev KrausFamily.IsUnita
     split_ifs
     · exact KrausFamily.isUnitary_single (one_mem _)
     · exact hu.2 _
-  exact ⟨fun _ ↦ (hu.1 _).reindex _ _, fun s ↦ key s.1⟩
+  exact ⟨fun _ ↦ (hu.1 _).reindex _ _, fun s ↦ key s.val⟩
 
 omit [Fintype T] [Fintype S] [∀ s, Fintype (Y s)] in
 theorem gateCount_relabel (hcost : ∀ b, Γ.cost (h.cellMap b) = Δ.cost b) :
@@ -376,9 +381,9 @@ theorem kraus_relabel (hu : L.Forall KrausGate.ev KrausFamily.IsUnitary)
   refine congrArg₂ (· * ·) (((L.cells.equivMap h.cellMap).prod_comp _).symm.trans
     (Fintype.prod_congr _ _ fun c ↦ ?_)) ((e.prod_comp _).symm.trans
       (Fintype.prod_congr _ _ fun t ↦ ?_))
-  · have key : ∀ c' : L.cells, c' = c → ∀ (hc : h.cellMap c'.1 = h.cellMap c.1) o,
+  · have key : ∀ c' : L.cells, c' = c → ∀ (hc : h.cellMap c'.val = h.cellMap c.val) o,
         KrausGate.ev (relabelGate h L c' hc) o (fun v ↦ y v) (fun v ↦ x v) =
-          KrausGate.ev (L.gate c) (i'.1 c) (fun v ↦ y (e v.1)) (fun v ↦ x (e v.1)) := by
+          KrausGate.ev (L.gate c) (i'.1 c) (fun v ↦ y (e v.val)) (fun v ↦ x (e v.val)) := by
       rintro c' rfl hc o
       exact congrFun (congrFun ((hu.1 c').op_eq_of_eq rfl _ _) _) _
     exact key _ ((L.cells.equivMap h.cellMap).symm_apply_apply c)
@@ -478,9 +483,9 @@ def relabelBasis (f : ∀ s, X s ≃ Y s) (L : Layer Γ KrausGate X X) :
   cells := L.cells
   pairwiseDisjoint := L.pairwiseDisjoint
   gate b := (L.gate b).reindex
-    (regionConfigurationEquiv (Γ.cell b.1) (Γ.cell b.1) (Equiv.refl S) (fun _ ↦ Iff.rfl) f).symm
-    (regionConfigurationEquiv (Γ.cell b.1) (Γ.cell b.1) (Equiv.refl S) (fun _ ↦ Iff.rfl) f).symm
-  onsite s := (L.onsite s).reindex (f s.1).symm (f s.1).symm
+    (regionConfigurationEquiv (Γ.cell b.val) (Γ.cell b.val) (Equiv.refl S) (fun _ ↦ Iff.rfl) f).symm
+    (regionConfigurationEquiv (Γ.cell b.val) (Γ.cell b.val) (Equiv.refl S) (fun _ ↦ Iff.rfl) f).symm
+  onsite s := (L.onsite s).reindex (f s.val).symm (f s.val).symm
 
 omit [Fintype S] in
 theorem forall_isUnitary_relabelBasis (f : ∀ s, X s ≃ Y s) {L : Layer Γ KrausGate X X}
@@ -612,7 +617,7 @@ of cost `K` on `Δ`, relabelled along `e` and placed on `D`, is a unitary circui
 theorem IsGateProduct.isUnitaryCircuitOn_of_hom {Δ : Geometry T} (e : T ≃ {s // s ∈ D})
     (h : Δ.Hom Γ (e.toEmbedding.trans (Function.Embedding.subtype _)))
     (hcost : ∀ b, Γ.cost (h.cellMap b) = Δ.cost b)
-    {V : Matrix (Config fun t ↦ X (e t).1) (Config fun t ↦ X (e t).1) ℂ}
+    {V : Matrix (Config fun t ↦ X (e t).val) (Config fun t ↦ X (e t).val) ℂ}
     (hV : IsGateProduct Δ K V) :
     IsUnitaryCircuitOn Γ D K (ManyBody.place D (reindex
         (siteConfigurationEquiv e fun _ ↦ Equiv.refl _)
@@ -620,7 +625,7 @@ theorem IsGateProduct.isUnitaryCircuitOn_of_hom {Δ : Geometry T} (e : T ≃ {s 
       IsGateProduct Γ K (ManyBody.place D (reindex
         (siteConfigurationEquiv e fun _ ↦ Equiv.refl _)
         (siteConfigurationEquiv e fun _ ↦ Equiv.refl _) V)) :=
-  have hV' := hV.relabel (Y := fun s : {s // s ∈ D} ↦ X s.1) h.toRestrict hcost
+  have hV' := hV.relabel (Y := fun s : {s // s ∈ D} ↦ X s.val) h.toRestrict hcost
   ⟨hV'.isUnitaryCircuitOn_of_restrict, hV'.of_restrict⟩
 
 /-- **A circuit on a graph placed as a block.** Let `e` identify the vertices of a simple graph
@@ -630,8 +635,8 @@ placed on `D`, is a unitary circuit of depth at most `K` inside `D` and a produc
 cost `K` on `Γ`. For the open chain `G = SimpleGraph.pathGraph m` the hypothesis says that
 neighbouring sites go to the sites of a cell. -/
 theorem IsGateProduct.isUnitaryCircuitOn_graph {G : SimpleGraph T} (e : T ≃ {s // s ∈ D})
-    (hcell : ∀ u v, G.Adj u v → ∃ b, Γ.cell b = {(e u).1, (e v).1} ∧ Γ.cost b = 1)
-    {V : Matrix (Config fun t ↦ X (e t).1) (Config fun t ↦ X (e t).1) ℂ}
+    (hcell : ∀ u v, G.Adj u v → ∃ b, Γ.cell b = {(e u).val, (e v).val} ∧ Γ.cost b = 1)
+    {V : Matrix (Config fun t ↦ X (e t).val) (Config fun t ↦ X (e t).val) ℂ}
     (hV : IsGateProduct (Geometry.graph G) K V) :
     IsUnitaryCircuitOn Γ D K (ManyBody.place D (reindex
         (siteConfigurationEquiv e fun _ ↦ Equiv.refl _)
@@ -655,16 +660,17 @@ Source: arXiv:2307.01696, paragraph before "The sequential-RG circuit": each blo
 eq. (10) "can be implemented in `T=O(q)`". -/
 theorem IsGateProduct.isUnitaryCircuitOn_ring {N : ℕ} [NeZero N] {X : Fin N → Type}
     [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] {m K : ℕ} {D : Finset (Fin N)}
-    (e : Fin m ≃ {s // s ∈ D}) (hsucc : ∀ p p' : Fin m, p'.val = p.val + 1 → (e p').1 = (e p).1 + 1)
-    {V : Matrix (Config fun t ↦ X (e t).1) (Config fun t ↦ X (e t).1) ℂ}
+    (e : Fin m ≃ {s // s ∈ D})
+    (hsucc : ∀ p p' : Fin m, p'.val = p.val + 1 → (e p').val = (e p).val + 1)
+    {V : Matrix (Config fun t ↦ X (e t).val) (Config fun t ↦ X (e t).val) ℂ}
     (hV : IsGateProduct (Geometry.graph (SimpleGraph.pathGraph m)) K V) :
     IsUnitaryCircuitOn (Geometry.ring N) D K (ManyBody.place D (reindex
       (siteConfigurationEquiv e fun _ ↦ Equiv.refl _)
       (siteConfigurationEquiv e fun _ ↦ Equiv.refl _) V)) := by
   refine (hV.isUnitaryCircuitOn_graph e fun u v huv ↦ ?_).1
   rcases SimpleGraph.pathGraph_adj.mp huv with h | h
-  · exact ⟨(e u).1, by rw [Geometry.ring_cell, hsucc u v h.symm], rfl⟩
-  · exact ⟨(e v).1, by rw [Geometry.ring_cell, hsucc v u h.symm, Finset.pair_comm], rfl⟩
+  · exact ⟨(e u).val, by rw [Geometry.ring_cell, hsucc u v h.symm], rfl⟩
+  · exact ⟨(e v).val, by rw [Geometry.ring_cell, hsucc v u h.symm, Finset.pair_comm], rfl⟩
 
 /-- **An open chain placed on consecutive sites of a longer open chain.** If `e` identifies the
 open chain of `m` sites with the sites of the region `D` of the open chain of `n` sites,
@@ -673,8 +679,8 @@ sites of the short chain, relabelled along `e` and placed on `D`, is a product o
 `K` on neighbouring sites of the long chain. -/
 theorem IsGateProduct.place_pathGraph {n : ℕ} {X : Fin n → Type} [∀ s, Fintype (X s)]
     [∀ s, DecidableEq (X s)] {m K : ℕ} {D : Finset (Fin n)} (e : Fin m ≃ {s // s ∈ D})
-    (hsucc : ∀ p p' : Fin m, p'.val = p.val + 1 → ((e p').1 : ℕ) = (e p).1 + 1)
-    {V : Matrix (Config fun t ↦ X (e t).1) (Config fun t ↦ X (e t).1) ℂ}
+    (hsucc : ∀ p p' : Fin m, p'.val = p.val + 1 → ((e p').val : ℕ) = (e p).val + 1)
+    {V : Matrix (Config fun t ↦ X (e t).val) (Config fun t ↦ X (e t).val) ℂ}
     (hV : IsGateProduct (Geometry.graph (SimpleGraph.pathGraph m)) K V) :
     IsGateProduct (Geometry.graph (SimpleGraph.pathGraph n)) K (ManyBody.place D (reindex
       (siteConfigurationEquiv e fun _ ↦ Equiv.refl _)

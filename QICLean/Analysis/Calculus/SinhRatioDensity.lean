@@ -103,9 +103,8 @@ theorem continuous_sinhRatio (s : ℝ) : Continuous (sinhRatio s) := by
       filter_upwards [isOpen_ne.mem_nhds hz] with w hw
       exact sinhRatio_of_ne_zero s hw
     refine ContinuousAt.congr ?_ hev.symm
-    refine ContinuousAt.div (by fun_prop) (by fun_prop) ?_
-    rw [Ne, sinh_eq_zero]
-    exact div_ne_zero hz two_ne_zero
+    exact ContinuousAt.div (by fun_prop) (by fun_prop)
+      (Real.sinh_ne_zero.mpr (div_ne_zero hz two_ne_zero))
 
 /-- **Positivity of the density** for `0 < s < 1/2`.
 

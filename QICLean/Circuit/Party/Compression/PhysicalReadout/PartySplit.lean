@@ -155,7 +155,7 @@ exterior side. -/
 theorem exteriorSideEquiv_apply (Z : P → Type)
     (z : ComplConfig (affectedSides (fun p ↦ decide (p ∈ A)) Z) {true}) (p : {p // p ∉ A}) :
     exteriorSideEquiv A Z z p =
-      z ⟨(affectedOwner (fun p ↦ decide (p ∈ A)) p).isSome, by simpa using p.2⟩
+      z ⟨(affectedOwner (fun p ↦ decide (p ∈ A)) p).isSome, by simpa using p.property⟩
         ⟨affectedOwner (fun p ↦ decide (p ∈ A)) p, by simp⟩ ⟨p, by simp⟩ :=
   rfl
 

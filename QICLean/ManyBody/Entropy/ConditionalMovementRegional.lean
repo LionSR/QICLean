@@ -212,7 +212,7 @@ theorem reindex_localLift_PX
   ext q q'
   rw [reindex_apply, submatrix_apply, ManyBody.place_apply, restrict_frameEquiv_PX,
     restrict_frameEquiv_PX]
-  simp only [liftXP, reindex_apply, submatrix_apply, kroneckerMap_apply, one_apply,
+  simp only [liftXP, reindex_apply, submatrix_apply, kroneckerMap_apply, Matrix.one_apply,
     Equiv.prodProdProdComm_symm, Equiv.prodProdProdComm_apply]
   by_cases hc : (q.1.2, q.2.2) = (q'.1.2, q'.2.2)
   · rw [ite_eq_left ((frameEquiv_symm_eq_off_PX h q q').mpr hc), ite_eq_left hc, mul_one]
@@ -255,7 +255,7 @@ theorem reindex_localLift_XY
   ext q q'
   rw [reindex_apply, submatrix_apply, ManyBody.place_apply, restrict_frameEquiv_XY,
     restrict_frameEquiv_XY]
-  simp only [liftXU, reindex_apply, submatrix_apply, kroneckerMap_apply, one_apply]
+  simp only [liftXU, reindex_apply, submatrix_apply, kroneckerMap_apply, Matrix.one_apply]
   by_cases hc : q.2 = q'.2
   · rw [ite_eq_left ((frameEquiv_symm_eq_off_XY h q q').mpr hc), ite_eq_left hc, mul_one]
   · rw [ite_eq_right (fun h' => hc ((frameEquiv_symm_eq_off_XY h q q').mp h')),
@@ -304,7 +304,7 @@ theorem reindex_localLift_P
       (fun v : {v // v ∈ P} => (frameEquiv h).symm q v) = q.2.1 := fun q =>
     funext fun ⟨v, hv⟩ => frameEquiv_symm_P h q hv
   rw [reindex_apply, submatrix_apply, ManyBody.place_apply, hr, hr]
-  simp only [liftXP, submatrix_apply, kroneckerMap_apply, one_apply,
+  simp only [liftXP, submatrix_apply, kroneckerMap_apply, Matrix.one_apply,
     Equiv.prodProdProdComm_symm, Equiv.prodProdProdComm_apply]
   by_cases h1 : q.1.1 = q'.1.1 <;> by_cases h2 : q.1.2 = q'.1.2 <;> by_cases h3 : q.2.2 = q'.2.2
   all_goals
@@ -359,7 +359,7 @@ theorem reindex_localLift_Y
       (fun v : {v // v ∈ Y} => (frameEquiv h).symm q v) = q.1.2 := fun q =>
     funext fun ⟨v, hv⟩ => frameEquiv_symm_Y h q hv
   rw [reindex_apply, submatrix_apply, ManyBody.place_apply, hr, hr]
-  simp only [liftXU, kroneckerMap_apply, one_apply]
+  simp only [liftXU, kroneckerMap_apply, Matrix.one_apply]
   by_cases h1 : q.1.1 = q'.1.1 <;> by_cases h2 : q.2 = q'.2
   all_goals
     first

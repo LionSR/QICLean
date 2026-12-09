@@ -224,10 +224,7 @@ theorem expSemigroupCLM_continuous
   have hsmul : Continuous (fun t : ℝ => (t : ℂ) • L) :=
     Complex.continuous_ofReal.smul continuous_const
   -- exp is analytic (hence continuous) at every point
-  refine Continuous.comp ?_ hsmul
-  rw [continuous_iff_continuousAt]
-  intro x
-  exact (NormedSpace.exp_analytic (𝕂 := ℂ) x).continuousAt
+  exact NormedSpace.exp_continuous.comp hsmul
 
 /-! ### The derivative of the exponential semigroup (Wolf Equation 7.2) -/
 
@@ -463,7 +460,7 @@ theorem expSemigroup_injective
     rw [← expSemigroup_comp, neg_add_cancel, expSemigroup_zero]
   have hInv : Function.LeftInverse (expSemigroup L (-t)) (expSemigroup L t) := by
     intro X
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using
+    simpa only [mul_apply_eq_comp, one_apply_eq_self] using
       congrArg (fun T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) => T X) hleft
   exact hInv.injective
 
@@ -777,7 +774,7 @@ theorem continuousDynSemigroup_eq_exp
           = ‖(x - y) * L_CLM‖ := by rw [sub_mul]
         _ ≤ ‖x - y‖ * ‖L_CLM‖ := norm_mul_le _ _
         _ = ↑‖L_CLM‖₊ * ‖x - y‖ := by
-            simp [coe_nnnorm, mul_comm]
+            simp [mul_comm]
     exact (ODE_solution_unique hv_lip
       hS_cont.continuousOn
       (fun u hu => hS_deriv u hu.1)

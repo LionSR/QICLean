@@ -66,7 +66,7 @@ omit [∀ p, DecidableEq (Y p)] in
 theorem physicalComponent_apply (K : Matrix (Phys × Env) (Config Y) ℂ) (x : Phys)
     (v : Word X Y) (e : Env) (c : Config X) :
     physicalComponent K x v e c = (K * v.op) (x, e) c := by
-  simp only [physicalComponent, mul_apply (M := effectMatrix _ Env), effectMatrix_apply,
+  simp only [physicalComponent, Matrix.mul_apply (M := effectMatrix _ Env), effectMatrix_apply,
     PiLp.single_apply, Fintype.sum_prod_type]
   rw [Finset.sum_eq_single x (fun x' _ hx' ↦ by simp [hx']) (by simp)]
   simp
@@ -95,7 +95,7 @@ Source: Theorem 5.2, `04-compression.tex`, lines 436–443 and 476–478. -/
 theorem physicalGramMatrix_apply (K : Matrix (Phys × Env) (Config Y) ℂ) (x y : Phys)
     (v : Word X Y) (w : Word X' Y) (j : Config X') (i : Config X) :
     physicalGramMatrix K x y v w j i = ∑ e, star ((K * w.op) (y, e) j) * (K * v.op) (x, e) i := by
-  simp only [physicalGramMatrix, mul_apply (M := (physicalComponent K y w)ᴴ),
+  simp only [physicalGramMatrix, Matrix.mul_apply (M := (physicalComponent K y w)ᴴ),
     conjTranspose_apply, physicalComponent_apply]
 
 /-- The Gram matrix of two allowed words read through a contraction is a contraction, whatever
@@ -118,8 +118,9 @@ theorem partialTraceRight_mul_op_mul_conjTranspose_apply (K : Matrix (Phys × En
     (x y : Phys) (v : Word X Y) (w : Word X' Y) (ρ : Matrix (Config X) (Config X') ℂ) :
     partialTraceRight (K * v.op * ρ * (K * w.op)ᴴ) x y =
       ∑ i, ∑ j, ρ i j * physicalGramMatrix K x y v w j i := by
-  simp only [partialTraceRight_apply, mul_apply (M := K * v.op * ρ), mul_apply (M := K * v.op),
-    conjTranspose_apply, physicalGramMatrix_apply, Finset.mul_sum, Finset.sum_mul]
+  simp only [partialTraceRight_apply, Matrix.mul_apply (M := K * v.op * ρ),
+    Matrix.mul_apply (M := K * v.op), conjTranspose_apply, physicalGramMatrix_apply,
+    Finset.mul_sum, Finset.sum_mul]
   conv_lhs => rw [Finset.sum_comm]
   refine (Finset.sum_congr rfl fun j _ ↦ Finset.sum_comm).trans ?_
   rw [Finset.sum_comm]

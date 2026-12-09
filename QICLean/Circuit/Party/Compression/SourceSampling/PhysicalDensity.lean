@@ -61,7 +61,7 @@ theorem physicalSourceReplacedDensity_sampled_eq_sum
     let e := Equiv.arrowProdEquivProdArrow Parties Phys Env
     let b := blockConfigEquiv (affectedOwner A) Y
     let ψ : EuclideanSpace ℂ (Config X) := WithLp.toLp 2 (productVector fun p x ↦ φ p x)
-    let s := fun i ↦ (partialSlotEquiv A w i).1
+    let s := fun i ↦ (partialSlotEquiv A w i).val
     physicalSourceReplacedDensity w (fun s ξ ζ ↦ sampledSourceMatrix w k lam E F s ξ ζ ω)
       ((piKronecker K).submatrix e.symm b.symm) (euclideanOuterProduct ψ ψ) =
       ((k : ℂ)⁻¹ ^ (R).length) • ∑ ξ : Choices A w, ∑ ζ : Choices A w,

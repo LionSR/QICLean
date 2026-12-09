@@ -247,8 +247,8 @@ theorem ritzSubspace_isCloseTo_ground_of_isCloseTo
   have hdim : Module.finrank ℂ V = r := by
     rw [← Submodule.finrank_map_subtype_eq W V, hmapV]
     exact hVdim
-  refine hH.ritzSubspace_isCloseTo_ground_of_trial_energy W mu gamma
-    ((‖H‖ - mu) * rho / (1 - rho)) hgamma hmu hgap V hdim ?_
+  convert hH.ritzSubspace_isCloseTo_ground_of_trial_energy W mu gamma
+    ((‖H‖ - mu) * rho / (1 - rho)) hgamma hmu hgap V hdim ?_ using 0
   intro x hx
   have hh := hVenergy (x : EuclideanSpace ℂ σ) hx
   have hshift : toEuclideanCLM (n := σ) (𝕜 := ℂ) (H - mu • 1) x =

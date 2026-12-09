@@ -94,21 +94,14 @@ theorem opposite_entropy_absorbed [Nonempty X] [Nonempty P]
       QuantumSSA.conditionalEntropy (reshuffle (coefficient W) * (reshuffle
           (coefficient W)).conjTranspose)| ≤
         d + 100000 * Real.rpow β (5 / 4 : ℝ) * l ^ 2 * (1 + (t / β) ^ 2) := by
-  dsimp only
-  let hA := (density_pos W).isHermitian
-  let A := power 1 (fun j : X × Y => r j.2) ((-β / 2 : ℝ) : ℂ) *
-    power hA.eigenvectorUnitary hA.eigenvalues ((1 / 2 : ℝ) : ℂ)
-  let T := (posSemidef_self_mul_conjTranspose A).isHermitian.eigenvectorUnitary
-  let q := optimizerWeights A β
-  let E := phase 1 (fun j : X × Y => r j.2) t
-  let K := phase V s (-t) * E
-  let d := 1 - (trace (power (E * T) q ((1 - β : ℝ) : ℂ) * power V s (β : ℂ))).re
+  intro hA A T q E K d
   let energy := hsEnergy ((K : Matrix (X × Y) (X × Y) ℂ) * coefficient W - coefficient W)
   have hp := (density_pos W).eigenvalues_nonneg
   have hmass := density_spectrum_sum W r hW hsum
+  have hsupp := spectral_support W r hW
+  dsimp only at hsupp
   have hlow := one_filter_self_lower hA.eigenvectorUnitary hA.eigenvalues
-    (fun j : X × Y => r j.2) hp (fun j => hr j.2) hmass
-    (spectral_support W r hW) β hβ
+    (fun j : X × Y => r j.2) hp (fun j => hr j.2) hmass (by convert hsupp using 0) β hβ
   dsimp only at hlow
   have hβ1 : β < 1 := by linarith
   have hZ : 0 < gramMoment A (1 / (1 - β)) :=
@@ -118,7 +111,14 @@ theorem opposite_entropy_absorbed [Nonempty X] [Nonempty P]
     hs (optimizerWeights_sum A β hZ) hss β hβ hβfourth
   have he := conditional_modular_distance W r hr hW hsum V s hs hss β t hβ hβfourth hsmall
   dsimp only at he
-  change energy ≤ _ at he
+  -- Fold the let-bound values back into `he` step by step: comparing `d` with its fully
+  -- expanded value in one go exceeds the recursion depth.
+  rw [show power 1 (fun j : X × Y => r j.2) ((-β / 2 : ℝ) : ℂ) *
+      power hA.eigenvectorUnitary hA.eigenvalues ((1 / 2 : ℝ) : ℂ) = A from rfl] at he
+  rw [show (posSemidef_self_mul_conjTranspose A).isHermitian.eigenvectorUnitary = T from rfl,
+    show optimizerWeights A β = q from rfl, show phase 1 (fun j : X × Y => r j.2) t = E from rfl]
+    at he
+  change energy ≤ _ + _ * d + _ at he
   have hlog : 0 ≤ Real.log (Fintype.card X : ℝ) := Real.log_nonneg
     (by exact_mod_cast Fintype.card_pos_iff.mpr inferInstance)
   have hmajor := LocalMove.modular_remainder_majorant β t (Real.log (Fintype.card X : ℝ)) l d

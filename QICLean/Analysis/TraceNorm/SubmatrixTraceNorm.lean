@@ -32,7 +32,7 @@ theorem submatrix_one_adjoint_mul_of_injective [DecidableEq m] [DecidableEq p]
   rw [conjTranspose_submatrix, conjTranspose_one, ← submatrix_mul _ _ f id f Function.bijective_id,
     Matrix.one_mul]
   ext i j
-  simp only [submatrix_apply, one_apply, hf.eq_iff]
+  simp only [submatrix_apply, Matrix.one_apply, hf.eq_iff]
 
 open scoped Matrix.Norms.L2Operator in
 /-- Restricting to independent sets of row and column coordinates cannot increase

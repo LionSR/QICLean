@@ -161,13 +161,13 @@ variable [DecidableEq n] (h : unitary (Matrix m m ℂ)) (k : unitary (Matrix n n
 
 /-- The unitary `h ⊗ 1` acting on the row index of the realignment. -/
 private def rowUnitary : unitary (Matrix (m × m) (m × m) ℂ) :=
-  ⟨(h : Matrix m m ℂ) ⊗ₖ (1 : Matrix m m ℂ), kronecker_mem_unitary h.2 (one_mem _)⟩
+  ⟨(h : Matrix m m ℂ) ⊗ₖ (1 : Matrix m m ℂ), kronecker_mem_unitary h.property (one_mem _)⟩
 
 private theorem transpose_kronecker_one_mul_star :
     ((k : Matrix n n ℂ) ⊗ₖ (1 : Matrix n n ℂ))ᵀ *
       (((k : Matrix n n ℂ) ⊗ₖ (1 : Matrix n n ℂ))ᵀ)ᴴ = 1 := by
   have hu : ((k : Matrix n n ℂ) ⊗ₖ (1 : Matrix n n ℂ))ᵀ ∈ unitaryGroup (n × n) ℂ :=
-    transpose_mem_unitaryGroup_iff.mpr (kronecker_mem_unitary k.2 (one_mem _))
+    transpose_mem_unitaryGroup_iff.mpr (kronecker_mem_unitary k.property (one_mem _))
   exact Unitary.mul_star_self_of_mem hu
 
 private theorem realign_unitary_kronecker_mul (M : Matrix (m × n) (m × n) ℂ) :
@@ -218,7 +218,8 @@ theorem nearestKronecker_kronecker_mul (a b : ℝ) (M : Matrix (m × n) (m × n)
     nearestKronecker a b (((h : Matrix m m ℂ) ⊗ₖ (k : Matrix n n ℂ)) * M) =
       ((h : Matrix m m ℂ) ⊗ₖ (k : Matrix n n ℂ)) * nearestKronecker a b M := by
   have hstar : star (rowUnitary h : Matrix (m × m) (m × m) ℂ) *
-      (rowUnitary h : Matrix (m × m) (m × m) ℂ) = 1 := Unitary.star_mul_self_of_mem (rowUnitary h).2
+      (rowUnitary h : Matrix (m × m) (m × m) ℂ) = 1 :=
+        Unitary.star_mul_self_of_mem (rowUnitary h).property
   rw [nearestKronecker, nearestKronecker, kroneckerProjector_kronecker_mul,
     Unitary.conjStarAlgAut_apply, realign_unitary_kronecker_mul]
   rw [← unrealign_realign (((h : Matrix m m ℂ) ⊗ₖ (k : Matrix n n ℂ)) * unrealign _),
@@ -235,7 +236,7 @@ theorem kronecker_mul_mem_kroneckerGapSet_iff (a b : ℝ) (M : Matrix (m × n) (
   simp only [kroneckerGapSet, Set.mem_ofPred_eq, realignGram_unitary_kronecker_mul,
     AlgEquiv.spectrum_eq, kroneckerProjector_kronecker_mul]
   rw [Unitary.conjStarAlgAut_apply, trace_mul_cycle,
-    Unitary.star_mul_self_of_mem (rowUnitary h).2, Matrix.one_mul]
+    Unitary.star_mul_self_of_mem (rowUnitary h).property, Matrix.one_mul]
 
 end Equivariance
 
@@ -263,10 +264,10 @@ theorem rank_kroneckerProjector (hab : a < b) (hM : M ∈ kroneckerGapSet a b) :
   have : 0 < (kroneckerProjector a b M).rank := by exact_mod_cast h1'
   omega
 
-private theorem eq_zero_of_rank_eq_zero {p q : Type*} [Finite p] [Fintype q]
+private theorem eq_zero_of_rank_eq_zero {p q : Type*} [Finite p] [Finite q]
     {X : Matrix p q ℂ} (h : X.rank = 0) : X = 0 := by
   have := Fintype.ofFinite p
-  rw [rank_eq_finrank_span_cols, Submodule.finrank_eq_zero] at h
+  rw [← finrank_span_range_col, Submodule.finrank_eq_zero] at h
   ext i j
   have hcol : X.col j ∈ Submodule.span ℂ (Set.range X.col) := Submodule.subset_span ⟨j, rfl⟩
   rw [h, Submodule.mem_bot] at hcol
@@ -332,14 +333,14 @@ private theorem realign_one :
 private theorem dotProduct_vec_one_star {p : Type*} [Fintype p] [DecidableEq p] :
     (fun q : p × p ↦ (1 : Matrix p p ℂ) q.1 q.2) ⬝ᵥ
       star (fun q : p × p ↦ (1 : Matrix p p ℂ) q.1 q.2) = Fintype.card p := by
-  simp only [dotProduct, Pi.star_apply, one_apply, Fintype.sum_prod_type]
+  simp only [dotProduct, Pi.star_apply, Matrix.one_apply, Fintype.sum_prod_type]
   simp [apply_ite star]
 
 private theorem star_vec_one {p : Type*} [DecidableEq p] :
     star (fun q : p × p ↦ (1 : Matrix p p ℂ) q.1 q.2) =
       (fun q : p × p ↦ (1 : Matrix p p ℂ) q.1 q.2) := by
   funext q
-  simp [one_apply, apply_ite star]
+  simp [Matrix.one_apply, apply_ite star]
 
 omit [Fintype m] in
 private theorem realignGram_one :

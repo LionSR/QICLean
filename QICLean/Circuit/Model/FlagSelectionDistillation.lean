@@ -83,10 +83,10 @@ private noncomputable def prefixPermOfCardGe {M m : ℕ} (S : Finset (Fin M)) (h
     rw [Finset.card_compl, Fintype.card_fin, hTcard]
   let e1 : Fin m ≃ {x : Fin M // x ∈ T} :=
     { toFun := fun i ↦ ⟨emb i, Finset.mem_map.mpr ⟨i, Finset.mem_univ _, rfl⟩⟩
-      invFun := fun x ↦ Classical.choose (Finset.mem_map.mp x.2)
+      invFun := fun x ↦ Classical.choose (Finset.mem_map.mp x.property)
       left_inv := fun i ↦ emb.injective (Classical.choose_spec (Finset.mem_map.mp
         (Finset.mem_map.mpr ⟨i, Finset.mem_univ _, rfl⟩))).2
-      right_inv := fun x ↦ Subtype.ext (Classical.choose_spec (Finset.mem_map.mp x.2)).2 }
+      right_inv := fun x ↦ Subtype.ext (Classical.choose_spec (Finset.mem_map.mp x.property)).2 }
   let e2 : Fin (M - m) ≃ {x : Fin M // x ∉ T} :=
     ((finCongr hTc.symm).trans Tᶜ.equivFin.symm).trans
       (Equiv.subtypeEquivRight fun x ↦ Finset.mem_compl)
@@ -330,6 +330,441 @@ private theorem keepPrefixCopies_permute_pairFlagBranch {A B C D : Type}
     simp
   rw [htr]
 
+/-- A bipartite matrix of unit trace has nonempty local index types. -/
+private theorem nonempty_of_trace_eq_one {X Y : Type} [Fintype X] [Fintype Y]
+    {ρ : Matrix (X × Y) (X × Y) ℂ} (h : ρ.trace = 1) : Nonempty X ∧ Nonempty Y := by
+  constructor
+  · by_contra hne; rw [not_nonempty_iff] at hne
+    have : IsEmpty (X × Y) := inferInstance
+    simp [Matrix.trace] at h
+  · by_contra hne; rw [not_nonempty_iff] at hne
+    have : IsEmpty (X × Y) := inferInstance
+    simp [Matrix.trace] at h
+
+/-- For `c > 0`, the selected pair count `⌊c ⌊n / 2⌋⌋₊` tends to infinity. -/
+private theorem tendsto_floor_mul_half_atTop {c : ℝ} (hc_pos : 0 < c) :
+    Tendsto (fun n : ℕ ↦ Nat.floor (c * ((n / 2 : ℕ) : ℝ))) atTop atTop := by
+  rw [tendsto_atTop_atTop]
+  intro b
+  obtain ⟨N₁, hN₁⟩ := exists_nat_gt ((b : ℝ) / c + 1)
+  refine ⟨2 * N₁, fun n hn ↦ ?_⟩
+  have hdiv : N₁ ≤ n / 2 := (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mpr (by omega)
+  have hle : (b : ℝ) ≤ c * ((n / 2 : ℕ) : ℝ) := by
+    have h1 : (b : ℝ) / c < ((n / 2 : ℕ) : ℝ) :=
+      (by linarith : (b : ℝ) / c < (N₁ : ℝ)).trans_le (Nat.cast_le.mpr hdiv)
+    have h2 := ((div_lt_iff₀ hc_pos).mp h1).le
+    linarith
+  exact Nat.le_floor hle
+
+/-- For `c < 1 / 4`, the Chebyshev tail bound `(3 / 8) / (⌊n / 2⌋ (1 / 4 - c) ^ 2)` tends
+to `0`. -/
+private theorem tendsto_flag01_tail_bound {c : ℝ} (hc_lt : c < 1 / 4) :
+    Tendsto (fun n : ℕ ↦ (3 / 8 : ℝ) / (((n / 2 : ℕ) : ℝ) * (1 / 4 - c) ^ 2)) atTop (𝓝 0) := by
+  have hM_tend : Tendsto (fun n : ℕ ↦ ((n / 2 : ℕ) : ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.comp (tendsto_atTop_atTop.mpr fun b ↦
+      ⟨2 * b, fun n hn ↦ (Nat.le_div_iff_mul_le (by decide)).mpr (by omega)⟩)
+  have hden : Tendsto (fun n : ℕ ↦ ((n / 2 : ℕ) : ℝ) * (1 / 4 - c) ^ 2) atTop atTop :=
+    Tendsto.atTop_mul_const (sq_pos_of_pos (by linarith)) hM_tend
+  simpa [div_eq_mul_inv] using (tendsto_inv_atTop_zero.comp hden).const_mul (3 / 8 : ℝ)
+
+/-- For `n` beyond the threshold `(2 + r (1 + c)) / (r c / 2 - r')`, the target Bell-pair count
+`⌊r' n⌋₊` is at most the count `⌊r m⌋₊` delivered on `m = ⌊c ⌊n / 2⌋⌋₊` selected pairs. -/
+private theorem floor_mul_le_floor_mul_floor_half {r r' c : ℝ} (hr' : 0 ≤ r') (hrpos : 0 < r)
+    (hc_pos : 0 < c) (hgap : 0 < r * (c / 2) - r') {n : ℕ}
+    (hNbig : (2 + r * (1 + c)) / (r * (c / 2) - r') < n) :
+    Nat.floor (r' * n) ≤ Nat.floor (r * Nat.floor (c * ((n / 2 : ℕ) : ℝ))) := by
+  set M := n / 2
+  set m := Nat.floor (c * (M : ℝ))
+  set k := Nat.floor (r' * n)
+  set km := Nat.floor (r * m)
+  have hmul : 2 + r * (1 + c) < (r * (c / 2) - r') * (n : ℝ) := by
+    have h := (div_lt_iff₀ hgap).mp hNbig
+    linarith
+  have hMge : (n : ℝ) / 2 - 1 ≤ (M : ℝ) := by
+    have : n ≤ 2 * M + 1 := by omega
+    have hcast : (n : ℝ) ≤ 2 * (M : ℝ) + 1 := by exact_mod_cast this
+    linarith
+  have hmge : c * (M : ℝ) - 1 < (m : ℝ) := by
+    have := Nat.lt_floor_add_one (c * (M : ℝ)); linarith
+  have hk_le : (k : ℝ) ≤ r' * n := Nat.floor_le (by positivity)
+  have hkm_gt : r * (m : ℝ) - 1 < (km : ℝ) := by
+    have := Nat.lt_floor_add_one (r * (m : ℝ)); linarith
+  have hrm_gt : r * (c * ((n : ℝ) / 2 - 1) - 1) < r * (m : ℝ) :=
+    mul_lt_mul_of_pos_left (by nlinarith) hrpos
+  have hlt : (k : ℝ) < (km : ℝ) := by linarith
+  exact_mod_cast hlt.le
+
+/-- Chebyshev bound on the fraction of matched flag strings with fewer than `⌊c M⌋₊`
+outcomes `01`. -/
+private theorem card_filter_not_floor_le_div_le {M : ℕ} (hMpos : 0 < M) {c : ℝ}
+    (hc_lt : c < 1 / 4) :
+    ((Finset.univ.filter fun b : Fin M → Bool × Bool ↦
+        ¬(Nat.floor (c * (M : ℝ)) ≤
+          (Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card)).card : ℝ) /
+        (4 : ℝ) ^ M ≤
+      (3 / 16 : ℝ) / ((M : ℝ) * (1 / 4 - c) ^ 2) := by
+  have hsub : (Finset.univ.filter fun b : Fin M → Bool × Bool ↦
+        ¬(Nat.floor (c * (M : ℝ)) ≤
+          (Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card)) ⊆
+      Finset.univ.filter (fun b : Fin M → Bool × Bool ↦
+        ((Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card : ℝ) < c * M) := by
+    intro b hb
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+    by_contra hge
+    push Not at hge
+    exact (Finset.mem_filter.mp hb).2 (Nat.floor_le_of_le hge)
+  exact (div_le_div_of_nonneg_right (Nat.cast_le.mpr (Finset.card_le_card hsub))
+    (by positivity)).trans (uniform_flag01_tail_le hMpos hc_lt)
+
+/-- The all-zero basis projector is at trace distance at most `2` from the `k`-ebit target. -/
+private theorem rectangularTraceNorm_single_zero_sub_bellPairTarget_le (k : ℕ) :
+    Matrix.rectangularTraceNorm
+      ((Matrix.single (fun _ ↦ 0, fun _ ↦ 0) (fun _ ↦ 0, fun _ ↦ 0) 1 :
+        Matrix ((Fin k → Fin 2) × (Fin k → Fin 2)) ((Fin k → Fin 2) × (Fin k → Fin 2)) ℂ) -
+        bellPairTarget k) ≤ 2 := by
+  set zeroBell : Matrix ((Fin k → Fin 2) × (Fin k → Fin 2))
+      ((Fin k → Fin 2) × (Fin k → Fin 2)) ℂ :=
+    Matrix.single (fun _ ↦ 0, fun _ ↦ 0) (fun _ ↦ 0, fun _ ↦ 0) 1
+  have hzb_psd : zeroBell.PosSemidef := by
+    have hvec : zeroBell =
+        Matrix.vecMulVec (Pi.single (fun _ ↦ (0 : Fin 2), fun _ ↦ (0 : Fin 2)) (1 : ℂ))
+          (star (Pi.single (fun _ ↦ (0 : Fin 2), fun _ ↦ (0 : Fin 2)) (1 : ℂ))) := by
+      ext p q
+      by_cases hp : p = (fun _ ↦ 0, fun _ ↦ 0) <;> by_cases hq : q = (fun _ ↦ 0, fun _ ↦ 0) <;>
+        simp [zeroBell, Matrix.vecMulVec_apply, hp, hq, eq_comm]
+    rw [hvec]; exact Matrix.posSemidef_vecMulVec_self_star _
+  have hzb_norm : Matrix.rectangularTraceNorm zeroBell = 1 := by
+    rw [Matrix.rectangularTraceNorm_eq_re_trace_of_posSemidef hzb_psd]
+    simp [zeroBell]
+  have hbt_norm : Matrix.rectangularTraceNorm (bellPairTarget k) = 1 := by
+    dsimp only [bellPairTarget]
+    rw [Matrix.rectangularTraceNorm_eq_re_trace_of_posSemidef
+      (bipartiteCopies_posSemidef k (Matrix.omegaProj_posSemidef 2)),
+      trace_bipartiteCopies_eq_one k (Matrix.trace_omegaProj (d := 2) (by decide)),
+      Complex.one_re]
+  have hneg_norm : Matrix.rectangularTraceNorm (-bellPairTarget k) =
+      Matrix.rectangularTraceNorm (bellPairTarget k) := by
+    rw [← neg_one_smul ℂ, Matrix.rectangularTraceNorm_smul]
+    simp
+  calc Matrix.rectangularTraceNorm (zeroBell - bellPairTarget k)
+      = Matrix.rectangularTraceNorm (zeroBell + (-bellPairTarget k)) := by rw [sub_eq_add_neg]
+    _ ≤ Matrix.rectangularTraceNorm zeroBell + Matrix.rectangularTraceNorm (-bellPairTarget k) :=
+      Matrix.rectangularTraceNorm_add_le _ _
+    _ = 2 := by rw [hneg_norm, hzb_norm, hbt_norm]; norm_num
+
+/-- Keeping the first `k ≤ km` Bell pairs does not increase the trace distance to the target. -/
+private theorem rectangularTraceNorm_keepPrefixCopies_sub_bellPairTarget_le {k km : ℕ}
+    (hk_le_km : k ≤ km)
+    (X : Matrix ((Fin km → Fin 2) × (Fin km → Fin 2)) ((Fin km → Fin 2) × (Fin km → Fin 2)) ℂ) :
+    Matrix.rectangularTraceNorm
+        (((keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le_km).toSeparableOperation
+          KrausGate.ev).map X - bellPairTarget k) ≤
+      Matrix.rectangularTraceNorm (X - bellPairTarget km) := by
+  have hkeep_bell :
+      ((keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le_km).toSeparableOperation
+        KrausGate.ev).map (bellPairTarget km) = bellPairTarget k :=
+    toSeparableOperation_map_keepPrefixCopiesCircuit hk_le_km
+      (Matrix.trace_omegaProj (d := 2) (by decide))
+  rw [← hkeep_bell, ← map_sub]
+  exact ((keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le_km).isTP_toSeparableOperation KrausGate.ev
+    (forall_isTP_keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le_km)).rectangularTraceNorm_map_le _
+
+/-- Trace-norm error of a two-outcome mixture `(g / 4 ^ M) • X + (b / 4 ^ M) • Z` against a
+target `T`, when `g + b = 4 ^ M`. -/
+private theorem rectangularTraceNorm_mix_sub_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {M g b : ℕ} (hgb : g + b = 4 ^ M) {X Z T : Matrix ι ι ℂ} {eX eb : ℝ}
+    (hX : Matrix.rectangularTraceNorm (X - T) ≤ eX) (hb : (b : ℝ) / (4 : ℝ) ^ M ≤ eb)
+    (hZ : Matrix.rectangularTraceNorm (Z - T) ≤ 2) :
+    Matrix.rectangularTraceNorm
+        ((((g : ℂ) / (4 : ℂ) ^ M) • X + ((b : ℂ) / (4 : ℂ) ^ M) • Z) - T) ≤ eX + eb * 2 := by
+  have hgb' : (g : ℝ) + b = (4 : ℝ) ^ M := by exact_mod_cast hgb
+  have hp_sum : ((g : ℂ) / (4 : ℂ) ^ M) + ((b : ℂ) / (4 : ℂ) ^ M) = 1 := by
+    rw [← add_div, div_eq_one_iff_eq (by positivity)]
+    exact_mod_cast hgb
+  have hdiff : (((g : ℂ) / (4 : ℂ) ^ M) • X + ((b : ℂ) / (4 : ℂ) ^ M) • Z) - T =
+      ((g : ℂ) / (4 : ℂ) ^ M) • (X - T) + ((b : ℂ) / (4 : ℂ) ^ M) • (Z - T) := by
+    have hT : T = ((g : ℂ) / (4 : ℂ) ^ M) • T + ((b : ℂ) / (4 : ℂ) ^ M) • T := by
+      rw [← add_smul, hp_sum, one_smul]
+    conv_lhs => rw [hT]
+    rw [smul_sub, smul_sub]
+    abel
+  have h4pos : (0 : ℝ) < (4 : ℝ) ^ M := by positivity
+  have hpg : ‖(g : ℂ) / (4 : ℂ) ^ M‖ ≤ 1 := by
+    rw [norm_div, Complex.norm_natCast, norm_pow, Complex.norm_ofNat, div_le_one h4pos]
+    linarith [show (0 : ℝ) ≤ (b : ℝ) from Nat.cast_nonneg _]
+  have hpb : ‖(b : ℂ) / (4 : ℂ) ^ M‖ = (b : ℝ) / (4 : ℝ) ^ M := by
+    rw [norm_div, Complex.norm_natCast, norm_pow, Complex.norm_ofNat]
+  rw [hdiff]
+  refine (Matrix.rectangularTraceNorm_add_le _ _).trans ?_
+  rw [Matrix.rectangularTraceNorm_smul, Matrix.rectangularTraceNorm_smul, hpb]
+  refine add_le_add ?_ ?_
+  · calc ‖(g : ℂ) / (4 : ℂ) ^ M‖ * Matrix.rectangularTraceNorm (X - T) ≤ 1 * eX :=
+          mul_le_mul hpg hX (Matrix.rectangularTraceNorm_nonneg _) zero_le_one
+      _ = eX := one_mul _
+  · exact mul_le_mul hb hZ (Matrix.rectangularTraceNorm_nonneg _)
+      ((div_nonneg (Nat.cast_nonneg _) h4pos.le).trans hb)
+
+/-- Continuation of the flag-01 selection protocol after the joint flag measurement with outcome
+`i`: on matched outcomes with at least `m` flags `01`, permute `m` such pairs to the front, keep
+them, extract `m` copies of `bipartiteTensor ρ σ`, run `H`, and keep `k ≤ km` Bell pairs;
+otherwise prepare the all-zero state. -/
+private noncomputable def flag01SelectionBranch {A B C D : Type}
+    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
+    (a₀ : A) (b₀ : B) (c₀ : C) (d₀ : D) {M m k km : ℕ} (hm_le_M : m ≤ M) (hk_le_km : k ≤ km)
+    (H : Circuit (Geometry.sites Bool) KrausGate
+      (bipartiteBasis (Fin m → A × C) (Fin m → B × D))
+      (bipartiteBasis (Fin km → Fin 2) (Fin km → Fin 2)))
+    (i : (bipartiteOnsiteLayer
+      (multiPairFlagMeasureKraus A C M) (multiPairFlagMeasureKraus B D M)).Index) :
+    Circuit (Geometry.sites Bool) KrausGate
+      (bipartiteBasis (Fin M → Fin 2 → A ⊕ C) (Fin M → Fin 2 → B ⊕ D))
+      (bipartiteBasis (Fin k → Fin 2) (Fin k → Fin 2)) :=
+  let b : (Fin M → Bool × Bool) × (Fin M → Bool × Bool) := bipartiteOnsiteIndexEquiv
+    (multiPairFlagMeasureKraus A C M) (multiPairFlagMeasureKraus B D M) i
+  if h : b.1 = b.2 ∧ m ≤ (Finset.univ.filter fun j : Fin M ↦ b.1 j = (false, true)).card then
+    let π := prefixPermOfCardGe (Finset.univ.filter fun j : Fin M ↦ b.1 j = (false, true)) h.2
+    let cPerm := bipartiteReindexCircuit
+      (Equiv.arrowCongr π.symm (Equiv.refl (Fin 2 → A ⊕ C)))
+      (Equiv.arrowCongr π.symm (Equiv.refl (Fin 2 → B ⊕ D)))
+    let cExtract1 := Circuit.ofLayer (bipartiteOnsiteLayer
+      (flag01ExtractOrFallbackKraus A C a₀ c₀) (flag01ExtractOrFallbackKraus B D b₀ d₀))
+    (((cPerm.comp (keepPrefixCopiesCircuit (Fin 2 → A ⊕ C) (Fin 2 → B ⊕ D) hm_le_M)).comp
+      (bipartiteTensorCopies cExtract1 m)).comp H).comp
+      (keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le_km)
+  else
+    Circuit.ofLayer (bipartiteOnsiteLayer
+      (constPrepKraus (Fin M → Fin 2 → A ⊕ C) (Fin k → Fin 2) (fun _ ↦ 0))
+      (constPrepKraus (Fin M → Fin 2 → B ⊕ D) (Fin k → Fin 2) (fun _ ↦ 0)))
+
+/-- The flag-01 selection protocol on `n` copies of `flaggedHalf ρ σ`: keep `M` pairs of copies
+(`2 M ≤ n`), measure all flags locally, and continue with `flag01SelectionBranch`. -/
+private noncomputable def flag01SelectionCircuit {A B C D : Type}
+    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
+    (a₀ : A) (b₀ : B) (c₀ : C) (d₀ : D) {n M m k km : ℕ} (h2M_le : M * 2 ≤ n)
+    (hm_le_M : m ≤ M) (hk_le_km : k ≤ km)
+    (H : Circuit (Geometry.sites Bool) KrausGate
+      (bipartiteBasis (Fin m → A × C) (Fin m → B × D))
+      (bipartiteBasis (Fin km → Fin 2) (Fin km → Fin 2))) :
+    Circuit (Geometry.sites Bool) KrausGate
+      (bipartiteBasis (Fin n → A ⊕ C) (Fin n → B ⊕ D))
+      (bipartiteBasis (Fin k → Fin 2) (Fin k → Fin 2)) :=
+  ((keepPrefixCopiesCircuit (A ⊕ C) (B ⊕ D) h2M_le).comp (bipartiteReindexCircuit
+    (flattenCopiesEquiv M 2 (A ⊕ C)) (flattenCopiesEquiv M 2 (B ⊕ D)))).comp
+    ((Circuit.ofLayer (bipartiteOnsiteLayer
+      (multiPairFlagMeasureKraus A C M) (multiPairFlagMeasureKraus B D M))).append
+      fun q ↦ flag01SelectionBranch a₀ b₀ c₀ d₀ hm_le_M hk_le_km H q.1)
+
+/-- The flag-01 selection protocol is locally trace preserving whenever `H` is. -/
+private theorem forall_isTP_flag01SelectionCircuit {A B C D : Type}
+    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
+    (a₀ : A) (b₀ : B) (c₀ : C) (d₀ : D) {n M m k km : ℕ} (h2M_le : M * 2 ≤ n)
+    (hm_le_M : m ≤ M) (hk_le_km : k ≤ km)
+    {H : Circuit (Geometry.sites Bool) KrausGate
+      (bipartiteBasis (Fin m → A × C) (Fin m → B × D))
+      (bipartiteBasis (Fin km → Fin 2) (Fin km → Fin 2))}
+    (hHTP : H.Forall KrausGate.ev KrausFamily.IsTP) :
+    (flag01SelectionCircuit a₀ b₀ c₀ d₀ h2M_le hm_le_M hk_le_km H).Forall KrausGate.ev
+      KrausFamily.IsTP := by
+  unfold flag01SelectionCircuit
+  refine ((forall_isTP_keepPrefixCopiesCircuit _ _ h2M_le).comp _
+    (forall_isTP_bipartiteReindexCircuit _ _)).comp _ ?_
+  have hLmeasTP : (Circuit.ofLayer (bipartiteOnsiteLayer (multiPairFlagMeasureKraus A C M)
+      (multiPairFlagMeasureKraus B D M))).Forall KrausGate.ev KrausFamily.IsTP :=
+    ⟨forall_isTP_bipartiteOnsiteLayer (isTP_multiPairFlagMeasureKraus A C M)
+      (isTP_multiPairFlagMeasureKraus B D M), fun _ ↦ trivial⟩
+  refine hLmeasTP.append KrausGate.ev fun q ↦ ?_
+  dsimp only [flag01SelectionBranch]
+  split_ifs
+  · have hExt1TP : (Circuit.ofLayer (bipartiteOnsiteLayer
+        (flag01ExtractOrFallbackKraus A C a₀ c₀) (flag01ExtractOrFallbackKraus B D b₀ d₀))).Forall
+          KrausGate.ev KrausFamily.IsTP :=
+      ⟨forall_isTP_bipartiteOnsiteLayer (isTP_flag01ExtractOrFallbackKraus A C a₀ c₀)
+        (isTP_flag01ExtractOrFallbackKraus B D b₀ d₀), fun _ ↦ trivial⟩
+    exact ((((forall_isTP_bipartiteReindexCircuit _ _).comp _
+      (forall_isTP_keepPrefixCopiesCircuit _ _ hm_le_M)).comp _
+      (forall_isTP_bipartiteTensorCopies hExt1TP m)).comp _
+      hHTP).comp _ (forall_isTP_keepPrefixCopiesCircuit _ _ hk_le_km)
+  · exact ⟨forall_isTP_bipartiteOnsiteLayer (isTP_constPrepKraus _ _ _)
+      (isTP_constPrepKraus _ _ _), fun _ ↦ trivial⟩
+
+/-- Evaluation of the continuation `flag01SelectionBranch` on the post-measurement branch
+`⊗_j pairFlagBranch ρ σ (bA j) (bB j)` of the flag outcome `(bA, bB)`. -/
+private theorem flag01SelectionBranch_map_bipartitePiProd {A B C D : Type}
+    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
+    {ρ : Matrix (A × B) (A × B) ℂ} {σ : Matrix (C × D) (C × D) ℂ}
+    (hρtr : ρ.trace = 1) (hσtr : σ.trace = 1)
+    (a₀ : A) (b₀ : B) (c₀ : C) (d₀ : D) {M m k km : ℕ} (hm_le_M : m ≤ M) (hk_le_km : k ≤ km)
+    (H : Circuit (Geometry.sites Bool) KrausGate
+      (bipartiteBasis (Fin m → A × C) (Fin m → B × D))
+      (bipartiteBasis (Fin km → Fin 2) (Fin km → Fin 2)))
+    (bA bB : Fin M → Bool × Bool) :
+    ((flag01SelectionBranch a₀ b₀ c₀ d₀ hm_le_M hk_le_km H
+        ((bipartiteOnsiteIndexEquiv (multiPairFlagMeasureKraus A C M)
+          (multiPairFlagMeasureKraus B D M)).symm (bA, bB))).toSeparableOperation
+          KrausGate.ev).map (bipartitePiProd fun j ↦ pairFlagBranch ρ σ (bA j) (bB j)) =
+      if bA = bB then
+        if m ≤ (Finset.univ.filter fun j : Fin M ↦ bA j = (false, true)).card then
+          ((1 / 4 : ℂ) ^ M) •
+            ((keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le_km).toSeparableOperation
+              KrausGate.ev).map ((H.toSeparableOperation KrausGate.ev).map
+                (bipartiteCopies m (bipartiteTensor ρ σ)))
+        else ((1 / 4 : ℂ) ^ M) • Matrix.single (fun _ ↦ 0, fun _ ↦ 0) (fun _ ↦ 0, fun _ ↦ 0) 1
+      else 0 := by
+  by_cases hEq : bA = bB
+  · subst hEq
+    simp only [↓reduceIte, flag01SelectionBranch, Equiv.apply_symm_apply, true_and]
+    by_cases hcard : m ≤ (Finset.univ.filter fun j : Fin M ↦ bA j = (false, true)).card
+    · simp only [hcard, ↓reduceDIte, ↓reduceIte]
+      have hπ : ∀ i : Fin m,
+          bA (prefixPermOfCardGe (Finset.univ.filter fun j : Fin M ↦ bA j = (false, true))
+            hcard (Fin.castLE hm_le_M i)) = (false, true) :=
+        fun i ↦ (Finset.mem_filter.mp (prefixPermOfCardGe_mem _ hcard i)).2
+      have hkeep := keepPrefixCopies_permute_pairFlagBranch hρtr hσtr hm_le_M bA _ hπ
+      rw [toSeparableOperation_map_comp, toSeparableOperation_map_comp,
+        toSeparableOperation_map_comp, hkeep, map_smul,
+        toSeparableOperation_map_bipartiteTensorCopies]
+      have hbranch01 :
+          ((Circuit.ofLayer (bipartiteOnsiteLayer (flag01ExtractOrFallbackKraus A C a₀ c₀)
+            (flag01ExtractOrFallbackKraus B D b₀ d₀))).toSeparableOperation KrausGate.ev).map
+            (pairFlagBranch ρ σ (false, true) (false, true)) =
+            (1 / 4 : ℂ) • bipartiteTensor ρ σ :=
+        toSeparableOperation_map_flag01ExtractOrFallback_branch01 a₀ b₀ c₀ d₀ ρ σ
+      rw [hbranch01]
+      have hsmul_copies :
+          bipartiteCopies m ((1 / 4 : ℂ) • bipartiteTensor ρ σ) =
+            ((1 / 4 : ℂ) ^ m) • bipartiteCopies m (bipartiteTensor ρ σ) := by
+        ext ⟨a, b⟩ ⟨a', b'⟩
+        simp [bipartiteCopies_apply, Finset.prod_mul_distrib]
+      simp only [hsmul_copies, map_smul, smul_smul, ← pow_add, Nat.sub_add_cancel hm_le_M]
+    · simp only [hcard, ↓reduceDIte, ↓reduceIte]
+      rw [toSeparableOperation_map_bipartiteConstPrep, trace_bipartitePiProd]
+      have htr : (∏ j : Fin M, (pairFlagBranch ρ σ (bA j) (bA j)).trace) =
+          (1 / 4 : ℂ) ^ M := by
+        simp [pairFlagBranch, trace_twoCopyFlagProj_sandwich_flaggedHalf hρtr hσtr]
+      rw [htr]
+  · simp only [hEq, ↓reduceIte, flag01SelectionBranch, Equiv.apply_symm_apply, false_and,
+      ↓reduceDIte]
+    have hzero : (bipartitePiProd fun j ↦ pairFlagBranch ρ σ (bA j) (bB j)) = 0 := by
+      obtain ⟨j₀, hj₀⟩ := Function.ne_iff.mp hEq
+      ext ⟨fA, fB⟩ ⟨gA, gB⟩
+      simp only [bipartitePiProd, Matrix.of_apply, Matrix.zero_apply]
+      refine Finset.prod_eq_zero (Finset.mem_univ j₀) ?_
+      have hz := twoCopyFlagProj_sandwich_flaggedHalf_eq_zero_of_ne ρ σ hj₀
+      exact congrFun (congrFun hz _) _
+    rw [hzero, map_zero]
+
+/-- Output of the flag-01 selection protocol on `n` copies of `flaggedHalf ρ σ`: a mixture of the
+`H`-distilled output (weight = fraction of flag strings with at least `m` outcomes `01`) and the
+all-zero state. -/
+private theorem flag01SelectionCircuit_map {A B C D : Type}
+    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
+    {ρ : Matrix (A × B) (A × B) ℂ} {σ : Matrix (C × D) (C × D) ℂ}
+    (hρtr : ρ.trace = 1) (hσtr : σ.trace = 1)
+    (a₀ : A) (b₀ : B) (c₀ : C) (d₀ : D) {n M m k km : ℕ} (h2M_le : M * 2 ≤ n)
+    (hm_le_M : m ≤ M) (hk_le_km : k ≤ km)
+    (H : Circuit (Geometry.sites Bool) KrausGate
+      (bipartiteBasis (Fin m → A × C) (Fin m → B × D))
+      (bipartiteBasis (Fin km → Fin 2) (Fin km → Fin 2))) :
+    ((flag01SelectionCircuit a₀ b₀ c₀ d₀ h2M_le hm_le_M hk_le_km H).toSeparableOperation
+        KrausGate.ev).map (bipartiteCopies n (flaggedHalf ρ σ)) =
+      (((Finset.univ.filter fun b : Fin M → Bool × Bool ↦
+          m ≤ (Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card).card : ℂ) /
+          (4 : ℂ) ^ M) •
+        ((keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le_km).toSeparableOperation
+          KrausGate.ev).map ((H.toSeparableOperation KrausGate.ev).map
+            (bipartiteCopies m (bipartiteTensor ρ σ))) +
+      (((Finset.univ.filter fun b : Fin M → Bool × Bool ↦
+          ¬(m ≤ (Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card)).card : ℂ) /
+          (4 : ℂ) ^ M) •
+        Matrix.single (fun _ ↦ 0, fun _ ↦ 0) (fun _ ↦ 0, fun _ ↦ 0) 1 := by
+  let Lmeas := bipartiteOnsiteLayer
+    (multiPairFlagMeasureKraus A C M) (multiPairFlagMeasureKraus B D M)
+  let eMeas := bipartiteOnsiteIndexEquiv
+    (multiPairFlagMeasureKraus A C M) (multiPairFlagMeasureKraus B D M)
+  let outGood := ((keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le_km).toSeparableOperation
+    KrausGate.ev).map ((H.toSeparableOperation KrausGate.ev).map
+      (bipartiteCopies m (bipartiteTensor ρ σ)))
+  let zeroBell : Matrix ((Fin k → Fin 2) × (Fin k → Fin 2))
+      ((Fin k → Fin 2) × (Fin k → Fin 2)) ℂ :=
+    Matrix.single (fun _ ↦ 0, fun _ ↦ 0) (fun _ ↦ 0, fun _ ↦ 0) 1
+  have hpre :
+      (((keepPrefixCopiesCircuit (A ⊕ C) (B ⊕ D) h2M_le).comp (bipartiteReindexCircuit
+        (flattenCopiesEquiv M 2 (A ⊕ C)) (flattenCopiesEquiv M 2 (B ⊕ D)))).toSeparableOperation
+          KrausGate.ev).map (bipartiteCopies n (flaggedHalf ρ σ)) =
+        bipartiteCopies M (bipartiteCopies 2 (flaggedHalf ρ σ)) := by
+    rw [toSeparableOperation_map_comp,
+      toSeparableOperation_map_keepPrefixCopiesCircuit h2M_le (trace_flaggedHalf ρ σ hρtr hσtr),
+      toSeparableOperation_map_bipartiteReindexCircuit, bipartiteCopies_mul_eq_submatrix]
+    ext ⟨a, b⟩ ⟨a', b'⟩
+    simp [Matrix.submatrix_apply, Equiv.prodCongr_apply, Prod.map_apply]
+  rw [flag01SelectionCircuit, toSeparableOperation_map_comp, hpre,
+    toSeparableOperation_map_append]
+  change (∑ q : Σ i : Lmeas.Index, Unit, _) = _
+  rw [Fintype.sum_sigma]
+  simp only [Fintype.sum_unique]
+  rw [← eMeas.symm.sum_comp, Fintype.sum_prod_type]
+  have hbranch_eval : ∀ (bA bB : Fin M → Bool × Bool),
+      ((flag01SelectionBranch a₀ b₀ c₀ d₀ hm_le_M hk_le_km H
+        (eMeas.symm (bA, bB))).toSeparableOperation KrausGate.ev).map
+        (((Circuit.ofLayer Lmeas).partyKraus KrausGate.ev ⟨eMeas.symm (bA, bB), ()⟩ false ⊗ₖ
+          (Circuit.ofLayer Lmeas).partyKraus KrausGate.ev ⟨eMeas.symm (bA, bB), ()⟩ true) *
+          bipartiteCopies M (bipartiteCopies 2 (flaggedHalf ρ σ)) *
+          ((Circuit.ofLayer Lmeas).partyKraus KrausGate.ev ⟨eMeas.symm (bA, bB), ()⟩ false ⊗ₖ
+            (Circuit.ofLayer Lmeas).partyKraus KrausGate.ev ⟨eMeas.symm (bA, bB), ()⟩ true)ᴴ) =
+      if bA = bB then
+        if m ≤ (Finset.univ.filter fun j : Fin M ↦ bA j = (false, true)).card then
+          ((1 / 4 : ℂ) ^ M) • outGood
+        else ((1 / 4 : ℂ) ^ M) • zeroBell
+      else 0 := by
+    intro bA bB
+    have hA : ((Circuit.ofLayer Lmeas).partyKraus KrausGate.ev
+        ⟨eMeas.symm (bA, bB), ()⟩ false :
+          Matrix (Fin M → Fin 2 → A ⊕ C) (Fin M → Fin 2 → A ⊕ C) ℂ) =
+        multiPairFlagProj A C M bA := by
+      change (1 : Matrix _ _ ℂ) * Lmeas.siteKraus KrausGate.ev (eMeas.symm (bA, bB)) false = _
+      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
+      exact congrArg (multiPairFlagMeasureKraus A C M).op
+        (congrArg Prod.fst (eMeas.apply_symm_apply (bA, bB)))
+    have hB : ((Circuit.ofLayer Lmeas).partyKraus KrausGate.ev
+        ⟨eMeas.symm (bA, bB), ()⟩ true :
+          Matrix (Fin M → Fin 2 → B ⊕ D) (Fin M → Fin 2 → B ⊕ D) ℂ) =
+        multiPairFlagProj B D M bB := by
+      change (1 : Matrix _ _ ℂ) * Lmeas.siteKraus KrausGate.ev (eMeas.symm (bA, bB)) true = _
+      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
+      exact congrArg (multiPairFlagMeasureKraus B D M).op
+        (congrArg Prod.snd (eMeas.apply_symm_apply (bA, bB)))
+    rw [hA, hB, multiPairFlagProj_sandwich_flaggedHalf]
+    exact flag01SelectionBranch_map_bipartitePiProd hρtr hσtr a₀ b₀ c₀ d₀ hm_le_M hk_le_km H bA bB
+  refine (Finset.sum_congr rfl fun bA _ ↦
+    Finset.sum_congr rfl fun bB _ ↦ hbranch_eval bA bB).trans ?_
+  change (∑ bA : Fin M → Bool × Bool, ∑ bB : Fin M → Bool × Bool,
+      if bA = bB then
+        if m ≤ (Finset.univ.filter fun j : Fin M ↦ bA j = (false, true)).card then
+          ((1 / 4 : ℂ) ^ M) • outGood
+        else ((1 / 4 : ℂ) ^ M) • zeroBell
+      else 0) = _
+  have hdiag_sum :
+      (∑ bA : Fin M → Bool × Bool, ∑ bB : Fin M → Bool × Bool,
+        if bA = bB then
+          if m ≤ (Finset.univ.filter fun j : Fin M ↦ bA j = (false, true)).card then
+            ((1 / 4 : ℂ) ^ M) • outGood
+          else ((1 / 4 : ℂ) ^ M) • zeroBell
+        else 0) =
+      ∑ b : Fin M → Bool × Bool,
+        if m ≤ (Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card then
+          ((1 / 4 : ℂ) ^ M) • outGood
+        else ((1 / 4 : ℂ) ^ M) • zeroBell := by
+    refine Finset.sum_congr rfl fun b _ ↦ by simp
+  rw [hdiag_sum, Finset.sum_ite]
+  simp only [Finset.sum_const, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, one_div, inv_pow,
+    ← div_eq_mul_inv]
+  rfl
+
 /-- **Flag-01 two-copy extraction rate transfer under finite-round LOCC.**
 If `ρ, σ` have unit trace and `bipartiteTensor ρ σ` achieves rate `r` under
 `IsBipartiteFiniteRoundLOCC`, then every rate `r'` with `(r' : ℝ) < (r : ℝ) / 8` is achievable
@@ -342,26 +777,10 @@ theorem isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
     {r r' : ℝ≥0} (hr' : (r' : ℝ) < (r : ℝ) / 8)
     (hach : IsAchievableDistillationRate IsBipartiteFiniteRoundLOCC (bipartiteTensor ρ σ) r) :
     IsAchievableDistillationRate IsBipartiteFiniteRoundLOCC (flaggedHalf ρ σ) r' := by
-  have hA : Nonempty A := by
-    by_contra h; rw [not_nonempty_iff] at h
-    have : IsEmpty (A × B) := inferInstance
-    simp [Matrix.trace] at hρtr
-  have hB : Nonempty B := by
-    by_contra h; rw [not_nonempty_iff] at h
-    have : IsEmpty (A × B) := inferInstance
-    simp [Matrix.trace] at hρtr
-  have hC : Nonempty C := by
-    by_contra h; rw [not_nonempty_iff] at h
-    have : IsEmpty (C × D) := inferInstance
-    simp [Matrix.trace] at hσtr
-  have hD : Nonempty D := by
-    by_contra h; rw [not_nonempty_iff] at h
-    have : IsEmpty (C × D) := inferInstance
-    simp [Matrix.trace] at hσtr
-  obtain ⟨a₀⟩ := hA; obtain ⟨b₀⟩ := hB; obtain ⟨c₀⟩ := hC; obtain ⟨d₀⟩ := hD
-  have hrpos : (0 : ℝ) < (r : ℝ) := by
-    have : (0 : ℝ) ≤ (r' : ℝ) := r'.2
-    linarith
+  obtain ⟨⟨a₀⟩, ⟨b₀⟩⟩ := nonempty_of_trace_eq_one hρtr
+  obtain ⟨⟨c₀⟩, ⟨d₀⟩⟩ := nonempty_of_trace_eq_one hσtr
+  have hr'0 : (0 : ℝ) ≤ (r' : ℝ) := r'.property
+  have hrpos : (0 : ℝ) < (r : ℝ) := by linarith
   set c : ℝ := (1 / 4 + 2 * (r' : ℝ) / (r : ℝ)) / 2
   have hratio_lt : 2 * (r' : ℝ) / (r : ℝ) < 1 / 4 := by
     rw [div_lt_iff₀ hrpos]; linarith
@@ -371,26 +790,7 @@ theorem isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
   obtain ⟨Λ, hΛP, hΛerr⟩ := hach
   rw [isAchievableDistillationRate_iff_tendsto_minDistillationError]
   let mOf : ℕ → ℕ := fun n ↦ Nat.floor (c * ((n / 2 : ℕ) : ℝ))
-  have hm_tendsto : Tendsto mOf atTop atTop := by
-    rw [tendsto_atTop_atTop]
-    intro b
-    obtain ⟨N₁, hN₁⟩ := exists_nat_gt ((b : ℝ) / c + 1)
-    refine ⟨2 * N₁, fun n hn ↦ ?_⟩
-    have hdiv : N₁ ≤ n / 2 := (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mpr (by omega)
-    have hle : (b : ℝ) ≤ c * ((n / 2 : ℕ) : ℝ) := by
-      have h1 : (b : ℝ) / c < ((n / 2 : ℕ) : ℝ) :=
-        (by linarith : (b : ℝ) / c < (N₁ : ℝ)).trans_le (Nat.cast_le.mpr hdiv)
-      have h2 := ((div_lt_iff₀ hc_pos).mp h1).le
-      linarith
-    exact Nat.le_floor hle
-  have htail_tendsto :
-      Tendsto (fun n : ℕ ↦ (3 / 8 : ℝ) / (((n / 2 : ℕ) : ℝ) * (1 / 4 - c) ^ 2)) atTop (𝓝 0) := by
-    have hM_tend : Tendsto (fun n : ℕ ↦ ((n / 2 : ℕ) : ℝ)) atTop atTop :=
-      tendsto_natCast_atTop_atTop.comp (tendsto_atTop_atTop.mpr fun b ↦
-        ⟨2 * b, fun n hn ↦ (Nat.le_div_iff_mul_le (by decide)).mpr (by omega)⟩)
-    have hden : Tendsto (fun n : ℕ ↦ ((n / 2 : ℕ) : ℝ) * (1 / 4 - c) ^ 2) atTop atTop :=
-      Tendsto.atTop_mul_const (sq_pos_of_pos (by linarith)) hM_tend
-    simpa [div_eq_mul_inv] using (tendsto_inv_atTop_zero.comp hden).const_mul (3 / 8 : ℝ)
+  have hm_tendsto : Tendsto mOf atTop atTop := tendsto_floor_mul_half_atTop hc_pos
   have herr_sum :
       Tendsto (fun n : ℕ ↦
         ENNReal.ofReal
@@ -399,7 +799,7 @@ theorem isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
               bellPairTarget (Nat.floor ((r : ℝ) * (mOf n)))) +
           (3 / 8 : ℝ) / (((n / 2 : ℕ) : ℝ) * (1 / 4 - c) ^ 2)))
         atTop (𝓝 0) := by
-    have h1 := (hΛerr.comp hm_tendsto).add htail_tendsto
+    have h1 := (hΛerr.comp hm_tendsto).add (tendsto_flag01_tail_bound hc_lt)
     rw [add_zero] at h1
     simpa [Function.comp_def, ENNReal.ofReal_zero] using
       (ENNReal.continuous_ofReal.tendsto 0).comp h1
@@ -423,320 +823,36 @@ theorem isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
   have hm_le_M : m ≤ M := by
     have : c * (M : ℝ) ≤ (M : ℝ) := by nlinarith
     exact Nat.floor_le_of_le this
-  have hk_le_km : k ≤ km := by
-    have hNbig : (2 + (r : ℝ) * (1 + c)) / ((r : ℝ) * (c / 2) - (r' : ℝ)) < (n : ℝ) :=
-      (lt_of_le_of_lt (le_max_right _ _) hN₀).trans_le (Nat.cast_le.mpr hn)
-    have hmul : 2 + (r : ℝ) * (1 + c) < ((r : ℝ) * (c / 2) - (r' : ℝ)) * (n : ℝ) := by
-      have h := (div_lt_iff₀ hgap).mp hNbig
-      linarith
-    have hMge : (n : ℝ) / 2 - 1 ≤ (M : ℝ) := by
-      have : n ≤ 2 * M + 1 := by omega
-      have hcast : (n : ℝ) ≤ 2 * (M : ℝ) + 1 := by exact_mod_cast this
-      linarith
-    have hmge : c * (M : ℝ) - 1 < (m : ℝ) := by
-      have := Nat.lt_floor_add_one (c * (M : ℝ)); linarith
-    have hk_le : (k : ℝ) ≤ (r' : ℝ) * n := Nat.floor_le (by positivity)
-    have hkm_gt : (r : ℝ) * (m : ℝ) - 1 < (km : ℝ) := by
-      have := Nat.lt_floor_add_one ((r : ℝ) * (m : ℝ)); linarith
-    have hrm_gt : (r : ℝ) * (c * ((n : ℝ) / 2 - 1) - 1) < (r : ℝ) * (m : ℝ) :=
-      mul_lt_mul_of_pos_left (by nlinarith) hrpos
-    have hlt : (k : ℝ) < (km : ℝ) := by linarith
-    exact_mod_cast hlt.le
+  have hk_le_km : k ≤ km := floor_mul_le_floor_mul_floor_half hr'0 hrpos hc_pos hgap
+    ((lt_of_le_of_lt (le_max_right _ _) hN₀).trans_le (Nat.cast_le.mpr hn))
   obtain ⟨Ψ, hLOCC, hΨeq⟩ := hPm
   obtain ⟨H, hHTP, rfl⟩ := isFiniteRoundLOCC_iff.mp hLOCC
   have hHmap : (H.toSeparableOperation KrausGate.ev).map = Λ m :=
     LinearMap.ext fun X ↦ (H.toSeparableOperation_map KrausGate.ev X).trans (hΨeq X).symm
-  let cPre := keepPrefixCopiesCircuit (A ⊕ C) (B ⊕ D) h2M_le
-  let cGroup := bipartiteReindexCircuit
-    (flattenCopiesEquiv M 2 (A ⊕ C)) (flattenCopiesEquiv M 2 (B ⊕ D))
-  let Lmeas := bipartiteOnsiteLayer
-    (multiPairFlagMeasureKraus A C M) (multiPairFlagMeasureKraus B D M)
-  let eMeas := bipartiteOnsiteIndexEquiv
-    (multiPairFlagMeasureKraus A C M) (multiPairFlagMeasureKraus B D M)
-  let cExtract1 := Circuit.ofLayer (bipartiteOnsiteLayer
-    (flag01ExtractOrFallbackKraus A C a₀ c₀) (flag01ExtractOrFallbackKraus B D b₀ d₀))
-  let cExtractM := bipartiteTensorCopies cExtract1 m
-  let cKeepBell := keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le_km
-  let cAbort : Circuit (Geometry.sites Bool) KrausGate
-      (bipartiteBasis (Fin M → Fin 2 → A ⊕ C) (Fin M → Fin 2 → B ⊕ D))
-      (bipartiteBasis (Fin k → Fin 2) (Fin k → Fin 2)) :=
-    Circuit.ofLayer (bipartiteOnsiteLayer
-      (constPrepKraus (Fin M → Fin 2 → A ⊕ C) (Fin k → Fin 2) (fun _ ↦ 0))
-      (constPrepKraus (Fin M → Fin 2 → B ⊕ D) (Fin k → Fin 2) (fun _ ↦ 0)))
-  let cCont : (Circuit.ofLayer Lmeas).Index →
-      Circuit (Geometry.sites Bool) KrausGate
-        (bipartiteBasis (Fin M → Fin 2 → A ⊕ C) (Fin M → Fin 2 → B ⊕ D))
-        (bipartiteBasis (Fin k → Fin 2) (Fin k → Fin 2)) := fun q ↦
-    let b : (Fin M → Bool × Bool) × (Fin M → Bool × Bool) := eMeas q.1
-    if h : b.1 = b.2 ∧ m ≤ (Finset.univ.filter fun j : Fin M ↦ b.1 j = (false, true)).card then
-      let π := prefixPermOfCardGe (Finset.univ.filter fun j : Fin M ↦ b.1 j = (false, true)) h.2
-      let cPerm := bipartiteReindexCircuit
-        (Equiv.arrowCongr π.symm (Equiv.refl (Fin 2 → A ⊕ C)))
-        (Equiv.arrowCongr π.symm (Equiv.refl (Fin 2 → B ⊕ D)))
-      (((cPerm.comp (keepPrefixCopiesCircuit (Fin 2 → A ⊕ C) (Fin 2 → B ⊕ D) hm_le_M)).comp
-        cExtractM).comp H).comp cKeepBell
-    else cAbort
-  let cAdapt := (Circuit.ofLayer Lmeas).append cCont
-  let cFull := (cPre.comp cGroup).comp cAdapt
-  have hFullTP : cFull.Forall KrausGate.ev KrausFamily.IsTP := by
-    refine ((forall_isTP_keepPrefixCopiesCircuit _ _ h2M_le).comp _
-      (forall_isTP_bipartiteReindexCircuit _ _)).comp _ ?_
-    have hLmeasTP : (Circuit.ofLayer Lmeas).Forall KrausGate.ev KrausFamily.IsTP :=
-      ⟨forall_isTP_bipartiteOnsiteLayer (isTP_multiPairFlagMeasureKraus A C M)
-        (isTP_multiPairFlagMeasureKraus B D M), fun _ ↦ trivial⟩
-    refine hLmeasTP.append KrausGate.ev fun q ↦ ?_
-    dsimp only [cCont]
-    split_ifs
-    · have hExt1TP : cExtract1.Forall KrausGate.ev KrausFamily.IsTP :=
-        ⟨forall_isTP_bipartiteOnsiteLayer (isTP_flag01ExtractOrFallbackKraus A C a₀ c₀)
-          (isTP_flag01ExtractOrFallbackKraus B D b₀ d₀), fun _ ↦ trivial⟩
-      refine ((((forall_isTP_bipartiteReindexCircuit _ _).comp _
-        (forall_isTP_keepPrefixCopiesCircuit _ _ hm_le_M)).comp _
-        (forall_isTP_bipartiteTensorCopies hExt1TP m)).comp _
-        hHTP).comp _ (forall_isTP_keepPrefixCopiesCircuit _ _ hk_le_km)
-    · exact ⟨forall_isTP_bipartiteOnsiteLayer (isTP_constPrepKraus _ _ _)
-        (isTP_constPrepKraus _ _ _), fun _ ↦ trivial⟩
-  have hpre :
-      ((cPre.comp cGroup).toSeparableOperation KrausGate.ev).map
-          (bipartiteCopies n (flaggedHalf ρ σ)) =
-        bipartiteCopies M (bipartiteCopies 2 (flaggedHalf ρ σ)) := by
-    rw [toSeparableOperation_map_comp,
-      toSeparableOperation_map_keepPrefixCopiesCircuit h2M_le (trace_flaggedHalf ρ σ hρtr hσtr),
-      toSeparableOperation_map_bipartiteReindexCircuit, bipartiteCopies_mul_eq_submatrix]
-    ext ⟨a, b⟩ ⟨a', b'⟩
-    simp [Matrix.submatrix_apply, Equiv.prodCongr_apply, Prod.map_apply]
-  set goodSet := Finset.univ.filter fun b : Fin M → Bool × Bool ↦
-    m ≤ (Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card
-  set badSet := Finset.univ.filter fun b : Fin M → Bool × Bool ↦
-    ¬(m ≤ (Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card)
-  let outGood := (cKeepBell.toSeparableOperation KrausGate.ev).map
-    (Λ m (bipartiteCopies m (bipartiteTensor ρ σ)))
-  let zeroBell : Matrix ((Fin k → Fin 2) × (Fin k → Fin 2))
-      ((Fin k → Fin 2) × (Fin k → Fin 2)) ℂ :=
-    Matrix.single (fun _ ↦ 0, fun _ ↦ 0) (fun _ ↦ 0, fun _ ↦ 0) 1
-  have hfull_eq :
-      (cFull.toSeparableOperation KrausGate.ev).map (bipartiteCopies n (flaggedHalf ρ σ)) =
-        (((goodSet.card : ℂ) / (4 : ℂ) ^ M) • outGood) +
-          (((badSet.card : ℂ) / (4 : ℂ) ^ M) • zeroBell) := by
-    rw [toSeparableOperation_map_comp, hpre, toSeparableOperation_map_append]
-    change (∑ q : Σ i : Lmeas.Index, Unit, _) = _
-    rw [Fintype.sum_sigma]
-    simp only [Fintype.sum_unique]
-    rw [← eMeas.symm.sum_comp, Fintype.sum_prod_type]
-    have hbranch_eval : ∀ (bA bB : Fin M → Bool × Bool),
-        ((cCont ⟨eMeas.symm (bA, bB), ()⟩).toSeparableOperation KrausGate.ev).map
-          (((Circuit.ofLayer Lmeas).partyKraus KrausGate.ev ⟨eMeas.symm (bA, bB), ()⟩ false ⊗ₖ
-            (Circuit.ofLayer Lmeas).partyKraus KrausGate.ev ⟨eMeas.symm (bA, bB), ()⟩ true) *
-            bipartiteCopies M (bipartiteCopies 2 (flaggedHalf ρ σ)) *
-            ((Circuit.ofLayer Lmeas).partyKraus KrausGate.ev ⟨eMeas.symm (bA, bB), ()⟩ false ⊗ₖ
-              (Circuit.ofLayer Lmeas).partyKraus KrausGate.ev ⟨eMeas.symm (bA, bB), ()⟩ true)ᴴ) =
-        if bA = bB then
-          if m ≤ (Finset.univ.filter fun j : Fin M ↦ bA j = (false, true)).card then
-            ((1 / 4 : ℂ) ^ M) • outGood
-          else ((1 / 4 : ℂ) ^ M) • zeroBell
-        else 0 := by
-      intro bA bB
-      have hA : ((Circuit.ofLayer Lmeas).partyKraus KrausGate.ev
-          ⟨eMeas.symm (bA, bB), ()⟩ false :
-            Matrix (Fin M → Fin 2 → A ⊕ C) (Fin M → Fin 2 → A ⊕ C) ℂ) =
-          multiPairFlagProj A C M bA := by
-        change (1 : Matrix _ _ ℂ) * Lmeas.siteKraus KrausGate.ev (eMeas.symm (bA, bB)) false = _
-        rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
-        exact congrArg (multiPairFlagMeasureKraus A C M).op
-          (congrArg Prod.fst (eMeas.apply_symm_apply (bA, bB)))
-      have hB : ((Circuit.ofLayer Lmeas).partyKraus KrausGate.ev
-          ⟨eMeas.symm (bA, bB), ()⟩ true :
-            Matrix (Fin M → Fin 2 → B ⊕ D) (Fin M → Fin 2 → B ⊕ D) ℂ) =
-          multiPairFlagProj B D M bB := by
-        change (1 : Matrix _ _ ℂ) * Lmeas.siteKraus KrausGate.ev (eMeas.symm (bA, bB)) true = _
-        rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
-        exact congrArg (multiPairFlagMeasureKraus B D M).op
-          (congrArg Prod.snd (eMeas.apply_symm_apply (bA, bB)))
-      rw [hA, hB, multiPairFlagProj_sandwich_flaggedHalf]
-      by_cases hEq : bA = bB
-      · subst hEq
-        simp only [↓reduceIte, cCont, Equiv.apply_symm_apply, true_and]
-        by_cases hcard : m ≤ (Finset.univ.filter fun j : Fin M ↦ bA j = (false, true)).card
-        · simp only [hcard, ↓reduceDIte, ↓reduceIte]
-          have hπ : ∀ i : Fin m,
-              bA (prefixPermOfCardGe (Finset.univ.filter fun j : Fin M ↦ bA j = (false, true))
-                hcard (Fin.castLE hm_le_M i)) = (false, true) :=
-            fun i ↦ (Finset.mem_filter.mp (prefixPermOfCardGe_mem _ hcard i)).2
-          have hkeep := keepPrefixCopies_permute_pairFlagBranch hρtr hσtr hm_le_M bA _ hπ
-          rw [toSeparableOperation_map_comp, toSeparableOperation_map_comp,
-            toSeparableOperation_map_comp, hkeep, map_smul,
-            toSeparableOperation_map_bipartiteTensorCopies]
-          have hbranch01 :
-              (cExtract1.toSeparableOperation KrausGate.ev).map
-                (pairFlagBranch ρ σ (false, true) (false, true)) =
-                (1 / 4 : ℂ) • bipartiteTensor ρ σ :=
-            toSeparableOperation_map_flag01ExtractOrFallback_branch01 a₀ b₀ c₀ d₀ ρ σ
-          rw [hbranch01]
-          have hsmul_copies :
-              bipartiteCopies m ((1 / 4 : ℂ) • bipartiteTensor ρ σ) =
-                ((1 / 4 : ℂ) ^ m) • bipartiteCopies m (bipartiteTensor ρ σ) := by
-            ext ⟨a, b⟩ ⟨a', b'⟩
-            simp [bipartiteCopies_apply, Finset.prod_mul_distrib]
-          simp only [hHmap, hsmul_copies, map_smul, smul_smul, ← pow_add,
-            Nat.sub_add_cancel hm_le_M, outGood]
-        · simp only [hcard, ↓reduceDIte, ↓reduceIte, cAbort]
-          rw [toSeparableOperation_map_bipartiteConstPrep, trace_bipartitePiProd]
-          have htr : (∏ j : Fin M, (pairFlagBranch ρ σ (bA j) (bA j)).trace) =
-              (1 / 4 : ℂ) ^ M := by
-            simp [pairFlagBranch, trace_twoCopyFlagProj_sandwich_flaggedHalf hρtr hσtr]
-          rw [htr]
-      · simp only [hEq, ↓reduceIte, cCont, Equiv.apply_symm_apply, false_and, ↓reduceDIte]
-        have hzero : (bipartitePiProd fun j ↦ pairFlagBranch ρ σ (bA j) (bB j)) = 0 := by
-          obtain ⟨j₀, hj₀⟩ := Function.ne_iff.mp hEq
-          ext ⟨fA, fB⟩ ⟨gA, gB⟩
-          simp only [bipartitePiProd, Matrix.of_apply, Matrix.zero_apply]
-          refine Finset.prod_eq_zero (Finset.mem_univ j₀) ?_
-          have hz := twoCopyFlagProj_sandwich_flaggedHalf_eq_zero_of_ne ρ σ hj₀
-          exact congrFun (congrFun hz _) _
-        rw [hzero, map_zero]
-    refine (Finset.sum_congr rfl fun bA _ ↦
-      Finset.sum_congr rfl fun bB _ ↦ hbranch_eval bA bB).trans ?_
-    change (∑ bA : Fin M → Bool × Bool, ∑ bB : Fin M → Bool × Bool,
-        if bA = bB then
-          if m ≤ (Finset.univ.filter fun j : Fin M ↦ bA j = (false, true)).card then
-            ((1 / 4 : ℂ) ^ M) • outGood
-          else ((1 / 4 : ℂ) ^ M) • zeroBell
-        else 0) = _
-    have hdiag_sum :
-        (∑ bA : Fin M → Bool × Bool, ∑ bB : Fin M → Bool × Bool,
-          if bA = bB then
-            if m ≤ (Finset.univ.filter fun j : Fin M ↦ bA j = (false, true)).card then
-              ((1 / 4 : ℂ) ^ M) • outGood
-            else ((1 / 4 : ℂ) ^ M) • zeroBell
-          else 0) =
-        ∑ b : Fin M → Bool × Bool,
-          if m ≤ (Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card then
-            ((1 / 4 : ℂ) ^ M) • outGood
-          else ((1 / 4 : ℂ) ^ M) • zeroBell := by
-      refine Finset.sum_congr rfl fun b _ ↦ by simp
-    rw [hdiag_sum, Finset.sum_ite]
-    simp only [Finset.sum_const, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, one_div, inv_pow,
-      ← div_eq_mul_inv]
-    rfl
-  have hcard_sum : (goodSet.card : ℝ) + (badSet.card : ℝ) = (4 : ℝ) ^ M := by
-    have hnat : goodSet.card + badSet.card = Fintype.card (Fin M → Bool × Bool) := by
-      simpa [goodSet, badSet] using Finset.card_filter_add_card_filter_not
-        (s := (Finset.univ : Finset (Fin M → Bool × Bool)))
-        (p := fun b : Fin M → Bool × Bool ↦
-          m ≤ (Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card)
-    have h4 : Fintype.card (Fin M → Bool × Bool) = 4 ^ M := by
-      simp
-    exact_mod_cast hnat.trans h4
-  have hp_sum : ((goodSet.card : ℂ) / (4 : ℂ) ^ M) + ((badSet.card : ℂ) / (4 : ℂ) ^ M) = 1 := by
-    have h4ne : ((4 : ℂ) ^ M) ≠ 0 := by positivity
-    rw [← add_div, div_eq_one_iff_eq h4ne]
-    exact_mod_cast hcard_sum
-  have hdiff :
-      (cFull.toSeparableOperation KrausGate.ev).map (bipartiteCopies n (flaggedHalf ρ σ)) -
-          bellPairTarget k =
-        (((goodSet.card : ℂ) / (4 : ℂ) ^ M) • (outGood - bellPairTarget k)) +
-          (((badSet.card : ℂ) / (4 : ℂ) ^ M) • (zeroBell - bellPairTarget k)) := by
-    rw [hfull_eq]
-    have hbell : bellPairTarget k =
-        (((goodSet.card : ℂ) / (4 : ℂ) ^ M) • bellPairTarget k) +
-          (((badSet.card : ℂ) / (4 : ℂ) ^ M) • bellPairTarget k) := by
-      rw [← add_smul, hp_sum, one_smul]
-    conv_lhs => rhs; rw [hbell]
-    rw [smul_sub, smul_sub]
-    abel
-  have hpgood_le : ‖(goodSet.card : ℂ) / (4 : ℂ) ^ M‖ ≤ 1 := by
-    have h4pos : (0 : ℝ) < (4 : ℝ) ^ M := by positivity
-    rw [norm_div, Complex.norm_natCast, norm_pow, Complex.norm_ofNat, div_le_one h4pos]
-    linarith [show (0 : ℝ) ≤ (badSet.card : ℝ) from Nat.cast_nonneg _]
-  have hpbad_eq : ‖(badSet.card : ℂ) / (4 : ℂ) ^ M‖ = (badSet.card : ℝ) / (4 : ℝ) ^ M := by
-    rw [norm_div, Complex.norm_natCast, norm_pow, Complex.norm_ofNat]
-  have hbad_le : (badSet.card : ℝ) / (4 : ℝ) ^ M ≤ (3 / 16 : ℝ) / ((M : ℝ) * (1 / 4 - c) ^ 2) := by
-    have hsub : badSet ⊆ Finset.univ.filter (fun b : Fin M → Bool × Bool ↦
-        ((Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card : ℝ) < c * M) := by
-      intro b hb
-      have hnot : ¬(m ≤ (Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card) :=
-        (Finset.mem_filter.mp hb).2
-      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-      by_contra hge
-      push Not at hge
-      exact hnot (Nat.floor_le_of_le hge)
-    have hcard_le : (badSet.card : ℝ) ≤ ((Finset.univ.filter fun b : Fin M → Bool × Bool ↦
-        ((Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card : ℝ) < c * M).card : ℝ) :=
-      Nat.cast_le.mpr (Finset.card_le_card hsub)
-    exact (div_le_div_of_nonneg_right hcard_le (by positivity)).trans
-      (uniform_flag01_tail_le hMpos hc_lt)
-  have hzero_dist : Matrix.rectangularTraceNorm (zeroBell - bellPairTarget k) ≤ 2 := by
-    have hzb_psd : zeroBell.PosSemidef := by
-      have hvec : zeroBell =
-          Matrix.vecMulVec (Pi.single (fun _ ↦ (0 : Fin 2), fun _ ↦ (0 : Fin 2)) (1 : ℂ))
-            (star (Pi.single (fun _ ↦ (0 : Fin 2), fun _ ↦ (0 : Fin 2)) (1 : ℂ))) := by
-        ext p q
-        by_cases hp : p = (fun _ ↦ 0, fun _ ↦ 0) <;> by_cases hq : q = (fun _ ↦ 0, fun _ ↦ 0) <;>
-          simp [zeroBell, Matrix.vecMulVec_apply, hp, hq, eq_comm]
-      rw [hvec]; exact Matrix.posSemidef_vecMulVec_self_star _
-    have hzb_norm : Matrix.rectangularTraceNorm zeroBell = 1 := by
-      rw [Matrix.rectangularTraceNorm_eq_re_trace_of_posSemidef hzb_psd]
-      simp [zeroBell]
-    have hbt_norm : Matrix.rectangularTraceNorm (bellPairTarget k) = 1 := by
-      dsimp only [bellPairTarget]
-      rw [Matrix.rectangularTraceNorm_eq_re_trace_of_posSemidef
-        (bipartiteCopies_posSemidef k (Matrix.omegaProj_posSemidef 2)),
-        trace_bipartiteCopies_eq_one k (Matrix.trace_omegaProj (d := 2) (by decide)),
-        Complex.one_re]
-    have hneg_norm : Matrix.rectangularTraceNorm (-bellPairTarget k) =
-        Matrix.rectangularTraceNorm (bellPairTarget k) := by
-      rw [← neg_one_smul ℂ, Matrix.rectangularTraceNorm_smul]
-      simp
-    calc Matrix.rectangularTraceNorm (zeroBell - bellPairTarget k)
-        = Matrix.rectangularTraceNorm (zeroBell + (-bellPairTarget k)) := by rw [sub_eq_add_neg]
-      _ ≤ Matrix.rectangularTraceNorm zeroBell + Matrix.rectangularTraceNorm (-bellPairTarget k) :=
-        Matrix.rectangularTraceNorm_add_le _ _
-      _ = 2 := by rw [hneg_norm, hzb_norm, hbt_norm]; norm_num
-  have hgood_dist :
-      Matrix.rectangularTraceNorm (outGood - bellPairTarget k) ≤
-        Matrix.rectangularTraceNorm
-          (Λ m (bipartiteCopies m (bipartiteTensor ρ σ)) - bellPairTarget km) := by
-    have hkeep_bell :
-        (cKeepBell.toSeparableOperation KrausGate.ev).map (bellPairTarget km) =
-          bellPairTarget k :=
-      toSeparableOperation_map_keepPrefixCopiesCircuit hk_le_km
-        (Matrix.trace_omegaProj (d := 2) (by decide))
-    dsimp only [outGood]
-    rw [← hkeep_bell, ← map_sub]
-    exact (cKeepBell.isTP_toSeparableOperation KrausGate.ev
-      (forall_isTP_keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le_km)).rectangularTraceNorm_map_le _
+  have hfull_eq := flag01SelectionCircuit_map hρtr hσtr a₀ b₀ c₀ d₀ h2M_le hm_le_M hk_le_km H
+  have hgood := rectangularTraceNorm_keepPrefixCopies_sub_bellPairTarget_le hk_le_km
+    ((H.toSeparableOperation KrausGate.ev).map (bipartiteCopies m (bipartiteTensor ρ σ)))
+  rw [hHmap] at hfull_eq hgood
+  have hnat := Finset.card_filter_add_card_filter_not
+    (s := (Finset.univ : Finset (Fin M → Bool × Bool)))
+    (p := fun b : Fin M → Bool × Bool ↦
+      m ≤ (Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card)
+  rw [Finset.card_univ, Fintype.card_fun, Fintype.card_prod, Fintype.card_bool,
+    Fintype.card_fin] at hnat
   have htotal_dist :
       Matrix.rectangularTraceNorm
-          ((cFull.toSeparableOperation KrausGate.ev).map (bipartiteCopies n (flaggedHalf ρ σ)) -
-            bellPairTarget k) ≤
+          (((flag01SelectionCircuit a₀ b₀ c₀ d₀ h2M_le hm_le_M hk_le_km H).toSeparableOperation
+            KrausGate.ev).map (bipartiteCopies n (flaggedHalf ρ σ)) - bellPairTarget k) ≤
         Matrix.rectangularTraceNorm
           (Λ m (bipartiteCopies m (bipartiteTensor ρ σ)) - bellPairTarget km) +
         (3 / 8 : ℝ) / ((M : ℝ) * (1 / 4 - c) ^ 2) := by
-    rw [hdiff]
-    calc Matrix.rectangularTraceNorm
-            ((((goodSet.card : ℂ) / (4 : ℂ) ^ M) • (outGood - bellPairTarget k)) +
-              (((badSet.card : ℂ) / (4 : ℂ) ^ M) • (zeroBell - bellPairTarget k)))
-        ≤ Matrix.rectangularTraceNorm
-            (((goodSet.card : ℂ) / (4 : ℂ) ^ M) • (outGood - bellPairTarget k)) +
-          Matrix.rectangularTraceNorm
-            (((badSet.card : ℂ) / (4 : ℂ) ^ M) • (zeroBell - bellPairTarget k)) :=
-          Matrix.rectangularTraceNorm_add_le _ _
-      _ = ‖(goodSet.card : ℂ) / (4 : ℂ) ^ M‖ *
-            Matrix.rectangularTraceNorm (outGood - bellPairTarget k) +
-          ‖(badSet.card : ℂ) / (4 : ℂ) ^ M‖ *
-            Matrix.rectangularTraceNorm (zeroBell - bellPairTarget k) := by
-          rw [Matrix.rectangularTraceNorm_smul, Matrix.rectangularTraceNorm_smul]
-      _ ≤ 1 * Matrix.rectangularTraceNorm
-            (Λ m (bipartiteCopies m (bipartiteTensor ρ σ)) - bellPairTarget km) +
-          ((3 / 16 : ℝ) / ((M : ℝ) * (1 / 4 - c) ^ 2)) * 2 := by
-          refine add_le_add ?_ ?_
-          · exact mul_le_mul hpgood_le hgood_dist (Matrix.rectangularTraceNorm_nonneg _) zero_le_one
-          · rw [hpbad_eq]
-            exact mul_le_mul hbad_le hzero_dist (Matrix.rectangularTraceNorm_nonneg _)
-              (by positivity)
-      _ = _ := by ring
+    rw [hfull_eq]
+    exact (rectangularTraceNorm_mix_sub_le hnat hgood
+      (card_filter_not_floor_le_div_le hMpos hc_lt)
+      (rectangularTraceNorm_single_zero_sub_bellPairTarget_le k)).trans_eq (by ring)
   have hmin := minDistillationError_le_of_mem IsBipartiteFiniteRoundLOCC (flaggedHalf ρ σ)
-    (n := n) (k := k) (isBipartiteFiniteRoundLOCC_toSeparableOperation cFull hFullTP)
+    (n := n) (k := k) (isBipartiteFiniteRoundLOCC_toSeparableOperation _
+      (forall_isTP_flag01SelectionCircuit a₀ b₀ c₀ d₀ h2M_le hm_le_M hk_le_km hHTP))
   exact hmin.trans (ENNReal.ofReal_le_ofReal htotal_dist)
 
 /-- **Quantitative `1 / 8` distillable-entanglement lower bound from two-copy flag-01 extraction:**

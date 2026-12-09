@@ -58,7 +58,7 @@ of `y` times the entry of the matrix at the old part. -/
 theorem prepMatrix_mul_apply {k : Type*} [Fintype n] (e : m ≃ α × n) (v : EuclideanSpace ℂ α)
     (A : Matrix n k ℂ) (y : m) (z : k) :
     (prepMatrix e v * A) y z = v (e y).1 * A (e y).2 z := by
-  simp [mul_apply, ite_mul, zero_mul, Finset.sum_ite_eq]
+  simp [Matrix.mul_apply, ite_mul, zero_mul, Finset.sum_ite_eq]
 
 /-- A matrix followed by appending `v` behind its output: the entry at `(y, w)` is
 `v w * A y z`. -/
@@ -101,10 +101,11 @@ theorem conjTranspose_mul_prepMatrix (e : m ≃ α × n) (v : EuclideanSpace ℂ
   · have : IsEmpty m := e.isEmpty
     rw [Subsingleton.elim v 0, norm_zero]
     ext x x'
-    simp [mul_apply]
+    simp [Matrix.mul_apply]
   let : Fintype n := Fintype.ofInjective (fun x ↦ e.symm (a₀, x)) fun _ _ h ↦ by simpa using h
   ext x x'
-  rw [mul_apply, ← e.symm.sum_comp, Fintype.sum_prod_type, Matrix.smul_apply, one_apply]
+  rw [Matrix.mul_apply, ← e.symm.sum_comp, Fintype.sum_prod_type, Matrix.smul_apply,
+    Matrix.one_apply]
   split_ifs with h
   · subst h
     simp only [conjTranspose_apply, prepMatrix_apply, Equiv.apply_symm_apply, apply_ite star,
@@ -181,7 +182,7 @@ theorem toEuclideanLin_effectMatrix_vecKron [Fintype ι] [DecidableEq ι] [Finty
     (η h : EuclideanSpace ℂ ι) (v : EuclideanSpace ℂ S) :
     toEuclideanLin (effectMatrix η S) (EuclideanSpace.vecKron h v) = ⟪η, h⟫_ℂ • v := by
   ext s
-  simp only [EuclideanSpace.vecKron, toLpLin_toLp, toLin'_apply, mulVec, dotProduct,
+  simp only [EuclideanSpace.vecKron, toLpLin_toLp, mulVec, dotProduct,
     effectMatrix_apply, RCLike.star_def, mul_comm, mul_ite, zero_mul, Fintype.sum_prod_type,
     Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, PiLp.inner_apply, RCLike.inner_apply,
     PiLp.smul_apply, smul_eq_mul]

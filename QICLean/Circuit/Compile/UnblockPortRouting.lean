@@ -51,10 +51,10 @@ section WireSlots
 variable {N q : ℕ}
 
 /-- Data wire `1 + r` inside a site of width `2 * q + 1`. -/
-def dataWire (r : Fin q) : Fin (2 * q + 1) := ⟨1 + r.1, by omega⟩
+def dataWire (r : Fin q) : Fin (2 * q + 1) := ⟨1 + r.val, by omega⟩
 
 /-- Scratch wire `1 + q + r` inside a site of width `2 * q + 1`. -/
-def scratchWire (r : Fin q) : Fin (2 * q + 1) := ⟨1 + q + r.1, by omega⟩
+def scratchWire (r : Fin q) : Fin (2 * q + 1) := ⟨1 + q + r.val, by omega⟩
 
 private theorem dataWire_ne_zero (r : Fin q) : dataWire r ≠ 0 := by
   simp [dataWire, Fin.ext_iff]
@@ -144,9 +144,9 @@ private def portSwapCirc (d : ℕ) [NeZero d] (C : Finset (Fin N))
     (hC : ∀ j ∈ C, finRotate N j ∉ C) :
     PermCirc N q d (if C.Nonempty then 1 else 0) C.card (portPermOf C hC) :=
   PermCirc.ofLayer (Layer.ofCells _ (pairwiseDisjoint_inr hring) fun b ↦
-      permGate (portPermOf (q := q) C hC) _ (portPermOf_mem (q := q) C hC b b.2))
+      permGate (portPermOf (q := q) C hC) _ (portPermOf_mem (q := q) C hC b b.property))
     (Layer.forall_ofCells _ (KrausFamily.isUnitary_single (one_mem _)) _ _ _ fun b ↦
-      isUnitary_permGate (portPermOf (q := q) C hC) _ (portPermOf_mem (q := q) C hC b b.2))
+      isUnitary_permGate (portPermOf (q := q) C hC) _ (portPermOf_mem (q := q) C hC b b.property))
     (fun i ↦ kraus_ofCells_permGate _ (pairwiseDisjoint_inr hring) _ (portPermOf_mem C hC)
       (by
         rintro ⟨j, u⟩ hv
@@ -176,23 +176,23 @@ variable {M q : ℕ}
 
 /-- Physical site `j * q + r` at offset `r` inside block `j`. -/
 def blockSite (M q : ℕ) (j : Fin M) (r : Fin q) : Fin (M * q) :=
-  ⟨j.1 * q + r.1, by nlinarith [j.isLt, r.isLt]⟩
+  ⟨j.val * q + r.val, by nlinarith [j.isLt, r.isLt]⟩
 
 /-- Quotient projection recovers the block index `j` from `blockSite M q j r`. -/
 theorem divNat_blockSite (j : Fin M) (r : Fin q) :
     Fin.divNat (blockSite M q j r) = j := Fin.ext <| by
-  rw [Fin.coe_divNat]; change (j.1 * q + r.1) / q = j.1
-  rw [mul_comm j.1 q, Nat.mul_add_div (Fin.pos r), Nat.div_eq_of_lt r.isLt, add_zero]
+  rw [Fin.coe_divNat]; change (j.val * q + r.val) / q = j.val
+  rw [mul_comm j.val q, Nat.mul_add_div (Fin.pos r), Nat.div_eq_of_lt r.isLt, add_zero]
 
 /-- Remainder modulo `q` recovers the intra-block offset `r` from `blockSite M q j r`. -/
-theorem mod_blockSite (j : Fin M) (r : Fin q) : (blockSite M q j r).1 % q = r.1 := by
-  change (j.1 * q + r.1) % q = r.1
+theorem mod_blockSite (j : Fin M) (r : Fin q) : (blockSite M q j r).val % q = r.val := by
+  change (j.val * q + r.val) % q = r.val
   rw [mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt r.isLt]
 
 /-- Every physical site `s : Fin (M * q)` decomposes as `blockSite M q (Fin.divNat s) (s % q)`. -/
 theorem blockSite_divNat_mod (hq : 1 ≤ q) (s : Fin (M * q)) :
-    blockSite M q (Fin.divNat s) ⟨s.1 % q, Nat.mod_lt _ (by omega)⟩ = s := Fin.ext <| by
-  change (s.1 / q) * q + s.1 % q = s.1; rw [mul_comm, Nat.div_add_mod]
+    blockSite M q (Fin.divNat s) ⟨s.val % q, Nat.mod_lt _ (by omega)⟩ = s := Fin.ext <| by
+  change (s.val / q) * q + s.val % q = s.val; rw [mul_comm, Nat.div_add_mod]
 
 private def flipFin (q : ℕ) (hq : 1 ≤ q) (dir : Bool) (k : ℕ) : Fin q :=
   if dir then ⟨min k (q - 1), by omega⟩ else ⟨q - 1 - min k (q - 1), by omega⟩
@@ -230,16 +230,16 @@ private theorem finRotate_blockSite_of_lt (j : Fin M) {r : ℕ} (hr : r + 1 < q)
     finRotate (M * q) (blockSite M q j ⟨r, by omega⟩) = blockSite M q j ⟨r + 1, hr⟩ := by
   have hMq : 1 < M * q := by nlinarith [Fin.pos j]
   have : NeZero (M * q) := ⟨by omega⟩; rw [finRotate_apply]; apply Fin.ext
-  change (j.1 * q + r + 1 % (M * q)) % (M * q) = j.1 * q + (r + 1)
+  change (j.val * q + r + 1 % (M * q)) % (M * q) = j.val * q + (r + 1)
   rw [Nat.mod_eq_of_lt hMq, Nat.mod_eq_of_lt (by nlinarith [j.isLt])]; ring
 
 private theorem finRotate_rightSite (hM : 2 ≤ M) (hq : 1 ≤ q) (j : Fin M) :
     finRotate (M * q) (rightSite M q hq j) = leftSite M q hq (finRotate M j) := by
   have : NeZero M := ⟨by omega⟩; have : NeZero (M * q) := ⟨by nlinarith⟩
   rw [finRotate_apply, finRotate_apply]; apply Fin.ext
-  change (j.1 * q + (q - 1) + 1 % (M * q)) % (M * q) = (j.1 + 1 % M) % M * q + 0
+  change (j.val * q + (q - 1) + 1 % (M * q)) % (M * q) = (j.val + 1 % M) % M * q + 0
   rw [Nat.mod_eq_of_lt (by omega : 1 < M), Nat.mod_eq_of_lt (by nlinarith : 1 < M * q), add_zero,
-    show j.1 * q + (q - 1) + 1 = (j.1 + 1) * q by nlinarith [Nat.sub_add_cancel hq],
+    show j.val * q + (q - 1) + 1 = (j.val + 1) * q by nlinarith [Nat.sub_add_cancel hq],
     Nat.mul_mod_mul_right]
 
 /-- For `M ≥ 2` and `q ≥ 1`, the physical ring cell rooted at the right endpoint of block `j` is the
@@ -296,7 +296,7 @@ private theorem gatherEdge_rot_notMem (A : Finset (Fin M)) (dir : Fin M → Bool
   rw [finRotate_blockSite_of_lt j (r := if dir j then h else q - 2 - h)
     (by split_ifs <;> omega)] at hj'
   have heq : j' = j := by simpa [divNat_blockSite] using congrArg Fin.divNat hj'
-  subst heq; have hmod := congrArg (fun u : Fin (M * q) ↦ u.1 % q) hj'
+  subst heq; have hmod := congrArg (fun u : Fin (M * q) ↦ u.val % q) hj'
   simp only [mod_blockSite] at hmod; split_ifs at hmod <;> omega
 
 private theorem portPermOf_gatherEdge_flip (hq : 1 ≤ q) (A : Finset (Fin M)) (dir : Fin M → Bool)
@@ -433,17 +433,17 @@ def gatherRec (hq : 1 ≤ q) (d : ℕ) [NeZero d] (A : Finset (Fin M)) (dir : Fi
       · rw [ite_eq_right fun h ↦ hlt h.2]
         have hr : r = flipFin q hq (dir j) (q - 1) := by
           cases hd : dir j <;> by_contra hne
-          · have : r.1 ≠ 0 := fun h0 ↦ hne (by simp [flipFin, Fin.ext_iff, h0])
-            exact hlt ⟨q - 1 - r.1, by omega, by
+          · have : r.val ≠ 0 := fun h0 ↦ hne (by simp [flipFin, Fin.ext_iff, h0])
+            exact hlt ⟨q - 1 - r.val, by omega, by
               ext; simp only [flipFin, hd, Bool.false_eq_true, ↓reduceIte]; omega⟩
-          · have : r.1 ≠ q - 1 := fun h1 ↦ hne (by simp [flipFin, Fin.ext_iff, h1])
-            exact hlt ⟨r.1, by omega, by ext; simp only [flipFin, hd, ↓reduceIte]; omega⟩
+          · have : r.val ≠ q - 1 := fun h1 ↦ hne (by simp [flipFin, Fin.ext_iff, h1])
+            exact hlt ⟨r.val, by omega, by ext; simp only [flipFin, hd, ↓reduceIte]; omega⟩
         rw [hr]; rfl
     · rw [ite_eq_right hj, ite_eq_right fun h ↦ hj h.1]⟩
 
 /-- On-site swap moving port wire `0` at site `s` onto its data slot `dataWire (s % q)`. -/
 def recodeSigma (hq : 1 ≤ q) (s : Fin (M * q)) : Equiv.Perm (Fin (2 * q + 1)) :=
-  Equiv.swap 0 (dataWire ⟨s.1 % q, Nat.mod_lt _ (by omega)⟩)
+  Equiv.swap 0 (dataWire ⟨s.val % q, Nat.mod_lt _ (by omega)⟩)
 
 /-- Applying `sitePermOf (recodeSigma hq)` moves the port wire `(blockSite M q j r, 0)` onto the
 corresponding data wire `(blockSite M q j r, dataWire r)`. -/
@@ -455,15 +455,15 @@ theorem recodePerm_port (hq : 1 ≤ q) (j : Fin M) (r : Fin q) :
 /-- Sitewise embedding placing a physical site's qudit onto wire `dataWire (s % q)`. -/
 def slotEmbedding (hq : 1 ≤ q) (d : ℕ) [NeZero d] (s : Fin (M * q)) :
     Fin d ↪ blockSystem Prod.fst (Qudits (Fin (M * q) × Fin (2 * q + 1)) d) s where
-  toFun x w := if w.1.2 = dataWire ⟨s.1 % q, Nat.mod_lt _ (by omega)⟩ then x else 0
+  toFun x w := if w.val.2 = dataWire ⟨s.val % q, Nat.mod_lt _ (by omega)⟩ then x else 0
   inj' _ _ h := by
-    simpa using congrFun h ⟨(s, dataWire ⟨s.1 % q, Nat.mod_lt _ (by omega)⟩), by simp⟩
+    simpa using congrFun h ⟨(s, dataWire ⟨s.val % q, Nat.mod_lt _ (by omega)⟩), by simp⟩
 
 /-- Pointwise evaluation of `slotEmbedding hq d s x` on a wire `w` at site `s`. -/
 theorem slotEmbedding_apply (hq : 1 ≤ q) (d : ℕ) [NeZero d] (s : Fin (M * q)) (x : Fin d)
     (w : {w : Fin (M * q) × Fin (2 * q + 1) // w ∈ blockPreimage Prod.fst {s}}) :
     slotEmbedding hq d s x w =
-      if w.1.2 = dataWire ⟨s.1 % q, Nat.mod_lt _ (by omega)⟩ then x else 0 := rfl
+      if w.val.2 = dataWire ⟨s.val % q, Nat.mod_lt _ (by omega)⟩ then x else 0 := rfl
 
 private theorem pairwiseDisjoint_rightSite (hM : 2 ≤ M) (hq : 1 ≤ q) {C : Finset (Fin M)}
     (hring : (C : Set (Fin M)).PairwiseDisjoint (Geometry.ring M).cell) :
@@ -498,7 +498,7 @@ def boundaryPrefixRec (hM : 2 ≤ M) (hq : 1 ≤ q) (d : ℕ) [NeZero d] (C : Fi
       Σ' π : Equiv.Perm (Fin (M * q) × Fin (2 * q + 1)),
         PermCirc (M * q) q d (m * if C.Nonempty then 1 else 0) (m * C.card) π ×'
         (∀ (s : Fin (M * q)) (r : Fin q), π (s, dataWire r) =
-          if r.1 < m ∧ s ∈ C.image (rightSite M q hq) then
+          if r.val < m ∧ s ∈ C.image (rightSite M q hq) then
             (leftSite M q hq (finRotate M (Fin.divNat s)), scratchWire r) else (s, dataWire r))
   | 0, _ => ⟨1, (PermCirc.nil _ _ _).weaken (by simp) (by simp) rfl, fun _ _ ↦ by simp⟩
   | m + 1, hm =>
@@ -533,7 +533,7 @@ def boundaryPrefixRec (hM : 2 ≤ M) (hq : 1 ≤ q) (d : ℕ) [NeZero d] (C : Fi
         (by rw [Finset.card_image_of_injective _ (rightSite_inj hq)]; ring_nf; omega)
         (by simp [stP, mul_assoc]),
       fun s r ↦ by
-        rw [Equiv.Perm.mul_apply, prev.2.2 s r]; by_cases hlt : r.1 < m
+        rw [Equiv.Perm.mul_apply, prev.2.2 s r]; by_cases hlt : r.val < m
         · have hne : r ≠ r₀ := fun h ↦ by simp only [r₀, Fin.ext_iff] at h; omega
           by_cases hs : s ∈ C.image (rightSite M q hq)
           · rw [ite_eq_left ⟨hlt, hs⟩, ite_eq_left ⟨by omega, hs⟩]
@@ -558,7 +558,7 @@ def boundaryPrefixRec (hM : 2 ≤ M) (hq : 1 ≤ q) (d : ℕ) [NeZero d] (C : Fi
             · rw [ite_eq_right fun h ↦ hs h.2]
               exact hfix _ _ (dataWire_ne_zero r₀) (fun h ↦ absurd h hs)
                 (dataWire_ne_scratchWire r₀ r₀)
-          · have hgt : ¬r.1 < m + 1 := fun h ↦ hrm (Fin.ext (by change r.1 = m; omega))
+          · have hgt : ¬r.val < m + 1 := fun h ↦ hrm (Fin.ext (by change r.val = m; omega))
             rw [ite_eq_right fun h ↦ hgt h.1]
             exact hfix _ _ (dataWire_ne_zero r) (fun _ ↦ mt dataWire_inj.mp hrm)
               (dataWire_ne_scratchWire r r₀)⟩

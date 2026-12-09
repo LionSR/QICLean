@@ -127,7 +127,7 @@ theorem phase_root_deficit (U V : unitary (Matrix ι ι ℂ)) (p q : ι → ℝ)
     simp only [← Matrix.mul_assoc, hv, one_mul, Matrix.star_eq_conjTranspose]
     have hv' : (V : Matrix ι ι ℂ) * (V : Matrix ι ι ℂ).conjTranspose = 1 :=
       Unitary.coe_mul_star_self V
-    congr 1
+    refine congrArg (· - _) ?_
     calc
       _ = (V : Matrix ι ι ℂ).conjTranspose * (U : Matrix ι ι ℂ) * diagonal a *
           (U : Matrix ι ι ℂ).conjTranspose *

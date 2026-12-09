@@ -314,10 +314,8 @@ theorem continuousAt_normMap
     (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (htr : Matrix.trace (E ρ) ≠ 0) :
     ContinuousAt (normMap (D := D) E) ρ := by
-  let E' : Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ :=
-    LinearMap.toContinuousLinearMap E
-  have hE : Continuous (fun ρ : Matrix (Fin D) (Fin D) ℂ => E ρ) := by
-    simpa [E'] using E'.continuous
+  have hE : Continuous (fun ρ : Matrix (Fin D) (Fin D) ℂ => E ρ) :=
+    E.continuous_of_finiteDimensional
   have htrace :
       ContinuousAt (fun ρ : Matrix (Fin D) (Fin D) ℂ => Matrix.trace (E ρ)) ρ :=
     hE.matrix_trace.continuousAt
@@ -329,8 +327,7 @@ theorem continuousAt_normMap
       ContinuousAt (fun ρ : Matrix (Fin D) (Fin D) ℂ => (1 / Matrix.trace (E ρ))) ρ := by
     simpa [one_div] using hinv
   -- Multiply by the numerator.
-  rw [normMap_eq]
-  exact ContinuousAt.smul hden hE.continuousAt
+  exact hden.smul hE.continuousAt
 
 /-- `normMap` is continuous on density matrices, assuming the denominator never vanishes there. -/
 theorem continuousOn_normMap_densityMatrices

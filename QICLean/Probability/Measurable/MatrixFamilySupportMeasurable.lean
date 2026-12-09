@@ -125,10 +125,10 @@ omit [DecidableEq ι] [DecidableEq n] in
 with an input matrix is Borel in that input matrix. -/
 theorem measurable_familySupportProj_mul (F : ι → Matrix m n ℂ) :
     Measurable (fun P : Matrix n n ℂ ↦ familySupportProj (fun i ↦ F i * P)) := by
-  let : DecidableEq ι := Classical.decEq ι
-  let : DecidableEq n := Classical.decEq n
-  have hfamily : Continuous (fun P : Matrix n n ℂ ↦ fun i ↦ F i * P) := by fun_prop
-  exact measurable_familySupportProj.comp hfamily.measurable
+  have hfamily : Measurable (fun P : Matrix n n ℂ ↦ fun i ↦ F i * P) :=
+    .of_eval fun i ↦ (by fun_prop : Continuous fun P : Matrix n n ℂ ↦ F i * P).measurable
+  rw [← Function.comp_def familySupportProj]
+  exact measurable_familySupportProj.comp hfamily
 
 omit [DecidableEq ι] [DecidableEq n] in
 /-- The same existing support of the products represents precisely the

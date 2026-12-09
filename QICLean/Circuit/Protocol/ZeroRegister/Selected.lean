@@ -82,7 +82,7 @@ theorem selectedZeroRegisterLogical_eq_one_sub (s : Fin a → Fin n) :
   by_cases hxy : x = y
   · subst y
     by_cases hx : ∀ j, x (s j) = 0 <;>
-      norm_num [selectedZeroRegisterLogical, diagonal_apply, one_apply, hx]
+      norm_num [selectedZeroRegisterLogical, diagonal_apply, Matrix.one_apply, hx]
   · simp [selectedZeroRegisterLogical, hxy]
 
 /-- With no selected flags the reflection is the global phase `-1`. -/
@@ -208,6 +208,6 @@ theorem isCleanImplementation_selectedZeroRegisterReflection (hd : 2 ≤ d) (s :
   ext z x
   rw [mul_basisInclusion_apply, selectedZeroRegisterLogical, mul_diagonal,
     workspaceEmbedding_apply, selectedZeroRegisterReflection_apply_clean hd,
-    basisInclusion, submatrix_apply, id, one_apply, workspaceEmbedding_apply, mul_comm]
+    basisInclusion, submatrix_apply, id, Matrix.one_apply, workspaceEmbedding_apply, mul_comm]
 
 end QuantumCircuit

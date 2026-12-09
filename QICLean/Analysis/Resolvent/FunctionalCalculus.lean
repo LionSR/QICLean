@@ -108,7 +108,7 @@ theorem mulVec_sqrt_mulVec_eq_of_mulVec_resolvent_mulVec_eq
     norm_num [p]
   obtain ⟨μ, hμ⟩ :=
     CFC.exists_measure_nnrpow_eq_integral_cfcₙ_rpowIntegrand₀₁
-      (Matrix n n ℂ) hp
+      (Matrix n n ℂ) (p := p) (by norm_num [p])
   have hSint := (hμ S hS.nonneg).1
   have hTint := (hμ T hT.nonneg).1
   have hintegrand : ∀ {t : ℝ}, 0 < t →

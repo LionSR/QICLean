@@ -332,7 +332,7 @@ theorem chainTranslates_term_eq_translationInvariant_term
       (translationInvariant N h).term ⟨i.val, by have := i.isLt; omega⟩ := by
   have hi := i.isLt
   rw [chainTranslates, ofPlaceAlong_term, translationInvariant_term_of_le _ (by omega : R ≤ N)]
-  congr 1
+  refine congrArg (fun e ↦ placeAlong (X := fun _ ↦ α) e h) ?_
   ext j
   simp only [val_chainWindow, ringWindow_apply, Fin.val_add, Fin.val_castLE]
   rw [Nat.mod_eq_of_lt (by have := j.isLt; omega)]
@@ -343,11 +343,11 @@ end of the chain. -/
 theorem hamiltonian_chainTranslates_eq_sum_nonwrappingStart
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hR : 0 < R) :
     (chainTranslates R N h).hamiltonian =
-      ∑ i : {i : Fin N // i.val + R ≤ N}, (translationInvariant N h).term i.1 := by
+      ∑ i : {i : Fin N // i.val + R ≤ N}, (translationInvariant N h).term i.val := by
   rw [hamiltonian]
   refine Fintype.sum_equiv
     ⟨fun j ↦ ⟨⟨j.val, by have := j.isLt; omega⟩, by have := j.isLt; change j.val + R ≤ N; omega⟩,
-      fun i ↦ ⟨i.1.val, by have := i.2; omega⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ _ _ fun j ↦ ?_
+      fun i ↦ ⟨i.val.val, by have := i.property; omega⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ _ _ fun j ↦ ?_
   exact chainTranslates_term_eq_translationInvariant_term h hR j
 
 /-- **A window of terms.** On the ring of `N` sites, the translate to the window of `W ≤ N`

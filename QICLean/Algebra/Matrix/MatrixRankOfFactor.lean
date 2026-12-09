@@ -22,7 +22,7 @@ Moved from TNLean, `TNLean/MPS/MPU/Circuit/Gates/FiniteAlphabetRows.lean` at com
 
 namespace Matrix
 
-variable {R m n k : Type*} [Field R] [Fintype n] [Fintype k] [DecidableEq k]
+variable {R m n k : Type*} [Field R] [Finite n] [Fintype k] [DecidableEq k]
 
 /-- A matrix `M = A * B` that factors through `k` and has an identity submatrix indexed by `k`
 has rank `Fintype.card k`. -/
@@ -47,7 +47,7 @@ namespace Matrix
 variable {K m n : Type*} [Field K]
 
 /-- A basis of the column space selects exactly `rank` columns distinguishing all rows. -/
-theorem exists_row_separating_columns [Fintype n] (M : Matrix m n K) :
+theorem exists_row_separating_columns [Finite n] (M : Matrix m n K) :
     ∃ s : Finset n, s.card = M.rank ∧
       ∀ i i', (∀ j ∈ s, M i j = M i' j) → M i = M i' := by
   classical
@@ -56,7 +56,7 @@ theorem exists_row_separating_columns [Fintype n] (M : Matrix m n K) :
   let := Fintype.ofFinite κ
   refine ⟨Finset.univ.image a, ?_, ?_⟩
   · rw [Finset.card_image_of_injective _ ha, Finset.card_univ,
-      rank_eq_finrank_span_cols, ← hspan, finrank_span_eq_card hli]
+      ← finrank_span_range_col, ← hspan, finrank_span_eq_card hli]
   · intro i i' hij
     ext j
     have hmem : M.col j ∈ span K (Set.range (M.col ∘ a)) :=
@@ -70,7 +70,7 @@ theorem exists_row_separating_columns [Fintype n] (M : Matrix m n K) :
 
 /-- If every entry of `M` lies in the finite set `S`, then `M` has finitely many distinct rows,
 and at most `S.card ^ M.rank` of them. -/
-theorem card_range_le_pow_rank [Fintype n] (M : Matrix m n K) (S : Finset K)
+theorem card_range_le_pow_rank [Finite n] (M : Matrix m n K) (S : Finset K)
     (hM : ∀ i j, M i j ∈ S) : (Set.range M).Finite ∧ Nat.card (Set.range M) ≤ S.card ^ M.rank := by
   classical
   obtain ⟨s, hs, hsep⟩ := M.exists_row_separating_columns
@@ -87,7 +87,7 @@ theorem card_range_le_pow_rank [Fintype n] (M : Matrix m n K) (S : Finset K)
   simpa only [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_coe, hs] using hcard
 
 /-- A nonempty alphabet and a rank bound give a bound on the number of distinct rows. -/
-theorem card_range_le_pow_of_rank_le [Fintype n] (M : Matrix m n K) (S : Finset K)
+theorem card_range_le_pow_of_rank_le [Finite n] (M : Matrix m n K) (S : Finset K)
     (hS : S.Nonempty) (hM : ∀ i j, M i j ∈ S) (D : ℕ) (hD : M.rank ≤ D) :
     (Set.range M).Finite ∧ Nat.card (Set.range M) ≤ S.card ^ D := by
   exact ⟨(M.card_range_le_pow_rank S hM).1,
@@ -142,7 +142,7 @@ theorem exists_hadamard_affine_factorization (A : Matrix m p K) (B : Matrix p n 
   ext i j
   change (∑ k : (p × q) ⊕ Unit, P i k * Q k j) = _
   simp only [Fintype.sum_sum_type, Fintype.sum_prod_type, P, Q,
-    Fintype.sum_unique, Sum.elim_inl, Sum.elim_inr, mul_one, mul_apply]
+    Fintype.sum_unique, Sum.elim_inl, Sum.elim_inr, mul_one, Matrix.mul_apply]
   simp_rw [Finset.sum_mul_sum, Finset.mul_sum]
   congr 1
   apply Finset.sum_congr rfl

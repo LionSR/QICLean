@@ -66,8 +66,7 @@ theorem toSeparableOperation_map_append {A B Am Bm Aout Bout : Type}
   rw [Circuit.toSeparableOperation_map, Circuit.map_append, Matrix.submatrix_sum]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   rw [Circuit.toSeparableOperation_map]
-  congr 1
-  congr 1
+  refine congrArg (fun M ↦ ((k p).map KrausGate.ev M).submatrix _ _) ?_
   have hK : c.kraus KrausGate.ev p =
       ((c.partyKraus KrausGate.ev p false : Matrix Am A ℂ) ⊗ₖ
           (c.partyKraus KrausGate.ev p true : Matrix Bm B ℂ)).submatrix
@@ -110,12 +109,12 @@ def bipartiteOnsiteIndexEquiv {A B Aout Bout : Type}
     (i.2 ⟨false, by simp [bipartiteOnsiteLayer, Layer.ofOnsite]⟩,
      i.2 ⟨true, by simp [bipartiteOnsiteLayer, Layer.ofOnsite]⟩)
   invFun p :=
-    (fun b ↦ absurd b.2 (Finset.notMem_empty _),
+    (fun b ↦ absurd b.property (Finset.notMem_empty _),
      fun s ↦ match s with
        | ⟨false, _⟩ => p.1
        | ⟨true, _⟩ => p.2)
   left_inv i := by
-    refine Prod.ext (funext fun b ↦ absurd b.2 (Finset.notMem_empty _)) (funext fun s ↦ ?_)
+    refine Prod.ext (funext fun b ↦ absurd b.property (Finset.notMem_empty _)) (funext fun s ↦ ?_)
     rcases s with ⟨b, hb⟩
     cases b <;> rfl
   right_inv _ := rfl
@@ -126,7 +125,7 @@ theorem forall_isTP_bipartiteOnsiteLayer {A B Aout Bout : Type}
     {KA : KrausFamily A Aout} {KB : KrausFamily B Bout}
     (hA : KA.IsTP) (hB : KB.IsTP) :
     (bipartiteOnsiteLayer KA KB).Forall KrausGate.ev KrausFamily.IsTP := by
-  refine ⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦ ?_⟩
+  refine ⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun s ↦ ?_⟩
   rcases s with ⟨b, hb⟩
   cases b
   · exact hA
@@ -266,7 +265,7 @@ private theorem forall_isTP_splitProdBasisCircuit (A B C D : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D] :
     (splitProdBasisCircuit A B C D).Forall KrausGate.ev KrausFamily.IsTP := by
-  refine ⟨⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦ ?_⟩, fun _ ↦ trivial⟩
+  refine ⟨⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun s ↦ ?_⟩, fun _ ↦ trivial⟩
   rcases s with ⟨b, hb⟩
   cases b <;> exact (KrausFamily.isUnitary_single (one_mem _)).isTP
 
@@ -274,7 +273,7 @@ private theorem forall_isTP_mergeProdBasisCircuit (A B C D : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D] :
     (mergeProdBasisCircuit A B C D).Forall KrausGate.ev KrausFamily.IsTP := by
-  refine ⟨⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦ ?_⟩, fun _ ↦ trivial⟩
+  refine ⟨⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun s ↦ ?_⟩, fun _ ↦ trivial⟩
   rcases s with ⟨b, hb⟩
   cases b <;> exact (KrausFamily.isUnitary_single (one_mem _)).isTP
 
@@ -333,10 +332,10 @@ noncomputable def bipartiteTensorRightIndexEquiv {A B Aout Bout : Type}
   let cMid := c.tensorRight (bipartiteBasis C D)
   let cOut := mergeProdBasisCircuit Aout Bout C D
   let pIn : cIn.Index :=
-    ⟨(fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦ match s with
+    ⟨(fun b ↦ absurd b.property (Finset.notMem_empty _), fun s ↦ match s with
       | ⟨false, _⟩ => () | ⟨true, _⟩ => ()), ()⟩
   let pOut : cOut.Index :=
-    ⟨(fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦ match s with
+    ⟨(fun b ↦ absurd b.property (Finset.notMem_empty _), fun s ↦ match s with
       | ⟨false, _⟩ => () | ⟨true, _⟩ => ()), ()⟩
   refine ((cIn.comp cMid).compIndexEquiv cOut).trans ?_
   refine (Equiv.prodCongr (cIn.compIndexEquiv cMid) (Equiv.refl _)).trans ?_
@@ -349,9 +348,11 @@ noncomputable def bipartiteTensorRightIndexEquiv {A B Aout Bout : Type}
         cases u1; cases u2
         refine Prod.ext (Prod.ext (Sigma.ext ?_ HEq.rfl)
           (Equiv.symm_apply_apply _ _)) (Sigma.ext ?_ HEq.rfl)
-        · refine Prod.ext (funext fun b ↦ absurd b.2 (Finset.notMem_empty _)) (funext fun s ↦ ?_)
+        · refine Prod.ext (funext fun b ↦ absurd b.property (Finset.notMem_empty _))
+            (funext fun s ↦ ?_)
           rcases s with ⟨b, hb⟩; cases b <;> rfl
-        · refine Prod.ext (funext fun b ↦ absurd b.2 (Finset.notMem_empty _)) (funext fun s ↦ ?_)
+        · refine Prod.ext (funext fun b ↦ absurd b.property (Finset.notMem_empty _))
+            (funext fun s ↦ ?_)
           rcases s with ⟨b, hb⟩; cases b <;> rfl
       right_inv := fun q ↦ Equiv.apply_symm_apply _ q }
 

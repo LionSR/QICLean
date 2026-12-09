@@ -144,7 +144,7 @@ theorem toEuclideanLin_kronecker_one_apply (A : Matrix m m ℂ)
     (ψ : EuclideanSpace ℂ (m × n)) :
     toEuclideanLin (A ⊗ₖ (1 : Matrix n n ℂ)) ψ = leftApply A ψ := by
   ext ⟨i, j⟩
-  simp [leftApply, toEuclid, Matrix.mulVec, dotProduct, Fintype.sum_prod_type, one_apply,
+  simp [leftApply, toEuclid, Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply,
     Matrix.mul_apply]
 
 /-- The operator `1 ⊗ B` acts on a bipartite vector as `rightApply B`. -/
@@ -152,7 +152,7 @@ theorem toEuclideanLin_one_kronecker_apply (B : Matrix n n ℂ)
     (ψ : EuclideanSpace ℂ (m × n)) :
     toEuclideanLin ((1 : Matrix m m ℂ) ⊗ₖ B) ψ = rightApply B ψ := by
   ext ⟨i, j⟩
-  simp [rightApply, toEuclid, Matrix.mulVec, dotProduct, Fintype.sum_prod_type, one_apply,
+  simp [rightApply, toEuclid, Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply,
     Matrix.mul_apply, mul_comm]
 
 omit [Fintype n] [DecidableEq n] in

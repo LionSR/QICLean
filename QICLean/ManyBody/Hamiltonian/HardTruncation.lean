@@ -394,7 +394,8 @@ theorem exists_region_hard_truncation_spectral_comparison (Φ : Interaction X T)
       (by simpa using hFz') (by simpa using hE'low)
   have hlastH := hH.eigenvalues₀_last_eq_minEigenvalue.trans hminH
   have hlastF := hF.eigenvalues₀_last_eq_minEigenvalue.trans hminF
-  refine ⟨hH, hF, E', z', hFH, hz', hFz', hE'low, hE'0, hE'b, hresH, hresF,
+  refine ⟨hH, hF, E', z', hFH, hz', hFz', hE'low, hE'0, hE'b, by convert hresH using 0,
+    by convert hresF using 0,
     fun i hi ↦ ⟨hF.eigenvalues₀_mono hH hFH i,
       hH.eigenvalues₀_le_add_of_norm_domRestrict_low_le hF (E + η) ξ hresF i hi⟩, ?_⟩
   have hξ : 0 < ξ := by

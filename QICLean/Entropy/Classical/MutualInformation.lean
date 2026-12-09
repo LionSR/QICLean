@@ -113,17 +113,17 @@ private theorem exists_nontrivial_row_relation
       ∃ x ∈ P.nonzeroRows, β x ≠ 0 := by
   classical
   let S := P.nonzeroRows
-  let A : Matrix S Y ℝ := fun x y ↦ P x.1 y
-  let E : Matrix S X ℝ := fun x z ↦ if x.1 = z then 1 else 0
+  let A : Matrix S Y ℝ := fun x y ↦ P x.val y
+  let E : Matrix S X ℝ := fun x z ↦ if x.val = z then 1 else 0
   have hA : A = E * P := by
     ext x y
-    change P x.1 y = ∑ z, (if x.1 = z then 1 else 0) * P z y
-    rw [Finset.sum_eq_single x.1]
+    change P x.val y = ∑ z, (if x.val = z then 1 else 0) * P z y
+    rw [Finset.sum_eq_single x.val]
     · simp
     · intro z _ hz
       simp [Ne.symm hz]
     · simp
-  have hnot : ¬LinearIndependent ℝ (fun x : S ↦ P.row x.1) := by
+  have hnot : ¬LinearIndependent ℝ (fun x : S ↦ P.row x.val) := by
     intro hlin
     have hrankA : A.rank ≤ P.rank := by
       rw [hA]
@@ -134,7 +134,7 @@ private theorem exists_nontrivial_row_relation
     exact hcard.not_ge (by simpa [S] using hrankA)
   obtain ⟨a, ha, x, hx⟩ := Fintype.not_linearIndependent_iff.mp hnot
   let β : X → ℝ := fun z ↦ if hz : z ∈ S then a ⟨z, hz⟩ else 0
-  refine ⟨β, ?_, ?_, x.1, x.2, ?_⟩
+  refine ⟨β, ?_, ?_, x.val, x.property, ?_⟩
   · intro y
     have hay := congr_fun ha y
     have hwithin : ∑ z ∈ S, β z * P z y = 0 := by
@@ -145,7 +145,7 @@ private theorem exists_nontrivial_row_relation
       simp [β, hz]).symm
   · intro z hz
     simp [β, S, hz]
-  · simp [β, x.2, hx]
+  · simp [β, x.property, hx]
 
 /-- A nontrivial relation among nonzero rows of a nonnegative matrix has coefficients of
 both signs. -/
@@ -238,10 +238,10 @@ private theorem isJointDistribution_rowPerturbation
     _ = ∑ x, ∑ y, P x y := Finset.sum_comm
     _ = 1 := hP.2
 
-omit [Fintype X] in
+omit [Fintype X] [Fintype Y] in
 /-- Row rescaling cannot increase ordinary matrix rank. -/
 private theorem rank_rowPerturbation_le
-    [Finite X]
+    [Finite X] [Finite Y]
     (P : Matrix X Y ℝ) (β : X → ℝ) (ε : ℝ) :
     (Matrix.rowPerturbation P β ε).rank ≤ P.rank := by
   classical
@@ -621,7 +621,7 @@ private theorem exists_reduced_joint_distribution
     exact hreduce P.nonzeroRows.card P hP hrank rfl
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro P hP hrank hn
       by_cases hcard : P.nonzeroRows.card ≤ r
       · exact ⟨P, hP, hcard, le_rfl⟩

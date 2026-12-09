@@ -142,7 +142,8 @@ theorem forall_isUnitary_ofOnsite {u : (s : S) → Matrix (X s) (X s) ℂ}
     (hu : ∀ s, u s ∈ unitaryGroup (X s) ℂ) :
     (ofOnsite fun s ↦ KrausFamily.single (u s) : Layer Γ KrausGate X X).Forall
       KrausGate.ev KrausFamily.IsUnitary :=
-  ⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦ KrausFamily.isUnitary_single (hu s.1)⟩
+  ⟨fun b ↦ absurd b.property (Finset.notMem_empty _),
+    fun s ↦ KrausFamily.isUnitary_single (hu s.val)⟩
 
 end Layer
 
@@ -406,7 +407,7 @@ def onsite (u : (s : S) → Matrix (X s) (X s) ℂ) (hu : ∀ s, u s ∈ unitary
 /-- The operator of one-site unitaries is their tensor product. -/
 theorem op_onsite (u : (s : S) → Matrix (X s) (X s) ℂ) (hu : ∀ s, u s ∈ unitaryGroup (X s) ℂ) :
     (onsite (Γ := Γ) u hu).op = piKronecker u :=
-  (op_ofLayer _ _ (fun b ↦ absurd b.2 (Finset.notMem_empty _), fun _ ↦ ())).trans
+  (op_ofLayer _ _ (fun b ↦ absurd b.property (Finset.notMem_empty _), fun _ ↦ ())).trans
     (Layer.kraus_ofOnsite _ _ _)
 
 theorem depth_onsite (u : (s : S) → Matrix (X s) (X s) ℂ)

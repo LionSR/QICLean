@@ -110,7 +110,7 @@ private theorem isSupportedOn_one (D : Finset V) :
     · by_cases hv : v ∈ D
       · rw [h1 v hv, h2 v hv, h]
       · exact h3 v hv
-  simp only [one_apply, h]
+  simp only [Matrix.one_apply, h]
 
 omit [∀ v, DecidableEq (X v)] in
 /-- Only the intermediate configurations that agree with `σ` outside `D` contribute to an
@@ -123,8 +123,8 @@ private theorem IsSupportedOn.mul_apply (hA : IsSupportedOn A D) (σ τ : Config
   refine Finset.sum_congr rfl fun a _ ↦ ?_
   refine Finset.sum_eq_single _ (fun y _ hy ↦ ?_) (fun h ↦ absurd (Finset.mem_univ _) h)
   obtain ⟨v, hv⟩ := Function.ne_iff.mp hy
-  rw [hA.1 _ _ ⟨v.1, v.2, ?_⟩, zero_mul]
-  rw [cutEquiv_symm_apply_not_mem _ _ v.2]
+  rw [hA.1 _ _ ⟨v.val, v.property, ?_⟩, zero_mul]
+  rw [cutEquiv_symm_apply_not_mem _ _ v.property]
   exact fun h ↦ hv h.symm
 
 omit [∀ v, DecidableEq (X v)] in

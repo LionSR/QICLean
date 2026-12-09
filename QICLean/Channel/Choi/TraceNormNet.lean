@@ -45,14 +45,6 @@ namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- An entry of a complex square matrix has modulus at most its L² operator norm. -/
-theorem norm_apply_le_l2_opNorm (U : Matrix n n ℂ) (i j : n) : ‖U i j‖ ≤ ‖U‖ := by
-  have h := sum_column_norm_sq_le_norm_sq U j
-  have hi : ‖U i j‖ ^ 2 ≤ ∑ k, ‖U k j‖ ^ 2 :=
-    Finset.single_le_sum (f := fun k ↦ ‖U k j‖ ^ 2) (fun _ _ ↦ sq_nonneg _)
-      (Finset.mem_univ i)
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp (hi.trans h)
-
 /-- An entry of a complex square matrix has modulus at most its trace norm. -/
 theorem norm_apply_le_rectangularTraceNorm (Y : Matrix n n ℂ) (i j : n) :
     ‖Y i j‖ ≤ rectangularTraceNorm Y := by
@@ -158,7 +150,7 @@ theorem exists_finset_rectangularTraceNorm_net {η : ℝ} (hη : 0 < η) :
       have h1 := hrnd _ (hre i j)
       have h2 := hrnd _ (him i j)
       refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
-      simp only [sub_apply, Complex.sub_re, Complex.sub_im, toMat, f, of_apply]
+      simp only [Matrix.sub_apply, Complex.sub_re, Complex.sub_im, toMat, f, of_apply]
       calc |(Y i j).re - rnd (Y i j).re| + |(Y i j).im - rnd (Y i j).im|
           ≤ 1 / (2 * M) + 1 / (2 * M) := add_le_add h1 h2
         _ = 1 / M := by field_simp; ring

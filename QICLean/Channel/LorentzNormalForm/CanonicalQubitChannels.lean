@@ -227,8 +227,8 @@ theorem pauliTransferMatrix_diagonalMap {s₁ s₂ s₃ : ℝ}
     norm_num [diagonalPauliEigenvalue, pauliMatrices, Matrix.diagonal_apply,
       Matrix.trace_fin_two, Matrix.mul_apply]
   all_goals ring_nf
-  all_goals try rw [Complex.I_sq]
-  all_goals ring
+  rw [Complex.I_sq]
+  ring
 
 /-- The source-displayed Pauli channel satisfies the diagonal normal-form
 predicate.  This does not assert existence of such a representative in every
@@ -435,8 +435,8 @@ theorem pauliTransferMatrix_nonDiagonalMap {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x �
       nonDiagonalMap_apply hx0 hx1, pauliMatrices, Matrix.trace_fin_two,
       Matrix.mul_apply]
   all_goals ring_nf
-  all_goals rw [Complex.I_sq]
-  all_goals ring
+  rw [Complex.I_sq]
+  ring
 
 /-- The displayed map satisfies the existing non-diagonal normal-form
 predicate.  This does not assert existence of such a representative in every
@@ -465,9 +465,10 @@ theorem isLorentzNonDiagonal_nonDiagonalMap {x : ℝ}
 /-! ## Choi/Kraus ranks of the displayed family -/
 
 private theorem rank_sum_vecMulVec_eq_card_of_linearIndependent
-    {n ι : Type*} [Fintype n] [Fintype ι] (v : ι → n → ℂ)
+    {n ι : Type*} [Finite n] [Fintype ι] (v : ι → n → ℂ)
     (hv : LinearIndependent ℂ v) :
     (∑ i : ι, Matrix.vecMulVec (v i) (star (v i))).rank = Fintype.card ι := by
+  have := Fintype.ofFinite n
   let C : Matrix n ι ℂ := fun p i ↦ v i p
   have hsum :
       ∑ i : ι, Matrix.vecMulVec (v i) (star (v i)) = C * Cᴴ := by
@@ -476,7 +477,7 @@ private theorem rank_sum_vecMulVec_eq_card_of_linearIndependent
     change (∑ i : ι, v i p * star (v i q)) =
       ∑ i : ι, v i p * star (v i q)
     rfl
-  rw [hsum, Matrix.rank_self_mul_conjTranspose, Matrix.rank_eq_finrank_span_cols]
+  rw [hsum, Matrix.rank_self_mul_conjTranspose, ← Matrix.finrank_span_range_col]
   change Module.finrank ℂ (Submodule.span ℂ (Set.range v)) = Fintype.card ι
   simpa using finrank_span_eq_card hv
 
@@ -518,35 +519,35 @@ theorem choiRank_diagonalMap {s₁ s₂ s₃ : ℝ}
   let v : Fin 4 → (Fin 2 × Fin 2) → ℂ :=
     fun j p ↦ c * diagonalKraus s₁ s₂ s₃ j p.1 p.2
   let supportV : diagonalBellSupport s₁ s₂ s₃ → (Fin 2 × Fin 2) → ℂ :=
-    fun j ↦ v j.1
+    fun j ↦ v j.val
   have hc : c ≠ 0 := by
     dsimp [c]
     positivity
   have hcoeff : ∀ i : diagonalBellSupport s₁ s₂ s₃,
-      ((diagonalKrausCoefficient s₁ s₂ s₃ i.1 : ℝ) : ℂ) ≠ 0 := by
+      ((diagonalKrausCoefficient s₁ s₂ s₃ i.val : ℝ) : ℂ) ≠ 0 := by
     intro i
     apply Complex.ofReal_ne_zero.mpr
     rw [diagonalKrausCoefficient, Real.sqrt_ne_zero']
-    exact lt_of_le_of_ne (hweight i.1) (Ne.symm i.2)
+    exact lt_of_le_of_ne (hweight i.val) (Ne.symm i.property)
   have hK : LinearIndependent ℂ
       (fun i : diagonalBellSupport s₁ s₂ s₃ ↦
-        diagonalKraus s₁ s₂ s₃ i.1) := by
+        diagonalKraus s₁ s₂ s₃ i.val) := by
     have hrestricted := pauliMatrices_linearIndependent.comp
-      (fun i : diagonalBellSupport s₁ s₂ s₃ ↦ i.1) Subtype.val_injective
+      (fun i : diagonalBellSupport s₁ s₂ s₃ ↦ i.val) Subtype.val_injective
     rw [Fintype.linearIndependent_iff] at hrestricted ⊢
     intro g hg i
     have hproduct := hrestricted
-      (fun j ↦ g j * (diagonalKrausCoefficient s₁ s₂ s₃ j.1 : ℂ)) (by
+      (fun j ↦ g j * (diagonalKrausCoefficient s₁ s₂ s₃ j.val : ℂ)) (by
         calc
-          ∑ j, (g j * (diagonalKrausCoefficient s₁ s₂ s₃ j.1 : ℂ)) •
-              pauliMatrices j.1 =
-              ∑ j, g j • diagonalKraus s₁ s₂ s₃ j.1 := by
+          ∑ j, (g j * (diagonalKrausCoefficient s₁ s₂ s₃ j.val : ℂ)) •
+              pauliMatrices j.val =
+              ∑ j, g j • diagonalKraus s₁ s₂ s₃ j.val := by
                 apply Finset.sum_congr rfl
                 intro j _
-                change (g j * (diagonalKrausCoefficient s₁ s₂ s₃ j.1 : ℂ)) •
-                    pauliMatrices j.1 =
-                  g j • ((diagonalKrausCoefficient s₁ s₂ s₃ j.1 : ℂ) •
-                    pauliMatrices j.1)
+                change (g j * (diagonalKrausCoefficient s₁ s₂ s₃ j.val : ℂ)) •
+                    pauliMatrices j.val =
+                  g j • ((diagonalKrausCoefficient s₁ s₂ s₃ j.val : ℂ) •
+                    pauliMatrices j.val)
                 rw [smul_smul]
           _ = 0 := hg) i
     exact (mul_eq_zero.mp hproduct).resolve_right (hcoeff i)
@@ -558,7 +559,7 @@ theorem choiRank_diagonalMap {s₁ s₂ s₃ : ℝ}
     intro a b
     have hab := congrFun hg (a, b)
     have hentry :
-        c * (∑ j, g j * diagonalKraus s₁ s₂ s₃ j.1 a b) = 0 := by
+        c * (∑ j, g j * diagonalKraus s₁ s₂ s₃ j.val a b) = 0 := by
       simpa [supportV, v, Finset.mul_sum, mul_comm, mul_left_comm, mul_assoc] using hab
     rw [Matrix.sum_apply, show (0 : QubitMatrix) a b = 0 by rfl]
     simpa only [Matrix.smul_apply, smul_eq_mul] using
@@ -584,7 +585,7 @@ theorem choiRank_diagonalMap {s₁ s₂ s₃ : ℝ}
       ∑ i : Fin 4, Matrix.vecMulVec (v i) (star (v i)) = ∑ i : Fin 4, f i := rfl
       _ = ∑ i ∈ Finset.univ.filter
             (fun i ↦ diagonalBellWeight s₁ s₂ s₃ i ≠ 0), f i := hfiltered.symm
-      _ = ∑ i : diagonalBellSupport s₁ s₂ s₃, f i.1 := by
+      _ = ∑ i : diagonalBellSupport s₁ s₂ s₃, f i.val := by
         simpa [diagonalBellSupport] using
           (Finset.sum_subtype
             (Finset.univ.filter
@@ -723,7 +724,7 @@ theorem singularMap_apply (X : QubitMatrix) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [singularMap, Kraus.map_apply, singularKraus, Fin.sum_univ_two,
-      Matrix.mul_apply, Matrix.vecMul, dotProduct, Matrix.conjTranspose_apply,
+      Matrix.mul_apply, Matrix.conjTranspose_apply,
       Matrix.trace_fin_two]
 
 /-- Exact Pauli-transfer matrix of the singular representative in Wolf,

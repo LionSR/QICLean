@@ -46,14 +46,6 @@ open scoped BigOperators
 
 namespace Matrix
 
-section TriangularDefinitions
-variable {D : ℕ} {R : Type*} [Semiring R]
-
-/-- A matrix is strictly upper triangular when \(M_{ij}=0\) whenever \(i\ge j\). -/
-def IsStrictlyUpperTriangular (M : Matrix (Fin D) (Fin D) R) : Prop :=
-  ∀ (i j : Fin D), (i : ℕ) ≥ (j : ℕ) → M i j = 0
-end TriangularDefinitions
-
 section EntryLemmas
 variable {D : ℕ} {R : Type*} [Semiring R] {Λ N : Matrix (Fin D) (Fin D) R}
 lemma IsDiag.mul_apply (hΛ : IsDiag Λ) (P : Matrix (Fin D) (Fin D) R) (i j : Fin D) :
@@ -82,7 +74,7 @@ lemma IsStrictlyUpperTriangular.mul_apply (hN : IsStrictlyUpperTriangular N)
   have h_not_lt : ¬ ((i : ℕ) < (k : ℕ)) := by
     intro hlt; apply hk_not_mem; simpa [Finset.mem_filter, hk_univ] using hlt
   have hge : (i : ℕ) ≥ (k : ℕ) := by omega
-  simp [hN i k hge]
+  simp [hN (i := i) (j := k) hge]
 
 lemma IsStrictlyUpperTriangular.mul_apply_right (hN : IsStrictlyUpperTriangular N)
     (P : Matrix (Fin D) (Fin D) R) (i j : Fin D) :
@@ -96,7 +88,7 @@ lemma IsStrictlyUpperTriangular.mul_apply_right (hN : IsStrictlyUpperTriangular 
   have h_not_lt : ¬ ((k : ℕ) < (j : ℕ)) := by
     intro hlt; apply hk_not_mem; simpa [Finset.mem_filter, hk_univ] using hlt
   have hge : (k : ℕ) ≥ (j : ℕ) := by omega
-  simp [hN k j hge]
+  simp [hN (i := k) (j := j) hge]
 end EntryLemmas
 
 section WordProduct
@@ -333,7 +325,7 @@ lemma wordProd_eq_zero_of_N_count_ge_D [NeZero D] (Λ N : Matrix (Fin D) (Fin D)
     wordProd Λ N w = 0 := by
   ext i j
   have hshift : (j : ℕ) < (i : ℕ) + countN w := by
-    have hj_val_lt_D : (j : ℕ) < D := j.2
+    have hj_val_lt_D : (j : ℕ) < D := j.isLt
     have h_j_lt_cN : (j : ℕ) < countN w := lt_of_lt_of_le hj_val_lt_D hcount
     have : countN w ≤ (i : ℕ) + countN w := by
       apply Nat.le_add_left

@@ -100,6 +100,18 @@ theorem chebyshev_viability_of_polynomial_reduction
   intro S δ hS hδ
   exact hreduce Q hQdegree S G δ Δ hS hδ (sq_nonneg _) hKT hKTo hlow hhigh
 
+/-- Closed low-energy spans of canonical eigenbases agree for equal symmetric operators,
+whatever expressions present the operators. Auxiliary to the spectral-subspace
+identifications in ALVV, arXiv:1602.08828v2, Theorem `t:ais`, lines 1010–1024. -/
+private theorem spectralSpanLE_eigenvectorBasis_eq_span_of_eq
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
+    {T T' : E →ₗ[ℂ] E} (hT : T.IsSymmetric) (hT' : T'.IsSymmetric) (h : ∀ x, T x = T' x)
+    {n : ℕ} (hn : Module.finrank ℂ E = n) (c : ℝ) :
+    spectralSpanLE (hT.eigenvectorBasis hn) (hT.eigenvalues hn) c =
+      span ℂ (hT'.eigenvectorBasis hn '' {j | hT'.eigenvalues hn j ≤ c}) := by
+  obtain rfl : T = T' := LinearMap.ext h
+  rfl
+
 end Submodule
 
 namespace Matrix
@@ -319,7 +331,9 @@ theorem chebyshev_viability_of_actual_cluster_polynomial_family
   have hG : G = Submodule.span ℂ
       (hHm.eigenvectorBasis (rfl : Module.finrank ℂ
         (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) = d) ''
-        {j | hHm.eigenvalues rfl j ≤ η₀}) := hmap η₀
+        {j | hHm.eigenvalues rfl j ≤ η₀}) :=
+    (hmap η₀).trans (Submodule.spectralSpanLE_eigenvectorBasis_eq_span_of_eq hK hHm
+      (fun _ ↦ rfl) rfl η₀)
   intro S δ hS hδ
   rw [hG] at hS ⊢
   exact chebyshev_viability_of_conjugated_polynomial_family_of_card_le
@@ -411,9 +425,13 @@ theorem exists_chebyshev_nested_viability_of_polynomial_family
   have hHm : (Hm : (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) →ₗ[ℂ]
       (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e)).IsSymmetric := hK
   have hhigher : higher = Submodule.span ℂ
-      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta1}) := hmap eta1
+      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta1}) :=
+    (hmap eta1).trans (Submodule.spectralSpanLE_eigenvectorBasis_eq_span_of_eq hK hHm
+      (fun _ ↦ rfl) rfl eta1)
   have hlower : lower = Submodule.span ℂ
-      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta0}) := hmap eta0
+      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta0}) :=
+    (hmap eta0).trans (Submodule.spectralSpanLE_eigenvectorBasis_eq_span_of_eq hK hHm
+      (fun _ ↦ rfl) rfl eta0)
   obtain ⟨p, hdegree, hp0, hp⟩ :=
     Submodule.exists_isSpectralProjector_chebyshev Hm hHm rfl degree hsep hend hupper
   obtain ⟨M, hM⟩ := hdecomp (p.map (algebraMap ℝ ℂ))
@@ -541,7 +559,9 @@ theorem exists_chebyshev_tensor_family_of_actual_cluster
   have hdec : Polynomial.aeval H Q = ∑ i, TensorProduct.mapL (A i) (Rop i) :=
     hfilter.trans hdecomposition
   have hT : T = Submodule.span ℂ
-      (hH'.eigenvectorBasis rfl '' {j | hH'.eigenvalues rfl j ≤ eta0}) := hmap eta0
+      (hH'.eigenvectorBasis rfl '' {j | hH'.eigenvalues rfl j ≤ eta0}) :=
+    (hmap eta0).trans (Submodule.spectralSpanLE_eigenvectorBasis_eq_span_of_eq hH hH'
+      (fun _ ↦ rfl) rfl eta0)
   obtain ⟨hKT, hKTo, hlow, hhigh⟩ := hprojector.contract hgap
   rw [← hT] at hKT hKTo hlow hhigh
   refine ⟨Polynomial.aeval H Q, Rop, hdec, hKT, hKTo, hlow, hhigh, ?_⟩

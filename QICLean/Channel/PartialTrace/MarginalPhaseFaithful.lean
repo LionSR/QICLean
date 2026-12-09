@@ -91,8 +91,6 @@ theorem rpowSpec_isHermitian {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix
     (hA : A.PosDef) (s : ℝ) : (rpowSpec hA s)ᴴ = rpowSpec hA s := by
   rw [rpowSpec, conjTranspose_spectralFun]
   congr 1
-  funext k
-  simp
 
 /-- The eigenbasis of `σ_f = I_x / d ⊗ ρ_{UF}`. -/
 def sigmaFUnitary (hUF : (marginalUF ρ).PosDef) : unitary (Matrix (X × (U × F)) (X × (U × F)) ℂ) :=
@@ -312,7 +310,7 @@ def cpowSpec {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ} (hA : 
 
 theorem ofReal_rpow_neg_one_mul_cpow {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (z : ℂ) :
     (((a ^ (-1 : ℝ) * b : ℝ)) : ℂ) ^ z = (a : ℂ) ^ (-z) * (b : ℂ) ^ z := by
-  rw [Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg (by positivity) hb.le,
+  rw [Complex.ofReal_mul, Complex.mul_ofReal_cpow _ hb.le,
     Real.rpow_neg_one, Complex.ofReal_inv, Complex.inv_cpow _ _ (by
       rw [Complex.arg_ofReal_of_nonneg ha.le]; exact Real.pi_pos.ne), ← Complex.cpow_neg]
 
@@ -375,11 +373,11 @@ theorem compression_phaseGap (z : ℂ) :
       SS * cpowSpec hs (-z) := by
     rw [Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc (rpowSpec hs (1 / 2)),
       rpowSpec_mul_cpowSpec_mul_rpowSpec]
+  have hV : (compression hρ).V = linMatrix (isoMap ρ hρ) := rfl
+  have hb0 : (compression hρ).b0 = vec (rpowSpec hs (1 / 2)) := by simp only [compression]
   rw [ResolventCompression.phaseGap, hA, hB, compression_a0, kronecker_mulVec_vec,
-    transpose_transpose]
-  change _ - linMatrix (isoMap ρ hρ) *ᵥ (_ *ᵥ vec (rpowSpec hs (1 / 2))) = _
-  rw [kronecker_mulVec_vec, transpose_transpose, linMatrix_mulVec_vec, isoMap_apply, h1, h2,
-    ← vec_sub, Matrix.sub_mul]
+    transpose_transpose, hV, hb0, kronecker_mulVec_vec, transpose_transpose,
+    linMatrix_mulVec_vec, isoMap_apply, h1, h2, ← vec_sub, Matrix.sub_mul]
 
 end Faithful
 

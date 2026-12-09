@@ -57,7 +57,7 @@ variable {X : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
 of the cells. Its index is a choice of an index of the onsite family at every free site equal to
 `s`, so that it is uniform in `s`. -/
 private def freeFamily (L : Layer Γ KrausGate X X) (s : S) : KrausFamily (X s) (X s) :=
-  ⟨(t : {t : L.Free // t.1 = s}) → (L.onsite t.1).Index, fun k ↦
+  ⟨(t : {t : L.Free // t.val = s}) → (L.onsite t.val).Index, fun k ↦
     if h : s ∈ L.cells.biUnion Γ.cell then 1 else (L.onsite ⟨s, h⟩).op (k ⟨⟨s, h⟩, rfl⟩)⟩
 
 omit [∀ s, Fintype (X s)] in
@@ -68,22 +68,23 @@ private theorem freeFamily_op_of_mem (L : Layer Γ KrausGate X X) {s : S}
 
 omit [∀ s, Fintype (X s)] in
 private theorem freeFamily_op_of_notMem (L : Layer Γ KrausGate X X) (t : L.Free)
-    (k : (freeFamily L t.1).Index) :
-    (freeFamily L t.1).op k = (L.onsite t).op (k ⟨t, rfl⟩) := by
-  simp [freeFamily, t.2]
+    (k : (freeFamily L t.val).Index) :
+    (freeFamily L t.val).op k = (L.onsite t).op (k ⟨t, rfl⟩) := by
+  simp [freeFamily, t.property]
 
 private theorem isTP_freeFamily (L : Layer Γ KrausGate X X)
     (hL : ∀ t, (L.onsite t).IsTP) (s : S) : (freeFamily L s).IsTP := by
   rw [KrausFamily.isTP_iff_effect_eq_one, KrausFamily.effect]
   by_cases h : s ∈ L.cells.biUnion Γ.cell
-  · have : IsEmpty {t : L.Free // t.1 = s} := ⟨fun t ↦ t.1.2 (by rw [t.2]; exact h)⟩
+  · have : IsEmpty {t : L.Free // t.val = s} :=
+      ⟨fun t ↦ t.val.property (by rw [t.property]; exact h)⟩
     let : Unique (freeFamily L s).Index := Pi.uniqueOfIsEmpty _
     rw [Fintype.sum_unique, freeFamily_op_of_mem L h, conjTranspose_one, Matrix.one_mul]
   · let t : L.Free := ⟨s, h⟩
-    let : Unique {t : L.Free // t.1 = s} :=
-      ⟨⟨⟨t, rfl⟩⟩, fun u ↦ Subtype.ext (Subtype.ext u.2)⟩
+    let : Unique {t : L.Free // t.val = s} :=
+      ⟨⟨⟨t, rfl⟩⟩, fun u ↦ Subtype.ext (Subtype.ext u.property)⟩
     refine (Fintype.sum_equiv
-      (Equiv.piUnique fun u : {t : L.Free // t.1 = s} ↦ (L.onsite u.1).Index) _ _
+      (Equiv.piUnique fun u : {t : L.Free // t.val = s} ↦ (L.onsite u.val).Index) _ _
       fun j ↦ ?_).trans (hL t)
     simp only [freeFamily, h, ↓reduceDIte]
     rfl
@@ -100,17 +101,17 @@ private abbrev cellLayer (L : Layer Γ KrausGate X X) : Layer Γ KrausGate X X :
 /-- An index of the onsite layer and of the layer of gates is an index of the layer. -/
 private def splitIndexEquiv (L : Layer Γ KrausGate X X) :
     (freeLayer L).Index × (cellLayer L).Index ≃ L.Index where
-  toFun p := (p.2.1, fun t ↦ p.1.2 ⟨t.1, by simp [ofOnsite]⟩ ⟨t, rfl⟩)
-  invFun l := ((fun b ↦ absurd b.2 (Finset.notMem_empty _), fun _ t ↦ l.2 t.1),
+  toFun p := (p.2.1, fun t ↦ p.1.2 ⟨t.val, by simp [ofOnsite]⟩ ⟨t, rfl⟩)
+  invFun l := ((fun b ↦ absurd b.property (Finset.notMem_empty _), fun _ t ↦ l.2 t.val),
     (l.1, fun _ ↦ ()))
   left_inv p := by
     obtain ⟨⟨k₁, k₂⟩, i₁, i₂⟩ := p
-    refine Prod.ext (Prod.ext (funext fun b ↦ absurd b.2 (Finset.notMem_empty _))
+    refine Prod.ext (Prod.ext (funext fun b ↦ absurd b.property (Finset.notMem_empty _))
       (funext fun s ↦ funext fun ⟨t, ht⟩ ↦ ?_)) rfl
-    have key : ∀ (s' : (freeLayer L).Free) (_ : s' = s) (u : {t : L.Free // t.1 = s'.1}),
-        k₂ s' u = k₂ s ⟨u.1, u.2.trans (congrArg Subtype.val ‹s' = s›)⟩ := by
+    have key : ∀ (s' : (freeLayer L).Free) (_ : s' = s) (u : {t : L.Free // t.val = s'.val}),
+        k₂ s' u = k₂ s ⟨u.val, u.property.trans (congrArg Subtype.val ‹s' = s›)⟩ := by
       rintro _ rfl _; rfl
-    exact key ⟨t.1, by simp [ofOnsite]⟩ (Subtype.ext ht) ⟨t, rfl⟩
+    exact key ⟨t.val, by simp [ofOnsite]⟩ (Subtype.ext ht) ⟨t, rfl⟩
   right_inv _ := rfl
 
 /-- A Kraus operator of the layer is the product of those of the onsite layer and of the layer of
@@ -124,15 +125,15 @@ private theorem kraus_split (L : Layer Γ KrausGate X X)
   set C := L.cells.biUnion Γ.cell
   ext y x
   dsimp only [splitIndexEquiv, Equiv.coe_fn_mk]
-  rw [mul_apply, kraus_ofOnsite]
+  rw [Matrix.mul_apply, kraus_ofOnsite]
   let w₀ : Config X := fun s ↦ if s ∈ C then y s else x s
   have hcell (b : L.cells) :
       (fun v : {v // v ∈ Γ.cell b} ↦ w₀ v) = fun v : {v // v ∈ Γ.cell b} ↦ y v :=
-    funext fun v ↦ ite_eq_left (Finset.mem_biUnion.mpr ⟨b.1, b.2, v.2⟩)
-  have hfree (t : L.Free) : w₀ t = x t := ite_eq_right t.2
+    funext fun v ↦ ite_eq_left (Finset.mem_biUnion.mpr ⟨b.val, b.property, v.property⟩)
+  have hfree (t : L.Free) : w₀ t = x t := ite_eq_right t.property
   rw [Finset.sum_eq_single w₀ (fun w _ hw ↦ ?_) fun h ↦ absurd (Finset.mem_univ _) h]
   · have hprod : ∏ s, (freeFamily L s).op (k.2 ⟨s, by simp [ofOnsite]⟩) (y s) (w₀ s) =
-        ∏ t : L.Free, (L.onsite t).op (k.2 ⟨t.1, by simp [ofOnsite]⟩ ⟨t, rfl⟩) (y t) (x t) := by
+        ∏ t : L.Free, (L.onsite t).op (k.2 ⟨t.val, by simp [ofOnsite]⟩ ⟨t, rfl⟩) (y t) (x t) := by
       rw [← Finset.prod_subset (Finset.subset_univ Cᶜ) fun s _ hs ↦ ?_,
         Finset.prod_subtype Cᶜ (p := (· ∉ C)) fun _ ↦ Finset.mem_compl]
       · refine Fintype.prod_congr _ _ fun t ↦ ?_
@@ -190,7 +191,7 @@ private abbrev colourLayer (cells : Finset Γ.Cell)
     {r : ℕ} (κ : Γ.Cell → Fin r) (c : Fin r) : Layer Γ KrausGate X X :=
   ofCells (cells.filter (κ · = c))
     (h.subset (Finset.coe_subset.mpr (Finset.filter_subset _ _)))
-    fun b ↦ g ⟨b.1, (Finset.mem_filter.mp b.2).1⟩
+    fun b ↦ g ⟨b.val, (Finset.mem_filter.mp b.property).1⟩
 
 /-- A layer of gates on disjoint cells, with the identity elsewhere, is the composite of the
 layers of its colour classes for any colouring of its cells. -/
@@ -200,7 +201,7 @@ private theorem map_ofCells_eq_prod (cells : Finset Γ.Cell)
     (Circuit.ofLayer (ofCells cells h g)).map KrausGate.ev =
       (List.ofFn fun c ↦ (Circuit.ofLayer (colourLayer cells h g κ c)).map KrausGate.ev).prod := by
   let incl (c : Fin r) (b : {b // b ∈ cells.filter (κ · = c)}) : cells :=
-    ⟨b.1, (Finset.mem_filter.mp b.2).1⟩
+    ⟨b.val, (Finset.mem_filter.mp b.property).1⟩
   have hincl (c : Fin r) : Function.Injective (incl c) :=
     fun a b e ↦ Subtype.ext (congrArg Subtype.val e :)
   let l : List cells := (List.ofFn fun c ↦ (Finset.univ.toList).map (incl c)).flatten
@@ -211,13 +212,14 @@ private theorem map_ofCells_eq_prod (cells : Finset Γ.Cell)
     · refine List.disjoint_left.mpr fun b hbi hbj ↦ ?_
       obtain ⟨a, -, rfl⟩ := List.mem_map.mp hbi
       obtain ⟨a', -, e⟩ := List.mem_map.mp hbj
-      have hi := (Finset.mem_filter.mp a.2).2
-      have hj := (Finset.mem_filter.mp a'.2).2
-      rw [show a'.1 = a.1 from congrArg Subtype.val e] at hj
+      have hi := (Finset.mem_filter.mp a.property).2
+      have hj := (Finset.mem_filter.mp a'.property).2
+      rw [show a'.val = a.val from congrArg Subtype.val e] at hj
       exact hij.ne (hi.symm.trans hj)
   have hall (b : cells) : b ∈ l := by
-    refine List.mem_flatten.mpr ⟨_, List.mem_ofFn.mpr ⟨κ b.1, rfl⟩, List.mem_map.mpr
-      ⟨⟨b.1, Finset.mem_filter.mpr ⟨b.2, rfl⟩⟩, Finset.mem_toList.mpr (Finset.mem_univ _), rfl⟩⟩
+    refine List.mem_flatten.mpr ⟨_, List.mem_ofFn.mpr ⟨κ b.val, rfl⟩, List.mem_map.mpr
+      ⟨⟨b.val, Finset.mem_filter.mpr ⟨b.property, rfl⟩⟩, Finset.mem_toList.mpr (Finset.mem_univ _),
+        rfl⟩⟩
   simp only [Circuit.map_ofLayer]
   rw [map_ofCells KrausGate.ev cells h g l hl hall, List.map_flatten, List.prod_flatten,
     List.map_ofFn, List.map_ofFn]
@@ -313,7 +315,7 @@ private theorem exists_block_layer (hB : Γ.Blocking Γ' f r) [∀ s, Nonempty (
     rw [ite_eq_left hcells]
     exact Nat.zero_le _
   have hdepth : L.depth = 1 := by
-    obtain ⟨b, hb⟩ := Finset.nonempty_iff_ne_empty.mpr hcells
+    obtain ⟨b, hb⟩ := Finset.ne_empty_iff_nonempty.mp hcells
     exact ite_eq_left ⟨b, Finset.mem_filter.mpr ⟨hb, hB.cost_pos b⟩⟩
   rw [hdepth, mul_one]
   have := L.nonempty_output_of_forall_isTP KrausGate.ev hTP
@@ -341,7 +343,7 @@ private theorem exists_block_layer (hB : Γ.Blocking Γ' f r) [∀ s, Nonempty (
   refine IsBlocked.mono (n := 0 + r + 0 + 0)
     (IsBlocked.comp (IsBlocked.comp (IsBlocked.comp ?_ ?_) ?_) ?_) (by omega)
   · refine (isBlocked_layer hB _ (by simp [cells_ofOnsite])
-      ⟨fun b ↦ absurd b.2 (by simp [ofOnsite]),
+      ⟨fun b ↦ absurd b.property (by simp [ofOnsite]),
       fun _ ↦ KrausFamily.isTP_embed _⟩).mono ?_
     simp [cells_ofOnsite]
   · refine (isBlocked_prod _ fun A hA ↦ ?_).mono (List.length_ofFn).le
@@ -350,14 +352,14 @@ private theorem exists_block_layer (hB : Γ.Blocking Γ' f r) [∀ s, Nonempty (
     · exact ((Finset.mem_filter.mp hb₁).2.trans (Finset.mem_filter.mp hb₂).2.symm :)
     · refine forall_ofCells KrausGate.ev
         (fun {α} _ _ ↦ (KrausFamily.isUnitary_single (one_mem _)).isTP) _ _ _ fun b ↦ ?_
-      exact hTP'.1 ⟨b.1, (Finset.mem_filter.mp b.2).1⟩
+      exact hTP'.1 ⟨b.val, (Finset.mem_filter.mp b.property).1⟩
     · split_ifs <;> omega
   · refine (isBlocked_layer hB _ (by simp [cells_ofOnsite])
-      ⟨fun b ↦ absurd b.2 (by simp [ofOnsite]),
-      fun s ↦ isTP_freeFamily L' hTP'.2 s.1⟩).mono ?_
+      ⟨fun b ↦ absurd b.property (by simp [ofOnsite]),
+      fun s ↦ isTP_freeFamily L' hTP'.2 s.val⟩).mono ?_
     simp [cells_ofOnsite]
   · refine (isBlocked_layer hB _ (by simp [cells_ofOnsite])
-      ⟨fun b ↦ absurd b.2 (by simp [ofOnsite]),
+      ⟨fun b ↦ absurd b.property (by simp [ofOnsite]),
       fun _ ↦ KrausFamily.isTP_decode _ _⟩).mono ?_
     simp [cells_ofOnsite]
 
@@ -371,6 +373,7 @@ variable {S' : Type} [Fintype S'] [DecidableEq S'] {Γ' : Geometry S'} {f : S �
   {X Y Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
   [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
 
+omit [∀ s, DecidableEq (Z s)] in
 /-- **Blocking a protocol.** Let `Γ` be blocked into `Γ'` along `f` with `r` colours. A protocol of
 depth `T` on `Γ` from `X` to `Z` is, read on the blocks, a protocol of depth `r * T` on `Γ'` from
 the blocked system of `X` to that of `Z`: its map is `Φ` conjugated by the identifications of the
@@ -389,6 +392,7 @@ theorem IsProtocol.block [∀ s, Nonempty (X s)] (hB : Γ.Blocking Γ' f r) {T :
     IsProtocol Γ' (r * T)
       ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv f Z).symm).toLinearMap ∘ₗ Φ ∘ₗ
         (reindexAlgEquiv ℂ ℂ (blockConfigEquiv f X)).toLinearMap) := by
+  classical
   obtain ⟨c, hTP, hd, rfl, hu⟩ := h
   let Ψ : SystemMap S S' := ⟨blockSystem f, fun _ _ ↦ inferInstance, fun _ _ ↦ inferInstance⟩
   obtain ⟨c', hu', hTP', hd', hm⟩ := Circuit.exists_substitute (Γ' := Γ') Ψ
@@ -430,18 +434,18 @@ private theorem card_blockSystem_bounds {B k : ℕ} (hB1 : 1 ≤ B)
     0 < Nat.card (blockSystem f W t) ∧ Nat.card (blockSystem f W t) ≤ B ^ k := by
   classical
   let _ : ∀ s, Fintype (W s) := fun s ↦ Fintype.ofFinite (W s)
-  have hpos : ∀ s : {s // s ∈ blockPreimage f {t}}, 0 < Fintype.card (W s.1) := fun s ↦ by
+  have hpos : ∀ s : {s // s ∈ blockPreimage f {t}}, 0 < Fintype.card (W s.val) := fun s ↦ by
     rw [← Nat.card_eq_fintype_card]
-    exact (hW s.1).1
-  have hle : ∀ s : {s // s ∈ blockPreimage f {t}}, Fintype.card (W s.1) ≤ B := fun s ↦ by
+    exact (hW s.val).1
+  have hle : ∀ s : {s // s ∈ blockPreimage f {t}}, Fintype.card (W s.val) ≤ B := fun s ↦ by
     rw [← Nat.card_eq_fintype_card]
-    exact (hW s.1).2
-  change 0 < Nat.card ((s : {s // s ∈ blockPreimage f {t}}) → W s.1) ∧
-    Nat.card ((s : {s // s ∈ blockPreimage f {t}}) → W s.1) ≤ B ^ k
+    exact (hW s.val).2
+  change 0 < Nat.card ((s : {s // s ∈ blockPreimage f {t}}) → W s.val) ∧
+    Nat.card ((s : {s // s ∈ blockPreimage f {t}}) → W s.val) ≤ B ^ k
   rw [Nat.card_eq_fintype_card, Fintype.card_pi]
   refine ⟨Finset.prod_pos fun s _ ↦ hpos s, ?_⟩
   calc
-    ∏ s : {s // s ∈ blockPreimage f {t}}, Fintype.card (W s.1)
+    ∏ s : {s // s ∈ blockPreimage f {t}}, Fintype.card (W s.val)
       ≤ ∏ _s : {s // s ∈ blockPreimage f {t}}, B :=
         Finset.prod_le_prod fun s _ ↦ hle s
     _ = B ^ (blockPreimage f {t}).card := by simp
@@ -533,7 +537,7 @@ private theorem exists_block_layer_bounded {B k : ℕ} (hB1 : 1 ≤ B)
     rw [ite_eq_left hcells]
     exact Nat.zero_le _
   have hdepth : L.depth = 1 := by
-    obtain ⟨b, hb⟩ := Finset.nonempty_iff_ne_empty.mpr hcells
+    obtain ⟨b, hb⟩ := Finset.ne_empty_iff_nonempty.mp hcells
     exact ite_eq_left ⟨b, Finset.mem_filter.mpr ⟨hb, hB.cost_pos b⟩⟩
   rw [hdepth, mul_one]
   have hneU : ∀ s, Nonempty (U s) := fun s ↦ (Nat.card_pos_iff.mp (hU s).1).1
@@ -572,7 +576,7 @@ private theorem exists_block_layer_bounded {B k : ℕ} (hB1 : 1 ≤ B)
   refine IsBoundedBlocked.mono (n := 0 + r + 0 + 0)
     (IsBoundedBlocked.comp (IsBoundedBlocked.comp (IsBoundedBlocked.comp ?_ ?_) ?_) ?_) (by omega)
   · refine (isBoundedBlocked_layer hB hUb hWb _ (by simp [Layer.cells_ofOnsite])
-      ⟨fun b ↦ absurd b.2 (by simp [Layer.ofOnsite]),
+      ⟨fun b ↦ absurd b.property (by simp [Layer.ofOnsite]),
       fun _ ↦ KrausFamily.isTP_embed _⟩).mono ?_
     simp [Layer.cells_ofOnsite]
   · refine (isBoundedBlocked_prod hWb _ fun A hA ↦ ?_).mono (List.length_ofFn).le
@@ -582,14 +586,14 @@ private theorem exists_block_layer_bounded {B k : ℕ} (hB1 : 1 ≤ B)
     · exact ((Finset.mem_filter.mp hb₁).2.trans (Finset.mem_filter.mp hb₂).2.symm :)
     · refine Layer.forall_ofCells KrausGate.ev
         (fun {α} _ _ ↦ (KrausFamily.isUnitary_single (one_mem _)).isTP) _ _ _ fun b ↦ ?_
-      exact hTP'.1 ⟨b.1, (Finset.mem_filter.mp b.2).1⟩
+      exact hTP'.1 ⟨b.val, (Finset.mem_filter.mp b.property).1⟩
     · split_ifs <;> omega
   · refine (isBoundedBlocked_layer hB hWb hWb _ (by simp [Layer.cells_ofOnsite])
-      ⟨fun b ↦ absurd b.2 (by simp [Layer.ofOnsite]),
-      fun s ↦ Layer.isTP_freeFamily L' hTP'.2 s.1⟩).mono ?_
+      ⟨fun b ↦ absurd b.property (by simp [Layer.ofOnsite]),
+      fun s ↦ Layer.isTP_freeFamily L' hTP'.2 s.val⟩).mono ?_
     simp [Layer.cells_ofOnsite]
   · refine (isBoundedBlocked_layer hB hWb hVb _ (by simp [Layer.cells_ofOnsite])
-      ⟨fun b ↦ absurd b.2 (by simp [Layer.ofOnsite]),
+      ⟨fun b ↦ absurd b.property (by simp [Layer.ofOnsite]),
       fun _ ↦ KrausFamily.isTP_decode _ _⟩).mono ?_
     simp [Layer.cells_ofOnsite]
 
@@ -597,7 +601,7 @@ private theorem exists_block_circuit_bounded {B k : ℕ} (hB1 : 1 ≤ B)
     (hcard : ∀ t : S', (blockPreimage f {t}).card ≤ k)
     (hB : Γ.Blocking Γ' f r) :
     {U V : S → Type} → [∀ s, Fintype (U s)] → [∀ s, DecidableEq (U s)] →
-    [∀ s, Fintype (V s)] → [∀ s, DecidableEq (V s)] →
+    [∀ s, Fintype (V s)] →
     (c : Circuit Γ KrausGate U V) → c.IsUnbranched → c.Forall KrausGate.ev KrausFamily.IsTP →
     c.IsDimBounded Finset.univ B →
     ∃ c' : Circuit Γ' KrausGate (blockSystem f U) (blockSystem f V), c'.IsUnbranched ∧
@@ -605,14 +609,13 @@ private theorem exists_block_circuit_bounded {B k : ℕ} (hB1 : 1 ≤ B)
       c'.depth ≤ r * c.depth ∧
       c'.map KrausGate.ev ∘ₗ (reindexAlgEquiv ℂ ℂ (blockConfigEquiv f U).symm).toLinearMap =
         (reindexAlgEquiv ℂ ℂ (blockConfigEquiv f V).symm).toLinearMap ∘ₗ c.map KrausGate.ev
-  | U, _, i₁, i₂, i₃, i₄, Circuit.done _, _, _, hdim => by
+  | U, _, i₁, _, i₃, Circuit.done _, _, _, hdim => by
     obtain rfl : i₁ = i₃ := Subsingleton.elim _ _
-    obtain rfl : i₂ = i₄ := Subsingleton.elim _ _
     refine ⟨.done _, trivial, trivial, fun t _ ↦ card_blockSystem_bounds hB1 hcard
       (fun s ↦ hdim s (Finset.mem_univ s)) t, Nat.zero_le _, ?_⟩
     rw [Circuit.map_done, Circuit.map_done]
     rfl
-  | U, V, _, _, _, _, Circuit.step (Y := W) L next, hc, hTP, hdim => by
+  | U, V, _, _, _, Circuit.step (Y := W) L next, hc, hTP, hdim => by
     have : ∀ s, Nonempty (U s) := fun s ↦ (Nat.card_pos_iff.mp (hdim.1 s (Finset.mem_univ s)).1).1
     obtain ⟨i₀⟩ := L.nonempty_index_of_forall_isTP KrausGate.ev hTP.1
     have hW : ∀ s, 0 < Nat.card (W s) ∧ Nat.card (W s) ≤ B :=
@@ -629,6 +632,7 @@ private theorem exists_block_circuit_bounded {B k : ℕ} (hB1 : 1 ≤ B)
     · rw [Circuit.map_comp, LinearMap.comp_assoc, hmL, ← LinearMap.comp_assoc, hmR,
         Circuit.step_eq_ofLayer_comp L hc.1 i₀, Circuit.map_comp, LinearMap.comp_assoc]
 
+omit [∀ s, DecidableEq (Z s)] in
 /-- **Blocking a bounded protocol.** Let `Γ` be blocked into `Γ'` along `f` with `r` colours,
 and suppose every block preimage `blockPreimage f {t}` has at most `k` sites. A bounded protocol
 of local dimension bound `B ≥ 1` and depth `T` on `Γ` is, read on the blocks, a bounded protocol
@@ -691,7 +695,7 @@ ring into a `(B ^ k)`-bounded protocol of depth `2 * T` (`M` even) or `3 * T` (`
 ring of blocks. -/
 theorem IsBoundedProtocol.block_ring {M k B T : ℕ} [NeZero M] [NeZero k]
     {X Z : Fin (M * k) → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+    [∀ s, Fintype (Z s)]
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
     (h : IsBoundedProtocol (Geometry.ring (M * k)) B T Φ) :
     IsBoundedProtocol (Geometry.ring M) (B ^ k) ((if M % 2 = 0 then 2 else 3) * T)

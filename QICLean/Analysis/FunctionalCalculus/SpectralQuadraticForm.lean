@@ -281,10 +281,12 @@ theorem re_dotProduct_cfc_log_mulVec_le_log
     exact Unitary.coe_star_mul_self hH.eigenvectorUnitary
   have hsupportDiag :
       Matrix.diagonal (fun i => if μ i ≠ 0 then (1 : ℂ) else 0) *ᵥ w = w := by
-    have hs := congrArg (fun x => Uᴴ *ᵥ x) hsupport
-    change Uᴴ *ᵥ
-        ((U * Matrix.diagonal (fun i => if μ i ≠ 0 then (1 : ℂ) else 0) * Uᴴ) *ᵥ v) =
-      Uᴴ *ᵥ v at hs
+    have hP : hA.supportProj =
+        U * Matrix.diagonal (fun i => if μ i ≠ 0 then (1 : ℂ) else 0) * Uᴴ := by
+      rw [Matrix.PosSemidef.supportProj, Matrix.IsHermitian.supportProj,
+        Matrix.star_eq_conjTranspose]
+    have hs : Uᴴ *ᵥ (hA.supportProj *ᵥ v) = Uᴴ *ᵥ v := by rw [hsupport]
+    rw [hP] at hs
     rw [Matrix.mulVec_mulVec] at hs
     rw [← Matrix.mul_assoc Uᴴ
         (U * Matrix.diagonal (fun i => if μ i ≠ 0 then (1 : ℂ) else 0)) Uᴴ,

@@ -118,7 +118,7 @@ theorem regionMatrix_frame (W : P → Type) [∀ p, DecidableEq (W p)] [∀ s, D
   ext y x
   have hD : ∀ v : {v // v ∈ D}, v = ⟨g.left, g.left_mem⟩ ∨ v = ⟨g.right, g.right_mem⟩ := by
     intro v
-    have hv : v.1 ∈ ({g.left, g.right} : Finset P) := g.cell_eq ▸ v.2
+    have hv : v.val ∈ ({g.left, g.right} : Finset P) := g.cell_eq ▸ v.property
     rw [Finset.mem_insert, Finset.mem_singleton] at hv
     exact hv.imp (fun h ↦ Subtype.ext h) (fun h ↦ Subtype.ext h)
   have hW : (fun v : {v // v ∈ D} ↦ (y v).1) = (fun v ↦ (x v).1) ↔
@@ -134,7 +134,7 @@ theorem regionMatrix_frame (W : P → Type) [∀ p, DecidableEq (W p)] [∀ s, D
     g.vector ((g.leftEquiv (y ⟨g.left, g.left_mem⟩).2).1,
       (g.rightEquiv (y ⟨g.right, g.right_mem⟩).2).1) else 0) = _
   simp only [regionMatrix, reindex_apply, submatrix_apply, Equiv.symm_symm,
-    Equiv.arrowProdEquivProdArrow_apply, kroneckerMap_apply, one_apply, Prod.ext_iff,
+    Equiv.arrowProdEquivProdArrow_apply, kroneckerMap_apply, Matrix.one_apply, Prod.ext_iff,
     ite_mul, one_mul, zero_mul]
   by_cases h : (fun v : {v // v ∈ D} ↦ (y v).1) = (fun v ↦ (x v).1)
   · have h' := hW.mp h
@@ -247,7 +247,7 @@ theorem UsesOnly.frame {R : Set P} : {X Y : P → Type} →
         cast (congrArg (W p × ·) e) y = (y.1, cast e y.2) := by
       subst e
       rfl
-    simp only [kroneckerMap_apply, one_apply, he]
+    simp only [kroneckerMap_apply, Matrix.one_apply, he]
     change _ = @ite ℂ (cast (congrArg (W p × ·) e) y = x) (Classical.propDecidable _) 1 0
     have hcast : cast (congrArg (W p × ·) e) y = x ↔
         y.1 = x.1 ∧ cast e y.2 = x.2 := by rw [cast_prod, Prod.ext_iff]
@@ -388,9 +388,9 @@ private theorem submatrix_one_kronecker {X Y : P → Type} (p : P) (A : Matrix (
             (fun x ↦ x ⟨p, Finset.mem_singleton_self p⟩)) := by
   ext y x
   have hp : ∀ v : {v // v ∈ ({p} : Finset P)}, v = ⟨p, Finset.mem_singleton_self p⟩ :=
-    fun v ↦ Subtype.ext (Finset.mem_singleton.mp v.2)
+    fun v ↦ Subtype.ext (Finset.mem_singleton.mp v.property)
   simp only [submatrix_apply, reindex_apply, Equiv.symm_symm,
-    Equiv.arrowProdEquivProdArrow_apply, kroneckerMap_apply, one_apply]
+    Equiv.arrowProdEquivProdArrow_apply, kroneckerMap_apply, Matrix.one_apply]
   congr 1
   exact if_congr ⟨fun h ↦ funext fun v ↦ by rw [hp v]; exact h, fun h ↦ congrFun h _⟩ rfl rfl
 
@@ -424,7 +424,7 @@ theorem op_frame_unit (hev : GateFrame.IsCompatible G ev) {X Y : P → Type}
       (c.op ev).submatrix (fun y p ↦ (y p).2) (fun x p ↦ (x p).2) := by
   rw [op_frame _ ev hev]
   ext y x
-  simp [kroneckerMap_apply, one_apply]
+  simp [kroneckerMap_apply]
 
 omit [Fintype P] in
 /-- **A framed allowed circuit is allowed** when the condition on gates passes to framed

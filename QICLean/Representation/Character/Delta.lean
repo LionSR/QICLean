@@ -294,8 +294,7 @@ representation `Δ ∝ 𝟙`; precisely `Δ = |G|⁻¹ 𝟙`. -/
 theorem deltaOperator_leftRegular :
     deltaOperator (leftRegular ℂ G) = (Nat.card G : ℂ)⁻¹ • 1 := by
   rw [deltaOperator, ← sum_charProjector_irreducibleCharacters (leftRegular ℂ G)]
-  congr 1
-  refine Finset.sum_congr rfl fun χ hχ => ?_
+  refine congrArg _ (Finset.sum_congr rfl fun χ hχ => ?_)
   obtain ⟨S, hS, rfl⟩ := (mem_irreducibleCharacterFinset _).1 hχ
   have hd : S.toRepresentation.character 1 ≠ 0 := by
     rw [char_one, Nat.cast_ne_zero]
@@ -390,8 +389,8 @@ theorem deltaOperatorInverse_mul (ρ : Representation ℂ G V) :
   apply linearMap_ext_on_irreducible ρ
   intro S hS v hv
   let := hS
-  rw [Module.End.mul_apply, deltaOperator_apply_of_mem ρ S hv, map_smul,
-    deltaOperatorInverse_apply_of_mem ρ S hv, smul_smul, Module.End.one_apply]
+  rw [mul_apply_eq_comp, deltaOperator_apply_of_mem ρ S hv, map_smul,
+    deltaOperatorInverse_apply_of_mem ρ S hv, smul_smul, one_apply_eq_self]
   have hd : S.toRepresentation.character 1 ≠ 0 := by
     rw [char_one, Nat.cast_ne_zero]
     exact (finrank_pos_of_isIrreducible S.toRepresentation).ne'

@@ -133,7 +133,7 @@ theorem levelGap_le {r : ℕ → Fin n → ℝ} {ℓ : ℕ} {a b : Fin n} (hb : 
   have hp : (a, b) ∈ levelPairs r ℓ := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb, hab⟩
   unfold levelGap
   split_ifs with h
-  · exact Finset.inf'_le (fun p => |r ℓ p.1 - r ℓ p.2|) hp
+  · exact Finset.inf'_le (fun p : Fin n × Fin n => |r ℓ p.1 - r ℓ p.2|) hp
   · exact absurd ⟨_, hp⟩ h
 
 theorem labelClass_eq_of_mem {r : ℕ → Fin n → ℝ} {ℓ : ℕ} {a b : Fin n}

@@ -271,7 +271,7 @@ theorem op_relabel_sourceAt_frame [Fintype P] {W Z Z' : P → Type} [∀ s, Fint
   rw [PartyCircuit.op_relabel_mul, PartyCircuit.op_relabel, PEquiv.mul_toMatrix_toPEquiv]
   ext y x
   simp only [submatrix_apply, id, prepMatrix_apply, reindex_apply, Equiv.symm_symm,
-    kroneckerMap_apply, one_apply, Equiv.arrowProdEquivProdArrow_apply,
+    kroneckerMap_apply, Matrix.one_apply, Equiv.arrowProdEquivProdArrow_apply,
     addPairConfigEquiv_addPairFrameEquiv]
   simp only [← Equiv.eq_symm_apply]
   generalize (Equiv.piCongrRight fun s ↦ (F s).symm).symm x = z
