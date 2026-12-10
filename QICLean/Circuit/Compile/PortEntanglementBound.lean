@@ -68,13 +68,13 @@ namespace QuantumCircuit
 section CutRank
 
 variable {S : Type} [Fintype S] [DecidableEq S]
+set_option linter.unusedFintypeInType false
 
 /-- The Schmidt rank of a many-body vector `ψ : Config X → ℂ` across the bipartition `(A, Aᶜ)`. -/
 noncomputable def cutSchmidtRank {X : S → Type} [∀ s, Fintype (X s)]
     (A : Finset S) (ψ : Config X → ℂ) : ℕ :=
   Matrix.schmidtRank (fun p : RegionConfig X A × ComplConfig X A ↦ ψ ((cutEquiv X A).symm p))
 
-set_option linter.unusedFintypeInType false in
 /-- Rectangular sum-of-products rank bound: a sum over `ι` of terms `P t * C * (Q t)ᵀ` has rank
 at most `|ι| * C.rank`. -/
 private theorem rank_sum_mul_mul_transpose_le {ι m m' n n' : Type*}
@@ -174,7 +174,6 @@ theorem cutSchmidtRank_piProduct_le_one {X : S → Type} [∀ s, Fintype (X s)] 
   exact cutSchmidtRank_factor_le_one A (fun a ↦ ∏ s : {s // s ∈ A}, v s.val (a s))
     (fun b ↦ ∏ s : {s // s ∉ A}, v s.val (b s))
 
-set_option linter.unusedFintypeInType false in
 /-- Tensoring a vector with a nonzero environment does not decrease its Schmidt rank across any
 cut `A`. -/
 theorem cutSchmidtRank_le_tensor {X E : S → Type} [∀ s, Fintype (X s)] [∀ s, Fintype (E s)]
@@ -228,7 +227,6 @@ theorem cutSchmidtRank_le_tensor {X E : S → Type} [∀ s, Fintype (X s)] [∀ 
   rw [hfac]
   exact (Matrix.rank_mul_le_left (L * M) R).trans (Matrix.rank_mul_le_right L M)
 
-set_option linter.unusedFintypeInType false in
 /-- Tensoring a vector `η` with a vector `φ` of Schmidt rank at most `1` across `A` does not
 increase the Schmidt rank beyond `cutSchmidtRank A η`. -/
 theorem cutSchmidtRank_tensor_le_of_le_one {Z F : S → Type}
@@ -602,12 +600,10 @@ theorem Layer.cutSchmidtRank_mulVec_le (ev : Interpretation G)
           let hb := (Finset.mem_filter.mp b.property).1
           ev (L.gate ⟨b.val, hb⟩) (i.1 ⟨b.val, hb⟩)
             (fun v ↦ if hv : v.val ∈ A then
-              t₀.1 ⟨v.val, Finset.mem_inter.mpr
-                ⟨Finset.mem_biUnion.mpr ⟨b.val, b.prop, v.prop⟩, hv⟩⟩
+              t₀.1 ⟨v.val, Finset.mem_inter.mpr ⟨Finset.mem_biUnion.mpr ⟨↑b, b.prop, v.prop⟩, hv⟩⟩
               else yC ⟨v.val, hv⟩)
             (fun v ↦ if hv : v.val ∈ A then
-              t₀.2 ⟨v.val, Finset.mem_inter.mpr
-                ⟨Finset.mem_biUnion.mpr ⟨b.val, b.prop, v.prop⟩, hv⟩⟩
+              t₀.2 ⟨v.val, Finset.mem_inter.mpr ⟨Finset.mem_biUnion.mpr ⟨↑b, b.prop, v.prop⟩, hv⟩⟩
               else xC ⟨v.val, hv⟩) := by
       refine Fintype.prod_congr _ _ fun b ↦ congrArg₂
         (ev (L.gate ⟨b.val, (Finset.mem_filter.mp b.property).1⟩)
