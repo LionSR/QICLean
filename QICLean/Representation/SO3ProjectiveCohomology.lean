@@ -338,8 +338,8 @@ lemma exists_circle_smul_of_quotient_eq {D : ℕ} [NeZero D] {U V : UGroup(D)}
     (h : (QuotientGroup.mk U : PU(D)) = QuotientGroup.mk V) :
     ∃ c : Circle, V.val = (c : ℂ) • U.val := by
   obtain ⟨c, hc⟩ := (mem_center_unitaryGroup_iff _).mp (QuotientGroup.eq.mp h)
-  exact ⟨c, by rw [show V.val = U.val * (U⁻¹ * V).val by simp [← Matrix.mul_assoc, U.prop.2],
-      hc]; simp⟩
+  exact ⟨c, by
+    rw [show V.val = U.val * (U⁻¹ * V).val by simp [← Matrix.mul_assoc, U.prop.2], hc]; simp⟩
 
 /-- The canonical projection `SU(D) →* PU(D)`. -/
 def suToPU (D : ℕ) : SU(D) →* PU(D) :=

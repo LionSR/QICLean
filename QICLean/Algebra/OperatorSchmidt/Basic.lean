@@ -581,7 +581,7 @@ theorem operatorSchmidtRank_eq_rank_realignment
     rfl
   rw [operatorSchmidtRank_eq_finrank_operatorBlockSpan]
   change Module.finrank R (operatorBlockSpan M) = C.rank
-  rw [Matrix.finrank_span_range_row, ← hspan]
+  rw [← Matrix.finrank_span_range_row, ← hspan]
   exact (e.finrank_map_eq (operatorBlockSpan M)).symm
 
 /-- Exchanging the two finite tensor factors preserves operator Schmidt rank: the realignment

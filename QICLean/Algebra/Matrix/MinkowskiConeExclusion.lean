@@ -341,6 +341,7 @@ private theorem inv_sqrt_two_sq : ((Real.sqrt 2)⁻¹ : ℝ) * (Real.sqrt 2)⁻�
   have hne : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
   field_simp [hne]; linarith
 
+set_option linter.unusedTactic false in
 private theorem gram_case_conjugatePair {R X : Matrix (Fin 4) (Fin 4) ℝ}
     {σ τ d₂ d₃ : ℝ} (hτ : τ ≠ 0) (hXu : IsUnit X)
     (hCX : minkowskiMetric * (R * minkowskiMetric * R.transpose) =
@@ -370,7 +371,7 @@ private theorem gram_case_conjugatePair {R X : Matrix (Fin 4) (Fin 4) ℝ}
       minkowskiMetric := by
     rw [hN_eq]
     ext i j; fin_cases i <;> fin_cases j <;>
-      (simp [O, N₀, minkowskiMetric, Matrix.mul_apply, Fin.sum_univ_four])
+      (simp [O, N₀, minkowskiMetric, Matrix.mul_apply, Fin.sum_univ_four]; try linarith [hr])
   obtain ⟨hKM, hKG⟩ := gram_congruence_of_canonical_pair hXu hCX hXM hOM
   obtain ⟨K, hK_M, hK00, hK_eq⟩ := orthochronous_sign_choice hKM
   let B : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -383,13 +384,14 @@ private theorem gram_case_conjugatePair {R X : Matrix (Fin 4) (Fin 4) ℝ}
         Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, of_apply, Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
         Matrix.tail_cons];
-       ring_nf; ring)
+       ring_nf; try simp only [hr2]; ring)
   have hBcone := cone_nonneg_transport hK_M hK00 hKB hcone
   have h1 := hBcone ![1, 1, 0, 0] (by norm_num) (by simp [minkowskiForm_eq])
   have h2 := hBcone ![1, -1, 0, 0] (by norm_num) (by simp [minkowskiForm_eq])
   simp [B, dotProduct, mulVec, Fin.sum_univ_four] at h1 h2
   exact hτ (by linarith)
 
+set_option linter.unusedTactic false in
 private theorem gram_case_realJordanThree {R X : Matrix (Fin 4) (Fin 4) ℝ}
     {a d₃ : ℝ} (hXu : IsUnit X)
     (hCX : minkowskiMetric * (R * minkowskiMetric * R.transpose) =
@@ -420,7 +422,7 @@ private theorem gram_case_realJordanThree {R X : Matrix (Fin 4) (Fin 4) ℝ}
       minkowskiMetric := by
     rw [hN_eq]
     ext i j; fin_cases i <;> fin_cases j <;>
-      (simp [O, N₀, minkowskiMetric, Matrix.mul_apply, Fin.sum_univ_four])
+      (simp [O, N₀, minkowskiMetric, Matrix.mul_apply, Fin.sum_univ_four]; try linarith [hr])
   obtain ⟨hKM, hKG⟩ := gram_congruence_of_canonical_pair hXu hCX hXM hOM
   obtain ⟨K, hK_M, hK00, hK_eq⟩ := orthochronous_sign_choice hKM
   let B : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -433,13 +435,14 @@ private theorem gram_case_realJordanThree {R X : Matrix (Fin 4) (Fin 4) ℝ}
         Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, of_apply, Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
         Matrix.tail_cons];
-       ring_nf; ring)
+       ring_nf; try simp only [hr2]; ring)
   have hBcone := cone_nonneg_transport hK_M hK00 hKB hcone
   have h := hBcone ![1, -1, 0, 0] (by norm_num) (by simp [minkowskiForm_eq])
   simp [B, dotProduct, mulVec, Fin.sum_univ_four] at h
   have hr_pos : 0 < r := inv_pos.mpr (Real.sqrt_pos.mpr (by norm_num))
   linarith
 
+set_option linter.unusedTactic false in
 private theorem jordan2_congruence_identities (ε : GLRSign) (a d₂ d₃ : ℝ) :
     let r : ℝ := (Real.sqrt 2)⁻¹
     let s : ℝ := ε.toReal
@@ -477,14 +480,14 @@ private theorem jordan2_congruence_identities (ε : GLRSign) (a d₂ d₃ : ℝ)
         Fin.sum_univ_four, Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.reduceEq,
         ↓reduceIte, of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
         Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons];
-       ring_nf; ring)
+       ring_nf; try simp only [hr2, hs2]; ring)
   · rw [hNJ_eq]
     ext i j; fin_cases i <;> fin_cases j <;>
       (simp only [O, NJ₀, B, Matrix.mul_apply, transpose_apply, Fin.sum_univ_four, Fin.isValue,
         Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, of_apply, Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
         Matrix.tail_cons];
-       ring_nf; ring)
+       ring_nf; try simp only [hr2, hs2, hs3]; ring)
   · ext i j; fin_cases i <;> fin_cases j <;>
       simp [B, Matrix.mul_apply, diagonal_apply]
 

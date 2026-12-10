@@ -134,8 +134,9 @@ theorem pauliVector_sq (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) :
   fin_cases i <;> fin_cases j <;>
     simp [pauliVector, SpinCover.pauli, pow_two, Matrix.mul_apply, Fin.sum_univ_two,
       Fin.sum_univ_three] at hn ⊢ <;>
-    ring_nf at hn ⊢
+    ring_nf at hn ⊢ <;> simp_all [Complex.I_sq]
   all_goals norm_cast
+  try nlinarith [hn]
 
 /-- A unit boost generator satisfies `(n·B)³ = n·B`. -/
 theorem boostGenerator_cube (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) :
