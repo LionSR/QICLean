@@ -463,7 +463,7 @@ theorem hasKShotZeroErrorBit_rightMul_unitary {ι : Type*} [Fintype ι]
       HasKShotZeroErrorBit k (mapLM fun i ↦ K i * (U : Mat)) := by
   rintro ⟨ρ₀, ρ₁, h0p, h0t, h1p, h1t, horth⟩
   let Uk : Matrix (Fin k → Fin D) (Fin k → Fin D) ℂ := tensorPowMatrix fun _ ↦ (U : Mat)
-  have hUU : (U : Mat) * (U : Mat)ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp U.2
+  have hUU : (U : Mat) * (U : Mat)ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp U.property
   have hUkUk : Uk * Ukᴴ = 1 := by
     simp only [Uk, tensorPowMatrix_conjTranspose, tensorPowMatrix_mul, hUU, tensorPowMatrix_one]
   have hmap : ∀ X : Matrix (Fin k → Fin D) (Fin k → Fin D) ℂ,
@@ -512,7 +512,7 @@ theorem not_hasRegularizedZeroErrorCapacity_of_codim_le_one {ι : Type*} [Fintyp
   obtain ⟨H, hH, hleH⟩ := hgen
   let U : Matrix.unitaryGroup (Fin D) ℂ := hH.eigenvectorUnitary
   let Um : Mat := U
-  have hUhU : Umᴴ * Um = 1 := Matrix.mem_unitaryGroup_iff'.mp U.2
+  have hUhU : Umᴴ * Um = 1 := Matrix.mem_unitaryGroup_iff'.mp U.property
   let KU : ι → Mat := fun i ↦ K i * Um
   have hTPU : IsTP KU := by
     unfold IsTP

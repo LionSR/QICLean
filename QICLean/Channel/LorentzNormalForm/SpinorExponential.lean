@@ -134,9 +134,8 @@ theorem pauliVector_sq (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) :
   fin_cases i <;> fin_cases j <;>
     simp [pauliVector, SpinCover.pauli, pow_two, Matrix.mul_apply, Fin.sum_univ_two,
       Fin.sum_univ_three] at hn ⊢ <;>
-    ring_nf at hn ⊢ <;> try simp_all [Complex.I_sq]
+    ring_nf at hn ⊢
   all_goals norm_cast
-  all_goals try nlinarith [hn]
 
 /-- A unit boost generator satisfies `(n·B)³ = n·B`. -/
 theorem boostGenerator_cube (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) :
@@ -423,7 +422,7 @@ def rotationExpSL2 (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) (t : ℝ) : SL(
 
 /-- The closed boost spinor is the matrix exponential `exp(t n·σ/2)`. -/
 theorem boostExpSL2_coe_eq_exp (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) (t : ℝ) :
-    (boostExpSL2 n hn t).1 = NormedSpace.exp ((t / 2) • pauliVector n) := by
+    (boostExpSL2 n hn t).val = NormedSpace.exp ((t / 2) • pauliVector n) := by
   rw [exp_smul_pauliVector n hn]
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -432,7 +431,7 @@ theorem boostExpSL2_coe_eq_exp (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) (t 
 
 /-- The closed rotation spinor is the matrix exponential `exp(-i t n·σ/2)`. -/
 theorem rotationExpSL2_coe_eq_exp (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) (t : ℝ) :
-    (rotationExpSL2 n hn t).1 =
+    (rotationExpSL2 n hn t).val =
       NormedSpace.exp ((t / 2) • ((-Complex.I) • pauliVector n)) := by
   rw [exp_neg_I_smul_pauliVector n hn]
   ext i j

@@ -59,6 +59,7 @@ instance instDecidableEqBellOutputBasis (N m : ℕ) (i : Fin N) :
   unfold bellOutputBasis
   split_ifs <;> infer_instance
 
+set_option linter.longDeclaration false in
 /-- **Unrestricted depth-1 ring protocols generate arbitrary Schmidt rank.** On `Geometry.ring N`
 (`N ≥ 2`), for every `m ≥ 1`, there exists a depth-`1` protocol `Φ` mapping the trivial basis
 `fun _ ↦ Unit` to `bellOutputBasis N m` whose image on `|0⟩⟨0|` is the pure state `|Ω⟩⟨Ω|` of a
@@ -129,10 +130,10 @@ theorem exists_depth_one_ring_protocol_schmidtRank {N m : ℕ} (hN : 2 ≤ N) (h
     let pairEquiv : RegionConfig Z ((Geometry.ring N).cell i₀) ≃ Fin m × Fin m :=
       { toFun := fun z ↦ (hval0 z, hval1 z)
         invFun := fun p s ↦
-          if h : s.1 = i₀ then cast (hZ0.symm.trans (congrArg Z h.symm)) p.1
+          if h : s.val = i₀ then cast (hZ0.symm.trans (congrArg Z h.symm)) p.1
           else
-            have h1s : s.1 = i₁ := by
-              have hs : s.1 ∈ ({i₀, i₁} : Finset (Fin N)) := hcell0 ▸ s.2
+            have h1s : s.val = i₁ := by
+              have hs : s.val ∈ ({i₀, i₁} : Finset (Fin N)) := hcell0 ▸ s.property
               rw [Finset.mem_insert, Finset.mem_singleton] at hs
               exact hs.resolve_left h
             cast (hZ1.symm.trans (congrArg Z h1s.symm)) p.2
@@ -165,32 +166,32 @@ theorem exists_depth_one_ring_protocol_schmidtRank {N m : ℕ} (hN : 2 ≤ N) (h
   let L : Layer (Geometry.ring N) KrausGate X Z :=
     { cells := {i₀}
       pairwiseDisjoint := by simp
-      gate := fun b ↦ (Finset.mem_singleton.mp b.2).symm ▸ gate0
-      onsite := fun s ↦ KrausFamily.single (Matrix.of fun (_ : Z s.1) (_ : X s.1) ↦ (1 : ℂ)) }
+      gate := fun b ↦ (Finset.mem_singleton.mp b.property).symm ▸ gate0
+      onsite := fun s ↦ KrausFamily.single (Matrix.of fun (_ : Z s.val) (_ : X s.val) ↦ (1 : ℂ)) }
   have hL_tp : L.Forall KrausGate.ev KrausFamily.IsTP := by
     refine ⟨fun b ↦ ?_, fun s ↦ ?_⟩
-    · have hb : b.1 = i₀ := Finset.mem_singleton.mp b.2
+    · have hb : b.val = i₀ := Finset.mem_singleton.mp b.property
       have hsub : b = ⟨i₀, Finset.mem_singleton_self i₀⟩ := Subtype.ext hb
       subst hsub
       exact hgate0_tp
-    · have hnot : ¬ (s.1.val = 0 ∨ s.1.val = 1) := by
+    · have hnot : ¬ (s.val.val = 0 ∨ s.val.val = 1) := by
         rintro (h | h)
-        · apply s.2
+        · apply s.property
           rw [Finset.mem_biUnion]
           exact ⟨i₀, Finset.mem_singleton_self i₀, by
             rw [hcell0]; exact Finset.mem_insert.mpr (Or.inl (Fin.ext h))⟩
-        · apply s.2
+        · apply s.property
           rw [Finset.mem_biUnion]
           exact ⟨i₀, Finset.mem_singleton_self i₀, by
             rw [hcell0]
             exact Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr (Fin.ext h)))⟩
-      have hZs : Z s.1 = Unit := by simp only [Z, bellOutputBasis, ite_eq_right hnot]
-      let _ : Unique (Z s.1) := hZs ▸ inferInstanceAs (Unique Unit)
+      have hZs : Z s.val = Unit := by simp only [Z, bellOutputBasis, ite_eq_right hnot]
+      let _ : Unique (Z s.val) := hZs ▸ inferInstanceAs (Unique Unit)
       change (L.onsite s).IsTP
       rw [KrausFamily.isTP_iff_effect_eq_one, KrausFamily.effect]
       change ∑ _ : Unit,
-        (Matrix.of fun (_ : Z s.1) (_ : X s.1) ↦ (1 : ℂ))ᴴ *
-          (Matrix.of fun (_ : Z s.1) (_ : X s.1) ↦ (1 : ℂ)) = 1
+        (Matrix.of fun (_ : Z s.val) (_ : X s.val) ↦ (1 : ℂ))ᴴ *
+          (Matrix.of fun (_ : Z s.val) (_ : X s.val) ↦ (1 : ℂ)) = 1
       rw [Fintype.sum_unique]
       ext u v
       have huv : u = v := Subsingleton.elim _ _
@@ -202,7 +203,7 @@ theorem exists_depth_one_ring_protocol_schmidtRank {N m : ℕ} (hN : 2 ≤ N) (h
   let Ω : EuclideanSpace ℂ (Config Z) := WithLp.toLp 2 Ωv
   let _ : Unique (Config X) := ⟨⟨fun _ ↦ ()⟩, fun f ↦ funext fun _ ↦ rfl⟩
   let hLcell : Unique L.cells :=
-    ⟨⟨⟨i₀, Finset.mem_singleton_self i₀⟩⟩, fun b ↦ Subtype.ext (Finset.mem_singleton.mp b.2)⟩
+    ⟨⟨⟨i₀, Finset.mem_singleton_self i₀⟩⟩, fun b ↦ Subtype.ext (Finset.mem_singleton.mp b.property)⟩
   let hLidx : Unique L.Index :=
     ⟨⟨(fun b ↦ by
         have hb : b = ⟨i₀, Finset.mem_singleton_self i₀⟩ := hLcell.uniq b
@@ -277,7 +278,8 @@ theorem exists_depth_one_ring_protocol_schmidtRank {N m : ℕ} (hN : 2 ≤ N) (h
   have hΩ_rank : cutSchmidtRank ({i₀} : Finset (Fin N)) (WithLp.ofLp Ω) = m := by
     let eL : RegionConfig Z ({i₀} : Finset (Fin N)) ≃ Fin m :=
       { toFun := fun zL ↦ cast hZ0 (zL ⟨i₀, Finset.mem_singleton_self i₀⟩)
-        invFun := fun a s ↦ cast (hZ0.symm.trans (congrArg Z (Finset.mem_singleton.mp s.2).symm)) a
+        invFun := fun a s ↦ cast (hZ0.symm.trans
+            (congrArg Z (Finset.mem_singleton.mp s.prop).symm)) a
         left_inv := fun zL ↦ by
           funext ⟨s, hs⟩
           obtain rfl : s = i₀ := Finset.mem_singleton.mp hs
@@ -286,14 +288,14 @@ theorem exists_depth_one_ring_protocol_schmidtRank {N m : ℕ} (hN : 2 ≤ N) (h
     let eR : ComplConfig Z ({i₀} : Finset (Fin N)) ≃ Fin m :=
       { toFun := fun zR ↦ cast hZ1 (zR ⟨i₁, by simp [hne01.symm]⟩)
         invFun := fun b s ↦
-          if h1s : s.1 = i₁ then cast (h1s ▸ hZ1.symm) b
+          if h1s : s.val = i₁ then cast (h1s ▸ hZ1.symm) b
           else
-            have h0s : s.1 ≠ i₀ := Finset.mem_singleton.not.mp s.2
-            have hnot : ¬ (s.1.val = 0 ∨ s.1.val = 1) := by
+            have h0s : s.val ≠ i₀ := Finset.mem_singleton.not.mp s.property
+            have hnot : ¬ (s.val.val = 0 ∨ s.val.val = 1) := by
               rintro (h | h)
               · exact h0s (Fin.ext h)
               · exact h1s (Fin.ext h)
-            cast (show Z s.1 = Unit by simp only [Z, bellOutputBasis, ite_eq_right hnot]).symm ()
+            cast (show Z s.val = Unit by simp only [Z, bellOutputBasis, ite_eq_right hnot]).symm ()
         left_inv := fun zR ↦ by
           funext ⟨s, hs⟩
           have h0s : s ≠ i₀ := Finset.mem_singleton.not.mp hs
@@ -391,12 +393,12 @@ theorem portRing_depth_lower_bound_of_product_input {N W d m : ℕ} [NeZero W]
       cutSchmidtRank ({i₀} : Finset (Fin N))
         (basisInclusion (Function.Embedding.piCongrRight a) *ᵥ Ω) := by
     let eL : RegionConfig Y A ≃ RegionConfig (blockSystem Prod.fst Y) ({i₀} : Finset (Fin N)) :=
-      { toFun := fun yA i w ↦ yA ⟨w.1, Finset.mem_product.mpr
+      { toFun := fun yA i w ↦ yA ⟨w.val, Finset.mem_product.mpr
           ⟨by
-            have hwi : w.1.1 = i.1 := (mem_blockPreimage_singleton Prod.fst).mp w.2
-            exact hwi.symm ▸ i.2, Finset.mem_univ _⟩⟩
-        invFun := fun bA w ↦ bA ⟨w.1.1, (Finset.mem_product.mp w.2).1⟩
-          ⟨w.1, (mem_blockPreimage_singleton Prod.fst).mpr rfl⟩
+            have hwi : w.val.1 = i.val := (mem_blockPreimage_singleton Prod.fst).mp w.property
+            exact hwi.symm ▸ i.property, Finset.mem_univ _⟩⟩
+        invFun := fun bA w ↦ bA ⟨w.val.1, (Finset.mem_product.mp w.property).1⟩
+          ⟨w.val, (mem_blockPreimage_singleton Prod.fst).mpr rfl⟩
         left_inv := fun _ ↦ rfl
         right_inv := fun bA ↦ by
           funext ⟨i, hi⟩ ⟨w, hw⟩
@@ -404,13 +406,13 @@ theorem portRing_depth_lower_bound_of_product_input {N W d m : ℕ} [NeZero W]
           cases hwi
           rfl }
     let eR : ComplConfig Y A ≃ ComplConfig (blockSystem Prod.fst Y) ({i₀} : Finset (Fin N)) :=
-      { toFun := fun yC i w ↦ yC ⟨w.1, fun hmem ↦ i.2 (by
+      { toFun := fun yC i w ↦ yC ⟨w.val, fun hmem ↦ i.property (by
           have h1 := (Finset.mem_product.mp hmem).1
-          have h2 : w.1.1 = i.1 := (mem_blockPreimage_singleton Prod.fst).mp w.2
+          have h2 : w.val.1 = i.val := (mem_blockPreimage_singleton Prod.fst).mp w.property
           rwa [← h2])⟩
         invFun := fun bC w ↦
-          bC ⟨w.1.1, fun hi ↦ w.2 (Finset.mem_product.mpr ⟨hi, Finset.mem_univ _⟩)⟩
-            ⟨w.1, (mem_blockPreimage_singleton Prod.fst).mpr rfl⟩
+          bC ⟨w.val.1, fun hi ↦ w.property (Finset.mem_product.mpr ⟨hi, Finset.mem_univ _⟩)⟩
+            ⟨w.val, (mem_blockPreimage_singleton Prod.fst).mpr rfl⟩
         left_inv := fun _ ↦ rfl
         right_inv := fun bC ↦ by
           funext ⟨i, hi⟩ ⟨w, hw⟩

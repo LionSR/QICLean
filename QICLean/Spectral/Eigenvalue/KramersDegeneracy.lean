@@ -134,7 +134,8 @@ theorem two_le_finrank_eigenspace_of_linearIndependent_pair {A : Matrix n n ℂ}
     2 ≤ Module.finrank ℂ (Module.End.eigenspace (Matrix.toLin' A) μ) := by
   have hmem : ∀ i : Fin 2, ![u, v] i ∈ Module.End.eigenspace (Matrix.toLin' A) μ := by
     intro i
-    fin_cases i <;> rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] <;>
+    fin_cases i <;> rw [Module.End.mem_eigenspace_iff,
+        Matrix.toLin'_apply', Matrix.mulVecLin_apply] <;>
       simpa using ‹_›
   have hLIsub : LinearIndependent ℂ fun i : Fin 2 => (⟨![u, v] i, hmem i⟩ :
       Module.End.eigenspace (Matrix.toLin' A) μ) :=
@@ -151,7 +152,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 private theorem conj_eq_self_of_hasEigenvalue {H : Matrix n n ℂ} (hH : H.IsHermitian) {μ : ℂ}
     (hμ : Module.End.HasEigenvalue (Matrix.toLin' H) μ) : (starRingEnd ℂ) μ = μ := by
   have hspec : μ ∈ spectrum ℂ H := by
-    rw [← Matrix.spectrum_toLin']
+    rw [← Matrix.spectrum_mulVecLin]
     exact Module.End.hasEigenvalue_iff_mem_spectrum.mp hμ
   rw [hH.spectrum_eq_image_range] at hspec
   obtain ⟨r, -, rfl⟩ := hspec
@@ -208,7 +209,8 @@ theorem two_le_finrank_eigenspace_of_intertwiner_mulVec_star_ne_zero {H A : Matr
     2 ≤ Module.finrank ℂ (Module.End.eigenspace (Matrix.toLin' H) μ) := by
   have hμev : Module.End.HasEigenvalue (Matrix.toLin' H) μ :=
     Module.End.hasEigenvalue_of_hasEigenvector <| Module.End.hasEigenvector_iff.mpr
-      ⟨Module.End.mem_eigenspace_iff.mpr (by rw [Matrix.toLin'_apply]; exact hψ), hψne⟩
+      ⟨Module.End.mem_eigenspace_iff.mpr
+          (by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hψ), hψne⟩
   have hconj : (starRingEnd ℂ) μ = μ := conj_eq_self_of_hasEigenvalue hH hμev
   have hφ : H *ᵥ (A *ᵥ star ψ) = μ • (A *ᵥ star ψ) :=
     hH.mulVec_star_intertwiner_of_mul_eq_mul_transpose hHA hψ hconj
@@ -239,7 +241,7 @@ theorem two_le_finrank_eigenspace_of_antisymmetric_isUnit {H A : Matrix n n ℂ}
   obtain ⟨ψ, hψmem, hψne⟩ := hμ.exists_hasEigenvector
   have hψ : H *ᵥ ψ = μ • ψ := by
     have h := Module.End.mem_eigenspace_iff.mp hψmem
-    rwa [Matrix.toLin'_apply] at h
+    rwa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h
   have hAψ : A *ᵥ star ψ ≠ 0 := by
     intro hzero
     obtain ⟨u, hu⟩ := hAunit
@@ -307,7 +309,7 @@ theorem two_le_finrank_eigenspace_of_antiunitary
   obtain ⟨ψ, hψmem, hψne⟩ := hμ.exists_hasEigenvector
   have hψ : H *ᵥ ψ = μ • ψ := by
     have := Module.End.mem_eigenspace_iff.mp hψmem
-    rwa [Matrix.toLin'_apply] at this
+    rwa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
   have hconj : star μ = μ := by
     simpa using conj_eq_self_of_hasEigenvalue hH hμ
   let φ : n → ℂ := T ψ
@@ -393,14 +395,14 @@ theorem ProjectiveRepresentation.finrank_eigenspace_ne_one_of_commute
     intro g
     have hc : Commute (Matrix.toLin' Λ) (Matrix.toLin' (ρ.X g : Matrix (Fin D) (Fin D) ℂ)) :=
       (hΛ g).map (Matrix.toLinAlgEquiv' (R := ℂ) (n := Fin D))
-    exact Module.End.mapsTo_genEigenspace_of_comm hc μ 1 v.2
+    exact Module.End.mapsTo_genEigenspace_of_comm hc μ 1 v.property
   choose c hc using fun g => hspan ⟨_, hmaps g⟩
   have hv0' : (v : Fin D → ℂ) ≠ 0 := fun h => hv0 (Subtype.ext h)
   have hcv : ∀ g, (ρ.X g : Matrix (Fin D) (Fin D) ℂ).mulVec (v : Fin D → ℂ) =
       c g • (v : Fin D → ℂ) := by
     intro g
     have := congrArg Subtype.val (hc g)
-    simpa [Matrix.toLin'_apply] using this.symm
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this.symm
   have hc0 : ∀ g, c g ≠ 0 := by
     intro g hg
     apply hv0'

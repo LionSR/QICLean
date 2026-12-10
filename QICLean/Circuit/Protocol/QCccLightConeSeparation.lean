@@ -174,7 +174,7 @@ private theorem bijective_singleSiteOutcome {S : Type} [DecidableEq S] (Γ : Geo
   let L := singleSiteMeasureLayer (Y := Y) Γ s₀
   refine ⟨fun ⟨_, _⟩ ⟨_, _⟩ hij ↦ ?_, fun u ↦ ?_⟩
   · congr 1
-    · funext b; exact (Finset.notMem_empty b.1 b.2).elim
+    · funext b; exact (Finset.notMem_empty b.val b.property).elim
     · funext ⟨t, ht⟩
       by_cases hts : t = s₀
       · subst hts
@@ -184,7 +184,7 @@ private theorem bijective_singleSiteOutcome {S : Type} [DecidableEq S] (Γ : Geo
           dsimp only [L, singleSiteMeasureLayer, Layer.ofOnsite]
           rw [ite_eq_right hts]; exact inferInstanceAs (Subsingleton Unit)
         exact Subsingleton.elim _ _
-  · refine ⟨⟨fun b ↦ (Finset.notMem_empty b.1 b.2).elim, fun ⟨t, _⟩ ↦
+  · refine ⟨⟨fun b ↦ (Finset.notMem_empty b.val b.property).elim, fun ⟨t, _⟩ ↦
       if hts : t = s₀ then cast (by subst hts; simp [singleSiteMeasureLayer, Layer.ofOnsite,
         KrausFamily.measure]) u
       else cast (by simp [singleSiteMeasureLayer, Layer.ofOnsite, hts,
@@ -205,6 +205,7 @@ end AuxiliaryLemmas
 
 section DepthZeroFeedforwardCounterexample
 
+set_option linter.longDeclaration false in
 /-- **Minimal `k = 1, ℓ = 0` classical-feedforward violation of light-cone factorization on
 `portRing`.**
 For every `N ≥ 2`, `W ≥ 1`, `d ≥ 2`, every ancilla set `D`, and every site `j ≠ 0`, a `1`-block
@@ -365,7 +366,7 @@ theorem exists_isQCccBlock_depth_zero_correlated_portRing {N W d : ℕ} (hN : 2 
     simp only [Φ, LinearMap.comp_apply, Circuit.map_done, LinearMap.id_apply, hprep]
     have hc : cLocc = (Circuit.ofLayer L₁).comp (Circuit.step L₂ next) :=
       Circuit.step_eq_ofLayer_comp L₁ (fun _ _ ↦ rfl)
-        ⟨fun b ↦ (Finset.notMem_empty b.1 b.2).elim, fun _ ↦ ()⟩
+        ⟨fun b ↦ (Finset.notMem_empty b.val b.property).elim, fun _ ↦ ()⟩
     have hL1 : (Circuit.ofLayer L₁).map KrausGate.ev (Matrix.single y0 y0 1) =
         vecMulVec (Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1))
           (star (Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1))) := by

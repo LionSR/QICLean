@@ -38,6 +38,7 @@ open UnblockPort
 section FullLayer
 variable {M q d : ℕ} [NeZero d]
 
+set_option linter.longDeclaration false in
 private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
     (L : Layer (Geometry.ring M) KrausGate (BlkQ M q d) (BlkQ M q d))
     (hL : L.Forall KrausGate.ev KrausFamily.IsTP) (dir : Fin M → Bool)
@@ -74,8 +75,8 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
     (((PermCirc.site d (recodeSigma (M := M) hq)).comp gR.2.1).comp rBnd.2.1).weaken (by omega)
       (by simp only [Finset.card_univ, Fintype.card_fin, zero_add]; omega) rfl
   let hostOf : L.Block → Fin (M * q)
-    | .inl b => leftSite M q hq (finRotate M b.1)
-    | .inr j => anchor M q hq dir j.1
+    | .inl b => leftSite M q hq (finRotate M b.val)
+    | .inr j => anchor M q hq dir j.val
   have hhost_inj : Function.Injective hostOf := fun β₁ β₂ h ↦ by
     have hd := congrArg Fin.divNat h; match β₁, β₂ with
     | .inl b₁, .inl b₂ =>
@@ -83,11 +84,11 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
       exact congrArg Sum.inl (Subtype.ext ((finRotate M).injective hd))
     | .inl b₁, .inr j₂ =>
       simp only [hostOf, divNat_blockSite, divNat_anchor] at hd
-      exact (j₂.2 (Finset.mem_biUnion.mpr ⟨b₁.1, b₁.2,
+      exact (j₂.property (Finset.mem_biUnion.mpr ⟨b₁.val, b₁.property,
         hd ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _)⟩)).elim
     | .inr j₁, .inl b₂ =>
       simp only [hostOf, divNat_blockSite, divNat_anchor] at hd
-      exact (j₁.2 (Finset.mem_biUnion.mpr ⟨b₂.1, b₂.2,
+      exact (j₁.property (Finset.mem_biUnion.mpr ⟨b₂.val, b₂.property,
         hd.symm ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _)⟩)).elim
     | .inr j₁, .inr j₂ =>
       simp only [hostOf, divNat_anchor] at hd; exact congrArg Sum.inr (Subtype.ext hd)
@@ -100,23 +101,23 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
     | inl b =>
       have hm := L.mem_region_blockOf j; rw [hbo] at hm
       rcases Finset.mem_insert.mp hm with h1 | h1
-      · rw [h1, anchor_eq_ite, (hC_dir b.1 b.2).1, ite_eq_left rfl,
-          ite_eq_left (Finset.mem_image_of_mem _ b.2), divNat_blockSite]
+      · rw [h1, anchor_eq_ite, (hC_dir b.val b.property).1, ite_eq_left rfl,
+          ite_eq_left (Finset.mem_image_of_mem _ b.property), divNat_blockSite]
       · have hj := Finset.mem_singleton.mp h1
         have hnot : anchor M q hq dir j ∉ L.cells.image (rightSite M q hq) := fun hm ↦ by
           obtain ⟨b', hb', hEq⟩ := Finset.mem_image.mp hm
-          exact ring_finRotate_notMem (hM_of ⟨b.1, b.2⟩) L.pairwiseDisjoint b.1 b.2
+          exact ring_finRotate_notMem (hM_of ⟨b.val, b.prop⟩) L.pairwiseDisjoint b.val b.prop
             ((by simpa [divNat_blockSite, divNat_anchor, hj] using congrArg Fin.divNat hEq :
-              b' = finRotate M b.1) ▸ hb')
-        rw [ite_eq_right hnot, hj, anchor_eq_ite, (hC_dir b.1 b.2).2]; rfl
+              b' = finRotate M b.val) ▸ hb')
+        rw [ite_eq_right hnot, hj, anchor_eq_ite, (hC_dir b.val b.property).2]; rfl
     | inr k =>
       have hm := L.mem_region_blockOf j; rw [hbo] at hm
-      have hjk : j = k.1 := Finset.mem_singleton.mp hm
+      have hjk : j = k.val := Finset.mem_singleton.mp hm
       have hnot : anchor M q hq dir j ∉ L.cells.image (rightSite M q hq) := fun hm ↦ by
         obtain ⟨b', hb', hEq⟩ := Finset.mem_image.mp hm
-        exact k.2 (Finset.mem_biUnion.mpr ⟨b', hb',
+        exact k.property (Finset.mem_biUnion.mpr ⟨b', hb',
           (by simpa [divNat_blockSite, divNat_anchor, hjk] using congrArg Fin.divNat hEq :
-            b' = k.1) ▸ Finset.mem_insert_self _ _⟩)
+            b' = k.val) ▸ Finset.mem_insert_self _ _⟩)
       rw [ite_eq_right hnot, hjk]
   have hR_host (β : L.Block) (s : Fin (M * q)) :
       (τ (s, 0)).1 = hostOf β ↔ Fin.divNat s ∈ L.region β := by
@@ -135,8 +136,9 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
       (QWire M q d) (QWire M q d) :=
     Layer.ofCells ((Finset.univ : Finset (Fin (M * q))).map inlCell)
       (pairwiseDisjoint_inl Finset.univ)
-      fun b ↦ (show b.1 = inlCell (Sum.elim id id b.1) by
-        obtain ⟨p, -, hp⟩ := Finset.mem_map.mp b.2; rw [← hp]; rfl) ▸ midGate (Sum.elim id id b.1)
+      fun b ↦ (show b.val = inlCell (Sum.elim id id b.val) by
+        obtain ⟨p, -, hp⟩ := Finset.mem_map.mp b.prop; rw [← hp]; rfl) ▸
+          midGate (Sum.elim id id b.val)
   have hmid_TP : midLayer.Forall KrausGate.ev KrausFamily.IsTP :=
     Layer.forall_ofCells _ (KrausFamily.isUnitary_single (one_mem _)).isTP _ _ _ fun ⟨b, hb⟩ ↦ by
       obtain ⟨p, -, rfl⟩ := Finset.mem_map.mp hb; change (midGate p).IsTP; dsimp only [midGate]
@@ -153,7 +155,7 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
   have hmid_off : midLayer.IsUnitaryOff D := ⟨fun ⟨b, hb⟩ _ hdis ↦ by
     obtain ⟨p, -, rfl⟩ := Finset.mem_map.mp hb; obtain ⟨w, hw⟩ := hD p
     exact (Finset.disjoint_left.mp hdis (mem_cell_inlCell.mpr rfl : (p, w) ∈ _) hw).elim,
-    fun s _ ↦ (s.2 (Finset.mem_biUnion.mpr ⟨inlCell s.1.1,
+    fun s _ ↦ (s.property (Finset.mem_biUnion.mpr ⟨inlCell s.val.1,
       Finset.mem_map_of_mem _ (Finset.mem_univ _), mem_cell_inlCell.mpr rfl⟩)).elim⟩
   let c := r.fwd.comp ((Circuit.ofLayer midLayer).comp r.bwd)
   refine ⟨c, r.f_ub.comp ((Circuit.isUnbranched_ofLayer midLayer).comp r.b_ub),
@@ -185,11 +187,11 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
   simp only [LinearMap.comp_apply, Matrix.singleLinearMap_apply, c, Circuit.map_comp,
     portEnc_single, r.f_map, r.b_map, sitePermOp_conj_single, sitePermOp_conj_entry,
     Circuit.map_ofLayer, Layer.map_matrixUnit_apply, portEnc_apply]
-  have hfree : IsEmpty midLayer.Free := ⟨fun s ↦ s.2 (Finset.mem_biUnion.mpr
-    ⟨inlCell s.1.1, Finset.mem_map_of_mem _ (Finset.mem_univ _), mem_cell_inlCell.mpr rfl⟩)⟩
+  have hfree : IsEmpty midLayer.Free := ⟨fun s ↦ s.property (Finset.mem_biUnion.mpr
+    ⟨inlCell s.val.1, Finset.mem_map_of_mem _ (Finset.mem_univ _), mem_cell_inlCell.mpr rfl⟩)⟩
   rw [Fintype.prod_eq_one _ fun s ↦ (hfree.false s).elim, mul_one]
   let eCell : Fin (M * q) ≃ midLayer.cells :=
-    ⟨fun p ↦ ⟨inlCell p, Finset.mem_map_of_mem _ (Finset.mem_univ p)⟩, fun b ↦ Sum.elim id id b.1,
+    ⟨fun p ↦ ⟨inlCell p, Finset.mem_map_of_mem _ (Finset.mem_univ p)⟩, fun b ↦ Sum.elim id id b.val,
      fun _ ↦ rfl, fun ⟨b, hb⟩ ↦ by obtain ⟨p, -, rfl⟩ := Finset.mem_map.mp hb; rfl⟩
   rw [← eCell.prod_comp]
   simp only [AlgEquiv.toLinearMap_apply, reindexAlgEquiv_single]
@@ -205,12 +207,13 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
           KrausFamily (RegionConfig (BlkQ M q d) (L.region h.choose))
             (RegionConfig (BlkQ M q d) (L.region h.choose))).map
           (Matrix.single
-            (fun v : L.region h.choose ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x v.1)
-            (fun v : L.region h.choose ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x' v.1) 1)
+            (fun v : L.region h.choose ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x v.val)
+            (fun v : L.region h.choose ↦
+                (blockConfigEquiv Fin.divNat (QSite M q d)).symm x' v.val) 1)
           (fun v : L.region h.choose ↦
-            (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) v.1)
+            (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) v.val)
           (fun v : L.region h.choose ↦
-            (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y' (s, 0)) v.1)
+            (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y' (s, 0)) v.val)
       else 1 := by
     change (midGate p).map _ _ _ = _; dsimp only [midGate]
     by_cases h : ∃ β : L.Block, hostOf β = p
@@ -254,11 +257,11 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
   · rw [ite_eq_left hall, ite_eq_left hall, one_mul]
     rw [← Fintype.prod_subtype_mul_prod_subtype (fun p ↦ ∃ β : L.Block, hostOf β = p),
       Fintype.prod_eq_one (f := fun p : {p : Fin (M * q) // ¬∃ β : L.Block, hostOf β = p} ↦ _)
-        fun p ↦ dite_eq_right p.2, mul_one]
+        fun p ↦ dite_eq_right p.property, mul_one]
     let eH : L.Block ≃ {p : Fin (M * q) // ∃ β : L.Block, hostOf β = p} :=
-      ⟨fun β ↦ ⟨hostOf β, β, rfl⟩, fun p ↦ p.2.choose,
+      ⟨fun β ↦ ⟨hostOf β, β, rfl⟩, fun p ↦ p.property.choose,
        fun β ↦ hhost_inj (⟨β, rfl⟩ : ∃ β', hostOf β' = hostOf β).choose_spec,
-       fun p ↦ Subtype.ext p.2.choose_spec⟩
+       fun p ↦ Subtype.ext p.property.choose_spec⟩
     rw [← eH.prod_comp, Fintype.prod_sum_type]; congr 1
     · refine Fintype.prod_congr _ _ fun b ↦ ?_
       change (if h : ∃ β, hostOf β = hostOf (.inl b) then _ else 1) = _
@@ -268,18 +271,19 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
             KrausFamily (RegionConfig (BlkQ M q d) (L.region β))
               (RegionConfig (BlkQ M q d) (L.region β))).map
             (Matrix.single
-              (fun v : L.region β ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x v.1)
-              (fun v : L.region β ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x' v.1) 1)
+              (fun v : L.region β ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x v.val)
+              (fun v : L.region β ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x' v.val) 1)
             (fun v : L.region β ↦
-              (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) v.1)
+              (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) v.val)
             (fun v : L.region β ↦
-              (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y' (s, 0)) v.1) =
+              (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y' (s, 0)) v.val) =
           (L.gateFamily KrausGate.ev b).map
             (Matrix.single
-              (fun v ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x v.1)
-              (fun v ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x' v.1) 1)
-            (fun v ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) v.1)
-            (fun v ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y' (s, 0)) v.1) := by
+              (fun v ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x v.val)
+              (fun v ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x' v.val) 1)
+            (fun v ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) v.val)
+            (fun v ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm
+                (fun s ↦ y' (s, 0)) v.val) := by
         rintro _ rfl; rfl
       exact hgen _ (hhost_inj (⟨.inl b, rfl⟩ : ∃ β', hostOf β' = hostOf (.inl b)).choose_spec)
     · refine Fintype.prod_congr _ _ fun s ↦ ?_
@@ -290,17 +294,17 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
             KrausFamily (RegionConfig (BlkQ M q d) (L.region β))
               (RegionConfig (BlkQ M q d) (L.region β))).map
             (Matrix.single
-              (fun v : L.region β ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x v.1)
-              (fun v : L.region β ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x' v.1) 1)
+              (fun v : L.region β ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x v.val)
+              (fun v : L.region β ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x' v.val) 1)
             (fun v : L.region β ↦
-              (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) v.1)
+              (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) v.val)
             (fun v : L.region β ↦
-              (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y' (s, 0)) v.1) =
+              (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y' (s, 0)) v.val) =
           (L.onsite s).map
-            (Matrix.single ((blockConfigEquiv Fin.divNat (QSite M q d)).symm x s.1)
-              ((blockConfigEquiv Fin.divNat (QSite M q d)).symm x' s.1) 1)
-            ((blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) s.1)
-            ((blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y' (s, 0)) s.1) := by
+            (Matrix.single ((blockConfigEquiv Fin.divNat (QSite M q d)).symm x s.val)
+              ((blockConfigEquiv Fin.divNat (QSite M q d)).symm x' s.val) 1)
+            ((blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) s.val)
+            ((blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y' (s, 0)) s.val) := by
         rintro _ rfl
         simp only [KrausFamily.map_matrixUnit_apply, Layer.blockKraus]
         exact Fintype.sum_equiv (Equiv.refl _) _ _ fun _ ↦ rfl
@@ -336,10 +340,12 @@ theorem exists_unblock_portRing_oneBlock_layer (hq : 1 ≤ q)
               (blockConfigEquiv Fin.divNat (Qudits (Fin (M * q)) d)).symm).toLinearMap) := by
   let L : Layer (Geometry.ring M) KrausGate (BlkQ M q d) (BlkQ M q d) := Layer.ofOnsite o
   obtain ⟨c, hub, hTP, hU, hoff, hdim, hdep, hgc, hm⟩ :=
-    exists_unblock_full_layer_aux hq L ⟨fun c ↦ absurd c.2 (Finset.notMem_empty _), fun s ↦ ho s.1⟩
+    exists_unblock_full_layer_aux hq L ⟨fun c ↦ absurd c.prop (Finset.notMem_empty _),
+        fun s ↦ ho s.val⟩
       (fun _ ↦ false) (fun h ↦ absurd h Finset.not_nonempty_empty)
       (fun _ hc ↦ absurd hc (Finset.notMem_empty _)) D hD
-  exact ⟨c, hub, hTP, fun hoU ↦ hU ⟨fun c ↦ absurd c.2 (Finset.notMem_empty _), fun s ↦ hoU s.1⟩,
+  exact ⟨c, hub, hTP, fun hoU ↦ hU ⟨fun c ↦ absurd c.prop (Finset.notMem_empty _),
+        fun s ↦ hoU s.val⟩,
     hoff, hdim, by simpa [L, Layer.depth_ofOnsite] using hdep,
     by simpa [L, Layer.ofOnsite] using hgc, hm⟩
 
@@ -415,11 +421,11 @@ private noncomputable def parkedWireEmb (hq : 1 ≤ q) (dir : Fin M → Bool) {U
 
 private def unpackedWireEmb (hq : 1 ≤ q) {U : Fin M → Type} (e : ∀ j, U j ↪ Fin q → Fin d) :
     Config U ↪ Config (QWire M q d) :=
-  ⟨fun z w ↦ if w.2 = dataWire ⟨w.1.1 % q, Nat.mod_lt _ (by omega)⟩ then
-      e (Fin.divNat w.1) (z (Fin.divNat w.1)) ⟨w.1.1 % q, Nat.mod_lt _ (by omega)⟩ else 0,
+  ⟨fun z w ↦ if w.2 = dataWire ⟨w.1.val % q, Nat.mod_lt _ (by omega)⟩ then
+      e (Fin.divNat w.1) (z (Fin.divNat w.1)) ⟨w.1.val % q, Nat.mod_lt _ (by omega)⟩ else 0,
    fun z₁ z₂ h ↦ funext fun j ↦ (e j).injective <| funext fun r ↦ by
      have h1 := congrFun h (blockSite M q j r, dataWire r)
-     have hm : (⟨(blockSite M q j r).1 % q, Nat.mod_lt _ (by omega)⟩ : Fin q) = r :=
+     have hm : (⟨(blockSite M q j r).val % q, Nat.mod_lt _ (by omega)⟩ : Fin q) = r :=
        Fin.ext (mod_blockSite j r)
      simp only [hm, ↓reduceIte] at h1
      generalize hdiv : Fin.divNat (blockSite M q j r) = j' at h1
@@ -429,8 +435,8 @@ private def unpackedWireEmb (hq : 1 ≤ q) {U : Fin M → Type} (e : ∀ j, U j 
 private theorem unpackedWireEmb_apply (hq : 1 ≤ q) {U : Fin M → Type}
     (e : ∀ j, U j ↪ Fin q → Fin d) (z : Config U) (w : Fin (M * q) × Fin (2 * q + 1)) :
     unpackedWireEmb (d := d) hq e z w =
-      if w.2 = dataWire ⟨w.1.1 % q, Nat.mod_lt _ (by omega)⟩ then
-        e (Fin.divNat w.1) (z (Fin.divNat w.1)) ⟨w.1.1 % q, Nat.mod_lt _ (by omega)⟩ else 0 := rfl
+      if w.2 = dataWire ⟨w.1.val % q, Nat.mod_lt _ (by omega)⟩ then
+        e (Fin.divNat w.1) (z (Fin.divNat w.1)) ⟨w.1.val % q, Nat.mod_lt _ (by omega)⟩ else 0 := rfl
 
 private theorem parkedCodeMap_apply (hq : 1 ≤ q) (dir : Fin M → Bool)
     {U : Fin M → Type} [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)]
@@ -463,7 +469,8 @@ private theorem parkedWireEmb_apply (hq : 1 ≤ q) (dir : Fin M → Bool) {U : F
     (e : ∀ j, U j ↪ Fin q → Fin d) (z : Config U) (w : Fin (M * q) × Fin (2 * q + 1)) :
     parkedWireEmb (d := d) hq dir e z w =
       if h : ∃ j : Fin M, anchor M q hq dir j = w.1 then
-        if hr : 1 ≤ w.2.1 ∧ w.2.1 < 1 + q then e h.choose (z h.choose) ⟨w.2.1 - 1, by omega⟩ else 0
+        if hr : 1 ≤ w.2.val ∧ w.2.val < 1 + q then e h.choose (z h.choose)
+            ⟨w.2.val - 1, by omega⟩ else 0
       else 0 := by
   classical
   simp only [parkedWireEmb, Function.Embedding.trans_apply, Equiv.coe_toEmbedding,
@@ -472,12 +479,13 @@ private theorem parkedWireEmb_apply (hq : 1 ≤ q) (dir : Fin M → Bool) {U : F
   · rw [dite_eq_left h]
     simp only [parkedRegEmb, h, ↓reduceDIte, Function.Embedding.trans_apply,
       Equiv.coe_toEmbedding, blockFiberEquiv_apply, blockConfigEquiv_symm_apply]
-    change (if h' : 1 ≤ w.2.1 ∧ w.2.1 < 1 + q then some ⟨w.2.1 - 1, by omega⟩ else none).elim 0
+    change (if h' : 1 ≤ w.2.val ∧ w.2.val < 1 + q
+        then some ⟨w.2.val - 1, by omega⟩ else none).elim 0
       (e h.choose (z h.choose)) = _
     split_ifs <;> rfl
   · rw [dite_eq_right h]; simp only [parkedRegEmb, h, ↓reduceDIte]
-    change (if h' : 1 ≤ w.2.1 ∧ w.2.1 < 1 + q then
-        some (⟨w.2.1 - 1, by omega⟩ : Fin q) else none).elim 0 (fun _ ↦ 0) = 0
+    change (if h' : 1 ≤ w.2.val ∧ w.2.val < 1 + q then
+        some (⟨w.2.val - 1, by omega⟩ : Fin q) else none).elim 0 (fun _ ↦ 0) = 0
     split_ifs <;> rfl
 
 private theorem gather_unpacked_eq_parked (hq : 1 ≤ q) (dir : Fin M → Bool)
@@ -492,14 +500,14 @@ private theorem gather_unpacked_eq_parked (hq : 1 ≤ q) (dir : Fin M → Bool)
     have hw_eq : w = (anchor M q hq dir j, dataWire r) := Prod.ext hj.symm hr
     have hgw : w = g.1 (blockSite M q j r, dataWire r) := by
       rw [g.2.2, ite_eq_left (Finset.mem_univ j)]; exact hw_eq
-    have hr1 : 1 ≤ (dataWire r).1 ∧ (dataWire r).1 < 1 + q := by simp [dataWire]
+    have hr1 : 1 ≤ (dataWire r).val ∧ (dataWire r).val < 1 + q := by simp [dataWire]
     rw [hgw, Equiv.symm_apply_apply, ← hgw, hw_eq, parkedWireEmb_apply,
       dite_eq_left ⟨j, rfl⟩, dite_eq_left hr1, unpackedWireEmb_apply]
     have hch : (⟨j, rfl⟩ : ∃ j', anchor M q hq dir j' = anchor M q hq dir j).choose = j :=
       anchor_injective hq dir
         (⟨j, rfl⟩ : ∃ j', anchor M q hq dir j' = anchor M q hq dir j).choose_spec
-    have hr' : (⟨(dataWire r).1 - 1, by omega⟩ : Fin q) = r := by ext; simp [dataWire]
-    have hm : (⟨(blockSite M q j r).1 % q, Nat.mod_lt _ (by omega)⟩ : Fin q) = r :=
+    have hr' : (⟨(dataWire r).val - 1, by omega⟩ : Fin q) = r := by ext; simp [dataWire]
+    have hm : (⟨(blockSite M q j r).val % q, Nat.mod_lt _ (by omega)⟩ : Fin q) = r :=
       Fin.ext (mod_blockSite j r)
     rw [hch, hr']; simp only [hm, ↓reduceIte]
     generalize hdiv : Fin.divNat (blockSite M q j r) = j'
@@ -507,14 +515,14 @@ private theorem gather_unpacked_eq_parked (hq : 1 ≤ q) (dir : Fin M → Bool)
     rfl
   · have hL : parkedWireEmb (d := d) hq dir e z w = 0 := by
       rw [parkedWireEmb_apply]; split_ifs with h1 h2
-      · exact (h ⟨h1.choose, h1.choose_spec, ⟨w.2.1 - 1, by omega⟩,
+      · exact (h ⟨h1.choose, h1.choose_spec, ⟨w.2.val - 1, by omega⟩,
           by ext; dsimp only [dataWire]; omega⟩).elim
       · rfl
       · rfl
     have hR : unpackedWireEmb (d := d) hq e z (g.1.symm w) = 0 := by
       set u := g.1.symm w; rw [unpackedWireEmb_apply]
       split_ifs with hu
-      · exfalso; let j := Fin.divNat u.1; let r : Fin q := ⟨u.1.1 % q, Nat.mod_lt _ (by omega)⟩
+      · exfalso; let j := Fin.divNat u.1; let r : Fin q := ⟨u.1.val % q, Nat.mod_lt _ (by omega)⟩
         have hw := congrArg g.1
           (Prod.ext (blockSite_divNat_mod hq u.1).symm hu : u = (blockSite M q j r, dataWire r))
         rw [Equiv.apply_symm_apply, g.2.2, ite_eq_left (Finset.mem_univ j)] at hw
@@ -641,7 +649,7 @@ private theorem exists_unblock_port_parked (hM : 2 ≤ M) (hq : 1 ≤ q) {B : �
     have hdL : L.depth = if L.cells = ∅ then 0 else 1 := by
       by_cases h : L.cells = ∅
       · simp [Layer.depth, h]
-      · obtain ⟨b, hb⟩ := Finset.nonempty_iff_ne_empty.mpr h
+      · obtain ⟨b, hb⟩ := Finset.ne_empty_iff_nonempty.symm.mpr h
         rw [ite_eq_right h]
         exact ite_eq_left ⟨b, Finset.mem_filter.mpr ⟨hb, Geometry.ring_cost_pos b⟩⟩
     refine ⟨dL, d₂, ΦR ∘ₗ Ψ ∘ₗ ΦL, ?_, ((hΦL.comp hΨ).comp hΦR).mono le_rfl ?_,
@@ -714,7 +722,7 @@ theorem IsBoundedProtocol.unblock_portRing_direct {B T : ℕ} (hM : 2 ≤ M) (hq
        have key : ∀ t (ht : t ∈ blockPreimage Fin.divNat {j}) (_ : t = s),
            eW t (z₁ ⟨t, ht⟩) = eW t (z₂ ⟨t, ht⟩) → z₁ ⟨s, hs⟩ = z₂ ⟨s, hs⟩ := by
          rintro _ _ rfl h'; exact (eW _).injective h'
-       exact key _ _ hsr (congrFun heq ⟨s.1 % q, Nat.mod_lt _ (by omega)⟩)⟩
+       exact key _ _ hsr (congrFun heq ⟨s.val % q, Nat.mod_lt _ (by omega)⟩)⟩
   have hslot_eq {W : Fin (M * q) → Type} [∀ s, Fintype (W s)] [∀ s, DecidableEq (W s)]
       (eW : ∀ s, W s ↪ Fin d) :
       (Function.Embedding.piCongrRight fun s ↦ (eW s).trans (slotEmbedding hq d s)).trans

@@ -168,7 +168,8 @@ theorem commute_symBandMetric_iff (t : ℝ) (k : ℕ) (π π' : PYF V) :
         bandMetric n t k π' * bandMetric n t k π) * symProj (copyPerm (∀ v, Fin (n v)) k) = 0 := by
       refine Matrix.toLin'.injective (LinearMap.ext fun w => ?_)
       have hw := h _ (symProj_mulVec_mem _ w)
-      simp only [Matrix.toLin'_apply, map_zero, LinearMap.zero_apply, Matrix.sub_mul,
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, map_zero, LinearMap.zero_apply,
+          Matrix.sub_mul,
         Matrix.sub_mulVec, ← Matrix.mulVec_mulVec]
       rw [hw, sub_self]
     have hc : Commute (symProj (copyPerm (∀ v, Fin (n v)) k))

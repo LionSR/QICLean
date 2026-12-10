@@ -138,7 +138,7 @@ theorem wolf_lemma_6_3 [Fintype ι] [NeZero D]
       K hFull φ hφ i₀ μ hμ heig,
     fun hNotInv =>
       vecMulVec_eigenvector_mem_wordSpan_of_isNormal
-        K i₀ hFull (fun h => hNotInv (Matrix.isUnit_toLin'_iff.mp h)) hμ heig⟩
+        K i₀ hFull (fun h => hNotInv (Matrix.isUnit_mulVecLin_iff.mp h)) hμ heig⟩
 
 /-! ## Exact-span forms of the three bounds -/
 
@@ -215,7 +215,7 @@ theorem wordSpan_eq_top_of_mem_wordSpan_one_of_nonzero_eigenvalue
   · have hNotInvB : ¬ IsUnit (toLin' (B none)) := by
       intro h
       apply hInv
-      have h' : IsUnit (B none) := Matrix.isUnit_toLin'_iff.mp h
+      have h' : IsUnit (B none) := Matrix.isUnit_mulVecLin_iff.mp h
       simpa only [B, oneStepAugment_none] using h'
     have hVec : vectorSpreadSpan B φ (D - 1) = ⊤ :=
       vectorSpreadSpan_eq_top_of_isNormal_of_eigenvector

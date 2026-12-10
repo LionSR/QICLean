@@ -185,6 +185,7 @@ namespace Matrix
 
 variable {K m n k : Type*} [Field K] [Fintype n] [Fintype k]
 
+set_option linter.unusedFintypeInType false in
 /-- Contracting the last coordinate by a scalar functional does not increase rank. -/
 theorem rank_contract_right_le (M : Matrix m (n × k) K) (f : k → K) :
     Matrix.rank (fun i j => ∑ a : k, M i (j, a) * f a : Matrix m n K) ≤ M.rank := by
@@ -197,6 +198,7 @@ theorem rank_contract_right_le (M : Matrix m (n × k) K) (f : k → K) :
   rw [← hMQ]
   exact rank_mul_le_left M Q
 
+set_option linter.unusedFintypeInType false in
 /-- Contracting the first coordinate by a scalar functional does not increase rank. -/
 theorem rank_contract_left_le [Finite m] (M : Matrix (k × m) n K) (f : k → K) :
     Matrix.rank (fun i j => ∑ a : k, f a * M (a, i) j : Matrix m n K) ≤ M.rank := by
@@ -277,7 +279,7 @@ private theorem commute_constant_left_rightPolynomial
     (A : Matrix l l ℂ) (B : Polynomial (Matrix n n ℂ)) :
     Commute (Polynomial.C (A ⊗ₖ (1 : Matrix n n ℂ)))
       (B.map (rightKroneckerEmbed (m := l)).toRingHom) := by
-  exact Polynomial.ext fun s ↦ by
+  exact AddMonoidAlgebra.ext <| Finsupp.ext fun s ↦ by
     simp [Polynomial.coeff_C_mul, Polynomial.coeff_mul_C, Polynomial.coeff_map,
       rightKroneckerEmbed_apply, ← mul_kronecker_mul]
 
@@ -433,7 +435,7 @@ theorem operatorSchmidtRank_coeff_coeff_pow_left_add_right_le
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp hspan
   have hcoeff : ((F ^ (m + j)).coeff j).coeff s =
       ∑ d : E, c d • (G d).coeff s := by
-    simpa only [Polynomial.finsetSum_coeff, Polynomial.coeff_smul] using
+    simpa only [Polynomial.finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply] using
       congrArg (fun P : Polynomial (Matrix (l × n) (l × n) ℂ) ↦ P.coeff s) hc.symm
   rw [hcoeff]
   refine (operatorSchmidtRank_sum_le Finset.univ (fun d : E ↦ c d • (G d).coeff s)).trans ?_

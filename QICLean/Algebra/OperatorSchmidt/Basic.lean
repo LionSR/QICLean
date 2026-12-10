@@ -562,6 +562,7 @@ See arXiv:1903.05373, equation (1), and the product factors in ALVV,
 arXiv:1602.08828v2, Proposition 5.7.
 -/
 
+set_option linter.unusedFintypeInType false in
 /-- Pairing the row and column indices within each tensor factor turns
 operator Schmidt rank into ordinary matrix rank. This is the matrix-rank
 characterization of the decomposition in arXiv:1903.05373, equation (1). -/
@@ -580,7 +581,7 @@ theorem operatorSchmidtRank_eq_rank_realignment
     rfl
   rw [operatorSchmidtRank_eq_finrank_operatorBlockSpan]
   change Module.finrank R (operatorBlockSpan M) = C.rank
-  rw [Matrix.rank_eq_finrank_span_row, ← hspan]
+  rw [Matrix.finrank_span_range_row, ← hspan]
   exact (e.finrank_map_eq (operatorBlockSpan M)).symm
 
 /-- Exchanging the two finite tensor factors preserves operator Schmidt rank: the realignment

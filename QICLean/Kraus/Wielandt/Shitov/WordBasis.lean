@@ -158,12 +158,12 @@ theorem card_basicWords [WellFoundedLT ι] [Module.Finite F R] (A : ι → R) (n
       Module.finrank F (Submodule.span F (Set.range A) ^ n : Submodule F R) := by
   classical
   let B := {w : List ι | w.length = n ∧ IsBasicWord (F := F) A w}
-  have hli : LinearIndependent F (fun w : B => wordEval A w.1) := linearIndepOn_basicWords A n
+  have hli : LinearIndependent F (fun w : B => wordEval A w.val) := linearIndepOn_basicWords A n
   let : Finite B := hli.finite
   let : Fintype B := Fintype.ofFinite B
-  have hset : Set.range (fun w : B => wordEval A w.1) = wordEval A '' B := by
+  have hset : Set.range (fun w : B => wordEval A w.val) = wordEval A '' B := by
     ext x
-    exact ⟨fun ⟨w, hw⟩ => ⟨w.1, w.2, hw⟩, fun ⟨w, hw, hx⟩ => ⟨⟨w, hw⟩, hx⟩⟩
+    exact ⟨fun ⟨w, hw⟩ => ⟨w.val, w.property, hw⟩, fun ⟨w, hw, hx⟩ => ⟨⟨w, hw⟩, hx⟩⟩
   change Nat.card B = _
   rw [Nat.card_eq_fintype_card, ← finrank_span_eq_card hli, hset]
   dsimp only [B]

@@ -214,7 +214,8 @@ theorem neg_le_minEigenvalue_of_gershgorin
     simpa only [ψ, RCLike.real_smul_eq_coe_smul] using! hA.mulVec_eigenvectorBasis i
   have hev : Module.End.HasEigenvalue (Matrix.toLin' A) (hA.eigenvalues i : ℂ) :=
     Module.End.hasEigenvalue_of_hasEigenvector <| Module.End.hasEigenvector_iff.mpr
-      ⟨Module.End.mem_eigenspace_iff.mpr (by rw [Matrix.toLin'_apply]; exact hψ), hψne⟩
+      ⟨Module.End.mem_eigenspace_iff.mpr
+          (by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hψ), hψne⟩
   obtain ⟨k, hk⟩ := eigenvalue_mem_ball hev
   have hk' : ‖(hA.eigenvalues i : ℂ) - A k k‖ ≤
       ∑ j ∈ Finset.univ.erase k, ‖A k j‖ := by

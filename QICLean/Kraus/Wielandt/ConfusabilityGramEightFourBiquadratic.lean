@@ -201,6 +201,7 @@ theorem biquadratic_graph_connected_of_normalForm {T : Submodule ℂ Mat4}
 
 /-! ### Non-degenerate closure and degenerate \(4\text{B-}0\text{a}\) reduction -/
 
+set_option linter.longDeclaration false in
 /-- **Non-degenerate \(4\text{B-}0\text{a}\) biquadratic closure.** In the normalized
 \(4\text{B-}0\text{a}\) configuration with basis \(\{I_4, P^2, L, N\}\) of the \(4\)-dimensional
 rank-\(\ge 3\) Gram span \(T\), the \((2, 2)\)-biquadratic determinant

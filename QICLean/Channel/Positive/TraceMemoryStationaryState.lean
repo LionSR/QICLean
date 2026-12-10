@@ -164,7 +164,7 @@ theorem exists_measurable_stationary_channelPullback_state {θ : Ω → Ω}
   have hc := (T 0 ω).continuous.continuousAt.tendsto.comp (hw τ hτ)
   apply tendsto_nhds_unique hb'
   simpa only [Function.comp_def, channelPullbackWindow_shift hshift,
-    channelPullbackWindow_succ_terminal, Module.End.mul_apply,
+    channelPullbackWindow_succ_terminal, mul_apply_eq_comp,
     ContinuousLinearMap.coe_coe] using hc
 
 end MeasurableStates
@@ -197,7 +197,7 @@ theorem ae_stationary_state_eq_channelPullbackWindow_apply {θ : Ω ≃ᵐ Ω}
       _ = W[T] ω 0 (n + 1) (η ((back^[n + 1]) ω)) := by
         change channelPullbackWindow _ 0 n _ = channelPullbackWindow _ 0 (n + 1) _
         rw [show n + 1 = 1 + n by omega, channelPullbackWindow_add, channelTimeWindow,
-          channelTimeWindow, Nat.cast_zero, add_zero, mul_one, Module.End.mul_apply]
+          channelTimeWindow, Nat.cast_zero, add_zero, mul_one, mul_apply_eq_comp]
         rw [show n + 1 = 1 + n by omega] at hstep
         rw [hstep]
         rfl
@@ -266,7 +266,7 @@ theorem ae_stationary_state_eq_channelTimeWindow_apply {θ : Ω → Ω}
   | zero => simp [channelTimeWindow]
   | succ n ih =>
     rw [Function.iterate_succ_apply', hw n, hiter, ih, channelTimeWindow,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
     rfl
 
 /-- The forward replacement error to the stationary state at the shifted

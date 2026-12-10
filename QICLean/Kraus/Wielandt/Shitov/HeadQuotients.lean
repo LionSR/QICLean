@@ -62,8 +62,8 @@ theorem earlierColumns_mkQ_comp_eval_eq_zero {u v : List ι}
   change (earlierColumns A u).mkQ (wordEval A v x) = 0
   rw [← LinearMap.mem_ker, Submodule.ker_mkQ]
   let T := {w : List ι // w.length = u.length ∧ w < u}
-  change wordEval A v x ∈ ⨆ w : T, LinearMap.range (wordEval A w.1)
-  exact Submodule.mem_iSup_of_mem (p := fun w : T => LinearMap.range (wordEval A w.1))
+  change wordEval A v x ∈ ⨆ w : T, LinearMap.range (wordEval A w.val)
+  exact Submodule.mem_iSup_of_mem (p := fun w : T => LinearMap.range (wordEval A w.val))
     ⟨v, hlen, hlt⟩ ⟨x, rfl⟩
 
 /-- Full spanning in the successive column quotients implies full spanning
@@ -84,9 +84,9 @@ theorem pow_eq_top_of_spanning_head_quotients {h k N : ℕ}
       let C := earlierColumns A w
       have hprevious {f : Module.End F V} (hf : LinearMap.range f ≤ C) : f ∈ S ^ k := by
         let T := {v : List ι // v.length = w.length ∧ v < w}
-        have hmem := (mem_iSup_range_postcomp_iff (fun v : T => wordEval A v.1) f).mpr hf
-        have hle : (⨆ v : T, LinearMap.range (postcomp V (wordEval A v.1))) ≤ S ^ k :=
-          iSup_le fun v => ih v.1 (List.Shortlex.of_lex v.2.1 v.2.2) (v.2.1.trans hw)
+        have hmem := (mem_iSup_range_postcomp_iff (fun v : T => wordEval A v.val) f).mpr hf
+        have hle : (⨆ v : T, LinearMap.range (postcomp V (wordEval A v.val))) ≤ S ^ k :=
+          iSup_le fun v => ih v.val (List.Shortlex.of_lex v.prop.1 v.prop.2) (v.prop.1.trans hw)
         exact hle hmem
       rintro _ ⟨g, rfl⟩
       let f : Module.End F V := (wordEval A w).comp g

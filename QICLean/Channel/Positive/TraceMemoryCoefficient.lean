@@ -237,7 +237,7 @@ theorem traceMemoryCoefficient_list_prod_le (L : List (Module.End ℂ (Mat a)))
       have hT := hR T (by simp)
       have htail := ih (fun S hS => hR S (by simp [hS]))
       intro P hP
-      rw [List.prod_cons, Module.End.mul_apply]
+      rw [List.prod_cons, mul_apply_eq_comp]
       exact hT (htail hP)
   induction L with
   | nil =>

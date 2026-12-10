@@ -76,28 +76,30 @@ private theorem sum_range_odd_desc : ∀ q : ℕ, ∑ i ∈ Finset.range q, (2 *
 at consecutive sites `0, 1, ..., 2 * q - 1` have total `ℓ¹` distance at least `q ^ 2` from `h`
 (arXiv:2103.13367v3, Supplemental Material, `main.tex`, lines 287–289). -/
 theorem sq_le_initial_sitePotential {W : ℕ} (q : ℕ) (h : ℤ) (loc : Fin (2 * q) → ℤ × Fin W)
-    (hloc : ∀ i : Fin (2 * q), (loc i).1 = (i.1 : ℤ)) : q ^ 2 ≤ sitePotential h loc := by
+    (hloc : ∀ i : Fin (2 * q), (loc i).1 = (i.val : ℤ)) : q ^ 2 ≤ sitePotential h loc := by
   let e : Fin q ⊕ Fin q ≃ Fin (2 * q) :=
-    { toFun := Sum.elim (fun i ↦ ⟨i.1, by omega⟩) (fun i ↦ ⟨2 * q - 1 - i.1, by omega⟩)
-      invFun := fun k ↦ if hk : k.1 < q then .inl ⟨k.1, hk⟩ else .inr ⟨2 * q - 1 - k.1, by omega⟩
+    { toFun := Sum.elim (fun i ↦ ⟨i.val, by omega⟩) (fun i ↦ ⟨2 * q - 1 - i.val, by omega⟩)
+      invFun := fun k ↦ if hk : k.val < q then .inl ⟨k.val, hk⟩
+          else .inr ⟨2 * q - 1 - k.val, by omega⟩
       left_inv := fun x ↦ by
         cases x with
         | inl i => simp [i.isLt]
         | inr i =>
-          have hn : ¬(2 * q - 1 - i.1 < q) := by omega
+          have hn : ¬(2 * q - 1 - i.val < q) := by omega
           simp only [Sum.elim_inr, hn, ↓reduceDIte, Sum.inr.injEq]; ext; dsimp; omega
       right_inv := fun k ↦ by
-        by_cases hk : k.1 < q
+        by_cases hk : k.val < q
         · simp [hk]
         · simp only [hk, ↓reduceDIte, Sum.elim_inr]; ext; dsimp; omega }
   rw [sitePotential, ← e.sum_comp, Fintype.sum_sum_type, ← Finset.sum_add_distrib]
   calc q ^ 2 = ∑ i ∈ Finset.range q, (2 * (q - 1 - i) + 1) := (sum_range_odd_desc q).symm
-    _ = ∑ i : Fin q, (2 * (q - 1 - i.1) + 1) := (Fin.sum_univ_eq_sum_range _ q).symm
+    _ = ∑ i : Fin q, (2 * (q - 1 - i.val) + 1) := (Fin.sum_univ_eq_sum_range _ q).symm
     _ ≤ ∑ i : Fin q, (((loc (e (.inl i))).1 - h).natAbs + ((loc (e (.inr i))).1 - h).natAbs) := by
       refine Finset.sum_le_sum fun i _ ↦ ?_
       rw [hloc, hloc]
-      change 2 * (q - 1 - i.1) + 1 ≤ ((i.1 : ℤ) - h).natAbs + ((↑(2 * q - 1 - i.1) : ℤ) - h).natAbs
-      have hi : i.1 < q := i.isLt
+      change 2 * (q - 1 - i.val) + 1 ≤ ((i.val : ℤ) - h).natAbs +
+          ((↑(2 * q - 1 - i.val) : ℤ) - h).natAbs
+      have hi : i.val < q := i.isLt
       omega
 
 /-- **One-step potential bound.** For any injective configuration `loc` of `2 * q` tracked qudits,
@@ -189,7 +191,7 @@ private theorem sitePotential_portSwapPerm_le {q : ℕ} (steps : List (PortSwapS
 swaps and arbitrary free onsite wire permutations requires at least `q ^ 2` port swaps
 (arXiv:2103.13367v3, Supplemental Material, `main.tex`, lines 287–289). -/
 theorem gather_portSwapCount_ge_sq {q : ℕ} (h : ℤ) (loc : Fin (2 * q) → ℤ × Fin W)
-    (hloc : ∀ i : Fin (2 * q), (loc i).1 = (i.1 : ℤ)) (steps : List (PortSwapStep W))
+    (hloc : ∀ i : Fin (2 * q), (loc i).1 = (i.val : ℤ)) (steps : List (PortSwapStep W))
     (hgather : ∀ i : Fin (2 * q), (portSwapPerm steps (loc i)).1 = h) :
     q ^ 2 ≤ portSwapCount steps := by
   have hinj : Function.Injective loc := fun i j heq ↦
@@ -207,10 +209,10 @@ requires at least `2 * q ^ 2` nearest-neighbour physical-port swaps, tightly mat
 `2 * q ^ 2` port gate count of `exists_unblock_portRing_twoBlock_gate`
 (arXiv:2103.13367v3, Supplemental Material, `main.tex`, lines 287–289). -/
 theorem gatherScatter_portSwapCount_ge_two_mul_sq {q : ℕ} (h : ℤ) (loc : Fin (2 * q) → ℤ × Fin W)
-    (hloc : ∀ i : Fin (2 * q), (loc i).1 = (i.1 : ℤ)) (gather scatter : List (PortSwapStep W))
+    (hloc : ∀ i : Fin (2 * q), (loc i).1 = (i.val : ℤ)) (gather scatter : List (PortSwapStep W))
     (hgather : ∀ i : Fin (2 * q), (portSwapPerm gather (loc i)).1 = h)
     (hscatter : ∃ π : Equiv.Perm (Fin (2 * q)),
-      ∀ i : Fin (2 * q), (portSwapPerm scatter (portSwapPerm gather (loc i))).1 = ((π i).1 : ℤ)) :
+      ∀ i : Fin (2 * q), (portSwapPerm scatter (portSwapPerm gather (loc i))).1 = ((π i).val : ℤ)) :
     2 * q ^ 2 ≤ portSwapCount gather + portSwapCount scatter := by
   have hgat := gather_portSwapCount_ge_sq h loc hloc gather hgather
   have hinj : Function.Injective loc := fun i j heq ↦

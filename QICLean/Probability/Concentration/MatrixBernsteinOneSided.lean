@@ -75,7 +75,7 @@ private lemma measurable_spectralClamp (c : ℝ) : Measurable (spectralClamp (n 
       isClosed_eq continuous_id.matrix_conjTranspose continuous_id).measurableSet
   apply measurable_of_restrict_of_restrict_compl hset
   · exact (Continuous.cfc_of_mem_nhdsSet (s := Set.univ) (fun x : ℝ ↦ max (-c) (min x c))
-      (by simp) continuous_subtype_val (fun A ↦ A.property.isSelfAdjoint)
+      (by simp) continuous_subtypeVal (fun A ↦ A.property.isSelfAdjoint)
       (by fun_prop)).measurable
   · have heq : (fun A : {A : Matrix n n ℂ // ¬ A.IsHermitian} ↦
         spectralClamp c A.val) = fun _ ↦ 0 := by

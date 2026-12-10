@@ -400,17 +400,17 @@ theorem card_evenSites (m : ℕ) : (evenSites m).card = m := by
 
 private def evenToOddSite (m : ℕ) :
     {v : Fin (2 * m) // v ∈ evenSites m} ≃ {v : Fin (2 * m) // v ∉ evenSites m} where
-  toFun v := ⟨⟨v.1.val + 1, by
-      have := (Finset.mem_filter.mp v.2).2; have := v.1.isLt; omega⟩, by
+  toFun v := ⟨⟨v.val.val + 1, by
+      have := (Finset.mem_filter.mp v.property).2; have := v.val.isLt; omega⟩, by
     simp only [evenSites, Finset.mem_filter, Finset.mem_univ, true_and]
-    have := (Finset.mem_filter.mp v.2).2; omega⟩
-  invFun v := ⟨⟨v.1.val - 1, by have := v.1.isLt; omega⟩,
+    have := (Finset.mem_filter.mp v.property).2; omega⟩
+  invFun v := ⟨⟨v.val.val - 1, by have := v.val.isLt; omega⟩,
     Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-      have : v.1.val % 2 ≠ 0 := by simpa [evenSites] using v.2
+      have : v.val.val % 2 ≠ 0 := by simpa [evenSites] using v.property
       simp only; omega⟩⟩
   left_inv _ := Subtype.ext (Fin.ext (by simp))
   right_inv v := Subtype.ext (Fin.ext (by
-    have : v.1.val % 2 ≠ 0 := by simpa [evenSites] using v.2
+    have : v.val.val % 2 ≠ 0 := by simpa [evenSites] using v.property
     simp only; omega))
 
 private def evenOddConfigEquiv (m : ℕ) :
@@ -453,8 +453,8 @@ private theorem bellDimerState_cutEquiv_symm (m : ℕ)
     simp [hterm]
   · rw [ite_eq_right hba]
     obtain ⟨v, hv⟩ := Function.ne_iff.mp hba
-    have hvmod : v.1.val % 2 ≠ 0 := by simpa [evenSites] using v.2
-    let j : Fin m := ⟨v.1.val / 2, by have := v.1.isLt; omega⟩
+    have hvmod : v.val.val % 2 ≠ 0 := by simpa [evenSites] using v.property
+    let j : Fin m := ⟨v.val.val / 2, by have := v.val.isLt; omega⟩
     refine Finset.prod_eq_zero (Finset.mem_univ j) ?_
     have hneq : σ (pairWindow m j 0) ≠ σ (pairWindow m j 1) := by
       dsimp only [σ]
@@ -464,7 +464,7 @@ private theorem bellDimerState_cutEquiv_symm (m : ℕ)
         Subtype.ext (Fin.ext (by simp only [j, pairWindow, val_chainWindow, Fin.val_one]; omega))
       have h2 : (⟨pairWindow m j 0, hmem j⟩ : {w // w ∈ evenSites m}) =
           (evenToOddSite m).symm v :=
-        Subtype.ext (Fin.ext (by change 2 * (v.1.val / 2) + 0 = v.1.val - 1; omega))
+        Subtype.ext (Fin.ext (by change 2 * (v.val.val / 2) + 0 = v.val.val - 1; omega))
       exact hv <| (congrArg b h1.symm).trans (heq.symm.trans (congrArg a h2))
     simp only [bellPair, WithLp.ofLp_toLp, Function.comp_apply, ite_eq_right hneq]
 

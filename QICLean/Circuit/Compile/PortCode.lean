@@ -118,7 +118,7 @@ private theorem exists_portRing_of_isDimBounded (hN : 2 ≤ N) {B : ℕ} (hB : B
     have : ∀ s, Nonempty (X s) := fun s ↦ (Nat.card_pos_iff.mp (hdim s (Finset.mem_univ s)).1).1
     let L₀ : Layer (Geometry.ring N) KrausGate X X := Layer.ofOnsite fun _ ↦ KrausFamily.single 1
     obtain ⟨L', hc', hL', hm'⟩ := L₀.exists_encoded
-      ⟨fun b ↦ absurd b.2 (Finset.notMem_empty _),
+      ⟨fun b ↦ absurd b.property (Finset.notMem_empty _),
         fun _ ↦ (KrausFamily.isUnitary_single (one_mem _)).isTP⟩ e f
     obtain ⟨Φ, hΦ, hΦm⟩ := Layer.exists_portRing hN L' hL' D hD
     refine ⟨Φ, hΦ.mono le_rfl (le_of_eq ?_), LinearMap.ext fun ρ ↦ ?_⟩
@@ -205,7 +205,7 @@ This is the code of arXiv:2103.13367, Supplement, proof of Proposition 2, p. 8: 
 system sits on the physical qudit, and the local memory starts and ends in `0`. -/
 def portWireEmbedding (i : Fin N) :
     Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i where
-  toFun x w := if w.1.2 = 0 then x else 0
+  toFun x w := if w.val.2 = 0 then x else 0
   inj' x x' h := by
     have := congrFun h ⟨(i, 0), by simp⟩
     simpa using this
@@ -248,7 +248,7 @@ theorem exists_portRing_recode {α : Fin N → Type} [∀ i, Fintype (α i)] [�
           (encodeCircuit (Geometry.ring N) a').map KrausGate.ev := by
   let L₀ : Layer (Geometry.sites (Fin N)) KrausGate α α :=
     Layer.ofOnsite fun _ ↦ KrausFamily.single 1
-  obtain ⟨L', -, hL', hm'⟩ := L₀.exists_encoded (⟨fun b ↦ absurd b.2 (Finset.notMem_empty _),
+  obtain ⟨L', -, hL', hm'⟩ := L₀.exists_encoded (⟨fun b ↦ absurd b.property (Finset.notMem_empty _),
     fun _ ↦ (KrausFamily.isUnitary_single (one_mem _)).isTP⟩) a a'
   obtain ⟨Ψ, hΨ, hΨm⟩ := Layer.exists_portRing_sites L' hL' D hD
   refine ⟨Ψ, hΨ, LinearMap.ext fun ρ ↦ ?_⟩

@@ -45,7 +45,7 @@ theorem exists_uniform_pos_nat_bounds {X : Type*} [TopologicalSpace X]
     (hlocal : ∀ x ∈ S, ∃ δ : ℝ, 0 < δ ∧
       ∃ N : ℕ, ∀ᶠ y in 𝓝 x, P δ N y) :
     ∃ δ : ℝ, 0 < δ ∧ ∃ N : ℕ, ∀ x ∈ S, P δ N x := by
-  let U : { δ : ℝ // 0 < δ } × ℕ → Set X := fun p ↦ interior {y | P p.1.1 p.2 y}
+  let U : { δ : ℝ // 0 < δ } × ℕ → Set X := fun p ↦ interior {y | P p.1.val p.2 y}
   have : Nonempty ({ δ : ℝ // 0 < δ } × ℕ) := ⟨(⟨1, zero_lt_one⟩, 0)⟩
   have hcover : S ⊆ ⋃ p, U p := fun x hx ↦ by
     obtain ⟨δ, hδpos, N, hnear⟩ := hlocal x hx

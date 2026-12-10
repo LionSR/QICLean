@@ -28,7 +28,7 @@ variable [AddCommGroup W] [Module F W]
 
 /-- The sum of the column spaces of all strictly earlier words of the same length. -/
 def earlierColumns (A : ι → Module.End F V) (w : List ι) : Submodule F V :=
-  ⨆ v : {v : List ι // v.length = w.length ∧ v < w}, LinearMap.range (wordEval A v.1)
+  ⨆ v : {v : List ι // v.length = w.length ∧ v < w}, LinearMap.range (wordEval A v.val)
 
 /-- A word contributes a new column direction at its own length. -/
 def IsPersistentPrefix (A : ι → Module.End F V) (w : List ι) : Prop :=
@@ -68,17 +68,17 @@ theorem IsBasicWord.persistentPrefix_of_full_suffix {w t : List ι}
     rw [wordEval, List.map_append, List.prod_append, Module.End.mul_eq_comp]
     exact (LinearMap.range_comp_le_range _ _).trans h
   have hmem := (mem_iSup_range_postcomp_iff
-    (fun v : {v : List ι // v.length = w.length ∧ v < w} => wordEval A v.1)
+    (fun v : {v : List ι // v.length = w.length ∧ v < w} => wordEval A v.val)
     (wordEval A (w ++ t))).mpr hw'
   have hle : (⨆ v : {v : List ι // v.length = w.length ∧ v < w},
-      LinearMap.range (postcomp V (wordEval A v.1))) ≤ earlierSpan (F := F) A (w ++ t) := by
+      LinearMap.range (postcomp V (wordEval A v.val))) ≤ earlierSpan (F := F) A (w ++ t) := by
     apply iSup_le
     intro v
-    apply range_postcomp_le_of_full_suffix (wordEval A v.1) ht
+    apply range_postcomp_le_of_full_suffix (wordEval A v.val) ht
     intro s hs
     apply Submodule.subset_span
-    refine ⟨v.1 ++ s, by simp [v.2.1, hs], ?_, ?_⟩
-    · exact (List.append_lt_append_iff_of_length_eq v.2.1).2 (Or.inl v.2.2)
+    refine ⟨v.val ++ s, by simp [v.property.1, hs], ?_, ?_⟩
+    · exact (List.append_lt_append_iff_of_length_eq v.property.1).2 (Or.inl v.property.2)
     · simp [wordEval, List.prod_append, Module.End.mul_eq_comp]
   exact hle hmem
 
@@ -90,7 +90,7 @@ theorem IsPersistentPrefix.exists_basic_append [WellFoundedLT ι] {w : List ι}
   by_contra! h
   apply hw
   let H := ⨆ v : {v : List ι // v.length = w.length ∧ v < w},
-    LinearMap.range (postcomp V (wordEval A v.1))
+    LinearMap.range (postcomp V (wordEval A v.val))
   have hrange : LinearMap.range (postcomp V (wordEval A w)) ≤ H := by
     apply range_postcomp_le_of_full_suffix _ hn
     intro s hs
@@ -136,22 +136,22 @@ at a later word of the same length. -/
 theorem earlierColumns_sup_le {u v : List ι} (hlen : u.length = v.length) (h : u < v) :
     earlierColumns A u ⊔ LinearMap.range (wordEval A u) ≤ earlierColumns A v := by
   let T := {w : List ι // w.length = v.length ∧ w < v}
-  change _ ≤ ⨆ w : T, LinearMap.range (wordEval A w.1)
+  change _ ≤ ⨆ w : T, LinearMap.range (wordEval A w.val)
   apply sup_le
   · apply iSup_le
     intro w
-    exact le_iSup (fun w : T => LinearMap.range (wordEval A w.1))
-      ⟨w.1, w.2.1.trans hlen, w.2.2.trans h⟩
-  · exact le_iSup (fun w : T => LinearMap.range (wordEval A w.1)) ⟨u, hlen, h⟩
+    exact le_iSup (fun w : T => LinearMap.range (wordEval A w.val))
+      ⟨w.val, w.property.1.trans hlen, w.property.2.trans h⟩
+  · exact le_iSup (fun w : T => LinearMap.range (wordEval A w.val)) ⟨u, hlen, h⟩
 
 /-- The persistent prefixes at a given length number at most the dimension
 of the underlying space. -/
 theorem card_persistentPrefixes_le (A : ι → Module.End F V) (g : ℕ) :
     Nat.card {w : List ι // w.length = g ∧ IsPersistentPrefix A w} ≤ Module.finrank F V := by
   let P := {w : List ι // w.length = g ∧ IsPersistentPrefix A w}
-  let C (w : P) := earlierColumns A w.1 ⊔ LinearMap.range (wordEval A w.1)
-  have hlt (w : P) : earlierColumns A w.1 < C w := by
-    refine lt_of_le_of_ne le_sup_left fun he => w.2.2 ?_
+  let C (w : P) := earlierColumns A w.val ⊔ LinearMap.range (wordEval A w.val)
+  have hlt (w : P) : earlierColumns A w.val < C w := by
+    refine lt_of_le_of_ne le_sup_left fun he => w.property.2 ?_
     rw [he]
     exact le_sup_right
   have hpos (w : P) : 0 < Module.finrank F (C w) := by
@@ -164,7 +164,7 @@ theorem card_persistentPrefixes_le (A : ι → Module.End F V) (g : ℕ) :
       omega⟩
   have hf : StrictMono f := by
     intro u v huv
-    have hcomp := earlierColumns_sup_le (A := A) (u.2.1.trans v.2.1.symm) huv
+    have hcomp := earlierColumns_sup_le (A := A) (u.property.1.trans v.property.1.symm) huv
     have hdim : Module.finrank F (C u) < Module.finrank F (C v) :=
       Submodule.finrank_lt_finrank_of_lt (hcomp.trans_lt (hlt v))
     have hposU := hpos u

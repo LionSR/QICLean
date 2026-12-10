@@ -202,13 +202,13 @@ private theorem linftyOp_norm_single_le [NeZero D]
     have hrow : ∀ b : Fin D,
         Matrix.single a k (1 : ℂ) a b = if k = b then 1 else 0 := by
       intro b; simp [Matrix.single_apply]
-    simp_rw [hrow, apply_ite (‖·‖₊), nnnorm_one, nnnorm_zero]
+    simp_rw [hrow, apply_ite (‖·‖₊), nnNorm_one, nnNorm_zero]
     simp [Finset.sum_ite_eq, Finset.mem_univ]
   · -- Row a ≠ i: all entries vanish, so sum is 0 ≤ 1
     have hrow : ∀ b : Fin D,
         Matrix.single i k (1 : ℂ) a b = 0 := by
       intro b; simp [Ne.symm ha]
-    simp_rw [hrow, nnnorm_zero, Finset.sum_const_zero]
+    simp_rw [hrow, nnNorm_zero, Finset.sum_const_zero]
     exact zero_le_one
 
 /-- **Lemma B**: Operator-norm bound on the trace-pairing bilinear form.
@@ -421,12 +421,12 @@ private theorem norm_conjTranspose_le_card_mul [NeZero D]
     apply Finset.sup_le; intro a _
     calc ∑ b : Fin D, ‖(Bᴴ) a b‖₊
         ≤ ∑ _ : Fin D, ‖B‖₊ := Finset.sum_le_sum fun b _ => by
-          simp only [Matrix.conjTranspose_apply, nnnorm_star]
+          simp only [Matrix.conjTranspose_apply, nnNorm_star]
           exact_mod_cast linftyOp_norm_entry_le B b a
       _ = Fintype.card (Fin D) • ‖B‖₊ := by
             rw [Finset.sum_const, Finset.card_univ]
   have h2 := NNReal.coe_le_coe.mpr h
-  simp only [coe_nnnorm, nsmul_eq_mul] at h2
+  simp only [coe_nnNorm, nsmul_eq_mul] at h2
   exact h2
 
 /-- Combined error bound: `‖Q_F(B)‖ ≤ D³ · ‖Φ(F)‖ · ‖B‖²`.

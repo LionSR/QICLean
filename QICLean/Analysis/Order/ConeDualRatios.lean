@@ -110,7 +110,7 @@ theorem lowerRatio_eq_sInf_positiveDualRatios
   obtain ⟨hm, hmem⟩ := lowerRatio_mem_of_salient hc ha hb hb₀
   suffices h : IsGLB (C.positiveDualRatios a b) (C.lowerRatio a b) by
     obtain ⟨f, hf, hfb⟩ := exists_positive_functional_of_salient hc hb hb₀
-    exact (h.csInf_eq ⟨_, f, hf, hfb, rfl⟩).symm
+    exact (h.sInf_eq ⟨_, f, hf, hfb, rfl⟩).symm
   refine ⟨(sub_smul_mem_iff_le_positiveDualRatios ha hb).1 hmem, ?_⟩
   intro t ht
   by_cases htn : 0 ≤ t

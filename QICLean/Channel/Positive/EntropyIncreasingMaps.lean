@@ -187,7 +187,7 @@ theorem eq_smul_one_of_trace_strictConcave_ge [Nonempty n]
     rw [← Finset.mul_sum]
     rw [← RCLike.re_eq_complex_re, hA.trace_cfc_eq_sum_re] at hge
     exact (le_inv_mul_iff₀ hN).mpr hge
-  have heq := hh.eq_of_map_sum_eq (t := Finset.univ)
+  have heq := hh.eq_of_map_sum_le (t := Finset.univ)
     (fun _ _ ↦ inv_pos.mpr hN) hw (fun _ _ ↦ Set.mem_univ _) hreverse
   have heigen : ∀ i, hA.eigenvalues i = (Fintype.card n : ℝ)⁻¹ := by
     intro i

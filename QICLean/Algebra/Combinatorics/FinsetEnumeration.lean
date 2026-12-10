@@ -34,7 +34,7 @@ theorem exists_equiv_val_lt_card_iff_mem {α : Type*} [Fintype α] (S : Finset �
     refine Fin.addCases (fun i => ?_) (fun j => ?_) y
     · simp [e]
     · simpa [e, Nat.not_lt.mpr (Nat.le_add_right S.card j)] using
-        Finset.mem_compl.mp (Sᶜ.equivFin.symm j).2
+        Finset.mem_compl.mp (Sᶜ.equivFin.symm j).property
   exact ⟨(finCongr hc.symm).trans e, fun x => he (finCongr hc.symm x)⟩
 
 /-- A finite union over the elements of a set satisfying a predicate, written as a union of

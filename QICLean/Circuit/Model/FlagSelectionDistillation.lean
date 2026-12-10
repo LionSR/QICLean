@@ -83,10 +83,10 @@ private noncomputable def prefixPermOfCardGe {M m : ℕ} (S : Finset (Fin M)) (h
     rw [Finset.card_compl, Fintype.card_fin, hTcard]
   let e1 : Fin m ≃ {x : Fin M // x ∈ T} :=
     { toFun := fun i ↦ ⟨emb i, Finset.mem_map.mpr ⟨i, Finset.mem_univ _, rfl⟩⟩
-      invFun := fun x ↦ Classical.choose (Finset.mem_map.mp x.2)
+      invFun := fun x ↦ Classical.choose (Finset.mem_map.mp x.property)
       left_inv := fun i ↦ emb.injective (Classical.choose_spec (Finset.mem_map.mp
         (Finset.mem_map.mpr ⟨i, Finset.mem_univ _, rfl⟩))).2
-      right_inv := fun x ↦ Subtype.ext (Classical.choose_spec (Finset.mem_map.mp x.2)).2 }
+      right_inv := fun x ↦ Subtype.ext (Classical.choose_spec (Finset.mem_map.mp x.property)).2 }
   let e2 : Fin (M - m) ≃ {x : Fin M // x ∉ T} :=
     ((finCongr hTc.symm).trans Tᶜ.equivFin.symm).trans
       (Equiv.subtypeEquivRight fun x ↦ Finset.mem_compl)
@@ -330,6 +330,7 @@ private theorem keepPrefixCopies_permute_pairFlagBranch {A B C D : Type}
     simp
   rw [htr]
 
+set_option linter.longDeclaration false in
 /-- **Flag-01 two-copy extraction rate transfer under finite-round LOCC.**
 If `ρ, σ` have unit trace and `bipartiteTensor ρ σ` achieves rate `r` under
 `IsBipartiteFiniteRoundLOCC`, then every rate `r'` with `(r' : ℝ) < (r : ℝ) / 8` is achievable
@@ -360,7 +361,7 @@ theorem isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
     simp [Matrix.trace] at hσtr
   obtain ⟨a₀⟩ := hA; obtain ⟨b₀⟩ := hB; obtain ⟨c₀⟩ := hC; obtain ⟨d₀⟩ := hD
   have hrpos : (0 : ℝ) < (r : ℝ) := by
-    have : (0 : ℝ) ≤ (r' : ℝ) := r'.2
+    have : (0 : ℝ) ≤ (r' : ℝ) := r'.property
     linarith
   set c : ℝ := (1 / 4 + 2 * (r' : ℝ) / (r : ℝ)) / 2
   have hratio_lt : 2 * (r' : ℝ) / (r : ℝ) < 1 / 4 := by

@@ -100,9 +100,9 @@ private lemma cfc_blk_diag {P S : Matrix (Fin d) (Fin d) ℂ}
   let U₁ : Matrix (Fin d) (Fin d) ℂ := hP.eigenvectorUnitary
   let U₂ : Matrix (Fin d) (Fin d) ℂ := hS.eigenvectorUnitary
   have hU₁' : U₁ᴴ * U₁ = 1 := by
-    simpa [U₁, star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hP.eigenvectorUnitary.2
+    simpa [U₁, star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hP.eigenvectorUnitary.prop
   have hU₂' : U₂ᴴ * U₂ = 1 := by
-    simpa [U₂, star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hS.eigenvectorUnitary.2
+    simpa [U₂, star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hS.eigenvectorUnitary.prop
   let U : Matrix (Fin (d + d)) (Fin (d + d)) ℂ := blk U₁ 0 0 U₂
   have hUmem : U ∈ unitaryGroup (Fin (d + d)) ℂ := by
     rw [mem_unitaryGroup_iff']
@@ -276,7 +276,7 @@ theorem PosSemidef.vectorPrefix_cfc_hinge_add_le {A B : Matrix (Fin d) (Fin d) �
     rw [h1]
     exact Equiv.sum_comp (TNLean.decreasingPerm hM.eigenvalues) hM.eigenvalues
   have htail_case : ∀ u : ℝ, 0 ≤ u →
-      (∀ i : Fin d, k ≤ i.1 →
+      (∀ i : Fin d, k ≤ i.val →
         TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i ≤ u) →
       TNLean.vectorPrefix
           (TNLean.decreasingSort
@@ -324,7 +324,7 @@ theorem PosSemidef.vectorPrefix_cfc_hinge_add_le {A B : Matrix (Fin d) (Fin d) �
     linarith
   by_cases hkd : k = d
   · subst hkd
-    exact htail_case t ht fun i hi ↦ absurd hi (not_le.mpr i.2)
+    exact htail_case t ht fun i hi ↦ absurd hi (not_le.mpr i.isLt)
   · have hk_lt : k < d := lt_of_le_of_ne hk hkd
     set s : ℝ := TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues ⟨k, hk_lt⟩
     have hs_nn : 0 ≤ s := (hA.add hB).eigenvalues_nonneg _
@@ -682,7 +682,7 @@ theorem IsUnitarilyInvariantNorm.cfc_add_le_cfc_add_cfc_of_concaveOn
         (TNLean.decreasingSort (hfA_psd.add hfB_psd).isHermitian.eigenvalues) k :=
     (hfA_psd.add hfB_psd).isHermitian.re_trace_proj_mul_le_vectorPrefix hP0 hP1 hk hPtr
   have hcap_P (r : Fin m) :
-      ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.1 < k),
+      ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < k),
           min (TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i) (t r) ≤
         (P * (cfc (fun x : ℝ ↦ min x (t r)) A + cfc (fun x : ℝ ↦ min x (t r)) B)).trace.re := by
     rw [hcap_sub A hA (t r), hcap_sub B hB (t r)]
@@ -702,7 +702,7 @@ theorem IsUnitarilyInvariantNorm.cfc_add_le_cfc_add_cfc_of_concaveOn
           (TNLean.decreasingSort
             (IsSelfAdjoint.cfc (f := fun x : ℝ ↦ max (x - t r) 0)
               (a := A + B)).isHermitian.eigenvalues) k =
-        ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.1 < k),
+        ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < k),
           min (TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i) (t r) := by
       simp only [TNLean.vectorPrefix, ← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -738,25 +738,25 @@ theorem IsUnitarilyInvariantNorm.cfc_add_le_cfc_add_cfc_of_concaveOn
     refine Finset.sum_congr rfl fun r _ ↦ ?_
     rw [Matrix.mul_smul, Matrix.trace_smul, Complex.real_smul, Complex.mul_re,
       Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-  have hScard : ((Finset.univ.filter (fun i : Fin d ↦ i.1 < k)).card : ℝ) = (k : ℝ) := by
-    have hc : (Finset.univ.filter fun i : Fin d ↦ i.1 < k).card = k := by
-      rw [show Finset.univ.filter (fun i : Fin d ↦ i.1 < k) =
-          Finset.univ.map ⟨fun r : Fin k ↦ ⟨r.1, lt_of_lt_of_le r.2 hk⟩,
+  have hScard : ((Finset.univ.filter (fun i : Fin d ↦ i.val < k)).card : ℝ) = (k : ℝ) := by
+    have hc : (Finset.univ.filter fun i : Fin d ↦ i.val < k).card = k := by
+      rw [show Finset.univ.filter (fun i : Fin d ↦ i.val < k) =
+          Finset.univ.map ⟨fun r : Fin k ↦ ⟨r.val, lt_of_lt_of_le r.isLt hk⟩,
             fun a b h ↦ Fin.ext (congrArg (Fin.val : Fin d → ℕ) h)⟩ from by
         ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map]
-        exact ⟨fun hi ↦ ⟨⟨i.1, hi⟩, Fin.ext rfl⟩, fun ⟨r, hr⟩ ↦ hr ▸ r.2⟩]
+        exact ⟨fun hi ↦ ⟨⟨i.val, hi⟩, Fin.ext rfl⟩, fun ⟨r, hr⟩ ↦ hr ▸ r.isLt⟩]
       simp
     exact_mod_cast hc
   have hf0_nn : 0 ≤ f 0 := hf_nn 0 le_rfl
   calc TNLean.vectorPrefix (TNLean.decreasingSort hfAB_psd.isHermitian.eigenvalues) k
       = (k : ℝ) * f 0 +
           ∑ r : Fin m, c r *
-            ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.1 < k),
+            ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < k),
               min (TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i) (t r) := by
         simp only [TNLean.vectorPrefix]
-        have h1 : ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.1 < k),
+        have h1 : ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < k),
               TNLean.decreasingSort hfAB_psd.isHermitian.eigenvalues i =
-            ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.1 < k),
+            ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < k),
               (f 0 + ∑ r : Fin m, c r *
                 min (TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i) (t r)) := by
           refine Finset.sum_congr rfl fun i _ ↦ ?_

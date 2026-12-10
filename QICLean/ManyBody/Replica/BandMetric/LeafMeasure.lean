@@ -131,7 +131,7 @@ theorem integrable_transportLeafDensity_mul {f : CoherentSphere (∀ v, Fin (n v
   have hpair : Continuous fun z : unitaryGroup (Config k fun v => Fin (n v)) ℂ ×
       unitaryGroup (∀ v, Fin (n v)) ℂ => (D.leafUnitaryState n t k pre p j z.1, z.2) :=
     ((D.continuous_leafUnitaryState n t k pre p j).comp
-      (continuous_subtype_val.comp continuous_fst)).prodMk continuous_snd
+      (continuous_subtypeVal.comp continuous_fst)).prodMk continuous_snd
   have hF : Continuous F :=
     ((continuous_coherentDensity_joint k (base n)).comp hpair).mul
       (hf.comp ((continuous_coherentSphereMap (base n)).comp continuous_snd))
@@ -180,10 +180,10 @@ theorem transportLeafDensity_nonneg (hD : D.IsAdmissible) (ht : 0 ≤ t)
 /-- The literal pushforward represents the exact nested Fourier-coherent integral. -/
 theorem integral_transportLeafMeasure (hD : D.IsAdmissible) (ht : 0 ≤ t)
     (hcomm : D.CrossBandCommute n t k) {f : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf : Continuous f) :
-    (∫ θ, f (fun x => θ.1 x) ∂D.transportLeafMeasure n t k pre p j) =
+    (∫ θ, f (fun x => θ.val x) ∂D.transportLeafMeasure n t k pre p j) =
       ∫ u, Matrix.Transport.fourierWeight u *
         realCoherentIntegral k (base n) (D.state n t k pre p j u) f := by
-  have hs : Continuous fun θ : CoherentSphere (∀ v, Fin (n v)) => f (fun x => θ.1 x) :=
+  have hs : Continuous fun θ : CoherentSphere (∀ v, Fin (n v)) => f (fun x => θ.val x) :=
     hf.comp continuous_coherentSphere_coe
   have hmap : Measurable (fun z : ℝ × unitaryGroup (∀ v, Fin (n v)) ℂ =>
       coherentSphereMap (base n) z.2) := by
