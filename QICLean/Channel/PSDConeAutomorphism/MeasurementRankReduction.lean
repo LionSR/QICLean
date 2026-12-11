@@ -29,14 +29,14 @@ theorem finrank_selfAdjoint_matrix (n : Type*) [Fintype n] :
   let φ := toEuclideanCLM (n := n) (𝕜 := ℂ)
   let e : selfAdjoint (Matrix n n ℂ) ≃ₗ[ℝ]
       selfAdjoint (EuclideanSpace ℂ n →L[ℂ] EuclideanSpace ℂ n) :=
-    { toFun := fun A ↦ ⟨φ A.1, (φ.map_star' A.1).symm.trans (congrArg φ A.2)⟩
-      invFun := fun T ↦ ⟨φ.symm T.1, (φ.symm.map_star' T.1).symm.trans (congrArg φ.symm T.2)⟩
-      left_inv := fun A ↦ Subtype.ext (φ.symm_apply_apply A.1)
-      right_inv := fun T ↦ Subtype.ext (φ.apply_symm_apply T.1)
-      map_add' := fun A B ↦ Subtype.ext (map_add φ A.1 B.1)
+    { toFun := fun A ↦ ⟨φ A.val, (φ.map_star' A.val).symm.trans (congrArg φ A.property)⟩
+      invFun := fun T ↦ ⟨φ.symm T.val, (φ.symm.map_star' T.val).symm.trans (congrArg φ.symm T.prop)⟩
+      left_inv := fun A ↦ Subtype.ext (φ.symm_apply_apply A.val)
+      right_inv := fun T ↦ Subtype.ext (φ.apply_symm_apply T.val)
+      map_add' := fun A B ↦ Subtype.ext (map_add φ A.val B.val)
       map_smul' := fun c A ↦ Subtype.ext (by
-        change φ ((c : ℂ) • A.1) = (c : ℂ) • φ A.1
-        exact map_smul φ (c : ℂ) A.1) }
+        change φ ((c : ℂ) • A.val) = (c : ℂ) • φ A.val
+        exact map_smul φ (c : ℂ) A.val) }
   rw [e.finrank_eq, LowEnergyBasis.finrank_selfAdjoint_continuousLinearMap, finrank_euclideanSpace]
 
 section MeasurementConstraints

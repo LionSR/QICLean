@@ -277,7 +277,7 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     $\Phi_{\mu\nu}\colon M_{n(\mu)\times m(\nu)}(\C)\to\mathcal C$ is the
     non-unital star-algebra homomorphism obtained from the Kronecker
     isomorphism
-    $M_{n(\mu)}(\C)\otimes_\C M_{m(\nu)}(\C)\cong M_{n(\mu)\times m(\nu)}(\C)$
+    $M_{n(\mu)}(\C)\otimes_{\C} M_{m(\nu)}(\C)\cong M_{n(\mu)\times m(\nu)}(\C)$
     by sending a Kronecker product $a\otimes b$ to
     \begin{align}
         \Phi_{\mu\nu}(a\otimes b)
@@ -389,7 +389,7 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     under (\ref{eq:ch23_commuting_direct_sum_equiv}) is
     ${e_{\mathcal A}(a)}_\mu\otimes {e_{\mathcal B}(b)}_\nu$, and
     \begin{align}
-        \dim_\C(\mathcal A\vee\mathcal B)
+        \dim_{\C}(\mathcal A\vee\mathcal B)
          & =\sum_{(\mu,\nu)\in S}{\bigl(n(\mu)m(\nu)\bigr)}^2.
         \label{eq:ch23_commuting_direct_sum_finrank}
     \end{align}
@@ -440,8 +440,8 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     let $\Phi\colon M_\kappa(\C)\to M_I(\C)$ be a non-unital star-algebra
     homomorphism. Then
     \begin{align}
-        \dim_\C\operatorname{ran}\bigl(\Phi(\Id_\kappa)\bigr)
-         & =|\kappa|\,\dim_\C\operatorname{ran}\bigl(\Phi(E_{i_0 i_0})\bigr).
+        \dim_{\C}\operatorname{ran}\bigl(\Phi(\Id_\kappa)\bigr)
+         & =|\kappa|\,\dim_{\C}\operatorname{ran}\bigl(\Phi(E_{i_0 i_0})\bigr).
         \label{eq:ch23_matrix_star_hom_range_dim}
     \end{align}
 \end{theorem}
@@ -475,7 +475,7 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     pair $(\mu,\nu)\in\alpha\times\beta$ is
     \begin{align}
         r_{\mu\nu}
-         & =\dim_\C\operatorname{ran}\bigl(
+         & =\dim_{\C}\operatorname{ran}\bigl(
         \Phi_{\mu\nu}(E_{(0,0),(0,0)})\bigr)\in\N.
         \label{eq:ch23_block_pair_multiplicity}
     \end{align}
@@ -496,7 +496,7 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     $\C^I=\bigoplus_{(\mu,\nu)\in\alpha\times\beta}
         \operatorname{ran}(e_{\mu\nu})$. For every $(\mu,\nu)\in\alpha\times\beta$,
     \begin{align}
-        \dim_\C\operatorname{ran}(e_{\mu\nu})
+        \dim_{\C}\operatorname{ran}(e_{\mu\nu})
          & =r_{\mu\nu}\,n(\mu)\,m(\nu),
         \label{eq:ch23_joint_proj_range_dim} \\
         r_{\mu\nu}=0
@@ -525,7 +525,7 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     map from $\bigoplus_{\mu,\nu}\operatorname{ran}(e_{\mu\nu})$ onto
     $\operatorname{ran}(\Id_I)=\C^I$ is a linear isomorphism, giving the
     internal direct sum and
-    $\sum_{\mu,\nu}\dim_\C\operatorname{ran}(e_{\mu\nu})=|I|$.
+    $\sum_{\mu,\nu}\dim_{\C}\operatorname{ran}(e_{\mu\nu})=|I|$.
     Applying Theorem~\ref{thm:matrix_star_hom_range_dimension} to
     $\Phi_{\mu\nu}$ with $\Phi_{\mu\nu}(\Id)=e_{\mu\nu}$ yields
     (\ref{eq:ch23_joint_proj_range_dim}). Since $n(\mu)m(\nu)>0$,

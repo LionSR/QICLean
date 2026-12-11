@@ -80,8 +80,8 @@ theorem sq_le_initial_sitePotential {W : ℕ} (q : ℕ) (h : ℤ) (loc : Fin (2 
     (hloc : ∀ i : Fin (2 * q), (loc i).1 = (i.val : ℤ)) : q ^ 2 ≤ sitePotential h loc := by
   let e : Fin q ⊕ Fin q ≃ Fin (2 * q) :=
     { toFun := Sum.elim (fun i ↦ ⟨i.val, by omega⟩) (fun i ↦ ⟨2 * q - 1 - i.val, by omega⟩)
-      invFun := fun k ↦
-        if hk : k.val < q then .inl ⟨k.val, hk⟩ else .inr ⟨2 * q - 1 - k.val, by omega⟩
+      invFun := fun k ↦ if hk : k.val < q then .inl ⟨k.val, hk⟩
+          else .inr ⟨2 * q - 1 - k.val, by omega⟩
       left_inv := fun x ↦ by
         cases x with
         | inl i => simp [i.isLt]
@@ -98,8 +98,8 @@ theorem sq_le_initial_sitePotential {W : ℕ} (q : ℕ) (h : ℤ) (loc : Fin (2 
     _ ≤ ∑ i : Fin q, (((loc (e (.inl i))).1 - h).natAbs + ((loc (e (.inr i))).1 - h).natAbs) := by
       refine Finset.sum_le_sum fun i _ ↦ ?_
       rw [hloc, hloc]
-      change 2 * (q - 1 - i.val) + 1 ≤
-        ((i.val : ℤ) - h).natAbs + ((↑(2 * q - 1 - i.val) : ℤ) - h).natAbs
+      change 2 * (q - 1 - i.val) + 1 ≤ ((i.val : ℤ) - h).natAbs +
+          ((↑(2 * q - 1 - i.val) : ℤ) - h).natAbs
       have hi : i.val < q := i.isLt
       omega
 

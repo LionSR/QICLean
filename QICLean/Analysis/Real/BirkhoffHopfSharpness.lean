@@ -53,7 +53,7 @@ theorem projectiveContractionFactor_diameter_le_of_pair_bounds
     refine iSup_le fun x => iSup_le fun y => ?_
     let d := K.projectiveEDist (T x) (T y)
     change d ≤ ENNReal.ofReal (4 * r)
-    have hd := h x x.2 y y.2
+    have hd := h x x.property y y.property
     change projectiveContractionFactor d ≤ q at hd
     have hdfin : d ≠ ⊤ := by
       intro hdtop
@@ -219,8 +219,8 @@ theorem iSup_projectiveEDist_ratio_eq_projectiveContractionFactor
   have h := isLeast_projectiveContractionFactor hC hK hT
   apply le_antisymm
   · exact iSup_le fun x => iSup_le fun y => iSup_le fun h₀ =>
-      (ENNReal.div_le_iff_le_mul (Or.inl h₀) (Or.inl (hfin x.2 y.2))).2
-        (h.1 x x.2 y y.2)
+      (ENNReal.div_le_iff_le_mul (Or.inl h₀) (Or.inl (hfin x.property y.property))).2
+        (h.1 x x.property y y.property)
   · change projectiveContractionFactor (C.projectiveDiameter K T) ≤ L
     refine h.2 ?_
     intro x hx y hy

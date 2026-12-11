@@ -166,7 +166,7 @@ theorem isChannel_pow (E : Mat →ₗ[ℂ] Mat) (hE : IsChannel E) (p : ℕ) :
   induction p generalizing X with
   | zero => simp
   | succ p ih =>
-      rw [pow_succ, Module.End.mul_apply, ih]
+      rw [pow_succ, mul_apply_eq_comp, ih]
       exact hE.tp X
 
 /-- Under fixed-length full vector spreading, every Hermitian trace-zero fixed
@@ -186,7 +186,7 @@ theorem hermitian_pow_fixedPoint_eq_zero [Fintype ι] [NeZero D]
   obtain ⟨ρ, hρ, hρ_ne, hρ_fix⟩ :=
     hCh.exists_posSemidef_fixedPoint (E := E) (NeZero.pos D)
   have hρ_pow_fix : (E ^ p) ρ = ρ := by
-    rw [Module.End.pow_apply]
+    rw [pow_apply_eq_iterate]
     exact Function.IsFixedPt.iterate hρ_fix p
   have : Nonempty (Fin D) := ⟨⟨0, NeZero.pos D⟩⟩
   have hρ_trace : Matrix.trace ρ ≠ 0 := by

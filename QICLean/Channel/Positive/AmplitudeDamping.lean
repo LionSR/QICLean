@@ -61,7 +61,7 @@ theorem amplitudeDamping_apply {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) (X : M
   change (∑ i, amplitudeDampingKraus r i * X * (amplitudeDampingKraus r i)ᴴ) = _
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Fin.sum_univ_two, Matrix.mul_apply, Matrix.vecMul, dotProduct,
+    simp [Fin.sum_univ_two, Matrix.mul_apply,
       amplitudeDampingKraus] <;> ring_nf
   linear_combination X 1 1 * hs
 

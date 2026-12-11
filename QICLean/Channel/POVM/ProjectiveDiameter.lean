@@ -158,7 +158,7 @@ private theorem effectReadout_le_log_iff_effects (E : Fin n → Mat d)
   · intro h
     refine iSup_le fun i ↦ iSup_le fun j ↦ ?_
     exact (projectiveEDist_of_posSemidef_le_log_iff_trace_cross
-      (hE i) (hE j) i.2 j.2 hR).2 (h i j)
+      (hE i) (hE j) i.property j.property hR).2 (h i j)
   · intro h i j X Y hX hY
     by_cases hi : E i = 0
     · simp [hi]
@@ -210,7 +210,7 @@ theorem exists_effect_pair_projectiveEDist_eq_diameter (E : Fin n → Mat d)
   let : Nonempty I := ⟨⟨k, hk⟩⟩
   obtain ⟨i, hi⟩ := exists_eq_ciSup_of_finite (f := fun i : I ↦ ⨆ j : I, f i j)
   obtain ⟨j, hj⟩ := exists_eq_ciSup_of_finite (f := f i)
-  refine ⟨i, j, i.2, j.2, ?_⟩
+  refine ⟨i, j, i.property, j.property, ?_⟩
   rw [positiveMapProjectiveDiameter_effectReadoutMap E hE]
   exact hj.trans hi
 
@@ -250,8 +250,8 @@ theorem positiveMapProjectiveDiameter_effectReadoutMap_ne_top_iff (E : Fin n →
           (HermitianMatrix.ofMatrix _ (E j) (hE j).isHermitian)) ii jj))
   · intro h
     exact iSup_ne_top fun i ↦ iSup_ne_top fun j ↦
-      (projectiveEDist_of_posSemidef_ne_top_iff_kernel_eq (hE i) (hE j) i.2 j.2).2
-        (h i j i.2 j.2)
+      (projectiveEDist_of_posSemidef_ne_top_iff_kernel_eq (hE i) (hE j) i.property j.property).2
+        (h i j i.property j.property)
 
 /-- With the identity resolution of a POVM, a common kernel is necessarily trivial.
 The readout has finite projective diameter exactly when every nonzero effect is

@@ -120,7 +120,7 @@ theorem traceNorm_channelPullbackWindow_sub_le (T : ℤ → End)
   obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hm
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hn
   rw [add_comm k i, add_comm k j, channelPullbackWindow_add, channelPullbackWindow_add]
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   exact traceNorm_map_sub_le_two_mul_traceMemoryCoefficient _
     (channelTimeWindow_mapsTo T hT _ _ hρ) (channelTimeWindow_mapsTo T hT _ _ hσ)
 
@@ -257,7 +257,7 @@ theorem IsChannelPullbackReplacement.step {T : ℤ → End} {η : ℤ → Mat}
       (hη.2 (t + 1))).comp (tendsto_add_atTop_nat 1)
   have hstep := (T t).continuous_of_finiteDimensional.continuousAt.tendsto.comp hhere
   apply tendsto_nhds_unique hnext
-  simpa only [Function.comp_def, channelPullbackWindow_succ_terminal, Module.End.mul_apply]
+  simpa only [Function.comp_def, channelPullbackWindow_succ_terminal, mul_apply_eq_comp]
     using hstep
 
 /-- The one-step law transports a pullback center through any forward window. -/
@@ -267,7 +267,7 @@ theorem IsChannelPullbackReplacement.apply_window {T : ℤ → End} {η : ℤ �
   induction n with
   | zero => simp [channelTimeWindow]
   | succ n ih =>
-    rw [channelTimeWindow, Module.End.mul_apply, ih, ← hη.step, Nat.cast_succ, add_assoc]
+    rw [channelTimeWindow, mul_apply_eq_comp, ih, ← hη.step, Nat.cast_succ, add_assoc]
 
 /-- The state at the earlier endpoint is transported to the terminal center. -/
 theorem IsChannelPullbackReplacement.apply_pullback_window {T : ℤ → End} {η : ℤ → Mat}

@@ -144,7 +144,7 @@
     \uses{lem:star_projection_matrices}
     Let $\alpha$ be a finite index set and let $G\subseteq\C^\alpha$ be a
     subspace with orthogonal projection matrix $P_G$. Then
-    $\tr(P_G)=\dim_\C G$.
+    $\tr(P_G)=\dim_{\C} G$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:star_projection_matrices}
@@ -164,7 +164,7 @@
     \emph{maximally mixed state on $G$} is the matrix
     \begin{align}
         \rho_G
-         & =(\dim_\C G)^{-1}P_G,
+         & =(\dim_{\C} G)^{-1}P_G,
         \label{eq:maximally_mixed_subspace}
     \end{align}
     evaluated with the convention $0^{-1}=0$ when $G=\{0\}$.
@@ -181,7 +181,7 @@
 \begin{proof}\leanok
     \uses{lem:star_projection_matrices}
     Self-adjointness and idempotence of $P_G$ give $P_G=P_G P_G^\dagger\ge0$,
-    and scaling by the nonnegative scalar $(\dim_\C G)^{-1}$ preserves
+    and scaling by the nonnegative scalar $(\dim_{\C} G)^{-1}$ preserves
     positive semidefiniteness.
 \end{proof}
 
@@ -194,9 +194,9 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:trace_star_projection_matrix}
-    Since $G\neq\{0\}$, $\dim_\C G\ge1$. Theorem~\ref{thm:trace_star_projection_matrix}
+    Since $G\neq\{0\}$, $\dim_{\C} G\ge1$. Theorem~\ref{thm:trace_star_projection_matrix}
     and linearity of the trace give
-    $\tr(\rho_G)=(\dim_\C G)^{-1}\tr(P_G)=(\dim_\C G)^{-1}(\dim_\C G)=1$.
+    $\tr(\rho_G)=(\dim_{\C} G)^{-1}\tr(P_G)=(\dim_{\C} G)^{-1}(\dim_{\C} G)=1$.
 \end{proof}
 
 \begin{theorem}[Range of the maximally mixed state on a subspace]
@@ -209,9 +209,9 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:star_projection_matrices}
-    For every $x\in\C^\alpha$, $\rho_G x=(\dim_\C G)^{-1}P_G x\in G$.
-    Conversely, since $\dim_\C G\neq0$, every $x\in G$ satisfies
-    $\rho_G((\dim_\C G)x)=P_G x=x$.
+    For every $x\in\C^\alpha$, $\rho_G x=(\dim_{\C} G)^{-1}P_G x\in G$.
+    Conversely, since $\dim_{\C} G\neq0$, every $x\in G$ satisfies
+    $\rho_G((\dim_{\C} G)x)=P_G x=x$.
 \end{proof}
 
 \begin{theorem}[Von Neumann entropy of the maximally mixed state on a subspace]
@@ -221,7 +221,7 @@
     \uses{def:von_neumann_entropy, def:maximally_mixed_subspace,
         thm:maximally_mixed_subspace_posSemidef}
     Let $\alpha$ be a finite index set and let $G\subseteq\C^\alpha$ be a
-    nonzero subspace of dimension $r=\dim_\C G$. Then $S(\rho_G)=\log r$.
+    nonzero subspace of dimension $r=\dim_{\C} G$. Then $S(\rho_G)=\log r$.
     This is the subspace case of
     \cite[Chapter~8, Section~8.2, Eq.~(8.15)]{Wolf2012Quantum} used in
     \cite[proof of Theorem~4.9]{Arad2016RigorousRG}.
@@ -249,7 +249,7 @@
 \begin{proof}\leanok
     \uses{thm:entropy_maximally_mixed_subspace}
     For the full space $G=\C^d$, the orthogonal projection is $\Id_d$ and
-    $\dim_\C G=d\ge1$, so $d^{-1}\Id_d=\rho_G$.
+    $\dim_{\C} G=d\ge1$, so $d^{-1}\Id_d=\rho_G$.
     Theorem~\ref{thm:entropy_maximally_mixed_subspace} then gives
     $S(d^{-1}\Id_d)=\log d$.
 \end{proof}

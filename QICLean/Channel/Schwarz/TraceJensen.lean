@@ -221,7 +221,7 @@ theorem re_trace_mul_cfc_sum_map_le_of_commute {ι : Type*} [Fintype ι]
   have hq : ∀ p ∈ (Finset.univ : Finset κ), 0 ≤ q p := fun p _ =>
     re_quad_nonneg ((hT p.1) _ (spectralProj_posSemidef (hX p.1) p.2)) v
   have hμ : ∀ p ∈ (Finset.univ : Finset κ), μ p ∈ I := fun p _ =>
-    hXI p.1 (mem_spectrum_of_mem_eigenvalueSet (hX p.1) p.2.2)
+    hXI p.1 (mem_spectrum_of_mem_eigenvalueSet (hX p.1) p.2.property)
   have hsumq : ∑ p, q p = (star v ⬝ᵥ ((∑ i, T i 1) *ᵥ v)).re := by
     have h := hquad (fun _ => 1)
     simp only [mul_one] at h

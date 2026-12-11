@@ -93,23 +93,23 @@ theorem spectralPinch_isKrausCPTP {A : Matrix m m ℂ} (hA : A.IsHermitian) :
   let e : (hA.eigenvalueSet) ≃ Fin hA.eigenvalueSet.card :=
     (Fintype.equivFin _).trans (finCongr (Fintype.card_coe _))
   let K : Fin hA.eigenvalueSet.card → Matrix m m ℂ :=
-    fun k ↦ hA.spectralProj (e.symm k).1
+    fun k ↦ hA.spectralProj (e.symm k).val
   refine ⟨hA.eigenvalueSet.card, K, fun X ↦ ?_, ?_⟩
   · simp only [spectralPinch, LinearMap.coe_mk, AddHom.coe_mk, K]
-    have hKh : ∀ k, (hA.spectralProj (e.symm k).1)ᴴ = hA.spectralProj (e.symm k).1 :=
+    have hKh : ∀ k, (hA.spectralProj (e.symm k).val)ᴴ = hA.spectralProj (e.symm k).val :=
       fun k ↦ (hA.isHermitian_spectralProj _).eq
     simp_rw [hKh]
     rw [← Finset.sum_attach hA.eigenvalueSet]
     exact (Equiv.sum_comp e.symm
       (fun x : hA.eigenvalueSet ↦
-        hA.spectralProj x.1 * X * hA.spectralProj x.1)).symm
+        hA.spectralProj x.val * X * hA.spectralProj x.val)).symm
   · simp only [K]
-    have hsq : ∀ k, (hA.spectralProj (e.symm k).1)ᴴ * hA.spectralProj (e.symm k).1 =
-        hA.spectralProj (e.symm k).1 := fun k ↦ by
+    have hsq : ∀ k, (hA.spectralProj (e.symm k).val)ᴴ * hA.spectralProj (e.symm k).val =
+        hA.spectralProj (e.symm k).val := fun k ↦ by
       rw [(hA.isHermitian_spectralProj _).eq]
       simpa using hA.isOrthogonalResolution_spectralProj.mul_eq (e.symm k) (e.symm k)
     simp_rw [hsq]
-    have heq := Equiv.sum_comp e.symm (fun x : hA.eigenvalueSet ↦ hA.spectralProj x.1)
+    have heq := Equiv.sum_comp e.symm (fun x : hA.eigenvalueSet ↦ hA.spectralProj x.val)
     rw [heq]
     exact hA.isOrthogonalResolution_spectralProj.sum_eq
 
@@ -183,7 +183,7 @@ theorem spectralPinch_commute_self {A : Matrix m m ℂ} (hA : A.IsHermitian)
   have hcomm : Commute (spectralPinch hA X)
       (∑ u : hA.eigenvalueSet, ((u : ℝ) : ℂ) • hA.spectralProj u) :=
     Commute.sum_right _ _ _ fun u _ ↦
-      (spectralPinch_commute_spectralProj hA X u.1 u.2).smul_right (u.1 : ℂ)
+      (spectralPinch_commute_spectralProj hA X u.val u.property).smul_right (u.val : ℂ)
   rwa [← hA.isOrthogonalResolution_spectralProj.hom_apply, ← hA.eq_hom] at hcomm
 
 /-- Trace pairing invariance under spectral pinching: if `spectralPinch hA Y = Y`,
@@ -242,24 +242,24 @@ theorem spectralPinch_pinching_le {A : Matrix m m ℂ} (hA : A.IsHermitian)
       ← Complex.ofReal_mul, Complex.ofReal_re, inv_mul_cancel₀ htr_pos.ne', Complex.ofReal_one]
   let P : Fin hA.eigenvalueSet.card →
       Matrix (Fin (Fintype.card m)) (Fin (Fintype.card m)) ℂ :=
-    fun k ↦ (hA.spectralProj (eS.symm k).1).submatrix e.symm e.symm
+    fun k ↦ (hA.spectralProj (eS.symm k).val).submatrix e.symm e.symm
   have hPproj : ∀ k, IsOrthogonalProjection (P k) := fun k ↦ by
     refine ⟨?_, ?_⟩
-    · change ((hA.spectralProj (eS.symm k).1).submatrix e.symm e.symm)ᴴ = _
+    · change ((hA.spectralProj (eS.symm k).val).submatrix e.symm e.symm)ᴴ = _
       rw [conjTranspose_submatrix, (hA.isHermitian_spectralProj _).eq]
     · dsimp only [P]
       rw [submatrix_mul_equiv]
-      have hidem : hA.spectralProj (eS.symm k).1 * hA.spectralProj (eS.symm k).1 =
-          hA.spectralProj (eS.symm k).1 := by
+      have hidem : hA.spectralProj (eS.symm k).val * hA.spectralProj (eS.symm k).val =
+          hA.spectralProj (eS.symm k).val := by
         simpa using hA.isOrthogonalResolution_spectralProj.mul_eq (eS.symm k) (eS.symm k)
       rw [hidem]
   have hPsum : ∑ k, P k = 1 := by
-    have hsub : ∑ k, P k = (∑ u : hA.eigenvalueSet, hA.spectralProj u.1).submatrix
+    have hsub : ∑ k, P k = (∑ u : hA.eigenvalueSet, hA.spectralProj u.val).submatrix
         e.symm e.symm := by
       ext i j
       simp only [Matrix.sum_apply, submatrix_apply, P]
       exact Equiv.sum_comp eS.symm (fun x : hA.eigenvalueSet ↦
-        hA.spectralProj x.1 (e.symm i) (e.symm j))
+        hA.spectralProj x.val (e.symm i) (e.symm j))
     rw [hsub, hA.isOrthogonalResolution_spectralProj.sum_eq]
     ext i j
     simp [Matrix.one_apply]
@@ -273,7 +273,7 @@ theorem spectralPinch_pinching_le {A : Matrix m m ℂ} (hA : A.IsHermitian)
     simp only [spectralPinch, LinearMap.coe_mk, AddHom.coe_mk, Matrix.sum_apply, submatrix_apply]
     rw [← Finset.sum_attach hA.eigenvalueSet]
     exact Equiv.sum_comp eS.symm (fun x : hA.eigenvalueSet ↦
-      (hA.spectralProj x.1 * ρ * hA.spectralProj x.1) (e.symm i) (e.symm j))
+      (hA.spectralProj x.val * ρ * hA.spectralProj x.val) (e.symm i) (e.symm j))
   rw [hsub_sum] at hpinch
   have hdiff_sub : ((hA.eigenvalueSet.card : ℝ) • spectralPinch hA ρ - ρ).submatrix
       e.symm e.symm =

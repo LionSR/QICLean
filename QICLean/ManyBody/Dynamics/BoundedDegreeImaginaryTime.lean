@@ -152,8 +152,8 @@ theorem exists_commutator_iterate_decomposition (Φ : Interaction X T) (s : Fins
     let σ := Σ a : Fin N, ↥(A a)
     let e := Fintype.equivFin σ
     let f : σ → Matrix (Config X) (Config X) ℂ := fun p ↦
-      Φ.term p.2.1 * Y p.1 - Y p.1 * Φ.term p.2.1
-    let S' : σ → Finset V := fun p ↦ S p.1 ∪ T p.2.1
+      Φ.term p.2.val * Y p.1 - Y p.1 * Φ.term p.2.val
+    let S' : σ → Finset V := fun p ↦ S p.1 ∪ T p.2.val
     have hterm (a : Fin N) :
         H * Y a - Y a * H = ∑ i ∈ A a, (Φ.term i * Y a - Y a * Φ.term i) := by
       rw [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_sub_distrib]
@@ -185,7 +185,7 @@ theorem exists_commutator_iterate_decomposition (Φ : Interaction X T) (s : Fins
         ← Finset.sum_sub_distrib]
       calc
         ∑ a, (H * Y a - Y a * H) =
-            ∑ a, ∑ i : ↥(A a), (Φ.term i.1 * Y a - Y a * Φ.term i.1) := by
+            ∑ a, ∑ i : ↥(A a), (Φ.term i.val * Y a - Y a * Φ.term i.val) := by
           refine Finset.sum_congr rfl fun a _ ↦ ?_
           rw [hterm a, ← Finset.sum_coe_sort (A a)]
         _ = ∑ p : σ, f p := (Fintype.sum_sigma f).symm
@@ -193,20 +193,20 @@ theorem exists_commutator_iterate_decomposition (Φ : Interaction X T) (s : Fins
     · intro j i hi hiE hd
       have hd' := Finset.disjoint_union_right.mp hd
       have hY := hcomm (e.symm j).1 i hi hiE hd'.1
-      have hh : Commute (Φ.term i) (Φ.term (e.symm j).2.1) :=
+      have hh : Commute (Φ.term i) (Φ.term (e.symm j).2.val) :=
         commute_of_mem_supportedOperators_of_disjoint (Φ.mem i) (Φ.mem _) hd'.2
       exact (hh.mul_right hY).sub_right (hY.mul_right hh)
     · intro j
       calc
-        (S' (e.symm j)).card ≤ (S (e.symm j).1).card + (T (e.symm j).2.1).card :=
+        (S' (e.symm j)).card ≤ (S (e.symm j).1).card + (T (e.symm j).2.val).card :=
           Finset.card_union_le _ _
         _ ≤ m * k + k := add_le_add (hcard _) (hk _)
         _ = (m + 1) * k := by ring
     · calc
         ∑ j, ‖f (e.symm j)‖ = ∑ p : σ, ‖f p‖ := Equiv.sum_comp e.symm (fun p ↦ ‖f p‖)
-        _ = ∑ a, ∑ i : ↥(A a), ‖Φ.term i.1 * Y a - Y a * Φ.term i.1‖ :=
+        _ = ∑ a, ∑ i : ↥(A a), ‖Φ.term i.val * Y a - Y a * Φ.term i.val‖ :=
           Fintype.sum_sigma _
-        _ ≤ ∑ a, ∑ i : ↥(A a), ‖Φ.term i.1‖ * ‖Y a‖ :=
+        _ ≤ ∑ a, ∑ i : ↥(A a), ‖Φ.term i.val‖ * ‖Y a‖ :=
           Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun i _ ↦
             Matrix.norm_commutator_le_of_nonneg _ _ (hpos _)
         _ = ∑ a, (∑ i ∈ A a, ‖Φ.term i‖) * ‖Y a‖ := by

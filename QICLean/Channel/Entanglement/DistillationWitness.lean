@@ -603,6 +603,7 @@ private theorem posSemidef_mulVec_eq_zero_of_quadForm_eq_zero {n : Type*} [Finty
   refine Finset.sum_eq_zero fun i _ => ?_
   simp [Matrix.vecMulVec_mulVec, hterm i]
 
+set_option linter.longDeclaration false in
 /-- **KLC Property (c) (Kraus–Lewenstein–Cirac 2002, Sec. III.A.2):**
 For any bipartite matrix `X`, `klcWitness X` is a decomposable witness (`R + Q^{T_A}` with
 `R, Q ≥ 0`) if and only if `klcWitness X` is already positive semidefinite. -/

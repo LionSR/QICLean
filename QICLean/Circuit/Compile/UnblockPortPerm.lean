@@ -224,9 +224,9 @@ def PermCirc.ofLayer {d dep gc : ℕ} [NeZero d] {π : Equiv.Perm (Fin N × Fin 
 def PermCirc.site (d : ℕ) [NeZero d] (σ : Fin N → Equiv.Perm (Fin (2 * q + 1))) :
     PermCirc N q d 0 0 (sitePermOf σ) :=
   PermCirc.ofLayer (Layer.ofCells _ (pairwiseDisjoint_inl Finset.univ) fun b ↦
-      permGate (sitePermOf σ) _ (sitePermOf_mem σ b b.2))
+      permGate (sitePermOf σ) _ (sitePermOf_mem σ b b.property))
     (Layer.forall_ofCells _ (KrausFamily.isUnitary_single (one_mem _)) _ _ _ fun b ↦
-      isUnitary_permGate (sitePermOf σ) _ (sitePermOf_mem σ b b.2))
+      isUnitary_permGate (sitePermOf σ) _ (sitePermOf_mem σ b b.property))
     (fun i ↦ kraus_ofCells_permGate _ (pairwiseDisjoint_inl Finset.univ) _ (sitePermOf_mem σ)
       (fun v hv ↦ (hv (Finset.mem_biUnion.mpr ⟨inlCell v.1,
         Finset.mem_map_of_mem _ (Finset.mem_univ _), mem_cell_inlCell.mpr rfl⟩)).elim) i)

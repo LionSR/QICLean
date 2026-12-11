@@ -82,7 +82,7 @@ theorem birkhoff_sqrt_ratio_eq_tanh {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) 
     apply (sq_eq_sq₀ (by positivity) (by positivity)).mp
     calc
       (exp t ^ 2) ^ 2 = exp (log (β / α)) := by
-        rw [← Real.exp_natCast_mul, ← Real.exp_natCast_mul]
+        rw [← exp_natCast_mul, ← exp_natCast_mul]
         congr 1
         dsimp [t]
         ring

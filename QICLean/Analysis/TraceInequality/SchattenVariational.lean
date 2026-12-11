@@ -81,7 +81,7 @@ theorem schattenWeight_nonneg {X : Matrix n n ℂ} (hX : X.PosSemidef) (θ : ℝ
 theorem exists_unitary_mul_abs (A : Matrix n n ℂ) :
     ∃ U ∈ unitaryGroup n ℂ, A = U * CFC.abs A := by
   obtain ⟨U, hA, -⟩ := exists_unitary_polar_correction A
-  exact ⟨U, U.2, hA⟩
+  exact ⟨U, U.property, hA⟩
 
 private theorem unitary_norm_le_one {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ) :
     ‖U‖ ≤ 1 := by

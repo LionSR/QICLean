@@ -138,8 +138,8 @@ lemma fin4_cases_four {v₀ v₁ v₂ v₃ : Fin 4}
   have h4 : v₁.val ≠ v₂.val := fun h ↦ h12 (Fin.ext h)
   have h5 : v₁.val ≠ v₃.val := fun h ↦ h13 (Fin.ext h)
   have h6 : v₂.val ≠ v₃.val := fun h ↦ h23 (Fin.ext h)
-  rcases show x.val = v₀.val ∨ x.val = v₁.val ∨ x.val = v₂.val ∨ x.val = v₃.val by omega with
-    h | h | h | h
+  rcases show x.val = v₀.val ∨ x.val = v₁.val ∨
+      x.val = v₂.val ∨ x.val = v₃.val by omega with h | h | h | h
   · exact Or.inl (Fin.ext h)
   · exact Or.inr (Or.inl (Fin.ext h))
   · exact Or.inr (Or.inr (Or.inl (Fin.ext h)))

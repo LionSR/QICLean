@@ -378,7 +378,7 @@ theorem traceNorm_pow_apply_sub_trace_smul_le_projectiveDiameter
   have hσpow : (T ^ k) σ = σ := by
     induction k with
     | zero => rfl
-    | succ k ih => rw [pow_succ', Module.End.mul_apply, ih, hσ]
+    | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, hσ]
   have ht : (X - X.trace • σ).trace = 0 := by
     rw [trace_sub, trace_smul, htσ, smul_eq_mul, mul_one, sub_self]
   have h := rectangularTraceNorm_pow_apply_le_of_contracts_traceless
@@ -498,11 +498,12 @@ theorem positiveMapProjectiveDiameter_le_iff_density_outputs [NeZero D]
     positiveMapProjectiveDiameter T hT ≤ c ↔
       ∀ (A B : densityMatrices D),
         Cone[D'].projectiveEDist
-          (HermitianMatrix.ofMatrix _ (T A) (hT _ A.2.1).isHermitian)
-          (HermitianMatrix.ofMatrix _ (T B) (hT _ B.2.1).isHermitian) ≤ c := by
+          (HermitianMatrix.ofMatrix _ (T A) (hT _ A.property.1).isHermitian)
+          (HermitianMatrix.ofMatrix _ (T B) (hT _ B.property.1).isHermitian) ≤ c := by
   constructor
   · intro hc A B
-    exact (projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter hT htr A.2 B.2).trans hc
+    exact (projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter hT htr
+      A.prop B.prop).trans hc
   · intro hc
     let S : Herm[D] →ₗ[ℝ] Herm[D'] := positiveHermitianLift T hT
     unfold positiveMapProjectiveDiameter ProperCone.projectiveDiameter
@@ -531,13 +532,13 @@ theorem positiveMapProjectiveDiameter_eq_iSup_density_outputs [NeZero D]
     positiveMapProjectiveDiameter T hT =
       ⨆ (A : densityMatrices D) (B : densityMatrices D),
         Cone[D'].projectiveEDist
-          (HermitianMatrix.ofMatrix _ (T A) (hT _ A.2.1).isHermitian)
-          (HermitianMatrix.ofMatrix _ (T B) (hT _ B.2.1).isHermitian) := by
+          (HermitianMatrix.ofMatrix _ (T A) (hT _ A.property.1).isHermitian)
+          (HermitianMatrix.ofMatrix _ (T B) (hT _ B.property.1).isHermitian) := by
   apply le_antisymm
   · exact (positiveMapProjectiveDiameter_le_iff_density_outputs hT htr).2 fun A B ↦
       le_iSup_of_le A (le_iSup_of_le B le_rfl)
   · exact iSup_le fun A ↦ iSup_le fun B ↦
-      projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter hT htr A.2 B.2
+      projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter hT htr A.property B.property
 
 /-- A positive trace-preserving matrix map has zero projective diameter
 exactly when it replaces every input by its trace times one fixed state. -/
@@ -598,14 +599,14 @@ theorem positiveMapProjectiveDiameter_eq_zero_iff_replacement [NeZero D]
   · rintro ⟨σ, _, hσT⟩
     apply le_antisymm _ bot_le
     refine (positiveMapProjectiveDiameter_le_iff_density_outputs hT htr).2 fun A B ↦ ?_
-    have heq : T A = T B := by rw [hσT, hσT, A.2.2, B.2.2]
-    let a := HermitianMatrix.ofMatrix _ (T A) (hT _ A.2.1).isHermitian
-    let b := HermitianMatrix.ofMatrix _ (T B) (hT _ B.2.1).isHermitian
+    have heq : T A = T B := by rw [hσT, hσT, A.property.2, B.property.2]
+    let a := HermitianMatrix.ofMatrix _ (T A) (hT _ A.property.1).isHermitian
+    let b := HermitianMatrix.ofMatrix _ (T B) (hT _ B.property.1).isHermitian
     have hab : a = b := HermitianMatrix.toMatrix_injective heq
     change Cone[D'].projectiveEDist a b ≤ 0
     rw [← hab]
     exact (ProperCone.projectiveEDist_self (C := Cone[D']) HermitianMatrix.psdCone_salient
-      (show a ∈ Cone[D'] from hT _ A.2.1)).le
+      (show a ∈ Cone[D'] from hT _ A.property.1)).le
 
 /-- Finite interior projective diameter forces every pair of density outputs
 to have the same kernel, even when both outputs are singular.
@@ -706,10 +707,10 @@ theorem positiveMapProjectiveDiameter_le_of_uniform_output_order [NeZero D]
       (T A - c • T B).PosSemidef) :
     positiveMapProjectiveDiameter T hT ≤ ENNReal.ofReal (-Real.log (c * c)) := by
   refine (positiveMapProjectiveDiameter_le_iff_density_outputs hT htr).2 fun A B ↦ ?_
-  let a := HermitianMatrix.ofMatrix _ (A : Mat[D]) A.2.1.isHermitian
-  let b := HermitianMatrix.ofMatrix _ (B : Mat[D]) B.2.1.isHermitian
+  let a := HermitianMatrix.ofMatrix _ (A : Mat[D]) A.property.1.isHermitian
+  let b := HermitianMatrix.ofMatrix _ (B : Mat[D]) B.property.1.isHermitian
   exact projectiveEDist_le_of_uniform_output_order hT htr hc hcomp
-    (a := a) (b := b) A.2 B.2
+    (a := a) (b := b) A.property B.property
 
 /-- For a positive trace-preserving matrix map, its interior projective
 diameter is finite exactly when all density outputs have the same kernel.

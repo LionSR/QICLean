@@ -54,16 +54,16 @@ abbrev HermitianMatrix := hermitianSubmodule n
 namespace HermitianMatrix
 
 noncomputable instance : CompleteSpace (HermitianMatrix n) :=
-  FiniteDimensional.complete ℝ (HermitianMatrix n)
+  FiniteDimensional.completeSpace ℝ (HermitianMatrix n)
 
 noncomputable def toMatrix (A : HermitianMatrix n) : Matrix n n ℂ :=
-  matrixRealLinearEquiv n A.1
+  matrixRealLinearEquiv n A.val
 
 /-- The matrix representation is injective on the Hermitian real space. -/
 theorem toMatrix_injective {n : Type*} [Fintype n] : Function.Injective (toMatrix n) :=
   fun _ _ h ↦ Subtype.ext ((matrixRealLinearEquiv n).injective h)
 
-theorem toMatrix_isHermitian (A : HermitianMatrix n) : (toMatrix n A).IsHermitian := A.2
+theorem toMatrix_isHermitian (A : HermitianMatrix n) : (toMatrix n A).IsHermitian := A.property
 
 noncomputable def ofMatrix (A : Matrix n n ℂ) (hA : A.IsHermitian) : HermitianMatrix n :=
   ⟨Matrix.frobeniusEquivEuclidean n n A, by
@@ -94,7 +94,7 @@ noncomputable def ofMatrix (A : Matrix n n ℂ) (hA : A.IsHermitian) : Hermitian
   simp [toMatrix, matrixRealLinearEquiv]
 
 private theorem continuous_toMatrix : Continuous (toMatrix n) := by
-  exact (Matrix.frobeniusEquivEuclidean n n).symm.continuous.comp continuous_subtype_val
+  exact (Matrix.frobeniusEquivEuclidean n n).symm.continuous.comp continuous_subtypeVal
 
 private theorem real_inner_eq_complex_re
     (x y : EuclideanSpace ℂ (n × n)) :
@@ -135,8 +135,8 @@ noncomputable def psdCone : ProperCone ℝ (HermitianMatrix n) where
     intro r A hA
     change (toMatrix n ((r : ℝ) • A)).PosSemidef
     rw [toMatrix_smul]
-    exact hA.smul (a := (r : ℝ)) r.2
-  isClosed' := Matrix.posSemidef_is_closed.preimage (continuous_toMatrix n)
+    exact hA.smul (a := (r : ℝ)) r.property
+  isClosed' := isClosed_setOfPred_posSemidef.preimage (continuous_toMatrix n)
 
 @[simp] theorem mem_psdCone_iff (A : HermitianMatrix n) :
     A ∈ psdCone n ↔ (toMatrix n A).PosSemidef := Iff.rfl

@@ -274,7 +274,7 @@ theorem selectedBellPost_inverse_norm_le_physical
       exact h x
     simp only [hzero, norm_zero, zero_ne_one] at hΩ
   let : ∀ v, Nonempty (β v) := fun v ↦ ⟨x v⟩
-  have hE : E.Nonempty := Finset.nonempty_iff_ne_empty.mpr fun he ↦ by
+  have hE : E.Nonempty := Finset.ne_empty_iff_nonempty.symm.mpr fun he ↦ by
     simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz
   let : Nonempty E := ⟨⟨Classical.choose hE, Classical.choose_spec hE⟩⟩
   let : Nonempty (Fin E.card) := ⟨⟨0, Finset.card_pos.mpr hE⟩⟩
@@ -434,7 +434,7 @@ theorem eventually_suppliedSchmidtBell_sharp_upper
   intro ΩX ψ hmass
   obtain ⟨C, hC, htree⟩ :=
     exists_selectedBellPost_sharp_tree_bounds (K := K) β Ω hΩ X E hz ha har ha1
-  have hE : E.Nonempty := Finset.nonempty_iff_ne_empty.mpr fun he ↦ by
+  have hE : E.Nonempty := Finset.ne_empty_iff_nonempty.symm.mpr fun he ↦ by
     simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz
   refine ⟨C + (E.card : ℝ) ^ 2 + 1, by positivity,
     (fun G ↦ Real.tendsto_bellOverlapRemainder E.card (C + (E.card : ℝ) ^ 2 + 1) G),

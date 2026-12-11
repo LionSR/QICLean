@@ -203,7 +203,7 @@ theorem card_pos_eigenvalues_ne_one_of_orth_confusabilitySpan {ι : Type*} [Fint
   let e : Fin D → Fin D → ℂ := fun r a ↦ U a r
   have horth_e : ∀ r s : Fin D, dotProduct (star (e r)) (e s) = if r = s then 1 else 0 := by
     intro r s
-    have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hZ.eigenvectorUnitary.2
+    have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hZ.eigenvectorUnitary.property
     simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply, dotProduct, e] using
       congrFun (congrFun hUhU r) s
   have hf_sum : ∑ r : Fin D, hZ.eigenvalues r = 0 :=

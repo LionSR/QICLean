@@ -72,11 +72,11 @@ theorem ChainInteraction.term_commutator_partialHamiltonian_eq
     (h : ChainInteraction L q R)
     (X : ChainSupport L R) (S : Finset (ChainSupport L R)) :
     h.term X * h.partialHamiltonian S - h.partialHamiltonian S * h.term X =
-      ∑ Y ∈ S.filter (fun Y ↦ ¬Disjoint Y.1 X.1),
+      ∑ Y ∈ S.filter (fun Y ↦ ¬Disjoint Y.val X.val),
         (h.term X * h.term Y - h.term Y * h.term X) := by
   rw [Interaction.partialHamiltonian, Finset.mul_sum, Finset.sum_mul,
     ← Finset.sum_sub_distrib]
-  refine (Finset.sum_filter_of_ne (p := fun Y : ChainSupport L R ↦ ¬Disjoint Y.1 X.1)
+  refine (Finset.sum_filter_of_ne (p := fun Y : ChainSupport L R ↦ ¬Disjoint Y.val X.val)
     fun Y _ hne hdis ↦ hne ?_).symm
   rw [(commute_of_mem_supportedOperators_of_disjoint (h.mem X) (h.mem Y) hdis.symm).eq,
     sub_self]
@@ -129,15 +129,15 @@ complement. Hastings, arXiv:0705.2024v4, `law16.tex`, line 794. -/
 theorem ChainInteraction.commutator_partialHamiltonian_inner_eq
     (h : ChainInteraction L q R)
     (A : Finset (Fin L)) :
-    h.hamiltonian * h.partialHamiltonian (Finset.univ.filter fun X ↦ X.1 ⊆ A) -
-        h.partialHamiltonian (Finset.univ.filter fun X ↦ X.1 ⊆ A) * h.hamiltonian =
-      h.partialHamiltonian (crossingTerms (fun X : ChainSupport L R ↦ X.1) A) *
-          h.partialHamiltonian (Finset.univ.filter fun X ↦ X.1 ⊆ A) -
-        h.partialHamiltonian (Finset.univ.filter fun X ↦ X.1 ⊆ A) *
-          h.partialHamiltonian (crossingTerms (fun X : ChainSupport L R ↦ X.1) A) := by
+    h.hamiltonian * h.partialHamiltonian (Finset.univ.filter fun X ↦ X.val ⊆ A) -
+        h.partialHamiltonian (Finset.univ.filter fun X ↦ X.val ⊆ A) * h.hamiltonian =
+      h.partialHamiltonian (crossingTerms (fun X : ChainSupport L R ↦ X.val) A) *
+          h.partialHamiltonian (Finset.univ.filter fun X ↦ X.val ⊆ A) -
+        h.partialHamiltonian (Finset.univ.filter fun X ↦ X.val ⊆ A) *
+          h.partialHamiltonian (crossingTerms (fun X : ChainSupport L R ↦ X.val) A) := by
   classical
-  set HA := h.partialHamiltonian (Finset.univ.filter fun X ↦ X.1 ⊆ A) with hHA
-  set C := crossingTerms (fun X : ChainSupport L R ↦ X.1) A
+  set HA := h.partialHamiltonian (Finset.univ.filter fun X ↦ X.val ⊆ A) with hHA
+  set C := crossingTerms (fun X : ChainSupport L R ↦ X.val) A
   have key : ∀ S : Finset (ChainSupport L R),
       h.partialHamiltonian S * HA - HA * h.partialHamiltonian S =
       ∑ X ∈ S, (h.term X * HA - HA * h.term X) := fun S ↦ h.partialHamiltonian_commutator_eq_sum S _
@@ -145,9 +145,9 @@ theorem ChainInteraction.commutator_partialHamiltonian_inner_eq
     change HA ∈ supportedOperators _ _
     exact h.partialHamiltonian_mem_supportedOperators fun Y hY ↦ (Finset.mem_filter.mp hY).2
   have hzero : ∑ X ∈ Finset.univ \ C, (h.term X * HA - HA * h.term X) = 0 := by
-    rw [← Finset.sum_filter_add_sum_filter_not _ (fun X : ChainSupport L R ↦ X.1 ⊆ A)]
-    have hfilt : (Finset.univ \ C).filter (fun X : ChainSupport L R ↦ X.1 ⊆ A) =
-        Finset.univ.filter fun X ↦ X.1 ⊆ A := by
+    rw [← Finset.sum_filter_add_sum_filter_not _ (fun X : ChainSupport L R ↦ X.val ⊆ A)]
+    have hfilt : (Finset.univ \ C).filter (fun X : ChainSupport L R ↦ X.val ⊆ A) =
+        Finset.univ.filter fun X ↦ X.val ⊆ A := by
       ext X
       simp only [C, crossingTerms, Finset.mem_filter, Finset.mem_sdiff,
         Finset.mem_univ, true_and, not_and, not_exists]
@@ -156,7 +156,7 @@ theorem ChainInteraction.commutator_partialHamiltonian_inner_eq
     refine Finset.sum_eq_zero fun X hX ↦ ?_
     obtain ⟨hXC, hXA⟩ := Finset.mem_filter.mp hX
     have hXC' := (Finset.mem_sdiff.mp hXC).2
-    have hdis : Disjoint X.1 A := Finset.disjoint_left.mpr fun v hvX hvA ↦ hXC' (by
+    have hdis : Disjoint X.val A := Finset.disjoint_left.mpr fun v hvX hvA ↦ hXC' (by
       simp only [C, crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and]
       exact ⟨⟨v, hvX, hvA⟩, Finset.not_subset.mp hXA⟩)
     rw [(commute_of_mem_supportedOperators_of_disjoint (h.mem X) hHAsupp hdis).eq, sub_self]
@@ -169,11 +169,11 @@ Hastings, arXiv:0705.2024v4, `law16.tex`, line 794. -/
 theorem ChainInteraction.commutator_partialHamiltonian_inner_eq_sum
     (h : ChainInteraction L q R)
     (A : Finset (Fin L)) :
-    h.hamiltonian * h.partialHamiltonian (Finset.univ.filter fun X ↦ X.1 ⊆ A) -
-        h.partialHamiltonian (Finset.univ.filter fun X ↦ X.1 ⊆ A) * h.hamiltonian =
-      ∑ X ∈ crossingTerms (fun X : ChainSupport L R ↦ X.1) A,
-        (h.term X * h.partialHamiltonian (Finset.univ.filter fun X ↦ X.1 ⊆ A) -
-          h.partialHamiltonian (Finset.univ.filter fun X ↦ X.1 ⊆ A) * h.term X) := by
+    h.hamiltonian * h.partialHamiltonian (Finset.univ.filter fun X ↦ X.val ⊆ A) -
+        h.partialHamiltonian (Finset.univ.filter fun X ↦ X.val ⊆ A) * h.hamiltonian =
+      ∑ X ∈ crossingTerms (fun X : ChainSupport L R ↦ X.val) A,
+        (h.term X * h.partialHamiltonian (Finset.univ.filter fun X ↦ X.val ⊆ A) -
+          h.partialHamiltonian (Finset.univ.filter fun X ↦ X.val ⊆ A) * h.term X) := by
   rw [h.commutator_partialHamiltonian_inner_eq, h.partialHamiltonian_commutator_eq_sum]
 
 /-- The commutator `[H, H_A]` has norm at most `|C| (R + 1) 2^{2R+1} · 2 J²`, with `|C|` the
@@ -181,25 +181,25 @@ number of split terms. Hastings, arXiv:0705.2024v4, `law16.tex`, line 794. -/
 theorem ChainInteraction.norm_commutator_partialHamiltonian_inner_le
     (h : ChainInteraction L q R) (hhJ : ∀ X, ‖h.term X‖ ≤ J)
     (A : Finset (Fin L)) :
-    ‖h.hamiltonian * h.partialHamiltonian (Finset.univ.filter fun X ↦ X.1 ⊆ A) -
-        h.partialHamiltonian (Finset.univ.filter fun X ↦ X.1 ⊆ A) * h.hamiltonian‖ ≤
-      (crossingTerms (fun X : ChainSupport L R ↦ X.1) A).card *
+    ‖h.hamiltonian * h.partialHamiltonian (Finset.univ.filter fun X ↦ X.val ⊆ A) -
+        h.partialHamiltonian (Finset.univ.filter fun X ↦ X.val ⊆ A) * h.hamiltonian‖ ≤
+      (crossingTerms (fun X : ChainSupport L R ↦ X.val) A).card *
         (((R + 1) * 2 ^ (2 * R + 1) : ℕ) * (2 * J ^ 2)) := by
   rw [h.commutator_partialHamiltonian_inner_eq_sum]
   refine (norm_sum_le _ _).trans ?_
   simpa using Finset.sum_le_card_nsmul _ _ _ fun X _ ↦
-    h.norm_term_commutator_partialHamiltonian_le hhJ X (Finset.univ.filter fun X ↦ X.1 ⊆ A)
+    h.norm_term_commutator_partialHamiltonian_le hhJ X (Finset.univ.filter fun X ↦ X.val ⊆ A)
 
 /-- The commutator `[H, H_A]` for an interval `A` has norm at most
 `cutCommutatorConst R * J²`. Hastings, arXiv:0705.2024v4, `law16.tex`, line 794. -/
 theorem ChainInteraction.norm_commutator_partialHamiltonian_interval_le
     (h : ChainInteraction L q R) (hhJ : ∀ X, ‖h.term X‖ ≤ J)
     (a b : ℕ) :
-    ‖h.hamiltonian * h.partialHamiltonian (Finset.univ.filter fun X ↦ X.1 ⊆ interval L a b) -
-        h.partialHamiltonian (Finset.univ.filter fun X ↦ X.1 ⊆ interval L a b) * h.hamiltonian‖ ≤
+    ‖h.hamiltonian * h.partialHamiltonian (Finset.univ.filter fun X ↦ X.val ⊆ interval L a b) -
+        h.partialHamiltonian (Finset.univ.filter fun X ↦ X.val ⊆ interval L a b) * h.hamiltonian‖ ≤
       cutCommutatorConst R * J ^ 2 := by
   refine (h.norm_commutator_partialHamiltonian_inner_le hhJ _).trans ?_
-  have hcard : ((crossingTerms (fun X : ChainSupport L R ↦ X.1)
+  have hcard : ((crossingTerms (fun X : ChainSupport L R ↦ X.val)
       (interval L a b)).card : ℝ) ≤ chainCrossConst R := by
     exact_mod_cast card_crossingTerms_interval_le a b
   calc _ ≤ (chainCrossConst R : ℝ) * (((R + 1) * 2 ^ (2 * R + 1) : ℕ) * (2 * J ^ 2)) :=
@@ -213,11 +213,11 @@ Hastings, arXiv:0705.2024v4, `law16.tex`, line 794. -/
 theorem ChainInteraction.isSupportedOn_commutator_partialHamiltonian_inner
     (h : ChainInteraction L q R)
     (A W : Finset (Fin L))
-    (hW : ∀ X ∈ crossingTerms (fun X : ChainSupport L R ↦ X.1) A,
-      ∀ Y : ChainSupport L R, Y.1 ⊆ A → ¬Disjoint Y.1 X.1 → X.1 ⊆ W ∧ Y.1 ⊆ W) :
+    (hW : ∀ X ∈ crossingTerms (fun X : ChainSupport L R ↦ X.val) A,
+      ∀ Y : ChainSupport L R, Y.val ⊆ A → ¬Disjoint Y.val X.val → X.val ⊆ W ∧ Y.val ⊆ W) :
     IsSupportedOn (X := fun _ ↦ Fin q)
-      (h.hamiltonian * h.partialHamiltonian (Finset.univ.filter fun X ↦ X.1 ⊆ A) -
-        h.partialHamiltonian (Finset.univ.filter fun X ↦ X.1 ⊆ A) * h.hamiltonian) W := by
+      (h.hamiltonian * h.partialHamiltonian (Finset.univ.filter fun X ↦ X.val ⊆ A) -
+        h.partialHamiltonian (Finset.univ.filter fun X ↦ X.val ⊆ A) * h.hamiltonian) W := by
   change _ ∈ supportedOperators _ _
   rw [h.commutator_partialHamiltonian_inner_eq_sum]
   refine sum_mem fun X hX ↦ ?_
@@ -241,10 +241,10 @@ theorem ChainInteraction.commutator_partialHamiltonian_cutLeftSupports_eq
     h.hamiltonian * h.partialHamiltonian (cutLeftSupports L R j m) -
         h.partialHamiltonian (cutLeftSupports L R j m) * h.hamiltonian =
       h.partialHamiltonian
-          (crossingTerms (fun X : ChainSupport L R ↦ X.1) (interval L 0 (j - m))) *
+          (crossingTerms (fun X : ChainSupport L R ↦ X.val) (interval L 0 (j - m))) *
           h.partialHamiltonian (cutLeftSupports L R j m) -
         h.partialHamiltonian (cutLeftSupports L R j m) *
-          h.partialHamiltonian (crossingTerms (fun X : ChainSupport L R ↦ X.1)
+          h.partialHamiltonian (crossingTerms (fun X : ChainSupport L R ↦ X.val)
             (interval L 0 (j - m))) :=
   h.commutator_partialHamiltonian_inner_eq _
 
@@ -277,15 +277,15 @@ theorem ChainInteraction.isSupportedOn_commutator_partialHamiltonian_cutLeftSupp
     mem_interval] at hX
   obtain ⟨⟨v, hvX, -, hv⟩, ⟨w, hwX, hw⟩⟩ := hX
   obtain ⟨u, huY, huX⟩ := Finset.not_disjoint_iff.mp hYX
-  have hvw := X.2.2 v hvX w hwX
-  have huw := X.2.2 u huX w hwX
+  have hvw := X.property.2 v hvX w hwX
+  have huw := X.property.2 u huX w hwX
   refine ⟨fun z hz ↦ ?_, fun y hy ↦ ?_⟩
-  · have h1 := X.2.2 v hvX z hz
-    have h2 := X.2.2 w hwX z hz
-    have h3 := X.2.2 z hz w hwX
+  · have h1 := X.property.2 v hvX z hz
+    have h2 := X.property.2 w hwX z hz
+    have h3 := X.property.2 z hz w hwX
     rw [mem_interval]
     omega
-  · have h1 := Y.2.2 y hy u huY
+  · have h1 := Y.property.2 y hy u huY
     have h2 := mem_interval.mp (hYA hy)
     rw [mem_interval]
     omega
@@ -301,10 +301,10 @@ theorem ChainInteraction.commutator_partialHamiltonian_cutRightSupports_eq
     h.hamiltonian * h.partialHamiltonian (cutRightSupports L R j m) -
         h.partialHamiltonian (cutRightSupports L R j m) * h.hamiltonian =
       h.partialHamiltonian
-          (crossingTerms (fun X : ChainSupport L R ↦ X.1) (interval L (j + m) L)) *
+          (crossingTerms (fun X : ChainSupport L R ↦ X.val) (interval L (j + m) L)) *
           h.partialHamiltonian (cutRightSupports L R j m) -
         h.partialHamiltonian (cutRightSupports L R j m) *
-          h.partialHamiltonian (crossingTerms (fun X : ChainSupport L R ↦ X.1)
+          h.partialHamiltonian (crossingTerms (fun X : ChainSupport L R ↦ X.val)
             (interval L (j + m) L)) :=
   h.commutator_partialHamiltonian_inner_eq _
 
@@ -339,15 +339,15 @@ theorem ChainInteraction.isSupportedOn_commutator_partialHamiltonian_cutRightSup
   obtain ⟨⟨v, hvX, hv, -⟩, ⟨w, hwX, hw⟩⟩ := hX
   have hwL := w.isLt
   obtain ⟨u, huY, huX⟩ := Finset.not_disjoint_iff.mp hYX
-  have hvw := X.2.2 v hvX w hwX
-  have huw := X.2.2 w hwX u huX
+  have hvw := X.property.2 v hvX w hwX
+  have huw := X.property.2 w hwX u huX
   refine ⟨fun z hz ↦ ?_, fun y hy ↦ ?_⟩
-  · have h1 := X.2.2 z hz v hvX
-    have h2 := X.2.2 z hz w hwX
-    have h3 := X.2.2 w hwX z hz
+  · have h1 := X.property.2 z hz v hvX
+    have h2 := X.property.2 z hz w hwX
+    have h3 := X.property.2 w hwX z hz
     rw [mem_interval]
     omega
-  · have h1 := Y.2.2 u huY y hy
+  · have h1 := Y.property.2 u huY y hy
     have h2 := mem_interval.mp (hYA hy)
     rw [mem_interval]
     omega

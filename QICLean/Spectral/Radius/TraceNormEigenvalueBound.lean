@@ -46,12 +46,12 @@ theorem rectangularTraceNorm_pow_apply_le_of_contracts_traceless_hermitian
     induction k with
     | zero => simpa using And.intro hH hH₀
     | succ k ih =>
-      rw [pow_succ', Module.End.mul_apply, htr]
+      rw [pow_succ', mul_apply_eq_comp, htr]
       exact ⟨hherm _ ih.1, ih.2⟩
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     calc
       _ ≤ q * rectangularTraceNorm ((T ^ n) H) := hcontr _ (hpres n).1 (hpres n).2
       _ ≤ q * (q ^ n * rectangularTraceNorm H) := mul_le_mul_of_nonneg_left ih hq

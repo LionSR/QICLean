@@ -81,6 +81,7 @@ theorem c4_biquad_num_ne_zero {L N : Mat4} {t : Fin 4 → ℝ}
   · exact h02 (ht_inj (Complex.ofReal_injective (sub_eq_zero.mp h)).symm)
   · exact (ht_pos i).ne' (Complex.ofReal_eq_zero.mp h)
 
+set_option linter.longDeclaration false in
 /-- **Diagonal elimination in Case B1 on \(C_4\).** When \(a(w_0), a(w_2) \neq 0\) and
 \(\gamma' \neq 0\), shifting \(L\) to zero its \((w_0, w_0)\) entry forces all four diagonal
 shifts and both \(L, N\) coefficients in \(G_{22} = P^4 + L^\dagger P^{-2} L\) to vanish, so
