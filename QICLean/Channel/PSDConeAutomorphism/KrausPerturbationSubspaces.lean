@@ -215,7 +215,7 @@ private theorem span_finrank_split {𝕜 E α β : Type*} [RCLike 𝕜]
   let W := Submodule.span 𝕜 (Set.range u)
   let R := Submodule.span 𝕜 (Set.range v₁)
   let T := Submodule.span 𝕜 (Set.range (Sum.elim u v))
-  let _ : CompleteSpace W := FiniteDimensional.complete 𝕜 W
+  let _ : CompleteSpace W := FiniteDimensional.completeSpace 𝕜 W
   have hWT : W ≤ T := by
     refine Submodule.span_le.mpr ?_
     rintro _ ⟨i, rfl⟩
@@ -267,7 +267,7 @@ theorem exists_orthogonal_noise_decomposition {𝕜 E α β : Type*} [RCLike �
         finrank 𝕜 (Submodule.span 𝕜 (Set.range u)) +
           finrank 𝕜 (Submodule.span 𝕜 (Set.range v₁)) := by
   let W := Submodule.span 𝕜 (Set.range u)
-  let _ : CompleteSpace W := FiniteDimensional.complete 𝕜 W
+  let _ : CompleteSpace W := FiniteDimensional.completeSpace 𝕜 W
   let v₀ : β → E := fun j => W.starProjection (v j)
   let v₁ : β → E := fun j => v j - v₀ j
   have hSum (j : β) : v j = v₀ j + v₁ j := by dsimp only [v₁]; abel

@@ -312,8 +312,8 @@ private theorem liftUnitCircuit_spec :
     rw [qcccTraceLayer, Circuit.map_ofLayer, KrausFamily.map_apply]
     let hidx : Unique (Layer.ofOnsite (Γ := Γ) (G := KrausGate)
         fun s ↦ KrausFamily.traceRight (U s) Unit).Index :=
-      ⟨⟨(fun b ↦ absurd b.2 (Finset.notMem_empty _), fun _ ↦ ())⟩, fun i ↦
-        Prod.ext (funext fun b ↦ absurd b.2 (Finset.notMem_empty _)) (funext fun _ ↦ rfl)⟩
+      ⟨⟨(fun b ↦ absurd b.property (Finset.notMem_empty _), fun _ ↦ ())⟩, fun i ↦
+        Prod.ext (funext fun b ↦ absurd b.property (Finset.notMem_empty _)) (funext fun _ ↦ rfl)⟩
     let _ : Unique ((Layer.ofOnsite (Γ := Γ) (G := KrausGate)
         fun s ↦ KrausFamily.traceRight (U s) Unit).krausFamily KrausGate.ev).Index := hidx
     rw [Fintype.sum_unique]
@@ -533,6 +533,7 @@ theorem IsUnitaryCircuit.isQCccBlock {D : Finset S} {B T : ℕ}
     Matrix.smul_mul, smul_smul, star_star,
     Complex.mul_star_self_of_norm_eq_one u.norm_phase, one_smul]
 
+set_option linter.longDeclaration false in
 /-- **One-round measurement conversions embed into `2`-block `QCcc` protocols.** Every
 `IsOneRoundConversion Γ T₁ T₂ φ ψ` between normalized pure states on a system bounded by `B`
 outside `D` is realized on `|φ⟩⟨φ|` by a `2`-block `QCcc` protocol of per-block depth
@@ -557,7 +558,7 @@ theorem IsOneRoundConversion.exists_isQCccProtocol {D : Finset S} {B T₁ T₂ :
   let corr : ((s : S) → s ∈ M.toList → X s × Unit) →
       (s : S) → Matrix (X s × Unit) (X s × Unit) ℂ := fun f s ↦
     Matrix.reindex (Equiv.prodPUnit _).symm (Equiv.prodPUnit _).symm
-      (V (fun v ↦ (f v.1 (Finset.mem_toList.mpr v.2)).1) s)
+      (V (fun v ↦ (f v.val (Finset.mem_toList.mpr v.property)).1) s)
   have hcorr : ∀ f s, corr f s ∈ unitaryGroup (X s × Unit) ℂ := fun f s ↦
     submatrix_equiv_mem_unitary.mpr (hV _ s)
   let cLocc := seqMeasureCircuit (Γ := Γ) M.toList corr
@@ -626,7 +627,7 @@ theorem IsOneRoundConversion.exists_isQCccProtocol {D : Finset S} {B T₁ T₂ :
       liftUnitCircuit_kraus u.toCircuit]
     obtain ⟨f, hf⟩ := exists_outcome_kraus_seqMeasureCircuit M.toList M.nodup_toList corr _
     rw [hf]
-    let m : RegionConfig X M := fun v ↦ (f v.1 (Finset.mem_toList.mpr v.2)).1
+    let m : RegionConfig X M := fun v ↦ (f v.val (Finset.mem_toList.mpr v.property)).1
     have hconj :
         (basisInclusion e.symm.toEmbedding)ᴴ *
           (piKronecker (corr f) *
@@ -642,27 +643,27 @@ theorem IsOneRoundConversion.exists_isQCccProtocol {D : Finset S} {B T₁ T₂ :
       · rw [Finset.sum_eq_single (e.symm y)]
         · rw [Finset.sum_eq_single (e.symm x)]
           · have h1 : (∀ s (hs : s ∈ M.toList), (e.symm x) s = f s hs) ↔
-                (fun v : {v // v ∈ M} ↦ x v.1) = m := by
+                (fun v : {v // v ∈ M} ↦ x v.val) = m := by
               constructor
               · intro hall
                 funext v
-                exact congrArg Prod.fst (hall v.1 (Finset.mem_toList.mpr v.2))
+                exact congrArg Prod.fst (hall v.val (Finset.mem_toList.mpr v.property))
               · intro hm s hs
                 exact Prod.ext (congrFun hm ⟨s, Finset.mem_toList.mp hs⟩) rfl
             have hcorr_eq : (∏ s : S, corr f s ((e.symm y) s) ((e.symm x) s)) =
                 ∏ s : S, V m s (y s) (x s) := rfl
-            by_cases hxm : (fun v : {v // v ∈ M} ↦ x v.1) = m
+            by_cases hxm : (fun v : {v // v ∈ M} ↦ x v.val) = m
             · have hsum_rhs : ∑ z : Config X,
                   (∏ s : S, V m s (y s) (z s)) *
                     (if ∀ v ∉ M, z v = x v then
-                      if m = (fun v : {v // v ∈ M} ↦ z v.1) ∧ m = (fun v : {v // v ∈ M} ↦ x v.1)
+                      if m = (fun v : {v // v ∈ M} ↦ z v.val) ∧ m = (fun v : {v // v ∈ M} ↦ x v.val)
                       then (1 : ℂ) else 0 else 0) =
                   ∏ s : S, V m s (y s) (x s) := by
                 rw [Finset.sum_eq_single x]
                 · simp [hxm]
                 · intro z _ hzx
                   by_cases h1' : ∀ v ∉ M, z v = x v
-                  · by_cases h2' : m = (fun v : {v // v ∈ M} ↦ z v.1)
+                  · by_cases h2' : m = (fun v : {v // v ∈ M} ↦ z v.val)
                     · exfalso
                       apply hzx
                       funext v
@@ -678,7 +679,7 @@ theorem IsOneRoundConversion.exists_isQCccProtocol {D : Finset S} {B T₁ T₂ :
             · have hsum_rhs : ∑ z : Config X,
                   (∏ s : S, V m s (y s) (z s)) *
                     (if ∀ v ∉ M, z v = x v then
-                      if m = (fun v : {v // v ∈ M} ↦ z v.1) ∧ m = (fun v : {v // v ∈ M} ↦ x v.1)
+                      if m = (fun v : {v // v ∈ M} ↦ z v.val) ∧ m = (fun v : {v // v ∈ M} ↦ x v.val)
                       then (1 : ℂ) else 0 else 0) = 0 :=
                 Finset.sum_eq_zero fun z _ ↦ by simp [Ne.symm hxm]
               rw [hsum_rhs]

@@ -334,7 +334,6 @@ theorem liftH_sub (h₁ h₂ : Matrix (P₀ × X) (P₀ × X) ℂ) :
 
 omit [DecidableEq P₀] [DecidableEq X] [Fintype P₀] [Fintype P₁] [Fintype X] [Fintype U]
     [Fintype F] in
-variable [Finite P₀] [Finite P₁] [Finite X] [Finite U] [Finite F] in
 theorem posSemidef_liftH {h : Matrix (P₀ × X) (P₀ × X) ℂ} (hh : h.PosSemidef) :
     (liftH (P₁ := P₁) (U := U) (F := F) h).PosSemidef :=
   (hh.kronecker PosSemidef.one).submatrix _

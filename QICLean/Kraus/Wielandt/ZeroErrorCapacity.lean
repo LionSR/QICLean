@@ -101,7 +101,7 @@ theorem IsPositivityImproving.pow_of_ge [Fintype n] {E : Matrix n n ℂ →ₗ[�
     {m : ℕ} (hm : IsPositivityImproving (E ^ m)) {k : ℕ} (hmk : m ≤ k) :
     IsPositivityImproving (E ^ k) := by
   intro X hX hXne
-  rw [← Nat.add_sub_of_le hmk, pow_add, Module.End.mul_apply]
+  rw [← Nat.add_sub_of_le hmk, pow_add, mul_apply_eq_comp]
   refine hm _ (hPos.pow (k - m) X hX) fun h0 ↦ hXne (hX.trace_eq_zero_iff.mp ?_)
   rw [← hTP.pow (k - m) X, h0, trace_zero]
 
@@ -287,7 +287,7 @@ private theorem two_one_sub_posDef_of_mem_densityMatrices {ρ : Mat}
       Finset.single_le_sum (fun j _ ↦ hρ.1.eigenvalues_nonneg j) (Finset.mem_univ i)
     exact_mod_cast (show (0 : ℝ) < 2 - hH.eigenvalues i by linarith)
   let U : Mat := hH.eigenvectorUnitary
-  have hUU : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hH.eigenvectorUnitary.2
+  have hUU : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hH.eigenvectorUnitary.property
   have hspec : ρ = U * Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues) * Uᴴ := by
     simpa only [U, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using
       hH.spectral_theorem

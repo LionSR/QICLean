@@ -147,7 +147,7 @@ theorem ae_eventually_range_prod_traceMemoryBounds_lt_of_integral_le
   have hratio : r / η < 1 := (div_lt_one hη₀).2 hrη
   let bad (k : ℕ) : Set Ω := {ω | η ^ k ≤ ∏ j ∈ Finset.range k, B j ω}
   have hsum : (∑' k, μ (bad k)) < ∞ := by
-    refine (ENNReal.tsum_le_tsum (fun k =>
+    refine (tsum_le_tsum (fun k =>
       measure_range_prod_traceMemoryBounds_ge_of_integral_le hB hunit hr hη₀ k
         (hmean k))).trans_lt ?_
     simp only [ENNReal.ofReal_pow (div_nonneg hr hη₀.le)]

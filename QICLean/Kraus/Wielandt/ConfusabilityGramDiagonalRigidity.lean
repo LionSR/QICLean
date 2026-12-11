@@ -87,14 +87,15 @@ theorem finrank_hermitianSlice {D : ℕ} (T : Submodule ℂ (Matrix (Fin D) (Fin
     Module.finrank ℝ (hermitianSlice T) = Module.finrank ℂ T := by
   set TH := hermitianSlice T
   let e : (TH × TH) ≃ₗ[ℝ] T :=
-    { toFun := fun p ↦ ⟨p.1.1 + Complex.I • p.2.1, T.add_mem p.1.2.1 (T.smul_mem _ p.2.2.1)⟩
+    { toFun := fun p ↦ ⟨p.1.val + Complex.I • p.2.val,
+        T.add_mem p.1.prop.1 (T.smul_mem _ p.2.prop.1)⟩
       invFun := fun Z ↦
-        (⟨_, (hermitianSlice_decomp hTadj Z.1 Z.2).1⟩,
-          ⟨_, (hermitianSlice_decomp hTadj Z.1 Z.2).2.1⟩)
+        (⟨_, (hermitianSlice_decomp hTadj Z.val Z.property).1⟩,
+          ⟨_, (hermitianSlice_decomp hTadj Z.val Z.property).2.1⟩)
       map_add' := fun _ _ ↦ Subtype.ext (by simp [smul_add]; abel)
       map_smul' := fun r p ↦ Subtype.ext (by
-        change (r : ℂ) • p.1.1 + Complex.I • ((r : ℂ) • p.2.1) =
-          (r : ℂ) • (p.1.1 + Complex.I • p.2.1)
+        change (r : ℂ) • p.1.val + Complex.I • ((r : ℂ) • p.2.val) =
+          (r : ℂ) • (p.1.val + Complex.I • p.2.val)
         rw [smul_add, smul_comm])
       left_inv := fun ⟨⟨A, _, hAh⟩, ⟨B, _, hBh⟩⟩ ↦ by
         refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_) <;> ext i j
@@ -148,7 +149,7 @@ private lemma nonscalar_span_hermitian_gd {T : Submodule ℂ Mat3} (hT3 : Module
         Set.range ![((⟨1, hI_TH⟩ : TH)), ⟨P2, hP2_TH⟩] by ext x; simp [or_comm],
       finrank_span_eq_card hli, Fintype.card_fin]
   obtain ⟨H_sub, hH_gen⟩ : ∃ H : TH, ∀ X : TH,
-      ∃ r₀ r₁ r₂ : ℝ, X.1 = (r₀ : ℂ) • (1 : Mat3) + (r₁ : ℂ) • P2 + (r₂ : ℂ) • H.1 := by
+      ∃ r₀ r₁ r₂ : ℝ, X.val = (r₀ : ℂ) • (1 : Mat3) + (r₁ : ℂ) • P2 + (r₂ : ℂ) • H.val := by
     by_cases htop : S2 = ⊤
     · refine ⟨0, fun X ↦ ?_⟩
       obtain ⟨r₀, r₁, hr⟩ := Submodule.mem_span_pair.mp (htop.symm ▸ Submodule.mem_top : X ∈ S2)
@@ -168,7 +169,7 @@ private lemma nonscalar_span_hermitian_gd {T : Submodule ℂ Mat3} (hT3 : Module
       refine ⟨r₀, r₁, r₂, ?_⟩
       have hval := congrArg Subtype.val (hr.symm ▸ hz.symm ▸ hyz)
       ext i j; simpa [Complex.real_smul] using congrFun (congrFun hval.symm i) j
-  refine ⟨H_sub.1, H_sub.2.2, fun X hX ↦ hH_gen ⟨X, hX⟩, fun X hX ↦ ?_⟩
+  refine ⟨H_sub.val, H_sub.property.2, fun X hX ↦ hH_gen ⟨X, hX⟩, fun X hX ↦ ?_⟩
   obtain ⟨hA, hB, hXeq⟩ := hermitianSlice_decomp hTadj X hX
   obtain ⟨a₀, a₁, a₂, hAe⟩ := hH_gen ⟨_, hA⟩
   obtain ⟨b₀, b₁, b₂, hBe⟩ := hH_gen ⟨_, hB⟩
@@ -312,6 +313,7 @@ private lemma nonscalar_reflection_contra_gd {H : Mat3} {p : Fin 3 → ℝ} (hp 
         push_cast at hC ⊢; linear_combination hC
       · simp [hij, P2]
 
+set_option linter.longDeclaration false in
 /-- **Non-scalar \(3\)-dimensional Gram-span common-eigenvector theorem.**
 If a self-adjoint subspace \(T \subseteq M_3(\mathbb{C})\) of dimension at most \(3\) contains
 \(I_3\), \(P^2\), \(U\), \(P V\), and \(U^\dagger U + V^\dagger V\) for a non-scalar positive

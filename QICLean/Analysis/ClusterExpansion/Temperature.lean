@@ -428,7 +428,7 @@ theorem norm_trace_mul_exp_sub_truncatedExp_pow_le {H : Matrix ι ι ℂ} (hHerm
         rw [← sum_mul, ← mul_sum, hwords]
     _ ≤ ‖O‖ * (Real.exp (n * ∑ C ∈ T, y ^ #C) - 1) * Z := by
         gcongr
-        rw [Real.exp_nat_mul]
+        rw [Real.exp_natCast_mul]
         exact pow_le_pow_left₀ hf0 hsum n
 
 /-- **The error at every temperature, percolation form** (Hastings, arXiv:cond-mat/0508554v3,

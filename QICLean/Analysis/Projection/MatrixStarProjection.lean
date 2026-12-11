@@ -123,6 +123,7 @@ theorem range_reindex_projectionMatrix {σ β : Type*} [Fintype σ] [DecidableEq
   rw [hlin, hP, LinearMap.range_comp, LinearMap.range_comp,
     LinearEquiv.range U.toLinearEquiv, Submodule.map_top, Submodule.range_starProjection]
 
+set_option linter.unusedFintypeInType false in
 /-- Reindexing the projection matrix of a subspace preserves its matrix rank, which equals the
 dimension of the subspace. -/
 theorem rank_reindex_projectionMatrix {σ β : Type*} [Fintype σ] [DecidableEq σ]

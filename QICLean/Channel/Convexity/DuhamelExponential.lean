@@ -132,9 +132,9 @@ theorem cfc_eq_tsum_hermitianUnitaryPath {A : Matrix n n ℂ} (hA : A.IsHermitia
       rw [hterm k, ← Matrix.mul_assoc, ← Matrix.mul_assoc, h1, Matrix.one_mul,
         Matrix.mul_assoc, h1, Matrix.mul_one]
     rw [← hU']
-    have hU_le : ‖U‖ ≤ 1 := CStarRing.norm_le_one_of_mem_unitary hA.eigenvectorUnitary.2
+    have hU_le : ‖U‖ ≤ 1 := CStarRing.norm_le_one_of_mem_unitary hA.eigenvectorUnitary.property
     have hUh_le : ‖Uᴴ‖ ≤ 1 := CStarRing.norm_le_one_of_mem_unitary
-      (Unitary.star_mem hA.eigenvectorUnitary.2)
+      (Unitary.star_mem hA.eigenvectorUnitary.property)
     have hk : ‖c k • hermitianUnitaryPath A ((k : ℝ) * ω)‖ ≤ ‖c k‖ := by
       rw [norm_smul]
       exact mul_le_of_le_one_right (norm_nonneg _) (norm_hermitianUnitaryPath_le_one hA _)

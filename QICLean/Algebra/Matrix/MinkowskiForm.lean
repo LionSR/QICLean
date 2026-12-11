@@ -422,8 +422,8 @@ theorem exists_neg_orthonormal_eigenbasis {C : Matrix (Fin 4) (Fin 4) ℝ}
       (∀ i, C *ᵥ u i = d i • u i) ∧
       (∀ i j, minkowskiForm (u i) (u j) = if i = j then -1 else 0) := by
   let bW := (Module.finBasis ℝ W).reindex (finCongr hk)
-  let v : Fin k → Fin 4 → ℝ := fun i ↦ (bW i).1
-  have hvW : ∀ i, v i ∈ W := fun i ↦ (bW i).2
+  let v : Fin k → Fin 4 → ℝ := fun i ↦ (bW i).val
+  have hvW : ∀ i, v i ∈ W := fun i ↦ (bW i).property
   have hvli : LinearIndependent ℝ v := by
     rw [Fintype.linearIndependent_iff]
     intro g hg
@@ -526,12 +526,12 @@ theorem minkowskiForm_eq_zero_of_mem_genEigenspace_ne {C : Matrix (Fin 4) (Fin 4
       intro x y hx hy
       have hx' : C *ᵥ x - a • x ∈ Module.End.genEigenspace C.toLin' a m := by
         rw [Module.End.genEigenspace_nat, LinearMap.mem_ker] at hx ⊢
-        rw [pow_succ, Module.End.mul_apply] at hx
-        simpa [Matrix.toLin'_apply] using hx
+        rw [pow_succ, mul_apply_eq_comp] at hx
+        simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hx
       have hy' : C *ᵥ y - b • y ∈ Module.End.genEigenspace C.toLin' b n := by
         rw [Module.End.genEigenspace_nat, LinearMap.mem_ker] at hy ⊢
-        rw [pow_succ, Module.End.mul_apply] at hy
-        simpa [Matrix.toLin'_apply] using hy
+        rw [pow_succ, mul_apply_eq_comp] at hy
+        simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hy
       have h1 : minkowskiForm (C *ᵥ x - a • x) y = 0 := ihm hx' hy
       have h2 : minkowskiForm x (C *ᵥ y - b • y) = 0 := ihn hx hy'
       rw [minkowskiForm_sub_left, minkowskiForm_smul_left] at h1
@@ -564,10 +564,11 @@ private theorem pow_sub_smul_re_eq {C : Matrix (Fin 4) (Fin 4) ℝ} (a : ℝ) :
   | zero => intro w; rfl
   | succ m ih =>
     intro w
-    rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply, ih w]
+    rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih w]
     ext i
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
-      Matrix.toLin'_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, mulVec, dotProduct,
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, Pi.sub_apply, Pi.smul_apply,
+      smul_eq_mul, mulVec, dotProduct,
       map_apply, Complex.coe_algebraMap, Complex.sub_re, Complex.mul_re,
       Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, Complex.re_sum]
 
@@ -599,7 +600,7 @@ theorem iSup_maxGenEigenspace_eq_top_of_forall_eigenvalue_im_eq_zero
     have hk_spec : ((CC.toLin' - μ • (1 : Module.End ℂ (Fin 4 → ℂ))) ^ k) (f μ) = 0 :=
       Nat.find_spec hex
     have hk_pos : 0 < k := Nat.pos_of_ne_zero fun hk0 ↦ by
-      rw [hk0, pow_zero, Module.End.one_apply] at hk_spec
+      rw [hk0, pow_zero, one_apply_eq_self] at hk_spec
       exact hne hk_spec
     let v : Fin 4 → ℂ := ((CC.toLin' - μ • (1 : Module.End ℂ (Fin 4 → ℂ))) ^ (k - 1)) (f μ)
     have hv_ne : v ≠ 0 := Nat.find_min hex (Nat.sub_lt hk_pos Nat.one_pos)

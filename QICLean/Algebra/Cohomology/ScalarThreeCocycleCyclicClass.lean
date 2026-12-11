@@ -137,17 +137,17 @@ def normKerEquivRootsOfUnity :
     LinearMap.ker
       (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ).norm.asHom.hom.toLinearMap ≃
       rootsOfUnity n ℂ where
-  toFun x := ⟨Additive.toMul ((scalarRepresentationEquiv _).symm x.1), by
-    have hx := x.2
+  toFun x := ⟨Additive.toMul ((scalarRepresentationEquiv _).symm x.val), by
+    have hx := x.property
     rw [LinearMap.mem_ker] at hx
-    change (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ).norm.asHom.hom x.1 = 0 at hx
+    change (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ).norm.asHom.hom x.val = 0 at hx
     rw [norm_scalarRepresentation_apply] at hx
     rw [mem_rootsOfUnity, ← toMul_nsmul, ← map_nsmul, hx, map_zero, toMul_zero]⟩
-  invFun z := ⟨scalarRepresentationEquiv _ (Additive.ofMul z.1), by
+  invFun z := ⟨scalarRepresentationEquiv _ (Additive.ofMul z.val), by
     rw [LinearMap.mem_ker]
     change (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ).norm.asHom.hom _ = 0
     rw [norm_scalarRepresentation_apply, ← map_nsmul, ← ofMul_pow,
-      (mem_rootsOfUnity _ _).1 z.2, ofMul_one, map_zero]⟩
+      (mem_rootsOfUnity _ _).1 z.property, ofMul_one, map_zero]⟩
   left_inv x := by simp
   right_inv z := by simp
 
@@ -193,10 +193,10 @@ theorem exists_H3π_cyclicCocycle_eq (hn : 1 < n)
   have hinj : Function.Injective fun j : Fin n ↦
       H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod n)) ℂˣ)
         (cocyclesOfIsMulCocycle₃ (cyclicCocycle_isMulCocycle₃ n j)) :=
-    fun j j' h ↦ Fin.ext (((H3π_cyclicCocycle_eq_iff hn j j').1 h).eq_of_lt_of_lt j.2 j'.2)
+    fun j j' h ↦ Fin.ext (((H3π_cyclicCocycle_eq_iff hn j j').1 h).eq_of_lt_of_lt j.isLt j'.isLt)
   obtain ⟨j, hj⟩ := (hinj.bijective_of_nat_card_le (by rw [hcard, Nat.card_eq_fintype_card,
     Fintype.card_fin])).2 c
-  exact ⟨j, j.2, hj⟩
+  exact ⟨j, j.isLt, hj⟩
 
 omit [NeZero n] in
 /-- The generator `1` of `ℤ_n` satisfies `1^n = 1`. -/

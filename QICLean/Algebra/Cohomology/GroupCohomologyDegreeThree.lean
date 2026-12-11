@@ -120,7 +120,7 @@ theorem cocycles₃.coe_mk (f : G × G × G → A) (hf) :
     ((⟨f, hf⟩ : cocycles₃ A) : G × G × G → A) = f := rfl
 
 @[simp]
-theorem cocycles₃.val_eq_coe (f : cocycles₃ A) : f.1 = f := rfl
+theorem cocycles₃.val_eq_coe (f : cocycles₃ A) : f.val = f := rfl
 
 @[ext]
 theorem cocycles₃_ext {f h : cocycles₃ A}
@@ -153,7 +153,7 @@ theorem d₂₃_apply_mem_cocycles₃ (f : G × G → A) :
   d₂₃_comp_d₃₄_apply _ _
 
 @[simp]
-theorem cocycles₃.d₃₄_apply (f : cocycles₃ A) : d₃₄ A f = 0 := f.2
+theorem cocycles₃.d₃₄_apply (f : cocycles₃ A) : d₃₄ A f = 0 := f.property
 
 variable (A) in
 theorem coboundaries₃_le_cocycles₃ : coboundaries₃ A ≤ cocycles₃ A := by

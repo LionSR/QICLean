@@ -218,7 +218,7 @@ theorem optimalHypothesisTestError_iid_le_exp {ρ σ : Matrix m m ℂ}
       optimalHypothesisTestError_iid_le hρ hσ hρ1 hσ1 hp hs N
     _ ≤ petzOverlap s ρ σ ^ N := mul_le_of_le_one_left (pow_nonneg hq.le N) hc
     _ = Real.exp (N * Real.log (petzOverlap s ρ σ)) := by
-      rw [Real.exp_nat_mul, Real.exp_log hq]
+      rw [Real.exp_natCast_mul, Real.exp_log hq]
 
 /-- An overlap strictly below one forces the optimal iid testing error to vanish.
 This consequence of the finite-copy estimate does not assert the converse exponent. -/

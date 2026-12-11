@@ -272,11 +272,11 @@ theorem iSup_projectiveEDist_lineMap_eq_endpoints
     {φ : E →L[ℝ] ℝ} (hφ : ∀ x ∈ C, 0 ≤ φ x) (hφa : φ a = 1) (hφb : φ b = 1)
     {m M : ℝ} (hm : 0 ≤ m) (hmM : m ≤ M) (hM : M ≤ 1) :
     (⨆ p : Set.Icc m M, ⨆ q : Set.Icc m M,
-      C.projectiveEDist (AffineMap.lineMap a b p.1) (AffineMap.lineMap a b q.1)) =
+      C.projectiveEDist (AffineMap.lineMap a b p.val) (AffineMap.lineMap a b q.val)) =
       C.projectiveEDist (AffineMap.lineMap a b m) (AffineMap.lineMap a b M) := by
   apply le_antisymm
   · exact iSup_le fun p => iSup_le fun q =>
-      projectiveEDist_lineMap_le_endpoints hs ha hb hφ hφa hφb hm hM p.2 q.2
+      projectiveEDist_lineMap_le_endpoints hs ha hb hφ hφa hφb hm hM p.property q.property
   · exact le_iSup_of_le ⟨m, le_rfl, hmM⟩ (le_iSup_of_le ⟨M, hmM, le_rfl⟩ le_rfl)
 
 end ProperCone

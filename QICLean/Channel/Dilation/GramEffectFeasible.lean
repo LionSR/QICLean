@@ -95,8 +95,8 @@ theorem isClosed_densitySubstateFamilies : IsClosed (densitySubstateFamilies d �
     (isClosed_iInter fun i ↦ ?_)
   have hc : Continuous (fun X : Mat × (ι → Mat) ↦ X.2 i) :=
     (continuous_apply i).comp continuous_snd
-  exact (Matrix.posSemidef_is_closed.preimage hc).inter
-    (Matrix.posSemidef_is_closed.preimage (continuous_fst.sub hc))
+  exact (isClosed_setOfPred_posSemidef.preimage hc).inter
+    (isClosed_setOfPred_posSemidef.preimage (continuous_fst.sub hc))
 
 /-- The substate-family test set is compact, also when the family is
 empty. Each substate has trace bounded by the trace-one density. -/
@@ -105,7 +105,7 @@ theorem isCompact_densitySubstateFamilies : IsCompact (densitySubstateFamilies d
   let K : Set Mat := {W | W.PosSemidef ∧ ‖W.trace‖ ≤ 1}
   have hc : Continuous (fun W : Mat ↦ ‖W.trace‖) :=
     (continuous_id.matrix_trace (n := Fin d)).norm
-  have hclosed : IsClosed K := Matrix.posSemidef_is_closed.inter (isClosed_le hc continuous_const)
+  have hclosed : IsClosed K := isClosed_setOfPred_posSemidef.inter (isClosed_le hc continuous_const)
   have hK : IsCompact K :=
     Metric.isCompact_of_isClosed_isBounded hclosed (posSemidef_trace_bounded_isBounded 1)
   refine (densityMatrices_isCompact.prod (isCompact_univ_pi fun _ : ι ↦ hK)).of_isClosed_subset

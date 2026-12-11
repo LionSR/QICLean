@@ -341,6 +341,7 @@ private theorem inv_sqrt_two_sq : ((Real.sqrt 2)⁻¹ : ℝ) * (Real.sqrt 2)⁻�
   have hne : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
   field_simp [hne]; linarith
 
+set_option linter.unusedTactic false in
 private theorem gram_case_conjugatePair {R X : Matrix (Fin 4) (Fin 4) ℝ}
     {σ τ d₂ d₃ : ℝ} (hτ : τ ≠ 0) (hXu : IsUnit X)
     (hCX : minkowskiMetric * (R * minkowskiMetric * R.transpose) =
@@ -390,6 +391,7 @@ private theorem gram_case_conjugatePair {R X : Matrix (Fin 4) (Fin 4) ℝ}
   simp [B, dotProduct, mulVec, Fin.sum_univ_four] at h1 h2
   exact hτ (by linarith)
 
+set_option linter.unusedTactic false in
 private theorem gram_case_realJordanThree {R X : Matrix (Fin 4) (Fin 4) ℝ}
     {a d₃ : ℝ} (hXu : IsUnit X)
     (hCX : minkowskiMetric * (R * minkowskiMetric * R.transpose) =
@@ -440,6 +442,7 @@ private theorem gram_case_realJordanThree {R X : Matrix (Fin 4) (Fin 4) ℝ}
   have hr_pos : 0 < r := inv_pos.mpr (Real.sqrt_pos.mpr (by norm_num))
   linarith
 
+set_option linter.unusedTactic false in
 private theorem jordan2_congruence_identities (ε : GLRSign) (a d₂ d₃ : ℝ) :
     let r : ℝ := (Real.sqrt 2)⁻¹
     let s : ℝ := ε.toReal

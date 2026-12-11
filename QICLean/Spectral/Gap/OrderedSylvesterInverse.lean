@@ -37,8 +37,8 @@ variable {E F : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
   [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 
-local instance : CompleteSpace E := FiniteDimensional.complete ℂ E
-local instance : CompleteSpace F := FiniteDimensional.complete ℂ F
+local instance : CompleteSpace E := FiniteDimensional.completeSpace ℂ E
+local instance : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
 
 omit [FiniteDimensional ℂ E] [FiniteDimensional ℂ F] in
 /-- The Sylvester operator on the rectangular space with the operator norm. -/
@@ -158,7 +158,7 @@ theorem isLeast_norm_sylvesterOperator_of_unit_endpoints
     {x : E} {y : F} (hx₁ : ‖x‖ = 1) (hy₁ : ‖y‖ = 1)
     (hy : A y = (u : ℂ) • y) (hx : B.adjoint x = (e : ℂ) • x) :
     IsLeast (Set.range (fun T : {T : E →L[ℂ] F // ‖T‖ = 1} ↦
-      ‖sylvesterOperator A B T.1‖)) (u - e) := by
+      ‖sylvesterOperator A B T.val‖)) (u - e) := by
   obtain ⟨hT, hST⟩ := norm_sylvesterOperator_rankOne_of_unit_endpoints A B hx₁ hy₁ hy hx hgap
   refine ⟨⟨⟨InnerProductSpace.rankOne ℂ y x, hT⟩, hST⟩, ?_⟩
   rintro _ ⟨⟨T, hT'⟩, rfl⟩
@@ -226,8 +226,8 @@ theorem exists_exact_sylvester_inverse_of_selfAdjoint [Nontrivial E] [Nontrivial
       (inner ℂ x (B x)).re < (inner ℂ y (A y)).re) :
     ∃ (u e : ℝ) (L : (E →L[ℂ] F) ≃L[ℂ] (E →L[ℂ] F)),
       (∀ X, L X = A ∘L X - X ∘L B) ∧ e < u ∧
-      IsLeast (Set.range (fun y : {y : F // ‖y‖ = 1} ↦ (inner ℂ y.1 (A y.1)).re)) u ∧
-      IsGreatest (Set.range (fun x : {x : E // ‖x‖ = 1} ↦ (inner ℂ x.1 (B x.1)).re)) e ∧
+      IsLeast (Set.range (fun y : {y : F // ‖y‖ = 1} ↦ (inner ℂ y.val (A y.val)).re)) u ∧
+      IsGreatest (Set.range (fun x : {x : E // ‖x‖ = 1} ↦ (inner ℂ x.val (B x.val)).re)) e ∧
       ‖L.symm.toContinuousLinearMap‖ = (u - e)⁻¹ := by
   obtain ⟨y, hy, hAy, hA⟩ := exists_unit_eigenvector_re_inner_le (T := A) hAs
   have hBs' : ((-B : E →L[ℂ] E) : E →ₗ[ℂ] E).IsSymmetric := by

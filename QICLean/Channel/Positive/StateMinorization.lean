@@ -116,9 +116,9 @@ theorem isCompact_stateMinorants {T : Mat a →ₗ[ℂ] Mat b}
       simp only [stateMinorants, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter,
         Matrix.le_iff]
     rw [hs]
-    exact Matrix.posSemidef_is_closed.inter
+    exact isClosed_setOfPred_posSemidef.inter
       (isClosed_iInter fun ψ => isClosed_iInter fun _ =>
-        Matrix.posSemidef_is_closed.preimage (continuous_const.sub continuous_id))
+        isClosed_setOfPred_posSemidef.preimage (continuous_const.sub continuous_id))
   refine Metric.isCompact_of_isClosed_isBounded hclosed
     ((posSemidef_trace_bounded_isBounded (D := b) 1).subset ?_)
   intro B hB

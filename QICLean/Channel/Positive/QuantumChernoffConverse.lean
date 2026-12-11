@@ -556,7 +556,7 @@ theorem optimalHypothesisTestError_iid_eq_zero_of_chernoffOverlapInf_eq_zero {ρ
         refine le_csInf ((Set.nonempty_Icc.mpr (by norm_num)).image _) ?_
         rintro _ ⟨s, hs, rfl⟩
         exact hmin hs
-      exact (overlap_pos (Finset.nonempty_iff_ne_empty.mpr hne) s₀).trans_le hle
+      exact (overlap_pos (Finset.ne_empty_iff_nonempty.symm.mpr hne) s₀).trans_le hle
     linarith
   have hhalf : petzOverlap (1 / 2) ρ σ = 0 := by
     rw [petzOverlap_eq_sum_nussbaumSzkola hρ hσ (by norm_num)]

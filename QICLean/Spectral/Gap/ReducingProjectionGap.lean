@@ -130,7 +130,7 @@ theorem re_inner_ge_half_of_one_sub_le_twice
     (1 / 2 : ℝ) * ‖v‖ ^ 2 ≤ (⟪H v, v⟫_ℂ).re := by
   have hbound : (1 / 2 : ℝ) * ‖v‖ ^ 2 ≤ (⟪v, H v⟫_ℂ).re := by
     have hpos := (LinearMap.le_def.mp hPenalty).re_inner_nonneg_right v
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, hv,
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, hv,
       sub_zero, inner_sub_right, inner_smul_right, map_sub, inner_self_eq_norm_sq] at hpos
     norm_num at hpos
     linarith

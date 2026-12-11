@@ -322,7 +322,7 @@ theorem qubitBasisDephasing_window_eq_replacement_of_switch
     induction k with
     | zero => rfl
     | succ k ih =>
-      rw [channelTimeWindow, Module.End.mul_apply, ih]
+      rw [channelTimeWindow, mul_apply_eq_comp, ih]
       exact qubitBasisDephasing_preserves_mixed _
   rw [← hfix n]
   exact (traceMemoryCoefficient_eq_zero_iff_eq_tracePrepare _ qubitMaximallyMixed_mem_density).1
@@ -353,7 +353,7 @@ theorem traceMemoryCoefficient_qubitBasisDephasing_of_constant
     induction n with
     | zero => rfl
     | succ n ih =>
-      rw [channelTimeWindow, Module.End.mul_apply, ih (fun j hj => h j (Nat.lt_succ_of_lt hj))]
+      rw [channelTimeWindow, mul_apply_eq_comp, ih (fun j hj => h j (Nat.lt_succ_of_lt hj))]
       simpa only [Function.comp_apply, h n (Nat.lt_succ_self n), heq] using hP
   have hDtrace : D.trace = 1 ∧ D ≠ 1 - D := by
     dsimp only [D]

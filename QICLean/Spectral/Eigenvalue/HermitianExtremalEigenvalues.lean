@@ -649,7 +649,7 @@ theorem exists_energy_minimizer {n : Type*} [Fintype n] [DecidableEq n]
       (⟪v, toEuclideanLin H v⟫_ℂ).re ≤ (⟪w, toEuclideanLin H w⟫_ℂ).re := by
   obtain ⟨x, hxU, hx0⟩ := (Submodule.ne_bot_iff U).mp hU
   have hK : IsCompact ((U : Set (EuclideanSpace ℂ n)) ∩ Metric.sphere 0 1) :=
-    (isCompact_sphere (0 : EuclideanSpace ℂ n) 1).inter_left U.closed_of_finiteDimensional
+    (isCompact_sphere (0 : EuclideanSpace ℂ n) 1).inter_left U.isClosed_of_finiteDimensional
   have hne : ((U : Set (EuclideanSpace ℂ n)) ∩ Metric.sphere 0 1).Nonempty :=
     ⟨((‖x‖⁻¹ : ℝ) : ℂ) • x, U.smul_mem _ hxU, by
       rw [mem_sphere_zero_iff_norm, norm_smul, Complex.norm_real, Real.norm_eq_abs,

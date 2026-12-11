@@ -121,6 +121,7 @@ lemma cubic_coeffs_eq_zero_of_four_roots {x : Fin 4 → ℂ} (hx : Function.Inje
 
 /-! ### Hermitian degenerate normal form -/
 
+set_option linter.longDeclaration false in
 /-- **Hermitian normal form for the degenerate \(4\mathrm{B}\)-\(0\mathrm{a}\) branch.**
 Given the degenerate output of `eq_degenerate_biquadratic_of_eq_eight_four`, produces a Hermitian
 matrix \(A = A^\dagger \in M_4(\mathbb{C})\) with connected off-diagonal support graph, a
@@ -328,11 +329,11 @@ theorem exists_hermitian_degenerate_normalForm {Ksub : Submodule ℂ Mat84}
         _ = ω • (Pinv * L) + (α₁ - (r₁ : ℂ)) • P := by
               rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, ← hPP, ← Matrix.mul_assoc,
                 hPinvP, Matrix.one_mul]
-    ext i j; by_cases hi : i.1 < 4 <;> simp [stackMat4, hi, hAP]
+    ext i j; by_cases hi : i.val < 4 <;> simp [stackMat4, hi, hAP]
   have hB₃'_eq : stackMat4 (-(Pinv * A * Pinv)) (star ω • Pinv) =
       star ω • stackMat4 N Pinv - (star ω * a₁) • stackMat4 1 0 := by
-    ext i j; by_cases hi : i.1 < 4
-    · have hij := congrFun (congrFun hPinvAPinv ⟨i.1, hi⟩) j
+    ext i j; by_cases hi : i.val < 4
+    · have hij := congrFun (congrFun hPinvAPinv ⟨i.val, hi⟩) j
       simpa [stackMat4, hi] using hij
     · simp [stackMat4, hi]
   have hB₂'_mem : stackMat4 (ω • Dt) (A * P) ∈ Ksub :=

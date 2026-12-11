@@ -253,6 +253,7 @@ theorem chebyshev_tail_le {R : α → ℝ}
       ((N : ℝ) * ε) ^ 2 * ∑ ω ∈ bad, ∏ t : Fin N, R (ω t) := by ring
   nlinarith
 
+set_option linter.longDeclaration false in
 /-- **Classical finite-alphabet Chernoff converse.** On nonempty common support
 `commonSupp P Q`, the `N`-copy classical minimum error
 `∑_ω min (P^{⊗N}(ω)) (Q^{⊗N}(ω))` is eventually bounded below by

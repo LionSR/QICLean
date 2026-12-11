@@ -43,7 +43,7 @@ namespace LowEnergyBasis
 /-- Finite-dimensional complex inner product spaces are complete. -/
 local instance completeSpace_of_finiteDimensional {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] : CompleteSpace E :=
-  FiniteDimensional.complete ℂ E
+  FiniteDimensional.completeSpace ℂ E
 
 section NormComparison
 
@@ -56,12 +56,12 @@ quotient norm this is the reciprocal of its lower norm. It records the condition
 replaces the spectral denominators in Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`,
 lines 1683–1708. It need not be bounded uniformly along a sequence of systems. -/
 noncomputable def quotientConditionNumber (τ : F →ₗ[ℝ] G) : ℝ :=
-  letI : IsClosed (τ.ker : Set F) := τ.ker.closed_of_finiteDimensional
+  letI : IsClosed (τ.ker : Set F) := τ.ker.isClosed_of_finiteDimensional
   ‖τ.quotKerEquivRange.symm.toLinearMap.toContinuousLinearMap‖
 
 theorem quotientConditionNumber_nonneg (τ : F →ₗ[ℝ] G) :
     0 ≤ quotientConditionNumber τ := by
-  let : IsClosed (τ.ker : Set F) := τ.ker.closed_of_finiteDimensional
+  let : IsClosed (τ.ker : Set F) := τ.ker.isClosed_of_finiteDimensional
   change 0 ≤ ‖τ.quotKerEquivRange.symm.toLinearMap.toContinuousLinearMap‖
   exact norm_nonneg (τ.quotKerEquivRange.symm.toLinearMap.toContinuousLinearMap :
     τ.range →L[ℝ] F ⧸ τ.ker)
@@ -71,7 +71,7 @@ conditioning of `τ`. Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 
 theorem norm_le_quotientConditionNumber_mul (τ : F →ₗ[ℝ] G) (S : F →ₗ[ℝ] H)
     (hker : τ.ker ≤ S.ker) (hS : ∀ x, ‖S x‖ ≤ ‖x‖) (x : F) :
     ‖S x‖ ≤ quotientConditionNumber τ * ‖τ x‖ := by
-  let : IsClosed (τ.ker : Set F) := τ.ker.closed_of_finiteDimensional
+  let : IsClosed (τ.ker : Set F) := τ.ker.isClosed_of_finiteDimensional
   let U := τ.ker.liftQ S hker
   have hU (q : F ⧸ τ.ker) : ‖U q‖ ≤ ‖q‖ := by
     refine le_of_forall_pos_le_add fun ε hε => ?_

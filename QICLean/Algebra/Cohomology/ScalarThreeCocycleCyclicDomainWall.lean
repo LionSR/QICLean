@@ -211,7 +211,7 @@ theorem domainWallPhase_cyclicCocycle_eq_exp (j : ℕ) (a : Multiplicative (ZMod
   have hn : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
   have hg : ((n.gcd (Multiplicative.toAdd a).val : ℕ) : ℂ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.gcd_pos_of_pos_left _ (NeZero.pos n)).ne'
-  rw [domainWallPhase_cyclicCocycle, rootOfUnity, ← Complex.exp_nat_mul, ← Complex.exp_neg]
+  rw [domainWallPhase_cyclicCocycle, rootOfUnity, ← Complex.exp_natCast_mul, ← Complex.exp_neg]
   congr 1
   rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_div (Nat.gcd_dvd_right _ _) hg]
   field_simp
