@@ -91,6 +91,8 @@ theorem rpowSpec_isHermitian {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix
     (hA : A.PosDef) (s : ℝ) : (rpowSpec hA s)ᴴ = rpowSpec hA s := by
   rw [rpowSpec, conjTranspose_spectralFun]
   congr 1
+  funext k
+  simp
 
 /-- The eigenbasis of `σ_f = I_x / d ⊗ ρ_{UF}`. -/
 def sigmaFUnitary (hUF : (marginalUF ρ).PosDef) : unitary (Matrix (X × (U × F)) (X × (U × F)) ℂ) :=
@@ -330,7 +332,6 @@ theorem rpowSpec_mul_cpowSpec_comm {n : Type*} [Fintype n] [DecidableEq n]
     rpowSpec hA s * cpowSpec hA z = cpowSpec hA z * rpowSpec hA s := by
   rw [rpowSpec, cpowSpec, spectralFun_mul, spectralFun_mul, mul_comm]
 
-set_option maxRecDepth 2048 in
 /-- The phase gap of the compression:
 `A^z a₀ - V B^z b₀ = (σ_f^z ρ^{-z} - (σ_s^z ρ_{xU}^{-z} ⊗ I_F)) √ρ`.  Area-law manuscript,
 `04-conditional.tex`, lines 434–444. -/

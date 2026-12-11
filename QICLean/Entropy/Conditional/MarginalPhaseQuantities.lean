@@ -77,8 +77,6 @@ theorem rpowSpec_mul_mul_rpowSpec_half {n : Type*} [Fintype n] [DecidableEq n]
   rw [trace_mul_cycle, rpowSpec_mul, trace_mul_comm]
   norm_num
 
-set_option maxRecDepth 2048 in
--- The compression coordinates expose nested tensor products during reduction.
 /-- `⟨b₀, B b₀⟩ = tr σ_s = tr ρ`.  Area-law manuscript, `04-conditional.tex`, line 399. -/
 theorem compression_quadB : (compression hρ).quadB = ρ.trace.re := by
   set hs := posDef_marginalXU (F := F) hρ
@@ -267,8 +265,6 @@ section FaithfulLog
 
 variable {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ} [Nonempty X] [Nonempty F] (hρ : ρ.PosDef)
 
-set_option maxRecDepth 2048 in
--- The weighted compression moment reduces through both marginal eigenspaces.
 /-- `⟨b₀, log B b₀⟩ - ⟨a₀, log A a₀⟩ = I(x:F|U)`.  Area-law manuscript,
 `04-conditional.tex`, lines 383–390. -/
 theorem compression_logGap :

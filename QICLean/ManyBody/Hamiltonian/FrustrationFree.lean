@@ -211,7 +211,6 @@ private theorem eq_minEigenvalue_of_mem_groundSpace [Nonempty (Config X)]
     (mem_groundSpace_iff_mulVec.mp hu) (Matrix.le_iff.mp ha)
     (sub_minEigenvalue_smul_one_posSemidef hM)
 
-set_option maxRecDepth 2048 in
 /-- **Frustration freeness by least eigenvalues.** For Hermitian terms on a system of sites
 with nonempty basis types, the interaction is frustration free exactly when the least
 eigenvalue of the Hamiltonian is the sum of the least eigenvalues of the terms. -/

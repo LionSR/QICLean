@@ -81,6 +81,8 @@ theorem simpleSpectrumPerturbation_isHermitian (hA : A.IsHermitian) (ε : ℝ) :
       (hA.orderedPerturbedEigenvalue ε (e.symm i) : ℂ))).IsHermitian := by
     rw [Matrix.IsHermitian, Matrix.diagonal_conjTranspose]
     congr 1
+    funext i
+    simp
   rw [simpleSpectrumPerturbation]
   change (U * Matrix.diagonal _ * star U).IsHermitian
   rw [Matrix.star_eq_conjTranspose]

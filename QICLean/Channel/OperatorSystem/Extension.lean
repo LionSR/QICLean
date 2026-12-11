@@ -758,6 +758,7 @@ theorem reconstructedMap_eq_kraus_sum [NeZero m] [NeZero n]
         ((n : ℝ).sqrt : ℂ) * v k (p, j0) := by
       rw [star_mul', star_star]
       congr 1
+      simp
     rw [hstar]
     calc ((n : ℝ).sqrt : ℂ) * star (v k (q, i0)) * B q p *
           (((n : ℝ).sqrt : ℂ) * v k (p, j0))

@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unitary
@@ -225,6 +226,58 @@ theorem IsHermitian.det_I_smul_eq_one {H : Matrix m m ℂ} (hH : H.IsHermitian)
   refine (congrArg (fun z ↦ Complex.exp (_ * z)) hH.trace_eq_sum_eigenvalues.symm).trans ?_
   rw [htr, mul_zero, Complex.exp_zero]
 
+/-- The phase identity behind `x = Sᵀ Λ S` in CPSV17, Lemma
+`lemma:conjclass-normalform-continuous`: `e^{-iπ/4} e^{-ir/2} i e^{-iπ/4} e^{-ir/2} = e^{-ir}`. -/
+private theorem skew_congruence_phase (r : ℝ) :
+    Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
+        (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
+          (Complex.I * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
+            Complex.exp (-((r : ℂ) / 2) * Complex.I)))) =
+      Complex.exp (-(r : ℂ) * Complex.I) := by
+  have hquarter :
+      Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
+          Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) = -Complex.I := by
+    rw [← Complex.exp_add]
+    convert (Complex.exp_neg ((Real.pi : ℂ) / 2 * Complex.I)).trans
+      (congrArg Inv.inv Complex.exp_pi_div_two_mul_I) using 1 <;> ring_nf
+    simp
+  have hhalf :
+      Complex.exp (-((r : ℂ) / 2) * Complex.I) *
+          Complex.exp (-((r : ℂ) / 2) * Complex.I) =
+        Complex.exp (-(r : ℂ) * Complex.I) := by
+    rw [← Complex.exp_add]
+    congr 1
+    ring
+  rw [show Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
+      (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
+        (Complex.I * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
+          Complex.exp (-((r : ℂ) / 2) * Complex.I)))) =
+      (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
+        Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I)) *
+      (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
+        Complex.exp (-((r : ℂ) / 2) * Complex.I)) * Complex.I by ring]
+  rw [hquarter, hhalf]
+  calc
+    (-Complex.I * Complex.exp (-(r : ℂ) * Complex.I)) * Complex.I =
+        -(Complex.I * Complex.I) * Complex.exp (-(r : ℂ) * Complex.I) := by ring
+    _ = Complex.exp (-(r : ℂ) * Complex.I) := by rw [Complex.I_mul_I]; ring
+
+/-- The same phase identity with `-i` in place of `i`. -/
+private theorem skew_congruence_phase_neg (r : ℝ) :
+    Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
+        (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
+          (-Complex.I * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
+            Complex.exp (-((r : ℂ) / 2) * Complex.I)))) =
+      -Complex.exp (-(r : ℂ) * Complex.I) := by
+  rw [show Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
+      (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
+        (-Complex.I * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
+          Complex.exp (-((r : ℂ) / 2) * Complex.I)))) =
+    -(Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
+      (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
+        (Complex.I * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
+          Complex.exp (-((r : ℂ) / 2) * Complex.I))))) by ring, skew_congruence_phase]
+
 /-- Assemble the skew-symmetric branch of the unitary congruence normal form from the paired
 spectral projectors in CPSV17, Lemma `lemma:conjclass-normalform-continuous`
 (arXiv:1703.09188, lines 1066--1083).
@@ -384,53 +437,6 @@ theorem exists_skew_unitary_congruence_of_paired_projectors
       simp [H, Matrix.trace_sum, Matrix.trace_sub, Matrix.trace_transpose]
     rw [hl_formula]
     exact hH.det_I_smul_eq_one hHH htr
-  have hphase (r : ℝ) :
-      Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-          (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
-            (Complex.I * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-              Complex.exp (-((r : ℂ) / 2) * Complex.I)))) =
-        Complex.exp (-(r : ℂ) * Complex.I) := by
-    have hquarter :
-        Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-            Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) = -Complex.I := by
-      rw [← Complex.exp_add]
-      convert (Complex.exp_neg ((Real.pi : ℂ) / 2 * Complex.I)).trans
-        (congrArg Inv.inv Complex.exp_pi_div_two_mul_I) using 1 <;> ring_nf
-      simp
-    have hhalf :
-        Complex.exp (-((r : ℂ) / 2) * Complex.I) *
-            Complex.exp (-((r : ℂ) / 2) * Complex.I) =
-          Complex.exp (-(r : ℂ) * Complex.I) := by
-      rw [← Complex.exp_add]
-      congr 1
-      ring
-    rw [show Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-        (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
-          (Complex.I * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-            Complex.exp (-((r : ℂ) / 2) * Complex.I)))) =
-        (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-          Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I)) *
-        (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
-          Complex.exp (-((r : ℂ) / 2) * Complex.I)) * Complex.I by ring]
-    rw [hquarter, hhalf]
-    calc
-      (-Complex.I * Complex.exp (-(r : ℂ) * Complex.I)) * Complex.I =
-          -(Complex.I * Complex.I) * Complex.exp (-(r : ℂ) * Complex.I) := by ring
-      _ = Complex.exp (-(r : ℂ) * Complex.I) := by rw [Complex.I_mul_I]; ring
-  have hphase_neg (r : ℝ) :
-      Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-          (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
-            (-Complex.I * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-              Complex.exp (-((r : ℂ) / 2) * Complex.I)))) =
-        -Complex.exp (-(r : ℂ) * Complex.I) := by
-    rw [show Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-        (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
-          (-Complex.I * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-            Complex.exp (-((r : ℂ) / 2) * Complex.I)))) =
-      -(Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-        (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
-          (Complex.I * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-            Complex.exp (-((r : ℂ) / 2) * Complex.I))))) by ring, hphase]
   have hfactor :
       (∑ k, Complex.exp (-(E k : ℂ) * Complex.I) • (P k - (P k).transpose)) =
         S.transpose * Λ * S := by
@@ -440,7 +446,7 @@ theorem exists_skew_unitary_congruence_of_paired_projectors
       weighted_sum_mul_weighted_sum Q hPmul]
     rw [Fintype.sum_sum_type]
     simp only [s, l, Q, Sum.elim_inl, Sum.elim_inr, id_eq, mul_assoc]
-    simp_rw [hphase, hphase_neg, smul_sub]
+    simp_rw [skew_congruence_phase, skew_congruence_phase_neg, smul_sub]
     rw [Finset.sum_sub_distrib, sub_eq_add_neg]
     congr 1
     rw [← Finset.sum_neg_distrib]
@@ -639,18 +645,18 @@ lemma exists_paired_spectralProjectors_of_transpose_eq_neg
     · intro z _; simp
     · intro z _; simp
   let κ := {z : ℂ // z ∈ T}
-  let P : κ → Matrix m m ℂ := fun k ↦ spectralProjector x k.1
-  let E : κ → ℝ := fun k ↦ -Complex.arg k.1
-  let pt : Sum κ κ → ℂ := Sum.elim (fun k ↦ k.1) (fun k ↦ -k.1)
+  let P : κ → Matrix m m ℂ := fun k ↦ spectralProjector x k.val
+  let E : κ → ℝ := fun k ↦ -Complex.arg k.val
+  let pt : Sum κ κ → ℂ := Sum.elim (fun k ↦ k.val) (fun k ↦ -k.val)
   have hQ (a : Sum κ κ) : Sum.elim P (fun k ↦ (P k)ᵀ) a = spectralProjector x (pt a) := by
     cases a with
     | inl k => rfl
-    | inr k => exact transpose_spectralProjector_of_transpose_eq_neg x hskew k.1
+    | inr k => exact transpose_spectralProjector_of_transpose_eq_neg x hskew k.val
   have hpt : Function.Injective pt := by
-    have hcross (k l : κ) : k.1 ≠ -l.1 := by
+    have hcross (k l : κ) : k.val ≠ -l.val := by
       intro h
-      have hk := hT k.2
-      have hl := hT l.2
+      have hk := hT k.property
+      have hl := hT l.property
       have := (Complex.arg_nonpos_iff_not_arg_neg_nonpos (hne hl.1)).mp hl.2
       rw [← h] at this
       exact this hk.2
@@ -661,12 +667,12 @@ lemma exists_paired_spectralProjectors_of_transpose_eq_neg
     · exact congrArg Sum.inr (Subtype.ext (neg_inj.mp h))
   refine ⟨κ, inferInstance, inferInstance, P, E, ?_, ?_, ?_, ?_, ?_⟩
   · intro k
-    refine ⟨by simpa [E] using (hT k.2).2, ?_⟩
-    have := Complex.neg_pi_lt_arg k.1
+    refine ⟨by simpa [E] using (hT k.property).2, ?_⟩
+    have := Complex.neg_pi_lt_arg k.val
     simp only [E]
     linarith
   · intro k
-    exact conjTranspose_spectralProjector x k.1
+    exact conjTranspose_spectralProjector x k.val
   · intro a b
     simp only [hQ]
     rw [spectralProjector_mul]
@@ -678,9 +684,9 @@ lemma exists_paired_spectralProjectors_of_transpose_eq_neg
     · exact Finset.sum_coe_sort T (spectralProjector x)
     · simp_rw [P, transpose_spectralProjector_of_transpose_eq_neg x hskew]
       exact Finset.sum_coe_sort T (fun z ↦ spectralProjector x (-z))
-  · have hphase (k : κ) : Complex.exp (-(E k : ℂ) * Complex.I) = k.1 := by
-      have h := Complex.norm_mul_exp_arg_mul_I k.1
-      rw [hnorm (hT k.2).1] at h
+  · have hphase (k : κ) : Complex.exp (-(E k : ℂ) * Complex.I) = k.val := by
+      have h := Complex.norm_mul_exp_arg_mul_I k.val
+      rw [hnorm (hT k.property).1] at h
       simpa [E] using h
     simp_rw [hphase, P, transpose_spectralProjector_of_transpose_eq_neg x hskew]
     conv_lhs => rw [← sum_smul_spectralProjector x, hsplit]

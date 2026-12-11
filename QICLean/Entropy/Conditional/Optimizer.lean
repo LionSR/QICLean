@@ -422,7 +422,6 @@ theorem density_spectrum_sum (W : Matrix P (X × F) ℂ) (r : P → ℝ)
   rw [Finset.sum_comm] at hh
   simpa only [← Finset.mul_sum, u, MatrixEntropy.unitary_col_normSq, mul_one] using hh
 
-set_option maxRecDepth 2048 in
 omit [DecidableEq F] in
 /-- The lower trace-pairing bound, positivity, and entropy upper bound for the
 conditional filtered Gram moment.

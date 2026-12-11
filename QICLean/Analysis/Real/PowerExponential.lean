@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Algebra.Order.Field.GeomSum
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Analysis.SpecialFunctions.Exp
@@ -77,7 +78,7 @@ theorem pow_mul_exp_neg_le {δ l : ℝ} (hδ : 0 < δ) (hl : 0 ≤ l) (p : ℕ) 
   have hx0 : 0 ≤ x := by positivity
   have hl' : l = (p / δ) * x := by rw [hxdef]; field_simp
   have hexp : exp (-(δ * l)) = exp (-x) ^ p := by
-    rw [← exp_nat_mul]; congr 1; rw [hxdef]; field_simp
+    rw [← exp_natCast_mul]; congr 1; rw [hxdef]; field_simp
   have hkey : (x * exp (-x)) ^ p ≤ exp (-1) ^ p :=
     pow_le_pow_left₀ (by positivity) (Real.mul_exp_neg_le_exp_neg_one x) p
   calc l ^ p * exp (-(δ * l)) = (p / δ) ^ p * (x * exp (-x)) ^ p := by
@@ -149,7 +150,7 @@ theorem sum_add_one_pow_mul_exp_neg_le {γ : ℝ} (hγ : 0 < γ) (k : ℕ) (τ :
   have hM0 : 0 ≤ M := by positivity
   have hterm (d : ℕ) : ((d : ℝ) + 1) ^ k * Real.exp (-(γ * d)) ≤ M * r ^ d := by
     have hrd : r ^ d = Real.exp (-(γ / 2 * d)) := by
-      rw [hr, ← Real.exp_nat_mul]; ring_nf
+      rw [hr, ← Real.exp_natCast_mul]; ring_nf
     rw [hrd]
     exact add_one_pow_mul_exp_neg_le hγ k (Nat.cast_nonneg d)
   obtain ⟨m, hm⟩ : ∃ m, τ ⊆ Finset.range m :=
@@ -298,7 +299,7 @@ theorem sqrt_mul_exp_neg_le {δ l : ℝ} (hδ : 0 < δ) (hl : 0 ≤ l) :
       _ ≤ exp 1 * exp (-1) := mul_le_mul_of_nonneg_left hmul (exp_pos 1).le
       _ = 1 := he1
   have hsq : (√l * exp (-(δ * l))) ^ 2 = l * exp (-(2 * (δ * l))) := by
-    rw [mul_pow, sq_sqrt hl, ← exp_nat_mul]; push_cast; ring_nf
+    rw [mul_pow, sq_sqrt hl, ← exp_natCast_mul]; push_cast; ring_nf
   have hlhs : 0 ≤ √l * exp (-(δ * l)) := by positivity
   rw [le_div_iff₀ (sqrt_pos.mpr hpos)]
   have hprod : (√l * exp (-(δ * l)) * √(2 * exp 1 * δ)) ^ 2 ≤ 1 := by
@@ -395,7 +396,7 @@ open scoped BigOperators
 /-- The rate `e^{-γ q/ξ}` of arXiv:2307.01696 is the `q`-th power of `e^{-γ/ξ}`. -/
 theorem Real.exp_neg_mul_div_eq_pow (γ ξ : ℝ) (q : ℕ) :
     Real.exp (-γ * q / ξ) = Real.exp (-γ / ξ) ^ q := by
-  rw [← Real.exp_nat_mul]; congr 1; ring
+  rw [← Real.exp_natCast_mul]; congr 1; ring
 
 /-- If `C ≥ 1 + ∑ⱼ x^{-L_j}` with `x > 0`, `M ≥ 1`, and `C (M x^q) < 1`, then `x < 1` and
 `L_j ≤ q` for every `j`. This is the step of the proof of arXiv:2307.01696, Supplemental

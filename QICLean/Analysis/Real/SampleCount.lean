@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 Assisted-by: OpenAI Codex
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -90,7 +91,7 @@ theorem Real.one_add_pow_sub_one_le_exp_sub_one (N : ℕ) (a : ℝ) (ha : 0 ≤ 
   have hpow : (1 + a) ^ N ≤ (Real.exp a) ^ N := by
     exact pow_le_pow_left₀ (by positivity)
       (by simpa [add_comm] using Real.add_one_le_exp a) N
-  rw [← Real.exp_nat_mul] at hpow
+  rw [← Real.exp_natCast_mul] at hpow
   linarith
 
 /-- The paper's quarter-accuracy exponential bound, for its accuracy range.

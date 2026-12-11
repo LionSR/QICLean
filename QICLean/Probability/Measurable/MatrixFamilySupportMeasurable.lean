@@ -120,7 +120,6 @@ theorem range_familySupportProj_eq_iSup_range (A : ι → Matrix m n ℂ) :
   (range_familySupportProj_eq_range_familyColumns A).trans (range_familyColumns_eq_iSup_range A)
 
 
-set_option maxRecDepth 2048 in
 omit [DecidableEq ι] [DecidableEq n] in
 /-- For a fixed operator family, the existing support of its products
 with an input matrix is Borel in that input matrix. -/

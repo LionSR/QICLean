@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Probability.Moments.SubGaussian
 import Mathlib.Tactic.Linarith
@@ -129,7 +130,7 @@ theorem hasSubgaussianMGF_gaussianReal (h : ℝ≥0) :
 /-- Half of the positive-variance kernel lies on the positive half-line. -/
 theorem integral_Ioi_zero_kernel {h : ℝ≥0} (hh : h ≠ 0) :
     ∫ s in Ioi (0 : ℝ), kernel h s = 1 / 2 := by
-  have hpos : (0 : ℝ) < h := lt_of_le_of_ne h.2 (by exact_mod_cast hh.symm)
+  have hpos : (0 : ℝ) < h := lt_of_le_of_ne h.property (by exact_mod_cast hh.symm)
   simp_rw [kernel_eq]
   rw [integral_const_mul]
   have := integral_gaussian_Ioi (1 / (2 * h))
@@ -141,7 +142,7 @@ theorem integral_Ioi_zero_kernel {h : ℝ≥0} (hh : h ≠ 0) :
 /-- One-sided sharp tail: the kernel's mass on `(T, ∞)` is at most `exp(-T²/(2h)) / 2`. -/
 theorem integral_Ioi_kernel_le {h : ℝ≥0} (hh : h ≠ 0) {T : ℝ} (hT : 0 ≤ T) :
     ∫ t in Ioi T, kernel h t ≤ Real.exp (-T ^ 2 / (2 * h)) / 2 := by
-  have hpos : (0 : ℝ) < h := lt_of_le_of_ne h.2 (by exact_mod_cast hh.symm)
+  have hpos : (0 : ℝ) < h := lt_of_le_of_ne h.property (by exact_mod_cast hh.symm)
   have hshift : ∫ t in Ioi T, kernel h t = ∫ s in Ioi 0, kernel h (s + T) := by
     rw [← integral_indicator measurableSet_Ioi, ← integral_indicator measurableSet_Ioi,
       ← integral_add_right_eq_self _ T]
@@ -227,7 +228,7 @@ open scoped Topology
 /-- The derivative of the kernel: `d/dt (-h · kernel h t) = t · kernel h t`. -/
 theorem hasDerivAt_neg_mul_kernel {h : ℝ≥0} (hh : h ≠ 0) (t : ℝ) :
     HasDerivAt (fun s ↦ -(h : ℝ) * kernel h s) (t * kernel h t) t := by
-  have hpos : (0 : ℝ) < h := lt_of_le_of_ne h.2 (by exact_mod_cast hh.symm)
+  have hpos : (0 : ℝ) < h := lt_of_le_of_ne h.property (by exact_mod_cast hh.symm)
   simp_rw [kernel_eq]
   have h1 : HasDerivAt (fun s : ℝ ↦ -s ^ 2 / (2 * h)) (-(2 * t) / (2 * h)) t := by
     simpa using ((hasDerivAt_pow 2 t).neg).div_const (2 * (h : ℝ))
@@ -237,7 +238,7 @@ theorem hasDerivAt_neg_mul_kernel {h : ℝ≥0} (hh : h ≠ 0) (t : ℝ) :
 /-- The first moment of the kernel on `(T, ∞)` is `h · kernel h T`. -/
 theorem integral_Ioi_mul_kernel {h : ℝ≥0} (hh : h ≠ 0) (T : ℝ) :
     ∫ t in Ioi T, t * kernel h t = h * kernel h T := by
-  have hpos : (0 : ℝ) < h := lt_of_le_of_ne h.2 (by exact_mod_cast hh.symm)
+  have hpos : (0 : ℝ) < h := lt_of_le_of_ne h.property (by exact_mod_cast hh.symm)
   have hint : Integrable (fun t ↦ t * kernel h t) := by
     have := (integrable_kernel_smul_iff hh (f := id)).2
       ((memLp_id_gaussianReal 1).integrable le_rfl)
@@ -266,7 +267,7 @@ theorem integral_compl_Icc_abs_gaussianReal_le (h : ℝ≥0) {T : ℝ} (hT : 0 �
   rcases eq_or_ne h 0 with rfl | hh
   · have h0 : (0 : ℝ) ∉ (Icc (-T) T)ᶜ := by simp [hT]
     simp [gaussianReal_zero_var, h0]
-  have hpos : (0 : ℝ) < h := lt_of_le_of_ne h.2 (by exact_mod_cast hh.symm)
+  have hpos : (0 : ℝ) < h := lt_of_le_of_ne h.property (by exact_mod_cast hh.symm)
   have hint : Integrable (fun t ↦ kernel h t * |t|) := by
     have := (integrable_kernel_smul_iff hh (f := fun t ↦ |t|)).2
       ((memLp_id_gaussianReal 1).integrable le_rfl).abs
@@ -316,7 +317,7 @@ theorem integral_abs_gaussianReal_le (h : ℝ≥0) :
     ∫ t, |t| ∂gaussianReal 0 h ≤ Real.sqrt h := by
   exact (integral_abs_gaussianReal_le_sqrt_two_mul_div_pi h).trans (Real.sqrt_le_sqrt
     ((div_le_iff₀ Real.pi_pos).2 (by
-      simpa [mul_comm] using mul_le_mul_of_nonneg_right Real.two_le_pi h.2)))
+      simpa [mul_comm] using mul_le_mul_of_nonneg_right Real.two_le_pi h.property)))
 
 end FirstMoment
 

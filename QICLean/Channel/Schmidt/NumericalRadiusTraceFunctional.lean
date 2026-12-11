@@ -255,7 +255,6 @@ theorem trace_mul_pureStateProj_eq_dotProduct {d : ℕ}
     (A * pureStateProj ψ).trace = (fun i ↦ star (ψ i)) ⬝ᵥ (A *ᵥ ψ) := by
   rw [pureStateProj, Matrix.mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
 
-set_option maxRecDepth 2048 in
 /-- The ordinary density bound is attained by a pure state, so it equals the
 numerical radius rather than merely an upper bound defined using mixed states. -/
 theorem exists_pure_max_norm_trace_mul {d : ℕ} (hd : 0 < d)

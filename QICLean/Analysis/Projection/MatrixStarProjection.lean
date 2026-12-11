@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Algebra.Star.StarProjection
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose
@@ -123,14 +124,14 @@ theorem range_reindex_projectionMatrix {σ β : Type*} [Fintype σ] [DecidableEq
   rw [hlin, hP, LinearMap.range_comp, LinearMap.range_comp,
     LinearEquiv.range U.toLinearEquiv, Submodule.map_top, Submodule.range_starProjection]
 
-set_option linter.unusedFintypeInType false in
 /-- Reindexing the projection matrix of a subspace preserves its matrix rank, which equals the
 dimension of the subspace. -/
 theorem rank_reindex_projectionMatrix {σ β : Type*} [Fintype σ] [DecidableEq σ]
-    [Fintype β] (e : β ≃ σ) (W : Submodule ℂ (EuclideanSpace ℂ σ)) :
+    (e : β ≃ σ) (W : Submodule ℂ (EuclideanSpace ℂ σ)) :
     (((toEuclideanCLM (n := σ) (𝕜 := ℂ)).symm W.starProjection).reindex
       e.symm e.symm).rank = Module.finrank ℂ W := by
   classical
+  have : Fintype β := Fintype.ofEquiv σ e.symm
   rw [Matrix.rank_eq_finrank_range_toLin _
       (EuclideanSpace.basisFun β ℂ).toBasis (EuclideanSpace.basisFun β ℂ).toBasis,
     ← Matrix.toEuclideanLin_eq_toLin_orthonormal, range_reindex_projectionMatrix e W,

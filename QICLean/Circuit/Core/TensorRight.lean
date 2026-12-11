@@ -148,21 +148,8 @@ theorem forall_tensorRight
       [Fintype α'] [DecidableEq α'] [Fintype β'] [DecidableEq β'] (K : KrausFamily α β)
       (e : α' ≃ α) (f : β' ≃ β), P K → P (K.reindex e f))
     {L : Layer Γ KrausGate X Y} (hL : L.Forall KrausGate.ev P) :
-    (L.tensorRight W).Forall KrausGate.ev P := by
-  constructor
-  · intro b
-    let K := (L.gate b).tensorRight (RegionConfig W (Γ.cell b))
-    let e : RegionConfig (fun s ↦ X s × W s) (Γ.cell b) ≃
-        RegionConfig X (Γ.cell b) × RegionConfig W (Γ.cell b) :=
-      Equiv.arrowProdEquivProdArrow _ _ _
-    let f : RegionConfig (fun s ↦ Y s × W s) (Γ.cell b) ≃
-        RegionConfig Y (Γ.cell b) × RegionConfig W (Γ.cell b) :=
-      Equiv.arrowProdEquivProdArrow _ _ _
-    have hK : P K := hT (L.gate b) (hL.1 b)
-    change P (K.reindex e f)
-    exact hR K e f hK
-  · intro s
-    exact hT (L.onsite s) (hL.2 s)
+    (L.tensorRight W).Forall KrausGate.ev P :=
+  ⟨fun b ↦ hR _ _ _ (hT _ (hL.1 b)), fun s ↦ hT _ (hL.2 s)⟩
 
 end Layer
 

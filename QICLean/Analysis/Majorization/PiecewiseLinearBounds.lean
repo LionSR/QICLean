@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.Convex.Slope
 import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic
@@ -88,7 +89,19 @@ theorem ConcaveOn.monotoneOn_of_nonneg {f : ℝ → ℝ}
   have hnn : 0 ≤ b * f z := mul_nonneg hb_nn (hf_nn z hz_nn)
   linarith
 
-set_option linter.longDeclaration false in
+/-- A function on `Fin m` that does not decrease from each index to the next is monotone. -/
+private theorem monotone_of_le_succ_val {m : ℕ} {α : Fin m → ℝ}
+    (hstep : ∀ (r : ℕ) (hr : r + 1 < m), α ⟨r, by omega⟩ ≤ α ⟨r + 1, hr⟩) : Monotone α := by
+  intro a b hab
+  have hind : ∀ k (hk : a.val + k < m), α a ≤ α ⟨a.val + k, hk⟩ := fun k ↦ by
+    induction k with
+    | zero => intro _; exact le_rfl
+    | succ k ih =>
+      intro hk
+      exact (ih (by omega)).trans (hstep (a.val + k) hk)
+  have hb_eq : (⟨a.val + (b.val - a.val), by omega⟩ : Fin m) = b := Fin.ext (by dsimp; omega)
+  simpa [hb_eq] using hind (b.val - a.val) (by omega)
+
 /-- On any finite subset `S ⊆ [0, ∞)`, a nonnegative convex function `f` with `f 0 = 0` equals a
 finite nonnegative linear combination of hinge functions `x ↦ max (x - t) 0` (`t ≥ 0`). -/
 theorem ConvexOn.exists_hinge_representation {f : ℝ → ℝ}
@@ -128,19 +141,8 @@ theorem ConvexOn.exists_hinge_representation {f : ℝ → ℝ}
     exact sub_nonneg.mpr (hf_conv.monotoneOn_of_nonneg_zero hf_nn hf0
       (hT_nn _ (he_mem _)) (hT_nn _ (he_mem _))
       (e.monotone (Fin.mk_le_mk.mpr (Nat.le_succ r.val))))
-  have hα_mono : Monotone α := by
-    intro a b hab
-    suffices hstep : ∀ (r : ℕ) (hr : r + 1 < m), α ⟨r, by omega⟩ ≤ α ⟨r + 1, hr⟩ by
-      have hind : ∀ k (hk : a.val + k < m), α a ≤ α ⟨a.val + k, hk⟩ := fun k ↦ by
-        induction k with
-        | zero => intro _; exact le_rfl
-        | succ k ih =>
-          intro hk
-          exact (ih (by omega)).trans (hstep (a.val + k) hk)
-      have hb_eq : (⟨a.val + (b.val - a.val), by omega⟩ : Fin m) = b := Fin.ext (by dsimp; omega)
-      simpa [hb_eq] using hind (b.val - a.val) (by omega)
-    intro r hr
-    exact hf_conv.slope_mono_adjacent (hT_nn _ (he_mem ⟨r, by omega⟩))
+  have hα_mono : Monotone α := monotone_of_le_succ_val fun r hr ↦
+    hf_conv.slope_mono_adjacent (hT_nn _ (he_mem ⟨r, by omega⟩))
       (hT_nn _ (he_mem ⟨r + 2, by omega⟩))
       (e.strictMono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self r)))
       (e.strictMono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self (r + 1))))

@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -116,7 +117,7 @@ private theorem sq_le_mul_exp_half {y : ℝ} (hy : 0 ≤ y) :
   have h2 : y / 4 * Real.exp 1 ≥ 0 := by positivity
   have h3 := pow_le_pow_left₀ h2 h 2
   have h4 : Real.exp (y / 4) ^ 2 = Real.exp (y / 2) := by
-    rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
+    rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
   rw [h4] at h3
   have he1 := Real.exp_pos 1
   rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]

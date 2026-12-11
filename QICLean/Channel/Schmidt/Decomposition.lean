@@ -165,8 +165,6 @@ private theorem exists_schmidt_right_basis (h : dA ≤ dB) (lam : Fin dA → ℝ
   have hwP : wP (j.castLE h) = w j := dite_eq_left j.isLt
   simpa only [hlamP, hwP] using hf (j.castLE h) b
 
-set_option maxHeartbeats 400000 in
--- The spectral basis and the entrywise reconstruction exceed the default elaboration budget.
 /-- **Schmidt decomposition when the left factor is the smaller one.**
 For `dA ≤ dB`, every `ψ : Fin dA × Fin dB → ℂ` decomposes as
 `ψ (a, b) = ∑ j, √(λ j) * e j a * f j b` with orthonormal bases `e` of

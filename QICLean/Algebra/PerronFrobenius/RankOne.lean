@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.LinearAlgebra.Dual.Defs
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
@@ -100,25 +101,25 @@ theorem hasRankOneFactorization_of_mul_self_eq_self
     (hTT : T * T = T) (hTrace : Matrix.trace T = 1) :
     HasRankOneFactorization T := by
   classical
-  let f : (ι → R) →ₗ[R] (ι → R) := Matrix.toLin' T
+  let f : (ι → R) →ₗ[R] (ι → R) := T.mulVecLin
   have hf : IsIdempotentElem f := by
-    change Matrix.toLin' T ∘ₗ Matrix.toLin' T = Matrix.toLin' T
-    rw [← Matrix.toLin'_mul, hTT]
+    change T.mulVecLin ∘ₗ T.mulVecLin = T.mulVecLin
+    rw [← Matrix.mulVecLin_mul, hTT]
   have hrank : Module.finrank R (LinearMap.range f) = 1 := by
     have h := (LinearMap.isProj_range_iff_isIdempotentElem f).2 hf |>.trace
-    rw [Matrix.trace_toLin'_eq, hTrace] at h
+    rw [Matrix.trace_mulVecLin_eq, hTrace] at h
     exact_mod_cast h.symm
   rcases finrank_eq_one_iff'.mp hrank with ⟨u, hu, hspan⟩
   let b : ι → R := fun j ↦
     Classical.choose (hspan ⟨f (Pi.single j 1), LinearMap.mem_range_self f _⟩)
-  refine ⟨u.1, b, ?_⟩
+  refine ⟨u.val, b, ?_⟩
   ext i j
   have hb := Classical.choose_spec
     (hspan ⟨f (Pi.single j 1), LinearMap.mem_range_self f _⟩)
-  have hb' := congrArg (fun x : LinearMap.range f ↦ x.1 i) hb
+  have hb' := congrArg (fun x : LinearMap.range f ↦ x.val i) hb
   have heval : f (Pi.single j 1) i = T i j := by
-    simp [f, Matrix.toLin'_apply]
-  change Classical.choose _ * u.1 i = f (Pi.single j 1) i at hb'
+    simp [f]
+  change Classical.choose _ * u.val i = f (Pi.single j 1) i at hb'
   rw [heval] at hb'
   simpa [b, Matrix.vecMulVec_apply, mul_comm] using hb'.symm
 
@@ -484,13 +485,13 @@ theorem trace_eq_trace_sq_of_pairing_idempotent
     intro u
     simp only [hMW, LinearMap.comp_apply, hL, LinearMap.codRestrict_apply, hLfull,
       Fintype.linearCombination_apply, hRresval]
-  have hTL : Matrix.toLin' T = Rres ∘ₗ L := by
+  have hTL : T.mulVecLin = Rres ∘ₗ L := by
     apply LinearMap.ext
     intro x
     funext k
     have hLxval : (L x : V) = ∑ j, x j • l j := by
       simp only [hL, LinearMap.codRestrict_apply, hLfull, Fintype.linearCombination_apply]
-    simp only [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, LinearMap.comp_apply,
+    simp only [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, LinearMap.comp_apply,
       hRresval, hLxval, map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [map_smul, smul_eq_mul, hT k j, mul_comm]
@@ -501,10 +502,10 @@ theorem trace_eq_trace_sq_of_pairing_idempotent
     rw [hMWval (MW w), hMWval w]
     exact hM (w : V)
   have step1 : Matrix.trace T = LinearMap.trace ℝ W MW := by
-    rw [← Matrix.trace_toLin'_eq, hTL, hMW]
+    rw [← Matrix.trace_mulVecLin_eq, hTL, hMW]
     exact LinearMap.trace_comp_comm' L Rres
   have step2 : Matrix.trace (T * T) = LinearMap.trace ℝ W (MW ∘ₗ MW) := by
-    rw [← Matrix.trace_toLin'_eq, Matrix.toLin'_mul, hTL]
+    rw [← Matrix.trace_mulVecLin_eq, Matrix.mulVecLin_mul, hTL]
     have hreassoc : (Rres ∘ₗ L) ∘ₗ (Rres ∘ₗ L) = Rres ∘ₗ (MW ∘ₗ L) := by
       ext x
       simp only [LinearMap.comp_apply, hMW]

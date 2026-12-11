@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.LinearAlgebra.Determinant
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -76,7 +77,7 @@ theorem even_finrank_eigenspace_of_anticommute {T f g : End K V} (hf : IsUnit f)
   refine even_finrank_of_anticommute (isUnit_restrict_of_isUnit hf hmf)
     (isUnit_restrict_of_isUnit hg hmg) ?_
   ext x
-  simp only [Module.End.mul_apply, LinearMap.neg_apply, Submodule.coe_neg]
+  simp only [mul_apply_eq_comp, LinearMap.neg_apply, Submodule.coe_neg]
   exact congrArg (fun F : End K V => F x) h
 
 end Module.End

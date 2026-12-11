@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Algebra.Polynomial.Degree.Lemmas
 import Mathlib.Data.Fin.Tuple.NatAntidiagonal
 import Mathlib.Data.List.OfFn
@@ -167,8 +168,6 @@ part of this statement.
 
 namespace Polynomial
 
-set_option maxHeartbeats 650000 in
--- Expansion of both coefficient indices exceeds the default elaboration budget.
 /-- Exchanging which distinguished letter is counted by the outer variable
 preserves the same ordered-word coefficient. ALVV, arXiv:1602.08828v2,
 prop:Cheby-AGSP-eff, lines 1324 and 1332; AKLV, arXiv:1301.1162v1,

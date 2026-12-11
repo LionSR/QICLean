@@ -476,8 +476,6 @@ theorem BondInteraction.pow_le_finrank_ground_of_lt_gap :
     omega
   exact ⟨hmL, hmain m hmL.le hmγ⟩
 
-set_option maxRecDepth 2048 in
--- The concrete chain ground-space dimensions unfold nested register configurations.
 /-- **A ground space of dimension below the local dimension has gap at most
 one.** In particular a unique ground state has gap at most one.
 Arad–Landau–Vazirani–Vidick, arXiv:1602.08828v2, Assumption (DG), lines 275–279. -/
@@ -499,8 +497,6 @@ theorem BondInteraction.gap_le_one_of_finrank_lt (L q : ℕ)
   rw [pow_one] at this
   exact (not_le.mpr hlt) this
 
-set_option maxRecDepth 2048 in
--- The concrete chain ground-space dimensions unfold nested register configurations.
 /-- **Logarithmic gap bound.** The gap above the ground space of dimension `r`
 satisfies `γ ≤ 1 + log r / log q`. Arad–Landau–Vazirani–Vidick, arXiv:1602.08828v2,
 Assumption (DG), lines 275–279, with the normalization `0 ≤ h_i ≤ 1` of lines 267 and 806. -/

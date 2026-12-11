@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Matrix.PosDef
@@ -157,24 +158,24 @@ theorem exists_compactSVD : Nonempty (CompactSVD M) := by
       _ = Fintype.card {j // lam j ≠ 0} := by rw [hlam]
   let q : Fin M.rank ≃ {j // lam j ≠ 0} :=
     Fintype.equivOfCardEq (by simp [hrank])
-  let leftIndex : Fin M.rank → α := fun i ↦ (q i).1
+  let leftIndex : Fin M.rank → α := fun i ↦ (q i).val
   have hleft : Function.Injective leftIndex := by
     intro i j hij
     apply q.injective
     exact Subtype.ext hij
-  let s : Fin M.rank → ℝ := fun i ↦ Real.sqrt (lam (q i).1)
+  let s : Fin M.rank → ℝ := fun i ↦ Real.sqrt (lam (q i).val)
   have hspos : ∀ i, 0 < s i := by
     intro i
-    exact Real.sqrt_pos.mpr ((hlam0 _).lt_of_ne (Ne.symm (q i).2))
+    exact Real.sqrt_pos.mpr ((hlam0 _).lt_of_ne (Ne.symm (q i).property))
   let v : Fin M.rank → EuclideanSpace ℂ β := fun i ↦
-    WithLp.toLp 2 (star ((s i : ℂ)⁻¹ • ⇑(w (q i).1)))
+    WithLp.toLp 2 (star ((s i : ℂ)⁻¹ • ⇑(w (q i).val)))
   have hvOrthonormal : Orthonormal ℂ v := by
     rw [orthonormal_iff_ite]
     intro i j
     have hsreal : ∀ k, star (s k : ℂ) = (s k : ℂ) := fun k ↦ by
       rw [Complex.star_def, Complex.conj_ofReal]
     have hinner : ⟪v i, v j⟫_ℂ =
-        ((s j : ℂ)⁻¹ * (s i : ℂ)⁻¹) * ⟪w (q j).1, w (q i).1⟫_ℂ := by
+        ((s j : ℂ)⁻¹ * (s i : ℂ)⁻¹) * ⟪w (q j).val, w (q i).val⟫_ℂ := by
       simp only [v]
       rw [EuclideanSpace.inner_toLp_toLp, star_star, star_smul, smul_dotProduct,
         dotProduct_smul, star_inv₀, hsreal, dotProduct_comm,
@@ -185,12 +186,12 @@ theorem exists_compactSVD : Nonempty (CompactSVD M) := by
     · subst j
       rw [ite_eq_left rfl, ite_eq_left rfl]
       have hsne : (s i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hspos i).ne'
-      have hsquare : (s i : ℂ) ^ 2 = (lam (q i).1 : ℂ) := by
-        rw [show s i = Real.sqrt (lam (q i).1) by rfl, ← Complex.ofReal_pow,
+      have hsquare : (s i : ℂ) ^ 2 = (lam (q i).val : ℂ) := by
+        rw [show s i = Real.sqrt (lam (q i).val) by rfl, ← Complex.ofReal_pow,
           Real.sq_sqrt (hlam0 _)]
       field_simp
       exact hsquare.symm
-    · have hqne : (q j).1 ≠ (q i).1 := by
+    · have hqne : (q j).val ≠ (q i).val := by
         intro h
         exact hij (q.injective (Subtype.ext h.symm))
       rw [ite_eq_right hqne, ite_eq_right hij, mul_zero]
@@ -237,15 +238,15 @@ theorem exists_compactSVD : Nonempty (CompactSVD M) := by
     have hsplit := Fintype.sum_subtype_add_sum_subtype
       (p := fun j ↦ lam j ≠ 0) (fun j ↦ e j a * star ((w j).ofLp b))
     have hzero : ∑ j : {j // ¬lam j ≠ 0},
-        e j.1 a * star ((w j.1).ofLp b) = 0 := by
+        e j.val a * star ((w j.val).ofLp b) = 0 := by
       apply Finset.sum_eq_zero
       intro j _
-      rw [hwzero j.1 (not_ne_iff.mp j.2)]
+      rw [hwzero j.val (not_ne_iff.mp j.property)]
       simp
     rw [← hsplit, hzero, add_zero]
     refine (Fintype.sum_equiv q.symm
-      (fun j : {j // lam j ≠ 0} ↦ e j.1 a * star ((w j.1).ofLp b))
-      (fun i : Fin M.rank ↦ e (q i).1 a * star ((w (q i).1).ofLp b))
+      (fun j : {j // lam j ≠ 0} ↦ e j.val a * star ((w j.val).ofLp b))
+      (fun i : Fin M.rank ↦ e (q i).val a * star ((w (q i).val).ofLp b))
       (fun j ↦ by simp)).trans ?_
     simp only [V, U, E, F, Matrix.mul_apply, Matrix.diagonal_apply,
       Matrix.conjTranspose_conjTranspose, Matrix.transpose_apply, Matrix.of_apply, mul_ite,

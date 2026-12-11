@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Combinatorics.SimpleGraph.Basic
 import Mathlib.Data.Fintype.Prod
 
@@ -71,8 +72,8 @@ omit [Fintype V] in
 /-- The unordered endpoint set of `Edge.ofAdj h` is `{u, v}`: its two endpoints are
 `u` and `v` in some order. -/
 theorem Edge.ofAdj_endpoints {G : SimpleGraph V} {u v : V} (h : G.Adj u v) :
-    ((Edge.ofAdj h).1.1 = u ∧ (Edge.ofAdj h).1.2 = v) ∨
-      ((Edge.ofAdj h).1.1 = v ∧ (Edge.ofAdj h).1.2 = u) := by
+    ((Edge.ofAdj h).val.1 = u ∧ (Edge.ofAdj h).val.2 = v) ∨
+      ((Edge.ofAdj h).val.1 = v ∧ (Edge.ofAdj h).val.2 = u) := by
   rcases lt_or_gt_of_ne (G.ne_of_adj h) with huv | hvu
   · exact Or.inl ⟨by rw [Edge.ofAdj_of_lt h huv], by rw [Edge.ofAdj_of_lt h huv]⟩
   · exact Or.inr ⟨by rw [Edge.ofAdj_of_gt h hvu], by rw [Edge.ofAdj_of_gt h hvu]⟩
@@ -84,20 +85,20 @@ recovers `e`. This is the bookkeeping that makes edge constructions independent
 of the order in which an unordered adjacent pair is presented. -/
 theorem Edge.ofAdj_eq_of_endpoints {G : SimpleGraph V} {u v : V} (h : G.Adj u v)
     (e : Edge G)
-    (H : (u = e.1.1 ∧ v = e.1.2) ∨ (u = e.1.2 ∧ v = e.1.1)) :
+    (H : (u = e.val.1 ∧ v = e.val.2) ∨ (u = e.val.2 ∧ v = e.val.1)) :
     Edge.ofAdj h = e := by
   apply Subtype.ext
   rcases Edge.ofAdj_endpoints h with ⟨o1, o2⟩ | ⟨o1, o2⟩ <;>
     rcases H with ⟨hu, hv⟩ | ⟨hu, hv⟩
   · exact Prod.ext (o1.trans hu) (o2.trans hv)
   · exfalso
-    have hlt : (Edge.ofAdj h).1.1 < (Edge.ofAdj h).1.2 := (Edge.ofAdj h).2.1
+    have hlt : (Edge.ofAdj h).val.1 < (Edge.ofAdj h).val.2 := (Edge.ofAdj h).property.1
     rw [o1, o2, hu, hv] at hlt
-    exact absurd hlt (not_lt.mpr e.2.1.le)
+    exact absurd hlt (not_lt.mpr e.property.1.le)
   · exfalso
-    have hlt : (Edge.ofAdj h).1.1 < (Edge.ofAdj h).1.2 := (Edge.ofAdj h).2.1
+    have hlt : (Edge.ofAdj h).val.1 < (Edge.ofAdj h).val.2 := (Edge.ofAdj h).property.1
     rw [o1, o2, hu, hv] at hlt
-    exact absurd hlt (not_lt.mpr e.2.1.le)
+    exact absurd hlt (not_lt.mpr e.property.1.le)
   · exact Prod.ext (o1.trans hv) (o2.trans hu)
 
 omit [Fintype V] in
@@ -120,7 +121,7 @@ variable {V : Type*} [LinearOrder V] {G : SimpleGraph V}
 /-- An edge crosses the boundary of the region `R` when exactly one of its
 endpoints lies in `R`. -/
 def IsRegionBoundaryEdge (R : Finset V) (f : Edge G) : Prop :=
-  (f.1.1 ∈ R ∧ f.1.2 ∉ R) ∨ (f.1.1 ∉ R ∧ f.1.2 ∈ R)
+  (f.val.1 ∈ R ∧ f.val.2 ∉ R) ∨ (f.val.1 ∉ R ∧ f.val.2 ∈ R)
 
 instance (R : Finset V) (f : Edge G) : Decidable (IsRegionBoundaryEdge (G := G) R f) := by
   unfold IsRegionBoundaryEdge
@@ -128,7 +129,7 @@ instance (R : Finset V) (f : Edge G) : Decidable (IsRegionBoundaryEdge (G := G) 
 
 /-- An edge is incident to the region `R` when at least one endpoint lies in `R`. -/
 def IsRegionIncidentEdge (R : Finset V) (e : Edge G) : Prop :=
-  e.1.1 ∈ R ∨ e.1.2 ∈ R
+  e.val.1 ∈ R ∨ e.val.2 ∈ R
 
 instance (R : Finset V) (e : Edge G) : Decidable (IsRegionIncidentEdge (G := G) R e) := by
   unfold IsRegionIncidentEdge
@@ -165,7 +166,7 @@ theorem isRegionBoundaryEdge_congr {S R : Finset V} (h : S = R) (e : Edge G) :
 /-- An edge with an endpoint in the region `R`, but not both endpoints in `R`, crosses the
 boundary of `R`. -/
 theorem IsRegionIncidentEdge.isRegionBoundaryEdge {R : Finset V} {e : Edge G}
-    (he : IsRegionIncidentEdge R e) (hn : ¬ (e.1.1 ∈ R ∧ e.1.2 ∈ R)) :
+    (he : IsRegionIncidentEdge R e) (hn : ¬ (e.val.1 ∈ R ∧ e.val.2 ∈ R)) :
     IsRegionBoundaryEdge R e := by
   rcases he with h | h
   · exact Or.inl ⟨h, fun h' ↦ hn ⟨h, h'⟩⟩

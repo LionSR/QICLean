@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.Free
@@ -562,15 +563,15 @@ See arXiv:1903.05373, equation (1), and the product factors in ALVV,
 arXiv:1602.08828v2, Proposition 5.7.
 -/
 
-set_option linter.unusedFintypeInType false in
 /-- Pairing the row and column indices within each tensor factor turns
 operator Schmidt rank into ordinary matrix rank. This is the matrix-rank
 characterization of the decomposition in arXiv:1903.05373, equation (1). -/
 theorem operatorSchmidtRank_eq_rank_realignment
-    {R m n : Type*} [Field R] [Fintype m] [Fintype n]
+    {R m n : Type*} [Field R] [Fintype m] [Finite n]
     (M : Matrix (m × n) (m × n) R) :
     operatorSchmidtRank M =
       Matrix.rank (fun (ij : m × m) (kl : n × n) ↦ M (ij.1, kl.1) (ij.2, kl.2)) := by
+  have := Fintype.ofFinite n
   let C : Matrix (m × m) (n × n) R :=
     fun ij kl ↦ M (ij.1, kl.1) (ij.2, kl.2)
   let e : Matrix n n R ≃ₗ[R] ((n × n) → R) :=

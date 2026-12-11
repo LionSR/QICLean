@@ -371,8 +371,6 @@ private theorem exists_minkowskiCanonicalPair_of_jordanThree_chain
         minkowskiForm_symm (e 0) v₁, minkowskiForm_symm (e 0) v₂, heorth])
   exact ⟨data, X, hXu, hCX, hXM⟩
 
-set_option maxHeartbeats 450000 in
--- The coordinate computations for the Jordan chain exceed the default elaboration budget.
 /-- Size-3 real Jordan-block canonical-pair reduction when `C - a • 1` has a generalized
 eigenvector chain of length 3. -/
 theorem exists_minkowskiCanonicalPair_of_nilpotent_order3 {C : Matrix (Fin 4) (Fin 4) ℝ}

@@ -3,6 +3,7 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Algebra.Lie.Engel
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -127,7 +128,7 @@ theorem list_prod_eq_zero_of_forall_isNilpotent
     induction l with
     | nil => simp
     | cons a l ih =>
-        simp only [List.prod_cons, List.length_cons, Module.End.mul_apply]
+        simp only [List.prod_cons, List.length_cons, mul_apply_eq_comp]
         rw [LieModule.lowerCentralSeries_succ]
         have ha : a ∈ L := by
           change a ∈ A

@@ -221,7 +221,8 @@ private noncomputable def diagonalCfcAux (g : n → ℝ) :
     show diagonal (fun i => (((star p) ⟨g i, _⟩ : ℝ) : ℂ))
       = star (diagonal (fun i => ((p ⟨g i, _⟩ : ℝ) : ℂ)))
     rw [star_eq_conjTranspose, diagonal_conjTranspose]
-    congr 1
+    congr 1; ext i
+    simp only [Pi.star_apply, RCLike.star_def, star_trivial, Complex.conj_ofReal]
 
 /-- **Continuous functional calculus of a real-valued diagonal matrix.** For a
 real-valued diagonal `diagonal (fun i => (g i : ℂ))` and a function `f` continuous on the

@@ -140,7 +140,6 @@ theorem density_marginal (W : Matrix P (X × F) ℂ) (r : P → ℝ)
   simpa only [density, coefficient, Matrix.mul_apply, Matrix.conjTranspose_apply,
     Complex.re_sum, Fintype.sum_prod_type, Matrix.diagonal_apply_eq, Complex.ofReal_re] using hh
 
-set_option maxRecDepth 2048 in
 omit [DecidableEq F] in
 theorem conditional_spectral_mgf [Nonempty X]
     (W : Matrix P (X × F) ℂ) (r : P → ℝ) (hr : ∀ p, 0 ≤ r p)

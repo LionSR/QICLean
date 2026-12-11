@@ -311,8 +311,6 @@ private theorem exists_region_hard_truncation_residuals (Φ : Interaction X T) {
   · rw [← hF.spectralSpanLE_eigenvectorBasis_eq (E + η)]
     exact hres F hF {0} hmiddle
 
-set_option maxRecDepth 2048 in
--- The low-energy restriction and spectral comparison unfold a nested spatial cut.
 /-- **Hard truncation of a region.** Let the terms of `Φ` be positive, each supported on at most
 `k` sites, such that at every site the norms of the terms whose support contains the site sum to
 at most `g`, with `g k > 0`. For a region `Λ`, let `H_in`, `H_out` and `Y` be the sums of the

@@ -219,6 +219,9 @@ theorem neg_log_eq_joint_hom :
       (fun p => ((-Real.log (p.1 : ℝ) : ℝ) : ℂ)) := by
   rw [CFC.log, Matrix.IsHermitian.cfc_eq hρ.isHermitian, ← joint_hom_fst hρ hinv, ← map_neg]
   congr 1
+  funext p
+  push_cast
+  rfl
 
 theorem labelEntropy_eq_joint_hom :
     labelEntropy φ = (isOrthogonalResolution_joint hρ hinv).hom

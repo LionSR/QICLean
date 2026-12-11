@@ -389,8 +389,6 @@ private theorem b1_pinned_cosine_bound {P₀ P₁ S₀ S₁ R Δ₄ : ℝ} {β :
     exact le_of_mul_le_mul_left hsq (sq_pos_of_ne_zero hβ_sq_pos.ne')
   exact ⟨hΔ₄_pos, hcos_eq, hbound⟩
 
-set_option maxHeartbeats 400000 in
--- The pairwise non-edge Gram calculations exceed the default elaboration budget.
 /-- **Case B1 (\(P_0 \neq P_1\)) pinning and cosine bound on \(C_4\).** When
 \(t_{v_0} t_{v_2} \neq t_{v_1} t_{v_3}\), the \(\dagger\)-involution, \(C_4\) biquadratic
 coefficients, and non-edge Gram equations pin \(R \Delta_4 |\beta|^2 = (P_1 - P_0)^2\), forcing

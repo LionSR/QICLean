@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Basic.Complex.Basic
 
@@ -91,7 +92,7 @@ theorem entrywiseConjTransport_mul
       entrywiseConjTransport Φ * entrywiseConjTransport Ψ := by
   apply LinearMap.ext
   intro X
-  simp [Module.End.mul_apply]
+  simp [mul_apply_eq_comp]
 
 /-- Transport along entrywise conjugation sends the scalar `μ` to `conj μ`. -/
 theorem entrywiseConjTransport_algebraMap (μ : ℂ) :

@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 import Mathlib.LinearAlgebra.Eigenspace.Matrix
@@ -77,7 +78,7 @@ theorem exists_hasEigenvalue_of_trace_ne_zero [NeZero D]
   obtain ⟨μ, hμ_ne, hμ_spec⟩ := Matrix.exists_nonzero_spectrum_mem M htr
   refine ⟨μ, hμ_ne, ?_⟩
   rw [End.hasEigenvalue_iff_mem_spectrum]
-  rwa [Matrix.spectrum_toLin']
+  rwa [Matrix.toLin'_apply', Matrix.spectrum_mulVecLin]
 
 /-- **Nonzero trace implies a nonzero eigenvector with nonzero eigenvalue.**
 

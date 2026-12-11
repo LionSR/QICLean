@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Data.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Reindex
@@ -148,7 +149,7 @@ def fiberBlock (key : α → κ) (M : Matrix α α R) (k : κ) :
 @[simp]
 theorem fiberBlock_apply (key : α → κ) (M : Matrix α α R) (k : κ)
     (a b : {i : α // key i = k}) :
-    fiberBlock key M k a b = M a.1 b.1 :=
+    fiberBlock key M k a b = M a.val b.val :=
   rfl
 
 /-- If `M` vanishes whenever `key i ≠ key j`, then pulling `M` back along
@@ -162,10 +163,10 @@ theorem submatrix_sigmaFiberEquiv_eq_blockDiagonal'
   by_cases hkl : k = l
   · subst hkl
     simp [fiberBlock, Matrix.blockDiagonal'_apply_eq]
-  · have hne : key a.1 ≠ key b.1 := by
-      rw [a.2, b.2]
+  · have hne : key a.val ≠ key b.val := by
+      rw [a.property, b.property]
       exact hkl
-    simp [Matrix.blockDiagonal'_apply_ne _ _ _ hkl, hsupp a.1 b.1 hne]
+    simp [Matrix.blockDiagonal'_apply_ne _ _ _ hkl, hsupp a.val b.val hne]
 
 /-- Reindexing a fiber-supported matrix by `(Equiv.sigmaFiberEquiv key).symm` yields
 the dependent block-diagonal matrix of its fiber blocks. -/
@@ -202,7 +203,7 @@ theorem posSemidef_iff_forall_fiber_transport
     (rep : ∀ t, Matrix (repDim t) (repDim t) R)
     (transport : ∀ k : κ, {i : α // key i = k} ≃ repDim (repIdx k))
     (htransport : ∀ k (a b : {i : α // key i = k}),
-      M a.1 b.1 = rep (repIdx k) (transport k a) (transport k b)) :
+      M a.val b.val = rep (repIdx k) (transport k a) (transport k b)) :
     M.PosSemidef ↔ ∀ k : κ, (rep (repIdx k)).PosSemidef := by
   rw [posSemidef_iff_forall_fiberBlock key M hsupp]
   refine forall_congr' fun k ↦ ?_
@@ -224,7 +225,7 @@ theorem posSemidef_of_fiber_transport
     (rep : ∀ t, Matrix (repDim t) (repDim t) R)
     (transport : ∀ k : κ, {i : α // key i = k} ≃ repDim (repIdx k))
     (htransport : ∀ k (a b : {i : α // key i = k}),
-      M a.1 b.1 = rep (repIdx k) (transport k a) (transport k b))
+      M a.val b.val = rep (repIdx k) (transport k a) (transport k b))
     (hrep : ∀ t : τ, (rep t).PosSemidef) :
     M.PosSemidef :=
   (posSemidef_iff_forall_fiber_transport key M hsupp repIdx repDim rep transport htransport).mpr
@@ -235,15 +236,15 @@ fibers of `key : α → κ`. -/
 def fiberEquivOfGlobalEquiv (key : α → κ) {k k' : κ} (g : α ≃ α)
     (hg : ∀ i : α, key (g i) = k' ↔ key i = k) :
     {i : α // key i = k} ≃ {i : α // key i = k'} where
-  toFun a := ⟨g a.1, (hg a.1).mpr a.2⟩
-  invFun b := ⟨g.symm b.1, (hg (g.symm b.1)).mp (by simpa using b.2)⟩
-  left_inv a := Subtype.ext (g.symm_apply_apply a.1)
-  right_inv b := Subtype.ext (g.apply_symm_apply b.1)
+  toFun a := ⟨g a.val, (hg a.val).mpr a.property⟩
+  invFun b := ⟨g.symm b.val, (hg (g.symm b.val)).mp (by simpa using b.property)⟩
+  left_inv a := Subtype.ext (g.symm_apply_apply a.val)
+  right_inv b := Subtype.ext (g.apply_symm_apply b.val)
 
 @[simp]
 theorem fiberEquivOfGlobalEquiv_apply (key : α → κ) {k k' : κ} (g : α ≃ α)
     (hg : ∀ i : α, key (g i) = k' ↔ key i = k) (a : {i : α // key i = k}) :
-    (fiberEquivOfGlobalEquiv key g hg a).1 = g a.1 :=
+    (fiberEquivOfGlobalEquiv key g hg a).val = g a.val :=
   rfl
 
 /-- Orbit PSD reduction from global index symmetries: if `M` is supported inside
@@ -267,7 +268,7 @@ theorem posSemidef_of_global_orbit_transport
     (fun t ↦ fiberBlock key M (canonKey t))
     (fun k ↦ fiberEquivOfGlobalEquiv key (g k) (hg_fiber k))
     (fun k a b ↦ ?_) hrep
-  exact hg_inv k a.1 b.1 a.2 b.2
+  exact hg_inv k a.val b.val a.property b.property
 
 end FiberBlocks
 

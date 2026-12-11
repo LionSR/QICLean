@@ -75,7 +75,6 @@ counted with multiplicity. Wolf §8.1, `ch08_distance_measures.tex` lines 70--74
 noncomputable def kyFanNorm (A : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) : ℝ :=
   TNLean.vectorPrefix (TNLean.decreasingSort (singularValues A)) k
 
-set_option maxRecDepth 2048 in
 /-- Singular value decomposition `A = U diag(s(A)) V` with unitary `U, V`, from the polar
 decomposition `A = W √(A†A)` and the spectral decomposition of `A†A`. -/
 theorem exists_unitary_mul_diagonal_singularValues_mul (A : Matrix (Fin d) (Fin d) ℂ) :

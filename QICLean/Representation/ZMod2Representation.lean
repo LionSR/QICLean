@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.TypeTags.Basic
 import Mathlib.Algebra.Group.TypeTags.Finite
@@ -219,6 +220,6 @@ lemma mul_of_anticommuting_neg_involution (P₁ P₂ : Matrix n n ℂ)
     | rw [mul_assoc, hc, mul_neg, ← mul_assoc, h₁, neg_mul, one_mul, neg_neg]
     | rw [mul_assoc, ← mul_assoc P₂ P₁ P₂, hc, neg_mul, mul_assoc P₁ P₂ P₂,
         h₂, mul_one, mul_neg, h₁]
-  all_goals simp
+  simp
 
 end Matrix

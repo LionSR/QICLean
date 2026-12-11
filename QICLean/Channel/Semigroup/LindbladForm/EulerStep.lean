@@ -562,8 +562,6 @@ private theorem norm_expSemigroupCLM_sub_one_add_smul_le [NeZero D]
           exact norm_smul_of_nonneg hs A]
         ring
 
-set_option maxHeartbeats 400000 in
--- The continuous-linear operator norm calculations require reducing the matrix instances.
 private theorem norm_eulerStep_sub_expSemigroupCLM_le [NeZero D]
     (G : GeneratorDecomp D) {s : ℝ} (hs : 0 ≤ s) :
     ‖(endEquiv (D := D)) (eulerStep G s) -

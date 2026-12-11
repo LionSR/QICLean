@@ -98,7 +98,6 @@ section PureReduction
 
 variable {a b : Type*} [Fintype a] [Fintype b] [DecidableEq b]
 
-set_option maxRecDepth 2048 in
 /-- A bound for the trace norm of a linear map on every unit-vector projector
 implies the same bound on all density matrices. No positivity or adjoint
 preservation is imposed on the map. -/

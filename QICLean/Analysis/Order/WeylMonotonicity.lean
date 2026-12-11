@@ -215,7 +215,6 @@ theorem eigenvalues_mono
   exact hA.eigenvalues₀_mono hB hAB
     ((Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card n))).symm i)
 
-set_option maxRecDepth 2048 in
 /-- A residual bound on the actual closed low-energy span of `F` compares every
 ordered eigenvalue of `H` whose corresponding eigenvalue of `F` is in that span.
 The canonical eigenbasis is derived from `F`, and repeated eigenvalues and an

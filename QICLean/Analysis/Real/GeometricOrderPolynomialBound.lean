@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Algebra.Order.Floor.Semiring
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.Linarith
@@ -126,7 +127,7 @@ theorem exists_geometric_order_polynomial_bound
   have hqpow : (q : ℝ) ^ r ≤ exp (a0 * log (q : ℝ)) * X ^ p0 := by
     calc
       (q : ℝ) ^ r = exp ((r : ℝ) * log (q : ℝ)) := by
-        rw [exp_nat_mul, exp_log hq0]
+        rw [exp_natCast_mul, exp_log hq0]
       _ ≤ exp ((a0 + a1 * log X) * log (q : ℝ)) :=
         exp_le_exp.mpr (mul_le_mul_of_nonneg_right hr hlogq)
       _ = exp (a0 * log (q : ℝ)) * X ^ (a1 * log (q : ℝ)) := by
@@ -196,7 +197,7 @@ theorem pow_nat_div_le_two_mul_exp (s n : ℕ) (hs : 0 < s) (ρ : ℝ)
   have hinv : ρ⁻¹ ≤ 2 := by
     simpa only [one_div] using (one_div_le hρ0 two_pos).mpr hρhalf
   calc ρ ^ (n / s) = Real.exp ((n / s : ℕ) * Real.log ρ) := by
-        rw [Real.exp_nat_mul, Real.exp_log hρ0]
+        rw [Real.exp_natCast_mul, Real.exp_log hρ0]
     _ ≤ Real.exp (-Real.log ρ + -((-Real.log ρ / s) * n)) := by
         apply Real.exp_le_exp.mpr
         calc (n / s : ℕ) * Real.log ρ = -((-Real.log ρ) * (n / s : ℕ)) := by ring
@@ -244,7 +245,7 @@ lemma exponential_geometric_tail_order (N W b xi : ℝ) (hW : 0 < W)
     linarith
   have hp : A * b ^ r ≤ d := by
     have he := exp_le_exp.mpr hlog
-    rw [exp_add, exp_log hA, exp_nat_mul, exp_log hb0, exp_log hd] at he
+    rw [exp_add, exp_log hA, exp_natCast_mul, exp_log hb0, exp_log hd] at he
     exact he
   have hNd : N ^ 2 * b ^ r ≤ d :=
     (mul_le_mul_of_nonneg_right (le_max_right _ _) (pow_nonneg hb0.le _)).trans hp

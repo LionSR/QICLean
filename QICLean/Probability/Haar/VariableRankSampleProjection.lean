@@ -142,8 +142,6 @@ theorem measurable_randomRangeSubspace_projection {d : ℕ} (s : ℕ) :
         (randomRangeSubspace p.1 s p.2).starProjection) :=
   measurable_randomRangeSubspace_projection_rank_size (fun _ ↦ s)
 
-set_option maxRecDepth 2048 in
--- The joint measurable-space instances are nested over the sample and rank product.
 /-- A fixed finite operator family applied to the actual sample with
 rank-dependent requested size has a jointly Borel support projector.
 Auxiliary to ALVV, arXiv:1602.08828v2, Lemma l:rs, lines 530–558. -/

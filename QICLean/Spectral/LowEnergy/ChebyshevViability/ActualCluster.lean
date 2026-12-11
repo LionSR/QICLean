@@ -17,9 +17,6 @@ open scoped BigOperators TensorProduct InnerProductSpace Matrix.Norms.L2Operator
 
 namespace Matrix
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 400000 in
--- The isometric transport and spectral viability use nested tensor-space instances.
 /-- An actual Hermitian matrix with equal source low spans gives Chebyshev
 viability for their isometric image. Canonical symmetry, eigenvalue separation
 and the canonical spectral upper bound are derived from the actual matrix data.
@@ -100,9 +97,6 @@ open scoped BigOperators TensorProduct Matrix.Norms.L2Operator
 
 namespace Matrix
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 400000 in
--- The tensor decomposition and its word powers elaborate over the same spectral data.
 /-- A common actual polynomial decomposition supplies one filter and its
 complementary tensor factors before all input spaces. The filter preserves
 the actual low cluster, has minimum gain one there, and contracts its

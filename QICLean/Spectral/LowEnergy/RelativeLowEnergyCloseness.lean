@@ -48,7 +48,6 @@ private theorem relative_low_energy_window_budget (E E' η ξ δ : ℝ)
 
 namespace Matrix.IsHermitian
 
-set_option maxRecDepth 2048 in
 /-- Actual closed low-energy spectral spaces are close in both directions after
 an explicit enlargement of the relative energy cutoff. The last canonically
 ordered eigenvalues give the actual ground energies internally; all bases are

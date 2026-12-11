@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Algebra.MvPolynomial.Coeff
 import Mathlib.Data.List.OfFn
 import Mathlib.Algebra.Algebra.Basic
@@ -301,7 +302,7 @@ theorem coeff_pow_sum_smul_add_C_mul_X_eq_sum_counts
     simp only [(Finset.mem_filter.mp hw).2.2]
     exact congrArg (fun v : Fin (m + k) → R ↦
       (∏ j, z j ^ a.val j) • (List.ofFn v).prod)
-      (funext fun p ↦ by cases w p <;> rfl)
+      (_root_.funext fun p ↦ by cases w p <;> rfl)
 
 end Polynomial
 

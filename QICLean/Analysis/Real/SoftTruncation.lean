@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -228,7 +229,7 @@ lemma softTruncation_remainder_le_exp (m : ℕ) (hm : 0 < m)
       have hs := Real.exp_le_exp.mpr (neg_le_neg ((div_le_one hmR).mpr hxm))
       linarith [Real.exp_neg_one_gt_d9, Real.add_one_le_exp (-theta / 2)]
     have hp := pow_le_pow_left₀ (one_sub_exp_neg_bounds (div_nonneg hx hmR.le)).1 hr m
-    rw [← Real.exp_nat_mul] at hp
+    rw [← Real.exp_natCast_mul] at hp
     refine (softTruncation_remainder_le_geometric (m : ℝ) m x hmR hx).trans ?_
     refine (mul_le_mul_of_nonneg_left hp hx).trans ?_
     refine (mul_le_mul_of_nonneg_right (hw theta htheta x)

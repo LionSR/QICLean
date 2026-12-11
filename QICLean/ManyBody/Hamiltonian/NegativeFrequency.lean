@@ -275,8 +275,6 @@ theorem negativeFrequencyPart_apply_ground_eq_zero {H : Matrix n n ℂ}
       InnerProductSpace.rankOne_apply, hzero, zero_smul, smul_zero]
   · simp only [ite_eq_right hij, _root_.zero_apply]
 
-set_option maxRecDepth 2048 in
--- Ground-space membership uses the transported spectral coordinates.
 private theorem inner_ground_negativeFrequencyPart_apply
     {H : Matrix n n ℂ} (hH : H.IsHermitian) {E₀ : ℝ}
     (hmin : ∀ i, E₀ ≤ hH.eigenvalues i) (A : Matrix n n ℂ)
@@ -707,8 +705,6 @@ private theorem centered_ground_line_inner_eq_zero
   obtain ⟨c, rfl⟩ := hφ
   rw [inner_smul_left, hcenter, mul_zero]
 
-set_option maxRecDepth 2048 in
--- The limit statement reduces the Gaussian filter in its ground-space eigenbasis.
 /-- regularized operators and their adjoints have ground-vector
 limits with the two Gaussian separation bounds. Neither the limits nor
 their spectral coefficients are hypotheses. Source: Hastings–Koma,
