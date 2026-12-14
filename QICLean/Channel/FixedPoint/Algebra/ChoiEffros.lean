@@ -56,7 +56,7 @@ theorem map_mem_multiplicativeDomain_of_idempotent
     {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : adjointMap K ρ = ρ)
     (hIdem : mapLM K ∘ₗ mapLM K = mapLM K)
     (X : Mat) :
-    map K X ∈ KadisonSchwarz.multiplicativeDomain K := by
+    map K X ∈ SchwarzMap.multiplicativeDomain (mapLM K) := by
   have hEX_fix : map K (map K X) = map K X :=
     map_fixes_range_of_idempotent (K := K) hIdem X
   have hEX_mem : map K X ∈ fixedPoints K := hEX_fix
@@ -69,13 +69,10 @@ theorem choi_effros_sandwich
     (hIdem : mapLM K ∘ₗ mapLM K = mapLM K)
     (X Y : Mat) :
     map K (map K X * map K Y) = map K X * map K Y := by
-  have hEX_md : map K X ∈ KadisonSchwarz.multiplicativeDomain K :=
+  have hEX_md : map K X ∈ SchwarzMap.multiplicativeDomain (mapLM K) :=
     map_mem_multiplicativeDomain_of_idempotent (K := K) h_unital hρ hρ_fix hIdem X
-  rw [show map K (map K X * map K Y) =
-      map K (map K X) * map K (map K Y) by
-    simpa only [map, KadisonSchwarz.krausMap] using
-      (KadisonSchwarz.krausMap_mul_right_of_mem_multiplicativeDomain
-        (K := K) hEX_md (map K Y))]
+  rw [show map K (map K X * map K Y) = map K (map K X) * map K (map K Y) from
+    hEX_md.2 (map K Y)]
   rw [map_fixes_range_of_idempotent (K := K) hIdem X,
     map_fixes_range_of_idempotent (K := K) hIdem Y]
 
@@ -86,14 +83,11 @@ theorem choi_effros_left
     (hIdem : mapLM K ∘ₗ mapLM K = mapLM K)
     (X Y : Mat) :
     map K (map K X * Y) = map K (map K X * map K Y) := by
-  have hEX_md : map K X ∈ KadisonSchwarz.multiplicativeDomain K :=
+  have hEX_md : map K X ∈ SchwarzMap.multiplicativeDomain (mapLM K) :=
     map_mem_multiplicativeDomain_of_idempotent (K := K) h_unital hρ hρ_fix hIdem X
   calc
     map K (map K X * Y)
-        = map K (map K X) * map K Y := by
-          simpa only [map, KadisonSchwarz.krausMap] using
-            (KadisonSchwarz.krausMap_mul_right_of_mem_multiplicativeDomain
-              (K := K) hEX_md Y)
+        = map K (map K X) * map K Y := hEX_md.2 Y
     _ = map K X * map K Y := by
           rw [map_fixes_range_of_idempotent (K := K) hIdem X]
     _ = map K (map K X * map K Y) :=
@@ -106,14 +100,11 @@ theorem choi_effros_right
     (hIdem : mapLM K ∘ₗ mapLM K = mapLM K)
     (X Y : Mat) :
     map K (X * map K Y) = map K (map K X * map K Y) := by
-  have hEY_md : map K Y ∈ KadisonSchwarz.multiplicativeDomain K :=
+  have hEY_md : map K Y ∈ SchwarzMap.multiplicativeDomain (mapLM K) :=
     map_mem_multiplicativeDomain_of_idempotent (K := K) h_unital hρ hρ_fix hIdem Y
   calc
     map K (X * map K Y)
-        = map K X * map K (map K Y) := by
-          simpa only [map, KadisonSchwarz.krausMap] using
-            (KadisonSchwarz.krausMap_mul_left_of_mem_multiplicativeDomain
-              (K := K) hEY_md X)
+        = map K X * map K (map K Y) := hEY_md.1 X
     _ = map K X * map K Y := by
           rw [map_fixes_range_of_idempotent (K := K) hIdem Y]
     _ = map K (map K X * map K Y) :=

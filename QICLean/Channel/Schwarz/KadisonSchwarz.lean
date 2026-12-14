@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Channel.Schwarz.Basic
+import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 
 /-!
 # Kadison–Schwarz inequality for completely positive maps
@@ -182,5 +183,18 @@ theorem hilbertSchmidt_contraction (K : ι → Matrix (Fin D) (Fin D) ℂ)
     exact trace_krausMap_of_tp K h_tp (Xᴴ * X)
   rw [h_pres] at h_nonneg
   exact le_of_sub_nonneg h_nonneg
+
+/-- A unital Kraus map satisfies Wolf's abstract Schwarz inequality.
+
+Source: Wolf, Equation (5.2), local source
+`Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 156--164. -/
+theorem krausMap_isSchwarzMap
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (h_unital : IsUnitalKraus K) :
+    IsSchwarzMap (Kraus.mapLM K) := by
+  intro X
+  change (Kraus.map K (Xᴴ * X) - Kraus.map K Xᴴ * Kraus.map K X).PosSemidef
+  rw [← Kraus.map_conjTranspose K X]
+  have h := kadison_schwarz K h_unital X
+  simpa [Kraus.map, krausMap] using h
 
 end KadisonSchwarz

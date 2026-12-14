@@ -391,25 +391,10 @@ of $A^s B^{1-s}$.
     The argument includes the exponent and mixing endpoints.
 \end{proof}
 
-\begin{theorem}[Map form of Lieb concavity]\label{thm:lieb_concavity}
-    \lean{lieb_concavity}
-    \leanok
-    \uses{thm:lieb_concavity_axiom}
-    For $s\in[0,1]$, any matrix~$K$, and positive-definite matrices
-    $A_1,A_2,B_1,B_2$, the function
-    $(A,B)\mapsto\Re\tr(K^\dagger A^s K B^{1-s})$ is jointly concave,
-    satisfying (\ref{eq:opconv_lieb_joint_concavity}) of
-    Theorem~\ref{thm:lieb_concavity_axiom}.
-\end{theorem}
-
-\begin{proof}\leanok
-    Follows directly from Theorem~\ref{thm:lieb_concavity_axiom}.
-\end{proof}
-
 \begin{corollary}[Lieb concavity, $K=\Id$ case]\label{cor:lieb_concavity_id}
     \lean{lieb_concavity_id}
     \leanok
-    \uses{thm:lieb_concavity}
+    \uses{thm:lieb_concavity_axiom}
     For $s\in[0,1]$, $t\in[0,1]$, and positive-definite matrices
     $A_1,A_2,B_1,B_2$, the map
     $(A,B)\mapsto\Re\tr(A^s B^{1-s})$ is jointly concave:
@@ -422,11 +407,11 @@ of $A^s B^{1-s}$.
         \bigr).
         \notag
     \end{align}
-    Obtained from Theorem~\ref{thm:lieb_concavity} by taking $K=\Id$.
+    Obtained from Theorem~\ref{thm:lieb_concavity_axiom} by taking $K=\Id$.
 \end{corollary}
 
 \begin{proof}\leanok
-    Specialize Theorem~\ref{thm:lieb_concavity} at $K=\Id$ and simplify
+    Specialize Theorem~\ref{thm:lieb_concavity_axiom} at $K=\Id$ and simplify
     $\Id^\dagger=\Id$ together with $\Id\cdot X=X\cdot\Id=X$.
 \end{proof}
 
@@ -434,7 +419,7 @@ of $A^s B^{1-s}$.
     \label{cor:lieb_concavity_in_fst}
     \lean{lieb_concavity_in_fst}
     \leanok
-    \uses{thm:lieb_concavity}
+    \uses{thm:lieb_concavity_axiom}
     For $s\in[0,1]$, $t\in[0,1]$, matrix $K$, and positive-definite matrices
     $A_1,A_2,B$, the map
     $A\mapsto\Re\tr(K^\dagger A^s K B^{1-s})$ is concave:
@@ -449,7 +434,7 @@ of $A^s B^{1-s}$.
 \end{corollary}
 
 \begin{proof}\leanok
-    Specialize Theorem~\ref{thm:lieb_concavity} at $B_1=B_2=B$, so that
+    Specialize Theorem~\ref{thm:lieb_concavity_axiom} at $B_1=B_2=B$, so that
     the convex combination collapses: $tB+(1-t)B=B$.
 \end{proof}
 
@@ -457,7 +442,7 @@ of $A^s B^{1-s}$.
     \label{cor:lieb_concavity_in_snd}
     \lean{lieb_concavity_in_snd}
     \leanok
-    \uses{thm:lieb_concavity}
+    \uses{thm:lieb_concavity_axiom}
     For $s\in[0,1]$, $t\in[0,1]$, matrix $K$, and positive-definite matrices
     $A,B_1,B_2$, the map
     $B\mapsto\Re\tr(K^\dagger A^s K B^{1-s})$ is concave:
@@ -472,7 +457,7 @@ of $A^s B^{1-s}$.
 \end{corollary}
 
 \begin{proof}\leanok
-    Specialize Theorem~\ref{thm:lieb_concavity} at $A_1=A_2=A$, so that
+    Specialize Theorem~\ref{thm:lieb_concavity_axiom} at $A_1=A_2=A$, so that
     the convex combination collapses: $tA+(1-t)A=A$.
 \end{proof}
 

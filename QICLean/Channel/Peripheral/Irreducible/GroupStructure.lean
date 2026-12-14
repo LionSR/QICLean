@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Analysis.Order.ComplexPhasePositivity
 import QICLean.Channel.Peripheral.Irreducible.PeripheralUnitary
+import QICLean.Channel.Schwarz.MultiplicativeDomainPowers
 import Mathlib.RingTheory.RootsOfUnity.Basic
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.Analysis.Matrix.Spectrum
