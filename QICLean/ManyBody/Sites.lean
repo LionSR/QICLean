@@ -33,7 +33,6 @@ import QICLean.ManyBody.Sites.Placement.Basic
 import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.ManyBody.Sites.Placement.PlaceAlongMonomial
-import QICLean.ManyBody.Sites.Placement.RegionMatrixPlace
 import QICLean.ManyBody.Sites.Placement.RegionPlacement
 import QICLean.ManyBody.Sites.Product
 import QICLean.ManyBody.Sites.RegionExpectation

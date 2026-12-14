@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Sites.Support
+import QICLean.ManyBody.Sites.RegionMatrix
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Algebra.Kronecker.PiKronecker
@@ -66,9 +67,16 @@ its restriction to the region.
 * `ManyBody.posSemidef_place`, `ManyBody.posSemidef_place_iff`, `ManyBody.place_le_place_iff`.
 * `ManyBody.place_piKronecker` — a placed product operator is the product operator with the
   identity outside the region.
+* `ManyBody.trace_place_mul`, `ManyBody.regionMatrix_place` — the regional matrix (the partial
+  trace onto `D`) is dual to placement under the trace pairing,
+  `Tr ((K ⊗ 1) A) = Tr (K Tr_{Dᶜ} A)`, and the regional matrix of `K ⊗ 1` is `K` times the number
+  of configurations outside `D`.
 
 `ManyBody.place_piKronecker` is moved from FTQCLean, `FTQCLean/Quantum/Register/Support.lean` at
-commit `951350f2a7` (Apache-2.0); unchanged.
+commit `951350f2a7` (Apache-2.0); unchanged. `ManyBody.trace_place_mul` and
+`ManyBody.regionMatrix_place` are moved from FTQCLean,
+`FTQCLean/Quantum/Register/RegionMatrix.lean` at commit `951350f2a7` (Apache-2.0); their
+statements are unchanged.
 -/
 
 open Matrix
@@ -677,5 +685,31 @@ theorem hermitianUnitaryPath_mem_supportedOperators {A : Matrix (Config X) (Conf
   exact exp_mem_supportedOperators (SMulMemClass.smul_mem _ (SMulMemClass.smul_mem _ hA))
 
 end Exponential
+
+section RegionMatrix
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
+  [∀ v, DecidableEq (X v)]
+
+/-- The regional matrix is dual to placement: `Tr ((K ⊗ 1) A) = Tr (K Tr_{Dᶜ} A)`. -/
+theorem trace_place_mul (D : Finset V) (K : Matrix (RegionConfig X D) (RegionConfig X D) ℂ)
+    (A : Matrix (Config X) (Config X) ℂ) :
+    (place D K * A).trace = (K * regionMatrix A D).trace := by
+  have hK : ∀ (a b : RegionConfig X D) (y z : ComplConfig X D),
+      place D K ((cutEquiv X D).symm (a, y)) ((cutEquiv X D).symm (b, z)) =
+        if y = z then K a b else 0 := fun a b y z ↦ by
+    simp [place, Matrix.one_apply]
+  simp only [trace, diag_apply, Matrix.mul_apply, regionMatrix_apply, Finset.mul_sum,
+    sum_cutEquiv D, hK, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_comm
+
+/-- The regional matrix on `D` of `K ⊗ 1` is `K` times the number of configurations outside
+`D`. -/
+theorem regionMatrix_place (D : Finset V) (K : Matrix (RegionConfig X D) (RegionConfig X D) ℂ) :
+    regionMatrix (place D K) D = (Fintype.card (ComplConfig X D) : ℂ) • K := by
+  ext a b
+  simp [place_apply_cutEquiv_symm]
+
+end RegionMatrix
 
 end ManyBody
