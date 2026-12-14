@@ -66,6 +66,12 @@ later MPDO arguments.
     \cite{LiebRuskai1973Proof}.
 \end{theorem}
 
+\begin{proof}\leanok
+    This is the inequality of Theorem~\ref{thm:strong_subadditivity}
+    after identifying the three marginals with the corresponding partial
+    traces.
+\end{proof}
+
 \begin{definition}[Entropy formulation of quantum Markov decomposition]
     \label{def:entropy_quantum_markov_decomposition}
     \lean{Entropy.QuantumMarkovDecomposition}
@@ -88,6 +94,12 @@ later MPDO arguments.
     This formulation introduces no new axiom: it is the same equality
     criterion as Theorem~\ref{thm:hayashi_ssa_equality_characterization}.
 \end{theorem}
+
+\begin{proof}\leanok
+    Apply Theorem~\ref{thm:hayashi_ssa_equality_characterization} to
+    $\rho_{ABC}$ with the decomposition in
+    Definition~\ref{def:entropy_quantum_markov_decomposition}.
+\end{proof}
 
 \begin{definition}[Entropy formulation of mutual information]\label{def:entropy_mutual_information}
     \lean{Entropy.mutualInformation}

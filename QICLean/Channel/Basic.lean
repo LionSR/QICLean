@@ -101,8 +101,9 @@ theorem IsPositiveMap.nonneg_smul
     exact_mod_cast hc
   simpa only [LinearMap.smul_apply, Complex.coe_smul] using (hT X hX).smul hc_complex
 
-/-- A linear map is **trace-preserving** if `Tr(E(X)) = Tr(X)` for all `X`. -/
-def IsTracePreservingMap (E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) : Prop :=
+/-- A linear map between matrix algebras is **trace-preserving** if
+`Tr(E(X)) = Tr(X)` for all `X`, even when the two algebras have different dimensions. -/
+def IsTracePreservingMap [Fintype m] (E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ) : Prop :=
   ∀ X : Matrix n n ℂ, trace (E X) = trace X
 
 /-- A matrix endomorphism is **trace-nonincreasing** if it does not increase

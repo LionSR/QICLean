@@ -1166,6 +1166,10 @@ them across the chapter boundary.
     For every matrix $X$, one has $\Phi_V(X)=VXV^\dagger$.
 \end{lemma}
 
+\begin{proof}\leanok
+    This is the defining formula for $\Phi_V$.
+\end{proof}
+
 \begin{theorem}[The single-Kraus map of an isometry is a channel]
     \label{thm:mpdo_single_kraus_map_cptp}
     \lean{singleKrausMap_isKrausCPTP}
@@ -1175,6 +1179,11 @@ them across the chapter boundary.
     positive.
 \end{theorem}
 
+\begin{proof}\leanok
+    Apply Theorem~\ref{thm:mpdo_single_kraus_isometry_cptp} to the single Kraus
+    operator $V$.
+\end{proof}
+
 \begin{lemma}[A single-Kraus map is completely positive]
     \label{lem:mpdo_single_kraus_map_cp}
     \lean{singleKrausMap_isKrausCP}
@@ -1183,6 +1192,10 @@ them across the chapter boundary.
     For every rectangular operator $V:H\to K$, the map
     $X\mapsto VXV^\dagger$ is completely positive.
 \end{lemma}
+
+\begin{proof}\leanok
+    The one-element family $(V)$ gives the Kraus representation.
+\end{proof}
 
 \begin{definition}[Matrix reindexing along an equivalence]
     \label{def:mpdo_equiv_reindex_map}
@@ -1249,6 +1262,12 @@ them across the chapter boundary.
     completely positive. If the two families are $(A_i)_i$ and $(B_j)_j$,
     the composite family is $(A_iB_j)_{i,j}$.
 \end{lemma}
+
+\begin{proof}\leanok
+    Expanding the two Kraus sums gives
+    $\sum_{i,j}A_iB_jX(A_iB_j)^\dagger$ since
+    $(A_iB_j)^\dagger=B_j^\dagger A_i^\dagger$.
+\end{proof}
 
 \begin{definition}[Rectangular Kraus map]
     \label{def:mpdo_rectangular_kraus_map}
@@ -1409,6 +1428,11 @@ them across the chapter boundary.
     Every finite rectangular Kraus family defines a completely positive map,
     without a resolution-of-identity assumption.
 \end{lemma}
+
+\begin{proof}\leanok
+    Enumerate the given finite Kraus family. Its sum is the required
+    representation of the map.
+\end{proof}
 
 \begin{theorem}[Relabeling a rectangular Kraus family]
     \label{thm:mpdo_rectangular_kraus_map_equiv}
@@ -1662,6 +1686,12 @@ Definition~\ref{def:mpdo_state_preparation_map} above.
     If $\rho\geq0$, then the map $X\mapsto X\otimes\rho$ is completely
     positive. No trace normalization is required.
 \end{lemma}
+
+\begin{proof}\leanok
+    The columns of $\sqrt\rho$ give the preparation family in
+    Theorem~\ref{thm:mpdo_state_preparation_kraus_action}. Its Kraus sum
+    is $X\otimes\rho$, which proves complete positivity.
+\end{proof}
 
 \begin{lemma}[State preparation is trace-preserving completely positive]
     \label{lem:mpdo_state_preparation_cptp}

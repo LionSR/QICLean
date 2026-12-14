@@ -666,6 +666,11 @@ preservation by the weighted-trace argument in
     $\sum_i K_i^\dagger K_i=\Id$, then the family $(K_i^\dagger)_i$ is unital.
 \end{theorem}
 
+\begin{proof}\leanok
+    The normalization relation for $(K_i)_i$ is the unitality equation
+    for $(K_i^\dagger)_i$.
+\end{proof}
+
 \begin{theorem}[Adjoint map of the conjugate-transposed family]%
     \label{thm:adjoint_map_conjtranspose_family}
     \lean{Kraus.adjointMap_conjTranspose_eq_map}
@@ -675,14 +680,22 @@ preservation by the weighted-trace argument in
     associated with $(K_i)_i$.
 \end{theorem}
 
+\begin{proof}\leanok
+    Each term of the adjoint map is $(K_i^\dagger)^\dagger X K_i^\dagger
+    =K_i X K_i^\dagger$.
+\end{proof}
+
 \begin{theorem}[Irreducibility under conjugate transposition]%
     \label{thm:irreducible_conjtranspose_family}
     \leanok
     \uses{def:kraus_map, def:irreducible_cp, thm:kraus_conjTranspose_irreducible}
     If the Kraus map associated with $(K_i)_i$ is irreducible, then so is the
-    Kraus map associated with $(K_i^\dagger)_i$. This is
-    Theorem~\ref{thm:kraus_conjTranspose_irreducible}.
+    Kraus map associated with $(K_i^\dagger)_i$.
 \end{theorem}
+
+\begin{proof}\leanok
+    This is Theorem~\ref{thm:kraus_conjTranspose_irreducible}.
+\end{proof}
 
 \begin{theorem}[Peripheral spectrum under conjugate transposition]%
     \label{thm:peripheral_conjtranspose_family}
@@ -693,6 +706,12 @@ preservation by the weighted-trace argument in
     is the complex conjugate of the peripheral spectrum associated with
     $(K_i)_i$.
 \end{theorem}
+
+\begin{proof}\leanok
+    The map of $(K_i^\dagger)_i$ is the Hilbert--Schmidt adjoint of the
+    map of $(K_i)_i$. Their eigenvalues are complex conjugate, and conjugation
+    preserves the eigenvalue moduli.
+\end{proof}
 
 \begin{theorem}[Roots of unity for irreducible channels]%
     \label{thm:peripheral_roots_irreducible_channel}

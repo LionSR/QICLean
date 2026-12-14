@@ -236,6 +236,27 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     Lemma~\ref{lem:gap_eigenvalue_forms} again gives the eigenvalue bound for $Q$.
 \end{proof}
 
+\begin{lemma}[Gap transfer from a positively weighted sum]
+    \label{lem:gap_positively_weighted_sum}
+    \lean{WeightedPositiveKernel.norm_gap_sum_of_weighted_sum}
+    \leanok
+    For a finite family $P_i\geq0$ of operators on a finite-dimensional
+    complex inner product space and real weights $0<w_i\leq1$, set
+    $P=\sum_i w_iP_i$ and $Q=\sum_i P_i$. If
+    $\gamma\|v\|\leq\|Pv\|$ for every $v\perp\ker P$, then
+    $\gamma\|v\|\leq\|Qv\|$ for every $v\perp\ker Q$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The nonnegative quadratic forms of the $P_i$ and strict positivity
+    of the weights imply that both kernels are $\bigcap_i\ker P_i$.
+    Since $Q-P=\sum_i(1-w_i)P_i\geq0$, the quadratic form of $Q$ is at
+    least that of $P$. The norm gap of $P$ yields the quadratic-form
+    bound $\gamma\|v\|^2$ on the common kernel complement by expanding
+    in a positive spectral basis. Cauchy--Schwarz then gives the norm
+    gap of $Q$.
+\end{proof}
+
 \subsection{Reducing projections}
 \label{sec:martingale_gaps_reducing}
 
@@ -392,6 +413,23 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     identity maps $\ker H$ into $\ker K$, and $v=U^*(Uv)$ gives the reverse inclusion
     in $U^*(\ker H)$. If $v\perp\ker K$ and $w\in\ker H$, then
     $\langle w,Uv\rangle=\langle U^*w,v\rangle=0$.
+\end{proof}
+
+\begin{lemma}[Norm gap under compression to a reducing image]
+    \label{lem:gap_compression_norm}
+    \lean{LinearIsometry.norm_gap_compression_of_commute}
+    \leanok
+    \uses{lem:gap_compression_intertwines}
+    Let $U:E\to F$ be an isometry of finite-dimensional complex inner
+    product spaces, let $UU^*H=HUU^*$, and set $K=U^*HU$. If
+    $\delta\|w\|\leq\|Hw\|$ for every $w\perp\ker H$, then
+    $\delta\|v\|\leq\|Kv\|$ for every $v\perp\ker K$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    For $v\perp\ker K$, Lemma~\ref{lem:gap_compression_intertwines}
+    gives $Uv\perp\ker H$ and $HUv=UKv$. Apply the norm
+    bound to $Uv$ and use the isometry on both sides.
 \end{proof}
 
 \begin{lemma}[Nested subspaces]

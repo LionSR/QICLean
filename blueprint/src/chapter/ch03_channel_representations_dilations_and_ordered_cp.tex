@@ -36,6 +36,10 @@ channel.
     $V_{(i,j),k}=(K_j)_{ik}$.
 \end{lemma}
 
+\begin{proof}\leanok
+    Evaluate the defining matrix at row $(i,j)$ and column $k$.
+\end{proof}
+
 \begin{definition}[Stinespring matrix with a finite index set]
     \label{def:stinespring_v_gen}
     \lean{stinespringVGen}
@@ -54,6 +58,10 @@ channel.
     $(V_J)_{(i,j),k}=(K_j)_{ik}$.
 \end{lemma}
 
+\begin{proof}\leanok
+    Evaluate the defining matrix at row $(i,j)$ and column $k$.
+\end{proof}
+
 \begin{theorem}[Stinespring Gram identity]\label{thm:stinespring_v_conjTranspose_mul}
     \lean{stinespringV_conjTranspose_mul}
     \leanok
@@ -65,6 +73,11 @@ channel.
         \label{eq:representations_stinespring_gram}
     \end{align}
 \end{theorem}
+
+\begin{proof}\leanok
+    In the matrix product, summing over the rows $(i,j)$ first over $i$
+    yields the entries of $K_j^\dagger K_j$. Summing over $j$ gives the identity.
+\end{proof}
 
 \begin{definition}[Local Stinespring matrix]\label{def:local_stinespring_v}
     \lean{localStinespringV}
@@ -835,6 +848,13 @@ a common dilation space.
         \label{eq:representations_binary_radon}
     \end{align}
 \end{theorem}
+
+\begin{proof}\leanok
+    Concatenate the Kraus families of $T_1$ and $T_2$ and let $V$ be the
+    Stinespring matrix of the combined family. The coordinate projections
+    onto the two parts of the ancilla sum to the identity and select the
+    corresponding Kraus sums.
+\end{proof}
 
 \begin{remark}[Relation with Wolf's Radon--Nikodym theorem]
     \label{rem:cp_radon_nikodym_scope}

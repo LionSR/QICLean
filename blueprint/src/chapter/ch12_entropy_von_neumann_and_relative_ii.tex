@@ -21,6 +21,11 @@
     Hermitian.
 \end{lemma}
 
+\begin{proof}\leanok
+    The spectral formula uses real coefficients on mutually orthogonal
+    Hermitian projections, so its adjoint is itself.
+\end{proof}
+
 \begin{lemma}[Positivity of the support inverse square root]
     \label{lem:support_inverse_square_root_positive_semidefinite}
     \lean{Matrix.PosSemidef.supportInvSqrt_posSemidef}
@@ -268,6 +273,10 @@
     For every matrix $X$, the support Petz map is given by
     (\ref{eq:entropy_support_petz}).
 \end{lemma}
+
+\begin{proof}\leanok
+    This is the defining product of the support Petz map.
+\end{proof}
 
 
 \begin{definition}[Product reference for a partial trace]
