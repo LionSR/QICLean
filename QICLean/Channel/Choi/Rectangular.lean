@@ -685,6 +685,15 @@ theorem trace_choiMatrix
   rw [Matrix.trace_eq_trace_traceLeft, traceLeft_choiMatrix, Matrix.trace_smul,
     Matrix.trace_transpose, smul_eq_mul]
 
+/-- For a trace-preserving map `T : M_d(ℂ) → M_{d'}(ℂ)` with `d ≠ 0`,
+the Choi matrix has unit trace: `tr(τ) = 1`. -/
+theorem trace_choiMatrix_of_tracePreserving
+    (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
+    (htp : IsTracePreservingMap T) :
+    (choiMatrix T).trace = 1 := by
+  rw [trace_choiMatrix, (traceAdjointMap_one_eq_one_iff_tracePreserving T).2 htp]
+  simp [Matrix.trace_one, NeZero.ne d]
+
 /-- **Doubly-stochastic clause** (Wolf, Proposition 2.1): `T(𝟙) ∝ 𝟙` and
 `T*(𝟙) ∝ 𝟙` if and only if `tr_A(τ) ∝ 𝟙` and `tr_B(τ) ∝ 𝟙`. -/
 theorem doublyStochastic_iff_partialTraces_proportional

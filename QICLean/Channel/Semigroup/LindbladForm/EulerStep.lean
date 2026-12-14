@@ -160,8 +160,7 @@ theorem choi_projected_posSemidef_implies_ccp
           simp [sub_eq_add_neg]
         _ = (L B)ᴴ := by rw [hLB]
     have hτ_herm : τ.IsHermitian := by
-      apply (ChoiJamiolkowski.choiMatrix_isHermitian_iff_hermiticityPreserving
-        (D := D) (T := L)).2
+      apply (ChoiRectangular.choiMatrix_isHermitian_iff_hermiticityPreserving L).2
       simpa using hL_conj
     have hα_im : Complex.im α = 0 := by
       simpa [α, u] using hτ_herm.im_star_dotProduct_mulVec_self ω
@@ -261,7 +260,8 @@ theorem choi_projected_posSemidef_implies_ccp
         _ = τ - τ * Ω - Ω * τ + Ω * τ * Ω := by rw [← hΩτΩ]
         _ = ChoiJamiolkowski.projectedChoiMatrix L := hproj_expand.symm
     have hφ_cp : IsCPMap φ := by
-      rw [(ChoiJamiolkowski.cp_iff_choi_posSemidef (D := D) (T := φ))]
+      refine (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef φ).2 ?_
+      change (ChoiJamiolkowski.choiMatrix φ).PosSemidef
       simpa [ChoiJamiolkowski.IsProjectedChoiPosSemidef, hchoi_phi] using hL_proj
     refine ⟨{ φ := φ, κ := κ, φ_cp := hφ_cp }, ?_⟩
     ext ρ
@@ -447,8 +447,8 @@ theorem cp_semigroup_implies_ccp_generator
       have hgt : (g t).IsHermitian := by
         have hpsd : (g t).PosSemidef := by
           rw [hchoi_eq t]
-          exact (ChoiJamiolkowski.cp_iff_choi_posSemidef
-            (D := D) (T := expSemigroup L t)).1 (hCP t (le_of_lt ht))
+          exact (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef
+            (expSemigroup L t)).1 (hCP t (le_of_lt ht))
         exact hpsd.isHermitian
       have hg0_herm : (g 0).IsHermitian := by
         rw [hg0]
@@ -464,8 +464,7 @@ theorem cp_semigroup_implies_ccp_generator
       exact hclosed_herm.mem_of_tendsto hg_slope hslope_choi_herm
     have hpres :
         ∀ B : Matrix (Fin D) (Fin D) ℂ, L (Bᴴ) = (L B)ᴴ :=
-      (ChoiJamiolkowski.choiMatrix_isHermitian_iff_hermiticityPreserving
-        (D := D) (T := L)).1 hchoi_herm
+      (ChoiRectangular.choiMatrix_isHermitian_iff_hermiticityPreserving L).1 hchoi_herm
     have hL_herm :
         ∀ (ρ : Matrix (Fin D) (Fin D) ℂ), ρ.IsHermitian → (L ρ).IsHermitian := by
       intro ρ hρ

@@ -180,7 +180,9 @@ theorem generatorDecomp_traceless_unique_phi_of_kraus
       rw [← h1, ← h2, hG]
     have hc1 := projectedChoiMatrix_eq_choiMatrix_of_traceless G L hK htr
     have hc2 := projectedChoiMatrix_eq_choiMatrix_of_traceless G' L' hK' htr'
-    exact ChoiJamiolkowski.choiMatrix_injective (by rw [← hc1, ← hc2, hproj])
+    exact ChoiRectangular.choiMatrix_injective (by
+      change ChoiJamiolkowski.choiMatrix G.φ = ChoiJamiolkowski.choiMatrix G'.φ
+      rw [← hc1, ← hc2, hproj])
 
 /-- If two Lindblad forms induce the same generator and both Kraus families are
 traceless, then their completely positive parts agree. -/

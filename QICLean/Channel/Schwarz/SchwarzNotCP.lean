@@ -275,7 +275,7 @@ theorem wolfExample53_choi_negative_antisymm :
 theorem wolfExample53_not_cp : ¬ IsCPMap wolfExample53 := by
   intro hcp
   have hpsd : (ChoiJamiolkowski.choiMatrix wolfExample53).PosSemidef :=
-    (ChoiJamiolkowski.cp_iff_choi_posSemidef (D := 2) (T := wolfExample53)).mp hcp
+    (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef wolfExample53).mp hcp
   have hnonneg := (Matrix.posSemidef_iff_dotProduct_mulVec.mp hpsd).2
     Matrix.finTwoAntisymmVec
   have hneg : ¬ (0 : ℂ) ≤
