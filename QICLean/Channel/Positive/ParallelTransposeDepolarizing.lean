@@ -185,7 +185,7 @@ private theorem parallel_single_diagonal (i j : Fin a) (k l : Fin b) :
 channels is exactly `2 log 4`, allowing arbitrary joint input states. -/
 theorem positiveMapProjectiveDiameter_parallelSymmetricTransposeDepolarizing
     (ha : 2 ≤ a) (hb : 2 ≤ b)
-    (hT : ∀ A, A.PosSemidef → (P A).PosSemidef) :
+    (hT : IsPositiveMap P) :
     positiveMapProjectiveDiameter P hT = ENNReal.ofReal (Real.log 16) := by
   let : NeZero a := ⟨by omega⟩
   let : NeZero b := ⟨by omega⟩
@@ -234,7 +234,7 @@ theorem positiveMapProjectiveDiameter_parallelSymmetricTransposeDepolarizing
 coefficient is `3/5`, even though the one-copy coefficient is `1/3`. -/
 theorem projectiveContractionFactor_parallelSymmetricTransposeDepolarizing
     (ha : 2 ≤ a) (hb : 2 ≤ b)
-    (hT : ∀ A, A.PosSemidef → (P A).PosSemidef) :
+    (hT : IsPositiveMap P) :
     (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter P hT)).toReal =
       3 / 5 := by
   rw [positiveMapProjectiveDiameter_parallelSymmetricTransposeDepolarizing ha hb hT,

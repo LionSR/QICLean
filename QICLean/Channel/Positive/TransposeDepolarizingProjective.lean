@@ -66,7 +66,7 @@ private theorem symmetric_single_diagonal (i j : Fin d) :
 /-- At the symmetric endpoint, the logarithm of four is the exact diameter
 in every dimension at least two. -/
 theorem positiveMapProjectiveDiameter_symmetricTransposeDepolarizing (hd : 2 ≤ d)
-    (hT : ∀ A : Mat, A.PosSemidef → (symmetricTransposeDepolarizing d A).PosSemidef) :
+    (hT : IsPositiveMap (symmetricTransposeDepolarizing d)) :
     positiveMapProjectiveDiameter (symmetricTransposeDepolarizing d) hT =
       ENNReal.ofReal (Real.log 4) := by
   let : NeZero d := ⟨by omega⟩
@@ -111,7 +111,7 @@ private theorem antisymmetric_single_off_diagonal_value (i j : Fin d) (h : i ≠
 /-- At the antisymmetric endpoint the interior projective diameter is
 infinite, even in dimensions where trace memory strictly contracts. -/
 theorem positiveMapProjectiveDiameter_antisymmetricTransposeDepolarizing (hd : 2 ≤ d)
-    (hT : ∀ A : Mat, A.PosSemidef → (antisymmetricTransposeDepolarizing d A).PosSemidef) :
+    (hT : IsPositiveMap (antisymmetricTransposeDepolarizing d)) :
     positiveMapProjectiveDiameter (antisymmetricTransposeDepolarizing d) hT = ⊤ := by
   let : NeZero d := ⟨by omega⟩
   by_contra hfin
@@ -135,7 +135,7 @@ theorem positiveMapProjectiveDiameter_antisymmetricTransposeDepolarizing (hd : 2
 /-- The projective trace-distance estimate has coefficient `1/3` at
 the symmetric endpoint. Its exact trace contraction is smaller when `d > 2`. -/
 theorem projectiveContractionFactor_symmetricTransposeDepolarizing (hd : 2 ≤ d)
-    (hT : ∀ A : Mat, A.PosSemidef → (symmetricTransposeDepolarizing d A).PosSemidef) :
+    (hT : IsPositiveMap (symmetricTransposeDepolarizing d)) :
     (ProperCone.projectiveContractionFactor
       (positiveMapProjectiveDiameter (symmetricTransposeDepolarizing d) hT)).toReal
         = 1 / 3 := by
@@ -182,7 +182,7 @@ private theorem antisymmetric_sq_density_coefficients (hd : 3 ≤ d) :
 /-- Two steps of the antisymmetric endpoint have finite interior diameter
 in every dimension at least three. -/
 theorem positiveMapProjectiveDiameter_antisymmetricTransposeDepolarizing_sq (hd : 3 ≤ d)
-    (hT : ∀ A : Mat, A.PosSemidef → (((antisymmetricTransposeDepolarizing d) ^ 2) A).PosSemidef) :
+    (hT : IsPositiveMap ((antisymmetricTransposeDepolarizing d) ^ 2)) :
     positiveMapProjectiveDiameter (antisymmetricTransposeDepolarizing d ^ 2) hT =
       ENNReal.ofReal (2 * Real.log (((d : ℝ) - 1) / ((d : ℝ) - 2))) := by
   have ha := (antisymmetric_sq_density_coefficients hd).1
@@ -202,8 +202,7 @@ theorem positiveMapProjectiveDiameter_antisymmetricTransposeDepolarizing_sq (hd 
 /-- At dimension two the antisymmetric square leaves each density matrix
 unchanged, so its diameter stays infinite. -/
 theorem positiveMapProjectiveDiameter_antisymmetricTransposeDepolarizing_sq_two
-    (hT : ∀ A : Matrix (Fin 2) (Fin 2) ℂ, A.PosSemidef →
-      (((antisymmetricTransposeDepolarizing 2) ^ 2) A).PosSemidef) :
+    (hT : IsPositiveMap ((antisymmetricTransposeDepolarizing 2) ^ 2)) :
     positiveMapProjectiveDiameter (antisymmetricTransposeDepolarizing 2 ^ 2) hT = ⊤ := by
   refine positiveMapProjectiveDiameter_eq_top_of_scaled_density_outputs (by decide)
     hT (trace_antisymmetric_sq (by decide)) (t := 1) zero_lt_one ?_
@@ -214,7 +213,7 @@ theorem positiveMapProjectiveDiameter_antisymmetricTransposeDepolarizing_sq_two
 /-- The projective contraction factor of the antisymmetric square is
 `1/(2d-3)` when the dimension is at least three. -/
 theorem projectiveContractionFactor_antisymmetricTransposeDepolarizing_sq (hd : 3 ≤ d)
-    (hT : ∀ A : Mat, A.PosSemidef → (((antisymmetricTransposeDepolarizing d) ^ 2) A).PosSemidef) :
+    (hT : IsPositiveMap ((antisymmetricTransposeDepolarizing d) ^ 2)) :
     (ProperCone.projectiveContractionFactor
       (positiveMapProjectiveDiameter (antisymmetricTransposeDepolarizing d ^ 2) hT)).toReal
         = 1 / (2 * (d : ℝ) - 3) := by

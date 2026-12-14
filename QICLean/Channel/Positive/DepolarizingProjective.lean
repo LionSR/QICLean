@@ -69,7 +69,7 @@ theorem affine_single_diagonal (a t : ℝ) (i j : Fin d) :
 
 /-- The exact interior Hilbert diameter for positive isotropic depolarization. -/
 theorem positiveMapProjectiveDiameter_eq_of_affine_density_outputs (hd : 2 ≤ d)
-    {T : Mat →ₗ[ℂ] Mat} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) {a t : ℝ}
     (ha : 0 < a) (ht : 0 ≤ t)
     (hshape : ∀ A ∈ densityMatrices d, T A = a • (1 : Mat) + t • A) :
@@ -117,7 +117,7 @@ theorem positiveMapProjectiveDiameter_eq_of_affine_density_outputs (hd : 2 ≤ d
 of the maximally mixed term, coordinate outputs have incomparable supports and the diameter
 is infinite. -/
 theorem positiveMapProjectiveDiameter_eq_top_of_scaled_density_outputs (hd : 2 ≤ d)
-    {T : Mat →ₗ[ℂ] Mat} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) {t : ℝ} (ht : 0 < t)
     (hshape : ∀ A ∈ densityMatrices d, T A = t • A) :
     positiveMapProjectiveDiameter T hT = ⊤ := by
@@ -144,7 +144,7 @@ theorem positiveMapProjectiveDiameter_eq_top_of_scaled_density_outputs (hd : 2 �
 
 /-- The Birkhoff factor for the maximally mixed depolarizing output formula. -/
 theorem projectiveContractionFactor_eq_of_affine_density_outputs (hd : 2 ≤ d)
-    {T : Mat →ₗ[ℂ] Mat} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) {a t : ℝ}
     (ha : 0 < a) (ht : 0 ≤ t)
     (hshape : ∀ A ∈ densityMatrices d, T A = a • (1 : Mat) + t • A) :
