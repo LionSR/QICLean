@@ -94,7 +94,7 @@ theorem exists_kraus_orthogonal_of_isKrausCP [NeZero d]
     (isKrausCP_iff_choiMatrix_posSemidef (T := T)).mp hT
   let hτ : (choiMatrix T).IsHermitian := hτpsd.1
   let v : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0} → (Fin d' × Fin d) → ℂ :=
-    fun i p => ((Real.sqrt (hτ.eigenvalues i.1) : ℂ)) * hτ.eigenvectorUnitary p i.1
+    fun i p => ((Real.sqrt (hτ.eigenvalues i.val) : ℂ)) * hτ.eigenvectorUnitary p i.val
   have hchoi' : choiMatrix T =
       ∑ i : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0},
         Matrix.vecMulVec (v i) (fun p => star (v i p)) := by
@@ -130,7 +130,7 @@ theorem exists_kraus_orthogonal_of_isKrausCP [NeZero d]
   -- The eigenvector columns are orthonormal.
   have hon : ∀ m n : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0},
       ∑ p : Fin d' × Fin d,
-        star (hτ.eigenvectorUnitary p m.1) * hτ.eigenvectorUnitary p n.1 =
+        star (hτ.eigenvectorUnitary p m.val) * hτ.eigenvectorUnitary p n.val =
           if n = m then 1 else 0 := by
     intro m n
     have hu : (hτ.eigenvectorUnitary :
@@ -142,12 +142,12 @@ theorem exists_kraus_orthogonal_of_isKrausCP [NeZero d]
     simpa only [Subtype.ext_iff, eq_comm] using
       Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one
         (hτ.eigenvectorUnitary :
-          Matrix (Fin d' × Fin d) (Fin d' × Fin d) ℂ) hu m.1 n.1
+          Matrix (Fin d' × Fin d) (Fin d' × Fin d) ℂ) hu m.val n.val
   -- The Hilbert–Schmidt Gram matrix of the reconstructed family.
   have hgram : ∀ m n : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0},
       ((Ks m)ᴴ * Ks n).trace =
-        (d : ℂ) * ((Real.sqrt (hτ.eigenvalues m.1) : ℂ)) *
-          ((Real.sqrt (hτ.eigenvalues n.1) : ℂ)) * (if n = m then 1 else 0) := by
+        (d : ℂ) * ((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) *
+          ((Real.sqrt (hτ.eigenvalues n.val) : ℂ)) * (if n = m then 1 else 0) := by
     intro m n
     have h1 : ((Ks m)ᴴ * Ks n).trace =
         ∑ p : Fin d' × Fin d, star (Ks m p.1 p.2) * Ks n p.1 p.2 := by
@@ -158,13 +158,13 @@ theorem exists_kraus_orthogonal_of_isKrausCP [NeZero d]
     have h2 : ∀ p : Fin d' × Fin d,
         star (Ks m p.1 p.2) * Ks n p.1 p.2 =
           (1 / (c * star c)) *
-            (((Real.sqrt (hτ.eigenvalues m.1) : ℂ)) *
-              ((Real.sqrt (hτ.eigenvalues n.1) : ℂ))) *
-              (star (hτ.eigenvectorUnitary p m.1) *
-                hτ.eigenvectorUnitary p n.1) := by
+            (((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) *
+              ((Real.sqrt (hτ.eigenvalues n.val) : ℂ))) *
+              (star (hτ.eigenvectorUnitary p m.val) *
+                hτ.eigenvectorUnitary p n.val) := by
       intro p
-      have hsqrtm : star ((Real.sqrt (hτ.eigenvalues m.1) : ℂ)) =
-          ((Real.sqrt (hτ.eigenvalues m.1) : ℂ)) := by
+      have hsqrtm : star ((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) =
+          ((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) := by
         simp
       change star (v m p / c) * (v n p / c) = _
       rw [star_div₀, hstarc, star_mul, hsqrtm]
@@ -176,23 +176,23 @@ theorem exists_kraus_orthogonal_of_isKrausCP [NeZero d]
           = ∑ p : Fin d' × Fin d, star (Ks m p.1 p.2) * Ks n p.1 p.2 := h1
       _ = ∑ p : Fin d' × Fin d,
             (1 / (c * star c)) *
-              (((Real.sqrt (hτ.eigenvalues m.1) : ℂ)) *
-                ((Real.sqrt (hτ.eigenvalues n.1) : ℂ))) *
-                (star (hτ.eigenvectorUnitary p m.1) *
-                  hτ.eigenvectorUnitary p n.1) :=
+              (((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) *
+                ((Real.sqrt (hτ.eigenvalues n.val) : ℂ))) *
+                (star (hτ.eigenvectorUnitary p m.val) *
+                  hτ.eigenvectorUnitary p n.val) :=
             Finset.sum_congr rfl fun p _ => h2 p
       _ = (1 / (c * star c)) *
-            (((Real.sqrt (hτ.eigenvalues m.1) : ℂ)) *
-              ((Real.sqrt (hτ.eigenvalues n.1) : ℂ))) *
-              (∑ p : Fin d' × Fin d, star (hτ.eigenvectorUnitary p m.1) *
-                hτ.eigenvectorUnitary p n.1) := by
+            (((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) *
+              ((Real.sqrt (hτ.eigenvalues n.val) : ℂ))) *
+              (∑ p : Fin d' × Fin d, star (hτ.eigenvectorUnitary p m.val) *
+                hτ.eigenvectorUnitary p n.val) := by
             rw [Finset.mul_sum]
       _ = (1 / (c * star c)) *
-            (((Real.sqrt (hτ.eigenvalues m.1) : ℂ)) *
-              ((Real.sqrt (hτ.eigenvalues n.1) : ℂ))) * (if n = m then 1 else 0) := by
+            (((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) *
+              ((Real.sqrt (hτ.eigenvalues n.val) : ℂ))) * (if n = m then 1 else 0) := by
             rw [hon m n]
-      _ = (d : ℂ) * ((Real.sqrt (hτ.eigenvalues m.1) : ℂ)) *
-            ((Real.sqrt (hτ.eigenvalues n.1) : ℂ)) * (if n = m then 1 else 0) := by
+      _ = (d : ℂ) * ((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) *
+            ((Real.sqrt (hτ.eigenvalues n.val) : ℂ)) * (if n = m then 1 else 0) := by
             rw [hcc, one_div_one_div]
             ring
   -- Reindex the subtype-indexed family to `Fin (Channel.choiRank T)`.
@@ -211,12 +211,12 @@ theorem exists_kraus_orthogonal_of_isKrausCP [NeZero d]
     have hg := hgram (e i) (e i)
     rw [ite_eq_left rfl, mul_one] at hg
     rw [hg, mul_assoc]
-    have hlam : (Real.sqrt (hτ.eigenvalues (e i).1) : ℂ) *
-        (Real.sqrt (hτ.eigenvalues (e i).1) : ℂ) =
-          ((hτ.eigenvalues (e i).1 : ℝ) : ℂ) := by
+    have hlam : (Real.sqrt (hτ.eigenvalues (e i).val) : ℂ) *
+        (Real.sqrt (hτ.eigenvalues (e i).val) : ℂ) =
+          ((hτ.eigenvalues (e i).val : ℝ) : ℂ) := by
       rw [← Complex.ofReal_mul, Real.mul_self_sqrt (hτpsd.eigenvalues_nonneg _)]
     rw [hlam]
-    exact mul_ne_zero hdne (Complex.ofReal_ne_zero.mpr (e i).2)
+    exact mul_ne_zero hdne (Complex.ofReal_ne_zero.mpr (e i).property)
 
 /-! ### Normalization conditions (Wolf, Theorem 2.1 item 1) -/
 
@@ -227,8 +227,7 @@ theorem kraus_tp_iff_sum_conjTranspose_mul
     {r : ℕ} (K : Fin r → Matrix (Fin d') (Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
     (hK : ∀ X, T X = ∑ i : Fin r, K i * X * (K i)ᴴ) :
-    (∀ X : Matrix (Fin d) (Fin d) ℂ, (T X).trace = X.trace) ↔
-      ∑ i : Fin r, (K i)ᴴ * K i = 1 := by
+    IsTracePreservingMap T ↔ ∑ i : Fin r, (K i)ᴴ * K i = 1 := by
   constructor
   · exact kraus_sum_conjTranspose_mul_of_tp K T hK
   · intro h X

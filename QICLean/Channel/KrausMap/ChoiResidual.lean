@@ -121,7 +121,7 @@ theorem isKrausCP_sub_smul_tracePrepareMap_of_choi_domination [NeZero b]
 trace scale `1 - η`, including the endpoint `η = 1`. -/
 theorem trace_sub_smul_tracePrepareMap
     (T : Matrix (Fin b) (Fin b) ℂ →ₗ[ℂ] Matrix (Fin a) (Fin a) ℂ)
-    (hT : ∀ X, (T X).trace = X.trace)
+    (hT : IsTracePreservingMap T)
     (τ : Matrix (Fin a) (Fin a) ℂ) (hτ : τ.trace = 1) (η : ℝ)
     (X : Matrix (Fin b) (Fin b) ℂ) :
     ((T - (η : ℂ) • tracePrepareMap (α := Fin b) τ) X).trace =
@@ -135,7 +135,7 @@ theorem trace_sub_smul_tracePrepareMap
 when its input space is nonzero and its minorizer has trace one. -/
 theorem le_one_of_choi_domination [NeZero b]
     (T : Matrix (Fin b) (Fin b) ℂ →ₗ[ℂ] Matrix (Fin a) (Fin a) ℂ)
-    (hT : ∀ X, (T X).trace = X.trace)
+    (hT : IsTracePreservingMap T)
     (τ : Matrix (Fin a) (Fin a) ℂ) (hτ : τ.trace = 1) (η : ℝ)
     (hchoi : ChoiRectangular.choiMatrix T ≥
       ((η : ℂ) / b) • (τ ⊗ₖ (1 : Matrix (Fin b) (Fin b) ℂ))) : η ≤ 1 := by

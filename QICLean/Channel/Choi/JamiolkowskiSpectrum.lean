@@ -157,7 +157,7 @@ theorem traceNorm_map_sub_map_le_of_choi_domination
     {ε : ℝ}
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D') (Fin D') ℂ}
     {Y : Matrix (Fin D') (Fin D') ℂ}
-    (htrT : ∀ X : Matrix (Fin D) (Fin D) ℂ, (T X).trace = X.trace)
+    (htrT : IsTracePreservingMap T)
     (hhermT : ∀ X : Matrix (Fin D) (Fin D) ℂ, X.IsHermitian → (T X).IsHermitian)
     (hYherm : Y.IsHermitian)
     (hYtr : Y.trace = 1)
@@ -261,7 +261,7 @@ $\|T(H)\|_1 \le (1 - D^2 c)\|H\|_1$.
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 971–979 and 988. -/
 theorem traceNorm_map_le_of_smul_one_le_choiMatrix [NeZero D]
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (htr : ∀ X : Matrix (Fin D) (Fin D) ℂ, (T X).trace = X.trace) {c : ℝ}
+    (htr : IsTracePreservingMap T) {c : ℝ}
     (hc : c • (1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) ≤
       ChoiRectangular.choiMatrix T) :
     0 ≤ 1 - (D : ℝ) ^ 2 * c ∧
@@ -319,7 +319,7 @@ unit disc satisfies $\mu \le 1 - D^2 c$.
 theorem subperipheralModulus_le_of_smul_one_le_choiMatrix
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hCP : IsKrausCP T)
-    (htr : ∀ X : Matrix (Fin D) (Fin D) ℂ, (T X).trace = X.trace) {c : ℝ}
+    (htr : IsTracePreservingMap T) {c : ℝ}
     (hc : c • (1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) ≤
       ChoiRectangular.choiMatrix T) :
     Module.End.subperipheralModulus T ≤ 1 - (D : ℝ) ^ 2 * c := by
@@ -367,7 +367,7 @@ the statement reads $\mu \le 1$.
 theorem subperipheralModulus_le_one_sub_sq_mul_min_eigenvalue
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hCP : IsKrausCP T)
-    (htr : ∀ X : Matrix (Fin D) (Fin D) ℂ, (T X).trace = X.trace) :
+    (htr : IsTracePreservingMap T) :
     Module.End.subperipheralModulus T ≤
       1 - (D : ℝ) ^ 2 *
         ⨅ i, (isKrausCP_choiMatrix_posSemidef hCP).isHermitian.eigenvalues i :=

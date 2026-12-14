@@ -339,7 +339,7 @@ theorem exists_environment_povm_of_sum_eq_stinespring [NeZero d]
     (Tᵢ : Fin n →
       Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
     (hT : IsKrausCP T)
-    (_hTP : ∀ X : Matrix (Fin d) (Fin d) ℂ, (T X).trace = X.trace)
+    (_hTP : IsTracePreservingMap T)
     (hTᵢ : ∀ i, IsKrausCP (Tᵢ i))
     (hsum : ∑ i, Tᵢ i = T)
     (V : Matrix (Fin d' × Fin r) (Fin d) ℂ)
@@ -419,7 +419,7 @@ theorem exists_environment_povm_of_sum_eq_openSystem [NeZero d]
     (Tᵢ : Fin n →
       Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
     (hT : IsKrausCP T)
-    (hTP : ∀ X : Matrix (Fin d) (Fin d) ℂ, (T X).trace = X.trace)
+    (hTP : IsTracePreservingMap T)
     (hTᵢ : ∀ i, IsKrausCP (Tᵢ i))
     (hsum : ∑ i, Tᵢ i = T)
     (U : Matrix (Fin (d * d') × Fin d')
