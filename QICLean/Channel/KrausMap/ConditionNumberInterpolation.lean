@@ -231,7 +231,7 @@ theorem conditionNumber_le_of_positive_unital_map_smul
     {P : Matrix (Fin d) (Fin d) ℂ} {P' : Matrix (Fin d') (Fin d') ℂ}
     (hP : P.PosDef) (hP' : P'.PosDef)
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hpos : ∀ X, X.PosSemidef → (T X).PosSemidef) (hunital : T 1 = 1)
+    (hpos : IsPositiveMap T) (hunital : T 1 = 1)
     {lam : ℝ} (hlam : 0 < lam) (hTP : T P = lam • P') :
     conditionNumber P' ≤ conditionNumber P := by
   rcases Nat.eq_zero_or_pos d' with hd' | hd'

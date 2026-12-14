@@ -46,14 +46,14 @@ local notation "Herm[" d "]" => HermitianMatrix (Fin d)
 local notation "Cone[" d "]" => HermitianMatrix.psdCone (Fin d)
 
 private noncomputable def positiveHermitianLift (T : Mat[D] →ₗ[ℂ] Mat[D'])
-    (hT : ∀ A, A.PosSemidef → (T A).PosSemidef) : Herm[D] →ₗ[ℝ] Herm[D'] where
+    (hT : IsPositiveMap T) : Herm[D] →ₗ[ℝ] Herm[D'] where
   toFun A := HermitianMatrix.ofMatrix _ (T (HermitianMatrix.toMatrix _ A))
     (isHermitian_map_of_positive hT (HermitianMatrix.toMatrix_isHermitian _ A))
   map_add' A B := HermitianMatrix.toMatrix_injective (by simp)
   map_smul' r A := HermitianMatrix.toMatrix_injective (by simp)
 
 private theorem toMatrix_positiveHermitianLift (T : Mat[D] →ₗ[ℂ] Mat[D'])
-    (hT : ∀ A, A.PosSemidef → (T A).PosSemidef) (A : Herm[D]) :
+    (hT : IsPositiveMap T) (A : Herm[D]) :
     HermitianMatrix.toMatrix _ (positiveHermitianLift T hT A) =
       T (HermitianMatrix.toMatrix _ A) := by
   simp [positiveHermitianLift]
@@ -61,15 +61,15 @@ private theorem toMatrix_positiveHermitianLift (T : Mat[D] →ₗ[ℂ] Mat[D'])
 /-- The projective diameter of a positive matrix map, computed on the
 positive-definite interior of the PSD cone in the real Hermitian space. -/
 noncomputable def positiveMapProjectiveDiameter (T : Mat[D] →ₗ[ℂ] Mat[D'])
-    (hT : ∀ A, A.PosSemidef → (T A).PosSemidef) : ℝ≥0∞ :=
+    (hT : IsPositiveMap T) : ℝ≥0∞ :=
   Cone[D].projectiveDiameter Cone[D'] (positiveHermitianLift T hT)
 
 /-- Unitary changes of input and output basis preserve the projective diameter
 of a positive matrix map. The two unitaries may be chosen independently. -/
 theorem positiveMapProjectiveDiameter_eq_of_unitary_intertwines
     {T T' : Mat[D] →ₗ[ℂ] Mat[D']}
-    (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
-    (hT' : ∀ A, A.PosSemidef → (T' A).PosSemidef)
+    (hT : IsPositiveMap T)
+    (hT' : IsPositiveMap T')
     {U : Mat[D]} {V : Mat[D']} (hU : U.IsUnitaryBetween) (hV : V.IsUnitaryBetween)
     (hint : ∀ A, T' (U * A * Uᴴ) = V * T A * Vᴴ) :
     positiveMapProjectiveDiameter T' hT' = positiveMapProjectiveDiameter T hT := by
@@ -90,8 +90,8 @@ theorem positiveMapProjectiveDiameter_eq_of_unitary_intertwines
 does not change its projective diameter. The output may have a common kernel. -/
 theorem positiveMapProjectiveDiameter_eq_of_isometric_output
     {D'' : ℕ} {T : Mat[D] →ₗ[ℂ] Mat[D']} {T' : Mat[D] →ₗ[ℂ] Mat[D'']}
-    (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
-    (hT' : ∀ A, A.PosSemidef → (T' A).PosSemidef)
+    (hT : IsPositiveMap T)
+    (hT' : IsPositiveMap T')
     {W : Matrix (Fin D'') (Fin D') ℂ} (hW : Wᴴ * W = 1)
     (hshape : ∀ A, T' A = W * T A * Wᴴ) :
     positiveMapProjectiveDiameter T' hT' = positiveMapProjectiveDiameter T hT := by
@@ -114,7 +114,7 @@ theorem positiveMapProjectiveDiameter_eq_of_isometric_output
 equivalent to a single trace cross inequality for arbitrary positive
 semidefinite inputs and probes. No denominators need to be nonzero. -/
 theorem positiveMapProjectiveDiameter_le_log_iff_trace_cross
-    (T : Mat[D] →ₗ[ℂ] Mat[D']) (hT : ∀ X, X.PosSemidef → (T X).PosSemidef)
+    (T : Mat[D] →ₗ[ℂ] Mat[D']) (hT : IsPositiveMap T)
     {R : ℝ} (hR : 1 ≤ R) :
     positiveMapProjectiveDiameter T hT ≤ ENNReal.ofReal (Real.log R) ↔
       ∀ X Y : Mat[D], X.PosSemidef → Y.PosSemidef →
@@ -156,20 +156,17 @@ theorem positiveMapProjectiveDiameter_traceAdjointMap
     (T : Mat[D] →ₗ[ℂ] Mat[D']) (hT : IsPositiveMap T) :
     positiveMapProjectiveDiameter (traceAdjointMap T) hT.traceAdjointMap =
       positiveMapProjectiveDiameter T hT := by
-  have hp : ∀ X, X.PosSemidef → (T X).PosSemidef := fun X hX => hT X hX
-  have hp' : ∀ A, A.PosSemidef → (traceAdjointMap T A).PosSemidef :=
-    fun A hA => hT.traceAdjointMap A hA
-  let S := (positiveHermitianLift T hp).toContinuousLinearMap
-  let S' := (positiveHermitianLift (traceAdjointMap T) hp').toContinuousLinearMap
+  let S := (positiveHermitianLift T hT).toContinuousLinearMap
+  let S' := (positiveHermitianLift (traceAdjointMap T) hT.traceAdjointMap).toContinuousLinearMap
   have hS (x : Herm[D]) : HermitianMatrix.toMatrix _ (S x) =
-      T (HermitianMatrix.toMatrix _ x) := toMatrix_positiveHermitianLift T hp x
+      T (HermitianMatrix.toMatrix _ x) := toMatrix_positiveHermitianLift T hT x
   have hS' (a : Herm[D']) : HermitianMatrix.toMatrix _ (S' a) =
       traceAdjointMap T (HermitianMatrix.toMatrix _ a) :=
-    toMatrix_positiveHermitianLift (traceAdjointMap T) hp' a
+    toMatrix_positiveHermitianLift (traceAdjointMap T) hT.traceAdjointMap a
   have hSP : ∀ x ∈ Cone[D], S x ∈ Cone[D'] := by
     intro x hx
     rw [HermitianMatrix.mem_psdCone_iff, hS]
-    exact hp _ hx
+    exact hT _ hx
   have hpair (x : Herm[D]) (a : Herm[D']) : inner ℝ a (S x) = inner ℝ x (S' a) := by
     rw [HermitianMatrix.inner_eq_re_trace_mul, HermitianMatrix.inner_eq_re_trace_mul, hS, hS',
       trace_mul_comm (HermitianMatrix.toMatrix _ x), trace_traceAdjointMap_mul]
@@ -183,7 +180,7 @@ theorem positiveMapProjectiveDiameter_traceAdjointMap
     S S' hSP hpair (hi D) (hi D')).symm
 
 private theorem traceDistance_map_le_of_posDef
-    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T)
     {A B : Mat[D]} (hA : A.PosDef) (hB : B.PosDef) (htA : A.trace = 1) (htB : B.trace = 1) :
     traceDistance (T A) (T B) ≤
@@ -215,7 +212,7 @@ private theorem traceDistance_map_le_of_posDef
 bounded by the tanh coefficient of the interior projective diameter. The inputs
 may be singular, and no faithfulness of the outputs is required. -/
 theorem traceDistance_map_le_projectiveDiameter
-    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T)
     {A B : Mat[D]} (hA : A.PosSemidef) (hB : B.PosSemidef)
     (htA : A.trace = 1) (htB : B.trace = 1) :
@@ -260,7 +257,7 @@ theorem traceDistance_map_le_projectiveDiameter
 /-- The projective diameter coefficient bounds one-step contraction on
 the entire traceless Hermitian space, not only density pairs. -/
 theorem traceNorm_map_le_projectiveDiameter_of_traceless_hermitian
-    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) {H : Mat[D]} (hH : H.IsHermitian) (htH : H.trace = 0) :
     traceNorm (T H) ≤ traceNorm H *
       (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter T hT)).toReal := by
@@ -278,7 +275,7 @@ theorem traceNorm_map_le_projectiveDiameter_of_traceless_hermitian
 the trace-norm contraction on density-matrix differences is bounded by
 the tanh of one quarter of its projective diameter, or one at infinity. -/
 theorem traceNorm_map_sub_le_projectiveDiameter
-    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T)
     {A B : Mat[D]} (hA : A.PosSemidef) (hB : B.PosSemidef)
     (htA : A.trace = 1) (htB : B.trace = 1) :
@@ -289,7 +286,7 @@ theorem traceNorm_map_sub_le_projectiveDiameter
     (hA.isHermitian.sub hB.isHermitian) (by rw [trace_sub, htA, htB, sub_self])
 
 private theorem rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_hermitian
-    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) (H : Mat[D]) (hH : H.IsHermitian) (htH : H.trace = 0) :
     rectangularTraceNorm (T H) ≤
       (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter T hT)).toReal *
@@ -300,7 +297,7 @@ private theorem rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_herm
 /-- The modulus of every eigenvalue other than one is bounded by the
 projective diameter coefficient. No complete positivity is required. -/
 theorem norm_le_projectiveDiameter_of_ne_one_eigenvalue
-    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) {z : ℂ} (hz : z ≠ 1) (heig : Module.End.HasEigenvalue T z) :
     ‖z‖ ≤ (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter T hT)).toReal :=
   norm_le_of_ne_one_eigenvalue_of_traceNorm_contracts
@@ -318,7 +315,7 @@ private theorem projectiveContractionFactor_toReal_lt_one {δ : ℝ≥0∞} (hδ
 /-- Finite projective diameter puts every eigenvalue other than one
 strictly inside the unit disc. -/
 theorem norm_lt_one_of_ne_one_eigenvalue_of_projectiveDiameter_ne_top
-    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) (hδ : positiveMapProjectiveDiameter T hT ≠ ⊤)
     {z : ℂ} (hz : z ≠ 1) (heig : Module.End.HasEigenvalue T z) :
     ‖z‖ < 1 :=
@@ -328,7 +325,7 @@ theorem norm_lt_one_of_ne_one_eigenvalue_of_projectiveDiameter_ne_top
 /-- In finite projective diameter, a trace-one fixed point spans the
 whole complex fixed space. A stationary state need not have full rank. -/
 theorem fixedPoint_eq_trace_smul_of_projectiveDiameter_ne_top
-    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) (hδ : positiveMapProjectiveDiameter T hT ≠ ⊤)
     {σ X : Mat[D]} (htσ : σ.trace = 1) (hσ : T σ = σ) (hX : T X = X) :
     X = X.trace • σ := by
@@ -351,7 +348,7 @@ theorem fixedPoint_eq_trace_smul_of_projectiveDiameter_ne_top
 /-- The trace-norm estimate on differences of density matrices iterates
 with the same rate and without a prefactor. -/
 theorem traceNorm_pow_map_sub_le_projectiveDiameter
-    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T)
     {A B : Mat[D]} (hA : A.PosSemidef) (hB : B.PosSemidef)
     (htA : A.trace = 1) (htB : B.trace = 1) (k : ℕ) :
@@ -369,7 +366,7 @@ theorem traceNorm_pow_map_sub_le_projectiveDiameter
 /-- Centering an arbitrary complex matrix at a trace-one fixed point
 gives the geometric trace-norm bound, with prefactor two. -/
 theorem traceNorm_pow_apply_sub_trace_smul_le_projectiveDiameter
-    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) {σ : Mat[D]}
     (htσ : σ.trace = 1) (hσ : T σ = σ) (X : Mat[D]) (k : ℕ) :
     traceNorm ((T ^ k) X - X.trace • σ) ≤
@@ -389,7 +386,7 @@ theorem traceNorm_pow_apply_sub_trace_smul_le_projectiveDiameter
 /-- There is no nontrivial length-two Jordan chain at eigenvalue one:
 if the first residual is fixed, it must be zero. -/
 theorem eq_fixed_of_sub_fixed_of_projectiveDiameter_ne_top
-    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) (hδ : positiveMapProjectiveDiameter T hT ≠ ⊤)
     {σ X : Mat[D]} (htσ : σ.trace = 1) (hσ : T σ = σ)
     (hX : T (T X - X) = T X - X) : T X = X := by
@@ -401,7 +398,7 @@ theorem eq_fixed_of_sub_fixed_of_projectiveDiameter_ne_top
 /-- Finite projective diameter gives trace-norm convergence of the
 powers to the fixed line, with the input trace as its coefficient. -/
 theorem tendsto_traceNorm_pow_apply_sub_trace_smul_of_projectiveDiameter_ne_top
-    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) (hδ : positiveMapProjectiveDiameter T hT ≠ ⊤)
     {σ : Mat[D]} (htσ : σ.trace = 1) (hσ : T σ = σ) (X : Mat[D]) :
     Tendsto (fun k : ℕ => traceNorm ((T ^ k) X - X.trace • σ)) atTop (𝓝 0) := by
@@ -415,7 +412,7 @@ theorem tendsto_traceNorm_pow_apply_sub_trace_smul_of_projectiveDiameter_ne_top
   · simpa only [zero_mul] using hq.mul_const (2 * traceNorm (X - X.trace • σ))
 
 private theorem positiveHermitianLift_mem
-    (T : Mat[D] →ₗ[ℂ] Mat[D']) (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (T : Mat[D] →ₗ[ℂ] Mat[D']) (hT : IsPositiveMap T)
     {A : Herm[D]} (hA : A ∈ Cone[D]) : positiveHermitianLift T hT A ∈ Cone[D'] := by
   rw [HermitianMatrix.mem_psdCone_iff, toMatrix_positiveHermitianLift]
   exact hT _ hA
@@ -457,7 +454,7 @@ private theorem map_ne_zero_of_density
   exact zero_ne_one ht
 
 private theorem positiveHermitianLift_ne_zero_of_density
-    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) {x : Herm[D]}
     (hx : HermitianMatrix.toMatrix _ x ∈ densityMatrices D) :
     positiveHermitianLift T hT x ≠ 0 := by
@@ -469,7 +466,7 @@ private theorem positiveHermitianLift_ne_zero_of_density
 /-- For a positive trace-preserving matrix map, every pair of density inputs
 (including singular states) witnesses a lower bound on the interior diameter. -/
 theorem projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter [NeZero D]
-    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) {A B : Mat[D]}
     (hA : A ∈ densityMatrices D) (hB : B ∈ densityMatrices D) :
     Cone[D'].projectiveEDist
@@ -493,7 +490,7 @@ theorem projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter [NeZero
 pairs of density outputs. This includes the value `⊤` and does not require the
 outputs to be positive definite. -/
 theorem positiveMapProjectiveDiameter_le_iff_density_outputs [NeZero D]
-    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) {c : ℝ≥0∞} :
     positiveMapProjectiveDiameter T hT ≤ c ↔
       ∀ (A B : densityMatrices D),
@@ -527,7 +524,7 @@ theorem positiveMapProjectiveDiameter_le_iff_density_outputs [NeZero D]
 density outputs, with value `⊤` allowed. Reeb--Kastoryano--Wolf,
 *Hilbert's projective metric in quantum information theory*, Equation (11). -/
 theorem positiveMapProjectiveDiameter_eq_iSup_density_outputs [NeZero D]
-    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) :
     positiveMapProjectiveDiameter T hT =
       ⨆ (A : densityMatrices D) (B : densityMatrices D),
@@ -543,7 +540,7 @@ theorem positiveMapProjectiveDiameter_eq_iSup_density_outputs [NeZero D]
 /-- A positive trace-preserving matrix map has zero projective diameter
 exactly when it replaces every input by its trace times one fixed state. -/
 theorem positiveMapProjectiveDiameter_eq_zero_iff_replacement [NeZero D]
-    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) :
     positiveMapProjectiveDiameter T hT = 0 ↔
       ∃ σ ∈ densityMatrices D', ∀ X, T X = X.trace • σ := by
@@ -613,7 +610,7 @@ to have the same kernel, even when both outputs are singular.
 Uses the pairwise support criterion of Wolf, *Quantum Channels & Operations*,
 Proposition 8.4. -/
 theorem kernel_eq_of_positiveMapProjectiveDiameter_ne_top [NeZero D]
-    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) (hd : positiveMapProjectiveDiameter T hT ≠ ⊤)
     {A B : Mat[D]} (hA : A ∈ densityMatrices D) (hB : B ∈ densityMatrices D) :
     ∀ z, T A *ᵥ z = 0 ↔ T B *ᵥ z = 0 := by
@@ -641,7 +638,7 @@ theorem kernel_eq_of_positiveMapProjectiveDiameter_ne_top [NeZero D]
 
 /-- Common output kernels yield one uniform positive lower order scale. -/
 theorem exists_uniform_order_of_common_kernel [NeZero D]
-    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T)
     (hk : ∀ A ∈ densityMatrices D, ∀ B ∈ densityMatrices D,
       ∀ z, T A *ᵥ z = 0 ↔ T B *ᵥ z = 0) :
@@ -666,7 +663,7 @@ theorem exists_uniform_order_of_common_kernel [NeZero D]
   exact ⟨c, hc, fun A hA B hB ↦ hcomp _ ⟨A, hA, rfl⟩ _ ⟨B, hB, rfl⟩⟩
 
 private theorem projectiveEDist_le_of_uniform_output_order
-    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) {c : ℝ} (hc : 0 < c)
     (hcomp : ∀ A ∈ densityMatrices D, ∀ B ∈ densityMatrices D,
       (T A - c • T B).PosSemidef)
@@ -701,7 +698,7 @@ private theorem projectiveEDist_le_of_uniform_output_order
 /-- A common positive lower order scale for all density outputs bounds the
 projective diameter by the negative logarithm of its square. -/
 theorem positiveMapProjectiveDiameter_le_of_uniform_output_order [NeZero D]
-    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) {c : ℝ} (hc : 0 < c)
     (hcomp : ∀ A ∈ densityMatrices D, ∀ B ∈ densityMatrices D,
       (T A - c • T B).PosSemidef) :
@@ -717,7 +714,7 @@ diameter is finite exactly when all density outputs have the same kernel.
 The forward implication uses Wolf's Proposition 8.4; the reverse implication
 uses compactness to make the lower order scale uniform. -/
 theorem positiveMapProjectiveDiameter_ne_top_iff_common_kernel [NeZero D]
-    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) :
     positiveMapProjectiveDiameter T hT ≠ ⊤ ↔
       ∀ A ∈ densityMatrices D, ∀ B ∈ densityMatrices D,
@@ -746,7 +743,7 @@ private theorem lowerRatio_mul_diagonal_le {x y : Herm[D']}
 /-- Two diagonal comparisons on a pair of density outputs lower-bound the
 interior diameter using the product of their two comparison scales. -/
 theorem one_le_exp_diameter_mul_of_output_diagonals [NeZero D]
-    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) (hfin : positiveMapProjectiveDiameter T hT ≠ ⊤)
     {A B : Mat[D]} (hA : A ∈ densityMatrices D) (hB : B ∈ densityMatrices D)
     {i j : Fin D'} {c₁ c₂ : ℝ} (hc₁ : 0 ≤ c₁)

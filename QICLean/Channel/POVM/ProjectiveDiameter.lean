@@ -48,7 +48,7 @@ def effectReadoutMap (E : Fin n → Mat d) : Mat d →ₗ[ℂ] Mat n where
 /-- Positive effects give a positive diagonal readout map. -/
 theorem effectReadoutMap_positive (E : Fin n → Mat d)
     (hE : ∀ i, (E i).PosSemidef) :
-    ∀ X, X.PosSemidef → (effectReadoutMap E X).PosSemidef :=
+    IsPositiveMap (effectReadoutMap E) :=
   fun _ hX ↦ PosSemidef.diagonal fun i ↦ (hE i).trace_mul_nonneg hX
 
 /-- Effects resolving the identity give trace-preserving readout. -/
