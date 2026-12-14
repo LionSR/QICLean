@@ -125,7 +125,7 @@ theorem choiMatrix_reductionMap [NeZero D] (k : ℕ) :
   rcases y with ⟨j, b⟩
   by_cases hij : i = j <;> by_cases hab : a = b <;>
     by_cases hia : i = a <;> by_cases hjb : j = b <;>
-      simp_all [choiMatrix_apply, Matrix.reductionMap, omegaSlice_eq_single,
+      simp_all [choiMatrix_apply, Matrix.reductionMap, MaximallyEntangled.omegaSlice_eq_single,
         Matrix.omegaProj_apply, Matrix.omegaVec_apply, eq_comm]
 
 /-- The Choi matrix of \(T_1 \circ \mathrm{transpose}\) is the normalized
@@ -150,11 +150,11 @@ theorem choiMatrix_reductionMap_one_comp_transpose [NeZero D] :
   by_cases h₂ : i₂ = j₂
   · subst j₂
     simp [choiMatrix_apply, Matrix.reductionMap_one_comp_transpose_apply,
-      omegaSlice_eq_single, Matrix.swapMatrix_apply, Matrix.trace_single_eq_same,
+      MaximallyEntangled.omegaSlice_eq_single, Matrix.swapMatrix_apply, Matrix.trace_single_eq_same,
       Matrix.one_apply, Matrix.single_apply]
     split_ifs <;> grind
   · simp [choiMatrix_apply, Matrix.reductionMap_one_comp_transpose_apply,
-      omegaSlice_eq_single, Matrix.swapMatrix_apply,
+      MaximallyEntangled.omegaSlice_eq_single, Matrix.swapMatrix_apply,
       Matrix.trace_single_eq_of_ne i₂ j₂ _ h₂, Matrix.one_apply, Matrix.single_apply]
     split_ifs <;> grind
 

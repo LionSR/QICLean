@@ -1,34 +1,23 @@
 \section{Trace norm}
 
-\begin{definition}[Schatten one-norm]\label{def:schatten_one_norm}
-    \lean{Matrix.schattenOneNorm}
+\begin{definition}[Trace norm (Schatten one-norm)]\label{def:trace_norm}
+    \lean{Matrix.traceNorm}
     \leanok
     For a matrix $A\in\MN{D}$, the singular values $s_0(A),s_1(A),\ldots$ form
-    a finitely supported family: only finitely many are nonzero. The Schatten
-    one-norm of $A$ is their sum, that is, the sum of the finitely many nonzero
-    singular values:
+    a finitely supported family: only finitely many are nonzero. The trace norm
+    (Schatten one-norm) of $A$ is their sum, that is, the sum of the finitely
+    many nonzero singular values:
     \begin{align}
-        \lVert A\rVert_1
-         & =\sum_{i\,:\,s_i(A)\neq 0}s_i(A).
-        \label{eq:entropy_schatten_one_norm}
+        \lVert A\rVert_{\tr}
+         & =\lVert A\rVert_1
+        =\sum_{i\,:\,s_i(A)\neq 0}s_i(A).
+        \label{eq:entropy_trace_norm}
     \end{align}
     This is the $p=1$ case of the Schatten $p$-norm
     \cite[Chapter~8, Section~8.1]{Wolf2012Quantum}. The equivalent closed
-    formula $\lVert A\rVert_1=\sum_{i=0}^{D-1}s_i(A)$, summing over all $D$
+    formula $\lVert A\rVert_{\tr}=\sum_{i=0}^{D-1}s_i(A)$, summing over all $D$
     singular values including trailing zeros, is part of
     Theorem~\ref{thm:trace_norm_elementary}.
-\end{definition}
-
-\begin{definition}[Trace norm]\label{def:trace_norm}
-    \lean{Matrix.traceNorm}
-    \leanok
-    \uses{def:schatten_one_norm}
-    The trace norm of $A\in\MN{D}$ is its Schatten one-norm:
-    \begin{align}
-        \lVert A\rVert_{\tr}
-         & =\lVert A\rVert_1.
-        \label{eq:entropy_trace_norm}
-    \end{align}
 \end{definition}
 
 Wolf records the equivalent formula
@@ -37,14 +26,13 @@ $\lVert A\rVert_1=\tr\lvert A\rvert$
 Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Finite singular-value expansions]\label{thm:trace_norm_singular_values}
-    \lean{Matrix.schattenOneNorm_eq_sum_support}
     \lean{Matrix.traceNorm_eq_sum_support}
     \lean{Matrix.traceNorm_eq_sum_range_finrank_range}
     \leanok
-    \uses{def:schatten_one_norm, def:trace_norm}
-    The Schatten one-norm and trace norm are the sums over the finite support of
-    the singular-value sequence. Equivalently, the trace norm is the sum over
-    the indices below the rank of the represented linear map.
+    \uses{def:trace_norm}
+    The trace norm is the sum over the finite support of the singular-value
+    sequence. Equivalently, it is the sum over the indices below the rank of the
+    represented linear map.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -56,14 +44,12 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{theorem}[Elementary trace-norm properties]
     \label{thm:trace_norm_elementary}
     \lean{Matrix.traceNorm_eq_sum_fin}
-    \lean{Matrix.schattenOneNorm_nonneg}
     \lean{Matrix.traceNorm_nonneg}
-    \lean{Matrix.schattenOneNorm_eq_zero_iff}
     \lean{Matrix.traceNorm_eq_zero_iff}
     \lean{Matrix.traceNorm_zero}
     \lean{Matrix.traceNorm_pos_iff}
     \leanok
-    \uses{def:trace_norm, def:schatten_one_norm, thm:trace_norm_singular_values}
+    \uses{def:trace_norm, thm:trace_norm_singular_values}
     For every $A\in\MN{D}$,
     \begin{align}
         \lVert A\rVert_{\tr}

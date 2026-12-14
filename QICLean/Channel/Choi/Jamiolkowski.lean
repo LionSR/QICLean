@@ -133,14 +133,14 @@ theorem choiMatrix_mulLeft
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
   by_cases h : j₁ = j₂
   · subst j₂
-    rw [choiMatrix_apply, omegaSlice_eq_single (D := D) i₂ j₁]
+    rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single (d := D) i₂ j₁]
     change (A * Matrix.single i₂ j₁ (c * star c)) i₁ j₁ =
       Matrix.vecMulVec (fun p : Fin D × Fin D => c * A p.1 p.2) (Matrix.omegaVec D)
         (i₁, i₂) (j₁, j₁)
     rw [Matrix.mul_single_apply_same (i := i₂) (j := j₁) (a := i₁) (M := A)]
     simp [c, Matrix.vecMulVec_apply, Matrix.omegaVec_apply]
     ring
-  · rw [choiMatrix_apply, omegaSlice_eq_single (D := D) i₂ j₂]
+  · rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single (d := D) i₂ j₂]
     change (A * Matrix.single i₂ j₂ (c * star c)) i₁ j₁ =
       Matrix.vecMulVec (fun p : Fin D × Fin D => c * A p.1 p.2) (Matrix.omegaVec D)
         (i₁, i₂) (j₁, j₂)
@@ -159,14 +159,14 @@ theorem choiMatrix_mulRight
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
   by_cases h : i₁ = i₂
   · subst i₂
-    rw [choiMatrix_apply, omegaSlice_eq_single (D := D) i₁ j₂]
+    rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single (d := D) i₁ j₂]
     change (Matrix.single i₁ j₂ (c * star c) * A) i₁ j₁ =
       Matrix.vecMulVec (Matrix.omegaVec D)
         (fun p : Fin D × Fin D => c * A p.2 p.1) (i₁, i₁) (j₁, j₂)
     rw [Matrix.single_mul_apply_same (i := i₁) (j := j₂) (b := j₁) (M := A)]
     simp [c, Matrix.vecMulVec_apply, Matrix.omegaVec_apply]
     ring
-  · rw [choiMatrix_apply, omegaSlice_eq_single (D := D) i₂ j₂]
+  · rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single (d := D) i₂ j₂]
     change (Matrix.single i₂ j₂ (c * star c) * A) i₁ j₁ =
       Matrix.vecMulVec (Matrix.omegaVec D)
         (fun p : Fin D × Fin D => c * A p.2 p.1) (i₁, i₂) (j₁, j₂)
@@ -272,10 +272,10 @@ theorem choiMatrix_transposeLinearMapComplex_eq_swap (hD : 0 < D) :
     choiMatrix (Matrix.transposeLinearMapComplex (Fin D)) =
       (1 / (D : ℂ)) • Matrix.swapMatrix D := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  rw [choiMatrix_apply, omegaSlice_eq_single]
+  rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single]
   let c : ℂ := (((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) *
       star ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)))
-  have hc : c = 1 / (D : ℂ) := omegaCoeff_eq_inv hD
+  have hc : c = 1 / (D : ℂ) := MaximallyEntangled.omegaCoeff_eq_inv hD
   change (Matrix.transposeLinearMapComplex (Fin D) (Matrix.single i₂ j₂ c)) i₁ j₁ =
     ((1 / (D : ℂ)) • Matrix.swapMatrix D) (i₁, i₂) (j₁, j₂)
   rw [hc]

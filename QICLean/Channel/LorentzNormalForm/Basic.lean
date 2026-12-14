@@ -264,12 +264,14 @@ lemma choiMatrix_comp_unitaryConj (B : Matrix (Fin D) (Fin D) ℂ)
           ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ Bᵀ)ᴴ := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
   rw [one_kron_conj_entry Bᵀ (choiMatrix T) i₁ i₂ j₁ j₂, choiMatrix_apply,
-    LinearMap.comp_apply, unitaryConjLM_apply, omegaSlice_eq_single, single_conj_spread,
+    LinearMap.comp_apply, unitaryConjLM_apply, MaximallyEntangled.omegaSlice_eq_single,
+    single_conj_spread,
     map_sum]
   simp_rw [map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
   refine Finset.sum_congr rfl fun a _ => ?_
   refine Finset.sum_congr rfl fun b _ => ?_
-  rw [choiMatrix_apply, omegaSlice_eq_single, Matrix.transpose_apply, Matrix.transpose_apply]
+  rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single, Matrix.transpose_apply,
+    Matrix.transpose_apply]
   ring
 
 /-- `Matrix.traceLeft` agrees with `Matrix.traceLeftA`. -/
@@ -295,7 +297,7 @@ lemma traceRight_choiMatrix
   rw [Matrix.traceRight_apply, Matrix.smul_apply, smul_eq_mul]
   have h1 : ∀ k : Fin D, choiMatrix T (i, k) (j, k) = cc * T (Matrix.single k k 1) i j := by
     intro k
-    rw [choiMatrix_apply, omegaSlice_eq_single,
+    rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
       show Matrix.single k k cc = cc • Matrix.single k k (1 : ℂ) by
         rw [Matrix.smul_single, smul_eq_mul, mul_one],
       map_smul, Matrix.smul_apply, smul_eq_mul]
@@ -347,11 +349,11 @@ lemma choiMatrixRect_comp_unitaryConj (B : Matrix (Fin d₁) (Fin d₁) ℂ)
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
   rw [one_kron_conj_entry Bᵀ (ChoiRectangular.choiMatrix T) i₁ i₂ j₁ j₂,
     ChoiRectangular.choiMatrix_apply, LinearMap.comp_apply, unitaryConjLM_apply,
-    ChoiJamiolkowski.omegaSlice_eq_single, single_conj_spread, map_sum]
+    MaximallyEntangled.omegaSlice_eq_single, single_conj_spread, map_sum]
   simp_rw [map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
   refine Finset.sum_congr rfl fun a _ => ?_
   refine Finset.sum_congr rfl fun b _ => ?_
-  rw [ChoiRectangular.choiMatrix_apply, ChoiJamiolkowski.omegaSlice_eq_single,
+  rw [ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
     Matrix.transpose_apply, Matrix.transpose_apply]
   ring
 

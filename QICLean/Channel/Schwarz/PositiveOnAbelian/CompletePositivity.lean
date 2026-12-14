@@ -145,7 +145,7 @@ private lemma blockHermitian_of_blockPositive {n D : ℕ}
         inner ℂ (A.toEuclideanLin x) x = x.ofLp ⬝ᵥ star (A.toEuclideanLin x).ofLp := by
           simp only [EuclideanSpace.inner_eq_star_dotProduct]
         _ = x.ofLp ⬝ᵥ star (A.mulVec x.ofLp) := by
-          simp only [Matrix.ofLp_toLpLin (p := 2) (q := 2), Matrix.toLin'_apply]
+          simp only [Matrix.ofLp_toLpLin (p := 2) (q := 2)]
         _ = star (A.mulVec x.ofLp ⬝ᵥ star x.ofLp) := by rw [Matrix.dotProduct_star]
         _ = star (star x.ofLp ⬝ᵥ A.mulVec x.ofLp) := by rw [dotProduct_comm]
         _ = star q := by rfl
@@ -204,6 +204,109 @@ private lemma weighted_block_sum_posSemidef {n D : ℕ}
     simp only [Matrix.sum_mulVec, Matrix.smul_mulVec, dotProduct_sum, dotProduct_smul,
       smul_eq_mul, mul_assoc, B]
   exact Matrix.PosSemidef.of_dotProduct_mulVec_nonneg hBherm hBnonneg
+
+-- Reduction of the block quadratic form once a joint orthonormal eigenbasis exists.
+private lemma blockForm_nonneg_of_orthonormalBasis_eigenvectors {n D : ℕ}
+    {s : Type*} [Fintype s]
+    (M : Fin n → Fin n → Matrix (Fin D) (Fin D) ℂ)
+    (b : OrthonormalBasis s ℂ (EuclideanSpace ℂ (Fin D)))
+    (eig : s → Fin n → Fin n → ℂ)
+    (hMb : ∀ a i j, Matrix.toEuclideanLin (M i j) (b a) = eig a i j • b a)
+    (hscalar : ∀ (w : Fin n → ℂ) (e : Fin D → ℂ),
+      0 ≤ ∑ i, ∑ j, starRingEnd ℂ (w i) * w j *
+        (star e ⬝ᵥ (M i j).mulVec e))
+    (ψ : Fin n → Fin D → ℂ) :
+    0 ≤ ∑ i, ∑ j, star (ψ i) ⬝ᵥ (M i j).mulVec (ψ j) := by
+  let ψE : Fin n → EuclideanSpace ℂ (Fin D) := fun i => WithLp.toLp 2 (ψ i)
+  let c : Fin n → s → ℂ := fun i a => inner ℂ (b a) (ψE i)
+  have hcoeff (i j : Fin n) (v : EuclideanSpace ℂ (Fin D)) (a : s) :
+      inner ℂ (b a) (Matrix.toEuclideanLin (M i j) v) = eig a i j * inner ℂ (b a) v := by
+    let v' : EuclideanSpace ℂ (Fin D) := ∑ x, inner ℂ (b x) v • b x
+    have hv' : v' = v := by
+      simpa only using b.sum_repr' v
+    calc
+      inner ℂ (b a) (Matrix.toEuclideanLin (M i j) v)
+          = inner ℂ (b a) (Matrix.toEuclideanLin (M i j) v') := by rw [← hv']
+      _ = inner ℂ (b a) (∑ x, (inner ℂ (b x) v * eig x i j) • b x) := by
+            rw [show v' = ∑ x, inner ℂ (b x) v • b x by rfl, map_sum]
+            apply congrArg (inner ℂ (b a))
+            apply Finset.sum_congr rfl
+            intro x _
+            rw [map_smul, hMb x i j, smul_smul]
+      _ = inner ℂ (b a) v * eig a i j := by
+            simpa only using Orthonormal.inner_right_fintype (hv := b.orthonormal)
+              (l := fun x => inner ℂ (b x) v * eig x i j) a
+      _ = eig a i j * inner ℂ (b a) v := by ring
+  have hformTerm (i j : Fin n) :
+      star (ψ i) ⬝ᵥ (M i j).mulVec (ψ j) =
+        inner ℂ (ψE i) (Matrix.toEuclideanLin (M i j) (ψE j)) := by
+    simp only [dotProduct_comm, Matrix.toLpLin_toLp,
+      EuclideanSpace.inner_eq_star_dotProduct, ψE]
+  have hterm (i j : Fin n) :
+      inner ℂ (ψE i) (Matrix.toEuclideanLin (M i j) (ψE j)) =
+        ∑ a : s, starRingEnd ℂ (c i a) * c j a * eig a i j := by
+    calc
+      inner ℂ (ψE i) (Matrix.toEuclideanLin (M i j) (ψE j))
+          = ∑ a : s, inner ℂ (ψE i) (b a) * inner ℂ (b a)
+              (Matrix.toEuclideanLin (M i j) (ψE j)) := by
+              symm
+              exact b.sum_inner_mul_inner (ψE i) (Matrix.toEuclideanLin (M i j) (ψE j))
+      _ = ∑ a : s, starRingEnd ℂ (c i a) * (eig a i j * c j a) := by
+            have hleft (a : s) : inner ℂ (ψE i) (b a) = starRingEnd ℂ (c i a) := by
+              simp only [inner_conj_symm, c]
+            have hright (a : s) :
+                inner ℂ (b a) (Matrix.toEuclideanLin (M i j) (ψE j)) = eig a i j * c j a := by
+              simpa only [c] using hcoeff i j (ψE j) a
+            apply Finset.sum_congr rfl
+            intro a _
+            rw [hleft a, hright a]
+      _ = ∑ a : s, starRingEnd ℂ (c i a) * c j a * eig a i j := by
+            apply Finset.sum_congr rfl
+            intro a _
+            ring
+  have hrewrite :
+      ∑ i : Fin n, ∑ j : Fin n, inner ℂ (ψE i) (Matrix.toEuclideanLin (M i j) (ψE j)) =
+        ∑ a : s, ∑ i : Fin n, ∑ j : Fin n, starRingEnd ℂ (c i a) * c j a * eig a i j := by
+    calc
+      ∑ i : Fin n, ∑ j : Fin n, inner ℂ (ψE i) (Matrix.toEuclideanLin (M i j) (ψE j))
+          = ∑ i : Fin n, ∑ j : Fin n, ∑ a : s, starRingEnd ℂ (c i a) * c j a * eig a i j := by
+              simp_rw [hterm]
+      _ = ∑ i : Fin n, ∑ a : s, ∑ j : Fin n, starRingEnd ℂ (c i a) * c j a * eig a i j := by
+            apply Finset.sum_congr rfl
+            intro i _
+            rw [Finset.sum_comm]
+      _ = ∑ a : s, ∑ i : Fin n, ∑ j : Fin n, starRingEnd ℂ (c i a) * c j a * eig a i j := by
+            rw [Finset.sum_comm]
+  have heigScalar (a : s) (i j : Fin n) :
+      star (b a).ofLp ⬝ᵥ (M i j).mulVec (b a).ofLp = eig a i j := by
+    have hinner : inner ℂ (b a) (Matrix.toEuclideanLin (M i j) (b a)) = eig a i j := by
+      rw [hMb a i j]
+      simp only [inner_smul_right, inner_self_eq_norm_sq_to_K, OrthonormalBasis.norm_eq_one,
+        coe_algebraMap, ofReal_one, one_pow, mul_one]
+    simpa only [dotProduct_comm, EuclideanSpace.inner_eq_star_dotProduct,
+      Matrix.ofLp_toLpLin] using hinner
+  have hnonneg :
+      0 ≤ ∑ a : s, ∑ i : Fin n, ∑ j : Fin n, starRingEnd ℂ (c i a) * c j a * eig a i j := by
+    apply Finset.sum_nonneg
+    intro a _
+    have hs := hscalar (fun i => c i a) (b a).ofLp
+    convert hs using 1
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [heigScalar a i j]
+  calc
+    0 ≤ ∑ a : s, ∑ i : Fin n, ∑ j : Fin n, starRingEnd ℂ (c i a) * c j a * eig a i j :=
+      hnonneg
+    _ = ∑ i : Fin n, ∑ j : Fin n, inner ℂ (ψE i) (Matrix.toEuclideanLin (M i j) (ψE j)) := by
+      rw [← hrewrite]
+    _ = ∑ i : Fin n, ∑ j : Fin n, star (ψ i) ⬝ᵥ (M i j).mulVec (ψ j) := by
+      apply Finset.sum_congr rfl
+      intro i _
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [← hformTerm i j]
 
 -- Commuting images whose scalar matrices are all PSD give a nonneg block form.
 -- This is the simultaneous-diagonalisation core: for pairwise-commuting images,
@@ -404,96 +507,7 @@ private lemma blockForm_nonneg_of_scalarPSD_of_commuting {n D : ℕ}
               rw [hTb (Sum.inl (i, j)) a, hTb (Sum.inr (i, j)) a]
       _ = eig a i j • b a := by
             simp only [smul_smul, add_smul, eig]
-  let ψE : Fin n → EuclideanSpace ℂ (Fin D) := fun i => WithLp.toLp 2 (ψ i)
-  let c : Fin n → s → ℂ := fun i a => inner ℂ (b a) (ψE i)
-  have hcoeff (i j : Fin n) (v : EuclideanSpace ℂ (Fin D)) (a : s) :
-      inner ℂ (b a) (Matrix.toEuclideanLin (M i j) v) = eig a i j * inner ℂ (b a) v := by
-    let v' : EuclideanSpace ℂ (Fin D) := ∑ x, inner ℂ (b x) v • b x
-    have hv' : v' = v := by
-      simpa only using b.sum_repr' v
-    calc
-      inner ℂ (b a) (Matrix.toEuclideanLin (M i j) v)
-          = inner ℂ (b a) (Matrix.toEuclideanLin (M i j) v') := by rw [← hv']
-      _ = inner ℂ (b a) (∑ x, (inner ℂ (b x) v * eig x i j) • b x) := by
-            rw [show v' = ∑ x, inner ℂ (b x) v • b x by rfl, map_sum]
-            apply congrArg (inner ℂ (b a))
-            apply Finset.sum_congr rfl
-            intro x _
-            rw [map_smul, hMb x i j, smul_smul]
-      _ = inner ℂ (b a) v * eig a i j := by
-            simpa only using Orthonormal.inner_right_fintype (hv := b.orthonormal)
-              (l := fun x => inner ℂ (b x) v * eig x i j) a
-      _ = eig a i j * inner ℂ (b a) v := by ring
-  have hformTerm (i j : Fin n) :
-      star (ψ i) ⬝ᵥ (M i j).mulVec (ψ j) =
-        inner ℂ (ψE i) (Matrix.toEuclideanLin (M i j) (ψE j)) := by
-    simp only [dotProduct_comm, Matrix.toLpLin_toLp, Matrix.toLin'_apply,
-      EuclideanSpace.inner_eq_star_dotProduct, ψE]
-  have hterm (i j : Fin n) :
-      inner ℂ (ψE i) (Matrix.toEuclideanLin (M i j) (ψE j)) =
-        ∑ a : s, starRingEnd ℂ (c i a) * c j a * eig a i j := by
-    calc
-      inner ℂ (ψE i) (Matrix.toEuclideanLin (M i j) (ψE j))
-          = ∑ a : s, inner ℂ (ψE i) (b a) * inner ℂ (b a)
-              (Matrix.toEuclideanLin (M i j) (ψE j)) := by
-              symm
-              exact b.sum_inner_mul_inner (ψE i) (Matrix.toEuclideanLin (M i j) (ψE j))
-      _ = ∑ a : s, starRingEnd ℂ (c i a) * (eig a i j * c j a) := by
-            have hleft (a : s) : inner ℂ (ψE i) (b a) = starRingEnd ℂ (c i a) := by
-              simp only [inner_conj_symm, c]
-            have hright (a : s) :
-                inner ℂ (b a) (Matrix.toEuclideanLin (M i j) (ψE j)) = eig a i j * c j a := by
-              simpa only [c] using hcoeff i j (ψE j) a
-            apply Finset.sum_congr rfl
-            intro a _
-            rw [hleft a, hright a]
-      _ = ∑ a : s, starRingEnd ℂ (c i a) * c j a * eig a i j := by
-            apply Finset.sum_congr rfl
-            intro a _
-            ring
-  have hrewrite :
-      ∑ i : Fin n, ∑ j : Fin n, inner ℂ (ψE i) (Matrix.toEuclideanLin (M i j) (ψE j)) =
-        ∑ a : s, ∑ i : Fin n, ∑ j : Fin n, starRingEnd ℂ (c i a) * c j a * eig a i j := by
-    calc
-      ∑ i : Fin n, ∑ j : Fin n, inner ℂ (ψE i) (Matrix.toEuclideanLin (M i j) (ψE j))
-          = ∑ i : Fin n, ∑ j : Fin n, ∑ a : s, starRingEnd ℂ (c i a) * c j a * eig a i j := by
-              simp_rw [hterm]
-      _ = ∑ i : Fin n, ∑ a : s, ∑ j : Fin n, starRingEnd ℂ (c i a) * c j a * eig a i j := by
-            apply Finset.sum_congr rfl
-            intro i _
-            rw [Finset.sum_comm]
-      _ = ∑ a : s, ∑ i : Fin n, ∑ j : Fin n, starRingEnd ℂ (c i a) * c j a * eig a i j := by
-            rw [Finset.sum_comm]
-  have heigScalar (a : s) (i j : Fin n) :
-      star (b a).ofLp ⬝ᵥ (M i j).mulVec (b a).ofLp = eig a i j := by
-    have hinner : inner ℂ (b a) (Matrix.toEuclideanLin (M i j) (b a)) = eig a i j := by
-      rw [hMb a i j]
-      simp only [inner_smul_right, inner_self_eq_norm_sq_to_K, OrthonormalBasis.norm_eq_one,
-        coe_algebraMap, ofReal_one, one_pow, mul_one]
-    simpa only [dotProduct_comm, EuclideanSpace.inner_eq_star_dotProduct, Matrix.ofLp_toLpLin,
-      Matrix.toLin'_apply] using hinner
-  have hnonneg :
-      0 ≤ ∑ a : s, ∑ i : Fin n, ∑ j : Fin n, starRingEnd ℂ (c i a) * c j a * eig a i j := by
-    apply Finset.sum_nonneg
-    intro a _
-    have hs := hscalar (fun i => c i a) (b a).ofLp
-    convert hs using 1
-    apply Finset.sum_congr rfl
-    intro i _
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [heigScalar a i j]
-  calc
-    0 ≤ ∑ a : s, ∑ i : Fin n, ∑ j : Fin n, starRingEnd ℂ (c i a) * c j a * eig a i j :=
-      hnonneg
-    _ = ∑ i : Fin n, ∑ j : Fin n, inner ℂ (ψE i) (Matrix.toEuclideanLin (M i j) (ψE j)) := by
-      rw [← hrewrite]
-    _ = ∑ i : Fin n, ∑ j : Fin n, star (ψ i) ⬝ᵥ (M i j).mulVec (ψ j) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [← hformTerm i j]
+  exact blockForm_nonneg_of_orthonormalBasis_eigenvectors M b eig hMb hscalar ψ
 
 theorem quadraticForm_nonneg_of_isPositiveMap_of_commuting_images
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
@@ -596,8 +610,8 @@ private theorem blockPositive_bipartiteSlice_omegaProj [NeZero D] :
       (Matrix.bipartiteSlice (Matrix.omegaProj D) i j).mulVec (ψ j) =
       (D : ℂ)⁻¹ * (starRingEnd ℂ (ψ i i) * ψ j j) := by
     intro i j
-    rw [ChoiJamiolkowski.omegaSlice_eq_single,
-      ChoiJamiolkowski.omegaCoeff_eq_inv (Nat.pos_of_ne_zero (NeZero.ne D)),
+    rw [MaximallyEntangled.omegaSlice_eq_single,
+      MaximallyEntangled.omegaCoeff_eq_inv (Nat.pos_of_ne_zero (NeZero.ne D)),
       Matrix.single_mulVec]
     simp only [dotProduct, Function.update_apply, Pi.zero_apply, mul_ite, mul_zero,
       Finset.sum_ite_eq', mem_univ, ite_true, Pi.star_apply, one_div, RCLike.star_def]

@@ -315,27 +315,6 @@ theorem omegaVec_vecMul_one_sub_omegaProj :
 
 end Matrix
 
-namespace ChoiJamiolkowski
-
-variable {D : ℕ}
-
-/-- Compatibility bridge to the dimension-neutral maximally-entangled slice lemma. -/
-theorem omegaSlice_eq_single (i₂ j₂ : Fin D) :
-    Matrix.bipartiteSlice (Matrix.omegaProj D) i₂ j₂ =
-      Matrix.single i₂ j₂
-        (((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) *
-          star ((1 : ℂ) / ((D : ℝ).sqrt : ℂ))) :=
-  MaximallyEntangled.omegaSlice_eq_single i₂ j₂
-
-/-- Compatibility bridge to the dimension-neutral omega normalization lemma. -/
-theorem omegaCoeff_eq_inv (hd : 0 < D) :
-    (((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) *
-      star ((1 : ℂ) / ((D : ℝ).sqrt : ℂ))) =
-      1 / (D : ℂ) :=
-  MaximallyEntangled.omegaCoeff_eq_inv hd
-
-end ChoiJamiolkowski
-
 section SwapTrace
 
 /-!

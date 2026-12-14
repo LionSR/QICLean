@@ -34,7 +34,8 @@ theorem choiMatrix_eq_kronecker_of_eq_trace_smul {D : ℕ} [NeZero D]
     (hT : ∀ X, T X = Matrix.trace (L * X) • R) :
     choiMatrix T = (D : ℂ)⁻¹ • (R ⊗ₖ Lᵀ) := by
   ext ⟨i, j⟩ ⟨k, l⟩
-  rw [choiMatrix_apply, omegaSlice_eq_single, omegaCoeff_eq_inv (NeZero.pos D), hT]
+  rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
+    MaximallyEntangled.omegaCoeff_eq_inv (NeZero.pos D), hT]
   simp [Matrix.trace_mul_single, Matrix.kroneckerMap_apply, mul_comm, mul_left_comm,
     mul_assoc]
 

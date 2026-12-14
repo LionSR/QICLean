@@ -117,7 +117,7 @@ theorem choiMatrix_tEta [NeZero D] (η : ℝ) :
   rcases y with ⟨j, b⟩
   by_cases hij : i = j <;> by_cases hab : a = b <;>
     by_cases hia : i = a <;> by_cases hjb : j = b <;>
-      simp_all [choiMatrix_apply, Matrix.tEta, omegaSlice_eq_single,
+      simp_all [choiMatrix_apply, Matrix.tEta, MaximallyEntangled.omegaSlice_eq_single,
         Matrix.omegaProj_apply, Matrix.omegaVec_apply, eq_comm]
 
 end ChoiJamiolkowski

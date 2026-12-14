@@ -158,7 +158,7 @@ theorem choiMatrix_environmentEffectMap [NeZero d]
   have hd : 0 < d := NeZero.pos d
   let c : ℂ := (1 : ℂ) / ((d : ℝ).sqrt : ℂ)
   have hcc : c * star c = 1 / (d : ℂ) := by
-    simpa [c] using ChoiJamiolkowski.omegaCoeff_eq_inv (D := d) hd
+    simpa [c] using MaximallyEntangled.omegaCoeff_eq_inv (d := d) hd
   ext ⟨a, i⟩ ⟨b, j⟩
   rw [ChoiRectangular.choiMatrix_apply,
     MaximallyEntangled.omegaSlice_eq_single (d := d) i j]

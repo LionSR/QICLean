@@ -169,7 +169,7 @@ theorem choiMatrix_eq_sum_vecMulVec_of_kraus {r : ℕ}
   let c : ℂ := (1 : ℂ) / ((d : ℝ).sqrt : ℂ)
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
   rw [ChoiRectangular.choiMatrix_apply, hT,
-    ChoiJamiolkowski.omegaSlice_eq_single (D := d) i₂ j₂,
+    MaximallyEntangled.omegaSlice_eq_single (d := d) i₂ j₂,
     Matrix.sum_apply i₁ j₁, Matrix.sum_apply (i₁, i₂) (j₁, j₂)]
   change ∑ x : Fin r,
       (K x * Matrix.single i₂ j₂ (c * star c) * (K x)ᴴ) i₁ j₁ =

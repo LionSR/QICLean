@@ -274,10 +274,7 @@ def pass_throughs(sources: Mapping[str, str]) -> dict[str, str]:
 # Existing pass-throughs only, by full declaration name.  Never add an entry:
 # use the original declaration at the call site.
 PASS_THROUGH: frozenset[str] = frozenset({
-    "ChoiJamiolkowski.omegaCoeff_eq_inv",
-    "ChoiJamiolkowski.omegaSlice_eq_single",
     "Entropy.QuantumMarkovDecomposition",
-    "Entropy.eq_of_forall_trace_mul_eq",
     "Entropy.inner_toEuclideanLin_eq_trace",
     "Entropy.strongSubadditivity",
     "Kraus.cumulativeSpan_eq_top",
@@ -295,7 +292,6 @@ PASS_THROUGH: frozenset[str] = frozenset({
     "Matrix.gram_conj_eq_gram_conj_of_dressed_adjoint",
     "Matrix.traceLeft",
     "Matrix.traceLeft_kronecker",
-    "Matrix.traceNorm",
     "Matrix.traceNorm_eq_re_trace_sqrt",
     "Matrix.traceRight",
     "Matrix.trace_directSumDiagonalEmbedding",
