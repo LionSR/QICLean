@@ -610,21 +610,6 @@ Theorem~\ref{thm:trace_norm_abs}.
     by the same lemma, since $\Id-C\geq0$.
 \end{proof}
 
-\begin{lemma}[Positive maps preserve hermiticity]
-    \label{lem:positive_map_hermitian}
-    \lean{Matrix.isHermitian_map_of_positive}
-    \leanok
-    \uses{def:positive_map}
-    If $T:\MN{D}\to\MN{D'}$ is a positive linear map and $H\in\MN{D}$ is
-    Hermitian, then $T(H)$ is Hermitian.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:positive_map}
-    Write $H=H^+-H^-$ with $H^\pm\geq0$. Then $T(H)=T(H^+)-T(H^-)$ is a
-    difference of positive semidefinite matrices, hence Hermitian.
-\end{proof}
-
 \begin{lemma}[Common projection estimate]
     \label{lem:posPart_support_projection_estimate}
     \lean{Matrix.re_trace_posPart_map_le_aux}
@@ -636,7 +621,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:positive_map_hermitian,
+    \uses{thm:positive_map_preserves_hermitian,
         lem:psd_trace_pairing_bounds,
         lem:positive_part_support_projection}
     Let $\Pi_+$ be the support projection of $(TH)^+$ from
@@ -649,8 +634,8 @@ Theorem~\ref{thm:trace_norm_abs}.
                     & \leq \tr[\Pi_+ T(H^+)] \notag                  \\
                     & \leq \tr[T(H^+)] ,
     \end{align}
-    using Lemmas~\ref{lem:psd_trace_pairing_bounds}
-    and~\ref{lem:positive_map_hermitian}.
+    using Lemma~\ref{lem:psd_trace_pairing_bounds}
+    and Theorem~\ref{thm:positive_map_preserves_hermitian}.
 \end{proof}
 
 \begin{lemma}[Positive-part trace estimate]
@@ -685,7 +670,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{proof}\leanok
     \uses{lem:trace_norm_jordan, lem:positive_part_trace_estimate,
-        lem:positive_map_hermitian}
+        thm:positive_map_preserves_hermitian}
     Write $H=P_+-P_-$ and $T(H)=Q_+-Q_-$ for the Jordan decompositions.
     Applying Lemma~\ref{lem:positive_part_trace_estimate} to $H$ and to
     $-H$ gives $\tr[Q_+]\leq\tr[P_+]$ and
@@ -1024,7 +1009,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:positive_map_hermitian, lem:scaled_posPart_trace_estimate, lem:trace_norm_jordan}
+    \uses{thm:positive_map_preserves_hermitian, lem:scaled_posPart_trace_estimate, lem:trace_norm_jordan}
     Same argument as Theorem~\ref{thm:trace_norm_contractivity}: apply
     Lemma~\ref{lem:scaled_posPart_trace_estimate} to $H$ and $-H$, then
     sum using the Jordan trace-norm formula.
@@ -1235,7 +1220,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{proof}\leanok
     \uses{thm:scalar_choi_traceless_contraction,thm:eigenvalue_bound_traceless_hermitian,
-        lem:positive_map_hermitian}
+        thm:positive_map_preserves_hermitian}
     For $D=0$ there is no eigenvector and $\mu=0\le1$. Otherwise
     the scalar Choi estimate gives a nonnegative contraction factor
     $q=1-D^2c$ on traceless Hermitian matrices. Complete positivity
@@ -3016,7 +3001,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{def:positive_matrix_map_projective_diameter}
     \lean{Matrix.positiveMapProjectiveDiameter}
     \leanok
-    \uses{def:hermitian_psd_cone,def:extended_projective_diameter,lem:positive_map_hermitian}
+    \uses{def:hermitian_psd_cone,def:extended_projective_diameter,thm:positive_map_preserves_hermitian}
     A positive linear map $T$ sends Hermitian matrices to Hermitian
     matrices. Its projective diameter is the diameter of the resulting
     real-linear map between the Hermitian positive-semidefinite cones.
@@ -3612,7 +3597,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     eigenvalues are strictly inside the unit disc.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:positive_map_hermitian,thm:trace_norm_contraction_projective_diameter,
+    \uses{thm:positive_map_preserves_hermitian,thm:trace_norm_contraction_projective_diameter,
         thm:eigenvalue_bound_traceless_hermitian}
     Apply the spectral bound on traceless Hermitian matrices with the
     projective diameter factor. For finite $\Delta$ it satisfies
@@ -3631,7 +3616,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     $TX=X$, so there is no nontrivial length-two Jordan chain at one.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:positive_map_hermitian,thm:trace_norm_contraction_projective_diameter,
+    \uses{thm:positive_map_preserves_hermitian,thm:trace_norm_contraction_projective_diameter,
         thm:eigenvalue_bound_traceless_hermitian}
     In the first case $X-\tr(X)\sigma$ is fixed and traceless. If
     nonzero, its eigenvalue one would satisfy $1\le k(\Delta)<1$.
@@ -3673,7 +3658,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     The second norm tends to zero at finite projective diameter.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:positive_map_hermitian,thm:trace_norm_contraction_projective_diameter,
+    \uses{thm:positive_map_preserves_hermitian,thm:trace_norm_contraction_projective_diameter,
         thm:trace_norm_powers_traceless_hermitian}
     The differences $A-B$ and $X-\tr(X)\sigma$ are traceless.
     Apply the Hermitian power estimate to the first and the complex

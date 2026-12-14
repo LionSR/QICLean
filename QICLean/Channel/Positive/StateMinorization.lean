@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import QICLean.Algebra.PartialTrace
 import QICLean.Channel.Positive.TraceMemoryCoefficient
 import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Channel.TraceNormContractivity
 
 /-!
 # State-level Markov–Dobrushin minorization

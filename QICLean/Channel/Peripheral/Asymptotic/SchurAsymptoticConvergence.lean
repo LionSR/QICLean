@@ -6,7 +6,7 @@ Authors: Sirui Lu
 import QICLean.Spectral.Jordan.UnitarySchurTriangularization
 import QICLean.Spectral.Radius.UpperTriangularBound
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Channel.TraceNormContractivity
 import QICLean.Analysis.TraceNorm.Variational
 import QICLean.Channel.Determinant.Bound
 import QICLean.Channel.FixedPoint.Stationary.StationaryStates
@@ -267,8 +267,8 @@ theorem IsPositiveMap.hilbertSchmidtOperatorNorm_le_sqrt_dim
   obtain ⟨H, K, hH, hK, rfl⟩ :=
     Matrix.exists_isHermitian_eq_add_smul_I X
   rw [map_add, map_smul]
-  have hTH : (T H).IsHermitian := Matrix.isHermitian_map_of_positive hPos hH
-  have hTK : (T K).IsHermitian := Matrix.isHermitian_map_of_positive hPos hK
+  have hTH : (T H).IsHermitian := hPos.map_isHermitian hH
+  have hTK : (T K).IsHermitian := hPos.map_isHermitian hK
   apply (sq_le_sq₀ (norm_nonneg _)
     (mul_nonneg (Real.sqrt_nonneg D) (norm_nonneg _))).mp
   rw [frobenius_norm_sq_add_smul_I_of_isHermitian hTH hTK,

@@ -3,9 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Radius.TraceNormEigenvalueBound
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
 import QICLean.Channel.Choi.Rectangular
+import QICLean.Channel.TraceNormContractivity
+import QICLean.Channel.TraceNormEigenvalueBound
 
 /-!
 # Channel spectrum versus Jamiołkowski spectrum
@@ -176,7 +176,7 @@ theorem traceNorm_map_sub_map_le_of_choi_domination
     -- Step 1: construct T' = tracePrepareMap Y
     set T' := tracePrepareMap (α := Fin D) Y with hT'_def
     -- T' is trace-preserving (since tr Y = 1)
-    have htrT' : ∀ X : Matrix (Fin D) (Fin D) ℂ, (T' X).trace = X.trace := by
+    have htrT' : IsTracePreservingMap T' := by
       intro X
       rw [hT'_def, tracePrepareMap_trace, hYtr, mul_one]
     -- T' is Hermiticity-preserving
@@ -222,9 +222,8 @@ theorem traceNorm_map_sub_map_le_of_choi_domination
     have hCP_diff : IsKrausCP (T - (ε : ℂ) • T') :=
       (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef (T - (ε : ℂ) • T')).mpr hchoi_diff_pos
     -- Hence T - ε·T' preserves PSD (positive map)
-    have hpos_diff : ∀ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosSemidef →
-        ((T - (ε : ℂ) • T') ρ).PosSemidef :=
-      fun ρ hρ => hCP_diff.map_posSemidef hρ
+    have hpos_diff : IsPositiveMap (T - (ε : ℂ) • T') :=
+      hCP_diff.isPositiveMap
     -- Step 5: apply the quantum Doeblin theorem
     exact traceNorm_map_sub_map_le_of_doeblin htrT htrT' hhermT hhermT' hT'_form
       hε_nonneg hpos_diff h₁ h₂ h₁tr h₂tr
@@ -285,8 +284,7 @@ theorem traceNorm_map_le_of_smul_one_le_choiMatrix [NeZero D]
   have hCP : IsKrausCP S := by
     rw [ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef, hchoiS]
     exact Matrix.le_iff.mp hc
-  have hpos : ∀ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosSemidef → (S ρ).PosSemidef :=
-    fun ρ hρ => hCP.map_posSemidef hρ
+  have hpos : IsPositiveMap S := hCP.isPositiveMap
   have hscale : ∀ ρ : Matrix (Fin D) (Fin D) ℂ,
       (S ρ).trace = ((1 - (D : ℝ) ^ 2 * c : ℝ) : ℂ) * ρ.trace := by
     intro ρ
@@ -329,7 +327,7 @@ theorem subperipheralModulus_le_of_smul_one_le_choiMatrix
   have : NeZero D := ⟨hDpos.ne'⟩
   obtain ⟨hq, hcontr⟩ := traceNorm_map_le_of_smul_one_le_choiMatrix htr hc
   exact subperipheralModulus_le_of_traceNorm_contracts
-    (fun X hX => isHermitian_map_of_positive (fun A hA => hCP.map_posSemidef hA) hX)
+    (fun _ hX => hCP.isPositiveMap.map_isHermitian hX)
     htr hq (by simpa only [rectangularTraceNorm_square] using hcontr)
 
 /-- The Choi matrix of a map with a Kraus representation is positive

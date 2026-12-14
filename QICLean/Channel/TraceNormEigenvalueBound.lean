@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu, QICLean contributors
 -/
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Channel.Basic
 import QICLean.Spectral.Radius.SubperipheralSpectrum
 
 /-!
@@ -37,7 +38,7 @@ private theorem trace_matrixHermitianPart_eq_zero {X : Mat} (h : X.trace = 0) :
 with the same rate, since the maps preserve Hermiticity and trace. -/
 theorem rectangularTraceNorm_pow_apply_le_of_contracts_traceless_hermitian
     {T : Module.End ℂ Mat} (hherm : ∀ X : Mat, X.IsHermitian → (T X).IsHermitian)
-    (htr : ∀ X : Mat, (T X).trace = X.trace) {q : ℝ} (hq : 0 ≤ q)
+    (htr : IsTracePreservingMap T) {q : ℝ} (hq : 0 ≤ q)
     (hcontr : ∀ H : Mat, H.IsHermitian → H.trace = 0 →
       rectangularTraceNorm (T H) ≤ q * rectangularTraceNorm H)
     (n : ℕ) {H : Mat} (hH : H.IsHermitian) (hH₀ : H.trace = 0) :
@@ -61,7 +62,7 @@ theorem rectangularTraceNorm_pow_apply_le_of_contracts_traceless_hermitian
 exponential rate, up to a dimension-independent factor of two. -/
 theorem rectangularTraceNorm_pow_apply_le_of_contracts_traceless
     {T : Module.End ℂ Mat} (hherm : ∀ X : Mat, X.IsHermitian → (T X).IsHermitian)
-    (htr : ∀ X : Mat, (T X).trace = X.trace) {q : ℝ} (hq : 0 ≤ q)
+    (htr : IsTracePreservingMap T) {q : ℝ} (hq : 0 ≤ q)
     (hcontr : ∀ H : Mat, H.IsHermitian → H.trace = 0 →
       rectangularTraceNorm (T H) ≤ q * rectangularTraceNorm H)
     (n : ℕ) {X : Mat} (hX : X.trace = 0) :
@@ -96,7 +97,7 @@ theorem rectangularTraceNorm_pow_apply_le_of_contracts_traceless
 is at most the uniform contraction factor on traceless Hermitian matrices. -/
 theorem norm_le_of_traceless_eigenvector_of_traceNorm_contracts
     {T : Module.End ℂ Mat} (hherm : ∀ X : Mat, X.IsHermitian → (T X).IsHermitian)
-    (htr : ∀ X : Mat, (T X).trace = X.trace) {q : ℝ} (hq : 0 ≤ q)
+    (htr : IsTracePreservingMap T) {q : ℝ} (hq : 0 ≤ q)
     (hcontr : ∀ H : Mat, H.IsHermitian → H.trace = 0 →
       rectangularTraceNorm (T H) ≤ q * rectangularTraceNorm H)
     {z : ℂ} {X : Mat} (hX : T.HasEigenvector z X) (hXtr : X.trace = 0) :
@@ -122,7 +123,7 @@ than one traceless. The contraction bound therefore applies to every
 such eigenvalue, without a prior subperipheral assumption. -/
 theorem norm_le_of_ne_one_eigenvalue_of_traceNorm_contracts
     {T : Module.End ℂ Mat} (hherm : ∀ X : Mat, X.IsHermitian → (T X).IsHermitian)
-    (htr : ∀ X : Mat, (T X).trace = X.trace) {q : ℝ} (hq : 0 ≤ q)
+    (htr : IsTracePreservingMap T) {q : ℝ} (hq : 0 ≤ q)
     (hcontr : ∀ H : Mat, H.IsHermitian → H.trace = 0 →
       rectangularTraceNorm (T H) ≤ q * rectangularTraceNorm H)
     {z : ℂ} (hz : z ≠ 1) (heig : T.HasEigenvalue z) : ‖z‖ ≤ q := by
@@ -137,7 +138,7 @@ theorem norm_le_of_ne_one_eigenvalue_of_traceNorm_contracts
 for an empty subperipheral spectrum. -/
 theorem subperipheralModulus_le_of_traceNorm_contracts
     {T : Module.End ℂ Mat} (hherm : ∀ X : Mat, X.IsHermitian → (T X).IsHermitian)
-    (htr : ∀ X : Mat, (T X).trace = X.trace) {q : ℝ} (hq : 0 ≤ q)
+    (htr : IsTracePreservingMap T) {q : ℝ} (hq : 0 ≤ q)
     (hcontr : ∀ H : Mat, H.IsHermitian → H.trace = 0 →
       rectangularTraceNorm (T H) ≤ q * rectangularTraceNorm H) :
     T.subperipheralModulus ≤ q := by

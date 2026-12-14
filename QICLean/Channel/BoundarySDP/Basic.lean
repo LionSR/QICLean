@@ -7,7 +7,7 @@ import QICLean.Channel.Gluing.CompressedBoundary
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Analysis.TraceInequality.TraceCompression
 import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Channel.Choi.TraceNormNet
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Algebra.Unitary.MatrixIsometryEntries

@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Analysis.Optimization.SemidefiniteProgram
 import QICLean.Analysis.Order.DensityMatrix
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!

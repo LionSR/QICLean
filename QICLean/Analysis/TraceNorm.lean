@@ -11,6 +11,7 @@ Authors: QICLean contributors
 import QICLean.Analysis.TraceNorm.BlockDiagonal
 import QICLean.Analysis.TraceNorm.ColumnSelection
 import QICLean.Analysis.TraceNorm.CoordinateBlockPinching
+import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
 import QICLean.Analysis.TraceNorm.OffDiagonalHermitianDouble
 import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
@@ -29,7 +30,6 @@ import QICLean.Analysis.TraceNorm.SubmatrixTraceNorm
 import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 import QICLean.Analysis.TraceNorm.TraceDistance
 import QICLean.Analysis.TraceNorm.TraceNormAbs
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
 import QICLean.Analysis.TraceNorm.UnitDyadTesting
 import QICLean.Analysis.TraceNorm.Variational
 import QICLean.Analysis.TraceNorm.WeightedBlockCombination

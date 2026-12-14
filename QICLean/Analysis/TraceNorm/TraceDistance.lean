@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Algebra.PartialTrace
 
 /-!
@@ -39,7 +39,7 @@ under the Apache License 2.0, file
 `traceDistance` and `traceDistance_parts`. Modifications: the trace-equality
 hypothesis is on the complex trace, and the two parts are separate theorems.
 The other results are new, following Wolf's projection argument for
-Theorem 8.16 as formalized in `QICLean/Analysis/Norm/TraceNormContractivity.lean`.
+Theorem 8.16 as formalized in `QICLean/Channel/TraceNormContractivity.lean`.
 
 ## References
 

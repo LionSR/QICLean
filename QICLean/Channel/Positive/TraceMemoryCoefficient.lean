@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import QICLean.Analysis.TraceNorm.TraceDistance
 import QICLean.Channel.Positive.TraceNormContractionCoefficient
+import QICLean.Channel.TraceNormContractivity
 
 /-!
 # Trace-memory coefficient

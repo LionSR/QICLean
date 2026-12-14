@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Analysis.Real.ChebyshevFilter
 import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Spectral.Filter.Gaussian.SpectralGap
 
 /-!

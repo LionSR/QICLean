@@ -58,6 +58,8 @@ import QICLean.Channel.Recovery
 import QICLean.Channel.Schmidt
 import QICLean.Channel.Schwarz
 import QICLean.Channel.Semigroup
+import QICLean.Channel.TraceNormContractivity
+import QICLean.Channel.TraceNormEigenvalueBound
 import QICLean.Channel.TransferMatrix
 import QICLean.Channel.Twirl
 import QICLean.Channel.Wigner

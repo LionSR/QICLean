@@ -7,7 +7,7 @@ import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Analysis.Order.LowEnergyPerturbation
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # The affine filter on the full isolated ground space
