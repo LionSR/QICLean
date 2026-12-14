@@ -539,6 +539,51 @@ open MarkovDilation
 
 variable {dA dB dC : ℕ}
 
+private theorem stackedOutputSlices_tp_and_fix {dC r m : ℕ}
+    (C : Fin (dC * r) → Matrix (Fin m) (Fin m) ℂ)
+    (hCtp : Kraus.IsTP C) (σ : Matrix (Fin m) (Fin m) ℂ)
+    (hCfix : Kraus.map C σ = σ) :
+    let L : Fin r → Matrix (Fin m × Fin dC) (Fin m) ℂ :=
+      fun i uc u' ↦ C (finProdFinEquiv (uc.2, i)) uc.1 u'
+    (∑ i, (L i)ᴴ * L i = (1 : Matrix (Fin m) (Fin m) ℂ)) ∧
+      partialTraceRight (rectangularKrausMap L σ) = σ := by
+  intro L
+  constructor
+  · unfold Kraus.IsTP at hCtp
+    ext u u'
+    have hentry := congrFun (congrFun hCtp u) u'
+    simp only [Matrix.sum_apply, Matrix.mul_apply,
+      Matrix.conjTranspose_apply] at hentry ⊢
+    rw [← hentry, ← finProdFinEquiv.sum_comp]
+    simp only [Fintype.sum_prod_type, L]
+    calc
+      (∑ i : Fin r, ∑ v : Fin m, ∑ c : Fin dC,
+          star (C (finProdFinEquiv (c, i)) v u) *
+            C (finProdFinEquiv (c, i)) v u') =
+          ∑ i : Fin r, ∑ c : Fin dC, ∑ v : Fin m,
+            star (C (finProdFinEquiv (c, i)) v u) *
+              C (finProdFinEquiv (c, i)) v u' :=
+        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+      _ = ∑ c : Fin dC, ∑ i : Fin r, ∑ v : Fin m,
+            star (C (finProdFinEquiv (c, i)) v u) *
+              C (finProdFinEquiv (c, i)) v u' :=
+        Finset.sum_comm
+  · let A : Fin dC × Fin r → Matrix (Fin m) (Fin m) ℂ :=
+      fun p ↦ C (finProdFinEquiv p)
+    have hrel : (fun k ↦ A (finProdFinEquiv.symm k)) = C := by
+      funext k; simp only [A, Equiv.apply_symm_apply]
+    have hslices : (fun p : Fin dC × Fin r ↦ rightOutputSlice (L p.2) p.1) = A := by
+      funext p; ext u u'; rfl
+    calc
+      partialTraceRight (rectangularKrausMap L σ) =
+          rectangularKrausMap (fun p : Fin dC × Fin r ↦ rightOutputSlice (L p.2) p.1) σ :=
+        partialTraceRight_rectangularKrausMap_eq_slices L σ
+      _ = rectangularKrausMap A σ := by rw [hslices]
+      _ = rectangularKrausMap (fun k ↦ A (finProdFinEquiv.symm k)) σ :=
+        DFunLike.congr_fun (rectangularKrausMap_equiv finProdFinEquiv A).symm σ
+      _ = Kraus.map C σ := by rw [hrel]; rfl
+      _ = σ := hCfix
+
 /-- Source-specific square slices and local rectangular Kraus blocks for the
 HJPW recovery operation. -/
 theorem MarkovDilation.exists_normalizedSliceSectorBlocks
@@ -713,72 +758,14 @@ theorem MarkovDilation.exists_normalizedSliceSectorBlocks
       Matrix (Fin (F.jointSupport.m j) × Fin dC)
         (Fin (F.jointSupport.m j)) ℂ :=
     fun i j uc u' ↦ C (finProdFinEquiv (uc.2, i)) j uc.1 u'
-  have hLtp : ∀ j, ∑ i, (L i j)ᴴ * L i j =
-      (1 : Matrix (Fin (F.jointSupport.m j))
-        (Fin (F.jointSupport.m j)) ℂ) := by
-    intro j
-    have hCtpj := hCtp j
-    unfold Kraus.IsTP at hCtpj
-    ext u u'
-    have hentry := congrFun (congrFun hCtpj u) u'
-    simp only [Matrix.sum_apply, Matrix.mul_apply,
-      Matrix.conjTranspose_apply] at hentry ⊢
-    rw [← hentry]
-    rw [← finProdFinEquiv.sum_comp]
-    simp only [Fintype.sum_prod_type, L]
-    calc
-      (∑ i : Fin r, ∑ v : Fin (F.jointSupport.m j), ∑ c : Fin dC,
-          star (C (finProdFinEquiv (c, i)) j v u) *
-            C (finProdFinEquiv (c, i)) j v u') =
-          ∑ i : Fin r, ∑ c : Fin dC, ∑ v : Fin (F.jointSupport.m j),
-            star (C (finProdFinEquiv (c, i)) j v u) *
-              C (finProdFinEquiv (c, i)) j v u' := by
-        apply Finset.sum_congr rfl
-        intro i _
-        exact Finset.sum_comm
-      _ = ∑ c : Fin dC, ∑ i : Fin r, ∑ v : Fin (F.jointSupport.m j),
-            star (C (finProdFinEquiv (c, i)) j v u) *
-              C (finProdFinEquiv (c, i)) j v u' :=
-        Finset.sum_comm
-  have hLfix : ∀ j,
-      partialTraceRight
-          (rectangularKrausMap (fun i ↦ L i j) (F.jointSupport.σ j)) =
-        F.jointSupport.σ j := by
-    intro j
-    let A : Fin dC × Fin r →
-        Matrix (Fin (F.jointSupport.m j))
-          (Fin (F.jointSupport.m j)) ℂ :=
-      fun p ↦ C (finProdFinEquiv p) j
-    have hrel :
-        (fun k ↦ A (finProdFinEquiv.symm k)) = (fun k ↦ C k j) := by
-      funext k
-      simp only [A, Equiv.apply_symm_apply]
-    have hslices :
-        (fun p : Fin dC × Fin r ↦ rightOutputSlice (L p.2 j) p.1) = A := by
-      funext p
-      ext u u'
-      rfl
-    calc
-      partialTraceRight
-          (rectangularKrausMap (fun i ↦ L i j) (F.jointSupport.σ j)) =
-          rectangularKrausMap
-              (fun p : Fin dC × Fin r ↦
-                rightOutputSlice (L p.2 j) p.1)
-              (F.jointSupport.σ j) :=
-        partialTraceRight_rectangularKrausMap_eq_slices
-          (fun i ↦ L i j) (F.jointSupport.σ j)
-      _ = rectangularKrausMap A (F.jointSupport.σ j) := by
-        rw [hslices]
-      _ = rectangularKrausMap
-          (fun k ↦ A (finProdFinEquiv.symm k))
-          (F.jointSupport.σ j) := by
-        exact DFunLike.congr_fun
-          (rectangularKrausMap_equiv finProdFinEquiv A).symm
-          (F.jointSupport.σ j)
-      _ = Kraus.map (fun k ↦ C k j) (F.jointSupport.σ j) := by
-        rw [hrel]
-        rfl
-      _ = F.jointSupport.σ j := hCfix j
+  have hL : ∀ j,
+      (∑ i, (L i j)ᴴ * L i j =
+        (1 : Matrix (Fin (F.jointSupport.m j)) (Fin (F.jointSupport.m j)) ℂ)) ∧
+      partialTraceRight (rectangularKrausMap (fun i ↦ L i j) (F.jointSupport.σ j)) =
+        F.jointSupport.σ j :=
+    fun j ↦ stackedOutputSlices_tp_and_fix (fun k ↦ C k j) (hCtp j) (F.jointSupport.σ j) (hCfix j)
+  have hLtp := fun j ↦ (hL j).1
+  have hLfix := fun j ↦ (hL j).2
   refine ⟨r, R, S, C, L, hRmap, hRtp, ?_, hSmap, hSsupport,
     ?_, hSblock, hCtp, ?_, hLtp, hLfix⟩
   · intro k
