@@ -36,9 +36,7 @@ noncomputable def gaugeFamily (S : Matrix (Fin D) (Fin D) ℂ)
     (A : ι → Matrix (Fin D) (Fin D) ℂ) : ι → Matrix (Fin D) (Fin D) ℂ :=
   fun i ↦ S⁻¹ * A i * S
 
-/-- Apply the two gauges to a rectangular matrix.
-
-The corresponding MPS notation is `Kraus.gaugeEigenvector`. -/
+/-- Apply the two gauges to a rectangular matrix. -/
 noncomputable def gaugeMixedEigenvector
     (SA : Matrix (Fin D₁) (Fin D₁) ℂ) (SB : Matrix (Fin D₂) (Fin D₂) ℂ)
     (X : Matrix (Fin D₁) (Fin D₂) ℂ) : Matrix (Fin D₁) (Fin D₂) ℂ :=
@@ -57,6 +55,28 @@ theorem gaugeMixedEigenvector_eq
     (X : Matrix (Fin D₁) (Fin D₂) ℂ) :
     gaugeMixedEigenvector SA SB X = SA⁻¹ * X * (SBᴴ)⁻¹ :=
   rfl
+
+private theorem sum_gaugeFamily_conjTranspose_mul_self
+    {D : ℕ} (A : ι → Matrix (Fin D) (Fin D) ℂ) (S : Matrix (Fin D) (Fin D) ℂ)
+    (hS_u : IsUnit S.det) (hSh_u : IsUnit (Sᴴ).det) (hA_tp : IsTP A) :
+    ∑ i : ι, (gaugeFamily S A i)ᴴ * (Sᴴ * S) * gaugeFamily S A i = Sᴴ * S := by
+  have hterm :
+      ∀ i : ι, (gaugeFamily S A i)ᴴ * (Sᴴ * S) * gaugeFamily S A i = Sᴴ * ((A i)ᴴ * A i) * S := by
+    intro i
+    calc
+      (gaugeFamily S A i)ᴴ * (Sᴴ * S) * gaugeFamily S A i
+          = (Sᴴ * (A i)ᴴ * (Sᴴ)⁻¹) * (Sᴴ * S) * (S⁻¹ * A i * S) := by
+              change
+                (S⁻¹ * A i * S)ᴴ * (Sᴴ * S) * (S⁻¹ * A i * S) =
+                  (Sᴴ * (A i)ᴴ * (Sᴴ)⁻¹) * (Sᴴ * S) * (S⁻¹ * A i * S)
+              simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_nonsing_inv,
+                Matrix.mul_assoc]
+      _ = Sᴴ * ((A i)ᴴ * A i) * S := by
+          simp only [Matrix.mul_assoc]
+          rw [Matrix.nonsing_inv_mul_cancel_left _ _ hSh_u,
+            Matrix.mul_nonsing_inv_cancel_left _ _ hS_u]
+  change (∑ i : ι, (A i)ᴴ * A i) = 1 at hA_tp
+  simp_rw [hterm, ← Finset.sum_mul, ← Finset.mul_sum, hA_tp, Matrix.mul_one]
 
 /-- A modulus-one mixed-map eigenvector yields intertwining relations after canonical gauges.
 
@@ -190,42 +210,10 @@ theorem gauged_intertwining_of_mixedMapLM_eigenvector
         Matrix.fromBlocks_multiply]
     exact Matrix.isStrictlyPositive_iff_posDef.mp hrhoT_strict
   have hrhoT_fix : adjointMap K rhoT = rhoT := by
-    have hAblock : ∑ i : ι, (A' i)ᴴ * (SAᴴ * SA) * (A' i) = SAᴴ * SA := by
-      have hterm :
-          ∀ i : ι,
-            (A' i)ᴴ * (SAᴴ * SA) * (A' i) = SAᴴ * ((A i)ᴴ * A i) * SA := by
-        intro i
-        calc
-          (A' i)ᴴ * (SAᴴ * SA) * (A' i)
-              = (SAᴴ * (A i)ᴴ * (SAᴴ)⁻¹) * (SAᴴ * SA) * (SA⁻¹ * A i * SA) := by
-                  change
-                    (SA⁻¹ * A i * SA)ᴴ * (SAᴴ * SA) * (SA⁻¹ * A i * SA) =
-                      (SAᴴ * (A i)ᴴ * (SAᴴ)⁻¹) * (SAᴴ * SA) * (SA⁻¹ * A i * SA)
-                  simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_nonsing_inv,
-                    Matrix.mul_assoc]
-          _ = SAᴴ * ((A i)ᴴ * A i) * SA := by
-              simp only [Matrix.mul_assoc]
-              rw [Matrix.nonsing_inv_mul_cancel_left _ _ hSAh_u,
-                Matrix.mul_nonsing_inv_cancel_left _ _ hSA_u]
-      simp_rw [hterm, ← Finset.sum_mul, ← Finset.mul_sum, hA_tp, Matrix.mul_one]
-    have hBblock : ∑ i : ι, (B' i)ᴴ * (SBᴴ * SB) * (B' i) = SBᴴ * SB := by
-      have hterm :
-          ∀ i : ι,
-            (B' i)ᴴ * (SBᴴ * SB) * (B' i) = SBᴴ * ((B i)ᴴ * B i) * SB := by
-        intro i
-        calc
-          (B' i)ᴴ * (SBᴴ * SB) * (B' i)
-              = (SBᴴ * (B i)ᴴ * (SBᴴ)⁻¹) * (SBᴴ * SB) * (SB⁻¹ * B i * SB) := by
-                  change
-                    (SB⁻¹ * B i * SB)ᴴ * (SBᴴ * SB) * (SB⁻¹ * B i * SB) =
-                      (SBᴴ * (B i)ᴴ * (SBᴴ)⁻¹) * (SBᴴ * SB) * (SB⁻¹ * B i * SB)
-                  simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_nonsing_inv,
-                    Matrix.mul_assoc]
-          _ = SBᴴ * ((B i)ᴴ * B i) * SB := by
-              simp only [Matrix.mul_assoc]
-              rw [Matrix.nonsing_inv_mul_cancel_left _ _ hSBh_u,
-                Matrix.mul_nonsing_inv_cancel_left _ _ hSB_u]
-      simp_rw [hterm, ← Finset.sum_mul, ← Finset.mul_sum, hB_tp, Matrix.mul_one]
+    have hAblock : ∑ i : ι, (A' i)ᴴ * (SAᴴ * SA) * (A' i) = SAᴴ * SA :=
+      sum_gaugeFamily_conjTranspose_mul_self A SA hSA_u hSAh_u hA_tp
+    have hBblock : ∑ i : ι, (B' i)ᴴ * (SBᴴ * SB) * (B' i) = SBᴴ * SB :=
+      sum_gaugeFamily_conjTranspose_mul_self B SB hSB_u hSBh_u hB_tp
     have hAdj : adjointMap K rhoT =
         Matrix.fromBlocks (∑ i, (A' i)ᴴ * (SAᴴ * SA) * (A' i)) 0 0
           (∑ i, (B' i)ᴴ * (SBᴴ * SB) * (B' i)) := by
@@ -294,8 +282,7 @@ theorem gauged_intertwining_of_mixedMapLM_eigenvector
     simpa [A', B', X', gaugeFamily, gaugeMixedEigenvector] using hInter2 i
 
 /-- If `A i * X = μ • X * B i` and `B` is unital, then `X * Xᴴ` is fixed by
-`mapLM A`. The corresponding MPS statement is
-`Kraus.self_mul_conjTranspose_fixed_of_intertwining`. -/
+`mapLM A`. -/
 theorem mapLM_self_mul_conjTranspose_fixed_of_intertwining
     (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)
     (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ)
@@ -339,9 +326,7 @@ theorem mapLM_self_mul_conjTranspose_fixed_of_intertwining
       simp only [IsUnital] at hB_unital
       simp only [hB_unital, Matrix.mul_one]
 
-/-- A fixed point for a gauged family gives a congruent fixed point for the original family.
-
-The corresponding MPS statement is `Kraus.ungauge_transfer_fixedPoint`. -/
+/-- A fixed point for a gauged family gives a congruent fixed point for the original family. -/
 theorem mapLM_congruence_fixedPoint_of_gauge_fixedPoint
     (A : ι → Matrix (Fin D) (Fin D) ℂ) (S σ : Matrix (Fin D) (Fin D) ℂ)
     (hS : IsUnit S.det)

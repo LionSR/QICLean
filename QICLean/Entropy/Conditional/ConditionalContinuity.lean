@@ -119,9 +119,11 @@ theorem conditional_continuity [Nonempty m] [Nonempty n]
   have hpu := (abs_le.mp hpa).2
   have hnl := (abs_le.mp hna).1
   have hnu := (abs_le.mp hna).2
-  have h₁ := conditional_add_lower hA hn
+  have h₁ : conditionalEntropy A + conditionalEntropy _ ≤ conditionalEntropy _ :=
+    conditional_superadditive hA hn
   have h₂ := conditional_add_upper hB hp
-  have h₃ := conditional_add_lower hB hp
+  have h₃ : conditionalEntropy B + conditionalEntropy _ ≤ conditionalEntropy _ :=
+    conditional_superadditive hB hp
   have h₄ := conditional_add_upper hA hn
   rw [hBt, ht.1, hsum', Real.negMulLog_one, add_zero, ← heq] at h₂
   rw [hAt, ht.2, hsum, Real.negMulLog_one, add_zero] at h₄

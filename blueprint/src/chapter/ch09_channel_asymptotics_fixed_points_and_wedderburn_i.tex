@@ -112,19 +112,6 @@ uniform in $h$.
     matrix $E_\sigma(X)$.
 \end{proof}
 
-\begin{lemma}[Image lies in adjoint fixed points]
-    \label{lem:scalar_conditional_expectation_mem_adjointFixedPoints}
-    \lean{Kraus.scalarConditionalExpectation_mem_adjointFixedPoints}
-    \leanok
-    \uses{thm:adjointMap_absorbs_scalarConditionalExpectation}
-    If $T$ is trace-preserving, then $E_\sigma(X)$ is fixed by $T^*$ for
-    every $X$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Evaluate the identity $T^*\circ E_\sigma=E_\sigma$ on $X$.
-\end{proof}
-
 \begin{lemma}[Complete positivity of the scalar conditional expectation]
     \label{thm:scalar_conditional_expectation_isCPMap}
     \lean{Kraus.scalarConditionalExpectation_isCPMap}
@@ -169,7 +156,7 @@ uniform in $h$.
     \uses{thm:scalar_conditional_expectation_isCPMap,
         thm:scalar_conditional_expectation_unital,
         thm:scalar_conditional_expectation_idempotent,
-        lem:scalar_conditional_expectation_mem_adjointFixedPoints,
+        thm:adjointMap_absorbs_scalarConditionalExpectation,
         lem:scalar_conditional_expectation_fixes_scalar}
     Complete positivity implies positivity. The evaluation formula gives
     unitality and idempotence, while trace preservation places the range in

@@ -104,11 +104,6 @@ lemma IsHermitian.smul_one_le_of_le_eigenvalues {n : Type*} [Fintype n] [Decidab
   obtain ⟨i, rfl⟩ := hx
   exact hc i
 
-/-- The eigenvectors of a Hermitian matrix are unit vectors. -/
-lemma IsHermitian.isUnitVector_eigenvectorBasis {A : Matrix (Fin d) (Fin d) ℂ}
-    (hA : A.IsHermitian) (i : Fin d) : IsUnitVector ⇑(hA.eigenvectorBasis i) :=
-  eigenvectorUnitary_isUnitVector hA i
-
 /-- A positive semidefinite matrix in positive dimension has a unit eigenvector
 with eigenvalue its operator norm. -/
 lemma PosSemidef.exists_isUnitVector_mulVec_eq_norm_smul [NeZero d]
@@ -118,7 +113,8 @@ lemma PosSemidef.exists_isUnitVector_mulVec_eq_norm_smul [NeZero d]
   have hmem := CStarAlgebra.norm_mem_spectrum_of_nonneg A hA.nonneg
   rw [hA.isHermitian.spectrum_real_eq_range_eigenvalues] at hmem
   obtain ⟨i, hi⟩ := hmem
-  refine ⟨_, hA.isHermitian.isUnitVector_eigenvectorBasis i, ?_⟩
+  refine ⟨⇑(hA.isHermitian.eigenvectorBasis i),
+    eigenvectorUnitary_isUnitVector hA.isHermitian i, ?_⟩
   rw [hA.isHermitian.mulVec_eigenvectorBasis, hi, Complex.coe_smul]
 
 /-- For a positive definite matrix in positive dimension, `‖A⁻¹‖⁻¹` is a positive
@@ -157,9 +153,9 @@ lemma PosDef.inv_norm_inv_spec [NeZero d] {A : Matrix (Fin d) (Fin d) ℂ} (hA :
             rw [inv_mul_cancel₀ hμne, one_smul]
         _ = (μ : ℂ)⁻¹ • ((μ : ℂ) • (A⁻¹ *ᵥ v)) := by rw [smul_smul]
         _ = ((μ⁻¹ : ℝ) : ℂ) • v := by rw [h1]; push_cast; rfl
+    have hv : IsUnitVector v := eigenvectorUnitary_isUnitVector hA.isHermitian k
     have hle := dotProduct_mulVec_le_of_le hA.inv.isHermitian.le_norm_smul_one v
-    rw [dotProduct_mulVec_of_mulVec_eq (hA.isHermitian.isUnitVector_eigenvectorBasis k) hAinvv,
-      dotProduct_mulVec_smul_one (hA.isHermitian.isUnitVector_eigenvectorBasis k),
+    rw [dotProduct_mulVec_of_mulVec_eq hv hAinvv, dotProduct_mulVec_smul_one hv,
       Complex.real_le_real] at hle
     exact (inv_le_comm₀ hμ hNpos).mp hle
   · have h1 : A *ᵥ (A⁻¹ *ᵥ w) = w := by rw [mulVec_mulVec, hAAinv, one_mulVec]

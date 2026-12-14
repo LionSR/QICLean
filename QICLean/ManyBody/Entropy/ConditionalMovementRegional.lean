@@ -535,7 +535,7 @@ theorem liftXU_kernelProjection_mulVec (θ : (X × U) × (P × F) → ℂ) :
   have hv : θ = coefficientVector C := rfl
   have hU : partialTraceLeft (movementMarginalXU θ) = ptrL (C * Cᴴ) := by
     rw [hv, movementMarginalXU_eq]; rfl
-  rw [hU, hv, liftXU_mulVec, one_kronecker_kernelProjection_mul]
+  rw [hU, hv, liftXU, kronecker_one_mulVec_coefficientVector, one_kronecker_kernelProjection_mul]
   funext q
   rfl
 

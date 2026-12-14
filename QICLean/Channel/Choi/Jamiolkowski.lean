@@ -176,33 +176,13 @@ theorem choiMatrix_mulRight
 
 /-! ### Choi matrix of Kraus maps -/
 
-/-- **Easy direction of Proposition 2.1** (Wolf): the Choi matrix of a Kraus map is PSD.
-
-If `T(X) = ∑ᵢ Kᵢ X Kᵢ†`, then `τ = (T ⊗ id)(|Ω⟩⟨Ω|) ≥ 0`. -/
-theorem choiMatrix_of_kraus_posSemidef {r : ℕ}
-    (K : Fin r → Matrix (Fin D) (Fin D) ℂ)
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (hT : ∀ X, T X = ∑ i : Fin r, K i * X * (K i)ᴴ) :
-    (choiMatrix T).PosSemidef :=
-  ChoiRectangular.choiMatrix_of_kraus_posSemidef K T hT
-
-/-- A Choi-matrix decomposition into rank-one outer products reconstructs a
-Kraus family indexed by the same finite type. -/
-theorem exists_kraus_of_choiMatrix_eq_sum_vecMulVec [NeZero D]
-    {ι : Type*} [Fintype ι]
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (v : ι → (Fin D × Fin D) → ℂ)
-    (hchoi : choiMatrix T = ∑ m : ι, Matrix.vecMulVec (v m) (star (v m))) :
-    ∃ K : ι → Matrix (Fin D) (Fin D) ℂ, ∀ X, T X = ∑ m : ι, K m * X * (K m)ᴴ :=
-  ChoiRectangular.exists_kraus_of_choiMatrix_eq_sum_vecMulVec v hchoi
-
 theorem projectedChoiPosSemidef_of_cp
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsCPMap T) :
     IsProjectedChoiPosSemidef T := by
   rcases hT with ⟨r, K, hK⟩
   have hchoi : (choiMatrix T).PosSemidef :=
-    choiMatrix_of_kraus_posSemidef K T hK
+    ChoiRectangular.choiMatrix_of_kraus_posSemidef K T hK
   simpa [IsProjectedChoiPosSemidef, projectedChoiMatrix,
     Matrix.omegaProj_conjTranspose (d := D)] using
     hchoi.mul_mul_conjTranspose_same
@@ -263,12 +243,6 @@ end Correspondences
 theorem choiMatrix_injective [NeZero D] :
     Function.Injective (choiMatrix (D := D)) :=
   ChoiRectangular.choiMatrix_injective
-
-theorem eq_of_choiMatrix_eq [NeZero D]
-    {T S : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hTS : choiMatrix T = choiMatrix S) :
-    T = S :=
-  ChoiRectangular.eq_of_choiMatrix_eq hTS
 
 theorem exists_cpMap_of_choi_posSemidef [NeZero D]
     {τ : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ}

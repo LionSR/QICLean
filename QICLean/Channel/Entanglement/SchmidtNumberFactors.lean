@@ -38,10 +38,6 @@ raise its rank.
   `Matrix.HasSchmidtNumberLE.tensorMapId_posSemidef''`: the only-if direction for second
   factor `d ≤ d'`, by padding the first factor up to `d'` with zeros, extending `T` by
   the corner sandwich, and restricting back to the `d × d'` corner.
-* `Matrix.tensorMapId_posSemidef_of_hasSchmidtRankLE_general` and
-  `Matrix.HasSchmidtNumberLE.tensorMapId_posSemidef_general`: square-map compatibility
-  aliases for the rectangular forward theorem, with no relation imposed between the
-  two tensor factors.
 * `Matrix.reductionCriterion_left_of_hasSchmidtNumberLE_general` and
   `Matrix.reductionCriterion_right_of_hasSchmidtNumberLE_general`: the **general
   bipartite reduction criterion** of Wolf eq. (3.18), composing the general forward
@@ -510,8 +506,7 @@ principal-corner submatrix.
 
 This lemma handles the case `d ≤ d'`, padding the first factor up to `d'`; the
 complementary case `d' ≤ d` is `tensorMapId_posSemidef_of_hasSchmidtRankLE'`, and
-the two are combined without restriction in
-`tensorMapId_posSemidef_of_hasSchmidtRankLE_general`. -/
+the general rectangular form is `tensorMapId_posSemidef_of_hasSchmidtRankLE`. -/
 theorem tensorMapId_posSemidef_of_hasSchmidtRankLE'' [NeZero d'] {n : ℕ} (h : d ≤ d')
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
     (hTpos : IsNPositiveMap n T) {ψ : Fin d × Fin d' → ℂ} (hψ : HasSchmidtRankLE n ψ) :
@@ -544,8 +539,8 @@ semidefinite; and the original ampliation is its `d × d'` principal-corner subm
 
 This lemma handles the case `d ≤ d'` (inherited from the pure-state step); the
 complementary case `d' ≤ d` is `HasSchmidtNumberLE.tensorMapId_posSemidef'`, and the
-two are combined without restriction in
-`HasSchmidtNumberLE.tensorMapId_posSemidef_general`. -/
+unrestricted rectangular statement is `HasSchmidtNumberLE.tensorMapId_posSemidef` in
+`SchmidtNumber.lean`. -/
 theorem HasSchmidtNumberLE.tensorMapId_posSemidef'' [NeZero d'] {n : ℕ} (h : d ≤ d')
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
     (hTpos : IsNPositiveMap n T)
@@ -564,43 +559,6 @@ theorem HasSchmidtNumberLE.tensorMapId_posSemidef'' [NeZero d'] {n : ℕ} (h : d
         (hasSchmidtRankLE_padFirstFactor (hψ i))
   rw [tensorMapId_padFirstFactor_submatrix h T ψ]
   exact hsq.submatrix (cornerEmbedFirst h)
-
-/-! ## The general bipartite forward step
-
-Combining the two padding directions removes every restriction relating the two
-tensor factors.  For a pure state or a state of bounded Schmidt number on a general
-bipartite system `ℂ^d ⊗ ℂ^{d'}` with first factor `d` equal to the map's dimension,
-the ampliation `(T ⊗ id)` of any `n`-positive map is positive semidefinite. -/
-
-/-- **Positive maps and entanglement, only-if direction, pure-state step, general
-bipartite second factor** (Wolf §3.2, Prop 3.4, eq. (3.18) step 1).  For a pure state
-`|ψ⟩⟨ψ|` on a general bipartite system `ℂ^d ⊗ ℂ^{d'}` with ψ of Schmidt rank at most
-`n` and first factor `d` equal to the dimension of the `n`-positive map `T`, the
-ampliation `(T ⊗ id)(|ψ⟩⟨ψ|)` is positive semidefinite, with no relation imposed
-between the two tensor factors.
-
-The source-facing theorem in `SchmidtNumber.lean` is now rectangular. This declaration
-keeps the former square-map API as a compatibility alias. -/
-theorem tensorMapId_posSemidef_of_hasSchmidtRankLE_general [NeZero d] [NeZero d'] {n : ℕ}
-    {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
-    (hTpos : IsNPositiveMap n T) {ψ : Fin d × Fin d' → ℂ} (hψ : HasSchmidtRankLE n ψ) :
-    (tensorMapId T (vecMulVec ψ (star ψ))).PosSemidef :=
-  tensorMapId_posSemidef_of_hasSchmidtRankLE hTpos hψ
-
-/-- **Positive maps and entanglement, only-if direction, general bipartite second
-factor** (Wolf §3.2, Prop 3.4, eq. (3.18) step 1).  A bipartite state on a general
-system `ℂ^d ⊗ ℂ^{d'}` of Schmidt number at most `n`, with first factor `d` equal to the
-dimension of the `n`-positive map `T`, satisfies `(T ⊗ id)(ρ) ≥ 0`, with no relation
-imposed between the two tensor factors.
-
-This square-map compatibility declaration now delegates to the rectangular forward
-theorem in `SchmidtNumber.lean`. It is retained for the reduction-criterion API below. -/
-theorem HasSchmidtNumberLE.tensorMapId_posSemidef_general [NeZero d] [NeZero d'] {n : ℕ}
-    {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
-    (hTpos : IsNPositiveMap n T)
-    {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : HasSchmidtNumberLE n ρ) :
-    (tensorMapId T ρ).PosSemidef :=
-  hρ.tensorMapId_posSemidef hTpos
 
 /-! ## The general bipartite reduction criterion (Wolf eq. (3.18))
 
@@ -621,7 +579,7 @@ density on the second factor.  No relation is imposed between the two tensor fac
 
 This is Wolf's full two-step argument over a general bipartite system: the
 Schmidt-number premise gives `(T_n ⊗ id)(ρ) ≥ 0` (step 1, the general forward step
-`HasSchmidtNumberLE.tensorMapId_posSemidef_general`), and the dimension-general
+`HasSchmidtNumberLE.tensorMapId_posSemidef`), and the dimension-general
 operator inequality `reductionCriterion_left` then yields the bound (step 2).  The only
 scope is the `n`-positivity threshold `1 ≤ n < d` of `T_n` (Wolf eq. (3.11)); the square
 restriction `d = d'` of `reductionCriterion_left_of_hasSchmidtNumberLE` is removed. -/
@@ -632,7 +590,7 @@ theorem reductionCriterion_left_of_hasSchmidtNumberLE_general [NeZero d] [NeZero
   -- `T_n` on the first factor is `n`-positive (Wolf eq. (3.11)).
   have hTpos : IsNPositiveMap n (tEta d (n : ℝ)) :=
     (isNPositiveMap_tEta_iff (by positivity) hn1 hnd).mpr (le_refl _)
-  exact reductionCriterion_left (by omega) ρ (hρ.tensorMapId_posSemidef_general hTpos)
+  exact reductionCriterion_left (by omega) ρ (hρ.tensorMapId_posSemidef hTpos)
 
 /-- **Wolf's reduction criterion (eq. (3.18)), right form, general bipartite system.**
 A bipartite state `ρ` on `ℂ^d ⊗ ℂ^{d'}` of Schmidt number at most `n` (with
@@ -668,6 +626,6 @@ theorem reductionCriterion_right_of_hasSchmidtNumberLE_general [NeZero d] [NeZer
   -- `T_n` on the swapped first factor `d'` is `n`-positive (Wolf eq. (3.11)).
   have hTpos : IsNPositiveMap n (tEta d' (n : ℝ)) :=
     (isNPositiveMap_tEta_iff (by positivity) hn1 hnd').mpr (le_refl _)
-  exact reductionCriterion_right (by omega) ρ (hswap.tensorMapId_posSemidef_general hTpos)
+  exact reductionCriterion_right (by omega) ρ (hswap.tensorMapId_posSemidef hTpos)
 
 end Matrix

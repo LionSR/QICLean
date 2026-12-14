@@ -57,7 +57,7 @@ theorem continuous_comp_unitary_mulVec_single {φ : (Ω → ℂ) → ℂ}
     (hφ : ContinuousOn φ unitSphere) (a : Ω) :
     Continuous fun U : unitaryGroup Ω ℂ => φ ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) :=
   hφ.comp_continuous (continuous_unitary_mulVec_single a) fun U =>
-    unitary_mulVec_single_mem_unitSphere U a
+    dotProduct_star_unitary_mulVec_single U a
 
 /-- **Monotonicity of the coherent measure**: for continuous real-part bounds on unit vectors,
 `Re ∫ φ dμ_σ ≤ Re ∫ ψ dμ_σ`. -/
@@ -94,7 +94,7 @@ theorem re_coherentIntegral_le {σ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ} (
   change (F U).re * (φ (θ U)).re - (F U).im * (φ (θ U)).im ≤
     (F U).re * (ψ (θ U)).re - (F U).im * (ψ (θ U)).im
   rw [hFim, zero_mul, zero_mul, sub_zero, sub_zero]
-  exact mul_le_mul_of_nonneg_left (hle _ (unitary_mulVec_single_mem_unitSphere U a)) (hFre U)
+  exact mul_le_mul_of_nonneg_left (hle _ (dotProduct_star_unitary_mulVec_single U a)) (hFre U)
 
 theorem coherentIntegral_const_mul (a : Ω) (σ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ)
     (c : ℂ) (φ : (Ω → ℂ) → ℂ) :

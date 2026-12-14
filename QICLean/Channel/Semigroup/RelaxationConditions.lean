@@ -659,7 +659,7 @@ theorem not_isReducibleQDS_of_no_blockUpperTriangular_lindblad
     (hNoBlockUT : ¬ HasBlockUpperTriangularLindblad L) :
     ¬ IsReducibleQDS L := by
   intro hReducible
-  exact hNoBlockUT (wolf_prop_7_6_three_implies_four hGKSL hReducible)
+  exact hNoBlockUT (hasBlockUpperTriangularLindblad_of_hasInvariantCompression hGKSL hReducible)
 
 /-- Wolf Corollary 7.2 condition (1): full algebra generation implies
 non-reducibility. -/

@@ -300,7 +300,7 @@ theorem hasSchmidtNumberLE_one_kronecker {A : Matrix (Fin d) (Fin d) ℂ}
   refine hasSchmidtNumberLE_sum Finset.univ fun i _ => ?_
   refine hasSchmidtNumberLE_sum Finset.univ fun j _ => ?_
   rw [vecMulVec_kronecker_vecMulVec]
-  exact hasSchmidtNumberLE_vecMulVec (hasSchmidtRankLE_one_product (a i) (b j))
+  exact hasSchmidtNumberLE_vecMulVec (schmidtRank_product_le_one (a i) (b j))
 
 /-- **Separability implies Schmidt number one** (Wolf §3.2).  A separable state is a
 finite sum of Kronecker products of positive semidefinite matrices, each of which
@@ -427,7 +427,7 @@ inherited through the maximal-overlap principle and documented in
 
 **Scope restriction (square system d = d' = D):** both tensor factors are fixed to a
 common dimension `D`, because the pure state is parametrized through the square
-maximally entangled vector (`ChoiJamiolkowski.exists_squareCompression_of_vector`).
+maximally entangled vector (`ChoiJamiolkowski.exists_compression_of_vector`).
 Wolf states the criterion for a general bipartite system `ℂ^d ⊗ ℂ^{d'}`; the
 non-square case is documented in
 `docs/paper-gaps/wolf_reduction_criterion_schmidt_premise.tex`. -/

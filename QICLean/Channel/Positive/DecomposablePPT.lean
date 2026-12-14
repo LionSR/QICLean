@@ -26,9 +26,6 @@ and nondecomposable entanglement witnesses.
 * `Matrix.tensorMapId_comp_transposeLinearMapComplex` -- ampliating a map
   precomposed with transposition equals ampliating the map itself after taking the
   first-factor partial transpose of the input.
-* `IsKrausCP.tensorMapId_posSemidef` -- the ampliation of a rectangular
-  completely positive map sends positive semidefinite bipartite matrices to
-  positive semidefinite matrices.
 * `IsDecomposablePositiveMap.tensorMapId_posSemidef_of_isPPT` -- the ampliation of
   a decomposable positive map sends PPT states to positive semidefinite matrices.
 * `not_isDecomposablePositiveMap_of_isPPT_not_tensorMapId_posSemidef` -- a PPT
@@ -69,22 +66,6 @@ theorem tensorMapId_comp_transposeLinearMapComplex
 
 end Matrix
 
-/-- The ampliation of a rectangular Kraus completely positive map sends positive
-semidefinite bipartite matrices to positive semidefinite matrices. -/
-theorem IsKrausCP.tensorMapId_posSemidef
-    {E : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hE : IsKrausCP E)
-    {ρ : Matrix (Fin d × Fin k) (Fin d × Fin k) ℂ} (hρ : ρ.PosSemidef) :
-    (Matrix.tensorMapId E ρ).PosSemidef :=
-  Matrix.tensorMapId_posSemidef_of_isKrausCP hE hρ
-
-/-- Square compatibility form of `IsKrausCP.tensorMapId_posSemidef`. -/
-theorem IsCPMap.tensorMapId_posSemidef
-    {E : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ} (hE : IsCPMap E)
-    {ρ : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ} (hρ : ρ.PosSemidef) :
-    (Matrix.tensorMapId E ρ).PosSemidef :=
-  IsKrausCP.tensorMapId_posSemidef hE hρ
-
 /-- **Decomposable maps cannot detect PPT entanglement (Wolf Ch. 3).** If `E` is a
 decomposable positive map and `ρ` is a PPT state (positive semidefinite with
 positive partial transpose), then the ampliation `(E ⊗ id)(ρ)` is positive
@@ -103,13 +84,14 @@ theorem IsDecomposablePositiveMap.tensorMapId_posSemidef_of_isPPT
     ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
     simp [Matrix.tensorMapId_apply, LinearMap.add_apply, Matrix.add_apply]
   rw [hsum]
-  have h1 : (Matrix.tensorMapId Ecp ρ).PosSemidef := hcp.tensorMapId_posSemidef hρ
+  have h1 : (Matrix.tensorMapId Ecp ρ).PosSemidef :=
+    Matrix.tensorMapId_posSemidef_of_isKrausCP hcp hρ
   have heq : Matrix.tensorMapId (Eccp.comp (Matrix.transposeLinearMapComplex (Fin d)))
       (Matrix.partialTransposeLeft ρ) = Matrix.tensorMapId Eccp ρ := by
     rw [Matrix.tensorMapId_comp_transposeLinearMapComplex Eccp (Matrix.partialTransposeLeft ρ),
       Matrix.partialTransposeLeft_partialTransposeLeft]
   have h2 : (Matrix.tensorMapId Eccp ρ).PosSemidef :=
-    heq ▸ (hccp.tensorMapId_posSemidef hPPT)
+    heq ▸ Matrix.tensorMapId_posSemidef_of_isKrausCP hccp hPPT
   exact h1.add h2
 
 /-- **Witness criterion for indecomposability (Wolf Ch. 3).** A PPT state on

@@ -112,7 +112,7 @@ theorem norm_spectatorRootChannel_sub_localRootChannel_le (K : Finset ι)
   have htG : ‖CFC.sqrt (1 - k) - CFC.sqrt (1 - ManyBody.regionExpectation K k)‖ ≤ Real.sqrt ε :=
     (norm_sqrt_one_sub_sub_le hk₁ hl₁).trans (Real.sqrt_le_sqrt hε)
   have htK : ‖CFC.sqrt k - CFC.sqrt (ManyBody.regionExpectation K k)‖ ≤ Real.sqrt ε :=
-    (norm_sqrt_sub_le hk₀ hl₀).trans (Real.sqrt_le_sqrt hε)
+    (CFC.norm_sqrt_sub_sqrt_le hk₀ hl₀).trans (Real.sqrt_le_sqrt hε)
   refine (norm_rootChannel_kronecker_sub_le _ _ _ _ B).trans ?_
   have h₁ : (‖CFC.sqrt (1 - k)‖ + ‖CFC.sqrt (1 - ManyBody.regionExpectation K k)‖) *
       ‖CFC.sqrt (1 - k) - CFC.sqrt (1 - ManyBody.regionExpectation K k)‖ ≤ 2 * Real.sqrt ε :=

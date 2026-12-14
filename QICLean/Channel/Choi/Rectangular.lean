@@ -258,12 +258,6 @@ theorem choiMatrix_injective :
   have h := congrArg mapOfChoiMatrix hTS
   simpa [mapOfChoiMatrix_choiMatrix] using h
 
-/-- Equality of Choi matrices implies equality of maps. -/
-theorem eq_of_choiMatrix_eq
-    {T S : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hTS : choiMatrix T = choiMatrix S) : T = S :=
-  choiMatrix_injective hTS
-
 end MutualInverse
 
 /-! ### The trace-pairing formula -/

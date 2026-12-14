@@ -236,11 +236,6 @@ theorem coefficientVector_eq_reshuffle_comp (D : Matrix (X × U) (P × F) ℂ) :
   rw [← coefficientVector_comp_prodProdProdComm, Function.comp_assoc,
     Equiv.self_comp_symm, Function.comp_id]
 
-omit [DecidableEq X] [DecidableEq U] in
-theorem liftXU_mulVec (T : Matrix (X × U) (X × U) ℂ) (D : Matrix (X × U) (P × F) ℂ) :
-    liftXU T *ᵥ coefficientVector D = coefficientVector (T * D) :=
-  kronecker_one_mulVec_coefficientVector T D
-
 omit [DecidableEq X] [DecidableEq P] in
 theorem liftXP_mulVec (S : Matrix (X × P) (X × P) ℂ) (Z : Matrix (X × P) (U × F) ℂ) :
     liftXP (U := U) (F := F) S *ᵥ
@@ -367,7 +362,8 @@ theorem conditionalMovement_norm_le_explicit :
         (Equiv.prodProdProdComm X P U F).symm := by
     rw [movementOperator, hXU, hXP, cfc_rpow_kernelCompletion hρU hneg,
       cfc_rpow_kernelCompletion hρP hneg, ← mulVec_mulVec, ← mulVec_mulVec, ← mulVec_mulVec,
-      hv, liftXU_mulVec, hstepU, liftXU_mulVec, coefficientVector_eq_reshuffle_comp,
+      hv, liftXU, liftXU, kronecker_one_mulVec_coefficientVector, hstepU,
+      kronecker_one_mulVec_coefficientVector, coefficientVector_eq_reshuffle_comp,
       liftXP_mulVec, hstepP, liftXP_mulVec]
   rw [hvec, norm_toLp_comp_equiv, heta]
   calc ‖(WithLp.toLp 2 (coefficientVector (S1 * (((1 : Matrix X X ℂ) ⊗ₖ RP) * reshuffle D))) :
