@@ -66,7 +66,7 @@ private theorem one_add_div_eq_inv_fraction {x : ℝ} (t : ℝ) (hx : x ≠ 0) :
 lower spectral scale already absorbed into the fixed term. -/
 theorem positiveMapProjectiveDiameter_le_of_affine_reference_outputs [NeZero d]
     {T : Mat →ₗ[ℂ] Mat} (hT : ∀ X, X.PosSemidef → (T X).PosSemidef)
-    (htr : ∀ X, (T X).trace = X.trace) {S : Mat} {m t : ℝ}
+    (htr : IsTracePreservingMap T) {S : Mat} {m t : ℝ}
     (hm : 0 < m) (ht : 0 ≤ t) (hS : m • (1 : Mat) ≤ S)
     (hshape : ∀ X ∈ densityMatrices d, T X = S + t • X) :
     positiveMapProjectiveDiameter T hT ≤ ENNReal.ofReal (2 * Real.log (1 + t / m)) := by
@@ -89,7 +89,7 @@ statement works for arbitrary coordinates; the source's eigenvalue form
 uses an eigenbasis for the fixed term. -/
 theorem positiveMapProjectiveDiameter_ge_of_affine_reference_diagonals [NeZero d]
     {T : Mat →ₗ[ℂ] Mat} (hT : ∀ X, X.PosSemidef → (T X).PosSemidef)
-    (htr : ∀ X, (T X).trace = X.trace) {S : Mat} {t : ℝ} (ht : 0 ≤ t)
+    (htr : IsTracePreservingMap T) {S : Mat} {t : ℝ} (ht : 0 ≤ t)
     (hshape : ∀ X ∈ densityMatrices d, T X = S + t • X)
     {i j : Fin d} (hij : i ≠ j) (hi : 0 < (S i i).re) (hj : 0 < (S j j).re) :
     ENNReal.ofReal (Real.log ((1 + t / (S i i).re) * (1 + t / (S j j).re))) ≤
@@ -133,7 +133,7 @@ theorem positiveMapProjectiveDiameter_ge_of_affine_reference_diagonals [NeZero d
 when the undepolarized term has positive weight. -/
 theorem positiveMapProjectiveDiameter_eq_top_of_affine_reference_zero_diag (hd : 2 ≤ d)
     {T : Mat →ₗ[ℂ] Mat} (hT : ∀ X, X.PosSemidef → (T X).PosSemidef)
-    (htr : ∀ X, (T X).trace = X.trace) {S : Mat} (hS : S.PosSemidef) {t : ℝ} (ht : 0 < t)
+    (htr : IsTracePreservingMap T) {S : Mat} (hS : S.PosSemidef) {t : ℝ} (ht : 0 < t)
     (hshape : ∀ X ∈ densityMatrices d, T X = S + t • X)
     {i : Fin d} (hi : (S i i).re = 0) : positiveMapProjectiveDiameter T hT = ⊤ := by
   let : NeZero d := ⟨by omega⟩
@@ -163,7 +163,7 @@ theorem positiveMapProjectiveDiameter_eq_top_of_affine_reference_zero_diag (hd :
 distinct coordinates, even if the remaining diagonal entries are larger. -/
 theorem positiveMapProjectiveDiameter_eq_of_affine_reference_repeated_floor [NeZero d]
     {T : Mat →ₗ[ℂ] Mat} (hT : ∀ X, X.PosSemidef → (T X).PosSemidef)
-    (htr : ∀ X, (T X).trace = X.trace) {S : Mat} {m t : ℝ}
+    (htr : IsTracePreservingMap T) {S : Mat} {m t : ℝ}
     (hm : 0 < m) (ht : 0 ≤ t) (hS : m • (1 : Mat) ≤ S)
     (hshape : ∀ X ∈ densityMatrices d, T X = S + t • X)
     {i j : Fin d} (hij : i ≠ j) (hi : (S i i).re = m) (hj : (S j j).re = m) :
