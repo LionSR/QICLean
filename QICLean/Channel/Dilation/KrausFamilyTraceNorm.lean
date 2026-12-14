@@ -13,7 +13,7 @@ import QICLean.Channel.Dilation.Stinespring
 
 A trace-preserving finite Kraus family `K` from `α` to `β` contracts the trace norm of every
 matrix, Hermitian or not, on any finite index types. The Stinespring matrix
-`B = stinespringVGen K.op`, with `B (b, i) a = (K.op i) b a`, is a contraction, since
+`B = stinespringV K.op`, with `B (b, i) a = (K.op i) b a`, is a contraction, since
 `Bᴴ B = ∑ᵢ Kᵢᴴ Kᵢ = 1`, and the map of `K` is `X ↦ Tr_K (B X Bᴴ)`; the partial trace of such
 a compression contracts the trace norm.
 
@@ -33,9 +33,9 @@ variable {α β : Type} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq 
 theorem IsTP.rectangularTraceNorm_map_le {K : KrausFamily α β} (hK : K.IsTP)
     (X : Matrix α α ℂ) : rectangularTraceNorm (K.map X) ≤ rectangularTraceNorm X := by
   classical
-  have hB : ‖stinespringVGen K.op‖ ≤ 1 :=
+  have hB : ‖stinespringV K.op‖ ≤ 1 :=
     l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one
-      ((stinespringVGen_conjTranspose_mul K).trans hK)
+      ((stinespringV_conjTranspose_mul K).trans hK)
   rw [map_eq_partialTraceRight]
   exact rectangularTraceNorm_partialTraceRight_mul_conjTranspose_le X _ _ hB hB
 

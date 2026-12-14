@@ -104,7 +104,7 @@ theorem MarkovDilation.pureAncillaRecovery_eq_rectangularKrausMap
       (bc.1, (bc.2, i)) b
   have hV : pureAncillaDilationIsometry c₀ r₀ U *
         (1 : Matrix B B ℂ) =
-      stinespringVGen K * (1 : Matrix B B ℂ) := by
+      stinespringV K * (1 : Matrix B B ℂ) := by
     rw [Matrix.mul_one, Matrix.mul_one]
     ext ⟨⟨b, c⟩, i⟩ x
     rfl

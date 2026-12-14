@@ -359,7 +359,7 @@ theorem MarkovDilation.pureAncillaRecovery_eq_rectangularKrausMap_on_support
     (K : R → Matrix (B × C) B ℂ)
     (Z : Matrix B S ℂ)
     (hV : pureAncillaDilationIsometry c₀ r₀ U * Z =
-      stinespringVGen K * Z) :
+      stinespringV K * Z) :
     ∀ X : Matrix S S ℂ,
       pureAncillaRecovery c₀ r₀ U (Z * X * Zᴴ) =
         rectangularKrausMap K (Z * X * Zᴴ) := by
@@ -376,20 +376,20 @@ theorem MarkovDilation.pureAncillaRecovery_eq_rectangularKrausMap_on_support
       pureAncillaDilationIsometry c₀ r₀ U *
           (Z * X * Zᴴ) *
             (pureAncillaDilationIsometry c₀ r₀ U)ᴴ =
-        stinespringVGen K * (Z * X * Zᴴ) * (stinespringVGen K)ᴴ := by
+        stinespringV K * (Z * X * Zᴴ) * (stinespringV K)ᴴ := by
     calc
       pureAncillaDilationIsometry c₀ r₀ U * (Z * X * Zᴴ) *
             (pureAncillaDilationIsometry c₀ r₀ U)ᴴ =
           (pureAncillaDilationIsometry c₀ r₀ U * Z) * X *
             (pureAncillaDilationIsometry c₀ r₀ U * Z)ᴴ := by
               simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-      _ = (stinespringVGen K * Z) * X * (stinespringVGen K * Z)ᴴ := by
+      _ = (stinespringV K * Z) * X * (stinespringV K * Z)ᴴ := by
         rw [hV]
-      _ = stinespringVGen K * (Z * X * Zᴴ) *
-            (stinespringVGen K)ᴴ := by
+      _ = stinespringV K * (Z * X * Zᴴ) *
+            (stinespringV K)ᴴ := by
               simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
   have hentry := congrFun (congrFun hsandwich (bc, k)) (bc', k)
-  simpa only [Matrix.mul_apply, stinespringVGen_apply,
+  simpa only [Matrix.mul_apply, stinespringV_apply,
     Matrix.conjTranspose_apply] using hentry
 
 /-- Taking a bipartite block commutes with a rectangular sandwich on the

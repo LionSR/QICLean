@@ -10,8 +10,8 @@ import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 /-!
 # Reducibility Definition and Full Equivalence (Wolf Proposition 7.6)
 
-This file defines `IsReducibleQDS` and proves the full four-way equivalence
-of Wolf Proposition 7.6.
+This file proves the generator-level characterization of invariant compressions
+and the full four-way equivalence of Wolf Proposition 7.6.
 -/
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
@@ -23,23 +23,13 @@ variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
-/-! ## Reducibility definition -/
+/-! ## Generator-level criterion -/
 
-/-- A QDS `T_t = exp(tL)` is **reducible** if there exists a nontrivial
-orthogonal projection `P` such that `T_t` preserves the compressed algebra
-`P M_d P`. This is the negation of irreducibility for the semigroup.
-
-Note: for a single map, `IsIrreducibleMap` checks that no nontrivial `P`
-satisfies `P E(PXP) P = E(PXP)` for all `X`. Here we require this for ALL
-`T_t` simultaneously, which by Proposition 7.6 is equivalent to requiring it for
-the generator `L`. -/
-def IsReducibleQDS (L : Mat →ₗ[ℂ] Mat) : Prop :=
-  HasInvariantCompression L
-
-/-- A QDS is reducible iff the generator preserves some nontrivial compression. -/
+/-- A QDS has a nontrivial invariant compression iff its generator preserves some
+nontrivial compression. -/
 theorem isReducibleQDS_iff_generator_preserves_compression
     (L : Mat →ₗ[ℂ] Mat) :
-    IsReducibleQDS L ↔
+    HasInvariantCompression L ↔
       ∃ P : Mat, IsNontrivialProjection P ∧
         GeneratorPreservesCompression L P := by
   constructor

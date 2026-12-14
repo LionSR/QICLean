@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Channel.Dilation.EnvironmentEmbedding
+import QICLean.Channel.Dilation.RadonNikodym
 import QICLean.Channel.Dilation.StinespringRectangular
 
 /-!
@@ -102,14 +104,6 @@ private noncomputable def openSystemReindexStinespring
     Matrix (Fin d × (Fin d' × Fin d')) (Fin d) ℂ :=
   Matrix.reindex (stinespringToOpenSystemEquiv d d') (Equiv.refl _) V
 
-/-- Partial trace over Wolf's environment, namely the first two factors
-`ℂ^d ⊗ ℂ^{d'}`, retaining the final output factor `ℂ^{d'}`. -/
-noncomputable def openSystemPartialTrace
-    (X : Matrix (Fin d × (Fin d' × Fin d'))
-      (Fin d × (Fin d' × Fin d')) ℂ) :
-    Matrix (Fin d') (Fin d') ℂ :=
-  fun a b => ∑ i : Fin d, ∑ j : Fin d', X (i, (j, a)) (i, (j, b))
-
 @[simp]
 private theorem openSystemReindexStinespring_apply
     (V : Matrix (Fin d' × Fin (d * d')) (Fin d) ℂ)
@@ -124,28 +118,29 @@ private theorem stinespringToOpenSystemEquiv_symm_apply
       (a, finProdFinEquiv (i, j)) := rfl
 
 /-- Reindexing a matrix on the Stinespring output space turns its trace over
-`Fin (d * d')` into the trace over the first two open-system factors. -/
-private theorem openSystemPartialTrace_reindex
+`Fin (d * d')` into the iterated left partial trace over the first two open-system factors. -/
+private theorem partialTraceLeft_reindex
     (Y : Matrix (Fin d' × Fin (d * d')) (Fin d' × Fin (d * d')) ℂ) :
-    openSystemPartialTrace
+    Matrix.partialTraceLeft (Matrix.partialTraceLeft
         (Matrix.reindex (stinespringToOpenSystemEquiv d d')
-          (stinespringToOpenSystemEquiv d d') Y) =
+          (stinespringToOpenSystemEquiv d d') Y)) =
       Matrix.traceRight Y := by
   classical
   ext a b
-  simp only [openSystemPartialTrace, Matrix.traceRight_apply, Matrix.reindex_apply,
+  simp only [Matrix.partialTraceLeft_apply, Matrix.traceRight_apply, Matrix.reindex_apply,
     Matrix.submatrix_apply, stinespringToOpenSystemEquiv_symm_apply]
+  rw [Finset.sum_comm]
   simpa only [Fintype.sum_prod_type] using
     (Equiv.sum_comp finProdFinEquiv
       (fun k : Fin (d * d') => Y (a, k) (b, k)))
 
 /-- Reindexing the Stinespring codomain turns its right partial trace into the
-partial trace over the first two factors of Wolf's open-system space. -/
-private theorem openSystemPartialTrace_reindexStinespring
+iterated left partial trace over the first two factors of Wolf's open-system space. -/
+private theorem partialTraceLeft_reindexStinespring
     (V : Matrix (Fin d' × Fin (d * d')) (Fin d) ℂ)
     (X : Matrix (Fin d) (Fin d) ℂ) :
-    openSystemPartialTrace
-        (openSystemReindexStinespring V * X * (openSystemReindexStinespring V)ᴴ) =
+    Matrix.partialTraceLeft (Matrix.partialTraceLeft
+        (openSystemReindexStinespring V * X * (openSystemReindexStinespring V)ᴴ)) =
       Matrix.traceRight (V * X * Vᴴ) := by
   classical
   rw [show openSystemReindexStinespring V * X * (openSystemReindexStinespring V)ᴴ =
@@ -154,7 +149,7 @@ private theorem openSystemPartialTrace_reindexStinespring
     ext p q
     simp only [Matrix.mul_apply, Matrix.conjTranspose_apply,
       openSystemReindexStinespring_apply, Matrix.reindex_apply, Matrix.submatrix_apply]]
-  exact openSystemPartialTrace_reindex (V * X * Vᴴ)
+  exact partialTraceLeft_reindex (V * X * Vᴴ)
 
 /-- The normalized vector used in Wolf's unitary extension: the first standard
 basis vector of `ℂ^{d'} ⊗ ℂ^{d'}`. -/
@@ -205,10 +200,10 @@ theorem IsKrausCPTP.exists_openSystem_unitary [NeZero d]
       (φ : Fin d' × Fin d' → ℂ),
       (∑ x, star (φ x) * φ x = 1) ∧
       ∀ ρ : Matrix (Fin d) (Fin d) ℂ,
-        T ρ = openSystemPartialTrace
+        T ρ = Matrix.partialTraceLeft (Matrix.partialTraceLeft
           ((U : Matrix (Fin d × (Fin d' × Fin d'))
             (Fin d × (Fin d' × Fin d')) ℂ) *
-            openSystemInput φ ρ * Uᴴ) := by
+            openSystemInput φ ρ * Uᴴ)) := by
   classical
   have hd' : 0 < d' := output_dimension_pos_of_isKrausCPTP hT
   obtain ⟨V, hViso, hV⟩ :=
@@ -232,9 +227,55 @@ theorem IsKrausCPTP.exists_openSystem_unitary [NeZero d]
     (B := V') (A := W) (by rw [hV'iso, hWiso])
   refine ⟨U, φ, hφ, ?_⟩
   intro ρ
-  rw [hV ρ, ← openSystemPartialTrace_reindexStinespring V ρ]
+  rw [hV ρ, ← partialTraceLeft_reindexStinespring V ρ]
+  congr 1
   congr 1
   rw [openSystemInput_eq_embedding]
   simp only [W, V', Matrix.conjTranspose_mul, Matrix.mul_assoc, hUW]
 
 end Channel
+
+namespace IsChannel
+
+private theorem stinespring_environment_pos {D : ℕ} [NeZero D]
+    {r : ℕ} {V : Matrix (Fin D × Fin r) (Fin D) ℂ}
+    (hV : Vᴴ * V = 1) :
+    0 < r := by
+  by_contra hr
+  have hr0 : r = 0 := Nat.eq_zero_of_not_pos hr
+  let j : Fin D := ⟨0, NeZero.pos D⟩
+  have hdiag := congr_fun (congr_fun hV j) j
+  subst r
+  simp [Matrix.mul_apply] at hdiag
+
+/-- **Wolf Theorem 2.5 (unitary open-system representation).**
+
+For a nonzero finite-dimensional system, every quantum channel has a
+system-plus-environment unitary realization.  The matrix
+`Matrix.fixedEnvEmbedding (S := Fin D) (⟨0, hr⟩ : Fin r)` inserts the system
+into the first environment coordinate, so the middle factor is
+`ρ ⊗ |0⟩⟨0|` in matrix form. -/
+theorem exists_stinespring_open_system_unitary {D : ℕ} [NeZero D]
+    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+    (hT : IsChannel T) :
+    ∃ (r : ℕ) (hr : 0 < r) (U : Matrix.unitaryGroup (Fin D × Fin r) ℂ),
+      ∀ ρ : Matrix (Fin D) (Fin D) ℂ,
+        T ρ =
+          ((U : Matrix (Fin D × Fin r) (Fin D × Fin r) ℂ) *
+            (Matrix.fixedEnvEmbedding (S := Fin D) (⟨0, hr⟩ : Fin r) * ρ *
+              (Matrix.fixedEnvEmbedding (S := Fin D) (⟨0, hr⟩ : Fin r))ᴴ) *
+            (U : Matrix (Fin D × Fin r) (Fin D × Fin r) ℂ)ᴴ).traceRight := by
+  obtain ⟨r, V, hV, htrace⟩ := hT.exists_stinespring_open_system_traceRight
+  have hr : 0 < r := stinespring_environment_pos (D := D) (V := V) hV
+  let W : Matrix (Fin D × Fin r) (Fin D) ℂ :=
+    Matrix.fixedEnvEmbedding (S := Fin D) (⟨0, hr⟩ : Fin r)
+  have hW : Wᴴ * W = 1 :=
+    Matrix.fixedEnvEmbedding_conjTranspose_mul_self (S := Fin D) (⟨0, hr⟩ : Fin r)
+  obtain ⟨U, hU⟩ := Matrix.exists_unitary_mul_eq_of_conjTranspose_mul_eq
+    (B := V) (A := W) (by rw [hV, hW])
+  refine ⟨r, hr, U, ?_⟩
+  intro ρ
+  rw [htrace ρ, hU]
+  simp [W, Matrix.conjTranspose_mul, Matrix.mul_assoc]
+
+end IsChannel

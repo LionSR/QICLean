@@ -69,7 +69,7 @@ theorem mem_stateMinorants_iff_positive_residual
     exact (le_iff.mp (h _ hu)).smul (by exact_mod_cast hX.eigenvalues_nonneg i)
   · rintro ⟨hB, h⟩
     refine ⟨hB, fun ψ hψ => le_iff.mpr ?_⟩
-    have hψ' := h _ (pureStateProj_posSemidef ψ)
+    have hψ' := h _ (Matrix.posSemidef_vecMulVec_self_star ψ)
     rwa [show T (pureStateProj ψ) - B = R (pureStateProj ψ) from (hR ψ hψ).symm]
 
 /-- Testing on pure states is equivalent to testing on all density matrices. -/
@@ -88,7 +88,8 @@ theorem mem_stateMinorants_iff_le_density_outputs
 /-- The zero matrix is an admissible lower bound for every positive map. -/
 theorem zero_mem_stateMinorants {T : Mat a →ₗ[ℂ] Mat b} (hT : IsPositiveMap T) :
     0 ∈ stateMinorants T :=
-  ⟨PosSemidef.zero, fun ψ _ => nonneg_iff_posSemidef.mpr (hT _ (pureStateProj_posSemidef ψ))⟩
+  ⟨PosSemidef.zero,
+    fun ψ _ => nonneg_iff_posSemidef.mpr (hT _ (Matrix.posSemidef_vecMulVec_self_star ψ))⟩
 
 /-- Each admissible lower bound for a trace-preserving map has trace between
 zero and one, as long as there exists an input density matrix. -/

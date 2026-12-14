@@ -102,29 +102,38 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-! ### Universal Kraus-rank lower bound without trace preservation -/
 
-private def conjKrausSpan {ι : Type*} (K : ι → Mat) : Submodule ℂ Mat :=
+/-- The conjugate-transposed one-letter Kraus span
+\(\operatorname{span}_{\mathbb{C}}\{K_i^\dagger : i \in \iota\} \subseteq M_D(\mathbb{C})\). -/
+def conjKrausSpan {ι : Type*} (K : ι → Mat) : Submodule ℂ Mat :=
   Submodule.span ℂ (Set.range fun i ↦ (K i)ᴴ)
 
-private lemma finrank_conjKrausSpan {ι : Type*} (K : ι → Mat) :
-    Module.finrank ℂ (conjKrausSpan K) = krausRank K := by
-  have hmem_conj : ∀ M ∈ wordSpan K 1, Mᴴ ∈ conjKrausSpan K := by
-    intro M hM; rw [wordSpan_one] at hM
-    induction hM using Submodule.span_induction with
+/-- Membership in `conjKrausSpan K` is equivalent to conjugate-transpose membership in
+`wordSpan K 1`. -/
+lemma mem_conjKrausSpan_iff {ι : Type*} (K : ι → Mat) (M : Mat) :
+    M ∈ conjKrausSpan K ↔ Mᴴ ∈ wordSpan K 1 := by
+  have hto : ∀ N ∈ wordSpan K 1, Nᴴ ∈ conjKrausSpan K := by
+    intro N hN; rw [wordSpan_one] at hN
+    induction hN using Submodule.span_induction with
     | mem _ hx => obtain ⟨i, rfl⟩ := hx; exact Submodule.subset_span ⟨i, rfl⟩
     | zero => simp
     | add _ _ _ _ hx hy => rw [Matrix.conjTranspose_add]; exact Submodule.add_mem _ hx hy
     | smul _ _ _ hx => rw [Matrix.conjTranspose_smul]; exact Submodule.smul_mem _ _ hx
-  have hmem_word : ∀ M ∈ conjKrausSpan K, Mᴴ ∈ wordSpan K 1 := by
-    intro M hM; rw [wordSpan_one]
+  constructor
+  · intro hM; rw [wordSpan_one]
     induction hM using Submodule.span_induction with
     | mem _ hx =>
-        obtain ⟨i, rfl⟩ := hx
-        rw [Matrix.conjTranspose_conjTranspose]; exact Submodule.subset_span ⟨i, rfl⟩
+        obtain ⟨i, rfl⟩ := hx; rw [Matrix.conjTranspose_conjTranspose]
+        exact Submodule.subset_span ⟨i, rfl⟩
     | zero => simp
     | add _ _ _ _ hx hy => rw [Matrix.conjTranspose_add]; exact Submodule.add_mem _ hx hy
     | smul _ _ _ hx => rw [Matrix.conjTranspose_smul]; exact Submodule.smul_mem _ _ hx
+  · intro hM; simpa using hto Mᴴ hM
+
+private lemma finrank_conjKrausSpan {ι : Type*} (K : ι → Mat) :
+    Module.finrank ℂ (conjKrausSpan K) = krausRank K := by
   let b : Module.Basis (Fin (krausRank K)) ℂ (wordSpan K 1) := Module.finBasis ℂ (wordSpan K 1)
-  let f : Fin (krausRank K) → conjKrausSpan K := fun t ↦ ⟨(b t : Mat)ᴴ, hmem_conj _ (b t).property⟩
+  let f : Fin (krausRank K) → conjKrausSpan K :=
+    fun t ↦ ⟨(b t : Mat)ᴴ, (mem_conjKrausSpan_iff K _).2 (by simpa using (b t).property)⟩
   have hf_li : LinearIndependent ℂ f := by
     rw [Fintype.linearIndependent_iff]; intro c hc t
     have hval : (∑ s : Fin (krausRank K), c s • (b s : Mat)ᴴ) = 0 := by
@@ -137,7 +146,7 @@ private lemma finrank_conjKrausSpan {ι : Type*} (K : ι → Mat) :
       hsum t)
   have hf_span : ⊤ ≤ Submodule.span ℂ (Set.range f) := by
     rintro ⟨M, hM⟩ _
-    let w : wordSpan K 1 := ⟨Mᴴ, hmem_word M hM⟩
+    let w : wordSpan K 1 := ⟨Mᴴ, (mem_conjKrausSpan_iff K M).1 hM⟩
     have hrepr : Mᴴ = ∑ s : Fin (krausRank K), b.repr w s • (b s : Mat) := by
       have hsum : (∑ s : Fin (krausRank K), b.repr w s • b s : wordSpan K 1) = w := b.sum_repr w
       simpa only [w, Submodule.coe_sum, Submodule.coe_smul_of_tower] using
@@ -178,7 +187,10 @@ private lemma one_le_rank_of_ne_zero {M : Mat} (hM : M ≠ 0) : 1 ≤ M.rank := 
     rwa [Submodule.mem_bot] at hm
   simpa [Matrix.mulVec_single_one] using congrFun hz a
 
-private lemma one_lt_rank_of_mem_orthogonal_conjKrausSpan {ι : Type*} [Fintype ι]
+/-- **Rank-two obstruction in \((S_1(K)^\dagger)^\perp\) (without trace preservation).**
+For every positivity-improving Kraus family \(K\) on \(M_D(\mathbb{C})\), every nonzero matrix
+trace-orthogonal to `conjKrausSpan K` has rank at least two. -/
+theorem one_lt_rank_of_mem_orth_conjKrausSpan {ι : Type*} [Fintype ι]
     (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
     {X : Mat} (hX : X ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (conjKrausSpan K))
     (hXne : X ≠ 0) :
@@ -220,6 +232,38 @@ private lemma one_lt_rank_of_mem_orthogonal_conjKrausSpan {ι : Type*} [Fintype 
   exact norm_eq_zero.mp (sq_eq_zero_iff.mp
     ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hnorm a (Finset.mem_univ a)))
 
+/-- Left multiplication by any \(B \in S_1(K)\) sends \(S(K)^\perp\) into
+\((S_1(K)^\dagger)^\perp\). -/
+lemma mul_mem_orth_conjKrausSpan {ι : Type*} (K : ι → Mat)
+    {B Z : Mat} (hB : B ∈ wordSpan K 1)
+    (hZ : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) :
+    B * Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (conjKrausSpan K) := by
+  have hmul : ∀ A ∈ wordSpan K 1, Aᴴ * B ∈ confusabilitySpan K := by
+    intro A hA; rw [wordSpan_one] at hA hB
+    induction hA using Submodule.span_induction with
+    | mem _ hx =>
+        obtain ⟨i, rfl⟩ := hx
+        induction hB using Submodule.span_induction with
+        | mem _ hy => obtain ⟨j, rfl⟩ := hy; exact Submodule.subset_span ⟨(i, j), rfl⟩
+        | zero => simp
+        | add _ _ _ _ h1 h2 => rw [Matrix.mul_add]; exact Submodule.add_mem _ h1 h2
+        | smul _ _ _ h1 => rw [Matrix.mul_smul]; exact Submodule.smul_mem _ _ h1
+    | zero => simp
+    | add _ _ _ _ h1 h2 =>
+        rw [Matrix.conjTranspose_add, Matrix.add_mul]; exact Submodule.add_mem _ h1 h2
+    | smul _ _ _ h1 =>
+        rw [Matrix.conjTranspose_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ h1
+  rw [LinearMap.BilinForm.mem_orthogonal_iff]
+  intro Y hY; rw [Matrix.traceBilinForm_apply]
+  induction hY using Submodule.span_induction with
+  | mem _ hx =>
+      obtain ⟨i, rfl⟩ := hx; rw [← Matrix.mul_assoc]
+      exact (LinearMap.BilinForm.mem_orthogonal_iff).mp hZ ((K i)ᴴ * B)
+        (hmul (K i) (by rw [wordSpan_one]; exact Submodule.subset_span ⟨i, rfl⟩))
+  | zero => simp
+  | add _ _ _ _ hx hy => simp [Matrix.add_mul, hx, hy]
+  | smul _ _ _ hx => simp [hx]
+
 /-- **Universal Kraus-rank lower bound for positivity-improving maps (without trace preservation).**
 For any finite Kraus family \(K\) on \(M_D(\mathbb{C})\) whose map \(E_K\) is positivity-improving,
 the Kraus rank satisfies \(\operatorname{krausRank}(K) \ge 2D - 1\). -/
@@ -232,7 +276,7 @@ theorem two_mul_sub_one_le_krausRank_of_isPositivityImproving {ι : Type*} [Fint
   have hVle : Module.finrank ℂ V ≤ (D - 1) ^ 2 := by
     rw [sq]
     exact finrank_le_mul_sub_of_forall_rank_gt (m := D) (n := D) (r := 1) V fun X hX hXne ↦
-      one_lt_rank_of_mem_orthogonal_conjKrausSpan K hPI hX hXne
+      one_lt_rank_of_mem_orth_conjKrausSpan K hPI hX hXne
   have hVeq := LinearMap.BilinForm.finrank_orthogonal
     (Matrix.traceBilinForm_nondegenerate (n := Fin D)) (conjKrausSpan K)
   have htot : Module.finrank ℂ Mat = D ^ 2 := by rw [Module.finrank_matrix]; simp [sq]
@@ -321,7 +365,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_of_mem_wordSpan_one {ι : Type*}
     exact ⟨Z, by simp [f, rectTwoSidedMul]⟩
   have hrange_rank : ∀ M ∈ LinearMap.range f, M ≠ 0 → 1 < M.rank := by
     rintro _ ⟨⟨Z, hZW⟩, rfl⟩ hne
-    exact one_lt_rank_of_mem_orthogonal_conjKrausSpan K hPI (hBZ_mem_V Z hZW) hne
+    exact one_lt_rank_of_mem_orth_conjKrausSpan K hPI (hBZ_mem_V Z hZW) hne
   have hrange_bound : Module.finrank ℂ (LinearMap.range f) ≤ (B.rank - 1) * (D - 1) := by
     have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := B) (B := (1 : Mat)) (t := 1)
       hrange_le hrange_rank

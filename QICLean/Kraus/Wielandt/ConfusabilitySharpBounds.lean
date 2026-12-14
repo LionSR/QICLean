@@ -212,70 +212,6 @@ private lemma conjTranspose_mem_orth_confusabilitySpan' {ι : Type*} (K : ι →
       Matrix.conjTranspose_conjTranspose, Matrix.trace_mul_comm]
   rw [hstar, hXh, star_zero]
 
-private def conjKrausSpan' {ι : Type*} (K : ι → Mat) : Submodule ℂ Mat :=
-  Submodule.span ℂ (Set.range fun i ↦ (K i)ᴴ)
-
-private lemma one_lt_rank_of_mem_orth_conjKrausSpan' {ι : Type*} [Fintype ι]
-    (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
-    {X : Mat} (hX : X ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (conjKrausSpan' K))
-    (hXne : X ≠ 0) :
-    1 < X.rank := by
-  by_contra hle
-  have hpos : 1 ≤ X.rank := one_le_rank_of_ne_zero' hXne
-  have hrank1 : X.rank = 1 := by omega
-  obtain ⟨u, w, hu, hw, hXeq⟩ := Matrix.exists_eq_vecMulVec_of_rank_eq_one X hrank1
-  let v : Fin D → ℂ := star w
-  have hv : v ≠ 0 := fun h0 ↦ hw (by simpa [v] using congrArg star h0)
-  have hXeq' : X = vecMulVec u (star v) := by rw [hXeq, star_star]
-  have horth_i : ∀ i : ι, dotProduct (K i *ᵥ v) (star u) = 0 := fun i ↦ by
-    have htr0 : ((K i)ᴴ * X).trace = 0 :=
-      (LinearMap.BilinForm.mem_orthogonal_iff).mp hX (K i)ᴴ (Submodule.subset_span ⟨i, rfl⟩)
-    have htr : ((K i)ᴴ * vecMulVec u (star v)).trace = dotProduct (star (K i *ᵥ v)) u := by
-      rw [Matrix.trace_mul_comm, Matrix.trace_vecMulVec_mul, Matrix.dotProduct_mulVec,
-        ← Matrix.star_mulVec]
-    rw [hXeq', htr] at htr0
-    have hs := congrArg star htr0
-    rw [star_dotProduct, star_star, star_zero, dotProduct_comm] at hs
-    exact hs
-  have hspread : vectorSpreadSpan K v 1 = ⊤ :=
-    (isPositivityImproving_mapLM_pow_iff_vectorSpreadSpan K 1).mp
-      (by simpa only [pow_one] using hPI) v hv
-  have horth_all : ∀ y ∈ vectorSpreadSpan K v 1, dotProduct y (star u) = 0 := by
-    intro y hy
-    induction hy using Submodule.span_induction with
-    | mem _ hx =>
-        obtain ⟨σ, rfl⟩ := hx
-        simpa [evalWord, List.ofFn_succ] using horth_i (σ 0)
-    | zero => simp
-    | add _ _ _ _ hx hy => rw [add_dotProduct, hx, hy, add_zero]
-    | smul _ _ _ hx => rw [smul_dotProduct, hx, smul_zero]
-  have hu0 : dotProduct (star u) u = 0 :=
-    (dotProduct_comm _ _).trans (horth_all u (hspread ▸ Submodule.mem_top))
-  have hnorm : ∑ a : Fin D, ‖u a‖ ^ 2 = 0 := by
-    rw [dotProduct_star_self_eq_norm_sq] at hu0; exact_mod_cast hu0
-  apply hu; funext a
-  exact norm_eq_zero.mp (sq_eq_zero_iff.mp
-    ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hnorm a (Finset.mem_univ a)))
-
-private lemma mul_mem_orth_conjKrausSpan' {ι : Type*} (K : ι → Mat)
-    {B Z : Mat} (hB : B ∈ wordSpan K 1)
-    (hZ : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) :
-    B * Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (conjKrausSpan' K) := by
-  rw [LinearMap.BilinForm.mem_orthogonal_iff]
-  intro Y hY
-  rw [Matrix.traceBilinForm_apply]
-  induction hY using Submodule.span_induction with
-  | mem _ hx =>
-      obtain ⟨i, rfl⟩ := hx
-      rw [← Matrix.mul_assoc]
-      have hmem : (K i)ᴴ * B ∈ confusabilitySpan K :=
-        conjTranspose_mul_mem_confusabilitySpan K
-          (by rw [wordSpan_one]; exact Submodule.subset_span ⟨i, rfl⟩) hB
-      exact (LinearMap.BilinForm.mem_orthogonal_iff).mp hZ ((K i)ᴴ * B) hmem
-  | zero => simp
-  | add _ _ _ _ hx hy => simp [Matrix.add_mul, hx, hy]
-  | smul _ _ _ hx => simp [hx]
-
 /-! ### Theorem A: Sylvester-inertia Kraus-rank ceiling -/
 
 private lemma krausRank_le_mul_sub_of_weighted_norm_sq_zero {ι : Type*} (K : ι → Mat)
@@ -496,7 +432,7 @@ theorem finrank_ker_mulRight_wordSpan_one_ge {ι : Type*} [Fintype ι]
     exact ⟨B, by simp [g, rectTwoSidedMul]⟩
   have hrange_rank : ∀ M ∈ LinearMap.range g, M ≠ 0 → 1 < M.rank := by
     rintro _ ⟨⟨B, hB⟩, rfl⟩ hne
-    exact one_lt_rank_of_mem_orth_conjKrausSpan' K hPI (mul_mem_orth_conjKrausSpan' K hB hZ) hne
+    exact one_lt_rank_of_mem_orth_conjKrausSpan K hPI (mul_mem_orth_conjKrausSpan K hB hZ) hne
   have hrange_bound : Module.finrank ℂ (LinearMap.range g) ≤ (D - 1) * (Z.rank - 1) := by
     have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := (1 : Mat)) (B := Z) (t := 1)
       hrange_le hrange_rank
@@ -598,7 +534,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_adjoint_kernel {ι : Type*} [Fin
     rintro _ ⟨⟨Z, _⟩, rfl⟩; exact ⟨Z, by simp [f, rectTwoSidedMul]⟩
   have hrange_rank : ∀ M ∈ LinearMap.range f, M ≠ 0 → 1 < M.rank := by
     rintro _ ⟨⟨Z, hZW⟩, rfl⟩ hne
-    exact one_lt_rank_of_mem_orth_conjKrausSpan' K hPI (mul_mem_orth_conjKrausSpan' K hB hZW) hne
+    exact one_lt_rank_of_mem_orth_conjKrausSpan K hPI (mul_mem_orth_conjKrausSpan K hB hZW) hne
   have hrange_bound : Module.finrank ℂ (LinearMap.range f) ≤ (B.rank - 1) * (D - 1) := by
     have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := B) (B := (1 : Mat)) (t := 1)
       hrange_le hrange_rank
@@ -657,7 +593,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_adjoint_kernel {ι : Type*} [Fin
       exact ⟨Z, by simp [f', rectTwoSidedMul, Matrix.mul_assoc, hPh_fix Z hZ]⟩
     have hrank' : ∀ M ∈ LinearMap.range f', M ≠ 0 → 1 < M.rank := by
       rintro _ ⟨⟨Z, hZ⟩, rfl⟩ hne
-      exact one_lt_rank_of_mem_orth_conjKrausSpan' K hPI (mul_mem_orth_conjKrausSpan' K hB hZ.1) hne
+      exact one_lt_rank_of_mem_orth_conjKrausSpan K hPI (mul_mem_orth_conjKrausSpan K hB hZ.1) hne
     have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := B) (B := Pᴴ) (t := 1)
       hle' hrank'
     rwa [Matrix.rank_conjTranspose, hPrank] at h

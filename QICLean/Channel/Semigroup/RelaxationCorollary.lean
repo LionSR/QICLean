@@ -30,7 +30,7 @@ Wolf, Propositions 7.5 and 7.6. -/
 theorem not_isReducibleQDS_iff_exists_irreducible_time
     {L : Mat →ₗ[ℂ] Mat}
     (hGKSL : IsGKSLGenerator L) :
-    (¬ IsReducibleQDS L) ↔
+    (¬ HasInvariantCompression L) ↔
       ∃ t₀ : ℝ, 0 < t₀ ∧ IsIrreducibleMap (expSemigroup L t₀) := by
   constructor
   · intro hNotReducible
@@ -65,7 +65,7 @@ theorem relaxation_and_simple_kernel_of_not_isReducibleQDS
     [NeZero D]
     (L : Mat →ₗ[ℂ] Mat)
     (hGKSL : IsGKSLGenerator L)
-    (hNotReducible : ¬ IsReducibleQDS L) :
+    (hNotReducible : ¬ HasInvariantCompression L) :
     ∃ ρInf : Mat,
       RelaxesTo (expSemigroup L) ρInf ∧ HasSimpleKernel L ρInf := by
   obtain ⟨t₀, ht₀, hirreducible⟩ :=

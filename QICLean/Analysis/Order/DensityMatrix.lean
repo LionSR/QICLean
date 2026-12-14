@@ -220,11 +220,6 @@ def AreOrthogonal (ψ φ : Fin D → ℂ) : Prop :=
     (pureStateProj ψ).trace = ψ ⬝ᵥ (fun p => star (ψ p)) := by
   simp [pureStateProj, trace_vecMulVec]
 
-/-- Every pure-state projector is positive semidefinite. -/
-lemma pureStateProj_posSemidef (ψ : Fin D → ℂ) :
-    (pureStateProj ψ).PosSemidef := by
-  exact posSemidef_vecMulVec_self_star ψ
-
 /-- Every column of the eigenvector unitary of a Hermitian matrix is a unit vector. -/
 lemma eigenvectorUnitary_isUnitVector {A : Matrix (Fin D) (Fin D) ℂ}
     (hA : A.IsHermitian) (i : Fin D) :

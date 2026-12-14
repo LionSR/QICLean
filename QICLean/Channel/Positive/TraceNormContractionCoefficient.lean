@@ -246,8 +246,8 @@ theorem traceNorm_pureStateProj_sub_eq_two {ψ φ : Fin D → ℂ}
     traceNorm (pureStateProj ψ - pureStateProj φ) = 2 := by
   let P := pureStateProj ψ
   let Q := pureStateProj φ
-  have hPH : P.IsHermitian := (pureStateProj_posSemidef ψ).isHermitian
-  have hQH : Q.IsHermitian := (pureStateProj_posSemidef φ).isHermitian
+  have hPH : P.IsHermitian := (Matrix.posSemidef_vecMulVec_self_star ψ).isHermitian
+  have hQH : Q.IsHermitian := (Matrix.posSemidef_vecMulVec_self_star φ).isHermitian
   have hPP : P * P = P := by
     change vecMulVec ψ (fun p => star (ψ p)) * vecMulVec ψ (fun p => star (ψ p)) =
       vecMulVec ψ (fun p => star (ψ p))
@@ -265,7 +265,8 @@ theorem traceNorm_pureStateProj_sub_eq_two {ψ φ : Fin D → ℂ}
     have hs := congrArg star hPQ
     simpa [star_mul, Matrix.star_eq_conjTranspose, hPH.eq, hQH.eq] using hs
   have hnonneg : (0 : Matrix (Fin D) (Fin D) ℂ) ≤ P + Q :=
-    ((pureStateProj_posSemidef ψ).add (pureStateProj_posSemidef φ)).nonneg
+    ((Matrix.posSemidef_vecMulVec_self_star ψ).add
+      (Matrix.posSemidef_vecMulVec_self_star φ)).nonneg
   have habs : CFC.abs (P - Q) = P + Q := by
     apply CFC.sqrt_unique
     · rw [star_eq_conjTranspose]
@@ -304,7 +305,7 @@ def orthogonalPureStateTraceNorms
 /-- The projector onto a unit vector is a density matrix. -/
 lemma pureStateProj_mem_densityMatrices {ψ : Fin D → ℂ} (hψ : IsUnitVector ψ) :
     pureStateProj ψ ∈ densityMatrices D := by
-  refine ⟨pureStateProj_posSemidef ψ, ?_⟩
+  refine ⟨Matrix.posSemidef_vecMulVec_self_star ψ, ?_⟩
   rw [trace_pureStateProj, dotProduct_comm]
   exact hψ
 
