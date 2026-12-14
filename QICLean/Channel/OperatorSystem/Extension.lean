@@ -956,8 +956,8 @@ full matrix algebra `M_m(ℂ)`, see
 
 The dimension hypotheses `[NeZero m] [NeZero n]` are the same standing
 finite-dimensionality convention already used for the rectangular
-Choi–Jamiolkowski reconstruction (`ChoiJamiolkowski.exists_cpMap_of_choi_posSemidef`,
-`ChoiRectangular.exists_isKrausCP_of_posSemidef`): a `0`-dimensional matrix
+Choi–Jamiolkowski reconstruction (`ChoiRectangular.exists_isKrausCP_of_posSemidef`):
+a `0`-dimensional matrix
 algebra is a degenerate case outside the scope of a finite-dimensional
 `C^*`-algebra as Wolf uses the term, and `Matrix.induction_on` (used to build
 `rieszMatrix`/`reconstructedMap`) itself requires the index types to be

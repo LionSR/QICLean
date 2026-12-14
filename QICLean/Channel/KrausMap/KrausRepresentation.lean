@@ -27,7 +27,7 @@ development is the specialization `d = d'`.
 
 In the current TNLean codebase, `IsCPMap` is *defined* as the existence of a
 Kraus representation. The Choi–Jamiolkowski isomorphism
-(`ChoiJamiolkowski.cp_iff_choi_posSemidef`) provides the equivalence with
+(`ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef`) provides the equivalence with
 positivity of the Choi matrix.
 
 The trace-preservation hypotheses use `IsTracePreservingMap`, which applies to

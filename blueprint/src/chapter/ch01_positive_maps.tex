@@ -50,15 +50,15 @@ range, or its adjoint's range, is commutative.
     \lean{PositiveOnAbelian.isCPMap_of_isPositiveMap_of_hasCommutingRange}
     \leanok
     \uses{def:positive_map, def:cp_map, def:commutative_range,
-      thm:cp_iff_choi_posSemidef, lem:block_quadratic_form_nonneg_commuting}
+      thm:choi_rect_cp, lem:block_quadratic_form_nonneg_commuting}
     Let $T:\MD\to\MD$ be a positive linear map with commutative range. Then
     $T$ is completely positive.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:cp_iff_choi_posSemidef, thm:choi_matrix_id,
+    \uses{thm:choi_rect_cp, thm:choi_matrix_id,
       lem:block_quadratic_form_nonneg_commuting}
-    By Theorem~\ref{thm:cp_iff_choi_posSemidef} it suffices to show that the
+    By Theorem~\ref{thm:choi_rect_cp} it suffices to show that the
     Choi matrix $\tau$ of $T$ satisfies $\bra{\phi}\tau\ket{\phi}\ge0$ for
     every $\phi\in\C^D\otimes\C^D$. Let $a_{ij}\in\MD$, for
     $i,j\in\{1,\dots,D\}$, be the blocks of $\ketbra\Omega\Omega$, the Choi

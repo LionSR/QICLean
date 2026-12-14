@@ -170,9 +170,10 @@ semidefinite. -/
 theorem reductionMap_one_isCompletelyCopositiveMap [NeZero D] :
     IsCompletelyCopositiveMap (reductionMap D 1) := by
   rw [IsCompletelyCopositiveMap]
-  change IsCPMap ((reductionMap D 1).comp (transposeLinearMapComplex (Fin D)))
-  rw [ChoiJamiolkowski.cp_iff_choi_posSemidef,
-    ChoiJamiolkowski.choiMatrix_reductionMap_one_comp_transpose]
+  refine (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef _).mpr ?_
+  change (ChoiJamiolkowski.choiMatrix
+    ((reductionMap D 1).comp (transposeLinearMapComplex (Fin D)))).PosSemidef
+  rw [ChoiJamiolkowski.choiMatrix_reductionMap_one_comp_transpose]
   exact (one_sub_swapMatrix_posSemidef D).smul (by positivity)
 
 /-- The reduction map \(T_1\) is decomposable (indeed, completely copositive). -/

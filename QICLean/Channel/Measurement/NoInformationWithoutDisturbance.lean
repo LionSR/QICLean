@@ -95,11 +95,11 @@ theorem exists_nonneg_smul_id_of_isCPMap_of_sum_eq_id [NeZero D]
     ∃ c : ℝ, 0 ≤ c ∧ T α = (c : ℂ) • LinearMap.id := by
   classical
   have hpsd : ∀ β, (ChoiJamiolkowski.choiMatrix (T β)).PosSemidef := fun β =>
-    (ChoiJamiolkowski.cp_iff_choi_posSemidef (T β)).mp (hCP β)
+    (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef (T β)).mp (hCP β)
   have hchoisum : ∑ β, ChoiJamiolkowski.choiMatrix (T β) = Matrix.omegaProj D := by
     have hmap : ChoiJamiolkowski.choiMatrix (∑ β, T β) =
         ∑ β, ChoiJamiolkowski.choiMatrix (T β) :=
-      map_sum (ChoiJamiolkowski.choiMatrixLinearMap (D := D)) T Finset.univ
+      map_sum (ChoiRectangular.choiMatrixLinearMap (d := D) (d' := D)) T Finset.univ
     rw [← hmap, hsum, ChoiJamiolkowski.choiMatrix_id]
   have hle : ChoiJamiolkowski.choiMatrix (T α) ≤ Matrix.omegaProj D := by
     rw [← hchoisum]
@@ -107,7 +107,9 @@ theorem exists_nonneg_smul_id_of_isCPMap_of_sum_eq_id [NeZero D]
   obtain ⟨a, ha, haeq⟩ := exists_nonneg_smul_omegaProj_of_le_omegaProj (hpsd α) hle
   obtain ⟨hre, him⟩ := Complex.le_def.mp ha
   have hareal : (a.re : ℂ) = a := Complex.ext (by simp) (by simpa using him)
-  refine ⟨a.re, by simpa using hre, ChoiJamiolkowski.choiMatrix_injective ?_⟩
+  refine ⟨a.re, by simpa using hre, ChoiRectangular.choiMatrix_injective ?_⟩
+  change ChoiJamiolkowski.choiMatrix (T α) =
+    ChoiJamiolkowski.choiMatrix ((a.re : ℂ) • LinearMap.id)
   rw [ChoiJamiolkowski.choiMatrix_smul, ChoiJamiolkowski.choiMatrix_id, hareal, haeq]
 
 /-- **No information without disturbance** (Wolf, Chapter 2, line 154), with the

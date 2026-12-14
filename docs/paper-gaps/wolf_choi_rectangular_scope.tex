@@ -183,22 +183,18 @@ necessary-direction freedom declarations
 The following declarations remain square-only. They are specializations of
 rectangular or dimension-generic results, not independent scope gaps.
 \begin{itemize}
-    \item \leanid{ChoiJamiolkowski.choiMatrix} and its correspondence clauses
-        remain square. The square Choi matrix is definitionally the
-        rectangular matrix at $d=d'$, as stated by
-        \leanid{ChoiRectangular.choiMatrix_eq_choiJamiolkowski}. Each square
-        clause specializes the rectangular clause with the same name.
+    \item \leanid{ChoiJamiolkowski.choiMatrix} remains square for downstream
+        compatibility; it is definitionally the rectangular Choi matrix at
+        $d=d'$, as stated by
+        \leanid{ChoiRectangular.choiMatrix_eq_choiJamiolkowski}. The former
+        square-only correspondence wrappers have been retired in favor of the
+        rectangular theorems in \leanid{ChoiRectangular}.
 
-    \item \leanid{IsTracePreservingMap} and \leanid{IsChannel} are stated for
-        endomorphisms of one matrix algebra. The rectangular development
-        expresses trace preservation pointwise as
-        \begin{align}
-            \tr(T(X))
-                &=\tr(X),
-            \label{eq:wolf_choi_rectangular_scope_pointwise_trace_preservation}
-        \end{align}
-        and represents rectangular complete positivity together with trace
-        preservation by \leanid{IsKrausCPTP}.
+    \item \leanid{IsTracePreservingMap} is now rectangular (for maps
+        $\MN{d}\to\MN{d'}$), while \leanid{IsChannel} remains stated for
+        endomorphisms of one matrix algebra and \leanid{IsKrausCPTP}
+        represents rectangular complete positivity together with trace
+        preservation.
 
     \item \leanid{Channel.hasKrausRankLE_choiRank_of_cptp} and
         \leanid{kraus_transition_unitary_of_hs_orthonormal} have no

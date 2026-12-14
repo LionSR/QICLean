@@ -210,11 +210,10 @@ theorem isClosed_setOf_isCPMap [NeZero D] :
   have hset : {T : MatrixCLM (Fin D) | IsCPMap T.toLinearMap}
       = {T | (ChoiJamiolkowski.choiCLM (D := D) T).PosSemidef} := by
     ext T
-    change IsCPMap T.toLinearMap ↔ (ChoiJamiolkowski.choiMatrix T.toLinearMap).PosSemidef
-    simpa [ChoiJamiolkowski.choiCLM] using
-      (ChoiJamiolkowski.cp_iff_choi_posSemidef (D := D) (T := T.toLinearMap))
+    change IsKrausCP T.toLinearMap ↔ (ChoiRectangular.choiMatrix T.toLinearMap).PosSemidef
+    exact ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef T.toLinearMap
   rw [hset]
-  exact Matrix.posSemidef_is_closed.preimage
+  exact isClosed_setOfPred_posSemidef.preimage
     ((ChoiJamiolkowski.choiCLM (D := D)).continuous)
 
 /-- A CLM-limit of completely positive maps is completely positive. -/

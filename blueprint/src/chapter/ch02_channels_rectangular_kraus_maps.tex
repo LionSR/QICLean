@@ -507,11 +507,13 @@ the input factor is written $\tr_B$.
 
 \begin{theorem}[Trace normalization]
     \label{thm:choi_rect_normalization}
-    \lean{ChoiRectangular.trace_choiMatrix}
+    \lean{ChoiRectangular.trace_choiMatrix,
+        ChoiRectangular.trace_choiMatrix_of_tracePreserving}
     \leanok
     \uses{def:choi_matrix_rect, thm:choi_rect_tp}
     The full trace of the Choi matrix is
-    $\tr(\tau)=\tr(T^*(\Id_{d'}))/d$. This is the normalization clause of
+    $\tr(\tau)=\tr(T^*(\Id_{d'}))/d$. In particular, if $d\ge1$ and $T$ is
+    trace-preserving, then $\tr(\tau)=1$. This is the normalization clause of
     \cite[Proposition~2.1]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -519,6 +521,8 @@ the input factor is written $\tr_B$.
     \leanok
     Take the trace of the identity
     $\tr_A(\tau)=(T^*(\Id_{d'}))^{T}/d$ of Theorem~\ref{thm:choi_rect_tp}.
+    When $T$ is trace-preserving, $T^*(\Id_{d'})=\Id_d$ by
+    Theorem~\ref{thm:choi_rect_tp}, giving $\tr(\tau)=\tr(\Id_d)/d=1$.
 \end{proof}
 
 \begin{theorem}[Doubly-stochastic maps]

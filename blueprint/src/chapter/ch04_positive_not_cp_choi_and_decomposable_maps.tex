@@ -1470,14 +1470,14 @@ while the failure of complete positivity follows from its Choi matrix.
     \lean{ChoiJamiolkowski.transposeLinearMapComplex_not_isCPMap}
     \leanok
     \uses{def:cp_map, def:flip_operator, def:fin_two_antisymm_vec,
-        thm:choi_transpose_flip, thm:cp_iff_choi_posSemidef}
+        thm:choi_transpose_flip, thm:choi_rect_cp}
     If $D \ge 2$, the matrix transposition map $\theta(X)=X^T$ on $\MN{D}$
     is not completely positive.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{def:flip_operator, def:fin_two_antisymm_vec, thm:choi_transpose_flip,
-        thm:cp_iff_choi_posSemidef}
+        thm:choi_rect_cp}
     If $\theta$ were completely positive, its Choi matrix would be positive
     semidefinite. By Theorem~\ref{thm:choi_transpose_flip}, this Choi matrix is
     $D^{-1}F$. For the antisymmetric vector

@@ -549,7 +549,7 @@ omit [DecidableEq n] [Fintype n] in
 theorem IsNPositiveMap.isCPMap_of_card {D : ℕ} [NeZero D]
     {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hE : IsNPositiveMap D E) : IsCPMap E := by
-  rw [ChoiJamiolkowski.cp_iff_choi_posSemidef]
+  refine (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef E).mpr ?_
   have hΩ : (Matrix.omegaProj D).PosSemidef := by
     simpa [Matrix.omegaProj, Matrix.star_omegaVec] using
       Matrix.posSemidef_vecMulVec_self_star (Matrix.omegaVec D)

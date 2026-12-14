@@ -185,11 +185,12 @@ private theorem exists_channel_choiRank_lt_on_supported_line
     simp only [LinearMap.add_apply, LinearMap.smul_apply, Matrix.trace_add,
       Matrix.trace_smul, hF.tp X, hTrace X, smul_zero, add_zero]
   have hTraceJ : J.trace = 0 := by
-    have h := ChoiJamiolkowski.trace_choiMatrix_of_tp (NeZero.pos D)
+    have h := ChoiRectangular.trace_choiMatrix_of_tracePreserving
       (F + (1 : ℂ) • K) (hTP 1)
-    rw [one_smul, ChoiJamiolkowski.choiMatrix_add, Matrix.trace_add,
-      ChoiJamiolkowski.trace_choiMatrix_of_tp (NeZero.pos D) F hF.tp,
-      hChoiK, Matrix.trace_mul_cycle, hV, Matrix.one_mul] at h
+    rw [one_smul, ChoiRectangular.choiMatrix_add, Matrix.trace_add,
+      ChoiRectangular.trace_choiMatrix_of_tracePreserving F hF.tp] at h
+    change (1 : ℂ) + (ChoiJamiolkowski.choiMatrix K).trace = 1 at h
+    rw [hChoiK, Matrix.trace_mul_cycle, hV, Matrix.one_mul] at h
     exact add_left_cancel (h.trans (add_zero (1 : ℂ)).symm)
   obtain ⟨t, ht, hPSD, hRank⟩ :=
     Matrix.exists_posSemidef_rank_lt_on_trace_zero_line hG hJ hJne hTraceJ
@@ -200,7 +201,8 @@ private theorem exists_channel_choiRank_lt_on_supported_line
     simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
       Complex.coe_smul]
   have hChannel : IsChannel (F + (t : ℂ) • K) := by
-    refine ⟨(ChoiJamiolkowski.cp_iff_choi_posSemidef _).mpr ?_, hTP _⟩
+    refine ⟨(ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef _).mpr ?_, hTP _⟩
+    change (ChoiJamiolkowski.choiMatrix (F + (t : ℂ) • K)).PosSemidef
     rw [hChoi]
     exact hPSD.mul_mul_conjTranspose_same V
   refine ⟨t, ht, hChannel, ?_⟩

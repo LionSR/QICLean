@@ -17,17 +17,14 @@ equivalences of the Choi–Jamiolkowski correspondence (Wolf Eq. (2.1): `τ = (T
 * `ChoiJamiolkowski.choiMatrix T`: the Choi matrix `τ = (T ⊗ id)(|Ω⟩⟨Ω|)` for a
   linear map `T : M_D(ℂ) → M_D(ℂ)`
 
-## Main results (Wolf Proposition 2.1)
+## Main results (Wolf Proposition 2.1 & Proposition 2.2)
 
-* `ChoiJamiolkowski.cp_iff_choi_posSemidef` — `T` is CP ↔ `τ ≥ 0`
-* `ChoiJamiolkowski.traceLeft_choiMatrix_of_tp` — `T` is TP ↔ `tr_A(τ) = 𝟙/D`
-* `ChoiJamiolkowski.choiMatrix_isHermitian_iff_hermiticityPreserving` —
-  `τ` is Hermitian ↔ `T` preserves Hermiticity
-* `ChoiJamiolkowski.trace_choiMatrix_of_tp` — `tr(τ) = 1` for TP maps
-* `ChoiJamiolkowski.choiMatrix_id` — `τ` of the identity is `|Ω⟩⟨Ω|`
-* `ChoiRectangular.exists_four_isKrausCP_complexCombination`,
-  `ChoiRectangular.exists_two_isKrausCP_realCombination_of_hermiticityPreserving`: decomposition of
-  linear maps into completely positive maps.
+The general rectangular Choi correspondence lives in `ChoiRectangular`
+(`QICLean/Channel/Choi/Rectangular.lean`). This module provides the square
+`projectedChoiMatrix`, `ChoiJamiolkowski.choiMatrix_id`, the Choi matrix of
+transposition (`choiMatrix_transposeLinearMapComplex_eq_swap`), and the
+rectangular CP decomposition (`ChoiRectangular.exists_four_isKrausCP_complexCombination`,
+`ChoiRectangular.exists_two_isKrausCP_realCombination_of_hermiticityPreserving`).
 
 ## Design notes
 
@@ -56,12 +53,6 @@ variable {D : ℕ}
 
 /-! ### The Choi matrix -/
 
-/-- `choiMatrix` as a linear map in the superoperator argument. -/
-noncomputable def choiMatrixLinearMap :
-    (Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) →ₗ[ℂ]
-      Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ :=
-  ChoiRectangular.choiMatrixLinearMap (d := D) (d' := D)
-
 /-- The projected Choi matrix `P τ P` with `P = 𝟙 - |Ω⟩⟨Ω|`. -/
 noncomputable def projectedChoiMatrix
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
@@ -86,13 +77,13 @@ theorem choiMatrix_apply
 @[simp] theorem choiMatrix_add
     (T S : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
     choiMatrix (T + S) = choiMatrix T + choiMatrix S :=
-  (choiMatrixLinearMap (D := D)).map_add T S
+  (ChoiRectangular.choiMatrixLinearMap (d := D) (d' := D)).map_add T S
 
 @[simp] theorem choiMatrix_smul
     (c : ℂ)
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
     choiMatrix (c • T) = c • choiMatrix T :=
-  (choiMatrixLinearMap (D := D)).map_smul c T
+  (ChoiRectangular.choiMatrixLinearMap (d := D) (d' := D)).map_smul c T
 
 @[simp] theorem choiMatrix_neg
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
@@ -200,59 +191,6 @@ theorem projectedChoiMatrix_mulRight_eq_zero
   rw [projectedChoiMatrix, choiMatrix_mulRight, Matrix.mul_vecMulVec,
     Matrix.one_sub_omegaProj_mulVec_omegaVec, Matrix.zero_vecMulVec, Matrix.zero_mul]
 
-/-! ### Proposition 2.1 correspondences -/
-
-section Correspondences
-
-variable (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-
-/-- **Proposition 2.1, CP correspondence** (Wolf):
-`T` is completely positive (in the Kraus sense) if and only if
-the Choi matrix `τ = (T ⊗ id)(|Ω⟩⟨Ω|)` is positive semidefinite.
-
-Note: In TNLean, `IsCPMap T` is *defined* as the existence of a Kraus
-representation. The ⇐ direction uses spectral decomposition of `τ`. -/
-theorem cp_iff_choi_posSemidef [NeZero D] :
-    IsCPMap T ↔ (choiMatrix T).PosSemidef := by
-  change IsKrausCP T ↔ (ChoiRectangular.choiMatrix T).PosSemidef
-  exact ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef T
-
-/-- **Proposition 2.1, trace-preserving correspondence** (Wolf):
-If `T` is trace-preserving, then `tr_A(τ) = (1/D) · 𝟙_D`.
-
-(Here `tr_A = traceLeft`, the partial trace over the first tensor factor.) -/
-theorem traceLeft_choiMatrix_of_tp
-    (htp : IsTracePreservingMap T) :
-    Matrix.traceLeft (choiMatrix T) = (1 / (D : ℂ)) • 1 := by
-  by_cases hD : D = 0
-  · subst D
-    exact Subsingleton.elim _ _
-  · let _ : NeZero D := ⟨hD⟩
-    exact (ChoiRectangular.tracePreserving_iff_traceLeft_choiMatrix T).mp htp
-
-/-- **Proposition 2.1, Hermiticity correspondence** (Wolf):
-`T` preserves Hermiticity (i.e., `T(B†) = T(B)†` for all `B`)
-if and only if the Choi matrix `τ` is Hermitian. -/
-theorem choiMatrix_isHermitian_iff_hermiticityPreserving [NeZero D] :
-    (choiMatrix T).IsHermitian ↔
-      (∀ B : Matrix (Fin D) (Fin D) ℂ, T (Bᴴ) = (T B)ᴴ) :=
-  ChoiRectangular.choiMatrix_isHermitian_iff_hermiticityPreserving T
-
-end Correspondences
-
-theorem choiMatrix_injective [NeZero D] :
-    Function.Injective (choiMatrix (D := D)) :=
-  ChoiRectangular.choiMatrix_injective
-
-theorem exists_cpMap_of_choi_posSemidef [NeZero D]
-    {τ : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ}
-    (hτ : τ.PosSemidef) :
-    ∃ T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ,
-      IsCPMap T ∧ choiMatrix T = τ := by
-  rcases ChoiRectangular.exists_isKrausCP_of_posSemidef hτ with ⟨T, hT, hchoi⟩
-  refine ⟨T, ?_, hchoi⟩
-  simpa [IsCPMap, IsKrausCP] using hT
-
 /-! ### The Choi matrix of the identity map -/
 
 /-- The Choi matrix of the identity map is `|Ω⟩⟨Ω|`. -/
@@ -320,8 +258,8 @@ theorem transposeLinearMapComplex_not_isCPMap {D : ℕ} (hD : 2 ≤ D) :
   have hDpos : 0 < D := lt_of_lt_of_le (by norm_num) hD
   let : NeZero D := ⟨Nat.ne_of_gt hDpos⟩
   have hpsd : (choiMatrix (Matrix.transposeLinearMapComplex (Fin D))).PosSemidef :=
-    (cp_iff_choi_posSemidef (D := D)
-      (T := Matrix.transposeLinearMapComplex (Fin D))).mp hcp
+    (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef
+      (Matrix.transposeLinearMapComplex (Fin D))).mp hcp
   have hpsd₂ : (((1 / (D : ℂ)) • Matrix.swapMatrix 2)).PosSemidef := by
     have hsub := hpsd.submatrix
       (fun p : Fin 2 × Fin 2 => (Fin.castLE hD p.1, Fin.castLE hD p.2))
@@ -338,22 +276,6 @@ theorem transposeLinearMapComplex_not_isCPMap {D : ℕ} (hD : 2 ≤ D) :
     have hDreal : (0 : ℝ) < (D : ℝ) := Nat.cast_pos.mpr hDpos
     positivity
   exact hneg hnonneg
-
-/-! ### Normalization and trace -/
-
-/-- **Proposition 2.1, trace normalization** (Wolf):
-For a trace-preserving map `T`, `tr(τ) = 1`. -/
-theorem trace_choiMatrix_of_tp (hd : 0 < D)
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (htp : IsTracePreservingMap T) :
-    (choiMatrix T).trace = 1 := by
-  let _ : NeZero D := ⟨hd.ne'⟩
-  change (ChoiRectangular.choiMatrix T).trace = 1
-  rw [ChoiRectangular.trace_choiMatrix]
-  have hadj : Matrix.traceAdjointMap T 1 = 1 :=
-    (ChoiRectangular.traceAdjointMap_one_eq_one_iff_tracePreserving T).2 htp
-  rw [hadj]
-  simp [Matrix.trace_one, hd.ne']
 
 end ChoiJamiolkowski
 
