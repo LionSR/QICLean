@@ -112,157 +112,72 @@
     \end{align}
 \end{proof}
 
-\subsection{Kraus specialization and full algebraic structure}
-
-\begin{definition}[Right and left multiplicative domains]
-    \label{def:one_sided_multiplicative_domains}
-    \lean{KadisonSchwarz.rightMultiplicativeDomain,
-        KadisonSchwarz.leftMultiplicativeDomain}
-    \leanok
-    \uses{def:kraus_map}
-    For a Kraus map $E$, define
-    \begin{align}
-        \mc{A}_R(E)
-         & :=\{X\in\MN{D}:\forall Y\in\MN{D},\
-        E(XY)=E(X)E(Y)\}, \notag               \\
-        \mc{A}_L(E)
-         & :=\{X\in\MN{D}:\forall Y\in\MN{D},\
-        E(YX)=E(Y)E(X)\}.
-        \notag
-    \end{align}
-    We follow the convention that $\mc{A}_R(E)$ controls right multiplication
-    and $\mc{A}_L(E)$ controls left multiplication.
-    These are Kraus-map specializations of the preceding abstract domains,
-    with the names interchanged: here the subscript records the side on which
-    the varying factor is appended, whereas the preceding convention records
-    the side occupied by the fixed element.
-\end{definition}
-
-\begin{definition}[Full multiplicative domain]
-    \label{def:full_multiplicative_domain}
-    \lean{KadisonSchwarz.multiplicativeDomain}
-    \leanok
-    \uses{def:one_sided_multiplicative_domains}
-    The \emph{multiplicative domain} of $E$ is
-    $\mc{A}(E):=\mc{A}_R(E)\cap\mc{A}_L(E)$.
-\end{definition}
-
-\begin{remark}[Comparison of the two naming conventions]
-    \label{rem:abstract_kraus_multiplicative_domain_names}
-    \lean{KadisonSchwarz.mem_abstractRightMultiplicativeDomain_iff,
-        KadisonSchwarz.mem_abstractLeftMultiplicativeDomain_iff,
-        KadisonSchwarz.mem_abstractMultiplicativeDomain_iff}
-    \leanok
-    \uses{def:abstract_one_sided_multiplicative_domains,
-        def:one_sided_multiplicative_domains,
-        def:full_multiplicative_domain}
-    Write $\mc{A}_R^{\mathrm W},\mc{A}_L^{\mathrm W}$ for Wolf's
-    convention and $\mc{A}_R^{\mathrm K},\mc{A}_L^{\mathrm K}$ for the
-    Kraus convention of this subsection. For the linear map associated with
-    a Kraus family,
-    \begin{align}
-        \mc{A}_R^{\mathrm W} & =\mc{A}_L^{\mathrm K}, \notag \\
-        \mc{A}_L^{\mathrm W} & =\mc{A}_R^{\mathrm K}, \notag \\
-        \mc{A}^{\mathrm W}   & =\mc{A}^{\mathrm K}.
-        \notag
-    \end{align}
-\end{remark}
-
-\begin{theorem}[Multiplicative-domain characterization]
-    \label{thm:md_characterization}
-    \lean{KadisonSchwarz.mem_rightMultiplicativeDomain_iff,
-        KadisonSchwarz.mem_leftMultiplicativeDomain_iff}
-    \leanok
-    \uses{def:one_sided_multiplicative_domains, def:unital_kraus}
-    Let $E$ be a unital Kraus map. Then
-    \begin{align}
-        X\in\mc{A}_R(E)
-         & \quad\Longleftrightarrow\quad
-        E(XX^\dagger)=E(X)E(X)^\dagger, \notag \\
-        X\in\mc{A}_L(E)
-         & \quad\Longleftrightarrow\quad
-        E(X^\dagger X)=E(X)^\dagger E(X).
-        \notag
-    \end{align}
-    Together these are the Kraus-map specialization of
-    Theorem~\ref{thm:abstract_md_characterization}.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:left_multiplicative_identity}
-    If $X$ lies in a one-sided multiplicative domain, evaluate the defining
-    identity at $Y=X^\dagger$.
-    Conversely, the left-domain implication is exactly
-    Theorem~\ref{thm:left_multiplicative_identity}, and the right-domain
-    implication follows by applying
-    Theorem~\ref{thm:left_multiplicative_identity} to $X^\dagger$.
-\end{proof}
+\subsection{Algebraic structure of multiplicative domains}
 
 \begin{theorem}[One-sided multiplicative domains are subalgebras]
     \label{thm:one_sided_md_subalgebras}
-    \lean{KadisonSchwarz.rightMultiplicativeDomainSubalgebra,
-        KadisonSchwarz.leftMultiplicativeDomainSubalgebra}
+    \lean{SchwarzMap.rightMultiplicativeDomainSubalgebra,
+        SchwarzMap.leftMultiplicativeDomainSubalgebra}
     \leanok
-    \uses{def:one_sided_multiplicative_domains, def:unital_kraus}
-    For a unital Kraus map $E$, both $\mc{A}_R(E)$ and $\mc{A}_L(E)$ are
-    unital subalgebras of $\MN{D}$.
+    \uses{def:abstract_one_sided_multiplicative_domains}
+    For a unital complex-linear map $E:\MN{D}\to\MN{D}$, both $\mc{A}_R(E)$
+    and $\mc{A}_L(E)$ are unital subalgebras of $\MN{D}$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:md_characterization}
-    Closure under addition follows from linearity of $E$.
-    For closure under multiplication, if $X,Y\in\mc{A}_R(E)$, then
-    $E((XY)Z)=E(X)E(YZ)=E(X)E(Y)E(Z)$ for all $Z$, using
-    Theorem~\ref{thm:md_characterization} iteratively; the
-    $\mc{A}_L(E)$ case is analogous.
-    Containment of $\Id$ follows from unitality of $E$.
+    \uses{def:abstract_one_sided_multiplicative_domains}
+    Closure under addition and scalar multiplication follows from linearity
+    of $E$, and $\Id\in\mc{A}_R(E)\cap\mc{A}_L(E)$ follows from $E(\Id)=\Id$.
+    For closure under multiplication, if $A,B\in\mc{A}_R(E)$, then for every
+    $X\in\MN{D}$,
+    \begin{align}
+        E(X(AB)) & =E((XA)B)=E(XA)E(B)=E(X)E(A)E(B)=E(X)E(AB), \notag
+    \end{align}
+    and the $\mc{A}_L(E)$ case is symmetric.
 \end{proof}
 
 \begin{theorem}[Multiplicative domain is a $*$-subalgebra]
     \label{thm:md_star_subalgebra}
-    \lean{KadisonSchwarz.multiplicativeDomainStarSubalgebra}
+    \lean{SchwarzMap.multiplicativeDomainStarSubalgebra}
     \leanok
-    \uses{def:full_multiplicative_domain, thm:one_sided_md_subalgebras}
-    For a unital Kraus map $E$, the full multiplicative domain $\mc{A}(E)$ is
-    a $*$-subalgebra of $\MN{D}$.
+    \uses{def:abstract_one_sided_multiplicative_domains,
+        thm:one_sided_md_subalgebras}
+    For a unital positive linear map $E:\MN{D}\to\MN{D}$, the full
+    multiplicative domain $\mc{A}(E)=\mc{A}_R(E)\cap\mc{A}_L(E)$ is a
+    $*$-subalgebra of $\MN{D}$.
     This is the algebraic content of \cite[Theorem~5.7]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:md_characterization, thm:one_sided_md_subalgebras}
-    If $X\in\mc{A}(E)=\mc{A}_R(E)\cap\mc{A}_L(E)$, then
-    \begin{align}
-        E(X^\dagger X) & =E(X)^\dagger E(X), \notag \\
-        E(XX^\dagger)  & =E(X)E(X)^\dagger.
-        \notag
-    \end{align}
-    The characterization of Theorem~\ref{thm:md_characterization} shows that
-    $X^\dagger\in\mc{A}(E)$.
-    Combined with Theorem~\ref{thm:one_sided_md_subalgebras}, this gives a
-    $*$-subalgebra.
+    \uses{thm:one_sided_md_subalgebras, def:positive_map}
+    Positivity implies $E(Y^\dagger)=E(Y)^\dagger$ for every $Y\in\MN{D}$.
+    If $A\in\mc{A}_L(E)$, then taking adjoints of
+    $E(AX^\dagger)=E(A)E(X^\dagger)$ yields $E(XA^\dagger)=E(X)E(A^\dagger)$,
+    so $A^\dagger\in\mc{A}_R(E)$, and symmetrically $A\in\mc{A}_R(E)$ implies
+    $A^\dagger\in\mc{A}_L(E)$. Thus $\mc{A}(E)$ is closed under adjoints and,
+    by Theorem~\ref{thm:one_sided_md_subalgebras}, forms a $*$-subalgebra.
 \end{proof}
 
 \begin{theorem}[Restriction to multiplicative domain is a $*$-homomorphism]
     \label{thm:md_star_alg_hom}
-    \lean{KadisonSchwarz.krausMapStarAlgHom}
+    \lean{SchwarzMap.multiplicativeDomainStarAlgHom}
     \leanok
-    \uses{thm:md_star_subalgebra, def:kraus_map}
-    If $E$ is unital, then the restricted map
-    $E|_{\mc{A}(E)}:\mc{A}(E)\to\MN{D}$ is a $*$-algebra homomorphism.
+    \uses{thm:md_star_subalgebra}
+    If $E:\MN{D}\to\MN{D}$ is a unital positive linear map, then the
+    restricted map $E|_{\mc{A}(E)}:\mc{A}(E)\to\MN{D}$ is a $*$-algebra
+    homomorphism.
     This is the homomorphism conclusion of
     \cite[Theorem~5.7]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:kraus_commute}
-    Multiplicativity on $\mc{A}(E)$ follows from the definition.
-    For $X\in\mc{A}(E)$, the Kraus commutation relation
-    (\ref{eq:schwarz_kraus_relation}), its adjoint, and unitality give
-    $E(X^\dagger)=E(X)^\dagger$, so the restriction preserves adjoints.
+    \uses{thm:md_star_subalgebra, def:positive_map}
+    Linearity and unitality are immediate; multiplicativity
+    $E(AB)=E(A)E(B)$ holds for $A,B\in\mc{A}(E)$ since $A\in\mc{A}_L(E)$; and
+    positivity yields $E(A^\dagger)=E(A)^\dagger$.
 \end{proof}
 
 \subsection{Positive maps preserve order and spectral intervals}

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Channel.Schwarz.MultiplicativeDomainFull
+import QICLean.Channel.Schwarz.KadisonSchwarz
 import QICLean.Channel.Peripheral.Irreducible.CyclicProjections
 
 /-!

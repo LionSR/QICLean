@@ -281,9 +281,6 @@ PASS_THROUGH: frozenset[str] = frozenset({
     "Entropy.eq_of_forall_trace_mul_eq",
     "Entropy.inner_toEuclideanLin_eq_trace",
     "Entropy.strongSubadditivity",
-    "IsPositiveMap.log_concave_jensen",
-    "IsPositiveMap.rpow_concave_jensen",
-    "IsPositiveMap.rpow_convex_jensen",
     "Kraus.cumulativeSpan_eq_top",
     "Kraus.eigenvalue_norm_le_one",
     "Kraus.eigenvalue_norm_le_one₂",
@@ -306,9 +303,6 @@ PASS_THROUGH: frozenset[str] = frozenset({
     "TripartiteDecorrelation.marginalXB",
     "TwoSidedIdeal.ringEquiv_pi_simple_permutes_blockIdeals",
     "kraus_same_map_of_unitary_combination",
-    "lieb_concavity",
-    "trace_rpow_concave",
-    "trace_rpow_convex",
     "unitInterval_eq_of_lowerSemicontinuous_nat_mul_eq",
 })
 

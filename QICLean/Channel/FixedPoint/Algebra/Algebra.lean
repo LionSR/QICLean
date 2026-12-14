@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import QICLean.Channel.Schwarz.Basic
 import QICLean.Channel.Schwarz.KadisonSchwarz
-import QICLean.Channel.Schwarz.MultiplicativeDomainFull
 
 /-!
 # Fixed points of unital Schwarz maps form a `*`-algebra
@@ -112,37 +111,20 @@ theorem mem_multiplicativeDomain_of_mem_fixedPoints
     (K : Fin d → Mat) (h_unital : IsUnital K)
     {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : adjointMap K ρ = ρ)
     {X : Mat} (hX : X ∈ fixedPoints K) :
-    X ∈ KadisonSchwarz.multiplicativeDomain K := by
+    X ∈ SchwarzMap.multiplicativeDomain (mapLM K) := by
   let h_unitalKS : KadisonSchwarz.IsUnitalKraus K :=
     by simpa [IsUnital, KadisonSchwarz.IsUnitalKraus] using h_unital
+  have hS : IsSchwarzMap (mapLM K) := KadisonSchwarz.krausMap_isSchwarzMap K h_unitalKS
+  rw [SchwarzMap.mem_multiplicativeDomain_iff (mapLM K) hS X]
   have hXeq : map K X = X := hX
-  have h_left_eq_map : map K (Xᴴ * X) = (map K X)ᴴ * map K X := by
-    calc
-      map K (Xᴴ * X) = Xᴴ * X :=
-        ks_equality_of_mem_fixedPoints (K := K) h_unital hρ hρ_fix hX
-      _ = (map K X)ᴴ * map K X := by rw [hXeq]
-  have h_left_eq :
-      KadisonSchwarz.krausMap K (Xᴴ * X) =
-        (KadisonSchwarz.krausMap K X)ᴴ * KadisonSchwarz.krausMap K X := by
-    simpa [map, KadisonSchwarz.krausMap] using h_left_eq_map
-  have h_left : X ∈ KadisonSchwarz.leftMultiplicativeDomain K :=
-    (KadisonSchwarz.mem_leftMultiplicativeDomain_iff (K := K) h_unitalKS X).2 h_left_eq
-  have hXstar : Xᴴ ∈ fixedPoints K :=
-    conjTranspose_mem_fixedPoints (K := K) hX
-  have h_right_eq_map : map K (X * Xᴴ) = map K X * (map K X)ᴴ := by
-    calc
-      map K (X * Xᴴ) = X * Xᴴ := by
-        simpa using
-          ks_equality_of_mem_fixedPoints (K := K) h_unital hρ hρ_fix
-            (X := Xᴴ) hXstar
-      _ = map K X * (map K X)ᴴ := by rw [hXeq]
-  have h_right_eq :
-      KadisonSchwarz.krausMap K (X * Xᴴ) =
-        KadisonSchwarz.krausMap K X * (KadisonSchwarz.krausMap K X)ᴴ := by
-    simpa [map, KadisonSchwarz.krausMap] using h_right_eq_map
-  have h_right : X ∈ KadisonSchwarz.rightMultiplicativeDomain K :=
-    (KadisonSchwarz.mem_rightMultiplicativeDomain_iff (K := K) h_unitalKS X).2 h_right_eq
-  exact ⟨h_right, h_left⟩
+  have hXstar : Xᴴ ∈ fixedPoints K := conjTranspose_mem_fixedPoints (K := K) hX
+  refine ⟨?_, ?_⟩
+  · change map K (Xᴴ * X) = map K Xᴴ * map K X
+    rw [← map_conjTranspose, hXeq]
+    exact ks_equality_of_mem_fixedPoints (K := K) h_unital hρ hρ_fix hX
+  · change map K (X * Xᴴ) = map K X * map K Xᴴ
+    rw [← map_conjTranspose, hXeq]
+    simpa using ks_equality_of_mem_fixedPoints (K := K) h_unital hρ hρ_fix (X := Xᴴ) hXstar
 
 /-- Fixed points are closed under multiplication under the hypotheses of Wolf
 Theorem 6.12: the Kadison--Schwarz equality at a fixed point `Y` gives
@@ -259,7 +241,7 @@ theorem fixedPoints_in_multiplicativeDomain
     (K : Fin d → Mat) (h_tp : IsTP K)
     {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : map K ρ = ρ)
     {X : Mat} (hX : X ∈ adjointFixedPoints K) :
-    X ∈ KadisonSchwarz.multiplicativeDomain (fun i => (K i)ᴴ) := by
+    X ∈ SchwarzMap.multiplicativeDomain (mapLM (fun i => (K i)ᴴ)) := by
   have h_unital : IsUnital (fun i => (K i)ᴴ) :=
     by simpa [IsUnital, IsTP] using h_tp
   exact mem_multiplicativeDomain_of_mem_fixedPoints (K := fun i => (K i)ᴴ) h_unital hρ
