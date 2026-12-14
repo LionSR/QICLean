@@ -72,12 +72,6 @@ theorem sum_pinProj {U : Matrix m m ℂ} (hU' : U * Uᴴ = 1) : ∑ i, pinProj U
   simp only [pinProj]
   rw [← Finset.sum_mul, ← Finset.mul_sum, hd, Matrix.mul_one, hU']
 
-omit [DecidableEq m] in
-/-- Matrices with the same trace pairing against every matrix are equal. -/
-theorem eq_of_forall_trace_mul_eq {M N : Matrix m m ℂ}
-    (h : ∀ A : Matrix m m ℂ, (M * A).trace = (N * A).trace) : M = N :=
-  Matrix.eq_of_forall_trace_mul_eq h
-
 /-- `‖Y φ‖² = Re ⟨φ, Y* Y φ⟩`. -/
 theorem norm_toEuclideanLin_sq (Y : Matrix m m ℂ) (φ : EuclideanSpace ℂ m) :
     ‖toEuclideanLin Y φ‖ ^ 2 = (⟪φ, toEuclideanLin (Yᴴ * Y) φ⟫_ℂ).re := by

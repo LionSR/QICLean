@@ -110,8 +110,8 @@ theorem choiMatrix_apply_single (T : MatrixEnd d) (i₁ i₂ j₁ j₂ : Fin d) 
       ((1 : ℂ) / (d : ℂ)) • Matrix.single i₂ j₂ (1 : ℂ) := by
     ext a b
     simp [Matrix.single_apply]
-  rw [ChoiJamiolkowski.choiMatrix_apply, ChoiJamiolkowski.omegaSlice_eq_single,
-    ChoiJamiolkowski.omegaCoeff_eq_inv hd, hsingle, map_smul]
+  rw [ChoiJamiolkowski.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
+    MaximallyEntangled.omegaCoeff_eq_inv hd, hsingle, map_smul]
   simp
 
 /-- **Wolf Eq. (2.22).** The matrix representation of `T` in the matrix-unit

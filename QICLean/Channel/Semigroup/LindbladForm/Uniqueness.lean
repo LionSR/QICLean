@@ -62,8 +62,8 @@ private theorem choi_phi_mulVec_omega_eq_zero
     lhs; arg 2; ext j₂; arg 2; ext j₁
     rw [mul_ite, mul_zero]
   simp_rw [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  -- Rewrite bipartiteSlice using ChoiJamiolkowski.omegaSlice_eq_single
-  simp_rw [ChoiJamiolkowski.omegaSlice_eq_single]
+  -- Rewrite bipartiteSlice using MaximallyEntangled.omegaSlice_eq_single
+  simp_rw [MaximallyEntangled.omegaSlice_eq_single]
   -- Unfold G.φ (Kraus sum)
   simp_rw [hK]
   change ∑ j₂ : Fin D, (∑ k : Fin r, K k * Matrix.single i₂ j₂ α * (K k)ᴴ) i₁ j₂ *

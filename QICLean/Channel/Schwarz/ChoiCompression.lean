@@ -610,7 +610,7 @@ theorem nPositiveAmpliation_rankOne_eq_rightCompression
           (X a p * star (X b q)) • Matrix.bipartiteSlice (Matrix.omegaProj d) a b := by
             rw [Matrix.matrix_eq_sum_single
               (Matrix.of fun a b => (X a p * star (X b q)) * (c * star c))]
-            simp [ChoiJamiolkowski.omegaSlice_eq_single, c, Matrix.smul_single,
+            simp [MaximallyEntangled.omegaSlice_eq_single, c, Matrix.smul_single,
               smul_eq_mul]
   calc
     nPositiveAmpliation k T

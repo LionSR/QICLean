@@ -63,8 +63,8 @@ theorem stochasticFamily_choiMatrix_pow_succ (a : Matrix (Fin D) (Fin D) ℝ)
   ext p q
   rcases p with ⟨i, j⟩
   rcases q with ⟨k, l⟩
-  rw [ChoiJamiolkowski.choiMatrix_apply, ChoiJamiolkowski.omegaSlice_eq_single,
-    ChoiJamiolkowski.omegaCoeff_eq_inv (NeZero.pos D),
+  rw [ChoiJamiolkowski.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
+    MaximallyEntangled.omegaCoeff_eq_inv (NeZero.pos D),
     stochasticFamily_mapLM_pow_succ a ha]
   by_cases hik : i = k <;> by_cases hjl : j = l
   all_goals

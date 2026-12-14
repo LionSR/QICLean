@@ -117,8 +117,8 @@ lemma choiMatrix_tracePrepareMap (d d' : ℕ)
       _ = Matrix.trace (Matrix.bipartiteSlice (Matrix.omegaProj d) i j) * Y a b := by
         rw [Matrix.smul_apply, smul_eq_mul]
       _ = Matrix.trace ((1 / (d : ℂ)) • Matrix.single i j (1 : ℂ)) * Y a b := by
-        have h := ChoiJamiolkowski.omegaSlice_eq_single (D := d) i j
-        rw [h, ChoiJamiolkowski.omegaCoeff_eq_inv hdpos]
+        have h := MaximallyEntangled.omegaSlice_eq_single (d := d) i j
+        rw [h, MaximallyEntangled.omegaCoeff_eq_inv hdpos]
         simp [Matrix.smul_single]
       _ = ((1 / (d : ℂ)) * Matrix.trace (Matrix.single i j (1 : ℂ))) * Y a b := by
         rw [Matrix.trace_smul, smul_eq_mul]

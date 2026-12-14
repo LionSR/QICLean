@@ -326,6 +326,7 @@ class ImportLayerPolicyTests(unittest.TestCase):
         source = 'DEBT: frozenset[str] = frozenset(\n    {\n        "A -> B",\n    }\n)\n'
         self.assertEqual(layers.debt_from_source(source), frozenset({"A -> B"}))
         self.assertEqual(layers.debt_from_source("DEBT = frozenset({})\n"), frozenset())
+        self.assertEqual(layers.debt_from_source("DEBT = frozenset()\n"), frozenset())
         with self.assertRaises(ValueError):
             layers.debt_from_source("DEBT = compute()\n")
 
