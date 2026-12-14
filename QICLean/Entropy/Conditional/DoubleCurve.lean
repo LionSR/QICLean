@@ -80,10 +80,10 @@ def flattenCLM : Matrix ι κ ℂ →L[ℂ] EuclideanSpace ℂ (ι × κ) :=
     map_smul' := by intros; rfl }
 
 omit [DecidableEq ι] [DecidableEq κ] in
-theorem flatten_norm_sq (C : Matrix ι κ ℂ) : ‖flattenCLM C‖ ^ 2 = hsEnergy C := by
-  rw [EuclideanSpace.norm_sq_eq]
-  change (∑ ij : ι × κ, ‖C ij.1 ij.2‖ ^ 2) = hsEnergy C
-  simp only [Fintype.sum_prod_type, hsEnergy]
+theorem flatten_norm_sq (C : Matrix ι κ ℂ) : ‖flattenCLM C‖ ^ 2 = frobeniusNormSq C := by
+  rw [EuclideanSpace.norm_sq_eq, frobeniusNormSq_eq_sum_norm_sq]
+  change (∑ ij : ι × κ, ‖C ij.1 ij.2‖ ^ 2) = _
+  simp only [Fintype.sum_prod_type]
 
 def doubleCurve (C : Matrix (X × Y) (P × F) ℂ) (p : P → ℝ) (r : Y → ℝ)
     (S : unitary (Matrix (X × P) (X × P) ℂ)) (s : (X × P) → ℝ)
@@ -210,7 +210,7 @@ theorem one_copy_interpolation_fullrank [Nonempty X] [Nonempty P]
     (W : Matrix Y (X × (P × F)) ℂ) (r : Y → ℝ) (hr : ∀ i, 0 ≤ r i)
     (hW : W * W.conjTranspose = diagonal (fun y => (r y : ℂ))) (hrsum : ∑ i, r i = 1)
     (p : P → ℝ) (hp : ∀ i, 0 ≤ p i) (hpsum : ∑ i, p i = 1)
-    (hP : ptrL (reshuffle (coefficient W) * (reshuffle (coefficient W)).conjTranspose) =
+    (hP : partialTraceLeft (reshuffle (coefficient W) * (reshuffle (coefficient W)).conjTranspose) =
       diagonal (fun i => (p i : ℂ)))
     (S : unitary (Matrix (X × P) (X × P) ℂ)) (s : (X × P) → ℝ)
     (hs : ∀ i, 0 ≤ s i) (hsum : ∑ i, s i ≤ 1)
@@ -220,19 +220,19 @@ theorem one_copy_interpolation_fullrank [Nonempty X] [Nonempty P]
     (hl : 1 ≤ l) (hl' : Real.log (Fintype.card X : ℝ) ≤ l)
     (hsmall : (β / (1 - β)) * Real.log (Fintype.card X : ℝ) ≤ 1) :
     let ε := 3 * β ^ 2 / (1 - β) * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)
-    let H := QuantumSSA.conditionalEntropy (reshuffle (coefficient W) *
-      (reshuffle (coefficient W)).conjTranspose)
+    let H := Entropy.conditionalEntropy (reshuffle (coefficient W) *
+      (reshuffle (coefficient W)).conjTranspose) (isHermitian_mul_conjTranspose_self _)
     ‖flattenCLM (power S s ((β / 4 : ℝ) : ℂ) *
       power 1 (fun j : X × P => p j.2) ((-β / 4 : ℝ) : ℂ) *
       reshuffle (power V v ((β / 4 : ℝ) : ℂ) *
         power 1 (fun j : X × Y => r j.2) ((-β / 4 : ℝ) : ℂ) * coefficient W))‖ ≤
-      Real.exp (-β * (conditionalEntropy W r + H) / 4 + ε / 2 +
-        (17 / 64 : ℝ) * 100000 * Real.rpow β (5 / 4 : ℝ) * l ^ 2) := by
+      Real.exp (-β * (Entropy.conditionalEntropy (density W) (density_pos W).isHermitian + H) / 4 +
+        ε / 2 + (17 / 64 : ℝ) * 100000 * Real.rpow β (5 / 4 : ℝ) * l ^ 2) := by
   classical
   dsimp only
   let ε := 3 * β ^ 2 / (1 - β) * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)
-  let H := QuantumSSA.conditionalEntropy (reshuffle (coefficient W) * (reshuffle
-      (coefficient W)).conjTranspose)
+  let H := Entropy.conditionalEntropy (reshuffle (coefficient W) * (reshuffle
+      (coefficient W)).conjTranspose) (isHermitian_mul_conjTranspose_self _)
   let Q := 100000 * Real.rpow β (5 / 4 : ℝ) * l ^ 2
   let G := fun z => flattenCLM (doubleCurve (coefficient W) p r S s V v β z)
   have hB : 0 ≤ Q / 4 := by
@@ -241,8 +241,9 @@ theorem one_copy_interpolation_fullrank [Nonempty X] [Nonempty P]
       (mul_nonneg (mul_nonneg (by norm_num) (Real.rpow_nonneg hβ.le _)) (sq_nonneg l))
       (by norm_num)
   have hpair (z : ℂ) (hz : z.re = 0) :
-      ‖G z‖ ^ 2 * ‖G (z + 1)‖ ^ 2 ≤ Real.exp ((-β * (conditionalEntropy W r + H) + 2 * ε + Q) +
-          (Q / 4) * z.im ^ 2) := by
+      ‖G z‖ ^ 2 * ‖G (z + 1)‖ ^ 2 ≤
+        Real.exp ((-β * (Entropy.conditionalEntropy (density W) (density_pos W).isHermitian + H) +
+          2 * ε + Q) + (Q / 4) * z.im ^ 2) := by
     dsimp only [G]
     rw [flatten_norm_sq, flatten_norm_sq, doubleCurve_left _ _ _ _ _ _ _ _ _ hz,
       doubleCurve_right _ _ _ _ _ _ _ _ _ hz]
@@ -255,8 +256,9 @@ theorem one_copy_interpolation_fullrank [Nonempty X] [Nonempty P]
     field_simp [ne_of_gt hβ]
     ring
   have hg := paired_three_lines_vector_sq G (doubleCurve_differentiable _ _ _ _ _ _ _ _)
-    (doubleCurve_bounded _ _ _ _ _ _ _ _) (-β * (conditionalEntropy W r + H) + 2 * ε + Q)
-        (Q / 4) hB hpair
+    (doubleCurve_bounded _ _ _ _ _ _ _ _)
+    (-β * (Entropy.conditionalEntropy (density W) (density_pos W).isHermitian + H) + 2 * ε + Q)
+    (Q / 4) hB hpair
   have hc : G (1 / 2) = flattenCLM (power S s ((β / 4 : ℝ) : ℂ) *
       power 1 (fun j : X × P => p j.2) ((-β / 4 : ℝ) : ℂ) *
       reshuffle (power V v ((β / 4 : ℝ) : ℂ) *

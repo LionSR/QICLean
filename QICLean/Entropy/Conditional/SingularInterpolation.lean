@@ -102,7 +102,7 @@ theorem one_copy_interpolation [Nonempty X] [Nonempty P]
     (W : Matrix Y (X × (P × F)) ℂ) (r : Y → ℝ) (hr : ∀ i, 0 ≤ r i)
     (hW : W * W.conjTranspose = diagonal (fun y => (r y : ℂ))) (hrsum : ∑ i, r i = 1)
     (p : P → ℝ) (hp : ∀ i, 0 ≤ p i) (hpsum : ∑ i, p i = 1)
-    (hP : ptrL (reshuffle (coefficient W) * (reshuffle (coefficient W)).conjTranspose) =
+    (hP : partialTraceLeft (reshuffle (coefficient W) * (reshuffle (coefficient W)).conjTranspose) =
       diagonal (fun i => (p i : ℂ)))
     (S : unitary (Matrix (X × P) (X × P) ℂ)) (s : (X × P) → ℝ)
     (hs : ∀ i, 0 ≤ s i) (hsum : ∑ i, s i ≤ 1)
@@ -112,14 +112,14 @@ theorem one_copy_interpolation [Nonempty X] [Nonempty P]
     (hl : 1 ≤ l) (hl' : Real.log (Fintype.card X : ℝ) ≤ l)
     (hsmall : (β / (1 - β)) * Real.log (Fintype.card X : ℝ) ≤ 1) :
     let ε := 3 * β ^ 2 / (1 - β) * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)
-    let H := QuantumSSA.conditionalEntropy (reshuffle (coefficient W) *
-      (reshuffle (coefficient W)).conjTranspose)
+    let H := Entropy.conditionalEntropy (reshuffle (coefficient W) *
+      (reshuffle (coefficient W)).conjTranspose) (isHermitian_mul_conjTranspose_self _)
     ‖flattenCLM (power S s ((β / 4 : ℝ) : ℂ) *
       power 1 (fun j : X × P => p j.2) ((-β / 4 : ℝ) : ℂ) *
       reshuffle (power V v ((β / 4 : ℝ) : ℂ) *
         power 1 (fun j : X × Y => r j.2) ((-β / 4 : ℝ) : ℂ) * coefficient W))‖ ≤
-      Real.exp (-β * (conditionalEntropy W r + H) / 4 + ε / 2 +
-        (17 / 64 : ℝ) * 100000 * Real.rpow β (5 / 4 : ℝ) * l ^ 2) := by
+      Real.exp (-β * (Entropy.conditionalEntropy (density W) (density_pos W).isHermitian + H) / 4 +
+        ε / 2 + (17 / 64 : ℝ) * 100000 * Real.rpow β (5 / 4 : ℝ) * l ^ 2) := by
   classical
   dsimp only
   let C := coefficient W
@@ -161,7 +161,7 @@ theorem one_copy_move_schmidt [Nonempty X] [Nonempty P]
     (W : Matrix Y (X × (P × F)) ℂ) (r : Y → ℝ) (hr : ∀ i, 0 ≤ r i)
     (hW : W * W.conjTranspose = diagonal (fun y => (r y : ℂ))) (hrsum : ∑ i, r i = 1)
     (p : P → ℝ) (hp : ∀ i, 0 ≤ p i) (hpsum : ∑ i, p i = 1)
-    (hP : ptrL (reshuffle (coefficient W) * (reshuffle (coefficient W)).conjTranspose) =
+    (hP : partialTraceLeft (reshuffle (coefficient W) * (reshuffle (coefficient W)).conjTranspose) =
       diagonal (fun i => (p i : ℂ)))
     (S : unitary (Matrix (X × P) (X × P) ℂ)) (s : (X × P) → ℝ)
     (hs : ∀ i, 0 ≤ s i) (hsum : ∑ i, s i ≤ 1)
@@ -169,13 +169,13 @@ theorem one_copy_move_schmidt [Nonempty X] [Nonempty P]
     (hv : ∀ i, 0 ≤ v i) (hvsum : ∑ i, v i ≤ 1)
     (a l : ℝ) (ha : 0 < a) (hl : 1 ≤ l)
     (hl' : Real.log (Fintype.card X : ℝ) ≤ l) (hsmall : a * l ≤ 1 / 8) :
-    let H := QuantumSSA.conditionalEntropy (reshuffle (coefficient W) *
-      (reshuffle (coefficient W)).conjTranspose)
+    let H := Entropy.conditionalEntropy (reshuffle (coefficient W) *
+      (reshuffle (coefficient W)).conjTranspose) (isHermitian_mul_conjTranspose_self _)
     ‖flattenCLM (power S s ((a / 2 : ℝ) : ℂ) *
       power 1 (fun j : X × P => p j.2) ((-a / 2 : ℝ) : ℂ) *
       reshuffle (power V v ((a / 2 : ℝ) : ℂ) *
         power 1 (fun j : X × Y => r j.2) ((-a / 2 : ℝ) : ℂ) * coefficient W))‖ ≤
-      Real.exp (-a * (conditionalEntropy W r + H) / 2 +
+      Real.exp (-a * (Entropy.conditionalEntropy (density W) (density_pos W).isHermitian + H) / 2 +
         200000 * Real.rpow a (5 / 4 : ℝ) * l ^ 2) := by
   dsimp only
   have ha8 : a ≤ 1 / 8 := by nlinarith only [mul_le_mul_of_nonneg_left hl ha.le, hsmall]

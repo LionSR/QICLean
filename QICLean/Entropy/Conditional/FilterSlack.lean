@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Entropy.Conditional.ConditionalPhase
+import QICLean.Entropy.Conditional.ControlledContinuity
 import QICLean.Entropy.Conditional.ModularDistance
 
 /-!
@@ -53,18 +54,19 @@ theorem reshuffle_sub (C D : Matrix (X × Y) (P × F) ℂ) :
 
 omit [DecidableEq X] [DecidableEq Y] [DecidableEq P] [DecidableEq F] in
 theorem hsEnergy_reshuffle (C : Matrix (X × Y) (P × F) ℂ) :
-    hsEnergy (reshuffle C) = hsEnergy C := by
-  simp only [hsEnergy, Fintype.sum_prod_type, reshuffle]
+    frobeniusNormSq (reshuffle C) = frobeniusNormSq C := by
+  simp only [frobeniusNormSq_eq_sum_norm_sq, Fintype.sum_prod_type, reshuffle]
   apply Finset.sum_congr rfl
   intro x hx
   exact Finset.sum_comm
 
 omit [Fintype P] [DecidableEq X] [DecidableEq Y] [DecidableEq P] [DecidableEq F] in
 theorem ptrL_reshuffle (C : Matrix (X × Y) (P × F) ℂ) :
-    ptrL (reshuffle C * (reshuffle C).conjTranspose) = (ptrR (C.conjTranspose * C)).transpose := by
+    partialTraceLeft (reshuffle C * (reshuffle C).conjTranspose) =
+      (partialTraceRight (C.conjTranspose * C)).transpose := by
   ext p p'
-  simp only [ptrL, ptrR, Matrix.transpose_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    reshuffle, Fintype.sum_prod_type]
+  simp only [partialTraceLeft_apply, partialTraceRight_apply, Matrix.transpose_apply,
+    Matrix.mul_apply, Matrix.conjTranspose_apply, reshuffle, Fintype.sum_prod_type]
   calc
     _ = ∑ x, ∑ f, ∑ y, C (x, y) (p, f) * star (C (x, y) (p', f)) := by
       apply Finset.sum_congr rfl
@@ -83,9 +85,9 @@ theorem ptrL_reshuffle (C : Matrix (X × Y) (P × F) ℂ) :
 omit [Fintype P] [DecidableEq P] [DecidableEq F] in
 theorem ptrL_reshuffle_unitary (C : Matrix (X × Y) (P × F) ℂ)
     (K : unitary (Matrix (X × Y) (X × Y) ℂ)) :
-    ptrL (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ) * C) *
+    partialTraceLeft (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ) * C) *
       (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ) * C)).conjTranspose) =
-        ptrL (reshuffle C * (reshuffle C).conjTranspose) := by
+        partialTraceLeft (reshuffle C * (reshuffle C).conjTranspose) := by
   rw [ptrL_reshuffle, ptrL_reshuffle, Matrix.conjTranspose_mul]
   have hk : (K : Matrix (X × Y) (X × Y) ℂ).conjTranspose * (K : Matrix (X × Y) (X × Y) ℂ) = 1 :=
     Unitary.coe_star_mul_self K
@@ -94,17 +96,19 @@ theorem ptrL_reshuffle_unitary (C : Matrix (X × Y) (P × F) ℂ)
 
 omit [DecidableEq F] in
 theorem conditional_reshuffle_modulus [Nonempty X] [Nonempty P]
-    (C : Matrix (X × Y) (P × F) ℂ) (hC : hsEnergy C = 1)
+    (C : Matrix (X × Y) (P × F) ℂ) (hC : frobeniusNormSq C = 1)
     (K : unitary (Matrix (X × Y) (X × Y) ℂ)) (e : ℝ)
-    (he : hsEnergy ((K : Matrix (X × Y) (X × Y) ℂ) * C - C) ≤ e) :
-    |conditionalEntropy (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ) * C) *
-      (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ) * C)).conjTranspose) -
-      conditionalEntropy (reshuffle C * (reshuffle C).conjTranspose)| ≤
+    (he : frobeniusNormSq ((K : Matrix (X × Y) (X × Y) ℂ) * C - C) ≤ e) :
+    |Entropy.conditionalEntropy (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ) * C) *
+      (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ) * C)).conjTranspose)
+      (isHermitian_mul_conjTranspose_self _) -
+      Entropy.conditionalEntropy (reshuffle C * (reshuffle C).conjTranspose)
+        (isHermitian_mul_conjTranspose_self _)| ≤
         2 * Real.sqrt e * Real.log (Fintype.card X : ℝ) + 4 * Real.sqrt (Real.sqrt e) := by
-  have h₁ : hsEnergy (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ) * C)) = 1 := by
-    rw [hsEnergy_reshuffle, hsEnergy_unitary_left, hC]
-  have h₂ : hsEnergy (reshuffle C) = 1 := (hsEnergy_reshuffle C).trans hC
-  have hh := conditional_gram_modulus (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ) * C))
+  have h₁ : frobeniusNormSq (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ) * C)) = 1 := by
+    rw [hsEnergy_reshuffle, frobeniusNormSq_unitary_mul _ _ K.property, hC]
+  have h₂ : frobeniusNormSq (reshuffle C) = 1 := (hsEnergy_reshuffle C).trans hC
+  have hh := Entropy.conditional_gram_modulus (reshuffle ((K : Matrix (X × Y) (X × Y) ℂ) * C))
     (reshuffle C) h₁ h₂
   rw [← reshuffle_sub, hsEnergy_reshuffle] at hh
   have hs := Real.sqrt_le_sqrt he
@@ -184,7 +188,7 @@ theorem conditional_optimizer_deficit [Nonempty X]
   have hβ1 : β < 1 := by linarith
   obtain ⟨hlow, _, hu⟩ := conditional_gramMoment_bounds W r hr hW hsum β hβ hβthird hsmall
   apply optimizer_deficit_bound hA.eigenvectorUnitary hA.eigenvalues hp hmass A β
-    (-conditionalEntropy W r)
+    (-Entropy.conditionalEntropy (density W) (density_pos W).isHermitian)
     (3 * β ^ 2 / (1 - β) * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)) hβ hβ1 hlow
   simpa only [mul_neg, neg_mul] using hu
 
@@ -198,9 +202,9 @@ variable {X Y P F : Type*} [Fintype X] [Fintype Y] [Fintype P] [Fintype F]
 omit [DecidableEq X] [DecidableEq F] in
 theorem coefficient_energy (W : Matrix Y (X × F) ℂ) (r : Y → ℝ)
     (hW : W * W.conjTranspose = diagonal (fun y => (r y : ℂ))) (hsum : ∑ y, r y = 1) :
-    hsEnergy (coefficient W) = 1 := by
+    frobeniusNormSq (coefficient W) = 1 := by
   classical
-  rw [hsEnergy_trace]
+  rw [frobeniusNormSq_eq_re_trace_mul_conjTranspose]
   have hh := (density_pos W).isHermitian.spectral_theorem
   change density W = spectralHom _ _ at hh
   change (density W).trace.re = 1
@@ -226,7 +230,7 @@ theorem conditional_modular_distance [Nonempty X]
     let E := phase 1 (fun j : X × Y => r j.2) t
     let ε := 3 * β ^ 2 / (1 - β) * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)
     let d := 1 - (trace (power (E * T) q ((1 - β : ℝ) : ℂ) * power V s (β : ℂ))).re
-    hsEnergy ((phase V s (-t) : Matrix (X × Y) (X × Y) ℂ) * (E : Matrix (X × Y) (X × Y) ℂ) *
+    frobeniusNormSq ((phase V s (-t) : Matrix (X × Y) (X × Y) ℂ) * (E : Matrix (X × Y) (X × Y) ℂ) *
       coefficient W - coefficient W) ≤
       (24 / β + 216 * (1 + |t| / β + t ^ 2 / β)) * ε + 216 * (1 + |t| / β + t ^ 2 / β) * d +
         2 * t ^ 2 * (2 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 8) := by
@@ -267,13 +271,13 @@ theorem conditional_modular_distance [Nonempty X]
     power hA.eigenvectorUnitary hA.eigenvalues (β : ℂ))).re ≤ ε at hdef
   have hphase := conditional_phase_continuity W r hr hW hsum (-t)
   dsimp only at hphase
-  have hphase' : hsEnergy (((phase hA.eigenvectorUnitary hA.eigenvalues (-t) :
+  have hphase' : frobeniusNormSq (((phase hA.eigenvectorUnitary hA.eigenvalues (-t) :
       Matrix (X × Y) (X × Y) ℂ) - (phase 1 (fun j : X × Y => r j.2) (-t) :
       Matrix (X × Y) (X × Y) ℂ)) * coefficient W) ≤
       t ^ 2 * (2 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 8) := by
     simpa only [phase_apply, spectralHom_apply, OneMemClass.coe_one,
       Matrix.conjTranspose_one, Matrix.star_eq_conjTranspose, one_mul, mul_one, neg_sq,
-          hsEnergy] using hphase
+      frobeniusNormSq_eq_sum_norm_sq] using hphase
   have hK : 0 ≤ K := by dsimp only [K]; positivity
   have hr := mul_le_mul_of_nonneg_left hroot' (by norm_num : (0 : ℝ) ≤ 24)
   have hd := mul_le_mul_of_nonneg_left hdef (mul_nonneg (by norm_num : (0 : ℝ) ≤ 216) hK)

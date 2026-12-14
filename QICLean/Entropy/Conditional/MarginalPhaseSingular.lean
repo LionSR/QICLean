@@ -61,7 +61,7 @@ def phaseDifference {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ} (hρ : ρ.
     Matrix (X × (U × F)) (X × (U × F)) ℂ :=
   embedF (((1 : Matrix X X ℂ) ⊗ₖ hatPhase (posSemidef_marginalU hρ).1 (-u)) *
       hatPhase (posSemidef_marginalXU hρ).1 u) -
-    ((1 : Matrix X X ℂ) ⊗ₖ hatPhase (posSemidef_marginalUF hρ).1 (-u)) * hatPhase hρ.1 u
+    ((1 : Matrix X X ℂ) ⊗ₖ hatPhase hρ.partialTraceLeft.1 (-u)) * hatPhase hρ.1 u
 
 /-- The affine functions of the approximation on `ρ`, `ρ_{xU}`, `ρ_U`, `ρ_{UF}`. -/
 def affF (X U F : Type*) [Fintype X] [Fintype U] [Fintype F] (c : ℝ) (ε t : ℝ) : ℝ :=
@@ -84,7 +84,7 @@ theorem norm_approx_le [Nonempty X] [Nonempty U] [Nonempty F] (htr : ρ.trace = 
               (affF X U F (Fintype.card F * Fintype.card X) ε) (-(u * Complex.I))) *
             phaseFam (posSemidef_marginalXU hρ).1 (affF X U F (Fintype.card F) ε)
               (u * Complex.I)) -
-          ((1 : Matrix X X ℂ) ⊗ₖ phaseFam (posSemidef_marginalUF hρ).1
+          ((1 : Matrix X X ℂ) ⊗ₖ phaseFam hρ.partialTraceLeft.1
               (affF X U F (Fintype.card X) ε) (-(u * Complex.I))) *
             phaseFam hρ.1 (affF X U F 1 ε) (u * Complex.I)) *
           spectralFun hρ.1.eigenvectorUnitary
@@ -98,7 +98,7 @@ theorem norm_approx_le [Nonempty X] [Nonempty U] [Nonempty F] (htr : ρ.trace = 
       (marginalU_approx hρ ε),
     cpowSpec_of_eq_cfc (posDef_marginalXU (F := F) hpd) (posSemidef_marginalXU hρ).1 _
       (marginalXU_approx hρ ε),
-    cpowSpec_of_eq_cfc (posDef_marginalUF hpd) (posSemidef_marginalUF hρ).1 _
+    cpowSpec_of_eq_cfc hpd.partialTraceLeft hρ.partialTraceLeft.1 _
       (marginalUF_approx hρ ε),
     cpowSpec_of_eq_cfc hpd hρ.1 _ (approx_eq_cfc hρ.1 ε),
     rpowSpec_of_eq_cfc hpd hρ.1 _ (approx_eq_cfc hρ.1 ε)] at h
@@ -216,7 +216,7 @@ theorem norm_phaseDifference_le (htr : ρ.trace = 1) (u : ℝ) :
   set hρH := hρ.1
   set hsP := posSemidef_marginalXU hρ
   set hUP := posSemidef_marginalU hρ
-  set hUFP := posSemidef_marginalUF hρ
+  set hUFP := hρ.partialTraceLeft
   have e : -((u : ℂ) * Complex.I) = ((-u : ℝ) : ℂ) * Complex.I := by push_cast; ring
   -- the families
   set P : ℝ → Matrix (X × (U × F)) (X × (U × F)) ℂ := fun ε => spectralFun hρH.eigenvectorUnitary
@@ -284,7 +284,7 @@ theorem norm_phaseDifference_le (htr : ρ.trace = 1) (u : ℝ) :
     have hpd := posDef_approx hρ h0 h1
     have e1 := vonNeumannEntropy_of_eq_cfc (posSemidef_marginalXU hpd.posSemidef).1 hsP.1 _
       (marginalXU_approx hρ ε)
-    have e2 := vonNeumannEntropy_of_eq_cfc (posSemidef_marginalUF hpd.posSemidef).1 hUFP.1 _
+    have e2 := vonNeumannEntropy_of_eq_cfc hpd.posSemidef.partialTraceLeft.1 hUFP.1 _
       (marginalUF_approx hρ ε)
     have e3 := vonNeumannEntropy_of_eq_cfc (posSemidef_marginalU hpd.posSemidef).1 hUP.1 _
       (marginalU_approx hρ ε)

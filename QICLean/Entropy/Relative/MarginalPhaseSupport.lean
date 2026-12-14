@@ -143,12 +143,6 @@ theorem posSemidef_marginalU {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ} (
     (marginalU ρ).PosSemidef :=
   (posSemidef_marginalXU hρ).partialTraceLeft
 
-omit [DecidableEq X] [DecidableEq U] [DecidableEq F] [Fintype U] [Fintype F] in
-variable [Finite U] [Finite F] in
-theorem posSemidef_marginalUF {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ} (hρ : ρ.PosSemidef) :
-    (marginalUF ρ).PosSemidef :=
-  hρ.partialTraceLeft
-
 /-- `(Π_{ker ρ_{xU}} ⊗ I_F) √ρ = 0`.  Area-law manuscript, `04-conditional.tex`,
 lines 463–464. -/
 theorem embedF_kerProj_mul_sqrtSpec {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ}

@@ -439,12 +439,12 @@ lemma conditional_gramMoment_bounds [Nonempty X]
     let hA := (density_pos W).isHermitian
     let A := power 1 (fun j : X × P => r j.2) ((-β / 2 : ℝ) : ℂ) *
       power hA.eigenvectorUnitary hA.eigenvalues ((1 / 2 : ℝ) : ℂ)
-    Real.exp (β * -conditionalEntropy W r) ≤
+    Real.exp (β * -Entropy.conditionalEntropy (density W) (density_pos W).isHermitian) ≤
       (trace (power hA.eigenvectorUnitary hA.eigenvalues (β : ℂ) *
         (A * A.conjTranspose))).re ∧
       0 < gramMoment A (1 / (1 - β)) ∧
       gramMoment A (1 / (1 - β)) ^ (1 - β) ≤
-        Real.exp (-β * conditionalEntropy W r +
+        Real.exp (-β * Entropy.conditionalEntropy (density W) (density_pos W).isHermitian +
           3 * β ^ 2 / (1 - β) *
             (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)) := by
   classical
@@ -494,7 +494,7 @@ theorem conditional_optimizer_root_stability [Nonempty X]
   have hmass := density_spectrum_sum W r hW hsum
   obtain ⟨hlow, _, hu⟩ := conditional_gramMoment_bounds W r hr hW hsum β hβ hβthird hsmall
   apply optimizer_root_bound hA.eigenvectorUnitary hA.eigenvalues hp hmass A β
-    (-conditionalEntropy W r)
+    (-Entropy.conditionalEntropy (density W) (density_pos W).isHermitian)
     (3 * β ^ 2 / (1 - β) * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)) hβ
         (by linarith) hlow
   simpa only [mul_neg, neg_mul] using hu

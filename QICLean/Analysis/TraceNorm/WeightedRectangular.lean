@@ -259,36 +259,6 @@ theorem frobeniusNormSq_quarterWeighted_transpose
   unfold frobeniusNormSq
   rw [frobenius_norm_transpose]
 
-omit [DecidableEq n] in
-/-- Hilbert--Schmidt squares are invariant under a unitary change of the
-rectangular codomain coordinates. -/
-theorem frobeniusNormSq_unitary_mul
-    (U : Matrix m m ℂ) (W : Matrix m n ℂ) (hU : U ∈ unitaryGroup m ℂ) :
-    frobeniusNormSq (U * W) = frobeniusNormSq W := by
-  classical
-  have hUU : Uᴴ * U = 1 := by
-    simpa only [star_eq_conjTranspose] using mem_unitaryGroup_iff'.mp hU
-  unfold frobeniusNormSq
-  rw [← trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq,
-    ← trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq, conjTranspose_mul]
-  simp only [Matrix.mul_assoc, ← Matrix.mul_assoc Uᴴ U, hUU, Matrix.one_mul]
-
-omit [DecidableEq m] in
-/-- Hilbert--Schmidt squares are invariant under a unitary change of the
-rectangular domain coordinates. -/
-theorem frobeniusNormSq_mul_unitary
-    (W : Matrix m n ℂ) (V : Matrix n n ℂ) (hV : V ∈ unitaryGroup n ℂ) :
-    frobeniusNormSq (W * V) = frobeniusNormSq W := by
-  classical
-  have hVV : V * Vᴴ = 1 := by
-    simpa only [star_eq_conjTranspose] using mem_unitaryGroup_iff.mp hV
-  unfold frobeniusNormSq
-  rw [← trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq,
-    ← trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq, conjTranspose_mul,
-    Matrix.trace_mul_cycle]
-  simp only [Matrix.mul_assoc, hVV, Matrix.mul_one]
-  exact congrArg Complex.re (Matrix.trace_mul_comm W Wᴴ)
-
 /-- The spectral quarter power of a positive-semidefinite matrix, with zero
 eigenvalues permitted, is the diagonal probability quarter power in its
 orthonormal eigenbasis. -/
@@ -319,8 +289,8 @@ theorem frobeniusNormSq_rpow_quarter_mul_le_one
     frobeniusNormSq (S ^ (1 / 4 : ℝ) * O * R ^ (1 / 4 : ℝ)) ≤ 1 := by
   let U : Matrix m m ℂ := hS.isHermitian.eigenvectorUnitary
   let V : Matrix n n ℂ := hR.isHermitian.eigenvectorUnitary
-  have hU : U ∈ unitaryGroup m ℂ := hS.isHermitian.eigenvectorUnitary.2
-  have hV : V ∈ unitaryGroup n ℂ := hR.isHermitian.eigenvectorUnitary.2
+  have hU : U ∈ unitaryGroup m ℂ := hS.isHermitian.eigenvectorUnitary.property
+  have hV : V ∈ unitaryGroup n ℂ := hR.isHermitian.eigenvectorUnitary.property
   have hUV : ‖Uᴴ * O * V‖ ≤ 1 := by
     exact l2_opNorm_mul_le_one _ V
       (l2_opNorm_mul_le_one Uᴴ O

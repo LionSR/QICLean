@@ -85,20 +85,16 @@ theorem conditional_relative_log_moments
       Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc] using
       congrArg (fun B : Matrix (X × U) (X × U) ℂ => V.conjTranspose * B * V)
         hρ.isHermitian.spectral_theorem
-  have hrot : ConditionalMovement.QuantumSSA.ptrL A =
+  have hrot : Matrix.partialTraceLeft A =
       (hσ.eigenvectorUnitary : Matrix U U ℂ).conjTranspose * σ *
         (hσ.eigenvectorUnitary : Matrix U U ℂ) := by
     simpa only [A, V, StarAlgHom.coe_mk,
       ConditionalMovement.QuantumSSA.tensorRightHom,
       Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
       Matrix.conjTranspose_conjTranspose] using
-      (ConditionalMovement.QuantumSSA.ptrL_rotate ρ
-        (hσ.eigenvectorUnitary : Matrix U U ℂ).conjTranspose).trans
-        (congrArg (fun B : Matrix U U ℂ =>
-          (hσ.eigenvectorUnitary : Matrix U U ℂ).conjTranspose * B *
-            ((hσ.eigenvectorUnitary : Matrix U U ℂ).conjTranspose).conjTranspose)
-          (show ConditionalMovement.QuantumSSA.ptrL ρ = σ from rfl))
-  have hdiagMarg : ConditionalMovement.QuantumSSA.ptrL A =
+      ConditionalMovement.QuantumSSA.ptrL_rotate ρ
+        (hσ.eigenvectorUnitary : Matrix U U ℂ).conjTranspose
+  have hdiagMarg : Matrix.partialTraceLeft A =
       Matrix.diagonal (fun u : U => (r u : ℂ)) :=
     hrot.trans (ConditionalMovement.QuantumSSA.spectral_diagonalize σ hσ)
   have hApos : A.PosSemidef := hρ.conjTranspose_mul_mul_same V
@@ -153,7 +149,7 @@ theorem conditional_relative_log_moments
       ConditionalMovement.MatrixEntropy.diagonal_conjugate T p j
   have hmarg (u : U) :
       (∑ x : X, ∑ i : X × U, p i * Complex.normSq (T (x, u) i)) = r u := by
-    simpa only [ConditionalMovement.QuantumSSA.ptrL, Complex.re_sum,
+    simpa only [Matrix.partialTraceLeft_apply, Complex.re_sum,
       Matrix.diagonal_apply_eq, Complex.ofReal_re, hdiag] using
       congrArg (fun M : Matrix U U ℂ => (M u u).re) hdiagMarg
   have hcol (i : X × U) : (∑ j : X × U, Complex.normSq (T j i)) = 1 := by
@@ -351,8 +347,7 @@ theorem conditional_schatten_log_le
   have hC : CFC.sqrt ρ * (CFC.sqrt ρ).conjTranspose = ρ := by
     simpa only [Matrix.conjTranspose_cfc_sqrt] using CFC.sqrt_mul_sqrt_self ρ hρ.nonneg
   have hsupp : ((1 : Matrix X X ℂ) ⊗ₖ Matrix.kernelProjection σ) * CFC.sqrt ρ = 0 := by
-    simpa only [hC, show ConditionalMovement.QuantumSSA.ptrL ρ = σ from rfl] using
-      Entropy.one_kronecker_kernelProjection_mul (CFC.sqrt ρ)
+    simpa only [hC] using Entropy.one_kronecker_kernelProjection_mul (CFC.sqrt ρ)
   have hσ : σ.PosSemidef := hρ.partialTraceLeft
   have hcompletion : (Matrix.kernelCompletion σ).IsHermitian :=
     hσ.isHermitian.add (Matrix.kernelProjection_isHermitian σ)
@@ -376,12 +371,11 @@ theorem conditional_schatten_log_le
     simpa only [D, hC, Matrix.star_eq_conjTranspose,
       Matrix.conjTranspose_conjTranspose] using
       hGram (star (Vunit : Matrix (X × U) (X × U) ℂ)) (CFC.sqrt ρ)
-  have hrot : ConditionalMovement.QuantumSSA.ptrL (D * D.conjTranspose) =
+  have hrot : Matrix.partialTraceLeft (D * D.conjTranspose) =
       star (hσ.isHermitian.eigenvectorUnitary : Matrix U U ℂ) * σ *
         (hσ.isHermitian.eigenvectorUnitary : Matrix U U ℂ) := by
     simpa only [D, Vunit, ConditionalMovement.QuantumSSA.tensorRightUnitary_star,
-      Unitary.coe_star, OneMemClass.coe_one, Matrix.mul_one, hC,
-      show ConditionalMovement.QuantumSSA.ptrL ρ = σ from rfl, star_star,
+      Unitary.coe_star, OneMemClass.coe_one, Matrix.mul_one, hC, star_star,
       StarAlgHom.coe_mk] using
       ConditionalMovement.QuantumSSA.ptrL_gram_rotate (CFC.sqrt ρ)
         (star hσ.isHermitian.eigenvectorUnitary)
@@ -393,19 +387,26 @@ theorem conditional_schatten_log_le
     posSemidef_trace_one_eigenvalues_sum_one hσ ((trace_partialTraceLeft ρ).trans htr)
   have hdensity : ConditionalMovement.ConditionalCollision.density W =
       D * D.conjTranspose := rfl
-  have hSrot : ConditionalMovement.QuantumSSA.conditionalEntropy (D * D.conjTranspose) =
-      ConditionalMovement.QuantumSSA.conditionalEntropy ρ := by
-    simpa only [D, Vunit, ConditionalMovement.QuantumSSA.tensorRightUnitary_star,
-      Unitary.coe_star, OneMemClass.coe_one, Matrix.mul_one, hC,
-      StarAlgHom.coe_mk] using
-      ConditionalMovement.QuantumSSA.conditional_gram_rotate (CFC.sqrt ρ)
-        (star hσ.isHermitian.eigenvectorUnitary)
-        (1 : unitary (Matrix (X × U) (X × U) ℂ))
-  have hS : ConditionalMovement.ConditionalCollision.conditionalEntropy W r =
+  have hSrot : conditionalEntropy (D * D.conjTranspose)
+      (Matrix.isHermitian_mul_conjTranspose_self D) =
+      conditionalEntropy ρ hρ.isHermitian := by
+    have hrotS := ConditionalMovement.QuantumSSA.conditional_gram_rotate (CFC.sqrt ρ)
+      (star hσ.isHermitian.eigenvectorUnitary)
+      (1 : unitary (Matrix (X × U) (X × U) ℂ))
+    have hD_eq : ((ConditionalMovement.QuantumSSA.tensorRightUnitary (m := X)
+        (star hσ.isHermitian.eigenvectorUnitary) : Matrix (X × U) (X × U) ℂ) * CFC.sqrt ρ *
+        ((1 : unitary (Matrix (X × U) (X × U) ℂ)) : Matrix (X × U) (X × U) ℂ)) *
+        ((ConditionalMovement.QuantumSSA.tensorRightUnitary (m := X)
+        (star hσ.isHermitian.eigenvectorUnitary) : Matrix (X × U) (X × U) ℂ) * CFC.sqrt ρ *
+        ((1 : unitary (Matrix (X × U) (X × U) ℂ)) : Matrix (X × U) (X × U) ℂ)).conjTranspose =
+        D * D.conjTranspose := by
+      simp [D, Vunit, ConditionalMovement.QuantumSSA.tensorRightUnitary_star]
+    rw [conditionalEntropy_congr hD_eq.symm _ (Matrix.isHermitian_mul_conjTranspose_self _),
+      hrotS, conditionalEntropy_congr hC]
+  have hS : conditionalEntropy (ConditionalMovement.ConditionalCollision.density W)
+      (ConditionalMovement.ConditionalCollision.density_pos W).isHermitian =
       conditionalEntropy ρ hρ.isHermitian :=
-    (ConditionalMovement.ConditionalCollision.conditionalEntropy_eq W r hW).trans
-      ((congrArg ConditionalMovement.QuantumSSA.conditionalEntropy hdensity).trans
-        (hSrot.trans (conditionalEntropy_eq_quantumSSA ρ hρ.isHermitian).symm))
+    (conditionalEntropy_congr hdensity _ (Matrix.isHermitian_mul_conjTranspose_self D)).trans hSrot
   let : Nonempty X := Matrix.PosSemidef.nonempty_of_trace_eq_one
     ((Matrix.trace_partialTraceRight ρ).trans htr)
   have hl : 0 ≤ Real.log (Fintype.card X : ℝ) := Real.log_nonneg
@@ -469,10 +470,8 @@ theorem conditional_schatten_log_le
     rw [hKconj, Matrix.cfc_conj_unitary
       (Matrix.posSemidef_self_mul_conjTranspose A).isHermitian _ Vunit,
       Matrix.trace_mul_cycle, Unitary.coe_star_mul_self, Matrix.one_mul,
-      ConditionalMovement.QuantumSSA.trace_cfc _
-        (Matrix.posSemidef_self_mul_conjTranspose A).isHermitian]
-    simp only [ConditionalMovement.MatrixInterpolation.gramMoment,
-      Complex.re_sum, Complex.ofReal_re]
+      (Matrix.posSemidef_self_mul_conjTranspose A).isHermitian.re_trace_cfc]
+    rfl
   have hZeq : Z =
       ConditionalMovement.MatrixInterpolation.gramMoment A (1 / (1 - 2 * a)) ^
         (1 - 2 * a) := by
@@ -501,6 +500,7 @@ theorem conditional_schatten_log_le
   exact ⟨hZ, (Real.log_le_iff_le_exp hZ).2
     (hZeq.trans_le (hu.trans (Real.exp_le_exp.mpr (by
       simpa only [hS, neg_mul, add_comm] using add_le_add_left hrem
-        (-(2 * a) * ConditionalMovement.ConditionalCollision.conditionalEntropy W r)))))⟩
+        (-(2 * a) * conditionalEntropy (ConditionalMovement.ConditionalCollision.density W)
+          (ConditionalMovement.ConditionalCollision.density_pos W).isHermitian)))))⟩
 
 end Entropy
