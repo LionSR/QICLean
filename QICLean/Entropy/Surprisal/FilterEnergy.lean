@@ -51,7 +51,7 @@ theorem toEuclideanLin_diagonal_kronecker_one (a : α → ℂ) (Θ : EuclideanSp
     toEuclideanLin (diagonal a ⊗ₖ (1 : Matrix β β ℂ)) Θ = rowWeight a Θ := by
   ext ⟨j, b⟩
   simp only [toLpLin_apply, rowWeight, PiLp.toLp_apply, mulVec, dotProduct, kroneckerMap_apply,
-    diagonal_apply, one_apply, Fintype.sum_prod_type, ite_mul, mul_ite, mul_one, mul_zero,
+    diagonal_apply, Matrix.one_apply, Fintype.sum_prod_type, ite_mul, mul_ite, mul_one, mul_zero,
     zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 /-- Expectations are invariant under conjugation by a unitary. -/

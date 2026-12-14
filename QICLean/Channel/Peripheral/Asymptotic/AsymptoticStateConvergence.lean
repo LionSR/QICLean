@@ -43,8 +43,8 @@ lemma frobenius_norm_pureStateProj_sub_eq_sqrt_two
     ‖pureStateProj ψ - pureStateProj φ‖ = Real.sqrt 2 := by
   let P := pureStateProj ψ
   let Q := pureStateProj φ
-  have hPH : P.IsHermitian := (pureStateProj_posSemidef ψ).isHermitian
-  have hQH : Q.IsHermitian := (pureStateProj_posSemidef φ).isHermitian
+  have hPH : P.IsHermitian := (Matrix.posSemidef_vecMulVec_self_star ψ).isHermitian
+  have hQH : Q.IsHermitian := (Matrix.posSemidef_vecMulVec_self_star φ).isHermitian
   have hPP : P * P = P := by
     change vecMulVec ψ (fun p => star (ψ p)) * vecMulVec ψ (fun p => star (ψ p)) =
       vecMulVec ψ (fun p => star (ψ p))
@@ -159,7 +159,7 @@ theorem peripheralWeightedProjection_pow_apply_sub_peripheralProjection
   cases n with
   | zero => simp at hn
   | succ n =>
-      rw [pow_succ, Module.End.mul_apply,
+      rw [pow_succ, mul_apply_eq_comp,
         peripheralWeightedProjection_apply_sub_peripheralProjection, map_zero]
 
 /-- Wolf's numerator identity preceding Equation (8.114): for every positive

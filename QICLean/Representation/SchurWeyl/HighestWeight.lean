@@ -55,7 +55,7 @@ theorem mem_commutant_of_apply_eq {M : Matrix X X ℂ}
     (hM : ∀ g x y, M (φ g x) (φ g y) = M x y) : M ∈ commutant φ := by
   intro g
   ext x y
-  simp only [mul_apply, permOp_apply_apply]
+  simp only [Matrix.mul_apply, permOp_apply_apply]
   have e1 : (φ g) ((φ g)⁻¹ x) = x := by
     rw [← Equiv.Perm.mul_apply, mul_inv_cancel, Equiv.Perm.one_apply]
   have e2 : ∀ z, (φ g)⁻¹ ((φ g) z) = z := fun z => by

@@ -83,8 +83,8 @@ theorem exists_unitary_mul_diagonal_singularValues_mul (A : Matrix (Fin d) (Fin 
   obtain ⟨W, hW, -⟩ := exists_unitary_polar_correction A
   set hH := (posSemidef_conjTranspose_mul_self A).isHermitian
   set E := hH.eigenvectorUnitary
-  refine ⟨(W : Matrix (Fin d) (Fin d) ℂ) * E, Submonoid.mul_mem _ W.2 E.2,
-    star (E : Matrix (Fin d) (Fin d) ℂ), Unitary.star_mem E.2, ?_⟩
+  refine ⟨(W : Matrix (Fin d) (Fin d) ℂ) * E, Submonoid.mul_mem _ W.property E.property,
+    star (E : Matrix (Fin d) (Fin d) ℂ), Unitary.star_mem E.property, ?_⟩
   conv_lhs => rw [hW, (posSemidef_conjTranspose_mul_self A).sqrt_eq_cfc_real_sqrt]
   rw [IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
   simp only [Matrix.mul_assoc]

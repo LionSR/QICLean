@@ -22,17 +22,18 @@ open Matrix
 namespace Channel
 
 private theorem rank_sum_vecMulVec_eq_finrank_span
-    {n ι : Type*} [Fintype n] [Fintype ι] (v : ι → n → ℂ) :
+    {n ι : Type*} [Finite n] [Fintype ι] (v : ι → n → ℂ) :
     (∑ i : ι, Matrix.vecMulVec (v i) (star (v i))).rank =
       Module.finrank ℂ (Submodule.span ℂ (Set.range v)) := by
   classical
+  let : Fintype n := Fintype.ofFinite n
   let C : Matrix n ι ℂ := fun p i ↦ v i p
   have hsum :
       ∑ i : ι, Matrix.vecMulVec (v i) (star (v i)) = C * Cᴴ := by
     ext p q
     rw [Matrix.sum_apply, Matrix.mul_apply]
     rfl
-  rw [hsum, Matrix.rank_self_mul_conjTranspose, Matrix.rank_eq_finrank_span_cols]
+  rw [hsum, Matrix.rank_self_mul_conjTranspose, ← Matrix.finrank_span_range_col]
   rfl
 
 /-- The Choi rank of a finite Kraus map equals the dimension of the span of

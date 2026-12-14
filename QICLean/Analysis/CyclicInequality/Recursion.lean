@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 
+import QICLean.Init.Irreducible
 import Mathlib.Algebra.Order.Archimedean.Real.Hom
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Algebra.Order.Star.Real
@@ -593,11 +594,12 @@ theorem mem_laurentSubalgebra_of_eq_on_valueClass [Finite ι]
   rw [← hinterpolation_eq]
   exact hinterpolation_mem
 
-omit [Fintype ι] in
 /-- A coordinate point derivation on the finite Laurent algebra vanishes.
 The proof uses the explicitly named value-class idempotent, exactly as in the
 finite-coordinate Singer--Wermer step of Nowosad's proof. -/
-theorem coordinate_pointDerivation_eq_zero [Finite ι]
+-- `ι` is bound here rather than taken with the section's `[Fintype ι]`: with that instance
+-- in scope, the module structure of the subalgebra is found through the norm on `ι → ℝ`.
+theorem coordinate_pointDerivation_eq_zero {ι : Type*} [Finite ι]
     (w : ι → ℝ) (i : ι) (D : (laurentSubalgebra w) →ₗ[ℝ] ℝ)
     (hD : ∀ q r,
       D (q * r) = (q : ι → ℝ) i * D r + (r : ι → ℝ) i * D q) :

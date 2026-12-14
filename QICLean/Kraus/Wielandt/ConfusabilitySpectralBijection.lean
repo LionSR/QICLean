@@ -71,29 +71,30 @@ private lemma finrank_ker_rectMul_six_two_sb {R : Mat6} (hRidem : R * R = R) (hR
          rw [← Matrix.mul_assoc, show R * P = 0 by simp [P, mul_sub, hRidem], Matrix.zero_mul]⟩
   let eKer : LinearMap.ker (rectTwoSidedMul R (1 : Mat2)) ≃ₗ[ℂ]
       (Fin 2 → LinearMap.range P.mulVecLin) :=
-    { toFun := fun X j ↦ ⟨X.1.col j, by
-        obtain ⟨Y, hY⟩ : X.1 ∈ LinearMap.range (rectTwoSidedMul P (1 : Mat2)) :=
-          hker_eq ▸ X.2
+    { toFun := fun X j ↦ ⟨X.val.col j, by
+        obtain ⟨Y, hY⟩ : X.val ∈ LinearMap.range (rectTwoSidedMul P (1 : Mat2)) :=
+          hker_eq ▸ X.property
         refine ⟨Y.col j, ?_⟩
-        change P *ᵥ Y.col j = X.1.col j
-        rw [← col_mul_eq_mulVec_col, show P * Y = X.1 by simpa [rectTwoSidedMul] using hY]⟩
-      invFun := fun f ↦ ⟨Matrix.of fun i j ↦ (f j).1 i, by
-        rw [hker_eq]; refine ⟨Matrix.of fun i j ↦ (f j).1 i, ?_⟩
-        change P * (Matrix.of fun i j ↦ (f j).1 i) * (1 : Mat2) = _
+        change P *ᵥ Y.col j = X.val.col j
+        rw [← col_mul_eq_mulVec_col, show P * Y = X.val by simpa [rectTwoSidedMul] using hY]⟩
+      invFun := fun f ↦ ⟨Matrix.of fun i j ↦ (f j).val i, by
+        rw [hker_eq]; refine ⟨Matrix.of fun i j ↦ (f j).val i, ?_⟩
+        change P * (Matrix.of fun i j ↦ (f j).val i) * (1 : Mat2) = _
         rw [Matrix.mul_one]; ext i j
-        obtain ⟨v, hv⟩ := (f j).2
-        have hcol : P *ᵥ (Matrix.of fun a b ↦ (f b).1 a).col j = (f j).1 := by
-          have : (Matrix.of fun a b ↦ (f b).1 a).col j = (f j).1 := rfl
+        obtain ⟨v, hv⟩ := (f j).property
+        have hcol : P *ᵥ (Matrix.of fun a b ↦ (f b).val a).col j = (f j).val := by
+          have : (Matrix.of fun a b ↦ (f b).val a).col j = (f j).val := rfl
           rw [this, ← hv, mulVecLin_apply, mulVec_mulVec,
             show P * P = P by simp [P, mul_sub, sub_mul, hRidem]]
-        simpa [mul_apply, mulVec, dotProduct] using congrFun hcol i⟩
+        simpa [Matrix.mul_apply, mulVec, dotProduct] using congrFun hcol i⟩
       left_inv := fun _ ↦ Subtype.ext (Matrix.ext fun _ _ ↦ rfl)
       right_inv := fun _ ↦ funext fun _ ↦ Subtype.ext (funext fun _ ↦ rfl)
       map_add' := fun _ _ ↦ funext fun _ ↦ Subtype.ext (funext fun _ ↦ rfl)
       map_smul' := fun _ _ ↦ funext fun _ ↦ Subtype.ext (funext fun _ ↦ rfl) }
   rw [eKer.finrank_eq, Module.finrank_pi_fintype]
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
-  change 2 * P.rank = 6; omega
+  rw [Matrix.finrank_range_mulVecLin P]
+  omega
 
 private lemma ker_inf_sup_eq_bot_sb {P' Q' : Mat6} (hP'h : P'ᴴ = P') (hQ' : Q' = 1 - P')
     (Φ : Mat62 ≃ₗ[ℂ] Mat62)
@@ -129,6 +130,215 @@ private lemma ker_inf_sup_eq_bot_sb {P' Q' : Mat6} (hP'h : P'ᴴ = P') (hQ' : Q'
   rw [ha, hb, add_zero]
 
 /-! ### Spectral bijection block-kernel bounds at \(D = 6, r \ge 12\) -/
+
+private lemma finrank_complementary_spectral_block_kernels_eq
+    {P' : Mat6} (hP'h : P'ᴴ = P') (hP'idem : P' * P' = P') (hP'3 : P'.rank = 3)
+    (Φ : Mat62 ≃ₗ[ℂ] Mat62)
+    (hΦ_unit : ∀ X Y : Mat62, ((Φ X)ᴴ * Φ Y).trace = (Xᴴ * Y).trace) :
+    let Q' : Mat6 := 1 - P'
+    let V₁ : Submodule ℂ Mat62 := LinearMap.ker (rectTwoSidedMul Q' (1 : Mat2))
+    let V₂ : Submodule ℂ Mat62 := LinearMap.ker (rectTwoSidedMul P' (1 : Mat2))
+    let Φ₂₁ : V₁ →ₗ[ℂ] Mat62 :=
+      ((rectTwoSidedMul Q' (1 : Mat2)).comp Φ.toLinearMap).domRestrict V₁
+    let Φ₁₂ : V₂ →ₗ[ℂ] Mat62 :=
+      ((rectTwoSidedMul P' (1 : Mat2)).comp Φ.toLinearMap).domRestrict V₂
+    Module.finrank ℂ (LinearMap.ker Φ₂₁) = Module.finrank ℂ (LinearMap.ker Φ₁₂) := by
+  intro Q' V₁ V₂ Φ₂₁ Φ₁₂
+  have hQ'h : Q'ᴴ = Q' := by simp [Q', hP'h]
+  have hQ'idem : Q' * Q' = Q' := by simp [Q', mul_sub, sub_mul, hP'idem]
+  have hQ'3 : Q'.rank = 3 := by rw [rank_one_sub_idem hP'idem, hP'3]
+  have hV₁_fin : Module.finrank ℂ V₁ = 6 := finrank_ker_rectMul_six_two_sb hQ'idem hQ'3
+  have hV₂_fin : Module.finrank ℂ V₂ = 6 := finrank_ker_rectMul_six_two_sb hP'idem hP'3
+  set K₁ : Submodule ℂ Mat62 := V₁ ⊓ V₁.comap Φ.toLinearMap
+  set K₂ : Submodule ℂ Mat62 := V₂ ⊓ V₂.comap Φ.toLinearMap
+  have hfin1 : Module.finrank ℂ (LinearMap.ker Φ₂₁) = Module.finrank ℂ K₁ := by
+    have hset : (LinearMap.ker Φ₂₁).map V₁.subtype = K₁ := by
+      ext X
+      simp only [Submodule.mem_map, LinearMap.mem_ker, LinearMap.domRestrict_apply,
+        LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Submodule.coe_subtype, Submodule.mem_inf,
+        Submodule.mem_comap, Φ₂₁, K₁, V₁]
+      exact ⟨by rintro ⟨⟨X, h1⟩, h2, rfl⟩; exact ⟨h1, h2⟩,
+        fun ⟨h1, h2⟩ ↦ ⟨⟨X, h1⟩, h2, rfl⟩⟩
+    rw [← Submodule.finrank_map_subtype_eq V₁ (LinearMap.ker Φ₂₁), hset]
+  have hfin2 : Module.finrank ℂ (LinearMap.ker Φ₁₂) = Module.finrank ℂ K₂ := by
+    have hset : (LinearMap.ker Φ₁₂).map V₂.subtype = K₂ := by
+      ext X
+      simp only [Submodule.mem_map, LinearMap.mem_ker, LinearMap.domRestrict_apply,
+        LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Submodule.coe_subtype, Submodule.mem_inf,
+        Submodule.mem_comap, Φ₁₂, K₂, V₂]
+      exact ⟨by rintro ⟨⟨X, h1⟩, h2, rfl⟩; exact ⟨h1, h2⟩,
+        fun ⟨h1, h2⟩ ↦ ⟨⟨X, h1⟩, h2, rfl⟩⟩
+    rw [← Submodule.finrank_map_subtype_eq V₂ (LinearMap.ker Φ₁₂), hset]
+  have hV₁c : Module.finrank ℂ (V₁.comap Φ.toLinearMap) = 6 := by
+    rw [show V₁.comap Φ.toLinearMap = V₁.map Φ.symm.toLinearMap by ext X; simp,
+      LinearEquiv.finrank_map_eq]
+    exact hV₁_fin
+  have hV₂c : Module.finrank ℂ (V₂.comap Φ.toLinearMap) = 6 := by
+    rw [show V₂.comap Φ.toLinearMap = V₂.map Φ.symm.toLinearMap by ext X; simp,
+      LinearEquiv.finrank_map_eq]
+    exact hV₂_fin
+  have hdisj1 := ker_inf_sup_eq_bot_sb (P' := P') (Q' := Q') hP'h rfl Φ hΦ_unit
+  have hdisj2 := ker_inf_sup_eq_bot_sb (P' := Q') (Q' := P') hQ'h (by simp [Q']) Φ hΦ_unit
+  have hle12 : ∀ S : Submodule ℂ Mat62, Module.finrank ℂ S ≤ 12 := fun S ↦ by
+    have := Submodule.finrank_le S; rw [Module.finrank_matrix] at this; simp at this; omega
+  have hg1 := Submodule.finrank_sup_add_finrank_inf_eq K₁ (V₂ ⊔ V₂.comap Φ.toLinearMap)
+  have hg2 := Submodule.finrank_sup_add_finrank_inf_eq K₂ (V₁ ⊔ V₁.comap Φ.toLinearMap)
+  have hsup1 := Submodule.finrank_sup_add_finrank_inf_eq V₁ (V₁.comap Φ.toLinearMap)
+  have hsup2 := Submodule.finrank_sup_add_finrank_inf_eq V₂ (V₂.comap Φ.toLinearMap)
+  change Module.finrank ℂ _ + Module.finrank ℂ K₁ = _ at hsup1
+  change Module.finrank ℂ _ + Module.finrank ℂ K₂ = _ at hsup2
+  rw [hdisj1, finrank_bot, add_zero] at hg1
+  rw [hdisj2, finrank_bot, add_zero] at hg2
+  have := hle12 (K₁ ⊔ (V₂ ⊔ V₂.comap Φ.toLinearMap))
+  have := hle12 (K₂ ⊔ (V₁ ⊔ V₁.comap Φ.toLinearMap))
+  omega
+
+private lemma finrank_spectral_block_kernel_bounds
+    {ι : Type*} [Fintype ι] (K : ι → Mat6) (hPI : IsPositivityImproving (mapLM K))
+    {k₀ : ℕ} (hbit₀ : HasKShotZeroErrorBit k₀ (mapLM K))
+    {H : Mat6} (hH : H.IsHermitian) (PE₀ : Mat6)
+    (hPE₀h : PE₀ᴴ = PE₀) (hPE₀idem : PE₀ * PE₀ = PE₀) (hPE₀2 : PE₀.rank = 2)
+    (hPE₀range : LinearMap.range PE₀.mulVecLin = LinearMap.ker H.mulVecLin)
+    (ePosIdx : Fin 2 ≃ ↥(Finset.univ.filter fun r : Fin 6 ↦ 0 < hH.eigenvalues r))
+    (eNegIdx : Fin 2 ≃ ↥(Finset.univ.filter fun r : Fin 6 ↦ hH.eigenvalues r < 0))
+    (EposMat EnegMat : Mat62)
+    (hcolPos : ∀ a : Fin 2, EposMat.col a =
+      (Real.sqrt (hH.eigenvalues (ePosIdx a).val) : ℂ) •
+        (hH.eigenvectorUnitary : Mat6).col (ePosIdx a).val)
+    (hcolNeg : ∀ a : Fin 2, EnegMat.col a =
+      (Real.sqrt (-hH.eigenvalues (eNegIdx a).val) : ℂ) •
+        (hH.eigenvectorUnitary : Mat6).col (eNegIdx a).val)
+    (ePos : wordSpan K 1 ≃ₗ[ℂ] Mat62) (hePos : ∀ A, ePos A = A.val * EposMat)
+    (Φ : Mat62 ≃ₗ[ℂ] Mat62) (hΦ_apply : ∀ A ∈ wordSpan K 1, Φ (A * EposMat) = A * EnegMat) :
+    ∀ (R : Mat6), Rᴴ = R → R * R = R → R.rank = 3 →
+      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ (1 - R)) :
+        Submodule ℂ Mat6) ≠ ⊥ →
+      let V : Submodule ℂ Mat62 := LinearMap.ker (rectTwoSidedMul R (1 : Mat2))
+      let Ψ : V →ₗ[ℂ] Mat62 :=
+        ((rectTwoSidedMul R (1 : Mat2)).comp Φ.toLinearMap).domRestrict V
+      Module.finrank ℂ
+          (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ R) : Submodule ℂ Mat6) ≤
+        Module.finrank ℂ (LinearMap.ker Ψ) ∧
+      Module.finrank ℂ (LinearMap.ker Ψ) ≤
+        Module.finrank ℂ
+          (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ R) : Submodule ℂ Mat6) +
+          2 := by
+  intro R hRh hRidem hR3 hRne V Ψ
+  let U : Mat6 := hH.eigenvectorUnitary
+  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.property
+  have hUUh : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hH.eigenvectorUnitary.property
+  set W_R : Submodule ℂ Mat6 :=
+    ((LinearMap.ker Ψ).map V.subtype).map
+      ((Submodule.subtype (wordSpan K 1)).comp ePos.symm.toLinearMap)
+  have hWR_fin : Module.finrank ℂ W_R = Module.finrank ℂ (LinearMap.ker Ψ) := by
+    have hinj : Function.Injective
+        ((Submodule.subtype (wordSpan K 1)).comp ePos.symm.toLinearMap) :=
+      Subtype.val_injective.comp ePos.symm.injective
+    rw [show W_R = LinearMap.range (((Submodule.subtype (wordSpan K 1)).comp
+          ePos.symm.toLinearMap).domRestrict ((LinearMap.ker Ψ).map V.subtype)) by
+            ext A; simp [W_R],
+      LinearMap.finrank_range_of_inj (fun _ _ h ↦ Subtype.ext (hinj h)),
+      Submodule.finrank_map_subtype_eq]
+  have hKR_le : (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ R) :
+      Submodule ℂ Mat6) ≤ W_R := fun A ⟨hA, hRA⟩ ↦ by
+    have h1 : R * (A * EposMat) * (1 : Mat2) = 0 := by
+      rw [Matrix.mul_one, ← Matrix.mul_assoc, show R * A = 0 from hRA, Matrix.zero_mul]
+    have h2 : R * Φ (A * EposMat) * (1 : Mat2) = 0 := by
+      rw [Matrix.mul_one, hΦ_apply A hA, ← Matrix.mul_assoc, show R * A = 0 from hRA,
+        Matrix.zero_mul]
+    refine ⟨A * EposMat, ⟨⟨A * EposMat, h1⟩, h2, rfl⟩, ?_⟩
+    change (ePos.symm (A * EposMat)).val = A
+    rw [← hePos ⟨A, hA⟩, ePos.symm_apply_apply]
+  have hWR_le : W_R ≤ wordSpan K 1 := by rintro _ ⟨_, _, rfl⟩; exact (ePos.symm _).property
+  have hWR_ker : (W_R ⊓ LinearMap.ker (LinearMap.mulLeft ℂ R) : Submodule ℂ Mat6) =
+      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ R) : Submodule ℂ Mat6) :=
+    le_antisymm (inf_le_inf_right _ hWR_le) (le_inf hKR_le inf_le_right)
+  have hWR_kill : ∀ A ∈ W_R, (R * A) * PE₀ = R * A := by
+    rintro _ ⟨X, ⟨⟨X, hRX⟩, hRΦX, rfl⟩, rfl⟩
+    set A := (ePos.symm X).val
+    have hX : A * EposMat = X := (hePos (ePos.symm X)).symm.trans (ePos.apply_symm_apply X)
+    have hΦX : A * EnegMat = Φ X := by rw [← hΦ_apply A (ePos.symm X).property, hX]
+    have hRX' : R * X = 0 := by simpa [V, rectTwoSidedMul] using hRX
+    have hRΦX' : R * Φ X = 0 := by simpa [Ψ, rectTwoSidedMul] using hRΦX
+    have hspec : H = U * diagonal (RCLike.ofReal ∘ hH.eigenvalues) * Uᴴ := by
+      simpa only [U, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose]
+        using hH.spectral_theorem
+    have hHcol :
+        ∀ r : Fin 6, H *ᵥ U.col r = (hH.eigenvalues r : ℂ) • U.col r := fun r ↦ by
+      conv_lhs => rw [hspec]
+      rw [mul_assoc, ← mulVec_mulVec, ← mulVec_mulVec,
+        show Uᴴ *ᵥ U.col r = Pi.single r (1 : ℂ) by
+          rw [← mulVec_single_one U r, mulVec_mulVec, hUhU, one_mulVec],
+        show diagonal (RCLike.ofReal ∘ hH.eigenvalues) *ᵥ Pi.single r (1 : ℂ) =
+          (hH.eigenvalues r : ℂ) • Pi.single r (1 : ℂ) by
+            ext j; by_cases hjr : j = r <;> simp [hjr],
+        mulVec_smul, mulVec_single_one]
+    have hkill_nz : ∀ r : Fin 6, hH.eigenvalues r ≠ 0 → (R * A) *ᵥ U.col r = 0 :=
+      fun r hrne ↦ by
+        rcases lt_or_gt_of_ne hrne with hlt | hgt
+        · let a := eNegIdx.symm ⟨r, Finset.mem_filter.mpr ⟨Finset.mem_univ r, hlt⟩⟩
+          have hra : (eNegIdx a).val = r := congrArg Subtype.val (eNegIdx.apply_symm_apply _)
+          have h0 : (R * A) *ᵥ EnegMat.col a = 0 := by
+            rw [← col_mul_eq_mulVec_col, Matrix.mul_assoc, hΦX, hRΦX']; rfl
+          rw [hcolNeg a, hra, mulVec_smul] at h0
+          exact (smul_eq_zero.mp h0).resolve_left
+            (by exact_mod_cast (Real.sqrt_pos.mpr (neg_pos.mpr hlt)).ne')
+        · let a := ePosIdx.symm ⟨r, Finset.mem_filter.mpr ⟨Finset.mem_univ r, hgt⟩⟩
+          have hra : (ePosIdx a).val = r := congrArg Subtype.val (ePosIdx.apply_symm_apply _)
+          have h0 : (R * A) *ᵥ EposMat.col a = 0 := by
+            rw [← col_mul_eq_mulVec_col, Matrix.mul_assoc, hX, hRX']; rfl
+          rw [hcolPos a, hra, mulVec_smul] at h0
+          exact (smul_eq_zero.mp h0).resolve_left
+            (by exact_mod_cast (Real.sqrt_pos.mpr hgt).ne')
+    have hRA_mulU : (R * A * PE₀) * U = (R * A) * U := Matrix.ext fun i r ↦ by
+      have h1 : ((R * A * PE₀) * U) i r = ((R * A) *ᵥ (PE₀ *ᵥ U.col r)) i := by
+        rw [← mulVec_single_one U r, mulVec_mulVec, mulVec_mulVec, mulVec_single_one]; rfl
+      have h2 : ((R * A) * U) i r = ((R * A) *ᵥ U.col r) i := by
+        rw [← mulVec_single_one U r, mulVec_mulVec, mulVec_single_one]; rfl
+      rw [h1, h2]
+      by_cases hr0 : hH.eigenvalues r = 0
+      · obtain ⟨w, hw⟩ : U.col r ∈ LinearMap.range PE₀.mulVecLin :=
+          hPE₀range.symm ▸ by change H *ᵥ U.col r = 0; rw [hHcol r, hr0]; simp
+        have hPE₀u : PE₀ *ᵥ U.col r = U.col r := by
+          rw [← hw, mulVecLin_apply, mulVec_mulVec, hPE₀idem]
+        rw [hPE₀u]
+      · have hPE₀_zero : PE₀ *ᵥ U.col r = 0 := eq_zero_of_dotProduct_star_self_zero <| by
+          have hmem : PE₀ *ᵥ U.col r ∈ LinearMap.range PE₀.mulVecLin := ⟨U.col r, rfl⟩
+          have hwker : H *ᵥ (PE₀ *ᵥ U.col r) = 0 :=
+            (hPE₀range ▸ hmem : PE₀ *ᵥ U.col r ∈ LinearMap.ker H.mulVecLin)
+          have hdot : dotProduct (star (PE₀ *ᵥ U.col r)) (H *ᵥ U.col r) = 0 := by
+            rw [dotProduct_mulVec,
+              show star (PE₀ *ᵥ U.col r) ᵥ* H = star (H *ᵥ (PE₀ *ᵥ U.col r)) by
+                conv_rhs => rw [star_mulVec, hH.eq], hwker, star_zero, zero_dotProduct]
+          rw [hHcol r, dotProduct_smul, smul_eq_mul] at hdot
+          have horth := (mul_eq_zero.mp hdot).resolve_left (Complex.ofReal_ne_zero.mpr hr0)
+          calc dotProduct (star (PE₀ *ᵥ U.col r)) (PE₀ *ᵥ U.col r)
+              = dotProduct (star (PE₀ *ᵥ U.col r)) (U.col r) := by
+                  rw [dotProduct_mulVec,
+                    show star (PE₀ *ᵥ U.col r) ᵥ* PE₀ =
+                      star (PE₀ *ᵥ (PE₀ *ᵥ U.col r)) by
+                        conv_rhs => rw [star_mulVec, hPE₀h],
+                    mulVec_mulVec, hPE₀idem]
+            _ = 0 := horth
+        rw [hPE₀_zero, mulVec_zero, hkill_nz r hr0]
+    simpa [mul_assoc, hUUh] using congrArg (· * Uᴴ) hRA_mulU
+  have hmap_le2 : Module.finrank ℂ (W_R.map (LinearMap.mulLeft ℂ R)) ≤ 2 := by
+    have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := R) (B := PE₀) (t := 1)
+      (U := W_R.map (LinearMap.mulLeft ℂ R))
+      (by rintro _ ⟨A, hA, rfl⟩; exact ⟨A, hWR_kill A hA⟩)
+      (by rintro _ ⟨A, hA, rfl⟩ hne
+          have hge2 := two_le_rank_mul_wordSpan_one_of_hasKShot_eq_six K hPI hbit₀ hRh
+            hRidem hR3 hRne (hWR_le hA) hne
+          change 1 < (R * A).rank; omega)
+    rw [hR3, hPE₀2] at h; omega
+  have hrn := finrank_map_add_inf_ker W_R (LinearMap.mulLeft ℂ R)
+  rw [hWR_ker] at hrn
+  exact ⟨hWR_fin ▸ Submodule.finrank_mono hKR_le, by omega⟩
+
+private lemma trace_transported_gram (A B : Mat6) (E : Mat62) :
+    ((A * E)ᴴ * (B * E)).trace = (Aᴴ * B * (E * Eᴴ)).trace := by
+  rw [conjTranspose_mul, Matrix.mul_assoc Eᴴ, trace_mul_comm Eᴴ]
+  simp only [Matrix.mul_assoc]
 
 /-- **Spectral bijection block-kernel bounds at \(D = 6, r \ge 12\) (without trace preservation).**
 Under \(C_0(E_K) > 0\) at \(D = 6, \operatorname{krausRank}(K) \ge 12\), any rank-\(4\) Hermitian
@@ -198,14 +408,12 @@ theorem finrank_ker_spectralBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRa
     bijective_domRestrict_eigenSubspace_of_rank_four_inertia_two_two
       K hr12 hno2 hH hHW hH4 hpos2 hneg2
   let U : Mat6 := hH.eigenvectorUnitary
-  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.2
-  have hUUh : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hH.eigenvectorUnitary.2
   let ePosIdx : Fin 2 ≃ ↥Spos := (Fintype.equivFinOfCardEq (by simp [hpos2])).symm
   let eNegIdx : Fin 2 ≃ ↥Sneg := (Fintype.equivFinOfCardEq (by simp [hneg2])).symm
   let EposMat : Mat62 := Matrix.of fun i a ↦
-    (Real.sqrt (hH.eigenvalues (ePosIdx a).1) : ℂ) * U i (ePosIdx a).1
+    (Real.sqrt (hH.eigenvalues (ePosIdx a).val) : ℂ) * U i (ePosIdx a).val
   let EnegMat : Mat62 := Matrix.of fun i a ↦
-    (Real.sqrt (-hH.eigenvalues (eNegIdx a).1) : ℂ) * U i (eNegIdx a).1
+    (Real.sqrt (-hH.eigenvalues (eNegIdx a).val) : ℂ) * U i (eNegIdx a).val
   have hH_decomp : H = EposMat * EposMatᴴ - EnegMat * EnegMatᴴ := by
     have hspec : H = U * diagonal (RCLike.ofReal ∘ hH.eigenvalues) * Uᴴ := by
       simpa only [U, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using hH.spectral_theorem
@@ -213,8 +421,8 @@ theorem finrank_ker_spectralBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRa
         (U * diagonal (RCLike.ofReal ∘ hH.eigenvalues : Fin 6 → ℂ)) a b =
           U a b * (hH.eigenvalues b : ℂ) := fun a b ↦ by
       simp [Matrix.mul_diagonal]
-    ext i j; rw [hspec, mul_apply]
-    simp only [hUD, conjTranspose_apply, Matrix.sub_apply, mul_apply]
+    ext i j; rw [hspec, Matrix.mul_apply]
+    simp only [hUD, conjTranspose_apply, Matrix.sub_apply, Matrix.mul_apply]
     have hreord : ∑ r : Fin 6, U i r * (hH.eigenvalues r : ℂ) * star (U j r) =
         ∑ r : Fin 6, (hH.eigenvalues r : ℂ) * (U i r * star (U j r)) :=
       Finset.sum_congr rfl fun r _ ↦ by ring
@@ -232,44 +440,46 @@ theorem finrank_ker_spectralBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRa
     rw [hsplit, sub_eq_add_neg]; congr 1
     · rw [← Finset.sum_coe_sort Spos, ← Equiv.sum_comp ePosIdx]
       refine Finset.sum_congr rfl fun a _ ↦ ?_
-      have hpos : 0 < hH.eigenvalues (ePosIdx a).1 := (Finset.mem_filter.mp (ePosIdx a).2).2
-      have hsq : (Real.sqrt (hH.eigenvalues (ePosIdx a).1) : ℂ) *
-          (Real.sqrt (hH.eigenvalues (ePosIdx a).1) : ℂ) =
-          (hH.eigenvalues (ePosIdx a).1 : ℂ) := by exact_mod_cast Real.mul_self_sqrt hpos.le
+      have hpos : 0 < hH.eigenvalues (ePosIdx a).val :=
+        (Finset.mem_filter.mp (ePosIdx a).property).2
+      have hsq : (Real.sqrt (hH.eigenvalues (ePosIdx a).val) : ℂ) *
+          (Real.sqrt (hH.eigenvalues (ePosIdx a).val) : ℂ) =
+          (hH.eigenvalues (ePosIdx a).val : ℂ) := by exact_mod_cast Real.mul_self_sqrt hpos.le
       simp only [EposMat, of_apply, star_mul', Complex.star_def, Complex.conj_ofReal]
-      linear_combination -(U i (ePosIdx a).1 * (starRingEnd ℂ) (U j (ePosIdx a).1)) * hsq
+      linear_combination -(U i (ePosIdx a).val * (starRingEnd ℂ) (U j (ePosIdx a).val)) * hsq
     · rw [← Finset.sum_coe_sort Sneg, ← Equiv.sum_comp eNegIdx, ← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun a _ ↦ ?_
-      have hneg : hH.eigenvalues (eNegIdx a).1 < 0 := (Finset.mem_filter.mp (eNegIdx a).2).2
-      have hsq : (Real.sqrt (-hH.eigenvalues (eNegIdx a).1) : ℂ) *
-          (Real.sqrt (-hH.eigenvalues (eNegIdx a).1) : ℂ) =
-          -(hH.eigenvalues (eNegIdx a).1 : ℂ) := by
+      have hneg : hH.eigenvalues (eNegIdx a).val < 0 :=
+        (Finset.mem_filter.mp (eNegIdx a).property).2
+      have hsq : (Real.sqrt (-hH.eigenvalues (eNegIdx a).val) : ℂ) *
+          (Real.sqrt (-hH.eigenvalues (eNegIdx a).val) : ℂ) =
+          -(hH.eigenvalues (eNegIdx a).val : ℂ) := by
         exact_mod_cast Real.mul_self_sqrt (neg_nonneg.mpr hneg.le)
       simp only [EnegMat, of_apply, star_mul', Complex.star_def, Complex.conj_ofReal]
-      linear_combination (U i (eNegIdx a).1 * (starRingEnd ℂ) (U j (eNegIdx a).1)) * hsq
+      linear_combination (U i (eNegIdx a).val * (starRingEnd ℂ) (U j (eNegIdx a).val)) * hsq
   let rPos : wordSpan K 1 →ₗ[ℂ] Mat62 :=
-    { toFun := fun A ↦ A.1 * EposMat, map_add' := fun _ _ ↦ Matrix.add_mul _ _ _,
+    { toFun := fun A ↦ A.val * EposMat, map_add' := fun _ _ ↦ Matrix.add_mul _ _ _,
       map_smul' := fun _ _ ↦ Matrix.smul_mul _ _ _ }
   let rNeg : wordSpan K 1 →ₗ[ℂ] Mat62 :=
-    { toFun := fun A ↦ A.1 * EnegMat, map_add' := fun _ _ ↦ Matrix.add_mul _ _ _,
+    { toFun := fun A ↦ A.val * EnegMat, map_add' := fun _ _ ↦ Matrix.add_mul _ _ _,
       map_smul' := fun _ _ ↦ Matrix.smul_mul _ _ _ }
   have hcolPos : ∀ a : Fin 2, EposMat.col a =
-      (Real.sqrt (hH.eigenvalues (ePosIdx a).1) : ℂ) • U.col (ePosIdx a).1 := fun a ↦ by
+      (Real.sqrt (hH.eigenvalues (ePosIdx a).val) : ℂ) • U.col (ePosIdx a).val := fun a ↦ by
     ext i; simp [EposMat, col_apply]
   have hcolNeg : ∀ a : Fin 2, EnegMat.col a =
-      (Real.sqrt (-hH.eigenvalues (eNegIdx a).1) : ℂ) • U.col (eNegIdx a).1 := fun a ↦ by
+      (Real.sqrt (-hH.eigenvalues (eNegIdx a).val) : ℂ) • U.col (eNegIdx a).val := fun a ↦ by
     ext i; simp [EnegMat, col_apply]
   have hrPos_inj : Function.Injective rPos := (injective_iff_map_eq_zero _).mpr fun A h0 ↦ by
     apply hbijPos.1; dsimp only
     refine LinearMap.ext fun ⟨v, hv⟩ ↦ ?_
-    change A.1 *ᵥ v = (0 : Mat6) *ᵥ v; rw [zero_mulVec]
+    change A.val *ᵥ v = (0 : Mat6) *ᵥ v; rw [zero_mulVec]
     induction hv using Submodule.span_induction with
     | mem _ hx =>
         obtain ⟨r, hrpos, rfl⟩ := hx
         let a := ePosIdx.symm ⟨r, Finset.mem_filter.mpr ⟨Finset.mem_univ r, hrpos⟩⟩
-        have hra : (ePosIdx a).1 = r := congrArg Subtype.val (ePosIdx.apply_symm_apply _)
-        have hcol0 : A.1 *ᵥ EposMat.col a = 0 := by
-          rw [← col_mul_eq_mulVec_col, show A.1 * EposMat = 0 from h0]; rfl
+        have hra : (ePosIdx a).val = r := congrArg Subtype.val (ePosIdx.apply_symm_apply _)
+        have hcol0 : A.val *ᵥ EposMat.col a = 0 := by
+          rw [← col_mul_eq_mulVec_col, show A.val * EposMat = 0 from h0]; rfl
         rw [hcolPos a, hra, mulVec_smul] at hcol0
         exact (smul_eq_zero.mp hcol0).resolve_left
           (by exact_mod_cast (Real.sqrt_pos.mpr hrpos).ne')
@@ -279,14 +489,14 @@ theorem finrank_ker_spectralBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRa
   have hrNeg_inj : Function.Injective rNeg := (injective_iff_map_eq_zero _).mpr fun A h0 ↦ by
     apply hbijNeg.1; dsimp only
     refine LinearMap.ext fun ⟨v, hv⟩ ↦ ?_
-    change A.1 *ᵥ v = (0 : Mat6) *ᵥ v; rw [zero_mulVec]
+    change A.val *ᵥ v = (0 : Mat6) *ᵥ v; rw [zero_mulVec]
     induction hv using Submodule.span_induction with
     | mem _ hx =>
         obtain ⟨r, hrneg, rfl⟩ := hx
         let a := eNegIdx.symm ⟨r, Finset.mem_filter.mpr ⟨Finset.mem_univ r, hrneg⟩⟩
-        have hra : (eNegIdx a).1 = r := congrArg Subtype.val (eNegIdx.apply_symm_apply _)
-        have hcol0 : A.1 *ᵥ EnegMat.col a = 0 := by
-          rw [← col_mul_eq_mulVec_col, show A.1 * EnegMat = 0 from h0]; rfl
+        have hra : (eNegIdx a).val = r := congrArg Subtype.val (eNegIdx.apply_symm_apply _)
+        have hcol0 : A.val *ᵥ EnegMat.col a = 0 := by
+          rw [← col_mul_eq_mulVec_col, show A.val * EnegMat = 0 from h0]; rfl
         rw [hcolNeg a, hra, mulVec_smul] at hcol0
         exact (smul_eq_zero.mp hcol0).resolve_left
           (by exact_mod_cast (Real.sqrt_pos.mpr (neg_pos.mpr hrneg)).ne')
@@ -304,24 +514,16 @@ theorem finrank_ker_spectralBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRa
     change eNeg (ePos.symm (ePos ⟨A, hA⟩)) = _; rw [ePos.symm_apply_apply]; rfl
   have hΦ_unit : ∀ X Y : Mat62, ((Φ X)ᴴ * Φ Y).trace = (Xᴴ * Y).trace := fun X Y ↦ by
     let A := ePos.symm X; let B := ePos.symm Y
-    have hX : X = A.1 * EposMat := (ePos.apply_symm_apply X).symm
-    have hY : Y = B.1 * EposMat := (ePos.apply_symm_apply Y).symm
-    have hΦX : Φ X = A.1 * EnegMat := by rw [hX, hΦ_apply A.1 A.2]
-    have hΦY : Φ Y = B.1 * EnegMat := by rw [hY, hΦ_apply B.1 B.2]
-    have htr0 : (A.1ᴴ * B.1 * H).trace = 0 :=
-      (LinearMap.BilinForm.mem_orthogonal_iff).mp hHW (A.1ᴴ * B.1)
-        (conjTranspose_mul_mem_confusabilitySpan K A.2 B.2)
+    have hX : X = A.val * EposMat := (ePos.apply_symm_apply X).symm
+    have hY : Y = B.val * EposMat := (ePos.apply_symm_apply Y).symm
+    have hΦX : Φ X = A.val * EnegMat := by rw [hX, hΦ_apply A.val A.property]
+    have hΦY : Φ Y = B.val * EnegMat := by rw [hY, hΦ_apply B.val B.property]
+    have htr0 : (A.valᴴ * B.val * H).trace = 0 :=
+      (LinearMap.BilinForm.mem_orthogonal_iff).mp hHW (A.valᴴ * B.val)
+        (conjTranspose_mul_mem_confusabilitySpan K A.property B.property)
     rw [hH_decomp, mul_sub, trace_sub, sub_eq_zero] at htr0
     rw [hΦX, hΦY, hX, hY]
-    have h1 : ((A.1 * EposMat)ᴴ * (B.1 * EposMat)).trace =
-        (A.1ᴴ * B.1 * (EposMat * EposMatᴴ)).trace := by
-      rw [conjTranspose_mul, Matrix.mul_assoc EposMatᴴ, trace_mul_comm EposMatᴴ]
-      simp only [Matrix.mul_assoc]
-    have h2 : ((A.1 * EnegMat)ᴴ * (B.1 * EnegMat)).trace =
-        (A.1ᴴ * B.1 * (EnegMat * EnegMatᴴ)).trace := by
-      rw [conjTranspose_mul, Matrix.mul_assoc EnegMatᴴ, trace_mul_comm EnegMatᴴ]
-      simp only [Matrix.mul_assoc]
-    rw [h1, h2, htr0]
+    rw [trace_transported_gram, trace_transported_gram, htr0]
   set Q' : Mat6 := 1 - P'
   have hQ'h : Q'ᴴ = Q' := by simp [Q', hP'h]
   have hQ'idem : Q' * Q' = Q' := by simp [Q', mul_sub, sub_mul, hP'idem]
@@ -332,53 +534,9 @@ theorem finrank_ker_spectralBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRa
     ((rectTwoSidedMul Q' (1 : Mat2)).comp Φ.toLinearMap).domRestrict V₁
   let Φ₁₂ : V₂ →ₗ[ℂ] Mat62 :=
     ((rectTwoSidedMul P' (1 : Mat2)).comp Φ.toLinearMap).domRestrict V₂
-  have hV₁_fin : Module.finrank ℂ V₁ = 6 := finrank_ker_rectMul_six_two_sb hQ'idem hQ'3
-  have hV₂_fin : Module.finrank ℂ V₂ = 6 := finrank_ker_rectMul_six_two_sb hP'idem hP'3
   have hker_eq : Module.finrank ℂ (LinearMap.ker Φ₂₁) =
-      Module.finrank ℂ (LinearMap.ker Φ₁₂) := by
-    set K₁ : Submodule ℂ Mat62 := V₁ ⊓ V₁.comap Φ.toLinearMap
-    set K₂ : Submodule ℂ Mat62 := V₂ ⊓ V₂.comap Φ.toLinearMap
-    have hfin1 : Module.finrank ℂ (LinearMap.ker Φ₂₁) = Module.finrank ℂ K₁ := by
-      have hset : (LinearMap.ker Φ₂₁).map V₁.subtype = K₁ := by
-        ext X
-        simp only [Submodule.mem_map, LinearMap.mem_ker, LinearMap.domRestrict_apply,
-          LinearMap.comp_apply, LinearEquiv.coe_coe, Submodule.coe_subtype, Submodule.mem_inf,
-          Submodule.mem_comap, Φ₂₁, K₁, V₁]
-        exact ⟨by rintro ⟨⟨X, h1⟩, h2, rfl⟩; exact ⟨h1, h2⟩,
-          fun ⟨h1, h2⟩ ↦ ⟨⟨X, h1⟩, h2, rfl⟩⟩
-      rw [← Submodule.finrank_map_subtype_eq V₁ (LinearMap.ker Φ₂₁), hset]
-    have hfin2 : Module.finrank ℂ (LinearMap.ker Φ₁₂) = Module.finrank ℂ K₂ := by
-      have hset : (LinearMap.ker Φ₁₂).map V₂.subtype = K₂ := by
-        ext X
-        simp only [Submodule.mem_map, LinearMap.mem_ker, LinearMap.domRestrict_apply,
-          LinearMap.comp_apply, LinearEquiv.coe_coe, Submodule.coe_subtype, Submodule.mem_inf,
-          Submodule.mem_comap, Φ₁₂, K₂, V₂]
-        exact ⟨by rintro ⟨⟨X, h1⟩, h2, rfl⟩; exact ⟨h1, h2⟩,
-          fun ⟨h1, h2⟩ ↦ ⟨⟨X, h1⟩, h2, rfl⟩⟩
-      rw [← Submodule.finrank_map_subtype_eq V₂ (LinearMap.ker Φ₁₂), hset]
-    have hV₁c : Module.finrank ℂ (V₁.comap Φ.toLinearMap) = 6 := by
-      rw [show V₁.comap Φ.toLinearMap = V₁.map Φ.symm.toLinearMap by ext X; simp,
-        LinearEquiv.finrank_map_eq]
-      exact hV₁_fin
-    have hV₂c : Module.finrank ℂ (V₂.comap Φ.toLinearMap) = 6 := by
-      rw [show V₂.comap Φ.toLinearMap = V₂.map Φ.symm.toLinearMap by ext X; simp,
-        LinearEquiv.finrank_map_eq]
-      exact hV₂_fin
-    have hdisj1 := ker_inf_sup_eq_bot_sb (P' := P') (Q' := Q') hP'h rfl Φ hΦ_unit
-    have hdisj2 := ker_inf_sup_eq_bot_sb (P' := Q') (Q' := P') hQ'h (by simp [Q']) Φ hΦ_unit
-    have hle12 : ∀ S : Submodule ℂ Mat62, Module.finrank ℂ S ≤ 12 := fun S ↦ by
-      have := Submodule.finrank_le S; rw [Module.finrank_matrix] at this; simp at this; omega
-    have hg1 := Submodule.finrank_sup_add_finrank_inf_eq K₁ (V₂ ⊔ V₂.comap Φ.toLinearMap)
-    have hg2 := Submodule.finrank_sup_add_finrank_inf_eq K₂ (V₁ ⊔ V₁.comap Φ.toLinearMap)
-    have hsup1 := Submodule.finrank_sup_add_finrank_inf_eq V₁ (V₁.comap Φ.toLinearMap)
-    have hsup2 := Submodule.finrank_sup_add_finrank_inf_eq V₂ (V₂.comap Φ.toLinearMap)
-    change Module.finrank ℂ _ + Module.finrank ℂ K₁ = _ at hsup1
-    change Module.finrank ℂ _ + Module.finrank ℂ K₂ = _ at hsup2
-    rw [hdisj1, finrank_bot, add_zero] at hg1
-    rw [hdisj2, finrank_bot, add_zero] at hg2
-    have := hle12 (K₁ ⊔ (V₂ ⊔ V₂.comap Φ.toLinearMap))
-    have := hle12 (K₂ ⊔ (V₁ ⊔ V₁.comap Φ.toLinearMap))
-    omega
+      Module.finrank ℂ (LinearMap.ker Φ₁₂) :=
+    finrank_complementary_spectral_block_kernels_eq hP'h hP'idem hP'3 Φ hΦ_unit
   obtain ⟨k₀, _, hbit₀⟩ := hcap
   have hKP'ge2 :=
     sub_ten_le_finrank_leftKernel_of_hasKShot_eq_six K hPI hbit₀ hP'h hP'idem hP'3 hKne
@@ -388,127 +546,11 @@ theorem finrank_ker_spectralBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRa
     exists_orthProj_onto_submodule (LinearMap.ker H.mulVecLin)
   have hPE₀2 : PE₀.rank = 2 := by
     have hrn := LinearMap.finrank_range_add_finrank_ker H.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn; change H.rank + _ = 6 at hrn; omega
-  have hbound : ∀ (R : Mat6), Rᴴ = R → R * R = R → R.rank = 3 →
-      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ (1 - R)) :
-        Submodule ℂ Mat6) ≠ ⊥ →
-      let V : Submodule ℂ Mat62 := LinearMap.ker (rectTwoSidedMul R (1 : Mat2))
-      let Ψ : V →ₗ[ℂ] Mat62 :=
-        ((rectTwoSidedMul R (1 : Mat2)).comp Φ.toLinearMap).domRestrict V
-      Module.finrank ℂ
-          (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ R) : Submodule ℂ Mat6) ≤
-        Module.finrank ℂ (LinearMap.ker Ψ) ∧
-      Module.finrank ℂ (LinearMap.ker Ψ) ≤
-        Module.finrank ℂ
-          (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ R) : Submodule ℂ Mat6) +
-          2 := by
-    intro R hRh hRidem hR3 hRne V Ψ
-    set W_R : Submodule ℂ Mat6 :=
-      ((LinearMap.ker Ψ).map V.subtype).map
-        ((Submodule.subtype (wordSpan K 1)).comp ePos.symm.toLinearMap)
-    have hWR_fin : Module.finrank ℂ W_R = Module.finrank ℂ (LinearMap.ker Ψ) := by
-      have hinj : Function.Injective
-          ((Submodule.subtype (wordSpan K 1)).comp ePos.symm.toLinearMap) :=
-        Subtype.val_injective.comp ePos.symm.injective
-      rw [show W_R = LinearMap.range (((Submodule.subtype (wordSpan K 1)).comp
-            ePos.symm.toLinearMap).domRestrict ((LinearMap.ker Ψ).map V.subtype)) by
-              ext A; simp [W_R],
-        LinearMap.finrank_range_of_inj (fun _ _ h ↦ Subtype.ext (hinj h)),
-        Submodule.finrank_map_subtype_eq]
-    have hKR_le : (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ R) :
-        Submodule ℂ Mat6) ≤ W_R := fun A ⟨hA, hRA⟩ ↦ by
-      have h1 : R * (A * EposMat) * (1 : Mat2) = 0 := by
-        rw [Matrix.mul_one, ← Matrix.mul_assoc, show R * A = 0 from hRA, Matrix.zero_mul]
-      have h2 : R * Φ (A * EposMat) * (1 : Mat2) = 0 := by
-        rw [Matrix.mul_one, hΦ_apply A hA, ← Matrix.mul_assoc, show R * A = 0 from hRA,
-          Matrix.zero_mul]
-      refine ⟨A * EposMat, ⟨⟨A * EposMat, h1⟩, h2, rfl⟩, ?_⟩
-      change (ePos.symm (ePos ⟨A, hA⟩)).1 = A; rw [ePos.symm_apply_apply]
-    have hWR_le : W_R ≤ wordSpan K 1 := by rintro _ ⟨_, _, rfl⟩; exact (ePos.symm _).2
-    have hWR_ker : (W_R ⊓ LinearMap.ker (LinearMap.mulLeft ℂ R) : Submodule ℂ Mat6) =
-        (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ R) : Submodule ℂ Mat6) :=
-      le_antisymm (inf_le_inf_right _ hWR_le) (le_inf hKR_le inf_le_right)
-    have hWR_kill : ∀ A ∈ W_R, (R * A) * PE₀ = R * A := by
-      rintro _ ⟨X, ⟨⟨X, hRX⟩, hRΦX, rfl⟩, rfl⟩
-      set A := (ePos.symm X).1
-      have hX : A * EposMat = X := ePos.apply_symm_apply X
-      have hΦX : A * EnegMat = Φ X := by rw [← hΦ_apply A (ePos.symm X).2, hX]
-      have hRX' : R * X = 0 := by simpa [V, rectTwoSidedMul] using hRX
-      have hRΦX' : R * Φ X = 0 := by simpa [Ψ, rectTwoSidedMul] using hRΦX
-      have hspec : H = U * diagonal (RCLike.ofReal ∘ hH.eigenvalues) * Uᴴ := by
-        simpa only [U, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose]
-          using hH.spectral_theorem
-      have hHcol :
-          ∀ r : Fin 6, H *ᵥ U.col r = (hH.eigenvalues r : ℂ) • U.col r := fun r ↦ by
-        conv_lhs => rw [hspec]
-        rw [mul_assoc, ← mulVec_mulVec, ← mulVec_mulVec,
-          show Uᴴ *ᵥ U.col r = Pi.single r (1 : ℂ) by
-            rw [← mulVec_single_one U r, mulVec_mulVec, hUhU, one_mulVec],
-          show diagonal (RCLike.ofReal ∘ hH.eigenvalues) *ᵥ Pi.single r (1 : ℂ) =
-            (hH.eigenvalues r : ℂ) • Pi.single r (1 : ℂ) by
-              ext j; by_cases hjr : j = r <;> simp [hjr],
-          mulVec_smul, mulVec_single_one]
-      have hkill_nz : ∀ r : Fin 6, hH.eigenvalues r ≠ 0 → (R * A) *ᵥ U.col r = 0 :=
-        fun r hrne ↦ by
-          rcases lt_or_gt_of_ne hrne with hlt | hgt
-          · let a := eNegIdx.symm ⟨r, Finset.mem_filter.mpr ⟨Finset.mem_univ r, hlt⟩⟩
-            have hra : (eNegIdx a).1 = r := congrArg Subtype.val (eNegIdx.apply_symm_apply _)
-            have h0 : (R * A) *ᵥ EnegMat.col a = 0 := by
-              rw [← col_mul_eq_mulVec_col, Matrix.mul_assoc, hΦX, hRΦX']; rfl
-            rw [hcolNeg a, hra, mulVec_smul] at h0
-            exact (smul_eq_zero.mp h0).resolve_left
-              (by exact_mod_cast (Real.sqrt_pos.mpr (neg_pos.mpr hlt)).ne')
-          · let a := ePosIdx.symm ⟨r, Finset.mem_filter.mpr ⟨Finset.mem_univ r, hgt⟩⟩
-            have hra : (ePosIdx a).1 = r := congrArg Subtype.val (ePosIdx.apply_symm_apply _)
-            have h0 : (R * A) *ᵥ EposMat.col a = 0 := by
-              rw [← col_mul_eq_mulVec_col, Matrix.mul_assoc, hX, hRX']; rfl
-            rw [hcolPos a, hra, mulVec_smul] at h0
-            exact (smul_eq_zero.mp h0).resolve_left
-              (by exact_mod_cast (Real.sqrt_pos.mpr hgt).ne')
-      have hRA_mulU : (R * A * PE₀) * U = (R * A) * U := Matrix.ext fun i r ↦ by
-        have h1 : ((R * A * PE₀) * U) i r = ((R * A) *ᵥ (PE₀ *ᵥ U.col r)) i := by
-          rw [← mulVec_single_one U r, mulVec_mulVec, mulVec_mulVec, mulVec_single_one]; rfl
-        have h2 : ((R * A) * U) i r = ((R * A) *ᵥ U.col r) i := by
-          rw [← mulVec_single_one U r, mulVec_mulVec, mulVec_single_one]; rfl
-        rw [h1, h2]
-        by_cases hr0 : hH.eigenvalues r = 0
-        · obtain ⟨w, hw⟩ : U.col r ∈ LinearMap.range PE₀.mulVecLin :=
-            hPE₀range.symm ▸ by change H *ᵥ U.col r = 0; rw [hHcol r, hr0]; simp
-          have hPE₀u : PE₀ *ᵥ U.col r = U.col r := by
-            rw [← hw, mulVecLin_apply, mulVec_mulVec, hPE₀idem]
-          rw [hPE₀u]
-        · have hPE₀_zero : PE₀ *ᵥ U.col r = 0 := eq_zero_of_dotProduct_star_self_zero <| by
-            have hmem : PE₀ *ᵥ U.col r ∈ LinearMap.range PE₀.mulVecLin := ⟨U.col r, rfl⟩
-            have hwker : H *ᵥ (PE₀ *ᵥ U.col r) = 0 :=
-              (hPE₀range ▸ hmem : PE₀ *ᵥ U.col r ∈ LinearMap.ker H.mulVecLin)
-            have hdot : dotProduct (star (PE₀ *ᵥ U.col r)) (H *ᵥ U.col r) = 0 := by
-              rw [dotProduct_mulVec,
-                show star (PE₀ *ᵥ U.col r) ᵥ* H = star (H *ᵥ (PE₀ *ᵥ U.col r)) by
-                  conv_rhs => rw [star_mulVec, hH.eq], hwker, star_zero, zero_dotProduct]
-            rw [hHcol r, dotProduct_smul, smul_eq_mul] at hdot
-            have horth := (mul_eq_zero.mp hdot).resolve_left (Complex.ofReal_ne_zero.mpr hr0)
-            calc dotProduct (star (PE₀ *ᵥ U.col r)) (PE₀ *ᵥ U.col r)
-                = dotProduct (star (PE₀ *ᵥ U.col r)) (U.col r) := by
-                    rw [dotProduct_mulVec,
-                      show star (PE₀ *ᵥ U.col r) ᵥ* PE₀ =
-                        star (PE₀ *ᵥ (PE₀ *ᵥ U.col r)) by
-                          conv_rhs => rw [star_mulVec, hPE₀h],
-                      mulVec_mulVec, hPE₀idem]
-              _ = 0 := horth
-          rw [hPE₀_zero, mulVec_zero, hkill_nz r hr0]
-      simpa [mul_assoc, hUUh] using congrArg (· * Uᴴ) hRA_mulU
-    have hmap_le2 : Module.finrank ℂ (W_R.map (LinearMap.mulLeft ℂ R)) ≤ 2 := by
-      have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := R) (B := PE₀) (t := 1)
-        (U := W_R.map (LinearMap.mulLeft ℂ R))
-        (by rintro _ ⟨A, hA, rfl⟩; exact ⟨A, hWR_kill A hA⟩)
-        (by rintro _ ⟨A, hA, rfl⟩ hne
-            have hge2 := two_le_rank_mul_wordSpan_one_of_hasKShot_eq_six K hPI hbit₀ hRh
-              hRidem hR3 hRne (hWR_le hA) hne
-            change 1 < (R * A).rank; omega)
-      rw [hR3, hPE₀2] at h; omega
-    have hrn := finrank_map_add_inf_ker W_R (LinearMap.mulLeft ℂ R)
-    rw [hWR_ker] at hrn
-    exact ⟨hWR_fin ▸ Submodule.finrank_mono hKR_le, by omega⟩
+    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    omega
+  have hbound := finrank_spectral_block_kernel_bounds K hPI hbit₀ hH PE₀
+    hPE₀h hPE₀idem hPE₀2 hPE₀range ePosIdx eNegIdx EposMat EnegMat hcolPos hcolNeg
+    ePos (fun _ ↦ rfl) Φ hΦ_apply
   have h1 := hbound Q' hQ'h hQ'idem hQ'3 (by rw [show 1 - Q' = P' by simp [Q']]; exact hKP'ne)
   have h2 := hbound P' hP'h hP'idem hP'3 hKne
   exact ⟨EposMat, EnegMat, Φ, hH_decomp, hΦ_apply, hΦ_unit, hker_eq, h1.1, h1.2, h2.1, h2.2⟩
@@ -525,19 +567,19 @@ theorem not_blockCopy_le_orthogonal_confusabilitySpan_of_eq_six {ι : Type*} [Fi
     {U : Mat6} (hU : Uᴴ * U = 1) :
     ¬ ∀ M : Mat2,
       U * (Matrix.of fun i j : Fin 6 ↦
-        if hi : i.1 < 2 then if hj : j.1 < 2 then M ⟨i.1, hi⟩ ⟨j.1, hj⟩ else 0
-        else if hi' : i.1 < 4 then
-          if hj' : 2 ≤ j.1 ∧ j.1 < 4 then
-            -M ⟨i.1 - 2, by omega⟩ ⟨j.1 - 2, by omega⟩
+        if hi : i.val < 2 then if hj : j.val < 2 then M ⟨i.val, hi⟩ ⟨j.val, hj⟩ else 0
+        else if hi' : i.val < 4 then
+          if hj' : 2 ≤ j.val ∧ j.val < 4 then
+            -M ⟨i.val - 2, by omega⟩ ⟨j.val - 2, by omega⟩
           else 0
         else 0) * Uᴴ ∈ (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K) := by
   intro hall
   let E00 : Mat2 := Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then 1 else 0
   let Z0 : Mat6 := Matrix.of fun i j : Fin 6 ↦
-    if hi : i.1 < 2 then if hj : j.1 < 2 then E00 ⟨i.1, hi⟩ ⟨j.1, hj⟩ else 0
-    else if hi' : i.1 < 4 then
-      if hj' : 2 ≤ j.1 ∧ j.1 < 4 then
-        -E00 ⟨i.1 - 2, by omega⟩ ⟨j.1 - 2, by omega⟩
+    if hi : i.val < 2 then if hj : j.val < 2 then E00 ⟨i.val, hi⟩ ⟨j.val, hj⟩ else 0
+    else if hi' : i.val < 4 then
+      if hj' : 2 ≤ j.val ∧ j.val < 4 then
+        -E00 ⟨i.val - 2, by omega⟩ ⟨j.val - 2, by omega⟩
       else 0
     else 0
   have hZmem := hall E00
@@ -600,7 +642,8 @@ theorem not_gramPreserving_spectralBijection_of_eq_six {ι : Type*} [Fintype ι]
           trace_sub, htr, htr, sub_eq_zero]
         have hdot : ∀ E : Mat62, (((K i) * E)ᴴ * ((K j) * E)) 0 0 =
             dotProduct (star (K i *ᵥ E.col 0)) (K j *ᵥ E.col 0) := fun E ↦ by
-          simp only [mul_apply, conjTranspose_apply, dotProduct, Pi.star_apply, mulVec, col_apply]
+          simp only [Matrix.mul_apply, conjTranspose_apply, dotProduct, Pi.star_apply, mulVec,
+            col_apply]
         rw [← hdot EposMat, ← hdot EnegMat, h00]
     | zero => simp
     | add _ _ _ _ h1 h2 =>
@@ -612,7 +655,7 @@ theorem not_gramPreserving_spectralBijection_of_eq_six {ι : Type*} [Fintype ι]
   have hZne : Z ≠ 0 := fun h0 ↦ by
     have hdot_orth : dotProduct (star (EnegMat.col 0)) (EposMat.col 0) = 0 := by
       have h := congrFun (congrFun horth 0) 0
-      simpa [mul_apply, conjTranspose_apply, dotProduct, col_apply, mul_comm,
+      simpa [Matrix.mul_apply, conjTranspose_apply, dotProduct, col_apply, mul_comm,
         star_eq_zero] using congrArg star h
     have hv : Z *ᵥ EposMat.col 0 =
         dotProduct (star (EposMat.col 0)) (EposMat.col 0) • EposMat.col 0 := by

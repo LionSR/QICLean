@@ -71,23 +71,36 @@ local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 /-- Vertical stacking \(\begin{pmatrix} U \\ V \end{pmatrix} \in M_{8 \times 4}(\mathbb{C})\) of
 two \(4 \times 4\) complex matrices. -/
 def stackMat4 (U V : Mat4) : Mat84 :=
-  Matrix.of fun i j ↦ if hi : i.1 < 4 then U ⟨i.1, hi⟩ j else V ⟨i.1 - 4, by omega⟩ j
+  Matrix.of fun i j ↦ if hi : i.val < 4 then U ⟨i.val, hi⟩ j else V ⟨i.val - 4, by omega⟩ j
+
+/-- An adjoint of a two-block column matrix acts by the vertically stacked block adjoints. -/
+theorem conjTranspose_mul_of_block_columns {Ublk : Mat8} {C₀ C₁ : Mat84}
+    (hUblk_eq : ∀ i j : Fin 8, Ublk i j =
+      if hj : j.val < 4 then C₀ i ⟨j.val, hj⟩ else C₁ i ⟨j.val - 4, by omega⟩)
+    (X : Mat84) : Ublkᴴ * X = stackMat4 (C₀ᴴ * X) (C₁ᴴ * X) := by
+  ext i j; by_cases hi : i.val < 4
+  · simp only [stackMat4, of_apply, hi, ↓reduceDIte]; simp only [Matrix.mul_apply]
+    exact Finset.sum_congr rfl fun x _ ↦ by
+      simp only [conjTranspose_apply, hUblk_eq, hi, ↓reduceDIte]
+  · simp only [stackMat4, of_apply, hi, ↓reduceDIte]; simp only [Matrix.mul_apply]
+    exact Finset.sum_congr rfl fun x _ ↦ by
+      simp only [conjTranspose_apply, hUblk_eq, hi, ↓reduceDIte]
 
 /-- Gram product of two vertically stacked \(8 \times 4\) matrices. -/
 lemma stackMat4_conjTranspose_mul (U₁ V₁ U₂ V₂ : Mat4) :
     (stackMat4 U₁ V₁)ᴴ * stackMat4 U₂ V₂ = U₁ᴴ * U₂ + V₁ᴴ * V₂ := by
   ext a b
-  simp only [mul_apply, conjTranspose_apply, Matrix.add_apply, stackMat4, of_apply]
+  simp only [Matrix.mul_apply, conjTranspose_apply, Matrix.add_apply, stackMat4, of_apply]
   have hsplit : (Finset.univ : Finset (Fin 8)) =
-      (Finset.univ.image fun k : Fin 4 ↦ (⟨k.1, by omega⟩ : Fin 8)) ∪
-      (Finset.univ.image fun k : Fin 4 ↦ (⟨k.1 + 4, by omega⟩ : Fin 8)) := by
+      (Finset.univ.image fun k : Fin 4 ↦ (⟨k.val, by omega⟩ : Fin 8)) ∪
+      (Finset.univ.image fun k : Fin 4 ↦ (⟨k.val + 4, by omega⟩ : Fin 8)) := by
     ext i; simp only [Finset.mem_univ, Finset.mem_union, Finset.mem_image, true_and, true_iff]
-    by_cases hi : i.1 < 4
-    · exact Or.inl ⟨⟨i.1, hi⟩, Fin.ext rfl⟩
-    · exact Or.inr ⟨⟨i.1 - 4, by omega⟩, Fin.ext (by dsimp; omega)⟩
+    by_cases hi : i.val < 4
+    · exact Or.inl ⟨⟨i.val, hi⟩, Fin.ext rfl⟩
+    · exact Or.inr ⟨⟨i.val - 4, by omega⟩, Fin.ext (by dsimp; omega)⟩
   have hdisj : Disjoint
-      (Finset.univ.image fun k : Fin 4 ↦ (⟨k.1, by omega⟩ : Fin 8))
-      (Finset.univ.image fun k : Fin 4 ↦ (⟨k.1 + 4, by omega⟩ : Fin 8)) := by
+      (Finset.univ.image fun k : Fin 4 ↦ (⟨k.val, by omega⟩ : Fin 8))
+      (Finset.univ.image fun k : Fin 4 ↦ (⟨k.val + 4, by omega⟩ : Fin 8)) := by
     rw [Finset.disjoint_left]; rintro _ h1 h2
     obtain ⟨k₁, _, rfl⟩ := Finset.mem_image.mp h1
     obtain ⟨k₂, _, hEq⟩ := Finset.mem_image.mp h2
@@ -97,9 +110,9 @@ lemma stackMat4_conjTranspose_mul (U₁ V₁ U₂ V₂ : Mat4) :
     Finset.sum_image (fun _ _ _ _ h ↦
       Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega))]
   refine congrArg₂ (· + ·) ?_ ?_
-  · refine Finset.sum_congr rfl fun k _ ↦ ?_; simp [k.2]
+  · refine Finset.sum_congr rfl fun k _ ↦ ?_; simp [k.isLt]
   · refine Finset.sum_congr rfl fun k _ ↦ ?_
-    have hnot : ¬ (k.1 + 4 < 4) := by omega
+    have hnot : ¬ (k.val + 4 < 4) := by omega
     simp [hnot]
 
 /-- Action of a vertically stacked matrix on a vector vanishes iff both blocks annihilate it. -/
@@ -107,16 +120,16 @@ lemma stackMat4_mulVec_eq_zero_iff (U V : Mat4) (v : Fin 4 → ℂ) :
     stackMat4 U V *ᵥ v = 0 ↔ U *ᵥ v = 0 ∧ V *ᵥ v = 0 := by
   constructor
   · intro h; constructor <;> ext i
-    · have hi := congrFun h ⟨i.1, by omega⟩
-      simpa [mulVec, dotProduct, stackMat4, i.2] using hi
-    · have hi := congrFun h ⟨i.1 + 4, by omega⟩
-      have hnot : ¬ (i.1 + 4 < 4) := by omega
-      have hsub : (⟨i.1 + 4 - 4, by omega⟩ : Fin 4) = i := Fin.ext (by dsimp; omega)
+    · have hi := congrFun h ⟨i.val, by omega⟩
+      simpa [mulVec, dotProduct, stackMat4, i.isLt] using hi
+    · have hi := congrFun h ⟨i.val + 4, by omega⟩
+      have hnot : ¬ (i.val + 4 < 4) := by omega
+      have hsub : (⟨i.val + 4 - 4, by omega⟩ : Fin 4) = i := Fin.ext (by dsimp; omega)
       simpa [mulVec, dotProduct, stackMat4, hnot, hsub] using hi
   · rintro ⟨hU, hV⟩; ext i
-    by_cases hi : i.1 < 4
-    · simpa [mulVec, dotProduct, stackMat4, hi] using congrFun hU ⟨i.1, hi⟩
-    · simpa [mulVec, dotProduct, stackMat4, hi] using congrFun hV ⟨i.1 - 4, by omega⟩
+    by_cases hi : i.val < 4
+    · simpa [mulVec, dotProduct, stackMat4, hi] using congrFun hU ⟨i.val, hi⟩
+    · simpa [mulVec, dotProduct, stackMat4, hi] using congrFun hV ⟨i.val - 4, by omega⟩
 
 /-! ### Rank-\(\ge 3\) \((8, 4)\) two-shot Gram-span reduction -/
 
@@ -197,14 +210,13 @@ theorem exists_fullSpan_gramSpan_le_four_rank_ge_three_of_twoShot_eq_eight_of_si
     have hYleQ : LinearMap.range Y.mulVecLin ≤ LinearMap.range Q.mulVecLin := by
       rintro _ ⟨v, rfl⟩; exact ⟨Y *ᵥ v, by simp [mulVec_mulVec, hQY]⟩
     have hMrk : (VQᴴ * Y * VQ).rank = Y.rank := by
-      change Module.finrank ℂ (LinearMap.range (VQᴴ * Y * VQ).mulVecLin) = _
-      rw [hMran, show (LinearMap.range Y.mulVecLin).map VQᴴ.mulVecLin =
+      rw [← Matrix.finrank_range_mulVecLin (VQᴴ * Y * VQ), hMran,
+        show (LinearMap.range Y.mulVecLin).map VQᴴ.mulVecLin =
             LinearMap.range (VQᴴ.mulVecLin.domRestrict (LinearMap.range Y.mulVecLin)) by
               ext y; simp,
           LinearMap.finrank_range_of_inj (by
             refine (injective_iff_map_eq_zero _).mpr fun ⟨w, hw⟩ h0 ↦ Subtype.ext ?_
-            exact hVQhinj w (hYleQ hw) h0)]
-      rfl
+            exact hVQhinj w (hYleQ hw) h0), Matrix.finrank_range_mulVecLin Y]
     change 3 ≤ (VQᴴ * Y * VQ).rank; rw [hMrk]; exact hconf_ge3 Y hYconf hYne
 
 /-! ### General orthogonal-pair extraction -/
@@ -229,14 +241,16 @@ theorem exists_orthogonal_pair_of_gramSpan_le_finrank {m n : ℕ}
   let i1 : Fin (Module.finrank ℂ Ksub) := ⟨1, by omega⟩
   have h01 : i0 ≠ i1 := fun h ↦ by
     have := congrArg Fin.val h; dsimp only [i0, i1] at this; omega
-  let X := (bK i0).1; let Y := (bK i1).1
+  let X := (bK i0).val; let Y := (bK i1).val
   have hXne : X ≠ 0 := fun h0 ↦ bK.ne_zero i0 (Subtype.ext h0)
   let φX : Ksub →ₗ[ℂ] T :=
-    { toFun := fun Z ↦ ⟨Xᴴ * Z.1, Submodule.subset_span ⟨X, (bK i0).2, Z.1, Z.2, rfl⟩⟩
+    { toFun := fun Z ↦ ⟨Xᴴ * Z.val,
+        Submodule.subset_span ⟨X, (bK i0).property, Z.val, Z.property, rfl⟩⟩
       map_add' := fun _ _ ↦ Subtype.ext (Matrix.mul_add _ _ _)
       map_smul' := fun _ _ ↦ Subtype.ext (Matrix.mul_smul _ _ _) }
   let φY : Ksub →ₗ[ℂ] T :=
-    { toFun := fun Z ↦ ⟨Yᴴ * Z.1, Submodule.subset_span ⟨Y, (bK i1).2, Z.1, Z.2, rfl⟩⟩
+    { toFun := fun Z ↦ ⟨Yᴴ * Z.val,
+        Submodule.subset_span ⟨Y, (bK i1).property, Z.val, Z.property, rfl⟩⟩
       map_add' := fun _ _ ↦ Subtype.ext (Matrix.mul_add _ _ _)
       map_smul' := fun _ _ ↦ Subtype.ext (Matrix.mul_smul _ _ _) }
   by_cases hker : LinearMap.ker φX = ⊥
@@ -262,12 +276,12 @@ theorem exists_orthogonal_pair_of_gramSpan_le_finrank {m n : ℕ}
         Finsupp.coe_zero, Pi.sub_apply, Pi.smul_apply, Pi.zero_apply, smul_eq_mul, bK.repr_self,
         Finsupp.single_eq_same, Finsupp.single_eq_of_ne h01.symm, mul_zero, sub_zero] at hr
       exact one_ne_zero hr
-    refine ⟨A₀, Ksub.sub_mem (bK i1).2 (Ksub.smul_mem _ (bK i0).2), Z, hZ, hA₀ne,
+    refine ⟨A₀, Ksub.sub_mem (bK i1).property (Ksub.smul_mem _ (bK i0).property), Z, hZ, hA₀ne,
       fun h0 ↦ hZeig.2 (Subtype.ext h0), ?_⟩
     rw [conjTranspose_sub, conjTranspose_smul, star_star, Matrix.sub_mul, Matrix.smul_mul,
       hYZ, sub_self]
   · obtain ⟨⟨Z, hZ⟩, hXZ, hZne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker
-    exact ⟨X, (bK i0).2, Z, hZ, hXne, fun h0 ↦ hZne (Subtype.ext h0),
+    exact ⟨X, (bK i0).property, Z, hZ, hXne, fun h0 ↦ hZne (Subtype.ext h0),
       congrArg Subtype.val hXZ⟩
 
 /-! ### Irreducibility and strict diagonal distinctness in \(M_4(\mathbb{C})\) -/
@@ -399,7 +413,7 @@ theorem irreducible_of_four_dim_rank_ge_three_of_eq_four
     have hrow : star u ᵥ* P = star u := by
       rw [← hPh, ← star_mulVec, hPu]
     change (P * vecMulVec v (star u) * P) i j = (vecMulVec v (star u)) i j
-    simp only [mul_apply, vecMulVec_apply]
+    simp only [Matrix.mul_apply, vecMulVec_apply]
     calc ∑ k, (∑ l, P i l * (v l * star (u k))) * P k j
         = (∑ l, P i l * v l) * (∑ k, star (u k) * P k j) := by
             rw [Finset.sum_mul_sum, Finset.sum_comm]
@@ -421,8 +435,8 @@ theorem irreducible_of_four_dim_rank_ge_three_of_eq_four
           LinearMap.finrank_range_of_inj (f := (rectTwoSidedMul P P).domRestrict T₀)
             fun x y h ↦ Subtype.ext <|
               congrArg (Subtype.val : ↥T → Mat4)
-                (hfP_inj (a₁ := ⟨x.1, (Submodule.mem_inf.mp x.2).1⟩)
-                  (a₂ := ⟨y.1, (Submodule.mem_inf.mp y.2).1⟩) h)]
+                (hfP_inj (a₁ := ⟨x.val, (Submodule.mem_inf.mp x.property).1⟩)
+                  (a₂ := ⟨y.val, (Submodule.mem_inf.mp y.property).1⟩) h)]
     rw [← hfin, hmap, hL_dim]
   have hT₀Q_dim : Module.finrank ℂ (T₀.map (rectTwoSidedMul Q Q)) = 2 := by
     rw [show T₀.map (rectTwoSidedMul Q Q) =
@@ -430,8 +444,8 @@ theorem irreducible_of_four_dim_rank_ge_three_of_eq_four
         LinearMap.finrank_range_of_inj (f := (rectTwoSidedMul Q Q).domRestrict T₀)
           fun x y h ↦ Subtype.ext <|
             congrArg (Subtype.val : ↥T → Mat4)
-              (hfQ_inj (a₁ := ⟨x.1, (Submodule.mem_inf.mp x.2).1⟩)
-                (a₂ := ⟨y.1, (Submodule.mem_inf.mp y.2).1⟩) h),
+              (hfQ_inj (a₁ := ⟨x.val, (Submodule.mem_inf.mp x.property).1⟩)
+                (a₂ := ⟨y.val, (Submodule.mem_inf.mp y.property).1⟩) h),
         hT₀_dim]
   have hex_rk1 : ∃ Y ∈ T₀.map (rectTwoSidedMul Q Q), Y ≠ 0 ∧ Y.rank ≤ 1 := by
     by_contra hno1; push Not at hno1
@@ -455,7 +469,8 @@ theorem irreducible_of_four_dim_rank_ge_three_of_eq_four
           LinearMap.range (Q * X * Q).mulVecLin := by
         ext y; exact ⟨by rintro ⟨w, rfl⟩; exact ⟨-w, by simp [mulVec_neg]⟩,
           by rintro ⟨w, rfl⟩; exact ⟨-w, by simp [mulVec_neg]⟩⟩
-      change Module.finrank ℂ _ = Module.finrank ℂ _; rw [hle]
+      rw [← Matrix.finrank_range_mulVecLin (-(Q * X * Q)),
+        ← Matrix.finrank_range_mulVecLin (Q * X * Q), hle]
     exact (rank_sub_le_add _ _).trans (by omega)
   have := hno2 X hXT₀.1 hXne; omega
 
@@ -526,7 +541,8 @@ theorem distinct_diag_of_nonscalar_gramSpan_rank_ge_three
   have hrn := LinearMap.finrank_range_add_finrank_ker X.mulVecLin
   rw [Module.finrank_pi, Fintype.card_fin] at hrn
   have hge3 := hno2 X hXT hXne
-  change X.rank + _ = 4 at hrn; omega
+  rw [Matrix.finrank_range_mulVecLin X] at hrn
+  omega
 
 end Kraus
 

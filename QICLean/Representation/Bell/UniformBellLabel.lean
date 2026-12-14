@@ -58,7 +58,7 @@ private theorem projected_prod_omegaVec_apply (d k : ℕ)
         ∏ i, omegaVec d (y.1 i, y.2 i))) x =
       ((Real.sqrt (d : ℝ) : ℂ)⁻¹)^k * P x.2 x.1 := by
   classical
-  simp [mulVec, dotProduct, kroneckerMap_apply, one_apply, prod_omegaVec_apply,
+  simp [mulVec, dotProduct, kroneckerMap_apply, Matrix.one_apply, prod_omegaVec_apply,
     Fintype.sum_prod_type, mul_ite, mul_comm]
 
 private theorem trace_eq_norm_transpose {d k : ℕ} (P : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) :
@@ -112,7 +112,7 @@ theorem one_kronecker_mulVec_prod_omegaVec_ne_zero_iff (d k : ℕ) (hd : 0 < d)
       ext r c
       have he := congrArg (fun v : EuclideanSpace ℂ ((Fin k → Fin d) × (Fin k → Fin d)) ↦ v (c,r)) h
       simpa only [PiLp.zero_apply, projected_prod_omegaVec_apply,
-        mul_eq_zero, hc, false_or, zero_apply] using he
+        mul_eq_zero, hc, false_or, Matrix.zero_apply] using he
     · intro h
       subst P
       simp
@@ -126,7 +126,7 @@ private theorem projected_prod_omegaVec_left_apply (d k : ℕ)
         ∏ i, omegaVec d (y.1 i, y.2 i))) x =
       ((Real.sqrt (d : ℝ) : ℂ)⁻¹)^k * P x.1 x.2 := by
   classical
-  simp [mulVec, dotProduct, kroneckerMap_apply, one_apply, prod_omegaVec_apply,
+  simp [mulVec, dotProduct, kroneckerMap_apply, Matrix.one_apply, prod_omegaVec_apply,
     Fintype.sum_prod_type, mul_ite, mul_comm]
 end Matrix
 namespace PermutationRepresentation

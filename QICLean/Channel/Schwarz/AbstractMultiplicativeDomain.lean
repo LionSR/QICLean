@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Channel.Schwarz.PositiveMapProperties
 import QICLean.Analysis.TraceInequality.TracePurity
+import Mathlib.Algebra.Star.Subalgebra
 
 /-!
 # Multiplicative domains of abstract Schwarz maps
@@ -252,6 +253,107 @@ theorem mem_multiplicativeDomain_iff
   rw [multiplicativeDomain, Set.mem_inter_iff,
     mem_rightMultiplicativeDomain_iff E hE A,
     mem_leftMultiplicativeDomain_iff E hE A]
+
+section AlgebraicStructure
+
+variable [DecidableEq n]
+
+/-- For a unital complex-linear map `E`, the right multiplicative domain
+$\mathcal{A}_R(E) = \{A \mid \forall X,\, E(XA) = E(X)E(A)\}$ is a unital subalgebra.
+
+Source: Wolf, Theorem 5.7, local source
+`Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 383--410. -/
+noncomputable def rightMultiplicativeDomainSubalgebra
+    (E : Mat →ₗ[ℂ] Mat) (hE1 : E 1 = 1) : Subalgebra ℂ Mat where
+  carrier := rightMultiplicativeDomain E
+  zero_mem' X := by simp
+  add_mem' {A B} hA hB X := by
+    rw [mul_add, map_add, hA X, hB X, map_add, mul_add]
+  one_mem' X := by simp [hE1]
+  mul_mem' {A B} hA hB X := by
+    rw [← Matrix.mul_assoc, hB (X * A), hA X, Matrix.mul_assoc, ← hB A]
+  algebraMap_mem' μ X := by
+    simp only [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.mul_one, map_smul, hE1]
+
+/-- For a unital complex-linear map `E`, the left multiplicative domain
+$\mathcal{A}_L(E) = \{A \mid \forall X,\, E(AX) = E(A)E(X)\}$ is a unital subalgebra.
+
+Source: Wolf, Theorem 5.7, local source
+`Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 383--410. -/
+noncomputable def leftMultiplicativeDomainSubalgebra
+    (E : Mat →ₗ[ℂ] Mat) (hE1 : E 1 = 1) : Subalgebra ℂ Mat where
+  carrier := leftMultiplicativeDomain E
+  zero_mem' X := by simp
+  add_mem' {A B} hA hB X := by
+    rw [add_mul, map_add, hA X, hB X, map_add, add_mul]
+  one_mem' X := by simp [hE1]
+  mul_mem' {A B} hA hB X := by
+    rw [Matrix.mul_assoc, hA (B * X), hB X, ← Matrix.mul_assoc, ← hA B]
+  algebraMap_mem' μ X := by
+    simp only [Algebra.algebraMap_eq_smul_one, Matrix.smul_mul, Matrix.one_mul, map_smul, hE1]
+
+/-- For a unital positive linear map `E`, the full multiplicative domain
+$\mathcal{A}(E) = \mathcal{A}_R(E) \cap \mathcal{A}_L(E)$ is a `*`-subalgebra.
+
+Source: Wolf, Theorem 5.7, local source
+`Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 383--410. -/
+noncomputable def multiplicativeDomainStarSubalgebra
+    (E : Mat →ₗ[ℂ] Mat) (hEpos : IsPositiveMap E) (hE1 : E 1 = 1) :
+    StarSubalgebra ℂ Mat where
+  toSubalgebra :=
+    rightMultiplicativeDomainSubalgebra E hE1 ⊓
+      leftMultiplicativeDomainSubalgebra E hE1
+  star_mem' {A} hA := by
+    refine ⟨fun X => ?_, fun X => ?_⟩
+    · have h := congrArg Matrix.conjTranspose (hA.2 Xᴴ)
+      simpa only [Matrix.star_eq_conjTranspose, ← hEpos.map_conjTranspose,
+        Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using h
+    · have h := congrArg Matrix.conjTranspose (hA.1 Xᴴ)
+      simpa only [Matrix.star_eq_conjTranspose, ← hEpos.map_conjTranspose,
+        Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using h
+
+@[simp] theorem mem_rightMultiplicativeDomainSubalgebra
+    (E : Mat →ₗ[ℂ] Mat) (hE1 : E 1 = 1) (A : Mat) :
+    A ∈ rightMultiplicativeDomainSubalgebra E hE1 ↔ A ∈ rightMultiplicativeDomain E :=
+  Iff.rfl
+
+@[simp] theorem mem_leftMultiplicativeDomainSubalgebra
+    (E : Mat →ₗ[ℂ] Mat) (hE1 : E 1 = 1) (A : Mat) :
+    A ∈ leftMultiplicativeDomainSubalgebra E hE1 ↔ A ∈ leftMultiplicativeDomain E :=
+  Iff.rfl
+
+@[simp] theorem mem_multiplicativeDomainStarSubalgebra
+    (E : Mat →ₗ[ℂ] Mat) (hEpos : IsPositiveMap E) (hE1 : E 1 = 1) (A : Mat) :
+    A ∈ multiplicativeDomainStarSubalgebra E hEpos hE1 ↔ A ∈ multiplicativeDomain E :=
+  Iff.rfl
+
+/-- The restriction of a unital positive linear map `E` to its multiplicative domain
+is a `*`-algebra homomorphism.
+
+Source: Wolf, Theorem 5.7, local source
+`Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 383--410. -/
+noncomputable def multiplicativeDomainStarAlgHom
+    (E : Mat →ₗ[ℂ] Mat) (hEpos : IsPositiveMap E) (hE1 : E 1 = 1) :
+    ↥(multiplicativeDomainStarSubalgebra E hEpos hE1) →⋆ₐ[ℂ] Mat where
+  toFun A := E (A : Mat)
+  map_one' := hE1
+  map_mul' A B := A.property.2 (B : Mat)
+  map_zero' := map_zero E
+  map_add' A B := map_add E (A : Mat) (B : Mat)
+  commutes' μ := by
+    simp only [Algebra.algebraMap_eq_smul_one, SetLike.val_smul, OneMemClass.coe_one, map_smul,
+      hE1]
+  map_star' A := by
+    change E (A : Mat)ᴴ = (E (A : Mat))ᴴ
+    exact hEpos.map_conjTranspose (A : Mat)
+
+@[simp] theorem multiplicativeDomainStarAlgHom_apply
+    (E : Mat →ₗ[ℂ] Mat) (hEpos : IsPositiveMap E) (hE1 : E 1 = 1)
+    (A : ↥(multiplicativeDomainStarSubalgebra E hEpos hE1)) :
+    multiplicativeDomainStarAlgHom E hEpos hE1 A = E (A : Mat) :=
+  rfl
+
+end AlgebraicStructure
 
 end SchwarzMap
 

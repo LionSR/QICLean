@@ -108,7 +108,7 @@ def IsTracePreservingClass (P : BipartiteProtocolClass) : Prop :=
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype Aout] [DecidableEq Aout] [Fintype Bout] [DecidableEq Bout]
     {Φ : BipartiteSuperoperator A B Aout Bout},
-    P Φ → ∀ X : Matrix (A × B) (A × B) ℂ, (Φ X).trace = X.trace
+    P Φ → IsTracePreservingMap Φ
 
 /-- Every protocol in `P` is realized by a finite product-Kraus `QuantumInfo.SeparableOperation`. -/
 def IsContainedInSeparable (P : BipartiteProtocolClass) : Prop :=
@@ -645,7 +645,11 @@ private theorem continuous_separableOperation_map {A B Aout Bout : Type}
     simp only [SeparableOperation.map_apply, Matrix.sum_apply, Matrix.mul_apply, Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
   simp_rw [hentry]
-  fun_prop
+  refine continuous_finsetSum _ fun i _ ↦ continuous_finsetSum _ fun r _ ↦ ?_
+  refine continuous_finsetSum _ fun s _ ↦ ?_
+  have hentry_cont : Continuous (fun X : Matrix (A × B) (A × B) ℂ ↦ X r s) :=
+    continuous_apply_apply r s
+  exact (continuous_const.mul hentry_cont).mul continuous_const
 
 /-- **Single-shot finite-blocklength obstruction for `IsSeparableTPChannelClosure` (`cl(SEP)`).**
 If `ρ` has trace `1` and satisfies `HasUniformBellOverlapCap ρ c`, then every channel

@@ -166,19 +166,20 @@ theorem hsSquare_left_real_power (U : unitary (Matrix ι ι ℂ)) (p : ι → �
       (trace (power U p (β : ℂ) * (A * A.conjTranspose))).re := by
   rw [hsSquare_trace, conjTranspose_mul, power_conjTranspose]
   simp only [Complex.star_def, Complex.conj_ofReal]
-  congr 1
+  apply congrArg Complex.re
   calc
     _ = trace (power U p ((β / 2 : ℝ) : ℂ) * ((A * A.conjTranspose) * power U p
         ((β / 2 : ℝ) : ℂ))) := by
-      congr 1; simp only [Matrix.mul_assoc]
+      apply congrArg (Matrix.trace : Matrix ι ι ℂ → ℂ)
+      simp only [Matrix.mul_assoc]
     _ = trace (power U p ((β / 2 : ℝ) : ℂ) * power U p ((β / 2 : ℝ) : ℂ) *
         (A * A.conjTranspose)) := by
       rw [← Matrix.mul_assoc, trace_mul_cycle]
     _ = _ := by
-      rw [← power_add]
-      congr 3
-      push_cast
-      ring
+      have hexp : ((β / 2 : ℝ) : ℂ) + ((β / 2 : ℝ) : ℂ) = (β : ℂ) := by
+        push_cast
+        ring
+      rw [← power_add, hexp]
 
 omit [DecidableEq ι] in
 theorem trace_root_cycle (C D E : Matrix ι ι ℂ) :
@@ -438,12 +439,12 @@ lemma conditional_gramMoment_bounds [Nonempty X]
     let hA := (density_pos W).isHermitian
     let A := power 1 (fun j : X × P => r j.2) ((-β / 2 : ℝ) : ℂ) *
       power hA.eigenvectorUnitary hA.eigenvalues ((1 / 2 : ℝ) : ℂ)
-    Real.exp (β * -conditionalEntropy W r) ≤
+    Real.exp (β * -Entropy.conditionalEntropy (density W) (density_pos W).isHermitian) ≤
       (trace (power hA.eigenvectorUnitary hA.eigenvalues (β : ℂ) *
         (A * A.conjTranspose))).re ∧
       0 < gramMoment A (1 / (1 - β)) ∧
       gramMoment A (1 / (1 - β)) ^ (1 - β) ≤
-        Real.exp (-β * conditionalEntropy W r +
+        Real.exp (-β * Entropy.conditionalEntropy (density W) (density_pos W).isHermitian +
           3 * β ^ 2 / (1 - β) *
             (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)) := by
   classical
@@ -493,7 +494,7 @@ theorem conditional_optimizer_root_stability [Nonempty X]
   have hmass := density_spectrum_sum W r hW hsum
   obtain ⟨hlow, _, hu⟩ := conditional_gramMoment_bounds W r hr hW hsum β hβ hβthird hsmall
   apply optimizer_root_bound hA.eigenvectorUnitary hA.eigenvalues hp hmass A β
-    (-conditionalEntropy W r)
+    (-Entropy.conditionalEntropy (density W) (density_pos W).isHermitian)
     (3 * β ^ 2 / (1 - β) * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)) hβ
         (by linarith) hlow
   simpa only [mul_neg, neg_mul] using hu

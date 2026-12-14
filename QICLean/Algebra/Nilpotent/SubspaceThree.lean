@@ -47,23 +47,23 @@ variable {S : Submodule ℂ (Matrix (Fin 3) (Fin 3) ℂ)}
 /-- A square-zero `3 × 3` complex matrix has rank at most one. -/
 theorem Matrix.rank_le_one_of_sq_eq_zero {M : Matrix (Fin 3) (Fin 3) ℂ}
     (hM : M ^ 2 = 0) : Matrix.rank M ≤ 1 := by
-  have hsub : LinearMap.range (Matrix.toLin' M) ≤ LinearMap.ker (Matrix.toLin' M) := by
+  have hsub : LinearMap.range M.mulVecLin ≤ LinearMap.ker M.mulVecLin := by
     rintro y ⟨x, rfl⟩
-    simp only [LinearMap.mem_ker, Matrix.toLin'_apply]
+    simp only [LinearMap.mem_ker, Matrix.mulVecLin_apply]
     rw [Matrix.mulVec_mulVec, ← pow_two, hM, Matrix.zero_mulVec]
-  have hrk := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' M)
+  have hrk := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
   have hle := Submodule.finrank_mono hsub
   have h3 : Module.finrank ℂ (Fin 3 → ℂ) = 3 := by
     simp [Module.finrank_fintype_fun_eq_card]
   rw [h3] at hrk
-  have hrank : Matrix.rank M = Module.finrank ℂ (LinearMap.range (Matrix.toLin' M)) :=
-    rfl
+  have hrank : Matrix.rank M = Module.finrank ℂ (LinearMap.range M.mulVecLin) :=
+    (Matrix.finrank_range_mulVecLin M).symm
   omega
 
 /-- A nonzero matrix of rank at most one has a one-dimensional range. -/
 theorem exists_range_eq_span_singleton_of_rank_le_one {M : Matrix (Fin 3) (Fin 3) ℂ}
     (hM : M ≠ 0) (hrank : Matrix.rank M ≤ 1) :
-    ∃ u : Fin 3 → ℂ, u ≠ 0 ∧ LinearMap.range (Matrix.toLin' M) = ℂ ∙ u := by
+    ∃ u : Fin 3 → ℂ, u ≠ 0 ∧ LinearMap.range M.mulVecLin = ℂ ∙ u := by
   obtain ⟨i, j, hij⟩ : ∃ i j, M i j ≠ 0 := by
     by_contra h
     push Not at h
@@ -76,21 +76,20 @@ theorem exists_range_eq_span_singleton_of_rank_le_one {M : Matrix (Fin 3) (Fin 3
     rw [Matrix.col_apply] at h_entry
     exact hij h_entry
   refine ⟨M *ᵥ (Pi.single j 1), hu0, ?_⟩
-  · have hmem : M *ᵥ (Pi.single j 1) ∈ LinearMap.range (Matrix.toLin' M) :=
-      ⟨Pi.single j 1, by simp [Matrix.toLin'_apply]⟩
-    have hle : ℂ ∙ (M *ᵥ Pi.single j 1) ≤ LinearMap.range (Matrix.toLin' M) :=
+  · have hmem : M *ᵥ (Pi.single j 1) ∈ LinearMap.range M.mulVecLin :=
+      ⟨Pi.single j 1, rfl⟩
+    have hle : ℂ ∙ (M *ᵥ Pi.single j 1) ≤ LinearMap.range M.mulVecLin :=
       (Submodule.span_singleton_le_iff_mem _ _).2 hmem
     have hfin1 : Module.finrank ℂ (ℂ ∙ (M *ᵥ Pi.single j 1) : Submodule ℂ _) = 1 :=
       finrank_span_singleton hu0
-    have hfinr : Module.finrank ℂ (LinearMap.range (Matrix.toLin' M)) = 1 := by
-      have hpos : 0 < Module.finrank ℂ (LinearMap.range (Matrix.toLin' M)) := by
-        have hn : Nontrivial (LinearMap.range (Matrix.toLin' M)) :=
+    have hfinr : Module.finrank ℂ (LinearMap.range M.mulVecLin) = 1 := by
+      have hpos : 0 < Module.finrank ℂ (LinearMap.range M.mulVecLin) := by
+        have hn : Nontrivial (LinearMap.range M.mulVecLin) :=
           ⟨⟨M *ᵥ Pi.single j 1, hmem⟩, ⟨0, Submodule.zero_mem _⟩,
             fun hcon => hu0 (Subtype.ext_iff.mp hcon)⟩
         exact Module.finrank_pos_iff.mpr hn
-      have hle1 : Module.finrank ℂ (LinearMap.range (Matrix.toLin' M)) ≤ 1 := by
-        have := hrank
-        rwa [Matrix.rank] at this
+      have hle1 : Module.finrank ℂ (LinearMap.range M.mulVecLin) ≤ 1 := by
+        rwa [Matrix.finrank_range_mulVecLin]
       omega
     exact (Submodule.eq_of_le_of_finrank_eq hle (by rw [hfin1, hfinr])).symm
 
@@ -136,8 +135,8 @@ theorem exists_common_ker_of_forall_sq_eq_zero
   -- Decompose `A` as `x ↦ ℓ x • u`.
   have hc : ∀ j : Fin 3, ∃ c : ℂ, A *ᵥ (Pi.single j 1) = c • u := by
     intro j
-    have hmem : A *ᵥ (Pi.single j 1) ∈ LinearMap.range (Matrix.toLin' A) :=
-      ⟨Pi.single j 1, by simp [Matrix.toLin'_apply]⟩
+    have hmem : A *ᵥ (Pi.single j 1) ∈ LinearMap.range A.mulVecLin :=
+      ⟨Pi.single j 1, rfl⟩
     rw [hrange] at hmem
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
     exact ⟨c, hc.symm⟩

@@ -105,9 +105,9 @@ theorem exists_potential_of_flat {M : Type*} [CommGroup M] :
   | succ r ih =>
     intro φ hinv hflat
     obtain ⟨Φ', hΦ'0, hΦ'⟩ := ih (fun j γ' ↦ φ j.succ (vecCons 0 γ'))
-      (fun j γ' ↦ by simpa [vecCons_add_single_succ] using hinv j.succ (vecCons 0 γ'))
+      (fun j γ' ↦ by simpa only [vecCons_add_single_succ] using hinv j.succ (vecCons 0 γ'))
       (fun j k γ' ↦ by
-        simpa [vecCons_add_single_succ] using hflat j.succ k.succ (vecCons 0 γ'))
+        simpa only [vecCons_add_single_succ] using hflat j.succ k.succ (vecCons 0 γ'))
     refine ⟨fun γ ↦ (if γ 0 = 0 then 1 else φ 0 (vecCons 0 (vecTail γ))) * Φ' (vecTail γ),
       ?_, ?_⟩
     · have h0 : vecTail (0 : Fin (r + 1) → ZMod 2) = 0 := rfl

@@ -136,7 +136,7 @@ theorem sum_normSq_eigenvector_overlap (hτ : τ.IsHermitian) (ψ : N → ℂ) :
     rw [hy, Matrix.star_mulVec, Matrix.star_eq_conjTranspose,
       Matrix.conjTranspose_conjTranspose]
   have hUstar : U * star U = 1 := by
-    have := (hτ.eigenvectorUnitary).2
+    have := (hτ.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff] at this; exact this
   have hterm : ∀ i, ((‖star (hτ.eigenvector i) ⬝ᵥ ψ‖ ^ 2 : ℝ) : ℂ) = star (y i) * y i := by
     intro i
@@ -153,7 +153,7 @@ theorem star_eigenvector_dotProduct_self (hτ : τ.IsHermitian) (i : N) :
     star (hτ.eigenvector i) ⬝ᵥ (hτ.eigenvector i) = 1 := by
   set U := (hτ.eigenvectorUnitary : Matrix N N ℂ) with hU
   have hUstar : star U * U = 1 := by
-    have := (hτ.eigenvectorUnitary).2
+    have := (hτ.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff'] at this; exact this
   have h : (star U * U) i i = (1 : Matrix N N ℂ) i i := by rw [hUstar]
   rw [Matrix.one_apply_eq] at h
@@ -236,7 +236,7 @@ theorem star_eigenvector_dotProduct_eigenvector (hτ : τ.IsHermitian) (i j : N)
     star (hτ.eigenvector i) ⬝ᵥ (hτ.eigenvector j) = if i = j then 1 else 0 := by
   set U := (hτ.eigenvectorUnitary : Matrix N N ℂ) with hU
   have hUstar : star U * U = 1 := by
-    have := (hτ.eigenvectorUnitary).2
+    have := (hτ.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff'] at this; exact this
   have h : (star U * U) i j = (1 : Matrix N N ℂ) i j := by rw [hUstar]
   rw [Matrix.one_apply] at h
@@ -517,7 +517,7 @@ theorem schmidtRankLEExpectations_nonempty [Nonempty m] [Nonempty n]
   set u : m → ℂ := fun i => if i = i₀ then 1 else 0 with hu
   set v : n → ℂ := fun j => if j = j₀ then 1 else 0 with hv
   refine ⟨_, (fun p : m × n => u p.1 * v p.2), ?_,
-    (hasSchmidtRankLE_one_product u v).mono hk1, rfl⟩
+    (schmidtRank_product_le_one u v).trans hk1, rfl⟩
   simp [dotProduct, Fintype.sum_prod_type, hu, hv]
 
 omit [DecidableEq m] [DecidableEq n] in

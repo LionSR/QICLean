@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.LinearAlgebra.Multilinear.Basic
 import Mathlib.Basic.Complex.Basic
 
@@ -29,7 +30,7 @@ theorem map_piecewise_sum_smul {I : Type} [DecidableEq I]
     {V : I → Type} [∀ i, AddCommMonoid (V i)] [∀ i, Module ℂ (V i)]
     {K : I → Type} [∀ i, Fintype (K i)]
     {M : Type} [AddCommMonoid M] [Module ℂ M]
-    (F : MultilinearMap ℂ V M) (S : Finset I)
+    (F : MultilinearMap (RingHom.id ℂ) V M) (S : Finset I)
     (c : ∀ i, K i → ℂ) (v : ∀ i, K i → V i) (X : ∀ i, V i) :
     F (S.piecewise (fun i ↦ ∑ j, c i j • v i j) X) =
       ∑ z : ∀ i : S, K i, (∏ i : S, c i (z i)) •
@@ -38,7 +39,7 @@ theorem map_piecewise_sum_smul {I : Type} [DecidableEq I]
   let G := F.domDomRestrict (fun i ↦ i ∈ S) (fun i ↦ X i)
   change G (fun i ↦ ∑ j, c i j • v i j) = _
   rw [G.map_sum]
-  simp_rw [G.map_smul_univ]
+  simp_rw [G.map_smul_univ, RingHom.id_apply]
   rfl
 
 end MultilinearMap

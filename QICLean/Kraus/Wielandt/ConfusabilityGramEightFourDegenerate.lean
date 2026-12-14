@@ -110,6 +110,87 @@ lemma quad_eval_hermitian_factor_eq {p : Fin 4 → ℝ} {A : Mat4} {g₀ g₁ g�
 
 /-! ### Closure of the degenerate \(4\mathrm{B}\)-\(0\mathrm{a}\) branch -/
 
+private theorem not_degenerate_biquadratic_of_kernel_witness
+    {Ksub : Submodule ℂ Mat84} (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
+    {P Pinv Dt Dtinv A : Mat4} {ω x₁ y₀ : ℂ} {α : ℝ} {w : Fin 4 → ℂ}
+    (hA₀ : stackMat4 1 0 ∈ Ksub) (hA₁ : stackMat4 0 P ∈ Ksub)
+    (hB₂' : stackMat4 (ω • Dt) (A * P) ∈ Ksub)
+    (hB₃' : stackMat4 (-(Pinv * A * Pinv)) (star ω • Pinv) ∈ Ksub)
+    (hliA : LinearIndependent ℂ ![(1 : Mat4), Dt, P * A * P, Pinv * A * Pinv])
+    (hP_adj : Pᴴ = P) (hPP : P * P = Dt) (hPPinv : P * Pinv = 1)
+    (hPinvPinv : Pinv * Pinv = Dtinv) (hPDt : Dt * Pinv = Pinv * Dt) (hωn' : ω * star ω = 1)
+    (hwne : w ≠ 0) (hAw : A *ᵥ w = -(x₁ • w) - (α : ℂ) • (Dtinv *ᵥ w))
+    (htop_vec : (α : ℂ) • (A *ᵥ (Dtinv *ᵥ w)) = (y₀ • (1 : Mat4) + Dt) *ᵥ w) :
+    False := by
+  let x₀ : ℂ := ω * y₀
+  let lam : ℂ := (α : ℂ) * ω
+  let C : Mat84 := x₀ • stackMat4 1 0 + x₁ • stackMat4 0 P + stackMat4 (ω • Dt) (A * P) +
+    lam • stackMat4 (-(Pinv * A * Pinv)) (star ω • Pinv)
+  have hCmem : C ∈ Ksub := Ksub.add_mem (Ksub.add_mem (Ksub.add_mem
+    (Ksub.smul_mem x₀ hA₀) (Ksub.smul_mem x₁ hA₁)) hB₂') (Ksub.smul_mem lam hB₃')
+  have hCne : C ≠ 0 := fun h0 ↦ by
+    have hbot : (stackMat4 0 P)ᴴ * C = 0 := by rw [h0, Matrix.mul_zero]
+    have hval : (stackMat4 0 P)ᴴ * C = (α : ℂ) • (1 : Mat4) + x₁ • Dt +
+        (1 : ℂ) • (P * A * P) + (0 : ℂ) • (Pinv * A * Pinv) := by
+      simp only [C, Matrix.mul_add, Matrix.mul_smul, stackMat4_conjTranspose_mul,
+        conjTranspose_zero, Matrix.zero_mul, zero_add, hP_adj, Matrix.mul_zero, smul_zero,
+        hPP, Matrix.mul_assoc, hPPinv, smul_smul, one_smul, zero_smul, add_zero]
+      have hlw : lam * star ω = (α : ℂ) := by dsimp only [lam]; rw [mul_assoc, hωn', mul_one]
+      rw [hlw]; abel
+    rw [hval] at hbot
+    exact one_ne_zero (Fintype.linearIndependent_iff.mp hliA ![(α : ℂ), x₁, 1, 0]
+      (by simpa [Fin.sum_univ_four, add_assoc] using hbot) 2)
+  let v : Fin 4 → ℂ := Pinv *ᵥ w
+  have hvne : v ≠ 0 := fun h0 ↦ hwne <| by
+    have := congrArg (P *ᵥ ·) h0
+    rwa [mulVec_mulVec, hPPinv, one_mulVec, mulVec_zero] at this
+  have hCv : C *ᵥ v = 0 := by
+    have hCeq : C = stackMat4 (x₀ • (1 : Mat4) + ω • Dt - lam • (Pinv * A * Pinv))
+        (x₁ • P + A * P + (α : ℂ) • Pinv) := by
+      have hωc : ω * star ω = 1 := hωn'
+      ext i j; by_cases hi : i.val < 4
+      · simp [C, stackMat4, hi]; ring
+      · simp only [C, stackMat4, Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply, hi,
+          ↓reduceDIte, Matrix.zero_apply, smul_eq_mul, mul_zero, zero_add]
+        dsimp only [lam]
+        linear_combination (α : ℂ) * Pinv ⟨i.val - 4, by omega⟩ j * hωc
+    rw [hCeq]
+    have htop0 : (x₀ • (1 : Mat4) + ω • Dt - lam • (Pinv * A * Pinv)) *ᵥ v = 0 := by
+      have hstep : (x₀ • (1 : Mat4) + ω • Dt - lam • (Pinv * A * Pinv)) *ᵥ (Pinv *ᵥ w) =
+          ω • (Pinv *ᵥ ((y₀ • (1 : Mat4) + Dt) *ᵥ w - (α : ℂ) • (A *ᵥ (Dtinv *ᵥ w)))) := by
+        rw [sub_mulVec, add_mulVec, smul_mulVec, smul_mulVec, smul_mulVec, one_mulVec,
+          mulVec_mulVec w Dt Pinv, hPDt, ← mulVec_mulVec w Pinv Dt,
+          mulVec_mulVec w (Pinv * A * Pinv) Pinv, Matrix.mul_assoc (Pinv * A), hPinvPinv,
+          Matrix.mul_assoc Pinv A Dtinv, ← mulVec_mulVec w Pinv (A * Dtinv),
+          ← mulVec_mulVec w A Dtinv, mulVec_sub, add_mulVec, smul_mulVec, one_mulVec,
+          mulVec_add, mulVec_smul, mulVec_smul]
+        ext i
+        simp only [x₀, lam, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+        ring
+      rw [show v = Pinv *ᵥ w from rfl, hstep, htop_vec, sub_self, mulVec_zero, smul_zero]
+    have hbot0 : (x₁ • P + A * P + (α : ℂ) • Pinv) *ᵥ v = 0 := by
+      have hstep : (x₁ • P + A * P + (α : ℂ) • Pinv) *ᵥ (Pinv *ᵥ w) =
+          x₁ • w + A *ᵥ w + (α : ℂ) • (Dtinv *ᵥ w) := by
+        rw [add_mulVec, add_mulVec, smul_mulVec, smul_mulVec, mulVec_mulVec w P Pinv, hPPinv,
+          one_mulVec, mulVec_mulVec w (A * P) Pinv, Matrix.mul_assoc, hPPinv, Matrix.mul_one,
+          mulVec_mulVec w Pinv Pinv, hPinvPinv]
+      rw [show v = Pinv *ᵥ w from rfl, hstep, hAw]
+      ext i
+      simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul,
+        Pi.zero_apply]
+      ring
+    ext i; by_cases hi : i.val < 4
+    · have := congrFun htop0 ⟨i.val, hi⟩
+      simpa [mulVec, dotProduct, stackMat4, hi] using this
+    · have := congrFun hbot0 ⟨i.val - 4, by omega⟩
+      simpa [mulVec, dotProduct, stackMat4, hi] using this
+  have hC4 : C.rank = 4 := hrank C hCmem hCne
+  have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
+  rw [Module.finrank_pi, Fintype.card_fin] at hrn
+  rw [Matrix.finrank_range_mulVecLin] at hrn
+  have hker0 : LinearMap.ker C.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp (by omega)
+  exact hvne ((Submodule.mem_bot ℂ).mp (hker0 ▸ (show v ∈ LinearMap.ker C.mulVecLin from hCv)))
+
 /-- **Closure of the degenerate \(4\mathrm{B}\)-\(0\mathrm{a}\) (\(M \equiv 0\)) branch at
 \((8, 4)\).** No constant-rank-\(4\) subspace \(K \subseteq M_{8 \times 4}(\mathbb{C})\) with
 \(4\)-dimensional rank-\(\ge 3\) Gram span can satisfy the degenerate normal-form equations
@@ -294,76 +375,13 @@ theorem not_degenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
       rw [hfac]
       exact mul_ne_zero hc_ne (by linarith [div_pos (ht_pos i) hs₀_pos])
     exact sub_eq_zero.mp ((mul_eq_zero.mp hi).resolve_left hdi_ne)
-  let x₀ : ℂ := ω * y₀
-  let lam : ℂ := (α : ℂ) * ω
-  let C : Mat84 := x₀ • stackMat4 1 0 + x₁ • stackMat4 0 P + stackMat4 (ω • Dt) (A * P) +
-    lam • stackMat4 (-(Pinv * A * Pinv)) (star ω • Pinv)
-  have hCmem : C ∈ Ksub := Ksub.add_mem (Ksub.add_mem (Ksub.add_mem
-    (Ksub.smul_mem x₀ hA₀) (Ksub.smul_mem x₁ hA₁)) hB₂') (Ksub.smul_mem lam hB₃')
-  have hCne : C ≠ 0 := fun h0 ↦ by
-    have hbot : (stackMat4 0 P)ᴴ * C = 0 := by rw [h0, Matrix.mul_zero]
-    have hval : (stackMat4 0 P)ᴴ * C = (α : ℂ) • (1 : Mat4) + x₁ • Dt +
-        (1 : ℂ) • (P * A * P) + (0 : ℂ) • (Pinv * A * Pinv) := by
-      simp only [C, Matrix.mul_add, Matrix.mul_smul, stackMat4_conjTranspose_mul,
-        conjTranspose_zero, Matrix.zero_mul, zero_add, hP_adj, Matrix.mul_zero, smul_zero,
-        hPP, Matrix.mul_assoc, hPPinv, smul_smul, one_smul, zero_smul, add_zero]
-      have hlw : lam * star ω = (α : ℂ) := by dsimp only [lam]; rw [mul_assoc, hωn', mul_one]
-      rw [hlw]; abel
-    rw [hval] at hbot
-    exact one_ne_zero (Fintype.linearIndependent_iff.mp hliA ![(α : ℂ), x₁, 1, 0]
-      (by simpa [Fin.sum_univ_four, add_assoc] using hbot) 2)
-  let v : Fin 4 → ℂ := Pinv *ᵥ w
-  have hvne : v ≠ 0 := fun h0 ↦ hwne <| by
-    have := congrArg (P *ᵥ ·) h0
-    rwa [mulVec_mulVec, hPPinv, one_mulVec, mulVec_zero] at this
-  have hCv : C *ᵥ v = 0 := by
-    have hCeq : C = stackMat4 (x₀ • (1 : Mat4) + ω • Dt - lam • (Pinv * A * Pinv))
-        (x₁ • P + A * P + (α : ℂ) • Pinv) := by
-      have hωc : ω * star ω = 1 := hωn'
-      ext i j; by_cases hi : i.1 < 4
-      · simp [C, stackMat4, hi]; ring
-      · simp only [C, stackMat4, Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply, hi,
-          ↓reduceDIte, Matrix.zero_apply, smul_eq_mul, mul_zero, zero_add]
-        dsimp only [lam]
-        linear_combination (α : ℂ) * Pinv ⟨i.1 - 4, by omega⟩ j * hωc
-    rw [hCeq]
-    have htop0 : (x₀ • (1 : Mat4) + ω • Dt - lam • (Pinv * A * Pinv)) *ᵥ v = 0 := by
-      have hPDt : Dt * Pinv = Pinv * Dt := by
-        simp only [Dt, Pinv, diagonal_mul_diagonal]; congr 1; funext j; ring
-      have hstep : (x₀ • (1 : Mat4) + ω • Dt - lam • (Pinv * A * Pinv)) *ᵥ (Pinv *ᵥ w) =
-          ω • (Pinv *ᵥ ((y₀ • (1 : Mat4) + Dt) *ᵥ w - (α : ℂ) • (A *ᵥ (Dtinv *ᵥ w)))) := by
-        rw [sub_mulVec, add_mulVec, smul_mulVec, smul_mulVec, smul_mulVec, one_mulVec,
-          mulVec_mulVec w Dt Pinv, hPDt, ← mulVec_mulVec w Pinv Dt,
-          mulVec_mulVec w (Pinv * A * Pinv) Pinv, Matrix.mul_assoc (Pinv * A), hPinvPinv,
-          Matrix.mul_assoc Pinv A Dtinv, ← mulVec_mulVec w Pinv (A * Dtinv),
-          ← mulVec_mulVec w A Dtinv, mulVec_sub, add_mulVec, smul_mulVec, one_mulVec,
-          mulVec_add, mulVec_smul, mulVec_smul]
-        ext i
-        simp only [x₀, lam, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-        ring
-      rw [show v = Pinv *ᵥ w from rfl, hstep, htop_vec, sub_self, mulVec_zero, smul_zero]
-    have hbot0 : (x₁ • P + A * P + (α : ℂ) • Pinv) *ᵥ v = 0 := by
-      have hstep : (x₁ • P + A * P + (α : ℂ) • Pinv) *ᵥ (Pinv *ᵥ w) =
-          x₁ • w + A *ᵥ w + (α : ℂ) • (Dtinv *ᵥ w) := by
-        rw [add_mulVec, add_mulVec, smul_mulVec, smul_mulVec, mulVec_mulVec w P Pinv, hPPinv,
-          one_mulVec, mulVec_mulVec w (A * P) Pinv, Matrix.mul_assoc, hPPinv, Matrix.mul_one,
-          mulVec_mulVec w Pinv Pinv, hPinvPinv]
-      rw [show v = Pinv *ᵥ w from rfl, hstep, hAw]
-      ext i
-      simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul,
-        Pi.zero_apply]
-      ring
-    ext i; by_cases hi : i.1 < 4
-    · have := congrFun htop0 ⟨i.1, hi⟩
-      simpa [mulVec, dotProduct, stackMat4, hi] using this
-    · have := congrFun hbot0 ⟨i.1 - 4, by omega⟩
-      simpa [mulVec, dotProduct, stackMat4, hi] using this
-  have hC4 : C.rank = 4 := hrank C hCmem hCne
-  have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  change C.rank + Module.finrank ℂ (LinearMap.ker C.mulVecLin) = 4 at hrn
-  have hker0 : LinearMap.ker C.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp (by omega)
-  exact hvne ((Submodule.mem_bot ℂ).mp (hker0 ▸ (show v ∈ LinearMap.ker C.mulVecLin from hCv)))
+  have hPDt : Dt * Pinv = Pinv * Dt := by
+    simp only [Dt, Pinv, diagonal_mul_diagonal]
+    congr 1
+    funext j
+    ring
+  exact not_degenerate_biquadratic_of_kernel_witness hrank hA₀ hA₁ hB₂' hB₃' hliA hP_adj hPP hPPinv
+    hPinvPinv hPDt hωn' hwne hAw htop_vec
 
 /-! ### Complete closure of \(4\mathrm{B}\)-\(0\mathrm{a}\) and upgraded \((8, 4)\) frontier -/
 

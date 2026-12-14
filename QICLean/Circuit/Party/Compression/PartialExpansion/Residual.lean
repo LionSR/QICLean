@@ -142,7 +142,7 @@ private theorem reindex_one_kronecker_reindex_one {α β m m' m'' n n' n'' : Typ
   ext y x
   simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, Equiv.trans_apply,
     Equiv.prodCongr_apply, Equiv.coe_refl, Equiv.prodAssoc_symm_apply, kroneckerMap_apply,
-    one_apply, Prod.mk.injEq]
+    Matrix.one_apply, Prod.mk.injEq]
   split_ifs <;> simp_all
 
 namespace PartyCircuit

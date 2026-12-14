@@ -79,9 +79,10 @@ theorem partialSourceWord_sampled_none_partialTrace_eq_scalar
       (PartyCircuit.partyOp (partialSourceWord w φ ζ) none)ᴴ =
       (w.emptyGateScalar * conj w.emptyGateScalar) • 1 := by
     ext y y'
-    rw [mul_apply, Fintype.sum_unique, conjTranspose_apply,
+    rw [Matrix.mul_apply, Fintype.sum_unique, conjTranspose_apply,
       partyOp_partialSourceWord_none_apply, partyOp_partialSourceWord_none_apply,
-      Matrix.smul_apply, one_apply, ite_eq_left (Subsingleton.elim y y'), smul_eq_mul, mul_one]
+      Matrix.smul_apply, Matrix.one_apply, ite_eq_left (Subsingleton.elim y y'),
+      smul_eq_mul, mul_one]
     rfl
   rw [hE, Matrix.mul_one, hmid, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
     partialTraceRight_smul]
@@ -152,7 +153,7 @@ theorem partialSourceGlobalMatrix_sampled_partialTrace_eq_scalar_smul_physicalSu
       Matrix (w.rightBasis e) (Fin (min (w.sourceDims e).1 (w.sourceDims e).2)) ℂ)
     (ω : SourceGaussianSamples w k) :
     let e := Equiv.arrowProdEquivProdArrow Parties Phys Env
-    let s := fun i ↦ (partialSlotEquiv A w i).1
+    let s := fun i ↦ (partialSlotEquiv A w i).val
     let labels := fun i ↦ (partialSlotChoice A w ξ i, partialSlotChoice A w ζ i)
     let L := fun i j ↦ sampledEndpointLeft w k lam E (s i) (labels i) j ω
     let M := fun i j ↦ sampledEndpointRight w k lam F (s i) (labels i) j ω
@@ -197,7 +198,7 @@ theorem physicalSourceReplacedDensity_pure_sampled_eq_scalar_smul_physicalSum
     let e := Equiv.arrowProdEquivProdArrow Parties Phys Env
     let b := blockConfigEquiv (affectedOwner A) Y
     let ψ : EuclideanSpace ℂ (Config X) := WithLp.toLp 2 (productVector fun p x ↦ φ p x)
-    let s := fun i ↦ (partialSlotEquiv A w i).1
+    let s := fun i ↦ (partialSlotEquiv A w i).val
     physicalSourceReplacedDensity w (fun s ξ ζ ↦ sampledSourceMatrix w k lam E F s ξ ζ ω)
       ((piKronecker K).submatrix e.symm b.symm) (euclideanOuterProduct ψ ψ) =
       (((k : ℂ)⁻¹ ^ (R).length) * (w.emptyGateScalar * conj w.emptyGateScalar)) •

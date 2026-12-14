@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import QICLean.Algebra.PartialTrace
 import QICLean.Channel.Positive.TraceMemoryCoefficient
 import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Channel.TraceNormContractivity
 
 /-!
 # State-level Markov–Dobrushin minorization
@@ -68,7 +69,7 @@ theorem mem_stateMinorants_iff_positive_residual
     exact (le_iff.mp (h _ hu)).smul (by exact_mod_cast hX.eigenvalues_nonneg i)
   · rintro ⟨hB, h⟩
     refine ⟨hB, fun ψ hψ => le_iff.mpr ?_⟩
-    have hψ' := h _ (pureStateProj_posSemidef ψ)
+    have hψ' := h _ (Matrix.posSemidef_vecMulVec_self_star ψ)
     rwa [show T (pureStateProj ψ) - B = R (pureStateProj ψ) from (hR ψ hψ).symm]
 
 /-- Testing on pure states is equivalent to testing on all density matrices. -/
@@ -87,12 +88,13 @@ theorem mem_stateMinorants_iff_le_density_outputs
 /-- The zero matrix is an admissible lower bound for every positive map. -/
 theorem zero_mem_stateMinorants {T : Mat a →ₗ[ℂ] Mat b} (hT : IsPositiveMap T) :
     0 ∈ stateMinorants T :=
-  ⟨PosSemidef.zero, fun ψ _ => nonneg_iff_posSemidef.mpr (hT _ (pureStateProj_posSemidef ψ))⟩
+  ⟨PosSemidef.zero,
+    fun ψ _ => nonneg_iff_posSemidef.mpr (hT _ (Matrix.posSemidef_vecMulVec_self_star ψ))⟩
 
 /-- Each admissible lower bound for a trace-preserving map has trace between
 zero and one, as long as there exists an input density matrix. -/
 theorem stateMinorant_trace_mem_Icc {T : Mat a →ₗ[ℂ] Mat b}
-    (htr : ∀ X, (T X).trace = X.trace) {τ : Mat a} (hτ : τ ∈ densityMatrices a)
+    (htr : IsTracePreservingMap T) {τ : Mat a} (hτ : τ ∈ densityMatrices a)
     {B : Mat b} (hB : B ∈ stateMinorants T) :
     B.trace.re ∈ Set.Icc (0 : ℝ) 1 := by
   obtain ⟨hpos, hle⟩ := mem_stateMinorants_iff_le_density_outputs.1 hB
@@ -104,7 +106,7 @@ theorem stateMinorant_trace_mem_Icc {T : Mat a →ₗ[ℂ] Mat b}
 /-- The admissible set is compact in finite dimension. Closedness is inherited
 from the cone for each pure-input constraint; one density output bounds the trace. -/
 theorem isCompact_stateMinorants {T : Mat a →ₗ[ℂ] Mat b}
-    (htr : ∀ X, (T X).trace = X.trace) {τ : Mat a} (hτ : τ ∈ densityMatrices a) :
+    (htr : IsTracePreservingMap T) {τ : Mat a} (hτ : τ ∈ densityMatrices a) :
     IsCompact (stateMinorants T) := by
   have : ProperSpace (Mat b) := FiniteDimensional.proper_rclike ℂ _
   have hclosed : IsClosed (stateMinorants T) := by
@@ -116,9 +118,9 @@ theorem isCompact_stateMinorants {T : Mat a →ₗ[ℂ] Mat b}
       simp only [stateMinorants, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter,
         Matrix.le_iff]
     rw [hs]
-    exact Matrix.posSemidef_is_closed.inter
+    exact isClosed_setOfPred_posSemidef.inter
       (isClosed_iInter fun ψ => isClosed_iInter fun _ =>
-        Matrix.posSemidef_is_closed.preimage (continuous_const.sub continuous_id))
+        isClosed_setOfPred_posSemidef.preimage (continuous_const.sub continuous_id))
   refine Metric.isCompact_of_isClosed_isBounded hclosed
     ((posSemidef_trace_bounded_isBounded (D := b) 1).subset ?_)
   intro B hB
@@ -129,7 +131,7 @@ theorem isCompact_stateMinorants {T : Mat a →ₗ[ℂ] Mat b}
   exact (stateMinorant_trace_mem_Icc htr hτ hB).2
 
 private theorem bddAbove_stateMinorantTraces {T : Mat a →ₗ[ℂ] Mat b}
-    (htr : ∀ X, (T X).trace = X.trace) {τ : Mat a} (hτ : τ ∈ densityMatrices a) :
+    (htr : IsTracePreservingMap T) {τ : Mat a} (hτ : τ ∈ densityMatrices a) :
     BddAbove ((fun B : Mat b => B.trace.re) '' stateMinorants T) := by
   refine ⟨1, ?_⟩
   rintro _ ⟨B, hB, rfl⟩
@@ -137,7 +139,7 @@ private theorem bddAbove_stateMinorantTraces {T : Mat a →ₗ[ℂ] Mat b}
 
 /-- Any feasible minorant's mass is at most the Markov–Dobrushin mass. -/
 theorem trace_le_stateMinorizationMass {T : Mat a →ₗ[ℂ] Mat b}
-    (htr : ∀ X, (T X).trace = X.trace) {τ : Mat a} (hτ : τ ∈ densityMatrices a)
+    (htr : IsTracePreservingMap T) {τ : Mat a} (hτ : τ ∈ densityMatrices a)
     {B : Mat b} (hB : B ∈ stateMinorants T) :
     B.trace.re ≤ stateMinorizationMass T :=
   le_csSup (bddAbove_stateMinorantTraces htr hτ) ⟨B, hB, rfl⟩
@@ -145,7 +147,7 @@ theorem trace_le_stateMinorizationMass {T : Mat a →ₗ[ℂ] Mat b}
 /-- A positive trace-preserving map with an input state has a trace-maximal
 admissible common lower bound. This asserts attainment, not uniqueness in order. -/
 theorem exists_stateMinorant_trace_eq_mass {T : Mat a →ₗ[ℂ] Mat b}
-    (hT : IsPositiveMap T) (htr : ∀ X, (T X).trace = X.trace)
+    (hT : IsPositiveMap T) (htr : IsTracePreservingMap T)
     {τ : Mat a} (hτ : τ ∈ densityMatrices a) :
     ∃ B ∈ stateMinorants T, B.trace.re = stateMinorizationMass T := by
   have hcont : Continuous fun B : Mat b => B.trace.re :=
@@ -161,7 +163,7 @@ theorem exists_stateMinorant_trace_eq_mass {T : Mat a →ₗ[ℂ] Mat b}
 
 /-- The attained Markov–Dobrushin mass belongs to the unit interval. -/
 theorem stateMinorizationMass_mem_Icc {T : Mat a →ₗ[ℂ] Mat b}
-    (hT : IsPositiveMap T) (htr : ∀ X, (T X).trace = X.trace)
+    (hT : IsPositiveMap T) (htr : IsTracePreservingMap T)
     {τ : Mat a} (hτ : τ ∈ densityMatrices a) :
     stateMinorizationMass T ∈ Set.Icc (0 : ℝ) 1 := by
   obtain ⟨B, hB, hmass⟩ := exists_stateMinorant_trace_eq_mass hT htr hτ
@@ -171,7 +173,7 @@ theorem stateMinorizationMass_mem_Icc {T : Mat a →ₗ[ℂ] Mat b}
 /-- The mass of any state-level minorant gives a trace-memory bound, even if
 the residual is positive but not completely positive. -/
 theorem traceMemoryCoefficient_le_one_sub_minorant_trace {T : Mat a →ₗ[ℂ] Mat b}
-    (htr : ∀ X, (T X).trace = X.trace) {τ : Mat a} (hτ : τ ∈ densityMatrices a)
+    (htr : IsTracePreservingMap T) {τ : Mat a} (hτ : τ ∈ densityMatrices a)
     {B : Mat b} (hB : B ∈ stateMinorants T) :
     traceMemoryCoefficient T ≤ 1 - B.trace.re := by
   let R := T - tracePrepareMap (α := Fin a) B
@@ -191,7 +193,7 @@ theorem traceMemoryCoefficient_le_one_sub_minorant_trace {T : Mat a →ₗ[ℂ] 
 /-- The optimal state-level Markov–Dobrushin bound on trace memory
 (Pathirana, Proposition 2.6). -/
 theorem traceMemoryCoefficient_le_one_sub_stateMinorizationMass {T : Mat a →ₗ[ℂ] Mat b}
-    (hT : IsPositiveMap T) (htr : ∀ X, (T X).trace = X.trace)
+    (hT : IsPositiveMap T) (htr : IsTracePreservingMap T)
     {τ : Mat a} (hτ : τ ∈ densityMatrices a) :
     traceMemoryCoefficient T ≤ 1 - stateMinorizationMass T := by
   obtain ⟨B, hB, hmass⟩ := exists_stateMinorant_trace_eq_mass hT htr hτ
@@ -210,7 +212,7 @@ theorem mem_stateMinorants_of_isKrausCP_residual {T : Mat a →ₗ[ℂ] Mat b}
 The retained mass from the second minorant is scaled by the unassigned
 trace of the first. -/
 theorem comp_stateMinorant {T : Mat a →ₗ[ℂ] Mat b} {S : Mat b →ₗ[ℂ] Mat c}
-    (hTtr : ∀ X, (T X).trace = X.trace) (hS : IsPositiveMap S)
+    (hTtr : IsTracePreservingMap T) (hS : IsPositiveMap S)
     {τ : Mat a} (hτ : τ ∈ densityMatrices a)
     {B : Mat b} {C : Mat c} (hB : B ∈ stateMinorants T) (hC : C ∈ stateMinorants S) :
     S B + ((1 - B.trace.re : ℝ) : ℂ) • C ∈ stateMinorants (S.comp T) := by
@@ -234,7 +236,7 @@ domain and its image supplies a state for the intermediate dimension. -/
 theorem one_sub_stateMinorizationMass_comp_le
     {T : Mat a →ₗ[ℂ] Mat b} {S : Mat b →ₗ[ℂ] Mat c}
     (hT : IsPositiveMap T) (hS : IsPositiveMap S)
-    (hTtr : ∀ X, (T X).trace = X.trace) (hStr : ∀ X, (S X).trace = X.trace)
+    (hTtr : IsTracePreservingMap T) (hStr : IsTracePreservingMap S)
     {τ : Mat a} (hτ : τ ∈ densityMatrices a) :
     1 - stateMinorizationMass (S.comp T) ≤
       (1 - stateMinorizationMass S) * (1 - stateMinorizationMass T) := by

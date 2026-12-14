@@ -139,7 +139,7 @@ private theorem one_kronecker_mulVec {A C : Type*} [Fintype A] [DecidableEq A]
     [Fintype C] (N : Matrix C C ℂ) (v : A × C → ℂ) (x : A × C) :
     (((1 : Matrix A A ℂ) ⊗ₖ N) *ᵥ v) x = (N *ᵥ fun c => v (x.1, c)) x.2 := by
   simp [mulVec, dotProduct, kroneckerMap_apply, Fintype.sum_prod_type,
-    one_apply, ite_mul, Finset.sum_ite_eq]
+    Matrix.one_apply, ite_mul, Finset.sum_ite_eq]
 
 private theorem kronecker_permOp_mulVec {A C : Type*} [Fintype A] [DecidableEq A]
     [Fintype C] [DecidableEq C] {G : Type*} [Group G]

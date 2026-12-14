@@ -111,7 +111,7 @@ theorem norm_sq_apply_projection_le_of_norm_comp_le
     ‖Q (P v)‖ ^ 2 ≤ ε ^ 2 * ‖P v‖ ^ 2 := by
   have hPP : P (P v) = P v := by
     have h := congrArg (fun T : E →ₗ[ℂ] E ↦ T v) hP.isIdempotentElem.eq
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hnorm : ‖Q (P v)‖ ≤ ε * ‖P v‖ := by
     calc
       ‖Q (P v)‖ = ‖(Q.comp P) (P v)‖ := by simp [hPP]
@@ -219,7 +219,7 @@ private theorem enpsi_identity
   have hT : T.IsSymmetric := LinearMap.IsSymmetric.id.sub hQ.isSymmetric
   have hEnEn : En (En v) = En v := by
     have h := congrArg (fun S : E →ₗ[ℂ] E ↦ S v) hEn.isIdempotentElem.eq
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hself : (⟪v, En v⟫_ℂ).re = ‖En v‖ ^ 2 := by
     calc
       (⟪v, En v⟫_ℂ).re = (⟪v, En (En v)⟫_ℂ).re := by rw [hEnEn]

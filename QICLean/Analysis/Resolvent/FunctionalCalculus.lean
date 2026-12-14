@@ -104,7 +104,9 @@ theorem mulVec_sqrt_mulVec_eq_of_mulVec_resolvent_mulVec_eq
         Q *ᵥ ((t • (1 : Matrix n n ℂ) + T)⁻¹ *ᵥ x)) :
     Q *ᵥ (CFC.sqrt S *ᵥ x) = Q *ᵥ (CFC.sqrt T *ᵥ x) := by
   let p : NNReal := 1 / 2
-  have hp : (p : ℝ) ∈ Ioo 0 1 := by
+  have hp : p ∈ Ioo 0 1 := by
+    norm_num [p]
+  have hpR : (p : ℝ) ∈ Ioo 0 1 := by
     norm_num [p]
   obtain ⟨μ, hμ⟩ :=
     CFC.exists_measure_nnrpow_eq_integral_cfcₙ_rpowIntegrand₀₁
@@ -126,8 +128,8 @@ theorem mulVec_sqrt_mulVec_eq_of_mulVec_resolvent_mulVec_eq
       (Real.continuousOn_rpowIntegrand₀₁_Ici hp ht).mono
         (fun z hz ↦ quasispectrum_nonneg_of_nonneg T hTnonneg z hz)
     rw [cfcₙ_eq_cfc hcontS, cfcₙ_eq_cfc hcontT,
-      cfc_rpowIntegrand₀₁_eq_resolvent hS hp ht,
-      cfc_rpowIntegrand₀₁_eq_resolvent hT hp ht]
+      cfc_rpowIntegrand₀₁_eq_resolvent hS hpR ht,
+      cfc_rpowIntegrand₀₁_eq_resolvent hT hpR ht]
     simp only [sub_mulVec, smul_mulVec, one_mulVec, mulVec_sub, mulVec_smul]
     rw [hres ht]
   have hAE :

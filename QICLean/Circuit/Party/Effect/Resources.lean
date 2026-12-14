@@ -56,25 +56,36 @@ namespace WeightedGate
 variable {D : Finset P} {A B : ↥D → Type} [∀ s, Fintype (A s)] [∀ s, DecidableEq (A s)]
   [∀ s, Fintype (B s)] [∀ s, DecidableEq (B s)]
 
+private theorem norm_scaled_wordCoeff {m : ℕ} (hm : m ≠ 0) (k : ℕ) (a : ℂ) :
+    (m ^ k : ℕ) • ‖a * ((m : ℂ) ^ k)⁻¹‖ = ‖a‖ := by
+  simp only [nsmul_eq_mul, Nat.cast_pow, norm_mul, norm_inv, norm_pow, Complex.norm_natCast]
+  have hpow : (m : ℝ) ^ k ≠ 0 := pow_ne_zero _ (by exact_mod_cast hm)
+  rw [mul_left_comm, mul_inv_cancel₀ hpow, mul_one]
+
+private theorem sum_norm_map_const {α β : Type*} (L : List α) (a : ℂ) (f : α → β) :
+    ((L.map fun x ↦ (a, f x)).map fun q ↦ ‖q.1‖).sum = L.length • ‖a‖ := by
+  induction L with
+  | nil => simp
+  | cons x L ih =>
+    rw [List.map_cons, List.map_cons, List.sum_cons, ih, List.length_cons, succ_nsmul']
+
 /-- The words of the replaced gate keep the absolute coefficient sum. Source: `04-compression.tex`,
 lines 65–67. -/
 theorem sum_norm_coeff_wordList {m : ℕ} (hm : m ≠ 0) : (L : List (ℂ × Monomial D A B)) →
     ((wordList m L).map fun q ↦ ‖q.1‖).sum = (L.map fun t ↦ ‖t.1‖).sum
   | [] => rfl
   | t :: L => by
-    simp only [wordList, List.map_append, List.sum_append, List.map_map, List.map_cons,
-      List.sum_cons]
-    congr 1
-    · rw [show ((fun q : ℂ × Word A (gateOut m (t :: L)) ↦ ‖q.1‖) ∘ _) =
-          fun _ ↦ ‖t.1 * ((m : ℂ) ^ t.2.toEffectChain.effectCount)⁻¹‖ from rfl, List.map_const',
-        List.sum_replicate, Finset.length_toList, Finset.card_univ, Fintype.card_fun,
-        Fintype.card_fin, nsmul_eq_mul, norm_mul, norm_inv, norm_pow, Complex.norm_natCast]
-      have : ((m : ℝ) ^ t.2.toEffectChain.effectCount) ≠ 0 := pow_ne_zero _ (by exact_mod_cast hm)
-      push_cast
-      field_simp
-      simp only [Fintype.card_fin]
-      ring
-    · exact sum_norm_coeff_wordList hm L
+    simp only [wordList, List.map_append, List.sum_append, List.map_cons, List.sum_cons]
+    apply congrArg₂ (· + ·)
+    · let attach (κ : Fin t.2.toEffectChain.effectCount → Fin m) : Word A (gateOut m (t :: L)) :=
+        (t.2.replaceWord m κ).comp (frameStack m t.2.chainEffects (prepGate m L))
+      have hhead := sum_norm_map_const Finset.univ.toList
+        (t.1 * ((m : ℂ) ^ t.2.toEffectChain.effectCount)⁻¹) attach
+      refine hhead.trans ?_
+      simpa only [Finset.length_toList, Finset.card_univ, Fintype.card_fun, Fintype.card_fin] using
+        norm_scaled_wordCoeff hm t.2.toEffectChain.effectCount t.1
+    · rw [List.map_map]
+      exact sum_norm_coeff_wordList hm L
 
 /-- The labels of the replaced gate obey the source's monomial count. Source: `04-compression.tex`,
 lines 65–67. -/

@@ -10,8 +10,8 @@ import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 /-!
 # Reducibility Definition and Full Equivalence (Wolf Proposition 7.6)
 
-This file defines `IsReducibleQDS` and proves the full four-way equivalence
-of Wolf Proposition 7.6.
+This file proves the generator-level characterization of invariant compressions
+and the full four-way equivalence of Wolf Proposition 7.6.
 -/
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
@@ -23,23 +23,13 @@ variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
-/-! ## Reducibility definition -/
+/-! ## Generator-level criterion -/
 
-/-- A QDS `T_t = exp(tL)` is **reducible** if there exists a nontrivial
-orthogonal projection `P` such that `T_t` preserves the compressed algebra
-`P M_d P`. This is the negation of irreducibility for the semigroup.
-
-Note: for a single map, `IsIrreducibleMap` checks that no nontrivial `P`
-satisfies `P E(PXP) P = E(PXP)` for all `X`. Here we require this for ALL
-`T_t` simultaneously, which by Proposition 7.6 is equivalent to requiring it for
-the generator `L`. -/
-def IsReducibleQDS (L : Mat →ₗ[ℂ] Mat) : Prop :=
-  HasInvariantCompression L
-
-/-- A QDS is reducible iff the generator preserves some nontrivial compression. -/
+/-- A QDS has a nontrivial invariant compression iff its generator preserves some
+nontrivial compression. -/
 theorem isReducibleQDS_iff_generator_preserves_compression
     (L : Mat →ₗ[ℂ] Mat) :
-    IsReducibleQDS L ↔
+    HasInvariantCompression L ↔
       ∃ P : Mat, IsNontrivialProjection P ∧
         GeneratorPreservesCompression L P := by
   constructor
@@ -86,20 +76,15 @@ theorem hasBlockUpperTriangularLindblad_of_hasRankDeficientKernelElement
   exact wolf_prop_7_6_one_implies_three hGKSL
     (hasRankDeficientFixedDensity_of_hasRankDeficientKernelElement h)
 
-/-- **Wolf Proposition 7.6, (4) → (3)**: Block-upper-triangular Lindblad
-operators imply the semigroup preserves the compressed algebra. -/
-theorem wolf_prop_7_6_four_implies_three
+/-- **Wolf Proposition 7.6, (3) ↔ (4)**: For a GKSL generator `L`, the semigroup
+preserves a nontrivial compression if and only if the Lindblad data can be
+chosen block-upper-triangular. -/
+theorem wolf_prop_7_6_three_iff_four
     {L : Mat →ₗ[ℂ] Mat}
-    (h : HasBlockUpperTriangularLindblad L) :
-    HasInvariantCompression L :=
-  hasInvariantCompression_of_hasBlockUpperTriangularLindblad h
-
-theorem wolf_prop_7_6_three_implies_four
-    {L : Mat →ₗ[ℂ] Mat}
-    (hGKSL : IsGKSLGenerator L)
-    (h : HasInvariantCompression L) :
-    HasBlockUpperTriangularLindblad L :=
-  hasBlockUpperTriangularLindblad_of_hasInvariantCompression hGKSL h
+    (hGKSL : IsGKSLGenerator L) :
+    HasInvariantCompression L ↔ HasBlockUpperTriangularLindblad L :=
+  ⟨hasBlockUpperTriangularLindblad_of_hasInvariantCompression hGKSL,
+    hasInvariantCompression_of_hasBlockUpperTriangularLindblad⟩
 
 /-- **Wolf Proposition 7.6 (full equivalence)**: For a GKSL generator `L`, the
 four reducibility conditions are equivalent. The conclusion records the three
@@ -110,15 +95,13 @@ theorem wolf_prop_7_6_full_equivalence
     (HasRankDeficientFixedDensity L ↔ HasRankDeficientKernelElement L) ∧
       (HasRankDeficientKernelElement L ↔ HasInvariantCompression L) ∧
       (HasInvariantCompression L ↔ HasBlockUpperTriangularLindblad L) := by
-  refine ⟨wolf_prop_7_6_one_iff_two L, ?_, ?_⟩
-  · constructor
-    · intro h2
-      exact wolf_prop_7_6_four_implies_three
-        (hasBlockUpperTriangularLindblad_of_hasRankDeficientKernelElement hGKSL h2)
-    · intro h3
-      exact hasRankDeficientKernelElement_of_hasBlockUpperTriangularLindblad hGKSL
-        (wolf_prop_7_6_three_implies_four hGKSL h3)
-  · exact ⟨wolf_prop_7_6_three_implies_four hGKSL,
-      wolf_prop_7_6_four_implies_three⟩
+  refine ⟨wolf_prop_7_6_one_iff_two L, ?_, wolf_prop_7_6_three_iff_four hGKSL⟩
+  constructor
+  · intro h2
+    exact hasInvariantCompression_of_hasBlockUpperTriangularLindblad
+      (hasBlockUpperTriangularLindblad_of_hasRankDeficientKernelElement hGKSL h2)
+  · intro h3
+    exact hasRankDeficientKernelElement_of_hasBlockUpperTriangularLindblad hGKSL
+      (hasBlockUpperTriangularLindblad_of_hasInvariantCompression hGKSL h3)
 
 end -- noncomputable section

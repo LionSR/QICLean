@@ -26,6 +26,7 @@ import QICLean.Circuit.Compile.PortEntanglementBound
 import QICLean.Circuit.Compile.PortEntanglementSeparation
 import QICLean.Circuit.Compile.PortLightCone
 import QICLean.Circuit.Compile.QCccAdaptiveBlockCompile
+import QICLean.Circuit.Compile.QCccAdaptiveBlockMatrix
 import QICLean.Circuit.Compile.QCccAdaptiveCoarsen
 import QICLean.Circuit.Compile.QCccAdaptiveCompilation
 import QICLean.Circuit.Compile.QCccAdaptiveEquiv

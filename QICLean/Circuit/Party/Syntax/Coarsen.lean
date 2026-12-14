@@ -57,11 +57,11 @@ def freshBlockEquiv {X Y : P → Type} {B : Finset P} {l : P} {α : Type} (hl : 
     (hY : ∀ v ∈ B, v ≠ l → Y v = X v) (e : Y l ≃ α × X l) :
     RegionConfig Y B ≃ α × RegionConfig X B where
   toFun z := ((e (z ⟨l, hl⟩)).1, fun v ↦
-    if h : v.1 = l then cast (congrArg X h.symm) (e (z ⟨l, hl⟩)).2
-    else cast (hY v.1 v.2 h) (z v))
+    if h : v.val = l then cast (congrArg X h.symm) (e (z ⟨l, hl⟩)).2
+    else cast (hY v.val v.property h) (z v))
   invFun a v :=
-    if h : v.1 = l then cast (congrArg Y h.symm) (e.symm (a.1, a.2 ⟨l, hl⟩))
-    else cast (hY v.1 v.2 h).symm (a.2 v)
+    if h : v.val = l then cast (congrArg Y h.symm) (e.symm (a.1, a.2 ⟨l, hl⟩))
+    else cast (hY v.val v.property h).symm (a.2 v)
   left_inv z := by
     funext ⟨v, hv⟩
     by_cases h : v = l
@@ -94,8 +94,8 @@ omit [Fintype P] in
 /-- The old part of a configuration, away from the site `l`. -/
 theorem freshBlockEquiv_apply_snd_of_ne {X Y : P → Type} {B : Finset P} {l : P} {α : Type}
     (hl : l ∈ B) (hY : ∀ v ∈ B, v ≠ l → Y v = X v) (e : Y l ≃ α × X l) (z : RegionConfig Y B)
-    (v : {v // v ∈ B}) (hv : v.1 ≠ l) :
-    (freshBlockEquiv hl hY e z).2 v = cast (hY v.1 v.2 hv) (z v) := by
+    (v : {v // v ∈ B}) (hv : v.val ≠ l) :
+    (freshBlockEquiv hl hY e z).2 v = cast (hY v.val v.property hv) (z v) := by
   simp [freshBlockEquiv, hv]
 
 /-! ### Pair sources read on blocks -/
@@ -172,20 +172,20 @@ theorem configEquiv_coarse (f : P → Q) (g : SourceGate D X Y) (h : f g.left �
   refine Prod.ext ((configEquiv_apply_fst _ z).trans ?_) (funext fun b ↦ funext fun v ↦ ?_)
   · rw [configEquiv_apply_fst]
     rfl
-  have hfv : f v.1 = b := Finset.mem_singleton.mp (Finset.mem_filter.mp v.2).2
-  change _ = (g.configEquiv (blockConfigEquiv f Y z)).2 v.1
+  have hfv : f v.val = b := Finset.mem_singleton.mp (Finset.mem_filter.mp v.property).2
+  change _ = (g.configEquiv (blockConfigEquiv f Y z)).2 v.val
   by_cases hl : b = f g.left
   · subst hl
     have h1 := congrFun (configEquiv_apply_snd_left (g.coarse f h) z) v
     refine h1.trans ?_
-    by_cases hvl : v.1 = g.left
+    by_cases hvl : v.val = g.left
     · obtain ⟨v, hv⟩ := v
       dsimp only at hvl
       subst hvl
       rw [configEquiv_apply_snd_left g (blockConfigEquiv f Y z)]
       exact freshBlockEquiv_apply_snd_self _
         (fun _ hv' hve ↦ g.outside _ (notMem_of_mem_block f g h (.inl ⟨rfl, rfl⟩) hv' hve)) _ _
-    · have hvD : v.1 ∉ D := notMem_of_mem_block f g h (.inl ⟨rfl, rfl⟩) v.2 hvl
+    · have hvD : v.val ∉ D := notMem_of_mem_block f g h (.inl ⟨rfl, rfl⟩) v.property hvl
       refine (freshBlockEquiv_apply_snd_of_ne _ (fun _ hv' hve ↦
         g.outside _ (notMem_of_mem_block f g h (.inl ⟨rfl, rfl⟩) hv' hve)) _ _ v hvl).trans ?_
       rw [configEquiv_apply_snd_of_notMem g _ hvD, blockConfigEquiv_apply]
@@ -195,28 +195,28 @@ theorem configEquiv_coarse (f : P → Q) (g : SourceGate D X Y) (h : f g.left �
   · subst hr
     have h1 := congrFun (configEquiv_apply_snd_right (g.coarse f h) z) v
     refine h1.trans ?_
-    by_cases hvr : v.1 = g.right
+    by_cases hvr : v.val = g.right
     · obtain ⟨v, hv⟩ := v
       dsimp only at hvr
       subst hvr
       rw [configEquiv_apply_snd_right g (blockConfigEquiv f Y z)]
       exact freshBlockEquiv_apply_snd_self _
         (fun _ hv' hve ↦ g.outside _ (notMem_of_mem_block f g h (.inr ⟨rfl, rfl⟩) hv' hve)) _ _
-    · have hvD : v.1 ∉ D := notMem_of_mem_block f g h (.inr ⟨rfl, rfl⟩) v.2 hvr
+    · have hvD : v.val ∉ D := notMem_of_mem_block f g h (.inr ⟨rfl, rfl⟩) v.property hvr
       refine (freshBlockEquiv_apply_snd_of_ne _ (fun _ hv' hve ↦
         g.outside _ (notMem_of_mem_block f g h (.inr ⟨rfl, rfl⟩) hv' hve)) _ _ v hvr).trans ?_
       rw [configEquiv_apply_snd_of_notMem g _ hvD, blockConfigEquiv_apply]
       rw [block_apply_congr z hfv]
       rfl
   · have hb : b ∉ D.image f := by rw [g.image_eq f]; simp [hl, hr]
-    have hvD : v.1 ∉ D := fun hvD ↦ hb (hfv ▸ Finset.mem_image_of_mem f hvD)
+    have hvD : v.val ∉ D := fun hvD ↦ hb (hfv ▸ Finset.mem_image_of_mem f hvD)
     rw [configEquiv_apply_snd_of_notMem (g.coarse f h) z hb,
       configEquiv_apply_snd_of_notMem g _ hvD,
       blockConfigEquiv_apply]
     have hAB : (fun w : {w // w ∈ blockPreimage f {b}} ↦ Y w) =
         fun w : {w // w ∈ blockPreimage f {b}} ↦ X w :=
-      funext fun w ↦ g.outside w.1 fun hwD ↦ hb (by
-        rw [← Finset.mem_singleton.mp (Finset.mem_filter.mp w.2).2]
+      funext fun w ↦ g.outside w.val fun hwD ↦ hb (by
+        rw [← Finset.mem_singleton.mp (Finset.mem_filter.mp w.property).2]
         exact Finset.mem_image_of_mem f hwD)
     refine (cast_pi_apply hAB _ _ v).trans ?_
     obtain ⟨v, hv⟩ := v
@@ -323,7 +323,7 @@ theorem op_coarsen [Fintype Q] : {X Y : P → Type} → [∀ p, Fintype (X p)] �
     unfold Word.op
     rw [coarsen, PartyCircuit.op_done, PartyCircuit.op_done]
     ext
-    simp [one_apply]
+    simp [Matrix.one_apply]
   | _, _, _, _, @PartyCircuit.gate _ _ _ _ _ _ D hY g => by
     by_cases h : f g.left = f g.right
     · apply eq_reindex_symm

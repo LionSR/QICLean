@@ -260,17 +260,16 @@ private lemma positiveMap_rpowIntegrand₀₁_cfcₙ_jensen
     cfcₙ_rpowIntegrand₀₁_eq_cfc hTA hp ht] using hpoint
 
 private lemma continuousOn_rpowIntegrand₁₂_Ici {p t : ℝ}
-    (hp : 1 < p) (ht : 0 < t) :
+    (ht : 0 < t) :
     ContinuousOn (Real.rpowIntegrand₁₂ p t) (Set.Ici 0) :=
-  (Real.continuousOn_rpowIntegrand₁₂_uncurry hp (Set.Ici 0) fun _ a => a).uncurry_left t ht
+  (Real.continuousOn_rpowIntegrand₁₂_uncurry (Set.Ici 0) Set.Subset.rfl).uncurry_left t ht
 
 private lemma cfcₙ_rpowIntegrand₁₂_eq_cfc
-    {B : Mat} (hB : 0 ≤ B) {p t : ℝ}
-    (hp : p ∈ Set.Ioo (1 : ℝ) 2) (ht : 0 < t) :
+    {B : Mat} (hB : 0 ≤ B) {p t : ℝ} (ht : 0 < t) :
     cfcₙ (Real.rpowIntegrand₁₂ p t) B =
       cfc (Real.rpowIntegrand₁₂ p t) B := by
   rw [cfcₙ_eq_cfc (hf := ?_) (hf0 := Real.rpowIntegrand₁₂_zero ht)]
-  exact (continuousOn_rpowIntegrand₁₂_Ici hp.1 ht).mono (by grind)
+  exact (continuousOn_rpowIntegrand₁₂_Ici ht).mono (by grind)
 
 private lemma positiveMap_rpowIntegrand₁₂_cfcₙ_jensen
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
@@ -284,8 +283,8 @@ private lemma positiveMap_rpowIntegrand₁₂_cfcₙ_jensen
   have hpoint :=
     Matrix.positiveMap_rpowIntegrand₁₂_jensen
       hT hSub hApsd hp ht
-  simpa [cfcₙ_rpowIntegrand₁₂_eq_cfc hA hp ht,
-    cfcₙ_rpowIntegrand₁₂_eq_cfc hTA hp ht] using hpoint
+  simpa [cfcₙ_rpowIntegrand₁₂_eq_cfc hA ht,
+    cfcₙ_rpowIntegrand₁₂_eq_cfc hTA ht] using hpoint
 
 /-- **Operator Jensen for concave `rpow`** (Wolf Theorem 5.13, `p ∈ [0, 1]`).
 
@@ -400,7 +399,7 @@ private lemma tendstoUniformlyOn_rpow_exponent_two
       exact Or.inr (lt_of_lt_of_le (by norm_num) (le_max_right _ _))
     have hΦcont : Continuous (fun q : ℝ => (⟨_, (hGcont q).domRestrict⟩ : C(s, ℝ))) := by
       apply ContinuousMap.continuous_of_continuous_uncurry
-      exact hjoint.comp (continuous_id.prodMap continuous_subtype_val)
+      exact hjoint.comp (continuous_id.prodMap continuous_subtypeVal)
     have hΦ2 : (⟨_, (hGcont 2).domRestrict⟩ : C(s, ℝ)) = ⟨_, hf.domRestrict⟩ := by
       ext x
       simp only [ContinuousMap.coe_mk, Set.domRestrict_apply, hG]
@@ -426,7 +425,7 @@ private lemma tendsto_rpow_exponent_two {M : Mat} (hM : 0 ≤ M) :
   have hcfc : ∀ q : ℝ, M ^ q = cfc (fun x : ℝ => x ^ q) M := fun q =>
     CFC.rpow_eq_cfc_real (a := M) hM
   simp only [hcfc]
-  have hspec_compact : IsCompact (spectrum ℝ M) := spectrum.isCompact M
+  have hspec_compact : IsCompact (spectrum ℝ M) := spectrum.isCompact ℝ M
   refine tendsto_cfc_fun ?tendsto ?cont
   case cont =>
     have hnear : ∀ᶠ q : ℝ in 𝓝[<] (2 : ℝ), (0 : ℝ) ≤ q := by
@@ -880,6 +879,65 @@ theorem lieb_concavity_psd
       Complex.add_re, Complex.real_smul, Complex.real_smul, Complex.mul_re, Complex.mul_re,
       Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, Complex.ofReal_re,
       Complex.ofReal_im, zero_mul, sub_zero]
+
+/-- **Lieb concavity, `K = 1` special case** (Lieb 1973).
+
+For `s ∈ [0, 1]` and PD matrices `A₁, A₂, B₁, B₂`, the map
+`(A, B) ↦ Re Tr(A^s B^{1−s})` is jointly concave:
+  `t · Re Tr(A₁^s B₁^{1−s}) + (1 − t) · Re Tr(A₂^s B₂^{1−s}) ≤
+     Re Tr((t • A₁ + (1 − t) • A₂)^s (t • B₁ + (1 − t) • B₂)^{1−s})`.
+
+Obtained from `lieb_concavity_posDef` by setting `K = 1`. -/
+theorem lieb_concavity_id
+    {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1)
+    {A₁ A₂ B₁ B₂ : Mat}
+    (hA₁ : A₁.PosDef) (hA₂ : A₂.PosDef)
+    (hB₁ : B₁.PosDef) (hB₂ : B₂.PosDef)
+    {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    t * (trace (A₁ ^ s * B₁ ^ (1 - s))).re +
+      (1 - t) * (trace (A₂ ^ s * B₂ ^ (1 - s))).re ≤
+    (trace ((t • A₁ + (1 - t) • A₂) ^ s *
+      (t • B₁ + (1 - t) • B₂) ^ (1 - s))).re := by
+  have h := lieb_concavity_posDef hs hA₁ hA₂ hB₁ hB₂ (K := (1 : Mat)) ht
+  simpa [conjTranspose_one, one_mul, mul_one] using h
+
+/-- **Lieb concavity in the first argument.**
+
+With `B, K` fixed, `A ↦ Re Tr(Kᴴ A^s K B^{1−s})` is concave on PD matrices:
+  `t · Re Tr(Kᴴ A₁^s K B^{1−s}) + (1 − t) · Re Tr(Kᴴ A₂^s K B^{1−s}) ≤
+     Re Tr(Kᴴ (t • A₁ + (1 − t) • A₂)^s K B^{1−s})`.
+
+Obtained from `lieb_concavity_posDef` by setting `B₁ = B₂ = B`. -/
+theorem lieb_concavity_in_fst
+    {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1)
+    {A₁ A₂ B K : Mat}
+    (hA₁ : A₁.PosDef) (hA₂ : A₂.PosDef) (hB : B.PosDef)
+    {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    t * (trace (Kᴴ * A₁ ^ s * K * B ^ (1 - s))).re +
+      (1 - t) * (trace (Kᴴ * A₂ ^ s * K * B ^ (1 - s))).re ≤
+    (trace (Kᴴ * (t • A₁ + (1 - t) • A₂) ^ s * K * B ^ (1 - s))).re := by
+  have h := lieb_concavity_posDef hs hA₁ hA₂ hB hB (K := K) ht
+  have hB_eq : t • B + (1 - t) • B = B := smul_add_one_sub_smul
+  rwa [hB_eq] at h
+
+/-- **Lieb concavity in the second argument.**
+
+With `A, K` fixed, `B ↦ Re Tr(Kᴴ A^s K B^{1−s})` is concave on PD matrices:
+  `t · Re Tr(Kᴴ A^s K B₁^{1−s}) + (1 − t) · Re Tr(Kᴴ A^s K B₂^{1−s}) ≤
+     Re Tr(Kᴴ A^s K (t • B₁ + (1 − t) • B₂)^{1−s})`.
+
+Obtained from `lieb_concavity_posDef` by setting `A₁ = A₂ = A`. -/
+theorem lieb_concavity_in_snd
+    {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1)
+    {A B₁ B₂ K : Mat}
+    (hA : A.PosDef) (hB₁ : B₁.PosDef) (hB₂ : B₂.PosDef)
+    {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    t * (trace (Kᴴ * A ^ s * K * B₁ ^ (1 - s))).re +
+      (1 - t) * (trace (Kᴴ * A ^ s * K * B₂ ^ (1 - s))).re ≤
+    (trace (Kᴴ * A ^ s * K * (t • B₁ + (1 - t) • B₂) ^ (1 - s))).re := by
+  have h := lieb_concavity_posDef hs hA hA hB₁ hB₂ (K := K) ht
+  have hA_eq : t • A + (1 - t) • A = A := smul_add_one_sub_smul
+  rwa [hA_eq] at h
 
 end Lieb
 

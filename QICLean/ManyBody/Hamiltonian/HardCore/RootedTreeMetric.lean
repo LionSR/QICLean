@@ -83,7 +83,7 @@ private theorem bijective_toGraphEdge :
       omega
   · rintro ⟨a, ha⟩
     induction a using Sym2.ind with
-    | h v w =>
+    | mk v w =>
         have h : (siteGraph b L).Adj v w := ha
         change v ≠ w ∧ _ at h
         rcases h.2 with ⟨e, hp, hc⟩ | ⟨e, hp, hc⟩

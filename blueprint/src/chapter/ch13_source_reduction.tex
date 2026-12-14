@@ -361,6 +361,7 @@ These calculations give the source and error estimates used in
     \lean{Matrix.rectangularTraceNorm_product_reference_sub_le}
     \lean{Matrix.rectangularTraceNorm_partialTraceRight_sub_product_reference_le}
     \lean{Matrix.rectangularTraceNorm_partialTraceRight_sub_product_reference_le_of_norm_sub_le}
+    \leanok
     Let $\mathcal H_A,\mathcal H_E$ be finite-dimensional Euclidean spaces,
     $\Omega\in\mathcal H_A$ a unit vector, and $\Xi\in\mathcal H_E$ with
     $\lVert\Xi\rVert\leq1$. For $\Psi\in\mathcal H_A\otimes\mathcal H_E$
@@ -382,7 +383,7 @@ These calculations give the source and error estimates used in
     % Source: eq:reference-junk and eq:protocol-density, 07-assembly.tex:21--51.
 \end{theorem}
 
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:reduction_pure_error}
     Taking the partial trace of the product density gives the first
     identity. Its difference from $|\Omega\rangle\langle\Omega|$ has
@@ -399,6 +400,7 @@ These calculations give the source and error estimates used in
     \lean{Matrix.one_sub_le_norm_of_product_reference}
     \lean{Matrix.trace_deficit_partialTraceRight_le_of_product_reference}
     \lean{Matrix.rectangularTraceNorm_sub_pure_le_of_product_reference}
+    \leanok
     Under the preceding hypotheses,
     \begin{align}
         \lVert\Psi\rVert &\geq1-\delta-\varepsilon,\\
@@ -418,7 +420,7 @@ These calculations give the source and error estimates used in
     \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.
 \end{corollary}
 
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:product_reference_density_error}
     The reverse triangle inequality gives the norm bound. Since
     $\tr\rho_\Psi=\lVert\Psi\rVert^2$, the inequality
@@ -431,12 +433,13 @@ These calculations give the source and error estimates used in
 \begin{lemma}[Independence of finite coordinate enumerations]
     \label{lem:rectangular_trace_norm_reindex}
     \lean{Matrix.rectangularTraceNorm_reindex}
+    \leanok
     Independent bijections of the finite row and column coordinates of
     a complex matrix preserve its nuclear norm, including when either
     coordinate set is empty.
 \end{lemma}
 
-\begin{proof}
+\begin{proof}\leanok
     The two coordinate changes are isometries. Multiplication by their
     matrices on the left and right preserves all singular values and
     hence their sum.

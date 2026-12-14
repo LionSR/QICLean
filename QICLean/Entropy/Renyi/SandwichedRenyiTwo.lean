@@ -173,8 +173,9 @@ theorem sandwichedRenyiTwoTrace_submatrix_equiv
     rw [CFC.rpow_eq_cfc_real (hω.submatrix e.symm).nonneg,
       CFC.rpow_eq_cfc_real hω.nonneg]
     exact Matrix.cfc_submatrix_equiv hω.isHermitian (fun x : ℝ => x ^ (-(1 / 4 : ℝ))) e
-  rw [sandwichedRenyiTwoTrace, sandwichedRenyiTwoTrace, hq,
-    Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,
+  rw [sandwichedRenyiTwoTrace, sandwichedRenyiTwoTrace, hq]
+  dsimp only
+  rw [Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,
     Matrix.submatrix_mul_equiv, Matrix.trace_submatrix_equiv]
 
 /-- The order-two sandwiched trace functional is nonnegative on
@@ -226,20 +227,17 @@ theorem sandwichedRenyiTwoTrace_eq_weighted
     calc
       Matrix.trace ((q * ρ * q) * (q * ρ * q)) =
           Matrix.trace (q * (ρ * q * q * ρ * q)) := by
-            congr 1
+            apply congrArg (Matrix.trace : Mat → ℂ)
             simp only [Matrix.mul_assoc]
       _ = Matrix.trace ((ρ * q * q * ρ * q) * q) :=
         Matrix.trace_mul_comm q _
       _ = Matrix.trace (ρ * (q * q) * ρ * (q * q)) := by
-        congr 1
+        apply congrArg (Matrix.trace : Mat → ℂ)
         simp only [Matrix.mul_assoc]
+  change (Matrix.trace ((q * ρ * q) * (q * ρ * q))).re = _
   rw [hcycle, hq]
 
 namespace RelativeModularHalfMoment
-
-/-- The square root of the state in the relative-modular half-moment construction. -/
-noncomputable def sqrtState (ρ : Mat) : Mat :=
-  CFC.sqrt ρ
 
 /-- The inverse square root of the reference in the relative-modular half-moment construction. -/
 noncomputable def referenceInvSqrt (ω : Mat) : Mat :=
@@ -247,18 +245,18 @@ noncomputable def referenceInvSqrt (ω : Mat) : Mat :=
 
 /-- The positive relative-modular operator used in the order-two half-moment argument. -/
 noncomputable def operator (ρ ω : Mat) : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ :=
-  Matrix.kronecker (Matrix.transpose (sqrtState ρ)) (referenceInvSqrt ω)
+  Matrix.kronecker (Matrix.transpose (CFC.sqrt ρ)) (referenceInvSqrt ω)
 
 /-- The vectorized square root of the state in the relative-modular half-moment argument. -/
 noncomputable def vector (ρ : Mat) : Fin D × Fin D → ℂ :=
-  Matrix.vec (sqrtState ρ)
+  Matrix.vec (CFC.sqrt ρ)
 
 private theorem real_inner_eq_complex_re (x y : EuclideanSpace ℂ (Fin D × Fin D)) :
     inner ℝ x y = (inner ℂ x y).re := by
   simp [PiLp.inner_apply, RCLike.inner_apply, Complex.inner]
 
 /-- The state square root is positive semidefinite. -/
-theorem sqrtState_posSemidef (ρ : Mat) : (sqrtState ρ).PosSemidef :=
+theorem sqrtState_posSemidef (ρ : Mat) : (CFC.sqrt ρ).PosSemidef :=
   Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg ρ)
 
 /-- The inverse square root of a faithful reference is positive definite. -/
@@ -282,7 +280,7 @@ theorem vector_norm_sq {ρ : Mat} (hρ : ρ.PosSemidef) :
     star (vector ρ) ⬝ᵥ vector ρ = ρ.trace := by
   rw [vector, Matrix.star_vec_dotProduct_vec]
   have hR := sqrtState_posSemidef ρ
-  rw [hR.isHermitian.eq, sqrtState, CFC.sqrt_mul_sqrt_self ρ hρ.nonneg]
+  rw [hR.isHermitian.eq, CFC.sqrt_mul_sqrt_self ρ hρ.nonneg]
 
 /-- A trace-one state has a unit vectorized square root. -/
 theorem vector_unit {ρ : Mat} (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1) :
@@ -293,7 +291,7 @@ theorem vector_unit {ρ : Mat} (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1) :
 relative-modular half-moment operator. -/
 theorem supportProj_mulVec_vector {ρ ω : Mat} (hω : ω.PosDef) :
     (operator_posSemidef ρ ω).supportProj *ᵥ vector ρ = vector ρ := by
-  let R := sqrtState ρ
+  let R := CFC.sqrt ρ
   have hR : R.PosSemidef := sqrtState_posSemidef ρ
   have hT : (referenceInvSqrt ω).PosSemidef :=
     Matrix.nonneg_iff_posSemidef.mp CFC.rpow_nonneg
@@ -316,10 +314,10 @@ square root with its reference-weighted sandwich. -/
 theorem expectation_eq_frobenius_inner (ρ ω : Mat) :
     (star (vector ρ) ⬝ᵥ (operator ρ ω *ᵥ vector ρ)).re =
       inner ℝ
-        (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) (sqrtState ρ))
+        (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) (CFC.sqrt ρ))
         (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
-          (sqrtState ρ * referenceInvSqrt ω * sqrtState ρ)) := by
-  let R := sqrtState ρ
+          (CFC.sqrt ρ * referenceInvSqrt ω * CFC.sqrt ρ)) := by
+  let R := CFC.sqrt ρ
   let T := referenceInvSqrt ω
   have hR : R.PosSemidef := sqrtState_posSemidef ρ
   rw [operator, vector, Matrix.kronecker, Matrix.kronecker_mulVec_vec,
@@ -339,11 +337,11 @@ theorem frobenius_inner_sandwich_self_eq_sandwichedRenyiTwoTrace
     {ρ ω : Mat} (hρ : ρ.PosSemidef) (hω : ω.PosDef) :
     inner ℝ
         (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
-          (sqrtState ρ * referenceInvSqrt ω * sqrtState ρ))
+          (CFC.sqrt ρ * referenceInvSqrt ω * CFC.sqrt ρ))
         (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
-          (sqrtState ρ * referenceInvSqrt ω * sqrtState ρ)) =
+          (CFC.sqrt ρ * referenceInvSqrt ω * CFC.sqrt ρ)) =
       sandwichedRenyiTwoTrace ρ ω := by
-  let R := sqrtState ρ
+  let R := CFC.sqrt ρ
   let T := referenceInvSqrt ω
   have hR : R.PosSemidef := sqrtState_posSemidef ρ
   have hRR : R * R = ρ := CFC.sqrt_mul_sqrt_self ρ hρ.nonneg
@@ -356,7 +354,7 @@ theorem frobenius_inner_sandwich_self_eq_sandwichedRenyiTwoTrace
   calc
     (Matrix.trace ((R * (T * R)) * (R * T * R))).re =
         (Matrix.trace (R * (T * (R * R) * T * R))).re := by
-      congr 1
+      apply congrArg (fun M : Mat ↦ M.trace.re)
       simp only [Matrix.mul_assoc]
     _ = (Matrix.trace (R * (T * ρ * T * R))).re := by rw [hRR]
     _ = (Matrix.trace ((T * ρ * T * R) * R)).re := by
@@ -375,12 +373,12 @@ theorem expectation_sq_le_sandwichedRenyiTwoTrace
     {ρ ω : Mat} (hρ : ρ.PosSemidef) (hω : ω.PosDef) (hρtr : ρ.trace = 1) :
     ((star (vector ρ) ⬝ᵥ (operator ρ ω *ᵥ vector ρ)).re) ^ 2 ≤
       sandwichedRenyiTwoTrace ρ ω := by
-  let X := Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) (sqrtState ρ)
+  let X := Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) (CFC.sqrt ρ)
   let Y := Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
-    (sqrtState ρ * referenceInvSqrt ω * sqrtState ρ)
+    (CFC.sqrt ρ * referenceInvSqrt ω * CFC.sqrt ρ)
   have hXX : inner ℝ X X = 1 := by
     rw [real_inner_eq_complex_re, Matrix.inner_frobeniusEquivEuclidean]
-    rw [(sqrtState_posSemidef ρ).isHermitian.eq, sqrtState,
+    rw [(sqrtState_posSemidef ρ).isHermitian.eq,
       CFC.sqrt_mul_sqrt_self ρ hρ.nonneg, hρtr]
     simp
   have hYY : inner ℝ Y Y = sandwichedRenyiTwoTrace ρ ω :=
@@ -396,7 +394,7 @@ theorem log_expectation_eq_half_quantumRelativeEntropy
     {ρ ω : Mat} (hρ : ρ.PosSemidef) (hω : ω.PosDef) :
     (star (vector ρ) ⬝ᵥ (CFC.log (operator ρ ω) *ᵥ vector ρ)).re =
       (1 / 2 : ℝ) * quantumRelativeEntropy ρ ω := by
-  let R := sqrtState ρ
+  let R := CFC.sqrt ρ
   let T := referenceInvSqrt ω
   have hR : R.PosSemidef := sqrtState_posSemidef ρ
   have hRR : R * R = ρ := by

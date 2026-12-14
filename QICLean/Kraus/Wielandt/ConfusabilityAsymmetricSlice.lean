@@ -83,124 +83,17 @@ variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
-/-! ### Conjugate Kraus span, orthogonal projections, and small-slice vanishing -/
-
-/-- The conjugate-transposed one-letter Kraus span
-\(\operatorname{span}_{\mathbb{C}}\{K_i^\dagger : i \in \iota\} \subseteq M_D(\mathbb{C})\). -/
-def conjKrausSpan {ι : Type*} (K : ι → Mat) : Submodule ℂ Mat :=
-  Submodule.span ℂ (Set.range fun i ↦ (K i)ᴴ)
-
-/-- Membership in `conjKrausSpan K` is equivalent to conjugate-transpose membership in
-`wordSpan K 1`. -/
-lemma mem_conjKrausSpan_iff {ι : Type*} (K : ι → Mat) (M : Mat) :
-    M ∈ conjKrausSpan K ↔ Mᴴ ∈ wordSpan K 1 := by
-  have hto : ∀ N ∈ wordSpan K 1, Nᴴ ∈ conjKrausSpan K := by
-    intro N hN; rw [wordSpan_one] at hN
-    induction hN using Submodule.span_induction with
-    | mem _ hx => obtain ⟨i, rfl⟩ := hx; exact Submodule.subset_span ⟨i, rfl⟩
-    | zero => simp
-    | add _ _ _ _ hx hy => rw [Matrix.conjTranspose_add]; exact Submodule.add_mem _ hx hy
-    | smul _ _ _ hx => rw [Matrix.conjTranspose_smul]; exact Submodule.smul_mem _ _ hx
-  constructor
-  · intro hM; rw [wordSpan_one]
-    induction hM using Submodule.span_induction with
-    | mem _ hx =>
-        obtain ⟨i, rfl⟩ := hx; rw [Matrix.conjTranspose_conjTranspose]
-        exact Submodule.subset_span ⟨i, rfl⟩
-    | zero => simp
-    | add _ _ _ _ hx hy => rw [Matrix.conjTranspose_add]; exact Submodule.add_mem _ hx hy
-    | smul _ _ _ hx => rw [Matrix.conjTranspose_smul]; exact Submodule.smul_mem _ _ hx
-  · intro hM; simpa using hto Mᴴ hM
+/-! ### Orthogonal projections and small-slice vanishing -/
 
 private lemma one_le_rank_of_ne_zero_rect' {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ}
     (hM : M ≠ 0) : 1 ≤ M.rank := by
   by_contra h0
   have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (show M.rank = 0 by omega)
+    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
   apply hM; ext a j
   have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
     (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
   simpa [Matrix.mulVec_single_one] using congrFun hz a
-
-private lemma dotProduct_star_self_eq_as (v : Fin D → ℂ) :
-    dotProduct (star v) v = ((∑ a : Fin D, ‖v a‖ ^ 2 : ℝ) : ℂ) := by
-  simp only [dotProduct, Pi.star_apply, Complex.star_def, Complex.ofReal_sum]
-  exact Finset.sum_congr rfl fun a _ ↦ by
-    rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-
-/-- **Rank-two obstruction in \((S_1(K)^\dagger)^\perp\) (without trace preservation).**
-For every positivity-improving Kraus family \(K\) on \(M_D(\mathbb{C})\), every nonzero matrix
-trace-orthogonal to `conjKrausSpan K` has rank at least two. -/
-theorem one_lt_rank_of_mem_orth_conjKrausSpan {ι : Type*} [Fintype ι]
-    (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
-    {X : Mat} (hX : X ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (conjKrausSpan K))
-    (hXne : X ≠ 0) :
-    1 < X.rank := by
-  by_contra hle
-  have hpos : 1 ≤ X.rank := one_le_rank_of_ne_zero_rect' hXne
-  obtain ⟨u, w, hu, hw, hXeq⟩ := Matrix.exists_eq_vecMulVec_of_rank_eq_one X (by omega)
-  let v : Fin D → ℂ := star w
-  have hv : v ≠ 0 := fun h0 ↦ hw (by simpa [v] using congrArg star h0)
-  have hXeq' : X = vecMulVec u (star v) := by rw [hXeq, star_star]
-  have horth_i : ∀ i : ι, dotProduct (K i *ᵥ v) (star u) = 0 := fun i ↦ by
-    have htr0 : ((K i)ᴴ * X).trace = 0 :=
-      (LinearMap.BilinForm.mem_orthogonal_iff).mp hX (K i)ᴴ (Submodule.subset_span ⟨i, rfl⟩)
-    have htr : ((K i)ᴴ * vecMulVec u (star v)).trace = dotProduct (star (K i *ᵥ v)) u := by
-      rw [Matrix.trace_mul_comm, Matrix.trace_vecMulVec_mul, Matrix.dotProduct_mulVec,
-        ← Matrix.star_mulVec]
-    rw [hXeq', htr] at htr0
-    have hs := congrArg star htr0
-    rw [star_dotProduct, star_star, star_zero, dotProduct_comm] at hs; exact hs
-  have hspread : vectorSpreadSpan K v 1 = ⊤ :=
-    (isPositivityImproving_mapLM_pow_iff_vectorSpreadSpan K 1).mp
-      (by simpa only [pow_one] using hPI) v hv
-  have horth_all : ∀ y ∈ vectorSpreadSpan K v 1, dotProduct y (star u) = 0 := by
-    intro y hy
-    induction hy using Submodule.span_induction with
-    | mem _ hx =>
-        obtain ⟨σ, rfl⟩ := hx; simpa [evalWord, List.ofFn_succ] using horth_i (σ 0)
-    | zero => simp
-    | add _ _ _ _ hx hy => rw [add_dotProduct, hx, hy, add_zero]
-    | smul _ _ _ hx => rw [smul_dotProduct, hx, smul_zero]
-  have hu0 : dotProduct (star u) u = 0 :=
-    (dotProduct_comm _ _).trans (horth_all u (hspread ▸ Submodule.mem_top))
-  have hnorm : ∑ a : Fin D, ‖u a‖ ^ 2 = 0 := by
-    rw [dotProduct_star_self_eq_as] at hu0; exact_mod_cast hu0
-  apply hu; funext a
-  exact norm_eq_zero.mp (sq_eq_zero_iff.mp
-    ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hnorm a (Finset.mem_univ a)))
-
-/-- Left multiplication by any \(B \in S_1(K)\) sends \(S(K)^\perp\) into
-\((S_1(K)^\dagger)^\perp\). -/
-lemma mul_mem_orth_conjKrausSpan {ι : Type*} (K : ι → Mat)
-    {B Z : Mat} (hB : B ∈ wordSpan K 1)
-    (hZ : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) :
-    B * Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (conjKrausSpan K) := by
-  have hmul : ∀ A ∈ wordSpan K 1, Aᴴ * B ∈ confusabilitySpan K := by
-    intro A hA; rw [wordSpan_one] at hA hB
-    induction hA using Submodule.span_induction with
-    | mem _ hx =>
-        obtain ⟨i, rfl⟩ := hx
-        induction hB using Submodule.span_induction with
-        | mem _ hy => obtain ⟨j, rfl⟩ := hy; exact Submodule.subset_span ⟨(i, j), rfl⟩
-        | zero => simp
-        | add _ _ _ _ h1 h2 => rw [Matrix.mul_add]; exact Submodule.add_mem _ h1 h2
-        | smul _ _ _ h1 => rw [Matrix.mul_smul]; exact Submodule.smul_mem _ _ h1
-    | zero => simp
-    | add _ _ _ _ h1 h2 =>
-        rw [Matrix.conjTranspose_add, Matrix.add_mul]; exact Submodule.add_mem _ h1 h2
-    | smul _ _ _ h1 =>
-        rw [Matrix.conjTranspose_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ h1
-  rw [LinearMap.BilinForm.mem_orthogonal_iff]
-  intro Y hY; rw [Matrix.traceBilinForm_apply]
-  induction hY using Submodule.span_induction with
-  | mem _ hx =>
-      obtain ⟨i, rfl⟩ := hx; rw [← Matrix.mul_assoc]
-      exact (LinearMap.BilinForm.mem_orthogonal_iff).mp hZ ((K i)ᴴ * B)
-        (hmul (K i) (by rw [wordSpan_one]; exact Submodule.subset_span ⟨i, rfl⟩))
-  | zero => simp
-  | add _ _ _ _ hx hy => simp [Matrix.add_mul, hx, hy]
-  | smul _ _ _ hx => simp [hx]
 
 /-- **Orthogonal projection onto a complex vector subspace.** Every subspace
 \(S \subseteq \mathbb{C}^D\) is the column space of a Hermitian idempotent matrix
@@ -217,7 +110,7 @@ theorem exists_orthProj_onto_submodule (S : Submodule ℂ (Fin D → ℂ)) :
   let v : Fin (Module.finrank ℂ S') → (Fin D → ℂ) :=
     fun α ↦ (b α : EuclideanSpace ℂ (Fin D)).ofLp
   have hv_mem : ∀ α, v α ∈ S := fun α ↦ by
-    obtain ⟨w, hwS, hweq⟩ := Submodule.mem_map.mp (b α).2
+    obtain ⟨w, hwS, hweq⟩ := Submodule.mem_map.mp (b α).property
     have hEq : v α = w := congrArg WithLp.ofLp hweq.symm
     exact hEq ▸ hwS
   have hv_orth : ∀ α β, dotProduct (star (v α)) (v β) = if α = β then 1 else 0 := fun α β ↦ by
@@ -259,11 +152,11 @@ theorem exists_orthProj_onto_submodule (S : Submodule ℂ (Fin D → ℂ)) :
       rintro _ ⟨x, rfl⟩; rw [Matrix.mulVecLin_apply, hP_mulVec]
       exact Submodule.sum_mem S fun α _ ↦ Submodule.smul_mem S _ (hv_mem α))
       fun x hx ↦ ⟨x, hP_fix x hx⟩
-  exact ⟨P, hPh, hPidem, by change Module.finrank ℂ (LinearMap.range P.mulVecLin) = _; rw [hPrange],
+  exact ⟨P, hPh, hPidem, by rw [← Matrix.finrank_range_mulVecLin, hPrange],
     hPrange⟩
 
 private lemma rank_one_mat_as : (1 : Mat).rank = D := by
-  change Module.finrank ℂ (LinearMap.range (1 : Mat).mulVecLin) = D
+  rw [← Matrix.finrank_range_mulVecLin]
   have htop : LinearMap.range (1 : Mat).mulVecLin = ⊤ := eq_top_iff.mpr fun v _ ↦ ⟨v, by simp⟩
   rw [htop, finrank_top, Module.finrank_pi, Fintype.card_fin]
 
@@ -293,7 +186,7 @@ private lemma finrank_eq_of_conjTranspose_iff_as {U V : Submodule ℂ Mat}
     (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
     Module.finrank ℂ V = Module.finrank ℂ U := by
   let b := Module.finBasis ℂ U
-  let f : Fin (Module.finrank ℂ U) → V := fun t ↦ ⟨(b t : Mat)ᴴ, hUV _ (b t).2⟩
+  let f : Fin (Module.finrank ℂ U) → V := fun t ↦ ⟨(b t : Mat)ᴴ, hUV _ (b t).property⟩
   have hf_li : LinearIndependent ℂ f := by
     rw [Fintype.linearIndependent_iff]; intro c hc t
     have hval : (∑ s, c s • (b s : Mat)ᴴ) = 0 := by
@@ -337,8 +230,11 @@ private lemma rank_add_le_of_mul_eq_zero_rect {N : ℕ} {A : Mat} {M : Matrix (F
       Matrix.mulVec_mulVec, h, Matrix.zero_mulVec]
   have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
   rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  have hM : M.rank ≤ Module.finrank ℂ (LinearMap.ker A.mulVecLin) := Submodule.finrank_mono hle
-  change Module.finrank ℂ (LinearMap.range A.mulVecLin) + M.rank ≤ D; omega
+  have hM : M.rank ≤ Module.finrank ℂ (LinearMap.ker A.mulVecLin) := by
+    rw [← Matrix.finrank_range_mulVecLin]
+    exact Submodule.finrank_mono hle
+  rw [← Matrix.finrank_range_mulVecLin A]
+  omega
 
 /-- **Vanishing of rank-at-most-three Hermitian projection slices (without trace preservation).**
 For any positivity-improving Kraus family \(K\) on \(M_D(\mathbb{C})\) and any Hermitian matrix
@@ -422,7 +318,8 @@ theorem finrank_inf_range_rectTwoSidedMul_le_of_mem_wordSpan_one {ι : Type*} [F
         fun ⟨hv, hBv⟩ ↦ ⟨⟨v, hv⟩, hBv, rfl⟩⟩
     rw [hgran, ← Submodule.finrank_map_subtype_eq (LinearMap.range X.mulVecLin) (LinearMap.ker g),
       hgker] at hgrn
-    change (B * X).rank + Module.finrank ℂ S₀ = X.rank at hgrn; omega
+    rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin] at hgrn
+    omega
   obtain ⟨P₀, _, hP₀idem, hP₀rank, hP₀range⟩ := exists_orthProj_onto_submodule S₀
   let Ksub : Submodule ℂ Mat := (LinearMap.ker f).map W₂.subtype
   have hKfin : Module.finrank ℂ Ksub = Module.finrank ℂ (LinearMap.ker f) :=
@@ -487,9 +384,7 @@ private lemma rank_mul_eq_of_range_eq {N : ℕ} {P : Mat} {X : Matrix (Fin D) (F
       have hmem : P *ᵥ v ∈ LinearMap.range X.mulVecLin := hPrange ▸ ⟨v, rfl⟩
       obtain ⟨w, hw⟩ := hmem
       exact ⟨w, by simpa [Matrix.mulVec_mulVec] using congrArg (fun z ↦ B *ᵥ z) hw⟩
-  change Module.finrank ℂ (LinearMap.range (B * X).mulVecLin) =
-    Module.finrank ℂ (LinearMap.range (B * P).mulVecLin)
-  rw [hrange_eq]
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin, hrange_eq]
 
 /-- **Low-rank Kraus element extraction on a rectangular column space (without trace
 preservation).** For any positivity-improving Kraus family \(K\) on \(M_D(\mathbb{C})\) and any
@@ -502,6 +397,7 @@ theorem exists_mem_wordSpan_one_mul_rect_rank_le {ι : Type*} [Fintype ι]
     (hcond : (D - s) * (X.rank - s) < D + X.rank - 1) :
     ∃ B ∈ wordSpan K 1, B * X ≠ 0 ∧ (B * X).rank ≤ s := by
   obtain ⟨P, _, _, hPrank, hPrange⟩ := exists_orthProj_onto_submodule (LinearMap.range X.mulVecLin)
+  rw [Matrix.finrank_range_mulVecLin] at hPrank
   obtain ⟨B, hB, hBPne, hBPle⟩ := exists_mem_wordSpan_one_mul_proj_rank_le K hPI (P := P) (r := s)
     (hPrank.symm ▸ hx) (hPrank.symm ▸ hcond)
   have hrank_eq := rank_mul_eq_of_range_eq hPrange B
@@ -707,7 +603,7 @@ theorem exists_orthProj_rank_sub_one_le_projSupported_of_rank_one {ι : Type*} [
   have hPdim : P.rank = D - 1 := by
     have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change Module.finrank ℂ (LinearMap.range A.mulVecLin) = 1 at hA1
+    rw [Matrix.finrank_range_mulVecLin] at hrn
     omega
   refine ⟨P, hPh, hPidem, hPdim, fun Z hZ ↦ ?_⟩
   have hAZ0 : ∀ M ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K), A * M = 0 :=
@@ -810,6 +706,7 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_codim_le_ten_of_thirteen_le_krausR
       (fun {N} M hM5 ↦ ?_) k
     obtain ⟨P, _, _, hPrank, hPrange⟩ :=
       exists_orthProj_onto_submodule (LinearMap.range M.mulVecLin)
+    rw [Matrix.finrank_range_mulVecLin] at hPrank
     have hP5 : P.rank = 5 := hPrank.trans hM5
     let f : wordSpan K 1 →ₗ[ℂ] Matrix (Fin 6) (Fin 6) ℂ :=
       (LinearMap.mulRight ℂ P).domRestrict (wordSpan K 1)

@@ -127,7 +127,7 @@ private theorem projectedChoiMatrix_eq_choiMatrix_of_traceless
     change Matrix.vecMulVec (Matrix.omegaVec D) (star (Matrix.omegaVec D)) * τ = 0
     rw [Matrix.star_omegaVec, Matrix.vecMulVec_mul]
     have hτ_herm : τ.IsHermitian :=
-      (ChoiJamiolkowski.choiMatrix_of_kraus_posSemidef K G.φ hK).1
+      (ChoiRectangular.choiMatrix_of_kraus_posSemidef K G.φ hK).1
     have : Matrix.omegaVec D ᵥ* τ = 0 := by
       calc Matrix.omegaVec D ᵥ* τ
           = Matrix.omegaVec D ᵥ* τᴴ := by rw [hτ_herm.eq]
@@ -180,7 +180,7 @@ theorem generatorDecomp_traceless_unique_phi_of_kraus
       rw [← h1, ← h2, hG]
     have hc1 := projectedChoiMatrix_eq_choiMatrix_of_traceless G L hK htr
     have hc2 := projectedChoiMatrix_eq_choiMatrix_of_traceless G' L' hK' htr'
-    exact ChoiJamiolkowski.eq_of_choiMatrix_eq (by rw [← hc1, ← hc2, hproj])
+    exact ChoiJamiolkowski.choiMatrix_injective (by rw [← hc1, ← hc2, hproj])
 
 /-- If two Lindblad forms induce the same generator and both Kraus families are
 traceless, then their completely positive parts agree. -/

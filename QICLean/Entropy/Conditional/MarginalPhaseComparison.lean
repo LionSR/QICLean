@@ -50,7 +50,7 @@ theorem spectralFun_kronecker_one_cpow {T : Type*} [Fintype T] [DecidableEq T]
   rw [cpowSpec, ← smul_kronecker, h]
   congr 1
   funext p
-  rw [Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg hc.le (hM.eigenvalues_pos p.2).le]
+  rw [Complex.ofReal_mul, Complex.ofReal_mul_cpow hc.le]
 
 theorem norm_ofReal_cpow_imag {c : ℝ} (hc : 0 < c) (u : ℝ) :
     ‖(c : ℂ) ^ (-(u * Complex.I))‖ = 1 := by
@@ -68,7 +68,7 @@ theorem norm_phaseDifference_le_of_posDef [Nonempty X] [Nonempty F]
         ((embedF (((1 : Matrix X X ℂ) ⊗ₖ
             cpowSpec (posDef_marginalU (F := F) hρ) (-(u * Complex.I))) *
             cpowSpec (posDef_marginalXU (F := F) hρ) (u * Complex.I)) -
-          ((1 : Matrix X X ℂ) ⊗ₖ cpowSpec (posDef_marginalUF hρ) (-(u * Complex.I))) *
+          ((1 : Matrix X X ℂ) ⊗ₖ cpowSpec hρ.partialTraceLeft (-(u * Complex.I))) *
             cpowSpec hρ (u * Complex.I)) * rpowSpec hρ (1 / 2))) :
         EuclideanSpace ℂ ((X × (U × F)) × (X × (U × F))))‖ ≤
       2 * |Real.sinh (Real.pi * u)| *
@@ -85,10 +85,10 @@ theorem norm_phaseDifference_le_of_posDef [Nonempty X] [Nonempty F]
   refine le_trans (le_of_eq ?_) hbound
   rw [compression_phaseGap, neg_neg]
   set c : ℂ := (((Fintype.card X : ℝ)⁻¹ : ℝ) : ℂ) ^ (-(u * Complex.I))
-  have hSF : spectralFun (sigmaFUnitary (posDef_marginalUF hρ))
-      (fun p => ((sigmaFEig (posDef_marginalUF hρ) p : ℝ) : ℂ) ^ (-(u * Complex.I))) =
-      c • ((1 : Matrix X X ℂ) ⊗ₖ cpowSpec (posDef_marginalUF hρ) (-(u * Complex.I))) :=
-    spectralFun_kronecker_one_cpow (posDef_marginalUF hρ) hd _
+  have hSF : spectralFun (sigmaFUnitary hρ.partialTraceLeft)
+      (fun p => ((sigmaFEig hρ.partialTraceLeft p : ℝ) : ℂ) ^ (-(u * Complex.I))) =
+      c • ((1 : Matrix X X ℂ) ⊗ₖ cpowSpec hρ.partialTraceLeft (-(u * Complex.I))) :=
+    spectralFun_kronecker_one_cpow hρ.partialTraceLeft hd _
   have hSS : spectralFun (sigmaSUnitary (posDef_marginalU (F := F) hρ))
       (fun p => ((sigmaSEig (posDef_marginalU (F := F) hρ) p : ℝ) : ℂ) ^ (-(u * Complex.I))) =
       c • ((1 : Matrix X X ℂ) ⊗ₖ cpowSpec (posDef_marginalU (F := F) hρ) (-(u * Complex.I))) :=

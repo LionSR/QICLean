@@ -128,7 +128,7 @@ theorem IsHermitian.exists_unitary_mul_diagonal_decreasingSort {H : Matrix (Fin 
   let E : Matrix (Fin d) (Fin d) ℂ := hH.eigenvectorUnitary
   let P : Matrix (Fin d) (Fin d) ℂ := σ⁻¹.permMatrix ℂ
   have hP : P ∈ unitaryGroup (Fin d) ℂ := σ⁻¹.permMatrix_mem_unitaryGroup
-  refine ⟨E * P, Submonoid.mul_mem _ hH.eigenvectorUnitary.2 hP, ?_⟩
+  refine ⟨E * P, Submonoid.mul_mem _ hH.eigenvectorUnitary.property hP, ?_⟩
   have hdiag : P * diagonal (fun i ↦ (TNLean.decreasingSort hH.eigenvalues i : ℂ)) * Pᴴ =
       diagonal (fun i ↦ (hH.eigenvalues i : ℂ)) := by
     simp only [P, conjTranspose_permMatrix, Equiv.Perm.permMatrix,
@@ -143,15 +143,15 @@ theorem IsHermitian.exists_unitary_mul_diagonal_decreasingSort {H : Matrix (Fin 
         rw [conjTranspose_mul]; simp only [Matrix.mul_assoc]
 
 private lemma card_filter_lt {k : ℕ} (hk : k ≤ d) :
-    (Finset.univ.filter fun i : Fin d ↦ i.1 < k).card = k := by
-  rw [show Finset.univ.filter (fun i : Fin d ↦ i.1 < k) =
-      Finset.univ.map ⟨fun r : Fin k ↦ ⟨r.1, lt_of_lt_of_le r.2 hk⟩,
+    (Finset.univ.filter fun i : Fin d ↦ i.val < k).card = k := by
+  rw [show Finset.univ.filter (fun i : Fin d ↦ i.val < k) =
+      Finset.univ.map ⟨fun r : Fin k ↦ ⟨r.val, lt_of_lt_of_le r.isLt hk⟩,
         fun a b h ↦ Fin.ext (congrArg (Fin.val : Fin d → ℕ) h)⟩ from by
     ext i
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map]
-    exact ⟨fun hi ↦ ⟨⟨i.1, hi⟩, Fin.ext rfl⟩, fun ⟨r, hr⟩ ↦ by
-      have : r.1 = i.1 := congrArg Fin.val hr
-      exact this ▸ r.2⟩]
+    exact ⟨fun hi ↦ ⟨⟨i.val, hi⟩, Fin.ext rfl⟩, fun ⟨r, hr⟩ ↦ by
+      have : r.val = i.val := congrArg Fin.val hr
+      exact this ▸ r.isLt⟩]
   simp
 
 /-- **Ky Fan eigenvalue maximum principle:** for any Hermitian `H`, operator `0 ≤ P ≤ 1` with
@@ -205,12 +205,12 @@ theorem IsHermitian.re_trace_proj_mul_le_vectorPrefix {H P : Matrix (Fin d) (Fin
       rw [hqsum, hkd] at hsum_lt
       exact lt_irrefl _ hsum_lt
     simp only [hq_eq, one_mul, TNLean.vectorPrefix, hkd]
-    have hfilt : Finset.univ.filter (fun i : Fin d ↦ i.1 < d) = Finset.univ :=
-      Finset.filter_true_of_mem fun i _ ↦ i.2
+    have hfilt : Finset.univ.filter (fun i : Fin d ↦ i.val < d) = Finset.univ :=
+      Finset.filter_true_of_mem fun i _ ↦ i.isLt
     rw [hfilt]
   · have hk_lt : k < d := lt_of_le_of_ne hk hkd
     set t : ℝ := lam ⟨k, hk_lt⟩
-    let S : Finset (Fin d) := Finset.univ.filter fun i : Fin d ↦ i.1 < k
+    let S : Finset (Fin d) := Finset.univ.filter fun i : Fin d ↦ i.val < k
     have hScard : (S.card : ℝ) = (k : ℝ) := by exact_mod_cast card_filter_lt hk
     have hdiff :
         (∑ i : Fin d, q i * lam i) - TNLean.vectorPrefix lam k =
@@ -249,25 +249,25 @@ theorem IsHermitian.exists_proj_re_trace_mul_eq_vectorPrefix {H : Matrix (Fin d)
       P.trace.re = (k : ℝ) ∧
       (P * H).trace.re = TNLean.vectorPrefix (TNLean.decreasingSort hH.eigenvalues) k := by
   obtain ⟨U, hU, hHU⟩ := hH.exists_unitary_mul_diagonal_decreasingSort
-  let D : Matrix (Fin d) (Fin d) ℂ := diagonal fun i : Fin d ↦ if i.1 < k then (1 : ℂ) else 0
+  let D : Matrix (Fin d) (Fin d) ℂ := diagonal fun i : Fin d ↦ if i.val < k then (1 : ℂ) else 0
   let P : Matrix (Fin d) (Fin d) ℂ := U * D * Uᴴ
   have hD0 : D.PosSemidef := PosSemidef.diagonal fun i ↦ by
-    change (0 : ℂ) ≤ if i.1 < k then 1 else 0
+    change (0 : ℂ) ≤ if i.val < k then 1 else 0
     split_ifs <;> simp
   have hD1 : (1 - D).PosSemidef := by
-    have heq : 1 - D = diagonal fun i : Fin d ↦ if i.1 < k then (0 : ℂ) else 1 := by
+    have heq : 1 - D = diagonal fun i : Fin d ↦ if i.val < k then (0 : ℂ) else 1 := by
       ext i j; by_cases hij : i = j
-      · subst hij; by_cases hik : i.1 < k <;> simp [D, hik]
+      · subst hij; by_cases hik : i.val < k <;> simp [D, hik]
       · simp [D, hij]
     rw [heq]
     exact PosSemidef.diagonal fun i ↦ by
-      change (0 : ℂ) ≤ if i.1 < k then 0 else 1
+      change (0 : ℂ) ≤ if i.val < k then 0 else 1
       split_ifs <;> simp
   have hUU : U * Uᴴ = 1 := by simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hU
   have hU'U : Uᴴ * U = 1 := by simpa [star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hU
   have hDD : D * D = D := by
     rw [diagonal_mul_diagonal]; ext i j; by_cases hij : i = j
-    · subst hij; by_cases hik : i.1 < k <;> simp [D, hik]
+    · subst hij; by_cases hik : i.val < k <;> simp [D, hik]
     · simp [D, hij]
   refine ⟨P, by simpa [P, conjTranspose_conjTranspose] using hD0.conjTranspose_mul_mul_same Uᴴ,
     ?_, ?_, ?_, ?_⟩
@@ -340,44 +340,45 @@ private lemma sum_subset_le_vectorPrefix (v : Fin d → ℝ) {S : Finset (Fin d)
   conv_lhs => rw [← hTmap, Finset.sum_map]
   have hhk : k ≤ d := by simpa [k] using (Finset.card_le_univ T)
   have hpref : TNLean.vectorPrefix (TNLean.decreasingSort v) k =
-      ∑ r : Fin k, TNLean.decreasingSort v ⟨r.1, lt_of_lt_of_le r.2 hhk⟩ := by
+      ∑ r : Fin k, TNLean.decreasingSort v ⟨r.val, lt_of_lt_of_le r.isLt hhk⟩ := by
     simp only [TNLean.vectorPrefix]
-    refine (Finset.sum_nbij (fun r : Fin k ↦ (⟨r.1, lt_of_lt_of_le r.2 hhk⟩ : Fin d))
-      (fun r _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, r.2⟩)
+    refine (Finset.sum_nbij (fun r : Fin k ↦ (⟨r.val, lt_of_lt_of_le r.isLt hhk⟩ : Fin d))
+      (fun r _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, r.isLt⟩)
       (fun a _ b _ h ↦ Fin.ext (congrArg (Fin.val : Fin d → ℕ) h))
       (fun j hj ↦ ?_) (fun _ _ ↦ rfl)).symm
     simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hj
-    exact ⟨⟨j.1, hj⟩, Finset.mem_coe.mpr (Finset.mem_univ _), Fin.ext rfl⟩
+    exact ⟨⟨j.val, hj⟩, Finset.mem_coe.mpr (Finset.mem_univ _), Fin.ext rfl⟩
   rw [show T.card = k from rfl, hpref]
   refine Finset.sum_le_sum fun r _ ↦ ?_
-  have hge : ∀ (n : ℕ) (hn : n < k), n ≤ (e ⟨n, hn⟩).1 := fun n ↦ by
+  have hge : ∀ (n : ℕ) (hn : n < k), n ≤ (e ⟨n, hn⟩).val := fun n ↦ by
     induction n with
     | zero => intro _; exact Nat.zero_le _
     | succ n ih =>
       intro hn
-      have hlt : (e ⟨n, Nat.lt_of_succ_lt hn⟩).1 < (e ⟨n + 1, hn⟩).1 :=
+      have hlt : (e ⟨n, Nat.lt_of_succ_lt hn⟩).val < (e ⟨n + 1, hn⟩).val :=
         e.strictMono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self n))
       have := ih (Nat.lt_of_succ_lt hn)
       omega
-  exact TNLean.antitone_decreasingSort v (show (⟨r.1, lt_of_lt_of_le r.2 hhk⟩ : Fin d) ≤ e r from
-    hge r.1 r.2)
+  exact TNLean.antitone_decreasingSort v
+    (show (⟨r.val, lt_of_lt_of_le r.isLt hhk⟩ : Fin d) ≤ e r from
+    hge r.val r.isLt)
 
 private lemma exists_subset_sum_eq_vectorPrefix_abs (v : Fin d → ℝ) {k : ℕ} (hk : k ≤ d) :
     ∃ S : Finset (Fin d), S.card = k ∧
       TNLean.vectorPrefix (TNLean.decreasingSort (fun i ↦ |v i|)) k = ∑ i ∈ S, |v i| := by
   let σ := TNLean.decreasingPerm (fun i ↦ |v i|)
-  have hinj : Function.Injective (fun r : Fin k ↦ σ ⟨r.1, lt_of_lt_of_le r.2 hk⟩) :=
+  have hinj : Function.Injective (fun r : Fin k ↦ σ ⟨r.val, lt_of_lt_of_le r.isLt hk⟩) :=
     fun a b h ↦ Fin.ext (by simpa using congrArg Fin.val (σ.injective h))
-  let S : Finset (Fin d) := Finset.univ.image fun r : Fin k ↦ σ ⟨r.1, lt_of_lt_of_le r.2 hk⟩
+  let S : Finset (Fin d) := Finset.univ.image fun r : Fin k ↦ σ ⟨r.val, lt_of_lt_of_le r.isLt hk⟩
   refine ⟨S, by rw [Finset.card_image_of_injective _ hinj, Finset.card_fin], ?_⟩
   rw [Finset.sum_image fun a _ b _ h ↦ hinj h]
   simp only [TNLean.vectorPrefix]
-  refine (Finset.sum_nbij (fun r : Fin k ↦ (⟨r.1, lt_of_lt_of_le r.2 hk⟩ : Fin d))
-    (fun r _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, r.2⟩)
+  refine (Finset.sum_nbij (fun r : Fin k ↦ (⟨r.val, lt_of_lt_of_le r.isLt hk⟩ : Fin d))
+    (fun r _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, r.isLt⟩)
     (fun a _ b _ h ↦ Fin.ext (congrArg (Fin.val : Fin d → ℕ) h))
     (fun j hj ↦ ?_) (fun _ _ ↦ rfl)).symm
   simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hj
-  exact ⟨⟨j.1, hj⟩, Finset.mem_coe.mpr (Finset.mem_univ _), Fin.ext rfl⟩
+  exact ⟨⟨j.val, hj⟩, Finset.mem_coe.mpr (Finset.mem_univ _), Fin.ext rfl⟩
 
 private lemma decreasingSort_singularValues_of_isHermitian {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) :
@@ -459,11 +460,11 @@ private lemma kyFanNorm_diagonal_real (x : Fin d → ℝ) (k : ℕ) :
 /-! ### Wolf Theorem 8.2(2): Lidskii's upper and lower bounds -/
 
 private lemma sum_prefix_add_sum_suffix_le_abs (u : Fin d → ℝ) {p q : ℕ} (hpq : p + q ≤ d) :
-    (∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.1 < p), u i) +
-      (∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.1 < q), (-u j.rev)) ≤
+    (∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < p), u i) +
+      (∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.val < q), (-u j.rev)) ≤
       TNLean.vectorPrefix (TNLean.decreasingSort (fun i ↦ |u i|)) (p + q) := by
-  let S₁ : Finset (Fin d) := Finset.univ.filter fun i : Fin d ↦ i.1 < p
-  let S₂ : Finset (Fin d) := (Finset.univ.filter fun j : Fin d ↦ j.1 < q).image Fin.rev
+  let S₁ : Finset (Fin d) := Finset.univ.filter fun i : Fin d ↦ i.val < p
+  let S₂ : Finset (Fin d) := (Finset.univ.filter fun j : Fin d ↦ j.val < q).image Fin.rev
   have hdisj : Disjoint S₁ S₂ := by
     rw [Finset.disjoint_left]
     intro i hi₁ hi₂
@@ -476,10 +477,10 @@ private lemma sum_prefix_add_sum_suffix_le_abs (u : Fin d → ℝ) {p q : ℕ} (
   have hcard₂ : S₂.card = q := by
     rw [Finset.card_image_of_injective _ Fin.rev_injective]
     exact card_filter_lt (by omega)
-  have hsum₂ : ∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.1 < q), (-u j.rev) =
+  have hsum₂ : ∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.val < q), (-u j.rev) =
       ∑ i ∈ S₂, (-u i) := by
     rw [Finset.sum_image fun a _ b _ h ↦ Fin.rev_injective h]
-  calc (∑ i ∈ S₁, u i) + (∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.1 < q), (-u j.rev))
+  calc (∑ i ∈ S₁, u i) + (∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.val < q), (-u j.rev))
       = (∑ i ∈ S₁, u i) + (∑ i ∈ S₂, (-u i)) := by rw [hsum₂]
     _ ≤ (∑ i ∈ S₁, |u i|) + (∑ i ∈ S₂, |u i|) :=
         add_le_add (Finset.sum_le_sum fun i _ ↦ le_abs_self _)
@@ -528,7 +529,7 @@ theorem IsUnitarilyInvariantNorm.sub_le_diagonal_decreasingSort_sub_increasingSo
     · refine Finset.sum_congr rfl fun i hi ↦
         abs_of_neg (lt_of_not_ge (Finset.mem_filter.mp hi).2)
   have hpart₁ : ∑ i ∈ S₁, lamAB i ≤
-      ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.1 < S₁.card), (lamA i - lamB i.rev) := by
+      ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < S₁.card), (lamA i - lamB i.rev) := by
     have h1 := sum_subset_le_vectorPrefix lamAB (S := S₁)
     rw [TNLean.decreasingSort_eq_self (TNLean.antitone_decreasingSort hAB.eigenvalues)] at h1
     have h2 : TNLean.vectorPrefix lamAB S₁.card ≤
@@ -543,7 +544,7 @@ theorem IsUnitarilyInvariantNorm.sub_le_diagonal_decreasingSort_sub_increasingSo
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [decreasingSort_eigenvalues_neg hB i, sub_eq_add_neg]
   have hpart₂ : ∑ i ∈ S₂, (-lamAB i) ≤
-      ∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.1 < S₂.card), (-(lamA j.rev - lamB j)) := by
+      ∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.val < S₂.card), (-(lamA j.rev - lamB j)) := by
     have h1 := sum_subset_le_vectorPrefix (fun i ↦ -lamAB i) (S := S₂)
     have hsort : TNLean.decreasingSort (fun i ↦ -lamAB i) =
         TNLean.decreasingSort hAB.neg.eigenvalues := by
@@ -567,11 +568,11 @@ theorem IsUnitarilyInvariantNorm.sub_le_diagonal_decreasingSort_sub_increasingSo
     rw [decreasingSort_eigenvalues_neg hA j]; ring
   calc ∑ i ∈ S, |lamAB i|
       = (∑ i ∈ S₁, lamAB i) + (∑ i ∈ S₂, (-lamAB i)) := hsum_split
-    _ ≤ (∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.1 < S₁.card), (lamA i - lamB i.rev)) +
-        (∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.1 < S₂.card),
+    _ ≤ (∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < S₁.card), (lamA i - lamB i.rev)) +
+        (∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.val < S₂.card),
           (-(lamA j.rev - lamB j.rev.rev))) := by
         have hpart₂' : ∑ i ∈ S₂, (-lamAB i) ≤
-            ∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.1 < S₂.card),
+            ∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.val < S₂.card),
               (-(lamA j.rev - lamB j.rev.rev)) := by
           simpa only [Fin.rev_rev] using hpart₂
         exact add_le_add hpart₁ hpart₂'
@@ -602,7 +603,7 @@ private theorem IsHermitian.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix_o
     rw [Finset.sum_sub_distrib, htr_sum _ (hH.add hP.isHermitian), htr_sum _ hH,
       Matrix.trace_add, Complex.add_re, add_sub_cancel_left]
     simp only [TNLean.vectorPrefix, Finset.card_univ, Fintype.card_fin]
-    rw [Finset.filter_true_of_mem fun i _ ↦ i.2, htr_sum _ hP.isHermitian]
+    rw [Finset.filter_true_of_mem fun i _ ↦ i.isLt, htr_sum _ hP.isHermitian]
   · have hIlt : I.card < d := lt_of_le_of_ne (by simpa using Finset.card_le_univ I) hId
     set p : ℕ := I.card
     set t : ℝ := TNLean.decreasingSort hP.isHermitian.eigenvalues ⟨p, hIlt⟩
@@ -649,7 +650,7 @@ private theorem IsHermitian.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix_o
           (fun x : ℝ ↦ max (x - t) 0) hmono j
       rw [← htr_sum R hR.isHermitian]
       simp_rw [hR_eig]
-      let S : Finset (Fin d) := Finset.univ.filter fun j : Fin d ↦ j.1 < p
+      let S : Finset (Fin d) := Finset.univ.filter fun j : Fin d ↦ j.val < p
       rw [← Finset.sum_add_sum_compl S]
       have hS1 : ∑ j ∈ S, max (TNLean.decreasingSort hP.isHermitian.eigenvalues j - t) 0 =
           TNLean.vectorPrefix (TNLean.decreasingSort hP.isHermitian.eigenvalues) p -
@@ -798,8 +799,8 @@ theorem IsUnitarilyInvariantNorm.diagonal_sub_decreasingSort_le
               (hA.add hCm.isHermitian) hB_le i) _
       _ ≤ TNLean.vectorPrefix (TNLean.decreasingSort hCm.isHermitian.eigenvalues) S₂.card :=
           hA.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix_of_posSemidef hCm S₂
-  let T₁ : Finset (Fin d) := Finset.univ.filter fun i : Fin d ↦ i.1 < S₁.card
-  let T₂ : Finset (Fin d) := (Finset.univ.filter fun j : Fin d ↦ j.1 < S₂.card).image Fin.rev
+  let T₁ : Finset (Fin d) := Finset.univ.filter fun i : Fin d ↦ i.val < S₁.card
+  let T₂ : Finset (Fin d) := (Finset.univ.filter fun j : Fin d ↦ j.val < S₂.card).image Fin.rev
   have hTdisj : Disjoint T₁ T₂ := by
     rw [Finset.disjoint_left]
     intro i hi₁ hi₂

@@ -15,7 +15,6 @@ import QICLean.Channel.PartialTrace.ConditionalSkewStrip
 import QICLean.Channel.PartialTrace.MarginalPhaseFaithful
 import QICLean.Channel.PartialTrace.MarginalPhaseSetup
 import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
-import QICLean.Channel.PartialTrace.PartialTrace
 import QICLean.Channel.PartialTrace.PartialTraceDomination
 import QICLean.Channel.PartialTrace.ProductReferenceDensityError
 import QICLean.Channel.PartialTrace.ProtocolDensityError

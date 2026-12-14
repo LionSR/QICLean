@@ -92,7 +92,7 @@ private theorem trace_mul_re_eq_sum_eigenbasis_inner
         hρ.eigenvalues k := by
   rw [hρ.trace_mul_re_eq_sum_eigenbasis Q]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  congr 2
+  apply congrArg (fun z : ℂ ↦ z.re * hρ.eigenvalues k)
   rw [PiLp.inner_apply]
   simp only [Matrix.mul_apply, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply,
     Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, hρ.eigenvectorUnitary_apply,

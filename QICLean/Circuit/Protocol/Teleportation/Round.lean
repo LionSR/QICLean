@@ -100,15 +100,15 @@ private theorem pairwiseDisjoint_toFinset :
 
 /-- The member of the list whose cell is `b`. -/
 private noncomputable def index (b : (l.map key).toFinset) : ι :=
-  (exists_of_mem_cells l key b.2).choose
+  (exists_of_mem_cells l key b.property).choose
 
 omit [Fintype S] [DecidableEq S] in
 private theorem index_mem (b : (l.map key).toFinset) : index l key b ∈ l :=
-  (exists_of_mem_cells l key b.2).choose_spec.1
+  (exists_of_mem_cells l key b.property).choose_spec.1
 
 omit [Fintype S] [DecidableEq S] in
 private theorem key_index (b : (l.map key).toFinset) : key (index l key b) = b :=
-  (exists_of_mem_cells l key b.2).choose_spec.2
+  (exists_of_mem_cells l key b.property).choose_spec.2
 
 include hG in
 private theorem mem_supportedOperators_index (b : (l.map key).toFinset) :
@@ -621,7 +621,7 @@ theorem isImplementationOn_round (u : UnitaryCircuit Γ (Qudits S d))
       ⟨((d : ℂ) ^ hs.length)⁻¹, fun v hv' ↦ ?_⟩
   set z := extendOutcome hs m
   have hm : m = fun i : {i // i ∈ measuredSites hs} ↦ z i :=
-    funext fun i ↦ by simp [z, extendOutcome, i.2]
+    funext fun i ↦ by simp [z, extendOutcome, i.property]
   have hstar :
       piKronecker (fun i ↦ star (chainFrame hs z i)) * piKronecker (chainFrame hs z) = 1 := by
     rw [piKronecker_mul]

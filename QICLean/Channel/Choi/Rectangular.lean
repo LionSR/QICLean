@@ -258,12 +258,6 @@ theorem choiMatrix_injective :
   have h := congrArg mapOfChoiMatrix hTS
   simpa [mapOfChoiMatrix_choiMatrix] using h
 
-/-- Equality of Choi matrices implies equality of maps. -/
-theorem eq_of_choiMatrix_eq
-    {T S : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hTS : choiMatrix T = choiMatrix S) : T = S :=
-  choiMatrix_injective hTS
-
 end MutualInverse
 
 /-! ### The trace-pairing formula -/
@@ -576,8 +570,7 @@ private theorem sum_omegaSlice_diag (hd : 0 < d) :
 preserves the trace. -/
 theorem traceAdjointMap_one_eq_one_iff_tracePreserving
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
-    Matrix.traceAdjointMap T 1 = 1 ↔
-      ∀ X : Matrix (Fin d) (Fin d) ℂ, (T X).trace = X.trace := by
+    Matrix.traceAdjointMap T 1 = 1 ↔ IsTracePreservingMap T := by
   constructor
   · intro h X
     have h1 : (T X).trace = ((Matrix.traceAdjointMap T 1) * X).trace := by
@@ -669,7 +662,7 @@ theorem traceLeft_choiMatrix
 trace — equivalently `T*(𝟙) = 𝟙` — if and only if `tr_A(τ) = 𝟙_d/d`. -/
 theorem tracePreserving_iff_traceLeft_choiMatrix
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
-    (∀ X : Matrix (Fin d) (Fin d) ℂ, (T X).trace = X.trace) ↔
+    IsTracePreservingMap T ↔
       Matrix.traceLeft (choiMatrix T) =
         (1 / (d : ℂ)) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
   have hdne : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)

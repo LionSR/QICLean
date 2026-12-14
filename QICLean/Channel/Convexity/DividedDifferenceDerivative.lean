@@ -101,6 +101,7 @@ end SpectralBounds
 
 section LoewnerPositivity
 
+set_option linter.longDeclaration false in
 /-- If `g` is `C^4` on an open convex set `I ⊆ ℝ` and every finite Loewner matrix
 `(dividedDiff g (lam i) (lam j))` for points in `I` is positive semidefinite, then `g` is
 operator monotone on `I`. -/
@@ -209,10 +210,10 @@ theorem isOperatorMonotoneOn_of_loewnerMatrix_posSemidef {I : Set ℝ} (hI_open 
     have hL_psd : L.PosSemidef := hloew m μ (fun i ↦ hIcc_sub (hμ_mem i))
     have hU_mul_U' : U * Uᴴ = 1 := by
       simpa [U, star_eq_conjTranspose] using Unitary.mul_star_self_of_mem
-        hCt_herm.eigenvectorUnitary.2
+        hCt_herm.eigenvectorUnitary.property
     have hU'_mul_U : Uᴴ * U = 1 := by
       simpa [U, star_eq_conjTranspose] using Unitary.star_mul_self_of_mem
-        hCt_herm.eigenvectorUnitary.2
+        hCt_herm.eigenvectorUnitary.property
     have hconj_eq : Uᴴ * F' t * U = L ⊙ Htilde := by
       let Φ : Matrix (Fin m) (Fin m) ℂ →L[ℂ] Matrix (Fin m) (Fin m) ℂ :=
         LinearMap.toContinuousLinearMap
@@ -405,6 +406,7 @@ private theorem smul_le_algebraMap_abs_mul_norm {ι : Type*} [Fintype ι] [Decid
     rw [Algebra.algebraMap_eq_smul_one, smul_neg, neg_smul, neg_neg, smul_smul] at hneg
     exact hneg
 
+set_option linter.longDeclaration false in
 /-- **Kraus's theorem:** If `f` is `C^5` and operator convex on an open convex set `I ⊆ ℝ`
 containing `0` with `f 0 = 0`, then `x ↦ dividedDiff f x 0` is operator monotone on `I`. -/
 theorem isOperatorMonotoneOn_div_of_isOperatorConvexOn {I : Set ℝ} (hI_open : IsOpen I)

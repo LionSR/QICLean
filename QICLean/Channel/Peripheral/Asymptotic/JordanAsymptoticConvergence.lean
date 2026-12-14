@@ -129,7 +129,7 @@ private theorem l2_opNNNorm_subperipheralJordanMatrix_pow {K : ℕ}
     · rw [ite_eq_left hlt]
       exact Finset.le_sup (f := fun i ↦ ‖jordanBlock (D i) (a i) ^ n‖₊)
         (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hlt⟩)
-    · rw [ite_eq_right hlt, zero_pow hn.ne', nnnorm_zero]
+    · rw [ite_eq_right hlt, zero_pow hn.ne', nnNorm_zero]
       exact bot_le
   · refine Finset.sup_le fun i hi ↦ ?_
     have hlt : ‖a i‖ < 1 := (Finset.mem_filter.mp hi).2
@@ -141,25 +141,25 @@ private theorem l2_opNNNorm_subperipheralJordanMatrix_pow {K : ℕ}
 
 private theorem finset_filter_sup_eq_subtype_sup {α : Type*} [Fintype α]
     (p : α → Prop) [DecidablePred p] (g : α → NNReal) :
-    (Finset.univ.filter p).sup g = Finset.univ.sup (fun i : {x : α // p x} ↦ g i.1) := by
+    (Finset.univ.filter p).sup g = Finset.univ.sup (fun i : {x : α // p x} ↦ g i.val) := by
   apply le_antisymm
   · refine Finset.sup_le fun i hi ↦ ?_
-    exact Finset.le_sup (f := fun j : {x : α // p x} ↦ g j.1)
+    exact Finset.le_sup (f := fun j : {x : α // p x} ↦ g j.val)
       (Finset.mem_univ ⟨i, (Finset.mem_filter.mp hi).2⟩)
   · refine Finset.sup_le fun i _ ↦ ?_
-    exact Finset.le_sup (f := g) (Finset.mem_filter.mpr ⟨Finset.mem_univ i.1, i.2⟩)
+    exact Finset.le_sup (f := g) (Finset.mem_filter.mpr ⟨Finset.mem_univ i.val, i.property⟩)
 
 private theorem l2_opNorm_subperipheralJordanMatrix_pow_eq_directSum {K : ℕ}
     (D : Fin K → ℕ) (a : Fin K → ℂ) (e : ι ≃ Σ i : Fin K, Fin (D i))
     {n : ℕ} (hn : 0 < n) :
     ‖subperipheralJordanMatrix D a e ^ n‖ =
       ‖jordanBlockDirectSum
-        (fun i : {i : Fin K // ‖a i‖ < 1} ↦ D i.1)
-        (fun i : {i : Fin K // ‖a i‖ < 1} ↦ a i.1) ^ n‖ := by
+        (fun i : {i : Fin K // ‖a i‖ < 1} ↦ D i.val)
+        (fun i : {i : Fin K // ‖a i‖ < 1} ↦ a i.val) ^ n‖ := by
   have hnn : ‖subperipheralJordanMatrix D a e ^ n‖₊ =
       ‖jordanBlockDirectSum
-        (fun i : {i : Fin K // ‖a i‖ < 1} ↦ D i.1)
-        (fun i : {i : Fin K // ‖a i‖ < 1} ↦ a i.1) ^ n‖₊ := by
+        (fun i : {i : Fin K // ‖a i‖ < 1} ↦ D i.val)
+        (fun i : {i : Fin K // ‖a i‖ < 1} ↦ a i.val) ^ n‖₊ := by
     rw [l2_opNNNorm_subperipheralJordanMatrix_pow D a e hn,
       l2_opNNNorm_jordanBlockDirectSum_pow]
     exact finset_filter_sup_eq_subtype_sup (fun i : Fin K ↦ ‖a i‖ < 1)
@@ -225,9 +225,9 @@ private theorem transferMatrix_toLin'_sub_smul_pow_vecLinearEquiv
   induction m with
   | zero => rfl
   | succ k ih =>
-    rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply, ih]
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
-      Matrix.toLin'_apply, map_sub, map_smul]
+    rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih]
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, map_sub, map_smul]
     exact congrArg (· - lam • vecLinearEquiv D _) (transferMatrix_mulVec_eq T _)
 
 private theorem mem_genEigenspace_transferMatrix_iff
@@ -294,7 +294,8 @@ private theorem forall_maxGenEigenspace_eq_eigenspace_transferMatrix_iff
       vecLinearEquiv D X ∈ Module.End.eigenspace (transferMatrix T).toLin' lam ↔
         X ∈ T.eigenspace lam := by
     intro lam X
-    rw [Module.End.mem_eigenspace_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply]
     have hmul : transferMatrix T *ᵥ vecLinearEquiv D X = vecLinearEquiv D (T X) :=
       transferMatrix_mulVec_eq T X
     rw [hmul, ← map_smul]
@@ -336,7 +337,7 @@ private theorem toLin'_sub_smul_pow_apply {ι : Type*} [Fintype ι] [DecidableEq
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, pow_succ', ← Matrix.mulVec_mulVec]
+    rw [pow_succ', mul_apply_eq_comp, ih, pow_succ', ← Matrix.mulVec_mulVec]
     change X *ᵥ (((X - lam • 1) ^ m) *ᵥ v) - lam • (((X - lam • 1) ^ m) *ᵥ v) =
       (X - lam • 1) *ᵥ (((X - lam • 1) ^ m) *ᵥ v)
     rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
@@ -556,10 +557,10 @@ private theorem exists_maximal_subperipheral_block
     (hT : transferMatrix T = P * (jordanBlockDirectSum D_b a).submatrix e e * Q)
     (hne : T.subperipheralSpectrum.Nonempty) :
     ∃ k : {i : Fin K // ‖a i‖ < 1},
-      ‖a k.1‖ = T.subperipheralModulus ∧
-      D_b k.1 = T.subperipheralMaxJordanDim ∧
-      (∀ i : {i : Fin K // ‖a i‖ < 1}, ‖a i.1‖ ≤ ‖a k.1‖) ∧
-      (∀ i : {i : Fin K // ‖a i‖ < 1}, ‖a i.1‖ = ‖a k.1‖ → D_b i.1 ≤ D_b k.1) := by
+      ‖a k.val‖ = T.subperipheralModulus ∧
+      D_b k.val = T.subperipheralMaxJordanDim ∧
+      (∀ i : {i : Fin K // ‖a i‖ < 1}, ‖a i.val‖ ≤ ‖a k.val‖) ∧
+      (∀ i : {i : Fin K // ‖a i‖ < 1}, ‖a i.val‖ = ‖a k.val‖ → D_b i.val ≤ D_b k.val) := by
   obtain ⟨z, hz, hz_norm, hz_dim⟩ :=
     T.exists_mem_subperipheralSpectrum_maxGenEigenspaceIndex_eq hne
   have hz_mat : Module.End.HasEigenvalue (transferMatrix T).toLin' z :=
@@ -572,31 +573,33 @@ private theorem exists_maximal_subperipheral_block
   have hai₀ : a i₀ = z := (Finset.mem_filter.mp hi₀_mem).2
   have hlt₀ : ‖a i₀‖ < 1 := by rw [hai₀]; exact hz.2
   have hD₀ : D_b i₀ = T.subperipheralMaxJordanDim := by
-    rw [← hz_dim, ← maxGenEigenspaceIndex_transferMatrix_eq T z,
+    rw [← hz_dim, ← maxGenEigenspaceIndex_transferMatrix_eq T z, Matrix.toLin'_apply',
       maxGenEigenspaceIndex_eq_sup_jordanBlock_dim D_b a e P Q (transferMatrix T) hPQ hQP hT z,
       hi₀_sup]
   refine ⟨⟨i₀, hlt₀⟩, by rw [hai₀, hz_norm], hD₀, ?_, ?_⟩
   · intro i
-    have hi_eig : T.HasEigenvalue (a i.1) := by
+    have hi_eig : T.HasEigenvalue (a i.val) := by
       rw [transferMatrix_hasEigenvalue_iff]
       exact (hasEigenvalue_iff_exists_jordanBlock D_b a e hD_b P Q
-        (transferMatrix T) hPQ hQP hT (a i.1)).mpr ⟨i.1, rfl⟩
+        (transferMatrix T) hPQ hQP hT (a i.val)).mpr ⟨i.val, rfl⟩
     rw [hai₀, hz_norm]
-    exact T.norm_le_subperipheralModulus ⟨hi_eig, i.2⟩
+    exact T.norm_le_subperipheralModulus ⟨hi_eig, i.property⟩
   · intro i hi_norm
-    have hi_eig : T.HasEigenvalue (a i.1) := by
+    have hi_eig : T.HasEigenvalue (a i.val) := by
       rw [transferMatrix_hasEigenvalue_iff]
       exact (hasEigenvalue_iff_exists_jordanBlock D_b a e hD_b P Q
-        (transferMatrix T) hPQ hQP hT (a i.1)).mpr ⟨i.1, rfl⟩
-    have hi_norm_μ : ‖a i.1‖ = T.subperipheralModulus := by
+        (transferMatrix T) hPQ hQP hT (a i.val)).mpr ⟨i.val, rfl⟩
+    have hi_norm_μ : ‖a i.val‖ = T.subperipheralModulus := by
       rwa [hai₀, hz_norm] at hi_norm
-    have h1 : D_b i.1 ≤ Module.End.maxGenEigenspaceIndex (transferMatrix T).toLin' (a i.1) := by
-      rw [maxGenEigenspaceIndex_eq_sup_jordanBlock_dim D_b a e P Q (transferMatrix T)
-        hPQ hQP hT (a i.1)]
-      exact Finset.le_sup (f := D_b) (Finset.mem_filter.mpr ⟨Finset.mem_univ i.1, rfl⟩)
+    have h1 : D_b i.val ≤ Module.End.maxGenEigenspaceIndex (transferMatrix T).toLin' (a i.val) := by
+      rw [Matrix.toLin'_apply',
+        maxGenEigenspaceIndex_eq_sup_jordanBlock_dim D_b a e P Q (transferMatrix T)
+          hPQ hQP hT (a i.val)]
+      exact Finset.le_sup (f := D_b) (Finset.mem_filter.mpr ⟨Finset.mem_univ i.val, rfl⟩)
     rw [maxGenEigenspaceIndex_transferMatrix_eq] at h1
     rw [hD₀]
-    exact h1.trans (T.maxGenEigenspaceIndex_le_subperipheralMaxJordanDim ⟨hi_eig, i.2⟩ hi_norm_μ)
+    exact h1.trans (T.maxGenEigenspaceIndex_le_subperipheralMaxJordanDim ⟨hi_eig,
+      i.property⟩ hi_norm_μ)
 
 /-! ### Wolf Equations (8.106) and (8.107) for positive subperipheral modulus -/
 
@@ -625,10 +628,10 @@ theorem IsPositiveMap.le_l2_opNorm_pow_sub_peripheralWeightedProjection_explicit
   have hb :=
     hPos.l2_opNorm_pow_sub_peripheralWeightedProjection_jordanConditionNumber_bounds
       hTP D_b a e hD_b P Q hPQ hQP hT hn_pos
-  have : ∀ i : {i : Fin K // ‖a i‖ < 1}, NeZero (D_b i.1) := fun i ↦ ⟨(hD_b i.1).ne'⟩
+  have : ∀ i : {i : Fin K // ‖a i‖ < 1}, NeZero (D_b i.val) := fun i ↦ ⟨(hD_b i.val).ne'⟩
   have hblock_lb := le_l2_opNorm_jordanBlockDirectSum_pow_polynomial
-    (fun i : {i : Fin K // ‖a i‖ < 1} ↦ D_b i.1)
-    (fun i : {i : Fin K // ‖a i‖ < 1} ↦ a i.1) k (by rwa [hk_norm]) n (by rwa [hk_dim])
+    (fun i : {i : Fin K // ‖a i‖ < 1} ↦ D_b i.val)
+    (fun i : {i : Fin K // ‖a i‖ < 1} ↦ a i.val) k (by rwa [hk_norm]) n (by rwa [hk_dim])
   rw [← l2_opNorm_subperipheralJordanMatrix_pow_eq_directSum D_b a e hn_pos, hk_norm, hk_dim]
     at hblock_lb
   have : Nonempty (Fin D × Fin D) := ⟨(0, 0)⟩
@@ -687,15 +690,15 @@ theorem IsPositiveMap.exists_pos_le_l2_opNorm_pow_sub_peripheralWeightedProjecti
     have hb :=
       hPos.l2_opNorm_pow_sub_peripheralWeightedProjection_jordanConditionNumber_bounds
         hTP D_b a e hD_b P Q hPQ hQP hT hn_pos
-    have : ∀ i : {i : Fin K // ‖a i‖ < 1}, NeZero (D_b i.1) := fun i ↦ ⟨(hD_b i.1).ne'⟩
+    have : ∀ i : {i : Fin K // ‖a i‖ < 1}, NeZero (D_b i.val) := fun i ↦ ⟨(hD_b i.val).ne'⟩
     have hdiag : T.subperipheralModulus ^ n ≤ ‖subperipheralJordanMatrix D_b a e ^ n‖ := by
       rw [l2_opNorm_subperipheralJordanMatrix_pow_eq_directSum D_b a e hn_pos, ← hk_norm]
-      have h0 : ‖a k.1‖ ^ n ≤ ‖jordanBlock (D_b k.1) (a k.1) ^ n‖ := by
-        simpa using le_l2_opNorm_jordanBlock_pow (D_b k.1) (a k.1) n 0 (Nat.zero_le _)
+      have h0 : ‖a k.val‖ ^ n ≤ ‖jordanBlock (D_b k.val) (a k.val) ^ n‖ := by
+        simpa using le_l2_opNorm_jordanBlock_pow (D_b k.val) (a k.val) n 0 (Nat.zero_le _)
       refine h0.trans ?_
       rw [jordanBlockDirectSum, ← blockDiagonal'_pow]
       exact l2_opNorm_block_le_blockDiagonal'
-        (fun i : {i : Fin K // ‖a i‖ < 1} ↦ jordanBlock (D_b i.1) (a i.1) ^ n) k
+        (fun i : {i : Fin K // ‖a i‖ < 1} ↦ jordanBlock (D_b i.val) (a i.val) ^ n) k
     have hlb_n : (jordanConditionNumber (transferMatrix T))⁻¹ * T.subperipheralModulus ^ n ≤
         ‖transferMatrix T ^ n - transferMatrix T.peripheralWeightedProjection ^ n‖ :=
       (mul_le_mul_of_nonneg_left hdiag (inv_nonneg.mpr hκ_pos.le)).trans hb.1
@@ -732,10 +735,10 @@ theorem IsPositiveMap.exists_pos_l2_opNorm_pow_sub_peripheralWeightedProjection_
     exists_jordanNormalForm (transferMatrix T)
   obtain ⟨k, hk_norm, hk_dim, hk_mod, hk_maxdim⟩ :=
     exists_maximal_subperipheral_block D_b a e hD_b P Q hPQ hQP hT hne
-  have : ∀ i : {i : Fin K // ‖a i‖ < 1}, NeZero (D_b i.1) := fun i ↦ ⟨(hD_b i.1).ne'⟩
+  have : ∀ i : {i : Fin K // ‖a i‖ < 1}, NeZero (D_b i.val) := fun i ↦ ⟨(hD_b i.val).ne'⟩
   obtain ⟨C, hC_pos, hC_bound⟩ := exists_pos_jordanBlockDirectSum_pow_le_polynomial
-    (fun i : {i : Fin K // ‖a i‖ < 1} ↦ D_b i.1)
-    (fun i : {i : Fin K // ‖a i‖ < 1} ↦ a i.1) k
+    (fun i : {i : Fin K // ‖a i‖ < 1} ↦ D_b i.val)
+    (fun i : {i : Fin K // ‖a i‖ < 1} ↦ a i.val) k
     hk_mod hk_maxdim (by rwa [hk_norm]) (by rw [hk_norm]; exact T.subperipheralModulus_le_one)
   have : Nonempty (Fin D × Fin D) := ⟨(0, 0)⟩
   have hκ_pos : 0 < jordanConditionNumber (transferMatrix T) :=
@@ -794,25 +797,25 @@ theorem
   have hb :=
     hPos.l2_opNorm_pow_sub_peripheralWeightedProjection_jordanConditionNumber_bounds
       hTP D_b a e hD_b P Q hPQ hQP hT hn_pos
-  have : ∀ i : {i : Fin K // ‖a i‖ < 1}, NeZero (D_b i.1) := fun i ↦ ⟨(hD_b i.1).ne'⟩
+  have : ∀ i : {i : Fin K // ‖a i‖ < 1}, NeZero (D_b i.val) := fun i ↦ ⟨(hD_b i.val).ne'⟩
   have hJ_zero : ‖subperipheralJordanMatrix D_b a e ^ n‖ = 0 := by
     rw [l2_opNorm_subperipheralJordanMatrix_pow_eq_directSum D_b a e hn_pos]
     by_cases hne : T.subperipheralSpectrum.Nonempty
     · obtain ⟨k, hk_norm, hk_dim, hk_mod, hk_maxdim⟩ :=
         exists_maximal_subperipheral_block D_b a e hD_b P Q hPQ hQP hT hne
       rw [jordanBlockDirectSum_pow_eq_zero_of_maximal_zero
-        (fun i : {i : Fin K // ‖a i‖ < 1} ↦ D_b i.1)
-        (fun i : {i : Fin K // ‖a i‖ < 1} ↦ a i.1) k
+        (fun i : {i : Fin K // ‖a i‖ < 1} ↦ D_b i.val)
+        (fun i : {i : Fin K // ‖a i‖ < 1} ↦ a i.val) k
         hk_mod hk_maxdim (by rw [hk_norm, hμ]) n (by rwa [hk_dim]), norm_zero]
     · have hempty : IsEmpty {i : Fin K // ‖a i‖ < 1} := by
-        refine ⟨fun i ↦ hne ⟨a i.1, ?_, i.2⟩⟩
+        refine ⟨fun i ↦ hne ⟨a i.val, ?_, i.property⟩⟩
         rw [transferMatrix_hasEigenvalue_iff]
         exact (hasEigenvalue_iff_exists_jordanBlock D_b a e hD_b P Q
-          (transferMatrix T) hPQ hQP hT (a i.1)).mpr ⟨i.1, rfl⟩
+          (transferMatrix T) hPQ hQP hT (a i.val)).mpr ⟨i.val, rfl⟩
       have hpow0 :
           jordanBlockDirectSum
-            (fun i : {i : Fin K // ‖a i‖ < 1} ↦ D_b i.1)
-            (fun i : {i : Fin K // ‖a i‖ < 1} ↦ a i.1) ^ n = 0 := by
+            (fun i : {i : Fin K // ‖a i‖ < 1} ↦ D_b i.val)
+            (fun i : {i : Fin K // ‖a i‖ < 1} ↦ a i.val) ^ n = 0 := by
         ext x _
         exact hempty.elim x.1
       rw [hpow0, norm_zero]

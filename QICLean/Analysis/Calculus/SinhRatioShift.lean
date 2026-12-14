@@ -109,6 +109,20 @@ theorem densityDenom_half_ne_zero (hs : s ∈ Ioo (0 : ℝ) (1 / 2)) {w : ℂ}
   rw [h, norm_zero] at this
   nlinarith [Real.cosh_pos (2 * π * w.re)]
 
+private theorem continuous_shifted_fourierIntegrand {σ : ℝ}
+    (hs : s ∈ Ioo (0 : ℝ) (1 / 2)) (z : ℝ) (hσ : |σ| ≤ s / 2) :
+    Continuous (fun x : ℝ ↦ fourierIntegrand (s / 2) z ((x : ℂ) + σ * I)) := by
+  let shift : ℝ → ℂ := fun x ↦ (x : ℂ) + σ * I
+  have hshift : Continuous shift := Complex.continuous_ofReal.add continuous_const
+  have hnum : Continuous (fun x ↦ fourierNumer (s / 2) z (shift x)) :=
+    (differentiable_fourierNumer (s / 2) z).continuous.comp hshift
+  have hden : Continuous (fun x ↦ densityDenom (s / 2) (shift x)) :=
+    (differentiable_densityDenom (s / 2)).continuous.comp hshift
+  have hne (x : ℝ) : densityDenom (s / 2) (shift x) ≠ 0 :=
+    densityDenom_half_ne_zero hs (by simpa [shift] using hσ)
+  simp only [fourierIntegrand_eq_div]
+  exact hnum.div hden hne
+
 /-- **Contour shift without poles.** For `|σ| ≤ s/2` and real `z`,
 `∫ e^{iuz} m_{s/2}(u + iσ) du = e^{σz} g_{s/2}(z)`.
 
@@ -134,11 +148,8 @@ theorem integral_exp_mul_sinhRatioDensity_shift (hs : s ∈ Ioo (0 : ℝ) (1 / 2
     funext (fourierIntegrand_eq_div (s / 2) z)
   -- Integrability of the shifted integrand.
   have hint₀ : Integrable fun x : ℝ ↦ f ((x : ℂ) + σ * I) := by
-    have hcont : Continuous fun x : ℝ ↦ f ((x : ℂ) + σ * I) := by
-      rw [hfdiv]
-      refine Continuous.div (hdiff.continuous.comp (by fun_prop))
-        ((differentiable_densityDenom _).continuous.comp (by fun_prop)) fun x ↦ ?_
-      exact densityDenom_half_ne_zero hs (hstrip x σ le_rfl)
+    have hcont : Continuous (fun x : ℝ ↦ f ((x : ℂ) + σ * I)) :=
+      continuous_shifted_fourierIntegrand hs z hσ
     refine ((Real.integrable_sinhRatioDensity (by norm_num : (1 / 4 : ℝ) ∈ Ioo 0 (1 / 2))).const_mul
       K).mono' hcont.aestronglyMeasurable (Eventually.of_forall fun x ↦ hbound x σ le_rfl)
   have hint : Integrable fun x : ℝ ↦ f x := integrable_fourierIntegrand hs2 z

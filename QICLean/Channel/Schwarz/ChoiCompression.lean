@@ -554,20 +554,13 @@ theorem exists_compression_of_vector [NeZero D]
   refine ⟨X, hvec, ?_⟩
   simpa [hvec] using (compressedOmegaVector_schmidtRank_eq_rank (X := X)).symm
 
-/-- Square specialization of `exists_compression_of_vector`. -/
-theorem exists_squareCompression_of_vector [NeZero D]
-    (ψ : Fin D × Fin D → ℂ) :
-    ∃ X : Matrix (Fin D) (Fin D) ℂ,
-      compressedOmegaVector X = ψ ∧ X.rank = Matrix.schmidtRank ψ :=
-  exists_compression_of_vector ψ
-
 /-- For `D > 0`, a square bipartite vector with Schmidt rank at most `r` has a
 square right-factor matrix representative of rank at most `r`. -/
 theorem exists_squareCompression_of_hasSchmidtRankLE [NeZero D]
     {r : ℕ} {ψ : Fin D × Fin D → ℂ} (hψ : Matrix.HasSchmidtRankLE r ψ) :
     ∃ X : Matrix (Fin D) (Fin D) ℂ,
       compressedOmegaVector X = ψ ∧ X.rank ≤ r := by
-  obtain ⟨X, hXvec, hXrank⟩ := exists_squareCompression_of_vector (D := D) ψ
+  obtain ⟨X, hXvec, hXrank⟩ := exists_compression_of_vector ψ
   exact ⟨X, hXvec, hXrank.trans_le hψ⟩
 
 /-- Wolf's square-matrix parametrization of bounded Schmidt-rank vectors.

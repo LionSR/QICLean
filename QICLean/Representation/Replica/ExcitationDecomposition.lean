@@ -62,7 +62,7 @@ private theorem cfc_mul_of_mul_eq_smul {D R : Matrix A A ℂ}
       (f r : ℂ) • (star (hD.eigenvectorUnitary : Matrix A A ℂ) * R) := by
     ext i j
     have hij := congrArg (fun M : Matrix A A ℂ ↦ M i j) hR'
-    simp only [mul_assoc, diagonal_mul, smul_apply, smul_eq_mul] at hij ⊢
+    simp only [mul_assoc, diagonal_mul, Matrix.smul_apply, smul_eq_mul] at hij ⊢
     rcases mul_eq_mul_right_iff.mp hij with heig | hzero
     · exact congrArg
         (fun x : ℝ ↦ (f x : ℂ) * (star (hD.eigenvectorUnitary : Matrix A A ℂ) * R) i j)
@@ -102,8 +102,8 @@ OpenAI area-law manuscript, `comparator:defect-mass`, lines 441–456. -/
 theorem sum_replicaExcitationProjection (Ω : A → ℂ) (k : ℕ) :
     ∑ B : Finset (Fin k), replicaExcitationProjection Ω k B = 1 := by
   ext x y
-  simp only [sum_apply, replicaExcitationProjection, piKronecker_apply,
-    Matrix.ite_apply, sub_apply]
+  simp only [Matrix.sum_apply, replicaExcitationProjection, piKronecker_apply,
+    Matrix.ite_apply, Matrix.sub_apply]
   simp only [Finset.prod_ite, Finset.filter_mem_eq_inter, Finset.univ_inter,
     Finset.filter_notMem_eq_sdiff, ← Finset.compl_eq_univ_sdiff, ← Fintype.prod_add,
     sub_add_cancel]
@@ -121,7 +121,7 @@ private theorem single_copy_mul_piKronecker {k : ℕ} (i : Fin k)
     by_cases hji : j = i
     all_goals simp [hji, hc]
   ext x y
-  simp only [piKronecker_apply, hfactor, smul_apply, smul_eq_mul,
+  simp only [piKronecker_apply, hfactor, Matrix.smul_apply, smul_eq_mul,
     Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.mem_univ, ite_true]
 
 /-- The excitation count equals the cardinality on each actual sector.

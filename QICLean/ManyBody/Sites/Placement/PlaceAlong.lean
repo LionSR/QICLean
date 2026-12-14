@@ -427,7 +427,7 @@ theorem placeAlong_subtype (D : Finset V) (K : Matrix (RegionConfig X D) (Region
   ext σ τ
   refine (placeAlong_apply (Function.Embedding.subtype (· ∈ D)) K σ τ).trans ?_
   rw [place_apply]
-  refine if_congr ⟨fun h v hv ↦ h v fun u hu ↦ hv (hu ▸ u.2), fun h v hv ↦ h v fun hvD ↦
+  refine if_congr ⟨fun h v hv ↦ h v fun u hu ↦ hv (hu ▸ u.property), fun h v hv ↦ h v fun hvD ↦
     hv ⟨v, hvD⟩ rfl⟩ rfl rfl
 
 /-- Placing along a bijection of the sites relabels the configurations. -/
@@ -578,7 +578,7 @@ theorem placeAt_eq_piKronecker :
   have h : ∀ s ∈ Finset.univ.erase v,
       Function.update (fun s ↦ (1 : Matrix (X s) (X s) ℂ)) v p s (x s) (y s) =
         if x s = y s then 1 else 0 := fun s hs ↦ by
-    rw [Function.update_of_ne (Finset.ne_of_mem_erase hs), one_apply]
+    rw [Function.update_of_ne (Finset.ne_of_mem_erase hs), Matrix.one_apply]
   rw [Finset.prod_congr rfl h, Finset.prod_boole]
   simp only [Finset.mem_erase, ne_eq, Finset.mem_univ, and_true]
   split_ifs <;> simp
@@ -671,7 +671,7 @@ theorem mul_placeAlong_apply [DecidableEq W] (Y : Matrix (V → α) (V → α) �
   rw [placeAlong_conjTranspose] at h
   have h' : (Y * placeAlong (X := fun _ ↦ α) w K) σ τ =
       star (((placeAlong (X := fun _ ↦ α) w K)ᴴ *ᵥ fun ρ ↦ star (Y σ ρ)) τ) := by
-    simp only [mul_apply, mulVec, dotProduct, conjTranspose_apply, star_sum, star_mul',
+    simp only [Matrix.mul_apply, mulVec, dotProduct, conjTranspose_apply, star_sum, star_mul',
       star_star, mul_comm]
   rw [h', h, star_sum]
   simp only [conjTranspose_apply, star_mul', star_star, mul_comm]

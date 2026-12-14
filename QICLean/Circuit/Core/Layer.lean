@@ -193,7 +193,7 @@ def single {X : S → Type} [∀ s, DecidableEq (X s)] (b : Γ.Cell) (g : G (Γ.
     Layer Γ G X X where
   cells := {b}
   pairwiseDisjoint := by simp
-  gate x := (Finset.mem_singleton.mp x.2).symm ▸ g
+  gate x := (Finset.mem_singleton.mp x.property).symm ▸ g
   onsite _ := KrausFamily.single 1
 
 omit [Fintype S] [GateFamily G] in
@@ -210,7 +210,7 @@ theorem kraus_single {X : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq
       place (Γ.cell b) (ev g (i.1 ⟨b, Finset.mem_singleton_self b⟩)) := by
   ext y x
   rw [place_apply, kraus]
-  have hb : ∀ c : (single b g).cells, c.1 = b := fun c ↦ Finset.mem_singleton.mp c.2
+  have hb : ∀ c : (single b g).cells, c.val = b := fun c ↦ Finset.mem_singleton.mp c.property
   let : Unique (single b g).cells :=
     ⟨⟨⟨b, Finset.mem_singleton_self b⟩⟩, fun c ↦ Subtype.ext (hb c)⟩
   rw [Fintype.prod_unique]
@@ -219,13 +219,13 @@ theorem kraus_single {X : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq
   rw [hcell]
   have hone : ∀ s : (single b g).Free,
       ((single b g).onsite s).op (i.2 s) (y s) (x s) = if y s = x s then 1 else 0 :=
-    fun s ↦ one_apply
+    fun s ↦ Matrix.one_apply
   rw [Finset.prod_congr rfl fun s _ ↦ hone s]
   by_cases h : ∀ v ∉ Γ.cell b, y v = x v
   · rw [Finset.prod_eq_one, mul_one]
     · exact (ite_eq_left h).symm
     intro s _
-    simp only [h s ((free_single_iff b g s).mp s.2), ↓reduceIte]
+    simp only [h s ((free_single_iff b g s).mp s.property), ↓reduceIte]
   · simp only [h, ↓reduceIte]
     push Not at h
     obtain ⟨v, hv, hne⟩ := h

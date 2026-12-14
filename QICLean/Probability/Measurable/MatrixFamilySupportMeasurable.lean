@@ -128,7 +128,9 @@ theorem measurable_familySupportProj_mul (F : ι → Matrix m n ℂ) :
   let : DecidableEq ι := Classical.decEq ι
   let : DecidableEq n := Classical.decEq n
   have hfamily : Continuous (fun P : Matrix n n ℂ ↦ fun i ↦ F i * P) := by fun_prop
-  exact measurable_familySupportProj.comp hfamily.measurable
+  have hproj : Measurable (familySupportProj : (ι → Matrix m n ℂ) → Matrix m m ℂ) :=
+    measurable_familySupportProj
+  exact hproj.comp hfamily.measurable
 
 omit [DecidableEq ι] [DecidableEq n] in
 /-- The same existing support of the products represents precisely the

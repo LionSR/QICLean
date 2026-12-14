@@ -66,7 +66,7 @@ theorem IsPositiveMap.isTracePreservingMap_of_irreducible_pow
     exact hIrr.traceAdjointMap (hF.pow p)
   have hFixed : (G ^ p) (G 1) = G 1 := by
     have h := congrArg (fun T : End => T 1) ((Commute.refl G).pow_left p).eq
-    simpa only [Module.End.mul_apply, hOne] using h
+    simpa only [mul_apply_eq_comp, hOne] using h
   obtain ⟨c, hc⟩ := fixed_eq_smul_one (G ^ p) (hG.pow p) hIrrG hOne hFixed
   have hcNonneg : 0 ≤ c := by
     have hdiag := (hG 1 Matrix.PosSemidef.one).diag_nonneg
@@ -80,7 +80,7 @@ theorem IsPositiveMap.isTracePreservingMap_of_irreducible_pow
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_smul, hScalar, smul_smul, pow_succ]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hScalar, smul_smul, pow_succ]
   have hrPowC : (c.re : ℂ) ^ p = 1 := by
     have h := congrArg
       (fun X : Mat => X ⟨0, Nat.pos_of_ne_zero hD⟩ ⟨0, Nat.pos_of_ne_zero hD⟩)
@@ -115,7 +115,7 @@ theorem IsPositiveMap.trace_eq_zero_of_power_linearization_eq_zero
   have hTpowOne (n : ℕ) : (T ^ n) 1 = 1 := by
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ', Module.End.mul_apply, ih, hTone]
+    | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, hTone]
   have hTrace (k : ℕ) (X : Mat) : Matrix.trace ((F ^ k) X) = Matrix.trace X :=
     hFtp.pow k X
   have hSum : ∑ k ∈ Finset.range p, (T ^ k) u = 0 := by
@@ -134,7 +134,7 @@ theorem IsPositiveMap.trace_eq_zero_of_power_linearization_eq_zero
       _ = ∑ k ∈ Finset.range p, Matrix.trace (H ((F ^ (p - 1 - k)) X)) :=
         (Finset.sum_range_reflect (fun k => Matrix.trace (H ((F ^ k) X))) p).symm
       _ = Matrix.trace ((∑ k ∈ Finset.range p, F ^ k * H * F ^ (p - 1 - k)) X) := by
-        simp only [LinearMap.sum_apply, Matrix.trace_sum, Module.End.mul_apply, hTrace]
+        simp only [LinearMap.sum_apply, Matrix.trace_sum, mul_apply_eq_comp, hTrace]
       _ = 0 := by rw [hH]; simp
   have hSumNext : ∑ k ∈ Finset.range p, (T ^ (k + 1)) u = 0 := by
     calc
@@ -143,7 +143,7 @@ theorem IsPositiveMap.trace_eq_zero_of_power_linearization_eq_zero
         rw [map_sum]
         apply Finset.sum_congr rfl
         intro k _
-        rw [pow_succ', Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
       _ = 0 := by rw [hSum, map_zero]
   have hTel : ∑ k ∈ Finset.range p, ((T ^ k) u - (T ^ (k + 1)) u) =
       u - (T ^ p) u := by
@@ -182,7 +182,7 @@ theorem IsChannel.map_one_eq_one_of_irreducible_pow
   have hFixed : (F ^ p) (F 1) = F 1 := by
     have h := congrArg (fun T : End => T 1)
       ((Commute.refl F).pow_left p).eq
-    simpa only [Module.End.mul_apply, hOne] using h
+    simpa only [mul_apply_eq_comp, hOne] using h
   obtain ⟨c, hc⟩ := fixed_eq_smul_one (F ^ p) (hF.pos.pow p) hIrr hOne hFixed
   have hTrace : c * (D : ℂ) = D := by
     have h := hF.tp 1

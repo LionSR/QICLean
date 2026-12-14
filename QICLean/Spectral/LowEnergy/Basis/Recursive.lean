@@ -37,7 +37,7 @@ namespace LowEnergyBasis
 /-- Finite-dimensional complex inner product spaces are complete. -/
 local instance completeSpace_of_finiteDimensional {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] : CompleteSpace E :=
-  FiniteDimensional.complete ℂ E
+  FiniteDimensional.completeSpace ℂ E
 
 section DecayKernel
 
@@ -265,7 +265,7 @@ theorem exists_orthonormalBasis_uniform_kernel_aux {κ : Type*} [Finite κ]
   classical
   intro m
   induction m using Nat.strong_induction_on with
-  | h m ih =>
+  | ind m ih =>
     intro E _ _ _ hdim t ht B hB hcomm
     by_cases hm : m ≤ 1
     · let b := (stdOrthonormalBasis ℂ E).reindex (finCongr hdim)
@@ -298,8 +298,8 @@ theorem exists_orthonormalBasis_uniform_kernel_aux {κ : Type*} [Finite κ]
       subst P
       let : InnerProductSpace ℂ K := K.innerProductSpace
       let : InnerProductSpace ℂ Kᗮ := Kᗮ.innerProductSpace
-      let : CompleteSpace K := FiniteDimensional.complete ℂ K
-      let : CompleteSpace Kᗮ := FiniteDimensional.complete ℂ Kᗮ
+      let : CompleteSpace K := FiniteDimensional.completeSpace ℂ K
+      let : CompleteSpace Kᗮ := FiniteDimensional.completeSpace ℂ Kᗮ
       have hK0 : K ≠ ⊥ := by
         intro h
         exact hP0 (by simp [h])

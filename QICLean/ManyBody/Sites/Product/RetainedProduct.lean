@@ -76,8 +76,8 @@ theorem submatrix_kronecker_one_mul (G : Matrix (Config X) (Config X) ℂ)
     ((G ⊗ₖ (1 : Matrix α α ℂ)) * B).submatrix (fun σ ↦ (σ, a)) (fun τ ↦ (τ, b)) =
       G * B.submatrix (fun σ ↦ (σ, a)) (fun τ ↦ (τ, b)) := by
   ext σ τ
-  simp only [submatrix_apply, mul_apply, Fintype.sum_prod_type, kroneckerMap_apply,
-    one_apply]
+  simp only [submatrix_apply, Matrix.mul_apply, Fintype.sum_prod_type, kroneckerMap_apply,
+    Matrix.one_apply]
   refine Finset.sum_congr rfl fun ρ _ ↦ ?_
   rw [Finset.sum_eq_single a (fun c _ hc ↦ by simp [Ne.symm hc]) (by simp)]
   simp

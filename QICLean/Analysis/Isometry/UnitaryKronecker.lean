@@ -84,10 +84,10 @@ theorem exists_eq_smul_one_of_kronecker_eq_one
   refine ⟨A i₀ i₀, hc, ?_, ?_⟩
   · ext i i'
     have hij := congrFun (congrFun h (i, j₀)) (i', j₀)
-    simp only [kroneckerMap_apply, one_apply, Prod.mk.injEq] at hij
+    simp only [kroneckerMap_apply, Matrix.one_apply, Prod.mk.injEq] at hij
     rw [show B j₀ j₀ = (A i₀ i₀)⁻¹ by
       exact eq_inv_of_mul_eq_one_right hdiag] at hij
-    simp only [smul_apply, one_apply]
+    simp only [Matrix.smul_apply, Matrix.one_apply]
     split_ifs with hii
     · subst i'
       simp only [true_and, ↓reduceIte] at hij
@@ -98,8 +98,8 @@ theorem exists_eq_smul_one_of_kronecker_eq_one
       simp [this]
   · ext j j'
     have hij := congrFun (congrFun h (i₀, j)) (i₀, j')
-    simp only [kroneckerMap_apply, one_apply, Prod.mk.injEq] at hij
-    simp only [smul_apply, one_apply]
+    simp only [kroneckerMap_apply, Matrix.one_apply, Prod.mk.injEq] at hij
+    simp only [Matrix.smul_apply, Matrix.one_apply]
     split_ifs with hjj
     · subst j'
       simp only [true_and, ↓reduceIte] at hij
@@ -327,10 +327,10 @@ theorem exists_reciprocal_unitary_gauges_of_comparison
   let W₂ : Matrix.unitaryGroup n ℂ := U₂⁻¹
   have hU₁W₁ : (U₁ : Matrix m m ℂ) * (W₁ : Matrix m m ℂ) = 1 := by
     change (U₁ : Matrix m m ℂ) * star (U₁ : Matrix m m ℂ) = 1
-    exact U₁.2.2
+    exact U₁.property.2
   have hU₂W₂ : (U₂ : Matrix n n ℂ) * (W₂ : Matrix n n ℂ) = 1 := by
     change (U₂ : Matrix n n ℂ) * star (U₂ : Matrix n n ℂ) = 1
-    exact U₂.2.2
+    exact U₂.property.2
   have hstarW₁ : star (W₁ : Matrix m m ℂ) = (U₁ : Matrix m m ℂ) := by
     simp [W₁]
   have hstarW₂ : star (W₂ : Matrix n n ℂ) = (U₂ : Matrix n n ℂ) := by
@@ -339,12 +339,12 @@ theorem exists_reciprocal_unitary_gauges_of_comparison
   · rw [hX₁, hK₁, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, hU₁W₁,
       Matrix.mul_one]
     ext i j
-    simp [smul_apply, hδℂ]
+    simp [Matrix.smul_apply, hδℂ]
   · rw [hY₁, hK₁, Matrix.smul_mul, hstarW₁]
   · rw [hX₂, hK₂, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, hU₂W₂,
       Matrix.mul_one]
     ext i j
-    simp [smul_apply, hδℂ]
+    simp [Matrix.smul_apply, hδℂ]
   · rw [hY₂, hK₂, Matrix.smul_mul, hstarW₂]
   · exact inv_mul_cancel₀ hδℂ
 
@@ -493,7 +493,7 @@ theorem twoSectorEncoder_merge_kronecker (P : Matrix n n ℂ) (X₀ X₁ : Matri
     simp only [← mul_kronecker_mul, hP.eq, one_mul]
   have hcompl : (1 : Matrix m m ℂ) ⊗ₖ (1 - P) = 1 - (1 : Matrix m m ℂ) ⊗ₖ P := by
     rw [← one_kronecker_one (m := m) (n := n)]
-    ext i j; simp only [kroneckerMap_apply, sub_apply, mul_sub]
+    ext i j; simp only [kroneckerMap_apply, Matrix.sub_apply, mul_sub]
   have h := twoSectorEncoder_merge ((1 : Matrix m m ℂ) ⊗ₖ P)
     (X₀ ⊗ₖ (1 : Matrix n n ℂ)) (X₁ ⊗ₖ (1 : Matrix n n ℂ)) hIP
     (one_kronecker_commute_kronecker_one P X₀)

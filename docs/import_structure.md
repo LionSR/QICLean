@@ -11,6 +11,19 @@ This check implements [QICLean #1053](https://github.com/LionSR/QICLean/issues/1
 steps 0.4 and 0.6. The source document, rather than the migration-era location
 of a theorem, determines its intended layer.
 
+## Library-wide settings
+
+`QICLean/Init` sits below every layer. Its modules import no other QICLean module, and every
+layer may import them. `QICLean.Init.Irreducible` makes irreducible again the Mathlib
+definitions that Mathlib #45063 changed from `irreducible_def` to `@[no_expose] def`: the
+functional calculus `cfc` and `cfcₙ`, the eigenvalues and eigenbasis of a symmetric operator,
+and the arithmetic and order of `ℝ`.
+`no_expose` hides a body only from files that use the module system, which QICLean does not
+yet. Every module imports `QICLean.Init.Irreducible`, directly or through another QICLean
+module, so a module that imports no other QICLean module must import it;
+`scripts/check_import_layers.py` checks this. Remove the module when QICLean adopts the
+module system.
+
 ## New layers
 
 | Directory | May import, besides itself |

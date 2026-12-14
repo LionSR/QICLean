@@ -89,6 +89,12 @@
     The peripheral and non-peripheral spectral subspaces are complementary.
 \end{theorem}
 
+\begin{proof}\leanok
+    The maximal generalized eigenspaces form a direct sum of the whole
+    space. Partitioning the eigenvalues according to whether their modulus
+    equals one gives the two complementary summands.
+\end{proof}
+
 \begin{lemma}[Powers vanish on the non-peripheral subspace]
     \label{lem:non_peripheral_pow_vanishing}
     \lean{Module.End.tendsto_pow_apply_zero_of_mem_nonPeripheralSubspace}
@@ -188,6 +194,13 @@
     $T_\varphi$ acts as multiplication by~$\mu$. These are
     \cite[Equations~(6.12) and~(6.13)]{Wolf2012Quantum}.
 \end{theorem}
+
+\begin{proof}\leanok
+    The peripheral projection is the identity on the peripheral summand
+    and zero on its complement. Both summands are invariant under $T$,
+    so the projection commutes with $T$. Multiplication by $T$ gives the
+    weighted projection and acts by $\mu$ on each peripheral $\mu$-eigenvector.
+\end{proof}
 
 \begin{theorem}[Recurrent subsequence and peripheral projection]
     \label{thm:peripheral_projection_recurrent_subsequence}

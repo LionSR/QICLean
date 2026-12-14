@@ -92,7 +92,7 @@ theorem compressedBoundaryLM_distance_le {a s b : Type*} [Fintype a] [Fintype s]
         partialTraceFirst (Z * σ * Zᴴ - Z * τ * Zᴴ) := by
     ext i j
     simp only [partialTraceFirst, partialTraceLeft_apply, reindex_apply,
-      submatrix_sub, sub_apply]
+      submatrix_sub, Matrix.sub_apply]
     rw [← Finset.sum_sub_distrib]
     rfl
   rw [hpartial, heq]

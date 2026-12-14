@@ -190,7 +190,7 @@ noncomputable def exchangeTrace (σ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ)
 theorem permOp_mul_apply {G X : Type*} [Group G] [Fintype X] [DecidableEq X]
     (act : G →* Equiv.Perm X) (g : G) (M : Matrix X X ℂ) (x y : X) :
     (permOp act g * M) x y = M ((act g).symm x) y := by
-  rw [mul_apply, Finset.sum_eq_single ((act g).symm x)]
+  rw [Matrix.mul_apply, Finset.sum_eq_single ((act g).symm x)]
   · rw [permOp_apply_apply, Equiv.apply_symm_apply, ite_eq_left rfl, one_mul]
   · intro z _ hz
     rw [permOp_apply_apply, ite_eq_right (fun h => hz (by rw [← h, Equiv.symm_apply_apply])),

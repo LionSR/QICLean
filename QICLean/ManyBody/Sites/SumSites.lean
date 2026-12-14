@@ -49,14 +49,14 @@ theorem inlOp_apply (M : Matrix (Config fun a ↦ Z (.inl a)) (Config fun a ↦ 
     (σ τ : Config Z) :
     inlOp M σ τ = if (fun b ↦ σ (.inr b)) = (fun b ↦ τ (.inr b)) then
       M (fun a ↦ σ (.inl a)) (fun a ↦ τ (.inl a)) else 0 := by
-  simp [inlOp, one_apply]
+  simp [inlOp, Matrix.one_apply]
 
 omit [Fintype B] in
 theorem inrOp_apply (M : Matrix (Config fun b ↦ Z (.inr b)) (Config fun b ↦ Z (.inr b)) ℂ)
     (σ τ : Config Z) :
     inrOp M σ τ = if (fun a ↦ σ (.inl a)) = (fun a ↦ τ (.inl a)) then
       M (fun b ↦ σ (.inr b)) (fun b ↦ τ (.inr b)) else 0 := by
-  simp [inrOp, one_apply]
+  simp [inrOp, Matrix.one_apply]
 
 /-- `M ⊗ 1 + 1 ⊗ N` in the coordinates of the two systems. -/
 theorem inlOp_add_inrOp

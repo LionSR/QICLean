@@ -47,11 +47,6 @@ section Faithful
 
 variable {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ}
 
-omit [DecidableEq X] [DecidableEq U] [DecidableEq F] [Fintype U] [Fintype F] in
-variable [Finite U] [Finite F] in
-theorem posDef_marginalUF [Nonempty X] (hρ : ρ.PosDef) : (marginalUF ρ).PosDef :=
-  hρ.partialTraceLeft
-
 omit [DecidableEq X] [DecidableEq U] [DecidableEq F] [Fintype X] [Fintype U] in
 variable [Finite X] [Finite U] in
 theorem posDef_marginalXU [Nonempty F] (hρ : ρ.PosDef) : (marginalXU ρ).PosDef :=
@@ -95,11 +90,12 @@ theorem rpowSpec_isHermitian {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix
   simp
 
 /-- The eigenbasis of `σ_f = I_x / d ⊗ ρ_{UF}`. -/
-def sigmaFUnitary (hUF : (marginalUF ρ).PosDef) : unitary (Matrix (X × (U × F)) (X × (U × F)) ℂ) :=
+def sigmaFUnitary (hUF : (partialTraceLeft ρ).PosDef) :
+    unitary (Matrix (X × (U × F)) (X × (U × F)) ℂ) :=
   kroneckerUnitary 1 hUF.1.eigenvectorUnitary
 
 /-- The eigenvalues of `σ_f`. -/
-def sigmaFEig (hUF : (marginalUF ρ).PosDef) (p : X × (U × F)) : ℝ :=
+def sigmaFEig (hUF : (partialTraceLeft ρ).PosDef) (p : X × (U × F)) : ℝ :=
   (Fintype.card X : ℝ)⁻¹ * hUF.1.eigenvalues p.2
 
 /-- The eigenbasis of `σ_s = I_x / d ⊗ ρ_U`. -/
@@ -113,7 +109,7 @@ def sigmaSEig (hU : (marginalU ρ).PosDef) (p : X × U) : ℝ :=
 theorem spectralFun_one_unitary {n : Type*} [Fintype n] [DecidableEq n] (c : ℂ) :
     spectralFun (1 : unitary (Matrix n n ℂ)) (fun _ => c) = c • 1 := spectralFun_const _ _
 
-theorem spectralFun_sigmaF (hUF : (marginalUF ρ).PosDef) :
+theorem spectralFun_sigmaF (hUF : (partialTraceLeft ρ).PosDef) :
     spectralFun (sigmaFUnitary hUF) (fun p => (sigmaFEig hUF p : ℂ)) = sigmaF ρ := by
   have h := spectralFun_kronecker (1 : unitary (Matrix X X ℂ)) hUF.1.eigenvectorUnitary
     (fun _ => ((Fintype.card X : ℂ)⁻¹)) (fun k => (hUF.1.eigenvalues k : ℂ))
@@ -216,11 +212,11 @@ theorem trace_isoMap_conjTranspose_mul_mul (Z Y : Matrix (X × U) (X × U) ℂ)
 
 /-- The eigenbasis of `A = L_{σ_f} R_{ρ^{-1}}` on the Hilbert--Schmidt space. -/
 def unitaryA : unitary (Matrix ((X × (U × F)) × (X × (U × F))) ((X × (U × F)) × (X × (U × F))) ℂ) :=
-  kroneckerUnitary (conjUnitary hρ.1.eigenvectorUnitary) (sigmaFUnitary (posDef_marginalUF hρ))
+  kroneckerUnitary (conjUnitary hρ.1.eigenvectorUnitary) (sigmaFUnitary hρ.partialTraceLeft)
 
 /-- The eigenvalues `σ_k / ρ_j` of `A`. -/
 def eigA (p : (X × (U × F)) × (X × (U × F))) : ℝ :=
-  hρ.1.eigenvalues p.1 ^ (-1 : ℝ) * sigmaFEig (posDef_marginalUF hρ) p.2
+  hρ.1.eigenvalues p.1 ^ (-1 : ℝ) * sigmaFEig hρ.partialTraceLeft p.2
 
 /-- The eigenbasis of `B = L_{σ_s} R_{ρ_{xU}^{-1}}`. -/
 def unitaryB : unitary (Matrix ((X × U) × (X × U)) ((X × U) × (X × U)) ℂ) :=
@@ -235,7 +231,7 @@ def eigB (p : (X × U) × (X × U)) : ℝ :=
 omit [Nonempty F] in
 theorem spectralFun_eigA :
     spectralFun (unitaryA hρ) (fun p => (eigA hρ p : ℂ)) = (rpowSpec hρ (-1))ᵀ ⊗ₖ sigmaF ρ := by
-  rw [rpowSpec, transpose_spectralFun, ← spectralFun_sigmaF (posDef_marginalUF hρ),
+  rw [rpowSpec, transpose_spectralFun, ← spectralFun_sigmaF hρ.partialTraceLeft,
     spectralFun_kronecker, unitaryA]
   congr 1
   funext p
@@ -254,7 +250,7 @@ theorem spectralFun_eigB :
 omit [Nonempty F] in
 theorem eigA_pos (p : (X × (U × F)) × (X × (U × F))) : 0 < eigA hρ p := by
   have h1 := hρ.eigenvalues_pos p.1
-  have h2 := (posDef_marginalUF hρ).eigenvalues_pos p.2.2
+  have h2 := hρ.partialTraceLeft.eigenvalues_pos p.2.2
   unfold eigA sigmaFEig
   have : (0 : ℝ) < Fintype.card X := Nat.cast_pos.2 Fintype.card_pos
   positivity
@@ -312,7 +308,7 @@ def cpowSpec {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ} (hA : 
 
 theorem ofReal_rpow_neg_one_mul_cpow {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (z : ℂ) :
     (((a ^ (-1 : ℝ) * b : ℝ)) : ℂ) ^ z = (a : ℂ) ^ (-z) * (b : ℂ) ^ z := by
-  rw [Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg (by positivity) hb.le,
+  rw [Complex.ofReal_mul, Complex.mul_ofReal_cpow _ hb.le,
     Real.rpow_neg_one, Complex.ofReal_inv, Complex.inv_cpow _ _ (by
       rw [Complex.arg_ofReal_of_nonneg ha.le]; exact Real.pi_pos.ne), ← Complex.cpow_neg]
 
@@ -337,19 +333,19 @@ theorem rpowSpec_mul_cpowSpec_comm {n : Type*} [Fintype n] [DecidableEq n]
 `04-conditional.tex`, lines 434–444. -/
 theorem compression_phaseGap (z : ℂ) :
     (compression hρ).phaseGap z =
-      vec ((spectralFun (sigmaFUnitary (posDef_marginalUF hρ))
-          (fun p => ((sigmaFEig (posDef_marginalUF hρ) p : ℝ) : ℂ) ^ z) * cpowSpec hρ (-z) -
+      vec ((spectralFun (sigmaFUnitary hρ.partialTraceLeft)
+          (fun p => ((sigmaFEig hρ.partialTraceLeft p : ℝ) : ℂ) ^ z) * cpowSpec hρ (-z) -
         embedF (spectralFun (sigmaSUnitary (posDef_marginalU (F := F) hρ))
           (fun p => ((sigmaSEig (posDef_marginalU (F := F) hρ) p : ℝ) : ℂ) ^ z) *
             cpowSpec (posDef_marginalXU (F := F) hρ) (-z))) * rpowSpec hρ (1 / 2)) := by
   set hs := posDef_marginalXU (F := F) hρ
   have hA : spectralFun (compression hρ).UA (fun k => ((compression hρ).lam k : ℂ) ^ z) =
-      (cpowSpec hρ (-z))ᵀ ⊗ₖ spectralFun (sigmaFUnitary (posDef_marginalUF hρ))
-        (fun p => ((sigmaFEig (posDef_marginalUF hρ) p : ℝ) : ℂ) ^ z) := by
-    refine spectralFun_leftRight_mul _ _ hρ.1.eigenvalues (sigmaFEig (posDef_marginalUF hρ))
+      (cpowSpec hρ (-z))ᵀ ⊗ₖ spectralFun (sigmaFUnitary hρ.partialTraceLeft)
+        (fun p => ((sigmaFEig hρ.partialTraceLeft p : ℝ) : ℂ) ^ z) := by
+    refine spectralFun_leftRight_mul _ _ hρ.1.eigenvalues (sigmaFEig hρ.partialTraceLeft)
       (fun t => (t : ℂ) ^ z) (fun a => (a : ℂ) ^ (-z)) (fun b => (b : ℂ) ^ z) fun k j => ?_
     refine ofReal_rpow_neg_one_mul_cpow (hρ.eigenvalues_pos k) ?_ z
-    have := (posDef_marginalUF hρ).eigenvalues_pos j.2
+    have := hρ.partialTraceLeft.eigenvalues_pos j.2
     unfold sigmaFEig
     have : (0 : ℝ) < Fintype.card X := Nat.cast_pos.2 Fintype.card_pos
     positivity
@@ -364,8 +360,8 @@ theorem compression_phaseGap (z : ℂ) :
     unfold sigmaSEig
     have : (0 : ℝ) < Fintype.card X := Nat.cast_pos.2 Fintype.card_pos
     positivity
-  set SF := spectralFun (sigmaFUnitary (posDef_marginalUF hρ))
-    (fun p => ((sigmaFEig (posDef_marginalUF hρ) p : ℝ) : ℂ) ^ z)
+  set SF := spectralFun (sigmaFUnitary hρ.partialTraceLeft)
+    (fun p => ((sigmaFEig hρ.partialTraceLeft p : ℝ) : ℂ) ^ z)
   set SS := spectralFun (sigmaSUnitary (posDef_marginalU (F := F) hρ))
     (fun p => ((sigmaSEig (posDef_marginalU (F := F) hρ) p : ℝ) : ℂ) ^ z)
   have h1 : SF * rpowSpec hρ (1 / 2) * cpowSpec hρ (-z) =

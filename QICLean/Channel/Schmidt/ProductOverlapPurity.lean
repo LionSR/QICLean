@@ -131,7 +131,7 @@ theorem star_doubled_dotProduct_partialSwap_eq_purity (χ : A × B → ℂ) :
       ((partialTraceRight (vecMulVec χ (star χ))) ^ 2).trace := by
   rw [partialSwap_mulVec]
   simp only [dotProduct, Pi.star_apply, Function.comp_apply, Equiv.partialSwap_apply,
-    star_mul, Fintype.sum_prod_type, trace, diag, pow_two, mul_apply,
+    star_mul, Fintype.sum_prod_type, trace, diag, pow_two, Matrix.mul_apply,
     partialTraceRight_apply, vecMulVec_apply, Finset.sum_mul, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro i hi

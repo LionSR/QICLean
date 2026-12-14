@@ -364,6 +364,7 @@ private lemma sum_normSq_unitary_mul_row {k : Type*} [Fintype k] [DecidableEq k]
   change Complex.normSq (M i j) = (M i j * star (M i j)).re
   rw [Complex.star_def, Complex.mul_conj, Complex.ofReal_re]
 
+set_option linter.longDeclaration false in
 /-- **Additivity of quantum relative entropy under tensor products on
 `ker σᵢ ⊆ ker ρᵢ`.** Positive definiteness is not required. -/
 theorem quantumRelativeEntropy_kronecker_of_ker_le

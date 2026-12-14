@@ -118,7 +118,7 @@ theorem trace_ofFn_prod_smul_single (L : ℕ) (c : Fin (L + 1) → R)
     (List.ofFn fun n => c n • Matrix.single (l n) (r n) (1 : R)).prod.trace =
       if ∀ n, r n = l (finRotate (L + 1) n) then ∏ n, c n else 0 := by
   rw [trace_ofFn_prod_eq_sum_cyclic, Finset.sum_eq_single l]
-  · simp only [smul_apply, single_apply, true_and, smul_eq_mul, mul_ite, mul_one, mul_zero]
+  · simp only [Matrix.smul_apply, single_apply, true_and, smul_eq_mul, mul_ite, mul_one, mul_zero]
     split_ifs with h
     · exact Finset.prod_congr rfl fun n _ => by simp [h n]
     · obtain ⟨n, hn⟩ := not_forall.mp h

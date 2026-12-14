@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Data.Finset.Union
 import Mathlib.Data.Fintype.Basic
 
@@ -87,8 +88,8 @@ theorem iterate_neighbourhood_mono (Γ : Geometry S) [Fintype Γ.Cell] {m n : �
 /-- The cells contained in the region `D`, as a geometry on the sites of `D`. -/
 def restrict (Γ : Geometry S) (D : Finset S) : Geometry {s // s ∈ D} where
   Cell := {b // Γ.cell b ⊆ D}
-  cell b := (Γ.cell b.1).subtype (· ∈ D)
-  cost b := Γ.cost b.1
+  cell b := (Γ.cell b.val).subtype (· ∈ D)
+  cost b := Γ.cost b.val
 
 end Geometry
 

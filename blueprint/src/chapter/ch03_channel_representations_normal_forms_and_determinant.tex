@@ -387,7 +387,7 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
     \uses{def:minkowski_form_and_canonical_data,
         lem:minkowski_signature_geometry,
         thm:minkowski_spectral_reductions,
-        thm:canonical_blocks_selfadjoint}
+        thm:canonical_blocks_metric_selfadjoint}
     For every real $4\times4$ matrix $C$ that is $M$-selfadjoint
     ($C^{\mathsf T}M=MC$), there exist an invertible real matrix $X\in\mathrm{GL}(4,\mathbb R)$
     and canonical data $(J,N_J)$ belonging to one of the four signature-$(1,3)$
@@ -883,16 +883,6 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     $|c_1|^2|c_2|^2=|c_1c_2|^2$.
 \end{proof}
 
-\begin{definition}[Doubly-stochastic map]\label{def:doubly_stochastic}
-    \lean{Wolf.DoublyStochastic}\leanok
-    A linear map $T : \MN{D} \to \MN{D}$ is \emph{doubly-stochastic}
-    if $T(\Id)\propto\Id$ and the reduced density matrix
-    $\tr_{1}[\tau]$ of its Choi matrix
-    $\tau=(T\otimes\id)(\ketbra{\Omega}{\Omega})$
-    is proportional to the identity. This is the normal form in
-    \cite[Proposition~2.9]{Wolf2012Quantum}.
-\end{definition}
-
 \begin{lemma}[Positive-definite trace lower bound]\label{lem:posdef_trace_lower_bound}
     \lean{posDef_minEigenvalue_mul_trace_conjTranspose_mul_self_le,
         sub_minEigenvalue_smul_one_posSemidef}
@@ -1147,7 +1137,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \begin{theorem}[Generic normal form for CP maps]\label{thm:exists_normal_form_generic}
     \lean{Wolf.exists_normal_form_generic}
     \leanok
-    \uses{def:sl_filtering, def:doubly_stochastic, lem:infimum_is_attained,
+    \uses{def:sl_filtering, def:doubly_stochastic_rect, lem:infimum_is_attained,
     lem:trace_det_amgm}
     Let $T : \MN{D} \to \MN{D}$ be a completely positive map whose Choi matrix
     is positive-definite (equivalently, $T$ has full Kraus rank). Then there
@@ -1394,6 +1384,19 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     already been absorbed before their Theorem~8 parameters are introduced and
     cannot account for its printed all-minus constraint.
 \end{theorem}
+
+\begin{proof}\leanok
+    Pauli conjugation acts diagonally on the Pauli basis, with a sign
+    change on the two anticommuting basis matrices. This gives the four
+    linear equations for the weights. The Choi rank is the dimension of
+    the span of the Kraus operators. The nonzero Pauli operators in the
+    weighted family are independent. In the non-diagonal family the two
+    diagonal operators are independent for $x<1$, and the off-diagonal
+    operator adds one dimension. At $x=1$ the second diagonal operator
+    vanishes, leaving two independent operators. For the singular family
+    the operators $\ketbra{0}{0}$ and $\ketbra{0}{1}$ are independent and
+    their Kraus sum is $X\mapsto\tr(X)\ketbra{0}{0}$.
+\end{proof}
 
 \begin{theorem}[Future-cone Gram positivity and Lorentz frame assembly]
     \label{thm:lorentz_frame_and_cone_positivity}

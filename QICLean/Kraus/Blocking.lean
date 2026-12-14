@@ -69,13 +69,13 @@ theorem evalWord_block_ofFn (A : ι → Matrix n n ℂ) (L N : ℕ) (σ : Fin N 
   refine congrArg List.ofFn (funext fun i => congrArg List.ofFn (funext fun j => ?_))
   have hlt : (i : ℕ) * L + j < N * L := by
     calc (i : ℕ) * L + j < (i + 1) * L := by rw [Nat.add_mul, one_mul]; omega
-      _ ≤ N * L := Nat.mul_le_mul_right _ i.2
+      _ ≤ N * L := Nat.mul_le_mul_right _ i.isLt
   have hdiv : (Fin.divNat (⟨i * L + j, hlt⟩ : Fin (N * L))) = i := by
     ext
     rw [Fin.coe_divNat, Fin.val_mk, Nat.add_comm, Nat.add_mul_div_right _ _ (Fin.pos j),
-      Nat.div_eq_of_lt j.2, zero_add]
+      Nat.div_eq_of_lt j.isLt, zero_add]
   have hmod : (Fin.modNat (⟨i * L + j, hlt⟩ : Fin (N * L))) = j := by
-    ext; simp [Fin.modNat, Nat.mod_eq_of_lt j.2]
+    ext; simp [Fin.modNat, Nat.mod_eq_of_lt j.isLt]
   simp [hdiv, hmod]
 
 /-- Blocking `M` blocks of length `L` is blocking `M * L` sites. -/
@@ -124,7 +124,7 @@ theorem transferMap_block [Fintype ι] (A : ι → Matrix n n ℂ) (L : ℕ) :
       simp
   | succ L ih =>
       ext X : 1
-      rw [pow_succ', Module.End.mul_apply, ← ih]
+      rw [pow_succ', mul_apply_eq_comp, ← ih]
       simp only [transferMap_apply, block_apply, List.ofFn_succ, evalWord_cons,
         Matrix.conjTranspose_mul, Finset.mul_sum, Finset.sum_mul]
       rw [← (Fin.consEquiv (fun _ : Fin (L + 1) => ι)).sum_comp, Fintype.sum_prod_type]

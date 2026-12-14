@@ -109,6 +109,11 @@ $E^n=P+N^n$ for $n\geq1$.
     spectral radius of $F$ is strictly less than $1$.
 \end{theorem}
 
+\begin{proof}\leanok
+    In finite dimensions the spectrum is the finite set of eigenvalues.
+    The maximum modulus of this set is strictly less than one.
+\end{proof}
+
 \begin{theorem}[Complementary gap at a prescribed fixed point]%
     \label{thm:primitive_fixedPoint_compl_lt_one_irred_channel}
     \lean{spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel}
@@ -315,6 +320,13 @@ them.
     of $P$ by conjugating the top-left $n\times n$ block by the unitary
     diagonalising $P$.
 \end{lemma}
+
+\begin{proof}\leanok
+    In a unitary eigenbasis of $P$, its first $n$ diagonal entries are
+    one and the others are zero. The equation $PXP=X$ forces all entries
+    of $X$ outside the first $n$ rows and columns to vanish. Taking that
+    square block and extending it by zeros are inverse linear maps.
+\end{proof}
 
 \begin{lemma}[Rank equals trace for an orthogonal projection]%
     \label{thm:corner_rank_eq_trace}

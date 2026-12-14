@@ -141,8 +141,13 @@ theorem norm_sq_toEuclideanLin_rightSingularBasis (M : Matrix α β ℂ)
 /-- The singular values are the lengths of the images of the right singular basis. -/
 theorem singularValues_toEuclideanLin_eq_norm (M : Matrix α β ℂ) (i : Fin (Fintype.card β)) :
     (toEuclideanLin M).singularValues i = ‖toEuclideanLin M (rightSingularBasis M i)‖ := by
-  rw [LinearMap.singularValues_fin _ finrank_euclideanSpace,
-    ← norm_sq_toEuclideanLin_rightSingularBasis, Real.sqrt_sq (norm_nonneg _)]
+  calc
+    _ = Real.sqrt ((toEuclideanLin M).isSymmetric_adjoint_comp_self.eigenvalues
+        finrank_euclideanSpace i) :=
+      LinearMap.singularValues_fin (toEuclideanLin M) finrank_euclideanSpace i
+    _ = Real.sqrt (‖toEuclideanLin M (rightSingularBasis M i)‖ ^ 2) :=
+      congrArg Real.sqrt (norm_sq_toEuclideanLin_rightSingularBasis M i).symm
+    _ = _ := Real.sqrt_sq (norm_nonneg _)
 
 /-- The rectangular trace norm is the sum of the lengths of the images of the right singular
 basis. -/
@@ -200,7 +205,7 @@ theorem rectangularTraceNorm_mul_transpose_le (A : Matrix α γ ℂ) (B : Matrix
   have horth : Orthonormal ℂ fun i : s ↦ u i := by
     rw [orthonormal_iff_ite]
     intro i j
-    have hi : t i ≠ 0 := (Finset.mem_filter.mp i.2).2
+    have hi : t i ≠ 0 := (Finset.mem_filter.mp i.property).2
     change ⟪((t i)⁻¹ : ℂ) • T (w i), ((t j)⁻¹ : ℂ) • T (w j)⟫_ℂ = _
     rw [inner_smul_left, inner_smul_right, inner_toEuclideanLin_rightSingularBasis]
     by_cases hij : i = j
@@ -341,7 +346,7 @@ theorem exists_orthonormal_truncation (M : Matrix α β ℂ) (k : ℕ) :
     rw [toEuclideanLin_orthonormalProjector]
     simp only [hf, w.inner_eq_ite]
     by_cases hj : (j : ℕ) < k
-    · rw [ite_eq_left_iff.mpr fun h ↦ absurd hj h, Finset.sum_eq_single ⟨j, lt_min hj j.2⟩]
+    · rw [ite_eq_left_iff.mpr fun h ↦ absurd hj h, Finset.sum_eq_single ⟨j, lt_min hj j.isLt⟩]
       · simp [emb]
       · intro i _ hi
         have : emb i ≠ j := fun h ↦ hi (Fin.ext (by simpa [emb] using congrArg Fin.val h))
@@ -353,7 +358,7 @@ theorem exists_orthonormal_truncation (M : Matrix α β ℂ) (k : ℕ) :
         intro h
         have h1 := congrArg Fin.val h
         simp only [emb, Fin.val_castLE] at h1
-        have := i.2
+        have := i.isLt
         omega
       simp [this]
   have herr : ‖M - M * orthonormalProjector f‖ ^ 2 =

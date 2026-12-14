@@ -229,8 +229,9 @@ theorem birthEffect_eq_submatrix (V : Matrix (BT × BE) U ℂ) (s : T × BT → 
     birthEffect (E := E) V s =
       ((1 : Matrix E E ℂ) ⊗ₖ birthKernel V s).submatrix id (teuShuffle T E U) := by
   ext ⟨e₀, b⟩ ⟨⟨t, e⟩, u⟩
-  simp only [birthEffect, birthKernel, mul_apply, conjTranspose_apply, prepMatrix_apply,
-    Equiv.prodProdProdComm_apply, of_apply, kroneckerMap_apply, one_apply, submatrix_apply, id,
+  simp only [birthEffect, birthKernel, Matrix.mul_apply, conjTranspose_apply, prepMatrix_apply,
+    Equiv.prodProdProdComm_apply, of_apply, kroneckerMap_apply, Matrix.one_apply,
+      submatrix_apply, id,
     teuShuffle, Equiv.coe_fn_mk, Fintype.sum_prod_type, Prod.mk.injEq]
   simp only [apply_ite (star : ℂ → ℂ), star_zero, ite_mul, zero_mul, one_mul, ite_and]
   simp_rw [Finset.sum_comm (s := (Finset.univ : Finset E)) (t := (Finset.univ : Finset BT))]
@@ -274,7 +275,7 @@ theorem one_kronecker_kronecker_one_eq_submatrix (R : Matrix E E ℂ) :
     ((1 : Matrix T T ℂ) ⊗ₖ R) ⊗ₖ (1 : Matrix U U ℂ) =
       (R ⊗ₖ (1 : Matrix (T × U) (T × U) ℂ)).submatrix (teuShuffle T E U) (teuShuffle T E U) := by
   ext ⟨⟨t, e⟩, u⟩ ⟨⟨t', e'⟩, u'⟩
-  simp only [kroneckerMap_apply, one_apply, submatrix_apply, teuShuffle, Equiv.coe_fn_mk,
+  simp only [kroneckerMap_apply, Matrix.one_apply, submatrix_apply, teuShuffle, Equiv.coe_fn_mk,
     Prod.mk.injEq]
   by_cases ht : t = t' <;> by_cases hu : u = u' <;> simp [ht, hu]
 
@@ -373,12 +374,12 @@ theorem isSupportedOn_configBirthOp (σ : SplittingData X A B) :
   · intro x y x' y' hx hy hxy hxy'
     have hmid {a b : Config X} (h : ∀ v ∉ (B \ A)ᶜ, a v = b v) :
         (threeCutEquiv X hAB a).1.2 = (threeCutEquiv X hAB b).1.2 :=
-      funext fun v ↦ h v (fun hv ↦ (Finset.mem_compl.mp hv) v.2)
+      funext fun v ↦ h v (fun hv ↦ (Finset.mem_compl.mp hv) v.property)
     have hout {a b : Config X} (h : ∀ v ∈ (B \ A)ᶜ, a v = b v) :
         (teuShuffle _ _ _ (threeCutEquiv X hAB a)).2 =
           (teuShuffle _ _ _ (threeCutEquiv X hAB b)).2 :=
-      Prod.ext (funext fun v ↦ h v (by simp [v.2]))
-        (funext fun v ↦ h v (by simp [v.2]))
+      Prod.ext (funext fun v ↦ h v (by simp [v.property]))
+        (funext fun v ↦ h v (by simp [v.property]))
     simp only [configBirthOp, birthOp_eq_submatrix, submatrix_apply, kroneckerMap_apply]
     rw [show (teuShuffle _ _ _ (threeCutEquiv X hAB x)).1 =
         (teuShuffle _ _ _ (threeCutEquiv X hAB y)).1 from hmid hxy,

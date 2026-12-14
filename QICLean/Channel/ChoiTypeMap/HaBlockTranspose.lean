@@ -259,7 +259,7 @@ Equivalently, these are the naturally ordered non-neighbouring pairs, excluding
 the cyclic neighbouring pair `(0, d-1)`. -/
 def haBetaPairs (d : ℕ) : Finset (Fin d × Fin d) :=
   Finset.univ.filter fun p ↦
-    p.1.1 + 1 < p.2.1 ∧ ¬ (p.1.1 = 0 ∧ p.2.1 + 1 = d)
+    p.1.val + 1 < p.2.val ∧ ¬ (p.1.val = 0 ∧ p.2.val + 1 = d)
 
 /-- The beta ranges are exactly the unordered distinct pairs which are not
 cyclic neighbours. -/
@@ -352,7 +352,7 @@ private theorem haCyclicProjectorSum_apply_eq_single_forward (hd : 3 ≤ d)
       (haVectorProjector (haUVector d γ i) +
         haVectorProjector (haVVector d i)) (haCyclicSucc i, i) q := by
   classical
-  rw [haCyclicProjectorSum, sum_apply, Finset.sum_eq_single i]
+  rw [haCyclicProjectorSum, Matrix.sum_apply, Finset.sum_eq_single i]
   · intro j _ hji
     have hforward : (haCyclicSucc i, i) ≠ (haCyclicSucc j, j) := by
       intro h
@@ -367,7 +367,7 @@ private theorem haCyclicProjectorSum_apply_eq_single_forward (hd : 3 ≤ d)
       ⟨hforward, hreverse⟩
     have hv := haVVector_eq_zero_of_not_support j (haCyclicSucc i, i)
       ⟨hforward, hreverse⟩
-    simp [add_apply, haVectorProjector, vecMulVec_apply, hu, hv]
+    simp [Matrix.add_apply, haVectorProjector, vecMulVec_apply, hu, hv]
   · simp
 
 private theorem haCyclicProjectorSum_apply_eq_single_reverse (hd : 3 ≤ d)
@@ -376,7 +376,7 @@ private theorem haCyclicProjectorSum_apply_eq_single_reverse (hd : 3 ≤ d)
       (haVectorProjector (haUVector d γ i) +
         haVectorProjector (haVVector d i)) (i, haCyclicSucc i) q := by
   classical
-  rw [haCyclicProjectorSum, sum_apply, Finset.sum_eq_single i]
+  rw [haCyclicProjectorSum, Matrix.sum_apply, Finset.sum_eq_single i]
   · intro j _ hji
     have hforward : (i, haCyclicSucc i) ≠ (haCyclicSucc j, j) := by
       intro h
@@ -391,7 +391,7 @@ private theorem haCyclicProjectorSum_apply_eq_single_reverse (hd : 3 ≤ d)
       ⟨hforward, hreverse⟩
     have hv := haVVector_eq_zero_of_not_support j (i, haCyclicSucc i)
       ⟨hforward, hreverse⟩
-    simp [add_apply, haVectorProjector, vecMulVec_apply, hu, hv]
+    simp [Matrix.add_apply, haVectorProjector, vecMulVec_apply, hu, hv]
   · simp
 
 private theorem haCyclicProjectorSum_apply_forward_diag (hd : 3 ≤ d)
@@ -416,7 +416,7 @@ private theorem haCyclicProjectorSum_apply_forward_diag (hd : 3 ≤ d)
     field_simp
     ring_nf at hdsq hm1sq ⊢
     nlinarith
-  simpa [add_apply, haVectorProjector, vecMulVec_apply, Pi.star_apply,
+  simpa [Matrix.add_apply, haVectorProjector, vecMulVec_apply, Pi.star_apply,
     haUVector, haVVector, haTensorBasis, hne, pow_two] using
       congrArg (fun x : ℝ ↦ (x : ℂ)) hscalar
 
@@ -442,7 +442,7 @@ private theorem haCyclicProjectorSum_apply_reverse_diag (hd : 3 ≤ d)
     ring_nf
     rw [hm1sq, hdsq]
     ring
-  simpa [add_apply, haVectorProjector, vecMulVec_apply, Pi.star_apply,
+  simpa [Matrix.add_apply, haVectorProjector, vecMulVec_apply, Pi.star_apply,
     haUVector, haVVector, haTensorBasis, hne, pow_two] using
       congrArg (fun x : ℝ ↦ (x : ℂ)) hscalar
 
@@ -465,7 +465,7 @@ private theorem haCyclicProjectorSum_apply_forward_reverse (hd : 3 ≤ d)
     field_simp
     ring_nf at hdsq hm1sq ⊢
     nlinarith
-  simpa [add_apply, haVectorProjector, vecMulVec_apply, Pi.star_apply,
+  simpa [Matrix.add_apply, haVectorProjector, vecMulVec_apply, Pi.star_apply,
     haUVector, haVVector, haTensorBasis, hne] using
       congrArg (fun x : ℝ ↦ (x : ℂ)) hscalar
 
@@ -488,7 +488,7 @@ private theorem haCyclicProjectorSum_apply_reverse_forward (hd : 3 ≤ d)
     field_simp
     ring_nf at hdsq hm1sq ⊢
     nlinarith
-  simpa [add_apply, haVectorProjector, vecMulVec_apply, Pi.star_apply,
+  simpa [Matrix.add_apply, haVectorProjector, vecMulVec_apply, Pi.star_apply,
     haUVector, haVVector, haTensorBasis, hne] using
       congrArg (fun x : ℝ ↦ (x : ℂ)) hscalar
 
@@ -497,12 +497,12 @@ private theorem haCyclicProjectorSum_apply_eq_zero (γ : ℝ)
     (h : ∀ i : Fin d, p ≠ (haCyclicSucc i, i) ∧ p ≠ (i, haCyclicSucc i)) :
     haCyclicProjectorSum d γ p q = 0 := by
   classical
-  rw [haCyclicProjectorSum, sum_apply]
+  rw [haCyclicProjectorSum, Matrix.sum_apply]
   apply Finset.sum_eq_zero
   intro i _
   have hu := haUVector_eq_zero_of_not_support γ i p (h i)
   have hv := haVVector_eq_zero_of_not_support i p (h i)
-  simp [add_apply, haVectorProjector, vecMulVec_apply, hu, hv]
+  simp [Matrix.add_apply, haVectorProjector, vecMulVec_apply, hu, hv]
 
 private theorem haCyclicProjectorSum_apply_forward_eq_zero (hd : 3 ≤ d)
     (γ : ℝ) (i : Fin d) (q : Fin d × Fin d)
@@ -511,7 +511,7 @@ private theorem haCyclicProjectorSum_apply_forward_eq_zero (hd : 3 ≤ d)
   rw [haCyclicProjectorSum_apply_eq_single_forward hd]
   have hu := haUVector_eq_zero_of_not_support γ i q hq
   have hv := haVVector_eq_zero_of_not_support i q hq
-  simp [add_apply, haVectorProjector, vecMulVec_apply, hu, hv]
+  simp [Matrix.add_apply, haVectorProjector, vecMulVec_apply, hu, hv]
 
 private theorem haCyclicProjectorSum_apply_reverse_eq_zero (hd : 3 ≤ d)
     (γ : ℝ) (i : Fin d) (q : Fin d × Fin d)
@@ -520,7 +520,7 @@ private theorem haCyclicProjectorSum_apply_reverse_eq_zero (hd : 3 ≤ d)
   rw [haCyclicProjectorSum_apply_eq_single_reverse hd]
   have hu := haUVector_eq_zero_of_not_support γ i q hq
   have hv := haVVector_eq_zero_of_not_support i q hq
-  simp [add_apply, haVectorProjector, vecMulVec_apply, hu, hv]
+  simp [Matrix.add_apply, haVectorProjector, vecMulVec_apply, hu, hv]
 
 private noncomputable def haAlphaProjectorSum (d : ℕ) :
     Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
@@ -533,7 +533,7 @@ private theorem haAlphaProjectorSum_apply (p q : Fin d × Fin d) :
   rcases p with ⟨a, b⟩
   rcases q with ⟨c, e⟩
   simp [haAlphaProjectorSum, haVectorProjector, haAlphaVector, haTensorBasis,
-    sum_apply, vecMulVec_apply, Pi.star_apply]
+    Matrix.sum_apply, vecMulVec_apply, Pi.star_apply]
   aesop
 
 /-- The beta-projector part of Ha's displayed decomposition. -/
@@ -552,7 +552,7 @@ private theorem haBetaProjectorSum_apply_of_mem (a b : Fin d)
   have habord : a.val < b.val := by omega
   have hab : a ≠ b := by intro h; subst b; omega
   rcases hq with rfl | rfl
-  · rw [haBetaProjectorSum, sum_apply, Finset.sum_eq_single (a, b)]
+  · rw [haBetaProjectorSum, Matrix.sum_apply, Finset.sum_eq_single (a, b)]
     · simp [haVectorProjector, haBetaVector, haTensorBasis, vecMulVec_apply,
         Pi.star_apply, hab]
     · intro p hp hne
@@ -572,7 +572,7 @@ private theorem haBetaProjectorSum_apply_of_mem (a b : Fin d)
         · exact hne (Prod.ext rfl rfl)
       simp [haVectorProjector, vecMulVec_apply, hv]
     · exact fun h ↦ (h habmem).elim
-  · rw [haBetaProjectorSum, sum_apply, Finset.sum_eq_single (a, b)]
+  · rw [haBetaProjectorSum, Matrix.sum_apply, Finset.sum_eq_single (a, b)]
     · simp [haVectorProjector, haBetaVector, haTensorBasis, vecMulVec_apply,
         Pi.star_apply, hab]
     · intro p hp hne
@@ -598,7 +598,7 @@ private theorem haBetaProjectorSum_apply_eq_zero (a b : Fin d)
     (hnone : (a, b) ∉ haBetaPairs d ∧ (b, a) ∉ haBetaPairs d)
     (q : Fin d × Fin d) : haBetaProjectorSum d (a, b) q = 0 := by
   classical
-  rw [haBetaProjectorSum, sum_apply]
+  rw [haBetaProjectorSum, Matrix.sum_apply]
   apply Finset.sum_eq_zero
   intro p hp
   have hv : haBetaVector p.1 p.2 (a, b) = 0 := by
@@ -613,7 +613,7 @@ private theorem haBetaProjectorSum_apply_eq_zero_of_right (a b : Fin d)
     (q : Fin d × Fin d) (hq : q ≠ (a, b) ∧ q ≠ (b, a)) :
     haBetaProjectorSum d (a, b) q = 0 := by
   classical
-  rw [haBetaProjectorSum, sum_apply]
+  rw [haBetaProjectorSum, Matrix.sum_apply]
   apply Finset.sum_eq_zero
   intro p _
   by_cases hpzero : haBetaVector p.1 p.2 (a, b) = 0
@@ -639,7 +639,7 @@ private theorem haBetaProjectorSum_apply_swap_left (a b : Fin d)
     (q : Fin d × Fin d) :
     haBetaProjectorSum d (b, a) q = haBetaProjectorSum d (a, b) q := by
   classical
-  simp only [haBetaProjectorSum, sum_apply]
+  simp only [haBetaProjectorSum, Matrix.sum_apply]
   apply Finset.sum_congr rfl
   intro p _
   simp [haVectorProjector, vecMulVec_apply, haBetaVector_apply_swap]
@@ -658,7 +658,7 @@ private theorem haBlockTransposeDecomposition_eq_components (γ : ℝ) :
       haCyclicProjectorSum d γ + haAlphaProjectorSum d + haBetaProjectorSum d := by
   ext p q
   simp only [haBlockTransposeDecomposition, haCyclicProjectorSum, haAlphaProjectorSum,
-    haBetaProjectorSum, sum_apply, add_apply]
+    haBetaProjectorSum, Matrix.sum_apply, Matrix.add_apply]
   rw [← Finset.sum_add_distrib]
 
 /-- The entry formula common to Ha's root average and his displayed projector
@@ -679,7 +679,7 @@ theorem partialTransposeRight_haAGamma_apply (hd : 3 ≤ d) (γ : ℝ)
   rcases p with ⟨a, b⟩
   rcases q with ⟨c, e⟩
   rw [partialTransposeRight_apply, haAGamma]
-  simp only [smul_apply, sum_apply]
+  simp only [Matrix.smul_apply, Matrix.sum_apply]
   rw [RCLike.real_smul_eq_coe_smul (K := ℂ) (E := ℂ)]
   simp only [smul_eq_mul]
   simp_rw [haArGamma_apply]
@@ -719,7 +719,7 @@ private theorem haBlockTransposeDecomposition_apply (hd : 3 ≤ d) {γ : ℝ}
   classical
   rcases p with ⟨a, b⟩
   rcases q with ⟨c, e⟩
-  rw [haBlockTransposeDecomposition_eq_components, add_apply, add_apply]
+  rw [haBlockTransposeDecomposition_eq_components, Matrix.add_apply, Matrix.add_apply]
   by_cases hpq : (a, b) = (c, e)
   · have hac : a = c := congrArg Prod.fst hpq
     have hbe : b = e := congrArg Prod.snd hpq

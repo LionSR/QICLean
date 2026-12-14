@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
@@ -46,11 +47,11 @@ theorem stdAddChar_one_add_neg_one_div_two (N : ℕ) [NeZero N] :
   have hm : stdAddChar (-1 : ZMod N) = Complex.exp (-(2 * Real.pi * Complex.I / N)) := by
     simpa only [Int.cast_neg, Int.cast_one, mul_neg, mul_one, neg_div] using
       stdAddChar_coe (N := N) (-1)
-  rw [hp, hm]
-  push_cast
-  congr 2
-  all_goals congr 1
-  all_goals ring
+  have hangle : ((2 * Real.pi / N : ℝ) : ℂ) * Complex.I =
+      2 * Real.pi * Complex.I / N := by
+    push_cast
+    ring
+  rw [hp, hm, hangle, neg_mul, hangle]
 
 /-- The first standard Fourier character has eigenvalue
 \(1-\cos(2\pi/N)\) for the normalized cycle Laplacian. -/

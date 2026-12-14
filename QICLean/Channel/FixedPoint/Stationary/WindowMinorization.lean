@@ -94,7 +94,7 @@ theorem exists_channelInterval_residual_of_window_domination
     exact this (b - a) a b hab hb rfl
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro a b hab hb hn
     by_cases hshort : n < s
     · refine ⟨channelInterval E a b hab, (hF a b hab hb).isKrausCP, ?_, fun X _ => rfl⟩

@@ -316,7 +316,7 @@ theorem Word.eraseUnitPair_spec {X : P → Type} [∀ s, Fintype (X s)] [∀ s, 
   unfold Word.op Word.eraseUnitPair
   rw [PartyCircuit.op_relabel_mul, addPairConfigEquiv_eq_siteEquiv]
   ext y x
-  simp [unitPairEquiv, one_apply, funext_iff]
+  simp [unitPairEquiv, Matrix.one_apply, funext_iff]
 
 /-- Adding a scalar source before an inventory can be undone by allowed operations containing no
 pair sources, uniformly over all spectator systems. Source: `04-compression.tex`, lines 243–245. -/
@@ -378,7 +378,7 @@ theorem exists_complete_extension (S : SourceInventory P) (hS : S.IsNormalized)
       s.partyPair = k ∧ ∀ T : SourceInventory P, Expands (s :: T) T := by
     intro k
     induction k using Sym2.inductionOn with
-    | hf p q =>
+    | mk p q =>
         intro h
         have hpq : p ≠ q := fun he ↦ h (Sym2.mk_isDiag_iff.mpr he)
         exact ⟨PairSource.unit p q hpq, PairSource.norm_unit_vector _ _ _,

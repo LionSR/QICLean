@@ -609,7 +609,7 @@ the cones of positive maps become larger as the amplification dimension
 decreases. -/
 theorem IsNPositiveMap.mono_of_le {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} {m k : ℕ}
     (hmk : m ≤ k) (h : IsNPositiveMap k E) : IsNPositiveMap m E := by
-  exact Nat.le_induction (P := fun k _ => IsNPositiveMap k E → IsNPositiveMap m E)
+  exact Nat.le_induction (motive := fun k _ => IsNPositiveMap k E → IsNPositiveMap m E)
     (fun h => h)
     (fun _ _ ih hk => ih (IsNPositiveMap.mono hk)) k hmk h
 
@@ -676,7 +676,7 @@ theorem isClosed_setOf_isNPositiveMap [Finite n] (k : ℕ) :
     simp [IsNPositiveMap, ampEval]
   rw [hset]
   exact isClosed_iInter fun X => isClosed_iInter fun _hX =>
-    Matrix.posSemidef_is_closed.preimage ((ampEval X).continuous_of_finiteDimensional)
+    isClosed_setOfPred_posSemidef.preimage ((ampEval X).continuous_of_finiteDimensional)
 
 omit [DecidableEq n] in
 /-- CP maps are 2-positive. -/

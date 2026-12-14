@@ -112,8 +112,8 @@ theorem commutingMulMap_range (A B : StarSubalgebra ℂ C)
     induction x with
     | tmul a b =>
         change (a : C) * (b : C) ∈ A ⊔ B
-        exact (A ⊔ B).mul_mem ((show A ≤ A ⊔ B from le_sup_left) a.2)
-          ((show B ≤ A ⊔ B from le_sup_right) b.2)
+        exact (A ⊔ B).mul_mem ((show A ≤ A ⊔ B from le_sup_left) a.property)
+          ((show B ≤ A ⊔ B from le_sup_right) b.property)
     | add x y hx hy => rw [map_add]; exact (A ⊔ B).add_mem hx hy
   · refine sup_le ?_ ?_
     · intro x hx

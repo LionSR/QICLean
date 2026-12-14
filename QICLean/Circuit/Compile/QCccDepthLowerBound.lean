@@ -193,6 +193,40 @@ private theorem sum_comp_le_of_embedding {ι κ : Type*} [Fintype ι] [Fintype �
   rw [← Finset.sum_image (g := e) fun _ _ _ _ h ↦ e.injective h]
   exact Finset.sum_le_univ_sum_of_nonneg hf
 
+private theorem sum_sq_inner_bell_columns_le {B : ℕ} {α β : Type}
+    [Fintype α] [DecidableEq α] [Fintype β]
+    (hBpos : (0 : ℝ) < B) (rowB : Fin B ↪ α) (colB : Fin B ↪ β)
+    (φCol : β → EuclideanSpace ℂ α)
+    (hM_col : ∀ k a, φCol (colB k) a =
+      if a = rowB k then ((Real.sqrt (B : ℝ) : ℂ))⁻¹ else 0)
+    (hM_not_col : ∀ c, (∀ k, c ≠ colB k) → ∀ a, φCol c a = 0)
+    (u : EuclideanSpace ℂ α) (hu : ‖u‖ = 1) :
+    ∑ c : β, ‖⟪u, φCol c⟫_ℂ‖ ^ 2 ≤ (B : ℝ)⁻¹ := by
+  rw [← Fintype.sum_of_injective colB colB.injective _ _
+    (fun c hc ↦ by
+      have hzero : φCol c = 0 := by
+        ext a; exact hM_not_col c (fun k hk ↦ hc ⟨k, hk.symm⟩) a
+      simp [hzero])
+    fun _ ↦ rfl]
+  have hterm (k : Fin B) : ‖⟪u, φCol (colB k)⟫_ℂ‖ ^ 2 = (B : ℝ)⁻¹ * ‖u (rowB k)‖ ^ 2 := by
+    have hinner : ⟪u, φCol (colB k)⟫_ℂ =
+        star (u (rowB k)) * ((Real.sqrt (B : ℝ) : ℂ))⁻¹ := by
+      rw [PiLp.inner_apply, Finset.sum_eq_single (rowB k)]
+      · simp [hM_col, RCLike.inner_apply, mul_comm]
+      · intro a _ ha; simp [hM_col, ha]
+      · intro h; exact (h (Finset.mem_univ _)).elim
+    rw [hinner, norm_mul, norm_star, norm_inv, Complex.norm_real,
+      Real.norm_of_nonneg (Real.sqrt_nonneg _), mul_pow, inv_pow, Real.sq_sqrt hBpos.le,
+      mul_comm]
+  simp_rw [hterm, ← Finset.mul_sum]
+  have hrow_le : ∑ k : Fin B, ‖u (rowB k)‖ ^ 2 ≤ 1 := by
+    have h1 := sum_comp_le_of_embedding rowB (fun a ↦ ‖u a‖ ^ 2) (fun _ ↦ sq_nonneg _)
+    have hu2 : ∑ a : α, ‖u a‖ ^ 2 = 1 := by
+      have h := congrArg (· ^ 2) hu
+      rw [EuclideanSpace.norm_sq_eq] at h; simpa using h
+    exact h1.trans hu2.le
+  simpa using mul_le_mul_of_nonneg_left hrow_le (inv_nonneg.mpr hBpos.le)
+
 /-- **Branchwise Bell-state overlap bound from cut Schmidt rank.** Let `N ≥ 2`, `W ≥ 1`, `B ≥ 1`,
 `d ≥ 1`, let `b` be a sitewise embedding of `Fin B` into the wire registers of each site on
 `Fin N × Fin W`, and let `φ'` be the encoded `B`-dimensional Bell pair `J_b |Φ_B⟩`. Then every
@@ -219,13 +253,13 @@ theorem sq_norm_inner_portEncoded_bellState_le_of_cutRank {N W B d R : ℕ}
   let M_φ := cutMatrix A φ'
   let M_w := cutMatrix A w
   let rowB : Fin B ↪ RegionConfig (Qudits (Fin N × Fin W) d) A :=
-    { toFun := fun k v ↦ b v.1.1 k ⟨v.1, by simp⟩
+    { toFun := fun k v ↦ b v.val.1 k ⟨v.val, by simp⟩
       inj' := fun a₁ a₂ h ↦ (b ⟨0, by omega⟩).injective (funext fun ⟨⟨i, j⟩, hw⟩ ↦ by
         have hi : i = ⟨0, by omega⟩ := by simpa using hw
         subst hi
         exact congrFun h ⟨(⟨0, by omega⟩, j), by simp [A]⟩) }
   let colB : Fin B ↪ ComplConfig (Qudits (Fin N × Fin W) d) A :=
-    { toFun := fun k v ↦ b v.1.1 (if v.1.1.val = 1 then k else 0) ⟨v.1, by simp⟩
+    { toFun := fun k v ↦ b v.val.1 (if v.val.1.val = 1 then k else 0) ⟨v.val, by simp⟩
       inj' := fun a₁ a₂ h ↦ (b ⟨1, by omega⟩).injective (funext fun ⟨⟨i, j⟩, hw⟩ ↦ by
         have hi : i = ⟨1, by omega⟩ := by simpa using hw
         subst hi
@@ -277,7 +311,7 @@ theorem sq_norm_inner_portEncoded_bellState_le_of_cutRank {N W B d R : ℕ}
     have heq : (cutEquiv (Qudits (Fin N × Fin W) d) A).symm (a, c) = embB (cfg k) ↔
         a = rowB k ∧ c = colB k := by
       rw [hemb_cut k, Equiv.apply_eq_iff_eq, Prod.mk.injEq]
-    simp only [basisInclusion, submatrix_apply, id_eq, one_apply, hbell]
+    simp only [basisInclusion, submatrix_apply, id_eq, Matrix.one_apply, hbell]
     by_cases h : a = rowB k ∧ c = colB k
     · rw [ite_eq_left (heq.mpr h), ite_eq_left h, one_mul]
     · rw [ite_eq_right (fun hc ↦ h (heq.mp hc)), ite_eq_right h, zero_mul]
@@ -297,32 +331,7 @@ theorem sq_norm_inner_portEncoded_bellState_le_of_cutRank {N W B d R : ℕ}
   let wCol (c : ComplConfig (Qudits (Fin N × Fin W) d) A) :
       EuclideanSpace ℂ (RegionConfig (Qudits (Fin N × Fin W) d) A) :=
     WithLp.toLp 2 (fun a ↦ M_w a c)
-  have hunit (u : EuclideanSpace ℂ (RegionConfig (Qudits (Fin N × Fin W) d) A)) (hu : ‖u‖ = 1) :
-      ∑ c : ComplConfig (Qudits (Fin N × Fin W) d) A, ‖⟪u, φCol c⟫_ℂ‖ ^ 2 ≤ (B : ℝ)⁻¹ := by
-    rw [← Fintype.sum_of_injective colB colB.injective _ _
-      (fun c hc ↦ by
-        have hzero : φCol c = 0 := by
-          ext a; exact hM_not_col c (fun k hk ↦ hc ⟨k, hk.symm⟩) a
-        simp [hzero])
-      fun _ ↦ rfl]
-    have hterm (k : Fin B) : ‖⟪u, φCol (colB k)⟫_ℂ‖ ^ 2 = (B : ℝ)⁻¹ * ‖u (rowB k)‖ ^ 2 := by
-      have hinner : ⟪u, φCol (colB k)⟫_ℂ =
-          star (u (rowB k)) * ((Real.sqrt (B : ℝ) : ℂ))⁻¹ := by
-        rw [PiLp.inner_apply, Finset.sum_eq_single (rowB k)]
-        · simp [φCol, hM_col, RCLike.inner_apply, mul_comm]
-        · intro a _ ha; simp [φCol, hM_col, ha]
-        · intro h; exact (h (Finset.mem_univ _)).elim
-      rw [hinner, norm_mul, norm_star, norm_inv, Complex.norm_real,
-        Real.norm_of_nonneg (Real.sqrt_nonneg _), mul_pow, inv_pow, Real.sq_sqrt hBpos.le,
-        mul_comm]
-    simp_rw [hterm, ← Finset.mul_sum]
-    have hrow_le : ∑ k : Fin B, ‖u (rowB k)‖ ^ 2 ≤ 1 := by
-      have h1 := sum_comp_le_of_embedding rowB (fun a ↦ ‖u a‖ ^ 2) (fun _ ↦ sq_nonneg _)
-      have hu2 : ∑ a : RegionConfig (Qudits (Fin N × Fin W) d) A, ‖u a‖ ^ 2 = 1 := by
-        have h := congrArg (· ^ 2) hu
-        rw [EuclideanSpace.norm_sq_eq] at h; simpa using h
-      exact h1.trans hu2.le
-    simpa using mul_le_mul_of_nonneg_left hrow_le (inv_nonneg.mpr hBpos.le)
+  have hunit := sum_sq_inner_bell_columns_le hBpos rowB colB φCol hM_col hM_not_col
   let K : Submodule ℂ (EuclideanSpace ℂ (RegionConfig (Qudits (Fin N × Fin W) d) A)) :=
     LinearMap.range (Matrix.toEuclideanLin M_w)
   have hfin : Module.finrank ℂ K ≤ R := by
@@ -424,9 +433,10 @@ end BranchOverlap
 section QCccDepthBounds
 
 private theorem cutRank_single_le_one {S : Type*} [Fintype S] [DecidableEq S]
-    {X : S → Type*} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    {X : S → Type*} [∀ s, Finite (X s)] [∀ s, DecidableEq (X s)]
     (A : Finset S) (w₀ : Config X) :
     cutRank A (fun w ↦ if w = w₀ then (1 : ℂ) else 0) ≤ 1 := by
+  let : ∀ s, Fintype (X s) := fun _ ↦ Fintype.ofFinite _
   let p₀ := cutEquiv X A w₀
   let u : RegionConfig X A → ℂ := fun σ ↦ if σ = p₀.1 then 1 else 0
   have hsub : LinearMap.range
@@ -444,7 +454,7 @@ private theorem cutRank_single_le_one {S : Type*} [Fintype S] [DecidableEq S]
     · intro τ _ hτ
       rw [ite_eq_right fun hc ↦ hτ (congrArg Prod.snd ((Equiv.symm_apply_eq _).mp hc)), zero_mul]
     · intro h; exact (h (Finset.mem_univ _)).elim
-  rw [cutRank, Matrix.rank]
+  rw [cutRank, ← Matrix.finrank_range_mulVecLin]
   exact (Submodule.finrank_mono hsub).trans ((finrank_span_le_card ({u} : Set _)).trans (by simp))
 
 private theorem portEncodedPure_eq {N W d : ℕ} {α : Fin N → Type} [∀ i, Fintype (α i)]
@@ -626,7 +636,7 @@ private theorem cutRank_basisInclusion_single_le_one {N W d : ℕ} [NeZero W] [N
       fun w ↦ if w = embA 0 then (1 : ℂ) else 0 := by
     funext w
     simp only [mulVec_single, MulOpposite.op_one, one_smul, col_apply, basisInclusion,
-      submatrix_apply, id_eq, one_apply]
+      submatrix_apply, id_eq, Matrix.one_apply]
   rw [heq]
   exact cutRank_single_le_one _ (embA 0)
 

@@ -98,19 +98,19 @@ private theorem exists_invertibleFilter_of_lorentz_scale
   have hnormSq : Complex.normSq c = s⁻¹ := by
     simpa [c, Complex.normSq_ofReal] using hr_sq
   let Φ₁ : InvertibleFilter 2 :=
-    ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero X₁.1 (by rw [X₁.2]; exact one_ne_zero)⟩
+    ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero X₁.val (by rw [X₁.property]; exact one_ne_zero)⟩
   let Φ₂ : InvertibleFilter 2 :=
-    ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero (c • X₂.1)
-      (by rw [Matrix.det_smul, Fintype.card_fin, X₂.2, mul_one]; exact pow_ne_zero 2 hc_ne)⟩
+    ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero (c • X₂.val)
+      (by rw [Matrix.det_smul, Fintype.card_fin, X₂.property, mul_one]; exact pow_ne_zero 2 hc_ne)⟩
   refine ⟨Φ₁, Φ₂, fun T ↦ ?_⟩
-  have hΦ₁_map : Φ₁.map = unitaryConjLM X₁.1 := by
+  have hΦ₁_map : Φ₁.map = unitaryConjLM X₁.val := by
     rw [Φ₁.map_eq_unitaryConjLM]; rfl
-  have hΦ₂_map : Φ₂.map = ((s⁻¹ : ℝ) : ℂ) • unitaryConjLM X₂.1 := by
-    change singleKrausMap (c • X₂.1) = _
+  have hΦ₂_map : Φ₂.map = ((s⁻¹ : ℝ) : ℂ) • unitaryConjLM X₂.val := by
+    change singleKrausMap (c • X₂.val) = _
     rw [InvertibleFilter.singleKrausMap_smul, hnormSq]
     rfl
   have hfilt : InvertibleFilter.filteredMap Φ₂ T Φ₁ =
-      ((s⁻¹ : ℝ) : ℂ) • ((unitaryConjLM X₂.1).comp (T.comp (unitaryConjLM X₁.1))) := by
+      ((s⁻¹ : ℝ) : ℂ) • ((unitaryConjLM X₂.val).comp (T.comp (unitaryConjLM X₁.val))) := by
     ext A a b
     simp [InvertibleFilter.filteredMap, hΦ₁_map, hΦ₂_map]
   ext i j
@@ -122,16 +122,16 @@ private theorem exists_invertibleFilter_of_lorentz_scale
   rw [← htwo]
   have hre : (((1 : ℂ) / 2) * (((s⁻¹ : ℝ) : ℂ) *
       Matrix.trace (pauliMatrices i *
-        ((unitaryConjLM X₂.1).comp (T.comp (unitaryConjLM X₁.1))) (pauliMatrices j)))).re =
+        ((unitaryConjLM X₂.val).comp (T.comp (unitaryConjLM X₁.val))) (pauliMatrices j)))).re =
       s⁻¹ * (((1 : ℂ) / 2) *
         Matrix.trace (pauliMatrices i *
-          ((unitaryConjLM X₂.1).comp (T.comp (unitaryConjLM X₁.1))) (pauliMatrices j))).re := by
+          ((unitaryConjLM X₂.val).comp (T.comp (unitaryConjLM X₁.val))) (pauliMatrices j))).re := by
     have : ((1 : ℂ) / 2) * (((s⁻¹ : ℝ) : ℂ) *
         Matrix.trace (pauliMatrices i *
-          ((unitaryConjLM X₂.1).comp (T.comp (unitaryConjLM X₁.1))) (pauliMatrices j))) =
+          ((unitaryConjLM X₂.val).comp (T.comp (unitaryConjLM X₁.val))) (pauliMatrices j))) =
         ((s⁻¹ : ℝ) : ℂ) * (((1 : ℂ) / 2) *
           Matrix.trace (pauliMatrices i *
-            ((unitaryConjLM X₂.1).comp (T.comp (unitaryConjLM X₁.1))) (pauliMatrices j))) := by
+            ((unitaryConjLM X₂.val).comp (T.comp (unitaryConjLM X₁.val))) (pauliMatrices j))) := by
       ring
     rw [this, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
   exact hre

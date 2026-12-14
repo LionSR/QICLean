@@ -160,14 +160,14 @@ sublevel at a threshold strictly below the original one. -/
 private theorem exists_posMeasure_le_of_lt {f : Ω → ℝ} {r : ℝ}
     (h : 0 < μ {ω | f ω < r}) :
     ∃ q < r, 0 < μ {ω | f ω ≤ q} := by
-  let E (q : {q : ℚ // (q : ℝ) < r}) := {ω | f ω ≤ (q.1 : ℝ)}
+  let E (q : {q : ℚ // (q : ℝ) < r}) := {ω | f ω ≤ (q.val : ℝ)}
   have hcover : {ω | f ω < r} ⊆ ⋃ q, E q := by
     intro ω hω
     obtain ⟨q, hqω, hqr⟩ := exists_rat_btwn (show f ω < r from hω)
     exact Set.mem_iUnion.2 ⟨⟨q, hqr⟩, hqω.le⟩
   obtain ⟨q, hq⟩ :=
     exists_measure_pos_of_not_measure_iUnion_null (h.trans_le (measure_mono hcover)).ne'
-  exact ⟨q.1, q.2, hq⟩
+  exact ⟨q.val, q.property, hq⟩
 
 /-- A positive-measure set of strictly contractive maps admits a measurable
 positive-measure event on which the contraction is bounded by one constant

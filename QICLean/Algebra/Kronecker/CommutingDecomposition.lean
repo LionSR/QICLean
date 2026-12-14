@@ -120,14 +120,6 @@ def rightOverlappingLift (Y : Matrix (b × c) (b × c) ℂ) :
     Matrix ((a × b) × c) ((a × b) × c) ℂ :=
   fun p q ↦ (1 : Matrix a a ℂ) p.1.1 q.1.1 * Y (p.1.2, p.2) (q.1.2, q.2)
 
-/-- The middle-factor coefficient matrix of an operator on the first two factors, with
-the two first-factor indices fixed. It is the complex specialization of
-`operatorBlock`.
-
-Source: Beigi, J. Phys. A 45 (2012) 025306, proof of Lemma 2.1 (`lem:comm`). -/
-abbrev leftMiddleSlice (X : Matrix (a × b) (a × b) ℂ) (i i' : a) : Matrix b b ℂ :=
-  operatorBlock X i i'
-
 /-- The middle-factor coefficient matrix of an operator on the last two factors, with
 the two last-factor indices fixed.
 
@@ -184,7 +176,7 @@ private theorem conj_left_tensor_apply (X : Matrix (a × b) (a × b) ℂ)
     (U : Matrix b b ℂ) (i i' : a) (j j' : b) :
     (star ((1 : Matrix a a ℂ) ⊗ₖ U) * X * ((1 : Matrix a a ℂ) ⊗ₖ U))
         (i, j) (i', j') =
-      (star U * leftMiddleSlice X i i' * U) j j' := by
+      (star U * operatorBlock X i i' * U) j j' := by
   simp only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
     Matrix.conjTranspose_one, Matrix.mul_apply, Matrix.kroneckerMap_apply,
     Matrix.one_apply, Fintype.sum_prod_type, operatorBlock_apply]
@@ -225,8 +217,8 @@ theorem middleSlices_commute_of_overlappingLifts_commute
     (X : Matrix (a × b) (a × b) ℂ) (Y : Matrix (b × c) (b × c) ℂ)
     (hComm : leftOverlappingLift X * rightOverlappingLift Y =
       rightOverlappingLift Y * leftOverlappingLift X) (i i' : a) (k k' : c) :
-    leftMiddleSlice X i i' * rightMiddleSlice Y k k' =
-      rightMiddleSlice Y k k' * leftMiddleSlice X i i' := by
+    operatorBlock X i i' * rightMiddleSlice Y k k' =
+      rightMiddleSlice Y k k' * operatorBlock X i i' := by
   ext j j'
   have h := congrFun (congrFun hComm ((i, j), k)) ((i', j'), k')
   simpa [leftOverlappingLift, rightOverlappingLift, operatorBlock_apply,
@@ -262,7 +254,7 @@ theorem exists_middle_spatial_decomposition_of_overlappingLifts_commute
       (∀ q, 0 < d q) ∧ (∀ q, 0 < m q) ∧
         (∀ i i' : a, ∃ B : ∀ q, Matrix (Fin (d q)) (Fin (d q)) ℂ,
           ∀ (q : Fin K) (r : Fin (m q)) (s : Fin (d q)),
-            Matrix.toEuclideanLin (leftMiddleSlice X i i') (e ⟨q, (r, s)⟩) =
+            Matrix.toEuclideanLin (operatorBlock X i i') (e ⟨q, (r, s)⟩) =
               ∑ s', B q s' s • e ⟨q, (r, s')⟩) ∧
         ∀ k k' : c, ∃ C : ∀ q, Matrix (Fin (m q)) (Fin (m q)) ℂ,
           ∀ (q : Fin K) (r : Fin (m q)) (s : Fin (d q)),
@@ -276,7 +268,7 @@ theorem exists_middle_spatial_decomposition_of_overlappingLifts_commute
   refine ⟨K, d, m, e, hd, hm, ?_, ?_⟩
   · intro i i'
     apply hS
-    change leftMiddleSlice X i i' ∈ StarSubalgebra.centralizer ℂ
+    change operatorBlock X i i' ∈ StarSubalgebra.centralizer ℂ
       (Set.range fun p : c × c ↦ rightMiddleSlice Y p.1 p.2)
     rw [StarSubalgebra.mem_centralizer_iff]
     rintro g ⟨⟨k, k'⟩, rfl⟩

@@ -3,9 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Radius.TraceNormEigenvalueBound
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
 import QICLean.Channel.Choi.Rectangular
+import QICLean.Channel.TraceNormContractivity
+import QICLean.Channel.TraceNormEigenvalueBound
 
 /-!
 # Channel spectrum versus Jamiołkowski spectrum
@@ -157,7 +157,7 @@ theorem traceNorm_map_sub_map_le_of_choi_domination
     {ε : ℝ}
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D') (Fin D') ℂ}
     {Y : Matrix (Fin D') (Fin D') ℂ}
-    (htrT : ∀ X : Matrix (Fin D) (Fin D) ℂ, (T X).trace = X.trace)
+    (htrT : IsTracePreservingMap T)
     (hhermT : ∀ X : Matrix (Fin D) (Fin D) ℂ, X.IsHermitian → (T X).IsHermitian)
     (hYherm : Y.IsHermitian)
     (hYtr : Y.trace = 1)
@@ -176,7 +176,7 @@ theorem traceNorm_map_sub_map_le_of_choi_domination
     -- Step 1: construct T' = tracePrepareMap Y
     set T' := tracePrepareMap (α := Fin D) Y with hT'_def
     -- T' is trace-preserving (since tr Y = 1)
-    have htrT' : ∀ X : Matrix (Fin D) (Fin D) ℂ, (T' X).trace = X.trace := by
+    have htrT' : IsTracePreservingMap T' := by
       intro X
       rw [hT'_def, tracePrepareMap_trace, hYtr, mul_one]
     -- T' is Hermiticity-preserving
@@ -222,9 +222,8 @@ theorem traceNorm_map_sub_map_le_of_choi_domination
     have hCP_diff : IsKrausCP (T - (ε : ℂ) • T') :=
       (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef (T - (ε : ℂ) • T')).mpr hchoi_diff_pos
     -- Hence T - ε·T' preserves PSD (positive map)
-    have hpos_diff : ∀ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosSemidef →
-        ((T - (ε : ℂ) • T') ρ).PosSemidef :=
-      fun ρ hρ => hCP_diff.map_posSemidef hρ
+    have hpos_diff : IsPositiveMap (T - (ε : ℂ) • T') :=
+      hCP_diff.isPositiveMap
     -- Step 5: apply the quantum Doeblin theorem
     exact traceNorm_map_sub_map_le_of_doeblin htrT htrT' hhermT hhermT' hT'_form
       hε_nonneg hpos_diff h₁ h₂ h₁tr h₂tr
@@ -261,7 +260,7 @@ $\|T(H)\|_1 \le (1 - D^2 c)\|H\|_1$.
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 971–979 and 988. -/
 theorem traceNorm_map_le_of_smul_one_le_choiMatrix [NeZero D]
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (htr : ∀ X : Matrix (Fin D) (Fin D) ℂ, (T X).trace = X.trace) {c : ℝ}
+    (htr : IsTracePreservingMap T) {c : ℝ}
     (hc : c • (1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) ≤
       ChoiRectangular.choiMatrix T) :
     0 ≤ 1 - (D : ℝ) ^ 2 * c ∧
@@ -285,8 +284,7 @@ theorem traceNorm_map_le_of_smul_one_le_choiMatrix [NeZero D]
   have hCP : IsKrausCP S := by
     rw [ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef, hchoiS]
     exact Matrix.le_iff.mp hc
-  have hpos : ∀ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosSemidef → (S ρ).PosSemidef :=
-    fun ρ hρ => hCP.map_posSemidef hρ
+  have hpos : IsPositiveMap S := hCP.isPositiveMap
   have hscale : ∀ ρ : Matrix (Fin D) (Fin D) ℂ,
       (S ρ).trace = ((1 - (D : ℝ) ^ 2 * c : ℝ) : ℂ) * ρ.trace := by
     intro ρ
@@ -319,7 +317,7 @@ unit disc satisfies $\mu \le 1 - D^2 c$.
 theorem subperipheralModulus_le_of_smul_one_le_choiMatrix
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hCP : IsKrausCP T)
-    (htr : ∀ X : Matrix (Fin D) (Fin D) ℂ, (T X).trace = X.trace) {c : ℝ}
+    (htr : IsTracePreservingMap T) {c : ℝ}
     (hc : c • (1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) ≤
       ChoiRectangular.choiMatrix T) :
     Module.End.subperipheralModulus T ≤ 1 - (D : ℝ) ^ 2 * c := by
@@ -329,7 +327,7 @@ theorem subperipheralModulus_le_of_smul_one_le_choiMatrix
   have : NeZero D := ⟨hDpos.ne'⟩
   obtain ⟨hq, hcontr⟩ := traceNorm_map_le_of_smul_one_le_choiMatrix htr hc
   exact subperipheralModulus_le_of_traceNorm_contracts
-    (fun X hX => isHermitian_map_of_positive (fun A hA => hCP.map_posSemidef hA) hX)
+    (fun _ hX => hCP.isPositiveMap.map_isHermitian hX)
     htr hq (by simpa only [rectangularTraceNorm_square] using hcontr)
 
 /-- The Choi matrix of a map with a Kraus representation is positive
@@ -367,7 +365,7 @@ the statement reads $\mu \le 1$.
 theorem subperipheralModulus_le_one_sub_sq_mul_min_eigenvalue
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hCP : IsKrausCP T)
-    (htr : ∀ X : Matrix (Fin D) (Fin D) ℂ, (T X).trace = X.trace) :
+    (htr : IsTracePreservingMap T) :
     Module.End.subperipheralModulus T ≤
       1 - (D : ℝ) ^ 2 *
         ⨅ i, (isKrausCP_choiMatrix_posSemidef hCP).isHermitian.eigenvalues i :=

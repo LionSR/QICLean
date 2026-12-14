@@ -42,8 +42,8 @@ variable {P : Type} [Fintype P] [DecidableEq P] (D : Finset P)
 omit [Fintype P] in
 /-- A site of the block of `p` along the inclusion of `D` is the site `p`. -/
 private theorem val_eq_of_mem_block {p : P}
-    (w : {w // w ∈ blockPreimage (Subtype.val : ↥D → P) {p}}) : w.1.1 = p :=
-  Finset.mem_singleton.mp (Finset.mem_filter.mp w.2).2
+    (w : {w // w ∈ blockPreimage (Subtype.val : ↥D → P) {p}}) : w.val.val = p :=
+  Finset.mem_singleton.mp (Finset.mem_filter.mp w.property).2
 
 omit [Fintype P] in
 /-- The site `p ∈ D` lies in its own block along the inclusion of `D`. -/
@@ -68,7 +68,7 @@ def cellEquiv (X Y : P → Type) (hY : ∀ s ∉ D, Y s = X s) (p : P) :
       obtain rfl : q = p := val_eq_of_mem_block D ⟨⟨q, hq⟩, hw⟩
       simp [h]
     · refine Prod.ext (funext fun h' ↦ by simp [h]) (funext fun w ↦ ?_)
-      exact absurd (val_eq_of_mem_block D w ▸ w.1.2) h
+      exact absurd (val_eq_of_mem_block D w ▸ w.val.property) h
 
 namespace Word
 
@@ -107,7 +107,7 @@ theorem op_onCell (hY : ∀ s ∉ D, Y s = X s)
   rw [PartyCircuit.op_relabel_mul, PartyCircuit.op_relabel, PEquiv.mul_toMatrix_toPEquiv]
   ext y x
   simp only [submatrix_apply, reindex_apply, Equiv.symm_symm, id, kroneckerMap_apply,
-    one_apply, placeBetween_apply]
+    Matrix.one_apply, placeBetween_apply]
   have hy : (blockConfigEquiv Subtype.val fun s : ↥D ↦ Y s)
       ((Equiv.arrowProdEquivProdArrow P (fun p ↦ p ∉ D → X p)
         (blockSystem Subtype.val fun s : ↥D ↦ Y s))

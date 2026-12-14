@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Channel.Peripheral.Irreducible.ClosureFixedPointKraus
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Channel.Schwarz.MultiplicativeDomainFull
+import QICLean.Channel.Schwarz.KadisonSchwarz
 
 /-!
 # Finite-Kraus specializations of peripheral cyclicity

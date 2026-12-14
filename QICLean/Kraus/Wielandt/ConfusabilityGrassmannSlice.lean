@@ -80,7 +80,7 @@ private lemma one_le_rank_of_ne_zero_gs {m n : ℕ} {M : Matrix (Fin m) (Fin n) 
     (hM : M ≠ 0) : 1 ≤ M.rank := by
   by_contra h0
   have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (show M.rank = 0 by omega)
+    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
   apply hM; ext a j
   have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
     (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
@@ -112,7 +112,7 @@ private lemma finrank_eq_of_conjTranspose_iff_gs {U V : Submodule ℂ Mat}
     (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
     Module.finrank ℂ V = Module.finrank ℂ U := by
   let b := Module.finBasis ℂ U
-  let f : Fin (Module.finrank ℂ U) → V := fun t ↦ ⟨(b t : Mat)ᴴ, hUV _ (b t).2⟩
+  let f : Fin (Module.finrank ℂ U) → V := fun t ↦ ⟨(b t : Mat)ᴴ, hUV _ (b t).property⟩
   have hf_li : LinearIndependent ℂ f := by
     rw [Fintype.linearIndependent_iff]; intro c hc t
     have hval : (∑ s, c s • (b s : Mat)ᴴ) = 0 := by
@@ -244,7 +244,7 @@ theorem two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq {ι : Type*}
         have h3 := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hne
           ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ.1)
         omega)
-    rwa [hPrank] at h
+    rwa [hPrank, Matrix.finrank_range_mulVecLin] at h
   omega
 
 /-- **Universal determinantal Grassmann-adjoint slice ceiling (right form, without trace
@@ -292,7 +292,8 @@ theorem two_mul_finrank_inf_range_rectTwoSidedMul_le_add_eight_of_le_nine_of_ran
   change 2 * Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) ≤
     Module.finrank ℂ W + Module.finrank ℂ (projSupportedSubmodule W P) at hgrass
   have hWP : Module.finrank ℂ (projSupportedSubmodule W P) ≤ 8 :=
-    finrank_projSupportedSubmodule_le_eight_of_rank_eq_five hD K hPI (hPrank.trans hX5)
+    finrank_projSupportedSubmodule_le_eight_of_rank_eq_five hD K hPI
+      (hPrank.trans ((Matrix.finrank_range_mulVecLin X).trans hX5))
   omega
 
 /-- **Rank-seven Grassmann-adjoint slice ceiling for \(D \le 12\) (without trace preservation).**
@@ -313,7 +314,7 @@ theorem two_mul_finrank_inf_range_rectTwoSidedMul_le_add_twentyFour_of_le_twelve
     Module.finrank ℂ W + Module.finrank ℂ (projSupportedSubmodule W P) at hgrass
   have hWP : Module.finrank ℂ (projSupportedSubmodule W P) ≤ 24 :=
     finrank_projSupportedSubmodule_le_twentyFour_of_le_twelve_of_rank_eq_seven
-      hD K hPI (hPrank.trans hX7)
+      hD K hPI (hPrank.trans ((Matrix.finrank_range_mulVecLin X).trans hX7))
   omega
 
 /-! ### Minimal multi-shot witness reshaping and Theorem A3 / A4 (\(D \le 9\)) -/

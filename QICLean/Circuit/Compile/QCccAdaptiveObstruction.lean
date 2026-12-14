@@ -56,33 +56,34 @@ theorem not_realizesChain_id {N : ℕ} {Y : Fin N → Type}
       rw [hflt0, add_zero]
       let e := Equiv.piSplitAt out Y
       let eSub : {x // x ∈ Finset.univ.erase out} ≃ {j // j ≠ out} :=
-        { toFun := fun x ↦ ⟨x.1, (Finset.mem_erase.mp x.2).1⟩
-          invFun := fun x ↦ ⟨x.1, Finset.mem_erase.mpr ⟨x.2, Finset.mem_univ _⟩⟩
+        { toFun := fun x ↦ ⟨x.val, (Finset.mem_erase.mp x.property).1⟩
+          invFun := fun x ↦ ⟨x.val, Finset.mem_erase.mpr ⟨x.property, Finset.mem_univ _⟩⟩
           left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
-      let emb : ((s : {j // j ≠ out}) → Y s.1) ↪ Config Y :=
+      let emb : ((s : {j // j ≠ out}) → Y s.val) ↪ Config Y :=
         ⟨fun rest ↦ e.symm (zbit out b, rest),
           fun r₁ r₂ h ↦ (Prod.mk.inj (e.symm.injective h)).2⟩
       have hemb_eq : ∀ rest, emb rest = e.symm (zbit out b, rest) := fun _ ↦ rfl
       have hflt : (Finset.univ.filter fun z : Config Y ↦ z out = zbit out b) =
           Finset.univ.map emb := by
         ext z; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map]
-        refine ⟨fun hz ↦ ⟨fun s ↦ z s.1, by
+        refine ⟨fun hz ↦ ⟨fun s ↦ z s.val, by
           rw [hemb_eq]; funext s; by_cases hs : s = out
           · subst hs; simpa [e] using hz.symm
           · simp [e, hs]⟩, fun ⟨r, hr⟩ ↦ by rw [← hr, hemb_eq]; simp [e]⟩
       rw [hflt, Finset.sum_map]
-      have hterm : ∀ r : (s : {j // j ≠ out}) → Y s.1,
+      have hterm : ∀ r : (s : {j // j ≠ out}) → Y s.val,
           vecMulVec (ketProd v) (star (ketProd v)) (emb r) (emb r) =
           (v out (zbit out b) * star (v out (zbit out b))) *
-            ∏ s : {j // j ≠ out}, (star (v s.1 (r s)) * v s.1 (r s)) := fun r ↦ by
+            ∏ s : {j // j ≠ out}, (star (v s.val (r s)) * v s.val (r s)) := fun r ↦ by
         rw [hemb_eq, vecMulVec_ketProd, piKronecker_apply,
           ← Finset.mul_prod_erase _ _ (Finset.mem_univ out)]
         simp only [e, Equiv.piSplitAt_symm_apply, ↓reduceDIte, vecMulVec_apply, Pi.star_apply]
         congr 1; rw [← Finset.prod_coe_sort (Finset.univ.erase out)]
         exact Fintype.prod_equiv eSub _ _ fun x ↦ by
-          simp [eSub, (Finset.mem_erase.mp x.2).1, mul_comm]
+          simp [eSub, (Finset.mem_erase.mp x.property).1, mul_comm]
       simp_rw [hterm, ← Finset.mul_sum]
-      rw [← Fintype.prod_sum (fun (s : {j // j ≠ out}) (y : Y s.1) ↦ star (v s.1 y) * v s.1 y)]
+      rw [← Fintype.prod_sum (fun (s : {j // j ≠ out}) (y : Y s.val) ↦
+          star (v s.val y) * v s.val y)]
       congr 1; rw [← Finset.prod_coe_sort (Finset.univ.erase out)]
       exact (Fintype.prod_equiv eSub _ _ fun _ ↦ rfl).symm
     rw [hsplit, Finset.prod_eq_one (fun s _ ↦ hv s), mul_one, Complex.star_def,
@@ -163,7 +164,7 @@ def RealizesChain.of_chainKet_outputs {N : ℕ} {Y Y' Z : Fin N → Type}
   site_Z j x := hlift 0 _ tail[j] _ (hR.site_Z j x)
   site_X j x := by
     have h := hR.site_X j x
-    by_cases hj : j.1 = 0
+    by_cases hj : j.val = 0
     · rw [dite_eq_left hj] at h ⊢; exact hlift 1 _ tail[j] _ h
     · rw [dite_eq_right hj] at h ⊢; exact hlift 0 _ tail[j] _ h
 
@@ -176,7 +177,7 @@ private theorem ketProd_tail_Z_eq {N : ℕ} {Y : Fin N → Type}
       else if t ∈ tail then V t *ᵥ Pi.single 0 1 else φ_bg t) =
     chainKet sHead tail φ_bg v0 v1 V 0
       (fun s ↦ if s = tail[j] then Pi.single x 1 else Pi.single 0 1) := by
-  have hmem : tail[j] ∈ tail := List.getElem_mem j.2
+  have hmem : tail[j] ∈ tail := List.getElem_mem j.isLt
   have hne : tail[j] ≠ sHead := fun h ↦ (List.nodup_cons.mp hnd).1 (h ▸ hmem)
   dsimp only [chainKet]; congr 1; funext t
   by_cases ht : t = tail[j]
@@ -194,24 +195,24 @@ private theorem ketProd_tail_X_eq {N : ℕ} {Y : Fin N → Type}
     (φ_bg : ∀ s, Y s → ℂ) (v0 v1 : Y sHead → ℂ) (V : ∀ s, Matrix (Y s) (Fin 2) ℂ)
     (j : Fin tail.length) (x : Fin 2) :
     (ketProd fun t ↦ if h : t = tail[j] then h ▸ (V tail[j] *ᵥ (hadamard2 *ᵥ Pi.single x 1))
-      else if _hj : j.1 = 0 then
+      else if _hj : j.val = 0 then
         (if h' : t = sHead then h' ▸ v1 else if t ∈ tail then V t *ᵥ Pi.single 0 1 else φ_bg t)
       else
         (if h' : t = sHead then h' ▸ v0
           else if t ∈ tail then
-            V t *ᵥ (if t = tail[j.1 - 1]'(by omega) then Pi.single 1 1 else Pi.single 0 1)
+            V t *ᵥ (if t = tail[j.val - 1]'(by omega) then Pi.single 1 1 else Pi.single 0 1)
           else φ_bg t)) =
-    (if hj : j.1 = 0 then
+    (if hj : j.val = 0 then
       chainKet sHead tail φ_bg v0 v1 V 1
         (fun s ↦ if s = tail[j] then hadamard2 *ᵥ Pi.single x 1 else Pi.single 0 1)
     else
       chainKet sHead tail φ_bg v0 v1 V 0
         (fun s ↦ if s = tail[j] then hadamard2 *ᵥ Pi.single x 1
-          else if s = tail[j.1 - 1]'(by omega) then Pi.single 1 1
+          else if s = tail[j.val - 1]'(by omega) then Pi.single 1 1
           else Pi.single 0 1)) := by
-  have hmem : tail[j] ∈ tail := List.getElem_mem j.2
+  have hmem : tail[j] ∈ tail := List.getElem_mem j.isLt
   have hne : tail[j] ≠ sHead := fun h ↦ (List.nodup_cons.mp hnd).1 (h ▸ hmem)
-  by_cases hj : j.1 = 0
+  by_cases hj : j.val = 0
   · rw [dite_eq_left hj]; dsimp only [chainKet]; congr 1; funext t
     by_cases ht : t = tail[j]
     · subst ht; rw [dite_eq_left rfl, dite_eq_right hne, ite_eq_left hmem, ite_eq_left rfl]
@@ -233,6 +234,7 @@ private theorem ketProd_tail_X_eq {N : ℕ} {Y : Fin N → Type}
         · rw [ite_eq_left htm, ite_eq_left htm, ite_eq_right ht]
         · rw [ite_eq_right htm, ite_eq_right htm]
 
+set_option linter.longDeclaration false in
 /-- **Main fixed-order LOCC obstruction:** no `IsSiteProductLOCC N seq Φ` can realize a `Z`/`X`
 measurement chain `sHead :: tail` unless `List.Sublist (sHead :: tail) seq`. -/
 theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
@@ -293,19 +295,19 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
         · obtain ⟨jn, hjlt, rfl⟩ := List.mem_iff_getElem.mp hs
           let j : Fin tail.length := ⟨jn, hjlt⟩
           have hiso := exists_pos_scaled_isometry_of_tp (K tail[j]) (hK tail[j])
-            (hR.V tail[j]) (hR.hV _ (List.getElem_mem j.2)) fun k ↦ by
+            (hR.V tail[j]) (hR.hV _ (List.getElem_mem j.isLt)) fun k ↦ by
               let wZ : ∀ t, Y t → ℂ := fun t ↦
                 if h : t = sHead then h ▸ hR.v0
                 else if t ∈ tail then hR.V t *ᵥ Pi.single 0 1 else hR.φ_bg t
               let wX : ∀ t, Y t → ℂ := fun t ↦
-                if _hj : j.1 = 0 then
+                if _hj : j.val = 0 then
                   if h : t = sHead then h ▸ hR.v1
                   else if t ∈ tail then hR.V t *ᵥ Pi.single 0 1 else hR.φ_bg t
                 else
                   if h : t = sHead then h ▸ hR.v0
                   else if t ∈ tail then
                     hR.V t *ᵥ
-                      (if t = tail[j.1 - 1]'(by omega) then Pi.single 1 1 else Pi.single 0 1)
+                      (if t = tail[j.val - 1]'(by omega) then Pi.single 1 1 else Pi.single 0 1)
                   else hR.φ_bg t
               have hpick : ∀ (w : ∀ t, Y t → ℂ), (∀ t, star (w t) ⬝ᵥ w t = 1) →
                   ∃ f : ∀ t, (K t).Index, f tail[j] = k ∧
@@ -325,7 +327,7 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
                   · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
                     exact hR.hbg t (by simp [h1, h2])
               obtain ⟨fX, hfX_j, hfX_pos⟩ := hpick wX fun t ↦ by
-                dsimp only [wX]; by_cases hj : j.1 = 0
+                dsimp only [wX]; by_cases hj : j.val = 0
                 · simp only [hj, ↓reduceDIte]; by_cases h1 : t = sHead
                   · subst h1; simpa using hR.hv1
                   · by_cases h2 : t ∈ tail
@@ -476,30 +478,30 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
               rw [hgl] at h
               exact hscale _ out _ h 0 (by simp [hne_last]),
           fun j x ↦ by
-            have h := hR.site_Z ⟨j.1 + 1, by simp⟩ x
+            have h := hR.site_Z ⟨j.val + 1, by simp⟩ x
             simp only [Fin.getElem_fin, List.getElem_cons_succ] at h ⊢
-            have hne_tj : tHead ≠ tTail[j.1] := fun he ↦
-              (List.nodup_cons.mp (List.nodup_cons.mp hR.hnodup).2).1 (he ▸ List.getElem_mem j.2)
-            exact hscale _ tTail[j.1] _ h 0 (by simp [hne_tj]),
+            have hne_tj : tHead ≠ tTail[j.val] := fun he ↦
+              (List.nodup_cons.mp (List.nodup_cons.mp hR.hnodup).2).1 (he ▸ List.getElem_mem j.isLt)
+            exact hscale _ tTail[j.val] _ h 0 (by simp [hne_tj]),
           fun j x ↦ by
-            have h := hR.site_X ⟨j.1 + 1, by simp⟩ x
+            have h := hR.site_X ⟨j.val + 1, by simp⟩ x
             simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceDIte,
               Nat.add_sub_cancel, Fin.getElem_fin, List.getElem_cons_succ] at h ⊢
-            have hne_tj : tHead ≠ tTail[j.1] := fun he ↦
-              (List.nodup_cons.mp (List.nodup_cons.mp hR.hnodup).2).1 (he ▸ List.getElem_mem j.2)
-            by_cases hj0 : j.1 = 0
+            have hne_tj : tHead ≠ tTail[j.val] := fun he ↦
+              (List.nodup_cons.mp (List.nodup_cons.mp hR.hnodup).2).1 (he ▸ List.getElem_mem j.isLt)
+            by_cases hj0 : j.val = 0
             · rw [dite_eq_left hj0]
-              have h0eq : (tHead :: tTail)[j.1]'(by simp only [List.length_cons]; omega) =
+              have h0eq : (tHead :: tTail)[j.val]'(by simp only [List.length_cons]; omega) =
                   tHead := by simp [hj0]
               rw [h0eq] at h
-              have h1 := hscale _ tTail[j.1] _ h 1 (by simp [hne_tj])
+              have h1 := hscale _ tTail[j.val] _ h 1 (by simp [hne_tj])
               have hket_eq : chainKet tHead tTail φ_bg' (hR.V tHead *ᵥ Pi.single 0 1)
                     (hR.V tHead *ᵥ Pi.single 1 1) hR.V 1
-                    (fun s ↦ if s = tTail[j.1] then hadamard2 *ᵥ Pi.single x 1
+                    (fun s ↦ if s = tTail[j.val] then hadamard2 *ᵥ Pi.single x 1
                       else if s = tHead then Pi.single 1 1 else Pi.single 0 1) =
                   chainKet tHead tTail φ_bg' (hR.V tHead *ᵥ Pi.single 0 1)
                     (hR.V tHead *ᵥ Pi.single 1 1) hR.V 1
-                    (fun s ↦ if s = tTail[j.1] then hadamard2 *ᵥ Pi.single x 1
+                    (fun s ↦ if s = tTail[j.val] then hadamard2 *ᵥ Pi.single x 1
                       else Pi.single 0 1) := by
                 dsimp only [chainKet]; congr 1; funext s
                 by_cases hs : s = tHead
@@ -507,14 +509,14 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
                 · simp [hs]
               rwa [hket_eq] at h1
             · rw [dite_eq_right hj0]
-              have hne_prev : tHead ≠ tTail[j.1 - 1]'(by omega) := fun he ↦
+              have hne_prev : tHead ≠ tTail[j.val - 1]'(by omega) := fun he ↦
                 (List.nodup_cons.mp (List.nodup_cons.mp hR.hnodup).2).1
                   (he ▸ List.getElem_mem (by omega))
               obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hj0
-              have hidx : (tHead :: tTail)[j.1]'(by simp only [List.length_cons]; omega) =
-                  tTail[j.1 - 1]'(by omega) := by simp [hk]
+              have hidx : (tHead :: tTail)[j.val]'(by simp only [List.length_cons]; omega) =
+                  tTail[j.val - 1]'(by omega) := by simp [hk]
               rw [hidx] at h
-              exact hscale _ tTail[j.1] _ h 0 (by simp [hne_tj, hne_prev])⟩
+              exact hscale _ tTail[j.val] _ h 0 (by simp [hne_tj, hne_prev])⟩
     · have hnot_rest : ¬ List.Sublist (sHead :: tail) rest := fun h ↦ hsub (List.Sublist.cons s₀ h)
       by_cases hs0_tail : s₀ ∈ tail
       · obtain ⟨jn, hjlt, hjeq⟩ := List.mem_iff_getElem.mp hs0_tail
@@ -522,19 +524,20 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
         have hs0_eq : s₀ = tail[j] := hjeq.symm
         subst hs0_eq
         obtain ⟨idx, c, hc, hceq⟩ := exists_pos_scaled_isometry_of_tp M hM (hR.V tail[j])
-          (hR.hV _ (List.getElem_mem j.2)) fun idx ↦ by
+          (hR.hV _ (List.getElem_mem j.isLt)) fun idx ↦ by
             let L : ∀ t, Matrix (Y t) (Y t) ℂ := fun t ↦ if h : t = tail[j] then h ▸ M.op idx else 1
             let wZ : ∀ t, Y t → ℂ := fun t ↦
               if h : t = sHead then h ▸ hR.v0
               else if t ∈ tail then hR.V t *ᵥ Pi.single 0 1 else hR.φ_bg t
             let wX : ∀ t, Y t → ℂ := fun t ↦
-              if _hj : j.1 = 0 then
+              if _hj : j.val = 0 then
                 if h : t = sHead then h ▸ hR.v1
                 else if t ∈ tail then hR.V t *ᵥ Pi.single 0 1 else hR.φ_bg t
               else
                 if h : t = sHead then h ▸ hR.v0
                 else if t ∈ tail then
-                  hR.V t *ᵥ (if t = tail[j.1 - 1]'(by omega) then Pi.single 1 1 else Pi.single 0 1)
+                  hR.V t *ᵥ (if t = tail[j.val - 1]'(by omega)
+                    then Pi.single 1 1 else Pi.single 0 1)
                 else hR.φ_bg t
             exact tail_kraus_is_scaled_isometry (hΨ idx).isKrausCPTP hR.hzbit (M.op idx) L L
               (by simp [L]) (by simp [L]) (hR.V tail[j]) wZ wX
@@ -549,7 +552,7 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
                     rw [hR.hbg t (by simp [h1, h2])]; exact one_ne_zero)
               (fun t ht ↦ by
                 have hLt : L t = 1 := dite_eq_right ht
-                rw [hLt, one_mulVec]; dsimp only [wX]; by_cases hj : j.1 = 0
+                rw [hLt, one_mulVec]; dsimp only [wX]; by_cases hj : j.val = 0
                 · simp only [hj, ↓reduceDIte]; by_cases h1 : t = sHead
                   · subst h1; rw [dite_eq_left rfl, hR.hv1]; exact one_ne_zero
                   · by_cases h2 : t ∈ tail

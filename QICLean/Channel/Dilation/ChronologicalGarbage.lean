@@ -142,7 +142,7 @@ theorem idleGarbageLift_eq_kronecker_submatrix (A : Matrix (m × b) n ℂ) :
       (A ⊗ₖ (1 : Matrix c c ℂ)).submatrix
         (fun y ↦ ((y.1, y.2.2), y.2.1)) id := by
   ext y x
-  simp [idleGarbageLift, kroneckerMap_apply, one_apply]
+  simp [idleGarbageLift, kroneckerMap_apply, Matrix.one_apply]
 
 /-- Keeping earlier inventories idle introduces no dimension factor into
 the operator norm, even for empty memory or inventory spaces. -/
@@ -162,7 +162,7 @@ theorem norm_idleGarbageLift_le [Fintype m] [Fintype b] [DecidableEq n]
         ((A ⊗ₖ (1 : Matrix c c ℂ)) *ᵥ WithLp.ofLp ξ) ((y, e), k) =
           (A *ᵥ fun x ↦ ξ (x, k)) (y, e) := by
       simp [mulVec, dotProduct, Fintype.sum_prod_type,
-        kroneckerMap_apply, one_apply, mul_ite, ite_mul]
+        kroneckerMap_apply, Matrix.one_apply, mul_ite, ite_mul]
     simp_rw [hcoord]
     exact Finset.sum_congr rfl fun y _ ↦ Finset.sum_comm
   rw [hnorm]
@@ -173,7 +173,7 @@ omit [Fintype n] [Fintype c] in
 theorem idleGarbageLift_sub (A A' : Matrix (m × b) n ℂ) :
     idleGarbageLift (c := c) (A - A') = idleGarbageLift A - idleGarbageLift A' := by
   ext y x
-  simp only [idleGarbageLift, sub_apply, sub_mul]
+  simp only [idleGarbageLift, Matrix.sub_apply, sub_mul]
 
 /-- A replacement's operator error is preserved when the earlier garbage
 is kept idle; no restriction is imposed on its correlations. -/
@@ -212,7 +212,7 @@ theorem kronecker_one_tensorVector [DecidableEq n] (K : Matrix m n ℂ)
   change ((K ⊗ₖ (1 : Matrix c c ℂ)) *ᵥ
     WithLp.ofLp (euclideanTensorVector v w)) (y, k) =
       (K *ᵥ WithLp.ofLp v) y * w k
-  simp only [mulVec, dotProduct, kroneckerMap_apply, one_apply, mul_ite, mul_one,
+  simp only [mulVec, dotProduct, kroneckerMap_apply, Matrix.one_apply, mul_ite, mul_one,
     mul_zero, euclideanTensorVector, ite_mul, zero_mul, Fintype.sum_prod_type,
     Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Finset.sum_mul]
   exact Finset.sum_congr rfl fun i _ ↦ by ring

@@ -73,6 +73,11 @@
     $(\Phi_A\otimes\id_B)(\rho)\geq0$.
 \end{lemma}
 
+\begin{proof}\leanok
+    If $(A_i)_i$ is a Kraus family for $\Phi_A$, then $(A_i\otimes\Id_B)_i$
+    is one for $\Phi_A\otimes\id_B$. Each summand is positive semidefinite.
+\end{proof}
+
 \begin{lemma}[Positivity under a map on the second tensor factor]
     \label{lem:id_tensor_map_pos}
     \lean{IsKrausCPTP.idTensorMap_posSemidef}
@@ -83,6 +88,11 @@
     $(\id_A\otimes\Psi_B)(\rho)\geq0$.
 \end{lemma}
 
+\begin{proof}\leanok
+    Exchange the two tensor factors, apply Lemma~\ref{lem:tensor_map_id_pos},
+    and exchange the output factors. Both exchanges are unitary.
+\end{proof}
+
 \begin{lemma}[Positivity under independent maps]
     \label{lem:tensor_map_both_pos}
     \lean{IsKrausCPTP.tensorMapBoth_posSemidef}
@@ -91,6 +101,11 @@
     If $\Phi_A$ and $\Psi_B$ are trace-preserving completely positive and
     $\rho_{AB}\geq0$, then $(\Phi_A\otimes\Psi_B)(\rho)\geq0$.
 \end{lemma}
+
+\begin{proof}\leanok
+    The first map preserves positivity by Lemma~\ref{lem:tensor_map_id_pos},
+    and the second preserves it by Lemma~\ref{lem:id_tensor_map_pos}.
+\end{proof}
 \begin{definition}[Controlled dependent partial trace]
     \label{def:controlled_dependent_partial_trace}
     \lean{Matrix.controlledPartialTraceRightLM}

@@ -46,17 +46,17 @@ variable {h : ℕ}
 
 private noncomputable def nextLetter
     (hext : ∀ w ∈ L, ∃ a : ι, w ++ [a] ∈ L) (s : wordsAt L h) : ι :=
-  (hext s.1 s.2.2).choose
+  (hext s.val s.property.2).choose
 
 private theorem append_nextLetter_mem
     (hext : ∀ w ∈ L, ∃ a : ι, w ++ [a] ∈ L) (s : wordsAt L h) :
-    s.1 ++ [nextLetter hext s] ∈ L :=
-  (hext s.1 s.2.2).choose_spec
+    s.val ++ [nextLetter hext s] ∈ L :=
+  (hext s.val s.property.2).choose_spec
 
 private noncomputable def nextState (hL : FactorClosed L)
     (hext : ∀ w ∈ L, ∃ a : ι, w ++ [a] ∈ L) (s : wordsAt L h) : wordsAt L h :=
-  ⟨(s.1 ++ [nextLetter hext s]).drop 1,
-    ⟨by simp [s.2.1], hL.drop (append_nextLetter_mem hext s) 1⟩⟩
+  ⟨(s.val ++ [nextLetter hext s]).drop 1,
+    ⟨by simp [s.property.1], hL.drop (append_nextLetter_mem hext s) 1⟩⟩
 
 private def output {σ : Type*} (f : σ → σ) (a : σ → ι) : ℕ → σ → List ι
   | 0, _ => []
@@ -85,35 +85,36 @@ private theorem output_period {σ : Type*} (f : σ → σ) (a : σ → ι)
 
 private theorem agrees_nextLetter (hL : FactorClosed L) (hs : Steady L h (h + 1))
     (hext : ∀ w ∈ L, ∃ a : ι, w ++ [a] ∈ L) (s : wordsAt L h)
-    (u : List ι) {a : ι} (hu : u ++ s.1 ++ [a] ∈ L) :
+    (u : List ι) {a : ι} (hu : u ++ s.val ++ [a] ∈ L) :
     a = nextLetter hext s := by
-  have ha : s.1 ++ [a] ∈ L := by
+  have ha : s.val ++ [a] ∈ L := by
     have hh := hL.drop hu u.length
     simpa [List.append_assoc] using hh
-  have hlen (b : ι) : (s.1 ++ [b]).length = h + 1 := by simp [s.2.1]
-  have heq := steady_iff.mp hs (s.1 ++ [a]) ⟨hlen a, ha⟩
-    (s.1 ++ [nextLetter hext s]) ⟨hlen _, append_nextLetter_mem hext s⟩
-  have htake (b : ι) : (s.1 ++ [b]).take h = s.1 := by
+  have hlen (b : ι) : (s.val ++ [b]).length = h + 1 := by simp [s.property.1]
+  have heq := steady_iff.mp hs (s.val ++ [a]) ⟨hlen a, ha⟩
+    (s.val ++ [nextLetter hext s]) ⟨hlen _, append_nextLetter_mem hext s⟩
+  have htake (b : ι) : (s.val ++ [b]).take h = s.val := by
     calc
-      _ = (s.1 ++ [b]).take s.1.length := congrArg (fun n => (s.1 ++ [b]).take n) s.2.1.symm
-      _ = s.1 := List.take_append_length
+      _ = (s.val ++ [b]).take s.val.length :=
+          congrArg (fun n => (s.val ++ [b]).take n) s.prop.1.symm
+      _ = s.val := List.take_append_length
   have hh := heq ((htake a).trans (htake _).symm)
   rw [List.take_of_length_le (hlen a).le, List.take_of_length_le (hlen _).le] at hh
   simpa using hh
 
 private theorem append_output_mem (hL : FactorClosed L) (hs : Steady L h (h + 1))
     (hext : ∀ w ∈ L, ∃ a : ι, w ++ [a] ∈ L)
-    (n : ℕ) (u : List ι) (s : wordsAt L h) (hu : u ++ s.1 ∈ L) :
-    u ++ s.1 ++ output (nextState hL hext) (nextLetter hext) n s ∈ L := by
+    (n : ℕ) (u : List ι) (s : wordsAt L h) (hu : u ++ s.val ∈ L) :
+    u ++ s.val ++ output (nextState hL hext) (nextLetter hext) n s ∈ L := by
   induction n generalizing u s with
   | zero => simpa [output] using hu
   | succ n ih =>
-    obtain ⟨a, ha⟩ := hext (u ++ s.1) hu
+    obtain ⟨a, ha⟩ := hext (u ++ s.val) hu
     have heq := agrees_nextLetter hL hs hext s u ha
     rw [heq] at ha
-    let v := s.1 ++ [nextLetter hext s]
+    let v := s.val ++ [nextLetter hext s]
     let u' := u ++ v.take 1
-    have hu' : u' ++ (nextState hL hext s).1 ∈ L := by
+    have hu' : u' ++ (nextState hL hext s).val ∈ L := by
       change (u ++ v.take 1) ++ v.drop 1 ∈ L
       rw [List.append_assoc, List.take_append_drop]
       simpa only [v, ← List.append_assoc] using ha
@@ -147,23 +148,23 @@ repeatable continuation at each head. The transient and period together
 have length at most the number of length-`h` words. -/
 theorem exists_periodic_continuation (hL : FactorClosed L) (hs : Steady L h (h + 1))
     (hext : ∀ w ∈ L, ∃ a : ι, w ++ [a] ∈ L) [Finite (wordsAt L h)] (s : wordsAt L h) :
-    ∃ u ρ : List ι, u.take h = s.1 ∧ h ≤ u.length ∧ 0 < ρ.length ∧
+    ∃ u ρ : List ι, u.take h = s.val ∧ h ≤ u.length ∧ 0 < ρ.length ∧
       u.length + ρ.length ≤ h + Nat.card (wordsAt L h) ∧
       ∀ m : ℕ, u ++ repeatWord ρ m ∈ L := by
   let f : wordsAt L h → wordsAt L h := nextState hL hext
   let a : wordsAt L h → ι := nextLetter hext
   obtain ⟨t, r, hr, htr, heq⟩ := exists_repeat_iterate f s
-  refine ⟨s.1 ++ output f a t s, output f a r (f^[t] s), ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨s.val ++ output f a t s, output f a r (f^[t] s), ?_, ?_, ?_, ?_, ?_⟩
   · calc
-      _ = (s.1 ++ output f a t s).take s.1.length :=
-        congrArg (fun n => (s.1 ++ output f a t s).take n) s.2.1.symm
-      _ = s.1 := List.take_append_length
-  · simp [s.2.1]
+      _ = (s.val ++ output f a t s).take s.val.length :=
+        congrArg (fun n => (s.val ++ output f a t s).take n) s.property.1.symm
+      _ = s.val := List.take_append_length
+  · simp [s.property.1]
   · simpa [length_output] using hr
-  · simpa only [List.length_append, s.2.1, length_output, Nat.add_assoc, Nat.add_le_add_iff_left]
+  · simpa only [List.length_append, s.prop.1, length_output, Nat.add_assoc, Nat.add_le_add_iff_left]
       using htr
   · intro m
-    have hm := append_output_mem hL hs hext (t + r * m) [] s (by simpa using s.2.2)
+    have hm := append_output_mem hL hs hext (t + r * m) [] s (by simpa using s.property.2)
     simpa only [List.nil_append, f, a, output_add, output_period _ _ _ _ heq, List.append_assoc]
       using hm
 

@@ -53,6 +53,48 @@ local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 
 /-! ### Real \(3 \times 3\) determinant pencil and block-Pauli unitaries -/
 
+private theorem exists_zero_of_real_cubic {f : ℝ → ℝ} {a c₂ c₁ c₀ : ℝ}
+    (ha : a ≠ 0) (hf_cont : Continuous f)
+    (hpoly : ∀ t : ℝ, f t = a * t ^ 3 + c₂ * t ^ 2 + c₁ * t + c₀) :
+    ∃ t : ℝ, f t = 0 := by
+  let R : ℝ := 1 + (|c₂| + |c₁| + |c₀| + 1) / |a|
+  have hR1 : 1 ≤ R := by
+    have hnn : 0 ≤ (|c₂| + |c₁| + |c₀| + 1) / |a| := by positivity
+    linarith
+  have hR2pos : 0 < R ^ 2 := sq_pos_of_pos (by linarith)
+  have hRle2 : R ≤ R ^ 2 := by nlinarith
+  have h1le2 : (1 : ℝ) ≤ R ^ 2 := by nlinarith
+  have hrem : ∀ s : ℝ, |s| = R → |c₂ * s ^ 2 + c₁ * s + c₀| < |a| * R ^ 3 := by
+    intro s hs
+    have had : 0 < |a| := abs_pos.mpr ha
+    have hstrict : |c₂| + |c₁| + |c₀| < |a| * R := by
+      have hmul : |a| * R = |a| + (|c₂| + |c₁| + |c₀| + 1) := by
+        simp only [R]; field_simp [had.ne']
+      linarith
+    have hsq : |s ^ 2| = R ^ 2 := by rw [abs_pow, hs]
+    calc |c₂ * s ^ 2 + c₁ * s + c₀|
+        ≤ |c₂ * s ^ 2| + |c₁ * s| + |c₀| :=
+          (abs_add_le _ _).trans (by linarith [abs_add_le (c₂ * s ^ 2) (c₁ * s)])
+      _ = |c₂| * R ^ 2 + |c₁| * R + |c₀| := by rw [abs_mul, abs_mul, hsq, hs]
+      _ ≤ (|c₂| + |c₁| + |c₀|) * R ^ 2 := by
+          nlinarith [abs_nonneg c₂, abs_nonneg c₁, abs_nonneg c₀]
+      _ < |a| * R ^ 3 := by have := mul_lt_mul_of_pos_right hstrict hR2pos; linarith
+  have hR_pos := hrem R (abs_of_pos (by linarith))
+  have hR_neg := hrem (-R) (by rw [abs_neg, abs_of_pos (by linarith)])
+  have hR3 : (-R) ^ 3 = -(R ^ 3) := by ring
+  have hex0 : ∃ t ∈ Set.Icc (-R) R, f t = 0 := by
+    rcases lt_or_gt_of_ne ha with hneg | hpos
+    · have h1 := (abs_lt.mp hR_pos).2; have h2 := (abs_lt.mp hR_neg).1
+      rw [abs_of_neg hneg] at h1 h2
+      exact intermediate_value_Icc' (by linarith) hf_cont.continuousOn
+        ⟨by rw [hpoly R]; linarith, by rw [hpoly (-R), hR3]; linarith⟩
+    · have h1 := (abs_lt.mp hR_pos).1; have h2 := (abs_lt.mp hR_neg).2
+      rw [abs_of_pos hpos] at h1 h2
+      exact intermediate_value_Icc (by linarith) hf_cont.continuousOn
+        ⟨by rw [hpoly (-R), hR3]; linarith, by rw [hpoly R]; linarith⟩
+  obtain ⟨t, _, ht⟩ := hex0
+  exact ⟨t, ht⟩
+
 /-- **Real \(3 \times 3\) determinant-pencil root.** Every pair of real \(3 \times 3\) matrices
 \(A, B\) admits \((\alpha, \beta) \in \mathbb{R}^2 \setminus \{(0, 0)\}\) such that
 \(\det(\alpha A + \beta B) = 0\). -/
@@ -71,42 +113,7 @@ theorem exists_real_det_pencil_zero_of_three (A B : Matrix (Fin 3) (Fin 3) ℝ) 
     have hf_cont : Continuous f := by
       have hfn : f = fun t ↦ A.det * t ^ 3 + c₂ * t ^ 2 + c₁ * t + c₀ := funext hpoly
       rw [hfn]; fun_prop
-    let R : ℝ := 1 + (|c₂| + |c₁| + |c₀| + 1) / |A.det|
-    have hR1 : 1 ≤ R := by
-      have hnn : 0 ≤ (|c₂| + |c₁| + |c₀| + 1) / |A.det| := by positivity
-      linarith
-    have hR2pos : 0 < R ^ 2 := sq_pos_of_pos (by linarith)
-    have hRle2 : R ≤ R ^ 2 := by nlinarith
-    have h1le2 : (1 : ℝ) ≤ R ^ 2 := by nlinarith
-    have hrem : ∀ s : ℝ, |s| = R → |c₂ * s ^ 2 + c₁ * s + c₀| < |A.det| * R ^ 3 := by
-      intro s hs
-      have hAd : 0 < |A.det| := abs_pos.mpr hA
-      have hstrict : |c₂| + |c₁| + |c₀| < |A.det| * R := by
-        have hmul : |A.det| * R = |A.det| + (|c₂| + |c₁| + |c₀| + 1) := by
-          simp only [R]; field_simp [hAd.ne']
-        linarith
-      have hsq : |s ^ 2| = R ^ 2 := by rw [abs_pow, hs]
-      calc |c₂ * s ^ 2 + c₁ * s + c₀|
-          ≤ |c₂ * s ^ 2| + |c₁ * s| + |c₀| :=
-            (abs_add_le _ _).trans (by linarith [abs_add_le (c₂ * s ^ 2) (c₁ * s)])
-        _ = |c₂| * R ^ 2 + |c₁| * R + |c₀| := by rw [abs_mul, abs_mul, hsq, hs]
-        _ ≤ (|c₂| + |c₁| + |c₀|) * R ^ 2 := by
-            nlinarith [abs_nonneg c₂, abs_nonneg c₁, abs_nonneg c₀]
-        _ < |A.det| * R ^ 3 := by have := mul_lt_mul_of_pos_right hstrict hR2pos; linarith
-    have hR_pos := hrem R (abs_of_pos (by linarith))
-    have hR_neg := hrem (-R) (by rw [abs_neg, abs_of_pos (by linarith)])
-    have hR3 : (-R) ^ 3 = -(R ^ 3) := by ring
-    have hex0 : ∃ t ∈ Set.Icc (-R) R, f t = 0 := by
-      rcases lt_or_gt_of_ne hA with hneg | hpos
-      · have h1 := (abs_lt.mp hR_pos).2; have h2 := (abs_lt.mp hR_neg).1
-        rw [abs_of_neg hneg] at h1 h2
-        exact intermediate_value_Icc' (by linarith) hf_cont.continuousOn
-          ⟨by rw [hpoly R]; linarith, by rw [hpoly (-R), hR3]; linarith⟩
-      · have h1 := (abs_lt.mp hR_pos).1; have h2 := (abs_lt.mp hR_neg).2
-        rw [abs_of_pos hpos] at h1 h2
-        exact intermediate_value_Icc (by linarith) hf_cont.continuousOn
-          ⟨by rw [hpoly (-R), hR3]; linarith, by rw [hpoly R]; linarith⟩
-    obtain ⟨t, _, ht⟩ := hex0
+    obtain ⟨t, ht⟩ := exists_zero_of_real_cubic hA hf_cont hpoly
     exact ⟨t, 1, Or.inr one_ne_zero, by simpa [f] using ht⟩
 
 private lemma exists_su2_diag_pauli (u : Fin 3 → ℝ) (hu : u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 = 1) :
@@ -171,23 +178,24 @@ theorem exists_pauliBlockUnitary (a b c d : ℂ)
   have hU21 : star b * a + star d * c = 0 := by
     simpa [star_add, star_mul, mul_comm] using congrArg star hU12
   let Q8 : Mat8 := Matrix.of fun i j ↦
-    if i.1 < 4 then
-      if j.1 < 4 then if i.1 = j.1 then a else 0 else if i.1 = j.1 - 4 then -b else 0
+    if i.val < 4 then
+      if j.val < 4 then if i.val = j.val then a else 0 else if i.val = j.val - 4 then -b else 0
     else
-      if j.1 < 4 then if i.1 - 4 = j.1 then -c else 0 else if i.1 - 4 = j.1 - 4 then d else 0
+      if j.val < 4 then if i.val - 4 = j.val then -c else 0
+      else if i.val - 4 = j.val - 4 then d else 0
   have hsplit8 : ∀ f : Fin 8 → ℂ, ∑ k : Fin 8, f k =
-      (∑ x : Fin 4, f ⟨x.1, by omega⟩) + (∑ x : Fin 4, f ⟨x.1 + 4, by omega⟩) := by
+      (∑ x : Fin 4, f ⟨x.val, by omega⟩) + (∑ x : Fin 4, f ⟨x.val + 4, by omega⟩) := by
     intro f
     have hsp : (Finset.univ : Finset (Fin 8)) =
-        (Finset.univ.image fun k : Fin 4 ↦ (⟨k.1, by omega⟩ : Fin 8)) ∪
-        (Finset.univ.image fun k : Fin 4 ↦ (⟨k.1 + 4, by omega⟩ : Fin 8)) := by
+        (Finset.univ.image fun k : Fin 4 ↦ (⟨k.val, by omega⟩ : Fin 8)) ∪
+        (Finset.univ.image fun k : Fin 4 ↦ (⟨k.val + 4, by omega⟩ : Fin 8)) := by
       ext k; simp only [Finset.mem_univ, Finset.mem_union, Finset.mem_image, true_and, true_iff]
-      by_cases hk : k.1 < 4
-      · exact Or.inl ⟨⟨k.1, hk⟩, Fin.ext rfl⟩
-      · exact Or.inr ⟨⟨k.1 - 4, by omega⟩, Fin.ext (by dsimp; omega)⟩
+      by_cases hk : k.val < 4
+      · exact Or.inl ⟨⟨k.val, hk⟩, Fin.ext rfl⟩
+      · exact Or.inr ⟨⟨k.val - 4, by omega⟩, Fin.ext (by dsimp; omega)⟩
     have hdisj : Disjoint
-        (Finset.univ.image fun k : Fin 4 ↦ (⟨k.1, by omega⟩ : Fin 8))
-        (Finset.univ.image fun k : Fin 4 ↦ (⟨k.1 + 4, by omega⟩ : Fin 8)) := by
+        (Finset.univ.image fun k : Fin 4 ↦ (⟨k.val, by omega⟩ : Fin 8))
+        (Finset.univ.image fun k : Fin 4 ↦ (⟨k.val + 4, by omega⟩ : Fin 8)) := by
       rw [Finset.disjoint_left]; rintro _ h1 h2
       obtain ⟨k₁, _, rfl⟩ := Finset.mem_image.mp h1
       obtain ⟨k₂, _, hEq⟩ := Finset.mem_image.mp h2
@@ -196,85 +204,85 @@ theorem exists_pauliBlockUnitary (a b c d : ℂ)
       Finset.sum_image (fun _ _ _ _ h ↦ Fin.ext (by simpa using congrArg Fin.val h)),
       Finset.sum_image (fun _ _ _ _ h ↦
         Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega))]
-  have hQtop : ∀ (x : Fin 4) (j : Fin 8), Q8 ⟨x.1, by omega⟩ j =
-      if j.1 < 4 then if x.1 = j.1 then a else 0 else if x.1 = j.1 - 4 then -b else 0 :=
-    fun x j ↦ by simp [Q8, x.2]
-  have hQbot : ∀ (x : Fin 4) (j : Fin 8), Q8 ⟨x.1 + 4, by omega⟩ j =
-      if j.1 < 4 then if x.1 = j.1 then -c else 0 else if x.1 = j.1 - 4 then d else 0 :=
+  have hQtop : ∀ (x : Fin 4) (j : Fin 8), Q8 ⟨x.val, by omega⟩ j =
+      if j.val < 4 then if x.val = j.val then a else 0 else if x.val = j.val - 4 then -b else 0 :=
+    fun x j ↦ by simp [Q8, x.isLt]
+  have hQbot : ∀ (x : Fin 4) (j : Fin 8), Q8 ⟨x.val + 4, by omega⟩ j =
+      if j.val < 4 then if x.val = j.val then -c else 0 else if x.val = j.val - 4 then d else 0 :=
     fun x j ↦ by
-      have hnot : ¬ (x.1 + 4 < 4) := by omega
-      have hsub : x.1 + 4 - 4 = x.1 := by omega
+      have hnot : ¬ (x.val + 4 < 4) := by omega
+      have hsub : x.val + 4 - 4 = x.val := by omega
       simp [Q8, hnot, hsub]
   have hsum4 : ∀ (k : Fin 4) (f : Fin 4 → ℂ),
       (∀ x : Fin 4, x ≠ k → f x = 0) → ∑ x : Fin 4, f x = f k := fun k f hf ↦
     Finset.sum_eq_single k (fun x _ hne ↦ hf x hne) (fun h ↦ absurd (Finset.mem_univ k) h)
   refine ⟨Q8, ?_, fun U V ↦ ?_⟩
-  · ext i j; rw [mul_apply, hsplit8]; simp only [conjTranspose_apply, hQtop, hQbot]
-    by_cases hi : i.1 < 4 <;> by_cases hj : j.1 < 4
-    · rw [hsum4 ⟨i.1, hi⟩ _ (fun x hne ↦ by
-            simp [hi, show x.1 ≠ i.1 from fun h ↦ hne (Fin.ext h)]),
-          hsum4 ⟨i.1, hi⟩ _ (fun x hne ↦ by
-            simp [hi, show x.1 ≠ i.1 from fun h ↦ hne (Fin.ext h)])]
+  · ext i j; rw [Matrix.mul_apply, hsplit8]; simp only [conjTranspose_apply, hQtop, hQbot]
+    by_cases hi : i.val < 4 <;> by_cases hj : j.val < 4
+    · rw [hsum4 ⟨i.val, hi⟩ _ (fun x hne ↦ by
+            simp [hi, show x.val ≠ i.val from fun h ↦ hne (Fin.ext h)]),
+          hsum4 ⟨i.val, hi⟩ _ (fun x hne ↦ by
+            simp [hi, show x.val ≠ i.val from fun h ↦ hne (Fin.ext h)])]
       by_cases hij : i = j
       · subst hij
         simp only [hi, ↓reduceIte, one_apply_eq, star_neg, neg_mul, mul_neg, neg_neg]
         exact hU11
-      · simp [hi, hj, show i.1 ≠ j.1 from fun h ↦ hij (Fin.ext h), one_apply_ne hij]
-    · rw [hsum4 ⟨i.1, hi⟩ _ (fun x hne ↦ by
-            simp [hi, show x.1 ≠ i.1 from fun h ↦ hne (Fin.ext h)]),
-          hsum4 ⟨i.1, hi⟩ _ (fun x hne ↦ by
-            simp [hi, show x.1 ≠ i.1 from fun h ↦ hne (Fin.ext h)])]
+      · simp [hi, hj, show i.val ≠ j.val from fun h ↦ hij (Fin.ext h), one_apply_ne hij]
+    · rw [hsum4 ⟨i.val, hi⟩ _ (fun x hne ↦ by
+            simp [hi, show x.val ≠ i.val from fun h ↦ hne (Fin.ext h)]),
+          hsum4 ⟨i.val, hi⟩ _ (fun x hne ↦ by
+            simp [hi, show x.val ≠ i.val from fun h ↦ hne (Fin.ext h)])]
       have hij : i ≠ j := fun h ↦ hj (h ▸ hi)
-      by_cases hEq : i.1 = j.1 - 4
+      by_cases hEq : i.val = j.val - 4
       · simp only [hi, hj, ↓reduceIte, one_apply_ne hij]
         simp only [hEq, ↓reduceIte, star_neg, mul_neg, neg_mul]
         linear_combination -hU12
       · simp [hi, hj, hEq, one_apply_ne hij]
-    · rw [hsum4 ⟨i.1 - 4, by omega⟩ _ (fun x hne ↦ by
-            simp [hi, show x.1 ≠ i.1 - 4 from fun h ↦ hne (Fin.ext h)]),
-          hsum4 ⟨i.1 - 4, by omega⟩ _ (fun x hne ↦ by
-            simp [hi, show x.1 ≠ i.1 - 4 from fun h ↦ hne (Fin.ext h)])]
+    · rw [hsum4 ⟨i.val - 4, by omega⟩ _ (fun x hne ↦ by
+            simp [hi, show x.val ≠ i.val - 4 from fun h ↦ hne (Fin.ext h)]),
+          hsum4 ⟨i.val - 4, by omega⟩ _ (fun x hne ↦ by
+            simp [hi, show x.val ≠ i.val - 4 from fun h ↦ hne (Fin.ext h)])]
       have hij : i ≠ j := fun h ↦ hi (h.symm ▸ hj)
-      by_cases hEq : i.1 - 4 = j.1
+      by_cases hEq : i.val - 4 = j.val
       · simp only [hi, hj, ↓reduceIte, one_apply_ne hij]
         simp only [hEq, ↓reduceIte, star_neg, mul_neg, neg_mul]
         linear_combination -hU21
       · simp [hi, hj, hEq, one_apply_ne hij]
-    · rw [hsum4 ⟨i.1 - 4, by omega⟩ _ (fun x hne ↦ by
-            simp [hi, show x.1 ≠ i.1 - 4 from fun h ↦ hne (Fin.ext h)]),
-          hsum4 ⟨i.1 - 4, by omega⟩ _ (fun x hne ↦ by
-            simp [hi, show x.1 ≠ i.1 - 4 from fun h ↦ hne (Fin.ext h)])]
+    · rw [hsum4 ⟨i.val - 4, by omega⟩ _ (fun x hne ↦ by
+            simp [hi, show x.val ≠ i.val - 4 from fun h ↦ hne (Fin.ext h)]),
+          hsum4 ⟨i.val - 4, by omega⟩ _ (fun x hne ↦ by
+            simp [hi, show x.val ≠ i.val - 4 from fun h ↦ hne (Fin.ext h)])]
       by_cases hij : i = j
       · subst hij
         simp only [hi, ↓reduceIte, one_apply_eq, star_neg, neg_mul, mul_neg, neg_neg]
         exact hU22
-      · simp [hi, hj, show i.1 - 4 ≠ j.1 - 4 from fun h ↦ hij (Fin.ext (by omega)),
+      · simp [hi, hj, show i.val - 4 ≠ j.val - 4 from fun h ↦ hij (Fin.ext (by omega)),
           one_apply_ne hij]
-  · ext i j; rw [mul_apply, hsplit8]
+  · ext i j; rw [Matrix.mul_apply, hsplit8]
     have hQcol : ∀ (r : Fin 8) (x : Fin 4),
-        Q8 r ⟨x.1, by omega⟩ = (if r.1 < 4 then if r.1 = x.1 then a else 0
-          else if r.1 - 4 = x.1 then -c else 0) ∧
-        Q8 r ⟨x.1 + 4, by omega⟩ = (if r.1 < 4 then if r.1 = x.1 then -b else 0
-          else if r.1 - 4 = x.1 then d else 0) := fun r x ↦ by
-      have hnot : ¬ (x.1 + 4 < 4) := by omega
-      have hsub : x.1 + 4 - 4 = x.1 := by omega
-      exact ⟨by simp [Q8, x.2], by simp [Q8, hnot, hsub]⟩
-    have hstTop : ∀ x : Fin 4, stackMat4 U V ⟨x.1, by omega⟩ j = U x j :=
-      fun x ↦ by simp [stackMat4, x.2]
-    have hstBot : ∀ x : Fin 4, stackMat4 U V ⟨x.1 + 4, by omega⟩ j = V x j := fun x ↦ by
-      have hnot : ¬ (x.1 + 4 < 4) := by omega
+        Q8 r ⟨x.val, by omega⟩ = (if r.val < 4 then if r.val = x.val then a else 0
+          else if r.val - 4 = x.val then -c else 0) ∧
+        Q8 r ⟨x.val + 4, by omega⟩ = (if r.val < 4 then if r.val = x.val then -b else 0
+          else if r.val - 4 = x.val then d else 0) := fun r x ↦ by
+      have hnot : ¬ (x.val + 4 < 4) := by omega
+      have hsub : x.val + 4 - 4 = x.val := by omega
+      exact ⟨by simp [Q8, x.isLt], by simp [Q8, hnot, hsub]⟩
+    have hstTop : ∀ x : Fin 4, stackMat4 U V ⟨x.val, by omega⟩ j = U x j :=
+      fun x ↦ by simp [stackMat4, x.isLt]
+    have hstBot : ∀ x : Fin 4, stackMat4 U V ⟨x.val + 4, by omega⟩ j = V x j := fun x ↦ by
+      have hnot : ¬ (x.val + 4 < 4) := by omega
       simp [stackMat4, hnot]
     simp only [hQcol, hstTop, hstBot]
-    by_cases hi : i.1 < 4
-    · rw [hsum4 ⟨i.1, hi⟩ _ (fun x hne ↦ by
-            simp [hi, show i.1 ≠ x.1 from fun h ↦ hne (Fin.ext h.symm)]),
-          hsum4 ⟨i.1, hi⟩ _ (fun x hne ↦ by
-            simp [hi, show i.1 ≠ x.1 from fun h ↦ hne (Fin.ext h.symm)])]
+    by_cases hi : i.val < 4
+    · rw [hsum4 ⟨i.val, hi⟩ _ (fun x hne ↦ by
+            simp [hi, show i.val ≠ x.val from fun h ↦ hne (Fin.ext h.symm)]),
+          hsum4 ⟨i.val, hi⟩ _ (fun x hne ↦ by
+            simp [hi, show i.val ≠ x.val from fun h ↦ hne (Fin.ext h.symm)])]
       simp [stackMat4, hi, sub_eq_add_neg]
-    · rw [hsum4 ⟨i.1 - 4, by omega⟩ _ (fun x hne ↦ by
-            simp [hi, show i.1 - 4 ≠ x.1 from fun h ↦ hne (Fin.ext h.symm)]),
-          hsum4 ⟨i.1 - 4, by omega⟩ _ (fun x hne ↦ by
-            simp [hi, show i.1 - 4 ≠ x.1 from fun h ↦ hne (Fin.ext h.symm)])]
+    · rw [hsum4 ⟨i.val - 4, by omega⟩ _ (fun x hne ↦ by
+            simp [hi, show i.val - 4 ≠ x.val from fun h ↦ hne (Fin.ext h.symm)]),
+          hsum4 ⟨i.val - 4, by omega⟩ _ (fun x hne ↦ by
+            simp [hi, show i.val - 4 ≠ x.val from fun h ↦ hne (Fin.ext h.symm)])]
       simp [stackMat4, hi]
 
 /-! ### Hermitian middle-block reduction -/
@@ -320,9 +328,9 @@ private lemma exists_hermitian_comb_of_pauli {T : Submodule ℂ Mat4} {L M N : M
       exact h4.symm.trans_le (Submodule.finrank_mono hle)
     have hTH_eq4 : Module.finrank ℝ TH = 4 := by rw [finrank_hermitianSlice T hTadj]; omega
     let trMap : TH →ₗ[ℝ] ℝ :=
-      { toFun := fun X ↦ X.1.trace.re
+      { toFun := fun X ↦ X.val.trace.re
         map_add' := fun _ _ ↦ by simp [trace_add]
-        map_smul' := fun r X ↦ by change ((r : ℂ) • X.1).trace.re = _; simp [trace_smul] }
+        map_smul' := fun r X ↦ by change ((r : ℂ) • X.val).trace.re = _; simp [trace_smul] }
     have hker : (LinearMap.ker trMap).map TH.subtype = TH0 := by
       ext X; simp only [Submodule.mem_map, LinearMap.mem_ker, Submodule.coe_subtype, trMap,
         LinearMap.coe_mk, AddHom.coe_mk]
@@ -361,15 +369,15 @@ private lemma exists_hermitian_comb_of_pauli {T : Submodule ℂ Mat4} {L M N : M
   let A : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun a p ↦ bH.repr ⟨_, (hdecomp a).1⟩ p
   let B : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun a p ↦ bH.repr ⟨_, (hdecomp a).2⟩ p
   have hX_repr : ∀ a : Fin 3,
-      Xvec a = ∑ p : Fin 3, ((A a p : ℂ) + Complex.I * (B a p : ℂ)) • (bH p).1 := by
+      Xvec a = ∑ p : Fin 3, ((A a p : ℂ) + Complex.I * (B a p : ℂ)) • (bH p).val := by
     intro a
     have hreal : ∀ (r : ℝ) (Y : Mat4), r • Y = (r : ℂ) • Y := fun _ _ ↦ rfl
     have hR :
-        (2⁻¹ : ℂ) • (Xvec a + (Xvec a)ᴴ) = ∑ p : Fin 3, (A a p : ℂ) • (bH p).1 := by
+        (2⁻¹ : ℂ) • (Xvec a + (Xvec a)ᴴ) = ∑ p : Fin 3, (A a p : ℂ) • (bH p).val := by
       have h := congrArg Subtype.val (bH.sum_repr ⟨_, (hdecomp a).1⟩).symm
       simpa only [Submodule.coe_sum, Submodule.coe_smul_of_tower, hreal, A, of_apply] using h
     have hI : (-(2⁻¹ * Complex.I)) • (Xvec a - (Xvec a)ᴴ) =
-        ∑ p : Fin 3, (B a p : ℂ) • (bH p).1 := by
+        ∑ p : Fin 3, (B a p : ℂ) • (bH p).val := by
       have h := congrArg Subtype.val (bH.sum_repr ⟨_, (hdecomp a).2⟩).symm
       simpa only [Submodule.coe_sum, Submodule.coe_smul_of_tower, hreal, B, of_apply] using h
     rw [(hermitianSlice_decomp hTadj (Xvec a) (hX_T₀ a).1).2.2, hR, hI, Finset.smul_sum,
@@ -410,7 +418,7 @@ private lemma exists_hermitian_comb_of_pauli {T : Submodule ℂ Mat4} {L M N : M
   refine ⟨ζ, u, hζ, hu_norm, ?_⟩
   have hEq : ζ • ((u 0 : ℂ) • X₁ + (u 1 : ℂ) • X₂ + (u 2 : ℂ) • X₃) =
       ∑ p : Fin 3,
-        ((∑ a : Fin 3, u a * (β * A a p - α * B a p) : ℝ) : ℂ) • (bH p).1 := by
+        ((∑ a : Fin 3, u a * (β * A a p - α * B a p) : ℝ) : ℂ) • (bH p).val := by
     have hsum : (u 0 : ℂ) • X₁ + (u 1 : ℂ) • X₂ + (u 2 : ℂ) • X₃ =
         ∑ a : Fin 3, (u a : ℂ) • Xvec a := by simp [Fin.sum_univ_three, Xvec, add_assoc]
     rw [hsum]; simp_rw [hX_repr, Finset.smul_sum]; rw [Finset.sum_comm]
@@ -430,7 +438,7 @@ private lemma exists_hermitian_comb_of_pauli {T : Submodule ℂ Mat4} {L M N : M
     simp_rw [hterm, Finset.sum_add_distrib, ← Finset.mul_sum, him0, mul_zero, add_zero]
   rw [hEq, conjTranspose_sum]
   exact Finset.sum_congr rfl fun p _ ↦ by
-    rw [conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, (bH p).2.1.2]
+    rw [conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, (bH p).property.1.2]
 
 /-- **Hermitian middle-block reduction in the scalar \((8, 4)\) branch.** Given a
 constant-rank-\(4\) subspace \(K \subseteq M_{8 \times 4}(\mathbb{C})\) containing linearly

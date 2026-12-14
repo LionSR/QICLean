@@ -308,7 +308,7 @@ theorem exists_pure_isGreatest_tensorMapId_scalarTraceFunctional {d : ℕ}
   let : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
   have ht : (pureStateProj ψ).trace = 1 := by rw [trace_pureStateProj, dotProduct_comm]; exact hψ
   obtain ⟨P, hp, hp', hv⟩ := exists_scalarTraceFunctional_product_witness (r := Fin k)
-    A (pureStateProj ψ) (pureStateProj_posSemidef ψ) ht
+    A (pureStateProj ψ) (Matrix.posSemidef_vecMulVec_self_star ψ) ht
   refine ⟨⟨P, hp, hp', hv.symm⟩, ?_⟩
   rintro _ ⟨Q, hQ, htr, rfl⟩
   exact (tensorMapId_scalarTraceFunctional_density_bound_iff (r := Fin k) A _).mpr

@@ -202,9 +202,7 @@ theorem rpow_half_mul_rpow_half (hA : A.PosDef) :
 
 /-- Iterated real powers multiply exponents. -/
 theorem rpow_rpow (hA : A.PosDef) (r s : ℝ) : (A ^ r) ^ s = A ^ (r * s) := by
-  rcases eq_or_ne r 0 with rfl | hr
-  · simp [hA.rpow_zero, CFC.one_rpow]
-  · exact CFC.rpow_rpow A r s hr hA.isStrictlyPositive
+  exact CFC.rpow_rpow A r s hA.isStrictlyPositive
 
 /-- Scalar homogeneity of real powers: `(c • A) ^ r = c ^ r • A ^ r` for a positive real
 scalar `c`. -/

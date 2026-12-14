@@ -56,6 +56,7 @@ end ManyBody
 
 namespace Matrix
 
+set_option linter.unusedFintypeInType false in
 /-- A positive semidefinite matrix admits a Gram factor with columns indexed by any finite
 register of cardinality at least its rank. -/
 theorem exists_gram_on_register {B P : Type*} [Fintype B] [Fintype P] {A : Matrix B B ℂ}

@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Analysis.Optimization.SemidefiniteProgram
 import QICLean.Analysis.Order.DensityMatrix
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
@@ -109,7 +109,9 @@ theorem exists_pureState_rightEnergy_eq_sq_l2_opNorm [Nonempty (Fin d)] (A : Mat
   have he : (Aᴴ * A) *ᵥ v = (hA.isHermitian.eigenvalues i : ℂ) • v := by
     simpa [v, Complex.coe_smul] using hA.isHermitian.mulVec_eigenvectorBasis i
   change (fun j => star (v j)) ⬝ᵥ v = 1 at hv
-  refine ⟨v, hv, ⟨pureStateProj_posSemidef v, by rw [trace_pureStateProj, dotProduct_comm, hv]⟩, ?_⟩
+  refine ⟨v, hv,
+    ⟨Matrix.posSemidef_vecMulVec_self_star v, by rw [trace_pureStateProj, dotProduct_comm, hv]⟩,
+    ?_⟩
   rw [rightEnergy, pureStateProj, mul_vecMulVec, trace_vecMulVec, he, dotProduct_comm,
     dotProduct_smul, hv, smul_eq_mul, mul_one, Complex.ofReal_re, hi,
     ← hA.l2_opNorm_eq_maxEigenvalue, ← star_eq_conjTranspose, CStarRing.norm_star_mul_self, pow_two]

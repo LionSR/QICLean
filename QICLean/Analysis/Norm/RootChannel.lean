@@ -36,8 +36,8 @@ auxiliary index type instead of naming that supremum.
 * `Matrix.norm_rootChannel_sub_le`, `Matrix.norm_rootChannel_kronecker_sub_le`: the
   difference of two root channels.
 * `Matrix.sqrt_one_sub_mul_add_sqrt_mul`: `G² + K² = 1`.
-* `Matrix.norm_sqrt_one_sub_sub_le`, `Matrix.norm_sqrt_sub_le`: root tails
-  `‖G - G'‖, ‖K - K'‖ ≤ √‖k - k'‖`.
+* `Matrix.norm_sqrt_one_sub_sub_le`: root tail
+  `‖G - G'‖ ≤ √‖k - k'‖` (paired with `CFC.norm_sqrt_sub_sqrt_le` for `K`).
 * `Matrix.rootChannel_eq_self_of_commute`: operators commuting with `k` are fixed.
 * `Matrix.sqrt_mulVec_eq_zero`, `Matrix.sqrt_one_sub_mulVec_eq_self`: `k Ω = 0` gives
   `K Ω = 0` and `G Ω = Ω`.
@@ -231,12 +231,6 @@ theorem sqrt_le_one {k : Matrix n n ℂ} (hk₁ : k ≤ 1) : CFC.sqrt k ≤ 1 :=
 theorem norm_le_one_of_nonneg_of_le_one {k : Matrix n n ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1) :
     ‖k‖ ≤ 1 :=
   (CStarAlgebra.norm_le_one_iff_of_nonneg k hk₀).mpr hk₁
-
-/-- **Root tail for `K`** (`03-quasilocal.tex`, lines 371–373):
-`‖k^{1/2} - k'^{1/2}‖ ≤ √‖k - k'‖`. -/
-theorem norm_sqrt_sub_le {k k' : Matrix n n ℂ} (hk : 0 ≤ k) (hk' : 0 ≤ k') :
-    ‖CFC.sqrt k - CFC.sqrt k'‖ ≤ Real.sqrt ‖k - k'‖ :=
-  CFC.norm_sqrt_sub_sqrt_le hk hk'
 
 /-- **Root tail for `G`** (`03-quasilocal.tex`, lines 371–373):
 `‖(1 - k)^{1/2} - (1 - k')^{1/2}‖ ≤ √‖k - k'‖`. -/

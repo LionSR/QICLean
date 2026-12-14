@@ -55,7 +55,7 @@ theorem exists_unit_eigenvector_re_inner_le [Nontrivial E] {T : E →L[ℂ] E}
     ∃ Ω₀ : E, ‖Ω₀‖ = 1 ∧ T Ω₀ = ((re ⟪Ω₀, T Ω₀⟫_ℂ : ℝ) : ℂ) • Ω₀ ∧
       ∀ ψ : E, re ⟪Ω₀, T Ω₀⟫_ℂ * ‖ψ‖ ^ 2 ≤ re ⟪ψ, T ψ⟫_ℂ := by
   have := FiniteDimensional.proper_rclike ℂ E
-  have : CompleteSpace E := FiniteDimensional.complete ℂ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℂ E
   have hT' : IsSelfAdjoint T := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr hT
   obtain ⟨x, hx⟩ : ∃ x : E, x ≠ 0 := exists_ne 0
   have H₁ : IsCompact (Metric.sphere (0 : E) 1) := isCompact_sphere _ _

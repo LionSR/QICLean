@@ -136,9 +136,8 @@ theorem dotProduct_phaseGap_eq_integral (x : n → ℂ) {u : ℝ} (hu : u ≠ 0)
       have hv' : (0 : ℝ) < v := hv
       refine ContinuousAt.continuousWithinAt (ContinuousAt.mul ?_ ?_)
       · exact Complex.continuousAt_ofReal_cpow_const _ _ (Or.inr hv'.ne')
-      · refine Complex.continuous_ofReal.continuousAt.comp (ContinuousAt.sub ?_ ?_)
-        · exact (continuousAt_const.add continuousAt_id).inv₀ (ne_of_gt (by dsimp; linarith))
-        · exact (continuousAt_const.add continuousAt_id).inv₀ (ne_of_gt (by dsimp; linarith))
+      · exact Complex.continuous_ofReal.continuousAt.comp
+          (continuousAt_inv_add_sub_inv_one_add hl hv')
     · refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun v hv => ?_)
       have hv' : (0 : ℝ) < v := hv
       rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hv', Complex.norm_real]

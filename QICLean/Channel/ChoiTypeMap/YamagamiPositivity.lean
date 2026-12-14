@@ -336,7 +336,7 @@ theorem functional_card_le_one
     exact hAll N hN m hm₁ hm₂ x hx
   intro d
   induction d using Nat.strong_induction_on with
-  | h d ih =>
+  | ind d ih =>
       intro hd
       dsimp only
       let _ : NeZero d := ⟨by omega⟩

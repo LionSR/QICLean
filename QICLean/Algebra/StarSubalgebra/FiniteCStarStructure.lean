@@ -167,7 +167,7 @@ Hermitian with nonvanishing quadratic form by `IsProperStar`, hence either `H₁
 positive definite.
 Source: Schumacher--Werner, arXiv:quant-ph/0405174, Proposition `Csform`, lines 2082--2098. -/
 theorem exists_starAlgEquiv_of_algEquiv_matrix {A : Type*} [Ring A] [Algebra ℂ A] [StarRing A]
-    [StarModule ℂ A] [IsProperStar A] {m : Type*} [Fintype m] [DecidableEq m] [Nonempty m]
+    [StarModule ℂ A] [IsProperStar A] {m : Type*} [Fintype m] [Nonempty m]
     (φ : A ≃ₐ[ℂ] Matrix m m ℂ) : Nonempty (A ≃⋆ₐ[ℂ] Matrix m m ℂ) := by
   classical
   have hbij : Function.Bijective (fun Z : Matrix m m ℂ ↦ star (φ (star (φ.symm Z)))) :=
@@ -531,10 +531,9 @@ private noncomputable def centralCutAlgEquivOfPiEquiv
   right_inv _ := by simp
   map_mul' _ _ := by change φ (_ * _) i = _; simp
   map_add' _ _ := by change φ (_ + _) i = _; simp
-  commutes' c := by
-    change φ (algebraMap ℂ (CentralCut z) c).val i = _
-    rw [CentralCut.val_algebraMap, hz, map_smul, AlgEquiv.apply_symm_apply, Pi.smul_apply,
-      Pi.single_eq_same, Algebra.algebraMap_eq_smul_one]
+  map_smul' c x := by
+    change φ (c • x.val) i = c • φ x.val i
+    rw [map_smul, Pi.smul_apply]
 
 end CentralProjectionConstruction
 
@@ -730,9 +729,9 @@ theorem exists_centralCut_decomp (A : Type*) [Ring A] [Algebra ℂ A] [StarRing 
           left_inv := fun f ↦ funext fun j ↦ Subtype.ext <| by
             change (z j).val * ∑ i : Fin K, (f i : A) = (f j : A)
             rw [Finset.mul_sum, Finset.sum_eq_single j]
-            · exact (f j).2
+            · exact (f j).property
             · intro i _ hij
-              rw [← (f i).2, ← mul_assoc, hz_orth, ite_eq_right (Ne.symm hij), zero_mul]
+              rw [← (f i).property, ← mul_assoc, hz_orth, ite_eq_right (Ne.symm hij), zero_mul]
             · intro hj; exact absurd (Finset.mem_univ j) hj
           right_inv := fun a ↦ by
             change ∑ i : Fin K, (z i).val * a = a; rw [← Finset.sum_mul, hz_sum, one_mul] }
@@ -827,9 +826,9 @@ theorem exists_injective_starAlgHom_matrix (A : Type*) [Ring A] [Algebra ℂ A] 
   let D : ℕ := Fintype.card ((i : Fin K) × Fin (d i))
   let idxEquiv : ((i : Fin K) × Fin (d i)) ≃ Fin D := Fintype.equivFin _
   let π : A →⋆ₐ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
-    (Matrix.reindexStarAlgEquiv idxEquiv).toStarAlgHom.comp (blkHom.comp e.toStarAlgHom)
+    (Matrix.reindexStarAlgEquiv ℂ ℂ idxEquiv).toStarAlgHom.comp (blkHom.comp e.toStarAlgHom)
   have hπ_inj : Function.Injective π :=
-    (Matrix.reindexStarAlgEquiv idxEquiv).injective.comp (hblk_inj.comp e.injective)
+    (Matrix.reindexStarAlgEquiv ℂ ℂ idxEquiv).injective.comp (hblk_inj.comp e.injective)
   have hbij : Function.Bijective π.rangeRestrict :=
     ⟨fun _ _ h ↦ hπ_inj (congrArg Subtype.val h), fun ⟨_, a, ha⟩ ↦ ⟨a, Subtype.ext ha⟩⟩
   exact ⟨D, π, hπ_inj, ⟨StarAlgEquiv.ofBijective π.rangeRestrict hbij⟩⟩

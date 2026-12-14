@@ -238,21 +238,39 @@
     For $t\ge 0$ and $n\in\N$, one has $T_{nt}=(T_t)^n$.
 \end{theorem}
 
+\begin{proof}\leanok
+    Induct on $n$, using $T_0=\Id$ and $T_{(n+1)t}=T_{nt}T_t$.
+\end{proof}
+
 \begin{lemma}[Density matrices are nonzero]
     \lean{ne_zero_of_mem_densityMatrices'}\leanok
     Every density matrix is nonzero.
 \end{lemma}
+
+\begin{proof}\leanok
+    A density matrix has trace one, whereas the zero matrix has trace zero.
+\end{proof}
 
 \begin{theorem}[Generator eigenvectors along the exponential semigroup]
     \lean{expSemigroup_apply_eigenvector}\leanok
     If $L(X)=\mu X$, then $e^{tL}(X)=e^{t\mu}X$ for all $t\in\R$.
 \end{theorem}
 
+\begin{proof}\leanok
+    Induction gives $L^j(X)=\mu^jX$ for every $j$. Substituting these identities
+    into the exponential series gives $e^{tL}(X)=e^{t\mu}X$.
+\end{proof}
+
 \begin{theorem}[Spectral mapping for semigroup generators]
     \lean{eigenvalue_exp_of_eigenvalue_generator}\leanok
     If $\mu$ is in the spectrum of $L$, then $e^{t\mu}$ is in the spectrum
     of $e^{tL}$.
 \end{theorem}
+
+\begin{proof}\leanok
+    In finite dimensions a spectral value has a nonzero eigenvector.
+    The exponential acts on its eigenline by $e^{t\mu}$.
+\end{proof}
 
 \begin{theorem}[Root-of-unity rigidity at irrationally related times]
     \label{thm:root_of_unity_irrational_rescaling_ch12}
@@ -274,13 +292,26 @@
 
 \begin{theorem}[Peripheral generator eigenvalues are purely imaginary]
     \lean{re_eq_zero_of_peripheral_generator}\leanok
-    Peripheral spectral points of the generator have vanishing real part.
+    If $\mu\in\C$ satisfies $|e^{t_0\mu}|=1$ for some $t_0>0$, then
+    $\operatorname{Re}\mu=0$.
 \end{theorem}
+
+\begin{proof}\leanok
+    The equality $|e^{t_0\mu}|=1$ gives $e^{t_0\operatorname{Re}\mu}=1$.
+    Injectivity of the real exponential and $t_0>0$ imply
+    $\operatorname{Re}\mu=0$.
+\end{proof}
 
 \begin{theorem}[Peripheral cardinality bound]
     \lean{peripheral_card_le_finrank}\leanok
     The number of peripheral eigenvalues is bounded by $\dim(\MN{D})$.
 \end{theorem}
+
+\begin{proof}\leanok
+    Choose one eigenvector for each distinct peripheral eigenvalue.
+    Eigenvectors with distinct eigenvalues are linearly independent,
+    so their number is at most the dimension.
+\end{proof}
 
 \begin{theorem}[Bounded order under peripheral power-closure]
     \lean{bounded_root_of_peripheral_closed_powers}\leanok
@@ -288,11 +319,26 @@
     positive power not exceeding $\dim(\MN{D})$ equals $1$.
 \end{theorem}
 
+\begin{proof}\leanok
+    With $m=\dim\bigl(\MN{D}\bigr)$, the $m+1$ powers $1,\mu,\ldots,\mu^m$ all
+    lie in a set of at most $m$ elements. If $\mu^i=\mu^j$ with $i<j$,
+    cancellation gives $\mu^{j-i}=1$.
+\end{proof}
+
 \begin{theorem}[Peripheral powers stay peripheral under irreducibility]
     \lean{peripheral_powers_closed_of_irreducible_channel_with_fixed}\leanok
     For an irreducible channel with faithful fixed point, every power of a
     peripheral eigenvalue is again peripheral.
 \end{theorem}
+
+\begin{proof}\leanok
+    Conjugating by the invertible $\sigma^{1/2}$ produces a similar unital
+    Kraus map whose adjoint fixes $\sigma$. A peripheral eigenmatrix lies
+    in its multiplicative domain by the faithful fixed-point Schwarz
+    equality, and irreducibility makes the eigenmatrix invertible. Its
+    powers therefore give nonzero eigenmatrices for the powers of the
+    eigenvalue. Similarity preserves the spectrum.
+\end{proof}
 
 \begin{theorem}[Primitive powers annihilate trace-zero matrices]
     \label{thm:primitive_channel_pow_tendsto_zero_ch12}

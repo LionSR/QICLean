@@ -28,7 +28,7 @@ theorem jordanBlock_pow_apply (D : ℕ) (a : ℂ) (n : ℕ) (i j : Fin D) :
         (n.choose ((j : ℕ) - i) : ℂ) * a ^ (n - ((j : ℕ) - i)) else 0 := by
   have : NeZero D := ⟨by have := i.isLt; omega⟩
   rw [jordanBlock_pow]
-  simp only [sum_apply, smul_apply, smul_eq_mul, nilpotentShift_pow_apply]
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, nilpotentShift_pow_apply]
   split_ifs with h
   · rw [Finset.sum_eq_single ((j : ℕ) - i)]
     · simp [Nat.add_sub_of_le h.1]

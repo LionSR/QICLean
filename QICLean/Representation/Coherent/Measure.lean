@@ -59,8 +59,8 @@ theorem trace_coherentProj [Fintype Ω] (θ : Ω → ℂ) :
 
 theorem dotProduct_star_unitary_mulVec_single (U : unitaryGroup Ω ℂ) (a : Ω) :
     ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) ⬝ᵥ star ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) = 1 := by
-  have h := congrFun (congrFun (Matrix.mem_unitaryGroup_iff'.mp U.2) a) a
-  simp only [mul_apply, star_apply, one_apply_eq] at h
+  have h := congrFun (congrFun (Matrix.mem_unitaryGroup_iff'.mp U.property) a) a
+  simp only [Matrix.mul_apply, Matrix.star_apply, Matrix.one_apply_eq] at h
   rw [mulVec_single_one, ← h, dotProduct]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [col_apply, Pi.star_apply, mul_comm]
@@ -92,7 +92,7 @@ theorem trace_symProj_ne_zero (a : Ω) : (symProj (copyPerm Ω k)).trace ≠ 0 :
 theorem continuous_trace_mul_coherentProj (σ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ) (a : Ω) :
     Continuous fun U : unitaryGroup Ω ℂ =>
       (σ * coherentProj k ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1)).trace := by
-  simp only [coherentProj_mulVec, trace, diag_apply, mul_apply]
+  simp only [coherentProj_mulVec, trace, diag_apply, Matrix.mul_apply]
   exact continuous_finsetSum _ fun x _ => continuous_finsetSum _ fun y _ =>
     continuous_const.mul (continuous_twirlIntegrand _ y x)
 

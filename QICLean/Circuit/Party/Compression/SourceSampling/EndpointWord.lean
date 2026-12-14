@@ -242,9 +242,9 @@ theorem partyOp_endpointWord (Z : P → Type) [∀ p, Fintype (Z p)] [∀ p, Dec
     erw [slotSiteEquiv_cons_apply r R B Z p y, slotSiteEquiv_cons_apply r R B Z p x]
     rw [kroneckerMap_apply, piKronecker_apply]
     erw [Fin.prod_univ_succ]
-    rw [mul_apply, Fintype.sum_prod_type]
+    rw [Matrix.mul_apply, Fintype.sum_prod_type]
     simp only [submatrix_apply, reindex_apply, Equiv.symm_symm, Equiv.apply_symm_apply, id,
-      kroneckerMap_apply, one_apply, piKronecker_apply, ite_mul,
+      kroneckerMap_apply, Matrix.one_apply, piKronecker_apply, ite_mul,
       one_mul, zero_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
       ite_true]
     by_cases hC : ((slotSiteEquiv R B.tail Z p) ((addPairSiteEquiv r.distinct (B.left 0)
@@ -291,7 +291,7 @@ theorem op_endpointWord_mulVec_slotVector (Z : P → Type) [∀ p, Fintype (Z p)
     ← (slotColumnEquiv R B Z).symm.sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun a _ ↦ ?_
   simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, Equiv.apply_symm_apply,
-    kroneckerMap_apply, one_apply, slotVector_apply, mul_ite, mul_one, mul_zero, ite_mul,
+    kroneckerMap_apply, Matrix.one_apply, slotVector_apply, mul_ite, mul_one, mul_zero, ite_mul,
     zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   ring
 

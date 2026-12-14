@@ -201,7 +201,7 @@ private theorem extendedReadout_mulVec [Fintype P] {Y : P → Type} [∀ p, Fint
   rw [← (Equiv.arrowProdEquivProdArrow P A Y).symm.sum_comp, Fintype.sum_prod_type]
   simp only [extendedReadout, reindex_apply, submatrix_apply, Equiv.symm_symm,
     Equiv.trans_apply, Equiv.apply_symm_apply, Equiv.prodComm_apply, Prod.swap_prod_mk,
-    Equiv.prodAssoc_symm_apply, kroneckerMap_apply, one_apply, mul_ite, mul_one, mul_zero,
+    Equiv.prodAssoc_symm_apply, kroneckerMap_apply, Matrix.one_apply, mul_ite, mul_one, mul_zero,
     ite_mul, zero_mul]
   rw [Finset.sum_eq_single a (fun b _ hb ↦ by simp [Ne.symm hb])
     fun h ↦ absurd (Finset.mem_univ _) h]

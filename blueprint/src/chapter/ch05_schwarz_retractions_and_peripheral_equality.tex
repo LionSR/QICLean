@@ -131,11 +131,10 @@ Section~\ref{sec:app_schwarz_retractions}.
     there exists $C$ such that $A = B C$.
 \end{theorem}
 
-\begin{proof}
-    In finite dimensions, $\ran(A) \subseteq \ran(B)$ implies
-    $A=B(B^\dagger B)^\dagger B^\dagger A$, where
-    $(B^\dagger B)^\dagger$ denotes the Moore--Penrose pseudoinverse.
-    Set $C=(B^\dagger B)^\dagger B^\dagger A$.
+\begin{proof}\leanok
+    For each standard basis vector $e_j$, choose $c_j$ with
+    $Bc_j=Ae_j$, using $Ae_j\in\ran(B)$. The matrix $C$ with columns
+    $c_j$ then satisfies $BC=A$ column by column.
 \end{proof}
 
 \begin{theorem}[Vectorwise range criterion implies factorization]

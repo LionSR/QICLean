@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 import QICLean.Entropy.Conditional.ConditionalEntropy
 import QICLean.Entropy.VonNeumann.Entropy
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
@@ -402,6 +403,70 @@ theorem abs_mutualInformation_sub_le_sqrt_fin {dA dB : ℕ}
   have h := abs_mutualInformation_sub_le_sqrt hρ hσ hρ1 hσ1
   rw [Fintype.card_fin] at h
   exact h
+
+/-- Continuity of conditional entropy for normalized Gram matrices `X Xᴴ` and `Y Yᴴ` in terms of
+the squared Frobenius distance `‖X - Y‖_F²`. -/
+theorem conditional_gram_modulus {k : Type*} [Fintype k] [Nonempty m] [Nonempty n]
+    (X Y : Matrix (m × n) k ℂ) (hX : frobeniusNormSq X = 1) (hY : frobeniusNormSq Y = 1) :
+    |conditionalEntropy (X * Xᴴ) (isHermitian_mul_conjTranspose_self X) -
+        conditionalEntropy (Y * Yᴴ) (isHermitian_mul_conjTranspose_self Y)| ≤
+      2 * Real.sqrt (frobeniusNormSq (X - Y)) * Real.log (Fintype.card m : ℝ) +
+        4 * Real.sqrt (Real.sqrt (frobeniusNormSq (X - Y))) := by
+  have hlog_sqrt (x : ℝ) (hx : 0 ≤ x) : Real.log (1 + x) ≤ 2 * Real.sqrt x := by
+    have hp : 0 < 1 + x := by linarith
+    have hl := Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr hp)
+    rw [Real.log_sqrt hp.le] at hl
+    have hs : Real.sqrt (1 + x) ≤ 1 + Real.sqrt x := by
+      have h1 := Real.sq_sqrt hp.le
+      have h2 := Real.sq_sqrt hx
+      nlinarith only [h1, h2, Real.sqrt_nonneg (1 + x), Real.sqrt_nonneg x]
+    linarith only [hl, hs]
+  have hmix (x : ℝ) (hx : 0 ≤ x) :
+      Real.negMulLog x - Real.negMulLog (1 + x) ≤ 4 * Real.sqrt x := by
+    rcases eq_or_lt_of_le hx with rfl | hx
+    · simp
+    have hp : 0 < 1 + x := by linarith
+    have hid : Real.negMulLog x - Real.negMulLog (1 + x) =
+        Real.log (1 + x) + x * Real.log (1 + 1 / x) := by
+      rw [show 1 + 1 / x = (1 + x) / x by field_simp; ring, Real.log_div hp.ne' hx.ne']
+      simp only [Real.negMulLog]
+      ring
+    rw [hid]
+    have hb := hlog_sqrt x hx.le
+    have hc := mul_le_mul_of_nonneg_left (hlog_sqrt (1 / x) (by positivity)) hx.le
+    have hroot : x * (2 * Real.sqrt (1 / x)) = 2 * Real.sqrt x := by
+      rw [one_div, Real.sqrt_inv]
+      have hs := Real.sq_sqrt hx.le
+      have hn := (Real.sqrt_pos.mpr hx).ne'
+      field_simp
+      nlinarith only [hs]
+    rw [hroot] at hc
+    linarith only [hb, hc]
+  let e := traceDistance (X * Xᴴ) (Y * Yᴴ)
+  have he : 0 ≤ e := traceDistance_nonneg _ _
+  have hle : e ≤ Real.sqrt (frobeniusNormSq (X - Y)) := by
+    have hb := traceDistance_gram_squared X Y hX hY
+    have hs := Real.sq_sqrt (frobeniusNormSq_nonneg (X - Y))
+    nlinarith only [hb, hs, Real.sqrt_nonneg (frobeniusNormSq (X - Y))]
+  have hm := hmix e he
+  have hs := Real.sqrt_le_sqrt hle
+  have hlog : 0 ≤ Real.log (Fintype.card m : ℝ) := Real.log_nonneg
+    (by exact_mod_cast Fintype.card_pos_iff.mpr inferInstance)
+  have hXtr : (X * Xᴴ).trace = 1 := by
+    have hpsd := posSemidef_self_mul_conjTranspose X
+    rw [hpsd.trace_eq_ofReal_re, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hX,
+      Complex.ofReal_one]
+  have hYtr : (Y * Yᴴ).trace = 1 := by
+    have hpsd := posSemidef_self_mul_conjTranspose Y
+    rw [hpsd.trace_eq_ofReal_re, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hY,
+      Complex.ofReal_one]
+  have hc := abs_conditionalEntropy_sub_le
+    (posSemidef_self_mul_conjTranspose X) (posSemidef_self_mul_conjTranspose Y) hXtr hYtr
+  rw [one_add_mul_binEntropy_div_one_add he] at hc
+  change _ ≤ 2 * e * Real.log (Fintype.card m : ℝ) +
+    (Real.negMulLog e - Real.negMulLog (1 + e)) at hc
+  have hmul := mul_le_mul_of_nonneg_right hle hlog
+  nlinarith only [hc, hm, hs, hmul]
 
 end Continuity
 

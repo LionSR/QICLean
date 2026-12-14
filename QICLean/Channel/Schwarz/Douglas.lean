@@ -95,24 +95,19 @@ noncomputable def pinv {n : Type*} [Fintype n] [DecidableEq n]
     (B : Matrix n n ℂ) : Matrix n n ℂ :=
   Bᴴ * (Matrix.PosSemidef.supportInv (Matrix.posSemidef_self_mul_conjTranspose B))
 
-/-- The matrix `B * Bᴴ` is positive semidefinite (the PSD certificate used
-throughout the Douglas development for the support-inverse `(B Bᴴ)⁻¹_supp`). -/
-abbrev posSemidefBB {n : Type*} [Fintype n] [DecidableEq n]
-    (B : Matrix n n ℂ) : (B * Bᴴ).PosSemidef :=
-  Matrix.posSemidef_self_mul_conjTranspose B
-
 /-- The pseudoinverse is a right inverse on the support: `B * B⁺` equals the
 support projection of `B * Bᴴ`. -/
 theorem mul_pinv_eq_supportProj {n : Type*} [Fintype n] [DecidableEq n]
     (B : Matrix n n ℂ) :
-    B * pinv B = (posSemidefBB B).supportProj := by
+    B * pinv B = (Matrix.posSemidef_self_mul_conjTranspose B).supportProj := by
   unfold pinv
-  have h := (posSemidefBB B).self_mul_supportInv
+  have h := (Matrix.posSemidef_self_mul_conjTranspose B).self_mul_supportInv
   calc
-    B * (Bᴴ * (posSemidefBB B).supportInv) = (B * Bᴴ) * (posSemidefBB B).supportInv := by
+    B * (Bᴴ * (Matrix.posSemidef_self_mul_conjTranspose B).supportInv) =
+        (B * Bᴴ) * (Matrix.posSemidef_self_mul_conjTranspose B).supportInv := by
       simp [Matrix.mul_assoc]
-    _ = (posSemidefBB B).isHermitian.supportProj := h
-    _ = (posSemidefBB B).supportProj := rfl
+    _ = (Matrix.posSemidef_self_mul_conjTranspose B).isHermitian.supportProj := h
+    _ = (Matrix.posSemidef_self_mul_conjTranspose B).supportProj := rfl
 
 /-- Any factorization `A = B * C` yields quadratic domination with constant
 `‖C‖²`: `A * Aᴴ ≤ ‖C‖² • (B * Bᴴ)`. This is the domination bound of Douglas'
@@ -125,8 +120,8 @@ theorem le_norm_sq_mul_of_factorization (A B C : Mat) (hA : A = B * C) :
     simp [Matrix.mul_assoc, Matrix.conjTranspose_mul]
   rw [h_BCstar]
   have h_herm : ((‖C‖ ^ 2 : ℝ) • (B * Bᴴ) - B * (C * Cᴴ) * Bᴴ).IsHermitian := by
-    have hBB : (B * Bᴴ).IsHermitian := (posSemidefBB B).isHermitian
-    have hCC : (C * Cᴴ).IsHermitian := (posSemidefBB C).isHermitian
+    have hBB : (B * Bᴴ).IsHermitian := (Matrix.posSemidef_self_mul_conjTranspose B).isHermitian
+    have hCC : (C * Cᴴ).IsHermitian := (Matrix.posSemidef_self_mul_conjTranspose C).isHermitian
     have h_s : IsSelfAdjoint (‖C‖ ^ 2 : ℝ) := IsSelfAdjoint.all _
     have h1 : ((‖C‖ ^ 2 : ℝ) • (B * Bᴴ)).IsHermitian := hBB.smul h_s
     have h2 : (B * (C * Cᴴ) * Bᴴ).IsHermitian := by
@@ -214,15 +209,15 @@ theorem le_norm_sq_mul_of_factorization (A B C : Mat) (hA : A = B * C) :
 into the support of `B * Bᴴ`: the support projection of `B * Bᴴ` fixes `A`. -/
 theorem supportProj_mul_eq_of_conjTranspose_le (A B : Mat) (μ : ℝ)
     (hle : A * Aᴴ ≤ μ • (B * Bᴴ)) :
-    (posSemidefBB B).supportProj * A = A := by
-  let P := (posSemidefBB B).supportProj
+    (Matrix.posSemidef_self_mul_conjTranspose B).supportProj * A = A := by
+  let P := (Matrix.posSemidef_self_mul_conjTranspose B).supportProj
   let Q := 1 - P
   have hQ_herm : Qᴴ = Q := by
-    have hP_herm := (posSemidefBB B).supportProj_isHermitian
+    have hP_herm := (Matrix.posSemidef_self_mul_conjTranspose B).supportProj_isHermitian
     simp [Q, P, hP_herm.eq]
   have hQ_mul_BBstar : Q * (B * Bᴴ) = 0 := by
     have hP_mul_BBstar : P * (B * Bᴴ) = B * Bᴴ :=
-      (posSemidefBB B).supportProj_mul_self
+      (Matrix.posSemidef_self_mul_conjTranspose B).supportProj_mul_self
     dsimp [Q, P]
     calc
       (1 - P) * (B * Bᴴ) = (B * Bᴴ) - P * (B * Bᴴ) := by simp [Matrix.sub_mul]
@@ -280,12 +275,12 @@ theorem douglas_tfae (A B : Mat) : List.TFAE [
     exact ⟨‖C‖ ^ 2, pow_two_nonneg _, le_norm_sq_mul_of_factorization A B C hC⟩
   tfae_have h23 : 2 → 3 := by
     intro h; rcases h with ⟨μ, _hμ, hle⟩
-    have hSPA : (posSemidefBB B).supportProj * A = A :=
+    have hSPA : (Matrix.posSemidef_self_mul_conjTranspose B).supportProj * A = A :=
       supportProj_mul_eq_of_conjTranspose_le A B μ hle
     let C := pinv B * A
     have hBC : A = B * C := by
       calc
-        A = (posSemidefBB B).supportProj * A := hSPA.symm
+        A = (Matrix.posSemidef_self_mul_conjTranspose B).supportProj * A := hSPA.symm
         _ = (B * pinv B) * A := by rw [mul_pinv_eq_supportProj B]
         _ = B * (pinv B * A) := by simp [Matrix.mul_assoc]
         _ = B * C := rfl
@@ -296,13 +291,14 @@ theorem douglas_tfae (A B : Mat) : List.TFAE [
 theorem: if `ran A ⊆ ran B`, then `A = B * (B⁺ * A)`. -/
 theorem factorization_pinv (A B : Mat) (hAB : A.mulVecLin.range ≤ B.mulVecLin.range) :
     B * (pinv B * A) = A := by
-  have hSPA : (posSemidefBB B).supportProj * A = A := by
+  have hSPA : (Matrix.posSemidef_self_mul_conjTranspose B).supportProj * A = A := by
     have hle := ((douglas_tfae A B).out 1 2).mp hAB
     rcases hle with ⟨μ, _hμ, hle'⟩
     exact supportProj_mul_eq_of_conjTranspose_le A B μ hle'
   calc
     B * (pinv B * A) = (B * pinv B) * A := by simp [Matrix.mul_assoc]
-    _ = (posSemidefBB B).supportProj * A := by rw [mul_pinv_eq_supportProj B]
+    _ = (Matrix.posSemidef_self_mul_conjTranspose B).supportProj * A := by
+      rw [mul_pinv_eq_supportProj B]
     _ = A := hSPA
 
 /-! ## Moreover clauses of Douglas' theorem -/
@@ -312,17 +308,21 @@ theorem pinv_mul_B_idem (B : Mat) : (pinv B * B) * (pinv B * B) = pinv B * B := 
   have h := Matrix.supportProj_mul_conjTranspose_mul_self B
   calc
     (pinv B * B) * (pinv B * B) = pinv B * (B * pinv B) * B := by simp [Matrix.mul_assoc]
-    _ = pinv B * (posSemidefBB B).supportProj * B := by rw [mul_pinv_eq_supportProj B]
-    _ = pinv B * ((posSemidefBB B).supportProj * B) := by simp [Matrix.mul_assoc]
+    _ = pinv B * (Matrix.posSemidef_self_mul_conjTranspose B).supportProj * B := by
+      rw [mul_pinv_eq_supportProj B]
+    _ = pinv B * ((Matrix.posSemidef_self_mul_conjTranspose B).supportProj * B) := by
+      simp [Matrix.mul_assoc]
     _ = pinv B * B := by
-      simpa [posSemidefBB, Matrix.PosSemidef.supportProj] using
+      simpa [Matrix.PosSemidef.supportProj] using
         congrArg (fun (M : Mat) => pinv B * M) h
 
 /-- `(pinv B * B)` is Hermitian. -/
 theorem pinv_mul_B_herm (B : Mat) : (pinv B * B)ᴴ = pinv B * B := by
   unfold pinv
-  have hS_herm : ((posSemidefBB B).supportInv)ᴴ = (posSemidefBB B).supportInv := by
-    have hSqrt := Matrix.PosSemidef.supportInvSqrt_isHermitian (posSemidefBB B)
+  have hS_herm : ((Matrix.posSemidef_self_mul_conjTranspose B).supportInv)ᴴ =
+      (Matrix.posSemidef_self_mul_conjTranspose B).supportInv := by
+    have hSqrt :=
+      Matrix.PosSemidef.supportInvSqrt_isHermitian (Matrix.posSemidef_self_mul_conjTranspose B)
     unfold Matrix.PosSemidef.supportInv
     simp [Matrix.conjTranspose_mul, hSqrt.eq]
   simp [Matrix.conjTranspose_mul, Matrix.mul_assoc, hS_herm]
@@ -422,18 +422,21 @@ theorem pinv_norm_minimal (A B C : Mat) (hA : A = B * C) : ‖pinv B * A‖ ≤ 
 /-- The pseudoinverse absorbs `B * Bᴴ` on its support: `B⁺ * B * Bᴴ = Bᴴ`. -/
 theorem pinv_mul_B_mul_conjTranspose (B : Mat) : pinv B * B * Bᴴ = Bᴴ := by
   unfold pinv
-  have hS : (posSemidefBB B).supportInv * (B * Bᴴ) = (posSemidefBB B).supportProj :=
-    (posSemidefBB B).supportInv_mul_self
-  have hP : (posSemidefBB B).supportProj * B = B :=
+  have hS : (Matrix.posSemidef_self_mul_conjTranspose B).supportInv * (B * Bᴴ) =
+      (Matrix.posSemidef_self_mul_conjTranspose B).supportProj :=
+    (Matrix.posSemidef_self_mul_conjTranspose B).supportInv_mul_self
+  have hP : (Matrix.posSemidef_self_mul_conjTranspose B).supportProj * B = B :=
     Matrix.supportProj_mul_conjTranspose_mul_self B
   calc
-    (Bᴴ * (posSemidefBB B).supportInv * B) * Bᴴ =
-        Bᴴ * (posSemidefBB B).supportInv * (B * Bᴴ) := by
+    (Bᴴ * (Matrix.posSemidef_self_mul_conjTranspose B).supportInv * B) * Bᴴ =
+        Bᴴ * (Matrix.posSemidef_self_mul_conjTranspose B).supportInv * (B * Bᴴ) := by
       simp [Matrix.mul_assoc]
-    _ = Bᴴ * ((posSemidefBB B).supportInv * (B * Bᴴ)) := by simp [Matrix.mul_assoc]
-    _ = Bᴴ * (posSemidefBB B).supportProj := by rw [hS]
-    _ = ((posSemidefBB B).supportProj * B)ᴴ := by
-      simp [Matrix.conjTranspose_mul, (posSemidefBB B).supportProj_isHermitian.eq]
+    _ = Bᴴ * ((Matrix.posSemidef_self_mul_conjTranspose B).supportInv * (B * Bᴴ)) := by
+      simp [Matrix.mul_assoc]
+    _ = Bᴴ * (Matrix.posSemidef_self_mul_conjTranspose B).supportProj := by rw [hS]
+    _ = ((Matrix.posSemidef_self_mul_conjTranspose B).supportProj * B)ᴴ := by
+      simp [Matrix.conjTranspose_mul,
+        (Matrix.posSemidef_self_mul_conjTranspose B).supportProj_isHermitian.eq]
     _ = Bᴴ := by rw [hP]
 
 /-- `B⁺ * B` acts as the identity on matrices whose columns lie in the range

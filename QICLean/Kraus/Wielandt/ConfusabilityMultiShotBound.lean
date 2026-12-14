@@ -251,7 +251,7 @@ theorem exists_reshaped_succShot_rank_bounds {ι : Type*} [Fintype ι]
   have hrank_pos : ∀ {M : Matrix (Fin D) (Fin (D ^ k)) ℂ}, M ≠ 0 → 1 ≤ M.rank := by
     intro M hM; by_contra h0
     have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-      Submodule.finrank_eq_zero.mp (show M.rank = 0 by omega)
+      Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
     apply hM; ext a j
     have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 := by
       have hm : M *ᵥ Pi.single j (1 : ℂ) ∈ (⊥ : Submodule ℂ (Fin D → ℂ)) :=
@@ -275,7 +275,7 @@ theorem exists_reshaped_succShot_rank_bounds {ι : Type*} [Fintype ι]
       have hpos : 0 < (Φ A).rank := by
         by_contra h0
         have hbot : LinearMap.range (Φ A).mulVecLin = ⊥ :=
-          Submodule.finrank_eq_zero.mp (show (Φ A).rank = 0 by omega)
+          Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
         apply hne; ext i j
         have hz : (Φ A) *ᵥ Pi.single j (1 : ℂ) = 0 := by
           have hm : (Φ A) *ᵥ Pi.single j (1 : ℂ) ∈ (⊥ : Submodule ℂ (Fin (D ^ k) → ℂ)) :=

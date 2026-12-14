@@ -277,11 +277,11 @@ theorem siteOp_eq_reindex (j : Fin k) (A : Matrix Ω Ω ℂ) :
       (A ⊗ₖ (1 : Matrix ({i // i ≠ j} → Ω) ({i // i ≠ j} → Ω) ℂ)) := by
   ext x y
   simp only [siteOp_apply, reindex_apply, submatrix_apply, Equiv.symm_symm, kroneckerMap_apply,
-    one_apply]
+    Matrix.one_apply]
   simp only [Equiv.piSplitAt, Equiv.coe_fn_mk]
   by_cases hc : ∀ i, i ≠ j → x i = y i
   · have hf : (fun i : {i // i ≠ j} => x i) = fun i : {i // i ≠ j} => y i :=
-      funext fun i => hc i.1 i.2
+      funext fun i => hc i.val i.property
     rw [ite_eq_left hc, ite_eq_left hf, mul_one]
   · rw [ite_eq_right hc, ite_eq_right, mul_zero]
     intro h'

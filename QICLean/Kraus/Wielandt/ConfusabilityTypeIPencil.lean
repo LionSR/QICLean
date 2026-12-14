@@ -62,13 +62,13 @@ local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 /-! ### Invertibility, bottom-row vanishing, and two-sided compression -/
 
 private lemma bot_zero_of_typeI_coord {Q' Uout Sin X : Mat6} (hQ'h : Q'ᴴ = Q')
-    (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.1 + 3, by omega⟩ = Uout.col ⟨a.1 + 3, by omega⟩)
+    (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.val + 3, by omega⟩ = Uout.col ⟨a.val + 3, by omega⟩)
     (hQ'X : Q' * X = 0) :
-    ∀ a : Fin 3, ∀ j : Fin 6, (Uoutᴴ * X * (Sin⁻¹)ᴴ) ⟨a.1 + 3, by omega⟩ j = 0 := by
-  have hUX : ∀ a : Fin 3, ∀ k : Fin 6, (Uoutᴴ * X) ⟨a.1 + 3, by omega⟩ k = 0 := fun a k ↦ by
-    have h1 : (Uoutᴴ * X) ⟨a.1 + 3, by omega⟩ k =
-        dotProduct (star (Uout.col ⟨a.1 + 3, by omega⟩)) (X.col k) := by
-      simp [mul_apply, dotProduct, col_apply]
+    ∀ a : Fin 3, ∀ j : Fin 6, (Uoutᴴ * X * (Sin⁻¹)ᴴ) ⟨a.val + 3, by omega⟩ j = 0 := by
+  have hUX : ∀ a : Fin 3, ∀ k : Fin 6, (Uoutᴴ * X) ⟨a.val + 3, by omega⟩ k = 0 := fun a k ↦ by
+    have h1 : (Uoutᴴ * X) ⟨a.val + 3, by omega⟩ k =
+        dotProduct (star (Uout.col ⟨a.val + 3, by omega⟩)) (X.col k) := by
+      simp [Matrix.mul_apply, dotProduct, col_apply]
     rw [h1, ← hUbot a, star_mulVec, hQ'h, ← dotProduct_mulVec,
       show Q' *ᵥ X.col k = 0 by rw [← col_mul_eq_mulVec_col, hQ'X]; rfl, dotProduct_zero]
   intro a j
@@ -102,6 +102,184 @@ private lemma finrank_orth_inf_range_rectTwoSidedMul_eq {ι : Type*} (K : ι →
 
 /-! ### Type I slice identification and Grassmann core -/
 
+private theorem typeI_coordinate_annihilation_iff {Q' Uout Sin X : Mat6}
+    (hQ'h : Q'ᴴ = Q')
+    (hUbot : ∀ a : Fin 3,
+      Q' *ᵥ Uout.col ⟨a.val + 3, by omega⟩ = Uout.col ⟨a.val + 3, by omega⟩)
+    (hQ'X : Q' * X = 0) {u v : ℂ} (huv : u ≠ 0 ∨ v ≠ 0) :
+    let E : Mat6 := star v • embedTop36 (horizStack3 1 0) - star u • embedTop36 (horizStack3 0 1)
+    let Y : Mat6 := Uoutᴴ * X * (Sin⁻¹)ᴴ
+    Y * Eᴴ = 0 ↔ ∃ M : Mat3, topHalf36 Y = horizStack3 (u • M) (v • M) := by
+  intro E Y
+  have hbot (a : Fin 3) (j : Fin 6) : Y ⟨a.val + 3, by omega⟩ j = 0 :=
+    bot_zero_of_typeI_coord (Sin := Sin) hQ'h hUbot hQ'X a j
+  have hYE_entry : ∀ i j : Fin 6, (Y * Eᴴ) i j =
+      if hj : j.val < 3 then
+        v * Y i ⟨j.val, by omega⟩ - u * Y i ⟨j.val + 3, by omega⟩
+      else 0 := by
+    intro i j
+    rw [Matrix.mul_apply]
+    by_cases hj : j.val < 3
+    · simp only [hj, ↓reduceDIte]
+      have hEcol : ∀ k : Fin 6, Eᴴ k j =
+          if k = ⟨j.val, by omega⟩ then v else if k = ⟨j.val + 3, by omega⟩ then -u else 0 := by
+        intro k
+        simp only [E, Matrix.sub_apply, Matrix.smul_apply, Matrix.conjTranspose_apply,
+          smul_eq_mul, embedTop36, horizStack3, hj, ↓reduceDIte]
+        by_cases hk : k.val < 3
+        · have hk2 : k ≠ ⟨j.val + 3, by omega⟩ := fun h ↦ by
+            have := congrArg Fin.val h; dsimp at this; omega
+          simp only [hk, ↓reduceDIte, Matrix.zero_apply, mul_zero, sub_zero, hk2, ↓reduceIte]
+          by_cases hkj : k = ⟨j.val, by omega⟩
+          · have heq : (⟨j.val, hj⟩ : Fin 3) = ⟨k.val, hk⟩ :=
+              Fin.ext (show j.val = k.val from (congrArg Fin.val hkj).symm)
+            simp only [hkj, ↓reduceIte]; rw [heq, one_apply_eq, mul_one, star_star]
+          · have hne : (⟨j.val, hj⟩ : Fin 3) ≠ ⟨k.val, hk⟩ := fun h ↦
+              hkj (Fin.ext (show k.val = j.val from (congrArg (Fin.val : Fin 3 → ℕ) h).symm))
+            simp [one_apply_ne hne, hkj]
+        · have hk1 : k ≠ ⟨j.val, by omega⟩ := fun h ↦ by
+            have := congrArg Fin.val h; dsimp at this; omega
+          simp only [hk, ↓reduceDIte, Matrix.zero_apply, mul_zero, zero_sub, hk1, ↓reduceIte]
+          by_cases hkj : k = ⟨j.val + 3, by omega⟩
+          · have heq : (⟨j.val, hj⟩ : Fin 3) = ⟨k.val - 3, by omega⟩ :=
+              Fin.ext (show j.val = k.val - 3 by
+                have := congrArg Fin.val hkj; dsimp at this; omega)
+            simp only [hkj, ↓reduceIte]; rw [heq, one_apply_eq, mul_one, star_neg, star_star]
+          · have hne : (⟨j.val, hj⟩ : Fin 3) ≠ ⟨k.val - 3, by omega⟩ := fun h ↦
+              hkj (Fin.ext (show k.val = j.val + 3 by
+                have := congrArg (Fin.val : Fin 3 → ℕ) h; dsimp at this; omega))
+            simp [one_apply_ne hne, hkj]
+      simp only [hEcol, Fin.sum_univ_six]
+      have hj3 : j.val = 0 ∨ j.val = 1 ∨ j.val = 2 := by omega
+      rcases hj3 with hj0 | hj0 | hj0 <;> simp [Fin.ext_iff, hj0] <;> ring
+    · simp only [hj, ↓reduceDIte]
+      exact Finset.sum_eq_zero fun k _ ↦ by
+        have h0 : Eᴴ k j = 0 := by simp [E, Matrix.conjTranspose_apply, embedTop36, hj]
+        rw [h0, mul_zero]
+  have hΦY (a : Fin 3) (j : Fin 6) :
+      topHalf36 Y a j = Y ⟨a.val, by omega⟩ j := rfl
+  constructor
+  · intro h0
+    have hrel : ∀ a b : Fin 3,
+        v * Y ⟨a.val, by omega⟩ ⟨b.val, by omega⟩ = u * Y ⟨a.val, by omega⟩ ⟨b.val + 3, by omega⟩ :=
+      fun a b ↦ sub_eq_zero.mp <| by
+        have hij := congrFun (congrFun h0 ⟨a.val, by omega⟩) ⟨b.val, by omega⟩
+        simp only [hYE_entry, b.isLt, ↓reduceDIte, Matrix.zero_apply] at hij; exact hij
+    rcases huv with hu | hv
+    · let M : Mat3 := fun a b ↦ u⁻¹ * Y ⟨a.val, by omega⟩ ⟨b.val, by omega⟩
+      refine ⟨M, ?_⟩
+      ext a j; rw [hΦY]
+      by_cases hj : j.val < 3
+      · simp only [horizStack3, hj, ↓reduceDIte, Matrix.smul_apply, smul_eq_mul]
+        dsimp only [M]
+        have hj' : (⟨j.val, by omega⟩ : Fin 6) = j := Fin.ext rfl
+        rw [hj']; field_simp [hu]
+      · simp only [horizStack3, hj, ↓reduceDIte, Matrix.smul_apply, smul_eq_mul]
+        dsimp only [M]
+        have hr := hrel a ⟨j.val - 3, by omega⟩
+        have hj' : (⟨j.val - 3 + 3, by omega⟩ : Fin 6) = j :=
+          Fin.ext (show j.val - 3 + 3 = j.val by omega)
+        rw [hj'] at hr
+        field_simp [hu]; linear_combination -hr
+    · let M : Mat3 := fun a b ↦ v⁻¹ * Y ⟨a.val, by omega⟩ ⟨b.val + 3, by omega⟩
+      refine ⟨M, ?_⟩
+      ext a j; rw [hΦY]
+      by_cases hj : j.val < 3
+      · simp only [horizStack3, hj, ↓reduceDIte, Matrix.smul_apply, smul_eq_mul]
+        dsimp only [M]
+        have hr := hrel a ⟨j.val, hj⟩
+        have hj' : (⟨j.val, by omega⟩ : Fin 6) = j := Fin.ext rfl
+        rw [hj'] at hr
+        field_simp [hv]; linear_combination hr
+      · simp only [horizStack3, hj, ↓reduceDIte, Matrix.smul_apply, smul_eq_mul]
+        dsimp only [M]
+        have hj' : (⟨j.val - 3 + 3, by omega⟩ : Fin 6) = j :=
+          Fin.ext (show j.val - 3 + 3 = j.val by omega)
+        rw [hj']; field_simp [hv]
+  · rintro ⟨M, hM⟩
+    ext i j; rw [hYE_entry]
+    by_cases hj : j.val < 3
+    · simp only [hj, ↓reduceDIte]
+      by_cases hi : i.val < 3
+      · have hL := congrFun (congrFun hM ⟨i.val, hi⟩) ⟨j.val, by omega⟩
+        have hR := congrFun (congrFun hM ⟨i.val, hi⟩) ⟨j.val + 3, by omega⟩
+        rw [hΦY] at hL hR
+        simp only [horizStack3, hj, show ¬ (j.val + 3 < 3) by omega, ↓reduceDIte,
+          Matrix.smul_apply, smul_eq_mul] at hL hR
+        have hi' : (⟨i.val, by omega⟩ : Fin 6) = i := Fin.ext rfl
+        have hj' : (⟨j.val + 3 - 3, by omega⟩ : Fin 3) = ⟨j.val, hj⟩ :=
+          Fin.ext (show j.val + 3 - 3 = j.val by omega)
+        rw [hi'] at hL hR; rw [hj'] at hR
+        rw [hL, hR, Matrix.zero_apply]; ring
+      · have hi' : i = ⟨(i.val - 3) + 3, by omega⟩ :=
+          Fin.ext (show i.val = (i.val - 3) + 3 by omega)
+        rw [hi', hbot ⟨i.val - 3, by omega⟩, hbot ⟨i.val - 3, by omega⟩, Matrix.zero_apply]; ring
+    · simp [hj]
+
+private theorem typeI_slice_grassmann (VP : Submodule ℂ Mat36) :
+    let Vpair : ℂ → ℂ → Submodule ℂ Mat3 := fun u v ↦ VP.comap (horizStack3PairLin u v)
+    Module.finrank ℂ (Vpair 1 1) + Module.finrank ℂ (Vpair 1 0) +
+      Module.finrank ℂ (Vpair 0 1) ≤
+      Module.finrank ℂ VP + Module.finrank ℂ (Vpair 1 0 ⊓ Vpair 0 1 : Submodule ℂ Mat3) := by
+  intro Vpair
+  let W₁₀ : Submodule ℂ Mat36 := (Vpair 1 0).map (horizStack3PairLin 1 0)
+  let W₀₁ : Submodule ℂ Mat36 := (Vpair 0 1).map (horizStack3PairLin 0 1)
+  let W₁ : Submodule ℂ Mat36 := (Vpair 1 1).map (horizStack3PairLin 1 1)
+  have hW₁₀_dim : Module.finrank ℂ W₁₀ = Module.finrank ℂ (Vpair 1 0) := by
+    rw [show W₁₀ = LinearMap.range ((horizStack3PairLin 1 0).domRestrict (Vpair 1 0)) by
+      ext Y; simp [W₁₀], LinearMap.finrank_range_of_inj
+      (fun a b h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inl one_ne_zero) h))]
+  have hW₀₁_dim : Module.finrank ℂ W₀₁ = Module.finrank ℂ (Vpair 0 1) := by
+    rw [show W₀₁ = LinearMap.range ((horizStack3PairLin 0 1).domRestrict (Vpair 0 1)) by
+      ext Y; simp [W₀₁], LinearMap.finrank_range_of_inj
+      (fun a b h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inr one_ne_zero) h))]
+  have hW₁_dim : Module.finrank ℂ W₁ = Module.finrank ℂ (Vpair 1 1) := by
+    rw [show W₁ = LinearMap.range ((horizStack3PairLin 1 1).domRestrict (Vpair 1 1)) by
+      ext Y; simp [W₁], LinearMap.finrank_range_of_inj
+      (fun a b h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inl one_ne_zero) h))]
+  have hdisj0 : W₁₀ ⊓ W₀₁ = ⊥ := by
+    rw [eq_bot_iff]; rintro Y ⟨⟨A, _, rfl⟩, ⟨B, _, hAB⟩⟩; rw [Submodule.mem_bot]
+    have hA : A = 0 := Matrix.ext fun i j ↦ by
+      have h1 := congrFun (congrFun hAB i) ⟨j.val, by omega⟩
+      simpa [horizStack3PairLin, horizStack3, j.isLt] using h1.symm
+    rw [hA, map_zero]
+  have hleVP : W₁ ⊔ (W₁₀ ⊔ W₀₁) ≤ VP := sup_le
+    (by rintro _ ⟨M, hM, rfl⟩; exact hM)
+    (sup_le (by rintro _ ⟨M, hM, rfl⟩; exact hM) (by rintro _ ⟨M, hM, rfl⟩; exact hM))
+  have hinter_eq : W₁ ⊓ (W₁₀ ⊔ W₀₁) =
+      (Vpair 1 0 ⊓ Vpair 0 1 : Submodule ℂ Mat3).map (horizStack3PairLin 1 1) := by
+    ext Y; constructor
+    · rintro ⟨⟨M, _, rfl⟩, hsup⟩
+      rcases Submodule.mem_sup.mp hsup with ⟨_, ⟨A, hA, rfl⟩, _, ⟨B, hB, rfl⟩, hEq⟩
+      have hMA : M = A := Matrix.ext fun i j ↦ by
+        have h1 := congrFun (congrFun hEq i) ⟨j.val, by omega⟩
+        simpa [horizStack3PairLin, horizStack3, j.isLt] using h1.symm
+      have hMB : M = B := Matrix.ext fun i j ↦ by
+        have h1 := congrFun (congrFun hEq i) ⟨j.val + 3, by omega⟩
+        simpa [horizStack3PairLin, horizStack3, show ¬ (j.val + 3 < 3) by omega] using h1.symm
+      exact ⟨M, ⟨hMA ▸ hA, hMB ▸ hB⟩, rfl⟩
+    · rintro ⟨M, ⟨hM10, hM01⟩, rfl⟩
+      have hsum : horizStack3PairLin 1 1 M =
+          horizStack3PairLin 1 0 M + horizStack3PairLin 0 1 M := by
+        ext i j; by_cases h : j.val < 3 <;> simp [horizStack3PairLin, horizStack3, h]
+      refine ⟨⟨M, ?_, rfl⟩, Submodule.mem_sup.mpr
+        ⟨_, ⟨M, hM10, rfl⟩, _, ⟨M, hM01, rfl⟩, hsum.symm⟩⟩
+      change horizStack3PairLin 1 1 M ∈ VP
+      rw [hsum]; exact VP.add_mem hM10 hM01
+  have hinter_dim : Module.finrank ℂ (W₁ ⊓ (W₁₀ ⊔ W₀₁) : Submodule ℂ Mat36) =
+      Module.finrank ℂ (Vpair 1 0 ⊓ Vpair 0 1 : Submodule ℂ Mat3) := by
+    rw [hinter_eq,
+      show (Vpair 1 0 ⊓ Vpair 0 1 : Submodule ℂ Mat3).map (horizStack3PairLin 1 1) =
+        LinearMap.range ((horizStack3PairLin 1 1).domRestrict (Vpair 1 0 ⊓ Vpair 0 1)) by
+          ext Y; simp,
+      LinearMap.finrank_range_of_inj
+        (fun a b h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inl one_ne_zero) h))]
+  have hgr1 := Submodule.finrank_sup_add_finrank_inf_eq W₁₀ W₀₁
+  rw [hdisj0, finrank_bot, add_zero] at hgr1
+  have hgr2 := Submodule.finrank_sup_add_finrank_inf_eq W₁ (W₁₀ ⊔ W₀₁)
+  have hle := Submodule.finrank_mono hleVP
+  omega
+
 /-- **Type I pencil slice identification, rank-\(1\) avoidance, and Grassmann core.** In any
 adapted Type I coordinate system \((U_{\mathrm{out}}, S_{\mathrm{in}})\), the compressed dual
 space \(V_{P'} \le M_{3 \times 6}(\mathbb{C})\) has dimension matching
@@ -118,7 +296,7 @@ theorem typeIPencil_slice_finrank_and_grassmann {ι : Type*} [Fintype ι]
     (hUunit : IsUnit Uout) (hSunit : IsUnit Sin)
     (hC₁_nf : Uout⁻¹ * C₁ * Sin = embedTop36 (horizStack3 1 0))
     (hC₂_nf : Uout⁻¹ * C₂ * Sin = embedTop36 (horizStack3 0 1))
-    (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.1 + 3, by omega⟩ = Uout.col ⟨a.1 + 3, by omega⟩) :
+    (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.val + 3, by omega⟩ = Uout.col ⟨a.val + 3, by omega⟩) :
     let V := (Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K)
     let Φ : Mat6 →ₗ[ℂ] Mat36 :=
       topHalf36Lin.comp ((LinearMap.mulLeft ℂ Uoutᴴ).comp (LinearMap.mulRight ℂ (Sin⁻¹)ᴴ))
@@ -202,7 +380,8 @@ theorem typeIPencil_slice_finrank_and_grassmann {ι : Type*} [Fintype ι]
     have hCPC : C * PC = 0 := Matrix.ext fun i j ↦ by
       have hcol : PC.col j ∈ LinearMap.ker C.mulVecLin :=
         hPCrange ▸ ⟨Pi.single j 1, by ext a; simp⟩
-      have h1 : (C * PC) i j = (C *ᵥ PC.col j) i := by simp [mul_apply, mulVec, dotProduct]
+      have h1 : (C * PC) i j = (C *ᵥ PC.col j) i := by
+        simp only [Matrix.mul_apply, mulVec, dotProduct, col_apply]
       rw [h1, show C *ᵥ PC.col j = 0 from hcol]; rfl
     have hPCCh : PC * Cᴴ = 0 := by
       simpa [conjTranspose_mul, hPCh] using congrArg conjTranspose hCPC
@@ -226,116 +405,12 @@ theorem typeIPencil_slice_finrank_and_grassmann {ι : Type*} [Fintype ι]
     let E : Mat6 := star v • embedTop36 (horizStack3 1 0) - star u • embedTop36 (horizStack3 0 1)
     have hCuv : star v • C₁ - star u • C₂ = Uout * E * Sin⁻¹ := by
       rw [hC₁_fac, hC₂_fac]; simp only [E, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc]
-    have hYE : ∀ X : Mat6, Q' * X = 0 →
-        ((Uoutᴴ * X * (Sin⁻¹)ᴴ) * Eᴴ = 0 ↔
-          ∃ M : Mat3, Φ X = horizStack3 (u • M) (v • M)) := by
-      intro X hQ'X
-      have hbot := bot_zero_of_typeI_coord (Sin := Sin) hQ'h hUbot hQ'X
-      set Y : Mat6 := Uoutᴴ * X * (Sin⁻¹)ᴴ
-      have hYE_entry : ∀ i j : Fin 6, (Y * Eᴴ) i j =
-          if hj : j.1 < 3 then
-            v * Y i ⟨j.1, by omega⟩ - u * Y i ⟨j.1 + 3, by omega⟩
-          else 0 := by
-        intro i j
-        rw [Matrix.mul_apply]
-        by_cases hj : j.1 < 3
-        · simp only [hj, ↓reduceDIte]
-          have hEcol : ∀ k : Fin 6, Eᴴ k j =
-              if k = ⟨j.1, by omega⟩ then v else if k = ⟨j.1 + 3, by omega⟩ then -u else 0 := by
-            intro k
-            simp only [E, Matrix.sub_apply, Matrix.smul_apply, Matrix.conjTranspose_apply,
-              smul_eq_mul, embedTop36, horizStack3, hj, ↓reduceDIte]
-            by_cases hk : k.1 < 3
-            · have hk2 : k ≠ ⟨j.1 + 3, by omega⟩ := fun h ↦ by
-                have := congrArg Fin.val h; dsimp at this; omega
-              simp only [hk, ↓reduceDIte, Matrix.zero_apply, mul_zero, sub_zero, hk2, ↓reduceIte]
-              by_cases hkj : k = ⟨j.1, by omega⟩
-              · have heq : (⟨j.1, hj⟩ : Fin 3) = ⟨k.1, hk⟩ :=
-                  Fin.ext (show j.1 = k.1 from (congrArg Fin.val hkj).symm)
-                simp only [hkj, ↓reduceIte]; rw [heq, one_apply_eq, mul_one, star_star]
-              · have hne : (⟨j.1, hj⟩ : Fin 3) ≠ ⟨k.1, hk⟩ := fun h ↦
-                  hkj (Fin.ext (show k.1 = j.1 from (congrArg (Fin.val : Fin 3 → ℕ) h).symm))
-                simp [one_apply_ne hne, hkj]
-            · have hk1 : k ≠ ⟨j.1, by omega⟩ := fun h ↦ by
-                have := congrArg Fin.val h; dsimp at this; omega
-              simp only [hk, ↓reduceDIte, Matrix.zero_apply, mul_zero, zero_sub, hk1, ↓reduceIte]
-              by_cases hkj : k = ⟨j.1 + 3, by omega⟩
-              · have heq : (⟨j.1, hj⟩ : Fin 3) = ⟨k.1 - 3, by omega⟩ :=
-                  Fin.ext (show j.1 = k.1 - 3 by
-                    have := congrArg Fin.val hkj; dsimp at this; omega)
-                simp only [hkj, ↓reduceIte]; rw [heq, one_apply_eq, mul_one, star_neg, star_star]
-              · have hne : (⟨j.1, hj⟩ : Fin 3) ≠ ⟨k.1 - 3, by omega⟩ := fun h ↦
-                  hkj (Fin.ext (show k.1 = j.1 + 3 by
-                    have := congrArg (Fin.val : Fin 3 → ℕ) h; dsimp at this; omega))
-                simp [one_apply_ne hne, hkj]
-          simp only [hEcol, Fin.sum_univ_six]
-          have hj3 : j.1 = 0 ∨ j.1 = 1 ∨ j.1 = 2 := by omega
-          rcases hj3 with hj0 | hj0 | hj0 <;> simp [Fin.ext_iff, hj0] <;> ring
-        · simp only [hj, ↓reduceDIte]
-          exact Finset.sum_eq_zero fun k _ ↦ by
-            have h0 : Eᴴ k j = 0 := by simp [E, Matrix.conjTranspose_apply, embedTop36, hj]
-            rw [h0, mul_zero]
-      have hΦY : ∀ a : Fin 3, ∀ j : Fin 6, Φ X a j = Y ⟨a.1, by omega⟩ j := fun a j ↦ by
-        change (Uoutᴴ * (X * (Sin⁻¹)ᴴ)) ⟨a.1, by omega⟩ j =
-          ((Uoutᴴ * X) * (Sin⁻¹)ᴴ) ⟨a.1, by omega⟩ j
-        rw [Matrix.mul_assoc]
-      constructor
-      · intro h0
-        have hrel : ∀ a b : Fin 3,
-            v * Y ⟨a.1, by omega⟩ ⟨b.1, by omega⟩ = u * Y ⟨a.1, by omega⟩ ⟨b.1 + 3, by omega⟩ :=
-          fun a b ↦ sub_eq_zero.mp <| by
-            have hij := congrFun (congrFun h0 ⟨a.1, by omega⟩) ⟨b.1, by omega⟩
-            simp only [hYE_entry, b.2, ↓reduceDIte, Matrix.zero_apply] at hij; exact hij
-        rcases huv with hu | hv
-        · let M : Mat3 := fun a b ↦ u⁻¹ * Y ⟨a.1, by omega⟩ ⟨b.1, by omega⟩
-          refine ⟨M, ?_⟩
-          ext a j; rw [hΦY]
-          by_cases hj : j.1 < 3
-          · simp only [horizStack3, hj, ↓reduceDIte, Matrix.smul_apply, smul_eq_mul]
-            dsimp only [M]
-            have hj' : (⟨j.1, by omega⟩ : Fin 6) = j := Fin.ext rfl
-            rw [hj']; field_simp [hu]
-          · simp only [horizStack3, hj, ↓reduceDIte, Matrix.smul_apply, smul_eq_mul]
-            dsimp only [M]
-            have hr := hrel a ⟨j.1 - 3, by omega⟩
-            have hj' : (⟨j.1 - 3 + 3, by omega⟩ : Fin 6) = j :=
-              Fin.ext (show j.1 - 3 + 3 = j.1 by omega)
-            rw [hj'] at hr
-            field_simp [hu]; linear_combination -hr
-        · let M : Mat3 := fun a b ↦ v⁻¹ * Y ⟨a.1, by omega⟩ ⟨b.1 + 3, by omega⟩
-          refine ⟨M, ?_⟩
-          ext a j; rw [hΦY]
-          by_cases hj : j.1 < 3
-          · simp only [horizStack3, hj, ↓reduceDIte, Matrix.smul_apply, smul_eq_mul]
-            dsimp only [M]
-            have hr := hrel a ⟨j.1, hj⟩
-            have hj' : (⟨j.1, by omega⟩ : Fin 6) = j := Fin.ext rfl
-            rw [hj'] at hr
-            field_simp [hv]; linear_combination hr
-          · simp only [horizStack3, hj, ↓reduceDIte, Matrix.smul_apply, smul_eq_mul]
-            dsimp only [M]
-            have hj' : (⟨j.1 - 3 + 3, by omega⟩ : Fin 6) = j :=
-              Fin.ext (show j.1 - 3 + 3 = j.1 by omega)
-            rw [hj']; field_simp [hv]
-      · rintro ⟨M, hM⟩
-        ext i j; rw [hYE_entry]
-        by_cases hj : j.1 < 3
-        · simp only [hj, ↓reduceDIte]
-          by_cases hi : i.1 < 3
-          · have hL := congrFun (congrFun hM ⟨i.1, hi⟩) ⟨j.1, by omega⟩
-            have hR := congrFun (congrFun hM ⟨i.1, hi⟩) ⟨j.1 + 3, by omega⟩
-            rw [hΦY] at hL hR
-            simp only [horizStack3, hj, show ¬ (j.1 + 3 < 3) by omega, ↓reduceDIte,
-              Matrix.smul_apply, smul_eq_mul] at hL hR
-            have hi' : (⟨i.1, by omega⟩ : Fin 6) = i := Fin.ext rfl
-            have hj' : (⟨j.1 + 3 - 3, by omega⟩ : Fin 3) = ⟨j.1, hj⟩ :=
-              Fin.ext (show j.1 + 3 - 3 = j.1 by omega)
-            rw [hi'] at hL hR; rw [hj'] at hR
-            rw [hL, hR, Matrix.zero_apply]; ring
-          · have hi' : i = ⟨(i.1 - 3) + 3, by omega⟩ :=
-              Fin.ext (show i.1 = (i.1 - 3) + 3 by omega)
-            rw [hi', hbot ⟨i.1 - 3, by omega⟩, hbot ⟨i.1 - 3, by omega⟩, Matrix.zero_apply]; ring
-        · simp [hj]
+    have hYE (X : Mat6) (hQ'X : Q' * X = 0) :
+        (Uoutᴴ * X * (Sin⁻¹)ᴴ) * Eᴴ = 0 ↔
+          ∃ M : Mat3, Φ X = horizStack3 (u • M) (v • M) := by
+      simpa only [show Φ X = topHalf36 (Uoutᴴ * X * (Sin⁻¹)ᴴ) by
+        change topHalf36 (Uoutᴴ * (X * (Sin⁻¹)ᴴ)) = _; rw [Matrix.mul_assoc]]
+        using (typeI_coordinate_annihilation_iff (Sin := Sin) hQ'h hUbot hQ'X huv)
     have hmap_eq : (V ⊓ LinearMap.range (rectTwoSidedMul (1 - Q') PC) : Submodule ℂ Mat6).map Φ =
         (Vpair u v).map (horizStack3PairLin u v) := by
       ext Z; constructor
@@ -385,67 +460,7 @@ theorem typeIPencil_slice_finrank_and_grassmann {ι : Type*} [Fintype ι]
       hMne (horizStack3PairLin_inj huv (by rw [map_zero]; exact h0))
     have h2 : 2 ≤ (horizStack3 (u • M) (v • M)).rank := hVP_no1 _ hM hYne
     rwa [rank_horizStack3_pair huv] at h2
-  have hgrass : Module.finrank ℂ (Vpair 1 1) + Module.finrank ℂ (Vpair 1 0) +
-      Module.finrank ℂ (Vpair 0 1) ≤
-      Module.finrank ℂ VP + Module.finrank ℂ (Vpair 1 0 ⊓ Vpair 0 1 : Submodule ℂ Mat3) := by
-    let W₁₀ : Submodule ℂ Mat36 := (Vpair 1 0).map (horizStack3PairLin 1 0)
-    let W₀₁ : Submodule ℂ Mat36 := (Vpair 0 1).map (horizStack3PairLin 0 1)
-    let W₁ : Submodule ℂ Mat36 := (Vpair 1 1).map (horizStack3PairLin 1 1)
-    have hW₁₀_dim : Module.finrank ℂ W₁₀ = Module.finrank ℂ (Vpair 1 0) := by
-      rw [show W₁₀ = LinearMap.range ((horizStack3PairLin 1 0).domRestrict (Vpair 1 0)) by
-        ext Y; simp [W₁₀], LinearMap.finrank_range_of_inj
-        (fun a b h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inl one_ne_zero) h))]
-    have hW₀₁_dim : Module.finrank ℂ W₀₁ = Module.finrank ℂ (Vpair 0 1) := by
-      rw [show W₀₁ = LinearMap.range ((horizStack3PairLin 0 1).domRestrict (Vpair 0 1)) by
-        ext Y; simp [W₀₁], LinearMap.finrank_range_of_inj
-        (fun a b h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inr one_ne_zero) h))]
-    have hW₁_dim : Module.finrank ℂ W₁ = Module.finrank ℂ (Vpair 1 1) := by
-      rw [show W₁ = LinearMap.range ((horizStack3PairLin 1 1).domRestrict (Vpair 1 1)) by
-        ext Y; simp [W₁], LinearMap.finrank_range_of_inj
-        (fun a b h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inl one_ne_zero) h))]
-    have hdisj0 : W₁₀ ⊓ W₀₁ = ⊥ := by
-      rw [eq_bot_iff]; rintro Y ⟨⟨A, _, rfl⟩, ⟨B, _, hAB⟩⟩; rw [Submodule.mem_bot]
-      have hA : A = 0 := Matrix.ext fun i j ↦ by
-        have h1 := congrFun (congrFun hAB i) ⟨j.1, by omega⟩
-        simpa [horizStack3PairLin, horizStack3, j.2] using h1.symm
-      rw [hA, map_zero]
-    have hleVP : W₁ ⊔ (W₁₀ ⊔ W₀₁) ≤ VP := sup_le
-      (by rintro _ ⟨M, hM, rfl⟩; exact hM)
-      (sup_le (by rintro _ ⟨M, hM, rfl⟩; exact hM) (by rintro _ ⟨M, hM, rfl⟩; exact hM))
-    have hinter_eq : W₁ ⊓ (W₁₀ ⊔ W₀₁) =
-        (Vpair 1 0 ⊓ Vpair 0 1 : Submodule ℂ Mat3).map (horizStack3PairLin 1 1) := by
-      ext Y; constructor
-      · rintro ⟨⟨M, _, rfl⟩, hsup⟩
-        rcases Submodule.mem_sup.mp hsup with ⟨_, ⟨A, hA, rfl⟩, _, ⟨B, hB, rfl⟩, hEq⟩
-        have hMA : M = A := Matrix.ext fun i j ↦ by
-          have h1 := congrFun (congrFun hEq i) ⟨j.1, by omega⟩
-          simpa [horizStack3PairLin, horizStack3, j.2] using h1.symm
-        have hMB : M = B := Matrix.ext fun i j ↦ by
-          have h1 := congrFun (congrFun hEq i) ⟨j.1 + 3, by omega⟩
-          simpa [horizStack3PairLin, horizStack3, show ¬ (j.1 + 3 < 3) by omega] using h1.symm
-        exact ⟨M, ⟨hMA ▸ hA, hMB ▸ hB⟩, rfl⟩
-      · rintro ⟨M, ⟨hM10, hM01⟩, rfl⟩
-        have hsum : horizStack3PairLin 1 1 M =
-            horizStack3PairLin 1 0 M + horizStack3PairLin 0 1 M := by
-          ext i j; by_cases h : j.1 < 3 <;> simp [horizStack3PairLin, horizStack3, h]
-        refine ⟨⟨M, ?_, rfl⟩, Submodule.mem_sup.mpr
-          ⟨_, ⟨M, hM10, rfl⟩, _, ⟨M, hM01, rfl⟩, hsum.symm⟩⟩
-        change horizStack3PairLin 1 1 M ∈ VP
-        rw [hsum]; exact VP.add_mem hM10 hM01
-    have hinter_dim : Module.finrank ℂ (W₁ ⊓ (W₁₀ ⊔ W₀₁) : Submodule ℂ Mat36) =
-        Module.finrank ℂ (Vpair 1 0 ⊓ Vpair 0 1 : Submodule ℂ Mat3) := by
-      rw [hinter_eq,
-        show (Vpair 1 0 ⊓ Vpair 0 1 : Submodule ℂ Mat3).map (horizStack3PairLin 1 1) =
-          LinearMap.range ((horizStack3PairLin 1 1).domRestrict (Vpair 1 0 ⊓ Vpair 0 1)) by
-            ext Y; simp,
-        LinearMap.finrank_range_of_inj
-          (fun a b h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inl one_ne_zero) h))]
-    have hgr1 := Submodule.finrank_sup_add_finrank_inf_eq W₁₀ W₀₁
-    rw [hdisj0, finrank_bot, add_zero] at hgr1
-    have hgr2 := Submodule.finrank_sup_add_finrank_inf_eq W₁ (W₁₀ ⊔ W₀₁)
-    have hle := Submodule.finrank_mono hleVP
-    omega
-  exact ⟨hVP_dim, hVpair_dim, hVpair_no1, hgrass⟩
+  exact ⟨hVP_dim, hVpair_dim, hVpair_no1, typeI_slice_grassmann VP⟩
 
 /-! ### Main Type I pencil slice invariants on both \(D = 6\) frontiers -/
 
@@ -469,7 +484,7 @@ theorem finrank_typeIPencilSlice_eq_four_of_eq_six_of_fourteen_le_codim
     (hUunit : IsUnit Uout) (hSunit : IsUnit Sin)
     (hC₁_nf : Uout⁻¹ * C₁ * Sin = embedTop36 (horizStack3 1 0))
     (hC₂_nf : Uout⁻¹ * C₂ * Sin = embedTop36 (horizStack3 0 1))
-    (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.1 + 3, by omega⟩ = Uout.col ⟨a.1 + 3, by omega⟩) :
+    (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.val + 3, by omega⟩ = Uout.col ⟨a.val + 3, by omega⟩) :
     let V := (Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K)
     let Φ : Mat6 →ₗ[ℂ] Mat36 :=
       topHalf36Lin.comp ((LinearMap.mulLeft ℂ Uoutᴴ).comp (LinearMap.mulRight ℂ (Sin⁻¹)ᴴ))
@@ -520,8 +535,9 @@ theorem finrank_typeIPencilSlice_eq_four_of_eq_six_of_fourteen_le_codim
     have hPC3 : PC.rank = 3 := by
       have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
       rw [Module.finrank_pi, Fintype.card_fin] at hrn
-      change C.rank + _ = 6 at hrn; change Module.finrank ℂ (LinearMap.range PC.mulVecLin) = 3
-      rw [hPCrange]; omega
+      rw [Matrix.finrank_range_mulVecLin] at hrn
+      rw [← Matrix.finrank_range_mulVecLin, hPCrange]
+      omega
     obtain ⟨P₂, hP₂h, hP₂idem, _, hP₂range⟩ :=
       exists_orthProj_onto_submodule (LinearMap.range ZCᴴ.mulVecLin)
     obtain ⟨_, hS₁₁5, _, _, _, _, _, _⟩ :=
@@ -576,7 +592,7 @@ theorem finrank_typeIPencilSlice_ge_three_of_eq_six_of_twelve_krausRank
     (hUunit : IsUnit Uout) (hSunit : IsUnit Sin)
     (hC₁_nf : Uout⁻¹ * C₁ * Sin = embedTop36 (horizStack3 1 0))
     (hC₂_nf : Uout⁻¹ * C₂ * Sin = embedTop36 (horizStack3 0 1))
-    (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.1 + 3, by omega⟩ = Uout.col ⟨a.1 + 3, by omega⟩) :
+    (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.val + 3, by omega⟩ = Uout.col ⟨a.val + 3, by omega⟩) :
     let V := (Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K)
     let Φ : Mat6 →ₗ[ℂ] Mat36 :=
       topHalf36Lin.comp ((LinearMap.mulLeft ℂ Uoutᴴ).comp (LinearMap.mulRight ℂ (Sin⁻¹)ᴴ))
@@ -635,8 +651,9 @@ theorem finrank_typeIPencilSlice_ge_three_of_eq_six_of_twelve_krausRank
     have hPC3 : PC.rank = 3 := by
       have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
       rw [Module.finrank_pi, Fintype.card_fin] at hrn
-      change C.rank + _ = 6 at hrn; change Module.finrank ℂ (LinearMap.range PC.mulVecLin) = 3
-      rw [hPCrange]; omega
+      rw [Matrix.finrank_range_mulVecLin] at hrn
+      rw [← Matrix.finrank_range_mulVecLin, hPCrange]
+      omega
     obtain ⟨_, hS₁₁le6, _, _, _, _, _, _, _, _, _, _⟩ :=
       finrank_zeroDiagBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRank K hPI hr hcap
         hZCW hZC3 hC hCne hCZC hPCh hPCidem hPCrange hP'h hP'idem hCrange.symm

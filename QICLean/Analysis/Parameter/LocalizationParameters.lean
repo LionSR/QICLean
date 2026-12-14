@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.FieldSimp
@@ -98,7 +99,7 @@ theorem localization_error_bound_of_parameter_constant {T₀ v μ r K b L C : �
     nlinarith
   have hlinear := one_add_mul_le_exp hT₀ hB
   have hpow : L ^ (4 : ℕ) = Real.exp (4 * Real.log L) := by
-    simpa only [Nat.cast_ofNat, Real.exp_log hLpos] using (Real.exp_nat_mul (Real.log L) 4).symm
+    simpa only [Nat.cast_ofNat, Real.exp_log hLpos] using (Real.exp_natCast_mul 4 (Real.log L)).symm
   calc
     C * L ^ 4 * (1 + T₀ * B) * Real.exp (v * T₀ * B - μ * (ℓ : ℝ)) ≤
         C * L ^ 4 * ((1 + T₀) * Real.exp B) *

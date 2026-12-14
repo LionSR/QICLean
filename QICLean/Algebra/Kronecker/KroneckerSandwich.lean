@@ -6,6 +6,7 @@ Assisted-by: OpenAI Codex (GPT-6).
 These constructions and proofs are independently written from the manuscript
 and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose

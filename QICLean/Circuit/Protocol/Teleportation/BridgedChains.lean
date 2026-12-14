@@ -85,7 +85,7 @@ theorem isImplementationOn_comp_measureCorrect_of_op
       ⟨((d : ℂ) ^ hs.length)⁻¹, fun v hv' ↦ ?_⟩
   set z := extendOutcome hs m
   have hm : m = fun i : {i // i ∈ measuredSites hs} ↦ z i :=
-    funext fun i ↦ by simp [z, extendOutcome, i.2]
+    funext fun i ↦ by simp [z, extendOutcome, i.property]
   have hstar :
       piKronecker (fun i ↦ star (chainFrame hs z i)) * piKronecker (chainFrame hs z) = 1 := by
     rw [piKronecker_mul]

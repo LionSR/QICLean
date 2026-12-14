@@ -214,6 +214,7 @@ private theorem reindex_symm_mem_supportedOperators_of_siteCut {U : Finset (Fin 
   rw [← hrew, AlgEquiv.symm_apply_apply]
   exact place_mem_supportedOperators _
 
+set_option linter.unusedDecidableInType false in
 private theorem trace_reindexAlgEquiv_mul {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α]
     [DecidableEq β] (e : α ≃ β) (M : Matrix α α ℂ) (N : Matrix β β ℂ) :
     (reindexAlgEquiv ℂ ℂ e M * N).trace = (M * (reindexAlgEquiv ℂ ℂ e).symm N).trace := by
@@ -610,7 +611,7 @@ private theorem exists_smul_piKronecker_of_depth_zero
         have : IsEmpty L.cells := Finset.isEmpty_coe_sort.mpr hcells
         rw [Fintype.prod_empty, one_mul]
         exact Fintype.prod_equiv
-          ⟨fun s ↦ s.1, fun s ↦ ⟨s, hfree s⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ _ _
+          ⟨fun s ↦ s.val, fun s ↦ ⟨s, hfree s⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ _ _
           fun _ ↦ rfl
       refine ⟨fun s ↦ W₂ s * W₁ s, fun s ↦ mul_mem (hW₂ s) (hW₁ s), ?_⟩
       change (Circuit.seq rest).kraus KrausGate.ev p.2 * L.kraus KrausGate.ev p.1 = _
@@ -654,7 +655,7 @@ theorem IsOneRoundConversion.exists_isQCccBlock_of_depth_zero
   let corr : ((s : S) → s ∈ M.toList → Y s) → (s : S) → Matrix (Y s) (Y s) ℂ :=
     fun f s ↦
       Matrix.reindex (Equiv.prodPUnit _).symm (Equiv.prodPUnit _).symm
-        (V' (fun v ↦ (f v.1 (Finset.mem_toList.mpr v.2)).1) s)
+        (V' (fun v ↦ (f v.val (Finset.mem_toList.mpr v.property)).1) s)
   let cLocc : Circuit Γ KrausGate Y Y := seqMeasureCircuit (Γ := Γ) M.toList corr
   let Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config X) (Config X) ℂ :=
     (Circuit.ofLayer (qcccTraceLayer Γ X (fun _ ↦ Unit))).map KrausGate.ev ∘ₗ
@@ -702,7 +703,7 @@ theorem IsOneRoundConversion.exists_isQCccBlock_of_depth_zero
       Equiv.arrowProdEquivProdArrow_apply, Matrix.one_apply, ite_eq_left h2, mul_one]; rfl
   have hbranch (p : cLocc.Index) : ∃ z : ℂ, cLocc.kraus KrausGate.ev p *ᵥ wU = z • wψ := by
     obtain ⟨f, hf⟩ := exists_outcome_kraus_seqMeasureCircuit M.toList M.nodup_toList corr p
-    let m : RegionConfig X M := fun v ↦ (f v.1 (Finset.mem_toList.mpr v.2)).1
+    let m : RegionConfig X M := fun v ↦ (f v.val (Finset.mem_toList.mpr v.property)).1
     obtain ⟨z, hz⟩ := hact' m
     refine ⟨z, ?_⟩; rw [hf]; funext y
     set v : Config X → ℂ := u.op *ᵥ WithLp.ofLp φ
@@ -719,10 +720,10 @@ theorem IsOneRoundConversion.exists_isQCccBlock_of_depth_zero
       congr 1
       rw [Finset.sum_eq_single (e.symm x), Finset.sum_eq_single x]
       · have hiff : (∀ s (hs : s ∈ M.toList), (e.symm x) s = f s hs) ↔
-            (fun u : {u // u ∈ M} ↦ x u.1) = m :=
-          ⟨fun hall ↦ funext fun u ↦ congrArg Prod.fst (hall u.1 (Finset.mem_toList.mpr u.2)),
+            (fun u : {u // u ∈ M} ↦ x u.val) = m :=
+          ⟨fun hall ↦ funext fun u ↦ congrArg Prod.fst (hall u.val (Finset.mem_toList.mpr u.prop)),
             fun hm s hs ↦ Prod.ext (congrFun hm ⟨s, Finset.mem_toList.mp hs⟩) rfl⟩
-        by_cases hxm : (fun u : {u // u ∈ M} ↦ x u.1) = m
+        by_cases hxm : (fun u : {u // u ∈ M} ↦ x u.val) = m
         · rw [ite_eq_left ⟨rfl, hiff.mpr hxm⟩, e.apply_symm_apply,
             ite_eq_left (fun _ _ ↦ rfl), ite_eq_left ⟨hxm.symm, hxm.symm⟩]
         · rw [ite_eq_right (fun h ↦ hxm (hiff.mp h.2)), ite_eq_left (fun _ _ ↦ rfl),
@@ -730,7 +731,7 @@ theorem IsOneRoundConversion.exists_isQCccBlock_of_depth_zero
       · intro x' _ hx'
         by_cases h1 : ∀ u ∉ M, x u = x' u
         · by_cases h2 :
-            m = (fun u : {u // u ∈ M} ↦ x u.1) ∧ m = (fun u : {u // u ∈ M} ↦ x' u.1)
+            m = (fun u : {u // u ∈ M} ↦ x u.val) ∧ m = (fun u : {u // u ∈ M} ↦ x' u.val)
           · exfalso; exact hx' (funext fun u ↦ if hu : u ∈ M then
               (congrFun h2.2 ⟨u, hu⟩).symm.trans (congrFun h2.1 ⟨u, hu⟩)
               else (h1 u hu).symm)

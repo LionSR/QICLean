@@ -77,7 +77,7 @@ private theorem excitation_component_factor (Ω : A → ℂ) {k : ℕ} (B : Fins
         ((∏ i : B, (1 - vecMulVec Ω (star Ω)) (b i) (y i)) *
           ∏ i : {i // i ∉ B}, star (Ω (y i))) * u (y, c) := by
   simp only [mulVec, dotProduct, kroneckerMap_apply, Fintype.sum_prod_type]
-  simp [one_apply, excitation_row_factor, Finset.mul_sum, mul_assoc]
+  simp [Matrix.one_apply, excitation_row_factor, Finset.mul_sum, mul_assoc]
 
 omit [DecidableEq A] in
 private theorem good_product_pairing (Ω : A → ℂ) (hΩ : ‖WithLp.toLp 2 Ω‖ = 1)

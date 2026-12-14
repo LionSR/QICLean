@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.Real.Sqrt
@@ -81,7 +82,7 @@ theorem birkhoff_sqrt_ratio_eq_tanh {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) 
     apply (sq_eq_sq₀ (by positivity) (by positivity)).mp
     calc
       (exp t ^ 2) ^ 2 = exp (log (β / α)) := by
-        rw [← Real.exp_nat_mul, ← Real.exp_nat_mul]
+        rw [← exp_natCast_mul, ← exp_natCast_mul]
         congr 1
         dsimp [t]
         ring

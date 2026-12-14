@@ -75,7 +75,7 @@ theorem localLift_submatrix (he : IsRegionSplit D φ e) [DecidableEq B]
     (ManyBody.place D K).submatrix e.symm e.symm =
       K.submatrix φ.symm φ.symm ⊗ₖ (1 : Matrix B B ℂ) := by
   ext p q
-  rw [submatrix_apply, ManyBody.place_apply, kroneckerMap_apply, one_apply, submatrix_apply,
+  rw [submatrix_apply, ManyBody.place_apply, kroneckerMap_apply, Matrix.one_apply, submatrix_apply,
     he.restrict_symm, he.restrict_symm]
   have hsnd := he.snd (e.symm p) (e.symm q)
   simp only [Equiv.apply_symm_apply] at hsnd
@@ -117,9 +117,9 @@ theorem partialTraceRight_vecMulVec (he : IsRegionSplit D φ e) [Fintype B]
         change φ a = φ _
         congr 1
         funext u
-        exact (ManyBody.cutEquiv_symm_apply_mem a w u.2).symm
+        exact (ManyBody.cutEquiv_symm_apply_mem a w u.property).symm
       simp only [c, hσ]
-      exact ManyBody.cutEquiv_symm_apply_not_mem a w v.2
+      exact ManyBody.cutEquiv_symm_apply_not_mem a w v.property
   have hpt : ∀ (a'' : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)) (b : B),
       e.symm (φ a'', b) = (ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm (a'', c b) := by
     intro a'' b
@@ -165,8 +165,8 @@ def regionSplitEquiv {D D' : Finset V} (hDD : Disjoint D D') (hcov : ∀ v, v �
     by_cases h : v ∈ D <;> simp [h]
   right_inv p := by
     ext v
-    · simp [v.2]
-    · have : v.1 ∉ D := fun hv => Finset.disjoint_left.mp hDD hv v.2
+    · simp [v.property]
+    · have : v.val ∉ D := fun hv => Finset.disjoint_left.mp hDD hv v.property
       simp [this]
 
 omit [Fintype V] in
@@ -181,6 +181,6 @@ theorem isRegionSplit_regionSplitEquiv {D D' : Finset V} (hDD : Disjoint D D')
       exact congrFun h ⟨v, (hcov v).resolve_left hv⟩
     · intro h
       funext v
-      exact h v.1 fun hv => Finset.disjoint_left.mp hDD hv v.2
+      exact h v.val fun hv => Finset.disjoint_left.mp hDD hv v.property
 
 end Entropy

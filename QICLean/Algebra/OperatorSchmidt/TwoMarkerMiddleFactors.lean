@@ -51,8 +51,8 @@ namespace Matrix
 ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
 private def twoMarkerMiddleIndex_castSucc {r i j rU rV : ℕ}
     (p : TwoMarkerMiddleIndex r i j rU rV) : TwoMarkerMiddleIndex (r + 1) i j rU rV :=
-  ⟨(p.1.1, fun h ↦ (p.1.2 h).castSucc), p.2.1, p.2.2.1,
-    p.2.2.2.trans (Nat.le_succ r)⟩
+  ⟨(p.val.1, fun h ↦ (p.val.2 h).castSucc), p.property.1, p.property.2.1,
+    p.property.2.2.trans (Nat.le_succ r)⟩
 
 /-- The degree-budget inclusion leaves the actual middle operator unchanged.
 ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
@@ -67,14 +67,14 @@ ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
 private def twoMarkerMiddleIndex_appendOrdinary {r i j rU rV : ℕ}
     (p : TwoMarkerMiddleIndex r i j rU rV) : TwoMarkerMiddleIndex (r + 1) i j rU rV := by
   let e : Fin (i + j + 1) → Fin (r + 1 + 1) :=
-    Fin.snoc (fun h : Fin (i + j) ↦ (p.1.2 h.castSucc).castSucc)
-    ((p.1.2 (Fin.last (i + j))).succ)
-  refine ⟨(p.1.1, e), p.2.1, p.2.2.1, ?_⟩
-  have he : (∑ h, (e h).val) = (∑ h, (p.1.2 h).val) + 1 := by
+    Fin.snoc (fun h : Fin (i + j) ↦ (p.val.2 h.castSucc).castSucc)
+    ((p.val.2 (Fin.last (i + j))).succ)
+  refine ⟨(p.val.1, e), p.property.1, p.property.2.1, ?_⟩
+  have he : (∑ h, (e h).val) = (∑ h, (p.val.2 h).val) + 1 := by
     simp only [e, Fin.sum_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last,
       Fin.val_castSucc, Fin.val_succ, Nat.add_assoc]
   rw [he]
-  have hp := p.2.2.2
+  have hp := p.property.2.2
   omega
 
 /-- Appending the ordinary letter has the expected noncommutative product order.
@@ -145,17 +145,17 @@ private def twoMarkerMiddleIndex_appendRight {r i j rU rV : ℕ}
     (p : TwoMarkerMiddleIndex r i j rU rV) (t : Fin rV) :
     TwoMarkerMiddleIndex (r + 1) i (j + 1) rU rV := by
   let e : Fin (i + j + 1 + 1) → Fin (r + 1 + 1) :=
-    Fin.snoc (fun h : Fin (i + j + 1) ↦ (p.1.2 h).castSucc) 0
-  refine ⟨(Fin.snoc p.1.1 (Sum.inr t), e), ?_, ?_, ?_⟩
-  · exact (card_filter_snoc p.1.1 (Sum.inr t) (fun x ↦ x.isLeft)).trans p.2.1
-  · exact (card_filter_snoc p.1.1 (Sum.inr t) (fun x ↦ x.isRight)).trans
-      (congrArg (fun n : ℕ ↦ n + 1) p.2.2.1)
+    Fin.snoc (fun h : Fin (i + j + 1) ↦ (p.val.2 h).castSucc) 0
+  refine ⟨(Fin.snoc p.val.1 (Sum.inr t), e), ?_, ?_, ?_⟩
+  · exact (card_filter_snoc p.val.1 (Sum.inr t) (fun x ↦ x.isLeft)).trans p.property.1
+  · exact (card_filter_snoc p.val.1 (Sum.inr t) (fun x ↦ x.isRight)).trans
+      (congrArg (fun n : ℕ ↦ n + 1) p.property.2.1)
   · change (∑ h, (e h).val) + i + (j + 1) ≤ r + 1
-    have he : (∑ h, (e h).val) = ∑ h, (p.1.2 h).val := by
+    have he : (∑ h, (e h).val) = ∑ h, (p.val.2 h).val := by
       simp only [e, Fin.sum_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last,
         Fin.val_castSucc, Fin.val_zero, Nat.add_zero]
     rw [he]
-    exact Nat.succ_le_succ p.2.2.2
+    exact Nat.succ_le_succ p.property.2.2
 
 /-- The right-crossing step multiplies the retained middle factor on the right by its letter.
 Supporting algebra for ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
@@ -164,15 +164,15 @@ private theorem twoMarkerMiddleFactor_appendRight {R : Type*} [Monoid R]
     (p : TwoMarkerMiddleIndex r i j rU rV) (t : Fin rV) :
     twoMarkerMiddleFactor A U V (twoMarkerMiddleIndex_appendRight p t) =
       twoMarkerMiddleFactor A U V p * V t := by
-  let w₀ : Fin (i + j + 1) → Fin rU ⊕ Fin rV := Fin.snoc p.1.1 (Sum.inr t)
+  let w₀ : Fin (i + j + 1) → Fin rU ⊕ Fin rV := Fin.snoc p.val.1 (Sum.inr t)
   let e₀ : Fin (i + j + 1 + 1) → Fin (r + 1 + 1) :=
-    Fin.snoc (fun h : Fin (i + j + 1) ↦ (p.1.2 h).castSucc) 0
+    Fin.snoc (fun h : Fin (i + j + 1) ↦ (p.val.2 h).castSucc) 0
   change middleWordProduct A (Sum.elim U V ∘ w₀) (Fin.val ∘ e₀) =
     twoMarkerMiddleFactor A U V p * V t
   dsimp only [w₀, e₀]
   rw [Fin.comp_snoc, Fin.comp_snoc]
-  exact middleWordProduct_snoc A (fun h ↦ Sum.elim U V (p.1.1 h))
-    (fun h ↦ (p.1.2 h).val) (V t)
+  exact middleWordProduct_snoc A (fun h ↦ Sum.elim U V (p.val.1 h))
+    (fun h ↦ (p.val.2 h).val) (V t)
 
 /-- Append a left crossing, preserving the right frequency and increasing the degree by one.
 Supporting algebra for ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
@@ -181,24 +181,24 @@ private def twoMarkerMiddleIndex_appendLeft {r i j rU rV : ℕ}
     TwoMarkerMiddleIndex (r + 1) (i + 1) j rU rV := by
   let hn : i + 1 + j = i + j + 1 := Nat.add_right_comm i 1 j
   let hne := congrArg (fun v : ℕ ↦ v + 1) hn
-  let w₀ : Fin (i + j + 1) → Fin rU ⊕ Fin rV := Fin.snoc p.1.1 (Sum.inl s)
+  let w₀ : Fin (i + j + 1) → Fin rU ⊕ Fin rV := Fin.snoc p.val.1 (Sum.inl s)
   let e₀ : Fin (i + j + 1 + 1) → Fin (r + 1 + 1) :=
-    Fin.snoc (fun h : Fin (i + j + 1) ↦ (p.1.2 h).castSucc) 0
+    Fin.snoc (fun h : Fin (i + j + 1) ↦ (p.val.2 h).castSucc) 0
   let w : Fin (i + 1 + j) → Fin rU ⊕ Fin rV := fun h ↦ w₀ (Fin.cast hn h)
   let e : Fin (i + 1 + j + 1) → Fin (r + 1 + 1) := fun h ↦ e₀ (Fin.cast hne h)
   refine ⟨(w, e), ?_, ?_, ?_⟩
   · exact (card_filter_comp_cast hn w₀ (fun x ↦ x.isLeft)).trans
-      ((card_filter_snoc p.1.1 (Sum.inl s) (fun x ↦ x.isLeft)).trans
-        (congrArg (fun n : ℕ ↦ n + 1) p.2.1))
+      ((card_filter_snoc p.val.1 (Sum.inl s) (fun x ↦ x.isLeft)).trans
+        (congrArg (fun n : ℕ ↦ n + 1) p.property.1))
   · exact (card_filter_comp_cast hn w₀ (fun x ↦ x.isRight)).trans
-      ((card_filter_snoc p.1.1 (Sum.inl s) (fun x ↦ x.isRight)).trans p.2.2.1)
-  · have he : (∑ h, (e h).val) = ∑ h, (p.1.2 h).val := by
+      ((card_filter_snoc p.val.1 (Sum.inl s) (fun x ↦ x.isRight)).trans p.property.2.1)
+  · have he : (∑ h, (e h).val) = ∑ h, (p.val.2 h).val := by
       refine (sum_comp_cast hne (fun h ↦ (e₀ h).val)).trans ?_
       simp only [e₀, Fin.sum_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last,
         Fin.val_castSucc, Fin.val_zero, Nat.add_zero]
     change (∑ h, (e h).val) + (i + 1) + j ≤ r + 1
     rw [he]
-    have hp := p.2.2.2
+    have hp := p.property.2.2
     omega
 
 /-- The left-crossing step multiplies the retained middle factor on the right by its letter.
@@ -210,9 +210,9 @@ private theorem twoMarkerMiddleFactor_appendLeft {R : Type*} [Monoid R]
       twoMarkerMiddleFactor A U V p * U s := by
   let hn : i + 1 + j = i + j + 1 := Nat.add_right_comm i 1 j
   let hne := congrArg (fun v : ℕ ↦ v + 1) hn
-  let w₀ : Fin (i + j + 1) → Fin rU ⊕ Fin rV := Fin.snoc p.1.1 (Sum.inl s)
+  let w₀ : Fin (i + j + 1) → Fin rU ⊕ Fin rV := Fin.snoc p.val.1 (Sum.inl s)
   let e₀ : Fin (i + j + 1 + 1) → Fin (r + 1 + 1) :=
-    Fin.snoc (fun h : Fin (i + j + 1) ↦ (p.1.2 h).castSucc) 0
+    Fin.snoc (fun h : Fin (i + j + 1) ↦ (p.val.2 h).castSucc) 0
   change middleWordProduct A
       (fun h : Fin (i + 1 + j) ↦ Sum.elim U V (w₀ (Fin.cast hn h)))
       (fun h : Fin (i + 1 + j + 1) ↦ (e₀ (Fin.cast hne h)).val) =
@@ -223,8 +223,8 @@ private theorem twoMarkerMiddleFactor_appendLeft {R : Type*} [Monoid R]
   change middleWordProduct A (Sum.elim U V ∘ w₀) (Fin.val ∘ e₀) = _
   dsimp only [w₀, e₀]
   rw [Fin.comp_snoc, Fin.comp_snoc]
-  exact middleWordProduct_snoc A (fun h ↦ Sum.elim U V (p.1.1 h))
-    (fun h ↦ (p.1.2 h).val) (U s)
+  exact middleWordProduct_snoc A (fun h ↦ Sum.elim U V (p.val.1 h))
+    (fun h ↦ (p.val.2 h).val) (U s)
 
 /-- The coefficient recurrence for right multiplication by a polynomial of degree one.
 Supporting algebra for ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
@@ -301,7 +301,7 @@ private theorem operatorBlocks_mul_kronecker_mem
       ∑ p, (L p * E) a b • (C p * W) := by
     rw [hmul]
     ext x y
-    simp only [operatorBlock, sum_apply, kronecker_apply, smul_apply, smul_eq_mul]
+    simp only [operatorBlock, Matrix.sum_apply, kronecker_apply, Matrix.smul_apply, smul_eq_mul]
   rw [hblock]
   exact G.sum_mem fun p _ ↦ G.smul_mem _ (hCW p)
 
@@ -331,7 +331,7 @@ theorem operatorBlock_sum {m n ι : Type*} [Fintype ι]
     (F : ι → Matrix (m × n) (m × n) ℂ) (a b : m) :
     operatorBlock (∑ t, F t) a b = ∑ t, operatorBlock (F t) a b := by
   ext x y
-  simp only [operatorBlock, sum_apply]
+  simp only [operatorBlock, Matrix.sum_apply]
 
 /-- A common linear space containing both families of partial matrix elements
 contains the partial matrix elements of their sum.
@@ -432,7 +432,7 @@ theorem operatorBlock_kronecker_eq_smul {m n : Type*}
     (E : Matrix m m ℂ) (W : Matrix n n ℂ) (a b : m) :
     operatorBlock (E ⊗ₖ W) a b = E a b • W := by
   ext x y
-  simp only [operatorBlock, kronecker_apply, smul_apply, smul_eq_mul]
+  simp only [operatorBlock, kronecker_apply, Matrix.smul_apply, smul_eq_mul]
 
 open Classical in
 /-- At degree zero with zero crossing frequencies, the prescribed family contains
@@ -531,8 +531,8 @@ order. Supporting simultaneous-degree construction for ALVV,
 arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
 private def twoMarkerMiddleIndex_castLE {r k i j rU rV : ℕ} (hrk : r ≤ k)
     (p : TwoMarkerMiddleIndex r i j rU rV) : TwoMarkerMiddleIndex k i j rU rV :=
-  ⟨(p.1.1, fun h ↦ (p.1.2 h).castLE (Nat.add_le_add_right hrk 1)),
-    p.2.1, p.2.2.1, p.2.2.2.trans hrk⟩
+  ⟨(p.val.1, fun h ↦ (p.val.2 h).castLE (Nat.add_le_add_right hrk 1)),
+    p.property.1, p.property.2.1, p.property.2.2.trans hrk⟩
 
 /-- Increasing the degree bound changes neither the chosen middle factors
 nor their ordered product. ALVV, arXiv:1602.08828v2,

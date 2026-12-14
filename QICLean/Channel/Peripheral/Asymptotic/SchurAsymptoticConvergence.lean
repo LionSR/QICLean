@@ -6,7 +6,7 @@ Authors: Sirui Lu
 import QICLean.Spectral.Jordan.UnitarySchurTriangularization
 import QICLean.Spectral.Radius.UpperTriangularBound
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Channel.TraceNormContractivity
 import QICLean.Analysis.TraceNorm.Variational
 import QICLean.Channel.Determinant.Bound
 import QICLean.Channel.FixedPoint.Stationary.StationaryStates
@@ -85,10 +85,10 @@ theorem transferMatrixFin_pow
 eigenvalues of the represented endomorphism. -/
 theorem transferMatrixFin_hasEigenvalue_iff
     (T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (z : ℂ) :
-    Module.End.HasEigenvalue (transferMatrixFin T).toLin' z ↔
+    Module.End.HasEigenvalue (transferMatrixFin T).mulVecLin z ↔
       Module.End.HasEigenvalue T z := by
-  rw [Module.End.hasEigenvalue_iff_isRoot_charpoly, Matrix.charpoly_toLin',
-    transferMatrixFin, Matrix.charpoly_reindex, ← Matrix.charpoly_toLin',
+  rw [Module.End.hasEigenvalue_iff_isRoot_charpoly, Matrix.charpoly_mulVecLin,
+    transferMatrixFin, Matrix.charpoly_reindex, ← Matrix.charpoly_mulVecLin,
     ← Module.End.hasEigenvalue_iff_isRoot_charpoly]
   exact (transferMatrix_hasEigenvalue_iff T z).symm
 
@@ -267,8 +267,8 @@ theorem IsPositiveMap.hilbertSchmidtOperatorNorm_le_sqrt_dim
   obtain ⟨H, K, hH, hK, rfl⟩ :=
     Matrix.exists_isHermitian_eq_add_smul_I X
   rw [map_add, map_smul]
-  have hTH : (T H).IsHermitian := Matrix.isHermitian_map_of_positive hPos hH
-  have hTK : (T K).IsHermitian := Matrix.isHermitian_map_of_positive hPos hK
+  have hTH : (T H).IsHermitian := hPos.map_isHermitian hH
+  have hTK : (T K).IsHermitian := hPos.map_isHermitian hK
   apply (sq_le_sq₀ (norm_nonneg _)
     (mul_nonneg (Real.sqrt_nonneg D) (norm_nonneg _))).mp
   rw [frobenius_norm_sq_add_smul_I_of_isHermitian hTH hTK,
@@ -335,7 +335,8 @@ theorem IsPositiveMap.exists_wolf_eq_111_schur_data
     by_cases hEq : i = j
     · subst j
       simp [N, Λ]
-    · have hji : j < i := by omega
+    · change j ≤ i at hij
+      have hji : j < i := lt_of_le_of_ne hij (Ne.symm hEq)
       simp [N, Λ, hR_upper hji, hEq]
   · change A = _
     calc

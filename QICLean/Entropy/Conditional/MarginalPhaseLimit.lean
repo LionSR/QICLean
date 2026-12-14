@@ -116,16 +116,19 @@ theorem tendsto_phaseRate {D : ℝ} (hD : 1 ≤ D) {ι : Type*} {l : Filter ι} 
     Tendsto (fun e => phaseRate D (η e)) l (𝓝 (phaseRate D η₀)) := by
   rcases hη₀.lt_or_eq with hpos | hzero
   · have hev : ∀ᶠ e in l, 0 < η e := hη.eventually (lt_mem_nhds hpos)
-    have hcont : ContinuousAt (fun x : ℝ =>
-        √(min 1 x) + √(x * Real.log (Real.exp 1 * D / min 1 x))) η₀ := by
-      have hmin : 0 < min 1 η₀ := lt_min one_pos hpos
-      refine ContinuousAt.add (Real.continuous_sqrt.continuousAt.comp ?_) ?_
-      · exact (continuous_const.min continuous_id).continuousAt
-      · refine Real.continuous_sqrt.continuousAt.comp (ContinuousAt.mul continuousAt_id ?_)
-        refine ContinuousAt.log (continuousAt_const.div
-          (continuous_const.min continuous_id).continuousAt hmin.ne') ?_
-        have : 0 < D := by linarith
-        positivity
+    have hmin : 0 < min 1 η₀ := lt_min one_pos hpos
+    have hm : ContinuousAt (fun x : ℝ ↦ min 1 x) η₀ :=
+      (continuous_const.min continuous_id).continuousAt
+    have hratio : ContinuousAt (fun x : ℝ ↦ Real.exp 1 * D / min 1 x) η₀ :=
+      continuousAt_const.div hm hmin.ne'
+    have hlog : ContinuousAt (fun x : ℝ ↦ Real.log (Real.exp 1 * D / min 1 x)) η₀ := by
+      refine hratio.log ?_
+      have hDpos : 0 < D := zero_lt_one.trans_le hD
+      exact (div_pos (mul_pos (Real.exp_pos 1) hDpos) hmin).ne'
+    have hcont : ContinuousAt (fun x : ℝ ↦
+        √(min 1 x) + √(x * Real.log (Real.exp 1 * D / min 1 x))) η₀ :=
+      (Real.continuous_sqrt.continuousAt.comp hm).add
+        (Real.continuous_sqrt.continuousAt.comp (continuousAt_id.mul hlog))
     have := hcont.tendsto.comp hη
     rw [show phaseRate D η₀ = √(min 1 η₀) + √(η₀ * Real.log (Real.exp 1 * D / min 1 η₀)) by
       simp only [phaseRate, hpos, ↓reduceIte]]

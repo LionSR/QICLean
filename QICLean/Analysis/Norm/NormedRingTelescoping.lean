@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Algebra.Group.Idempotent
@@ -199,7 +200,7 @@ theorem one_add_pow_sub_one_le_mul_exp {y : ℝ} (hy : 0 ≤ y) (M : ℕ) :
     calc (1 + y) ^ M ≤ Real.exp y ^ M := by
           gcongr
           linarith [Real.add_one_le_exp y]
-      _ = Real.exp (M * y) := (Real.exp_nat_mul y M).symm
+      _ = Real.exp (M * y) := (Real.exp_natCast_mul M y).symm
   have h2 : Real.exp (M * y) - 1 ≤ M * y * Real.exp (M * y) := by
     have := Real.add_one_le_exp (-((M : ℝ) * y))
     have hprod : Real.exp (M * y) * Real.exp (-(M * y)) = 1 := by

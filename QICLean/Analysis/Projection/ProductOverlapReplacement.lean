@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.InnerProductSpace.TensorProduct
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -111,7 +112,7 @@ private theorem exists_tensor_range (C : Matrix α β ℂ) :
     Submodule.subtype_apply, Submodule.coe_orthogonalProjectionOnto_apply,
     LinearMap.codRestrict_apply, WithLp.ofLp_sum, Finset.sum_apply,
     OrthonormalBasis.tensorProduct_repr_tmul_apply, EuclideanSpace.basisFun_repr,
-    ofLp_toLpLin, PiLp.ofLp_single, toLin'_apply, mulVec_single, MulOpposite.op_one,
+    ofLp_toLpLin, PiLp.ofLp_single, mulVec_single, MulOpposite.op_one,
     col_transpose, Pi.smul_apply, row_apply, one_smul]
   have hfix := Submodule.starProjection_mem_subspace_eq_self
     ((toEuclideanLin C).rangeRestrict (EuclideanSpace.basisFun β ℂ b))

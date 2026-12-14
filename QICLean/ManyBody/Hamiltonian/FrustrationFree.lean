@@ -232,10 +232,16 @@ theorem isFrustrationFree_iff_minEigenvalue [∀ v, Nonempty (X v)] {Φ : Intera
       Matrix.le_iff.mpr (sub_minEigenvalue_smul_one_posSemidef (h i))
     obtain ⟨k, hk⟩ := minEigenvalue_achieved (isHermitian_hamiltonian h)
     have hmem := eigenvectorBasis_mem_groundSpace (isHermitian_hamiltonian h) (hk.trans hmin)
-    rw [Φ.groundSpace_hamiltonian_eq_iInf hlow] at hmem
-    exact ⟨fun i ↦ minEigenvalue (h i), _,
-      (isHermitian_hamiltonian h).eigenvectorBasis.orthonormal.ne_zero k,
-      fun i ↦ ⟨Submodule.mem_iInf _ |>.mp hmem i, hlow i⟩⟩
+    have hdecomp :
+        groundSpace Φ.hamiltonian (∑ i, minEigenvalue (h i)) =
+          ⨅ i, groundSpace (Φ.term i) (minEigenvalue (h i)) :=
+      Φ.groundSpace_hamiltonian_eq_iInf hlow
+    have hmem' := Eq.mp (congrArg (fun S ↦
+      (isHermitian_hamiltonian h).eigenvectorBasis k ∈ S) hdecomp) hmem
+    refine ⟨fun i ↦ minEigenvalue (h i), _,
+      (isHermitian_hamiltonian h).eigenvectorBasis.orthonormal.ne_zero k, ?_⟩
+    intro i
+    exact ⟨Submodule.mem_iInf _ |>.mp hmem' i, hlow i⟩
 
 /-- For positive semidefinite terms, the Hamiltonian annihilates a vector exactly when every
 term does. -/

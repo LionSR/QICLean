@@ -659,6 +659,20 @@ class RepositoryRatchetTests(unittest.TestCase):
         }
         self.assertEqual(layers.violations(sources), {'QICLean.Circuit.Gate.A -> QICLean.Entropy.B'})
 
+    def test_init_is_below_every_layer_and_imported_by_every_root(self):
+        sources = {
+            'QICLean.Init.Irreducible': 'def i := 0\n',
+            'QICLean.Algebra.A': 'import QICLean.Init.Irreducible\ndef a := 0\n',
+            'QICLean.Circuit.Gate.B': 'import QICLean.Algebra.A\ndef b := 0\n',
+            'QICLean.Entropy.C': 'import Mathlib.Data.Real.Basic\ndef c := 0\n',
+        }
+        self.assertEqual(layers.violations(sources), set())
+        self.assertEqual(layers.missing_init(sources), {'QICLean.Entropy.C'})
+        self.assertEqual(layers.violations({
+            'QICLean.Init.Bad': 'import QICLean.Algebra.A\ndef i := 0\n',
+            'QICLean.Algebra.A': 'def a := 0\n',
+        }), {'QICLean.Init.Bad -> QICLean.Algebra.A'})
+
     def test_every_new_layer_rejects_forbidden_sibling(self):
         for source, target in [('ManyBody.Sites', 'Circuit.Gate'),
                                ('Circuit.Gate', 'Channel'),

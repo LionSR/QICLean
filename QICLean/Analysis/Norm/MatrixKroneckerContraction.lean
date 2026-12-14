@@ -219,7 +219,7 @@ theorem conjTranspose_toMatrix_toPEquiv_mul_self {m n : Type*} [Fintype m] [Deci
     (f : m ≃ n) :
     (f.toPEquiv.toMatrix : Matrix m n ℂ)ᴴ * (f.toPEquiv.toMatrix : Matrix m n ℂ) = 1 := by
   ext x y
-  simp only [mul_apply, conjTranspose_apply, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply,
+  simp only [Matrix.mul_apply, conjTranspose_apply, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply,
     Option.mem_def, Option.some.injEq, Matrix.one_apply]
   rw [Finset.sum_eq_single (f.symm x) ?_ fun h ↦ absurd (Finset.mem_univ _) h]
   · rw [Equiv.apply_symm_apply]
@@ -236,8 +236,8 @@ private theorem l2_opNorm_one_submatrix_le_one {m m' : Type*} [Fintype m] [Finty
   let R : Matrix m' m ℂ := (1 : Matrix m m ℂ).submatrix g id
   have hR : Rᴴᴴ * Rᴴ = 1 := by
     ext i i'
-    simp only [conjTranspose_conjTranspose, R, mul_apply, conjTranspose_apply, submatrix_apply,
-      id_eq, Matrix.one_apply]
+    simp only [conjTranspose_conjTranspose, R, Matrix.mul_apply, conjTranspose_apply,
+      submatrix_apply, id_eq, Matrix.one_apply]
     rw [Finset.sum_eq_single (g i) ?_ fun h ↦ absurd (Finset.mem_univ _) h]
     · by_cases h : i = i'
       · simp [h]
@@ -259,7 +259,7 @@ theorem l2_opNorm_submatrix_le_of_injective {m n m' n' : Type*} [Fintype m] [Fin
   have hmul : M.submatrix r c =
       (1 : Matrix m m ℂ).submatrix r id * M * ((1 : Matrix n n ℂ).submatrix c id)ᴴ := by
     ext i j
-    simp [mul_apply, Matrix.one_apply]
+    simp [Matrix.mul_apply, Matrix.one_apply]
   rw [hmul]
   refine (l2_opNorm_mul _ _).trans ?_
   have hc' : ‖((1 : Matrix n n ℂ).submatrix c id)ᴴ‖ ≤ 1 := by

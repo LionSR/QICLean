@@ -50,11 +50,10 @@ with composition. We also relate it to the Kraus representation.
   matrix is `∑ᵢ K'ᵢ ⊗ₖ Kᵢ`
 * `IsPositiveMap.comp_unitaryConjLM`: positive maps remain positive after
   precomposition with a conjugation map
-* `IsTracePreservingMap.comp_unitaryConjLM_of_conj_traceAdjointMap_one`: a
-  trace-normalization criterion for conjugated-input maps ρ ↦ T(XρX†)
-* `IsPositiveMap.comp_unitaryConjLM_inv_cfc_sqrt_traceAdjointMap_one`: the same
-  normalization with X = T*(1)^{-1/2} when T*(1) is positive definite
-* `exists_isUnit_det_comp_unitaryConjLM_positive_tracePreserving`: Wolf's
+* `trace_comp_unitaryConjLM_of_conj_traceAdjointMap_one`,
+  `comp_unitaryConjLM_positive_tracePreserving_of_conj_traceAdjointMap_one`,
+  `comp_unitaryConjLM_inv_cfc_sqrt_traceAdjointMap_one`, and
+  `exists_isUnit_det_comp_unitaryConjLM_positive_tracePreserving`: Wolf's
   Chapter 3 lemma "Making positive maps trace preserving" — a positive map
   `T : M_D(ℂ) → M_{D'}(ℂ)` with `T*(1)` positive definite becomes trace
   preserving after conjugating the input by the invertible `X = T*(1)^{-1/2}`
@@ -157,7 +156,7 @@ private lemma sum_smul_single_eq (ρ : Matrix (Fin D) (Fin D) ℂ) :
 trace-preserving linear map. -/
 theorem vecMul_vec_one_transferMatrix_eq_of_trace_preserving
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (hT : ∀ X, Matrix.trace (T X) = Matrix.trace X) :
+    (hT : IsTracePreservingMap T) :
     Matrix.vecMul (1 : Matrix (Fin D) (Fin D) ℂ).vec (transferMatrix T) =
       (1 : Matrix (Fin D) (Fin D) ℂ).vec := by
   classical
@@ -308,21 +307,22 @@ theorem transferMatrix_hasEigenvalue_iff
   constructor
   · intro h
     obtain ⟨X, hX⟩ := h.exists_hasEigenvector
-    apply Module.End.hasEigenvalue_of_hasEigenvector
+    apply Module.End.hasEigenvalue_of_hasEigenvector (x := X.vec)
     rw [Module.End.hasEigenvector_iff]
     constructor
-    · rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply,
-        transferMatrix_mulVec_eq, hX.apply_eq_smul, Matrix.vec_smul]
+    · rw [Module.End.mem_eigenspace_iff]
+      change (transferMatrix T).mulVecLin X.vec = μ • X.vec
+      rw [Matrix.mulVecLin_apply, transferMatrix_mulVec_eq, hX.apply_eq_smul, Matrix.vec_smul]
     · exact fun hv => hX.2 (Matrix.vec_inj.mp (by simpa using hv))
   · intro h
     obtain ⟨v, hv⟩ := h.exists_hasEigenvector
     obtain ⟨X, rfl⟩ := Matrix.vec_bijective.2 v
-    apply Module.End.hasEigenvalue_of_hasEigenvector
+    apply Module.End.hasEigenvalue_of_hasEigenvector (x := X)
     rw [Module.End.hasEigenvector_iff]
     constructor
     · rw [Module.End.mem_eigenspace_iff]
       apply (Matrix.vec_inj (A := T X) (B := μ • X)).mp
-      rw [Matrix.vec_smul, ← transferMatrix_mulVec_eq, ← Matrix.toLin'_apply]
+      rw [Matrix.vec_smul, ← transferMatrix_mulVec_eq, ← Matrix.mulVecLin_apply]
       exact hv.apply_eq_smul
     · intro hX
       apply hv.2
@@ -537,8 +537,8 @@ theorem unitaryConjLM_isPositiveMap (U : Matrix (Fin D) (Fin D) ℂ) :
 
 /-- Precomposing a positive map with conjugation by an arbitrary matrix preserves
 positivity. -/
-theorem IsPositiveMap.comp_unitaryConjLM
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+theorem IsPositiveMap.comp_unitaryConjLM {D' : ℕ}
+    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D') (Fin D') ℂ}
     (hT : IsPositiveMap T) (X : Matrix (Fin D) (Fin D) ℂ) :
     IsPositiveMap (T.comp (unitaryConjLM X)) :=
   fun ρ hρ => hT (unitaryConjLM X ρ) (unitaryConjLM_isPositiveMap X ρ hρ)
@@ -596,10 +596,9 @@ trace preserving); `Notes/WolfNoteTexSource/ch03_positive_not_completely.tex`
 lines 723-737. The source lemma concerns a positive map
 `T : M_D(ℂ) → M_{D'}(ℂ)` between matrix algebras of possibly different
 dimensions. The normalization matrix `X = (T*(𝟙))^{-1/2}` lives on the input
-algebra `M_D(ℂ)`. Positivity and trace preservation of the normalized map are
-spelled out because `IsPositiveMap` and `IsTracePreservingMap` require equal
-input and output dimensions; the equal-dimension statements phrased with those
-predicates follow at the end of this section as equal-dimension specializations. -/
+algebra `M_D(ℂ)`. Both `IsPositiveMap` and `IsTracePreservingMap` accept
+different input and output dimensions, so the rectangular statements use those
+predicates directly. -/
 
 variable {D' : ℕ}
 
@@ -608,9 +607,7 @@ input: if `Xᴴ T*(𝟙) X = 𝟙`, where `T*` is the trace-pairing adjoint, the
 `ρ ↦ T(X ρ Xᴴ)` preserves traces. This is the trace computation in the proof
 of Wolf, *Quantum Channels & Operations*, Ch. 3, Lemma (Making positive maps
 trace preserving); `Notes/WolfNoteTexSource/ch03_positive_not_completely.tex`
-lines 723-737. The equal-dimension form
-`IsTracePreservingMap.comp_unitaryConjLM_of_conj_traceAdjointMap_one` below is
-the equal-dimension case. -/
+lines 723-737. -/
 theorem trace_comp_unitaryConjLM_of_conj_traceAdjointMap_one
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D') (Fin D') ℂ)
     (X : Matrix (Fin D) (Fin D) ℂ)
@@ -642,19 +639,15 @@ map: if `T : M_D(ℂ) → M_{D'}(ℂ)` is positive and `Xᴴ T*(𝟙) X = 𝟙`,
 `ρ ↦ T(X ρ Xᴴ)` is positive and trace preserving. This is the algebraic step
 in Wolf, *Quantum Channels & Operations*, Ch. 3, Lemma (Making positive maps
 trace preserving); `Notes/WolfNoteTexSource/ch03_positive_not_completely.tex`
-lines 723-737. The equal-dimension form
-`IsPositiveMap.comp_unitaryConjLM_positive_tracePreserving` below is the
-equal-dimension case. -/
+lines 723-737. -/
 theorem comp_unitaryConjLM_positive_tracePreserving_of_conj_traceAdjointMap_one
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D') (Fin D') ℂ}
-    (hT : ∀ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosSemidef → (T ρ).PosSemidef)
+    (hT : IsPositiveMap T)
     (X : Matrix (Fin D) (Fin D) ℂ)
     (hX : Xᴴ * Matrix.traceAdjointMap T 1 * X = 1) :
-    (∀ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosSemidef →
-        ((T.comp (unitaryConjLM X)) ρ).PosSemidef) ∧
-      ∀ ρ : Matrix (Fin D) (Fin D) ℂ,
-        Matrix.trace ((T.comp (unitaryConjLM X)) ρ) = Matrix.trace ρ :=
-  ⟨fun ρ hρ => hT (unitaryConjLM X ρ) (unitaryConjLM_isPositiveMap X ρ hρ),
+    IsPositiveMap (T.comp (unitaryConjLM X)) ∧
+      IsTracePreservingMap (T.comp (unitaryConjLM X)) :=
+  ⟨hT.comp_unitaryConjLM X,
     trace_comp_unitaryConjLM_of_conj_traceAdjointMap_one T X hX⟩
 
 /-- The inverse square root of a positive definite matrix is invertible.
@@ -679,15 +672,12 @@ positive definite, then with `X = (T*(𝟙))^{-1/2}` the map `ρ ↦ T(X ρ Xᴴ
 positive and trace preserving. -/
 theorem comp_unitaryConjLM_inv_cfc_sqrt_traceAdjointMap_one
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D') (Fin D') ℂ}
-    (hT : ∀ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosSemidef → (T ρ).PosSemidef)
+    (hT : IsPositiveMap T)
     (hTstar : (Matrix.traceAdjointMap T 1).PosDef) :
-    (∀ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosSemidef →
-        ((T.comp
-          (unitaryConjLM ((CFC.sqrt (Matrix.traceAdjointMap T 1))⁻¹))) ρ).PosSemidef) ∧
-      ∀ ρ : Matrix (Fin D) (Fin D) ℂ,
-        Matrix.trace
-            ((T.comp (unitaryConjLM ((CFC.sqrt (Matrix.traceAdjointMap T 1))⁻¹))) ρ) =
-          Matrix.trace ρ :=
+    IsPositiveMap
+        (T.comp (unitaryConjLM ((CFC.sqrt (Matrix.traceAdjointMap T 1))⁻¹))) ∧
+      IsTracePreservingMap
+        (T.comp (unitaryConjLM ((CFC.sqrt (Matrix.traceAdjointMap T 1))⁻¹))) :=
   comp_unitaryConjLM_positive_tracePreserving_of_conj_traceAdjointMap_one hT _
     (Matrix.conjTranspose_inv_sqrt_mul_self_mul_inv_sqrt_eq_one_of_posDef
       (Matrix.traceAdjointMap T 1) hTstar)
@@ -702,63 +692,14 @@ there is an invertible `X ∈ M_D(ℂ)` such that `ρ ↦ T(X ρ Xᴴ)` is a
 trace-preserving positive map. The witness is `X = (T*(𝟙))^{-1/2}`. -/
 theorem exists_isUnit_det_comp_unitaryConjLM_positive_tracePreserving
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D') (Fin D') ℂ}
-    (hT : ∀ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosSemidef → (T ρ).PosSemidef)
+    (hT : IsPositiveMap T)
     (hTstar : (Matrix.traceAdjointMap T 1).PosDef) :
     ∃ X : Matrix (Fin D) (Fin D) ℂ, IsUnit X.det ∧
-      (∀ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosSemidef →
-        ((T.comp (unitaryConjLM X)) ρ).PosSemidef) ∧
-      ∀ ρ : Matrix (Fin D) (Fin D) ℂ,
-        Matrix.trace ((T.comp (unitaryConjLM X)) ρ) = Matrix.trace ρ :=
+      IsPositiveMap (T.comp (unitaryConjLM X)) ∧
+      IsTracePreservingMap (T.comp (unitaryConjLM X)) :=
   ⟨(CFC.sqrt (Matrix.traceAdjointMap T 1))⁻¹, hTstar.isUnit_det_inv_sqrt,
     (comp_unitaryConjLM_inv_cfc_sqrt_traceAdjointMap_one hT hTstar).1,
     (comp_unitaryConjLM_inv_cfc_sqrt_traceAdjointMap_one hT hTstar).2⟩
-
-/-! #### Equal-dimension instances
-
-The `IsPositiveMap`/`IsTracePreservingMap` forms of the trace-normalization
-results are equal-dimension specializations of the theorems above; each proof is the
-direct application of the corresponding dimension-changing theorem. -/
-
-/-- Trace-normalization criterion for a map with conjugated input.
-
-If X† T*(1) X = 1, where T* is the trace-pairing adjoint, then
-ρ ↦ T(XρX†) is trace preserving. Equal-dimension instance of
-`trace_comp_unitaryConjLM_of_conj_traceAdjointMap_one`. -/
-theorem IsTracePreservingMap.comp_unitaryConjLM_of_conj_traceAdjointMap_one
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (X : Matrix (Fin D) (Fin D) ℂ)
-    (hX : Xᴴ * Matrix.traceAdjointMap T 1 * X = 1) :
-    IsTracePreservingMap (T.comp (unitaryConjLM X)) :=
-  trace_comp_unitaryConjLM_of_conj_traceAdjointMap_one T X hX
-
-/-- If T is positive, then ρ ↦ T(XρX†) is positive. If moreover
-X† T*(1) X = 1, where T* is the trace-pairing adjoint, then the same map is
-trace preserving. Equal-dimension instance of
-`comp_unitaryConjLM_positive_tracePreserving_of_conj_traceAdjointMap_one`. -/
-theorem IsPositiveMap.comp_unitaryConjLM_positive_tracePreserving
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsPositiveMap T) (X : Matrix (Fin D) (Fin D) ℂ)
-    (hX : Xᴴ * Matrix.traceAdjointMap T 1 * X = 1) :
-    IsPositiveMap (T.comp (unitaryConjLM X)) ∧
-      IsTracePreservingMap (T.comp (unitaryConjLM X)) :=
-  comp_unitaryConjLM_positive_tracePreserving_of_conj_traceAdjointMap_one hT X hX
-
-/-- **Wolf Chapter 3 trace normalization by inverse square root.**
-
-If T is positive and T*(1) is positive definite, then choosing
-X = T*(1)^{-1/2} makes ρ ↦ T(XρX†) positive and trace-preserving.
-Equal-dimension instance of
-`comp_unitaryConjLM_inv_cfc_sqrt_traceAdjointMap_one`; the source lemma
-(Wolf Ch. 3, Making positive maps trace preserving) allows different input and
-output dimensions. -/
-theorem IsPositiveMap.comp_unitaryConjLM_inv_cfc_sqrt_traceAdjointMap_one
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsPositiveMap T) (hTstar : (Matrix.traceAdjointMap T 1).PosDef) :
-    IsPositiveMap
-        (T.comp (unitaryConjLM ((CFC.sqrt (Matrix.traceAdjointMap T 1))⁻¹))) ∧
-      IsTracePreservingMap
-        (T.comp (unitaryConjLM ((CFC.sqrt (Matrix.traceAdjointMap T 1))⁻¹))) :=
-  _root_.comp_unitaryConjLM_inv_cfc_sqrt_traceAdjointMap_one hT hTstar
 
 end UnitaryConjugation
 

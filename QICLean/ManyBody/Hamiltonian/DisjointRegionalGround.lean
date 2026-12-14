@@ -102,7 +102,7 @@ private theorem exists_common_unit_ground_of_complementary_support (S : Finset V
         by_cases hik : i = k <;> by_cases hjl : j = l <;> simp [hik, hjl]
       rw [hk, hBe]
       ext σ τ
-      simp only [Matrix.sub_apply, Matrix.smul_apply, submatrix_apply, one_apply,
+      simp only [Matrix.sub_apply, Matrix.smul_apply, submatrix_apply, Matrix.one_apply,
         c.injective.eq_iff, c]
     rw [hsplit]
     exact (PosSemidef.one.kronecker hwB).submatrix c

@@ -89,15 +89,15 @@ below the Gram matrix are order-isomorphic. The inverse is congruence by
 any right inverse of the factor. -/
 def gramEffectOrderIso (B : Matrix r n ℂ) (R : Matrix n r ℂ) (hR : B * R = 1) :
     Set.Icc (0 : Matrix r r ℂ) 1 ≃o Set.Icc (0 : Matrix n n ℂ) (Bᴴ * B) where
-  toFun E := ⟨Bᴴ * E.1 * B, (mem_Icc_gram_iff_exists_effect B _).2 ⟨E.1, E.2, rfl⟩⟩
-  invFun W := ⟨Rᴴ * W.1 * R, by
-    obtain ⟨E, hE, heq⟩ := (mem_Icc_gram_iff_exists_effect B _).1 W.2
+  toFun E := ⟨Bᴴ * E.val * B, (mem_Icc_gram_iff_exists_effect B _).2 ⟨E.val, E.property, rfl⟩⟩
+  invFun W := ⟨Rᴴ * W.val * R, by
+    obtain ⟨E, hE, heq⟩ := (mem_Icc_gram_iff_exists_effect B _).1 W.property
     rwa [← heq, gram_sandwich_recover B R hR E]⟩
-  left_inv E := Subtype.ext (gram_sandwich_recover B R hR E.1)
+  left_inv E := Subtype.ext (gram_sandwich_recover B R hR E.val)
   right_inv W := by
-    obtain ⟨E, _, heq⟩ := (mem_Icc_gram_iff_exists_effect B _).1 W.2
+    obtain ⟨E, _, heq⟩ := (mem_Icc_gram_iff_exists_effect B _).1 W.property
     apply Subtype.ext
-    change Bᴴ * (Rᴴ * W.1 * R) * B = W.1
+    change Bᴴ * (Rᴴ * W.val * R) * B = W.val
     rw [← heq, gram_sandwich_recover B R hR E]
   map_rel_iff' := gram_sandwich_le_iff B R hR _ _
 
@@ -149,6 +149,7 @@ theorem PosSemidef.exists_rank_gram_factor_rightInverse (hρ : ρ.PosSemidef) :
       _ = S * (Uᴴ * U) * L := by simp only [Matrix.mul_assoc]
       _ = 1 := by rw [hU, mul_one, hSL]
 
+set_option linter.unusedFintypeInType false in
 omit [DecidableEq r] in
 /-- A Gram factor cannot have fewer rows than the rank of the matrix
 it represents. -/
@@ -169,9 +170,9 @@ theorem PosSemidef.exists_common_rank_gram_effects {ι : Type*} (hρ : ρ.PosSem
   obtain ⟨B, R, hB, hR⟩ := hρ.exists_rank_gram_factor_rightInverse
   let e := gramEffectOrderIso B R hR
   let X (i : ι) : Set.Icc (0 : Matrix n n ℂ) (Bᴴ * B) := ⟨W i, by rw [hB]; exact hW i⟩
-  refine ⟨B, R, hB, hR, fun i ↦ (e.symm (X i)).1, ?_, ?_⟩
+  refine ⟨B, R, hB, hR, fun i ↦ (e.symm (X i)).val, ?_, ?_⟩
   · intro i
-    exact ⟨(e.symm (X i)).2, congrArg Subtype.val (e.apply_symm_apply (X i))⟩
+    exact ⟨(e.symm (X i)).property, congrArg Subtype.val (e.apply_symm_apply (X i))⟩
   · intro E hE
     funext i
     have heq : e ⟨E i, (hE i).1⟩ = X i := Subtype.ext (hE i).2

@@ -100,7 +100,7 @@ theorem op_liftPair [GateFamily.UniqueOutcome G] (ev : Interpretation G)
   rw [liftPair, op_comp, op_comp, op_relabel_mul, op_relabel, PEquiv.mul_toMatrix_toPEquiv,
     op_frame _ ev hev, addPairConfigEquiv_eq_siteEquiv, addPairConfigEquiv_eq_siteEquiv]
   ext y x
-  simp [kroneckerMap_apply, one_apply]
+  simp [kroneckerMap_apply, Matrix.one_apply]
 
 omit [Fintype P] in
 /-- The circuit beside fresh factors of an allowed circuit is allowed when the condition on
@@ -455,7 +455,8 @@ theorem op_insWord (g : PairEffectGate D Z Y) (m : ℕ) (k : Fin m) :
           (stackConfigEquiv g.distinct _ _ (n + 1) Y y).2 = (g.configEquiv x).2 := by
       rw [← g.configEquiv.apply_eq_iff_eq, h2, Prod.ext_iff]
     simp only [submatrix_apply, prepMatrix_apply, reindex_apply, Equiv.symm_symm,
-      kroneckerMap_apply, one_apply, id, Equiv.refl_symm, Equiv.coe_refl, Equiv.prodComm_apply,
+      kroneckerMap_apply, Matrix.one_apply, id, Equiv.refl_symm, Equiv.coe_refl,
+        Equiv.prodComm_apply,
       Prod.fst_swap, Prod.snd_swap, Fin.insertNthEquiv, Equiv.coe_fn_symm_mk]
     rw [← hy']
     by_cases hc : (stackConfigEquiv g.distinct _ _ n Z y').2 = x
@@ -510,7 +511,7 @@ theorem op_framePairs (n : ℕ) (w : Word S T) :
   change (w.liftPair hpq (Fin n → α) (Fin n → β)).op SourceGate.ev = _
   rw [PartyCircuit.op_liftPair hpq _ _ SourceGate.ev SourceGate.isCompatible_frame]
   ext y x
-  simp [stackConfigEquiv, kroneckerMap_apply, one_apply]
+  simp [stackConfigEquiv, kroneckerMap_apply, Matrix.one_apply]
 
 /-- **A fresh pair source commutes with a word beside the fresh factors**: the word `c` followed
 by the source of `η` is the source followed by `c` run beside the fresh factors. Source:
@@ -528,7 +529,7 @@ theorem op_liftPair_mul_op_sourceAt {p q : P} (hpq : p ≠ q) (α β : Type) [Fi
   ext y x
   rw [prepMatrix_mul_apply]
   simp only [reindex_apply, Equiv.symm_symm, Matrix.mul_apply, submatrix_apply,
-    kroneckerMap_apply, prepMatrix_apply, mul_ite, mul_zero, one_apply, ite_mul, one_mul,
+    kroneckerMap_apply, prepMatrix_apply, mul_ite, mul_zero, Matrix.one_apply, ite_mul, one_mul,
     zero_mul]
   rw [← (addPairConfigEquiv hpq α β (X := S)).symm.sum_comp]
   simp only [Equiv.apply_symm_apply]

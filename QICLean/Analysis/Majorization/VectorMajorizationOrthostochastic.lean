@@ -95,7 +95,7 @@ theorem sum_le_vectorPrefix_decreasingSort (z : Fin d → ℝ) (S : Finset (Fin 
 theorem mul_diagonal_mul_transpose_apply_self {n : Type*} [Fintype n] [DecidableEq n]
     (O : Matrix n n ℝ) (y : n → ℝ) (i : n) :
     (O * diagonal y * Oᵀ) i i = ∑ j, O i j ^ 2 * y j := by
-  simp only [mul_apply, diagonal_apply, transpose_apply, mul_ite, mul_zero, sum_ite_eq',
+  simp only [Matrix.mul_apply, diagonal_apply, transpose_apply, mul_ite, mul_zero, sum_ite_eq',
     mem_univ, ite_true]
   exact Finset.sum_congr rfl fun j _ ↦ by ring
 
@@ -125,14 +125,14 @@ theorem blockOne_mem_orthogonalGroup {n : ℕ} {O : Matrix (Fin n) (Fin n) ℝ}
   rw [mem_orthogonalGroup_iff] at hO ⊢
   ext i k
   refine Fin.cases ?_ (fun i' ↦ ?_) i <;> refine Fin.cases ?_ (fun k' ↦ ?_) k <;>
-    simp only [mul_apply, transpose_apply, Fin.sum_univ_succ, blockOne_zero_zero,
+    simp only [Matrix.mul_apply, transpose_apply, Fin.sum_univ_succ, blockOne_zero_zero,
       blockOne_zero_succ, blockOne_succ_zero, blockOne_succ_succ, mul_zero, zero_mul,
-      Finset.sum_const_zero, add_zero, zero_add, mul_one, one_apply]
+      Finset.sum_const_zero, add_zero, zero_add, mul_one, Matrix.one_apply]
   · simp
   · simp [(Fin.succ_ne_zero k').symm]
   · simp [Fin.succ_ne_zero i']
   · have h := congrFun (congrFun hO i') k'
-    simp only [mul_apply, transpose_apply, one_apply] at h
+    simp only [Matrix.mul_apply, transpose_apply, Matrix.one_apply] at h
     simpa [Fin.succ_inj] using h
 
 section Rotation
@@ -163,7 +163,7 @@ theorem planeRotation_mem_orthogonalGroup {j : Fin (n + 1)} (hj : j ≠ 0) {c : 
   have ht : Real.sqrt (1 - c) * Real.sqrt (1 - c) = 1 - c := Real.mul_self_sqrt (by linarith)
   have hj' : (0 : Fin (n + 1)) ≠ j := Ne.symm hj
   ext p q
-  simp only [mul_apply, transpose_apply, one_apply]
+  simp only [Matrix.mul_apply, transpose_apply, Matrix.one_apply]
   by_cases hp0 : p = 0
   · subst hp0
     simp only [planeRotation, of_apply, ite_true]
@@ -211,7 +211,7 @@ theorem planeRotation_conj_diagonal {j : Fin (n + 1)} (hj : j ≠ 0) {c : ℝ} (
       (planeRotation j c * diagonal y * (planeRotation j c)ᵀ) p q =
         ∑ l, planeRotation j c p l * (y l * planeRotation j c q l) := by
     intro p q
-    simp only [mul_apply, diagonal_apply, transpose_apply, mul_ite, mul_zero, sum_ite_eq',
+    simp only [Matrix.mul_apply, diagonal_apply, transpose_apply, mul_ite, mul_zero, sum_ite_eq',
       mem_univ, ite_true]
     exact Finset.sum_congr rfl fun l _ ↦ by ring
   constructor
@@ -385,12 +385,12 @@ private theorem exists_orthostochastic_of_antitone {n : ℕ}
       split_ifs <;> linarith
     · simp [hab, Fin.succ_inj]
   refine Fin.cases ?_ (fun k ↦ ?_) i
-  · simp only [mul_apply, transpose_apply, Fin.sum_univ_succ, B, blockOne_zero_zero,
+  · simp only [Matrix.mul_apply, transpose_apply, Fin.sum_univ_succ, B, blockOne_zero_zero,
       blockOne_zero_succ, zero_mul, Finset.sum_const_zero, add_zero, one_mul, mul_one, mul_zero]
     rw [hA0, hcx]
   · have hexp : (B * A * Bᵀ) k.succ k.succ =
         ∑ b : Fin (m + 1), (∑ a : Fin (m + 1), O' k a * A a.succ b.succ) * O' k b := by
-      simp only [mul_apply, transpose_apply]
+      simp only [Matrix.mul_apply, transpose_apply]
       rw [Fin.sum_univ_succ]
       simp only [B, blockOne_succ_zero, mul_zero, zero_add, blockOne_succ_succ]
       refine Finset.sum_congr rfl fun b _ ↦ ?_
@@ -445,11 +445,11 @@ theorem vectorMajorized_iff_exists_orthostochastic (x y : Fin d → ℝ) :
     refine ⟨fun i j ↦ sq_nonneg _, ?_, ?_⟩
     · ext i
       have h := congrFun (congrFun hrow i) i
-      simp only [mul_apply, transpose_apply, one_apply_eq] at h
+      simp only [Matrix.mul_apply, transpose_apply, one_apply_eq] at h
       simpa [mulVec, dotProduct, sq] using h
     · ext j
       have h := congrFun (congrFun hcol j) j
-      simp only [mul_apply, transpose_apply, one_apply_eq] at h
+      simp only [Matrix.mul_apply, transpose_apply, one_apply_eq] at h
       simpa [vecMul, dotProduct, sq, mul_comm] using h
   · ext i
     simp [hx i, mulVec, dotProduct]

@@ -82,7 +82,7 @@ theorem placeOp_apply' (ι : Fin m ↪ Fin k) (G : Matrix (Fin m → Ω) (Fin m 
   congr 2
   refine propext ⟨fun h i hi => congrFun h ⟨i, fun ⟨a, ha⟩ => hi a ha⟩, fun h => ?_⟩
   funext i
-  exact h i fun a ha => i.2 ⟨a, ha⟩
+  exact h i fun a ha => i.property ⟨a, ha⟩
 
 omit [Fintype Ω] [DecidableEq Ω] in
 theorem copyKronecker_apply (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ)
@@ -123,7 +123,7 @@ theorem placeOp_castAdd_mul_placeOp_natAdd (l : Fin (m + n) ↪ Fin k)
     rw [hz₀]; exact ite_eq_left ⟨a, rfl⟩
   have hz₀κ : ∀ b, z₀ (l (Fin.natAdd m b)) = x (l (Fin.natAdd m b)) := fun b => by
     rw [hz₀]; exact ite_eq_right fun ⟨a, ha⟩ => hne a b ha
-  rw [mul_apply, Finset.sum_eq_single z₀]
+  rw [Matrix.mul_apply, Finset.sum_eq_single z₀]
   · simp only [placeOp_apply', copyKronecker_apply, Function.Embedding.trans_apply,
       Fin.castAddEmb_apply, Fin.natAddEmb_apply, Function.comp_def, hz₀ι, hz₀κ]
     have h1 : ∀ i, (∀ a, l (Fin.castAdd n a) ≠ i) → x i = z₀ i := fun i hi => by

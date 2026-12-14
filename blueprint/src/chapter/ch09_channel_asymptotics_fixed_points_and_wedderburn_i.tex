@@ -35,6 +35,11 @@ uniform in $h$.
     One has $E_\sigma(X)=\tr(\sigma X)\tr(\sigma)^{-1}\Id$.
 \end{lemma}
 
+\begin{proof}\leanok
+    Evaluate the defining functional $X\mapsto\tr(\sigma X)/\tr(\sigma)$
+    and multiply by the identity.
+\end{proof}
+
 \begin{lemma}[Unitality]\label{thm:scalar_conditional_expectation_unital}
     \lean{Kraus.scalarConditionalExpectation_unital}
     \leanok
@@ -42,12 +47,21 @@ uniform in $h$.
     One has $E_\sigma(\Id)=\Id$.
 \end{lemma}
 
+\begin{proof}\leanok
+    At $X=\Id$ the numerator is $\tr(\sigma)$, so the scalar coefficient is one.
+\end{proof}
+
 \begin{lemma}[Idempotence]\label{thm:scalar_conditional_expectation_idempotent}
     \lean{Kraus.scalarConditionalExpectation_idempotent}
     \leanok
     \uses{def:scalar_conditional_expectation}
     For every $X$, one has $E_\sigma(E_\sigma(X))=E_\sigma(X)$.
 \end{lemma}
+
+\begin{proof}\leanok
+    The map sends $X$ to a scalar multiple of $\Id$. It fixes this multiple
+    by linearity and unitality.
+\end{proof}
 
 \begin{lemma}[Range is scalar]\label{lem:scalar_conditional_expectation_range_scalar}
     \lean{Kraus.scalarConditionalExpectation_range_scalar}
@@ -57,6 +71,10 @@ uniform in $h$.
     $E_\sigma(X)=c\Id$.
 \end{lemma}
 
+\begin{proof}\leanok
+    Use the coefficient $c=\tr(\sigma X)/\tr(\sigma)$.
+\end{proof}
+
 \begin{lemma}[Fixes scalar operators]\label{lem:scalar_conditional_expectation_fixes_scalar}
     \lean{Kraus.scalarConditionalExpectation_fixes_scalar}
     \leanok
@@ -64,12 +82,21 @@ uniform in $h$.
     For every $c\in\C$, one has $E_\sigma(c\Id)=c\Id$.
 \end{lemma}
 
+\begin{proof}\leanok
+    By linearity and unitality, $E_\sigma(c\Id)=cE_\sigma(\Id)=c\Id$.
+\end{proof}
+
 \begin{lemma}[Absorbs the adjoint map]\label{thm:scalar_conditional_expectation_absorbs_adjointMap}
     \lean{Kraus.scalarConditionalExpectation_absorbs_adjointMap}
     \leanok
     \uses{def:scalar_conditional_expectation}
     If $T(\sigma)=\sigma$, then $E_\sigma\circ T^*=E_\sigma$.
 \end{lemma}
+
+\begin{proof}\leanok
+    Trace adjointness gives $\tr(\sigma T^*(X))=\tr(T(\sigma)X)$.
+    Use $T(\sigma)=\sigma$.
+\end{proof}
 
 \begin{lemma}[Adjoint map absorbs scalar projection]
     \label{thm:adjointMap_absorbs_scalarConditionalExpectation}
@@ -80,13 +107,10 @@ uniform in $h$.
     $T^*\circ E_\sigma=E_\sigma$.
 \end{lemma}
 
-\begin{lemma}[Image lies in adjoint fixed points]
-    \label{lem:scalar_conditional_expectation_mem_adjointFixedPoints}
-    \lean{Kraus.scalarConditionalExpectation_mem_adjointFixedPoints}
-    \leanok
-    \uses{thm:adjointMap_absorbs_scalarConditionalExpectation}
-    For every $X$, the matrix $E_\sigma(X)$ is fixed by $T^*$.
-\end{lemma}
+\begin{proof}\leanok
+    Trace preservation gives $T^*(\Id)=\Id$, so $T^*$ fixes the scalar
+    matrix $E_\sigma(X)$.
+\end{proof}
 
 \begin{lemma}[Complete positivity of the scalar conditional expectation]
     \label{thm:scalar_conditional_expectation_isCPMap}
@@ -132,7 +156,7 @@ uniform in $h$.
     \uses{thm:scalar_conditional_expectation_isCPMap,
         thm:scalar_conditional_expectation_unital,
         thm:scalar_conditional_expectation_idempotent,
-        lem:scalar_conditional_expectation_mem_adjointFixedPoints,
+        thm:adjointMap_absorbs_scalarConditionalExpectation,
         lem:scalar_conditional_expectation_fixes_scalar}
     Complete positivity implies positivity. The evaluation formula gives
     unitality and idempotence, while trace preservation places the range in

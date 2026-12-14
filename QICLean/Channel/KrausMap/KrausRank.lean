@@ -115,13 +115,16 @@ section RankBounds
 
 variable {n : Type*} [Fintype n]
 
+omit [Fintype n] in
+variable [Finite n] in
 /-- A sum of `r` rank-one outer products has rank at most `r`. -/
 theorem rank_le_card_of_eq_sum_vecMulVec {r : ℕ}
     (M : Matrix n n ℂ) (v : Fin r → n → ℂ)
     (hM : M = ∑ i, Matrix.vecMulVec (v i) (star (v i))) :
     M.rank ≤ r := by
   classical
-  rw [hM, Matrix.rank_eq_finrank_span_cols]
+  let : Fintype n := Fintype.ofFinite n
+  rw [hM, ← Matrix.finrank_span_range_col]
   have hcols :
       Submodule.span ℂ
           (Set.range (fun j : n => (∑ i, Matrix.vecMulVec (v i) (star (v i))).col j)) ≤
@@ -261,7 +264,7 @@ theorem hasKrausCard_choiRank_of_cp
       (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef (T := T)).mp hT
     let hτ : (ChoiRectangular.choiMatrix T).IsHermitian := hτpsd.1
     let v : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0} → (Fin d' × Fin d) → ℂ :=
-      fun i p => ((Real.sqrt (hτ.eigenvalues i.1) : ℂ)) * hτ.eigenvectorUnitary p i.1
+      fun i p => ((Real.sqrt (hτ.eigenvalues i.val) : ℂ)) * hτ.eigenvectorUnitary p i.val
     have hchoi' : ChoiRectangular.choiMatrix T =
         ∑ i : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0},
           Matrix.vecMulVec (v i) (fun p => star (v i p)) := by

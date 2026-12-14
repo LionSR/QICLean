@@ -653,6 +653,16 @@ theorem isZeroOn_localProd_mulVec {v : Config (Qudits (Fin N) d) → ℂ}
     exact fun i hi ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, g, hg, hi⟩
 
 omit [NeZero d] in
+omit [NeZero s] in
+private theorem sitePermOp_inv_mul_localOp_mul_sitePermOp
+    (g : RegisterGate d N s) (π : Equiv.Perm (Fin N))
+    (he : g.localSitesEmb.trans (π⁻¹).toEmbedding = g.sitesEmb) :
+    sitePermOp (α := Fin d) π⁻¹ * g.localOp * sitePermOp (α := Fin d) π = g.op := by
+  have h := sitePermOp_mul_placeAlong_mul_conjTranspose (α := Fin d) g.localSitesEmb π⁻¹ g.X
+  rw [conjTranspose_sitePermOp, inv_inv, he] at h
+  exact h
+
+omit [NeZero d] in
 include hgs in
 /-- **The layer conjugated by the chains.** The backward chains, the gates on the consecutive
 sites, and the forward chains compose to the product of the register gates. -/
@@ -664,18 +674,17 @@ theorem sitePermOp_inv_mul_localProd_mul_sitePermOp :
     rw [sitePermOp_mul, inv_mul_cancel, sitePermOp_one]
   have hQP : sitePermOp (α := Fin d) π * sitePermOp π⁻¹ = 1 := by
     rw [sitePermOp_mul, mul_inv_cancel, sitePermOp_one]
+  have hop (g : RegisterGate d N s) (hg : g ∈ gs) :
+      sitePermOp (α := Fin d) π⁻¹ * g.localOp * sitePermOp (α := Fin d) π = g.op := by
+    apply sitePermOp_inv_mul_localOp_mul_sitePermOp g π
+    ext t
+    have ht := congrFun (therePerm_comp_sites hgs hg) t
+    simp only [Function.comp_apply] at ht
+    change (π⁻¹ (g.localSites t) : ℕ) = g.sites t
+    rw [← ht]
+    simp [π]
   rw [localProd, List.mul_prod_mul_of_mul_eq_one hQP hPQ, List.map_map]
-  refine congrArg List.prod (List.map_congr_left fun g hg ↦ ?_)
-  have h := sitePermOp_mul_placeAlong_mul_conjTranspose (α := Fin d) g.localSitesEmb π⁻¹ g.X
-  rw [conjTranspose_sitePermOp, inv_inv] at h
-  rw [Function.comp_apply, localOp, h, op]
-  congr 1
-  ext t
-  have := congrFun (therePerm_comp_sites hgs hg) t
-  simp only [Function.comp_apply] at this
-  change (π⁻¹ (g.localSites t) : ℕ) = g.sites t
-  rw [← this]
-  simp [π]
+  exact congrArg List.prod (List.map_congr_left hop)
 
 omit [NeZero s] in
 /-- A vector has `|0⟩` at the zones `s` of all the gates exactly when it has `|0⟩` strictly

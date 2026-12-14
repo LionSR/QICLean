@@ -192,15 +192,15 @@ theorem readoutProjectiveDiameter_parallelReadoutPOVM
     rw [positiveMapProjectiveDiameter_effectReadoutMap G.ops G.posSemidef,
       nonzeroEffectProjectiveDiameter]
     refine iSup_le fun x ↦ iSup_le fun y ↦ ?_
-    let p : Fin k × Fin l := finProdFinEquiv.symm x.1
-    let q : Fin k × Fin l := finProdFinEquiv.symm y.1
-    have hx : finProdFinEquiv p = x.1 := finProdFinEquiv.apply_symm_apply _
-    have hy : finProdFinEquiv q = y.1 := finProdFinEquiv.apply_symm_apply _
-    have hx0 : G.ops (finProdFinEquiv p) ≠ 0 := hx ▸ x.2
-    have hy0 : G.ops (finProdFinEquiv q) ≠ 0 := hy ▸ y.2
+    let p : Fin k × Fin l := finProdFinEquiv.symm x.val
+    let q : Fin k × Fin l := finProdFinEquiv.symm y.val
+    have hx : finProdFinEquiv p = x.val := finProdFinEquiv.apply_symm_apply _
+    have hy : finProdFinEquiv q = y.val := finProdFinEquiv.apply_symm_apply _
+    have hx0 : G.ops (finProdFinEquiv p) ≠ 0 := hx ▸ x.property
+    have hy0 : G.ops (finProdFinEquiv q) ≠ 0 := hy ▸ y.property
     obtain ⟨hi, hj⟩ := (E.parallelReadoutPOVM_ops_ne_zero_iff F p.1 p.2).mp hx0
     obtain ⟨hi', hj'⟩ := (E.parallelReadoutPOVM_ops_ne_zero_iff F q.1 q.2).mp hy0
-    change G.effectDistance x.1 y.1 ≤ _
+    change G.effectDistance x.val y.val ≤ _
     rw [← hx, ← hy, E.parallel_effectDistance F _ _ _ _
       (ePD _ hi) (ePD _ hi') (fPD _ hj) (fPD _ hj')]
     exact add_le_add (E.effectDistance_le_readoutProjectiveDiameter hi hi')

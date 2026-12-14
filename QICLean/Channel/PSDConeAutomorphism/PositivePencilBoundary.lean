@@ -37,7 +37,7 @@ private theorem isCompact_posSemidef_trace_eq {D : ℕ}
     IsCompact {B : Matrix (Fin D) (Fin D) ℂ | B.PosSemidef ∧ B.trace = A.trace} := by
   let _ : ProperSpace (Matrix (Fin D) (Fin D) ℂ) := FiniteDimensional.proper_rclike ℂ _
   apply Metric.isCompact_of_isClosed_isBounded
-  · exact Matrix.posSemidef_is_closed.inter
+  · exact isClosed_setOfPred_posSemidef.inter
       (isClosed_eq continuous_id.matrix_trace continuous_const)
   · exact (posSemidef_trace_bounded_isBounded (D := D) ‖A.trace‖).subset
       fun B hB => ⟨hB.1, (congrArg norm hB.2).le⟩

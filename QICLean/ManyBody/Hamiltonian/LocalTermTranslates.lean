@@ -324,6 +324,25 @@ open Fin.CommRing
 
 variable {R N : ℕ} [NeZero N]
 
+omit [NeZero N] in
+private theorem chainWindow_eq_ringWindow (i : Fin (N + 1 - R))
+    (hRN : R ≤ N) (hi : i.val + R ≤ N) (hiN : i.val < N) :
+    chainWindow (N := N) (k := R) i.val hi = ringWindow hRN ⟨i.val, hiN⟩ := by
+  ext a
+  simp only [val_chainWindow, ringWindow_apply, Fin.val_add, Fin.val_castLE]
+  rw [Nat.mod_eq_of_lt (by have := a.isLt; omega)]
+
+private theorem translates_term_eq_ring {ι : Type*}
+    (w : ι → Fin R ↪ Fin N) (h : Matrix (Fin R → α) (Fin R → α) ℂ)
+    (i : ι) (j : Fin N) (hRN : R ≤ N) (hw : w i = ringWindow hRN j) :
+    (translates w h).term i = (translationInvariant N h).term j := by
+  calc
+    (translates w h).term i = placeAlong (X := fun _ ↦ α) (w i) h :=
+      ofPlaceAlong_term w (fun _ ↦ h) i
+    _ = placeAlong (X := fun _ ↦ α) (ringWindow hRN j) h :=
+      congrArg (fun e : Fin R ↪ Fin N ↦ placeAlong (X := fun _ ↦ α) e h) hw
+    _ = (translationInvariant N h).term j := (translationInvariant_term_of_le h hRN j).symm
+
 /-- **A window that does not wrap.** A term of the translates of `h` on the open chain is the
 term of the translates of `h` on the ring at the same start. -/
 theorem chainTranslates_term_eq_translationInvariant_term
@@ -331,11 +350,11 @@ theorem chainTranslates_term_eq_translationInvariant_term
     (chainTranslates R N h).term i =
       (translationInvariant N h).term ⟨i.val, by have := i.isLt; omega⟩ := by
   have hi := i.isLt
-  rw [chainTranslates, ofPlaceAlong_term, translationInvariant_term_of_le _ (by omega : R ≤ N)]
-  congr 1
-  ext j
-  simp only [val_chainWindow, ringWindow_apply, Fin.val_add, Fin.val_castLE]
-  rw [Nat.mod_eq_of_lt (by have := j.isLt; omega)]
+  have hRN : R ≤ N := by omega
+  let j : Fin N := ⟨i.val, by omega⟩
+  let w (a : Fin (N + 1 - R)) := chainWindow (N := N) (k := R) a.val (by have := a.isLt; omega)
+  have hwindow : w i = ringWindow hRN j := chainWindow_eq_ringWindow i hRN (by omega) j.isLt
+  exact translates_term_eq_ring w h i j hRN hwindow
 
 /-- For a positive range, the open-chain Hamiltonian of the translates of a local matrix is the
 sum of the terms of its translates on the ring over the windows that do not cross the right
@@ -343,11 +362,11 @@ end of the chain. -/
 theorem hamiltonian_chainTranslates_eq_sum_nonwrappingStart
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hR : 0 < R) :
     (chainTranslates R N h).hamiltonian =
-      ∑ i : {i : Fin N // i.val + R ≤ N}, (translationInvariant N h).term i.1 := by
+      ∑ i : {i : Fin N // i.val + R ≤ N}, (translationInvariant N h).term i.val := by
   rw [hamiltonian]
   refine Fintype.sum_equiv
     ⟨fun j ↦ ⟨⟨j.val, by have := j.isLt; omega⟩, by have := j.isLt; change j.val + R ≤ N; omega⟩,
-      fun i ↦ ⟨i.1.val, by have := i.2; omega⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ _ _ fun j ↦ ?_
+      fun i ↦ ⟨i.val.val, by have := i.property; omega⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ _ _ fun j ↦ ?_
   exact chainTranslates_term_eq_translationInvariant_term h hR j
 
 /-- **A window of terms.** On the ring of `N` sites, the translate to the window of `W ≤ N`

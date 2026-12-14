@@ -208,7 +208,7 @@ noncomputable def twoOutcomeIsometry (M : Fin 2 → Matrix n n ℂ) :
 theorem twoOutcomeIsometry_conjTranspose_mul (M : Fin 2 → Matrix n n ℂ) :
     (twoOutcomeIsometry M)ᴴ * twoOutcomeIsometry M = ∑ k, (M k)ᴴ * M k := by
   ext i j
-  simp only [mul_apply, conjTranspose_apply, twoOutcomeIsometry, Fintype.sum_prod_type,
+  simp only [Matrix.mul_apply, conjTranspose_apply, twoOutcomeIsometry, Fintype.sum_prod_type,
     Matrix.sum_apply, Fin.sum_univ_two]
   simp
 
@@ -217,7 +217,7 @@ theorem twoOutcomeIsometry_conj_apply (M : Fin 2 → Matrix n n ℂ) (X : Matrix
     (twoOutcomeIsometry M * X * (twoOutcomeIsometry M)ᴴ) (k, (l, i)) (k', (l', i'))
       = if k = l ∧ k' = l' then (M k * X * (M k')ᴴ) i i' else 0 := by
   by_cases h1 : k = l <;> by_cases h2 : k' = l' <;>
-    simp [mul_apply, conjTranspose_apply, twoOutcomeIsometry, h1, h2]
+    simp [Matrix.mul_apply, conjTranspose_apply, twoOutcomeIsometry, h1, h2]
 
 theorem partialTraceRight_twoOutcomeIsometry_conj (M : Fin 2 → Matrix n n ℂ)
     (X : Matrix n n ℂ) :

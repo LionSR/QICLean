@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 Assisted-by: OpenAI Codex
 -/
+import QICLean.Init.Irreducible
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Basic.Complex.BigOperators
 import Mathlib.Algebra.BigOperators.Ring.Finset

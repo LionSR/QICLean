@@ -118,7 +118,7 @@ theorem ae_channelPullback_decay_all_terminals_iff_zero {θ : Ω → Ω}
   change (∀ᵐ ω ∂μ, ∀ t, P t ω) ↔ (∀ᵐ ω ∂μ, P 0 ω)
   have hm (t : ℤ) : MeasurableSet {ω | P t ω} := by
     have heq : {ω | P t ω} =
-        ⋂ q : {q : ℚ // 0 < q}, ⋃ n : ℕ, {ω | f t n ω < (q.1 : ℝ)} := by
+        ⋂ q : {q : ℚ // 0 < q}, ⋃ n : ℕ, {ω | f t n ω < (q.val : ℝ)} := by
       ext ω
       simp only [Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_iUnion, Subtype.forall]
       exact tendsto_zero_iff_hits_positive_rational

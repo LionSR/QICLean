@@ -138,21 +138,22 @@ theorem realign_kronecker_mul [CommSemiring R] [Fintype m] [Fintype n] [Fintype 
     realign ((h ⊗ₖ k) * M) =
       (h ⊗ₖ (1 : Matrix m' m' R)) * realign M * (k ⊗ₖ (1 : Matrix n' n' R))ᵀ := by
   ext ⟨i, i'⟩ ⟨j, j'⟩
-  simp only [mul_apply, kroneckerMap_apply, transpose_apply,
-    Fintype.sum_prod_type, one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
+  simp only [Matrix.mul_apply, kroneckerMap_apply, transpose_apply,
+    Fintype.sum_prod_type, Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
     Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Finset.sum_mul, realign]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
   ring
 
 /-- An outer product of two nonzero vectors has rank one. -/
-theorem rank_vecMulVec_eq_one [Field R] [Finite m] [Fintype n] {w : m → R} {v : n → R}
+theorem rank_vecMulVec_eq_one [Field R] [Finite m] [Finite n] {w : m → R} {v : n → R}
     (hw : w ≠ 0) (hv : v ≠ 0) : (vecMulVec w v).rank = 1 := by
-  have := Fintype.ofFinite m
+  let := Fintype.ofFinite m
+  let := Fintype.ofFinite n
   refine le_antisymm (rank_vecMulVec_le w v) (Nat.one_le_iff_ne_zero.mpr fun h0 ↦ ?_)
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hw
   obtain ⟨j, hj⟩ := Function.ne_iff.mp hv
-  rw [rank_eq_finrank_span_cols, Submodule.finrank_eq_zero] at h0
+  rw [← finrank_span_range_col, Submodule.finrank_eq_zero] at h0
   have hcol : (vecMulVec w v).col j ∈ Submodule.span R (Set.range (vecMulVec w v).col) :=
     Submodule.subset_span ⟨j, rfl⟩
   rw [h0, Submodule.mem_bot] at hcol
@@ -166,10 +167,12 @@ matrices.
 
 Source: the rank-one characterization of step 1 of the cross-section
 construction for arXiv:1703.09188, Corollary `coruvSF`, lines 942--947. -/
-theorem rank_realign_eq_one_iff [Field R] [Finite m] [Fintype n] [Finite m'] [Fintype n']
+theorem rank_realign_eq_one_iff [Field R] [Finite m] [Finite n] [Finite m'] [Finite n']
     (M : Matrix (m × n) (m' × n') R) :
     (realign M).rank = 1 ↔
       ∃ (A : Matrix m m' R) (B : Matrix n n' R), A ≠ 0 ∧ B ≠ 0 ∧ M = A ⊗ₖ B := by
+  let := Fintype.ofFinite n
+  let := Fintype.ofFinite n'
   constructor
   · intro h
     obtain ⟨w, v, hw, hv, hM⟩ := (realign M).exists_eq_vecMulVec_of_rank_eq_one h

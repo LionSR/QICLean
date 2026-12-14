@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.Polynomial.MahlerMeasure
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 import Mathlib.Analysis.Normed.Operator.LinearIsometry
@@ -133,7 +134,7 @@ private theorem norm_apply_le_of_power_bounds
     ‖F x‖ ≤ ((2 : ℝ) ^ Module.finrank ℂ V - 1) * B := by
   obtain ⟨c, hc, hpoly⟩ := exists_power_recurrence_of_norm_eq T hT
   have hx : x = ∑ k, c k • ((T ^ ((k : ℕ) + 1)) x) := by
-    simpa only [Module.End.one_apply, LinearMap.sum_apply, LinearMap.smul_apply] using
+    simpa only [one_apply_eq_self, LinearMap.sum_apply, LinearMap.smul_apply] using
       congrArg (fun A : Module.End ℂ V ↦ A x) hpoly
   have hF : F x = ∑ k, c k • F ((T ^ ((k : ℕ) + 1)) x) := by
     calc

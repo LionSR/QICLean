@@ -95,13 +95,13 @@ omit [Fintype n] [DecidableEq n] [DecidableEq m] in
 theorem partialTraceRight_vecMulVec (θ : n × m → ℂ) :
     partialTraceRight (vecMulVec θ (star θ)) =
       schmidtCoeffMatrix θ * (schmidtCoeffMatrix θ)ᴴ := by
-  ext i j; simp [vecMulVec, mul_apply]
+  ext i j; simp [vecMulVec, Matrix.mul_apply]
 
 omit [DecidableEq n] [Fintype m] [DecidableEq m] in
 theorem partialTraceLeft_vecMulVec (θ : n × m → ℂ) :
     partialTraceLeft (vecMulVec θ (star θ)) =
       ((schmidtCoeffMatrix θ)ᴴ * schmidtCoeffMatrix θ)ᵀ := by
-  ext i j; simp [vecMulVec, mul_apply, mul_comm]
+  ext i j; simp [vecMulVec, Matrix.mul_apply, mul_comm]
 
 /-- **Schmidt mirroring.**  For a vector `θ` on `n ⊗ m` with marginals `ρ_n`, `ρ_m` and any
 function `g`, `(g(ρ_n) ⊗ I) θ = (I ⊗ g(ρ_m)) θ`.  Area-law manuscript,
@@ -213,7 +213,6 @@ theorem condMutualInfo_nonneg {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ} 
       vonNeumannEntropy (partialTraceRight (reassoc ρ))
         (partialTraceRight_isHermitian (hρ.isHermitian.submatrix _)) := rfl
   rw [this]
-  unfold marginalUF
   linarith
 
 /-- `I(x:F|U) ≤ 2 log (dim x)` for a density matrix. -/
@@ -226,7 +225,7 @@ theorem condMutualInfo_le_two_log {ρ : Matrix (X × (U × F)) (X × (U × F)) �
   have heq : condMutualInfo ρ hρ =
       conditionalEntropy (marginalXU ρ) (posSemidef_marginalXU hρ).isHermitian -
         conditionalEntropy ρ hρ.isHermitian := by
-    simp only [condMutualInfo, conditionalEntropy, marginalU, marginalUF]
+    simp only [condMutualInfo, conditionalEntropy, marginalU]
     ring
   rw [heq]
   linarith [abs_le.1 h1, abs_le.1 h2]
@@ -348,7 +347,7 @@ theorem liftR_one_kronecker_eq (K : Matrix (U × F) (U × F) ℂ) :
         regroup regroup := by
   ext ⟨⟨a, b⟩, ⟨⟨c, d⟩, e⟩⟩ ⟨⟨a', b'⟩, ⟨⟨c', d'⟩, e'⟩⟩
   simp only [liftR, regroup, kronecker_apply, submatrix_apply, Equiv.prodAssoc_apply,
-    one_apply, Prod.mk.injEq]
+    Matrix.one_apply, Prod.mk.injEq]
   split_ifs <;> simp_all
 
 theorem liftR_one_kronecker_comm_liftH (K : Matrix (U × F) (U × F) ℂ)
@@ -368,20 +367,21 @@ theorem posSemidef_rhoW (θ : (P₀ × P₁) × ((X × U) × F) → ℂ) : (rhoW
 /-- The unitary `ρ̂_U^{iu} ρ̂_{UF}^{-iu}` on `U F`. -/
 def zetaUF (θ : (P₀ × P₁) × ((X × U) × F) → ℂ) (u : ℝ) : Matrix (U × F) (U × F) ℂ :=
   (cfcC (marginalU (rhoW θ)) (hatFun u) ⊗ₖ (1 : Matrix F F ℂ)) *
-    cfcC (marginalUF (rhoW θ)) (hatFun (-u))
+    cfcC (partialTraceLeft (rhoW θ)) (hatFun (-u))
 
 /-- The operator `(ρ̂_U^{-iu} ρ̂_Y^{iu}) ⊗ I_F - ρ̂_{UF}^{-iu} ρ̂_W^{iu}` on `x (U F)`. -/
 def phaseDiffW (θ : (P₀ × P₁) × ((X × U) × F) → ℂ) (u : ℝ) :
     Matrix (X × (U × F)) (X × (U × F)) ℂ :=
   embedF (((1 : Matrix X X ℂ) ⊗ₖ cfcC (marginalU (rhoW θ)) (hatFun (-u))) *
       cfcC (margY θ) (hatFun u)) -
-    ((1 : Matrix X X ℂ) ⊗ₖ cfcC (marginalUF (rhoW θ)) (hatFun (-u))) * cfcC (rhoW θ) (hatFun u)
+    ((1 : Matrix X X ℂ) ⊗ₖ cfcC (partialTraceLeft (rhoW θ)) (hatFun (-u))) *
+      cfcC (rhoW θ) (hatFun u)
 
 omit [DecidableEq P₀] [DecidableEq P₁] [DecidableEq X] in
 theorem zetaUF_unitary (θ : (P₀ × P₁) × ((X × U) × F) → ℂ) (u : ℝ) :
     (zetaUF θ u)ᴴ * zetaUF θ u = 1 := by
   have hU := posSemidef_marginalU (posSemidef_rhoW θ)
-  have hUF := posSemidef_marginalUF (posSemidef_rhoW θ)
+  have hUF := (posSemidef_rhoW θ).partialTraceLeft
   rw [zetaUF, conjTranspose_mul, conjTranspose_kronecker, conjTranspose_one,
     conjTranspose_cfcC_hat hU, conjTranspose_cfcC_hat hUF, neg_neg, Matrix.mul_assoc,
     ← Matrix.mul_assoc (_ ⊗ₖ _), ← mul_kronecker_mul, cfcC_hat_neg_mul hU.1, Matrix.one_mul,

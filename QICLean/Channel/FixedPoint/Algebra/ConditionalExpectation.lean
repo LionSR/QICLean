@@ -34,8 +34,6 @@ Theorem 6.14.
   `E_σ(T*(X)) = E_σ(X)` when `T(σ) = σ`.
 * `adjointMap_absorbs_scalarConditionalExpectation`:
   `T*(E_σ(X)) = E_σ(X)` when `T` is trace-preserving.
-* `scalarConditionalExpectation_mem_adjointFixedPoints`:
-  `E_σ(X)` is always a fixed point of `T*`.
 * `scalarConditionalExpectation_isConditionalExpectation`:
   the scalar fixed-point algebra case.
 * `meanErgodicAdjoint_isConditionalExpectation`:
@@ -185,13 +183,6 @@ theorem adjointMap_absorbs_scalarConditionalExpectation
   simp only [scalarConditionalExpectation_apply, adjointMap_smul,
     adjointMap_one_of_isTP K h_tp]
 
-/-- `E_σ(X)` is always a fixed point of the adjoint map (when `K` is TP). -/
-theorem scalarConditionalExpectation_mem_adjointFixedPoints
-    (σ : Mat)
-    (K : Fin d → Mat) (h_tp : IsTP K) (X : Mat) :
-    scalarConditionalExpectation σ X ∈ adjointFixedPoints K :=
-  adjointMap_absorbs_scalarConditionalExpectation σ K h_tp X
-
 /-! ## Complete positivity and weighted trace preservation -/
 
 /-- **Wolf Corollary 6.6, CP part.**
@@ -332,7 +323,7 @@ theorem scalarConditionalExpectation_isConditionalExpectation
     (ne_of_gt hρ.trace_pos)
   range_subset X := by
     rw [mem_adjointFixedPointsStarSubalgebra]
-    exact scalarConditionalExpectation_mem_adjointFixedPoints ρ K h_tp X
+    exact adjointMap_absorbs_scalarConditionalExpectation ρ K h_tp X
   fixes X hX := by
     rw [mem_adjointFixedPointsStarSubalgebra] at hX
     obtain ⟨c, hc⟩ := h_scalar X hX

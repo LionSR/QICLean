@@ -173,7 +173,7 @@ theorem op_prepStack :
   | nil =>
     ext y x
     change (1 : Matrix (Config T) (Config T) ℂ) y x = _
-    simp only [one_apply]
+    simp only [Matrix.one_apply]
     simp [stackAppEquiv, stackIdxVector]
   | cons e es ih =>
     change Word.op ((prepStack m es T).comp
@@ -220,7 +220,7 @@ theorem op_frameStack (w : Word S T) :
     ext y x
     simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, kroneckerMap_apply,
       stackAppEquiv, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map, Equiv.refl_apply,
-      Equiv.prodLeftComm_apply, one_apply, Prod.mk.injEq]
+      Equiv.prodLeftComm_apply, Matrix.one_apply, Prod.mk.injEq]
     split_ifs <;> simp_all
 
 omit [Fintype P] [∀ s, Fintype (T s)] [∀ s, DecidableEq (T s)] in

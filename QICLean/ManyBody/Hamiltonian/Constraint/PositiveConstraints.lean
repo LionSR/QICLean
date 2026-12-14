@@ -452,7 +452,7 @@ theorem quasilocalRoots (K : Finset ι) {k : Matrix (ι → Fin q) (ι → Fin q
   have htG : ‖G - Gl‖ ≤ Real.sqrt ε :=
     (norm_sqrt_one_sub_sub_le hk₁ hl₁).trans (Real.sqrt_le_sqrt hε)
   have htK : ‖Kr - Kl‖ ≤ Real.sqrt ε :=
-    (norm_sqrt_sub_le hk₀ hl₀).trans (Real.sqrt_le_sqrt hε)
+    (CFC.norm_sqrt_sub_sqrt_le hk₀ hl₀).trans (Real.sqrt_le_sqrt hε)
   have hGh : G.IsHermitian := hG.isSelfAdjoint
   have hKh : Kr.IsHermitian := hKr.isSelfAdjoint
   have hGlh : Gl.IsHermitian := hGl.isSelfAdjoint

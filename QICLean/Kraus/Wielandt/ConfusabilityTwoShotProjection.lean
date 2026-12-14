@@ -41,7 +41,8 @@ local notation "Mat8" => Matrix (Fin 8) (Fin 8) ℂ
 
 private lemma one_le_rank_of_ne_zero_tp {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ}
     (hM : M ≠ 0) : 1 ≤ M.rank := by
-  by_contra h0; have hbot := Submodule.finrank_eq_zero.mp (show M.rank = 0 by omega)
+  by_contra h0; have hbot : LinearMap.range M.mulVecLin = ⊥ :=
+    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
   exact hM <| Matrix.ext fun a j ↦ by
     have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
       (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
@@ -53,8 +54,8 @@ private lemma rank_one_sub_idem_tp {P : Mat} (hPidem : P * P = P) : (1 - P).rank
       fun hv ↦ ⟨v, by simp [show P *ᵥ v = 0 from hv]⟩⟩
   have hrn := LinearMap.finrank_range_add_finrank_ker P.mulVecLin
   rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  change Module.finrank ℂ (LinearMap.range (1 - P).mulVecLin) =
-    D - Module.finrank ℂ (LinearMap.range P.mulVecLin); rw [hrange]; omega
+  rw [← Matrix.finrank_range_mulVecLin (1 - P), ← Matrix.finrank_range_mulVecLin P, hrange]
+  omega
 
 private lemma finrank_orth_add_confSpan_tp {ι : Type*} (K : ι → Mat) :
     Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
@@ -82,8 +83,11 @@ private def conjSubmodule_tp (S : Submodule ℂ Mat) : Submodule ℂ Mat where
 private lemma finrank_conjSubmodule_tp (S : Submodule ℂ Mat) :
     Module.finrank ℂ (conjSubmodule_tp S) = Module.finrank ℂ S :=
   finrank_eq_of_conjLinearEquiv_tp
-    { toFun := fun x ↦ ⟨x.1ᴴ, x.2⟩
-      invFun := fun y ↦ ⟨y.1ᴴ, by change y.1ᴴᴴ ∈ S; rw [conjTranspose_conjTranspose]; exact y.2⟩
+    { toFun := fun x ↦ ⟨x.valᴴ, x.property⟩
+      invFun := fun y ↦ ⟨y.valᴴ, by
+        change y.valᴴᴴ ∈ S
+        rw [conjTranspose_conjTranspose]
+        exact y.property⟩
       map_add' := fun _ _ ↦ Subtype.ext (conjTranspose_add _ _)
       map_smul' := fun _ _ ↦ Subtype.ext (by simp [conjTranspose_smul])
       left_inv := fun _ ↦ Subtype.ext (conjTranspose_conjTranspose _)
@@ -112,15 +116,10 @@ private lemma proj_mul_eq_self_of_col_mem_range_tp {P Z : Mat} (hPidem : P * P =
 
 private lemma rank_mul_eq_of_range_eq_tp {B P X : Mat}
     (hPrange : LinearMap.range P.mulVecLin = LinearMap.range X.mulVecLin) :
-    (B * X).rank = (B * P).rank :=
-  congrArg (fun S : Submodule ℂ (Fin D → ℂ) ↦ Module.finrank ℂ S) <| by
-    ext y; constructor
-    · rintro ⟨v, rfl⟩
-      obtain ⟨w, hw⟩ : X *ᵥ v ∈ LinearMap.range P.mulVecLin := hPrange.symm ▸ ⟨v, rfl⟩
-      exact ⟨w, by simp [mulVec_mulVec, show P *ᵥ w = X *ᵥ v from hw]⟩
-    · rintro ⟨v, rfl⟩
-      obtain ⟨w, hw⟩ : P *ᵥ v ∈ LinearMap.range X.mulVecLin := hPrange ▸ ⟨v, rfl⟩
-      exact ⟨w, by simp [mulVec_mulVec, show X *ᵥ w = P *ᵥ v from hw]⟩
+    (B * X).rank = (B * P).rank := by
+  rw [← Matrix.finrank_range_mulVecLin (B * X), ← Matrix.finrank_range_mulVecLin (B * P),
+    Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.range_comp, LinearMap.range_comp,
+    hPrange]
 
 private lemma exists_reshaped_twoShot_ortho_tp {ι : Type*} [Fintype ι]
     (K : ι → Mat) (hbit : HasKShotZeroErrorBit 2 (mapLM K)) :
@@ -203,9 +202,10 @@ private def mulVecEquiv_of_rank_eq_dim_tp {X : Mat} (hXD : X.rank = D) :
   LinearEquiv.ofBijective X.mulVecLin
     ⟨by rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
         have hrn := LinearMap.finrank_range_add_finrank_ker X.mulVecLin
-        rw [Module.finrank_pi, Fintype.card_fin] at hrn; change X.rank + _ = D at hrn; omega,
+        rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+        omega,
      LinearMap.range_eq_top.mp (Submodule.eq_top_of_finrank_eq (by
-       rw [Module.finrank_pi, Fintype.card_fin]; exact hXD))⟩
+       rwa [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin]))⟩
 
 private lemma mulVec_eq_zero_of_rank_eq_dim_tp {X : Mat} (hXD : X.rank = D) {v : Fin D → ℂ}
     (hv : X *ᵥ v = 0) : v = 0 :=
@@ -225,8 +225,8 @@ private lemma rank_mul_of_left_rank_eq_dim_tp {X M : Mat} (hXD : X.rank = D) :
         change X *ᵥ (M *ᵥ v) = (X * M) *ᵥ v; rw [mulVec_mulVec]⟩,
       by rintro ⟨_, ⟨v, rfl⟩, rfl⟩; exact ⟨v, by
         change (X * M) *ᵥ v = X *ᵥ (M *ᵥ v); rw [mulVec_mulVec]⟩⟩
-  change Module.finrank ℂ (LinearMap.range (X * M).mulVecLin) = _
-  rw [hran, LinearEquiv.finrank_map_eq]; rfl
+  rw [← Matrix.finrank_range_mulVecLin (X * M), hran, LinearEquiv.finrank_map_eq,
+    Matrix.finrank_range_mulVecLin M]
 
 private lemma inj_on_range_of_mul_proj_zero_rank_tp {P A : Mat}
     (hAP : A * P = 0) (hArank : A.rank = (1 - P).rank) :
@@ -238,7 +238,8 @@ private lemma inj_on_range_of_mul_proj_zero_rank_tp {P A : Mat}
       by rintro ⟨v, rfl⟩; exact ⟨⟨Q *ᵥ v, ⟨v, rfl⟩⟩, by simp [g, mulVec_mulVec, hAQ]⟩⟩
   have hgrn := LinearMap.finrank_range_add_finrank_ker g; rw [hgran] at hgrn
   have hker_bot : LinearMap.ker g = ⊥ := Submodule.finrank_eq_zero.mp (by
-    change A.rank + Module.finrank ℂ (LinearMap.ker g) = Q.rank at hgrn; omega)
+    rw [Matrix.finrank_range_mulVecLin A, Matrix.finrank_range_mulVecLin Q] at hgrn
+    omega)
   intro v hv hAv; have hm : (⟨v, hv⟩ : LinearMap.range Q.mulVecLin) ∈ LinearMap.ker g := hAv
   rw [hker_bot, Submodule.mem_bot] at hm; exact congrArg Subtype.val hm
 
@@ -298,7 +299,8 @@ private lemma finrank_sub_twoCopyOrth_le_tp {ι : Type*} [Fintype ι]
   let E := (LinearMap.ker rC).map (LinearMap.range P.mulVecLin).subtype
   have hEfin : Module.finrank ℂ E = P.rank - C.rank := by
     rw [Submodule.finrank_map_subtype_eq]; rw [hrCran] at hrCrn
-    change C.rank + Module.finrank ℂ (LinearMap.ker rC) = P.rank at hrCrn; omega
+    rw [Matrix.finrank_range_mulVecLin C, Matrix.finrank_range_mulVecLin P] at hrCrn
+    omega
   obtain ⟨PE, _, hPEidem, hPErank, hPErange⟩ := exists_orthProj_onto_submodule E
   set Khh := conjSubmodule_tp (Sh ⊓ LinearMap.ker (LinearMap.mulRight ℂ (X * C)ᴴ))
   have hKhh_fin : Module.finrank ℂ Khh =
@@ -371,13 +373,14 @@ private lemma not_hasKShotZeroErrorBit_two_of_codim_le_thirtyOne_of_rank7_sel {�
           LinearMap.range (rectTwoSidedMul A Bᴴ) : Submodule ℂ Mat) ≤ 55 := fun A B hA7 ↦ by
       obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
         exists_orthProj_onto_submodule (LinearMap.range A.mulVecLin)
-      obtain ⟨C, hC, hCPne, hCPle⟩ := hsel P hPh hPidem (hPrank.trans hA7)
+      have hP7 := hPrank.trans ((Matrix.finrank_range_mulVecLin A).trans hA7)
+      obtain ⟨C, hC, hCPne, hCPle⟩ := hsel P hPh hPidem hP7
       have hCPpos := one_le_rank_of_ne_zero_tp hCPne
       refine ⟨fun hB7 ↦ ?_, ?_⟩
       · have hle := finrank_inf_range_rectTwoSidedMul_le_of_mem_wordSpan_one K hPI A B hC
         rw [hA7, hB7, rank_mul_eq_of_range_eq_tp hPrange] at hle; omega
       · have hWP := finrank_projSupportedSubmodule_le_of_mem_wordSpan_one K hPI P hC
-        rw [hPrank.trans hA7] at hWP
+        rw [hP7] at hWP
         have hg := two_mul_finrank_inf_range_rectTwoSidedMul_le K A B hPh hPidem hPrange
         dsimp only at hg; omega
     have h1 := hslice Xᵀ Yᵀ (by rwa [rank_transpose]); have h2 := hslice X Y hX7
@@ -617,7 +620,7 @@ theorem finrank_rangeKernel_eq_four_of_twoShot_eq_eight_of_sixteen_le_krausRank
       Module.finrank ℂ
         (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ (1 - P')) : Submodule ℂ Mat8) = 4 := by
   have hP'4 : P'.rank = 4 := by
-    change Module.finrank ℂ (LinearMap.range P'.mulVecLin) = 4; rw [hP'range]; exact hB4
+    rwa [← Matrix.finrank_range_mulVecLin P', hP'range, Matrix.finrank_range_mulVecLin B]
   obtain ⟨hQ'h, hQ'idem, hQ'4, _⟩ := compl_transpose_proj_props_tp hP'h hP'idem hP'4
   have hP'B : P' * B = B := proj_mul_eq_self_of_col_mem_range_tp hP'idem
     fun j ↦ hP'range.symm ▸ ⟨Pi.single j 1, by ext a; simp⟩
@@ -635,8 +638,8 @@ theorem finrank_rangeKernel_eq_four_of_twoShot_eq_eight_of_sixteen_le_krausRank
       obtain ⟨v, hv⟩ : P'.col i ∈ LinearMap.range B.mulVecLin :=
         hP'range ▸ ⟨Pi.single i 1, by ext a; simp⟩
       have h1 : (P' * A) i j = dotProduct (star (P'.col i)) (A.col j) := by
-        simp [mul_apply, dotProduct, col_apply,
-          fun k ↦ by simpa [conjTranspose_apply] using congrFun (congrFun hP'h.symm i) k]
+        conv_lhs => rw [← hP'h, Matrix.mul_apply]
+        simp only [dotProduct, col_apply, conjTranspose_apply, Pi.star_apply]
       rw [h1, ← hv, mulVecLin_apply, star_mulVec, ← dotProduct_mulVec,
         show Bᴴ *ᵥ A.col j = 0 by rw [← col_mul_eq_mulVec_col, show Bᴴ * A = 0 from hBhA]; rfl,
         dotProduct_zero]; rfl,
@@ -751,17 +754,17 @@ theorem finrank_outputCompression_le_twelve_of_four_le_leftKernel {ι : Type*}
     change Module.finrank ℂ T + Module.finrank ℂ
       ((Matrix.traceBilinForm (Fin 8)).orthogonal T ⊓ R : Submodule ℂ Mat8) = 16 at h; omega
   let bT := Module.finBasis ℂ T; set k := Module.finrank ℂ T; have hk3 : k ≤ 3 := by omega
-  let H : Fin 3 → Mat8 := fun i ↦ if h : i.1 < k then (bT ⟨i.1, h⟩).1 else 0
+  let H : Fin 3 → Mat8 := fun i ↦ if h : i.val < k then (bT ⟨i.val, h⟩).val else 0
   have hHT : ∀ i, H i ∈ T := fun i ↦ by
-    dsimp only [H]; split_ifs with h; exacts [(bT ⟨i.1, h⟩).2, T.zero_mem]
+    dsimp only [H]; split_ifs with h; exacts [(bT ⟨i.val, h⟩).property, T.zero_mem]
   have hT_le : T ≤ Submodule.span ℂ (Set.range H) := fun M hM ↦ by
-    rw [show M = ∑ j : Fin k, bT.repr ⟨M, hM⟩ j • (bT j).1 by
+    rw [show M = ∑ j : Fin k, bT.repr ⟨M, hM⟩ j • (bT j).val by
       simpa only [Submodule.coe_sum, Submodule.coe_smul_of_tower] using
         (congrArg Subtype.val (bT.sum_repr ⟨M, hM⟩)).symm]
     exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span
-      ⟨⟨j.1, by omega⟩, by simp [H, j.2]⟩)
+      ⟨⟨j.val, by omega⟩, by simp [H, j.isLt]⟩)
   let mkH : ∀ M ∈ T, LinearMap.range QF.mulVecLin →ₗ[ℂ] LinearMap.range RF.mulVecLin := fun M hMT ↦
-    { toFun := fun v ↦ ⟨Mᴴ *ᵥ v.1, ⟨Mᴴ *ᵥ (QF *ᵥ v.1), by
+    { toFun := fun v ↦ ⟨Mᴴ *ᵥ v.val, ⟨Mᴴ *ᵥ (QF *ᵥ v.val), by
         have hMh : RF * Mᴴ * QF = Mᴴ := by
           simpa only [conjTranspose_mul, hQFh, hRFh, mul_assoc] using
             congrArg conjTranspose (show QF * M * RF = M from hfix hQFidem hRFidem M hMT.2)
@@ -771,31 +774,31 @@ theorem finrank_outputCompression_le_twelve_of_four_le_leftKernel {ι : Type*}
   have hex_eig : ∃ b₈ w₁ : Fin 8 → ℂ, b₈ ≠ 0 ∧ QF *ᵥ b₈ = b₈ ∧
       (∃ α₁ : ℂ, (H 0)ᴴ *ᵥ b₈ = α₁ • w₁) ∧ (∃ α₂ : ℂ, (H 1)ᴴ *ᵥ b₈ = α₂ • w₁) := by
     let h₁ := mkH (H 0) (hHT 0); let h₂ := mkH (H 1) (hHT 1)
-    have hfixQ : ∀ v : LinearMap.range QF.mulVecLin, QF *ᵥ v.1 = v.1 := fun v ↦ by
-      obtain ⟨w, hw⟩ := v.2; rw [← hw, mulVecLin_apply, mulVec_mulVec, hQFidem]
+    have hfixQ : ∀ v : LinearMap.range QF.mulVecLin, QF *ᵥ v.val = v.val := fun v ↦ by
+      obtain ⟨w, hw⟩ := v.property; rw [← hw, mulVecLin_apply, mulVec_mulVec, hQFidem]
     by_cases hker : LinearMap.ker h₁ = ⊥
     · have hinj1 := LinearMap.ker_eq_bot.mp hker
       let e₁ := LinearEquiv.ofBijective h₁ ⟨hinj1, LinearMap.range_eq_top.mp
         (Submodule.eq_top_of_finrank_eq ((LinearMap.finrank_range_of_inj hinj1).trans
-          (by change QF.rank = RF.rank; omega)))⟩
+          (by rw [Matrix.finrank_range_mulVecLin QF, Matrix.finrank_range_mulVecLin RF]; omega)))⟩
       have : Nontrivial (LinearMap.range QF.mulVecLin) :=
-        Module.finrank_pos_iff.mp (by change 0 < QF.rank; omega)
+        Module.finrank_pos_iff.mp (by rw [Matrix.finrank_range_mulVecLin QF]; omega)
       obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue (e₁.symm.toLinearMap.comp h₂)
       obtain ⟨b, hbeig⟩ := hμ.exists_hasEigenvector
-      have hH2b : (H 1)ᴴ *ᵥ b.1 = μ • ((H 0)ᴴ *ᵥ b.1) := by
+      have hH2b : (H 1)ᴴ *ᵥ b.val = μ • ((H 0)ᴴ *ᵥ b.val) := by
         have h1 := congrArg e₁ hbeig.apply_eq_smul
         rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, e₁.apply_symm_apply, e₁.map_smul]
           at h1
         exact congrArg Subtype.val h1
-      exact ⟨b.1, (H 0)ᴴ *ᵥ b.1, fun h0 ↦ hbeig.2 (Subtype.ext h0), hfixQ b, ⟨1, by simp⟩,
+      exact ⟨b.val, (H 0)ᴴ *ᵥ b.val, fun h0 ↦ hbeig.2 (Subtype.ext h0), hfixQ b, ⟨1, by simp⟩,
         ⟨μ, hH2b⟩⟩
     · obtain ⟨b, hkerb, hbne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker
-      exact ⟨b.1, (H 1)ᴴ *ᵥ b.1, fun h0 ↦ hbne (Subtype.ext h0), hfixQ b,
-        ⟨0, by simp [show (H 0)ᴴ *ᵥ b.1 = 0 from congrArg Subtype.val hkerb]⟩, ⟨1, by simp⟩⟩
+      exact ⟨b.val, (H 1)ᴴ *ᵥ b.val, fun h0 ↦ hbne (Subtype.ext h0), hfixQ b,
+        ⟨0, by simp [show (H 0)ᴴ *ᵥ b.val = 0 from congrArg Subtype.val hkerb]⟩, ⟨1, by simp⟩⟩
   obtain ⟨b₈, w₁, hb₈ne, hb₈Q, ⟨α₁, hH1b⟩, ⟨α₂, hH2b⟩⟩ := hex_eig
   let w₂ : Fin 8 → ℂ := (H 2)ᴴ *ᵥ b₈
   let ℓ : LinearMap.range RF.mulVecLin →ₗ[ℂ] (Fin 2 → ℂ) :=
-    { toFun := fun a ↦ ![dotProduct (star w₁) a.1, dotProduct (star w₂) a.1]
+    { toFun := fun a ↦ ![dotProduct (star w₁) a.val, dotProduct (star w₂) a.val]
       map_add' := fun _ _ ↦ by ext i; fin_cases i <;> simp [dotProduct_add]
       map_smul' := fun _ _ ↦ by ext i; fin_cases i <;> simp [dotProduct_smul] }
   set F := (LinearMap.ker ℓ).map (LinearMap.range RF.mulVecLin).subtype
@@ -803,10 +806,11 @@ theorem finrank_outputCompression_le_twelve_of_four_le_leftKernel {ι : Type*}
     rw [Submodule.finrank_map_subtype_eq]; have hrn := LinearMap.finrank_range_add_finrank_ker ℓ
     have := (Submodule.finrank_le (LinearMap.range ℓ)).trans_eq (by
       rw [Module.finrank_pi, Fintype.card_fin] : Module.finrank ℂ (Fin 2 → ℂ) = 2)
-    change Module.finrank ℂ _ + _ = RF.rank at hrn; omega
+    rw [Matrix.finrank_range_mulVecLin RF] at hrn
+    omega
   have hF_RF : ∀ u ∈ F, RF *ᵥ u = u := by
-    rintro _ ⟨v, _, rfl⟩; obtain ⟨w, hw⟩ := v.2
-    change RF *ᵥ v.1 = v.1; rw [← hw, mulVecLin_apply, mulVec_mulVec, hRFidem]
+    rintro _ ⟨v, _, rfl⟩; obtain ⟨w, hw⟩ := v.property
+    change RF *ᵥ v.val = v.val; rw [← hw, mulVecLin_apply, mulVec_mulVec, hRFidem]
   have hrank1_U : ∀ a₈ ∈ F, vecMulVec a₈ (star b₈) ∈ U := fun a₈ ⟨⟨a, haR⟩, hℓ0, haEq⟩ ↦ by
     subst haEq
     have ha1 : dotProduct (star w₁) a = 0 := by simpa [ℓ] using congrFun hℓ0 0
@@ -872,7 +876,7 @@ theorem finrank_outputCompression_le_twelve_of_four_le_leftKernel {ι : Type*}
     change _ ≤ Module.finrank ℂ S_vec at h; omega
   let eLp : EuclideanSpace ℂ (Fin 8) ≃ₗ[ℂ] (Fin 8 → ℂ) := WithLp.linearEquiv 2 ℂ (Fin 8 → ℂ)
   let Φ₁ : KF →ₛₗ[starRingEnd ℂ] EuclideanSpace ℂ (Fin 8) :=
-    { toFun := fun A ↦ eLp.symm (A.1ᴴ *ᵥ b₈)
+    { toFun := fun A ↦ eLp.symm (A.valᴴ *ᵥ b₈)
       map_add' := fun _ _ ↦ by simp [conjTranspose_add, add_mulVec]
       map_smul' := fun _ _ ↦ by simp [conjTranspose_smul, smul_mulVec] }
   have hΦ₁_inj : Function.Injective Φ₁ := (injective_iff_map_eq_zero _).mpr fun ⟨A, hA⟩ h0 ↦ by

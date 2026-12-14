@@ -81,8 +81,8 @@ noncomputable def fourier (d : ℕ) : Matrix (Fin d) (Fin d) ℂ :=
 `d^{-1/2}` makes it unitary. -/
 theorem fourier_apply (y x : Fin d) :
     fourier d y x = invSqrt d * exp (2 * Real.pi * I * ((y : ℕ) * (x : ℕ) : ℂ) / d) := by
-  rw [fourier, submatrix_apply, weylFourier, of_apply, ZMod.val_natCast_of_lt y.2,
-    ZMod.val_natCast_of_lt x.2, ← Complex.exp_nat_mul, div_eq_inv_mul, invSqrt]
+  rw [fourier, submatrix_apply, weylFourier, of_apply, ZMod.val_natCast_of_lt y.isLt,
+    ZMod.val_natCast_of_lt x.isLt, ← Complex.exp_natCast_mul, div_eq_inv_mul, invSqrt]
   push_cast
   ring_nf
 
@@ -141,7 +141,7 @@ theorem hadamard_apply (y x : Fin 2) :
     hadamard y x = invSqrtTwo * (-1) ^ ((y : ℕ) * (x : ℕ)) := by
   change Qudit.fourier 2 y x = _
   rw [Qudit.fourier_apply, Nat.cast_ofNat, ← Complex.exp_pi_mul_I,
-    ← Complex.exp_nat_mul]
+    ← Complex.exp_natCast_mul]
   congr 2
   push_cast
   ring
@@ -167,7 +167,7 @@ theorem controlled_apply {β : Type} [Fintype β] [DecidableEq β] (U : Matrix �
   obtain ⟨c', b'⟩ := x
   rw [controlled, ctrlElem, ← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
   fin_cases c <;> fin_cases c' <;>
-    simp [Matrix.add_apply, Matrix.sub_apply, kroneckerMap_apply, one_apply]
+    simp [Matrix.add_apply, Matrix.sub_apply, kroneckerMap_apply, Matrix.one_apply]
 
 theorem phaseShift_mem_unitaryGroup (k : ℕ) : phaseShift k ∈ unitaryGroup (Fin 2) ℂ := by
   refine diagonal_mem_unitary.mpr ?_
@@ -203,7 +203,7 @@ theorem controlled_phaseShift (k : ℕ) : controlled (phaseShift k) = Qudit.cont
   ext ⟨c, t⟩ ⟨c', t'⟩
   rw [controlled_apply]
   fin_cases c <;> fin_cases c' <;> fin_cases t <;> fin_cases t' <;>
-    simp [phaseShift, Qudit.controlledPhase, one_apply]
+    simp [phaseShift, Qudit.controlledPhase]
 
 /-- **Deferred measurement (Kraus-operator form):** projecting the control qubit onto `|b⟩⟨b|`
 after `W = |0⟩⟨0| ⊗ 1 + |1⟩⟨1| ⊗ V` equals projecting the control qubit first and then applying
@@ -215,8 +215,8 @@ theorem single_kronecker_one_mul_controlled {β : Type} [Fintype β] [DecidableE
         (Matrix.single b b (1 : ℂ) ⊗ₖ (1 : Matrix β β ℂ)) := by
   ext ⟨c, y⟩ ⟨c', x⟩
   simp only [Matrix.mul_apply, Fintype.sum_prod_type, kroneckerMap_apply, Matrix.single_apply,
-    one_apply, controlled_apply]
-  fin_cases b <;> fin_cases c <;> fin_cases c' <;> simp [one_apply]
+    Matrix.one_apply, controlled_apply]
+  fin_cases b <;> fin_cases c <;> fin_cases c' <;> simp [Matrix.one_apply]
 
 /-- **Deferred measurement (instrument form):** for any operator `ρ` on the control qubit and
 target and any outcome `b : Fin 2`, with `P_b = |b⟩⟨b| ⊗ 1` and
@@ -233,7 +233,7 @@ theorem controlled_deferred_measurement {β : Type} [Fintype β] [DecidableEq β
   intro P
   have hP : Pᴴ = P := by
     ext ⟨c, y⟩ ⟨c', x⟩
-    simp only [P, conjTranspose_apply, kroneckerMap_apply, Matrix.single_apply, one_apply]
+    simp only [P, conjTranspose_apply, kroneckerMap_apply, Matrix.single_apply, Matrix.one_apply]
     by_cases hc : b = c <;> by_cases hc' : b = c' <;> by_cases hy : y = x <;>
       simp [hc, hc', hy, eq_comm]
   have h := single_kronecker_one_mul_controlled V b

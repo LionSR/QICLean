@@ -9,8 +9,8 @@ import QICLean.Analysis.FunctionalCalculus.NormalizedRows
 /-!
 # Spectral Hölder bounds
 
-The eigenvalue form `entropy` of the von Neumann entropy, diagonal comparisons under
-unitary conjugation, and Hölder-type trace bounds for powers of Gram matrices.
+The diagonal comparisons under unitary conjugation and Hölder-type trace bounds for powers
+of Gram matrices.
 
 This module is part of the proof of the conditional movement estimate, Lemma 5.1
 (`lem:movement`) of the two-dimensional area-law manuscript (September 24, 2026),
@@ -34,38 +34,6 @@ noncomputable section
 open scoped BigOperators ComplexOrder Matrix.Norms.L2Operator MatrixOrder
 open Matrix
 
-namespace MatrixEntropy
-variable {n : Type*} [Fintype n] [DecidableEq n]
-
-def entropy (A : Matrix n n ℂ) (hA : A.IsHermitian) : ℝ :=
-  ∑ i, Real.negMulLog (hA.eigenvalues i)
-
-theorem entropy_le_diagonal {A : Matrix n n ℂ} (hA : A.PosSemidef) :
-    entropy A hA.isHermitian ≤ ∑ i, Real.negMulLog (A i i).re := by
-  let U := hA.isHermitian.eigenvectorUnitary
-  let w : n → n → ℝ := fun i j => Complex.normSq ((U : Matrix n n ℂ) i j)
-  have hwrow (i : n) : ∑ j, w i j = 1 := unitary_row_normSq U i
-  have hwcol (j : n) : ∑ i, w i j = 1 := unitary_col_normSq U j
-  have hdiag (i : n) : (A i i).re = ∑ j, w i j * hA.isHermitian.eigenvalues j := by
-    conv_lhs => rw [hA.isHermitian.spectral_theorem]
-    exact diagonal_conjugate (U : Matrix n n ℂ) hA.isHermitian.eigenvalues i
-  have hjensen (i : n) :
-      ∑ j, w i j * Real.negMulLog (hA.isHermitian.eigenvalues j) ≤
-        Real.negMulLog (A i i).re := by
-    rw [hdiag]
-    simpa only [smul_eq_mul] using
-      Real.concaveOn_negMulLog.le_map_sum
-        (fun j (_ : j ∈ (Finset.univ : Finset n)) => Complex.normSq_nonneg _)
-        (hwrow i) (fun j (_ : j ∈ (Finset.univ : Finset n)) => hA.eigenvalues_nonneg j)
-  calc
-    entropy A hA.isHermitian =
-        ∑ i, ∑ j, w i j * Real.negMulLog (hA.isHermitian.eigenvalues j) := by
-      rw [Finset.sum_comm]
-      simp_rw [← Finset.sum_mul, hwcol, one_mul]
-      rfl
-    _ ≤ ∑ i, Real.negMulLog (A i i).re := Finset.sum_le_sum fun i _ => hjensen i
-
-end MatrixEntropy
 namespace SpectralHolder
 open Matrix SpectralCurve
 variable {n : Type*} [Fintype n] [DecidableEq n]

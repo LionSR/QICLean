@@ -159,7 +159,7 @@ private lemma rank_eq_card_pos_abs_eigenvalues (A : Matrix (Fin d) (Fin d) ℂ) 
   let P : Matrix (Fin d) (Fin d) ℂ := CFC.abs A
   have hP : P.PosSemidef := abs_posSemidef A
   let E : Matrix (Fin d) (Fin d) ℂ := hP.isHermitian.eigenvectorUnitary
-  have hE : E ∈ unitaryGroup (Fin d) ℂ := hP.isHermitian.eigenvectorUnitary.2
+  have hE : E ∈ unitaryGroup (Fin d) ℂ := hP.isHermitian.eigenvectorUnitary.property
   have hE' : Eᴴ ∈ unitaryGroup (Fin d) ℂ := by
     simpa [star_eq_conjTranspose] using Unitary.star_mem hE
   have hspec : A = (U * E) * diagonal (fun i ↦ (hP.isHermitian.eigenvalues i : ℂ)) * Eᴴ := by
@@ -268,7 +268,8 @@ theorem l2_opNorm_le_schattenNorm (A : Matrix (Fin d) (Fin d) ℂ) {p : ℝ} (hp
   have hnormA : ‖A‖ = ‖fun i : Fin d ↦ (lam i : ℂ)‖ := by
     obtain ⟨U, hU, hAU⟩ := exists_unitary_mul_abs A
     let E : Matrix (Fin d) (Fin d) ℂ := (abs_posSemidef A).isHermitian.eigenvectorUnitary
-    have hE : E ∈ unitaryGroup (Fin d) ℂ := (abs_posSemidef A).isHermitian.eigenvectorUnitary.2
+    have hE : E ∈ unitaryGroup (Fin d) ℂ :=
+      (abs_posSemidef A).isHermitian.eigenvectorUnitary.property
     have hE' : Eᴴ ∈ unitaryGroup (Fin d) ℂ := by
       simpa [star_eq_conjTranspose] using Unitary.star_mem hE
     have hspec : A = (U * E) * diagonal (fun i ↦ (lam i : ℂ)) * Eᴴ := by
@@ -450,7 +451,7 @@ theorem PosSemidef.re_trace_mul_rpow_le {ρ X : Matrix (Fin d) (Fin d) ℂ}
     (ρ * X ^ p).trace.re ^ p' ≤ (ρ * X ^ p').trace.re ^ p := by
   have hp0 : 0 < p := by linarith
   let U : Matrix (Fin d) (Fin d) ℂ := hX.isHermitian.eigenvectorUnitary
-  have hU : U ∈ unitaryGroup (Fin d) ℂ := hX.isHermitian.eigenvectorUnitary.2
+  have hU : U ∈ unitaryGroup (Fin d) ℂ := hX.isHermitian.eigenvectorUnitary.property
   have hUU : U * Uᴴ = 1 := by simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hU
   let Q : Matrix (Fin d) (Fin d) ℂ := Uᴴ * ρ * U
   have hQ : Q.PosSemidef := hρ.conjTranspose_mul_mul_same U
@@ -513,6 +514,47 @@ private lemma exists_unitary_mul_diagonal_decreasingSort_singularValues
   refine ⟨U * P, Submonoid.mul_mem _ hU hP, Pᴴ * V, Submonoid.mul_mem _ hP' hV, ?_⟩
   conv_lhs => rw [hSVD, ← hdiag]
   simp only [Matrix.mul_assoc]
+
+private lemma schattenNorm_one_le_of_norm_le_one (B : Matrix (Fin d) (Fin d) ℂ)
+    {k : ℕ} (hB_norm : ‖B‖ ≤ 1) (hBrank : B.rank ≤ k) :
+    schattenNorm B 1 ≤ (k : ℝ) := by
+  rw [schattenNorm_eq_sum]
+  simp only [inv_one, Real.rpow_one]
+  let P := (abs_posSemidef B).isHermitian.eigenvalues
+  let posB : Finset (Fin d) := Finset.univ.filter fun i : Fin d ↦ 0 < P i
+  have hP_le : ∀ i, P i ≤ 1 := fun i ↦ by
+    have h1 : P i ≤ ‖B‖ := by
+      have hnormB : ‖B‖ = ‖fun j : Fin d ↦ (P j : ℂ)‖ := by
+        obtain ⟨W, hW, hBW⟩ := exists_unitary_mul_abs B
+        let E : Matrix (Fin d) (Fin d) ℂ := (abs_posSemidef B).isHermitian.eigenvectorUnitary
+        have hE : E ∈ unitaryGroup (Fin d) ℂ :=
+          (abs_posSemidef B).isHermitian.eigenvectorUnitary.property
+        have hE' : Eᴴ ∈ unitaryGroup (Fin d) ℂ := by
+          simpa [star_eq_conjTranspose] using Unitary.star_mem hE
+        have hspec : B = (W * E) * diagonal (fun j ↦ (P j : ℂ)) * Eᴴ := by
+          rw [hBW]
+          have hPs : CFC.abs B = E * diagonal (fun j ↦ (P j : ℂ)) * Eᴴ := by
+            simpa [E, P, star_eq_conjTranspose] using
+              (abs_posSemidef B).isHermitian.spectral_form
+          rw [hPs]; simp only [Matrix.mul_assoc]
+        conv_lhs => rw [hspec]
+        rw [CStarRing.norm_mul_mem_unitary _ hE',
+          CStarRing.norm_mem_unitary_mul _ (Submonoid.mul_mem _ hW hE), l2_opNorm_diagonal]
+      have hle := norm_le_pi_norm (fun j : Fin d ↦ (P j : ℂ)) i
+      rw [← hnormB, Complex.norm_real,
+        Real.norm_of_nonneg ((abs_posSemidef B).eigenvalues_nonneg i)] at hle
+      exact hle
+    exact h1.trans hB_norm
+  have hsum_posB : ∑ i : Fin d, P i = ∑ i ∈ posB, P i := by
+    symm
+    refine Finset.sum_subset (Finset.filter_subset _ _) fun i _ hi ↦ ?_
+    simp only [posB, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hi
+    exact le_antisymm hi ((abs_posSemidef B).eigenvalues_nonneg i)
+  calc ∑ i : Fin d, P i = ∑ i ∈ posB, P i := hsum_posB
+    _ ≤ ∑ _i ∈ posB, (1 : ℝ) := Finset.sum_le_sum fun i _ ↦ hP_le i
+    _ = (posB.card : ℝ) := by simp
+    _ = (B.rank : ℝ) := by rw [rank_eq_card_pos_abs_eigenvalues B]
+    _ ≤ (k : ℝ) := by exact_mod_cast hBrank
 
 private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (Fin d) ℂ)
     {k : ℕ} (hk : k ≤ d) (hB1 : Bᴴ * B ≤ 1) (hBrank : B.rank ≤ k) :
@@ -654,45 +696,8 @@ private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (F
       calc ∑ i : Fin d, q i ≤ schattenNorm C 1 * ‖D‖ := h1
         _ ≤ schattenNorm C 1 * 1 := mul_le_mul_of_nonneg_left hD_norm (schattenNorm_nonneg C 1)
         _ = schattenNorm C 1 := mul_one _
-    have hB1_le_k : schattenNorm B 1 ≤ (k : ℝ) := by
-      rw [schattenNorm_eq_sum]
-      simp only [inv_one, Real.rpow_one]
-      let P := (abs_posSemidef B).isHermitian.eigenvalues
-      let posB : Finset (Fin d) := Finset.univ.filter fun i : Fin d ↦ 0 < P i
-      have hP_le : ∀ i, P i ≤ 1 := fun i ↦ by
-        have h1 : P i ≤ ‖B‖ := by
-          have hnormB : ‖B‖ = ‖fun j : Fin d ↦ (P j : ℂ)‖ := by
-            obtain ⟨W, hW, hBW⟩ := exists_unitary_mul_abs B
-            let E : Matrix (Fin d) (Fin d) ℂ := (abs_posSemidef B).isHermitian.eigenvectorUnitary
-            have hE : E ∈ unitaryGroup (Fin d) ℂ :=
-              (abs_posSemidef B).isHermitian.eigenvectorUnitary.2
-            have hE' : Eᴴ ∈ unitaryGroup (Fin d) ℂ := by
-              simpa [star_eq_conjTranspose] using Unitary.star_mem hE
-            have hspec : B = (W * E) * diagonal (fun j ↦ (P j : ℂ)) * Eᴴ := by
-              rw [hBW]
-              have hPs : CFC.abs B = E * diagonal (fun j ↦ (P j : ℂ)) * Eᴴ := by
-                simpa [E, P, star_eq_conjTranspose] using
-                  (abs_posSemidef B).isHermitian.spectral_form
-              rw [hPs]; simp only [Matrix.mul_assoc]
-            conv_lhs => rw [hspec]
-            rw [CStarRing.norm_mul_mem_unitary _ hE',
-              CStarRing.norm_mem_unitary_mul _ (Submonoid.mul_mem _ hW hE), l2_opNorm_diagonal]
-          have hle := norm_le_pi_norm (fun j : Fin d ↦ (P j : ℂ)) i
-          rw [← hnormB, Complex.norm_real,
-            Real.norm_of_nonneg ((abs_posSemidef B).eigenvalues_nonneg i)] at hle
-          exact hle
-        exact h1.trans hB_norm
-      have hsum_posB : ∑ i : Fin d, P i = ∑ i ∈ posB, P i := by
-        symm
-        refine Finset.sum_subset (Finset.filter_subset _ _) fun i _ hi ↦ ?_
-        simp only [posB, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hi
-        exact le_antisymm hi ((abs_posSemidef B).eigenvalues_nonneg i)
-      calc ∑ i : Fin d, P i = ∑ i ∈ posB, P i := hsum_posB
-        _ ≤ ∑ _i ∈ posB, (1 : ℝ) := Finset.sum_le_sum fun i _ ↦ hP_le i
-        _ = (posB.card : ℝ) := by simp
-        _ = (B.rank : ℝ) := by rw [rank_eq_card_pos_abs_eigenvalues B]
-        _ ≤ (k : ℝ) := by exact_mod_cast hBrank
-    exact hsum_le_C1.trans (hC1_eq ▸ hB1_le_k)
+    rw [hC1_eq] at hsum_le_C1
+    exact hsum_le_C1.trans (schattenNorm_one_le_of_norm_le_one B hB_norm hBrank)
   have htri : ‖(Aᴴ * B).trace‖ ≤ ∑ i : Fin d, q i * s i := by
     rw [htr_eq]
     refine (norm_sum_le _ _).trans ?_
@@ -702,20 +707,20 @@ private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (F
   rw [kyFanNorm]
   rcases eq_or_lt_of_le hk with rfl | hk_lt
   · simp only [TNLean.vectorPrefix]
-    rw [Finset.filter_true_of_mem fun i _ ↦ i.2]
+    rw [Finset.filter_true_of_mem fun i _ ↦ i.isLt]
     exact Finset.sum_le_sum fun i _ ↦ mul_le_of_le_one_left (hs_nn i) (hq1 i)
   · set t : ℝ := s ⟨k, hk_lt⟩
     have ht_nn : 0 ≤ t := hs_nn _
-    let S : Finset (Fin d) := Finset.univ.filter fun i : Fin d ↦ i.1 < k
+    let S : Finset (Fin d) := Finset.univ.filter fun i : Fin d ↦ i.val < k
     have hScard : (S.card : ℝ) = (k : ℝ) := by
       have hc : S.card = k := by
-        rw [show S = Finset.univ.map ⟨fun r : Fin k ↦ ⟨r.1, lt_of_lt_of_le r.2 hk⟩,
+        rw [show S = Finset.univ.map ⟨fun r : Fin k ↦ ⟨r.val, lt_of_lt_of_le r.isLt hk⟩,
             fun a b h ↦ Fin.ext (congrArg (Fin.val : Fin d → ℕ) h)⟩ from by
           ext i
           simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map]
-          exact ⟨fun hi ↦ ⟨⟨i.1, hi⟩, Fin.ext rfl⟩, fun ⟨r, hr⟩ ↦ by
-            have : r.1 = i.1 := congrArg Fin.val hr
-            exact this ▸ r.2⟩]
+          exact ⟨fun hi ↦ ⟨⟨i.val, hi⟩, Fin.ext rfl⟩, fun ⟨r, hr⟩ ↦ by
+            have : r.val = i.val := congrArg Fin.val hr
+            exact this ▸ r.isLt⟩]
         simp
       exact_mod_cast hc
     have hdiff : (∑ i : Fin d, q i * s i) - TNLean.vectorPrefix s k =
@@ -759,7 +764,7 @@ theorem isGreatest_norm_trace_conjTranspose_mul_kyFanNorm (A : Matrix (Fin d) (F
       (kyFanNorm A k) := by
   constructor
   · obtain ⟨U, hU, V, hV, hSVD⟩ := exists_unitary_mul_diagonal_decreasingSort_singularValues A
-    let D : Matrix (Fin d) (Fin d) ℂ := diagonal fun i : Fin d ↦ if i.1 < k then (1 : ℂ) else 0
+    let D : Matrix (Fin d) (Fin d) ℂ := diagonal fun i : Fin d ↦ if i.val < k then (1 : ℂ) else 0
     let B : Matrix (Fin d) (Fin d) ℂ := U * D * V
     have hUU : Uᴴ * U = 1 := by
       simpa [star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hU
@@ -768,13 +773,13 @@ theorem isGreatest_norm_trace_conjTranspose_mul_kyFanNorm (A : Matrix (Fin d) (F
     have hB1 : Bᴴ * B ≤ 1 := by
       rw [Matrix.le_iff]
       have hD_le : (1 - Dᴴ * D).PosSemidef := by
-        have heq : 1 - Dᴴ * D = diagonal fun i : Fin d ↦ if i.1 < k then (0 : ℂ) else 1 := by
+        have heq : 1 - Dᴴ * D = diagonal fun i : Fin d ↦ if i.val < k then (0 : ℂ) else 1 := by
           ext i j; by_cases hij : i = j
-          · subst hij; by_cases hik : i.1 < k <;> simp [D, diagonal_conjTranspose, hik]
+          · subst hij; by_cases hik : i.val < k <;> simp [D, diagonal_conjTranspose, hik]
           · simp [D, diagonal_conjTranspose, hij]
         rw [heq]
         exact PosSemidef.diagonal fun i ↦ by
-          change (0 : ℂ) ≤ if i.1 < k then 0 else 1
+          change (0 : ℂ) ≤ if i.val < k then 0 else 1
           split_ifs <;> simp
       have h1B : 1 - Bᴴ * B = Vᴴ * (1 - Dᴴ * D) * V := by
         have hBB : Bᴴ * B = Vᴴ * (Dᴴ * D) * V := by
@@ -788,21 +793,21 @@ theorem isGreatest_norm_trace_conjTranspose_mul_kyFanNorm (A : Matrix (Fin d) (F
     have hBrank : B.rank ≤ k := by
       have hDrank : D.rank = k := by
         rw [Matrix.rank_diagonal]
-        have hfilt : (Finset.univ.filter fun i : Fin d ↦ (if i.1 < k then (1 : ℂ) else 0) ≠ 0) =
-            Finset.univ.filter fun i : Fin d ↦ i.1 < k := by
+        have hfilt : (Finset.univ.filter fun i : Fin d ↦ (if i.val < k then (1 : ℂ) else 0) ≠ 0) =
+            Finset.univ.filter fun i : Fin d ↦ i.val < k := by
           ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
           split_ifs with h <;> simp [h]
-        have hcard : Fintype.card {i : Fin d // (if i.1 < k then (1 : ℂ) else 0) ≠ 0} =
-            (Finset.univ.filter fun i : Fin d ↦ i.1 < k).card := by
+        have hcard : Fintype.card {i : Fin d // (if i.val < k then (1 : ℂ) else 0) ≠ 0} =
+            (Finset.univ.filter fun i : Fin d ↦ i.val < k).card := by
           rw [Fintype.card_subtype, hfilt]
         rw [hcard]
-        rw [show Finset.univ.filter (fun i : Fin d ↦ i.1 < k) =
-            Finset.univ.map ⟨fun r : Fin k ↦ ⟨r.1, lt_of_lt_of_le r.2 hk⟩,
+        rw [show Finset.univ.filter (fun i : Fin d ↦ i.val < k) =
+            Finset.univ.map ⟨fun r : Fin k ↦ ⟨r.val, lt_of_lt_of_le r.isLt hk⟩,
               fun a b h ↦ Fin.ext (congrArg (Fin.val : Fin d → ℕ) h)⟩ from by
           ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map]
-          exact ⟨fun hi ↦ ⟨⟨i.1, hi⟩, Fin.ext rfl⟩, fun ⟨r, hr⟩ ↦ by
-            have : r.1 = i.1 := congrArg Fin.val hr
-            exact this ▸ r.2⟩]
+          exact ⟨fun hi ↦ ⟨⟨i.val, hi⟩, Fin.ext rfl⟩, fun ⟨r, hr⟩ ↦ by
+            have : r.val = i.val := congrArg Fin.val hr
+            exact this ▸ r.isLt⟩]
         simp
       calc B.rank ≤ (U * D).rank := Matrix.rank_mul_le_left (U * D) V
         _ ≤ D.rank := Matrix.rank_mul_le_right U D

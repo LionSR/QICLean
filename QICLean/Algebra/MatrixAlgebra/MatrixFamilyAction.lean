@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -206,7 +207,7 @@ theorem burnside_matrix [NeZero D]
       -- Unfolding `Module.toModuleEnd` turns the left-hand side into the `R`-action on `V`.
       simpa [g, Module.toModuleEnd_apply, DistribSMul.toLinearMap_apply,
         Subalgebra.smul_def, Module.End.smul_def] using hv
-    simpa [hrf] using r.2
+    simpa [hrf] using r.property
   -- Transport back along `Matrix.toLinAlgEquiv'`.
   have hcomap : Subalgebra.comap φ R = algSpan A := by
     simpa [R] using

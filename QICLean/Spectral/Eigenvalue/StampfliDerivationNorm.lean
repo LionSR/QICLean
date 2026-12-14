@@ -136,7 +136,7 @@ theorem exists_pureState_centered_norming_of_rightVariance_maximizer
   have hvZero : ⟪v, toEuclideanLin B v⟫_ℂ = 0 := by
     rw [inner_toEuclideanLin_eq_dotProduct, hvZeroDot]
   have hPv : pureStateProj v.ofLp ∈ densityMatrices d :=
-    ⟨pureStateProj_posSemidef v.ofLp, by
+    ⟨Matrix.posSemidef_vecMulVec_self_star v.ofLp, by
       rw [trace_pureStateProj, dotProduct_comm]
       exact EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hv⟩
   have hBpureTr : (B * pureStateProj v.ofLp).trace = 0 := by
@@ -196,7 +196,7 @@ theorem exists_centered_norming_pair [Nonempty n] (A : Matrix n n ℂ) :
   let v : EuclideanSpace ℂ n := E.symm v'
   have hreindex_sub (z : ℂ) : reindex e e (A - z • 1) = A' - z • 1 := by
     ext i j
-    simp [A', reindex_apply, submatrix_apply, one_apply]
+    simp [A', reindex_apply, submatrix_apply, Matrix.one_apply]
   have hnorm_sub (z : ℂ) : ‖A' - z • 1‖ = ‖A - z • 1‖ := by
     rw [← hreindex_sub z, l2_opNorm_reindex_equiv]
   have hEv : E v = v' := E.apply_symm_apply v'

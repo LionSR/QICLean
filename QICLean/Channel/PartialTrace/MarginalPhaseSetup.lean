@@ -17,7 +17,7 @@ embedding `W ↦ W ⊗ I_F` of operators on `x U` into operators on `x (U F)`.
 
 ## Main definitions
 
-* `Entropy.MarginalPhase.marginalXU`, `marginalU`, `marginalUF`.
+* `Entropy.MarginalPhase.marginalXU`, `marginalU`.
 * `Entropy.MarginalPhase.sigmaF`, `sigmaS`.
 * `Entropy.MarginalPhase.embedF`.
 
@@ -55,14 +55,10 @@ def marginalXU (ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ) : Matrix (X × 
 def marginalU (ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ) : Matrix U U ℂ :=
   partialTraceLeft (marginalXU ρ)
 
-/-- The marginal `ρ_{UF} = tr_x ρ`. -/
-def marginalUF (ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ) : Matrix (U × F) (U × F) ℂ :=
-  partialTraceLeft ρ
-
 /-- The reference operator `σ_f = I_x / d ⊗ ρ_{UF}`.  Area-law manuscript,
 `04-conditional.tex`, line 348. -/
 def sigmaF (ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ) : Matrix (X × (U × F)) (X × (U × F)) ℂ :=
-  ((Fintype.card X : ℂ)⁻¹ • (1 : Matrix X X ℂ)) ⊗ₖ marginalUF ρ
+  ((Fintype.card X : ℂ)⁻¹ • (1 : Matrix X X ℂ)) ⊗ₖ partialTraceLeft ρ
 
 /-- The reference operator `σ_s = I_x / d ⊗ ρ_U`.  Area-law manuscript,
 `04-conditional.tex`, line 350. -/
@@ -104,9 +100,9 @@ theorem trace_mul_embedF (M : Matrix (X × (U × F)) (X × (U × F)) ℂ)
 
 omit [DecidableEq X] [Fintype U] [DecidableEq U] [DecidableEq F] in
 theorem marginalU_eq (ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ) :
-    marginalU ρ = partialTraceRight (marginalUF ρ) := by
+    marginalU ρ = partialTraceRight (partialTraceLeft ρ) := by
   ext u u'
-  simp only [marginalU, marginalXU, marginalUF, partialTraceLeft_apply, partialTraceRight_apply,
+  simp only [marginalU, marginalXU, partialTraceLeft_apply, partialTraceRight_apply,
     submatrix_apply, Equiv.prodAssoc_apply]
   exact Finset.sum_comm
 

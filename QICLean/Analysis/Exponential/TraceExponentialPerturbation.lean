@@ -99,7 +99,7 @@ theorem heat_shift_to_fixed_center (A : Matrix ι ι ℂ) (e p t : ℝ) (a : ℕ
         ((a : ℝ) / t * (p - e)) • (1 : Matrix ι ι ℂ) := by
     simp only [smul_sub, neg_sub, ← Complex.coe_smul]
     module
-  rw [harg, Matrix.exp_add_smul_one, ← Real.exp_nat_mul]
+  rw [harg, Matrix.exp_add_smul_one, ← Real.exp_natCast_mul]
   congr 2
   ring
 
@@ -413,14 +413,14 @@ private theorem norm_mandatoryExp_le (h : κ → Matrix n n ℂ) (S : Finset κ)
       rw [Real.exp_add, Real.exp_add] at he
       convert congrArg (fun x : ℝ ↦ x *
         ((S.card : ℝ) * (Real.exp s - 1) ^ (S.card - 1))) he using 1 <;> ring
-    rw [mandatoryExp_eq_neg_integral H h S (Finset.nonempty_iff_ne_empty.mpr hS) t, norm_neg]
+    rw [mandatoryExp_eq_neg_integral H h S (Finset.ne_empty_iff_nonempty.symm.mpr hS) t, norm_neg]
     refine (intervalIntegral.norm_integral_le_of_norm_le ht
       (Filter.Eventually.of_forall fun s hs ↦ hkernel s ⟨hs.1.le, hs.2⟩)
       ((show Continuous (fun s : ℝ ↦ Real.exp (-t * lambda) *
         ((S.card : ℝ) * Real.exp s * (Real.exp s - 1) ^ (S.card - 1))) by
           fun_prop).intervalIntegrable 0 t)).trans_eq ?_
     rw [intervalIntegral.integral_const_mul, integral_exp_sub_one_pow S.card
-      (Finset.card_ne_zero.mpr (Finset.nonempty_iff_ne_empty.mpr hS)) t]
+      (Finset.card_ne_zero.mpr (Finset.ne_empty_iff_nonempty.symm.mpr hS)) t]
 
 omit [DecidableEq κ] in
 /-- The alternating sum requiring every label in a finite set has operator

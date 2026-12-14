@@ -118,7 +118,7 @@ theorem trace_partialTransposeLeft_mul
     (partialTransposeLeft X * Y).trace =
       (X * partialTransposeLeft Y).trace := by
   classical
-  simp only [trace, diag, mul_apply, partialTransposeLeft_apply,
+  simp only [trace, diag, Matrix.mul_apply, partialTransposeLeft_apply,
     Fintype.sum_prod_type]
   calc
     ∑ i₁, ∑ k, ∑ i₂, ∑ l,
@@ -402,7 +402,7 @@ theorem isDecomposablePositiveMap_iff_choiMatrix_traceAdjointMap_isDecomposableW
               rw [choiMatrix_add, choiMatrix_transposeLinearMapComplex_comp]
     have hadj : Matrix.traceAdjointMap T =
         Q₁ + (Matrix.transposeLinearMapComplex (Fin d)).comp Q₂ :=
-      eq_of_choiMatrix_eq hadjChoi
+      choiMatrix_injective hadjChoi
     refine ⟨Matrix.traceAdjointMap Q₁,
       (Matrix.traceAdjointMap Q₂).comp (Matrix.transposeLinearMapComplex (Fin d)),
       hQ₁.traceAdjointMap, ?_, ?_⟩

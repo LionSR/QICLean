@@ -337,11 +337,11 @@ theorem projectiveDiameter_nonnegative_mulVecLin_eq_iSup_nonzero_cols [Fintype �
     (A : Matrix ι κ ℝ) (hA : ∀ i k, 0 ≤ A i k) :
     Orth[κ].projectiveDiameter Orth[ι] A.mulVecLin =
       ⨆ k : {k // (fun i => A i k) ≠ 0}, ⨆ l : {l // (fun i => A i l) ≠ 0},
-        Orth[ι].projectiveEDist (fun i => A i k.1) (fun i => A i l.1) := by
+        Orth[ι].projectiveEDist (fun i => A i k.val) (fun i => A i l.val) := by
   classical
   let d : ℝ≥0∞ := ⨆ k : {k // (fun i => A i k) ≠ 0},
     ⨆ l : {l // (fun i => A i l) ≠ 0},
-      Orth[ι].projectiveEDist (fun i => A i k.1) (fun i => A i l.1)
+      Orth[ι].projectiveEDist (fun i => A i k.val) (fun i => A i l.val)
   change _ = d
   apply le_antisymm ?_ (iSup_le fun k => iSup_le fun l =>
     projectiveEDist_nonzero_cols_le_diameter A hA k.property l.property)

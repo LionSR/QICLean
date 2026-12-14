@@ -42,7 +42,7 @@ theorem leftMarginal_cutEnvVector {β : Type*} [Fintype β]
     leftMarginal (cutEnvVector D w) = partialTraceRight
         (ManyBody.cutOperator D (leftMarginal w)) := by
   ext x y
-  simp only [leftMarginal, mul_apply, conjTranspose_apply, schmidtCoeffMatrix_apply,
+  simp only [leftMarginal, Matrix.mul_apply, conjTranspose_apply, schmidtCoeffMatrix_apply,
     cutEnvVector_apply, partialTraceRight_apply, reindex_apply,
     submatrix_apply, Fintype.sum_prod_type]
 
@@ -80,7 +80,7 @@ theorem leftMarginal_stackVector {s : ℕ}
     leftMarginal (stackVector u) =
       ∑ i, vecMulVec (WithLp.ofLp (u i)) (star (WithLp.ofLp (u i))) := by
   ext x y
-  simp only [leftMarginal, mul_apply, conjTranspose_apply, schmidtCoeffMatrix_apply,
+  simp only [leftMarginal, Matrix.mul_apply, conjTranspose_apply, schmidtCoeffMatrix_apply,
     stackVector, Matrix.sum_apply, vecMulVec_apply, Pi.star_apply]
 
 /-- For an orthonormal basis of a subspace, the original stacked Gram

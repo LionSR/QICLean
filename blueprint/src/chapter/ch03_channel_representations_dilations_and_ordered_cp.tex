@@ -15,10 +15,11 @@ channel.
     \lean{stinespringV}
     \leanok
     Given possibly rectangular Kraus operators
-    $K_j:\C^{d_{\mathrm{in}}}\to\C^{d_{\mathrm{out}}}$, the
+    $(K_j)_{j\in J}$ with $K_j:\C^{d_{\mathrm{in}}}\to\C^{d_{\mathrm{out}}}$
+    indexed by an arbitrary finite set $J$ (in particular $J=\{0,\ldots,r-1\}$), the
     \emph{Stinespring matrix}
     $V:\C^{d_{\mathrm{in}}}\to
-       \C^{d_{\mathrm{out}}}\otimes\C^r$ is defined by
+       \C^{d_{\mathrm{out}}}\otimes\C^J$ is defined by
     \begin{align}
         V_{(i,j),k}
         &=(K_j)_{ik}.
@@ -32,27 +33,13 @@ channel.
     \lean{stinespringV_apply}
     \leanok
     \uses{def:stinespring_v}
-    For output index $i$, input index $k$, and $j\in\{0,\ldots,r-1\}$,
+    For output index $i$, input index $k$, and $j\in J$,
     $V_{(i,j),k}=(K_j)_{ik}$.
 \end{lemma}
 
-\begin{definition}[Stinespring matrix with a finite index set]
-    \label{def:stinespring_v_gen}
-    \lean{stinespringVGen}
-    \leanok
-    \uses{def:stinespring_v}
-    For a Kraus family $(K_j)_{j\in J}$ indexed by an arbitrary finite set
-    $J$, define $(V_J)_{(i,j),k}=(K_j)_{ik}$.
-\end{definition}
-
-\begin{lemma}[Entry formula for the finite-index Stinespring matrix]
-    \label{lem:stinespring_v_gen_apply}
-    \lean{stinespringVGen_apply}
-    \leanok
-    \uses{def:stinespring_v_gen}
-    The finite-index Stinespring matrix satisfies
-    $(V_J)_{(i,j),k}=(K_j)_{ik}$.
-\end{lemma}
+\begin{proof}\leanok
+    Evaluate the defining matrix at row $(i,j)$ and column $k$.
+\end{proof}
 
 \begin{theorem}[Stinespring Gram identity]\label{thm:stinespring_v_conjTranspose_mul}
     \lean{stinespringV_conjTranspose_mul}
@@ -65,6 +52,11 @@ channel.
         \label{eq:representations_stinespring_gram}
     \end{align}
 \end{theorem}
+
+\begin{proof}\leanok
+    In the matrix product, summing over the rows $(i,j)$ first over $i$
+    yields the entries of $K_j^\dagger K_j$. Summing over $j$ gives the identity.
+\end{proof}
 
 \begin{definition}[Local Stinespring matrix]\label{def:local_stinespring_v}
     \lean{localStinespringV}
@@ -196,10 +188,10 @@ channel.
 
 \begin{lemma}[The Stinespring matrix of a finite Kraus family]
     \label{lem:kraus_family_stinespring}
-    \lean{KrausFamily.stinespringVGen_conjTranspose_mul,
+    \lean{KrausFamily.stinespringV_conjTranspose_mul,
         KrausFamily.map_eq_partialTraceRight}
     \leanok
-    \uses{def:stinespring_v_gen, def:kraus_family, def:partial_trace}
+    \uses{def:stinespring_v, def:kraus_family, def:partial_trace}
     For a finite Kraus family $K$ with Stinespring matrix $V$, the matrix $V^\dagger V$ is
     the effect of $K$, and the map of $K$ is $\rho\mapsto\tr_\Omega(V\rho V^\dagger)$.
 \end{lemma}
@@ -745,7 +737,7 @@ a common dilation space.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{def:stinespring_v_gen,
+    \uses{def:stinespring_v,
         thm:cp_dominates_stinespring_contraction}
     First suppose that $d'>0$. Choose Kraus families for the maps $T_i$, and
     enumerate their disjoint union as
@@ -799,26 +791,6 @@ a common dilation space.
     positive-dimension assumption.
 \end{proof}
 
-\begin{corollary}[Square-algebra Radon--Nikodym theorem]
-    \label{cor:cp_radon_nikodym_of_stinespring_square}
-    \lean{IsCPMap.radon_nikodym_of_stinespring}
-    \leanok
-    \uses{thm:cp_radon_nikodym_of_stinespring}
-    Let $I$ be a nonempty finite set, and let
-    $T_i,T:\MN{D}\to\MN{D}$ be completely positive linear maps such that
-    $\sum_{i\in I}T_i=T$. If
-    $V:\C^D\to\C^D\otimes\C^r$ satisfies
-    $T(A)=V^\dagger(A\otimes\Id_r)V$, then there are positive semidefinite
-    operators $P_i\in\MN{r}$ satisfying
-    $\sum_{i\in I}P_i=\Id_r$ and
-    $T_i(A)=V^\dagger(A\otimes P_i)V$ for every $i\in I$ and $A\in\MN{D}$.
-\end{corollary}
-
-\begin{proof}\leanok
-    This is the specialization of
-    Theorem~\ref{thm:cp_radon_nikodym_of_stinespring} to $d'=d=D$.
-\end{proof}
-
 \begin{theorem}[Binary Radon--Nikodym theorem for CP maps]
     \label{thm:cp_exists_radon_nikodym}
     \lean{IsCPMap.exists_radon_nikodym}
@@ -836,14 +808,20 @@ a common dilation space.
     \end{align}
 \end{theorem}
 
+\begin{proof}\leanok
+    Concatenate the Kraus families of $T_1$ and $T_2$ and let $V$ be the
+    Stinespring matrix of the combined family. The coordinate projections
+    onto the two parts of the ancilla sum to the identity and select the
+    corresponding Kraus sums.
+\end{proof}
+
 \begin{remark}[Relation with Wolf's Radon--Nikodym theorem]
     \label{rem:cp_radon_nikodym_scope}
     % Source-faithful scope note: Wolf's statement is the finite-family
     % theorem relative to a supplied Stinespring dilation.
     Theorem~\ref{thm:cp_radon_nikodym_of_stinespring} is Wolf's rectangular
     finite-family theorem relative to a supplied Stinespring dilation.
-    Corollary~\ref{cor:cp_radon_nikodym_of_stinespring_square} records the
-    retained square-algebra API. The binary case in
+    The binary case in
     Theorem~\ref{thm:cp_exists_radon_nikodym} instead constructs a common
     dilation from the Kraus families of $T_1$ and $T_2$.
 \end{remark}
@@ -907,50 +885,35 @@ a common dilation space.
     ancilla factor.
 \end{proof}
 
-\begin{definition}[First environment embedding]
-    \label{def:first_env_embedding}
-    \lean{Matrix.firstEnvEmbedding}
-    \leanok
-    For $r\geq1$, let $W_0:\C^D\to\C^D\otimes\C^r$ be the isometry
-    $W_0x=x\otimes e_0$.
-\end{definition}
-
-\begin{lemma}[First environment embedding is an isometry]
-    \label{lem:first_env_embedding_conjTranspose_mul_self}
-    \lean{Matrix.firstEnvEmbedding_conjTranspose_mul_self}
-    \leanok
-    \uses{def:first_env_embedding}
-    The first-environment embedding satisfies $W_0^\dagger W_0=\Id$.
-\end{lemma}
-
-\begin{proof}\leanok
-\end{proof}
-
 \begin{theorem}[Open-system representation, unitary form]
     \label{thm:channel_exists_stinespring_open_system_unitary}
     \lean{IsChannel.exists_stinespring_open_system_unitary}
     \leanok
-    \uses{def:channel, def:partial_trace, def:first_env_embedding}
+    \uses{def:channel, def:partial_trace, def:fixed_environment_insertion}
     For $D\geq1$, every quantum channel $T$ on $\C^D$ admits an
     environment dimension $r\geq1$ and a unitary
     $U$ on $\C^D\otimes\C^r$ such that, for every matrix
     $\rho$ on $\C^D$,
     \begin{align}
         T(\rho)
-        &=\tr_E\!\left(UW_0\rho W_0^\dagger U^\dagger\right).
+        &=\tr_E\!\left(UJ_0\rho J_0^\dagger U^\dagger\right),
         \label{eq:representations_open_unitary}
     \end{align}
+    where $J_0:\C^D\to\C^D\otimes\C^r$, $J_0 x=x\otimes e_0$, is the
+    fixed pure-environment insertion of
+    Definition~\ref{def:fixed_environment_insertion}.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:channel_exists_stinespring_open_system_traceRight,
         lem:exists_unitary_mul_eq_of_gram_eq,
-        lem:first_env_embedding_conjTranspose_mul_self}
+        thm:fixed_environment_insertion}
     Take the isometric open-system representation
     $T(\rho)=\tr_E(V\rho V^\dagger)$. Since
-    $V^\dagger V=\Id=W_0^\dagger W_0$,
+    $V^\dagger V=\Id=J_0^\dagger J_0$ by
+    Theorem~\ref{thm:fixed_environment_insertion},
     Lemma~\ref{lem:exists_unitary_mul_eq_of_gram_eq}
-    gives a unitary $U$ with $V=UW_0$. Substituting this identity into the
+    gives a unitary $U$ with $V=UJ_0$. Substituting this identity into the
     partial trace formula gives (\ref{eq:representations_open_unitary}).
 \end{proof}
 
@@ -959,7 +922,6 @@ a common dilation space.
     \lean{Channel.openSystemInputEmbedding,
         Channel.openSystemInput,
         Channel.openSystemInput_eq_embedding,
-        Channel.openSystemPartialTrace,
         Channel.output_dimension_pos_of_isKrausCPTP,
         Channel.IsKrausCPTP.exists_openSystem_unitary}
     \leanok

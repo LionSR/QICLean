@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Analysis.Exponential.InvariantExponentialComparison
 import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
-import QICLean.Representation.Replica.GoodAuxiliaryLabelBound
+import QICLean.Representation.Replica.GoodAuxiliaryMarginal
 import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
 import QICLean.ManyBody.Replica.Label.GroupedLabelSymmetricSupport
 

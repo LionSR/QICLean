@@ -48,7 +48,7 @@ theorem isCompact_setOf_conjTranspose_mul_self_eq_one :
   rw [Metric.mem_closedBall, dist_zero_right]
   have hU' : Uᴴ * U = 1 := hU
   have h := congrFun (congrFun hU' j) j
-  rw [mul_apply, one_apply_eq] at h
+  rw [Matrix.mul_apply, Matrix.one_apply_eq] at h
   simp only [conjTranspose_apply] at h
   have hsum : ∑ k, ‖U k j‖ ^ 2 = 1 := by
     have : ∑ k, ((‖U k j‖ ^ 2 : ℝ) : ℂ) = 1 := by

@@ -517,7 +517,7 @@ theorem leftApply_trimProj_mem_prodExt {S : Submodule ℂ (EuclideanSpace ℂ (�
       toEuclideanLin (trimProj D ξ (fun i ↦ (bS i : _)) m)
         (WithLp.toLp 2 fun a ↦ w (a, b)) := by
     ext a
-    simp [leftApply, toEuclid, mul_apply, mulVec, dotProduct]
+    simp [leftApply, toEuclid, Matrix.mul_apply, mulVec, dotProduct]
   rw [hslice]
   have hcoe := congrArg (fun x : S ↦ (x : EuclideanSpace ℂ (∀ v, Fin (n v)))) hrep
   simp only [Submodule.coe_sum, Submodule.coe_smul] at hcoe
@@ -670,7 +670,7 @@ theorem schmidtRank_cutVector_trimmed_le (hD : Monotone D) (hξ : 0 < ξ)
   have hslice : toEuclideanLin Q (u i) =
       (WithLp.toLp 2 fun a ↦ leftApply Q ψ (a, i) : EuclideanSpace ℂ _) := by
     ext a
-    simp [ψ, stackVector, leftApply, toEuclid, mul_apply, Matrix.ofLp_toLpLin, mulVec,
+    simp [ψ, stackVector, leftApply, toEuclid, Matrix.mul_apply, Matrix.ofLp_toLpLin, mulVec,
       dotProduct]
   rw [hslice]
   refine le_trans (b := ξ ^ 2 * ((trimStep D ξ u k).rank : ℝ)) ?_ ?_

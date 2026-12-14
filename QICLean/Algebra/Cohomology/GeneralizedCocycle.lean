@@ -204,6 +204,6 @@ theorem card_nsmul_H2π_eq_zero [Fintype G] {X : Type} [MulAction G X]
     (F : groupCohomology.cocycles₂ (representation G X ℂˣ)) :
     Fintype.card G • groupCohomology.H2π (representation G X ℂˣ) F = 0 := by
   rw [← map_nsmul, groupCohomology.H2π_eq_zero_iff]
-  exact ⟨determinantCochain F.1, (nsmul_card_eq_d₁₂ F.2).symm⟩
+  exact ⟨determinantCochain F.val, (nsmul_card_eq_d₁₂ F.property).symm⟩
 
 end PermutationCochains

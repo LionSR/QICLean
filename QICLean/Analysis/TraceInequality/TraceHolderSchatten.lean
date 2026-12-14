@@ -229,15 +229,11 @@ private theorem trace_exp_re_nonneg {K : Matrix n n ℂ} (hK : K.IsHermitian) :
     0 ≤ (NormedSpace.exp K).trace.re :=
   (Complex.nonneg_iff.mp (posSemidef_exp hK).trace_nonneg).1
 
-private theorem HolderFactor.tr_nonneg {x : HolderFactor n} (hK : x.K.IsHermitian) :
-    0 ≤ x.tr :=
-  trace_exp_re_nonneg hK
-
 private theorem prod_tr_rpow_nonneg (L : List (HolderFactor n))
     (hK : ∀ x ∈ L, x.K.IsHermitian) : 0 ≤ (L.map fun x ↦ x.tr ^ x.w.re).prod :=
   List.prod_nonneg fun b hb ↦ by
     obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hb
-    exact Real.rpow_nonneg (HolderFactor.tr_nonneg (hK y hy)) _
+    exact Real.rpow_nonneg (trace_exp_re_nonneg (hK y hy)) _
 
 /-- **Base case.** If the first weight has real part one and all others real part zero, the
 trace is bounded by `∏ ‖B_j‖ · Tr e^{K_0}`. -/
@@ -265,12 +261,12 @@ private theorem norm_trace_le_of_re_eq_zero (x₀ : HolderFactor n) (R : List (H
   calc _ ≤ x₀.tr * ‖P * (x₀.B * U)‖ := (posSemidef_exp hK₀).norm_trace_mul_le _
     _ ≤ x₀.tr * (‖P‖ * ‖x₀.B * U‖) := by
         gcongr
-        · exact HolderFactor.tr_nonneg hK₀
+        · exact trace_exp_re_nonneg hK₀
         · exact norm_mul_le _ _
     _ ≤ _ := by
         rw [hBU]
         gcongr
-        exact HolderFactor.tr_nonneg hK₀
+        exact trace_exp_re_nonneg hK₀
 
 /-- **Merging.** A leading factor whose weight has real part zero merges with the next one,
 without increasing the bound. -/
@@ -440,7 +436,10 @@ private theorem norm_trace_le_of_interp (N : ℕ)
     have hF : Differentiable ℂ fun z ↦ ((Lz z).map HolderFactor.mat).prod := by
       simp only [hLz, List.map_cons, List.prod_cons, List.map_map, Function.comp_def]
       refine Differentiable.mul ?_ (differentiable_list_prod T _ fun x _ ↦ ?_)
-      all_goals exact (differentiable_const _).mul (differentiable_exp_smul_comp _ (by fun_prop))
+      · exact (differentiable_const x₀.B).mul
+          (differentiable_exp_smul_comp x₀.K (by dsimp [interpHead]; fun_prop))
+      · exact (differentiable_const x.B).mul
+          (differentiable_exp_smul_comp x.K (by dsimp [interpTail]; fun_prop))
     let tr := LinearMap.toContinuousLinearMap (traceLinearMap n ℂ ℂ)
     have htr : f = fun z ↦ tr (((Lz z).map HolderFactor.mat).prod) := by
       funext z
@@ -451,13 +450,16 @@ private theorem norm_trace_le_of_interp (N : ℕ)
     let G : ℝ → ℝ := fun s ↦ (1 : Matrix n n ℂ).trace.re *
       ((‖x₀.B‖ * ‖NormedSpace.exp ((s : ℂ) • x₀.K)‖) *
         (T.map fun x ↦ ‖x.B‖ * ‖NormedSpace.exp ((((1 - s) * (x.w.re / S) : ℝ) : ℂ) • x.K)‖).prod)
-    have hG : Continuous G := by
-      refine continuous_const.mul (Continuous.mul (continuous_const.mul ?_)
-        (continuous_list_prod _ fun x _ ↦ continuous_const.mul ?_))
-      · exact continuous_norm.comp
-          ((differentiable_exp_smul x₀.K).continuous.comp Complex.continuous_ofReal)
-      · exact continuous_norm.comp ((differentiable_exp_smul x.K).continuous.comp
-          (Complex.continuous_ofReal.comp (by fun_prop)))
+    have hHead : Continuous fun s : ℝ ↦ ‖x₀.B‖ * ‖NormedSpace.exp ((s : ℂ) • x₀.K)‖ :=
+      continuous_const.mul (continuous_norm.comp
+        ((differentiable_exp_smul x₀.K).continuous.comp Complex.continuous_ofReal))
+    have hTail (x : HolderFactor n) : Continuous fun s : ℝ ↦
+        ‖x.B‖ * ‖NormedSpace.exp ((((1 - s) * (x.w.re / S) : ℝ) : ℂ) • x.K)‖ :=
+      continuous_const.mul (continuous_norm.comp
+        ((differentiable_exp_smul x.K).continuous.comp
+          (Complex.continuous_ofReal.comp (by fun_prop))))
+    have hG : Continuous G :=
+      continuous_const.mul (hHead.mul (continuous_list_prod T fun x _ ↦ hTail x))
     obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_bound_of_continuousOn
       hG.continuousOn
     refine ⟨C, ?_⟩
@@ -490,12 +492,13 @@ private theorem norm_trace_le_of_interp (N : ℕ)
     obtain ⟨y, -, rfl⟩ := List.mem_map.1 hb; exact norm_nonneg _)
   have hQ0 : 0 ≤ Q := List.prod_nonneg fun b hb ↦ by
     obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hb
-    exact Real.rpow_nonneg (HolderFactor.tr_nonneg (hKT y hy)) _
-  have htr0 : 0 ≤ x₀.tr := HolderFactor.tr_nonneg hK₀
+    exact Real.rpow_nonneg (trace_exp_re_nonneg (hKT y hy)) _
+  have htr0 : 0 ≤ x₀.tr := trace_exp_re_nonneg hK₀
   have hPP : P ^ S * P ^ x₀.w.re = P := by
     rw [← Real.rpow_add' hP0 (by linarith), show S + x₀.w.re = 1 by linarith, Real.rpow_one]
   have hQS : Q ^ S = (T.map fun x ↦ x.tr ^ x.w.re).prod := by
-    rw [hQ, list_prod_map_rpow_rpow T _ _ (fun x hx ↦ HolderFactor.tr_nonneg (hKT x hx)) S]
+    rw [hQ, list_prod_map_rpow_rpow T _ _
+      (fun x hx ↦ show 0 ≤ x.tr from trace_exp_re_nonneg (hKT x hx)) S]
     congr 1
     exact List.map_congr_left fun x _ ↦ by rw [div_mul_cancel₀ _ hS.ne']
   rw [hSt, Real.mul_rpow hP0 hQ0, Real.mul_rpow hP0 htr0, hQS]
@@ -720,7 +723,7 @@ theorem norm_trace_list_prod_mul_le_of_posSemidef {m : ℕ} (B X : Fin m → Mat
       simp only [List.ofFn_eq_map]
       exact continuous_list_prod _ fun j _ ↦ by fun_prop
     exact continuous_norm.comp ((continuous_id.matrix_trace).comp hl)
-  have hG : Continuous G := continuous_const.mul (continuous_finsetProd _ fun j _ ↦
+  have hG : Continuous G := continuous_const.mul (continuous_finsetProd Finset.univ fun j _ ↦
     (hX j).isHermitian.continuous_schattenWeight_add_smul_one (hθ j))
   have hFG : ∀ ε : ℝ, 0 < ε → F ε ≤ G ε := fun ε hε ↦
     norm_trace_list_prod_mul_le_of_posDef B (fun j ↦ X j + ε • 1)

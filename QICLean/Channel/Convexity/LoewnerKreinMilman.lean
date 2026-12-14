@@ -166,15 +166,15 @@ theorem loewnerElem_denom_pos {u t : ℝ} (hu : u ∈ Set.Icc (0 : ℝ) 1) (ht :
   · nlinarith [hu.2]
 
 theorem continuous_loewnerElem_param (t : ℝ) :
-    Continuous (fun u : Set.Icc (0 : ℝ) 1 ↦ loewnerElem u.1 t) := by
+    Continuous (fun u : Set.Icc (0 : ℝ) 1 ↦ loewnerElem u.val t) := by
   by_cases ht : t ≤ 0
   · simp only [loewnerElem, ite_eq_left_iff.mpr (fun h ↦ absurd ht h)]
     exact continuous_const
   · have htpos : 0 < t := lt_of_not_ge ht
     simp only [loewnerElem, ite_eq_right_iff.mpr (fun h ↦ absurd h ht)]
-    refine continuous_const.div ?_ fun u ↦ (loewnerElem_denom_pos u.2 htpos).ne'
-    exact (continuous_const.sub continuous_subtype_val).add
-      (continuous_subtype_val.mul continuous_const)
+    refine continuous_const.div ?_ fun u ↦ (loewnerElem_denom_pos u.property htpos).ne'
+    exact (continuous_const.sub continuous_subtypeVal).add
+      (continuous_subtypeVal.mul continuous_const)
 
 private theorem isOperatorMonotoneOn_loewnerElem_Ioo {v : ℝ} (hv : v ∈ Set.Ioo (0 : ℝ) 1) :
     IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (loewnerElem v) := by
@@ -354,8 +354,9 @@ theorem eq_zero_of_opMon_zero_one {p : ℝ → ℝ}
     have hle0 : p t ≤ 0 := (div_nonpos_iff.mp hslope).elim (fun h ↦ by linarith) (fun h ↦ h.1)
     linarith
 
+set_option linter.longDeclaration false in
 private theorem extremePoints_loewnerSlice_subset :
-    loewnerSlice.extremePoints ℝ ⊆ Set.range (fun u : Set.Icc (0 : ℝ) 1 ↦ loewnerElem u.1) := by
+    loewnerSlice.extremePoints ℝ ⊆ Set.range (fun u : Set.Icc (0 : ℝ) 1 ↦ loewnerElem u.val) := by
   intro h hh_ext
   have hh : h ∈ loewnerSlice := hh_ext.1
   obtain ⟨hh_mon, hh0, hh1, hh_neg⟩ := hh
@@ -602,12 +603,12 @@ private theorem extremePoints_loewnerSlice_subset :
 probability measure on `[0, 1]`. -/
 theorem exists_loewnerElem_integral_of_mem_loewnerSlice {h : ℝ → ℝ} (hh : h ∈ loewnerSlice) :
     ∃ ν : ProbabilityMeasure (Set.Icc (0 : ℝ) 1),
-      ∀ t : ℝ, h t = ∫ u : Set.Icc (0 : ℝ) 1, loewnerElem u.1 t ∂(ν : Measure _) := by
+      ∀ t : ℝ, h t = ∫ u : Set.Icc (0 : ℝ) 1, loewnerElem u.val t ∂(ν : Measure _) := by
   let Φ : ProbabilityMeasure (Set.Icc (0 : ℝ) 1) → (ℝ → ℝ) :=
-    fun ν t ↦ ∫ u : Set.Icc (0 : ℝ) 1, loewnerElem u.1 t ∂(ν : Measure _)
+    fun ν t ↦ ∫ u : Set.Icc (0 : ℝ) 1, loewnerElem u.val t ∂(ν : Measure _)
   have hΦ_cont : Continuous Φ :=
     continuous_pi fun t ↦ ProbabilityMeasure.continuous_integral_continuousMap
-      (⟨fun u ↦ loewnerElem u.1 t, continuous_loewnerElem_param t⟩ :
+      (⟨fun u ↦ loewnerElem u.val t, continuous_loewnerElem_param t⟩ :
         C(Set.Icc (0 : ℝ) 1, ℝ))
   have hrange_closed : IsClosed (Set.range Φ) := by
     have hcomp : IsCompact (Set.range Φ) := by
@@ -619,24 +620,24 @@ theorem exists_loewnerElem_integral_of_mem_loewnerSlice {h : ℝ → ℝ} (hh : 
     let m₂ : Measure (Set.Icc (0 : ℝ) 1) := ENNReal.ofReal b • (ν₂ : Measure (Set.Icc (0 : ℝ) 1))
     let m : Measure (Set.Icc (0 : ℝ) 1) := m₁ + m₂
     have hm₁_fin : IsFiniteMeasure m₁ := ⟨by
-      simp only [m₁, Measure.smul_apply, smul_eq_mul, measure_univ, mul_one]
+      simp only [m₁, smul_apply, smul_eq_mul, measure_univ, mul_one]
       exact ENNReal.ofReal_lt_top⟩
     have hm₂_fin : IsFiniteMeasure m₂ := ⟨by
-      simp only [m₂, Measure.smul_apply, smul_eq_mul, measure_univ, mul_one]
+      simp only [m₂, smul_apply, smul_eq_mul, measure_univ, mul_one]
       exact ENNReal.ofReal_lt_top⟩
     have hm_prob : IsProbabilityMeasure m := ⟨by
-      simp only [m, m₁, m₂, Measure.add_apply, Measure.smul_apply, smul_eq_mul, measure_univ,
+      simp only [m, m₁, m₂, add_apply, smul_apply, smul_eq_mul, measure_univ,
         mul_one]
       rw [← ENNReal.ofReal_add ha hb, hab, ENNReal.ofReal_one]⟩
     refine ⟨⟨m, hm_prob⟩, ?_⟩
     ext t
     have hint : ∀ μ : Measure (Set.Icc (0 : ℝ) 1), IsFiniteMeasure μ →
-        Integrable (fun u : Set.Icc (0 : ℝ) 1 ↦ loewnerElem u.1 t) μ := fun μ _ ↦
+        Integrable (fun u : Set.Icc (0 : ℝ) 1 ↦ loewnerElem u.val t) μ := fun μ _ ↦
       (continuous_loewnerElem_param t).integrable_of_hasCompactSupport
         (HasCompactSupport.of_compactSpace _)
-    change ∫ u : Set.Icc (0 : ℝ) 1, loewnerElem u.1 t ∂m =
-      a * (∫ u : Set.Icc (0 : ℝ) 1, loewnerElem u.1 t ∂(ν₁ : Measure (Set.Icc (0 : ℝ) 1))) +
-      b * (∫ u : Set.Icc (0 : ℝ) 1, loewnerElem u.1 t ∂(ν₂ : Measure (Set.Icc (0 : ℝ) 1)))
+    change ∫ u : Set.Icc (0 : ℝ) 1, loewnerElem u.val t ∂m =
+      a * (∫ u : Set.Icc (0 : ℝ) 1, loewnerElem u.val t ∂(ν₁ : Measure (Set.Icc (0 : ℝ) 1))) +
+      b * (∫ u : Set.Icc (0 : ℝ) 1, loewnerElem u.val t ∂(ν₂ : Measure (Set.Icc (0 : ℝ) 1)))
     rw [integral_add_measure (hint m₁ hm₁_fin) (hint m₂ hm₂_fin),
       integral_smul_measure, integral_smul_measure,
       ENNReal.toReal_ofReal ha, ENNReal.toReal_ofReal hb]
@@ -646,8 +647,8 @@ theorem exists_loewnerElem_integral_of_mem_loewnerSlice {h : ℝ → ℝ} (hh : 
     obtain ⟨u, rfl⟩ := extremePoints_loewnerSlice_subset hg
     refine ⟨MeasureTheory.diracProba u, ?_⟩
     ext t
-    change ∫ x : Set.Icc (0 : ℝ) 1, loewnerElem x.1 t ∂(Measure.dirac u) = loewnerElem u.1 t
-    exact integral_dirac (fun x : Set.Icc (0 : ℝ) 1 ↦ loewnerElem x.1 t) u
+    change ∫ x : Set.Icc (0 : ℝ) 1, loewnerElem x.val t ∂(Measure.dirac u) = loewnerElem u.val t
+    exact integral_dirac (fun x : Set.Icc (0 : ℝ) 1 ↦ loewnerElem x.val t) u
   have hsub : loewnerSlice ⊆ Set.range Φ := by
     rw [← closure_convexHull_extremePoints isCompact_loewnerSlice convex_loewnerSlice]
     exact closure_minimal (convexHull_min hextr_sub hrange_conv) hrange_closed

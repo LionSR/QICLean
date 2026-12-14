@@ -61,7 +61,7 @@ theorem amplitudeDamping_apply {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) (X : M
   change (∑ i, amplitudeDampingKraus r i * X * (amplitudeDampingKraus r i)ᴴ) = _
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Fin.sum_univ_two, Matrix.mul_apply, Matrix.vecMul, dotProduct,
+    simp [Fin.sum_univ_two, Matrix.mul_apply,
       amplitudeDampingKraus] <;> ring_nf
   linear_combination X 1 1 * hs
 
@@ -211,8 +211,9 @@ theorem sSup_traceNormContractionRatios_amplitudeDamping {r : ℝ}
       plusQubit_orthogonal_minusQubit, hnorm.symm⟩
   have hub : ∀ t ∈ S, t ≤ 2 * r := by
     rintro t ⟨ψ, φ, hψ, hφ, horth, rfl⟩
-    have hh := (pureStateProj_posSemidef ψ).isHermitian.sub
-      (pureStateProj_posSemidef φ).isHermitian
+    have hh : (pureStateProj ψ - pureStateProj φ).IsHermitian :=
+      (Matrix.posSemidef_vecMulVec_self_star ψ).isHermitian.sub
+        (Matrix.posSemidef_vecMulVec_self_star φ).isHermitian
     have ht : (pureStateProj ψ - pureStateProj φ).trace = 0 := by
       have hp := (pureStateProj_mem_densityMatrices hψ).2
       have hq := (pureStateProj_mem_densityMatrices hφ).2
@@ -329,7 +330,7 @@ theorem positiveMapProjectiveDiameter_amplitudeDamping_eq_top {r : ℝ}
 amplitude is positive, despite the strictly contracting trace coefficient for `r < 1`. -/
 theorem positiveMapProjectiveDiameter_amplitudeDamping_pow_eq_top {r : ℝ}
     (hr : 0 < r) (hr₁ : r ≤ 1) (n : ℕ)
-    (h : ∀ X, X.PosSemidef → ((amplitudeDamping r ^ n) X).PosSemidef) :
+    (h : IsPositiveMap (amplitudeDamping r ^ n)) :
     positiveMapProjectiveDiameter (amplitudeDamping r ^ n) h = ⊤ := by
   generalize heq : amplitudeDamping r ^ n = T at h ⊢
   have heq' : T = amplitudeDamping (r ^ n) := heq.symm.trans (amplitudeDamping_pow hr.le hr₁ n)

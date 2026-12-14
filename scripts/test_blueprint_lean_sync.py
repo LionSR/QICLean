@@ -111,6 +111,18 @@ class MathlibSourceResolutionTests(unittest.TestCase):
                          ["Continuous.matrix_traceTypo"])
         self.assertEqual(len(report.leanok_but_missing), 1)
 
+    def test_fragment_declarations_are_counted(self) -> None:
+        self.write("blueprint/src/fragment/example.tex", "\n".join([
+            r"\begin{theorem}",
+            r"\lean{Owner.shared}\leanok",
+            r"\end{theorem}",
+        ]))
+        self.write("blueprint/lean_decls", "Owner.shared\n")
+        report = self.run_sync()
+        self.assertTrue(report.ok)
+        self.assertEqual([entry.lean_decl for entry in report.blueprint_entries],
+                         ["Owner.shared"])
+
     def test_external_lookup_does_not_accept_short_or_private_names(self) -> None:
         self.dependency()
         self.tags("Owner.nested", "Nested.hidden")

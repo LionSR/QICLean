@@ -174,7 +174,8 @@ The four equivalent reducibility conditions of
     \lean{HasInvariantCompression}\leanok
     \uses{def:is_nontrivial_projection_ch12, def:exp_semigroup_ch12}
     Condition~(3): there exists a nontrivial orthogonal projector $P$ such
-    that $e^{tL}(P\MN{D}P)\subseteq P\MN{D}P$ for all $t\ge0$.
+    that $e^{tL}(P\MN{D}P)\subseteq P\MN{D}P$ for all $t\ge0$. A quantum
+    dynamical semigroup satisfying this condition is called \emph{reducible}.
 \end{definition}
 
 \begin{definition}[Block-upper-triangular Lindblad form]
@@ -198,13 +199,6 @@ The four equivalent reducibility conditions of
         &=L(PXP).
         \label{eq:semigroup_generator_compression}
     \end{align}
-\end{definition}
-
-\begin{definition}[Reducible quantum dynamical semigroup]
-    \label{def:is_reducible_qds_ch12}
-    \lean{IsReducibleQDS}\leanok
-    \uses{def:has_invariant_compression}
-    A quantum dynamical semigroup is reducible if it has a nontrivial invariant compression.
 \end{definition}
 
 \begin{theorem}[Semigroup invariance implies generator invariance]
@@ -238,7 +232,7 @@ The four equivalent reducibility conditions of
 \begin{theorem}[Reducibility as a generator-level criterion]
     \label{thm:isReducibleQDS_iff_generator_preserves_compression_ch12}
     \lean{isReducibleQDS_iff_generator_preserves_compression}\leanok
-    \uses{def:is_reducible_qds_ch12, def:generator_preserves_compression_ch12}
+    \uses{def:has_invariant_compression, def:generator_preserves_compression_ch12}
     A quantum dynamical semigroup is reducible if and only if its generator preserves some
     nontrivial compression.
 \end{theorem}
@@ -322,7 +316,7 @@ The four equivalent reducibility conditions of
 
 \begin{theorem}[Invariant compression and triangular Lindblad data]
     \label{thm:wolf_prop_7_6_three_iff_four}
-    \lean{wolf_prop_7_6_three_implies_four, wolf_prop_7_6_four_implies_three}\leanok
+    \lean{wolf_prop_7_6_three_iff_four}\leanok
     \uses{def:has_invariant_compression,
         def:has_block_upper_triangular_lindblad, def:is_gksl_generator}
     For a GKSL generator $L$, the semigroup preserves a nontrivial
@@ -567,7 +561,7 @@ The four equivalent reducibility conditions of
 \begin{theorem}[No block-upper-triangular Lindblad form implies non-reducibility]
     \label{thm:not_isReducibleQDS_of_no_blockUpperTriangular_ch12}
     \lean{not_isReducibleQDS_of_no_blockUpperTriangular_lindblad}\leanok
-    \uses{def:is_reducible_qds_ch12, def:has_block_upper_triangular_lindblad,
+    \uses{def:has_invariant_compression, def:has_block_upper_triangular_lindblad,
         thm:hasBlockUpperTriangularLindblad_of_hasInvariantCompression_ch12}
     If a GKSL generator admits no block-upper-triangular Lindblad form, then the associated
     quantum dynamical semigroup is not reducible.
@@ -584,7 +578,7 @@ The four equivalent reducibility conditions of
     \label{thm:not_reducible_implies_faithful_relaxation}
     \lean{not_isReducibleQDS_iff_exists_irreducible_time,
         relaxation_and_simple_kernel_of_not_isReducibleQDS}\leanok
-    \uses{def:is_reducible_qds_ch12,
+    \uses{def:has_invariant_compression,
         def:qds_faithful_relaxation}
     For a GKSL generator $L$, the semigroup is not reducible if and only if
     $e^{t_0L}$ is irreducible for some $t_0>0$.  Consequently, a

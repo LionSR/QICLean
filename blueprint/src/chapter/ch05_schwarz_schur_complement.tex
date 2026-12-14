@@ -24,6 +24,21 @@
   printed statement of Wolf's Theorem~5.2.
 \end{theorem}
 
+\begin{proof}\leanok
+    Positivity forces both kernel inclusions by varying one coordinate
+    against a vector in the kernel of the other diagonal block.
+    Under $\ker(R)\subseteq\ker(Q)$, the quadratic form splits as the form
+    of $P-QR^+Q^\dagger$ on the first coordinate and the form of $R$ on
+    the second coordinate shifted by $R^+Q^\dagger$ applied to the first.
+    This gives the second criterion. With both kernel inclusions, restrict
+    to the supports of $P$ and $R$ and conjugate by their inverse square
+    roots there. The diagonal blocks become identities and the off-diagonal
+    block is $K$. Completing the square gives positivity exactly when
+    $K^\dagger K\leq\Id$. Without the inclusion at $P$, the scalar example
+    $P=0$, $Q=R=1$ has $K=0$ but the original block form takes a negative
+    value on $(1,-1)$.
+\end{proof}
+
 \begin{definition}[Block matrix]\label{def:blockMatrix}
   \lean{SchurComplement.blockMatrix}
   \leanok
@@ -38,6 +53,11 @@
   If $P$ and $R$ are Hermitian, then the block matrix
   $\begin{pmatrix} P & Q \\ Q^\dagger & R \end{pmatrix}$ is Hermitian.
 \end{lemma}
+
+\begin{proof}\leanok
+    Taking the adjoint exchanges the off-diagonal blocks and takes the
+    adjoint of each diagonal block. This leaves the displayed matrix fixed.
+\end{proof}
 
 \begin{definition}[Schur complement]\label{def:schurComplement}
   \lean{SchurComplement.schurComplement}

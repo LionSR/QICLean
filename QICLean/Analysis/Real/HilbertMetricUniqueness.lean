@@ -296,6 +296,7 @@ private theorem projectiveEDist_ne_top_of_mem_interior
     ⟨lowerRatio_pos_of_mem_interior hC hu (interior_subset hv) hv₀,
      lowerRatio_pos_of_mem_interior hC hv (interior_subset hu) hu₀⟩
 
+set_option linter.longDeclaration false in
 /-- **Wolf Theorem 8.19 (Uniqueness of Hilbert's projective metric), first part**:
 on the interior of a proper cone in a finite-dimensional real normed space, if
 every strictly positive linear map is a uniform strict contraction for an

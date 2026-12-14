@@ -527,7 +527,7 @@ theorem exists_replicaPinnedLeaf_expectation_le {t : ℝ} (ht : 0 < t) :
     have hb' : b = p ^ 6 * e ^ 4 := by dsimp [b, a]; ring
     rw [hb', mul_pow, ← pow_mul, ← pow_mul]
     dsimp only [p, e]
-    rw [← Real.rpow_mul_natCast (by positivity), ← Real.exp_nat_mul]
+    rw [← Real.rpow_mul_natCast (by positivity), ← Real.exp_natCast_mul]
     congr 1 <;> congr 1 <;> push_cast <;> ring
   calc
     (inner ℂ φ (toEuclideanLin l.prod φ)).re ≤

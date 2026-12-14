@@ -3,6 +3,7 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Matrix.Spectrum
@@ -153,7 +154,7 @@ theorem densityMatrices_isCompact :
     IsCompact (densityMatrices D) := by
   have : ProperSpace (Matrix (Fin D) (Fin D) ℂ) := FiniteDimensional.proper_rclike ℂ _
   exact Metric.isCompact_of_isClosed_isBounded
-    (Matrix.posSemidef_is_closed.inter (isClosed_eq continuous_id.matrix_trace continuous_const))
+    (isClosed_setOfPred_posSemidef.inter (isClosed_eq continuous_id.matrix_trace continuous_const))
     ((posSemidef_trace_bounded_isBounded 1).subset fun _ ⟨h1, h2⟩ => ⟨h1, by rw [h2]; simp⟩)
 
 /-- The set of density matrices is convex.
@@ -218,11 +219,6 @@ def AreOrthogonal (ψ φ : Fin D → ℂ) : Prop :=
 @[simp] lemma trace_pureStateProj (ψ : Fin D → ℂ) :
     (pureStateProj ψ).trace = ψ ⬝ᵥ (fun p => star (ψ p)) := by
   simp [pureStateProj, trace_vecMulVec]
-
-/-- Every pure-state projector is positive semidefinite. -/
-lemma pureStateProj_posSemidef (ψ : Fin D → ℂ) :
-    (pureStateProj ψ).PosSemidef := by
-  exact posSemidef_vecMulVec_self_star ψ
 
 /-- Every column of the eigenvector unitary of a Hermitian matrix is a unit vector. -/
 lemma eigenvectorUnitary_isUnitVector {A : Matrix (Fin D) (Fin D) ℂ}

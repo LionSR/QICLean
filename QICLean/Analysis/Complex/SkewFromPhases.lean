@@ -199,8 +199,9 @@ theorem re_deriv_eq_zero_of_symm {f : ℂ → ℂ} (hf : Differentiable ℂ f)
       convert this using 1
       · funext x; push_cast; ring
       · simp
-    have := ((hf (-((0 : ℝ) : ℂ))).hasDerivAt).comp (0 : ℝ) hn
-    simpa [Function.comp_def] using this
+    have hf₀ : HasDerivAt f D (-(↑(0 : ℝ)) : ℂ) := by
+      simpa [D] using (hf 0).hasDerivAt
+    simpa [Function.comp_def] using hf₀.comp (h := fun x : ℝ => -(x : ℂ)) (0 : ℝ) hn
   have h2 : HasDerivAt (fun x : ℝ => conj (f (x : ℂ))) (conj D) 0 := by
     have := ((hf ((0 : ℝ) : ℂ)).hasDerivAt).comp_ofReal
     have h3 := HasDerivAt.star this
@@ -412,8 +413,7 @@ theorem norm_sub_re_le_of_phase_bounds {f : ℂ → ℂ} (hf : Differentiable �
         nlinarith [sq_nonneg (8 * Real.pi ^ 2 * t ^ 2 * R ^ 2)]
       linarith
   -- assemble
-  have hRe : (f t).re = p + Rm.re := by
-    rw [hft]; simp [hReD]
+  have hRe : (f t).re = p + Rm.re := by rw [hft]; simp [hReD]
   have hnorm : ‖f t‖ ≤ ‖(p : ℂ) + t * D‖ + ‖Rm‖ := by rw [hft]; exact norm_add_le _ _
   have hRmre : -‖Rm‖ ≤ Rm.re := by
     have := abs_re_le_norm Rm; linarith [neg_abs_le Rm.re]

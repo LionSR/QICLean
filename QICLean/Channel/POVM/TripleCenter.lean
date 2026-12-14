@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Analysis.Optimization.ProbabilityTripleCenter
 import QICLean.Channel.POVM.TraceMemory
+import QICLean.Channel.TraceNormContractivity
 
 /-!
 # Optimal replacement for three-outcome measurement readout

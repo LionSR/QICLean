@@ -330,24 +330,24 @@ theorem splitSkewBoundAt : SplitSkewBoundAt.{u} (1 / 8) splitSkewConst 4 := by
   set S : ℕ → Type _ := fun k => {ρ : Matrix (Config k fun v => Fin (n v))
     (Config k fun v => Fin (n v)) ℂ // ρ.PosSemidef ∧ ρ.trace = 1 ∧
       symProj (copyPerm (∀ v, Fin (n v)) k) * ρ = ρ}
-  have hmain : ∀ k (ρ : S k), 0 ≤ main k ρ.1 := fun k ρ => by
+  have hmain : ∀ k (ρ : S k), 0 ≤ main k ρ.val := fun k ρ => by
     have hD1 := one_le_logDim (n := n) D
-    have := TensorPower.realCoherentIntegral_nonneg (k := k) (TransportData.base n) ρ.2.1
+    have := TensorPower.realCoherentIntegral_nonneg (k := k) (TransportData.base n) ρ.property.1
       (f := fun θ => splitBandEta n π D ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ))
       fun θ => rpow_one_div_eight_nonneg _
     have := skewConst_nonneg
     have : 0 ≤ logDim n D ^ (4 : ℝ) := Real.rpow_nonneg (by linarith) _
     positivity
   obtain ⟨r, hr, hle⟩ := exists_tendsto_zero_forall_le
-    (fun k (ρ : S k) => (ρ.1 * M k).trace.re - main k ρ.1)
+    (fun k (ρ : S k) => (ρ.val * M k).trace.re - main k ρ.val)
     (fun k => ⟨‖M k * symProj (copyPerm (∀ v, Fin (n v)) k)‖, fun ρ => by
-      have h1 := (Complex.re_le_norm _).trans (norm_trace_mul_le_of_symmetric ρ.2.1 ρ.2.2.1
-        (permOp_mul_of_symProj_mul ρ.2.2.2) (M k))
+      have h1 := (Complex.re_le_norm _).trans (norm_trace_mul_le_of_symmetric ρ.prop.1 ρ.prop.2.1
+        (permOp_mul_of_symProj_mul ρ.property.2.2) (M k))
       linarith [hmain k ρ]⟩)
     (fun ε hε => by
       filter_upwards [eventually_re_trace_skewSquare_le hπ h0 h1 hh hsplit ht0 hsmall hε]
         with k hk ρ
-      linarith [hk ρ.1 ρ.2.1 ρ.2.2.1 ρ.2.2.2])
+      linarith [hk ρ.val ρ.property.1 ρ.property.2.1 ρ.property.2.2])
   exact ⟨r, hr, fun k ρ hρ htr hs => by linarith [hle k ⟨ρ, hρ, htr, hs⟩]⟩
 
 /-- **Lemma 6.4 at a split leaf** (`05-replicas.tex`, display `replicas:skew-bound`,

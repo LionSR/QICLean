@@ -62,7 +62,7 @@ noncomputable def placeSplit (ι : Fin m ↪ Fin k) :
     refine Prod.ext (funext fun j => ?_) (funext fun i => ?_)
     · simp only [Function.comp_apply, Set.mem_range_self, dite_true]
       rw [Equiv.ofInjective_symm_apply]
-    · simp only [i.2, dite_false]
+    · simp only [i.property, dite_false]
 
 @[simp]
 theorem placeSplit_apply_fst (ι : Fin m ↪ Fin k) (x : Fin k → Ω) :
@@ -97,7 +97,7 @@ theorem placeOp_apply (ι : Fin m ↪ Fin k) (G : Matrix (Fin m → Ω) (Fin m �
     (x y : Fin k → Ω) :
     placeOp ι G x y = G (x ∘ ι) (y ∘ ι) * if (placeSplit ι x).2 = (placeSplit ι y).2 then 1
       else 0 := by
-  simp [placeOp, kroneckerMap_apply, one_apply]
+  simp [placeOp, kroneckerMap_apply, Matrix.one_apply]
 
 omit [Fintype Ω] in
 theorem placeOp_one (ι : Fin m ↪ Fin k) : placeOp ι (1 : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) = 1 := by
@@ -185,7 +185,7 @@ theorem injectionSwap_mul_self (ι : Fin m ↪ Fin k) : injectionSwap ι * injec
 theorem trace_mul_permOp {G X : Type*} [Group G] [Fintype X] [DecidableEq X]
     (φ : G →* Equiv.Perm X) (M : Matrix X X ℂ) (g : G) :
     (M * permOp φ g).trace = ∑ x, M x (φ g x) := by
-  simp only [trace, diag_apply, mul_apply, permOp_apply_apply, mul_ite, mul_one, mul_zero]
+  simp only [trace, diag_apply, Matrix.mul_apply, permOp_apply_apply, mul_ite, mul_one, mul_zero]
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [Finset.sum_ite_eq Finset.univ (φ g x)]
   simp
@@ -221,11 +221,11 @@ theorem trace_kronecker_mul_injectionSwap (ι : Fin m ↪ Fin k)
   rw [← (splitCopies k m).symm.sum_comp]
   simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, Equiv.apply_symm_apply,
     splitCopies_copyPerm_injectionSwap, kroneckerMap_apply, Fintype.sum_prod_type]
-  simp only [trace, diag_apply, mul_apply]
+  simp only [trace, diag_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun u _ => ?_
   rw [← (placeSplit ι).symm.sum_comp, Fintype.sum_prod_type]
   simp only [placeOp, reindex_apply, submatrix_apply, Equiv.symm_symm, Equiv.apply_symm_apply,
-    kroneckerMap_apply, one_apply, mul_ite, mul_one, mul_zero]
+    kroneckerMap_apply, Matrix.one_apply, mul_ite, mul_one, mul_zero]
   refine Finset.sum_congr rfl fun w _ => ?_
   rw [Finset.sum_ite_eq' Finset.univ]
   simp

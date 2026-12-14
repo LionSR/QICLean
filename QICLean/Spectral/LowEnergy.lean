@@ -10,6 +10,9 @@ Authors: QICLean contributors
 
 import QICLean.Spectral.LowEnergy.Basis
 import QICLean.Spectral.LowEnergy.ChebyshevViability
+import QICLean.Spectral.LowEnergy.ChebyshevViability.ActualCluster
+import QICLean.Spectral.LowEnergy.ChebyshevViability.PolynomialFamily
+import QICLean.Spectral.LowEnergy.ChebyshevViability.SoftWindow
 import QICLean.Spectral.LowEnergy.Cluster
 import QICLean.Spectral.LowEnergy.Coordinates
 import QICLean.Spectral.LowEnergy.DominantEigenvector

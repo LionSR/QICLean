@@ -465,7 +465,7 @@ the scalar two-cochain held fixed as in arXiv:2203.12563, line 761. -/
 def solutionSetoid (ω : G × G × G → ℂˣ) :
     Setoid {F : G × G → representation G X ℂˣ //
       groupCohomology.d₂₃ (representation G X ℂˣ) F = constCochain (G := G) (X := X) ω} where
-  r F₁ F₂ := F₁.1 - F₂.1 ∈ groupCohomology.coboundaries₂ (representation G X ℂˣ)
+  r F₁ F₂ := F₁.val - F₂.val ∈ groupCohomology.coboundaries₂ (representation G X ℂˣ)
   iseqv :=
     ⟨fun F ↦ by simpa only [sub_self] using (groupCohomology.coboundaries₂ _).zero_mem,
      fun h ↦ by simpa only [neg_sub] using (groupCohomology.coboundaries₂ _).neg_mem h,
@@ -484,7 +484,7 @@ equality of classes is identified with `H²(H, ℂˣ)` by `Setoid.quotientKerEqu
 private noncomputable def cocycleClass
     (ψ : {ψ : ScalarCocycle (MulAction.stabilizer G x₀) // groupCohomology.IsMulCocycle₂ ψ}) :
     groupCohomology.H2 (Rep.ofMulDistribMulAction (MulAction.stabilizer G x₀) ℂˣ) :=
-  groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂ ψ.2)
+  groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂ ψ.property)
 
 private theorem cocycleClass_surjective :
     Function.Surjective (cocycleClass (G := G) (x₀ := x₀)) := fun a ↦ by
@@ -493,8 +493,8 @@ private theorem cocycleClass_surjective :
 
 private theorem cocycleClass_eq_iff
     (ψ₁ ψ₂ : {ψ : ScalarCocycle (MulAction.stabilizer G x₀) // groupCohomology.IsMulCocycle₂ ψ}) :
-    cocycleClass ψ₁ = cocycleClass ψ₂ ↔ groupCohomology.IsMulCoboundary₂ (ψ₁.1 / ψ₂.1) :=
-  H2π_eq_iff_isMulCoboundary₂_div ψ₁.2 ψ₂.2
+    cocycleClass ψ₁ = cocycleClass ψ₂ ↔ groupCohomology.IsMulCoboundary₂ (ψ₁.val / ψ₂.val) :=
+  H2π_eq_iff_isMulCoboundary₂_div ψ₁.property ψ₂.property
 
 /-- Stabilizer cocycles modulo equality of classes, identified with `H²(H, ℂˣ)`. -/
 private noncomputable def quotientEquivH2 :
@@ -517,8 +517,8 @@ private noncomputable def concreteH2EquivSolutionClasses (K : StabilizerRepresen
       Quotient (solutionSetoid (X := X) ω) :=
   Equiv.ofBijective
     (Quotient.map (sa := Setoid.ker cocycleClass) (sb := solutionSetoid ω)
-      (fun ψ ↦ ⟨F₀ + K.inducedLSymbol ψ.1, by
-        rw [map_add, hF₀, K.inducedLSymbol_mem_cocycles₂ ψ.2, add_zero]⟩)
+      (fun ψ ↦ ⟨F₀ + K.inducedLSymbol ψ.val, by
+        rw [map_add, hF₀, K.inducedLSymbol_mem_cocycles₂ ψ.property, add_zero]⟩)
       (fun _ _ h ↦ (K.add_inducedLSymbol_sub_mem_coboundaries₂_iff F₀ _ _).2
         ((cocycleClass_eq_iff _ _).1 h)))
     ⟨by
@@ -528,9 +528,9 @@ private noncomputable def concreteH2EquivSolutionClasses (K : StabilizerRepresen
     by
       rintro ⟨F⟩
       obtain ⟨ψ, hψ, hcob⟩ :=
-        (K.d₂₃_eq_const_iff_exists_sub_add_inducedLSymbol_mem_coboundaries₂ hF₀ F.1).1 F.2
+        (K.d₂₃_eq_const_iff_exists_sub_add_inducedLSymbol_mem_coboundaries₂ hF₀ F.val).1 F.property
       refine ⟨Quotient.mk _ ⟨ψ, hψ⟩, Quotient.sound ?_⟩
-      change (F₀ + K.inducedLSymbol ψ) - F.1 ∈
+      change (F₀ + K.inducedLSymbol ψ) - F.val ∈
         groupCohomology.coboundaries₂ (representation G X ℂˣ)
       simpa only [neg_sub] using (groupCohomology.coboundaries₂ _).neg_mem hcob⟩
 
@@ -543,16 +543,16 @@ private noncomputable def solutionAction (K : StabilizerRepresentatives G X x₀
       Quotient (solutionSetoid (X := X) ω) → Quotient (solutionSetoid (X := X) ω) :=
   Quotient.map₂ (sa := Setoid.ker cocycleClass) (sb := solutionSetoid ω)
     (sc := solutionSetoid ω)
-    (fun ψ F ↦ ⟨F.1 + K.inducedLSymbol ψ.1, by
-      rw [map_add, F.2, K.inducedLSymbol_mem_cocycles₂ ψ.2, add_zero]⟩)
+    (fun ψ F ↦ ⟨F.val + K.inducedLSymbol ψ.val, by
+      rw [map_add, F.property, K.inducedLSymbol_mem_cocycles₂ ψ.property, add_zero]⟩)
     (by
       rintro ψ₁ ψ₂ hψ F₁ F₂ hF
-      have hψ' := (K.isMulCoboundary₂_div_iff_inducedLSymbol_sub_mem_coboundaries₂ ψ₁.1 ψ₂.1).1
+      have hψ' := (K.isMulCoboundary₂_div_iff_inducedLSymbol_sub_mem_coboundaries₂ ψ₁.val ψ₂.val).1
         ((cocycleClass_eq_iff _ _).1 hψ)
-      change (F₁.1 + K.inducedLSymbol ψ₁.1) - (F₂.1 + K.inducedLSymbol ψ₂.1) ∈
+      change (F₁.val + K.inducedLSymbol ψ₁.val) - (F₂.val + K.inducedLSymbol ψ₂.val) ∈
         groupCohomology.coboundaries₂ (representation G X ℂˣ)
-      have heq : (F₁.1 + K.inducedLSymbol ψ₁.1) - (F₂.1 + K.inducedLSymbol ψ₂.1) =
-          (F₁.1 - F₂.1) + (K.inducedLSymbol ψ₁.1 - K.inducedLSymbol ψ₂.1) := by abel
+      have heq : (F₁.val + K.inducedLSymbol ψ₁.val) - (F₂.val + K.inducedLSymbol ψ₂.val) =
+          (F₁.val - F₂.val) + (K.inducedLSymbol ψ₁.val - K.inducedLSymbol ψ₂.val) := by abel
       rw [heq]
       exact (groupCohomology.coboundaries₂ _).add_mem hF hψ')
 
@@ -593,12 +593,12 @@ noncomputable def solutionAddAction (K : StabilizerRepresentatives G X x₀)
     obtain ⟨α, rfl⟩ := cocycleClass_surjective a
     obtain ⟨β, rfl⟩ := cocycleClass_surjective b
     induction c using Quotient.ind with | _ F =>
-    have hαβ : groupCohomology.IsMulCocycle₂ (α.1 * β.1) := by
+    have hαβ : groupCohomology.IsMulCocycle₂ (α.val * β.val) := by
       apply (isMulCocycle₂_iff _).mpr
       intro g h k
       simp only [Pi.mul_apply]
-      rw [mul_mul_mul_comm, (isMulCocycle₂_iff _).mp α.2 g h k,
-        (isMulCocycle₂_iff _).mp β.2 g h k, mul_mul_mul_comm]
+      rw [mul_mul_mul_comm, (isMulCocycle₂_iff _).mp α.property g h k,
+        (isMulCocycle₂_iff _).mp β.property g h k, mul_mul_mul_comm]
     have hadd : cocycleClass α + cocycleClass β = cocycleClass ⟨_, hαβ⟩ := by
       rw [cocycleClass, cocycleClass, cocycleClass, ← map_add]
       rfl
@@ -650,7 +650,7 @@ theorem h2EquivSolutionClasses_apply (K : StabilizerRepresentatives G X x₀)
     K.h2EquivSolutionClasses hF₀ a = a +ᵥ Quotient.mk (solutionSetoid ω) ⟨F₀, hF₀⟩ := by
   let _ := K.solutionAddAction ω
   obtain ⟨ψ, rfl⟩ := cocycleClass_surjective a
-  rw [cocycleClass, h2EquivSolutionClasses_H2π (hψ := ψ.2)]
+  rw [cocycleClass, h2EquivSolutionClasses_H2π (hψ := ψ.property)]
   change _ = K.solutionAction (quotientEquivH2.symm (cocycleClass ψ)) _
   rw [quotientEquivH2_symm_cocycleClass]
   rfl
@@ -669,8 +669,8 @@ theorem existsUnique_vadd_eq (K : StabilizerRepresentatives G X x₀)
       a +ᵥ c₁ = c₂ := by
   let _ := K.solutionAddAction ω
   induction c₁ using Quotient.ind with | _ F₀ =>
-  simp only [← K.h2EquivSolutionClasses_apply F₀.2]
-  exact (K.h2EquivSolutionClasses F₀.2).bijective.existsUnique c₂
+  simp only [← K.h2EquivSolutionClasses_apply F₀.property]
+  exact (K.h2EquivSolutionClasses F₀.property).bijective.existsUnique c₂
 
 end GroupCohomology
 

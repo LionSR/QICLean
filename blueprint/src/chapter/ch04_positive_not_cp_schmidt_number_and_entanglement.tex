@@ -130,25 +130,6 @@ in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
     positive semidefinite matrices is positive semidefinite.
 \end{proof}
 
-\begin{theorem}[Square-map compatibility form of the only-if direction]
-    \label{thm:has_schmidt_number_le_tensor_map_id_general}
-    \lean{Matrix.HasSchmidtNumberLE.tensorMapId_posSemidef_general}
-    \leanok
-    \uses{def:has_schmidt_number_le, def:tensor_map_id, def:k_positive_map,
-        thm:has_schmidt_number_le_tensor_map_id}
-    On $\MN{d}\otimes\MN{d'}$, with no relation imposed between the two factors, a
-    state of Schmidt number at most $n$ satisfies $(T\otimes\id)(\rho)\ge 0$ for
-    every $n$-positive endomorphism $T$ of $\MN{d}$. This compatibility declaration
-    is the specialization of Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id}
-    used by the reduction criterion below.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    Apply Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id} with output dimension
-    $r=d$ and bystander dimension $k=d'$.
-\end{proof}
-
 \begin{theorem}[Reduction step from the Schmidt-number premise]
     \label{thm:has_schmidt_number_le_tensor_map_id_t_eta}
     \lean{Matrix.HasSchmidtNumberLE.tensorMapId_tEta_posSemidef}
@@ -174,7 +155,7 @@ in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
         Matrix.reductionCriterion_right_of_hasSchmidtNumberLE_general}
     \leanok
     \uses{def:has_schmidt_number_le, def:t_eta,
-        thm:has_schmidt_number_le_tensor_map_id_general, thm:reduction_criterion}
+        thm:has_schmidt_number_le_tensor_map_id, thm:reduction_criterion}
     On a general bipartite system $\MN{d}\otimes\MN{d'}$, a state of Schmidt number at
     most $n$ satisfies the reduction criterion
     \begin{align}

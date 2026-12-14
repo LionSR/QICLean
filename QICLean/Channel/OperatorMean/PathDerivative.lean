@@ -74,7 +74,7 @@ theorem uniqueDiffWithinAt_hermitianSet {A : Matrix n n ℂ} (hA : A.IsHermitian
     have hM : M = (1 / 2 : ℂ) • (M + Mᴴ) + Complex.I • ((-Complex.I / 2) • (M - Mᴴ)) := by
       rw [smul_smul]
       ext i j
-      simp only [add_apply, smul_apply, sub_apply, smul_eq_mul]
+      simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul]
       ring_nf
       rw [Complex.I_sq]
       ring
@@ -92,8 +92,10 @@ theorem differentiableWithinAt_rpow_neg_half {A : Matrix n n ℂ} (hA : A.PosDef
       (hermitianSet n) A :=
     (hasFDerivWithinAt_rpow_Icc hA ⟨by norm_num, by norm_num⟩).differentiableWithinAt
   have h2 : DifferentiableWithinAt ℂ (fun X : Matrix n n ℂ => Ring.inverse (X ^ (1 / 2 : ℝ)))
-      (hermitianSet n) A :=
-    (differentiableAt_inverse (hA.rpow (1 / 2)).isUnit).comp_differentiableWithinAt A h1
+      (hermitianSet n) A := by
+    have hInv : DifferentiableAt ℂ (Ring.inverse : Matrix n n ℂ → Matrix n n ℂ)
+        (A ^ (1 / 2 : ℝ)) := differentiableAt_inverse (hA.rpow (1 / 2)).isUnit
+    exact hInv.comp_differentiableWithinAt A h1
   refine h2.congr_of_eventuallyEq ?_ ?_
   · filter_upwards [eventually_posDef_nhdsWithin hA] with X hX
     rw [← Matrix.nonsing_inv_eq_ringInverse, Matrix.inv_eq_left_inv (hX.rpow_neg_mul_rpow _)]
@@ -128,8 +130,11 @@ theorem differentiableWithinAt_geomMean {A B : Matrix n n ℂ} (hA : A.PosDef) (
   have hpow : DifferentiableWithinAt ℂ
       (fun x : Matrix n n ℂ × Matrix n n ℂ =>
         (x.1 ^ (-(1 / 2) : ℝ) * x.2 * x.1 ^ (-(1 / 2) : ℝ)) ^ r)
-      (hermitianSet n ×ˢ hermitianSet n) (A, B) :=
-    ((hasFDerivWithinAt_rpow_Icc (hA.whiten hB) hr).differentiableWithinAt).comp (A, B) hmid hmaps
+      (hermitianSet n ×ˢ hermitianSet n) (A, B) := by
+    have hout : DifferentiableWithinAt ℂ (fun X : Matrix n n ℂ ↦ X ^ r)
+        (hermitianSet n) (A ^ (-(1 / 2) : ℝ) * B * A ^ (-(1 / 2) : ℝ)) :=
+      (hasFDerivWithinAt_rpow_Icc (hA.whiten hB) hr).differentiableWithinAt
+    exact hout.comp (A, B) hmid hmaps
   exact (hs.mul hpow).mul hs
 
 /-- **Joint derivative of the weighted geometric mean** within the Hermitian matrices: the sum
@@ -200,6 +205,17 @@ theorem geomMean_rpow_self {C : Matrix n n ℂ} (hC : C.PosDef) (δ p : ℝ) :
   rw [geomMean, hmid, hC.rpow_rpow, hC.rpow_rpow, hC.rpow_mul_rpow, hC.rpow_mul_rpow]
   congr 1; ring
 
+private theorem hasDerivAt_rpow_affine {C : Matrix n n ℂ} (hC : C.PosDef) (p : ℝ) :
+    HasDerivAt (fun δ : ℝ ↦ C ^ (δ * (1 - p) + p)) ((1 - p) • (C ^ p * CFC.log C)) 0 := by
+  let f : ℝ → ℝ := fun δ ↦ δ * (1 - p) + p
+  have hf : HasDerivAt f (1 - p) 0 := by
+    simpa only [one_mul] using ((hasDerivAt_id' (0 : ℝ)).mul_const (1 - p)).add_const p
+  have h0 : f 0 = p := by simp [f]
+  have hpow : HasDerivAt (fun q : ℝ ↦ C ^ q) (C ^ p * CFC.log C) (f 0) := by
+    rw [h0]
+    exact hC.hasDerivAt_rpow_exponent p
+  exact hpow.scomp 0 hf
+
 /-- **The old-child derivative in the direction `A^{1/2} log C A^{1/2}`**
 (`06-transport.tex` lines 448--458): it is `(1 - p)` times the parameter derivative. -/
 theorem geomMeanDerivLeft_sandwich_log {A B : Matrix n n ℂ} (hA : A.PosDef) (hB : B.PosDef)
@@ -239,14 +255,9 @@ theorem geomMeanDerivLeft_sandwich_log {A B : Matrix n n ℂ} (hA : A.PosDef) (h
     have := geomMean_star_conj (hC.rpow δ) hC hS.isUnit p
     rw [hSs, hSB, geomMean_rpow_self hC] at this
     exact this
-  have he : HasDerivAt (fun δ : ℝ => δ * (1 - p) + p) (1 * (1 - p)) 0 :=
-    ((hasDerivAt_id' (0 : ℝ)).mul_const _).add_const _
   have h2 : HasDerivAt (fun δ => S * C ^ (δ * (1 - p) + p) * S)
-      (S * ((1 - p) • (C ^ p * CFC.log C)) * S) 0 := by
-    have hg := hC.hasDerivAt_rpow_exponent ((fun δ : ℝ => δ * (1 - p) + p) 0)
-    have := hg.scomp 0 he
-    simp only [zero_mul, zero_add, one_mul] at this
-    exact (this.const_mul S).mul_const S
+      (S * ((1 - p) • (C ^ p * CFC.log C)) * S) 0 :=
+    ((hasDerivAt_rpow_affine hC p).const_mul S).mul_const S
   rw [hcurve] at h1
   rw [h1.unique h2, Matrix.mul_smul, Matrix.smul_mul]
 

@@ -197,6 +197,19 @@ theorem weighted_sum_le_sum {w : ι → ℝ} (hw : ∀ i, w i ≤ 1)
   rw [hsub]
   exact isPositive_weighted_sum (fun i => sub_nonneg.mpr (hw i)) hP
 
+/-- The unweighted sum inherits the gap of the sum with weights in `(0, 1]`.
+This is the gap comparison in Rozmán–Molnár–Schuch, arXiv:2607.19078v1,
+Lemma `block-obc`, lines 795–811. -/
+theorem norm_gap_sum_of_weighted_sum {ι E : Type*} [Fintype ι]
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
+    {w : ι → ℝ} (hw : ∀ i, 0 < w i) (hw₁ : ∀ i, w i ≤ 1)
+    {P : ι → E →ₗ[ℂ] E} (hP : ∀ i, (P i).IsPositive) {γ : ℝ}
+    (hGap : ∀ v ∈ (LinearMap.ker (∑ i, (w i : ℂ) • P i))ᗮ,
+      γ * ‖v‖ ≤ ‖(∑ i, (w i : ℂ) • P i) v‖) :
+    ∀ v ∈ (LinearMap.ker (∑ i, P i))ᗮ, γ * ‖v‖ ≤ ‖(∑ i, P i) v‖ :=
+  (isPositive_weighted_sum (fun i ↦ (hw i).le) hP).norm_gap_of_le_of_ker_eq
+    (weighted_sum_le_sum hw₁ hP) (ker_weighted_sum_eq_sum hw hP) hGap
+
 end WeightedPositiveKernel
 
 section

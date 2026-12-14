@@ -81,8 +81,8 @@ theorem prodLeft_apply (φ : G →* Equiv.Perm X) (g : G) (p : X × Z) :
 theorem permOp_prodLeft (φ : G →* Equiv.Perm X) (g : G) :
     permOp (prodLeft Z φ) g = permOp φ g ⊗ₖ (1 : Matrix Z Z ℂ) := by
   ext ⟨x, z⟩ ⟨x', z'⟩
-  simp only [permOp_apply_apply, prodLeft_apply, kroneckerMap_apply, one_apply, Prod.mk.injEq,
-    eq_comm (a := z)]
+  simp only [permOp_apply_apply, prodLeft_apply, kroneckerMap_apply, Matrix.one_apply,
+    Prod.mk.injEq, eq_comm (a := z)]
   by_cases h1 : φ g x' = x <;> by_cases h2 : z' = z <;> simp [h1, h2]
 
 theorem groupAlgebraRep_prodLeft (φ : G →* Equiv.Perm X) (a : MonoidAlgebra ℂ G) :
@@ -122,8 +122,8 @@ def splitEquiv (Q : Finset F) :
     by_cases h : f ∈ Q <;> simp [h]
   right_inv p := by
     ext j f
-    · simp [f.2]
-    · simp [f.2]
+    · simp [f.property]
+    · simp [f.property]
 
 omit [Fintype F] [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)] in
 /-- Under `splitEquiv`, the copy permutations of `Q` act on the first factor only. -/
@@ -132,7 +132,7 @@ theorem splitEquiv_subsystemPerm (Q : Finset F) (σ : Equiv.Perm (Fin k)) (x : C
       splitEquiv ι k Q (subsystemPerm k ι Q σ x) := by
   ext j f
   · simp [splitEquiv]
-  · simp [splitEquiv, f.2]
+  · simp [splitEquiv, f.property]
 
 /-- **Labels of a subsystem**: `π^λ_{Q,k}` is the label projector of `Q^{⊗k}` tensored with the
 identity on the complement, after `splitEquiv`. -/
@@ -184,7 +184,7 @@ theorem card_subConfig_le [∀ f, Nonempty (ι f)] (Q : Finset F) :
     (fun y f => if h : f ∈ Q then y ⟨f, h⟩ else Classical.arbitrary _) fun y y' hy => ?_
   funext f
   have := congrFun hy f
-  simpa [f.2] using this
+  simpa [f.property] using this
 
 end TensorPower
 

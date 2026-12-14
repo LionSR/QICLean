@@ -75,6 +75,7 @@ theorem c4_biquad_caseB1_D_ratio {t₀ t₁ t₂ t₃ b2 reb : ℝ}
   linear_combination (R * (t₂ * t₃ * Q1 t₀ - t₀ * t₁ * Q1 t₂)) * hpin' +
     ((t₀ * t₁ * Q1 t₂ - t₂ * t₃ * Q1 t₀) * (P₁ - P₀) ^ 2) * hR_eq
 
+set_option linter.longDeclaration false in
 /-- **Separated Case B1 closure on \(C_4\).** No Case B1 \(C_4\) solution can satisfy the
 separated eigenvalue ordering \(0 < t_{u_0} < t_{u_2} < t_{u_1} < t_{u_3}\). -/
 theorem not_c4_biquad_caseB1_separated_ordered {L N : Mat4} {t : Fin 4 → ℝ}

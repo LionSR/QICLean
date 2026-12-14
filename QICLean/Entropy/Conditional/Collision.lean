@@ -129,7 +129,6 @@ abbrev density (W : Matrix P (X × F) ℂ) : Matrix (X × P) (X × P) ℂ :=
   coefficient W * (coefficient W).conjTranspose
 
 omit [DecidableEq X] [DecidableEq P] [DecidableEq F] [Fintype X] [Fintype P] in
-variable [Finite X] [Finite P] in
 theorem density_pos (W : Matrix P (X × F) ℂ) : (density W).PosSemidef :=
   Matrix.posSemidef_self_mul_conjTranspose _
 

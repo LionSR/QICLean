@@ -934,8 +934,8 @@ theorem partialTraceRight_kronecker_one_mul_mul (A B : Matrix α α ℂ)
     partialTraceRight ((A ⊗ₖ (1 : Matrix β β ℂ)) * M * (B ⊗ₖ (1 : Matrix β β ℂ))) =
       A * partialTraceRight M * B := by
   ext i j
-  simp only [partialTraceRight_apply, mul_apply, Fintype.sum_prod_type, kroneckerMap_apply,
-    one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
+  simp only [partialTraceRight_apply, Matrix.mul_apply, Fintype.sum_prod_type, kroneckerMap_apply,
+    Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
     Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _ ↦ ?_
@@ -948,18 +948,18 @@ theorem partialTraceLeft_kronecker_one_conj [DecidableEq α] {A B : Matrix α α
     partialTraceLeft ((A ⊗ₖ (1 : Matrix β β ℂ)) * M * (B ⊗ₖ (1 : Matrix β β ℂ))) =
       partialTraceLeft M := by
   ext i j
-  simp only [partialTraceLeft_apply, mul_apply, Fintype.sum_prod_type, kroneckerMap_apply,
-    one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
+  simp only [partialTraceLeft_apply, Matrix.mul_apply, Fintype.sum_prod_type, kroneckerMap_apply,
+    Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
     Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.sum_mul]
   calc ∑ k, ∑ x, ∑ y, A k y * M (y, i) (x, j) * B x k
       = ∑ x, ∑ y, M (y, i) (x, j) * (B * A) x y := by
-        simp only [mul_apply, Finset.mul_sum]
+        simp only [Matrix.mul_apply, Finset.mul_sum]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun x _ ↦ ?_
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun y _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
         ring
-    _ = _ := by simp [hBA, one_apply]
+    _ = _ := by simp [hBA, Matrix.one_apply]
 
 end PartialTrace
 

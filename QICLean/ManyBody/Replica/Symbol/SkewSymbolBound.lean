@@ -57,7 +57,7 @@ theorem continuous_comp_unitary_mulVec_single {φ : (Ω → ℂ) → ℂ}
     (hφ : ContinuousOn φ unitSphere) (a : Ω) :
     Continuous fun U : unitaryGroup Ω ℂ => φ ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) :=
   hφ.comp_continuous (continuous_unitary_mulVec_single a) fun U =>
-    unitary_mulVec_single_mem_unitSphere U a
+    dotProduct_star_unitary_mulVec_single U a
 
 /-- **Monotonicity of the coherent measure**: for continuous real-part bounds on unit vectors,
 `Re ∫ φ dμ_σ ≤ Re ∫ ψ dμ_σ`. -/
@@ -94,7 +94,7 @@ theorem re_coherentIntegral_le {σ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ} (
   change (F U).re * (φ (θ U)).re - (F U).im * (φ (θ U)).im ≤
     (F U).re * (ψ (θ U)).re - (F U).im * (ψ (θ U)).im
   rw [hFim, zero_mul, zero_mul, sub_zero, sub_zero]
-  exact mul_le_mul_of_nonneg_left (hle _ (unitary_mulVec_single_mem_unitSphere U a)) (hFre U)
+  exact mul_le_mul_of_nonneg_left (hle _ (dotProduct_star_unitary_mulVec_single U a)) (hFre U)
 
 theorem coherentIntegral_const_mul (a : Ω) (σ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ)
     (c : ℂ) (φ : (Ω → ℂ) → ℂ) :
@@ -147,7 +147,7 @@ theorem continuousOn_condMutualInfo {X U F Z : Type*} [Fintype X] [DecidableEq X
     rw [marginalXU, trace_partialTraceRight, trace_submatrix_equiv, htr z hz]
   have cXU : ContinuousOn (fun z => marginalXU (ρ z)) T :=
     (continuous_partialTraceRight.comp (continuous_submatrix _ _)).comp_continuousOn hc
-  have cUF : ContinuousOn (fun z => marginalUF (ρ z)) T :=
+  have cUF : ContinuousOn (fun z => partialTraceLeft (ρ z)) T :=
     continuous_partialTraceLeft.comp_continuousOn hc
   have cU : ContinuousOn (fun z => marginalU (ρ z)) T :=
     continuous_partialTraceLeft.comp_continuousOn cXU
@@ -223,7 +223,7 @@ theorem equiv_apply (σ : (∀ v, Fin (n v))) :
 omit [Fintype V] [DecidableEq V] hp in
 theorem restrict_eq_iff {D : Finset V} {σ τ : (∀ v, Fin (n v))} :
     ((fun v : {v // v ∈ D} => σ v) = fun v : {v // v ∈ D} => τ v) ↔ ∀ v ∈ D, σ v = τ v :=
-  ⟨fun h v hv => congrFun h ⟨v, hv⟩, fun h => funext fun v => h v.1 v.2⟩
+  ⟨fun h v hv => congrFun h ⟨v, hv⟩, fun h => funext fun v => h v.val v.property⟩
 
 omit [Fintype V] in
 theorem mem_cases (v : V) : v ∈ P₀ ∨ v ∈ P₁ ∨ v ∈ x ∨ v ∈ U ∨ v ∈ F := by
@@ -326,8 +326,8 @@ theorem liftY_eq {A₀ A₁ X' U' F' : Type*} [DecidableEq A₀] [DecidableEq A�
     liftY (P₀ := A₀) (P₁ := A₁) (F := F') B =
       (B ⊗ₖ (1 : Matrix ((A₀ × A₁) × F') ((A₀ × A₁) × F') ℂ)).submatrix regroupY regroupY := by
   ext q q'
-  simp only [liftY, regroupY, Equiv.coe_fn_mk, submatrix_apply, kroneckerMap_apply, one_apply,
-    Prod.ext_iff]
+  simp only [liftY, regroupY, Equiv.coe_fn_mk, submatrix_apply, kroneckerMap_apply,
+    Matrix.one_apply, Prod.ext_iff]
   split_ifs <;> simp_all
 
 variable (n) in
@@ -446,7 +446,7 @@ theorem markedScalarSymbol_skew_le
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) x)) ℂ) - K.submatrix φ.symm φ.symm =
             (1 - K).submatrix φ.symm φ.symm := by
       ext i j
-      simp [one_apply]
+      simp [Matrix.one_apply]
     rw [this]
     exact hK1.submatrix _
   have hcard :

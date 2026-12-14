@@ -192,7 +192,7 @@ matrix-order tools used independently of the Fundamental Theorem.
 \section{Trace concavity and convexity of matrix powers}
 
 \begin{theorem}[Trace concavity of real powers]\label{thm:trace_rpow_concave}
-    \lean{TNLean.trace_rpow_concave, trace_rpow_concave}
+    \lean{TNLean.trace_rpow_concave}
     \leanok
     \uses{lem:diagonal_jensen_of_convexOn}
     For $p\in[0,1]$, PSD matrices $A_1,A_2$, and $t\in[0,1]$,
@@ -241,7 +241,7 @@ matrix-order tools used independently of the Fundamental Theorem.
 \end{proof}
 
 \begin{theorem}[Trace convexity of real powers]\label{thm:trace_rpow_convex}
-    \lean{TNLean.trace_rpow_convex, trace_rpow_convex}
+    \lean{TNLean.trace_rpow_convex}
     \leanok
     \uses{lem:diagonal_jensen_of_convexOn, thm:trace_rpow_concave}
     For $p\in[1,2]$, PSD matrices $A_1,A_2$, and $t\in[0,1]$,
@@ -544,18 +544,6 @@ matrix-order tools used independently of the Fundamental Theorem.
     \end{align}
 \end{proof}
 
-\begin{theorem}[Map form of Jensen for concave real powers]\label{thm:rpow_concave_jensen}
-    \lean{IsPositiveMap.rpow_concave_jensen}
-    \leanok
-    \uses{thm:posMap_rpow_concave_jensen}
-    For a positive subunital map $T$, a positive semidefinite matrix~$A$,
-    and $p\in[0,1]$, the inequality $T(A^p)\le(T(A))^p$ holds.
-\end{theorem}
-
-\begin{proof}\leanok
-    Direct application of Theorem~\ref{thm:posMap_rpow_concave_jensen}.
-\end{proof}
-
 \begin{theorem}[Jensen for convex real powers]\label{thm:posMap_rpow_convex_jensen}
     \lean{posMap_rpow_convex_jensen}
     \leanok
@@ -588,18 +576,6 @@ matrix-order tools used independently of the Fundamental Theorem.
     closed, this gives $(T(A))^2\le T(A^2)$.
 \end{proof}
 
-\begin{theorem}[Map form of Jensen for convex real powers]\label{thm:rpow_convex_jensen}
-    \lean{IsPositiveMap.rpow_convex_jensen}
-    \leanok
-    \uses{thm:posMap_rpow_convex_jensen}
-    For a positive subunital map $T$, a positive semidefinite matrix~$A$,
-    and $p\in[1,2]$, the inequality $(T(A))^p\le T(A^p)$ holds.
-\end{theorem}
-
-\begin{proof}\leanok
-    Direct application of Theorem~\ref{thm:posMap_rpow_convex_jensen}.
-\end{proof}
-
 \begin{theorem}[Jensen for concave log]\label{thm:posMap_log_concave_jensen}
     \lean{posMap_log_concave_jensen}
     \leanok
@@ -620,18 +596,6 @@ matrix-order tools used independently of the Fundamental Theorem.
     gives $(A^p-\Id)/p\to\log A$ as $p\to0^+$, and the same limit holds for
     $T(A)$. Since the Loewner order graph is closed in finite dimension, the
     limiting inequality is $T(\log A)\le\log(T(A))$.
-\end{proof}
-
-\begin{theorem}[Map form of Jensen for the concave logarithm]\label{thm:log_concave_jensen}
-    \lean{IsPositiveMap.log_concave_jensen}
-    \leanok
-    \uses{thm:posMap_log_concave_jensen}
-    For a positive unital map $T$ and a positive-definite matrix~$A$,
-    the inequality $T(\log A)\le\log(T(A))$ holds.
-\end{theorem}
-
-\begin{proof}\leanok
-    Direct application of Theorem~\ref{thm:posMap_log_concave_jensen}.
 \end{proof}
 
 \subsection{The entropic operator inequality}
@@ -1377,7 +1341,7 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
     $f_k'(1)$ yields $\alpha\in[0,1]$.
 \end{proof}
 
-\begin{theorem}[Krein--Milman representation on ${[0,\infty)}$ and shift-and-limit on $(0,\infty)$]
+\begin{theorem}[Krein--Milman representation on the nonnegative half-line and shift-and-limit on $(0,\infty)$]
     \label{thm:loewner_krein_milman}
     \lean{Matrix.loewnerElem, Matrix.isOperatorMonotoneOn_loewnerElem,
         Matrix.loewnerSlice, Matrix.exists_loewnerElem_integral_of_mem_loewnerSlice,
@@ -1518,9 +1482,9 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
     $\operatorname{Im} F(i)=0$.
 \end{proof}
 
-\subsection{Integral characterization of operator-convex functions on ${[0,\infty)}$}
+\subsection{Integral characterization of operator-convex functions on \texorpdfstring{${[0,\infty)}$}{the nonnegative half-line}}
 
-\begin{theorem}[Integral characterization of operator-convex functions on ${[0,\infty)}$]
+\begin{theorem}[Integral characterization of operator-convex functions on the nonnegative half-line]
     \label{thm:wolf_thm_5_8_operator_convex}
     \lean{Matrix.opConvexKernel, Matrix.opConvexKernel_zero,
         Matrix.IsOperatorConvexOn.isOperatorMonotoneOn_div_of_Ici,

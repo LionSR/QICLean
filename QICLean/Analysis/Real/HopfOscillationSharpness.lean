@@ -217,7 +217,7 @@ theorem iSup_orderOscillation_ratio_eq_projectiveContractionFactor
   apply le_antisymm
   · exact iSup_le fun c => iSup_le fun w => iSup_le fun h₀ =>
       (ENNReal.div_le_iff_le_mul (Or.inl h₀) (Or.inl ENNReal.ofReal_ne_top)).2
-        (h.1 c c.2 w w.2)
+        (h.1 c c.property w w.property)
   · change projectiveContractionFactor (C.projectiveDiameter K T.toLinearMap) ≤ L
     refine h.2 ?_
     intro c hc w hw

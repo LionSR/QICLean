@@ -345,15 +345,16 @@ $P_\Omega=|\Omega\rangle\langle\Omega|$.
         Matrix.norm_rootChannel_le,
         Matrix.norm_rootChannel_kronecker_le, Matrix.norm_rootChannel_sub_le,
         Matrix.norm_rootChannel_kronecker_sub_le,
-        Matrix.sqrt_one_sub_mul_add_sqrt_mul, Matrix.norm_sqrt_sub_le,
+        Matrix.sqrt_one_sub_mul_add_sqrt_mul,
         Matrix.norm_sqrt_one_sub_sub_le, Matrix.sqrt_mulVec_eq_zero,
         Matrix.sqrt_one_sub_mulVec_eq_self,
         Matrix.rootChannel_sqrt_eq_self_of_commute}
     \leanok
     \uses{lem:sqrt_holder}
     Let $0\le k,k'\le I$, $G=(I-k)^{1/2}$, $K=k^{1/2}$, and define $G',K'$
-    from $k'$. Then $G^2+K^2=I$, and
-    $\|G-G'\|,\|K-K'\|\le\|k-k'\|^{1/2}$; if $k\Omega=0$, then $K\Omega=0$
+    from $k'$. Then $G^2+K^2=I$ and $\|G-G'\|\le\|k-k'\|^{1/2}$ (with
+    $\|K-K'\|\le\|k-k'\|^{1/2}$ given directly by Lemma~\ref{lem:sqrt_holder});
+    if $k\Omega=0$, then $K\Omega=0$
     and $G\Omega=\Omega$. The map $\mathcal E(B)=GBG+KBK$ is unital and
     completely positive, and for every finite auxiliary system the extension
     $\mathcal E\otimes\mathrm{id}$ is a contraction in operator norm.

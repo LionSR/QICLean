@@ -130,6 +130,7 @@ private lemma piKronecker_split_equiv (k block r : ℕ) (A : Matrix m m ℂ) :
   · refine Finset.prod_congr rfl fun j _ ↦ ?_
     simp [φ, e]
 
+set_option linter.longDeclaration false in
 /-- **Asymptotic Quantum Stein achievability:** on `ker σ ⊆ ker ρ`, for any
 `ε ∈ (0, 1)` and `δ > 0`, eventually `β_n(ε) ≤ exp(-n (D(ρ ‖ σ) - δ))`. -/
 theorem exists_quantumSteinError_le_exp {ρ σ : Matrix m m ℂ}

@@ -191,7 +191,7 @@ theorem polarIso_submatrix_equiv {ι' : Type*} [Fintype ι'] (M : Matrix ι κ �
   have h : (M.submatrix e id)ᴴ * M.submatrix e id = Mᴴ * M := by
     rw [conjTranspose_submatrix, submatrix_mul_equiv _ _ id e id, submatrix_id_id]
   ext i j
-  simp only [polarIso, polarPosInv, h, mul_apply, submatrix_apply, id]
+  simp only [polarIso, polarPosInv, h, Matrix.mul_apply, submatrix_apply, id]
 
 section LeftFactor
 

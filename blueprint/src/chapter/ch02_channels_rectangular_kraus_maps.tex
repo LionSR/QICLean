@@ -60,6 +60,11 @@
     positivity is equivalent to the square-map notion of complete positivity.
 \end{lemma}
 
+\begin{proof}\leanok
+    With equal input and output spaces, both definitions ask for the same
+    family of square Kraus matrices and the same Kraus sum.
+\end{proof}
+
 \begin{lemma}[Basic properties of rectangular Kraus complete positivity]
     \label{lem:is_kraus_cp_basic}
     \lean{IsKrausCP.map_posSemidef, IsKrausCP.map_le_map, IsKrausCPTP.isKrausCP}
@@ -70,6 +75,13 @@
     trace-preserving completely positive Kraus map is a completely positive
     Kraus map.
 \end{lemma}
+
+\begin{proof}\leanok
+    Each congruence $X\mapsto A_iXA_i^\dagger$ sends positive semidefinite
+    matrices to positive semidefinite matrices. Apply this to $Y-X\geq0$
+    to obtain order preservation. Dropping the normalization relation
+    from a trace-preserving Kraus family leaves a Kraus representation.
+\end{proof}
 
 \begin{lemma}[Sum of rectangular Kraus maps]
     \label{lem:is_kraus_cp_add}
@@ -187,6 +199,11 @@
     If $\mathcal S$ is trace-preserving completely positive and $X\geq0$, then
     $\mathcal S(X)\geq0$.
 \end{lemma}
+
+\begin{proof}\leanok
+    The Kraus representation of $\mathcal S$ gives a sum of positive
+    semidefinite congruences of $X$.
+\end{proof}
 
 \begin{lemma}[Hermitian annihilating functionals and nilpotent directions]
     \label{thm:hermitian_pair_annihilator}

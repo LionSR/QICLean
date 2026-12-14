@@ -221,7 +221,7 @@ theorem sum_coefficient_smul_op_partialWithSources : {X Y : P → Type} → [∀
     change ∑ _ξ : Unit, (1 : ℂ) • Word.op (PartyCircuit.done _) = _
     rw [Fintype.sum_unique, one_smul, Word.op, PartyCircuit.op_done]
     ext
-    simp [opWithSources, one_apply]
+    simp [opWithSources, Matrix.one_apply]
   | _, _, _, _, PartyCircuit.gate D hY g, η, hη => by
     by_cases h : PreparedGate.IsTouched A D
     · rw [opWithSources_gate]

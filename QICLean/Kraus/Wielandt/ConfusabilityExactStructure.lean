@@ -79,11 +79,12 @@ theorem finrank_orthogonal_confusabilitySpan_le_twelve_of_eq_six_of_twelve_le_kr
           exists_orthProj_onto_submodule (LinearMap.ker B.mulVecLin)
         have hP3 : P.rank = 3 := by
           have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-          rw [Module.finrank_pi, Fintype.card_fin] at hrn; change B.rank + _ = 6 at hrn; omega
+          rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+          omega
         obtain ⟨P₂, hP₂h, hP₂idem, hP₂rank, hP₂range⟩ :=
           exists_orthProj_onto_submodule (LinearMap.range Z₀ᴴ.mulVecLin)
         have hP₂3 : P₂.rank = 3 := by
-          rw [hP₂rank]; change Z₀ᴴ.rank = 3; rw [rank_conjTranspose, hZ₀3]
+          rw [hP₂rank, Matrix.finrank_range_mulVecLin, rank_conjTranspose, hZ₀3]
         set KP : Submodule ℂ Mat6 := wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P)
         set KP₂ : Submodule ℂ Mat6 := wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P₂)
         by_cases hKP4 : 4 ≤ Module.finrank ℂ KP
@@ -228,7 +229,9 @@ theorem two_le_rank_mul_wordSpan_one_of_hasKShot_eq_six {ι : Type*} [Fintype ι
     exact ⟨B *ᵥ v, by change P' *ᵥ (B *ᵥ v) = B *ᵥ v; rw [mulVec_mulVec, hP'B]⟩
   have hran_eq : LinearMap.range B.mulVecLin = LinearMap.range P'.mulVecLin :=
     Submodule.eq_of_le_of_finrank_eq hran_le
-      (le_antisymm (Submodule.finrank_mono hran_le) (by change P'.rank ≤ B.rank; omega))
+      (le_antisymm (Submodule.finrank_mono hran_le) (by
+        rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin]
+        omega))
   have hBhu_ne : Bᴴ *ᵥ u ≠ 0 := fun h0 ↦ by
     obtain ⟨v, hv⟩ : u ∈ LinearMap.range B.mulVecLin := hran_eq.symm ▸ ⟨u, huP'⟩
     have hdot : dotProduct (star u) u = 0 := calc
@@ -461,11 +464,11 @@ theorem exactStruct_of_succShot_eq_six_of_twelve_le_krausRank {ι : Type*} [Fint
     change Module.finrank ℂ _ + Module.finrank ℂ KB = Module.finrank ℂ W at this; omega
   have hP3 : P.rank = 3 := by
     have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change B.rank + _ = 6 at hrn; change Module.finrank ℂ (LinearMap.range P.mulVecLin) = 3
-    rw [hPrange]; omega
+    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    rw [← Matrix.finrank_range_mulVecLin P, hPrange]
+    omega
   have hP'3 : P'.rank = 3 := by
-    change Module.finrank ℂ (LinearMap.range P'.mulVecLin) = 3; rw [hP'range]; exact hB3
+    rwa [← Matrix.finrank_range_mulVecLin P', hP'range, Matrix.finrank_range_mulVecLin B]
   obtain ⟨hW₀_eq, hdisj⟩ := ker_projCompress_eq_sup_kerMulLeft_kerMulRight_of_rank_le_three
     K hPI hPh hPidem (by omega) hPrange (by
       change Module.finrank ℂ W =

@@ -224,13 +224,13 @@ theorem ae_eventually_qubitBasisDephasing_eq_replacement_iid (hind : iIndepFun b
         (ENNReal.ofReal p) ^ (n + 1) + (ENNReal.ofReal (1 - p)) ^ (n + 1) :=
       measure_qubitNoBasisSwitchEvent_iid hb hp hind hp₀.le s (Nat.succ_pos n)
     simp_rw [he]
-    rw [ENNReal.tsum_add]
+    rw [tsum_add]
     refine ENNReal.add_lt_top.2 ⟨?_, ?_⟩
-    · refine (ENNReal.tsum_le_tsum (fun n => ?_)).trans_lt
+    · refine (tsum_le_tsum (fun n => ?_)).trans_lt
         (tsum_geometric_lt_top.mpr (ENNReal.ofReal_lt_one.mpr hp₁))
       exact pow_le_pow_right_of_le_one' (ENNReal.ofReal_lt_one.mpr hp₁).le (Nat.le_succ n)
     · have hq : ENNReal.ofReal (1 - p) < 1 := ENNReal.ofReal_lt_one.mpr (by linarith)
-      refine (ENNReal.tsum_le_tsum (fun n => ?_)).trans_lt (tsum_geometric_lt_top.mpr hq)
+      refine (tsum_le_tsum (fun n => ?_)).trans_lt (tsum_geometric_lt_top.mpr hq)
       exact pow_le_pow_right_of_le_one' hq.le (Nat.le_succ n)
   refine (ae_eventually_notMem hsum.ne).mono ?_
   intro ω hω

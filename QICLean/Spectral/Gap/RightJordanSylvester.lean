@@ -55,7 +55,7 @@ theorem eq_sylvester_scalar_right_square_zero_solution
   rw [hXeq, shiftedNilpotentSylvesterEquiv_symm_apply]
   change (a-b)⁻¹ • (∑ j ∈ Finset.range 2, ((a-b)⁻¹ • sylvesterNilpotentPart 0 N) ^ j) Y = _
   rw [Finset.sum_range_succ, Finset.sum_range_one, LinearMap.add_apply, pow_zero, pow_one,
-    Module.End.one_apply, LinearMap.smul_apply, sylvesterNilpotentPart_apply, Matrix.zero_mul,
+    one_apply_eq_self, LinearMap.smul_apply, sylvesterNilpotentPart_apply, Matrix.zero_mul,
     sub_zero, smul_add, smul_smul, pow_two]
 
 /-- A square-zero right coefficient gives a unique solution with just two terms,

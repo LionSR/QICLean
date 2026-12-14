@@ -127,7 +127,7 @@ theorem isCleanImplementation_zeroRegisterReflection (hd : 2 ≤ d) (ha : 0 < a)
   rw [IsCleanImplementation, hM]
   ext z x
   rw [mul_basisInclusion_apply, mul_diagonal, workspaceEmbedding_apply,
-    zeroRegisterReflection_apply_clean hd, basisInclusion, submatrix_apply, id, one_apply,
+    zeroRegisterReflection_apply_clean hd, basisInclusion, submatrix_apply, id, Matrix.one_apply,
     workspaceEmbedding_apply, mul_comm]
 
 end QuantumCircuit

@@ -52,7 +52,7 @@ well typed. -/
 instance (priority := high) Submodule.hasOrthogonalProjection_of_finiteDimensional
     {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
     [FiniteDimensional 𝕜 E] (K : Submodule 𝕜 E) : K.HasOrthogonalProjection :=
-  haveI : CompleteSpace K := FiniteDimensional.complete 𝕜 K
+  haveI : CompleteSpace K := FiniteDimensional.completeSpace 𝕜 K
   Submodule.HasOrthogonalProjection.ofCompleteSpace K
 
 namespace Matrix
@@ -213,7 +213,7 @@ theorem eq_coordinateRangeProjector_mulVecLin_of_isSymmetricProjection
     T = (coordinateRangeProjector S).mulVecLin := by
   classical
   let P : Matrix ι ι ℂ := LinearMap.toMatrix' T
-  have hP_mulVecLin : P.mulVecLin = T := Matrix.toLin'_toMatrix' T
+  have hP_mulVecLin : P.mulVecLin = T := LinearMap.mulVecLin_toMatrix' T
   have hP_euc : Matrix.toEuclideanLin P =
       (WithLp.linearEquiv 2 ℂ (ι → ℂ)).symm.toLinearMap.comp
         (T.comp (WithLp.linearEquiv 2 ℂ (ι → ℂ)).toLinearMap) := by

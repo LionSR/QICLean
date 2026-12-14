@@ -53,46 +53,48 @@ variable {ι P : Type} [Fintype ι] [DecidableEq P] (q : ℕ) (S : Sheet ι P)
 `a`, the basis of `p` is the configurations of these sites. -/
 def regionEquiv (p : P) (a : ι → Prop) (h : ∀ x, S.owner x = p ↔ a x) :
     S.system q p ≃ ({x // a x} → Fin q) where
-  toFun z v := z ⟨v.1, (mem_blockPreimage_singleton _).mpr ((h v.1).mpr v.2)⟩
-  invFun c v := c ⟨v.1, (h v.1).mp ((mem_blockPreimage_singleton _).mp v.2)⟩
+  toFun z v := z ⟨v.val, (mem_blockPreimage_singleton _).mpr ((h v.val).mpr v.property)⟩
+  invFun c v := c ⟨v.val, (h v.val).mp ((mem_blockPreimage_singleton _).mp v.property)⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
 /-- The region coordinates of a basis element. -/
 @[simp] theorem regionEquiv_apply (p : P) (a : ι → Prop) (h : ∀ x, S.owner x = p ↔ a x)
     (z : S.system q p) (v : {x // a x}) :
-    S.regionEquiv q p a h z v = z ⟨v.1, (mem_blockPreimage_singleton _).mpr ((h v.1).mpr v.2)⟩ :=
+    S.regionEquiv q p a h z v = z ⟨v.val, (mem_blockPreimage_singleton _).mpr ((h
+      v.val).mpr v.property)⟩ :=
   rfl
 
 /-- The basis element of given region coordinates. -/
 @[simp] theorem regionEquiv_symm_apply (p : P) (a : ι → Prop) (h : ∀ x, S.owner x = p ↔ a x)
     (c : {x // a x} → Fin q) (v : {x // x ∈ blockPreimage S.owner {p}}) :
     (S.regionEquiv q p a h).symm c v =
-      c ⟨v.1, (h v.1).mp ((mem_blockPreimage_singleton _).mp v.2)⟩ :=
+      c ⟨v.val, (h v.val).mp ((mem_blockPreimage_singleton _).mp v.property)⟩ :=
   rfl
 
 /-- **The basis of a party read on two regions.** If the sites owned by `p` are those satisfying
 `a` or `b`, never both, the basis of `p` is the pairs of configurations of the two regions. -/
 def splitEquiv (p : P) (a b : ι → Prop) [DecidablePred a] (h : ∀ x, S.owner x = p ↔ a x ∨ b x)
     (hab : ∀ x, a x → ¬b x) : S.system q p ≃ ({x // a x} → Fin q) × ({x // b x} → Fin q) where
-  toFun z := (fun v ↦ z ⟨v.1, (mem_blockPreimage_singleton _).mpr ((h v.1).mpr (Or.inl v.2))⟩,
-    fun v ↦ z ⟨v.1, (mem_blockPreimage_singleton _).mpr ((h v.1).mpr (Or.inr v.2))⟩)
-  invFun c v := if hv : a v.1 then c.1 ⟨v.1, hv⟩ else
-    c.2 ⟨v.1, ((h v.1).mp ((mem_blockPreimage_singleton _).mp v.2)).resolve_left hv⟩
+  toFun z := (fun v ↦ z ⟨v.val, (mem_blockPreimage_singleton _).mpr ((h v.val).mpr (Or.inl
+    v.property))⟩,
+    fun v ↦ z ⟨v.val, (mem_blockPreimage_singleton _).mpr ((h v.val).mpr (Or.inr v.property))⟩)
+  invFun c v := if hv : a v.val then c.1 ⟨v.val, hv⟩ else
+    c.2 ⟨v.val, ((h v.val).mp ((mem_blockPreimage_singleton _).mp v.property)).resolve_left hv⟩
   left_inv z := by
     funext v
-    by_cases hv : a v.1 <;> simp [hv]
+    by_cases hv : a v.val <;> simp [hv]
   right_inv c := by
     refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_)
-    · simp [v.2]
-    · exact dite_eq_right fun h' ↦ hab v.1 h' v.2
+    · simp [v.property]
+    · exact dite_eq_right fun h' ↦ hab v.val h' v.property
 
 /-- The coordinates on the first region. -/
 @[simp] theorem splitEquiv_apply_fst (p : P) (a b : ι → Prop) [DecidablePred a]
     (h : ∀ x, S.owner x = p ↔ a x ∨ b x) (hab : ∀ x, a x → ¬b x) (z : S.system q p)
     (v : {x // a x}) :
     (S.splitEquiv q p a b h hab z).1 v =
-      z ⟨v.1, (mem_blockPreimage_singleton _).mpr ((h v.1).mpr (Or.inl v.2))⟩ :=
+      z ⟨v.val, (mem_blockPreimage_singleton _).mpr ((h v.val).mpr (Or.inl v.property))⟩ :=
   rfl
 
 /-- The coordinates on the second region. -/
@@ -100,7 +102,7 @@ def splitEquiv (p : P) (a b : ι → Prop) [DecidablePred a] (h : ∀ x, S.owner
     (h : ∀ x, S.owner x = p ↔ a x ∨ b x) (hab : ∀ x, a x → ¬b x) (z : S.system q p)
     (v : {x // b x}) :
     (S.splitEquiv q p a b h hab z).2 v =
-      z ⟨v.1, (mem_blockPreimage_singleton _).mpr ((h v.1).mpr (Or.inr v.2))⟩ :=
+      z ⟨v.val, (mem_blockPreimage_singleton _).mpr ((h v.val).mpr (Or.inr v.property))⟩ :=
   rfl
 
 variable {q}
@@ -126,7 +128,7 @@ theorem cast_system_eq_regionEquiv {S' : Sheet ι P} {p : P}
     simpa using h x
   have key : ∀ (D D' : Finset ι) (hD : D' = D)
       (e : RegionConfig (fun _ : ι ↦ Fin q) D' = RegionConfig (fun _ : ι ↦ Fin q) D)
-      (y : RegionConfig (fun _ : ι ↦ Fin q) D'), cast e y = fun v ↦ y ⟨v.1, hD ▸ v.2⟩ := by
+      (y : RegionConfig (fun _ : ι ↦ Fin q) D'), cast e y = fun v ↦ y ⟨v.val, hD ▸ v.property⟩ := by
     rintro D _ rfl e y
     rfl
   exact key _ _ hD e y
@@ -230,9 +232,9 @@ theorem cast_changeOwner_system_iff (hTP : ∀ x ∈ T, S.owner x = P₀) {r : P
   · rw [blockConfigEquiv_apply_of_eq (S.changeOwner T Q).owner y ((hown v).mpr hv),
       blockConfigEquiv_apply_of_eq S.owner x hv]
     exact h ⟨v, hv⟩
-  · have := h v.1 v.2
-    rwa [blockConfigEquiv_apply_of_eq (S.changeOwner T Q).owner y ((hown v).mpr v.2),
-      blockConfigEquiv_apply_of_eq S.owner x v.2] at this
+  · have := h v.val v.property
+    rwa [blockConfigEquiv_apply_of_eq (S.changeOwner T Q).owner y ((hown v).mpr v.property),
+      blockConfigEquiv_apply_of_eq S.owner x v.property] at this
 
 /-- A site of `E ∖ T`, the middle region of the cut of a birth, is a site not owned by `P∘`. -/
 theorem mem_sdiff_birthEnv_iff (hTP : ∀ x ∈ T, S.owner x = P₀) (v : ι) :
@@ -269,8 +271,8 @@ theorem configBirthOp_apply_changeOwner [Fintype P] (hTP : ∀ x ∈ T, S.owner 
       c v = x r ⟨v, (mem_blockPreimage_singleton _).mpr hv⟩ :=
     fun v r hv ↦ blockConfigEquiv_apply_of_eq S.owner x hv
   rw [configBirthOp, submatrix_apply, birthOp_eq_submatrix, submatrix_apply, kroneckerMap_apply]
-  congr 1
-  · rw [one_apply]
+  apply congrArg₂ (· * ·)
+  · rw [Matrix.one_apply]
     refine if_congr ?_ rfl rfl
     have hQx : (birthEquivQ hTP hQP (y Q)).2 = x Q ↔ ∀ v, S.owner v = Q → c' v = c v := by
       rw [birthEquivQ, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_snd,
@@ -278,8 +280,9 @@ theorem configBirthOp_apply_changeOwner [Fintype P] (hTP : ∀ x ∈ T, S.owner 
       refine ⟨fun h v hv ↦ ?_, fun h v ↦ ?_⟩
       · rw [hc' v Q ((S.changeOwner_owner_eq_iff v).mpr (Or.inr hv)), hcx v Q hv]
         exact h ⟨v, hv⟩
-      · have := h v.1 v.2
-        rwa [hc' v Q ((S.changeOwner_owner_eq_iff v).mpr (Or.inr v.2)), hcx v Q v.2] at this
+      · have := h v.val v.property
+        rwa [hc' v Q ((S.changeOwner_owner_eq_iff v).mpr (Or.inr v.property)),
+          hcx v Q v.property] at this
     have hmem := mem_sdiff_birthEnv_iff hTP (S := S)
     change (threeCutEquiv _ Finset.subset_union_left c').1.2 =
       (threeCutEquiv _ Finset.subset_union_left c).1.2 ↔ _
@@ -299,16 +302,16 @@ theorem configBirthOp_apply_changeOwner [Fintype P] (hTP : ∀ x ∈ T, S.owner 
         ((birthEquivQ hTP hQP (y Q)).1, birthEquivP' hQP (y P₀)) := by
       refine Prod.ext ?_ ?_
       · funext v
-        exact hc' v Q (by simp [changeOwner, v.2])
+        exact hc' v Q (by simp [changeOwner, v.property])
       · funext v
-        exact hc' v P₀ ((S.changeOwner_owner_eq_self_iff hQP v).mpr v.2)
+        exact hc' v P₀ ((S.changeOwner_owner_eq_self_iff hQP v).mpr v.property)
     have h₂ : (teuShuffle _ _ _ (threeCutEquiv (fun _ : ι ↦ Fin q)
         (Finset.subset_union_left (s₂ := S.birthEnv P₀)) c)).2 = birthEquivP hTP (x P₀) := by
       refine Prod.ext ?_ ?_
       · funext v
-        exact hcx v P₀ (hTP v v.2)
+        exact hcx v P₀ (hTP v v.property)
       · funext v
-        exact hcx v P₀ ((S.owner_eq_iff_of_birth hTP v).mpr (Or.inr v.2))
+        exact hcx v P₀ ((S.owner_eq_iff_of_birth hTP v).mpr (Or.inr v.property))
     rw [h₁, h₂]
 
 /-- In a birth at the same party, the sites owned by `P∘` afterwards are those of `T` and of
@@ -349,8 +352,8 @@ theorem configBirthOp_apply_changeOwner_self [Fintype P] (hTP : ∀ x ∈ T, S.o
       c v = x r ⟨v, (mem_blockPreimage_singleton _).mpr hv⟩ :=
     fun v r hv ↦ blockConfigEquiv_apply_of_eq S.owner x hv
   rw [configBirthOp, submatrix_apply, birthOp_eq_submatrix, submatrix_apply, kroneckerMap_apply]
-  congr 1
-  · rw [one_apply]
+  apply congrArg₂ (· * ·)
+  · rw [Matrix.one_apply]
     refine if_congr ?_ rfl rfl
     have hmem := mem_sdiff_birthEnv_iff hTP (S := S)
     change (threeCutEquiv _ Finset.subset_union_left c').1.2 =
@@ -361,21 +364,21 @@ theorem configBirthOp_apply_changeOwner_self [Fintype P] (hTP : ∀ x ∈ T, S.o
     · intro h r hr v hv
       exact h ⟨v, (hmem v).mpr (hv ▸ (Finset.mem_erase.mp hr).1)⟩
     · intro h v
-      exact h (S.owner v) (Finset.mem_erase.mpr ⟨(hmem v).mp v.2, Finset.mem_univ _⟩) v rfl
+      exact h (S.owner v) (Finset.mem_erase.mpr ⟨(hmem v).mp v.property, Finset.mem_univ _⟩) v rfl
   · have h₁ : (teuShuffle _ _ _ (threeCutEquiv (fun _ : ι ↦ Fin q)
         (Finset.subset_union_left (s₂ := S.birthEnv P₀)) c')).2 = S.birthEquivSelf T P₀ (y P₀) := by
       refine Prod.ext ?_ ?_
       · funext v
-        exact hc' v P₀ ((S.changeOwner_self_owner_eq_iff v).mpr (Or.inl v.2))
+        exact hc' v P₀ ((S.changeOwner_self_owner_eq_iff v).mpr (Or.inl v.property))
       · funext v
-        exact hc' v P₀ ((S.changeOwner_self_owner_eq_iff v).mpr (Or.inr v.2))
+        exact hc' v P₀ ((S.changeOwner_self_owner_eq_iff v).mpr (Or.inr v.property))
     have h₂ : (teuShuffle _ _ _ (threeCutEquiv (fun _ : ι ↦ Fin q)
         (Finset.subset_union_left (s₂ := S.birthEnv P₀)) c)).2 = birthEquivP hTP (x P₀) := by
       refine Prod.ext ?_ ?_
       · funext v
-        exact hcx v P₀ (hTP v v.2)
+        exact hcx v P₀ (hTP v v.property)
       · funext v
-        exact hcx v P₀ ((S.owner_eq_iff_of_birth hTP v).mpr (Or.inr v.2))
+        exact hcx v P₀ ((S.owner_eq_iff_of_birth hTP v).mpr (Or.inr v.property))
     rw [h₁, h₂]
 
 end Birth

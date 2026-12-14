@@ -340,7 +340,7 @@ private def nonnegOrthant3 : ProperCone ℝ (Fin 3 → ℝ) where
   carrier := {x | ∀ i, 0 ≤ x i}
   zero_mem' _ := le_rfl
   add_mem' hx hy i := add_nonneg (hx i) (hy i)
-  smul_mem' c _ hx i := mul_nonneg c.2 (hx i)
+  smul_mem' c _ hx i := mul_nonneg c.property (hx i)
   isClosed' := by
     simpa only [Set.ofPred_forall] using
       isClosed_iInter fun i : Fin 3 => isClosed_le continuous_const (continuous_apply i)
@@ -364,6 +364,7 @@ private theorem mem_interior_nonnegOrthant3_iff (x : Fin 3 → ℝ) :
   rw [heq, interior_pi_set Set.finite_univ]
   simp
 
+set_option linter.longDeclaration false in
 open Classical in
 /-- Counterexample 2 to the boundary reading of Wolf Theorem 8.19
 (`docs/paper-gaps/wolf_thm819_uniqueness_boundary_and_contraction_gap.tex`):

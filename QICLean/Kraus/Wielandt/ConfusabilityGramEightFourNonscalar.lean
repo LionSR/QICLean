@@ -192,13 +192,14 @@ theorem exists_rank_le_two_of_blockDiag_two_two {t : Fin 4 → ℂ} (ht_inj : Fu
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (Or.inl rfl)))
       (Submodule.smul_mem _ _ (Submodule.subset_span (Or.inr rfl)))
   have hfin4 : ∀ k : Fin 4, k = a ∨ k = b ∨ k = c ∨ k = d := fun k ↦ by
-    have h1 : a.1 ≠ b.1 := fun h ↦ hab (Fin.ext h)
-    have h2 : a.1 ≠ c.1 := fun h ↦ hac (Fin.ext h)
-    have h3 : a.1 ≠ d.1 := fun h ↦ had (Fin.ext h)
-    have h4 : b.1 ≠ c.1 := fun h ↦ hbc (Fin.ext h)
-    have h5 : b.1 ≠ d.1 := fun h ↦ hbd (Fin.ext h)
-    have h6 : c.1 ≠ d.1 := fun h ↦ hcd (Fin.ext h)
-    rcases show k.1 = a.1 ∨ k.1 = b.1 ∨ k.1 = c.1 ∨ k.1 = d.1 by omega with h | h | h | h
+    have h1 : a.val ≠ b.val := fun h ↦ hab (Fin.ext h)
+    have h2 : a.val ≠ c.val := fun h ↦ hac (Fin.ext h)
+    have h3 : a.val ≠ d.val := fun h ↦ had (Fin.ext h)
+    have h4 : b.val ≠ c.val := fun h ↦ hbc (Fin.ext h)
+    have h5 : b.val ≠ d.val := fun h ↦ hbd (Fin.ext h)
+    have h6 : c.val ≠ d.val := fun h ↦ hcd (Fin.ext h)
+    have hcases : k.val = a.val ∨ k.val = b.val ∨ k.val = c.val ∨ k.val = d.val := by omega
+    rcases hcases with h | h | h | h
     · exact Or.inl (Fin.ext h)
     · exact Or.inr (Or.inl (Fin.ext h))
     · exact Or.inr (Or.inr (Or.inl (Fin.ext h)))
@@ -273,7 +274,7 @@ theorem exists_rank_le_two_of_blockDiag_two_two {t : Fin 4 → ℂ} (ht_inj : Fu
     exact h2.symm.trans_le (Submodule.finrank_mono hle)
   have hrn := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
   rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  exact ⟨x₀, y₀, hMne, show M.rank ≤ 2 by change M.rank + _ = 4 at hrn; omega⟩
+  exact ⟨x₀, y₀, hMne, show M.rank ≤ 2 by rw [Matrix.finrank_range_mulVecLin] at hrn; omega⟩
 
 /-! ### Unconditional non-scalar decoupled-reflection closure -/
 
@@ -402,11 +403,11 @@ theorem not_scalar_pencil_of_nonscalar_gramSpan_eq_four {Ksub : Submodule ℂ Ma
       rcases hab with hα | hβ; exacts [hα (hlin 2), hβ (hlin 3)]
     have hDeq : Dcomb =
         stackMat4 (α • U₂ + β • U₃ - μ • 1) (α • V₂ + β • V₃ - ν • P) := by
-      ext i j; by_cases hi : i.1 < 4 <;> simp [Dcomb, stackMat4, hi]
+      ext i j; by_cases hi : i.val < 4 <;> simp [Dcomb, stackMat4, hi]
     have hDv : Dcomb *ᵥ v = 0 := (hDeq ▸ (stackMat4_mulVec_eq_zero_iff _ _ v).mpr ⟨hUv, hVv⟩)
     have hrn := LinearMap.finrank_range_add_finrank_ker Dcomb.mulVecLin
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    change Dcomb.rank + _ = 4 at hrn; rw [hrank Dcomb hDmem hDne] at hrn
+    rw [Matrix.finrank_range_mulVecLin] at hrn; rw [hrank Dcomb hDmem hDne] at hrn
     exact hvne ((Submodule.mem_bot ℂ).mp
       ((Submodule.finrank_eq_zero.mp (by omega) : LinearMap.ker Dcomb.mulVecLin = ⊥) ▸ hDv))
   by_cases hlam : lam = 0
@@ -462,7 +463,8 @@ theorem not_scalar_pencil_of_nonscalar_gramSpan_eq_four {Ksub : Submodule ℂ Ma
         refine ⟨1, -μ, Or.inl one_ne_zero, v, hveig.2, ?_⟩
         have h1 := congrArg e₃ hveig.apply_eq_smul
         have h2 : M₂ *ᵥ v = μ • (M₃ *ᵥ v) := by
-          rw [LinearMap.comp_apply, LinearEquiv.coe_coe, e₃.apply_symm_apply, e₃.map_smul] at h1
+          rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, e₃.apply_symm_apply,
+            e₃.map_smul] at h1
           exact h1
         rw [add_mulVec, one_smul, neg_smul, neg_mulVec, smul_mulVec, h2, add_neg_cancel]
       · have hker_ne : LinearMap.ker M₃.mulVecLin ≠ ⊥ := fun h0 ↦
@@ -539,9 +541,9 @@ theorem exists_nonscalar_distinct_nonscalarPencil_of_gramSpan_le_four_of_eq_eigh
     have hA₁'' : stackMat4 0 1 ∈ K' := by
       have hEq : ((p 0 : ℂ)⁻¹) • stackMat4 0 P = stackMat4 0 1 := by
         have hp0 : (p 0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hp_pos 0).ne'
-        ext i j; by_cases hi : i.1 < 4
+        ext i j; by_cases hi : i.val < 4
         · simp [stackMat4, hi]
-        · by_cases hij : (⟨i.1 - 4, by omega⟩ : Fin 4) = j
+        · by_cases hij : (⟨i.val - 4, by omega⟩ : Fin 4) = j
           · subst hij; simp [stackMat4, P, hi, hall _ 0, inv_mul_cancel₀ hp0]
           · simp [stackMat4, P, hi, diagonal_apply_ne _ hij, one_apply_ne hij]
       exact hEq ▸ K'.smul_mem ((p 0 : ℂ)⁻¹) hA₁'

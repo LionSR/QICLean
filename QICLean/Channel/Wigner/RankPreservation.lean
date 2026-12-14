@@ -33,7 +33,7 @@ variable {D : ℕ}
 
 private theorem Matrix.rank_sub_le_add_rank (A B : MatrixAlg D) :
     (A - B).rank ≤ A.rank + B.rank := by
-  rw [Matrix.rank, Matrix.rank, Matrix.rank]
+  simp only [← Matrix.finrank_range_mulVecLin]
   calc
     Module.finrank ℂ (LinearMap.range (A - B).mulVecLin) ≤
         Module.finrank ℂ ((LinearMap.range A.mulVecLin ⊔ LinearMap.range B.mulVecLin) :

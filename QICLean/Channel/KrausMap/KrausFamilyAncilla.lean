@@ -81,7 +81,7 @@ variable [Fintype α]
 theorem map_attach (w : ι → γ → ℂ) (ρ : Matrix α α ℂ) :
     (attach α w).map ρ = ρ ⊗ₖ ancillaState w := by
   ext ⟨x, a⟩ ⟨y, b⟩
-  simp only [map_apply, Matrix.sum_apply, mul_apply, conjTranspose_apply, attach_op_apply,
+  simp only [map_apply, Matrix.sum_apply, Matrix.mul_apply, conjTranspose_apply, attach_op_apply,
     kroneckerMap_apply, ancillaState, vecMulVec_apply, Pi.star_apply, apply_ite star,
     star_zero, ite_mul, zero_mul, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
     ite_true, Finset.mul_sum]
@@ -94,9 +94,9 @@ variable [Fintype γ]
 theorem conjTranspose_attach_op_mul (w : ι → γ → ℂ) (k : (attach α w).Index) :
     ((attach α w).op k)ᴴ * (attach α w).op k = (star (w k) ⬝ᵥ w k) • (1 : Matrix α α ℂ) := by
   ext x y
-  simp only [mul_apply, conjTranspose_apply, attach_op_apply, Fintype.sum_prod_type,
+  simp only [Matrix.mul_apply, conjTranspose_apply, attach_op_apply, Fintype.sum_prod_type,
     apply_ite star, star_zero, ite_mul, zero_mul, mul_ite, mul_zero, Matrix.smul_apply,
-    one_apply, smul_eq_mul, dotProduct, Pi.star_apply]
+    Matrix.one_apply, smul_eq_mul, dotProduct, Pi.star_apply]
   by_cases h : x = y
   · subst h
     rw [Finset.sum_eq_single x (fun a _ ha ↦ by simp [ha]) (by simp)]

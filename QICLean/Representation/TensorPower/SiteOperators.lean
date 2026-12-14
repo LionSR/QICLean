@@ -52,7 +52,7 @@ omit [Fintype Ω] in
 theorem partialTensor_empty (A : Fin k → Matrix Ω Ω ℂ) : partialTensor ∅ A = 1 := by
   ext x y
   simp only [partialTensor_apply, notMem_empty, not_false_eq_true, forall_const,
-    prod_empty, one_apply]
+    prod_empty, Matrix.one_apply]
   by_cases h : x = y
   · simp [h]
   · have h' : ¬∀ i, x i = y i := fun h' => h (funext h')
@@ -71,7 +71,7 @@ theorem partialTensor_mul_partialTensor {s t : Finset (Fin k)} (hst : Disjoint s
     partialTensor s A * partialTensor t B =
       partialTensor (s ∪ t) (fun j => if j ∈ s then A j else B j) := by
   ext x z
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   -- the only contributing intermediate configuration
   set y : Fin k → Ω := fun i => if i ∈ s then z i else x i with hy
   rw [Finset.sum_eq_single y]
@@ -145,7 +145,7 @@ theorem siteOp_apply (j : Fin k) (A : Matrix Ω Ω ℂ) (x y : Fin k → Ω) :
 theorem siteOp_mul_siteOp (j : Fin k) (A B : Matrix Ω Ω ℂ) :
     siteOp j A * siteOp j B = siteOp j (A * B) := by
   ext x z
-  rw [mul_apply, siteOp_apply, mul_apply]
+  rw [Matrix.mul_apply, siteOp_apply, Matrix.mul_apply]
   have hsupp : ∀ y ∈ (univ : Finset (Fin k → Ω)), y ∉ univ.image (Function.update x j) →
       siteOp j A x y * siteOp j B y z = 0 := by
     intro y _ hy
@@ -178,7 +178,7 @@ omit [Fintype Ω] in
 @[simp]
 theorem siteOp_one (j : Fin k) : siteOp j (1 : Matrix Ω Ω ℂ) = 1 := by
   ext x y
-  rw [siteOp_apply, one_apply, one_apply]
+  rw [siteOp_apply, Matrix.one_apply, Matrix.one_apply]
   by_cases h : x = y
   · simp [h]
   · by_cases h' : ∀ i, i ≠ j → x i = y i
@@ -214,7 +214,7 @@ theorem tensorPow_apply (A : Matrix Ω Ω ℂ) (x y : Fin k → Ω) :
 theorem tensorPow_mul (A B : Matrix Ω Ω ℂ) :
     tensorPow (k := k) (A * B) = tensorPow A * tensorPow B := by
   ext x y
-  simp only [tensorPow_apply, mul_apply]
+  simp only [tensorPow_apply, Matrix.mul_apply]
   rw [Finset.prod_univ_sum]
   exact Fintype.sum_congr _ _ fun z => Finset.prod_mul_distrib
 

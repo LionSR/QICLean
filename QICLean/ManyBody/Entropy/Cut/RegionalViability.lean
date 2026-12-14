@@ -107,7 +107,7 @@ private theorem localLift_eq_middleFirst {V : Type*} [Fintype V] [DecidableEq V]
   intro tau
   ext σ ρ
   rw [ManyBody.place_apply]
-  simp only [submatrix_apply, kroneckerMap_apply, one_apply,
+  simp only [submatrix_apply, kroneckerMap_apply, Matrix.one_apply,
     tau, Equiv.trans_apply, Equiv.prodComm_apply, Prod.fst_swap, Prod.snd_swap]
   have hfst (ξ : V → Fin q) :
       ((ManyBody.cutEquiv (fun _ : V ↦ Fin q) J) ξ).1 = (fun v : J ↦ ξ v) := rfl

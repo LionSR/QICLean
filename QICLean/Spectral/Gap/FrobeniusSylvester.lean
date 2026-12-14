@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.Matrix.Spectrum
 
@@ -69,7 +70,7 @@ theorem frobenius_norm_unitary_sandwich (U : unitary (Matrix m m ℂ))
 private theorem diagonal_sylvester_apply (a : m → ℂ) (b : n → ℂ)
     (X : Matrix m n ℂ) (i : m) (j : n) :
     (diagonal a * X - X * diagonal b) i j = (a i - b j) * X i j := by
-  rw [sub_apply, diagonal_mul, mul_diagonal]
+  rw [Matrix.sub_apply, diagonal_mul, mul_diagonal]
   ring
 
 /-- A common lower bound for all cross differences bounds the Frobenius gain below. -/

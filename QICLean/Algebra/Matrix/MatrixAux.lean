@@ -3,6 +3,7 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Data.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.PosDef
@@ -272,7 +273,7 @@ theorem trace_conjTranspose_mul_self_re_eq_sum_norm_sq
     rw [show star z = starRingEnd ℂ z from rfl, Complex.conj_mul',
       ← Complex.ofReal_pow]
     exact Complex.ofReal_re _
-  simp only [trace, diag, mul_apply, conjTranspose_apply, Complex.re_sum]
+  simp only [trace, diag, Matrix.mul_apply, conjTranspose_apply, Complex.re_sum]
   refine Finset.sum_congr rfl ?_
   intro j _
   refine Finset.sum_congr rfl ?_
@@ -667,7 +668,7 @@ theorem trace_mul_nonneg {A B : Matrix n n ℂ}
   change 0 ≤ (((Uᴴ * A * U) * diagonal Λ) i i)
   have hentry :
       (((Uᴴ * A * U) * diagonal Λ) i i) = (Uᴴ * A * U) i i * Λ i := by
-    rw [mul_apply]
+    rw [Matrix.mul_apply]
     simp [diagonal_apply]
   rw [hentry]
   exact mul_nonneg hdiag_nonneg (hΛ_nonneg i)

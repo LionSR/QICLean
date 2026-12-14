@@ -42,7 +42,7 @@ def embedding : Units NNReal →* Units ℂ :=
 
 /-- The norm of a complex unit, regarded as a nonnegative-real unit. -/
 noncomputable def norm : Units ℂ →* Units NNReal :=
-  Units.map nnnormHom.toMonoidHom
+  Units.map nnNormHom.toMonoidHom
 
 /-- Raising nonnegative-real units to a real power is a multiplicative map. -/
 noncomputable def rpow (r : ℝ) : Units NNReal →* Units NNReal :=

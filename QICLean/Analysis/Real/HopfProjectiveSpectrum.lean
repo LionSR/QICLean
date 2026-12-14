@@ -142,20 +142,20 @@ theorem sqrt_sq_add_sq_le_diameter_factor_of_eigenpair
   let S := {z : ℝ × ℝ // z.1 ^ 2 + z.2 ^ 2 = 1}
   let e₁ : S := ⟨(1, 0), by norm_num⟩
   let e₂ : S := ⟨(0, 1), by norm_num⟩
-  let v (z : S) := z.1.1 • a + z.1.2 • b
+  let v (z : S) := z.val.1 • a + z.val.2 • b
   let f (z : S) := C.orderOscillation c (v z)
   let R := sSup (Set.range f)
   have hbound : BddAbove (Set.range f) := by
     refine ⟨C.orderOscillation c a + C.orderOscillation c b, ?_⟩
     rintro _ ⟨z, rfl⟩
-    have h₁ : |z.1.1| ≤ 1 := abs_le_of_sq_le_sq (by nlinarith only [z.2, sq_nonneg z.1.2])
+    have h₁ : |z.val.1| ≤ 1 := abs_le_of_sq_le_sq (by nlinarith only [z.prop, sq_nonneg z.val.2])
       zero_le_one
-    have h₂ : |z.1.2| ≤ 1 := abs_le_of_sq_le_sq (by nlinarith only [z.2, sq_nonneg z.1.1])
+    have h₂ : |z.val.2| ≤ 1 := abs_le_of_sq_le_sq (by nlinarith only [z.prop, sq_nonneg z.val.1])
       zero_le_one
     calc
-      f z ≤ C.orderOscillation c (z.1.1 • a) + C.orderOscillation c (z.1.2 • b) :=
+      f z ≤ C.orderOscillation c (z.val.1 • a) + C.orderOscillation c (z.val.2 • b) :=
         orderOscillation_add_le hC hc hc₀ (ha.smul _) (hb.smul _)
-      _ = |z.1.1| * C.orderOscillation c a + |z.1.2| * C.orderOscillation c b := by
+      _ = |z.val.1| * C.orderOscillation c a + |z.val.2| * C.orderOscillation c b := by
         rw [orderOscillation_smul hC hc hc₀ ha, orderOscillation_smul hC hc hc₀ hb]
       _ ≤ C.orderOscillation c a + C.orderOscillation c b := add_le_add
         (mul_le_of_le_one_left (orderOscillation_nonneg hC hc hc₀ ha) h₁)
@@ -176,9 +176,9 @@ theorem sqrt_sq_add_sq_le_diameter_factor_of_eigenpair
     exact hind ⟨(orderOscillation_eq_zero_iff hC hc hc₀ hma hMa).1 ha₀,
       (orderOscillation_eq_zero_iff hC hc hc₀ hmb hMb).1 hb₀⟩
   have hstep (z : S) : d * f z ≤ k * R := by
-    let r := z.1.1
-    let s := z.1.2
-    have hz : r ^ 2 + s ^ 2 = 1 := z.2
+    let r := z.val.1
+    let s := z.val.2
+    have hz : r ^ 2 + s ^ 2 = 1 := z.property
     let A := (p * r - q * s) / d
     let B := (q * r + p * s) / d
     have hab : A ^ 2 + B ^ 2 = 1 := by

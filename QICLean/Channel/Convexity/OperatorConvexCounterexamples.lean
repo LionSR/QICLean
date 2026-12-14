@@ -35,15 +35,15 @@ private lemma posDef_const_smul_one_sub {d : ℕ} {M : Matrix (Fin d) (Fin d) �
     (hM : M.IsHermitian) {c : ℝ} (hpos : ∀ x ∈ spectrum ℝ M, x < c) :
     (c • (1 : Matrix (Fin d) (Fin d) ℂ) - M).PosDef := by
   have hEq : c • (1 : Matrix (Fin d) (Fin d) ℂ) - M =
-      hM.eigenvectorUnitary.1 *
+      hM.eigenvectorUnitary.val *
         diagonal (fun j ↦ ((c - hM.eigenvalues j : ℝ) : ℂ)) *
-        star hM.eigenvectorUnitary.1 := by
+        star hM.eigenvectorUnitary.val := by
     have hs := hM.spectral_form
-    have hUU : hM.eigenvectorUnitary.1 * star hM.eigenvectorUnitary.1 = 1 :=
+    have hUU : hM.eigenvectorUnitary.val * star hM.eigenvectorUnitary.val = 1 :=
       Unitary.mul_star_self_of_mem hM.eigenvectorUnitary.prop
     have h1 : c • (1 : Matrix (Fin d) (Fin d) ℂ) =
-        hM.eigenvectorUnitary.1 * diagonal (fun _ ↦ (c : ℂ)) *
-          star hM.eigenvectorUnitary.1 := by
+        hM.eigenvectorUnitary.val * diagonal (fun _ ↦ (c : ℂ)) *
+          star hM.eigenvectorUnitary.val := by
       rw [RCLike.real_smul_eq_coe_smul (K := ℂ), ← Matrix.smul_one_eq_diagonal (c : ℂ),
         Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hUU]
       rfl
@@ -54,10 +54,10 @@ private lemma posDef_const_smul_one_sub {d : ℕ} {M : Matrix (Fin d) (Fin d) �
   have hdiag : (diagonal (fun j ↦ ((c - hM.eigenvalues j : ℝ) : ℂ))).PosDef :=
     PosDef.diagonal fun j ↦
       RCLike.pos_iff.mpr ⟨sub_pos.mpr (hpos _ (hM.eigenvalues_mem_spectrum_real j)), rfl⟩
-  have hinj : Function.Injective hM.eigenvectorUnitary.1ᴴ.mulVec := by
+  have hinj : Function.Injective hM.eigenvectorUnitary.valᴴ.mulVec := by
     intro u v huv
-    have h := congrArg hM.eigenvectorUnitary.1.mulVec huv
-    have hUU : hM.eigenvectorUnitary.1 * hM.eigenvectorUnitary.1ᴴ = 1 := by
+    have h := congrArg hM.eigenvectorUnitary.val.mulVec huv
+    have hUU : hM.eigenvectorUnitary.val * hM.eigenvectorUnitary.valᴴ = 1 := by
       simpa [Matrix.star_eq_conjTranspose] using
         Unitary.mul_star_self_of_mem hM.eigenvectorUnitary.prop
     simpa [Matrix.mulVec_mulVec, hUU] using h

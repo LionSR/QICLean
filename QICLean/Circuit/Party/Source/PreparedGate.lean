@@ -454,7 +454,7 @@ theorem sum_coefficient_smul_op_partialWord [Fintype P] (A : P → Bool) :
     rw [Fintype.sum_unique, one_smul, Word.op, PartyCircuit.op_done, SourceCircuit.op,
       PartyCircuit.op_done]
     ext
-    simp [one_apply]
+    simp [Matrix.one_apply]
   | _, _, _, _, PartyCircuit.gate D hY g => by
     rw [SourceCircuit.op_gate]
     by_cases h : PreparedGate.IsTouched A D

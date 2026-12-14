@@ -55,7 +55,7 @@ variable (X) in
 /-- The configurations of the region `{a}` are the basis of the site `a`. -/
 def siteEquiv (a : V) : RegionConfig X {a} ≃ X a where
   toFun σ := σ ⟨a, Finset.mem_singleton_self a⟩
-  invFun x v := (Finset.mem_singleton.mp v.2).symm ▸ x
+  invFun x v := (Finset.mem_singleton.mp v.property).symm ▸ x
   left_inv σ := by
     funext ⟨v, hv⟩
     obtain rfl := Finset.mem_singleton.mp hv
@@ -127,7 +127,7 @@ theorem place_union_kronecker {X T : Finset V} (hXT : Disjoint X T)
   have hTX : ∀ v ∈ T, v ∉ X := fun v hv hvX ↦ Finset.disjoint_left.mp hXT hvX hv
   have hXT' : ∀ v ∈ X, v ∉ T := fun v hv hvT ↦ Finset.disjoint_left.mp hXT hv hvT
   ext σ τ
-  rw [mul_apply, place_apply]
+  rw [Matrix.mul_apply, place_apply]
   by_cases h : ∀ v ∉ X ∪ T, σ v = τ v
   · rw [ite_eq_left h]
     set ρ : Config β := fun v ↦ if v ∈ X then τ v else σ v
@@ -137,10 +137,10 @@ theorem place_union_kronecker {X T : Finset V} (hXT : Disjoint X T)
         congr 1
         · congr 1
           funext v
-          simp [ρ, v.2]
+          simp [ρ, v.property]
         · congr 1
           funext v
-          simp [ρ, hTX v.1 v.2]
+          simp [ρ, hTX v.val v.property]
       · intro v hv
         by_cases hvX : v ∈ X
         · simp [ρ, hvX]

@@ -137,7 +137,7 @@ theorem iSup_projectiveEDist_densitySegment_eq_endpoints
     (htrA : (toMatrix n A).trace.re = 1) (htrB : (toMatrix n B).trace.re = 1)
     {m M : ℝ} (hm : 0 ≤ m) (hmM : m ≤ M) (hM : M ≤ 1) :
     (⨆ p : Set.Icc m M, ⨆ q : Set.Icc m M,
-      (psdCone n).projectiveEDist (AffineMap.lineMap A B p.1) (AffineMap.lineMap A B q.1)) =
+      (psdCone n).projectiveEDist (AffineMap.lineMap A B p.val) (AffineMap.lineMap A B q.val)) =
       (psdCone n).projectiveEDist (AffineMap.lineMap A B m) (AffineMap.lineMap A B M) := by
   classical
   exact ProperCone.iSup_projectiveEDist_lineMap_eq_endpoints

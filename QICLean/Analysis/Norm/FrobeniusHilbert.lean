@@ -58,6 +58,47 @@ variable {m n : Type*} [Fintype m] [Fintype n]
 noncomputable def frobeniusNormSq (A : Matrix m n ℂ) : ℝ :=
   ‖A‖ ^ 2
 
+theorem frobeniusNormSq_nonneg (A : Matrix m n ℂ) : 0 ≤ frobeniusNormSq A :=
+  sq_nonneg _
+
+theorem frobeniusNormSq_neg (A : Matrix m n ℂ) : frobeniusNormSq (-A) = frobeniusNormSq A := by
+  simp [frobeniusNormSq]
+
+theorem frobeniusNormSq_eq_sum_norm_sq (A : Matrix m n ℂ) :
+    frobeniusNormSq A = ∑ i : m, ∑ j : n, ‖A i j‖ ^ 2 := by
+  rw [frobeniusNormSq, Matrix.frobenius_norm_def]
+  have hnn : 0 ≤ ∑ i : m, ∑ j : n, ‖A i j‖ ^ (2 : ℝ) :=
+    Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ Real.rpow_nonneg (norm_nonneg _) _
+  rw [← Real.rpow_natCast, ← Real.rpow_mul hnn]
+  norm_num
+
+theorem frobeniusNormSq_eq_re_trace_mul_conjTranspose (A : Matrix m n ℂ) :
+    frobeniusNormSq A = (A * Aᴴ).trace.re := by
+  rw [frobeniusNormSq_eq_sum_norm_sq]
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
+    Complex.re_sum, RCLike.star_def, Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+
+/-- Hilbert--Schmidt squares are invariant under a unitary change of the
+rectangular codomain coordinates. -/
+theorem frobeniusNormSq_unitary_mul [DecidableEq m]
+    (U : Matrix m m ℂ) (A : Matrix m n ℂ) (hU : U ∈ unitaryGroup m ℂ) :
+    frobeniusNormSq (U * A) = frobeniusNormSq A := by
+  have hUU : Uᴴ * U = 1 := by
+    simpa only [star_eq_conjTranspose] using mem_unitaryGroup_iff'.mp hU
+  rw [frobeniusNormSq_eq_re_trace_mul_conjTranspose, frobeniusNormSq_eq_re_trace_mul_conjTranspose,
+    Matrix.conjTranspose_mul, Matrix.mul_assoc, Matrix.trace_mul_comm U,
+    Matrix.mul_assoc, Matrix.mul_assoc, hUU, Matrix.mul_one]
+
+/-- Hilbert--Schmidt squares are invariant under a unitary change of the
+rectangular domain coordinates. -/
+theorem frobeniusNormSq_mul_unitary [DecidableEq n]
+    (A : Matrix m n ℂ) (U : Matrix n n ℂ) (hU : U ∈ unitaryGroup n ℂ) :
+    frobeniusNormSq (A * U) = frobeniusNormSq A := by
+  have hUU : U * Uᴴ = 1 := by
+    simpa only [star_eq_conjTranspose] using mem_unitaryGroup_iff.mp hU
+  rw [frobeniusNormSq_eq_re_trace_mul_conjTranspose, frobeniusNormSq_eq_re_trace_mul_conjTranspose,
+    Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc U, hUU, Matrix.one_mul]
+
 /-! ### Euclidean-space identification -/
 
 /-- Column vectorization is a linear isometry from matrices with the
@@ -239,31 +280,33 @@ section
 
 open scoped ComplexOrder Matrix MatrixOrder Matrix.Norms.Frobenius
 
-macro "weighted_matrix_instances " ρ:term:max ppSpace hρ:term:max " in" ppLine
+macro "weighted_matrix_instances " m:term:max ppSpace ρ:term:max ppSpace hρ:term:max " in" ppLine
     body:term : term =>
-  `(letI : NormedAddCommGroup _ := Matrix.toMatrixNormedAddCommGroup $ρ $hρ
+  `(letI : NormedAddCommGroup _ := Matrix.toMatrixNormedAddCommGroup $m $ρ $hρ
     letI : SeminormedAddCommGroup _ :=
-      (Matrix.toMatrixNormedAddCommGroup $ρ $hρ).toSeminormedAddCommGroup
-    letI : InnerProductSpace ℂ _ := Matrix.toMatrixInnerProductSpace $ρ ($hρ).posSemidef
+      (Matrix.toMatrixNormedAddCommGroup $m $ρ $hρ).toSeminormedAddCommGroup
+    letI : InnerProductSpace ℂ _ := Matrix.toMatrixInnerProductSpace $m $ρ ($hρ).posSemidef
     $body)
 
-macro "weighted_matrix_instances " ρ:term:max ppSpace hρ:term:max : tactic =>
+macro "weighted_matrix_instances " m:term:max ppSpace ρ:term:max ppSpace hρ:term:max : tactic =>
   `(tactic|
-    (let : NormedAddCommGroup _ := Matrix.toMatrixNormedAddCommGroup $ρ $hρ
+    (let : NormedAddCommGroup _ := Matrix.toMatrixNormedAddCommGroup $m $ρ $hρ
      let : SeminormedAddCommGroup _ :=
-       (Matrix.toMatrixNormedAddCommGroup $ρ $hρ).toSeminormedAddCommGroup
-     let : InnerProductSpace ℂ _ := Matrix.toMatrixInnerProductSpace $ρ ($hρ).posSemidef))
+       (Matrix.toMatrixNormedAddCommGroup $m $ρ $hρ).toSeminormedAddCommGroup
+     let : InnerProductSpace ℂ _ := Matrix.toMatrixInnerProductSpace $m $ρ ($hρ).posSemidef))
 
-macro "weighted_matrix_norm_instances " ρ:term:max ppSpace hρ:term:max " in" ppLine
+macro "weighted_matrix_norm_instances "
+    m:term:max ppSpace ρ:term:max ppSpace hρ:term:max " in" ppLine
     body:term : term =>
-  `(weighted_matrix_instances $ρ $hρ in
-    letI : Norm _ := (Matrix.toMatrixNormedAddCommGroup $ρ $hρ).toNorm
+  `(weighted_matrix_instances $m $ρ $hρ in
+    letI : Norm _ := (Matrix.toMatrixNormedAddCommGroup $m $ρ $hρ).toNorm
     $body)
 
-macro "weighted_matrix_norm_instances " ρ:term:max ppSpace hρ:term:max : tactic =>
+macro "weighted_matrix_norm_instances "
+    m:term:max ppSpace ρ:term:max ppSpace hρ:term:max : tactic =>
   `(tactic|
-    (weighted_matrix_instances $ρ $hρ
-     let : Norm _ := (Matrix.toMatrixNormedAddCommGroup $ρ $hρ).toNorm))
+    (weighted_matrix_instances $m $ρ $hρ
+     let : Norm _ := (Matrix.toMatrixNormedAddCommGroup $m $ρ $hρ).toNorm))
 
 namespace Matrix
 
@@ -277,18 +320,18 @@ private noncomputable def frobeniusLinearEquiv (D : ℕ) :
 with the convention \(\operatorname{Tr}(\rho X^\dagger Y)\) in FNW 1992, equation (5.6). -/
 theorem rhoWeighted_inner {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ)
     (hρ : ρ.PosDef) (X Y : Matrix (Fin D) (Fin D) ℂ) :
-    weighted_matrix_norm_instances ρ hρ in
+    weighted_matrix_norm_instances (Fin D) ρ hρ in
     inner ℂ X Y = Matrix.trace (ρ * Xᴴ * Y) := by
-  weighted_matrix_norm_instances ρ hρ
+  weighted_matrix_norm_instances (Fin D) ρ hρ
   change Matrix.trace (Y * ρ * Xᴴ) = Matrix.trace (ρ * Xᴴ * Y)
   exact (Matrix.trace_mul_cycle ρ Xᴴ Y).symm
 
 /-- The squared weighted norm is the real part of \(\operatorname{Tr}(\rho X^\dagger X)\). -/
 theorem rhoWeighted_norm_sq {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ)
     (hρ : ρ.PosDef) (X : Matrix (Fin D) (Fin D) ℂ) :
-    weighted_matrix_norm_instances ρ hρ in
+    weighted_matrix_norm_instances (Fin D) ρ hρ in
     ‖X‖ ^ 2 = (Matrix.trace (ρ * Xᴴ * X)).re := by
-  weighted_matrix_norm_instances ρ hρ
+  weighted_matrix_norm_instances (Fin D) ρ hρ
   calc
     ‖X‖ ^ 2 = (inner ℂ X X).re := (inner_self_eq_norm_sq (𝕜 := ℂ) X).symm
     _ = (Matrix.trace (ρ * Xᴴ * X)).re :=
@@ -297,10 +340,10 @@ theorem rhoWeighted_norm_sq {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ)
 private theorem inner_rightMul_cfcSqrt
     {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (X Y : Matrix (Fin D) (Fin D) ℂ) :
-    weighted_matrix_norm_instances ρ hρ in
+    weighted_matrix_norm_instances (Fin D) ρ hρ in
     inner ℂ (frobeniusLinearEquiv D (X * CFC.sqrt ρ))
         (frobeniusLinearEquiv D (Y * CFC.sqrt ρ)) = inner ℂ X Y := by
-  weighted_matrix_norm_instances ρ hρ
+  weighted_matrix_norm_instances (Fin D) ρ hρ
   rw [show inner ℂ (frobeniusLinearEquiv D (X * CFC.sqrt ρ))
       (frobeniusLinearEquiv D (Y * CFC.sqrt ρ)) =
         Matrix.trace ((X * CFC.sqrt ρ)ᴴ * (Y * CFC.sqrt ρ)) from
@@ -321,9 +364,9 @@ is a complex linear isometric equivalence from the \(\rho\)-weighted matrix spac
 to the Euclidean space of its entries. -/
 noncomputable def rhoWeightedEquivEuclidean
     {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
-    weighted_matrix_norm_instances ρ hρ in
+    weighted_matrix_norm_instances (Fin D) ρ hρ in
     Matrix (Fin D) (Fin D) ℂ ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin D × Fin D) := by
-  weighted_matrix_norm_instances ρ hρ
+  weighted_matrix_norm_instances (Fin D) ρ hρ
   exact {
     toFun X := frobeniusLinearEquiv D (X * CFC.sqrt ρ)
     invFun x := (frobeniusLinearEquiv D).symm x * (CFC.sqrt ρ)⁻¹
@@ -363,10 +406,10 @@ of \(X\sqrt{\rho}\). -/
 theorem rhoWeightedEquivEuclidean_apply
     {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    weighted_matrix_norm_instances ρ hρ in
+    weighted_matrix_norm_instances (Fin D) ρ hρ in
     rhoWeightedEquivEuclidean ρ hρ X =
       WithLp.toLp 2 (X * CFC.sqrt ρ).vec := by
-  weighted_matrix_norm_instances ρ hρ
+  weighted_matrix_norm_instances (Fin D) ρ hρ
   rfl
 
 /-- The inverse weighted Euclidean equivalence applies inverse Frobenius
@@ -375,10 +418,10 @@ vectorization and then multiplies on the right by \((\sqrt{\rho})^{-1}\). -/
 theorem rhoWeightedEquivEuclidean_symm_apply
     {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (x : EuclideanSpace ℂ (Fin D × Fin D)) :
-    weighted_matrix_norm_instances ρ hρ in
+    weighted_matrix_norm_instances (Fin D) ρ hρ in
     (rhoWeightedEquivEuclidean ρ hρ).symm x =
       Matrix.of (fun i j => WithLp.ofLp x (j, i)) * (CFC.sqrt ρ)⁻¹ := by
-  weighted_matrix_norm_instances ρ hρ
+  weighted_matrix_norm_instances (Fin D) ρ hρ
   rfl
 
 end

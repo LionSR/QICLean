@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Algebra.PartialTrace
 
 /-!
@@ -39,7 +39,7 @@ under the Apache License 2.0, file
 `traceDistance` and `traceDistance_parts`. Modifications: the trace-equality
 hypothesis is on the complex trace, and the two parts are separate theorems.
 The other results are new, following Wolf's projection argument for
-Theorem 8.16 as formalized in `QICLean/Analysis/Norm/TraceNormContractivity.lean`.
+Theorem 8.16 as formalized in `QICLean/Channel/TraceNormContractivity.lean`.
 
 ## References
 
@@ -169,7 +169,8 @@ right: `tr (tr_β(Y) X) = tr (Y (X ⊗ 1))`. -/
 theorem trace_partialTraceRight_mul {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
     (X : Matrix α α ℂ) (Y : Matrix (α × β) (α × β) ℂ) :
     (partialTraceRight Y * X).trace = (Y * (X ⊗ₖ (1 : Matrix β β ℂ))).trace := by
-  simp only [trace, diag, mul_apply, partialTraceRight_apply, kroneckerMap_apply, one_apply,
+  simp only [trace, diag, Matrix.mul_apply, partialTraceRight_apply, kroneckerMap_apply,
+    Matrix.one_apply,
     Fintype.sum_prod_type, Finset.sum_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
     Finset.mem_univ, ↓reduceIte]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm

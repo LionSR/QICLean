@@ -52,7 +52,7 @@ open scoped Matrix.Norms.L2Operator
 variable {ν : Type*} [Fintype ν] [DecidableEq ν]
 
 local instance (H : Matrix ν ν ℂ) (E₀ : ℝ) : CompleteSpace (groundSpace H E₀) :=
-  FiniteDimensional.complete ℂ (groundSpace H E₀)
+  FiniteDimensional.completeSpace ℂ (groundSpace H E₀)
 
 /-- The compression `P W P` of `W` to the ground eigenspace, acting on that eigenspace.
 Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1678–1708. -/
@@ -65,7 +65,7 @@ theorem coe_groundSpaceCompression_apply (H : Matrix ν ν ℂ) (E₀ : ℝ) (W 
     (x : groundSpace H E₀) :
     (groundSpaceCompression H E₀ W x : EuclideanSpace ℂ ν) = groundCompression H E₀ W x := by
   simp [coe_subspaceCompression_apply, groundCompression, mul_apply_eq_comp,
-    (groundSpace H E₀).starProjection_eq_self_iff.mpr x.2]
+    (groundSpace H E₀).starProjection_eq_self_iff.mpr x.property]
 
 end GroundSpace
 

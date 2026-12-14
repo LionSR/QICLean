@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Dynamics.BirkhoffSum.NormedSpace
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Projection
@@ -94,7 +95,7 @@ theorem HasBoundedOrbits.disjoint_ker_sub_one_range_sub_one
   have hxfix : IsFixedPt f x := by
     rw [LinearMap.mem_ker] at hxker
     change f x = x
-    simpa only [LinearMap.sub_apply, Module.End.one_apply] using sub_eq_zero.mp hxker
+    simpa only [LinearMap.sub_apply, one_apply_eq_self] using sub_eq_zero.mp hxker
   exact tendsto_nhds_unique (hxfix.tendsto_birkhoffAverage 𝕜 _root_.id)
     (hf.tendsto_birkhoffAverage_of_mem_range_sub_one hxrange)
 
@@ -136,7 +137,7 @@ theorem HasBoundedOrbits.tendsto_birkhoffAverage_meanErgodicProjection
   have hPfix : IsFixedPt f (P x) := by
     rw [LinearMap.mem_ker] at hPker
     change f (P x) = P x
-    simpa only [LinearMap.sub_apply, Module.End.one_apply] using sub_eq_zero.mp hPker
+    simpa only [LinearMap.sub_apply, one_apply_eq_self] using sub_eq_zero.mp hPker
   have hrem : x - P x ∈ LinearMap.range (f - 1) := by
     exact Submodule.sub_projection_mem hcompl x
   have hrem_lim := hf.tendsto_birkhoffAverage_of_mem_range_sub_one hrem
@@ -173,7 +174,7 @@ theorem HasBoundedOrbits.meanErgodicProjection_apply_eq_self_iff
     (LinearMap.ker (f - 1)).projection (LinearMap.range (f - 1))
         hf.isCompl_ker_sub_one_range_sub_one x = x ↔ _
   rw [Submodule.projection_eq_self_iff, LinearMap.mem_ker]
-  simp only [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 /-- The mean-ergodic projection is idempotent. -/
 theorem HasBoundedOrbits.isIdempotentElem_meanErgodicProjection
@@ -189,7 +190,7 @@ theorem HasBoundedOrbits.meanErgodicProjection_apply_meanErgodicProjection
       meanErgodicProjection f hf x := by
   have h := congrArg (fun g : E →ₗ[𝕜] E ↦ g x)
     hf.isIdempotentElem_meanErgodicProjection.eq
-  simpa only [Module.End.mul_apply] using h
+  simpa only [mul_apply_eq_comp] using h
 
 /-- The endomorphism fixes the range of its mean-ergodic projection. -/
 theorem HasBoundedOrbits.comp_meanErgodicProjection
@@ -200,7 +201,7 @@ theorem HasBoundedOrbits.comp_meanErgodicProjection
   have hmem : meanErgodicProjection f hf x ∈ LinearMap.ker (f - 1) := by
     exact Submodule.projection_apply_mem hf.isCompl_ker_sub_one_range_sub_one x
   rw [LinearMap.mem_ker] at hmem
-  simpa only [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply]
+  simpa only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self]
     using sub_eq_zero.mp hmem
 
 /-- The mean-ergodic projection is unchanged after precomposition with the
@@ -212,7 +213,7 @@ theorem HasBoundedOrbits.meanErgodicProjection_comp
   intro x
   have hdiff : f x - x ∈ LinearMap.range (f - 1) := by
     refine ⟨x, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
   have hzero := Submodule.projection_apply_of_mem_right
     hf.isCompl_ker_sub_one_range_sub_one hdiff
   change meanErgodicProjection f hf (f x - x) = 0 at hzero

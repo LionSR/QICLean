@@ -198,7 +198,7 @@ theorem trace_comp_deltaOperator (k : G) :
       (Nat.card G : ℂ)⁻¹ * ∑ χ ∈ irreducibleCharacterFinset ρ, χ 1 * χ k := by
   rw [deltaOperator, LinearMap.comp_smul, ← Module.End.mul_eq_comp, Finset.mul_sum, map_smul,
     map_sum, smul_eq_mul]
-  congr 1
+  apply congrArg (fun z : ℂ => (Nat.card G : ℂ)⁻¹ * z)
   refine Finset.sum_congr rfl fun χ hχ => ?_
   obtain ⟨S, hS, rfl⟩ := (mem_irreducibleCharacterFinset ρ).1 hχ
   rw [mul_smul_comm, map_smul, Module.End.mul_eq_comp,
@@ -294,13 +294,18 @@ representation `Δ ∝ 𝟙`; precisely `Δ = |G|⁻¹ 𝟙`. -/
 theorem deltaOperator_leftRegular :
     deltaOperator (leftRegular ℂ G) = (Nat.card G : ℂ)⁻¹ • 1 := by
   rw [deltaOperator, ← sum_charProjector_irreducibleCharacters (leftRegular ℂ G)]
-  congr 1
-  refine Finset.sum_congr rfl fun χ hχ => ?_
-  obtain ⟨S, hS, rfl⟩ := (mem_irreducibleCharacterFinset _).1 hχ
-  have hd : S.toRepresentation.character 1 ≠ 0 := by
-    rw [char_one, Nat.cast_ne_zero]
-    exact (finrank_pos_of_isIrreducible S.toRepresentation).ne'
-  rw [characterMultiplicity_leftRegular, div_self hd, one_smul]
+  have hsum :
+      (∑ χ ∈ (leftRegular ℂ G).irreducibleCharacterFinset,
+        (χ 1 / (leftRegular ℂ G).characterMultiplicity χ) •
+          (leftRegular ℂ G).charProjector χ) =
+      ∑ χ ∈ (leftRegular ℂ G).irreducibleCharacterFinset, (leftRegular ℂ G).charProjector χ := by
+    refine Finset.sum_congr rfl fun χ hχ => ?_
+    obtain ⟨S, hS, rfl⟩ := (mem_irreducibleCharacterFinset _).1 hχ
+    have hd : S.toRepresentation.character 1 ≠ 0 := by
+      rw [char_one, Nat.cast_ne_zero]
+      exact (finrank_pos_of_isIrreducible S.toRepresentation).ne'
+    rw [characterMultiplicity_leftRegular, div_self hd, one_smul]
+  rw [hsum]
 
 omit [Fintype G] in
 /-- Every irreducible character of a representation is an irreducible character of the regular
@@ -390,8 +395,8 @@ theorem deltaOperatorInverse_mul (ρ : Representation ℂ G V) :
   apply linearMap_ext_on_irreducible ρ
   intro S hS v hv
   let := hS
-  rw [Module.End.mul_apply, deltaOperator_apply_of_mem ρ S hv, map_smul,
-    deltaOperatorInverse_apply_of_mem ρ S hv, smul_smul, Module.End.one_apply]
+  rw [mul_apply_eq_comp, deltaOperator_apply_of_mem ρ S hv, map_smul,
+    deltaOperatorInverse_apply_of_mem ρ S hv, smul_smul, one_apply_eq_self]
   have hd : S.toRepresentation.character 1 ≠ 0 := by
     rw [char_one, Nat.cast_ne_zero]
     exact (finrank_pos_of_isIrreducible S.toRepresentation).ne'

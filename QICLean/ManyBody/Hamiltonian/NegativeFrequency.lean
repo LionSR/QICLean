@@ -494,7 +494,7 @@ theorem inner_gaussianNegativeFrequencyOperator
       (GaussianFilter.kernel h⁻¹ 0 : ℂ) * gaussianCauchyTransform h ε (E - E') *
         ⟪v, Matrix.toEuclideanLin A w⟫_ℂ := by
   simpa only [EuclideanSpace.inner_eq_star_dotProduct, Matrix.ofLp_toLpLin,
-    Matrix.toLin'_apply, dotProduct_comm] using
+    Matrix.mulVecLin_apply, dotProduct_comm] using
     dotProduct_gaussianNegativeFrequencyOperator_mulVec h hH A hε hv hw
 
 /-- The regularized observable converges entrywise between energy

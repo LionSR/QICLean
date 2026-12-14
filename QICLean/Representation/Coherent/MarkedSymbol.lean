@@ -91,7 +91,7 @@ theorem commute_placeOp_siteOp (ι : Fin m ↪ Fin k) (G : Matrix (Fin m → Ω)
       G (x ∘ ι) (y ∘ ι) * A (x j) (y j) *
         if ∀ i, (∀ a, ι a ≠ i) → i ≠ j → x i = y i then 1 else 0 := by
     intro x y
-    rw [mul_apply, Finset.sum_eq_single (Function.update y j (x j))]
+    rw [Matrix.mul_apply, Finset.sum_eq_single (Function.update y j (x j))]
     · rw [placeOp_apply', siteOp_apply]
       have h1 : (Function.update y j (x j)) ∘ ι = y ∘ ι := funext fun a => by
         simp [Function.update_of_ne (hj a)]
@@ -126,7 +126,7 @@ theorem commute_placeOp_siteOp (ι : Fin m ↪ Fin k) (G : Matrix (Fin m → Ω)
       G (x ∘ ι) (y ∘ ι) * A (x j) (y j) *
         if ∀ i, (∀ a, ι a ≠ i) → i ≠ j → x i = y i then 1 else 0 := by
     intro x y
-    rw [mul_apply, Finset.sum_eq_single (Function.update x j (y j))]
+    rw [Matrix.mul_apply, Finset.sum_eq_single (Function.update x j (y j))]
     · rw [placeOp_apply', siteOp_apply]
       have h1 : (Function.update x j (y j)) ∘ ι = x ∘ ι := funext fun a => by
         simp [Function.update_of_ne (hj a)]
@@ -302,21 +302,25 @@ theorem injection {r : ℕ} (G : Matrix (Fin r → Ω) (Fin r → Ω) ℂ) :
   · simp [siteOp_one]
   · simp
 
+private theorem sum_fin_append_map₂ {α β M : Type*} [AddCommMonoid M] {n m : ℕ}
+    (a : Fin n → α) (a' : Fin m → α) (b : Fin n → β) (b' : Fin m → β) (f : α → β → M) :
+    (∑ i, f (Fin.append a a' i) (Fin.append b b' i)) =
+      (∑ i, f (a i) (b i)) + ∑ i, f (a' i) (b' i) := by
+  rw [Fin.sum_univ_add]
+  simp only [Fin.append_left, Fin.append_right]
+
 theorem add (hY : IsMarkedPoly Y F) (hY' : IsMarkedPoly Y' F') :
     IsMarkedPoly (fun k => Y k + Y' k) (fun θ => F θ + F' θ) := by
   obtain ⟨N, A, G, hY, hF⟩ := hY
   obtain ⟨N', A', G', hY', hF'⟩ := hY'
   refine ⟨N + N', Fin.append A A', Fin.append G G', fun k => ?_, fun θ => ?_⟩
   · change Y k + Y' k = _
-    rw [Fin.sum_univ_add, hY, hY']
-    congr 1
-    · exact Finset.sum_congr rfl fun i _ => by rw [Fin.append_left, Fin.append_left]
-    · exact Finset.sum_congr rfl fun i _ => by rw [Fin.append_right, Fin.append_right]
+    have hsum := sum_fin_append_map₂ A A' G G' fun a g ↦
+      siteOp (Fin.last k) a * injectionAverage (k + 1) g.fst g.snd
+    rw [hY k, hY' k, hsum]
   · change F θ + F' θ = _
-    rw [Fin.sum_univ_add, hF, hF']
-    congr 1
-    · exact Finset.sum_congr rfl fun i _ => by rw [Fin.append_left, Fin.append_left]
-    · exact Finset.sum_congr rfl fun i _ => by rw [Fin.append_right, Fin.append_right]
+    have hsum := sum_fin_append_map₂ A A' G G' fun a g ↦ coherentExpect g.snd θ • a
+    rw [hF θ, hF' θ, hsum]
 
 theorem smul (c : ℂ) (hY : IsMarkedPoly Y F) :
     IsMarkedPoly (fun k => c • Y k) (fun θ => c • F θ) := by

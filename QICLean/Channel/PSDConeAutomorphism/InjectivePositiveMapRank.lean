@@ -35,6 +35,7 @@ open scoped Matrix ComplexOrder MatrixOrder
 
 namespace Matrix
 
+set_option linter.unusedFintypeInType false in
 /-- A rank comparison on positive semidefinite inputs is invariant under
 simultaneous reindexing of rows and columns. -/
 theorem rank_le_rank_map_of_reindexEndomorphism
@@ -89,6 +90,7 @@ theorem rank_le_rank_map_of_injective_positive {D : ℕ}
     exact heq' ▸ hdim
   nlinarith
 
+set_option linter.unusedFintypeInType false in
 /-- The rank inequality is independent of the choice of finite matrix index set. -/
 theorem rank_le_rank_map_of_injective_positive_fintype
     {α : Type*} [Fintype α]

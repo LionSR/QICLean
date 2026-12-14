@@ -60,8 +60,8 @@ instance : CompactSpace (CoherentSphere Ω) := by
 
 /-- The ambient coordinates of a unit vector depend continuously on that vector. -/
 theorem continuous_coherentSphere_coe :
-    Continuous fun θ : CoherentSphere Ω => (fun x => θ.1 x) :=
-  (PiLp.continuous_ofLp 2 (fun _ : Ω => ℂ)).comp continuous_subtype_val
+    Continuous fun θ : CoherentSphere Ω => (fun x => θ.val x) :=
+  (PiLp.continuous_ofLp 2 (fun _ : Ω => ℂ)).comp continuous_subtypeVal
 
 variable [DecidableEq Ω]
 
@@ -81,7 +81,7 @@ def coherentSphereMap (a : Ω) (U : unitaryGroup Ω ℂ) : CoherentSphere Ω := 
 
 @[simp]
 theorem coherentSphereMap_apply (a : Ω) (U : unitaryGroup Ω ℂ) (x : Ω) :
-    (coherentSphereMap a U).1 x = ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) x := rfl
+    (coherentSphereMap a U).val x = ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) x := rfl
 
 /-- The Haar-to-sphere map is continuous. -/
 theorem continuous_coherentSphereMap (a : Ω) : Continuous (coherentSphereMap a) := by
@@ -178,9 +178,9 @@ theorem integrable_coherentMeasure {f : CoherentSphere Ω → ℝ} (hf : Continu
 real coherent integral for a positive semidefinite matrix. -/
 theorem integral_coherentMeasure (hρ : ρ.PosSemidef)
     {f : (Ω → ℂ) → ℝ} (hf : Continuous f) :
-    (∫ θ, f (fun x => θ.1 x) ∂coherentMeasure k a ρ) =
+    (∫ θ, f (fun x => θ.val x) ∂coherentMeasure k a ρ) =
       realCoherentIntegral k a ρ f := by
-  have hfc : Continuous fun θ : CoherentSphere Ω => f (fun x => θ.1 x) :=
+  have hfc : Continuous fun θ : CoherentSphere Ω => f (fun x => θ.val x) :=
     hf.comp continuous_coherentSphere_coe
   rw [coherentMeasure,
     integral_map_of_stronglyMeasurable (continuous_coherentSphereMap a).measurable

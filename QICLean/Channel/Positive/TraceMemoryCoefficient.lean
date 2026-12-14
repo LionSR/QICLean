@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import QICLean.Analysis.TraceNorm.TraceDistance
 import QICLean.Channel.Positive.TraceNormContractionCoefficient
+import QICLean.Channel.TraceNormContractivity
 
 /-!
 # Trace-memory coefficient
@@ -179,7 +180,7 @@ theorem sSup_outputStateTraceNorms (T : Mat a →ₗ[ℂ] Mat b) :
 
 /-- A positive trace-preserving matrix map cannot increase trace distance. -/
 theorem traceMemoryCoefficient_le_one {T : Mat a →ₗ[ℂ] Mat b}
-    (hpos : IsPositiveMap T) (htr : ∀ X, (T X).trace = X.trace) :
+    (hpos : IsPositiveMap T) (htr : IsTracePreservingMap T) :
     traceMemoryCoefficient T ≤ 1 := by
   apply traceMemoryCoefficient_le_of_density T zero_le_one
   intro P hP Q hQ
@@ -237,7 +238,7 @@ theorem traceMemoryCoefficient_list_prod_le (L : List (Module.End ℂ (Mat a)))
       have hT := hR T (by simp)
       have htail := ih (fun S hS => hR S (by simp [hS]))
       intro P hP
-      rw [List.prod_cons, Module.End.mul_apply]
+      rw [List.prod_cons, mul_apply_eq_comp]
       exact hT (htail hP)
   induction L with
   | nil =>

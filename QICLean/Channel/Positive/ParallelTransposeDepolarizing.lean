@@ -40,7 +40,7 @@ theorem symmetricTransposeDepolarizing_tensor_apply (X : Joint) :
   simp only [idTensorMap_apply, symmetricTransposeDepolarizing_apply, Matrix.smul_apply,
     Matrix.add_apply, transpose_apply, trace, diag, bipartiteBlock_apply,
     tensorMapId_apply, bipartiteSlice_apply, kroneckerMap_apply, partialTraceRight_apply,
-    partialTraceLeft_apply, smul_eq_mul, ← Complex.coe_smul, Complex.ofReal_mul, one_apply,
+    partialTraceLeft_apply, smul_eq_mul, ← Complex.coe_smul, Complex.ofReal_mul, Matrix.one_apply,
     Prod.mk.injEq]
   by_cases h : i = j <;> by_cases g : k = l <;>
     simp [h, g, Fintype.sum_prod_type] <;> ring_nf
@@ -185,7 +185,7 @@ private theorem parallel_single_diagonal (i j : Fin a) (k l : Fin b) :
 channels is exactly `2 log 4`, allowing arbitrary joint input states. -/
 theorem positiveMapProjectiveDiameter_parallelSymmetricTransposeDepolarizing
     (ha : 2 ≤ a) (hb : 2 ≤ b)
-    (hT : ∀ A, A.PosSemidef → (P A).PosSemidef) :
+    (hT : IsPositiveMap P) :
     positiveMapProjectiveDiameter P hT = ENNReal.ofReal (Real.log 16) := by
   let : NeZero a := ⟨by omega⟩
   let : NeZero b := ⟨by omega⟩
@@ -234,7 +234,7 @@ theorem positiveMapProjectiveDiameter_parallelSymmetricTransposeDepolarizing
 coefficient is `3/5`, even though the one-copy coefficient is `1/3`. -/
 theorem projectiveContractionFactor_parallelSymmetricTransposeDepolarizing
     (ha : 2 ≤ a) (hb : 2 ≤ b)
-    (hT : ∀ A, A.PosSemidef → (P A).PosSemidef) :
+    (hT : IsPositiveMap P) :
     (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter P hT)).toReal =
       3 / 5 := by
   rw [positiveMapProjectiveDiameter_parallelSymmetricTransposeDepolarizing ha hb hT,

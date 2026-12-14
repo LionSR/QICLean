@@ -122,7 +122,7 @@ theorem posDef_fixedPoint_of_vectorSpreadSpan_eq_top [Fintype ι]
     (hρ_fix : mapLM K ρ = ρ) :
     ρ.PosDef := by
   have hρ_fix_pow : ((mapLM K) ^ q) ρ = ρ := by
-    rw [Module.End.pow_apply]
+    rw [pow_apply_eq_iterate]
     exact Function.IsFixedPt.iterate hρ_fix q
   rw [← hρ_fix_pow]
   exact mapLM_pow_positivityImproving_of_vectorSpreadSpan_eq_top K hq hρ hρ_ne
@@ -136,7 +136,7 @@ theorem posDef_pow_fixedPoint_of_vectorSpreadSpan_eq_top [Fintype ι]
     {p : ℕ} (hp : 0 < p) (hρ_fix : ((mapLM K) ^ p) ρ = ρ) :
     ρ.PosDef := by
   have hρ_fix_iterate : ((mapLM K) ^ (p * q)) ρ = ρ := by
-    rw [pow_mul, Module.End.pow_apply]
+    rw [pow_mul, pow_apply_eq_iterate]
     exact Function.IsFixedPt.iterate hρ_fix q
   have hpq_split : p * q = q + (p - 1) * q := by
     have hp_eq : p - 1 + 1 = p := Nat.sub_add_cancel hp
@@ -145,7 +145,7 @@ theorem posDef_pow_fixedPoint_of_vectorSpreadSpan_eq_top [Fintype ι]
       _ = (p - 1) * q + 1 * q := by rw [add_mul]
       _ = (p - 1) * q + q := by rw [one_mul]
       _ = q + (p - 1) * q := by rw [add_comm]
-  rw [hpq_split, pow_add, Module.End.mul_apply] at hρ_fix_iterate
+  rw [hpq_split, pow_add, mul_apply_eq_comp] at hρ_fix_iterate
   let σ := ((mapLM K) ^ ((p - 1) * q)) ρ
   have hσ : σ.PosSemidef := mapLM_pow_posSemidef K _ hρ
   have hσ_ne : σ ≠ 0 := by

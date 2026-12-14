@@ -80,10 +80,6 @@ theorem isCompact_unitSphere : IsCompact (unitSphere (Ω := Ω)) := by
       (f := fun j => ‖θ j‖ ^ 2) (fun j _ => sq_nonneg _) (Finset.mem_univ i)
     nlinarith [norm_nonneg (θ i)]
 
-theorem unitary_mulVec_single_mem_unitSphere (U : unitaryGroup Ω ℂ) (a : Ω) :
-    (U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1 ∈ unitSphere :=
-  dotProduct_star_unitary_mulVec_single U a
-
 theorem symProj_mul_symProj :
     symProj (copyPerm Ω k) * symProj (copyPerm Ω k) = symProj (copyPerm Ω k) := by
   obtain ⟨l₀, hl₀⟩ := exists_labelProj_eq_symProj (G := Equiv.Perm (Fin k)) (X := Fin k → Ω)
@@ -351,7 +347,7 @@ theorem eventually_norm_trace_sub_le (hX : HasCoherentSymbol X f) {ε : ℝ} (h�
   intro a σ hσp hσt hσ
   have hfθ : Continuous fun U : unitaryGroup Ω ℂ => f ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) :=
     hX.continuousOn.comp_continuous (continuous_unitary_mulVec_single a)
-      fun U => unitary_mulVec_single_mem_unitSphere U a
+      fun U => dotProduct_star_unitary_mulVec_single U a
   have hψθ : Continuous fun U : unitaryGroup Ω ℂ => ψ ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) :=
     hY.continuous.comp (continuous_unitary_mulVec_single a)
   have h1 : ‖(σ * X k).trace - (σ * Y k).trace‖ ≤ ε / 3 := by
@@ -364,7 +360,7 @@ theorem eventually_norm_trace_sub_le (hX : HasCoherentSymbol X f) {ε : ℝ} (h�
     rw [← coherentIntegral_sub a σ hψθ hfθ]
     refine norm_coherentIntegral_le hσp hσt hσ a fun U => ?_
     rw [norm_sub_rev]
-    exact hψ _ (unitary_mulVec_single_mem_unitSphere U a)
+    exact hψ _ (dotProduct_star_unitary_mulVec_single U a)
   calc ‖(σ * X k).trace - coherentIntegral a σ f‖ =
       ‖((σ * X k).trace - (σ * Y k).trace) + ((σ * Y k).trace - coherentIntegral a σ ψ) +
         (coherentIntegral a σ ψ - coherentIntegral a σ f)‖ := by ring_nf

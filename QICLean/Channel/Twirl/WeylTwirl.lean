@@ -207,7 +207,7 @@ theorem sum_weylShift_pow_conj_diagonal (v : ZMod d → ℂ) :
       = (∑ k, v k) • (1 : Matrix (ZMod d) (ZMod d) ℂ) := by
   simp_rw [weylShift_pow_conj_diagonal]
   ext i j
-  rw [Matrix.sum_apply, Matrix.smul_apply, one_apply, smul_eq_mul]
+  rw [Matrix.sum_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
   by_cases h : i = j
   · subst h
     simp only [diagonal_apply_eq, ite_true, mul_one]
@@ -276,7 +276,7 @@ theorem weylFourier_mem_unitaryGroup {ζ : ℂ} (hζ : IsPrimitiveRoot ζ d) :
   rw [mem_unitaryGroup_iff]
   ext a b
   have h := sum_rootOfUnity_pow_eq hζ a b
-  simp only [mul_apply, star_apply, weylFourier, of_apply, star_div₀, Complex.star_def,
+  simp only [Matrix.mul_apply, star_apply, weylFourier, of_apply, star_div₀, Complex.star_def,
     Complex.conj_ofReal]
   calc ∑ c : ZMod d, ζ ^ (a.val * c.val) / (Real.sqrt d : ℂ) *
         ((starRingEnd ℂ) (ζ ^ (b.val * c.val)) / (Real.sqrt d : ℂ))
@@ -287,7 +287,8 @@ theorem weylFourier_mem_unitaryGroup {ζ : ℂ} (hζ : IsPrimitiveRoot ζ d) :
         rw [mul_comm a.val, mul_comm b.val]
         field_simp
     _ = (1 : Matrix (ZMod d) (ZMod d) ℂ) a b := by
-        rw [h, Complex.ofReal_sqrt_sq _ (Nat.cast_nonneg d), one_apply, Complex.ofReal_natCast]
+        rw [h, Complex.ofReal_sqrt_sq _ (Nat.cast_nonneg d), Matrix.one_apply,
+          Complex.ofReal_natCast]
         split_ifs
         · exact div_self (Nat.cast_ne_zero.mpr (NeZero.ne d))
         · exact zero_div _

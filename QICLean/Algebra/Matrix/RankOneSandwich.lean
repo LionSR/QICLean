@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose
@@ -105,7 +106,7 @@ theorem vecMulVec_mul_mul_vecMulVec_eq_trace_smul
       trace (P * vecMulVec ρ Φ) • vecMulVec ρ Φ := by
   classical
   have hscalar : (Φ ᵥ* P) ⬝ᵥ ρ = trace (P * vecMulVec ρ Φ) := by
-    simp only [vecMul, dotProduct, trace, diag, mul_apply, vecMulVec_apply]
+    simp only [vecMul, dotProduct, trace, diag, Matrix.mul_apply, vecMulVec_apply]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro i _

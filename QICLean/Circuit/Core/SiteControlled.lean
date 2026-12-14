@@ -215,7 +215,7 @@ theorem twoLevel_update_eq_ctrlOp (a : Config X) (t : S) {β : X t} (hβ : β �
     · rw [ite_eq_right hzt, ite_eq_right]; rintro rfl; exact hzt rfl
   ext x y
   rw [ctrlOp, ctrlElem, Matrix.add_apply, Matrix.sub_apply, ctrlProj, diagonal_mul,
-    placeAt_apply, one_apply, diagonal_apply]
+    placeAt_apply, Matrix.one_apply, diagonal_apply]
   by_cases hx : ∀ i, i ∈ Finset.univ.erase t → x i = a i
   · have hx' : ∀ i, i ≠ t → x i = a i := fun i hi ↦ hx i (by simp [hi])
     rw [ite_eq_left hx, one_mul]

@@ -174,8 +174,8 @@ theorem basisRegisterInjection_conjTranspose_mul_self
     (x : X) : (basisRegisterInjection (a := a) x)ᴴ *
       basisRegisterInjection (a := a) x = (1 : Matrix a a ℂ) := by
   ext i j
-  simp [basisRegisterInjection, mul_apply, conjTranspose_apply, Fintype.sum_prod_type,
-    one_apply, eq_comm]
+  simp [basisRegisterInjection, Matrix.mul_apply, conjTranspose_apply, Fintype.sum_prod_type,
+    Matrix.one_apply, eq_comm]
 
 /-- A pair of independent basis-register embeddings gives exactly a
 matrix-unit Kronecker insertion. Source: Theorem 5.2,
@@ -190,10 +190,10 @@ theorem basisRegisterInjection_sandwich_eq_single_kronecker
   · subst x'
     by_cases hy : y' = y
     · subst y'
-      simp [basisRegisterInjection, mul_apply, conjTranspose_apply, one_apply]
-    · simp [basisRegisterInjection, mul_apply, conjTranspose_apply, one_apply,
+      simp [basisRegisterInjection, Matrix.mul_apply, conjTranspose_apply, Matrix.one_apply]
+    · simp [basisRegisterInjection, Matrix.mul_apply, conjTranspose_apply, Matrix.one_apply,
         hy, Ne.symm hy]
-  · simp [basisRegisterInjection, mul_apply, conjTranspose_apply, one_apply,
+  · simp [basisRegisterInjection, Matrix.mul_apply, conjTranspose_apply, Matrix.one_apply,
       hx, Ne.symm hx]
 
 /-- Reinserting an arbitrary affected physical basis matrix unit preserves
@@ -250,7 +250,7 @@ theorem eq_matrixHermitianPart_add_I_smul {k : Type*} [Fintype k] (A : Matrix k 
     A = matrixHermitianPart A + Complex.I • matrixHermitianPart (-Complex.I • A) := by
   ext i j
   simp only [matrixHermitianPart, conjTranspose_smul, star_neg, Complex.star_def,
-    Complex.conj_I, neg_neg, smul_apply, add_apply, smul_eq_mul]
+    Complex.conj_I, neg_neg, Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
   ring_nf
   rw [Complex.I_sq]
   ring

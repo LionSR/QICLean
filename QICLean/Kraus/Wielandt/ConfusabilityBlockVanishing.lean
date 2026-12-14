@@ -92,7 +92,7 @@ private lemma one_le_rank_of_ne_zero_rect {m n : ℕ} {M : Matrix (Fin m) (Fin n
     (hM : M ≠ 0) : 1 ≤ M.rank := by
   by_contra h0
   have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (show M.rank = 0 by omega)
+    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
   apply hM; ext a j
   have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
     (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
@@ -118,7 +118,7 @@ private lemma isPositivityImproving_rightMul_unitary {ι : Type*} [Fintype ι]
   have hUXU_psd : ((U : Mat) * X * (U : Mat)ᴴ).PosSemidef := by
     simpa [Matrix.conjTranspose_conjTranspose] using hX.conjTranspose_mul_mul_same (U : Mat)ᴴ
   have hUXU_ne : (U : Mat) * X * (U : Mat)ᴴ ≠ 0 := fun h0 ↦ hXne <| by
-    have hUhU : (U : Mat)ᴴ * (U : Mat) = 1 := Matrix.mem_unitaryGroup_iff'.mp U.2
+    have hUhU : (U : Mat)ᴴ * (U : Mat) = 1 := Matrix.mem_unitaryGroup_iff'.mp U.property
     have h1 := congrArg (fun M ↦ (U : Mat)ᴴ * M * (U : Mat)) h0
     simpa only [Matrix.mul_assoc, ← Matrix.mul_assoc (U : Mat)ᴴ (U : Mat), hUhU,
       Matrix.one_mul, Matrix.mul_one, Matrix.mul_zero, Matrix.zero_mul] using h1
@@ -254,7 +254,7 @@ private lemma not_hasKShotZeroErrorBit_of_blockDiag_id {ι β : Type*} [Fintype 
       (∃ r' : β, r' ≠ r ∧
         ∃ σ : {a : Fin D // blk a = r} ≃ {a : Fin D // blk a = r'},
           ∀ Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K),
-            ∀ a b : {a : Fin D // blk a = r}, Z (σ a).1 (σ b).1 = Z a.1 b.1) ∨
+            ∀ a b : {a : Fin D // blk a = r}, Z (σ a).val (σ b).val = Z a.val b.val) ∨
       (Finset.univ.filter fun a : Fin D ↦ blk a = r).card ≤ 4 ∨
       Module.finrank ℂ (projSupportedSubmodule
         ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K))
@@ -352,7 +352,7 @@ private lemma not_hasKShotZeroErrorBit_of_blockDiag_id {ι β : Type*} [Fintype 
       · let a₀' : {a : Fin D // blk a = r₀} := ⟨a₀, rfl⟩
         let b₀' : {a : Fin D // blk a = r₀} := ⟨b₀, hb₀r₀⟩
         let A : Mat :=
-          Matrix.single a₀ b₀ (1 : ℂ) - Matrix.single (σ a₀').1 (σ b₀').1 (1 : ℂ)
+          Matrix.single a₀ b₀ (1 : ℂ) - Matrix.single (σ a₀').val (σ b₀').val (1 : ℂ)
         have hAS : A ∈ S := by
           rw [← LinearMap.BilinForm.orthogonal_orthogonal Matrix.traceBilinForm_nondegenerate
             traceBilinForm_isRefl' S, LinearMap.BilinForm.mem_orthogonal_iff]
@@ -362,12 +362,12 @@ private lemma not_hasKShotZeroErrorBit_of_blockDiag_id {ι β : Type*} [Fintype 
           simp only [MulOpposite.op_one, one_smul]
           exact sub_eq_zero.mpr (hσ Z hZ b₀' a₀').symm
         have hΦA : Φ A = vecMulVec (fun t ↦ star (Y a₀ t)) (fun s ↦ X b₀ s) := by
-          have h2 : Φ (Matrix.single (σ a₀').1 (σ b₀').1 (1 : ℂ)) = 0 := by
+          have h2 : Φ (Matrix.single (σ a₀').val (σ b₀').val (1 : ℂ)) = 0 := by
             rw [hΦ_single]; ext t s
-            have hblk_ne : blk (σ a₀').1 ≠ r₀ := by rw [(σ a₀').2]; exact hr'ne
-            simp [vecMulVec_apply, hY_zero (σ a₀').1 t hblk_ne]
+            have hblk_ne : blk (σ a₀').val ≠ r₀ := by rw [(σ a₀').property]; exact hr'ne
+            simp [vecMulVec_apply, hY_zero (σ a₀').val t hblk_ne]
           have hAdef : A = Matrix.single a₀ b₀ (1 : ℂ) -
-              Matrix.single (σ a₀').1 (σ b₀').1 (1 : ℂ) := rfl
+              Matrix.single (σ a₀').val (σ b₀').val (1 : ℂ) := rfl
           rw [hAdef, map_sub, h2, sub_zero, hΦ_single]
         have hΦAne : Φ A ≠ 0 := fun h0 ↦ by
           have hent := congrFun (congrFun h0 t₀) s₀
@@ -443,8 +443,8 @@ theorem not_hasKShotZeroErrorBit_of_blockDiag_orth_confusabilitySpan
         ∃ σ : {a : Fin D // blk a = r} ≃ {a : Fin D // blk a = r'},
           ∀ Z : Mat, (∀ X ∈ confusabilitySpan K, (X * Z).trace = 0) →
             ∀ a b : {a : Fin D // blk a = r},
-              ((U : Mat)ᴴ * Z * (U : Mat)) (σ a).1 (σ b).1 =
-                ((U : Mat)ᴴ * Z * (U : Mat)) a.1 b.1) ∨
+              ((U : Mat)ᴴ * Z * (U : Mat)) (σ a).val (σ b).val =
+                ((U : Mat)ᴴ * Z * (U : Mat)) a.val b.val) ∨
       (Finset.univ.filter fun a : Fin D ↦ blk a = r).card ≤ 4 ∨
       Module.finrank ℂ (projSupportedSubmodule
         ((Matrix.traceBilinForm (Fin D)).orthogonal
@@ -454,7 +454,7 @@ theorem not_hasKShotZeroErrorBit_of_blockDiag_orth_confusabilitySpan
     ¬ HasKShotZeroErrorBit k (mapLM K) := by
   intro hbit
   let KU : ι → Mat := fun i ↦ K i * (U : Mat)
-  have hUhU : (U : Mat)ᴴ * (U : Mat) = 1 := Matrix.mem_unitaryGroup_iff'.mp U.2
+  have hUhU : (U : Mat)ᴴ * (U : Mat) = 1 := Matrix.mem_unitaryGroup_iff'.mp U.property
   have hconj : ∀ Z : Mat,
       (U : Mat)ᴴ * ((U : Mat) * Z * (U : Mat)ᴴ) * (U : Mat) = Z := fun Z ↦ by
     simp only [Matrix.mul_assoc, ← Matrix.mul_assoc (U : Mat)ᴴ (U : Mat), hUhU,
@@ -485,8 +485,8 @@ theorem not_hasRegularizedZeroErrorCapacity_of_blockDiag_orth_confusabilitySpan
         ∃ σ : {a : Fin D // blk a = r} ≃ {a : Fin D // blk a = r'},
           ∀ Z : Mat, (∀ X ∈ confusabilitySpan K, (X * Z).trace = 0) →
             ∀ a b : {a : Fin D // blk a = r},
-              ((U : Mat)ᴴ * Z * (U : Mat)) (σ a).1 (σ b).1 =
-                ((U : Mat)ᴴ * Z * (U : Mat)) a.1 b.1) ∨
+              ((U : Mat)ᴴ * Z * (U : Mat)) (σ a).val (σ b).val =
+                ((U : Mat)ᴴ * Z * (U : Mat)) a.val b.val) ∨
       (Finset.univ.filter fun a : Fin D ↦ blk a = r).card ≤ 4 ∨
       Module.finrank ℂ (projSupportedSubmodule
         ((Matrix.traceBilinForm (Fin D)).orthogonal
@@ -509,8 +509,8 @@ theorem not_hasRegularizedZeroErrorCapacity_pow_of_blockDiag_orth_confusabilityS
         ∃ σ : {a : Fin D // blk a = r} ≃ {a : Fin D // blk a = r'},
           ∀ Z : Mat, (∀ X ∈ confusabilitySpan (block K n), (X * Z).trace = 0) →
             ∀ a b : {a : Fin D // blk a = r},
-              ((U : Mat)ᴴ * Z * (U : Mat)) (σ a).1 (σ b).1 =
-                ((U : Mat)ᴴ * Z * (U : Mat)) a.1 b.1) ∨
+              ((U : Mat)ᴴ * Z * (U : Mat)) (σ a).val (σ b).val =
+                ((U : Mat)ᴴ * Z * (U : Mat)) a.val b.val) ∨
       (Finset.univ.filter fun a : Fin D ↦ blk a = r).card ≤ 4 ∨
       Module.finrank ℂ (projSupportedSubmodule
         ((Matrix.traceBilinForm (Fin D)).orthogonal
@@ -555,24 +555,24 @@ theorem not_hasRegularizedZeroErrorCapacity_of_invariant_subspace_eq_six
   let b₁ := stdOrthonormalBasis ℂ E'
   let b₂ := stdOrthonormalBasis ℂ E'ᗮ
   let v : Fin 6 → EuclideanSpace ℂ (Fin 6) := fun j ↦
-    if h : j.1 < d₁ then (b₁ ⟨j.1, h⟩ : EuclideanSpace ℂ (Fin 6))
-    else (b₂ ⟨j.1 - d₁, by omega⟩ : EuclideanSpace ℂ (Fin 6))
+    if h : j.val < d₁ then (b₁ ⟨j.val, h⟩ : EuclideanSpace ℂ (Fin 6))
+    else (b₂ ⟨j.val - d₁, by omega⟩ : EuclideanSpace ℂ (Fin 6))
   have hv_orth : Orthonormal ℂ v := by
     rw [orthonormal_iff_ite]; intro i j
-    by_cases hi : i.1 < d₁ <;> by_cases hj : j.1 < d₁
+    by_cases hi : i.val < d₁ <;> by_cases hj : j.val < d₁
     · simp only [v, hi, hj, ↓reduceDIte]
-      simpa [Fin.ext_iff] using orthonormal_iff_ite.mp b₁.orthonormal ⟨i.1, hi⟩ ⟨j.1, hj⟩
+      simpa [Fin.ext_iff] using orthonormal_iff_ite.mp b₁.orthonormal ⟨i.val, hi⟩ ⟨j.val, hj⟩
     · simp only [v, hi, hj, ↓reduceDIte, show i ≠ j from fun h ↦ hj (h ▸ hi), ↓reduceIte]
       exact Submodule.inner_right_of_mem_orthogonal
-        (b₁ ⟨i.1, hi⟩).2 (b₂ ⟨j.1 - d₁, by omega⟩).2
+        (b₁ ⟨i.val, hi⟩).property (b₂ ⟨j.val - d₁, by omega⟩).property
     · simp only [v, hi, hj, ↓reduceDIte, show i ≠ j from fun h ↦ hi (h ▸ hj), ↓reduceIte]
       exact Submodule.inner_left_of_mem_orthogonal
-        (b₁ ⟨j.1, hj⟩).2 (b₂ ⟨i.1 - d₁, by omega⟩).2
+        (b₁ ⟨j.val, hj⟩).property (b₂ ⟨i.val - d₁, by omega⟩).property
     · simp only [v, hi, hj, ↓reduceDIte]
       have h := orthonormal_iff_ite.mp b₂.orthonormal
-        ⟨i.1 - d₁, by omega⟩ ⟨j.1 - d₁, by omega⟩
-      have hiff : (⟨i.1 - d₁, by omega⟩ : Fin (Module.finrank ℂ E'ᗮ)) =
-          ⟨j.1 - d₁, by omega⟩ ↔ i = j := by simp only [Fin.ext_iff]; omega
+        ⟨i.val - d₁, by omega⟩ ⟨j.val - d₁, by omega⟩
+      have hiff : (⟨i.val - d₁, by omega⟩ : Fin (Module.finrank ℂ E'ᗮ)) =
+          ⟨j.val - d₁, by omega⟩ ↔ i = j := by simp only [Fin.ext_iff]; omega
       simpa [hiff] using h
   let b₀ := basisOfOrthonormalOfCardEqFinrank hv_orth (by simp)
   let b : OrthonormalBasis (Fin 6) ℂ (EuclideanSpace ℂ (Fin 6)) :=
@@ -591,17 +591,17 @@ theorem not_hasRegularizedZeroErrorCapacity_of_invariant_subspace_eq_six
     simp [Um, Module.Basis.toMatrix_apply, hbj]
   have hblock_zero : ∀ (Z : Matrix (Fin 6) (Fin 6) ℂ),
       (∀ X ∈ confusabilitySpan K, (X * Z).trace = 0) →
-      ∀ a b : Fin 6, ¬ (a.1 < d₁) → b.1 < d₁ → (Umᴴ * Z * Um) a b = 0 := by
+      ∀ a b : Fin 6, ¬ (a.val < d₁) → b.val < d₁ → (Umᴴ * Z * Um) a b = 0 := by
     intro Z hZ a b ha hb
     have hvbE : (v b).ofLp ∈ E := by
-      have hmem : v b ∈ E' := by simp only [v, hb, ↓reduceDIte]; exact (b₁ ⟨b.1, hb⟩).2
+      have hmem : v b ∈ E' := by simp only [v, hb, ↓reduceDIte]; exact (b₁ ⟨b.val, hb⟩).property
       obtain ⟨w, hwE, hweq⟩ := Submodule.mem_map.mp hmem
       have : (v b).ofLp = w := by rw [← hweq]; rfl
       rwa [this]
     have hZvbE' : eLp.symm (Z *ᵥ (v b).ofLp) ∈ E' :=
       Submodule.mem_map.mpr ⟨Z *ᵥ (v b).ofLp, hinv Z hZ _ hvbE, rfl⟩
     have hvaOrth : v a ∈ E'ᗮ := by
-      simp only [v, ha, ↓reduceDIte]; exact (b₂ ⟨a.1 - d₁, by omega⟩).2
+      simp only [v, ha, ↓reduceDIte]; exact (b₂ ⟨a.val - d₁, by omega⟩).property
     have hinner0 :
         @inner ℂ (EuclideanSpace ℂ (Fin 6)) _ (v a) (eLp.symm (Z *ᵥ (v b).ofLp)) = 0 :=
       Submodule.inner_left_of_mem_orthogonal hZvbE' hvaOrth
@@ -617,10 +617,10 @@ theorem not_hasRegularizedZeroErrorCapacity_of_invariant_subspace_eq_six
       rw [Finset.sum_mul]
       exact Finset.sum_congr rfl fun x _ ↦ by ring
     rw [hent, hinner0]
-  let blk : Fin 6 → Bool := fun j ↦ decide (j.1 < d₁)
+  let blk : Fin 6 → Bool := fun j ↦ decide (j.val < d₁)
   refine not_hasRegularizedZeroErrorCapacity_of_blockDiag_orth_confusabilitySpan K hPI U blk
     (fun Z hZ a b hab ↦ ?_) (fun r ↦ ?_)
-  · by_cases ha : a.1 < d₁ <;> by_cases hb : b.1 < d₁
+  · by_cases ha : a.val < d₁ <;> by_cases hb : b.val < d₁
     · exfalso; exact hab (by simp [blk, ha, hb])
     · have hZmem : Z ∈ (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K) :=
         (LinearMap.BilinForm.mem_orthogonal_iff).mpr hZ
@@ -749,12 +749,13 @@ private lemma exists_unitary_diag_of_commute_hermitian'
       ∀ A ∈ F, ∀ a b : Fin D, a ≠ b → ((U : Mat)ᴴ * A * (U : Mat)) a b = 0 := by
   classical
   let τ : F → EuclideanSpace ℂ (Fin D) →L[ℂ] EuclideanSpace ℂ (Fin D) :=
-    fun A ↦ (Matrix.toEuclideanLin A.1).toContinuousLinearMap
+    fun A ↦ (Matrix.toEuclideanLin A.val).toContinuousLinearMap
   have hT : ∀ A : F, IsSelfAdjoint (τ A) := fun A ↦
     ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr
-      (Matrix.isSymmetric_toEuclideanLin_iff.mpr (hH A.1 A.2))
+      (Matrix.isSymmetric_toEuclideanLin_iff.mpr (hH A.val A.property))
   have hτcomm : ∀ A B : F, Commute (τ A) (τ B) := fun A B ↦ by
-    ext x i; simp [τ, Matrix.toLpLin_apply, Matrix.mulVec_mulVec, hcomm A.1 A.2 B.1 B.2]
+    ext x i
+    simp [τ, Matrix.toLpLin_apply, Matrix.mulVec_mulVec, hcomm A.val A.property B.val B.property]
   obtain ⟨b₀, hb₀⟩ :=
     LowEnergyBasis.exists_orthonormalBasis_joint_eigenvectors τ hT hτcomm
   let e := finCongr (finrank_euclideanSpace_fin (𝕜 := ℂ) (n := D))

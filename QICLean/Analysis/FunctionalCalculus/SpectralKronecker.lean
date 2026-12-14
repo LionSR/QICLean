@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Spectrum
@@ -58,7 +59,7 @@ theorem spectralFun_mul (U : unitary (Matrix n n ℂ)) (f g : n → ℂ) :
       ((U : Matrix n n ℂ) * diagonal g * star (U : Matrix n n ℂ)) =
       (U : Matrix n n ℂ) * diagonal f * (star (U : Matrix n n ℂ) * (U : Matrix n n ℂ)) *
         diagonal g * star (U : Matrix n n ℂ) by simp only [Matrix.mul_assoc],
-    Unitary.star_mul_self_of_mem U.2, Matrix.mul_one, Matrix.mul_assoc (U : Matrix n n ℂ),
+    Unitary.star_mul_self_of_mem U.property, Matrix.mul_one, Matrix.mul_assoc (U : Matrix n n ℂ),
     diagonal_mul_diagonal]
   rfl
 
@@ -72,7 +73,7 @@ theorem spectralFun_const (U : unitary (Matrix n n ℂ)) (c : ℂ) :
   simp only [spectralFun]
   rw [show diagonal (fun _ : n => c) = c • (1 : Matrix n n ℂ) by
       ext i j; by_cases h : i = j <;> simp [h, diagonal],
-    Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, Unitary.mul_star_self_of_mem U.2]
+    Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, Unitary.mul_star_self_of_mem U.property]
 
 theorem spectralFun_one (U : unitary (Matrix n n ℂ)) :
     spectralFun U (fun _ => 1) = 1 := by
@@ -102,7 +103,7 @@ theorem dotProduct_spectralFun_mulVec (U : unitary (Matrix n n ℂ)) (f : n → 
 /-- The Kronecker product of two unitaries. -/
 def kroneckerUnitary (U : unitary (Matrix n n ℂ)) (W : unitary (Matrix m m ℂ)) :
     unitary (Matrix (n × m) (n × m) ℂ) :=
-  ⟨(U : Matrix n n ℂ) ⊗ₖ (W : Matrix m m ℂ), kronecker_mem_unitary U.2 W.2⟩
+  ⟨(U : Matrix n n ℂ) ⊗ₖ (W : Matrix m m ℂ), kronecker_mem_unitary U.property W.property⟩
 
 /-- The entrywise complex conjugate of a unitary. -/
 def conjUnitary (U : unitary (Matrix n n ℂ)) : unitary (Matrix n n ℂ) :=
@@ -111,7 +112,8 @@ def conjUnitary (U : unitary (Matrix n n ℂ)) : unitary (Matrix n n ℂ) :=
         ((U : Matrix n n ℂ)ᴴ).map (starRingEnd ℂ) := by
       ext i j; simp [conjTranspose_apply]
     rw [Unitary.mem_iff, star_eq_conjTranspose, e, ← Matrix.map_mul, ← Matrix.map_mul,
-      ← star_eq_conjTranspose, Unitary.star_mul_self_of_mem U.2, Unitary.mul_star_self_of_mem U.2,
+      ← star_eq_conjTranspose, Unitary.star_mul_self_of_mem U.property,
+      Unitary.mul_star_self_of_mem U.property,
       Matrix.map_one _ (map_zero _) (map_one _)]
     exact ⟨rfl, rfl⟩⟩
 
@@ -135,7 +137,7 @@ theorem transpose_spectralFun (U : unitary (Matrix n n ℂ)) (f : n → ℂ) :
 
 theorem trace_spectralFun (U : unitary (Matrix n n ℂ)) (f : n → ℂ) :
     (spectralFun U f).trace = ∑ k, f k := by
-  rw [spectralFun, trace_mul_cycle, Unitary.star_mul_self_of_mem U.2, Matrix.one_mul,
+  rw [spectralFun, trace_mul_cycle, Unitary.star_mul_self_of_mem U.property, Matrix.one_mul,
     trace_diagonal]
 
 theorem spectralFun_congr (U : unitary (Matrix n n ℂ)) {f g : n → ℂ} (h : ∀ k, f k = g k) :

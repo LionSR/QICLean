@@ -82,7 +82,7 @@ theorem cyclicCocycle_val (n j : ℕ) [NeZero n] (a b c : Multiplicative (ZMod n
     rw [ZMod.val_add]
     have := Nat.mod_add_div ((Multiplicative.toAdd b).val + (Multiplicative.toAdd c).val) n
     omega
-  rw [cyclicCocycle, Units.val_mk0, hsub, rootOfUnity, ← Complex.exp_nat_mul]
+  rw [cyclicCocycle, Units.val_mk0, hsub, rootOfUnity, ← Complex.exp_natCast_mul]
   congr 1
   push_cast
   field_simp

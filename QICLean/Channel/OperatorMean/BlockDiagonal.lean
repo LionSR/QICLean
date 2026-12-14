@@ -274,7 +274,7 @@ theorem isBlockDiagonalMap_rpowFDeriv {C₁ : Matrix n n ℂ} {C₂ : Matrix m m
       intro t ht
       rw [rpowFDerivIntegrand_apply, hR t ht, ContinuousLinearMap.mulLeftRight_apply,
         mul_smul_comm, smul_mul_assoc]
-      congr 1
+      apply congrArg (fun M : Matrix (n ⊕ m) (n ⊕ m) ℂ ↦ t ^ p • M)
       have ha := fromBlocks_diag_mul_blockDiagProj (Ring.inverse (t • (1 : Matrix n n ℂ) + C₁))
         (Ring.inverse (t • (1 : Matrix m m ℂ) + C₂)) a
       have hb := fromBlocks_diag_mul_blockDiagProj (Ring.inverse (t • (1 : Matrix n n ℂ) + C₁))
@@ -388,9 +388,9 @@ theorem isBlockDiagonalMap_derivLabel (hA : ∀ i, (A i).PosDef) (hB : ∀ i, (B
     unfold derivLabel
     rw [eval_fromBlocks_diag hA hB l, eval_fromBlocks_diag hA hB r]
     exact ((isBlockDiagonalMap_geomMeanDerivLeft (posDef_eval hA l) (posDef_eval hB l)
-      (posDef_eval hA r) (posDef_eval hB r) p.2).comp ihl).add
+      (posDef_eval hA r) (posDef_eval hB r) p.property).comp ihl).add
       ((isBlockDiagonalMap_geomMeanDerivRight (posDef_eval hA l) (posDef_eval hB l)
-        (posDef_eval hA r) (posDef_eval hB r) p.2).comp ihr)
+        (posDef_eval hA r) (posDef_eval hB r) p.property).comp ihr)
 
 /-- **Block structure of the normalized leaf maps.** If all inputs of a tree are block
 diagonal for a fixed orthogonal decomposition, the leaf maps preserve each matrix block,

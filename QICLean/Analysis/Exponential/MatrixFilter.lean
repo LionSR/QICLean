@@ -219,10 +219,15 @@ theorem dotProduct_filterIntegral_mulVec {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (h�
   let L : Matrix n n ℂ →L[ℂ] ℂ := LinearMap.toContinuousLinearMap Lin
   have hL : ∀ M, L M = star v ⬝ᵥ (M *ᵥ w) := fun M => rfl
   rw [← hL, filterIntegral, ← L.integral_comp_comm (integrable_filterIntegrand hp hδ hH A)]
-  simp_rw [map_smul, hL, dotProduct_conj_mulVec hH A hv hw, smul_eq_mul, ← mul_assoc]
-  rw [integral_mul_const, ← integral_spectralKernel_mul_exp hp hδ (E - E')]
-  congr 2; funext t
-  push_cast; ring_nf
+  have hscalar (t : ℝ) :
+      L ((spectralKernel p δ t : ℂ) •
+        (hermitianUnitaryPath H t * A * hermitianUnitaryPath H (-t))) =
+      ((spectralKernel p δ t : ℂ) * Complex.exp (t * ((E - E' : ℝ) : ℂ) * I)) *
+        (star v ⬝ᵥ (A *ᵥ w)) := by
+    rw [map_smul, hL, dotProduct_conj_mulVec hH A hv hw, smul_eq_mul, ← mul_assoc]
+    push_cast; rfl
+  simp_rw [hscalar]
+  rw [integral_mul_const, integral_spectralKernel_mul_exp hp hδ (E - E')]
 
 /-! ### The multiplier in an orthonormal eigenbasis -/
 
@@ -282,7 +287,7 @@ theorem filterIntegral_mulVec_of_gap {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 
     intro a b hab
     have h := congrArg (fun x => U *ᵥ x) hab
     simp only [Matrix.mulVec_mulVec, hU,
-      Unitary.mul_star_self_of_mem hH.eigenvectorUnitary.2, Matrix.one_mulVec] at h
+      Unitary.mul_star_self_of_mem hH.eigenvectorUnitary.property, Matrix.one_mulVec] at h
     exact h
   apply hinj
   funext k

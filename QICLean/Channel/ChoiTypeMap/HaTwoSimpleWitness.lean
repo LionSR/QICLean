@@ -353,7 +353,7 @@ theorem haTwoSimpleVector_hasSchmidtRankLE_two
   classical
   let a₀ : Fin d → ℂ := haPhaseVector d i 0
   let bᵣ : Fin d → ℂ := haModifiedPhaseVector d γ r i
-  rw [HasSchmidtRankLE, schmidtRank, Matrix.rank_eq_finrank_span_cols]
+  rw [HasSchmidtRankLE, schmidtRank, ← Matrix.finrank_span_range_col]
   have hcols :
       Submodule.span ℂ
           (Set.range (fun j : Fin d ↦
@@ -413,7 +413,7 @@ theorem haArGamma_apply (γ : ℝ) (r a b c e : Fin d) :
           (if (a = c ∧ b = e) ∨ (a = e ∧ b = c) then 1 else 0) := by
   classical
   rw [haArGamma]
-  simp only [smul_apply, sum_apply, vecMulVec_apply, Pi.star_apply,
+  simp only [Matrix.smul_apply, Matrix.sum_apply, vecMulVec_apply, Pi.star_apply,
     haTwoSimpleVector_eq_weight_mul, star_mul']
   rw [RCLike.real_smul_eq_coe_smul (K := ℂ) (E := ℂ)]
   simp only [smul_eq_mul]
@@ -487,7 +487,7 @@ private theorem hasSchmidtRankLE_two_product_add
     HasSchmidtRankLE 2 (fun p : Fin d × Fin d ↦
       u₁ p.1 * v₁ p.2 + u₂ p.1 * v₂ p.2) := by
   classical
-  rw [HasSchmidtRankLE, schmidtRank, Matrix.rank_eq_finrank_span_cols]
+  rw [HasSchmidtRankLE, schmidtRank, ← Matrix.finrank_span_range_col]
   have hcols :
       Submodule.span ℂ
           (Set.range (fun j : Fin d ↦

@@ -312,7 +312,7 @@ private theorem transpose_sourceSkewForm_kronecker {p q : ℕ} (hp : Even p) (hq
   ext ⟨i, i'⟩ ⟨j, j'⟩
   have h₁ := congrFun (congrFun (transpose_sourceSkewForm hp) j) i
   have h₂ := congrFun (congrFun (transpose_sourceSkewForm hq) j') i'
-  simp only [transpose_apply, neg_apply] at h₁ h₂
+  simp only [transpose_apply, Matrix.neg_apply] at h₁ h₂
   simp only [transpose_apply, kroneckerMap_apply, h₁, h₂, neg_mul_neg]
 
 /-- **Symplectic right gates with the same determinant are joined.** The

@@ -402,9 +402,10 @@ def collect_mathlib_decls(root: Path, names: set[str]) -> dict[str, LeanDecl]:
 # ---------------------------------------------------------------------------
 
 def _blueprint_content_files(blueprint_src: Path) -> list[Path]:
-    """Return theorem-bearing chapter and appendix sources in stable order."""
+    """Return theorem-bearing chapter, appendix, and fragment sources in stable order."""
     files = list((blueprint_src / "chapter").glob("*.tex"))
     files.extend((blueprint_src / "appendix").rglob("*.tex"))
+    files.extend((blueprint_src / "fragment").rglob("*.tex"))
     return sorted(files)
 
 

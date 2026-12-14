@@ -95,11 +95,9 @@ def innerAlgEquiv {R K : Matrix m m ℂ} (hRK : R * K = 1) (hKR : K * R = 1) :
     calc R * (X * Y) * K = R * X * (K * R) * Y * K := by rw [hKR]; simp [mul_assoc]
       _ = (R * X * K) * (R * Y * K) := by simp [mul_assoc]
   map_add' X Y := by
-    change R * (X + Y) * K = R * X * K + R * Y * K
     simp [Matrix.mul_add, Matrix.add_mul]
-  commutes' r := by
-    change R * (algebraMap ℂ (Matrix m m ℂ) r) * K = algebraMap ℂ (Matrix m m ℂ) r
-    simp [Algebra.algebraMap_eq_smul_one, hRK]
+  map_smul' r X := by
+    simp only [Matrix.mul_smul, Matrix.smul_mul]
 
 @[simp]
 theorem innerAlgEquiv_apply {R K : Matrix m m ℂ} (hRK : R * K = 1) (hKR : K * R = 1)
@@ -118,7 +116,7 @@ theorem conjTranspose_vecMulVec_mul_mul_vecMulVec (H : Matrix m m ℂ) (v w : m 
     (vecMulVec v (star w))ᴴ * H * vecMulVec v (star w) =
       (star v ⬝ᵥ H *ᵥ v) • vecMulVec w (star w) := by
   ext s t
-  simp only [mul_apply, vecMulVec_apply, conjTranspose_apply, smul_apply, smul_eq_mul,
+  simp only [Matrix.mul_apply, vecMulVec_apply, conjTranspose_apply, Matrix.smul_apply, smul_eq_mul,
     Pi.star_apply, star_mul', star_star, dotProduct, mulVec, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun q _ ↦ Finset.sum_congr rfl fun p _ ↦ by ring
@@ -133,6 +131,7 @@ section StarUpgrade
 
 variable {m : Type*} [Fintype m] [DecidableEq m] [Nonempty m]
 
+omit [DecidableEq m] in
 /-- **From an algebra isomorphism to a ⋆-algebra isomorphism.** If a ⋆-subalgebra `S` of the
 complex matrix algebra is isomorphic, as a `ℂ`-algebra, to a nonzero full matrix algebra, then
 it is isomorphic to it as a ⋆-algebra.

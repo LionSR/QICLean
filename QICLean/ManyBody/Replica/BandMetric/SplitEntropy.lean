@@ -177,20 +177,20 @@ theorem splitEta_le_two_mul_of_logDim_le [∀ v, NeZero (n v)] [Fintype H] [Deci
     (hcompat : D.SupportCompatible E) {ℓ : ℝ} (hℓ : 0 ≤ ℓ)
     (hsupp : ∀ i, (D.splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ)
     (i : ι) (j : Σ h, Option (C h)) (θ : CoherentSphere (∀ v, Fin (n v))) :
-    D.splitEta E i j θ.1 ≤ 2 * ℓ := by
+    D.splitEta E i j θ.val ≤ 2 * ℓ := by
   classical
   by_cases hj : j ∈ D.splitLeaves E i
   · obtain ⟨g, hg⟩ := (Finset.mem_filter.mp hj).2
     rw [D.splitEta_eq_splitBandEta E hcompat hg]
     exact (splitBandEta_le_two_mul_logDim n _ (D.isPartition_leafPart hD j g)
-      _ θ.1 θ.2).trans (mul_le_mul_of_nonneg_left (hsupp i ⟨j, hj⟩) (by norm_num))
+      _ θ.val θ.property).trans (mul_le_mul_of_nonneg_left (hsupp i ⟨j, hj⟩) (by norm_num))
   · rw [D.splitEta_eq_zero_of_not_mem_splitLeaves E hj]
     exact mul_nonneg (by norm_num) hℓ
 
 /-- The split entropy of a term at a terminal leaf, restricted to the unit sphere, is
 measurable. -/
 theorem measurable_splitEta_sphere (i : ι) (j : Σ h, Option (C h)) :
-    Measurable (fun θ : CoherentSphere (∀ v, Fin (n v)) => D.splitEta E i j θ.1) :=
+    Measurable (fun θ : CoherentSphere (∀ v, Fin (n v)) => D.splitEta E i j θ.val) :=
   ((D.continuous_splitEta n E i j).comp continuous_coherentSphere_coe).measurable
 
 end TransportData

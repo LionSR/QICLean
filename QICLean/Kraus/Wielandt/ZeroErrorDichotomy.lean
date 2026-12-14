@@ -166,7 +166,7 @@ theorem pow_apply_of_apply_eq (E : Mat →ₗ[ℂ] Mat) {X : Mat} (hX : E X = X)
     (E ^ k) X = X := by
   induction k with
   | zero => simp
-  | succ k ih => rw [pow_succ, Module.End.mul_apply, hX, ih]
+  | succ k ih => rw [pow_succ, mul_apply_eq_comp, hX, ih]
 
 open Classical in
 /-- Structural dichotomy for a trace-preserving Kraus family with a full-rank fixed point:
@@ -206,10 +206,10 @@ theorem forall_hasOneShotZeroErrorBit_or_isNormal [NeZero D] {ι : Type*} [Finty
       intro k τ hτ
       induction k with
       | zero => simp
-      | succ k ih => rw [Nat.mul_succ, pow_add, Module.End.mul_apply, hτ, ih]
+      | succ k ih => rw [Nat.mul_succ, pow_add, mul_apply_eq_comp, hτ, ih]
     have hout : ∀ τ, (E ^ p) τ = τ → (E ^ n) ((E ^ m) τ) = τ := by
       intro τ hτ
-      rw [← Module.End.mul_apply, ← pow_add, hk]
+      rw [← mul_apply_eq_comp, ← pow_add, hk]
       exact hfixk _ τ hτ
     have hdensE : ∀ τ ∈ densityMatrices D, (E ^ m) τ ∈ densityMatrices D := by
       intro τ hτ
@@ -254,7 +254,7 @@ theorem forall_hasOneShotZeroErrorBit_or_isNormal [NeZero D] {ι : Type*} [Finty
         induction k with
         | zero => simp
         | succ k ih =>
-          rw [pow_succ, Module.End.mul_apply, hEX, LinearMap.map_smul, ih, smul_smul, ← pow_succ']
+          rw [pow_succ, mul_apply_eq_comp, hEX, LinearMap.map_smul, ih, smul_smul, ← pow_succ']
       rw [this p, hμp, one_smul]
     have hXne : ¬ ∃ c : ℂ, X = c • ρ' := by
       rintro ⟨c, hc⟩

@@ -194,7 +194,7 @@ theorem Xi_eq_hat_mul_d₁₂_sigma (ω : G × G × G → ℂˣ)
         ω (h⁻¹ * g⁻¹, g, h) * ω (h⁻¹ * g⁻¹, g * h, h⁻¹ * g⁻¹) *
           ω (g, h, h⁻¹ * g⁻¹) := by
     convert hCocycle_hInvMulGInv_g_h_hInvMulGInv_raw using 1
-    all_goals group
+    group
   have hCocycle_hInv_h_hInv_gInv :
       ω (h⁻¹, h, h⁻¹ * g⁻¹) = ω (h⁻¹, h, h⁻¹) * ω (h, h⁻¹, g⁻¹) := by
     simpa only [inv_mul_cancel, mul_inv_cancel, hωn.1, hωn.2.1, one_mul, mul_one]

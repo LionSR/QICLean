@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Algebra.DirectSum.LinearMap
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -110,7 +111,7 @@ theorem isIrreducible_toRepresentation_of_isAtom {T : Subrepresentation ρ} (hT 
         exact ⟨T.toRepresentation g w, τ.apply_mem_toSubmodule g hw, rfl⟩ }
   have hle : ∀ τ, lift τ ≤ T := by
     rintro τ _ ⟨w, -, rfl⟩
-    exact w.2
+    exact w.property
   obtain ⟨v, hvT, hv0⟩ : ∃ v ∈ T, v ≠ 0 := by
     by_contra! h
     exact hT.1 (toSubmodule_injective ((Submodule.eq_bot_iff _).2 h))
@@ -129,7 +130,7 @@ theorem isIrreducible_toRepresentation_of_isAtom {T : Subrepresentation ρ} (hT 
     · right
       apply toSubmodule_injective
       refine Submodule.eq_top_iff'.2 fun w => ?_
-      have hmem : (w : V) ∈ lift τ := by rw [h]; exact w.2
+      have hmem : (w : V) ∈ lift τ := by rw [h]; exact w.property
       obtain ⟨w', hw', hww'⟩ := hmem
       rwa [Subtype.ext hww'] at hw'
 
@@ -142,6 +143,7 @@ section Decomposition
 variable {k G V : Type*} [Field k] [Group G] [Finite G] [NeZero (Nat.card G : k)]
   [AddCommGroup V] [Module k V] [FiniteDimensional k V]
 
+omit [Finite G] in
 open Classical in
 /-- Maschke's theorem in decomposed form: a finite-dimensional representation of a finite group,
 over a field whose characteristic does not divide the order of the group, is an internal direct
@@ -149,7 +151,7 @@ sum of finitely many irreducible subrepresentations (atoms of the lattice of
 subrepresentations). -/
 theorem exists_isInternal_isAtom (ρ : Representation k G V) :
     ∃ s : Finset (Subrepresentation ρ), (∀ T ∈ s, IsAtom T) ∧
-      DirectSum.IsInternal fun T : s => T.1.toSubmodule := by
+      DirectSum.IsInternal fun T : s => T.val.toSubmodule := by
   classical
   have hmono : StrictMono fun p : Subrepresentation ρ => finrank k p.toSubmodule :=
     fun _ _ h => Submodule.finrank_lt_finrank_of_lt h
@@ -200,6 +202,7 @@ theorem _root_.DirectSum.IsInternal.linearMap_ext {ι : Type*} [DecidableEq ι]
   exact Submodule.iSup_induction N (motive := fun v => f v = g v) hv hfg (by simp)
     fun v w hv hw => by simp [hv, hw]
 
+omit [Finite G] in
 /-- Endomorphisms agreeing on every irreducible subrepresentation are equal.
 Source: Maschke's decomposition underlying SCP10, Lemma 4.4, lines 983–1005. -/
 theorem linearMap_ext_on_irreducible (ρ : Representation k G V)
@@ -210,8 +213,8 @@ theorem linearMap_ext_on_irreducible (ρ : Representation k G V)
   obtain ⟨s, hsA, hs⟩ := exists_isInternal_isAtom ρ
   apply hs.linearMap_ext
   intro S v hv
-  exact hfg S.1 (Subrepresentation.isIrreducible_toRepresentation_of_isAtom
-    (hsA S.1 S.2)) v hv
+  exact hfg S.val (Subrepresentation.isIrreducible_toRepresentation_of_isAtom
+    (hsA S.val S.property)) v hv
 
 end Decomposition
 
@@ -231,7 +234,7 @@ omit [Fintype G] [FiniteDimensional ℂ V] in
 theorem natCard_ne_zero_complex [Finite G] : (Nat.card G : ℂ) ≠ 0 :=
   Nat.cast_ne_zero.2 Nat.card_pos.ne'
 
-omit [Fintype G] in
+omit [Fintype G] [FiniteDimensional ℂ W] [FiniteDimensional ℂ T] in
 /-- Two irreducible complex representations of a finite group are equivalent exactly when their
 characters agree. -/
 theorem nonempty_equiv_iff_character_eq [Finite G] (σ : Representation ℂ G W)
@@ -250,6 +253,7 @@ theorem nonempty_equiv_iff_character_eq [Finite G] (σ : Representation ℂ G W)
   rw [ite_eq_right hne] at h1
   simp at h1
 
+omit [FiniteDimensional ℂ W] in
 open Classical in
 /-- Source: arXiv:1001.3807, proof of Lemma `lemma:1d-ghh-anyrep`,
 `Papers/1001.3807/paper_v3.tex` lines 983–990 (equation `eq:noninj:sum-CHIi-Di-is-PROJi`).
@@ -333,7 +337,7 @@ theorem charProjector_apply_of_mem (σ : Representation ℂ G W) [σ.IsIrreducib
   have hG := natCard_ne_zero_complex (G := G)
   by_cases h : S.toRepresentation.character = σ.character
   · rw [ite_eq_left ((nonempty_equiv_iff_character_eq _ _).2 h.symm), ite_eq_left h]
-    simp only [LinearMap.smul_apply, Module.End.one_apply, Submodule.coe_smul, smul_smul,
+    simp only [LinearMap.smul_apply, one_apply_eq_self, Submodule.coe_smul, smul_smul,
       char_one]
     rw [div_mul_div_comm, mul_comm (finrank ℂ W : ℂ), div_self (mul_ne_zero hG hW), one_smul]
   · rw [ite_eq_right (fun h' => h ((nonempty_equiv_iff_character_eq _ _).1 h').symm),
@@ -352,11 +356,11 @@ open Classical in
 /-- The character of `ρ` is the sum of the characters of the summands of a decomposition into
 subrepresentations. -/
 theorem character_eq_sum_of_isInternal {s : Finset (Subrepresentation ρ)}
-    (hs : DirectSum.IsInternal fun S : s => S.1.toSubmodule) (g : G) :
-    ρ.character g = ∑ S : s, S.1.toRepresentation.character g := by
+    (hs : DirectSum.IsInternal fun S : s => S.val.toSubmodule) (g : G) :
+    ρ.character g = ∑ S : s, S.val.toRepresentation.character g := by
   classical
   rw [character, LinearMap.trace_eq_sum_trace_restrict hs
-    (f := ρ g) (fun S _ hv => S.1.apply_mem_toSubmodule g hv)]
+    (f := ρ g) (fun S _ hv => S.val.apply_mem_toSubmodule g hv)]
   rfl
 
 /-- The character projector of an irreducible character preserves every irreducible
@@ -376,7 +380,7 @@ open Classical in
 decomposition of `ρ` into irreducible subrepresentations. -/
 theorem exists_mem_character_eq_of_mem_irreducibleCharacters [Finite G]
     {s : Finset (Subrepresentation ρ)}
-    (hsA : ∀ S ∈ s, IsAtom S) (hs : DirectSum.IsInternal fun S : s => S.1.toSubmodule)
+    (hsA : ∀ S ∈ s, IsAtom S) (hs : DirectSum.IsInternal fun S : s => S.val.toSubmodule)
     {χ : G → ℂ} (hχ : χ ∈ irreducibleCharacters ρ) :
     ∃ S ∈ s, S.toRepresentation.character = χ := by
   classical
@@ -387,11 +391,12 @@ theorem exists_mem_character_eq_of_mem_irreducibleCharacters [Finite G]
     by_contra! h
     have := nontrivial_of_isIrreducible S₀.toRepresentation
     obtain ⟨w, hw⟩ := exists_ne (0 : S₀.toSubmodule)
-    exact hw (Subtype.ext (h w w.2))
+    exact hw (Subtype.ext (h w w.property))
   have hzero : charProjector ρ S₀.toRepresentation.character = 0 := by
     refine hs.linearMap_ext fun S v hv => ?_
-    have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (hsA S.1 S.2)
-    rw [charProjector_apply_of_mem ρ S₀.toRepresentation S.1 hv, ite_eq_right (hne S.1 S.2)]
+    have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (hsA S.val S.property)
+    rw [charProjector_apply_of_mem ρ S₀.toRepresentation S.val hv,
+      ite_eq_right (hne S.val S.property)]
     rfl
   have := charProjector_apply_of_mem ρ S₀.toRepresentation S₀ hvS
   rw [ite_eq_left rfl, hzero] at this
@@ -428,24 +433,25 @@ theorem characterMultiplicity_eq_finrank (σ : Representation ℂ G W) :
     characterMultiplicity ρ σ.character = finrank ℂ (IntertwiningMap σ ρ) :=
   card_inv_mul_sum_char_mul_char_eq_finrank σ ρ
 
+omit [FiniteDimensional ℂ W] in
 open Classical in
 /-- The multiplicity of an irreducible character of `ρ` counts the summands with that character
 in any decomposition into irreducible subrepresentations. -/
 theorem characterMultiplicity_eq_card {s : Finset (Subrepresentation ρ)}
-    (hsA : ∀ S ∈ s, IsAtom S) (hs : DirectSum.IsInternal fun S : s => S.1.toSubmodule)
+    (hsA : ∀ S ∈ s, IsAtom S) (hs : DirectSum.IsInternal fun S : s => S.val.toSubmodule)
     (σ : Representation ℂ G W) [σ.IsIrreducible] [DecidablePred fun S : s =>
-      S.1.toRepresentation.character = σ.character] :
+      S.val.toRepresentation.character = σ.character] :
     characterMultiplicity ρ σ.character =
-      ((Finset.univ.filter fun S : s => S.1.toRepresentation.character = σ.character).card :
+      ((Finset.univ.filter fun S : s => S.val.toRepresentation.character = σ.character).card :
         ℂ) := by
   classical
   unfold characterMultiplicity
   simp_rw [character_eq_sum_of_isInternal ρ hs, Finset.sum_mul]
   rw [Finset.sum_comm, Finset.mul_sum, Finset.card_filter, Nat.cast_sum]
   refine Finset.sum_congr rfl fun S _ => ?_
-  have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (hsA S.1 S.2)
-  rw [char_orthonormal S.1.toRepresentation σ]
-  by_cases h : S.1.toRepresentation.character = σ.character
+  have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (hsA S.val S.property)
+  rw [char_orthonormal S.val.toRepresentation σ]
+  by_cases h : S.val.toRepresentation.character = σ.character
   · rw [ite_eq_left ((nonempty_equiv_iff_character_eq _ _).2 h.symm), ite_eq_left h]
     simp
   · rw [ite_eq_right (fun h' => h ((nonempty_equiv_iff_character_eq _ _).1 h').symm),
@@ -473,7 +479,7 @@ theorem sum_charProjector_irreducibleCharacters :
   apply linearMap_ext_on_irreducible ρ
   intro S hS v hv
   let := hS
-  rw [LinearMap.sum_apply, Module.End.one_apply]
+  rw [LinearMap.sum_apply, one_apply_eq_self]
   have hχ : ∀ χ ∈ irreducibleCharacterFinset ρ, charProjector ρ χ v =
       if S.toRepresentation.character = χ then v else 0 := by
     intro χ hχ
@@ -490,26 +496,26 @@ theorem trace_comp_charProjector (σ : Representation ℂ G W) [σ.IsIrreducible
       characterMultiplicity ρ σ.character * σ.character k := by
   classical
   obtain ⟨s, hsA, hs⟩ := exists_isInternal_isAtom ρ
-  have hmaps : ∀ S : s, Set.MapsTo (ρ k ∘ₗ charProjector ρ σ.character) S.1 S.1 := by
+  have hmaps : ∀ S : s, Set.MapsTo (ρ k ∘ₗ charProjector ρ σ.character) S.val S.val := by
     intro S v hv
-    have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (hsA S.1 S.2)
-    exact S.1.apply_mem_toSubmodule k (charProjector_mapsTo ρ σ S.1 hv)
+    have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (hsA S.val S.property)
+    exact S.val.apply_mem_toSubmodule k (charProjector_mapsTo ρ σ S.val hv)
   rw [LinearMap.trace_eq_sum_trace_restrict hs hmaps,
     characterMultiplicity_eq_card ρ hsA hs σ, Finset.card_filter, Nat.cast_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun S _ => ?_
-  have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (hsA S.1 S.2)
-  by_cases h : S.1.toRepresentation.character = σ.character
+  have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (hsA S.val S.property)
+  by_cases h : S.val.toRepresentation.character = σ.character
   · have hres : (ρ k ∘ₗ charProjector ρ σ.character).restrict (hmaps S) =
-        S.1.toRepresentation k := by
+        S.val.toRepresentation k := by
       refine LinearMap.ext fun v => Subtype.ext ?_
       change ρ k (charProjector ρ σ.character v) = ρ k v
-      rw [charProjector_apply_of_mem ρ σ S.1 v.2, ite_eq_left h]
+      rw [charProjector_apply_of_mem ρ σ S.val v.property, ite_eq_left h]
     rw [hres, ite_eq_left h, Nat.cast_one, one_mul, ← h]
     rfl
   · have hres : (ρ k ∘ₗ charProjector ρ σ.character).restrict (hmaps S) = 0 := by
       refine LinearMap.ext fun v => Subtype.ext ?_
       change ρ k (charProjector ρ σ.character v) = 0
-      rw [charProjector_apply_of_mem ρ σ S.1 v.2, ite_eq_right h, map_zero]
+      rw [charProjector_apply_of_mem ρ σ S.val v.property, ite_eq_right h, map_zero]
     rw [hres, ite_eq_right h]
     simp
 
@@ -591,7 +597,7 @@ theorem sum_smul_charProjector_commute (ρ : Representation ℂ G V)
   apply linearMap_ext_on_irreducible ρ
   intro S hS v hv
   let := hS
-  rw [Module.End.mul_apply, Module.End.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp,
     sum_smul_charProjector_apply_of_mem ρ f S (S.apply_mem_toSubmodule g hv),
     sum_smul_charProjector_apply_of_mem ρ f S hv, map_smul]
 /-- The character projector for an irreducible representation is idempotent.
@@ -605,7 +611,7 @@ theorem charProjector_mul_self (ρ : Representation ℂ G V)
   apply linearMap_ext_on_irreducible ρ
   intro S hS v hv
   let := hS
-  rw [Module.End.mul_apply, charProjector_apply_of_mem ρ σ S hv]
+  rw [mul_apply_eq_comp, charProjector_apply_of_mem ρ σ S hv]
   split_ifs with h
   · rw [charProjector_apply_of_mem ρ σ S hv, ite_eq_left h]
   · exact map_zero _

@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -47,7 +48,7 @@ theorem exists_mulVec_eq_of_surjOn (U : Submodule ℂ V) (f : V →ₗ[ℂ] m �
   have h1 : f ((r (f x) : V) - x) = 0 := by
     rw [map_sub, sub_eq_zero]
     exact LinearMap.congr_fun hr (f x)
-  have h2 := hfg _ (U.sub_mem (r (f x)).2 hx) h1
+  have h2 := hfg _ (U.sub_mem (r (f x)).property hx) h1
   rw [map_sub, sub_eq_zero] at h2
   simpa using h2
 

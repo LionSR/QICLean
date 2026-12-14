@@ -154,12 +154,12 @@ theorem IsOrthogonalProjection.exists_range_isometry
   let S := {j : Fin D // p j}
   let n := Fintype.card S
   let eS : S ≃ Fin n := Fintype.equivFin S
-  let V : Matrix (Fin D) (Fin n) ℂ := fun i j ↦ Umat i (eS.symm j).1
+  let V : Matrix (Fin D) (Fin n) ℂ := fun i j ↦ Umat i (eS.symm j).val
   refine ⟨n, V, ?_, ?_⟩
   · ext j k
     have hentry := Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one
-      Umat hU'U (eS.symm j).1 (eS.symm k).1
-    have heq : (eS.symm j).1 = (eS.symm k).1 ↔ j = k := by
+      Umat hU'U (eS.symm j).val (eS.symm k).val
+    have heq : (eS.symm j).val = (eS.symm k).val ↔ j = k := by
       constructor
       · intro h
         apply eS.symm.injective
@@ -169,7 +169,7 @@ theorem IsOrthogonalProjection.exists_range_isometry
         rfl
     change (∑ i : Fin D, starRingEnd ℂ (Umat i ↑(eS.symm j)) *
       Umat i ↑(eS.symm k)) =
-        if (eS.symm j).1 = (eS.symm k).1 then 1 else 0 at hentry
+        if (eS.symm j).val = (eS.symm k).val then 1 else 0 at hentry
     change (∑ i : Fin D, starRingEnd ℂ (Umat i ↑(eS.symm j)) *
       Umat i ↑(eS.symm k)) = if j = k then 1 else 0
     simpa only [heq] using hentry
@@ -196,7 +196,7 @@ theorem IsOrthogonalProjection.exists_range_isometry
     simp_rw [hmuldiag]
     calc
       ∑ j : Fin n, Umat i ↑(eS.symm j) * starRingEnd ℂ (Umat k ↑(eS.symm j)) =
-          ∑ s : S, Umat i s.1 * starRingEnd ℂ (Umat k s.1) := by
+          ∑ s : S, Umat i s.val * starRingEnd ℂ (Umat k s.val) := by
             exact Fintype.sum_equiv eS.symm _ _ (fun _ ↦ rfl)
       _ = ∑ j : Fin D, if p j then
             Umat i j * starRingEnd ℂ (Umat k j) else 0 := by
@@ -384,7 +384,7 @@ variable {R E : Type*} [Semiring R] [AddCommMonoid E] [Module R E]
 /-- An idempotent linear endomorphism fixes every vector in its image. -/
 theorem apply_apply {P : E →ₗ[R] E} (hP : IsIdempotentElem P) (x : E) :
     P (P x) = P x := by
-  simpa [Module.End.mul_apply] using congrArg (fun T : E →ₗ[R] E ↦ T x) hP.eq
+  simpa [mul_apply_eq_comp] using congrArg (fun T : E →ₗ[R] E ↦ T x) hP.eq
 
 end LinearMap.IsIdempotentElem
 

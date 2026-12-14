@@ -56,9 +56,9 @@ theorem sum_conjTranspose_inv_mul_le (s : Finset ι) (w : ι → ℝ)
         (∑ i ∈ s, w i • L i)ᴴ (∑ i ∈ s, w i • L i) S := by
     ext i j
     rcases i with i | i <;> rcases j with j | j <;>
-      simp only [add_apply, Matrix.sum_apply, smul_apply, Matrix.mul_apply]
+      simp only [Matrix.add_apply, Matrix.sum_apply, Matrix.smul_apply, Matrix.mul_apply]
     all_goals simp [P, Matrix.conjTranspose, Matrix.transpose, Matrix.mul_apply, Matrix.sum_apply,
-      sub_apply, smul_apply]
+      Matrix.sub_apply, Matrix.smul_apply]
   rw [heq] at htotal
   let : Invertible S := hS.isUnit.invertible
   have h := (PosDef.fromBlocks₂₂ _ (∑ i ∈ s, w i • L i)ᴴ hS).mp

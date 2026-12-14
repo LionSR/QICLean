@@ -386,6 +386,7 @@ theorem schmidtCoeffMatrix_ofLp_rightApply {n' : Type*} [Fintype n'] (Q : Matrix
       schmidtCoeffMatrix (WithLp.ofLp ψ) * Qᵀ :=
   rfl
 
+set_option linter.unusedFintypeInType false in
 omit [DecidableEq m] in
 /-- An operator on the first factor does not increase the Schmidt rank: `(P ⊗ 1) ψ` has
 Schmidt rank at most that of `ψ`. -/
@@ -405,6 +406,7 @@ theorem schmidtRank_rightApply_le {n' : Type*} [Fintype n'] (Q : Matrix n' n ℂ
   rw [schmidtRank, schmidtRank, schmidtCoeffMatrix_ofLp_rightApply]
   exact rank_mul_le_left _ _
 
+set_option linter.unusedFintypeInType false in
 omit [DecidableEq m] in
 /-- A Schmidt-rank bound survives an operator on the first factor. -/
 theorem HasSchmidtRankLE.leftApply {k : ℕ} {ψ : EuclideanSpace ℂ (m × n)}

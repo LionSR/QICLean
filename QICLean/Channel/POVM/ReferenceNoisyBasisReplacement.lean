@@ -110,7 +110,7 @@ theorem spikeBasis_replacement_lower_of_real_trace [NeZero d] [NeZero r]
     simpa only [trace, diag, Complex.re_sum] using hζ
   refine FiniteSpike.radius_le_of_bounds b s t hs fun i => ?_
   have h := sum_abs_re_diag_le_traceNorm (spikeBasisPreparation b s i - ζ)
-  simp only [sub_apply, spikeBasisPreparation, diagonal_apply_eq, Complex.sub_re,
+  simp only [Matrix.sub_apply, spikeBasisPreparation, diagonal_apply_eq, Complex.sub_re,
     Complex.ofReal_re] at h
   exact h.trans ((basisMeasurePrepare_reference_replacement_le_iff (r := r)
     (spikeBasisPreparation b s) ζ C).mp hC i)
@@ -147,14 +147,15 @@ theorem noisyBasisReadout_eq_effectReadoutMap (s : ℝ) :
   simp only [noisyBasisReadout, basisMeasurePrepare_apply, effectReadoutMap_apply]
   by_cases hab : a = b
   · subst b
-    simp only [sum_apply, smul_apply, smul_eq_mul, spikeBasisPreparation, diagonal_apply_eq,
+    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+      spikeBasisPreparation, diagonal_apply_eq,
       trace, diag, diagonal_mul]
     refine sum_congr rfl fun i _ => ?_
     have he : FiniteSpike.vertex ((1 - s) / (d : ℝ)) s i a =
         FiniteSpike.vertex ((1 - s) / (d : ℝ)) s a i := by
       simp only [FiniteSpike.vertex, eq_comm (a := a)]
     rw [he, mul_comm]
-  · simp [sum_apply, smul_apply, spikeBasisPreparation, hab]
+  · simp [Matrix.sum_apply, Matrix.smul_apply, spikeBasisPreparation, hab]
 
 /-- The noisy coordinate readout is trace preserving and completely
 positive for retention probabilities between zero and one. -/

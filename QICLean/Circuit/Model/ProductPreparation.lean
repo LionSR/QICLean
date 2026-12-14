@@ -57,7 +57,7 @@ theorem exists_mem_unitaryGroup_eq_smul_mulVec_single {ι : Type*} [Fintype ι] 
     exact Finset.sum_congr rfl fun i _ ↦ by rw [← Complex.conj_mul']; rfl
   have hV : V.IsIsometry := by
     ext ⟨⟩ ⟨⟩
-    rw [mul_apply, one_apply_eq]
+    rw [Matrix.mul_apply, one_apply_eq]
     calc ∑ i, Vᴴ () i * V i () = ((r : ℂ) ^ 2)⁻¹ * ∑ i, star (x i) * x i := by
           rw [Finset.mul_sum]
           refine Finset.sum_congr rfl fun i _ ↦ ?_

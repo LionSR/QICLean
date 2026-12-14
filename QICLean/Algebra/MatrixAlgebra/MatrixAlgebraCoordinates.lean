@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Init.Irreducible
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Matrix.Basis
@@ -93,7 +94,7 @@ theorem finrank_range_rightMul_of_matrixAlgebra {r D : ℕ}
   have hComp : E.toLinearMap.comp (μ.flip (E.symm (Matrix.single i i 1))) =
       (LinearMap.mulRight ℂ (Matrix.single i i (1 : ℂ))).comp E.toLinearMap := by
     ext x a b
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.flip_apply, hE,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.flip_apply, hE,
       E.apply_symm_apply, LinearMap.mulRight_apply]
   have hMap : (LinearMap.range (μ.flip (E.symm (Matrix.single i i 1)))).map
       E.toLinearMap = LinearMap.range (LinearMap.mulRight ℂ (Matrix.single i i (1 : ℂ))) := by
