@@ -14,7 +14,6 @@ import QICLean.Entropy.StrongSubadditivity.EqualitySeparability
 import QICLean.Entropy.StrongSubadditivity.MarkovChain
 import QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing
 import QICLean.Entropy.StrongSubadditivity.PositiveOverlappingProduct
-import QICLean.Entropy.StrongSubadditivity.StrongSubadditivity
 import QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef
 import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
 import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity

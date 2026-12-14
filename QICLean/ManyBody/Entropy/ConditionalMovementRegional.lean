@@ -520,8 +520,8 @@ theorem liftXP_kernelProjection_mulVec (θ : (X × U) × (P × F) → ℂ) :
   let C : Matrix (X × U) (P × F) ℂ := fun i j => θ (i, j)
   have hv : θ = coefficientVector C := rfl
   have hP : partialTraceLeft (movementMarginalXP θ) =
-      ptrL (reshuffle C * (reshuffle C)ᴴ) := by
-    rw [hv, movementMarginalXP_eq]; rfl
+      partialTraceLeft (reshuffle C * (reshuffle C)ᴴ) := by
+    rw [hv, movementMarginalXP_eq]
   rw [hP, hv, coefficientVector_eq_reshuffle_comp, liftXP_mulVec,
     one_kronecker_kernelProjection_mul]
   funext q
@@ -533,8 +533,8 @@ theorem liftXU_kernelProjection_mulVec (θ : (X × U) × (P × F) → ℂ) :
       θ = 0 := by
   let C : Matrix (X × U) (P × F) ℂ := fun i j => θ (i, j)
   have hv : θ = coefficientVector C := rfl
-  have hU : partialTraceLeft (movementMarginalXU θ) = ptrL (C * Cᴴ) := by
-    rw [hv, movementMarginalXU_eq]; rfl
+  have hU : partialTraceLeft (movementMarginalXU θ) = partialTraceLeft (C * Cᴴ) := by
+    rw [hv, movementMarginalXU_eq]
   rw [hU, hv, liftXU, kronecker_one_mulVec_coefficientVector, one_kronecker_kernelProjection_mul]
   funext q
   rfl

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Entropy.Conditional.Collision
+import QICLean.Entropy.Conditional.ConditionalEntropy
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
 # One-filter entropy bound
@@ -133,8 +135,12 @@ theorem spectral_support (W : Matrix P (X × F) ℂ) (r : P → ℝ)
   rw [hh] at hj
   exact le_antisymm (hi.trans hj) (h0 j.1 i)
 
-def conditionalEntropy (W : Matrix P (X × F) ℂ) (r : P → ℝ) : ℝ :=
-  MatrixEntropy.entropy (density W) (density_pos W).isHermitian - ∑ p, Real.negMulLog (r p)
+omit [Fintype P] [DecidableEq X] [DecidableEq P] [DecidableEq F] in
+theorem partialTraceLeft_density (W : Matrix P (X × F) ℂ) :
+    partialTraceLeft (density W) = W * W.conjTranspose := by
+  ext p p'
+  simp only [partialTraceLeft_apply, density, coefficient, Matrix.mul_apply,
+    Matrix.conjTranspose_apply, Fintype.sum_prod_type]
 
 omit [DecidableEq F] in
 theorem spectral_mean_eq_neg_entropy (W : Matrix P (X × F) ℂ) (r : P → ℝ)
@@ -142,7 +148,8 @@ theorem spectral_mean_eq_neg_entropy (W : Matrix P (X × F) ℂ) (r : P → ℝ)
     let hA := (density_pos W).isHermitian
     ∑ j : X × P, ∑ i : X × P, hA.eigenvalues i *
       Complex.normSq ((hA.eigenvectorUnitary : Matrix (X × P) (X × P) ℂ) j i) *
-      (Real.log (hA.eigenvalues i) - Real.log (r j.2)) = -conditionalEntropy W r := by
+      (Real.log (hA.eigenvalues i) - Real.log (r j.2)) =
+        -Entropy.conditionalEntropy (density W) (density_pos W).isHermitian := by
   dsimp only
   let lam := (density_pos W).isHermitian.eigenvalues
   let U := (density_pos W).isHermitian.eigenvectorUnitary
@@ -169,9 +176,13 @@ theorem spectral_mean_eq_neg_entropy (W : Matrix P (X × F) ℂ) (r : P → ℝ)
     simp only [← Finset.sum_mul]
     congr 1
     exact spectral_marginal W r hW p
-  rw [hfirst, hsecond]
-  simp only [conditionalEntropy, MatrixEntropy.entropy, Real.negMulLog_eq_neg,
-      Finset.sum_neg_distrib, lam]
+  have hdiag : (diagonal (fun p => (r p : ℂ))).IsHermitian := by
+    simp [Matrix.IsHermitian, Matrix.diagonal_conjTranspose]
+  have hL : partialTraceLeft (density W) = diagonal (fun p => (r p : ℂ)) :=
+    (partialTraceLeft_density W).trans hW
+  rw [hfirst, hsecond, Entropy.conditionalEntropy,
+    vonNeumannEntropy_congr hL _ hdiag, vonNeumannEntropy_diagonal r hdiag]
+  simp only [vonNeumannEntropy, Real.negMulLog_eq_neg, Finset.sum_neg_distrib, lam]
   ring
 
 omit [DecidableEq F] in
@@ -186,7 +197,7 @@ theorem one_filter_entropy_bound [Nonempty X]
     let A := power 1 (fun j : X × P => r j.2) ((-β / 2 : ℝ) : ℂ) *
       power hA.eigenvectorUnitary hA.eigenvalues ((1 / 2 : ℝ) : ℂ)
     (trace (power S s (β : ℂ) * (A * A.conjTranspose))).re ≤
-      Real.exp (-β * conditionalEntropy W r +
+      Real.exp (-β * Entropy.conditionalEntropy (density W) (density_pos W).isHermitian +
         3 * β ^ 2 / (1 - β) * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)) := by
   classical
   dsimp only
@@ -215,9 +226,9 @@ theorem one_filter_entropy_bound [Nonempty X]
     Finset.sum_nonneg (fun j hj => Finset.sum_nonneg (fun i hi => mul_nonneg
       (mul_nonneg ((density_pos W).eigenvalues_nonneg i) (Complex.normSq_nonneg _))
       (Real.exp_nonneg _)))
-  have heq : (Real.exp (b * -conditionalEntropy W r +
+  have heq : (Real.exp (b * -Entropy.conditionalEntropy (density W) (density_pos W).isHermitian +
       3 * b ^ 2 * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32))) ^ (1 - β) =
-      Real.exp (-β * conditionalEntropy W r +
+      Real.exp (-β * Entropy.conditionalEntropy (density W) (density_pos W).isHermitian +
         3 * β ^ 2 / (1 - β) * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)) := by
     rw [Real.rpow_def_of_pos (Real.exp_pos _), Real.log_exp]
     congr 1

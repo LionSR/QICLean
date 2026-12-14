@@ -58,6 +58,47 @@ variable {m n : Type*} [Fintype m] [Fintype n]
 noncomputable def frobeniusNormSq (A : Matrix m n ℂ) : ℝ :=
   ‖A‖ ^ 2
 
+theorem frobeniusNormSq_nonneg (A : Matrix m n ℂ) : 0 ≤ frobeniusNormSq A :=
+  sq_nonneg _
+
+theorem frobeniusNormSq_neg (A : Matrix m n ℂ) : frobeniusNormSq (-A) = frobeniusNormSq A := by
+  simp [frobeniusNormSq]
+
+theorem frobeniusNormSq_eq_sum_norm_sq (A : Matrix m n ℂ) :
+    frobeniusNormSq A = ∑ i : m, ∑ j : n, ‖A i j‖ ^ 2 := by
+  rw [frobeniusNormSq, Matrix.frobenius_norm_def]
+  have hnn : 0 ≤ ∑ i : m, ∑ j : n, ‖A i j‖ ^ (2 : ℝ) :=
+    Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ Real.rpow_nonneg (norm_nonneg _) _
+  rw [← Real.rpow_natCast, ← Real.rpow_mul hnn]
+  norm_num
+
+theorem frobeniusNormSq_eq_re_trace_mul_conjTranspose (A : Matrix m n ℂ) :
+    frobeniusNormSq A = (A * Aᴴ).trace.re := by
+  rw [frobeniusNormSq_eq_sum_norm_sq]
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
+    Complex.re_sum, RCLike.star_def, Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+
+/-- Hilbert--Schmidt squares are invariant under a unitary change of the
+rectangular codomain coordinates. -/
+theorem frobeniusNormSq_unitary_mul [DecidableEq m]
+    (U : Matrix m m ℂ) (A : Matrix m n ℂ) (hU : U ∈ unitaryGroup m ℂ) :
+    frobeniusNormSq (U * A) = frobeniusNormSq A := by
+  have hUU : Uᴴ * U = 1 := by
+    simpa only [star_eq_conjTranspose] using mem_unitaryGroup_iff'.mp hU
+  rw [frobeniusNormSq_eq_re_trace_mul_conjTranspose, frobeniusNormSq_eq_re_trace_mul_conjTranspose,
+    Matrix.conjTranspose_mul, Matrix.mul_assoc, Matrix.trace_mul_comm U,
+    Matrix.mul_assoc, Matrix.mul_assoc, hUU, Matrix.mul_one]
+
+/-- Hilbert--Schmidt squares are invariant under a unitary change of the
+rectangular domain coordinates. -/
+theorem frobeniusNormSq_mul_unitary [DecidableEq n]
+    (A : Matrix m n ℂ) (U : Matrix n n ℂ) (hU : U ∈ unitaryGroup n ℂ) :
+    frobeniusNormSq (A * U) = frobeniusNormSq A := by
+  have hUU : U * Uᴴ = 1 := by
+    simpa only [star_eq_conjTranspose] using mem_unitaryGroup_iff.mp hU
+  rw [frobeniusNormSq_eq_re_trace_mul_conjTranspose, frobeniusNormSq_eq_re_trace_mul_conjTranspose,
+    Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc U, hUU, Matrix.one_mul]
+
 /-! ### Euclidean-space identification -/
 
 /-- Column vectorization is a linear isometry from matrices with the

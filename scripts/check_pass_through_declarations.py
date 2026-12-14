@@ -276,7 +276,6 @@ def pass_throughs(sources: Mapping[str, str]) -> dict[str, str]:
 PASS_THROUGH: frozenset[str] = frozenset({
     "ChoiJamiolkowski.omegaCoeff_eq_inv",
     "ChoiJamiolkowski.omegaSlice_eq_single",
-    "Entropy.MarginalPhase.marginalUF",
     "Entropy.QuantumMarkovDecomposition",
     "Entropy.eq_of_forall_trace_mul_eq",
     "Entropy.inner_toEuclideanLin_eq_trace",

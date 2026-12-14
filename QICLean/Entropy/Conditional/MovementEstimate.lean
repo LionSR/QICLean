@@ -93,10 +93,10 @@ omit [DecidableEq K] in
 /-- The kernel projection of the second marginal annihilates a coefficient matrix:
 `(1 ⊗ Π_{ker ρ_Y}) D = 0` for `ρ_Y = tr_X (D Dᴴ)`. -/
 theorem one_kronecker_kernelProjection_mul (D : Matrix (X × Y) K ℂ) :
-    ((1 : Matrix X X ℂ) ⊗ₖ kernelProjection (ptrL (D * Dᴴ))) * D = 0 := by
-  set Q := kernelProjection (ptrL (D * Dᴴ))
-  have hρ : (ptrL (D * Dᴴ)).IsHermitian :=
-    (ptrL_posSemidef (posSemidef_self_mul_conjTranspose D)).isHermitian
+    ((1 : Matrix X X ℂ) ⊗ₖ kernelProjection (partialTraceLeft (D * Dᴴ))) * D = 0 := by
+  set Q := kernelProjection (partialTraceLeft (D * Dᴴ))
+  have hρ : (partialTraceLeft (D * Dᴴ)).IsHermitian :=
+    (posSemidef_self_mul_conjTranspose D).partialTraceLeft.isHermitian
   have hQ : Q.IsHermitian := kernelProjection_isHermitian _
   have hT : ((1 : Matrix X X ℂ) ⊗ₖ Q)ᴴ = (1 : Matrix X X ℂ) ⊗ₖ Q := by
     rw [conjTranspose_kronecker, conjTranspose_one, hQ.eq]
@@ -108,8 +108,8 @@ theorem one_kronecker_kernelProjection_mul (D : Matrix (X × Y) K ℂ) :
       = (D * Dᴴ * (((1 : Matrix X X ℂ) ⊗ₖ Q) * ((1 : Matrix X X ℂ) ⊗ₖ Q))).trace := by
         rw [conjTranspose_mul, hT, ← Matrix.mul_assoc, Matrix.mul_assoc _ D,
           trace_mul_cycle, Matrix.mul_assoc, ← Matrix.mul_assoc _ _ (D * Dᴴ), trace_mul_comm]
-    _ = (ptrL (D * Dᴴ) * Q).trace := by
-        rw [hidem]; exact ptrL_dual (D * Dᴴ) Q
+    _ = (partialTraceLeft (D * Dᴴ) * Q).trace := by
+        rw [hidem]; exact (trace_partialTraceLeft_mul Q (D * Dᴴ)).symm
     _ = 0 := by
         rw [trace_mul_comm, kernelProjection_mul_self hρ, trace_zero]
 
@@ -222,12 +222,6 @@ theorem movementMarginalXP_eq (C : Matrix (X × U) (P × F) ℂ) :
   simp [movementMarginalXP, partialTraceRight_apply, vecMulVec_apply, coefficientVector,
     reshuffle, Matrix.mul_apply, Fintype.sum_prod_type, Equiv.prodProdProdComm]
 
-theorem conditionalEntropy_eq_quantumSSA {m n : Type*} [Fintype m] [DecidableEq m]
-    [Fintype n] [DecidableEq n] (A : Matrix (m × n) (m × n) ℂ) (hA : A.IsHermitian) :
-    conditionalEntropy A hA = QuantumSSA.conditionalEntropy A := by
-  rw [conditionalEntropy_eq_re_trace_cfc]
-  rfl
-
 omit [Fintype X] [Fintype U] [Fintype P] [Fintype F]
   [DecidableEq X] [DecidableEq U] [DecidableEq P] [DecidableEq F] in
 theorem coefficientVector_eq_reshuffle_comp (D : Matrix (X × U) (P × F) ℂ) :
@@ -296,18 +290,19 @@ theorem conditionalMovement_norm_le_explicit :
   set l := Real.log (Real.exp 1 * Fintype.card X)
   let C : Matrix (X × U) (P × F) ℂ := fun i j => θ.ofLp (i, j)
   have hv : θ.ofLp = coefficientVector C := rfl
-  have hC : hsEnergy C = 1 := by
+  have hC : frobeniusNormSq C = 1 := by
     have h := EuclideanSpace.norm_sq_eq θ
     rw [hθ, one_pow, Fintype.sum_prod_type] at h
+    rw [frobeniusNormSq_eq_sum_norm_sq]
     exact h.symm
   have hX : Nonempty X := by
     by_contra h
     rw [not_nonempty_iff] at h
-    simp [hsEnergy] at hC
+    simp [frobeniusNormSq_eq_sum_norm_sq] at hC
   have hP : Nonempty P := by
     by_contra h
     rw [not_nonempty_iff] at h
-    simp [hsEnergy] at hC
+    simp [frobeniusNormSq_eq_sum_norm_sq] at hC
   have hdim : (1 : ℝ) ≤ (Fintype.card X : ℝ) := by
     exact_mod_cast Fintype.card_pos
   have hlid : l = 1 + Real.log (Fintype.card X : ℝ) := by
@@ -318,41 +313,48 @@ theorem conditionalMovement_norm_le_explicit :
   have hh := LocalMove.one_copy_move_cfc C hC σ τ hσ hτ hσtr hτtr a l ha hl hl' hsmall
   simp only [Real.rpow_eq_pow] at hh
   -- the marginals and the conditional entropies
-  have hXU : partialTraceLeft (movementMarginalXU θ.ofLp) = ptrL (C * Cᴴ) := by
-    rw [hv, movementMarginalXU_eq]; rfl
+  have hXU : partialTraceLeft (movementMarginalXU θ.ofLp) = partialTraceLeft (C * Cᴴ) := by
+    rw [hv, movementMarginalXU_eq]
   have hXP : partialTraceLeft (movementMarginalXP θ.ofLp) =
-      ptrL (reshuffle C * (reshuffle C)ᴴ) := by
-    rw [hv, movementMarginalXP_eq]; rfl
-  have heta : movementEta θ.ofLp = QuantumSSA.conditionalEntropy (C * Cᴴ) +
-      QuantumSSA.conditionalEntropy (reshuffle C * (reshuffle C)ᴴ) := by
-    rw [movementEta, conditionalEntropy_eq_quantumSSA, conditionalEntropy_eq_quantumSSA,
-      hv, movementMarginalXU_eq, movementMarginalXP_eq, add_comm]
+      partialTraceLeft (reshuffle C * (reshuffle C)ᴴ) := by
+    rw [hv, movementMarginalXP_eq]
+  have heta : movementEta θ.ofLp =
+      conditionalEntropy (C * Cᴴ) (isHermitian_mul_conjTranspose_self C) +
+      conditionalEntropy (reshuffle C * (reshuffle C)ᴴ)
+        (isHermitian_mul_conjTranspose_self _) := by
+    rw [movementEta,
+      conditionalEntropy_congr (by rw [hv, movementMarginalXP_eq]) _
+        (isHermitian_mul_conjTranspose_self _),
+      conditionalEntropy_congr (by rw [hv, movementMarginalXU_eq]) _
+        (isHermitian_mul_conjTranspose_self C), add_comm]
   -- the kernel completions
-  have hρU : (ptrL (C * Cᴴ)).IsHermitian :=
-    (ptrL_posSemidef (posSemidef_self_mul_conjTranspose C)).isHermitian
-  have hρP : (ptrL (reshuffle C * (reshuffle C)ᴴ)).IsHermitian :=
-    (ptrL_posSemidef (posSemidef_self_mul_conjTranspose (reshuffle C))).isHermitian
+  have hρU : (partialTraceLeft (C * Cᴴ)).IsHermitian :=
+    (posSemidef_self_mul_conjTranspose C).partialTraceLeft.isHermitian
+  have hρP : (partialTraceLeft (reshuffle C * (reshuffle C)ᴴ)).IsHermitian :=
+    (posSemidef_self_mul_conjTranspose (reshuffle C)).partialTraceLeft.isHermitian
   have hneg : -a / 2 ≠ 0 := by intro h; linarith
-  set RU := cfc (fun t : ℝ => t ^ (-a / 2)) (ptrL (C * Cᴴ))
-  set RP := cfc (fun t : ℝ => t ^ (-a / 2)) (ptrL (reshuffle C * (reshuffle C)ᴴ))
+  set RU := cfc (fun t : ℝ => t ^ (-a / 2)) (partialTraceLeft (C * Cᴴ))
+  set RP := cfc (fun t : ℝ => t ^ (-a / 2)) (partialTraceLeft (reshuffle C * (reshuffle C)ᴴ))
   set S1 := cfc (fun t : ℝ => t ^ (a / 2)) σ
   set T1 := cfc (fun t : ℝ => t ^ (a / 2)) τ
   have hU0 := one_kronecker_kernelProjection_mul C
   have hP0 := one_kronecker_kernelProjection_mul (reshuffle C)
   set D := T1 * (((1 : Matrix X X ℂ) ⊗ₖ RU) * C)
-  have hstepU : ((1 : Matrix X X ℂ) ⊗ₖ (RU + kernelProjection (ptrL (C * Cᴴ)))) * C =
+  have hstepU : ((1 : Matrix X X ℂ) ⊗ₖ (RU + kernelProjection (partialTraceLeft (C * Cᴴ)))) * C =
       ((1 : Matrix X X ℂ) ⊗ₖ RU) * C := by
     rw [kronecker_add, Matrix.add_mul, hU0, add_zero]
   have hstepP : ((1 : Matrix X X ℂ) ⊗ₖ
-        (RP + kernelProjection (ptrL (reshuffle C * (reshuffle C)ᴴ)))) * reshuffle D =
+        (RP + kernelProjection (partialTraceLeft (reshuffle C * (reshuffle C)ᴴ)))) *
+        reshuffle D =
       ((1 : Matrix X X ℂ) ⊗ₖ RP) * reshuffle D := by
     rw [kronecker_add, Matrix.add_mul,
-      one_kronecker_mul_reshuffle (kernelProjection (ptrL (reshuffle C * (reshuffle C)ᴴ)))]
-    have hz : C * ((kernelProjection (ptrL (reshuffle C * (reshuffle C)ᴴ)))ᵀ ⊗ₖ
+      one_kronecker_mul_reshuffle
+        (kernelProjection (partialTraceLeft (reshuffle C * (reshuffle C)ᴴ)))]
+    have hz : C * ((kernelProjection (partialTraceLeft (reshuffle C * (reshuffle C)ᴴ)))ᵀ ⊗ₖ
         (1 : Matrix F F ℂ)) = 0 := by
       rw [← reshuffle_eq_zero_iff, ← one_kronecker_mul_reshuffle]
       exact hP0
-    have : D * ((kernelProjection (ptrL (reshuffle C * (reshuffle C)ᴴ)))ᵀ ⊗ₖ
+    have : D * ((kernelProjection (partialTraceLeft (reshuffle C * (reshuffle C)ᴴ)))ᵀ ⊗ₖ
         (1 : Matrix F F ℂ)) = 0 := by
       simp only [D, Matrix.mul_assoc, hz, Matrix.mul_zero]
     rw [this]

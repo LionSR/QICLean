@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Analysis.Norm.FrobeniusHilbert
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Linarith
@@ -328,6 +330,97 @@ theorem traceDistance_vecMulVec_le_norm_sub {ψ φ : EuclideanSpace ℂ n} (hψ 
   refine Real.sqrt_le_iff.mpr ⟨norm_nonneg _, ?_⟩
   rw [hsq]
   nlinarith [sq_nonneg (1 - ‖⟪ψ, φ⟫_ℂ‖)]
+
+/-- The squared trace distance between two normalized Gram matrices `X Xᴴ` and `Y Yᴴ` is at most
+the squared Frobenius norm `‖X - Y‖_F²`. -/
+theorem traceDistance_gram_squared {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
+    (X Y : Matrix m n ℂ) (hX : frobeniusNormSq X = 1) (hY : frobeniusNormSq Y = 1) :
+    (traceDistance (X * Xᴴ) (Y * Yᴴ)) ^ 2 ≤ frobeniusNormSq (X - Y) := by
+  classical
+  have hunit (U : unitary (Matrix m m ℂ)) (Z : Matrix m n ℂ) :
+      frobeniusNormSq ((U : Matrix m m ℂ) * Z) = frobeniusNormSq Z := by
+    rw [frobeniusNormSq_eq_re_trace_mul_conjTranspose,
+      frobeniusNormSq_eq_re_trace_mul_conjTranspose, conjTranspose_mul]
+    have hu : (U : Matrix m m ℂ)ᴴ * (U : Matrix m m ℂ) = 1 := Unitary.coe_star_mul_self U
+    congr 1
+    calc
+      ((U : Matrix m m ℂ) * Z * (Zᴴ * (U : Matrix m m ℂ)ᴴ)).trace
+          = ((U : Matrix m m ℂ) * (Z * Zᴴ) * (U : Matrix m m ℂ)ᴴ).trace := by
+              simp only [Matrix.mul_assoc]
+      _ = ((U : Matrix m m ℂ)ᴴ * (U : Matrix m m ℂ) * (Z * Zᴴ)).trace :=
+              trace_mul_cycle _ _ _
+      _ = (Z * Zᴴ).trace := by rw [hu, one_mul]
+  let A := X * Xᴴ
+  let B := Y * Yᴴ
+  let hA := isHermitian_mul_conjTranspose_self X
+  let hB := isHermitian_mul_conjTranspose_self Y
+  let hD := hA.sub hB
+  let U := hD.eigenvectorUnitary
+  let C := (star U : unitary (Matrix m m ℂ))
+  let X' := (C : Matrix m m ℂ) * X
+  let Y' := (C : Matrix m m ℂ) * Y
+  have hx : frobeniusNormSq X' = 1 := (hunit C X).trans hX
+  have hy : frobeniusNormSq Y' = 1 := (hunit C Y).trans hY
+  have hdiff : frobeniusNormSq (X' - Y') = frobeniusNormSq (X - Y) := by
+    rw [show X' - Y' = (C : Matrix m m ℂ) * (X - Y) by simp only [X', Y', Matrix.mul_sub]]
+    exact hunit C (X - Y)
+  have hdiag : X' * X'ᴴ - Y' * Y'ᴴ = diagonal (fun i => (hD.eigenvalues i : ℂ)) := by
+    have hspec := hD.spectral_theorem
+    change A - B = (U : Matrix m m ℂ) * diagonal
+        (fun i => (hD.eigenvalues i : ℂ)) * star (U : Matrix m m ℂ) at hspec
+    have hh := congrArg
+        (fun D : Matrix m m ℂ => star (U : Matrix m m ℂ) * D * (U : Matrix m m ℂ)) hspec
+    have hu : star (U : Matrix m m ℂ) * (U : Matrix m m ℂ) = 1 := Unitary.coe_star_mul_self U
+    simp only [Matrix.mul_assoc, ← Matrix.mul_assoc (star (U : Matrix m m ℂ)) (U : Matrix m m ℂ),
+      hu, Matrix.one_mul, Matrix.mul_one] at hh
+    rw [← hh]
+    simp only [X', Y', C, Unitary.coe_star, Matrix.star_eq_conjTranspose,
+      Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, A, B,
+      Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
+  have hrow (i : m) : hD.eigenvalues i = ∑ j, (‖X' i j‖ ^ 2 - ‖Y' i j‖ ^ 2) := by
+    have hh := congrArg (fun D : Matrix m m ℂ => (D i i).re) hdiag
+    simpa only [Matrix.sub_apply, Complex.sub_re, Matrix.mul_apply, Matrix.conjTranspose_apply,
+      Matrix.diagonal_apply_eq, Complex.ofReal_re, Complex.re_sum, RCLike.star_def,
+      Complex.mul_conj, Complex.normSq_eq_norm_sq, Finset.sum_sub_distrib] using hh.symm
+  have hsq_le (a b : ℂ) : |‖a‖ ^ 2 - ‖b‖ ^ 2| ≤ ‖a - b‖ * (‖a‖ + ‖b‖) := by
+    have h := mul_le_mul_of_nonneg_right (abs_norm_sub_norm_le a b)
+      (add_nonneg (norm_nonneg a) (norm_nonneg b))
+    rwa [show ‖a‖ ^ 2 - ‖b‖ ^ 2 = (‖a‖ - ‖b‖) * (‖a‖ + ‖b‖) by ring, abs_mul,
+      abs_of_nonneg (add_nonneg (norm_nonneg a) (norm_nonneg b))]
+  have hsum : ∑ i, |hD.eigenvalues i| ≤
+      ∑ ij : m × n, ‖(X' - Y') ij.1 ij.2‖ * (‖X' ij.1 ij.2‖ + ‖Y' ij.1 ij.2‖) := by
+    rw [Fintype.sum_prod_type]
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [hrow]
+    exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => hsq_le _ _)
+  have hc := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
+    (fun ij : m × n => ‖(X' - Y') ij.1 ij.2‖)
+    (fun ij : m × n => ‖X' ij.1 ij.2‖ + ‖Y' ij.1 ij.2‖)
+  have hb : (∑ ij : m × n, (‖X' ij.1 ij.2‖ + ‖Y' ij.1 ij.2‖) ^ 2) ≤ 4 := by
+    calc
+      _ ≤ ∑ ij : m × n, 2 * (‖X' ij.1 ij.2‖ ^ 2 + ‖Y' ij.1 ij.2‖ ^ 2) :=
+        Finset.sum_le_sum fun ij _ => by
+          nlinarith only [sq_nonneg (‖X' ij.1 ij.2‖ - ‖Y' ij.1 ij.2‖)]
+      _ = 2 * (frobeniusNormSq X' + frobeniusNormSq Y') := by
+        simp only [Fintype.sum_prod_type, frobeniusNormSq_eq_sum_norm_sq, mul_add,
+          Finset.sum_add_distrib, ← Finset.mul_sum]
+      _ = 4 := by rw [hx, hy]; norm_num
+  have hn : 0 ≤ ∑ i, |hD.eigenvalues i| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hsquare := (sq_le_sq₀ hn (hn.trans hsum)).mpr hsum
+  have hpos : 0 ≤ ∑ ij : m × n, ‖(X' - Y') ij.1 ij.2‖ ^ 2 :=
+    Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hbound := hc.trans (mul_le_mul_of_nonneg_left hb hpos)
+  simp only [Fintype.sum_prod_type, ← frobeniusNormSq_eq_sum_norm_sq, hdiff] at hbound
+  have he : 2 * traceDistance A B = ∑ i, |hD.eigenvalues i| := by
+    have habs : CFC.abs (A - B) = cfc (fun x : ℝ => |x|) (A - B) := by
+      rw [CFC.abs_eq_cfcₙ_norm (A - B) hD, cfcₙ_eq_cfc]
+      simp only [Real.norm_eq_abs]
+    rw [traceDistance, habs, hD.re_trace_cfc]
+    ring
+  change (traceDistance A B) ^ 2 ≤ _
+  simp only [Fintype.sum_prod_type] at hsquare
+  rw [← he] at hsquare
+  nlinarith only [hsquare, hbound]
 
 end Matrix
 

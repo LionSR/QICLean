@@ -93,10 +93,10 @@ theorem marginalXU_affine (ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ) (a b
 
 omit [Fintype U] [Fintype F] in
 theorem marginalUF_affine (ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ) (a b : ℝ) :
-    marginalUF (a • ρ + b • (1 : Matrix (X × (U × F)) (X × (U × F)) ℂ)) =
-      a • marginalUF ρ + (b * Fintype.card X) • (1 : Matrix (U × F) (U × F) ℂ) := by
+    partialTraceLeft (a • ρ + b • (1 : Matrix (X × (U × F)) (X × (U × F)) ℂ)) =
+      a • partialTraceLeft ρ + (b * Fintype.card X) • (1 : Matrix (U × F) (U × F) ℂ) := by
   ext i j
-  simp only [marginalUF, partialTraceLeft_apply, Matrix.add_apply, Matrix.smul_apply,
+  simp only [partialTraceLeft_apply, Matrix.add_apply, Matrix.smul_apply,
     Matrix.one_apply, Finset.sum_add_distrib, Prod.mk.injEq, Complex.real_smul, ← Finset.mul_sum]
   by_cases h : i = j
   · subst h; simp [Finset.card_univ]
@@ -145,9 +145,9 @@ theorem marginalXU_approx (hρ : ρ.PosSemidef) (ε : ℝ) :
   rw [approx, marginalXU_affine, (posSemidef_marginalXU hρ).1.cfc_affine]
 
 theorem marginalUF_approx (hρ : ρ.PosSemidef) (ε : ℝ) :
-    marginalUF (approx ρ ε) = cfc (fun t : ℝ => (1 - ε) * t +
-      approxW (X := X) (U := U) (F := F) ε * Fintype.card X) (marginalUF ρ) := by
-  rw [approx, marginalUF_affine, (posSemidef_marginalUF hρ).1.cfc_affine]
+    partialTraceLeft (approx ρ ε) = cfc (fun t : ℝ => (1 - ε) * t +
+      approxW (X := X) (U := U) (F := F) ε * Fintype.card X) (partialTraceLeft ρ) := by
+  rw [approx, marginalUF_affine, hρ.partialTraceLeft.1.cfc_affine]
 
 theorem marginalU_approx (hρ : ρ.PosSemidef) (ε : ℝ) :
     marginalU (approx ρ ε) = cfc (fun t : ℝ => (1 - ε) * t +

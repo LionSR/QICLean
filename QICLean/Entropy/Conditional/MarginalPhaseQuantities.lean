@@ -45,7 +45,7 @@ positive semidefinite matrix on `x (U F)`.  Area-law manuscript, `04-conditional
 line 324. -/
 def condMutualInfo (ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ) (hρ : ρ.PosSemidef) : ℝ :=
   vonNeumannEntropy (marginalXU ρ) ((hρ.submatrix assocE).partialTraceRight.isHermitian) +
-    vonNeumannEntropy (marginalUF ρ) hρ.partialTraceLeft.isHermitian -
+    vonNeumannEntropy (partialTraceLeft ρ) hρ.partialTraceLeft.isHermitian -
     vonNeumannEntropy (marginalU ρ)
       ((hρ.submatrix assocE).partialTraceRight.partialTraceLeft.isHermitian) -
     vonNeumannEntropy ρ hρ.isHermitian
@@ -103,7 +103,7 @@ theorem re_trace_mul_mul_mono {n : Type*} [Fintype n] {R A B : Matrix n n ℂ}
   linarith [this.1]
 
 omit [Fintype U] [DecidableEq U] [Fintype F] [DecidableEq F] [Nonempty F] in
-theorem sigmaF_eq_smul : (Fintype.card X : ℂ) • ((1 : Matrix X X ℂ) ⊗ₖ marginalUF ρ) =
+theorem sigmaF_eq_smul : (Fintype.card X : ℂ) • ((1 : Matrix X X ℂ) ⊗ₖ partialTraceLeft ρ) =
     ((Fintype.card X : ℝ) ^ 2) • sigmaF ρ := by
   have hd : (Fintype.card X : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   rw [sigmaF, smul_kronecker, ← Complex.coe_smul, smul_smul]
@@ -120,13 +120,13 @@ theorem posDef_sigmaF (hρ : ρ.PosDef) : (sigmaF ρ).PosDef := by
   have h1 : ((Fintype.card X : ℝ)⁻¹ • (1 : Matrix X X ℂ)).PosDef := PosDef.one.smul hd
   rw [sigmaF, show ((Fintype.card X : ℂ)⁻¹ • (1 : Matrix X X ℂ)) =
     (Fintype.card X : ℝ)⁻¹ • (1 : Matrix X X ℂ) by rw [← Complex.coe_smul]; push_cast; rfl]
-  exact h1.kronecker (posDef_marginalUF hρ)
+  exact h1.kronecker hρ.partialTraceLeft
 
 /-- `⟨a₀, A⁻¹ a₀⟩ = tr (ρ σ_f⁻¹ ρ) ≤ d² tr ρ`, from `ρ ≤ d² σ_f`.  Area-law manuscript,
 `04-conditional.tex`, lines 392–398. -/
 theorem compression_invQuadA_le :
     (compression hρ).invQuadA ≤ (Fintype.card X : ℝ) ^ 2 * ρ.trace.re := by
-  set hUF := posDef_marginalUF (F := F) (U := U) hρ
+  set hUF := hρ.partialTraceLeft
   set Sinv := spectralFun (sigmaFUnitary hUF) (fun p => ((sigmaFEig hUF p)⁻¹ : ℝ))
   have hsf : ∀ p, 0 < sigmaFEig hUF p := fun p => by
     have := hUF.eigenvalues_pos p.2
@@ -272,8 +272,8 @@ theorem compression_logGap :
   set hs := posDef_marginalXU (F := F) hρ
   have hA : ∑ k, Real.log ((compression hρ).lam k) * (compression hρ).weightA k =
       vonNeumannEntropy ρ hρ.1 - Real.log (Fintype.card X) * ρ.trace.re -
-        vonNeumannEntropy (partialTraceLeft ρ) (posDef_marginalUF hρ).1 := by
-    rw [← re_logForm hρ (posDef_marginalUF hρ), ← compression_a0 hρ]
+        vonNeumannEntropy (partialTraceLeft ρ) hρ.partialTraceLeft.1 := by
+    rw [← re_logForm hρ hρ.partialTraceLeft, ← compression_a0 hρ]
     simp only [ResolventCompression.weightA]
     rw [← re_dotProduct_spectralFun_ofReal]
     rfl
@@ -286,7 +286,7 @@ theorem compression_logGap :
     rw [← re_dotProduct_spectralFun_ofReal]
     exact h
   rw [ResolventCompression.logGap, hA, hB]
-  unfold condMutualInfo marginalUF
+  unfold condMutualInfo
   ring
 
 end FaithfulLog

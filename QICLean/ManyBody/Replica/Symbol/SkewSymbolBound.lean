@@ -147,7 +147,7 @@ theorem continuousOn_condMutualInfo {X U F Z : Type*} [Fintype X] [DecidableEq X
     rw [marginalXU, trace_partialTraceRight, trace_submatrix_equiv, htr z hz]
   have cXU : ContinuousOn (fun z => marginalXU (ρ z)) T :=
     (continuous_partialTraceRight.comp (continuous_submatrix _ _)).comp_continuousOn hc
-  have cUF : ContinuousOn (fun z => marginalUF (ρ z)) T :=
+  have cUF : ContinuousOn (fun z => partialTraceLeft (ρ z)) T :=
     continuous_partialTraceLeft.comp_continuousOn hc
   have cU : ContinuousOn (fun z => marginalU (ρ z)) T :=
     continuous_partialTraceLeft.comp_continuousOn cXU

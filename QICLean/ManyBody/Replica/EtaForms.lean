@@ -204,12 +204,12 @@ theorem isRegionSplit_Px : IsRegionSplit ((P₀ ∪ P₁) ∪ x)
 
 omit [Fintype V] in
 theorem marginalUF_rhoW_transport (θ : (∀ v, Fin (n v)) → ℂ) :
-    marginalUF (rhoW (hp.transport n θ)) =
+    partialTraceLeft (rhoW (hp.transport n θ)) =
       partialTraceLeft
         (vecMulVec (θ ∘ ((SkewPartition.equiv (n := n) hp).trans regroupUF.symm).symm)
           (star (θ ∘ ((SkewPartition.equiv (n := n) hp).trans regroupUF.symm).symm))) := by
   ext ⟨u, f⟩ ⟨u', f'⟩
-  simp only [marginalUF, rhoW, margW, partialTraceLeft_apply, submatrix_apply, vecMulVec_apply,
+  simp only [rhoW, margW, partialTraceLeft_apply, submatrix_apply, vecMulVec_apply,
     Pi.star_apply, Function.comp_apply, Fintype.sum_prod_type, transport, Equiv.symm_trans_apply,
     Equiv.symm_symm, assocE, Equiv.prodAssoc_symm_apply, regroupUF, Equiv.coe_fn_mk]
   rw [Finset.sum_comm]
@@ -244,7 +244,7 @@ theorem skewEta_transport (θ : (∀ v, Fin (n v)) → ℂ) :
       (show partialTraceRight (vecMulVec θt (star θt)) = _ from hp.margP_transport θ) _
       ((ManyBody.regionState_isHermitian _ _).submatrix _)]
     exact vonNeumannEntropy_submatrix_equiv _ _ _
-  have eUF : ∀ hh, _root_.vonNeumannEntropy (marginalUF (rhoW θt)) hh =
+  have eUF : ∀ hh, _root_.vonNeumannEntropy (partialTraceLeft (rhoW θt)) hh =
       ManyBody.regionEntropy (WithLp.toLp 2 θ) ((P₀ ∪ P₁) ∪ x) := by
     intro hh
     rw [_root_.vonNeumannEntropy_congr (hp.marginalUF_rhoW_transport θ) hh
