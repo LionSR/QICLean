@@ -105,4 +105,16 @@ theorem map_mem_orthogonal_ker_compression_of_commute
   rw [← LinearMap.adjoint_inner_left U.toLinearMap]
   exact ((LinearMap.ker (U.compression H)).mem_orthogonal v).mp hv _ hadj
 
+/-- Compression to a reducing image preserves a norm gap above the kernel.
+This is the norm estimate for the restriction in arXiv:2203.12563v3,
+Section 5, lines 1695–1777. -/
+theorem norm_gap_compression_of_commute
+    (U : E →ₗᵢ[ℂ] F) (H : F →ₗ[ℂ] F)
+    (hComm : Commute (U.toLinearMap ∘ₗ U.toLinearMap.adjoint) H) {δ : ℝ}
+    (hGap : ∀ w ∈ (LinearMap.ker H)ᗮ, δ * ‖w‖ ≤ ‖H w‖)
+    (v : E) (hv : v ∈ (LinearMap.ker (U.compression H))ᗮ) :
+    δ * ‖v‖ ≤ ‖U.compression H v‖ := by
+  have h := hGap (U v) (U.map_mem_orthogonal_ker_compression_of_commute H hComm hv)
+  rwa [← U.apply_compression_of_commute H hComm, U.norm_map, U.norm_map] at h
+
 end LinearIsometry

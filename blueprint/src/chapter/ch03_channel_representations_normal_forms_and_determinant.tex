@@ -1395,6 +1395,19 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     cannot account for its printed all-minus constraint.
 \end{theorem}
 
+\begin{proof}\leanok
+    Pauli conjugation acts diagonally on the Pauli basis, with a sign
+    change on the two anticommuting basis matrices. This gives the four
+    linear equations for the weights. The Choi rank is the dimension of
+    the span of the Kraus operators. The nonzero Pauli operators in the
+    weighted family are independent. In the non-diagonal family the two
+    diagonal operators are independent for $x<1$, and the off-diagonal
+    operator adds one dimension. At $x=1$ the second diagonal operator
+    vanishes, leaving two independent operators. For the singular family
+    the operators $\ketbra{0}{0}$ and $\ketbra{0}{1}$ are independent and
+    their Kraus sum is $X\mapsto\tr(X)\ketbra{0}{0}$.
+\end{proof}
+
 \begin{theorem}[Future-cone Gram positivity and Lorentz frame assembly]
     \label{thm:lorentz_frame_and_cone_positivity}
     \lean{Wolf.wolf_minkowskiMetric_eq, Wolf.wolf_minkowskiBilinear_eq,

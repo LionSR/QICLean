@@ -27,7 +27,7 @@
 \begin{definition}[Trace-preserving map]\label{def:trace_preserving}
     \lean{IsTracePreservingMap}
     \leanok
-    A linear map $E : \MN{D} \to \MN{D}$ is \emph{trace-preserving}
+    A linear map $E : \MN{n} \to \MN{m}$ is \emph{trace-preserving}
     if $\tr(E(X)) = \tr(X)$ for all $X$.
 \end{definition}
 
@@ -173,14 +173,6 @@ abstract completely positive map.
     A positive matrix map $E : \MN{n} \to \MN{m}$ determines the same
     linear map regarded as a positive linear map: if
     $A,B\in\MN{n}$ and $A \le B$, then $E(A) \le E(B)$ in $\MN{m}$.
-\end{definition}
-
-\begin{definition}[Trace-preserving map between matrix algebras]
-    \label{def:trace_preserving_rectangular}
-    A linear map $T : \MN{D} \to \MN{D'}$ between matrix algebras of
-    possibly different dimensions is \emph{trace-preserving} if
-    $\tr(T(X)) = \tr(X)$ for all $X$. For $D' = D$ this is the notion of
-    Definition~\ref{def:trace_preserving}.
 \end{definition}
 
 \begin{theorem}[The trace bounds a positive matrix]

@@ -657,7 +657,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{lem:positive_part_trace_estimate}
     \lean{Matrix.re_trace_posPart_map_le}
     \leanok
-    \uses{def:positive_map, def:trace_preserving_rectangular}
+    \uses{def:positive_map, def:trace_preserving}
     Let $T:\MN{D}\to\MN{D'}$ be a trace-preserving positive linear map and
     let $H\in\MN{D}$ be Hermitian, with Jordan decompositions $H=P_+-P_-$
     and $T(H)=Q_+-Q_-$. Then $\tr[Q_+]\leq\tr[P_+]$.
@@ -665,7 +665,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{proof}\leanok
     \uses{lem:posPart_support_projection_estimate,
-        def:trace_preserving_rectangular}
+        def:trace_preserving}
     Lemma~\ref{lem:posPart_support_projection_estimate} gives
     $\tr[(TH)^+]\leq\tr[T(H^+)]$.  The result follows because
     trace preservation gives $\tr[T(H^+)]=\tr[H^+]$.
@@ -676,7 +676,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.traceNorm_map_le_of_positive_of_tracePreserving}
     \leanok
     \uses{def:trace_norm, def:positive_map,
-        def:trace_preserving_rectangular}
+        def:trace_preserving}
     Let $T:\MN{D}\to\MN{D'}$ be a trace-preserving positive linear map.
     Then for all Hermitian $H\in\MN{D}$,
     $\lVert T(H)\rVert_{\tr}\leq\lVert H\rVert_{\tr}$.
@@ -705,7 +705,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.traceNorm_map_sub_map_le_of_positive_of_tracePreserving}
     \leanok
     \uses{def:trace_norm, def:positive_map,
-        def:trace_preserving_rectangular, def:density_matrices}
+        def:trace_preserving, def:density_matrices}
     Let $T:\MN{D}\to\MN{D'}$ be a trace-preserving positive linear map.
     Then for all density matrices $\rho_1,\rho_2\in\MN{D}$,
     $\lVert T(\rho_1)-T(\rho_2)\rVert_{\tr}
@@ -1035,7 +1035,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.traceNorm_map_sub_map_le_of_doeblin}
     \leanok
     \uses{def:trace_norm, def:positive_map,
-        def:trace_preserving_rectangular, def:density_matrices}
+        def:trace_preserving, def:density_matrices}
     Let $T,T':\MN{D}\to\MN{D'}$ be trace-preserving and
     Hermiticity-preserving linear maps with
     $T'(X)=\tr[X]\,Y$ for some fixed $Y\in\MN{D'}$.
@@ -1103,7 +1103,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.traceNorm_map_sub_map_le_of_choi_domination}
     \leanok
     \uses{def:trace_norm, def:choi_matrix_rect,
-        def:trace_preserving_rectangular, def:density_matrices}
+        def:trace_preserving, def:density_matrices}
     Let $T:\MN{D}\to\MN{D'}$ be a trace-preserving,
     Hermiticity-preserving linear map and $Y\in\MN{D'}$ Hermitian
     with $\tr[Y]=1$.  For $\varepsilon\geq0$, if
