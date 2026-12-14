@@ -7,7 +7,7 @@ import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Analysis.Order.LowEnergyPerturbation
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # The affine filter on the full isolated ground space
@@ -73,7 +73,7 @@ private theorem power_decay_le_of_log_threshold
         apply pow_le_pow_left₀ (sub_nonneg.mpr ((div_le_one ha).mpr hΔa))
         exact Real.one_sub_le_exp_neg (Δ / a)
       _ = Real.exp (-(m : ℝ) * Δ / a) := by
-        rw [← Real.exp_nat_mul]
+        rw [← Real.exp_natCast_mul]
         congr 1
         ring
       _ ≤ η := hexp

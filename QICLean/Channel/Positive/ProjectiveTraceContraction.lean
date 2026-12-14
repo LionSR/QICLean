@@ -13,9 +13,10 @@ import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
 import QICLean.Analysis.Real.ProjectiveConeTransport
 import QICLean.Analysis.Support.ProjectionOrder
-import QICLean.Analysis.TraceNorm.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Channel.Schwarz.TwoPositive
-import QICLean.Spectral.Radius.TraceNormEigenvalueBound
+import QICLean.Channel.TraceNormContractivity
+import QICLean.Channel.TraceNormEigenvalueBound
 
 /-!
 # Trace-norm contraction from projective diameter
@@ -48,7 +49,7 @@ local notation "Cone[" d "]" => HermitianMatrix.psdCone (Fin d)
 private noncomputable def positiveHermitianLift (T : Mat[D] →ₗ[ℂ] Mat[D'])
     (hT : IsPositiveMap T) : Herm[D] →ₗ[ℝ] Herm[D'] where
   toFun A := HermitianMatrix.ofMatrix _ (T (HermitianMatrix.toMatrix _ A))
-    (isHermitian_map_of_positive hT (HermitianMatrix.toMatrix_isHermitian _ A))
+    (hT.map_isHermitian (HermitianMatrix.toMatrix_isHermitian _ A))
   map_add' A B := HermitianMatrix.toMatrix_injective (by simp)
   map_smul' r A := HermitianMatrix.toMatrix_injective (by simp)
 
@@ -301,7 +302,7 @@ theorem norm_le_projectiveDiameter_of_ne_one_eigenvalue
     (htr : IsTracePreservingMap T) {z : ℂ} (hz : z ≠ 1) (heig : Module.End.HasEigenvalue T z) :
     ‖z‖ ≤ (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter T hT)).toReal :=
   norm_le_of_ne_one_eigenvalue_of_traceNorm_contracts
-    (fun _ hH => isHermitian_map_of_positive hT hH) htr ENNReal.toReal_nonneg
+    (fun _ hH => hT.map_isHermitian hH) htr ENNReal.toReal_nonneg
     (rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr) hz heig
 
 private theorem projectiveContractionFactor_toReal_lt_one {δ : ℝ≥0∞} (hδ : δ ≠ ⊤) :
@@ -339,7 +340,7 @@ theorem fixedPoint_eq_trace_smul_of_projectiveDiameter_ne_top
     have heig : Module.End.HasEigenvector T 1 W := ⟨by simpa only [Module.End.mem_eigenspace_iff,
       one_smul] using hW, hn⟩
     have h := norm_le_of_traceless_eigenvector_of_traceNorm_contracts
-      (fun _ hH => isHermitian_map_of_positive hT hH) htr ENNReal.toReal_nonneg
+      (fun _ hH => hT.map_isHermitian hH) htr ENNReal.toReal_nonneg
       (rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr) heig hWtr
     rw [norm_one] at h
     exact (not_lt_of_ge h) (projectiveContractionFactor_toReal_lt_one hδ)
@@ -359,7 +360,7 @@ theorem traceNorm_pow_map_sub_le_projectiveDiameter
   have ht : (A - B).trace = 0 := by rw [trace_sub, htA, htB, sub_self]
   simpa only [rectangularTraceNorm_square] using
     rectangularTraceNorm_pow_apply_le_of_contracts_traceless_hermitian
-      (fun _ hH => isHermitian_map_of_positive hT hH) htr ENNReal.toReal_nonneg
+      (fun _ hH => hT.map_isHermitian hH) htr ENNReal.toReal_nonneg
       (rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr)
       k (hA.isHermitian.sub hB.isHermitian) ht
 
@@ -379,7 +380,7 @@ theorem traceNorm_pow_apply_sub_trace_smul_le_projectiveDiameter
   have ht : (X - X.trace • σ).trace = 0 := by
     rw [trace_sub, trace_smul, htσ, smul_eq_mul, mul_one, sub_self]
   have h := rectangularTraceNorm_pow_apply_le_of_contracts_traceless
-    (fun _ hH => isHermitian_map_of_positive hT hH) htr ENNReal.toReal_nonneg
+    (fun _ hH => hT.map_isHermitian hH) htr ENNReal.toReal_nonneg
     (rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr) k ht
   simpa only [rectangularTraceNorm_square, map_sub, map_smul, hσpow] using h
 

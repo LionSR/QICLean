@@ -108,7 +108,7 @@ def IsTracePreservingClass (P : BipartiteProtocolClass) : Prop :=
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype Aout] [DecidableEq Aout] [Fintype Bout] [DecidableEq Bout]
     {Φ : BipartiteSuperoperator A B Aout Bout},
-    P Φ → ∀ X : Matrix (A × B) (A × B) ℂ, (Φ X).trace = X.trace
+    P Φ → IsTracePreservingMap Φ
 
 /-- Every protocol in `P` is realized by a finite product-Kraus `QuantumInfo.SeparableOperation`. -/
 def IsContainedInSeparable (P : BipartiteProtocolClass) : Prop :=
