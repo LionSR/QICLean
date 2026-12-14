@@ -323,7 +323,7 @@ theorem exists_anticommuting_two_corner_perturbation {D a b c : ℕ}
     (hInW : ∀ X, Wᴴ * F X * W = P (Vᴴ * X * V))
     (hOutW : ∀ Y, F (W * Y * Wᴴ) = U * Q Y * Uᴴ)
     (hOutU : ∀ Z, F (U * Z * Uᴴ) = Z.trace • σ)
-    (hQTrace : ∀ Y, (Q Y).trace = Y.trace)
+    (hQTrace : IsTracePreservingMap Q)
     (hHTrace : ∀ Y, (H Y).trace = 0) (hKill : H (P ρ) = 0)
     (hHH : H * H = 0) (hQH : Q ∘ₗ H ≠ 0)
     (hPHerm : ∀ X, X.IsHermitian → (P X).IsHermitian)

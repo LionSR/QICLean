@@ -29,7 +29,7 @@ local notation "Mat " n:max => Matrix (Fin n) (Fin n) ℂ
 replaces every input by the output of one fixed input state. -/
 theorem stateMinorizationMass_eq_one_iff_eq_tracePrepare
     {T : Mat a →ₗ[ℂ] Mat b} (hT : IsPositiveMap T)
-    (htr : ∀ X, (T X).trace = X.trace) {τ : Mat a} (hτ : τ ∈ densityMatrices a) :
+    (htr : IsTracePreservingMap T) {τ : Mat a} (hτ : τ ∈ densityMatrices a) :
     stateMinorizationMass T = 1 ↔ T = tracePrepareMap (α := Fin a) (T τ) := by
   constructor
   · intro hm
@@ -52,7 +52,7 @@ theorem stateMinorizationMass_eq_one_iff_eq_tracePrepare
 multiple of any reference output is feasible. -/
 theorem stateMinorizationMass_pos_of_common_kernel [NeZero a]
     {T : Mat a →ₗ[ℂ] Mat b} (hT : IsPositiveMap T)
-    (htr : ∀ X, (T X).trace = X.trace)
+    (htr : IsTracePreservingMap T)
     (hker : ∀ P ∈ densityMatrices a, ∀ Q ∈ densityMatrices a,
       ∀ z, T P *ᵥ z = 0 ↔ T Q *ᵥ z = 0) :
     0 < stateMinorizationMass T := by
@@ -71,7 +71,7 @@ theorem stateMinorizationMass_pos_of_common_kernel [NeZero a]
 minorant without requiring full rank of the outputs. -/
 theorem stateMinorizationMass_pos_of_projectiveDiameter_ne_top [NeZero a]
     {T : Mat a →ₗ[ℂ] Mat b} (hT : IsPositiveMap T)
-    (htr : ∀ X, (T X).trace = X.trace)
+    (htr : IsTracePreservingMap T)
     (hfin : positiveMapProjectiveDiameter T hT ≠ ⊤) :
     0 < stateMinorizationMass T :=
   stateMinorizationMass_pos_of_common_kernel hT htr

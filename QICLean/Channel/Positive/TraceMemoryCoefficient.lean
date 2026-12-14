@@ -179,7 +179,7 @@ theorem sSup_outputStateTraceNorms (T : Mat a →ₗ[ℂ] Mat b) :
 
 /-- A positive trace-preserving matrix map cannot increase trace distance. -/
 theorem traceMemoryCoefficient_le_one {T : Mat a →ₗ[ℂ] Mat b}
-    (hpos : IsPositiveMap T) (htr : ∀ X, (T X).trace = X.trace) :
+    (hpos : IsPositiveMap T) (htr : IsTracePreservingMap T) :
     traceMemoryCoefficient T ≤ 1 := by
   apply traceMemoryCoefficient_le_of_density T zero_le_one
   intro P hP Q hQ
