@@ -142,7 +142,7 @@ theorem rectangularTraceNorm_map_le_of_isPositiveMap {T : Matrix m m ℂ →ₗ[
     obtain ⟨W, z, hW, hW', hVd, hz⟩ := exists_unitary_diagonal_phases hV
     set col : n → n → ℂ := fun i k ↦ W k i
     have hentry (A : Matrix n n ℂ) (i : n) : (Wᴴ * A * W) i i = star (col i) ⬝ᵥ (A *ᵥ col i) := by
-      simp only [col, mul_apply, conjTranspose_apply, dotProduct, mulVec, Pi.star_apply,
+      simp only [col, Matrix.mul_apply, conjTranspose_apply, dotProduct, mulVec, Pi.star_apply,
         Finset.sum_mul, Finset.mul_sum]
       rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ by ring

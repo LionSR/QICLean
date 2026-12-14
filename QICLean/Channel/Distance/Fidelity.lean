@@ -250,7 +250,7 @@ theorem partialTraceRight_eq_iff_exists_unitary (ψ φ : A × R → ℂ) :
       (schmidtCoeffMatrix ψ)ᴴ (schmidtCoeffMatrix φ)ᴴ
       (by rw [conjTranspose_conjTranspose, conjTranspose_conjTranspose, h])
     have hUU : (U : Matrix R R ℂ) * (U : Matrix R R ℂ)ᴴ = 1 := by
-      rw [← star_eq_conjTranspose]; exact mem_unitaryGroup_iff.1 U.2
+      rw [← star_eq_conjTranspose]; exact mem_unitaryGroup_iff.1 U.property
     refine ⟨((U : Matrix R R ℂ)ᴴ)ᵀ, ?_, ?_⟩
     · rw [mem_unitaryGroup_iff, star_eq_conjTranspose,
         show (((U : Matrix R R ℂ)ᴴ)ᵀ)ᴴ = (U : Matrix R R ℂ)ᵀ by ext i j; simp,

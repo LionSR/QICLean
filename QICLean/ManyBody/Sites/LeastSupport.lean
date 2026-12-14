@@ -184,12 +184,12 @@ theorem weightAtMostOperators_eq_span (t : ℕ) :
     weightAtMostOperators X t =
       Submodule.span ℂ {A : Matrix (∀ i, X i) (∀ i, X i) ℂ | A.opWeight ≤ t} := by
   refine le_antisymm (iSup_le fun S A hA ↦ ?_) (Submodule.span_le.mpr fun A hA ↦ ?_)
-  · exact Submodule.subset_span (IsSupportedOn.opWeight_le hA |>.trans S.2)
+  · exact Submodule.subset_span (IsSupportedOn.opWeight_le hA |>.trans S.property)
   · exact mem_weightAtMostOperators_of_opWeight_le hA
 
 theorem weightAtMostOperators_mono {s t : ℕ} (h : s ≤ t) :
     weightAtMostOperators X s ≤ weightAtMostOperators X t :=
-  iSup_le fun S _ hA ↦ IsSupportedOn.mem_weightAtMostOperators hA (S.2.trans h)
+  iSup_le fun S _ hA ↦ IsSupportedOn.mem_weightAtMostOperators hA (S.property.trans h)
 
 theorem one_mem_weightAtMostOperators (t : ℕ) :
     (1 : Matrix (∀ i, X i) (∀ i, X i) ℂ) ∈ weightAtMostOperators X t :=
@@ -232,12 +232,12 @@ theorem weightAtMostOperators_add_le_span_mul (s t : ℕ) :
   refine iSup_le fun S ↦ ?_
   rw [supportedOperators_toSubmodule_eq_span, Submodule.span_le]
   rintro _ ⟨B, hB, rfl⟩
-  obtain ⟨S₁, hS₁, hcard⟩ := Finset.exists_subset_card_eq (min_le_right s S.1.card)
-  have hS := S.2
+  obtain ⟨S₁, hS₁, hcard⟩ := Finset.exists_subset_card_eq (min_le_right s S.val.card)
+  have hS := S.property
   refine Submodule.subset_span ⟨(piKronecker fun i ↦ if i ∈ S₁ then B i else 1)ᴴ,
     IsSupportedOn.conjTranspose (piKronecker_mem_supportedOperators fun i hi ↦ ite_eq_right hi)
       |>.mem_weightAtMostOperators (hcard ▸ min_le_left _ _),
-    piKronecker fun i ↦ if i ∈ S.1 \ S₁ then B i else 1,
+    piKronecker fun i ↦ if i ∈ S.val \ S₁ then B i else 1,
     IsSupportedOn.mem_weightAtMostOperators
       (piKronecker_mem_supportedOperators fun i hi ↦ ite_eq_right hi)
       (by rw [Finset.card_sdiff_of_subset hS₁]; omega), ?_⟩
@@ -245,7 +245,7 @@ theorem weightAtMostOperators_add_le_span_mul (s t : ℕ) :
   refine congrArg piKronecker (funext fun i ↦ ?_)
   by_cases h₁ : i ∈ S₁
   · simp [h₁, hS₁ h₁]
-  · by_cases h : i ∈ S.1
+  · by_cases h : i ∈ S.val
     · simp [h₁, h]
     · simp [h₁, h, hB i h]
 

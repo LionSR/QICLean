@@ -69,7 +69,7 @@ theorem replicateCol_mul_one_mul_conjTranspose (v : L → ℂ) :
     replicateCol Unit v * (1 : Matrix Unit Unit ℂ) * (replicateCol Unit v)ᴴ =
       vecMulVec v (star v) := by
   ext x y
-  simp [mul_apply, vecMulVec_apply]
+  simp [Matrix.mul_apply, vecMulVec_apply]
 
 /-- Conjugating `φ φ† ⊗ ε` by a Kronecker product `U ⊗ A` conjugates each factor. -/
 theorem kronecker_mul_vecMulVec_mul [Fintype L] [Fintype R] (U : Matrix L L ℂ)

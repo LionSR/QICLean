@@ -196,7 +196,7 @@ theorem two_le_superopTraceNorm_tensorMapIdLM_transpose :
   have hmap : tensorMapIdLM (δ := Fin 2) (transposeLinearMapComplex (Fin 2)) Φ = S := by
     ext ⟨a, b⟩ ⟨c, d⟩
     simp only [tensorMapIdLM_apply, tensorMapId_apply, transposeLinearMapComplex,
-      LinearEquiv.coe_coe, transposeLinearEquiv_apply, Φ, φ, S, of_apply]
+      LinearEquiv.coe_toLinearMap, transposeLinearEquiv_apply, Φ, φ, S, of_apply]
     fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> simp [vecMulVec]
   have hΦ : rectangularTraceNorm Φ = 2 := by
     rw [rectangularTraceNorm_eq_re_trace_of_posSemidef (posSemidef_vecMulVec_self_star φ),
@@ -204,7 +204,7 @@ theorem two_le_superopTraceNorm_tensorMapIdLM_transpose :
     simp [φ, dotProduct, Fintype.sum_prod_type]
   have hSS : Sᴴ * S = 1 := by
     ext ⟨a, b⟩ ⟨c, d⟩
-    simp only [S, mul_apply, conjTranspose_apply, of_apply, Fintype.sum_prod_type]
+    simp only [S, Matrix.mul_apply, conjTranspose_apply, of_apply, Fintype.sum_prod_type]
     fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> simp [Fin.sum_univ_two]
   have hS : 4 ≤ rectangularTraceNorm S := by
     have h := norm_trace_conjTranspose_mul_le_rectangularTraceNorm S S

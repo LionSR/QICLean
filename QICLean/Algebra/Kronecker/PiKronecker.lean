@@ -156,7 +156,7 @@ theorem piKronecker_update_add [DecidableEq ν] (K : (k : ν) → Matrix (ι k) 
     piKronecker (Function.update K i (M + N)) =
       piKronecker (Function.update K i M) + piKronecker (Function.update K i N) := by
   ext x y
-  simp only [add_apply, piKronecker_update_apply, add_mul]
+  simp only [Matrix.add_apply, piKronecker_update_apply, add_mul]
 
 /-- The Kronecker product is homogeneous in each factor. Compare `Matrix.piKronecker_update_smul`,
 which rescales the factor already present. -/
@@ -164,7 +164,7 @@ theorem piKronecker_update_smul_eq_smul [DecidableEq ν] (K : (k : ν) → Matri
     (i : ν) (c : ℂ) (M : Matrix (ι i) (κ i) ℂ) :
     piKronecker (Function.update K i (c • M)) = c • piKronecker (Function.update K i M) := by
   ext x y
-  simp only [smul_apply, piKronecker_update_apply, smul_eq_mul, mul_assoc]
+  simp only [Matrix.smul_apply, piKronecker_update_apply, smul_eq_mul, mul_assoc]
 
 /-- Sitewise scalars factor out of a Kronecker product: `⊗ₖ c k • K k = (∏ₖ c k) • ⊗ₖ K k`. The
 case of a constant scalar is `Matrix.piKronecker_smul`. -/
@@ -180,7 +180,7 @@ theorem piKronecker_one_add [DecidableEq ν] [∀ k, DecidableEq (ι k)]
     piKronecker (fun k ↦ 1 + B k) =
       ∑ S : Finset ν, piKronecker fun k ↦ if k ∈ S then B k else 1 := by
   ext x y
-  simp only [piKronecker_apply, add_apply, sum_apply, add_comm (1 : Matrix _ _ ℂ) _]
+  simp only [piKronecker_apply, Matrix.add_apply, Matrix.sum_apply, add_comm (1 : Matrix _ _ ℂ) _]
   rw [Finset.prod_add (fun k ↦ B k (x k) (y k)) fun k ↦ (1 : Matrix (ι k) (ι k) ℂ) (x k) (y k),
     Finset.powerset_univ]
   refine Finset.sum_congr rfl fun S _ ↦ ?_
@@ -201,7 +201,7 @@ theorem piKronecker_eq_smul_piKronecker_ite [DecidableEq ν] [∀ k, DecidableEq
   refine Finset.prod_congr rfl fun k _ ↦ ?_
   by_cases hk : k ∈ S
   · simp [hk]
-  · simp [hk, hc k hk, one_apply]
+  · simp [hk, hc k hk, Matrix.one_apply]
 
 /-- A matrix unit of the product basis is the Kronecker product of the on-site matrix units. -/
 theorem single_eq_piKronecker [∀ k, DecidableEq (ι k)] [∀ k, DecidableEq (κ k)]

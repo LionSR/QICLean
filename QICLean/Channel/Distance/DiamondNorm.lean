@@ -131,7 +131,7 @@ private theorem exists_reference_isometry_mulVec {r : Type*} [Fintype r]
   refine ⟨V, fun q ↦ (Real.sqrt (l q.2) : ℂ) * E q.1 q.2, hV, ?_⟩
   ext ⟨x, i⟩
   rw [← hrepr]
-  simp only [mulVec, dotProduct, Fintype.sum_prod_type_right, kroneckerMap_apply, one_apply,
+  simp only [mulVec, dotProduct, Fintype.sum_prod_type_right, kroneckerMap_apply, Matrix.one_apply,
     ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
     schmidtFrameVector]
   apply Finset.sum_congr rfl
@@ -295,8 +295,8 @@ theorem _root_.IsKrausCP.tensorMapIdLM {δ : Type*} [Fintype δ] [DecidableEq δ
   refine ⟨r, fun i ↦ A i ⊗ₖ (1 : Matrix δ δ ℂ), fun X ↦ ?_⟩
   ext ⟨x, u⟩ ⟨y, v⟩
   rw [tensorMapIdLM_apply, tensorMapId_apply, hA]
-  simp only [Matrix.sum_apply, mul_apply, kroneckerMap_apply, conjTranspose_apply,
-    bipartiteSlice_apply, Fintype.sum_prod_type, one_apply, Finset.sum_mul]
+  simp only [Matrix.sum_apply, Matrix.mul_apply, kroneckerMap_apply, conjTranspose_apply,
+    bipartiteSlice_apply, Fintype.sum_prod_type, Matrix.one_apply, Finset.sum_mul]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp only [mul_ite, mul_one, mul_zero, ite_mul, zero_mul, apply_ite (star : ℂ → ℂ),
     star_zero]
@@ -342,7 +342,7 @@ private theorem list_prod_apply_density (L : List (Module.End ℂ (Matrix m m �
   | cons E L ih =>
     obtain ⟨hpsd, htr⟩ := ih fun F hF ↦ hL F (List.mem_cons_of_mem E hF)
     obtain ⟨hE, hEtr⟩ := hL E List.mem_cons_self
-    rw [List.prod_cons, Module.End.mul_apply]
+    rw [List.prod_cons, mul_apply_eq_comp]
     exact ⟨hE.map_posSemidef hpsd, (hEtr _).trans htr⟩
 
 /-- **Telescoping bound for noisy circuits** (Eq. (2.5) and the estimate after it). Let the
@@ -380,7 +380,7 @@ theorem rectangularTraceNorm_list_prod_apply_sub_le
     have hsplit : x.1 (P ρ) - x.2 (Q ρ) = x.1 (P ρ - Q ρ) + (x.1 - x.2) (Q ρ) := by
       simp only [map_sub, LinearMap.sub_apply]
       abel
-    simp only [List.map_cons, List.prod_cons, List.sum_cons, Module.End.mul_apply]
+    simp only [List.map_cons, List.prod_cons, List.sum_cons, mul_apply_eq_comp]
     rw [hsplit]
     calc
       rectangularTraceNorm (x.1 (P ρ - Q ρ) + (x.1 - x.2) (Q ρ))
