@@ -151,12 +151,12 @@ theorem weighted_stinespring_eq_kraus_sum_gen
   rw [h_reassoc]
   let L : η → Matrix (Fin d') (Fin d) ℂ :=
     fun α => ∑ j : Fin r, C α j • K j
-  have hlinear : stinespringVGen L =
+  have hlinear : stinespringV L =
       Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C *
         stinespringV K := by
-    exact stinespringVGen_linear_combination K C
+    exact stinespringV_linear_combination K C
   rw [← hlinear]
-  exact stinespring_dual_representation_gen L X
+  exact stinespring_dual_representation L X
 
 /-- The `j`-th ancilla block of a supplied rectangular Stinespring matrix. -/
 def stinespringBlockRectangular {d d' : ℕ}
@@ -305,18 +305,18 @@ theorem IsKrausCP.radon_nikodym_of_stinespring
       stinespringV_stinespringBlockRectangular (r := r) V
     have hKhat : ∀ α, Khat α = ∑ j : Fin r, C α j • K j := by
       have hlinear :
-          stinespringVGen (fun α : Fin m => ∑ j : Fin r, C α j • K j) = Vhat := by
+          stinespringV (fun α : Fin m => ∑ j : Fin r, C α j • K j) = Vhat := by
         calc
-          stinespringVGen (fun α : Fin m => ∑ j : Fin r, C α j • K j) =
+          stinespringV (fun α : Fin m => ∑ j : Fin r, C α j • K j) =
               Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C *
-                stinespringV K := stinespringVGen_linear_combination K C
+                stinespringV K := stinespringV_linear_combination K C
           _ = Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C *
                 V := by rw [hVeq]
           _ = Vhat := hVfactor.symm
       intro α
       ext a b
       have hentry := congr_fun (congr_fun hlinear (a, α)) b
-      simpa only [stinespringVGen_apply, Vhat, stinespringV_apply] using hentry.symm
+      simpa only [Vhat, stinespringV_apply] using hentry.symm
     have hBlinear : ∀ α, (∑ j : Fin r, C α j • K j)ᴴ = B α := by
       intro α
       rw [← hKhat α]

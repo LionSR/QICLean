@@ -33,7 +33,7 @@ for an explicit isometry `V` constructed from the Kraus operators (Wolf Eq. (2.1
 * `stinespring_schrodinger_representation` — `T(ρ) = tr_r(VρV†)` (Schrödinger picture)
 * `exists_stinespring_dilation` — existential Heisenberg-form dilation witness for CP maps
 * `exists_stinespring_isometry_of_cptp` — existential isometric dilation witness for CPTP maps
-* `KrausFamily.stinespringVGen_conjTranspose_mul`, `KrausFamily.map_eq_partialTraceRight` — the
+* `KrausFamily.stinespringV_conjTranspose_mul`, `KrausFamily.map_eq_partialTraceRight` — the
   same two identities for a finite Kraus family: `VᴴV` is its effect, and its map is
   `ρ ↦ tr_Ω(VρVᴴ)`, the partial trace over the Kraus index `Ω = K.Index`
 * `KrausFamily.IsTP.exists_unitary_dilation`: the unitary dilation of a trace-preserving Kraus
@@ -53,27 +53,27 @@ variable {D : ℕ}
 
 /-! ### Stinespring matrix construction -/
 
-/-- The Stinespring matrix `V : ℂ^α → ℂ^β ⊗ ℂ^r` constructed from a possibly
-rectangular Kraus family.
+/-- The Stinespring matrix `V : ℂ^α → ℂ^β ⊗ ℂ^η` constructed from a possibly
+rectangular Kraus family indexed by an arbitrary type `η`.
 
 Concretely, `V` is defined by `V (i, j) k = (Kⱼ)_{ik}`.
 This encodes `V = ∑ⱼ Kⱼ ⊗ |j⟩`, where `|j⟩` is the `j`-th standard basis vector. -/
-noncomputable def stinespringV {r : ℕ} {α β : Type*}
-    (K : Fin r → Matrix β α ℂ) :
-    Matrix (β × Fin r) α ℂ :=
+noncomputable def stinespringV {η α β : Type*}
+    (K : η → Matrix β α ℂ) :
+    Matrix (β × η) α ℂ :=
   fun ⟨i, j⟩ k => K j i k
 
 @[simp]
-theorem stinespringV_apply {r : ℕ} {α β : Type*}
-    (K : Fin r → Matrix β α ℂ) (i : β)
-    (j : Fin r) (k : α) :
+theorem stinespringV_apply {η α β : Type*}
+    (K : η → Matrix β α ℂ) (i : β)
+    (j : η) (k : α) :
     stinespringV K (i, j) k = K j i k := rfl
 
 /-- `V†V = ∑ⱼ Kⱼ†Kⱼ` for the Stinespring matrix. -/
-theorem stinespringV_conjTranspose_mul {r : ℕ} {α β : Type*} [Fintype β]
-    (K : Fin r → Matrix β α ℂ) :
+theorem stinespringV_conjTranspose_mul {η α β : Type*} [Fintype η] [Fintype β]
+    (K : η → Matrix β α ℂ) :
     (stinespringV K)ᴴ * stinespringV K =
-      ∑ j : Fin r, (K j)ᴴ * K j := by
+      ∑ j : η, (K j)ᴴ * K j := by
   ext a b
   simp only [Matrix.conjTranspose_apply, Matrix.mul_apply, stinespringV_apply,
     Fintype.sum_prod_type, Matrix.sum_apply]
@@ -121,13 +121,13 @@ The two index types are unrelated: for Kraus operators \(K_j\) of matrix type
 in Wolf's rectangular shape \(T : M_d \to M_{d'}\) one takes
 \(\alpha = \mathrm{Fin}\ d\) and \(\beta = \mathrm{Fin}\ d'\), and the square
 case is \(\alpha = \beta\). -/
-theorem stinespring_dual_representation {r : ℕ} {α β : Type*} [Fintype β]
-    (K : Fin r → Matrix β α ℂ) (A : Matrix β β ℂ) :
+theorem stinespring_dual_representation {η α β : Type*} [Fintype η] [DecidableEq η] [Fintype β]
+    (K : η → Matrix β α ℂ) (A : Matrix β β ℂ) :
     (stinespringV K)ᴴ *
       -- This is `stinespringPi A` (defined below); kept inline to avoid forward reference.
-      (kroneckerMap (· * ·) A (1 : Matrix (Fin r) (Fin r) ℂ)) *
+      (kroneckerMap (· * ·) A (1 : Matrix η η ℂ)) *
       stinespringV K =
-      ∑ j : Fin r, (K j)ᴴ * A * K j := by
+      ∑ j : η, (K j)ᴴ * A * K j := by
   ext a b
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply,
     stinespringV_apply, kroneckerMap_apply, Matrix.one_apply,
@@ -137,50 +137,18 @@ theorem stinespring_dual_representation {r : ℕ} {α β : Type*} [Fintype β]
 
 /-! ### Finite-index Stinespring compression lemmas -/
 
-/-- The Stinespring matrix for a Kraus family indexed by an arbitrary finite type.
-
-This is the same coordinate construction as `stinespringV`; the latter is kept
-`Fin`-indexed because most channel declarations use a natural number as Kraus
-rank. Wolf's Radon--Nikodym theorem for instruments naturally groups Kraus
-operators by a finite outcome type. -/
-noncomputable def stinespringVGen {η α β : Type*}
-    (K : η → Matrix β α ℂ) :
-    Matrix (β × η) α ℂ :=
-  fun ⟨i, j⟩ k => K j i k
-
-@[simp]
-theorem stinespringVGen_apply {η α β : Type*}
-    (K : η → Matrix β α ℂ) (i : β) (j : η) (k : α) :
-    stinespringVGen K (i, j) k = K j i k := rfl
-
-/-- Stinespring dual representation for a Kraus family indexed by an arbitrary
-finite type. -/
-theorem stinespring_dual_representation_gen
-    {η α β : Type*} [Fintype η] [DecidableEq η] [Fintype β]
-    (K : η → Matrix β α ℂ) (A : Matrix β β ℂ) :
-    (stinespringVGen K)ᴴ *
-      (kroneckerMap (· * ·) A (1 : Matrix η η ℂ)) *
-      stinespringVGen K =
-      ∑ j : η, (K j)ᴴ * A * K j := by
-  ext a b
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply,
-    stinespringVGen_apply, kroneckerMap_apply, Matrix.one_apply,
-    Matrix.sum_apply, Fintype.sum_prod_type,
-    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  exact Finset.sum_comm
-
 /-- A linear combination of Kraus blocks is obtained by left-multiplying the
 Stinespring matrix by `1 ⊗ C`. -/
-theorem stinespringVGen_linear_combination
+theorem stinespringV_linear_combination
     {r : ℕ} {η α β : Type*} [Fintype β] [DecidableEq β]
     (K : Fin r → Matrix β α ℂ)
     (C : Matrix η (Fin r) ℂ) :
-    stinespringVGen (fun α : η => ∑ j : Fin r, C α j • K j) =
+    stinespringV (fun α : η => ∑ j : Fin r, C α j • K j) =
       Matrix.kroneckerMap (· * ·) (1 : Matrix β β ℂ) C *
         stinespringV K := by
   ext x b
   rcases x with ⟨a, α⟩
-  simp only [stinespringVGen_apply, stinespringV_apply, Matrix.sum_apply,
+  simp only [stinespringV_apply, Matrix.sum_apply,
     Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Matrix.kroneckerMap_apply,
     Matrix.one_apply, Fintype.sum_prod_type]
   rw [Finset.sum_eq_single a]
@@ -318,16 +286,15 @@ namespace KrausFamily
 variable {α β : Type} [Fintype β]
 
 /-- The Stinespring matrix of a finite Kraus family has `VᴴV` equal to its effect. -/
-theorem stinespringVGen_conjTranspose_mul (K : KrausFamily α β) :
-    (stinespringVGen K.op)ᴴ * stinespringVGen K.op = K.effect := by
-  ext a a'
-  simp [effect, Matrix.mul_apply, Matrix.sum_apply, Fintype.sum_prod_type, Finset.sum_comm (γ := β)]
+theorem stinespringV_conjTranspose_mul (K : KrausFamily α β) :
+    (stinespringV K.op)ᴴ * stinespringV K.op = K.effect := by
+  simpa [effect] using _root_.stinespringV_conjTranspose_mul K.op
 
 omit [Fintype β] in
 /-- The map of a finite Kraus family is the partial trace of the conjugation by its
 Stinespring matrix. -/
 theorem map_eq_partialTraceRight [Fintype α] (K : KrausFamily α β) (X : Matrix α α ℂ) :
-    K.map X = partialTraceRight (stinespringVGen K.op * X * (stinespringVGen K.op)ᴴ) := by
+    K.map X = partialTraceRight (stinespringV K.op * X * (stinespringV K.op)ᴴ) := by
   classical
   ext b b'
   simp [map_apply, Matrix.mul_apply, Matrix.sum_apply]
@@ -391,11 +358,11 @@ theorem IsTP.exists_unitary_dilation [Nonempty α] {K : KrausFamily α β} [Deci
   let B := basisInclusion (Function.Embedding.sectR (Classical.arbitrary α) K.Index)
   have hB : Bᴴ * B = 1 := basisInclusion_isIsometry _
   -- the Stinespring isometry, with the environment `α` in the basis vector `a₀`
-  let W := ((1 : Matrix β β ℂ) ⊗ₖ B) * stinespringVGen K.op
+  let W := ((1 : Matrix β β ℂ) ⊗ₖ B) * stinespringV K.op
   let J := basisInclusion ((Function.Embedding.sectL α e₀).trans σ.toEmbedding)
   have hW : Wᴴ * W = Jᴴ * J := by
     rw [basisInclusion_isIsometry, ← isTP_iff_effect_eq_one.mp hK,
-      ← stinespringVGen_conjTranspose_mul]
+      ← stinespringV_conjTranspose_mul]
     simp only [W, conjTranspose_mul, conjTranspose_kronecker, conjTranspose_one, Matrix.mul_assoc]
     rw [← Matrix.mul_assoc (1 ⊗ₖ Bᴴ), ← mul_kronecker_mul, Matrix.one_mul, hB, one_kronecker_one,
       Matrix.one_mul]
@@ -413,7 +380,7 @@ theorem IsTP.exists_unitary_dilation [Nonempty α] {K : KrausFamily α β} [Deci
   rw [LinearMap.comp_apply, LinearMap.comp_apply, map_embed_apply, map_single, map_traceRight,
     show U * (ι * ρ * ιᴴ) * Uᴴ = W * ρ * Wᴴ by
       rw [← hUJ, conjTranspose_mul]; simp only [Matrix.mul_assoc],
-    show W * ρ * Wᴴ = (1 ⊗ₖ B) * (stinespringVGen K.op * ρ * (stinespringVGen K.op)ᴴ) *
+    show W * ρ * Wᴴ = (1 ⊗ₖ B) * (stinespringV K.op * ρ * (stinespringV K.op)ᴴ) *
       (1 ⊗ₖ B)ᴴ by simp only [W, conjTranspose_mul, Matrix.mul_assoc],
     partialTraceRight_kronecker_conj_of_right_isometry _ _ hB, Matrix.one_mul, conjTranspose_one,
     Matrix.mul_one, map_eq_partialTraceRight]

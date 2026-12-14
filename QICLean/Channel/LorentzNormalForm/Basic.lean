@@ -21,8 +21,6 @@ argument.
 ## Main definitions
 
 * `Wolf.SLFiltering` — a filtering operation `Φ(X) = S X S†` with `det S = 1`
-* `Wolf.DoublyStochastic` — square doubly-stochastic predicate: `T(𝟙) ∝ 𝟙`
-  and `tr₁[τ] ∝ 𝟙`
 * `Wolf.DoublyStochasticRect` — rectangular doubly-stochastic predicate:
   `T(𝟙) ∝ 𝟙` and `T*(𝟙) ∝ 𝟙` (Wolf Proposition 2.9's condition)
 
@@ -97,30 +95,6 @@ lemma unitaryConjLM_comp {D : ℕ} (A B : Matrix (Fin D) (Fin D) ℂ) :
   ext X; simp [unitaryConjLM_apply, Matrix.mul_assoc, Matrix.conjTranspose_mul]
 
 end FilteringOperations
-
-/-! ### Doubly-stochastic maps -/
-
-section DoublyStochastic
-
-variable {D : ℕ} (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-
-/-- A CP map `T` is **doubly-stochastic** if `T(1) ∝ 1` and the reduced density
-matrix `tr₁[τ]` of its Choi matrix `τ = (T ⊗ id)(|Ω⟩⟨Ω|)` is proportional to
-the identity.  By Choi–Jamiołkowski, this is equivalent to both `T(1)` and
-`T*(1)` being proportional to identity, which is the target normal form in
-Wolf Proposition 2.9.
-
-We use the partial-trace formulation to avoid depending on the adjoint of `T`
-as a Hilbert–Schmidt operator. -/
-def DoublyStochastic : Prop :=
-  (∃ c₁ : ℂ, T 1 = c₁ • (1 : Matrix (Fin D) (Fin D) ℂ)) ∧
-  (∃ c₂ : ℂ, Matrix.traceLeft (choiMatrix T) = c₂ • (1 : Matrix (Fin D) (Fin D) ℂ))
-
-/-- Doubly-stochastic implies T(1) ∝ 1. -/
-lemma DoublyStochastic.unital (hT : DoublyStochastic T) :
-    ∃ c : ℂ, T 1 = c • (1 : Matrix (Fin D) (Fin D) ℂ) := hT.1
-
-end DoublyStochastic
 
 /-! ### Shared Kronecker-conjugation and partial-trace lemmas -/
 

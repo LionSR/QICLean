@@ -12,7 +12,7 @@ import QICLean.Channel.Semigroup.ReducibleQDS.Equivalence
 This module states three standard sufficient-condition patterns from
 Wolf Corollary 7.2, each using the already formalized implication
 
-`¬ HasBlockUpperTriangularLindblad L → ¬ IsReducibleQDS L`.
+`¬ HasBlockUpperTriangularLindblad L → ¬ HasInvariantCompression L`.
 
 The conversion from each algebraic hypothesis to
 `¬ HasBlockUpperTriangularLindblad` is stated as auxiliary lemmas
@@ -657,7 +657,7 @@ theorem not_isReducibleQDS_of_no_blockUpperTriangular_lindblad
     {L : Mat →ₗ[ℂ] Mat}
     (hGKSL : IsGKSLGenerator L)
     (hNoBlockUT : ¬ HasBlockUpperTriangularLindblad L) :
-    ¬ IsReducibleQDS L := by
+    ¬ HasInvariantCompression L := by
   intro hReducible
   exact hNoBlockUT (hasBlockUpperTriangularLindblad_of_hasInvariantCompression hGKSL hReducible)
 
@@ -668,7 +668,7 @@ theorem not_isReducible_of_generates_full_algebra
     (hGKSL : IsGKSLGenerator F.toLinearMap)
     (hGen : Algebra.adjoin ℂ
       (Set.range F.L ∪ ({F.toGeneratorDecomp.κ} : Set Mat)) = ⊤) :
-    ¬ IsReducibleQDS F.toLinearMap := by
+    ¬ HasInvariantCompression F.toLinearMap := by
   apply not_isReducibleQDS_of_no_blockUpperTriangular_lindblad hGKSL
   exact full_algebra_generation_implies_no_blockUpperTriangular F hGen
 
@@ -679,7 +679,7 @@ theorem not_isReducible_of_hermitian_span_trivial_commutant
     (hGKSL : IsGKSLGenerator F.toLinearMap)
     (hHerm : IsLindbladSpanHermitianClosed F)
     (hComm : HasLindbladSpanTrivialCommutant F) :
-    ¬ IsReducibleQDS F.toLinearMap := by
+    ¬ HasInvariantCompression F.toLinearMap := by
   apply not_isReducibleQDS_of_no_blockUpperTriangular_lindblad hGKSL
   exact hermitian_span_trivial_commutant_implies_no_blockUpperTriangular F hHerm hComm
 
@@ -689,7 +689,7 @@ theorem not_isReducible_of_kossakowski_rank_ge
     (F : LindbladForm D)
     (hGKSL : IsGKSLGenerator F.toLinearMap)
     (hRank : kossakowskiRank F.toLinearMap + D ≥ D ^ 2 + 1) :
-    ¬ IsReducibleQDS F.toLinearMap := by
+    ¬ HasInvariantCompression F.toLinearMap := by
   apply not_isReducibleQDS_of_no_blockUpperTriangular_lindblad hGKSL
   exact large_kossakowski_rank_implies_no_blockUpperTriangular F hRank
 
@@ -698,7 +698,7 @@ theorem not_isReducible_of_kossakowski_rank_ge
 theorem TracelessBasisKossakowskiForm.not_isReducible_of_rank_gt
     (K : TracelessBasisKossakowskiForm D)
     (hRank : D ^ 2 - D < K.C.rank) :
-    ¬ IsReducibleQDS K.toLinearMap := by
+    ¬ HasInvariantCompression K.toLinearMap := by
   apply not_isReducibleQDS_of_no_blockUpperTriangular_lindblad
   · exact (gksl_iff_tracelessBasisKossakowskiForm K.toLinearMap).2 ⟨K, rfl⟩
   · exact K.large_rank_implies_no_blockUpperTriangular hRank

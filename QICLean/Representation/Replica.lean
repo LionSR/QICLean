@@ -12,7 +12,6 @@ import QICLean.Representation.Replica.Defect
 import QICLean.Representation.Replica.ExcitationCompression
 import QICLean.Representation.Replica.ExcitationDecomposition
 import QICLean.Representation.Replica.ExcitationSymmetry
-import QICLean.Representation.Replica.GoodAuxiliaryLabelBound
 import QICLean.Representation.Replica.GoodAuxiliaryMarginal
 import QICLean.Representation.Replica.LowDefectProjection
 import QICLean.Representation.Replica.PermutationCovariance

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Representation.YoungSubgroup.GroupedCopies
+import QICLean.Representation.YoungSubgroup.GroupedLabelEntropy
 import QICLean.Representation.TensorPower.Action
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Algebra.PartialTrace
@@ -197,9 +198,13 @@ private theorem goodAuxiliaryRegroup_permOp {m r k : ℕ}
     Matrix.kroneckerMap_apply, permOp_apply_apply, good_copy_perm_condition]
   split_ifs <;> simp_all
 
-/-- The chosen finite-set equivalences enumerate the complement first and the excited subset second.
-OpenAI area-law manuscript, `07-comparators.tex`, lines 441–456 and 540–549. -/
-private noncomputable def replicaGoodBadSplit {k : ℕ} (B : Finset (Fin k)) :
+namespace Matrix
+
+/-- Enumerate the actual good coordinates first and bad coordinates second.
+Source: *A two-dimensional area law from a global spectral gap*, September 24,
+2026, `07-comparators.tex`, lines 441–456, 481–493, and 540–549, revision
+`adc7f1241b42e322a6451854ab7e4b4c146bf78a`. -/
+noncomputable def replicaGoodBadSplit {k : ℕ} (B : Finset (Fin k)) :
     Fin (Bᶜ).card ⊕ Fin B.card ≃ Fin k :=
   ((Equiv.sumCongr (Bᶜ).equivFin.symm B.equivFin.symm).trans
     (Equiv.sumComm ↥(Bᶜ) ↥B)).trans
@@ -207,18 +212,20 @@ private noncomputable def replicaGoodBadSplit {k : ℕ} (B : Finset (Fin k)) :
         (Finset.complSubtypeEquiv B).symm).trans
           (Equiv.sumCompl (fun i : Fin k => i ∈ B)))
 
+end Matrix
+
 /-- The actual good group fixes every excited coordinate and therefore preserves the excited set.
 OpenAI area-law manuscript, `07-comparators.tex`, lines 441–456 and 540–549. -/
 private theorem good_group_image_eq {k : ℕ} (B : Finset (Fin k))
     (τ : Equiv.Perm (Fin (Bᶜ).card)) :
-    B.image (groupHom₁ (replicaGoodBadSplit B) τ) = B := by
-  have hfix (i : ↥B) : groupHom₁ (replicaGoodBadSplit B) τ i = i := by
+    B.image (groupHom₁ (Matrix.replicaGoodBadSplit B) τ) = B := by
+  have hfix (i : ↥B) : groupHom₁ (Matrix.replicaGoodBadSplit B) τ i = i := by
     obtain ⟨j, rfl⟩ := B.equivFin.symm.surjective i
-    change groupHom₁ (replicaGoodBadSplit B) τ
-      ((replicaGoodBadSplit B) (Sum.inr j)) = (replicaGoodBadSplit B) (Sum.inr j)
+    change groupHom₁ (Matrix.replicaGoodBadSplit B) τ
+      ((Matrix.replicaGoodBadSplit B) (Sum.inr j)) = (Matrix.replicaGoodBadSplit B) (Sum.inr j)
     simp [groupHom₁, youngHom, Equiv.permCongrHom, Equiv.permCongr_def]
   calc
-    B.image (groupHom₁ (replicaGoodBadSplit B) τ) = B.image id :=
+    B.image (groupHom₁ (Matrix.replicaGoodBadSplit B) τ) = B.image id :=
       Finset.image_congr (fun i hi => hfix ⟨i, hi⟩)
     _ = B := Finset.image_id
 
@@ -237,7 +244,7 @@ chosen finite-set equivalences. The good coordinate at `i` is
 lines 441–456 and 520–549, following `comparator:merge-moments`. -/
 noncomputable def goodBadCopiesEquiv (C : Type*) {k : ℕ} (B : Finset (Fin k)) :
     (Fin k → C) ≃ (Fin (Bᶜ).card → C) × (Fin B.card → C) :=
-  goodBadConfigEquiv (replicaGoodBadSplit B) C
+  goodBadConfigEquiv (Matrix.replicaGoodBadSplit B) C
 
 end TensorPower
 
@@ -325,6 +332,82 @@ theorem commute_replicaGoodAuxiliaryMarginal_copyPerm
     (goodAuxiliaryDiscardPerm e A C D τ, copyPerm C (Bᶜ).card τ)
     (w ∘ (goodAuxiliaryRegroup e A C D).symm) hu
   simpa only [replicaGoodAuxiliaryMarginal_eq, permOp_apply, MonoidHom.coe_snd] using h
+
+section GoodAuxiliaryLabelBound
+
+open scoped MatrixOrder ComplexOrder
+
+/-- The literal physical excitation component preserves a given whole-copy
+auxiliary label and therefore satisfies the derived lower bound for the
+actual good-copy auxiliary observable. The additional auxiliary register
+`D` is retained throughout. The good/bad split is constructed from `Bᶜ`
+and `B`, rather than supplied by a compatibility assumption.
+*A two-dimensional area law from a global spectral gap*, `07-comparators.tex`,
+lines 441–456 and 481–493, equation `comparator:good-auxiliary`. The sole
+support hypothesis concerns the original vector, not its component. -/
+theorem replicaExcitationComponent_goodAuxiliary_labelEntropy_lower
+    (Ω : A → ℂ) (k : ℕ) (B : Finset (Fin k))
+    (l : IrrepLabel (Equiv.Perm (Fin k)))
+    (v : (Fin k → A) × ((Fin k → C) × D) → ℂ)
+    (hv : ((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
+      (labelProj (copyPerm C k) l ⊗ₖ (1 : Matrix D D ℂ))) *ᵥ v = v) :
+    let e := replicaGoodBadSplit B
+    let w := (replicaExcitationProjection Ω k B ⊗ₖ
+      (1 : Matrix ((Fin k → C) × D) ((Fin k → C) × D) ℂ)) *ᵥ v
+    (Real.log l.dim - (B.card : ℝ) * Real.log (Fintype.card C) - Real.log (k.choose B.card)) *
+      (star w ⬝ᵥ w).re ≤
+      (star w ⬝ᵥ (((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
+        (labelEntropy ((copyPerm C k).comp (groupHom₁ e)) ⊗ₖ
+          (1 : Matrix D D ℂ))) *ᵥ w)).re := by
+  classical
+  dsimp only
+  let w := (replicaExcitationProjection Ω k B ⊗ₖ
+    (1 : Matrix ((Fin k → C) × D) ((Fin k → C) × D) ℂ)) *ᵥ v
+  have hw : ((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
+      (labelProj (copyPerm C k) l ⊗ₖ (1 : Matrix D D ℂ))) *ᵥ w = w := by
+    simpa only [map_one] using
+      replicaExcitationProjection_kronecker_mulVec_preserves_fixed Ω k B 1 (by simp)
+        (labelProj (copyPerm C k) l ⊗ₖ (1 : Matrix D D ℂ)) v
+        (by simpa only [map_one] using hv)
+  have hc := (copyPerm_groupedGood_labelEntropy_compression (C := C)
+    (replicaGoodBadSplit B) l).2
+  let L : Matrix (Fin k → C) (Fin k → C) ℂ →ₗ[ℂ]
+      Matrix ((Fin k → A) × ((Fin k → C) × D)) ((Fin k → A) × ((Fin k → C) × D)) ℂ :=
+    ((Matrix.kroneckerBilinear (R := ℂ)) (1 : Matrix (Fin k → A) (Fin k → A) ℂ)).comp
+      ((Matrix.kroneckerBilinear (R := ℂ)).flip (1 : Matrix D D ℂ))
+  have h : (L (labelProj (copyPerm C k) l *
+      labelEntropy ((copyPerm C k).comp (groupHom₁ (replicaGoodBadSplit B))) *
+      labelProj (copyPerm C k) l -
+      ((Real.log l.dim - (B.card : ℝ) * Real.log (Fintype.card C) -
+        Real.log (k.choose B.card) : ℝ) : ℂ) • labelProj (copyPerm C k) l)).PosSemidef :=
+    (PosSemidef.one (n := Fin k → A)).kronecker
+      ((Matrix.le_iff.mp hc).kronecker (PosSemidef.one (n := D)))
+  rw [map_sub, map_smul] at h
+  have hLmul (M N : Matrix (Fin k → C) (Fin k → C) ℂ) :
+      L (M * N) = L M * L N := by
+    change (1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
+        ((M * N) ⊗ₖ (1 : Matrix D D ℂ)) =
+      ((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ (M ⊗ₖ (1 : Matrix D D ℂ))) *
+      ((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ (N ⊗ₖ (1 : Matrix D D ℂ)))
+    simp only [← mul_kronecker_mul, mul_one]
+  have hLP : (L (labelProj (copyPerm C k) l))ᴴ = L (labelProj (copyPerm C k) l) := by
+    change ((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
+        (labelProj (copyPerm C k) l ⊗ₖ (1 : Matrix D D ℂ)))ᴴ =
+      (1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
+        (labelProj (copyPerm C k) l ⊗ₖ (1 : Matrix D D ℂ))
+    simp only [conjTranspose_kronecker, conjTranspose_one, (isHermitian_labelProj _ l).eq]
+  change L (labelProj (copyPerm C k) l) *ᵥ w = w at hw
+  have hwleft : star w ᵥ* L (labelProj (copyPerm C k) l) = star w := by
+    rw [← hLP, ← star_mulVec, hw]
+  have hq := (RCLike.nonneg_iff.mp (h.dotProduct_mulVec_nonneg w)).1
+  simp only [hLmul, sub_mulVec, smul_mulVec, ← mulVec_mulVec, hw,
+    dotProduct_sub, dotProduct_smul] at hq
+  rw [dotProduct_mulVec, hwleft] at hq
+  simp only [RCLike.re_to_complex, smul_eq_mul, Complex.sub_re, Complex.mul_re,
+    Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] at hq
+  exact sub_nonneg.mp hq
+
+end GoodAuxiliaryLabelBound
 
 end Matrix
 

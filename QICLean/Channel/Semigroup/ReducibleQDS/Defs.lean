@@ -33,7 +33,7 @@ equivalent conditions holds:
 * `HasInvariantCompression` — condition (3).
 * `HasBlockUpperTriangularLindblad` — condition (4).
 * `GeneratorPreservesCompression` — the generator-level version of (3).
-* `IsReducibleQDS` — the semigroup is reducible (= has invariant compression).
+* `HasInvariantCompression` — the semigroup is reducible (has a nontrivial invariant compression).
 -/
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace

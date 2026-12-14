@@ -18,7 +18,7 @@ Consequently every expectation on a density matrix is already a pure-state
 expectation, even for a nonnormal matrix.
 -/
 
-open scoped BigOperators ComplexConjugate InnerProductSpace
+open scoped BigOperators ComplexConjugate ComplexOrder InnerProductSpace
 
 namespace Matrix
 
@@ -310,7 +310,7 @@ theorem numericalRange_eq_density_image (A : Matrix (Fin d) (Fin d) ℂ) :
   ext z
   constructor
   · rintro ⟨u, hu, rfl⟩
-    refine ⟨pureStateProj u, ⟨pureStateProj_posSemidef u, ?_⟩,
+    refine ⟨pureStateProj u, ⟨Matrix.posSemidef_vecMulVec_self_star u, ?_⟩,
       trace_mul_pureStateProj_eq_vectorExpectation A u⟩
     rw [trace_pureStateProj, dotProduct_comm]
     exact hu

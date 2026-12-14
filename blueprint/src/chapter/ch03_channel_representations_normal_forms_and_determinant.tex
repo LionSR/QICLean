@@ -883,16 +883,6 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     $|c_1|^2|c_2|^2=|c_1c_2|^2$.
 \end{proof}
 
-\begin{definition}[Doubly-stochastic map]\label{def:doubly_stochastic}
-    \lean{Wolf.DoublyStochastic}\leanok
-    A linear map $T : \MN{D} \to \MN{D}$ is \emph{doubly-stochastic}
-    if $T(\Id)\propto\Id$ and the reduced density matrix
-    $\tr_{1}[\tau]$ of its Choi matrix
-    $\tau=(T\otimes\id)(\ketbra{\Omega}{\Omega})$
-    is proportional to the identity. This is the normal form in
-    \cite[Proposition~2.9]{Wolf2012Quantum}.
-\end{definition}
-
 \begin{lemma}[Positive-definite trace lower bound]\label{lem:posdef_trace_lower_bound}
     \lean{posDef_minEigenvalue_mul_trace_conjTranspose_mul_self_le,
         sub_minEigenvalue_smul_one_posSemidef}
@@ -1147,7 +1137,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \begin{theorem}[Generic normal form for CP maps]\label{thm:exists_normal_form_generic}
     \lean{Wolf.exists_normal_form_generic}
     \leanok
-    \uses{def:sl_filtering, def:doubly_stochastic, lem:infimum_is_attained,
+    \uses{def:sl_filtering, def:doubly_stochastic_rect, lem:infimum_is_attained,
     lem:trace_det_amgm}
     Let $T : \MN{D} \to \MN{D}$ be a completely positive map whose Choi matrix
     is positive-definite (equivalently, $T$ has full Kraus rank). Then there

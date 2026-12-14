@@ -172,7 +172,7 @@ theorem exists_normal_form_generic
     (_hCP : IsCPMap T)
     (_hFullRank : (choiMatrix T).PosDef) :
     ∃ (Φ₁ Φ₂ : SLFiltering D),
-      DoublyStochastic (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map) := by
+      DoublyStochasticRect (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map) := by
   classical
   rcases Nat.eq_zero_or_pos D with hD0 | hDpos
   · subst hD0
@@ -275,22 +275,39 @@ theorem exists_normal_form_generic
     have h := congrArg (fun M => cc⁻¹ • M) hκ
     simp only [smul_smul, inv_mul_cancel₀ hcc_ne, one_smul] at h
     exact h
-  · -- Clause 2: tr_A(choi(Φ₂ ∘ T ∘ Φ₁)) ∝ 1.
-    apply posDef_orbit_min_isScalar hM₁pd
-    · rw [hC, hX S₁]
-      exact (hM₁pd.posSemidef.mul_mul_conjTranspose_same S₁)
-    · rw [hC, hX S₁, Matrix.det_mul, Matrix.det_mul, hS₁det, Matrix.det_conjTranspose,
-        hS₁det]; simp
-    · intro S hS
-      have e1 : (Matrix.trace (Matrix.traceLeft (choiMatrix
-          (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map)))).re
-          = (Matrix.trace ((S₂ ⊗ₖ S₁) * choiMatrix T * (S₂ ⊗ₖ S₁)ᴴ)).re := by
-        rw [hC, ← Matrix.trace_eq_trace_traceLeft]
-      have e2 : (Matrix.trace (S * Matrix.traceLeft ρ₂ * Sᴴ)).re
-          = (Matrix.trace ((S₂ ⊗ₖ S) * choiMatrix T * (S₂ ⊗ₖ S)ᴴ)).re := by
-        rw [← hX S, ← Matrix.trace_eq_trace_traceLeft]
-      rw [e1, e2]
-      exact hmin S S₂ hS hS₂det
+  · -- Clause 2: (Φ₂ ∘ T ∘ Φ₁)*(1) ∝ 1, via Choi partial trace tr_A(choi(Φ₂ ∘ T ∘ Φ₁)) ∝ 1.
+    have hN₁ : ∃ κ : ℂ,
+        Matrix.traceLeft (choiMatrix (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map)) = κ • 1 := by
+      apply posDef_orbit_min_isScalar hM₁pd
+      · rw [hC, hX S₁]
+        exact (hM₁pd.posSemidef.mul_mul_conjTranspose_same S₁)
+      · rw [hC, hX S₁, Matrix.det_mul, Matrix.det_mul, hS₁det, Matrix.det_conjTranspose,
+          hS₁det]; simp
+      · intro S hS
+        have e1 : (Matrix.trace (Matrix.traceLeft (choiMatrix
+            (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map)))).re
+            = (Matrix.trace ((S₂ ⊗ₖ S₁) * choiMatrix T * (S₂ ⊗ₖ S₁)ᴴ)).re := by
+          rw [hC, ← Matrix.trace_eq_trace_traceLeft]
+        have e2 : (Matrix.trace (S * Matrix.traceLeft ρ₂ * Sᴴ)).re
+            = (Matrix.trace ((S₂ ⊗ₖ S) * choiMatrix T * (S₂ ⊗ₖ S)ᴴ)).re := by
+          rw [← hX S, ← Matrix.trace_eq_trace_traceLeft]
+        rw [e1, e2]
+        exact hmin S S₂ hS hS₂det
+    obtain ⟨κ, hκ⟩ := hN₁
+    rw [← ChoiRectangular.choiMatrix_eq_choiJamiolkowski,
+      ChoiRectangular.traceLeft_choiMatrix] at hκ
+    have hDne : (D : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne D)
+    refine ⟨(D : ℂ) * κ, ?_⟩
+    have hT : (Matrix.traceAdjointMap (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map) 1).transpose =
+        ((D : ℂ) * κ) • (1 : Matrix (Fin D) (Fin D) ℂ) := by
+      have hmul := congrArg (fun M => (D : ℂ) • M) hκ
+      simpa [smul_smul, mul_one_div_cancel hDne] using hmul
+    calc Matrix.traceAdjointMap (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map) 1
+        = (((D : ℂ) * κ) • (1 : Matrix (Fin D) (Fin D) ℂ)).transpose := by
+          rw [← Matrix.transpose_transpose
+            (Matrix.traceAdjointMap (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map) 1), hT]
+      _ = ((D : ℂ) * κ) • (1 : Matrix (Fin D) (Fin D) ℂ) := by
+          rw [Matrix.transpose_smul, Matrix.transpose_one]
 
 end GenericNormalForm
 

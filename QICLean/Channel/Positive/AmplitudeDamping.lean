@@ -211,8 +211,9 @@ theorem sSup_traceNormContractionRatios_amplitudeDamping {r : ℝ}
       plusQubit_orthogonal_minusQubit, hnorm.symm⟩
   have hub : ∀ t ∈ S, t ≤ 2 * r := by
     rintro t ⟨ψ, φ, hψ, hφ, horth, rfl⟩
-    have hh := (pureStateProj_posSemidef ψ).isHermitian.sub
-      (pureStateProj_posSemidef φ).isHermitian
+    have hh : (pureStateProj ψ - pureStateProj φ).IsHermitian :=
+      (Matrix.posSemidef_vecMulVec_self_star ψ).isHermitian.sub
+        (Matrix.posSemidef_vecMulVec_self_star φ).isHermitian
     have ht : (pureStateProj ψ - pureStateProj φ).trace = 0 := by
       have hp := (pureStateProj_mem_densityMatrices hψ).2
       have hq := (pureStateProj_mem_densityMatrices hφ).2
