@@ -402,7 +402,7 @@ theorem isDecomposablePositiveMap_iff_choiMatrix_traceAdjointMap_isDecomposableW
               rw [choiMatrix_add, choiMatrix_transposeLinearMapComplex_comp]
     have hadj : Matrix.traceAdjointMap T =
         Q₁ + (Matrix.transposeLinearMapComplex (Fin d)).comp Q₂ :=
-      eq_of_choiMatrix_eq hadjChoi
+      choiMatrix_injective hadjChoi
     refine ⟨Matrix.traceAdjointMap Q₁,
       (Matrix.traceAdjointMap Q₂).comp (Matrix.transposeLinearMapComplex (Fin d)),
       hQ₁.traceAdjointMap, ?_, ?_⟩

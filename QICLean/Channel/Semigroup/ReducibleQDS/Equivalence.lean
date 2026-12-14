@@ -86,20 +86,15 @@ theorem hasBlockUpperTriangularLindblad_of_hasRankDeficientKernelElement
   exact wolf_prop_7_6_one_implies_three hGKSL
     (hasRankDeficientFixedDensity_of_hasRankDeficientKernelElement h)
 
-/-- **Wolf Proposition 7.6, (4) → (3)**: Block-upper-triangular Lindblad
-operators imply the semigroup preserves the compressed algebra. -/
-theorem wolf_prop_7_6_four_implies_three
+/-- **Wolf Proposition 7.6, (3) ↔ (4)**: For a GKSL generator `L`, the semigroup
+preserves a nontrivial compression if and only if the Lindblad data can be
+chosen block-upper-triangular. -/
+theorem wolf_prop_7_6_three_iff_four
     {L : Mat →ₗ[ℂ] Mat}
-    (h : HasBlockUpperTriangularLindblad L) :
-    HasInvariantCompression L :=
-  hasInvariantCompression_of_hasBlockUpperTriangularLindblad h
-
-theorem wolf_prop_7_6_three_implies_four
-    {L : Mat →ₗ[ℂ] Mat}
-    (hGKSL : IsGKSLGenerator L)
-    (h : HasInvariantCompression L) :
-    HasBlockUpperTriangularLindblad L :=
-  hasBlockUpperTriangularLindblad_of_hasInvariantCompression hGKSL h
+    (hGKSL : IsGKSLGenerator L) :
+    HasInvariantCompression L ↔ HasBlockUpperTriangularLindblad L :=
+  ⟨hasBlockUpperTriangularLindblad_of_hasInvariantCompression hGKSL,
+    hasInvariantCompression_of_hasBlockUpperTriangularLindblad⟩
 
 /-- **Wolf Proposition 7.6 (full equivalence)**: For a GKSL generator `L`, the
 four reducibility conditions are equivalent. The conclusion records the three
@@ -110,15 +105,13 @@ theorem wolf_prop_7_6_full_equivalence
     (HasRankDeficientFixedDensity L ↔ HasRankDeficientKernelElement L) ∧
       (HasRankDeficientKernelElement L ↔ HasInvariantCompression L) ∧
       (HasInvariantCompression L ↔ HasBlockUpperTriangularLindblad L) := by
-  refine ⟨wolf_prop_7_6_one_iff_two L, ?_, ?_⟩
-  · constructor
-    · intro h2
-      exact wolf_prop_7_6_four_implies_three
-        (hasBlockUpperTriangularLindblad_of_hasRankDeficientKernelElement hGKSL h2)
-    · intro h3
-      exact hasRankDeficientKernelElement_of_hasBlockUpperTriangularLindblad hGKSL
-        (wolf_prop_7_6_three_implies_four hGKSL h3)
-  · exact ⟨wolf_prop_7_6_three_implies_four hGKSL,
-      wolf_prop_7_6_four_implies_three⟩
+  refine ⟨wolf_prop_7_6_one_iff_two L, ?_, wolf_prop_7_6_three_iff_four hGKSL⟩
+  constructor
+  · intro h2
+    exact hasInvariantCompression_of_hasBlockUpperTriangularLindblad
+      (hasBlockUpperTriangularLindblad_of_hasRankDeficientKernelElement hGKSL h2)
+  · intro h3
+    exact hasRankDeficientKernelElement_of_hasBlockUpperTriangularLindblad hGKSL
+      (hasBlockUpperTriangularLindblad_of_hasInvariantCompression hGKSL h3)
 
 end -- noncomputable section

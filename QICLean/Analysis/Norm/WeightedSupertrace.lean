@@ -43,12 +43,6 @@ private noncomputable def entryL2Norm
     {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℂ) : ℝ :=
   √(∑ i, ∑ j, ‖A i j‖ ^ (2 : ℕ))
 
-private theorem inner_frobeniusLinearEquiv
-    {n : Type*} [Fintype n] (X Y : Matrix n n ℂ) :
-    inner ℂ (frobeniusLinearEquiv n X) (frobeniusLinearEquiv n Y) =
-      Matrix.trace (Xᴴ * Y) :=
-  inner_frobeniusEquivEuclidean X Y
-
 private theorem norm_frobeniusLinearEquiv_eq_entryL2Norm
     {n : Type*} [Fintype n] (X : Matrix n n ℂ) :
     ‖frobeniusLinearEquiv n X‖ = entryL2Norm X := by
@@ -132,7 +126,9 @@ private noncomputable def weightedEquivEuclidean
                 (frobeniusLinearEquiv n (X * s))).re :=
             (inner_self_eq_norm_sq (𝕜 := ℂ) _).symm
           _ = (inner ℂ X X).re := by
-            rw [inner_frobeniusLinearEquiv]
+            change (inner ℂ (frobeniusEquivEuclidean n n (X * s))
+              (frobeniusEquivEuclidean n n (X * s))).re = _
+            rw [inner_frobeniusEquivEuclidean]
             change (Matrix.trace ((X * s)ᴴ * (X * s))).re =
               (Matrix.trace (X * ρ * Xᴴ)).re
             rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_cfc_sqrt]

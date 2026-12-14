@@ -812,26 +812,6 @@ a common dilation space.
     positive-dimension assumption.
 \end{proof}
 
-\begin{corollary}[Square-algebra Radon--Nikodym theorem]
-    \label{cor:cp_radon_nikodym_of_stinespring_square}
-    \lean{IsCPMap.radon_nikodym_of_stinespring}
-    \leanok
-    \uses{thm:cp_radon_nikodym_of_stinespring}
-    Let $I$ be a nonempty finite set, and let
-    $T_i,T:\MN{D}\to\MN{D}$ be completely positive linear maps such that
-    $\sum_{i\in I}T_i=T$. If
-    $V:\C^D\to\C^D\otimes\C^r$ satisfies
-    $T(A)=V^\dagger(A\otimes\Id_r)V$, then there are positive semidefinite
-    operators $P_i\in\MN{r}$ satisfying
-    $\sum_{i\in I}P_i=\Id_r$ and
-    $T_i(A)=V^\dagger(A\otimes P_i)V$ for every $i\in I$ and $A\in\MN{D}$.
-\end{corollary}
-
-\begin{proof}\leanok
-    This is the specialization of
-    Theorem~\ref{thm:cp_radon_nikodym_of_stinespring} to $d'=d=D$.
-\end{proof}
-
 \begin{theorem}[Binary Radon--Nikodym theorem for CP maps]
     \label{thm:cp_exists_radon_nikodym}
     \lean{IsCPMap.exists_radon_nikodym}
@@ -862,8 +842,7 @@ a common dilation space.
     % theorem relative to a supplied Stinespring dilation.
     Theorem~\ref{thm:cp_radon_nikodym_of_stinespring} is Wolf's rectangular
     finite-family theorem relative to a supplied Stinespring dilation.
-    Corollary~\ref{cor:cp_radon_nikodym_of_stinespring_square} records the
-    retained square-algebra API. The binary case in
+    The binary case in
     Theorem~\ref{thm:cp_exists_radon_nikodym} instead constructs a common
     dilation from the Kraus families of $T_1$ and $T_2$.
 \end{remark}

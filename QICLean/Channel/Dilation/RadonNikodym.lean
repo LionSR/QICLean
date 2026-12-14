@@ -49,9 +49,6 @@ evolution on a system-plus-environment.
   (Wolf, *Quantum Channels & Operations*, Theorem 2.4):
   the exact rectangular Heisenberg form for maps `M_{d'}(ℂ) → M_d(ℂ)` and a
   supplied `V : ℂ^d → ℂ^{d'} ⊗ ℂ^r`.
-* `IsCPMap.radon_nikodym_of_stinespring`
-  (Wolf, *Quantum Channels & Operations*, Theorem 2.4):
-  the direct square specialization of the rectangular finite-family theorem.
 * `IsCPMap.exists_radon_nikodym`
   (Wolf, *Quantum Channels & Operations*, Theorem 2.4, binary form):
   for CP `T₁, T₂`, there exist a Stinespring matrix `V` and two PSD
@@ -175,19 +172,6 @@ theorem stinespringV_stinespringBlockRectangular {d d' : ℕ}
   ext x b
   rcases x with ⟨a, j⟩
   rfl
-
-/-- The `j`-th ancilla block of a supplied square Stinespring matrix. -/
-noncomputable def stinespringBlock
-    (V : Matrix (Fin D × Fin r) (Fin D) ℂ) (j : Fin r) :
-    Matrix (Fin D) (Fin D) ℂ :=
-  stinespringBlockRectangular V j
-
-/-- Reassembling the ancilla blocks of a supplied square Stinespring matrix
-recovers the original matrix. -/
-theorem stinespringV_stinespringBlock
-    (V : Matrix (Fin D × Fin r) (Fin D) ℂ) :
-    stinespringV (stinespringBlock (D := D) (r := r) V) = V := by
-  exact stinespringV_stinespringBlockRectangular V
 
 /-! ### Wolf Theorem 2.4 (finite-family supplied Stinespring form) -/
 
@@ -430,29 +414,6 @@ theorem IsKrausCP.radon_nikodym_of_stinespring
         rw [Matrix.kroneckerMap_add_right (· * ·) (fun a b c => mul_add a b c)]
         rw [Matrix.mul_add, Matrix.add_mul, ← hEcomponent i A, hResidual A, add_zero]
       · simpa [P, hi] using hEcomponent i A
-
-/-- **Wolf Theorem 2.4 (square Radon--Nikodym theorem).**
-
-This is the square specialization of
-`IsKrausCP.radon_nikodym_of_stinespring`. A finite nonempty family of
-completely positive maps summing to `T` is represented by positive operators
-on any supplied Stinespring dilation of `T`, and these operators sum to the
-identity. -/
-theorem IsCPMap.radon_nikodym_of_stinespring
-    {ι : Type*} [Fintype ι] [Nonempty ι]
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (Tᵢ : ι → Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (hTᵢ : ∀ i, IsCPMap (Tᵢ i))
-    (V : Matrix (Fin D × Fin r) (Fin D) ℂ)
-    (hV : ∀ X, T X =
-      Vᴴ * Matrix.kroneckerMap (· * ·) X (1 : Matrix (Fin r) (Fin r) ℂ) * V)
-    (hsum : (∑ i, Tᵢ i) = T) :
-    ∃ P : ι → Matrix (Fin r) (Fin r) ℂ,
-      (∀ i, (P i).PosSemidef) ∧
-      (∑ i, P i = 1) ∧
-      ∀ i X,
-        Tᵢ i X = Vᴴ * Matrix.kroneckerMap (· * ·) X (P i) * V := by
-  exact IsKrausCP.radon_nikodym_of_stinespring Tᵢ hTᵢ V hV hsum
 
 /-! ### Wolf Theorem 2.4 (Radon–Nikodym, binary form) -/
 

@@ -237,11 +237,6 @@ theorem conditionalEntropy_smul (t : ℝ) {A : Matrix (m × n) (m × n) ℂ}
     traceEntropy_smul_real t (ptrL_posSemidef hA).isHermitian, trace_ptrL]
   ring
 
-theorem conditional_add_lower [Nonempty m] {A B : Matrix (m × n) (m × n) ℂ}
-    (hA : A.PosSemidef) (hB : B.PosSemidef) :
-    conditionalEntropy A + conditionalEntropy B ≤ conditionalEntropy (A + B) :=
-  conditional_superadditive hA hB
-
 theorem conditional_add_upper [Nonempty n] {A B : Matrix (m × n) (m × n) ℂ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) :
     conditionalEntropy (A + B) ≤ conditionalEntropy A + conditionalEntropy B +

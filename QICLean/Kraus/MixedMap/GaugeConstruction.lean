@@ -44,26 +44,11 @@ noncomputable def gaugeTensor
     ι → Matrix (Fin D) (Fin D) ℂ :=
   Kraus.gaugeFamily S A
 
-/-- Apply the two gauges to a mixed-transfer eigenvector, in MPS notation. -/
-noncomputable def gaugeEigenvector
-    {D₁ D₂ : ℕ}
-    (SA : Matrix (Fin D₁) (Fin D₁) ℂ) (SB : Matrix (Fin D₂) (Fin D₂) ℂ)
-    (X : Matrix (Fin D₁) (Fin D₂) ℂ) :
-    Matrix (Fin D₁) (Fin D₂) ℂ :=
-  Kraus.gaugeMixedEigenvector SA SB X
-
 @[simp] lemma gaugeTensor_apply
     {ι : Type*} [Fintype ι] {D : ℕ} (S : Matrix (Fin D) (Fin D) ℂ)
     (A : ι → Matrix (Fin D) (Fin D) ℂ)
     (i : ι) :
     gaugeTensor S A i = S⁻¹ * A i * S :=
-  rfl
-
-@[simp] lemma gaugeEigenvector_eq
-    {D₁ D₂ : ℕ}
-    (SA : Matrix (Fin D₁) (Fin D₁) ℂ) (SB : Matrix (Fin D₂) (Fin D₂) ℂ)
-    (X : Matrix (Fin D₁) (Fin D₂) ℂ) :
-    gaugeEigenvector SA SB X = SA⁻¹ * X * (SBᴴ)⁻¹ :=
   rfl
 
 omit [Fintype ι] in
@@ -76,22 +61,6 @@ theorem ker_all_of_inj {D₁ D₂ : ℕ}
     ∀ (M : Matrix (Fin D₂) (Fin D₂) ℂ) (v : Fin D₂ → ℂ),
       X *ᵥ v = 0 → X *ᵥ (M *ᵥ v) = 0 :=
   Matrix.ker_all_of_span_eq_top B hB.span_eq_top X h
-
-/-- If `X ≠ 0` and `ker X` is invariant under all matrices, then `X` is injective. -/
-theorem injective_of_ker_all [NeZero D₂]
-    (X : Matrix (Fin D₁) (Fin D₂) ℂ) (hX : X ≠ 0)
-    (h_all : ∀ M : Matrix (Fin D₂) (Fin D₂) ℂ,
-      ∀ v, X *ᵥ v = 0 → X *ᵥ (M *ᵥ v) = 0) :
-    ∀ v : Fin D₂ → ℂ, X *ᵥ v = 0 → v = 0 :=
-  Matrix.injective_of_ker_all X hX h_all
-
-/-- If `X ≠ 0` and `ker X` is invariant under all matrices, then `det X ≠ 0`. -/
-theorem det_ne_zero_of_ker_all [NeZero D]
-    (X : Matrix (Fin D) (Fin D) ℂ)
-    (hX : X ≠ 0)
-    (h_all : ∀ M : Matrix (Fin D) (Fin D) ℂ, ∀ v, X *ᵥ v = 0 → X *ᵥ (M *ᵥ v) = 0) :
-    X.det ≠ 0 :=
-  Matrix.det_ne_zero_of_ker_all X hX h_all
 
 /-- Conjugation by an invertible matrix preserves injectivity (spanning). -/
 theorem isInjective_conjugate {D : ℕ}
@@ -118,55 +87,16 @@ theorem gauged_intertwining_core
     (hμ : ‖μ‖ = 1) (hX : X ≠ 0) :
     (∑ i : ι, gaugeTensor SA A i * (gaugeTensor SA A i)ᴴ = 1) ∧
       (∑ i : ι, gaugeTensor SB B i * (gaugeTensor SB B i)ᴴ = 1) ∧
-      gaugeEigenvector SA SB X ≠ 0 ∧
+      gaugeMixedEigenvector SA SB X ≠ 0 ∧
       (∀ i : ι,
-        gaugeEigenvector SA SB X * (gaugeTensor SB B i)ᴴ =
-          μ • ((gaugeTensor SA A i)ᴴ * gaugeEigenvector SA SB X)) ∧
+        gaugeMixedEigenvector SA SB X * (gaugeTensor SB B i)ᴴ =
+          μ • ((gaugeTensor SA A i)ᴴ * gaugeMixedEigenvector SA SB X)) ∧
       (∀ i : ι,
-        gaugeTensor SA A i * gaugeEigenvector SA SB X =
-          μ • gaugeEigenvector SA SB X * gaugeTensor SB B i) := by
-  simpa only [gaugeTensor, gaugeEigenvector, Kraus.IsUnital] using
+        gaugeTensor SA A i * gaugeMixedEigenvector SA SB X =
+          μ • gaugeMixedEigenvector SA SB X * gaugeTensor SB B i) := by
+  simpa only [gaugeTensor, Kraus.IsUnital] using
     Kraus.gauged_intertwining_of_mixedMapLM_eigenvector A B SA SB ρA ρB
       hSA_det hSB_det hSA_mul hSB_mul hρA_fix hρB_fix hA_norm hB_norm X μ hFX hμ hX
-
-/-- If `A i * X = μ • X * B i` and `B` is unital, then `X * Xᴴ` is a fixed point of
-`mapLM A`. -/
-theorem self_mul_conjTranspose_fixed_of_intertwining
-    (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)
-    (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ)
-    (X : Matrix (Fin D₁) (Fin D₂) ℂ) (μ : ℂ)
-    (hB_unital : ∑ i : ι, B i * (B i)ᴴ = 1)
-    (hInter : ∀ i : ι, A i * X = μ • X * B i)
-    (hμ : ‖μ‖ = 1) :
-    mapLM A (X * Xᴴ) = X * Xᴴ :=
-  Kraus.mapLM_self_mul_conjTranspose_fixed_of_intertwining
-    A B X μ hB_unital hInter hμ
-
-/-- Transport a fixed point of the gauged transfer map back to the original tensor. -/
-theorem ungauge_transfer_fixedPoint
-    (A : ι → Matrix (Fin D) (Fin D) ℂ) (S σ : Matrix (Fin D) (Fin D) ℂ)
-    (hS : IsUnit S.det)
-    (hσ : mapLM (gaugeTensor S A) σ = σ) :
-    mapLM A (S * σ * Sᴴ) = S * σ * Sᴴ := by
-  have hσ' : Kraus.mapLM (Kraus.gaugeFamily S A) σ = σ := by
-    simpa only [gaugeTensor] using hσ
-  exact Kraus.mapLM_congruence_fixedPoint_of_gauge_fixedPoint A S σ hS hσ'
-
-/-- Cancel an invertible gauge from a scalar identity `S * σ * Sᴴ = c • (S * Sᴴ)`. -/
-theorem ungauge_scalar_of_conjugated_scalar
-    (S σ : Matrix (Fin D) (Fin D) ℂ) (c : ℂ)
-    (hS : IsUnit S.det)
-    (hσ : S * σ * Sᴴ = c • (S * Sᴴ)) :
-    σ = c • (1 : Matrix (Fin D) (Fin D) ℂ) :=
-  Matrix.ungauge_scalar_of_conjugated_scalar S σ c hS hσ
-
-/-- A scalar identity `X * Xᴴ = c I` with `c ≠ 0` yields invertibility of `X`. -/
-theorem isUnit_det_of_self_mul_conjTranspose_scalar [NeZero D]
-    (X : Matrix (Fin D) (Fin D) ℂ) {c : ℂ}
-    (hc : c ≠ 0)
-    (hXXh : X * Xᴴ = c • (1 : Matrix (Fin D) (Fin D) ℂ)) :
-    IsUnit X.det :=
-  Matrix.isUnit_det_of_self_mul_conjTranspose_scalar X hc hXXh
 
 /-- Generic square gauge construction: once the gauged intertwiner is invertible, it upgrades to
 gauge-phase equivalence for the original tensors. -/
@@ -273,7 +203,7 @@ theorem dim_eq_of_gauged_intertwining [Finite ι] [NeZero D₁] [NeZero D₂]
       hv, Matrix.mulVec_zero, smul_zero]
   have h_D₂_le : D₂ ≤ D₁ := by
     have hXinj : ∀ v : Fin D₂ → ℂ, X *ᵥ v = 0 → v = 0 :=
-      injective_of_ker_all X hX (ker_all_of_inj B hB X hker_X)
+      Matrix.injective_of_ker_all X hX (ker_all_of_inj B hB X hker_X)
     let f : (Fin D₂ → ℂ) →ₗ[ℂ] (Fin D₁ → ℂ) := Matrix.mulVecLin X
     have hf_inj : Function.Injective f := by
       intro u v huv
@@ -302,7 +232,7 @@ theorem dim_eq_of_gauged_intertwining [Finite ι] [NeZero D₁] [NeZero D₂]
       hv, Matrix.mulVec_zero, smul_zero]
   have h_D₁_le : D₁ ≤ D₂ := by
     have hXhinj : ∀ v : Fin D₁ → ℂ, Xᴴ *ᵥ v = 0 → v = 0 :=
-      injective_of_ker_all Xᴴ hXh_ne (ker_all_of_inj A hA Xᴴ hker_Xh)
+      Matrix.injective_of_ker_all Xᴴ hXh_ne (ker_all_of_inj A hA Xᴴ hker_Xh)
     let f : (Fin D₁ → ℂ) →ₗ[ℂ] (Fin D₂ → ℂ) := Matrix.mulVecLin Xᴴ
     have hf_inj : Function.Injective f := by
       intro u v huv

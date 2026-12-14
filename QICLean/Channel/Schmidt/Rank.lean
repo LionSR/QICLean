@@ -168,11 +168,6 @@ theorem schmidtRank_product_le_one (u : m → ℂ) (v : n → ℂ) :
             finrank_span_le_card ({u} : Set (m → ℂ))
       _ = 1 := by simp
 
-/-- Product vectors satisfy the bounded Schmidt-rank predicate with bound one. -/
-theorem hasSchmidtRankLE_one_product (u : m → ℂ) (v : n → ℂ) :
-    HasSchmidtRankLE 1 (fun p : m × n => u p.1 * v p.2) :=
-  schmidtRank_product_le_one u v
-
 /-- Scaling a bipartite vector by a scalar does not increase its Schmidt rank. -/
 theorem hasSchmidtRankLE_smul [Finite n] {k : ℕ} {ψ : m × n → ℂ}
     (hψ : HasSchmidtRankLE k ψ) (c : ℂ) :

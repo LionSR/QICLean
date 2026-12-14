@@ -96,9 +96,6 @@ theorem differentiable_mul_apply {l m p : Type*} [Fintype m] {M : ℂ → Matrix
   simp only [Matrix.mul_apply]
   exact Differentiable.fun_sum fun k _ => (hM i k).mul (hN k j)
 
-theorem norm_ofReal_cpow_of_pos {a : ℝ} (ha : 0 < a) (z : ℂ) :
-    ‖((a : ℝ) : ℂ) ^ z‖ = a ^ z.re := Complex.norm_cpow_eq_rpow_re_of_pos ha z
-
 /-- A contraction has diagonal entries of `c cᴴ` at most one in every orthonormal basis. -/
 theorem re_diag_conj_le_one {c : Matrix n n ℂ} (hc : c * cᴴ ≤ 1) (U : unitary (Matrix n n ℂ))
     (j : n) : (((star (U : Matrix n n ℂ) * c * (U : Matrix n n ℂ)) *
@@ -140,7 +137,7 @@ theorem normSq_supportCPow_entry {a : ℝ} (ha : 0 ≤ a) (z : ℂ) :
   · simp [h]
   · have hpos : 0 < a := lt_of_le_of_ne ha (Ne.symm h)
     simp only [h, ite_false]
-    rw [Complex.normSq_eq_norm_sq, norm_ofReal_cpow_of_pos hpos, ← Real.rpow_natCast,
+    rw [Complex.normSq_eq_norm_sq, Complex.norm_cpow_eq_rpow_re_of_pos hpos, ← Real.rpow_natCast,
       ← Real.rpow_mul hpos.le]
     ring_nf
 

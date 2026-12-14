@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Algebra.Matrix.MatrixKernelRigidity
 import QICLean.Spectral.Radius.PowerDecay
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 import QICLean.Channel.Irreducible.FixedPointUniqueness
@@ -57,9 +58,9 @@ private lemma exists_eigenvalue_nnnorm_eq_spectralRadius [NeZero D₁] [NeZero D
   let : NormedSpace ℂ (V →L[ℂ] V) := ContinuousLinearMap.toNormedSpace
   let : NormedAlgebra ℂ (V →L[ℂ] V) := ContinuousLinearMap.toNormedAlgebra
   have : FiniteDimensional ℂ (V →L[ℂ] V) := Φ.toLinearEquiv.finiteDimensional
-  let : CompleteSpace (V →L[ℂ] V) := FiniteDimensional.complete ℂ (V →L[ℂ] V)
+  let : CompleteSpace (V →L[ℂ] V) := FiniteDimensional.completeSpace ℂ (V →L[ℂ] V)
   obtain ⟨μ, hμ_spec, hμ_norm⟩ :=
-    @spectrum.exists_nnnorm_eq_spectralRadius_of_nonempty ℂ _ _
+    @exists_eNorm_spectrum_eq_spectralRadius_of_nonempty ℂ _ _
       (ContinuousLinearMap.toNormedRing : NormedRing (V →L[ℂ] V))
       (ContinuousLinearMap.toNormedAlgebra : NormedAlgebra ℂ (V →L[ℂ] V))
       inferInstance inferInstance (a := F')
@@ -69,42 +70,6 @@ private lemma exists_eigenvalue_nnnorm_eq_spectralRadius [NeZero D₁] [NeZero D
   have h_spec_eq := AlgEquiv.spectrum_eq Φ F
   have hμ_spec_end : μ ∈ spectrum ℂ F := h_spec_eq ▸ hμ_spec
   exact ⟨μ, Module.End.hasEigenvalue_iff_mem_spectrum.mpr hμ_spec_end, hμ_norm⟩
-
-private lemma ungauge_scalar_of_conjugated_scalar
-    (S σ : Matrix (Fin D) (Fin D) ℂ) (c : ℂ)
-    (hS : IsUnit S.det)
-    (hσ : S * σ * Sᴴ = c • (S * Sᴴ)) :
-    σ = c • (1 : Matrix (Fin D) (Fin D) ℂ) := by
-  have hS_inv_mul : S⁻¹ * S = (1 : Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.nonsing_inv_mul S hS
-  have hSh_det : (Sᴴ).det ≠ 0 := by
-    simpa [Matrix.det_conjTranspose] using star_ne_zero.mpr hS.ne_zero
-  have hSh_u : IsUnit (Sᴴ).det := Ne.isUnit hSh_det
-  have hSh_mul_inv : Sᴴ * (Sᴴ)⁻¹ = (1 : Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.mul_nonsing_inv Sᴴ hSh_u
-  have hcancel := congrArg (fun T => S⁻¹ * T * (Sᴴ)⁻¹) hσ
-  calc
-    σ = (S⁻¹ * S) * σ := by simp only [hS_inv_mul, one_mul]
-    _ = S⁻¹ * (S * σ) := by simp only [Matrix.mul_assoc]
-    _ = S⁻¹ * (S * σ * Sᴴ) * (Sᴴ)⁻¹ := by
-      simp only [Matrix.mul_assoc, hSh_mul_inv, mul_one]
-    _ = S⁻¹ * (c • (S * Sᴴ)) * (Sᴴ)⁻¹ := hcancel
-    _ = c • (S⁻¹ * (S * Sᴴ) * (Sᴴ)⁻¹) := by
-      simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
-    _ = c • (1 : Matrix (Fin D) (Fin D) ℂ) := by
-      simp only [Matrix.mul_assoc, hS_inv_mul, hSh_mul_inv, mul_one]
-
-private lemma isUnit_det_of_self_mul_conjTranspose_scalar [NeZero D]
-    (X : Matrix (Fin D) (Fin D) ℂ) {c : ℂ}
-    (hc : c ≠ 0)
-    (hXXh : X * Xᴴ = c • (1 : Matrix (Fin D) (Fin D) ℂ)) :
-    IsUnit X.det := by
-  have hX_right_inv : X * (c⁻¹ • Xᴴ) = 1 := by
-    calc
-      X * (c⁻¹ • Xᴴ) = c⁻¹ • (X * Xᴴ) := by simp only [Matrix.mul_smul]
-      _ = c⁻¹ • (c • (1 : Matrix (Fin D) (Fin D) ℂ)) := by rw [hXXh]
-      _ = 1 := by simp only [smul_smul, inv_mul_cancel₀ hc, one_smul]
-  exact Matrix.isUnit_det_of_right_inverse hX_right_inv
 
 omit [Fintype ι] in
 private theorem gaugePhaseEquiv_of_gauged_intertwining
@@ -235,14 +200,14 @@ private lemma isUnit_det_of_gauged_intertwining [NeZero D]
   have hXXh_scalar : XXh = c • (1 : Matrix (Fin D) (Fin D) ℂ) := by
     have hQ_scalar' : SA * XXh * SAᴴ = c • (SA * SAᴴ) := by
       simpa only [hSA_mul] using hQ_scalar
-    exact ungauge_scalar_of_conjugated_scalar SA XXh c hSA_u hQ_scalar'
+    exact Matrix.ungauge_scalar_of_conjugated_scalar SA XXh c hSA_u hQ_scalar'
   have hc_ne0 : c ≠ 0 := by
     intro hc0
     apply hXXh_ne
     simp only [hXXh_scalar, hc0, zero_smul]
   have hXXh_scalar' : X' * X'ᴴ = c • (1 : Matrix (Fin D) (Fin D) ℂ) := by
     simpa only using hXXh_scalar
-  exact isUnit_det_of_self_mul_conjTranspose_scalar X' hc_ne0 hXXh_scalar'
+  exact Matrix.isUnit_det_of_self_mul_conjTranspose_scalar X' hc_ne0 hXXh_scalar'
 
 /-- A nonzero modulus-one mixed-map eigenvector forces gauge-phase equivalence of two
 irreducible trace-preserving square families. -/
@@ -340,7 +305,7 @@ theorem mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one
   let : NormedAlgebra ℂ (V →L[ℂ] V) := ContinuousLinearMap.toNormedAlgebra
   have : FiniteDimensional ℂ (V →L[ℂ] V) := Φ.toLinearEquiv.finiteDimensional
   have hComplete : CompleteSpace (V →L[ℂ] V) :=
-    FiniteDimensional.complete ℂ (V →L[ℂ] V)
+    FiniteDimensional.completeSpace ℂ (V →L[ℂ] V)
   let : CompleteSpace (V →L[ℂ] V) := hComplete
   have hSpectralRadius : spectralRadius ℂ F < 1 := by
     change spectralRadius ℂ
@@ -585,11 +550,11 @@ private lemma dim_eq_of_gram_fixedPoints_of_irreducible_TP
   have hσA_scalar : σA = cA • (1 : Matrix (Fin D₁) (Fin D₁) ℂ) := by
     have hYA_scalar' : SA * σA * SAᴴ = cA • (SA * SAᴴ) := by
       simpa only [hSA_mul] using hYA_eq
-    exact ungauge_scalar_of_conjugated_scalar SA σA cA hSA_u hYA_scalar'
+    exact Matrix.ungauge_scalar_of_conjugated_scalar SA σA cA hSA_u hYA_scalar'
   have hσB_scalar : σB = cB • (1 : Matrix (Fin D₂) (Fin D₂) ℂ) := by
     have hYB_scalar' : SB * σB * SBᴴ = cB • (SB * SBᴴ) := by
       simpa only [hSB_mul] using hYB_eq
-    exact ungauge_scalar_of_conjugated_scalar SB σB cB hSB_u hYB_scalar'
+    exact Matrix.ungauge_scalar_of_conjugated_scalar SB σB cB hSB_u hYB_scalar'
   have hcA_ne : cA ≠ 0 := by
     intro hcA
     apply hσA_ne
@@ -623,23 +588,23 @@ private lemma dim_eq_of_gram_fixedPoints_of_irreducible_TP
       simpa only [smul_eq_zero, Matrix.smul_mulVec, Matrix.one_mulVec] using h0
     exact (smul_eq_zero.mp this).resolve_left hcA_ne
   have h_D₂_le : D₂ ≤ D₁ := by
-    let f : (Fin D₂ → ℂ) →ₗ[ℂ] (Fin D₁ → ℂ) := Matrix.toLin' X'
+    let f : (Fin D₂ → ℂ) →ₗ[ℂ] (Fin D₁ → ℂ) := Matrix.mulVecLin X'
     have hf_inj : Function.Injective f := by
       intro u v huv
       have hsub : f (u - v) = 0 := by
         rw [map_sub, huv, sub_self]
-      exact sub_eq_zero.mp <| hXinj (u - v) (by simpa [f, Matrix.toLin'_apply] using hsub)
+      exact sub_eq_zero.mp <| hXinj (u - v) (by simpa [f, Matrix.mulVecLin_apply] using hsub)
     have hfinrank :
         Module.finrank ℂ (Fin D₂ → ℂ) ≤ Module.finrank ℂ (Fin D₁ → ℂ) :=
       LinearMap.finrank_le_finrank_of_injective hf_inj
     simpa [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] using hfinrank
   have h_D₁_le : D₁ ≤ D₂ := by
-    let f : (Fin D₁ → ℂ) →ₗ[ℂ] (Fin D₂ → ℂ) := Matrix.toLin' X'ᴴ
+    let f : (Fin D₁ → ℂ) →ₗ[ℂ] (Fin D₂ → ℂ) := Matrix.mulVecLin X'ᴴ
     have hf_inj : Function.Injective f := by
       intro u v huv
       have hsub : f (u - v) = 0 := by
         rw [map_sub, huv, sub_self]
-      exact sub_eq_zero.mp <| hXhinj (u - v) (by simpa [f, Matrix.toLin'_apply] using hsub)
+      exact sub_eq_zero.mp <| hXhinj (u - v) (by simpa [f, Matrix.mulVecLin_apply] using hsub)
     have hfinrank :
         Module.finrank ℂ (Fin D₁ → ℂ) ≤ Module.finrank ℂ (Fin D₂ → ℂ) :=
       LinearMap.finrank_le_finrank_of_injective hf_inj
@@ -712,7 +677,7 @@ theorem mixedMapSpectralRadius_lt_one_of_dim_ne_of_irreducible_TP
   have hμ_norm : ‖μ‖ = 1 := by
     have : (‖μ‖₊ : ℝ) = (1 : ℝ) := by
       exact_mod_cast hμ_nnn
-    simpa only [coe_nnnorm] using this
+    simpa only [coe_nnNorm] using this
   obtain ⟨X, hX_mem, hX_ne⟩ := hHas.exists_hasEigenvector
   have hFX : mixedMapLM A B X = μ • X :=
     (Module.End.mem_eigenspace_iff).1 hX_mem

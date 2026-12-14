@@ -29,11 +29,6 @@ theorem hermitianPart_conjTranspose (A : Matrix (Fin D) (Fin D) ℂ) :
   simp [hermitianPart, Matrix.conjTranspose_add, Matrix.conjTranspose_smul,
     add_comm]
 
-@[simp]
-theorem hermitianPart_isHermitian (A : Matrix (Fin D) (Fin D) ℂ) :
-    (hermitianPart A).IsHermitian :=
-  hermitianPart_conjTranspose A
-
 /-- Recenter a matrix to a Hermitian trace-one matrix by shifting its Hermitian part by a scalar
 multiple of the identity. -/
 noncomputable def hermitianTraceOnePart [NeZero D]
@@ -48,7 +43,7 @@ theorem hermitianTraceOnePart_isHermitian [NeZero D]
     (hermitianTraceOnePart A).IsHermitian := by
   classical
   dsimp [hermitianTraceOnePart]
-  refine hermitianPart_isHermitian A |>.add ?_
+  refine Matrix.IsHermitian.add (hermitianPart_conjTranspose A) ?_
   change (((↑((1 - (Matrix.trace (hermitianPart A)).re) / D) : ℂ) •
       (1 : Matrix (Fin D) (Fin D) ℂ))ᴴ =
     ((↑((1 - (Matrix.trace (hermitianPart A)).re) / D) : ℂ) •
