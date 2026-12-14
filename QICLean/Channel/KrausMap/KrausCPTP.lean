@@ -219,7 +219,7 @@ trace-preserving completely positive. -/
 theorem isKrausCPTP_of_isKrausCP_trace_preserving
     {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
     {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsKrausCP S)
-    (htrace : ∀ X, Matrix.trace (S X) = Matrix.trace X) : IsKrausCPTP S := by
+    (htrace : IsTracePreservingMap S) : IsKrausCPTP S := by
   obtain ⟨r, A, hA⟩ := hS
   refine ⟨r, A, hA, ?_⟩
   apply (Matrix.ext_iff_trace_mul_right).2

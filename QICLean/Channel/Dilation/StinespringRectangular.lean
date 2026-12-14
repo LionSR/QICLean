@@ -97,7 +97,7 @@ theorem exists_stinespringV_of_isKrausCP
     ∃ V : Matrix (Fin d' × Fin r) (Fin d) ℂ,
       (∀ A : Matrix (Fin d') (Fin d') ℂ,
         Matrix.traceAdjointMap T A = Vᴴ * stinespringPi (r := r) A * V) ∧
-      (Vᴴ * V = 1 ↔ ∀ X : Matrix (Fin d) (Fin d) ℂ, (T X).trace = X.trace) := by
+      (Vᴴ * V = 1 ↔ IsTracePreservingMap T) := by
   -- A minimal Kraus family has `rank(τ)` operators; zero-pad it to `r` operators.
   obtain ⟨K, hK⟩ := Channel.hasKrausCard_mono (Channel.hasKrausCard_choiRank_of_cp hT) hr
   refine ⟨stinespringV K, fun A => ?_, ?_⟩
@@ -129,7 +129,7 @@ theorem exists_stinespringV_schrodinger_of_isKrausCP
     ∃ V : Matrix (Fin d' × Fin r) (Fin d) ℂ,
       (∀ X : Matrix (Fin d) (Fin d) ℂ,
         T X = Matrix.traceRight (V * X * Vᴴ)) ∧
-      (Vᴴ * V = 1 ↔ ∀ X : Matrix (Fin d) (Fin d) ℂ, (T X).trace = X.trace) := by
+      (Vᴴ * V = 1 ↔ IsTracePreservingMap T) := by
   obtain ⟨K, hK⟩ :=
     Channel.hasKrausCard_mono (Channel.hasKrausCard_choiRank_of_cp hT) hr
   refine ⟨stinespringV K, ?_, ?_⟩
@@ -167,7 +167,7 @@ theorem exists_stinespringV_choiRank_of_isKrausCP
       (∀ A : Matrix (Fin d') (Fin d') ℂ,
         Matrix.traceAdjointMap T A =
           Vᴴ * stinespringPi (r := Channel.choiRank T) A * V) ∧
-      (Vᴴ * V = 1 ↔ ∀ X : Matrix (Fin d) (Fin d) ℂ, (T X).trace = X.trace) :=
+      (Vᴴ * V = 1 ↔ IsTracePreservingMap T) :=
   exists_stinespringV_of_isKrausCP hT le_rfl
 
 /-- **Least dilation dimension** (Wolf, Chapter 2, discussion after Theorem 2.2,
@@ -230,7 +230,7 @@ theorem exists_stinespringV_pairing_of_isKrausCP
     {r : ℕ} (hr : Channel.choiRank T ≤ r) :
     ∃ V : Matrix (Fin d' × Fin r) (Fin d) ℂ,
       (∀ A : Matrix (Fin d') (Fin d') ℂ, Tstar A = Vᴴ * stinespringPi (r := r) A * V) ∧
-      (Vᴴ * V = 1 ↔ ∀ X : Matrix (Fin d) (Fin d) ℂ, (T X).trace = X.trace) := by
+      (Vᴴ * V = 1 ↔ IsTracePreservingMap T) := by
   obtain ⟨V, hV, hViso⟩ := exists_stinespringV_of_isKrausCP hT hr
   refine ⟨V, fun A => ?_, hViso⟩
   -- The trace pairing determines the dual map uniquely.
@@ -252,7 +252,7 @@ theorem exists_stinespringV_pairing_choiRank_of_isKrausCP
     ∃ V : Matrix (Fin d' × Fin (Channel.choiRank T)) (Fin d) ℂ,
       (∀ A : Matrix (Fin d') (Fin d') ℂ,
         Tstar A = Vᴴ * stinespringPi (r := Channel.choiRank T) A * V) ∧
-      (Vᴴ * V = 1 ↔ ∀ X : Matrix (Fin d) (Fin d) ℂ, (T X).trace = X.trace) :=
+      (Vᴴ * V = 1 ↔ IsTracePreservingMap T) :=
   exists_stinespringV_pairing_of_isKrausCP hT hTstar le_rfl
 
 end ChoiRectangular
