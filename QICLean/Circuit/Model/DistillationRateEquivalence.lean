@@ -467,10 +467,10 @@ theorem isFiniteCopyUndistillable_bipartiteCopies {A B : Type} [Fintype A] [Fint
     IsFiniteCopyUndistillable (bipartiteCopies N ρ) := by
   cases N with
   | zero =>
-      apply isFiniteCopyUndistillable_of_partialTransposeFst_posSemidef
-      have h1 : Matrix.partialTransposeFst (bipartiteCopies 0 ρ) = bipartiteCopies 0 ρ := by
+      apply isFiniteCopyUndistillable_of_partialTransposeLeft_posSemidef
+      have h1 : Matrix.partialTransposeLeft (bipartiteCopies 0 ρ) = bipartiteCopies 0 ρ := by
         ext ⟨a, b⟩ ⟨a', b'⟩
-        simp [Matrix.partialTransposeFst_apply, bipartiteCopies_apply]
+        simp [Matrix.partialTransposeLeft_apply, bipartiteCopies_apply]
       rw [h1]
       exact bipartiteCopies_posSemidef 0 hρ
   | succ N =>
@@ -539,7 +539,7 @@ theorem exists_ppt_entangled_distillableEntanglement_superadditive_of_npt_undist
       (isFiniteCopyUndistillable_bipartiteCopies N hρ hundist)
   have h0_σ : distillableEntanglement P σ = 0 :=
     distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable hhi hσpsd hσtr
-      (isFiniteCopyUndistillable_of_partialTransposeFst_posSemidef hσppt)
+      (isFiniteCopyUndistillable_of_partialTransposeLeft_posSemidef hσppt)
   have hten_psd : (bipartiteTensor (bipartiteCopies N ρ) σ).PosSemidef :=
     bipartiteTensor_posSemidef hρN_psd hσpsd
   have hten_tr : (bipartiteTensor (bipartiteCopies N ρ) σ).trace = 1 := by
@@ -938,7 +938,7 @@ theorem exists_sameSpace_distillableEntanglement_nonconvex_of_npt_undistillable
     distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable hhi hρ₁_psd hρ₁_tr hρ₁_undist
   have h0_2 : distillableEntanglement P ρ₂ = 0 :=
     distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable hhi hρ₂_psd hρ₂_tr
-      (isFiniteCopyUndistillable_of_partialTransposeFst_posSemidef hρ₂_ppt)
+      (isFiniteCopyUndistillable_of_partialTransposeLeft_posSemidef hρ₂_ppt)
   have hpos : 0 < distillableEntanglement P mix :=
     (distillableEntanglement_pos_iff_isFiniteCopyDistillable_of_sandwiched hlo hhi
       hmix_psd hmix_tr).mpr ⟨2, hmix_dist2⟩

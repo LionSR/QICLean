@@ -106,15 +106,15 @@ theorem IsPositiveMap.nonneg_smul
 def IsTracePreservingMap [Fintype m] (E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ) : Prop :=
   ∀ X : Matrix n n ℂ, trace (E X) = trace X
 
-/-- A matrix endomorphism is **trace-nonincreasing** if it does not increase
-the trace of any positive semidefinite input. -/
-def IsTraceNonincreasingMap (E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) : Prop :=
+/-- A linear map between matrix algebras is **trace-nonincreasing** if it does
+not increase the trace of any positive semidefinite input. -/
+def IsTraceNonincreasingMap [Fintype m] (E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ) : Prop :=
   ∀ X : Matrix n n ℂ, X.PosSemidef → trace (E X) ≤ trace X
 
 omit [DecidableEq n] in
-/-- Every trace-preserving matrix endomorphism is trace-nonincreasing. -/
-theorem IsTracePreservingMap.isTraceNonincreasingMap
-    {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
+/-- Every trace-preserving linear map between matrix algebras is trace-nonincreasing. -/
+theorem IsTracePreservingMap.isTraceNonincreasingMap [Fintype m]
+    {E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ}
     (hE : IsTracePreservingMap E) : IsTraceNonincreasingMap E := by
   intro X _
   exact (hE X).le

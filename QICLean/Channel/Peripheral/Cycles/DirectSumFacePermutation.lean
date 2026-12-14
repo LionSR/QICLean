@@ -151,13 +151,6 @@ variable [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 variable {d : ι → ℕ} {e : κ → ℕ}
 variable [∀ i, NeZero (d i)] [∀ j, NeZero (e j)]
 
-/-- Positivity for a linear map between two finite direct sums of full matrix
-algebras. -/
-def IsPositiveBetweenDirectSums
-    (T : (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) →ₗ[ℂ]
-      (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ)) : Prop :=
-  ∀ A, (∀ i, (A i).PosSemidef) → ∀ j, (T A j).PosSemidef
-
 /-- The component from source block `i` to target block `j` of a linear map
 between finite matrix direct sums. -/
 def directSumBlockMap
@@ -176,10 +169,10 @@ omit [DecidableEq ι] [DecidableEq κ]
     [∀ i, NeZero (d i)] [∀ j, NeZero (e j)] in
 /-- A positive total-trace-preserving map sends direct-sum density states to
 direct-sum density states. -/
-theorem IsPositiveBetweenDirectSums.mapsTo_directSumDensityMatrices
+theorem IsPositiveDirectSumMap.mapsTo_directSumDensityMatrices
     {T : (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) →ₗ[ℂ]
       (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ)}
-    (hT : IsPositiveBetweenDirectSums T)
+    (hT : IsPositiveDirectSumMap T)
     (hTP : IsTracePreservingBetweenDirectSums T) :
     Set.MapsTo T (directSumDensityMatrices d) (directSumDensityMatrices e) := by
   intro A hA
@@ -194,8 +187,8 @@ theorem mapsTo_extremePoints_directSumDensityMatrices_of_mutualInverse
       (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ)}
     {S : (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ) →ₗ[ℂ]
       (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ)}
-    (hT : IsPositiveBetweenDirectSums T)
-    (hS : IsPositiveBetweenDirectSums S)
+    (hT : IsPositiveDirectSumMap T)
+    (hS : IsPositiveDirectSumMap S)
     (hTTP : IsTracePreservingBetweenDirectSums T)
     (hSTP : IsTracePreservingBetweenDirectSums S)
     (hST : S.comp T = LinearMap.id)
@@ -453,8 +446,8 @@ theorem exists_directSumFacePermutation_of_mutualInverse
       (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ)}
     {S : (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ) →ₗ[ℂ]
       (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ)}
-    (hT : IsPositiveBetweenDirectSums T)
-    (hS : IsPositiveBetweenDirectSums S)
+    (hT : IsPositiveDirectSumMap T)
+    (hS : IsPositiveDirectSumMap S)
     (hTTP : IsTracePreservingBetweenDirectSums T)
     (hSTP : IsTracePreservingBetweenDirectSums S)
     (hST : S.comp T = LinearMap.id)

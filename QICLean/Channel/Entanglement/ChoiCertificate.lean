@@ -32,8 +32,8 @@ This file connects unnormalized input-first rectangular Choi certificates
 * `Matrix.rectangularChoiLinearEquiv`, `Matrix.rectangularChoi_injective`,
   `Matrix.existsUnique_rectangularChoi_eq`: bijectivity of `Matrix.rectangularChoi`
   with inverse `Matrix.operatorSchmidtMap`.
-* `Matrix.partialTransposeFst`, `Matrix.rectangularChoi_comp_transpose`,
-  `Matrix.isCompletelyCopositiveMap_iff_partialTransposeFst_rectangularChoi_posSemidef`:
+* `Matrix.partialTransposeLeft`, `Matrix.rectangularChoi_comp_transpose`,
+  `Matrix.isCompletelyCopositiveMap_iff_partialTransposeLeft_rectangularChoi_posSemidef`:
   input partial transpose and complete copositivity characterization.
 * `Matrix.conjVecTensorId`, `Matrix.conjTranspose_conjVecTensorId_mul_mul`,
   `Matrix.PosSemidef.mul_eq_zero_iff_conjTranspose_mul_mul_eq_zero`,
@@ -221,10 +221,10 @@ the first-factor partial transpose of its unnormalized rectangular Choi matrix. 
 theorem Matrix.rectangularChoi_comp_transpose
     (Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) :
     Matrix.rectangularChoi (Φ.comp (Matrix.transposeLinearMapComplex α)) =
-      Matrix.partialTransposeFst (Matrix.rectangularChoi Φ) := by
+      Matrix.partialTransposeLeft (Matrix.rectangularChoi Φ) := by
   ext ⟨i, a⟩ ⟨j, b⟩
   rw [Matrix.rectangularChoi_apply, LinearMap.comp_apply,
-    Matrix.partialTransposeFst_apply, Matrix.rectangularChoi_apply]
+    Matrix.partialTransposeLeft_apply, Matrix.rectangularChoi_apply]
   have hsingle : (Matrix.single i j (1 : ℂ))ᵀ = Matrix.single j i (1 : ℂ) := by
     ext r s
     simp [Matrix.transpose_apply, Matrix.single_apply, and_comm]
@@ -233,22 +233,22 @@ theorem Matrix.rectangularChoi_comp_transpose
 
 /-- A rectangular linear map is completely copositive iff the input partial transpose of
 its unnormalized rectangular Choi matrix is positive semidefinite. -/
-theorem Matrix.isCompletelyCopositiveMap_iff_partialTransposeFst_rectangularChoi_posSemidef
+theorem Matrix.isCompletelyCopositiveMap_iff_partialTransposeLeft_rectangularChoi_posSemidef
     [DecidableEq β]
     (Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) :
     IsCompletelyCopositiveMap Φ ↔
-      (Matrix.partialTransposeFst (Matrix.rectangularChoi Φ)).PosSemidef := by
+      (Matrix.partialTransposeLeft (Matrix.rectangularChoi Φ)).PosSemidef := by
   unfold IsCompletelyCopositiveMap
   rw [Matrix.isKrausCP_iff_rectangularChoi_posSemidef, Matrix.rectangularChoi_comp_transpose]
 
 /-- The map `Matrix.operatorSchmidtMap Q` is completely copositive iff
-`Matrix.partialTransposeFst Q` is positive semidefinite. -/
+`Matrix.partialTransposeLeft Q` is positive semidefinite. -/
 theorem Matrix.isCompletelyCopositiveMap_operatorSchmidtMap_iff
     [DecidableEq β]
     (Q : Matrix (α × β) (α × β) ℂ) :
     IsCompletelyCopositiveMap (Matrix.operatorSchmidtMap Q) ↔
-      (Matrix.partialTransposeFst Q).PosSemidef := by
-  rw [Matrix.isCompletelyCopositiveMap_iff_partialTransposeFst_rectangularChoi_posSemidef,
+      (Matrix.partialTransposeLeft Q).PosSemidef := by
+  rw [Matrix.isCompletelyCopositiveMap_iff_partialTransposeLeft_rectangularChoi_posSemidef,
     Matrix.rectangularChoi_leftInverse_operatorSchmidtMap]
 
 end InputPartialTranspose
@@ -406,7 +406,7 @@ theorem operatorSchmidtMap_satisfies_reverseBlock_hypotheses
     {u : α → ℂ}
     (hadd : (Matrix.rectangularChoi C + Q).PosSemidef)
     (hsub : (Matrix.rectangularChoi C - Q).PosSemidef)
-    (hpt : (Matrix.partialTransposeFst Q).PosSemidef)
+    (hpt : (Matrix.partialTransposeLeft Q).PosSemidef)
     (hker : (Matrix.rectangularChoi C - Q) * Matrix.conjVecTensorId β u = 0) :
     let S := Matrix.operatorSchmidtMap Q
     Matrix.rectangularChoi S = Q ∧
@@ -444,7 +444,7 @@ theorem exists_map_of_choiCertificate
     {u : α → ℂ}
     (hadd : (Matrix.rectangularChoi C + Q).PosSemidef)
     (hsub : (Matrix.rectangularChoi C - Q).PosSemidef)
-    (hpt : (Matrix.partialTransposeFst Q).PosSemidef)
+    (hpt : (Matrix.partialTransposeLeft Q).PosSemidef)
     (hker : (Matrix.rectangularChoi C - Q) * Matrix.conjVecTensorId β u = 0) :
     ∃ S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ,
       Matrix.rectangularChoi S = Q ∧
@@ -464,7 +464,7 @@ theorem exists_map_of_choiCertificate_compression
     {u : α → ℂ}
     (hadd : (Matrix.rectangularChoi C + Q).PosSemidef)
     (hsub : (Matrix.rectangularChoi C - Q).PosSemidef)
-    (hpt : (Matrix.partialTransposeFst Q).PosSemidef)
+    (hpt : (Matrix.partialTransposeLeft Q).PosSemidef)
     (hcomp : (Matrix.conjVecTensorId β u)ᴴ * (Matrix.rectangularChoi C - Q) *
       Matrix.conjVecTensorId β u = 0) :
     ∃ S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ,
@@ -483,7 +483,7 @@ theorem reverseBlock_posSemidef_of_choiCertificate
     {Q : Matrix (α × β) (α × β) ℂ}
     {u v w : α → ℂ}
     (hsub : (Matrix.rectangularChoi C - Q).PosSemidef)
-    (hpt : (Matrix.partialTransposeFst Q).PosSemidef)
+    (hpt : (Matrix.partialTransposeLeft Q).PosSemidef)
     (hker : (Matrix.rectangularChoi C - Q) * Matrix.conjVecTensorId β u = 0)
     (hvw : v + w = u) :
     (Matrix.fromBlocks
@@ -521,7 +521,7 @@ theorem piTensorMap_reverseBlock_posSemidef_of_choiCertificate
     {u : (i : Fin N) → α i → ℂ}
     (hadd : ∀ i, (Matrix.rectangularChoi (C i) + Q i).PosSemidef)
     (hsub : ∀ i, (Matrix.rectangularChoi (C i) - Q i).PosSemidef)
-    (hpt : ∀ i, (Matrix.partialTransposeFst (Q i)).PosSemidef)
+    (hpt : ∀ i, (Matrix.partialTransposeLeft (Q i)).PosSemidef)
     (hker : ∀ i, (Matrix.rectangularChoi (C i) - Q i) * Matrix.conjVecTensorId (β i) (u i) = 0)
     {v w : ((i : Fin N) → α i) → ℂ}
     (hvw : v + w = fun x => ∏ i, u i (x i)) :
@@ -554,7 +554,7 @@ theorem piTensorMap_const_reverseBlock_posSemidef_of_choiCertificate
     {u : α → ℂ}
     (hadd : (Matrix.rectangularChoi C + Q).PosSemidef)
     (hsub : (Matrix.rectangularChoi C - Q).PosSemidef)
-    (hpt : (Matrix.partialTransposeFst Q).PosSemidef)
+    (hpt : (Matrix.partialTransposeLeft Q).PosSemidef)
     (hker : (Matrix.rectangularChoi C - Q) * Matrix.conjVecTensorId β u = 0)
     {v w : (Fin N → α) → ℂ}
     (hvw : v + w = fun x => ∏ i : Fin N, u (x i)) :
@@ -577,7 +577,7 @@ theorem piTensorMap_const_reverseBlock_posSemidef_of_choiCertificate_compression
     {u : α → ℂ}
     (hadd : (Matrix.rectangularChoi C + Q).PosSemidef)
     (hsub : (Matrix.rectangularChoi C - Q).PosSemidef)
-    (hpt : (Matrix.partialTransposeFst Q).PosSemidef)
+    (hpt : (Matrix.partialTransposeLeft Q).PosSemidef)
     (hcomp : (Matrix.conjVecTensorId β u)ᴴ * (Matrix.rectangularChoi C - Q) *
       Matrix.conjVecTensorId β u = 0)
     {v w : (Fin N → α) → ℂ}

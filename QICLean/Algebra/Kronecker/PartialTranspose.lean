@@ -75,69 +75,88 @@ variable {d d' : ℕ}
 
 /-! ## The partial transpose -/
 
-/-- **Partial transpose over the first factor** (`ρ^{T₁}`).  For a bipartite
-matrix `ρ` on `Fin d × Fin d'`, this transposes the first tensor factor while
-fixing the second:
+/-- **Partial transpose over the first factor** (`ρ^{T₁}`). For a bipartite
+matrix `ρ` on `α × β`, this transposes the first tensor factor while fixing
+the second:
 
   `(partialTransposeLeft ρ) (i, k) (j, l) = ρ (j, k) (i, l)`.
 
 This is Wolf's `ρ^{T₁} = (θ ⊗ id)(ρ)`, where `θ` is matrix transposition. -/
-def partialTransposeLeft (ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
-    Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ :=
+def partialTransposeLeft {R α β : Type*} (ρ : Matrix (α × β) (α × β) R) :
+    Matrix (α × β) (α × β) R :=
   fun p q => ρ (q.1, p.2) (p.1, q.2)
 
-/-- **Partial transpose over the second factor** (`ρ^{T₂}`).  For a bipartite
-matrix `ρ` on `Fin d × Fin d'`, this transposes the second tensor factor while
-fixing the first:
+/-- **Partial transpose over the second factor** (`ρ^{T₂}`). For a bipartite
+matrix `ρ` on `α × β`, this transposes the second tensor factor while fixing
+the first:
 
   `(partialTransposeRight ρ) (i, k) (j, l) = ρ (i, l) (j, k)`.
 
 This is Wolf's `ρ^{T₂} = (id ⊗ θ)(ρ)`. -/
-def partialTransposeRight (ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
-    Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ :=
+def partialTransposeRight {R α β : Type*} (ρ : Matrix (α × β) (α × β) R) :
+    Matrix (α × β) (α × β) R :=
   fun p q => ρ (p.1, q.2) (q.1, p.2)
 
-theorem partialTransposeLeft_apply (ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ)
-    (p q : Fin d × Fin d') :
+theorem partialTransposeLeft_apply {R α β : Type*} (ρ : Matrix (α × β) (α × β) R)
+    (p q : α × β) :
     partialTransposeLeft ρ p q = ρ (q.1, p.2) (p.1, q.2) := rfl
 
-theorem partialTransposeRight_apply (ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ)
-    (p q : Fin d × Fin d') :
+theorem partialTransposeRight_apply {R α β : Type*} (ρ : Matrix (α × β) (α × β) R)
+    (p q : α × β) :
     partialTransposeRight ρ p q = ρ (p.1, q.2) (q.1, p.2) := rfl
 
 /-! ### Basic algebraic rules -/
 
 /-- The first-factor partial transpose of the identity matrix is the identity matrix. -/
-theorem partialTransposeLeft_one (d d' : ℕ) :
-    partialTransposeLeft (1 : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) = 1 := by
+theorem partialTransposeLeft_one {R α β : Type*} [Zero R] [One R]
+    [DecidableEq α] [DecidableEq β] :
+    partialTransposeLeft (1 : Matrix (α × β) (α × β) R) = 1 := by
   ext p q
   simp only [partialTransposeLeft_apply, Matrix.one_apply, Prod.ext_iff]
   congr 1
   simp [eq_comm]
 
 /-- The first-factor partial transpose is additive. -/
-theorem partialTransposeLeft_add (A B : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
+@[simp]
+theorem partialTransposeLeft_add {R α β : Type*} [Add R]
+    (A B : Matrix (α × β) (α × β) R) :
     partialTransposeLeft (A + B) = partialTransposeLeft A + partialTransposeLeft B := by
   ext p q
-  simp [partialTransposeLeft_apply, Matrix.add_apply]
+  rfl
+
+/-- The first-factor partial transpose preserves subtraction. -/
+@[simp]
+theorem partialTransposeLeft_sub {R α β : Type*} [Sub R]
+    (A B : Matrix (α × β) (α × β) R) :
+    partialTransposeLeft (A - B) = partialTransposeLeft A - partialTransposeLeft B := by
+  ext p q
+  rfl
+
+/-- The first-factor partial transpose commutes with scalar multiplication. -/
+@[simp]
+theorem partialTransposeLeft_smul {S R α β : Type*} [SMul S R]
+    (c : S) (A : Matrix (α × β) (α × β) R) :
+    partialTransposeLeft (c • A) = c • partialTransposeLeft A := by
+  ext p q
+  rfl
 
 /-! ### Involution -/
 
 /-- The first-factor partial transpose is an involution: `(ρ^{T₁})^{T₁} = ρ`. -/
 @[simp]
-theorem partialTransposeLeft_partialTransposeLeft
-    (ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
+theorem partialTransposeLeft_partialTransposeLeft {R α β : Type*}
+    (ρ : Matrix (α × β) (α × β) R) :
     partialTransposeLeft (partialTransposeLeft ρ) = ρ := by
   ext p q
-  simp only [partialTransposeLeft_apply]
+  rfl
 
 /-- The second-factor partial transpose is an involution: `(ρ^{T₂})^{T₂} = ρ`. -/
 @[simp]
-theorem partialTransposeRight_partialTransposeRight
-    (ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
+theorem partialTransposeRight_partialTransposeRight {R α β : Type*}
+    (ρ : Matrix (α × β) (α × β) R) :
     partialTransposeRight (partialTransposeRight ρ) = ρ := by
   ext p q
-  simp only [partialTransposeRight_apply]
+  rfl
 
 /-! ### Action on Kronecker products -/
 
@@ -416,52 +435,3 @@ theorem partialTransposeLeft_omegaProj (d : ℕ) :
     exact Subsingleton.elim _ _
 
 end Matrix
-
-/-! ## Partial transpose on arbitrary product bases -/
-
-/-- Partial transpose over the first (input) tensor factor for arbitrary index types `α, β`:
-`(partialTransposeFst Q) (i, a) (j, b) = Q (j, a) (i, b)`. -/
-def Matrix.partialTransposeFst {R α β : Type*}
-    (Q : Matrix (α × β) (α × β) R) : Matrix (α × β) (α × β) R :=
-  fun p q => Q (q.1, p.2) (p.1, q.2)
-
-@[simp]
-theorem Matrix.partialTransposeFst_apply {R α β : Type*}
-    (Q : Matrix (α × β) (α × β) R) (p q : α × β) :
-    Matrix.partialTransposeFst Q p q = Q (q.1, p.2) (p.1, q.2) := rfl
-
-@[simp]
-theorem Matrix.partialTransposeFst_partialTransposeFst {R α β : Type*}
-    (Q : Matrix (α × β) (α × β) R) :
-    Matrix.partialTransposeFst (Matrix.partialTransposeFst Q) = Q := by
-  ext ⟨i, a⟩ ⟨j, b⟩
-  rfl
-
-@[simp]
-theorem Matrix.partialTransposeFst_add {R α β : Type*} [Add R]
-    (P Q : Matrix (α × β) (α × β) R) :
-    Matrix.partialTransposeFst (P + Q) =
-      Matrix.partialTransposeFst P + Matrix.partialTransposeFst Q := by
-  ext ⟨i, a⟩ ⟨j, b⟩
-  rfl
-
-@[simp]
-theorem Matrix.partialTransposeFst_sub {R α β : Type*} [Sub R]
-    (P Q : Matrix (α × β) (α × β) R) :
-    Matrix.partialTransposeFst (P - Q) =
-      Matrix.partialTransposeFst P - Matrix.partialTransposeFst Q := by
-  ext ⟨i, a⟩ ⟨j, b⟩
-  rfl
-
-@[simp]
-theorem Matrix.partialTransposeFst_smul {S R α β : Type*} [SMul S R]
-    (c : S) (Q : Matrix (α × β) (α × β) R) :
-    Matrix.partialTransposeFst (c • Q) = c • Matrix.partialTransposeFst Q := by
-  ext ⟨i, a⟩ ⟨j, b⟩
-  rfl
-
-/-- On `Fin d × Fin d'`, `Matrix.partialTransposeFst` coincides with
-`Matrix.partialTransposeLeft`. -/
-theorem Matrix.partialTransposeFst_eq_partialTransposeLeft {d d' : ℕ}
-    (Q : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
-    Matrix.partialTransposeFst Q = Matrix.partialTransposeLeft Q := rfl

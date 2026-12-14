@@ -225,12 +225,8 @@ theorem exists_peripheralDensityBlockFacePermutation
   let Tbar := Matrix.densityBlockDynamics e e₀ U hU sigma T
   let Sbar := Matrix.densityBlockDynamics e e₀ U hU sigma S
   let : ∀ k, NeZero (d k) := fun k ↦ ⟨Nat.ne_of_gt (hd k)⟩
-  have hTBetween : Matrix.IsPositiveBetweenDirectSums Tbar := by
-    exact hTPos
-  have hSBetween : Matrix.IsPositiveBetweenDirectSums Sbar := by
-    exact hSbarPos
   obtain ⟨F⟩ := Matrix.exists_directSumFacePermutation_of_mutualInverse
-    hTBetween hSBetween hTTP hSTPbar hST hTS
+    hTPos hSbarPos hTTP hSTPbar hST hTS
   have hDimension : ∀ j, d (F.blockEquiv.symm j) = d j := by
     intro j
     simpa only [Equiv.apply_symm_apply] using

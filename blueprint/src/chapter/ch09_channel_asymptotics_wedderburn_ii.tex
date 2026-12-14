@@ -599,7 +599,6 @@ equals the block algebra $\bigoplus_k\Id_{m_k}\otimes\MN{d_k}$.
     \lean{Matrix.directSumExtension}
     \lean{Matrix.directSumMapExtension}
     \lean{Matrix.directSumTraceAdjointMap}
-    \lean{Matrix.directSumTraceAdjointMapBetween}
     \leanok
     Let
     \begin{align}
@@ -709,16 +708,14 @@ present result.
 
 \begin{lemma}[Trace-adjoint laws for two finite sums of matrix algebras]%
     \label{lem:direct_sum_rectangular_trace_adjoint}
-    \lean{Matrix.sum_trace_directSumTraceAdjointMapBetween_mul}
-    \lean{Matrix.directSumTraceAdjointMapBetween_involutive}
-    \lean{Matrix.directSumTraceAdjointMapBetween_id}
-    \lean{Matrix.directSumTraceAdjointMapBetween_comp}
-    \lean{Matrix.directSumTraceAdjointMapBetween_self}
-    \lean{Matrix.IsTracePreservingBetweenDirectSums.directSumTraceAdjointMapBetween_one}
-    \lean{Matrix.traceAdjointMap_directSumMapExtension}
+    \lean{Matrix.sum_trace_directSumTraceAdjointMap_mul}
+    \lean{Matrix.directSumTraceAdjointMap_involutive}
+    \lean{Matrix.directSumTraceAdjointMap_id}
+    \lean{Matrix.directSumTraceAdjointMap_comp}
+    \lean{Matrix.IsTracePreservingBetweenDirectSums.directSumTraceAdjointMap_one}
     \lean{IsKrausCP.traceAdjointMap}
     \lean{Matrix.IsKrausDirectSumMap.map_posSemidef}
-    \lean{Matrix.IsKrausDirectSumMap.directSumTraceAdjointMapBetween}
+    \lean{Matrix.IsKrausDirectSumMap.directSumTraceAdjointMap}
     \leanok
     \uses{def:direct_sum_full_matrix_extension}
     For maps $T:\mathcal A\to\mathcal B$ and
@@ -766,7 +763,7 @@ present result.
 
 \begin{lemma}[Trace adjoint of a trace-preserving star isomorphism]
     \label{lem:direct_sum_trace_adjoint_star_equiv_inverse}
-    \lean{Matrix.directSumTraceAdjointMapBetween_starAlgEquiv_eq_symm}
+    \lean{Matrix.directSumTraceAdjointMap_starAlgEquiv_eq_symm}
     \leanok
     Let $\Phi:\mathcal A\simeq\mathcal B$ be a star-algebra isomorphism
     between finite products of full matrix algebras. If $\Phi$ preserves the

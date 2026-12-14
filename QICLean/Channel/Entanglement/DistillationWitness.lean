@@ -262,15 +262,15 @@ section KLCWitness
 theorem isPPT_bipartiteCopies_iff {A B : Type} [Fintype A] [Fintype B]
     {N : ℕ} (hN : 0 < N)
     {ρ : Matrix (A × B) (A × B) ℂ} (hρ : ρ.PosSemidef) (hρtr : 0 < ρ.trace.re) :
-    (Matrix.partialTransposeFst (bipartiteCopies N ρ)).PosSemidef ↔
-      (Matrix.partialTransposeFst ρ).PosSemidef := by
+    (Matrix.partialTransposeLeft (bipartiteCopies N ρ)).PosSemidef ↔
+      (Matrix.partialTransposeLeft ρ).PosSemidef := by
   classical
-  rw [partialTransposeFst_bipartiteCopies]
+  rw [partialTransposeLeft_bipartiteCopies]
   constructor
   · intro hNppt
     by_contra hnot
     obtain ⟨ψ, hψ⟩ :=
-      (not_posSemidef_iff_exists_quadForm_re_neg (partialTransposeFst_isHermitian hρ.1)).mp hnot
+      (not_posSemidef_iff_exists_quadForm_re_neg (partialTransposeLeft_isHermitian hρ.1)).mp hnot
     have hex_diag : ∃ p : A × B, 0 < (ρ p p).re := by
       by_contra hno
       push Not at hno
@@ -288,40 +288,40 @@ theorem isPPT_bipartiteCopies_iff {A B : Type} [Fintype A] [Fintype B]
       ψ (xA i₀, xB i₀) *
         ∏ k ∈ Finset.univ.erase i₀, if xA k = a₀ ∧ xB k = b₀ then 1 else 0
     have hquad :
-        star Φ ⬝ᵥ bipartiteCopies N (Matrix.partialTransposeFst ρ) *ᵥ Φ =
+        star Φ ⬝ᵥ bipartiteCopies N (Matrix.partialTransposeLeft ρ) *ᵥ Φ =
           (((ρ (a₀, b₀) (a₀, b₀)).re : ℂ) ^ (N - 1)) *
-            (star ψ ⬝ᵥ Matrix.partialTransposeFst ρ *ᵥ ψ) := by
+            (star ψ ⬝ᵥ Matrix.partialTransposeLeft ρ *ᵥ ψ) := by
       have hterm : ∀ x y : (Fin N → A) × (Fin N → B),
-          star (Φ x) * bipartiteCopies N (Matrix.partialTransposeFst ρ) x y * Φ y =
+          star (Φ x) * bipartiteCopies N (Matrix.partialTransposeLeft ρ) x y * Φ y =
             ∏ k : Fin N,
               if k = i₀ then
                 star (ψ (x.1 k, x.2 k)) *
-                  Matrix.partialTransposeFst ρ (x.1 k, x.2 k) (y.1 k, y.2 k) *
+                  Matrix.partialTransposeLeft ρ (x.1 k, x.2 k) (y.1 k, y.2 k) *
                   ψ (y.1 k, y.2 k)
               else
                 (if x.1 k = a₀ ∧ x.2 k = b₀ then 1 else 0) *
-                  Matrix.partialTransposeFst ρ (x.1 k, x.2 k) (y.1 k, y.2 k) *
+                  Matrix.partialTransposeLeft ρ (x.1 k, x.2 k) (y.1 k, y.2 k) *
                   (if y.1 k = a₀ ∧ y.2 k = b₀ then 1 else 0) := by
         rintro ⟨xA, xB⟩ ⟨yA, yB⟩
         rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i₀)]
         simp only [↓reduceIte, Φ, bipartiteCopies_apply, star_mul', star_prod]
         rw [← Finset.mul_prod_erase Finset.univ
-          (fun k => Matrix.partialTransposeFst ρ (xA k, xB k) (yA k, yB k))
+          (fun k => Matrix.partialTransposeLeft ρ (xA k, xB k) (yA k, yB k))
           (Finset.mem_univ i₀)]
         have hprod :
             (∏ k ∈ Finset.univ.erase i₀,
               star (if xA k = a₀ ∧ xB k = b₀ then (1 : ℂ) else 0)) *
             (∏ k ∈ Finset.univ.erase i₀,
-              Matrix.partialTransposeFst ρ (xA k, xB k) (yA k, yB k)) *
+              Matrix.partialTransposeLeft ρ (xA k, xB k) (yA k, yB k)) *
             (∏ k ∈ Finset.univ.erase i₀, if yA k = a₀ ∧ yB k = b₀ then 1 else 0) =
             ∏ k ∈ Finset.univ.erase i₀,
               if k = i₀ then
                 star (ψ (xA k, xB k)) *
-                  Matrix.partialTransposeFst ρ (xA k, xB k) (yA k, yB k) *
+                  Matrix.partialTransposeLeft ρ (xA k, xB k) (yA k, yB k) *
                   ψ (yA k, yB k)
               else
                 (if xA k = a₀ ∧ xB k = b₀ then 1 else 0) *
-                  Matrix.partialTransposeFst ρ (xA k, xB k) (yA k, yB k) *
+                  Matrix.partialTransposeLeft ρ (xA k, xB k) (yA k, yB k) *
                   (if yA k = a₀ ∧ yB k = b₀ then 1 else 0) := by
           rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
           refine Finset.prod_congr rfl fun k hk => ?_
@@ -332,27 +332,27 @@ theorem isPPT_bipartiteCopies_iff {A B : Type} [Fintype A] [Fintype B]
           star (ψ (xA i₀, xB i₀)) *
               (∏ k ∈ Finset.univ.erase i₀,
                 star (if xA k = a₀ ∧ xB k = b₀ then (1 : ℂ) else 0)) *
-              (Matrix.partialTransposeFst ρ (xA i₀, xB i₀) (yA i₀, yB i₀) *
+              (Matrix.partialTransposeLeft ρ (xA i₀, xB i₀) (yA i₀, yB i₀) *
                 ∏ k ∈ Finset.univ.erase i₀,
-                  Matrix.partialTransposeFst ρ (xA k, xB k) (yA k, yB k)) *
+                  Matrix.partialTransposeLeft ρ (xA k, xB k) (yA k, yB k)) *
               (ψ (yA i₀, yB i₀) *
                 ∏ k ∈ Finset.univ.erase i₀, if yA k = a₀ ∧ yB k = b₀ then 1 else 0)
             = (star (ψ (xA i₀, xB i₀)) *
-                Matrix.partialTransposeFst ρ (xA i₀, xB i₀) (yA i₀, yB i₀) *
+                Matrix.partialTransposeLeft ρ (xA i₀, xB i₀) (yA i₀, yB i₀) *
                 ψ (yA i₀, yB i₀)) *
               ((∏ k ∈ Finset.univ.erase i₀,
                   star (if xA k = a₀ ∧ xB k = b₀ then (1 : ℂ) else 0)) *
                 (∏ k ∈ Finset.univ.erase i₀,
-                  Matrix.partialTransposeFst ρ (xA k, xB k) (yA k, yB k)) *
+                  Matrix.partialTransposeLeft ρ (xA k, xB k) (yA k, yB k)) *
                 (∏ k ∈ Finset.univ.erase i₀,
                   if yA k = a₀ ∧ yB k = b₀ then 1 else 0)) := by ring
           _ = _ := by rw [hprod]
       let G : (k : Fin N) → ((A × B) × (A × B)) → ℂ := fun k pq =>
         if k = i₀ then
-          star (ψ pq.1) * Matrix.partialTransposeFst ρ pq.1 pq.2 * ψ pq.2
+          star (ψ pq.1) * Matrix.partialTransposeLeft ρ pq.1 pq.2 * ψ pq.2
         else
           (if pq.1.1 = a₀ ∧ pq.1.2 = b₀ then 1 else 0) *
-            Matrix.partialTransposeFst ρ pq.1 pq.2 *
+            Matrix.partialTransposeLeft ρ pq.1 pq.2 *
             (if pq.2.1 = a₀ ∧ pq.2.2 = b₀ then 1 else 0)
       let e : (((Fin N → A) × (Fin N → B)) × ((Fin N → A) × (Fin N → B))) ≃
           (Fin N → (A × B) × (A × B)) :=
@@ -363,7 +363,7 @@ theorem isPPT_bipartiteCopies_iff {A B : Type} [Fintype A] [Fintype B]
           left_inv := fun ⟨⟨_, _⟩, ⟨_, _⟩⟩ => rfl
           right_inv := fun _ => rfl }
       have hlhs :
-          star Φ ⬝ᵥ bipartiteCopies N (Matrix.partialTransposeFst ρ) *ᵥ Φ =
+          star Φ ⬝ᵥ bipartiteCopies N (Matrix.partialTransposeLeft ρ) *ᵥ Φ =
             ∑ p : Fin N → (A × B) × (A × B), ∏ k : Fin N, G k (p k) := by
         rw [← Fintype.sum_equiv e (fun xy => ∏ k : Fin N, G k (e xy k))
           (fun p => ∏ k : Fin N, G k (p k)) (fun _ => rfl)]
@@ -374,7 +374,7 @@ theorem isPPT_bipartiteCopies_iff {A B : Type} [Fintype A] [Fintype B]
         exact hterm x y
       rw [hlhs, ← Fintype.prod_sum G, ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i₀)]
       have hi₀_sum : ∑ pq : (A × B) × (A × B), G i₀ pq =
-          star ψ ⬝ᵥ Matrix.partialTransposeFst ρ *ᵥ ψ := by
+          star ψ ⬝ᵥ Matrix.partialTransposeLeft ρ *ᵥ ψ := by
         rw [Fintype.sum_prod_type]
         simp only [G, ↓reduceIte, dotProduct, Matrix.mulVec, Pi.star_apply, Finset.mul_sum]
         refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => by ring
@@ -386,7 +386,7 @@ theorem isPPT_bipartiteCopies_iff {A B : Type} [Fintype A] [Fintype B]
         · rw [Finset.sum_eq_single (a₀, b₀)]
           · dsimp only [G]
             simp only [hne, ↓reduceIte, and_self, one_mul, mul_one,
-              Matrix.partialTransposeFst_apply]
+              Matrix.partialTransposeLeft_apply]
             exact hdiag_eq
           · rintro ⟨q1, q2⟩ _ hq
             have : ¬(q1 = a₀ ∧ q2 = b₀) := fun ⟨h1, h2⟩ => hq (by rw [h1, h2])
@@ -401,11 +401,12 @@ theorem isPPT_bipartiteCopies_iff {A B : Type} [Fintype A] [Fintype B]
         · simp
       rw [hi₀_sum, Finset.prod_congr rfl hother, Finset.prod_const, Finset.card_erase_of_mem
         (Finset.mem_univ i₀), Finset.card_fin, mul_comm]
-    have hge : 0 ≤ (star Φ ⬝ᵥ bipartiteCopies N (Matrix.partialTransposeFst ρ) *ᵥ Φ).re :=
+    have hge :
+        0 ≤ (star Φ ⬝ᵥ bipartiteCopies N (Matrix.partialTransposeLeft ρ) *ᵥ Φ).re :=
       (Complex.le_def.mp ((Matrix.posSemidef_iff_dotProduct_mulVec.mp hNppt).2 Φ)).1
     rw [hquad, ← Complex.ofReal_pow, Complex.re_ofReal_mul] at hge
     have hneg_prod : ((ρ (a₀, b₀) (a₀, b₀)).re ^ (N - 1)) *
-        (star ψ ⬝ᵥ Matrix.partialTransposeFst ρ *ᵥ ψ).re < 0 :=
+        (star ψ ⬝ᵥ Matrix.partialTransposeLeft ρ *ᵥ ψ).re < 0 :=
       mul_neg_of_pos_of_neg (pow_pos hdiag _) hψ
     linarith
   · intro hppt
@@ -569,12 +570,12 @@ theorem klcWitnessCopies_posSemidef_iff_isPPT {dA dB : ℕ} {N : ℕ} (hN : 0 < 
       partialTransposeLeft ((bipartiteCopies N ρ).submatrix
         (Equiv.prodCongr (copiesFinEquiv N dA).symm (copiesFinEquiv N dB).symm)
         (Equiv.prodCongr (copiesFinEquiv N dA).symm (copiesFinEquiv N dB).symm)) =
-      (Matrix.partialTransposeFst (bipartiteCopies N ρ)).submatrix
+      (Matrix.partialTransposeLeft (bipartiteCopies N ρ)).submatrix
         (Equiv.prodCongr (copiesFinEquiv N dA).symm (copiesFinEquiv N dB).symm)
         (Equiv.prodCongr (copiesFinEquiv N dA).symm (copiesFinEquiv N dB).symm) := by
     ext ⟨i, j⟩ ⟨k, l⟩; rfl
   rw [hpt, Matrix.posSemidef_submatrix_equiv, isPPT_bipartiteCopies_iff hN hρ hρtr,
-    Matrix.partialTransposeFst_eq_partialTransposeLeft, Matrix.IsPPT]
+    Matrix.IsPPT]
 
 /-- For a positive semidefinite matrix `Q`, vanishing of `⟨w | Q | w⟩` implies `Q *ᵥ w = 0`. -/
 private theorem posSemidef_mulVec_eq_zero_of_quadForm_eq_zero {n : Type*} [Fintype n]
@@ -692,10 +693,9 @@ theorem klcWitness_isDecomposableWitness_iff_posSemidef {dA dB : ℕ}
           rw [hcalc, horth, zero_mul]
         rw [hswap0, mul_zero, zero_mul]
       have hR_nonneg : 0 ≤ star w ⬝ᵥ partialTransposeLeft R *ᵥ w := by
-        rw [← Matrix.partialTransposeFst_eq_partialTransposeLeft]
         change 0 ≤ star (Matrix.vecKronecker u v) ⬝ᵥ
-          Matrix.partialTransposeFst R *ᵥ Matrix.vecKronecker u v
-        rw [quadForm_partialTransposeFst_vecKronecker]
+          Matrix.partialTransposeLeft R *ᵥ Matrix.vecKronecker u v
+        rw [quadForm_partialTransposeLeft_vecKronecker]
         exact (Matrix.posSemidef_iff_dotProduct_mulVec.mp hR).2 _
       have hQ_nonneg : 0 ≤ star w ⬝ᵥ Q *ᵥ w :=
         (Matrix.posSemidef_iff_dotProduct_mulVec.mp hQ).2 w

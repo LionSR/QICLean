@@ -27,19 +27,18 @@ recorded in `https://sirui-lu.com/TNLean/paper-gaps/cpsv16_vertical_sector_inver
 relabeling and dimension matching of simple summands and their implementation
 by unitary conjugations.
 
-## Main definitions
-
-* `Matrix.directSumTraceAdjointMapBetween`: the trace adjoint of a map between
-  two finite sums of full matrix algebras.
-
 ## Main results
 
-* `Matrix.sum_trace_directSumTraceAdjointMapBetween_mul`: the defining trace
+* `Matrix.directSumTraceAdjointMap_involutive`: taking trace adjoints twice
+  recovers the original map.
+* `Matrix.directSumTraceAdjointMap_starAlgEquiv_eq_symm`: the trace adjoint of
+  a trace-preserving star-algebra equivalence is its inverse.
+* `Matrix.directSumTraceAdjointMap_id`: the adjoint of the identity is the
   identity.
-* `Matrix.directSumTraceAdjointMapBetween_comp`: adjoints reverse composition.
-* `Matrix.IsTracePreservingBetweenDirectSums.directSumTraceAdjointMapBetween_one`:
+* `Matrix.directSumTraceAdjointMap_comp`: adjoints reverse composition.
+* `Matrix.IsTracePreservingBetweenDirectSums.directSumTraceAdjointMap_one`:
   the adjoint of a trace-preserving map is unital.
-* `Matrix.IsKrausDirectSumMap.directSumTraceAdjointMapBetween`: the adjoint of a
+* `Matrix.IsKrausDirectSumMap.directSumTraceAdjointMap`: the adjoint of a
   completely positive direct-sum map is completely positive.
 -/
 
@@ -56,74 +55,6 @@ variable {n : ι → Type*} {m : κ → Type*} {p : τ → Type*}
 variable [∀ i, Fintype (n i)] [∀ i, DecidableEq (n i)]
 variable [∀ j, Fintype (m j)] [∀ j, DecidableEq (m j)]
 variable [∀ l, Fintype (p l)] [∀ l, DecidableEq (p l)]
-
-/-- The adjoint of a linear map between two finite sums of full matrix
-algebras, for the pairing given by the sum of the block trace pairings.
-
-It is obtained by embedding the codomain family block-diagonally, taking the
-full-matrix trace adjoint, and retaining the diagonal blocks in the domain.
-This is the preparatory adjoint construction for arXiv:1606.00608,
-Appendix C.4, lines 1995--2003. -/
-noncomputable def directSumTraceAdjointMapBetween
-    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
-      (∀ j, Matrix (m j) (m j) ℂ)) :
-    (∀ j, Matrix (m j) (m j) ℂ) →ₗ[ℂ]
-      (∀ i, Matrix (n i) (n i) ℂ) :=
-  directSumDiagonalCompression.comp
-    ((Matrix.traceAdjointMap (directSumMapExtension T)).comp
-      directSumDiagonalEmbedding)
-
-omit [Fintype ι] [DecidableEq ι] [(i : ι) → Fintype (n i)]
-    [(i : ι) → DecidableEq (n i)] [(j : κ) → DecidableEq (m j)] in
-/-- The rectangular direct-sum trace adjoint is diagonal compression after
-the full-matrix trace adjoint. -/
-@[simp]
-theorem directSumTraceAdjointMapBetween_apply
-    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
-      (∀ j, Matrix (m j) (m j) ℂ))
-    (A : ∀ j, Matrix (m j) (m j) ℂ) :
-    directSumTraceAdjointMapBetween T A =
-      directSumDiagonalCompression
-        (Matrix.traceAdjointMap (directSumMapExtension T)
-          (directSumDiagonalEmbedding A)) :=
-  rfl
-
-omit [DecidableEq ι] [(i : ι) → DecidableEq (n i)]
-    [(j : κ) → DecidableEq (m j)] in
-/-- The rectangular direct-sum trace adjoint satisfies its defining pairing:
-
-\[
-  \sum_i \operatorname{tr}(T^*(A)_i B_i)
-  = \sum_j \operatorname{tr}(A_j T(B)_j).
-\]
-
-This is the trace-pairing identity needed for the classification argument in
-arXiv:1606.00608, Appendix C.4, lines 1995--2003. -/
-theorem sum_trace_directSumTraceAdjointMapBetween_mul
-    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
-      (∀ j, Matrix (m j) (m j) ℂ))
-    (A : ∀ j, Matrix (m j) (m j) ℂ)
-    (B : ∀ i, Matrix (n i) (n i) ℂ) :
-    ∑ i, (directSumTraceAdjointMapBetween T A i * B i).trace =
-      ∑ j, (A j * T B j).trace := by
-  classical
-  calc
-    ∑ i, (directSumTraceAdjointMapBetween T A i * B i).trace =
-        (directSumDiagonalEmbedding (directSumTraceAdjointMapBetween T A) *
-          directSumDiagonalEmbedding B).trace :=
-      (trace_directSumDiagonalEmbedding_mul _ _).symm
-    _ = (Matrix.traceAdjointMap (directSumMapExtension T)
-          (directSumDiagonalEmbedding A) * directSumDiagonalEmbedding B).trace := by
-      rw [directSumTraceAdjointMapBetween_apply]
-      exact trace_embedding_compression_mul_embedding _ _
-    _ = (directSumDiagonalEmbedding A *
-          directSumMapExtension T (directSumDiagonalEmbedding B)).trace :=
-      Matrix.trace_traceAdjointMap_mul _ _ _
-    _ = (directSumDiagonalEmbedding A *
-          directSumDiagonalEmbedding (T B)).trace := by
-      rw [directSumMapExtension_apply, directSumDiagonalCompression_embedding]
-    _ = ∑ j, (A j * T B j).trace :=
-      trace_directSumDiagonalEmbedding_mul _ _
 
 omit [DecidableEq ι] [(i : ι) → DecidableEq (n i)] in
 private theorem eq_of_sum_trace_mul_eq
@@ -152,58 +83,59 @@ private theorem eq_of_sum_trace_mul_eq
       · simp
 
 omit [(i : ι) → DecidableEq (n i)] [(j : κ) → DecidableEq (m j)] in
-/-- Taking the rectangular trace adjoint twice recovers the original map.
+/-- Taking the direct-sum trace adjoint twice recovers the original map.
 
 This is the involutivity of the trace pairing used in the classification at
 CPSV16, arXiv:1606.00608, Appendix C.4, line 1997. -/
-theorem directSumTraceAdjointMapBetween_involutive
+theorem directSumTraceAdjointMap_involutive
     {T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
       (∀ j, Matrix (m j) (m j) ℂ)} :
-    directSumTraceAdjointMapBetween (directSumTraceAdjointMapBetween T) = T := by
+    directSumTraceAdjointMap (directSumTraceAdjointMap T) = T := by
   apply LinearMap.ext
   intro B
   apply eq_of_sum_trace_mul_eq
   intro X
   calc
-    ∑ j, (directSumTraceAdjointMapBetween
-          (directSumTraceAdjointMapBetween T) B j * X j).trace =
-        ∑ i, (B i * directSumTraceAdjointMapBetween T X i).trace :=
-      sum_trace_directSumTraceAdjointMapBetween_mul
-        (directSumTraceAdjointMapBetween T) B X
-    _ = ∑ i, (directSumTraceAdjointMapBetween T X i * B i).trace := by
+    ∑ j, (directSumTraceAdjointMap
+          (directSumTraceAdjointMap T) B j * X j).trace =
+        ∑ i, (B i * directSumTraceAdjointMap T X i).trace :=
+      sum_trace_directSumTraceAdjointMap_mul
+        (directSumTraceAdjointMap T) B X
+    _ = ∑ i, (directSumTraceAdjointMap T X i * B i).trace := by
       apply Finset.sum_congr rfl
       intro i _
       exact Matrix.trace_mul_comm _ _
     _ = ∑ j, (X j * T B j).trace :=
-      sum_trace_directSumTraceAdjointMapBetween_mul T X B
+      sum_trace_directSumTraceAdjointMap_mul T X B
     _ = ∑ j, (T B j * X j).trace := by
       apply Finset.sum_congr rfl
       intro j _
       exact Matrix.trace_mul_comm _ _
 
-omit [DecidableEq ι] in
+omit [DecidableEq ι] [(i : ι) → DecidableEq (n i)] [(j : κ) → DecidableEq (m j)] in
 /-- The trace adjoint of a trace-preserving star-algebra equivalence is its
 inverse.
 
 This is the trace-pairing passage from the adjoint star-algebra isomorphism to
 the original reversible map in CPSV16, arXiv:1606.00608, Appendix C.4,
 line 1997. -/
-theorem directSumTraceAdjointMapBetween_starAlgEquiv_eq_symm
+theorem directSumTraceAdjointMap_starAlgEquiv_eq_symm
     (E : (∀ i, Matrix (n i) (n i) ℂ) ≃⋆ₐ[ℂ]
       (∀ j, Matrix (m j) (m j) ℂ))
     (hE : IsTracePreservingBetweenDirectSums
       E.toAlgEquiv.toLinearEquiv.toLinearMap) :
-    directSumTraceAdjointMapBetween E.toAlgEquiv.toLinearEquiv.toLinearMap =
+    directSumTraceAdjointMap E.toAlgEquiv.toLinearEquiv.toLinearMap =
       E.symm.toAlgEquiv.toLinearEquiv.toLinearMap := by
+  classical
   apply LinearMap.ext
   intro A
   apply eq_of_sum_trace_mul_eq
   intro B
   calc
-    ∑ i, (directSumTraceAdjointMapBetween
+    ∑ i, (directSumTraceAdjointMap
         E.toAlgEquiv.toLinearEquiv.toLinearMap A i * B i).trace =
         ∑ j, (A j * E B j).trace :=
-      sum_trace_directSumTraceAdjointMapBetween_mul
+      sum_trace_directSumTraceAdjointMap_mul
         E.toAlgEquiv.toLinearEquiv.toLinearMap A B
     _ = ∑ j, (E (E.symm A * B) j).trace := by
       simp only [map_mul, E.apply_symm_apply, Pi.mul_apply]
@@ -213,8 +145,8 @@ theorem directSumTraceAdjointMapBetween_starAlgEquiv_eq_symm
 omit [(i : ι) → DecidableEq (n i)] in
 /-- The trace adjoint of the identity on a finite sum of matrix algebras is
 the identity. -/
-theorem directSumTraceAdjointMapBetween_id :
-    directSumTraceAdjointMapBetween
+theorem directSumTraceAdjointMap_id :
+    directSumTraceAdjointMap
         (LinearMap.id : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
           (∀ i, Matrix (n i) (n i) ℂ)) =
       LinearMap.id := by
@@ -222,7 +154,7 @@ theorem directSumTraceAdjointMapBetween_id :
   intro A
   apply eq_of_sum_trace_mul_eq
   intro B
-  simpa using sum_trace_directSumTraceAdjointMapBetween_mul
+  simpa using sum_trace_directSumTraceAdjointMap_mul
     (LinearMap.id : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
       (∀ i, Matrix (n i) (n i) ℂ)) A B
 
@@ -231,15 +163,15 @@ omit [Fintype ι] [DecidableEq ι] [(i : ι) → Fintype (n i)]
     [(j : κ) → DecidableEq (m j)] [(l : τ) → DecidableEq (p l)] in
 /-- Taking trace adjoints reverses the composition of maps between finite
 sums of matrix algebras. -/
-theorem directSumTraceAdjointMapBetween_comp
+theorem directSumTraceAdjointMap_comp
     [Finite ι] [∀ i, Finite (n i)]
     (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
       (∀ j, Matrix (m j) (m j) ℂ))
     (S : (∀ j, Matrix (m j) (m j) ℂ) →ₗ[ℂ]
       (∀ l, Matrix (p l) (p l) ℂ)) :
-    directSumTraceAdjointMapBetween (S.comp T) =
-      (directSumTraceAdjointMapBetween T).comp
-        (directSumTraceAdjointMapBetween S) := by
+    directSumTraceAdjointMap (S.comp T) =
+      (directSumTraceAdjointMap T).comp
+        (directSumTraceAdjointMap S) := by
   classical
   let := Fintype.ofFinite ι
   let (i : ι) := Fintype.ofFinite (n i)
@@ -248,25 +180,16 @@ theorem directSumTraceAdjointMapBetween_comp
   apply eq_of_sum_trace_mul_eq
   intro B
   calc
-    ∑ i, (directSumTraceAdjointMapBetween (S.comp T) A i * B i).trace =
+    ∑ i, (directSumTraceAdjointMap (S.comp T) A i * B i).trace =
         ∑ l, (A l * S (T B) l).trace :=
-      sum_trace_directSumTraceAdjointMapBetween_mul (S.comp T) A B
-    _ = ∑ j, (directSumTraceAdjointMapBetween S A j * T B j).trace :=
-      (sum_trace_directSumTraceAdjointMapBetween_mul S A (T B)).symm
-    _ = ∑ i, (directSumTraceAdjointMapBetween T
-          (directSumTraceAdjointMapBetween S A) i * B i).trace :=
-      (sum_trace_directSumTraceAdjointMapBetween_mul T _ B).symm
-    _ = ∑ i, (((directSumTraceAdjointMapBetween T).comp
-          (directSumTraceAdjointMapBetween S)) A i * B i).trace := rfl
-
-omit [(i : ι) → DecidableEq (n i)] in
-/-- For an endomorphism of one finite sum, the rectangular trace adjoint
-agrees with the previously defined endomorphism trace adjoint. -/
-theorem directSumTraceAdjointMapBetween_self
-    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
-      (∀ i, Matrix (n i) (n i) ℂ)) :
-    directSumTraceAdjointMapBetween T = directSumTraceAdjointMap T :=
-  rfl
+      sum_trace_directSumTraceAdjointMap_mul (S.comp T) A B
+    _ = ∑ j, (directSumTraceAdjointMap S A j * T B j).trace :=
+      (sum_trace_directSumTraceAdjointMap_mul S A (T B)).symm
+    _ = ∑ i, (directSumTraceAdjointMap T
+          (directSumTraceAdjointMap S A) i * B i).trace :=
+      (sum_trace_directSumTraceAdjointMap_mul T _ B).symm
+    _ = ∑ i, (((directSumTraceAdjointMap T).comp
+          (directSumTraceAdjointMap S)) A i * B i).trace := rfl
 
 omit [DecidableEq ι] in
 /-- The trace adjoint of a total-trace-preserving map between finite sums of
@@ -274,75 +197,21 @@ matrix algebras is unital.
 
 This is the Schrödinger--Heisenberg duality needed for the classification
 argument in arXiv:1606.00608, Appendix C.4, lines 1995--2003. -/
-theorem IsTracePreservingBetweenDirectSums.directSumTraceAdjointMapBetween_one
+theorem IsTracePreservingBetweenDirectSums.directSumTraceAdjointMap_one
     {T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
       (∀ j, Matrix (m j) (m j) ℂ)}
     (hT : IsTracePreservingBetweenDirectSums T) :
-    directSumTraceAdjointMapBetween T 1 = 1 := by
+    directSumTraceAdjointMap T 1 = 1 := by
+  classical
   apply eq_of_sum_trace_mul_eq
   intro B
   calc
-    ∑ i, (directSumTraceAdjointMapBetween T 1 i * B i).trace =
+    ∑ i, (directSumTraceAdjointMap T 1 i * B i).trace =
         ∑ j, ((1 : ∀ j, Matrix (m j) (m j) ℂ) j * T B j).trace :=
-      sum_trace_directSumTraceAdjointMapBetween_mul T 1 B
+      sum_trace_directSumTraceAdjointMap_mul T 1 B
     _ = ∑ j, (T B j).trace := by simp
     _ = ∑ i, (B i).trace := hT B
     _ = ∑ i, ((1 : ∀ i, Matrix (n i) (n i) ℂ) i * B i).trace := by simp
-
-omit [Fintype ι] [(i : ι) → Fintype (n i)]
-    [(i : ι) → DecidableEq (n i)] [(j : κ) → DecidableEq (m j)] in
-/-- Taking the full-matrix trace adjoint commutes with the rectangular
-canonical extension of a map between finite sums of matrix algebras. -/
-theorem traceAdjointMap_directSumMapExtension
-    [Finite ι] [∀ i, Finite (n i)]
-    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
-      (∀ j, Matrix (m j) (m j) ℂ)) :
-    Matrix.traceAdjointMap (directSumMapExtension T) =
-      directSumMapExtension (directSumTraceAdjointMapBetween T) := by
-  classical
-  let := Fintype.ofFinite ι
-  let (i : ι) := Fintype.ofFinite (n i)
-  apply LinearMap.ext
-  intro A
-  apply Matrix.ext_iff_trace_mul_right.mpr
-  intro B
-  calc
-    (Matrix.traceAdjointMap (directSumMapExtension T) A * B).trace =
-        (A * directSumMapExtension T B).trace :=
-      Matrix.trace_traceAdjointMap_mul _ _ _
-    _ = (A * directSumDiagonalEmbedding
-          (T (directSumDiagonalCompression B))).trace := rfl
-    _ = (directSumDiagonalEmbedding (directSumDiagonalCompression A) *
-          directSumDiagonalEmbedding
-            (T (directSumDiagonalCompression B))).trace :=
-      (trace_embedding_compression_mul_embedding _ _).symm
-    _ = ∑ j, (directSumDiagonalCompression A j *
-          T (directSumDiagonalCompression B) j).trace :=
-      trace_directSumDiagonalEmbedding_mul _ _
-    _ = ∑ i, (directSumTraceAdjointMapBetween T
-          (directSumDiagonalCompression A) i *
-            directSumDiagonalCompression B i).trace :=
-      (sum_trace_directSumTraceAdjointMapBetween_mul T _ _).symm
-    _ = ∑ i, (directSumDiagonalCompression B i *
-          directSumTraceAdjointMapBetween T
-            (directSumDiagonalCompression A) i).trace := by
-      apply Finset.sum_congr rfl
-      intro i _
-      exact Matrix.trace_mul_comm _ _
-    _ = (directSumDiagonalEmbedding (directSumDiagonalCompression B) *
-          directSumDiagonalEmbedding
-            (directSumTraceAdjointMapBetween T
-              (directSumDiagonalCompression A))).trace :=
-      (trace_directSumDiagonalEmbedding_mul _ _).symm
-    _ = (B * directSumDiagonalEmbedding
-          (directSumTraceAdjointMapBetween T
-            (directSumDiagonalCompression A))).trace :=
-      trace_embedding_compression_mul_embedding _ _
-    _ = (directSumDiagonalEmbedding
-          (directSumTraceAdjointMapBetween T
-            (directSumDiagonalCompression A)) * B).trace :=
-      Matrix.trace_mul_comm _ _
-    _ = (directSumMapExtension (directSumTraceAdjointMapBetween T) A * B).trace := rfl
 
 /-- The trace adjoint of a completely positive map between finite sums of
 full matrix algebras is completely positive.
@@ -351,12 +220,14 @@ At the full-matrix level, a Kraus family \(K_a\) for the original map gives
 the Kraus family \(K_a^*\) for its trace adjoint. This is the complete-
 positivity passage needed for the classification argument in arXiv:1606.00608,
 Appendix C.4, lines 1995--2003. -/
-theorem IsKrausDirectSumMap.directSumTraceAdjointMapBetween
+theorem IsKrausDirectSumMap.directSumTraceAdjointMap
     {T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
       (∀ j, Matrix (m j) (m j) ℂ)}
     (hT : IsKrausDirectSumMap T) :
-    IsKrausDirectSumMap (directSumTraceAdjointMapBetween T) := by
-  rw [IsKrausDirectSumMap, ← traceAdjointMap_directSumMapExtension]
-  exact IsKrausCP.traceAdjointMap (S := directSumMapExtension T) hT
+    IsKrausDirectSumMap (Matrix.directSumTraceAdjointMap T) := by
+  rw [IsKrausDirectSumMap]
+  change IsKrausCP (directSumExtension (Matrix.directSumTraceAdjointMap T))
+  rw [← traceAdjointMap_directSumExtension]
+  exact IsKrausCP.traceAdjointMap (S := directSumExtension T) hT
 
 end Matrix
