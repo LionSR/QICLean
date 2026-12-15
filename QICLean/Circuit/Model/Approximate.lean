@@ -67,20 +67,6 @@ namespace QuantumCircuit
 
 variable {S : Type} [Fintype S] [DecidableEq S]
 
-/-- Composing two approximate conversions adds their trace-norm errors whenever the second map
-is trace-norm contractive. -/
-theorem traceNorm_comp_sub_le {α β γ : Type*}
-    [Fintype β] [Fintype γ] [DecidableEq β] [DecidableEq γ]
-    {Φ₁ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} {Φ₂ : Matrix β β ℂ →ₗ[ℂ] Matrix γ γ ℂ}
-    {ρ : Matrix α α ℂ} {σ : Matrix β β ℂ} {τ : Matrix γ γ ℂ} {ε₁ ε₂ : ℝ}
-    (hΦ₂ : ∀ A, traceNorm (Φ₂ A) ≤ traceNorm A)
-    (h₁ : traceNorm (Φ₁ ρ - σ) ≤ ε₁)
-    (h₂ : traceNorm (Φ₂ σ - τ) ≤ ε₂) :
-    traceNorm ((Φ₂ ∘ₗ Φ₁) ρ - τ) ≤ ε₁ + ε₂ := by
-  have h : Φ₂ (Φ₁ ρ) - τ = Φ₂ (Φ₁ ρ - σ) + (Φ₂ σ - τ) := by rw [map_sub]; abel
-  rw [LinearMap.comp_apply, h]
-  exact (traceNorm_add_le _ _).trans (add_le_add ((hΦ₂ _).trans h₁) h₂)
-
 /-- Generic approximate conversion: some channel `Φ` in class `P` sends `ρ` within trace norm `ε`
 of `σ`. -/
 def IsApproxConversionBy {X Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]

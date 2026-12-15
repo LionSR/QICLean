@@ -220,6 +220,21 @@ theorem traceNorm_add_le (A B : Matrix m n ℂ) :
     (norm_trace_conjTranspose_mul_le_traceNorm A U hU)
     (norm_trace_conjTranspose_mul_le_traceNorm B U hU))
 
+omit [Fintype m] [Fintype n] [DecidableEq n] in
+/-- Composing two approximate conversions adds their trace-norm errors whenever the second map
+is trace-norm contractive. -/
+theorem traceNorm_comp_sub_le {α β γ : Type*}
+    [Fintype β] [Fintype γ] [DecidableEq β] [DecidableEq γ]
+    {Φ₁ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} {Φ₂ : Matrix β β ℂ →ₗ[ℂ] Matrix γ γ ℂ}
+    {ρ : Matrix α α ℂ} {σ : Matrix β β ℂ} {τ : Matrix γ γ ℂ} {ε₁ ε₂ : ℝ}
+    (hΦ₂ : ∀ A, traceNorm (Φ₂ A) ≤ traceNorm A)
+    (h₁ : traceNorm (Φ₁ ρ - σ) ≤ ε₁)
+    (h₂ : traceNorm (Φ₂ σ - τ) ≤ ε₂) :
+    traceNorm ((Φ₂ ∘ₗ Φ₁) ρ - τ) ≤ ε₁ + ε₂ := by
+  have h : Φ₂ (Φ₁ ρ) - τ = Φ₂ (Φ₁ ρ - σ) + (Φ₂ σ - τ) := by rw [map_sub]; abel
+  rw [LinearMap.comp_apply, h]
+  exact (traceNorm_add_le _ _).trans (add_le_add ((hΦ₂ _).trans h₁) h₂)
+
 /-- A finite rectangular matrix sum is bounded by the sum of its trace norms.
 The empty sum has no exceptional case. Source: Theorem 5.2,
 `eq:compression-total-error`. -/
