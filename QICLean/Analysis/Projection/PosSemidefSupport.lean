@@ -63,7 +63,7 @@ theorem eigenvectorUnitary_indicator_idem (hA : A.IsHermitian) (S : Finset n) :
   set U := (hA.eigenvectorUnitary : Matrix n n ℂ)
   set W := Matrix.diagonal (fun i => if i ∈ S then (1 : ℂ) else 0) with hW
   have hU : (star U) * U = 1 := by
-    have := (hA.eigenvectorUnitary).2
+    have := (hA.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff'] at this
     exact this
   have hWW : W * W = W := by
@@ -82,7 +82,7 @@ theorem eigenvectorUnitary_indicator_trace (hA : A.IsHermitian) (S : Finset n) :
       (star (hA.eigenvectorUnitary : Matrix n n ℂ))) = (S.card : ℂ) := by
   set U := (hA.eigenvectorUnitary : Matrix n n ℂ)
   have hU : (star U) * U = 1 := by
-    have := (hA.eigenvectorUnitary).2
+    have := (hA.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff'] at this
     exact this
   rw [Matrix.trace_mul_cycle, hU, Matrix.one_mul, Matrix.trace_diagonal]
@@ -130,7 +130,7 @@ theorem supportProj_mul_self (hA : A.IsHermitian) : hA.supportProj * A = A := by
   rw [Unitary.conjStarAlgAut_apply] at hspec
   set D := Matrix.diagonal ((RCLike.ofReal ∘ hA.eigenvalues : n → ℂ)) with hD
   have hU : (star U) * U = 1 := by
-    have := (hA.eigenvectorUnitary).2
+    have := (hA.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff'] at this; exact this
   set g := Matrix.diagonal (fun i => if hA.eigenvalues i ≠ 0 then (1 : ℂ) else 0) with hg
   change (U * g * star U) * A = A
@@ -201,7 +201,7 @@ theorem eigenvalues_sq_eq_self_of_idem (hA : A.IsHermitian) (hAi : A * A = A) (j
   rw [Unitary.conjStarAlgAut_apply] at hspec
   set D := Matrix.diagonal ((RCLike.ofReal ∘ hA.eigenvalues : n → ℂ)) with hD
   have hU : (star U) * U = 1 := by
-    have := (hA.eigenvectorUnitary).2
+    have := (hA.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff'] at this; exact this
   have hconj : ∀ M : Matrix n n ℂ, star U * (U * M * star U) * U = M := by
     intro M
@@ -397,6 +397,14 @@ variable {D : ℕ} {ρ : Matrix (Fin D) (Fin D) ℂ}
 theorem isOrthogonalProjection_supportProj (hρ : ρ.PosSemidef) :
     IsOrthogonalProjection hρ.supportProj :=
   ⟨hρ.supportProj_isHermitian, hρ.supportProj_idem⟩
+
+/-- The matrix rank of the support projection equals the rank of the underlying matrix. -/
+theorem supportProj_rank (hρ : ρ.PosSemidef) : hρ.supportProj.rank = ρ.rank := by
+  have hrank : (hρ.supportProj.rank : ℝ) = (hρ.supportProj.trace).re :=
+    hρ.supportProj_isHermitian.rank_eq_trace_re_of_idem hρ.supportProj_idem
+  have hnat : (hρ.supportProj.rank : ℝ) = (ρ.rank : ℝ) := by
+    simpa only [hρ.supportProj_trace, Complex.natCast_re] using hrank
+  exact Nat.cast_injective hnat
 
 end Matrix.PosSemidef
 

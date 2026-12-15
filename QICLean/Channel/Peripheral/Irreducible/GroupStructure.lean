@@ -197,7 +197,7 @@ theorem peripheral_eigenvalues_closed_under_mul
   -- Get unitary eigenvectors U_α and U_β from the abstract Schwarz theorem.
   have hOne : Kraus.mapLM K 1 = 1 := by
     simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital K hUnital
-  have hS : IsSchwarzMap (Kraus.mapLM K) := KadisonSchwarz.mapLM_isSchwarzMap K hUnital
+  have hS : IsSchwarzMap (Kraus.mapLM K) := Kraus.mapLM_isSchwarzMap K hUnital
   obtain ⟨Uα, hUα⟩ := SchwarzMap.exists_peripheral_unitary (Kraus.mapLM K)
     (Kraus.isPositiveMap_mapLM K) hOne hS hIrr hα
   obtain ⟨Uβ, hUβ⟩ := SchwarzMap.exists_peripheral_unitary (Kraus.mapLM K)
@@ -275,7 +275,7 @@ theorem peripheral_eigenvalues_closed_under_inv
     obtain ⟨Uα, hUα⟩ := SchwarzMap.exists_peripheral_unitary (Kraus.mapLM K)
       (Kraus.isPositiveMap_mapLM K)
       (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital K hUnital)
-      (KadisonSchwarz.mapLM_isSchwarzMap K hUnital) hIrr hα
+      (Kraus.mapLM_isSchwarzMap K hUnital) hIrr hα
     -- E(Uα†) = (E(Uα))† = (α · Uα)† = α' · Uα† = α⁻¹ · Uα†
     have hUα_map : Kraus.map K (Uα : MatrixAlg D) = α • (Uα : MatrixAlg D) := by
       simpa [Kraus.map, Kraus.mapLM_apply, Kraus.map_apply] using hUα
@@ -524,7 +524,7 @@ theorem peripheral_eigenvalue_multiplicity_one
       (Module.End.eigenspace (Kraus.mapLM K) γ) = 1 := by
   classical
   set E := Kraus.mapLM K
-  have hS : IsSchwarzMap E := KadisonSchwarz.mapLM_isSchwarzMap K hUnital
+  have hS : IsSchwarzMap E := Kraus.mapLM_isSchwarzMap K hUnital
   obtain ⟨U, hU_eig⟩ := SchwarzMap.exists_peripheral_unitary E
     (Kraus.isPositiveMap_mapLM K)
     (by simpa only [E, Kraus.mapLM_apply] using Kraus.map_one_of_isUnital K hUnital)

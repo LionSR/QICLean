@@ -92,8 +92,8 @@ private theorem
     (E := Matrix (Fin D) (Fin D) ℂ) T hbounded 1
   obtain ⟨hρ, hρfixed, hMaxSupport⟩ :=
     hT.exists_maximalSupport_fixedPoint_of_hasBoundedOrbits hbounded
-  let Q := stationaryProj hρ
-  have hQidem : Q * Q = Q := (isOrthogonalProjection_stationaryProj hρ).2
+  let Q := hρ.supportProj
+  have hQidem : Q * Q = Q := (hρ.isOrthogonalProjection_supportProj).2
   have hVsupport (j : J) : Q * V j * Q = V j := hMaxSupport _ (hFixed j)
   have hVleft (j : J) : Q * V j = V j := by
     calc

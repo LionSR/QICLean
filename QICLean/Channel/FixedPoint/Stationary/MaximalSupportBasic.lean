@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
-import QICLean.Channel.FixedPoint.Stationary.StationaryProjection
+import QICLean.Analysis.Projection.PosSemidefSupport
 import QICLean.Channel.Schwarz.PositiveMapProperties
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
@@ -52,14 +52,14 @@ semidefinite matrices $P$ and $\rho$, if $P\preceq c\rho$, then the support
 projection $Q$ of $\rho$ absorbs $P$ on both sides. -/
 theorem stationaryProj_absorb_of_le_smul {ρ P : Mat} (hρ : ρ.PosSemidef)
     (hP : P.PosSemidef) (c : ℂ) (hle : P ≤ c • ρ) :
-    stationaryProj hρ * P = P ∧ P * stationaryProj hρ = P := by
-  set Q : Mat := stationaryProj hρ
-  have hQproj : IsOrthogonalProjection Q := isOrthogonalProjection_stationaryProj hρ
+    hρ.supportProj * P = P ∧ P * hρ.supportProj = P := by
+  set Q : Mat := hρ.supportProj
+  have hQproj : IsOrthogonalProjection Q := hρ.isOrthogonalProjection_supportProj
   have hQherm : Qᴴ = Q := hQproj.1.eq
   have h1Q : (1 - Q)ᴴ = 1 - Q := by
     rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hQherm]
   have hQρ : Q * ρ = ρ := by
-    simpa [Q] using stationaryProj_mul hρ
+    simpa [Q] using hρ.supportProj_mul_self
   have hρzero : (1 - Q) * (c • ρ) * (1 - Q) = 0 := by
     have h : (1 - Q) * ρ = 0 := by
       rw [Matrix.sub_mul, Matrix.one_mul, hQρ, sub_self]
@@ -118,7 +118,7 @@ theorem stationaryProj_absorb_of_le_smul {ρ P : Mat} (hρ : ρ.PosSemidef)
 positive semidefinite matrices, the support projection of $\rho$ absorbs $P$. -/
 theorem stationaryProj_absorb_of_le {ρ P : Mat} (hρ : ρ.PosSemidef)
     (hP : P.PosSemidef) (hle : P ≤ ρ) :
-    stationaryProj hρ * P = P ∧ P * stationaryProj hρ = P := by
+    hρ.supportProj * P = P ∧ P * hρ.supportProj = P := by
   simpa using stationaryProj_absorb_of_le_smul hρ hP 1 (by simpa using hle)
 
 end Kraus
@@ -142,7 +142,7 @@ theorem exists_maximalSupport_fixedPoint_of_hasBoundedOrbits
     let ρ₀ := LinearMap.meanErgodicProjection (𝕜 := ℂ)
       (E := Matrix (Fin D) (Fin D) ℂ) T hbounded 1
     ∃ hρ₀ : ρ₀.PosSemidef, T ρ₀ = ρ₀ ∧
-      ∀ X, T X = X → stationaryProj hρ₀ * X * stationaryProj hρ₀ = X := by
+      ∀ X, T X = X → hρ₀.supportProj * X * hρ₀.supportProj = X := by
   classical
   dsimp only
   let P := LinearMap.meanErgodicProjection (𝕜 := ℂ)
@@ -174,14 +174,14 @@ theorem exists_maximalSupport_fixedPoint_of_hasBoundedOrbits
         change (A.trace • ρ₀ - P A).PosSemidef at himage
         exact sub_nonneg.mp himage.nonneg
       have hsupported (A : Matrix (Fin D) (Fin D) ℂ) (hA : A.PosSemidef) :
-          stationaryProj hρ₀psd * P A * stationaryProj hρ₀psd = P A := by
+          hρ₀psd.supportProj * P A * hρ₀psd.supportProj = P A := by
         have hPA : (P A).PosSemidef := hPpos A hA
         obtain ⟨hQA, hAQ⟩ := stationaryProj_absorb_of_le_smul
           hρ₀psd hPA A.trace (hbound A hA)
         rw [Matrix.mul_assoc, hAQ, hQA]
       have hHermitianSupport (H : Matrix (Fin D) (Fin D) ℂ)
           (hH : H.IsHermitian) (hHfix : T H = H) :
-          stationaryProj hρ₀psd * H * stationaryProj hρ₀psd = H := by
+          hρ₀psd.supportProj * H * hρ₀psd.supportProj = H := by
         let A : Matrix (Fin D) (Fin D) ℂ := H⁺
         let B : Matrix (Fin D) (Fin D) ℂ := H⁻
         have hA : A.PosSemidef :=
@@ -220,7 +220,7 @@ theorem exists_maximalSupport_fixedPoint
     let ρ₀ := LinearMap.meanErgodicProjection (𝕜 := ℂ)
       (E := Matrix (Fin D) (Fin D) ℂ) T hbounded 1
     ∃ hρ₀ : ρ₀.PosSemidef, T ρ₀ = ρ₀ ∧
-      ∀ X : Mat, T X = X → stationaryProj hρ₀ * X * stationaryProj hρ₀ = X := by
+      ∀ X : Mat, T X = X → hρ₀.supportProj * X * hρ₀.supportProj = X := by
   dsimp only
   exact hT.exists_maximalSupport_fixedPoint_of_hasBoundedOrbits
     (hT.hasBoundedOrbits_of_tracePreserving hTP)
@@ -266,7 +266,7 @@ theorem maximalSupport_of_maximalRank
     (hrhoMax : ∀ sigma : Mat, sigma.PosSemidef → sigma.trace = 1 →
       T sigma = sigma → sigma.rank ≤ rho.rank) :
     ∀ X : Mat, T X = X →
-      Kraus.stationaryProj hrho * X * Kraus.stationaryProj hrho = X := by
+      hrho.supportProj * X * hrho.supportProj = X := by
   classical
   let hbounded := hT.hasBoundedOrbits_of_tracePreserving hTP
   let rho0 := LinearMap.meanErgodicProjection
@@ -274,22 +274,22 @@ theorem maximalSupport_of_maximalRank
   obtain ⟨hrho0, hrho0Fix, hmax⟩ :
       ∃ hrho0 : rho0.PosSemidef, T rho0 = rho0 ∧
         ∀ X : Mat, T X = X →
-          Kraus.stationaryProj hrho0 * X * Kraus.stationaryProj hrho0 = X := by
+          hrho0.supportProj * X * hrho0.supportProj = X := by
     simpa only [rho0, hbounded] using hT.exists_maximalSupport_fixedPoint hTP
-  set Q0 : Mat := Kraus.stationaryProj hrho0
-  set P : Mat := Kraus.stationaryProj hrho
+  set Q0 : Mat := hrho0.supportProj
+  set P : Mat := hrho.supportProj
   have hQ0herm : Q0ᴴ = Q0 :=
-    (Kraus.isOrthogonalProjection_stationaryProj hrho0).1.eq
+    (hrho0.isOrthogonalProjection_supportProj).1.eq
   have hPherm : Pᴴ = P :=
-    (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+    (hrho.isOrthogonalProjection_supportProj).1.eq
   have hQ0idem : Q0 * Q0 = Q0 :=
-    (Kraus.isOrthogonalProjection_stationaryProj hrho0).2
+    (hrho0.isOrthogonalProjection_supportProj).2
   have hPidem : P * P = P :=
-    (Kraus.isOrthogonalProjection_stationaryProj hrho).2
+    (hrho.isOrthogonalProjection_supportProj).2
   rcases eq_or_ne rho0 0 with hrho0Zero | hrho0Ne
   · have hQ0zero : Q0 = 0 := by
       refine Matrix.ext_of_mulVec_single fun j ↦ ?_
-      rw [show Q0 = Kraus.stationaryProj hrho0 from rfl, Matrix.zero_mulVec]
+      rw [show Q0 = hrho0.supportProj from rfl, Matrix.zero_mulVec]
       exact hrho0.supportProj_mulVec_eq_zero_of_mulVec_eq_zero _ (by
         rw [hrho0Zero, Matrix.zero_mulVec])
     intro X hX
@@ -360,7 +360,7 @@ theorem maximalSupport_of_maximalRank
         rho.rank = (Q0 * rho * Q0).rank := by rw [hQ0rhoQ0]
         _ ≤ (Q0 * rho).rank := Matrix.rank_mul_le_left _ _
         _ ≤ Q0.rank := Matrix.rank_mul_le_left _ _
-        _ = rho0.rank := Kraus.rank_stationaryProj hrho0
+        _ = rho0.rank := hrho0.supportProj_rank
     have hrankEq : rho.rank = rho0.rank :=
       le_antisymm hrankUpper hrankLower
     have hrhoQ0 : rho * Q0 = rho := by
@@ -389,9 +389,9 @@ theorem maximalSupport_of_maximalRank
       rw [Matrix.conjTranspose_sub, hQ0herm, hPherm]
     have hRtrace : ((Q0 - P)ᴴ * (Q0 - P)).trace = 0 := by
       rw [hRstar, hR, Matrix.trace_sub,
-        show Q0 = Kraus.stationaryProj hrho0 from rfl,
-        show P = Kraus.stationaryProj hrho from rfl,
-        Kraus.trace_stationaryProj hrho0, Kraus.trace_stationaryProj hrho,
+        show Q0 = hrho0.supportProj from rfl,
+        show P = hrho.supportProj from rfl,
+        hrho0.supportProj_trace, hrho.supportProj_trace,
         hrankEq, sub_self]
     have hPeq : P = Q0 := by
       have h := Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp hRtrace

@@ -7,7 +7,6 @@ import QICLean.Channel.Irreducible.FixedPointUniqueness
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Peripheral.Spectrum.Spectrum
 import QICLean.Channel.Schwarz.Basic
-import QICLean.Channel.Schwarz.KadisonSchwarz
 
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -150,7 +149,7 @@ theorem peripheralEigenvalues_pow_mem_of_irreducible_unital_of_adjoint_fixedPoin
   -- Powers of `X` stay eigenvectors (abstract multiplicative-domain argument).
   have hXmd : X ∈ SchwarzMap.rightMultiplicativeDomain (Kraus.mapLM K) := by
     rw [SchwarzMap.mem_rightMultiplicativeDomain_iff _
-      (KadisonSchwarz.mapLM_isSchwarzMap K h_unital)]
+      (Kraus.mapLM_isSchwarzMap K h_unital)]
     simpa only [Kraus.mapLM_apply, Kraus.map_conjTranspose] using hKS
   have hpow_mapLM : Kraus.mapLM K (X ^ n) = μ ^ n • X ^ n := by
     clear hXpow_ne

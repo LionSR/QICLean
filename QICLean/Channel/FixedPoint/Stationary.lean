@@ -9,7 +9,6 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Channel.FixedPoint.Stationary
 
 import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
-import QICLean.Channel.FixedPoint.Stationary.StationaryProjection
 import QICLean.Channel.FixedPoint.Stationary.StationarySpan
 import QICLean.Channel.FixedPoint.Stationary.StationaryStates
 import QICLean.Channel.FixedPoint.Stationary.StationarySupportRestriction

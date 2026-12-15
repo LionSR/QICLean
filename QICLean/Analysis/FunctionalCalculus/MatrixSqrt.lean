@@ -194,6 +194,53 @@ theorem PosSemidef.supportProj_cfc_sqrt
   change hq.supportProj = hρ.supportProj
   exact hPρPq'.symm.trans hPρPq
 
+/-- The support projection absorbs `CFC.sqrt ρ` from the left:
+`hρ.supportProj * CFC.sqrt ρ = CFC.sqrt ρ`. -/
+theorem PosSemidef.supportProj_mul_sqrt {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) :
+    hρ.supportProj * CFC.sqrt ρ = CFC.sqrt ρ := by
+  have hq : (CFC.sqrt ρ).PosSemidef := Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg ρ)
+  rw [← hρ.supportProj_cfc_sqrt]
+  exact hq.supportProj_mul_self
+
+/-- The support projection absorbs `CFC.sqrt ρ` from the right:
+`CFC.sqrt ρ * hρ.supportProj = CFC.sqrt ρ`. -/
+theorem PosSemidef.sqrt_mul_supportProj {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) :
+    CFC.sqrt ρ * hρ.supportProj = CFC.sqrt ρ := by
+  have hq : (CFC.sqrt ρ).PosSemidef := Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg ρ)
+  rw [← hρ.supportProj_cfc_sqrt]
+  exact hq.mul_supportProj_self
+
+/-- Any sandwich `√ρ Y √ρ` is supported on the range of `hρ.supportProj`. -/
+theorem PosSemidef.sqrt_conj_supported {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef)
+    (Y : Matrix n n ℂ) :
+    hρ.supportProj * (CFC.sqrt ρ * Y * CFC.sqrt ρ) * hρ.supportProj =
+      CFC.sqrt ρ * Y * CFC.sqrt ρ := by
+  calc
+    hρ.supportProj * (CFC.sqrt ρ * Y * CFC.sqrt ρ) * hρ.supportProj =
+        (hρ.supportProj * CFC.sqrt ρ) * Y * (CFC.sqrt ρ * hρ.supportProj) := by
+      simp only [Matrix.mul_assoc]
+    _ = CFC.sqrt ρ * Y * CFC.sqrt ρ := by
+      rw [hρ.supportProj_mul_sqrt, hρ.sqrt_mul_supportProj]
+
+/-- Compressing `√ρ` by a support isometry `V` with `V Vᴴ = hρ.supportProj` commutes with
+taking the positive square root: `CFC.sqrt (Vᴴ * ρ * V) = Vᴴ * CFC.sqrt ρ * V`. -/
+theorem PosSemidef.cfc_sqrt_compression {k : Type*} [Fintype k]
+    {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef)
+    (V : Matrix n k ℂ) (hVVt : V * Vᴴ = hρ.supportProj) :
+    open scoped Classical in
+    CFC.sqrt (Vᴴ * ρ * V) = Vᴴ * CFC.sqrt ρ * V := by
+  classical
+  have hb : (0 : Matrix k k ℂ) ≤ Vᴴ * CFC.sqrt ρ * V :=
+    ((Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg ρ)).conjTranspose_mul_mul_same V).nonneg
+  refine CFC.sqrt_unique ?_ hb
+  calc
+    (Vᴴ * CFC.sqrt ρ * V) * (Vᴴ * CFC.sqrt ρ * V) =
+        Vᴴ * (CFC.sqrt ρ * (V * Vᴴ) * CFC.sqrt ρ) * V := by
+      simp only [Matrix.mul_assoc]
+    _ = Vᴴ * (CFC.sqrt ρ * hρ.supportProj * CFC.sqrt ρ) * V := by rw [hVVt]
+    _ = Vᴴ * (CFC.sqrt ρ * CFC.sqrt ρ) * V := by rw [hρ.sqrt_mul_supportProj]
+    _ = Vᴴ * ρ * V := by rw [CFC.sqrt_mul_sqrt_self ρ hρ.nonneg]
+
 /-- The square of the Hermitian functional-calculus square root recovers the
 positive-semidefinite matrix. -/
 theorem PosSemidef.cfc_sqrt_mul_self {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) :

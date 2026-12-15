@@ -53,12 +53,12 @@ theorem posDef_of_ker_subset_irreducible
     (hker : ∀ v : Fin D → ℂ, A *ᵥ v = 0 → (E A) *ᵥ v = 0) :
     A.PosDef := by
   classical
-  let Q : Matrix (Fin D) (Fin D) ℂ := Kraus.stationaryProj hA
+  let Q : Matrix (Fin D) (Fin D) ℂ := hA.supportProj
   have hQproj : IsOrthogonalProjection Q := by
-    simpa [Q] using Kraus.isOrthogonalProjection_stationaryProj hA
+    simpa [Q] using hA.isOrthogonalProjection_supportProj
   have hEA : (E A).PosSemidef := hE A hA
   have hEAQ : E A * Q = E A := by
-    simpa [Q, Kraus.stationaryProj, Matrix.PosSemidef.supportProj] using
+    simpa [Q, Matrix.PosSemidef.supportProj] using
       hA.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
   have hQEA : Q * E A = E A := by
     have hstar := congrArg Matrix.conjTranspose hEAQ
@@ -76,10 +76,10 @@ theorem posDef_of_ker_subset_irreducible
       hE hA (by simpa [Q] using hEAsupport) (by simpa [Q] using hcorner)
   have hQ_zero_or_one := hIrr Q hQproj hQinvariant
   have hQ_ne_zero : Q ≠ 0 := by
-    simpa [Q, Kraus.stationaryProj] using hA.supportProj_ne_zero_of_ne_zero hA_ne
+    simpa [Q] using hA.supportProj_ne_zero_of_ne_zero hA_ne
   have hQ_one : Q = 1 := hQ_zero_or_one.resolve_left hQ_ne_zero
   exact hA.posDef_of_supportProj_eq_one (by
-    simpa [Q, Kraus.stationaryProj] using hQ_one)
+    simpa [Q] using hQ_one)
 
 /-- Complete-positive specialization of `posDef_of_ker_subset_irreducible`.
 

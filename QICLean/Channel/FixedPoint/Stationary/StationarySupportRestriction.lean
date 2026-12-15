@@ -7,7 +7,7 @@ import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
 import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
-import QICLean.Channel.FixedPoint.Stationary.StationaryProjection
+import QICLean.Analysis.Projection.PosSemidefSupport
 import QICLean.Channel.Schwarz.TwoPositive
 import QICLean.Analysis.Support.Compression
 import QICLean.Analysis.Support.MarginalSupport
@@ -50,11 +50,11 @@ This is the finite-dimensional order estimate used in Wolf, Proposition 6.10:
 after compression to the support, the matrix is positive definite, so its least
 eigenvalue gives the required scalar. -/
 theorem exists_supportProj_le_smul {ρ : Mat} (hρ : ρ.PosSemidef) :
-    ∃ c : ℂ, 0 ≤ c ∧ Kraus.stationaryProj hρ ≤ c • ρ := by
+    ∃ c : ℂ, 0 ≤ c ∧ hρ.supportProj ≤ c • ρ := by
   classical
-  let Q : Mat := Kraus.stationaryProj hρ
+  let Q : Mat := hρ.supportProj
   have hQproj : IsOrthogonalProjection Q :=
-    Kraus.isOrthogonalProjection_stationaryProj hρ
+    hρ.isOrthogonalProjection_supportProj
   obtain ⟨n, V, hV, hVrange⟩ :=
     IsOrthogonalProjection.exists_range_isometry hQproj
   cases isEmpty_or_nonempty (Fin n) with
@@ -70,7 +70,7 @@ theorem exists_supportProj_le_smul {ρ : Mat} (hρ : ρ.PosSemidef) :
         have h := Matrix.PosSemidef.compression_on_support_posDef
           (D := D) (ρ := ρ) hρ (k := n) (V := Vᴴ)
           (by simpa [Matrix.conjTranspose_conjTranspose] using hV)
-          (by simpa [Q, Kraus.stationaryProj, Matrix.conjTranspose_conjTranspose]
+          (by simpa [Q, Matrix.conjTranspose_conjTranspose]
             using hVrange)
         simpa [σ, Matrix.conjTranspose_conjTranspose] using h
       let μ : ℝ := minEigenvalue hσpd.isHermitian
@@ -80,9 +80,9 @@ theorem exists_supportProj_le_smul {ρ : Mat} (hρ : ρ.PosSemidef) :
       have hambient := hσgap.mul_mul_conjTranspose_same V
       have hρsupport : Q * ρ * Q = ρ := by
         have hQρ : Q * ρ = ρ := by
-          simpa [Q] using Kraus.stationaryProj_mul hρ
+          simpa [Q] using hρ.supportProj_mul_self
         have hρQ : ρ * Q = ρ := by
-          simpa [Q] using Kraus.mul_stationaryProj hρ
+          simpa [Q] using hρ.mul_supportProj_self
         rw [hQρ, hρQ]
       have hσexpand : V * σ * Vᴴ = Q * ρ * Q := by
         calc
@@ -129,10 +129,10 @@ theorem map_posSemidef_supported_on_support_of_map
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     {ρ A : Mat} (hρ : ρ.PosSemidef)
     (hTρsupport :
-      Kraus.stationaryProj hρ * T ρ * Kraus.stationaryProj hρ = T ρ)
+      hρ.supportProj * T ρ * hρ.supportProj = T ρ)
     (hA : A.PosSemidef)
-    (hAsupport : Kraus.stationaryProj hρ * A * Kraus.stationaryProj hρ = A) :
-    Kraus.stationaryProj hρ * T A * Kraus.stationaryProj hρ = T A := by
+    (hAsupport : hρ.supportProj * A * hρ.supportProj = A) :
+    hρ.supportProj * T A * hρ.supportProj = T A := by
   classical
   cases isEmpty_or_nonempty (Fin D) with
   | inl hD =>
@@ -141,9 +141,9 @@ theorem map_posSemidef_supported_on_support_of_map
       simp [hAzero]
   | inr hD =>
       let := hD
-      let Q : Mat := Kraus.stationaryProj hρ
+      let Q : Mat := hρ.supportProj
       have hQproj : IsOrthogonalProjection Q :=
-        Kraus.isOrthogonalProjection_stationaryProj hρ
+        hρ.isOrthogonalProjection_supportProj
       obtain ⟨c, hc, hQcρ⟩ := exists_supportProj_le_smul hρ
       have hcρ_sub_Q : (c • ρ - Q).PosSemidef := by
         have hQcρ' : Q ≤ c • ρ := by simpa [Q] using hQcρ
@@ -205,10 +205,10 @@ theorem map_posSemidef_supported_on_fixedPoint_support
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     {ρ A : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)
     (hA : A.PosSemidef)
-    (hAsupport : Kraus.stationaryProj hρ * A * Kraus.stationaryProj hρ = A) :
-    Kraus.stationaryProj hρ * T A * Kraus.stationaryProj hρ = T A := by
+    (hAsupport : hρ.supportProj * A * hρ.supportProj = A) :
+    hρ.supportProj * T A * hρ.supportProj = T A := by
   apply map_posSemidef_supported_on_support_of_map hT hρ
-  · rw [hρfix, Kraus.stationaryProj_mul hρ, Kraus.mul_stationaryProj hρ]
+  · rw [hρfix, hρ.supportProj_mul_self, hρ.mul_supportProj_self]
   · exact hA
   · exact hAsupport
 
@@ -224,13 +224,13 @@ theorem map_supported_on_support_of_map
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     {ρ X : Mat} (hρ : ρ.PosSemidef)
     (hTρsupport :
-      Kraus.stationaryProj hρ * T ρ * Kraus.stationaryProj hρ = T ρ)
-    (hXsupport : Kraus.stationaryProj hρ * X * Kraus.stationaryProj hρ = X) :
-    Kraus.stationaryProj hρ * T X * Kraus.stationaryProj hρ = T X := by
+      hρ.supportProj * T ρ * hρ.supportProj = T ρ)
+    (hXsupport : hρ.supportProj * X * hρ.supportProj = X) :
+    hρ.supportProj * T X * hρ.supportProj = T X := by
   classical
-  let Q : Mat := Kraus.stationaryProj hρ
+  let Q : Mat := hρ.supportProj
   have hQproj : IsOrthogonalProjection Q :=
-    Kraus.isOrthogonalProjection_stationaryProj hρ
+    hρ.isOrthogonalProjection_supportProj
   obtain ⟨H₁, H₂, -, -, hH₁herm, hH₂herm, hXherm_decomp⟩ :=
     Matrix.exists_isHermitian_decomposition X
   let A₁p : Mat := Q * H₁⁺ * Q
@@ -315,12 +315,12 @@ theorem map_supported_on_projection_of_map_projection_supported
       _ = Q := by simpa only [Q] using hQW.symm
   have hQP_eq : Q = P := hPQ_eq_Q.symm.trans hPQ_eq_P
   have hTPsupport' :
-      Kraus.stationaryProj hPpsd * T P * Kraus.stationaryProj hPpsd = T P := by
-    simpa only [Kraus.stationaryProj, Q, hQP_eq] using hTPsupport
+      hPpsd.supportProj * T P * hPpsd.supportProj = T P := by
+    simpa only [Q, hQP_eq] using hTPsupport
   have hXsupport' :
-      Kraus.stationaryProj hPpsd * X * Kraus.stationaryProj hPpsd = X := by
-    simpa only [Kraus.stationaryProj, Q, hQP_eq] using hXsupport
-  simpa only [Kraus.stationaryProj, Q, hQP_eq] using
+      hPpsd.supportProj * X * hPpsd.supportProj = X := by
+    simpa only [Q, hQP_eq] using hXsupport
+  simpa only [Q, hQP_eq] using
     map_supported_on_support_of_map hT hPpsd hTPsupport' hXsupport'
 
 /-- If the positive matrix `T P` has zero trace on the orthogonal complement
@@ -355,10 +355,10 @@ Source: Wolf, “Restriction to full rank fixed points,” Eq. (6.52); local sou
 theorem map_supported_on_fixedPoint_support
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     {ρ X : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)
-    (hXsupport : Kraus.stationaryProj hρ * X * Kraus.stationaryProj hρ = X) :
-    Kraus.stationaryProj hρ * T X * Kraus.stationaryProj hρ = T X := by
+    (hXsupport : hρ.supportProj * X * hρ.supportProj = X) :
+    hρ.supportProj * T X * hρ.supportProj = T X := by
   apply map_supported_on_support_of_map hT hρ
-  · rw [hρfix, Kraus.stationaryProj_mul hρ, Kraus.mul_stationaryProj hρ]
+  · rw [hρfix, hρ.supportProj_mul_self, hρ.mul_supportProj_self]
   · exact hXsupport
 
 /-- A density matrix supported on an orthogonal projection is dominated by
@@ -445,12 +445,12 @@ theorem trace_one_sub_stationaryProj_mul_map_stationaryProj_eq_zero
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     (_hTP : IsTracePreservingMap T)
     {σ : Mat} (hσ : σ ∈ densityMatrices D) (hσfix : T σ = σ) :
-    let Q := Kraus.stationaryProj hσ.1
+    let Q := (hσ.1).supportProj
     Matrix.trace ((1 - Q) * T Q) = 0 := by
   dsimp only
-  let Q : Mat := Kraus.stationaryProj hσ.1
+  let Q : Mat := (hσ.1).supportProj
   have hQ : IsOrthogonalProjection Q :=
-    Kraus.isOrthogonalProjection_stationaryProj hσ.1
+    (hσ.1).isOrthogonalProjection_supportProj
   have hQpsd : Q.PosSemidef := isOrthogonalProjection_posSemidef hQ
   have hQsupport : Q * Q * Q = Q := by rw [hQ.2, hQ.2]
   have hTQsupport : Q * T Q * Q = T Q := by
@@ -476,13 +476,13 @@ theorem map_density_le_stationaryProj
     (hTP : IsTracePreservingMap T)
     {σ : Mat} (hσ : σ ∈ densityMatrices D) (hσfix : T σ = σ)
     {ρ : Mat} (hρ : ρ ∈ densityMatrices D)
-    (hρQ : ρ ≤ Kraus.stationaryProj hσ.1) :
-    T ρ ≤ Kraus.stationaryProj hσ.1 := by
-  let Q : Mat := Kraus.stationaryProj hσ.1
+    (hρQ : ρ ≤ (hσ.1).supportProj) :
+    T ρ ≤ (hσ.1).supportProj := by
+  let Q : Mat := (hσ.1).supportProj
   change T ρ ≤ Q
   let : Nonempty (Fin D) := Matrix.nonempty_of_trace_eq_one ρ hρ.2
   have hQ : IsOrthogonalProjection Q :=
-    Kraus.isOrthogonalProjection_stationaryProj hσ.1
+    (hσ.1).isOrthogonalProjection_supportProj
   have hρQ' : ρ ≤ Q := hρQ
   have hρsupport : Q * ρ * Q = ρ :=
     supported_on_projection_of_posSemidef_le hρ.1 hQ hρQ'
@@ -677,10 +677,10 @@ theorem stationarySupportCompression_intertwine
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)
     (V : Matrix (Fin D) (Fin n) ℂ) (hV : Vᴴ * V = 1)
-    (hVrange : V * Vᴴ = Kraus.stationaryProj hρ)
+    (hVrange : V * Vᴴ = hρ.supportProj)
     (Y : Matrix (Fin n) (Fin n) ℂ) :
     T (V * Y * Vᴴ) = V * stationarySupportCompression T V Y * Vᴴ := by
-  let Q : Mat := Kraus.stationaryProj hρ
+  let Q : Mat := hρ.supportProj
   have hZsupport : Q * (V * Y * Vᴴ) * Q = V * Y * Vᴴ := by
     dsimp [Q]
     rw [← hVrange]
@@ -723,7 +723,7 @@ theorem stationarySupportCompression_isTracePreservingMap
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)
     (V : Matrix (Fin D) (Fin n) ℂ) (hV : Vᴴ * V = 1)
-    (hVrange : V * Vᴴ = Kraus.stationaryProj hρ) :
+    (hVrange : V * Vᴴ = hρ.supportProj) :
     IsTracePreservingMap (stationarySupportCompression T V) := by
   intro Y
   let T' := stationarySupportCompression T V
@@ -752,7 +752,7 @@ theorem stationarySupportCompression_isPositiveMap_and_isTracePreservingMap
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)
     (V : Matrix (Fin D) (Fin n) ℂ) (hV : Vᴴ * V = 1)
-    (hVrange : V * Vᴴ = Kraus.stationaryProj hρ) :
+    (hVrange : V * Vᴴ = hρ.supportProj) :
     IsPositiveMap (stationarySupportCompression T V) ∧
       IsTracePreservingMap (stationarySupportCompression T V) ∧
       ∀ Y : Matrix (Fin n) (Fin n) ℂ,
@@ -771,7 +771,7 @@ Source: Wolf, “Restriction to full rank fixed points”; local source
 theorem exists_posDef_fixedPoint_stationarySupportCompression
     {T : Mat →ₗ[ℂ] Mat} {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)
     (V : Matrix (Fin D) (Fin n) ℂ) (hV : Vᴴ * V = 1)
-    (hVrange : V * Vᴴ = Kraus.stationaryProj hρ) :
+    (hVrange : V * Vᴴ = hρ.supportProj) :
     ∃ σ : Matrix (Fin n) (Fin n) ℂ,
       σ.PosDef ∧ stationarySupportCompression T V σ = σ := by
   let σ : Matrix (Fin n) (Fin n) ℂ := Vᴴ * ρ * V
@@ -779,18 +779,18 @@ theorem exists_posDef_fixedPoint_stationarySupportCompression
     have h := Matrix.PosSemidef.compression_on_support_posDef
       (D := D) (ρ := ρ) hρ (k := n) (V := Vᴴ)
       (by simpa [Matrix.conjTranspose_conjTranspose] using hV)
-      (by simpa [Kraus.stationaryProj, Matrix.conjTranspose_conjTranspose]
+      (by simpa [Matrix.conjTranspose_conjTranspose]
         using hVrange)
     simpa [σ, Matrix.conjTranspose_conjTranspose] using h
   refine ⟨σ, hσpd, ?_⟩
-  have hρsupport : Kraus.stationaryProj hρ * ρ * Kraus.stationaryProj hρ = ρ := by
-    rw [Kraus.stationaryProj_mul hρ, Kraus.mul_stationaryProj hρ]
+  have hρsupport : hρ.supportProj * ρ * hρ.supportProj = ρ := by
+    rw [hρ.supportProj_mul_self, hρ.mul_supportProj_self]
   change Vᴴ * T (V * (Vᴴ * ρ * V) * Vᴴ) * V = Vᴴ * ρ * V
   rw [show V * (Vᴴ * ρ * V) * Vᴴ = ρ by
     calc
       V * (Vᴴ * ρ * V) * Vᴴ = (V * Vᴴ) * ρ * (V * Vᴴ) := by
         simp only [Matrix.mul_assoc]
-      _ = Kraus.stationaryProj hρ * ρ * Kraus.stationaryProj hρ := by rw [hVrange]
+      _ = hρ.supportProj * ρ * hρ.supportProj := by rw [hVrange]
       _ = ρ := hρsupport, hρfix]
 
 /-- **Wolf Eq. (6.51).** Suppose the support projection `Q` of the stationary
@@ -814,9 +814,9 @@ theorem fixedPoint_iff_exists_fixedPoint_stationarySupportCompression
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)
     (hmax : ∀ X : Mat, T X = X →
-      Kraus.stationaryProj hρ * X * Kraus.stationaryProj hρ = X)
+      hρ.supportProj * X * hρ.supportProj = X)
     (V : Matrix (Fin D) (Fin n) ℂ) (hV : Vᴴ * V = 1)
-    (hVrange : V * Vᴴ = Kraus.stationaryProj hρ) (X : Mat) :
+    (hVrange : V * Vᴴ = hρ.supportProj) (X : Mat) :
     T X = X ↔ ∃ Y : Matrix (Fin n) (Fin n) ℂ,
       stationarySupportCompression T V Y = Y ∧ X = V * Y * Vᴴ := by
   constructor
@@ -825,7 +825,7 @@ theorem fixedPoint_iff_exists_fixedPoint_stationarySupportCompression
     have hXsupport := hmax X hXfix
     have hXeq : X = V * Y * Vᴴ := by
       calc
-        X = Kraus.stationaryProj hρ * X * Kraus.stationaryProj hρ := hXsupport.symm
+        X = hρ.supportProj * X * hρ.supportProj := hXsupport.symm
         _ = (V * Vᴴ) * X * (V * Vᴴ) := by rw [hVrange]
         _ = V * (Vᴴ * X * V) * Vᴴ := by simp only [Matrix.mul_assoc]
         _ = V * Y * Vᴴ := rfl
@@ -862,7 +862,7 @@ theorem exists_maximalSupportCompression
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T) (hTP : IsTracePreservingMap T) :
     let ρ₀ := maximalSupportPoint T hT hTP
     ∃ (hρ₀ : ρ₀.PosSemidef) (n : ℕ) (V : Matrix (Fin D) (Fin n) ℂ),
-      T ρ₀ = ρ₀ ∧ Vᴴ * V = 1 ∧ V * Vᴴ = Kraus.stationaryProj hρ₀ ∧
+      T ρ₀ = ρ₀ ∧ Vᴴ * V = 1 ∧ V * Vᴴ = hρ₀.supportProj ∧
       IsPositiveMap (stationarySupportCompression T V) ∧
       IsTracePreservingMap (stationarySupportCompression T V) ∧
       (∀ Y : Matrix (Fin n) (Fin n) ℂ,
@@ -878,13 +878,13 @@ theorem exists_maximalSupportCompression
   let ρ₀ : Mat := maximalSupportPoint T hT hTP
   have hmaximal : ∃ hρ₀ : ρ₀.PosSemidef, T ρ₀ = ρ₀ ∧
       ∀ X : Mat, T X = X →
-        Kraus.stationaryProj hρ₀ * X * Kraus.stationaryProj hρ₀ = X := by
+        hρ₀.supportProj * X * hρ₀.supportProj = X := by
     simpa only [ρ₀, maximalSupportPoint, hbounded] using
       hT.exists_maximalSupport_fixedPoint hTP
   obtain ⟨hρ₀, hρ₀fix, hmax⟩ := hmaximal
   obtain ⟨n, V, hV, hVrange⟩ :=
     IsOrthogonalProjection.exists_range_isometry
-      (Kraus.isOrthogonalProjection_stationaryProj hρ₀)
+      (hρ₀.isOrthogonalProjection_supportProj)
   obtain ⟨hpositive, htrace, hintertwine⟩ :=
     stationarySupportCompression_isPositiveMap_and_isTracePreservingMap
       hT hTP hρ₀ hρ₀fix V hV hVrange

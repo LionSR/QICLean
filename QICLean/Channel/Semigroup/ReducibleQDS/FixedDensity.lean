@@ -117,7 +117,7 @@ theorem wolf_prop_7_6_one_implies_three
       IsOrthogonalProjection P ∧
         (∀ Y : Mat, P * expSemigroup L t (P * Y * P) * P =
           expSemigroup L t (P * Y * P)) := by
-    simpa [P, Kraus.stationaryProj] using
+    simpa [P] using
       (Kraus.invariantCompression_of_supportProj_fixed_by_cpMap
         hChannel.cp hρ_psd (hρ_fix t ht))
   exact hInv.2 X

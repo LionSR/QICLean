@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 
 /-!
 # CP Schwarz / Multiplicative-domain formalization for Kraus maps
@@ -224,5 +225,17 @@ theorem kraus_commute_of_ks_equality (K : ι → Matrix n n ℂ)
       (B := fun i => X * (K i)ᴴ - (K i)ᴴ * map K X) h_sum_zero
   intro i
   exact sub_eq_zero.mp (h_each i)
+
+/-- A unital finite Kraus map satisfies Wolf's abstract Schwarz inequality.
+
+Source: Wolf, Equation (5.2), local source
+`Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 156--164. -/
+theorem mapLM_isSchwarzMap {D : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (h_unital : IsUnital K) :
+    IsSchwarzMap (mapLM K) := by
+  intro X
+  change (map K (Xᴴ * X) - map K Xᴴ * map K X).PosSemidef
+  rw [← map_conjTranspose K X]
+  exact kadison_schwarz K h_unital X
 
 end Kraus

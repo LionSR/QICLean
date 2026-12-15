@@ -18,7 +18,6 @@ import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Kraus.Injectivity
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Channel.Irreducible.Basic
-import QICLean.Channel.Schwarz.KadisonSchwarz
 import QICLean.Channel.Basic
 
 /-!
@@ -52,6 +51,7 @@ namespace Kraus
 
 variable {ι n : Type*} [Fintype ι] [Fintype n] [DecidableEq n]
 
+omit [DecidableEq n] in
 @[kraus_transfer]
 lemma transferMap_apply (A : ι → Matrix n n ℂ) (X : Matrix n n ℂ) :
     mapLM A X = ∑ i, A i * X * (A i)ᴴ := by
@@ -66,6 +66,7 @@ lemma transferMap_gauge_conj (A : ι → Matrix n n ℂ) (X : GL n ℂ) (Y : Mat
   classical
   simp [Finset.mul_sum, Finset.sum_mul, Matrix.mul_assoc]
 
+omit [DecidableEq n] in
 /-- Positivity of the transfer map: it maps PSD matrices to PSD matrices.
 
 This is a local family-specific auxiliary lemma; later chapters subsume it under the

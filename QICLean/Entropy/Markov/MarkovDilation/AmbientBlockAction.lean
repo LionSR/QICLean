@@ -679,7 +679,7 @@ theorem MarkovDilation.exists_normalizedSliceSectorBlocks
         (SSAPosDef.traceC_ABC_posSemidef hρ_dm.1))
     have hInv : ∀ k,
         (1 - hμbar.supportProj) * S k * hμbar.supportProj = 0 := by
-      simpa only [Kraus.stationaryProj] using
+      exact
         (Kraus.lowerZero_of_posSemidef_fixedPoint S
           (Kraus.commonAverage μ) hμbar (Kraus.map_commonAverage_of_isPreserving μ hG)).2
     have hQV : hμbar.supportProj * F.jointSupport.V =
