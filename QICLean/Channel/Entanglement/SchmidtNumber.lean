@@ -432,7 +432,7 @@ reduced density on the second factor. No relation is imposed between `d` and `d'
 
 **Scope restriction (1 ≤ n < d):** inherited from step 1; see
 `docs/paper-gaps/wolf_t_eta_top_index_scope.tex`. -/
-theorem reductionCriterion_left_of_hasSchmidtNumberLE [NeZero d] [NeZero d'] {n : ℕ}
+theorem reductionCriterion_left_of_hasSchmidtNumberLE [NeZero d] {n : ℕ}
     (hn1 : 1 ≤ n) (hnd : n < d)
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : HasSchmidtNumberLE n ρ) :
     ρ ≤ (n : ℂ) • ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ partialTraceLeft ρ) :=
@@ -450,7 +450,7 @@ the symmetric hypothesis of the operator-implication lemma.
 
 **Scope restriction (1 ≤ n < d'):** inherited from step 1 on the swapped first factor;
 see `docs/paper-gaps/wolf_t_eta_top_index_scope.tex`. -/
-theorem reductionCriterion_right_of_hasSchmidtNumberLE [NeZero d] [NeZero d'] {n : ℕ}
+theorem reductionCriterion_right_of_hasSchmidtNumberLE [NeZero d'] {n : ℕ}
     (hn1 : 1 ≤ n) (hnd' : n < d')
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : HasSchmidtNumberLE n ρ) :
     ρ ≤ (n : ℂ) • (partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ)) := by

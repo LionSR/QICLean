@@ -64,7 +64,9 @@ internal QICLean callers) onto their canonical, source-general definitions:
      `Matrix.nonnegSpectralProj_commute_self`,
      `Matrix.nonnegSpectralProj_commute_of_commute`) with direct calls to
      `Matrix.spectralProjectionGE` and
-     `Matrix.IsHermitian.isStarProjection_spectralProjectionGE`.
+     `Matrix.IsHermitian.isStarProjection_spectralProjectionGE`, and renamed the
+     remaining eight local helper lemmas (`nonnegSpectralProj_*` →
+     `spectralProjectionGE_zero_*`) to match `spectralProjectionGE`.
 
 No `@[deprecated]` aliases are retained because QICLean does not keep dead
 compatibility wrappers and none of the retired declarations have any remaining

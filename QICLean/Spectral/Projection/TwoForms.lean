@@ -51,13 +51,13 @@ open scoped Matrix ComplexOrder MatrixOrder Kronecker
 
 namespace Matrix
 
-section NonnegSpectralProj
+section SpectralProjectionGEZero
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Compressing a Hermitian matrix `D` by its nonnegative spectral projection yields a
 positive-semidefinite matrix. -/
-theorem nonnegSpectralProj_mul_mul_posSemidef {D : Matrix ι ι ℂ} (hD : D.IsHermitian) :
+theorem spectralProjectionGE_zero_mul_mul_posSemidef {D : Matrix ι ι ℂ} (hD : D.IsHermitian) :
     (spectralProjectionGE D 0 * D * spectralProjectionGE D 0).PosSemidef := by
   have hEq :
       spectralProjectionGE D 0 * D * spectralProjectionGE D 0 =
@@ -76,7 +76,8 @@ theorem nonnegSpectralProj_mul_mul_posSemidef {D : Matrix ι ι ℂ} (hD : D.IsH
 
 /-- Compressing `-D` by the complementary projection `1 - spectralProjectionGE D 0` yields a
 positive-semidefinite matrix. -/
-theorem one_sub_nonnegSpectralProj_mul_neg_mul_posSemidef {D : Matrix ι ι ℂ} (hD : D.IsHermitian) :
+theorem one_sub_spectralProjectionGE_zero_mul_neg_mul_posSemidef
+    {D : Matrix ι ι ℂ} (hD : D.IsHermitian) :
     ((1 - spectralProjectionGE D 0) * (-D) * (1 - spectralProjectionGE D 0)).PosSemidef := by
   have hOne : (1 : Matrix ι ι ℂ) - spectralProjectionGE D 0 =
       cfc (fun t : ℝ ↦ if 0 ≤ t then 0 else 1) D := by
@@ -102,7 +103,7 @@ theorem one_sub_nonnegSpectralProj_mul_neg_mul_posSemidef {D : Matrix ι ι ℂ}
   · exact le_rfl
   · linarith
 
-end NonnegSpectralProj
+end SpectralProjectionGEZero
 
 section NormalizedSplit
 
@@ -163,7 +164,7 @@ variable [DecidableEq ι]
 
 /-- For `E₀, E₁ ≥ 0` summing to an orthogonal projection `Q`, the nonnegative spectral
 projection of `E₀ - E₁` commutes with `E₀`. -/
-theorem nonnegSpectralProj_sub_commute_left
+theorem spectralProjectionGE_zero_sub_commute_left
     {E₀ E₁ Q : Matrix ι ι ℂ} (hE₀ : E₀.PosSemidef) (hE₁ : E₁.PosSemidef)
     (hQ : IsStarProjection Q) (hsum : E₀ + E₁ = Q) :
     Commute (spectralProjectionGE (E₀ - E₁) 0) E₀ := by
@@ -174,7 +175,7 @@ theorem nonnegSpectralProj_sub_commute_left
 
 /-- For `E₀, E₁ ≥ 0` summing to an orthogonal projection `Q`, the nonnegative spectral
 projection of `E₀ - E₁` commutes with `E₁`. -/
-theorem nonnegSpectralProj_sub_commute_right
+theorem spectralProjectionGE_zero_sub_commute_right
     {E₀ E₁ Q : Matrix ι ι ℂ} (hE₀ : E₀.PosSemidef) (hE₁ : E₁.PosSemidef)
     (hQ : IsStarProjection Q) (hsum : E₀ + E₁ = Q) :
     Commute (spectralProjectionGE (E₀ - E₁) 0) E₁ := by
@@ -184,7 +185,7 @@ theorem nonnegSpectralProj_sub_commute_right
   exact hcomm.cfc_real (fun t : ℝ ↦ if 0 ≤ t then 1 else 0)
 
 /-- Off-diagonal vanishing `(1 - P) * E₀ * P = 0` for normalized forms summing to a projection. -/
-theorem one_sub_nonnegSpectralProj_mul_left_mul_eq_zero
+theorem one_sub_spectralProjectionGE_zero_mul_left_mul_eq_zero
     {E₀ E₁ Q : Matrix ι ι ℂ} (hE₀ : E₀.PosSemidef) (hE₁ : E₁.PosSemidef)
     (hQ : IsStarProjection Q) (hsum : E₀ + E₁ = Q) :
     (1 - spectralProjectionGE (E₀ - E₁) 0) * E₀ *
@@ -192,7 +193,8 @@ theorem one_sub_nonnegSpectralProj_mul_left_mul_eq_zero
   set P := spectralProjectionGE (E₀ - E₁) 0
   have hD : (E₀ - E₁).IsHermitian := hE₀.isHermitian.sub hE₁.isHermitian
   have hP2 : P * P = P := (hD.isStarProjection_spectralProjectionGE 0).isIdempotentElem
-  have hPE₀ : P * E₀ = E₀ * P := (nonnegSpectralProj_sub_commute_left hE₀ hE₁ hQ hsum).eq
+  have hPE₀ : P * E₀ = E₀ * P :=
+    (spectralProjectionGE_zero_sub_commute_left hE₀ hE₁ hQ hsum).eq
   calc
     (1 - P) * E₀ * P = (1 - P) * (E₀ * P) := Matrix.mul_assoc ..
     _ = (1 - P) * (P * E₀) := by rw [hPE₀]
@@ -200,7 +202,7 @@ theorem one_sub_nonnegSpectralProj_mul_left_mul_eq_zero
     _ = 0 := by rw [Matrix.sub_mul, Matrix.one_mul, hP2, sub_self, Matrix.zero_mul]
 
 /-- Off-diagonal vanishing `(1 - P) * E₁ * P = 0` for normalized forms summing to a projection. -/
-theorem one_sub_nonnegSpectralProj_mul_right_mul_eq_zero
+theorem one_sub_spectralProjectionGE_zero_mul_right_mul_eq_zero
     {E₀ E₁ Q : Matrix ι ι ℂ} (hE₀ : E₀.PosSemidef) (hE₁ : E₁.PosSemidef)
     (hQ : IsStarProjection Q) (hsum : E₀ + E₁ = Q) :
     (1 - spectralProjectionGE (E₀ - E₁) 0) * E₁ *
@@ -208,7 +210,8 @@ theorem one_sub_nonnegSpectralProj_mul_right_mul_eq_zero
   set P := spectralProjectionGE (E₀ - E₁) 0
   have hD : (E₀ - E₁).IsHermitian := hE₀.isHermitian.sub hE₁.isHermitian
   have hP2 : P * P = P := (hD.isStarProjection_spectralProjectionGE 0).isIdempotentElem
-  have hPE₁ : P * E₁ = E₁ * P := (nonnegSpectralProj_sub_commute_right hE₀ hE₁ hQ hsum).eq
+  have hPE₁ : P * E₁ = E₁ * P :=
+    (spectralProjectionGE_zero_sub_commute_right hE₀ hE₁ hQ hsum).eq
   calc
     (1 - P) * E₁ * P = (1 - P) * (E₁ * P) := Matrix.mul_assoc ..
     _ = (1 - P) * (P * E₁) := by rw [hPE₁]
@@ -216,7 +219,7 @@ theorem one_sub_nonnegSpectralProj_mul_right_mul_eq_zero
     _ = 0 := by rw [Matrix.sub_mul, Matrix.one_mul, hP2, sub_self, Matrix.zero_mul]
 
 /-- Off-diagonal vanishing `P * E₀ * (1 - P) = 0` for normalized forms summing to a projection. -/
-theorem nonnegSpectralProj_mul_left_mul_one_sub_eq_zero
+theorem spectralProjectionGE_zero_mul_left_mul_one_sub_eq_zero
     {E₀ E₁ Q : Matrix ι ι ℂ} (hE₀ : E₀.PosSemidef) (hE₁ : E₁.PosSemidef)
     (hQ : IsStarProjection Q) (hsum : E₀ + E₁ = Q) :
     spectralProjectionGE (E₀ - E₁) 0 * E₀ *
@@ -225,12 +228,12 @@ theorem nonnegSpectralProj_mul_left_mul_one_sub_eq_zero
   have hP := Matrix.isHermitian_iff_isSelfAdjoint.mpr
     (hD.isStarProjection_spectralProjectionGE 0).isSelfAdjoint
   have h := congrArg Matrix.conjTranspose
-    (one_sub_nonnegSpectralProj_mul_left_mul_eq_zero hE₀ hE₁ hQ hsum)
+    (one_sub_spectralProjectionGE_zero_mul_left_mul_eq_zero hE₀ hE₁ hQ hsum)
   simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
     Matrix.conjTranspose_zero, hP.eq, hE₀.isHermitian.eq, Matrix.mul_assoc] using h
 
 /-- Off-diagonal vanishing `P * E₁ * (1 - P) = 0` for normalized forms summing to a projection. -/
-theorem nonnegSpectralProj_mul_right_mul_one_sub_eq_zero
+theorem spectralProjectionGE_zero_mul_right_mul_one_sub_eq_zero
     {E₀ E₁ Q : Matrix ι ι ℂ} (hE₀ : E₀.PosSemidef) (hE₁ : E₁.PosSemidef)
     (hQ : IsStarProjection Q) (hsum : E₀ + E₁ = Q) :
     spectralProjectionGE (E₀ - E₁) 0 * E₁ *
@@ -239,7 +242,7 @@ theorem nonnegSpectralProj_mul_right_mul_one_sub_eq_zero
   have hP := Matrix.isHermitian_iff_isSelfAdjoint.mpr
     (hD.isStarProjection_spectralProjectionGE 0).isSelfAdjoint
   have h := congrArg Matrix.conjTranspose
-    (one_sub_nonnegSpectralProj_mul_right_mul_eq_zero hE₀ hE₁ hQ hsum)
+    (one_sub_spectralProjectionGE_zero_mul_right_mul_eq_zero hE₀ hE₁ hQ hsum)
   simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
     Matrix.conjTranspose_zero, hP.eq, hE₁.isHermitian.eq, Matrix.mul_assoc] using h
 
@@ -466,7 +469,7 @@ theorem one_sub_twoFormSplitProj_conjTranspose_mul_left_mul
   have hP : P.IsHermitian := Matrix.isHermitian_iff_isSelfAdjoint.mpr
     (hD.isStarProjection_spectralProjectionGE 0).isSelfAdjoint
   have hvan : (1 - P) * (N * E₀ * N) * P = 0 :=
-    one_sub_nonnegSpectralProj_mul_left_mul_eq_zero hE₀' hE₁'
+    one_sub_spectralProjectionGE_zero_mul_left_mul_eq_zero hE₀' hE₁'
       (hE₀.add hE₁).isStarProjection_supportProj hsum
   simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
     hN.eq, hM.eq, hP.eq]
@@ -495,7 +498,7 @@ theorem one_sub_twoFormSplitProj_conjTranspose_mul_right_mul
   have hP : P.IsHermitian := Matrix.isHermitian_iff_isSelfAdjoint.mpr
     (hD.isStarProjection_spectralProjectionGE 0).isSelfAdjoint
   have hvan : (1 - P) * (N * E₁ * N) * P = 0 :=
-    one_sub_nonnegSpectralProj_mul_right_mul_eq_zero hE₀' hE₁'
+    one_sub_spectralProjectionGE_zero_mul_right_mul_eq_zero hE₀' hE₁'
       (hE₀.add hE₁).isStarProjection_supportProj hsum
   simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
     hN.eq, hM.eq, hP.eq]
@@ -538,7 +541,7 @@ theorem twoFormSplitProj_conjTranspose_mul_sub_mul_posSemidef
   have hP : P.IsHermitian := Matrix.isHermitian_iff_isSelfAdjoint.mpr
     (hD.isStarProjection_spectralProjectionGE 0).isSelfAdjoint
   have hpos : (P * (N * E₀ * N - N * E₁ * N) * P).PosSemidef :=
-    nonnegSpectralProj_mul_mul_posSemidef hD
+    spectralProjectionGE_zero_mul_mul_posSemidef hD
   have hEq :
       (N * P * M)ᴴ * (E₀ - E₁) * (N * P * M) =
         M * (P * (N * E₀ * N - N * E₁ * N) * P) * Mᴴ := by
@@ -563,7 +566,7 @@ theorem one_sub_twoFormSplitProj_conjTranspose_mul_sub_mul_posSemidef
   have hP : P.IsHermitian := Matrix.isHermitian_iff_isSelfAdjoint.mpr
     (hD.isStarProjection_spectralProjectionGE 0).isSelfAdjoint
   have hpos : ((1 - P) * (N * E₁ * N - N * E₀ * N) * (1 - P)).PosSemidef := by
-    simpa only [neg_sub] using one_sub_nonnegSpectralProj_mul_neg_mul_posSemidef hD
+    simpa only [neg_sub] using one_sub_spectralProjectionGE_zero_mul_neg_mul_posSemidef hD
   have hEq :
       (N * (1 - P) * M)ᴴ * (E₁ - E₀) * (N * (1 - P) * M) =
         M * ((1 - P) * (N * E₁ * N - N * E₀ * N) * (1 - P)) * Mᴴ := by

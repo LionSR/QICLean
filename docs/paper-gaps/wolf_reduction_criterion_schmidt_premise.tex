@@ -109,38 +109,38 @@ normalization. At $n=1$, the predicate is equivalent to
 separability.\footnote{Formal declaration:
     \leanid{Matrix.hasSchmidtNumberLE_one_iff_isSeparable}.}
 
-For $1\leq n<D$, the pure-state theorem states that
+For $1\leq n<d$ on a general bipartite system $\C^d\otimes\C^{d'}$, the
+pure-state theorem states that
 \begin{align}
     \operatorname{SR}(\psi)\leq n
         &\Longrightarrow
-        (T_n\otimes\operatorname{id})
+        (T_n\otimes\operatorname{id}_{d'})
         \!\left(\ketbra{\psi}{\psi}\right)\geq0.
     \label{eq:wolf_reduction_criterion_schmidt_premise_pure_state_step}
 \end{align}
 This is
-\leanid{Matrix.tensorMapId_tEta_posSemidef_of_hasSchmidtRankLE}. The proof
-writes $\psi$ using a maximally entangled vector and a square right-factor
-matrix whose rank equals $\operatorname{SR}(\psi)$. It identifies the
-ampliation with a right-factor compression of the Choi matrix and applies the
+\leanid{Matrix.tensorMapId_tEta_posSemidef_of_hasSchmidtRankLE}, obtained
+directly from the rectangular forward step
+\leanid{Matrix.tensorMapId_posSemidef_of_hasSchmidtRankLE} and the
 $n$-positivity of $T_n$.
 
-Summing
-(\ref{eq:wolf_reduction_criterion_schmidt_premise_pure_state_step}) over the
-pure terms in a Schmidt-number decomposition proves
-(\ref{eq:wolf_reduction_criterion_schmidt_premise_schmidt_to_positivity}).\footnote{Formal
-declaration:
+Applying the rectangular mixed-state forward step
+\leanid{Matrix.HasSchmidtNumberLE.tensorMapId_posSemidef} with $T=T_n$ proves
+(\ref{eq:wolf_reduction_criterion_schmidt_premise_schmidt_to_positivity}) on
+$\C^d\otimes\C^{d'}$ for $1\leq n<d$.\footnote{Formal declaration:
     \leanid{Matrix.HasSchmidtNumberLE.tensorMapId_tEta_posSemidef}.}
 Composing that result with
 (\ref{eq:wolf_reduction_criterion_schmidt_premise_formal_left}) and
 (\ref{eq:wolf_reduction_criterion_schmidt_premise_formal_right}) yields
 Equation~(3.18) of Ref.~\cite{Wolf2012Quantum} with its Schmidt-number
-premise.\footnote{Formal declarations:
+premise on $\C^d\otimes\C^{d'}$ (requiring $1\leq n<d$ for the left form and
+$1\leq n<d'$ for the right form).\footnote{Formal declarations:
     \leanid{Matrix.reductionCriterion_left_of_hasSchmidtNumberLE} and
     \leanid{Matrix.reductionCriterion_right_of_hasSchmidtNumberLE}.}
 
 The required positivity threshold is
 \begin{align}
-    1\leq n<D
+    1\leq n<d
         &\Longrightarrow T_n\ \text{is $n$-positive}.
     \label{eq:wolf_reduction_criterion_schmidt_premise_positivity_threshold}
 \end{align}
