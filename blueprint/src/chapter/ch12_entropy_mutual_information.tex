@@ -38,20 +38,10 @@ decomposition, and mutual information. These statements are cited from the
 standard entropy literature and supply the entropy-theoretic input for the
 later MPDO arguments.
 
-\begin{definition}[Entropy formulation of von Neumann entropy]
-    \label{def:entropy_von_neumann_entropy}
-    \lean{Entropy.vonNeumannEntropy}
-    \leanok
-    \uses{def:von_neumann_entropy}
-    This formulation has the same value
-    $S(\rho) = -\sum_i \lambda_i \log \lambda_i$ as in
-    Definition~\ref{def:von_neumann_entropy}.
-\end{definition}
-
 \begin{definition}[Entropy formulation of mutual information]\label{def:entropy_mutual_information}
     \lean{Entropy.mutualInformation}
     \leanok
-    \uses{def:entropy_von_neumann_entropy}
+    \uses{def:von_neumann_entropy}
     This formulation has the same value
     $I(A{:}B) = S(\rho_A) + S(\rho_B) - S(\rho_{AB})$
     as in Definition~\ref{def:mutual_information}.
@@ -60,7 +50,7 @@ later MPDO arguments.
 \begin{theorem}[Subadditivity from trivial-middle SSA]\label{thm:entropy_subadditivity_trivial_B}
     \lean{Entropy.subadditivity_ssa_trivial_B}
     \leanok
-    \uses{def:entropy_von_neumann_entropy, def:traceA_ABC, def:traceC_ABC}
+    \uses{def:von_neumann_entropy, def:traceA_ABC, def:traceC_ABC}
     For a tripartite density matrix $\rho_{ABC}$ with
     $\dim B = 1$, one has
     $S(\rho_{ABC}) \le S(\rho_{AB}) + S(\rho_{BC})$.
@@ -89,9 +79,9 @@ $S(\rho) \le \log D$ bound; neither introduces a new axiom.
 
 \begin{theorem}[Entropy nonnegativity for finite index sets]
     \label{thm:entropy_nonneg_finite_index}
-    \lean{Entropy.vonNeumannEntropy_nonneg_of_posSemidef_trace_one}
+    \lean{vonNeumannEntropy_nonneg_of_posSemidef_trace_one}
     \leanok
-    \uses{def:entropy_von_neumann_entropy}
+    \uses{def:von_neumann_entropy}
     For any PSD Hermitian matrix $\rho$ with $\tr(\rho) = 1$ on an
     arbitrary finite index set, $S(\rho) \ge 0$. This is the
     analog of Theorem~\ref{thm:entropy_nonneg} for arbitrary finite
@@ -112,7 +102,7 @@ $S(\rho) \le \log D$ bound; neither introduces a new axiom.
     \label{thm:mutual_information_monotone_tripartite}
     \lean{Entropy.mutualInformation_monotone_tripartite}
     \leanok
-    \uses{def:entropy_mutual_information, def:entropy_von_neumann_entropy,
+    \uses{def:entropy_mutual_information, def:von_neumann_entropy,
         def:traceA_ABC, def:traceC_ABC, def:traceAC_ABC,
         thm:strong_subadditivity}
     For any tripartite density matrix $\rho_{ABC}$ on

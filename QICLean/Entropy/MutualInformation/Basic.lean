@@ -21,9 +21,6 @@ strong subadditivity or its consequences.
 
 * `Entropy.mutualInformation_congr` shows that mutual information respects
   equality of the matrix independently of its Hermiticity witness.
-* `Entropy.vonNeumannEntropy_nonneg_of_posSemidef_trace_one` is the namespaced
-  nonnegativity of the entropy of a positive semidefinite trace-one matrix over an
-  arbitrary finite index set.
 * `Entropy.mutualInformation_le_log_dim_add_log_dim` is the elementary area-law
   bound `I(A:B) ≤ log d_A + log d_B`.
 
@@ -59,24 +56,6 @@ section Bounds
 
 open scoped Matrix ComplexOrder
 open Matrix Finset Real
-
-/-! ## Entropy nonnegativity for finite index sets
-
-The `Fin D`-restricted `_root_.vonNeumannEntropy_nonneg` does not directly
-apply to bipartite density matrices indexed by `Fin dA × Fin dB`. The
-following version records the same assertion for an arbitrary finite index set. -/
-
-section FiniteIndexEntropyNonneg
-
-variable {n : Type*} [Fintype n] [DecidableEq n]
-
-/-- Nonnegativity of the von Neumann entropy for a PSD+trace-1
-Hermitian matrix. Mirrors `_root_.vonNeumannEntropy_nonneg` without the
-`Fin D`-index restriction. -/
-alias vonNeumannEntropy_nonneg_of_posSemidef_trace_one :=
-  _root_.vonNeumannEntropy_nonneg_of_posSemidef_trace_one
-
-end FiniteIndexEntropyNonneg
 
 /-! ## Elementary area-law bound on mutual information
 

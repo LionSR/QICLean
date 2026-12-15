@@ -10,7 +10,6 @@ Authors: QICLean contributors
 
 import QICLean.Entropy.VonNeumann.AGSPFavorableEntropy
 import QICLean.Entropy.VonNeumann.AGSPPrintedBoundCounterexample
-import QICLean.Entropy.VonNeumann.Aliases
 import QICLean.Entropy.VonNeumann.Bipartite
 import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.VonNeumann.EntropyContinuity
