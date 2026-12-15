@@ -57,7 +57,8 @@ local notation "End " n:max => FrobeniusCLM n n
 amplification, with only the output dimension contributing a factor. -/
 theorem traceNorm_apply_le_frobenius_opNorm (T : FrobeniusCLM a b) (A : Mat a) :
     traceNorm (T A) ≤ Real.sqrt b * ‖T‖ * traceNorm A := calc
-  _ ≤ Real.sqrt b * ‖T A‖ := traceNorm_le_sqrt_dim_mul_frobenius_norm _
+  _ ≤ Real.sqrt b * ‖T A‖ := by
+    simpa only [Fintype.card_fin] using traceNorm_le_sqrt_dim_mul_frobenius_norm (T A)
   _ ≤ Real.sqrt b * (‖T‖ * ‖A‖) :=
     mul_le_mul_of_nonneg_left (T.le_opNorm A) (Real.sqrt_nonneg _)
   _ = (Real.sqrt b * ‖T‖) * ‖A‖ := (mul_assoc _ _ _).symm
