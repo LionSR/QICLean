@@ -27,7 +27,6 @@ import QICLean.Kraus.ProjectionTriangularTrace
 import QICLean.Kraus.RectangularChain
 import QICLean.Kraus.Stochastic
 import QICLean.Kraus.Tactic
-import QICLean.Kraus.TraceFactorGauge
 import QICLean.Kraus.Transfer
 import QICLean.Kraus.Wielandt
 import QICLean.Kraus.Word

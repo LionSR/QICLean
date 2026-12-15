@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Data.Finset.Card
-import QICLean.Analysis.Order.HermitianTracePower
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import Mathlib.Analysis.Matrix.Spectrum
 
 /-!

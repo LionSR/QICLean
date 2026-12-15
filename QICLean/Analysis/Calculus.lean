@@ -9,7 +9,6 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Analysis.Calculus
 
 import QICLean.Analysis.Calculus.CauchyTransform
-import QICLean.Analysis.Calculus.DifferentiableInnerAction
 import QICLean.Analysis.Calculus.Kernel
 import QICLean.Analysis.Calculus.LiebScalarIntegral
 import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv

@@ -16,7 +16,6 @@ import QICLean.Analysis.Order.ConePairInterpolation
 import QICLean.Analysis.Order.DensityMatrix
 import QICLean.Analysis.Order.FiniteKroneckerOrder
 import QICLean.Analysis.Order.FloorPin
-import QICLean.Analysis.Order.HermitianTracePower
 import QICLean.Analysis.Order.InverseCompressionLowerPin
 import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Analysis.Order.PosSemidefCommute

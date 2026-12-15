@@ -344,10 +344,11 @@ theorem isPPT_basis_change {U : Matrix (Fin d) (Fin d) ℂ}
 /-- Partial transpose intertwines a rectangular product sandwich with the
 sandwich whose first local operator is entrywise conjugated. The input need
 not be positive, Hermitian, or normalized. -/
-theorem partialTransposeLeft_product_sandwich {dA dB dAout dBout : ℕ}
-    (A : Matrix (Fin dAout) (Fin dA) ℂ)
-    (B : Matrix (Fin dBout) (Fin dB) ℂ)
-    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) :
+theorem partialTransposeLeft_product_sandwich
+    {X X' Y Y' : Type*} [Fintype X] [Fintype Y]
+    (A : Matrix X' X ℂ)
+    (B : Matrix Y' Y ℂ)
+    (ρ : Matrix (X × Y) (X × Y) ℂ) :
     partialTransposeLeft ((A ⊗ₖ B) * ρ * (A ⊗ₖ B)ᴴ) =
       (A.map star ⊗ₖ B) * partialTransposeLeft ρ * (A.map star ⊗ₖ B)ᴴ := by
   ext ⟨i, k⟩ ⟨j, l⟩

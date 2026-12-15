@@ -486,10 +486,10 @@ theorem QuantumInfo.psdFilter_traceNorm_coherence_pow_four_le
     hL hM hC hadd hsub hcop hu hc hρ N
     (CFC.sqrt X₀) (CFC.sqrt X₁) (CFC.sqrt Y₀) (CFC.sqrt Y₁)
   dsimp only [Matrix.kronecker] at h
-  rw [← Matrix.sqrt_kronecker hX₀ hY₀,
-    ← Matrix.sqrt_kronecker hX₀ hY₁,
-    ← Matrix.sqrt_kronecker hX₁ hY₀,
-    ← Matrix.sqrt_kronecker hX₁ hY₁,
+  rw [← hX₀.sqrt_kronecker hY₀,
+    ← hX₀.sqrt_kronecker hY₁,
+    ← hX₁.sqrt_kronecker hY₀,
+    ← hX₁.sqrt_kronecker hY₁,
     trace_sqrt_sandwich (hX₀.kronecker hY₀),
     trace_sqrt_sandwich (hX₀.kronecker hY₁),
     trace_sqrt_sandwich (hX₁.kronecker hY₀),

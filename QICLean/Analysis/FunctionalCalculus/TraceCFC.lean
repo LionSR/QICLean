@@ -211,6 +211,27 @@ theorem cfc_integral_of_eigenvalues (hA : A.IsHermitian) (k : α → ℝ → ℝ
   simpa [LinearMap.coe_toContinuousLinearMap', spectralLinearMap, hA.cfc_eq,
     IsHermitian.cfc, Function.comp_def] using h.symm
 
+/-- For a Hermitian matrix, the trace of every natural power is the power sum
+of its Hermitian eigenvalues. -/
+theorem trace_pow_eq_sum_eigenvalues_pow
+    {ι 𝕜 : Type*} [Fintype ι] [DecidableEq ι] [RCLike 𝕜]
+    {A : Matrix ι ι 𝕜} (hA : A.IsHermitian) (k : ℕ) :
+    Matrix.trace (A ^ k) = ∑ i, (RCLike.ofReal (hA.eigenvalues i) : 𝕜) ^ k := by
+  let U := hA.eigenvectorUnitary
+  let D : Matrix ι ι 𝕜 := Matrix.diagonal (RCLike.ofReal ∘ hA.eigenvalues)
+  have hspec : A = (Unitary.conjStarAlgAut 𝕜 (Matrix ι ι 𝕜) U) D := by
+    simpa [D, U] using hA.spectral_theorem
+  calc
+    Matrix.trace (A ^ k) =
+        Matrix.trace (((Unitary.conjStarAlgAut 𝕜 (Matrix ι ι 𝕜) U) D) ^ k) := by
+      rw [hspec]
+    _ = Matrix.trace ((Unitary.conjStarAlgAut 𝕜 (Matrix ι ι 𝕜) U) (D ^ k)) := by
+      rw [map_pow]
+    _ = Matrix.trace (D ^ k) := by
+      simp [Unitary.conjStarAlgAut_apply, D, Matrix.trace_mul_cycle]
+    _ = ∑ i, (RCLike.ofReal (hA.eigenvalues i) : 𝕜) ^ k := by
+      simp [D, Matrix.diagonal_pow]
+
 end Matrix.IsHermitian
 
 end

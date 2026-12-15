@@ -8,7 +8,6 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.ManyBody.Replica.Metric
 
-import QICLean.ManyBody.Replica.Metric.CutoffNorm
 import QICLean.ManyBody.Replica.Metric.DisjointMetricPositivity
 import QICLean.ManyBody.Replica.Metric.GroupedInverse
 import QICLean.ManyBody.Replica.Metric.Integral

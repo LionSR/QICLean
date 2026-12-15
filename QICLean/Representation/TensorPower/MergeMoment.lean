@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Representation.Permutation.MergeDimensions
 import QICLean.Representation.Permutation.CommutantDimension
 import QICLean.Representation.TensorPower.Action
+import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # Conditional merge probabilities and the merge moment
@@ -189,14 +190,12 @@ theorem isHermitian_mul_of_commute {A B : Matrix X X ℂ} (hAB : Commute A B)
   rw [IsHermitian, conjTranspose_mul, hA.eq, hB.eq, hAB.eq]
 
 omit [Fintype G] [DecidableEq X] in
-theorem re_trace_mul_nonneg {ρ E : Matrix X X ℂ} (hρ : ρ.PosSemidef) (hE : E.IsHermitian)
-    (hEE : E * E = E) : 0 ≤ (ρ * E).trace.re := by
-  have h : (ρ * E).trace = (Eᴴ * ρ * E).trace := by
-    calc (ρ * E).trace = (ρ * (E * E)).trace := by rw [hEE]
-      _ = (Eᴴ * ρ * E).trace := by
-        rw [hE.eq, ← mul_assoc, trace_mul_comm, ← mul_assoc]
-  rw [h]
-  exact (Complex.nonneg_iff.mp ((hρ.conjTranspose_mul_mul_same E).trace_nonneg)).1
+private theorem re_trace_mul_nonneg {ρ E : Matrix X X ℂ} (hρ : ρ.PosSemidef) (hE : E.IsHermitian)
+    (hEE : E * E = E) : 0 ≤ (ρ * E).trace.re :=
+  hρ.re_trace_mul_nonneg (by
+    have hE2 : E = Eᴴ * E := by rw [hE.eq, hEE]
+    rw [hE2]
+    exact Matrix.posSemidef_conjTranspose_mul_self E)
 
 variable {φQ φE φQE : G →* Equiv.Perm X}
 
@@ -288,9 +287,11 @@ theorem merge_conditional_le (hcomm : ∀ g h, Commute (φQ g) (φE h))
       have : Commute (permOp φE g) P := h'.mul_right (commute_labelProj_permOp φE μ g).symm
       simp [mulVec_mulVec, this.eq]
     · obtain ⟨v, rfl⟩ := hw
-      simp only [toLin'_apply, mulVec_mulVec, P, ← mul_assoc, labelProj_mul_self]
+      change labelProj φQ l *ᵥ (P *ᵥ v) = P *ᵥ v
+      simp only [mulVec_mulVec, P, ← mul_assoc, labelProj_mul_self]
     · obtain ⟨v, rfl⟩ := hw
-      simp only [toLin'_apply, mulVec_mulVec, P]
+      change labelProj φE μ *ᵥ (P *ᵥ v) = P *ᵥ v
+      simp only [mulVec_mulVec, P]
       rw [← mul_assoc, ← hlμ.eq, mul_assoc, labelProj_mul_self, hlμ.eq]
     · rw [Ne, LinearMap.range_eq_bot, ← map_zero toLin', toLin'.injective.eq_iff]
       exact hP

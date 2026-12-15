@@ -167,15 +167,12 @@ assumed Hermitian.
 
 \begin{lemma}[Dual map of a Kraus family]
     \label{lem:trace_adjoint_of_kraus}
-    \lean{traceAdjointMap_of_kraus, map_conjTranspose_of_kraus,
-        IsCPMap.map_conjTranspose}
+    \lean{traceAdjointMap_of_kraus}
     \leanok
-    \uses{def:trace_pairing_adjoint, def:cp_map}
+    \uses{def:trace_pairing_adjoint}
     If $T(X)=\sum_j K_j X K_j^\dagger$ then $T^*(X)=\sum_j K_j^\dagger X K_j$: the
     Kraus operators of $T$ and of $T^*$ differ by Hermitian conjugation, as in
-    \cite[Section~2.2, after Proposition~2.4]{Wolf2012Quantum}. Such a $T$
-    satisfies $T(X^\dagger)=T(X)^\dagger$, and so does every completely positive
-    map.
+    \cite[Section~2.2, after Proposition~2.4]{Wolf2012Quantum}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -187,9 +184,7 @@ assumed Hermitian.
          = \sum_j\tr\bigl(X\,K_jNK_j^\dagger\bigr)
          = \tr\bigl(X\,T(N)\bigr),
     \end{align}
-    and nondegeneracy of the trace pairing identifies the two maps. Hermiticity
-    preservation is the conjugate transpose of the Kraus sum, and it descends to
-    completely positive maps by taking any Kraus representation.
+    and nondegeneracy of the trace pairing identifies the two maps.
 \end{proof}
 
 \begin{lemma}[Hermitian recombination of a symmetrized Kraus family]

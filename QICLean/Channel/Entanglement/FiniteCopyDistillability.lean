@@ -55,7 +55,8 @@ Equations (2)–(4).
 
 * `QuantumInfo.partialTransposeLeft_bipartiteCopies` — partial transpose commutes with
   party-major `bipartiteCopies`.
-* `QuantumInfo.partialTransposeLeft_product_sandwich` — generic rectangular local sandwich rule.
+* `Matrix.partialTransposeLeft_product_sandwich` (in `Algebra.Kronecker.PartialTranspose`) —
+  generic rectangular local sandwich rule.
 * `QuantumInfo.hasDCLBTwoTermForm_of_schmidtRank_eq_two` — every Schmidt-rank-2 vector admits
   the DCLB Eq. (3) orthonormal two-term representation (with positive real coefficients).
 * `QuantumInfo.isNDistillable_iff_unit_witness` — normalization independence of witnesses.
@@ -113,28 +114,6 @@ theorem partialTransposeLeft_isHermitian {σ : Matrix (X × Y) (X × Y) ℂ}
   intro p q
   rw [Matrix.partialTransposeLeft_apply, Matrix.partialTransposeLeft_apply]
   exact hσ.apply (q.1, p.2) (p.1, q.2)
-
-/-- Generic rectangular local-sandwich intertwining for `Matrix.partialTransposeLeft`:
-`((A ⊗ B) σ (A ⊗ B)ᴴ)^{T_A} = (conj(A) ⊗ B) σ^{T_A} (conj(A) ⊗ B)ᴴ`. -/
-theorem partialTransposeLeft_product_sandwich
-    [Fintype X] [Fintype Y]
-    (A : Matrix X' X ℂ) (B : Matrix Y' Y ℂ)
-    (σ : Matrix (X × Y) (X × Y) ℂ) :
-    Matrix.partialTransposeLeft ((A ⊗ₖ B) * σ * (A ⊗ₖ B)ᴴ) =
-      (A.map star ⊗ₖ B) * Matrix.partialTransposeLeft σ * (A.map star ⊗ₖ B)ᴴ := by
-  ext ⟨i, k⟩ ⟨j, l⟩
-  simp only [Matrix.partialTransposeLeft_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    Matrix.kroneckerMap_apply, Matrix.map_apply, star_mul, star_star,
-    Fintype.sum_prod_type, Finset.sum_mul]
-  conv_lhs =>
-    rw [Finset.sum_comm]
-    arg 2
-    ext b
-    rw [Finset.sum_comm]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
-    Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => ?_
-  ring
 
 /-- On a product vector `u ⊗ v`, the quadratic form of `σ^{T_A}` equals the quadratic form of
 `σ` on `conj(u) ⊗ v`. -/
@@ -518,7 +497,7 @@ theorem exists_schmidtRankLE_two_neg_iff_exists_filter_twoQubit_nppt
     let A : Matrix (Fin 2) X ℂ := Pᵀ
     let B : Matrix (Fin 2) Y ℂ := Q.map star
     refine ⟨A, B, ?_⟩
-    rw [Matrix.IsPPT, partialTransposeLeft_product_sandwich]
+    rw [Matrix.IsPPT, Matrix.partialTransposeLeft_product_sandwich]
     intro hpsd
     let φ : Fin 2 × Fin 2 → ℂ := fun p => if p.1 = p.2 then 1 else 0
     have hpull : (A.map star ⊗ₖ B)ᴴ *ᵥ φ = ψ := by
@@ -542,7 +521,7 @@ theorem exists_schmidtRankLE_two_neg_iff_exists_filter_twoQubit_nppt
       hτ_herm.partialTransposeLeft
     rw [Matrix.IsPPT, not_posSemidef_iff_exists_quadForm_re_neg hpt_herm] at hnppt
     obtain ⟨φ, hφ⟩ := hnppt
-    rw [partialTransposeLeft_product_sandwich] at hφ
+    rw [Matrix.partialTransposeLeft_product_sandwich] at hφ
     let ψ : X × Y → ℂ := (A.map star ⊗ₖ B)ᴴ *ᵥ φ
     refine ⟨ψ, ?_, ?_⟩
     · have hcoeff : Matrix.schmidtCoeffMatrix ψ =
@@ -590,7 +569,7 @@ theorem exists_schmidtRankLE_two_neg_iff_exists_coisometry_twoQubit_nppt
         Matrix.one_apply, star_star]
       simpa [dotProduct] using hf i j
     refine ⟨A, B, hA, hB, ?_⟩
-    rw [Matrix.IsPPT, partialTransposeLeft_product_sandwich]
+    rw [Matrix.IsPPT, Matrix.partialTransposeLeft_product_sandwich]
     intro hpsd
     let φ : Fin 2 × Fin 2 → ℂ := fun p =>
       if p = (0, 0) then a else if p = (1, 1) then b else 0

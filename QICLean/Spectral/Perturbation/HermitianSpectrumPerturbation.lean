@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Topology.Instances.Matrix
 import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity
-import QICLean.Analysis.Topology.MatrixTracePowerContinuity
 import QICLean.Algebra.Polynomial.NewtonGirard
 
 /-!
@@ -34,6 +33,24 @@ matrix as `ε → 0`.  Every statement also covers `d = 0`.
 section HermitianSpectrumPerturbation
 
 open scoped Matrix BigOperators
+
+namespace Matrix
+
+/-- The trace of a fixed natural power is a continuous function of a finite
+square matrix. -/
+theorem continuous_trace_pow {n : Type*} [Fintype n] [DecidableEq n] (k : ℕ) :
+    Continuous (fun A : Matrix n n ℂ => Matrix.trace (A ^ k)) :=
+  (continuous_pow k).matrix_trace
+
+/-- Trace powers preserve convergence of finite square matrices. -/
+theorem tendsto_trace_pow {n α : Type*} [Fintype n] [DecidableEq n] {l : Filter α}
+    {f : α → Matrix n n ℂ} {A : Matrix n n ℂ}
+    (h : Filter.Tendsto f l (nhds A)) (k : ℕ) :
+    Filter.Tendsto (fun x => Matrix.trace ((f x) ^ k)) l
+      (nhds (Matrix.trace (A ^ k))) :=
+  (continuous_trace_pow k).continuousAt.tendsto.comp h
+
+end Matrix
 
 namespace Matrix.IsHermitian
 

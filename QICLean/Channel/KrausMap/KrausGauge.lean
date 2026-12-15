@@ -5,6 +5,8 @@ Authors: TNLean contributors
 -/
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Algebra.Matrix.MatrixTracePairing
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -244,5 +246,29 @@ theorem unitalGauge_isUnital_of_map_fixedPoint
   change ∑ i : ι,
     spectralUnitalGauge K 1 ρ i * (spectralUnitalGauge K 1 ρ i)ᴴ = 1 at h
   simpa [spectralUnitalGauge] using h
+
+/-- A normalized trace factor is fixed by the adjoint Kraus map.
+This is the left fixed-point equation used in CPSV17, Proposition IV.5,
+lines 747–752 and 798–802. -/
+theorem mapLM_conjTranspose_eq_self_of_eq_trace_smul {ι : Type*} [Fintype ι] {D : ℕ}
+    (A : ι → Matrix (Fin D) (Fin D) ℂ)
+    (L R : Matrix (Fin D) (Fin D) ℂ)
+    (htr : Matrix.trace (L * R) = 1)
+    (hmap : ∀ X, Kraus.mapLM A X = Matrix.trace (L * X) • R) :
+    Kraus.mapLM (fun i ↦ (A i)ᴴ) L = L := by
+  apply Matrix.ext_iff_trace_mul_right.mpr
+  exact fun X ↦ (Kraus.trace_mul_mapLM_adjoint A rfl L X).symm.trans (by
+    simp only [hmap, Matrix.mul_smul, Matrix.trace_smul, htr, smul_eq_mul, mul_one])
+
+/-- The square-root gauge of the left trace factor is trace preserving.
+Source: CPSV17, Proposition IV.5, lines 798–802. -/
+theorem tpGauge_isTP_of_mapLM_eq_trace_smul {ι : Type*} [Fintype ι] {D : ℕ}
+    (A : ι → Matrix (Fin D) (Fin D) ℂ)
+    (L R : Matrix (Fin D) (Fin D) ℂ) (hL : L.PosDef)
+    (htr : Matrix.trace (L * R) = 1)
+    (hmap : ∀ X, Kraus.mapLM A X = Matrix.trace (L * X) • R) :
+    Kraus.IsTP (Kraus.tpGauge A L) := by
+  exact Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint A L hL
+    (mapLM_conjTranspose_eq_self_of_eq_trace_smul A L R htr hmap)
 
 end Kraus

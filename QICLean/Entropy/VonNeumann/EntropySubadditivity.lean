@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Entropy.VonNeumann.EntropyDecomposition
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 
 /-!
 # Unnormalized entropy: scaling, direct sums and subadditivity
@@ -243,5 +244,27 @@ theorem vonNeumannEntropy_sum_le {ι : Type*} (s : Finset ι) (A : ι → Matrix
     rw [vonNeumannEntropy_congr (Finset.sum_insert ha) _ ((hA a).add hs).isHermitian,
       Finset.sum_insert ha]
     exact (vonNeumannEntropy_add_le (hA a) hs).trans (by linarith)
+
+section
+open scoped Matrix.Norms.L2Operator
+
+/-- **Continuity of the entropy** along a continuous family of Hermitian matrices with
+eigenvalues in `[0, 1]`. -/
+theorem Matrix.continuousOn_vonNeumannEntropy
+    {m X : Type*} [Fintype m] [DecidableEq m] [TopologicalSpace X]
+    {ρ : X → Matrix m m ℂ} (hρ : ∀ x, (ρ x).IsHermitian) {T : Set X} (hc : ContinuousOn ρ T)
+    (hspec : ∀ x ∈ T, ∀ i, (hρ x).eigenvalues i ∈ Set.Icc (0 : ℝ) 1) :
+    ContinuousOn (fun x => vonNeumannEntropy (ρ x) (hρ x)) T := by
+  simp_rw [vonNeumannEntropy_eq_re_trace_cfc]
+  have hcfc : ContinuousOn (fun x => cfc Real.negMulLog (ρ x)) T :=
+    ContinuousOn.cfc' isCompact_Icc Real.negMulLog hc (fun x hx => by
+      rw [(hρ x).spectrum_real_eq_range_eigenvalues]
+      rintro _ ⟨i, rfl⟩
+      exact hspec x hx i) (fun x _ => (hρ x).isSelfAdjoint)
+      Real.continuous_negMulLog.continuousOn
+  exact Complex.continuous_re.comp_continuousOn
+    (continuous_id.matrix_trace.comp_continuousOn hcfc)
+
+end
 
 end

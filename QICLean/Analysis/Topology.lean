@@ -16,7 +16,6 @@ import QICLean.Analysis.Topology.GramMatrixLI
 import QICLean.Analysis.Topology.KroneckerLocalSection
 import QICLean.Analysis.Topology.MatrixGroupJoined
 import QICLean.Analysis.Topology.MatrixRankClosed
-import QICLean.Analysis.Topology.MatrixTracePowerContinuity
 import QICLean.Analysis.Topology.NearestKronecker
 import QICLean.Analysis.Topology.NewtonIdempotent
 import QICLean.Analysis.Topology.OrthogonalGroupJoined
