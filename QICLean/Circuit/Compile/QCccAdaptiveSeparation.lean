@@ -50,7 +50,7 @@ section Separation
 /-- Kraus operator `x` of computational-basis (`b = 0`) or Hadamard-basis (`b = 1`) single-qubit
 projective measurement returning the outcome in the computational basis. -/
 private noncomputable def basisMeasOp (b x : Fin 2) : Matrix (Fin 2) (Fin 2) ℂ :=
-  if b = 0 then Matrix.single x x 1 else Matrix.single x x 1 * hadamard2ᴴ
+  if b = 0 then Matrix.single x x 1 else Matrix.single x x 1 * Qubit.hadamardᴴ
 
 /-- Single-qubit projective measurement in the `Z` (`b = 0`) or `X` (`b = 1`) basis. -/
 private noncomputable def basisMeas (b : Fin 2) : KrausFamily (Fin 2) (Fin 2) :=
@@ -66,13 +66,13 @@ private theorem basisMeas_isTP (b : Fin 2) : (basisMeas b).IsTP := by
   · simp only [basisMeasOp, hb, ↓reduceIte, conjTranspose_mul, conjTranspose_conjTranspose,
       conjTranspose_single, star_one]
     have hmul : ∀ x : Fin 2,
-        hadamard2 * Matrix.single x x (1 : ℂ) * (Matrix.single x x 1 * hadamard2ᴴ) =
-          hadamard2 * Matrix.single x x 1 * hadamard2ᴴ := fun x ↦ by
+        Qubit.hadamard * Matrix.single x x (1 : ℂ) * (Matrix.single x x 1 * Qubit.hadamardᴴ) =
+          Qubit.hadamard * Matrix.single x x 1 * Qubit.hadamardᴴ := fun x ↦ by
       rw [Matrix.mul_assoc, ← Matrix.mul_assoc (Matrix.single x x 1), single_mul_single_same,
         mul_one, ← Matrix.mul_assoc]
     simp_rw [hmul]
     rw [← Matrix.sum_mul, ← Matrix.mul_sum, sum_single_one, Matrix.mul_one,
-      hadamard2_conjTranspose, hadamard2_mul_self]
+      Qubit.hadamard_conjTranspose, Qubit.hadamard_mul_self]
 
 private theorem basisMeasOp_zero_mulVec (x y : Fin 2) :
     basisMeasOp 0 x *ᵥ Pi.single y (1 : ℂ) = if x = y then Pi.single y 1 else 0 := by
@@ -81,10 +81,10 @@ private theorem basisMeasOp_zero_mulVec (x y : Fin 2) :
     simp [basisMeasOp, mulVec, dotProduct, Matrix.single_apply, Pi.single_apply]
 
 private theorem basisMeasOp_one_mulVec (x y : Fin 2) :
-    basisMeasOp 1 x *ᵥ (hadamard2 *ᵥ Pi.single y (1 : ℂ)) =
+    basisMeasOp 1 x *ᵥ (Qubit.hadamard *ᵥ Pi.single y (1 : ℂ)) =
       if x = y then Pi.single y 1 else 0 := by
-  have h1 : basisMeasOp 1 x = Matrix.single x x 1 * hadamard2ᴴ := by simp [basisMeasOp]
-  rw [h1, mulVec_mulVec, Matrix.mul_assoc, hadamard2_conjTranspose, hadamard2_mul_self,
+  have h1 : basisMeasOp 1 x = Matrix.single x x 1 * Qubit.hadamardᴴ := by simp [basisMeasOp]
+  rw [h1, mulVec_mulVec, Matrix.mul_assoc, Qubit.hadamard_conjTranspose, Qubit.hadamard_mul_self,
     Matrix.mul_one]
   simpa [basisMeasOp] using basisMeasOp_zero_mulVec x y
 
@@ -122,10 +122,10 @@ private def SupportedAt {N : ℕ} (u : Config (Qudits (Fin N) 2) → ℂ)
     (s : Fin N) (y : Fin 2) : Prop :=
   ∀ x : Config (Qudits (Fin N) 2), x s ≠ y → u x = 0
 
-private theorem supportedAt_ketProd {N : ℕ} (φ : ∀ _ : Fin N, Fin 2 → ℂ)
+private theorem supportedAt_productVector {N : ℕ} (φ : ∀ _ : Fin N, Fin 2 → ℂ)
     (s : Fin N) (y : Fin 2) (hφ : φ s = Pi.single y 1) :
-    SupportedAt (ketProd φ) s y := fun x hx ↦ by
-  simp only [ketProd]
+    SupportedAt (productVector φ) s y := fun x hx ↦ by
+  simp only [productVector]
   exact Finset.prod_eq_zero (Finset.mem_univ s) (by rw [hφ, Pi.single_apply, ite_eq_right hx])
 
 private theorem supportedAt_placeSingleSite_ne {N : ℕ} {s₀ s : Fin N} (hne : s ≠ s₀)
@@ -236,75 +236,75 @@ private theorem chainMap_outputsAt_of_supported {N : ℕ} (out : Fin N) :
     exact chainMap_outputsAt_of_supported out rest x hne hnot_rest
       (supportedAt_placeSingleSite_ne hss0 (basisMeasOp prev x) hu) z hz
 
-private theorem placeSingleSite_basisMeasOp_zero_ketProd {N : ℕ}
+private theorem placeSingleSite_basisMeasOp_zero_productVector {N : ℕ}
     (s : Fin N) (φ : ∀ _ : Fin N, Fin 2 → ℂ) (x x₀ : Fin 2) (hφ : φ s = Pi.single x₀ 1) :
-    placeSingleSite s (basisMeasOp 0 x) *ᵥ ketProd φ =
-      if x = x₀ then ketProd φ else 0 := by
-  rw [placeSingleSite_mulVec_ketProd]
+    placeSingleSite s (basisMeasOp 0 x) *ᵥ productVector φ =
+      if x = x₀ then productVector φ else 0 := by
+  rw [placeSingleSite_mulVec_productVector]
   by_cases hxx : x = x₀
   · subst hxx; rw [ite_eq_left rfl]; congr 1; funext t
     by_cases hts : t = s
     · subst hts; simp only [↓reduceDIte]; rw [hφ, basisMeasOp_zero_mulVec, ite_eq_left rfl]
     · simp only [hts, ↓reduceDIte]
-  · rw [ite_eq_right hxx]; ext z; simp only [ketProd, Pi.zero_apply]
+  · rw [ite_eq_right hxx]; ext z; simp only [productVector, Pi.zero_apply]
     refine Finset.prod_eq_zero (Finset.mem_univ s) ?_
     simp only [↓reduceDIte]; rw [hφ, basisMeasOp_zero_mulVec, ite_eq_right hxx, Pi.zero_apply]
 
-private theorem placeSingleSite_basisMeasOp_one_ketProd {N : ℕ}
+private theorem placeSingleSite_basisMeasOp_one_productVector {N : ℕ}
     (s : Fin N) (φ : ∀ _ : Fin N, Fin 2 → ℂ) (x x₀ : Fin 2)
-    (hφ : φ s = hadamard2 *ᵥ Pi.single x₀ 1) :
-    placeSingleSite s (basisMeasOp 1 x) *ᵥ ketProd φ =
-      if x = x₀ then ketProd (Function.update φ s (Pi.single x₀ 1)) else 0 := by
-  rw [placeSingleSite_mulVec_ketProd]
+    (hφ : φ s = Qubit.hadamard *ᵥ Pi.single x₀ 1) :
+    placeSingleSite s (basisMeasOp 1 x) *ᵥ productVector φ =
+      if x = x₀ then productVector (Function.update φ s (Pi.single x₀ 1)) else 0 := by
+  rw [placeSingleSite_mulVec_productVector]
   by_cases hxx : x = x₀
   · subst hxx; rw [ite_eq_left rfl]; congr 1; funext t
     by_cases hts : t = s
     · subst hts; simp only [↓reduceDIte, Function.update_self]
       rw [hφ, basisMeasOp_one_mulVec, ite_eq_left rfl]
     · simp only [hts, ↓reduceDIte, Function.update_of_ne hts]
-  · rw [ite_eq_right hxx]; ext z; simp only [ketProd, Pi.zero_apply]
+  · rw [ite_eq_right hxx]; ext z; simp only [productVector, Pi.zero_apply]
     refine Finset.prod_eq_zero (Finset.mem_univ s) ?_
     simp only [↓reduceDIte]; rw [hφ, basisMeasOp_one_mulVec, ite_eq_right hxx, Pi.zero_apply]
 
 private theorem vecMulVec_zero_eq {α : Type} :
     vecMulVec (0 : α → ℂ) (star (0 : α → ℂ)) = 0 := by ext a b; simp [vecMulVec]
 
-private theorem chainMap_cons_zero_ketProd {N : ℕ} (out s : Fin N) (rest : List (Fin N))
+private theorem chainMap_cons_zero_productVector {N : ℕ} (out s : Fin N) (rest : List (Fin N))
     (φ : ∀ _ : Fin N, Fin 2 → ℂ) (x₀ : Fin 2) (hφ : φ s = Pi.single x₀ 1) :
-    chainMap out 0 (s :: rest) (vecMulVec (ketProd φ) (star (ketProd φ))) =
-      chainMap out x₀ rest (vecMulVec (ketProd φ) (star (ketProd φ))) := by
+    chainMap out 0 (s :: rest) (vecMulVec (productVector φ) (star (productVector φ))) =
+      chainMap out x₀ rest (vecMulVec (productVector φ) (star (productVector φ))) := by
   simp only [chainMap, LinearMap.sum_apply, LinearMap.comp_apply]
   refine (Finset.sum_eq_single x₀ (fun x _ hx ↦ ?_) (fun h ↦ absurd (Finset.mem_univ _) h)).trans ?_
   · rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
-      placeSingleSite_basisMeasOp_zero_ketProd s φ x x₀ hφ, ite_eq_right hx,
+      placeSingleSite_basisMeasOp_zero_productVector s φ x x₀ hφ, ite_eq_right hx,
       vecMulVec_zero_eq, map_zero]
   · rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
-      placeSingleSite_basisMeasOp_zero_ketProd s φ x₀ x₀ hφ, ite_eq_left rfl]
+      placeSingleSite_basisMeasOp_zero_productVector s φ x₀ x₀ hφ, ite_eq_left rfl]
 
-private theorem chainMap_cons_one_ketProd {N : ℕ} (out s : Fin N) (rest : List (Fin N))
-    (φ : ∀ _ : Fin N, Fin 2 → ℂ) (x₀ : Fin 2) (hφ : φ s = hadamard2 *ᵥ Pi.single x₀ 1) :
-    chainMap out 1 (s :: rest) (vecMulVec (ketProd φ) (star (ketProd φ))) =
+private theorem chainMap_cons_one_productVector {N : ℕ} (out s : Fin N) (rest : List (Fin N))
+    (φ : ∀ _ : Fin N, Fin 2 → ℂ) (x₀ : Fin 2) (hφ : φ s = Qubit.hadamard *ᵥ Pi.single x₀ 1) :
+    chainMap out 1 (s :: rest) (vecMulVec (productVector φ) (star (productVector φ))) =
       chainMap out x₀ rest
-        (vecMulVec (ketProd (Function.update φ s (Pi.single x₀ 1)))
-          (star (ketProd (Function.update φ s (Pi.single x₀ 1))))) := by
+        (vecMulVec (productVector (Function.update φ s (Pi.single x₀ 1)))
+          (star (productVector (Function.update φ s (Pi.single x₀ 1))))) := by
   simp only [chainMap, LinearMap.sum_apply, LinearMap.comp_apply]
   refine (Finset.sum_eq_single x₀ (fun x _ hx ↦ ?_) (fun h ↦ absurd (Finset.mem_univ _) h)).trans ?_
   · rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
-      placeSingleSite_basisMeasOp_one_ketProd s φ x x₀ hφ, ite_eq_right hx,
+      placeSingleSite_basisMeasOp_one_productVector s φ x x₀ hφ, ite_eq_right hx,
       vecMulVec_zero_eq, map_zero]
   · rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
-      placeSingleSite_basisMeasOp_one_ketProd s φ x₀ x₀ hφ, ite_eq_left rfl]
+      placeSingleSite_basisMeasOp_one_productVector s φ x₀ x₀ hφ, ite_eq_left rfl]
 
 private theorem chainMap_out_last {N : ℕ} (out : Fin N) :
     ∀ (tail : List (Fin N)) (hne : tail ≠ []) (_hnd : tail.Nodup) (b : Fin 2)
       (φ : ∀ _ : Fin N, Fin 2 → ℂ),
       (∀ s ∈ tail, φ s = if s = tail.getLast hne then Pi.single b 1 else Pi.single 0 1) →
-      OutputsAt (chainMap out 0 tail) (ketProd φ) out b
+      OutputsAt (chainMap out 0 tail) (productVector φ) out b
   | [], hne, _, _, _, _ => absurd rfl hne
   | [s], _, _, b, φ, hφ => fun z hz ↦ by
     have hs : φ s = Pi.single b 1 := by simpa using hφ s List.mem_cons_self
-    rw [chainMap_cons_zero_ketProd out s [] φ b hs]
-    exact resetAt_outputsAt_out out b (ketProd φ) z hz
+    rw [chainMap_cons_zero_productVector out s [] φ b hs]
+    exact resetAt_outputsAt_out out b (productVector φ) z hz
   | s :: s' :: rest, _, hnd, b, φ, hφ => fun z hz ↦ by
     have ⟨hs_not, hnd_rest⟩ := List.nodup_cons.mp hnd
     have hs_ne : s ≠ (s' :: rest).getLast (List.cons_ne_nil _ _) :=
@@ -312,7 +312,7 @@ private theorem chainMap_out_last {N : ℕ} (out : Fin N) :
     have hs : φ s = Pi.single 0 1 := by
       have h := hφ s List.mem_cons_self
       rw [List.getLast_cons (List.cons_ne_nil _ _), ite_eq_right hs_ne] at h; exact h
-    rw [chainMap_cons_zero_ketProd out s (s' :: rest) φ 0 hs]
+    rw [chainMap_cons_zero_productVector out s (s' :: rest) φ 0 hs]
     exact chainMap_out_last out (s' :: rest) (List.cons_ne_nil _ _) hnd_rest b φ
       (fun t ht ↦ by
         have h := hφ t (List.mem_cons_of_mem s ht)
@@ -322,7 +322,7 @@ private theorem chainMap_site_Z {N : ℕ} (out : Fin N) :
     ∀ (tail : List (Fin N)) (_hnd : tail.Nodup) (_hout : out ∉ tail)
       (j : Fin tail.length) (x : Fin 2) (φ : ∀ _ : Fin N, Fin 2 → ℂ),
       (∀ s ∈ tail, φ s = if s = tail[j] then Pi.single x 1 else Pi.single 0 1) →
-      OutputsAt (chainMap out 0 tail) (ketProd φ) tail[j] x
+      OutputsAt (chainMap out 0 tail) (productVector φ) tail[j] x
   | [], _, _, j, _, _, _ => Fin.elim0 j
   | s :: rest, hnd, hout, j, x, φ, hφ => by
     have ⟨hs_not, hnd_rest⟩ := List.nodup_cons.mp hnd
@@ -330,35 +330,35 @@ private theorem chainMap_site_Z {N : ℕ} (out : Fin N) :
     have hout_rest : out ∉ rest := fun h ↦ hout (List.mem_cons_of_mem s h)
     refine Fin.cases (fun hφ z hz ↦ ?_) (fun j' hφ z hz ↦ ?_) j hφ
     · have hs : φ s = Pi.single x 1 := by simpa using hφ s List.mem_cons_self
-      rw [chainMap_cons_zero_ketProd out s rest φ x hs]
+      rw [chainMap_cons_zero_productVector out s rest φ x hs]
       exact chainMap_outputsAt_of_supported out rest x hs_out hs_not
-        (supportedAt_ketProd φ s x hs) z hz
+        (supportedAt_productVector φ s x hs) z hz
     · have hj_eq : (s :: rest)[j'.succ] = rest[j'] := rfl
       have hs_ne : s ≠ rest[j'] := fun h ↦ hs_not (h ▸ List.getElem_mem j'.isLt)
       have hs : φ s = Pi.single 0 1 := by
         have h := hφ s List.mem_cons_self; rw [hj_eq, ite_eq_right hs_ne] at h; exact h
-      rw [chainMap_cons_zero_ketProd out s rest φ 0 hs]
+      rw [chainMap_cons_zero_productVector out s rest φ 0 hs]
       exact chainMap_site_Z out rest hnd_rest hout_rest j' x φ
         (fun t ht ↦ by have h := hφ t (List.mem_cons_of_mem s ht); rwa [hj_eq] at h) z hz
 
 private theorem chainMap_site_X_zero {N : ℕ} (out s : Fin N) (rest : List (Fin N))
     (hnd : (s :: rest).Nodup) (hout : out ∉ s :: rest) (x : Fin 2)
-    (φ : ∀ _ : Fin N, Fin 2 → ℂ) (hs : φ s = hadamard2 *ᵥ Pi.single x 1) :
-    OutputsAt (chainMap out 1 (s :: rest)) (ketProd φ) s x := fun z hz ↦ by
+    (φ : ∀ _ : Fin N, Fin 2 → ℂ) (hs : φ s = Qubit.hadamard *ᵥ Pi.single x 1) :
+    OutputsAt (chainMap out 1 (s :: rest)) (productVector φ) s x := fun z hz ↦ by
   have ⟨hs_not, _⟩ := List.nodup_cons.mp hnd
   have hs_out : s ≠ out := fun h ↦ hout (h ▸ List.mem_cons_self)
-  rw [chainMap_cons_one_ketProd out s rest φ x hs]
+  rw [chainMap_cons_one_productVector out s rest φ x hs]
   exact chainMap_outputsAt_of_supported out rest x hs_out hs_not
-    (supportedAt_ketProd _ s x (by simp)) z hz
+    (supportedAt_productVector _ s x (by simp)) z hz
 
 private theorem chainMap_site_X_pos {N : ℕ} (out : Fin N) :
     ∀ (tail : List (Fin N)) (_hnd : tail.Nodup) (_hout : out ∉ tail)
       (j : Fin tail.length) (hj : 0 < j.val) (x : Fin 2) (φ : ∀ _ : Fin N, Fin 2 → ℂ),
       (∀ s ∈ tail, φ s =
-        if s = tail[j] then hadamard2 *ᵥ Pi.single x 1
+        if s = tail[j] then Qubit.hadamard *ᵥ Pi.single x 1
         else if s = tail[j.val - 1]'(by omega) then Pi.single 1 1
         else Pi.single 0 1) →
-      OutputsAt (chainMap out 0 tail) (ketProd φ) tail[j] x
+      OutputsAt (chainMap out 0 tail) (productVector φ) tail[j] x
   | [], _, _, j, _, _, _, _ => Fin.elim0 j
   | s :: rest, hnd, hout, j, hj, x, φ, hφ => by
     have ⟨hs_not, hnd_rest⟩ := List.nodup_cons.mp hnd
@@ -376,10 +376,10 @@ private theorem chainMap_site_X_pos {N : ℕ} (out : Fin N) :
         have hs : φ s = Pi.single 1 1 := by
           have h := hφ s List.mem_cons_self
           rw [hj1, hj0, ite_eq_right hss1, ite_eq_left rfl] at h; exact h
-        have hs₁ : φ s₁ = hadamard2 *ᵥ Pi.single x 1 := by
+        have hs₁ : φ s₁ = Qubit.hadamard *ᵥ Pi.single x 1 := by
           have h := hφ s₁ (List.mem_cons_of_mem s List.mem_cons_self)
           rw [hj1, ite_eq_left rfl] at h; exact h
-        rw [chainMap_cons_zero_ketProd out s (s₁ :: rest₁) φ 1 hs]
+        rw [chainMap_cons_zero_productVector out s (s₁ :: rest₁) φ 1 hs]
         exact chainMap_site_X_zero out s₁ rest₁ hnd_rest hout_rest x φ hs₁ z (hj1 ▸ hz)
     · intro z hz
       let j' : Fin rest.length := ⟨k' + 1, hk_lt⟩
@@ -392,7 +392,7 @@ private theorem chainMap_site_X_pos {N : ℕ} (out : Fin N) :
       have hs : φ s = Pi.single 0 1 := by
         have h := hφ s List.mem_cons_self
         rw [ite_eq_right hs_ne1, ite_eq_right hs_ne2] at h; exact h
-      rw [chainMap_cons_zero_ketProd out s rest φ 0 hs]
+      rw [chainMap_cons_zero_productVector out s rest φ 0 hs]
       exact chainMap_site_X_pos out rest hnd_rest hout_rest j' (Nat.succ_pos k') x φ
         (fun t ht ↦ by have h := hφ t (List.mem_cons_of_mem s ht); rw [h1, h2] at h; exact h)
         z (h1 ▸ hz)
@@ -450,7 +450,7 @@ private theorem measureCtrls_isBoundedSequentialControl {N C : ℕ} (ctrl : Fin 
         subst hjeq; exact hne
     rw [hflt]; exact hbody bits
 
-private theorem measureCtrls_apply_ketProd {N C : ℕ} (ctrl : Fin C ↪ Fin N)
+private theorem measureCtrls_apply_productVector {N C : ℕ} (ctrl : Fin C ↪ Fin N)
     (body : (Fin C → Fin 2) →
       Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ →ₗ[ℂ]
         Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ)
@@ -458,8 +458,8 @@ private theorem measureCtrls_apply_ketProd {N C : ℕ} (ctrl : Fin C ↪ Fin N)
     ∀ (k : ℕ) (hk : k ≤ C) (acc : Fin C → Fin 2),
       (∀ j : Fin C, k ≤ j.val → acc j = target j) →
       (∀ j : Fin C, j.val < k → φ (ctrl j) = Pi.single (target j) 1) →
-      measureCtrls ctrl body k hk acc (vecMulVec (ketProd φ) (star (ketProd φ))) =
-        body target (vecMulVec (ketProd φ) (star (ketProd φ)))
+      measureCtrls ctrl body k hk acc (vecMulVec (productVector φ) (star (productVector φ))) =
+        body target (vecMulVec (productVector φ) (star (productVector φ)))
   | 0, _, acc, hacc, _ => by
     have heq : acc = target := funext fun j ↦ hacc j (Nat.zero_le _)
     simp [measureCtrls, heq]
@@ -468,10 +468,10 @@ private theorem measureCtrls_apply_ketProd {N C : ℕ} (ctrl : Fin C ↪ Fin N)
     simp only [measureCtrls, LinearMap.sum_apply, LinearMap.comp_apply]
     rw [Finset.sum_eq_single (target idx)]
     · rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
-        placeSingleSite_basisMeasOp_zero_ketProd (ctrl idx) φ (target idx) (target idx)
+        placeSingleSite_basisMeasOp_zero_productVector (ctrl idx) φ (target idx) (target idx)
           (hφ idx (Nat.lt_succ_self k)),
         ite_eq_left rfl]
-      refine measureCtrls_apply_ketProd ctrl body target φ k (Nat.le_of_succ_le hk)
+      refine measureCtrls_apply_productVector ctrl body target φ k (Nat.le_of_succ_le hk)
         (Function.update acc idx (target idx)) (fun j hj ↦ ?_)
         (fun j hj ↦ hφ j (Nat.lt_succ_of_lt hj))
       by_cases hji : j = idx
@@ -482,7 +482,7 @@ private theorem measureCtrls_apply_ketProd {N C : ℕ} (ctrl : Fin C ↪ Fin N)
         simp [hji, hacc j hgt]
     · intro b _ hb
       rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
-        placeSingleSite_basisMeasOp_zero_ketProd (ctrl idx) φ b (target idx)
+        placeSingleSite_basisMeasOp_zero_productVector (ctrl idx) φ b (target idx)
           (hφ idx (Nat.lt_succ_self k)),
         ite_eq_right hb, vecMulVec_zero_eq, map_zero]
     · intro h; exact absurd (Finset.mem_univ _) h
@@ -516,17 +516,17 @@ theorem ctrlMap_isBoundedSequentialControl {N C m : ℕ}
     · exact (List.nodup_finRange m).map (data.injective.comp h.choose.injective)
   · exact resetAt_isBoundedSequentialControl _ out 0
 
-private theorem ctrlMap_apply_ketProd {N C m : ℕ}
+private theorem ctrlMap_apply_productVector {N C m : ℕ}
     (ctrl : Fin C ↪ Fin N) (data : Fin m ↪ Fin N) (out : Fin N)
     (enc : Equiv.Perm (Fin m) ↪ (Fin C → Fin 2))
     (π : Equiv.Perm (Fin m)) (φ : ∀ _ : Fin N, Fin 2 → ℂ)
     (hctrl : ∀ i : Fin C, φ (ctrl i) = Pi.single (enc π i) 1) :
-    ctrlMap ctrl data out enc (vecMulVec (ketProd φ) (star (ketProd φ))) =
+    ctrlMap ctrl data out enc (vecMulVec (productVector φ) (star (productVector φ))) =
       chainMap out 0 ((List.finRange m).map fun j ↦ data (π j))
-        (vecMulVec (ketProd φ) (star (ketProd φ))) := by
+        (vecMulVec (productVector φ) (star (productVector φ))) := by
   classical
   dsimp only [ctrlMap]
-  rw [measureCtrls_apply_ketProd ctrl _ (enc π) φ C le_rfl (fun _ ↦ 0)
+  rw [measureCtrls_apply_productVector ctrl _ (enc π) φ C le_rfl (fun _ ↦ 0)
     (fun j hj ↦ absurd hj (Nat.not_le_of_lt j.isLt)) (fun j _ ↦ hctrl j)]
   have hex : ∃ π' : Equiv.Perm (Fin m), enc π' = enc π := ⟨π, rfl⟩
   rw [dite_eq_left hex, enc.injective hex.choose_spec]
@@ -541,7 +541,7 @@ private theorem chainKet_qudits_eq {N : ℕ} (sHead : Fin N) (tail : List (Fin N
     (φ_bg : ∀ _ : Fin N, Fin 2 → ℂ) (v0 v1 : Fin 2 → ℂ)
     (hbit : Fin 2) (ψ : Fin N → Fin 2 → ℂ) :
     chainKet (Y := Qudits (Fin N) 2) sHead tail φ_bg v0 v1 (fun _ ↦ 1) hbit ψ =
-      ketProd fun s ↦
+      productVector fun s ↦
         if s = sHead then (if hbit = 0 then v0 else v1)
         else if s ∈ tail then ψ s
         else φ_bg s := by
@@ -578,13 +578,13 @@ private noncomputable def ctrlMap_realizesChain {N C m : ℕ} (hm : 1 ≤ m)
           (star (chainKet (Y := Qudits (Fin N) 2) sHead tail φ_bg
             (Pi.single 0 1) (Pi.single 1 1) (fun _ ↦ 1) hbit ψ))) =
       chainMap out hbit tail
-        (vecMulVec (ketProd fun s ↦
+        (vecMulVec (productVector fun s ↦
             if s = sHead then (if hbit = 0 then Pi.single 0 1 else Pi.single 1 1)
             else if s ∈ tail then ψ s else φ_bg s)
-          (star (ketProd fun s ↦
+          (star (productVector fun s ↦
             if s = sHead then (if hbit = 0 then Pi.single 0 1 else Pi.single 1 1)
             else if s ∈ tail then ψ s else φ_bg s))) := fun hbit ψ ↦ by
-    rw [chainKet_qudits_eq, ctrlMap_apply_ketProd ctrl data out enc π _ (fun i ↦ by
+    rw [chainKet_qudits_eq, ctrlMap_apply_productVector ctrl data out enc π _ (fun i ↦ by
       have hne : ctrl i ∉ sHead :: tail := by
         rw [hseq_eq]; intro h; obtain ⟨j, -, hj⟩ := List.mem_map.mp h
         exact hdisj_cd i (π j) hj.symm
@@ -598,7 +598,7 @@ private noncomputable def ctrlMap_realizesChain {N C m : ℕ} (hm : 1 ≤ m)
         (if hbit = 0 then Pi.single (0 : Fin 2) (1 : ℂ) else Pi.single 1 1)
         else if sHead ∈ tail then ψ sHead else φ_bg sHead) = Pi.single hbit 1 := by
       fin_cases hbit <;> simp
-    exact chainMap_cons_zero_ketProd out sHead tail _ hbit hs
+    exact chainMap_cons_zero_productVector out sHead tail _ hbit hs
   refine
     { hzbit := fun _ ↦ Fin.zero_ne_one
       hnodup := hnd, hout := hout
@@ -635,8 +635,8 @@ private noncomputable def ctrlMap_realizesChain {N C m : ℕ} (hm : 1 ≤ m)
         have hs1_val : (if s₁ = sHead then
             (if (1 : Fin 2) = 0 then Pi.single (0 : Fin 2) (1 : ℂ) else Pi.single 1 1)
             else if s₁ ∈ s₁ :: rest₁ then
-              (if s₁ = tail[j] then hadamard2 *ᵥ Pi.single x 1 else Pi.single 0 1)
-            else φ_bg s₁) = hadamard2 *ᵥ Pi.single x 1 := by
+              (if s₁ = tail[j] then Qubit.hadamard *ᵥ Pi.single x 1 else Pi.single 0 1)
+            else φ_bg s₁) = Qubit.hadamard *ᵥ Pi.single x 1 := by
           rw [ite_eq_right hs1_ne, ite_eq_left List.mem_cons_self, ite_eq_left hj_s1.symm]
         exact chainMap_site_X_zero out s₁ rest₁ (htail_eq ▸ (List.nodup_cons.mp hnd).2)
           (fun h ↦ hout (List.mem_cons_of_mem sHead (htail_eq ▸ h))) x _ hs1_val z
@@ -670,18 +670,18 @@ private theorem outputsAt_encodeCircuit {N : ℕ} {Y : Fin N → Type}
     (hsim : Ψ ∘ₗ (encodeCircuit (Geometry.ring N) a).map KrausGate.ev =
       (encodeCircuit (Geometry.ring N) b).map KrausGate.ev ∘ₗ Φ)
     {φ : ∀ _ : Fin N, Fin 2 → ℂ} {s : Fin N} {x : Fin 2}
-    (ho : OutputsAt Φ (ketProd φ) s x) :
-    OutputsAt Ψ (ketProd fun t ↦ basisInclusion (a t) *ᵥ φ t) s (b s x) := fun z hz ↦ by
+    (ho : OutputsAt Φ (productVector φ) s x) :
+    OutputsAt Ψ (productVector fun t ↦ basisInclusion (a t) *ᵥ φ t) s (b s x) := fun z hz ↦ by
   have henc_in : (encodeCircuit (Geometry.ring N) a).map KrausGate.ev
-        (vecMulVec (ketProd φ) (star (ketProd φ))) =
-      vecMulVec (ketProd fun t ↦ basisInclusion (a t) *ᵥ φ t)
-        (star (ketProd fun t ↦ basisInclusion (a t) *ᵥ φ t)) := by
+        (vecMulVec (productVector φ) (star (productVector φ))) =
+      vecMulVec (productVector fun t ↦ basisInclusion (a t) *ᵥ φ t)
+        (star (productVector fun t ↦ basisInclusion (a t) *ᵥ φ t)) := by
     rw [map_encodeCircuit, ← piKronecker_basisInclusion, singleKrausMap_vecMulVec,
-      piKronecker_mulVec_ketProd]
-  have heq := LinearMap.congr_fun hsim (vecMulVec (ketProd φ) (star (ketProd φ)))
+      piKronecker_mulVec_productVector]
+  have heq := LinearMap.congr_fun hsim (vecMulVec (productVector φ) (star (productVector φ)))
   simp only [LinearMap.comp_apply, henc_in] at heq
   rw [heq, map_encodeCircuit]
-  set M := Φ (vecMulVec (ketProd φ) (star (ketProd φ)))
+  set M := Φ (vecMulVec (productVector φ) (star (productVector φ)))
   set e := Function.Embedding.piCongrRight b
   simp only [Matrix.mul_apply, conjTranspose_apply, basisInclusion, submatrix_apply, id_eq,
     Matrix.one_apply]
@@ -715,7 +715,7 @@ private def realizesChain_of_encodeSim {N : ℕ} {Y : Fin N → Type}
       rw [star_mulVec_dotProduct, mulVec_mulVec, basisInclusion_conjTranspose_mul_self, one_mulVec,
         hu]
   have hket : ∀ (hbit : Fin 2) (ψ : Fin N → Fin 2 → ℂ),
-      (ketProd fun s ↦ basisInclusion (a s) *ᵥ
+      (productVector fun s ↦ basisInclusion (a s) *ᵥ
         (if s = sHead then (if hbit = 0 then hR.v0 else hR.v1)
          else if s ∈ tail then ψ s else hR.φ_bg s)) =
       chainKet sHead tail (fun s ↦ basisInclusion (a s) *ᵥ hR.φ_bg s)

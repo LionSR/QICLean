@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import QICLean.Channel.Entanglement.SeparableOperation
 import QICLean.Circuit.Model.Protocol
 import QICLean.Circuit.Model.Measurement
+import QICLean.ManyBody.Sites.RegionUnion
 
 /-!
 # Finite-round LOCC and branchwise product-Kraus factorization
@@ -31,8 +32,6 @@ infinite-round LOCC is made here.
 
 ## Main definitions
 
-* `QuantumCircuit.singletonRegionConfigEquiv` — identifies configurations on a singleton cell
-  `{p}` with the local basis `X p`.
 * `QuantumCircuit.Layer.siteKraus` — party-local Kraus operator of a layer on `Geometry.sites P`.
 * `QuantumCircuit.Circuit.partyKraus` — party-local branch Kraus operator of a circuit on
   `Geometry.sites P`.
@@ -74,19 +73,9 @@ section SingletonEquiv
 
 variable {P : Type}
 
-/-- Configurations on a singleton region `{p}` are equivalent to the local basis `X p`. -/
-def singletonRegionConfigEquiv (X : P → Type) (p : P) : RegionConfig X {p} ≃ X p where
-  toFun f := f ⟨p, Finset.mem_singleton_self p⟩
-  invFun x v := (Finset.mem_singleton.mp v.2).symm ▸ x
-  left_inv f := by
-    funext ⟨v, hv⟩
-    obtain rfl : v = p := Finset.mem_singleton.mp hv
-    rfl
-  right_inv _ := rfl
-
-private theorem singletonRegionConfigEquiv_symm_apply_config {X : P → Type} (p : P)
+private theorem siteEquiv_symm_apply_config {X : P → Type} (p : P)
     (x : Config X) :
-    (singletonRegionConfigEquiv X p).symm (x p) = fun v : {v // v ∈ ({p} : Finset P)} ↦ x v := by
+    (siteEquiv X p).symm (x p) = fun v : {v // v ∈ ({p} : Finset P)} ↦ x v := by
   funext ⟨v, hv⟩
   obtain rfl : v = p := Finset.mem_singleton.mp hv
   rfl
@@ -114,8 +103,8 @@ def Layer.siteKraus (ev : Interpretation G) {X Y : P → Type}
     Matrix (Y p) (X p) ℂ :=
   if hp : p ∈ L.cells then
     (ev (L.gate ⟨p, hp⟩) (i.1 ⟨p, hp⟩)).submatrix
-      (singletonRegionConfigEquiv Y p).symm
-      (singletonRegionConfigEquiv X p).symm
+      (siteEquiv Y p).symm
+      (siteEquiv X p).symm
   else
     (L.onsite ⟨p, by rwa [L.mem_biUnion_sites_iff]⟩).op
       (i.2 ⟨p, by rwa [L.mem_biUnion_sites_iff]⟩)
@@ -133,10 +122,10 @@ theorem Layer.kraus_eq_piKronecker_siteKraus [Fintype P] (ev : Interpretation G)
   congr 1
   · refine @Fintype.prod_equiv _ _ ℂ (Finset.Subtype.fintype L.cells)
       (Subtype.fintype fun x ↦ x ∈ L.cells) _ (Equiv.refl _) _ _ fun b ↦ ?_
-    simp only [Equiv.refl_apply, Layer.siteKraus, b.2, ↓reduceDIte, Matrix.submatrix_apply]
+    simp only [Equiv.refl_apply, Layer.siteKraus, b.property, ↓reduceDIte, Matrix.submatrix_apply]
     exact congrArg₂ (ev (L.gate b) (i.1 b))
-      (singletonRegionConfigEquiv_symm_apply_config b.1 y).symm
-      (singletonRegionConfigEquiv_symm_apply_config b.1 x).symm
+      (siteEquiv_symm_apply_config b.val y).symm
+      (siteEquiv_symm_apply_config b.val x).symm
   · let e : L.Free ≃ {p : P // p ∉ L.cells} :=
       Equiv.subtypeEquivRight fun p ↦ not_congr (L.mem_biUnion_sites_iff p)
     refine Fintype.prod_equiv e _ _ fun ⟨p, hp⟩ ↦ ?_

@@ -149,6 +149,15 @@ theorem hadamard_apply (y x : Fin 2) :
 theorem hadamard_mem_unitaryGroup : hadamard ∈ unitaryGroup (Fin 2) ℂ :=
   Qudit.fourier_mem_unitaryGroup 2
 
+theorem hadamard_conjTranspose : hadamardᴴ = hadamard := by
+  ext y x
+  rw [conjTranspose_apply, hadamard_apply, hadamard_apply]
+  simp [invSqrtTwo, invSqrt, mul_comm]
+
+theorem hadamard_mul_self : hadamard * hadamard = 1 := by
+  have h := Matrix.mem_unitaryGroup_iff.mp hadamard_mem_unitaryGroup
+  rwa [star_eq_conjTranspose, hadamard_conjTranspose] at h
+
 /-- The phase gate `R_k = diag(1, e^{2πi/2^k})`. -/
 noncomputable def phaseShift (k : ℕ) : Matrix (Fin 2) (Fin 2) ℂ :=
   diagonal fun b ↦ exp (2 * Real.pi * I * (b : ℕ) / 2 ^ k)

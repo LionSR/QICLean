@@ -71,8 +71,8 @@ theorem productVector_cutEquiv_symm [DecidableEq V] (φ : (v : V) → X v → �
     Finset.prod_subtype (F := inferInstance) D (fun _ ↦ Iff.rfl),
     Finset.prod_subtype (F := inferInstance) Dᶜ (fun _ ↦ Finset.mem_compl)]
   congr 1
-  · exact Finset.prod_congr rfl fun w _ ↦ by rw [cutEquiv_symm_apply_mem a b w.2]
-  · exact Finset.prod_congr rfl fun w _ ↦ by rw [cutEquiv_symm_apply_not_mem a b w.2]
+  · exact Finset.prod_congr rfl fun w _ ↦ by rw [cutEquiv_symm_apply_mem a b w.property]
+  · exact Finset.prod_congr rfl fun w _ ↦ by rw [cutEquiv_symm_apply_not_mem a b w.property]
 
 /-- A scalar multiple of a product vector is a product vector: the scalar is absorbed into
 the vector of one site. -/
@@ -92,6 +92,22 @@ theorem productVector_pi_smul (c : V → ℂ) (φ : (v : V) → X v → ℂ) :
     productVector (fun v ↦ c v • φ v) = (∏ v, c v) • productVector φ := by
   funext σ
   simp [productVector, Finset.prod_mul_distrib]
+
+/-- The rank-one outer product of a product vector is the Kronecker product of the on-site
+rank-one outer products. -/
+theorem vecMulVec_productVector (φ : (v : V) → X v → ℂ) :
+    vecMulVec (productVector φ) (star (productVector φ)) =
+      piKronecker fun v ↦ vecMulVec (φ v) (star (φ v)) := by
+  ext x y
+  simp only [vecMulVec_apply, piKronecker_apply, productVector, Pi.star_apply, star_prod,
+    ← Finset.prod_mul_distrib]
+
+/-- The inner product of two product vectors is the product of the on-site inner products. -/
+theorem star_productVector_dotProduct [DecidableEq V] [∀ v, Fintype (X v)]
+    (φ ψ : (v : V) → X v → ℂ) :
+    star (productVector φ) ⬝ᵥ productVector ψ = ∏ v, (star (φ v) ⬝ᵥ ψ v) := by
+  simp only [dotProduct, productVector, Pi.star_apply, star_prod, ← Finset.prod_mul_distrib]
+  exact (Fintype.prod_sum fun v y ↦ star (φ v y) * ψ v y).symm
 
 /-- A product operator maps a product vector to the product of the images:
 `(⊗_v m_v) (⊗_v |φ_v⟩) = ⊗_v m_v|φ_v⟩`. The on-site matrices may be rectangular. -/
