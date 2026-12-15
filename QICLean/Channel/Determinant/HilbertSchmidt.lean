@@ -9,7 +9,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Analysis.InnerProductSpace.Trace
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import QICLean.Channel.Schwarz.MultiplicativeDomain
+import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Hilbert--Schmidt auxiliary lemmas for determinant saturation
@@ -346,7 +346,7 @@ private theorem heisenberg_dual_ks_eq_stdBasis [NeZero d]
   have hgap_psd : ∀ ij : Fin d × Fin d,
       (Td (e ij * (e ij)ᴴ) - Td (e ij) * (Td (e ij))ᴴ).PosSemidef := by
     intro ij
-    have h := KadisonSchwarz.kadison_schwarz L hL_unital (e ij)ᴴ
+    have h := Kraus.kadison_schwarz L hL_unital (e ij)ᴴ
     simp only [conjTranspose_conjTranspose, ← Kraus.map_conjTranspose] at h
     simpa only [hTd_kraus] using h
   have hgap_trace_nonneg : ∀ ij : Fin d × Fin d,
@@ -451,7 +451,7 @@ private theorem heisenberg_dual_basis_commute [NeZero d]
   have hkseq_kraus : Kraus.map L (eᴴ * e) =
       (Kraus.map L e)ᴴ * Kraus.map L e := by
     simpa only [hTd_kraus] using hks_basis
-  have h := KadisonSchwarz.kraus_commute_of_ks_equality
+  have h := Kraus.kraus_commute_of_ks_equality
     (K := L) hL_unital (X := e) hkseq_kraus
   intro a
   have ha := h a

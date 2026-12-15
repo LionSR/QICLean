@@ -6,7 +6,7 @@
 # small module moves to another directory, move its ceiling with it.
 Algebra              14
 Analysis             24
-Channel              17
+Channel              16
 Circuit/Core         1
 Circuit/Model        1
 Circuit/Party        14

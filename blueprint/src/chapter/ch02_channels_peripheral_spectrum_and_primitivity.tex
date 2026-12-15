@@ -571,7 +571,8 @@ both unital and trace-preserving.
 \begin{remark}[Bi-canonical special case]\label{rem:bicanonical_special_case}\leanok
     When a Kraus map happens to be both unital and trace-preserving
     (the ``bi-canonical'' case), the Kadison--Schwarz equality at peripheral
-    eigenvectors (Theorem~\ref{thm:ks_peripheral}) shows directly that the
+    eigenvectors (Theorem~\ref{thm:ks_equality_of_peripheral_eigenvector_of_fixedPoint}
+    with $\rho=\Id$) shows directly that the
     peripheral eigenvalues are closed under powers, and hence are roots of unity
     by Theorem~\ref{thm:peripheral_powers}. It
     requires both normalizations simultaneously. The more general adjoint-fixed-point
@@ -610,7 +611,7 @@ preservation by the weighted-trace argument in
 
 \begin{proof}\leanok
     \uses{thm:kadison_schwarz, thm:psd_fp_pd_irred,
-        thm:kraus_commute, thm:right_multiplicative_identity}
+        thm:kraus_abstract_schwarz, thm:abstract_md_characterization}
     Let $E(X)=\mu X$ with $|\mu|=1$, and set
     $G:=E(X^\dagger X)-E(X)^\dagger E(X)$.
     By (\ref{eq:schwarz_kadison}), $G\geq0$.
@@ -630,10 +631,8 @@ preservation by the weighted-trace argument in
     Hence $X^\dagger X$ is a positive semidefinite fixed point, which is
     positive definite by irreducibility
     (Theorem~\ref{thm:psd_fp_pd_irred}). Thus $X$ is invertible.
-    Theorem~\ref{thm:kraus_commute} gives the corresponding
-    intertwining relation with each Kraus operator. Iterating the
-    multiplicative identity of
-    Theorem~\ref{thm:right_multiplicative_identity} gives
+    Iterating the right multiplicative-domain identity of
+    Theorem~\ref{thm:abstract_md_characterization} gives
     $E(X^n)=\mu^nX^n$, so $\mu^n$ is peripheral.
 \end{proof}
 

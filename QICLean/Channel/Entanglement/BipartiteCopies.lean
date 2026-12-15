@@ -7,7 +7,7 @@ import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 import QICLean.Algebra.Kronecker.MaximallyEntangled
 import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.PartialTrace
-import QICLean.Channel.Dilation.KrausFamilyTraceNorm
+import QICLean.Channel.Dilation.Stinespring
 import QICLean.Channel.Entanglement.SeparableOperation
 import QICLean.Channel.KrausMap.KrausFamilyProd
 

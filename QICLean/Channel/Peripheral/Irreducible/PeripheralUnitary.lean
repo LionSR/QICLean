@@ -49,71 +49,6 @@ theorem fixed_eq_scalar_of_irreducible_unital
     (by simpa only [mapLM_apply] using map_one_of_isUnital K hUnital)
     hIrr hfix
 
-/-- A peripheral eigenvalue of an irreducible unital finite Kraus map has a
-unitary eigenvector, by the abstract Schwarz theorem (Wolf Theorem 6.6).
-The historical adjoint-weight arguments are retained for compatibility;
-the faithful stationary weight is now derived internally. -/
-theorem exists_peripheral_unitary_of_irreducible_schwarz
-    {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
-    (K : ι → MatrixAlg D)
-    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
-    (ρ : MatrixAlg D) (hρ : ρ.PosDef)
-    (hρfix : Kraus.adjointMap K ρ = ρ)
-    (hIrr : IsIrreducibleMap (mapLM K))
-    {γ : ℂ}
-    (hγ : γ ∈ peripheralEigenvalues (mapLM K)) :
-    ∃ U : Matrix.unitaryGroup (Fin D) ℂ,
-      mapLM K (U : MatrixAlg D) = γ • (U : MatrixAlg D) := by
-  have _ := hρ
-  have _ := hρfix
-  exact SchwarzMap.exists_peripheral_unitary (mapLM K)
-    (isPositiveMap_mapLM K)
-    (by simpa only [mapLM_apply] using map_one_of_isUnital K hUnital)
-    (KadisonSchwarz.mapLM_isSchwarzMap K hUnital) hIrr hγ
-
-/-- Powers of a peripheral unitary remain eigenvectors, by the abstract
-multiplicative-domain theorem (Wolf Theorem 6.6(3)). -/
-theorem map_powers_of_peripheral_unitary
-    {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
-    (K : ι → MatrixAlg D)
-    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
-    (ρ : MatrixAlg D) (hρ : ρ.PosDef)
-    (hρfix : Kraus.adjointMap K ρ = ρ)
-    {γ : ℂ}
-    (hγ : γ ∈ peripheralEigenvalues (mapLM K))
-    (U : Matrix.unitaryGroup (Fin D) ℂ)
-    (hU : mapLM K (U : MatrixAlg D) = γ • (U : MatrixAlg D)) :
-    ∀ k : ℕ,
-      mapLM K ((U : MatrixAlg D) ^ k) =
-        γ ^ k • ((U : MatrixAlg D) ^ k) := by
-  have _ := hρ
-  have _ := hρfix
-  exact SchwarzMap.map_powers_of_peripheral_unitary (mapLM K)
-    (isPositiveMap_mapLM K)
-    (by simpa only [mapLM_apply] using map_one_of_isUnital K hUnital)
-    (KadisonSchwarz.mapLM_isSchwarzMap K hUnital) hγ.2 U hU
-
-/-- A peripheral generator can be normalized to have `m`-th power one,
-by the abstract Schwarz theorem (Wolf Theorem 6.6(4)). -/
-theorem exists_normalized_peripheral_unitary_of_irreducible_schwarz
-    {ι : Type*} [Fintype ι] {D m : ℕ} [NeZero D] [NeZero m]
-    (K : ι → MatrixAlg D)
-    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
-    (ρ : MatrixAlg D) (hρ : ρ.PosDef)
-    (hρfix : Kraus.adjointMap K ρ = ρ)
-    (hIrr : IsIrreducibleMap (mapLM K))
-    {γ : ℂ} (hγprim : IsPrimitiveRoot γ m)
-    (hγ : γ ∈ peripheralEigenvalues (mapLM K)) :
-    ∃ U : Matrix.unitaryGroup (Fin D) ℂ,
-      mapLM K (U : MatrixAlg D) = γ • (U : MatrixAlg D) ∧
-      ((U : MatrixAlg D) ^ m = 1) := by
-  have _ := hρ
-  have _ := hρfix
-  exact SchwarzMap.exists_normalized_peripheral_unitary (mapLM K)
-    (isPositiveMap_mapLM K)
-    (by simpa only [mapLM_apply] using map_one_of_isUnital K hUnital)
-    (KadisonSchwarz.mapLM_isSchwarzMap K hUnital) hIrr hγprim hγ
-
 end PeripheralUnitary
 
 section CyclicDecomposition
@@ -178,15 +113,20 @@ theorem exists_cyclic_decomposition_of_irreducible_schwarz
     · have hm0 : m ≠ 0 := NeZero.ne m
       have hm_gt : 1 < m := Nat.one_lt_iff_ne_zero_and_ne_one.mpr ⟨hm0, hm1⟩
       exact ⟨⟨1, hm_gt⟩, by simp only [pow_one]⟩
+  have _ := hρ
+  have _ := hρfix
+  have hOne : mapLM K 1 = 1 := by
+    simpa only [mapLM_apply] using map_one_of_isUnital K hUnital
+  have hS : IsSchwarzMap (mapLM K) := KadisonSchwarz.mapLM_isSchwarzMap K hUnital
   obtain ⟨U, hU, hUm⟩ :=
-    exists_normalized_peripheral_unitary_of_irreducible_schwarz
-      (K := K) hUnital ρ hρ hρfix hIrr hγprim hγ
+    SchwarzMap.exists_normalized_peripheral_unitary (mapLM K)
+      (isPositiveMap_mapLM K) hOne hS hIrr hγprim hγ
   have hPow :
       ∀ k : ℕ,
         Kraus.mapLM K ((U : MatrixAlg D) ^ k) =
           γ ^ k • ((U : MatrixAlg D) ^ k) :=
-    map_powers_of_peripheral_unitary
-      (K := K) hUnital ρ hρ hρfix hγ U hU
+    SchwarzMap.map_powers_of_peripheral_unitary (mapLM K)
+      (isPositiveMap_mapLM K) hOne hS hγ.2 U hU
   obtain ⟨P, hPproj, hPsum, hUspec, hcyclic⟩ :=
     exists_cyclic_projections_of_peripheral_unitary
       (T := Kraus.mapLM K) hγprim U hUm hPow

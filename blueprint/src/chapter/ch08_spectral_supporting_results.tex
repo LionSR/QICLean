@@ -201,50 +201,6 @@ projections, and tracking how the channel shifts the resulting corners.
     irreducible unital positive maps.
 \end{proof}
 
-\begin{lemma}[Peripheral unitary eigenvector]
-    \label{lem:peripheral_unitary_eigenvector}
-    \lean{Kraus.exists_peripheral_unitary_of_irreducible_schwarz}
-    \leanok
-    For an irreducible unital Kraus map with faithful adjoint fixed point,
-    each peripheral eigenvalue admits a unitary eigenvector.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:schwarz_peripheral_unitary}
-    A unital Kraus map is positive and Schwarz. Apply the abstract
-    peripheral-unitary theorem.
-\end{proof}
-
-\begin{lemma}[Powers on a peripheral-unitary orbit]
-    \label{lem:peripheral_unitary_powers}
-    \lean{Kraus.map_powers_of_peripheral_unitary}
-    \leanok
-    Let $E$ be a unital Kraus map with a faithful adjoint fixed point.
-    If $E(U)=\mu U$ with $|\mu|=1$ and $U$ unitary, then
-    $E(U^n)=\mu^nU^n$ for every $n$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:schwarz_unitary_powers}
-    A unital Kraus map is positive and Schwarz. Apply the abstract power
-    identity at its unitary eigenvector.
-\end{proof}
-
-\begin{lemma}[Normalized peripheral unitary]
-    \label{lem:normalized_peripheral_unitary}
-    \lean{Kraus.exists_normalized_peripheral_unitary_of_irreducible_schwarz}
-    \leanok
-    Let $E$ be an irreducible unital Kraus map with a faithful adjoint fixed
-    point. If $\gamma$ is a primitive $m$-th root and a peripheral eigenvalue,
-    with $m>0$, there is a unitary $U$ with $E(U)=\gamma U$ and $U^m=\Id$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:schwarz_peripheral_unitary}
-    A unital Kraus map is positive and Schwarz. Apply the phase-normalized
-    abstract peripheral-unitary theorem.
-\end{proof}
-
 \begin{lemma}[Cyclic projections from a peripheral unitary]
     \label{lem:cyclic_projections_from_peripheral_unitary}
     \lean{exists_cyclic_projections_of_peripheral_unitary}
@@ -267,11 +223,11 @@ projections, and tracking how the channel shifts the resulting corners.
 \end{proof}
 
 Combining these lemmas proves Theorem~\ref{thm:cyclic_decomposition_irreducible_schwarz}:
-Lemma~\ref{lem:normalized_peripheral_unitary} supplies a unitary generator of
+Theorem~\ref{thm:schwarz_peripheral_unitary} supplies a unitary generator of
 exact order $m$ for a primitive $m$-th peripheral root, and
 Lemma~\ref{lem:cyclic_projections_from_peripheral_unitary} builds the $m$
 Fourier projections out of its powers, using
-Lemma~\ref{lem:peripheral_unitary_powers} to identify how the channel shifts
+Theorem~\ref{thm:schwarz_unitary_powers} to identify how the channel shifts
 them.
 
 \subsection{Cyclic corners and restricted primitivity}
@@ -443,11 +399,11 @@ them.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:peripheral_unitary_eigenvector,
+    \uses{thm:schwarz_peripheral_unitary,
         thm:ks_equality_of_peripheral_eigenvector_of_fixedPoint,
-        thm:right_multiplicative_identity}
+        thm:abstract_md_characterization}
     Peripheral eigenvalues admit unitary eigenvectors
-    (Lemma~\ref{lem:peripheral_unitary_eigenvector}). If $U_\alpha,U_\beta$
+    (Theorem~\ref{thm:schwarz_peripheral_unitary}). If $U_\alpha,U_\beta$
     are unitary eigenvectors for $\alpha,\beta$, the multiplicative-domain
     identity gives
     $E(U_\alpha U_\beta)=E(U_\alpha)E(U_\beta)=\alpha\beta\,U_\alpha U_\beta$,
@@ -464,7 +420,7 @@ them.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:peripheral_unitary_eigenvector}
+    \uses{thm:schwarz_peripheral_unitary}
     For a unitary eigenvector $U_\alpha$ with $|\alpha|=1$, conjugating the
     eigenvector equation gives
     $E(U_\alpha^\dagger)=\overline\alpha\,U_\alpha^\dagger
@@ -473,7 +429,7 @@ them.
 
 Theorem~\ref{thm:peripheral_multiplicity_one} follows the same pattern:
 given a peripheral unitary eigenvector $U$ for $\gamma$
-(Lemma~\ref{lem:peripheral_unitary_eigenvector}), the multiplicative-domain
+(Theorem~\ref{thm:schwarz_peripheral_unitary}), the multiplicative-domain
 identity gives $E(XU^\dagger)=XU^\dagger$ for any $\gamma$-eigenvector $X$,
 so the scalar fixed-point lemma for irreducible unital maps
 (Lemma~\ref{lem:irreducible_unital_fixed_points_scalar}) gives

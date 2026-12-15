@@ -320,7 +320,7 @@ Section~\ref{sec:app_spectral_periodicity}.
 
 \begin{proof}
     \leanok
-    \uses{lem:normalized_peripheral_unitary, lem:peripheral_unitary_powers,
+    \uses{thm:schwarz_peripheral_unitary, thm:schwarz_unitary_powers,
         lem:cyclic_projections_from_peripheral_unitary}
     Normalize an eigenvector for $\gamma$ to a unitary $U$. Its powers remain
     eigenvectors, and the Fourier projections of $U$ give the stated cyclic
@@ -340,9 +340,9 @@ Section~\ref{sec:app_spectral_periodicity}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:peripheral_unitary_eigenvector,
+    \uses{thm:schwarz_peripheral_unitary,
         thm:ks_equality_of_peripheral_eigenvector_of_fixedPoint,
-        thm:right_multiplicative_identity,
+        thm:abstract_md_characterization,
         lem:irreducible_unital_fixed_points_scalar}
     Given a peripheral unitary eigenvector $U$ for $\gamma$, the
     multiplicative-domain identity gives

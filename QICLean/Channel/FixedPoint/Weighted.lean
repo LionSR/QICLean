@@ -12,5 +12,3 @@ import QICLean.Channel.FixedPoint.Weighted.AbstractCornerFixedPoints
 import QICLean.Channel.FixedPoint.Weighted.AbstractWeightedFixedPoints
 import QICLean.Channel.FixedPoint.Weighted.CanonicalGauge
 import QICLean.Channel.FixedPoint.Weighted.CornerAlgebra
-import QICLean.Channel.FixedPoint.Weighted.CornerBlockForm
-import QICLean.Channel.FixedPoint.Weighted.CornerFixedPoints

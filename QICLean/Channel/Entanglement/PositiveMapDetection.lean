@@ -50,8 +50,6 @@ semidefinite.
 
 ## Main results
 
-* `ChoiJamiolkowski.exists_choiMatrix_eq`: **the Choi map is surjective** — every bipartite
-  matrix is the Choi matrix of a superoperator.
 * `ChoiJamiolkowski.exists_isNPositiveMap_choiMatrix_eq_of_witness`: **a Schmidt-`n` witness
   is the Choi matrix of an `n`-positive map**, the Choi–Jamiołkowski translation of the
   entanglement witness into an `n`-positive map.
@@ -78,20 +76,6 @@ open Matrix
 namespace ChoiJamiolkowski
 
 variable {D d d' : ℕ}
-
-/-! ## Surjectivity of the Choi map -/
-
-/-- **The Choi map is surjective.**  Every bipartite matrix `W` on `M_{D·D}(ℂ)` is the
-Choi matrix `(T ⊗ id)(|Ω⟩⟨Ω|)` of some superoperator `T : M_D(ℂ) → M_D(ℂ)`.
-
-This square compatibility theorem now delegates to the explicit inverse
-`ChoiRectangular.mapOfChoiMatrix`, rather than recovering surjectivity indirectly from
-finite-dimensional dimension counting. -/
-theorem exists_choiMatrix_eq [NeZero D]
-    (W : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) :
-    ∃ T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ,
-      ChoiRectangular.choiMatrix T = W :=
-  ⟨ChoiRectangular.mapOfChoiMatrix W, ChoiRectangular.choiMatrix_mapOfChoiMatrix W⟩
 
 /-! ## The witness as the Choi matrix of an `n`-positive map -/
 

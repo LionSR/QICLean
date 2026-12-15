@@ -955,23 +955,6 @@ The following results identify witnesses with Choi matrices of $n$-positive
 maps and supply the trace identity used in
 Theorem~\ref{thm:exists_isNPositiveMap_detects}.
 
-\begin{theorem}[Surjectivity of the Choi correspondence]
-    \label{thm:exists_choiMatrix_eq}
-    \lean{ChoiJamiolkowski.exists_choiMatrix_eq}
-    \leanok
-    \uses{thm:choi_rect_mutual_inverse}
-    Assume $D>0$. Every bipartite matrix $W$ on $\C^D\otimes\C^D$ is the Choi matrix
-    $\tau_T=(T\otimes\Id)(\ket{\Omega}\bra{\Omega})$ of some linear map
-    $T\colon\MN{D}\to\MN{D}$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    Apply the explicit inverse $\tau\mapsto T$ from the rectangular Choi correspondence
-    (Theorem~\ref{thm:choi_rect_mutual_inverse}) to $W$. Its inverse law gives
-    $\tau_T=W$; the displayed square statement is the specialization $d=d'=D$.
-\end{proof}
-
 \begin{theorem}[A witness is the Choi matrix of an $n$-positive map]
     \label{thm:exists_isNPositiveMap_choiMatrix_eq}
     \lean{ChoiJamiolkowski.exists_isNPositiveMap_choiMatrix_eq_of_witness}

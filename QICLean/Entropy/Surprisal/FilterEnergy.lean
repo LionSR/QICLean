@@ -18,7 +18,7 @@ transports everything by `U* ⊗ 1` to the Schmidt coordinates of `φ`.
 ## Main results
 
 * `Entropy.toEuclideanLin_diagonal_kronecker_one`: `(diag(a) ⊗ 1) Θ` is the row weighting.
-* `Entropy.abs_re_inner_sub_conj_le_of_common_basis`: the conjugation estimate.
+* `Entropy.abs_re_inner_sub_conj_le_of_common_basis_sharp`: the sharp conjugation estimate.
 * `Entropy.abs_re_inner_sub_conj_le_of_common_basis_logarithmic`: the bound
   `8 e c₀ ℓ² a²` when `2 a ℓ ≤ 1` and `log (2 N) ≤ 2 ℓ`.
 
@@ -165,25 +165,6 @@ theorem abs_re_inner_sub_conj_le_of_common_basis_sharp {φ : EuclideanSpace ℂ 
   have hc := norm_mul_mul_conjTranspose_le (V := Uᴴ) hU'' (c α')
   rw [conjTranspose_conjTranspose] at hc
   exact hc
-
-/-- The original coarse common-basis estimate, retained for compatibility.
-Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 407–439. -/
-theorem abs_re_inner_sub_conj_le_of_common_basis {φ : EuclideanSpace ℂ (α × β)} (hφ : ‖φ‖ = 1)
-    {U : Matrix α α ℂ} (hU : Uᴴ * U = 1) (hU' : U * Uᴴ = 1) {l q : α → ℝ} (hl : ∀ j, 0 < l j)
-    (hρ : partialTraceRight (vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) =
-      U * diagonal (fun j ↦ (q j : ℂ)) * Uᴴ)
-    {X : Matrix (α × β) (α × β) ℂ} (hX : X.IsHermitian) {N : ℕ} (c : Fin N → Matrix α α ℂ)
-    (d : Fin N → Matrix β β ℂ) (hdec : X = ∑ a, c a ⊗ₖ d a) {a : ℝ} (ha : a ≤ 1 / 2)
-    (hclip : ∀ j k, 0 < q j → 0 < q k →
-      |Real.log (l j) - Real.log (l k)| ≤ a / 2 * |Real.log (q j) - Real.log (q k)|) :
-    |(⟪φ, toEuclideanLin X φ⟫_ℂ - ⟪φ, toEuclideanLin
-        ((U * diagonal (fun j ↦ (l j : ℂ)) * Uᴴ) ⊗ₖ (1 : Matrix β β ℂ) * X *
-          ((U * diagonal (fun j ↦ ((l j)⁻¹ : ℂ)) * Uᴴ) ⊗ₖ (1 : Matrix β β ℂ))) φ⟫_ℂ).re| ≤
-      4 * a ^ 2 * ∑ α', ‖c α'‖ * ‖d α'‖ := by
-  refine (abs_re_inner_sub_conj_le_of_common_basis_sharp hφ hU hU' hl hρ hX c d hdec
-    (by linarith) hclip).trans ?_
-  have hsum0 : 0 ≤ ∑ α', ‖c α'‖ * ‖d α'‖ := Finset.sum_nonneg fun _ _ ↦ by positivity
-  nlinarith [mul_nonneg (sq_nonneg a) hsum0]
 
 /-- **Logarithmic conjugation bound in a common eigenbasis.** For a filter clipped
 relative to the actual marginal, the cost is at most `8 e c₀ ℓ² a²` when `2 a ℓ ≤ 1`.
