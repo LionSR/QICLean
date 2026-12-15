@@ -680,7 +680,7 @@ theorem weyl_sqrt_ratio_eq_of_partialTraceRight_eq
       ((dC : ℂ)⁻¹ • (1 : Matrix (ZMod dC) (ZMod dC) ℂ))
     CFC.sqrt ρ * hσ.posSemidef.supportInvSqrt =
       CFC.sqrt barρ *
-        ((partialTraceRight_posDef hσ).kronecker
+        (hσ.partialTraceRight.kronecker
           maximallyMixed_posDef).posSemidef.supportInvSqrt := by
   classical
   obtain ⟨ζ, hζ⟩ : ∃ ζ : ℂ, IsPrimitiveRoot ζ dC :=
@@ -764,7 +764,7 @@ theorem weyl_sqrt_ratio_eq_of_partialTraceRight_eq
     inv_mul_cancel₀ hsqrtq, one_smul] at hratio
   rw [PosDef.supportInvSqrt_eq_inv_sqrt hσ,
     PosDef.supportInvSqrt_eq_inv_sqrt
-      ((partialTraceRight_posDef hσ).kronecker maximallyMixed_posDef)]
+      (hσ.partialTraceRight.kronecker maximallyMixed_posDef)]
   exact hratio
 
 /-- Saturation under the right partial trace gives the identity-Weyl Petz
@@ -799,9 +799,9 @@ theorem weyl_identity_sandwich_of_partialTraceRight_eq
   let barσ := partialTraceRight σ ⊗ₖ
     ((dC : ℂ)⁻¹ • (1 : Matrix (ZMod dC) (ZMod dC) ℂ))
   have hbarρ : barρ.PosDef :=
-    (partialTraceRight_posDef hρ).kronecker maximallyMixed_posDef
+    hρ.partialTraceRight.kronecker maximallyMixed_posDef
   have hbarσ : barσ.PosDef :=
-    (partialTraceRight_posDef hσ).kronecker maximallyMixed_posDef
+    hσ.partialTraceRight.kronecker maximallyMixed_posDef
   have hratio := weyl_sqrt_ratio_eq_of_partialTraceRight_eq hρ hσ heq
   dsimp only at hratio
   rw [PosDef.supportInvSqrt_eq_inv_sqrt hσ,

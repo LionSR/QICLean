@@ -647,10 +647,10 @@ of the spinor matrix. This is the left bounded slice of Wolf,
 Equation (2.43). -/
 theorem pauliTransferEntry_unitaryConj_comp
     (X : SL(2, ℂ)) (T : QubitMap) (i j : Fin 4) :
-    pauliTransferEntry ((unitaryConjLM X.val).comp T) i j =
+    pauliTransferEntry ((singleKrausMap X.val).comp T) i j =
       ∑ k : Fin 4,
         (spinorMatrix X i k : ℂ) * pauliTransferEntry T k j := by
-  rw [pauliTransferEntry, LinearMap.comp_apply, unitaryConjLM_apply,
+  rw [pauliTransferEntry, LinearMap.comp_apply, singleKrausMap_apply,
     pauli_expansion_four (T (pauliMatrices j))]
   simp only [Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul,
     Matrix.trace_sum, Matrix.trace_smul, Finset.mul_sum]
@@ -664,10 +664,10 @@ column of the spinor matrix. This is the right bounded slice of Wolf,
 Equation (2.43). -/
 theorem pauliTransferEntry_comp_unitaryConj
     (T : QubitMap) (X : SL(2, ℂ)) (i j : Fin 4) :
-    pauliTransferEntry (T.comp (unitaryConjLM X.val)) i j =
+    pauliTransferEntry (T.comp (singleKrausMap X.val)) i j =
       ∑ k : Fin 4,
         pauliTransferEntry T i k * (spinorMatrix X k j : ℂ) := by
-  rw [pauliTransferEntry, LinearMap.comp_apply, unitaryConjLM_apply,
+  rw [pauliTransferEntry, LinearMap.comp_apply, singleKrausMap_apply,
     sl2Congruence_pauli]
   simp only [map_sum, LinearMap.map_smul, Matrix.mul_smul,
     Matrix.trace_sum, Matrix.trace_smul, Finset.mul_sum]
@@ -677,7 +677,7 @@ theorem pauliTransferEntry_comp_unitaryConj
 
 /-- Matrix form of the left bounded slice of Wolf, Equation (2.43). -/
 theorem pauliTransferMatrix_unitaryConj_comp (X : SL(2, ℂ)) (T : QubitMap) :
-    pauliTransferMatrix ((unitaryConjLM X.val).comp T) =
+    pauliTransferMatrix ((singleKrausMap X.val).comp T) =
       spinorMatrixComplex X * pauliTransferMatrix T := by
   ext i j
   simpa [pauliTransferMatrix, spinorMatrixComplex, Matrix.mul_apply] using
@@ -685,7 +685,7 @@ theorem pauliTransferMatrix_unitaryConj_comp (X : SL(2, ℂ)) (T : QubitMap) :
 
 /-- Matrix form of the right bounded slice of Wolf, Equation (2.43). -/
 theorem pauliTransferMatrix_comp_unitaryConj (T : QubitMap) (X : SL(2, ℂ)) :
-    pauliTransferMatrix (T.comp (unitaryConjLM X.val)) =
+    pauliTransferMatrix (T.comp (singleKrausMap X.val)) =
       pauliTransferMatrix T * spinorMatrixComplex X := by
   ext i j
   simpa [pauliTransferMatrix, spinorMatrixComplex, Matrix.mul_apply] using
@@ -696,13 +696,13 @@ theorem pauliTransferMatrix_comp_unitaryConj (T : QubitMap) (X : SL(2, ℂ)) :
 theorem pauliTransferMatrix_two_sided_filtering
     (X₂ : SL(2, ℂ)) (T : QubitMap) (X₁ : SL(2, ℂ)) :
     pauliTransferMatrix
-        ((unitaryConjLM X₂.val).comp (T.comp (unitaryConjLM X₁.val))) =
+        ((singleKrausMap X₂.val).comp (T.comp (singleKrausMap X₁.val))) =
       spinorMatrixComplex X₂ * pauliTransferMatrix T * spinorMatrixComplex X₁ := by
   calc
     pauliTransferMatrix
-        ((unitaryConjLM X₂.val).comp (T.comp (unitaryConjLM X₁.val))) =
+        ((singleKrausMap X₂.val).comp (T.comp (singleKrausMap X₁.val))) =
         spinorMatrixComplex X₂ *
-          pauliTransferMatrix (T.comp (unitaryConjLM X₁.val)) :=
+          pauliTransferMatrix (T.comp (singleKrausMap X₁.val)) :=
       pauliTransferMatrix_unitaryConj_comp X₂ _
     _ = spinorMatrixComplex X₂ *
         (pauliTransferMatrix T * spinorMatrixComplex X₁) := by
@@ -727,7 +727,7 @@ Equation (2.43). -/
 theorem pauliTransferMatrixReal_two_sided_filtering
     (X₂ : SL(2, ℂ)) (T : QubitMap) (X₁ : SL(2, ℂ)) :
     pauliTransferMatrixReal
-        ((unitaryConjLM X₂.val).comp (T.comp (unitaryConjLM X₁.val))) =
+        ((singleKrausMap X₂.val).comp (T.comp (singleKrausMap X₁.val))) =
       spinorMatrix X₂ * pauliTransferMatrixReal T * spinorMatrix X₁ := by
   ext i j
   have h := congrArg (fun M ↦ (M i j).re)

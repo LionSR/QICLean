@@ -65,13 +65,6 @@ theorem map_apply {D : ℕ} (Phi : InvertibleFilter D)
       (Phi.X : Matrix (Fin D) (Fin D) ℂ)ᴴ :=
   rfl
 
-/-- The general filtering map agrees with the conjugation map used by the
-existing determinant-one filtering API. -/
-theorem map_eq_unitaryConjLM {D : ℕ} (Phi : InvertibleFilter D) :
-    Phi.map = unitaryConjLM (Phi.X : Matrix (Fin D) (Fin D) ℂ) := by
-  ext A
-  rfl
-
 /-- Every invertible filtering operation is completely positive. -/
 theorem cp {D : ℕ} (Phi : InvertibleFilter D) : IsCPMap Phi.map := by
   exact singleKrausMap_isCPMap (Phi.X : Matrix (Fin D) (Fin D) ℂ)
@@ -254,9 +247,9 @@ theorem exists_scalar_slFiltering {D : ℕ} [NeZero D]
   let Psi : SLFiltering D :=
     { S := S
       det_eq_one := hSdet
-      map := unitaryConjLM S
+      map := singleKrausMap S
       map_eq := rfl
-      cp := unitaryConjLM_isCPMap S }
+      cp := singleKrausMap_isCPMap S }
   have hX : (Phi.X : Matrix (Fin D) (Fin D) ℂ) = c • S := by
     dsimp only [S]
     rw [smul_smul, mul_inv_cancel₀ hc]
@@ -264,7 +257,6 @@ theorem exists_scalar_slFiltering {D : ℕ} [NeZero D]
   have hmap : Phi.map = ((Complex.normSq c : ℝ) : ℂ) • Psi.map := by
     rw [show Phi.map = singleKrausMap (Phi.X : Matrix (Fin D) (Fin D) ℂ) from rfl,
       hX, singleKrausMap_smul]
-    congr 1
   refine ⟨c, hc, hcD, Complex.normSq_pos.mpr hc, Psi, ?_, hmap⟩
   exact hX
 
@@ -290,8 +282,8 @@ theorem toInvertibleFilter_X {D : ℕ} (Phi : SLFiltering D) :
 associated completely positive map. -/
 theorem toInvertibleFilter_map {D : ℕ} (Phi : SLFiltering D) :
     Phi.toInvertibleFilter.map = Phi.map := by
-  rw [Phi.map_eq, Phi.toInvertibleFilter.map_eq_unitaryConjLM,
-    toInvertibleFilter_X]
+  rw [Phi.map_eq]
+  rfl
 
 end SLFiltering
 

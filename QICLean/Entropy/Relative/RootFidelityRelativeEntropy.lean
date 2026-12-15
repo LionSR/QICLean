@@ -32,9 +32,6 @@ states the inequality in that extended form.
 
 ## Main results
 
-* `Matrix.IsHermitian.trace_cfc_mul_cfc_eq_double_sum` — the trace of a product of two
-  Hermitian functional calculi as a double sum over the two spectra weighted by the
-  squared overlaps of the eigenbases.
 * `Matrix.exp_neg_quantumRelativeEntropy_div_two_le_rootFidelity` — the finite case
   $e^{-D(\rho\Vert\sigma)/2}\le F(\rho,\sigma)$ under $\ker\sigma\subseteq\ker\rho$.
 * `Matrix.extendedRelativeEntropy` — the relative entropy with the value $+\infty$
@@ -56,34 +53,6 @@ open Finset
 namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
-
-/-- The trace of a product of two Hermitian functional calculi as a double sum over the
-two spectra, weighted by the squared overlaps $\lvert(U_\rho^\dagger U_\sigma)_{ij}\rvert^2$
-of the eigenvector unitaries. -/
-theorem IsHermitian.trace_cfc_mul_cfc_eq_double_sum {ρ σ : Matrix n n ℂ}
-    (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) (f g : ℝ → ℝ) :
-    (hρ.cfc f * hσ.cfc g).trace
-      = ((∑ i, ∑ j, f (hρ.eigenvalues i) * g (hσ.eigenvalues j)
-          * Complex.normSq ((star (hρ.eigenvectorUnitary : Matrix n n ℂ)
-              * (hσ.eigenvectorUnitary : Matrix n n ℂ)) i j) : ℝ) : ℂ) := by
-  set Vρ : Matrix n n ℂ := (hρ.eigenvectorUnitary : Matrix n n ℂ)
-  set Vσ : Matrix n n ℂ := (hσ.eigenvectorUnitary : Matrix n n ℂ)
-  set df : n → ℂ := fun i => ((f (hρ.eigenvalues i) : ℝ) : ℂ)
-  set dg : n → ℂ := fun j => ((g (hσ.eigenvalues j) : ℝ) : ℂ)
-  set W : Matrix n n ℂ := star Vρ * Vσ with hW
-  have hstarW : star W = star Vσ * Vρ := by rw [hW, star_mul, star_star]
-  rw [hρ.cfc_form f, hσ.cfc_form g]
-  have hcyc : (Vρ * diagonal df * star Vρ * (Vσ * diagonal dg * star Vσ)).trace
-      = (diagonal df * W * diagonal dg * star W).trace := by
-    rw [hstarW, show Vρ * diagonal df * star Vρ * (Vσ * diagonal dg * star Vσ)
-        = Vρ * (diagonal df * (star Vρ * Vσ) * diagonal dg * star Vσ) by
-          simp only [Matrix.mul_assoc],
-      trace_mul_comm Vρ, ← hW]
-    simp only [Matrix.mul_assoc]
-  rw [hcyc, TNLean.Klein.trace_diag_conj]
-  push_cast
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [Complex.star_def, mul_comm (W i j), ← Complex.normSq_eq_conj_mul_self]
 
 /-- Scalar core of the affinity bound: for $a,b,c\ge0$ with $ac=0$ whenever $b=0$,
 $ac\,e^{(\log b-\log a)/2}\le\sqrt a\sqrt b\,c$. -/
@@ -135,9 +104,9 @@ theorem exp_neg_quantumRelativeEntropy_div_two_le_rootFidelity {ρ σ : Matrix n
   have hp0 : ∀ i, 0 ≤ p i := hρ.eigenvalues_nonneg
   have hq0 : ∀ j, 0 ≤ q j := hσ.eigenvalues_nonneg
   have hP0 : ∀ i j, 0 ≤ P i j := fun i j => Complex.normSq_nonneg _
-  have hVρu : star Vρ * Vρ = 1 := mem_unitaryGroup_iff'.1 hρH.eigenvectorUnitary.2
-  have hVσu : Vσ * star Vσ = 1 := mem_unitaryGroup_iff.1 hσH.eigenvectorUnitary.2
-  have hVρu' : Vρ * star Vρ = 1 := mem_unitaryGroup_iff.1 hρH.eigenvectorUnitary.2
+  have hVρu : star Vρ * Vρ = 1 := mem_unitaryGroup_iff'.1 hρH.eigenvectorUnitary.property
+  have hVσu : Vσ * star Vσ = 1 := mem_unitaryGroup_iff.1 hσH.eigenvectorUnitary.property
+  have hVρu' : Vρ * star Vρ = 1 := mem_unitaryGroup_iff.1 hρH.eigenvectorUnitary.property
   have hWW : W * star W = 1 := by
     rw [hW, star_mul, star_star, Matrix.mul_assoc, ← Matrix.mul_assoc Vσ, hVσu,
       Matrix.one_mul, hVρu]

@@ -45,7 +45,6 @@ The division follows the same organization as the earlier `Full/` and
 
 * `channelMatrix` — the matrix representation of a channel.
 * `channelDet` — the determinant of that matrix representation.
-* `unitaryChannel` — conjugation by a unitary matrix.
 
 ## Main statements
 

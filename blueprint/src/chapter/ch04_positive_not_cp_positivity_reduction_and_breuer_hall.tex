@@ -216,7 +216,7 @@ equivalence in Proposition~3.6 below.
     \label{thm:positive_hermitian_rank_preserver_standard_form}
     \lean{IsPositiveMap.exists_isUnit_det_conj_or_transpose_of_preserves_hermitian_rank}
     \leanok
-    \uses{def:positive_map, thm:conjugation_filters_preserve_positivity,
+    \uses{def:positive_map, lem:mpdo_single_kraus_map_cp,
         lem:conj_inv_sqrt_normalizes,
         thm:hermitian_spectrum_preserver_classification}
     Let $T:\MN{D}\to\MN{D}$ be a positive complex-linear map. Suppose that
@@ -240,7 +240,7 @@ equivalence in Proposition~3.6 below.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:conjugation_filters_preserve_positivity,
+    \uses{lem:mpdo_single_kraus_map_cp,
         lem:conj_inv_sqrt_normalizes,
         thm:hermitian_spectrum_preserver_classification}
     Put $A=T(\Id)$, $S=\sqrt{A}$, and $R=S^{-1}$. Positivity and rank

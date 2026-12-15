@@ -192,8 +192,8 @@ theorem exists_unitary_or_transpose_of_channelDet_norm_eq_one [NeZero d]
     {T : MatrixEnd d} (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (hdet : ‖channelDet T‖ = 1) :
     ∃ U : Matrix.unitaryGroup (Fin d) ℂ,
-      T = unitaryChannel U ∨
-      T = (unitaryChannel U).comp (Matrix.transposeLinearMapComplex (Fin d)) := by
+      T = singleKrausMap (U : MatrixAlg d) ∨
+      T = (singleKrausMap (U : MatrixAlg d)).comp (Matrix.transposeLinearMapComplex (Fin d)) := by
   have hcone : MapsPSDConeOnto T :=
     mapsPSDConeOnto_of_channelDet_norm_eq_one hPos hTP hdet
   obtain ⟨Y, _hY, hconj | htranspose⟩ :=
@@ -205,7 +205,7 @@ theorem exists_unitary_or_transpose_of_channelDet_norm_eq_one [NeZero d]
       ⟨Y, Matrix.mem_unitaryGroup_iff'.2 (by
         simpa only [Matrix.star_eq_conjTranspose] using hYY)⟩
     refine ⟨U, Or.inl (LinearMap.ext fun X ↦ ?_)⟩
-    simpa only [unitaryChannel, LinearMap.coe_mk, AddHom.coe_mk, U] using hconj X
+    simpa only [singleKrausMap_apply, U] using hconj X
   · have hYY : Yᴴ * Y = 1 :=
       conjTranspose_mul_self_eq_one_of_tracePreserving_transposeConj hTP htranspose
     let U : Matrix.unitaryGroup (Fin d) ℂ :=
@@ -228,8 +228,8 @@ theorem channelDet_norm_eq_one_iff_exists_unitary_or_transpose_of_positive_trace
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T) :
     ‖channelDet T‖ = 1 ↔
       ∃ U : Matrix.unitaryGroup (Fin d) ℂ,
-        T = unitaryChannel U ∨
-        T = (unitaryChannel U).comp (Matrix.transposeLinearMapComplex (Fin d)) := by
+        T = singleKrausMap (U : MatrixAlg d) ∨
+        T = (singleKrausMap (U : MatrixAlg d)).comp (Matrix.transposeLinearMapComplex (Fin d)) := by
   constructor
   · exact exists_unitary_or_transpose_of_channelDet_norm_eq_one hPos hTP
   · rintro ⟨U, rfl | rfl⟩
@@ -246,7 +246,7 @@ theorem channelDet_eq_neg_one_iff_exists_unitary_transpose_of_positive_tracePres
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T) :
     channelDet T = -1 ↔
       Odd (d / 2) ∧ ∃ U : Matrix.unitaryGroup (Fin d) ℂ,
-        T = (unitaryChannel U).comp (Matrix.transposeLinearMapComplex (Fin d)) := by
+        T = (singleKrausMap (U : MatrixAlg d)).comp (Matrix.transposeLinearMapComplex (Fin d)) := by
   constructor
   · intro hdet
     have hnorm : ‖channelDet T‖ = 1 := by rw [hdet, norm_neg, norm_one]
@@ -275,7 +275,7 @@ theorem channelDet_eq_one_iff_exists_unitary_of_positive_tracePreserving_of_odd
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (hodd : Odd (d / 2)) :
     channelDet T = 1 ↔
-      ∃ U : Matrix.unitaryGroup (Fin d) ℂ, T = unitaryChannel U := by
+      ∃ U : Matrix.unitaryGroup (Fin d) ℂ, T = singleKrausMap (U : MatrixAlg d) := by
   constructor
   · intro hdet
     have hnorm : ‖channelDet T‖ = 1 := by rw [hdet, norm_one]
@@ -304,8 +304,8 @@ theorem wolfPositiveInvertibleMaps [NeZero d]
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T) :
     IsPositiveMap (inverseOfBijective T hT) ↔
       ∃ U : Matrix.unitaryGroup (Fin d) ℂ,
-        T = unitaryChannel U ∨
-        T = (unitaryChannel U).comp
+        T = singleKrausMap (U : MatrixAlg d) ∨
+        T = (singleKrausMap (U : MatrixAlg d)).comp
           (Matrix.transposeLinearMapComplex (Fin d)) := by
   constructor
   · intro hInvPos
@@ -333,7 +333,7 @@ theorem wolfPositiveInvertibleSchwarzMaps [NeZero d]
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (hInvPos : IsPositiveMap (inverseOfBijective T hT))
     (hSchwarz : IsSchwarzMap T) :
-    ∃ U : Matrix.unitaryGroup (Fin d) ℂ, T = unitaryChannel U := by
+    ∃ U : Matrix.unitaryGroup (Fin d) ℂ, T = singleKrausMap (U : MatrixAlg d) := by
   obtain ⟨U, hUnitary | hTranspose⟩ :=
     (wolfPositiveInvertibleMaps hT hPos hTP).mp hInvPos
   · exact ⟨U, hUnitary⟩

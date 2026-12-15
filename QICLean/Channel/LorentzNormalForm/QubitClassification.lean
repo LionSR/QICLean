@@ -103,14 +103,12 @@ private theorem exists_invertibleFilter_of_lorentz_scale
     ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero (c • X₂.val)
       (by rw [Matrix.det_smul, Fintype.card_fin, X₂.property, mul_one]; exact pow_ne_zero 2 hc_ne)⟩
   refine ⟨Φ₁, Φ₂, fun T ↦ ?_⟩
-  have hΦ₁_map : Φ₁.map = unitaryConjLM X₁.val := by
-    rw [Φ₁.map_eq_unitaryConjLM]; rfl
-  have hΦ₂_map : Φ₂.map = ((s⁻¹ : ℝ) : ℂ) • unitaryConjLM X₂.val := by
+  have hΦ₁_map : Φ₁.map = singleKrausMap X₁.val := rfl
+  have hΦ₂_map : Φ₂.map = ((s⁻¹ : ℝ) : ℂ) • singleKrausMap X₂.val := by
     change singleKrausMap (c • X₂.val) = _
     rw [InvertibleFilter.singleKrausMap_smul, hnormSq]
-    rfl
   have hfilt : InvertibleFilter.filteredMap Φ₂ T Φ₁ =
-      ((s⁻¹ : ℝ) : ℂ) • ((unitaryConjLM X₂.val).comp (T.comp (unitaryConjLM X₁.val))) := by
+      ((s⁻¹ : ℝ) : ℂ) • ((singleKrausMap X₂.val).comp (T.comp (singleKrausMap X₁.val))) := by
     ext A a b
     simp [InvertibleFilter.filteredMap, hΦ₁_map, hΦ₂_map]
   ext i j
@@ -120,19 +118,12 @@ private theorem exists_invertibleFilter_of_lorentz_scale
   simp only [pauliTransferMatrixReal, pauliTransferEntry, LinearMap.smul_apply, Matrix.mul_smul,
     Matrix.trace_smul, smul_eq_mul, Matrix.smul_apply] at htwo ⊢
   rw [← htwo]
-  have hre : (((1 : ℂ) / 2) * (((s⁻¹ : ℝ) : ℂ) *
-      Matrix.trace (pauliMatrices i *
-        ((unitaryConjLM X₂.val).comp (T.comp (unitaryConjLM X₁.val))) (pauliMatrices j)))).re =
-      s⁻¹ * (((1 : ℂ) / 2) *
-        Matrix.trace (pauliMatrices i *
-          ((unitaryConjLM X₂.val).comp (T.comp (unitaryConjLM X₁.val))) (pauliMatrices j))).re := by
-    have : ((1 : ℂ) / 2) * (((s⁻¹ : ℝ) : ℂ) *
-        Matrix.trace (pauliMatrices i *
-          ((unitaryConjLM X₂.val).comp (T.comp (unitaryConjLM X₁.val))) (pauliMatrices j))) =
-        ((s⁻¹ : ℝ) : ℂ) * (((1 : ℂ) / 2) *
-          Matrix.trace (pauliMatrices i *
-            ((unitaryConjLM X₂.val).comp (T.comp (unitaryConjLM X₁.val))) (pauliMatrices j))) := by
-      ring
+  let tr := Matrix.trace (pauliMatrices i *
+    ((singleKrausMap X₂.val).comp (T.comp (singleKrausMap X₁.val))) (pauliMatrices j))
+  have hre : (((1 : ℂ) / 2) * (((s⁻¹ : ℝ) : ℂ) * tr)).re =
+      s⁻¹ * (((1 : ℂ) / 2) * tr).re := by
+    have : ((1 : ℂ) / 2) * (((s⁻¹ : ℝ) : ℂ) * tr) =
+        ((s⁻¹ : ℝ) : ℂ) * (((1 : ℂ) / 2) * tr) := by ring
     rw [this, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
   exact hre
 

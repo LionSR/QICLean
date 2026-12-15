@@ -73,9 +73,9 @@ number and detailed balance”, lines 1291--1292 of
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`. -/
 theorem transferMatrix_sigmaSandwich_eq_kronecker_and_posDef
     (sigma : Matrix (Fin D) (Fin D) ℂ) (hsigma : sigma.PosDef) :
-    transferMatrix (unitaryConjLM (CFC.sqrt sigma)) =
+    transferMatrix (singleKrausMap (CFC.sqrt sigma)) =
         (CFC.sqrt sigma).map (starRingEnd ℂ) ⊗ₖ CFC.sqrt sigma ∧
-      (transferMatrix (unitaryConjLM (CFC.sqrt sigma))).PosDef := by
+      (transferMatrix (singleKrausMap (CFC.sqrt sigma))).PosDef := by
   let R := CFC.sqrt sigma
   have hRpsd : R.PosSemidef := by
     simpa [R] using Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg sigma)
@@ -103,20 +103,20 @@ theorem fixedPoint_of_detailedBalance_sigmaSandwich
     (sigma : Matrix (Fin D) (Fin D) ℂ) (hsigma : sigma.PosDef)
     (hTstar : Matrix.traceAdjointMap T 1 = 1)
     (hdb :
-      (unitaryConjLM (CFC.sqrt sigma)).comp (Matrix.traceAdjointMap T) =
-        T.comp (unitaryConjLM (CFC.sqrt sigma))) :
+      (singleKrausMap (CFC.sqrt sigma)).comp (Matrix.traceAdjointMap T) =
+        T.comp (singleKrausMap (CFC.sqrt sigma))) :
     T sigma = sigma := by
   have hsqrt : CFC.sqrt sigma * CFC.sqrt sigma = sigma :=
     CFC.sqrt_mul_sqrt_self sigma
   calc
     T sigma = T (CFC.sqrt sigma * CFC.sqrt sigma) := by rw [hsqrt]
-    _ = T (unitaryConjLM (CFC.sqrt sigma) 1) := by
-      rw [unitaryConjLM_apply, Matrix.mul_one, Matrix.conjTranspose_cfc_sqrt]
-    _ = unitaryConjLM (CFC.sqrt sigma) (Matrix.traceAdjointMap T 1) := by
+    _ = T (singleKrausMap (CFC.sqrt sigma) 1) := by
+      rw [singleKrausMap_apply, Matrix.mul_one, Matrix.conjTranspose_cfc_sqrt]
+    _ = singleKrausMap (CFC.sqrt sigma) (Matrix.traceAdjointMap T 1) := by
       exact (LinearMap.congr_fun hdb 1).symm
-    _ = unitaryConjLM (CFC.sqrt sigma) 1 := by rw [hTstar]
+    _ = singleKrausMap (CFC.sqrt sigma) 1 := by rw [hTstar]
     _ = CFC.sqrt sigma * CFC.sqrt sigma := by
-      rw [unitaryConjLM_apply, Matrix.mul_one, Matrix.conjTranspose_cfc_sqrt]
+      rw [singleKrausMap_apply, Matrix.mul_one, Matrix.conjTranspose_cfc_sqrt]
     _ = sigma := hsqrt
 
 namespace Matrix
@@ -287,17 +287,17 @@ not a definitional identification of the two matrices.
 Source: Wolf Proposition 8.5, lines 1291--1292. -/
 theorem conditionFactor_transferMatrix_sigmaSandwich_le
     (sigma : Matrix (Fin D) (Fin D) ℂ) (hsigma : sigma.PosDef) :
-    ‖transferMatrix (unitaryConjLM (CFC.sqrt sigma))‖ *
-        ‖(transferMatrix (unitaryConjLM (CFC.sqrt sigma)))⁻¹‖ ≤
+    ‖transferMatrix (singleKrausMap (CFC.sqrt sigma))‖ *
+        ‖(transferMatrix (singleKrausMap (CFC.sqrt sigma)))⁻¹‖ ≤
       ‖sigma‖ * ‖sigma⁻¹‖ := by
   by_cases hD : D = 0
   · subst D
-    have ht : transferMatrix (unitaryConjLM (CFC.sqrt sigma)) = 0 := Subsingleton.elim _ _
+    have ht : transferMatrix (singleKrausMap (CFC.sqrt sigma)) = 0 := Subsingleton.elim _ _
     have hs : sigma = 0 := Subsingleton.elim _ _
     rw [ht, norm_zero, zero_mul, hs, norm_zero, zero_mul]
   have : NeZero D := ⟨hD⟩
   let R := CFC.sqrt sigma
-  have hrep : transferMatrix (unitaryConjLM R) = Rᵀ ⊗ₖ R := by
+  have hrep : transferMatrix (singleKrausMap R) = Rᵀ ⊗ₖ R := by
     rw [(transferMatrix_sigmaSandwich_eq_kronecker_and_posDef sigma hsigma).1]
     congr 1
     ext i j
@@ -315,8 +315,8 @@ theorem conditionFactor_transferMatrix_sigmaSandwich_le
       exact hsigma.isStrictlyPositive.ringInverse.nonneg
     rw [hi, CFC.norm_sqrt sigma⁻¹ hn]
     exact Real.mul_self_sqrt (norm_nonneg _)
-  change ‖transferMatrix (unitaryConjLM R)‖ *
-    ‖(transferMatrix (unitaryConjLM R))⁻¹‖ ≤ _
+  change ‖transferMatrix (singleKrausMap R)‖ *
+    ‖(transferMatrix (singleKrausMap R))⁻¹‖ ≤ _
   rw [hrep, Matrix.inv_kronecker, ← Matrix.transpose_nonsing_inv]
   calc
     ‖Rᵀ ⊗ₖ R‖ * ‖(R⁻¹)ᵀ ⊗ₖ R⁻¹‖ ≤
@@ -334,8 +334,8 @@ theorem jordanConditionNumber_transferMatrix_le_of_sigmaSandwich
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (sigma : Matrix (Fin D) (Fin D) ℂ) (hsigma : sigma.PosDef)
     (hT : ∀ X, T Xᴴ = (T X)ᴴ)
-    (hdb : (unitaryConjLM (CFC.sqrt sigma)).comp (Matrix.traceAdjointMap T) =
-      T.comp (unitaryConjLM (CFC.sqrt sigma))) :
+    (hdb : (singleKrausMap (CFC.sqrt sigma)).comp (Matrix.traceAdjointMap T) =
+      T.comp (singleKrausMap (CFC.sqrt sigma))) :
     Matrix.jordanConditionNumber (transferMatrix T) ≤ Real.sqrt (‖sigma‖ * ‖sigma⁻¹‖) := by
   exact (jordanConditionNumber_transferMatrix_le_of_detailedBalance T _ hT
     (transferMatrix_sigmaSandwich_eq_kronecker_and_posDef sigma hsigma).2 hdb).trans

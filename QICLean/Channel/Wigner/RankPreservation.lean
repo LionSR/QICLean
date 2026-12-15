@@ -212,14 +212,14 @@ theorem wolf_prop_3_6
     exact hT.exists_isUnit_det_conj_or_transpose_of_preserves_hermitian_rank hRank
   tfae_have h31 : 3 → 1 := by
     rintro ⟨Y, hY, hconj | htranspose⟩
-    · have hT : T = unitaryConjLM Y := by
+    · have hT : T = singleKrausMap Y := by
         apply LinearMap.ext
         intro X
-        simpa only [unitaryConjLM_apply] using hconj X
+        simpa only [singleKrausMap_apply] using hconj X
       rw [hT]
       exact unitaryConjLM_mapsPSDConeOnto Y hY
     · have hT : T =
-          (unitaryConjLM Y).comp (Matrix.transposeLinearMapComplex (Fin D)) := by
+          (singleKrausMap Y).comp (Matrix.transposeLinearMapComplex (Fin D)) := by
         apply LinearMap.ext
         intro X
         change T X = Y * Xᵀ * Yᴴ

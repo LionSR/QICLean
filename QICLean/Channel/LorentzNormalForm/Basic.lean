@@ -26,13 +26,10 @@ argument.
 
 ## Main results
 
-* `Wolf.unitaryConjLM_comp` — conjugation maps compose
 * `Wolf.kron_one_conj_entry`, `Wolf.one_kron_conj_entry` — entry formulas for
   conjugation by `A ⊗ₖ 1` and `1 ⊗ₖ B` on possibly different tensor factors
 * `Wolf.traceLeft_one_kron_conj`, `Wolf.traceRight_kron_one_conj` — the
   partial traces commute with one-sided conjugation
-* `Wolf.choiMatrix_unitaryConj_comp`, `Wolf.choiMatrix_comp_unitaryConj` —
-  the square Choi matrix of a conjugated map
 * `Wolf.choiMatrixRect_unitaryConj_comp`, `Wolf.choiMatrixRect_comp_unitaryConj`
   — the rectangular Choi matrix of a conjugated map
 
@@ -59,8 +56,8 @@ structure SLFiltering (D : ℕ) where
   det_eq_one : S.det = 1
   /-- The CP map: Φ(X) = S X S†. -/
   map : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ
-  /-- `map` is exactly the unitary conjugation by `S`. -/
-  map_eq : map = unitaryConjLM (D := D) S
+  /-- `map` is exactly the single-Kraus conjugation by `S`. -/
+  map_eq : map = singleKrausMap S
   /-- SL-filterings are CP. -/
   cp : IsCPMap map
 
@@ -75,24 +72,18 @@ lemma SLFiltering.S_isUnit {D : ℕ} (Φ : SLFiltering D) : IsUnit Φ.S := by
 noncomputable def SLFiltering.id (D : ℕ) : SLFiltering D where
   S := 1
   det_eq_one := by simp
-  map := unitaryConjLM (D := D) 1
+  map := singleKrausMap (1 : Matrix (Fin D) (Fin D) ℂ)
   map_eq := rfl
-  cp := unitaryConjLM_isCPMap (D := D) 1
+  cp := singleKrausMap_isCPMap (1 : Matrix (Fin D) (Fin D) ℂ)
 
 /-- Composition of two SL-filterings is an SL-filtering. -/
 noncomputable def SLFiltering.comp {D : ℕ} (Φ Ψ : SLFiltering D) : SLFiltering D where
   S := Φ.S * Ψ.S
   det_eq_one := by
     rw [Matrix.det_mul, Φ.det_eq_one, Ψ.det_eq_one, one_mul]
-  map := unitaryConjLM (D := D) (Φ.S * Ψ.S)
+  map := singleKrausMap (Φ.S * Ψ.S)
   map_eq := rfl
-  cp := unitaryConjLM_isCPMap (D := D) (Φ.S * Ψ.S)
-
-/-- `unitaryConjLM A ∘ₗ unitaryConjLM B = unitaryConjLM (A * B)`. -/
-lemma unitaryConjLM_comp {D : ℕ} (A B : Matrix (Fin D) (Fin D) ℂ) :
-    unitaryConjLM (D := D) A ∘ₗ unitaryConjLM (D := D) B =
-    unitaryConjLM (D := D) (A * B) := by
-  ext X; simp [unitaryConjLM_apply, Matrix.mul_assoc, Matrix.conjTranspose_mul]
+  cp := singleKrausMap_isCPMap (Φ.S * Ψ.S)
 
 end FilteringOperations
 
@@ -241,69 +232,6 @@ lemma single_conj_spread {n : ℕ} (B : Matrix (Fin n) (Fin n) ℂ)
     · intro h; exact absurd (Finset.mem_univ p) h
   rw [hL, hR]; ring
 
-/-- Choi matrix of post-composition with conjugation by `A`:
-`choi(Ad_A ∘ T) = (A ⊗ 1) choi(T) (A ⊗ 1)†`. -/
-lemma choiMatrix_unitaryConj_comp (A : Matrix (Fin D) (Fin D) ℂ)
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
-    choiMatrix (unitaryConjLM A ∘ₗ T)
-      = (A ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) * choiMatrix T *
-          (A ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))ᴴ := by
-  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  rw [kron_one_conj_entry A (choiMatrix T) i₁ i₂ j₁ j₂, choiMatrix_apply,
-    LinearMap.comp_apply, unitaryConjLM_apply, Matrix.mul_apply]
-  simp_rw [Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.sum_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun c _ => ?_
-  refine Finset.sum_congr rfl fun d _ => ?_
-  rw [choiMatrix_apply]
-
-/-- Choi matrix of pre-composition with conjugation by `B`:
-`choi(T ∘ Ad_B) = (1 ⊗ Bᵀ) choi(T) (1 ⊗ Bᵀ)†`. -/
-lemma choiMatrix_comp_unitaryConj (B : Matrix (Fin D) (Fin D) ℂ)
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
-    choiMatrix (T ∘ₗ unitaryConjLM B)
-      = ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ Bᵀ) * choiMatrix T *
-          ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ Bᵀ)ᴴ := by
-  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  rw [one_kron_conj_entry Bᵀ (choiMatrix T) i₁ i₂ j₁ j₂, choiMatrix_apply,
-    LinearMap.comp_apply, unitaryConjLM_apply, MaximallyEntangled.omegaSlice_eq_single,
-    single_conj_spread,
-    map_sum]
-  simp_rw [map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  refine Finset.sum_congr rfl fun b _ => ?_
-  rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single, Matrix.transpose_apply,
-    Matrix.transpose_apply]
-  ring
-
-/-- The reduced state `tr_B(choi T)` equals (up to the `|Ω⟩` normalization) `T 1`. -/
-lemma traceRight_choiMatrix
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
-    Matrix.partialTraceRight (choiMatrix T)
-      = (((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) *
-          star ((1 : ℂ) / ((D : ℝ).sqrt : ℂ))) • T 1 := by
-  set cc : ℂ := ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) *
-    star ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) with hcc
-  ext i j
-  rw [Matrix.partialTraceRight_apply, Matrix.smul_apply, smul_eq_mul]
-  have h1 : ∀ k : Fin D, choiMatrix T (i, k) (j, k) = cc * T (Matrix.single k k 1) i j := by
-    intro k
-    rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
-      show Matrix.single k k cc = cc • Matrix.single k k (1 : ℂ) by
-        rw [Matrix.smul_single, smul_eq_mul, mul_one],
-      map_smul, Matrix.smul_apply, smul_eq_mul]
-  simp_rw [h1, ← Finset.mul_sum]
-  congr 1
-  rw [← Matrix.sum_apply, ← map_sum, Matrix.sum_single_one]
-
-/-- The `|Ω⟩` normalization constant is nonzero. -/
-lemma omega_coeff_ne_zero (hD : 0 < D) :
-    (((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) * star ((1 : ℂ) / ((D : ℝ).sqrt : ℂ))) ≠ 0 := by
-  have hsqrt : ((D : ℝ).sqrt : ℂ) ≠ 0 := by
-    rw [ne_eq, Complex.ofReal_eq_zero]
-    exact Real.sqrt_ne_zero'.mpr (by exact_mod_cast hD)
-  have h1 : (1 : ℂ) / ((D : ℝ).sqrt : ℂ) ≠ 0 := one_div_ne_zero hsqrt
-  exact mul_ne_zero h1 (star_ne_zero.mpr h1)
 end SharedLemmas
 
 /-! ### Rectangular Choi-conjugation lemmas and the doubly-stochastic predicate -/
@@ -316,12 +244,12 @@ variable {d₁ d₂ : ℕ}
 `choi(Ad_A ∘ T) = (A ⊗ 1) choi(T) (A ⊗ 1)†` for `A` on the output factor. -/
 lemma choiMatrixRect_unitaryConj_comp (A : Matrix (Fin d₂) (Fin d₂) ℂ)
     (T : Matrix (Fin d₁) (Fin d₁) ℂ →ₗ[ℂ] Matrix (Fin d₂) (Fin d₂) ℂ) :
-    ChoiRectangular.choiMatrix (unitaryConjLM A ∘ₗ T)
+    ChoiRectangular.choiMatrix (singleKrausMap A ∘ₗ T)
       = (A ⊗ₖ (1 : Matrix (Fin d₁) (Fin d₁) ℂ)) * ChoiRectangular.choiMatrix T *
           (A ⊗ₖ (1 : Matrix (Fin d₁) (Fin d₁) ℂ))ᴴ := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
   rw [kron_one_conj_entry A (ChoiRectangular.choiMatrix T) i₁ i₂ j₁ j₂,
-    ChoiRectangular.choiMatrix_apply, LinearMap.comp_apply, unitaryConjLM_apply,
+    ChoiRectangular.choiMatrix_apply, LinearMap.comp_apply, singleKrausMap_apply,
     Matrix.mul_apply]
   simp_rw [Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.sum_mul]
   rw [Finset.sum_comm]
@@ -334,12 +262,12 @@ lemma choiMatrixRect_unitaryConj_comp (A : Matrix (Fin d₂) (Fin d₂) ℂ)
 This is Wolf's "irrelevant transposition" of the first filtering factor. -/
 lemma choiMatrixRect_comp_unitaryConj (B : Matrix (Fin d₁) (Fin d₁) ℂ)
     (T : Matrix (Fin d₁) (Fin d₁) ℂ →ₗ[ℂ] Matrix (Fin d₂) (Fin d₂) ℂ) :
-    ChoiRectangular.choiMatrix (T ∘ₗ unitaryConjLM B)
+    ChoiRectangular.choiMatrix (T ∘ₗ singleKrausMap B)
       = ((1 : Matrix (Fin d₂) (Fin d₂) ℂ) ⊗ₖ Bᵀ) * ChoiRectangular.choiMatrix T *
           ((1 : Matrix (Fin d₂) (Fin d₂) ℂ) ⊗ₖ Bᵀ)ᴴ := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
   rw [one_kron_conj_entry Bᵀ (ChoiRectangular.choiMatrix T) i₁ i₂ j₁ j₂,
-    ChoiRectangular.choiMatrix_apply, LinearMap.comp_apply, unitaryConjLM_apply,
+    ChoiRectangular.choiMatrix_apply, LinearMap.comp_apply, singleKrausMap_apply,
     MaximallyEntangled.omegaSlice_eq_single, single_conj_spread, map_sum]
   simp_rw [map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
   refine Finset.sum_congr rfl fun a _ => ?_

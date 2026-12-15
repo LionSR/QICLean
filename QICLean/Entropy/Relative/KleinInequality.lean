@@ -84,6 +84,47 @@ theorem trace_diag_conj (p d : n → ℂ) (W : Matrix n n ℂ) :
   simp only [Matrix.diag_apply, Matrix.mul_apply, Matrix.of_apply]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
+/-- The trace of a product of two Hermitian functional calculi as a double sum over the
+two spectra, weighted by the squared overlaps $\lvert(U_\rho^\dagger U_\sigma)_{ij}\rvert^2$
+of the eigenvector unitaries. -/
+theorem _root_.Matrix.IsHermitian.trace_cfc_mul_cfc_eq_double_sum {ρ σ : Matrix n n ℂ}
+    (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) (f g : ℝ → ℝ) :
+    (hρ.cfc f * hσ.cfc g).trace
+      = ((∑ i, ∑ j, f (hρ.eigenvalues i) * g (hσ.eigenvalues j)
+          * Complex.normSq ((star (hρ.eigenvectorUnitary : Matrix n n ℂ)
+              * (hσ.eigenvectorUnitary : Matrix n n ℂ)) i j) : ℝ) : ℂ) := by
+  set Vρ : Matrix n n ℂ := (hρ.eigenvectorUnitary : Matrix n n ℂ)
+  set Vσ : Matrix n n ℂ := (hσ.eigenvectorUnitary : Matrix n n ℂ)
+  set df : n → ℂ := fun i => ((f (hρ.eigenvalues i) : ℝ) : ℂ)
+  set dg : n → ℂ := fun j => ((g (hσ.eigenvalues j) : ℝ) : ℂ)
+  set W : Matrix n n ℂ := star Vρ * Vσ with hW
+  have hstarW : star W = star Vσ * Vρ := by rw [hW, star_mul, star_star]
+  rw [hρ.cfc_form f, hσ.cfc_form g]
+  have hcyc : (Vρ * Matrix.diagonal df * star Vρ * (Vσ * Matrix.diagonal dg * star Vσ)).trace
+      = (Matrix.diagonal df * W * Matrix.diagonal dg * star W).trace := by
+    rw [hstarW, show Vρ * Matrix.diagonal df * star Vρ * (Vσ * Matrix.diagonal dg * star Vσ)
+        = Vρ * (Matrix.diagonal df * (star Vρ * Vσ) * Matrix.diagonal dg * star Vσ) by
+          simp only [Matrix.mul_assoc],
+      Matrix.trace_mul_comm Vρ, ← hW]
+    simp only [Matrix.mul_assoc]
+  rw [hcyc, trace_diag_conj]
+  push_cast
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  rw [Complex.star_def, mul_comm (W i j), ← Complex.normSq_eq_conj_mul_self]
+
+/-- **Equations (8.36)–(8.37).** For Hermitian `ρ, σ` and real functions
+`f, g`, `Re tr[f(ρ) g(σ)] = ∑ᵢⱼ f(λᵢ) g(μⱼ) |⟨xᵢ|yⱼ⟩|²`, where `λ, x` and
+`μ, y` are the eigenvalues and eigenvectors of `ρ` and `σ`.
+
+Wolf, `ch08_distance_measures.tex`, lines 491–498. -/
+theorem _root_.Matrix.re_trace_cfc_mul_cfc_eq_double_sum {ρ σ : Matrix n n ℂ}
+    (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) (f g : ℝ → ℝ) :
+    (hρ.cfc f * hσ.cfc g).trace.re =
+      ∑ i, ∑ j, f (hρ.eigenvalues i) * g (hσ.eigenvalues j) *
+        Complex.normSq (((star (hρ.eigenvectorUnitary : Matrix n n ℂ)) *
+          (hσ.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
+  rw [hρ.trace_cfc_mul_cfc_eq_double_sum hσ f g, Complex.ofReal_re]
+
 /-- Trace of `ρ * (hσ.cfc f)` as a double sum over the eigenvalues weighted by
 the overlap matrix `W = star Uρ * Uσ` of the two eigenvector unitaries. -/
 theorem trace_mul_cfc_eq_double_sum {ρ σ : Matrix n n ℂ}

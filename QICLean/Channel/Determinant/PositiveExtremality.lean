@@ -279,7 +279,7 @@ theorem channelDet_transpose_norm_eq_one :
 determinant-modulus bound. -/
 theorem channelDet_norm_eq_one_of_unitaryChannel_comp_transpose
     (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    ‖channelDet ((unitaryChannel U).comp
+    ‖channelDet ((singleKrausMap (U : MatrixAlg d)).comp
       (Matrix.transposeLinearMapComplex (Fin d)))‖ = 1 := by
   rw [channelDet_comp, channelDet_unitary_eq_one, one_mul,
     channelDet_transpose_norm_eq_one]
@@ -391,7 +391,8 @@ theorem channelDet_norm_eq_one_of_inverseOfBijective_isPositiveMap
 
 private theorem unitaryChannel_comp_inv
     (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    (unitaryChannel U).comp (unitaryChannel U⁻¹) = 1 := by
+    (singleKrausMap (U : MatrixAlg d)).comp
+        (singleKrausMap ((U⁻¹ : Matrix.unitaryGroup (Fin d) ℂ) : MatrixAlg d)) = 1 := by
   have hUUInv : (U : MatrixAlg d) * (U⁻¹ : Matrix.unitaryGroup (Fin d) ℂ) = 1 :=
     congrArg Subtype.val (mul_inv_cancel U)
   have hUInvStarUStar :
@@ -417,8 +418,9 @@ private theorem unitaryChannel_comp_inv
 /-- The inverse of unitary conjugation is conjugation by the inverse unitary. -/
 theorem inverseOfBijective_unitaryChannel
     (U : Matrix.unitaryGroup (Fin d) ℂ)
-    (hU : Function.Bijective (unitaryChannel U)) :
-    inverseOfBijective (unitaryChannel U) hU = unitaryChannel U⁻¹ := by
+    (hU : Function.Bijective (singleKrausMap (U : MatrixAlg d))) :
+    inverseOfBijective (singleKrausMap (U : MatrixAlg d)) hU =
+      singleKrausMap ((U⁻¹ : Matrix.unitaryGroup (Fin d) ℂ) : MatrixAlg d) := by
   apply LinearMap.ext
   intro X
   apply hU.1
@@ -431,19 +433,20 @@ theorem inverseOfBijective_unitaryChannel
 transposition after `Ad U⁻¹`; the reversed composition order is essential. -/
 theorem inverseOfBijective_unitaryChannel_comp_transpose
     (U : Matrix.unitaryGroup (Fin d) ℂ)
-    (hU : Function.Bijective ((unitaryChannel U).comp
+    (hU : Function.Bijective ((singleKrausMap (U : MatrixAlg d)).comp
       (Matrix.transposeLinearMapComplex (Fin d)))) :
     inverseOfBijective
-        ((unitaryChannel U).comp (Matrix.transposeLinearMapComplex (Fin d))) hU =
-      (Matrix.transposeLinearMapComplex (Fin d)).comp (unitaryChannel U⁻¹) := by
+        ((singleKrausMap (U : MatrixAlg d)).comp (Matrix.transposeLinearMapComplex (Fin d))) hU =
+      (Matrix.transposeLinearMapComplex (Fin d)).comp
+        (singleKrausMap ((U⁻¹ : Matrix.unitaryGroup (Fin d) ℂ) : MatrixAlg d)) := by
   apply LinearMap.ext
   intro X
   apply hU.1
   rw [apply_inverseOfBijective]
   have hInv := LinearMap.congr_fun (unitaryChannel_comp_inv U) X
   symm
-  change unitaryChannel U
-    (((unitaryChannel U⁻¹ X)ᵀ)ᵀ) = X
+  change singleKrausMap (U : MatrixAlg d)
+    (((singleKrausMap ((U⁻¹ : Matrix.unitaryGroup (Fin d) ℂ) : MatrixAlg d) X)ᵀ)ᵀ) = X
   simpa only [Matrix.transpose_transpose, LinearMap.comp_apply,
     one_apply_eq_self] using hInv
 
@@ -451,24 +454,24 @@ theorem inverseOfBijective_unitaryChannel_comp_transpose
 explicit inverse standard form. -/
 theorem inverseOfBijective_unitaryChannel_isPositiveMap
     (U : Matrix.unitaryGroup (Fin d) ℂ)
-    (hU : Function.Bijective (unitaryChannel U)) :
-    IsPositiveMap (inverseOfBijective (unitaryChannel U) hU) := by
+    (hU : Function.Bijective (singleKrausMap (U : MatrixAlg d))) :
+    IsPositiveMap (inverseOfBijective (singleKrausMap (U : MatrixAlg d)) hU) := by
   rw [inverseOfBijective_unitaryChannel U hU]
-  exact unitaryChannel_isPositiveMap U⁻¹
+  exact (singleKrausMap_isCPMap _).isPositiveMap
 
 /-- The inverse of unitary conjugation after ordinary transposition is
 positive.  This is Wolf's transpose branch, which must not be removed by
 strengthening the statement to complete positivity. -/
 theorem inverseOfBijective_unitaryChannel_comp_transpose_isPositiveMap
     (U : Matrix.unitaryGroup (Fin d) ℂ)
-    (hU : Function.Bijective ((unitaryChannel U).comp
+    (hU : Function.Bijective ((singleKrausMap (U : MatrixAlg d)).comp
       (Matrix.transposeLinearMapComplex (Fin d)))) :
     IsPositiveMap (inverseOfBijective
-      ((unitaryChannel U).comp (Matrix.transposeLinearMapComplex (Fin d))) hU) := by
+      ((singleKrausMap (U : MatrixAlg d)).comp (Matrix.transposeLinearMapComplex (Fin d))) hU) := by
   rw [inverseOfBijective_unitaryChannel_comp_transpose U hU]
   intro X hX
   exact Matrix.transposeLinearMapComplex_isPositiveMap _
-    (unitaryChannel_isPositiveMap U⁻¹ X hX)
+    ((singleKrausMap_isCPMap _).isPositiveMap X hX)
 
 /-- Ordinary matrix transposition is not a Schwarz map in matrix dimension at
 least two.
@@ -497,7 +500,7 @@ order-automorphism step used to show that unitary conjugation cannot repair
 the transpose defect in Wolf Theorem 6.16. -/
 theorem isSchwarzMap_of_unitaryChannel_comp
     (U : Matrix.unitaryGroup (Fin d) ℂ) {E : MatrixEnd d}
-    (hE : IsSchwarzMap ((unitaryChannel U).comp E)) :
+    (hE : IsSchwarzMap ((singleKrausMap (U : MatrixAlg d)).comp E)) :
     IsSchwarzMap E := by
   have hStarU : (U : MatrixAlg d)ᴴ * U = 1 := by
     simpa only [Matrix.star_eq_conjTranspose] using
@@ -510,13 +513,13 @@ theorem isSchwarzMap_of_unitaryChannel_comp
   have hBack := hDefect.conjTranspose_mul_mul_same (U : MatrixAlg d)
   have hEq :
       (U : MatrixAlg d)ᴴ *
-          (((unitaryChannel U).comp E) (Aᴴ * A) -
-            ((unitaryChannel U).comp E) Aᴴ *
-              ((unitaryChannel U).comp E) A) *
+          (((singleKrausMap (U : MatrixAlg d)).comp E) (Aᴴ * A) -
+            ((singleKrausMap (U : MatrixAlg d)).comp E) Aᴴ *
+              ((singleKrausMap (U : MatrixAlg d)).comp E) A) *
           (U : MatrixAlg d) =
         E (Aᴴ * A) - E Aᴴ * E A := by
-    simp only [LinearMap.comp_apply, unitaryChannel, LinearMap.coe_mk,
-      AddHom.coe_mk, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc,
+    simp only [LinearMap.comp_apply, singleKrausMap_apply,
+      Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc,
       hCancel, hStarU, Matrix.mul_one]
   rw [hEq] at hBack
   exact hBack
@@ -528,7 +531,7 @@ This is the standard-form branch excluded at Wolf Theorem 6.16, proof
 line 1663. -/
 theorem unitaryChannel_comp_transpose_not_isSchwarzMap (hd : 2 ≤ d)
     (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    ¬ IsSchwarzMap ((unitaryChannel U).comp
+    ¬ IsSchwarzMap ((singleKrausMap (U : MatrixAlg d)).comp
       (Matrix.transposeLinearMapComplex (Fin d))) := by
   intro hSchwarz
   exact transposeLinearMapComplex_not_isSchwarzMap hd
@@ -541,8 +544,8 @@ This packages the one-dimensional case tacitly included in Wolf Theorem 6.16,
 proof lines 1660--1663. -/
 theorem unitaryChannel_comp_transpose_fin_one
     (U : Matrix.unitaryGroup (Fin 1) ℂ) :
-    (unitaryChannel U).comp (Matrix.transposeLinearMapComplex (Fin 1)) =
-      unitaryChannel U := by
+    (singleKrausMap (U : MatrixAlg 1)).comp (Matrix.transposeLinearMapComplex (Fin 1)) =
+      singleKrausMap (U : MatrixAlg 1) := by
   apply LinearMap.ext
   intro X
   simp only [LinearMap.comp_apply]
