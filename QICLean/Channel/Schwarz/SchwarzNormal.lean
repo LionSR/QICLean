@@ -3,7 +3,7 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schwarz.KadisonSchwarz
+import QICLean.Channel.Schwarz.Basic
 import QICLean.Channel.Schwarz.PositiveOnAbelian.Basic
 
 /-!
@@ -35,14 +35,19 @@ variable {ι : Type*} [Fintype ι] {D : ℕ}
 This is the CP/Kraus special case of Wolf Proposition 5.1. The normality
 assumption is included to match the statement of the proposition; the proof does
 not use it since Kadison–Schwarz already holds for all inputs (see
-`kadison_schwarz_adjoint`). -/
+`Kraus.kadison_schwarz`). -/
 theorem kadison_schwarz_normal_cp
     (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (h_tp : Kraus.IsTP K)
     (A : Matrix (Fin D) (Fin D) ℂ)
     (_hNormal : Aᴴ * A = A * Aᴴ) :
     (Kraus.adjointMap K (Aᴴ * A) - Kraus.adjointMap K Aᴴ * Kraus.adjointMap K A).PosSemidef := by
-  simpa only [Kraus.adjointMap_conjTranspose] using kadison_schwarz_adjoint K h_tp A
+  have h := Kraus.kadison_schwarz (fun i => (K i)ᴴ) (Kraus.isUnital_conjTranspose h_tp) A
+  have hEq : Kraus.map (fun i => (K i)ᴴ) = Kraus.adjointMap K := by
+    funext X
+    simp only [Kraus.map, Kraus.adjointMap, conjTranspose_conjTranspose]
+  rw [hEq, ← Kraus.adjointMap_conjTranspose] at h
+  exact h
 
 /-- Loewner-order reformulation of `kadison_schwarz_normal_cp`. -/
 theorem kadison_schwarz_normal_cp_le

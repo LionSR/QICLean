@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
 import QICLean.Channel.FixedPoint.Weighted.CornerAlgebra
 import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
+import QICLean.Algebra.StarSubalgebra.BlockForm
 
 /-!
 # Support-corner fixed points for positive maps
@@ -34,6 +35,10 @@ the product back through the support isometry.
   Corollary 6.6 and Equation (6.61), under the source hypotheses.
 * `IsPositiveMap.mem_stationaryCornerAdjointFixedPointsStarSubalgebra`: the
   exact displayed membership condition in Equation (6.61).
+* `IsPositiveMap.stationaryCornerAdjointFixedPoints_blockDiagonal_iff`: the
+  support-sector block form (Wolf Equation (1.39)) for the corner-restricted
+  adjoint fixed points, under the same source hypotheses without a Kraus
+  assumption.
 
 ## References
 
@@ -42,7 +47,7 @@ the product back through the support isometry.
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1423--1437.
 -/
 
-open scoped Matrix ComplexOrder MatrixOrder
+open scoped Matrix ComplexOrder MatrixOrder Kronecker
 open Matrix
 
 noncomputable section
@@ -256,25 +261,25 @@ noncomputable def stationaryCornerAdjointFixedPointsStarSubalgebra
   have hQherm : Qᴴ = Q :=
     (Kraus.isOrthogonalProjection_stationaryProj hρ).1.eq
   { carrier := {Y : hQ.Corner |
-      Q * Matrix.traceAdjointMap T Y.1 * Q = Y.1}
+      Q * Matrix.traceAdjointMap T Y.val * Q = Y.val}
     zero_mem' := by
       change Q * Matrix.traceAdjointMap T (0 : Mat) * Q = (0 : Mat)
       simp
     add_mem' := by
       intro X Y hX hY
-      change Q * Matrix.traceAdjointMap T (X.1 + Y.1) * Q = X.1 + Y.1
+      change Q * Matrix.traceAdjointMap T (X.val + Y.val) * Q = X.val + Y.val
       rw [map_add, Matrix.mul_add, Matrix.add_mul, hX, hY]
     one_mem' := by
       change Q * Matrix.traceAdjointMap T Q * Q = Q
       exact stationaryCornerAdjointFixed_one hT hTP hρ hρfix
     mul_mem' := by
       intro X Y hX hY
-      change Q * Matrix.traceAdjointMap T (X.1 * Y.1) * Q = X.1 * Y.1
-      have hXmem : Q * X.1 * Q = X.1 := by
-        obtain ⟨hL, hR⟩ := (Subsemigroup.mem_corner_iff hQ).mp X.2
+      change Q * Matrix.traceAdjointMap T (X.val * Y.val) * Q = X.val * Y.val
+      have hXmem : Q * X.val * Q = X.val := by
+        obtain ⟨hL, hR⟩ := (Subsemigroup.mem_corner_iff hQ).mp X.property
         rw [Matrix.mul_assoc, hR, hL]
-      have hYmem : Q * Y.1 * Q = Y.1 := by
-        obtain ⟨hL, hR⟩ := (Subsemigroup.mem_corner_iff hQ).mp Y.2
+      have hYmem : Q * Y.val * Q = Y.val := by
+        obtain ⟨hL, hR⟩ := (Subsemigroup.mem_corner_iff hQ).mp Y.property
         rw [Matrix.mul_assoc, hR, hL]
       exact stationaryCornerAdjointFixed_mul
         hT hTP hSchwarz hρ hρfix hXmem hYmem hX hY
@@ -285,7 +290,7 @@ noncomputable def stationaryCornerAdjointFixedPointsStarSubalgebra
         stationaryCornerAdjointFixed_one hT hTP hρ hρfix]
     star_mem' := by
       intro X hX
-      change Q * Matrix.traceAdjointMap T X.1ᴴ * Q = X.1ᴴ
+      change Q * Matrix.traceAdjointMap T X.valᴴ * Q = X.valᴴ
       rw [hT.traceAdjointMap.map_conjTranspose]
       have h := congrArg Matrix.conjTranspose hX
       simpa [Matrix.conjTranspose_mul, hQherm, Matrix.mul_assoc] using h }
@@ -310,8 +315,151 @@ the displayed condition `Q T*(Y) Q = Y` of Wolf Equation (6.61). -/
       (Kraus.isOrthogonalProjection_stationaryProj hρ).1.eq
     Y ∈ stationaryCornerAdjointFixedPointsStarSubalgebra
       hT hTP hSchwarz hρ hρfix ↔
-      Kraus.stationaryProj hρ * Matrix.traceAdjointMap T Y.1 *
-        Kraus.stationaryProj hρ = Y.1 :=
+      Kraus.stationaryProj hρ * Matrix.traceAdjointMap T Y.val *
+        Kraus.stationaryProj hρ = Y.val :=
   Iff.rfl
+
+/-- **Block form of the support-corner adjoint fixed points.** Let `T` be a
+positive trace-preserving map on `M_D(ℂ)` whose trace-pairing adjoint `T*`
+satisfies the Schwarz inequality, let `ρ` be a positive-semidefinite fixed
+point of `T`, and let `Q` be the support projection of `ρ`. Then there are a
+sector dimension `r ≤ D`, a number `n` of blocks, positive dimensions `d_k`
+and multiplicities `m_k` with `∑_k d_k m_k = r`, and an isometry `W` onto the
+support sector (`W† W = 1_r`, `W W† = Q`) such that a matrix `Y` satisfies
+`Q Y Q = Y` and `Q T*(Y) Q = Y` if and only if
+`Y = W (⨁_k 1_{m_k} ⊗ B_k) W†` for some matrices `B_k ∈ M_{d_k}(ℂ)`.
+
+This combines Wolf Corollary 6.6 with the block representation of Wolf
+Equation (1.39) in the `∑_k d_k m_k ≤ D` support-sector form, without assuming
+complete positivity or a Kraus representation. Source: Wolf Corollary 6.6 and
+Equation (1.39); local source
+`Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1423--1437. -/
+theorem stationaryCornerAdjointFixedPoints_blockDiagonal_iff
+    {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
+    (hTP : IsTracePreservingMap T)
+    (hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T))
+    {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ) :
+    ∃ (r n : ℕ) (dims mult : Fin n → ℕ)
+      (e : ((k : Fin n) × (Fin (mult k) × Fin (dims k))) ≃ Fin r)
+      (W : Matrix (Fin D) (Fin r) ℂ),
+      r ≤ D ∧ Wᴴ * W = 1 ∧ W * Wᴴ = Kraus.stationaryProj hρ ∧
+        (∀ k, 0 < dims k) ∧ (∀ k, 0 < mult k) ∧
+        ∀ Y : Mat,
+          (Kraus.stationaryProj hρ * Y * Kraus.stationaryProj hρ = Y ∧
+            Kraus.stationaryProj hρ * Matrix.traceAdjointMap T Y *
+              Kraus.stationaryProj hρ = Y) ↔
+          ∃ B : ∀ k, Matrix (Fin (dims k)) (Fin (dims k)) ℂ,
+            Y = W * Matrix.reindex e e
+              (Matrix.blockDiagonal' fun k =>
+                (1 : Matrix (Fin (mult k)) (Fin (mult k)) ℂ) ⊗ₖ B k) * Wᴴ := by
+  classical
+  let Q : Mat := Kraus.stationaryProj hρ
+  obtain ⟨r, V, hV, hVrange⟩ :=
+    (Kraus.isOrthogonalProjection_stationaryProj hρ).exists_range_isometry
+  let T' : Matrix (Fin r) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin r) (Fin r) ℂ :=
+    stationarySupportCompression T V
+  let E : Matrix (Fin r) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin r) (Fin r) ℂ :=
+    Matrix.traceAdjointMap T'
+  have hT'pos : IsPositiveMap T' := stationarySupportCompression_isPositiveMap hT V
+  have hT'tp : IsTracePreservingMap T' :=
+    stationarySupportCompression_isTracePreservingMap hT hTP hρ hρfix V hV hVrange
+  have hEpos : IsPositiveMap E := hT'pos.traceAdjointMap
+  have hEone : E 1 = 1 := isTracePreservingMap_iff_traceAdjointMap_one.mp hT'tp
+  have hESchwarz : IsSchwarzMap E := by
+    simpa only [E, T'] using
+      hSchwarz.traceAdjointMap_stationarySupportCompression hT V hV
+  obtain ⟨σ, hσpd, hσfix⟩ :=
+    exists_posDef_fixedPoint_stationarySupportCompression hρ hρfix V hV hVrange
+  have hσEfix : Matrix.traceAdjointMap E σ = σ := by
+    change Matrix.traceAdjointMap (Matrix.traceAdjointMap T') σ = σ
+    rw [Matrix.traceAdjointMap_traceAdjointMap]
+    simpa only [T'] using hσfix
+  have hEapply (X : Matrix (Fin r) (Fin r) ℂ) :
+      E X = Vᴴ * Matrix.traceAdjointMap T (V * X * Vᴴ) * V := by
+    change Matrix.traceAdjointMap T' X = _
+    rw [Matrix.traceAdjointMap_stationarySupportCompression]
+    rfl
+  obtain ⟨n, dims, mult, e, U, hUmem, hdims, hmult, hUiff⟩ :=
+    (SchwarzMap.fixedPointsStarSubalgebra E hEpos hEone hESchwarz hσpd
+      hσEfix).exists_unitary_conj_blockDiagonal_iff
+  have hU1 : star U * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hUmem
+  have hU2 : U * star U = 1 := Matrix.mem_unitaryGroup_iff.mp hUmem
+  let W : Matrix (Fin D) (Fin r) ℂ := V * U
+  have hWH : Wᴴ = star U * Vᴴ := by
+    rw [Matrix.conjTranspose_mul, Matrix.star_eq_conjTranspose]
+  have hWtW : Wᴴ * W = 1 := by
+    rw [hWH]
+    calc star U * Vᴴ * (V * U) = star U * (Vᴴ * V) * U := by simp only [Matrix.mul_assoc]
+      _ = star U * U := by rw [hV, Matrix.mul_one]
+      _ = 1 := hU1
+  have hWWt : W * Wᴴ = Q := by
+    rw [hWH]
+    calc V * U * (star U * Vᴴ) = V * (U * star U) * Vᴴ := by simp only [Matrix.mul_assoc]
+      _ = V * Vᴴ := by rw [hU2, Matrix.mul_one]
+      _ = Q := hVrange
+  have hrD : r ≤ D := by
+    have hinj : Function.Injective (Matrix.mulVecLin V) := by
+      intro x y hxy
+      have h1 : (Vᴴ * V).mulVec x = (Vᴴ * V).mulVec y := by
+        rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+        exact congrArg _ hxy
+      simpa [hV] using h1
+    simpa using LinearMap.finrank_le_finrank_of_injective hinj
+  refine ⟨r, n, dims, mult, e, W, hrD, hWtW, hWWt, hdims, hmult, fun Y => ?_⟩
+  constructor
+  · rintro ⟨hYmem, hYfix⟩
+    let X : Matrix (Fin r) (Fin r) ℂ := Vᴴ * Y * V
+    have hVXV : V * X * Vᴴ = Y := by
+      calc V * (Vᴴ * Y * V) * Vᴴ = (V * Vᴴ) * Y * (V * Vᴴ) := by simp only [Matrix.mul_assoc]
+        _ = Q * Y * Q := by rw [hVrange]
+        _ = Y := hYmem
+    have hXfix : E X = X := by
+      rw [hEapply, hVXV]
+      calc Vᴴ * Matrix.traceAdjointMap T Y * V
+          = (Vᴴ * V) * Vᴴ * Matrix.traceAdjointMap T Y * V * (Vᴴ * V) := by
+            rw [hV]; simp
+        _ = Vᴴ * ((V * Vᴴ) * Matrix.traceAdjointMap T Y * (V * Vᴴ)) * V := by
+            simp only [Matrix.mul_assoc]
+        _ = Vᴴ * (Q * Matrix.traceAdjointMap T Y * Q) * V := by rw [hVrange]
+        _ = Vᴴ * Y * V := by rw [hYfix]
+    obtain ⟨B, hB⟩ := (hUiff X).mp hXfix
+    refine ⟨B, ?_⟩
+    have hXeq : X = U * Matrix.reindex e e
+        (Matrix.blockDiagonal' fun k =>
+          (1 : Matrix (Fin (mult k)) (Fin (mult k)) ℂ) ⊗ₖ B k) * star U := by
+      calc X = (U * star U) * X * (U * star U) := by rw [hU2]; simp
+        _ = U * (star U * X * U) * star U := by simp only [Matrix.mul_assoc]
+        _ = _ := by rw [hB]
+    calc Y = V * X * Vᴴ := hVXV.symm
+      _ = W * Matrix.reindex e e
+            (Matrix.blockDiagonal' fun k =>
+              (1 : Matrix (Fin (mult k)) (Fin (mult k)) ℂ) ⊗ₖ B k) * Wᴴ := by
+          rw [hXeq, hWH]; simp only [W, Matrix.mul_assoc]
+  · rintro ⟨B, hYeq⟩
+    let Dblock : Matrix (Fin r) (Fin r) ℂ := Matrix.reindex e e
+      (Matrix.blockDiagonal' fun k =>
+        (1 : Matrix (Fin (mult k)) (Fin (mult k)) ℂ) ⊗ₖ B k)
+    let X : Matrix (Fin r) (Fin r) ℂ := U * Dblock * star U
+    have hXBd : star U * X * U = Dblock := by
+      calc star U * (U * Dblock * star U) * U
+          = (star U * U) * Dblock * (star U * U) := by simp only [Matrix.mul_assoc]
+        _ = Dblock := by rw [hU1]; simp
+    have hXfix : E X = X := (hUiff X).mpr ⟨B, hXBd⟩
+    have hYX : Y = V * X * Vᴴ := by
+      rw [hYeq, hWH]; simp only [W, X, Dblock, Matrix.mul_assoc]
+    have hYmem : Q * Y * Q = Y := by
+      rw [hYX, show Q = V * Vᴴ from hVrange.symm]
+      calc (V * Vᴴ) * (V * X * Vᴴ) * (V * Vᴴ)
+          = V * (Vᴴ * V) * X * (Vᴴ * V) * Vᴴ := by simp only [Matrix.mul_assoc]
+        _ = V * X * Vᴴ := by rw [hV]; simp
+    refine ⟨hYmem, ?_⟩
+    calc Q * Matrix.traceAdjointMap T Y * Q
+        = (V * Vᴴ) * Matrix.traceAdjointMap T (V * X * Vᴴ) * (V * Vᴴ) := by
+          rw [show Q = V * Vᴴ from hVrange.symm, hYX]
+      _ = V * (Vᴴ * Matrix.traceAdjointMap T (V * X * Vᴴ) * V) * Vᴴ := by
+          simp only [Matrix.mul_assoc]
+      _ = V * E X * Vᴴ := by rw [hEapply]
+      _ = V * X * Vᴴ := by rw [hXfix]
+      _ = Y := hYX.symm
 
 end IsPositiveMap

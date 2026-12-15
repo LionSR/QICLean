@@ -462,23 +462,6 @@ adjacent cones.
     since $\eta=k\ge k$, but not $(k+1)$-positive, since $\eta=k<k+1$.
 \end{proof}
 
-\begin{theorem}[Kraus-form Kadison--Schwarz as a special case]
-    \lean{kadison_schwarz_from_2positive}
-    \leanok
-    \uses{thm:kadison_schwarz_2positive}
-    Let $K=(K_i)_{i=0}^{d-1}$ be a unital Kraus family, that is,
-    $\sum_i K_i K_i^\dagger=\Id$. Then for all $X\in\MN{D}$,
-    $\mathcal{K}(X^\dagger X)\ge
-        \mathcal{K}(X)^\dagger\mathcal{K}(X)$,
-    where $\mathcal{K}(Y)=\sum_i K_i Y K_i^\dagger$.
-\end{theorem}
-
-\begin{proof}\leanok
-    A Kraus sum is $2$-positive because its amplification has Kraus
-    operators $\Id_2\otimes K_i$. Unitality then allows application of
-    Theorem~\ref{thm:kadison_schwarz_2positive}.
-\end{proof}
-
 \section{The reduction criterion}
 
 The reduction map and the family $T_\eta$ are the same map under two

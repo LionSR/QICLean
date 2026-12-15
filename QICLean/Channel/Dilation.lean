@@ -15,7 +15,6 @@ import QICLean.Channel.Dilation.EnvironmentDilation
 import QICLean.Channel.Dilation.EnvironmentEmbedding
 import QICLean.Channel.Dilation.GramEffectFeasible
 import QICLean.Channel.Dilation.GramEffectInterval
-import QICLean.Channel.Dilation.KrausFamilyTraceNorm
 import QICLean.Channel.Dilation.OpenSystemRectangular
 import QICLean.Channel.Dilation.OrderedCP
 import QICLean.Channel.Dilation.RadonNikodym

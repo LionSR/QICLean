@@ -7,7 +7,7 @@ import QICLean.Channel.Irreducible.FixedPointUniqueness
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Peripheral.Spectrum.Spectrum
 import QICLean.Channel.Schwarz.Basic
-import QICLean.Channel.Schwarz.MultiplicativeDomainPowers
+import QICLean.Channel.Schwarz.KadisonSchwarz
 
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -147,13 +147,24 @@ theorem peripheralEigenvalues_pow_mem_of_irreducible_unital_of_adjoint_fixedPoin
   have hXpow_ne : X ^ n ≠ 0 := by
     have hUnit_Xpow : IsUnit (X ^ n) := IsUnit.pow n hUnit_X
     exact hUnit_Xpow.ne_zero
-  -- Powers of `X` stay eigenvectors (algebraic multiplicative-domain argument).
-  have hpow_kraus :
-      Kraus.map K (X ^ n) = μ ^ n • X ^ n :=
-    KadisonSchwarz.map_pow_of_ks_equality (K := K) h_unital X μ hEig_map hKS n
-  have hpow_mapLM :
-      Kraus.mapLM K (X ^ n) = μ ^ n • X ^ n := by
-    simpa [Kraus.mapLM_apply] using hpow_kraus
+  -- Powers of `X` stay eigenvectors (abstract multiplicative-domain argument).
+  have hXmd : X ∈ SchwarzMap.rightMultiplicativeDomain (Kraus.mapLM K) := by
+    rw [SchwarzMap.mem_rightMultiplicativeDomain_iff _
+      (KadisonSchwarz.mapLM_isSchwarzMap K h_unital)]
+    simpa only [Kraus.mapLM_apply, Kraus.map_conjTranspose] using hKS
+  have hpow_mapLM : Kraus.mapLM K (X ^ n) = μ ^ n • X ^ n := by
+    clear hXpow_ne
+    induction n with
+    | zero =>
+      rw [pow_zero, pow_zero, one_smul]
+      simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital K h_unital
+    | succ k ih =>
+      calc Kraus.mapLM K (X ^ (k + 1))
+          = Kraus.mapLM K (X ^ k * X) := by rw [pow_succ]
+        _ = Kraus.mapLM K (X ^ k) * Kraus.mapLM K X := hXmd (X ^ k)
+        _ = (μ ^ k • X ^ k) * (μ • X) := by rw [ih, hEig_mapLM]
+        _ = μ ^ (k + 1) • X ^ (k + 1) := by
+            rw [smul_mul_assoc, mul_smul_comm, smul_smul, ← pow_succ, ← pow_succ]
   have hEigPow_mapLM :
       Module.End.HasEigenvalue (Kraus.mapLM K) (μ ^ n) := by
     -- Use `X^n` as an eigenvector.

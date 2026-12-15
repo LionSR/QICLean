@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import QICLean.Analysis.Order.ComplexPhasePositivity
 import QICLean.Channel.Peripheral.Irreducible.PeripheralUnitary
-import QICLean.Channel.Schwarz.MultiplicativeDomainPowers
 import Mathlib.RingTheory.RootsOfUnity.Basic
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.Analysis.Matrix.Spectrum
@@ -195,11 +194,14 @@ theorem peripheral_eigenvalues_closed_under_mul
     (hα : α ∈ peripheralEigenvalues (Kraus.mapLM K))
     (hβ : β ∈ peripheralEigenvalues (Kraus.mapLM K)) :
     (α * β) ∈ peripheralEigenvalues (Kraus.mapLM K) := by
-  -- Get unitary eigenvectors U_α and U_β from CyclicDecomposition.
-  obtain ⟨Uα, hUα⟩ := Kraus.exists_peripheral_unitary_of_irreducible_schwarz
-    K hUnital ρ hρ hρfix hIrr hα
-  obtain ⟨Uβ, hUβ⟩ := Kraus.exists_peripheral_unitary_of_irreducible_schwarz
-    K hUnital ρ hρ hρfix hIrr hβ
+  -- Get unitary eigenvectors U_α and U_β from the abstract Schwarz theorem.
+  have hOne : Kraus.mapLM K 1 = 1 := by
+    simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital K hUnital
+  have hS : IsSchwarzMap (Kraus.mapLM K) := KadisonSchwarz.mapLM_isSchwarzMap K hUnital
+  obtain ⟨Uα, hUα⟩ := SchwarzMap.exists_peripheral_unitary (Kraus.mapLM K)
+    (Kraus.isPositiveMap_mapLM K) hOne hS hIrr hα
+  obtain ⟨Uβ, hUβ⟩ := SchwarzMap.exists_peripheral_unitary (Kraus.mapLM K)
+    (Kraus.isPositiveMap_mapLM K) hOne hS hIrr hβ
   constructor
   · -- HasEigenvalue for α * β: product of unitaries is nonzero, and
     -- E(U_α U_β) = α β · U_α U_β by the multiplicative domain.
@@ -211,16 +213,13 @@ theorem peripheral_eigenvalues_closed_under_mul
     have hKSβ_map :=
       Kraus.ks_equality_of_peripheral_eigenvector_of_fixedPoint
         K hUnital' hρ hρfix _ β hUβ_map hβ.2
-    have hKSβ : Kraus.map K ((Uβ : MatrixAlg D)ᴴ * (Uβ : MatrixAlg D)) =
-        (Kraus.map K (Uβ : MatrixAlg D))ᴴ *
-          Kraus.map K (Uβ : MatrixAlg D) := by
-      simpa [Kraus.map] using hKSβ_map
-    -- multiplicative_domain_right: E(Uα · Uβ) = E(Uα) · E(Uβ)
+    have hUβ_md : (Uβ : MatrixAlg D) ∈ SchwarzMap.rightMultiplicativeDomain (Kraus.mapLM K) := by
+      rw [SchwarzMap.mem_rightMultiplicativeDomain_iff _ hS]
+      simpa only [Kraus.mapLM_apply, Kraus.map_conjTranspose] using hKSβ_map
     have hprod_kraus : Kraus.map K ((Uα : MatrixAlg D) * (Uβ : MatrixAlg D)) =
         Kraus.map K (Uα : MatrixAlg D) *
-          Kraus.map K (Uβ : MatrixAlg D) :=
-      KadisonSchwarz.multiplicative_domain_right K hUnital
-        (Uβ : MatrixAlg D) hKSβ (Uα : MatrixAlg D)
+          Kraus.map K (Uβ : MatrixAlg D) := by
+      simpa only [Kraus.mapLM_apply] using hUβ_md (Uα : MatrixAlg D)
     -- Compute: E(Uα) · E(Uβ) = (α · Uα)(β · Uβ) = αβ · (Uα · Uβ)
     have hUα_kraus : Kraus.map K (Uα : MatrixAlg D) =
         α • (Uα : MatrixAlg D) := by
@@ -271,8 +270,12 @@ theorem peripheral_eigenvalues_closed_under_inv
     α⁻¹ ∈ peripheralEigenvalues (Kraus.mapLM K) := by
   constructor
   · -- HasEigenvalue for α⁻¹: Uα† is the eigenvector
-    obtain ⟨Uα, hUα⟩ := Kraus.exists_peripheral_unitary_of_irreducible_schwarz
-      K hUnital ρ hρ hρfix hIrr hα
+    have _ := hρ
+    have _ := hρfix
+    obtain ⟨Uα, hUα⟩ := SchwarzMap.exists_peripheral_unitary (Kraus.mapLM K)
+      (Kraus.isPositiveMap_mapLM K)
+      (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital K hUnital)
+      (KadisonSchwarz.mapLM_isSchwarzMap K hUnital) hIrr hα
     -- E(Uα†) = (E(Uα))† = (α · Uα)† = α' · Uα† = α⁻¹ · Uα†
     have hUα_map : Kraus.map K (Uα : MatrixAlg D) = α • (Uα : MatrixAlg D) := by
       simpa [Kraus.map, Kraus.mapLM_apply, Kraus.map_apply] using hUα
@@ -521,8 +524,11 @@ theorem peripheral_eigenvalue_multiplicity_one
       (Module.End.eigenspace (Kraus.mapLM K) γ) = 1 := by
   classical
   set E := Kraus.mapLM K
-  obtain ⟨U, hU_eig⟩ := Kraus.exists_peripheral_unitary_of_irreducible_schwarz
-    K hUnital ρ hρ hρfix hIrr hγ
+  have hS : IsSchwarzMap E := KadisonSchwarz.mapLM_isSchwarzMap K hUnital
+  obtain ⟨U, hU_eig⟩ := SchwarzMap.exists_peripheral_unitary E
+    (Kraus.isPositiveMap_mapLM K)
+    (by simpa only [E, Kraus.mapLM_apply] using Kraus.map_one_of_isUnital K hUnital)
+    hS hIrr hγ
   have hU_ne : (U : MatrixAlg D) ≠ 0 := by
     intro hU0
     have hstar := Matrix.UnitaryGroup.star_mul_self U
@@ -550,17 +556,14 @@ theorem peripheral_eigenvalue_multiplicity_one
             Kraus.map K ((U : MatrixAlg D)ᴴ) :=
       Kraus.ks_equality_of_peripheral_eigenvector_of_fixedPoint
         K hUnital' hρ hρfix ((U : MatrixAlg D)ᴴ) (γ⁻¹) hUstar_map hγinv_norm
-    have hKS_Ustar :
-        Kraus.map K (((U : MatrixAlg D)ᴴ)ᴴ * (U : MatrixAlg D)ᴴ) =
-          (Kraus.map K ((U : MatrixAlg D)ᴴ))ᴴ *
-            Kraus.map K ((U : MatrixAlg D)ᴴ) := by
-      simpa [Kraus.map] using hKS_Ustar_map
+    have hUstar_md : (U : MatrixAlg D)ᴴ ∈ SchwarzMap.rightMultiplicativeDomain E := by
+      rw [SchwarzMap.mem_rightMultiplicativeDomain_iff _ hS]
+      simpa only [E, Kraus.mapLM_apply, Kraus.map_conjTranspose] using hKS_Ustar_map
     have hmul_map :
         Kraus.map K (X * (U : MatrixAlg D)ᴴ) =
           Kraus.map K X *
-            Kraus.map K ((U : MatrixAlg D)ᴴ) :=
-      KadisonSchwarz.multiplicative_domain_right K hUnital
-        ((U : MatrixAlg D)ᴴ) hKS_Ustar X
+            Kraus.map K ((U : MatrixAlg D)ᴴ) := by
+      simpa only [E, Kraus.mapLM_apply] using hUstar_md X
     have hUstar_eig : E ((U : MatrixAlg D)ᴴ) = γ⁻¹ • ((U : MatrixAlg D)ᴴ) := by
       simpa [E, Kraus.map, Kraus.mapLM_apply, Kraus.map_apply] using hUstar_map
     have hXU_fix : E (X * (U : MatrixAlg D)ᴴ) = X * (U : MatrixAlg D)ᴴ := by

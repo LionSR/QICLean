@@ -666,7 +666,7 @@ def KadisonSchwarz.IsUnitalMap (E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) :
 For any **unital 2-positive** map `E`, we have
 `E(X† X) - E(X)† E(X) ≥ 0` (positive semidefinite).
 
-This generalizes the existing `kadison_schwarz` (which requires a Kraus
+This generalizes `Kraus.kadison_schwarz` (which requires a Kraus
 representation, i.e., complete positivity) to the natural level of
 generality: 2-positivity suffices.
 
@@ -674,10 +674,7 @@ generality: 2-positivity suffices.
 matrix `P = [[X†X, X†], [X, I]]`, which is PSD as `P = v v†` with
 `v = [X†, I]ᵀ`. Since `E ⊗ id₂` preserves PSD-ness (by 2-positivity), the
 result `[[E(X†X), E(X†)], [E(X), E(I)]] = [[E(X†X), E(X)†], [E(X), I]]`
-is PSD. The Schur complement of the (2,2)-block `I` gives the result.
-
-This is exactly the same argument as in `KadisonSchwarz.lean`, but the
-hypothesis is weakened from "Kraus representation exists" to "2-positive". -/
+is PSD. The Schur complement of the (2,2)-block `I` gives the result. -/
 theorem kadison_schwarz_2positive
     (E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ)
     (h2pos : Is2PositiveMap E)
@@ -746,22 +743,3 @@ theorem kadison_schwarz_2positive
   simpa [inv_one, Matrix.mul_assoc, conjTranspose_conjTranspose] using
     (Matrix.PosDef.fromBlocks₂₂ (A := E (Xᴴ * X)) (B := (E X)ᴴ)
       (D := (1 : Matrix n n ℂ)) Matrix.PosDef.one).1 hBlockPsD
-
-/-- The Kraus-based Kadison-Schwarz inequality as a consequence of 2-positivity.
-
-The Kraus map is completely positive, hence 2-positive, and the unital Kraus
-condition is exactly unitality of the associated linear map. -/
-theorem kadison_schwarz_from_2positive
-    {d D : ℕ}
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (h_unital : Kraus.IsUnital K)
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    (Kraus.map K (Xᴴ * X) -
-      (Kraus.map K X)ᴴ * Kraus.map K X).PosSemidef := by
-  let E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ := Kraus.mapLM K
-  have hCP : IsCPMap E := ⟨d, K, fun _ => rfl⟩
-  have hUnital : KadisonSchwarz.IsUnitalMap E := by
-    simpa [E, KadisonSchwarz.IsUnitalMap, Kraus.map, Kraus.IsUnital,
-      Matrix.mul_one] using h_unital
-  simpa [E, Kraus.map] using
-    kadison_schwarz_2positive E hCP.is2PositiveMap hUnital X

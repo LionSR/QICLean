@@ -23,7 +23,7 @@ the row and column estimate of the strip bound finishes the argument.
 ## Main results
 
 * `Entropy.re_sum_sub_conj_eq`: the hyperbolic form of the real part.
-* `Entropy.abs_re_inner_sub_inner_conj_le`: the quadratic conjugation estimate.
+* `Entropy.abs_re_inner_sub_inner_conj_le_sharp`: the sharp quadratic conjugation estimate.
 * `Entropy.abs_re_inner_sub_inner_conj_le_logarithmic`: the bound `8 e c₀ ℓ² a²`
   when `2 a ℓ ≤ 1` and `log (2 N) ≤ 2 ℓ`.
 
@@ -177,25 +177,6 @@ theorem abs_re_inner_sub_inner_conj_le_sharp {Θ : EuclideanSpace ℂ (α × β)
         exact mul_le_mul_of_nonneg_left (sum_add_mul_norm_unitRow_le hs hsum hΘ _ _)
           (by positivity)
     _ = a ^ 2 * ∑ α', ‖c α'‖ * ‖d α'‖ := by rw [Finset.mul_sum]; ring_nf
-
-/-- The original coarse conjugation estimate, retained for compatibility.
-Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 407–439. -/
-theorem abs_re_inner_sub_inner_conj_le {Θ : EuclideanSpace ℂ (α × β)} {s : α → ℝ}
-    (hs : ∀ j, 0 ≤ s j) (hsum : ∑ j, s j = 1)
-    (hΘ : ∀ j k, ⟪schmidtRow Θ j, schmidtRow Θ k⟫_ℂ = if j = k then (s j : ℂ) else 0)
-    {X : Matrix (α × β) (α × β) ℂ} (hX : Matrix.IsHermitian X) {N : ℕ}
-    (c : Fin N → Matrix α α ℂ) (d : Fin N → Matrix β β ℂ) (hdec : X = ∑ a, c a ⊗ₖ d a)
-    {l : α → ℝ} (hl : ∀ j, 0 < l j) {a : ℝ} (ha : a ≤ 1 / 2)
-    (hclip : ∀ j k, 0 < s j → 0 < s k →
-      |Real.log (l j) - Real.log (l k)| ≤ a / 2 * |Real.log (s j) - Real.log (s k)|) :
-    |(⟪Θ, toEuclideanLin X Θ⟫_ℂ -
-        ⟪rowWeight (fun j ↦ (l j : ℂ)) Θ,
-          toEuclideanLin X (rowWeight (fun j ↦ ((l j)⁻¹ : ℂ)) Θ)⟫_ℂ).re| ≤
-      4 * a ^ 2 * ∑ α', ‖c α'‖ * ‖d α'‖ := by
-  refine (abs_re_inner_sub_inner_conj_le_sharp hs hsum hΘ hX c d hdec hl
-    (by linarith) hclip).trans ?_
-  have hsum0 : 0 ≤ ∑ α', ‖c α'‖ * ‖d α'‖ := Finset.sum_nonneg fun _ _ ↦ by positivity
-  nlinarith [mul_nonneg (sq_nonneg a) hsum0]
 
 /-- **Logarithmic conjugation bound for a clipped filter.** With the actual Schmidt
 marginal `diag s` and logarithmically clipped positive weights `l`, the conjugation

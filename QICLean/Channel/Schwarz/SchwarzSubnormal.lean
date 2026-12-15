@@ -404,7 +404,8 @@ theorem kadison_schwarz_commuting_dominant_cp_of_two_sided_bound
   have hKSLeft' : (Kraus.adjointMap K A)ᴴ * Kraus.adjointMap K A ≤
       Kraus.adjointMap K (Aᴴ * A) := by
     rw [Matrix.le_iff]
-    exact kadison_schwarz_adjoint K h_tp A
+    simpa only [Kraus.adjointMap, Kraus.map, conjTranspose_conjTranspose] using
+      Kraus.kadison_schwarz (fun i => (K i)ᴴ) (Kraus.isUnital_conjTranspose h_tp) A
   have hKSLeft : Kraus.adjointMap K (Aᴴ) * Kraus.adjointMap K A ≤
       Kraus.adjointMap K (Aᴴ * A) := by
     simpa only [Kraus.adjointMap_conjTranspose] using hKSLeft'
@@ -416,7 +417,9 @@ theorem kadison_schwarz_commuting_dominant_cp_of_two_sided_bound
     simpa only [Kraus.adjointMap_conjTranspose, conjTranspose_conjTranspose] using
       (show (Kraus.adjointMap K (Aᴴ))ᴴ * Kraus.adjointMap K (Aᴴ) ≤
           Kraus.adjointMap K ((Aᴴ)ᴴ * Aᴴ) from by
-        rw [Matrix.le_iff]; exact kadison_schwarz_adjoint K h_tp (Aᴴ))
+        rw [Matrix.le_iff]
+        simpa only [Kraus.adjointMap, Kraus.map, conjTranspose_conjTranspose] using
+          Kraus.kadison_schwarz (fun i => (K i)ᴴ) (Kraus.isUnital_conjTranspose h_tp) Aᴴ)
   have hKSRight : Kraus.adjointMap K A * Kraus.adjointMap K (Aᴴ) ≤
       Kraus.adjointMap K (A * Aᴴ) := by
     simpa only [Kraus.adjointMap_conjTranspose, conjTranspose_conjTranspose] using hKSRight'

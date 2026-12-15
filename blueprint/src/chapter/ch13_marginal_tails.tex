@@ -432,29 +432,30 @@ depend on the common values there.
     $z^2\cosh(z/2)\le\frac{32}{\mathrm e^2}\mathrm e^{|z|}\le8\cosh z$.
 \end{proof}
 
-\begin{lemma}[Conjugation by a clipped filter]
+\begin{lemma}[Conjugation identities for a diagonal filter]
     \label{lem:filter_conjugation}
     \lean{Entropy.sum_add_mul_norm_unitRow_le, Entropy.inner_rowWeight_inv,
-        Entropy.re_sum_sub_conj_eq, Entropy.abs_re_inner_sub_inner_conj_le}
+        Entropy.re_sum_sub_conj_eq}
     \leanok
-    \uses{lem:modular_conjugation_quadratic, lem:clipped_filter_cost}
-    Let the marginal of $\Theta$ be $\operatorname{diag}(s)$ with $\sum s=1$, let
-    $X=\sum_\alpha c_\alpha\otimes d_\alpha$ be Hermitian, and let $L=
-        \operatorname{diag}(l)$ with $l>0$ and
-    $|\log(l_j/l_k)|\le\frac a2|\log(s_j/s_k)|$ for positive $s_j,s_k$, where
-    $a\le1/2$. Then
-    $|\operatorname{Re}(\langle\Theta,X\Theta\rangle-\langle\Theta,(L\otimes1)
-        X(L^{-1}\otimes1)\Theta\rangle)|\le4a^2\sum_\alpha\lVert c_\alpha\rVert
-        \lVert d_\alpha\rVert$.
+    \uses{lem:modular_conjugation_quadratic}
+    Let the marginal of $\Theta$ be $\operatorname{diag}(s)$ with $\sum s=1$,
+    let $X$ be Hermitian, and let $L=\operatorname{diag}(l)$ with $l>0$.
+    Then $\langle\Theta,(L\otimes1)X(L^{-1}\otimes1)\Theta\rangle
+    =\langle(L\otimes1)\Theta,X(L^{-1}\otimes1)\Theta\rangle$, the real part
+    of the expectation difference is
+    $\operatorname{Re}(\langle\Theta,X\Theta\rangle
+    -\langle(L\otimes1)\Theta,X(L^{-1}\otimes1)\Theta\rangle)
+    =-\sum_{j,k}(\cosh\log(l_j/l_k)-1)\operatorname{Re}T_{jk}$, and for any
+    product term $c\otimes d$ the weighted row and column sum obeys
+    $\sum_{j,k}(s_j+s_k)|c_{jk}||\langle\omega_j,d\,\omega_k\rangle|
+    \le2\lVert c\rVert\lVert d\rVert$.
 \end{lemma}
 \begin{proof}\leanok
-    Hermitian pairing writes the real part as
-    $-\sum_{jk}(\cosh\log(l_j/l_k)-1)\operatorname{Re}T_{jk}$. For a product
-    term $|T_{jk}|=\sqrt{s_js_k}\,|c_{jk}||\langle\omega_j,d\,\omega_k\rangle|$,
-    Lemma~\ref{lem:clipped_filter_cost} bounds the hyperbolic coefficient
-    times $\sqrt{s_js_k}$ by $2a^2(s_j+s_k)$, and the row and column estimate
-    of Lemma~\ref{lem:modular_conjugation_quadratic} gives the factor
-    $2\lVert c\rVert\lVert d\rVert$.
+    The diagonal weighting identity follows by pulling the self-adjoint
+    factor $L\otimes1$ across the inner product. Pairing $(j,k)$ with $(k,j)$
+    using Hermiticity of $X$ expresses the real part of the difference via
+    $\cosh\log(l_j/l_k)-1$. The weighted row and column bound follows from
+    Lemma~\ref{lem:modular_conjugation_quadratic}.
 \end{proof}
 
 \begin{lemma}[Local lifts and the trace argument]
@@ -652,19 +653,11 @@ depend on the common values there.
 \begin{theorem}[Conjugation by a filter commuting with the marginal]
     \label{thm:filter_energy_term}
     \lean{Entropy.toEuclideanLin_diagonal_kronecker_one, Entropy.inner_conj_unitary,
-        Entropy.abs_re_inner_sub_conj_le_of_common_basis,
         Entropy.norm_modularExpectation_kronecker_le_of_log_clipping,
         Entropy.abs_re_inner_sub_inner_conj_le_logarithmic,
         Entropy.abs_re_inner_sub_conj_le_of_common_basis_logarithmic}
     \leanok
     \uses{lem:filter_conjugation, lem:commuting_hermitian}
-    If the marginal of a unit vector is $U\operatorname{diag}(q)U^*$ and
-    $L=U\operatorname{diag}(l)U^*$ has clipped eigenvalue ratios with $a\le1/2$,
-    then conjugating a Hermitian $X=\sum c_\alpha\otimes d_\alpha$ by
-    $L\otimes1$ changes the real part of its expectation by at most
-    $4a^2\sum\lVert c_\alpha\rVert\lVert d_\alpha\rVert$. Operators supported on
-    disjoint regions commute.
-
     Let $\varphi$ be a unit vector whose marginal on the first factor is
     $\rho=U\operatorname{diag}(p)U^*$, with $U$ unitary, $p_i\ge0$ and
     $\sum_i p_i=1$. Let $L=U\operatorname{diag}(l)U^*$ with $l_i>0$, and

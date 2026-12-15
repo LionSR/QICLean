@@ -11,20 +11,19 @@ the ambient fixed-point space a zero-block representation.
 
 \begin{theorem}[Block form of the corner-restricted fixed points]%
     \label{thm:cornerFixedPoints_block_form}
-    \lean{Kraus.cornerFixedPoints_blockDiagonal_iff}
+    \lean{IsPositiveMap.stationaryCornerAdjointFixedPoints_blockDiagonal_iff}
     \leanok
-    \uses{def:support_proj, def:kraus_map, def:kraus_adjoint_map,
-        def:tp_kraus}
-    Let $E(X)=\sum_iK_iXK_i^\dagger$ be a trace-preserving Kraus map on
-    $\MN{D}$, with Heisenberg-picture adjoint
-    $E^*(Y)=\sum_iK_i^\dagger YK_i$, let $\rho\succeq0$ satisfy
-    $E(\rho)=\rho$, and let $Q$ be the support projection of $\rho$. There
-    are a sector dimension $r\leq D$, a number $n$ of blocks, positive
-    dimensions $d_0,\ldots,d_{n-1}$ and multiplicities
-    $m_0,\ldots,m_{n-1}$ with $\sum_kd_km_k=r$, realized by an explicit
-    identification of the index sets, and an isometry
+    \uses{def:support_proj, def:positive_map, def:trace_preserving_map,
+        def:abstract_schwarz_inequality}
+    Let $T:\MN{D}\to\MN{D}$ be a positive trace-preserving linear map whose
+    trace-pairing adjoint $T^*$ satisfies the Schwarz inequality, let
+    $\rho\succeq0$ satisfy $T(\rho)=\rho$, and let $Q$ be the support
+    projection of $\rho$. There are a sector dimension $r\leq D$, a number
+    $n$ of blocks, positive dimensions $d_0,\ldots,d_{n-1}$ and
+    multiplicities $m_0,\ldots,m_{n-1}$ with $\sum_kd_km_k=r$, realized by
+    an explicit identification of the index sets, and an isometry
     $W:\C^r\to\C^D$ with $W^\dagger W=\Id_r$ and $WW^\dagger=Q$, such that
-    a matrix $Y\in\MN{D}$ satisfies $QYQ=Y$ and $QE^*(Y)Q=Y$ exactly when
+    a matrix $Y\in\MN{D}$ satisfies $QYQ=Y$ and $QT^*(Y)Q=Y$ exactly when
     \begin{align}
         Y
          & =W\left(\bigoplus_{k=0}^{n-1}
@@ -34,7 +33,7 @@ the ambient fixed-point space a zero-block representation.
     for some matrices $B_k\in\MN{d_k}$; that is, up to reordering the two
     tensor factors of each block,
     \begin{align}
-        \{Y\in Q\MN{D}Q\mid QE^*(Y)Q=Y\}
+        \{Y\in Q\MN{D}Q\mid QT^*(Y)Q=Y\}
          & =W\left(\bigoplus_{k=0}^{n-1}
         \Id_{m_k}\otimes\MN{d_k}\right)W^\dagger.
         \label{eq:spectral_ds_corner_blocks}
@@ -46,30 +45,27 @@ the ambient fixed-point space a zero-block representation.
 
 \begin{proof}
     \leanok
-    \uses{thm:support_proj_fixed, thm:supported_kraus_corner_compression,
-        thm:compression_on_support_posDef, thm:adjointFixedPoints_block_form}
-    Since $\rho$ is a fixed point of $E$, the support projection satisfies
-    $(\Id-Q)K_iQ=0$ by Theorem~\ref{thm:support_proj_fixed}, so the
-    compressed family $QK_iQ$ is supported on the corner and
-    trace-preserving there. Theorem~\ref{thm:supported_kraus_corner_compression}
-    gives a support isometry $V:\C^r\to\C^D$ with
-    $V^\dagger V=\Id_r$ and $VV^\dagger=Q$, together with a compressed family
-    $C$ that is trace-preserving on $\C^r$. Moreover,
-    $\sigma=V^\dagger\rho V$ is a positive definite fixed point of the
-    compressed Schr\"odinger map by
-    Theorem~\ref{thm:compression_on_support_posDef}. The block form of the
-    Heisenberg-picture fixed points of $C$ from
-    Theorem~\ref{thm:adjointFixedPoints_block_form} yields a unitary
-    $U\in\MN{r}$, dimensions $d_k$, and multiplicities $m_k$ with
+    \uses{thm:stationary_support_compression_properties,
+        thm:fixedPointsStarSubalgebra,
+        thm:starSubalgebra_unitary_block_diagonal_iff}
+    Choose a support isometry $V:\C^r\to\C^D$ with $V^\dagger V=\Id_r$ and
+    $VV^\dagger=Q$, and compress $T$ to
+    $T'(X)=V^\dagger T(VXV^\dagger)V$ on $\MN{r}$. By
+    Theorem~\ref{thm:stationary_support_compression_properties}, $T'$ is
+    positive and trace preserving with positive definite fixed point
+    $\sigma=V^\dagger\rho V$, and its trace adjoint $E=(T')^*$ is positive,
+    unital, and satisfies the Schwarz inequality. Hence $\Fix(E)$ is a
+    unital $*$-subalgebra by Theorem~\ref{thm:fixedPointsStarSubalgebra},
+    and Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff} yields a
+    unitary $U\in\MN{r}$, dimensions $d_k$, and multiplicities $m_k$ with
     $\sum_kd_km_k=r$.
 
-    Write $\Phi(X):=VXV^\dagger$ for the compression isomorphism onto the
-    corner and $C^*$ for the Heisenberg-picture adjoint of the compressed
-    family. The corner-restricted fixed-point condition corresponds to the
-    fixed-point equation of the compressed map:
+    Under the compression isomorphism $X\mapsto VXV^\dagger$ onto the corner
+    $Q\MN{D}Q$, the corner-restricted fixed-point condition corresponds to
+    the compressed equation:
     \begin{align}
-        QE^*\!(\Phi(X))Q=\Phi(X)
-         & \quad\Longleftrightarrow\quad C^*(X)=X.
+        QT^*\!(VXV^\dagger)Q=VXV^\dagger
+         & \quad\Longleftrightarrow\quad E(X)=X.
         \notag
     \end{align}
     With $W:=VU$, which satisfies $W^\dagger W=\Id_r$ and
