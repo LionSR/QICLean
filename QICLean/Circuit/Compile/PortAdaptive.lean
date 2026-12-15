@@ -787,7 +787,17 @@ def IsBoundedAdaptiveApproxConversion (N B K T : ℕ) (ε : ℝ)
     {X Z : Fin N → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
     (ρ : Matrix (Config X) (Config X) ℂ) (σ : Matrix (Config Z) (Config Z) ℂ) : Prop :=
-  ∃ Φ, IsBoundedAdaptiveProtocol N B K T Φ ∧ rectangularTraceNorm (Φ ρ - σ) ≤ ε
+  IsApproxConversionBy (IsBoundedAdaptiveProtocol N B K T) ε ρ σ
+
+/-- An adaptive protocol contracts the trace norm of every matrix. -/
+theorem IsAdaptiveProtocol.rectangularTraceNorm_map_le {S : Type} [Fintype S] [DecidableEq S]
+    {Γ : Geometry S} {T : ℕ} {X Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (h : IsAdaptiveProtocol Γ T Φ) (A : Matrix (Config X) (Config X) ℂ) :
+    rectangularTraceNorm (Φ A) ≤ rectangularTraceNorm A := by
+  obtain ⟨c, hc, -, rfl⟩ := h
+  exact (c.isTP_krausFamily KrausGate.ev hc).rectangularTraceNorm_map_le A
 
 /-- **Uniform-`(B, K)` bounded adaptive asymptotic conversion on the ring.** Both `B` and `K` are
 quantified strictly before `N`, matching arXiv:2103.13367, paragraph "Phases of matter". -/
@@ -796,9 +806,8 @@ def IsBoundedAdaptiveAsymptoticConversion
     [∀ N s, Fintype (Z N s)] [∀ N s, DecidableEq (Z N s)]
     (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ)
     (σ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ) : Prop :=
-  ∃ (B K p : ℕ) (C : ℝ) (ε : ℕ → ℝ), 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
-    ∀ᶠ N : ℕ in atTop, ∃ T : ℕ, (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
-      IsBoundedAdaptiveApproxConversion N B K T (ε N) (ρ N) (σ N)
+  ∃ B K : ℕ, IsPolylogAsymptoticBy fun N T ε ↦
+    IsBoundedAdaptiveApproxConversion N B K T ε (ρ N) (σ N)
 
 /-- Uniform-`(B, K)` bounded adaptive asymptotic conversions compose with `max B₁ B₂` and
 `K₁ + K₂`. -/
@@ -811,25 +820,14 @@ theorem IsBoundedAdaptiveAsymptoticConversion.trans
     {τ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ}
     (h₁ : IsBoundedAdaptiveAsymptoticConversion ρ σ)
     (h₂ : IsBoundedAdaptiveAsymptoticConversion σ τ) :
-    IsBoundedAdaptiveAsymptoticConversion ρ τ := by
-  obtain ⟨B₁, K₁, p₁, C₁, ε₁, hC₁, hε₁, hN₁⟩ := h₁
-  obtain ⟨B₂, K₂, p₂, C₂, ε₂, hC₂, hε₂, hN₂⟩ := h₂
-  refine ⟨max B₁ B₂, K₁ + K₂, max p₁ p₂, C₁ + C₂, ε₁ + ε₂, add_nonneg hC₁ hC₂,
-    by rw [← add_zero (0 : ℝ)]; exact hε₁.add hε₂, ?_⟩
-  filter_upwards [hN₁, hN₂] with N ⟨T₁, hT₁, Φ₁, hΦ₁, herr₁⟩ ⟨T₂, hT₂, Φ₂, hΦ₂, herr₂⟩
-  refine ⟨T₁ + T₂, ?_, Φ₂ ∘ₗ Φ₁, (hΦ₁.mono (le_max_left B₁ B₂) le_rfl le_rfl).comp
-      (hΦ₂.mono (le_max_right B₁ B₂) le_rfl le_rfl), ?_⟩
-  · have hL : 1 ≤ 1 + Real.log ((N : ℝ) + 1) :=
-      le_add_of_nonneg_right (Real.log_nonneg (by linarith [N.cast_nonneg (α := ℝ)]))
-    push_cast; nlinarith [mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL (le_max_left p₁ p₂)) hC₁,
-      mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL (le_max_right p₁ p₂)) hC₂]
-  · obtain ⟨c₂, hc₂, -, rfl⟩ := hΦ₂.isAdaptiveProtocol
-    rw [LinearMap.comp_apply,
-      show c₂.map KrausGate.ev (Φ₁ (ρ N)) - τ N =
-        c₂.map KrausGate.ev (Φ₁ (ρ N) - σ N) + (c₂.map KrausGate.ev (σ N) - τ N) by
-          rw [map_sub]; abel]
-    exact (rectangularTraceNorm_add_le _ _).trans (add_le_add
-      (((c₂.isTP_krausFamily KrausGate.ev hc₂).rectangularTraceNorm_map_le _).trans herr₁) herr₂)
+    IsBoundedAdaptiveAsymptoticConversion ρ τ :=
+  let ⟨B₁, K₁, h₁⟩ := h₁
+  let ⟨B₂, K₂, h₂⟩ := h₂
+  ⟨max B₁ B₂, K₁ + K₂, IsPolylogAsymptoticBy.trans_add h₁ h₂ fun _ _ _ _ _ h₁ h₂ ↦
+    IsApproxConversionBy.trans
+      (fun hΦ₁ hΦ₂ ↦ (hΦ₁.mono (le_max_left B₁ B₂) le_rfl le_rfl).comp
+        (hΦ₂.mono (le_max_right B₁ B₂) le_rfl le_rfl))
+      (fun hΦ₂ ↦ hΦ₂.isAdaptiveProtocol.rectangularTraceNorm_map_le) h₁ h₂⟩
 
 /-- **Uniform-`(B, K)` bounded adaptive asymptotic conversions compile to `portRing` on the
 original physical ports.** Both `B` (hence `k = ⌈log_d B⌉`) and `K` are independent of `N`,
