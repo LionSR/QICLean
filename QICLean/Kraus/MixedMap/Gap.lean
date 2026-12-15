@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Algebra.Matrix.MatrixKernelRigidity
 import QICLean.Spectral.Radius.PowerDecay
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Channel.Irreducible.FixedPointUniqueness
+import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Kraus.MixedMap.GaugeRigidity
 import QICLean.Kraus.MixedMap.SpectralRadius
 
@@ -114,10 +114,11 @@ private lemma exists_irreducible_TP_fixedPoint_squareRoot [NeZero D]
   classical
   have hA_irrMap : IsIrreducibleMap (mapLM A) := hA_irr
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
-    (isChannel_mapLM A hA_tp).exists_posSemidef_fixedPoint (E := mapLM A) (NeZero.pos D)
+    IsPositiveMap.exists_posSemidef_fixedPoint (mapLM A)
+      (isPositiveMap_mapLM A) (isTracePreservingMap_mapLM_of_isTP A hA_tp) (NeZero.pos D)
   have hρ_pd : ρ.PosDef :=
-    posDef_of_posSemidef_fixedPoint_irreducible_cp
-      (mapLM A) (isCPMap_mapLM A) hA_irrMap ρ hρ_psd hρ_ne hρ_fix
+    posDef_of_posSemidef_eigenvector_irreducible
+      (mapLM A) (isPositiveMap_mapLM A) hA_irrMap ρ 1 hρ_psd hρ_ne (by simpa using hρ_fix)
   rcases CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.1 hρ_pd.isStrictlyPositive with
     ⟨S0, hS0_unit, hρ_eq⟩
   let S : Matrix (Fin D) (Fin D) ℂ := S0ᴴ
@@ -194,9 +195,12 @@ private lemma isUnit_det_of_gauged_intertwining [NeZero D]
   have hQ_fix : mapLM A Q = Q := by
     simpa only [mapLM_apply] using
       mapLM_congruence_fixedPoint_of_gauge_fixedPoint A SA XXh hSA_u hXXh_fix'
-  rcases posSemidef_fixedPoint_unique_of_irreducible_cp
-      (mapLM A) (isCPMap_mapLM A) hA_irrMap ρA Q hρA_psd
-      hρA_ne hQ_psd hρA_fix hQ_fix with ⟨c, hQ_scalar⟩
+  have hρA_pd : ρA.PosDef :=
+    posDef_of_posSemidef_eigenvector_irreducible
+      (mapLM A) (isPositiveMap_mapLM A) hA_irrMap ρA 1 hρA_psd hρA_ne (by simpa using hρA_fix)
+  rcases eigenvector_eq_smul_of_irreducible_positive
+      (mapLM A) (isPositiveMap_mapLM A) hA_irrMap zero_le_one
+      hρA_pd (by simpa using hρA_fix) (by simpa using hQ_fix) with ⟨c, hQ_scalar⟩
   have hXXh_scalar : XXh = c • (1 : Matrix (Fin D) (Fin D) ℂ) := by
     have hQ_scalar' : SA * XXh * SAᴴ = c • (SA * SAᴴ) := by
       simpa only [hSA_mul] using hQ_scalar
@@ -375,10 +379,11 @@ private lemma exists_posSemidef_fixedPoint_gauge_of_irreducible_TP {D : ℕ}
   have hDpos : 0 < D := Nat.pos_of_ne_zero (NeZero.ne D)
   have hIrrA : IsIrreducibleMap (mapLM A) := hA_irr
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
-    (isChannel_mapLM A hA_tp).exists_posSemidef_fixedPoint (E := mapLM A) hDpos
+    IsPositiveMap.exists_posSemidef_fixedPoint (mapLM A)
+      (isPositiveMap_mapLM A) (isTracePreservingMap_mapLM_of_isTP A hA_tp) hDpos
   have hρ_pd : ρ.PosDef :=
-    posDef_of_posSemidef_fixedPoint_irreducible_cp
-      (mapLM A) (isCPMap_mapLM A) hIrrA ρ hρ_psd hρ_ne hρ_fix
+    posDef_of_posSemidef_eigenvector_irreducible
+      (mapLM A) (isPositiveMap_mapLM A) hIrrA ρ 1 hρ_psd hρ_ne (by simpa using hρ_fix)
   rcases CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.1 hρ_pd.isStrictlyPositive with
     ⟨S0, hS0_unit, hρ_eq⟩
   let S : Matrix (Fin D) (Fin D) ℂ := S0ᴴ
@@ -541,12 +546,20 @@ private lemma dim_eq_of_gram_fixedPoints_of_irreducible_TP
   have hYB_fix : mapLM B YB = YB := by
     simpa only [mapLM_apply] using
       mapLM_congruence_fixedPoint_of_gauge_fixedPoint B SB σB hSB_u hσB_fix_gauge
+  have hρA_pd : ρA.PosDef :=
+    posDef_of_posSemidef_eigenvector_irreducible
+      (mapLM A) (isPositiveMap_mapLM A) hIrrA ρA 1 hρA_psd hρA_ne (by simpa using hρA_fix)
+  have hρB_pd : ρB.PosDef :=
+    posDef_of_posSemidef_eigenvector_irreducible
+      (mapLM B) (isPositiveMap_mapLM B) hIrrB ρB 1 hρB_psd hρB_ne (by simpa using hρB_fix)
   obtain ⟨cA, hYA_eq⟩ :=
-    posSemidef_fixedPoint_unique_of_irreducible_cp
-      (mapLM A) (isCPMap_mapLM A) hIrrA ρA YA hρA_psd hρA_ne hYA_psd hρA_fix hYA_fix
+    eigenvector_eq_smul_of_irreducible_positive
+      (mapLM A) (isPositiveMap_mapLM A) hIrrA zero_le_one
+      hρA_pd (by simpa using hρA_fix) (by simpa using hYA_fix)
   obtain ⟨cB, hYB_eq⟩ :=
-    posSemidef_fixedPoint_unique_of_irreducible_cp
-      (mapLM B) (isCPMap_mapLM B) hIrrB ρB YB hρB_psd hρB_ne hYB_psd hρB_fix hYB_fix
+    eigenvector_eq_smul_of_irreducible_positive
+      (mapLM B) (isPositiveMap_mapLM B) hIrrB zero_le_one
+      hρB_pd (by simpa using hρB_fix) (by simpa using hYB_fix)
   have hσA_scalar : σA = cA • (1 : Matrix (Fin D₁) (Fin D₁) ℂ) := by
     have hYA_scalar' : SA * σA * SAᴴ = cA • (SA * SAᴴ) := by
       simpa only [hSA_mul] using hYA_eq

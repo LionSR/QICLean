@@ -109,15 +109,13 @@
 
 \begin{theorem}[Unique stationary state for an irreducible positive trace-preserving map]
     \label{thm:channel_density_fp_irred}
-    \lean{IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible,
-        IsChannel.exists_unique_density_fixedPoint_of_irreducible}
+    \lean{IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible}
     \leanok
     \uses{def:positive_map, def:trace_preserving, def:irreducible_cp}
     Let $T:\MN{D}\to\MN{D}$ be positive, trace-preserving, and irreducible,
     with $D>0$. Then there is a unique density matrix $\sigma>0$ such that
     $T(\sigma)=\sigma$. This is the fixed-point assertion used in
     \cite[Corollary~6.3]{Wolf2012Quantum}, local source lines~723--741.
-    The quantum-channel statement is retained as a specialization.
 \end{theorem}
 
 \begin{proof}
@@ -348,49 +346,48 @@
     Combine the preceding two theorems.
 \end{proof}
 
-\subsection{The earlier completely positive specialization}
+\subsection{Direct positive-map criteria for irreducibility}
 
-\begin{definition}[Restricted CP spectral properties]
-    \label{def:has_spectral_properties}
-    \lean{HasSpectralProperties}
+\begin{theorem}[Positive trace-preserving fixed-point criterion for irreducibility]
+    \label{thm:irred_from_positive_tp_fixed_point}
+    \lean{isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique}
     \leanok
-    \uses{def:cp_map}
-    A completely positive map $E$ on $\MN{D}$ has the \emph{restricted CP
-        spectral properties} used here if there exist a positive real number $r$, a positive
-    definite right eigenvector $\rho$, and a positive definite left eigenvector
-    $\sigma$ for the adjoint map such that
-    \begin{align}
-        E(\rho)
-         & =r\rho, \notag \\
-        E^\dagger(\sigma)
-         & =r\sigma,
-        \label{eq:qpf_spectral_eigenvectors}
-    \end{align}
-    every positive semidefinite right eigenvector for eigenvalue $r$ is a
-    scalar multiple of $\rho$, and the spectral radius of $E$ is equal to~$r$.
-    The uniqueness clause concerns only positive semidefinite Perron
-    eigenvectors. Unlike the full nondegenerate-eigenspace statement in
-    \cite[Theorem~6.4]{Wolf2012Quantum}, it does not assert that every complex
-    eigenvector at $r$ is proportional to $\rho$.
-\end{definition}
-
-\begin{theorem}[Restricted CP spectral properties imply irreducibility]
-    \label{thm:irred_from_spectral_properties}
-    \lean{isIrreducibleMap_of_hasSpectralProperties}
-    \leanok
-    \uses{def:has_spectral_properties}
-    If a completely positive map on $\MN{D}$ has the restricted CP spectral properties of
-    Definition~\ref{def:has_spectral_properties}, then it is irreducible.
+    \uses{def:positive_map, def:trace_preserving, def:irreducible_cp}
+    Let $D>0$ and let $T:\MN{D}\to\MN{D}$ be positive and trace preserving.
+    Suppose $T$ has a positive definite fixed point $\rho>0$ and every positive
+    semidefinite fixed point of $T$ is a scalar multiple of $\rho$. Then $T$
+    is irreducible.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:kraus_tp_gauge_from_adjoint_fixed, lem:cesaro_subseq_fixed}
-    Gauge by the positive definite left eigenvector in
-    (\ref{eq:qpf_spectral_eigenvectors}) and rescale by the Perron eigenvalue
-    to obtain a trace-preserving map with a positive definite fixed point.
-    A nontrivial invariant projection would then produce, by Ces\`aro averaging
-    in its corner algebra, a second positive semidefinite fixed point not
-    proportional to the Perron vector, contradicting the uniqueness clause in
-    Definition~\ref{def:has_spectral_properties}.
+    \uses{lem:cesaro_subseq_fixed}
+    If $P$ were a nontrivial invariant orthogonal projection, Ces\`aro
+    averaging inside the corner $P\MN{D}P$ would yield a stationary density
+    matrix $\sigma$ satisfying $P\sigma P=\sigma$. Proportionality to $\rho$
+    would force $P\rho P=\rho$, hence $(\Id-P)\rho(\Id-P)=0$, contradicting
+    positive definiteness of $\rho$ since $\Id-P\neq0$.
+\end{proof}
+
+\begin{theorem}[Positive-definite right and left eigenvectors imply irreducibility]
+    \label{thm:irred_from_positive_eigenvectors_unique}
+    \lean{isIrreducibleMap_of_positive_posDef_eigenvectors_unique}
+    \leanok
+    \uses{def:positive_map, def:irreducible_cp}
+    Let $D>0$ and let $T:\MN{D}\to\MN{D}$ be positive. Suppose there exist
+    $r>0$ and positive definite matrices $X,Y>0$ such that $T(X)=rX$,
+    $T^*(Y)=rY$, and every positive semidefinite matrix $Z$ satisfying
+    $T(Z)=rZ$ is a scalar multiple of $X$. Then $T$ is irreducible.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:irred_from_positive_tp_fixed_point, lem:similarity_irred}
+    Set $S=\sqrt{Y}$ and define $T'$ by (\ref{eq:qpf_wolf_spectral_tp_gauge}).
+    Then $T'$ is positive and trace preserving, $X'=SXS>0$ is fixed by $T'$,
+    and pulling any positive semidefinite fixed point of $T'$ back through
+    $S^{-1}$ yields a positive semidefinite $r$-eigenvector of $T$, which is
+    proportional to $X$. Theorem~\ref{thm:irred_from_positive_tp_fixed_point}
+    makes $T'$ irreducible, and similarity invariance transfers irreducibility
+    back to $T$.
 \end{proof}

@@ -182,11 +182,10 @@ theorem relaxation_and_simple_kernel_of_irreducible_time
     {t₀ : ℝ} (ht₀ : 0 < t₀)
     (hirr : IsIrreducibleMap (T t₀)) :
     ∃ σ : Mat, RelaxesTo T σ ∧ HasSimpleKernel L σ := by
-  have hD : 0 < D := Nat.pos_of_ne_zero (NeZero.ne D)
   have hTt₀_ch : IsChannel (T t₀) := hT.channel t₀ (le_of_lt ht₀)
   obtain ⟨σ, hσ_mem, hσ_pd, hσ_fix, hσ_unique⟩ :=
-    IsChannel.exists_unique_density_fixedPoint_of_irreducible
-      (E := T t₀) hTt₀_ch hirr hD
+    IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible
+      (T t₀) hTt₀_ch.pos hTt₀_ch.tp hirr
   have hσ_fix_all : ∀ t : ℝ, 0 ≤ t → T t σ = σ :=
     fixed_density_fixed_for_all_times_of_irreducible_time
       T hT t₀ ht₀ σ hσ_mem hσ_fix hσ_unique
@@ -229,9 +228,10 @@ theorem irreducible_unit_of_relaxesTo
   rw [IsIrreducibleMap] at hirr
   push Not at hirr
   obtain ⟨P, hP, hpres, hP_ne_zero, hP_ne_one⟩ := hirr
+  have hT1_ch := hT.channel 1 zero_le_one
   obtain ⟨τ, hτ_mem, hτ_compression, hτ_fix⟩ :=
-    IsChannel.exists_fixed_density_of_preserves_compression
-      (E := T 1) (hT.channel 1 zero_le_one) hP hP_ne_zero hpres
+    IsPositiveMap.exists_fixed_density_of_preserves_compression
+      (T 1) hT1_ch.pos hT1_ch.tp hP hP_ne_zero hpres
   have hτ_fix_nat : ∀ n : ℕ, T (n : ℝ) τ = τ := by
     intro n
     simpa using fixedPoint_at_nat_mul T hT 1 one_pos hτ_fix n
@@ -273,8 +273,9 @@ theorem exists_irreducible_time_of_simple_kernel
   have hσ_fix : T t₀ σ = σ := by
     rw [hexp t₀ ht₀.le]
     exact hσ_fix_exp
-  refine ⟨t₀, ht₀, isIrreducibleMap_of_channel_posDef_fixedPoint_unique
-    (T t₀) (hT.channel t₀ ht₀.le) σ hsimple.posDef hσ_fix ?_⟩
+  have hTt₀_ch := hT.channel t₀ ht₀.le
+  refine ⟨t₀, ht₀, isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique
+    (T t₀) hTt₀_ch.pos hTt₀_ch.tp σ hsimple.posDef hσ_fix ?_⟩
   intro X _hX_psd hX_fix
   apply hsimple.unique X
   apply (hfix X).1

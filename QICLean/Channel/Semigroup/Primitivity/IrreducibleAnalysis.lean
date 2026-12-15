@@ -7,7 +7,7 @@ import QICLean.Spectral.Radius.PowerDecay
 import QICLean.Channel.Semigroup.Primitivity.Helpers
 import QICLean.Channel.Semigroup.Primitivity.SpectralMapping
 import QICLean.Channel.Irreducible.Ergodicity
-import QICLean.Channel.Irreducible.FromSpectral
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 import QICLean.Channel.Semigroup.Primitivity.Basic
 
@@ -128,9 +128,8 @@ theorem exists_power_fixed_eigenvector_of_peripheral
     ∃ p : ℕ, 0 < p ∧ ∃ V : Mat, V ≠ 0 ∧ (T t) V = μ • V ∧ T (↑p * t) V = V := by
   have hTt_ch : IsChannel (T t) := hT.channel t (le_of_lt ht)
   have hTt_irr : IsIrreducibleMap (T t) := hT_irr_all t ht
-  have hD : 0 < D := Nat.pos_of_ne_zero (NeZero.ne D)
   obtain ⟨σ, _, hσ_pd, hσ_fix, _⟩ :=
-    IsChannel.exists_unique_density_fixedPoint_of_irreducible (E := T t) hTt_ch hTt_irr hD
+    IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible (T t) hTt_ch.pos hTt_ch.tp hTt_irr
   have hμ_periph : μ ∈ peripheralEigenvalues (T t) := ⟨hμ_eig, hμ_norm⟩
   have hpow_closed := peripheral_powers_closed_of_irreducible_channel_with_fixed
     (T t) hTt_ch hTt_irr σ hσ_pd hσ_fix hμ_periph
@@ -197,11 +196,10 @@ theorem primitive_of_irreducible_all
     (hT_irr_all : ∀ s : ℝ, 0 < s → IsIrreducibleMap (T s)) :
     ∀ t : ℝ, 0 < t → IsPrimitive (T t) := by
   intro t ht
-  have hD : 0 < D := Nat.pos_of_ne_zero (NeZero.ne D)
   have hTt_ch : IsChannel (T t) := hT.channel t (le_of_lt ht)
   have hTt_irr : IsIrreducibleMap (T t) := hT_irr_all t ht
   obtain ⟨σ, hσ_mem, _, hσ_fix, _⟩ :=
-    IsChannel.exists_unique_density_fixedPoint_of_irreducible (E := T t) hTt_ch hTt_irr hD
+    IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible (T t) hTt_ch.pos hTt_ch.tp hTt_irr
   have hσ_ne := ne_zero_of_mem_densityMatrices' hσ_mem
   exact isPrimitive_of_unique_norm_one (T t) σ hσ_fix hσ_ne
     (fun μ hμ_eig hμ_norm =>
@@ -292,10 +290,10 @@ theorem irreducible_all_of_irreducible_time
     (t₀ : ℝ) (ht₀ : 0 < t₀)
     (hirr : IsIrreducibleMap (T t₀)) :
     ∀ s : ℝ, 0 < s → IsIrreducibleMap (T s) := by
-  have hD : 0 < D := Nat.pos_of_ne_zero (NeZero.ne D)
   have hTt₀_ch : IsChannel (T t₀) := hT.channel t₀ (le_of_lt ht₀)
   obtain ⟨σ, hσ_mem, hσ_pd, hσ_fix, hσ_unique⟩ :=
-    IsChannel.exists_unique_density_fixedPoint_of_irreducible (E := T t₀) hTt₀_ch hirr hD
+    IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible (T t₀) hTt₀_ch.pos hTt₀_ch.tp
+      hirr
   have hσ_fix_all : ∀ u : ℝ, 0 ≤ u → T u σ = σ :=
     fixed_density_fixed_for_all_times_of_irreducible_time
       T hT t₀ ht₀ σ hσ_mem hσ_fix hσ_unique
@@ -315,8 +313,9 @@ theorem irreducible_all_of_irreducible_time
     exact hfixed_small u hu huδ X
   have hirr_small : ∀ u : ℝ, 0 < u → u < δ → IsIrreducibleMap (T u) := by
     intro u hu huδ
-    apply isIrreducibleMap_of_channel_posDef_fixedPoint_unique
-      (T u) (hT.channel u (le_of_lt hu)) σ hσ_pd
+    have hTu_ch := hT.channel u (le_of_lt hu)
+    apply isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique
+      (T u) hTu_ch.pos hTu_ch.tp σ hσ_pd
       (hσ_fix_all u (le_of_lt hu))
     intro τ _hτ_psd hτ_fix
     exact ⟨Matrix.trace τ, hkernel_1d τ ((hfixed_small_T u hu huδ τ).1 hτ_fix)⟩
@@ -405,8 +404,9 @@ theorem irreducible_all_of_irreducible_time
     have hμ_im : μ.im = 0 := (mul_eq_zero.mp hphase_zero).resolve_left hu_pos.ne'
     exact Complex.ext hμ_re hμ_im
   intro s hs
-  apply isIrreducibleMap_of_channel_posDef_fixedPoint_unique (T s)
-    (hT.channel s (le_of_lt hs)) σ hσ_pd (hσ_fix_all s (le_of_lt hs))
+  have hTs_ch := hT.channel s (le_of_lt hs)
+  apply isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique (T s)
+    hTs_ch.pos hTs_ch.tp σ hσ_pd (hσ_fix_all s (le_of_lt hs))
   intro τ _hτ_psd hτ_fix
   refine ⟨Matrix.trace τ, ?_⟩
   apply hkernel_1d

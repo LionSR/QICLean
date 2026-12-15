@@ -117,14 +117,13 @@ declarations:
 
 \section{Comparison with the Kraus specialization}
 
-The earlier declaration
-\leanid{Kraus.fixedPointsStarSubalgebra} assumed a Kraus representation and is
-located in
-\doclink{QICLean/Channel/FixedPoint/Algebra/Algebra}. It is mathematically correct, but
-complete positivity is stronger than the Schwarz-map hypothesis of
-Theorem~6.12 in Ref.~\cite{Wolf2012Quantum}. The declaration remains a useful
-specialization of the post-reduction lemma, but it is not the literal
-formalization of the source theorem.
+The earlier declaration \leanid{Kraus.fixedPointsStarSubalgebra} assumed a
+Kraus representation, which is stronger than the Schwarz-map hypothesis of
+Theorem~6.12 in Ref.~\cite{Wolf2012Quantum}. It has been retired in favor of
+\leanid{SchwarzMap.fixedPointsStarSubalgebra}; the Heisenberg-picture wrapper
+\leanid{Kraus.adjointFixedPointsStarSubalgebra} in
+\doclink{QICLean/Channel/FixedPoint/Algebra/Algebra} delegates directly to the
+abstract Schwarz-map theorem.
 
 \section{Verdict}
 

@@ -59,10 +59,10 @@ theorem hasRankDeficientKernelElement_of_hasBlockUpperTriangularLindblad
     hasInvariantCompression_of_hasBlockUpperTriangularLindblad h
   obtain ⟨t₀, ht₀, hfix⟩ :=
     exists_pos_expSemigroup_fixedPoint_iff_generator_apply_eq_zero L
+  have hCh := hGKSL t₀ ht₀.le
   obtain ⟨ρ, hρ_mem, hρ_corner, hρ_fix⟩ :=
-    IsChannel.exists_fixed_density_of_preserves_compression
-      (E := expSemigroup L t₀) (hGKSL t₀ ht₀.le)
-      hP_nt.1 hP_nt.2.1 (hT_pres t₀ ht₀.le)
+    IsPositiveMap.exists_fixed_density_of_preserves_compression
+      (expSemigroup L t₀) hCh.pos hCh.tp hP_nt.1 hP_nt.2.1 (hT_pres t₀ ht₀.le)
   exact ⟨ρ, hρ_mem, ⟨P, hP_nt, hρ_corner⟩, (hfix ρ).1 hρ_fix⟩
 
 /-- **Wolf Proposition 7.6, (2) → (4)**: A rank-deficient kernel element of a

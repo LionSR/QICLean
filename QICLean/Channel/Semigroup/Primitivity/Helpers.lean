@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Analysis.Order.ComplexPhasePositivity
-import QICLean.Channel.FixedPoint.Weighted.CanonicalGauge
+import QICLean.Channel.KrausMap.KrausGauge
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Semigroup.Primitivity.Basic
 
@@ -239,8 +239,8 @@ theorem peripheral_powers_closed_of_irreducible_channel_with_fixed [NeZero D]
   let L : Fin r → Mat := fun i => S⁻¹ * K i * S
   -- ── Step 4: L is unital (∑ L_i L_i† = 1) ──
   have hL_unital : Kraus.IsUnital (ι := Fin r) (n := Fin D) L := by
-    change ∑ i : Fin r, L i * (L i)ᴴ = 1
-    exact gauged_unital K S σ hS_det (by rw [hS_herm]; exact hS_sq)
+    exact Kraus.gauged_isUnital_of_map_fixedPoint K S σ (Ne.isUnit hS_det)
+      (by rw [hS_herm]; exact hS_sq)
       (by
         have hK_fix : Kraus.mapLM K σ = σ := by
           rw [← hE_eq]

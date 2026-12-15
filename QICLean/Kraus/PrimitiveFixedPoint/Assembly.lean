@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Kraus.Transfer
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Channel.Irreducible.FixedPointUniqueness
+import QICLean.Channel.Irreducible.CollatzWielandt
 
 /-!
 # Quantum Perron–Frobenius Theory for MPS Transfer Operators
@@ -94,8 +94,8 @@ theorem posSemidef_fixedPoint_isPosDef_of_irreducible
     (hρ_psd : ρ.PosSemidef) (hρ_ne : ρ ≠ 0)
     (hρ_fix : mapLM A ρ = ρ) :
     ρ.PosDef :=
-  posDef_of_posSemidef_fixedPoint_irreducible_cp _ (isCPMap_mapLM A)
-    hIrr ρ hρ_psd hρ_ne hρ_fix
+  posDef_of_posSemidef_eigenvector_irreducible _ (isPositiveMap_mapLM A)
+    hIrr ρ 1 hρ_psd hρ_ne (by simpa using hρ_fix)
 
 /-- **Positive definiteness from injectivity** (Wolf Theorem 6.3(2)--(3)):
 If `A` is injective and `ρ` is a nonzero PSD fixed point of the transfer map,
@@ -128,7 +128,7 @@ section Uniqueness
 
 Under injectivity, any two nonzero PSD fixed points of the transfer map
 are proportional. The critical scalar / spectral shift argument lives at the
-channel level in `TNLean.Channel.Irreducible.FixedPointUniqueness`; this file
+positive-map level in `QICLean.Channel.Irreducible.CollatzWielandt`; this file
 states the transfer-map specializations.
 
 This formalizes the non-degeneracy part of **Wolf Theorem 6.3**
@@ -162,12 +162,15 @@ theorem posSemidef_fixedPoint_unique_of_irreducible
     (hIrr : IsIrreducibleMap (mapLM A))
     (ρ σ : Matrix (Fin D) (Fin D) ℂ)
     (hρ_psd : ρ.PosSemidef) (hρ_ne : ρ ≠ 0)
-    (hσ_psd : σ.PosSemidef)
+    (_hσ_psd : σ.PosSemidef)
     (hρ_fix : mapLM A ρ = ρ)
     (hσ_fix : mapLM A σ = σ) :
-    ∃ c : ℂ, σ = c • ρ :=
-  posSemidef_fixedPoint_unique_of_irreducible_cp _ (isCPMap_mapLM A) hIrr
-    ρ σ hρ_psd hρ_ne hσ_psd hρ_fix hσ_fix
+    ∃ c : ℂ, σ = c • ρ := by
+  have : NeZero D := ⟨by rintro rfl; exact hρ_ne (Subsingleton.elim _ _)⟩
+  have hρ_pd : ρ.PosDef :=
+    posSemidef_fixedPoint_isPosDef_of_irreducible A hIrr ρ hρ_psd hρ_ne hρ_fix
+  exact eigenvector_eq_smul_of_irreducible_positive (mapLM A) (isPositiveMap_mapLM A) hIrr
+    zero_le_one hρ_pd (by simpa using hρ_fix) (by simpa using hσ_fix)
 
 /-- **Uniqueness** (Wolf Theorem 6.3(2), non-degeneracy): any PSD fixed point
 of an injective transfer map is proportional to a given nonzero PSD fixed point. -/
@@ -202,10 +205,10 @@ section Existence
 MPS tensor.
 
 **Mathematical content**: If `∑ Aᵢ† Aᵢ = 1`, then `mapLM A` is a
-trace-preserving channel. Applying `IsChannel.exists_posSemidef_fixedPoint`
+trace-preserving positive map. Applying `IsPositiveMap.exists_posSemidef_fixedPoint`
 produces a nonzero PSD matrix `ρ` with `mapLM A ρ = ρ`.
 
-**Proof method**: The channel fixed-point theorem used here is proved via the
+**Proof method**: The fixed-point theorem used here is proved via the
 Cesàro averages of iterates of a density matrix, so in the normalized case this
 existence statement does not rely on Brouwer or Krein-Rutman.
 
@@ -220,8 +223,8 @@ theorem exists_posSemidef_fixedPoint
     (hD : 0 < D) :
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosSemidef ∧ ρ ≠ 0 ∧
       mapLM A ρ = ρ :=
-  (isChannel_mapLM A hNorm).exists_posSemidef_fixedPoint
-    (E := mapLM A) hD
+  IsPositiveMap.exists_posSemidef_fixedPoint (mapLM A)
+    (isPositiveMap_mapLM A) (isTracePreservingMap_mapLM_of_isTP A hNorm) hD
 
 end Existence
 
@@ -347,14 +350,15 @@ theorem quantum_perron_frobenius_irreducible [DecidableEq (Fin D)]
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ,
       HasUniqueFixedPoint (mapLM A) ρ := by
   have hCh : IsChannel (mapLM A) := isChannel_mapLM A (by unfold IsTP; convert hNorm)
+  have : NeZero D := ⟨Nat.ne_of_gt hD⟩
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
     IsPositiveMap.exists_posSemidef_fixedPoint (E := mapLM A) hCh.pos hCh.tp hD
-  refine ⟨ρ, ⟨hρ_fix, ?_, ?_⟩⟩
-  · exact posDef_of_posSemidef_fixedPoint_irreducible_cp
-      (mapLM A) hCh.cp hIrr ρ hρ_psd hρ_ne hρ_fix
-  · intro σ hσ_psd hσ_fix
-    exact posSemidef_fixedPoint_unique_of_irreducible_cp
-      (mapLM A) hCh.cp hIrr ρ σ hρ_psd hρ_ne hσ_psd hρ_fix hσ_fix
+  have hρ_pd : ρ.PosDef :=
+    posDef_of_posSemidef_eigenvector_irreducible
+      (mapLM A) hCh.pos hIrr ρ 1 hρ_psd hρ_ne (by simpa using hρ_fix)
+  refine ⟨ρ, ⟨hρ_fix, hρ_pd, fun σ _ hσ_fix ↦ ?_⟩⟩
+  exact eigenvector_eq_smul_of_irreducible_positive (mapLM A) hCh.pos hIrr zero_le_one
+    hρ_pd (by simpa using hρ_fix) (by simpa using hσ_fix)
 
 end Kraus
 

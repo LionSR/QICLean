@@ -118,7 +118,8 @@ theorem isIrreducibleFamily_block_of_tp_primitive_irr
       funext hN] at hconst
     exact tendsto_nhds_unique tendsto_const_nhds hconst
   exact isIrreducibleFamily_of_isIrreducibleMap_mapLM (block A P)
-    (isIrreducibleMap_of_channel_posDef_fixedPoint_unique _ hCh ρ hPD hρ_fix_blocked huniq)
+    (isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique
+      _ hCh.pos hCh.tp ρ hPD hρ_fix_blocked huniq)
 
 /-- Blocking a trace-preserving family with primitive transfer map that is irreducible
 at a positive length `k` keeps all three properties: trace preservation, primitivity of

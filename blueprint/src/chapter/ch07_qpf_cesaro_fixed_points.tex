@@ -498,12 +498,12 @@
 \end{proof}
 
 \begin{theorem}[Ces\`aro fixed-point theorem]\label{thm:cesaro_fixedpoint}
-    \lean{IsChannel.exists_posSemidef_fixedPoint}
+    \lean{IsPositiveMap.exists_posSemidef_fixedPoint}
     \leanok
-    \uses{def:channel, def:density_matrices, def:cesaro_mean}
-    Every quantum channel $E:\MN{D}\to\MN{D}$, with $D\geq1$, has a nonzero
-    positive semidefinite fixed point: there exists $\rho\geq0$, $\rho\neq0$,
-    with $E(\rho)=\rho$.
+    \uses{def:positive_map, def:trace_preserving, def:density_matrices, def:cesaro_mean}
+    Every positive trace-preserving linear map $E:\MN{D}\to\MN{D}$, with
+    $D\geq1$, has a nonzero positive semidefinite fixed point: there exists
+    $\rho\geq0$, $\rho\neq0$, with $E(\rho)=\rho$.
 \end{theorem}
 
 \begin{proof}
