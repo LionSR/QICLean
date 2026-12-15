@@ -28,6 +28,8 @@ inclusion between the two relations is established. Documented in
 
 ## Main definitions
 
+* `QuantumCircuit.IsApproxConversionBy` — generic approximate conversion by any channel class `P`.
+* `QuantumCircuit.IsPolylogAsymptoticBy` — generic polylogarithmic-depth asymptotic conversion.
 * `QuantumCircuit.IsApproxConversion` — conversion in depth `T` with trace-norm error `ε`.
 * `QuantumCircuit.IsBoundedApproxConversion` — `B`-bounded conversion in depth `T` with error `ε`.
 * `QuantumCircuit.IsAsymptoticConversion` — vanishing error at polylogarithmic depth.
@@ -65,6 +67,99 @@ namespace QuantumCircuit
 
 variable {S : Type} [Fintype S] [DecidableEq S]
 
+/-- Composing two approximate conversions adds their trace-norm errors whenever the second map
+is trace-norm contractive. -/
+theorem rectangularTraceNorm_comp_sub_le {α β γ : Type*}
+    [Fintype β] [Fintype γ] [DecidableEq β] [DecidableEq γ]
+    {Φ₁ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} {Φ₂ : Matrix β β ℂ →ₗ[ℂ] Matrix γ γ ℂ}
+    {ρ : Matrix α α ℂ} {σ : Matrix β β ℂ} {τ : Matrix γ γ ℂ} {ε₁ ε₂ : ℝ}
+    (hΦ₂ : ∀ A, rectangularTraceNorm (Φ₂ A) ≤ rectangularTraceNorm A)
+    (h₁ : rectangularTraceNorm (Φ₁ ρ - σ) ≤ ε₁)
+    (h₂ : rectangularTraceNorm (Φ₂ σ - τ) ≤ ε₂) :
+    rectangularTraceNorm ((Φ₂ ∘ₗ Φ₁) ρ - τ) ≤ ε₁ + ε₂ := by
+  have h : Φ₂ (Φ₁ ρ) - τ = Φ₂ (Φ₁ ρ - σ) + (Φ₂ σ - τ) := by rw [map_sub]; abel
+  rw [LinearMap.comp_apply, h]
+  exact (rectangularTraceNorm_add_le _ _).trans (add_le_add ((hΦ₂ _).trans h₁) h₂)
+
+/-- Generic approximate conversion: some channel `Φ` in class `P` sends `ρ` within trace norm `ε`
+of `σ`. -/
+def IsApproxConversionBy {X Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+    (P : (Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ) → Prop)
+    (ε : ℝ) (ρ : Matrix (Config X) (Config X) ℂ) (σ : Matrix (Config Z) (Config Z) ℂ) : Prop :=
+  ∃ Φ, P Φ ∧ rectangularTraceNorm (Φ ρ - σ) ≤ ε
+
+/-- Composition of approximate conversions for any composable, trace-norm-contractive channel
+classes. -/
+theorem IsApproxConversionBy.trans {X Y Z : S → Type}
+    [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
+    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+    {P₁ : (Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ) → Prop}
+    {P₂ : (Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ) → Prop}
+    {P₁₂ : (Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ) → Prop}
+    {ε₁ ε₂ : ℝ} {ρ : Matrix (Config X) (Config X) ℂ}
+    {σ : Matrix (Config Y) (Config Y) ℂ} {τ : Matrix (Config Z) (Config Z) ℂ}
+    (hcomp : ∀ {Φ₁ Φ₂}, P₁ Φ₁ → P₂ Φ₂ → P₁₂ (Φ₂ ∘ₗ Φ₁))
+    (hcont : ∀ {Φ₂}, P₂ Φ₂ → ∀ A, rectangularTraceNorm (Φ₂ A) ≤ rectangularTraceNorm A)
+    (h₁ : IsApproxConversionBy P₁ ε₁ ρ σ) (h₂ : IsApproxConversionBy P₂ ε₂ σ τ) :
+    IsApproxConversionBy P₁₂ (ε₁ + ε₂) ρ τ :=
+  let ⟨Φ₁, hΦ₁, herr₁⟩ := h₁
+  let ⟨Φ₂, hΦ₂, herr₂⟩ := h₂
+  ⟨Φ₂ ∘ₗ Φ₁, hcomp hΦ₁ hΦ₂, rectangularTraceNorm_comp_sub_le (hcont hΦ₂) herr₁ herr₂⟩
+
+/-- Generic polylogarithmic-depth asymptotic family: errors tend to `0` at depths eventually at
+most `C (1 + log (N + 1))^k`. -/
+def IsPolylogAsymptoticBy (Q : ℕ → ℕ → ℝ → Prop) : Prop :=
+  ∃ (k : ℕ) (C : ℝ) (ε : ℕ → ℝ), 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
+    ∀ᶠ N : ℕ in atTop, ∃ T : ℕ, (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ k ∧ Q N T (ε N)
+
+/-- Reflexivity of polylogarithmic asymptotic conversion at depth `0` and error `0`. -/
+theorem IsPolylogAsymptoticBy.refl {Q : ℕ → ℕ → ℝ → Prop}
+    (h : ∀ᶠ N in atTop, Q N 0 0) : IsPolylogAsymptoticBy Q :=
+  ⟨0, 0, fun _ ↦ 0, le_rfl, tendsto_const_nhds, h.mono fun _ hN ↦ ⟨0, by simp, hN⟩⟩
+
+/-- Composition of polylogarithmic asymptotic conversions when depths and errors add. -/
+theorem IsPolylogAsymptoticBy.trans_add {Q₁ Q₂ Q : ℕ → ℕ → ℝ → Prop}
+    (h₁ : IsPolylogAsymptoticBy Q₁) (h₂ : IsPolylogAsymptoticBy Q₂)
+    (hstep : ∀ N T₁ T₂ ε₁ ε₂, Q₁ N T₁ ε₁ → Q₂ N T₂ ε₂ → Q N (T₁ + T₂) (ε₁ + ε₂)) :
+    IsPolylogAsymptoticBy Q := by
+  obtain ⟨k₁, C₁, ε₁, hC₁, hε₁, hN₁⟩ := h₁
+  obtain ⟨k₂, C₂, ε₂, hC₂, hε₂, hN₂⟩ := h₂
+  refine ⟨max k₁ k₂, C₁ + C₂, ε₁ + ε₂, add_nonneg hC₁ hC₂,
+    by rw [← add_zero (0 : ℝ)]; exact hε₁.add hε₂, ?_⟩
+  filter_upwards [hN₁, hN₂] with N ⟨T₁, hT₁, h₁⟩ ⟨T₂, hT₂, h₂⟩
+  refine ⟨T₁ + T₂, ?_, hstep N T₁ T₂ (ε₁ N) (ε₂ N) h₁ h₂⟩
+  have hL : 1 ≤ 1 + Real.log ((N : ℝ) + 1) :=
+    le_add_of_nonneg_right (Real.log_nonneg (by linarith [N.cast_nonneg (α := ℝ)]))
+  push_cast
+  nlinarith [mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL (le_max_left k₁ k₂)) hC₁,
+    mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL (le_max_right k₁ k₂)) hC₂]
+
+/-- Composition of polylogarithmic asymptotic conversions when depths take their maximum and
+errors add. -/
+theorem IsPolylogAsymptoticBy.trans_max {Q₁ Q₂ Q : ℕ → ℕ → ℝ → Prop}
+    (h₁ : IsPolylogAsymptoticBy Q₁) (h₂ : IsPolylogAsymptoticBy Q₂)
+    (hstep : ∀ N T₁ T₂ ε₁ ε₂, Q₁ N T₁ ε₁ → Q₂ N T₂ ε₂ → Q N (max T₁ T₂) (ε₁ + ε₂)) :
+    IsPolylogAsymptoticBy Q := by
+  obtain ⟨k₁, C₁, ε₁, hC₁, hε₁, hN₁⟩ := h₁
+  obtain ⟨k₂, C₂, ε₂, hC₂, hε₂, hN₂⟩ := h₂
+  refine ⟨max k₁ k₂, max C₁ C₂, ε₁ + ε₂, le_trans hC₁ (le_max_left _ _),
+    by rw [← add_zero (0 : ℝ)]; exact hε₁.add hε₂, ?_⟩
+  filter_upwards [hN₁, hN₂] with N ⟨T₁, hT₁, h₁⟩ ⟨T₂, hT₂, h₂⟩
+  refine ⟨max T₁ T₂, ?_, hstep N T₁ T₂ (ε₁ N) (ε₂ N) h₁ h₂⟩
+  have hL : 1 ≤ 1 + Real.log ((N : ℝ) + 1) :=
+    le_add_of_nonneg_right (Real.log_nonneg (by linarith [N.cast_nonneg (α := ℝ)]))
+  have hLpos : 0 ≤ (1 + Real.log ((N : ℝ) + 1)) ^ max k₁ k₂ := by positivity
+  rw [Nat.cast_max]
+  refine max_le ?_ ?_
+  · exact hT₁.trans
+      ((mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL (le_max_left k₁ k₂)) hC₁).trans
+        (mul_le_mul_of_nonneg_right (le_max_left C₁ C₂) hLpos))
+  · exact hT₂.trans
+      ((mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL (le_max_right k₁ k₂)) hC₂).trans
+        (mul_le_mul_of_nonneg_right (le_max_right C₁ C₂) hLpos))
+
 section Approximate
 
 variable (Γ : Geometry S) {X Y Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
@@ -76,7 +171,7 @@ realised by a protocol of depth at most `T` sends `ρ` to within trace norm `ε`
 (arXiv:2103.13367, paragraph "Phases of matter", in the model of the module docstring). -/
 def IsApproxConversion (T : ℕ) (ε : ℝ) (ρ : Matrix (Config X) (Config X) ℂ)
     (σ : Matrix (Config Z) (Config Z) ℂ) : Prop :=
-  ∃ Φ, IsProtocol Γ T Φ ∧ rectangularTraceNorm (Φ ρ - σ) ≤ ε
+  IsApproxConversionBy (IsProtocol Γ T) ε ρ σ
 
 variable {Γ}
 
@@ -112,16 +207,8 @@ the first error, and the triangle inequality adds the second. -/
 theorem IsApproxConversion.trans {T₁ T₂ : ℕ} {ε₁ ε₂ : ℝ} {ρ : Matrix (Config X) (Config X) ℂ}
     {σ : Matrix (Config Y) (Config Y) ℂ} {τ : Matrix (Config Z) (Config Z) ℂ}
     (h₁ : IsApproxConversion Γ T₁ ε₁ ρ σ) (h₂ : IsApproxConversion Γ T₂ ε₂ σ τ) :
-    IsApproxConversion Γ (T₁ + T₂) (ε₁ + ε₂) ρ τ := by
-  obtain ⟨Φ₁, hΦ₁, herr₁⟩ := h₁
-  obtain ⟨Φ₂, hΦ₂, herr₂⟩ := h₂
-  refine ⟨Φ₂ ∘ₗ Φ₁, hΦ₁.comp hΦ₂, ?_⟩
-  have h : Φ₂ (Φ₁ ρ) - τ = Φ₂ (Φ₁ ρ - σ) + (Φ₂ σ - τ) := by
-    rw [map_sub]
-    abel
-  rw [LinearMap.comp_apply, h]
-  exact (rectangularTraceNorm_add_le _ _).trans
-    (add_le_add ((hΦ₂.rectangularTraceNorm_map_le _).trans herr₁) herr₂)
+    IsApproxConversion Γ (T₁ + T₂) (ε₁ + ε₂) ρ τ :=
+  IsApproxConversionBy.trans IsProtocol.comp IsProtocol.rectangularTraceNorm_map_le h₁ h₂
 
 /-- A conversion with error `0` is exact. -/
 theorem isApproxConversion_zero_iff {T : ℕ} {ρ : Matrix (Config X) (Config X) ℂ}
@@ -215,9 +302,7 @@ and `k` (arXiv:2103.13367, paragraph "Phases of matter", in the model of the mod
 docstring). -/
 def IsAsymptoticConversion (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ)
     (σ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ) : Prop :=
-  ∃ (k : ℕ) (C : ℝ) (ε : ℕ → ℝ), 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
-    ∀ᶠ N : ℕ in atTop, ∃ T : ℕ, (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ k ∧
-      IsApproxConversion (G N) T (ε N) (ρ N) (σ N)
+  IsPolylogAsymptoticBy fun N T ε ↦ IsApproxConversion (G N) T ε (ρ N) (σ N)
 
 /-- Asymptotic conversion in both directions. -/
 def IsPhaseEquivalent (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ)
@@ -229,8 +314,7 @@ variable {G}
 /-- Every family is asymptotically converted into itself. -/
 theorem IsAsymptoticConversion.refl (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ) :
     IsAsymptoticConversion G ρ ρ :=
-  ⟨0, 0, fun _ ↦ 0, le_rfl, tendsto_const_nhds,
-    Eventually.of_forall fun N ↦ ⟨0, by simp, IsApproxConversion.refl (ρ N)⟩⟩
+  IsPolylogAsymptoticBy.refl (Eventually.of_forall fun N ↦ IsApproxConversion.refl (ρ N))
 
 /-- Asymptotic conversions compose: the errors add, and the sum of two polylogarithmic depth
 bounds is polylogarithmic. -/
@@ -238,19 +322,8 @@ theorem IsAsymptoticConversion.trans {ρ : ∀ N, Matrix (Config (X N)) (Config 
     {σ : ∀ N, Matrix (Config (Y N)) (Config (Y N)) ℂ}
     {τ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ}
     (h₁ : IsAsymptoticConversion G ρ σ) (h₂ : IsAsymptoticConversion G σ τ) :
-    IsAsymptoticConversion G ρ τ := by
-  obtain ⟨k₁, C₁, ε₁, hC₁, hε₁, hN₁⟩ := h₁
-  obtain ⟨k₂, C₂, ε₂, hC₂, hε₂, hN₂⟩ := h₂
-  refine ⟨max k₁ k₂, C₁ + C₂, ε₁ + ε₂, add_nonneg hC₁ hC₂,
-    by rw [← add_zero (0 : ℝ)]; exact hε₁.add hε₂, ?_⟩
-  filter_upwards [hN₁, hN₂] with N ⟨T₁, hT₁, h₁⟩ ⟨T₂, hT₂, h₂⟩
-  refine ⟨T₁ + T₂, ?_, h₁.trans h₂⟩
-  have hL : 1 ≤ 1 + Real.log ((N : ℝ) + 1) :=
-    le_add_of_nonneg_right (Real.log_nonneg (by linarith [N.cast_nonneg (α := ℝ)]))
-  have hk₁ := pow_le_pow_right₀ hL (le_max_left k₁ k₂)
-  have hk₂ := pow_le_pow_right₀ hL (le_max_right k₁ k₂)
-  push_cast
-  nlinarith [mul_le_mul_of_nonneg_left hk₁ hC₁, mul_le_mul_of_nonneg_left hk₂ hC₂]
+    IsAsymptoticConversion G ρ τ :=
+  IsPolylogAsymptoticBy.trans_add h₁ h₂ fun _ _ _ _ _ h₁ h₂ ↦ h₁.trans h₂
 
 /-- Every family is phase equivalent to itself. -/
 theorem IsPhaseEquivalent.refl (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ) :
@@ -291,7 +364,7 @@ variable (Γ : Geometry S) {X Y Z : S → Type} [∀ s, Fintype (X s)] [∀ s, D
 (arXiv:2103.13367, paragraph "Phases of matter" and Supplement, proof of Proposition 2, p. 8). -/
 def IsBoundedApproxConversion (B T : ℕ) (ε : ℝ) (ρ : Matrix (Config X) (Config X) ℂ)
     (σ : Matrix (Config Z) (Config Z) ℂ) : Prop :=
-  ∃ Φ, IsBoundedProtocol Γ B T Φ ∧ rectangularTraceNorm (Φ ρ - σ) ≤ ε
+  IsApproxConversionBy (IsBoundedProtocol Γ B T) ε ρ σ
 
 variable {Γ}
 
@@ -325,16 +398,10 @@ theorem IsBoundedApproxConversion.trans {B₁ B₂ T₁ T₂ : ℕ} {ε₁ ε₂
     {τ : Matrix (Config Z) (Config Z) ℂ}
     (h₁ : IsBoundedApproxConversion Γ B₁ T₁ ε₁ ρ σ)
     (h₂ : IsBoundedApproxConversion Γ B₂ T₂ ε₂ σ τ) :
-    IsBoundedApproxConversion Γ (max B₁ B₂) (T₁ + T₂) (ε₁ + ε₂) ρ τ := by
-  obtain ⟨Φ₁, hΦ₁, herr₁⟩ := h₁
-  obtain ⟨Φ₂, hΦ₂, herr₂⟩ := h₂
-  refine ⟨Φ₂ ∘ₗ Φ₁, (hΦ₁.mono_bound (le_max_left B₁ B₂)).comp
-    (hΦ₂.mono_bound (le_max_right B₁ B₂)), ?_⟩
-  have h : Φ₂ (Φ₁ ρ) - τ = Φ₂ (Φ₁ ρ - σ) + (Φ₂ σ - τ) := by
-    rw [map_sub]; abel
-  rw [LinearMap.comp_apply, h]
-  exact (rectangularTraceNorm_add_le _ _).trans
-    (add_le_add ((hΦ₂.isProtocol.rectangularTraceNorm_map_le _).trans herr₁) herr₂)
+    IsBoundedApproxConversion Γ (max B₁ B₂) (T₁ + T₂) (ε₁ + ε₂) ρ τ :=
+  IsApproxConversionBy.trans
+    (fun hΦ₁ hΦ₂ ↦ (hΦ₁.mono_bound (le_max_left B₁ B₂)).comp (hΦ₂.mono_bound (le_max_right B₁ B₂)))
+    (fun hΦ₂ ↦ hΦ₂.isProtocol.rectangularTraceNorm_map_le) h₁ h₂
 
 end BoundedApproximate
 
@@ -357,9 +424,7 @@ Source: arXiv:2103.13367, paragraph "Phases of matter" and Supplement, proof of 
 p. 8. -/
 def IsBoundedAsymptoticConversion (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ)
     (σ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ) : Prop :=
-  ∃ (B k : ℕ) (C : ℝ) (ε : ℕ → ℝ), 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
-    ∀ᶠ N : ℕ in atTop, ∃ T : ℕ, (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ k ∧
-      IsBoundedApproxConversion (G N) B T (ε N) (ρ N) (σ N)
+  ∃ B : ℕ, IsPolylogAsymptoticBy fun N T ε ↦ IsBoundedApproxConversion (G N) B T ε (ρ N) (σ N)
 
 /-- Uniform-`B` bounded asymptotic conversion in both directions. -/
 def IsBoundedPhaseEquivalent (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ)
@@ -382,10 +447,9 @@ uniformly bounded. -/
 theorem IsBoundedAsymptoticConversion.refl
     (hX : ∃ B, ∀ᶠ N in atTop, ∀ s, 0 < Nat.card (X N s) ∧ Nat.card (X N s) ≤ B)
     (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ) :
-    IsBoundedAsymptoticConversion G ρ ρ := by
-  obtain ⟨B, hB⟩ := hX
-  exact ⟨B, 0, 0, fun _ ↦ 0, le_rfl, tendsto_const_nhds,
-    hB.mono fun N hBN ↦ ⟨0, by simp, IsBoundedApproxConversion.refl hBN (ρ N)⟩⟩
+    IsBoundedAsymptoticConversion G ρ ρ :=
+  let ⟨B, hB⟩ := hX
+  ⟨B, IsPolylogAsymptoticBy.refl (hB.mono fun N hBN ↦ IsBoundedApproxConversion.refl hBN (ρ N))⟩
 
 /-- Uniform-`B` bounded asymptotic conversions compose, taking `max B₁ B₂` uniformly before
 `N`. -/
@@ -394,19 +458,10 @@ theorem IsBoundedAsymptoticConversion.trans
     {σ : ∀ N, Matrix (Config (Y N)) (Config (Y N)) ℂ}
     {τ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ}
     (h₁ : IsBoundedAsymptoticConversion G ρ σ) (h₂ : IsBoundedAsymptoticConversion G σ τ) :
-    IsBoundedAsymptoticConversion G ρ τ := by
-  obtain ⟨B₁, k₁, C₁, ε₁, hC₁, hε₁, hN₁⟩ := h₁
-  obtain ⟨B₂, k₂, C₂, ε₂, hC₂, hε₂, hN₂⟩ := h₂
-  refine ⟨max B₁ B₂, max k₁ k₂, C₁ + C₂, ε₁ + ε₂, add_nonneg hC₁ hC₂,
-    by rw [← add_zero (0 : ℝ)]; exact hε₁.add hε₂, ?_⟩
-  filter_upwards [hN₁, hN₂] with N ⟨T₁, hT₁, h₁⟩ ⟨T₂, hT₂, h₂⟩
-  refine ⟨T₁ + T₂, ?_, h₁.trans h₂⟩
-  have hL : 1 ≤ 1 + Real.log ((N : ℝ) + 1) :=
-    le_add_of_nonneg_right (Real.log_nonneg (by linarith [N.cast_nonneg (α := ℝ)]))
-  have hk₁ := pow_le_pow_right₀ hL (le_max_left k₁ k₂)
-  have hk₂ := pow_le_pow_right₀ hL (le_max_right k₁ k₂)
-  push_cast
-  nlinarith [mul_le_mul_of_nonneg_left hk₁ hC₁, mul_le_mul_of_nonneg_left hk₂ hC₂]
+    IsBoundedAsymptoticConversion G ρ τ :=
+  let ⟨B₁, h₁⟩ := h₁
+  let ⟨B₂, h₂⟩ := h₂
+  ⟨max B₁ B₂, IsPolylogAsymptoticBy.trans_add h₁ h₂ fun _ _ _ _ _ h₁ h₂ ↦ h₁.trans h₂⟩
 
 /-- Bounded phase equivalence is symmetric. -/
 theorem IsBoundedPhaseEquivalent.symm

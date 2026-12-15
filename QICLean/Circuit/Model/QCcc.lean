@@ -425,7 +425,7 @@ def IsQCccApproxConversion (Γ : Geometry S) (D : Finset S) (B k ℓ : ℕ) (ε 
     {X Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
     (ρ : Matrix (Config X) (Config X) ℂ) (σ : Matrix (Config Z) (Config Z) ℂ) : Prop :=
-  ∃ Φ, IsQCccProtocol Γ D B k ℓ Φ ∧ rectangularTraceNorm (Φ ρ - σ) ≤ ε
+  IsApproxConversionBy (IsQCccProtocol Γ D B k ℓ) ε ρ σ
 
 /-- Reflexivity of approximate `QCcc` conversion (`0` blocks, depth `0`, error `0`). -/
 theorem IsQCccApproxConversion.refl {Γ : Geometry S} {D : Finset S} {B : ℕ}
@@ -445,16 +445,8 @@ theorem IsQCccApproxConversion.trans {Γ : Geometry S} {D : Finset S} {B k₁ k�
     {τ : Matrix (Config Z) (Config Z) ℂ}
     (h₁ : IsQCccApproxConversion Γ D B k₁ ℓ₁ ε₁ ρ σ)
     (h₂ : IsQCccApproxConversion Γ D B k₂ ℓ₂ ε₂ σ τ) :
-    IsQCccApproxConversion Γ D B (k₁ + k₂) (max ℓ₁ ℓ₂) (ε₁ + ε₂) ρ τ := by
-  obtain ⟨Φ₁, hΦ₁, herr₁⟩ := h₁
-  obtain ⟨Φ₂, hΦ₂, herr₂⟩ := h₂
-  refine ⟨Φ₂ ∘ₗ Φ₁, hΦ₁.comp hΦ₂, ?_⟩
-  have h : Φ₂ (Φ₁ ρ) - τ = Φ₂ (Φ₁ ρ - σ) + (Φ₂ σ - τ) := by
-    rw [map_sub]
-    abel
-  rw [LinearMap.comp_apply, h]
-  exact (rectangularTraceNorm_add_le _ _).trans
-    (add_le_add ((hΦ₂.rectangularTraceNorm_map_le _).trans herr₁) herr₂)
+    IsQCccApproxConversion Γ D B (k₁ + k₂) (max ℓ₁ ℓ₂) (ε₁ + ε₂) ρ τ :=
+  IsApproxConversionBy.trans IsQCccProtocol.comp IsQCccProtocol.rectangularTraceNorm_map_le h₁ h₂
 
 variable {V : ℕ → Type} [∀ N, Fintype (V N)] [∀ N, DecidableEq (V N)]
   (G : ∀ N, Geometry (V N)) (D : ∀ N, Finset (V N)) (B : ℕ)
@@ -475,9 +467,7 @@ compositions of `QCcc` channels, independent of `N`, of polylogarithmic depth").
 def IsQCccAsymptoticConversion
     (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ)
     (σ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ) : Prop :=
-  ∃ (k p : ℕ) (C : ℝ) (ε : ℕ → ℝ), 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
-    ∀ᶠ N : ℕ in atTop, ∃ ℓ : ℕ, (ℓ : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
-      IsQCccApproxConversion (G N) (D N) B k ℓ (ε N) (ρ N) (σ N)
+  ∃ k : ℕ, IsPolylogAsymptoticBy fun N ℓ ε ↦ IsQCccApproxConversion (G N) (D N) B k ℓ ε (ρ N) (σ N)
 
 /-- **Asymptotic `QCcc` phase equivalence:** mutual asymptotic `QCcc` conversion. -/
 def IsQCccPhaseEquivalent
@@ -490,8 +480,7 @@ variable {G D B}
 theorem IsQCccAsymptoticConversion.refl
     (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ) :
     IsQCccAsymptoticConversion G D B ρ ρ :=
-  ⟨0, 0, 0, fun _ ↦ 0, le_rfl, tendsto_const_nhds,
-    Eventually.of_forall fun N ↦ ⟨0, by simp, IsQCccApproxConversion.refl (ρ N)⟩⟩
+  ⟨0, IsPolylogAsymptoticBy.refl (Eventually.of_forall fun N ↦ IsQCccApproxConversion.refl (ρ N))⟩
 
 /-- **Transitivity of asymptotic `QCcc` conversion:** the fixed block counts add (`k₁ + k₂`),
 the errors add, and the maximum of two polylogarithmic depth bounds is polylogarithmic. -/
@@ -501,24 +490,10 @@ theorem IsQCccAsymptoticConversion.trans
     {τ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ}
     (h₁ : IsQCccAsymptoticConversion G D B ρ σ)
     (h₂ : IsQCccAsymptoticConversion G D B σ τ) :
-    IsQCccAsymptoticConversion G D B ρ τ := by
-  obtain ⟨k₁, p₁, C₁, ε₁, hC₁, hε₁, hN₁⟩ := h₁
-  obtain ⟨k₂, p₂, C₂, ε₂, hC₂, hε₂, hN₂⟩ := h₂
-  refine ⟨k₁ + k₂, max p₁ p₂, max C₁ C₂, ε₁ + ε₂, le_trans hC₁ (le_max_left _ _),
-    by rw [← add_zero (0 : ℝ)]; exact hε₁.add hε₂, ?_⟩
-  filter_upwards [hN₁, hN₂] with N ⟨ℓ₁, hℓ₁, h₁⟩ ⟨ℓ₂, hℓ₂, h₂⟩
-  refine ⟨max ℓ₁ ℓ₂, ?_, h₁.trans h₂⟩
-  have hL : 1 ≤ 1 + Real.log ((N : ℝ) + 1) :=
-    le_add_of_nonneg_right (Real.log_nonneg (by linarith [N.cast_nonneg (α := ℝ)]))
-  have hp₁ := pow_le_pow_right₀ hL (le_max_left p₁ p₂)
-  have hp₂ := pow_le_pow_right₀ hL (le_max_right p₁ p₂)
-  have hLpos : 0 ≤ (1 + Real.log ((N : ℝ) + 1)) ^ max p₁ p₂ := by positivity
-  rw [Nat.cast_max]
-  refine max_le ?_ ?_
-  · exact hℓ₁.trans ((mul_le_mul_of_nonneg_left hp₁ hC₁).trans
-      (mul_le_mul_of_nonneg_right (le_max_left C₁ C₂) hLpos))
-  · exact hℓ₂.trans ((mul_le_mul_of_nonneg_left hp₂ hC₂).trans
-      (mul_le_mul_of_nonneg_right (le_max_right C₁ C₂) hLpos))
+    IsQCccAsymptoticConversion G D B ρ τ :=
+  let ⟨k₁, h₁⟩ := h₁
+  let ⟨k₂, h₂⟩ := h₂
+  ⟨k₁ + k₂, IsPolylogAsymptoticBy.trans_max h₁ h₂ fun _ _ _ _ _ h₁ h₂ ↦ h₁.trans h₂⟩
 
 /-- Asymptotic `QCcc` phase equivalence is an equivalence relation. -/
 theorem isQCccPhaseEquivalent_equivalence :
