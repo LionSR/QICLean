@@ -94,52 +94,6 @@ def projSupportedSubmodule (W : Submodule ℂ Mat) (P : Mat) : Submodule ℂ Mat
 
 /-! ### Shared local helpers -/
 
-private lemma dotProduct_star_self_eq₂ (v : Fin D → ℂ) :
-    dotProduct (star v) v = ((∑ a : Fin D, ‖v a‖ ^ 2 : ℝ) : ℂ) := by
-  simp only [dotProduct, Pi.star_apply, Complex.star_def, Complex.ofReal_sum]
-  exact Finset.sum_congr rfl fun a _ ↦ by
-    rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-
-private lemma one_le_rank_of_ne_zero₂ {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ}
-    (hM : M ≠ 0) : 1 ≤ M.rank := by
-  by_contra h0
-  have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
-  apply hM; ext a j
-  have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
-    (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
-  simpa [Matrix.mulVec_single_one] using congrFun hz a
-
-private lemma conjTranspose_mul_mem_confSpan {ι : Type*} (K : ι → Mat)
-    {A B : Mat} (hA : A ∈ wordSpan K 1) (hB : B ∈ wordSpan K 1) :
-    Aᴴ * B ∈ confusabilitySpan K := by
-  rw [wordSpan_one] at hA hB
-  induction hA using Submodule.span_induction with
-  | mem _ hx =>
-      obtain ⟨i, rfl⟩ := hx
-      induction hB using Submodule.span_induction with
-      | mem _ hy => obtain ⟨j, rfl⟩ := hy; exact Submodule.subset_span ⟨(i, j), rfl⟩
-      | zero => simp
-      | add _ _ _ _ h1 h2 => rw [Matrix.mul_add]; exact Submodule.add_mem _ h1 h2
-      | smul _ _ _ h1 => rw [Matrix.mul_smul]; exact Submodule.smul_mem _ _ h1
-  | zero => simp
-  | add _ _ _ _ h1 h2 =>
-      rw [Matrix.conjTranspose_add, Matrix.add_mul]; exact Submodule.add_mem _ h1 h2
-  | smul _ _ _ h1 =>
-      rw [Matrix.conjTranspose_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ h1
-
-private lemma conjTranspose_mem_orth_confSpan₂ {ι : Type*} (K : ι → Mat)
-    {Z : Mat} (hZ : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) :
-    Zᴴ ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) := by
-  rw [LinearMap.BilinForm.mem_orthogonal_iff] at hZ ⊢
-  intro X hX
-  have hXh := hZ Xᴴ (conjTranspose_mem_confusabilitySpan K hX)
-  rw [Matrix.traceBilinForm_apply] at hXh ⊢
-  have hstar : (X * Zᴴ).trace = star ((Xᴴ * Z).trace) := by
-    rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul,
-      Matrix.conjTranspose_conjTranspose, Matrix.trace_mul_comm]
-  rw [hstar, hXh, star_zero]
-
 private lemma exists_proj_onto_submodule₂ (S : Submodule ℂ (Fin D → ℂ)) :
     ∃ P : Mat, P.rank = Module.finrank ℂ S ∧ ∀ v ∈ S, P *ᵥ v = v := by
   obtain ⟨C, hC⟩ := Submodule.exists_isCompl S
@@ -214,7 +168,7 @@ theorem exists_mem_wordSpan_one_mul_proj_rank_le {ι : Type*} [Fintype ι]
       map_smul' := fun _ _ ↦ by funext t; simp [Matrix.mul_smul] }
   have hker_rank : ∀ X ∈ LinearMap.ker ev, X ≠ 0 → 1 < X.rank := by
     intro X hXker hXne; by_contra hle
-    have hpos : 1 ≤ X.rank := one_le_rank_of_ne_zero₂ hXne
+    have hpos : 1 ≤ X.rank := one_le_rank_of_ne_zero hXne
     obtain ⟨u, w, hu, hw, hXeq⟩ := Matrix.exists_eq_vecMulVec_of_rank_eq_one X (by omega)
     let v : Fin D → ℂ := ιV *ᵥ u
     have hv : v ≠ 0 := fun h0 ↦ hu (hιV_inj (by simpa [v] using h0))
@@ -248,7 +202,7 @@ theorem exists_mem_wordSpan_one_mul_proj_rank_le {ι : Type*} [Fintype ι]
       | smul _ _ _ hx => rw [smul_dotProduct, hx, smul_zero]
     have hw0 : dotProduct (star w) w = 0 := horth_all (star w) (hspread ▸ Submodule.mem_top)
     have hnorm : ∑ a : Fin D, ‖w a‖ ^ 2 = 0 := by
-      rw [dotProduct_star_self_eq₂] at hw0; exact_mod_cast hw0
+      rw [dotProduct_star_self_eq_sum_norm_sq] at hw0; exact_mod_cast hw0
     apply hw; funext a
     exact norm_eq_zero.mp (sq_eq_zero_iff.mp
       ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hnorm a (Finset.mem_univ a)))
@@ -267,7 +221,7 @@ theorem exists_mem_wordSpan_one_mul_proj_rank_le {ι : Type*} [Fintype ι]
   have hL_rank : ∀ M ∈ L, M ≠ 0 → r < M.rank := by
     rintro _ ⟨B, hB, rfl⟩ hne
     have hBPne : B * P ≠ 0 := fun h0 ↦ by
-      have h1 := one_le_rank_of_ne_zero₂ hne
+      have h1 := one_le_rank_of_ne_zero hne
       have h2 := hrank_eq B; rw [h0, Matrix.rank_zero] at h2
       change (B * ιV).rank ≥ 1 at h1; omega
     rw [show toRect B = B * ιV from rfl, hrank_eq B]
@@ -367,7 +321,7 @@ theorem finrank_projSupportedSubmodule_le_eight_of_rank_eq_five (hD : D ≤ 9)
   obtain ⟨B, hB, hBPne, hBPle⟩ :=
     exists_mem_wordSpan_one_mul_proj_rank_le K hPI (P := P) (r := 3)
       (by omega) (by rw [hP5]; omega)
-  have hBPpos : 1 ≤ (B * P).rank := one_le_rank_of_ne_zero₂ hBPne
+  have hBPpos : 1 ≤ (B * P).rank := one_le_rank_of_ne_zero hBPne
   have hle := finrank_projSupportedSubmodule_le_of_mem_wordSpan_one K hPI P hB
   rw [hP5] at hle; omega
 
@@ -379,7 +333,7 @@ private lemma one_lt_rank_of_mem_orth_wordSpan_one {ι : Type*} [Fintype ι]
     (hZne : Z ≠ 0) :
     1 < Z.rank := by
   by_contra hle
-  have hpos : 1 ≤ Z.rank := one_le_rank_of_ne_zero₂ hZne
+  have hpos : 1 ≤ Z.rank := one_le_rank_of_ne_zero hZne
   obtain ⟨u, w, hu, hw, hZeq⟩ := Matrix.exists_eq_vecMulVec_of_rank_eq_one Z (by omega)
   have horth_i : ∀ i : ι, dotProduct (K i *ᵥ u) w = 0 := fun i ↦ by
     have htr0 : (K i * Z).trace = 0 :=
@@ -399,7 +353,7 @@ private lemma one_lt_rank_of_mem_orth_wordSpan_one {ι : Type*} [Fintype ι]
     | smul _ _ _ hx => rw [smul_dotProduct, hx, smul_zero]
   have hw0 : dotProduct (star w) w = 0 := horth_all (star w) (hspread ▸ Submodule.mem_top)
   have hnorm : ∑ a : Fin D, ‖w a‖ ^ 2 = 0 := by
-    rw [dotProduct_star_self_eq₂] at hw0; exact_mod_cast hw0
+    rw [dotProduct_star_self_eq_sum_norm_sq] at hw0; exact_mod_cast hw0
   apply hw; funext a
   exact norm_eq_zero.mp (sq_eq_zero_iff.mp
     ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hnorm a (Finset.mem_univ a)))
@@ -449,8 +403,8 @@ theorem twoCopySupport_rank_bounds {ι : Type*} [Fintype ι]
     have : (Y.rank - 1) * (M.rank - 1) = (M.rank - 1) * (Y.rank - 1) := mul_comm _ _
     have : Y.rank * M.rank = M.rank * Y.rank := mul_comm _ _
     omega
-  have hMpos := one_le_rank_of_ne_zero₂ hMne
-  have hYpos := one_le_rank_of_ne_zero₂ hYne
+  have hMpos := one_le_rank_of_ne_zero hMne
+  have hYpos := one_le_rank_of_ne_zero hYne
   have hM3 : 3 ≤ M.rank := by
     by_contra hlt
     rcases (show M.rank = 1 ∨ M.rank = 2 by omega) with h1 | h2
@@ -585,8 +539,8 @@ private lemma mul_right_eq_zero_of_twoShot_ortho {ι : Type*} [Fintype ι]
             _ = (Yᴴ * (Aᴴ * B) * X * (Cᴴ * E)ᵀ).trace := by
                 simp only [Matrix.conjTranspose_mul, Matrix.transpose_mul, Matrix.mul_assoc]
         rw [hcyc]
-        exact horth (Aᴴ * B) (conjTranspose_mul_mem_confSpan K hA hB)
-          (Cᴴ * E) (conjTranspose_mul_mem_confSpan K hC hE)
+        exact horth (Aᴴ * B) (conjTranspose_mul_mem_confusabilitySpan K hA hB)
+          (Cᴴ * E) (conjTranspose_mul_mem_confusabilitySpan K hC hE)
       have hM3 := (twoCopySupport_rank_bounds K hPI hXne hMne hMorth).1
       omega
     have h1 := congrArg Matrix.conjTranspose hM0
@@ -672,23 +626,6 @@ theorem mul_eq_zero_of_twoShot_ortho_of_rank_le_two {ι : Type*} [Fintype ι]
   · simpa [Matrix.transpose_mul] using congrArg Matrix.transpose hAXt
   · simpa [Matrix.transpose_mul] using congrArg Matrix.transpose hAYt
 
-private lemma exists_reshaped_twoShot_ortho₂ {ι : Type*} [Fintype ι]
-    (K : ι → Mat) (hbit : HasKShotZeroErrorBit 2 (mapLM K)) :
-    ∃ X Y : Mat, X ≠ 0 ∧ Y ≠ 0 ∧
-      ∀ A ∈ confusabilitySpan K, ∀ B ∈ confusabilitySpan K,
-        (Yᴴ * A * X * Bᵀ).trace = 0 := by
-  obtain ⟨φ, ψ, hφ, hψ, horth⟩ :=
-    (hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow K 2).mp hbit
-  let Y : Mat := Matrix.of fun a b ↦ φ ![a, b]
-  let X : Mat := Matrix.of fun c d ↦ ψ ![c, d]
-  have hne_of : ∀ f : (Fin 2 → Fin D) → ℂ,
-      f ≠ 0 → (Matrix.of fun a b ↦ f ![a, b]) ≠ 0 :=
-    fun f hf h0 ↦ hf <| funext fun x ↦ by
-      rw [show x = ![x 0, x 1] by ext j; fin_cases j <;> rfl]
-      exact congrFun (congrFun h0 (x 0)) (x 1)
-  refine ⟨X, Y, hne_of ψ hψ, hne_of φ hφ, fun A hA B hB ↦ ?_⟩
-  exact (twoShot_trace_eq φ ψ A B).trans (horth ![A, B] (fun j ↦ by fin_cases j <;> simpa))
-
 /-- **Two-shot zero-error closure at \(D \le 8\) whenever \(S_1(K)\) contains a nonzero matrix of
 rank at most \(2\) (without trace preservation).** -/
 theorem not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_two (hD : D ≤ 8)
@@ -699,7 +636,7 @@ theorem not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_two (hD : D �
   · exact not_hasKShotZeroErrorBit_two_of_le_seven hD7 K hPI
   · have hD8 : D = 8 := by omega
     subst hD8
-    have hApos : 1 ≤ A.rank := one_le_rank_of_ne_zero₂ hAne
+    have hApos : 1 ≤ A.rank := one_le_rank_of_ne_zero hAne
     rcases (show A.rank = 1 ∨ A.rank = 2 by omega) with hA1 | hA2
     · obtain ⟨u, w, hu, hw, hAeq⟩ := Matrix.exists_eq_vecMulVec_of_rank_eq_one A hA1
       let v : Fin 8 → ℂ := star w
@@ -711,7 +648,8 @@ theorem not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_two (hD : D �
           ⟨a₀, Finset.mem_univ a₀, sq_pos_of_pos (norm_pos_iff.mpr ha₀)⟩
       let c : ℂ := ((∑ a : Fin 8, ‖v a‖ ^ 2 : ℝ) : ℂ)⁻¹
       have hc_dot : c * dotProduct (star v) v = 1 := by
-        rw [dotProduct_star_self_eq₂]; exact inv_mul_cancel₀ (by exact_mod_cast hnorm_pos.ne')
+        rw [dotProduct_star_self_eq_sum_norm_sq]
+        exact inv_mul_cancel₀ (by exact_mod_cast hnorm_pos.ne')
       let P : Matrix (Fin 8) (Fin 8) ℂ := 1 - c • vecMulVec v (star v)
       have hPh : Pᴴ = P := by
         simp only [P, Matrix.conjTranspose_sub, Matrix.conjTranspose_one, Matrix.conjTranspose_smul]
@@ -763,12 +701,12 @@ theorem not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_two (hD : D �
       have hW_le : W ≤ projSupportedSubmodule W P := fun Z hZ ↦ by
         refine ⟨hZ, hPZ Z hZ, ?_⟩
         have h1 := congrArg Matrix.conjTranspose
-          (hPZ Zᴴ (conjTranspose_mem_orth_confSpan₂ K hZ))
+          (hPZ Zᴴ (conjTranspose_mem_orthogonal_confusabilitySpan K hZ))
         simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, hPh] using h1
       obtain ⟨B, hB, hBPne, hBPle⟩ :=
         exists_mem_wordSpan_one_mul_proj_rank_le K hPI (P := P) (r := 4)
           (by omega) (by rw [hPrank]; omega)
-      have hBPpos : 1 ≤ (B * P).rank := one_le_rank_of_ne_zero₂ hBPne
+      have hBPpos : 1 ≤ (B * P).rank := one_le_rank_of_ne_zero hBPne
       have hWP_le := finrank_projSupportedSubmodule_le_of_mem_wordSpan_one K hPI P hB
       change Module.finrank ℂ (projSupportedSubmodule W P) ≤ _ at hWP_le
       rw [hPrank] at hWP_le
@@ -780,7 +718,7 @@ theorem not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_two (hD : D �
         rw [Module.finrank_matrix]; simp [sq]
       exact not_hasKShotZeroErrorBit_two_of_codim_le_twentyThree K hPI (by omega)
     · intro hbit
-      obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho₂ K hbit
+      obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho K hbit
       obtain ⟨hAX, _, hAY, _⟩ :=
         mul_eq_zero_of_twoShot_ortho_of_rank_le_two K hPI hXne hYne horth hA hArank
       have hle_of_mul : ∀ M : Matrix (Fin 8) (Fin 8) ℂ, A * M = 0 → M.rank ≤ 6 := by

@@ -50,45 +50,10 @@ of a finite Kraus family \(K\) acting on a bipartite state reshaped as \(X \in M
 def twoCopyOutputSupport {ι : Type*} (K : ι → Mat) (X : Mat) : Submodule ℂ Mat :=
   Submodule.span ℂ {N : Mat | ∃ A ∈ wordSpan K 1, ∃ B ∈ wordSpan K 1, N = A * X * Bᵀ}
 
-private lemma one_le_rank_of_ne_zero_os {M : Mat} (hM : M ≠ 0) : 1 ≤ M.rank := by
-  by_contra h0
-  have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
-  apply hM; ext a j
-  have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
-    (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
-  simpa [Matrix.mulVec_single_one] using congrFun hz a
-
 private lemma rank_one_mat_os : (1 : Mat).rank = D := by
   rw [← Matrix.finrank_range_mulVecLin]
   rw [show LinearMap.range (1 : Mat).mulVecLin = ⊤ from eq_top_iff.mpr fun v _ ↦ ⟨v, by simp⟩,
     finrank_top, Module.finrank_pi, Fintype.card_fin]
-
-private lemma finrank_orth_add_confSpan_os {ι : Type*} (K : ι → Mat) :
-    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
-      Module.finrank ℂ (confusabilitySpan K) = D ^ 2 := by
-  have hfin := LinearMap.BilinForm.finrank_orthogonal
-    (Matrix.traceBilinForm_nondegenerate (n := Fin D)) (confusabilitySpan K)
-  have htot : Module.finrank ℂ Mat = D ^ 2 := by rw [Module.finrank_matrix]; simp [sq]
-  have := htot ▸ Submodule.finrank_le (confusabilitySpan K); omega
-
-private lemma conjTranspose_mul_mem_confSpan_os {ι : Type*} (K : ι → Mat)
-    {A B : Mat} (hA : A ∈ wordSpan K 1) (hB : B ∈ wordSpan K 1) :
-    Aᴴ * B ∈ confusabilitySpan K := by
-  rw [wordSpan_one] at hA hB
-  induction hA using Submodule.span_induction with
-  | mem _ hx =>
-      obtain ⟨i, rfl⟩ := hx
-      induction hB using Submodule.span_induction with
-      | mem _ hy => obtain ⟨j, rfl⟩ := hy; exact Submodule.subset_span ⟨(i, j), rfl⟩
-      | zero => simp
-      | add _ _ _ _ h1 h2 => rw [Matrix.mul_add]; exact Submodule.add_mem _ h1 h2
-      | smul _ _ _ h1 => rw [Matrix.mul_smul]; exact Submodule.smul_mem _ _ h1
-  | zero => simp
-  | add _ _ _ _ h1 h2 =>
-      rw [Matrix.conjTranspose_add, Matrix.add_mul]; exact Submodule.add_mem _ h1 h2
-  | smul _ _ _ h1 =>
-      rw [Matrix.conjTranspose_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ h1
 
 private lemma finrank_eq_of_conjLinearEquiv {E F : Type*} [AddCommGroup E] [AddCommGroup F]
     [Module ℂ E] [Module ℂ F] [FiniteDimensional ℂ E] [FiniteDimensional ℂ F]
@@ -134,22 +99,6 @@ private lemma proj_mul_eq_self_of_col_mem_range_os {P Z : Mat} (hPidem : P * P =
   exact (show (P * Z) i j = (P *ᵥ Z.col j) i by
     rw [← Matrix.mulVec_single_one Z j, Matrix.mulVec_mulVec, Matrix.mulVec_single_one]; rfl).trans
     (congrFun hfix i)
-
-private lemma exists_reshaped_twoShot_ortho_os {ι : Type*} [Fintype ι]
-    (K : ι → Mat) (hbit : HasKShotZeroErrorBit 2 (mapLM K)) :
-    ∃ X Y : Mat, X ≠ 0 ∧ Y ≠ 0 ∧
-      ∀ A ∈ confusabilitySpan K, ∀ B ∈ confusabilitySpan K,
-        (Yᴴ * A * X * Bᵀ).trace = 0 := by
-  obtain ⟨φ, ψ, hφ, hψ, horth⟩ :=
-    (hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow K 2).mp hbit
-  have hne_of : ∀ f : (Fin 2 → Fin D) → ℂ,
-      f ≠ 0 → (Matrix.of fun a b ↦ f ![a, b]) ≠ 0 :=
-    fun f hf h0 ↦ hf <| funext fun x ↦ by
-      rw [show x = ![x 0, x 1] by ext j; fin_cases j <;> rfl]
-      exact congrFun (congrFun h0 (x 0)) (x 1)
-  refine ⟨Matrix.of fun c d ↦ ψ ![c, d], Matrix.of fun a b ↦ φ ![a, b],
-    hne_of ψ hψ, hne_of φ hφ, fun A hA B hB ↦ ?_⟩
-  exact (twoShot_trace_eq φ ψ A B).trans (horth ![A, B] (fun j ↦ by fin_cases j <;> simpa))
 
 private lemma twoShot_ortho_swap_os {ι : Type*} (K : ι → Mat) {X Y : Mat}
     (horth : ∀ P ∈ confusabilitySpan K, ∀ Q ∈ confusabilitySpan K,
@@ -221,8 +170,8 @@ private lemma conjTranspose_mem_orth_twoCopyOutputSupport {ι : Type*} (K : ι �
       obtain ⟨A₂, hA₂, B₂, hB₂, rfl⟩ := hx
       have hB2t : (B₂ᵀ)ᴴ = (B₂ᴴ)ᵀ := by ext a b; simp
       have h1 := twoShot_ortho_swap_os K horth (A₂ᴴ * A₁)
-        (conjTranspose_mul_mem_confSpan_os K hA₂ hA₁)
-        (B₂ᴴ * B₁) (conjTranspose_mul_mem_confSpan_os K hB₂ hB₁)
+        (conjTranspose_mul_mem_confusabilitySpan K hA₂ hA₁)
+        (B₂ᴴ * B₁) (conjTranspose_mul_mem_confusabilitySpan K hB₂ hB₁)
       have h2 : ((B₂ᵀ)ᴴ * (Xᴴ * A₂ᴴ * A₁ * Y * B₁ᵀ)).trace = 0 := by
         rw [Matrix.trace_mul_comm]
         simpa only [Matrix.mul_assoc, hB2t, Matrix.transpose_mul] using h1
@@ -340,7 +289,7 @@ theorem finrank_rightKernel_le_four_of_twoShot_eq_eight {ι : Type*} [Fintype ι
         have := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hne
           ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ.1); omega)
     rw [hP4] at h; exact h
-  rw [hB4, hP4] at hU'le hKBle; have hadd := finrank_orth_add_confSpan_os K
+  rw [hB4, hP4] at hU'le hKBle; have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
   exact not_hasKShotZeroErrorBit_two_of_eq_eight_of_codim_le_thirtyOne K hPI (by omega) hbit
 
 /-! ### Theorem C3: Left-kernel ceiling via transpose output-support compression -/
@@ -417,7 +366,7 @@ private lemma finrank_orth_twoCopyOutputSupport_le_thirty {ι : Type*} [Fintype 
   have hrn₁ := LinearMap.finrank_range_add_finrank_ker f₁
   have hran₁_rank : ∀ Z ∈ LinearMap.range f₁, Z ≠ 0 → 1 < Z.rank := by
     rintro _ ⟨⟨M, hMW⟩, rfl⟩ hne; by_contra hle
-    have hpos : 1 ≤ (RF * M * QF).rank := one_le_rank_of_ne_zero_os hne
+    have hpos : 1 ≤ (RF * M * QF).rank := one_le_rank_of_ne_zero hne
     change ¬ 1 < (RF * M * QF).rank at hle
     obtain ⟨u, w, hu, hw, hEq⟩ := Matrix.exists_eq_vecMulVec_of_rank_eq_one (RF * M * QF) (by omega)
     let v : Fin 8 → ℂ := star w
@@ -500,7 +449,7 @@ private lemma finrank_orth_twoCopyOutputSupport_le_thirty {ι : Type*} [Fintype 
       rw [Matrix.mul_add, ((hWX₀_mem M).mp hM₀).2, zero_add] at h1; exact h1
     have hrank₂ : ∀ Z ∈ LinearMap.range f₂, Z ≠ 0 → 1 < Z.rank := by
       rintro _ ⟨⟨M, hM₀⟩, rfl⟩ hne; by_contra hle
-      have hpos : 1 ≤ (RF * M).rank := one_le_rank_of_ne_zero_os hne
+      have hpos : 1 ≤ (RF * M).rank := one_le_rank_of_ne_zero hne
       change ¬ 1 < (RF * M).rank at hle
       obtain ⟨u, w, hu, hw, hEq⟩ := Matrix.exists_eq_vecMulVec_of_rank_eq_one (RF * M) (by omega)
       have huRF : RF *ᵥ u = u := mulVec_eq_self_of_mul_vecMulVec hw
@@ -570,7 +519,7 @@ theorem finrank_leftKernel_le_four_of_twoShot_eq_eight {ι : Type*} [Fintype ι]
       (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P) :
         Submodule ℂ (Matrix (Fin 8) (Fin 8) ℂ)) ≤ 4 := by
   by_contra hlt
-  obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho_os K hbit
+  obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho K hbit
   obtain ⟨hX8, hY8⟩ := rank_eq_eight_of_twoShot_ortho_of_eq_eight K hPI hXne hYne horth
   have hno3 : ∀ A ∈ wordSpan K 1, A ≠ 0 → 4 ≤ A.rank := fun A hA hAne ↦ by
     by_contra hle
@@ -713,7 +662,7 @@ theorem not_hasKShotZeroErrorBit_two_of_eq_eight_of_seventeen_le_krausRank {ι :
   intro hbit
   have h48 :=
     finrank_orthogonal_confusabilitySpan_add_krausRank_le_fortyEight_of_twoShot_eq_eight K hPI hbit
-  have hadd := finrank_orth_add_confSpan_os K
+  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
   exact not_hasKShotZeroErrorBit_two_of_eq_eight_of_codim_le_thirtyOne K hPI (by omega) hbit
 
 /-- Blocked-power form of
@@ -735,7 +684,7 @@ theorem not_hasKShotZeroErrorBit_two_of_eq_eight_of_thirtyFour_le_codim {ι : Ty
   have h48 :=
     finrank_orthogonal_confusabilitySpan_add_krausRank_le_fortyEight_of_twoShot_eq_eight K hPI hbit
   have hkr := two_mul_sub_one_le_krausRank_of_isPositivityImproving K hPI
-  have hadd := finrank_orth_add_confSpan_os K; omega
+  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K; omega
 
 /-- Blocked-power form of
 `not_hasKShotZeroErrorBit_two_of_eq_eight_of_thirtyFour_le_codim`. -/
@@ -758,7 +707,7 @@ theorem
       krausRank K = 16 := by
   have h48 :=
     finrank_orthogonal_confusabilitySpan_add_krausRank_le_fortyEight_of_twoShot_eq_eight K hPI hbit
-  have hadd := finrank_orth_add_confSpan_os K
+  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
   have hge32 :
       32 ≤ Module.finrank ℂ ((Matrix.traceBilinForm (Fin 8)).orthogonal (confusabilitySpan K)) := by
     by_contra hlt
@@ -777,7 +726,7 @@ theorem not_hasKShotZeroErrorBit_two_of_eq_eight_of_sixteen_le_krausRank_of_proj
       ((Matrix.traceBilinForm (Fin 8)).orthogonal (confusabilitySpan K)) P) ≤ 3) :
     ¬ HasKShotZeroErrorBit 2 (mapLM K) := by
   intro hbit
-  obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho_os K hbit
+  obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho K hbit
   obtain ⟨hX8, hY8⟩ := rank_eq_eight_of_twoShot_ortho_of_eq_eight K hPI hXne hYne horth
   have hSgt : ∀ A ∈ confusabilitySpan K, A ≠ 0 → 2 < A.rank := fun A hA hAne ↦
     Nat.lt_of_lt_of_le (by decide)
@@ -797,7 +746,8 @@ theorem not_hasKShotZeroErrorBit_two_of_eq_eight_of_sixteen_le_krausRank_of_proj
   rw [ker_mulLeft_conjTranspose_eq_proj_os hP'h hP'idem hP'range] at hVeq
   have hinv := finrank_orthogonal_confusabilitySpan_le_of_confusabilitySpan_rank_gt
     K hSgt hPh hPidem hPrange
-  dsimp only at hinv; rw [hB4] at hinv; have hadd := finrank_orth_add_confSpan_os K
+  dsimp only at hinv; rw [hB4] at hinv
+  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
   exact not_hasKShotZeroErrorBit_two_of_eq_eight_of_codim_le_thirtyOne K hPI (by omega) hbit
 
 /-- Blocked-power form of
@@ -828,7 +778,7 @@ theorem not_hasKShotZeroErrorBit_two_of_eq_eight_of_sixteen_le_krausRank_of_left
         Submodule ℂ (Matrix (Fin 8) (Fin 8) ℂ)) ≤ 3) :
     ¬ HasKShotZeroErrorBit 2 (mapLM K) := by
   have hmain := finrank_orth_le_add_leftKernel_of_eq_eight K hPI hB hB4
-  have hadd := finrank_orth_add_confSpan_os K
+  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
   exact not_hasKShotZeroErrorBit_two_of_eq_eight_of_codim_le_thirtyOne K hPI (by omega)
 
 /-- Blocked-power form of

@@ -46,16 +46,6 @@ namespace Kraus
 
 /-! ### Shared local helpers -/
 
-private lemma one_le_rank_of_ne_zero_bf {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ}
-    (hM : M ≠ 0) : 1 ≤ M.rank := by
-  by_contra h0
-  have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
-  apply hM; ext a j
-  have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
-    (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
-  simpa [Matrix.mulVec_single_one] using congrFun hz a
-
 private lemma rank_one_mat_bf {D : ℕ} : (1 : Matrix (Fin D) (Fin D) ℂ).rank = D := by
   rw [← Matrix.finrank_range_mulVecLin]
   rw [show LinearMap.range (1 : Matrix (Fin D) (Fin D) ℂ).mulVecLin = ⊤ from
@@ -74,46 +64,11 @@ private lemma rank_one_sub_idem_bf {D : ℕ} {P : Matrix (Fin D) (Fin D) ℂ}
   rw [← Matrix.finrank_range_mulVecLin (1 - P), ← Matrix.finrank_range_mulVecLin P, hrange]
   omega
 
-private lemma finrank_orth_add_confSpan_bf {D : ℕ} {ι : Type*}
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) :
-    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
-      Module.finrank ℂ (confusabilitySpan K) = D ^ 2 := by
-  have hfin := LinearMap.BilinForm.finrank_orthogonal
-    (Matrix.traceBilinForm_nondegenerate (n := Fin D)) (confusabilitySpan K)
-  have htot : Module.finrank ℂ (Matrix (Fin D) (Fin D) ℂ) = D ^ 2 := by
-    rw [Module.finrank_matrix]; simp [sq]
-  have := htot ▸ Submodule.finrank_le (confusabilitySpan K); omega
-
 private def evalVecLM {m n : ℕ} (S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ)) (x : Fin n → ℂ) :
     S →ₗ[ℂ] (Fin m → ℂ) :=
   { toFun := fun M ↦ M.val *ᵥ x
     map_add' := fun _ _ ↦ Matrix.add_mulVec _ _ _
     map_smul' := fun _ _ ↦ Matrix.smul_mulVec _ _ _ }
-
-private lemma conjTranspose_mul_mem_confSpan_bf {D : ℕ} {ι : Type*}
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) {A B : Matrix (Fin D) (Fin D) ℂ}
-    (hA : A ∈ wordSpan K 1) (hB : B ∈ wordSpan K 1) : Aᴴ * B ∈ confusabilitySpan K := by
-  rw [wordSpan_one] at hA hB
-  induction hA using Submodule.span_induction with
-  | mem _ hx => obtain ⟨i, rfl⟩ := hx; induction hB using Submodule.span_induction with
-      | mem _ hy => obtain ⟨j, rfl⟩ := hy; exact Submodule.subset_span ⟨(i, j), rfl⟩
-      | zero => simp
-      | add _ _ _ _ h1 h2 => rw [Matrix.mul_add]; exact Submodule.add_mem _ h1 h2
-      | smul _ _ _ h1 => rw [Matrix.mul_smul]; exact Submodule.smul_mem _ _ h1
-  | zero => simp
-  | add _ _ _ _ h1 h2 => rw [conjTranspose_add, Matrix.add_mul]; exact Submodule.add_mem _ h1 h2
-  | smul _ _ _ h1 => rw [conjTranspose_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ h1
-
-private lemma conjTranspose_mem_orth_confSpan_bf {D : ℕ} {ι : Type*}
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) {Z : Matrix (Fin D) (Fin D) ℂ}
-    (hZ : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) :
-    Zᴴ ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) := by
-  rw [LinearMap.BilinForm.mem_orthogonal_iff] at hZ ⊢
-  intro X hX; have hXh := hZ Xᴴ (conjTranspose_mem_confusabilitySpan K hX)
-  rw [Matrix.traceBilinForm_apply] at hXh ⊢
-  rw [show (X * Zᴴ).trace = star ((Xᴴ * Z).trace) by
-    rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul,
-      Matrix.conjTranspose_conjTranspose, Matrix.trace_mul_comm], hXh, star_zero]
 
 private lemma inj_on_range_of_mul_proj_zero_rank_bf {D : ℕ}
     {P A : Matrix (Fin D) (Fin D) ℂ} (hAP : A * P = 0) (hArank : A.rank = (1 - P).rank) :
@@ -357,7 +312,7 @@ private lemma exists_rank_one_step_three_six
       (LinearMap.range res) (by rintro _ ⟨M, rfl⟩ hne; exact hall M hne); omega
   obtain ⟨⟨M, hML⟩, hres_ne, hres_le1⟩ := hex
   have hres_eq1 : (res ⟨M, hML⟩).rank = 1 :=
-    le_antisymm hres_le1 (one_le_rank_of_ne_zero_bf hres_ne)
+    le_antisymm hres_le1 (one_le_rank_of_ne_zero hres_ne)
   let g := M.mulVecLin.domRestrict W
   have hgran : LinearMap.range g = LinearMap.range (res ⟨M, hML⟩).mulVecLin := by
     ext y; constructor
@@ -607,7 +562,7 @@ theorem finrank_range_projCompress_le_six_of_eq_six_of_three_le_rightKernel {ι 
     have hQA₁h : Q * A₁ᴴ = A₁ᴴ := by
       simpa only [Matrix.conjTranspose_mul, hQh] using congrArg Matrix.conjTranspose hA₁Q
     have htr0 : (A₁ᴴ * A₂ * Z).trace = 0 := (LinearMap.BilinForm.mem_orthogonal_iff).mp hZW
-      (A₁ᴴ * A₂) (conjTranspose_mul_mem_confSpan_bf K hA₁.1 hA₂.1)
+      (A₁ᴴ * A₂) (conjTranspose_mul_mem_confusabilitySpan K hA₁.1 hA₂.1)
     have hcyc : (A₁ᴴ * A₂ * Z).trace = (A₁ᴴ * A₂ * (Q * Z * Q)).trace := by
       calc (A₁ᴴ * A₂ * Z).trace
           = ((Q * A₁ᴴ) * (A₂ * Q) * Z).trace := by rw [hQA₁h, hA₂Q]
@@ -674,7 +629,7 @@ theorem
     rw [← Matrix.mulVec_single_one Z₀ j, Matrix.mulVec_mulVec, hBZ₀, Matrix.zero_mulVec]
   have hZ₀hP : Z₀ᴴ * P = Z₀ᴴ := by
     simpa only [Matrix.conjTranspose_mul, hPh] using congrArg Matrix.conjTranspose hPZ₀
-  have hZ₀hW := conjTranspose_mem_orth_confSpan_bf K hZ₀
+  have hZ₀hW := conjTranspose_mem_orthogonal_confusabilitySpan K hZ₀
   let g := (LinearMap.mulRight ℂ Z₀ᴴ).domRestrict (wordSpan K 1)
   have hgrn := LinearMap.finrank_range_add_finrank_ker g
   have hran_le : LinearMap.range g ≤
@@ -828,7 +783,7 @@ theorem twentyFive_le_finrank_confusabilitySpan_of_eq_six_of_thirteen_le_krausRa
     25 ≤ Module.finrank ℂ (confusabilitySpan K) := by
   have h11 := finrank_orthogonal_confusabilitySpan_le_eleven_of_eq_six_of_thirteen_le_krausRank
     K hPI hr
-  have := finrank_orth_add_confSpan_bf K; omega
+  have := finrank_orthogonal_confusabilitySpan_add_finrank_sq K; omega
 
 /-- **Unconditional all-shot zero-error closure at \(D = 6, r \ge 13\) (no TP).** -/
 theorem not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_krausRank
@@ -841,7 +796,7 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_krausRank
   · push Not at hle2
     have h10 := finrank_orth_le_ten_of_eq_six_r13_no_le2 K hPI hr fun A hA hAne ↦ by
       have := hle2 A hA hAne; omega
-    have hadd := finrank_orth_add_confSpan_bf K
+    have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
     exact not_hasKShotZeroErrorBit_of_le_nine_of_codim_le_ten (by omega) K hPI (by omega) k
 
 /-- **Unconditional regularized zero-error closure at \(D = 6, r \ge 13\) (no TP).** -/

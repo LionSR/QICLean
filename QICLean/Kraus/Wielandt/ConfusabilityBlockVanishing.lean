@@ -85,31 +85,6 @@ private lemma blockProj_rank {β : Type*} [DecidableEq β] (blk : Fin D → β) 
   rw [blockProj, Matrix.rank_diagonal, Fintype.card_subtype]
   congr 1; ext a; by_cases h : blk a = r <;> simp [h]
 
-private lemma traceBilinForm_isRefl' : (Matrix.traceBilinForm (Fin D)).IsRefl := fun _ _ h ↦ by
-  rw [Matrix.traceBilinForm_apply, Matrix.trace_mul_comm]; exact h
-
-private lemma one_le_rank_of_ne_zero_rect {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ}
-    (hM : M ≠ 0) : 1 ≤ M.rank := by
-  by_contra h0
-  have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
-  apply hM; ext a j
-  have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
-    (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
-  simpa [Matrix.mulVec_single_one] using congrFun hz a
-
-private lemma conjTranspose_mem_orth_confSpan {ι : Type*} (K : ι → Mat)
-    {Z : Mat} (hZ : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) :
-    Zᴴ ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) := by
-  rw [LinearMap.BilinForm.mem_orthogonal_iff] at hZ ⊢
-  intro X hX
-  have hXh := hZ Xᴴ (conjTranspose_mem_confusabilitySpan K hX)
-  rw [Matrix.traceBilinForm_apply] at hXh ⊢
-  have hstar : (X * Zᴴ).trace = star ((Xᴴ * Z).trace) := by
-    rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul,
-      Matrix.conjTranspose_conjTranspose, Matrix.trace_mul_comm]
-  rw [hstar, hXh, star_zero]
-
 private lemma isPositivityImproving_rightMul_unitary {ι : Type*} [Fintype ι]
     (K : ι → Mat) (U : Matrix.unitaryGroup (Fin D) ℂ)
     (hPI : IsPositivityImproving (mapLM K)) :
@@ -152,61 +127,6 @@ private lemma mem_orth_confusabilitySpan_rightMul_unitary {ι : Type*}
     _ = ((U : Mat)ᴴ * (X * (U : Mat) * Z)).trace := Matrix.trace_mul_comm _ _
     _ = (((U : Mat)ᴴ * X * (U : Mat)) * Z).trace := by simp only [Matrix.mul_assoc]
     _ = 0 := h0
-
-private lemma not_hasKShotZeroErrorBit_zero' (E : Mat →ₗ[ℂ] Mat) :
-    ¬ HasKShotZeroErrorBit 0 E := by
-  rintro ⟨ρ₀, ρ₁, _, h0t, _, h1t, horth⟩
-  have hmap : ∀ X : Matrix (Fin 0 → Fin D) (Fin 0 → Fin D) ℂ,
-      tensorPowLinearMap E 0 X = X := fun X ↦ by
-    ext x y
-    have hx : x = default := Subsingleton.elim _ _
-    have hy : y = default := Subsingleton.elim _ _
-    subst hx hy
-    change (∑ a : Fin 0 → Fin D, ∑ b : Fin 0 → Fin D, X a b * 1) = X default default; simp
-  rw [hmap, hmap] at horth
-  have hmul : (ρ₀ * ρ₁).trace = ρ₀.trace * ρ₁.trace := by
-    simp [Matrix.trace, Matrix.diag, Matrix.mul_apply]
-  rw [hmul, h0t, h1t, mul_one] at horth; exact one_ne_zero horth
-
-private lemma succShot_trace_eq' {k : ℕ} (e : (Fin k → Fin D) ≃ Fin (D ^ k))
-    (φ ψ : (Fin (k + 1) → Fin D) → ℂ) (A : Mat) (M : Fin k → Mat) :
-    let Y : Matrix (Fin D) (Fin (D ^ k)) ℂ := Matrix.of fun a t ↦ φ (Fin.cons a (e.symm t))
-    let X : Matrix (Fin D) (Fin (D ^ k)) ℂ := Matrix.of fun c s ↦ ψ (Fin.cons c (e.symm s))
-    let B : Matrix (Fin (D ^ k)) (Fin (D ^ k)) ℂ :=
-      Matrix.of fun t s ↦ tensorPowMatrix M (e.symm t) (e.symm s)
-    (Yᴴ * A * X * Bᵀ).trace =
-      dotProduct (star φ) (tensorPowMatrix (Fin.cons A M) *ᵥ ψ) := by
-  intro Y X B
-  let eProd : Fin D × Fin (D ^ k) ≃ (Fin (k + 1) → Fin D) :=
-    { toFun := fun p ↦ Fin.cons p.1 (e.symm p.2)
-      invFun := fun x ↦ (x 0, e (Fin.tail x))
-      left_inv := fun ⟨a, t⟩ ↦ by simp [Fin.tail_cons]
-      right_inv := fun x ↦ by simp [Fin.cons_self_tail] }
-  rw [dotProduct, ← eProd.sum_comp, Fintype.sum_prod_type]
-  simp_rw [Matrix.mulVec, dotProduct, ← eProd.sum_comp, Fintype.sum_prod_type]
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    Matrix.transpose_apply, Matrix.of_apply, eProd, Equiv.coe_fn_mk, tensorPowMatrix_apply,
-    Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ, Pi.star_apply, Finset.sum_mul,
-    Finset.mul_sum, Y, X, B]
-  conv_rhs =>
-    rw [Finset.sum_comm]; arg 2; ext t; rw [Finset.sum_comm]; arg 2; ext c; rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun t _ ↦ ?_; rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun c _ ↦
-    Finset.sum_congr rfl fun s _ ↦ Finset.sum_congr rfl fun a _ ↦ by ring
-
-private lemma vecMulVec_trace_transpose_eq' {k : ℕ} (e : (Fin k → Fin D) ≃ Fin (D ^ k))
-    (u w : Fin (D ^ k) → ℂ) (M : Fin k → Mat) :
-    let B : Matrix (Fin (D ^ k)) (Fin (D ^ k)) ℂ :=
-      Matrix.of fun t s ↦ tensorPowMatrix M (e.symm t) (e.symm s)
-    (vecMulVec u w * Bᵀ).trace =
-      dotProduct (star fun b ↦ star (u (e b))) (tensorPowMatrix M *ᵥ fun d ↦ w (e d)) := by
-  intro B
-  rw [dotProduct, ← e.symm.sum_comp]
-  simp_rw [Matrix.mulVec, dotProduct, ← e.symm.sum_comp]
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
-    Matrix.of_apply, vecMulVec_apply, Pi.star_apply, star_star, Equiv.apply_symm_apply,
-    Finset.mul_sum, B]
-  refine Finset.sum_congr rfl fun t _ ↦ Finset.sum_congr rfl fun s _ ↦ by ring
 
 private lemma succShot_rank_arith {x y w : ℕ} (hxpos : 1 ≤ x) (hypos : 1 ≤ y)
     (hineq : x * y ≤ (x - 1) * (y - 1) + (x - 2) * (y - 2))
@@ -262,7 +182,7 @@ private lemma not_hasKShotZeroErrorBit_of_blockDiag_id {ι β : Type*} [Fintype 
     (k : ℕ) :
     ¬ HasKShotZeroErrorBit k (mapLM K) := by
   induction k with
-  | zero => exact not_hasKShotZeroErrorBit_zero' (mapLM K)
+  | zero => exact not_hasKShotZeroErrorBit_zero (mapLM K)
   | succ k ih =>
       intro hbit
       obtain ⟨φ, ψ, hφ, hψ, horth⟩ :=
@@ -284,7 +204,7 @@ private lemma not_hasKShotZeroErrorBit_of_blockDiag_id {ι β : Type*} [Fintype 
       let W₂ : Submodule ℂ Mat := W ⊓ LinearMap.range Ψ
       have hW₁_rank : ∀ Q ∈ W₁, Q ≠ 0 → 1 < Q.rank := by
         rintro _ ⟨A, hA, rfl⟩ hne; by_contra hle
-        have hpos : 1 ≤ (Φ A).rank := one_le_rank_of_ne_zero_rect hne
+        have hpos : 1 ≤ (Φ A).rank := one_le_rank_of_ne_zero hne
         obtain ⟨u, w, hu, hw, hQeq⟩ :=
           Matrix.exists_eq_vecMulVec_of_rank_eq_one (Φ A) (by omega)
         apply ih; rw [hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow]
@@ -292,10 +212,10 @@ private lemma not_hasKShotZeroErrorBit_of_blockDiag_id {ι β : Type*} [Fintype 
           fun h0 ↦ hu <| funext fun t ↦ by simpa using congrFun h0 (e.symm t),
           fun h0 ↦ hw <| funext fun s ↦ by simpa using congrFun h0 (e.symm s),
           fun M hM ↦ ?_⟩
-        rw [← vecMulVec_trace_transpose_eq' e u w M, ← hQeq]
+        rw [← vecMulVec_trace_transpose_eq e u w M, ← hQeq]
         change (Yᴴ * A * X *
           (Matrix.of fun t s ↦ tensorPowMatrix M (e.symm t) (e.symm s))ᵀ).trace = 0
-        rw [succShot_trace_eq' e φ ψ A M]; exact horth (Fin.cons A M) (Fin.cases hA hM)
+        rw [succShot_trace_eq e φ ψ A M]; exact horth (Fin.cons A M) (Fin.cases hA hM)
       have hΦ_single : ∀ a b : Fin D,
           Φ (Matrix.single a b (1 : ℂ)) =
             vecMulVec (fun t ↦ star (Y a t)) (fun s ↦ X b s) := fun a b ↦ by
@@ -318,7 +238,7 @@ private lemma not_hasKShotZeroErrorBit_of_blockDiag_id {ι β : Type*} [Fintype 
           Matrix.single a b (1 : ℂ) ∈ S := by
         intro a b hab
         rw [← LinearMap.BilinForm.orthogonal_orthogonal Matrix.traceBilinForm_nondegenerate
-          traceBilinForm_isRefl' S, LinearMap.BilinForm.mem_orthogonal_iff]
+          traceBilinForm_isRefl S, LinearMap.BilinForm.mem_orthogonal_iff]
         intro Z hZ
         rw [Matrix.traceBilinForm_apply, Matrix.trace_mul_single, MulOpposite.op_one, one_smul]
         exact hdiag Z hZ b a hab.symm
@@ -355,7 +275,7 @@ private lemma not_hasKShotZeroErrorBit_of_blockDiag_id {ι β : Type*} [Fintype 
           Matrix.single a₀ b₀ (1 : ℂ) - Matrix.single (σ a₀').val (σ b₀').val (1 : ℂ)
         have hAS : A ∈ S := by
           rw [← LinearMap.BilinForm.orthogonal_orthogonal Matrix.traceBilinForm_nondegenerate
-            traceBilinForm_isRefl' S, LinearMap.BilinForm.mem_orthogonal_iff]
+            traceBilinForm_isRefl S, LinearMap.BilinForm.mem_orthogonal_iff]
           intro Z hZ
           rw [Matrix.traceBilinForm_apply, Matrix.mul_sub, trace_sub,
             Matrix.trace_mul_single, Matrix.trace_mul_single]
@@ -401,8 +321,8 @@ private lemma not_hasKShotZeroErrorBit_of_blockDiag_id {ι β : Type*} [Fintype 
                 ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZW)
               omega
           rwa [Matrix.rank_conjTranspose] at h
-        obtain ⟨hmax5, hw9⟩ := succShot_rank_arith (one_le_rank_of_ne_zero_rect hXne)
-          (one_le_rank_of_ne_zero_rect hYne) (by omega) (w := Module.finrank ℂ W₂) (by omega)
+        obtain ⟨hmax5, hw9⟩ := succShot_rank_arith (one_le_rank_of_ne_zero hXne)
+          (one_le_rank_of_ne_zero hYne) (by omega) (w := Module.finrank ℂ W₂) (by omega)
         rcases hsmall_or_dim with hcard4 | hdim8
         · have hXle : X.rank ≤ 4 := by
             rw [← hP₀X]
@@ -625,7 +545,8 @@ theorem not_hasRegularizedZeroErrorCapacity_of_invariant_subspace_eq_six
     · have hZmem : Z ∈ (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K) :=
         (LinearMap.BilinForm.mem_orthogonal_iff).mpr hZ
       have hZh : ∀ X ∈ confusabilitySpan K, (X * Zᴴ).trace = 0 :=
-        (LinearMap.BilinForm.mem_orthogonal_iff).mp (conjTranspose_mem_orth_confSpan K hZmem)
+        (LinearMap.BilinForm.mem_orthogonal_iff).mp
+        (conjTranspose_mem_orthogonal_confusabilitySpan K hZmem)
       have h0 := hblock_zero Zᴴ hZh b a hb ha
       have hconj_ent : (Umᴴ * Z * Um) a b = star ((Umᴴ * Zᴴ * Um) b a) := by
         have h1 : (Umᴴ * Z * Um) = (Umᴴ * Zᴴ * Um)ᴴ := by
@@ -797,7 +718,8 @@ theorem not_hasRegularizedZeroErrorCapacity_of_commute_orth_of_isPositivityImpro
   have hZmem : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) :=
     (LinearMap.BilinForm.mem_orthogonal_iff).mpr hZ
   have hZh : ∀ X ∈ confusabilitySpan K, (X * Zᴴ).trace = 0 :=
-    (LinearMap.BilinForm.mem_orthogonal_iff).mp (conjTranspose_mem_orth_confSpan K hZmem)
+    (LinearMap.BilinForm.mem_orthogonal_iff).mp
+      (conjTranspose_mem_orthogonal_confusabilitySpan K hZmem)
   let H₁ : Mat := Z + Zᴴ
   let H₂ : Mat := Complex.I • (Z - Zᴴ)
   have hH₁F : H₁ ∈ F := ⟨by simp [Matrix.IsHermitian, H₁, add_comm], fun X hX ↦ by

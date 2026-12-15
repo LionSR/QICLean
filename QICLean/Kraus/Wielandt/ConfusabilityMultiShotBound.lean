@@ -89,66 +89,6 @@ variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
-private lemma not_hasKShotZeroErrorBit_zero (E : Mat →ₗ[ℂ] Mat) :
-    ¬ HasKShotZeroErrorBit 0 E := by
-  rintro ⟨ρ₀, ρ₁, _, h0t, _, h1t, horth⟩
-  have hmap : ∀ X : Matrix (Fin 0 → Fin D) (Fin 0 → Fin D) ℂ,
-      tensorPowLinearMap E 0 X = X := fun X ↦ by
-    ext x y
-    have hx : x = default := Subsingleton.elim _ _
-    have hy : y = default := Subsingleton.elim _ _
-    subst hx hy
-    change (∑ a : Fin 0 → Fin D, ∑ b : Fin 0 → Fin D, X a b * 1) = X default default
-    simp
-  rw [hmap, hmap] at horth
-  have hmul : (ρ₀ * ρ₁).trace = ρ₀.trace * ρ₁.trace := by
-    simp [Matrix.trace, Matrix.diag, Matrix.mul_apply]
-  rw [hmul, h0t, h1t, mul_one] at horth
-  exact one_ne_zero horth
-
-private lemma succShot_trace_eq {k : ℕ} (e : (Fin k → Fin D) ≃ Fin (D ^ k))
-    (φ ψ : (Fin (k + 1) → Fin D) → ℂ) (A : Mat) (M : Fin k → Mat) :
-    let Y : Matrix (Fin D) (Fin (D ^ k)) ℂ := Matrix.of fun a t ↦ φ (Fin.cons a (e.symm t))
-    let X : Matrix (Fin D) (Fin (D ^ k)) ℂ := Matrix.of fun c s ↦ ψ (Fin.cons c (e.symm s))
-    let B : Matrix (Fin (D ^ k)) (Fin (D ^ k)) ℂ :=
-      Matrix.of fun t s ↦ tensorPowMatrix M (e.symm t) (e.symm s)
-    (Yᴴ * A * X * Bᵀ).trace =
-      dotProduct (star φ) (tensorPowMatrix (Fin.cons A M) *ᵥ ψ) := by
-  intro Y X B
-  let eProd : Fin D × Fin (D ^ k) ≃ (Fin (k + 1) → Fin D) :=
-    { toFun := fun p ↦ Fin.cons p.1 (e.symm p.2)
-      invFun := fun x ↦ (x 0, e (Fin.tail x))
-      left_inv := fun ⟨a, t⟩ ↦ by simp [Fin.tail_cons]
-      right_inv := fun x ↦ by simp [Fin.cons_self_tail] }
-  rw [dotProduct, ← eProd.sum_comp, Fintype.sum_prod_type]
-  simp_rw [Matrix.mulVec, dotProduct, ← eProd.sum_comp, Fintype.sum_prod_type]
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    Matrix.transpose_apply, Matrix.of_apply, eProd, Equiv.coe_fn_mk, tensorPowMatrix_apply,
-    Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ, Pi.star_apply, Finset.sum_mul,
-    Finset.mul_sum, Y, X, B]
-  conv_rhs =>
-    rw [Finset.sum_comm]
-    arg 2; ext t; rw [Finset.sum_comm]
-    arg 2; ext c; rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun t _ ↦ ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun c _ ↦ ?_
-  refine Finset.sum_congr rfl fun s _ ↦ Finset.sum_congr rfl fun a _ ↦ by ring
-
-private lemma vecMulVec_trace_transpose_eq {k : ℕ} (e : (Fin k → Fin D) ≃ Fin (D ^ k))
-    (u w : Fin (D ^ k) → ℂ) (M : Fin k → Mat) :
-    let B : Matrix (Fin (D ^ k)) (Fin (D ^ k)) ℂ :=
-      Matrix.of fun t s ↦ tensorPowMatrix M (e.symm t) (e.symm s)
-    (vecMulVec u w * Bᵀ).trace =
-      dotProduct (star fun b ↦ star (u (e b))) (tensorPowMatrix M *ᵥ fun d ↦ w (e d)) := by
-  intro B
-  rw [dotProduct, ← e.symm.sum_comp]
-  simp_rw [Matrix.mulVec, dotProduct, ← e.symm.sum_comp]
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
-    Matrix.of_apply, vecMulVec_apply, Pi.star_apply, star_star, Equiv.apply_symm_apply,
-    Finset.mul_sum, B]
-  refine Finset.sum_congr rfl fun t _ ↦ Finset.sum_congr rfl fun s _ ↦ by ring
-
 private lemma rank_arithmetic_of_succShot_ineq {x y w : ℕ}
     (hxpos : 1 ≤ x) (hypos : 1 ≤ y)
     (hineq : x * y ≤ (x - 1) * (y - 1) + (x - 2) * (y - 2))

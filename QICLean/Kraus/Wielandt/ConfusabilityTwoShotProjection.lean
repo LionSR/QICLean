@@ -39,15 +39,6 @@ local notation "Mat8" => Matrix (Fin 8) (Fin 8) ℂ
 
 /-! ### Two-shot support and kernel preliminaries -/
 
-private lemma one_le_rank_of_ne_zero_tp {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ}
-    (hM : M ≠ 0) : 1 ≤ M.rank := by
-  by_contra h0; have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
-  exact hM <| Matrix.ext fun a j ↦ by
-    have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
-      (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
-    simpa [mulVec_single_one] using congrFun hz a
-
 private lemma rank_one_sub_idem_tp {P : Mat} (hPidem : P * P = P) : (1 - P).rank = D - P.rank := by
   have hrange : LinearMap.range (1 - P).mulVecLin = LinearMap.ker P.mulVecLin := by
     ext v; exact ⟨by rintro ⟨w, rfl⟩; simp [mulVec_sub, mulVec_mulVec, hPidem],
@@ -56,14 +47,6 @@ private lemma rank_one_sub_idem_tp {P : Mat} (hPidem : P * P = P) : (1 - P).rank
   rw [Module.finrank_pi, Fintype.card_fin] at hrn
   rw [← Matrix.finrank_range_mulVecLin (1 - P), ← Matrix.finrank_range_mulVecLin P, hrange]
   omega
-
-private lemma finrank_orth_add_confSpan_tp {ι : Type*} (K : ι → Mat) :
-    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
-      Module.finrank ℂ (confusabilitySpan K) = D ^ 2 := by
-  have h1 := LinearMap.BilinForm.finrank_orthogonal
-    (Matrix.traceBilinForm_nondegenerate (n := Fin D)) (confusabilitySpan K)
-  have h2 : Module.finrank ℂ Mat = D ^ 2 := by rw [Module.finrank_matrix]; simp [sq]
-  have h3 := Submodule.finrank_le (confusabilitySpan K); omega
 
 private lemma finrank_eq_of_conjLinearEquiv_tp {E F : Type*} [AddCommGroup E] [AddCommGroup F]
     [Module ℂ E] [Module ℂ F] [FiniteDimensional ℂ E] [FiniteDimensional ℂ F]
@@ -120,19 +103,6 @@ private lemma rank_mul_eq_of_range_eq_tp {B P X : Mat}
   rw [← Matrix.finrank_range_mulVecLin (B * X), ← Matrix.finrank_range_mulVecLin (B * P),
     Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.range_comp, LinearMap.range_comp,
     hPrange]
-
-private lemma exists_reshaped_twoShot_ortho_tp {ι : Type*} [Fintype ι]
-    (K : ι → Mat) (hbit : HasKShotZeroErrorBit 2 (mapLM K)) :
-    ∃ X Y : Mat, X ≠ 0 ∧ Y ≠ 0 ∧
-      ∀ A ∈ confusabilitySpan K, ∀ B ∈ confusabilitySpan K, (Yᴴ * A * X * Bᵀ).trace = 0 := by
-  obtain ⟨φ, ψ, hφ, hψ, horth⟩ :=
-    (hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow K 2).mp hbit
-  have hne : ∀ f : (Fin 2 → Fin D) → ℂ, f ≠ 0 → (Matrix.of fun a b ↦ f ![a, b]) ≠ 0 :=
-    fun f hf h0 ↦ hf <| funext fun x ↦ by
-      rw [show x = ![x 0, x 1] by ext j; fin_cases j <;> rfl]; exact congrFun (congrFun h0 _) _
-  exact ⟨Matrix.of fun c d ↦ ψ ![c, d], Matrix.of fun a b ↦ φ ![a, b], hne ψ hψ, hne φ hφ,
-    fun A hA B hB ↦ (twoShot_trace_eq φ ψ A B).trans (horth ![A, B] fun j ↦ by
-      fin_cases j <;> simpa)⟩
 
 private lemma hasKShotZeroErrorBit_two_of_ortho_tp {ι : Type*} [Fintype ι]
     (K : ι → Mat) {X Y : Mat} (hXne : X ≠ 0) (hYne : Y ≠ 0)
@@ -334,7 +304,7 @@ theorem finrank_projSupportedSubmodule_le_twentyFour_of_le_fifteen_of_rank_eq_se
   have h7D : 7 ≤ D := hP7 ▸ rank_le_height P
   obtain ⟨B, hB, hBPne, hBPle⟩ := exists_mem_wordSpan_one_mul_proj_rank_le K hPI (P := P) (r := 5)
     (by omega) (by rw [hP7]; omega)
-  have hBPpos := one_le_rank_of_ne_zero_tp hBPne
+  have hBPpos := one_le_rank_of_ne_zero hBPne
   have hle := finrank_projSupportedSubmodule_le_of_mem_wordSpan_one K hPI P hB
   rw [hP7] at hle; omega
 
@@ -344,7 +314,7 @@ private lemma not_hasKShotZeroErrorBit_two_of_codim_le_thirtyOne_of_rank7_sel {�
     (hsel : ∀ P : Mat, Pᴴ = P → P * P = P → P.rank = 7 →
       ∃ B ∈ wordSpan K 1, B * P ≠ 0 ∧ (B * P).rank ≤ 5) :
     ¬ HasKShotZeroErrorBit 2 (mapLM K) := by
-  have hadd := finrank_orth_add_confSpan_tp K
+  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
   have hW31 : Module.finrank ℂ
       ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) ≤ 31 := by omega
   have hcore : ∀ X Y : Mat, X ≠ 0 → Y ≠ 0 → X.rank ≤ Y.rank →
@@ -375,7 +345,7 @@ private lemma not_hasKShotZeroErrorBit_two_of_codim_le_thirtyOne_of_rank7_sel {�
         exists_orthProj_onto_submodule (LinearMap.range A.mulVecLin)
       have hP7 := hPrank.trans ((Matrix.finrank_range_mulVecLin A).trans hA7)
       obtain ⟨C, hC, hCPne, hCPle⟩ := hsel P hPh hPidem hP7
-      have hCPpos := one_le_rank_of_ne_zero_tp hCPne
+      have hCPpos := one_le_rank_of_ne_zero hCPne
       refine ⟨fun hB7 ↦ ?_, ?_⟩
       · have hle := finrank_inf_range_rectTwoSidedMul_le_of_mem_wordSpan_one K hPI A B hC
         rw [hA7, hB7, rank_mul_eq_of_range_eq_tp hPrange] at hle; omega
@@ -387,7 +357,7 @@ private lemma not_hasKShotZeroErrorBit_two_of_codim_le_thirtyOne_of_rank7_sel {�
     by_cases hY7 : Y.rank = 7
     · have := h1.1 (by rwa [rank_transpose]); have := h2.1 hY7; rw [hX7, hY7] at hsum; omega
     · have := h1.2; have := h2.2; rw [hX7] at hsum; omega
-  intro hbit; obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho_tp K hbit
+  intro hbit; obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho K hbit
   rcases le_total X.rank Y.rank with hXY | hYX
   · exact hcore X Y hXne hYne hXY horth
   · exact hcore Y X hYne hXne hYX (twoShot_ortho_swap_tp K horth)
@@ -511,8 +481,8 @@ theorem two_lt_rank_mul_wordSpan_one_of_twoShot_eq_eight {ι : Type*} [Fintype �
     {P' : Mat8} (hP'h : P'ᴴ = P') (hP'idem : P' * P' = P') (hP'4 : P'.rank = 4)
     (hKne : (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat8) ≠ ⊥)
     {C : Mat8} (hC : C ∈ wordSpan K 1) (hP'Cne : P' * C ≠ 0) : 2 < (P' * C).rank := by
-  by_contra hle; have hP'Cpos := one_le_rank_of_ne_zero_tp hP'Cne
-  obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho_tp K hbit
+  by_contra hle; have hP'Cpos := one_le_rank_of_ne_zero hP'Cne
+  obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho K hbit
   obtain ⟨hX8, _⟩ := rank_eq_eight_of_twoShot_ortho_of_eq_eight K hPI hXne hYne horth
   have hWX31 :=
     (finrank_orth_twoCopyOutputSupport_bounds_of_twoShot_eq_eight K hPI hXne hYne horth).1
@@ -538,7 +508,7 @@ theorem two_lt_rank_mul_wordSpan_one_of_twoShot_eq_eight {ι : Type*} [Fintype �
       (U := WX.map (LinearMap.mulLeft ℂ RF))
       (by rintro _ ⟨M, _, rfl⟩; exact ⟨M, by simp [rectTwoSidedMul]⟩)
       (by rintro _ ⟨M, hMW, rfl⟩ hne; by_contra hle1
-          have hpos : 1 ≤ (RF * M).rank := one_le_rank_of_ne_zero_tp hne
+          have hpos : 1 ≤ (RF * M).rank := one_le_rank_of_ne_zero hne
           change ¬ 1 < (RF * M).rank at hle1
           obtain ⟨u, w, hu, hw, hEq⟩ :=
             Matrix.exists_eq_vecMulVec_of_rank_eq_one (RF * M) (by omega)
