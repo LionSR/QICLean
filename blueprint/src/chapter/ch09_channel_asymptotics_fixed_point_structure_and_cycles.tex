@@ -426,14 +426,24 @@ support projection.
 
 \begin{proof}
     \leanok
-    \uses{thm:maximalSupport_of_maximalRank, thm:compression_on_support_posDef}
+    \uses{thm:maximalSupport_of_maximalRank}
     By Theorem~\ref{thm:maximalSupport_of_maximalRank}, every fixed point
-    $X$ of $T$ satisfies $QXQ=X$ for the support projection $Q$ of $\rho$.
-    Compressing to $\supp(\rho)$ via an isometry $V$ with $V^\dagger V=\Id$
-    and $VV^\dagger=Q$ gives a positive definite compression
-    $\sigma=V^\dagger\rho V$ by Theorem~\ref{thm:compression_on_support_posDef}.
-    Setting $Y=V(\sqrt{\sigma}^{-1}(V^\dagger XV)\sqrt{\sigma}^{-1})V^\dagger$
-    produces a corner-supported $Y$ with $\sqrt{\rho}\,Y\sqrt{\rho}=QXQ=X$.
+    $X$ of $T$ is supported on the corner $Q\MN{D}Q$, i.e., $QXQ=X$ where
+    $Q$ is the support projection of $\rho$. Let $\rho^{+-1/2}$ be the
+    functional-calculus inverse square root of $\rho$ extended by zero on
+    $\ker(\rho)$, which satisfies $Q\rho^{+-1/2}=\rho^{+-1/2}=\rho^{+-1/2}Q$
+    and $\sqrt{\rho}\,\rho^{+-1/2}=Q=\rho^{+-1/2}\sqrt{\rho}$. Setting
+    \begin{align}
+        Y & = \rho^{+-1/2}\,X\,\rho^{+-1/2}
+        \notag
+    \end{align}
+    directly in $\MN{D}$ gives a corner-supported matrix ($QYQ=Y$) with
+    \begin{align}
+        \sqrt{\rho}\,Y\,\sqrt{\rho}
+          & = (\sqrt{\rho}\,\rho^{+-1/2})\,X\,(\rho^{+-1/2}\sqrt{\rho})
+          = QXQ = X.
+        \notag
+    \end{align}
 \end{proof}
 
 At every fixed point $\rho$ of maximum rank, with the inverse square root

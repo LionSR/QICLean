@@ -31,13 +31,26 @@
 
 \begin{proof}\leanok
     \uses{lem:posDef_weighted_trace_faithful, thm:abstract_md_characterization}
-    Positivity gives $E(X^\dagger)=E(X)^\dagger$ for every fixed point $X$.
-    The trace-pairing identity with $E^*(\rho)=\rho$ shows that the
-    non-negative Schwarz gaps for both $X$ and $X^\dagger$ have zero
-    $\rho$-weighted trace and therefore vanish by
-    Lemma~\ref{lem:posDef_weighted_trace_faithful}, so
+    Positivity gives $E(X^\dagger)=E(X)^\dagger=X^\dagger$ for every fixed
+    point $X$, and the Schwarz inequality makes the gap
+    $\Delta_X=E(X^\dagger X)-E(X^\dagger)E(X)=E(X^\dagger X)-X^\dagger X$
+    positive semidefinite. Since $E^*(\rho)=\rho$, the trace-pairing
+    identity gives
+    \begin{align}
+        \tr(\rho\,\Delta_X)
+         & = \tr\!\left(\rho\,E(X^\dagger X)\right)
+             - \tr\!\left(\rho\,X^\dagger X\right)
+           = \tr\!\left(E^*(\rho)\,X^\dagger X\right)
+             - \tr\!\left(\rho\,X^\dagger X\right)
+           = 0.
+        \notag
+    \end{align}
+    Lemma~\ref{lem:posDef_weighted_trace_faithful} therefore forces
+    $\Delta_X=0$, i.e., $E(X^\dagger X)=E(X)^\dagger E(X)$. Replacing $X$
+    by the fixed point $X^\dagger$ gives the symmetric equality
+    $E(XX^\dagger)=E(X)E(X)^\dagger$, so
     Theorem~\ref{thm:abstract_md_characterization} places $X$ in the
-    multiplicative domain.
+    multiplicative domain of $E$.
 \end{proof}
 
 \begin{theorem}[Fixed-point algebra after choosing a faithful invariant weight]
