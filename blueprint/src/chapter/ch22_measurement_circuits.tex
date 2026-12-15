@@ -1356,11 +1356,12 @@ $N$ in asymptotic phase equivalence.
 
 \begin{definition}[Sitewise product-LOCC channels, adaptive measurement chains, and control-selected gadgets]
     \label{def:qccc_site_product_locc_and_chain}
-    \lean{QuantumCircuit.hadamard2, QuantumCircuit.ketProd, QuantumCircuit.prodChannel,
+    \lean{QuantumCircuit.prodChannel,
         QuantumCircuit.IsSiteProductLOCC, QuantumCircuit.OutputsAt,
         QuantumCircuit.chainKet, QuantumCircuit.RealizesChain, QuantumCircuit.ctrlMap}
     \leanok
-    \uses{def:qccc_protocol, def:port_bounded_adaptive}
+    \uses{def:qccc_protocol, def:port_bounded_adaptive, def:qft_gates,
+        def:siteconfig_product_vector}
     Let $N\in\N$, and let $H_2 = 2^{-1/2}\begin{pmatrix}1 & 1\\ 1 & -1\end{pmatrix}$ denote the
     single-qubit Hadamard matrix.
     \begin{enumerate}
@@ -1402,13 +1403,13 @@ $N$ in asymptotic phase equivalence.
 
 \begin{lemma}[Qubit no-information-gain criterion and closure of sitewise product-LOCC channels]
     \label{lem:qccc_locc_no_info_gain_and_properties}
-    \lean{QuantumCircuit.hadamard2_conjTranspose, QuantumCircuit.hadamard2_mul_self,
+    \lean{QuantumCircuit.Qubit.hadamard_conjTranspose, QuantumCircuit.Qubit.hadamard_mul_self,
         QuantumCircuit.star_mulVec_dotProduct, QuantumCircuit.conjTranspose_mul_self_eq_smul_one,
         QuantumCircuit.singleKrausMap_vecMulVec, QuantumCircuit.isKrausCPTP_vecMulVec_diag,
         QuantumCircuit.eq_zero_of_sum_isKrausCPTP_vecMulVec_diag,
         QuantumCircuit.dotProduct_eq_zero_of_disjoint_support,
-        QuantumCircuit.vecMulVec_ketProd, QuantumCircuit.star_ketProd_dotProduct,
-        QuantumCircuit.piKronecker_mulVec_ketProd, QuantumCircuit.placeSingleSite_mulVec_ketProd,
+        QuantumCircuit.vecMulVec_productVector, QuantumCircuit.star_productVector_dotProduct,
+        QuantumCircuit.placeSingleSite_mulVec_productVector,
         QuantumCircuit.isometry_mulVec_norm, QuantumCircuit.exists_kraus_apply_pos,
         QuantumCircuit.star_invSqrt_smul_dotProduct,
         QuantumCircuit.IsSiteProductLOCC.isKrausCPTP, QuantumCircuit.IsSiteProductLOCC.comp,
@@ -1445,7 +1446,7 @@ $N$ in asymptotic phase equivalence.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:qccc_site_product_locc_and_chain}
+    \uses{def:qccc_site_product_locc_and_chain, lem:siteconfig_product_vector_action}
     For~(1), writing $P = K^\dagger K$ (which is Hermitian positive semidefinite),
     $P_{0,1}=0$ implies $P_{1,0}=0$, and then
     $(H_2^\dagger P H_2)_{0,1} = \frac{1}{2}(P_{0,0}-P_{1,1}) = 0$ forces $P_{0,0}=P_{1,1}=c\ge 0$,

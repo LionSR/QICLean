@@ -663,15 +663,15 @@ theorem IsQCccProtocol.bellState_approx_bound_portRing {N W B d k ℓ : ℕ}
     hdim.mono (Finset.subset_compl_iff_disjoint_left.mpr hD) le_rfl
   exact_mod_cast bellState_approx_bound_of_circuit hN c hcTP a b herr (R := d ^ (4 * k * ℓ))
     fun p ↦ by
-      rw [← intervalSites_zero N 1]
+      rw [← interval_zero_eq_prefixSites N 1]
       calc
-        cutRank (siteCut (intervalSites N 0 1) W) (c.kraus KrausGate.ev p *ᵥ _)
-          ≤ d ^ (4 * c.depth) * cutRank (siteCut (intervalSites N 0 1) W) _ :=
+        cutRank (siteCut (interval N 0 1) W) (c.kraus KrausGate.ev p *ᵥ _)
+          ≤ d ^ (4 * c.depth) * cutRank (siteCut (interval N 0 1) W) _ :=
             c.cutRank_kraus_mulVec_le_portRing KrausGate.ev hdim_port 0 1 p _
         _ ≤ d ^ (4 * k * ℓ) * 1 := by
             refine Nat.mul_le_mul (Nat.pow_le_pow_right NeZero.one_le ?_) ?_
             · rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left 4 hdepth
-            · rw [intervalSites_zero]; exact cutRank_basisInclusion_single_le_one a
+            · rw [interval_zero_eq_prefixSites]; exact cutRank_basisInclusion_single_le_one a
         _ = d ^ (4 * k * ℓ) := Nat.mul_one _
 
 /-- **Approximate multi-block `QCcc` depth lower bound on `portChain`:**

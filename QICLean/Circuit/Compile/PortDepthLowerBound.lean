@@ -697,7 +697,7 @@ theorem IsUnitaryDilation.bellState_approx_bound_portRing {N W B d T : ℕ}
     (1 - 2 * ε) * (B : ℝ) ≤ (d : ℝ) ^ (4 * T) := by
   exact_mod_cast bellState_approx_bound_of_cutRank hN hΦ' a b herr (R := d ^ (4 * T))
     fun c hB' hd p v ↦ by
-      rw [← intervalSites_zero N 1]
+      rw [← interval_zero_eq_prefixSites N 1]
       exact (c.cutRank_kraus_mulVec_le_portRing KrausGate.ev
           (hB'.mono (Finset.subset_compl_iff_disjoint_left.mpr hD) le_rfl) 0 1 p v).trans
         (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right NeZero.one_le (by omega)))

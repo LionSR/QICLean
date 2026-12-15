@@ -37,20 +37,20 @@ theorem not_realizesChain_id {N : ℕ} {Y : Fin N → Type}
     (hR : RealizesChain (LinearMap.id : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] _)
       out zbit sHead tail) : False := by
   have hmarg : ∀ (v : ∀ s : Fin N, Y s → ℂ) (hv : ∀ s, star (v s) ⬝ᵥ v s = 1)
-      (b : Fin 2), OutputsAt LinearMap.id (ketProd v) out (zbit out b) →
+      (b : Fin 2), OutputsAt LinearMap.id (productVector v) out (zbit out b) →
       Complex.normSq (v out (zbit out b)) = 1 := fun v hv b hout ↦ by
-    have htot : ∑ z : Config Y, (vecMulVec (ketProd v) (star (ketProd v))) z z = 1 := by
-      have h : ∑ z : Config Y, (vecMulVec (ketProd v) (star (ketProd v))) z z =
-          star (ketProd v) ⬝ᵥ ketProd v :=
+    have htot : ∑ z : Config Y, (vecMulVec (productVector v) (star (productVector v))) z z = 1 := by
+      have h : ∑ z : Config Y, (vecMulVec (productVector v) (star (productVector v))) z z =
+          star (productVector v) ⬝ᵥ productVector v :=
         Finset.sum_congr rfl fun z _ ↦ by simp [vecMulVec_apply, mul_comm]
-      rw [h, star_ketProd_dotProduct]
+      rw [h, star_productVector_dotProduct]
       exact Finset.prod_eq_one fun s _ ↦ hv s
-    have hsplit : ∑ z : Config Y, (vecMulVec (ketProd v) (star (ketProd v))) z z =
+    have hsplit : ∑ z : Config Y, (vecMulVec (productVector v) (star (productVector v))) z z =
         (v out (zbit out b) * star (v out (zbit out b))) *
           ∏ s ∈ Finset.univ.erase out, (star (v s) ⬝ᵥ v s) := by
       rw [← Finset.sum_filter_add_sum_filter_not (p := fun z : Config Y ↦ z out = zbit out b)]
       have hflt0 : ∑ z ∈ Finset.univ.filter (fun z : Config Y ↦ ¬ z out = zbit out b),
-          vecMulVec (ketProd v) (star (ketProd v)) z z = 0 :=
+          vecMulVec (productVector v) (star (productVector v)) z z = 0 :=
         Finset.sum_eq_zero fun z hz ↦ by
           simpa only [LinearMap.id_apply] using hout z (Finset.mem_filter.mp hz).2
       rw [hflt0, add_zero]
@@ -72,10 +72,10 @@ theorem not_realizesChain_id {N : ℕ} {Y : Fin N → Type}
           · simp [e, hs]⟩, fun ⟨r, hr⟩ ↦ by rw [← hr, hemb_eq]; simp [e]⟩
       rw [hflt, Finset.sum_map]
       have hterm : ∀ r : (s : {j // j ≠ out}) → Y s.val,
-          vecMulVec (ketProd v) (star (ketProd v)) (emb r) (emb r) =
+          vecMulVec (productVector v) (star (productVector v)) (emb r) (emb r) =
           (v out (zbit out b) * star (v out (zbit out b))) *
             ∏ s : {j // j ≠ out}, (star (v s.val (r s)) * v s.val (r s)) := fun r ↦ by
-        rw [hemb_eq, vecMulVec_ketProd, piKronecker_apply,
+        rw [hemb_eq, vecMulVec_productVector, piKronecker_apply,
           ← Finset.mul_prod_erase _ _ (Finset.mem_univ out)]
         simp only [e, Equiv.piSplitAt_symm_apply, ↓reduceDIte, vecMulVec_apply, Pi.star_apply]
         congr 1; rw [← Finset.prod_coe_sort (Finset.univ.erase out)]
@@ -168,11 +168,11 @@ def RealizesChain.of_chainKet_outputs {N : ℕ} {Y Y' Z : Fin N → Type}
     · rw [dite_eq_left hj] at h ⊢; exact hlift 1 _ tail[j] _ h
     · rw [dite_eq_right hj] at h ⊢; exact hlift 0 _ tail[j] _ h
 
-private theorem ketProd_tail_Z_eq {N : ℕ} {Y : Fin N → Type}
+private theorem productVector_tail_Z_eq {N : ℕ} {Y : Fin N → Type}
     {sHead : Fin N} {tail : List (Fin N)} (hnd : (sHead :: tail).Nodup)
     (φ_bg : ∀ s, Y s → ℂ) (v0 v1 : Y sHead → ℂ) (V : ∀ s, Matrix (Y s) (Fin 2) ℂ)
     (j : Fin tail.length) (x : Fin 2) :
-    (ketProd fun t ↦ if h : t = tail[j] then h ▸ (V tail[j] *ᵥ Pi.single x 1)
+    (productVector fun t ↦ if h : t = tail[j] then h ▸ (V tail[j] *ᵥ Pi.single x 1)
       else if h' : t = sHead then h' ▸ v0
       else if t ∈ tail then V t *ᵥ Pi.single 0 1 else φ_bg t) =
     chainKet sHead tail φ_bg v0 v1 V 0
@@ -190,11 +190,12 @@ private theorem ketProd_tail_Z_eq {N : ℕ} {Y : Fin N → Type}
       · rw [ite_eq_left htm, ite_eq_left htm, ite_eq_right ht]
       · rw [ite_eq_right htm, ite_eq_right htm]
 
-private theorem ketProd_tail_X_eq {N : ℕ} {Y : Fin N → Type}
+private theorem productVector_tail_X_eq {N : ℕ} {Y : Fin N → Type}
     {sHead : Fin N} {tail : List (Fin N)} (hnd : (sHead :: tail).Nodup)
     (φ_bg : ∀ s, Y s → ℂ) (v0 v1 : Y sHead → ℂ) (V : ∀ s, Matrix (Y s) (Fin 2) ℂ)
     (j : Fin tail.length) (x : Fin 2) :
-    (ketProd fun t ↦ if h : t = tail[j] then h ▸ (V tail[j] *ᵥ (hadamard2 *ᵥ Pi.single x 1))
+    (productVector fun t ↦
+      if h : t = tail[j] then h ▸ (V tail[j] *ᵥ (Qubit.hadamard *ᵥ Pi.single x 1))
       else if _hj : j.val = 0 then
         (if h' : t = sHead then h' ▸ v1 else if t ∈ tail then V t *ᵥ Pi.single 0 1 else φ_bg t)
       else
@@ -204,10 +205,10 @@ private theorem ketProd_tail_X_eq {N : ℕ} {Y : Fin N → Type}
           else φ_bg t)) =
     (if hj : j.val = 0 then
       chainKet sHead tail φ_bg v0 v1 V 1
-        (fun s ↦ if s = tail[j] then hadamard2 *ᵥ Pi.single x 1 else Pi.single 0 1)
+        (fun s ↦ if s = tail[j] then Qubit.hadamard *ᵥ Pi.single x 1 else Pi.single 0 1)
     else
       chainKet sHead tail φ_bg v0 v1 V 0
-        (fun s ↦ if s = tail[j] then hadamard2 *ᵥ Pi.single x 1
+        (fun s ↦ if s = tail[j] then Qubit.hadamard *ᵥ Pi.single x 1
           else if s = tail[j.val - 1]'(by omega) then Pi.single 1 1
           else Pi.single 0 1)) := by
   have hmem : tail[j] ∈ tail := List.getElem_mem j.isLt
@@ -346,9 +347,9 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
                 (fun t ↦ (K t).op (fZ t)) (fun t ↦ (K t).op (fX t))
                 (by rw [hfZ_j]) (by rw [hfX_j]) (hR.V tail[j]) wZ wX hfZ_pos hfX_pos
                 (fun x ↦ by
-                  rw [ketProd_tail_Z_eq hR.hnodup]; exact hterm_out _ _ _ fZ (hR.site_Z j x))
+                  rw [productVector_tail_Z_eq hR.hnodup]; exact hterm_out _ _ _ fZ (hR.site_Z j x))
                 (fun x ↦ by
-                  rw [ketProd_tail_X_eq hR.hnodup]; exact hterm_out _ _ _ fX (hR.site_X j x))
+                  rw [productVector_tail_X_eq hR.hnodup]; exact hterm_out _ _ _ fX (hR.site_X j x))
           obtain ⟨k, c, hc, heq⟩ := hiso; exact ⟨k, c, fun _ ↦ ⟨hc, heq⟩⟩
         · exact ⟨k_bg s, 1, fun h ↦ absurd h hs⟩
     choose k_tl c_tl hc_tl using htail_ex
@@ -383,8 +384,8 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
     have hvec : piKronecker (fun t ↦ (K t).op (f t)) *ᵥ
           chainKet sHead tail hR.φ_bg hR.v0 hR.v1 hR.V hbit ψ =
         (∏ t : Fin N, α t) • chainKet sHead tail φ_bg' v0' v1' V' hbit ψ := by
-      rw [chainKet, piKronecker_mulVec_ketProd, chainKet]
-      ext y; simp only [ketProd, Pi.smul_apply, smul_eq_mul, ← Finset.prod_mul_distrib]
+      rw [chainKet, piKronecker_mulVec_productVector, chainKet]
+      ext y; simp only [productVector, Pi.smul_apply, smul_eq_mul, ← Finset.prod_mul_distrib]
       refine Finset.prod_congr rfl fun t _ ↦ ?_
       dsimp only [f, α, φ_bg', v0', v1', V']
       by_cases h1 : t = sHead
@@ -439,8 +440,8 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
                   chainKet s₀ (tHead :: tTail) hR.φ_bg hR.v0 hR.v1 hR.V 0 ψ =
                 (Real.sqrt c : ℂ) • chainKet tHead tTail φ_bg' (hR.V tHead *ᵥ Pi.single 0 1)
                   (hR.V tHead *ᵥ Pi.single 1 1) hR.V b ψ := by
-              rw [chainKet, placeSingleSite_mulVec_ketProd, chainKet]
-              ext y; simp only [ketProd, Pi.smul_apply, smul_eq_mul]
+              rw [chainKet, placeSingleSite_mulVec_productVector, chainKet]
+              ext y; simp only [productVector, Pi.smul_apply, smul_eq_mul]
               rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ s₀),
                 ← Finset.mul_prod_erase _ _ (Finset.mem_univ s₀), ← mul_assoc]
               congr 1
@@ -497,11 +498,11 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
               have h1 := hscale _ tTail[j.val] _ h 1 (by simp [hne_tj])
               have hket_eq : chainKet tHead tTail φ_bg' (hR.V tHead *ᵥ Pi.single 0 1)
                     (hR.V tHead *ᵥ Pi.single 1 1) hR.V 1
-                    (fun s ↦ if s = tTail[j.val] then hadamard2 *ᵥ Pi.single x 1
+                    (fun s ↦ if s = tTail[j.val] then Qubit.hadamard *ᵥ Pi.single x 1
                       else if s = tHead then Pi.single 1 1 else Pi.single 0 1) =
                   chainKet tHead tTail φ_bg' (hR.V tHead *ᵥ Pi.single 0 1)
                     (hR.V tHead *ᵥ Pi.single 1 1) hR.V 1
-                    (fun s ↦ if s = tTail[j.val] then hadamard2 *ᵥ Pi.single x 1
+                    (fun s ↦ if s = tTail[j.val] then Qubit.hadamard *ᵥ Pi.single x 1
                       else Pi.single 0 1) := by
                 dsimp only [chainKet]; congr 1; funext s
                 by_cases hs : s = tHead
@@ -569,9 +570,9 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
                     · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
                       rw [hR.hbg t (by simp [h1, h2])]; exact one_ne_zero)
               (fun x ↦ by
-                rw [ketProd_tail_Z_eq hR.hnodup]; exact hterm_out _ _ _ idx (hR.site_Z j x))
+                rw [productVector_tail_Z_eq hR.hnodup]; exact hterm_out _ _ _ idx (hR.site_Z j x))
               (fun x ↦ by
-                rw [ketProd_tail_X_eq hR.hnodup]; exact hterm_out _ _ _ idx (hR.site_X j x))
+                rw [productVector_tail_X_eq hR.hnodup]; exact hterm_out _ _ _ idx (hR.site_X j x))
         have hne_c : (Real.sqrt c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr hc)
         let V' : ∀ s, Matrix (Y s) (Fin 2) ℂ := fun s ↦
           if h : s = tail[j] then h ▸ (((Real.sqrt c : ℂ)⁻¹) • (M.op idx * hR.V tail[j]))
@@ -585,8 +586,8 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
         have hvec : placeSingleSite tail[j] (M.op idx) *ᵥ
               chainKet sHead tail hR.φ_bg hR.v0 hR.v1 hR.V hbit ψ =
             (Real.sqrt c : ℂ) • chainKet sHead tail hR.φ_bg hR.v0 hR.v1 V' hbit ψ := by
-          rw [chainKet, placeSingleSite_mulVec_ketProd, chainKet]
-          ext y; simp only [ketProd, Pi.smul_apply, smul_eq_mul]
+          rw [chainKet, placeSingleSite_mulVec_productVector, chainKet]
+          ext y; simp only [productVector, Pi.smul_apply, smul_eq_mul]
           rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ tail[j]),
             ← Finset.mul_prod_erase _ _ (Finset.mem_univ tail[j]), ← mul_assoc]
           congr 1
@@ -613,8 +614,8 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
         have hvec : placeSingleSite s₀ (M.op idx) *ᵥ
               chainKet sHead tail hR.φ_bg hR.v0 hR.v1 hR.V hbit ψ =
             (Real.sqrt c : ℂ) • chainKet sHead tail φ_bg' hR.v0 hR.v1 hR.V hbit ψ := by
-          rw [chainKet, placeSingleSite_mulVec_ketProd, chainKet]
-          ext y; simp only [ketProd, Pi.smul_apply, smul_eq_mul]
+          rw [chainKet, placeSingleSite_mulVec_productVector, chainKet]
+          ext y; simp only [productVector, Pi.smul_apply, smul_eq_mul]
           rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ s₀),
             ← Finset.mul_prod_erase _ _ (Finset.mem_univ s₀), ← mul_assoc]
           congr 1

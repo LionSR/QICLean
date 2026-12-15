@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import QICLean.Circuit.Compile.QCccAdaptiveEquiv
 import QICLean.Circuit.Core.Qudit
 import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
+import QICLean.ManyBody.Sites.Product.ProductVector
 
 /-!
 # Sitewise product-LOCC channels and qubit no-information-gain primitives
@@ -43,22 +44,6 @@ section LOCCBase
 
 /-! ### Elementary `2 × 2` no-information-gain and pure-product lemmas -/
 
-/-- The single-qubit Hadamard matrix `2⁻¹/² [[1, 1], [1, -1]]`. -/
-noncomputable def hadamard2 : Matrix (Fin 2) (Fin 2) ℂ :=
-  ((Real.sqrt 2 : ℂ)⁻¹) • !![(1 : ℂ), 1; 1, -1]
-
-theorem hadamard2_conjTranspose : hadamard2ᴴ = hadamard2 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [hadamard2]
-
-theorem hadamard2_mul_self : hadamard2 * hadamard2 = 1 := by
-  have hsq : (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ +
-      (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = 1 := by
-    rw [← mul_two, ← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
-    norm_cast; field_simp
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [hadamard2, Matrix.mul_apply, Fin.sum_univ_two, hsq]
-
 theorem star_mulVec_dotProduct {α β : Type} [Fintype α] [Fintype β]
     (A : Matrix β α ℂ) (u : α → ℂ) (w : β → ℂ) :
     star (A *ᵥ u) ⬝ᵥ w = star u ⬝ᵥ (Aᴴ *ᵥ w) := by
@@ -72,7 +57,7 @@ the `Z` basis and the `X` (Hadamard) basis, then `Kᴴ * K = c • 1` for some r
 theorem conjTranspose_mul_self_eq_smul_one {α : Type} [Fintype α]
     (K : Matrix α (Fin 2) ℂ)
     (hZ : (Kᴴ * K) 0 1 = 0)
-    (hX : (hadamard2ᴴ * (Kᴴ * K) * hadamard2) 0 1 = 0) :
+    (hX : (Qubit.hadamardᴴ * (Kᴴ * K) * Qubit.hadamard) 0 1 = 0) :
     ∃ c : ℝ, 0 ≤ c ∧ Kᴴ * K = (c : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   set A : Matrix (Fin 2) (Fin 2) ℂ := Kᴴ * K with hAdef
   have h10 : A 1 0 = 0 := by
@@ -80,13 +65,11 @@ theorem conjTranspose_mul_self_eq_smul_one {α : Type} [Fintype α]
     simp only [conjTranspose_apply, ← hAdef, hZ, star_zero] at h
     exact h.symm
   have hdiag : A 0 0 = A 1 1 := by
-    have h2 : (Real.sqrt 2 : ℂ)⁻¹ ≠ 0 :=
-      inv_ne_zero (Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (by norm_num)))
-    rw [hadamard2_conjTranspose] at hX
-    simp only [hadamard2, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
-      Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, hZ, h10] at hX
-    have hX' : ((Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹) * (A 0 0 - A 1 1) = 0 := by
+    have h2 : invSqrtTwo ≠ 0 := invSqrtTwo_ne_zero
+    rw [Qubit.hadamard_conjTranspose] at hX
+    simp only [Matrix.mul_apply, Fin.sum_univ_two, Qubit.hadamard_apply,
+      Fin.val_zero, Fin.val_one, mul_zero, mul_one, pow_zero, pow_one, hZ, h10] at hX
+    have hX' : (invSqrtTwo * invSqrtTwo) * (A 0 0 - A 1 1) = 0 := by
       rw [← hX]; ring
     exact sub_eq_zero.mp ((mul_eq_zero.mp hX').resolve_left (mul_ne_zero h2 h2))
   refine ⟨∑ i : α, Complex.normSq (K i 0), Finset.sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _, ?_⟩
@@ -172,37 +155,13 @@ theorem dotProduct_eq_zero_of_disjoint_support {α β : Type} [Fintype α] [Deci
         exact Finset.sum_congr rfl fun a _ ↦ by rw [star_mulVec_dotProduct, mulVec_mulVec]
     _ = 0 := Finset.sum_eq_zero fun a _ ↦ Finset.sum_eq_zero fun z _ ↦ hvan a z
 
-/-- Product state ket `|v⟩ = ⊗_s |v s⟩` on `Config Y`. -/
-def ketProd {N : ℕ} {Y : Fin N → Type} (v : ∀ s : Fin N, Y s → ℂ) : Config Y → ℂ :=
-  fun x ↦ ∏ s : Fin N, v s (x s)
-
-theorem vecMulVec_ketProd {N : ℕ} {Y : Fin N → Type} (v : ∀ s : Fin N, Y s → ℂ) :
-    vecMulVec (ketProd v) (star (ketProd v)) =
-      piKronecker fun s ↦ vecMulVec (v s) (star (v s)) := by
-  ext x y
-  simp only [vecMulVec_apply, piKronecker_apply, ketProd, Pi.star_apply, star_prod,
-    ← Finset.prod_mul_distrib]
-
-theorem star_ketProd_dotProduct {N : ℕ} {Y : Fin N → Type} [∀ s, Fintype (Y s)]
-    (v w : ∀ s : Fin N, Y s → ℂ) :
-    star (ketProd v) ⬝ᵥ ketProd w = ∏ s : Fin N, (star (v s) ⬝ᵥ w s) := by
-  simp only [dotProduct, ketProd, Pi.star_apply, star_prod, ← Finset.prod_mul_distrib]
-  exact (Fintype.prod_sum fun s y ↦ star (v s y) * w s y).symm
-
-theorem piKronecker_mulVec_ketProd {N : ℕ} {Y Y' : Fin N → Type} [∀ s, Fintype (Y s)]
-    (A : ∀ s : Fin N, Matrix (Y' s) (Y s) ℂ) (v : ∀ s : Fin N, Y s → ℂ) :
-    piKronecker A *ᵥ ketProd v = ketProd fun s ↦ A s *ᵥ v s := by
-  ext y
-  simp only [mulVec, dotProduct, piKronecker_apply, ketProd, ← Finset.prod_mul_distrib]
-  exact (Fintype.prod_sum fun s x ↦ A s (y s) x * v s x).symm
-
-theorem placeSingleSite_mulVec_ketProd {N : ℕ} {Y : Fin N → Type} [∀ s, Fintype (Y s)]
+theorem placeSingleSite_mulVec_productVector {N : ℕ} {Y : Fin N → Type} [∀ s, Fintype (Y s)]
     [∀ s, DecidableEq (Y s)]
     (s₀ : Fin N) (A : Matrix (Y s₀) (Y s₀) ℂ) (v : ∀ s : Fin N, Y s → ℂ) :
-    placeSingleSite s₀ A *ᵥ ketProd v =
-      ketProd fun s ↦ if h : s = s₀ then h ▸ (A *ᵥ v s₀) else v s := by
+    placeSingleSite s₀ A *ᵥ productVector v =
+      productVector fun s ↦ if h : s = s₀ then h ▸ (A *ᵥ v s₀) else v s := by
   unfold placeSingleSite
-  rw [piKronecker_mulVec_ketProd]
+  rw [piKronecker_mulVec_productVector]
   congr 1; funext s
   by_cases h : s = s₀
   · subst h; simp
@@ -473,7 +432,7 @@ def chainKet {N : ℕ} {Y : Fin N → Type}
     (φ_bg : ∀ s, Y s → ℂ) (v0 v1 : Y sHead → ℂ)
     (V : ∀ s, Matrix (Y s) (Fin 2) ℂ)
     (hbit : Fin 2) (ψ : Fin N → Fin 2 → ℂ) : Config Y → ℂ :=
-  ketProd fun s ↦
+  productVector fun s ↦
     if h : s = sHead then h ▸ (if hbit = 0 then v0 else v1)
     else if s ∈ tail then V s *ᵥ ψ s
     else φ_bg s
@@ -513,10 +472,10 @@ structure RealizesChain {N : ℕ} {Y Z : Fin N → Type}
     OutputsAt Φ
       (if hj : j.val = 0 then
         chainKet sHead tail φ_bg v0 v1 V 1
-          (fun s ↦ if s = tail[j] then hadamard2 *ᵥ Pi.single x 1 else Pi.single 0 1)
+          (fun s ↦ if s = tail[j] then Qubit.hadamard *ᵥ Pi.single x 1 else Pi.single 0 1)
       else
         chainKet sHead tail φ_bg v0 v1 V 0
-          (fun s ↦ if s = tail[j] then hadamard2 *ᵥ Pi.single x 1
+          (fun s ↦ if s = tail[j] then Qubit.hadamard *ᵥ Pi.single x 1
             else if s = tail[j.val - 1]'(by omega) then Pi.single 1 1
             else Pi.single 0 1))
       tail[j] (zbit tail[j] x)
@@ -535,23 +494,27 @@ theorem tail_kraus_is_scaled_isometry {N : ℕ} {Y Y' Z : Fin N → Type}
     (hZpos : ∀ s, s ≠ s₀ → star (LZ s *ᵥ wZ s) ⬝ᵥ (LZ s *ᵥ wZ s) ≠ 0)
     (hXpos : ∀ s, s ≠ s₀ → star (LX s *ᵥ wX s) ⬝ᵥ (LX s *ᵥ wX s) ≠ 0)
     (hZout : ∀ x : Fin 2, OutputsAt Ψ
-      (piKronecker LZ *ᵥ ketProd fun s ↦ if h : s = s₀ then h ▸ (V *ᵥ Pi.single x 1) else wZ s)
+      (piKronecker LZ *ᵥ productVector fun s ↦
+        if h : s = s₀ then h ▸ (V *ᵥ Pi.single x 1) else wZ s)
       s₀ (zbit s₀ x))
     (hXout : ∀ x : Fin 2, OutputsAt Ψ
-      (piKronecker LX *ᵥ ketProd fun s ↦
-        if h : s = s₀ then h ▸ (V *ᵥ (hadamard2 *ᵥ Pi.single x 1)) else wX s)
+      (piKronecker LX *ᵥ productVector fun s ↦
+        if h : s = s₀ then h ▸ (V *ᵥ (Qubit.hadamard *ᵥ Pi.single x 1)) else wX s)
       s₀ (zbit s₀ x)) :
     ∃ c : ℝ, 0 ≤ c ∧ (K₀ * V)ᴴ * (K₀ * V) = (c : ℂ) • 1 := by
   have horth : ∀ (L : ∀ s, Matrix (Y' s) (Y s) ℂ) (hL0 : L s₀ = K₀) (w : ∀ s, Y s → ℂ)
       (hw : ∀ s, s ≠ s₀ → star (L s *ᵥ w s) ⬝ᵥ (L s *ᵥ w s) ≠ 0) (ψ₀ ψ₁ : Fin 2 → ℂ),
-      OutputsAt Ψ (piKronecker L *ᵥ ketProd fun s ↦ if h : s = s₀ then h ▸ (V *ᵥ ψ₀) else w s)
+      OutputsAt Ψ
+        (piKronecker L *ᵥ productVector fun s ↦ if h : s = s₀ then h ▸ (V *ᵥ ψ₀) else w s)
         s₀ (zbit s₀ 0) →
-      OutputsAt Ψ (piKronecker L *ᵥ ketProd fun s ↦ if h : s = s₀ then h ▸ (V *ᵥ ψ₁) else w s)
+      OutputsAt Ψ
+        (piKronecker L *ᵥ productVector fun s ↦ if h : s = s₀ then h ▸ (V *ᵥ ψ₁) else w s)
         s₀ (zbit s₀ 1) →
       star ψ₀ ⬝ᵥ (((K₀ * V)ᴴ * (K₀ * V)) *ᵥ ψ₁) = 0 := fun L hL0 w hw ψ₀ ψ₁ ho0 ho1 ↦ by
     have hdot := dotProduct_eq_zero_of_disjoint_support hΨ (fun z ↦ z s₀ = zbit s₀ 0) _ _
       ho0 (fun z hz ↦ ho1 z (by rw [hz]; exact hzbit s₀))
-    rw [piKronecker_mulVec_ketProd, piKronecker_mulVec_ketProd, star_ketProd_dotProduct,
+    rw [piKronecker_mulVec_productVector, piKronecker_mulVec_productVector,
+      star_productVector_dotProduct,
       ← Finset.mul_prod_erase _ _ (Finset.mem_univ s₀)] at hdot
     have hrest : ∏ s ∈ Finset.univ.erase s₀,
         (star (L s *ᵥ (if h : s = s₀ then h ▸ (V *ᵥ ψ₀) else w s)) ⬝ᵥ
@@ -565,8 +528,9 @@ theorem tail_kraus_is_scaled_isometry {N : ℕ} {Y Y' Z : Fin N → Type}
   have hZ01 : ((K₀ * V)ᴴ * (K₀ * V)) 0 1 = 0 := by
     have h := horth LZ hLZ0 wZ hZpos (Pi.single 0 1) (Pi.single 1 1) (hZout 0) (hZout 1)
     simpa [dotProduct, mulVec] using h
-  have hX01 : (hadamard2ᴴ * ((K₀ * V)ᴴ * (K₀ * V)) * hadamard2) 0 1 = 0 := by
-    have h := horth LX hLX0 wX hXpos (hadamard2 *ᵥ Pi.single 0 1) (hadamard2 *ᵥ Pi.single 1 1)
+  have hX01 : (Qubit.hadamardᴴ * ((K₀ * V)ᴴ * (K₀ * V)) * Qubit.hadamard) 0 1 = 0 := by
+    have h := horth LX hLX0 wX hXpos
+      (Qubit.hadamard *ᵥ Pi.single 0 1) (Qubit.hadamard *ᵥ Pi.single 1 1)
       (hXout 0) (hXout 1)
     rw [star_mulVec_dotProduct, mulVec_mulVec, mulVec_mulVec] at h
     simpa [dotProduct, mulVec, Matrix.mul_assoc] using h

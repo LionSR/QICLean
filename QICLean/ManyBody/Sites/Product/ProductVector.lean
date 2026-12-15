@@ -71,8 +71,8 @@ theorem productVector_cutEquiv_symm [DecidableEq V] (φ : (v : V) → X v → �
     Finset.prod_subtype (F := inferInstance) D (fun _ ↦ Iff.rfl),
     Finset.prod_subtype (F := inferInstance) Dᶜ (fun _ ↦ Finset.mem_compl)]
   congr 1
-  · exact Finset.prod_congr rfl fun w _ ↦ by rw [cutEquiv_symm_apply_mem a b w.2]
-  · exact Finset.prod_congr rfl fun w _ ↦ by rw [cutEquiv_symm_apply_not_mem a b w.2]
+  · exact Finset.prod_congr rfl fun w _ ↦ by rw [cutEquiv_symm_apply_mem a b w.property]
+  · exact Finset.prod_congr rfl fun w _ ↦ by rw [cutEquiv_symm_apply_not_mem a b w.property]
 
 /-- A scalar multiple of a product vector is a product vector: the scalar is absorbed into
 the vector of one site. -/
@@ -93,6 +93,22 @@ theorem productVector_pi_smul (c : V → ℂ) (φ : (v : V) → X v → ℂ) :
   funext σ
   simp [productVector, Finset.prod_mul_distrib]
 
+/-- The rank-one outer product of a product vector is the Kronecker product of the on-site
+rank-one outer products. -/
+theorem vecMulVec_productVector (φ : (v : V) → X v → ℂ) :
+    vecMulVec (productVector φ) (star (productVector φ)) =
+      piKronecker fun v ↦ vecMulVec (φ v) (star (φ v)) := by
+  ext x y
+  simp only [vecMulVec_apply, piKronecker_apply, productVector, Pi.star_apply, star_prod,
+    ← Finset.prod_mul_distrib]
+
+/-- The inner product of two product vectors is the product of the on-site inner products. -/
+theorem star_productVector_dotProduct [DecidableEq V] [∀ v, Fintype (X v)]
+    (φ ψ : (v : V) → X v → ℂ) :
+    star (productVector φ) ⬝ᵥ productVector ψ = ∏ v, (star (φ v) ⬝ᵥ ψ v) := by
+  simp only [dotProduct, productVector, Pi.star_apply, star_prod, ← Finset.prod_mul_distrib]
+  exact (Fintype.prod_sum fun v y ↦ star (φ v y) * ψ v y).symm
+
 /-- A product operator maps a product vector to the product of the images:
 `(⊗_v m_v) (⊗_v |φ_v⟩) = ⊗_v m_v|φ_v⟩`. The on-site matrices may be rectangular. -/
 theorem piKronecker_mulVec_productVector [DecidableEq V] {Y : V → Type*} [∀ v, Fintype (Y v)]
@@ -109,10 +125,7 @@ theorem star_productVector_dotProduct_piKronecker_mulVec [DecidableEq V] [∀ v,
     (φ : (v : V) → X v → ℂ) (m : (v : V) → Matrix (X v) (X v) ℂ) :
     star (productVector φ) ⬝ᵥ (piKronecker m *ᵥ productVector φ) =
       ∏ v, star (φ v) ⬝ᵥ (m v *ᵥ φ v) := by
-  rw [piKronecker_mulVec_productVector]
-  simp only [dotProduct, productVector, Pi.star_apply, star_prod, ← Finset.prod_mul_distrib]
-  exact (Finset.prod_univ_sum (t := fun _ ↦ Finset.univ)
-    (f := fun v (a : X v) ↦ star (φ v a) * (m v *ᵥ φ v) a)).symm
+  rw [piKronecker_mulVec_productVector, star_productVector_dotProduct]
 
 /-- The norm of a product vector is the product of the norms of its factors; a product of unit
 vectors is a unit vector. -/
