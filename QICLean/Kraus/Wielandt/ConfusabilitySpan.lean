@@ -157,10 +157,12 @@ theorem conjTranspose_mem_confusabilitySpan {ι : Type*} (K : ι → Mat)
   | add _ _ _ _ hx hy => rw [Matrix.conjTranspose_add]; exact Submodule.add_mem _ hx hy
   | smul c _ _ hx => rw [Matrix.conjTranspose_smul]; exact Submodule.smul_mem _ _ hx
 
-private lemma traceBilinForm_isRefl : (Matrix.traceBilinForm (Fin D)).IsRefl := fun x y h ↦ by
+/-- The trace bilinear form on \(M_D(\mathbb{C})\) is reflexive. -/
+lemma traceBilinForm_isRefl : (Matrix.traceBilinForm (Fin D)).IsRefl := fun x y h ↦ by
   rw [Matrix.traceBilinForm_apply, Matrix.trace_mul_comm]; exact h
 
-private lemma conjTranspose_mem_orthogonal_confusabilitySpan {ι : Type*} (K : ι → Mat)
+/-- The trace-orthogonal complement \(S(K)^\perp\) is closed under conjugate transpose. -/
+lemma conjTranspose_mem_orthogonal_confusabilitySpan {ι : Type*} (K : ι → Mat)
     {Z : Mat} (hZ : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) :
     Zᴴ ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) := by
   rw [LinearMap.BilinForm.mem_orthogonal_iff] at hZ ⊢
@@ -238,7 +240,7 @@ private lemma trace_vecMulVec_mul_vecMulVec {n : Type*} [Fintype n] (x y : n →
   rw [hconj, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
 
 private lemma trace_vecMulVec_mul_mapLM_vecMulVec {ι n : Type*}
-    [Fintype ι] [Fintype n] [DecidableEq n] (A : ι → Matrix n n ℂ) (φ ψ : n → ℂ) :
+    [Fintype ι] [Fintype n] (A : ι → Matrix n n ℂ) (φ ψ : n → ℂ) :
     (vecMulVec φ (star φ) * mapLM A (vecMulVec ψ (star ψ))).trace =
       ∑ i : ι, ((‖dotProduct (star φ) (A i *ᵥ ψ)‖ ^ 2 : ℝ) : ℂ) := by
   simp only [mapLM_apply, map_apply, Finset.mul_sum, trace_sum]
@@ -248,7 +250,8 @@ private lemma trace_vecMulVec_mul_mapLM_vecMulVec {ι n : Type*}
     rw [Matrix.mul_assoc, vecMulVec_mul, ← star_mulVec (A i) ψ, mul_vecMulVec]
   rw [hrank, trace_vecMulVec_mul_vecMulVec]
 
-private lemma dotProduct_star_self_eq_sum_norm_sq {n : Type*} [Fintype n] (v : n → ℂ) :
+/-- The Hermitian self-pairing \(\langle v, v \rangle\) equals \(\sum_a \|v_a\|^2\). -/
+lemma dotProduct_star_self_eq_sum_norm_sq {n : Type*} [Fintype n] (v : n → ℂ) :
     dotProduct (star v) v = ((∑ a : n, ‖v a‖ ^ 2 : ℝ) : ℂ) := by
   simp only [dotProduct, Pi.star_apply, Complex.star_def, Complex.ofReal_sum]
   refine Finset.sum_congr rfl fun a _ ↦ ?_
@@ -566,6 +569,169 @@ theorem not_hasRegularizedZeroErrorCapacity_of_codim_le_one {ι : Type*} [Fintyp
   obtain ⟨N, hNS, hne⟩ := exists_tensorPow_dotProduct_ne_zero_of_one_mem_of_offDiag_mem
     (one_mem_confusabilitySpan_of_isTP KU hTPU) hoffU hφ hψ
   exact hne (horth N hNS)
+
+/-! ### Shared rank, trace-orthogonality, and multi-shot reshaping helpers -/
+
+/-- Every nonzero complex matrix has rank at least \(1\). -/
+lemma one_le_rank_of_ne_zero {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ}
+    (hM : M ≠ 0) : 1 ≤ M.rank := by
+  by_contra h0
+  have hbot : LinearMap.range M.mulVecLin = ⊥ :=
+    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
+  exact hM <| Matrix.ext fun a j ↦ by
+    have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
+      (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
+    simpa [mulVec_single_one] using congrFun hz a
+
+/-- For \(A, B \in S_1(K)\), the product \(A^\dagger B\) lies in the confusability span \(S(K)\). -/
+lemma conjTranspose_mul_mem_confusabilitySpan {ι : Type*} (K : ι → Mat)
+    {A B : Mat} (hA : A ∈ wordSpan K 1) (hB : B ∈ wordSpan K 1) :
+    Aᴴ * B ∈ confusabilitySpan K := by
+  rw [wordSpan_one] at hA hB
+  induction hA using Submodule.span_induction with
+  | mem _ hx =>
+      obtain ⟨i, rfl⟩ := hx
+      induction hB using Submodule.span_induction with
+      | mem _ hy => obtain ⟨j, rfl⟩ := hy; exact Submodule.subset_span ⟨(i, j), rfl⟩
+      | zero => simp
+      | add _ _ _ _ h1 h2 => rw [Matrix.mul_add]; exact Submodule.add_mem _ h1 h2
+      | smul _ _ _ h1 => rw [Matrix.mul_smul]; exact Submodule.smul_mem _ _ h1
+  | zero => simp
+  | add _ _ _ _ h1 h2 => rw [conjTranspose_add, Matrix.add_mul]; exact Submodule.add_mem _ h1 h2
+  | smul _ _ _ h1 => rw [conjTranspose_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ h1
+
+/-- Dimension complementarity \(\dim_{\mathbb{C}} S(K)^\perp + \dim_{\mathbb{C}} S(K) = D^2\). -/
+lemma finrank_orthogonal_confusabilitySpan_add_finrank {ι : Type*} (K : ι → Mat) :
+    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
+      Module.finrank ℂ (confusabilitySpan K) = D * D := by
+  have h1 := LinearMap.BilinForm.finrank_orthogonal
+    (Matrix.traceBilinForm_nondegenerate (n := Fin D)) (confusabilitySpan K)
+  have h2 : Module.finrank ℂ Mat = D * D := by rw [Module.finrank_matrix]; simp
+  have h3 := Submodule.finrank_le (confusabilitySpan K)
+  omega
+
+/-- Squared form of `finrank_orthogonal_confusabilitySpan_add_finrank`:
+\(\dim_{\mathbb{C}} S(K)^\perp + \dim_{\mathbb{C}} S(K) = D^2\). -/
+lemma finrank_orthogonal_confusabilitySpan_add_finrank_sq {ι : Type*} (K : ι → Mat) :
+    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
+      Module.finrank ℂ (confusabilitySpan K) = D ^ 2 := by
+  simpa [sq] using finrank_orthogonal_confusabilitySpan_add_finrank K
+
+/-- Trace pairing of \(A^\dagger B\) against a rank-one outer product \(|u\rangle\langle v|\). -/
+lemma trace_conjTranspose_mul_mul_vecMulVec (A B : Mat) (u v : Fin D → ℂ) :
+    (Aᴴ * B * vecMulVec u (star v)).trace = dotProduct (star (A *ᵥ v)) (B *ᵥ u) := by
+  rw [Matrix.trace_mul_comm, Matrix.trace_vecMulVec_mul, ← Matrix.mulVec_mulVec,
+    Matrix.dotProduct_mulVec, ← Matrix.star_mulVec]
+
+/-- No linear map can transmit a zero-error bit in zero channel uses. -/
+lemma not_hasKShotZeroErrorBit_zero (E : Mat →ₗ[ℂ] Mat) :
+    ¬ HasKShotZeroErrorBit 0 E := by
+  rintro ⟨ρ₀, ρ₁, _, h0t, _, h1t, horth⟩
+  have hmap : ∀ X : Matrix (Fin 0 → Fin D) (Fin 0 → Fin D) ℂ,
+      tensorPowLinearMap E 0 X = X := fun X ↦ by
+    ext x y
+    have hx : x = default := Subsingleton.elim _ _
+    have hy : y = default := Subsingleton.elim _ _
+    subst hx hy
+    change (∑ a : Fin 0 → Fin D, ∑ b : Fin 0 → Fin D, X a b * 1) = X default default
+    simp
+  rw [hmap, hmap] at horth
+  have hmul : (ρ₀ * ρ₁).trace = ρ₀.trace * ρ₁.trace := by
+    simp [Matrix.trace, Matrix.diag, Matrix.mul_apply]
+  rw [hmul, h0t, h1t, mul_one] at horth
+  exact one_ne_zero horth
+
+/-- Reshaping two-copy bipartite vectors into \(D \times D\) matrices turns
+\(\langle \varphi \mid (A \otimes B) \mid \psi \rangle\) into
+\(\operatorname{tr}(Y^\dagger A X B^T)\). -/
+lemma twoShot_trace_eq (φ ψ : (Fin 2 → Fin D) → ℂ) (A B : Mat) :
+    ((Matrix.of fun a b ↦ φ ![a, b])ᴴ * A * (Matrix.of fun c d ↦ ψ ![c, d]) * Bᵀ).trace =
+      dotProduct (star φ) (tensorPowMatrix ![A, B] *ᵥ ψ) := by
+  let e2 : Fin D × Fin D ≃ (Fin 2 → Fin D) :=
+    { toFun := fun p ↦ ![p.1, p.2]
+      invFun := fun x ↦ (x 0, x 1)
+      left_inv := fun ⟨_, _⟩ ↦ rfl
+      right_inv := fun x ↦ by ext j; fin_cases j <;> rfl }
+  rw [dotProduct, ← e2.sum_comp, Fintype.sum_prod_type]
+  simp_rw [Matrix.mulVec, dotProduct, ← e2.sum_comp, Fintype.sum_prod_type]
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
+    Matrix.transpose_apply, Matrix.of_apply, e2, Equiv.coe_fn_mk, tensorPowMatrix_apply,
+    Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.star_apply,
+    Finset.sum_mul, Finset.mul_sum]
+  conv_rhs =>
+    rw [Finset.sum_comm]
+    arg 2; ext b; rw [Finset.sum_comm]
+    arg 2; ext c; rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun c _ ↦ ?_
+  refine Finset.sum_congr rfl fun d _ ↦ Finset.sum_congr rfl fun a _ ↦ by ring
+
+/-- A two-shot zero-error bit yields nonzero \(D \times D\) witness matrices \(X, Y\) satisfying
+\(\operatorname{tr}(Y^\dagger A X B^T) = 0\) for all \(A, B \in S(K)\). -/
+lemma exists_reshaped_twoShot_ortho {ι : Type*} [Fintype ι]
+    (K : ι → Mat) (hbit : HasKShotZeroErrorBit 2 (mapLM K)) :
+    ∃ X Y : Mat, X ≠ 0 ∧ Y ≠ 0 ∧
+      ∀ A ∈ confusabilitySpan K, ∀ B ∈ confusabilitySpan K,
+        (Yᴴ * A * X * Bᵀ).trace = 0 := by
+  obtain ⟨φ, ψ, hφ, hψ, horth⟩ :=
+    (hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow K 2).mp hbit
+  let Y : Mat := Matrix.of fun a b ↦ φ ![a, b]
+  let X : Mat := Matrix.of fun c d ↦ ψ ![c, d]
+  have hne_of : ∀ f : (Fin 2 → Fin D) → ℂ,
+      f ≠ 0 → (Matrix.of fun a b ↦ f ![a, b]) ≠ 0 :=
+    fun f hf h0 ↦ hf <| funext fun x ↦ by
+      rw [show x = ![x 0, x 1] by ext j; fin_cases j <;> rfl]
+      exact congrFun (congrFun h0 (x 0)) (x 1)
+  refine ⟨X, Y, hne_of ψ hψ, hne_of φ hφ, fun A hA B hB ↦ ?_⟩
+  exact (twoShot_trace_eq φ ψ A B).trans (horth ![A, B] (fun j ↦ by fin_cases j <;> simpa))
+
+/-- Reshaping \((k+1)\)-copy vectors across the first copy and the remaining \(k\) copies
+turns \(\langle \varphi \mid (A \otimes M_0 \otimes \cdots \otimes M_{k-1}) \mid \psi \rangle\)
+into \(\operatorname{tr}(Y^\dagger A X B^T)\). -/
+lemma succShot_trace_eq {k : ℕ} (e : (Fin k → Fin D) ≃ Fin (D ^ k))
+    (φ ψ : (Fin (k + 1) → Fin D) → ℂ) (A : Mat) (M : Fin k → Mat) :
+    let Y : Matrix (Fin D) (Fin (D ^ k)) ℂ := Matrix.of fun a t ↦ φ (Fin.cons a (e.symm t))
+    let X : Matrix (Fin D) (Fin (D ^ k)) ℂ := Matrix.of fun c s ↦ ψ (Fin.cons c (e.symm s))
+    let B : Matrix (Fin (D ^ k)) (Fin (D ^ k)) ℂ :=
+      Matrix.of fun t s ↦ tensorPowMatrix M (e.symm t) (e.symm s)
+    (Yᴴ * A * X * Bᵀ).trace =
+      dotProduct (star φ) (tensorPowMatrix (Fin.cons A M) *ᵥ ψ) := by
+  intro Y X B
+  let eProd : Fin D × Fin (D ^ k) ≃ (Fin (k + 1) → Fin D) :=
+    { toFun := fun p ↦ Fin.cons p.1 (e.symm p.2)
+      invFun := fun x ↦ (x 0, e (Fin.tail x))
+      left_inv := fun ⟨a, t⟩ ↦ by simp [Fin.tail_cons]
+      right_inv := fun x ↦ by simp [Fin.cons_self_tail] }
+  rw [dotProduct, ← eProd.sum_comp, Fintype.sum_prod_type]
+  simp_rw [Matrix.mulVec, dotProduct, ← eProd.sum_comp, Fintype.sum_prod_type]
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
+    Matrix.transpose_apply, Matrix.of_apply, eProd, Equiv.coe_fn_mk, tensorPowMatrix_apply,
+    Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ, Pi.star_apply, Finset.sum_mul,
+    Finset.mul_sum, Y, X, B]
+  conv_rhs =>
+    rw [Finset.sum_comm]
+    arg 2; ext t; rw [Finset.sum_comm]
+    arg 2; ext c; rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun t _ ↦ ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun c _ ↦ ?_
+  refine Finset.sum_congr rfl fun s _ ↦ Finset.sum_congr rfl fun a _ ↦ by ring
+
+/-- Pairing a rank-one outer product with the transpose of a \(k\)-copy tensor-power matrix. -/
+lemma vecMulVec_trace_transpose_eq {k : ℕ} (e : (Fin k → Fin D) ≃ Fin (D ^ k))
+    (u w : Fin (D ^ k) → ℂ) (M : Fin k → Mat) :
+    let B : Matrix (Fin (D ^ k)) (Fin (D ^ k)) ℂ :=
+      Matrix.of fun t s ↦ tensorPowMatrix M (e.symm t) (e.symm s)
+    (vecMulVec u w * Bᵀ).trace =
+      dotProduct (star fun b ↦ star (u (e b))) (tensorPowMatrix M *ᵥ fun d ↦ w (e d)) := by
+  intro B
+  rw [dotProduct, ← e.symm.sum_comp]
+  simp_rw [Matrix.mulVec, dotProduct, ← e.symm.sum_comp]
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
+    Matrix.of_apply, vecMulVec_apply, Pi.star_apply, star_star, Equiv.apply_symm_apply,
+    Finset.mul_sum, B]
+  refine Finset.sum_congr rfl fun t _ ↦ Finset.sum_congr rfl fun s _ ↦ by ring
 
 end Kraus
 

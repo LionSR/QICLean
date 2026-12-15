@@ -76,44 +76,10 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-! ### Local helpers -/
 
-private lemma traceBilinForm_isRefl_dc : (Matrix.traceBilinForm (Fin D)).IsRefl := fun _ _ h ↦ by
-  rw [Matrix.traceBilinForm_apply, Matrix.trace_mul_comm]; exact h
-
-private lemma one_le_rank_of_ne_zero_dc {M : Mat} (hM : M ≠ 0) : 1 ≤ M.rank := by
-  by_contra h0
-  have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
-  apply hM; ext a j
-  have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
-    (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
-  simpa [Matrix.mulVec_single_one] using congrFun hz a
-
 private lemma rank_one_mat_dc : (1 : Mat).rank = D := by
   rw [← Matrix.finrank_range_mulVecLin]
   have htop : LinearMap.range (1 : Mat).mulVecLin = ⊤ := eq_top_iff.mpr fun v _ ↦ ⟨v, by simp⟩
   rw [htop, finrank_top, Module.finrank_pi, Fintype.card_fin]
-
-private lemma finrank_orth_add_confSpan_dc {ι : Type*} (K : ι → Mat) :
-    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
-      Module.finrank ℂ (confusabilitySpan K) = D ^ 2 := by
-  have hfin := LinearMap.BilinForm.finrank_orthogonal
-    (Matrix.traceBilinForm_nondegenerate (n := Fin D)) (confusabilitySpan K)
-  have htot : Module.finrank ℂ Mat = D ^ 2 := by rw [Module.finrank_matrix]; simp [sq]
-  have hle : Module.finrank ℂ (confusabilitySpan K) ≤ D ^ 2 :=
-    htot ▸ Submodule.finrank_le (confusabilitySpan K)
-  omega
-
-private lemma conjTranspose_mem_orth_confSpan_dc {ι : Type*} (K : ι → Mat)
-    {Z : Mat} (hZ : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) :
-    Zᴴ ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) := by
-  rw [LinearMap.BilinForm.mem_orthogonal_iff] at hZ ⊢
-  intro X hX
-  have hXh := hZ Xᴴ (conjTranspose_mem_confusabilitySpan K hX)
-  rw [Matrix.traceBilinForm_apply] at hXh ⊢
-  have hstar : (X * Zᴴ).trace = star ((Xᴴ * Z).trace) := by
-    rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul,
-      Matrix.conjTranspose_conjTranspose, Matrix.trace_mul_comm]
-  rw [hstar, hXh, star_zero]
 
 private lemma finrank_eq_of_conjTranspose_iff_dc {U V : Submodule ℂ Mat}
     (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
@@ -245,7 +211,7 @@ theorem finrank_range_projCompress_ge_of_confusabilitySpan_rank_gt {ι : Type*} 
   dsimp only at hsum
   have horthW : (Matrix.traceBilinForm (Fin D)).orthogonal W = confusabilitySpan K :=
     LinearMap.BilinForm.orthogonal_orthogonal Matrix.traceBilinForm_nondegenerate
-      traceBilinForm_isRefl_dc (confusabilitySpan K)
+      traceBilinForm_isRefl (confusabilitySpan K)
   have hmul_eq : (LinearMap.mulLeft ℂ Q).comp (LinearMap.mulRight ℂ Q) =
       rectTwoSidedMul Q Q := mulLeft_comp_mulRight_eq_rectTwoSidedMul Q Q
   rw [hQh, horthW, hmul_eq] at hsum
@@ -348,9 +314,9 @@ theorem finrank_orthogonal_confusabilitySpan_le_of_confusabilitySpan_rank_gt {ι
       smul_mem' := fun c _ hZ ↦ ⟨W.smul_mem c hZ.1, by rw [Matrix.smul_mul, hZ.2, smul_zero]⟩ }
   have hKBadj_fin : Module.finrank ℂ KBadj = Module.finrank ℂ KB :=
     finrank_eq_of_conjTranspose_iff_dc
-      (fun M hM ↦ ⟨conjTranspose_mem_orth_confSpan_dc K hM.1, by
+      (fun M hM ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hM.1, by
         rw [← Matrix.conjTranspose_mul, show B * M = 0 from hM.2, Matrix.conjTranspose_zero]⟩)
-      (fun M hM ↦ ⟨conjTranspose_mem_orth_confSpan_dc K hM.1, by
+      (fun M hM ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hM.1, by
         change B * Mᴴ = 0
         simpa [Matrix.conjTranspose_mul] using congrArg Matrix.conjTranspose hM.2⟩)
   have hZP : ∀ Z ∈ KBadj, Z * P = Z := fun Z hZ ↦ by
@@ -383,17 +349,6 @@ theorem finrank_orthogonal_confusabilitySpan_le_of_confusabilitySpan_rank_gt {ι
 
 /-! ### Theorem B3: Complete \(D = 6\) rank-\(\le 2\) Kraus closure (all \(r\), no TP) -/
 
-private lemma not_hasKShotZeroErrorBit_zero_dc (E : Mat →ₗ[ℂ] Mat) :
-    ¬ HasKShotZeroErrorBit 0 E := by
-  rintro ⟨ρ₀, ρ₁, _, h0t, _, h1t, horth⟩
-  have hmap : ∀ X : Matrix (Fin 0 → Fin D) (Fin 0 → Fin D) ℂ, tensorPowLinearMap E 0 X = X :=
-    fun X ↦ by
-      ext x y; rw [Subsingleton.elim x default, Subsingleton.elim y default]
-      change (∑ a : Fin 0 → Fin D, ∑ b : Fin 0 → Fin D, X a b * 1) = X default default; simp
-  rw [hmap, hmap, show (ρ₀ * ρ₁).trace = ρ₀.trace * ρ₁.trace by
-    simp [Matrix.trace, Matrix.diag, Matrix.mul_apply], h0t, h1t, mul_one] at horth
-  exact one_ne_zero horth
-
 /-- **Complete \(D = 6\) rank-\(\le 2\) all-shot zero-error closure (all Kraus ranks, without
 trace preservation).** If \(E_K\) is positivity-improving on \(M_6(\mathbb{C})\) and \(S_1(K)\)
 contains a nonzero matrix of rank at most \(2\), then \(E_K\) transmits no \(k\)-shot zero-error
@@ -403,18 +358,18 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_exists_rank_le_two {ι : Type*} [F
     {A : Matrix (Fin 6) (Fin 6) ℂ} (hA : A ∈ wordSpan K 1) (hAne : A ≠ 0) (hA2 : A.rank ≤ 2)
     (k : ℕ) :
     ¬ HasKShotZeroErrorBit k (mapLM K) := by
-  have hApos := one_le_rank_of_ne_zero_dc hAne
+  have hApos := one_le_rank_of_ne_zero hAne
   rcases (show A.rank = 1 ∨ A.rank = 2 by omega) with hA1 | hAeq2
   · have h8 :=
       finrank_orthogonal_confusabilitySpan_le_eight_of_eq_six_of_exists_rank_one K hPI hA hA1
-    have hadd := finrank_orth_add_confSpan_dc K
+    have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
     exact not_hasKShotZeroErrorBit_of_codim_le_eight K hPI (by omega) k
   · have hW11 :=
       finrank_orthogonal_confusabilitySpan_le_eleven_of_eq_six_of_exists_rank_le_two
         K hPI hA hAne hA2
-    have hadd := finrank_orth_add_confSpan_dc K
+    have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
     induction k with
-    | zero => exact not_hasKShotZeroErrorBit_zero_dc (mapLM K)
+    | zero => exact not_hasKShotZeroErrorBit_zero (mapLM K)
     | succ k ih =>
         intro hbit
         obtain ⟨X, Y, hXne, hYne, hno1⟩ := exists_reshaped_succShot_avoiding_rank_one K ih hbit
@@ -482,12 +437,6 @@ private lemma tensorPowMatrix_one_dc {k : ℕ} :
   · simp only [h, ↓reduceIte]
     obtain ⟨j, hj⟩ := Function.ne_iff.mp h
     exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp [hj])
-
-private lemma dotProduct_star_self_eq_dc (v : Fin D → ℂ) :
-    dotProduct (star v) v = ((∑ a : Fin D, ‖v a‖ ^ 2 : ℝ) : ℂ) := by
-  simp only [dotProduct, Pi.star_apply, Complex.star_def, Complex.ofReal_sum]
-  exact Finset.sum_congr rfl fun a _ ↦ by
-    rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
 
 private theorem exists_hermitian_whitener (G : Mat) (hGpos : G.PosDef) :
     ∃ R S : Mat, Rᴴ = R ∧ Sᴴ = S ∧ R * S = 1 ∧ S * R = 1 ∧ Rᴴ * G * R = 1 := by
@@ -614,7 +563,7 @@ theorem exists_isTracePreserving_same_zeroError_of_isPositivityImproving {ι : T
       simp only [G, Matrix.sum_mulVec, dotProduct_sum, Complex.ofReal_sum]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.star_mulVec,
-        dotProduct_star_self_eq_dc, Complex.ofReal_sum]
+        dotProduct_star_self_eq_sum_norm_sq, Complex.ofReal_sum]
     have hreal : (0 : ℝ) < ∑ i : ι, ∑ a : Fin D, ‖(K i *ᵥ v) a‖ ^ 2 :=
       Finset.sum_pos' (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
         ⟨i₀, Finset.mem_univ i₀,
@@ -682,8 +631,8 @@ theorem exists_isTracePreserving_same_zeroError_of_isPositivityImproving {ι : T
   have hWdim :
       Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K')) =
         Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) := by
-    have h1 := finrank_orth_add_confSpan_dc K
-    have h2 := finrank_orth_add_confSpan_dc K'
+    have h1 := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
+    have h2 := finrank_orthogonal_confusabilitySpan_add_finrank_sq K'
     omega
   have hconf_mem : ∀ X ∈ confusabilitySpan K, Rᴴ * X * R ∈ confusabilitySpan K' := fun X hX ↦ by
     induction hX using Submodule.span_induction with

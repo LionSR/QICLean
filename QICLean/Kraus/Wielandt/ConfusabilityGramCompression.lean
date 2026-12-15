@@ -64,17 +64,6 @@ local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 
 /-! ### Shared rank, projection, and basis-column matrix lemmas -/
 
-/-- Every nonzero complex matrix has rank at least \(1\). -/
-lemma one_le_rank_of_ne_zero {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ}
-    (hM : M ≠ 0) : 1 ≤ M.rank := by
-  by_contra h0
-  have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
-  exact hM <| Matrix.ext fun a j ↦ by
-    have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
-      (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
-    simpa [mulVec_single_one] using congrFun hz a
-
 /-- The complementary idempotent \(1 - P\) has rank \(D - \operatorname{rank}(P)\). -/
 lemma rank_one_sub_idem {D : ℕ} {P : Matrix (Fin D) (Fin D) ℂ}
     (hPidem : P * P = P) : (1 - P).rank = D - P.rank := by
@@ -104,32 +93,6 @@ lemma proj_mul_eq_self_of_col_mem_range {D : ℕ} {P Z : Matrix (Fin D) (Fin D) 
   exact congrFun (show P *ᵥ Z.col j = Z.col j by
     rw [← hv, mulVecLin_apply, mulVec_mulVec, hPidem]) i
 
-/-- The trace-orthogonal complement \(S(K)^\perp\) is closed under conjugate transpose. -/
-lemma conjTranspose_mem_orthogonal_confusabilitySpan {D : ℕ} {ι : Type*}
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) {Z : Matrix (Fin D) (Fin D) ℂ}
-    (hZ : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) :
-    Zᴴ ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) := by
-  rw [LinearMap.BilinForm.mem_orthogonal_iff] at hZ ⊢; intro X hX
-  have h0 : (Xᴴ * Z).trace = 0 := hZ Xᴴ (conjTranspose_mem_confusabilitySpan K hX)
-  rw [Matrix.traceBilinForm_apply, show (X * Zᴴ).trace = star ((Xᴴ * Z).trace) by
-    rw [← trace_conjTranspose, conjTranspose_mul, conjTranspose_conjTranspose, trace_mul_comm],
-    h0, star_zero]
-
-/-- For \(A, B \in S_1(K)\), the product \(A^\dagger B\) lies in the confusability span \(S(K)\). -/
-lemma conjTranspose_mul_mem_confusabilitySpan {D : ℕ} {ι : Type*}
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) {A B : Matrix (Fin D) (Fin D) ℂ}
-    (hA : A ∈ wordSpan K 1) (hB : B ∈ wordSpan K 1) : Aᴴ * B ∈ confusabilitySpan K := by
-  rw [wordSpan_one] at hA hB
-  induction hA using Submodule.span_induction with
-  | mem _ hx => obtain ⟨i, rfl⟩ := hx; induction hB using Submodule.span_induction with
-      | mem _ hy => obtain ⟨j, rfl⟩ := hy; exact Submodule.subset_span ⟨(i, j), rfl⟩
-      | zero => simp
-      | add _ _ _ _ h1 h2 => rw [Matrix.mul_add]; exact Submodule.add_mem _ h1 h2
-      | smul _ _ _ h1 => rw [Matrix.mul_smul]; exact Submodule.smul_mem _ _ h1
-  | zero => simp
-  | add _ _ _ _ h1 h2 => rw [conjTranspose_add, Matrix.add_mul]; exact Submodule.add_mem _ h1 h2
-  | smul _ _ _ h1 => rw [conjTranspose_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ h1
-
 /-- Two complex matrix subspaces exchanged by conjugate transpose have equal complex dimension. -/
 lemma finrank_eq_of_conjTranspose_iff {D : ℕ} {U V : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)}
     (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
@@ -144,17 +107,6 @@ lemma finrank_eq_of_conjTranspose_iff {D : ℕ} {U V : Submodule ℂ (Matrix (Fi
       right_inv := fun _ ↦ Subtype.ext (conjTranspose_conjTranspose _) }
   have h1 := Module.finrank_mul_finrank ℝ ℂ U; have h2 := Module.finrank_mul_finrank ℝ ℂ V
   have h3 := e.finrank_eq; rw [Complex.finrank_real_complex] at h1 h2; omega
-
-/-- Dimension complementarity \(\dim_{\mathbb{C}} S(K)^\perp + \dim_{\mathbb{C}} S(K) = D^2\). -/
-lemma finrank_orthogonal_confusabilitySpan_add_finrank {D : ℕ} {ι : Type*}
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) :
-    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
-      Module.finrank ℂ (confusabilitySpan K) = D * D := by
-  have h1 := LinearMap.BilinForm.finrank_orthogonal
-    (Matrix.traceBilinForm_nondegenerate (n := Fin D)) (confusabilitySpan K)
-  have h2 : Module.finrank ℂ (Matrix (Fin D) (Fin D) ℂ) = D * D := by
-    rw [Module.finrank_matrix]; simp
-  have h3 := Submodule.finrank_le (confusabilitySpan K); omega
 
 /-- A complex vector whose Hermitian self-pairing vanishes is zero. -/
 lemma eq_zero_of_dotProduct_star_self_zero {n : ℕ} {v : Fin n → ℂ}

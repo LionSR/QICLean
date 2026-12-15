@@ -94,17 +94,6 @@ private lemma sum_eigenvalues_eq_zero_of_trace_eq_zero {Z : Mat} (hZ : Z.IsHermi
   simpa only [RCLike.ofReal_eq_complex_ofReal, ← Complex.ofReal_sum,
     Complex.ofReal_eq_zero] using h1.symm
 
-private lemma trace_conjTranspose_mul_mul_vecMulVec (A B : Mat) (v : Fin D → ℂ) :
-    (Aᴴ * B * vecMulVec v (star v)).trace = dotProduct (star (A *ᵥ v)) (B *ᵥ v) := by
-  rw [Matrix.trace_mul_comm, Matrix.trace_vecMulVec_mul, ← Matrix.mulVec_mulVec,
-    Matrix.dotProduct_mulVec, ← Matrix.star_mulVec]
-
-private lemma dotProduct_star_self_eq_sum_norm_sq {n : Type*} [Fintype n] (v : n → ℂ) :
-    dotProduct (star v) v = ((∑ a : n, ‖v a‖ ^ 2 : ℝ) : ℂ) := by
-  simp only [dotProduct, Pi.star_apply, Complex.star_def, Complex.ofReal_sum]
-  refine Finset.sum_congr rfl fun a _ ↦ ?_
-  rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-
 /-! ### Rank-one spectral obstruction in \(S(K)^\perp\) -/
 
 private lemma not_card_pos_eq_one_of_weighted_spread_zero {ι : Type*} [Fintype ι]

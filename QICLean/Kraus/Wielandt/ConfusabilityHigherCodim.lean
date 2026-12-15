@@ -78,24 +78,6 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-! ### Shared orthogonality, rank decomposition, and spread-map helpers -/
 
-private lemma traceBilinForm_isRefl : (Matrix.traceBilinForm (Fin D)).IsRefl := fun _ _ h ↦ by
-  rw [Matrix.traceBilinForm_apply, Matrix.trace_mul_comm]; exact h
-
-private lemma conjTranspose_mem_orth_confusabilitySpan {ι : Type*} (K : ι → Mat)
-    {Z : Mat} (hZ : ∀ X ∈ confusabilitySpan K, (X * Z).trace = 0) :
-    ∀ X ∈ confusabilitySpan K, (X * Zᴴ).trace = 0 := by
-  intro X hX
-  have hXh := hZ Xᴴ (conjTranspose_mem_confusabilitySpan K hX)
-  have hstar : (X * Zᴴ).trace = star ((Xᴴ * Z).trace) := by
-    rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul,
-      Matrix.conjTranspose_conjTranspose, Matrix.trace_mul_comm]
-  rw [hstar, hXh, star_zero]
-
-private lemma trace_conjTranspose_mul_mul_vecMulVec (A B : Mat) (u v : Fin D → ℂ) :
-    (Aᴴ * B * vecMulVec u (star v)).trace = dotProduct (star (A *ᵥ v)) (B *ᵥ u) := by
-  rw [Matrix.trace_mul_comm, Matrix.trace_vecMulVec_mul, ← Matrix.mulVec_mulVec,
-    Matrix.dotProduct_mulVec, ← Matrix.star_mulVec]
-
 /-- Every \(D \times D\) complex matrix of rank \(k\) decomposes as
 \(\sum_{\alpha} |u_\alpha\rangle\langle v_\alpha|\) with \((u_\alpha)\) and \((v_\alpha)\)
 both linearly independent. -/
@@ -536,7 +518,10 @@ theorem not_hasRegularizedZeroErrorCapacity_of_commute_orth_confusabilitySpan
     (fun _ h1 _ h2 ↦ hcomm _ _ h1.1 h2.1 h1.2 h2.2)
   refine not_hasRegularizedZeroErrorCapacity_of_unitary_diag_orth_confusabilitySpan
     K hTP (U := U) fun Z hZ a b hab ↦ ?_
-  have hZh := conjTranspose_mem_orth_confusabilitySpan K hZ
+  have hZh : ∀ X ∈ confusabilitySpan K, (X * Zᴴ).trace = 0 :=
+    (LinearMap.BilinForm.mem_orthogonal_iff).mp
+      (conjTranspose_mem_orthogonal_confusabilitySpan K
+        ((LinearMap.BilinForm.mem_orthogonal_iff).mpr hZ))
   let H₁ : Mat := Z + Zᴴ
   let H₂ : Mat := Complex.I • (Z - Zᴴ)
   have hH₁F : H₁ ∈ F := ⟨by simp [Matrix.IsHermitian, H₁, add_comm], fun X hX ↦ by
@@ -739,32 +724,6 @@ private lemma two_mul_finrank_le_of_no_nonzero_hermitian {U V : Submodule ℂ Ma
   have hcard := hf_li.fintype_card_le_finrank
   simp only [Fintype.card_sum, Fintype.card_fin] at hcard; omega
 
-/-- Reshaping two-copy bipartite vectors into \(D \times D\) matrices turns
-\(\langle \varphi \mid (A \otimes B) \mid \psi \rangle\) into
-\(\operatorname{tr}(Y^\dagger A X B^T)\). -/
-lemma twoShot_trace_eq (φ ψ : (Fin 2 → Fin D) → ℂ) (A B : Mat) :
-    ((Matrix.of fun a b ↦ φ ![a, b])ᴴ * A * (Matrix.of fun c d ↦ ψ ![c, d]) * Bᵀ).trace =
-      dotProduct (star φ) (tensorPowMatrix ![A, B] *ᵥ ψ) := by
-  let e2 : Fin D × Fin D ≃ (Fin 2 → Fin D) :=
-    { toFun := fun p ↦ ![p.1, p.2]
-      invFun := fun x ↦ (x 0, x 1)
-      left_inv := fun ⟨_, _⟩ ↦ rfl
-      right_inv := fun x ↦ by ext j; fin_cases j <;> rfl }
-  rw [dotProduct, ← e2.sum_comp, Fintype.sum_prod_type]
-  simp_rw [Matrix.mulVec, dotProduct, ← e2.sum_comp, Fintype.sum_prod_type]
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    Matrix.transpose_apply, Matrix.of_apply, e2, Equiv.coe_fn_mk, tensorPowMatrix_apply,
-    Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.star_apply,
-    Finset.sum_mul, Finset.mul_sum]
-  conv_rhs =>
-    rw [Finset.sum_comm]
-    arg 2; ext b; rw [Finset.sum_comm]
-    arg 2; ext c; rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun b _ ↦ ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun c _ ↦ ?_
-  refine Finset.sum_congr rfl fun d _ ↦ Finset.sum_congr rfl fun a _ ↦ by ring
-
 /-- Exact rank-sum identity for a subspace \(S \subseteq M_D(\mathbb{C})\) and two-sided
 multiplication \(\Phi(A) = Y^\dagger A X\) with trace adjoint \(\Psi(C) = X C Y^\dagger\):
 \(\dim_{\mathbb{C}}(\Phi(S)) + \dim_{\mathbb{C}}(S^\perp \cap \operatorname{ran} \Psi) =
@@ -873,9 +832,7 @@ theorem not_hasKShotZeroErrorBit_two_of_codim_le_seven {ι : Type*} [Fintype ι]
     omega
   · have hrank3 : X.rank = 3 ∨ Y.rank = 3 := by omega
     have hW_adj : ∀ Z ∈ W, Zᴴ ∈ W := fun Z hZ ↦
-      (LinearMap.BilinForm.mem_orthogonal_iff).mpr
-        (conjTranspose_mem_orth_confusabilitySpan K
-          ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ))
+      conjTranspose_mem_orthogonal_confusabilitySpan K hZ
     have hWT_adj : ∀ Z ∈ WT, Zᴴ ∈ WT := fun Z hZ ↦ by
       rw [hmem_WT_iff] at hZ ⊢
       exact (show (Zᴴ)ᵀ = (Zᵀ)ᴴ by ext a b; rfl) ▸ hW_adj Zᵀ hZ

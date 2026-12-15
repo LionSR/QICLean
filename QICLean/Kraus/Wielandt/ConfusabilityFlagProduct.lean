@@ -70,16 +70,6 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-! ### Kernel and rank preliminaries -/
 
-private lemma one_le_rank_of_ne_zero_fp {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ}
-    (hM : M ≠ 0) : 1 ≤ M.rank := by
-  by_contra h0
-  have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
-  exact hM <| Matrix.ext fun a j ↦ by
-    have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
-      (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
-    simpa [Matrix.mulVec_single_one] using congrFun hz a
-
 private lemma rank_one_sub_idem_fp {P : Mat} (hPidem : P * P = P) :
     (1 - P).rank = D - P.rank := by
   have hrange : LinearMap.range (1 - P).mulVecLin = LinearMap.ker P.mulVecLin := by
@@ -121,16 +111,6 @@ private lemma finrank_map_add_inf_ker_fp (S : Submodule ℂ Mat) (f : Mat →ₗ
     ← Submodule.finrank_map_subtype_eq S (LinearMap.ker (f.domRestrict S)),
     show (LinearMap.ker (f.domRestrict S)).map S.subtype =
       (S ⊓ LinearMap.ker f : Submodule ℂ Mat) by ext M; simp [and_comm]] at hrn
-
-private lemma conjTranspose_mem_orth_confSpan_fp {ι : Type*} (K : ι → Mat)
-    {Z : Mat} (hZ : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) :
-    Zᴴ ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) := by
-  rw [LinearMap.BilinForm.mem_orthogonal_iff] at hZ ⊢
-  intro X hX; have hXh := hZ Xᴴ (conjTranspose_mem_confusabilitySpan K hX)
-  rw [Matrix.traceBilinForm_apply] at hXh ⊢
-  rw [show (X * Zᴴ).trace = star ((Xᴴ * Z).trace) by
-    rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul,
-      Matrix.conjTranspose_conjTranspose, Matrix.trace_mul_comm], hXh, star_zero]
 
 private lemma exists_mulVec_ne_zero_fp {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ} (hM : M ≠ 0) :
     ∃ x : Fin n → ℂ, M *ᵥ x ≠ 0 := by
@@ -259,7 +239,7 @@ theorem finrank_krausMul_span_ge_of_flag_lastRank {ι : Type*} [Fintype ι]
       (by rintro _ ⟨_, C, rfl⟩; exact ⟨C, by simp [rectTwoSidedMul]⟩)
       (fun X hX hne ↦ one_lt_rank_of_mem_orth_conjKrausSpan K hPI hX.1 hne)
     rwa [Matrix.rank_one, Fintype.card_fin] at h
-  have hMpos : 1 ≤ M.rank := one_le_rank_of_ne_zero_fp hMne
+  have hMpos : 1 ≤ M.rank := one_le_rank_of_ne_zero hMne
   have hMD : M.rank ≤ D := Matrix.rank_le_height M
   have hDpos : 1 ≤ D := hMpos.trans hMD
   have hPeq : P.rank = M.rank := hPrank.trans (Matrix.finrank_range_mulVecLin M)
@@ -372,7 +352,7 @@ theorem finrank_rightAnn_le_five_of_eq_six_of_rank_ge_three {ι : Type*} [Fintyp
       rw [LinearMap.finrank_range_of_inj hgQ_inj, Matrix.rank_one, Fintype.card_fin, hQ4] at h
       change krausRank K ≤ _ at h; omega
     obtain ⟨B, hB, hBQne, hBQle2⟩ := hex
-    have hBQpos := one_le_rank_of_ne_zero_fp hBQne
+    have hBQpos := one_le_rank_of_ne_zero hBQne
     have hbound := finrank_inf_range_rectTwoSidedMul_le_of_mem_wordSpan_one_right
       K hPI (1 : Matrix (Fin 6) (Fin 6) ℂ) Q hB
     rw [Matrix.rank_one, Fintype.card_fin, hQ4] at hbound
@@ -456,7 +436,7 @@ theorem one_lt_rank_restrict_ker_of_eq_six_of_eleven_le_codim {ι : Type*} [Fint
     omega
   obtain ⟨⟨Z₁, hZ₁W⟩, hres1_ne, hres1_le1⟩ := hex1
   have hres1_eq1 : (res ⟨Z₁, hZ₁W⟩).rank = 1 :=
-    le_antisymm hres1_le1 (one_le_rank_of_ne_zero_fp hres1_ne)
+    le_antisymm hres1_le1 (one_le_rank_of_ne_zero hres1_ne)
   have hker1_ne : LinearMap.ker (res ⟨Z₁, hZ₁W⟩).mulVecLin ≠ ⊥ := fun h0 ↦ by
     have hrn := LinearMap.finrank_range_add_finrank_ker (res ⟨Z₁, hZ₁W⟩).mulVecLin
     rw [h0, finrank_bot, add_zero, Module.finrank_pi, Fintype.card_fin] at hrn
@@ -492,7 +472,7 @@ theorem one_lt_rank_restrict_ker_of_eq_six_of_eleven_le_codim {ι : Type*} [Fint
         exact congrFun hZz i
       have hZQ : Z * Q₅ = Z := by simp [Q₅, Matrix.mul_sub, hmul0 Z hZW]
       have hZhQ : Zᴴ * Q₅ = Zᴴ := by
-        simp [Q₅, Matrix.mul_sub, hmul0 Zᴴ (conjTranspose_mem_orth_confSpan_fp K hZW)]
+        simp [Q₅, Matrix.mul_sub, hmul0 Zᴴ (conjTranspose_mem_orthogonal_confusabilitySpan K hZW)]
       have hQZ : Q₅ * Z = Z := by
         simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, hQ₅h] using
           congrArg Matrix.conjTranspose hZhQ

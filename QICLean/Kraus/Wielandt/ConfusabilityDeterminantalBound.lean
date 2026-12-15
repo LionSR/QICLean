@@ -686,23 +686,6 @@ theorem four_mul_sub_four_le_finrank_confusabilitySpan
 
 /-! ### Two-shot witness rank-product bound, \(D \le 6\), and codimension 23 -/
 
-private lemma exists_reshaped_twoShot_ortho {ι : Type*} [Fintype ι]
-    (K : ι → Mat) (hbit : HasKShotZeroErrorBit 2 (mapLM K)) :
-    ∃ X Y : Mat, X ≠ 0 ∧ Y ≠ 0 ∧
-      ∀ A ∈ confusabilitySpan K, ∀ B ∈ confusabilitySpan K,
-        (Yᴴ * A * X * Bᵀ).trace = 0 := by
-  obtain ⟨φ, ψ, hφ, hψ, horth⟩ :=
-    (hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow K 2).mp hbit
-  let Y : Mat := Matrix.of fun a b ↦ φ ![a, b]
-  let X : Mat := Matrix.of fun c d ↦ ψ ![c, d]
-  have hne_of : ∀ f : (Fin 2 → Fin D) → ℂ,
-      f ≠ 0 → (Matrix.of fun a b ↦ f ![a, b]) ≠ 0 :=
-    fun f hf h0 ↦ hf <| funext fun x ↦ by
-      rw [show x = ![x 0, x 1] by ext j; fin_cases j <;> rfl]
-      exact congrFun (congrFun h0 (x 0)) (x 1)
-  refine ⟨X, Y, hne_of ψ hψ, hne_of φ hφ, fun A hA B hB ↦ ?_⟩
-  exact (twoShot_trace_eq φ ψ A B).trans (horth ![A, B] (fun j ↦ by fin_cases j <;> simpa))
-
 /-- **Two-shot reshaped witness rank and rank-product bounds (all dimensions, without trace
 preservation).** If \(E_K\) is positivity-improving and nonzero matrices
 \(X, Y \in M_D(\mathbb{C})\) satisfy \(\operatorname{tr}(Y^\dagger A X B^T) = 0\) for all

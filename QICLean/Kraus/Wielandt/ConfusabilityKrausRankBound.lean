@@ -160,33 +160,6 @@ private lemma finrank_conjKrausSpan {ι : Type*} (K : ι → Mat) :
   let bc : Module.Basis (Fin (krausRank K)) ℂ (conjKrausSpan K) := Module.Basis.mk hf_li hf_span
   rw [Module.finrank_eq_card_basis bc, Fintype.card_fin]
 
-private lemma dotProduct_star_self_eq (v : Fin D → ℂ) :
-    dotProduct (star v) v = ((∑ a : Fin D, ‖v a‖ ^ 2 : ℝ) : ℂ) := by
-  simp only [dotProduct, Pi.star_apply, Complex.star_def, Complex.ofReal_sum]
-  exact Finset.sum_congr rfl fun a _ ↦ by
-    rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-
-private lemma finrank_orth_add_confusabilitySpan {ι : Type*} (K : ι → Mat) :
-    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
-      Module.finrank ℂ (confusabilitySpan K) = D ^ 2 := by
-  have hfin := LinearMap.BilinForm.finrank_orthogonal
-    (Matrix.traceBilinForm_nondegenerate (n := Fin D)) (confusabilitySpan K)
-  have htot : Module.finrank ℂ Mat = D ^ 2 := by rw [Module.finrank_matrix]; simp [sq]
-  have hle : Module.finrank ℂ (confusabilitySpan K) ≤ D ^ 2 :=
-    htot ▸ Submodule.finrank_le (confusabilitySpan K)
-  omega
-
-private lemma one_le_rank_of_ne_zero {M : Mat} (hM : M ≠ 0) : 1 ≤ M.rank := by
-  by_contra h0
-  have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
-  apply hM; ext a j
-  have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 := by
-    have hm : M *ᵥ Pi.single j (1 : ℂ) ∈ (⊥ : Submodule ℂ (Fin D → ℂ)) :=
-      hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1)
-    rwa [Submodule.mem_bot] at hm
-  simpa [Matrix.mulVec_single_one] using congrFun hz a
-
 /-- **Rank-two obstruction in \((S_1(K)^\dagger)^\perp\) (without trace preservation).**
 For every positivity-improving Kraus family \(K\) on \(M_D(\mathbb{C})\), every nonzero matrix
 trace-orthogonal to `conjKrausSpan K` has rank at least two. -/
@@ -227,7 +200,7 @@ theorem one_lt_rank_of_mem_orth_conjKrausSpan {ι : Type*} [Fintype ι]
   have hu0 : dotProduct (star u) u = 0 :=
     (dotProduct_comm _ _).trans (horth_all u (hspread ▸ Submodule.mem_top))
   have hnorm : ∑ a : Fin D, ‖u a‖ ^ 2 = 0 := by
-    rw [dotProduct_star_self_eq] at hu0; exact_mod_cast hu0
+    rw [dotProduct_star_self_eq_sum_norm_sq] at hu0; exact_mod_cast hu0
   apply hu; funext a
   exact norm_eq_zero.mp (sq_eq_zero_iff.mp
     ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hnorm a (Finset.mem_univ a)))
@@ -445,7 +418,7 @@ theorem four_mul_sub_five_add_sqrt_le_finrank_confusabilitySpan (hD : 3 ≤ D)
     4 * D - 5 + Nat.sqrt (2 * D - 2) ≤ Module.finrank ℂ (confusabilitySpan K) := by
   set s : ℕ := Nat.sqrt (2 * D - 2)
   have horth := finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_sqrt hD K hPI
-  have hadd := finrank_orth_add_confusabilitySpan K
+  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
   have hs_le_rhs : s ≤ (D - 2) ^ 2 + 1 := (sqrt_two_mul_sub_two_le hD).2
   have hid : ((D - 2) ^ 2 + 1 - s) + (4 * D - 5 + s) = D ^ 2 := by
     zify [show 2 ≤ D by omega, show 5 ≤ 4 * D by omega, hs_le_rhs]; ring
@@ -503,7 +476,7 @@ theorem not_hasKShotZeroErrorBit_of_le_five (hD : D ≤ 5)
     {ι : Type*} [Fintype ι] (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) (k : ℕ) :
     ¬ HasKShotZeroErrorBit k (mapLM K) := by
   have horth := finrank_orthogonal_confusabilitySpan_le_eight_of_le_five hD K hPI
-  have hadd := finrank_orth_add_confusabilitySpan K
+  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
   exact not_hasKShotZeroErrorBit_of_codim_le_eight K hPI (by omega) k
 
 /-- **Unconditional regularized zero-error vanishing for \(D \le 5\) (without trace
@@ -572,7 +545,7 @@ theorem not_hasKShotZeroErrorBit_two_of_le_seven (hD : D ≤ 7)
     {ι : Type*} [Fintype ι] (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) :
     ¬ HasKShotZeroErrorBit 2 (mapLM K) := by
   have horth := finrank_orthogonal_confusabilitySpan_le_twentyThree_of_le_seven hD K hPI
-  have hadd := finrank_orth_add_confusabilitySpan K
+  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
   exact not_hasKShotZeroErrorBit_two_of_codim_le_twentyThree K hPI (by omega)
 
 /-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_le_seven`: if \(D \le 7\) and \(E_K^n\)
@@ -619,7 +592,7 @@ private lemma exists_neg_of_pos_of_weighted_spread_zero {ι : Type*} [Fintype ι
     (range_spreadLM_eq_top K hPI he₀ ▸ Submodule.mem_top (x := e r₀))
   have hnorm1 : ∑ a : Fin D, ‖e r₀ a‖ ^ 2 = 1 := by
     have h1 := horth_e r₀ r₀
-    simp only [↓reduceIte, dotProduct_star_self_eq] at h1
+    simp only [↓reduceIte, dotProduct_star_self_eq_sum_norm_sq] at h1
     exact_mod_cast h1
   have hpos : 0 < ∑ r : Fin D, f r * (∑ a : Fin D, ‖(spreadLM K (e r) c) a‖ ^ 2) :=
     Finset.sum_pos' (fun r _ ↦ mul_nonneg (hall r) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
@@ -750,7 +723,7 @@ private lemma weighted_spread_zero_of_orth_confusabilitySpan {ι : Type*} [Finty
           dotProduct (star (K i *ᵥ e r)) (K j *ᵥ e r) := by
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun r _ ↦ by ring
     rw [hfactor, hpair i j, mul_zero]
-  simp_rw [dotProduct_star_self_eq] at hC; exact_mod_cast hC
+  simp_rw [dotProduct_star_self_eq_sum_norm_sq] at hC; exact_mod_cast hC
 
 /-- **No rank-one positive or negative spectral part in \(S(K)^\perp\) (without trace
 preservation).** If \(E_K\) is positivity-improving, then no Hermitian matrix \(Z\) orthogonal to

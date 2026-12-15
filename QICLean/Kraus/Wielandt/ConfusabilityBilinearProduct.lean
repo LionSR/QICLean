@@ -76,29 +76,10 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-! ### Local helpers -/
 
-private lemma one_le_rank_of_ne_zero_bp {M : Mat} (hM : M ≠ 0) : 1 ≤ M.rank := by
-  by_contra h0
-  have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
-  apply hM; ext a j
-  have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
-    (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
-  simpa [Matrix.mulVec_single_one] using congrFun hz a
-
 private lemma rank_one_mat_bp : (1 : Mat).rank = D := by
   rw [← Matrix.finrank_range_mulVecLin]
   have htop : LinearMap.range (1 : Mat).mulVecLin = ⊤ := eq_top_iff.mpr fun v _ ↦ ⟨v, by simp⟩
   rw [htop, finrank_top, Module.finrank_pi, Fintype.card_fin]
-
-private lemma finrank_orth_add_confSpan_bp {ι : Type*} (K : ι → Mat) :
-    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
-      Module.finrank ℂ (confusabilitySpan K) = D ^ 2 := by
-  have hfin := LinearMap.BilinForm.finrank_orthogonal
-    (Matrix.traceBilinForm_nondegenerate (n := Fin D)) (confusabilitySpan K)
-  have htot : Module.finrank ℂ Mat = D ^ 2 := by rw [Module.finrank_matrix]; simp [sq]
-  have hle : Module.finrank ℂ (confusabilitySpan K) ≤ D ^ 2 :=
-    htot ▸ Submodule.finrank_le (confusabilitySpan K)
-  omega
 
 private lemma rank_one_sub_idem_bp {P : Mat} (hPidem : P * P = P) :
     (1 - P).rank = D - P.rank := by
@@ -617,7 +598,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_ten_of_eq_six_of_fourteen_le_kra
       exact hbranch2 hB hB2
     · push Not at h2
       have hno2 : ∀ A ∈ wordSpan K 1, A ≠ 0 → 3 ≤ A.rank := fun A hA hAne ↦ by
-        have hpos := one_le_rank_of_ne_zero_bp hAne
+        have hpos := one_le_rank_of_ne_zero hAne
         have hn1 := h1 A hA; have hn2 := h2 A hA; omega
       by_cases hex3 :
           ∃ Z ∈ (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K), Z.rank = 3
@@ -639,7 +620,7 @@ theorem twentySix_le_finrank_confusabilitySpan_of_eq_six_of_fourteen_le_krausRan
     26 ≤ Module.finrank ℂ (confusabilitySpan K) := by
   have h10 := finrank_orthogonal_confusabilitySpan_le_ten_of_eq_six_of_fourteen_le_krausRank
     K hPI hr
-  have hadd := finrank_orth_add_confSpan_bp K; omega
+  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K; omega
 
 /-- **Unconditional all-shot zero-error closure at \(D = 6\) for all
 \(\operatorname{krausRank}(K) \ge 14\) (without trace preservation).** -/
@@ -688,7 +669,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_four_of_eq_five_of_twelve_le_kra
     · obtain ⟨Z₀, hZ₀, hZ₀3⟩ := hex3
       obtain ⟨B, hB, hBne, hBZ₀, hBle⟩ :=
         exists_mem_wordSpan_one_mul_eq_zero_of_rank_eq_three K hPI hZ₀ hZ₀3
-      have hBpos := one_le_rank_of_ne_zero_bp hBne
+      have hBpos := one_le_rank_of_ne_zero hBne
       have hB2 : B.rank = 2 := by have := h1 B hB; omega
       obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
         exists_orthProj_onto_submodule (LinearMap.ker B.mulVecLin)
@@ -707,7 +688,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_four_of_eq_five_of_twelve_le_kra
       change _ + _ = _ + Module.finrank ℂ KP at hVeq
       have hKPrank : ∀ A ∈ wordSpan K 1, A * P = 0 → A ≠ 0 → A.rank = Q.rank :=
         fun A hA hAP hAne ↦ by
-          have hApos := one_le_rank_of_ne_zero_bp hAne
+          have hApos := one_le_rank_of_ne_zero hAne
           have hAQ : A * Q = A := by simp [Q, Matrix.mul_sub, hAP]
           have hAle : A.rank ≤ Q.rank := hAQ ▸ Matrix.rank_mul_le_right A Q
           have hn1 := h1 A hA; omega
