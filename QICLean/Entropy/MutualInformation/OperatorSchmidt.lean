@@ -87,10 +87,7 @@ theorem mutualInformation_le_log_operatorSchmidtRank
     exact quantumRelativeEntropy_product_marginals hρ.1
   rw [hMI]
   let q := TNLean.sandwichedRenyiTwoTrace ρ ω
-  have hqnonneg : 0 ≤ q := by
-    change 0 ≤ TNLean.sandwichedRenyiTwoTrace ρ ω
-    rw [← TNLean.sandwichedRenyiTwoTrace_submatrix_equiv hω e]
-    exact TNLean.sandwichedRenyiTwoTrace_nonneg hρ' hω'
+  have hqnonneg : 0 ≤ q := TNLean.sandwichedRenyiTwoTrace_nonneg hρ.1 hω
   have hqle : q ≤ Matrix.operatorSchmidtRank ρ := by
     simpa only [q, ω] using
       TNLean.sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank

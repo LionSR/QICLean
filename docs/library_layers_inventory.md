@@ -636,6 +636,7 @@ second table to the first, and an earlier row whose target was merged names the 
 | `Representation.Permutation.SchurLabelCutoff` | `Representation.Permutation.SchurSurprisal` |
 | `Representation.RegionalAuxiliaryLabels` | `ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates` |
 | `Representation.RegionalPhysicalVector` | `ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates` |
+| `Representation.Replica.GoodAuxiliaryLabelBound` | `Representation.Replica.GoodAuxiliaryMarginal` |
 | `Representation.ReplicaPinnedMetricUpper` | `ManyBody.Replica.Metric.Similarity` |
 | `Representation.ReplicaTransport.LabelPreservation` | `ManyBody.Replica.BandMetric.States` |
 | `Representation.SchmidtBellCommonCutoffs` | `ManyBody.Replica.Bell.SchmidtBellPhysicalWitness` |
@@ -696,7 +697,6 @@ second table to the first, and an earlier row whose target was merged names the 
 | `ManyBody.Subspace.ReferenceFilterTrimming` | merge into QICLean.ManyBody.Subspace.Trimming: one filter-then-trim closeness step |
 | `Probability.Haar.NativeRankUnitarySampling` | merge into QICLean.Probability.Sampling.RankUnitaryProductHaar: one theorem, the uniform failure bound transported along a coordinate relabelling e : Fin d = sigma |
 | `Probability.Sampling.ViableSubspaceNestedSampling` | one lemma (deterministic, sample U retained as data); merge into QICLean.Probability.Sampling.ViableSubspaceNestedSampling |
-| `Representation.Replica.GoodAuxiliaryLabelBound` | merge into QICLean.Representation.Replica.GoodAuxiliaryMarginal: one labelEntropy bound on an excitation component; its public replicaGoodBadSplit duplicates the private one there |
 | `Representation.TensorPower.ReplicaMeanIdentityExtension` | merge into QICLean.Representation.SchurWeyl.Commutant (defines siteOp = one-COPY operator, not a lattice site); kronecker,finKronecker,copies only |
 | `Spectral.Eigenvalue.DominantEigenvectorUniqueness` | one theorem on uniqueness of a density-matrix eigenvector above 1/2; merge with QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness |
 | `Spectral.Gap.GroundProjection` | merged into QICLean.Spectral.Filter.Gaussian.SpectralGap, which proves the ground-or-excited dichotomy it uses; one identity spectralProjectionGE = rank-one ground projection from a global gap |
