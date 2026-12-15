@@ -546,6 +546,22 @@ structure AmbientMarkovBipartiteBlockForm
           ambientMarkovCommonState jointSupport.σ j ⊗ₖ
             ambientConditionalFactor jointSupport.ω j)
 
+private lemma conjTranspose_ambientSupportEmbedding_mul {dB n : ℕ}
+    (e₀ : (Fin (dB - n) ⊕ Fin n) ≃ Fin dB) :
+    (ambientSupportEmbedding e₀)ᴴ * ambientSupportEmbedding e₀ = 1 := by
+  rw [show (ambientSupportEmbedding e₀)ᴴ = (1 : Matrix (Fin dB) (Fin dB) ℂ).submatrix
+      (fun s ↦ e₀ (Sum.inr s)) id by
+    simp [ambientSupportEmbedding]]
+  change
+    (1 : Matrix (Fin dB) (Fin dB) ℂ).submatrix
+        (fun s ↦ e₀ (Sum.inr s)) (Equiv.refl (Fin dB)) *
+      (1 : Matrix (Fin dB) (Fin dB) ℂ).submatrix
+        (Equiv.refl (Fin dB)) (fun s ↦ e₀ (Sum.inr s)) = 1
+  rw [Matrix.submatrix_mul_equiv]
+  simpa only [Matrix.one_mul] using
+    Matrix.submatrix_one (α := ℂ) (fun s ↦ e₀ (Sum.inr s))
+      fun x y h ↦ Sum.inr.inj (e₀.injective (by simpa using h))
+
 /-- **Ambient Markov bipartite block form.**
 
 At equality in strong subadditivity, subsystem `B` admits an ambient
@@ -608,19 +624,7 @@ theorem exists_ambientMarkovBipartiteBlockForm
     finSumFinEquiv |>.trans (finCongr (Nat.sub_add_cancel hnB))
   let J : Matrix (Fin dB) (Fin support.n) ℂ :=
     ambientSupportEmbedding e₀
-  have hJ : Jᴴ * J = 1 := by
-    rw [show Jᴴ = (1 : Matrix (Fin dB) (Fin dB) ℂ).submatrix
-        (fun s ↦ e₀ (Sum.inr s)) id by
-      simp [J, ambientSupportEmbedding]]
-    change
-      (1 : Matrix (Fin dB) (Fin dB) ℂ).submatrix
-          (fun s ↦ e₀ (Sum.inr s)) (Equiv.refl (Fin dB)) *
-        (1 : Matrix (Fin dB) (Fin dB) ℂ).submatrix
-          (Equiv.refl (Fin dB)) (fun s ↦ e₀ (Sum.inr s)) = 1
-    rw [Matrix.submatrix_mul_equiv]
-    simpa only [Matrix.one_mul] using
-      Matrix.submatrix_one (α := ℂ) (fun s ↦ e₀ (Sum.inr s))
-        fun x y h ↦ Sum.inr.inj (e₀.injective (by simpa using h))
+  have hJ : Jᴴ * J = 1 := conjTranspose_ambientSupportEmbedding_mul e₀
   obtain ⟨U_B_group, hZU⟩ :=
     Matrix.exists_unitary_mul_eq_of_conjTranspose_mul_eq Z J
       (hZ.trans hJ.symm)

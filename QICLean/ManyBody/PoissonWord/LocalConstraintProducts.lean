@@ -104,7 +104,7 @@ theorem card_filter_anchor_mem_graphNeighborhood_le {κ : Type*} [Fintype κ]
 anchor multiplicity. Source: area law, `09-amplification.tex`, line 228, with the
 counts of `01-preliminaries.tex`, lines 82–103. -/
 theorem card_anchor_graphNeighborhood_le {R : ℕ} (a : AdmissibleSupport Λ R → ↥Λ)
-    (ha : ∀ X, a X ∈ X.1) (S : Finset ↥Λ) (r : ℕ) :
+    (ha : ∀ X, a X ∈ X.val) (S : Finset ↥Λ) (r : ℕ) :
     ((Finset.univ.filter fun i => a i ∈ graphNeighborhood (planeDomainGraph Λ) S r).card : ℝ) ≤
       2 * (2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) * S.card * (1 + (r : ℝ)) ^ 2 :=
   card_filter_anchor_mem_graphNeighborhood_le a (Nat.cast_nonneg _)
@@ -135,7 +135,9 @@ theorem contractionWord_regionExpectation_mem_supportedOperators {q : ℕ}
               (one_mem (ManyBody.supportedOperators _ _))
           (ManyBody.regionExpectation_mem_supportedOperators K (k i))))
     exact ManyBody.supportedOperators_mono
-      (by rw [two_mul]; exact_mod_cast ManyBody.graphBall_subset_graphNeighborhood_add i.2 r) hK
+      (by
+        rw [two_mul]
+        exact_mod_cast ManyBody.graphBall_subset_graphNeighborhood_add i.property r) hK
   intro m
   induction m with
   | zero => intro u; rw [contractionWord_zero]; exact (one_mem (ManyBody.supportedOperators _ _))
@@ -205,7 +207,7 @@ theorem domainConstraintWord_truncation {C μ c α : ℝ} (hC : 0 ≤ C) (hμ : 
     rw [Fintype.card_subtype]; exact card_filter_anchor_mem_graphNeighborhood_le a hμ hfiber S r
   have hε0 : 0 ≤ ε := by positivity
   calc ε * Fintype.card {i // P i} * t ≤ ε * (2 * μ * S.card * (1 + (r : ℝ)) ^ 2) * t :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcardP hε0) t.2
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcardP hε0) t.property
     _ = _ := by rw [hε_def]; ring
 
 /-- **Truncation of the retained constraint product for general constraints**
@@ -263,7 +265,7 @@ theorem latticeConstraintWord_truncation_of_positiveConstraints {p : ℕ} (R : �
     (hC : 0 ≤ C)
     (hpos : ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
         (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
         ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
         let cs := positiveNormalization p (Δ / 2) J
@@ -285,7 +287,7 @@ theorem latticeConstraintWord_truncation_of_positiveConstraints {p : ℕ} (R : �
             (planeDomainGraph Λ).Reachable (a i) x))) :
     ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
         (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
       ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
       groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
       ∀ (S : Finset ↥Λ) (r : ℕ) (t : ℝ≥0),
@@ -323,7 +325,7 @@ theorem latticeConstraintWord_truncation_explicit {p : ℕ} (hp : 1 ≤ p) (R : 
     (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
     ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
         (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
       ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
       groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
       ∀ (S : Finset ↥Λ) (r : ℕ) (t : ℝ≥0),
@@ -368,7 +370,7 @@ theorem exists_latticeConstraintWord_truncation {p : ℕ} (hp : 1 ≤ p) (R : �
     ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧
       ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
           (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.1) →
+        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
         ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
         ∀ (S : Finset ↥Λ) (r : ℕ) (t : ℝ≥0),

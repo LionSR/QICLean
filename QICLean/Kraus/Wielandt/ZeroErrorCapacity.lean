@@ -670,9 +670,10 @@ theorem Kraus.tensorPowKraus_span_eq_top {ι : Type*}
 /-- A Kraus family spanning all of \(M_n(\mathbb{C})\) defines a positivity-improving
 Kraus map. -/
 theorem Kraus.isPositivityImproving_mapLM_of_span_eq_top {ι n : Type*}
-    [Fintype ι] [Fintype n] [DecidableEq n]
+    [Fintype ι] [Fintype n]
     (A : ι → Matrix n n ℂ) (hspan : Submodule.span ℂ (Set.range A) = ⊤) :
     IsPositivityImproving (mapLM A) := by
+  classical
   have hvec : ∀ φ : n → ℂ, φ ≠ 0 → Submodule.span ℂ (Set.range fun i ↦ A i *ᵥ φ) = ⊤ := by
     intro φ hφ
     have hmul : ∀ M ∈ Submodule.span ℂ (Set.range A),

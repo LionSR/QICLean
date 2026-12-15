@@ -277,7 +277,7 @@ theorem relativePin_explicit :
         ≤ Real.exp (-(2 * t / 2) * η + C₀ * (2 * t) ^ (5 / 4 : ℝ) * ℓ ^ 2) ^ k :=
           pow_le_pow_left₀ (norm_nonneg _) hone k
       _ = E := by
-          rw [← Real.exp_nat_mul]
+          rw [← Real.exp_natCast_mul]
           congr 1
           ring
   have hTP : ‖Wp⁻¹ * tP‖ ≤ ((k : ℝ) + 2) ^ Cc :=

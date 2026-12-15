@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Algebra.Combinatorics.FinSum
 import QICLean.Channel.Positive.BreuerHallMap
-import QICLean.Channel.Positive.DecomposablePPT
+import QICLean.Channel.Positive.PositiveSkolemNoether
 import QICLean.Algebra.Kronecker.MaximallyEntangled
 
 /-!

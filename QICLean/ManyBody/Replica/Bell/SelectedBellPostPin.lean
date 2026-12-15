@@ -11,7 +11,7 @@ import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
 import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.ManyBody.Replica.Bell.SchmidtBellEnumeratedCompression
 import QICLean.ManyBody.Replica.Label.SubsystemTransport
-import QICLean.Analysis.Real.BellOverlapLogBound
+import QICLean.Analysis.Real.LogRankRounding
 
 /-!
 # The exact pin identity for the literal selected Bell postvector

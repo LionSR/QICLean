@@ -11,7 +11,7 @@ import QICLean.Analysis.Subspace.ViableSubspace
 import QICLean.Probability.Sampling.RankUnitaryProductHaar
 import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
 import QICLean.ManyBody.Subspace.Trimming
-import QICLean.ManyBody.Subspace.TrimmingInvariance
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
 import QICLean.Probability.Measurable.MatrixRangeProjectionMeasurable
 

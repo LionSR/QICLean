@@ -13,6 +13,5 @@ import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockRetraction
 import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
 import QICLean.Channel.FixedPoint.DirectSum.DirectSumInverseKraus
 import QICLean.Channel.FixedPoint.DirectSum.DirectSumKraus
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumTraceAdjoint
 import QICLean.Channel.FixedPoint.DirectSum.ExtremeDensityStates
 import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum

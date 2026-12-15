@@ -143,7 +143,7 @@ private theorem pow_apply_fixed {T : End} {ρ : Mat} (hρ : T ρ = ρ) (n : ℕ)
     (T ^ n) ρ = ρ := by
   induction n with
   | zero => simp
-  | succ n ih => simpa only [pow_succ', Module.End.mul_apply, ih] using hρ
+  | succ n ih => simpa only [pow_succ', mul_apply_eq_comp, ih] using hρ
 
 /-- Wolf Theorem 6.7, (1) implies (2). Compactness of the density matrices
 passes the strict-positivity conclusion through the recurrent subsequence. -/
@@ -160,7 +160,7 @@ theorem irreduciblePowers_of_strictlyPositivePower
     intro ρ hρ hfix
     have hkn : n ≤ k * n := by nlinarith
     have heq : (T ^ n) ((T ^ (k * n - n)) ρ) = ρ := by
-      rw [← Module.End.mul_apply, ← pow_add, Nat.add_sub_of_le hkn, pow_mul]
+      rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_of_le hkn, pow_mul]
       exact pow_apply_fixed hfix n
     rw [← heq]
     exact hn _ (hmem _ hρ)
@@ -175,7 +175,7 @@ theorem irreduciblePowers_of_strictlyPositivePower
       apply hclosed.mem_of_tendsto (by simpa only [hfix] using hlim ρ)
       filter_upwards [hs.tendsto_atTop.eventually (eventually_ge_atTop n)] with i hi
       refine ⟨(T ^ (s i - n)) ρ, hmem _ hρ, ?_⟩
-      rw [← Module.End.mul_apply, ← pow_add, Nat.add_sub_of_le hi]
+      rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_of_le hi]
     obtain ⟨τ, hτ, rfl⟩ := hin
     exact hn τ hτ
 
@@ -192,7 +192,7 @@ theorem simpleFaithfulPeripheralSpectrum_of_irreduciblePowers
   have hTσ : T σ = σ := by
     apply huniq (T σ) ⟨hT σ hσ.1, (hTP σ).trans hσ.2⟩
     have hc := LinearMap.congr_fun (T.commute_peripheralProjection.eq) σ
-    simpa only [Module.End.mul_apply, P, hσfix] using hc
+    simpa only [mul_apply_eq_comp, P, hσfix] using hc
   refine ⟨σ, hσ, hσpd, hTσ, ?_⟩
   apply le_antisymm
   · intro X hX
@@ -316,7 +316,7 @@ theorem strictlyPositivePower_iff_uniform_eventual
     have hmem : (T ^ (m - n)) ρ ∈ densityMatrices D :=
       ⟨hT.pow (m - n) ρ hρ.1, (hTP.pow (m - n) ρ).trans hρ.2⟩
     have hpos := hn _ hmem
-    rwa [← Module.End.mul_apply, ← pow_add, Nat.add_sub_of_le hm] at hpos
+    rwa [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_of_le hm] at hpos
   · rintro ⟨n, hn⟩
     exact ⟨n, hn n le_rfl⟩
 

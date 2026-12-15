@@ -3,7 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Word.TaggedInterleavings
+import QICLean.Algebra.Word.FunctionalWordComparison
 import QICLean.Probability.PoissonWord.Basic
 import Mathlib.Data.List.OfFn
 import Mathlib.Probability.Independence.Basic
@@ -105,7 +105,7 @@ lemma measure_thinningEvent (t : ℝ≥0) (u : Word ι) (v : Word κ) :
       (Fintype.card (thinningFiber u v) : ℝ≥0∞) *
         ENNReal.ofReal (weight (ι ⊕ κ) t (u.1 + v.1)) := by
   classical
-  have hsum : (∑' w : thinningFiber u v, measure (ι ⊕ κ) t {w.1}) =
+  have hsum : (∑' w : thinningFiber u v, measure (ι ⊕ κ) t {w.val}) =
       measure (ι ⊕ κ) t (thinningEvent u v) := by
     simpa using tsum_measure_preimage_singleton (μ := measure (ι ⊕ κ) t)
       (s := thinningEvent u v) (f := id) (Set.to_countable _)

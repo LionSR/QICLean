@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+
 import QICLean.Init.Irreducible
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -12,7 +13,11 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 This file characterizes when the frame operator of a finite family of complex vectors is
 positive definite. The criterion is that the family spans the ambient coordinate space.
+
+Also includes the merged declarations for: Maximally mixed matrices.
 -/
+
+section FrameOperatorSection
 
 open scoped BigOperators ComplexOrder Matrix
 open Module
@@ -56,3 +61,41 @@ theorem posDef_sum_vecMulVec_iff_span_eq_top (v : ι → n → ℂ) :
     simpa using Matrix.PosDef.one.mul_mul_conjTranspose_same hinj
 
 end Matrix
+
+end FrameOperatorSection
+
+section MaximallyMixedSection
+
+open scoped Matrix ComplexOrder MatrixOrder
+
+noncomputable section
+
+namespace Matrix
+
+/-- The maximally mixed matrix on `Fin dA`. -/
+noncomputable def maximallyMixedOn {dA : ℕ} : Matrix (Fin dA) (Fin dA) ℂ :=
+  (dA : ℂ)⁻¹ • (1 : Matrix (Fin dA) (Fin dA) ℂ)
+
+/-- The maximally mixed matrix is positive semidefinite. -/
+theorem maximallyMixedOn_posSemidef {dA : ℕ} :
+    (maximallyMixedOn (dA := dA)).PosSemidef := by
+  exact Matrix.PosSemidef.smul Matrix.PosSemidef.one (by positivity)
+
+/-- The maximally mixed matrix is positive definite on a nonempty index. -/
+theorem maximallyMixedOn_posDef {dA : ℕ} [NeZero dA] :
+    (maximallyMixedOn (dA := dA)).PosDef := by
+  apply Matrix.PosDef.smul Matrix.PosDef.one
+  rw [inv_pos]
+  exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne dA)
+
+/-- The maximally mixed matrix has trace one on a nonempty index. -/
+theorem maximallyMixedOn_trace {dA : ℕ} [NeZero dA] :
+    (maximallyMixedOn (dA := dA)).trace = 1 := by
+  simp [maximallyMixedOn, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin,
+    (Nat.cast_ne_zero.mpr (NeZero.ne dA) : (dA : ℂ) ≠ 0)]
+
+end Matrix
+
+end
+
+end MaximallyMixedSection

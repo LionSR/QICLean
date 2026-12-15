@@ -136,7 +136,7 @@ theorem gaussianFilteredTerm_mem_supportedOperators (q ΔE : ℝ) {K : Finset V}
   rw [hf]
   by_cases hint : Integrable f μ
   · let V := Subalgebra.toSubmodule (supportedOperators X K).toSubalgebra
-    exact (V.restrictScalars ℝ).convex.integral_mem (Submodule.closed_of_finiteDimensional V)
+    exact (V.restrictScalars ℝ).convex.integral_mem (Submodule.isClosed_of_finiteDimensional V)
       (Filter.Eventually.of_forall fun t => hermitianUnitaryPath_conj_mem_supportedOperators
         hH hW t) hint
   · rw [integral_undef hint]

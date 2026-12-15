@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Circuit.Party.Original.FromWord
-import QICLean.Circuit.Party.Sheet.Stack
+import QICLean.Circuit.Party.Sheet.TaggedBirthDeath
 
 /-!
 # The initial reference vector of sheets held by one party each

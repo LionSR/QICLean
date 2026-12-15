@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 import QICLean.Channel.FixedPoint.Algebra.ConditionalExpectation
 import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Algebra.Hermitian.MaximallyMixed
+import QICLean.Algebra.Hermitian.FrameOperator
 
 /-!
 # Conditional expectation onto one right matrix factor

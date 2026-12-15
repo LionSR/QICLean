@@ -6,7 +6,7 @@ Authors: QICLean contributors
 import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
 import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Channel.Peripheral.Irreducible.CyclicProjections
+import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
 
 /-!
 # Peripheral eigenvectors of irreducible positive unital Schwarz maps
@@ -19,6 +19,8 @@ is used.
 
 It also contains the following results.
 
+* `exists_cyclic_projections_of_peripheral_unitary`: the Fourier spectral
+  projection family associated with a finite-order peripheral unitary.
 * `SchwarzMap.exists_normalized_peripheral_unitary`, `SchwarzMap.wolf_theorem_6_6`,
   `SchwarzMap.peripheral_isRootOfUnity`, `SchwarzMap.exists_cyclic_decomposition`: Wolf's
   peripheral spectrum theorem and its root-of-unity and cyclic-decomposition consequences
@@ -29,6 +31,231 @@ It also contains the following results.
 * Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.6, local source
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 756--803.
 -/
+
+section CyclicProjections
+
+open scoped Matrix ComplexOrder MatrixOrder BigOperators
+open Matrix Finset
+
+variable {D m : ℕ} [NeZero m]
+
+omit [NeZero m] in
+private lemma pow_mod_eq_of_pow_eq_one {M : Type*} [Monoid M] {x : M}
+    (hx : x ^ m = 1) (n : ℕ) : x ^ (n % m) = x ^ n := by
+  have h := congrArg (x ^ ·) (Nat.div_add_mod n m)
+  rw [pow_add, pow_mul, hx, one_pow, one_mul] at h
+  exact h
+
+omit [NeZero m] in
+private lemma pow_val_add_of_pow_eq_one {M : Type*} [Monoid M] {x : M}
+    (hx : x ^ m = 1) (a b : Fin m) :
+    x ^ ((a + b : Fin m) : ℕ) = x ^ (a : ℕ) * x ^ (b : ℕ) := by
+  rw [Fin.val_add, pow_mod_eq_of_pow_eq_one hx, pow_add]
+
+private lemma pow_val_mul_neg_of_pow_eq_one {M : Type*} [Monoid M] {x : M}
+    (hx : x ^ m = 1) (a : Fin m) :
+    x ^ (a : ℕ) * x ^ ((-a : Fin m) : ℕ) = 1 := by
+  rw [← pow_val_add_of_pow_eq_one hx, add_neg_cancel, Fin.val_zero, pow_zero]
+
+private lemma star_eq_inv_of_primitiveRoot {γ : ℂ} (hγprim : IsPrimitiveRoot γ m) :
+    star γ = γ⁻¹ := by
+  have hnorm : ‖γ‖ = 1 :=
+    Complex.norm_eq_one_of_pow_eq_one hγprim.pow_eq_one (NeZero.ne m)
+  have hmul : γ * star γ = 1 := by
+    rw [← starRingEnd_apply, Complex.mul_conj', hnorm]
+    simp
+  exact eq_inv_of_mul_eq_one_right hmul
+
+private lemma sum_pow_fin_of_primitiveRoot {γ : ℂ} (hγprim : IsPrimitiveRoot γ m) (r : Fin m) :
+    (∑ j : Fin m, (γ ^ (r : ℕ)) ^ (j : ℕ)) = if r = 0 then (m : ℂ) else 0 := by
+  split_ifs with hr
+  · simp [hr]
+  · have hne : γ ^ (r : ℕ) ≠ 1 :=
+      hγprim.pow_ne_one_of_pos_of_lt (Fin.val_ne_zero_iff.mpr hr) r.isLt
+    have hmul : (∑ j : Fin m, (γ ^ (r : ℕ)) ^ (j : ℕ)) * (γ ^ (r : ℕ) - 1) = 0 := by
+      rw [Fin.sum_univ_eq_sum_range (fun j ↦ (γ ^ (r : ℕ)) ^ j), geom_sum_mul,
+        ← pow_mul, mul_comm (r : ℕ) m, pow_mul, hγprim.pow_eq_one, one_pow, sub_self]
+    exact (mul_eq_zero.mp hmul).resolve_right (sub_ne_zero.mpr hne)
+
+/-- The Fourier spectral projection associated with the `k`-th peripheral phase. -/
+private noncomputable def cyclicProjection {γ : ℂ}
+    (U : Matrix.unitaryGroup (Fin D) ℂ) (k : Fin m) : MatrixAlg D :=
+  ((m : ℂ)⁻¹) • ∑ j : Fin m, (γ⁻¹ ^ (k : ℕ)) ^ (j : ℕ) • ((U : MatrixAlg D) ^ (j : ℕ))
+
+private lemma mul_cyclicProjection {γ : ℂ} (hγprim : IsPrimitiveRoot γ m)
+    (U : Matrix.unitaryGroup (Fin D) ℂ) (hUm : (U : MatrixAlg D) ^ m = 1) (k : Fin m) :
+    (U : MatrixAlg D) * cyclicProjection (m := m) (γ := γ) U k =
+      γ ^ (k : ℕ) • cyclicProjection (m := m) (γ := γ) U k := by
+  have hγinv : γ⁻¹ ^ m = 1 := by rw [inv_pow, hγprim.pow_eq_one, inv_one]
+  have hγ0 : γ ≠ 0 := hγprim.ne_zero (NeZero.ne m)
+  rw [cyclicProjection, Matrix.mul_smul, smul_comm (γ ^ (k : ℕ)) ((m : ℂ)⁻¹)]
+  congr 1
+  rw [Finset.mul_sum, Finset.smul_sum]
+  refine (Finset.sum_congr rfl fun j _ ↦ ?_).trans
+    (Equiv.sum_comp (Equiv.addRight (1 : Fin m))
+      (fun j : Fin m ↦ γ ^ (k : ℕ) • (γ⁻¹ ^ (k : ℕ)) ^ (j : ℕ) •
+        (U : MatrixAlg D) ^ (j : ℕ)))
+  have hU1 : (U : MatrixAlg D) ^ ((1 : Fin m) : ℕ) = (U : MatrixAlg D) := by
+    simpa [Fin.val_one'] using pow_mod_eq_of_pow_eq_one hUm 1
+  have hγpow : (γ⁻¹ ^ (k : ℕ)) ^ m = 1 := by
+    rw [← pow_mul, mul_comm, pow_mul, hγinv, one_pow]
+  have hγ1 : (γ⁻¹ ^ (k : ℕ)) ^ ((1 : Fin m) : ℕ) = γ⁻¹ ^ (k : ℕ) := by
+    simpa [Fin.val_one'] using pow_mod_eq_of_pow_eq_one hγpow 1
+  have hpowU : (U : MatrixAlg D) ^ ((j + 1 : Fin m) : ℕ) =
+      (U : MatrixAlg D) * (U : MatrixAlg D) ^ (j : ℕ) := by
+    rw [pow_val_add_of_pow_eq_one hUm, hU1, ← pow_succ, pow_succ']
+  have hpowγ : (γ⁻¹ ^ (k : ℕ)) ^ ((j + 1 : Fin m) : ℕ) =
+      (γ⁻¹ ^ (k : ℕ)) ^ (j : ℕ) * γ⁻¹ ^ (k : ℕ) := by
+    rw [pow_val_add_of_pow_eq_one hγpow, hγ1]
+  rw [Matrix.mul_smul, Equiv.coe_addRight, hpowU, hpowγ, smul_smul,
+    show γ ^ (k : ℕ) * ((γ⁻¹ ^ (k : ℕ)) ^ (j : ℕ) * γ⁻¹ ^ (k : ℕ)) =
+      (γ⁻¹ ^ (k : ℕ)) ^ (j : ℕ) by
+      rw [mul_left_comm, ← mul_pow, mul_inv_cancel₀ hγ0, one_pow, mul_one]]
+
+private lemma conjTranspose_cyclicProjection {γ : ℂ} (hγprim : IsPrimitiveRoot γ m)
+    (U : Matrix.unitaryGroup (Fin D) ℂ) (hUm : (U : MatrixAlg D) ^ m = 1) (k : Fin m) :
+    (cyclicProjection (m := m) (γ := γ) U k)ᴴ = cyclicProjection (m := m) (γ := γ) U k := by
+  have hγinv : γ⁻¹ ^ m = 1 := by rw [inv_pow, hγprim.pow_eq_one, inv_one]
+  have hstar : star γ = γ⁻¹ := star_eq_inv_of_primitiveRoot hγprim
+  have hstar_inv : star γ⁻¹ = γ := by rw [star_inv₀, hstar, inv_inv]
+  have hUstar : (U : MatrixAlg D)ᴴ * (U : MatrixAlg D) = 1 :=
+    (Matrix.mem_unitaryGroup_iff'.mp U.property)
+  have hU_pow_H : ∀ j : Fin m,
+      ((U : MatrixAlg D) ^ (j : ℕ))ᴴ = (U : MatrixAlg D) ^ ((-j : Fin m) : ℕ) := by
+    intro j
+    have hmul : ((U : MatrixAlg D) ^ (j : ℕ))ᴴ * (U : MatrixAlg D) ^ (j : ℕ) = 1 := by
+      rw [Matrix.conjTranspose_pow]
+      induction (j : ℕ) with
+      | zero => simp
+      | succ n ih =>
+        rw [pow_succ, pow_succ', Matrix.mul_assoc, ← Matrix.mul_assoc (U : MatrixAlg D)ᴴ,
+          hUstar, Matrix.one_mul, ih]
+    calc ((U : MatrixAlg D) ^ (j : ℕ))ᴴ
+        = ((U : MatrixAlg D) ^ (j : ℕ))ᴴ *
+            ((U : MatrixAlg D) ^ (j : ℕ) * (U : MatrixAlg D) ^ ((-j : Fin m) : ℕ)) := by
+          rw [pow_val_mul_neg_of_pow_eq_one hUm, Matrix.mul_one]
+      _ = (U : MatrixAlg D) ^ ((-j : Fin m) : ℕ) := by
+          rw [← Matrix.mul_assoc, hmul, Matrix.one_mul]
+  have hγ_pow_star : ∀ j : Fin m,
+      star ((γ⁻¹ ^ (k : ℕ)) ^ (j : ℕ)) = (γ⁻¹ ^ (k : ℕ)) ^ ((-j : Fin m) : ℕ) := by
+    intro j
+    have hγ0 : γ ≠ 0 := hγprim.ne_zero (NeZero.ne m)
+    have hpow : (γ⁻¹ ^ (k : ℕ)) ^ m = 1 := by rw [← pow_mul, mul_comm, pow_mul, hγinv, one_pow]
+    have hmul : (γ⁻¹ ^ (k : ℕ)) ^ (j : ℕ) * (γ ^ (k : ℕ)) ^ (j : ℕ) = 1 := by
+      rw [← mul_pow, ← mul_pow, inv_mul_cancel₀ hγ0, one_pow, one_pow]
+    rw [star_pow, star_pow, hstar_inv]
+    exact mul_left_cancel₀ (pow_ne_zero _ (pow_ne_zero _ (inv_ne_zero hγ0)))
+      (hmul.trans (pow_val_mul_neg_of_pow_eq_one hpow j).symm)
+  simp only [cyclicProjection, Matrix.conjTranspose_smul, Matrix.conjTranspose_sum,
+    star_inv₀, Complex.star_def, Complex.conj_natCast]
+  congr 1
+  refine (Finset.sum_congr rfl fun j _ ↦ ?_).trans
+    (Equiv.sum_comp (Equiv.neg (Fin m))
+      (fun j : Fin m ↦ (γ⁻¹ ^ (k : ℕ)) ^ (j : ℕ) • (U : MatrixAlg D) ^ (j : ℕ)))
+  rw [← Complex.star_def, hγ_pow_star j, hU_pow_H j, Equiv.neg_apply]
+
+private lemma mul_self_cyclicProjection {γ : ℂ} (hγprim : IsPrimitiveRoot γ m)
+    (U : Matrix.unitaryGroup (Fin D) ℂ) (hUm : (U : MatrixAlg D) ^ m = 1) (k : Fin m) :
+    cyclicProjection (m := m) (γ := γ) U k * cyclicProjection (m := m) (γ := γ) U k =
+      cyclicProjection (m := m) (γ := γ) U k := by
+  have hpow_mul : ∀ n : ℕ, (U : MatrixAlg D) ^ n * cyclicProjection (m := m) (γ := γ) U k =
+      (γ ^ (k : ℕ)) ^ n • cyclicProjection (m := m) (γ := γ) U k := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [pow_succ', Matrix.mul_assoc, ih, Matrix.mul_smul,
+        mul_cyclicProjection hγprim U hUm k, smul_smul, mul_comm, ← pow_succ']
+  have hγ0 : γ ≠ 0 := hγprim.ne_zero (NeZero.ne m)
+  conv_lhs => arg 1; rw [cyclicProjection]
+  rw [Matrix.smul_mul, Finset.sum_mul]
+  have hterm : ∀ j : Fin m,
+      ((γ⁻¹ ^ (k : ℕ)) ^ (j : ℕ) • (U : MatrixAlg D) ^ (j : ℕ)) *
+        cyclicProjection (m := m) (γ := γ) U k = cyclicProjection (m := m) (γ := γ) U k := by
+    intro j
+    rw [Matrix.smul_mul, hpow_mul, smul_smul, ← mul_pow, ← mul_pow,
+      inv_mul_cancel₀ hγ0, one_pow, one_pow, one_smul]
+  rw [Finset.sum_congr rfl fun j _ ↦ hterm j, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul,
+    inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (NeZero.ne m)), one_smul]
+
+private lemma sum_pow_smul_cyclicProjection {γ : ℂ} (hγprim : IsPrimitiveRoot γ m)
+    (U : Matrix.unitaryGroup (Fin D) ℂ) (a : Fin m) :
+    ∑ k : Fin m, (γ ^ (a : ℕ)) ^ (k : ℕ) • cyclicProjection (m := m) (γ := γ) U k =
+      (U : MatrixAlg D) ^ (a : ℕ) := by
+  have hγ0 : γ ≠ 0 := hγprim.ne_zero (NeZero.ne m)
+  simp only [cyclicProjection, Finset.smul_sum, smul_smul]
+  rw [Finset.sum_comm]
+  have hinner : ∀ j : Fin m,
+      ∑ k : Fin m, ((γ ^ (a : ℕ)) ^ (k : ℕ) * (m : ℂ)⁻¹ * (γ⁻¹ ^ (k : ℕ)) ^ (j : ℕ)) •
+        (U : MatrixAlg D) ^ (j : ℕ) =
+      (if a - j = 0 then (1 : ℂ) else 0) • (U : MatrixAlg D) ^ (j : ℕ) := by
+    intro j
+    rw [← Finset.sum_smul]
+    congr 1
+    have hcoeff : ∀ k : Fin m,
+        (γ ^ (a : ℕ)) ^ (k : ℕ) * (m : ℂ)⁻¹ * (γ⁻¹ ^ (k : ℕ)) ^ (j : ℕ) =
+          (m : ℂ)⁻¹ * (γ ^ ((a - j : Fin m) : ℕ)) ^ (k : ℕ) := by
+      intro k
+      have hpow : γ ^ ((a - j : Fin m) : ℕ) = γ ^ (a : ℕ) * γ⁻¹ ^ (j : ℕ) := by
+        rw [sub_eq_add_neg, pow_val_add_of_pow_eq_one hγprim.pow_eq_one]
+        congr 1
+        have hmul : γ ^ (j : ℕ) * γ⁻¹ ^ (j : ℕ) = 1 := by
+          rw [← mul_pow, mul_inv_cancel₀ hγ0, one_pow]
+        exact mul_left_cancel₀ (pow_ne_zero _ hγ0)
+          ((pow_val_mul_neg_of_pow_eq_one hγprim.pow_eq_one j).trans hmul.symm)
+      rw [hpow, mul_pow, ← pow_mul (γ⁻¹), ← pow_mul (γ⁻¹), mul_comm (k : ℕ) (j : ℕ)]
+      ring
+    rw [Finset.sum_congr rfl fun k _ ↦ hcoeff k, ← Finset.mul_sum,
+      sum_pow_fin_of_primitiveRoot hγprim (a - j)]
+    split_ifs <;> simp [NeZero.ne m]
+  simp only [← mul_assoc]
+  rw [Finset.sum_congr rfl fun j _ ↦ hinner j, Finset.sum_eq_single a]
+  · simp
+  · intro j _ hne
+    have : a - j ≠ 0 := sub_ne_zero.mpr hne.symm
+    simp [this]
+  · simp
+
+/-- Spectral projections of a finite-order peripheral unitary.
+
+Here `γ` should be thought of as the canonical phase `exp(2π i / m)`, represented in Lean by
+an abstract primitive root `hγprim : IsPrimitiveRoot γ m`. -/
+theorem exists_cyclic_projections_of_peripheral_unitary
+    (T : MatrixEnd D) {γ : ℂ}
+    (hγprim : IsPrimitiveRoot γ m)
+    (U : Matrix.unitaryGroup (Fin D) ℂ)
+    (hUm : ((U : MatrixAlg D) ^ m) = 1)
+    (hPow : ∀ k : ℕ, T ((U : MatrixAlg D) ^ k) = γ ^ k • ((U : MatrixAlg D) ^ k)) :
+    ∃ P : Fin m → MatrixAlg D,
+      (∀ k : Fin m, IsOrthogonalProjection (P k)) ∧
+      (∑ k : Fin m, P k = 1) ∧
+      ((U : MatrixAlg D) = ∑ k : Fin m, γ ^ (k : ℕ) • P k) ∧
+      (∀ k : Fin m, T (P (k + 1)) = P k) := by
+  let P : Fin m → MatrixAlg D := cyclicProjection (m := m) (γ := γ) U
+  have hγinv : γ⁻¹ ^ m = 1 := by rw [inv_pow, hγprim.pow_eq_one, inv_one]
+  have hγ0 : γ ≠ 0 := hγprim.ne_zero (NeZero.ne m)
+  refine ⟨P, fun k ↦ ⟨conjTranspose_cyclicProjection hγprim U hUm k,
+      mul_self_cyclicProjection hγprim U hUm k⟩, ?_, ?_, ?_⟩
+  · simpa [P] using sum_pow_smul_cyclicProjection hγprim U 0
+  · have h1 := sum_pow_smul_cyclicProjection hγprim U 1
+    have hU1 : (U : MatrixAlg D) ^ ((1 : Fin m) : ℕ) = (U : MatrixAlg D) := by
+      simpa [Fin.val_one'] using pow_mod_eq_of_pow_eq_one hUm 1
+    have hγ1 : γ ^ ((1 : Fin m) : ℕ) = γ := by
+      simpa [Fin.val_one'] using pow_mod_eq_of_pow_eq_one hγprim.pow_eq_one 1
+    rw [hU1, hγ1] at h1
+    exact h1.symm
+  · intro k
+    simp only [P, cyclicProjection, map_smul, map_sum, hPow, smul_smul]
+    congr 1
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    congr 1
+    have hγinv1 : γ⁻¹ ^ ((1 : Fin m) : ℕ) = γ⁻¹ := by
+      simpa [Fin.val_one'] using pow_mod_eq_of_pow_eq_one hγinv 1
+    rw [pow_val_add_of_pow_eq_one hγinv, hγinv1, mul_pow, mul_assoc, ← mul_pow,
+      inv_mul_cancel₀ hγ0, one_pow, mul_one]
+
+end CyclicProjections
 
 section AbstractEigenvectors
 

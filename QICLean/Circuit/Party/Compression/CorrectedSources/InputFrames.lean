@@ -44,8 +44,8 @@ noncomputable def correctedSourceFrame (ξ : Choices mask w) :
     Matrix (∀ i : slots, (bases).left i × (bases).right i)
       (PartialSchmidtCoordinates mask w S) ℂ :=
   piKronecker fun i : slots ↦
-    E (partialSlotEquiv mask w i).1 (partialSlotChoice mask w ξ i) ⊗ₖ
-      F (partialSlotEquiv mask w i).1 (partialSlotChoice mask w ξ i)
+    E (partialSlotEquiv mask w i).val (partialSlotChoice mask w ξ i) ⊗ₖ
+      F (partialSlotEquiv mask w i).val (partialSlotChoice mask w ξ i)
 
 /-- The corrected source frame is an isometry when the endpoint frames have
 orthonormal columns, as the Schmidt vectors of the source do. Source: `04-compression.tex`,
@@ -59,7 +59,7 @@ theorem conjTranspose_correctedSourceFrame_mul_self
   rw [← piKronecker_one]
   congr 1
   funext i
-  let e := (partialSlotEquiv mask w i).1
+  let e := (partialSlotEquiv mask w i).val
   let label := partialSlotChoice mask w ξ i
   change (E e label ⊗ₖ F e label)ᴴ * (E e label ⊗ₖ F e label) = _
   rw [conjTranspose_kronecker, ← mul_kronecker_mul, hE, hF, one_kronecker_one]
@@ -74,7 +74,7 @@ theorem correctedSourceFrame_apply
   unfold correctedSourceFrame
   rw [piKronecker_apply]
   refine Finset.prod_congr rfl fun i _ ↦ ?_
-  rw [partialSchmidtSourceVectors, dite_eq_left i.2]
+  rw [partialSchmidtSourceVectors, dite_eq_left i.property]
   rfl
 
 /-- The product of corrected frame columns and the exact crossing vectors,

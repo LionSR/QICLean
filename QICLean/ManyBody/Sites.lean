@@ -41,7 +41,6 @@ import QICLean.ManyBody.Sites.RegionUnion
 import QICLean.ManyBody.Sites.RegisterPurification
 import QICLean.ManyBody.Sites.Relabel
 import QICLean.ManyBody.Sites.ReplicaSwap
-import QICLean.ManyBody.Sites.SiteAction
 import QICLean.ManyBody.Sites.SiteOscillation
 import QICLean.ManyBody.Sites.SpectatorSiteExpectation
 import QICLean.ManyBody.Sites.Subregion

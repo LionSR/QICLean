@@ -12,4 +12,3 @@ import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 import QICLean.ManyBody.Subspace.RegionalTensorMerge
 import QICLean.ManyBody.Subspace.Sampling
 import QICLean.ManyBody.Subspace.Trimming
-import QICLean.ManyBody.Subspace.TrimmingInvariance

@@ -31,7 +31,6 @@ import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
 import QICLean.Spectral.Eigenvalue.NumericalRange
 import QICLean.Spectral.Eigenvalue.PositiveRayleighEigenvalue
 import QICLean.Spectral.Eigenvalue.RitzCompression
-import QICLean.Spectral.Eigenvalue.RitzSubspace
 import QICLean.Spectral.Eigenvalue.SemisimpleTracePowers
 import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent

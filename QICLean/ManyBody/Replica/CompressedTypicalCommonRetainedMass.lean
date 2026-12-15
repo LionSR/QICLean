@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Entropy.Typical.CompressedPhysicalRegions
 import QICLean.ManyBody.Replica.Label.CommonSchurCutoffs
-import QICLean.Analysis.Real.FiniteExponentialRetainedMass
+import QICLean.Analysis.Real.InformationResetScalar
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.List.OfFn
 import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates

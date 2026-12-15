@@ -3,7 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.MaximallyMixed
+import QICLean.Algebra.Hermitian.FrameOperator
 import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.Analysis.Projection.PosSemidefSupport
 import QICLean.Entropy.VonNeumann.Entropy

@@ -311,7 +311,7 @@ theorem semigroup_preserves_compression_of_generator
     LinearMap.toContinuousLinearMap compress
   have hcompress_clm : ∀ M : Mat, compressCLM M = P * M * P := hcompress
   let : CompleteSpace (Mat →L[ℂ] Mat) :=
-    FiniteDimensional.complete ℂ (Mat →L[ℂ] Mat)
+    FiniteDimensional.completeSpace ℂ (Mat →L[ℂ] Mat)
   have hexp_sum : HasSum (fun n : ℕ => ((Nat.factorial n : ℂ)⁻¹) • ((t : ℂ) • E) ^ n)
       (NormedSpace.exp ((t : ℂ) • E)) :=
     NormedSpace.exp_series_hasSum_exp' ((t : ℂ) • E)

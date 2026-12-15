@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Representation.SchurWeyl.WeylCharacter
-import QICLean.Representation.Twirl.UnitaryTwirl
+import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
 import QICLean.Representation.Partition.ReplicaGammaIntegral
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
@@ -88,7 +88,7 @@ theorem delta_injective : Function.Injective (fun i : Fin d => ((delta d i : ℕ
     have h'' : ((delta d i : ℕ) : ℝ) = delta d j := h
     exact_mod_cast h''
   simp only [shiftedPart, Pi.zero_apply, zero_add] at h'
-  exact Fin.ext (by have := i.2; have := j.2; omega)
+  exact Fin.ext (by have := i.isLt; have := j.isLt; omega)
 
 theorem specNorm_pos (hd : 0 < d) {t : ℝ} (ht : 0 < t) : 0 < specNorm d t := by
   have hnn : 0 ≤ specNorm d t := by
@@ -226,7 +226,7 @@ theorem specSample_posDef (hd : 0 < d) {x : Fin d → ℝ} (hx : ∀ i, 0 < x i)
   have hinj : Function.Injective (star (U : Matrix (Fin d) (Fin d) ℂ)).mulVec := by
     refine Function.LeftInverse.injective (g := fun v => (U : Matrix (Fin d) (Fin d) ℂ) *ᵥ v)
       fun v => ?_
-    simp only [mulVec_mulVec, (mem_unitaryGroup_iff.mp U.2), one_mulVec]
+    simp only [mulVec_mulVec, (mem_unitaryGroup_iff.mp U.property), one_mulVec]
   have := hD.conjTranspose_mul_mul_same hinj
   rwa [star_eq_conjTranspose, conjTranspose_conjTranspose] at this
 
@@ -235,7 +235,8 @@ theorem trace_specSample (hd : 0 < d) {x : Fin d → ℝ} (hx : ∀ i, 0 < x i)
     (specSample x U).trace = 1 := by
   have hS : 0 < ∑ j, x j := by
     exact sum_pos (fun j _ => hx j) ⟨⟨0, hd⟩, mem_univ _⟩
-  rw [specSample, trace_mul_cycle, mem_unitaryGroup_iff'.mp U.2, Matrix.one_mul, trace_diagonal]
+  rw [specSample, trace_mul_cycle, mem_unitaryGroup_iff'.mp U.property, Matrix.one_mul,
+    trace_diagonal]
   rw [← Complex.ofReal_sum, ← sum_div, div_self hS.ne', Complex.ofReal_one]
 
 /-! ### The full-dimensional integral -/
@@ -281,8 +282,8 @@ theorem norm_sampleEntry_le (hd : 0 < d) {t : ℝ} (ht : 0 ≤ t) {k : ℕ} (a b
               star ((ω.2 : Matrix (Fin d) (Fin d) ℂ) (b m) c)‖ ≤ ∑ _c : Fin d, (1 : ℝ) := by
               refine sum_le_sum fun c _ => ?_
               rw [norm_mul, norm_mul, norm_star, Complex.norm_real, Real.norm_eq_abs]
-              have h1 := norm_apply_le_one_of_mem_unitaryGroup ω.2.2 (a m) c
-              have h2 := norm_apply_le_one_of_mem_unitaryGroup ω.2.2 (b m) c
+              have h1 := norm_apply_le_one_of_mem_unitaryGroup ω.2.property (a m) c
+              have h2 := norm_apply_le_one_of_mem_unitaryGroup ω.2.property (b m) c
               have hq : 0 ≤ ω.1 c / ∑ j, ω.1 j := div_nonneg (hx c).le hS.le
               have hq1 : ω.1 c / ∑ j, ω.1 j ≤ 1 := by
                 rw [div_le_one hS]

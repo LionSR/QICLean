@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+
 import QICLean.Circuit.Geometry.Ring
 import QICLean.Circuit.Model.Measurement
-import QICLean.Channel.Positive.PureStateTraceNorm
+import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+import QICLean.Spectral.Eigenvalue.TailTraceNorm
+import QICLean.Channel.Positive.TraceNormContractionCoefficient
+import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
 
 /-!
 # Asymptotic preparation of sequences of states with measurements
@@ -45,7 +50,78 @@ Moved from TNLean, `TNLean/Circuit/Measurement/Asymptotic.lean` at commit `49b78
 ## References
 
 * arXiv:2103.13367 (Piroli, Styliaris, Cirac), paragraph "Phases of matter".
+
+Also includes the merged declarations for: Trace norm of a difference of pure states.
+
+Moved from TNLean, `TNLean/Algebra/PureStateTraceNorm.lean` at commit `49b78ed821`
+(Apache-2.0). Changes: TNLean's `traceNormPureSub`, the trace norm of `|ψ⟩⟨ψ| - |φ⟩⟨φ|` after
+enumerating the index type, is replaced by `Matrix.traceNorm` of the difference, and
+its bound `traceNormPureSub_le` by `Matrix.traceNorm_vecMulVec_sub_le`.
 -/
+
+section PureStateTraceNormSection
+
+open scoped InnerProductSpace ComplexConjugate
+
+noncomputable section
+
+namespace Matrix
+
+variable {D : ℕ}
+
+/-- **Trace norm of a rank-one matrix.** `‖|u⟩⟨v|‖₁ ≤ ‖u‖ ‖v‖`: for the unitary `U` attaining
+the trace norm in its variational form, `‖|u⟩⟨v|‖₁ = |⟨u|Uv⟩| ≤ ‖u‖ ‖Uv‖ = ‖u‖ ‖v‖`. -/
+theorem traceNorm_vecMulVec_le (u v : Fin D → ℂ) :
+    traceNorm (vecMulVec u (star v)) ≤ ‖WithLp.toLp 2 u‖ * ‖WithLp.toLp 2 v‖ := by
+  obtain ⟨U, hU, htr⟩ := exists_mem_unitaryGroup_trace_conjTranspose_mul_eq (vecMulVec u (star v))
+  have htrace : ((vecMulVec u (star v))ᴴ * U).trace =
+      ⟪WithLp.toLp 2 u, WithLp.toLp 2 (U *ᵥ v)⟫_ℂ := by
+    rw [conjTranspose_vecMulVec, star_star, vecMulVec_mul, trace_vecMulVec,
+      EuclideanSpace.inner_toLp_toLp, dotProduct_comm, ← dotProduct_mulVec, dotProduct_comm]
+  have h := norm_inner_le_norm (𝕜 := ℂ) (WithLp.toLp 2 u) (WithLp.toLp 2 (U *ᵥ v))
+  rw [← htrace, htr, Complex.norm_real, Real.norm_of_nonneg (traceNorm_nonneg _),
+    norm_eq_of_mulVec_eq hU (x := WithLp.toLp 2 v) (x' := WithLp.toLp 2 (U *ᵥ v)) rfl] at h
+  exact h
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- **Trace norm of a difference of pure states**, for vectors of a finite Euclidean space:
+`‖|ψ⟩⟨ψ| - |φ⟩⟨φ|‖₁ ≤ 2 √(2 (1 - |⟨ψ|φ⟩|))` for unit vectors `ψ` and `φ`. The trace norm is
+`2 √(1 - |⟨ψ|φ⟩|²)`, and `1 - t² ≤ 2 (1 - t)` for `0 ≤ t ≤ 1`.
+
+Source: arXiv:2103.13367, paragraph "Phases of matter", the trace norm
+`‖σ_M - |φ_M⟩⟨φ_M|‖₁` at a pure state `σ_M = |ψ_M⟩⟨ψ_M|`. -/
+theorem traceNorm_vecMulVec_sub_le {ψ φ : EuclideanSpace ℂ ι} (hψ : ‖ψ‖ = 1)
+    (hφ : ‖φ‖ = 1) :
+    traceNorm (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) -
+        vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) ≤
+      2 * Real.sqrt (2 * (1 - ‖⟪ψ, φ⟫_ℂ‖)) := by
+  have h := traceDistance_eq_traceNorm
+    (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)))
+    (vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)))
+  rw [traceDistance_vecMulVec_eq hψ hφ] at h
+  have hz : ‖⟪ψ, φ⟫_ℂ‖ ≤ 1 := by
+    simpa [hψ, hφ] using norm_inner_le_norm (𝕜 := ℂ) ψ φ
+  have hle : 1 - ‖⟪ψ, φ⟫_ℂ‖ ^ 2 ≤ 2 * (1 - ‖⟪ψ, φ⟫_ℂ‖) := by
+    nlinarith [norm_nonneg ⟪ψ, φ⟫_ℂ]
+  linarith [Real.sqrt_le_sqrt hle]
+
+/-- **Trace norm of a difference of pure states.** For unit vectors `ψ` and `φ`,
+`‖|ψ⟩⟨ψ| - |φ⟩⟨φ|‖₁ ≤ 2 √(2 (1 - |⟨ψ|φ⟩|))`. -/
+theorem traceNorm_pureStateProj_sub_le {ψ φ : EuclideanSpace ℂ (Fin D)} (hψ : ‖ψ‖ = 1)
+    (hφ : ‖φ‖ = 1) :
+    traceNorm (pureStateProj (WithLp.ofLp ψ) - pureStateProj (WithLp.ofLp φ)) ≤
+      2 * Real.sqrt (2 * (1 - ‖⟪ψ, φ⟫_ℂ‖)) := by
+  simp only [pureStateProj]
+  exact traceNorm_vecMulVec_sub_le hψ hφ
+
+end Matrix
+
+end
+
+end PureStateTraceNormSection
+
+section AsymptoticPreparationSection
 
 open Filter Topology Matrix
 open scoped InnerProductSpace
@@ -124,3 +200,5 @@ theorem isAsymptoticallyPreparedWithMeasurementsInDepth_of_one_sub_norm_inner_le
     _ ≤ 2 * Real.sqrt (2 * ε N) := by gcongr
 
 end QuantumCircuit
+
+end AsymptoticPreparationSection

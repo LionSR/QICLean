@@ -3,7 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Subspace.TrimmingInvariance
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 import QICLean.Probability.Measurable.SpectralProjectionMeasurable
 import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
 

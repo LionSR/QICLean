@@ -11,4 +11,3 @@ Authors: QICLean contributors
 import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
 import QICLean.Representation.Twirl.ReplicaSpectralLaw
 import QICLean.Representation.Twirl.UnitaryCommutant
-import QICLean.Representation.Twirl.UnitaryTwirl

@@ -10,7 +10,6 @@ Authors: QICLean contributors
 
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
-import QICLean.Channel.Peripheral.Irreducible.CyclicProjections
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 import QICLean.Channel.Peripheral.Irreducible.LetterShift
 import QICLean.Channel.Peripheral.Irreducible.SchwarzCovariance
