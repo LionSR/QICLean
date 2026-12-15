@@ -125,10 +125,7 @@ theorem star_productVector_dotProduct_piKronecker_mulVec [DecidableEq V] [∀ v,
     (φ : (v : V) → X v → ℂ) (m : (v : V) → Matrix (X v) (X v) ℂ) :
     star (productVector φ) ⬝ᵥ (piKronecker m *ᵥ productVector φ) =
       ∏ v, star (φ v) ⬝ᵥ (m v *ᵥ φ v) := by
-  rw [piKronecker_mulVec_productVector]
-  simp only [dotProduct, productVector, Pi.star_apply, star_prod, ← Finset.prod_mul_distrib]
-  exact (Finset.prod_univ_sum (t := fun _ ↦ Finset.univ)
-    (f := fun v (a : X v) ↦ star (φ v a) * (m v *ᵥ φ v) a)).symm
+  rw [piKronecker_mulVec_productVector, star_productVector_dotProduct]
 
 /-- The norm of a product vector is the product of the norms of its factors; a product of unit
 vectors is a unit vector. -/
