@@ -101,14 +101,17 @@ range, or its adjoint's range, is commutative.
     \lean{isCPMap_traceAdjointMap_iff}
     \leanok
     \uses{def:cp_map, def:trace_pairing_adjoint}
-    A linear map $T:\MD\to\MD$ is completely positive if and only if $T^*$
-    is.
+    A linear map $T:\MN{n}\to\MN{m}$ between finite matrix algebras is
+    completely positive if and only if its trace-pairing adjoint
+    $T^*:\MN{m}\to\MN{n}$ is.
 \end{lemma}
 
 \begin{proof}\leanok
-    Complete positivity in Kraus form is preserved by the trace-pairing
-    adjoint, and the adjoint is an involution, so the two directions are
-    the same statement applied to $T$ and to $T^*$.
+    If $T(X)=\sum_i K_i X K_i^\dagger$ with $K_i\in\C^{m\times n}$, then the
+    trace-pairing adjoint acts by $T^*(Y)=\sum_i K_i^\dagger Y K_i$, so
+    complete positivity is preserved by the trace-pairing adjoint. Since
+    $(T^*)^*=T$, the two directions are the same statement applied to $T$
+    and to $T^*$.
 \end{proof}
 
 \begin{lemma}[Complete positivity from positivity, commutative domain]

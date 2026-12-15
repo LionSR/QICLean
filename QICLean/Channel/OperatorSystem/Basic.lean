@@ -38,7 +38,7 @@ property of a `Submodule ℂ` rather than as a separate structure, so that
 duplication.
 
 Complete positivity of a map `T : S →ₗ[ℂ] M_n(ℂ)` is stated at every level `k`,
-generalizing `IsCPMap`/`IsCPMap` (`QICLean/Channel/Basic.lean`) from maps
+generalizing `IsCPMap` (`QICLean/Channel/Basic.lean`) from maps
 defined on all of `M_m(ℂ)` to maps defined only on `S`. Level `k` inputs are
 represented as bipartite matrices `X : M_m(ℂ) ⊗ M_k(ℂ)` (indexed by
 `Fin m × Fin k`, following `Matrix.bipartiteSlice`/`Matrix.tensorMapId` from
