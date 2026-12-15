@@ -35,6 +35,9 @@ at `ε = 0` the output is exactly a product.
 
 * `QuantumCircuit.portWireEmbedding` — the logical qudit of a site on its physical port, the
   other wires in `0`.
+* `QuantumCircuit.portZeroEmbedding`, `QuantumCircuit.portZeroEncode` — global configuration
+  embedding and isometric channel placing each site's `d`-level register on port wire `0` of
+  `Fin N × Fin W` (`W ≥ 1`) with all non-port wires initialized to `0`.
 
 ## Main results
 
@@ -611,5 +614,108 @@ theorem IsBoundedAsymptoticConversion.exists_portRing_unit_product_approx {d : �
   exact ⟨T, hT, E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd', hη⟩
 
 end BoundedAsymptoticPort
+
+section PortZeroEncode
+
+/-- Configuration embedding placing each `d`-level logical qudit of `Fin N` on port wire `0` of
+`Fin N × Fin W` (`W ≥ 1`) and initializing every non-port wire to `0`. -/
+def portZeroEmbedding (N W d : ℕ) [NeZero W] [NeZero d] :
+    Config (Qudits (Fin N) d) ↪ Config (Qudits (Fin N × Fin W) d) where
+  toFun x p := if p.2 = 0 then x p.1 else 0
+  inj' x x' h := funext fun i ↦ by simpa using congrFun h (i, 0)
+
+/-- Pointwise evaluation of `portZeroEmbedding N W d x` on wire `p`: equals `x p.1` on port
+wire `0` and `0` on all non-port wires. -/
+theorem portZeroEmbedding_apply (N W d : ℕ) [NeZero W] [NeZero d]
+    (x : Config (Qudits (Fin N) d)) (p : Fin N × Fin W) :
+    portZeroEmbedding N W d x p = if p.2 = 0 then x p.1 else 0 := rfl
+
+/-- Isometric encoding channel placing a matrix on `Fin N` `d`-level qudits onto port wires `0` of
+`Fin N × Fin W` (`W ≥ 1`) with all non-port wires initialized in `|0⟩⟨0|`. -/
+noncomputable def portZeroEncode (N W d : ℕ) [NeZero W] [NeZero d] :
+    Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ →ₗ[ℂ]
+      Matrix (Config (Qudits (Fin N × Fin W) d)) (Config (Qudits (Fin N × Fin W) d)) ℂ :=
+  (KrausFamily.embed (portZeroEmbedding N W d)).map
+
+/-- Action of `portZeroEncode N W d` on a computational-basis matrix unit. -/
+theorem portZeroEncode_single (N W d : ℕ) [NeZero W] [NeZero d]
+    (x x' : Config (Qudits (Fin N) d)) :
+    portZeroEncode N W d (Matrix.single x x' 1) =
+      Matrix.single (portZeroEmbedding N W d x) (portZeroEmbedding N W d x') 1 := by
+  rw [portZeroEncode, KrausFamily.map_embed_apply, basisInclusion_mul_single_mul_conjTranspose]
+
+/-- Explicit matrix-entry evaluation of `portZeroEncode N W d A`: vanishes unless all non-port
+wires equal `0` in both indices, in which case it restricts to the port wires. -/
+theorem portZeroEncode_apply (N W d : ℕ) [NeZero W] [NeZero d]
+    (A : Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ)
+    (y y' : Config (Qudits (Fin N × Fin W) d)) :
+    portZeroEncode N W d A y y' =
+      if ∀ w : Fin N × Fin W, w.2 ≠ 0 → y w = 0 ∧ y' w = 0 then
+        A (fun s ↦ y (s, 0)) (fun s ↦ y' (s, 0)) else 0 := by
+  rw [portZeroEncode, KrausFamily.map_embed_apply]
+  have hm (z u) : basisInclusion (portZeroEmbedding N W d) z u =
+      if z = portZeroEmbedding N W d u then 1 else 0 := by
+    simp [basisInclusion, Matrix.one_apply]
+  simp only [Matrix.mul_apply, conjTranspose_apply, hm]
+  by_cases hall : ∀ w : Fin N × Fin W, w.2 ≠ 0 → y w = 0 ∧ y' w = 0
+  · rw [ite_eq_left hall]
+    have hy : y = portZeroEmbedding N W d (fun s ↦ y (s, 0)) := funext fun w ↦ by
+      rw [portZeroEmbedding_apply]
+      split_ifs with h0
+      · exact congrArg y (Prod.ext rfl h0)
+      · exact (hall w h0).1
+    have hy' : y' = portZeroEmbedding N W d (fun s ↦ y' (s, 0)) := funext fun w ↦ by
+      rw [portZeroEmbedding_apply]
+      split_ifs with h0
+      · exact congrArg y' (Prod.ext rfl h0)
+      · exact (hall w h0).2
+    rw [Finset.sum_eq_single (fun s ↦ y' (s, 0)) (fun u _ hu ↦ by
+      have hne : y' ≠ portZeroEmbedding N W d u :=
+        fun h ↦ hu ((portZeroEmbedding N W d).injective (h.symm.trans hy'))
+      simp only [hne, ↓reduceIte, star_zero, mul_zero]) (by simp),
+      Finset.sum_eq_single (fun s ↦ y (s, 0)) (fun u _ hu ↦ by
+      have hne : y ≠ portZeroEmbedding N W d u :=
+        fun h ↦ hu ((portZeroEmbedding N W d).injective (h.symm.trans hy))
+      simp only [hne, ↓reduceIte, zero_mul]) (by simp)]
+    simp only [← hy, ← hy', ↓reduceIte, star_one, mul_one, one_mul]
+  · rw [ite_eq_right hall]; refine Finset.sum_eq_zero fun u' _ ↦ ?_
+    by_cases hy' : y' = portZeroEmbedding N W d u'
+    · refine mul_eq_zero_of_left (Finset.sum_eq_zero fun u _ ↦ ?_) _
+      by_cases hy : y = portZeroEmbedding N W d u
+      · exact (hall fun w hw ↦ ⟨by rw [hy, portZeroEmbedding_apply, ite_eq_right hw],
+          by rw [hy', portZeroEmbedding_apply, ite_eq_right hw]⟩).elim
+      · simp [hy]
+    · simp [hy']
+
+/-- For `W = 2 * k + 1`, `portZeroEncode N (2 * k + 1) d` coincides with the `portWireEmbedding`
+encoding of `PortCode`. -/
+theorem portZeroEncode_eq_portWireEmbedding (N k d : ℕ) [NeZero d]
+    (ρ : Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ) :
+    portZeroEncode N (2 * k + 1) d ρ =
+      (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)))
+        ((encodeCircuit (Geometry.ring N) (portWireEmbedding N k d)).map KrausGate.ev ρ) := by
+  rw [reindex_map_encodeCircuit, portZeroEncode, KrausFamily.map_embed_apply]
+  rfl
+
+/-- `portZeroEncode` sends `|0⋯0⟩⟨0⋯0|` on `Fin N` to `|0⋯0⟩⟨0⋯0|` on
+`Fin N × Fin W`. -/
+theorem portZeroEncode_single_zero (N W d : ℕ) [NeZero W] [NeZero d] :
+    portZeroEncode N W d
+        (vecMulVec (Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ))
+          (star (Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ)))) =
+      vecMulVec (Pi.single (0 : Config (Qudits (Fin N × Fin W) d)) (1 : ℂ))
+        (star (Pi.single (0 : Config (Qudits (Fin N × Fin W) d)) (1 : ℂ))) := by
+  rw [portZeroEncode, KrausFamily.map_embed_apply, mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
+  have hv : basisInclusion (portZeroEmbedding N W d) *ᵥ
+      Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ) =
+      Pi.single (0 : Config (Qudits (Fin N × Fin W) d)) (1 : ℂ) := by
+    ext y
+    have h0 : portZeroEmbedding N W d 0 = 0 := funext fun ⟨i, w⟩ ↦ by
+      simp [portZeroEmbedding_apply]
+    rw [mulVec_single_one, col_apply, basisInclusion, submatrix_apply, id, Matrix.one_apply,
+      Pi.single_apply, ← h0]
+  rw [hv]
+
+end PortZeroEncode
 
 end QuantumCircuit

@@ -167,71 +167,6 @@ abbrev QWire (M q d : ℕ) := Qudits (Fin (M * q) × Fin (2 * q + 1)) d
 /-- `q`-blocked site family on `M` blocks obtained from `QSite M q d` via `Fin.divNat`. -/
 abbrev BlkQ (M q d : ℕ) := blockSystem Fin.divNat (QSite M q d)
 
-/-- Isometric channel placing each physical site's qudit onto port wire `0` and initializing all
-other wires to `0`. -/
-noncomputable def portEnc (M q d : ℕ) [NeZero d] :
-    Matrix (Config (QSite M q d)) (Config (QSite M q d)) ℂ →ₗ[ℂ]
-      Matrix (Config (QWire M q d)) (Config (QWire M q d)) ℂ :=
-  (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (QWire M q d))).toLinearMap ∘ₗ
-    (encodeCircuit (Geometry.ring (M * q)) (portWireEmbedding (M * q) q d)).map KrausGate.ev
-
-/-- Basis embedding induced by `portEnc M q d`. -/
-def portEmb (M q d : ℕ) [NeZero d] : Config (QSite M q d) ↪ Config (QWire M q d) :=
-  (Function.Embedding.piCongrRight (portWireEmbedding (M * q) q d)).trans
-    (blockConfigEquiv Prod.fst (QWire M q d)).toEmbedding
-
-/-- Pointwise evaluation of `portEmb M q d x` on wire `w`: equals `x w.1` on port wire `0` and `0`
-on all non-port wires. -/
-theorem portEmb_apply (x : Config (QSite M q d)) (w : Fin (M * q) × Fin (2 * q + 1)) :
-    portEmb M q d x w = if w.2 = 0 then x w.1 else 0 := rfl
-
-/-- Action of `portEnc M q d` on a computational-basis matrix unit. -/
-theorem portEnc_single (x x' : Config (QSite M q d)) :
-    portEnc M q d (Matrix.single x x' 1) =
-      Matrix.single (portEmb M q d x) (portEmb M q d x') 1 := by
-  simp only [portEnc, LinearMap.comp_apply, AlgEquiv.toLinearMap_apply]
-  rw [reindex_map_encodeCircuit, basisInclusion_mul_single_mul_conjTranspose]; rfl
-
-/-- Explicit matrix-entry evaluation of `portEnc M q d A'`: vanishes unless all non-port wires
-equal `0` in both indices, in which case it restricts to the port wires. -/
-theorem portEnc_apply (A' : Matrix (Config (QSite M q d)) (Config (QSite M q d)) ℂ)
-    (y y' : Config (QWire M q d)) :
-    portEnc M q d A' y y' =
-      if ∀ w : Fin (M * q) × Fin (2 * q + 1), w.2 ≠ 0 → y w = 0 ∧ y' w = 0 then
-        A' (fun s ↦ y (s, 0)) (fun s ↦ y' (s, 0)) else 0 := by
-  simp only [portEnc, LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, reindex_map_encodeCircuit]
-  change (basisInclusion (portEmb M q d) * A' * (basisInclusion (portEmb M q d))ᴴ) y y' = _
-  have hm (z u) : basisInclusion (portEmb M q d) z u = if z = portEmb M q d u then 1 else 0 := by
-    simp [basisInclusion, Matrix.one_apply]
-  simp only [Matrix.mul_apply, conjTranspose_apply, hm]
-  by_cases hall : ∀ w : Fin (M * q) × Fin (2 * q + 1), w.2 ≠ 0 → y w = 0 ∧ y' w = 0
-  · rw [ite_eq_left hall]
-    have hy : y = portEmb M q d (fun s ↦ y (s, 0)) := funext fun w ↦ by
-      rw [portEmb_apply]
-      split_ifs with h0
-      · exact congrArg y (Prod.ext rfl h0)
-      · exact (hall w h0).1
-    have hy' : y' = portEmb M q d (fun s ↦ y' (s, 0)) := funext fun w ↦ by
-      rw [portEmb_apply]
-      split_ifs with h0
-      · exact congrArg y' (Prod.ext rfl h0)
-      · exact (hall w h0).2
-    rw [Finset.sum_eq_single (fun s ↦ y' (s, 0)) (fun u _ hu ↦ by
-      have hne : y' ≠ portEmb M q d u := fun h ↦ hu ((portEmb M q d).injective (h.symm.trans hy'))
-      simp only [hne, ↓reduceIte, star_zero, mul_zero]) (by simp),
-      Finset.sum_eq_single (fun s ↦ y (s, 0)) (fun u _ hu ↦ by
-      have hne : y ≠ portEmb M q d u := fun h ↦ hu ((portEmb M q d).injective (h.symm.trans hy))
-      simp only [hne, ↓reduceIte, zero_mul]) (by simp)]
-    simp only [← hy, ← hy', ↓reduceIte, star_one, mul_one, one_mul]
-  · rw [ite_eq_right hall]; refine Finset.sum_eq_zero fun u' _ ↦ ?_
-    by_cases hy' : y' = portEmb M q d u'
-    · refine mul_eq_zero_of_left (Finset.sum_eq_zero fun u _ ↦ ?_) _
-      by_cases hy : y = portEmb M q d u
-      · exact (hall fun w hw ↦ ⟨by rw [hy, portEmb_apply, ite_eq_right hw],
-          by rw [hy', portEmb_apply, ite_eq_right hw]⟩).elim
-      · simp [hy]
-    · simp [hy']
-
 /-- Decomposition of a whole-site cell `inlCell p` into active port-sourced wires (matching block
 region `R`) and spectator wires, under wire permutation `τ`. -/
 def siteCellSplit (τ : Equiv.Perm (Fin (M * q) × Fin (2 * q + 1))) (p : Fin (M * q))
@@ -272,8 +207,8 @@ theorem map_siteCell_lift (τ : Equiv.Perm (Fin (M * q) × Fin (2 * q + 1))) (p 
     (K : KrausFamily (RegionConfig (BlkQ M q d) R) (RegionConfig (BlkQ M q d) R))
     (x x' : Config (QSite M q d)) (y y' : Config (QWire M q d)) :
     (liftSpectatorGate K (siteCellSplit τ p R hR)).map
-      (Matrix.single (fun v ↦ (portEmb M q d x ∘ τ.symm) v)
-        (fun v ↦ (portEmb M q d x' ∘ τ.symm) v) 1)
+      (Matrix.single (fun v ↦ (portZeroEmbedding (M * q) (2 * q + 1) d x ∘ τ.symm) v)
+        (fun v ↦ (portZeroEmbedding (M * q) (2 * q + 1) d x' ∘ τ.symm) v) 1)
       (fun v ↦ (y ∘ τ.symm) v) (fun v ↦ (y' ∘ τ.symm) v) =
     (if ∀ w, w.1 = p → (τ.symm w).2 ≠ 0 → y (τ.symm w) = 0 ∧ y' (τ.symm w) = 0 then 1 else 0) *
     K.map (Matrix.single (fun v : R ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x v.val)
@@ -290,20 +225,22 @@ theorem map_siteCell_lift (τ : Equiv.Perm (Fin (M * q) × Fin (2 * q + 1))) (p 
     by_cases h1 : (e v).2 = (e u).2 <;> by_cases h2 : (e v').2 = (e u').2 <;> simp [h1, h2]
   rw [hmap]
   have hrest (z : Config (QWire M q d)) (u : Config (QSite M q d)) :
-      (e fun v ↦ (z ∘ τ.symm) v).2 = (e fun v ↦ (portEmb M q d u ∘ τ.symm) v).2 ↔
+      (e fun v ↦ (z ∘ τ.symm) v).2 =
+        (e fun v ↦ (portZeroEmbedding (M * q) (2 * q + 1) d u ∘ τ.symm) v).2 ↔
         ∀ w, w.1 = p → (τ.symm w).2 ≠ 0 → z (τ.symm w) = 0 := by
     constructor
     · intro h w h1 h2
       have hw := congrFun h ⟨w, Finset.mem_filter.mpr ⟨mem_cell_inlCell.mpr h1, h2⟩⟩
-      change z (τ.symm w) = portEmb M q d u (τ.symm w) at hw
-      simpa [portEmb_apply, h2] using hw
+      change z (τ.symm w) = portZeroEmbedding (M * q) (2 * q + 1) d u (τ.symm w) at hw
+      simpa [portZeroEmbedding_apply, h2] using hw
     · intro h; funext ⟨w, hw⟩
       have hw' := Finset.mem_filter.mp hw
-      change z (τ.symm w) = portEmb M q d u (τ.symm w)
-      rw [h w (mem_cell_inlCell.mp hw'.1) hw'.2, portEmb_apply, ite_eq_right hw'.2]
-  have hact_in (u : Config (QSite M q d)) : (e fun v ↦ (portEmb M q d u ∘ τ.symm) v).1 =
+      change z (τ.symm w) = portZeroEmbedding (M * q) (2 * q + 1) d u (τ.symm w)
+      rw [h w (mem_cell_inlCell.mp hw'.1) hw'.2, portZeroEmbedding_apply, ite_eq_right hw'.2]
+  have hact_in (u : Config (QSite M q d)) :
+      (e fun v ↦ (portZeroEmbedding (M * q) (2 * q + 1) d u ∘ τ.symm) v).1 =
       fun v : R ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm u v.val := by
-    funext b s; change portEmb M q d u (τ.symm (τ (s.val, 0))) = u s.val
+    funext b s; change portZeroEmbedding (M * q) (2 * q + 1) d u (τ.symm (τ (s.val, 0))) = u s.val
     rw [Equiv.symm_apply_apply]; rfl
   have hact_out (z : Config (QWire M q d)) : (e fun v ↦ (z ∘ τ.symm) v).1 =
       fun v : R ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ z (s, 0)) v.val := by
@@ -346,7 +283,8 @@ private theorem exists_unblock_single_region {dep gc : ℕ}
       c.IsUnbranched ∧ c.Forall KrausGate.ev KrausFamily.IsTP ∧
       (g.IsUnitary → c.Forall KrausGate.ev KrausFamily.IsUnitary) ∧
       c.IsUnitaryOff D ∧ c.IsDimBounded Finset.univ d ∧ c.depth ≤ 2 * dep ∧ c.gateCount ≤ 2 * gc ∧
-      c.map KrausGate.ev ∘ₗ portEnc M q d = portEnc M q d ∘ₗ
+      c.map KrausGate.ev ∘ₗ portZeroEncode (M * q) (2 * q + 1) d =
+        portZeroEncode (M * q) (2 * q + 1) d ∘ₗ
         ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat (QSite M q d))).toLinearMap ∘ₗ
           (Layer.placeFamily R g).map ∘ₗ
           (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat (QSite M q d)).symm).toLinearMap) := by
@@ -379,28 +317,29 @@ private theorem exists_unblock_single_region {dep gc : ℕ}
       rw [gateCount_ofLayer, hg0, zero_add] at this; have := r.f_gc; have := r.b_gc; omega, ?_⟩
   apply Matrix.ext_linearMap; intro x x'; apply LinearMap.ext_ring; ext y y'
   simp only [LinearMap.comp_apply, Matrix.singleLinearMap_apply, c, Circuit.map_comp,
-    portEnc_single, r.f_map, r.b_map, sitePermOp_conj_single, sitePermOp_conj_entry,
-    Circuit.map_ofLayer, Layer.map_matrixUnit_apply, portEnc_apply]
+    portZeroEncode_single, r.f_map, r.b_map, sitePermOp_conj_single, sitePermOp_conj_entry,
+    Circuit.map_ofLayer, Layer.map_matrixUnit_apply, portZeroEncode_apply]
   simp only [AlgEquiv.toLinearMap_apply, reindexAlgEquiv_single]
   simp only [coe_reindexAlgEquiv, reindex_apply, submatrix_apply]
   rw [Fintype.prod_eq_single (⟨inlCell p, Finset.mem_singleton_self _⟩ : Lmid.cells)
     fun b hb ↦ absurd (Subtype.ext (Finset.mem_singleton.mp b.property)) hb]
   change (liftSpectatorGate g (siteCellSplit τ p R hR)).map _ _ _ * _ = _
   rw [map_siteCell_lift]
+  let e0 := portZeroEmbedding (M * q) (2 * q + 1) d
   have hfree : (∏ t : Lmid.Free, (Lmid.onsite t).map
-      (Matrix.single ((portEmb M q d x ∘ τ.symm) t.val) ((portEmb M q d x' ∘ τ.symm) t.val) 1)
+      (Matrix.single ((e0 x ∘ τ.symm) t.val) ((e0 x' ∘ τ.symm) t.val) 1)
       ((y ∘ τ.symm) t.val) ((y' ∘ τ.symm) t.val)) =
-      if ∀ w, w.1 ≠ p → y (τ.symm w) = portEmb M q d x (τ.symm w) ∧
-        y' (τ.symm w) = portEmb M q d x' (τ.symm w) then 1 else 0 := by
+      if ∀ w, w.1 ≠ p → y (τ.symm w) = e0 x (τ.symm w) ∧
+        y' (τ.symm w) = e0 x' (τ.symm w) then 1 else 0 := by
     have ht (t : Lmid.Free) : (Lmid.onsite t).map
-        (Matrix.single ((portEmb M q d x ∘ τ.symm) t.val) ((portEmb M q d x' ∘ τ.symm) t.val) 1)
+        (Matrix.single ((e0 x ∘ τ.symm) t.val) ((e0 x' ∘ τ.symm) t.val) 1)
         ((y ∘ τ.symm) t.val) ((y' ∘ τ.symm) t.val) =
-        if y (τ.symm t.val) = portEmb M q d x (τ.symm t.val) ∧
-          y' (τ.symm t.val) = portEmb M q d x' (τ.symm t.val) then 1 else 0 := by
+        if y (τ.symm t.val) = e0 x (τ.symm t.val) ∧
+          y' (τ.symm t.val) = e0 x' (τ.symm t.val) then 1 else 0 := by
       simp [Lmid, Layer.single, KrausFamily.map_single, Matrix.single_apply, eq_comm]
     simp_rw [ht]
-    by_cases h : ∀ w, w.1 ≠ p → y (τ.symm w) = portEmb M q d x (τ.symm w) ∧
-        y' (τ.symm w) = portEmb M q d x' (τ.symm w)
+    by_cases h : ∀ w, w.1 ≠ p → y (τ.symm w) = e0 x (τ.symm w) ∧
+        y' (τ.symm w) = e0 x' (τ.symm w)
     · rw [ite_eq_left h]; exact Finset.prod_eq_one fun t _ ↦ ite_eq_left (h t.val fun hp ↦
         t.property (Finset.mem_biUnion.mpr
           ⟨inlCell p, Finset.mem_singleton_self _, mem_cell_inlCell.mpr hp⟩))
@@ -441,8 +380,8 @@ private theorem exists_unblock_single_region {dep gc : ℕ}
   have hy'_inv (w : Fin (M * q) × Fin (2 * q + 1)) : y' (τ.symm (τ w)) = y' w :=
     congrArg (fun u ↦ (y' u : Fin d)) (Equiv.symm_apply_apply τ w)
   have hcomb : (∀ w, w.1 = p → (τ.symm w).2 ≠ 0 → y (τ.symm w) = 0 ∧ y' (τ.symm w) = 0) ∧
-      (∀ w, w.1 ≠ p → y (τ.symm w) = portEmb M q d x (τ.symm w) ∧
-        y' (τ.symm w) = portEmb M q d x' (τ.symm w)) ↔
+      (∀ w, w.1 ≠ p → y (τ.symm w) = e0 x (τ.symm w) ∧
+        y' (τ.symm w) = e0 x' (τ.symm w)) ↔
       (∀ v : Fin (M * q) × Fin (2 * q + 1), v.2 ≠ 0 → y v = 0 ∧ y' v = 0) ∧
       (∀ s : Fin (M * q), Fin.divNat s ∉ R → y (s, 0) = x s ∧ y' (s, 0) = x' s) := by
     refine ⟨fun ⟨h1, h2⟩ ↦ ⟨fun v hv ↦ if hp : (τ v).1 = p then by
@@ -450,20 +389,20 @@ private theorem exists_unblock_single_region {dep gc : ℕ}
         rwa [hy_inv v, hy'_inv v] at this
       else by
         have := h2 (τ v) hp
-        rw [hy_inv v, hy'_inv v, Equiv.symm_apply_apply, portEmb_apply, portEmb_apply,
-          ite_eq_right hv, ite_eq_right hv] at this
+        rw [hy_inv v, hy'_inv v, Equiv.symm_apply_apply, portZeroEmbedding_apply,
+          portZeroEmbedding_apply, ite_eq_right hv, ite_eq_right hv] at this
         exact this,
       fun s hs ↦ by
         have := h2 (τ (s, 0)) (mt (hR s).mp hs)
-        rw [hy_inv (s, 0), hy'_inv (s, 0), Equiv.symm_apply_apply, portEmb_apply, portEmb_apply,
-          ite_eq_left rfl, ite_eq_left rfl] at this
+        rw [hy_inv (s, 0), hy'_inv (s, 0), Equiv.symm_apply_apply, portZeroEmbedding_apply,
+          portZeroEmbedding_apply, ite_eq_left rfl, ite_eq_left rfl] at this
         exact this⟩,
       fun ⟨h0, h1⟩ ↦ ⟨fun w _ hw ↦ h0 _ hw, fun w hw ↦ if h2 : (τ.symm w).2 = 0 then by
         have hp : τ.symm w = ((τ.symm w).1, 0) := Prod.ext rfl h2
         have hnr : Fin.divNat (τ.symm w).1 ∉ R := fun hm ↦ hw <| by
           have := (hR _).mpr hm; rw [← hp, Equiv.apply_symm_apply] at this; exact this
-        rw [hp]; simpa [portEmb_apply] using h1 _ hnr
-      else by simpa [portEmb_apply, h2] using h0 _ h2⟩⟩
+        rw [hp]; simpa [e0, portZeroEmbedding_apply] using h1 _ hnr
+      else by simpa [e0, portZeroEmbedding_apply, h2] using h0 _ h2⟩⟩
   by_cases hb : (∀ v : Fin (M * q) × Fin (2 * q + 1), v.2 ≠ 0 → y v = 0 ∧ y' v = 0) ∧
       (∀ s : Fin (M * q), Fin.divNat s ∉ R → y (s, 0) = x s ∧ y' (s, 0) = x' s)
   · have ha := hcomb.mpr hb
@@ -475,8 +414,8 @@ private theorem exists_unblock_single_region {dep gc : ℕ}
             (fun v : R ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x' v.val) 1)
           (fun v : R ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) v.val)
           (fun v : R ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y' (s, 0)) v.val) *
-        (if ∀ w, w.1 ≠ p → y (τ.symm w) = portEmb M q d x (τ.symm w) ∧
-          y' (τ.symm w) = portEmb M q d x' (τ.symm w) then 1 else 0) = 0 := by
+        (if ∀ w, w.1 ≠ p → y (τ.symm w) = e0 x (τ.symm w) ∧
+          y' (τ.symm w) = e0 x' (τ.symm w) then 1 else 0) = 0 := by
       by_cases h1 : ∀ w, w.1 = p → (τ.symm w).2 ≠ 0 → y (τ.symm w) = 0 ∧ y' (τ.symm w) = 0
       · rw [ite_eq_right fun h2 ↦ ha ⟨h1, h2⟩, mul_zero]
       · rw [ite_eq_right h1, zero_mul, zero_mul]
@@ -532,6 +471,12 @@ theorem exists_unblock_portRing_oneBlock_gate (hq : 1 ≤ q) (b : Fin M)
     exists_unblock_single_region r (rightSite M q hq b) {b} hR
       (g.reindex (siteEquiv _ b) (siteEquiv _ b)) (hg.reindex _ _) D hD
   rw [two_mul_half_mul_pred] at hdep hgc
+  have hpe : portZeroEncode (M * q) (2 * q + 1) d =
+      (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (QWire M q d))).toLinearMap ∘ₗ
+        (encodeCircuit (Geometry.ring (M * q))
+          (portWireEmbedding (M * q) q d)).map KrausGate.ev :=
+    LinearMap.ext (portZeroEncode_eq_portWireEmbedding (M * q) q d)
+  rw [hpe] at hm
   exact ⟨c, hub, hTP, fun hgu ↦ hU (hgu.reindex _ _), hoff, hdim, hdep, hgc, hm⟩
 
 /-- **Unitary dilation corollary for a single one-block gate on the physical-port ring**
@@ -639,6 +584,12 @@ theorem exists_unblock_portRing_twoBlock_gate (hM : 2 ≤ M) (hq : 1 ≤ q) (b :
     rw [Nat.mul_add, two_mul_half_mul_pred]
   have hg' : 2 * (q * (q - 1) + q) = 2 * q ^ 2 := by zify [hq]; ring
   rw [hd] at hdep; rw [hg'] at hgc; rw [map_ofLayer_single]
+  have hpe : portZeroEncode (M * q) (2 * q + 1) d =
+      (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (QWire M q d))).toLinearMap ∘ₗ
+        (encodeCircuit (Geometry.ring (M * q))
+          (portWireEmbedding (M * q) q d)).map KrausGate.ev :=
+    LinearMap.ext (portZeroEncode_eq_portWireEmbedding (M * q) q d)
+  rw [hpe] at hm
   exact ⟨c, hub, hTP, hU, hoff, hdim, hdep, hgc, hm⟩
 
 /-- **Unitary dilation corollary for a single two-block gate on the physical-port ring**
@@ -797,12 +748,13 @@ theorem exists_unblock_portRing_twoBlock_unitary_one (hM : 2 ≤ M)
   have hLUc : (Circuit.ofLayer L).Forall KrausGate.ev KrausFamily.IsUnitary := ⟨hL, fun _ ↦ trivial⟩
   obtain ⟨uL⟩ := Circuit.nonempty_unique_index KrausGate.ev (hLUc.mono fun _ h ↦ h.1)
   obtain ⟨uL'⟩ := Circuit.nonempty_unique_index KrausGate.ev (hcU.mono fun _ h ↦ h.1)
-  have hK : L'.kraus KrausGate.ev uL'.default.1 * basisInclusion (portEmb M 1 d) =
-      basisInclusion (portEmb M 1 d) *
+  let e0 := portZeroEmbedding (M * 1) (2 * 1 + 1) d
+  have hK : L'.kraus KrausGate.ev uL'.default.1 * basisInclusion e0 =
+      basisInclusion e0 *
         reindex (blockConfigEquiv Fin.divNat (QSite M 1 d))
           (blockConfigEquiv Fin.divNat (QSite M 1 d)) (L.kraus KrausGate.ev uL.default.1) := by
     ext y x; rw [mul_basisInclusion_apply, Layer.kraus_apply]
-    have hbi_mul : (basisInclusion (portEmb M 1 d) *
+    have hbi_mul : (basisInclusion e0 *
         reindex (blockConfigEquiv Fin.divNat (QSite M 1 d))
           (blockConfigEquiv Fin.divNat (QSite M 1 d)) (L.kraus KrausGate.ev uL.default.1)) y x =
         if ∀ w : Fin (M * 1) × Fin (2 * 1 + 1), w.2 ≠ 0 → y w = 0 then
@@ -811,26 +763,27 @@ theorem exists_unblock_portRing_twoBlock_unitary_one (hM : 2 ≤ M)
             ((blockConfigEquiv Fin.divNat (QSite M 1 d)).symm x) else 0 := by
       by_cases hy : ∀ w : Fin (M * 1) × Fin (2 * 1 + 1), w.2 ≠ 0 → y w = 0
       · rw [ite_eq_left hy]
-        have hy_eq : y = portEmb M 1 d (fun s ↦ y (s, 0)) := funext fun w ↦ by
-          rw [portEmb_apply]
+        have hy_eq : y = e0 (fun s ↦ y (s, 0)) := funext fun w ↦ by
+          rw [portZeroEmbedding_apply]
           split_ifs with h0
           · exact congrArg y (Prod.ext rfl h0)
           · exact hy w h0
         conv_lhs => rw [hy_eq]
         rw [basisInclusion_mul_apply_self]; rfl
       · rw [ite_eq_right hy, basisInclusion_mul_apply_of_notMem _ _ fun ⟨u, hu⟩ ↦
-          hy fun w hw ↦ by rw [← hu, portEmb_apply, ite_eq_right hw]]
+          hy fun w hw ↦ by rw [← hu, portZeroEmbedding_apply, ite_eq_right hw]]
     rw [hbi_mul, ← Fintype.prod_subtype_mul_prod_subtype (fun w : L'.Free ↦ w.val.2 = 0)]
     have hnp : (∏ w : {w : L'.Free // ¬w.val.2 = 0}, (L'.onsite w.val).op (uL'.default.1.2 w.val)
-        (y w.val) (portEmb M 1 d x w.val)) =
+        (y w.val) (e0 x w.val)) =
         if ∀ w : Fin (M * 1) × Fin (2 * 1 + 1), w.2 ≠ 0 → y w = 0 then 1 else 0 := by
       have ht (w : {w : L'.Free // ¬w.val.2 = 0}) : (L'.onsite w.val).op (uL'.default.1.2 w.val)
-          (y w.val) (portEmb M 1 d x w.val) = if y w.val = 0 then 1 else 0 := by
+          (y w.val) (e0 x w.val) = if y w.val = 0 then 1 else 0 := by
         have hgen : ∀ (K : KrausFamily (Fin d) (Fin d)) (i : K.Index),
             K = KrausFamily.single 1 →
-            K.op i (y w.val) (portEmb M 1 d x w.val) = if y w.val = 0 then 1 else 0 := by
+            K.op i (y w.val) (e0 x w.val) = if y w.val = 0 then 1 else 0 := by
           rintro _ i rfl
-          simp [KrausFamily.single, Matrix.one_apply, portEmb_apply, ite_eq_right w.property]
+          simp [KrausFamily.single, Matrix.one_apply, e0, portZeroEmbedding_apply,
+            ite_eq_right w.property]
         exact hgen (L'.onsite w.val) _ (dite_eq_right w.property)
       simp_rw [ht]; by_cases hy : ∀ w : Fin (M * 1) × Fin (2 * 1 + 1), w.2 ≠ 0 → y w = 0
       · rw [ite_eq_left hy]; exact Finset.prod_eq_one fun w _ ↦ ite_eq_left (hy w.val.val w.prop)
@@ -843,11 +796,11 @@ theorem exists_unblock_portRing_twoBlock_unitary_one (hM : 2 ≤ M)
         have h1 : cellEquiv (eC b) (fun v ↦ y v.val) =
             fun v : (Geometry.ring M).cell (eC.symm (eC b)).val ↦
               (blockConfigEquiv Fin.divNat (QSite M 1 d)).symm (fun s ↦ y (s, 0)) v.val := rfl
-        have h2 : cellEquiv (eC b) (fun v ↦ portEmb M 1 d x v.val) =
+        have h2 : cellEquiv (eC b) (fun v ↦ e0 x v.val) =
             fun v : (Geometry.ring M).cell (eC.symm (eC b)).val ↦
               (blockConfigEquiv Fin.divNat (QSite M 1 d)).symm x v.val := rfl
         change (L.gate b).op _ _ _ = (L.gate (eC.symm (eC b))).op _
-          (cellEquiv (eC b) fun v ↦ y v.val) (cellEquiv (eC b) fun v ↦ portEmb M 1 d x v.val)
+          (cellEquiv (eC b) fun v ↦ y v.val) (cellEquiv (eC b) fun v ↦ e0 x v.val)
         rw [h1, h2]
         have hgen : ∀ (b' : L.cells) (_ : b' = b)
             (i₁ : (L.gate b').Index) (i₂ : (L.gate b).Index),
@@ -882,9 +835,9 @@ theorem exists_unblock_portRing_twoBlock_unitary_one (hM : 2 ≤ M)
               ((blockConfigEquiv Fin.divNat (QSite M 1 d)).symm (fun s ↦ y (s, 0)) j.val)
               ((blockConfigEquiv Fin.divNat (QSite M 1 d)).symm x j.val) =
             (L.onsite j').op i₁ ((fibEquiv j'.val).symm (y (eM j.val, 0)))
-              ((fibEquiv j'.val).symm (portEmb M 1 d x (eM j.val, 0))) := by
+              ((fibEquiv j'.val).symm (e0 x (eM j.val, 0))) := by
           rintro _ rfl i₁ i₂; have : Unique (L.onsite j).Index := (hL.2 j).1.some
-          rw [Subsingleton.elim i₁ i₂, portEmb_apply, ite_eq_left rfl, hfib x,
+          rw [Subsingleton.elim i₁ i₂, portZeroEmbedding_apply, ite_eq_left rfl, hfib x,
             hfib (fun s ↦ y (s, 0))]
         exact hgen ⟨eM.symm (eM j.val), _⟩ (Subtype.ext (eM.symm_apply_apply j.val).symm) _ _
     · rw [ite_eq_right hy, ite_eq_right hy, mul_zero, mul_zero]
@@ -901,15 +854,15 @@ theorem exists_unblock_portRing_twoBlock_unitary_one (hM : 2 ≤ M)
       eR (L.kraus KrausGate.ev uL.default.1) * ρ * (eR (L.kraus KrausGate.ev uL.default.1))ᴴ := by
     rw [map_mul, map_mul, AlgEquiv.apply_symm_apply]; rfl
   change L'.kraus KrausGate.ev uL'.default.1 *
-      (basisInclusion (portEmb M 1 d) * ρ * (basisInclusion (portEmb M 1 d))ᴴ) *
+      (basisInclusion e0 * ρ * (basisInclusion e0)ᴴ) *
       (L'.kraus KrausGate.ev uL'.default.1)ᴴ =
-    basisInclusion (portEmb M 1 d) *
+    basisInclusion e0 *
       eR (L.kraus KrausGate.ev uL.default.1 * eR.symm ρ * (L.kraus KrausGate.ev uL.default.1)ᴴ) *
-      (basisInclusion (portEmb M 1 d))ᴴ
-  rw [hre, show L'.kraus KrausGate.ev uL'.default.1 * (basisInclusion (portEmb M 1 d) * ρ *
-        (basisInclusion (portEmb M 1 d))ᴴ) * (L'.kraus KrausGate.ev uL'.default.1)ᴴ =
-      (L'.kraus KrausGate.ev uL'.default.1 * basisInclusion (portEmb M 1 d)) * ρ *
-      (L'.kraus KrausGate.ev uL'.default.1 * basisInclusion (portEmb M 1 d))ᴴ by
+      (basisInclusion e0)ᴴ
+  rw [hre, show L'.kraus KrausGate.ev uL'.default.1 * (basisInclusion e0 * ρ *
+        (basisInclusion e0)ᴴ) * (L'.kraus KrausGate.ev uL'.default.1)ᴴ =
+      (L'.kraus KrausGate.ev uL'.default.1 * basisInclusion e0) * ρ *
+      (L'.kraus KrausGate.ev uL'.default.1 * basisInclusion e0)ᴴ by
         simp only [conjTranspose_mul, Matrix.mul_assoc], hK]
   simp only [eR, coe_reindexAlgEquiv, conjTranspose_mul, Matrix.mul_assoc]
 
