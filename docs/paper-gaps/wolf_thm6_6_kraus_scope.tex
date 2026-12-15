@@ -29,12 +29,16 @@ Neither complete positivity nor trace preservation is assumed.
 \section{Elimination of the earlier restrictions}
 
 The earlier cyclicity theorem assumed a finite Kraus representation and a
-supplied positive-definite fixed point of the adjoint. Those remain valid
-specializations, with their established theorem signatures retained. The
-abstract theorem now proves all four clauses without either assumption or
-trace preservation of $T$.\footnote{Formal declaration:
-\leanid{SchwarzMap.wolf_theorem_6_6} in
-\path{QICLean/Channel/Peripheral/Irreducible/AbstractEigenvectors.lean}.}
+supplied positive-definite fixed point of the adjoint. Those Kraus-restricted
+compatibility wrappers have since been retired in favor of the abstract
+Schwarz-map declarations. The abstract theorem proves all four clauses
+without either assumption or trace preservation of $T$.\footnote{Formal
+declarations: \leanid{SchwarzMap.wolf_theorem_6_6},
+\leanid{SchwarzMap.peripheral_isRootOfUnity}, and
+\leanid{SchwarzMap.exists_cyclic_decomposition} in
+\path{QICLean/Channel/Peripheral/Irreducible/AbstractEigenvectors.lean}, and
+\leanid{IsPositiveMap.peripheral_isRootOfUnity_of_irreducible_of_traceAdjoint_schwarz}
+in \path{QICLean/Channel/Peripheral/Irreducible/IrreducibleChannel.lean}.}
 
 Since $T(\Id)=\Id$, the abstract left Perron theorem at eigenvalue one gives
 $\rho>0$ with $T^*(\rho)=\rho$. Division by its positive trace yields a
@@ -76,10 +80,11 @@ assembled statement.
 
 \textbf{Verdict: resolved scope restriction.} The source-general theorem
 contains all four conclusions, the canonical phase, and the bound
-$m\leq D^2$. The finite-Kraus cyclicity and peripheral-unitary declarations
-now specialize the abstract development. The theorem states ordinary
-one-dimensional eigenspaces, as requested; no assertion about algebraic
-multiplicity is inferred merely from geometric simplicity.
+$m\leq D^2$, and the retired finite-Kraus cyclicity and peripheral-unitary
+wrappers have been replaced by the abstract Schwarz-map development. The
+theorem states ordinary one-dimensional eigenspaces, as requested; no
+assertion about algebraic multiplicity is inferred merely from geometric
+simplicity.
 
 \bibliographystyle{alpha}
 \bibliography{references}

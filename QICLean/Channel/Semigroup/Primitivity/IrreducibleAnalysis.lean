@@ -93,15 +93,15 @@ theorem fixedPoint_eq_trace_smul_of_irreducible_channel
     V = Matrix.trace V • σ := by
   have hV_tr_ne : Matrix.trace V ≠ 0 := by
     intro htr
-    exact hV_ne (fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible_channel
-      hE_ch hE_irr V hV_fix htr)
+    exact hV_ne (hE_ch.pos.fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible
+      hE_ch.tp hE_irr V hV_fix htr)
   have hW_fix : E (V - (Matrix.trace V) • σ) = V - (Matrix.trace V) • σ := by
     rw [map_sub, map_smul, hV_fix, hσ_fix]
   have hW_tr : Matrix.trace (V - (Matrix.trace V) • σ) = 0 := by
     rw [Matrix.trace_sub, Matrix.trace_smul, hσ_mem.2, smul_eq_mul, mul_one, sub_self]
   exact sub_eq_zero.mp
-    (fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible_channel
-      hE_ch hE_irr _ hW_fix hW_tr)
+    (hE_ch.pos.fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible
+      hE_ch.tp hE_irr _ hW_fix hW_tr)
 
 theorem trace_ne_zero_of_nonzero_fixedPoint_of_irreducible_channel
     [NeZero D]
@@ -113,8 +113,8 @@ theorem trace_ne_zero_of_nonzero_fixedPoint_of_irreducible_channel
     (hV_ne : V ≠ 0) :
     Matrix.trace V ≠ 0 := by
   intro htr
-  exact hV_ne (fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible_channel
-    hE_ch hE_irr V hV_fix htr)
+  exact hV_ne (hE_ch.pos.fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible
+    hE_ch.tp hE_irr V hV_fix htr)
 
 /-- A peripheral eigenvalue of an irreducible QDS has a periodic fixed point:
 there exists `p > 0` and a nonzero eigenvector `V` such that `T(p * t) V = V`. -/
@@ -258,7 +258,7 @@ theorem fixedPoint_eq_trace_smul_at_irreducible_time
     ∀ X : Mat, T t₀ X = X → X = Matrix.trace X • σ := by
   intro X hX
   exact eq_of_sub_eq_zero
-    (fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible_channel hTt₀_ch hirr _
+    (hTt₀_ch.pos.fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible hTt₀_ch.tp hirr _
       (by rw [map_sub, map_smul, hX, hσ_fix])
       (by rw [Matrix.trace_sub, Matrix.trace_smul, hσ_mem.2, smul_eq_mul,
                mul_one, sub_self]))
@@ -360,14 +360,20 @@ theorem irreducible_all_of_irreducible_time
       rw [hexp (Real.pi * u) (le_of_lt hpi_u_pos)]
       exact hasEigenvalue_of_eigenvector_eq _ _ X
         (expSemigroup_apply_eigenvector L X μ hLX (Real.pi * u)) hX_eig.2
+    have hChSchwarz : ∀ {E : Mat →ₗ[ℂ] Mat},
+        IsChannel E → IsSchwarzMap (Matrix.traceAdjointMap E) := fun hE Y ↦ by
+      have hCP := hE.cp.traceAdjointMap
+      simpa only [hCP.isPositiveMap.map_conjTranspose Y] using
+        hCP.kadison_schwarz_of_map_one_eq_one hE.traceAdjointMap_one Y
+    have hTu_ch := hT.channel u (le_of_lt hu_pos)
+    have hTpi_ch := hT.channel (Real.pi * u) (le_of_lt hpi_u_pos)
     obtain ⟨p₁, hp₁_pos, hp₁_root⟩ :=
-      peripheral_isRootOfUnity_of_irreducible_channel
-        (T u) (hT.channel u (le_of_lt hu_pos)) hTu_irr
+      hTu_ch.pos.peripheral_isRootOfUnity_of_irreducible_of_traceAdjoint_schwarz
+        hTu_ch.tp hTu_irr (hChSchwarz hTu_ch)
         (Complex.exp ((u : ℂ) * μ)) ⟨heig_u, hnorm_u⟩
     obtain ⟨p₂, hp₂_pos, hp₂_root⟩ :=
-      peripheral_isRootOfUnity_of_irreducible_channel
-        (T (Real.pi * u))
-        (hT.channel (Real.pi * u) (le_of_lt hpi_u_pos)) hTpi_irr
+      hTpi_ch.pos.peripheral_isRootOfUnity_of_irreducible_of_traceAdjoint_schwarz
+        hTpi_ch.tp hTpi_irr (hChSchwarz hTpi_ch)
         (Complex.exp (((Real.pi * u : ℝ) : ℂ) * μ))
         ⟨heig_pi, hnorm_pi⟩
     have hphase_u : (u : ℂ) * μ = ↑(u * μ.im) * Complex.I := by

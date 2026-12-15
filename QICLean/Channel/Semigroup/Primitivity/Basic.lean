@@ -9,7 +9,6 @@ import QICLean.Channel.Irreducible.Basic
 import QICLean.Channel.Irreducible.FromSpectral
 import QICLean.Channel.Peripheral.Spectrum.Spectrum
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Channel.Peripheral.Irreducible.ClosureFixedPointKraus
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -42,11 +41,11 @@ nonzero purely imaginary generator eigenvalue.  Reverse fixed-space spectral
 mapping then propagates irreducibility to every positive time.
 
 **Step B**: `T_t` irreducible + channel → peripheral eigenvalues of `T_t` are roots
-of unity (Wolf Theorem 6.6). This channel-level result is available as
-`peripheral_isRootOfUnity_of_irreducible_channel`, proved by choosing a Kraus
-representation, reading trace preservation `∑ᵢ Kᵢ† Kᵢ = 1` as unitality of the
-conjugate-transposed family, and applying the roots-of-unity theorem for
-irreducible unital Kraus maps with a positive definite adjoint fixed point.
+of unity (Wolf Theorem 6.6). This result is available in full Schwarz-adjoint
+generality as
+`IsPositiveMap.peripheral_isRootOfUnity_of_irreducible_of_traceAdjoint_schwarz`,
+passing directly to the bilinear trace-pairing adjoint without fixing a Kraus
+representation.
 
 **Step C**: For an irreducible channel `T_t` with period `p` (i.e., `μ^p = 1` for
 peripheral `μ`), the eigenvector `V` with `T_t V = μ V` satisfies
@@ -88,7 +87,7 @@ structure IsQuantumDynSemigroup
 /-! ## Eigenvalue transfer between semigroup elements
 
 If `λ` is an eigenvalue of `exp(t₀ · L)`, then `λ^(t/t₀)` is an eigenvalue
-of `exp(t · L)`. This uses `spectrum.exp_mem_exp`. -/
+of `exp(t · L)`. This uses `exp_mem_spectrum_exp`. -/
 
 /-- If `μ` is an eigenvalue of `L`, then `exp(t · μ)` is an eigenvalue of
 `exp(t · L)` (spectral mapping theorem for exp). -/
@@ -103,7 +102,7 @@ theorem eigenvalue_exp_of_eigenvalue_generator
       CompleteSpace (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) := by
     let : FiniteDimensional ℂ
         (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) := hFinite
-    exact FiniteDimensional.complete ℂ
+    exact FiniteDimensional.completeSpace ℂ
       (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ)
   have hnt : Nontrivial (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) := by
     by_contra h
@@ -124,7 +123,7 @@ theorem eigenvalue_exp_of_eigenvalue_generator
       simpa [smul_eq_mul] using
         (spectrum.smul_mem_smul_iff (a := L) (r := hu.unit)).mpr hμ
   have hs :=
-    @spectrum.exp_mem_exp ℂ
+    @exp_mem_spectrum_exp ℂ
       (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ)
       inferInstance inferInstance inferInstance hComplete (t • L) (z := t * μ) htmul
   rw [Complex.exp_eq_exp_ℂ]
@@ -151,13 +150,13 @@ theorem eq_zero_of_exp_mul_I_isRootOfUnity_of_irrational_rescaling
   -- Step 1: At t = 1, get p₁ > 0 with exp(iθ)^p₁ = 1
   obtain ⟨p₁, hp₁, hexp₁⟩ := hroot_one
   -- exp(iθ)^p₁ = exp(ip₁θ) = 1
-  rw [← Complex.exp_nat_mul] at hexp₁
+  rw [← Complex.exp_natCast_mul] at hexp₁
   -- So p₁θ ∈ 2πℤ
   rw [Complex.exp_eq_one_iff] at hexp₁
   obtain ⟨k₁, hk₁⟩ := hexp₁
   -- Step 2: At t = α, get p₂ > 0 with exp(iαθ)^p₂ = 1
   obtain ⟨p₂, hp₂, hexp₂⟩ := hroot_rescaled
-  rw [← Complex.exp_nat_mul] at hexp₂
+  rw [← Complex.exp_natCast_mul] at hexp₂
   rw [Complex.exp_eq_one_iff] at hexp₂
   obtain ⟨k₂, hk₂⟩ := hexp₂
   -- Step 3: From hk₁: ↑p₁ * (↑θ * I) = ↑k₁ * (2 * ↑π * I)

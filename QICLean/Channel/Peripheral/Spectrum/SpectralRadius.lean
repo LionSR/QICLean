@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Channel.Determinant.Bound
-import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.FixedPoint.Stationary.StationaryStates
 import QICLean.Channel.Schwarz.RussoDye
 import QICLean.Channel.Schwarz.TwoPositive
@@ -43,8 +42,6 @@ $\|\cdot\|_\infty$), not the Frobenius norm or Mathlib's row-sum norm.
   trace-preserving spectral-radius equality.
 * `IsPositiveMap.exists_posSemidef_trace_factors_of_finrank_range_eq_one_of_idempotent`:
   positive trace factorization of a rank-one positive idempotent map.
-* `Kraus.eigenvalue_norm_le_one_of_isTP`, `Kraus.spectralRadius_mapLM_le_one_of_isTP`:
-  eigenvalue and spectral-radius bounds for trace-preserving Kraus maps.
 
 ## References
 
@@ -204,51 +201,3 @@ theorem exists_posSemidef_trace_factors_of_finrank_range_eq_one_of_idempotent
 end RankOnePositiveProjection
 
 end IsPositiveMap
-
-/-!
-## Spectral-radius bound for trace-preserving Kraus maps
-
-A trace-preserving finite Kraus map has all eigenvalues in the closed unit
-disk: it is a completely positive trace-preserving map, so
-`IsPositiveMap.eigenvalue_norm_le_one_of_tracePreserving` applies once the
-trivial zero-dimensional case is discharged separately.
--/
-
-namespace Kraus
-
-variable {ι : Type*} [Fintype ι] {D : ℕ}
-
-local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
-
-/-- Every eigenvalue of a trace-preserving finite Kraus map has modulus at most one.
-
-This is the trace-preserving form of the spectral bound in Wolf, Proposition 6.1,
-obtained from the positive-map bound after discharging the trivial
-zero-dimensional case. -/
-theorem eigenvalue_norm_le_one_of_isTP
-    (K : ι → Mat) (hTP : IsTP K)
-    (μ : ℂ) (hμ : Module.End.HasEigenvalue (mapLM K) μ) :
-    ‖μ‖ ≤ 1 := by
-  rcases eq_or_ne D 0 with hD0 | hD0
-  · subst hD0
-    obtain ⟨v, hv, hvne⟩ := hμ.exists_hasEigenvector
-    exact absurd (Subsingleton.elim v 0) hvne
-  · have : NeZero D := ⟨hD0⟩
-    exact (isCPMap_mapLM K).isPositiveMap.eigenvalue_norm_le_one_of_tracePreserving
-      (isTracePreservingMap_mapLM_of_isTP K hTP) μ hμ
-
-section OperatorSpace
-
-open scoped TNOperatorSpace
-
-/-- A trace-preserving finite Kraus map has spectral radius at most one. -/
-theorem spectralRadius_mapLM_le_one_of_isTP
-    (K : ι → Mat) (hTP : IsTP K) :
-    spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) (mapLM K)) ≤ 1 :=
-  spectralRadius_le_one_of_forall_eigenvalue_norm_le_one (mapLM K)
-    (fun μ hμ ↦ eigenvalue_norm_le_one_of_isTP K hTP μ hμ)
-
-end OperatorSpace
-
-end Kraus
