@@ -11,6 +11,5 @@ Authors: QICLean contributors
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import QICLean.Channel.Peripheral.Spectrum.AntilinearConjugation
 import QICLean.Channel.Peripheral.Spectrum.Conjugation
-import QICLean.Channel.Peripheral.Spectrum.RankOnePositiveProjection
 import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
 import QICLean.Channel.Peripheral.Spectrum.Spectrum

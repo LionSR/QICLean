@@ -71,13 +71,12 @@ private theorem hermitian_fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible_cha
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
     hE.exists_posSemidef_fixedPoint (E := E) hDpos
   obtain ⟨Q₁, Q₂, hQ₁_psd, hQ₂_psd, hY_decomp, hEQ₁, hEQ₂⟩ :=
-    IsChannel.posSemidef_parts_of_hermitian_fixedPoint (E := E) hE hYherm hYfix
-  rcases posSemidef_eigenvector_unique_of_irreducible_cp E hE.cp hIrr ρ Q₁ 1
-      hρ_psd hρ_ne zero_lt_one hQ₁_psd
-      (by simpa using hρ_fix) (by simpa using hEQ₁) with ⟨c₁, rfl⟩
-  rcases posSemidef_eigenvector_unique_of_irreducible_cp E hE.cp hIrr ρ Q₂ 1
-      hρ_psd hρ_ne zero_lt_one hQ₂_psd
-      (by simpa using hρ_fix) (by simpa using hEQ₂) with ⟨c₂, rfl⟩
+    IsPositiveMap.posSemidef_parts_of_hermitian_fixedPoint
+      (E := E) hE.pos hE.tp hYherm hYfix
+  rcases posSemidef_fixedPoint_unique_of_irreducible_cp E hE.cp hIrr ρ Q₁
+      hρ_psd hρ_ne hQ₁_psd hρ_fix hEQ₁ with ⟨c₁, rfl⟩
+  rcases posSemidef_fixedPoint_unique_of_irreducible_cp E hE.cp hIrr ρ Q₂
+      hρ_psd hρ_ne hQ₂_psd hρ_fix hEQ₂ with ⟨c₂, rfl⟩
   have htrρ : Matrix.trace ρ ≠ 0 := by
     intro htr0
     exact hρ_ne ((Matrix.PosSemidef.trace_eq_zero_iff hρ_psd).1 htr0)

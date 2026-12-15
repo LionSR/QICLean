@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.KrausMap.KrausRepresentation
 import QICLean.Channel.TransferMatrix.Basic
 
@@ -169,24 +170,6 @@ theorem transferMatrixOfBasis_isHermitian_iff {ι : Type*} [Finite ι] [Decidabl
 
 /-! ### Kraus families and the dual map -/
 
-/-- The dual map of \(T(X) = \sum_i K_i X K_i^\dagger\) is
-\(T^*(X) = \sum_i K_i^\dagger X K_i\): the Kraus operators of $T$ and $T^*$ differ
-by Hermitian conjugation (Wolf §2.2, remark following Proposition 2.4). -/
-theorem traceAdjointMap_of_kraus {r : ℕ} (K : Fin r → Matrix (Fin D) (Fin D) ℂ)
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (hK : ∀ X, T X = ∑ i : Fin r, K i * X * (K i)ᴴ)
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    Matrix.traceAdjointMap T X = ∑ i : Fin r, (K i)ᴴ * X * K i := by
-  refine Matrix.ext_iff_trace_mul_right.mpr fun N => ?_
-  rw [Matrix.trace_traceAdjointMap_mul, hK, Finset.sum_mul, Matrix.trace_sum,
-    Matrix.mul_sum, Matrix.trace_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have hleft : X * (K i * N * (K i)ᴴ) = X * K i * N * (K i)ᴴ := by
-    simp [Matrix.mul_assoc]
-  have hright : (K i)ᴴ * X * K i * N = (K i)ᴴ * (X * K i * N) := by
-    simp [Matrix.mul_assoc]
-  rw [hleft, hright, Matrix.trace_mul_comm]
-
 /-- **Wolf Proposition 2.6, direction \(1 \to 3\)**: a map with the two Kraus
 representations \(T(X) = \sum_j K_j X K_j^\dagger\) and
 \(T(X) = \sum_j K_j^\dagger X K_j\) is written as
@@ -332,16 +315,19 @@ theorem self_dual_tfae {ι : Type*} [Finite ι] [DecidableEq ι]
     transferMatrixOfBasis_isHermitian_iff hσ (map_conjTranspose_of_isCPMap hT)
   tfae_have h31 : 3 → 1 := by
     rintro ⟨r, K, hherm, hK⟩
+    have hTeq : T = Kraus.mapLM K := LinearMap.ext hK
     refine LinearMap.ext fun X => ?_
-    rw [traceAdjointMap_of_kraus K T hK X, hK X]
+    rw [hTeq, Kraus.traceAdjointMap_mapLM, Kraus.adjointMapLM_apply, Kraus.adjointMap_apply,
+      Kraus.mapLM_apply, Kraus.map_apply]
     exact Finset.sum_congr rfl fun i _ => by rw [hherm i]
   tfae_have h13 : 1 → 3 := by
     intro h1
     obtain ⟨r, K, hK⟩ := hT
+    have hTeq : T = Kraus.mapLM K := LinearMap.ext hK
     have hKdual : ∀ X, T X = ∑ i : Fin r, (K i)ᴴ * X * K i := by
       intro X
       conv_lhs => rw [← h1]
-      exact traceAdjointMap_of_kraus K T hK X
+      rw [hTeq, Kraus.traceAdjointMap_mapLM, Kraus.adjointMapLM_apply, Kraus.adjointMap_apply]
     exact exists_hermitian_kraus_of_self_dual K T hK hKdual
   tfae_finish
 

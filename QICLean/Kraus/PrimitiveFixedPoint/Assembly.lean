@@ -346,8 +346,15 @@ theorem quantum_perron_frobenius_irreducible [DecidableEq (Fin D)]
     (hD : 0 < D) :
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ,
       HasUniqueFixedPoint (mapLM A) ρ := by
-  exact IsChannel.exists_hasUniqueFixedPoint_of_irreducible
-    (isChannel_mapLM A (by unfold IsTP; convert hNorm)) hIrr hD
+  have hCh : IsChannel (mapLM A) := isChannel_mapLM A (by unfold IsTP; convert hNorm)
+  obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
+    IsPositiveMap.exists_posSemidef_fixedPoint (E := mapLM A) hCh.pos hCh.tp hD
+  refine ⟨ρ, ⟨hρ_fix, ?_, ?_⟩⟩
+  · exact posDef_of_posSemidef_fixedPoint_irreducible_cp
+      (mapLM A) hCh.cp hIrr ρ hρ_psd hρ_ne hρ_fix
+  · intro σ hσ_psd hσ_fix
+    exact posSemidef_fixedPoint_unique_of_irreducible_cp
+      (mapLM A) hCh.cp hIrr ρ σ hρ_psd hρ_ne hσ_psd hρ_fix hσ_fix
 
 end Kraus
 

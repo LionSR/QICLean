@@ -201,9 +201,10 @@ $\tr(T^*(\rho)X)=\tr(\rho T(X))$.
 
 \begin{proof}\leanok
     \uses{thm:peripheral_finite_product_cyclicity,
-        lem:peripheral_mul_closure}
+        thm:schwarz_peripheral_products}
     The identity supplies the eigenvalue one. Apply finite cyclicity to
-    the peripheral set and its product closure.
+    the peripheral set and its product closure
+    (Theorem~\ref{thm:schwarz_peripheral_products}).
 \end{proof}
 
 \section{Peripheral spectral refinements}%
@@ -230,68 +231,12 @@ canonical-form arguments cite them across the chapter boundary.
 
 \begin{proof}
     \leanok
-    \uses{thm:one_peripheral, thm:peripheral_finite,
-        lem:peripheral_closed_under_mul_group,
-        lem:peripheral_closed_under_inv_group}
-    The peripheral eigenvalues form a finite subgroup of $\C^\times$: they
-    contain $1$, are nonzero, and are closed under multiplication and
-    inversion. Every finite subgroup of $\C^\times$ is cyclic. Choosing a
-    generator $\gamma$ gives the asserted primitive root and enumeration.
-\end{proof}
-
-\begin{theorem}[Transfer-map peripheral eigenvalues form a cyclic group]%
-    \label{thm:peripheral_cyclic_group}
-    \lean{PeripheralSpectrum.peripheral_eigenvalues_form_cyclic_group}
-    \leanok
-    \uses{def:kraus_map, def:unital_kraus, def:tp_kraus,
-        def:kraus_adjoint_map, def:irreducible_cp,
-        def:peripheral_eigenvalues}
-    Let $K$ be a finite matrix family on $\MN{D}$ with Kraus map $\E_K$.
-    Assume that $\E_K$ is irreducible, that $K$ is unital and trace-preserving,
-    and that the adjoint Kraus map has a positive-definite fixed point. Then
-    there exist $m\geq1$ and a primitive $m$-th root of unity
-    $\gamma$ such that $m\mid D$ and the peripheral eigenvalues of $\E_K$
-    are exactly $\{1,\gamma,\gamma^2,\ldots,\gamma^{m-1}\}$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:transfer_peripheral_cyclic_structure,
-        thm:cyclic_decomposition_irreducible_schwarz}
-    Apply Theorem~\ref{thm:transfer_peripheral_cyclic_structure} for the cyclic
-    structure. Divisibility $m\mid D$ follows from the cyclic
-    decomposition: $m$ mutually orthogonal projections summing to $\Id$
-    each have equal trace by trace preservation, so
-    $m\,\tr(P_0)=D$ with $\tr(P_0)\in\N$.
-\end{proof}
-
-\begin{theorem}[Transfer-map period divides bond dimension]%
-    \label{thm:channel_period_divides_dim}
-    \lean{PeripheralSpectrum.channel_period_divides_dim}
-    \leanok
-    \uses{def:kraus_map, def:unital_kraus, def:tp_kraus,
-        def:kraus_adjoint_map, def:irreducible_cp,
-        def:peripheral_eigenvalues}
-    Let $K$ be a finite matrix family on $\MN{D}$ with Kraus map $\E_K$.
-    Assume that $\E_K$ is irreducible, that $K$ is unital and trace-preserving,
-    and that the adjoint Kraus map fixes a positive-definite matrix. Let
-    $\gamma$ be a primitive $m$-th root of unity such that the peripheral eigenvalues
-    are exactly $\{\gamma^k:k\in\Fin{m}\}$.
-    Then $m\mid D$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:cyclic_decomposition_irreducible_schwarz}
-    The cyclic decomposition gives orthogonal projections
-    $P_0,\ldots,P_{m-1}$ with $\sum_kP_k=\Id$ and
-    $E(P_{k+1})=P_k$. Trace preservation gives
-    $\tr(P_{k+1})=\tr(P_k)$ for every $k$, hence
-    \begin{align}
-        D=\tr(\Id)=\sum_{k=0}^{m-1}\tr(P_k)=m\,\tr(P_0).
-        \notag
-    \end{align}
-    Since the trace of an orthogonal projection is an integer, $m\mid D$.
+    \uses{thm:one_peripheral, thm:peripheral_finite_product_cyclicity,
+        thm:schwarz_peripheral_products}
+    The identity supplies the eigenvalue one, and
+    Theorem~\ref{thm:schwarz_peripheral_products} gives product closure of the
+    finite peripheral spectrum. Finite cyclicity then yields the asserted
+    primitive root and enumeration.
 \end{proof}
 
 \subsection{Cyclic decomposition of irreducible finite Kraus maps}

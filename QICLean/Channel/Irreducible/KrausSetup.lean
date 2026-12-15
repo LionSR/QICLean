@@ -7,7 +7,7 @@ import QICLean.Channel.Basic
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.Irreducible.Basic
-import QICLean.Channel.Irreducible.Growth.OneStep
+import QICLean.Channel.Irreducible.Growth.KernelDescent
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.FixedPoint.Stationary.StationaryStates
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -277,8 +277,8 @@ theorem exists_posDef_adjoint_eigenvector
       hcp.isPositiveMap (hNZ := hNZ)
   -- Step 5: Upgrade PSD → PosDef (Wolf Theorem 6.3(2)).
   have hσ_pd : σ.PosDef :=
-    posDef_of_posSemidef_eigenvector_irreducible_cp
-      _ hcp hIrrAdj σ r hσ_psd hσ_ne hr_pos hσ_eig
+    posDef_of_posSemidef_eigenvector_irreducible
+      _ hcp.isPositiveMap hIrrAdj σ (r : ℂ) hσ_psd hσ_ne hσ_eig
   exact ⟨σ, r, hσ_pd, hr_pos, hσ_eig⟩
 
 end Kraus

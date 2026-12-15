@@ -36,7 +36,6 @@ earlier channel declarations are retained as direct specializations.
   intermediate result.
 * `IsPositiveMap.posSemidef_parts_of_hermitian_fixedPoint`: existential compatibility
   form of the preceding theorem.
-* `IsChannel.posSemidef_parts_of_hermitian_fixedPoint`: the channel specialization.
 
 ## References
 
@@ -290,18 +289,6 @@ theorem IsPositiveMap.posSemidef_parts_of_hermitian_fixedPoint
     Matrix.nonneg_iff_posSemidef.mp (CFC.negPart_nonneg X),
     (CFC.posPart_sub_negPart X hX_sa).symm, hpos, hneg⟩
 
-/-- Wolf Proposition 6.8 specialized to a completely positive
-trace-preserving map. -/
-theorem IsChannel.posSemidef_parts_of_hermitian_fixedPoint
-    (hE : IsChannel E)
-    {X : Matrix (Fin D) (Fin D) ℂ} (hX_herm : X.IsHermitian)
-    (hX_fix : E X = X) :
-    ∃ Q₁ Q₂ : Matrix (Fin D) (Fin D) ℂ,
-      Q₁.PosSemidef ∧ Q₂.PosSemidef ∧
-      X = Q₁ - Q₂ ∧ E Q₁ = Q₁ ∧ E Q₂ = Q₂ :=
-  IsPositiveMap.posSemidef_parts_of_hermitian_fixedPoint
-    E hE.cp.isPositiveMap hE.tp hX_herm hX_fix
-
 end FixedPointDecomposition
 
 /-! ## Cesàro mean existence of PSD fixed point -/
@@ -331,7 +318,7 @@ theorem cesaroMean_eq_birkhoffAverage
   congr 1
   apply Finset.sum_congr rfl
   intro n _
-  exact Module.End.pow_apply E n X
+  exact pow_apply_eq_iterate E n X
 
 /-- Key lemma: telescoping. `E(σ_N) - σ_N = (E^N(X) - X) / N`. -/
 theorem cesaroMean_telescope (X : Matrix (Fin D) (Fin D) ℂ) (N : ℕ) (_hN : 0 < N) :
@@ -383,14 +370,6 @@ theorem IsPositiveMap.cesaroMean_mem_densityMatrices
       Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one, one_div]
     exact inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero N))
 
-/-- Channel specialization of
-`IsPositiveMap.cesaroMean_mem_densityMatrices`. -/
-theorem IsChannel.cesaroMean_mem_densityMatrices
-    (hE : IsChannel E) {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hρ : ρ ∈ densityMatrices D) :
-    ∀ N : ℕ, cesaroMean E ρ (N + 1) ∈ densityMatrices D :=
-  IsPositiveMap.cesaroMean_mem_densityMatrices (E := E) hE.pos hE.tp hρ
-
 /-- Any subsequential limit of the Cesàro means of a positive
 trace-preserving map is a density-matrix fixed point. -/
 theorem IsPositiveMap.cesaroMean_subseq_limit_fixedPoint
@@ -441,18 +420,6 @@ theorem IsPositiveMap.cesaroMean_subseq_limit_fixedPoint
   have h_eq : E σ - σ = 0 :=
     tendsto_nhds_unique (h_diff.congr h_telesc) h_rhs_zero
   exact ⟨hσ_mem, sub_eq_zero.mp h_eq⟩
-
-/-- Channel specialization of
-`IsPositiveMap.cesaroMean_subseq_limit_fixedPoint`. -/
-theorem IsChannel.cesaroMean_subseq_limit_fixedPoint
-    (hE : IsChannel E) {ρ σ : Matrix (Fin D) (Fin D) ℂ}
-    (hρ : ρ ∈ densityMatrices D)
-    {ψ : ℕ → ℕ} (hψ_tendsto : Filter.Tendsto ψ Filter.atTop Filter.atTop)
-    (hσ_tendsto : Filter.Tendsto (fun k => cesaroMean E ρ (ψ k + 1))
-      Filter.atTop (nhds σ)) :
-    σ ∈ densityMatrices D ∧ E σ = σ :=
-  IsPositiveMap.cesaroMean_subseq_limit_fixedPoint
-    (E := E) hE.pos hE.tp hρ hψ_tendsto hσ_tendsto
 
 /-- **Existence of a PSD fixed point for positive trace-preserving maps**
 (Cesàro mean argument).

@@ -223,7 +223,7 @@ theorem peripheral_powers_closed_of_irreducible_channel_with_fixed [NeZero D]
     ∀ n : ℕ, μ ^ n ∈ peripheralEigenvalues E := by
   classical
   -- ── Step 1: Kraus representation ──
-  obtain ⟨r, K, hE_eq, hK_tp⟩ := hE.exists_kraus_map_eq_and_normalized
+  obtain ⟨r, K, hE_eq, _⟩ := hE.exists_kraus_map_eq_and_normalized
   -- ── Step 2: Square root S = CFC.sqrt σ ──
   let S : Mat := CFC.sqrt σ
   have hS_herm : Sᴴ = S := Matrix.conjTranspose_cfc_sqrt (ρ := σ)
@@ -246,36 +246,7 @@ theorem peripheral_powers_closed_of_irreducible_channel_with_fixed [NeZero D]
           rw [← hE_eq]
           exact hσ_fix
         simpa [Kraus.mapLM_apply, Kraus.map_apply] using hK_fix)
-  -- ── Step 5: Kraus.adjointMap L σ = σ ──
-  have hL_adj : Kraus.adjointMap L σ = σ := by
-    simp only [Kraus.adjointMap_apply, L]
-    -- Rewrite conjTranspose of each L_i
-    have hconj : ∀ i : Fin r, (S⁻¹ * K i * S)ᴴ = S * (K i)ᴴ * S⁻¹ := by
-      intro i
-      rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hSinv_herm, hS_herm,
-          Matrix.mul_assoc]
-    simp_rw [hconj]
-    -- S⁻¹ * σ * S⁻¹ = 1
-    have hcancel : S⁻¹ * σ * S⁻¹ = 1 := by
-      calc S⁻¹ * σ * S⁻¹ = S⁻¹ * (S * S) * S⁻¹ := by rw [hS_sq]
-        _ = S⁻¹ * S * (S * S⁻¹) := by simp only [Matrix.mul_assoc]
-        _ = 1 := by rw [hSinv, hSmul, Matrix.mul_one]
-    -- Each term simplifies: S * (K i)ᴴ * S⁻¹ * σ * (S⁻¹ * K i * S)
-    -- = S * ((K i)ᴴ * K i) * S
-    have h_term_adj : ∀ i : Fin r,
-        S * (K i)ᴴ * S⁻¹ * σ * (S⁻¹ * K i * S) = S * ((K i)ᴴ * K i) * S := by
-      intro i
-      calc
-        S * (K i)ᴴ * S⁻¹ * σ * (S⁻¹ * K i * S)
-            = S * ((K i)ᴴ * ((S⁻¹ * σ * S⁻¹) * (K i * S))) := by
-                simp only [Matrix.mul_assoc]
-        _ = S * ((K i)ᴴ * (1 * (K i * S))) := by rw [hcancel]
-        _ = S * (((K i)ᴴ * K i) * S) := by simp [Matrix.mul_assoc]
-        _ = S * ((K i)ᴴ * K i) * S := by simp only [Matrix.mul_assoc]
-    simp_rw [h_term_adj]
-    -- ∑ S * ((K i)ᴴ * K i) * S = S * (∑ (K i)ᴴ * K i) * S = σ
-    rw [← Finset.sum_mul, ← Finset.mul_sum, hK_tp, Matrix.mul_one, hS_sq]
-  -- ── Step 6: mapLM L X = S⁻¹ E(SXS) S⁻¹  (key identity) ──
+  -- ── Step 5: mapLM L X = S⁻¹ E(SXS) S⁻¹  (key identity) ──
   have h_term : ∀ (i : Fin r) (X : Mat),
       L i * X * (L i)ᴴ = S⁻¹ * (K i * (S * X * S) * (K i)ᴴ) * S⁻¹ := by
     intro i X
@@ -346,11 +317,21 @@ theorem peripheral_powers_closed_of_irreducible_channel_with_fixed [NeZero D]
         have := hSandwich (E V); rw [h1] at this; exact this.symm
       rw [h2, mul_smul_comm, smul_mul_assoc]
     exact hasEigenvalue_of_eigenvector_eq _ ν V hEV hVne
-  -- ── Step 10: Apply power closure theorem and transfer back ──
+  -- ── Step 10: Apply Schwarz product closure and transfer back ──
   have hμ_L : μ ∈ peripheralEigenvalues (Kraus.mapLM L) :=
     ⟨heig_fwd μ hμ.1, hμ.2⟩
-  have hpow := Kraus.peripheralEigenvalues_pow_mem_of_irreducible_unital_of_adjoint_fixedPoint
-    L hL_unital σ hσ_pd hL_adj hL_irr μ hμ_L
+  have hL_one : Kraus.mapLM L 1 = 1 := by
+    simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital L hL_unital
+  have hpow : ∀ n : ℕ, μ ^ n ∈ peripheralEigenvalues (Kraus.mapLM L) := by
+    intro n
+    induction n with
+    | zero =>
+        simpa using one_mem_peripheralEigenvalues (Kraus.mapLM L) 1 hL_one one_ne_zero
+    | succ k ih =>
+        rw [pow_succ]
+        exact SchwarzMap.peripheralEigenvalues_mul_mem (Kraus.mapLM L)
+          (Kraus.isPositiveMap_mapLM L) hL_one (Kraus.mapLM_isSchwarzMap L hL_unital)
+          hL_irr ih hμ_L
   intro n
   obtain ⟨hpow_eig, hpow_norm⟩ := hpow n
   exact ⟨heig_bwd (μ ^ n) hpow_eig, hpow_norm⟩

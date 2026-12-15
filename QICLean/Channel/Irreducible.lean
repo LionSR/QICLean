@@ -17,8 +17,6 @@ import QICLean.Channel.Irreducible.FromSpectral
 import QICLean.Channel.Irreducible.Growth
 import QICLean.Channel.Irreducible.Growth.Exponential
 import QICLean.Channel.Irreducible.Growth.KernelDescent
-import QICLean.Channel.Irreducible.Growth.OneStep
-import QICLean.Channel.Irreducible.Growth.OrthogonalTrace
 import QICLean.Channel.Irreducible.Growth.Preservation
 import QICLean.Channel.Irreducible.InvariantProjection
 import QICLean.Channel.Irreducible.KrausGauge

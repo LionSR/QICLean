@@ -35,8 +35,6 @@ The proof strategy is:
 * `exp_truncation_posDef_of_irreducible` — finite truncation positivity.
 * `exp_posDef_of_irreducible` — Wolf Theorem 6.2, item 3.
 * `irreducible_iff_exp_posDef_forall_of_positive` — equivalence form of item 3.
-* The declarations with suffix `_cp`, and `irreducible_iff_exp_posDef_forall`,
-  remain direct completely positive specializations.
 
 ## References
 
@@ -122,7 +120,7 @@ private theorem tsum_posDef_of_posDef_initial_segment
         Filter.Tendsto (fun N : ℕ => ∑ k ∈ Finset.range N, term (k + D))
           Filter.atTop (nhds (∑' n : ℕ, term (n + D))) :=
       (Summable.hasSum_iff_tendsto_nat htail_summable).1 htail_summable.hasSum
-    exact Matrix.posSemidef_is_closed.mem_of_tendsto htail_tendsto
+    exact isClosed_setOfPred_posSemidef.mem_of_tendsto htail_tendsto
       (Filter.Eventually.of_forall hpartial_tail)
   have hsplit :
       (∑' n : ℕ, term n) =
@@ -288,16 +286,6 @@ theorem exp_truncation_posDef_of_irreducible
   exp_truncation_posDef_of_growth E hE A hA hA_ne
     (growth_posDef_of_irreducible E hE hIrr A hA hA_ne) ht
 
-/-- Completely positive specialization of
-`exp_truncation_posDef_of_irreducible`. -/
-theorem exp_truncation_posDef_of_irreducible_cp
-    (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (hCP : IsCPMap E) (hIrr : IsIrreducibleMap E)
-    (A : Matrix (Fin D) (Fin D) ℂ) (hA : A.PosSemidef) (hA_ne : A ≠ 0)
-    {t : ℝ} (ht : 0 < t) :
-    (∑ k ∈ Finset.range D, ((k.factorial : ℂ)⁻¹) • ((((t : ℂ) • E) ^ k) A)).PosDef :=
-  exp_truncation_posDef_of_irreducible E hCP.isPositiveMap hIrr A hA hA_ne ht
-
 /-- **Wolf Theorem 6.2, `(2) → (3)`.**  If `E` is positive and the growth
 matrix `(id + E)^(D - 1) A` is positive definite, then `exp(tE) A` is positive
 definite for every `t > 0`.  Here `exp` is the operator exponential on the
@@ -340,16 +328,6 @@ theorem exp_posDef_of_irreducible
     ((NormedSpace.exp ((endEquiv (D := D)) ((t : ℂ) • E))) A).PosDef :=
   exp_posDef_of_growth E hE A hA hA_ne
     (growth_posDef_of_irreducible E hE hIrr A hA hA_ne) ht
-
-/-- Completely positive specialization of
-`exp_posDef_of_irreducible`. -/
-theorem exp_posDef_of_irreducible_cp
-    (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (hCP : IsCPMap E) (hIrr : IsIrreducibleMap E)
-    (A : Matrix (Fin D) (Fin D) ℂ) (hA : A.PosSemidef) (hA_ne : A ≠ 0)
-    {t : ℝ} (ht : 0 < t) :
-    ((NormedSpace.exp ((endEquiv (D := D)) ((t : ℂ) • E))) A).PosDef :=
-  exp_posDef_of_irreducible E hCP.isPositiveMap hIrr A hA hA_ne ht
 
 /-- Wolf Theorem 6.2, `(3) → (1)`: strict positivity of `exp(tE)` on every
 nonzero positive semidefinite input implies irreducibility.  An invariant
@@ -423,16 +401,6 @@ theorem irreducible_iff_exp_posDef_forall_of_positive
   · intro hIrr t ht A hA hA_ne
     exact exp_posDef_of_irreducible E hE hIrr A hA hA_ne ht
   · exact irreducible_of_exp_posDef_forall E
-
-/-- Completely positive specialization of
-`irreducible_iff_exp_posDef_forall_of_positive`. -/
-theorem irreducible_iff_exp_posDef_forall
-    (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (hCP : IsCPMap E) :
-    IsIrreducibleMap E ↔
-      ∀ t : ℝ, 0 < t → ∀ A : Matrix (Fin D) (Fin D) ℂ, A.PosSemidef → A ≠ 0 →
-        ((NormedSpace.exp ((endEquiv (D := D)) ((t : ℂ) • E))) A).PosDef :=
-  irreducible_iff_exp_posDef_forall_of_positive E hCP.isPositiveMap
 
 end Exponential
 

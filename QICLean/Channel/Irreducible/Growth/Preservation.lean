@@ -86,7 +86,7 @@ theorem idPlusE_ne_zero
   exact this
 
 /-- `A + E(A)` is PosDef when `A` is PosDef and `E` is a positive map.
-Used in the dimension-descent induction step of `growth_posDef_of_irreducible_cp`. -/
+Used in the dimension-descent induction step of `growth_posDef_of_irreducible`. -/
 theorem idPlusE_posDef
     (hE : IsPositiveMap E)
     {A : Matrix (Fin D) (Fin D) ℂ} (hA : A.PosDef) :
@@ -104,9 +104,9 @@ theorem iterate_posSemidef
     {A : Matrix (Fin D) (Fin D) ℂ} (hA : A.PosSemidef) (n : ℕ) :
     ((E ^ n) A).PosSemidef := by
   induction n with
-  | zero => simpa only [pow_zero, Module.End.one_apply]
+  | zero => simpa only [pow_zero, one_apply_eq_self]
   | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hE _ ih
 
 /-- Binomial expansion: `(id + E)^n A = Σ_{k ≤ n} (n.choose k) • E^k A`.
@@ -120,7 +120,7 @@ theorem idPlusE_pow_apply_eq_sum
   have hcomm : Commute E (LinearMap.id : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) := by
     change E * LinearMap.id = LinearMap.id * E
     ext X
-    simp [Module.End.mul_apply]
+    simp
   calc
     (T ^ n) A = (((E : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) +
         (LinearMap.id : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))) ^ n) A := by
@@ -140,5 +140,5 @@ theorem idPlusE_pow_apply_eq_sum
           ((LinearMap.id : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) ^ (n - k))
             (n.choose k • A) = n.choose k • A := by
         simp
-      simp only [Module.End.mul_apply, Module.End.natCast_apply]
+      simp only [mul_apply_eq_comp, natCast_apply_eq_smul]
       rw [hid, map_nsmul]

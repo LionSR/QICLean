@@ -26,26 +26,6 @@ rank-$k$ projection forms of the same condition.
     A linear map is \emph{two-positive} if it is $2$-positive.
 \end{definition}
 
-\begin{theorem}[Completely positive implies two-positive]
-    \label{thm:cp_implies_two_positive}
-    \lean{IsCPMap.is2PositiveMap}
-    \leanok
-    \uses{def:cp_map, def:k_positive_map}
-    Every completely positive map is two-positive.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    Let $E(X)=\sum_i K_iXK_i^\dagger$ be a Kraus representation. For every
-    $Y\geq0$ in $\MN{D}\otimes\MN{2}$,
-    \[
-        (E\otimes\id_2)(Y)
-        =\sum_i (K_i\otimes\Id_2)Y(K_i\otimes\Id_2)^\dagger\geq0,
-    \]
-    because each summand is positive semidefinite. Thus
-    $E\otimes\id_2$ is positive, so $E$ is two-positive.
-\end{proof}
-
 \begin{theorem}[Two-positive implies positive]
     \label{thm:two_positive_implies_positive}
     \lean{Is2PositiveMap.isPositiveMap}

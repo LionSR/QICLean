@@ -102,8 +102,7 @@ convex domain and the limit argument used for channel fixed points.
 
 \begin{lemma}[Ces\`aro means remain density matrices]
     \label{lem:cesaro_mean_density}
-    \lean{IsPositiveMap.cesaroMean_mem_densityMatrices,
-        IsChannel.cesaroMean_mem_densityMatrices}
+    \lean{IsPositiveMap.cesaroMean_mem_densityMatrices}
     \leanok
     \uses{def:cesaro_mean, def:positive_map, def:trace_preserving,
         thm:density_convex}
@@ -126,8 +125,7 @@ convex domain and the limit argument used for channel fixed points.
 
 \begin{lemma}[Subsequential Ces\`aro limits are fixed points]
     \label{lem:cesaro_subseq_fixed}
-    \lean{IsPositiveMap.cesaroMean_subseq_limit_fixedPoint,
-        IsChannel.cesaroMean_subseq_limit_fixedPoint}
+    \lean{IsPositiveMap.cesaroMean_subseq_limit_fixedPoint}
     \leanok
     \uses{lem:cesaro_mean_density, thm:density_compact,
         thm:cesaro_telescope}
@@ -435,8 +433,7 @@ outer square-root factors yields
 \begin{theorem}[Exponential truncation is positive definite]
     \label{thm:exp_truncation_pd_irred}
     \lean{exp_truncation_posDef_of_growth,
-        exp_truncation_posDef_of_irreducible,
-        exp_truncation_posDef_of_irreducible_cp}
+        exp_truncation_posDef_of_irreducible}
     \leanok
     \uses{def:positive_map, def:irreducible_cp, thm:growth_pd_irred}
     Let $E$ be an irreducible positive map on $\MN{D}$,
@@ -448,9 +445,7 @@ outer square-root factors yields
         \label{eq:qpf_exp_truncation}
     \end{align}
     This is the finite-sum core of
-    \cite[Theorem~6.2(3)]{Wolf2012Quantum}. Complete positivity is not used;
-    the former completely positive declaration is retained as a direct
-    specialization.
+    \cite[Theorem~6.2(3)]{Wolf2012Quantum}. Complete positivity is not used.
 \end{theorem}
 
 \begin{proof}

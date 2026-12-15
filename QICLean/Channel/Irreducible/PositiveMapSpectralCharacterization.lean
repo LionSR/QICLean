@@ -37,8 +37,6 @@ zero and hence it cannot satisfy the printed strict-positive condition
 * `hasWolfSpectralProperties_of_irreducible_positive`: the forward implication.
 * `isIrreducibleMap_of_hasWolfSpectralProperties`: the reverse implication.
 * `wolf_theorem_6_4`: Wolf Theorem 6.4 with the necessary nonzero-map boundary.
-* `hasSpectralProperties_iff_hasWolfSpectralProperties_of_cp`: comparison with
-  the earlier finite-Kraus package.
 
 ## References
 
@@ -124,7 +122,7 @@ private theorem eigenvector_eq_smul_of_finrank_eigenspace_eq_one
   let z : Module.End.eigenspace T (r : ℂ) :=
     ⟨Z, Module.End.mem_eigenspace_iff.mpr hZ_eig⟩
   obtain ⟨c, hc⟩ :=
-    (finrank_eq_one_iff_of_nonzero' x hx_ne).mp hfinrank z
+    (finrank_eq_one_iff_of_ne_zero' x hx_ne).mp hfinrank z
   exact ⟨c, (congrArg Subtype.val hc).symm⟩
 
 /-- Wolf Theorem 6.4, reverse implication, for an arbitrary positive map.
@@ -273,24 +271,5 @@ theorem wolf_theorem_6_4 [NeZero D]
   · exact fun hIrr =>
       hasWolfSpectralProperties_of_irreducible_positive T hT hIrr hT_ne
   · exact isIrreducibleMap_of_hasWolfSpectralProperties hT
-
-/-- The source-general spectral package specializes to the earlier finite-Kraus
-package: for a nonzero completely positive map, the two packages are
-equivalent.  The forward direction uses ordinary eigenspace simplicity to
-obtain the older PSD uniqueness clause; the reverse direction recovers
-irreducibility from that clause and then applies the source-general theorem. -/
-theorem hasSpectralProperties_iff_hasWolfSpectralProperties_of_cp [NeZero D]
-    (T : Mat →ₗ[ℂ] Mat) (hCP : IsCPMap T) (hT_ne : T ≠ 0) :
-    HasSpectralProperties (D := D) T ↔ HasWolfSpectralProperties T := by
-  constructor
-  · intro hRestricted
-    have hIrr : IsIrreducibleMap T :=
-      isIrreducibleMap_of_hasSpectralProperties hRestricted
-    exact hasWolfSpectralProperties_of_irreducible_positive
-      T hCP.isPositiveMap hIrr hT_ne
-  · intro hWolf
-    have hIrr : IsIrreducibleMap T :=
-      isIrreducibleMap_of_hasWolfSpectralProperties hCP.isPositiveMap hWolf
-    exact hasSpectralProperties_of_irreducible_cp T hCP hIrr hT_ne
 
 end

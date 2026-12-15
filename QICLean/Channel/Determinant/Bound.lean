@@ -25,7 +25,6 @@ this bounded-orbit argument to eigenvectors of the channel.
   positive trace-preserving map lies in the closed unit disk.
 * `channelDet_norm_le_one_of_positive_tracePreserving` — Wolf's determinant
   bound for positive trace-preserving maps.
-* `channelDet_norm_le_one_of_channel` — the CPTP specialization.
 
 ## References
 
@@ -284,11 +283,5 @@ theorem channelDet_norm_le_one_of_positive_tracePreserving
             (ChannelDeterminant.Internal.matrixSpaceBasis d)) T) ▸
           Matrix.mem_spectrum_of_isRoot_charpoly
             ((Polynomial.mem_roots (channelMatrix T).charpoly_monic.ne_zero).1 hμ)))
-
-/-- CPTP specialization of Wolf's determinant bound. -/
-theorem channelDet_norm_le_one_of_channel
-    (hT : IsChannel T) :
-    ‖channelDet T‖ ≤ 1 :=
-  channelDet_norm_le_one_of_positive_tracePreserving hT.cp.isPositiveMap hT.tp
 
 end WolfStatements

@@ -591,51 +591,6 @@ with a positive definite fixed point of the adjoint map, replacing trace
 preservation by the weighted-trace argument in
 \cite[Appendix~A]{Cirac2016MPDO_arXiv}.
 
-\begin{lemma}[Peripheral closure via adjoint fixed point]%
-    \label{lem:peripheral_closed_powers_irred_fp}
-    \lean{Kraus.peripheralEigenvalues_pow_mem_of_irreducible_unital_of_adjoint_fixedPoint}
-    \leanok
-    \uses{def:kraus_map, def:kraus_adjoint_map, def:unital_kraus,
-        def:irreducible_cp}
-    Let $E(X)=\sum_iK_iXK_i^\dagger$ be a Kraus map that is
-    unital ($\sum_iK_iK_i^\dagger=\Id$), and assume:
-    \begin{enumerate}
-        \item the adjoint Kraus map $E^*(X)=\sum_iK_i^\dagger XK_i$
-              has a positive definite fixed point $\rho>0$, and
-        \item $E$ is irreducible.
-    \end{enumerate}
-    Then $\mathrm{peripheral}(E)$ is closed under powers:
-    if $\mu\in\mathrm{peripheral}(E)$, then
-    $\mu^n\in\mathrm{peripheral}(E)$ for every $n\in\N$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:kadison_schwarz, thm:psd_fp_pd_irred,
-        thm:kraus_abstract_schwarz, thm:abstract_md_characterization}
-    Let $E(X)=\mu X$ with $|\mu|=1$, and set
-    $G:=E(X^\dagger X)-E(X)^\dagger E(X)$.
-    By (\ref{eq:schwarz_kadison}), $G\geq0$.
-    Since $E^*(\rho)=\rho$,
-    \begin{align}
-        \tr(\rho G)
-         & =\tr(\rho E(X^\dagger X))
-        -\tr(\rho E(X)^\dagger E(X)) \notag \\
-         & =\tr(E^*(\rho)X^\dagger X)
-        -\tr(\rho E(X)^\dagger E(X)) \notag \\
-         & =\tr(\rho X^\dagger X)
-        -|\mu|^2\tr(\rho X^\dagger X)
-        =0.
-    \end{align}
-    Because $\rho>0$ and $G\geq0$, this forces $G=0$, so
-    $E(X^\dagger X)=E(X)^\dagger E(X)=X^\dagger X$.
-    Hence $X^\dagger X$ is a positive semidefinite fixed point, which is
-    positive definite by irreducibility
-    (Theorem~\ref{thm:psd_fp_pd_irred}). Thus $X$ is invertible.
-    Iterating the right multiplicative-domain identity of
-    Theorem~\ref{thm:abstract_md_characterization} gives
-    $E(X^n)=\mu^nX^n$, so $\mu^n$ is peripheral.
-\end{proof}
-
 \begin{theorem}[Roots of unity via adjoint fixed point]%
     \label{thm:peripheral_roots_irred_fp}
     \lean{Kraus.peripheral_isRootOfUnity_of_irreducible_unital_of_adjoint_fixedPoint}
@@ -650,10 +605,11 @@ preservation by the weighted-trace argument in
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:peripheral_closed_powers_irred_fp, thm:peripheral_powers}
-    Combine the closure-under-powers result
-    (Lemma~\ref{lem:peripheral_closed_powers_irred_fp})
-    with Theorem~\ref{thm:peripheral_powers}.
+    \uses{thm:schwarz_peripheral_products, thm:peripheral_powers}
+    A unital Kraus map is a positive unital Schwarz map, so
+    Theorem~\ref{thm:schwarz_peripheral_products} gives closure of its
+    peripheral eigenvalues under products and hence under positive powers.
+    Combine this with Theorem~\ref{thm:peripheral_powers}.
 \end{proof}
 
 \begin{theorem}[Unitality of the conjugate-transposed Kraus family]%
@@ -745,9 +701,8 @@ preservation by the weighted-trace argument in
 \end{proof}
 
 \begin{remark}\label{rem:adjoint_fp_more_general}\leanok
-    Lemma~\ref{lem:peripheral_closed_powers_irred_fp}
-    and Theorem~\ref{thm:peripheral_roots_irred_fp}
-    cover the bi-canonical (unital + TP) case as well:
+    Theorem~\ref{thm:peripheral_roots_irred_fp}
+    covers the bi-canonical (unital + TP) case as well:
     trace preservation gives
     $E^*(\Id)=\Id$, which is a positive definite fixed
     point of the adjoint.

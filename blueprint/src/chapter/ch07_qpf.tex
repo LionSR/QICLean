@@ -25,7 +25,7 @@ and~\cite{Evans1978Spectral}.
 
 \begin{theorem}[Positive-definite growth for irreducible positive maps]
     \label{thm:growth_pd_irred}
-    \lean{growth_posDef_of_irreducible, growth_posDef_of_irreducible_cp}
+    \lean{growth_posDef_of_irreducible}
     \leanok
     \uses{def:positive_map, def:irreducible_cp}
     Let $E$ be an irreducible positive map on $\MN{D}$ and let
@@ -77,8 +77,7 @@ and~\cite{Evans1978Spectral}.
 
 \begin{theorem}[Kernel inclusion forces positive definiteness]
     \label{thm:kernel_inclusion_pd_irred}
-    \lean{posDef_of_ker_subset_irreducible,
-        posDef_of_ker_subset_irreducible_cp}
+    \lean{posDef_of_ker_subset_irreducible}
     \leanok
     \uses{def:positive_map, def:irreducible_cp}
     Let $E$ be an irreducible positive map on $\MN{D}$.
@@ -103,8 +102,7 @@ and~\cite{Evans1978Spectral}.
 
 \begin{theorem}[PSD eigenvectors are positive definite]
     \label{thm:psd_eigenvector_pd_irred}
-    \lean{posDef_of_posSemidef_eigenvector_irreducible,
-        posDef_of_posSemidef_eigenvector_irreducible_cp}
+    \lean{posDef_of_posSemidef_eigenvector_irreducible}
     \leanok
     \uses{def:positive_map, def:irreducible_cp}
     Let $E$ be an irreducible positive map on $\MN{D}$.
@@ -329,8 +327,7 @@ and~\cite{Evans1978Spectral}.
 
 \begin{theorem}[Orthogonal trace condition]\label{thm:orthogonal_trace_cond}
     \lean{orthogonal_trace_pos_of_growth,
-        orthogonal_trace_pos_of_irreducible,
-        orthogonal_trace_pos_of_irreducible_cp}
+        orthogonal_trace_pos_of_irreducible}
     \leanok
     \uses{def:positive_map, def:irreducible_cp}
     Let $E$ be an irreducible positive map on $\MN{D}$,
@@ -493,29 +490,6 @@ and~\cite{Evans1978Spectral}.
     \cite[Theorem~6.3(3)]{Wolf2012Quantum}: uniqueness of a positive
     eigenvalue admitting a nonzero positive semidefinite eigenvector.
     The proof follows Wolf's dual-map trace argument.
-\end{proof}
-
-\begin{theorem}[PSD eigenvector uniqueness for irreducible CP maps]
-    \label{thm:psd_eigenvector_unique_irred}
-    \lean{posSemidef_eigenvector_unique_of_irreducible_cp}
-    \leanok
-    \uses{def:irreducible_cp}
-    Let $E$ be an irreducible completely positive map on $\MN{D}$. Suppose
-    $\rho\neq0$ and $\rho,\sigma\geq0$ satisfy
-    $E(\rho)=r\rho$ and $E(\sigma)=r\sigma$ for a real number $r>0$.
-    Then $\sigma=c\rho$ for some $c\in\C$.
-    This is the completely positive specialization of the
-    positive-eigenvector uniqueness in
-    \cite[Theorem~6.3(2--3)]{Wolf2012Quantum}.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:irred_map_smul, thm:psd_fp_unique_irred_cp}
-    Choose Kraus operators for $E$ and rescale each by $r^{-1/2}$. Their
-    transfer map is $r^{-1}E$, so both $\rho$ and $\sigma$ are fixed points.
-    The rescaled map remains irreducible and completely positive, and
-    Theorem~\ref{thm:psd_fp_unique_irred_cp} gives the claimed
-    proportionality.
 \end{proof}
 
 \section{Existence and the Perron--Frobenius theorem}
@@ -1322,9 +1296,9 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
 
 \begin{theorem}[Positive fixed-point decomposition]\label{thm:positive_fixedpoint_decomp}
     \lean{IsPositiveMap.exists_posSemidef_fixedPoints_decomposition}
-    \lean{IsChannel.posSemidef_parts_of_hermitian_fixedPoint}
+    \lean{IsPositiveMap.posSemidef_parts_of_hermitian_fixedPoint}
     \leanok
-    \uses{def:positive_map, def:channel}
+    \uses{def:positive_map, def:trace_preserving}
     Let $E\colon M_D(\mathbb C)\to M_D(\mathbb C)$ be a positive,
     trace-preserving linear map and $X=E(X)$ a fixed point.
     Decompose $X$ into Hermitian and anti-Hermitian parts and then each into
@@ -1332,8 +1306,8 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
     semidefinite operators $P_1,\dots,P_4$.
     Then $E(P_j)=P_j$ for $j=1,\dots,4$;
     in other words, every fixed point is a $\mathbb C$-linear combination
-    of four positive-semidefinite fixed points. In particular, if $E$ is a
-    channel and $H=H^\dagger$ is fixed by $E$, then there are
+    of four positive-semidefinite fixed points. In particular, if
+    $H=H^\dagger$ is fixed by $E$, then there are
     positive-semidefinite fixed points $Q_1,Q_2$ such that $H=Q_1-Q_2$.
 
     This is Wolf Proposition~6.8.
