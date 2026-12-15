@@ -22,8 +22,7 @@ Specializing to `Geometry.ringToPortRingHom N W` lifts any environment-free `QCc
 
 ## Main definitions
 
-* `QuantumCircuit.Geometry.ringToPortRingEquiv`, `QuantumCircuit.Geometry.ringToPortRingHom`,
-  `QuantumCircuit.portZeroEmbedding`, `QuantumCircuit.portZeroEncode`.
+* `QuantumCircuit.Geometry.ringToPortRingEquiv`, `QuantumCircuit.Geometry.ringToPortRingHom`.
 
 ## Main results
 
@@ -33,7 +32,6 @@ Specializing to `Geometry.ringToPortRingHom N W` lifts any environment-free `QCc
   `QuantumCircuit.IsSequentialSiteLOCC.exists_mapSites`, `QuantumCircuit.IsQCccBlock.reindex`,
   `QuantumCircuit.IsQCccProtocol.reindex`, `QuantumCircuit.IsQCccBlock.exists_mapSites`,
   `QuantumCircuit.IsQCccProtocol.exists_mapSites`,
-  `QuantumCircuit.portZeroEncode_eq_portWireEmbedding`, `QuantumCircuit.portZeroEncode_single_zero`,
   `QuantumCircuit.IsQCccBlock.exists_portRing_of_ring`,
   `QuantumCircuit.IsQCccProtocol.exists_portRing_of_ring`,
   `QuantumCircuit.IsQCccApproxConversion.portRing_of_ring`,
@@ -649,24 +647,6 @@ private def portRingQuditsEquiv (N W d : ℕ) [NeZero W] (p : Fin N × Fin W) :
       Qudits (Fin N × Fin W) d p :=
   sumElimConstEquiv (Fin d) (Geometry.ringToPortRingEquiv N W p)
 
-/-- Configuration embedding placing each `d`-level logical qudit of `Fin N` on port wire `0` of
-`Fin N × Fin W` (`W ≥ 1`) and initializing every non-port wire to `0`. -/
-def portZeroEmbedding (N W d : ℕ) [NeZero W] [NeZero d] :
-    Config (Qudits (Fin N) d) ↪ Config (Qudits (Fin N × Fin W) d) where
-  toFun x p := if p.2 = 0 then x p.1 else 0
-  inj' x x' h := funext fun i ↦ by simpa using congrFun h (i, 0)
-
-private theorem portZeroEmbedding_apply (N W d : ℕ) [NeZero W] [NeZero d]
-    (x : Config (Qudits (Fin N) d)) (p : Fin N × Fin W) :
-    portZeroEmbedding N W d x p = if p.2 = 0 then x p.1 else 0 := rfl
-
-/-- Isometric encoding channel placing a matrix on `Fin N` `d`-level qudits onto port wires `0` of
-`Fin N × Fin W` (`W ≥ 1`) with all non-port wires initialized in `|0⟩⟨0|`. -/
-noncomputable def portZeroEncode (N W d : ℕ) [NeZero W] [NeZero d] :
-    Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ →ₗ[ℂ]
-      Matrix (Config (Qudits (Fin N × Fin W) d)) (Config (Qudits (Fin N × Fin W) d)) ℂ :=
-  (KrausFamily.embed (portZeroEmbedding N W d)).map
-
 private theorem portZeroEncode_eq_reindex_kronecker (N W d : ℕ) [NeZero W] [NeZero d]
     (ρ : Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ) :
     portZeroEncode N W d ρ =
@@ -707,34 +687,6 @@ private theorem portZeroEncode_eq_reindex_kronecker (N W d : ℕ) [NeZero W] [Ne
     Matrix.one_apply,
     hbi, ite_and, happly]
   by_cases hb : b = 0 <;> by_cases hb' : b' = 0 <;> simp [hb, hb', eq_comm]
-
-/-- For `W = 2 * k + 1`, `portZeroEncode N (2 * k + 1) d` coincides with the `portWireEmbedding`
-encoding of `PortCode`. -/
-theorem portZeroEncode_eq_portWireEmbedding (N k d : ℕ) [NeZero d]
-    (ρ : Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ) :
-    portZeroEncode N (2 * k + 1) d ρ =
-      (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)))
-        ((encodeCircuit (Geometry.ring N) (portWireEmbedding N k d)).map KrausGate.ev ρ) := by
-  rw [reindex_map_encodeCircuit, portZeroEncode, KrausFamily.map_embed_apply]
-  rfl
-
-/-- `portZeroEncode` sends `|0⋯0⟩⟨0⋯0|` on `Fin N` to `|0⋯0⟩⟨0⋯0|` on `Fin N × Fin W`. -/
-theorem portZeroEncode_single_zero (N W d : ℕ) [NeZero W] [NeZero d] :
-    portZeroEncode N W d
-        (vecMulVec (Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ))
-          (star (Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ)))) =
-      vecMulVec (Pi.single (0 : Config (Qudits (Fin N × Fin W) d)) (1 : ℂ))
-        (star (Pi.single (0 : Config (Qudits (Fin N × Fin W) d)) (1 : ℂ))) := by
-  rw [portZeroEncode, KrausFamily.map_embed_apply, mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
-  have hv : basisInclusion (portZeroEmbedding N W d) *ᵥ
-      Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ) =
-      Pi.single (0 : Config (Qudits (Fin N × Fin W) d)) (1 : ℂ) := by
-    ext y
-    have h0 : portZeroEmbedding N W d 0 = 0 := funext fun ⟨i, w⟩ ↦ by
-      simp [portZeroEmbedding_apply]
-    rw [mulVec_single_one, col_apply, basisInclusion, submatrix_apply, id, Matrix.one_apply,
-      Pi.single_apply, ← h0]
-  rw [hv]
 
 /-- **Zero-overhead `ring` to `portRing` lift for one `QCcc` block.** Preserves `(B, ℓ)`
 identically for all `W ≥ 1`, `d ≥ 1`, and wire sets `D'` obeying `d ≤ B` on excluded non-port

@@ -51,7 +51,8 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
       c.IsUnitaryOff D ∧ c.IsDimBounded Finset.univ d ∧
       c.depth ≤ q * (q - 1) + 2 * q * L.depth ∧
       c.gateCount ≤ M * q * (q - 1) + 2 * q * L.cells.card ∧
-      c.map KrausGate.ev ∘ₗ portEnc M q d = portEnc M q d ∘ₗ
+      c.map KrausGate.ev ∘ₗ portZeroEncode (M * q) (2 * q + 1) d =
+        portZeroEncode (M * q) (2 * q + 1) d ∘ₗ
         ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat (QSite M q d))).toLinearMap ∘ₗ
           (Circuit.ofLayer L).map KrausGate.ev ∘ₗ
           (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat (QSite M q d)).symm).toLinearMap) := by
@@ -185,8 +186,8 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
       have := r.f_gc; have := r.b_gc; omega, ?_⟩
   apply Matrix.ext_linearMap; intro x x'; apply LinearMap.ext_ring; ext y y'
   simp only [LinearMap.comp_apply, Matrix.singleLinearMap_apply, c, Circuit.map_comp,
-    portEnc_single, r.f_map, r.b_map, sitePermOp_conj_single, sitePermOp_conj_entry,
-    Circuit.map_ofLayer, Layer.map_matrixUnit_apply, portEnc_apply]
+    portZeroEncode_single, r.f_map, r.b_map, sitePermOp_conj_single, sitePermOp_conj_entry,
+    Circuit.map_ofLayer, Layer.map_matrixUnit_apply, portZeroEncode_apply]
   have hfree : IsEmpty midLayer.Free := ⟨fun s ↦ s.property (Finset.mem_biUnion.mpr
     ⟨inlCell s.val.1, Finset.mem_map_of_mem _ (Finset.mem_univ _), mem_cell_inlCell.mpr rfl⟩)⟩
   rw [Fintype.prod_eq_one _ fun s ↦ (hfree.false s).elim, mul_one]
@@ -198,8 +199,8 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
   simp only [coe_reindexAlgEquiv, reindex_apply, submatrix_apply, Layer.map_matrixUnit_apply]
   have hcell_val (p : Fin (M * q)) :
       (midLayer.gateFamily KrausGate.ev (eCell p)).map
-        (Matrix.single (fun v ↦ (portEmb M q d x ∘ τ.symm) v)
-          (fun v ↦ (portEmb M q d x' ∘ τ.symm) v) 1)
+        (Matrix.single (fun v ↦ (portZeroEmbedding (M * q) (2 * q + 1) d x ∘ τ.symm) v)
+          (fun v ↦ (portZeroEmbedding (M * q) (2 * q + 1) d x' ∘ τ.symm) v) 1)
         (fun v ↦ (y ∘ τ.symm) v) (fun v ↦ (y' ∘ τ.symm) v) =
       (if ∀ w, w.1 = p → (τ.symm w).2 ≠ 0 → y (τ.symm w) = 0 ∧ y' (τ.symm w) = 0 then 1 else 0) *
       if h : ∃ β : L.Block, hostOf β = p then
@@ -228,14 +229,17 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
           rw [← hτ_site, ← show τ.symm w = ((τ.symm w).1, 0) from Prod.ext rfl h0,
             Equiv.apply_symm_apply, hw]⟩
       exact if_congr ⟨fun ⟨h1, h2⟩ w hw _ ↦
-          ⟨by simpa [portEmb_apply, hno0 w hw] using (h1 w (mem_cell_inlCell.mpr hw)).symm,
-           by simpa [portEmb_apply, hno0 w hw] using (h2 w (mem_cell_inlCell.mpr hw)).symm⟩,
+          ⟨by simpa [portZeroEmbedding_apply, hno0 w hw] using
+              (h1 w (mem_cell_inlCell.mpr hw)).symm,
+           by simpa [portZeroEmbedding_apply, hno0 w hw] using
+              (h2 w (mem_cell_inlCell.mpr hw)).symm⟩,
         fun h' ↦ ⟨fun w hw ↦ by
             have hp : w.1 = p := mem_cell_inlCell.mp hw
-            simpa [portEmb_apply, hno0 w hp] using (h' w hp (hno0 w hp)).1.symm,
+            simpa [portZeroEmbedding_apply, hno0 w hp] using (h' w hp (hno0 w hp)).1.symm,
           fun w hw ↦ by
             have hp : w.1 = p := mem_cell_inlCell.mp hw
-            simpa [portEmb_apply, hno0 w hp] using (h' w hp (hno0 w hp)).2.symm⟩⟩ rfl rfl
+            simpa [portZeroEmbedding_apply, hno0 w hp] using
+              (h' w hp (hno0 w hp)).2.symm⟩⟩ rfl rfl
   simp_rw [hcell_val, Finset.prod_mul_distrib]
   have hrest_prod :
       (∏ p : Fin (M * q),
@@ -344,6 +348,12 @@ theorem exists_unblock_portRing_oneBlock_layer (hq : 1 ≤ q)
         fun s ↦ ho s.val⟩
       (fun _ ↦ false) (fun h ↦ absurd h Finset.not_nonempty_empty)
       (fun _ hc ↦ absurd hc (Finset.notMem_empty _)) D hD
+  have hpe : portZeroEncode (M * q) (2 * q + 1) d =
+      (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (QWire M q d))).toLinearMap ∘ₗ
+        (encodeCircuit (Geometry.ring (M * q))
+          (portWireEmbedding (M * q) q d)).map KrausGate.ev :=
+    LinearMap.ext (portZeroEncode_eq_portWireEmbedding (M * q) q d)
+  rw [hpe] at hm
   exact ⟨c, hub, hTP, fun hoU ↦ hU ⟨fun c ↦ absurd c.prop (Finset.notMem_empty _),
         fun s ↦ hoU s.val⟩,
     hoff, hdim, by simpa [L, Layer.depth_ofOnsite] using hdep,
@@ -379,9 +389,16 @@ theorem Layer.exists_unblock_portRing (hM : 2 ≤ M) (hq : 1 ≤ q)
             (Circuit.ofLayer L).map KrausGate.ev ∘ₗ
             (reindexAlgEquiv ℂ ℂ
               (blockConfigEquiv Fin.divNat (Qudits (Fin (M * q)) d)).symm).toLinearMap) :=
-  exists_unblock_full_layer_aux hq L hL (fun j ↦ decide (j ∈ L.cells)) (fun _ ↦ hM)
+by
+  have hpe : portZeroEncode (M * q) (2 * q + 1) d =
+      (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (QWire M q d))).toLinearMap ∘ₗ
+        (encodeCircuit (Geometry.ring (M * q))
+          (portWireEmbedding (M * q) q d)).map KrausGate.ev :=
+    LinearMap.ext (portZeroEncode_eq_portWireEmbedding (M * q) q d)
+  have h := exists_unblock_full_layer_aux hq L hL (fun j ↦ decide (j ∈ L.cells)) (fun _ ↦ hM)
     (fun b hb ↦ ⟨decide_eq_true hb,
       decide_eq_false (ring_finRotate_notMem hM L.pairwiseDisjoint b hb)⟩) D hD
+  simpa only [hpe] using h
 
 end FullLayer
 

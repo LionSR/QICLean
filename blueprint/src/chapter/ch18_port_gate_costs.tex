@@ -624,25 +624,23 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     endpoint of block $(j+1)\bmod M$.
 \end{proof}
 
-\begin{definition}[Spectator-lifted channels and port-wire site encoding]
+\begin{definition}[Spectator-lifted channels and port-wire site splitting]
     \label{def:port_unblock_gate_encoding}
     \lean{QuantumCircuit.UnblockPort.liftSpectatorGate, QuantumCircuit.UnblockPort.QSite,
         QuantumCircuit.UnblockPort.QWire, QuantumCircuit.UnblockPort.BlkQ,
-        QuantumCircuit.UnblockPort.portEnc, QuantumCircuit.UnblockPort.portEmb,
         QuantumCircuit.UnblockPort.siteCellSplit}
     \leanok
     \uses{def:protocols_port_ring, def:protocols_port_code, def:circuits_ring_blocking,
-        def:port_unblock_perm_circ}
+        def:port_unblock_perm_circ, def:qccc_port_ring_embedding}
     Given a Kraus family $K$ on an active finite system $\alpha$ and an equivalence
     $e\colon\gamma\simeq\alpha\times\beta$ splitting $\gamma$ into $\alpha$ and a spectator system
     $\beta$, the \emph{spectator-lifted Kraus family} on $\gamma$ is obtained by tensoring each
     Kraus operator of $K$ with the identity on $\beta$ and reindexing along $e$.
 
     For $M\in\N$, $q\ge 1$, and $d\ge 1$, consider the $Mq$-site $d$-level physical system, its
-    $q$-blocked $M$-block system, and the $(Mq)\times(2q+1)$-wire port-ring system. The
-    \emph{port-wire encoding} $\mathcal E_{\mathrm{port}}$ is the isometric channel induced by the
-    configuration embedding placing each site's $d$-level register on port wire $0$ and
-    initializing all non-port wires to $0$. Given a wire permutation $\tau$, a physical site
+    $q$-blocked $M$-block system, and the $(Mq)\times(2q+1)$-wire port-ring system, equipped with
+    the zero-initialized port encoding $\mathcal E_{\mathrm{port},0}$ of
+    Definition~\ref{def:qccc_port_ring_embedding}. Given a wire permutation $\tau$, a physical site
     $p\in\Fin{Mq}$, and a block region $R\subseteq\Fin{M}$ such that $\tau(s,0)$ lies at site $p$
     if and only if $\lfloor s/q\rfloor\in R$, the whole-site cell at $p$ splits canonically into
     the active blocked region $R$ (carrying the port-sourced wires routed to $p$) and the
@@ -660,8 +658,7 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
         QuantumCircuit.UnblockPort.isUnitary_liftSpectatorGate,
         QuantumCircuit.UnblockPort.isTP_blockFamily,
         QuantumCircuit.UnblockPort.isUnitary_blockFamily,
-        QuantumCircuit.UnblockPort.portEmb_apply, QuantumCircuit.UnblockPort.portEnc_single,
-        QuantumCircuit.UnblockPort.portEnc_apply, QuantumCircuit.UnblockPort.map_siteCell_lift}
+        QuantumCircuit.UnblockPort.map_siteCell_lift}
     \leanok
     \uses{def:port_unblock_gate_encoding, def:protocols_unitary_off, def:circuits_layer}
     \begin{enumerate}
@@ -674,26 +671,25 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
         \item Spectator lifting preserves both trace preservation and unitarity, and every block
               Kraus family of a trace-preserving (respectively unitary) layer is trace-preserving
               (respectively unitary).
-        \item On the port ring, $\mathcal E_{\mathrm{port}}(\ketbra{x}{x'})$ is the matrix unit of
-              the port-embedded configurations, and $(\mathcal E_{\mathrm{port}}(A))_{y,y'}$ equals
-              $A_{y(\cdot,0),y'(\cdot,0)}$ if $y(w)=y'(w)=0$ on all non-port wires $w$ and $0$
-              otherwise. Under any wire permutation $\tau$ routing exactly block region $R$ onto
-              site $p$, the spectator-lifted action of a block channel $K$ on the whole-site cell
-              at $p$ vanishes unless all spectator wires at $p$ equal $0$ in both output indices,
-              in which case it evaluates the matrix entry of $K$ on the active registers of $R$.
+        \item Under any wire permutation $\tau$ routing exactly block region $R$ onto site $p$,
+              the spectator-lifted action of a block channel $K$ on the whole-site cell at $p$
+              evaluated on $\iota_{\mathrm{port},0}$-embedded configurations vanishes unless all
+              spectator wires at $p$ equal $0$ in both output indices, in which case it evaluates
+              the matrix entry of $K$ on the active registers of $R$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:protocols_encoding, def:hastings_site_permutation}
+    \uses{lem:protocols_encoding, def:hastings_site_permutation, lem:qccc_port_zero_encode_identities}
     The permutation-operator and reindexing identities follow by direct entrywise evaluation using
     the definition of $P_\pi$ and basis inclusions (Lemma~\ref{lem:protocols_encoding}); closure
     of unitarity off $D$ under circuit composition follows by structural induction on the first
     circuit. For spectator lifting, $(K_i\otimes I)^\dagger(K_i\otimes I)=(K_i^\dagger K_i)\otimes I$
     preserves completeness and unitarity, and extracting a block family of a layer uses either the
-    cell gate directly or reindexing of a single-site family. Finally, the matrix-entry formulas
-    for $\mathcal E_{\mathrm{port}}$ and for the spectator-lifted cell channel follow by expanding
-    the Kronecker product with the identity on the spectator wires, where the spectator input
-    configurations vanish identically because every spectator wire originates from a non-port wire.
+    cell gate directly or reindexing of a single-site family. Finally, the matrix-entry formula
+    for the spectator-lifted cell channel follows by expanding the Kronecker product with the
+    identity on the spectator wires, where the spectator input configurations vanish identically
+    because every spectator wire originates from a non-port wire
+    (Lemma~\ref{lem:qccc_port_zero_encode_identities}).
 \end{proof}
 
 \begin{theorem}[Direct physical-port compilation of blocked gates and layers]
@@ -1348,12 +1344,22 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 
 \begin{lemma}[Port-zero encoding identities]
     \label{lem:qccc_port_zero_encode_identities}
-    \lean{QuantumCircuit.portZeroEncode_eq_portWireEmbedding,
+    \lean{QuantumCircuit.portZeroEmbedding_apply,
+        QuantumCircuit.portZeroEncode_single,
+        QuantumCircuit.portZeroEncode_apply,
+        QuantumCircuit.portZeroEncode_eq_portWireEmbedding,
         QuantumCircuit.portZeroEncode_single_zero}
     \leanok
     \uses{def:qccc_port_ring_embedding, def:protocols_port_code}
     Let $N\in\N$, $W\ge 1$, and $d\ge 1$.
     \begin{enumerate}
+        \item Pointwise, $\iota_{\mathrm{port},0}(x)(i,w)$ equals $x_i$ for $w=0$ and $0$ for
+              $w\ne 0$. On computational-basis matrix units,
+              $\mathcal E_{\mathrm{port},0}(\ketbra{x}{x'}) =
+              \ketbra{\iota_{\mathrm{port},0}(x)}{\iota_{\mathrm{port},0}(x')}$, and for every
+              operator $A$ the matrix entry $(\mathcal E_{\mathrm{port},0}(A))_{y,y'}$ equals
+              $A_{y(\cdot,0),y'(\cdot,0)}$ if $y(w)=y'(w)=0$ on all non-port wires $w$ and $0$
+              otherwise.
         \item When $W=2k+1$ with $k\in\N$, the channel $\mathcal E_{\mathrm{port},0}$ coincides
               identically with the physical port-wire encoding of
               Definition~\ref{def:protocols_port_code} up to the canonical site-wire reindexing
@@ -1366,11 +1372,13 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:protocols_port_code, lem:protocols_encoding}
-    Both identities follow directly from the definition of $\iota_{\mathrm{port},0}$: when
-    $W=2k+1$ with $k\in\N$ the configuration embedding agrees pointwise with the composition of
-    the sitewise port-wire embedding and the block-configuration reindexing, and
-    $\iota_{\mathrm{port},0}$ maps the all-zero configuration on $\Fin{N}$ to the all-zero
-    configuration on $\Fin{N}\times\Fin{W}$.
+    All three parts follow directly from the definition of $\iota_{\mathrm{port},0}$ and the
+    basis-inclusion identities of Lemma~\ref{lem:protocols_encoding}: evaluating
+    $J_{\iota_{\mathrm{port},0}} A J_{\iota_{\mathrm{port},0}}^\dagger$ entrywise restricts to
+    configurations vanishing on non-port wires, when $W=2k+1$ with $k\in\N$ the configuration
+    embedding agrees pointwise with the composition of the sitewise port-wire embedding and the
+    block-configuration reindexing, and $\iota_{\mathrm{port},0}$ maps the all-zero configuration
+    on $\Fin{N}$ to the all-zero configuration on $\Fin{N}\times\Fin{W}$.
 \end{proof}
 
 \begin{theorem}[Zero-overhead ring-to-port-ring lifting for $\mathrm{QCcc}$]
