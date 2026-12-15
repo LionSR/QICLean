@@ -82,12 +82,12 @@ theorem strongSubadditivity
     (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
       (Fin dA × Fin dB × Fin dC) ℂ)
     (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1) :
-    Entropy.vonNeumannEntropy ρ_ABC hρ_dm.1.isHermitian
-      + Entropy.vonNeumannEntropy (traceAC_ABC ρ_ABC)
+    vonNeumannEntropy ρ_ABC hρ_dm.1.isHermitian
+      + vonNeumannEntropy (traceAC_ABC ρ_ABC)
           (traceAC_ABC_isHermitian hρ_dm.1.isHermitian)
-      ≤ Entropy.vonNeumannEntropy (traceC_ABC ρ_ABC)
+      ≤ vonNeumannEntropy (traceC_ABC ρ_ABC)
           (traceC_ABC_isHermitian hρ_dm.1.isHermitian)
-        + Entropy.vonNeumannEntropy (traceA_ABC ρ_ABC)
+        + vonNeumannEntropy (traceA_ABC ρ_ABC)
             (traceA_ABC_isHermitian hρ_dm.1.isHermitian)
 ```
 
