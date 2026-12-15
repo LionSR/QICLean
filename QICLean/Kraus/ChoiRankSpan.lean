@@ -55,7 +55,7 @@ theorem choiRank_mapLM_eq_finrank_span {ι : Type*} [Fintype ι] {D : ℕ}
   rw [hmap, ← hrangeK]
   by_cases hD : D = 0
   · subst D
-    have hchoi : ChoiJamiolkowski.choiMatrix (Kraus.mapLM K') = 0 :=
+    have hchoi : ChoiRectangular.choiMatrix (Kraus.mapLM K') = 0 :=
       Subsingleton.elim _ _
     have hspan : Submodule.span ℂ (Set.range K') = ⊥ := by
       apply le_antisymm
@@ -64,7 +64,7 @@ theorem choiRank_mapLM_eq_finrank_span {ι : Type*} [Fintype ι] {D : ℕ}
         rw [Subsingleton.elim (K' j) 0]
         exact Submodule.zero_mem _
       · exact bot_le
-    change (ChoiJamiolkowski.choiMatrix (Kraus.mapLM K')).rank = _
+    change (ChoiRectangular.choiMatrix (Kraus.mapLM K')).rank = _
     rw [hchoi, Matrix.rank_zero, hspan]
     simp
   · let c : ℂ := 1 / ((D : ℝ).sqrt : ℂ)
@@ -76,7 +76,7 @@ theorem choiRank_mapLM_eq_finrank_span {ι : Type*} [Fintype ι] {D : ℕ}
       have hsqrt : Real.sqrt (D : ℝ) ≠ 0 :=
         Real.sqrt_ne_zero'.mpr (by exact_mod_cast hDpos)
       simp [hsqrt]
-    change (ChoiJamiolkowski.choiMatrix (Kraus.mapLM K')).rank = _
+    change (ChoiRectangular.choiMatrix (Kraus.mapLM K')).rank = _
     rw [choiMatrix_mapLM_eq_sum_vecMulVec]
     change (∑ j : Fin (Fintype.card ι), Matrix.vecMulVec (v j) (star (v j))).rank = _
     rw [rank_sum_vecMulVec_eq_finrank_span]

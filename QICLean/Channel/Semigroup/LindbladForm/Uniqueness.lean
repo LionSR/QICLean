@@ -47,16 +47,16 @@ private theorem choi_phi_mulVec_omega_eq_zero
     {r : ℕ} (K : Fin r → Matrix (Fin D) (Fin D) ℂ)
     (hK : ∀ ρ, G.φ ρ = ∑ i, K i * ρ * (K i)ᴴ)
     (htr : ∀ i, trace (K i) = 0) :
-    ChoiJamiolkowski.choiMatrix G.φ *ᵥ Matrix.omegaVec D = 0 := by
+    ChoiRectangular.choiMatrix G.φ *ᵥ Matrix.omegaVec D = 0 := by
   set α : ℂ := ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) * star ((1 : ℂ) / ((D : ℝ).sqrt : ℂ))
   set c : ℂ := (1 : ℂ) / ((D : ℝ).sqrt : ℂ)
   funext ⟨i₁, i₂⟩
   simp only [Pi.zero_apply, Matrix.mulVec, dotProduct]
   -- Expand sum over product type
   change ∑ x : Fin D × Fin D,
-    ChoiJamiolkowski.choiMatrix G.φ (i₁, i₂) x * Matrix.omegaVec D x = 0
+    ChoiRectangular.choiMatrix G.φ (i₁, i₂) x * Matrix.omegaVec D x = 0
   rw [Fintype.sum_prod_type]
-  simp only [ChoiJamiolkowski.choiMatrix_apply, Matrix.omegaVec_apply]
+  simp only [ChoiRectangular.choiMatrix_apply, Matrix.omegaVec_apply]
   -- Collapse inner sum: only j₁ = j₂ terms survive
   conv =>
     lhs; arg 2; ext j₂; arg 2; ext j₁
@@ -116,8 +116,8 @@ private theorem projectedChoiMatrix_eq_choiMatrix_of_traceless
     (hK : ∀ ρ, G.φ ρ = ∑ i, K i * ρ * (K i)ᴴ)
     (htr : ∀ i, trace (K i) = 0) :
     ChoiJamiolkowski.projectedChoiMatrix G.φ =
-      ChoiJamiolkowski.choiMatrix G.φ := by
-  set τ := ChoiJamiolkowski.choiMatrix G.φ
+      ChoiRectangular.choiMatrix G.φ := by
+  set τ := ChoiRectangular.choiMatrix G.φ
   set Ω := Matrix.omegaProj D
   have hmv := choi_phi_mulVec_omega_eq_zero G K hK htr
   have hτΩ : τ * Ω = 0 := by
@@ -181,7 +181,6 @@ theorem generatorDecomp_traceless_unique_phi_of_kraus
     have hc1 := projectedChoiMatrix_eq_choiMatrix_of_traceless G L hK htr
     have hc2 := projectedChoiMatrix_eq_choiMatrix_of_traceless G' L' hK' htr'
     exact ChoiRectangular.choiMatrix_injective (by
-      change ChoiJamiolkowski.choiMatrix G.φ = ChoiJamiolkowski.choiMatrix G'.φ
       rw [← hc1, ← hc2, hproj])
 
 /-- If two Lindblad forms induce the same generator and both Kraus families are

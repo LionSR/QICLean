@@ -158,7 +158,7 @@ theorem liftB_mem_unitary (U_B : Matrix.unitaryGroup (Fin dB) ℂ) :
       ∈ Matrix.unitaryGroup (Fin dA × Fin dB × Fin dC) ℂ := by
   unfold liftB
   exact Matrix.kronecker_mem_unitary (one_mem _)
-    (Matrix.kronecker_mem_unitary U_B.2 (one_mem _))
+    (Matrix.kronecker_mem_unitary U_B.property (one_mem _))
 
 /-! ## Partial-trace naturality of the lifted conjugation -/
 
@@ -210,8 +210,8 @@ theorem traceAC_blockState_submatrix
           (abcEquiv (dA := dA) (dB := dB) (dC := dC) decompB)
           (abcEquiv (dA := dA) (dB := dB) (dC := dC) decompB))
       = (Matrix.blockDiagonal' (fun j : Fin m =>
-          (p j : ℂ) • (Matrix.traceLeft (ρ_left j) ⊗ₖ
-            Matrix.traceRight (ρ_right j)))).submatrix
+          (p j : ℂ) • (Matrix.partialTraceLeft (ρ_left j) ⊗ₖ
+            Matrix.partialTraceRight (ρ_right j)))).submatrix
           decompB decompB := by
   classical
   ext b₁ b₂
@@ -227,7 +227,7 @@ theorem traceAC_blockState_submatrix
   · subst hj
     simp only [dite_eq_left, cast_eq]
     rw [Matrix.smul_apply, Matrix.kroneckerMap_apply, smul_eq_mul,
-      Matrix.traceLeft_apply, Matrix.traceRight_apply]
+      Matrix.partialTraceLeft_apply, Matrix.partialTraceRight_apply]
     rw [show (p j₁ : ℂ) * ((∑ x : Fin dA, ρ_left j₁ (x, l₁) (x, l₂))
           * ∑ x_1 : Fin dC, ρ_right j₁ (r₁, x_1) (r₂, x_1))
         = ∑ x : Fin dA, ∑ x_1 : Fin dC,
@@ -454,7 +454,7 @@ theorem traceC_blockState_submatrix
           (abcEquiv (dA := dA) (dB := dB) (dC := dC) decompB)
           (abcEquiv (dA := dA) (dB := dB) (dC := dC) decompB))
       = (Matrix.blockDiagonal' (fun j : Fin m =>
-          (p j : ℂ) • ((ρ_left j) ⊗ₖ Matrix.traceRight (ρ_right j)))).submatrix
+          (p j : ℂ) • ((ρ_left j) ⊗ₖ Matrix.partialTraceRight (ρ_right j)))).submatrix
           (cEquiv (dA := dA) decompB) (cEquiv (dA := dA) decompB) := by
   classical
   ext ab₁ ab₂
@@ -471,7 +471,7 @@ theorem traceC_blockState_submatrix
   by_cases hj : j₁ = j₂
   · subst hj
     simp only [dite_eq_left, cast_eq]
-    rw [Matrix.smul_apply, Matrix.kroneckerMap_apply, smul_eq_mul, Matrix.traceRight_apply]
+    rw [Matrix.smul_apply, Matrix.kroneckerMap_apply, smul_eq_mul, Matrix.partialTraceRight_apply]
     rw [show (p j₁ : ℂ) * (ρ_left j₁ (a₁, l₁) (a₂, l₂)
           * ∑ x : Fin dC, ρ_right j₁ (r₁, x) (r₂, x))
         = ∑ c : Fin dC,
@@ -494,7 +494,7 @@ theorem traceA_blockState_submatrix
           (abcEquiv (dA := dA) (dB := dB) (dC := dC) decompB)
           (abcEquiv (dA := dA) (dB := dB) (dC := dC) decompB))
       = (Matrix.blockDiagonal' (fun j : Fin m =>
-          (p j : ℂ) • (Matrix.traceLeft (ρ_left j) ⊗ₖ (ρ_right j)))).submatrix
+          (p j : ℂ) • (Matrix.partialTraceLeft (ρ_left j) ⊗ₖ (ρ_right j)))).submatrix
           (aEquiv (dC := dC) decompB) (aEquiv (dC := dC) decompB) := by
   classical
   ext bc₁ bc₂
@@ -511,7 +511,7 @@ theorem traceA_blockState_submatrix
   by_cases hj : j₁ = j₂
   · subst hj
     simp only [dite_eq_left, cast_eq]
-    rw [Matrix.smul_apply, Matrix.kroneckerMap_apply, smul_eq_mul, Matrix.traceLeft_apply]
+    rw [Matrix.smul_apply, Matrix.kroneckerMap_apply, smul_eq_mul, Matrix.partialTraceLeft_apply]
     rw [show (p j₁ : ℂ) * ((∑ x : Fin dA, ρ_left j₁ (x, l₁) (x, l₂))
           * ρ_right j₁ (r₁, c₁) (r₂, c₂))
         = ∑ a : Fin dA,
@@ -565,9 +565,9 @@ theorem vonNeumannEntropy_unitaryGroup_conj {n : Type*} [Fintype n] [DecidableEq
     vonNeumannEntropy ((W : Matrix n n ℂ) * X * (W : Matrix n n ℂ)ᴴ) hconj
       = vonNeumannEntropy X hX := by
   have hWmulstar : (W : Matrix n n ℂ) * star (W : Matrix n n ℂ) = 1 :=
-    (Matrix.mem_unitaryGroup_iff).mp W.2
+    (Matrix.mem_unitaryGroup_iff).mp W.property
   have hstarmulW : star (W : Matrix n n ℂ) * (W : Matrix n n ℂ) = 1 :=
-    (Matrix.mem_unitaryGroup_iff').mp W.2
+    (Matrix.mem_unitaryGroup_iff').mp W.property
   set Wu : (Matrix n n ℂ)ˣ :=
     ⟨(W : Matrix n n ℂ), star (W : Matrix n n ℂ), hWmulstar, hstarmulW⟩ with hWu
   have hWinv : Wu.val⁻¹ = (W : Matrix n n ℂ)ᴴ := by
@@ -583,14 +583,14 @@ theorem vonNeumannEntropy_unitaryGroup_conj {n : Type*} [Fintype n] [DecidableEq
 /-- The left partial trace of a density matrix is a density matrix. -/
 theorem traceLeft_density {d d' : ℕ} {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ}
     (hρ : ρ.PosSemidef) (hρt : ρ.trace = 1) :
-    (Matrix.traceLeft ρ).PosSemidef ∧ (Matrix.traceLeft ρ).trace = 1 :=
-  ⟨hρ.traceLeft, by rw [← Matrix.trace_eq_trace_traceLeft, hρt]⟩
+    (Matrix.partialTraceLeft ρ).PosSemidef ∧ (Matrix.partialTraceLeft ρ).trace = 1 :=
+  ⟨hρ.partialTraceLeft, by rw [Matrix.trace_partialTraceLeft, hρt]⟩
 
 /-- The right partial trace of a density matrix is a density matrix. -/
 theorem traceRight_density {d d' : ℕ} {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ}
     (hρ : ρ.PosSemidef) (hρt : ρ.trace = 1) :
-    (Matrix.traceRight ρ).PosSemidef ∧ (Matrix.traceRight ρ).trace = 1 :=
-  ⟨hρ.traceRight, by rw [Matrix.traceRight, Matrix.trace_partialTraceRight, hρt]⟩
+    (Matrix.partialTraceRight ρ).PosSemidef ∧ (Matrix.partialTraceRight ρ).trace = 1 :=
+  ⟨hρ.partialTraceRight, by rw [Matrix.trace_partialTraceRight, hρt]⟩
 
 /-! ## Entropy of a reindexed block-diagonal of weighted Kronecker blocks
 
@@ -667,15 +667,15 @@ theorem hayashi_ssa_equality_characterization_reverse {dA dB dC : ℕ}
   have hAC_eq : (H.U_B : Matrix (Fin dB) (Fin dB) ℂ) * Matrix.traceAC_ABC ρ_ABC
         * (H.U_B : Matrix (Fin dB) (Fin dB) ℂ)ᴴ
       = (Matrix.blockDiagonal' (fun j : Fin H.m =>
-          (H.p j : ℂ) • (Matrix.traceLeft (H.ρ_left j) ⊗ₖ
-            Matrix.traceRight (H.ρ_right j)))).submatrix H.decompB H.decompB := by
+          (H.p j : ℂ) • (Matrix.partialTraceLeft (H.ρ_left j) ⊗ₖ
+            Matrix.partialTraceRight (H.ρ_right j)))).submatrix H.decompB H.decompB := by
     rw [← HayashiMarkov.traceAC_liftB_conj (H.U_B : Matrix (Fin dB) (Fin dB) ℂ) ρ_ABC,
       ← hL, ← hM, hMsub, he]
     exact HayashiMarkov.traceAC_blockState_submatrix _ _ _ _
   -- Block-diagonal entropy of `traceAC ρ_ABC`.
   have hHermBD_AC : ((Matrix.blockDiagonal' (fun j : Fin H.m =>
-        (H.p j : ℂ) • (Matrix.traceLeft (H.ρ_left j) ⊗ₖ
-          Matrix.traceRight (H.ρ_right j)))).submatrix H.decompB H.decompB).IsHermitian :=
+        (H.p j : ℂ) • (Matrix.partialTraceLeft (H.ρ_left j) ⊗ₖ
+          Matrix.partialTraceRight (H.ρ_right j)))).submatrix H.decompB H.decompB).IsHermitian :=
     (isHermitian_submatrix_equiv H.decompB).mpr (by
       rw [Matrix.isHermitian_blockDiagonal'_iff]
       exact fun j => (((traceLeft_density (hLdm j).1 (hLdm j).2).1.kronecker
@@ -686,14 +686,15 @@ theorem hayashi_ssa_equality_characterization_reverse {dA dB dC : ℕ}
     rw [hAC_eq]; exact hHermBD_AC
   have hAC : vonNeumannEntropy (Matrix.traceAC_ABC ρ_ABC) hHermAC
       = ∑ j, (negMulLog (H.p j)
-          + H.p j * (vonNeumannEntropy (Matrix.traceLeft (H.ρ_left j))
+          + H.p j * (vonNeumannEntropy (Matrix.partialTraceLeft (H.ρ_left j))
               (traceLeft_density (hLdm j).1 (hLdm j).2).1.isHermitian
-            + vonNeumannEntropy (Matrix.traceRight (H.ρ_right j))
+            + vonNeumannEntropy (Matrix.partialTraceRight (H.ρ_right j))
               (traceRight_density (hRdm j).1 (hRdm j).2).1.isHermitian)) := by
     rw [← vonNeumannEntropy_unitaryGroup_conj H.U_B hHermAC hConjAC]
     rw [vonNeumannEntropy_congr hAC_eq hConjAC hHermBD_AC]
     rw [entropy_submatrix_blockDiagonal_smul_kronecker H.decompB H.p H.hp_nonneg
-      (fun j => Matrix.traceLeft (H.ρ_left j)) (fun j => Matrix.traceRight (H.ρ_right j))
+      (fun j => Matrix.partialTraceLeft (H.ρ_left j))
+      (fun j => Matrix.partialTraceRight (H.ρ_right j))
       (fun j => (traceLeft_density (hLdm j).1 (hLdm j).2).1)
       (fun j => (traceRight_density (hRdm j).1 (hRdm j).2).1)
       (fun j => (traceLeft_density (hLdm j).1 (hLdm j).2).2)
@@ -742,7 +743,7 @@ theorem hayashi_ssa_equality_characterization_reverse {dA dB dC : ℕ}
           (H.U_B : Matrix (Fin dB) (Fin dB) ℂ))ᴴ
       = (Matrix.blockDiagonal' (fun j : Fin H.m =>
           (H.p j : ℂ) • ((H.ρ_left j) ⊗ₖ
-            Matrix.traceRight (H.ρ_right j)))).submatrix
+            Matrix.partialTraceRight (H.ρ_right j)))).submatrix
           (HayashiMarkov.cEquiv (dA := dA) H.decompB)
           (HayashiMarkov.cEquiv (dA := dA) H.decompB) := by
     rw [← HayashiMarkov.traceC_liftB_conj (H.U_B : Matrix (Fin dB) (Fin dB) ℂ) ρ_ABC,
@@ -750,12 +751,12 @@ theorem hayashi_ssa_equality_characterization_reverse {dA dB dC : ℕ}
     exact HayashiMarkov.traceC_blockState_submatrix _ _ _ _
   have hWC : Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin dA) (Fin dA) ℂ)
       (H.U_B : Matrix (Fin dB) (Fin dB) ℂ) ∈ Matrix.unitaryGroup (Fin dA × Fin dB) ℂ :=
-    Matrix.kronecker_mem_unitary (one_mem _) H.U_B.2
+    Matrix.kronecker_mem_unitary (one_mem _) H.U_B.property
   set WC : Matrix.unitaryGroup (Fin dA × Fin dB) ℂ :=
     ⟨Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin dA) (Fin dA) ℂ)
       (H.U_B : Matrix (Fin dB) (Fin dB) ℂ), hWC⟩ with hWCdef
   have hHermBD_C : ((Matrix.blockDiagonal' (fun j : Fin H.m =>
-        (H.p j : ℂ) • ((H.ρ_left j) ⊗ₖ Matrix.traceRight (H.ρ_right j)))).submatrix
+        (H.p j : ℂ) • ((H.ρ_left j) ⊗ₖ Matrix.partialTraceRight (H.ρ_right j)))).submatrix
         (HayashiMarkov.cEquiv (dA := dA) H.decompB)
         (HayashiMarkov.cEquiv (dA := dA) H.decompB)).IsHermitian :=
     (isHermitian_submatrix_equiv _).mpr (by
@@ -771,13 +772,13 @@ theorem hayashi_ssa_equality_characterization_reverse {dA dB dC : ℕ}
   have hC : vonNeumannEntropy (Matrix.traceC_ABC ρ_ABC) hHermC
       = ∑ j, (negMulLog (H.p j)
           + H.p j * (vonNeumannEntropy (H.ρ_left j) (hLdm j).1.isHermitian
-            + vonNeumannEntropy (Matrix.traceRight (H.ρ_right j))
+            + vonNeumannEntropy (Matrix.partialTraceRight (H.ρ_right j))
               (traceRight_density (hRdm j).1 (hRdm j).2).1.isHermitian)) := by
     rw [← vonNeumannEntropy_unitaryGroup_conj WC hHermC hConjC]
     rw [vonNeumannEntropy_congr hC_eq hConjC hHermBD_C]
     rw [entropy_submatrix_blockDiagonal_smul_kronecker
       (HayashiMarkov.cEquiv (dA := dA) H.decompB) H.p H.hp_nonneg H.ρ_left
-      (fun j => Matrix.traceRight (H.ρ_right j))
+      (fun j => Matrix.partialTraceRight (H.ρ_right j))
       (fun j => (hLdm j).1) (fun j => (traceRight_density (hRdm j).1 (hRdm j).2).1)
       (fun j => (hLdm j).2) (fun j => (traceRight_density (hRdm j).1 (hRdm j).2).2) hHermBD_C]
   -- Entropy of `traceA ρ_ABC = ρ_BC`.
@@ -787,7 +788,7 @@ theorem hayashi_ssa_equality_characterization_reverse {dA dB dC : ℕ}
         * (Matrix.kroneckerMap (· * ·) (H.U_B : Matrix (Fin dB) (Fin dB) ℂ)
           (1 : Matrix (Fin dC) (Fin dC) ℂ))ᴴ
       = (Matrix.blockDiagonal' (fun j : Fin H.m =>
-          (H.p j : ℂ) • (Matrix.traceLeft (H.ρ_left j) ⊗ₖ
+          (H.p j : ℂ) • (Matrix.partialTraceLeft (H.ρ_left j) ⊗ₖ
             (H.ρ_right j)))).submatrix
           (HayashiMarkov.aEquiv (dC := dC) H.decompB)
           (HayashiMarkov.aEquiv (dC := dC) H.decompB) := by
@@ -796,12 +797,12 @@ theorem hayashi_ssa_equality_characterization_reverse {dA dB dC : ℕ}
     exact HayashiMarkov.traceA_blockState_submatrix _ _ _ _
   have hWA : Matrix.kroneckerMap (· * ·) (H.U_B : Matrix (Fin dB) (Fin dB) ℂ)
       (1 : Matrix (Fin dC) (Fin dC) ℂ) ∈ Matrix.unitaryGroup (Fin dB × Fin dC) ℂ :=
-    Matrix.kronecker_mem_unitary H.U_B.2 (one_mem _)
+    Matrix.kronecker_mem_unitary H.U_B.property (one_mem _)
   set WA : Matrix.unitaryGroup (Fin dB × Fin dC) ℂ :=
     ⟨Matrix.kroneckerMap (· * ·) (H.U_B : Matrix (Fin dB) (Fin dB) ℂ)
       (1 : Matrix (Fin dC) (Fin dC) ℂ), hWA⟩ with hWAdef
   have hHermBD_A : ((Matrix.blockDiagonal' (fun j : Fin H.m =>
-        (H.p j : ℂ) • (Matrix.traceLeft (H.ρ_left j) ⊗ₖ (H.ρ_right j)))).submatrix
+        (H.p j : ℂ) • (Matrix.partialTraceLeft (H.ρ_left j) ⊗ₖ (H.ρ_right j)))).submatrix
         (HayashiMarkov.aEquiv (dC := dC) H.decompB)
         (HayashiMarkov.aEquiv (dC := dC) H.decompB)).IsHermitian :=
     (isHermitian_submatrix_equiv _).mpr (by
@@ -816,14 +817,14 @@ theorem hayashi_ssa_equality_characterization_reverse {dA dB dC : ℕ}
     rw [hA_eq]; exact hHermBD_A
   have hA : vonNeumannEntropy (Matrix.traceA_ABC ρ_ABC) hHermA
       = ∑ j, (negMulLog (H.p j)
-          + H.p j * (vonNeumannEntropy (Matrix.traceLeft (H.ρ_left j))
+          + H.p j * (vonNeumannEntropy (Matrix.partialTraceLeft (H.ρ_left j))
               (traceLeft_density (hLdm j).1 (hLdm j).2).1.isHermitian
             + vonNeumannEntropy (H.ρ_right j) (hRdm j).1.isHermitian)) := by
     rw [← vonNeumannEntropy_unitaryGroup_conj WA hHermA hConjA]
     rw [vonNeumannEntropy_congr hA_eq hConjA hHermBD_A]
     rw [entropy_submatrix_blockDiagonal_smul_kronecker
       (HayashiMarkov.aEquiv (dC := dC) H.decompB) H.p H.hp_nonneg
-      (fun j => Matrix.traceLeft (H.ρ_left j)) H.ρ_right
+      (fun j => Matrix.partialTraceLeft (H.ρ_left j)) H.ρ_right
       (fun j => (traceLeft_density (hLdm j).1 (hLdm j).2).1) (fun j => (hRdm j).1)
       (fun j => (traceLeft_density (hLdm j).1 (hLdm j).2).2) (fun j => (hRdm j).2) hHermBD_A]
   -- Assemble: both sides equal the same per-block sum.

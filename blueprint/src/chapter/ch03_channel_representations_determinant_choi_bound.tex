@@ -9,7 +9,7 @@
 \begin{definition}[Purity of the Choi--Jamio\l{}kowski operator]
     \label{def:choi_purity}
     \lean{choiPurity, choiPurity_nonneg, choiPurity_eq_sum}\leanok
-    \uses{def:choi_matrix}
+    \uses{def:choi_matrix_rect}
     For a linear map $T : \MN{D} \to \MN{D}$ with Choi--Jamio\l{}kowski
     operator $\tau$, the \emph{purity} of $\tau$ is $\tr[\tau^\dagger\tau]$,
     the sum
@@ -26,7 +26,7 @@
 \begin{lemma}[Reshuffling]\label{lem:channel_matrix_eq_reshuffled_choi}
     \lean{channelMatrix_apply_eq_choiMatrix, channelMatrix_apply,
         choiMatrix_apply_single}\leanok
-    \uses{def:channel_det, def:choi_matrix}
+    \uses{def:channel_det, def:choi_matrix_rect}
     Let $T : \MN{D} \to \MN{D}$ be a linear map, $\widehat{T}$ its matrix with
     respect to the matrix-unit basis and $\tau$ its Choi--Jamio\l{}kowski
     operator. Then

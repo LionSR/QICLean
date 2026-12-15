@@ -25,8 +25,6 @@ Proposition 2.1) and for reduced states on contiguous tensor factors.
   with coordinates regrouped as `(T × E) × (BT × BE)`.
 * `Matrix.partialTraceLeft`: trace over the first factor for a general product
   index
-* `Matrix.traceLeft` (`tr_A`): trace over the first (left) tensor factor
-* `Matrix.traceRight` (`tr_B`): trace over the second (right) tensor factor
 * `Matrix.traceA_ABC`, `Matrix.traceC_ABC`, `Matrix.traceAC_ABC`: partial traces of a
   tripartite matrix, defined directly as entry sums
 
@@ -36,10 +34,8 @@ Proposition 2.1) and for reduced states on contiguous tensor factors.
   partial trace
 * `Matrix.partialTraceLeft_apply`: elementwise formula for the general left
   partial trace
-* `Matrix.partialTraceRightLM`: the general right partial trace as a complex
-  linear map
-* `Matrix.traceLeft_apply`: elementwise formula for `tr_A`
-* `Matrix.traceRight_apply`: elementwise formula for `tr_B`
+* `Matrix.partialTraceRightLM`, `Matrix.partialTraceLeftLM`: the general partial
+  traces as complex linear maps
 * `Matrix.trace_partialTraceRight`: the full trace is preserved by the general
   right partial trace
 * `Matrix.trace_partialTraceLeft`: the full trace is preserved by the general
@@ -63,19 +59,16 @@ Proposition 2.1) and for reduced states on contiguous tensor factors.
   trace-adjoint identity
 * `Matrix.partialTraceRightAlong`: the partial trace after choosing a product
   decomposition of the right factor
-* `Matrix.trace_eq_trace_traceLeft`: `tr(X) = tr(tr_A(X))`
-* `Matrix.traceLeft_kronecker`: `tr_A(A ⊗ B) = tr(A) • B`
-* `Matrix.traceRight_kronecker`: `tr_B(A ⊗ B) = A • tr(B)`
-* `Matrix.traceLeft_one`: `tr_A(1) = d • 1`
-* `Matrix.traceRight_one`: `tr_B(1) = d' • 1`
+* `Matrix.partialTraceLeft_one`, `Matrix.partialTraceRight_one`: partial traces
+  of the identity matrix
 * `Matrix.PosSemidef.right_of_one_kronecker`: positivity of `1 ⊗ₖ B`
   reflects to `B` when the identity factor is nonzero
 * `Matrix.kronecker_eq_one_of_left_trace_eq_one`: a trace-one left factor in
   a Kronecker factorization of the identity is maximally mixed
 * `Matrix.traceA_ABC_isHermitian`, `Matrix.traceC_ABC_isHermitian`,
   `Matrix.traceAC_ABC_isHermitian`: tripartite partial traces preserve Hermiticity
-* `Matrix.PosSemidef.traceLeft`, `Matrix.PosSemidef.traceRight`: bipartite partial
-  traces preserve positive semidefiniteness
+* `Matrix.PosSemidef.partialTraceLeft`, `Matrix.PosSemidef.partialTraceRight`:
+  bipartite partial traces preserve positive semidefiniteness
 * `Matrix.preparationMap`: the state-preparation map `X ↦ X ⊗ ρ`
 * `Matrix.tracePrepareMap`: discard a matrix and prepare a fixed matrix,
   `X ↦ tr(X) • ρ`, written as preparation, interchange of the two factors and
@@ -106,10 +99,7 @@ variable {α β : Type*} [Fintype β]
 
 For a matrix `X` indexed by `α × β`, this produces the `α × α` matrix
 
-  `(partialTraceRight X) i j = ∑ k : β, X (i, k) (j, k)`.
-
-The channel-theory partial trace `Matrix.traceRight` is the specialization to
-`α = Fin d` and `β = Fin d'`. -/
+  `(partialTraceRight X) i j = ∑ k : β, X (i, k) (j, k)`. -/
 noncomputable def partialTraceRight (X : Matrix (α × β) (α × β) ℂ) :
     Matrix α α ℂ :=
   fun i j => ∑ k : β, X (i, k) (j, k)
@@ -310,9 +300,8 @@ For a matrix `X` indexed by `α × β`, this produces the `β × β` matrix
 
   `(partialTraceLeft X) i j = ∑ k : α, X (k, i) (k, j)`.
 
-The channel-theory partial trace `Matrix.traceLeft` is the specialization to
-`α = Fin d` and `β = Fin d'`.  This is also the (XB) marginal used in
-arXiv:1606.00608, Appendix D.2, lines 2225--2229. -/
+This is also the `(XB)` marginal used in arXiv:1606.00608, Appendix D.2,
+lines 2225--2229. -/
 noncomputable def partialTraceLeft (X : Matrix (α × β) (α × β) ℂ) :
     Matrix β β ℂ :=
   fun i j => ∑ k : α, X (k, i) (k, j)
@@ -320,6 +309,43 @@ noncomputable def partialTraceLeft (X : Matrix (α × β) (α × β) ℂ) :
 @[simp]
 theorem partialTraceLeft_apply (X : Matrix (α × β) (α × β) ℂ) (i j : β) :
     partialTraceLeft X i j = ∑ k : α, X (k, i) (k, j) := rfl
+
+/-- The partial trace over the first factor is additive. -/
+theorem partialTraceLeft_add (X Y : Matrix (α × β) (α × β) ℂ) :
+    partialTraceLeft (X + Y) = partialTraceLeft X + partialTraceLeft Y := by
+  ext i j; simp [partialTraceLeft_apply, Finset.sum_add_distrib]
+
+/-- The partial trace over the first factor commutes with real scalar
+multiplication. -/
+theorem partialTraceLeft_real_smul (c : ℝ) (X : Matrix (α × β) (α × β) ℂ) :
+    partialTraceLeft (c • X) = c • partialTraceLeft X := by
+  ext i j; simp [partialTraceLeft_apply, Finset.smul_sum]
+
+/-- The partial trace over the first factor commutes with complex scalar
+multiplication. -/
+theorem partialTraceLeft_smul (c : ℂ) (X : Matrix (α × β) (α × β) ℂ) :
+    partialTraceLeft (c • X) = c • partialTraceLeft X := by
+  ext i j; simp [partialTraceLeft_apply, Finset.mul_sum]
+
+/-- The partial trace over the first factor as a complex linear map. -/
+noncomputable def partialTraceLeftLM {α β : Type*} [Fintype α] :
+    Matrix (α × β) (α × β) ℂ →ₗ[ℂ] Matrix β β ℂ where
+  toFun := partialTraceLeft
+  map_add' := partialTraceLeft_add
+  map_smul' := partialTraceLeft_smul
+
+/-- The partial trace of the identity over the first factor is the cardinality
+of the traced factor times the identity on the retained factor:
+\(\operatorname{tr}_\alpha\mathbf 1 = |\alpha|\,\mathbf 1\). -/
+theorem partialTraceLeft_one [DecidableEq α] [DecidableEq β] :
+    partialTraceLeft (1 : Matrix (α × β) (α × β) ℂ)
+      = (Fintype.card α : ℂ) • (1 : Matrix β β ℂ) := by
+  ext i j
+  simp only [partialTraceLeft_apply, Matrix.one_apply, Prod.mk.injEq, Matrix.smul_apply,
+    smul_eq_mul]
+  by_cases hij : i = j
+  · subst hij; simp
+  · simp [hij]
 
 /-- The trace is invariant under the partial trace over the first factor. -/
 theorem trace_partialTraceLeft [Fintype β] (X : Matrix (α × β) (α × β) ℂ) :
@@ -566,85 +592,6 @@ theorem partialTraceRight_submatrix_prod_equiv
     Matrix.submatrix_submatrix]
   congr 1
 
-/-- **Partial trace over the first (left) tensor factor** (`tr_A`).
-
-For a matrix `X : M_{d·d'}(ℂ)` indexed by `(Fin d × Fin d')`, the partial
-trace over the first factor produces a `d' × d'` matrix:
-
-  `(traceLeft X) i j = ∑ k, X (k, i) (k, j)` -/
-noncomputable def traceLeft (X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
-    Matrix (Fin d') (Fin d') ℂ :=
-  partialTraceLeft X
-
-/-- **Partial trace over the second (right) tensor factor** (`tr_B`).
-
-For a matrix `X : M_{d·d'}(ℂ)` indexed by `(Fin d × Fin d')`, the partial
-trace over the second factor produces a `d × d` matrix:
-
-  `(traceRight X) i j = ∑ k, X (i, k) (j, k)` -/
-noncomputable def traceRight (X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
-    Matrix (Fin d) (Fin d) ℂ :=
-  partialTraceRight X
-
-@[simp]
-theorem traceLeft_apply (X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) (i j : Fin d') :
-    traceLeft X i j = ∑ k : Fin d, X (k, i) (k, j) := rfl
-
-@[simp]
-theorem traceRight_apply (X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) (i j : Fin d) :
-    traceRight X i j = ∑ k : Fin d', X (i, k) (j, k) := rfl
-
-/-- The full trace equals the trace of the left partial trace: `tr(X) = tr(tr_A(X))`. -/
-theorem trace_eq_trace_traceLeft (X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
-    X.trace = (traceLeft X).trace := by
-  simp only [Matrix.trace, Matrix.diag, traceLeft_apply]
-  rw [show ∑ i : Fin d × Fin d', X i i =
-    ∑ k : Fin d, ∑ j : Fin d', X (k, j) (k, j) from Fintype.sum_prod_type _]
-  exact Finset.sum_comm
-
-/-- `traceLeft` is additive. -/
-theorem traceLeft_add (X Y : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
-    traceLeft (X + Y) = traceLeft X + traceLeft Y := by
-  ext i j; simp [traceLeft_apply, Finset.sum_add_distrib]
-
-/-- `traceLeft` commutes with scalar multiplication. -/
-theorem traceLeft_smul (c : ℂ) (X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
-    traceLeft (c • X) = c • traceLeft X := by
-  ext i j; simp [traceLeft_apply, Finset.mul_sum]
-
-/-- Left partial trace of a Kronecker product: `tr_A(A ⊗ B) = tr(A) • B`. -/
-theorem traceLeft_kronecker (A : Matrix (Fin d) (Fin d) ℂ) (B : Matrix (Fin d') (Fin d') ℂ) :
-    traceLeft (kroneckerMap (· * ·) A B) = A.trace • B := by
-  exact partialTraceLeft_kronecker A B
-
-/-- Right partial trace of a Kronecker product: `tr_B(A ⊗ B) = tr(B) • A`. -/
-theorem traceRight_kronecker (A : Matrix (Fin d) (Fin d) ℂ) (B : Matrix (Fin d') (Fin d') ℂ) :
-    traceRight (kroneckerMap (· * ·) A B) = B.trace • A := by
-  ext i j
-  simp only [traceRight_apply, kroneckerMap_apply, Matrix.smul_apply, Matrix.trace,
-    Matrix.diag, smul_eq_mul, ← Finset.mul_sum]
-  ring
-
-/-- `traceLeft` of the identity is `(d : ℂ) • 1`. -/
-theorem traceLeft_one :
-    traceLeft (1 : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) = (d : ℂ) • 1 := by
-  ext i j
-  simp only [traceLeft_apply, Matrix.one_apply, Prod.mk.injEq, Matrix.smul_apply,
-    smul_eq_mul, Matrix.one_apply]
-  by_cases hij : i = j
-  · simp [hij, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
-  · simp [hij]
-
-/-- `traceRight` of the identity is `(d' : ℂ) • 1`. -/
-theorem traceRight_one :
-    traceRight (1 : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) = (d' : ℂ) • 1 := by
-  ext i j
-  simp only [traceRight_apply, Matrix.one_apply, Prod.mk.injEq, Matrix.smul_apply,
-    smul_eq_mul, Matrix.one_apply]
-  by_cases hij : i = j
-  · simp [hij, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
-  · simp [hij]
-
 /-! ### Kronecker reflection and identity factors -/
 
 /-- Positive semidefiniteness of `1 ⊗ₖ B` reflects to the right factor when
@@ -676,12 +623,13 @@ theorem kronecker_eq_one_of_left_trace_eq_one {m d : ℕ} [NeZero m] [NeZero d]
     (hsigmaTrace : sigma.trace = 1) (h : sigma ⊗ₖ X = 1) :
     sigma = (m : ℂ)⁻¹ • 1 ∧ X = (m : ℂ) • 1 := by
   have hX : X = (m : ℂ) • 1 := by
-    have hleft := congrArg traceLeft h
-    rw [traceLeft_kronecker, hsigmaTrace, one_smul, traceLeft_one] at hleft
+    have hleft := congrArg partialTraceLeft h
+    rw [partialTraceLeft_kronecker, hsigmaTrace, one_smul, partialTraceLeft_one,
+      Fintype.card_fin] at hleft
     exact hleft
   constructor
-  · have hright := congrArg traceRight h
-    rw [traceRight_kronecker, traceRight_one, hX, Matrix.trace_smul,
+  · have hright := congrArg partialTraceRight h
+    rw [partialTraceRight_kronecker, partialTraceRight_one, hX, Matrix.trace_smul,
       Matrix.trace_one, Fintype.card_fin] at hright
     have hcancel : (d : ℂ) • ((m : ℂ) • sigma) = (d : ℂ) • 1 := by
       simpa only [smul_smul, smul_eq_mul, mul_comm] using hright
@@ -800,47 +748,6 @@ theorem traceAC_ABC_isHermitian
 end Matrix
 
 end TripartiteTrace
-
-/-! ## Bipartite partial trace Hermiticity preservation -/
-
-section BipartiteHermiticity
-
-variable {dA dB : ℕ}
-
-/-- `Matrix.traceLeft` (partial trace over A) preserves Hermiticity. -/
-theorem Matrix.traceLeft_isHermitian
-    {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
-    (hρ : ρ.IsHermitian) : (Matrix.traceLeft ρ).IsHermitian := by
-  simpa [Matrix.traceLeft] using Matrix.partialTraceLeft_isHermitian hρ
-
-/-- `Matrix.traceRight` (partial trace over B) preserves Hermiticity. -/
-theorem Matrix.traceRight_isHermitian
-    {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
-    (hρ : ρ.IsHermitian) : (Matrix.traceRight ρ).IsHermitian := by
-  simpa [Matrix.traceRight] using Matrix.partialTraceRight_isHermitian hρ
-
-/-- `Matrix.traceLeft` (partial trace over the first factor) preserves positive
-semidefiniteness. This is a CP-map fact: the partial trace is the adjoint of the
-trivial embedding `X ↦ 1 ⊗ X`, hence completely positive, and in particular
-sends positive semidefinite matrices to positive semidefinite matrices. -/
-theorem Matrix.PosSemidef.traceLeft
-    {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
-    (hρ : ρ.PosSemidef) : (Matrix.traceLeft ρ).PosSemidef := by
-  have h_eq : (Matrix.traceLeft ρ : Matrix (Fin dB) (Fin dB) ℂ)
-      = ∑ k : Fin dA, ρ.submatrix (Prod.mk k) (Prod.mk k) := by
-    ext i j
-    simp only [Matrix.traceLeft_apply, Matrix.sum_apply, Matrix.submatrix_apply]
-  rw [h_eq]
-  exact Matrix.posSemidef_sum _ (fun _ _ => hρ.submatrix _)
-
-/-- `Matrix.traceRight` (partial trace over the second factor) preserves
-positive semidefiniteness. See `Matrix.PosSemidef.traceLeft`. -/
-theorem Matrix.PosSemidef.traceRight
-    {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
-    (hρ : ρ.PosSemidef) : (Matrix.traceRight ρ).PosSemidef := by
-  simpa [Matrix.traceRight] using Matrix.PosSemidef.partialTraceRight hρ
-
-end BipartiteHermiticity
 
 namespace Matrix
 

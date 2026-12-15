@@ -36,7 +36,7 @@ specialization.
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 open Matrix Finset
-open ChoiJamiolkowski
+open ChoiRectangular (choiMatrix choiMatrix_apply)
 
 namespace Wolf
 
@@ -71,9 +71,9 @@ theorem exists_normal_form_generic_tau [NeZero d₁] [NeZero d₂]
         (Matrix.trace ((T₂ ⊗ₖ T₁) * τ * (T₂ ⊗ₖ T₁)ᴴ)).re ≥
           (Matrix.trace ((S₂ ⊗ₖ S₁) * τ * (S₂ ⊗ₖ S₁)ᴴ)).re) ∧
       (∃ κ₁ : ℂ,
-        Matrix.traceLeft ((S₂ ⊗ₖ S₁) * τ * (S₂ ⊗ₖ S₁)ᴴ) = κ₁ • 1) ∧
+        Matrix.partialTraceLeft ((S₂ ⊗ₖ S₁) * τ * (S₂ ⊗ₖ S₁)ᴴ) = κ₁ • 1) ∧
       (∃ κ₂ : ℂ,
-        Matrix.traceRight ((S₂ ⊗ₖ S₁) * τ * (S₂ ⊗ₖ S₁)ᴴ) = κ₂ • 1) := by
+        Matrix.partialTraceRight ((S₂ ⊗ₖ S₁) * τ * (S₂ ⊗ₖ S₁)ᴴ) = κ₂ • 1) := by
   classical
   obtain ⟨S₁, S₂, hS₁det, hS₂det, hmin⟩ := infimum_is_attained hτ
   have hU2 : IsUnit (S₂ ⊗ₖ (1 : Matrix (Fin d₁) (Fin d₁) ℂ)) := by
@@ -89,8 +89,8 @@ theorem exists_normal_form_generic_tau [NeZero d₁] [NeZero d₂]
   have hρ₁pd : ρ₁.PosDef :=
     hτ.mul_mul_conjTranspose_same (Matrix.vecMul_injective_iff_isUnit.mpr hU1)
   have hX : ∀ X : Matrix (Fin d₁) (Fin d₁) ℂ,
-      Matrix.traceLeft ((S₂ ⊗ₖ X) * τ * (S₂ ⊗ₖ X)ᴴ)
-        = X * Matrix.traceLeft ρ₂ * Xᴴ := by
+      Matrix.partialTraceLeft ((S₂ ⊗ₖ X) * τ * (S₂ ⊗ₖ X)ᴴ)
+        = X * Matrix.partialTraceLeft ρ₂ * Xᴴ := by
     intro X
     have hfactor : (S₂ ⊗ₖ X) =
         ((1 : Matrix (Fin d₂) (Fin d₂) ℂ) ⊗ₖ X) *
@@ -103,8 +103,8 @@ theorem exists_normal_form_generic_tau [NeZero d₁] [NeZero d₂]
       simp only [Matrix.mul_assoc]
     rw [hsplit, traceLeft_one_kron_conj]
   have hY : ∀ X : Matrix (Fin d₂) (Fin d₂) ℂ,
-      Matrix.traceRight ((X ⊗ₖ S₁) * τ * (X ⊗ₖ S₁)ᴴ)
-        = X * Matrix.traceRight ρ₁ * Xᴴ := by
+      Matrix.partialTraceRight ((X ⊗ₖ S₁) * τ * (X ⊗ₖ S₁)ᴴ)
+        = X * Matrix.partialTraceRight ρ₁ * Xᴴ := by
     intro X
     have hfactor : (X ⊗ₖ S₁) =
         (X ⊗ₖ (1 : Matrix (Fin d₁) (Fin d₁) ℂ)) *
@@ -116,10 +116,10 @@ theorem exists_normal_form_generic_tau [NeZero d₁] [NeZero d₂]
       rw [hρ₁, hfactor, Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]
     rw [hsplit, traceRight_kron_one_conj]
-  have hM₁pd : (Matrix.traceLeft ρ₂).PosDef := hρ₂pd.partialTraceLeft
-  have hM₂pd : (Matrix.traceRight ρ₁).PosDef := hρ₁pd.partialTraceRight
+  have hM₁pd : (Matrix.partialTraceLeft ρ₂).PosDef := hρ₂pd.partialTraceLeft
+  have hM₂pd : (Matrix.partialTraceRight ρ₁).PosDef := hρ₁pd.partialTraceRight
   have hN₂ : ∃ κ₂ : ℂ,
-      Matrix.traceRight ((S₂ ⊗ₖ S₁) * τ * (S₂ ⊗ₖ S₁)ᴴ) = κ₂ • 1 := by
+      Matrix.partialTraceRight ((S₂ ⊗ₖ S₁) * τ * (S₂ ⊗ₖ S₁)ᴴ) = κ₂ • 1 := by
     exact posDef_orbit_min_isScalar hM₂pd
       (by
         simpa only [hY S₂] using hM₂pd.posSemidef.mul_mul_conjTranspose_same S₂)
@@ -127,10 +127,10 @@ theorem exists_normal_form_generic_tau [NeZero d₁] [NeZero d₂]
         simp [hY S₂, Matrix.det_mul, hS₂det])
       (by
         intro S hS
-        simpa only [← trace_eq_trace_traceRight, ← hY S] using
+        simpa only [Matrix.trace_partialTraceRight, ← hY S] using
           hmin S₁ S hS₁det hS)
   have hN₁ : ∃ κ₁ : ℂ,
-      Matrix.traceLeft ((S₂ ⊗ₖ S₁) * τ * (S₂ ⊗ₖ S₁)ᴴ) = κ₁ • 1 := by
+      Matrix.partialTraceLeft ((S₂ ⊗ₖ S₁) * τ * (S₂ ⊗ₖ S₁)ᴴ) = κ₁ • 1 := by
     exact posDef_orbit_min_isScalar hM₁pd
       (by
         simpa only [hX S₁] using hM₁pd.posSemidef.mul_mul_conjTranspose_same S₁)
@@ -138,7 +138,7 @@ theorem exists_normal_form_generic_tau [NeZero d₁] [NeZero d₂]
         simp [hX S₁, Matrix.det_mul, hS₁det])
       (by
         intro S hS
-        simpa only [← Matrix.trace_eq_trace_traceLeft, ← hX S] using
+        simpa only [Matrix.trace_partialTraceLeft, ← hX S] using
           hmin S S₂ hS hS₂det)
   exact ⟨S₁, S₂, hS₁det, hS₂det, hmin, hN₁, hN₂⟩
 
@@ -219,8 +219,8 @@ theorem exists_normal_form_generic
     _hFullRank.mul_mul_conjTranspose_same (Matrix.vecMul_injective_iff_isUnit.mpr hU1)
   -- Conjugation/partial-trace reductions.
   have hX : ∀ X : Matrix (Fin D) (Fin D) ℂ,
-      Matrix.traceLeft ((S₂ ⊗ₖ X) * choiMatrix T * (S₂ ⊗ₖ X)ᴴ)
-        = X * Matrix.traceLeft ρ₂ * Xᴴ := by
+      Matrix.partialTraceLeft ((S₂ ⊗ₖ X) * choiMatrix T * (S₂ ⊗ₖ X)ᴴ)
+        = X * Matrix.partialTraceLeft ρ₂ * Xᴴ := by
     intro X
     have hsplit : (S₂ ⊗ₖ X) * choiMatrix T * (S₂ ⊗ₖ X)ᴴ
         = ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ X) * ρ₂ *
@@ -232,8 +232,8 @@ theorem exists_normal_form_generic
       simp only [Matrix.mul_assoc]
     rw [hsplit, traceLeft_one_kron_conj]
   have hY : ∀ X : Matrix (Fin D) (Fin D) ℂ,
-      Matrix.traceRight ((X ⊗ₖ S₁) * choiMatrix T * (X ⊗ₖ S₁)ᴴ)
-        = X * Matrix.traceRight ρ₁ * Xᴴ := by
+      Matrix.partialTraceRight ((X ⊗ₖ S₁) * choiMatrix T * (X ⊗ₖ S₁)ᴴ)
+        = X * Matrix.partialTraceRight ρ₁ * Xᴴ := by
     intro X
     have hsplit : (X ⊗ₖ S₁) * choiMatrix T * (X ⊗ₖ S₁)ᴴ
         = (X ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) * ρ₁ *
@@ -244,25 +244,25 @@ theorem exists_normal_form_generic
         Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]
     rw [hsplit, traceRight_kron_one_conj]
-  have hM₁pd : (Matrix.traceLeft ρ₂).PosDef := Matrix.PosDef.partialTraceLeft hρ₂pd
-  have hM₂pd : (Matrix.traceRight ρ₁).PosDef := Matrix.PosDef.partialTraceRight hρ₁pd
+  have hM₁pd : (Matrix.partialTraceLeft ρ₂).PosDef := Matrix.PosDef.partialTraceLeft hρ₂pd
+  have hM₂pd : (Matrix.partialTraceRight ρ₁).PosDef := Matrix.PosDef.partialTraceRight hρ₁pd
   refine ⟨Φ₁, Φ₂, ?_, ?_⟩
   · -- Clause 1: (Φ₂ ∘ T ∘ Φ₁)(1) ∝ 1.
     have hN₂ : ∃ κ : ℂ,
-        Matrix.traceRight (choiMatrix (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map)) = κ • 1 := by
+        Matrix.partialTraceRight (choiMatrix (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map)) = κ • 1 := by
       apply posDef_orbit_min_isScalar hM₂pd
       · rw [hC]; exact Matrix.PosSemidef.partialTraceRight
           (_hFullRank.posSemidef.mul_mul_conjTranspose_same _)
       · rw [hC, hY S₂, Matrix.det_mul, Matrix.det_mul, hS₂det, Matrix.det_conjTranspose,
           hS₂det]; simp
       · intro S hS
-        have e1 : (Matrix.trace (Matrix.traceRight (choiMatrix
+        have e1 : (Matrix.trace (Matrix.partialTraceRight (choiMatrix
             (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map)))).re
             = (Matrix.trace ((S₂ ⊗ₖ S₁) * choiMatrix T * (S₂ ⊗ₖ S₁)ᴴ)).re := by
-          rw [hC, ← trace_eq_trace_traceRight]
-        have e2 : (Matrix.trace (S * Matrix.traceRight ρ₁ * Sᴴ)).re
+          rw [hC, Matrix.trace_partialTraceRight]
+        have e2 : (Matrix.trace (S * Matrix.partialTraceRight ρ₁ * Sᴴ)).re
             = (Matrix.trace ((S ⊗ₖ S₁) * choiMatrix T * (S ⊗ₖ S₁)ᴴ)).re := by
-          rw [← hY S, ← trace_eq_trace_traceRight]
+          rw [← hY S, Matrix.trace_partialTraceRight]
         rw [e1, e2]
         exact hmin S₁ S hS₁det hS
     obtain ⟨κ, hκ⟩ := hN₂
@@ -276,25 +276,24 @@ theorem exists_normal_form_generic
     exact h
   · -- Clause 2: (Φ₂ ∘ T ∘ Φ₁)*(1) ∝ 1, via Choi partial trace tr_A(choi(Φ₂ ∘ T ∘ Φ₁)) ∝ 1.
     have hN₁ : ∃ κ : ℂ,
-        Matrix.traceLeft (choiMatrix (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map)) = κ • 1 := by
+        Matrix.partialTraceLeft (choiMatrix (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map)) = κ • 1 := by
       apply posDef_orbit_min_isScalar hM₁pd
       · rw [hC, hX S₁]
         exact (hM₁pd.posSemidef.mul_mul_conjTranspose_same S₁)
       · rw [hC, hX S₁, Matrix.det_mul, Matrix.det_mul, hS₁det, Matrix.det_conjTranspose,
           hS₁det]; simp
       · intro S hS
-        have e1 : (Matrix.trace (Matrix.traceLeft (choiMatrix
+        have e1 : (Matrix.trace (Matrix.partialTraceLeft (choiMatrix
             (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map)))).re
             = (Matrix.trace ((S₂ ⊗ₖ S₁) * choiMatrix T * (S₂ ⊗ₖ S₁)ᴴ)).re := by
-          rw [hC, ← Matrix.trace_eq_trace_traceLeft]
-        have e2 : (Matrix.trace (S * Matrix.traceLeft ρ₂ * Sᴴ)).re
+          rw [hC, Matrix.trace_partialTraceLeft]
+        have e2 : (Matrix.trace (S * Matrix.partialTraceLeft ρ₂ * Sᴴ)).re
             = (Matrix.trace ((S₂ ⊗ₖ S) * choiMatrix T * (S₂ ⊗ₖ S)ᴴ)).re := by
-          rw [← hX S, ← Matrix.trace_eq_trace_traceLeft]
+          rw [← hX S, Matrix.trace_partialTraceLeft]
         rw [e1, e2]
         exact hmin S S₂ hS hS₂det
     obtain ⟨κ, hκ⟩ := hN₁
-    rw [← ChoiRectangular.choiMatrix_eq_choiJamiolkowski,
-      ChoiRectangular.traceLeft_choiMatrix] at hκ
+    rw [ChoiRectangular.traceLeft_choiMatrix] at hκ
     have hDne : (D : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne D)
     refine ⟨(D : ℂ) * κ, ?_⟩
     have hT : (Matrix.traceAdjointMap (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map) 1).transpose =

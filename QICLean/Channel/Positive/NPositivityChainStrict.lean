@@ -92,6 +92,8 @@ end Matrix
 
 namespace ChoiJamiolkowski
 
+open ChoiRectangular (choiMatrix choiMatrix_apply choiMatrix_add choiMatrix_smul)
+
 variable {D : ℕ}
 
 /-- The Choi operator of `T_η(X) = tr(X) • 1 − η⁻¹ • X` is
@@ -257,7 +259,7 @@ theorem omegaProj_quadraticForm (ψ : Fin D × Fin D → ℂ) :
 /-- The Choi quadratic form of `T_η` in a vector `ψ` is
 `D⁻¹ ‖ψ‖² − η⁻¹ |⟨Ω|ψ⟩|²`. -/
 theorem choiMatrix_tEta_quadraticForm [NeZero D] (η : ℝ) (ψ : Fin D × Fin D → ℂ) :
-    star ψ ⬝ᵥ (ChoiJamiolkowski.choiMatrix (tEta D η) *ᵥ ψ)
+    star ψ ⬝ᵥ (ChoiRectangular.choiMatrix (tEta D η) *ᵥ ψ)
       = (((D : ℝ)⁻¹ * (star ψ ⬝ᵥ ψ).re
           - η⁻¹ * ‖star (omegaVec D) ⬝ᵥ ψ‖ ^ 2 : ℝ) : ℂ) := by
   rw [ChoiJamiolkowski.choiMatrix_tEta, Matrix.sub_mulVec, dotProduct_sub,
@@ -340,6 +342,7 @@ theorem normSq_omega_overlap_le [NeZero D] {k : ℕ} (hk1 : 1 ≤ k) (hk : k < D
     rw [← hssq]
     linarith [hφbound]
 
+open ChoiJamiolkowski in
 /-- **Wolf eq. (3.11), `n`-positivity threshold of `T_η`.** For `0 < η` and
 `1 ≤ k < D`, the map `T_η(ρ) = tr(ρ) • 1 − η⁻¹ • ρ` on `M_D(ℂ)` is `k`-positive
 if and only if `η ≥ k`.
@@ -359,7 +362,7 @@ theorem isNPositiveMap_tEta_iff [NeZero D] {η : ℝ} (hη : 0 < η) {k : ℕ}
   classical
   have hDpos : (0 : ℝ) < D := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne D)
   have hcard : k < Fintype.card (Fin D) := by simpa using hk
-  rw [ChoiJamiolkowski.isNPositiveMap_iff_forall_hasSchmidtRankLE_choiMatrix_quadraticForm_nonneg]
+  rw [isNPositiveMap_iff_forall_hasSchmidtRankLE_choiMatrix_quadraticForm_nonneg_rectangular]
   constructor
   · -- `k`-positive ⟹ `k ≤ η`, via the overlap-attaining normalized vector.
     intro hpos
@@ -418,6 +421,7 @@ theorem isNPositiveMap_tEta_iff [NeZero D] {η : ℝ} (hη : 0 < η) {k : ℕ}
         _ = (D : ℝ)⁻¹ * w := one_mul _
     linarith [h1, h2]
 
+open ChoiJamiolkowski in
 /-- **Wolf eq. (3.11) at the top index n = D.**  Since D-positivity on M_D(ℂ) is
 complete positivity, T_η is D-positive iff its Choi operator is positive
 semidefinite, and — the maximally entangled vector being the worst case — this
@@ -429,7 +433,7 @@ theorem isNPositiveMap_tEta_card_iff [NeZero D] {η : ℝ} (hη : 0 < η) :
   have hDpos : (0 : ℝ) < D := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne D)
   have hΩself : star (omegaVec D) ⬝ᵥ (omegaVec D) = 1 := by
     rw [star_omegaVec]; exact omegaVec_dotProduct_self (Nat.pos_of_ne_zero (NeZero.ne D))
-  rw [ChoiJamiolkowski.isNPositiveMap_iff_forall_hasSchmidtRankLE_choiMatrix_quadraticForm_nonneg]
+  rw [isNPositiveMap_iff_forall_hasSchmidtRankLE_choiMatrix_quadraticForm_nonneg_rectangular]
   constructor
   · intro hpos
     have hΩrank : Matrix.HasSchmidtRankLE D (omegaVec D) :=

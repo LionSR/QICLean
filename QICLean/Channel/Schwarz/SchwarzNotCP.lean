@@ -254,10 +254,10 @@ private lemma omegaSlice_fin2 (i j : Fin 2) :
     exact hleft.trans hright.symm
 
 private lemma wolfExample53_choi_apply (i1 i2 j1 j2 : Fin 2) :
-    ChoiJamiolkowski.choiMatrix wolfExample53 (i1, i2) (j1, j2) =
+    ChoiRectangular.choiMatrix wolfExample53 (i1, i2) (j1, j2) =
       (1 / 4 : ℂ) * (if i1 = j2 ∧ i2 = j1 then 1 else 0) +
       (1 / 8 : ℂ) * (if i1 = j1 ∧ i2 = j2 then 1 else 0) := by
-  rw [ChoiJamiolkowski.choiMatrix_apply, omegaSlice_fin2]
+  rw [ChoiRectangular.choiMatrix_apply, omegaSlice_fin2]
   fin_cases i1 <;> fin_cases i2 <;> fin_cases j1 <;> fin_cases j2 <;>
     simp [wolfExample53, Matrix.trace] <;> ring
 
@@ -265,7 +265,7 @@ private lemma wolfExample53_choi_apply (i1 i2 j1 j2 : Fin 2) :
 antisymmetric vector `|01⟩ - |10⟩`, hence is not positive semidefinite. -/
 theorem wolfExample53_choi_negative_antisymm :
     star Matrix.finTwoAntisymmVec ⬝ᵥ
-        (ChoiJamiolkowski.choiMatrix wolfExample53).mulVec Matrix.finTwoAntisymmVec =
+        (ChoiRectangular.choiMatrix wolfExample53).mulVec Matrix.finTwoAntisymmVec =
       (- (1 / 4 : ℂ)) := by
   simp [dotProduct, Matrix.mulVec, Fintype.sum_prod_type, Matrix.finTwoAntisymmVec,
     wolfExample53_choi_apply]
@@ -274,13 +274,13 @@ theorem wolfExample53_choi_negative_antisymm :
 /-- Wolf Example 5.3 is not completely positive. -/
 theorem wolfExample53_not_cp : ¬ IsCPMap wolfExample53 := by
   intro hcp
-  have hpsd : (ChoiJamiolkowski.choiMatrix wolfExample53).PosSemidef :=
+  have hpsd : (ChoiRectangular.choiMatrix wolfExample53).PosSemidef :=
     (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef wolfExample53).mp hcp
   have hnonneg := (Matrix.posSemidef_iff_dotProduct_mulVec.mp hpsd).2
     Matrix.finTwoAntisymmVec
   have hneg : ¬ (0 : ℂ) ≤
       star Matrix.finTwoAntisymmVec ⬝ᵥ
-        (ChoiJamiolkowski.choiMatrix wolfExample53).mulVec Matrix.finTwoAntisymmVec := by
+        (ChoiRectangular.choiMatrix wolfExample53).mulVec Matrix.finTwoAntisymmVec := by
     rw [wolfExample53_choi_negative_antisymm, RCLike.nonneg_iff]
     norm_num
   exact hneg hnonneg

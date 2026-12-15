@@ -433,8 +433,7 @@ theorem extractRightFactorMap_eq_weighted_partialTrace
       simp
     rw [hSingle]
     rw [hScalar, hρ]
-    rw [← Matrix.traceLeft_kronecker]
-    simp only [Matrix.traceLeft]
+    rw [← Matrix.partialTraceLeft_kronecker]
     rw [← Matrix.mul_kronecker_mul]
     simp
 

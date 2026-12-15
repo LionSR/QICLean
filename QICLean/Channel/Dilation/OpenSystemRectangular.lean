@@ -124,10 +124,10 @@ private theorem partialTraceLeft_reindex
     Matrix.partialTraceLeft (Matrix.partialTraceLeft
         (Matrix.reindex (stinespringToOpenSystemEquiv d d')
           (stinespringToOpenSystemEquiv d d') Y)) =
-      Matrix.traceRight Y := by
+      Matrix.partialTraceRight Y := by
   classical
   ext a b
-  simp only [Matrix.partialTraceLeft_apply, Matrix.traceRight_apply, Matrix.reindex_apply,
+  simp only [Matrix.partialTraceLeft_apply, Matrix.partialTraceRight_apply, Matrix.reindex_apply,
     Matrix.submatrix_apply, stinespringToOpenSystemEquiv_symm_apply]
   rw [Finset.sum_comm]
   simpa only [Fintype.sum_prod_type] using
@@ -141,7 +141,7 @@ private theorem partialTraceLeft_reindexStinespring
     (X : Matrix (Fin d) (Fin d) ℂ) :
     Matrix.partialTraceLeft (Matrix.partialTraceLeft
         (openSystemReindexStinespring V * X * (openSystemReindexStinespring V)ᴴ)) =
-      Matrix.traceRight (V * X * Vᴴ) := by
+      Matrix.partialTraceRight (V * X * Vᴴ) := by
   classical
   rw [show openSystemReindexStinespring V * X * (openSystemReindexStinespring V)ᴴ =
       Matrix.reindex (stinespringToOpenSystemEquiv d d')
@@ -264,7 +264,7 @@ theorem exists_stinespring_open_system_unitary {D : ℕ} [NeZero D]
           ((U : Matrix (Fin D × Fin r) (Fin D × Fin r) ℂ) *
             (Matrix.fixedEnvEmbedding (S := Fin D) (⟨0, hr⟩ : Fin r) * ρ *
               (Matrix.fixedEnvEmbedding (S := Fin D) (⟨0, hr⟩ : Fin r))ᴴ) *
-            (U : Matrix (Fin D × Fin r) (Fin D × Fin r) ℂ)ᴴ).traceRight := by
+            (U : Matrix (Fin D × Fin r) (Fin D × Fin r) ℂ)ᴴ).partialTraceRight := by
   obtain ⟨r, V, hV, htrace⟩ := hT.exists_stinespring_open_system_traceRight
   have hr : 0 < r := stinespring_environment_pos (D := D) (V := V) hV
   let W : Matrix (Fin D × Fin r) (Fin D) ℂ :=

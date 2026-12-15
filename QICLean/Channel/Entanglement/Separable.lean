@@ -296,31 +296,33 @@ theorem IsSeparable.idTensorMap_tEta_one [NeZero d']
 /-- The first-factor reduction residual of a separable matrix is itself separable. -/
 theorem IsSeparable.one_kronecker_traceLeft_sub [NeZero d]
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
-    IsSeparable ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ traceLeft ρ - ρ) := by
+    IsSeparable ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ partialTraceLeft ρ - ρ) := by
   simpa only [tensorMapId_tEta_eq, Complex.ofReal_one, inv_one, one_smul] using
     hρ.tensorMapId_tEta_one
 
 /-- The second-factor reduction residual of a separable matrix is itself separable. -/
 theorem IsSeparable.traceRight_kronecker_one_sub [NeZero d']
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
-    IsSeparable (traceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ) := by
+    IsSeparable (partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ) := by
   simpa only [idTensorMap_tEta_eq, Complex.ofReal_one, inv_one, one_smul] using
     hρ.idTensorMap_tEta_one
 
 /-- The second-factor reduction residual has trace `(d' - 1) tr(ρ)`, before normalization. -/
 theorem trace_traceRight_kronecker_one_sub
     (ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
-    (traceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ).trace =
+    (partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ).trace =
       ((d' : ℂ) - 1) * ρ.trace := by
   rw [trace_sub, trace_kronecker, trace_one, Fintype.card_fin,
-    show (traceRight ρ).trace = ρ.trace from trace_partialTraceRight ρ]
+    show (partialTraceRight ρ).trace = ρ.trace from trace_partialTraceRight ρ]
   ring
 
 /-- The normalized second-factor reduction residual of a separable matrix
 is separable when the second factor has dimension at least two. -/
 theorem IsSeparable.normalized_reductionRight [NeZero d']
     (hDim : 2 ≤ d') {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
-    IsSeparable (((d' : ℂ) - 1)⁻¹ • (traceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ)) := by
+    IsSeparable
+      (((d' : ℂ) - 1)⁻¹ •
+        (partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ)) := by
   have hD : (2 : ℝ) ≤ d' := by exact_mod_cast hDim
   have hpos : (0 : ℝ) < (d' : ℝ) - 1 := by linarith
   simpa only [Complex.ofReal_inv, Complex.ofReal_sub, Complex.ofReal_natCast,
@@ -330,7 +332,8 @@ theorem IsSeparable.normalized_reductionRight [NeZero d']
 the input has trace one and the second factor has dimension at least two. -/
 theorem trace_normalized_reductionRight (hDim : 2 ≤ d')
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (htr : ρ.trace = 1) :
-    (((d' : ℂ) - 1)⁻¹ • (traceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ)).trace = 1 := by
+    (((d' : ℂ) - 1)⁻¹ •
+      (partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ)).trace = 1 := by
   have hD : (2 : ℝ) ≤ d' := by exact_mod_cast hDim
   have hpos : (0 : ℝ) < (d' : ℝ) - 1 := by linarith
   have hne : (d' : ℂ) - 1 ≠ 0 := by exact_mod_cast hpos.ne'

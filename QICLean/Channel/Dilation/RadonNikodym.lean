@@ -611,17 +611,17 @@ theorem IsChannel.exists_stinespring_open_system
 /-- **Wolf Theorem 2.5, partial-trace form**.
 
 Equivalent reformulation of the open-system representation expressed via
-`Matrix.traceRight`, matching Wolf's statement
+`Matrix.partialTraceRight`, matching Wolf's statement
 `T(ρ) = tr_E[V ρ V†]`. -/
 theorem IsChannel.exists_stinespring_open_system_traceRight
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsChannel T) :
     ∃ (r : ℕ) (V : Matrix (Fin D × Fin r) (Fin D) ℂ),
       Vᴴ * V = 1 ∧
-      ∀ ρ : Matrix (Fin D) (Fin D) ℂ, T ρ = (V * ρ * Vᴴ).traceRight := by
+      ∀ ρ : Matrix (Fin D) (Fin D) ℂ, T ρ = (V * ρ * Vᴴ).partialTraceRight := by
   obtain ⟨r, V, hiso, hschr⟩ := hT.exists_stinespring_open_system
   refine ⟨r, V, hiso, ?_⟩
   intro ρ
   ext i j
   rw [hschr ρ i j]
-  simp [Matrix.traceRight]
+  simp [Matrix.partialTraceRight]

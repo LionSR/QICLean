@@ -500,7 +500,7 @@ private theorem choiRank_mapLM_eq_card_of_linearIndependent {r : ℕ}
     rw [Matrix.sum_apply, show (0 : QubitMatrix) a b = 0 by rfl]
     simpa only [Matrix.smul_apply, smul_eq_mul] using
       (mul_eq_zero.mp hentry).resolve_left hc
-  change (ChoiJamiolkowski.choiMatrix (Kraus.mapLM K)).rank = r
+  change (ChoiRectangular.choiMatrix (Kraus.mapLM K)).rank = r
   rw [Channel.choiMatrix_mapLM_eq_sum_vecMulVec]
   change (∑ i : Fin r, Matrix.vecMulVec (v i) (star (v i))).rank = r
   simpa using rank_sum_vecMulVec_eq_card_of_linearIndependent v hv
@@ -591,7 +591,7 @@ theorem choiRank_diagonalMap {s₁ s₂ s₃ : ℝ}
             (fun i ↦ by simp) f)
       _ = ∑ i : diagonalBellSupport s₁ s₂ s₃,
           Matrix.vecMulVec (supportV i) (star (supportV i)) := rfl
-  change (ChoiJamiolkowski.choiMatrix
+  change (ChoiRectangular.choiMatrix
     (Kraus.mapLM (diagonalKraus s₁ s₂ s₃))).rank = _
   rw [Channel.choiMatrix_mapLM_eq_sum_vecMulVec]
   change (∑ i : Fin 4, Matrix.vecMulVec (v i) (star (v i))).rank = _

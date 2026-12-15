@@ -633,10 +633,10 @@ vectors. -/
 private theorem choiMatrix_dotProduct_mulVec_eq_blockQuadraticForm
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (φ : Fin D × Fin D → ℂ) :
-    star φ ⬝ᵥ (ChoiJamiolkowski.choiMatrix T).mulVec φ =
+    star φ ⬝ᵥ (ChoiRectangular.choiMatrix T).mulVec φ =
       blockQuadraticForm T (fun i j => Matrix.bipartiteSlice (Matrix.omegaProj D) i j)
         (fun k i₁ => φ (i₁, k)) := by
-  simp only [dotProduct, Matrix.mulVec, ChoiJamiolkowski.choiMatrix, Matrix.tensorMapId_apply,
+  simp only [dotProduct, Matrix.mulVec, ChoiRectangular.choiMatrix, Matrix.tensorMapId_apply,
     Pi.star_apply, blockQuadraticForm, Fintype.sum_prod_type]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun p2 _ => ?_
@@ -656,7 +656,6 @@ theorem isCPMap_of_isPositiveMap_of_hasCommutingRange [NeZero D]
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsPositiveMap T) (hcomm : HasCommutingRange T) : IsCPMap T := by
   refine (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef T).mpr ?_
-  change (ChoiJamiolkowski.choiMatrix T).PosSemidef
   refine Matrix.posSemidef_of_dotProduct_mulVec_nonneg_complex fun φ => ?_
   rw [choiMatrix_dotProduct_mulVec_eq_blockQuadraticForm]
   exact quadraticForm_nonneg_of_isPositiveMap_of_commuting_images hT

@@ -62,11 +62,11 @@ theorem mutualInformation_submatrix_prod_equiv {dA dB : ℕ}
           (Matrix.partialTraceRight_isHermitian hρ) +
         _root_.vonNeumannEntropy (Matrix.partialTraceLeft ρ)
           (Matrix.partialTraceLeft_isHermitian hρ) - _root_.vonNeumannEntropy ρ hρ := by
-  have hA : Matrix.traceRight (ρ.submatrix (eA.prodCongr eB) (eA.prodCongr eB)) =
+  have hA : Matrix.partialTraceRight (ρ.submatrix (eA.prodCongr eB) (eA.prodCongr eB)) =
       (Matrix.partialTraceRight ρ).submatrix eA eA := by
     ext i j
     exact eB.sum_comp (fun b ↦ ρ (eA i, b) (eA j, b))
-  have hB : Matrix.traceLeft (ρ.submatrix (eA.prodCongr eB) (eA.prodCongr eB)) =
+  have hB : Matrix.partialTraceLeft (ρ.submatrix (eA.prodCongr eB) (eA.prodCongr eB)) =
       (Matrix.partialTraceLeft ρ).submatrix eB eB := by
     ext i j
     exact eA.sum_comp (fun a ↦ ρ (a, eB i) (a, eB j))

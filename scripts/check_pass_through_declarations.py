@@ -275,9 +275,6 @@ def pass_throughs(sources: Mapping[str, str]) -> dict[str, str]:
 # use the original declaration at the call site.
 PASS_THROUGH: frozenset[str] = frozenset({
     "Kraus.transferMap",
-    "Matrix.traceLeft",
-    "Matrix.traceLeft_kronecker",
-    "Matrix.traceRight",
 })
 
 

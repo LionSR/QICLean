@@ -115,28 +115,28 @@ theorem mutualInformation_le_log_dim_add_log_dim
     (hdA : 0 < dA) (hdB : 0 < dB) :
     Entropy.mutualInformation ρ_AB hρ_AB.1.isHermitian
       ≤ Real.log dA + Real.log dB := by
-  have h_A_dm : Matrix.traceRight ρ_AB ∈ densityMatrices dA := by
-    exact ⟨hρ_AB.1.traceRight, by
-      rw [Matrix.traceRight, Matrix.trace_partialTraceRight]
+  have h_A_dm : Matrix.partialTraceRight ρ_AB ∈ densityMatrices dA := by
+    exact ⟨hρ_AB.1.partialTraceRight, by
+      rw [Matrix.trace_partialTraceRight]
       exact hρ_AB.2⟩
-  have h_B_dm : Matrix.traceLeft ρ_AB ∈ densityMatrices dB := by
-    exact ⟨hρ_AB.1.traceLeft, by
-      rw [← Matrix.trace_eq_trace_traceLeft ρ_AB]
+  have h_B_dm : Matrix.partialTraceLeft ρ_AB ∈ densityMatrices dB := by
+    exact ⟨hρ_AB.1.partialTraceLeft, by
+      rw [Matrix.trace_partialTraceLeft ρ_AB]
       exact hρ_AB.2⟩
-  have hSA : _root_.vonNeumannEntropy (Matrix.traceRight ρ_AB)
-      (Matrix.traceRight_isHermitian hρ_AB.1.isHermitian)
+  have hSA : _root_.vonNeumannEntropy (Matrix.partialTraceRight ρ_AB)
+      (Matrix.partialTraceRight_isHermitian hρ_AB.1.isHermitian)
         ≤ Real.log dA :=
     _root_.vonNeumannEntropy_le_log_dim h_A_dm hdA
-  have hSB : _root_.vonNeumannEntropy (Matrix.traceLeft ρ_AB)
-      (Matrix.traceLeft_isHermitian hρ_AB.1.isHermitian)
+  have hSB : _root_.vonNeumannEntropy (Matrix.partialTraceLeft ρ_AB)
+      (Matrix.partialTraceLeft_isHermitian hρ_AB.1.isHermitian)
         ≤ Real.log dB :=
     _root_.vonNeumannEntropy_le_log_dim h_B_dm hdB
   have hSAB : 0 ≤ _root_.vonNeumannEntropy ρ_AB hρ_AB.1.isHermitian :=
     vonNeumannEntropy_nonneg_of_posSemidef_trace_one hρ_AB.1 hρ_AB.2
-  change _root_.vonNeumannEntropy (Matrix.traceRight ρ_AB)
-            (Matrix.traceRight_isHermitian hρ_AB.1.isHermitian)
-        + _root_.vonNeumannEntropy (Matrix.traceLeft ρ_AB)
-            (Matrix.traceLeft_isHermitian hρ_AB.1.isHermitian)
+  change _root_.vonNeumannEntropy (Matrix.partialTraceRight ρ_AB)
+            (Matrix.partialTraceRight_isHermitian hρ_AB.1.isHermitian)
+        + _root_.vonNeumannEntropy (Matrix.partialTraceLeft ρ_AB)
+            (Matrix.partialTraceLeft_isHermitian hρ_AB.1.isHermitian)
         - _root_.vonNeumannEntropy ρ_AB hρ_AB.1.isHermitian
       ≤ Real.log dA + Real.log dB
   linarith

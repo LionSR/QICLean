@@ -448,7 +448,7 @@ theorem HasSchmidtNumberLE.tensorMapId_tEta_posSemidef [NeZero D] {n : ℕ}
 
 /-- **Wolf's reduction criterion (eq. (3.18)), second form, with the Schmidt-number
 premise.**  A bipartite state of Schmidt number at most `n` (with `1 ≤ n < D`)
-satisfies `n • (1 ⊗ ρ₂) ≥ ρ`, where `ρ₂ = traceLeft ρ` is the reduced density on the
+satisfies `n • (1 ⊗ ρ₂) ≥ ρ`, where `ρ₂ = partialTraceLeft ρ` is the reduced density on the
 second factor.
 
 This is Wolf's full two-step argument: the Schmidt-number premise gives
@@ -461,12 +461,12 @@ see `docs/paper-gaps/wolf_t_eta_top_index_scope.tex` and
 theorem reductionCriterion_left_of_hasSchmidtNumberLE [NeZero D] {n : ℕ}
     (hn1 : 1 ≤ n) (hnD : n < D)
     {ρ : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ} (hρ : HasSchmidtNumberLE n ρ) :
-    ρ ≤ (n : ℂ) • ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ traceLeft ρ) :=
+    ρ ≤ (n : ℂ) • ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ partialTraceLeft ρ) :=
   reductionCriterion_left (by omega) ρ (hρ.tensorMapId_tEta_posSemidef hn1 hnD)
 
 /-- **Wolf's reduction criterion (eq. (3.18)), first form, with the Schmidt-number
 premise.**  A bipartite state of Schmidt number at most `n` (with `1 ≤ n < D`)
-satisfies `n • (ρ₁ ⊗ 1) ≥ ρ`, where `ρ₁ = traceRight ρ` is the reduced density on the
+satisfies `n • (ρ₁ ⊗ 1) ≥ ρ`, where `ρ₁ = partialTraceRight ρ` is the reduced density on the
 first factor.
 
 The factor swap of a state of Schmidt number at most `n` again has Schmidt number at
@@ -480,7 +480,7 @@ see `docs/paper-gaps/wolf_t_eta_top_index_scope.tex` and
 theorem reductionCriterion_right_of_hasSchmidtNumberLE [NeZero D] {n : ℕ}
     (hn1 : 1 ≤ n) (hnD : n < D)
     {ρ : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ} (hρ : HasSchmidtNumberLE n ρ) :
-    ρ ≤ (n : ℂ) • (traceRight ρ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
+    ρ ≤ (n : ℂ) • (partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
   -- The factor swap of ρ again has Schmidt number at most n.
   have hswap : HasSchmidtNumberLE n (ρ.submatrix Prod.swap Prod.swap) := by
     obtain ⟨ι, _, ψ, hψ, rfl⟩ := hρ

@@ -128,7 +128,7 @@ theorem exists_stinespringV_schrodinger_of_isKrausCP
     (hT : IsKrausCP T) {r : ℕ} (hr : Channel.choiRank T ≤ r) :
     ∃ V : Matrix (Fin d' × Fin r) (Fin d) ℂ,
       (∀ X : Matrix (Fin d) (Fin d) ℂ,
-        T X = Matrix.traceRight (V * X * Vᴴ)) ∧
+        T X = Matrix.partialTraceRight (V * X * Vᴴ)) ∧
       (Vᴴ * V = 1 ↔ IsTracePreservingMap T) := by
   obtain ⟨K, hK⟩ :=
     Channel.hasKrausCard_mono (Channel.hasKrausCard_choiRank_of_cp hT) hr
@@ -147,7 +147,7 @@ theorem exists_stinespringV_schrodinger_of_isKrausCPTP
     ∃ V : Matrix (Fin d' × Fin r) (Fin d) ℂ,
       Vᴴ * V = 1 ∧
       ∀ X : Matrix (Fin d) (Fin d) ℂ,
-        T X = Matrix.traceRight (V * X * Vᴴ) := by
+        T X = Matrix.partialTraceRight (V * X * Vᴴ) := by
   obtain ⟨V, hschrodinger, hV⟩ :=
     exists_stinespringV_schrodinger_of_isKrausCP hT.isKrausCP hr
   exact ⟨V, hV.mpr hT.trace_map, hschrodinger⟩

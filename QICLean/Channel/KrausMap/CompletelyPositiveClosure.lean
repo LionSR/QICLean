@@ -176,6 +176,8 @@ end GenericCPClosure
 
 namespace ChoiJamiolkowski
 
+open ChoiRectangular (choiMatrix choiMatrix_apply)
+
 variable {D : ℕ}
 
 private noncomputable def choiLinearOnCLM :
