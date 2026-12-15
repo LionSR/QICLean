@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Algebra.PartialTrace
 import QICLean.Analysis.FunctionalCalculus.CfcComplex
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Analysis.Projection.PosSemidefSupport
 import QICLean.Channel.PartialTrace.MarginalPhaseSetup
 
@@ -69,25 +70,13 @@ theorem one_sub_supportProj_mul_eq_zero (hM : M.IsHermitian) :
     (1 - hM.supportProj) * M = 0 := by
   rw [Matrix.sub_mul, Matrix.one_mul, hM.supportProj_mul_self, sub_self]
 
-theorem cfc_sqrt_conjTranspose (hM : M.IsHermitian) :
-    (cfc Real.sqrt M)ᴴ = cfc Real.sqrt M := by
-  rw [hM.cfc_eq_spectralFun, conjTranspose_spectralFun]
-  congr 1; funext k; simp
-
-theorem cfc_sqrt_mul_self (hM : M.PosSemidef) :
-    cfc Real.sqrt M * cfc Real.sqrt M = M := by
-  conv_rhs => rw [← hM.1.spectralFun_eigenvectorUnitary]
-  rw [hM.1.cfc_eq_spectralFun, spectralFun_mul]
-  congr 1; funext k
-  simp only [Pi.mul_apply, ← Complex.ofReal_mul]
-  rw [Real.mul_self_sqrt (hM.eigenvalues_nonneg k)]
-
 /-- A Hermitian projection with `tr (ρ K) = 0` annihilates `√ρ`. -/
 theorem mul_cfc_sqrt_eq_zero_of_trace (hM : M.PosSemidef) {K : Matrix n n ℂ}
     (hK : Kᴴ = K) (hKK : K * K = K) (htr : (M * K).trace = 0) :
     K * cfc Real.sqrt M = 0 := by
-  rw [← trace_mul_conjTranspose_self_eq_zero_iff, conjTranspose_mul, cfc_sqrt_conjTranspose hM.1,
-    hK, Matrix.mul_assoc, ← Matrix.mul_assoc (cfc Real.sqrt M), cfc_sqrt_mul_self hM,
+  rw [← trace_mul_conjTranspose_self_eq_zero_iff, conjTranspose_mul, hM.isHermitian.cfc_eq,
+    hM.cfc_sqrt_isHermitian.eq, hK, Matrix.mul_assoc,
+    ← Matrix.mul_assoc (hM.isHermitian.cfc Real.sqrt), hM.cfc_sqrt_mul_self,
     trace_mul_comm, Matrix.mul_assoc, hKK, htr]
 
 theorem cfcC_hatFun_eq (hM : M.IsHermitian) (u : ℝ) :

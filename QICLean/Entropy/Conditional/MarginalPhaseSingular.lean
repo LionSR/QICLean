@@ -361,12 +361,13 @@ omit [DecidableEq P] in
 private theorem trace_cfc_sqrt_filter {S : Type*} [Fintype S] [DecidableEq S]
     {ρ : Matrix S S ℂ} (hρ : ρ.PosSemidef) (T : Matrix S S ℂ) :
     ((T * cfc Real.sqrt ρ)ᴴ * (T * cfc Real.sqrt ρ)).trace = (ρ * (Tᴴ * T)).trace := by
-  rw [conjTranspose_mul, cfc_sqrt_conjTranspose hρ.1]
+  rw [conjTranspose_mul, hρ.isHermitian.cfc_eq, hρ.cfc_sqrt_isHermitian.eq]
   calc
-    _ = (cfc Real.sqrt ρ * (Tᴴ * T) * cfc Real.sqrt ρ).trace := by
+    _ = (hρ.isHermitian.cfc Real.sqrt * (Tᴴ * T) * hρ.isHermitian.cfc Real.sqrt).trace := by
       simp only [Matrix.mul_assoc]
-    _ = (cfc Real.sqrt ρ * (cfc Real.sqrt ρ * (Tᴴ * T))).trace := trace_mul_comm _ _
-    _ = _ := by rw [← Matrix.mul_assoc, cfc_sqrt_mul_self hρ]
+    _ = (hρ.isHermitian.cfc Real.sqrt * (hρ.isHermitian.cfc Real.sqrt * (Tᴴ * T))).trace :=
+      trace_mul_comm _ _
+    _ = _ := by rw [← Matrix.mul_assoc, hρ.cfc_sqrt_mul_self]
 
 /-- For a vector `θ` on `S ⊗ P` with marginal `ρ` on `S` and an operator `T` on `S`,
 `‖(T ⊗ I_P) θ‖ = ‖T √ρ‖₂`.  Area-law manuscript, `04-conditional.tex`, line 453. -/
