@@ -45,7 +45,7 @@ evolution on a system-plus-environment.
   the identity: resolution of identity on the dilation space.
 * `Matrix.blockDiagTopProj_posSemidef`,
   `Matrix.blockDiagBotProj_posSemidef` — both are PSD.
-* `IsKrausCP.radon_nikodym_of_stinespring`
+* `IsCPMap.radon_nikodym_of_stinespring`
   (Wolf, *Quantum Channels & Operations*, Theorem 2.4):
   the exact rectangular Heisenberg form for maps `M_{d'}(ℂ) → M_d(ℂ)` and a
   supplied `V : ℂ^d → ℂ^{d'} ⊗ ℂ^r`.
@@ -179,7 +179,7 @@ open scoped Classical in
 private theorem exists_labeled_kraus_family {ι : Type*} [Fintype ι] {d d' : ℕ}
     {T : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
     (Tᵢ : ι → Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ)
-    (hTᵢ : ∀ i, IsKrausCP (Tᵢ i))
+    (hTᵢ : ∀ i, IsCPMap (Tᵢ i))
     (hsum : (∑ i, Tᵢ i) = T) :
     ∃ (m : ℕ) (label : Fin m → ι) (B : Fin m → Matrix (Fin d) (Fin d') ℂ),
       (∀ i A, Tᵢ i A = ∑ α : Fin m, if label α = i then B α * A * (B α)ᴴ else 0) ∧
@@ -252,11 +252,11 @@ uses Wolf's preceding ordered-map comparison theorem and completes the
 preliminary effects by its positive contraction residual. The nonempty-family
 hypothesis is necessary uniformly in the supplied dilation dimension, because
 an empty sum cannot equal the identity when the dilation space is nonzero. -/
-theorem IsKrausCP.radon_nikodym_of_stinespring
+theorem IsCPMap.radon_nikodym_of_stinespring
     {ι : Type*} [Fintype ι] [Nonempty ι] {d d' : ℕ}
     {T : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
     (Tᵢ : ι → Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ)
-    (hTᵢ : ∀ i, IsKrausCP (Tᵢ i))
+    (hTᵢ : ∀ i, IsCPMap (Tᵢ i))
     (V : Matrix (Fin d' × Fin r) (Fin d) ℂ)
     (hV : ∀ A, T A =
       Vᴴ * Matrix.kroneckerMap (· * ·) A (1 : Matrix (Fin r) (Fin r) ℂ) * V)
@@ -284,7 +284,7 @@ theorem IsKrausCP.radon_nikodym_of_stinespring
     obtain ⟨m, label, B, hComponent, hTotalKraus⟩ := exists_labeled_kraus_family Tᵢ hTᵢ hsum
     let Khat : Fin m → Matrix (Fin d') (Fin d) ℂ := fun α => (B α)ᴴ
     let Vhat : Matrix (Fin d' × Fin m) (Fin d) ℂ := stinespringV Khat
-    have hTCP : IsKrausCP T :=
+    have hTCP : IsCPMap T :=
       ⟨m, B, fun A => (hTotalKraus A).symm⟩
     have hVhat : ∀ A : Matrix (Fin d') (Fin d') ℂ,
         T A = Vhatᴴ * stinespringPi (r := m) A * Vhat := by

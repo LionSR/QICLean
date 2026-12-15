@@ -81,7 +81,7 @@ theorem tensorMapId_basisMeasurePrepare (σ : Fin a → Mat b) (X : BiMat a r) :
 theorem basisMeasurePrepare_isKrausCPTP [NeZero a] (σ : Fin a → Mat b)
     (hσ : ∀ i, σ i ∈ densityMatrices b) : IsKrausCPTP (basisMeasurePrepare σ) := by
   apply isKrausCPTP_of_isKrausCP_trace_preserving
-  · apply (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef _).2
+  · apply (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).2
     rw [ChoiRectangular.choiMatrix, tensorMapId_basisMeasurePrepare]
     exact posSemidef_sum _ fun i _ =>
       (hσ i).1.kronecker (basisReferenceBlock_posSemidef

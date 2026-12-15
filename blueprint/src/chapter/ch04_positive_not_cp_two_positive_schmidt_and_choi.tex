@@ -1285,13 +1285,14 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
     \lean{IsCPMap.isNPositiveMap}
     \leanok
     \uses{def:cp_map}
-    Every completely positive map is $k$-positive for all $k \ge 1$.
+    Every completely positive map $E\colon\MN{n}\to\MN{m}$ is $k$-positive for
+    all $k \ge 0$.
 \end{theorem}
 
 \begin{proof}
     \leanok
     Choose a Kraus representation $E(X)=\sum_i K_iXK_i^\dagger$. For every
-    $Y\succeq0$ in $\MN{D}\otimes\MN{k}$,
+    $Y\succeq0$ in $\MN{n}\otimes\MN{k}$,
     \begin{align}
         (E\otimes\id_k)(Y)
          & =\sum_i (K_i\otimes\Id_k)Y(K_i\otimes\Id_k)^\dagger

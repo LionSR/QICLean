@@ -280,16 +280,16 @@ theorem isPositiveMap_traceAdjointMap_iff
 
 omit [DecidableEq n] in
 /-- Complete positivity is invariant under the trace-pairing adjoint. -/
-theorem isCPMap_traceAdjointMap_iff
-    {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} :
+theorem isCPMap_traceAdjointMap_iff [Fintype n']
+    {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ} :
     IsCPMap (Matrix.traceAdjointMap E) ↔ IsCPMap E := by
   classical
   constructor
   · intro h
-    have h' := isKrausCP_iff_isCPMap.mpr h |>.traceAdjointMap
-    rwa [Matrix.traceAdjointMap_traceAdjointMap, isKrausCP_iff_isCPMap] at h'
+    have h' := h.traceAdjointMap
+    simpa [Matrix.traceAdjointMap_traceAdjointMap] using h'
   · intro h
-    exact isKrausCP_iff_isCPMap.mp ((isKrausCP_iff_isCPMap.mpr h).traceAdjointMap)
+    exact h.traceAdjointMap
 
 omit [DecidableEq n] in
 private theorem trace_mul_eq_sum_trace_blocks
@@ -455,82 +455,38 @@ private theorem posSemidef_fromBlocks_zero_zero
     simp [add_mul, mul_assoc]
 
 omit [DecidableEq n] in
-/-- A completely positive map is n-positive for every `n`.
+/-- A completely positive map is `k`-positive for every `k`.
 
 This follows immediately from the definition: CP maps have Kraus representations,
 and `E ⊗ id_k` applied to a PSD matrix yields a PSD matrix (by the same
 Kraus-based argument as `IsCPMap.isPositiveMap`). -/
-theorem IsCPMap.isNPositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
+theorem IsCPMap.isNPositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ}
     (hCP : IsCPMap E) (k : ℕ) : IsNPositiveMap k E := by
   classical
   intro X hX
   obtain ⟨r, K, hK⟩ := hCP
-  let e : n × Fin k ≃ Fin k × n := Equiv.prodComm n (Fin k)
-  let Xswap : Matrix (Fin k × n) (Fin k × n) ℂ := Matrix.reindex e e X
-  have hXswap : Xswap.PosSemidef := by
-    simpa [Xswap, Matrix.reindex_apply] using hX.submatrix e.symm
-  let Xblk : Matrix (Fin k) (Fin k) (Matrix n n ℂ) :=
-    (Matrix.compRingEquiv (Fin k) n ℂ).symm Xswap
-  let D : Fin r → Matrix (Fin k) (Fin k) (Matrix n n ℂ) :=
-    fun a => Matrix.diagonal fun _ => K a
-  let Yblk : Matrix (Fin k) (Fin k) (Matrix n n ℂ) :=
-    ∑ a, D a * Xblk * (D a)ᴴ
-  let F := Matrix.compRingEquiv (Fin k) n ℂ
-  have hcomp_conjTranspose (M : Matrix (Fin k) (Fin k) (Matrix n n ℂ)) :
-      F Mᴴ = (F M)ᴴ := by
+  let L : Fin r → Matrix (n' × Fin k) (n × Fin k) ℂ :=
+    fun a ip jq => if ip.snd = jq.snd then K a ip.fst jq.fst else 0
+  have hEq : Matrix.tensorMapId E X = ∑ a : Fin r, L a * X * (L a)ᴴ := by
     ext ip jq
-    rcases ip with ⟨p, i⟩
-    rcases jq with ⟨q, j⟩
-    rfl
-  have hYswap :
-      (F Yblk).PosSemidef := by
-    rw [show F Yblk = ∑ a, F (D a * Xblk * (D a)ᴴ) by simp [Yblk]]
-    refine Matrix.posSemidef_sum (s := Finset.univ)
-      (x := fun a => F (D a * Xblk * (D a)ᴴ)) ?_
-    intro a _
-    let L : Matrix (Fin k × n) (Fin k × n) ℂ := F (D a)
-    have hL :
-        F (D a * Xblk * (D a)ᴴ) = L * Xswap * Lᴴ := by
-      calc
-        F (D a * Xblk * (D a)ᴴ) = F (D a * Xblk) * F ((D a)ᴴ) := by
-          rw [F.map_mul]
-        _ = (F (D a) * F Xblk) * (F (D a))ᴴ := by
-          rw [F.map_mul, hcomp_conjTranspose]
-        _ = L * (Xswap * Lᴴ) := by simp [F, L, Xblk, Matrix.mul_assoc]
-        _ = L * Xswap * Lᴴ := by simp [Matrix.mul_assoc]
-    change (F (D a * Xblk * (D a)ᴴ)).PosSemidef
-    simpa [hL] using hXswap.mul_mul_conjTranspose_same (B := L)
-  have hDterm (a : Fin r) :
-      D a * Xblk * (D a)ᴴ = Matrix.of fun p q => K a * Xblk p q * (K a)ᴴ := by
-    ext p q i j
-    simp [D, Matrix.diagonal_mul, Matrix.mul_diagonal,
-      Matrix.mul_assoc, Matrix.star_eq_conjTranspose]
-  have hYblk :
-      Yblk = Matrix.of fun p q => E (Xblk p q) := by
-    ext p q i j
-    change Yblk p q i j = E (Xblk p q) i j
-    rw [hK (Xblk p q)]
-    simp [Yblk, hDterm, Matrix.sum_apply]
-  have hXblk_apply (p q : Fin k) :
-      Xblk p q = Matrix.of fun i j => X (i, p) (j, q) := by
-    ext i j
-    simp [Xblk, Xswap, e, Matrix.reindex_apply]
-  have hY : (Matrix.reindex e.symm e.symm (F Yblk)).PosSemidef := by
-    simpa [Matrix.reindex_apply] using hYswap.submatrix e
-  convert hY using 1
-  ext ip jq
-  rw [hYblk]
-  simp only [of_apply, Matrix.reindex_apply, Equiv.symm_symm, Matrix.submatrix_apply]
-  change E (Matrix.of fun i j => X (i, ip.2) (j, jq.2)) ip.1 jq.1 =
-      E (Xblk ip.2 jq.2) ip.1 jq.1
-  rw [hXblk_apply ip.2 jq.2]
+    rcases ip with ⟨i', p⟩
+    rcases jq with ⟨j', q⟩
+    change E (Matrix.of fun i j => X (i, p) (j, q)) i' j' = _
+    rw [hK, Matrix.sum_apply, Matrix.sum_apply]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Fintype.sum_prod_type]
+    simp [L, apply_ite (starRingEnd ℂ)]
+  change (Matrix.tensorMapId E X).PosSemidef
+  rw [hEq]
+  exact Matrix.posSemidef_sum (s := Finset.univ) (x := fun a => L a * X * (L a)ᴴ)
+    fun a _ => hX.mul_mul_conjTranspose_same (L a)
 
 omit [DecidableEq n] [Fintype n] in
 /-- On `M_D(ℂ)`, a `D`-positive map is completely positive. -/
 theorem IsNPositiveMap.isCPMap_of_card {D : ℕ} [NeZero D]
     {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hE : IsNPositiveMap D E) : IsCPMap E := by
-  refine (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef E).mpr ?_
+  refine (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef E).mpr ?_
   have hΩ : (Matrix.omegaProj D).PosSemidef := by
     simpa [Matrix.omegaProj, Matrix.star_omegaVec] using
       Matrix.posSemidef_vecMulVec_self_star (Matrix.omegaVec D)
@@ -661,7 +617,7 @@ theorem isClosed_setOf_isNPositiveMap [Finite n] (k : ℕ) :
 
 omit [DecidableEq n] in
 /-- CP maps are 2-positive. -/
-theorem IsCPMap.is2PositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
+theorem IsCPMap.is2PositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ}
     (hCP : IsCPMap E) : Is2PositiveMap E := by
   classical
   exact hCP.isNPositiveMap 2

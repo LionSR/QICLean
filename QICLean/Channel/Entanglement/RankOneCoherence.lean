@@ -18,7 +18,7 @@ where `pᵢⱼ = Re ⟨aᵢ ⊗ bⱼ | ρ^{⊗ N} | aᵢ ⊗ bⱼ⟩`, for any b
 `ρ = c • C(|u⟩⟨u|)` (`c ≥ 0`) produced by a locally factorized rectangular completely
 positive map `C = L ⊗ M` acting on an arbitrary complex vector `u`, whenever `C`
 admits a single-copy reverse-block certificate `S` satisfying:
-1. `IsKrausCP (C + S)` and `IsKrausCP (C - S)`,
+1. `IsCPMap (C + S)` and `IsCPMap (C - S)`,
 2. `IsCompletelyCopositiveMap S`,
 3. `C(|u⟩⟨u|) = S(|u⟩⟨u|)`.
 
@@ -207,14 +207,13 @@ with `pᵢⱼ = Re ⟨aᵢ ⊗ bⱼ | R_N | aᵢ ⊗ bⱼ⟩`. No invertibility,
 nonvanishing assumption is made on the filters or on `L, M, u`. -/
 theorem QuantumInfo.rankOne_coherence_four_term_le
     {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [DecidableEq A_in] [Fintype B_in] [DecidableEq B_in]
-    [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
+    [Fintype A_in] [Fintype B_in] [Fintype A_out] [Fintype B_out]
     {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
     {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
     {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsKrausCP (C + S)) (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : A_in × B_in → ℂ}
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
@@ -227,30 +226,23 @@ theorem QuantumInfo.rankOne_coherence_four_term_le
     let p11 := (star (Matrix.vecKronecker a₁ b₁) ⬝ᵥ R_N *ᵥ Matrix.vecKronecker a₁ b₁).re
     ‖star (Matrix.vecKronecker a₀ b₀) ⬝ᵥ R_N *ᵥ Matrix.vecKronecker a₁ b₁‖ ≤
       Real.sqrt (p00 * p01) + Real.sqrt (p10 * p11) + 2 * Real.sqrt (p01 * p10) := by
+  classical
   intro R_N p00 p01 p10 p11
   let L_N := Matrix.piTensorMap (fun _ : Fin N => L)
   let M_N := Matrix.piTensorMap (fun _ : Fin N => M)
   let C_N := QuantumInfo.localTensorCopies N L M
   let u_N := QuantumInfo.bipartiteVecCopies N u
-  have hCN_cp : IsKrausCP C_N := QuantumInfo.isKrausCP_localTensorCopies N hL hM
-  have hLN_cp : IsKrausCP L_N := Matrix.isKrausCP_piTensorMap (fun _ => hL)
-  have hMN_cp : IsKrausCP M_N := Matrix.isKrausCP_piTensorMap (fun _ => hM)
-  let E₀ : Matrix (Fin N → A_in) (Fin N → A_in) ℂ :=
-    Matrix.traceAdjointMap L_N (Matrix.vecMulVec a₀ (star a₀))
-  let E₁ : Matrix (Fin N → A_in) (Fin N → A_in) ℂ :=
-    Matrix.traceAdjointMap L_N (Matrix.vecMulVec a₁ (star a₁))
-  let F₀ : Matrix (Fin N → B_in) (Fin N → B_in) ℂ :=
-    Matrix.traceAdjointMap M_N (Matrix.vecMulVec b₀ (star b₀))
-  let F₁ : Matrix (Fin N → B_in) (Fin N → B_in) ℂ :=
-    Matrix.traceAdjointMap M_N (Matrix.vecMulVec b₁ (star b₁))
-  have hE₀ : E₀.PosSemidef :=
-    hLN_cp.traceAdjointMap_isKrausCP.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star a₀)
-  have hE₁ : E₁.PosSemidef :=
-    hLN_cp.traceAdjointMap_isKrausCP.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star a₁)
-  have hF₀ : F₀.PosSemidef :=
-    hMN_cp.traceAdjointMap_isKrausCP.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star b₀)
-  have hF₁ : F₁.PosSemidef :=
-    hMN_cp.traceAdjointMap_isKrausCP.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star b₁)
+  have hCN_cp : IsCPMap C_N := QuantumInfo.isCPMap_localTensorCopies N hL hM
+  have hLN_cp : IsCPMap L_N := Matrix.isCPMap_piTensorMap (fun _ => hL)
+  have hMN_cp : IsCPMap M_N := Matrix.isCPMap_piTensorMap (fun _ => hM)
+  let E₀ := Matrix.traceAdjointMap L_N (Matrix.vecMulVec a₀ (star a₀))
+  let E₁ := Matrix.traceAdjointMap L_N (Matrix.vecMulVec a₁ (star a₁))
+  let F₀ := Matrix.traceAdjointMap M_N (Matrix.vecMulVec b₀ (star b₀))
+  let F₁ := Matrix.traceAdjointMap M_N (Matrix.vecMulVec b₁ (star b₁))
+  have hE₀ := hLN_cp.traceAdjointMap.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star a₀)
+  have hE₁ := hLN_cp.traceAdjointMap.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star a₁)
+  have hF₀ := hMN_cp.traceAdjointMap.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star b₀)
+  have hF₁ := hMN_cp.traceAdjointMap.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star b₁)
   obtain ⟨v, w, hvw, hcross, hdiff⟩ :=
     Matrix.exists_twoForms_bipartite_split hE₀ hE₁ u_N ![F₀, F₁]
       (fun j => by fin_cases j <;> assumption)
@@ -303,60 +295,35 @@ theorem QuantumInfo.rankOne_coherence_four_term_le
   have hb01_nn : 0 ≤ b01 := (Complex.nonneg_iff.mp (hRww_psd.dotProduct_mulVec_nonneg x01)).1
   have hb10_nn : 0 ≤ b10 := (Complex.nonneg_iff.mp (hRww_psd.dotProduct_mulVec_nonneg x10)).1
   have hb11_nn : 0 ≤ b11 := (Complex.nonneg_iff.mp (hRww_psd.dotProduct_mulVec_nonneg x11)).1
-  have hp00_eq : p00 = a00 + b00 := by
-    have h1 : star x00 ⬝ᵥ R_N *ᵥ x00 =
-        star x00 ⬝ᵥ R_vv *ᵥ x00 + star x00 ⬝ᵥ R_ww *ᵥ x00 +
-          star x00 ⬝ᵥ R_wv *ᵥ x00 + star x00 ⬝ᵥ R_vw *ᵥ x00 := by
+  have hdiag (x : (Fin N → A_out) × (Fin N → B_out) → ℂ)
+      (hcwv : star x ⬝ᵥ R_wv *ᵥ x = 0) (hcvw : star x ⬝ᵥ R_vw *ᵥ x = 0) :
+      (star x ⬝ᵥ R_N *ᵥ x).re = (star x ⬝ᵥ R_vv *ᵥ x).re + (star x ⬝ᵥ R_ww *ᵥ x).re := by
+    have h1 : star x ⬝ᵥ R_N *ᵥ x =
+        star x ⬝ᵥ R_vv *ᵥ x + star x ⬝ᵥ R_ww *ᵥ x +
+          star x ⬝ᵥ R_wv *ᵥ x + star x ⬝ᵥ R_vw *ᵥ x := by
       rw [hsplit]; simp [Matrix.add_mulVec, dotProduct_add]
-    have hcwv : star x00 ⬝ᵥ R_wv *ᵥ x00 = 0 := by
-      simpa [x00, R_wv, E₀, F₀, hpull] using (hcross 0).2.2.1
-    have hcvw : star x00 ⬝ᵥ R_vw *ᵥ x00 = 0 := by
-      simpa [x00, R_vw, E₀, F₀, hpull] using (hcross 0).1
-    have hsum : star x00 ⬝ᵥ R_N *ᵥ x00 = star x00 ⬝ᵥ R_vv *ᵥ x00 + star x00 ⬝ᵥ R_ww *ᵥ x00 := by
+    have hsum : star x ⬝ᵥ R_N *ᵥ x = star x ⬝ᵥ R_vv *ᵥ x + star x ⬝ᵥ R_ww *ᵥ x := by
       rw [h1, hcwv, hcvw, add_zero, add_zero]
     exact congrArg Complex.re hsum
-  have hp01_eq : p01 = a01 + b01 := by
-    have h1 : star x01 ⬝ᵥ R_N *ᵥ x01 =
-        star x01 ⬝ᵥ R_vv *ᵥ x01 + star x01 ⬝ᵥ R_ww *ᵥ x01 +
-          star x01 ⬝ᵥ R_wv *ᵥ x01 + star x01 ⬝ᵥ R_vw *ᵥ x01 := by
-      rw [hsplit]; simp [Matrix.add_mulVec, dotProduct_add]
-    have hcwv : star x01 ⬝ᵥ R_wv *ᵥ x01 = 0 := by
-      simpa [x01, R_wv, E₀, F₁, hpull] using (hcross 1).2.2.1
-    have hcvw : star x01 ⬝ᵥ R_vw *ᵥ x01 = 0 := by
-      simpa [x01, R_vw, E₀, F₁, hpull] using (hcross 1).1
-    have hsum : star x01 ⬝ᵥ R_N *ᵥ x01 = star x01 ⬝ᵥ R_vv *ᵥ x01 + star x01 ⬝ᵥ R_ww *ᵥ x01 := by
-      rw [h1, hcwv, hcvw, add_zero, add_zero]
-    exact congrArg Complex.re hsum
-  have hp10_eq : p10 = a10 + b10 := by
-    have h1 : star x10 ⬝ᵥ R_N *ᵥ x10 =
-        star x10 ⬝ᵥ R_vv *ᵥ x10 + star x10 ⬝ᵥ R_ww *ᵥ x10 +
-          star x10 ⬝ᵥ R_wv *ᵥ x10 + star x10 ⬝ᵥ R_vw *ᵥ x10 := by
-      rw [hsplit]; simp [Matrix.add_mulVec, dotProduct_add]
-    have hcwv : star x10 ⬝ᵥ R_wv *ᵥ x10 = 0 := by
-      simpa [x10, R_wv, E₁, F₀, hpull] using (hcross 0).2.2.2
-    have hcvw : star x10 ⬝ᵥ R_vw *ᵥ x10 = 0 := by
-      simpa [x10, R_vw, E₁, F₀, hpull] using (hcross 0).2.1
-    have hsum : star x10 ⬝ᵥ R_N *ᵥ x10 = star x10 ⬝ᵥ R_vv *ᵥ x10 + star x10 ⬝ᵥ R_ww *ᵥ x10 := by
-      rw [h1, hcwv, hcvw, add_zero, add_zero]
-    exact congrArg Complex.re hsum
-  have hp11_eq : p11 = a11 + b11 := by
-    have h1 : star x11 ⬝ᵥ R_N *ᵥ x11 =
-        star x11 ⬝ᵥ R_vv *ᵥ x11 + star x11 ⬝ᵥ R_ww *ᵥ x11 +
-          star x11 ⬝ᵥ R_wv *ᵥ x11 + star x11 ⬝ᵥ R_vw *ᵥ x11 := by
-      rw [hsplit]; simp [Matrix.add_mulVec, dotProduct_add]
-    have hcwv : star x11 ⬝ᵥ R_wv *ᵥ x11 = 0 := by
-      simpa [x11, R_wv, E₁, F₁, hpull] using (hcross 1).2.2.2
-    have hcvw : star x11 ⬝ᵥ R_vw *ᵥ x11 = 0 := by
-      simpa [x11, R_vw, E₁, F₁, hpull] using (hcross 1).2.1
-    have hsum : star x11 ⬝ᵥ R_N *ᵥ x11 = star x11 ⬝ᵥ R_vv *ᵥ x11 + star x11 ⬝ᵥ R_ww *ᵥ x11 := by
-      rw [h1, hcwv, hcvw, add_zero, add_zero]
-    exact congrArg Complex.re hsum
+  have hp00_eq : p00 = a00 + b00 := hdiag x00
+    (by simpa [x00, R_wv, E₀, F₀, hpull] using (hcross 0).2.2.1)
+    (by simpa [x00, R_vw, E₀, F₀, hpull] using (hcross 0).1)
+  have hp01_eq : p01 = a01 + b01 := hdiag x01
+    (by simpa [x01, R_wv, E₀, F₁, hpull] using (hcross 1).2.2.1)
+    (by simpa [x01, R_vw, E₀, F₁, hpull] using (hcross 1).1)
+  have hp10_eq : p10 = a10 + b10 := hdiag x10
+    (by simpa [x10, R_wv, E₁, F₀, hpull] using (hcross 0).2.2.2)
+    (by simpa [x10, R_vw, E₁, F₀, hpull] using (hcross 0).2.1)
+  have hp11_eq : p11 = a11 + b11 := hdiag x11
+    (by simpa [x11, R_wv, E₁, F₁, hpull] using (hcross 1).2.2.2)
+    (by simpa [x11, R_vw, E₁, F₁, hpull] using (hcross 1).2.1)
+  have hsub_kron {X Y : Matrix (Fin N → A_in) (Fin N → A_in) ℂ}
+      {Z : Matrix (Fin N → B_in) (Fin N → B_in) ℂ} :
+      (X - Y) ⊗ₖ Z = X ⊗ₖ Z - Y ⊗ₖ Z := by
+    ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩; simp [Matrix.kroneckerMap_apply, sub_mul]
   have ha11_le_a01 : a11 ≤ a01 := by
     have h := (Complex.nonneg_iff.mp (hdiff 1).1).1
-    have hsub_eq : (E₀ - E₁) ⊗ₖ F₁ = E₀ ⊗ₖ F₁ - E₁ ⊗ₖ F₁ := by
-      ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
-      simp [Matrix.kroneckerMap_apply, sub_mul]
-    simp only [Matrix.cons_val_one, Matrix.cons_val_zero, hsub_eq, Matrix.sub_mulVec,
+    simp only [Matrix.cons_val_one, Matrix.cons_val_zero, hsub_kron, Matrix.sub_mulVec,
       dotProduct_sub, Complex.sub_re] at h
     have ha01' : (star v ⬝ᵥ (E₀ ⊗ₖ F₁) *ᵥ v).re = a01 := by
       simpa [a01, x01, R_vv, E₀, F₁] using (congrArg Complex.re (hpull a₀ b₁ v v)).symm
@@ -365,10 +332,7 @@ theorem QuantumInfo.rankOne_coherence_four_term_le
     linarith
   have hb00_le_b10 : b00 ≤ b10 := by
     have h := (Complex.nonneg_iff.mp (hdiff 0).2).1
-    have hsub_eq : (E₁ - E₀) ⊗ₖ F₀ = E₁ ⊗ₖ F₀ - E₀ ⊗ₖ F₀ := by
-      ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
-      simp [Matrix.kroneckerMap_apply, sub_mul]
-    simp only [Matrix.cons_val_zero, hsub_eq, Matrix.sub_mulVec,
+    simp only [Matrix.cons_val_zero, hsub_kron, Matrix.sub_mulVec,
       dotProduct_sub, Complex.sub_re] at h
     have hb00' : (star w ⬝ᵥ (E₀ ⊗ₖ F₀) *ᵥ w).re = b00 := by
       simpa [b00, x00, R_ww, E₀, F₀] using (congrArg Complex.re (hpull a₀ b₀ w w)).symm
@@ -416,24 +380,11 @@ theorem QuantumInfo.rankOne_coherence_four_term_le
       ‖star x00 ⬝ᵥ R_N *ᵥ x11‖ ≤
         ‖star x00 ⬝ᵥ R_vv *ᵥ x11‖ + ‖star x00 ⬝ᵥ R_ww *ᵥ x11‖ +
           ‖star x00 ⬝ᵥ R_wv *ᵥ x11‖ + ‖star x00 ⬝ᵥ R_vw *ᵥ x11‖ := by
-    have hsum :
-        star x00 ⬝ᵥ R_N *ᵥ x11 =
-          star x00 ⬝ᵥ R_vv *ᵥ x11 + star x00 ⬝ᵥ R_ww *ᵥ x11 +
-            star x00 ⬝ᵥ R_wv *ᵥ x11 + star x00 ⬝ᵥ R_vw *ᵥ x11 := by
-      rw [hsplit]; simp [Matrix.add_mulVec, dotProduct_add]
-    rw [hsum]
-    calc
-      ‖star x00 ⬝ᵥ R_vv *ᵥ x11 + star x00 ⬝ᵥ R_ww *ᵥ x11 +
-          star x00 ⬝ᵥ R_wv *ᵥ x11 + star x00 ⬝ᵥ R_vw *ᵥ x11‖
-        ≤ ‖star x00 ⬝ᵥ R_vv *ᵥ x11 + star x00 ⬝ᵥ R_ww *ᵥ x11 +
-            star x00 ⬝ᵥ R_wv *ᵥ x11‖ + ‖star x00 ⬝ᵥ R_vw *ᵥ x11‖ := norm_add_le _ _
-      _ ≤ ‖star x00 ⬝ᵥ R_vv *ᵥ x11 + star x00 ⬝ᵥ R_ww *ᵥ x11‖ +
-            ‖star x00 ⬝ᵥ R_wv *ᵥ x11‖ + ‖star x00 ⬝ᵥ R_vw *ᵥ x11‖ := by
-          linarith [norm_add_le (star x00 ⬝ᵥ R_vv *ᵥ x11 + star x00 ⬝ᵥ R_ww *ᵥ x11)
-            (star x00 ⬝ᵥ R_wv *ᵥ x11)]
-      _ ≤ ‖star x00 ⬝ᵥ R_vv *ᵥ x11‖ + ‖star x00 ⬝ᵥ R_ww *ᵥ x11‖ +
-            ‖star x00 ⬝ᵥ R_wv *ᵥ x11‖ + ‖star x00 ⬝ᵥ R_vw *ᵥ x11‖ := by
-          linarith [norm_add_le (star x00 ⬝ᵥ R_vv *ᵥ x11) (star x00 ⬝ᵥ R_ww *ᵥ x11)]
+    rw [hsplit]; simp only [Matrix.add_mulVec, dotProduct_add]
+    linarith [norm_add_le (star x00 ⬝ᵥ R_vv *ᵥ x11) (star x00 ⬝ᵥ R_ww *ᵥ x11),
+      norm_add_le (star x00 ⬝ᵥ R_vv *ᵥ x11 + star x00 ⬝ᵥ R_ww *ᵥ x11) (star x00 ⬝ᵥ R_wv *ᵥ x11),
+      norm_add_le (star x00 ⬝ᵥ R_vv *ᵥ x11 + star x00 ⬝ᵥ R_ww *ᵥ x11 +
+        star x00 ⬝ᵥ R_wv *ᵥ x11) (star x00 ⬝ᵥ R_vw *ᵥ x11)]
   have ha00_le : a00 ≤ p00 := by linarith
   have ha11_le : a11 ≤ p01 := by linarith
   have hb00_le : b00 ≤ p10 := by linarith
@@ -462,14 +413,13 @@ and arbitrary local filter vectors `a₀, a₁, b₀, b₁`,
 where `R_N = bipartiteCopies N (C(|u⟩⟨u|))` and `pᵢⱼ = Re ⟨aᵢ ⊗ bⱼ | R_N | aᵢ ⊗ bⱼ⟩`. -/
 theorem QuantumInfo.rankOne_coherence_pow_four_le
     {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [DecidableEq A_in] [Fintype B_in] [DecidableEq B_in]
-    [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
+    [Fintype A_in] [Fintype B_in] [Fintype A_out] [Fintype B_out]
     {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
     {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
     {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsKrausCP (C + S)) (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : A_in × B_in → ℂ}
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
@@ -482,10 +432,11 @@ theorem QuantumInfo.rankOne_coherence_pow_four_le
     let p11 := (star (Matrix.vecKronecker a₁ b₁) ⬝ᵥ R_N *ᵥ Matrix.vecKronecker a₁ b₁).re
     ‖star (Matrix.vecKronecker a₀ b₀) ⬝ᵥ R_N *ᵥ Matrix.vecKronecker a₁ b₁‖ ^ 4 ≤
       p00 * p01 * p10 * p11 := by
+  classical
   intro R_N p00 p01 p10 p11
   set R₁ := C (Matrix.vecMulVec u (star u))
-  have hCN_cp : IsKrausCP (QuantumInfo.localTensorCopies N L M) :=
-    QuantumInfo.isKrausCP_localTensorCopies N hL hM
+  have hCN_cp : IsCPMap (QuantumInfo.localTensorCopies N L M) :=
+    QuantumInfo.isCPMap_localTensorCopies N hL hM
   have hRN_psd : R_N.PosSemidef := by
     rw [show R_N = QuantumInfo.localTensorCopies N L M
         (Matrix.vecMulVec (QuantumInfo.bipartiteVecCopies N u)
@@ -593,14 +544,13 @@ theorem QuantumInfo.rankOne_coherence_pow_four_le
 and unnormalized / zero multiples `c = 0`. -/
 theorem QuantumInfo.rankOne_coherence_pow_four_le_of_smul
     {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [DecidableEq A_in] [Fintype B_in] [DecidableEq B_in]
-    [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
+    [Fintype A_in] [Fintype B_in] [Fintype A_out] [Fintype B_out]
     {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
     {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
     {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsKrausCP (C + S)) (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : A_in × B_in → ℂ}
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))

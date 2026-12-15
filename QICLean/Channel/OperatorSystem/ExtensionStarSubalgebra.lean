@@ -22,7 +22,7 @@ into the ambient matrix algebra.
 
 ## Main results
 
-* `Matrix.IsCPMapDirectSum.comp_isKrausCP`: postcomposition of a completely positive map from a
+* `Matrix.IsCPMapDirectSum.comp_isCPMap`: postcomposition of a completely positive map from a
   direct sum with a Kraus completely positive matrix map preserves complete positivity.
 * `Matrix.exists_cp_extension_of_operatorSystem_directSum_starSubalgebra_range`: an ambient
   extension whose range lies in the prescribed matrix star subalgebra.
@@ -43,11 +43,11 @@ variable {r : ℕ} {d : Fin r → ℕ} {p q : ℕ}
 
 /-- Postcomposing a completely positive map from a direct sum of matrix algebras with a Kraus
 completely positive map preserves complete positivity. -/
-theorem IsCPMapDirectSum.comp_isKrausCP
+theorem IsCPMapDirectSum.comp_isCPMap
     {F : (∀ k : Fin r, Matrix (Fin (d k)) (Fin (d k)) ℂ) →ₗ[ℂ]
       Matrix (Fin p) (Fin p) ℂ}
     {E : Matrix (Fin p) (Fin p) ℂ →ₗ[ℂ] Matrix (Fin q) (Fin q) ℂ}
-    (hF : IsCPMapDirectSum F) (hE : IsKrausCP E) :
+    (hF : IsCPMapDirectSum F) (hE : IsCPMap E) :
     IsCPMapDirectSum (E ∘ₗ F) := by
   intro j X hX
   have hcomp :
@@ -55,7 +55,7 @@ theorem IsCPMapDirectSum.comp_isKrausCP
     ext ⟨a, i⟩ ⟨b, l⟩
     rfl
   rw [hcomp]
-  exact tensorMapId_posSemidef_of_isKrausCP hE (hF j X hX)
+  exact tensorMapId_posSemidef_of_isCPMap hE (hF j X hX)
 
 /-- **Extending cp maps from operator systems, with range in a matrix star subalgebra**
 (Wolf Ch. 1, lines 616--626): if a completely positive map on an operator system in a finite
@@ -75,10 +75,10 @@ theorem exists_cp_extension_of_operatorSystem_directSum_starSubalgebra_range
     (hT : IsCPOnOperatorSystemDirectSum T) (hRange : ∀ x, T x ∈ B) :
     ∃ T' : (∀ k : Fin r, Matrix (Fin (d k)) (Fin (d k)) ℂ) →ₗ[ℂ]
         Matrix (Fin p) (Fin p) ℂ,
-      IsCPMapDirectSum T' ∧ (∀ A, T' A ∈ B) ∧ ∀ x : ↥S, T' x.1 = T x := by
+      IsCPMapDirectSum T' ∧ (∀ A, T' A ∈ B) ∧ ∀ x : ↥S, T' x.val = T x := by
   obtain ⟨F, hFcp, hFext⟩ := exists_cp_extension_of_operatorSystem_directSum hS hT
   obtain ⟨E, hEcptp, hE⟩ := B.exists_krausCPTP_conditionalExpectation
-  refine ⟨E ∘ₗ F, hFcp.comp_isKrausCP hEcptp.isKrausCP, ?_, ?_⟩
+  refine ⟨E ∘ₗ F, hFcp.comp_isCPMap hEcptp.isKrausCP, ?_, ?_⟩
   · exact fun A ↦ hE.range_subset (F A)
   · intro x
     rw [LinearMap.comp_apply, hFext x]
@@ -102,10 +102,10 @@ theorem exists_cp_extension_of_operatorSystem_directSum_starSubalgebra
     {T : ↥S →ₗ[ℂ] ↥B}
     (hT : IsCPOnOperatorSystemDirectSum (B.subtype.toLinearMap ∘ₗ T)) :
     ∃ T' : (∀ k : Fin r, Matrix (Fin (d k)) (Fin (d k)) ℂ) →ₗ[ℂ] ↥B,
-      IsCPMapDirectSum (B.subtype.toLinearMap ∘ₗ T') ∧ ∀ x : ↥S, T' x.1 = T x := by
+      IsCPMapDirectSum (B.subtype.toLinearMap ∘ₗ T') ∧ ∀ x : ↥S, T' x.val = T x := by
   obtain ⟨G, hGcp, hGrange, hGext⟩ :=
     exists_cp_extension_of_operatorSystem_directSum_starSubalgebra_range hS B hT
-      (fun x ↦ (T x).2)
+      (fun x ↦ (T x).property)
   let T' := LinearMap.codRestrict B.toSubalgebra.toSubmodule G hGrange
   refine ⟨T', ?_, ?_⟩
   · have hinclude : B.subtype.toLinearMap ∘ₗ T' = G := by

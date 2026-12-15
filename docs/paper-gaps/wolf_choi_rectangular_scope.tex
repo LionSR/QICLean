@@ -114,7 +114,7 @@ $\C^{d'}\otimes\C^d$ and proves:
         \leanid{choiMatrix_isHermitian_iff_hermiticityPreserving};
 
     \item the complete-positivity equivalence
-        \leanid{isKrausCP_iff_choiMatrix_posSemidef};
+        \leanid{isCPMap_iff_choiMatrix_posSemidef};
 
     \item the unitality equivalence
         \leanid{unital_iff_traceRight_choiMatrix}, obtained from
@@ -139,15 +139,15 @@ the normalization equivalences
 \leanid{kraus_tp_iff_sum_conjTranspose_mul} and
 \leanid{kraus_unital_iff_sum_mul_conjTranspose}. It also proves minimality of
 the Kraus rank through
-\leanid{choiRank_isLeast_hasKrausCard_of_isKrausCP}, the bound
+\leanid{choiRank_isLeast_hasKrausCard_of_isCPMap}, the bound
 \leanid{choiRank_le_mul}, and existence of an orthogonal minimal family
-through \leanid{exists_kraus_orthogonal_of_isKrausCP}. The padded unitary
+through \leanid{exists_kraus_orthogonal_of_isCPMap}. The padded unitary
 freedom is formalized by the dimension-generic declarations
 \leanid{kraus_isometry_freedom_iff} and
 \leanid{kraus_unitary_freedom_iff} in
 \doclink{QICLean/Channel/KrausMap/KrausUnitaryFreedom}.
 
-The complete-positivity predicate is \leanid{IsKrausCP}: the existence of
+The complete-positivity predicate is \leanid{IsCPMap}: the existence of
 rectangular Kraus operators. This is the complete-positivity notion used
 elsewhere in the development, and the Choi equivalence is stated relative to
 it.

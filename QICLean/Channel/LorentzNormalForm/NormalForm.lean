@@ -332,7 +332,7 @@ scalar partial-trace identities are exactly the two clauses of
 `exists_normal_form_generic` above. -/
 theorem exists_normal_form_generic_rect [NeZero d₁] [NeZero d₂]
     (T : Matrix (Fin d₁) (Fin d₁) ℂ →ₗ[ℂ] Matrix (Fin d₂) (Fin d₂) ℂ)
-    (_hCP : IsKrausCP T)
+    (_hCP : IsCPMap T)
     (_hFullRank : (ChoiRectangular.choiMatrix T).PosDef) :
     ∃ (Φ₁ : SLFiltering d₁) (Φ₂ : SLFiltering d₂),
       DoublyStochasticRect (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map) := by

@@ -338,9 +338,9 @@ theorem exists_environment_povm_of_sum_eq_stinespring [NeZero d]
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
     (Tᵢ : Fin n →
       Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
-    (hT : IsKrausCP T)
+    (hT : IsCPMap T)
     (_hTP : IsTracePreservingMap T)
-    (hTᵢ : ∀ i, IsKrausCP (Tᵢ i))
+    (hTᵢ : ∀ i, IsCPMap (Tᵢ i))
     (hsum : ∑ i, Tᵢ i = T)
     (V : Matrix (Fin d' × Fin r) (Fin d) ℂ)
     (hV : ∀ X, T X = Matrix.partialTraceRight (V * X * Vᴴ)) :
@@ -358,9 +358,9 @@ theorem exists_environment_povm_of_sum_eq_stinespring [NeZero d]
     exact hd (by simpa using htrace.symm)⟩
   let C := choiPurificationCoeff V
   have hTchoi : (ChoiRectangular.choiMatrix T).PosSemidef :=
-    (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef T).mp hT
+    (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef T).mp hT
   have hTᵢchoi : ∀ i, (ChoiRectangular.choiMatrix (Tᵢ i)).PosSemidef := fun i =>
-    (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef (Tᵢ i)).mp (hTᵢ i)
+    (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef (Tᵢ i)).mp (hTᵢ i)
   have hC : C * Cᴴ = ChoiRectangular.choiMatrix T := by
     calc
       C * Cᴴ = C * (1 : Matrix (Fin r) (Fin r) ℂ)ᵀ * Cᴴ := by simp
@@ -418,9 +418,9 @@ theorem exists_environment_povm_of_sum_eq_openSystem [NeZero d]
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
     (Tᵢ : Fin n →
       Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
-    (hT : IsKrausCP T)
+    (hT : IsCPMap T)
     (hTP : IsTracePreservingMap T)
-    (hTᵢ : ∀ i, IsKrausCP (Tᵢ i))
+    (hTᵢ : ∀ i, IsCPMap (Tᵢ i))
     (hsum : ∑ i, Tᵢ i = T)
     (U : Matrix (Fin (d * d') × Fin d')
       (Fin d × (Fin d' × Fin d')) ℂ)

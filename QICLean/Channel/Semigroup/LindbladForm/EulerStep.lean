@@ -260,7 +260,7 @@ theorem choi_projected_posSemidef_implies_ccp
         _ = τ - τ * Ω - Ω * τ + Ω * τ * Ω := by rw [← hΩτΩ]
         _ = ChoiJamiolkowski.projectedChoiMatrix L := hproj_expand.symm
     have hφ_cp : IsCPMap φ := by
-      refine (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef φ).2 ?_
+      refine (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef φ).2 ?_
       simpa [ChoiJamiolkowski.IsProjectedChoiPosSemidef, hchoi_phi] using hL_proj
     refine ⟨{ φ := φ, κ := κ, φ_cp := hφ_cp }, ?_⟩
     ext ρ
@@ -446,7 +446,7 @@ theorem cp_semigroup_implies_ccp_generator
       have hgt : (g t).IsHermitian := by
         have hpsd : (g t).PosSemidef := by
           rw [hchoi_eq t]
-          exact (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef
+          exact (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef
             (expSemigroup L t)).1 (hCP t (le_of_lt ht))
         exact hpsd.isHermitian
       have hg0_herm : (g 0).IsHermitian := by

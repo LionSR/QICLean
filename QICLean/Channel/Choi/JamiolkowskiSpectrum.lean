@@ -148,7 +148,7 @@ then for all density operators $\rho_1, \rho_2 \in M_D$,
 The proof constructs $T'(X) = \mathrm{tr}[X]Y$ (the trace-prepare map) and applies
 `Matrix.traceNorm_map_sub_map_le_of_doeblin` (Wolf Theorem 8.17, Eq. (8.82)).
 The Choi domination guarantees, via the rectangular CP/PSD equivalence
-(`ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef`), that $T - \varepsilon T'$ is
+(`ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef`), that $T - \varepsilon T'$ is
 positive, satisfying the hypothesis of Theorem 8.17.
 
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 971–979. -/
@@ -219,8 +219,8 @@ theorem traceNorm_map_sub_map_le_of_choi_domination
       -- hchoi says choi(T) ≥ ((ε:ℂ)/D)(Y⊗1), so the difference is PSD
       exact (Matrix.le_iff.mp hchoi)
     -- Step 4: by rectangular CP/PSD equivalence, T - ε·T' is completely positive
-    have hCP_diff : IsKrausCP (T - (ε : ℂ) • T') :=
-      (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef (T - (ε : ℂ) • T')).mpr hchoi_diff_pos
+    have hCP_diff : IsCPMap (T - (ε : ℂ) • T') :=
+      (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef (T - (ε : ℂ) • T')).mpr hchoi_diff_pos
     -- Hence T - ε·T' preserves PSD (positive map)
     have hpos_diff : IsPositiveMap (T - (ε : ℂ) • T') :=
       hCP_diff.isPositiveMap
@@ -241,13 +241,6 @@ noncomputable section
 namespace Matrix
 
 variable {D : ℕ}
-
-/-- A map with a Kraus representation commutes with the conjugate transpose. -/
-lemma isKrausCP_map_conjTranspose
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsKrausCP T) (X : Matrix (Fin D) (Fin D) ℂ) : T Xᴴ = (T X)ᴴ := by
-  obtain ⟨r, A, hA⟩ := hT
-  simp [hA, Matrix.conjTranspose_sum, Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
 /-- **One-step contraction from a scalar Choi lower bound** (Wolf Eq. (8.86)
 with $Y = \mathbf 1 / d$).
@@ -281,8 +274,8 @@ theorem traceNorm_map_le_of_smul_one_le_choiMatrix [NeZero D]
     ext ⟨a, i⟩ ⟨b, j⟩
     by_cases hab : a = b <;> by_cases hij : i = j <;>
       simp [hY, kroneckerMap_apply, hab, hij, Complex.real_smul, mul_left_comm _ (c : ℂ), hD]
-  have hCP : IsKrausCP S := by
-    rw [ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef, hchoiS]
+  have hCP : IsCPMap S := by
+    rw [ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef, hchoiS]
     exact Matrix.le_iff.mp hc
   have hpos : IsPositiveMap S := hCP.isPositiveMap
   have hscale : ∀ ρ : Matrix (Fin D) (Fin D) ℂ,
@@ -316,7 +309,7 @@ unit disc satisfies $\mu \le 1 - D^2 c$.
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 980–992. -/
 theorem subperipheralModulus_le_of_smul_one_le_choiMatrix
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hCP : IsKrausCP T)
+    (hCP : IsCPMap T)
     (htr : IsTracePreservingMap T) {c : ℝ}
     (hc : c • (1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) ≤
       ChoiRectangular.choiMatrix T) :
@@ -332,9 +325,9 @@ theorem subperipheralModulus_le_of_smul_one_le_choiMatrix
 
 /-- The Choi matrix of a map with a Kraus representation is positive
 semidefinite, in every input dimension. -/
-lemma isKrausCP_choiMatrix_posSemidef
+lemma isCPMap_choiMatrix_posSemidef
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsKrausCP T) : (ChoiRectangular.choiMatrix T).PosSemidef := by
+    (hT : IsCPMap T) : (ChoiRectangular.choiMatrix T).PosSemidef := by
   obtain ⟨r, A, hA⟩ := hT
   exact ChoiRectangular.choiMatrix_of_kraus_posSemidef A T hA
 
@@ -364,11 +357,11 @@ the statement reads $\mu \le 1$.
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 980–992. -/
 theorem subperipheralModulus_le_one_sub_sq_mul_min_eigenvalue
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hCP : IsKrausCP T)
+    (hCP : IsCPMap T)
     (htr : IsTracePreservingMap T) :
     Module.End.subperipheralModulus T ≤
       1 - (D : ℝ) ^ 2 *
-        ⨅ i, (isKrausCP_choiMatrix_posSemidef hCP).isHermitian.eigenvalues i :=
+        ⨅ i, (isCPMap_choiMatrix_posSemidef hCP).isHermitian.eigenvalues i :=
   subperipheralModulus_le_of_smul_one_le_choiMatrix hCP htr
     (IsHermitian.iInf_eigenvalues_smul_one_le _)
 

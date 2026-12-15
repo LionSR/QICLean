@@ -484,7 +484,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{theorem}[All-copy Bell-overlap bound from a Choi witness]
   \label{thm:bell_overlap_choi_witness}
   \lean{QuantumInfo.bellOverlap_separableOperation_le_of_choiWitness}
-  \uses{def:is_kraus_cp, def:rectangular_choi, def:choi_witness, def:maximally_entangled}
+  \uses{def:cp_map, def:rectangular_choi, def:choi_witness, def:maximally_entangled}
   \leanok
   Let $A, B, D, E$ be finite index sets, let $\mathcal{L} \colon \C^{A \times A} \to \C^{D \times D}$ and $\mathcal{M} \colon \C^{B \times B} \to \C^{E \times E}$ be completely positive maps in rectangular Kraus form, and let $\mathcal{C} \colon \C^{(A \times B) \times (A \times B)} \to \C^{(D \times E) \times (D \times E)}$ be a complex-linear map satisfying $\mathcal{C}(X \otimes Y) = \mathcal{L}(X) \otimes \mathcal{M}(Y)$ for all $X, Y$. Suppose $Q$ is a Choi witness for $(J(\mathcal{C}), u)$ at $u \in \C^{A \times B}$, where $J(\mathcal{C})$ is the unnormalized input-first Choi matrix of $\mathcal{C}$ with entries $J(\mathcal{C})_{(i,a),(j,b)} = (\mathcal{C}(E_{ij}))_{ab}$, and let $\rho = c\,\mathcal{C}(\ketbra{u}{u})$ with $c \in \R$ and $c \ge 0$. Then for every $n \in \N$ and every finite shared-index product Kraus operation $\Lambda(\sigma) = \sum_r (K_r \otimes R_r)\sigma(K_r \otimes R_r)^\dagger$ from $n$ party-major copies on $(D^n) \times (E^n)$ to $\C^2 \otimes \C^2$,
   \begin{align}
@@ -502,7 +502,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{theorem}[Finite-copy undistillability from a Choi witness]
   \label{thm:finite_copy_undistillable_choi_witness}
   \lean{QuantumInfo.finiteCopyUndistillable_of_choiWitness}
-  \uses{def:is_kraus_cp, def:rectangular_choi, def:choi_witness, def:finite_copy_distillability}
+  \uses{def:cp_map, def:rectangular_choi, def:choi_witness, def:finite_copy_distillability}
   \leanok
   Let $A, B, D, E$ be finite index sets, let $\mathcal{L} \colon \C^{A \times A} \to \C^{D \times D}$ and $\mathcal{M} \colon \C^{B \times B} \to \C^{E \times E}$ be completely positive maps in rectangular Kraus form, and let $\mathcal{C} \colon \C^{(A \times B) \times (A \times B)} \to \C^{(D \times E) \times (D \times E)}$ be a complex-linear map satisfying $\mathcal{C}(X \otimes Y) = \mathcal{L}(X) \otimes \mathcal{M}(Y)$ for all $X, Y$. If $Q$ is a Choi witness for $(J(\mathcal{C}), u)$ at $u \in \C^{A \times B}$ and $\rho = c\,\mathcal{C}(\ketbra{u}{u})$ with $c \in \R$, $c \ge 0$, and $\rho \ge 0$, then $\rho$ is finite-copy undistillable.
 \end{theorem}

@@ -104,10 +104,10 @@ theorem choiMatrix_transposeDepolarizing_sub_tracePrepare [NeZero d]
   module
 
 private theorem transposeDepolarizing_choi_order [NeZero d] (t : ℝ) (B : Mat) :
-    IsKrausCP (transposeDepolarizing d t - tracePrepareMap B) ↔
+    IsCPMap (transposeDepolarizing d t - tracePrepareMap B) ↔
       (Complex.ofReal (a t) • (1 : Joint) + Complex.ofReal t • swapMatrix d -
         B ⊗ₖ (1 : Mat)).PosSemidef := by
-  rw [ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef,
+  rw [ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef,
     choiMatrix_transposeDepolarizing_sub_tracePrepare]
   set C : Joint := Complex.ofReal (a t) • (1 : Joint) + Complex.ofReal t • swapMatrix d -
       B ⊗ₖ (1 : Mat)
@@ -120,7 +120,7 @@ private theorem transposeDepolarizing_choi_order [NeZero d] (t : ℝ) (B : Mat) 
     exact h.smul (by positivity)
 
 private theorem transposeDepolarizing_cp_trace_caps (hDim : 2 ≤ d) (t : ℝ) (B : Mat)
-    (h : IsKrausCP (transposeDepolarizing d t - tracePrepareMap B)) :
+    (h : IsCPMap (transposeDepolarizing d t - tracePrepareMap B)) :
     B.trace.re ≤ (d : ℝ) * (a t + t) ∧ B.trace.re ≤ (d : ℝ) * (a t - t) := by
   let : NeZero d := ⟨by omega⟩
   let F := swapMatrix d
@@ -165,7 +165,7 @@ private theorem transposeDepolarizing_cp_trace_caps (hDim : 2 ≤ d) (t : ℝ) (
 
 private theorem transposeDepolarizing_cp_scalar_minorant [NeZero d]
     (t c : ℝ) (hc : c ≤ a t - |t|) :
-    IsKrausCP (transposeDepolarizing d t -
+    IsCPMap (transposeDepolarizing d t -
       tracePrepareMap (Complex.ofReal c • (1 : Mat))) := by
   apply (transposeDepolarizing_choi_order _ _).2
   rw [smul_kronecker, one_kronecker_one]
@@ -200,7 +200,7 @@ theorem transposeDepolarizing_isKrausCPTP_iff (hd : 2 ≤ d) (t : ℝ) :
     simp
   constructor
   · intro h
-    have hCP : IsKrausCP (transposeDepolarizing d t - tracePrepareMap (0 : Mat)) := by
+    have hCP : IsCPMap (transposeDepolarizing d t - tracePrepareMap (0 : Mat)) := by
       simpa [hzero] using h.isKrausCP
     obtain ⟨hp, hm⟩ := transposeDepolarizing_cp_trace_caps hd t 0 hCP
     simp only [trace_zero, Complex.zero_re] at hp hm
@@ -239,7 +239,7 @@ scalar matrix, even though arbitrary positive matrices are allowed. -/
 theorem transposeDepolarizing_isGreatest_cp_minorant_trace (hd : 2 ≤ d) (t : ℝ)
     (ht : |t| ≤ a t) :
     IsGreatest {m : ℝ | ∃ B : Mat, B.PosSemidef ∧
-        IsKrausCP (transposeDepolarizing d t - tracePrepareMap B) ∧ m = B.trace.re}
+        IsCPMap (transposeDepolarizing d t - tracePrepareMap B) ∧ m = B.trace.re}
       ((d : ℝ) * (a t - |t|)) := by
   let : NeZero d := ⟨by omega⟩
   refine ⟨⟨Complex.ofReal (a t - |t|) • 1,

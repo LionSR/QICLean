@@ -18,9 +18,8 @@ closed set, by the Choi–Jamiołkowski characterization.
 
 ## Main results
 
-* `IsCPMap.comp` — CP maps are closed under composition
-* `IsCPMap.add` — CP maps are closed under finite sums
-* `IsCPMap.smul_nonneg` — CP maps are closed under nonnegative scalar multiples
+* `isCPMap_of_krausMapLM` — finite-indexed square Kraus maps are CP
+* `isCPMap_smul_id_nonneg` — nonnegative multiples of the identity map are CP
 * `IsCPMap.pow` — CP maps are closed under powers
 * `Finset.isCPMap_sum` — finite sums of CP maps are CP
 * `isClosed_setOf_isCPMap` — in fixed finite dimension, CP maps form a closed set
@@ -41,10 +40,10 @@ private abbrev LM (D : ℕ) :=
 
 section GenericCPClosure
 
-variable {n : Type*} [Fintype n] [DecidableEq n]
+variable {n : Type*} [Fintype n]
 
 /-- Any Kraus map with an arbitrary finite index type is completely positive. -/
-theorem isCPMap_of_krausMapLM {ι : Type*} [Fintype ι]
+theorem isCPMap_of_krausMapLM [DecidableEq n] {ι : Type*} [Fintype ι]
     (K : ι → Matrix n n ℂ) :
     IsCPMap (Kraus.mapLM K) := by
   classical
@@ -61,60 +60,6 @@ theorem isCPMap_of_krausMapLM {ι : Type*} [Fintype ι]
           (fun i : Fin (Fintype.card ι) => K (e.symm i) * X * (K (e.symm i))ᴴ)
           (fun j => by simp))
 
-end GenericCPClosure
-
-section GenericCPClosure
-
-variable {n : Type*} [Fintype n]
-
-/-- The zero map is completely positive. -/
-theorem isCPMap_zero :
-    IsCPMap (0 : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) := by
-  classical
-  refine ⟨0, Fin.elim0, ?_⟩
-  intro X
-  simp
-
-/-- The identity map is completely positive. -/
-theorem isCPMap_id :
-    IsCPMap (LinearMap.id : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) := by
-  classical
-  refine ⟨1, fun _ => (1 : Matrix n n ℂ), ?_⟩
-  intro X
-  simp
-
-/-- Completely positive maps are closed under composition. -/
-theorem IsCPMap.comp
-    {E F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
-    (hE : IsCPMap E) (hF : IsCPMap F) :
-    IsCPMap (E.comp F) := by
-  obtain ⟨r, K, hK⟩ := hE
-  obtain ⟨s, L, hL⟩ := hF
-  classical
-  let M : Fin r × Fin s → Matrix n n ℂ := fun p => K p.1 * L p.2
-  rw [show E.comp F = Kraus.mapLM M by
-    ext X
-    rw [LinearMap.comp_apply, hL, hK, Kraus.mapLM_apply, Kraus.map_apply,
-      Fintype.sum_prod_type]
-    simp [M, Finset.sum_mul, Finset.mul_sum, Matrix.mul_assoc, conjTranspose_mul]]
-  exact isCPMap_of_krausMapLM M
-
-/-- Completely positive maps are closed under addition. -/
-theorem IsCPMap.add
-    {E F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
-    (hE : IsCPMap E) (hF : IsCPMap F) :
-    IsCPMap (E + F) := by
-  obtain ⟨r, K, hK⟩ := hE
-  obtain ⟨s, L, hL⟩ := hF
-  classical
-  let M : Fin r ⊕ Fin s → Matrix n n ℂ := Sum.elim K L
-  rw [show E + F = Kraus.mapLM M by
-    ext X
-    rw [LinearMap.add_apply, hK, hL, Kraus.mapLM_apply, Kraus.map_apply,
-      Fintype.sum_sum_type]
-    simp [M]]
-  exact isCPMap_of_krausMapLM M
-
 /-- A nonnegative scalar multiple of the identity map is completely positive. -/
 theorem isCPMap_smul_id_nonneg {c : ℝ}
     (hc : 0 ≤ c) :
@@ -129,18 +74,6 @@ theorem isCPMap_smul_id_nonneg {c : ℝ}
   have hsqC : (c : ℂ) = (Real.sqrt c : ℂ) * (Real.sqrt c : ℂ) := by
     exact_mod_cast hsqR.symm
   simp [LinearMap.smul_apply, hsqC, mul_assoc]
-
-/-- Completely positive maps are closed under nonnegative scalar multiples. -/
-theorem IsCPMap.smul_nonneg
-    {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
-    (hE : IsCPMap E) {c : ℝ} (hc : 0 ≤ c) :
-    IsCPMap ((c : ℂ) • E) := by
-  rw [← show
-      (((c : ℂ) • (LinearMap.id : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ)).comp E)
-        = (c : ℂ) • E by
-    ext X
-    simp [LinearMap.comp_apply]]
-  exact (isCPMap_smul_id_nonneg (n := n) hc).comp hE
 
 /-- Completely positive maps are closed under powers. -/
 theorem IsCPMap.pow
@@ -158,15 +91,15 @@ theorem IsCPMap.pow
 
 /-- Finite sums of completely positive maps are completely positive. -/
 theorem Finset.isCPMap_sum
-    {ι : Type*}
+    {m ι : Type*}
     (s : Finset ι)
-    (E : ι → Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ)
+    (E : ι → Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ)
     (hE : ∀ i ∈ s, IsCPMap (E i)) :
     IsCPMap (s.sum E) := by
   classical
   induction s using Finset.induction_on with
   | empty =>
-      simpa using isCPMap_zero (n := n)
+      simpa using isCPMap_zero (n := n) (m := m)
   | @insert a s ha ih =>
       rw [Finset.sum_insert ha]
       exact (hE a (Finset.mem_insert_self a s)).add <|
@@ -212,8 +145,8 @@ theorem isClosed_setOf_isCPMap [NeZero D] :
   have hset : {T : MatrixCLM (Fin D) | IsCPMap T.toLinearMap}
       = {T | (ChoiJamiolkowski.choiCLM (D := D) T).PosSemidef} := by
     ext T
-    change IsKrausCP T.toLinearMap ↔ (ChoiRectangular.choiMatrix T.toLinearMap).PosSemidef
-    exact ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef T.toLinearMap
+    change IsCPMap T.toLinearMap ↔ (ChoiRectangular.choiMatrix T.toLinearMap).PosSemidef
+    exact ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef T.toLinearMap
   rw [hset]
   exact isClosed_setOfPred_posSemidef.preimage
     ((ChoiJamiolkowski.choiCLM (D := D)).continuous)

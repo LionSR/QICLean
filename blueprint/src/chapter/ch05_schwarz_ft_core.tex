@@ -62,7 +62,7 @@ maps.
 
 \begin{theorem}[Kadison--Schwarz inequality]\label{thm:kadison_schwarz}
     \lean{KadisonSchwarz.kadison_schwarz}
-    \lean{IsKrausCP.kadison_schwarz_of_map_one_eq_one}
+    \lean{IsCPMap.kadison_schwarz_of_map_one_eq_one}
     \leanok
     \uses{def:unital_kraus}
     Let $E(X) = \sum_i K_i X K_i^\dagger$ be a \emph{unital}
@@ -104,7 +104,7 @@ maps.
 
 \begin{theorem}[Operator-norm contraction of a unital Kraus map]
     \label{thm:unital_kraus_operator_norm_contraction}
-    \lean{IsKrausCP.norm_apply_le_of_map_one_eq_one}
+    \lean{IsCPMap.norm_apply_le_of_map_one_eq_one}
     \leanok
     \uses{def:kraus_map, def:unital_kraus}
     Let $E:\MN{D}\to\MN{D}$ be a Kraus map satisfying $E(\Id)=\Id$.
@@ -137,7 +137,7 @@ maps.
 
 \begin{theorem}[Eigenvalue bound for a unital Kraus map]
     \label{thm:unital_kraus_eigenvalue_bound}
-    \lean{IsKrausCP.eigenvalue_norm_le_one_of_map_one_eq_one}
+    \lean{IsCPMap.eigenvalue_norm_le_one_of_map_one_eq_one}
     \leanok
     \uses{def:kraus_map, def:unital_kraus}
     Let $E:\MN{D}\to\MN{D}$ be a Kraus map satisfying $E(\Id)=\Id$.

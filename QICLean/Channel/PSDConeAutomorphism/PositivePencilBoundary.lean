@@ -201,7 +201,7 @@ private theorem exists_channel_choiRank_lt_on_supported_line
     simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
       Complex.coe_smul]
   have hChannel : IsChannel (F + (t : ℂ) • K) := by
-    refine ⟨(ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef _).mpr ?_, hTP _⟩
+    refine ⟨(ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).mpr ?_, hTP _⟩
     rw [hChoi]
     exact hPSD.mul_mul_conjTranspose_same V
   refine ⟨t, ht, hChannel, ?_⟩

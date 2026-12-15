@@ -21,31 +21,25 @@ dimensions.
 
 ## Main declarations
 
-* `IsKrausCP`: a completely positive map in rectangular Kraus form.
-* `isKrausCP_iff_isCPMap`: the rectangular and square CP predicates agree for
-  square maps.
 * `IsKrausCPTP`: a trace-preserving completely positive map in rectangular
   Kraus form.
-* `IsKrausCPTP.isKrausCP`: a trace-preserving Kraus map is a Kraus CP map.
-* `IsKrausCP.kadison_schwarz_of_map_one_eq_one`: a unital rectangular Kraus
-  map satisfies the Kadison--Schwarz inequality.
-* `IsKrausCP.traceAdjointMap`: the trace adjoint of a Kraus CP map is Kraus CP.
+* `IsKrausCPTP.isKrausCP`: a trace-preserving Kraus map is completely positive.
+* `IsCPMap.kadison_schwarz_of_map_one_eq_one`: a unital rectangular completely
+  positive map satisfies the Kadison--Schwarz inequality.
 * `IsKrausCPTP.trace_map`: a map satisfying `IsKrausCPTP` preserves trace.
 * `IsKrausCPTP.traceAdjointMap_one`: the trace adjoint of a Kraus CPTP map is unital.
-* `isKrausCPTP_of_isKrausCP_trace_preserving`: a Kraus CP map that preserves
+* `isKrausCPTP_of_isKrausCP_trace_preserving`: a completely positive map that preserves
   trace is Kraus CPTP.
 * `IsKrausCPTP.map_posSemidef`: a map satisfying `IsKrausCPTP` preserves
   positive semidefiniteness.
-* `IsKrausCP.add`: sums of rectangular Kraus CP maps are Kraus CP.
 * `isKrausCPTP_id`: the identity map is trace-preserving completely positive.
 * `isKrausCPTP_of_singleKraus`: conjugation by an isometry is trace-preserving
   completely positive.
 * `singleKrausMap`: the linear map `X ↦ V X V†` associated with one rectangular
   matrix `V`.
-* `singleKrausMap_isKrausCP`: a single-Kraus map is completely positive.
+* `singleKrausMap_isCPMap`: a single-Kraus map is completely positive.
 * `singleKrausMap_isKrausCPTP`: an isometric single-Kraus map is trace-preserving
   completely positive.
-* `isKrausCP_comp`: composition preserves complete positivity.
 * `isKrausCPTP_comp`: composition preserves the trace-preserving completely
   positive property.
 * `Matrix.equivReindexMap_isKrausCPTP`: reindexing by an equivalence is
@@ -54,7 +48,7 @@ dimensions.
   `QICLean.Algebra.Matrix.MatrixReindex`.
 * `Matrix.rectangularKrausMap_isKrausCPTP`: any finite Kraus family resolving
   the identity defines a trace-preserving completely positive map.
-* `Matrix.rectangularKrausMap_isKrausCP`: any finite rectangular Kraus family
+* `Matrix.rectangularKrausMap_isCPMap`: any finite rectangular Kraus family
   defines a completely positive map.
 * `Matrix.controlledKrausMap_sameBlock_apply`: the action on each diagonal
   summand of an orthogonally controlled Kraus map.
@@ -72,7 +66,7 @@ dimensions.
   trace-preserving completely positive map.
   The map `Matrix.preparationMap` itself is defined in
   `QICLean.Algebra.PartialTrace`.
-* `Matrix.preparationMap_isKrausCP`: adjoining a positive semidefinite matrix is
+* `Matrix.preparationMap_isCPMap`: adjoining a positive semidefinite matrix is
   completely positive.
 * `Matrix.preparationKraus`: the explicit Kraus family for state preparation.
 * `Matrix.rectangularKrausMap_preparationKraus_eq`: the Kraus action of state
@@ -80,13 +74,6 @@ dimensions.
 -/
 
 open scoped Matrix BigOperators ComplexOrder
-
-/-- For maps between the same matrix algebra, rectangular Kraus complete
-positivity is exactly the existing square-map predicate `IsCPMap`. -/
-theorem isKrausCP_iff_isCPMap
-    {α : Type*} [Fintype α] [DecidableEq α]
-    {S : Matrix α α ℂ →ₗ[ℂ] Matrix α α ℂ} : IsKrausCP S ↔ IsCPMap S :=
-  Iff.rfl
 
 /-- A **trace-preserving completely positive map** in Kraus form
 `S(X) = ∑ᵢ Aᵢ X Aᵢ†` with `∑ᵢ Aᵢ† Aᵢ = I`; rectangular Kraus operators
@@ -103,7 +90,7 @@ def IsKrausCPTP {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [Deci
 forgetting the resolution-of-identity condition. -/
 theorem IsKrausCPTP.isKrausCP
     {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsKrausCPTP S) : IsKrausCP S := by
+    {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsKrausCPTP S) : IsCPMap S := by
   obtain ⟨r, A, hA, _⟩ := hS
   exact ⟨r, A, hA⟩
 
@@ -113,10 +100,10 @@ Kadison--Schwarz inequality.
 This is the dimension-changing counterpart of the usual Kraus
 Kadison--Schwarz inequality. It supplies the Schwarz condition used in
 Wolf--Perez-Garcia, arXiv:1005.4545, source line 306. -/
-theorem IsKrausCP.kadison_schwarz_of_map_one_eq_one
+theorem IsCPMap.kadison_schwarz_of_map_one_eq_one
     {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
     {E : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ}
-    (hE : IsKrausCP E) (hOne : E 1 = 1) (X : Matrix α α ℂ) :
+    (hE : IsCPMap E) (hOne : E 1 = 1) (X : Matrix α α ℂ) :
     (E (Xᴴ * X) - (E X)ᴴ * E X).PosSemidef := by
   obtain ⟨r, K, hK⟩ := hE
   have hUnital : ∑ i, K i * (K i)ᴴ = (1 : Matrix β β ℂ) := by
@@ -162,27 +149,7 @@ theorem IsKrausCP.kadison_schwarz_of_map_one_eq_one
   exact Matrix.posSemidef_sum _ fun i _ ↦
     Matrix.posSemidef_conjTranspose_mul_self _
 
-/-- The trace adjoint of a completely positive map in rectangular Kraus form
-is completely positive. A Kraus family `A i` for the original map gives the
-conjugate-transposed Kraus family `(A i)ᴴ` for its trace adjoint. -/
-theorem IsKrausCP.traceAdjointMap
-    {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsKrausCP S) :
-    IsKrausCP (Matrix.traceAdjointMap S) := by
-  obtain ⟨r, A, hA⟩ := hS
-  refine ⟨r, fun i ↦ (A i)ᴴ, ?_⟩
-  intro X
-  apply Matrix.ext_iff_trace_mul_right.mpr
-  intro Y
-  rw [Matrix.trace_traceAdjointMap_mul, hA]
-  rw [Matrix.mul_sum, Matrix.trace_sum, Matrix.sum_mul, Matrix.trace_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [Matrix.conjTranspose_conjTranspose]
-  simpa only [Matrix.mul_assoc] using
-    Matrix.trace_mul_cycle (X * A i) Y (A i)ᴴ
-
-/-- A completely positive map in rectangular Kraus form sends positive
+/-- A trace-preserving completely positive map sends positive
 semidefinite matrices to positive semidefinite matrices. -/
 theorem IsKrausCPTP.map_posSemidef
     {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
@@ -214,11 +181,11 @@ theorem IsKrausCPTP.traceAdjointMap_one
   intro X
   simpa only [Matrix.trace_traceAdjointMap_mul, Matrix.one_mul] using hS.trace_map X
 
-/-- A completely positive Kraus map that preserves the matrix trace is
+/-- A completely positive map that preserves the matrix trace is
 trace-preserving completely positive. -/
 theorem isKrausCPTP_of_isKrausCP_trace_preserving
     {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsKrausCP S)
+    {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsCPMap S)
     (htrace : IsTracePreservingMap S) : IsKrausCPTP S := by
   obtain ⟨r, A, hA⟩ := hS
   refine ⟨r, A, hA, ?_⟩
@@ -235,35 +202,6 @@ theorem isKrausCPTP_of_isKrausCP_trace_preserving
       exact (Matrix.trace_mul_cycle (A i) X (A i)ᴴ).symm
     _ = Matrix.trace (S X) := by rw [hA X, Matrix.trace_sum]
     _ = Matrix.trace X := htrace X
-
-/-- The sum of two completely positive maps in rectangular Kraus form is
-completely positive.  This is the dimension-changing counterpart of
-`IsCPMap.add`; concatenating the two rectangular Kraus families makes the
-codomain dimensions explicit. -/
-theorem IsKrausCP.add
-    {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    {S T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ}
-    (hS : IsKrausCP S) (hT : IsKrausCP T) : IsKrausCP (S + T) := by
-  obtain ⟨r, A, hA⟩ := hS
-  obtain ⟨s, B, hB⟩ := hT
-  refine ⟨r + s, Fin.append A B, ?_⟩
-  intro X
-  rw [LinearMap.add_apply, hA X, hB X, Fin.sum_univ_add]
-  simp
-
-/-- A nonnegative real multiple of a rectangular Kraus map is completely positive. -/
-theorem IsKrausCP.nonneg_smul
-    {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsKrausCP T)
-    {c : ℝ} (hc : 0 ≤ c) : IsKrausCP ((c : ℂ) • T) := by
-  obtain ⟨r, K, hK⟩ := hT
-  refine ⟨r, (fun i => (Real.sqrt c : ℂ) • K i), ?_⟩
-  intro X
-  rw [LinearMap.smul_apply, hK, Finset.smul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  simp only [Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, Matrix.smul_mul,
-    Matrix.mul_smul, smul_smul, ← Complex.ofReal_mul, Real.mul_self_sqrt hc]
 
 /-- The identity map is trace-preserving completely positive; the single Kraus
 operator is the identity matrix. -/
@@ -300,9 +238,9 @@ noncomputable def singleKrausMap {α β : Type*} [Fintype α] [Fintype β]
   rfl
 
 /-- Conjugation by one rectangular matrix is completely positive. -/
-theorem singleKrausMap_isKrausCP {α β : Type*}
-    [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    (V : Matrix β α ℂ) : IsKrausCP (singleKrausMap V) := by
+theorem singleKrausMap_isCPMap {α β : Type*}
+    [Fintype α] [Fintype β]
+    (V : Matrix β α ℂ) : IsCPMap (singleKrausMap V) := by
   refine ⟨1, fun _ ↦ V, ?_⟩
   intro X
   simp
@@ -347,25 +285,6 @@ theorem isKrausCPTP_comp {α β γ : Type*} [Fintype α] [DecidableEq α] [Finty
         = (B j)ᴴ * ((∑ i : Fin r, (A i)ᴴ * A i) * B j) := by
       simp only [Matrix.sum_mul, Matrix.mul_sum, Matrix.mul_assoc]
     rw [step, hA_tp, Matrix.one_mul]
-
-/-- Composition preserves complete positivity for rectangular Kraus maps. -/
-theorem isKrausCP_comp {α β γ : Type*} [Fintype α] [DecidableEq α] [Fintype β]
-    [DecidableEq β] [Fintype γ] [DecidableEq γ]
-    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ}
-    {S : Matrix β β ℂ →ₗ[ℂ] Matrix γ γ ℂ}
-    (hT : IsKrausCP T) (hS : IsKrausCP S) : IsKrausCP (S ∘ₗ T) := by
-  obtain ⟨r, A, hA_form⟩ := hS
-  obtain ⟨s, B, hB_form⟩ := hT
-  refine ⟨r * s, fun k ↦ A (finProdFinEquiv.symm k).1 *
-    B (finProdFinEquiv.symm k).2, ?_⟩
-  intro X
-  rw [LinearMap.comp_apply, hB_form X, hA_form,
-    ← finProdFinEquiv.sum_comp (fun k ↦ (A (finProdFinEquiv.symm k).1 *
-      B (finProdFinEquiv.symm k).2) * X *
-      (A (finProdFinEquiv.symm k).1 * B (finProdFinEquiv.symm k).2)ᴴ)]
-  simp only [Equiv.symm_apply_apply, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
 namespace Matrix
 
@@ -456,10 +375,9 @@ theorem rectangularKrausMap_isKrausCPTP
 
 /-- Every finite rectangular Kraus family defines a completely positive map;
 no resolution-of-identity condition is required. -/
-theorem rectangularKrausMap_isKrausCP
-    {κ α β : Type*} [Fintype κ] [Fintype α] [DecidableEq α]
-    [Fintype β] [DecidableEq β] (A : κ → Matrix β α ℂ) :
-    IsKrausCP (rectangularKrausMap A) := by
+theorem rectangularKrausMap_isCPMap
+    {κ α β : Type*} [Fintype κ] [Fintype α] (A : κ → Matrix β α ℂ) :
+    IsCPMap (rectangularKrausMap A) := by
   let e := Fintype.equivFin κ
   refine ⟨Fintype.card κ, fun i ↦ A (e.symm i), ?_⟩
   intro X
@@ -894,12 +812,12 @@ theorem rectangularKrausMap_preparationKraus_eq
 
 /-- Adjoining a positive-semidefinite matrix is completely positive, without
 any normalization assumption on the matrix being adjoined. -/
-theorem preparationMap_isKrausCP
+theorem preparationMap_isCPMap
     {α β : Type*} [Fintype α] [DecidableEq α]
     [Fintype β] [DecidableEq β] (ρ : Matrix β β ℂ) (hρ : ρ.PosSemidef) :
-    IsKrausCP (preparationMap (α := α) ρ) := by
+    IsCPMap (preparationMap (α := α) ρ) := by
   rw [← rectangularKrausMap_preparationKraus_eq ρ hρ]
-  exact rectangularKrausMap_isKrausCP _
+  exact rectangularKrausMap_isCPMap _
 
 private theorem preparationKraus_sum_conjTranspose_mul
     {α β : Type*} [Fintype α] [DecidableEq α]

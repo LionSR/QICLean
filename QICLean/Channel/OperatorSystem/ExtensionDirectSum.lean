@@ -133,8 +133,8 @@ noncomputable def tensorMapIdSubDirectSum
     (T : ↥S →ₗ[ℂ] Matrix (Fin p) (Fin p) ℂ) {j : ℕ}
     (X : ↥(tensorSubmoduleDirectSum S j)) : Matrix (Fin p × Fin j) (Fin p × Fin j) ℂ :=
   fun p₁ p₂ =>
-    T ⟨fun k => Matrix.bipartiteSlice (X.1 k) p₁.2 p₂.2,
-      mem_tensorSubmoduleDirectSum_iff.mp X.2 p₁.2 p₂.2⟩ p₁.1 p₂.1
+    T ⟨fun k => Matrix.bipartiteSlice (X.val k) p₁.2 p₂.2,
+      mem_tensorSubmoduleDirectSum_iff.mp X.property p₁.2 p₂.2⟩ p₁.1 p₂.1
 
 /-- **`T` is completely positive on the operator system `S`** of a direct sum of matrix
 algebras (Wolf Ch. 1, line 622, generalized from `Matrix.IsCPOnOperatorSystem`): entrywise
@@ -142,7 +142,7 @@ algebras (Wolf Ch. 1, line 622, generalized from `Matrix.IsCPOnOperatorSystem`):
 def IsCPOnOperatorSystemDirectSum
     {S : Submodule ℂ (∀ k : Fin r, Matrix (Fin (d k)) (Fin (d k)) ℂ)}
     (T : ↥S →ₗ[ℂ] Matrix (Fin p) (Fin p) ℂ) : Prop :=
-  ∀ j : ℕ, ∀ X : ↥(tensorSubmoduleDirectSum S j), (∀ k, (X.1 k).PosSemidef) →
+  ∀ j : ℕ, ∀ X : ↥(tensorSubmoduleDirectSum S j), (∀ k, (X.val k).PosSemidef) →
     (tensorMapIdSubDirectSum T X).PosSemidef
 
 /-- `T ⊗ id_j` for a linear map defined on the whole direct sum algebra. -/
@@ -323,7 +323,7 @@ noncomputable def directSumSubmoduleEquiv
 theorem directSumSubmoduleEquiv_apply_coe
     (S : Submodule ℂ (∀ k : Fin r, Matrix (Fin (d k)) (Fin (d k)) ℂ)) (x : ↥S) :
     ((directSumSubmoduleEquiv S x : ↥(S.map directSumEmbedFin)) :
-        Matrix (Fin (∑ k, d k)) (Fin (∑ k, d k)) ℂ) = directSumEmbedFin x.1 :=
+        Matrix (Fin (∑ k, d k)) (Fin (∑ k, d k)) ℂ) = directSumEmbedFin x.val :=
   rfl
 
 /-- Complete positivity on the direct-sum operator system transports to complete positivity of
@@ -334,24 +334,24 @@ theorem isCPOnOperatorSystem_transport
     IsCPOnOperatorSystem (T ∘ₗ (directSumSubmoduleEquiv S).symm.toLinearMap) := by
   intro j Y hY
   have hmem : ∀ i l : Fin j, (fun k => Matrix.bipartiteSlice
-      (directSumCompressFinLevel j Y.1 k) i l) ∈ S ∧
+      (directSumCompressFinLevel j Y.val k) i l) ∈ S ∧
       directSumEmbedFin (fun k => Matrix.bipartiteSlice
-        (directSumCompressFinLevel j Y.1 k) i l) = Matrix.bipartiteSlice Y.1 i l := by
+        (directSumCompressFinLevel j Y.val k) i l) = Matrix.bipartiteSlice Y.val i l := by
     intro i l
-    obtain ⟨w, hw, hweq⟩ := Submodule.mem_map.mp (mem_tensorSubmodule_iff.mp Y.2 i l)
+    obtain ⟨w, hw, hweq⟩ := Submodule.mem_map.mp (mem_tensorSubmodule_iff.mp Y.property i l)
     have hcomp : (fun k => Matrix.bipartiteSlice
-        (directSumCompressFinLevel j Y.1 k) i l) = w := by
+        (directSumCompressFinLevel j Y.val k) i l) = w := by
       funext k
       rw [bipartiteSlice_directSumCompressFinLevel, ← hweq, directSumCompressFin_directSumEmbedFin]
     rw [hcomp]; exact ⟨hw, hweq⟩
   set X : ↥(tensorSubmoduleDirectSum S j) :=
-    ⟨fun k => directSumCompressFinLevel j Y.1 k, fun i l => (hmem i l).1⟩ with hXdef
-  have hXPSD : ∀ k, (X.1 k).PosSemidef := fun k =>
+    ⟨fun k => directSumCompressFinLevel j Y.val k, fun i l => (hmem i l).1⟩ with hXdef
+  have hXPSD : ∀ k, (X.val k).PosSemidef := fun k =>
     hY.submatrix (fun a : Fin (d k) × Fin j => directSumLevelEquiv j ⟨k, a⟩)
   have key := hT j X hXPSD
   have heq : ∀ i₂ l₂ : Fin j, (directSumSubmoduleEquiv S).symm
-      ⟨Matrix.bipartiteSlice Y.1 i₂ l₂, mem_tensorSubmodule_iff.mp Y.2 i₂ l₂⟩ =
-      ⟨fun k => Matrix.bipartiteSlice (X.1 k) i₂ l₂, X.2 i₂ l₂⟩ := by
+      ⟨Matrix.bipartiteSlice Y.val i₂ l₂, mem_tensorSubmodule_iff.mp Y.property i₂ l₂⟩ =
+      ⟨fun k => Matrix.bipartiteSlice (X.val k) i₂ l₂, X.property i₂ l₂⟩ := by
     intro i₂ l₂
     apply (directSumSubmoduleEquiv S).injective
     rw [LinearEquiv.apply_symm_apply]
@@ -361,8 +361,8 @@ theorem isCPOnOperatorSystem_transport
   convert key using 1
   ext ⟨i₁, i₂⟩ ⟨l₁, l₂⟩
   change T ((directSumSubmoduleEquiv S).symm.toLinearMap
-      ⟨Matrix.bipartiteSlice Y.1 i₂ l₂, mem_tensorSubmodule_iff.mp Y.2 i₂ l₂⟩) i₁ l₁ =
-    T ⟨fun k => Matrix.bipartiteSlice (X.1 k) i₂ l₂, X.2 i₂ l₂⟩ i₁ l₁
+      ⟨Matrix.bipartiteSlice Y.val i₂ l₂, mem_tensorSubmodule_iff.mp Y.property i₂ l₂⟩) i₁ l₁ =
+    T ⟨fun k => Matrix.bipartiteSlice (X.val k) i₂ l₂, X.property i₂ l₂⟩ i₁ l₁
   rw [LinearEquiv.coe_toLinearMap, heq i₂ l₂]
 
 /-! ### The extension theorem -/
@@ -381,7 +381,7 @@ theorem exists_cp_extension_of_operatorSystem_directSum [NeZero (∑ k, d k)] [N
     (hS : IsOperatorSystemDirectSum S) {T : ↥S →ₗ[ℂ] Matrix (Fin p) (Fin p) ℂ}
     (hT : IsCPOnOperatorSystemDirectSum T) :
     ∃ T' : (∀ k : Fin r, Matrix (Fin (d k)) (Fin (d k)) ℂ) →ₗ[ℂ] Matrix (Fin p) (Fin p) ℂ,
-      IsCPMapDirectSum T' ∧ ∀ x : ↥S, T' x.1 = T x := by
+      IsCPMapDirectSum T' ∧ ∀ x : ↥S, T' x.val = T x := by
   obtain ⟨T'', hT''cp, hT''eq⟩ := exists_cp_extension_of_operatorSystem
     (isOperatorSystem_map_directSumEmbedFin hS) (isCPOnOperatorSystem_transport hT)
   refine ⟨T'' ∘ₗ directSumEmbedFin, ?_, ?_⟩
@@ -392,7 +392,7 @@ theorem exists_cp_extension_of_operatorSystem_directSum [NeZero (∑ k, d k)] [N
       rw [tensorMapIdDirectSum, Matrix.tensorMapId_apply, LinearMap.comp_apply,
         bipartiteSlice_directSumEmbedFinLevel]
     rw [hcompose]
-    exact tensorMapId_posSemidef_of_isKrausCP hT''cp
+    exact tensorMapId_posSemidef_of_isCPMap hT''cp
       ((directSumEmbedFinLevel_posSemidef_iff j X).mpr hX)
   · intro x
     have key := hT''eq (directSumSubmoduleEquiv S x)

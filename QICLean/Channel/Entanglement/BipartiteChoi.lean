@@ -42,8 +42,8 @@ that `Matrix.IsSeparable`, `Matrix.IsPPT`, and `Matrix.IsDecomposableWitness` ap
 
 ## Main results
 
-* `QuantumInfo.bipartiteChoi_posSemidef_iff_isKrausCP`,
-  `QuantumInfo.bipartiteChoiFin_posSemidef_iff_isKrausCP` — complete positivity iff PSD Choi.
+* `QuantumInfo.bipartiteChoi_posSemidef_iff_isCPMap`,
+  `QuantumInfo.bipartiteChoiFin_posSemidef_iff_isCPMap` — complete positivity iff PSD Choi.
 * `QuantumInfo.trace_mul_map_eq_trace_bipartiteTensor_mul_bipartiteChoi` — exact trace duality
   `tr(O · Φ(ρ)) = tr((O ⊠ ρᵀ) · E_Φ)` (CDKL Eq. (8)).
 * `QuantumInfo.trace_partialTransposeRight_mul_map_eq` — partial-transpose trace duality
@@ -265,12 +265,13 @@ theorem bipartiteChoiLinearEquiv_symm_apply {A B Aout Bout : Type*}
   refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
   simp [bipartiteChoiEquiv, mul_comm]
 
-theorem bipartiteChoi_posSemidef_iff_isKrausCP {A B Aout Bout : Type*}
+theorem bipartiteChoi_posSemidef_iff_isCPMap {A B Aout Bout : Type*}
     [Fintype A] [Fintype B] [DecidableEq A] [DecidableEq B]
-    [Fintype Aout] [Fintype Bout] [DecidableEq Aout] [DecidableEq Bout]
+    [Fintype Aout] [Fintype Bout]
     (Φ : Matrix (A × B) (A × B) ℂ →ₗ[ℂ] Matrix (Aout × Bout) (Aout × Bout) ℂ) :
-    (bipartiteChoi Φ).PosSemidef ↔ IsKrausCP Φ := by
-  rw [Matrix.isKrausCP_iff_rectangularChoi_posSemidef]
+    (bipartiteChoi Φ).PosSemidef ↔ IsCPMap Φ := by
+  classical
+  rw [Matrix.isCPMap_iff_rectangularChoi_posSemidef]
   change ((Matrix.rectangularChoi Φ).submatrix (bipartiteChoiEquiv A B Aout Bout).symm
     (bipartiteChoiEquiv A B Aout Bout).symm).PosSemidef ↔ _
   exact Matrix.posSemidef_submatrix_equiv (bipartiteChoiEquiv A B Aout Bout).symm
@@ -357,11 +358,11 @@ theorem bipartiteChoiFin_eq_submatrix {dA dB dAout dBout : ℕ}
         (Equiv.prodCongr finProdFinEquiv.symm finProdFinEquiv.symm)
         (Equiv.prodCongr finProdFinEquiv.symm finProdFinEquiv.symm) := rfl
 
-theorem bipartiteChoiFin_posSemidef_iff_isKrausCP {dA dB dAout dBout : ℕ}
+theorem bipartiteChoiFin_posSemidef_iff_isCPMap {dA dB dAout dBout : ℕ}
     (Φ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ →ₗ[ℂ]
       Matrix (Fin dAout × Fin dBout) (Fin dAout × Fin dBout) ℂ) :
-    (bipartiteChoiFin Φ).PosSemidef ↔ IsKrausCP Φ := by
-  rw [← bipartiteChoi_posSemidef_iff_isKrausCP, bipartiteChoiFin_eq_submatrix]
+    (bipartiteChoiFin Φ).PosSemidef ↔ IsCPMap Φ := by
+  rw [← bipartiteChoi_posSemidef_iff_isCPMap, bipartiteChoiFin_eq_submatrix]
   exact Matrix.posSemidef_submatrix_equiv
     (Equiv.prodCongr finProdFinEquiv.symm finProdFinEquiv.symm)
 

@@ -1192,7 +1192,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \lean{Wolf.exists_normal_form_generic_rect}
     \leanok
     \uses{def:sl_filtering, def:doubly_stochastic_rect,
-    thm:exists_normal_form_generic_tau, def:choi_matrix_rect, def:is_kraus_cp}
+    thm:exists_normal_form_generic_tau, def:choi_matrix_rect, def:cp_map}
     Let $T : \MN{d_1} \to \MN{d_2}$ be a completely positive map whose
     Choi matrix is positive-definite (equivalently, $T$ has full Kraus
     rank). Then there exist SL-filterings $\Phi_{1}$ on $\MN{d_1}$ and
@@ -2230,9 +2230,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \label{thm:wolf_positive_det_small_kraus_rank}
     \lean{channelDet_nonneg_of_two_kraus,
         channelDet_nonneg_of_hasKrausRankLE_two,
-        IsKrausCP.channelDet_nonneg_of_choiRank_le_two}
+        IsCPMap.channelDet_nonneg_of_choiRank_le_two}
     \leanok
-    \uses{def:is_kraus_cp, def:kraus_rank_rect, def:channel_det}
+    \uses{def:cp_map, def:kraus_rank_rect, def:channel_det}
     Let $T:\MN{d}\to\MN{d}$ be a completely positive linear map with
     Kraus rank at most two. Then
     \begin{align}

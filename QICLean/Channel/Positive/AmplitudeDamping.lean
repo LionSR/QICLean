@@ -438,9 +438,9 @@ theorem eq_zero_of_le_all_amplitudeDamping_density_outputs
 /-- No nonzero positive trace-and-prepare map can be subtracted from amplitude damping
 in completely positive order. In particular there is no positive CP-order Doeblin
 minorization, as in arXiv:2605.00157, Appendix A, Example 5. -/
-theorem not_isKrausCP_amplitudeDamping_sub_tracePrepare
+theorem not_isCPMap_amplitudeDamping_sub_tracePrepare
     {r : ℝ} (hr : 0 < r) (hr₁ : r ≤ 1) {B : M₂} (hB : B.PosSemidef) (hB₀ : B ≠ 0) :
-    ¬ IsKrausCP (amplitudeDamping r - tracePrepareMap B) := by
+    ¬ IsCPMap (amplitudeDamping r - tracePrepareMap B) := by
   intro hCP
   apply hB₀ (eq_zero_of_le_all_amplitudeDamping_density_outputs hr hr₁ hB ?_)
   intro ρ hρ

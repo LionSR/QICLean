@@ -88,11 +88,11 @@ private theorem traceNorm_four_branch_bound {n : Type*} [Fintype n] [DecidableEq
 
 private theorem localTensorCopies_reverse_block
     {A B A' B' : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
-    [Fintype A'] [DecidableEq A'] [Fintype B'] [DecidableEq B']
+    [Finite A'] [Finite B']
     {L : Matrix A A ℂ →ₗ[ℂ] Matrix A' A' ℂ} {M : Matrix B B ℂ →ₗ[ℂ] Matrix B' B' ℂ}
     {C S : Matrix (A × B) (A × B) ℂ →ₗ[ℂ] Matrix (A' × B') (A' × B') ℂ}
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsKrausCP (C + S)) (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : A × B → ℂ} (hu : C (vecMulVec u (star u)) = S (vecMulVec u (star u)))
     (N : ℕ) {v w : (Fin N → A) × (Fin N → B) → ℂ}
@@ -100,6 +100,9 @@ private theorem localTensorCopies_reverse_block
     let C_N := QuantumInfo.localTensorCopies N L M
     (fromBlocks (C_N (vecMulVec w (star w))) (C_N (vecMulVec v (star w)))
       (C_N (vecMulVec w (star v))) (C_N (vecMulVec v (star v)))).PosSemidef := by
+  classical
+  let := Fintype.ofFinite A'
+  let := Fintype.ofFinite B'
   intro C_N
   let eIn := Equiv.arrowProdEquivProdArrow (Fin N) (fun _ => A) (fun _ => B)
   let eOut := Equiv.arrowProdEquivProdArrow (Fin N) (fun _ => A') (fun _ => B')
@@ -127,12 +130,12 @@ private theorem localTensorCopies_reverse_block
   exact hrev
 
 private theorem traceNorm_four_term_of_split
-    {A B A' B' : Type*} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    {A B A' B' : Type*} [Fintype A] [Fintype B]
     [Fintype A'] [DecidableEq A'] [Fintype B'] [DecidableEq B']
     (L_N : Matrix A A ℂ →ₗ[ℂ] Matrix A' A' ℂ)
     (M_N : Matrix B B ℂ →ₗ[ℂ] Matrix B' B' ℂ)
     (C_N : Matrix (A × B) (A × B) ℂ →ₗ[ℂ] Matrix (A' × B') (A' × B') ℂ)
-    (hLN_cp : IsKrausCP L_N) (hMN_cp : IsKrausCP M_N) (hCN_cp : IsKrausCP C_N)
+    (hLN_cp : IsCPMap L_N) (hMN_cp : IsCPMap M_N) (hCN_cp : IsCPMap C_N)
     (u_N : A × B → ℂ) (R_N : Matrix (A' × B') (A' × B') ℂ)
     (hR_N_eq : R_N = C_N (vecMulVec u_N (star u_N)))
     (hpull : ∀ (a : Matrix A' A' ℂ) (b : Matrix B' B' ℂ) (x y : A × B → ℂ),
@@ -158,13 +161,13 @@ private theorem traceNorm_four_term_of_split
   let F₁ : Matrix B B ℂ :=
     Matrix.traceAdjointMap M_N ((b₁ᴴ * b₁))
   have hE₀ : E₀.PosSemidef :=
-    hLN_cp.traceAdjointMap_isKrausCP.map_posSemidef (Matrix.posSemidef_conjTranspose_mul_self a₀)
+    hLN_cp.traceAdjointMap.map_posSemidef (Matrix.posSemidef_conjTranspose_mul_self a₀)
   have hE₁ : E₁.PosSemidef :=
-    hLN_cp.traceAdjointMap_isKrausCP.map_posSemidef (Matrix.posSemidef_conjTranspose_mul_self a₁)
+    hLN_cp.traceAdjointMap.map_posSemidef (Matrix.posSemidef_conjTranspose_mul_self a₁)
   have hF₀ : F₀.PosSemidef :=
-    hMN_cp.traceAdjointMap_isKrausCP.map_posSemidef (Matrix.posSemidef_conjTranspose_mul_self b₀)
+    hMN_cp.traceAdjointMap.map_posSemidef (Matrix.posSemidef_conjTranspose_mul_self b₀)
   have hF₁ : F₁.PosSemidef :=
-    hMN_cp.traceAdjointMap_isKrausCP.map_posSemidef (Matrix.posSemidef_conjTranspose_mul_self b₁)
+    hMN_cp.traceAdjointMap.map_posSemidef (Matrix.posSemidef_conjTranspose_mul_self b₁)
   obtain ⟨v, w, hvw, hcross, hdiff⟩ :=
     Matrix.exists_twoForms_bipartite_split hE₀ hE₁ u_N ![F₀, F₁]
       (fun j => by fin_cases j <;> assumption)
@@ -299,15 +302,15 @@ private theorem traceNorm_four_term_of_split
 No nonsingularity or nonzero-population assumption is required. -/
 theorem QuantumInfo.traceNorm_coherence_four_term_le
     {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [DecidableEq A_in] [Fintype B_in] [DecidableEq B_in]
+    [Fintype A_in] [Fintype B_in]
     [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
     {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
     {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
     {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ]
       Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsKrausCP (C + S)) (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : A_in × B_in → ℂ}
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
@@ -321,14 +324,15 @@ theorem QuantumInfo.traceNorm_coherence_four_term_le
     let p11 := ((Matrix.kronecker a₁ b₁) * R_N * (Matrix.kronecker a₁ b₁)ᴴ).trace.re
     Matrix.traceNorm ((a₀ ⊗ₖ b₀) * R_N * (a₁ ⊗ₖ b₁)ᴴ) ≤
       Real.sqrt (p00 * p01) + Real.sqrt (p10 * p11) + 2 * Real.sqrt (p01 * p10) := by
+  classical
   intro R_N p00 p01 p10 p11
   let L_N := Matrix.piTensorMap (fun _ : Fin N => L)
   let M_N := Matrix.piTensorMap (fun _ : Fin N => M)
   let C_N := QuantumInfo.localTensorCopies N L M
   let u_N := QuantumInfo.bipartiteVecCopies N u
-  have hCN_cp : IsKrausCP C_N := QuantumInfo.isKrausCP_localTensorCopies N hL hM
-  have hLN_cp : IsKrausCP L_N := Matrix.isKrausCP_piTensorMap (fun _ => hL)
-  have hMN_cp : IsKrausCP M_N := Matrix.isKrausCP_piTensorMap (fun _ => hM)
+  have hCN_cp : IsCPMap C_N := QuantumInfo.isCPMap_localTensorCopies N hL hM
+  have hLN_cp : IsCPMap L_N := Matrix.isCPMap_piTensorMap (fun _ => hL)
+  have hMN_cp : IsCPMap M_N := Matrix.isCPMap_piTensorMap (fun _ => hM)
   have hR_N_eq : R_N = C_N (Matrix.vecMulVec u_N (star u_N)) :=
     (QuantumInfo.localTensorCopies_vecMulVec_eq_bipartiteCopies N L M C hC u).symm
   have hpull : ∀ (a : Matrix (Fin N → A_out) (Fin N → A_out) ℂ)
@@ -348,14 +352,14 @@ theorem QuantumInfo.traceNorm_coherence_four_term_le
 The proof amplifies the four-term estimate, without excluding zero populations. -/
 theorem QuantumInfo.traceNorm_coherence_pow_four_le
     {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [DecidableEq A_in] [Fintype B_in] [DecidableEq B_in]
+    [Fintype A_in] [Fintype B_in]
     [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
     {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
     {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
     {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsKrausCP (C + S)) (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : A_in × B_in → ℂ}
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
@@ -369,6 +373,7 @@ theorem QuantumInfo.traceNorm_coherence_pow_four_le
     let p11 := ((Matrix.kronecker a₁ b₁) * R_N * (Matrix.kronecker a₁ b₁)ᴴ).trace.re
     Matrix.traceNorm ((a₀ ⊗ₖ b₀) * R_N * (a₁ ⊗ₖ b₁)ᴴ) ^ 4 ≤
       p00 * p01 * p10 * p11 := by
+  classical
   intro R_N p00 p01 p10 p11
   have hR : (C (Matrix.vecMulVec u (star u))).PosSemidef := by
     have hp := (hadd.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star u)).smul
@@ -391,14 +396,14 @@ theorem QuantumInfo.traceNorm_coherence_pow_four_le
 /-- The sharp bound is homogeneous in the input state, including the zero multiple. -/
 theorem QuantumInfo.traceNorm_coherence_pow_four_le_of_smul
     {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [DecidableEq A_in] [Fintype B_in] [DecidableEq B_in]
+    [Fintype A_in] [Fintype B_in]
     [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
     {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
     {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
     {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsKrausCP (C + S)) (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : A_in × B_in → ℂ}
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
@@ -415,6 +420,7 @@ theorem QuantumInfo.traceNorm_coherence_pow_four_le_of_smul
     let p11 := ((Matrix.kronecker a₁ b₁) * R_N * (Matrix.kronecker a₁ b₁)ᴴ).trace.re
     Matrix.traceNorm ((a₀ ⊗ₖ b₀) * R_N * (a₁ ⊗ₖ b₁)ᴴ) ^ 4 ≤
       p00 * p01 * p10 * p11 := by
+  classical
   intro R_N p00 p01 p10 p11
   have hbase := QuantumInfo.traceNorm_coherence_pow_four_le hL hM hC hadd hsub hcop hu
     N a₀ a₁ b₀ b₁
@@ -449,14 +455,14 @@ private theorem trace_sqrt_sandwich {β : Type*} [Fintype β]
 multiple of the locally generated state. This includes normalized states and zero filters. -/
 theorem QuantumInfo.psdFilter_traceNorm_coherence_pow_four_le
     {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [DecidableEq A_in] [Fintype B_in] [DecidableEq B_in]
+    [Fintype A_in] [Fintype B_in]
     [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
     {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
     {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
     {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsKrausCP (C + S)) (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : A_in × B_in → ℂ}
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
@@ -495,14 +501,14 @@ theorem QuantumInfo.psdFilter_traceNorm_coherence_pow_four_le
 The nested real square roots are the nonnegative fourth root of the population product. -/
 theorem QuantumInfo.psdFilter_traceNorm_coherence_le
     {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [DecidableEq A_in] [Fintype B_in] [DecidableEq B_in]
+    [Fintype A_in] [Fintype B_in]
     [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
     {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
     {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
     {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsKrausCP (C + S)) (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : A_in × B_in → ℂ}
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))

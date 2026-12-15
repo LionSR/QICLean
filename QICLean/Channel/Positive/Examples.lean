@@ -172,7 +172,7 @@ semidefinite. -/
 theorem reductionMap_one_isCompletelyCopositiveMap [NeZero D] :
     IsCompletelyCopositiveMap (reductionMap D 1) := by
   rw [IsCompletelyCopositiveMap]
-  refine (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef _).mpr ?_
+  refine (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).mpr ?_
   change (ChoiRectangular.choiMatrix
     ((reductionMap D 1).comp (transposeLinearMapComplex (Fin D)))).PosSemidef
   rw [ChoiJamiolkowski.choiMatrix_reductionMap_one_comp_transpose]

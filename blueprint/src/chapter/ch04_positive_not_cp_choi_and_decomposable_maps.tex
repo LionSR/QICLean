@@ -1310,28 +1310,26 @@ Theorem~\ref{thm:yamagami_cardinal_cyclic}.
 
 \begin{theorem}[Atomic positive maps are indecomposable]
     \label{thm:atomic_implies_indecomposable}
-    \lean{IsKrausCP.isNPositiveMap,
-        IsCompletelyCopositiveMap.isNCopositiveMap,
+    \lean{IsCompletelyCopositiveMap.isNCopositiveMap,
         IsAtomicPositiveMap.isIndecomposablePositiveMap}
     \leanok
-    \uses{def:is_kraus_cp, def:decomposable_positive_map, def:k_positive_map,
-        def:atomic_positive_map}
-    Every completely positive map $\Phi\colon\MN{d}\to\MN{d'}$ is $k$-positive
-    and every completely copositive map is $k$-copositive for every $k\in\N$.
-    In particular, every atomic positive map is indecomposable.
+    \uses{def:cp_map, def:decomposable_positive_map, def:k_positive_map,
+        def:atomic_positive_map, thm:cp_implies_k_positive}
+    Every completely copositive map $\Phi\colon\MN{d}\to\MN{d'}$ is
+    $k$-copositive for every $k\in\N$. In particular, every atomic positive
+    map is indecomposable.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:kraus_cp_tensor_id}
-    If $\Phi$ admits a Kraus representation, then $(\Phi\otimes\id_k)(X)\ge0$
-    for every $X\ge0$ by Theorem~\ref{thm:kraus_cp_tensor_id}, so $\Phi$ is
-    $k$-positive. Applying this to $\Phi\circ\theta$ shows that every
-    completely copositive map is $k$-copositive. Setting $k=2$, any
-    decomposition $\Phi=\Phi_{\mathrm{cp}}+\Phi_{\mathrm{ccp}}$ into a
-    completely positive map and a completely copositive map is a sum of a
-    $2$-positive map and a $2$-copositive map; an atomic positive map is
-    therefore indecomposable.
+    \uses{thm:cp_implies_k_positive}
+    Every completely positive map is $k$-positive by
+    Theorem~\ref{thm:cp_implies_k_positive}. Applying this to
+    $\Phi\circ\theta$ shows that every completely copositive map is
+    $k$-copositive. Setting $k=2$, any decomposition
+    $\Phi=\Phi_{\mathrm{cp}}+\Phi_{\mathrm{ccp}}$ into a completely positive
+    map and a completely copositive map is a sum of a $2$-positive map and a
+    $2$-copositive map; an atomic positive map is therefore indecomposable.
 \end{proof}
 
 \begin{theorem}[Schmidt-number witness criterion for atomicity]

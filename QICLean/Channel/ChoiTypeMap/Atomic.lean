@@ -37,7 +37,7 @@ full parameter range \(d \ge 3\), \(1 \le n \le d - 2\).
 
 ## Main results
 
-* `IsKrausCP.isNPositiveMap`,
+* `IsCPMap.isNPositiveMap`,
   `IsCompletelyCopositiveMap.isNCopositiveMap` -- completely positive and
   completely copositive maps are \(k\)-positive and \(k\)-copositive for
   every \(k\).
@@ -93,27 +93,17 @@ def IsAtomicPositiveMap {n m : Type*}
     ¬ ∃ E₁ E₂ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ,
       Is2PositiveMap E₁ ∧ Is2CopositiveMap E₂ ∧ E = E₁ + E₂
 
-/-- A completely positive map in rectangular Kraus form is \(k\)-positive for
-every \(k\). -/
-theorem IsKrausCP.isNPositiveMap {n m : Type*} [Fintype n] [DecidableEq n]
-    [Fintype m] [DecidableEq m]
-    {E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ} (hE : IsKrausCP E) (k : ℕ) :
-    IsNPositiveMap k E :=
-  fun _ hX ↦ Matrix.tensorMapId_posSemidef_of_isKrausCP hE hX
-
 /-- A completely copositive map is \(k\)-copositive for every \(k\). -/
-theorem IsCompletelyCopositiveMap.isNCopositiveMap {n m : Type*}
-    [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
+theorem IsCompletelyCopositiveMap.isNCopositiveMap {n m : Type*} [Fintype n]
     {E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ}
     (hE : IsCompletelyCopositiveMap E) (k : ℕ) :
     IsNCopositiveMap k E := by
   unfold IsNCopositiveMap
-  exact IsKrausCP.isNPositiveMap hE k
+  exact IsCPMap.isNPositiveMap hE k
 
 /-- Every atomic positive map is indecomposable: completely positive maps are
 \(2\)-positive and completely copositive maps are \(2\)-copositive. -/
-theorem IsAtomicPositiveMap.isIndecomposablePositiveMap {n m : Type*}
-    [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
+theorem IsAtomicPositiveMap.isIndecomposablePositiveMap {n m : Type*} [Fintype n]
     {E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ} (hE : IsAtomicPositiveMap E) :
     IsIndecomposablePositiveMap E := by
   refine ⟨hE.1, fun ⟨Ecp, Eccp, hcp, hccp, hsum⟩ ↦ ?_⟩

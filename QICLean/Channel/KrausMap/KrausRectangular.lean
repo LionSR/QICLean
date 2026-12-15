@@ -17,14 +17,14 @@ lines 229–273, for a linear map `T : M_d(ℂ) → M_{d'}(ℂ)`:
 
 * **existence**: `T` is completely positive iff it admits a Kraus
   representation `T(A) = Σⱼ Kⱼ A Kⱼ†` with `Kⱼ : d' × d` (this is the
-  complete-positivity clause `ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef`);
+  complete-positivity clause `ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef`);
 * **normalization** (`kraus_tp_iff_sum_conjTranspose_mul`,
   `kraus_unital_iff_sum_mul_conjTranspose`): `T` is trace preserving iff
   `Σⱼ Kⱼ†Kⱼ = 𝟙`, and unital iff `Σⱼ KⱼKⱼ† = 𝟙`;
-* **Kraus rank** (`choiRank_isLeast_hasKrausCard_of_isKrausCP`,
+* **Kraus rank** (`choiRank_isLeast_hasKrausCard_of_isCPMap`,
   `choiRank_le_mul`): the minimal number of Kraus operators is
   `r = rank(τ) ≤ d·d'`, where `τ` is the Choi matrix;
-* **orthogonality** (`exists_kraus_orthogonal_of_isKrausCP`): there is a
+* **orthogonality** (`exists_kraus_orthogonal_of_isCPMap`): there is a
   representation with `r = rank(τ)` Hilbert–Schmidt orthogonal Kraus
   operators (`tr[Kᵢ†Kⱼ] ∝ δᵢⱼ`).
 
@@ -69,9 +69,9 @@ theorem choiRank_le_mul
 /-- **Kraus rank** (Wolf, Theorem 2.1 item 2): the minimal number of
 rectangular Kraus operators of a completely positive map is the rank of its
 Choi matrix, `r = rank(τ)`. -/
-theorem choiRank_isLeast_hasKrausCard_of_isKrausCP
+theorem choiRank_isLeast_hasKrausCard_of_isCPMap
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hT : IsKrausCP T) :
+    (hT : IsCPMap T) :
     IsLeast {r : ℕ | Channel.HasKrausCard T r} (Channel.choiRank T) :=
   ⟨Channel.hasKrausCard_choiRank_of_cp hT,
    fun _r hr => Channel.choiRank_le_of_hasKrausCard hr⟩
@@ -80,9 +80,9 @@ theorem choiRank_isLeast_hasKrausCard_of_isKrausCP
 completely positive map admits a representation with `r = rank(τ)`
 Hilbert–Schmidt orthogonal Kraus operators, `tr[Kᵢ†Kⱼ] ∝ δᵢⱼ`; the
 off-diagonal traces vanish and the diagonal traces are nonzero. -/
-theorem exists_kraus_orthogonal_of_isKrausCP [NeZero d]
+theorem exists_kraus_orthogonal_of_isCPMap [NeZero d]
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hT : IsKrausCP T) :
+    (hT : IsCPMap T) :
     ∃ K : Fin (Channel.choiRank T) → Matrix (Fin d') (Fin d) ℂ,
       (∀ X, T X = ∑ i : Fin (Channel.choiRank T), K i * X * (K i)ᴴ) ∧
       (∀ i j : Fin (Channel.choiRank T), i ≠ j → ((K i)ᴴ * K j).trace = 0) ∧
@@ -91,7 +91,7 @@ theorem exists_kraus_orthogonal_of_isKrausCP [NeZero d]
   have hdpos : 0 < d := Nat.pos_of_ne_zero (NeZero.ne d)
   have hdne : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
   have hτpsd : (choiMatrix T).PosSemidef :=
-    (isKrausCP_iff_choiMatrix_posSemidef (T := T)).mp hT
+    (isCPMap_iff_choiMatrix_posSemidef (T := T)).mp hT
   let hτ : (choiMatrix T).IsHermitian := hτpsd.1
   let v : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0} → (Fin d' × Fin d) → ℂ :=
     fun i p => ((Real.sqrt (hτ.eigenvalues i.val) : ℂ)) * hτ.eigenvectorUnitary p i.val

@@ -23,8 +23,8 @@ The general rectangular Choi correspondence (`ChoiRectangular.choiMatrix`) lives
 `QICLean/Channel/Choi/Rectangular.lean`. This module provides the square
 `projectedChoiMatrix`, `ChoiJamiolkowski.choiMatrix_id`, the Choi matrix of
 transposition (`choiMatrix_transposeLinearMapComplex_eq_swap`), and the
-rectangular CP decomposition (`ChoiRectangular.exists_four_isKrausCP_complexCombination`,
-`ChoiRectangular.exists_two_isKrausCP_realCombination_of_hermiticityPreserving`).
+rectangular CP decomposition (`ChoiRectangular.exists_four_isCPMap_complexCombination`,
+`ChoiRectangular.exists_two_isCPMap_realCombination_of_hermiticityPreserving`).
 
 ## Design notes
 
@@ -235,7 +235,7 @@ theorem transposeLinearMapComplex_not_isCPMap {D : ℕ} (hD : 2 ≤ D) :
   have hDpos : 0 < D := lt_of_lt_of_le (by norm_num) hD
   let : NeZero D := ⟨Nat.ne_of_gt hDpos⟩
   have hpsd : (choiMatrix (Matrix.transposeLinearMapComplex (Fin D))).PosSemidef :=
-    (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef
+    (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef
       (Matrix.transposeLinearMapComplex (Fin D))).mp hcp
   have hpsd₂ : (((1 / (D : ℂ)) • Matrix.swapMatrix 2)).PosSemidef := by
     have hsub := hpsd.submatrix
@@ -283,16 +283,16 @@ correspondence produces the four completely positive maps.
 
 ### Main results
 
-* `ChoiRectangular.exists_four_isKrausCP_complexCombination` — every linear map
+* `ChoiRectangular.exists_four_isCPMap_complexCombination` — every linear map
   `M_d(ℂ) → M_{d'}(ℂ)` is a complex linear combination of four completely
   positive maps.
-* `ChoiRectangular.exists_two_isKrausCP_realCombination_of_hermiticityPreserving`
+* `ChoiRectangular.exists_two_isCPMap_realCombination_of_hermiticityPreserving`
   — a Hermitian map is a real linear combination of two completely positive
   maps.
 
 ### Implementation notes
 
-Complete positivity is the rectangular Kraus predicate `IsKrausCP`, the notion
+Complete positivity is the rectangular Kraus predicate `IsCPMap`, the notion
 used in the complete-positivity clause of Wolf Proposition 2.1 and in
 Wolf Theorem 2.1. No hypothesis is placed on the dimensions: for `d = 0` the
 input algebra has a single element and every linear map out of it vanishes, so
@@ -320,11 +320,6 @@ namespace ChoiRectangular
 
 variable {d d' : ℕ}
 
-/-- The zero map is completely positive: the empty Kraus family represents it. -/
-private theorem isKrausCP_zero :
-    IsKrausCP (0 : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :=
-  ⟨0, Fin.elim0, by simp⟩
-
 /-- Over the zero-dimensional input algebra there is only the zero map. -/
 private theorem eq_zero_of_isEmpty
     (T : Matrix (Fin 0) (Fin 0) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) : T = 0 := by
@@ -338,22 +333,22 @@ four completely positive maps.
 
 Wolf, Chapter 2, Proposition 2.2, first sentence;
 `Notes/WolfNoteTexSource/ch02_representations.tex`, lines 130–135. -/
-theorem exists_four_isKrausCP_complexCombination
+theorem exists_four_isCPMap_complexCombination
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
     ∃ (c : Fin 4 → ℂ)
       (S : Fin 4 → (Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)),
-      (∀ k, IsKrausCP (S k)) ∧ T = ∑ k, c k • S k := by
+      (∀ k, IsCPMap (S k)) ∧ T = ∑ k, c k • S k := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · exact ⟨0, 0, fun _ => isKrausCP_zero, by simp [eq_zero_of_isEmpty T]⟩
+  · exact ⟨0, 0, fun _ => isCPMap_zero, by simp [eq_zero_of_isEmpty T]⟩
   have : NeZero d := ⟨hd.ne'⟩
   obtain ⟨H₁, H₂, hH₁, hH₂, hsplit⟩ :=
     Matrix.exists_isHermitian_eq_add_smul_I (choiMatrix T)
   obtain ⟨P₁, N₁, hP₁, hN₁, hH₁eq⟩ := hH₁.exists_eq_sub_posSemidef
   obtain ⟨P₂, N₂, hP₂, hN₂, hH₂eq⟩ := hH₂.exists_eq_sub_posSemidef
-  obtain ⟨S₁, hS₁cp, hS₁⟩ := exists_isKrausCP_of_posSemidef hP₁
-  obtain ⟨S₂, hS₂cp, hS₂⟩ := exists_isKrausCP_of_posSemidef hN₁
-  obtain ⟨S₃, hS₃cp, hS₃⟩ := exists_isKrausCP_of_posSemidef hP₂
-  obtain ⟨S₄, hS₄cp, hS₄⟩ := exists_isKrausCP_of_posSemidef hN₂
+  obtain ⟨S₁, hS₁cp, hS₁⟩ := exists_isCPMap_of_posSemidef hP₁
+  obtain ⟨S₂, hS₂cp, hS₂⟩ := exists_isCPMap_of_posSemidef hN₁
+  obtain ⟨S₃, hS₃cp, hS₃⟩ := exists_isCPMap_of_posSemidef hP₂
+  obtain ⟨S₄, hS₄cp, hS₄⟩ := exists_isCPMap_of_posSemidef hN₂
   refine ⟨![1, -1, Complex.I, -Complex.I], ![S₁, S₂, S₃, S₄], ?_,
     choiMatrix_injective ?_⟩
   · intro k
@@ -373,20 +368,20 @@ completely positive maps.
 
 Wolf, Chapter 2, Proposition 2.2, second sentence;
 `Notes/WolfNoteTexSource/ch02_representations.tex`, lines 132–134. -/
-theorem exists_two_isKrausCP_realCombination_of_hermiticityPreserving
+theorem exists_two_isCPMap_realCombination_of_hermiticityPreserving
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
     (hT : ∀ B : Matrix (Fin d) (Fin d) ℂ, T (Bᴴ) = (T B)ᴴ) :
     ∃ (c : Fin 2 → ℝ)
       (S : Fin 2 → (Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)),
-      (∀ k, IsKrausCP (S k)) ∧ T = ∑ k, (c k : ℂ) • S k := by
+      (∀ k, IsCPMap (S k)) ∧ T = ∑ k, (c k : ℂ) • S k := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · exact ⟨0, 0, fun _ => isKrausCP_zero, by simp [eq_zero_of_isEmpty T]⟩
+  · exact ⟨0, 0, fun _ => isCPMap_zero, by simp [eq_zero_of_isEmpty T]⟩
   have : NeZero d := ⟨hd.ne'⟩
   have hherm : (choiMatrix T).IsHermitian :=
     (choiMatrix_isHermitian_iff_hermiticityPreserving T).mpr hT
   obtain ⟨P, N, hP, hN, hsplit⟩ := hherm.exists_eq_sub_posSemidef
-  obtain ⟨S₁, hS₁cp, hS₁⟩ := exists_isKrausCP_of_posSemidef hP
-  obtain ⟨S₂, hS₂cp, hS₂⟩ := exists_isKrausCP_of_posSemidef hN
+  obtain ⟨S₁, hS₁cp, hS₁⟩ := exists_isCPMap_of_posSemidef hP
+  obtain ⟨S₂, hS₂cp, hS₂⟩ := exists_isCPMap_of_posSemidef hN
   refine ⟨![1, -1], ![S₁, S₂], ?_, choiMatrix_injective ?_⟩
   · intro k
     fin_cases k

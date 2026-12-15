@@ -109,8 +109,8 @@ theorem rightFactorConditionalExpectation_isKrausCPTP [NeZero m] :
   exact isKrausCPTP_comp hPrepareTrace hReindexOut
 
 /-- The normalized partial-trace expectation is completely positive. -/
-theorem rightFactorConditionalExpectation_isKrausCP [NeZero m] :
-    IsKrausCP (rightFactorConditionalExpectation (m := m) (d := d)) :=
+theorem rightFactorConditionalExpectation_isCPMap [NeZero m] :
+    IsCPMap (rightFactorConditionalExpectation (m := m) (d := d)) :=
   rightFactorConditionalExpectation_isKrausCPTP.isKrausCP
 
 /-- The unital star subalgebra `1_m ⊗ M_d(ℂ)` inside
@@ -177,7 +177,7 @@ theorem rightFactorConditionalExpectation_isConditionalExpectation [NeZero m] :
       (rightFactorConditionalExpectation (m := m) (d := d))
       (rightFactorStarSubalgebra (m := m) (d := d)) where
   positive :=
-    (isKrausCP_iff_isCPMap.mp rightFactorConditionalExpectation_isKrausCP).isPositiveMap
+    rightFactorConditionalExpectation_isCPMap.isPositiveMap
   idempotent := rightFactorConditionalExpectation_idempotent
   unital := rightFactorConditionalExpectation_unital
   range_subset := rightFactorConditionalExpectation_range_subset

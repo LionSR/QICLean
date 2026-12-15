@@ -17,7 +17,7 @@ identity.
 
 * `isKrausCPTP_sum_comp_singleKrausMap_of_starProjectionResolution`
 * `isKrausCPTP_sum_comp_singleKrausMap_of_projectiveResolution`
-* `isKrausCP_sum_comp_singleKrausMap`
+* `isCPMap_sum_comp_singleKrausMap`
 * `trace_sum_comp_singleKrausMap_of_starProjections`
 -/
 
@@ -26,13 +26,12 @@ open scoped Matrix BigOperators
 /-- Compressing by finitely many matrices, applying completely positive maps,
 and summing gives a completely positive map. No completeness or orthogonality
 condition on the compressing matrices is required. -/
-theorem isKrausCP_sum_comp_singleKrausMap
-    {ι α β : Type*} [Fintype ι] [Fintype α] [DecidableEq α]
-    [Fintype β] [DecidableEq β]
+theorem isCPMap_sum_comp_singleKrausMap
+    {ι α β : Type*} [Fintype ι] [Fintype α]
     (P : ι → Matrix α α ℂ)
     (S : ι → Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ)
-    (hS : ∀ i, IsKrausCP (S i)) :
-    IsKrausCP (∑ i, S i ∘ₗ singleKrausMap (P i)) := by
+    (hS : ∀ i, IsCPMap (S i)) :
+    IsCPMap (∑ i, S i ∘ₗ singleKrausMap (P i)) := by
   classical
   choose r A hA using hS
   let B : (Σ i, Fin (r i)) → Matrix β α ℂ :=
@@ -52,7 +51,7 @@ theorem isKrausCP_sum_comp_singleKrausMap
     apply Finset.sum_congr rfl
     intro a _
     simp only [B, Matrix.conjTranspose_mul, Matrix.mul_assoc]]
-  exact Matrix.rectangularKrausMap_isKrausCP B
+  exact Matrix.rectangularKrausMap_isCPMap B
 
 /-- The projector-controlled sum of trace-preserving completely positive maps
 preserves precisely the trace selected by the sum of the projections. The
@@ -111,7 +110,7 @@ theorem isKrausCPTP_sum_comp_singleKrausMap_of_starProjectionResolution
     (hS : ∀ i, IsKrausCPTP (S i)) :
     IsKrausCPTP (∑ i, S i ∘ₗ singleKrausMap (P i)) := by
   refine isKrausCPTP_of_isKrausCP_trace_preserving
-    (isKrausCP_sum_comp_singleKrausMap P S fun i ↦ (hS i).isKrausCP) fun X ↦ ?_
+    (isCPMap_sum_comp_singleKrausMap P S fun i ↦ (hS i).isKrausCP) fun X ↦ ?_
   rw [trace_sum_comp_singleKrausMap_of_starProjections P S hP hS X, hPsum,
     Matrix.one_mul]
 

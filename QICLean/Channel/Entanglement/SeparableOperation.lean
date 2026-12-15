@@ -97,11 +97,11 @@ theorem map_kronecker (S : SeparableOperation A B Aout Bout)
     (ρ : Matrix (A × B) (A × B) ℂ) : (id A B).map ρ = ρ := by
   simp [id, map_single]
 
+omit [Fintype Aout] [Fintype Bout] in
 /-- Complete positivity does not require any normalization hypothesis. -/
-theorem isKrausCP_map [DecidableEq A] [DecidableEq B]
-    [DecidableEq Aout] [DecidableEq Bout] (S : SeparableOperation A B Aout Bout) :
-    IsKrausCP S.map :=
-  Matrix.rectangularKrausMap_isKrausCP S.toKrausFamily.op
+theorem isCPMap_map (S : SeparableOperation A B Aout Bout) :
+    IsCPMap S.map :=
+  Matrix.rectangularKrausMap_isCPMap S.toKrausFamily.op
 
 variable [DecidableEq A] [DecidableEq B]
 

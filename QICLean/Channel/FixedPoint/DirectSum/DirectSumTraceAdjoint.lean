@@ -213,6 +213,7 @@ theorem IsTracePreservingDirectSumMap.directSumTraceAdjointMap_one
     _ = ∑ i, (B i).trace := hT B
     _ = ∑ i, ((1 : ∀ i, Matrix (n i) (n i) ℂ) i * B i).trace := by simp
 
+omit [(i : ι) → DecidableEq (n i)] [(j : κ) → DecidableEq (m j)] in
 /-- The trace adjoint of a completely positive map between finite sums of
 full matrix algebras is completely positive.
 
@@ -225,7 +226,8 @@ theorem IsKrausDirectSumMap.directSumTraceAdjointMap
       (∀ j, Matrix (m j) (m j) ℂ)}
     (hT : IsKrausDirectSumMap T) :
     IsKrausDirectSumMap (Matrix.directSumTraceAdjointMap T) := by
+  classical
   rw [IsKrausDirectSumMap, ← traceAdjointMap_directSumExtension]
-  exact IsKrausCP.traceAdjointMap (S := directSumExtension T) hT
+  exact IsCPMap.traceAdjointMap (S := directSumExtension T) hT
 
 end Matrix

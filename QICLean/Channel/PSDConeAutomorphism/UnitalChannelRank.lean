@@ -109,7 +109,7 @@ theorem choiRank_le_comp_of_unital {D : ℕ}
     simp [choiRank, hleft, hright]
   let : NeZero D := ⟨hD⟩
   have hGChoi : (ChoiRectangular.choiMatrix G).PosSemidef :=
-    (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef (T := G)).mp hG
+    (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef (T := G)).mp hG
   have hFCPTP : IsKrausCPTP F :=
     isKrausCPTP_of_isKrausCP_trace_preserving hF.cp hF.tp
   have hAmp := Matrix.tensorMapIdLM_isKrausCPTP (δ := Fin D) hFCPTP

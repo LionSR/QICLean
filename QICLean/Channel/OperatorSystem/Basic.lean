@@ -38,7 +38,7 @@ property of a `Submodule ℂ` rather than as a separate structure, so that
 duplication.
 
 Complete positivity of a map `T : S →ₗ[ℂ] M_n(ℂ)` is stated at every level `k`,
-generalizing `IsCPMap`/`IsKrausCP` (`QICLean/Channel/Basic.lean`) from maps
+generalizing `IsCPMap` (`QICLean/Channel/Basic.lean`) from maps
 defined on all of `M_m(ℂ)` to maps defined only on `S`. Level `k` inputs are
 represented as bipartite matrices `X : M_m(ℂ) ⊗ M_k(ℂ)` (indexed by
 `Fin m × Fin k`, following `Matrix.bipartiteSlice`/`Matrix.tensorMapId` from
@@ -120,14 +120,15 @@ noncomputable def tensorMapIdSub {S : Submodule ℂ (Matrix (Fin m) (Fin m) ℂ)
     (T : ↥S →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ) {k : ℕ}
     (X : ↥(tensorSubmodule S k)) :
     Matrix (Fin n × Fin k) (Fin n × Fin k) ℂ :=
-  fun p q => T ⟨Matrix.bipartiteSlice X.1 p.2 q.2, mem_tensorSubmodule_iff.mp X.2 p.2 q.2⟩ p.1 q.1
+  fun p q =>
+    T ⟨Matrix.bipartiteSlice X.val p.2 q.2, mem_tensorSubmodule_iff.mp X.property p.2 q.2⟩ p.1 q.1
 
 theorem tensorMapIdSub_apply {S : Submodule ℂ (Matrix (Fin m) (Fin m) ℂ)}
     (T : ↥S →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ) {k : ℕ}
     (X : ↥(tensorSubmodule S k))
     (i₁ : Fin n) (i₂ : Fin k) (j₁ : Fin n) (j₂ : Fin k) :
     tensorMapIdSub T X (i₁, i₂) (j₁, j₂) =
-      T ⟨Matrix.bipartiteSlice X.1 i₂ j₂, mem_tensorSubmodule_iff.mp X.2 i₂ j₂⟩ i₁ j₁ :=
+      T ⟨Matrix.bipartiteSlice X.val i₂ j₂, mem_tensorSubmodule_iff.mp X.property i₂ j₂⟩ i₁ j₁ :=
   rfl
 
 /-- `tensorMapIdSub T` as a linear map on `S ⊗ M_k(ℂ)`. -/
@@ -140,21 +141,22 @@ noncomputable def tensorMapIdSubLM {S : Submodule ℂ (Matrix (Fin m) (Fin m) �
     have hval : ((X + Y : ↥(tensorSubmodule S k)) : Matrix (Fin m × Fin k) (Fin m × Fin k) ℂ) =
         (X : Matrix (Fin m × Fin k) (Fin m × Fin k) ℂ) + Y := rfl
     simp only [tensorMapIdSub_apply, Matrix.add_apply, hval]
-    rw [show (⟨Matrix.bipartiteSlice (X.1 + Y.1) i₂ j₂, mem_tensorSubmodule_iff.mp
-        (X + Y).2 i₂ j₂⟩ : ↥S) =
-        (⟨Matrix.bipartiteSlice X.1 i₂ j₂, mem_tensorSubmodule_iff.mp X.2 i₂ j₂⟩ : ↥S) +
-        ⟨Matrix.bipartiteSlice Y.1 i₂ j₂, mem_tensorSubmodule_iff.mp Y.2 i₂ j₂⟩ from
-      Subtype.ext (Matrix.bipartiteSlice_add X.1 Y.1 i₂ j₂)]
+    rw [show (⟨Matrix.bipartiteSlice (X.val + Y.val) i₂ j₂, mem_tensorSubmodule_iff.mp
+        (X + Y).property i₂ j₂⟩ : ↥S) =
+        (⟨Matrix.bipartiteSlice X.val i₂ j₂, mem_tensorSubmodule_iff.mp X.property i₂ j₂⟩ : ↥S) +
+        ⟨Matrix.bipartiteSlice Y.val i₂ j₂, mem_tensorSubmodule_iff.mp Y.property i₂ j₂⟩ from
+      Subtype.ext (Matrix.bipartiteSlice_add X.val Y.val i₂ j₂)]
     exact congrFun (congrFun (T.map_add _ _) i₁) j₁
   map_smul' c X := by
     ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
     have hval : ((c • X : ↥(tensorSubmodule S k)) : Matrix (Fin m × Fin k) (Fin m × Fin k) ℂ) =
         c • (X : Matrix (Fin m × Fin k) (Fin m × Fin k) ℂ) := rfl
     simp only [tensorMapIdSub_apply, Matrix.smul_apply, smul_eq_mul, RingHom.id_apply, hval]
-    rw [show (⟨Matrix.bipartiteSlice (c • X.1) i₂ j₂, mem_tensorSubmodule_iff.mp
-        (c • X).2 i₂ j₂⟩ : ↥S) =
-        c • (⟨Matrix.bipartiteSlice X.1 i₂ j₂, mem_tensorSubmodule_iff.mp X.2 i₂ j₂⟩ : ↥S) from
-      Subtype.ext (Matrix.bipartiteSlice_smul c X.1 i₂ j₂)]
+    rw [show (⟨Matrix.bipartiteSlice (c • X.val) i₂ j₂, mem_tensorSubmodule_iff.mp
+        (c • X).property i₂ j₂⟩ : ↥S) =
+        c • (⟨Matrix.bipartiteSlice X.val i₂ j₂,
+          mem_tensorSubmodule_iff.mp X.property i₂ j₂⟩ : ↥S) from
+      Subtype.ext (Matrix.bipartiteSlice_smul c X.val i₂ j₂)]
     exact congrFun (congrFun (T.map_smul c _) i₁) j₁
 
 @[simp] theorem tensorMapIdSubLM_apply {S : Submodule ℂ (Matrix (Fin m) (Fin m) ℂ)}

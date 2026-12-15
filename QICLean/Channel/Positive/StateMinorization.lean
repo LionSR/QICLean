@@ -202,9 +202,9 @@ theorem traceMemoryCoefficient_le_one_sub_stateMinorizationMass {T : Mat a →�
 
 /-- Completely positive domination by a trace-and-prepare map implies
 state-level feasibility of its prepared matrix. -/
-theorem mem_stateMinorants_of_isKrausCP_residual {T : Mat a →ₗ[ℂ] Mat b}
+theorem mem_stateMinorants_of_isCPMap_residual {T : Mat a →ₗ[ℂ] Mat b}
     {B : Mat b} (hB : B.PosSemidef)
-    (h : IsKrausCP (T - tracePrepareMap (α := Fin a) B)) :
+    (h : IsCPMap (T - tracePrepareMap (α := Fin a) B)) :
     B ∈ stateMinorants T :=
   mem_stateMinorants_iff_positive_residual.2 ⟨hB, h.isPositiveMap⟩
 

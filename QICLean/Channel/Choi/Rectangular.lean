@@ -40,7 +40,7 @@ of Wolf Chapter 2, Proposition 2.1 (Choi–Jamiolkowski representation of maps),
   `tr[A T(B)] = d · tr[τ (A ⊗ Bᵀ)]`
 * `ChoiRectangular.choiMatrix_isHermitian_iff_hermiticityPreserving` —
   Hermiticity clause: `τ = τ†` iff `T(B†) = T(B)†` for all `B`
-* `ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef` —
+* `ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef` —
   complete-positivity clause: `T` is completely positive iff `τ ≥ 0`
 * `ChoiRectangular.traceRight_choiMatrix` and
   `ChoiRectangular.unital_iff_traceRight_choiMatrix` — unitality clause:
@@ -57,7 +57,7 @@ of Wolf Chapter 2, Proposition 2.1 (Choi–Jamiolkowski representation of maps),
 
 ## Design notes
 
-The TNLean predicate `IsKrausCP` (existence of a rectangular Kraus
+The TNLean predicate `IsCPMap` (existence of a rectangular Kraus
 representation) is used as the complete-positivity notion, matching the
 Kraus-form characterization used in Wolf Theorem 2.1 (Kraus representation).
 Equal-dimension maps use `ChoiRectangular.choiMatrix` directly at `d = d'`.
@@ -461,11 +461,11 @@ theorem exists_kraus_of_choiMatrix_eq_sum_vecMulVec
 
 /-- **Complete-positivity clause** (Wolf, Proposition 2.1): a linear map
 `T : M_d(ℂ) → M_{d'}(ℂ)` is completely positive — here in the rectangular
-Kraus form `IsKrausCP`, matching Wolf, Theorem 2.1 — if and only if its Choi
+Kraus form `IsCPMap`, matching Wolf, Theorem 2.1 — if and only if its Choi
 matrix is positive semidefinite. -/
-theorem isKrausCP_iff_choiMatrix_posSemidef
+theorem isCPMap_iff_choiMatrix_posSemidef
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
-    IsKrausCP T ↔ (choiMatrix T).PosSemidef := by
+    IsCPMap T ↔ (choiMatrix T).PosSemidef := by
   constructor
   · rintro ⟨r, K, hK⟩
     exact choiMatrix_of_kraus_posSemidef K T hK
@@ -479,13 +479,13 @@ theorem isKrausCP_iff_choiMatrix_posSemidef
 /-- Surjectivity of the Choi assignment on positive semidefinite operators:
 every PSD `τ` on `ℂ^{d'} ⊗ ℂ^d` is the Choi matrix of a completely positive
 map (Wolf, Proposition 2.1, proof: surjectivity of `T ↦ τ`). -/
-theorem exists_isKrausCP_of_posSemidef
+theorem exists_isCPMap_of_posSemidef
     {τ : Matrix (Fin d' × Fin d) (Fin d' × Fin d) ℂ}
     (hτ : τ.PosSemidef) :
     ∃ T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ,
-      IsKrausCP T ∧ choiMatrix T = τ := by
+      IsCPMap T ∧ choiMatrix T = τ := by
   refine ⟨mapOfChoiMatrix τ, ?_, choiMatrix_mapOfChoiMatrix τ⟩
-  rw [isKrausCP_iff_choiMatrix_posSemidef, choiMatrix_mapOfChoiMatrix]
+  rw [isCPMap_iff_choiMatrix_posSemidef, choiMatrix_mapOfChoiMatrix]
   exact hτ
 
 end CPCorrespondence

@@ -124,14 +124,13 @@ to a qubit each, the unnormalized output `τ = (A ⊗ B) ρ^{⊗ N} (A ⊗ B)ᴴ
 including when `τ = 0`, `A = 0`, `B = 0`, or `c = 0`. -/
 theorem bellOverlap_single_product_kraus_le
     {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [DecidableEq A_in] [Fintype B_in] [DecidableEq B_in]
-    [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
+    [Fintype A_in] [Fintype B_in] [Fintype A_out] [Fintype B_out]
     {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
     {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
     {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsKrausCP (C + S)) (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : A_in × B_in → ℂ}
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
@@ -143,11 +142,12 @@ theorem bellOverlap_single_product_kraus_le
     (B : Matrix (Fin 2) (Fin N → B_out) ℂ) :
     let τ := (A ⊗ₖ B) * QuantumInfo.bipartiteCopies N ρ * (A ⊗ₖ B)ᴴ
     Matrix.maxEntangledOverlap 2 τ ≤ ((1 + Real.sqrt 2) / 4) * τ.trace.re := by
+  classical
   intro τ
   set ρ_N := QuantumInfo.bipartiteCopies N ρ
   -- Positivity of `ρ_N` and `τ`.
-  have hCN_cp : IsKrausCP (QuantumInfo.localTensorCopies N L M) :=
-    QuantumInfo.isKrausCP_localTensorCopies N hL hM
+  have hCN_cp : IsCPMap (QuantumInfo.localTensorCopies N L M) :=
+    QuantumInfo.isCPMap_localTensorCopies N hL hM
   have hRN_psd : (QuantumInfo.bipartiteCopies N (C (Matrix.vecMulVec u (star u)))).PosSemidef := by
     rw [← QuantumInfo.localTensorCopies_vecMulVec_eq_bipartiteCopies N L M C hC u]
     exact hCN_cp.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star _)
@@ -222,14 +222,13 @@ No trace normalization or nonvanishing hypothesis is required; zero output (incl
 `Λ.Index`) is covered automatically. -/
 theorem bellOverlap_separableOperation_le
     {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [DecidableEq A_in] [Fintype B_in] [DecidableEq B_in]
-    [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
+    [Fintype A_in] [Fintype B_in] [Fintype A_out] [Fintype B_out]
     {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
     {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
     {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsKrausCP (C + S)) (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : A_in × B_in → ℂ}
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
@@ -251,14 +250,13 @@ For any local unitaries `U, V ∈ Matrix.unitaryGroup (Fin 2) ℂ`, the overlap 
 `((1 + √2) / 4) * Re tr(Λ(ρ^{⊗ N}))`. -/
 theorem bellOverlap_localUnitary_separableOperation_le
     {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [DecidableEq A_in] [Fintype B_in] [DecidableEq B_in]
-    [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
+    [Fintype A_in] [Fintype B_in] [Fintype A_out] [Fintype B_out]
     {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
     {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
     {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsKrausCP (C + S)) (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : A_in × B_in → ℂ}
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
@@ -321,14 +319,13 @@ theorem bellOverlap_localUnitary_separableOperation_le
 /-- **Normalized Bell-overlap ratio cap for positive-trace outputs.** -/
 theorem bellOverlap_div_trace_le
     {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [DecidableEq A_in] [Fintype B_in] [DecidableEq B_in]
-    [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
+    [Fintype A_in] [Fintype B_in] [Fintype A_out] [Fintype B_out]
     {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
     {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
     {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsKrausCP (C + S)) (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : A_in × B_in → ℂ}
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
@@ -347,14 +344,13 @@ theorem bellOverlap_div_trace_le
 /-- **Normalized Bell-overlap cap on the renormalized output state.** -/
 theorem bellOverlap_normalized_separableOperation_le
     {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [DecidableEq A_in] [Fintype B_in] [DecidableEq B_in]
-    [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
+    [Fintype A_in] [Fintype B_in] [Fintype A_out] [Fintype B_out]
     {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
     {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
     {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsKrausCP (C + S)) (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : A_in × B_in → ℂ}
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
@@ -375,14 +371,14 @@ theorem bellOverlap_normalized_separableOperation_le
 Uses `KrausFamily.trace_map` directly on `Λ.toKrausFamily`. -/
 theorem bellOverlap_tracePreserving_separableOperation_le
     {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [DecidableEq A_in] [Fintype B_in] [DecidableEq B_in]
+    [Fintype A_in] [Fintype B_in]
     [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
     {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
     {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
     {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsKrausCP (C + S)) (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : A_in × B_in → ℂ}
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))

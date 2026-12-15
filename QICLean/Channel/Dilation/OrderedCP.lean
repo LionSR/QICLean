@@ -61,7 +61,7 @@ variable {D : ℕ}
 This is the partial order on CP maps used throughout Wolf Chapter 2. -/
 def CPDominates {d d' : ℕ}
     (S T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) : Prop :=
-  IsKrausCP (S - T)
+  IsCPMap (S - T)
 
 /-- Reflexivity of the CP order: `T - T = 0` has the empty Kraus family. -/
 theorem CPDominates.refl {d d' : ℕ}
@@ -389,7 +389,7 @@ statement, although each is also forced by its supplied Stinespring identity. -/
 theorem CPDominates.exists_supplied_stinespring_contraction
     {d d' r₁ r₂ : ℕ} [NeZero d']
     {T₁ T₂ : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
-    (_hT₁ : IsKrausCP T₁) (_hT₂ : IsKrausCP T₂)
+    (_hT₁ : IsCPMap T₁) (_hT₂ : IsCPMap T₂)
     (hdom : CPDominates T₂ T₁)
     (V₁ : Matrix (Fin d' × Fin r₁) (Fin d) ℂ)
     (V₂ : Matrix (Fin d' × Fin r₂) (Fin d) ℂ)
@@ -410,7 +410,7 @@ theorem CPDominates.exists_supplied_stinespring_contraction
   have hChoiOrder : ChoiRectangular.choiMatrix T₁ ≤
       ChoiRectangular.choiMatrix T₂ := by
     rw [Matrix.le_iff, ← hChoiSub]
-    exact (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef (T₂ - T₁)).mp hdom
+    exact (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef (T₂ - T₁)).mp hdom
   have hW₁Gram := stinespringW_conjTranspose_mul_self V₁ hV₁
   have hW₂Gram := stinespringW_conjTranspose_mul_self V₂ hV₂
   have hWOrder : (stinespringW V₁)ᴴ * stinespringW V₁ ≤
