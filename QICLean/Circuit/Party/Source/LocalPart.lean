@@ -519,3 +519,43 @@ theorem localPartOp_onCell_of_notMem [Finite P] (D : Finset P) {X Y : P → Type
 end Word
 
 end QuantumCircuit.Party
+
+section ZeroPartyGate
+
+open Matrix ManyBody
+open scoped Matrix.Norms.L2Operator
+
+namespace QuantumCircuit.Party.PreparedSourceGate
+
+variable {P : Type} [DecidableEq P] [Fintype P] [IsEmpty P] {ι : Type} [Fintype ι] {c : ι → ℂ}
+  {X Y : P → Type} [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)] [∀ p, Fintype (Y p)]
+  [∀ p, DecidableEq (Y p)]
+
+omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
+/-- **A prepared gate on no parties acts by the sum of its branch coefficients**: every entry of
+its operator, between the single configurations of the two systems, is this sum. Source:
+`04-compression.tex`, lines 24–28 and 233–251. -/
+theorem eval_apply_of_isEmpty (G : PreparedSourceGate c X Y) (y : Config Y) (x : Config X) :
+    G.eval y x = ∑ ξ, c ξ := by
+  simp only [eval, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+  exact Finset.sum_congr rfl fun ξ _ ↦ by rw [Word.op_apply_of_isEmpty, mul_one]
+
+omit [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)] [∀ p, Fintype (Y p)]
+  [∀ p, DecidableEq (Y p)] in
+/-- Contractivity bounds the scalar of a gate on no parties. Source: `04-compression.tex`,
+lines 24–28 and 233–251. -/
+theorem norm_coeffSum_le_one_of_isEmpty (G : PreparedSourceGate c X Y) : ‖∑ ξ, c ξ‖ ≤ 1 := by
+  let _ : ∀ p, Fintype (X p) := fun p ↦ isEmptyElim p
+  let _ : ∀ p, DecidableEq (X p) := fun p ↦ isEmptyElim p
+  let _ : ∀ p, Fintype (Y p) := fun p ↦ isEmptyElim p
+  have h := Matrix.l2_opNorm_mulVec G.eval
+    (EuclideanSpace.single (isEmptyElim : Config X) (1 : ℂ))
+  have h1 : ‖EuclideanSpace.single (isEmptyElim : Config X) (1 : ℂ)‖ = 1 := by simp
+  rw [h1, mul_one] at h
+  refine le_trans (le_of_eq ?_) ((PiLp.norm_apply_le _ (isEmptyElim : Config Y)).trans
+    (h.trans G.norm_eval_le_one))
+  simp [G.eval_apply_of_isEmpty]
+
+end QuantumCircuit.Party.PreparedSourceGate
+
+end ZeroPartyGate

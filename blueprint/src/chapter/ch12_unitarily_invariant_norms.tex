@@ -557,10 +557,11 @@
 
 \begin{definition}[Schatten norm]
     \label{def:schatten_norm}
-    \lean{Matrix.schattenNorm}
+    \lean{Matrix.schattenNorm, Matrix.schattenNorm_one, Matrix.schattenNorm_two}
     \leanok
     For $A\in M_d(\C)$ and $p\ge1$, $\|A\|_p=(\tr|A|^p)^{1/p}=(\sum_is_i(A)^p)^{1/p}$
-    with $|A|=\sqrt{A^\dagger A}$; $\|A\|_\infty$ is the operator norm.
+    with $|A|=\sqrt{A^\dagger A}$; $\|A\|_1$ is the trace norm, $\|A\|_2$ is the
+    Hilbert--Schmidt norm, and $\|A\|_\infty$ is the operator norm.
     See \cite[Section~8.1]{Wolf2012Quantum}.
 \end{definition}
 

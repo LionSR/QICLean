@@ -337,8 +337,9 @@ theorem norm_placeBetween_le [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)]
     (hXY : ∀ v ∉ D, Y v = X v) (K : Matrix (RegionConfig Y D) (RegionConfig X D) ℂ) :
     ‖placeBetween D hXY K‖ ≤ ‖K‖ := by
   classical
-  refine (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_kronecker_le _ _).trans ?_)
-  exact (mul_le_of_le_one_right (norm_nonneg K) (l2_opNorm_toMatrix_toPEquiv_le _))
+  refine (l2_opNorm_reindex_le _ _ _).trans ?_
+  rw [l2_opNorm_kronecker]
+  exact mul_le_of_le_one_right (norm_nonneg K) (l2_opNorm_toMatrix_toPEquiv_le _)
 
 omit [Fintype V] [∀ v, DecidableEq (X v)] in
 /-- A matrix read through the evaluation at the one site of a one-site region does not change its

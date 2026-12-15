@@ -14,8 +14,6 @@ import QICLean.Circuit.Party.Compression.CorrectedSources.FreeSlotCoordinates
 import QICLean.Circuit.Party.Compression.CorrectedSources.InputFrames
 import QICLean.Circuit.Party.Compression.CorrectedSources.InputVectors
 import QICLean.Circuit.Party.Compression.CorrectedSources.Partition
-import QICLean.Circuit.Party.Compression.CorrectedSources.SchmidtOutput
 import QICLean.Circuit.Party.Compression.CorrectedSources.SelectivePreparation
 import QICLean.Circuit.Party.Compression.CorrectedSources.SideCoordinates
-import QICLean.Circuit.Party.Compression.CorrectedSources.SideInput
 import QICLean.Circuit.Party.Compression.CorrectedSources.TensorPartition

@@ -636,52 +636,8 @@ private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (F
         have hne : (‖C i i‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr h0)
         field_simp
     have hC1_eq : schattenNorm C 1 = schattenNorm B 1 := by
-      have hCabs : (Cᴴ * C).charpoly = (Bᴴ * B).charpoly := by
-        have hUU : U * Uᴴ = 1 := by
-          simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hU
-        have hVV : Vᴴ * V = 1 := by
-          simpa [star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hV
-        have hC2 : Cᴴ * C = V * (Bᴴ * B) * Vᴴ := by
-          simp only [C, conjTranspose_mul, conjTranspose_conjTranspose]
-          calc V * (Bᴴ * U) * (Uᴴ * B * Vᴴ)
-              = V * Bᴴ * (U * Uᴴ) * B * Vᴴ := by simp only [Matrix.mul_assoc]
-            _ = V * (Bᴴ * B) * Vᴴ := by rw [hUU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-        rw [hC2, Matrix.charpoly_mul_comm, ← Matrix.mul_assoc, hVV, Matrix.one_mul]
-      have hC_sv : TNLean.decreasingSort (singularValues C) =
-          TNLean.decreasingSort (singularValues B) := by
-        have hC_h := (posSemidef_conjTranspose_mul_self C).isHermitian
-        have hsort := hC_h.decreasingSort_eigenvalues_eq_of_charpoly
-          (posSemidef_conjTranspose_mul_self B).isHermitian hCabs
-        have hsqrt_sort (M : Matrix (Fin d) (Fin d) ℂ) :
-            TNLean.decreasingSort (singularValues M) =
-              fun i ↦ √(TNLean.decreasingSort
-                (posSemidef_conjTranspose_mul_self M).isHermitian.eigenvalues i) := by
-          let v := (posSemidef_conjTranspose_mul_self M).isHermitian.eigenvalues
-          have hanti : Antitone (fun i ↦ √(TNLean.decreasingSort v i)) :=
-            fun a b hab ↦ Real.sqrt_le_sqrt (TNLean.antitone_decreasingSort v hab)
-          have hcomp : (fun i ↦ √(TNLean.decreasingSort v i)) =
-              (fun i ↦ √(v i)) ∘ TNLean.decreasingPerm v := rfl
-          rw [show singularValues M = fun i ↦ √(v i) from rfl,
-            ← TNLean.decreasingSort_comp_perm _ (TNLean.decreasingPerm v), ← hcomp,
-            TNLean.decreasingSort_eq_self hanti]
-        rw [hsqrt_sort C, hsqrt_sort B, hsort]
-      have hsch1 (M : Matrix (Fin d) (Fin d) ℂ) :
-          schattenNorm M 1 = ∑ i : Fin d, TNLean.decreasingSort (singularValues M) i := by
-        rw [schattenNorm_eq_sum]
-        simp only [inv_one, Real.rpow_one]
-        rw [← Equiv.sum_comp (TNLean.decreasingPerm (abs_posSemidef M).isHermitian.eigenvalues)
-          (abs_posSemidef M).isHermitian.eigenvalues]
-        have hAbs_sv : TNLean.decreasingSort (abs_posSemidef M).isHermitian.eigenvalues =
-            TNLean.decreasingSort (singularValues M) := by
-          rw [← (abs_posSemidef M).decreasingSort_singularValues_eq_eigenvalues]
-          have hAA : (CFC.abs M)ᴴ * CFC.abs M = Mᴴ * M := by
-            rw [(abs_posSemidef M).isHermitian.eq, CFC.abs, star_eq_conjTranspose,
-              CFC.sqrt_mul_sqrt_self _ (posSemidef_conjTranspose_mul_self M).nonneg]
-          have hsv_eq : singularValues (CFC.abs M) = singularValues M := by
-            ext i; simp only [singularValues]; congr 3
-          rw [hsv_eq]
-        exact Finset.sum_congr rfl fun i _ ↦ congrFun hAbs_sv i
-      rw [hsch1 C, hsch1 B, hC_sv]
+      simp only [C, schattenNorm_one]
+      rw [traceNorm_mul_unitary hV', traceNorm_unitary_mul hU']
     have hD_norm : ‖D‖ ≤ 1 := by
       rcases isEmpty_or_nonempty (Fin d) with h | h
       · rw [Subsingleton.elim D 0, norm_zero]; exact zero_le_one

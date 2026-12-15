@@ -17,4 +17,3 @@ import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
 import QICLean.Circuit.Party.Compression.PartialExpansion.SourceOrder
 import QICLean.Circuit.Party.Compression.PartialExpansion.Sources
 import QICLean.Circuit.Party.Compression.PartialExpansion.Substitution
-import QICLean.Circuit.Party.Compression.PartialExpansion.SubstitutionResidual

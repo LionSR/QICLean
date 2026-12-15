@@ -314,32 +314,33 @@ noncomputable section
 
 /-- Mathlib's weighted matrix inner product agrees, by cyclicity of the trace,
 with the convention \(\operatorname{Tr}(\rho X^\dagger Y)\) in FNW 1992, equation (5.6). -/
-theorem rhoWeighted_inner {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ)
-    (hρ : ρ.PosDef) (X Y : Matrix (Fin D) (Fin D) ℂ) :
-    weighted_matrix_norm_instances (Fin D) ρ hρ in
+theorem rhoWeighted_inner {n : Type*} [Fintype n] (ρ : Matrix n n ℂ)
+    (hρ : ρ.PosDef) (X Y : Matrix n n ℂ) :
+    weighted_matrix_norm_instances n ρ hρ in
     inner ℂ X Y = Matrix.trace (ρ * Xᴴ * Y) := by
-  weighted_matrix_norm_instances (Fin D) ρ hρ
+  weighted_matrix_norm_instances n ρ hρ
   change Matrix.trace (Y * ρ * Xᴴ) = Matrix.trace (ρ * Xᴴ * Y)
   exact (Matrix.trace_mul_cycle ρ Xᴴ Y).symm
 
 /-- The squared weighted norm is the real part of \(\operatorname{Tr}(\rho X^\dagger X)\). -/
-theorem rhoWeighted_norm_sq {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ)
-    (hρ : ρ.PosDef) (X : Matrix (Fin D) (Fin D) ℂ) :
-    weighted_matrix_norm_instances (Fin D) ρ hρ in
+theorem rhoWeighted_norm_sq {n : Type*} [Fintype n] (ρ : Matrix n n ℂ)
+    (hρ : ρ.PosDef) (X : Matrix n n ℂ) :
+    weighted_matrix_norm_instances n ρ hρ in
     ‖X‖ ^ 2 = (Matrix.trace (ρ * Xᴴ * X)).re := by
-  weighted_matrix_norm_instances (Fin D) ρ hρ
+  weighted_matrix_norm_instances n ρ hρ
   calc
     ‖X‖ ^ 2 = (inner ℂ X X).re := (inner_self_eq_norm_sq (𝕜 := ℂ) X).symm
     _ = (Matrix.trace (ρ * Xᴴ * X)).re :=
       congrArg Complex.re (rhoWeighted_inner ρ hρ X X)
 
+open scoped Classical in
 private theorem inner_rightMul_cfcSqrt
-    {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (X Y : Matrix (Fin D) (Fin D) ℂ) :
-    weighted_matrix_norm_instances (Fin D) ρ hρ in
-    inner ℂ (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) (X * CFC.sqrt ρ))
-        (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) (Y * CFC.sqrt ρ)) = inner ℂ X Y := by
-  weighted_matrix_norm_instances (Fin D) ρ hρ
+    {n : Type*} [Fintype n] (ρ : Matrix n n ℂ) (hρ : ρ.PosDef)
+    (X Y : Matrix n n ℂ) :
+    weighted_matrix_norm_instances n ρ hρ in
+    inner ℂ (Matrix.frobeniusEquivEuclidean n n (X * CFC.sqrt ρ))
+        (Matrix.frobeniusEquivEuclidean n n (Y * CFC.sqrt ρ)) = inner ℂ X Y := by
+  weighted_matrix_norm_instances n ρ hρ
   rw [Matrix.inner_frobeniusEquivEuclidean, rhoWeighted_inner ρ hρ]
   rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_cfc_sqrt]
   calc
@@ -356,11 +357,11 @@ private theorem inner_rightMul_cfcSqrt
 is a complex linear isometric equivalence from the \(\rho\)-weighted matrix space
 to the Euclidean space of its entries. -/
 noncomputable def rhoWeightedEquivEuclidean
-    {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
-    weighted_matrix_norm_instances (Fin D) ρ hρ in
-    Matrix (Fin D) (Fin D) ℂ ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin D × Fin D) := by
-  let e := (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).toLinearEquiv
-  weighted_matrix_norm_instances (Fin D) ρ hρ
+    {n : Type*} [Fintype n] [DecidableEq n] (ρ : Matrix n n ℂ) (hρ : ρ.PosDef) :
+    weighted_matrix_norm_instances n ρ hρ in
+    Matrix n n ℂ ≃ₗᵢ[ℂ] EuclideanSpace ℂ (n × n) := by
+  let e := (Matrix.frobeniusEquivEuclidean n n).toLinearEquiv
+  weighted_matrix_norm_instances n ρ hρ
   exact {
     toFun X := e (X * CFC.sqrt ρ)
     invFun x := e.symm x * (CFC.sqrt ρ)⁻¹
@@ -394,24 +395,24 @@ noncomputable def rhoWeightedEquivEuclidean
 of \(X\sqrt{\rho}\). -/
 @[simp]
 theorem rhoWeightedEquivEuclidean_apply
-    {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    weighted_matrix_norm_instances (Fin D) ρ hρ in
+    {n : Type*} [Fintype n] [DecidableEq n] (ρ : Matrix n n ℂ) (hρ : ρ.PosDef)
+    (X : Matrix n n ℂ) :
+    weighted_matrix_norm_instances n ρ hρ in
     rhoWeightedEquivEuclidean ρ hρ X =
       WithLp.toLp 2 (X * CFC.sqrt ρ).vec := by
-  weighted_matrix_norm_instances (Fin D) ρ hρ
+  weighted_matrix_norm_instances n ρ hρ
   rfl
 
 /-- The inverse weighted Euclidean equivalence applies inverse Frobenius
 vectorization and then multiplies on the right by \((\sqrt{\rho})^{-1}\). -/
 @[simp]
 theorem rhoWeightedEquivEuclidean_symm_apply
-    {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (x : EuclideanSpace ℂ (Fin D × Fin D)) :
-    weighted_matrix_norm_instances (Fin D) ρ hρ in
+    {n : Type*} [Fintype n] [DecidableEq n] (ρ : Matrix n n ℂ) (hρ : ρ.PosDef)
+    (x : EuclideanSpace ℂ (n × n)) :
+    weighted_matrix_norm_instances n ρ hρ in
     (rhoWeightedEquivEuclidean ρ hρ).symm x =
       Matrix.of (fun i j => WithLp.ofLp x (j, i)) * (CFC.sqrt ρ)⁻¹ := by
-  weighted_matrix_norm_instances (Fin D) ρ hρ
+  weighted_matrix_norm_instances n ρ hρ
   rfl
 
 end

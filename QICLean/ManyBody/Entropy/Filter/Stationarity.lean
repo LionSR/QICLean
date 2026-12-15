@@ -330,20 +330,6 @@ theorem inner_liftProd_conj {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} (σ₀ 
       ManyBody.inner_conj_eq_of_mem_supportedOperators hu hc hmid]
     exact inner_liftProd_conj σ₀ hl fun q hq ↦ hY q (by simp [hq])
 
-/-- The local lift as a linear map. -/
-noncomputable def localLiftₗ (D : Finset V) :
-    Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ →ₗ[ℂ]
-      Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ where
-  toFun := ManyBody.place D
-  map_add' := ManyBody.place_add
-  map_smul' c K := ManyBody.place_smul K c
-
-theorem toEuclideanLin_mul_apply' {m : Type*} [Fintype m] [DecidableEq m] (X Y : Matrix m m ℂ)
-    (v : EuclideanSpace ℂ m) :
-    toEuclideanLin (X * Y) v = toEuclideanLin X (toEuclideanLin Y v) := by
-  simp [toLpLin_apply, mulVec_mulVec]
-
 /-- **Stationarity of one filter.** Let `K > 0` on a region `D` maximize or minimize
 `‖A (K ⊗ 1) C w‖` over its unitary orbit, where `A` is the product of a descending chain for
 the output `ψ = A (K ⊗ 1) C w` whose regions contain `D`. Then `K` commutes with the regional
@@ -373,9 +359,9 @@ theorem commute_regionState_of_unitary_extr {D : Finset V}
   set ψ := toEuclideanLin (A * ManyBody.place D K * C) w
   set ρ := ManyBody.regionState ψ D
   have hKu : IsUnit K.det := (Matrix.isUnit_iff_isUnit_det K).mp hK.isUnit
-  set Φ := (LinearMap.mulRight ℂ C) ∘ₗ localLiftₗ (n := n) D
+  set Φ := (LinearMap.mulRight ℂ C) ∘ₗ (ManyBody.placeHom (X := fun v ↦ Fin (n v)) D).toLinearMap
   have hΦ : ∀ M, A * Φ M = A * ManyBody.place D M * C := fun M ↦ by
-    simp [Φ, localLiftₗ, Matrix.mul_assoc]
+    simp [Φ, Matrix.mul_assoc]
   -- the stationarity condition against every skew-Hermitian generator
   have hstat : ∀ b : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
       (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ, bᴴ = -b →
@@ -404,7 +390,7 @@ theorem commute_regionState_of_unitary_extr {D : Finset V}
         toEuclideanLin (A * Y * liftProdInv outer) ψ := by
       have hbK : b * K - K * b = (b - K * b * K⁻¹) * K := by
         rw [Matrix.sub_mul, Matrix.mul_assoc (K * b), nonsing_inv_mul _ hKu, Matrix.mul_one]
-      rw [hbK, ManyBody.place_mul, ← toEuclideanLin_mul_apply', show A * Y * liftProdInv outer *
+      rw [hbK, ManyBody.place_mul, ← toEuclideanLin_mul_apply, show A * Y * liftProdInv outer *
           (A * ManyBody.place D K * C) = A * Y * (liftProdInv outer * A) * ManyBody.place D K * C by
           simp only [Matrix.mul_assoc], liftProdInv_mul_liftProd hchain, Matrix.mul_one]
       simp only [Y, Matrix.mul_assoc]

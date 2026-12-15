@@ -18,7 +18,7 @@ their coordinates along equivalences, used when two copies of a system are rearr
 * `Matrix.kronecker_kronecker_eq_submatrix`: `(A₁ ⊗ B₁) ⊗ (A₂ ⊗ B₂)` is `(A₁ ⊗ A₂) ⊗ (B₁ ⊗ B₂)`
   in the coordinates `Equiv.prodProdProdComm`.
 * `Matrix.l2_opNorm_kronecker_le_one`: the Kronecker product of two contractions is a
-  contraction, from `Matrix.l2_opNorm_kronecker_le`.
+  contraction, from `Matrix.l2_opNorm_kronecker`.
 * `Matrix.l2_opNorm_toMatrix_toPEquiv_le`: the matrix of a bijection of coordinates is a
   contraction.
 * `Matrix.conjTranspose_toMatrix_toPEquiv_mul_self`,
@@ -68,8 +68,9 @@ variable {m n m' n' : Type*} [Fintype m] [Fintype n] [Fintype m'] [Fintype n'] [
 omit [DecidableEq m'] [DecidableEq n'] in
 /-- The Kronecker product of two contractions is a contraction. -/
 theorem l2_opNorm_kronecker_le_one {A : Matrix m' m ℂ} {B : Matrix n' n ℂ} (hA : ‖A‖ ≤ 1)
-    (hB : ‖B‖ ≤ 1) : ‖A ⊗ₖ B‖ ≤ 1 :=
-  (l2_opNorm_kronecker_le A B).trans (by nlinarith [norm_nonneg A, norm_nonneg B])
+    (hB : ‖B‖ ≤ 1) : ‖A ⊗ₖ B‖ ≤ 1 := by
+  rw [l2_opNorm_kronecker]
+  nlinarith [norm_nonneg A, norm_nonneg B]
 
 omit [DecidableEq m] in
 /-- The matrix of a bijection of coordinates is a contraction. -/

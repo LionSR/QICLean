@@ -63,6 +63,14 @@ theorem schattenNorm_nonneg (A : Matrix n n ℂ) (p : ℝ) : 0 ≤ schattenNorm 
   exact Real.rpow_nonneg (Finset.sum_nonneg fun i _ ↦
     Real.rpow_nonneg ((abs_posSemidef A).eigenvalues_nonneg i) _) _
 
+/-- The Schatten `1`-norm agrees with the trace norm `Matrix.traceNorm`. -/
+theorem schattenNorm_one (A : Matrix n n ℂ) : schattenNorm A 1 = traceNorm A := by
+  rw [schattenNorm, inv_one, Real.rpow_one, traceNorm_eq_re_trace_abs]
+  have h1 : cfc (fun x : ℝ ↦ x ^ (1 : ℝ)) (CFC.abs A) = CFC.abs A := by
+    rw [show (fun x : ℝ ↦ x ^ (1 : ℝ)) = id from funext Real.rpow_one]
+    exact cfc_id' ℝ (CFC.abs A)
+  rw [h1]
+
 /-- For `p ≠ 0`, `‖A‖_p` is the Schatten weight `‖|A|‖_{1/θ}` with `θ = 1/p` used by the
 multi-factor trace Hölder inequality. -/
 theorem schattenNorm_eq_schattenWeight (A : Matrix n n ℂ) {p : ℝ} (hp : p ≠ 0) :
@@ -153,11 +161,7 @@ private theorem abs_unitary_mul_cfc {U : Matrix n n ℂ} (hU : U ∈ unitaryGrou
     rw [hP.isHermitian.spectrum_real_eq_range_eigenvalues] at hx
     obtain ⟨i, rfl⟩ := hx
     exact hg i
-  have hYh : star (cfc g P) = cfc g P := hY.isSelfAdjoint.star_eq
-  have hUU : star U * U = 1 := Unitary.star_mul_self_of_mem hU
-  have : star (U * cfc g P) * (U * cfc g P) = cfc g P * cfc g P := by
-    rw [star_mul, hYh, Matrix.mul_assoc, ← Matrix.mul_assoc (star U), hUU, Matrix.one_mul]
-  rw [CFC.abs, this, CFC.sqrt_mul_self _ hY]
+  rw [abs_unitary_mul hU, CFC.abs_of_nonneg _ hY]
 
 /-- The `q`-th power trace of `g(P)`: `tr g(P)^q = ∑ᵢ g(λᵢ)^q`. -/
 private theorem re_trace_rpow_cfc (g : ℝ → ℝ) {q : ℝ} :
@@ -445,3 +449,27 @@ theorem schattenNorm_rpow_eq_mul_sSup {P : Matrix n n ℂ} (hP : P.PosSemidef)
     mul_div_cancel₀ _ hpq.ne_zero]
 
 end Matrix
+
+section Frobenius
+
+open scoped Matrix Matrix.Norms.Frobenius ComplexOrder MatrixOrder
+
+namespace Matrix
+
+/-- The Schatten `2`-norm agrees with the Frobenius (Hilbert--Schmidt) norm. -/
+theorem schattenNorm_two {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) :
+    schattenNorm A 2 = ‖A‖ := by
+  have h2 : cfc (fun x : ℝ ↦ x ^ (2 : ℝ)) (CFC.abs A) = Aᴴ * A := by
+    have hsq : cfc (fun x : ℝ ↦ x ^ (2 : ℝ)) (CFC.abs A) = CFC.abs A * CFC.abs A := by
+      rw [show (fun x : ℝ ↦ x ^ (2 : ℝ)) = fun x ↦ x * x from
+        funext fun x ↦ by rw [Real.rpow_two, sq]]
+      rw [cfc_mul (fun x : ℝ ↦ x) (fun x : ℝ ↦ x) (CFC.abs A)
+        (Matrix.finite_real_spectrum.continuousOn _)
+        (Matrix.finite_real_spectrum.continuousOn _), cfc_id' ℝ (CFC.abs A)]
+    rw [hsq, CFC.abs_mul_abs, star_eq_conjTranspose]
+  rw [schattenNorm, h2, trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq,
+    ← one_div, ← Real.sqrt_eq_rpow, Real.sqrt_sq (norm_nonneg A)]
+
+end Matrix
+
+end Frobenius

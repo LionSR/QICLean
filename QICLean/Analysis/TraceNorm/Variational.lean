@@ -230,26 +230,30 @@ theorem frobenius_norm_le_traceNorm
   rw [← hsum_sq]
   exact hsq
 
-/-- The trace norm is at most `√D` times the Hilbert--Schmidt norm.
+/-- The trace norm is at most `√(Fintype.card n)` times the Hilbert--Schmidt norm,
+for arbitrary finite rectangular matrices.
 
 This is the right inequality in Wolf's Equation (8.7), reused at source line 1352 in the proof of
 Equation (8.115). -/
-theorem traceNorm_le_sqrt_dim_mul_frobenius_norm {D : ℕ} (A : Matrix (Fin D) (Fin D) ℂ) :
-    traceNorm A ≤ Real.sqrt D * ‖A‖ := by
+theorem traceNorm_le_sqrt_dim_mul_frobenius_norm
+    {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+    (A : Matrix m n ℂ) :
+    traceNorm A ≤ Real.sqrt (Fintype.card n) * ‖A‖ := by
   let hH : (Aᴴ * A).PosSemidef := posSemidef_conjTranspose_mul_self A
-  let s : Fin D → ℝ := fun i ↦ Real.sqrt (hH.isHermitian.eigenvalues i)
+  let s : n → ℝ := fun i ↦ Real.sqrt (hH.isHermitian.eigenvalues i)
   have hs_nonneg : ∀ i, 0 ≤ s i := fun i ↦ Real.sqrt_nonneg _
   have hsum_sq : ∑ i, s i ^ 2 = ‖A‖ ^ 2 := by
     simpa only [s, hH] using (frobenius_norm_sq_eq_sum_sqrt_eigenvalues_sq A).symm
-  have hcs : (∑ i, s i) ^ 2 ≤ D * ∑ i, s i ^ 2 := by
+  have hcs : (∑ i, s i) ^ 2 ≤ Fintype.card n * ∑ i, s i ^ 2 := by
     simpa using (sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := s))
   have hsum_nonneg : 0 ≤ ∑ i, s i := Finset.sum_nonneg fun i _ ↦ hs_nonneg i
-  have hsqrt_sq : Real.sqrt (D : ℝ) ^ 2 = D := Real.sq_sqrt (Nat.cast_nonneg D)
+  have hsqrt_sq : Real.sqrt (Fintype.card n : ℝ) ^ 2 = Fintype.card n :=
+    Real.sq_sqrt (Nat.cast_nonneg _)
   rw [traceNorm_eq_sum_sqrt_eigenvalues]
-  change (∑ i, s i) ≤ Real.sqrt (D : ℝ) * ‖A‖
+  change (∑ i, s i) ≤ Real.sqrt (Fintype.card n : ℝ) * ‖A‖
   rw [hsum_sq] at hcs
   apply (sq_le_sq₀ hsum_nonneg
-    (mul_nonneg (Real.sqrt_nonneg (D : ℝ)) (norm_nonneg A))).mp
+    (mul_nonneg (Real.sqrt_nonneg (Fintype.card n : ℝ)) (norm_nonneg A))).mp
   rw [mul_pow, hsqrt_sq]
   exact hcs
 

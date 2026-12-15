@@ -225,7 +225,7 @@ private theorem trace_shiftedRegulator_le_quarter_of_entropy_distance
     hσ.isHermitian.isStarProjection_spectralProjectionGE _
   have hσtail : ((1 - Q) * σ).trace.re ≤ 1 / 16 := hspec.2
   have hdist : Matrix.traceDistance ρ σ ≤ 1 / 32 := by
-    change (CFC.abs (ρ - σ)).trace.re / 2 ≤ 1 / 32
+    rw [Matrix.traceDistance, Matrix.traceNorm_eq_re_trace_abs]
     have hd' : (CFC.abs (ρ - σ)).trace.re ≤ 1 / 16 := hd
     linarith
   have htail : ((1 - Q) * ρ).trace.re ≤ 1 / 8 := by

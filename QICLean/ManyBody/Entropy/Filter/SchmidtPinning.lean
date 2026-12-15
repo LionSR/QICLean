@@ -131,9 +131,11 @@ theorem inner_localLift_eq_sum_pinProj {X T : Finset V} (hXT : Disjoint X T)
       pinProj_mul_self hU]
   simp_rw [hterm]
   have hsum : ∑ i, ManyBody.place X (pinProj U i) = 1 := by
-    have h := (map_sum (localLiftₗ (n := n) X) (fun i ↦ pinProj U i) Finset.univ).symm
-    simp only [localLiftₗ, LinearMap.coe_mk, AddHom.coe_mk] at h
-    rw [h, sum_pinProj hU', ManyBody.place_one]
+    have h := (map_sum (ManyBody.placeHom (X := fun v ↦ Fin (n v)) X)
+      (fun i ↦ pinProj U i) Finset.univ).symm
+    rw [show ∑ i, ManyBody.place X (pinProj U i) =
+        ∑ i, ManyBody.placeHom (X := fun v ↦ Fin (n v)) X (pinProj U i) from rfl,
+      h, sum_pinProj hU', map_one]
   calc ⟪Ω, toEuclideanLin (ManyBody.place T A) Ω⟫_ℂ
       = ⟪Ω, toEuclideanLin (ManyBody.place T A * ∑ i, ManyBody.place X (pinProj U i)) Ω⟫_ℂ := by
         rw [hsum, Matrix.mul_one]
