@@ -78,9 +78,7 @@ def HasKrausRankLE
 
 /-- The **Kraus rank** (Choi rank) of a linear map between matrix algebras is
 the rank of its Choi matrix (Wolf, Theorem 2.1, footnote: `r = rank(τ)`, to
-be distinguished from the rank of `T` as a linear map). At `d = d'` this is
-definitionally the rank of the square Choi matrix
-`ChoiRectangular.choiMatrix`. -/
+be distinguished from the rank of `T` as a linear map). -/
 noncomputable def choiRank
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) : ℕ :=
   (ChoiRectangular.choiMatrix T).rank
