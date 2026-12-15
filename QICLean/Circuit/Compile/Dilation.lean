@@ -227,7 +227,7 @@ variable {Γ}
 
 /-- Preparing two environments, then regrouping, is preparing the first and tensoring with the
 basis vector of the second. -/
-private theorem map_relabel_prepare (a₀ : ∀ s, A s) (b₀ : ∀ s, B s)
+theorem map_relabel_prepare (a₀ : ∀ s, A s) (b₀ : ∀ s, B s)
     (ρ : Matrix (Config X) (Config X) ℂ) :
     (relabelCircuit Γ fun s ↦ (Equiv.prodAssoc (X s) (A s) (B s)).symm).map KrausGate.ev
         ((prepareCircuit Γ fun s ↦ (a₀ s, b₀ s)).map KrausGate.ev ρ) =
@@ -243,7 +243,7 @@ private theorem map_relabel_prepare (a₀ : ∀ s, A s) (b₀ : ∀ s, B s)
 
 /-- The partial trace over two environments, after regrouping, is the partial trace over the
 inner one after the partial trace over the outer one. -/
-private theorem map_trace_relabel (Q : Matrix (Config fun s ↦ (Z s × B s) × C s)
+theorem map_trace_relabel (Q : Matrix (Config fun s ↦ (Z s × B s) × C s)
     (Config fun s ↦ (Z s × B s) × C s) ℂ) :
     (traceCircuit Γ Z fun s ↦ B s × C s).map KrausGate.ev
         ((relabelCircuit Γ fun s ↦ Equiv.prodAssoc (Z s) (B s) (C s)).map KrausGate.ev Q) =
@@ -255,14 +255,14 @@ private theorem map_trace_relabel (Q : Matrix (Config fun s ↦ (Z s × B s) × 
   rfl
 
 /-- The reordering `(A × B) × C ≃ (A × C) × B` of the two trailing factors. -/
-private def swapTailEquiv (A B C : Type) : (A × B) × C ≃ (A × C) × B where
+def swapTailEquiv (A B C : Type) : (A × B) × C ≃ (A × C) × B where
   toFun p := ((p.1.1, p.2), p.1.2)
   invFun q := ((q.1.1, q.2), q.1.2)
   left_inv _ := rfl
   right_inv _ := rfl
 
 /-- Tracing out an environment after moving a prepared one past it is preparing after tracing. -/
-private theorem map_trace_relabel_prepare (b₀ : ∀ s, B s)
+theorem map_trace_relabel_prepare (b₀ : ∀ s, B s)
     (M : Matrix (Config fun s ↦ Y s × C s) (Config fun s ↦ Y s × C s) ℂ) :
     (traceCircuit Γ (fun s ↦ Y s × B s) C).map KrausGate.ev
         ((relabelCircuit Γ fun s ↦ swapTailEquiv (Y s) (C s) (B s)).map KrausGate.ev

@@ -612,55 +612,8 @@ section CompDilationBlock
 
 variable {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S}
 
-private def swapTailEquiv' (A B C : Type) : (A × B) × C ≃ (A × C) × B where
-  toFun p := ((p.1.1, p.2), p.1.2)
-  invFun q := ((q.1.1, q.2), q.1.2)
-  left_inv _ := rfl
-  right_inv _ := rfl
-
 section CircuitReassociation
-variable {X Y Z A B C : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-  [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
-  [∀ s, Fintype (A s)] [∀ s, DecidableEq (A s)] [∀ s, Fintype (B s)] [∀ s, DecidableEq (B s)]
-  [∀ s, Fintype (C s)] [∀ s, DecidableEq (C s)]
-
-private theorem map_relabel_prepare' (a₀ : ∀ s, A s) (b₀ : ∀ s, B s)
-    (ρ : Matrix (Config X) (Config X) ℂ) :
-    (relabelCircuit Γ fun s ↦ (Equiv.prodAssoc (X s) (A s) (B s)).symm).map KrausGate.ev
-        ((prepareCircuit Γ fun s ↦ (a₀ s, b₀ s)).map KrausGate.ev ρ) =
-      ((prepareCircuit Γ a₀).map KrausGate.ev ρ ⊗ₖ Matrix.single b₀ b₀ (1 : ℂ)).submatrix
-        (Equiv.arrowProdEquivProdArrow S (fun s ↦ X s × A s) B)
-        (Equiv.arrowProdEquivProdArrow S (fun s ↦ X s × A s) B) := by
-  ext w w'
-  rw [map_relabelCircuit_apply, map_prepareCircuit_apply, submatrix_apply, kronecker_apply,
-    map_prepareCircuit_apply]
-  simp only [Equiv.arrowProdEquivProdArrow_apply, Matrix.single_apply, funext_iff, Prod.ext_iff,
-    Equiv.symm_symm, Equiv.prodAssoc_apply, mul_ite, mul_one, mul_zero]
-  split_ifs <;> grind
-
-private theorem map_trace_relabel' (Q : Matrix (Config fun s ↦ (Z s × B s) × C s)
-    (Config fun s ↦ (Z s × B s) × C s) ℂ) :
-    (traceCircuit Γ Z fun s ↦ B s × C s).map KrausGate.ev
-        ((relabelCircuit Γ fun s ↦ Equiv.prodAssoc (Z s) (B s) (C s)).map KrausGate.ev Q) =
-      (traceCircuit Γ Z B).map KrausGate.ev
-        ((traceCircuit Γ (fun s ↦ Z s × B s) C).map KrausGate.ev Q) := by
-  ext y y'; simp only [map_traceCircuit_apply, map_relabelCircuit_apply]
-  rw [← (Equiv.arrowProdEquivProdArrow S B C).symm.sum_comp, Fintype.sum_prod_type]; rfl
-
-private theorem map_trace_relabel_prepare' (b₀ : ∀ s, B s)
-    (M : Matrix (Config fun s ↦ Y s × C s) (Config fun s ↦ Y s × C s) ℂ) :
-    (traceCircuit Γ (fun s ↦ Y s × B s) C).map KrausGate.ev
-        ((relabelCircuit Γ fun s ↦ swapTailEquiv' (Y s) (C s) (B s)).map KrausGate.ev
-          ((M ⊗ₖ Matrix.single b₀ b₀ (1 : ℂ)).submatrix
-            (Equiv.arrowProdEquivProdArrow S (fun s ↦ Y s × C s) B)
-            (Equiv.arrowProdEquivProdArrow S (fun s ↦ Y s × C s) B))) =
-      (prepareCircuit Γ b₀).map KrausGate.ev ((traceCircuit Γ Y C).map KrausGate.ev M) := by
-  ext w w'
-  simp only [map_traceCircuit_apply, map_relabelCircuit_apply, map_prepareCircuit_apply,
-    submatrix_apply, Equiv.arrowProdEquivProdArrow_apply, kroneckerMap_apply, Matrix.single_apply,
-    swapTailEquiv', Equiv.coe_fn_symm_mk, funext_iff]
-  by_cases h1 : ∀ s, (w s).2 = b₀ s <;> by_cases h2 : ∀ s, (w' s).2 = b₀ s <;>
-    simp [h1, h2, eq_comm]
+variable {Y : S → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
 
 private theorem placeSingleSite_single_sandwich_apply (s : S) (y : Y s)
     (M : Matrix (Config Y) (Config Y) ℂ) (a b : Config Y) :
@@ -743,7 +696,7 @@ private theorem lift_isSequentialSiteLOCC {Z F₂ F₁ : S → Type}
     refine ⟨Circuit.ofLayer (onsiteUnitaryLayer Γ _), .nil _ hV', LinearMap.ext fun M ↦ ?_⟩
     have hcm := LinearMap.congr_fun hcomm M
     simp only [LinearMap.comp_apply] at hcm ⊢
-    rw [hcm, map_trace_relabel', map_traceCircuit_map_tensorRight]
+    rw [hcm, map_trace_relabel, map_traceCircuit_map_tensorRight]
   | cons s rest hs hrest V hV next _ ih =>
     obtain ⟨hV', hcomm⟩ := hons V hV
     choose next' hnext' hmap' using ih
@@ -844,7 +797,7 @@ theorem IsUnitaryDilation.comp_isQCccBlock {D : Finset S} {B T₁ T₂ : ℕ}
     Nat.card_eq_one_iff_unique.2
       ⟨inferInstance, ⟨(Nat.card_pos_iff.1 (hB₁.output i₁ s hs).1).1.some.2⟩⟩
   let R₁ := relabelCircuit Γ fun s ↦ (Equiv.prodAssoc (X s) (E₁ s) (E₂ s)).symm
-  let R₂ := relabelCircuit Γ fun s ↦ swapTailEquiv' (Y s) (F₁ s) (E₂ s)
+  let R₂ := relabelCircuit Γ fun s ↦ swapTailEquiv (Y s) (F₁ s) (E₂ s)
   let R₃ := relabelCircuit Γ fun s ↦ Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)
   refine ⟨fun s ↦ E₁ s × E₂ s, fun s ↦ F₂ s × F₁ s, inferInstance, inferInstance, inferInstance,
     inferInstance, fun s ↦ (e₁ s, e₂ s),
@@ -882,7 +835,7 @@ theorem IsUnitaryDilation.comp_isQCccBlock {D : Finset S} {B T₁ T₂ : ℕ}
         (R₁.map KrausGate.ev ((prepareCircuit Γ fun s ↦ (e₁ s, e₂ s)).map KrausGate.ev ρ)))))
     simp only [LinearMap.comp_apply] at hcm
     rw [hcm, map_traceCircuit_map_tensorRight]; dsimp only [R₁, R₂]
-    rw [map_relabel_prepare', Circuit.map_tensorRight, map_trace_relabel_prepare']
+    rw [map_relabel_prepare, Circuit.map_tensorRight, map_trace_relabel_prepare]
 
 end CompDilationBlock
 
