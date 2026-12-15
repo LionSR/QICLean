@@ -48,10 +48,9 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 
 \begin{definition}[Port chain geometry and site cuts]
     \label{def:port_chain_and_cuts}
-    \lean{QuantumCircuit.Geometry.portChain, QuantumCircuit.portWires, QuantumCircuit.siteCut,
-        QuantumCircuit.prefixSites, QuantumCircuit.interval_zero_eq_prefixSites}
+    \lean{QuantumCircuit.Geometry.portChain, QuantumCircuit.portWires, QuantumCircuit.siteCut}
     \leanok
-    \uses{def:circuits_geometry, def:protocols_port_ring, def:sites_chain_support}
+    \uses{def:circuits_geometry, def:protocols_port_ring, def:sites_chain_support, def:sites_block}
     Let $N\in\N$ and $W\ge1$. The \emph{port chain} of $N$ sites with $W$ wires per site is the
     geometry on $\Fin{N}\times\Fin{W}$ whose cells are the onsite cells
     $\{(i,w)\colon w\in\Fin{W}\}$ of cost $0$ for each $i\in\Fin{N}$ and the nearest-neighbour
@@ -60,10 +59,11 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     sites $N-1$ and $0$.
 
     The \emph{port wires} are the wires $\{(i,0)\colon i\in\Fin{N}\}$. For a site subset
-    $I\subseteq\Fin{N}$, the \emph{site cut} $I\times\Fin{W}$ contains all wires of every site in
-    $I$. For $m\in\N$, the \emph{prefix cut} is $\{i\in\Fin{N}\colon i<m\}$, and for
-    $a,b\in\N$, the \emph{interval cut} is $\{i\in\Fin{N}\colon a\le i<b\}$, which coincides with
-    the prefix cut when $a=0$.
+    $I\subseteq\Fin{N}$, the \emph{site cut} $I\times\Fin{W}$ is the block preimage of $I$ under
+    the site projection $\mathrm{fst}\colon\Fin{N}\times\Fin{W}\to\Fin{N}$
+    (Definition~\ref{def:sites_block}), containing all wires of every site in $I$. Prefix and
+    interval site cuts are the chain intervals $\{i\in\Fin{N}\colon 0\le i<m\}$ and
+    $\{i\in\Fin{N}\colon a\le i<b\}$ of Definition~\ref{def:sites_chain_support}.
 \end{definition}
 
 \begin{lemma}[Per-layer cut Schmidt-rank light cone]
