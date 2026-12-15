@@ -287,10 +287,21 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{proof}\leanok
     \uses{lem:trace_norm_sqrt_eigenvalues}
-    The symmetric linear map $T^\dagger T$ represented by $A^\dagger A$ has the
-    same eigenvalues as the Hermitian matrix $A^\dagger A$, so summing
-    $\sqrt{\lambda_i}$ over the column index set agrees with
-    Lemma~\ref{lem:trace_norm_sqrt_eigenvalues}.
+    Let $T$ be the Euclidean linear map represented by $A$. The self-adjoint
+    operator $T^\dagger T$ is represented by the Hermitian Gram matrix
+    $A^\dagger A$, so their ordered eigenvalues coincide:
+    $\lambda_k(T^\dagger T)=\lambda_k(A^\dagger A)$ for every
+    $0\le k<n$. Reindexing over the column index set of $A$ identifies
+    these ordered eigenvalues with the matrix eigenvalues $\lambda_i$ of
+    $A^\dagger A$. Applying Lemma~\ref{lem:trace_norm_sqrt_eigenvalues}
+    yields
+    \begin{align}
+        \lVert A\rVert_{\tr}
+         & =\sum_{k=0}^{n-1}\sqrt{\lambda_k(T^\dagger T)}
+        =\sum_{k=0}^{n-1}\sqrt{\lambda_k(A^\dagger A)}
+        =\sum_i\sqrt{\lambda_i}.
+        \notag
+    \end{align}
 \end{proof}
 
 \begin{theorem}[Trace norm and Hilbert--Schmidt norm comparison]
