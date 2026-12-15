@@ -43,11 +43,11 @@ theorem spectralFun_kronecker_one_cpow {T : Type*} [Fintype T] [DecidableEq T]
     {M : Matrix T T ℂ} (hM : M.PosDef) {c : ℝ} (hc : 0 < c) (z : ℂ) :
     spectralFun (kroneckerUnitary (1 : unitary (Matrix X X ℂ)) hM.1.eigenvectorUnitary)
         (fun p => (((c * hM.1.eigenvalues p.2 : ℝ)) : ℂ) ^ z) =
-      ((c : ℂ) ^ z) • ((1 : Matrix X X ℂ) ⊗ₖ cpowSpec hM z) := by
+      ((c : ℂ) ^ z) • ((1 : Matrix X X ℂ) ⊗ₖ cfcC M (fun t => ((t : ℝ) : ℂ) ^ z)) := by
   have h := spectralFun_kronecker (1 : unitary (Matrix X X ℂ)) hM.1.eigenvectorUnitary
     (fun _ => (c : ℂ) ^ z) (fun k => ((hM.1.eigenvalues k : ℝ) : ℂ) ^ z)
   rw [spectralFun_one_unitary] at h
-  rw [cpowSpec, ← smul_kronecker, h]
+  rw [cfcC_eq_spectralFun hM.1, ← smul_kronecker, h]
   congr 1
   funext p
   rw [Complex.ofReal_mul, Complex.ofReal_mul_cpow hc.le]
@@ -66,10 +66,12 @@ theorem norm_phaseDifference_le_of_posDef [Nonempty X] [Nonempty F]
     {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace = 1) (u : ℝ) :
     ‖(WithLp.toLp 2 (vec
         ((embedF (((1 : Matrix X X ℂ) ⊗ₖ
-            cpowSpec (posDef_marginalU (F := F) hρ) (-(u * Complex.I))) *
-            cpowSpec (posDef_marginalXU (F := F) hρ) (u * Complex.I)) -
-          ((1 : Matrix X X ℂ) ⊗ₖ cpowSpec hρ.partialTraceLeft (-(u * Complex.I))) *
-            cpowSpec hρ (u * Complex.I)) * rpowSpec hρ (1 / 2))) :
+            cfcC (marginalU ρ) (fun t => ((t : ℝ) : ℂ) ^ (-(u * Complex.I)))) *
+            cfcC (marginalXU ρ) (fun t => ((t : ℝ) : ℂ) ^ (u * Complex.I))) -
+          ((1 : Matrix X X ℂ) ⊗ₖ
+            cfcC (partialTraceLeft ρ) (fun t => ((t : ℝ) : ℂ) ^ (-(u * Complex.I)))) *
+            cfcC ρ (fun t => ((t : ℝ) : ℂ) ^ (u * Complex.I))) *
+          cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ)) :
         EuclideanSpace ℂ ((X × (U × F)) × (X × (U × F))))‖ ≤
       2 * |Real.sinh (Real.pi * u)| *
         Matrix.phaseRate (Fintype.card X) (condMutualInfo ρ hρ.posSemidef) := by
@@ -87,11 +89,13 @@ theorem norm_phaseDifference_le_of_posDef [Nonempty X] [Nonempty F]
   set c : ℂ := (((Fintype.card X : ℝ)⁻¹ : ℝ) : ℂ) ^ (-(u * Complex.I))
   have hSF : spectralFun (sigmaFUnitary hρ.partialTraceLeft)
       (fun p => ((sigmaFEig hρ.partialTraceLeft p : ℝ) : ℂ) ^ (-(u * Complex.I))) =
-      c • ((1 : Matrix X X ℂ) ⊗ₖ cpowSpec hρ.partialTraceLeft (-(u * Complex.I))) :=
+      c • ((1 : Matrix X X ℂ) ⊗ₖ
+        cfcC (partialTraceLeft ρ) (fun t => ((t : ℝ) : ℂ) ^ (-(u * Complex.I)))) :=
     spectralFun_kronecker_one_cpow hρ.partialTraceLeft hd _
   have hSS : spectralFun (sigmaSUnitary (posDef_marginalU (F := F) hρ))
       (fun p => ((sigmaSEig (posDef_marginalU (F := F) hρ) p : ℝ) : ℂ) ^ (-(u * Complex.I))) =
-      c • ((1 : Matrix X X ℂ) ⊗ₖ cpowSpec (posDef_marginalU (F := F) hρ) (-(u * Complex.I))) :=
+      c • ((1 : Matrix X X ℂ) ⊗ₖ
+        cfcC (marginalU ρ) (fun t => ((t : ℝ) : ℂ) ^ (-(u * Complex.I)))) :=
     spectralFun_kronecker_one_cpow (posDef_marginalU (F := F) hρ) hd _
   rw [hSF, hSS, Matrix.smul_mul, Matrix.smul_mul, embedF_smul, ← smul_sub, Matrix.smul_mul,
     vec_smul, WithLp.toLp_smul, norm_smul, norm_ofReal_cpow_imag hd, one_mul, ← neg_sub,

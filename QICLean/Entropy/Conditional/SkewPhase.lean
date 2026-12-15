@@ -42,16 +42,9 @@ namespace Entropy.ConditionalSkew
 
 open _root_.Matrix Entropy.MarginalPhase
 
-/-- The kernel-completed phase function `t ↦ t^{iu}` for `t ≠ 0` and `1` at `0`. -/
-def hatFun (u : ℝ) (t : ℝ) : ℂ := if t = 0 then 1 else ((t : ℝ) : ℂ) ^ ((u : ℂ) * Complex.I)
-
 section Generic
 
 variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
-
-theorem hatPhase_eq_cfcC {M : Matrix n n ℂ} (hM : M.IsHermitian) (u : ℝ) :
-    hatPhase hM u = cfcC M (hatFun u) := by
-  rw [cfcC_eq_spectralFun hM]; rfl
 
 theorem hatFun_neg_mul (u t : ℝ) : hatFun (-u) t * hatFun u t = 1 := by
   unfold hatFun
@@ -489,9 +482,9 @@ theorem partialTraceRight_thetaR (θ : (P₀ × P₁) × ((X × U) × F) → ℂ
 
 omit [DecidableEq P₀] [DecidableEq P₁] in
 theorem phaseDifference_thetaR (θ : (P₀ × P₁) × ((X × U) × F) → ℂ) (u : ℝ) :
-    phaseDifference (posSemidef_vecMulVec_self_star (thetaR θ).ofLp).partialTraceRight u =
+    phaseDifference (partialTraceRight (vecMulVec (thetaR θ).ofLp (star (thetaR θ).ofLp))) u =
       phaseDiffW θ u := by
-  simp only [phaseDifference, hatPhase_eq_cfcC]
+  simp only [phaseDifference]
   rw [partialTraceRight_thetaR, marginalXU_rhoW]
   rfl
 

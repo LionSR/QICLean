@@ -71,10 +71,11 @@ section Faithful
 
 variable {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ} [Nonempty X] [Nonempty F] (hρ : ρ.PosDef)
 
-theorem rpowSpec_mul_mul_rpowSpec_half {n : Type*} [Fintype n] [DecidableEq n]
+theorem cfc_rpow_mul_mul_cfc_rpow_half {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℂ} (hA : A.PosDef) (M : Matrix n n ℂ) :
-    (rpowSpec hA (1 / 2) * M * rpowSpec hA (1 / 2)).trace = (M * rpowSpec hA 1).trace := by
-  rw [trace_mul_cycle, rpowSpec_mul, trace_mul_comm]
+    (cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) A * M * cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) A).trace =
+      (M * cfc (fun t : ℝ => t ^ (1 : ℝ)) A).trace := by
+  rw [trace_mul_cycle, cfc_rpow_mul hA, trace_mul_comm]
   norm_num
 
 /-- `⟨b₀, B b₀⟩ = tr σ_s = tr ρ`.  Area-law manuscript, `04-conditional.tex`, line 399. -/
@@ -83,13 +84,14 @@ theorem compression_quadB : (compression hρ).quadB = ρ.trace.re := by
   rw [ResolventCompression.quadB]
   simp only [ResolventCompression.weightB]
   rw [← re_dotProduct_spectralFun_ofReal]
-  change (star (vec (rpowSpec hs (1 / 2))) ⬝ᵥ
-    (spectralFun (unitaryB hρ) (fun p => (eigB hρ p : ℂ)) *ᵥ vec (rpowSpec hs (1 / 2)))).re = _
+  change (star (vec (cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) (marginalXU ρ))) ⬝ᵥ
+    (spectralFun (unitaryB hρ) (fun p => (eigB hρ p : ℂ)) *ᵥ
+      vec (cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) (marginalXU ρ)))).re = _
   rw [spectralFun_eigB, kronecker_mulVec_vec, transpose_transpose, star_vec_dotProduct_vec,
-    rpowSpec_isHermitian, ← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.mul_assoc,
-    Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc, Matrix.mul_assoc, rpowSpec_mul,
-    rpowSpec_mul]
-  norm_num [rpowSpec_zero, trace_sigmaS]
+    cfc_rpow_conjTranspose hs, ← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.mul_assoc,
+    Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc, Matrix.mul_assoc, cfc_rpow_mul hs,
+    cfc_rpow_mul hs, show (1 / 2 : ℝ) + (-1 + 1 / 2) = 0 by norm_num, cfc_rpow_zero hs,
+    Matrix.mul_one, trace_sigmaS]
 
 omit [Nonempty X] [Nonempty F] in
 theorem re_trace_mul_mul_mono {n : Type*} [Fintype n] {R A B : Matrix n n ℂ}
@@ -135,18 +137,19 @@ theorem compression_invQuadA_le :
     positivity
   -- the inverse quadratic form as a trace
   have hA : spectralFun (compression hρ).UA (fun k => (((compression hρ).lam k)⁻¹ : ℝ)) =
-      (rpowSpec hρ 1)ᵀ ⊗ₖ Sinv := by
+      (cfc (fun t : ℝ => t ^ (1 : ℝ)) ρ)ᵀ ⊗ₖ Sinv := by
+    rw [hρ.1.cfc_eq_spectralFun]
     refine spectralFun_leftRight_mul _ _ hρ.1.eigenvalues (sigmaFEig hUF)
       (fun t => ((t⁻¹ : ℝ) : ℂ)) (fun a => ((a ^ (1 : ℝ) : ℝ) : ℂ)) (fun b => ((b⁻¹ : ℝ) : ℂ))
       fun k j => ?_
     have hk := hρ.eigenvalues_pos k
     rw [Real.rpow_one, Real.rpow_neg_one, mul_inv, inv_inv, Complex.ofReal_mul]
-  have hform : (compression hρ).invQuadA = (Sinv * rpowSpec hρ 2).trace.re := by
+  have hform : (compression hρ).invQuadA = (Sinv * cfc (fun t : ℝ => t ^ (2 : ℝ)) ρ).trace.re := by
     rw [ResolventCompression.invQuadA]
     simp only [ResolventCompression.weightA]
     rw [← re_dotProduct_spectralFun_ofReal, hA, compression_a0, kronecker_mulVec_vec,
-      transpose_transpose, star_vec_dotProduct_vec, rpowSpec_isHermitian, trace_mul_comm,
-      Matrix.mul_assoc, Matrix.mul_assoc, rpowSpec_mul, rpowSpec_mul]
+      transpose_transpose, star_vec_dotProduct_vec, cfc_rpow_conjTranspose hρ, trace_mul_comm,
+      Matrix.mul_assoc, Matrix.mul_assoc, cfc_rpow_mul hρ, cfc_rpow_mul hρ]
     norm_num
   -- `Sinv` is the inverse of `σ_f`
   have hSinv : (sigmaF ρ)⁻¹ = Sinv := by
@@ -175,8 +178,8 @@ theorem compression_invQuadA_le :
   rw [hBinv, mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).1 hρ.isUnit), Matrix.one_mul,
     Matrix.mul_smul, Matrix.smul_mul, trace_smul, Complex.real_smul, Complex.mul_re] at hmono
   simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] at hmono
-  rw [hform, ← hSinv, show rpowSpec hρ 2 = ρ * ρ by
-      rw [show (2 : ℝ) = 1 + 1 by norm_num, ← rpowSpec_mul, rpowSpec_one],
+  rw [hform, ← hSinv, show cfc (fun t : ℝ => t ^ (2 : ℝ)) ρ = ρ * ρ by
+      rw [show (2 : ℝ) = 1 + 1 by norm_num, ← cfc_rpow_mul hρ, cfc_rpow_one hρ],
     ← Matrix.mul_assoc, trace_mul_comm, ← Matrix.mul_assoc]
   have hc' : c⁻¹ * (ρ * (sigmaF ρ)⁻¹ * ρ).trace.re ≤ ρ.trace.re := hmono
   rw [inv_mul_le_iff₀ hc] at hc'
@@ -193,12 +196,12 @@ variable {T : Type*} [Fintype T] [DecidableEq T] [Nonempty X]
 manuscript, `04-conditional.tex`, lines 386–390. -/
 theorem re_logForm {M : Matrix (X × T) (X × T) ℂ} (hM : M.PosDef)
     (hT : (partialTraceLeft M).PosDef) :
-    (star (vec (rpowSpec hM (1 / 2))) ⬝ᵥ
+    (star (vec (cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) M)) ⬝ᵥ
       (spectralFun (kroneckerUnitary (conjUnitary hM.1.eigenvectorUnitary)
           (kroneckerUnitary 1 hT.1.eigenvectorUnitary))
         (fun p => ((Real.log (hM.1.eigenvalues p.1 ^ (-1 : ℝ) *
           ((Fintype.card X : ℝ)⁻¹ * hT.1.eigenvalues p.2.2)) : ℝ) : ℂ)) *ᵥ
-        vec (rpowSpec hM (1 / 2)))).re =
+        vec (cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) M))).re =
       vonNeumannEntropy M hM.1 - Real.log (Fintype.card X) * M.trace.re -
         vonNeumannEntropy (partialTraceLeft M) hT.1 := by
   set d : ℝ := (Fintype.card X : ℝ)
@@ -229,10 +232,10 @@ theorem re_logForm {M : Matrix (X × T) (X × T) ℂ} (hM : M.PosDef)
     (fun k => ((-Real.log (hM.1.eigenvalues k) : ℝ) : ℂ))
   rw [hsplit, add_mulVec, kronecker_mulVec_vec, kronecker_mulVec_vec, transpose_transpose,
     transpose_one, Matrix.one_mul, Matrix.mul_one, dotProduct_add, star_vec_dotProduct_vec,
-    star_vec_dotProduct_vec, rpowSpec_isHermitian, hLS, ← Matrix.mul_assoc, rpowSpec_mul,
-    ← Matrix.mul_assoc, rpowSpec_mul_mul_rpowSpec_half]
-  norm_num only
-  rw [rpowSpec_one, Matrix.add_mul, trace_add, Matrix.smul_mul, Matrix.one_mul, trace_smul,
+    star_vec_dotProduct_vec, cfc_rpow_conjTranspose hM, hLS, ← Matrix.mul_assoc, cfc_rpow_mul hM,
+    ← Matrix.mul_assoc, cfc_rpow_mul_mul_cfc_rpow_half hM,
+    show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num, cfc_rpow_one hM, Matrix.add_mul, trace_add,
+    Matrix.smul_mul, Matrix.one_mul, trace_smul,
     trace_mul_comm ((1 : Matrix X X ℂ) ⊗ₖ LT), ← trace_partialTraceLeft_mul]
   -- evaluate the traces in eigencoordinates
   have h1 : (M * NL).trace = ((vonNeumannEntropy M hM.1 : ℝ) : ℂ) := by
