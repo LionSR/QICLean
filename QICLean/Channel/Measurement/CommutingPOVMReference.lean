@@ -37,7 +37,7 @@ def ReferenceReplacementBound (r : ℕ) (T : Mat a →ₗ[ℂ] Mat b) (ζ : Mat 
     traceNorm (tensorMapId T X - tensorMapId (tracePrepareMap (α := Fin a) ζ) X) ≤ C
 
 /-- Preprocessing by a channel preserves a uniform reference replacement bound. -/
-theorem ReferenceReplacementBound.comp_krausCPTP
+theorem ReferenceReplacementBound.comp_channel
     {T : Mat a →ₗ[ℂ] Mat b} {ζ : Mat b} {C : ℝ}
     (h : ReferenceReplacementBound r T ζ C) {S : Mat d →ₗ[ℂ] Mat a}
     (hS : IsChannel S) : ReferenceReplacementBound r (T.comp S) ζ C := by
@@ -63,8 +63,8 @@ theorem referenceReplacementBound_comp_unitary_iff
     (hU : Uᴴ * U = 1) (hV : U * Uᴴ = 1) :
     ReferenceReplacementBound r (T.comp (singleKrausMap U)) ζ C ↔
       ReferenceReplacementBound r T ζ C := by
-  refine ⟨fun h ↦ ?_, fun h ↦ h.comp_krausCPTP (singleKrausMap_isChannel U hU)⟩
-  have hh := h.comp_krausCPTP (singleKrausMap_isChannel Uᴴ
+  refine ⟨fun h ↦ ?_, fun h ↦ h.comp_channel (singleKrausMap_isChannel U hU)⟩
+  have hh := h.comp_channel (singleKrausMap_isChannel Uᴴ
     (show (Uᴴ)ᴴ * Uᴴ = 1 by simpa only [conjTranspose_conjTranspose] using hV))
   have heq : (T.comp (singleKrausMap U)).comp (singleKrausMap Uᴴ) = T := by
     apply LinearMap.ext

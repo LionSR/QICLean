@@ -1,7 +1,7 @@
 # Wave PR-L2c Audit Note: Generalizing `IsChannel` and Retiring `IsKrausCPTP`
 
 **Date:** 2026-12-15
-**PR:** Wave PR-L2c (coordinated with companion TNLean PR-L2c)
+**PR:** Wave PR-L2c (`LionSR/QICLean#1540`, coordinated with open companion PR `LionSR/TNLean#11312`)
 **Policy reference:** `docs/project_conventions.md` (no-deprecation-alias rule)
 
 ## Summary
@@ -13,8 +13,10 @@ rectangular maps `Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ` (with minimal binde
 two parallel CPTP predicates (`IsChannel` and `IsKrausCPTP`) into a single
 canonical definition.
 
-No `@[deprecated]` aliases are retained; every downstream caller in QICLean and
-TNLean is migrated in the same coordinated lockstep wave.
+No `@[deprecated]` aliases are retained; every downstream caller in QICLean is
+migrated here, and every TNLean caller is migrated in the open companion PR
+`LionSR/TNLean#11312` landing together in the same lockstep wave (no release tag
+is cut before both PRs merge).
 
 ## Retired Declarations and Replacements
 
@@ -44,7 +46,8 @@ All remaining public declarations naming `IsKrausCPTP` or `isKrausCPTP` across
 - `QICLean/Channel/KrausMap/LocalizedKrausCPTP.lean`: `Matrix.tensorMapIdLM_isChannel`, `Matrix.idTensorMapLM_isChannel`
 - `QICLean/Channel/KrausMap/{FlaggedCompletion,OrderedRectangular,ProjectiveResolution,SupportCompletion}.lean`: `Matrix.flaggedOperations_isChannel`, `Matrix.flaggedDefectSquare_isChannel`, `Matrix.channelInterval_isChannel`, `isChannel_sum_comp_singleKrausMap_of_starProjectionResolution`, `isChannel_sum_comp_singleKrausMap_of_projectiveResolution`, `Matrix.tracePrepareMap_isChannel`, `Matrix.supportCompletion_isChannel`
 - `QICLean/Channel/Dilation/{OpenSystemRectangular,StinespringRectangular}.lean`: `Channel.output_dimension_pos_of_isChannel`, `Channel.IsChannel.exists_openSystem_unitary`, `ChoiRectangular.exists_stinespringV_schrodinger_of_isChannel`
-- `QICLean/Channel/ConditionalExpectation/`: `Matrix.coordinateDirectSumConditionalExpectation_isChannel`, `Matrix.coordinateDirectSumConditionalExpectation_isChannel_and_isConditionalExpectation`, `Matrix.rightFactorConditionalExpectation_isChannel`, `Matrix.rightFactorConditionalExpectation_isChannel_and_isConditionalExpectation`
+- `QICLean/Channel/ConditionalExpectation/`: `Matrix.coordinateDirectSumConditionalExpectation_isChannel`, `Matrix.coordinateDirectSumConditionalExpectation_isChannel_and_isConditionalExpectation`, `Matrix.rightFactorConditionalExpectation_isChannel`, `Matrix.rightFactorConditionalExpectation_isChannel_and_isConditionalExpectation`, `StarSubalgebra.exists_channel_conditionalExpectation` (from `exists_krausCPTP_conditionalExpectation`)
+- `QICLean/Channel/Measurement/`: `Matrix.ReferenceReplacementBound.comp_channel` (from `comp_krausCPTP`)
 - `QICLean/Channel/Positive/`, `QICLean/Channel/POVM/`, `QICLean/Channel/Recovery/`, `QICLean/Channel/Schwarz/`: `Matrix.amplitudeDamping_isChannel`, `Matrix.antisymmetricTransposeDepolarizing_isChannel`, `Matrix.basisMeasurePrepare_isChannel`, `Matrix.binaryMeasurePrepare_isChannel`, `Matrix.parallelSymmetricTransposeDepolarizing_isChannel`, `Matrix.unitaryReindexLinearEquiv_toLinearMap_isChannel`, `Matrix.unitaryReindexLinearEquiv_symm_toLinearMap_isChannel`, `Matrix.binaryPinchMap_isChannel`, `Matrix.qubitZDephasing_isChannel`, `Matrix.qubitXDephasing_isChannel`, `Matrix.qubitDephasedFlip_isChannel`, `Matrix.qubitResetFlip_isChannel`, `Matrix.symmetricTransposeDepolarizing_isChannel`, `Matrix.transposeDepolarizing_isChannel_iff`, `Matrix.transposeDepolarizing_isChannel_iff_mem_interval`, `Matrix.effectReadoutMap_isChannel_of_POVM`, `Matrix.isChannel_noisyBasisReadout`, `Matrix.partialTraceRightPetzChannel_isChannel`, `Matrix.partialTraceRightPetzChannel_maximallyMixedTensor_isChannel`, `Matrix.supportedMarginalMap_isChannel`, `Matrix.IsChannel.supportProj_mul_map`, `Matrix.IsChannel.map_mul_supportProj`, `Matrix.outputSupportCompressedMap_isChannel`
 - `QICLean/Circuit/`, `QICLean/Entropy/`, `QICLean/Kraus/`, `QICLean/ManyBody/`: `QuantumCircuit.Circuit.isChannel_map`, `QuantumCircuit.IsAdaptiveProtocol.isChannel`, `QuantumCircuit.IsProtocol.isChannel`, `QuantumCircuit.IsQCccProtocol.isChannel`, `QuantumCircuit.IsSiteProductLOCC.isChannel`, `QuantumCircuit.isChannel_vecMulVec_diag`, `QuantumCircuit.eq_zero_of_sum_isChannel_vecMulVec_diag`, `Matrix.petzMiddleChannel_isChannel`, `Matrix.MarkovDilation.pureAncillaRecovery_isChannel`, `Matrix.partialTraceRightPetzChannel_traceA_ABC_isChannel`, `Matrix.spectralPinch_isChannel`, `IsChannel.tensorMapId_posSemidef`, `IsChannel.idTensorMap_posSemidef`, `IsChannel.tensorMapBoth_posSemidef`, `IsChannel.mutualInformation_tensorMapId_le`, `IsChannel.mutualInformation_idTensorMap_le`, `IsChannel.mutualInformation_tensorMapBoth_le`, `Matrix.isChannel_rectangularKrausMap_finCast`, `ManyBody.regionExpectationLM_isChannel`
 

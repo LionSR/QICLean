@@ -40,7 +40,7 @@ relationship with the full unitarily transported statement is recorded in
 * `Matrix.coordinateRightFactorStarSubalgebra`: its range.
 * `Matrix.coordinateDirectSumConditionalExpectation`: the normalized
   coordinate direct-sum expectation.
-* `StarSubalgebra.exists_krausCPTP_conditionalExpectation`: trace-preserving conditional
+* `StarSubalgebra.exists_channel_conditionalExpectation`: trace-preserving conditional
   expectations onto matrix star subalgebras.
 
 ## References
@@ -313,7 +313,7 @@ conditional expectation onto the original star subalgebra.
 
 ### Main result
 
-* `StarSubalgebra.exists_krausCPTP_conditionalExpectation`: every matrix star subalgebra is
+* `StarSubalgebra.exists_channel_conditionalExpectation`: every matrix star subalgebra is
   the range of a trace-preserving completely positive conditional expectation.
 
 ### References
@@ -335,7 +335,7 @@ coordinates of Wolf, Equation (1.39).  This is the matrix-algebra codomain step 
 operator-system extension argument following Wolf, Proposition 1.5 and Equation (1.40),
 local source `Notes/WolfNoteTexSource/ch01_deconstructing_quantum.tex`, lines 536--577;
 it does not corestrict the codomain to the subtype of the star subalgebra. -/
-theorem exists_krausCPTP_conditionalExpectation
+theorem exists_channel_conditionalExpectation
     {n : Type*} [Fintype n] [DecidableEq n]
     (S : StarSubalgebra ℂ (Matrix n n ℂ)) :
     ∃ E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ,

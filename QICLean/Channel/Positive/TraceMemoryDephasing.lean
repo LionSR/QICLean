@@ -217,7 +217,7 @@ theorem traceMemoryCoefficient_qubitDephasing_compositions :
     (by rw [tracePrepareMap_apply, maximallyMixedOn_trace, one_smul])
   exact ⟨h, h⟩
 
-private theorem stateMinorizationMass_eq_zero_of_krausCPTP_of_coefficient_one
+private theorem stateMinorizationMass_eq_zero_of_isChannel_of_coefficient_one
     {T : QubitMap} (hT : IsChannel T) (hk : traceMemoryCoefficient T = 1) :
     stateMinorizationMass T = 0 := by
   have hpos := hT.cp.isPositiveMap
@@ -231,9 +231,9 @@ private theorem stateMinorizationMass_eq_zero_of_krausCPTP_of_coefficient_one
 alone, even though their composition erases the entire input dependence. -/
 theorem stateMinorizationMass_qubitDephasing :
     stateMinorizationMass qubitZDephasing = 0 ∧ stateMinorizationMass qubitXDephasing = 0 :=
-  ⟨stateMinorizationMass_eq_zero_of_krausCPTP_of_coefficient_one qubitZDephasing_isChannel
+  ⟨stateMinorizationMass_eq_zero_of_isChannel_of_coefficient_one qubitZDephasing_isChannel
       traceMemoryCoefficient_qubitZDephasing,
-    stateMinorizationMass_eq_zero_of_krausCPTP_of_coefficient_one qubitXDephasing_isChannel
+    stateMinorizationMass_eq_zero_of_isChannel_of_coefficient_one qubitXDephasing_isChannel
       traceMemoryCoefficient_qubitXDephasing⟩
 
 /-- Select computational dephasing at `false` and Hadamard dephasing at `true`. -/
