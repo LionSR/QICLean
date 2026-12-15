@@ -70,18 +70,18 @@ theorem stationaryCornerAdjointFixed_mul
     (hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T))
     {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)
     {Y₁ Y₂ : Mat}
-    (hY₁mem : Kraus.stationaryProj hρ * Y₁ * Kraus.stationaryProj hρ = Y₁)
-    (hY₂mem : Kraus.stationaryProj hρ * Y₂ * Kraus.stationaryProj hρ = Y₂)
-    (hY₁fix : Kraus.stationaryProj hρ * Matrix.traceAdjointMap T Y₁ *
-      Kraus.stationaryProj hρ = Y₁)
-    (hY₂fix : Kraus.stationaryProj hρ * Matrix.traceAdjointMap T Y₂ *
-      Kraus.stationaryProj hρ = Y₂) :
-    Kraus.stationaryProj hρ * Matrix.traceAdjointMap T (Y₁ * Y₂) *
-      Kraus.stationaryProj hρ = Y₁ * Y₂ := by
+    (hY₁mem : hρ.supportProj * Y₁ * hρ.supportProj = Y₁)
+    (hY₂mem : hρ.supportProj * Y₂ * hρ.supportProj = Y₂)
+    (hY₁fix : hρ.supportProj * Matrix.traceAdjointMap T Y₁ *
+      hρ.supportProj = Y₁)
+    (hY₂fix : hρ.supportProj * Matrix.traceAdjointMap T Y₂ *
+      hρ.supportProj = Y₂) :
+    hρ.supportProj * Matrix.traceAdjointMap T (Y₁ * Y₂) *
+      hρ.supportProj = Y₁ * Y₂ := by
   classical
-  let Q : Mat := Kraus.stationaryProj hρ
+  let Q : Mat := hρ.supportProj
   obtain ⟨n, V, hV, hVrange⟩ :=
-    (Kraus.isOrthogonalProjection_stationaryProj hρ).exists_range_isometry
+    (hρ.isOrthogonalProjection_supportProj).exists_range_isometry
   let T' : Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ :=
     stationarySupportCompression T V
   let E : Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ :=
@@ -141,7 +141,7 @@ theorem stationaryCornerAdjointFixed_mul
   have hX₁₂fix : E (X₁ * X₂) = X₁ * X₂ :=
     SchwarzMap.mul_mem_fixedPoints E hEpos hESchwarz hσpd hσEfix hX₁fix hX₂fix
   have hQidem : Q * Q = Q := by
-    simpa only [Q] using (Kraus.isOrthogonalProjection_stationaryProj hρ).2
+    simpa only [Q] using (hρ.isOrthogonalProjection_supportProj).2
   have hQY₁ : Q * Y₁ = Y₁ := by
     conv_lhs => rw [← hY₁mem]
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hQidem]
@@ -185,13 +185,13 @@ theorem stationaryCornerAdjointFixed_one
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     (hTP : IsTracePreservingMap T)
     {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ) :
-    Kraus.stationaryProj hρ *
-        Matrix.traceAdjointMap T (Kraus.stationaryProj hρ) *
-      Kraus.stationaryProj hρ = Kraus.stationaryProj hρ := by
+    hρ.supportProj *
+        Matrix.traceAdjointMap T (hρ.supportProj) *
+      hρ.supportProj = hρ.supportProj := by
   classical
-  let Q : Mat := Kraus.stationaryProj hρ
+  let Q : Mat := hρ.supportProj
   obtain ⟨n, V, hV, hVrange⟩ :=
-    (Kraus.isOrthogonalProjection_stationaryProj hρ).exists_range_isometry
+    (hρ.isOrthogonalProjection_supportProj).exists_range_isometry
   let T' : Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ :=
     stationarySupportCompression T V
   have hT'tp : IsTracePreservingMap T' :=
@@ -205,9 +205,9 @@ theorem stationaryCornerAdjointFixed_one
           (V * (1 : Matrix (Fin n) (Fin n) ℂ) * Vᴴ) * V := by
     rw [Matrix.traceAdjointMap_stationarySupportCompression]
     rfl
-  change Kraus.stationaryProj hρ *
-      Matrix.traceAdjointMap T (Kraus.stationaryProj hρ) *
-    Kraus.stationaryProj hρ = Kraus.stationaryProj hρ
+  change hρ.supportProj *
+      Matrix.traceAdjointMap T (hρ.supportProj) *
+    hρ.supportProj = hρ.supportProj
   rw [← hVrange]
   calc
     (V * Vᴴ) * Matrix.traceAdjointMap T (V * Vᴴ) * (V * Vᴴ) =
@@ -236,30 +236,30 @@ noncomputable def stationaryCornerAdjointFixedPointsStarSubalgebra
     (hTP : IsTracePreservingMap T)
     (hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T))
     {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ) :
-    letI hQ : IsIdempotentElem (Kraus.stationaryProj hρ) :=
-      (Kraus.isOrthogonalProjection_stationaryProj hρ).2
+    letI hQ : IsIdempotentElem (hρ.supportProj) :=
+      (hρ.isOrthogonalProjection_supportProj).2
     letI : Semiring hQ.Corner := instSemiringCorner _ hQ
     letI : Algebra ℂ hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
     letI : Star hQ.Corner := MatrixCorner.cornerStar hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hρ).1.eq
+      (hρ.isOrthogonalProjection_supportProj).1.eq
     letI : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hρ).1.eq
+      (hρ.isOrthogonalProjection_supportProj).1.eq
     letI : StarModule ℂ hQ.Corner := MatrixCorner.cornerStarModuleComplex hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hρ).1.eq
+      (hρ.isOrthogonalProjection_supportProj).1.eq
     StarSubalgebra ℂ hQ.Corner :=
-  letI hQ : IsIdempotentElem (Kraus.stationaryProj hρ) :=
-    (Kraus.isOrthogonalProjection_stationaryProj hρ).2
+  letI hQ : IsIdempotentElem (hρ.supportProj) :=
+    (hρ.isOrthogonalProjection_supportProj).2
   letI : Semiring hQ.Corner := instSemiringCorner _ hQ
   letI : Algebra ℂ hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
   letI : Star hQ.Corner := MatrixCorner.cornerStar hQ
-    (Kraus.isOrthogonalProjection_stationaryProj hρ).1.eq
+    (hρ.isOrthogonalProjection_supportProj).1.eq
   letI : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-    (Kraus.isOrthogonalProjection_stationaryProj hρ).1.eq
+    (hρ.isOrthogonalProjection_supportProj).1.eq
   letI : StarModule ℂ hQ.Corner := MatrixCorner.cornerStarModuleComplex hQ
-    (Kraus.isOrthogonalProjection_stationaryProj hρ).1.eq
-  let Q : Mat := Kraus.stationaryProj hρ
+    (hρ.isOrthogonalProjection_supportProj).1.eq
+  let Q : Mat := hρ.supportProj
   have hQherm : Qᴴ = Q :=
-    (Kraus.isOrthogonalProjection_stationaryProj hρ).1.eq
+    (hρ.isOrthogonalProjection_supportProj).1.eq
   { carrier := {Y : hQ.Corner |
       Q * Matrix.traceAdjointMap T Y.val * Q = Y.val}
     zero_mem' := by
@@ -302,21 +302,21 @@ the displayed condition `Q T*(Y) Q = Y` of Wolf Equation (6.61). -/
     (hTP : IsTracePreservingMap T)
     (hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T))
     {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)
-    (hQ : IsIdempotentElem (Kraus.stationaryProj hρ) :=
-      (Kraus.isOrthogonalProjection_stationaryProj hρ).2)
+    (hQ : IsIdempotentElem (hρ.supportProj) :=
+      (hρ.isOrthogonalProjection_supportProj).2)
     (Y : hQ.Corner) :
     letI : Semiring hQ.Corner := instSemiringCorner _ hQ
     letI : Algebra ℂ hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
     letI : Star hQ.Corner := MatrixCorner.cornerStar hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hρ).1.eq
+      (hρ.isOrthogonalProjection_supportProj).1.eq
     letI : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hρ).1.eq
+      (hρ.isOrthogonalProjection_supportProj).1.eq
     letI : StarModule ℂ hQ.Corner := MatrixCorner.cornerStarModuleComplex hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hρ).1.eq
+      (hρ.isOrthogonalProjection_supportProj).1.eq
     Y ∈ stationaryCornerAdjointFixedPointsStarSubalgebra
       hT hTP hSchwarz hρ hρfix ↔
-      Kraus.stationaryProj hρ * Matrix.traceAdjointMap T Y.val *
-        Kraus.stationaryProj hρ = Y.val :=
+      hρ.supportProj * Matrix.traceAdjointMap T Y.val *
+        hρ.supportProj = Y.val :=
   Iff.rfl
 
 /-- **Block form of the support-corner adjoint fixed points.** Let `T` be a
@@ -342,20 +342,20 @@ theorem stationaryCornerAdjointFixedPoints_blockDiagonal_iff
     ∃ (r n : ℕ) (dims mult : Fin n → ℕ)
       (e : ((k : Fin n) × (Fin (mult k) × Fin (dims k))) ≃ Fin r)
       (W : Matrix (Fin D) (Fin r) ℂ),
-      r ≤ D ∧ Wᴴ * W = 1 ∧ W * Wᴴ = Kraus.stationaryProj hρ ∧
+      r ≤ D ∧ Wᴴ * W = 1 ∧ W * Wᴴ = hρ.supportProj ∧
         (∀ k, 0 < dims k) ∧ (∀ k, 0 < mult k) ∧
         ∀ Y : Mat,
-          (Kraus.stationaryProj hρ * Y * Kraus.stationaryProj hρ = Y ∧
-            Kraus.stationaryProj hρ * Matrix.traceAdjointMap T Y *
-              Kraus.stationaryProj hρ = Y) ↔
+          (hρ.supportProj * Y * hρ.supportProj = Y ∧
+            hρ.supportProj * Matrix.traceAdjointMap T Y *
+              hρ.supportProj = Y) ↔
           ∃ B : ∀ k, Matrix (Fin (dims k)) (Fin (dims k)) ℂ,
             Y = W * Matrix.reindex e e
               (Matrix.blockDiagonal' fun k =>
                 (1 : Matrix (Fin (mult k)) (Fin (mult k)) ℂ) ⊗ₖ B k) * Wᴴ := by
   classical
-  let Q : Mat := Kraus.stationaryProj hρ
+  let Q : Mat := hρ.supportProj
   obtain ⟨r, V, hV, hVrange⟩ :=
-    (Kraus.isOrthogonalProjection_stationaryProj hρ).exists_range_isometry
+    (hρ.isOrthogonalProjection_supportProj).exists_range_isometry
   let T' : Matrix (Fin r) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin r) (Fin r) ℂ :=
     stationarySupportCompression T V
   let E : Matrix (Fin r) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin r) (Fin r) ℂ :=

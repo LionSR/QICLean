@@ -8,7 +8,7 @@ import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Channel.Basic
 import QICLean.Channel.Choi.Jamiolkowski
 import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.Schwarz.KadisonSchwarz
+import QICLean.Channel.Schwarz.Basic
 import QICLean.Channel.Schwarz.PositiveMapProperties
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Data.Matrix.Composition

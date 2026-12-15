@@ -92,7 +92,7 @@ this branch.
 | Choi representation | `QICLean/Channel/Choi/Jamiolkowski.lean` | The Choi matrix and the Choi-Jamiolkowski correspondence (Wolf Prop. 2.1) |
 | Kraus representation | `QICLean/Channel/KrausMap/KrausRepresentation.lean` | The Kraus representation theorem (Wolf Thm. 2.1) |
 | Stinespring dilation | `QICLean/Channel/Dilation/Stinespring.lean` | The Stinespring dilation theorem (Wolf Thm. 2.2) |
-| Kadison-Schwarz | `QICLean/Channel/Schwarz/KadisonSchwarz.lean` | The Kadison-Schwarz inequality (Wolf Ch. 5, Eq. 5.2) |
+| Kadison-Schwarz | `QICLean/Channel/Schwarz/Basic.lean` | The Kadison-Schwarz inequality (Wolf Ch. 5, Eq. 5.2) |
 | Fixed points / irreducibility | `QICLean/Channel/Irreducible/Basic.lean` | `IsIrreducibleMap`, unique-fixed-point results; the entry point to the quantum Perron-Frobenius layer (Wolf Ch. 6) |
 | GKSL semigroups | `QICLean/Channel/Semigroup/Basic.lean` | Dynamical semigroups and their generators (Wolf Ch. 7, Prop. 7.1) |
 | Entropy | `QICLean/Entropy/VonNeumann/Entropy.lean` | Von Neumann entropy |

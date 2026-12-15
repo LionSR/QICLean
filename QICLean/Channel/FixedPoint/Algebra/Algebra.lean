@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.Basic
-import QICLean.Channel.Schwarz.KadisonSchwarz
 
 /-!
 # Fixed points of unital Schwarz maps form a `*`-algebra
@@ -94,7 +93,7 @@ theorem ks_equality_of_mem_fixedPoints
     {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : adjointMap K ρ = ρ)
     {X : Mat} (hX : X ∈ fixedPoints K) :
     map K (Xᴴ * X) = Xᴴ * X := by
-  have hS : IsSchwarzMap (mapLM K) := KadisonSchwarz.mapLM_isSchwarzMap K h_unital
+  have hS : IsSchwarzMap (mapLM K) := Kraus.mapLM_isSchwarzMap K h_unital
   have hρ' : Matrix.traceAdjointMap (mapLM K) ρ = ρ := by
     rw [traceAdjointMap_mapLM, adjointMapLM_apply, hρ_fix]
   have h := SchwarzMap.schwarz_equality_of_mem_fixedPoints (mapLM K)
@@ -113,7 +112,7 @@ theorem mem_multiplicativeDomain_of_mem_fixedPoints
   have hρ' : Matrix.traceAdjointMap (mapLM K) ρ = ρ := by
     rw [traceAdjointMap_mapLM, adjointMapLM_apply, hρ_fix]
   exact SchwarzMap.mem_multiplicativeDomain_of_mem_fixedPoints (mapLM K)
-    (isPositiveMap_mapLM K) (KadisonSchwarz.mapLM_isSchwarzMap K h_unital) hρ hρ' hX
+    (isPositiveMap_mapLM K) (Kraus.mapLM_isSchwarzMap K h_unital) hρ hρ' hX
 
 /-- Fixed points are closed under multiplication under the hypotheses of Wolf
 Theorem 6.12. -/
@@ -125,7 +124,7 @@ theorem mul_mem_fixedPoints
   have hρ' : Matrix.traceAdjointMap (mapLM K) ρ = ρ := by
     rw [traceAdjointMap_mapLM, adjointMapLM_apply, hρ_fix]
   exact SchwarzMap.mul_mem_fixedPoints (mapLM K) (isPositiveMap_mapLM K)
-    (KadisonSchwarz.mapLM_isSchwarzMap K h_unital) hρ hρ' hX hY
+    (Kraus.mapLM_isSchwarzMap K h_unital) hρ hρ' hX hY
 
 /-- **Kraus specialization of the algebra conclusion of Wolf Theorem 6.12** for `map K`.
 
@@ -137,7 +136,7 @@ noncomputable def fixedPointsStarSubalgebra
     StarSubalgebra ℂ Mat :=
   SchwarzMap.fixedPointsStarSubalgebra (mapLM K) (isPositiveMap_mapLM K)
     (by rw [mapLM_apply, map_one_of_isUnital K h_unital])
-    (KadisonSchwarz.mapLM_isSchwarzMap K h_unital) hρ
+    (Kraus.mapLM_isSchwarzMap K h_unital) hρ
     (by rw [traceAdjointMap_mapLM, adjointMapLM_apply, hρ_fix])
 
 @[simp] theorem mem_fixedPointsStarSubalgebra

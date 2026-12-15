@@ -279,8 +279,8 @@ private theorem weightedCornerFixed_mul
     (hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T))
     {rho : Mat} (hrho : rho.PosSemidef) (hrhoFix : T rho = rho)
     {Y1 Y2 : Mat}
-    (hY1mem : Kraus.stationaryProj hrho * Y1 * Kraus.stationaryProj hrho = Y1)
-    (hY2mem : Kraus.stationaryProj hrho * Y2 * Kraus.stationaryProj hrho = Y2)
+    (hY1mem : hrho.supportProj * Y1 * hrho.supportProj = Y1)
+    (hY2mem : hrho.supportProj * Y2 * hrho.supportProj = Y2)
     (hY1 : T (CFC.sqrt rho * Y1 * CFC.sqrt rho) =
       CFC.sqrt rho * Y1 * CFC.sqrt rho)
     (hY2 : T (CFC.sqrt rho * Y2 * CFC.sqrt rho) =
@@ -288,9 +288,9 @@ private theorem weightedCornerFixed_mul
     T (CFC.sqrt rho * (Y1 * Y2) * CFC.sqrt rho) =
       CFC.sqrt rho * (Y1 * Y2) * CFC.sqrt rho := by
   classical
-  let Q : Mat := Kraus.stationaryProj hrho
+  let Q : Mat := hrho.supportProj
   obtain ⟨n, V, hV, hVrange⟩ :=
-    (Kraus.isOrthogonalProjection_stationaryProj hrho).exists_range_isometry
+    (hrho.isOrthogonalProjection_supportProj).exists_range_isometry
   let T' : Matrix (Fin n) (Fin n) Complex →ₗ[Complex]
       Matrix (Fin n) (Fin n) Complex := stationarySupportCompression T V
   have hT'pos : IsPositiveMap T' :=
@@ -306,12 +306,12 @@ private theorem weightedCornerFixed_mul
     have h := Matrix.PosSemidef.compression_on_support_posDef
       (D := D) (ρ := rho) hrho (k := n) (V := Vᴴ)
       (by simpa [Matrix.conjTranspose_conjTranspose] using hV)
-      (by simpa [Q, Kraus.stationaryProj,
+      (by simpa [Q,
         Matrix.conjTranspose_conjTranspose] using hVrange)
     simpa [sigma, Matrix.conjTranspose_conjTranspose] using h
   have hrhoSupport : Q * rho * Q = rho := by
     simp only [Q]
-    rw [Kraus.stationaryProj_mul hrho, Kraus.mul_stationaryProj hrho]
+    rw [hrho.supportProj_mul_self, hrho.mul_supportProj_self]
   have hsigmaFix : T' sigma = sigma := by
     change Vᴴ * T (V * (Vᴴ * rho * V) * Vᴴ) * V = Vᴴ * rho * V
     rw [show V * (Vᴴ * rho * V) * Vᴴ = rho by
@@ -322,9 +322,9 @@ private theorem weightedCornerFixed_mul
         _ = rho := hrhoSupport,
       hrhoFix]
   have hsqrt : CFC.sqrt sigma = Vᴴ * CFC.sqrt rho * V := by
-    simpa only [sigma] using Kraus.cfc_sqrt_compression hrho hVrange
+    simpa only [sigma] using hrho.cfc_sqrt_compression _ hVrange
   have hQidem : Q * Q = Q :=
-    (Kraus.isOrthogonalProjection_stationaryProj hrho).2
+    (hrho.isOrthogonalProjection_supportProj).2
   have hQY1 : Q * Y1 = Y1 := by
     conv_lhs => rw [← hY1mem]
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hQidem]
@@ -362,7 +362,7 @@ private theorem weightedCornerFixed_mul
         CFC.sqrt sigma * (Vᴴ * Y * V) * CFC.sqrt sigma := by
     let W : Mat := CFC.sqrt rho * Y * CFC.sqrt rho
     have hWmem : Q * W * Q = W := by
-      simpa only [Q, W] using Kraus.sqrt_conj_supported hrho Y
+      simpa only [Q, W] using hrho.sqrt_conj_supported Y
     have hVWV : V * (Vᴴ * W * V) * Vᴴ = W := by
       calc
         V * (Vᴴ * W * V) * Vᴴ = (V * Vᴴ) * W * (V * Vᴴ) := by
@@ -387,7 +387,7 @@ private theorem weightedCornerFixed_mul
   rw [hcompressedProduct, htransport (Y1 * Y2) hprodmem] at hcompressedMul
   let W : Mat := CFC.sqrt rho * (Y1 * Y2) * CFC.sqrt rho
   have hWmem : Q * W * Q = W := by
-    simpa only [Q, W] using Kraus.sqrt_conj_supported hrho (Y1 * Y2)
+    simpa only [Q, W] using hrho.sqrt_conj_supported (Y1 * Y2)
   have hVWV : V * (Vᴴ * W * V) * Vᴴ = W := by
     calc
       V * (Vᴴ * W * V) * Vᴴ = (V * Vᴴ) * W * (V * Vᴴ) := by
@@ -410,36 +410,36 @@ noncomputable def weightedCornerFixedPointsStarSubalgebra
     (hTP : IsTracePreservingMap T)
     (hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T))
     {rho : Mat} (hrho : rho.PosSemidef) (hrhoFix : T rho = rho) :
-    letI hQ : IsIdempotentElem (Kraus.stationaryProj hrho) :=
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).2
+    letI hQ : IsIdempotentElem (hrho.supportProj) :=
+      (hrho.isOrthogonalProjection_supportProj).2
     letI : Semiring hQ.Corner := instSemiringCorner _ hQ
     letI : Algebra Complex hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
     letI : Star hQ.Corner := MatrixCorner.cornerStar hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+      (hrho.isOrthogonalProjection_supportProj).1.eq
     letI : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+      (hrho.isOrthogonalProjection_supportProj).1.eq
     letI : StarModule Complex hQ.Corner :=
       MatrixCorner.cornerStarModuleComplex hQ
-        (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+        (hrho.isOrthogonalProjection_supportProj).1.eq
     StarSubalgebra Complex hQ.Corner :=
-  letI hQ : IsIdempotentElem (Kraus.stationaryProj hrho) :=
-    (Kraus.isOrthogonalProjection_stationaryProj hrho).2
+  letI hQ : IsIdempotentElem (hrho.supportProj) :=
+    (hrho.isOrthogonalProjection_supportProj).2
   let _ : Semiring hQ.Corner := instSemiringCorner _ hQ
   let _ : Algebra Complex hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
   let _ : Star hQ.Corner := MatrixCorner.cornerStar hQ
-    (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+    (hrho.isOrthogonalProjection_supportProj).1.eq
   let _ : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-    (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+    (hrho.isOrthogonalProjection_supportProj).1.eq
   let _ : StarModule Complex hQ.Corner :=
     MatrixCorner.cornerStarModuleComplex hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
-  let Q : Mat := Kraus.stationaryProj hrho
+      (hrho.isOrthogonalProjection_supportProj).1.eq
+  let Q : Mat := hrho.supportProj
   have hSstar : (CFC.sqrt rho)ᴴ = CFC.sqrt rho :=
     Matrix.conjTranspose_cfc_sqrt rho
   have hSrhoS : CFC.sqrt rho * Q * CFC.sqrt rho = rho := by
     simpa only [Q] using (show
-      CFC.sqrt rho * Kraus.stationaryProj hrho * CFC.sqrt rho = rho by
-        rw [Kraus.cfc_sqrt_mul_stationaryProj hrho,
+      CFC.sqrt rho * hrho.supportProj * CFC.sqrt rho = rho by
+        rw [hrho.sqrt_mul_supportProj,
           CFC.sqrt_mul_sqrt_self rho hrho.nonneg])
   { carrier := {Y : hQ.Corner |
       T (CFC.sqrt rho * Y.val * CFC.sqrt rho) =
@@ -494,18 +494,18 @@ star-subalgebra is exactly the square-root sandwich fixed-point condition. -/
     (hTP : IsTracePreservingMap T)
     (hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T))
     {rho : Mat} (hrho : rho.PosSemidef) (hrhoFix : T rho = rho)
-    (hQ : IsIdempotentElem (Kraus.stationaryProj hrho) :=
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).2)
+    (hQ : IsIdempotentElem (hrho.supportProj) :=
+      (hrho.isOrthogonalProjection_supportProj).2)
     (Y : hQ.Corner) :
     letI : Semiring hQ.Corner := instSemiringCorner _ hQ
     letI : Algebra Complex hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
     letI : Star hQ.Corner := MatrixCorner.cornerStar hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+      (hrho.isOrthogonalProjection_supportProj).1.eq
     letI : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+      (hrho.isOrthogonalProjection_supportProj).1.eq
     letI : StarModule Complex hQ.Corner :=
       MatrixCorner.cornerStarModuleComplex hQ
-        (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+        (hrho.isOrthogonalProjection_supportProj).1.eq
     Y ∈ weightedCornerFixedPointsStarSubalgebra
       hT hTP hSchwarz hrho hrhoFix ↔
       T (CFC.sqrt rho * Y.val * CFC.sqrt rho) =
@@ -516,20 +516,20 @@ star-subalgebra is exactly the square-root sandwich fixed-point condition. -/
 
 private theorem cfc_sqrt_mul_supportInvSqrt
     {rho : Mat} (hrho : rho.PosSemidef) :
-    CFC.sqrt rho * hrho.supportInvSqrt = Kraus.stationaryProj hrho := by
+    CFC.sqrt rho * hrho.supportInvSqrt = hrho.supportProj := by
   have hsqrt : CFC.sqrt rho = hrho.isHermitian.cfc Real.sqrt := by
     rw [CFC.sqrt_eq_real_sqrt rho hrho.nonneg, cfcₙ_eq_cfc,
       hrho.isHermitian.cfc_eq]
-  simpa only [hsqrt, Kraus.stationaryProj] using
+  simpa only [hsqrt] using
     hrho.cfc_sqrt_mul_supportInvSqrt
 
 private theorem supportInvSqrt_mul_cfc_sqrt
     {rho : Mat} (hrho : rho.PosSemidef) :
-    hrho.supportInvSqrt * CFC.sqrt rho = Kraus.stationaryProj hrho := by
+    hrho.supportInvSqrt * CFC.sqrt rho = hrho.supportProj := by
   have hsqrt : CFC.sqrt rho = hrho.isHermitian.cfc Real.sqrt := by
     rw [CFC.sqrt_eq_real_sqrt rho hrho.nonneg, cfcₙ_eq_cfc,
       hrho.isHermitian.cfc_eq]
-  simpa only [hsqrt, Kraus.stationaryProj] using
+  simpa only [hsqrt] using
     hrho.supportInvSqrt_mul_cfc_sqrt
 
 /-- On matrices supported by `rho`, conjugation by the support inverse square
@@ -537,8 +537,8 @@ root is inverse to conjugation by the square root.  This is the auxiliary
 support identity used to identify Wolf's displayed set exactly. -/
 private theorem sqrt_conj_supportInvSqrt_conj_eq
     {rho X : Mat} (hrho : rho.PosSemidef)
-    (hX : Kraus.stationaryProj hrho * X *
-      Kraus.stationaryProj hrho = X) :
+    (hX : hrho.supportProj * X *
+      hrho.supportProj = X) :
     CFC.sqrt rho * (hrho.supportInvSqrt * X * hrho.supportInvSqrt) *
         CFC.sqrt rho = X := by
   calc
@@ -547,7 +547,7 @@ private theorem sqrt_conj_supportInvSqrt_conj_eq
         (CFC.sqrt rho * hrho.supportInvSqrt) * X *
           (hrho.supportInvSqrt * CFC.sqrt rho) := by
             simp only [Matrix.mul_assoc]
-    _ = Kraus.stationaryProj hrho * X * Kraus.stationaryProj hrho := by
+    _ = hrho.supportProj * X * hrho.supportProj := by
       rw [cfc_sqrt_mul_supportInvSqrt hrho,
         supportInvSqrt_mul_cfc_sqrt hrho]
     _ = X := hX
@@ -556,8 +556,8 @@ private theorem sqrt_conj_supportInvSqrt_conj_eq
 square root recovers the corner element from its square-root sandwich. -/
 private theorem supportInvSqrt_conj_sqrt_conj_eq
     {rho Y : Mat} (hrho : rho.PosSemidef)
-    (hY : Kraus.stationaryProj hrho * Y *
-      Kraus.stationaryProj hrho = Y) :
+    (hY : hrho.supportProj * Y *
+      hrho.supportProj = Y) :
     hrho.supportInvSqrt * (CFC.sqrt rho * Y * CFC.sqrt rho) *
         hrho.supportInvSqrt = Y := by
   calc
@@ -566,7 +566,7 @@ private theorem supportInvSqrt_conj_sqrt_conj_eq
         (hrho.supportInvSqrt * CFC.sqrt rho) * Y *
           (CFC.sqrt rho * hrho.supportInvSqrt) := by
             simp only [Matrix.mul_assoc]
-    _ = Kraus.stationaryProj hrho * Y * Kraus.stationaryProj hrho := by
+    _ = hrho.supportProj * Y * hrho.supportProj := by
       rw [supportInvSqrt_mul_cfc_sqrt hrho,
         cfc_sqrt_mul_supportInvSqrt hrho]
     _ = Y := hY
@@ -578,31 +578,31 @@ private theorem exists_weightedCorner_sqrt_eq_of_fixedPoint
     {T : Mat →ₗ[Complex] Mat}
     {rho : Mat} (hrho : rho.PosSemidef)
     {X : Mat} (hXFix : T X = X)
-    (hXSupport : Kraus.stationaryProj hrho * X *
-      Kraus.stationaryProj hrho = X) :
+    (hXSupport : hrho.supportProj * X *
+      hrho.supportProj = X) :
     ∃ Y : Mat,
-      Kraus.stationaryProj hrho * Y * Kraus.stationaryProj hrho = Y ∧
+      hrho.supportProj * Y * hrho.supportProj = Y ∧
       T (CFC.sqrt rho * Y * CFC.sqrt rho) =
         CFC.sqrt rho * Y * CFC.sqrt rho ∧
       CFC.sqrt rho * Y * CFC.sqrt rho = X := by
   let Y := hrho.supportInvSqrt * X * hrho.supportInvSqrt
-  have hQInvLeft : Kraus.stationaryProj hrho * hrho.supportInvSqrt =
+  have hQInvLeft : hrho.supportProj * hrho.supportInvSqrt =
       hrho.supportInvSqrt := by
-    simpa only [Kraus.stationaryProj] using
+    exact
       hrho.supportProj_mul_supportInvSqrt
-  have hInvQRight : hrho.supportInvSqrt * Kraus.stationaryProj hrho =
+  have hInvQRight : hrho.supportInvSqrt * hrho.supportProj =
       hrho.supportInvSqrt := by
-    simpa only [Kraus.stationaryProj] using
+    exact
       hrho.supportInvSqrt_mul_supportProj
-  have hYSupport : Kraus.stationaryProj hrho * Y *
-      Kraus.stationaryProj hrho = Y := by
+  have hYSupport : hrho.supportProj * Y *
+      hrho.supportProj = Y := by
     dsimp only [Y]
     calc
-      Kraus.stationaryProj hrho *
+      hrho.supportProj *
           (hrho.supportInvSqrt * X * hrho.supportInvSqrt) *
-          Kraus.stationaryProj hrho =
-          (Kraus.stationaryProj hrho * hrho.supportInvSqrt) * X *
-            (hrho.supportInvSqrt * Kraus.stationaryProj hrho) := by
+          hrho.supportProj =
+          (hrho.supportProj * hrho.supportInvSqrt) * X *
+            (hrho.supportInvSqrt * hrho.supportProj) := by
               simp only [Matrix.mul_assoc]
       _ = hrho.supportInvSqrt * X * hrho.supportInvSqrt := by
         rw [hQInvLeft, hInvQRight]
@@ -621,7 +621,7 @@ theorem exists_weightedCorner_sqrt_eq_of_maximalRank
       T sigma = sigma → sigma.rank ≤ rho.rank)
     {X : Mat} (hXFix : T X = X) :
     ∃ Y : Mat,
-      Kraus.stationaryProj hrho * Y * Kraus.stationaryProj hrho = Y ∧
+      hrho.supportProj * Y * hrho.supportProj = Y ∧
       T (CFC.sqrt rho * Y * CFC.sqrt rho) =
         CFC.sqrt rho * Y * CFC.sqrt rho ∧
       CFC.sqrt rho * Y * CFC.sqrt rho = X :=
@@ -640,18 +640,18 @@ theorem mem_weightedCornerFixedPointsStarSubalgebra_iff_inverseSandwich
     (hrhoFix : T rho = rho)
     (hrhoMax : ∀ sigma : Mat, sigma.PosSemidef → sigma.trace = 1 →
       T sigma = sigma → sigma.rank ≤ rho.rank)
-    (hQ : IsIdempotentElem (Kraus.stationaryProj hrho) :=
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).2)
+    (hQ : IsIdempotentElem (hrho.supportProj) :=
+      (hrho.isOrthogonalProjection_supportProj).2)
     (Y : hQ.Corner) :
     letI : Semiring hQ.Corner := instSemiringCorner _ hQ
     letI : Algebra Complex hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
     letI : Star hQ.Corner := MatrixCorner.cornerStar hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+      (hrho.isOrthogonalProjection_supportProj).1.eq
     letI : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+      (hrho.isOrthogonalProjection_supportProj).1.eq
     letI : StarModule Complex hQ.Corner :=
       MatrixCorner.cornerStarModuleComplex hQ
-        (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+        (hrho.isOrthogonalProjection_supportProj).1.eq
     Y ∈ weightedCornerFixedPointsStarSubalgebra
         hT hTP hSchwarz hrho hrhoFix ↔
       ∃ X : Mat, T X = X ∧
@@ -659,14 +659,14 @@ theorem mem_weightedCornerFixedPointsStarSubalgebra_iff_inverseSandwich
   let _ : Semiring hQ.Corner := instSemiringCorner _ hQ
   let _ : Algebra Complex hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
   let _ : Star hQ.Corner := MatrixCorner.cornerStar hQ
-    (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+    (hrho.isOrthogonalProjection_supportProj).1.eq
   let _ : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-    (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+    (hrho.isOrthogonalProjection_supportProj).1.eq
   let _ : StarModule Complex hQ.Corner :=
     MatrixCorner.cornerStarModuleComplex hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
-  have hYSupport : Kraus.stationaryProj hrho * Y.val *
-      Kraus.stationaryProj hrho = Y.val := by
+      (hrho.isOrthogonalProjection_supportProj).1.eq
+  have hYSupport : hrho.supportProj * Y.val *
+      hrho.supportProj = Y.val := by
     obtain ⟨hLeft, hRight⟩ := (Subsemigroup.mem_corner_iff hQ).mp Y.property
     rw [Matrix.mul_assoc, hRight, hLeft]
   constructor
@@ -700,32 +700,32 @@ theorem wolfCorollary67
     (hrhoFix : T rho = rho)
     (hrhoMax : ∀ sigma : Mat, sigma.PosSemidef → sigma.trace = 1 →
       T sigma = sigma → sigma.rank ≤ rho.rank) :
-    letI hQ : IsIdempotentElem (Kraus.stationaryProj hrho) :=
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).2
+    letI hQ : IsIdempotentElem (hrho.supportProj) :=
+      (hrho.isOrthogonalProjection_supportProj).2
     letI : Semiring hQ.Corner := instSemiringCorner _ hQ
     letI : Algebra Complex hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
     letI : Star hQ.Corner := MatrixCorner.cornerStar hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+      (hrho.isOrthogonalProjection_supportProj).1.eq
     letI : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+      (hrho.isOrthogonalProjection_supportProj).1.eq
     letI : StarModule Complex hQ.Corner :=
       MatrixCorner.cornerStarModuleComplex hQ
-        (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+        (hrho.isOrthogonalProjection_supportProj).1.eq
     ∃ A : StarSubalgebra Complex hQ.Corner,
       ∀ Y : hQ.Corner, Y ∈ A ↔
         ∃ X : Mat, T X = X ∧
           Y.val = hrho.supportInvSqrt * X * hrho.supportInvSqrt := by
-  let hQ : IsIdempotentElem (Kraus.stationaryProj hrho) :=
-    (Kraus.isOrthogonalProjection_stationaryProj hrho).2
+  let hQ : IsIdempotentElem (hrho.supportProj) :=
+    (hrho.isOrthogonalProjection_supportProj).2
   let _ : Semiring hQ.Corner := instSemiringCorner _ hQ
   let _ : Algebra Complex hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
   let _ : Star hQ.Corner := MatrixCorner.cornerStar hQ
-    (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+    (hrho.isOrthogonalProjection_supportProj).1.eq
   let _ : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-    (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+    (hrho.isOrthogonalProjection_supportProj).1.eq
   let _ : StarModule Complex hQ.Corner :=
     MatrixCorner.cornerStarModuleComplex hQ
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
+      (hrho.isOrthogonalProjection_supportProj).1.eq
   refine ⟨weightedCornerFixedPointsStarSubalgebra
     hT hTP hSchwarz hrho hrhoFix, ?_⟩
   intro Y

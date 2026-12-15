@@ -56,7 +56,7 @@ theorem support_proj_fixed
   have hInv :=
     Kraus.invariantCompression_of_supportProj_fixed_by_cpMap hE.cp hρ_psd hρ_fix
   intro X
-  simpa [Kraus.stationaryProj] using hInv.2 X
+  exact hInv.2 X
 
 /-- Chosen stationary state of an irreducible channel. -/
 noncomputable def stationaryState

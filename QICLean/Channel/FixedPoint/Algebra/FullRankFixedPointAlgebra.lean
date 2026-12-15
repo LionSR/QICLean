@@ -63,9 +63,9 @@ theorem exists_posDef_traceAdjoint_fixedPoint_of_isUnit
     rw [isTracePreservingMap_iff_traceAdjointMap_one]
     simpa only [T, Matrix.traceAdjointMap_traceAdjointMap] using hE_one
   obtain ⟨hρ₀, hfix, hmax⟩ := IsPositiveMap.exists_maximalSupport_fixedPoint hT hTP
-  set Q := Kraus.stationaryProj hρ₀ with hQ
+  set Q := hρ₀.supportProj with hQ
   have hQρ : Q * ρ * Q = ρ := hmax ρ hρ_fix
-  have hQQ : Q * Q = Q := (Kraus.isOrthogonalProjection_stationaryProj hρ₀).2
+  have hQQ : Q * Q = Q := (hρ₀.isOrthogonalProjection_supportProj).2
   have hQunit : IsUnit Q := by
     have hdet : IsUnit (Q * (ρ * Q)).det := by
       rw [← Matrix.mul_assoc, hQρ]

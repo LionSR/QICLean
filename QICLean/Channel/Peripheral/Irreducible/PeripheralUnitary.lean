@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Channel.Schwarz.KadisonSchwarz
+import QICLean.Channel.Schwarz.Basic
 import QICLean.Channel.Peripheral.Irreducible.CyclicProjections
 
 /-!
@@ -117,7 +117,7 @@ theorem exists_cyclic_decomposition_of_irreducible_schwarz
   have _ := hρfix
   have hOne : mapLM K 1 = 1 := by
     simpa only [mapLM_apply] using map_one_of_isUnital K hUnital
-  have hS : IsSchwarzMap (mapLM K) := KadisonSchwarz.mapLM_isSchwarzMap K hUnital
+  have hS : IsSchwarzMap (mapLM K) := Kraus.mapLM_isSchwarzMap K hUnital
   obtain ⟨U, hU, hUm⟩ :=
     SchwarzMap.exists_normalized_peripheral_unitary (mapLM K)
       (isPositiveMap_mapLM K) hOne hS hIrr hγprim hγ

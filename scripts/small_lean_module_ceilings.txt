@@ -6,7 +6,7 @@
 # small module moves to another directory, move its ceiling with it.
 Algebra              13
 Analysis             19
-Channel              16
+Channel              15
 Circuit/Model        1
 Circuit/Party        14
 Entropy              6

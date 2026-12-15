@@ -13,7 +13,6 @@ import QICLean.Channel.Schwarz.Basic
 import QICLean.Channel.Schwarz.ChoiCompression
 import QICLean.Channel.Schwarz.Closure
 import QICLean.Channel.Schwarz.Douglas
-import QICLean.Channel.Schwarz.KadisonSchwarz
 import QICLean.Channel.Schwarz.PetzOverlapDataProcessing
 import QICLean.Channel.Schwarz.PetzOverlapReverse
 import QICLean.Channel.Schwarz.PositiveMapProperties

@@ -10,7 +10,7 @@ import QICLean.Channel.Peripheral.Irreducible.ClosureFixedPointKraus
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.Irreducible.PerronFrobenius
-import QICLean.Channel.Schwarz.KadisonSchwarz
+import QICLean.Channel.Schwarz.Basic
 import QICLean.Channel.Schwarz.PositiveMapProperties
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Determinant.Bound

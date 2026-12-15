@@ -278,7 +278,7 @@ theorem exists_lowerCollatzWielandt_maximizer [NeZero D]
     fun_prop
   have hKcompact : IsCompact K := by
     exact (densityMatrices_isCompact.prod isCompact_Icc).inter_right
-      (Matrix.posSemidef_is_closed.preimage hresidual)
+      (isClosed_setOfPred_posSemidef.preimage hresidual)
   obtain ⟨X₀, hX₀⟩ := hdensity
   have hKnonempty : K.Nonempty := by
     refine ⟨(X₀, 0), ?_⟩
@@ -311,7 +311,7 @@ theorem idPlus_pow_apply_map_sub_smul
     simpa [S] using hbase.pow_right n
   have happly : T (S X) = S (T X) := by
     have h := congrArg (fun F : Module.End ℂ Mat => F X) hcomm.eq
-    simpa only [Module.End.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   change S (T X - r • X) = T (S X) - r • S X
   rw [map_sub, map_smul, happly]
 
@@ -325,7 +325,7 @@ theorem idPlus_pow_apply_of_real_eigenvector
   induction n with
   | zero => simp
   | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_smul]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_smul]
       simp only [LinearMap.add_apply, LinearMap.id_apply, hEig]
       push_cast
       rw [pow_succ]
@@ -394,7 +394,7 @@ theorem eq_zero_of_map_posDef_eq_zero [NeZero D]
   obtain ⟨c, -, hsupport_le⟩ :=
     IsPositiveMap.exists_supportProj_le_smul hX.posSemidef
   have hOne_le : (1 : Mat) ≤ c • X := by
-    simpa [Kraus.stationaryProj, hX.supportProj_eq_one] using hsupport_le
+    simpa [hX.supportProj_eq_one] using hsupport_le
   have hcX_gap : (c • X - (1 : Mat)).PosSemidef :=
     (sub_nonneg.mpr hOne_le).posSemidef
   have hmap_psd_zero (B : Mat) (hB : B.PosSemidef) : T B = 0 := by

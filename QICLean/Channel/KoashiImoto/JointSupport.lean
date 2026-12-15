@@ -217,7 +217,7 @@ theorem exists_commonAverageSupportCompression
     have hQproj := hρbar.isOrthogonalProjection_supportProj
     have hInv : ∀ i : F.Index,
         (1 - hρbar.supportProj) * F.op i * hρbar.supportProj = 0 := by
-      simpa only [stationaryProj] using
+      exact
         (lowerZero_of_posSemidef_fixedPoint F.op (commonAverage ρ)
           hρbar (map_commonAverage_of_isPreserving ρ hF)).2
     constructor

@@ -388,7 +388,7 @@ theorem Matrix.traceAdjointMap_stationarySupportCompression_fixed
     (_hTP : IsTracePreservingMap T)
     {ρ : MatD} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)
     (V : Matrix (Fin D) (Fin n) ℂ) (hV : Vᴴ * V = 1)
-    (hVrange : V * Vᴴ = Kraus.stationaryProj hρ)
+    (hVrange : V * Vᴴ = hρ.supportProj)
     {A : MatD} (hAfix : Matrix.traceAdjointMap T A = A) :
     Matrix.traceAdjointMap (IsPositiveMap.stationarySupportCompression T V)
         (Vᴴ * A * V) = Vᴴ * A * V := by
@@ -524,7 +524,7 @@ theorem IsPositiveMap.exists_block_densities_of_maximalSupportCompression
     ∃ (hρ₀ : ρ₀.PosSemidef) (n : ℕ)
       (V : Matrix (Fin D) (Fin n) ℂ),
       T ρ₀ = ρ₀ ∧ Vᴴ * V = 1 ∧
-        V * Vᴴ = Kraus.stationaryProj hρ₀ ∧
+        V * Vᴴ = hρ₀.supportProj ∧
         (∃ ρfull : Matrix (Fin n) (Fin n) ℂ,
           ρfull.PosDef ∧
             IsPositiveMap.stationarySupportCompression T V ρfull = ρfull) ∧
