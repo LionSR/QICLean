@@ -13,7 +13,7 @@ used in the “periodicity removal / peripheral spectrum” reduction:
 
 * `multiplicative_domain_right`:
   if KS equality holds at `X`, then `E(Y * X) = E(Y) * E(X)` for all `Y`.
-* `krausMap_pow_of_peripheral_eigenvector`:
+* `map_pow_of_peripheral_eigenvector`:
   if `E(X) = μ • X` with `‖μ‖ = 1`, then `E(X^n) = μ^n • X^n` for all `n`.
 -/
 
@@ -64,7 +64,7 @@ section Powers
 (equations) eigenvectors: `E(X^n)=μ^n X^n`.
 
 This lemma is purely algebraic once one has `multiplicative_domain_right`. -/
-theorem krausMap_pow_of_ks_equality (K : ι → Matrix (Fin D) (Fin D) ℂ)
+theorem map_pow_of_ks_equality (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (h_unital : Kraus.IsUnital K)
     (X : Matrix (Fin D) (Fin D) ℂ) (μ : ℂ)
     (hEig : Kraus.map K X = μ • X)
@@ -95,14 +95,14 @@ theorem krausMap_pow_of_ks_equality (K : ι → Matrix (Fin D) (Fin D) ℂ)
 `E(X^n)=μ^n X^n` for all `n`.
 
 This uses `ks_equality_of_peripheral_eigenvector` to obtain KS equality at `X`. -/
-theorem krausMap_pow_of_peripheral_eigenvector (K : ι → Matrix (Fin D) (Fin D) ℂ)
+theorem map_pow_of_peripheral_eigenvector (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (h_unital : Kraus.IsUnital K) (h_tp : Kraus.IsTP K)
     (X : Matrix (Fin D) (Fin D) ℂ) (μ : ℂ)
     (hEig : Kraus.map K X = μ • X) (hμ : ‖μ‖ = 1) :
     ∀ n : ℕ, Kraus.map K (X ^ n) = μ ^ n • X ^ n := by
   have hKS : Kraus.map K (Xᴴ * X) = (Kraus.map K X)ᴴ * Kraus.map K X :=
     ks_equality_of_peripheral_eigenvector K h_unital h_tp X μ hEig hμ
-  exact krausMap_pow_of_ks_equality (K := K) h_unital X μ hEig hKS
+  exact map_pow_of_ks_equality (K := K) h_unital X μ hEig hKS
 
 end Powers
 

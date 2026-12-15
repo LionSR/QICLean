@@ -49,7 +49,7 @@ theorem peripheralEigenvalues_mul_mem_of_irreducible_unital_of_adjoint_fixedPoin
     (Kraus.isPositiveMap_mapLM K)
     (by simpa only [Kraus.mapLM_apply] using
       Kraus.map_one_of_isUnital K h_unital)
-    (KadisonSchwarz.krausMap_isSchwarzMap K h_unital) hIrr hμ hν
+    (KadisonSchwarz.mapLM_isSchwarzMap K h_unital) hIrr hμ hν
 
 /-- Cyclicity for a finite Kraus map, by the common finite-set theorem.
 Wolf's source-general result with all four clauses and the order bound is

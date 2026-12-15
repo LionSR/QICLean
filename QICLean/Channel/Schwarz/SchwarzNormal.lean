@@ -14,7 +14,6 @@ operators and states the abstract positive-map version of Wolf Proposition 5.1.
 
 ## Main results
 
-* `KadisonSchwarz.krausAdjointMap_conjTranspose`: adjoint Kraus maps commute with `†`
 * `KadisonSchwarz.kadison_schwarz_normal_cp`: Kadison–Schwarz restricted to normal inputs
 * `KadisonSchwarz.kadison_schwarz_normal_cp_le`: Loewner-order form of the above
 * `KadisonSchwarz.schwarz_inequality_normal_operator`: Wolf Proposition 5.1 for positive maps
@@ -31,14 +30,6 @@ namespace KadisonSchwarz
 
 variable {ι : Type*} [Fintype ι] {D : ℕ}
 
-/-- The adjoint Kraus map commutes with `conjTranspose`. -/
-theorem krausAdjointMap_conjTranspose
-    (K : ι → Matrix (Fin D) (Fin D) ℂ)
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.adjointMap K Xᴴ = (Kraus.adjointMap K X)ᴴ := by
-  simp only [Kraus.adjointMap, Matrix.conjTranspose_sum, Matrix.conjTranspose_mul,
-    Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-
 /-- Kadison–Schwarz for adjoint Kraus maps, restricted to normal inputs.
 
 This is the CP/Kraus special case of Wolf Proposition 5.1. The normality
@@ -51,7 +42,7 @@ theorem kadison_schwarz_normal_cp
     (A : Matrix (Fin D) (Fin D) ℂ)
     (_hNormal : Aᴴ * A = A * Aᴴ) :
     (Kraus.adjointMap K (Aᴴ * A) - Kraus.adjointMap K Aᴴ * Kraus.adjointMap K A).PosSemidef := by
-  simpa only [krausAdjointMap_conjTranspose] using kadison_schwarz_adjoint K h_tp A
+  simpa only [Kraus.adjointMap_conjTranspose] using kadison_schwarz_adjoint K h_tp A
 
 /-- Loewner-order reformulation of `kadison_schwarz_normal_cp`. -/
 theorem kadison_schwarz_normal_cp_le

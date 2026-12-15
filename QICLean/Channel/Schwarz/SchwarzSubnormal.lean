@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.SchwarzNormal
 import QICLean.Channel.Schwarz.PositiveMapProperties
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
@@ -350,35 +351,6 @@ theorem schwarz_inequality_subnormal_operator
     topLeft_schwarz_of_normal_extension (D := D) T hPos hSub
       (Matrix.fromBlocks A B 0 C) hNormal
 
-/-- Linear-map formulation for the canonical adjoint Kraus map.
-
-This bundles `Kraus.adjointMap` from `KadisonSchwarz.lean` as a
-linear map. It is convenient for reusing the generic positivity/monotonicity
-interface from `PositiveMapProperties`.
-
-Note: `TNLean.Channel.Semigroup.Generator` contains an older duplicate
-formula with the same name; inside `namespace KadisonSchwarz`, this formulation
-intentionally uses the canonical Schwarz-side definition. -/
-noncomputable def krausAdjointMapLinear (K : ι → Mat) : Mat →ₗ[ℂ] Mat where
-  toFun := Kraus.adjointMap K
-  map_add' := by
-    intro X Y
-    simp [Kraus.adjointMap, Matrix.mul_add, Matrix.add_mul, Finset.sum_add_distrib]
-  map_smul' := by
-    intro c X
-    simp [Kraus.adjointMap, Finset.smul_sum, Matrix.mul_assoc]
-
-/-- The adjoint Kraus map is positive. -/
-private lemma krausAdjointMapLinear_isPositiveMap (K : ι → Mat) :
-    IsPositiveMap (krausAdjointMapLinear (ι := ι) (D := D) K) := by
-  intro X hX
-  classical
-  change (∑ i, (K i)ᴴ * X * K i).PosSemidef
-  exact Matrix.posSemidef_sum (s := Finset.univ) (x := fun i => (K i)ᴴ * X * K i)
-    (fun i _ => by
-      simpa only [conjTranspose_conjTranspose] using
-        hX.mul_mul_conjTranspose_same (B := (K i)ᴴ))
-
 /-- The missing order-theoretic step in Wolf Theorem 5.6: if `D ≥ 0` commutes with
 `A` and dominates `Aᴴ * A`, then it also dominates `A * Aᴴ`.
 
@@ -427,27 +399,27 @@ theorem kadison_schwarz_commuting_dominant_cp_of_two_sided_bound
     (hDomRight : A * Aᴴ ≤ Dom) :
     Kraus.adjointMap K (Aᴴ) * Kraus.adjointMap K A ≤ Kraus.adjointMap K Dom ∧
       Kraus.adjointMap K A * Kraus.adjointMap K (Aᴴ) ≤ Kraus.adjointMap K Dom := by
-  let T : Mat →ₗ[ℂ] Mat := krausAdjointMapLinear (ι := ι) (D := D) K
-  have hPosT : IsPositiveMap T := krausAdjointMapLinear_isPositiveMap (ι := ι) (D := D) K
+  let T : Mat →ₗ[ℂ] Mat := Kraus.adjointMapLM K
+  have hPosT : IsPositiveMap T := Kraus.isPositiveMap_adjointMapLM K
   have hKSLeft' : (Kraus.adjointMap K A)ᴴ * Kraus.adjointMap K A ≤
       Kraus.adjointMap K (Aᴴ * A) := by
     rw [Matrix.le_iff]
     exact kadison_schwarz_adjoint K h_tp A
   have hKSLeft : Kraus.adjointMap K (Aᴴ) * Kraus.adjointMap K A ≤
       Kraus.adjointMap K (Aᴴ * A) := by
-    simpa only [krausAdjointMap_conjTranspose] using hKSLeft'
+    simpa only [Kraus.adjointMap_conjTranspose] using hKSLeft'
   have hDomLeftMap : Kraus.adjointMap K (Aᴴ * A) ≤ Kraus.adjointMap K Dom := by
     change T (Aᴴ * A) ≤ T Dom
     exact hPosT.map_le_map hDomLeft
   have hKSRight' : (Kraus.adjointMap K (Aᴴ))ᴴ * Kraus.adjointMap K (Aᴴ) ≤
       Kraus.adjointMap K (A * Aᴴ) := by
-    simpa only [krausAdjointMap_conjTranspose, conjTranspose_conjTranspose] using
+    simpa only [Kraus.adjointMap_conjTranspose, conjTranspose_conjTranspose] using
       (show (Kraus.adjointMap K (Aᴴ))ᴴ * Kraus.adjointMap K (Aᴴ) ≤
           Kraus.adjointMap K ((Aᴴ)ᴴ * Aᴴ) from by
         rw [Matrix.le_iff]; exact kadison_schwarz_adjoint K h_tp (Aᴴ))
   have hKSRight : Kraus.adjointMap K A * Kraus.adjointMap K (Aᴴ) ≤
       Kraus.adjointMap K (A * Aᴴ) := by
-    simpa only [krausAdjointMap_conjTranspose, conjTranspose_conjTranspose] using hKSRight'
+    simpa only [Kraus.adjointMap_conjTranspose, conjTranspose_conjTranspose] using hKSRight'
   have hDomRightMap : Kraus.adjointMap K (A * Aᴴ) ≤ Kraus.adjointMap K Dom := by
     change T (A * Aᴴ) ≤ T Dom
     exact hPosT.map_le_map hDomRight

@@ -150,7 +150,7 @@ theorem peripheralEigenvalues_pow_mem_of_irreducible_unital_of_adjoint_fixedPoin
   -- Powers of `X` stay eigenvectors (algebraic multiplicative-domain argument).
   have hpow_kraus :
       Kraus.map K (X ^ n) = μ ^ n • X ^ n :=
-    KadisonSchwarz.krausMap_pow_of_ks_equality (K := K) h_unital X μ hEig_map hKS n
+    KadisonSchwarz.map_pow_of_ks_equality (K := K) h_unital X μ hEig_map hKS n
   have hpow_mapLM :
       Kraus.mapLM K (X ^ n) = μ ^ n • X ^ n := by
     simpa [Kraus.mapLM_apply] using hpow_kraus

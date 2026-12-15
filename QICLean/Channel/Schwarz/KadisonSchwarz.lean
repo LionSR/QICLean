@@ -137,7 +137,7 @@ theorem hilbertSchmidt_contraction (K : ι → Matrix (Fin D) (Fin D) ℂ)
 
 Source: Wolf, Equation (5.2), local source
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 156--164. -/
-theorem krausMap_isSchwarzMap
+theorem mapLM_isSchwarzMap
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (h_unital : Kraus.IsUnital K) :
     IsSchwarzMap (Kraus.mapLM K) := by
   intro X

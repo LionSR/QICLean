@@ -98,6 +98,14 @@ theorem map_conjTranspose (K : ι → Matrix n n ℂ) (X : Matrix n n ℂ) : (ma
   simp [map, Matrix.conjTranspose_sum, Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
 omit [DecidableEq n] in
+/-- Conjugate-transpose commutes with an adjoint Kraus map. -/
+theorem adjointMap_conjTranspose (K : ι → Matrix n n ℂ) (X : Matrix n n ℂ) :
+    adjointMap K Xᴴ = (adjointMap K X)ᴴ := by
+  classical
+  simp only [adjointMap, Matrix.conjTranspose_sum, Matrix.conjTranspose_mul,
+    Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+
+omit [DecidableEq n] in
 /-- Scalar-linearity of a Kraus map. -/
 theorem map_smul (K : ι → Matrix n n ℂ) (c : ℂ) (X : Matrix n n ℂ) :
     map K (c • X) = c • map K X := by

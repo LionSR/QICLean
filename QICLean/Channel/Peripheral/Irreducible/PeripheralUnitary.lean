@@ -69,7 +69,7 @@ theorem exists_peripheral_unitary_of_irreducible_schwarz
   exact SchwarzMap.exists_peripheral_unitary (mapLM K)
     (isPositiveMap_mapLM K)
     (by simpa only [mapLM_apply] using map_one_of_isUnital K hUnital)
-    (KadisonSchwarz.krausMap_isSchwarzMap K hUnital) hIrr hγ
+    (KadisonSchwarz.mapLM_isSchwarzMap K hUnital) hIrr hγ
 
 /-- Powers of a peripheral unitary remain eigenvectors, by the abstract
 multiplicative-domain theorem (Wolf Theorem 6.6(3)). -/
@@ -91,7 +91,7 @@ theorem map_powers_of_peripheral_unitary
   exact SchwarzMap.map_powers_of_peripheral_unitary (mapLM K)
     (isPositiveMap_mapLM K)
     (by simpa only [mapLM_apply] using map_one_of_isUnital K hUnital)
-    (KadisonSchwarz.krausMap_isSchwarzMap K hUnital) hγ.2 U hU
+    (KadisonSchwarz.mapLM_isSchwarzMap K hUnital) hγ.2 U hU
 
 /-- A peripheral generator can be normalized to have `m`-th power one,
 by the abstract Schwarz theorem (Wolf Theorem 6.6(4)). -/
@@ -112,7 +112,7 @@ theorem exists_normalized_peripheral_unitary_of_irreducible_schwarz
   exact SchwarzMap.exists_normalized_peripheral_unitary (mapLM K)
     (isPositiveMap_mapLM K)
     (by simpa only [mapLM_apply] using map_one_of_isUnital K hUnital)
-    (KadisonSchwarz.krausMap_isSchwarzMap K hUnital) hIrr hγprim hγ
+    (KadisonSchwarz.mapLM_isSchwarzMap K hUnital) hIrr hγprim hγ
 
 end PeripheralUnitary
 
