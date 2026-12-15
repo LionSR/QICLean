@@ -49,14 +49,14 @@ private theorem continuous_baryMap (N : ℕ) : Continuous (baryMap (E := E) N) :
   fun_prop
 
 /-- The probability vectors on a finite type form a closed set. -/
-private theorem isClosed_setOf_nonneg_sum_eq_one {ι : Type*} [Fintype ι] :
+theorem isClosed_setOf_nonneg_sum_eq_one {ι : Type*} [Fintype ι] :
     IsClosed {w : ι → ℝ | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1} := by
   simp only [Set.ofPred_and, Set.ofPred_forall]
   exact (isClosed_iInter fun i ↦ isClosed_le continuous_const (continuous_apply i)).inter
     (isClosed_eq (by fun_prop) continuous_const)
 
 /-- The probability vectors on a finite type form a compact set. -/
-private theorem isCompact_setOf_nonneg_sum_eq_one {ι : Type*} [Fintype ι] :
+theorem isCompact_setOf_nonneg_sum_eq_one {ι : Type*} [Fintype ι] :
     IsCompact {w : ι → ℝ | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1} := by
   refine (isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)).of_isClosed_subset
     isClosed_setOf_nonneg_sum_eq_one ?_

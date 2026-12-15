@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import QICLean.Channel.PartialTrace.ConditionalSkewStrip
 import QICLean.Entropy.Conditional.MarginalPhaseSingular
 import QICLean.Analysis.Complex.SkewFromPhases
+import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Channel.Schmidt.Rank
 
 /-!
@@ -127,12 +128,6 @@ theorem norm_toLp_comp_equiv_symm {l : Type*} [Fintype l] (e : n ≃ l) (v : n �
   change (star v ∘ e.symm) ⬝ᵥ (v ∘ e.symm) = star v ⬝ᵥ v
   rw [dotProduct_comp_equiv_symm]
   congr 1; funext i; simp
-
-theorem norm_toLp_mulVec_of_unitary {R : Matrix n n ℂ} (hR : Rᴴ * R = 1) (v : n → ℂ) :
-    ‖(WithLp.toLp 2 (R *ᵥ v) : EuclideanSpace ℂ n)‖ = ‖(WithLp.toLp 2 v : EuclideanSpace ℂ n)‖ := by
-  refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-  rw [norm_toLp_sq_eq_re', norm_toLp_sq_eq_re', star_mulVec_dotProduct, mulVec_mulVec, hR,
-    one_mulVec]
 
 theorem dotProduct_mulVec_conj_unitary {R H : Matrix n n ℂ} (hR : Rᴴ * R = 1)
     (hc : R * H = H * R) (v : n → ℂ) :
@@ -526,7 +521,8 @@ theorem norm_skewFun_imag_sub_le {θ : (P₀ × P₁) × ((X × U) × F) → ℂ
   have hE := norm_liftR_phaseDiffW_le hθ u
   rw [skewFun_imag, imag_vector_eq, skewFun_zero, ← comparison_vector_quadForm θ h u]
   refine (norm_quadForm_sub_le hH0 hH1 _ _).trans ?_
-  rw [imag_vector_sub_eq, norm_toLp_mulVec_of_unitary (relUnitary_unitary θ u),
+  rw [imag_vector_sub_eq,
+    Matrix.norm_toLp_mulVec_of_isometry _ (relUnitary_unitary θ u),
     comparison_vector_quadForm]
   set E := ‖(WithLp.toLp 2 (liftR (phaseDiffW θ u) *ᵥ θ) : EuclideanSpace ℂ _)‖
   have hE0 : 0 ≤ E := norm_nonneg _

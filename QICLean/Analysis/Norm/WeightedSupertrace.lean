@@ -34,18 +34,13 @@ attribute [local instance 1001]
 
 noncomputable section
 
-private noncomputable def frobeniusLinearEquiv
-    (n : Type*) [Fintype n] :
-    Matrix n n ℂ ≃ₗ[ℂ] EuclideanSpace ℂ (n × n) :=
-  (frobeniusEquivEuclidean n n).toLinearEquiv
-
 private noncomputable def entryL2Norm
     {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℂ) : ℝ :=
   √(∑ i, ∑ j, ‖A i j‖ ^ (2 : ℕ))
 
-private theorem norm_frobeniusLinearEquiv_eq_entryL2Norm
+private theorem norm_frobeniusEquivEuclidean_eq_entryL2Norm
     {n : Type*} [Fintype n] (X : Matrix n n ℂ) :
-    ‖frobeniusLinearEquiv n X‖ = entryL2Norm X := by
+    ‖frobeniusEquivEuclidean n n X‖ = entryL2Norm X := by
   rw [PiLp.norm_eq_of_L2, entryL2Norm]
   change √(∑ p : n × n, ‖X p.2 p.1‖ ^ (2 : ℕ)) =
     √(∑ i, ∑ j, ‖X i j‖ ^ (2 : ℕ))
@@ -54,7 +49,7 @@ private theorem norm_frobeniusLinearEquiv_eq_entryL2Norm
 private theorem entryL2Norm_eq_frobenius_norm
     {n : Type*} [Fintype n] (X : Matrix n n ℂ) :
     entryL2Norm X = ‖X‖ := by
-  rw [← norm_frobeniusLinearEquiv_eq_entryL2Norm]
+  rw [← norm_frobeniusEquivEuclidean_eq_entryL2Norm]
   exact (frobeniusEquivEuclidean n n).norm_map X
 
 private noncomputable def weightedLinearEquiv
@@ -91,6 +86,7 @@ private noncomputable def weightedEquivEuclidean
     letI : Norm (Matrix n n ℂ) :=
       (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toNorm
     Matrix n n ℂ ≃ₗᵢ[ℂ] EuclideanSpace ℂ (n × n) := by
+  let e := (frobeniusEquivEuclidean n n).toLinearEquiv
   letI : NormedAddCommGroup (Matrix n n ℂ) :=
     Matrix.toMatrixNormedAddCommGroup n ρ hρ
   letI : SeminormedAddCommGroup (Matrix n n ℂ) :=
@@ -101,29 +97,25 @@ private noncomputable def weightedEquivEuclidean
     (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toNorm
   let s := CFC.sqrt ρ
   exact {
-    toFun X := frobeniusLinearEquiv n (X * s)
-    invFun x := (frobeniusLinearEquiv n).symm x * s⁻¹
+    toFun X := e (X * s)
+    invFun x := e.symm x * s⁻¹
     map_add' X Y := by
       rw [Matrix.add_mul, map_add]
     map_smul' c X := by
       rw [Matrix.smul_mul, map_smul]
       rfl
     left_inv X := by
-      change (frobeniusLinearEquiv n).symm
-          (frobeniusLinearEquiv n (X * s)) * s⁻¹ = X
-      rw [(frobeniusLinearEquiv n).symm_apply_apply, Matrix.mul_assoc,
+      change e.symm (e (X * s)) * s⁻¹ = X
+      rw [e.symm_apply_apply, Matrix.mul_assoc,
         Matrix.mul_nonsing_inv _ hρ.isUnit_det_cfc_sqrt, Matrix.mul_one]
     right_inv x := by
-      change frobeniusLinearEquiv n
-          (((frobeniusLinearEquiv n).symm x * s⁻¹) * s) = x
+      change e ((e.symm x * s⁻¹) * s) = x
       rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hρ.isUnit_det_cfc_sqrt,
-        Matrix.mul_one, (frobeniusLinearEquiv n).apply_symm_apply]
+        Matrix.mul_one, e.apply_symm_apply]
     norm_map' X := by
-      have hsquare : ‖frobeniusLinearEquiv n (X * s)‖ ^ 2 = ‖X‖ ^ 2 := by
+      have hsquare : ‖e (X * s)‖ ^ 2 = ‖X‖ ^ 2 := by
         calc
-          ‖frobeniusLinearEquiv n (X * s)‖ ^ 2 =
-              (inner ℂ (frobeniusLinearEquiv n (X * s))
-                (frobeniusLinearEquiv n (X * s))).re :=
+          ‖e (X * s)‖ ^ 2 = (inner ℂ (e (X * s)) (e (X * s))).re :=
             (inner_self_eq_norm_sq (𝕜 := ℂ) _).symm
           _ = (inner ℂ X X).re := by
             change (inner ℂ (frobeniusEquivEuclidean n n (X * s))
@@ -144,8 +136,8 @@ private noncomputable def weightedEquivEuclidean
                 simp only [Matrix.mul_assoc]
               _ = Matrix.trace (X * ρ * Xᴴ) := Matrix.trace_mul_cycle ρ Xᴴ X
           _ = ‖X‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) X
-      change ‖frobeniusLinearEquiv n (X * s)‖ = ‖X‖
-      nlinarith [norm_nonneg (frobeniusLinearEquiv n (X * s)), norm_nonneg X]
+      change ‖e (X * s)‖ = ‖X‖
+      nlinarith [norm_nonneg (e (X * s)), norm_nonneg X]
   }
 
 open scoped Classical in
@@ -171,8 +163,8 @@ private theorem entryL2Norm_mul_sqrt_eq_weighted_norm
   let : Norm (Matrix n n ℂ) :=
     (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toNorm
   have h := (weightedEquivEuclidean ρ hρ).norm_map X
-  change ‖frobeniusLinearEquiv n (X * CFC.sqrt ρ)‖ = ‖X‖ at h
-  rwa [norm_frobeniusLinearEquiv_eq_entryL2Norm] at h
+  change ‖frobeniusEquivEuclidean n n (X * CFC.sqrt ρ)‖ = ‖X‖ at h
+  rwa [norm_frobeniusEquivEuclidean_eq_entryL2Norm] at h
 
 private theorem entryL2Norm_inv_sqrt_sq
     {n : Type*} [Fintype n] [DecidableEq n]

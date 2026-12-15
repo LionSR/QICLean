@@ -407,9 +407,6 @@ end FullLayer
 section ProtocolCompilation
 variable {M q d : ℕ} [NeZero d]
 
-private abbrev Anchored (hq : 1 ≤ q) (dir : Fin M → Bool) (U : Fin M → Type) :=
-  blockSystem (anchor M q hq dir) U
-
 private noncomputable def parkedRegEmb (hq : 1 ≤ q) (dir : Fin M → Bool) {U : Fin M → Type}
     (e : ∀ j, U j ↪ Fin q → Fin d) (p : Fin (M * q)) : Anchored hq dir U p ↪ Fin q → Fin d := by
   classical

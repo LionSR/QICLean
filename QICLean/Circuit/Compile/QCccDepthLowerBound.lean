@@ -186,13 +186,6 @@ end QCccCircuit
 
 section BranchOverlap
 
-private theorem sum_comp_le_of_embedding {ι κ : Type*} [Fintype ι] [Fintype κ]
-    (e : ι ↪ κ) (f : κ → ℝ) (hf : ∀ y, 0 ≤ f y) :
-    ∑ x : ι, f (e x) ≤ ∑ y : κ, f y := by
-  classical
-  rw [← Finset.sum_image (g := e) fun _ _ _ _ h ↦ e.injective h]
-  exact Finset.sum_le_univ_sum_of_nonneg hf
-
 private theorem sum_sq_inner_bell_columns_le {B : ℕ} {α β : Type}
     [Fintype α] [DecidableEq α] [Fintype β]
     (hBpos : (0 : ℝ) < B) (rowB : Fin B ↪ α) (colB : Fin B ↪ β)
@@ -220,7 +213,10 @@ private theorem sum_sq_inner_bell_columns_le {B : ℕ} {α β : Type}
       mul_comm]
   simp_rw [hterm, ← Finset.mul_sum]
   have hrow_le : ∑ k : Fin B, ‖u (rowB k)‖ ^ 2 ≤ 1 := by
-    have h1 := sum_comp_le_of_embedding rowB (fun a ↦ ‖u a‖ ^ 2) (fun _ ↦ sq_nonneg _)
+    have h1 : ∑ k : Fin B, ‖u (rowB k)‖ ^ 2 ≤ ∑ a : α, ‖u a‖ ^ 2 := by
+      classical
+      rw [← Finset.sum_image (f := fun a ↦ ‖u a‖ ^ 2) (g := rowB) fun _ _ _ _ h ↦ rowB.injective h]
+      exact Finset.sum_le_univ_sum_of_nonneg fun _ ↦ sq_nonneg _
     have hu2 : ∑ a : α, ‖u a‖ ^ 2 = 1 := by
       have h := congrArg (· ^ 2) hu
       rw [EuclideanSpace.norm_sq_eq] at h; simpa using h
@@ -432,59 +428,6 @@ end BranchOverlap
 
 section QCccDepthBounds
 
-private theorem cutRank_single_le_one {S : Type*} [Fintype S] [DecidableEq S]
-    {X : S → Type*} [∀ s, Finite (X s)] [∀ s, DecidableEq (X s)]
-    (A : Finset S) (w₀ : Config X) :
-    cutRank A (fun w ↦ if w = w₀ then (1 : ℂ) else 0) ≤ 1 := by
-  let : ∀ s, Fintype (X s) := fun _ ↦ Fintype.ofFinite _
-  let p₀ := cutEquiv X A w₀
-  let u : RegionConfig X A → ℂ := fun σ ↦ if σ = p₀.1 then 1 else 0
-  have hsub : LinearMap.range
-      (cutMatrix A (fun w ↦ if w = w₀ then (1 : ℂ) else 0)).mulVecLin ≤ Submodule.span ℂ {u} := by
-    rintro _ ⟨v, rfl⟩; rw [Submodule.mem_span_singleton]
-    refine ⟨v p₀.2, funext fun σ ↦ ?_⟩
-    simp only [Matrix.mulVecLin_apply, mulVec, dotProduct, cutMatrix_apply, Pi.smul_apply,
-      smul_eq_mul, u]
-    rw [Finset.sum_eq_single p₀.2]
-    · by_cases hσ : σ = p₀.1
-      · rw [ite_eq_left hσ, ite_eq_left (by rw [hσ]; exact (cutEquiv X A).symm_apply_apply w₀)]
-        ring
-      · rw [ite_eq_right hσ, ite_eq_right fun hc ↦
-          hσ (congrArg Prod.fst ((Equiv.symm_apply_eq _).mp hc))]; ring
-    · intro τ _ hτ
-      rw [ite_eq_right fun hc ↦ hτ (congrArg Prod.snd ((Equiv.symm_apply_eq _).mp hc)), zero_mul]
-    · intro h; exact (h (Finset.mem_univ _)).elim
-  rw [cutRank, ← Matrix.finrank_range_mulVecLin]
-  exact (Submodule.finrank_mono hsub).trans ((finrank_span_le_card ({u} : Set _)).trans (by simp))
-
-private theorem portEncodedPure_eq {N W d : ℕ} {α : Fin N → Type} [∀ i, Fintype (α i)]
-    [∀ i, DecidableEq (α i)]
-    (e : ∀ i, α i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
-    (v : Config α → ℂ) :
-    portEncodedPure e v =
-      vecMulVec
-        (basisInclusion ((Function.Embedding.piCongrRight e).trans
-          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding) *ᵥ v)
-        (star (basisInclusion ((Function.Embedding.piCongrRight e).trans
-          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding) *ᵥ v)) := by
-  unfold portEncodedPure
-  rw [map_encodeCircuit, reindexAlgEquiv_eq_basisInclusion_mul, ← Matrix.mul_assoc,
-    ← Matrix.mul_assoc, basisInclusion_mul_basisInclusion,
-    Matrix.mul_assoc (basisInclusion _ * _), ← conjTranspose_mul,
-    basisInclusion_mul_basisInclusion, mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
-
-private theorem norm_toLp_mulVec_of_isometry {ι κ : Type} [Fintype ι] [DecidableEq ι]
-    [Fintype κ] {K : Matrix κ ι ℂ} (hK : Kᴴ * K = 1) (v : ι → ℂ) :
-    ‖(WithLp.toLp 2 (K *ᵥ v) : EuclideanSpace ℂ κ)‖ =
-      ‖(WithLp.toLp 2 v : EuclideanSpace ℂ ι)‖ := by
-  have key : ∀ {n : Type} [Fintype n] (w : n → ℂ),
-      ‖(WithLp.toLp 2 w : EuclideanSpace ℂ n)‖ ^ 2 = (star w ⬝ᵥ w).re := by
-    intro n _ w
-    rw [@norm_sq_eq_re_inner ℂ, EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
-    rfl
-  refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-  rw [key, key, star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, hK, one_mulVec]
-
 private theorem trace_vecMulVec_eq_norm_sq {ι : Type} [Fintype ι] (v : ι → ℂ) :
     (vecMulVec v (star v)).trace =
       ((‖(WithLp.toLp 2 v : EuclideanSpace ℂ ι)‖ ^ 2 : ℝ) : ℂ) := by
@@ -565,9 +508,11 @@ private theorem bellState_approx_bound_of_circuit {N W B d R : ℕ} [NeZero W] [
     nlinarith [norm_nonneg (WithLp.toLp 2 (Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ)) :
       EuclideanSpace ℂ (Config (Qudits (Fin N) d)))]
   have hψ'_norm : ‖(WithLp.toLp 2 ψ' : EuclideanSpace ℂ _)‖ = 1 :=
-    (norm_toLp_mulVec_of_isometry (basisInclusion_isIsometry embA) _).trans hψ₀
+    (Matrix.norm_toLp_mulVec_of_isometry (basisInclusion embA) (basisInclusion_isIsometry embA)
+      (WithLp.toLp 2 (Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ)))).trans hψ₀
   have hφ'_norm : ‖(WithLp.toLp 2 φ' : EuclideanSpace ℂ _)‖ = 1 :=
-    (norm_toLp_mulVec_of_isometry (basisInclusion_isIsometry embB) _).trans (norm_bellState hN)
+    (Matrix.norm_toLp_mulVec_of_isometry (basisInclusion embB) (basisInclusion_isIsometry embB)
+      (WithLp.toLp 2 (bellState N B hN))).trans (norm_bellState hN)
   let ρ_out := c.map KrausGate.ev (vecMulVec ψ' (star ψ'))
   let σ := vecMulVec φ' (star φ')
   have herr' : traceNorm (ρ_out - σ) ≤ ε := by

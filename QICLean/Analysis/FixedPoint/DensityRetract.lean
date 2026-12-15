@@ -18,22 +18,11 @@ open Matrix
 
 variable {D : ℕ}
 
-/-- The Hermitian part of a matrix. -/
-noncomputable def hermitianPart (A : Matrix (Fin D) (Fin D) ℂ) :
-    Matrix (Fin D) (Fin D) ℂ :=
-  ((2 : ℂ)⁻¹) • (A + Aᴴ)
-
-@[simp]
-theorem hermitianPart_conjTranspose (A : Matrix (Fin D) (Fin D) ℂ) :
-    (hermitianPart A)ᴴ = hermitianPart A := by
-  simp [hermitianPart, Matrix.conjTranspose_add, Matrix.conjTranspose_smul,
-    add_comm]
-
 /-- Recenter a matrix to a Hermitian trace-one matrix by shifting its Hermitian part by a scalar
 multiple of the identity. -/
 noncomputable def hermitianTraceOnePart [NeZero D]
     (A : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ :=
-  let H := hermitianPart A
+  let H : Matrix (Fin D) (Fin D) ℂ := (selfAdjointPart ℝ A : Matrix (Fin D) (Fin D) ℂ)
   let c : ℝ := (1 - (Matrix.trace H).re) / D
   H + (c : ℂ) • 1
 
@@ -43,21 +32,12 @@ theorem hermitianTraceOnePart_isHermitian [NeZero D]
     (hermitianTraceOnePart A).IsHermitian := by
   classical
   dsimp [hermitianTraceOnePart]
-  refine Matrix.IsHermitian.add (hermitianPart_conjTranspose A) ?_
-  change (((↑((1 - (Matrix.trace (hermitianPart A)).re) / D) : ℂ) •
+  refine Matrix.IsHermitian.add (selfAdjointPart ℝ A).property ?_
+  change (((↑((1 - (Matrix.trace (selfAdjointPart ℝ A : Matrix (Fin D) (Fin D) ℂ)).re) / D) : ℂ) •
       (1 : Matrix (Fin D) (Fin D) ℂ))ᴴ =
-    ((↑((1 - (Matrix.trace (hermitianPart A)).re) / D) : ℂ) •
+    ((↑((1 - (Matrix.trace (selfAdjointPart ℝ A : Matrix (Fin D) (Fin D) ℂ)).re) / D) : ℂ) •
       (1 : Matrix (Fin D) (Fin D) ℂ)))
   simp
-
-theorem trace_hermitianPart_eq_re (A : Matrix (Fin D) (Fin D) ℂ) :
-    Matrix.trace (hermitianPart A) = (Matrix.trace (hermitianPart A)).re := by
-  have htr : star (Matrix.trace (hermitianPart A)) = Matrix.trace (hermitianPart A) := by
-    have htrace_ct := Matrix.trace_conjTranspose (hermitianPart A)
-    rw [hermitianPart_conjTranspose A] at htrace_ct
-    exact htrace_ct.symm
-  symm
-  exact Complex.conj_eq_iff_re.mp htr
 
 theorem cfcAbs_add_self_posSemidef_of_isHermitian
     {B : Matrix (Fin D) (Fin D) ℂ} (hB : B.IsHermitian) :
@@ -89,9 +69,15 @@ theorem trace_hermitianTraceOnePart [NeZero D]
     Matrix.trace (hermitianTraceOnePart A) = 1 := by
   classical
   dsimp [hermitianTraceOnePart]
-  let H := hermitianPart A
+  let H : Matrix (Fin D) (Fin D) ℂ := (selfAdjointPart ℝ A : Matrix (Fin D) (Fin D) ℂ)
   let c : ℝ := (1 - (Matrix.trace H).re) / D
-  have hH : Matrix.trace H = (Matrix.trace H).re := trace_hermitianPart_eq_re A
+  have hH : Matrix.trace H = (Matrix.trace H).re := by
+    have htr : star (Matrix.trace H) = Matrix.trace H := by
+      have htrace_ct := Matrix.trace_conjTranspose H
+      have hHct : Hᴴ = H := (selfAdjointPart ℝ A).property.star_eq
+      rw [hHct] at htrace_ct
+      exact htrace_ct.symm
+    exact (Complex.conj_eq_iff_re.mp htr).symm
   have hreal : (Matrix.trace H).re + c * D = 1 := by
     dsimp [c]
     field_simp [Nat.cast_ne_zero.mpr (Nat.pos_of_neZero D).ne']
@@ -122,12 +108,8 @@ theorem hermitianTraceOnePart_eq_self_of_mem_densityMatrices [NeZero D]
   rcases hρ with ⟨hρ_psd, hρ_tr⟩
   have hρ_h : ρ.IsHermitian := hρ_psd.isHermitian
   dsimp [hermitianTraceOnePart]
-  have hpart : hermitianPart ρ = ρ := by
-    calc
-      hermitianPart ρ = ((2 : ℂ)⁻¹) • (ρ + ρ) := by simp [hermitianPart, hρ_h.eq]
-      _ = ((2 : ℂ)⁻¹) • ((2 : ℂ) • ρ) := by rw [two_smul]
-      _ = (((2 : ℂ)⁻¹ * 2 : ℂ)) • ρ := by rw [smul_smul]
-      _ = ρ := by norm_num
+  have hpart : (selfAdjointPart ℝ ρ : Matrix (Fin D) (Fin D) ℂ) = ρ :=
+    hρ_h.isSelfAdjoint.coe_selfAdjointPart_apply ℝ
   rw [hpart]
   have hnum_zero : (1 - (Matrix.trace ρ).re : ℝ) = 0 := by
     rw [hρ_tr]
@@ -149,15 +131,16 @@ theorem densityRetract_den_ne_zero [NeZero D]
   exact trace_cfcAbs_add_self_ne_zero_of_trace_one
     (trace_hermitianTraceOnePart (D := D) A)
 
-theorem continuous_hermitianPart :
-    Continuous (hermitianPart (D := D)) := by
-  unfold hermitianPart
-  fun_prop
-
 theorem continuous_hermitianTraceOnePart [NeZero D] :
     Continuous (hermitianTraceOnePart (D := D)) := by
-  let H : Matrix (Fin D) (Fin D) ℂ → Matrix (Fin D) (Fin D) ℂ := hermitianPart (D := D)
-  have hH : Continuous H := continuous_hermitianPart (D := D)
+  let H : Matrix (Fin D) (Fin D) ℂ → Matrix (Fin D) (Fin D) ℂ :=
+    fun A => (selfAdjointPart ℝ A : Matrix (Fin D) (Fin D) ℂ)
+  have hH : Continuous H := by
+    have heq : H = fun A : Matrix (Fin D) (Fin D) ℂ => (⅟(2 : ℝ) : ℝ) • (A + Aᴴ) := by
+      funext A
+      simp [H, selfAdjointPart_apply_coe, Matrix.star_eq_conjTranspose]
+    rw [heq]
+    fun_prop
   let c : Matrix (Fin D) (Fin D) ℂ → ℝ :=
     fun A => (1 - (Matrix.trace (H A)).re) / D
   have hc : Continuous c := by

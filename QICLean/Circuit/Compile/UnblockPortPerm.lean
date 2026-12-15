@@ -76,6 +76,9 @@ def inrCell : Fin N ↪ (Geometry.portRing N (2 * q + 1)).Cell := ⟨Sum.inr, Su
 /-- Every whole-site cell `inlCell i` on the port ring has cost `0`. -/
 theorem cost_inlCell (i : Fin N) : (Geometry.portRing N (2 * q + 1)).cost (inlCell i) = 0 := rfl
 
+/-- Every adjacent-port cell `inrCell i` on the port ring has cost `1`. -/
+theorem cost_inrCell (i : Fin N) : (Geometry.portRing N (2 * q + 1)).cost (inrCell i) = 1 := rfl
+
 /-- A wire `w` lies in the whole-site cell `inlCell i` if and only if its site coordinate is `i`. -/
 theorem mem_cell_inlCell {i : Fin N} {w : Fin N × Fin (2 * q + 1)} :
     w ∈ (Geometry.portRing N (2 * q + 1)).cell (inlCell i) ↔ w.1 = i := by

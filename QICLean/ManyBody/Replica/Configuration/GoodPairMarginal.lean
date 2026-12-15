@@ -31,7 +31,7 @@ namespace Matrix
 
 /-- A change of one-copy coordinates transports the literal excitation operator.
 OpenAI area-law manuscript, `07-comparators.tex`, lines 23, 103–110 and 524–549. -/
-private theorem excitation_reindex {A A' : Type*} [DecidableEq A]
+theorem excitation_reindex {A A' : Type*} [DecidableEq A]
     [DecidableEq A'] (e : A ≃ A') (Ω : A → ℂ)
     (k : ℕ) (B : Finset (Fin k)) :
     replicaExcitationProjection (fun x => Ω (e.symm x)) k B =
