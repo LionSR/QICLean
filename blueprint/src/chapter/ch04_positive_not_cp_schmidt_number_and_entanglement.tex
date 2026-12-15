@@ -60,25 +60,18 @@ in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
     \lean{Matrix.tensorMapId_tEta_posSemidef_of_hasSchmidtRankLE}
     \leanok
     \uses{def:schmidt_rank, def:t_eta, def:tensor_map_id, thm:t_eta_threshold,
-        thm:schmidt_rank_exact_parametrization,
-        lem:rank_one_ampliation_choi_compression,
-        thm:choi_right_compression_quadratic_form, thm:schmidt_rank_choi_test_iff}
-    For a pure state $\ket{\psi}\bra{\psi}$ on the square bipartite system
-    $\MN{D}\otimes\MN{D}$ with $\SR(\psi)\le n$ and
-    $1\le n<D$, applying $T_n$ to the first factor keeps the result positive
-    semidefinite: $(T_n\otimes\id)(\ket{\psi}\bra{\psi})\ge 0$.
+        thm:tensor_map_id_posSemidef_pure}
+    For a pure state $\ket{\psi}\bra{\psi}$ on a general bipartite system
+    $\MN{d}\otimes\MN{d'}$ with $\SR(\psi)\le n$ and
+    $1\le n<d$, applying $T_n$ to the first factor keeps the result positive
+    semidefinite: $(T_n\otimes\id_{d'})(\ket{\psi}\bra{\psi})\ge 0$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    The map $T_n$ is $n$-positive for $1\le n<D$. Write $\psi$ through the maximally
-    entangled vector as $\psi=\psi_X$ for a square matrix $X$ on the right factor with
-    $\rank(X)=\SR(\psi)\le n$. Then
-    $(T_n\otimes\id)(\ket{\psi}\bra{\psi})$ is the right-factor Choi compression of
-    $T_n$ by $X$. Its quadratic form on any vector $\eta$ is the Choi quadratic form
-    of $T_n$ on $R_X^\dagger\eta$, whose Schmidt rank is at most
-    $\rank(X)\le n$. The Schmidt-rank Choi criterion makes that form
-    non-negative, so the compression is positive semidefinite.
+    The map $T_n$ on $\MN{d}$ is $n$-positive for $1\le n<d$
+    (Theorem~\ref{thm:t_eta_threshold}), so the general pure-state step
+    (Theorem~\ref{thm:tensor_map_id_posSemidef_pure}) applies directly.
 \end{proof}
 
 \begin{theorem}[Pure-state step for a general positive map]
@@ -135,27 +128,26 @@ in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
     \lean{Matrix.HasSchmidtNumberLE.tensorMapId_tEta_posSemidef}
     \leanok
     \uses{def:has_schmidt_number_le, def:t_eta, def:tensor_map_id,
-        thm:tensor_map_id_sum, thm:tensor_map_id_t_eta_posSemidef_pure}
-    For $1\le n<D$, a bipartite state on the square system
-    $\MN{D}\otimes\MN{D}$ of Schmidt number at most $n$ satisfies
-    $(T_n\otimes\id)(\rho)\ge 0$.
+        thm:t_eta_threshold, thm:has_schmidt_number_le_tensor_map_id}
+    For $1\le n<d$, a bipartite state on a general system
+    $\MN{d}\otimes\MN{d'}$ of Schmidt number at most $n$ satisfies
+    $(T_n\otimes\id_{d'})(\rho)\ge 0$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    The state is a finite sum of pure-state projectors of Schmidt rank at most $n$.
-    Applying $T_n$ to the first factor is linear, so it distributes over the sum; the
-    pure-state step makes each summand positive semidefinite, and a finite sum of
-    positive semidefinite matrices is positive semidefinite.
+    The map $T_n$ on $\MN{d}$ is $n$-positive for $1\le n<d$
+    (Theorem~\ref{thm:t_eta_threshold}), so Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id}
+    gives $(T_n\otimes\id_{d'})(\rho)\ge 0$.
 \end{proof}
 
 \begin{theorem}[Reduction criterion with the Schmidt-number premise]
     \label{thm:reduction_criterion_of_schmidt_number}
-    \lean{Matrix.reductionCriterion_left_of_hasSchmidtNumberLE_general,
-        Matrix.reductionCriterion_right_of_hasSchmidtNumberLE_general}
+    \lean{Matrix.reductionCriterion_left_of_hasSchmidtNumberLE,
+        Matrix.reductionCriterion_right_of_hasSchmidtNumberLE}
     \leanok
     \uses{def:has_schmidt_number_le, def:t_eta,
-        thm:has_schmidt_number_le_tensor_map_id, thm:reduction_criterion}
+        thm:has_schmidt_number_le_tensor_map_id_t_eta, thm:reduction_criterion}
     On a general bipartite system $\MN{d}\otimes\MN{d'}$, a state of Schmidt number at
     most $n$ satisfies the reduction criterion
     \begin{align}

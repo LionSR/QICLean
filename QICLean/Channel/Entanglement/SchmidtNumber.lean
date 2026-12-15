@@ -76,29 +76,24 @@ Wolf eq. (3.18) with its Schmidt-number premise.
   map `T : M_d(ℂ) → M_r(ℂ)`, on a general bipartite system
   `ℂ^d ⊗ ℂ^{d'}` with independent input, output, and bystander dimensions.
 * `Matrix.tensorMapId_tEta_posSemidef_of_hasSchmidtRankLE`: the **pure-state step** at
-  `T = T_n` — for ψ of Schmidt rank at most `n` (with `1 ≤ n < D`),
+  `T = T_n` — for `ψ : Fin d × Fin d' → ℂ` of Schmidt rank at most `n` (with `1 ≤ n < d`),
   `(T_n ⊗ id)(|ψ⟩⟨ψ|) ≥ 0`.
 * `Matrix.HasSchmidtNumberLE.tensorMapId_tEta_posSemidef`: **step 1 of Wolf
-  eq. (3.18)** — a state of Schmidt number at most `n` has `(T_n ⊗ id)(ρ) ≥ 0`.
+  eq. (3.18)** — a bipartite state on `ℂ^d ⊗ ℂ^{d'}` of Schmidt number at most `n`
+  has `(T_n ⊗ id)(ρ) ≥ 0`.
 * `Matrix.reductionCriterion_left_of_hasSchmidtNumberLE` and
   `Matrix.reductionCriterion_right_of_hasSchmidtNumberLE`: **the full Wolf reduction
-  criterion (eq. (3.18))** with its Schmidt-number premise: a state of Schmidt
-  number at most `n` satisfies `n • (1 ⊗ ρ₂) ≥ ρ` and `n • (ρ₁ ⊗ 1) ≥ ρ`.
+  criterion (eq. (3.18))** with its Schmidt-number premise on a general bipartite system
+  `ℂ^d ⊗ ℂ^{d'}`: a state of Schmidt number at most `n` satisfies `n • (1 ⊗ ρ₂) ≥ ρ`
+  (for `1 ≤ n < d`) and `n • (ρ₁ ⊗ 1) ≥ ρ` (for `1 ≤ n < d'`).
 
 ## Scope
 
-**Scope restriction (1 ≤ n < D):** the forward reduction step uses the
+**Scope restriction (1 ≤ n < d / 1 ≤ n < d'):** the forward reduction step uses the
 `n`-positivity threshold of `T_η` (Wolf eq. (3.11)), which is formalized for
-`1 ≤ n < D` where `D` is the first-factor dimension; the omitted top index `n = D`
-(complete positivity) is inherited through the maximal-overlap principle and is
-documented in `docs/paper-gaps/wolf_t_eta_top_index_scope.tex`.
-
-**Scope restriction (square system d = d' = D):** only the `T_n`-specialized reduction
-criterion below fixes both tensor factors to a common dimension `D`. The bare
-positive-semidefiniteness of `(T ⊗ id)(ρ)` is rectangular in the map and general in
-the bystander dimension at `Matrix.HasSchmidtNumberLE.tensorMapId_posSemidef`.
-The later padding declarations in `QICLean/Channel/Entanglement/SchmidtNumberFactors.lean` remain
-as compatibility results for the reduction-criterion development.
+`1 ≤ n < d` on the acting factor; the omitted top index `n = d` (complete positivity)
+is inherited through the maximal-overlap principle and is documented in
+`docs/paper-gaps/wolf_t_eta_top_index_scope.tex`.
 
 ## References
 
@@ -399,88 +394,66 @@ theorem HasSchmidtNumberLE.tensorMapId_posSemidef [NeZero d] {n : ℕ}
     tensorMapId_posSemidef_of_hasSchmidtRankLE hTpos (hψ i)
 
 /-- **The pure-state step of the reduction criterion (Wolf eq. (3.18), step 1).**
-For a pure state `|ψ⟩⟨ψ|` with ψ of Schmidt rank at most `n` (and `1 ≤ n < D`),
-the ampliation `(T_n ⊗ id)(|ψ⟩⟨ψ|)` is positive semidefinite.
+For a pure state `|ψ⟩⟨ψ|` on a general bipartite system `ℂ^d ⊗ ℂ^{d'}` with `ψ` of
+Schmidt rank at most `n` (and `1 ≤ n < d`), the ampliation `(T_n ⊗ id)(|ψ⟩⟨ψ|)` is
+positive semidefinite.
 
-Writing ψ through the maximally entangled vector as a square right-factor matrix `X`
-of rank equal to the Schmidt rank of ψ, the ampliation is the right-factor Choi
-compression of `T_n` by `X`.  Its quadratic form on any vector is the Choi quadratic
-form of `T_n` on a vector of Schmidt rank at most the rank of `X`, hence at most `n`;
-the `n`-positivity of `T_n` (Wolf eq. (3.11)) makes that form nonnegative.
-
-**Scope restriction (1 ≤ n < D):** the `n`-positivity threshold of `T_η` is
-formalized for `1 ≤ n < D`.  The omitted top index `n = D` (complete positivity) is
+**Scope restriction (1 ≤ n < d):** the `n`-positivity threshold of `T_η` is
+formalized for `1 ≤ n < d`. The omitted top index `n = d` (complete positivity) is
 inherited through the maximal-overlap principle and documented in
-`docs/paper-gaps/wolf_t_eta_top_index_scope.tex`.
-
-**Scope restriction (square system d = d' = D):** both tensor factors are fixed to a
-common dimension `D`, because the pure state is parametrized through the square
-maximally entangled vector (`ChoiJamiolkowski.exists_compression_of_vector`).
-Wolf states the criterion for a general bipartite system `ℂ^d ⊗ ℂ^{d'}`; the
-non-square case is documented in
-`docs/paper-gaps/wolf_reduction_criterion_schmidt_premise.tex`. -/
-theorem tensorMapId_tEta_posSemidef_of_hasSchmidtRankLE [NeZero D] {n : ℕ}
-    (hn1 : 1 ≤ n) (hnD : n < D) {ψ : Fin D × Fin D → ℂ} (hψ : HasSchmidtRankLE n ψ) :
-    (tensorMapId (tEta D (n : ℝ)) (vecMulVec ψ (star ψ))).PosSemidef :=
+`docs/paper-gaps/wolf_t_eta_top_index_scope.tex`. -/
+theorem tensorMapId_tEta_posSemidef_of_hasSchmidtRankLE [NeZero d] {n : ℕ}
+    (hn1 : 1 ≤ n) (hnd : n < d) {ψ : Fin d × Fin d' → ℂ} (hψ : HasSchmidtRankLE n ψ) :
+    (tensorMapId (tEta d (n : ℝ)) (vecMulVec ψ (star ψ))).PosSemidef :=
   -- `T_n` is `n`-positive (Wolf eq. (3.11)); the general only-if step applies.
   tensorMapId_posSemidef_of_hasSchmidtRankLE
-    ((isNPositiveMap_tEta_iff (by positivity) hn1 hnD).mpr (le_refl _)) hψ
+    ((isNPositiveMap_tEta_iff (by positivity) hn1 hnd).mpr (le_refl _)) hψ
 
-/-- **Step 1 of Wolf's reduction criterion (eq. (3.18)).**  A bipartite state of
-Schmidt number at most `n` (with `1 ≤ n < D`) has `(T_n ⊗ id)(ρ) ≥ 0`.
+/-- **Step 1 of Wolf's reduction criterion (eq. (3.18)).** A bipartite state on
+`ℂ^d ⊗ ℂ^{d'}` of Schmidt number at most `n` (with `1 ≤ n < d`) has
+`(T_n ⊗ id)(ρ) ≥ 0`.
 
-The state is a finite sum of pure-state projectors of Schmidt rank at most `n`; the
-ampliation is linear, the pure-state step makes each summand positive semidefinite,
-and a finite sum of positive semidefinite matrices is positive semidefinite.
-
-**Scope restriction (1 ≤ n < D; square system d = d' = D):** inherited from the
-pure-state step; see `docs/paper-gaps/wolf_t_eta_top_index_scope.tex` and
-`docs/paper-gaps/wolf_reduction_criterion_schmidt_premise.tex`. -/
-theorem HasSchmidtNumberLE.tensorMapId_tEta_posSemidef [NeZero D] {n : ℕ}
-    (hn1 : 1 ≤ n) (hnD : n < D)
-    {ρ : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ} (hρ : HasSchmidtNumberLE n ρ) :
-    (tensorMapId (tEta D (n : ℝ)) ρ).PosSemidef :=
+**Scope restriction (1 ≤ n < d):** inherited from the pure-state step; see
+`docs/paper-gaps/wolf_t_eta_top_index_scope.tex`. -/
+theorem HasSchmidtNumberLE.tensorMapId_tEta_posSemidef [NeZero d] {n : ℕ}
+    (hn1 : 1 ≤ n) (hnd : n < d)
+    {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : HasSchmidtNumberLE n ρ) :
+    (tensorMapId (tEta d (n : ℝ)) ρ).PosSemidef :=
   -- `T_n` is `n`-positive (Wolf eq. (3.11)); the general only-if direction applies.
   hρ.tensorMapId_posSemidef
-    ((isNPositiveMap_tEta_iff (by positivity) hn1 hnD).mpr (le_refl _))
+    ((isNPositiveMap_tEta_iff (by positivity) hn1 hnd).mpr (le_refl _))
 
 /-! ## The full reduction criterion (Wolf eq. (3.18)) -/
 
 /-- **Wolf's reduction criterion (eq. (3.18)), second form, with the Schmidt-number
-premise.**  A bipartite state of Schmidt number at most `n` (with `1 ≤ n < D`)
-satisfies `n • (1 ⊗ ρ₂) ≥ ρ`, where `ρ₂ = partialTraceLeft ρ` is the reduced density on the
-second factor.
+premise.** A bipartite state on `ℂ^d ⊗ ℂ^{d'}` of Schmidt number at most `n` (with
+`1 ≤ n < d`) satisfies `n • (1 ⊗ ρ₂) ≥ ρ`, where `ρ₂ = partialTraceLeft ρ` is the
+reduced density on the second factor. No relation is imposed between `d` and `d'`.
 
-This is Wolf's full two-step argument: the Schmidt-number premise gives
-`(T_n ⊗ id)(ρ) ≥ 0` (step 1), and the operator inequality then yields the bound
-(step 2).
-
-**Scope restriction (1 ≤ n < D; square system d = d' = D):** inherited from step 1;
-see `docs/paper-gaps/wolf_t_eta_top_index_scope.tex` and
-`docs/paper-gaps/wolf_reduction_criterion_schmidt_premise.tex`. -/
-theorem reductionCriterion_left_of_hasSchmidtNumberLE [NeZero D] {n : ℕ}
-    (hn1 : 1 ≤ n) (hnD : n < D)
-    {ρ : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ} (hρ : HasSchmidtNumberLE n ρ) :
-    ρ ≤ (n : ℂ) • ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ partialTraceLeft ρ) :=
-  reductionCriterion_left (by omega) ρ (hρ.tensorMapId_tEta_posSemidef hn1 hnD)
+**Scope restriction (1 ≤ n < d):** inherited from step 1; see
+`docs/paper-gaps/wolf_t_eta_top_index_scope.tex`. -/
+theorem reductionCriterion_left_of_hasSchmidtNumberLE [NeZero d] [NeZero d'] {n : ℕ}
+    (hn1 : 1 ≤ n) (hnd : n < d)
+    {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : HasSchmidtNumberLE n ρ) :
+    ρ ≤ (n : ℂ) • ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ partialTraceLeft ρ) :=
+  reductionCriterion_left (by omega) ρ (hρ.tensorMapId_tEta_posSemidef hn1 hnd)
 
 /-- **Wolf's reduction criterion (eq. (3.18)), first form, with the Schmidt-number
-premise.**  A bipartite state of Schmidt number at most `n` (with `1 ≤ n < D`)
-satisfies `n • (ρ₁ ⊗ 1) ≥ ρ`, where `ρ₁ = partialTraceRight ρ` is the reduced density on the
-first factor.
+premise.** A bipartite state on `ℂ^d ⊗ ℂ^{d'}` of Schmidt number at most `n` (with
+`1 ≤ n < d'`) satisfies `n • (ρ₁ ⊗ 1) ≥ ρ`, where `ρ₁ = partialTraceRight ρ` is the
+reduced density on the first factor. No relation is imposed between `d` and `d'`.
 
 The factor swap of a state of Schmidt number at most `n` again has Schmidt number at
 most `n`, since the swap reindexes each pure summand to a vector with the transposed
-coefficient matrix, of the same rank.  Applying step 1 to the swapped state supplies
+coefficient matrix, of the same rank. Applying step 1 to the swapped state supplies
 the symmetric hypothesis of the operator-implication lemma.
 
-**Scope restriction (1 ≤ n < D; square system d = d' = D):** inherited from step 1;
-see `docs/paper-gaps/wolf_t_eta_top_index_scope.tex` and
-`docs/paper-gaps/wolf_reduction_criterion_schmidt_premise.tex`. -/
-theorem reductionCriterion_right_of_hasSchmidtNumberLE [NeZero D] {n : ℕ}
-    (hn1 : 1 ≤ n) (hnD : n < D)
-    {ρ : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ} (hρ : HasSchmidtNumberLE n ρ) :
-    ρ ≤ (n : ℂ) • (partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
+**Scope restriction (1 ≤ n < d'):** inherited from step 1 on the swapped first factor;
+see `docs/paper-gaps/wolf_t_eta_top_index_scope.tex`. -/
+theorem reductionCriterion_right_of_hasSchmidtNumberLE [NeZero d] [NeZero d'] {n : ℕ}
+    (hn1 : 1 ≤ n) (hnd' : n < d')
+    {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : HasSchmidtNumberLE n ρ) :
+    ρ ≤ (n : ℂ) • (partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ)) := by
   -- The factor swap of ρ again has Schmidt number at most n.
   have hswap : HasSchmidtNumberLE n (ρ.submatrix Prod.swap Prod.swap) := by
     obtain ⟨ι, _, ψ, hψ, rfl⟩ := hρ
@@ -494,6 +467,6 @@ theorem reductionCriterion_right_of_hasSchmidtNumberLE [NeZero D] {n : ℕ}
     · ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
       simp only [Matrix.submatrix_apply, Matrix.sum_apply, vecMulVec_apply, Pi.star_apply,
         Prod.swap_prod_mk, Function.comp_apply]
-  exact reductionCriterion_right (by omega) ρ (hswap.tensorMapId_tEta_posSemidef hn1 hnD)
+  exact reductionCriterion_right (by omega) ρ (hswap.tensorMapId_tEta_posSemidef hn1 hnd')
 
 end Matrix
