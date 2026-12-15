@@ -3,7 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Projection.PerpendicularShrinking
+import QICLean.Analysis.Projection.ProductOverlapReplacement
 import QICLean.Channel.Schmidt.Rank
 import QICLean.Channel.Schmidt.MaximalOverlap
 import Mathlib.Algebra.BigOperators.Fin
@@ -82,7 +82,7 @@ private theorem exists_unit_rescaling
 
 /-- Rank at most one gives actual product factors, including the zero vector. -/
 private theorem exists_product_of_schmidtRank_le_one
-    {m n : Type*} [Fintype n] (φ : m × n → ℂ)
+    {m n : Type*} [Finite n] (φ : m × n → ℂ)
     (hφ : schmidtRank φ ≤ 1) :
     ∃ (u : m → ℂ) (v : n → ℂ), φ = fun p ↦ u p.1 * v p.2 := by
   obtain ⟨P, Q, hPQ⟩ := exists_mul_eq_of_rank_le (schmidtCoeffMatrix φ) hφ
@@ -93,7 +93,7 @@ private theorem exists_product_of_schmidtRank_le_one
 
 /-- Multiplication by a nonzero complex scalar preserves Schmidt rank. -/
 theorem schmidtRank_smul_eq_of_ne_zero
-    {m n : Type*} [Fintype n] (c : ℂ) (hc : c ≠ 0) (φ : m × n → ℂ) :
+    {m n : Type*} [Finite n] (c : ℂ) (hc : c ≠ 0) (φ : m × n → ℂ) :
     schmidtRank (c • φ) = schmidtRank φ := by
   have hcoeff : schmidtCoeffMatrix (c • φ) = c • schmidtCoeffMatrix φ := by
     ext i j

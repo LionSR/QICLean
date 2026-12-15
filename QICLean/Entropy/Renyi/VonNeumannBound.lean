@@ -3,17 +3,27 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Renyi.Defs
+import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
-# Rényi entropies of order above one and the von Neumann entropy
+# Finite-order Rényi entropy and the von Neumann bound
+
+Order zero is the logarithm of the rank; order one is the von Neumann entropy.
+At positive orders different from one, the definition uses the spectral trace
+of the real power and natural logarithms (Schuch–Wolf–Verstraete–Cirac,
+arXiv:0705.0292v2, `paper_v2.tex`, lines 212–219).
 
 For a probability vector `p` and an order `α > 1`, the concavity of the logarithm with weights
 `p` gives `ln ∑ pᵢ^α = ln ∑ pᵢ pᵢ^{α−1} ≥ (α − 1) ∑ pᵢ ln pᵢ`. Dividing by `1 − α < 0` shows
 that the Rényi entropy of order `α` is at most the Shannon entropy. Applied to the eigenvalues of
 a density matrix, the Rényi entropy of order `α > 1` is at most the von Neumann entropy.
+
+## Main definitions
+
+* `renyiEntropy`: finite-order Rényi entropy.
 
 ## Main results
 
@@ -26,6 +36,16 @@ a density matrix, the Rényi entropy of order `α > 1` is at most the von Neuman
 
 open Matrix Finset
 open scoped ComplexOrder
+
+/-- Finite-order Rényi entropy, with the rank convention at zero and the
+von Neumann convention at one. The positive-order formula uses the Hermitian
+spectral functional calculus. Source: Schuch–Wolf–Verstraete–Cirac,
+arXiv:0705.0292v2, `paper_v2.tex`, lines 212–219. -/
+noncomputable def renyiEntropy {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (ρ : Matrix ι ι ℂ) (hρ : ρ.IsHermitian) (α : ℝ) : ℝ :=
+  if α = 0 then Real.log (ρ.rank : ℝ)
+  else if α = 1 then vonNeumannEntropy ρ hρ
+  else (1 - α)⁻¹ * Real.log ((hρ.cfc (fun x => x ^ α)).trace.re)
 
 namespace Entropy
 

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Hamiltonian.PlaneLocality
-import QICLean.ManyBody.Dynamics.SupportedGaussianIntegral
+import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
 import QICLean.ManyBody.Sites.ReplicaSwap
 import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
@@ -426,17 +426,17 @@ theorem pairSwapOp_conj_doubled_hamiltonian_sub_eq_sum_crossing (h : PlaneIntera
     let pr := Equiv.arrowProdEquivProdArrow ↥Λ (fun _ ↦ Fin q) fun _ ↦ Fin q
     let F := reindex pr pr (ManyBody.pairSwapOp A)
     F * doubledHamiltonian h.hamiltonian * Fᴴ - doubledHamiltonian h.hamiltonian =
-      ∑ X ∈ ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1) A,
+      ∑ X ∈ ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A,
         (F * doubledHamiltonian (h.term X) * Fᴴ - doubledHamiltonian (h.term X)) := by
   classical
   intro pr F
   have hcancel (X : AdmissibleSupport Λ R)
-      (hX : X ∉ ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1) A) :
+      (hX : X ∉ ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A) :
       F * doubledHamiltonian (h.term X) * Fᴴ - doubledHamiltonian (h.term X) = 0 := by
-    have hX : X.1 ⊆ A ∨ Disjoint X.1 A := by
+    have hX : X.val ⊆ A ∨ Disjoint X.val A := by
       simp only [ManyBody.crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and, not_and,
         not_exists, not_not] at hX
-      by_cases hXA : ∃ v ∈ X.1, v ∈ A
+      by_cases hXA : ∃ v ∈ X.val, v ∈ A
       · exact Or.inl fun v hv ↦ hX hXA v hv
       · push Not at hXA
         exact Or.inr (Finset.disjoint_left.mpr hXA)

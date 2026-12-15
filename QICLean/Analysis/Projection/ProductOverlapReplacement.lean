@@ -24,6 +24,9 @@ This is the Hilbert-space step in the product replacement argument of Schuch, Wo
 Verstraete, and Cirac, arXiv:0705.0292v2, the footnote at lines 436–470 of
 `paper_v2.tex`. Preservation of matrix product state bond dimensions is a separate
 application to the boundary subspaces.
+
+Also includes `Matrix.perpendicular_shrinking_homogeneous`, which extends a uniform
+squared-norm bound on unit vectors in an orthogonal complement by homogeneity.
 -/
 
 open scoped TensorProduct InnerProductSpace
@@ -151,5 +154,43 @@ theorem exists_unit_product_overlap_ge (C : Matrix α β ℂ)
     ext ij
     simp [OrthonormalBasis.tensorProduct_repr_tmul_apply', mul_comm]
   simpa only [← hprod, ← hθ, LinearIsometryEquiv.inner_map_map] using huv
+
+/-- A contraction bound on unit perpendicular vectors extends homogeneously,
+without any sign assumption on the squared-norm bound. -/
+theorem perpendicular_shrinking_homogeneous
+    {ι : Type*} [Fintype ι]
+    (A : EuclideanSpace ℂ ι →ₗ[ℂ] EuclideanSpace ℂ ι)
+    (Γ : EuclideanSpace ℂ ι) (δ : ℝ)
+    (hperp : ∀ ψ : EuclideanSpace ℂ ι, ‖ψ‖ = 1 → ⟪Γ, ψ⟫_ℂ = 0 →
+      ⟪Γ, A ψ⟫_ℂ = 0 ∧ ‖A ψ‖ ^ 2 ≤ δ)
+    (v : EuclideanSpace ℂ ι) (hv : ⟪Γ, v⟫_ℂ = 0) :
+    ⟪Γ, A v⟫_ℂ = 0 ∧ ‖A v‖ ^ 2 ≤ δ * ‖v‖ ^ 2 := by
+  by_cases hz : v = 0
+  · simp only [hz, map_zero, inner_zero_right, norm_zero,
+      zero_pow (by norm_num : 2 ≠ 0), mul_zero, le_refl, and_self]
+  · let y := NormedSpace.normalize v
+    have hy : ‖y‖ = 1 := NormedSpace.norm_normalize hz
+    have hscale : v = (‖v‖ : ℂ) • y := by
+      calc
+        v = ‖v‖ • y := (NormedSpace.norm_smul_normalize v).symm
+        _ = (‖v‖ : ℂ) • y := RCLike.real_smul_eq_coe_smul (K := ℂ) ‖v‖ y
+    have hn : 0 < ‖v‖ := norm_pos_iff.mpr hz
+    have hyorth : ⟪Γ, y⟫_ℂ = 0 := by
+      have hh : (‖v‖ : ℂ) * ⟪Γ, y⟫_ℂ = 0 := by
+        have hh := hv
+        rw [hscale, inner_smul_right] at hh
+        exact hh
+      exact (mul_eq_zero.mp hh).resolve_left (by exact_mod_cast hn.ne')
+    obtain ⟨hortho, hnorm⟩ := hperp y hy hyorth
+    have hAv : A v = (‖v‖ : ℂ) • A y := by
+      conv_lhs => rw [hscale, map_smul]
+    constructor
+    · rw [hAv, inner_smul_right, hortho, mul_zero]
+    · calc
+        ‖A v‖ ^ 2 = ‖v‖ ^ 2 * ‖A y‖ ^ 2 := by
+          rw [hAv, norm_smul, Complex.norm_real, Real.norm_eq_abs,
+            abs_of_pos hn, mul_pow]
+        _ ≤ ‖v‖ ^ 2 * δ := mul_le_mul_of_nonneg_left hnorm (sq_nonneg _)
+        _ = δ * ‖v‖ ^ 2 := mul_comm _ _
 
 end Matrix

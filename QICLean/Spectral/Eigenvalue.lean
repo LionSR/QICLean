@@ -8,7 +8,6 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Spectral.Eigenvalue
 
-import QICLean.Spectral.Eigenvalue.AdjointEigenvalues
 import QICLean.Spectral.Eigenvalue.AnticommutingEvenDimension
 import QICLean.Spectral.Eigenvalue.CompactSVD
 import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
@@ -23,7 +22,6 @@ import QICLean.Spectral.Eigenvalue.HermitianNilpotent
 import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity
 import QICLean.Spectral.Eigenvalue.HermitianSylvesterNorm
 import QICLean.Spectral.Eigenvalue.KramersDegeneracy
-import QICLean.Spectral.Eigenvalue.KrausStateEffectCoupling
 import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Spectral.Eigenvalue.MatrixProjectiveTensor
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
@@ -35,7 +33,6 @@ import QICLean.Spectral.Eigenvalue.PositiveRayleighEigenvalue
 import QICLean.Spectral.Eigenvalue.RitzCompression
 import QICLean.Spectral.Eigenvalue.RitzSubspace
 import QICLean.Spectral.Eigenvalue.SemisimpleTracePowers
-import QICLean.Spectral.Eigenvalue.ShiftedDensityClipping
 import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 import QICLean.Spectral.Eigenvalue.StampfliDerivationNorm

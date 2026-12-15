@@ -3,7 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.SupportedGaussianIntegral
+import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
 import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 import QICLean.ManyBody.Hamiltonian.Chain.Doubled
 
@@ -41,8 +41,8 @@ theorem ChainInteraction.norm_relativeGenerator_sub_regionExpectation_le
     let e := pr.symm.trans (Equiv.arrowCongr (Equiv.refl (Fin L)) finProdFinEquiv)
     let F := Matrix.reindex e e (Matrix.reindex pr pr (ManyBody.pairSwapOp D))
     let K' := F * K * Fᴴ
-    let C := ManyBody.crossingTerms (fun X : ChainSupport L R ↦ X.1) D
-    let Z := C.biUnion (fun X ↦ X.1)
+    let C := ManyBody.crossingTerms (fun X : ChainSupport L R ↦ X.val) D
+    let Z := C.biUnion (fun X ↦ X.val)
     let B := ManyBody.graphNeighborhood (SimpleGraph.pathGraph L) Z ⌊ℓ⌋₊
     let G := ManyBody.heisenbergEvolution K' t (K' - K)
     let b₀ : ℝ := ((2 ^ (2 * R + 1) : ℕ) : ℝ) * (2 * J)
@@ -55,11 +55,12 @@ theorem ChainInteraction.norm_relativeGenerator_sub_regionExpectation_le
   classical
   intro K pr e F K' C Z B G b₀ a v
   have : NeZero (q * q) := ⟨Nat.pos_iff_ne_zero.mp (Nat.mul_pos hq hq)⟩
-  let Φ : ManyBody.Interaction (fun _ : Fin L ↦ Fin (q * q)) (fun X : ChainSupport L R ↦ X.1) :=
+  let Φ : ManyBody.Interaction (fun _ : Fin L ↦ Fin (q * q))
+      (fun X : ChainSupport L R ↦ X.val) :=
     (h.doubled.conj (ManyBody.pairSwapOp (X := fun _ ↦ Fin q) D) fun X ↦
         ManyBody.pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators D
           (h.doubled.mem X)).relabel (X' := fun _ ↦ Fin (q * q)) (Equiv.refl _)
-      (fun _ ↦ finProdFinEquiv) (fun X : ChainSupport L R ↦ X.1) fun _ _ ↦ Iff.rfl
+      (fun _ ↦ finProdFinEquiv) (fun X : ChainSupport L R ↦ X.val) fun _ _ ↦ Iff.rfl
   have hΦ : Φ.hamiltonian = K' :=
     (ManyBody.Interaction.hamiltonian_relabel_conj_pairSwapOp_doubled (X' := fun _ ↦ Fin (q * q))
       h D _ (Equiv.refl _) (fun _ ↦ finProdFinEquiv) _ fun _ _ ↦ Iff.rfl).trans
@@ -83,11 +84,12 @@ theorem ChainInteraction.norm_relativeGenerator_sub_regionExpectation_le
     exact hsum
   have hgen := norm_heisenberg_sum_sub_regionExpectation_graphNeighborhood_le
     (SimpleGraph.pathGraph L) (SimpleGraph.pathGraph_card_sphere_le_two L) Φ
-    (fun X ↦ ManyBody.ChainSupport.edist_le X) (fun X ↦ X.2.card_le) hΦh b₀
+    (fun X ↦ ManyBody.ChainSupport.edist_le X) (fun X ↦ X.property.card_le) hΦh b₀
     (ManyBody.ChainInteraction.sum_norm_terms_containing_le Φ hΦn) (C ×ˢ Finset.univ)
-        (fun p ↦ p.1.1) Z
-    (fun p hp ↦ Finset.subset_biUnion_of_mem (fun X ↦ X.1) (Finset.mem_product.mp hp).1)
-    (fun p _ ↦ p.1.2.card_le) A (fun p _ ↦ (h.partialSwap_term_difference_spec hh hhJ D p.1 p.2).1)
+        (fun p ↦ p.1.val) Z
+    (fun p hp ↦ Finset.subset_biUnion_of_mem (fun X ↦ X.val) (Finset.mem_product.mp hp).1)
+    (fun p _ ↦ p.1.property.card_le) A
+    (fun p _ ↦ (h.partialSwap_term_difference_spec hh hhJ D p.1 p.2).1)
     (2 * |J|) (fun p _ ↦ (h.partialSwap_term_difference_spec hh hhJ D p.1 p.2).2.2.trans
       (mul_le_mul_of_nonneg_left (le_abs_self J) (by norm_num))) ℓ t
   dsimp only at hgen
@@ -120,8 +122,8 @@ theorem DomainInteraction.norm_relativeGenerator_sub_regionExpectation_le
     let e := pr.symm.trans (Equiv.arrowCongr (Equiv.refl (Fin Λ.card)) finProdFinEquiv)
     let F := Matrix.reindex e e (Matrix.reindex pr pr (ManyBody.pairSwapOp D))
     let K' := F * K * Fᴴ
-    let C := ManyBody.crossingTerms (fun X : DomainSupport Λ R ↦ X.1) D
-    let Z := C.biUnion (fun X ↦ X.1)
+    let C := ManyBody.crossingTerms (fun X : DomainSupport Λ R ↦ X.val) D
+    let Z := C.biUnion (fun X ↦ X.val)
     let B := ManyBody.graphNeighborhood (lineDomainGraph Λ) Z m
     let G := ManyBody.heisenbergEvolution K' t (K' - K)
     let b₀ : ℝ := ((2 ^ (2 * R + 1) : ℕ) : ℝ) * (2 * J)
@@ -135,11 +137,11 @@ theorem DomainInteraction.norm_relativeGenerator_sub_regionExpectation_le
   intro K pr e F K' C Z B G b₀ a v
   have : NeZero (q * q) := ⟨Nat.pos_iff_ne_zero.mp (Nat.mul_pos hq hq)⟩
   let Φ : ManyBody.Interaction (fun _ : Fin Λ.card ↦ Fin (q * q))
-      (fun X : DomainSupport Λ R ↦ X.1) :=
+      (fun X : DomainSupport Λ R ↦ X.val) :=
     (h.doubled.conj (ManyBody.pairSwapOp (X := fun _ ↦ Fin q) D) fun X ↦
         ManyBody.pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators D
           (h.doubled.mem X)).relabel (X' := fun _ ↦ Fin (q * q)) (Equiv.refl _)
-      (fun _ ↦ finProdFinEquiv) (fun X : DomainSupport Λ R ↦ X.1) fun _ _ ↦ Iff.rfl
+      (fun _ ↦ finProdFinEquiv) (fun X : DomainSupport Λ R ↦ X.val) fun _ _ ↦ Iff.rfl
   have hΦ : Φ.hamiltonian = K' :=
     (ManyBody.Interaction.hamiltonian_relabel_conj_pairSwapOp_doubled (X' := fun _ ↦ Fin (q * q))
       h D _ (Equiv.refl _) (fun _ ↦ finProdFinEquiv) _ fun _ _ ↦ Iff.rfl).trans
@@ -163,11 +165,11 @@ theorem DomainInteraction.norm_relativeGenerator_sub_regionExpectation_le
     exact hsum
   have hgen := norm_heisenberg_sum_sub_regionExpectation_graphNeighborhood_le
     (lineDomainGraph Λ) (lineDomainGraph_card_sphere_le_two Λ) Φ
-    (fun X ↦ X.2.2) (fun X ↦ X.2.isChainSupport.card_le) hΦh b₀
+    (fun X ↦ X.property.2) (fun X ↦ X.property.isChainSupport.card_le) hΦh b₀
     (ManyBody.DomainInteraction.sum_norm_terms_containing_le Φ hΦn) (C ×ˢ Finset.univ)
-        (fun p ↦ p.1.1) Z
-    (fun p hp ↦ Finset.subset_biUnion_of_mem (fun X ↦ X.1) (Finset.mem_product.mp hp).1)
-    (fun p _ ↦ p.1.2.isChainSupport.card_le) A
+        (fun p ↦ p.1.val) Z
+    (fun p hp ↦ Finset.subset_biUnion_of_mem (fun X ↦ X.val) (Finset.mem_product.mp hp).1)
+    (fun p _ ↦ p.1.property.isChainSupport.card_le) A
     (fun p _ ↦ (h.partialSwap_term_difference_spec hh hhJ D p.1 p.2).1)
     (2 * |J|) (fun p _ ↦ (h.partialSwap_term_difference_spec hh hhJ D p.1 p.2).2.2.trans
       (mul_le_mul_of_nonneg_left (le_abs_self J) (by norm_num))) (m : ℝ) t
@@ -201,8 +203,8 @@ theorem exists_supported_gaussian_integral (R : ℕ) (J : ℝ) :
         let e := pr.symm.trans (Equiv.arrowCongr (Equiv.refl (Fin L)) finProdFinEquiv)
         let F := Matrix.reindex e e (Matrix.reindex pr pr (ManyBody.pairSwapOp D))
         let K' := F * K * Fᴴ
-        let crossing := ManyBody.crossingTerms (fun X : ChainSupport L R ↦ X.1) D
-        let Z := crossing.biUnion (fun X ↦ X.1)
+        let crossing := ManyBody.crossingTerms (fun X : ChainSupport L R ↦ X.val) D
+        let Z := crossing.biUnion (fun X ↦ X.val)
         let N := fun S : Finset (Fin L) ↦
           ManyBody.graphNeighborhood (SimpleGraph.pathGraph L) S ⌊ℓ⌋₊
         ∃ U : ℝ → Matrix (Fin L → Fin (q * q)) (Fin L → Fin (q * q)) ℂ,
@@ -235,11 +237,12 @@ theorem exists_supported_gaussian_integral (R : ℕ) (J : ℝ) :
   have hd : 0 ≤ d := by positivity
   refine ⟨a + d, 2 * (R + 1) * |b₀| * Real.exp (2 * R) + 1, by positivity, by positivity, ?_⟩
   intro q hq L h hh hhJ D ℓ K pr e F K' crossing Z N
-  let Φ : ManyBody.Interaction (fun _ : Fin L ↦ Fin (q * q)) (fun X : ChainSupport L R ↦ X.1) :=
+  let Φ : ManyBody.Interaction (fun _ : Fin L ↦ Fin (q * q))
+      (fun X : ChainSupport L R ↦ X.val) :=
     (h.doubled.conj (ManyBody.pairSwapOp (X := fun _ ↦ Fin q) D) fun X ↦
         ManyBody.pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators D
           (h.doubled.mem X)).relabel (X' := fun _ ↦ Fin (q * q)) (Equiv.refl _)
-      (fun _ ↦ finProdFinEquiv) (fun X : ChainSupport L R ↦ X.1) fun _ _ ↦ Iff.rfl
+      (fun _ ↦ finProdFinEquiv) (fun X : ChainSupport L R ↦ X.val) fun _ _ ↦ Iff.rfl
   have hΦ : Φ.hamiltonian = K' :=
     (ManyBody.Interaction.hamiltonian_relabel_conj_pairSwapOp_doubled (X' := fun _ ↦ Fin (q * q))
       h D _ (Equiv.refl _) (fun _ ↦ finProdFinEquiv) _ fun _ _ ↦ Iff.rfl).trans
@@ -255,7 +258,7 @@ theorem exists_supported_gaussian_integral (R : ℕ) (J : ℝ) :
           (by linarith [hhJ X]))
   have hgen := exists_supported_gaussian_integral_graphNeighborhood
     (SimpleGraph.pathGraph L) (SimpleGraph.pathGraph_card_sphere_le_two L) Φ
-    (fun X ↦ ManyBody.ChainSupport.edist_le X) (fun X ↦ X.2.card_le) hΦh b₀
+    (fun X ↦ ManyBody.ChainSupport.edist_le X) (fun X ↦ X.property.card_le) hΦh b₀
     (ManyBody.ChainInteraction.sum_norm_terms_containing_le Φ hΦn)
         (ManyBody.Interaction.isHermitian_hamiltonian (Φ := h.doubledFin) fun X ↦
           (ManyBody.Interaction.isHermitian_doubled_term (hh X)).reindex _) Z ℓ
@@ -281,8 +284,8 @@ theorem exists_supported_gaussian_integral_domain (R : ℕ) (J : ℝ) :
         let e := pr.symm.trans (Equiv.arrowCongr (Equiv.refl (Fin Λ.card)) finProdFinEquiv)
         let F := Matrix.reindex e e (Matrix.reindex pr pr (ManyBody.pairSwapOp D))
         let K' := F * K * Fᴴ
-        let crossing := ManyBody.crossingTerms (fun X : DomainSupport Λ R ↦ X.1) D
-        let Z := crossing.biUnion (fun X ↦ X.1)
+        let crossing := ManyBody.crossingTerms (fun X : DomainSupport Λ R ↦ X.val) D
+        let Z := crossing.biUnion (fun X ↦ X.val)
         let N := fun S : Finset (Fin Λ.card) ↦
           ManyBody.graphNeighborhood (lineDomainGraph Λ) S m
         ∃ U : ℝ → Matrix (Fin Λ.card → Fin (q * q)) (Fin Λ.card → Fin (q * q)) ℂ,
@@ -317,11 +320,11 @@ theorem exists_supported_gaussian_integral_domain (R : ℕ) (J : ℝ) :
   refine ⟨a + d, 2 * (R + 1) * |b₀| * Real.exp (2 * R) + 1, by positivity, by positivity, ?_⟩
   intro q hq Λ h hh hhJ D m K pr e F K' crossing Z N
   let Φ : ManyBody.Interaction (fun _ : Fin Λ.card ↦ Fin (q * q))
-      (fun X : DomainSupport Λ R ↦ X.1) :=
+      (fun X : DomainSupport Λ R ↦ X.val) :=
     (h.doubled.conj (ManyBody.pairSwapOp (X := fun _ ↦ Fin q) D) fun X ↦
         ManyBody.pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators D
           (h.doubled.mem X)).relabel (X' := fun _ ↦ Fin (q * q)) (Equiv.refl _)
-      (fun _ ↦ finProdFinEquiv) (fun X : DomainSupport Λ R ↦ X.1) fun _ _ ↦ Iff.rfl
+      (fun _ ↦ finProdFinEquiv) (fun X : DomainSupport Λ R ↦ X.val) fun _ _ ↦ Iff.rfl
   have hΦ : Φ.hamiltonian = K' :=
     (ManyBody.Interaction.hamiltonian_relabel_conj_pairSwapOp_doubled (X' := fun _ ↦ Fin (q * q))
       h D _ (Equiv.refl _) (fun _ ↦ finProdFinEquiv) _ fun _ _ ↦ Iff.rfl).trans
@@ -337,7 +340,7 @@ theorem exists_supported_gaussian_integral_domain (R : ℕ) (J : ℝ) :
           (by linarith [hhJ X]))
   have hgen := exists_supported_gaussian_integral_graphNeighborhood
     (lineDomainGraph Λ) (ManyBody.lineDomainGraph_card_sphere_le_two Λ) Φ
-    (fun X ↦ X.2.2) (fun X ↦ X.2.isChainSupport.card_le) hΦh b₀
+    (fun X ↦ X.property.2) (fun X ↦ X.property.isChainSupport.card_le) hΦh b₀
     (ManyBody.DomainInteraction.sum_norm_terms_containing_le Φ hΦn)
         (ManyBody.Interaction.isHermitian_hamiltonian (Φ := h.doubledFin) fun X ↦
           (ManyBody.Interaction.isHermitian_doubled_term (hh X)).reindex _) Z (m : ℝ)

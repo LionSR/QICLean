@@ -8,7 +8,6 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Entropy.Renyi
 
-import QICLean.Entropy.Renyi.Defs
 import QICLean.Entropy.Renyi.FlatDensityEntropy
 import QICLean.Entropy.Renyi.SandwichedRenyi
 import QICLean.Entropy.Renyi.SandwichedRenyiTwo

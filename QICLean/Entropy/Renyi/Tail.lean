@@ -10,7 +10,7 @@ import Mathlib.Analysis.Matrix.PosDef
 import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Spectral.Eigenvalue.TailTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Entropy.Renyi.Defs
+import QICLean.Entropy.Renyi.VonNeumannBound
 
 /-!
 # Rényi bounds for ordered spectral tails

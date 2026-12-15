@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Channel.OperatorMean.LeafDerivative
-import QICLean.ManyBody.Replica.BandMetric.Proposition
+import QICLean.ManyBody.Replica.BandMetric.Energy
 
 /-!
 # Measurability and uniform bounds for the entropy-gain integrand

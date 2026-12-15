@@ -11,8 +11,10 @@ import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
-import QICLean.Analysis.Real.MinimumEnvelope
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
+import Mathlib.Order.Bounds.Defs
+import Mathlib.Topology.MetricSpace.Lipschitz
 
 /-!
 # Radius derivative of the ordered regularized patch output
@@ -28,10 +30,88 @@ states*, September 24, 2026, `03-patches.tex`, lines 425–437; revision
 
 It also contains the following results.
 
+* `lipschitzOnWith_of_isLeast`, `lower_envelope_le_affine_of_hasDerivWithinAt`:
+  Lipschitz continuity and affine growth bounds for attained lower envelopes.
 * `ManyBody.lipschitzOnWith_log_regularizedPatchMinimum_exp_neg`,
   `ManyBody.absolutelyContinuousOnInterval_log_regularizedPatchMinimum_exp_neg`: regularity of
   the original logarithmic patch minimum.
 -/
+
+section MinimumEnvelope
+
+open Set Filter
+open scoped NNReal Topology
+
+/-- An attained minimum inherits the common Lipschitz constant of its branches.
+Source: OpenAI `03-patches.tex`, lines 421–451. -/
+theorem lipschitzOnWith_of_isLeast {X ι : Type*} [PseudoMetricSpace X]
+    {f : X → ι → ℝ} {g : X → ℝ} {S : Set ι} {J : Set X} {C : ℝ≥0}
+    (hmin : ∀ t ∈ J, IsLeast (f t '' S) (g t))
+    (hbranch : ∀ x ∈ S, LipschitzOnWith C (fun t ↦ f t x) J) :
+    LipschitzOnWith C g J :=
+  LipschitzOnWith.of_dist_le_mul fun s hs t ht ↦
+    have hbound : ∀ u ∈ J, ∀ v ∈ J, g u - g v ≤ (C : ℝ) * dist u v :=
+      fun u hu v hv ↦
+        match (hmin v hv).1 with
+        | ⟨x, hx, heq⟩ =>
+          calc
+            g u - g v ≤ f u x - g v :=
+              sub_le_sub_right ((hmin u hu).2 (mem_image_of_mem (f u) hx)) _
+            _ = f u x - f v x := congrArg (fun z ↦ f u x - z) heq.symm
+            _ ≤ |f u x - f v x| := le_abs_self _
+            _ = dist (f u x) (f v x) := (Real.dist_eq _ _).symm
+            _ ≤ (C : ℝ) * dist u v := (hbranch x hx).dist_le_mul u hu v hv
+    show |g s - g t| ≤ (C : ℝ) * dist s t from
+      abs_sub_le_iff.mpr
+        ⟨hbound s hs t ht,
+          (hbound t ht s hs).trans_eq
+            (congrArg (fun d : ℝ ↦ (C : ℝ) * d) (dist_comm t s))⟩
+
+/-- A continuous lower envelope with contacting right-differentiable branches
+of derivative at most a fixed constant grows at most at that rate. No regularity
+of a selection of contacting branches is required.
+Source: OpenAI `03-patches.tex`, lines 453–481, `eq:patch-minimum-growth`. -/
+theorem lower_envelope_le_affine_of_hasDerivWithinAt {ι : Type*}
+    {f : ℝ → ι → ℝ} {g : ℝ → ℝ} {S : Set ι} {a b c : ℝ}
+    (hg : ContinuousOn g (Icc a b))
+    (hle : ∀ t ∈ Icc a b, ∀ x ∈ S, g t ≤ f t x)
+    (hcontact : ∀ t ∈ Ico a b, ∃ x ∈ S, ∃ d : ℝ,
+      f t x = g t ∧ HasDerivWithinAt (fun z ↦ f z x) d (Ici t) t ∧ d ≤ c) :
+    ∀ ⦃r⦄, r ∈ Icc a b → g r ≤ g a + c * (r - a) :=
+  have hB : ∀ t, HasDerivAt (fun r : ℝ ↦ g a + c * (r - a)) c t :=
+    fun t ↦ (congrArg
+      (fun d : ℝ ↦ HasDerivAt (fun r : ℝ ↦ g a + c * (r - a)) d t) (mul_one c)).mp
+        ((((hasDerivAt_id t).sub_const a).const_mul c).const_add (g a))
+  have hBa : g a + c * (a - a) = g a :=
+    calc
+      g a + c * (a - a) = g a + c * 0 := congrArg (fun z ↦ g a + c * z) (sub_self a)
+      _ = g a + 0 := congrArg (fun z ↦ g a + z) (mul_zero c)
+      _ = g a := add_zero _
+  image_le_of_liminf_slope_right_le_deriv_boundary
+    (B := fun r ↦ g a + c * (r - a)) (B' := fun _ ↦ c)
+    hg hBa.ge
+    (continuous_iff_continuousAt.mpr (fun t ↦ (hB t).continuousAt)).continuousOn
+    (fun t _ ↦ (hB t).hasDerivWithinAt)
+    fun t ht _q hq ↦
+      match hcontact t ht with
+      | ⟨x, hx, _d, heq, hder, hd⟩ =>
+        ((hder.liminf_right_slope_le (lt_of_le_of_lt hd hq)).and_eventually
+          (Ioc_mem_nhdsGT ht.2)).mono fun z hz ↦
+          have hcomp : g z - g t ≤ f z x - f t x :=
+            calc
+              g z - g t ≤ f z x - g t :=
+                sub_le_sub_right (hle z ⟨ht.1.trans hz.2.1.le, hz.2.2⟩ x hx) _
+              _ = f z x - f t x := congrArg (fun y ↦ f z x - y) heq.symm
+          have hslope : slope g t z ≤ slope (fun r ↦ f r x) t z :=
+            calc
+              slope g t z = (g z - g t) / (z - t) := slope_def_field _ _ _
+              _ ≤ (f z x - f t x) / (z - t) :=
+                div_le_div_of_nonneg_right hcomp (sub_nonneg.mpr hz.2.1.le)
+              _ = slope (fun r ↦ f r x) t z :=
+                (slope_def_field (fun r : ℝ ↦ f r x) t z).symm
+          hslope.trans_lt hz.1
+
+end MinimumEnvelope
 
 section RegularizedPatchRadiusDerivative
 
@@ -53,7 +133,7 @@ Source: polynomial-PEPS manuscript, 03-patches.tex, lines 425–437. -/
 theorem hasDerivAt_regularizedPatchOutput_exp_neg
     (a : Fin m → ℝ)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
     (hx : ∀ j, (x j).PosSemidef) (R : ℝ) :
     HasDerivAt
       (fun r : ℝ ↦ regularizedPatchOutput regions a (Real.exp (-r)) Ω x)
@@ -63,7 +143,7 @@ theorem hasDerivAt_regularizedPatchOutput_exp_neg
   have hlocal (j : Fin m) :=
     (hx j).hasDerivAt_add_exp_neg_smul_one_rpow R (-(a j) / 2)
   let liftR (S : Finset V) :
-      Matrix ((v : S) → Out v.1) ((v : S) → Out v.1) ℂ →L[ℝ]
+      Matrix ((v : S) → Out v.val) ((v : S) → Out v.val) ℂ →L[ℝ]
         Matrix ((v : V) → Out v)
           ((v : V) → Out v) ℂ :=
     ((ManyBody.placeHom (X := Out) S).toLinearMap.restrictScalars ℝ).toContinuousLinearMap
@@ -88,7 +168,7 @@ theorem hasDerivAt_regularizedPatchOutput_exp_neg
       ((v : V) → Out v) ℂ) :
       evalΩ K = WithLp.toLp 2 (K *ᵥ Ω) := rfl
   have hlift (S : Finset V)
-      (K : Matrix ((v : S) → Out v.1) ((v : S) → Out v.1) ℂ) :
+      (K : Matrix ((v : S) → Out v.val) ((v : S) → Out v.val) ℂ) :
       liftR S K = ManyBody.place S K := rfl
   simp only [ContinuousMultilinearMap.linearDeriv_apply, map_sum] at houtput
   convert! houtput using 1
@@ -108,7 +188,7 @@ theorem hasDerivAt_log_regularizedPatchObjective_exp_neg_of_outer_commute
     (hnested : Monotone regions) (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
     (hΩ : ‖Ω‖ = 1)
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
     (hx : x ∈ regularizedPatchDomain (Out := Out) regions) (R : ℝ)
     (houter : ∀ j k : Fin m, j < k →
       Commute ((x k + Real.exp (-R) • 1) ^ (-(a k) / 2))
@@ -174,7 +254,7 @@ theorem exists_hasDerivAt_log_regularizedPatchObjective_exp_neg_uniform
       mul_le_mul_of_nonneg_left (hpow j) (hc j)
   simp_rw [Real.rpow_sub_one hb.ne', mul_assoc, mul_div_cancel₀ _ hb.ne'] at hD
   have hlift (S : Finset V)
-      (K : Matrix ((v : S) → Out v.1) ((v : S) → Out v.1) ℂ) :
+      (K : Matrix ((v : S) → Out v.val) ((v : S) → Out v.val) ℂ) :
       ‖ManyBody.place S K‖ ≤ ‖K‖ :=
     Matrix.l2_opNorm_le_of_forall (norm_nonneg K)
       (fun v ↦ norm_place_mulVec_le S K (WithLp.toLp 2 v))
@@ -313,7 +393,7 @@ theorem lipschitzOnWith_log_regularizedPatchMinimum_exp_neg
   · intro x hx
     have hder := exists_hasDerivAt_log_regularizedPatchObjective_exp_neg_uniform
       regions a ha Ω hΩ T hT x hx
-    refine (convex_Icc (0 : ℝ) T).lipschitzOnWith_of_nnnorm_deriv_le ?_ ?_
+    refine (convex_Icc (0 : ℝ) T).lipschitzOnWith_of_nnNorm_deriv_le ?_ ?_
     · intro R hR
       obtain ⟨d, hd, _hbound⟩ := hder R hR
       exact hd.differentiableAt

@@ -340,6 +340,7 @@ theorem re_trace_abs_regionState_sub_le_sqrt_energy
     (hφ : ‖φ‖ = 1) (R : Finset V) :
     (CFC.abs (ManyBody.regionState φ R - ManyBody.regionState Ω R)).trace.re ≤
       2 * Real.sqrt (((⟪φ, Matrix.toEuclideanLin H φ⟫_ℂ).re - E₀) / Δ) := by
+  rw [← Matrix.traceNorm_eq_re_trace_abs]
   refine (div_le_iff₀' (show (0 : ℝ) < 2 from zero_lt_two)).mp
     ((ManyBody.traceDistance_regionState_le β φ Ω hφ hΩ R).trans
       ((Matrix.traceDistance_vecMulVec_eq hφ hΩ).le.trans

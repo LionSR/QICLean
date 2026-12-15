@@ -26,6 +26,5 @@ import QICLean.ManyBody.Replica.Configuration.GroupedConfigurationTransport
 import QICLean.ManyBody.Replica.Configuration.JointAuxiliaryExponential
 import QICLean.ManyBody.Replica.Configuration.JointDensity
 import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
-import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonEntropy
 import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
 import QICLean.ManyBody.Replica.Configuration.RegionalPhysicalMarginals

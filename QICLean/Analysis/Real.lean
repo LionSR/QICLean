@@ -22,7 +22,6 @@ import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
 import QICLean.Analysis.Real.BirkhoffProjectiveSegment
 import QICLean.Analysis.Real.BirkhoffSegmentScales
-import QICLean.Analysis.Real.CappedGeometricSum
 import QICLean.Analysis.Real.ChebyshevFilter
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Analysis.Real.CycleLaplacianFourier
@@ -45,9 +44,7 @@ import QICLean.Analysis.Real.LogClipping
 import QICLean.Analysis.Real.LogMoments
 import QICLean.Analysis.Real.LogPowerAbsorption
 import QICLean.Analysis.Real.LogRankRounding
-import QICLean.Analysis.Real.MinimumEnvelope
 import QICLean.Analysis.Real.OptimizedPureTraceError
-import QICLean.Analysis.Real.OptimizerStability
 import QICLean.Analysis.Real.PositiveMatrixProjectiveDiameter
 import QICLean.Analysis.Real.PowerExponential
 import QICLean.Analysis.Real.ProjectiveClosure
@@ -62,7 +59,6 @@ import QICLean.Analysis.Real.ScaleRecurrence
 import QICLean.Analysis.Real.SoftTruncation
 import QICLean.Analysis.Real.StretchedBallKernel
 import QICLean.Analysis.Real.StretchedExponentialSummability
-import QICLean.Analysis.Real.SublinearRemainder
 import QICLean.Analysis.Real.TypicalTailScales
 import QICLean.Analysis.Real.UnitModulusPowerSum
 import QICLean.Analysis.Real.WeightedCesaroMean

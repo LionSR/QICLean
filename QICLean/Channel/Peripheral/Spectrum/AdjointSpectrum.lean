@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.AdjointEigenvalues
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
 import QICLean.Channel.Peripheral.Spectrum.Spectrum
 import QICLean.Channel.Schwarz.Basic
 
@@ -16,7 +16,7 @@ conjugate-transposed family is the image of the peripheral spectrum under
 complex conjugation.
 
 The general adjoint-eigenvalue fact (`Module.End.hasEigenvalue_adjoint_iff`)
-lives in `TNLean.Analysis.AdjointEigenvalues`, which has no channel content.
+lives in `QICLean.Spectral.Eigenvalue.EigenspaceMap`, which has no channel content.
 The trace-preserving eigenvalue and spectral-radius bounds derived from this
 material live in `QICLean.Channel.Peripheral.Spectrum.SpectralRadius`.
 

@@ -8,7 +8,7 @@ import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Order.SuccPred.Archimedean
 import QICLean.Algebra.Combinatorics.PathGraphConnected
-import QICLean.Algebra.Combinatorics.UnionCoefficientBound
+import QICLean.Algebra.Combinatorics.FinsetEnumeration
 import QICLean.Analysis.ClusterExpansion.Factorization
 
 /-!

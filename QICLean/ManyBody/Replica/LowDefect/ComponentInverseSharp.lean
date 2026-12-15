@@ -9,7 +9,7 @@ import QICLean.ManyBody.Replica.Configuration.BadCopyExponential
 import QICLean.ManyBody.Replica.Configuration.JointAuxiliaryExponential
 import QICLean.ManyBody.Replica.Metric.GroupedInverse
 import QICLean.Analysis.Real.ExcitationSubsetCounts
-import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonEntropy
+import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
 import QICLean.Representation.Replica.LowDefectProjection
 import QICLean.Analysis.Order.ProjectionQuadraticBound
 import QICLean.ManyBody.Replica.Metric.DisjointMetricPositivity
