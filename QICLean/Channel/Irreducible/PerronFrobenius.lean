@@ -175,7 +175,7 @@ theorem eigenvalue_unique_of_irreducible_cp
     have htr_ne : Matrix.trace (τ * X) ≠ 0 := by
       intro htr_zero
       exact hX_ne
-        (Kraus.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hX_psd hτ_pd htr_zero)
+        (Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hX_psd hτ_pd htr_zero)
     have hscalar : (s : ℂ) * Matrix.trace (τ * X) = (t : ℂ) * Matrix.trace (τ * X) := by
       calc
         (s : ℂ) * Matrix.trace (τ * X)

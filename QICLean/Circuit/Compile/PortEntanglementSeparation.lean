@@ -73,7 +73,7 @@ theorem exists_depth_one_ring_protocol_schmidtRank {N m : ℕ} (hN : 2 ≤ N) (h
       (Ω : EuclideanSpace ℂ (Config (bellOutputBasis N m))),
       IsProtocol (Geometry.ring N) 1 Φ ∧
       ‖Ω‖ = 1 ∧
-      cutSchmidtRank ({⟨0, by omega⟩} : Finset (Fin N)) (WithLp.ofLp Ω) = m ∧
+      cutRank ({⟨0, by omega⟩} : Finset (Fin N)) (WithLp.ofLp Ω) = m ∧
       Φ (vecMulVec (fun _ ↦ (1 : ℂ)) (star (fun _ ↦ (1 : ℂ)))) =
         vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)) := by
   have : NeZero N := ⟨by omega⟩
@@ -275,7 +275,7 @@ theorem exists_depth_one_ring_protocol_schmidtRank {N m : ℕ} (hN : 2 ≤ N) (h
         simp [c₀]
       rw [hc0n, inv_pow, hsq, mul_inv_cancel₀ hm_pos.ne']
     simp [Finset.sum_ite_eq, hc₀_norm]
-  have hΩ_rank : cutSchmidtRank ({i₀} : Finset (Fin N)) (WithLp.ofLp Ω) = m := by
+  have hΩ_rank : cutRank ({i₀} : Finset (Fin N)) (WithLp.ofLp Ω) = m := by
     let eL : RegionConfig Z ({i₀} : Finset (Fin N)) ≃ Fin m :=
       { toFun := fun zL ↦ cast hZ0 (zL ⟨i₀, Finset.mem_singleton_self i₀⟩)
         invFun := fun a s ↦ cast (hZ0.symm.trans
@@ -327,7 +327,7 @@ theorem exists_depth_one_ring_protocol_schmidtRank {N m : ℕ} (hN : 2 ≤ N) (h
       intro h
       rw [h, mul_zero, mul_zero] at hc₀_sq
       exact zero_ne_one hc₀_sq
-    change (Matrix.schmidtCoeffMatrix _).rank = m
+    change (Matrix.schmidtCoeffMatrix fun p ↦ Ωv ((cutEquiv Z {i₀}).symm p)).rank = m
     rw [hcoeff, Matrix.rank_reindex,
       Matrix.rank_smul_of_mem_nonZeroDivisors _ (mem_nonZeroDivisors_of_ne_zero hc₀_ne),
       Matrix.rank_one, Fintype.card_fin]
@@ -360,8 +360,8 @@ theorem portRing_depth_lower_bound_of_product_input {N W d m : ℕ} [NeZero W]
     (a : ∀ i : Fin N, Z i ↪ blockSystem Prod.fst Y i)
     (c : Circuit (Geometry.portRing N W) KrausGate X (fun s ↦ Y s × F s))
     (hdim : c.IsDimBounded Dᶜ d) (p : c.Index)
-    (ψ₀ : Config X → ℂ) (hψ₀ : cutSchmidtRank ({⟨0, by omega⟩} ×ˢ Finset.univ) ψ₀ ≤ 1)
-    (Ω : Config Z → ℂ) (hΩ : cutSchmidtRank ({⟨0, by omega⟩} : Finset (Fin N)) Ω = m)
+    (ψ₀ : Config X → ℂ) (hψ₀ : cutRank ({⟨0, by omega⟩} ×ˢ Finset.univ) ψ₀ ≤ 1)
+    (Ω : Config Z → ℂ) (hΩ : cutRank ({⟨0, by omega⟩} : Finset (Fin N)) Ω = m)
     (η : Config F → ℂ) (hη : η ≠ 0)
     (hout : c.kraus KrausGate.ev p *ᵥ ψ₀ = fun w ↦
       (basisInclusion ((Function.Embedding.piCongrRight a).trans
@@ -377,20 +377,20 @@ theorem portRing_depth_lower_bound_of_product_input {N W d m : ℕ} [NeZero W]
   have hrb : ringBoundaryCount N ({i₀} : Finset (Fin N)) = 2 :=
     ringBoundaryCount_singleton_zero hN
   rw [hrb, ← pow_mul, show 2 * 2 * c.depth = 4 * c.depth by ring] at hbound
-  have hrhs : cutSchmidtRank A (c.kraus KrausGate.ev p *ᵥ ψ₀) ≤ d ^ (4 * c.depth) := by
+  have hrhs : cutRank A (c.kraus KrausGate.ev p *ᵥ ψ₀) ≤ d ^ (4 * c.depth) := by
     calc
-      cutSchmidtRank A (c.kraus KrausGate.ev p *ᵥ ψ₀)
-        ≤ d ^ (4 * c.depth) * cutSchmidtRank A ψ₀ := hbound
+      cutRank A (c.kraus KrausGate.ev p *ᵥ ψ₀)
+        ≤ d ^ (4 * c.depth) * cutRank A ψ₀ := hbound
       _ ≤ d ^ (4 * c.depth) * 1 := Nat.mul_le_mul_left _ hψ₀
       _ = d ^ (4 * c.depth) := Nat.mul_one _
   let Ωenc : Config Y → ℂ :=
     basisInclusion ((Function.Embedding.piCongrRight a).trans
       (blockConfigEquiv Prod.fst Y).toEmbedding) *ᵥ Ω
-  have hten : cutSchmidtRank A Ωenc ≤ cutSchmidtRank A (c.kraus KrausGate.ev p *ᵥ ψ₀) := by
+  have hten : cutRank A Ωenc ≤ cutRank A (c.kraus KrausGate.ev p *ᵥ ψ₀) := by
     rw [hout]
     exact cutSchmidtRank_le_tensor A Ωenc η hη
-  have hblock : cutSchmidtRank A Ωenc =
-      cutSchmidtRank ({i₀} : Finset (Fin N))
+  have hblock : cutRank A Ωenc =
+      cutRank ({i₀} : Finset (Fin N))
         (basisInclusion (Function.Embedding.piCongrRight a) *ᵥ Ω) := by
     let eL : RegionConfig Y A ≃ RegionConfig (blockSystem Prod.fst Y) ({i₀} : Finset (Fin N)) :=
       { toFun := fun yA i w ↦ yA ⟨w.val, Finset.mem_product.mpr
@@ -475,9 +475,12 @@ theorem portRing_depth_lower_bound_of_product_input {N W d m : ℕ} [NeZero W]
           blockConfigEquiv Prod.fst Y (fun i ↦ a i (z i))
       · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
       · rw [ite_eq_right h, ite_eq_right (fun h' ↦ h (hiff.mpr h'))]
-    change (Matrix.schmidtCoeffMatrix _).rank = (Matrix.schmidtCoeffMatrix _).rank
+    change (Matrix.schmidtCoeffMatrix fun p ↦ Ωenc ((cutEquiv Y A).symm p)).rank =
+      (Matrix.schmidtCoeffMatrix fun q ↦
+        (basisInclusion (Function.Embedding.piCongrRight a) *ᵥ Ω)
+          ((cutEquiv (blockSystem Prod.fst Y) {i₀}).symm q)).rank
     rw [hcoeff, Matrix.rank_reindex]
-  have henc : cutSchmidtRank A Ωenc = m := by
+  have henc : cutRank A Ωenc = m := by
     rw [hblock, cutSchmidtRank_basisInclusion_eq, hΩ]
   rw [henc] at hten
   exact hten.trans hrhs
@@ -506,7 +509,7 @@ theorem not_exists_uniform_portRing_depth_bound {N W d T : ℕ} [NeZero W]
           (c : Circuit (Geometry.portRing N W) KrausGate X' (fun s ↦ Y s × F s))
           (p : c.Index) (ψ₀ : Config X' → ℂ) (η : Config F → ℂ),
           c.IsDimBounded Dᶜ d ∧ c.depth ≤ T ∧
-          cutSchmidtRank ({⟨0, by omega⟩} ×ˢ Finset.univ) ψ₀ ≤ 1 ∧ η ≠ 0 ∧
+          cutRank ({⟨0, by omega⟩} ×ˢ Finset.univ) ψ₀ ≤ 1 ∧ η ≠ 0 ∧
           c.kraus KrausGate.ev p *ᵥ ψ₀ = fun w ↦
             (basisInclusion ((Function.Embedding.piCongrRight a).trans
               (blockConfigEquiv Prod.fst Y).toEmbedding) *ᵥ WithLp.ofLp Ω) (fun s ↦ (w s).1) *

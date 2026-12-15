@@ -43,17 +43,6 @@ theorem gram_conj_eq_of_dressed_target
       Matrix.mul_nonsing_inv _ hXH, Matrix.mul_one]
   rw [← h1, hdress, h2]
 
-/-- **From the first displayed diagram to the second** (arXiv:1606.00608,
-proof of Proposition 4.13, lines 1909--1919): if a letter dressed by an
-invertible gauge equals its adjoint dressing,
-$XBX^{-1} = (X^{-1})^\dagger B^\dagger X^\dagger$, then conjugation by the
-Gram matrix $X^\dagger X$ carries the letter to its adjoint. -/
-theorem gram_conj_eq_conjTranspose_of_dressed_adjoint
-    {X B : Matrix n n ℂ} (hX : IsUnit X.det)
-    (hdress : X * B * X⁻¹ = X⁻¹ᴴ * Bᴴ * Xᴴ) :
-    Xᴴ * X * B * (Xᴴ * X)⁻¹ = Bᴴ :=
-  gram_conj_eq_of_dressed_target hX hdress
-
 /-- **The second displayed diagram** (arXiv:1606.00608, proof of Proposition
 4.13, lines 1914--1919): two gauges whose dressings carry the same letter `B`
 to the same target `C` have equal Gram conjugations. -/
@@ -64,17 +53,6 @@ theorem gram_conj_eq_gram_conj_of_common_dressed_target
     Xᴴ * X * B * (Xᴴ * X)⁻¹ = Yᴴ * Y * B * (Yᴴ * Y)⁻¹ := by
   rw [gram_conj_eq_of_dressed_target hX hdX,
     gram_conj_eq_of_dressed_target hY hdY]
-
-/-- **The second displayed diagram** (arXiv:1606.00608, proof of Proposition
-4.13, lines 1914--1919): two gauges whose dressings both equal the adjoint
-dressing have equal Gram conjugations,
-$X^\dagger X\,B\,(X^\dagger X)^{-1} = Y^\dagger Y\,B\,(Y^\dagger Y)^{-1}$. -/
-theorem gram_conj_eq_gram_conj_of_dressed_adjoint
-    {X Y B : Matrix n n ℂ} (hX : IsUnit X.det) (hY : IsUnit Y.det)
-    (hdX : X * B * X⁻¹ = X⁻¹ᴴ * Bᴴ * Xᴴ)
-    (hdY : Y * B * Y⁻¹ = Y⁻¹ᴴ * Bᴴ * Yᴴ) :
-    Xᴴ * X * B * (Xᴴ * X)⁻¹ = Yᴴ * Y * B * (Yᴴ * Y)⁻¹ :=
-  gram_conj_eq_gram_conj_of_common_dressed_target hX hY hdX hdY
 
 /-- **The relative commutant in the second displayed diagram**
 (arXiv:1606.00608, proof of Proposition 4.13, lines 1914--1921): if two
@@ -119,7 +97,7 @@ theorem commute_gram_of_dressed_adjoint_of_conjTranspose_eq
   have hG : IsUnit (Xᴴ * X).det := by
     rw [Matrix.det_mul, Matrix.det_conjTranspose]
     exact hX.star.mul hX
-  have h := gram_conj_eq_conjTranspose_of_dressed_adjoint hX hdress
+  have h := gram_conj_eq_of_dressed_target hX hdress
   rw [hB] at h
   calc
     Xᴴ * X * B = Xᴴ * X * B * ((Xᴴ * X)⁻¹ * (Xᴴ * X)) := by

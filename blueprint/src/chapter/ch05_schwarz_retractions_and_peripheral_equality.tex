@@ -159,7 +159,7 @@ Section~\ref{sec:app_schwarz_retractions}.
     \lean{Kraus.ks_equality_of_peripheral_eigenvector_of_fixedPoint}
     \leanok
     \uses{thm:kadison_schwarz, lem:trace_mul_map_eq_trace_adjointMap_mul,
-        lem:posSemidef_eq_zero_of_posDef_trace_mul_eq_zero}
+        lem:posDef_weighted_trace_faithful}
     Let $E$ be unital and let $E^*$ be trace-preserving with a positive
     definite fixed point $\rho > 0$. If $E(X) = \mu X$ with $|\mu| = 1$, then
     $E(X^\dagger X) = E(X)^\dagger E(X)$.
@@ -169,7 +169,7 @@ Section~\ref{sec:app_schwarz_retractions}.
     \leanok
     \uses{thm:kadison_schwarz,
         lem:trace_mul_map_eq_trace_adjointMap_mul,
-        lem:posSemidef_eq_zero_of_posDef_trace_mul_eq_zero}
+        lem:posDef_weighted_trace_faithful}
     Define the Kadison--Schwarz gap
     $G=E(X^\dagger X)-E(X)^\dagger E(X)$. By
     Theorem~\ref{thm:kadison_schwarz}, $G\succeq0$. The adjointness identity of
@@ -188,6 +188,6 @@ Section~\ref{sec:app_schwarz_retractions}.
         \notag
     \end{align}
     Since $\rho>0$ and $G\succeq0$,
-    Lemma~\ref{lem:posSemidef_eq_zero_of_posDef_trace_mul_eq_zero} yields
+    Lemma~\ref{lem:posDef_weighted_trace_faithful} yields
     $G=0$, which is the asserted equality.
 \end{proof}

@@ -329,23 +329,6 @@ noncomputable def directSumTraceLinearMap :
   map_smul' c A := by
     simp only [Pi.smul_apply, trace_smul, RingHom.id_apply, Finset.smul_sum]
 
-/-- A map between two finite direct sums of matrix algebras preserves their
-respective total traces. -/
-def IsTracePreservingBetweenDirectSums
-    {κ : Type*} {m : κ → Type*} [Fintype κ] [(l : κ) → Fintype (m l)]
-    (T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ l, Matrix (m l) (m l) ℂ)) : Prop :=
-  ∀ A, ∑ l, (T A l).trace = ∑ k, (A k).trace
-
-omit [DecidableEq ι] [(k : ι) → DecidableEq (n k)] in
-/-- For an endomorphism of one finite direct sum, the rectangular and
-endomorphism formulations of total-trace preservation agree. -/
-theorem isTracePreservingBetweenDirectSums_iff_isTracePreservingDirectSumMap
-    {T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ)} :
-    IsTracePreservingBetweenDirectSums T ↔ IsTracePreservingDirectSumMap T :=
-  Iff.rfl
-
 /-- A map between two finite direct sums does not increase the total trace of
 a positive family. -/
 def IsTraceNonincreasingBetweenDirectSums
@@ -364,7 +347,7 @@ theorem isTracePreservingBetweenDirectSums_of_posSemidef
       (∀ l, Matrix (m l) (m l) ℂ)}
     (hT : ∀ A, (∀ k, (A k).PosSemidef) →
       (∑ l, (T A l).trace) = ∑ k, (A k).trace) :
-    IsTracePreservingBetweenDirectSums T := by
+    IsTracePreservingDirectSumMap T := by
   classical
   let τin : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ] ℂ := directSumTraceLinearMap
   let τout : (∀ l, Matrix (m l) (m l) ℂ) →ₗ[ℂ] ℂ := directSumTraceLinearMap
@@ -430,8 +413,8 @@ theorem isTracePreservingBetweenDirectSums_of_comp_of_traceNonincreasing
       ∀ l, (T A l).PosSemidef)
     (hTNI : IsTraceNonincreasingBetweenDirectSums T)
     (hSNI : IsTraceNonincreasingBetweenDirectSums S)
-    (hComp : IsTracePreservingBetweenDirectSums (S.comp T)) :
-    IsTracePreservingBetweenDirectSums T := by
+    (hComp : IsTracePreservingDirectSumMap (S.comp T)) :
+    IsTracePreservingDirectSumMap T := by
   apply isTracePreservingBetweenDirectSums_of_posSemidef
   intro A hA
   apply le_antisymm (hTNI A hA)
@@ -446,7 +429,7 @@ theorem IsTraceNonincreasingBetweenDirectSums.directSumExtension
     (hT : IsTraceNonincreasingBetweenDirectSums T) :
     IsTraceNonincreasingMap (directSumExtension T) := by
   intro A hA
-  rw [directSumExtension_apply, trace_directSumDiagonalEmbedding]
+  rw [directSumExtension_apply, directSumDiagonalEmbedding_apply, Matrix.trace_blockDiagonal']
   exact (hT (directSumDiagonalCompression A) fun k =>
     directSumDiagonalCompression_posSemidef hA k).trans_eq
       (sum_trace_directSumDiagonalCompression A)
@@ -461,8 +444,10 @@ theorem IsTracePreservingMap.isTracePreservingDirectSumMap_of_extension
     IsTracePreservingDirectSumMap T := by
   intro A
   have h := hT (directSumDiagonalEmbedding A)
-  simpa only [directSumExtension_apply, directSumDiagonalCompression_embedding,
-    trace_directSumDiagonalEmbedding] using h
+  rw [directSumExtension_apply, directSumDiagonalCompression_embedding,
+    directSumDiagonalEmbedding_apply, directSumDiagonalEmbedding_apply,
+    Matrix.trace_blockDiagonal', Matrix.trace_blockDiagonal'] at h
+  exact h
 
 /-- The block-diagonal embedding carries identity membership in a span of
 pointwise products to identity membership in the corresponding full-matrix

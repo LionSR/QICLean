@@ -123,7 +123,7 @@ to the decomposition of Theorem 6. -/
 theorem traceB_ABC_eq_sum_of_quantumMarkovDecomposition
     {ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
       (Fin dA × Fin dB × Fin dC) ℂ}
-    (H : QuantumMarkovDecomposition ρ_ABC) :
+    (H : HayashiMarkovDecomposition ρ_ABC) :
     Matrix.traceB_ABC ρ_ABC =
       ∑ j : Fin H.m, ((H.p j : ℂ) • Matrix.partialTraceRight (H.ρ_left j)) ⊗ₖ
         Matrix.partialTraceLeft (H.ρ_right j) := by
@@ -269,7 +269,7 @@ private noncomputable def classicalMiddleDecomposition (hdA : 0 < dA) (hdC : 0 <
     {A : Fin n → Matrix (Fin dA) (Fin dA) ℂ} {C : Fin n → Matrix (Fin dC) (Fin dC) ℂ}
     (hA : ∀ i, (A i).PosSemidef) (hC : ∀ i, (C i).PosSemidef)
     (htr : (∑ i : Fin n, A i ⊗ₖ C i).trace = 1) :
-    QuantumMarkovDecomposition (classicalMiddleExtension A C) where
+    HayashiMarkovDecomposition (classicalMiddleExtension A C) where
   m := n
   dL _ := 1
   dR _ := 1

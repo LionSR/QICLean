@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
 
 /-!
@@ -23,12 +24,6 @@ open scoped Matrix ComplexOrder MatrixOrder BigOperators
 
 namespace Matrix
 
-private theorem posSemidef_of_hermitian_idempotent {D : ℕ}
-    {P : Matrix (Fin D) (Fin D) ℂ} (hP : P.IsHermitian) (hIdem : P * P = P) :
-    P.PosSemidef := by
-  simpa only [hP.eq, Matrix.mul_one, hIdem] using
-    (Matrix.PosSemidef.one.conjTranspose_mul_mul_same P)
-
 private theorem rank_le_rank_map_of_unital_tracePreserving_fin {D : ℕ}
     {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
     (hT : IsPositiveMap T) (hTP : IsTracePreservingMap T) (hOne : T 1 = 1)
@@ -36,10 +31,10 @@ private theorem rank_le_rank_map_of_unital_tracePreserving_fin {D : ℕ}
   classical
   let P := hX.supportProj
   have hP : P.PosSemidef :=
-    posSemidef_of_hermitian_idempotent hX.supportProj_isHermitian hX.supportProj_idem
+    isOrthogonalProjection_posSemidef ⟨hX.supportProj_isHermitian, hX.supportProj_idem⟩
   have hComp : (1 - P).PosSemidef :=
-    posSemidef_of_hermitian_idempotent hX.isHermitian.one_sub_supportProj_isHermitian
-      hX.isHermitian.one_sub_supportProj_idem
+    isOrthogonalProjection_posSemidef
+      ⟨hX.isHermitian.one_sub_supportProj_isHermitian, hX.isHermitian.one_sub_supportProj_idem⟩
   have hFace : P ∈ psdConeFace X := by
     apply (mem_psdConeFace_iff X P hX).mpr
     refine ⟨hP, ?_⟩

@@ -37,20 +37,6 @@ namespace Kraus
 
 variable {ι : Type*} [Fintype ι] {D D₁ D₂ : ℕ}
 
-/-- Gauge a tensor by `S`, in MPS notation. -/
-noncomputable def gaugeTensor
-    {ι : Type*} [Fintype ι] {D : ℕ} (S : Matrix (Fin D) (Fin D) ℂ)
-    (A : ι → Matrix (Fin D) (Fin D) ℂ) :
-    ι → Matrix (Fin D) (Fin D) ℂ :=
-  Kraus.gaugeFamily S A
-
-@[simp] lemma gaugeTensor_apply
-    {ι : Type*} [Fintype ι] {D : ℕ} (S : Matrix (Fin D) (Fin D) ℂ)
-    (A : ι → Matrix (Fin D) (Fin D) ℂ)
-    (i : ι) :
-    gaugeTensor S A i = S⁻¹ * A i * S :=
-  rfl
-
 omit [Fintype ι] in
 /-- If `ker X` is invariant under all generators `(B k)ᴴ` and `B` is injective, then `ker X`
 is invariant under every matrix of the source dimension. -/
@@ -62,11 +48,12 @@ theorem ker_all_of_inj {D₁ D₂ : ℕ}
       X *ᵥ v = 0 → X *ᵥ (M *ᵥ v) = 0 :=
   Matrix.ker_all_of_span_eq_top B hB.span_eq_top X h
 
+omit [Fintype ι] in
 /-- Conjugation by an invertible matrix preserves injectivity (spanning). -/
 theorem isInjective_conjugate {D : ℕ}
     (T : ι → Matrix (Fin D) (Fin D) ℂ) (hT : IsInjective T)
     (S : Matrix (Fin D) (Fin D) ℂ) (hS : S.det ≠ 0) :
-    IsInjective (gaugeTensor S T) :=
+    IsInjective (gaugeFamily S T) :=
   Matrix.span_range_gauge_eq_top T hT.span_eq_top S hS
 
 /-- Shared block-KS core: transporting a modulus-one mixed-transfer eigenvector to canonical
@@ -85,19 +72,20 @@ theorem gauged_intertwining_core
     (X : Matrix (Fin D₁) (Fin D₂) ℂ) (μ : ℂ)
     (hFX : mixedMapLM A B X = μ • X)
     (hμ : ‖μ‖ = 1) (hX : X ≠ 0) :
-    (∑ i : ι, gaugeTensor SA A i * (gaugeTensor SA A i)ᴴ = 1) ∧
-      (∑ i : ι, gaugeTensor SB B i * (gaugeTensor SB B i)ᴴ = 1) ∧
+    (∑ i : ι, gaugeFamily SA A i * (gaugeFamily SA A i)ᴴ = 1) ∧
+      (∑ i : ι, gaugeFamily SB B i * (gaugeFamily SB B i)ᴴ = 1) ∧
       gaugeMixedEigenvector SA SB X ≠ 0 ∧
       (∀ i : ι,
-        gaugeMixedEigenvector SA SB X * (gaugeTensor SB B i)ᴴ =
-          μ • ((gaugeTensor SA A i)ᴴ * gaugeMixedEigenvector SA SB X)) ∧
+        gaugeMixedEigenvector SA SB X * (gaugeFamily SB B i)ᴴ =
+          μ • ((gaugeFamily SA A i)ᴴ * gaugeMixedEigenvector SA SB X)) ∧
       (∀ i : ι,
-        gaugeTensor SA A i * gaugeMixedEigenvector SA SB X =
-          μ • gaugeMixedEigenvector SA SB X * gaugeTensor SB B i) := by
-  simpa only [gaugeTensor, Kraus.IsUnital] using
+        gaugeFamily SA A i * gaugeMixedEigenvector SA SB X =
+          μ • gaugeMixedEigenvector SA SB X * gaugeFamily SB B i) := by
+  simpa only [Kraus.IsUnital] using
     Kraus.gauged_intertwining_of_mixedMapLM_eigenvector A B SA SB ρA ρB
       hSA_det hSB_det hSA_mul hSB_mul hρA_fix hρB_fix hA_norm hB_norm X μ hFX hμ hX
 
+omit [Fintype ι] in
 /-- Generic square gauge construction: once the gauged intertwiner is invertible, it upgrades to
 gauge-phase equivalence for the original tensors. -/
 theorem gaugePhaseEquiv_of_gauged_intertwining [NeZero D]
@@ -106,17 +94,17 @@ theorem gaugePhaseEquiv_of_gauged_intertwining [NeZero D]
     (hSA_det : SA.det ≠ 0) (hSB_det : SB.det ≠ 0)
     (hX'_u : IsUnit X'.det) (hμ : ‖μ‖ = 1)
     (hInter :
-      ∀ i : ι, gaugeTensor SA A i * X' = μ • X' * gaugeTensor SB B i) :
+      ∀ i : ι, gaugeFamily SA A i * X' = μ • X' * gaugeFamily SB B i) :
     GaugePhaseEquiv A B := by
-  let A' : ι → Matrix (Fin D) (Fin D) ℂ := gaugeTensor SA A
-  let B' : ι → Matrix (Fin D) (Fin D) ℂ := gaugeTensor SB B
+  let A' : ι → Matrix (Fin D) (Fin D) ℂ := gaugeFamily SA A
+  let B' : ι → Matrix (Fin D) (Fin D) ℂ := gaugeFamily SB B
   have hSA_u : IsUnit SA.det := Ne.isUnit hSA_det
   have hSB_u : IsUnit SB.det := Ne.isUnit hSB_det
   have hμ_ne0 : μ ≠ 0 := Complex.ne_zero_of_norm_eq_one hμ
   have hper : ∀ i : ι, B' i = μ⁻¹ • (X'⁻¹ * A' i * X') := by
     intro i
     have hAX : A' i * X' = μ • X' * B' i := by
-      simpa [A', B', gaugeTensor] using hInter i
+      simpa [A', B'] using hInter i
     have : X'⁻¹ * (A' i * X') = X'⁻¹ * (μ • X' * B' i) := by
       rw [hAX]
     have : X'⁻¹ * A' i * X' = μ • B' i := by
@@ -166,11 +154,11 @@ theorem gaugePhaseEquiv_of_gauged_intertwining [NeZero D]
         simp only [Matrix.mul_assoc]
         rw [Matrix.mul_nonsing_inv _ hSB_u, mul_one,
           Matrix.mul_nonsing_inv_cancel_left _ _ hSB_u]
-      simpa [B', gaugeTensor] using this.symm
+      simpa [B', Kraus.gaugeFamily] using this.symm
     rw [hBi', hper i]
     simp only [smul_mul_assoc, mul_smul_comm]
     apply congrArg (fun M : Matrix (Fin D) (Fin D) ℂ ↦ μ⁻¹ • M)
-    simp only [A', gaugeTensor, Kraus.gaugeFamily, Ymat, Yinv, Matrix.mul_assoc]
+    simp only [A', Kraus.gaugeFamily, Ymat, Yinv, Matrix.mul_assoc]
   have hYinvB : Yinv * B i = μ⁻¹ • (A i * Yinv) := by
     rw [hBi, mul_smul_comm]
     apply congrArg (fun M : Matrix (Fin D) (Fin D) ℂ ↦ μ⁻¹ • M)

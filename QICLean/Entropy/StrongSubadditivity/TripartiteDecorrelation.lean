@@ -180,12 +180,6 @@ noncomputable def marginalAX
     Matrix (A × X) (A × X) ℂ :=
   Matrix.partialTraceRight (groupAX P)
 
-/-- The reduced operator on \(XB\), obtained by tracing out \(A\). -/
-noncomputable def marginalXB
-    (P : Matrix (A × (X × B)) (A × (X × B)) ℂ) :
-    Matrix (X × B) (X × B) ℂ :=
-  Matrix.partialTraceLeft P
-
 private theorem liftA_single_sandwich_apply
     (P : Matrix (A × (X × B)) (A × (X × B)) ℂ) (a k a₀ a₁ : A)
     (r₀ r₁ : X × B) :
@@ -236,16 +230,16 @@ units on \(A\).
 This is the corrected matrix-unit form of arXiv:1606.00608, Appendix D.2,
 lines 2236--2250. -/
 theorem lift_marginalXB_eq_sum (P : Matrix (A × (X × B)) (A × (X × B)) ℂ) :
-    liftXB (marginalXB P) =
+    liftXB (Matrix.partialTraceLeft P) =
       ∑ a : A, ∑ k : A,
         liftA (Matrix.single a k 1) * P * liftA (Matrix.single k a 1) := by
   classical
   ext ⟨a, x, b⟩ ⟨a', x', b'⟩
   by_cases haa : a = a'
   · subst a'
-    simp [liftXB, marginalXB, Matrix.sum_apply, Matrix.rightKroneckerEmbed_apply,
+    simp [liftXB, Matrix.sum_apply, Matrix.rightKroneckerEmbed_apply,
       Matrix.kroneckerMap_apply, liftA_single_sandwich_apply]
-  · simp only [liftXB, marginalXB, Matrix.rightKroneckerEmbed_apply,
+  · simp only [liftXB, Matrix.rightKroneckerEmbed_apply,
       Matrix.kroneckerMap_apply, ne_eq, haa, not_false_eq_true, Matrix.one_apply_ne,
       Matrix.partialTraceLeft_apply, zero_mul, Matrix.sum_apply,
       liftA_single_sandwich_apply, Finset.sum_ite_irrel, Finset.sum_const_zero]
@@ -391,7 +385,7 @@ lines 2236--2258. -/
 theorem IsDecorrelated.marginals_mul_complement_mul_eq_zero
     {P : Matrix (A × (X × B)) (A × (X × B)) ℂ}
     (hdec : IsDecorrelated P) :
-    liftXB (marginalXB P) * (1 - P) * liftAX (marginalAX P) = 0 := by
+    liftXB (Matrix.partialTraceLeft P) * (1 - P) * liftAX (marginalAX P) = 0 := by
   rw [lift_marginalXB_eq_sum, lift_marginalAX_eq_sum, Finset.sum_mul]
   rw [Finset.sum_mul]
   apply Finset.sum_eq_zero
@@ -424,7 +418,7 @@ Appendix D.2, lines 2236--2258. -/
 theorem IsDecorrelated.reverse_marginals_mul_complement_mul_eq_zero
     {P : Matrix (A × (X × B)) (A × (X × B)) ℂ}
     (hPherm : P.IsHermitian) (hdec : IsDecorrelated P) :
-    liftAX (marginalAX P) * (1 - P) * liftXB (marginalXB P) = 0 := by
+    liftAX (marginalAX P) * (1 - P) * liftXB (Matrix.partialTraceLeft P) = 0 := by
   rw [lift_marginalAX_eq_sum, lift_marginalXB_eq_sum, Finset.sum_mul]
   rw [Finset.sum_mul]
   apply Finset.sum_eq_zero
@@ -503,22 +497,22 @@ theorem IsDecorrelated.supports_mul_complement_mul_eq_zero
     liftXB (supportXB hPherm) * (1 - P) * liftAX (supportAX hPherm) = 0 := by
   let hAX : (marginalAX P).IsHermitian := by
     exact Matrix.partialTraceRight_isHermitian (groupAX_isHermitian hPherm)
-  let hXB : (marginalXB P).IsHermitian := by
+  let hXB : (Matrix.partialTraceLeft P).IsHermitian := by
     exact Matrix.partialTraceLeft_isHermitian hPherm
   let TAX := hAX.cfc (fun x => if x ≠ 0 then x⁻¹ else 0)
   let TXB := hXB.cfc (fun x => if x ≠ 0 then x⁻¹ else 0)
   have hAXfactor : supportAX hPherm = marginalAX P * TAX := by
     simpa only [supportAX, marginalAX, hAX, TAX] using
       supportProj_eq_mul_cfc_recip hAX
-  have hXBfactor : supportXB hPherm = TXB * marginalXB P := by
-    simpa only [supportXB, marginalXB, hXB, TXB] using
+  have hXBfactor : supportXB hPherm = TXB * Matrix.partialTraceLeft P := by
+    simpa only [supportXB, hXB, TXB] using
       SSAPosDef.supportProj_eq_cfc_recip_mul hXB
   rw [hXBfactor, hAXfactor, liftXB_mul, liftAX_mul]
   calc
-    (liftXB TXB * liftXB (marginalXB P)) * (1 - P) *
+    (liftXB TXB * liftXB (Matrix.partialTraceLeft P)) * (1 - P) *
         (liftAX (marginalAX P) * liftAX TAX) =
         liftXB TXB *
-          (liftXB (marginalXB P) * (1 - P) * liftAX (marginalAX P)) *
+          (liftXB (Matrix.partialTraceLeft P) * (1 - P) * liftAX (marginalAX P)) *
           liftAX TAX := by noncomm_ring
     _ = 0 := by
       rw [hdec.marginals_mul_complement_mul_eq_zero, Matrix.mul_zero,
@@ -537,22 +531,22 @@ theorem IsDecorrelated.reverse_supports_mul_complement_mul_eq_zero
     liftAX (supportAX hPherm) * (1 - P) * liftXB (supportXB hPherm) = 0 := by
   let hAX : (marginalAX P).IsHermitian := by
     exact Matrix.partialTraceRight_isHermitian (groupAX_isHermitian hPherm)
-  let hXB : (marginalXB P).IsHermitian := by
+  let hXB : (Matrix.partialTraceLeft P).IsHermitian := by
     exact Matrix.partialTraceLeft_isHermitian hPherm
   let TAX := hAX.cfc (fun x => if x ≠ 0 then x⁻¹ else 0)
   let TXB := hXB.cfc (fun x => if x ≠ 0 then x⁻¹ else 0)
   have hAXfactor : supportAX hPherm = TAX * marginalAX P := by
     simpa only [supportAX, marginalAX, hAX, TAX] using
       SSAPosDef.supportProj_eq_cfc_recip_mul hAX
-  have hXBfactor : supportXB hPherm = marginalXB P * TXB := by
-    simpa only [supportXB, marginalXB, hXB, TXB] using
+  have hXBfactor : supportXB hPherm = Matrix.partialTraceLeft P * TXB := by
+    simpa only [supportXB, hXB, TXB] using
       supportProj_eq_mul_cfc_recip hXB
   rw [hAXfactor, hXBfactor, liftAX_mul, liftXB_mul]
   calc
     (liftAX TAX * liftAX (marginalAX P)) * (1 - P) *
-        (liftXB (marginalXB P) * liftXB TXB) =
+        (liftXB (Matrix.partialTraceLeft P) * liftXB TXB) =
         liftAX TAX *
-          (liftAX (marginalAX P) * (1 - P) * liftXB (marginalXB P)) *
+          (liftAX (marginalAX P) * (1 - P) * liftXB (Matrix.partialTraceLeft P)) *
           liftXB TXB := by noncomm_ring
     _ = 0 := by
       rw [hdec.reverse_marginals_mul_complement_mul_eq_zero hPherm,

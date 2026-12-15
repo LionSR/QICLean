@@ -39,7 +39,7 @@ Moved from TNLean, `TNLean/MPS/MPU/Index/GeneralIndexContinuity.lean` at commit 
 
 ## Main results
 
-* `Kraus.injective_implies_irreducibleCP`, `Kraus.transferMap_isCPMap`: injectivity implies
+* `Kraus.injective_implies_irreducibleCP`: injectivity implies
   irreducibility of the transfer map, which is completely positive.
 -/
 
@@ -468,15 +468,6 @@ theorem injective_implies_irreducibleCP (A : ι → Matrix (Fin D) (Fin D) ℂ)
     | smul c x _ hx => rw [mul_smul_comm, smul_mul_assoc, hx, smul_zero]
   classical
   exact proj_zero_or_one_of_sandwich P h_all
-
-/-! ### The transfer map is a quantum channel -/
-
-/-- The transfer map of any finite matrix family is completely positive:
-it is defined as the Kraus map `E_A(X) = ∑ᵢ Aᵢ X Aᵢ†`. -/
-theorem transferMap_isCPMap
-    (A : ι → Matrix (Fin D) (Fin D) ℂ) :
-    IsCPMap (transferMap A) :=
-  isCPMap_mapLM A
 
 /-! ### Iterated transfer map
 

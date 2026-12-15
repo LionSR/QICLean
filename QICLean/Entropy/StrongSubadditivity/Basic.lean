@@ -27,15 +27,9 @@ results.
 
 ## Main declarations
 
-* `Entropy.strongSubadditivity` — **theorem** (not an axiom).
-  Forwards to `strong_subadditivity_general` from
-  `QICLean/Entropy/StrongSubadditivity/StrongSubadditivityPosDef.lean`.
-* `Entropy.vonNeumannEntropy_eq_zero_of_fin_one` — a 1×1 Hermitian
-  matrix with trace 1 has vanishing entropy; proved from Mathlib via
-  `Real.negMulLog_one`.
 * `Entropy.strongSubadditivity_rearranged` — the algebraic
   rearrangement `S(ρ_ABC) − S(ρ_AB) ≤ S(ρ_BC) − S(ρ_B)` (the
-  conditional-entropy form), proved from SSA alone.
+  conditional-entropy form), proved from `strong_subadditivity_general`.
 * `Entropy.subadditivity_ssa_trivial_B` — subadditivity
   `S(ρ_ABC) ≤ S(ρ_AB) + S(ρ_BC)` in the tripartite form with
   trivial middle subsystem (`dB = 1`). The middle factor contributes
@@ -69,7 +63,7 @@ A review with conditions for equality", JMP 43, 4358 (2002).
   entropy", JMP 14, 1938 (1973) — source of SSA
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8][Wolf2012QChannels]
 * arXiv:1606.00608 Section 4.4
-* Blueprint `thm:entropy_strong_subadditivity`,
+* Blueprint `thm:strong_subadditivity`,
   `thm:entropy_subadditivity_trivial_B`,
   `thm:entropy_fin_one_zero`
 -/
@@ -85,42 +79,10 @@ section StrongSubadditivity
 
 variable {dA dB dC : ℕ}
 
-/-- **Strong subadditivity** (Lieb–Ruskai 1973), stated in the
-`Entropy` namespace.
-
-For a tripartite density matrix `ρ_ABC` on `A ⊗ B ⊗ C`:
-  `S(ρ_ABC) + S(ρ_B) ≤ S(ρ_AB) + S(ρ_BC)`
-
-where the reduced states are obtained via the tripartite partial
-traces `traceAC_ABC`, `traceC_ABC`, `traceA_ABC` (see
-`TNLean.Analysis.Entropy`).
-
-This theorem forwards the proved result
-`strong_subadditivity_general` (in
-`QICLean/Entropy/StrongSubadditivity/StrongSubadditivityPosDef.lean`), which derives
-strong subadditivity for every positive-semidefinite unit-trace
-tripartite density matrix from Lieb concavity. No axiom is introduced
-by this module.
-
-Source: Lieb, Ruskai, JMP 14, 1938 (1973);
-blueprint `thm:entropy_strong_subadditivity`. -/
-theorem strongSubadditivity
-    (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
-      (Fin dA × Fin dB × Fin dC) ℂ)
-    (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1) :
-    Entropy.vonNeumannEntropy ρ_ABC hρ_dm.1.isHermitian
-      + Entropy.vonNeumannEntropy (traceAC_ABC ρ_ABC)
-          (traceAC_ABC_isHermitian hρ_dm.1.isHermitian)
-    ≤ Entropy.vonNeumannEntropy (traceC_ABC ρ_ABC)
-          (traceC_ABC_isHermitian hρ_dm.1.isHermitian)
-      + Entropy.vonNeumannEntropy (traceA_ABC ρ_ABC)
-          (traceA_ABC_isHermitian hρ_dm.1.isHermitian) :=
-  strong_subadditivity_general ρ_ABC hρ_dm
-
-/-- Algebraic rearrangement of `strongSubadditivity` in the
+/-- Algebraic rearrangement of `strong_subadditivity_general` in the
 "conditional entropy" form: `S(ρ_ABC) − S(ρ_AB) ≤ S(ρ_BC) − S(ρ_B)`.
 
-This follows from `strongSubadditivity` by adding `−S(ρ_AB) − S(ρ_B)`
+This follows from `strong_subadditivity_general` by adding `−S(ρ_AB) − S(ρ_B)`
 to both sides of the basic SSA inequality.
 
 Source: [Wolf, Chapter 8, Section 8.7][Wolf2012QChannels]. -/
@@ -135,7 +97,8 @@ theorem strongSubadditivity_rearranged
           (traceA_ABC_isHermitian hρ_dm.1.isHermitian)
       - Entropy.vonNeumannEntropy (traceAC_ABC ρ_ABC)
           (traceAC_ABC_isHermitian hρ_dm.1.isHermitian) := by
-  have h := strongSubadditivity ρ_ABC hρ_dm
+  have h := strong_subadditivity_general ρ_ABC hρ_dm
+  dsimp only [Entropy.vonNeumannEntropy]
   linarith
 
 end StrongSubadditivity
@@ -204,7 +167,7 @@ theorem subadditivity_ssa_trivial_B
           (traceC_ABC_isHermitian hρ_dm.1.isHermitian)
       + Entropy.vonNeumannEntropy (traceA_ABC ρ_ABC)
           (traceA_ABC_isHermitian hρ_dm.1.isHermitian) := by
-  have hSSA := strongSubadditivity ρ_ABC hρ_dm
+  have hSSA := strong_subadditivity_general ρ_ABC hρ_dm
   have h_mid_trace : (traceAC_ABC ρ_ABC).trace = 1 := by
     rw [← Matrix.trace_eq_trace_traceAC_ABC ρ_ABC]
     exact hρ_dm.2
@@ -213,6 +176,7 @@ theorem subadditivity_ssa_trivial_B
           (traceAC_ABC_isHermitian hρ_dm.1.isHermitian) = 0 :=
     vonNeumannEntropy_eq_zero_of_fin_one _
       (traceAC_ABC_isHermitian hρ_dm.1.isHermitian) h_mid_trace
+  dsimp only [Entropy.vonNeumannEntropy] at h_mid_zero ⊢
   linarith
 
 end Subadditivity

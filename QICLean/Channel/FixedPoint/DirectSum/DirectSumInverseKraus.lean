@@ -44,11 +44,11 @@ theorem IsKrausDirectSumMap.map_conjTranspose_between
       (∀ j, Matrix (m j) (m j) ℂ)}
     (hT : IsKrausDirectSumMap T) (A : ∀ i, Matrix (n i) (n i) ℂ) :
     T (fun i ↦ (A i)ᴴ) = fun j ↦ (T A j)ᴴ := by
-  have hPositive : IsPositiveMap (directSumMapExtension T) :=
+  have hPositive : IsPositiveMap (directSumExtension T) :=
     fun X hX ↦ IsKrausCP.map_posSemidef hT hX
   have hStar := hPositive.map_conjTranspose (directSumDiagonalEmbedding A)
   rw [← directSumDiagonalEmbedding_conjTranspose] at hStar
-  simp only [directSumMapExtension_apply,
+  simp only [directSumExtension_apply,
     directSumDiagonalCompression_embedding] at hStar
   rw [← directSumDiagonalEmbedding_conjTranspose] at hStar
   apply_fun directSumDiagonalCompression at hStar
@@ -69,15 +69,15 @@ theorem IsKrausDirectSumMap.isSchwarzDirectSumMap
           (1 : Matrix ((i : ι) × n i) ((i : ι) × n i) ℂ) = 1 := by
     funext i a b
     simp [directSumDiagonalCompression, Matrix.one_apply]
-  have hExtensionOne : directSumMapExtension T 1 = 1 := by
-    rw [directSumMapExtension_apply, hCompressionOne, hOne]
+  have hExtensionOne : directSumExtension T 1 = 1 := by
+    rw [directSumExtension_apply, hCompressionOne, hOne]
     exact Matrix.blockDiagonal'_one
   intro A j
   have h := IsKrausCP.kadison_schwarz_of_map_one_eq_one
     hT hExtensionOne (directSumDiagonalEmbedding A)
   rw [← directSumDiagonalEmbedding_conjTranspose,
     ← directSumDiagonalEmbedding_mul] at h
-  simp only [directSumMapExtension_apply,
+  simp only [directSumExtension_apply,
     directSumDiagonalCompression_embedding] at h
   rw [← directSumDiagonalEmbedding_conjTranspose] at h
   rw [← directSumDiagonalEmbedding_mul, ← map_sub] at h
@@ -302,8 +302,8 @@ theorem directSumTraceAdjointMap_map_mul_of_mutual_inverse
     {S : (∀ j, Matrix (m j) (m j) ℂ) →ₗ[ℂ]
       (∀ i, Matrix (n i) (n i) ℂ)}
     (hT : IsKrausDirectSumMap T) (hS : IsKrausDirectSumMap S)
-    (hTTP : IsTracePreservingBetweenDirectSums T)
-    (hSTP : IsTracePreservingBetweenDirectSums S)
+    (hTTP : IsTracePreservingDirectSumMap T)
+    (hSTP : IsTracePreservingDirectSumMap S)
     (hST : S.comp T = LinearMap.id) (hTS : T.comp S = LinearMap.id)
     (A B : ∀ j, Matrix (m j) (m j) ℂ) :
     directSumTraceAdjointMap T (A * B) =
@@ -328,8 +328,8 @@ noncomputable def directSumTraceAdjointStarAlgEquiv
     (S : (∀ j, Matrix (m j) (m j) ℂ) →ₗ[ℂ]
       (∀ i, Matrix (n i) (n i) ℂ))
     (hT : IsKrausDirectSumMap T) (hS : IsKrausDirectSumMap S)
-    (hTTP : IsTracePreservingBetweenDirectSums T)
-    (hSTP : IsTracePreservingBetweenDirectSums S)
+    (hTTP : IsTracePreservingDirectSumMap T)
+    (hSTP : IsTracePreservingDirectSumMap S)
     (hST : S.comp T = LinearMap.id) (hTS : T.comp S = LinearMap.id) :
     (∀ j, Matrix (m j) (m j) ℂ) ≃⋆ₐ[ℂ]
       (∀ i, Matrix (n i) (n i) ℂ) := by
@@ -359,8 +359,8 @@ theorem directSumTraceAdjointStarAlgEquiv_apply
     (S : (∀ j, Matrix (m j) (m j) ℂ) →ₗ[ℂ]
       (∀ i, Matrix (n i) (n i) ℂ))
     (hT : IsKrausDirectSumMap T) (hS : IsKrausDirectSumMap S)
-    (hTTP : IsTracePreservingBetweenDirectSums T)
-    (hSTP : IsTracePreservingBetweenDirectSums S)
+    (hTTP : IsTracePreservingDirectSumMap T)
+    (hSTP : IsTracePreservingDirectSumMap S)
     (hST : S.comp T = LinearMap.id) (hTS : T.comp S = LinearMap.id)
     (A : ∀ j, Matrix (m j) (m j) ℂ) :
     directSumTraceAdjointStarAlgEquiv
@@ -380,8 +380,8 @@ theorem directSumTraceAdjointStarAlgEquiv_symm_apply
     (S : (∀ j, Matrix (m j) (m j) ℂ) →ₗ[ℂ]
       (∀ i, Matrix (n i) (n i) ℂ))
     (hT : IsKrausDirectSumMap T) (hS : IsKrausDirectSumMap S)
-    (hTTP : IsTracePreservingBetweenDirectSums T)
-    (hSTP : IsTracePreservingBetweenDirectSums S)
+    (hTTP : IsTracePreservingDirectSumMap T)
+    (hSTP : IsTracePreservingDirectSumMap S)
     (hST : S.comp T = LinearMap.id) (hTS : T.comp S = LinearMap.id)
     (A : ∀ i, Matrix (n i) (n i) ℂ) :
     (directSumTraceAdjointStarAlgEquiv

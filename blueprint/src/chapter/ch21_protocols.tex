@@ -1455,17 +1455,6 @@ exponential-in-depth upper bound on Schmidt-rank growth, which simultaneously ob
 site-factorized final environments in unitary dilations and proves that enlarged-site protocols
 of unbounded local dimension cannot be simulated with a uniform port-ring depth bound.
 
-\begin{definition}[Cut Schmidt rank]
-    \label{def:protocols_cut_schmidt_rank}
-    \lean{QuantumCircuit.cutSchmidtRank}
-    \leanok
-    \uses{def:sites_config, def:schmidt_rank}
-    Let $A\subseteq S$ be a region of sites on a finite system $X$, and let $\psi\in\mathcal H_X$.
-    The cut Schmidt rank $\mathrm{SR}_A(\psi)$ is the matrix rank of the bipartition matrix
-    $M_A(\psi)$ with rows indexed by configurations on $A$ and columns indexed by configurations
-    on $S\setminus A$, whose $(x_A,x_{A^c})$ entry is $\psi(x_A\sqcup x_{A^c})$.
-\end{definition}
-
 \begin{lemma}[Basic properties of cut Schmidt rank]
     \label{lem:protocols_cut_schmidt_rank_basic}
     \lean{QuantumCircuit.cutSchmidtRank_factor_le_one,
@@ -1474,7 +1463,7 @@ of unbounded local dimension cannot be simulated with a uniform port-ring depth 
         QuantumCircuit.cutSchmidtRank_tensor_le_of_le_one,
         QuantumCircuit.cutSchmidtRank_basisInclusion_eq}
     \leanok
-    \uses{def:protocols_cut_schmidt_rank, def:gate_basis_inclusion}
+    \uses{def:sites_cut_matrix, def:gate_basis_inclusion}
     For every region $A\subseteq S$:
     \begin{enumerate}
         \item Any product vector across $(A,S\setminus A)$---and in particular any sitewise product
@@ -1505,7 +1494,7 @@ of unbounded local dimension cannot be simulated with a uniform port-ring depth 
         QuantumCircuit.Layer.cutSchmidtRank_mulVec_le,
         QuantumCircuit.Layer.cutSchmidtRank_conjTranspose_mulVec_le}
     \leanok
-    \uses{def:protocols_cut_schmidt_rank, def:circuits_layer}
+    \uses{def:sites_cut_matrix, def:circuits_layer}
     For a layer $L$ from $X$ to $Y$ and a region $A\subseteq S$, let $\mathcal C_{\mathrm{cross}}(L,A)$
     be the set of cells of $L$ that meet both $A$ and $S\setminus A$, and let
     $A_{\mathrm{cross}}(L,A)$ be the union of $C\cap A$ over $C\in\mathcal C_{\mathrm{cross}}(L,A)$.

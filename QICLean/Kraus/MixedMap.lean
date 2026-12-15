@@ -13,5 +13,3 @@ import QICLean.Kraus.MixedMap.Gap
 import QICLean.Kraus.MixedMap.GaugeConstruction
 import QICLean.Kraus.MixedMap.GaugeRigidity
 import QICLean.Kraus.MixedMap.SpectralRadius
-import QICLean.Kraus.MixedMap.TransferOperatorGapNormalized
-import QICLean.Kraus.MixedMap.TransferOperatorGapRectNormalized

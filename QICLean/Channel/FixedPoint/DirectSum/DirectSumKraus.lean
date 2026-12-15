@@ -25,8 +25,7 @@ the particular transported vertical-sector maps are separate.
 
 ## Main definitions
 
-* `Matrix.directSumMapExtension`: the canonical full-matrix extension of a map
-  between two finite sums of matrix algebras.
+* `Matrix.directSumExtension_comp`: canonical full-matrix extension commutes with composition.
 * `Matrix.IsKrausDirectSumMap`: complete positivity through this extension.
 * `Matrix.IsKrausDirectSumMap.map_posSemidef`: complete positivity preserves
   positive-semidefinite families.
@@ -46,44 +45,19 @@ variable [∀ i, Fintype (n i)] [∀ i, DecidableEq (n i)]
 variable [∀ j, Fintype (m j)] [∀ j, DecidableEq (m j)]
 variable [∀ l, Fintype (p l)] [∀ l, DecidableEq (p l)]
 
-/-- Extend a linear map between finite sums of matrix algebras to the full
-matrix algebras on the two direct sums. The extension first retains the
-diagonal input blocks and then embeds the output as a block-diagonal matrix.
-
-This is the full-matrix form of the maps between \(\mathcal A_1\) and
-\(\mathcal A_2\) in arXiv:1606.00608, Appendix C.4, lines 1974--1995. -/
-noncomputable def directSumMapExtension
-    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
-      (∀ j, Matrix (m j) (m j) ℂ)) :
-    Matrix ((i : ι) × n i) ((i : ι) × n i) ℂ →ₗ[ℂ]
-      Matrix ((j : κ) × m j) ((j : κ) × m j) ℂ :=
-  directSumDiagonalEmbedding.comp (T.comp directSumDiagonalCompression)
-
-omit [Fintype ι] [DecidableEq ι] [Fintype κ]
-    [(i : ι) → Fintype (n i)] [(i : ι) → DecidableEq (n i)]
-    [(j : κ) → Fintype (m j)] [(j : κ) → DecidableEq (m j)] in
-@[simp]
-theorem directSumMapExtension_apply
-    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
-      (∀ j, Matrix (m j) (m j) ℂ))
-    (A : Matrix ((i : ι) × n i) ((i : ι) × n i) ℂ) :
-    directSumMapExtension T A =
-      directSumDiagonalEmbedding (T (directSumDiagonalCompression A)) :=
-  rfl
-
 omit [Fintype ι] [DecidableEq ι] [Fintype κ] [Fintype τ]
     [(i : ι) → Fintype (n i)] [(i : ι) → DecidableEq (n i)]
     [(j : κ) → Fintype (m j)] [(j : κ) → DecidableEq (m j)]
     [(l : τ) → Fintype (p l)] [(l : τ) → DecidableEq (p l)] in
 /-- Canonical full-matrix extension commutes with composition of maps between
 finite sums of matrix algebras. -/
-theorem directSumMapExtension_comp
+theorem directSumExtension_comp
     (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
       (∀ j, Matrix (m j) (m j) ℂ))
     (S : (∀ j, Matrix (m j) (m j) ℂ) →ₗ[ℂ]
       (∀ l, Matrix (p l) (p l) ℂ)) :
-    directSumMapExtension (S.comp T) =
-      (directSumMapExtension S).comp (directSumMapExtension T) := by
+    directSumExtension (S.comp T) =
+      (directSumExtension S).comp (directSumExtension T) := by
   apply LinearMap.ext
   intro A
   change directSumDiagonalEmbedding (S (T (directSumDiagonalCompression A))) =
@@ -97,7 +71,7 @@ canonical full-matrix extension admits a Kraus representation. -/
 def IsKrausDirectSumMap
     (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
       (∀ j, Matrix (m j) (m j) ℂ)) : Prop :=
-  IsKrausCP (directSumMapExtension T)
+  IsKrausCP (directSumExtension T)
 
 /-- A completely positive map between finite sums of full matrix algebras
 sends every positive-semidefinite family to a positive-semidefinite family. -/
@@ -109,10 +83,10 @@ theorem IsKrausDirectSumMap.map_posSemidef
     (hA : ∀ i, (A i).PosSemidef) (j : κ) :
     (T A j).PosSemidef := by
   have hExt :
-      (directSumMapExtension T (directSumDiagonalEmbedding A)).PosSemidef :=
+      (directSumExtension T (directSumDiagonalEmbedding A)).PosSemidef :=
     IsKrausCP.map_posSemidef hT (directSumDiagonalEmbedding_posSemidef hA)
   have hj := directSumDiagonalCompression_posSemidef hExt j
-  simpa only [directSumMapExtension_apply,
+  simpa only [directSumExtension_apply,
     directSumDiagonalCompression_embedding] using hj
 
 /-- Composition preserves complete positivity for maps between finite sums of
@@ -124,7 +98,7 @@ theorem IsKrausDirectSumMap.comp
       (∀ l, Matrix (p l) (p l) ℂ)}
     (hT : IsKrausDirectSumMap T) (hS : IsKrausDirectSumMap S) :
     IsKrausDirectSumMap (S.comp T) := by
-  rw [IsKrausDirectSumMap, directSumMapExtension_comp]
+  rw [IsKrausDirectSumMap, directSumExtension_comp]
   exact isKrausCP_comp hT hS
 
 section PiMap
@@ -140,32 +114,22 @@ theorem isKrausDirectSumMap_piMap
     IsKrausDirectSumMap (LinearMap.piMap T) := by
   classical
   choose r A hA using hT
-  change IsKrausCP (directSumMapExtension (LinearMap.piMap T))
-  rw [show directSumMapExtension (LinearMap.piMap T) = controlledKrausMap r A by
+  change IsKrausCP (directSumExtension (LinearMap.piMap T))
+  rw [show directSumExtension (LinearMap.piMap T) = controlledKrausMap r A by
     apply LinearMap.ext
     intro X
     ext ⟨i, b⟩ ⟨j, c⟩
     by_cases hij : i = j
     · subst j
-      rw [directSumMapExtension_apply, directSumDiagonalEmbedding_apply,
+      rw [directSumExtension_apply, directSumDiagonalEmbedding_apply,
         Matrix.blockDiagonal'_apply_eq, controlledKrausMap_sameBlock_apply]
       exact congrFun (congrFun (hA i (X.submatrix (Sigma.mk i) (Sigma.mk i))) b) c
-    · rw [directSumMapExtension_apply, directSumDiagonalEmbedding_apply,
+    · rw [directSumExtension_apply, directSumDiagonalEmbedding_apply,
         Matrix.blockDiagonal'_apply_ne _ _ _ hij,
         controlledKrausMap_apply_of_ne _ _ _ hij]]
   exact rectangularKrausMap_isKrausCP _
 
 end PiMap
-
-omit [Fintype ι] [(i : ι) → Fintype (n i)]
-    [(i : ι) → DecidableEq (n i)] in
-/-- For an endomorphism of one finite direct sum, the extension between two
-finite sums agrees with the canonical endomorphism extension. -/
-theorem directSumMapExtension_self
-    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
-      (∀ i, Matrix (n i) (n i) ℂ)) :
-    directSumMapExtension T = directSumExtension T :=
-  rfl
 
 omit [(i : ι) → DecidableEq (n i)] in
 /-- If the canonical full-matrix extension satisfies the Schwarz inequality,
@@ -205,10 +169,7 @@ theorem IsKrausDirectSumMap.directSumTraceAdjointMap_isSchwarz
     (hT : IsKrausDirectSumMap T)
     (hTP : IsTracePreservingDirectSumMap T) :
     IsSchwarzDirectSumMap (directSumTraceAdjointMap T) := by
-  have hCP : IsCPMap (directSumExtension T) := by
-    change IsKrausCP (directSumExtension T)
-    rw [← directSumMapExtension_self]
-    exact hT
+  have hCP : IsCPMap (directSumExtension T) := hT
   have h2 : Is2PositiveMap
       (Matrix.traceAdjointMap (directSumExtension T)) :=
     (hCP.isNPositiveMap 2).traceAdjointMap

@@ -36,7 +36,7 @@ by unitary conjugations.
 * `Matrix.directSumTraceAdjointMap_id`: the adjoint of the identity is the
   identity.
 * `Matrix.directSumTraceAdjointMap_comp`: adjoints reverse composition.
-* `Matrix.IsTracePreservingBetweenDirectSums.directSumTraceAdjointMap_one`:
+* `Matrix.IsTracePreservingDirectSumMap.directSumTraceAdjointMap_one`:
   the adjoint of a trace-preserving map is unital.
 * `Matrix.IsKrausDirectSumMap.directSumTraceAdjointMap`: the adjoint of a
   completely positive direct-sum map is completely positive.
@@ -122,7 +122,7 @@ line 1997. -/
 theorem directSumTraceAdjointMap_starAlgEquiv_eq_symm
     (E : (∀ i, Matrix (n i) (n i) ℂ) ≃⋆ₐ[ℂ]
       (∀ j, Matrix (m j) (m j) ℂ))
-    (hE : IsTracePreservingBetweenDirectSums
+    (hE : IsTracePreservingDirectSumMap
       E.toAlgEquiv.toLinearEquiv.toLinearMap) :
     directSumTraceAdjointMap E.toAlgEquiv.toLinearEquiv.toLinearMap =
       E.symm.toAlgEquiv.toLinearEquiv.toLinearMap := by
@@ -197,10 +197,10 @@ matrix algebras is unital.
 
 This is the Schrödinger--Heisenberg duality needed for the classification
 argument in arXiv:1606.00608, Appendix C.4, lines 1995--2003. -/
-theorem IsTracePreservingBetweenDirectSums.directSumTraceAdjointMap_one
+theorem IsTracePreservingDirectSumMap.directSumTraceAdjointMap_one
     {T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
       (∀ j, Matrix (m j) (m j) ℂ)}
-    (hT : IsTracePreservingBetweenDirectSums T) :
+    (hT : IsTracePreservingDirectSumMap T) :
     directSumTraceAdjointMap T 1 = 1 := by
   classical
   apply eq_of_sum_trace_mul_eq

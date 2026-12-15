@@ -143,7 +143,7 @@ theorem isTracePreservingBetweenDirectSums_of_unitary_block_implementers
         (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ) *
           Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i)) M *
             (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ)ᴴ) :
-    IsTracePreservingBetweenDirectSums T.toAlgEquiv.toLinearEquiv.toLinearMap := by
+    IsTracePreservingDirectSumMap T.toAlgEquiv.toLinearEquiv.toLinearMap := by
   classical
   have hSingle (i : ι) (M : Matrix (Fin (d i)) (Fin (d i)) ℂ) :
       ∑ j, (T (Pi.single i M) j).trace = M.trace := by
@@ -200,8 +200,8 @@ theorem exists_blockEquiv_dim_eq_of_mutual_inverse_kraus_direct_sum_maps
     (S : (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ) →ₗ[ℂ]
       (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ))
     (hT : IsKrausDirectSumMap T) (hS : IsKrausDirectSumMap S)
-    (hTTP : IsTracePreservingBetweenDirectSums T)
-    (hSTP : IsTracePreservingBetweenDirectSums S)
+    (hTTP : IsTracePreservingDirectSumMap T)
+    (hSTP : IsTracePreservingDirectSumMap S)
     (hST : S.comp T = LinearMap.id) (hTS : T.comp S = LinearMap.id) :
     let E := (directSumTraceAdjointStarAlgEquiv T S hT hS hTTP hSTP hST hTS).symm
     ∃ σ : ι ≃ κ,
@@ -226,8 +226,8 @@ theorem exists_blockEquiv_dim_eq_unitary_of_mutual_inverse_kraus_direct_sum_maps
     (S : (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ) →ₗ[ℂ]
       (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ))
     (hT : IsKrausDirectSumMap T) (hS : IsKrausDirectSumMap S)
-    (hTTP : IsTracePreservingBetweenDirectSums T)
-    (hSTP : IsTracePreservingBetweenDirectSums S)
+    (hTTP : IsTracePreservingDirectSumMap T)
+    (hSTP : IsTracePreservingDirectSumMap S)
     (hST : S.comp T = LinearMap.id) (hTS : T.comp S = LinearMap.id) :
     let E := (directSumTraceAdjointStarAlgEquiv T S hT hS hTTP hSTP hST hTS).symm
     ∃ sigma : ι ≃ κ, ∃ hDim : ∀ i, d i = e (sigma i),
@@ -257,8 +257,8 @@ theorem exists_blockEquiv_dim_eq_unitary_forward_of_mutual_inverse_kraus_direct_
     (S : (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ) →ₗ[ℂ]
       (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ))
     (hT : IsKrausDirectSumMap T) (hS : IsKrausDirectSumMap S)
-    (hTTP : IsTracePreservingBetweenDirectSums T)
-    (hSTP : IsTracePreservingBetweenDirectSums S)
+    (hTTP : IsTracePreservingDirectSumMap T)
+    (hSTP : IsTracePreservingDirectSumMap S)
     (hST : S.comp T = LinearMap.id) (hTS : T.comp S = LinearMap.id) :
     ∃ sigma : ι ≃ κ, ∃ hDim : ∀ i, d i = e (sigma i),
       ∃ U : ∀ i, Matrix.unitaryGroup (Fin (e (sigma i))) ℂ,
@@ -277,7 +277,7 @@ theorem exists_blockEquiv_dim_eq_unitary_forward_of_mutual_inverse_kraus_direct_
   obtain ⟨sigma, hDim, hsigma, U, hU⟩ :=
     exists_blockEquiv_dim_eq_unitary_of_mutual_inverse_kraus_direct_sum_maps
       T S hT hS hTTP hSTP hST hTS
-  have hETP : IsTracePreservingBetweenDirectSums
+  have hETP : IsTracePreservingDirectSumMap
       E.toAlgEquiv.toLinearEquiv.toLinearMap :=
     isTracePreservingBetweenDirectSums_of_unitary_block_implementers
       E sigma hsigma hDim U hU

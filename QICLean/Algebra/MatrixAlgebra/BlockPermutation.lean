@@ -213,13 +213,6 @@ theorem exists_blockEquiv_of_ringEquiv_pi_simple
   change T.mapTwoSidedIdeal (blockIdeal R i) = blockIdeal S (σfun i)
   exact hσfun i
 
-/-- A ring automorphism of `∀ i, R i` (product of simple rings) permutes the block ideals,
-yielding a permutation `σ : ι ≃ ι`. -/
-theorem ringEquiv_pi_simple_permutes_blockIdeals
-    (T : (∀ i, R i) ≃+* (∀ i, R i)) :
-    ∃ σ : ι ≃ ι, ∀ i : ι, T.mapTwoSidedIdeal (blockIdeal R i) = blockIdeal R (σ i) :=
-  exists_blockEquiv_of_ringEquiv_pi_simple T
-
 end BlockPermutation
 
 section BlockComponentMap

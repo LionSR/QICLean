@@ -92,13 +92,6 @@ theorem directSumDiagonalCompression_embedding
   simp [directSumDiagonalCompression, directSumDiagonalEmbedding,
     Matrix.blockDiagonal'_apply_eq]
 
-omit [(k : ι) → DecidableEq (n k)] in
-/-- The trace of a finite block-diagonal matrix is the sum of the block traces. -/
-theorem trace_directSumDiagonalEmbedding
-    (A : ∀ k, Matrix (n k) (n k) ℂ) :
-    (directSumDiagonalEmbedding A).trace = ∑ k, (A k).trace := by
-  exact Matrix.trace_blockDiagonal' A
-
 omit [DecidableEq ι] [(k : ι) → DecidableEq (n k)] in
 /-- The sum of the traces of all diagonal compressions is the full trace. -/
 theorem sum_trace_directSumDiagonalCompression
@@ -408,7 +401,7 @@ theorem IsTracePreservingDirectSumMap.directSumExtension_isTracePreservingMap
     (hT : IsTracePreservingDirectSumMap T) :
     IsTracePreservingMap (directSumExtension T) := by
   intro A
-  rw [directSumExtension_apply, trace_directSumDiagonalEmbedding, hT,
+  rw [directSumExtension_apply, directSumDiagonalEmbedding_apply, Matrix.trace_blockDiagonal', hT,
     sum_trace_directSumDiagonalCompression]
 
 omit [Fintype ι] [(k : ι) → Fintype (n k)] [(k : ι) → DecidableEq (n k)] in

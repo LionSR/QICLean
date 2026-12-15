@@ -133,12 +133,4 @@ theorem eq_of_lowerSemicontinuous_nat_mul_eq
   eq_of_lowerSemicontinuous_nat_mul_eq_of_isPreconnected hr hl hc hmul
     isPreconnected_univ trivial trivial
 
-/-- Lower-semicontinuous natural-valued functions with fixed positive product are
-constant on the unit interval. -/
-theorem unitInterval_eq_of_lowerSemicontinuous_nat_mul_eq
-    {r l : unitInterval → ℕ} {c : ℕ} (hr : LowerSemicontinuous r)
-    (hl : LowerSemicontinuous l) (hc : 0 < c) (hmul : ∀ x, r x * l x = c)
-    (x y : unitInterval) : r x = r y ∧ l x = l y :=
-  eq_of_lowerSemicontinuous_nat_mul_eq hr hl hc hmul x y
-
 end FixedPositiveProduct

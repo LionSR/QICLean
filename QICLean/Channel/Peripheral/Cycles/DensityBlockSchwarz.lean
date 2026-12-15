@@ -407,8 +407,8 @@ theorem exists_peripheralDensityBlockSchwarz
          Tbar.comp Sbar = LinearMap.id ∧
          Matrix.IsPositiveDirectSumMap Tbar ∧
          Matrix.IsPositiveDirectSumMap Sbar ∧
-         Matrix.IsTracePreservingBetweenDirectSums Tbar ∧
-         Matrix.IsTracePreservingBetweenDirectSums Sbar ∧
+         Matrix.IsTracePreservingDirectSumMap Tbar ∧
+         Matrix.IsTracePreservingDirectSumMap Sbar ∧
          ∃ F : Matrix.DirectSumFacePermutation Tbar Sbar,
            let pi := F.blockEquiv.symm
            (∀ X j, Tbar X j =

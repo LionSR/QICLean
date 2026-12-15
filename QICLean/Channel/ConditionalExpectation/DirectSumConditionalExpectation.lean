@@ -199,10 +199,7 @@ theorem coordinateDirectSumConditionalExpectation_isKrausCPTP
     IsKrausCPTP (coordinateDirectSumConditionalExpectation (m := m) (d := d)) := by
   let (k : κ) : NeZero (m k) := ⟨Nat.ne_of_gt (hm k)⟩
   apply isKrausCPTP_of_isKrausCP_trace_preserving
-  · change IsKrausCP (directSumExtension (LinearMap.piMap fun k ↦
-      rightFactorConditionalExpectation (m := m k) (d := d k)))
-    rw [← directSumMapExtension_self]
-    exact isKrausDirectSumMap_piMap _ fun k ↦
+  · exact isKrausDirectSumMap_piMap _ fun k ↦
       rightFactorConditionalExpectation_isKrausCP
   · intro A
     apply (IsTracePreservingDirectSumMap.directSumExtension_isTracePreservingMap

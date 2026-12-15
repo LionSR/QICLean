@@ -29,9 +29,7 @@ namespace Kraus
 
 variable {ι : Type*} [Fintype ι] {D D₁ D₂ : ℕ}
 
-/-- Gauge a finite square matrix family by `S`.
-
-The corresponding MPS notation is `Kraus.gaugeTensor`. -/
+/-- Gauge a finite square matrix family by `S`. -/
 noncomputable def gaugeFamily (S : Matrix (Fin D) (Fin D) ℂ)
     (A : ι → Matrix (Fin D) (Fin D) ℂ) : ι → Matrix (Fin D) (Fin D) ℂ :=
   fun i ↦ S⁻¹ * A i * S

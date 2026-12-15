@@ -393,7 +393,7 @@ theorem exists_log_re_inner_replicaPinnedFactor_post_le
             labelEntropy (copyPerm (ManyBody.RegionConfig β Q) k))).trace.re := by
       have hpair : M Q v =
           (⟪p, Matrix.toEuclideanLin (NormedSpace.exp ((v : ℂ) • L Q)) p⟫_ℂ).re :=
-        (congrArg Complex.re (Entropy.inner_toEuclideanLin_eq_trace _ p)).symm
+        (congrArg Complex.re (Matrix.inner_toEuclideanLin_eq_trace _ p)).symm
       exact hpair.trans_le
         (re_inner_exp_labelEntropy_selectedBellPost_le β Ω X Q hXQ E hz k v)
     simpa only [S, neg_mul] using signed_moments_of_marginal_domination
@@ -432,7 +432,7 @@ theorem exists_log_re_inner_replicaPinnedFactor_post_le
     rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply, dotProduct_comm]
     exact hD.re_dotProduct_pos hpne
   apply (Real.log_le_iff_le_exp hpos).2
-  rw [Entropy.inner_toEuclideanLin_eq_trace]
+  rw [Matrix.inner_toEuclideanLin_eq_trace]
   convert hbound using 1
   rw [Real.rpow_def_of_pos (by positivity : 0 < (k : ℝ) + 2), ← Real.exp_add]
   congr 1

@@ -303,15 +303,3 @@ faithful fixed point used there.
     Cycle the last factor $K_i^\dagger$ in
     $\tr(X K_i Y K_i^\dagger)$ to the front and sum over $i$.
 \end{proof}
-
-\begin{lemma}[Positive-definite trace test]\label{lem:posSemidef_eq_zero_of_posDef_trace_mul_eq_zero}
-    \lean{Kraus.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero}
-    \leanok
-    If $A > 0$, $X \ge 0$, and $\tr(A X) = 0$, then $X = 0$.
-\end{lemma}
-
-\begin{proof}\leanok
-    The positive matrix $A^{1/2}XA^{1/2}$ has trace zero by cyclicity.
-    All its eigenvalues are nonnegative, so it vanishes. Since $A^{1/2}$
-    is invertible, $X=0$.
-\end{proof}
