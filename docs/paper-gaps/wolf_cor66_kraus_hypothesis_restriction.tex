@@ -41,18 +41,17 @@ completely positive also satisfy it.
 
 \section{The former restriction}
 
-The earlier formal result was
-\leanid{Kraus.cornerFixedPointsStarSubalgebra}, with membership
-characterization
-\leanid{Kraus.mem\_cornerFixedPointsStarSubalgebra}, in
-\path{QICLean/Channel/FixedPoint/Weighted/CornerFixedPoints.lean}. Its hypotheses are
-a Kraus family $K$ satisfying \leanid{IsTP} $K$ and a positive semidefinite
-fixed point of the induced map.
+The earlier formalization also contained completely positive specializations
+(\texttt{Kraus.cornerFixedPointsStarSubalgebra} and
+\texttt{Kraus.mem\_cornerFixedPointsStarSubalgebra}) in
+\path{QICLean/Channel/FixedPoint/Weighted/CornerFixedPoints.lean}. Their
+hypotheses were a Kraus family $K$ satisfying \leanid{Kraus.IsTP} $K$ and a
+positive semidefinite fixed point of the induced map.
 
-A Kraus representation assumes complete positivity. The earlier declarations
+A Kraus representation assumes complete positivity. Those earlier declarations
 therefore had strictly stronger hypotheses than Corollary~6.6 of
-Ref.~\cite{Wolf2012Quantum}; they remain completely positive
-specializations, not the source-facing formalization.
+Ref.~\cite{Wolf2012Quantum} and were not the source-facing formalization; they
+have since been retired in favor of the source-general construction below.
 
 The analogous former restriction for Corollary~6.7 of
 Ref.~\cite{Wolf2012Quantum} is recorded in
@@ -95,8 +94,8 @@ $*$-subalgebra under the source hypotheses.
 
 The complete-positivity restriction for Corollary~6.6 of
 Ref.~\cite{Wolf2012Quantum} is eliminated. The blueprint and numbering
-coverage now point to the source-general declaration. The Kraus declarations
-remain documented completely positive specializations.
+coverage point to the source-general declaration, and the superseded Kraus
+corner fixed-point algebra declarations have been removed.
 
 \bibliographystyle{alpha}
 \bibliography{references}

@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Channel.FixedPoint.Weighted.AbstractCornerFixedPoints
 import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
-import QICLean.Channel.FixedPoint.Weighted.WeightedCornerFixedPoints
 import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
 
 /-!
@@ -443,16 +442,16 @@ noncomputable def weightedCornerFixedPointsStarSubalgebra
         rw [Kraus.cfc_sqrt_mul_stationaryProj hrho,
           CFC.sqrt_mul_sqrt_self rho hrho.nonneg])
   { carrier := {Y : hQ.Corner |
-      T (CFC.sqrt rho * Y.1 * CFC.sqrt rho) =
-        CFC.sqrt rho * Y.1 * CFC.sqrt rho}
+      T (CFC.sqrt rho * Y.val * CFC.sqrt rho) =
+        CFC.sqrt rho * Y.val * CFC.sqrt rho}
     zero_mem' := by
       change T (CFC.sqrt rho * (0 : Mat) * CFC.sqrt rho) =
         CFC.sqrt rho * (0 : Mat) * CFC.sqrt rho
       simp
     add_mem' := by
       intro X Y hX hY
-      change T (CFC.sqrt rho * (X.1 + Y.1) * CFC.sqrt rho) =
-        CFC.sqrt rho * (X.1 + Y.1) * CFC.sqrt rho
+      change T (CFC.sqrt rho * (X.val + Y.val) * CFC.sqrt rho) =
+        CFC.sqrt rho * (X.val + Y.val) * CFC.sqrt rho
       rw [Matrix.mul_add, Matrix.add_mul, T.map_add, hX, hY]
     one_mem' := by
       change T (CFC.sqrt rho * Q * CFC.sqrt rho) =
@@ -461,13 +460,13 @@ noncomputable def weightedCornerFixedPointsStarSubalgebra
       exact hrhoFix
     mul_mem' := by
       intro X Y hX hY
-      change T (CFC.sqrt rho * (X.1 * Y.1) * CFC.sqrt rho) =
-        CFC.sqrt rho * (X.1 * Y.1) * CFC.sqrt rho
-      have hXmem : Q * X.1 * Q = X.1 := by
-        obtain ⟨hL, hR⟩ := (Subsemigroup.mem_corner_iff hQ).mp X.2
+      change T (CFC.sqrt rho * (X.val * Y.val) * CFC.sqrt rho) =
+        CFC.sqrt rho * (X.val * Y.val) * CFC.sqrt rho
+      have hXmem : Q * X.val * Q = X.val := by
+        obtain ⟨hL, hR⟩ := (Subsemigroup.mem_corner_iff hQ).mp X.property
         rw [Matrix.mul_assoc, hR, hL]
-      have hYmem : Q * Y.1 * Q = Y.1 := by
-        obtain ⟨hL, hR⟩ := (Subsemigroup.mem_corner_iff hQ).mp Y.2
+      have hYmem : Q * Y.val * Q = Y.val := by
+        obtain ⟨hL, hR⟩ := (Subsemigroup.mem_corner_iff hQ).mp Y.property
         rw [Matrix.mul_assoc, hR, hL]
       exact weightedCornerFixed_mul
         hT hTP hSchwarz hrho hrhoFix hXmem hYmem hX hY
@@ -480,10 +479,10 @@ noncomputable def weightedCornerFixedPointsStarSubalgebra
       rw [hsmul, T.map_smul, hrhoFix]
     star_mem' := by
       intro Y hY
-      change T (CFC.sqrt rho * Y.1ᴴ * CFC.sqrt rho) =
-        CFC.sqrt rho * Y.1ᴴ * CFC.sqrt rho
-      have hconj : CFC.sqrt rho * Y.1ᴴ * CFC.sqrt rho =
-          (CFC.sqrt rho * Y.1 * CFC.sqrt rho)ᴴ := by
+      change T (CFC.sqrt rho * Y.valᴴ * CFC.sqrt rho) =
+        CFC.sqrt rho * Y.valᴴ * CFC.sqrt rho
+      have hconj : CFC.sqrt rho * Y.valᴴ * CFC.sqrt rho =
+          (CFC.sqrt rho * Y.val * CFC.sqrt rho)ᴴ := by
         rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
           hSstar, Matrix.mul_assoc]
       rw [hconj, hT.map_conjTranspose, hY] }
@@ -509,8 +508,8 @@ star-subalgebra is exactly the square-root sandwich fixed-point condition. -/
         (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
     Y ∈ weightedCornerFixedPointsStarSubalgebra
       hT hTP hSchwarz hrho hrhoFix ↔
-      T (CFC.sqrt rho * Y.1 * CFC.sqrt rho) =
-        CFC.sqrt rho * Y.1 * CFC.sqrt rho :=
+      T (CFC.sqrt rho * Y.val * CFC.sqrt rho) =
+        CFC.sqrt rho * Y.val * CFC.sqrt rho :=
   Iff.rfl
 
 /-! ## Wolf Corollary 6.7: the displayed inverse-square-root set -/
@@ -656,7 +655,7 @@ theorem mem_weightedCornerFixedPointsStarSubalgebra_iff_inverseSandwich
     Y ∈ weightedCornerFixedPointsStarSubalgebra
         hT hTP hSchwarz hrho hrhoFix ↔
       ∃ X : Mat, T X = X ∧
-        Y.1 = hrho.supportInvSqrt * X * hrho.supportInvSqrt := by
+        Y.val = hrho.supportInvSqrt * X * hrho.supportInvSqrt := by
   let _ : Semiring hQ.Corner := instSemiringCorner _ hQ
   let _ : Algebra Complex hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
   let _ : Star hQ.Corner := MatrixCorner.cornerStar hQ
@@ -666,13 +665,13 @@ theorem mem_weightedCornerFixedPointsStarSubalgebra_iff_inverseSandwich
   let _ : StarModule Complex hQ.Corner :=
     MatrixCorner.cornerStarModuleComplex hQ
       (Kraus.isOrthogonalProjection_stationaryProj hrho).1.eq
-  have hYSupport : Kraus.stationaryProj hrho * Y.1 *
-      Kraus.stationaryProj hrho = Y.1 := by
-    obtain ⟨hLeft, hRight⟩ := (Subsemigroup.mem_corner_iff hQ).mp Y.2
+  have hYSupport : Kraus.stationaryProj hrho * Y.val *
+      Kraus.stationaryProj hrho = Y.val := by
+    obtain ⟨hLeft, hRight⟩ := (Subsemigroup.mem_corner_iff hQ).mp Y.property
     rw [Matrix.mul_assoc, hRight, hLeft]
   constructor
   · intro hYFixed
-    let X : Mat := CFC.sqrt rho * Y.1 * CFC.sqrt rho
+    let X : Mat := CFC.sqrt rho * Y.val * CFC.sqrt rho
     refine ⟨X, ?_, ?_⟩
     · have hYFixed' :=
         (mem_weightedCornerFixedPointsStarSubalgebra
@@ -683,8 +682,8 @@ theorem mem_weightedCornerFixedPointsStarSubalgebra_iff_inverseSandwich
     have hXSupport :=
       hT.maximalSupport_of_maximalRank hTP hrho hrhoFix hrhoMax X hXFix
     have hSandwich := sqrt_conj_supportInvSqrt_conj_eq hrho hXSupport
-    change T (CFC.sqrt rho * Y.1 * CFC.sqrt rho) =
-      CFC.sqrt rho * Y.1 * CFC.sqrt rho
+    change T (CFC.sqrt rho * Y.val * CFC.sqrt rho) =
+      CFC.sqrt rho * Y.val * CFC.sqrt rho
     rw [hYeq, hSandwich]
     exact hXFix
 
@@ -715,7 +714,7 @@ theorem wolfCorollary67
     ∃ A : StarSubalgebra Complex hQ.Corner,
       ∀ Y : hQ.Corner, Y ∈ A ↔
         ∃ X : Mat, T X = X ∧
-          Y.1 = hrho.supportInvSqrt * X * hrho.supportInvSqrt := by
+          Y.val = hrho.supportInvSqrt * X * hrho.supportInvSqrt := by
   let hQ : IsIdempotentElem (Kraus.stationaryProj hrho) :=
     (Kraus.isOrthogonalProjection_stationaryProj hrho).2
   let _ : Semiring hQ.Corner := instSemiringCorner _ hQ

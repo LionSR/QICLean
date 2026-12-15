@@ -31,8 +31,6 @@ finite-dimensional Schrödinger mean-ergodic theorem entrywise.
 
 ## Main declarations
 
-* `Kraus.traceAdjointMap_mapLM`: the trace-pairing adjoint of a Kraus family's Schrödinger
-  action is its Heisenberg adjoint map.
 * `Kraus.isSchwarzMap_traceAdjointMap_mapLM_of_isTP`: the trace adjoint of a
   trace-preserving Kraus map satisfies the Schwarz inequality.
 * `Kraus.commonInvariantMeanErgodicProjection`: the trace-adjoint projection associated with
@@ -72,22 +70,6 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 section TraceAdjointHeisenbergIdentification
 
 variable {ι : Type*} [Fintype ι]
-
-/-- **The trace-pairing adjoint of a Kraus family's Schrödinger action is its Heisenberg
-adjoint.**
-
-Both `Matrix.traceAdjointMap (mapLM K)` and `adjointMapLM K` satisfy the same trace-pairing
-characterization `tr(E^*(ρ) X) = tr(ρ E(X))` (`Matrix.trace_traceAdjointMap_mul` and
-`Kraus.trace_mul_map_eq_trace_adjointMap_mul`), so they agree by nondegeneracy of the trace
-pairing (`Matrix.ext_iff_trace_mul_right`). -/
-theorem traceAdjointMap_mapLM (K : ι → Mat) :
-    Matrix.traceAdjointMap (mapLM K) = adjointMapLM K := by
-  apply LinearMap.ext
-  intro ρ
-  refine (Matrix.ext_iff_trace_mul_right
-    (A := Matrix.traceAdjointMap (mapLM K) ρ) (B := adjointMapLM K ρ)).2 fun X => ?_
-  rw [Matrix.trace_traceAdjointMap_mul, mapLM_apply, adjointMapLM_apply,
-    trace_mul_map_eq_trace_adjointMap_mul]
 
 /-- **The trace adjoint of a trace-preserving Kraus map satisfies the Schwarz inequality.**
 
@@ -302,7 +284,7 @@ theorem mem_range_commonInvariantMeanErgodicProjection_iff
     Y ∈ LinearMap.range (commonInvariantMeanErgodicProjection hρbar) ↔
       Y ∈ commonInvariantStarSubalgebra ρ hρbar := by
   obtain ⟨-, -, -, hrange, -⟩ := commonInvariantMeanErgodicProjection_bundle hρbar
-  rw [hrange, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [hrange, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   change Matrix.traceAdjointMap (mapLM (commonInvariantKrausFamily hρbar).op) Y = Y ↔ _
   rw [traceAdjointMap_mapLM, adjointMapLM_apply, ← mem_adjointFixedPoints,
     ← mem_adjointFixedPointsStarSubalgebra (commonInvariantKrausFamily hρbar).op

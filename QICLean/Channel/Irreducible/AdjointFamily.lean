@@ -119,14 +119,7 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 conjugate-transposed family. -/
 theorem traceAdjointMap_mapLM_eq_mapLM_conjTranspose {ι : Type*} [Fintype ι] (K : ι → Mat) :
     Matrix.traceAdjointMap (mapLM K) = mapLM fun i => (K i)ᴴ := by
-  have hAdjoint : Matrix.traceAdjointMap (mapLM K) = adjointMapLM K := by
-    apply LinearMap.ext
-    intro ρ
-    refine (Matrix.ext_iff_trace_mul_right
-      (A := Matrix.traceAdjointMap (mapLM K) ρ) (B := adjointMapLM K ρ)).2 fun X => ?_
-    rw [Matrix.trace_traceAdjointMap_mul, mapLM_apply, adjointMapLM_apply,
-      trace_mul_map_eq_trace_adjointMap_mul]
-  rw [hAdjoint]
+  rw [traceAdjointMap_mapLM]
   apply LinearMap.ext
   intro X
   simp [mapLM_apply, adjointMapLM_apply, map, adjointMap]

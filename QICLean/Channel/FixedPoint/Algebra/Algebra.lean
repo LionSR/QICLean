@@ -3,6 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.Basic
 import QICLean.Channel.Schwarz.KadisonSchwarz
 
@@ -23,7 +25,7 @@ version after choosing a positive-definite invariant weight is in
   the Heisenberg-picture form of Wolf Theorem 6.12. If `adjointMap K` is
   unital (equivalently, `IsTP K`) and `map K` has a positive definite fixed
   point, then the fixed points of `adjointMap K` form a `StarSubalgebra`.
-* `commute_with_kraus_of_mem_adjointFixedPoints_of_mul_self_mem_adjointFixedPoints`:
+* `fixedPoint_commutes_kraus`:
   Wolf Theorem 6.13, first part. If `X` and `Xᴴ * X` are fixed by the adjoint
   map, then `X` commutes with every Kraus operator.
 * `krausCommutantStarSubalgebra_isGreatest_adjointFixedPointStarSubalgebras`:
@@ -39,7 +41,7 @@ open Matrix Finset Complex
 
 namespace Kraus
 
-variable {d D : ℕ} {ι : Type*} [Fintype ι]
+variable {D : ℕ} {ι : Type*} [Fintype ι]
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
@@ -92,53 +94,38 @@ theorem ks_equality_of_mem_fixedPoints
     {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : adjointMap K ρ = ρ)
     {X : Mat} (hX : X ∈ fixedPoints K) :
     map K (Xᴴ * X) = Xᴴ * X := by
+  have hS : IsSchwarzMap (mapLM K) := KadisonSchwarz.mapLM_isSchwarzMap K h_unital
+  have hρ' : Matrix.traceAdjointMap (mapLM K) ρ = ρ := by
+    rw [traceAdjointMap_mapLM, adjointMapLM_apply, hρ_fix]
+  have h := SchwarzMap.schwarz_equality_of_mem_fixedPoints (mapLM K)
+    (isPositiveMap_mapLM K) hS hρ hρ' hX
   have hXeq : map K X = X := hX
-  have hX' : map K X = (1 : ℂ) • X := by
-    simpa only [one_smul] using hXeq
-  have hKS : map K (Xᴴ * X) = (map K X)ᴴ * map K X :=
-    ks_equality_of_peripheral_eigenvector_of_fixedPoint K h_unital hρ hρ_fix X 1 hX'
-      (by simpa only using (norm_one : ‖(1 : ℂ)‖ = 1))
-  rw [hXeq] at hKS
-  exact hKS
+  rw [mapLM_apply, mapLM_apply, mapLM_apply, ← map_conjTranspose, hXeq] at h
+  exact h
 
 /-- Every fixed point lies in the multiplicative domain once the adjoint map has
     a positive definite fixed point. -/
 theorem mem_multiplicativeDomain_of_mem_fixedPoints
-    (K : Fin d → Mat) (h_unital : IsUnital K)
+    (K : ι → Mat) (h_unital : IsUnital K)
     {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : adjointMap K ρ = ρ)
     {X : Mat} (hX : X ∈ fixedPoints K) :
     X ∈ SchwarzMap.multiplicativeDomain (mapLM K) := by
-  let h_unitalKS : Kraus.IsUnital K :=
-    by simpa [IsUnital, Kraus.IsUnital] using h_unital
-  have hS : IsSchwarzMap (mapLM K) := KadisonSchwarz.mapLM_isSchwarzMap K h_unitalKS
-  rw [SchwarzMap.mem_multiplicativeDomain_iff (mapLM K) hS X]
-  have hXeq : map K X = X := hX
-  have hXstar : Xᴴ ∈ fixedPoints K := conjTranspose_mem_fixedPoints (K := K) hX
-  refine ⟨?_, ?_⟩
-  · change map K (Xᴴ * X) = map K Xᴴ * map K X
-    rw [← map_conjTranspose, hXeq]
-    exact ks_equality_of_mem_fixedPoints (K := K) h_unital hρ hρ_fix hX
-  · change map K (X * Xᴴ) = map K X * map K Xᴴ
-    rw [← map_conjTranspose, hXeq]
-    simpa using ks_equality_of_mem_fixedPoints (K := K) h_unital hρ hρ_fix (X := Xᴴ) hXstar
+  have hρ' : Matrix.traceAdjointMap (mapLM K) ρ = ρ := by
+    rw [traceAdjointMap_mapLM, adjointMapLM_apply, hρ_fix]
+  exact SchwarzMap.mem_multiplicativeDomain_of_mem_fixedPoints (mapLM K)
+    (isPositiveMap_mapLM K) (KadisonSchwarz.mapLM_isSchwarzMap K h_unital) hρ hρ' hX
 
 /-- Fixed points are closed under multiplication under the hypotheses of Wolf
-Theorem 6.12: the Kadison--Schwarz equality at a fixed point `Y` gives
-`Y Kᵢᴴ = Kᵢᴴ Y` for every Kraus operator, hence `map K (X * Y) = map K X * Y`. -/
+Theorem 6.12. -/
 theorem mul_mem_fixedPoints
     (K : ι → Mat) (h_unital : IsUnital K)
     {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : adjointMap K ρ = ρ)
     {X Y : Mat} (hX : X ∈ fixedPoints K) (hY : Y ∈ fixedPoints K) :
     X * Y ∈ fixedPoints K := by
-  have hYeq : map K Y = Y := hY
-  have h_comm := kraus_commute_of_ks_equality K h_unital Y (by
-    rw [hYeq]; exact ks_equality_of_mem_fixedPoints K h_unital hρ hρ_fix hY)
-  have key (i : ι) : K i * (X * Y) * (K i)ᴴ = K i * X * (K i)ᴴ * map K Y := by
-    rw [Matrix.mul_assoc, Matrix.mul_assoc X, h_comm i]
-    simp only [Matrix.mul_assoc]
-  change map K (X * Y) = X * Y
-  rw [map_apply K (X * Y), Finset.sum_congr rfl fun i _ => key i, ← Finset.sum_mul,
-    ← map_apply, hX, hY]
+  have hρ' : Matrix.traceAdjointMap (mapLM K) ρ = ρ := by
+    rw [traceAdjointMap_mapLM, adjointMapLM_apply, hρ_fix]
+  exact SchwarzMap.mul_mem_fixedPoints (mapLM K) (isPositiveMap_mapLM K)
+    (KadisonSchwarz.mapLM_isSchwarzMap K h_unital) hρ hρ' hX hY
 
 /-- **Kraus specialization of the algebra conclusion of Wolf Theorem 6.12** for `map K`.
 
@@ -147,32 +134,11 @@ then the fixed points of `map K` form a `StarSubalgebra`. -/
 noncomputable def fixedPointsStarSubalgebra
     (K : ι → Mat) (h_unital : IsUnital K)
     {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : adjointMap K ρ = ρ) :
-    StarSubalgebra ℂ Mat where
-  carrier := fixedPoints K
-  zero_mem' := by
-    change map K (0 : Mat) = 0
-    simp [map]
-  add_mem' := by
-    intro X Y hX hY
-    have hXeq : map K X = X := hX
-    have hYeq : map K Y = Y := hY
-    change map K (X + Y) = X + Y
-    rw [map_add, hXeq, hYeq]
-  one_mem' := by
-    change map K (1 : Mat) = 1
-    exact map_one_of_isUnital K h_unital
-  mul_mem' := by
-    intro X Y hX hY
-    exact mul_mem_fixedPoints (K := K) h_unital hρ hρ_fix hX hY
-  algebraMap_mem' := by
-    intro μ
-    have hμ : map K (μ • (1 : Mat)) = μ • (1 : Mat) := by
-      rw [map_smul, map_one_of_isUnital K h_unital]
-    simpa [fixedPoints, Algebra.algebraMap_eq_smul_one] using hμ
-  star_mem' := by
-    intro X hX
-    change Xᴴ ∈ fixedPoints K
-    exact conjTranspose_mem_fixedPoints (K := K) hX
+    StarSubalgebra ℂ Mat :=
+  SchwarzMap.fixedPointsStarSubalgebra (mapLM K) (isPositiveMap_mapLM K)
+    (by rw [mapLM_apply, map_one_of_isUnital K h_unital])
+    (KadisonSchwarz.mapLM_isSchwarzMap K h_unital) hρ
+    (by rw [traceAdjointMap_mapLM, adjointMapLM_apply, hρ_fix])
 
 @[simp] theorem mem_fixedPointsStarSubalgebra
     (K : ι → Mat) (h_unital : IsUnital K)
@@ -226,23 +192,6 @@ noncomputable def adjointFixedPointsStarSubalgebra
 end AdjointFixedPoints
 
 section Wolf612613
-
-/-- **Wolf Theorem 6.12** with the prompt's naming convention.
-
-Here `adjointMap K` is the Heisenberg-picture map `T*`, while `map K` is its
-Schrödinger adjoint `T`. Under a positive-definite fixed point of `T`, every
-fixed point of `T*` lies in the multiplicative domain of the Kraus family
-`fun i ↦ (K i)ᴴ` representing `T*`. -/
-theorem fixedPoints_in_multiplicativeDomain
-    (K : Fin d → Mat) (h_tp : IsTP K)
-    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : map K ρ = ρ)
-    {X : Mat} (hX : X ∈ adjointFixedPoints K) :
-    X ∈ SchwarzMap.multiplicativeDomain (mapLM (fun i => (K i)ᴴ)) := by
-  have h_unital : IsUnital (fun i => (K i)ᴴ) :=
-    by simpa [IsUnital, IsTP] using h_tp
-  exact mem_multiplicativeDomain_of_mem_fixedPoints (K := fun i => (K i)ᴴ) h_unital hρ
-    (by simpa [adjointMap, map] using hρ_fix)
-    (by simpa [fixedPoints, adjointFixedPoints, map, adjointMap] using hX)
 
 /-- **Wolf Theorem 6.12** stated as a `*`-subalgebra, with the prompt's naming
 convention. -/
@@ -302,17 +251,6 @@ omit [Fintype ι] in
       ∀ i : ι, X * K i = K i * X ∧ X * (K i)ᴴ = (K i)ᴴ * X :=
   Iff.rfl
 
-/-- **Wolf Theorem 6.13**, first commutant inclusion.
-
-If `adjointMap K` is unital and both `X` and `Xᴴ * X` are fixed by it, then
-`X` commutes with every Kraus operator `K i`. -/
-theorem commute_with_kraus_of_mem_adjointFixedPoints_of_mul_self_mem_adjointFixedPoints
-    (K : ι → Mat) (h_tp : IsTP K) {X : Mat}
-    (hX : X ∈ adjointFixedPoints K)
-    (hXX : Xᴴ * X ∈ adjointFixedPoints K) :
-    ∀ i : ι, X * K i = K i * X :=
-  fixedPoint_commutes_kraus (K := K) h_tp hX hXX
-
 /-- If `X` and `X * Xᴴ` are fixed by the adjoint map, then `X` commutes with the
 adjoints of the Kraus operators. -/
 theorem commute_with_krausAdjoint_of_mem_adjointFixedPoints_of_self_mul_mem_adjointFixedPoints
@@ -323,7 +261,7 @@ theorem commute_with_krausAdjoint_of_mem_adjointFixedPoints_of_self_mul_mem_adjo
   have hXstar : Xᴴ ∈ adjointFixedPoints K :=
     conjTranspose_mem_adjointFixedPoints (K := K) hX
   have h_comm_star : ∀ i : ι, Xᴴ * K i = K i * Xᴴ :=
-    commute_with_kraus_of_mem_adjointFixedPoints_of_mul_self_mem_adjointFixedPoints
+    fixedPoint_commutes_kraus
       (K := K) h_tp (X := Xᴴ) hXstar (by simpa [adjointFixedPoints] using hXX)
   intro i
   have h := congrArg Matrix.conjTranspose (h_comm_star i)
@@ -420,7 +358,7 @@ theorem le_krausCommutantStarSubalgebra_of_le_adjointFixedPoints
   intro i
   constructor
   · exact
-      commute_with_kraus_of_mem_adjointFixedPoints_of_mul_self_mem_adjointFixedPoints
+      fixedPoint_commutes_kraus
         (K := K) h_tp (hS hX) (hS (S.mul_mem (S.star_mem' hX) hX)) i
   · exact
       commute_with_krausAdjoint_of_mem_adjointFixedPoints_of_self_mul_mem_adjointFixedPoints

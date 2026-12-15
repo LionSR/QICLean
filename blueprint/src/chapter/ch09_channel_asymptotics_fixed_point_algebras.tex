@@ -19,19 +19,24 @@
 
 \begin{theorem}[Fixed points lie in the multiplicative domain]
     \label{thm:fixedPoints_in_multiplicativeDomain}
-    \lean{Kraus.fixedPoints_in_multiplicativeDomain}
+    \lean{SchwarzMap.mem_multiplicativeDomain_of_mem_fixedPoints}
     \leanok
-    \uses{def:kraus_fixed_points, def:kraus_adjoint_map, def:tp_kraus,
+    \uses{def:abstract_fixed_points, def:abstract_schwarz_inequality,
         def:abstract_one_sided_multiplicative_domains}
-    Let $E$ be a trace-preserving Kraus map whose Schr{\"o}dinger-picture map has a
-    positive definite fixed point $\rho>0$.
-    Then every adjoint fixed point belongs to the multiplicative domain of the
-    adjoint Kraus family.
+    Let $E:\MN{D}\to\MN{D}$ be a positive linear map satisfying the Schwarz
+    inequality whose trace-pairing adjoint $E^*$ has a positive definite fixed
+    point $\rho>0$.
+    Then every fixed point of $E$ belongs to the multiplicative domain of $E$.
 \end{theorem}
 
 \begin{proof}\leanok
-    The Kadison--Schwarz equality for fixed points forces both one-sided
-    multiplicative identities, so the fixed point lies in the full
+    \uses{lem:posDef_weighted_trace_faithful, thm:abstract_md_characterization}
+    Positivity gives $E(X^\dagger)=E(X)^\dagger$ for every fixed point $X$.
+    The trace-pairing identity with $E^*(\rho)=\rho$ shows that the
+    non-negative Schwarz gaps for both $X$ and $X^\dagger$ have zero
+    $\rho$-weighted trace and therefore vanish by
+    Lemma~\ref{lem:posDef_weighted_trace_faithful}, so
+    Theorem~\ref{thm:abstract_md_characterization} places $X$ in the
     multiplicative domain.
 \end{proof}
 
@@ -131,9 +136,9 @@
 \end{remark}
 
 \begin{remark}\leanok
-    Theorem~\ref{thm:fixedPoints_in_multiplicativeDomain} is the
-    trace-preserving Heisenberg-picture counterpart of the same
-    multiplicative-domain argument.
+    In the trace-preserving Heisenberg picture, applying
+    Theorem~\ref{thm:fixedPoints_in_multiplicativeDomain} to the unital
+    adjoint map places every adjoint fixed point in its multiplicative domain.
 \end{remark}
 
 \begin{theorem}[Projected elements lie in the multiplicative domain]

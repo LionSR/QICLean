@@ -14,6 +14,3 @@ import QICLean.Channel.FixedPoint.Weighted.CanonicalGauge
 import QICLean.Channel.FixedPoint.Weighted.CornerAlgebra
 import QICLean.Channel.FixedPoint.Weighted.CornerBlockForm
 import QICLean.Channel.FixedPoint.Weighted.CornerFixedPoints
-import QICLean.Channel.FixedPoint.Weighted.MaximalRank
-import QICLean.Channel.FixedPoint.Weighted.WeightedCornerFixedPoints
-import QICLean.Channel.FixedPoint.Weighted.WeightedFixedPoints

@@ -253,20 +253,6 @@ variable {D : Nat}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) Complex
 
-private theorem rank_stationaryProj {rho : Mat} (hrho : rho.PosSemidef) :
-    (Kraus.stationaryProj hrho).rank = rho.rank := by
-  have hrankRe :=
-    (Kraus.isOrthogonalProjection_stationaryProj hrho).1.rank_eq_trace_re_of_idem
-      (Kraus.isOrthogonalProjection_stationaryProj hrho).2
-  have htrace : (Kraus.stationaryProj hrho).trace = (rho.rank : Complex) := by
-    simpa [Kraus.stationaryProj] using hrho.supportProj_trace
-  rw [htrace] at hrankRe
-  exact_mod_cast hrankRe
-
-private theorem trace_stationaryProj {rho : Mat} (hrho : rho.PosSemidef) :
-    (Kraus.stationaryProj hrho).trace = (rho.rank : Complex) := by
-  simpa [Kraus.stationaryProj] using hrho.supportProj_trace
-
 /-- The support of every maximum-rank stationary density matrix carries the
 entire fixed-point space of a positive trace-preserving map.
 
@@ -374,7 +360,7 @@ theorem maximalSupport_of_maximalRank
         rho.rank = (Q0 * rho * Q0).rank := by rw [hQ0rhoQ0]
         _ ≤ (Q0 * rho).rank := Matrix.rank_mul_le_left _ _
         _ ≤ Q0.rank := Matrix.rank_mul_le_left _ _
-        _ = rho0.rank := rank_stationaryProj hrho0
+        _ = rho0.rank := Kraus.rank_stationaryProj hrho0
     have hrankEq : rho.rank = rho0.rank :=
       le_antisymm hrankUpper hrankLower
     have hrhoQ0 : rho * Q0 = rho := by
@@ -405,7 +391,7 @@ theorem maximalSupport_of_maximalRank
       rw [hRstar, hR, Matrix.trace_sub,
         show Q0 = Kraus.stationaryProj hrho0 from rfl,
         show P = Kraus.stationaryProj hrho from rfl,
-        trace_stationaryProj hrho0, trace_stationaryProj hrho,
+        Kraus.trace_stationaryProj hrho0, Kraus.trace_stationaryProj hrho,
         hrankEq, sub_self]
     have hPeq : P = Q0 := by
       have h := Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp hRtrace
