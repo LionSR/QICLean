@@ -50,7 +50,7 @@ definite. This is Wolf, Theorem 6.8(4). -/
 def HasPosDefChoiFrom [Fintype ι]
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (q : ℕ) : Prop :=
   ∀ m, q ≤ m →
-    (ChoiJamiolkowski.choiMatrix ((mapLM K) ^ m)).PosDef
+    (ChoiRectangular.choiMatrix ((mapLM K) ^ m)).PosDef
 
 /-- Eventual full vector spread is equivalent to Wolf's explicit existence of
 a threshold `n` after which all lengths have full vector spread. -/
@@ -81,7 +81,7 @@ Wolf's explicit existence of a threshold `q` valid at every later iterate. -/
 theorem eventually_choiMatrix_mapLM_pow_posDef_iff_exists_hasPosDefChoiFrom [Fintype ι]
     (K : ι → Matrix (Fin D) (Fin D) ℂ) :
     (∀ᶠ m : ℕ in Filter.atTop,
-      (ChoiJamiolkowski.choiMatrix ((mapLM K) ^ m)).PosDef) ↔
+      (ChoiRectangular.choiMatrix ((mapLM K) ^ m)).PosDef) ↔
       ∃ q, HasPosDefChoiFrom K q := by
   constructor
   · intro h
@@ -98,7 +98,7 @@ theorem eventually_choiMatrix_mapLM_pow_posDef_of_isIrreducibleMap_of_isPrimitiv
     (hIrr : IsIrreducibleMap (mapLM K))
     (hPrim : IsPrimitive (mapLM K)) :
     ∀ᶠ m : ℕ in Filter.atTop,
-      (ChoiJamiolkowski.choiMatrix ((mapLM K) ^ m)).PosDef :=
+      (ChoiRectangular.choiMatrix ((mapLM K) ^ m)).PosDef :=
   (eventually_choiMatrix_mapLM_pow_posDef_iff_isNormal K).2
     (isNormal_of_isIrreducibleMap_of_isPrimitive K hTP hIrr hPrim)
 

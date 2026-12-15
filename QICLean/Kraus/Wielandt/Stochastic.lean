@@ -58,12 +58,12 @@ is diagonal, with entry `(a^(n+1))ᵢⱼ/D` at output-input pair `(i,j)`.
 Source: arXiv:0909.5347, Proposition 2, lines 478–494. -/
 theorem stochasticFamily_choiMatrix_pow_succ (a : Matrix (Fin D) (Fin D) ℝ)
     (ha : ∀ i j, 0 ≤ a i j) (n : ℕ) :
-    ChoiJamiolkowski.choiMatrix ((mapLM (stochasticFamily a)) ^ (n + 1)) =
+    ChoiRectangular.choiMatrix ((mapLM (stochasticFamily a)) ^ (n + 1)) =
       Matrix.diagonal (fun p : Fin D × Fin D ↦ ((a ^ (n + 1)) p.1 p.2 : ℂ) / D) := by
   ext p q
   rcases p with ⟨i, j⟩
   rcases q with ⟨k, l⟩
-  rw [ChoiJamiolkowski.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
+  rw [ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
     MaximallyEntangled.omegaCoeff_eq_inv (NeZero.pos D),
     stochasticFamily_mapLM_pow_succ a ha]
   by_cases hik : i = k <;> by_cases hjl : j = l

@@ -85,7 +85,7 @@ finite Kraus-map iterate is positive definite exactly when the Kraus words of
 that length span the full matrix algebra. -/
 theorem choiMatrix_mapLM_pow_posDef_iff_wordSpan_eq_top
     [Fintype ι] [NeZero D] (K : ι → Matrix (Fin D) (Fin D) ℂ) (m : ℕ) :
-    (ChoiJamiolkowski.choiMatrix ((mapLM K) ^ m)).PosDef ↔
+    (ChoiRectangular.choiMatrix ((mapLM K) ^ m)).PosDef ↔
       wordSpan K m = ⊤ := by
   classical
   let wordEquiv := Fintype.equivFin (Fin m → ι)
@@ -96,7 +96,6 @@ theorem choiMatrix_mapLM_pow_posDef_iff_wordSpan_eq_top
     intro X
     rw [mapLM_pow_apply]
     exact Fintype.sum_equiv wordEquiv _ _ fun σ => by simp [W]
-  rw [← ChoiRectangular.choiMatrix_eq_choiJamiolkowski]
   rw [Channel.choiMatrix_eq_sum_vecMulVec_of_kraus W ((mapLM K) ^ m) hW]
   rw [Matrix.posDef_sum_vecMulVec_iff_span_eq_top]
   have hrange :
@@ -123,7 +122,7 @@ large iterates are positive definite, that is, exactly when it is normal. -/
 theorem eventually_choiMatrix_mapLM_pow_posDef_iff_isNormal
     [Fintype ι] [NeZero D] (K : ι → Matrix (Fin D) (Fin D) ℂ) :
     (∀ᶠ m : ℕ in Filter.atTop,
-      (ChoiJamiolkowski.choiMatrix ((mapLM K) ^ m)).PosDef) ↔
+      (ChoiRectangular.choiMatrix ((mapLM K) ^ m)).PosDef) ↔
       IsNormal K := by
   rw [isNormal_iff_eventually_isNBlkInjective]
   constructor
@@ -139,7 +138,7 @@ Kraus-map Choi matrices gives eventual full vector spread. -/
 theorem hasEventuallyFullVectorSpread_of_eventually_choiMatrix_mapLM_pow_posDef
     [Fintype ι] [NeZero D] (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (hK : ∀ᶠ m : ℕ in Filter.atTop,
-      (ChoiJamiolkowski.choiMatrix ((mapLM K) ^ m)).PosDef) :
+      (ChoiRectangular.choiMatrix ((mapLM K) ^ m)).PosDef) :
     HasEventuallyFullVectorSpread K :=
   hasEventuallyFullVectorSpread_of_isNormal K
     ((eventually_choiMatrix_mapLM_pow_posDef_iff_isNormal K).mp hK)

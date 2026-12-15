@@ -108,15 +108,15 @@ theorem choiRank_le_comp_of_unital {D : ℕ}
     have hright : ChoiRectangular.choiMatrix (F ∘ₗ G) = 0 := Subsingleton.elim _ _
     simp [choiRank, hleft, hright]
   let : NeZero D := ⟨hD⟩
-  have hGChoi : (ChoiJamiolkowski.choiMatrix G).PosSemidef :=
+  have hGChoi : (ChoiRectangular.choiMatrix G).PosSemidef :=
     (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef (T := G)).mp hG
   have hFCPTP : IsKrausCPTP F :=
     isKrausCPTP_of_isKrausCP_trace_preserving hF.cp hF.tp
   have hAmp := Matrix.tensorMapIdLM_isKrausCPTP (δ := Fin D) hFCPTP
   have hRank := Matrix.rank_le_rank_map_of_unital_tracePreserving
     hAmp.isKrausCP.isPositiveMap hAmp.trace_map (tensorMapIdLM_one hOne) hGChoi
-  change (ChoiJamiolkowski.choiMatrix G).rank ≤
-    (ChoiJamiolkowski.choiMatrix (F ∘ₗ G)).rank
+  change (ChoiRectangular.choiMatrix G).rank ≤
+    (ChoiRectangular.choiMatrix (F ∘ₗ G)).rank
   exact hRank
 
 /-- Every unital channel has Choi rank at most that of each positive

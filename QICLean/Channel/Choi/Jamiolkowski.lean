@@ -14,13 +14,13 @@ equivalences of the Choi–Jamiolkowski correspondence (Wolf Eq. (2.1): `τ = (T
 
 ## Main definitions
 
-* `ChoiJamiolkowski.choiMatrix T`: the Choi matrix `τ = (T ⊗ id)(|Ω⟩⟨Ω|)` for a
-  linear map `T : M_D(ℂ) → M_D(ℂ)`
+* `ChoiJamiolkowski.projectedChoiMatrix`: the projected Choi matrix
+  `(𝟙 - |Ω⟩⟨Ω|) τ (𝟙 - |Ω⟩⟨Ω|)` for a square linear map `T : M_D(ℂ) → M_D(ℂ)`
 
 ## Main results (Wolf Proposition 2.1 & Proposition 2.2)
 
-The general rectangular Choi correspondence lives in `ChoiRectangular`
-(`QICLean/Channel/Choi/Rectangular.lean`). This module provides the square
+The general rectangular Choi correspondence (`ChoiRectangular.choiMatrix`) lives in
+`QICLean/Channel/Choi/Rectangular.lean`. This module provides the square
 `projectedChoiMatrix`, `ChoiJamiolkowski.choiMatrix_id`, the Choi matrix of
 transposition (`choiMatrix_transposeLinearMapComplex_eq_swap`), and the
 rectangular CP decomposition (`ChoiRectangular.exists_four_isKrausCP_complexCombination`,
@@ -49,9 +49,11 @@ open Matrix Finset BigOperators
 
 namespace ChoiJamiolkowski
 
+open ChoiRectangular (choiMatrix choiMatrix_apply choiMatrix_add choiMatrix_smul choiMatrix_neg)
+
 variable {D : ℕ}
 
-/-! ### The Choi matrix -/
+/-! ### The projected Choi matrix -/
 
 /-- The projected Choi matrix `P τ P` with `P = 𝟙 - |Ω⟩⟨Ω|`. -/
 noncomputable def projectedChoiMatrix
@@ -65,31 +67,6 @@ noncomputable def projectedChoiMatrix
 def IsProjectedChoiPosSemidef
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) : Prop :=
   (projectedChoiMatrix T).PosSemidef
-
-/-- Elementwise formula: `τ (i₁,i₂) (j₁,j₂) = T(|i₂⟩⟨j₂|/D)_{i₁,j₁}`. -/
-theorem choiMatrix_apply
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (i₁ i₂ j₁ j₂ : Fin D) :
-    choiMatrix T (i₁, i₂) (j₁, j₂) =
-      (T (Matrix.bipartiteSlice (Matrix.omegaProj D) i₂ j₂)) i₁ j₁ :=
-  ChoiRectangular.choiMatrix_apply T i₁ j₁ i₂ j₂
-
-@[simp] theorem choiMatrix_add
-    (T S : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
-    choiMatrix (T + S) = choiMatrix T + choiMatrix S :=
-  (ChoiRectangular.choiMatrixLinearMap (d := D) (d' := D)).map_add T S
-
-@[simp] theorem choiMatrix_smul
-    (c : ℂ)
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
-    choiMatrix (c • T) = c • choiMatrix T :=
-  (ChoiRectangular.choiMatrixLinearMap (d := D) (d' := D)).map_smul c T
-
-@[simp] theorem choiMatrix_neg
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
-    choiMatrix (-T) = -choiMatrix T := by
-  rw [← neg_one_smul ℂ T, choiMatrix_smul]
-  exact neg_one_smul ℂ (choiMatrix T)
 
 @[simp] theorem projectedChoiMatrix_add
     (T S : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :

@@ -574,7 +574,7 @@ factor). -/
 
 /-- **Wolf's reduction criterion (eq. (3.18)), left form, general bipartite system.**
 A bipartite state `ρ` on `ℂ^d ⊗ ℂ^{d'}` of Schmidt number at most `n` (with
-`1 ≤ n < d`) satisfies `n • (1 ⊗ ρ₂) ≥ ρ`, where `ρ₂ = traceLeft ρ` is the reduced
+`1 ≤ n < d`) satisfies `n • (1 ⊗ ρ₂) ≥ ρ`, where `ρ₂ = partialTraceLeft ρ` is the reduced
 density on the second factor.  No relation is imposed between the two tensor factors.
 
 This is Wolf's full two-step argument over a general bipartite system: the
@@ -586,7 +586,7 @@ restriction `d = d'` of `reductionCriterion_left_of_hasSchmidtNumberLE` is remov
 theorem reductionCriterion_left_of_hasSchmidtNumberLE_general [NeZero d] [NeZero d']
     {n : ℕ} (hn1 : 1 ≤ n) (hnd : n < d)
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : HasSchmidtNumberLE n ρ) :
-    ρ ≤ (n : ℂ) • ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ traceLeft ρ) := by
+    ρ ≤ (n : ℂ) • ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ partialTraceLeft ρ) := by
   -- `T_n` on the first factor is `n`-positive (Wolf eq. (3.11)).
   have hTpos : IsNPositiveMap n (tEta d (n : ℝ)) :=
     (isNPositiveMap_tEta_iff (by positivity) hn1 hnd).mpr (le_refl _)
@@ -594,7 +594,7 @@ theorem reductionCriterion_left_of_hasSchmidtNumberLE_general [NeZero d] [NeZero
 
 /-- **Wolf's reduction criterion (eq. (3.18)), right form, general bipartite system.**
 A bipartite state `ρ` on `ℂ^d ⊗ ℂ^{d'}` of Schmidt number at most `n` (with
-`1 ≤ n < d'`) satisfies `n • (ρ₁ ⊗ 1) ≥ ρ`, where `ρ₁ = traceRight ρ` is the reduced
+`1 ≤ n < d'`) satisfies `n • (ρ₁ ⊗ 1) ≥ ρ`, where `ρ₁ = partialTraceRight ρ` is the reduced
 density on the first factor.  No relation is imposed between the two tensor factors.
 
 The factor swap `ρ.submatrix Prod.swap Prod.swap` on `ℂ^{d'} ⊗ ℂ^d` again has Schmidt
@@ -608,7 +608,7 @@ of `reductionCriterion_right_of_hasSchmidtNumberLE` is removed. -/
 theorem reductionCriterion_right_of_hasSchmidtNumberLE_general [NeZero d] [NeZero d']
     {n : ℕ} (hn1 : 1 ≤ n) (hnd' : n < d')
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : HasSchmidtNumberLE n ρ) :
-    ρ ≤ (n : ℂ) • (traceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ)) := by
+    ρ ≤ (n : ℂ) • (partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ)) := by
   classical
   -- The factor swap of `ρ` again has Schmidt number at most `n`.
   have hswap : HasSchmidtNumberLE n (ρ.submatrix Prod.swap Prod.swap) := by

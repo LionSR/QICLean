@@ -106,12 +106,12 @@ theorem environmentEffectMap_eq_traceRight
     (V : Matrix (Fin d' × Fin r) (Fin d) ℂ)
     (P : Matrix (Fin r) (Fin r) ℂ) (X : Matrix (Fin d) (Fin d) ℂ) :
     environmentEffectMap V P X =
-      Matrix.traceRight
+      Matrix.partialTraceRight
         (Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) P *
           (V * X * Vᴴ)) := by
   classical
   ext a b
-  simp only [environmentEffectMap_apply, Matrix.traceRight_apply, Matrix.mul_apply,
+  simp only [environmentEffectMap_apply, Matrix.partialTraceRight_apply, Matrix.mul_apply,
     Matrix.kroneckerMap_apply, Matrix.one_apply, Matrix.conjTranspose_apply]
   simp_rw [Fintype.sum_prod_type]
   simp only [ite_mul, one_mul, zero_mul]
@@ -212,10 +212,10 @@ map. -/
 theorem environmentEffectMap_one
     (V : Matrix (Fin d' × Fin r) (Fin d) ℂ) (X : Matrix (Fin d) (Fin d) ℂ) :
     environmentEffectMap V (1 : Matrix (Fin r) (Fin r) ℂ) X =
-      Matrix.traceRight (V * X * Vᴴ) := by
+      Matrix.partialTraceRight (V * X * Vᴴ) := by
   rw [environmentEffectMap_eq_traceRight]
   ext a b
-  simp [Matrix.traceRight_apply, Matrix.mul_apply]
+  simp [Matrix.partialTraceRight_apply, Matrix.mul_apply]
 
 /-- Swap the row factors of a joint matrix from `environment ⊗ output`
 to `output ⊗ environment`. -/
@@ -343,7 +343,7 @@ theorem exists_environment_povm_of_sum_eq_stinespring [NeZero d]
     (hTᵢ : ∀ i, IsKrausCP (Tᵢ i))
     (hsum : ∑ i, Tᵢ i = T)
     (V : Matrix (Fin d' × Fin r) (Fin d) ℂ)
-    (hV : ∀ X, T X = Matrix.traceRight (V * X * Vᴴ)) :
+    (hV : ∀ X, T X = Matrix.partialTraceRight (V * X * Vᴴ)) :
     ∃ P : POVM r n,
       (∀ i X, Tᵢ i X = environmentEffectMap V (P.ops i) X) ∧
       (∀ i, Channel.choiRank (Tᵢ i) ≤ (P.ops i).rank) := by
@@ -439,14 +439,14 @@ theorem exists_environment_povm_of_sum_eq_openSystem [NeZero d]
   classical
   let V := openSystemStinespringV U φ
   have hV : ∀ ρ : Matrix (Fin d) (Fin d) ℂ,
-      T ρ = Matrix.traceRight (V * ρ * Vᴴ) := by
+      T ρ = Matrix.partialTraceRight (V * ρ * Vᴴ) := by
     intro ρ
     calc
       T ρ = Matrix.partialTraceLeft (U * openSystemInput φ ρ * Uᴴ) := hopen ρ
       _ = environmentEffectMap V (1 : Matrix (Fin (d * d')) (Fin (d * d')) ℂ) ρ := by
         rw [environmentEffectMap_openSystem]
         simp
-      _ = Matrix.traceRight (V * ρ * Vᴴ) := environmentEffectMap_one V ρ
+      _ = Matrix.partialTraceRight (V * ρ * Vᴴ) := environmentEffectMap_one V ρ
   obtain ⟨P, hrealize, hrank⟩ :=
     exists_environment_povm_of_sum_eq_stinespring T Tᵢ hT hTP hTᵢ hsum V hV
   refine ⟨P, ?_, hrank⟩

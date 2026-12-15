@@ -103,14 +103,14 @@ theorem channelMatrix_apply (T : MatrixEnd d) (i₁ i₂ j₁ j₂ : Fin d) (u v
 /-- The entries of the Choi–Jamiolkowski operator on matrix units:
 `τ_{(i₁,i₂),(j₁,j₂)} = (1/d) T(E_{i₂ j₂})_{i₁ j₁}`. -/
 theorem choiMatrix_apply_single (T : MatrixEnd d) (i₁ i₂ j₁ j₂ : Fin d) :
-    ChoiJamiolkowski.choiMatrix T (i₁, i₂) (j₁, j₂) =
+    ChoiRectangular.choiMatrix T (i₁, i₂) (j₁, j₂) =
       (1 / (d : ℂ)) * T (Matrix.single i₂ j₂ (1 : ℂ)) i₁ j₁ := by
   have hd : 0 < d := Fin.pos i₁
   have hsingle : Matrix.single i₂ j₂ ((1 : ℂ) / (d : ℂ)) =
       ((1 : ℂ) / (d : ℂ)) • Matrix.single i₂ j₂ (1 : ℂ) := by
     ext a b
     simp [Matrix.single_apply]
-  rw [ChoiJamiolkowski.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
+  rw [ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
     MaximallyEntangled.omegaCoeff_eq_inv hd, hsingle, map_smul]
   simp
 
@@ -119,7 +119,7 @@ basis is `d` times the reshuffling of the Choi–Jamiolkowski operator:
 `A_{(i₁,i₂),(j₁,j₂)} = d · τ_{(i₁,j₁),(i₂,j₂)}`. -/
 theorem channelMatrix_apply_eq_choiMatrix (T : MatrixEnd d) (i₁ i₂ j₁ j₂ : Fin d) (u v : Unit) :
     channelMatrix T (i₁, i₂, u) (j₁, j₂, v) =
-      (d : ℂ) * ChoiJamiolkowski.choiMatrix T (i₁, j₁) (i₂, j₂) := by
+      (d : ℂ) * ChoiRectangular.choiMatrix T (i₁, j₁) (i₂, j₂) := by
   have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Fin.pos i₁).ne'
   rw [channelMatrix_apply, choiMatrix_apply_single, ← mul_assoc,
     mul_one_div, div_self hd, one_mul]
@@ -131,7 +131,7 @@ section Purity
 /-- The **purity** `tr[τ† τ]` of the Choi–Jamiolkowski operator `τ` of a linear
 map `T : M_d(ℂ) → M_d(ℂ)`. Wolf §6, line 531. -/
 noncomputable def choiPurity (T : MatrixEnd d) : ℝ :=
-  ((ChoiJamiolkowski.choiMatrix T)ᴴ * ChoiJamiolkowski.choiMatrix T).trace.re
+  ((ChoiRectangular.choiMatrix T)ᴴ * ChoiRectangular.choiMatrix T).trace.re
 
 theorem choiPurity_nonneg (T : MatrixEnd d) : 0 ≤ choiPurity T := by
   rw [choiPurity, Matrix.trace_conjTranspose_mul_self_re_eq_sum_norm_sq]
@@ -141,7 +141,7 @@ theorem choiPurity_nonneg (T : MatrixEnd d) : 0 ≤ choiPurity T := by
 theorem choiPurity_eq_sum (T : MatrixEnd d) :
     choiPurity T =
       ∑ i₁ : Fin d, ∑ j₁ : Fin d, ∑ i₂ : Fin d, ∑ j₂ : Fin d,
-        ‖ChoiJamiolkowski.choiMatrix T (i₁, j₁) (i₂, j₂)‖ ^ 2 := by
+        ‖ChoiRectangular.choiMatrix T (i₁, j₁) (i₂, j₂)‖ ^ 2 := by
   rw [choiPurity, Matrix.trace_conjTranspose_mul_self_re_eq_sum_norm_sq, Finset.sum_comm]
   simp [Fintype.sum_prod_type]
 

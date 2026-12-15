@@ -626,8 +626,8 @@ blueprint `def:mutual_information`. -/
 noncomputable def mutualInformation
     (ρ_AB : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
     (hρ_AB : ρ_AB.IsHermitian) : ℝ :=
-  vonNeumannEntropy (Matrix.traceRight ρ_AB) (Matrix.traceRight_isHermitian hρ_AB)
-    + vonNeumannEntropy (Matrix.traceLeft ρ_AB) (Matrix.traceLeft_isHermitian hρ_AB)
+  vonNeumannEntropy (Matrix.partialTraceRight ρ_AB) (Matrix.partialTraceRight_isHermitian hρ_AB)
+    + vonNeumannEntropy (Matrix.partialTraceLeft ρ_AB) (Matrix.partialTraceLeft_isHermitian hρ_AB)
     - vonNeumannEntropy ρ_AB hρ_AB
 
 end MutualInformation

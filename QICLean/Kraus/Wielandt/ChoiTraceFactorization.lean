@@ -25,6 +25,8 @@ open scoped Matrix Kronecker ComplexOrder
 
 namespace ChoiJamiolkowski
 
+open ChoiRectangular (choiMatrix choiMatrix_apply)
+
 /-- The normalized Choi matrix of a trace-factorized map is the tensor product
 of its output matrix and the transpose of its input matrix, divided by the
 matrix dimension. No positivity hypothesis is needed. -/

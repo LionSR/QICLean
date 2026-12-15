@@ -21,8 +21,7 @@ The results are stated for rectangular Kraus operators
 `Kⱼ : Matrix (Fin d') (Fin d) ℂ`, i.e. for maps `T : M_d(ℂ) → M_{d'}(ℂ)`
 between matrix algebras of possibly different dimensions, using the
 rectangular Choi matrix `ChoiRectangular.choiMatrix`; the square development
-is the specialization `d = d'` (where `ChoiRectangular.choiMatrix` is
-definitionally `ChoiJamiolkowski.choiMatrix`).
+is the specialization `d = d'`.
 
 ## Main definitions
 
@@ -79,9 +78,7 @@ def HasKrausRankLE
 
 /-- The **Kraus rank** (Choi rank) of a linear map between matrix algebras is
 the rank of its Choi matrix (Wolf, Theorem 2.1, footnote: `r = rank(τ)`, to
-be distinguished from the rank of `T` as a linear map). At `d = d'` this is
-definitionally the rank of the square Choi matrix
-`ChoiJamiolkowski.choiMatrix`. -/
+be distinguished from the rank of `T` as a linear map). -/
 noncomputable def choiRank
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) : ℕ :=
   (ChoiRectangular.choiMatrix T).rank
@@ -188,14 +185,13 @@ products of the vectorized Kraus operators. This specializes
 `choiMatrix_eq_sum_vecMulVec_of_kraus` without changing its output-input orientation. -/
 theorem choiMatrix_mapLM_eq_sum_vecMulVec {r D : ℕ}
     (K : Fin r → Matrix (Fin D) (Fin D) ℂ) :
-    ChoiJamiolkowski.choiMatrix (Kraus.mapLM K) =
+    ChoiRectangular.choiMatrix (Kraus.mapLM K) =
       ∑ j : Fin r,
         Matrix.vecMulVec
           (fun p : Fin D × Fin D => ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) * K j p.1 p.2)
           (star fun p : Fin D × Fin D =>
-            ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) * K j p.1 p.2) := by
-  rw [← ChoiRectangular.choiMatrix_eq_choiJamiolkowski]
-  exact choiMatrix_eq_sum_vecMulVec_of_kraus K (Kraus.mapLM K) fun X => by
+            ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) * K j p.1 p.2) :=
+  choiMatrix_eq_sum_vecMulVec_of_kraus K (Kraus.mapLM K) fun X => by
     rw [Kraus.mapLM_apply, Kraus.map_apply]
 
 /-- A Choi-matrix decomposition into rank-one outer products yields a Kraus

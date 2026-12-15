@@ -60,8 +60,7 @@ of Wolf Chapter 2, Proposition 2.1 (Choi–Jamiolkowski representation of maps),
 The TNLean predicate `IsKrausCP` (existence of a rectangular Kraus
 representation) is used as the complete-positivity notion, matching the
 Kraus-form characterization used in Wolf Theorem 2.1 (Kraus representation).
-The square development `ChoiJamiolkowski.choiMatrix` is the specialization
-`d = d'`; see `ChoiRectangular.choiMatrix_eq_choiJamiolkowski`.
+Equal-dimension maps use `ChoiRectangular.choiMatrix` directly at `d = d'`.
 
 ## References
 
@@ -124,6 +123,11 @@ noncomputable def choiMatrixLinearMap :
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
     choiMatrix (c • T) = c • choiMatrix T :=
   (choiMatrixLinearMap (d := d) (d' := d')).map_smul c T
+
+@[simp] theorem choiMatrix_neg
+    (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
+    choiMatrix (-T) = -choiMatrix T :=
+  (choiMatrixLinearMap (d := d) (d' := d')).map_neg T
 
 /-- The Choi assignment commutes with finite sums of maps. -/
 theorem choiMatrix_sum {ι : Type*} (s : Finset ι)
@@ -599,12 +603,12 @@ unitality clause): tracing the input factor gives
   `tr_B(τ) = T(𝟙)/d`. -/
 theorem traceRight_choiMatrix
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
-    Matrix.traceRight (choiMatrix T) = (1 / (d : ℂ)) • T 1 := by
+    Matrix.partialTraceRight (choiMatrix T) = (1 / (d : ℂ)) • T 1 := by
   have hdpos : 0 < d := Nat.pos_of_ne_zero (NeZero.ne d)
   ext i j
   calc
-    Matrix.traceRight (choiMatrix T) i j
-        = ∑ k : Fin d, choiMatrix T (i, k) (j, k) := Matrix.traceRight_apply _ _ _
+    Matrix.partialTraceRight (choiMatrix T) i j
+        = ∑ k : Fin d, choiMatrix T (i, k) (j, k) := Matrix.partialTraceRight_apply _ _ _
     _ = ∑ k : Fin d, (T (Matrix.bipartiteSlice (Matrix.omegaProj d) k k)) i j := by
           refine Finset.sum_congr rfl fun k _ => ?_
           rw [choiMatrix_apply]
@@ -619,7 +623,7 @@ theorem traceRight_choiMatrix
 `tr_B(τ) = 𝟙_{d'}/d`. -/
 theorem unital_iff_traceRight_choiMatrix
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
-    T 1 = 1 ↔ Matrix.traceRight (choiMatrix T) =
+    T 1 = 1 ↔ Matrix.partialTraceRight (choiMatrix T) =
       (1 / (d : ℂ)) • (1 : Matrix (Fin d') (Fin d') ℂ) := by
   have hdne : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
   rw [traceRight_choiMatrix]
@@ -636,13 +640,13 @@ trace-preservation clause): tracing the output factor gives
 where `T*` is the trace-pairing adjoint. -/
 theorem traceLeft_choiMatrix
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
-    Matrix.traceLeft (choiMatrix T) =
+    Matrix.partialTraceLeft (choiMatrix T) =
       (1 / (d : ℂ)) • (Matrix.traceAdjointMap T 1).transpose := by
   have hdpos : 0 < d := Nat.pos_of_ne_zero (NeZero.ne d)
   ext i j
   calc
-    Matrix.traceLeft (choiMatrix T) i j
-        = ∑ k : Fin d', choiMatrix T (k, i) (k, j) := Matrix.traceLeft_apply _ _ _
+    Matrix.partialTraceLeft (choiMatrix T) i j
+        = ∑ k : Fin d', choiMatrix T (k, i) (k, j) := Matrix.partialTraceLeft_apply _ _ _
     _ = (T (Matrix.bipartiteSlice (Matrix.omegaProj d) i j)).trace := by
           simp only [choiMatrix_apply]
           simp [Matrix.trace, Matrix.diag]
@@ -663,7 +667,7 @@ trace — equivalently `T*(𝟙) = 𝟙` — if and only if `tr_A(τ) = 𝟙_d/d
 theorem tracePreserving_iff_traceLeft_choiMatrix
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
     IsTracePreservingMap T ↔
-      Matrix.traceLeft (choiMatrix T) =
+      Matrix.partialTraceLeft (choiMatrix T) =
         (1 / (d : ℂ)) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
   have hdne : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
   rw [traceLeft_choiMatrix, ← traceAdjointMap_one_eq_one_iff_tracePreserving]
@@ -682,7 +686,7 @@ theorem tracePreserving_iff_traceLeft_choiMatrix
 theorem trace_choiMatrix
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
     (choiMatrix T).trace = (1 / (d : ℂ)) * (Matrix.traceAdjointMap T 1).trace := by
-  rw [Matrix.trace_eq_trace_traceLeft, traceLeft_choiMatrix, Matrix.trace_smul,
+  rw [← Matrix.trace_partialTraceLeft, traceLeft_choiMatrix, Matrix.trace_smul,
     Matrix.trace_transpose, smul_eq_mul]
 
 /-- For a trace-preserving map `T : M_d(ℂ) → M_{d'}(ℂ)` with `d ≠ 0`,
@@ -701,9 +705,9 @@ theorem doublyStochastic_iff_partialTraces_proportional
     ((∃ c : ℂ, T 1 = c • (1 : Matrix (Fin d') (Fin d') ℂ)) ∧
       (∃ c : ℂ, Matrix.traceAdjointMap T 1 =
         c • (1 : Matrix (Fin d) (Fin d) ℂ))) ↔
-    ((∃ c : ℂ, Matrix.traceRight (choiMatrix T) =
+    ((∃ c : ℂ, Matrix.partialTraceRight (choiMatrix T) =
         c • (1 : Matrix (Fin d') (Fin d') ℂ)) ∧
-      (∃ c : ℂ, Matrix.traceLeft (choiMatrix T) =
+      (∃ c : ℂ, Matrix.partialTraceLeft (choiMatrix T) =
         c • (1 : Matrix (Fin d) (Fin d) ℂ))) := by
   have hdne : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
   have h1d : (1 / (d : ℂ)) ≠ 0 := one_div_ne_zero hdne
@@ -725,28 +729,5 @@ theorem doublyStochastic_iff_partialTraces_proportional
         _ = ((d : ℂ) * e) • 1 := by rw [Matrix.transpose_smul, Matrix.transpose_one]
 
 end PartialTraceClauses
-
-end ChoiRectangular
-
-/-! ### Specialization to equal dimensions -/
-
-namespace ChoiJamiolkowski
-
-/-- The square Choi matrix, definitionally specialized from the rectangular
-Choi matrix at equal input and output dimensions. -/
-noncomputable def choiMatrix {D : ℕ}
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
-    Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ :=
-  Matrix.tensorMapId T (Matrix.omegaProj D)
-
-end ChoiJamiolkowski
-
-namespace ChoiRectangular
-
-/-- The rectangular Choi matrix at `d = d' = D` is definitionally the square
-Choi matrix `ChoiJamiolkowski.choiMatrix`. -/
-theorem choiMatrix_eq_choiJamiolkowski {D : ℕ}
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
-    choiMatrix (d := D) (d' := D) T = ChoiJamiolkowski.choiMatrix T := rfl
 
 end ChoiRectangular

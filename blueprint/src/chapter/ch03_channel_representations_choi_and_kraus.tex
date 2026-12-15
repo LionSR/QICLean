@@ -9,13 +9,13 @@ representation results from~\cite[Chapter~2]{Wolf2012Quantum}, beginning with
 partial traces.
 
 \begin{definition}[Partial traces]\label{def:partial_trace}
-    \lean{Matrix.traceLeft, Matrix.traceRight, Matrix.partialTraceRight,
-        Matrix.partialTraceRight_apply}
+    \lean{Matrix.partialTraceRight, Matrix.partialTraceRight_apply}
     \leanok
+    \uses{def:partial_trace_left}
     Let $X \in \MN{d \cdot d'}$ be a bipartite matrix indexed by
     $(\{0,\ldots,d-1\} \times \{0,\ldots,d'-1\})^2$.
-    The \emph{left partial trace} $\tr_A(X)$ and
-    \emph{right partial trace} $\tr_B(X)$ are the
+    The \emph{left partial trace} $\tr_A(X)$ (Definition~\ref{def:partial_trace_left})
+    and \emph{right partial trace} $\tr_B(X)$ are the
     $d' \times d'$ and $d \times d$ matrices defined by
     \begin{align}
         (\tr_A(X))_{ij}
@@ -854,7 +854,7 @@ completely positive map.
         Channel.hasKrausRankLE_choiRank_of_cp,
         Channel.hasKrausRankLE_choiRank_of_cptp}
     \leanok
-    \uses{def:choi_matrix, def:cp_map, def:kraus_rank_rect}
+    \uses{def:choi_matrix_rect, def:cp_map, def:kraus_rank_rect}
     If a completely positive map admits a Kraus representation with exactly $r$
     operators, then its Choi matrix is a sum of $r$ rank-one outer products.
     Consequently, $\rank(\tau_E) \le r$.

@@ -89,10 +89,9 @@ This square compatibility theorem now delegates to the explicit inverse
 finite-dimensional dimension counting. -/
 theorem exists_choiMatrix_eq [NeZero D]
     (W : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) :
-    ∃ T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ, choiMatrix T = W := by
-  refine ⟨ChoiRectangular.mapOfChoiMatrix W, ?_⟩
-  simpa only [ChoiRectangular.choiMatrix_eq_choiJamiolkowski] using
-    ChoiRectangular.choiMatrix_mapOfChoiMatrix W
+    ∃ T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ,
+      ChoiRectangular.choiMatrix T = W :=
+  ⟨ChoiRectangular.mapOfChoiMatrix W, ChoiRectangular.choiMatrix_mapOfChoiMatrix W⟩
 
 /-! ## The witness as the Choi matrix of an `n`-positive map -/
 

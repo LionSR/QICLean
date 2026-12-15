@@ -176,8 +176,8 @@ private theorem exists_channel_choiRank_lt_on_supported_line
     (V : Matrix (Fin D × Fin D) (Fin r) ℂ) (hV : Vᴴ * V = 1)
     (G J : Matrix (Fin r) (Fin r) ℂ) (hG : G.PosDef)
     (hJ : J.IsHermitian) (hJne : J ≠ 0)
-    (hChoiF : ChoiJamiolkowski.choiMatrix F = V * G * Vᴴ)
-    (hChoiK : ChoiJamiolkowski.choiMatrix K = V * J * Vᴴ) :
+    (hChoiF : ChoiRectangular.choiMatrix F = V * G * Vᴴ)
+    (hChoiK : ChoiRectangular.choiMatrix K = V * J * Vᴴ) :
     ∃ t : ℝ, t ≠ 0 ∧ IsChannel (F + (t : ℂ) • K) ∧
       choiRank (F + (t : ℂ) • K) < choiRank F := by
   have hTP (c : ℂ) : IsTracePreservingMap (F + c • K) := by
@@ -189,25 +189,24 @@ private theorem exists_channel_choiRank_lt_on_supported_line
       (F + (1 : ℂ) • K) (hTP 1)
     rw [one_smul, ChoiRectangular.choiMatrix_add, Matrix.trace_add,
       ChoiRectangular.trace_choiMatrix_of_tracePreserving F hF.tp] at h
-    change (1 : ℂ) + (ChoiJamiolkowski.choiMatrix K).trace = 1 at h
+    change (1 : ℂ) + (ChoiRectangular.choiMatrix K).trace = 1 at h
     rw [hChoiK, Matrix.trace_mul_cycle, hV, Matrix.one_mul] at h
     exact add_left_cancel (h.trans (add_zero (1 : ℂ)).symm)
   obtain ⟨t, ht, hPSD, hRank⟩ :=
     Matrix.exists_posSemidef_rank_lt_on_trace_zero_line hG hJ hJne hTraceJ
-  have hChoi : ChoiJamiolkowski.choiMatrix (F + (t : ℂ) • K) =
+  have hChoi : ChoiRectangular.choiMatrix (F + (t : ℂ) • K) =
       V * (G + t • J) * Vᴴ := by
-    rw [ChoiJamiolkowski.choiMatrix_add, ChoiJamiolkowski.choiMatrix_smul,
+    rw [ChoiRectangular.choiMatrix_add, ChoiRectangular.choiMatrix_smul,
       hChoiF, hChoiK]
     simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
       Complex.coe_smul]
   have hChannel : IsChannel (F + (t : ℂ) • K) := by
     refine ⟨(ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef _).mpr ?_, hTP _⟩
-    change (ChoiJamiolkowski.choiMatrix (F + (t : ℂ) • K)).PosSemidef
     rw [hChoi]
     exact hPSD.mul_mul_conjTranspose_same V
   refine ⟨t, ht, hChannel, ?_⟩
-  change (ChoiJamiolkowski.choiMatrix (F + (t : ℂ) • K)).rank <
-    (ChoiJamiolkowski.choiMatrix F).rank
+  change (ChoiRectangular.choiMatrix (F + (t : ℂ) • K)).rank <
+    (ChoiRectangular.choiMatrix F).rank
   rw [hChoi, hChoiF, Matrix.rank_isometric_congruence V hV,
     Matrix.rank_isometric_congruence V hV]
   exact hRank
@@ -227,8 +226,8 @@ theorem exists_channel_choiRank_lt_of_supported_annihilating_direction
     (V : Matrix (Fin D × Fin D) (Fin r) ℂ) (hV : Vᴴ * V = 1)
     (G J : Matrix (Fin r) (Fin r) ℂ) (hG : G.PosDef)
     (hJ : J.IsHermitian) (hJne : J ≠ 0)
-    (hChoiF : ChoiJamiolkowski.choiMatrix F = V * G * Vᴴ)
-    (hChoiK : ChoiJamiolkowski.choiMatrix K = V * J * Vᴴ) :
+    (hChoiF : ChoiRectangular.choiMatrix F = V * G * Vᴴ)
+    (hChoiK : ChoiRectangular.choiMatrix K = V * J * Vᴴ) :
     ∃ t : ℝ, t ≠ 0 ∧ IsChannel (F + (t : ℂ) • K) ∧
       choiRank (F + (t : ℂ) • K) < choiRank F ∧
       (∀ p : ℕ, 2 ≤ p → (F + (t : ℂ) • K) ^ p = F ^ p) := by
@@ -257,8 +256,8 @@ theorem exists_channel_choiRank_lt_of_supported_anticommuting_direction
     (V : Matrix (Fin D × Fin D) (Fin r) ℂ) (hV : Vᴴ * V = 1)
     (G J : Matrix (Fin r) (Fin r) ℂ) (hG : G.PosDef)
     (hJ : J.IsHermitian) (hJne : J ≠ 0)
-    (hChoiF : ChoiJamiolkowski.choiMatrix F = V * G * Vᴴ)
-    (hChoiK : ChoiJamiolkowski.choiMatrix K = V * J * Vᴴ) :
+    (hChoiF : ChoiRectangular.choiMatrix F = V * G * Vᴴ)
+    (hChoiK : ChoiRectangular.choiMatrix K = V * J * Vᴴ) :
     ∃ t : ℝ, t ≠ 0 ∧ IsChannel (F + (t : ℂ) • K) ∧
       choiRank (F + (t : ℂ) • K) < choiRank F ∧
       (∀ p : ℕ, 2 ≤ p → (F + (t : ℂ) • K) ^ p = F ^ p) := by

@@ -97,7 +97,7 @@ theorem choi_projected_posSemidef_implies_ccp
         φ_cp := isCPMap_finZero _ }
     exact ⟨G, Subsingleton.elim _ _⟩
   · have : NeZero D := ⟨hD⟩
-    let τ := ChoiJamiolkowski.choiMatrix L
+    let τ := ChoiRectangular.choiMatrix L
     let ω := Matrix.omegaVec D
     let Ω : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ := Matrix.omegaProj D
     let u : Fin D × Fin D → ℂ := τ *ᵥ ω
@@ -169,7 +169,7 @@ theorem choi_projected_posSemidef_implies_ccp
     let κ : Matrix (Fin D) (Fin D) ℂ := fun i j => a (i, j) / c
     let φ := L + LinearMap.mulLeft ℂ κ + LinearMap.mulRight ℂ κᴴ
     have hchoi_left :
-        ChoiJamiolkowski.choiMatrix (LinearMap.mulLeft ℂ κ) = Matrix.vecMulVec a ω := by
+        ChoiRectangular.choiMatrix (LinearMap.mulLeft ℂ κ) = Matrix.vecMulVec a ω := by
       rw [ChoiJamiolkowski.choiMatrix_mulLeft]
       congr 1
       ext p
@@ -177,7 +177,7 @@ theorem choi_projected_posSemidef_implies_ccp
       simp [κ, c, div_eq_mul_inv]
       field_simp [hsqrtD]
     have hchoi_right :
-        ChoiJamiolkowski.choiMatrix (LinearMap.mulRight ℂ κᴴ) =
+        ChoiRectangular.choiMatrix (LinearMap.mulRight ℂ κᴴ) =
           Matrix.vecMulVec ω (star a) := by
       rw [ChoiJamiolkowski.choiMatrix_mulRight]
       congr 1
@@ -247,12 +247,12 @@ theorem choi_projected_posSemidef_implies_ccp
       rw [mul_sub, mul_one]
       rw [sub_mul, mul_assoc]
       abel
-    have hchoi_phi : ChoiJamiolkowski.choiMatrix φ = ChoiJamiolkowski.projectedChoiMatrix L := by
+    have hchoi_phi : ChoiRectangular.choiMatrix φ = ChoiJamiolkowski.projectedChoiMatrix L := by
       calc
-        ChoiJamiolkowski.choiMatrix φ =
+        ChoiRectangular.choiMatrix φ =
             τ + (Matrix.vecMulVec a ω + Matrix.vecMulVec ω (star a)) := by
               dsimp [φ]
-              rw [ChoiJamiolkowski.choiMatrix_add, ChoiJamiolkowski.choiMatrix_add,
+              rw [ChoiRectangular.choiMatrix_add, ChoiRectangular.choiMatrix_add,
                 hchoi_left, hchoi_right]
               abel
         _ = τ + (-(τ * Ω) - (Ω * τ) + α • Ω) := by rw [ha_cross]
@@ -261,7 +261,6 @@ theorem choi_projected_posSemidef_implies_ccp
         _ = ChoiJamiolkowski.projectedChoiMatrix L := hproj_expand.symm
     have hφ_cp : IsCPMap φ := by
       refine (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef φ).2 ?_
-      change (ChoiJamiolkowski.choiMatrix φ).PosSemidef
       simpa [ChoiJamiolkowski.IsProjectedChoiPosSemidef, hchoi_phi] using hL_proj
     refine ⟨{ φ := φ, κ := κ, φ_cp := hφ_cp }, ?_⟩
     ext ρ
@@ -341,11 +340,11 @@ theorem cp_semigroup_implies_ccp_generator
     let g : ℝ → MatChoi D := fun t => choiR (expSemigroupCLM L_CLM t)
     let gp : ℝ → MatChoi D := fun t => projR (expSemigroupCLM L_CLM t)
     have hchoi_eq (t : ℝ) :
-        g t = ChoiJamiolkowski.choiMatrix (expSemigroup L t) := by
+        g t = ChoiRectangular.choiMatrix (expSemigroup L t) := by
       have h := congrArg (fun T => ChoiJamiolkowski.choiCLM (D := D) T)
         (expSemigroup_toCLM L t)
       change ChoiJamiolkowski.choiCLM (D := D) (expSemigroupCLM (endEquiv L) t) =
-        ChoiJamiolkowski.choiMatrix (expSemigroup L t)
+        ChoiRectangular.choiMatrix (expSemigroup L t)
       exact h.symm
     have hgp_sandwich (t : ℝ) :
         gp t = sandR (g t) := by
@@ -354,11 +353,11 @@ theorem cp_semigroup_implies_ccp_generator
         gp t = ChoiJamiolkowski.projectedChoiMatrix (expSemigroup L t) := by
       rw [hgp_sandwich t, hchoi_eq t]
       change
-        (1 - Matrix.omegaProj D) * ChoiJamiolkowski.choiMatrix (expSemigroup L t) *
+        (1 - Matrix.omegaProj D) * ChoiRectangular.choiMatrix (expSemigroup L t) *
             (1 - Matrix.omegaProj D) =
           ChoiJamiolkowski.projectedChoiMatrix (expSemigroup L t)
       simp [ChoiJamiolkowski.projectedChoiMatrix]
-    have hg_deriv : HasDerivAt g (ChoiJamiolkowski.choiMatrix L) 0 := by
+    have hg_deriv : HasDerivAt g (ChoiRectangular.choiMatrix L) 0 := by
       have hchoi0 : HasFDerivAt choiR choiR (expSemigroupCLM L_CLM 0) := choiR.hasFDerivAt
       have hcomp :=
         HasFDerivAt.comp_hasDerivAt
@@ -366,33 +365,33 @@ theorem cp_semigroup_implies_ccp_generator
           (f := fun u => expSemigroupCLM L_CLM u) (f' := L_CLM)
           hchoi0 (hasDerivAt_expSemigroupCLM_zero L_CLM)
       have hderiv :
-          choiR L_CLM = ChoiJamiolkowski.choiMatrix L := by
-        change ChoiJamiolkowski.choiMatrix L = ChoiJamiolkowski.choiMatrix L
+          choiR L_CLM = ChoiRectangular.choiMatrix L := by
+        change ChoiRectangular.choiMatrix L = ChoiRectangular.choiMatrix L
         rfl
       change HasDerivAt (choiR ∘ fun u => expSemigroupCLM L_CLM u)
-        (ChoiJamiolkowski.choiMatrix L) 0
+        (ChoiRectangular.choiMatrix L) 0
       exact hcomp.congr_deriv hderiv
     have hgp_deriv : HasDerivAt gp (ChoiJamiolkowski.projectedChoiMatrix L) 0 := by
       have hsand0 : HasFDerivAt sandR sandR (g 0) := sandR.hasFDerivAt
       have haux : HasDerivAt (fun u : ℝ => sandR (g u))
-          (sandR (ChoiJamiolkowski.choiMatrix L)) 0 := by
+          (sandR (ChoiRectangular.choiMatrix L)) 0 := by
         have hcomp :=
           HasFDerivAt.comp_hasDerivAt
             (x := 0) (l := sandR) (l' := sandR)
-            (f := g) (f' := ChoiJamiolkowski.choiMatrix L)
+            (f := g) (f' := ChoiRectangular.choiMatrix L)
             hsand0 hg_deriv
-        change HasDerivAt (sandR ∘ g) (sandR (ChoiJamiolkowski.choiMatrix L)) 0
+        change HasDerivAt (sandR ∘ g) (sandR (ChoiRectangular.choiMatrix L)) 0
         exact hcomp
-      have haux' : HasDerivAt gp (sandR (ChoiJamiolkowski.choiMatrix L)) 0 := by
+      have haux' : HasDerivAt gp (sandR (ChoiRectangular.choiMatrix L)) 0 := by
         have hfun : gp = fun u : ℝ => sandR (g u) := by
           funext u
           exact hgp_sandwich u
         rw [hfun]
         exact haux
       have hderiv :
-          sandR (ChoiJamiolkowski.choiMatrix L) =
+          sandR (ChoiRectangular.choiMatrix L) =
             ChoiJamiolkowski.projectedChoiMatrix L := by
-        change P * ChoiJamiolkowski.choiMatrix L * P =
+        change P * ChoiRectangular.choiMatrix L * P =
           ChoiJamiolkowski.projectedChoiMatrix L
         simp [ChoiJamiolkowski.projectedChoiMatrix, P, Matrix.mul_assoc]
       exact haux'.congr_deriv hderiv
@@ -407,7 +406,7 @@ theorem cp_semigroup_implies_ccp_generator
       simp [hPω]
     have hg_slope :
         Filter.Tendsto (slope g 0) (nhdsWithin 0 (Set.Ioi 0))
-          (nhds (ChoiJamiolkowski.choiMatrix L)) :=
+          (nhds (ChoiRectangular.choiMatrix L)) :=
       hg_deriv.tendsto_slope.mono_left <|
         nhdsWithin_mono 0 (fun x hx => Set.mem_compl_singleton_iff.mpr (ne_of_gt hx))
     have hgp_slope :
@@ -459,7 +458,7 @@ theorem cp_semigroup_implies_ccp_generator
       have hsmul_herm : (((t - 0)⁻¹ : ℝ) • (g t - g 0)).IsHermitian :=
         IsSelfAdjoint.smul (IsSelfAdjoint.of_nonneg hscale) hdiff
       simpa [slope] using hsmul_herm
-    have hchoi_herm : (ChoiJamiolkowski.choiMatrix L).IsHermitian := by
+    have hchoi_herm : (ChoiRectangular.choiMatrix L).IsHermitian := by
       have : (nhdsWithin (0 : ℝ) (Set.Ioi 0)).NeBot := nhdsWithin_Ioi_neBot le_rfl
       exact hclosed_herm.mem_of_tendsto hg_slope hslope_choi_herm
     have hpres :

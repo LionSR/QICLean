@@ -43,7 +43,7 @@ argument.
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 open Matrix Finset
-open ChoiJamiolkowski
+open ChoiRectangular (choiMatrix choiMatrix_apply)
 
 namespace Wolf
 
@@ -172,15 +172,16 @@ lemma one_kron_conj_entry {dOut dIn : ℕ} (B : Matrix (Fin dIn) (Fin dIn) ℂ)
 `tr_A((1 ⊗ X) ρ (1 ⊗ X)†) = X (tr_A ρ) X†`. -/
 lemma traceLeft_one_kron_conj {dOut dIn : ℕ} (X : Matrix (Fin dIn) (Fin dIn) ℂ)
     (ρ : Matrix (Fin dOut × Fin dIn) (Fin dOut × Fin dIn) ℂ) :
-    Matrix.traceLeft (((1 : Matrix (Fin dOut) (Fin dOut) ℂ) ⊗ₖ X) * ρ *
+    Matrix.partialTraceLeft (((1 : Matrix (Fin dOut) (Fin dOut) ℂ) ⊗ₖ X) * ρ *
         ((1 : Matrix (Fin dOut) (Fin dOut) ℂ) ⊗ₖ X)ᴴ)
-      = X * Matrix.traceLeft ρ * Xᴴ := by
+      = X * Matrix.partialTraceLeft ρ * Xᴴ := by
   ext i j
-  rw [Matrix.traceLeft_apply]
-  have hRHS : (X * Matrix.traceLeft ρ * Xᴴ) i j
+  rw [Matrix.partialTraceLeft_apply]
+  have hRHS : (X * Matrix.partialTraceLeft ρ * Xᴴ) i j
       = ∑ a, ∑ b, X i a * (∑ k, ρ (k, a) (k, b)) * star (X j b) := by
     rw [Matrix.mul_apply]
-    simp_rw [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.traceLeft_apply, Finset.sum_mul]
+    simp_rw [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.partialTraceLeft_apply,
+      Finset.sum_mul]
     rw [Finset.sum_comm]
   rw [hRHS]
   simp_rw [one_kron_conj_entry X ρ]
@@ -194,15 +195,16 @@ lemma traceLeft_one_kron_conj {dOut dIn : ℕ} (X : Matrix (Fin dIn) (Fin dIn) �
 `tr_B((X ⊗ 1) ρ (X ⊗ 1)†) = X (tr_B ρ) X†`. -/
 lemma traceRight_kron_one_conj {dOut dIn : ℕ} (X : Matrix (Fin dOut) (Fin dOut) ℂ)
     (ρ : Matrix (Fin dOut × Fin dIn) (Fin dOut × Fin dIn) ℂ) :
-    Matrix.traceRight ((X ⊗ₖ (1 : Matrix (Fin dIn) (Fin dIn) ℂ)) * ρ *
+    Matrix.partialTraceRight ((X ⊗ₖ (1 : Matrix (Fin dIn) (Fin dIn) ℂ)) * ρ *
         (X ⊗ₖ (1 : Matrix (Fin dIn) (Fin dIn) ℂ))ᴴ)
-      = X * Matrix.traceRight ρ * Xᴴ := by
+      = X * Matrix.partialTraceRight ρ * Xᴴ := by
   ext i j
-  rw [Matrix.traceRight_apply]
-  have hRHS : (X * Matrix.traceRight ρ * Xᴴ) i j
+  rw [Matrix.partialTraceRight_apply]
+  have hRHS : (X * Matrix.partialTraceRight ρ * Xᴴ) i j
       = ∑ c, ∑ d, X i c * (∑ k, ρ (c, k) (d, k)) * star (X j d) := by
     rw [Matrix.mul_apply]
-    simp_rw [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.traceRight_apply, Finset.sum_mul]
+    simp_rw [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.partialTraceRight_apply,
+      Finset.sum_mul]
     rw [Finset.sum_comm]
   rw [hRHS]
   simp_rw [kron_one_conj_entry X ρ]
@@ -274,23 +276,16 @@ lemma choiMatrix_comp_unitaryConj (B : Matrix (Fin D) (Fin D) ℂ)
     Matrix.transpose_apply]
   ring
 
-/-- The full trace equals the trace of the right partial trace: `tr(X) = tr(tr_B(X))`. -/
-lemma trace_eq_trace_traceRight {dOut dIn : ℕ}
-    (X : Matrix (Fin dOut × Fin dIn) (Fin dOut × Fin dIn) ℂ) :
-    X.trace = (Matrix.traceRight X).trace := by
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.traceRight_apply]
-  exact Fintype.sum_prod_type _
-
 /-- The reduced state `tr_B(choi T)` equals (up to the `|Ω⟩` normalization) `T 1`. -/
 lemma traceRight_choiMatrix
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
-    Matrix.traceRight (choiMatrix T)
+    Matrix.partialTraceRight (choiMatrix T)
       = (((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) *
           star ((1 : ℂ) / ((D : ℝ).sqrt : ℂ))) • T 1 := by
   set cc : ℂ := ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) *
     star ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) with hcc
   ext i j
-  rw [Matrix.traceRight_apply, Matrix.smul_apply, smul_eq_mul]
+  rw [Matrix.partialTraceRight_apply, Matrix.smul_apply, smul_eq_mul]
   have h1 : ∀ k : Fin D, choiMatrix T (i, k) (j, k) = cc * T (Matrix.single k k 1) i j := by
     intro k
     rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,

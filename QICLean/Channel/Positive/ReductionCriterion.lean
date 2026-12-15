@@ -156,6 +156,8 @@ end Matrix
 
 namespace ChoiJamiolkowski
 
+open ChoiRectangular (choiMatrix choiMatrix_apply choiMatrix_add choiMatrix_smul)
+
 variable {D : ℕ}
 
 /-- **Wolf Chapter 3, Example 3.1.** The Choi operator of the reduction map
@@ -176,20 +178,20 @@ variable {D D' : ℕ}
 /-- The trace of the `(i₂, j₂)`-slice of a bipartite matrix is the `(i₂, j₂)`
 entry of the partial trace over the first factor: `tr(ρ_{·,i₂,·,j₂}) = (ρ₂)_{i₂ j₂}`.
 
-This is an internal auxiliary fact relating `bipartiteSlice` and `traceLeft`,
-used only to prove `tensorMapId_tEta_eq` below. -/
+This is an internal auxiliary fact relating `bipartiteSlice` and
+`partialTraceLeft`, used only to prove `tensorMapId_tEta_eq` below. -/
 private theorem trace_bipartiteSlice (ρ : Matrix (Fin D × Fin D') (Fin D × Fin D') ℂ)
     (i₂ j₂ : Fin D') :
-    Matrix.trace (bipartiteSlice ρ i₂ j₂) = traceLeft ρ i₂ j₂ := by
-  simp only [Matrix.trace, Matrix.diag, bipartiteSlice_apply, traceLeft_apply]
+    Matrix.trace (bipartiteSlice ρ i₂ j₂) = partialTraceLeft ρ i₂ j₂ := by
+  simp only [Matrix.trace, Matrix.diag, bipartiteSlice_apply, partialTraceLeft_apply]
 
 /-- **The reduction-criterion identity (Wolf eq. (3.18)).** Applying `T_n` to the
 first tensor factor of a bipartite matrix gives
 `(T_n ⊗ id)(ρ) = (1 ⊗ ρ₂) − n⁻¹ • ρ`,
-where `ρ₂ = traceLeft ρ` is the reduced density on the second factor. -/
+where `ρ₂ = partialTraceLeft ρ` is the reduced density on the second factor. -/
 theorem tensorMapId_tEta_eq (η : ℝ) (ρ : Matrix (Fin D × Fin D') (Fin D × Fin D') ℂ) :
     tensorMapId (tEta D η) ρ
-      = (1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ traceLeft ρ - ((η : ℂ)⁻¹) • ρ := by
+      = (1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ partialTraceLeft ρ - ((η : ℂ)⁻¹) • ρ := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
   rw [tensorMapId_apply, tEta_apply]
   simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, bipartiteSlice_apply,
@@ -199,10 +201,10 @@ theorem tensorMapId_tEta_eq (η : ℝ) (ρ : Matrix (Fin D × Fin D') (Fin D × 
 /-- The second-factor form of the reduction identity uses the marginal on the first factor. -/
 theorem idTensorMap_tEta_eq (η : ℝ) (ρ : Matrix (Fin D × Fin D') (Fin D × Fin D') ℂ) :
     idTensorMap (tEta D' η) ρ =
-      traceRight ρ ⊗ₖ (1 : Matrix (Fin D') (Fin D') ℂ) - ((η : ℂ)⁻¹) • ρ := by
+      partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin D') (Fin D') ℂ) - ((η : ℂ)⁻¹) • ρ := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  have ht : (bipartiteBlock ρ i₁ j₁).trace = traceRight ρ i₁ j₁ := by
-    simp only [Matrix.trace, Matrix.diag, bipartiteBlock_apply, traceRight_apply]
+  have ht : (bipartiteBlock ρ i₁ j₁).trace = partialTraceRight ρ i₁ j₁ := by
+    simp only [Matrix.trace, Matrix.diag, bipartiteBlock_apply, partialTraceRight_apply]
   rw [idTensorMap_apply, tEta_apply]
   simp only [Matrix.sub_apply, Matrix.smul_apply, bipartiteBlock_apply, ht,
     kroneckerMap_apply, smul_eq_mul]
@@ -210,7 +212,7 @@ theorem idTensorMap_tEta_eq (η : ℝ) (ρ : Matrix (Fin D × Fin D') (Fin D × 
 /-- **Operator-implication step of Wolf's reduction criterion (eq. (3.18)), first
 form.** If applying `T_n` to the first tensor factor of a bipartite matrix `ρ`
 yields a positive semidefinite operator, then `n • (1 ⊗ ρ₂) ≥ ρ`, where
-`ρ₂ = traceLeft ρ` is the reduced density on the second factor.
+`ρ₂ = partialTraceLeft ρ` is the reduced density on the second factor.
 
 This is the second of Wolf's two steps: the path to the inequality is
 `Schmidt-number(ρ) ≤ n ⟹ (T_n ⊗ id)(ρ) ≥ 0 ⟹ n • (1 ⊗ ρ₂) ≥ ρ`, and this
@@ -220,13 +222,13 @@ composed full criterion with its Schmidt-number premise are
 theorem reductionCriterion_left {n : ℕ} (hn : 0 < n)
     (ρ : Matrix (Fin D × Fin D') (Fin D × Fin D') ℂ)
     (hpos : (tensorMapId (tEta D (n : ℝ)) ρ).PosSemidef) :
-    ρ ≤ (n : ℂ) • ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ traceLeft ρ) := by
+    ρ ≤ (n : ℂ) • ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ partialTraceLeft ρ) := by
   rw [Matrix.le_iff]
   have hnC : (0 : ℂ) ≤ (n : ℂ) := by exact_mod_cast Nat.zero_le n
   have hscaled := hpos.smul hnC
   have hrw :
       (n : ℂ) • tensorMapId (tEta D (n : ℝ)) ρ
-        = (n : ℂ) • ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ traceLeft ρ) - ρ := by
+        = (n : ℂ) • ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ partialTraceLeft ρ) - ρ := by
     rw [tensorMapId_tEta_eq, smul_sub, smul_smul]
     have hcancel : (n : ℂ) * ((n : ℝ) : ℂ)⁻¹ = 1 := by
       rw [Complex.ofReal_natCast, mul_inv_cancel₀]
@@ -238,7 +240,7 @@ theorem reductionCriterion_left {n : ℕ} (hn : 0 < n)
 second form.** Let `ρ` be a bipartite matrix and
 `ρ^swap = ρ.submatrix Prod.swap Prod.swap` its image under the factor swap.  If
 `(T_n ⊗ id)(ρ^swap)` is positive semidefinite, then `n • (ρ₁ ⊗ 1) ≥ ρ`, where
-`ρ₁ = traceRight ρ` is the reduced density on the first factor.
+`ρ₁ = partialTraceRight ρ` is the reduced density on the first factor.
 
 Because the factor swap is a unitary reindexing, `(T_n ⊗ id)(ρ^swap) ≥ 0` is
 equivalent to Wolf's symmetric condition `(id ⊗ T_n)(ρ) ≥ 0`, which applies
@@ -255,7 +257,7 @@ theorem reductionCriterion_right {n : ℕ} (hn : 0 < n)
     (ρ : Matrix (Fin D × Fin D') (Fin D × Fin D') ℂ)
     (hpos : (tensorMapId (tEta D' (n : ℝ))
         (ρ.submatrix Prod.swap Prod.swap)).PosSemidef) :
-    ρ ≤ (n : ℂ) • (traceRight ρ ⊗ₖ (1 : Matrix (Fin D') (Fin D') ℂ)) := by
+    ρ ≤ (n : ℂ) • (partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin D') (Fin D') ℂ)) := by
   -- Swap the two tensor factors and apply the first form, then swap back.
   set σ : Matrix (Fin D' × Fin D) (Fin D' × Fin D) ℂ :=
     ρ.submatrix Prod.swap Prod.swap with hσ
@@ -263,13 +265,13 @@ theorem reductionCriterion_right {n : ℕ} (hn : 0 < n)
   rw [Matrix.le_iff] at hleft ⊢
   -- Reindex the inequality witness back through the factor swap.
   have hsub :
-      ((n : ℂ) • (traceRight ρ ⊗ₖ (1 : Matrix (Fin D') (Fin D') ℂ)) - ρ)
-        = ((n : ℂ) • ((1 : Matrix (Fin D') (Fin D') ℂ) ⊗ₖ traceLeft σ) - σ).submatrix
+      ((n : ℂ) • (partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin D') (Fin D') ℂ)) - ρ)
+        = ((n : ℂ) • ((1 : Matrix (Fin D') (Fin D') ℂ) ⊗ₖ partialTraceLeft σ) - σ).submatrix
             Prod.swap Prod.swap := by
     ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
     simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.submatrix_apply, smul_eq_mul,
       kroneckerMap_apply, Matrix.one_apply, Prod.swap_prod_mk, hσ,
-      traceLeft_apply, traceRight_apply]
+      partialTraceLeft_apply, partialTraceRight_apply]
     by_cases hi : i₂ = j₂ <;> by_cases hj : i₁ = j₁ <;>
       simp [hi, hj, mul_comm]
   rw [hsub]

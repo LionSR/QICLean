@@ -149,9 +149,9 @@ private theorem pauli_action_of_transferMatrixReal {T : QubitMap}
   simp [Matrix.mulVec, dotProduct, Pi.single_apply]
 
 private theorem choiMatrix_apply_of_pauli {T : QubitMap} (i₁ i₂ j₁ j₂ : Fin 2) :
-    ChoiJamiolkowski.choiMatrix T (i₁, i₂) (j₁, j₂) =
+    ChoiRectangular.choiMatrix T (i₁, i₂) (j₁, j₂) =
       ((1 : ℂ) / 2) * (T (Matrix.single i₂ j₂ (1 : ℂ))) i₁ j₁ := by
-  rw [ChoiJamiolkowski.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
+  rw [ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
     MaximallyEntangled.omegaCoeff_eq_inv (by norm_num : 0 < 2)]
   have hsingle : Matrix.single i₂ j₂ (1 / ((2 : ℕ) : ℂ)) =
       ((1 : ℂ) / 2) • Matrix.single i₂ j₂ (1 : ℂ) := by
@@ -170,8 +170,8 @@ private theorem matrix_single_pauli_decomp :
 
 private theorem quad_choi_nonneg {T : QubitMap} (hCP : IsCPMap T)
     (v : Fin 2 × Fin 2 → ℂ) :
-    0 ≤ (star v ⬝ᵥ (ChoiJamiolkowski.choiMatrix T *ᵥ v)).re := by
-  have hpsd : (ChoiJamiolkowski.choiMatrix T).PosSemidef :=
+    0 ≤ (star v ⬝ᵥ (ChoiRectangular.choiMatrix T *ᵥ v)).re := by
+  have hpsd : (ChoiRectangular.choiMatrix T).PosSemidef :=
     (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef T).mp hCP
   exact (Complex.nonneg_iff.mp (hpsd.dotProduct_mulVec_nonneg v)).1
 
@@ -191,7 +191,7 @@ private theorem diagonalBellWeight_nonneg_of_isCPMap {T : QubitMap} (hCP : IsCPM
     rw [pauli_action_of_transferMatrixReal hHerm 3, hT]; simp [Fin.sum_univ_four]
   obtain ⟨hE00, hE11, hE01, hE10⟩ := matrix_single_pauli_decomp
   have hC : ∀ p q : Fin 2 × Fin 2,
-      ChoiJamiolkowski.choiMatrix T p q =
+      ChoiRectangular.choiMatrix T p q =
         match p, q with
         | (0, 0), (0, 0) => ((1 + s₃ : ℝ) : ℂ) / 4
         | (1, 1), (1, 1) => ((1 + s₃ : ℝ) : ℂ) / 4
@@ -227,7 +227,7 @@ private theorem diagonalBellWeight_nonneg_of_isCPMap {T : QubitMap} (hCP : IsCPM
       fin_cases i₁ <;> fin_cases j₁ <;> norm_num [pauliMatrices] <;> ring
   have hbell : ∀ (v : Fin 2 × Fin 2 → ℂ),
       0 ≤ (∑ p : Fin 2 × Fin 2, ∑ q : Fin 2 × Fin 2,
-        star (v p) * ChoiJamiolkowski.choiMatrix T p q * v q).re := by
+        star (v p) * ChoiRectangular.choiMatrix T p q * v q).re := by
     intro v
     have hq := quad_choi_nonneg hCP v
     simpa [dotProduct, Matrix.mulVec, Finset.mul_sum, mul_assoc] using hq
@@ -265,7 +265,7 @@ private theorem nonDiagonal_params_of_isCPMap {T : QubitMap} (hCP : IsCPMap T)
     ext a b; fin_cases a <;> fin_cases b <;> norm_num [pauliMatrices, Fin.sum_univ_four]
   obtain ⟨hE00, hE11, hE01, hE10⟩ := matrix_single_pauli_decomp
   have hC : ∀ p q : Fin 2 × Fin 2,
-      ChoiJamiolkowski.choiMatrix T p q =
+      ChoiRectangular.choiMatrix T p q =
         match p, q with
         | (0, 0), (0, 0) => (1 : ℂ) / 2
         | (1, 1), (1, 1) => (1 : ℂ) / 6
@@ -300,7 +300,7 @@ private theorem nonDiagonal_params_of_isCPMap {T : QubitMap} (hCP : IsCPMap T)
       fin_cases i₁ <;> fin_cases j₁ <;> norm_num [pauliMatrices]
   have hquad : ∀ (v : Fin 2 × Fin 2 → ℂ),
       0 ≤ (∑ p : Fin 2 × Fin 2, ∑ q : Fin 2 × Fin 2,
-        star (v p) * ChoiJamiolkowski.choiMatrix T p q * v q).re := by
+        star (v p) * ChoiRectangular.choiMatrix T p q * v q).re := by
     intro v
     have hq := quad_choi_nonneg hCP v
     simpa [dotProduct, Matrix.mulVec, Finset.mul_sum, mul_assoc] using hq
