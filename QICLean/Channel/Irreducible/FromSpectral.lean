@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 import QICLean.Channel.Irreducible.Basic
 import QICLean.Channel.Irreducible.KrausSetup
-import QICLean.Channel.Irreducible.PerronFrobenius
 import QICLean.Channel.Irreducible.SpectralRadius
 import QICLean.Channel.KrausMap.KrausGauge
 
@@ -33,14 +32,10 @@ derives a contradiction from a hypothetical invariant projection.
 * `HasSpectralProperties`:
   a Kraus-witness formulation of the spectral properties appearing in Wolf
   Theorem 6.4.
-* `hasSpectralProperties_of_irreducible_cp`:
-  the forward implication `irreducible → spectral properties`.
 * `isIrreducibleMap_of_channel_posDef_fixedPoint_unique`:
   the channel lemma used in the reverse implication.
 * `isIrreducibleMap_of_hasSpectralProperties`:
   the reverse implication `spectral properties → irreducible`.
-* `isIrreducibleMap_iff_spectral_properties`:
-  the final iff theorem.
 
 ## Formalization note
 
@@ -135,80 +130,6 @@ structure SpectralProperties
 def HasSpectralProperties
     (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) : Prop :=
   Nonempty (SpectralProperties (D := D) E)
-
-/-! ## Forward implication: irreducible ⇒ spectral properties -/
-
-/-- **Wolf Theorem 6.4, forward direction** for CP maps.
-
-If `E` is a nonzero irreducible CP map, then it satisfies the spectral
-properties appearing in Wolf's theorem: a positive-definite right eigenvector,
-a positive-definite left eigenvector for the adjoint Kraus map, uniqueness of
-PSD right eigenvectors for the Perron eigenvalue, and identification of this
-eigenvalue with the spectral radius. -/
-theorem hasSpectralProperties_of_irreducible_cp
-    [NeZero D]
-    (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (hCP : IsCPMap E) (hIrr : IsIrreducibleMap E) (hE : E ≠ 0) :
-    HasSpectralProperties (D := D) E := by
-  obtain ⟨ρ, r, hρ_pd, hr, hρ_eig⟩ :=
-    exists_posDef_eigenvector_of_irreducible_cp E hCP hIrr hE
-  have hρ_ne : ρ ≠ 0 := (Matrix.PosDef.isUnit hρ_pd).ne_zero
-  have hCP₀ : IsCPMap E := hCP
-  let hSetup := irreducibleCPKrausSetup (D := D) E hCP hIrr
-  let n := hSetup.n
-  let K := hSetup.K
-  have hE_eq : E = Kraus.mapLM K := hSetup.map_eq
-  obtain ⟨σ, t, hσ_pd, ht, hσ_eig⟩ :=
-    hSetup.exists_posDef_adjoint_eigenvector hE
-  have htrace : ∀ X : Matrix (Fin D) (Fin D) ℂ,
-      Matrix.trace (σ * E X) =
-        Matrix.trace (Kraus.mapLM (fun i => (K i)ᴴ) σ * X) :=
-    fun X => Kraus.trace_mul_mapLM_adjoint K hE_eq σ X
-  have htr_ne : Matrix.trace (σ * ρ) ≠ 0 := by
-    intro htr_zero
-    exact hρ_ne
-      (Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hρ_pd.posSemidef hσ_pd htr_zero)
-  have hscalar : (r : ℂ) * Matrix.trace (σ * ρ) = (t : ℂ) * Matrix.trace (σ * ρ) := by
-    calc
-      (r : ℂ) * Matrix.trace (σ * ρ)
-          = Matrix.trace (σ * ((r : ℂ) • ρ)) := by
-              rw [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
-      _ = Matrix.trace (σ * E ρ) := by rw [hρ_eig]
-      _ = Matrix.trace
-            (Kraus.mapLM (fun i => (K i)ᴴ) σ * ρ) :=
-            htrace ρ
-      _ = Matrix.trace (((t : ℂ) • σ) * ρ) := by rw [hσ_eig]
-      _ = (t : ℂ) * Matrix.trace (σ * ρ) := by
-            rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
-  have hr_eq_t : r = t := by
-    have hcomplex : (r : ℂ) = (t : ℂ) := mul_right_cancel₀ htr_ne hscalar
-    have hreal := congrArg Complex.re hcomplex
-    simpa using hreal
-  have hunique :
-      ∀ τ : Matrix (Fin D) (Fin D) ℂ,
-        τ.PosSemidef → E τ = (r : ℂ) • τ → ∃ c : ℂ, τ = c • ρ := by
-    intro τ hτ_psd hτ_eig
-    exact posSemidef_eigenvector_unique_of_irreducible_cp E hCP₀ hIrr ρ τ r
-      hρ_pd.posSemidef hρ_ne hr hτ_psd hρ_eig hτ_eig
-  have hrad :
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) E) =
-        ENNReal.ofReal r :=
-    spectralRadius_eq_of_posDef_eigenvector_of_irreducible_cp E hCP₀ hIrr ρ r hρ_pd hr hρ_eig
-  exact ⟨{
-      n := n
-      K := K
-      map_eq := hE_eq
-      ρ := ρ
-      σ := σ
-      r := r
-      ρ_posDef := hρ_pd
-      σ_posDef := hσ_pd
-      hr_pos := hr
-      right_eig := hρ_eig
-      left_eig := by simpa [hr_eq_t] using hσ_eig
-      unique_psd_eigenvector := hunique
-      spectralRadius_eq := hrad }⟩
 
 /-! ## Positive trace-preserving lemma for the reverse implication -/
 
@@ -451,18 +372,3 @@ theorem isIrreducibleMap_of_hasSpectralProperties
     simp [smul_smul, hr.ne']
   rw [hE_back]
   exact isIrreducibleMap_full_similarity (D := D) hr hS_det.ne_zero hIrr_E'
-
-/-- **Wolf Theorem 6.4** for completely positive maps.
-
-For a nonzero CP map on `M_D(ℂ)`, irreducibility is equivalent to the spectral
-properties bundled in `HasSpectralProperties`. -/
-theorem isIrreducibleMap_iff_spectral_properties
-    [NeZero D]
-    (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (hCP : IsCPMap E) (hE : E ≠ 0) :
-    IsIrreducibleMap E ↔ HasSpectralProperties (D := D) E := by
-  constructor
-  · intro hIrr
-    exact hasSpectralProperties_of_irreducible_cp E hCP hIrr hE
-  · intro hSpec
-    exact isIrreducibleMap_of_hasSpectralProperties (D := D) hSpec

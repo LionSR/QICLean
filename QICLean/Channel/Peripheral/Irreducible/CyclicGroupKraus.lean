@@ -11,10 +11,11 @@ import QICLean.Channel.Schwarz.Basic
 /-!
 # Finite-Kraus specializations of peripheral cyclicity
 
-These historical declarations retain their signatures. Product closure is
-specialized from the abstract Schwarz theorem, and cyclicity uses the common
-finite-set argument. The source-general four-clause result, including the
-order bound, is `SchwarzMap.wolf_theorem_6_6` in `IrreducibleSchwarz`.
+This historical declaration retains its signature. Cyclicity delegates to the
+abstract Schwarz product-closure theorem `SchwarzMap.peripheralEigenvalues_mul_mem`
+and the common finite-set argument. The source-general four-clause result,
+including the order bound, is `SchwarzMap.wolf_theorem_6_6` in
+`AbstractEigenvectors`.
 
 ## References
 
@@ -27,29 +28,6 @@ open Matrix Finset Complex
 namespace Kraus
 
 variable {ι : Type*} [Fintype ι] {D : ℕ}
-
-/-- Peripheral product closure for a finite Kraus map, specialized from
-Wolf's abstract positive unital irreducible Schwarz-map theorem. The historical
-adjoint-weight arguments are retained for downstream compatibility. -/
-theorem peripheralEigenvalues_mul_mem_of_irreducible_unital_of_adjoint_fixedPoint
-    [NeZero D]
-    (K : ι → Matrix (Fin D) (Fin D) ℂ)
-    (h_unital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (hfix : Kraus.adjointMap K ρ = ρ)
-    (hIrr : IsIrreducibleMap (Kraus.mapLM K)) :
-    ∀ μ ν : ℂ,
-      μ ∈ peripheralEigenvalues (Kraus.mapLM K) →
-      ν ∈ peripheralEigenvalues (Kraus.mapLM K) →
-        μ * ν ∈ peripheralEigenvalues (Kraus.mapLM K) := by
-  have _ := hρ
-  have _ := hfix
-  intro μ ν hμ hν
-  exact SchwarzMap.peripheralEigenvalues_mul_mem (Kraus.mapLM K)
-    (Kraus.isPositiveMap_mapLM K)
-    (by simpa only [Kraus.mapLM_apply] using
-      Kraus.map_one_of_isUnital K h_unital)
-    (Kraus.mapLM_isSchwarzMap K h_unital) hIrr hμ hν
 
 /-- Cyclicity for a finite Kraus map, by the common finite-set theorem.
 Wolf's source-general result with all four clauses and the order bound is
@@ -67,13 +45,15 @@ theorem peripheralEigenvalues_eq_range_primitiveRoot [NeZero D]
     0 < m ∧
     ∃ (γ : ℂ), IsPrimitiveRoot γ m ∧
       peripheralEigenvalues E = Set.range (fun j : Fin m => γ ^ (j : ℕ)) := by
+  have _ := hρ
+  have _ := hfix
+  have hOne : Kraus.mapLM K 1 = 1 := by
+    simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital K h_unital
   obtain ⟨hm, -, hγ, hperiph⟩ :=
     peripheralEigenvalues_eq_range_exp_of_mul_mem (Kraus.mapLM K)
-      (one_mem_peripheralEigenvalues (Kraus.mapLM K) 1
-        (by simpa only [Kraus.mapLM_apply] using
-          Kraus.map_one_of_isUnital K h_unital) one_ne_zero)
-      (peripheralEigenvalues_mul_mem_of_irreducible_unital_of_adjoint_fixedPoint
-        K h_unital ρ hρ hfix hIrr)
+      (one_mem_peripheralEigenvalues (Kraus.mapLM K) 1 hOne one_ne_zero)
+      (fun _ _ hμ hν => SchwarzMap.peripheralEigenvalues_mul_mem (Kraus.mapLM K)
+        (Kraus.isPositiveMap_mapLM K) hOne (Kraus.mapLM_isSchwarzMap K h_unital) hIrr hμ hν)
   exact ⟨hm, _, hγ, hperiph⟩
 
 end Kraus

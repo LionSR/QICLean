@@ -45,7 +45,7 @@ Theorem 6.14.
   `TNLean.Channel.Irreducible.Similarity`.
 * Wolf Proposition 6.8 (Hermitian fixed-point decomposition):
   `QICLean.Channel.FixedPoint.MeanErgodic.Cesaro`,
-  `IsChannel.posSemidef_parts_of_hermitian_fixedPoint`.
+  `IsPositiveMap.posSemidef_parts_of_hermitian_fixedPoint`.
 * Wolf Theorems 6.12-6.13 (fixed-point *-algebra and Kraus commutant):
   `QICLean.Channel.FixedPoint.Algebra.Algebra`.
 

@@ -181,8 +181,8 @@ theorem hermitian_pow_fixedPoint_eq_zero [Fintype ι] [NeZero D]
   have hCh : IsChannel E := isChannel_mapLM K hTP
   have hCh_pow : IsChannel (E ^ p) := isChannel_pow E hCh p
   obtain ⟨Q₁, Q₂, hQ₁, hQ₂, hH_decomp, hQ₁_fix, hQ₂_fix⟩ :=
-    IsChannel.posSemidef_parts_of_hermitian_fixedPoint
-      (E := E ^ p) hCh_pow hH_herm hH_fix
+    IsPositiveMap.posSemidef_parts_of_hermitian_fixedPoint
+      (E := E ^ p) hCh_pow.pos hCh_pow.tp hH_herm hH_fix
   obtain ⟨ρ, hρ, hρ_ne, hρ_fix⟩ :=
     hCh.exists_posSemidef_fixedPoint (E := E) (NeZero.pos D)
   have hρ_pow_fix : (E ^ p) ρ = ρ := by

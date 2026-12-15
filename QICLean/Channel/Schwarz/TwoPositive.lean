@@ -36,7 +36,6 @@ the existing result which is restricted to completely positive maps.
   trace-pairing adjoint
 * `IsNPositiveMap.traceAdjointMap` — the trace-pairing adjoint of a `k`-positive
   map is `k`-positive
-* `IsCPMap.is2PositiveMap` — CP maps are 2-positive
 * `kadison_schwarz_2positive` — Kadison–Schwarz for unital 2-positive maps
 
 ## Mathematical content
@@ -614,13 +613,6 @@ theorem isClosed_setOf_isNPositiveMap [Finite n] (k : ℕ) :
   rw [hset]
   exact isClosed_iInter fun X => isClosed_iInter fun _hX =>
     isClosed_setOfPred_posSemidef.preimage ((ampEval X).continuous_of_finiteDimensional)
-
-omit [DecidableEq n] in
-/-- CP maps are 2-positive. -/
-theorem IsCPMap.is2PositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ}
-    (hCP : IsCPMap E) : Is2PositiveMap E := by
-  classical
-  exact hCP.isNPositiveMap 2
 
 omit [DecidableEq n] [Fintype n] in
 /-- 2-positive maps are positive.

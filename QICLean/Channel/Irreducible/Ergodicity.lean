@@ -127,18 +127,4 @@ theorem IsPositiveMap.cesaroMean_tendsto_of_irreducible [NeZero D]
     simpa only [hPρ_eq] using hshift
   exact ⟨σ, hσ_mem, hσ_pd, hσ_fix, hσ_unique, h_tendsto⟩
 
-/-- Channel specialization of
-`IsPositiveMap.cesaroMean_tendsto_of_irreducible`. -/
-theorem IsChannel.cesaroMean_tendsto_of_irreducible
-    (hE : IsChannel E) (hIrr : IsIrreducibleMap E) (hD : 0 < D)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ ∈ densityMatrices D) :
-    ∃ σ : Matrix (Fin D) (Fin D) ℂ,
-      σ ∈ densityMatrices D ∧ σ.PosDef ∧ E σ = σ ∧
-      (∀ τ : Matrix (Fin D) (Fin D) ℂ,
-        τ ∈ densityMatrices D → E τ = τ → τ = σ) ∧
-      Filter.Tendsto (fun N => cesaroMean E ρ (N + 1)) Filter.atTop (nhds σ) := by
-  let _ : NeZero D := ⟨Nat.ne_of_gt hD⟩
-  exact IsPositiveMap.cesaroMean_tendsto_of_irreducible
-    (E := E) hE.pos hE.tp hIrr hρ
-
 end Ergodicity

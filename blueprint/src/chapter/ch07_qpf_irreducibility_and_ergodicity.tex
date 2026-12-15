@@ -3,8 +3,7 @@
 
 \begin{theorem}[Exponential positivity for irreducible positive maps]
     \label{thm:exp_pd_irred}
-    \lean{exp_posDef_of_growth, exp_posDef_of_irreducible,
-        exp_posDef_of_irreducible_cp}
+    \lean{exp_posDef_of_growth, exp_posDef_of_irreducible}
     \leanok
     \uses{def:positive_map, def:irreducible_cp}
     Let $E$ be an irreducible positive map on $\MN{D}$,
@@ -16,9 +15,7 @@
         \label{eq:qpf_exp_positive}
     \end{align}
     This is the forward implication in
-    \cite[Theorem~6.2(3)]{Wolf2012Quantum}. Complete positivity is not used;
-    the former completely positive declaration is retained as a direct
-    specialization.
+    \cite[Theorem~6.2(3)]{Wolf2012Quantum}. Complete positivity is not used.
 \end{theorem}
 
 \begin{proof}
@@ -34,8 +31,7 @@
 \begin{theorem}[Exponential characterization of irreducibility]
     \label{thm:wolf_6_2_item_3}
     \lean{irreducible_of_exp_posDef_forall,
-        irreducible_iff_exp_posDef_forall_of_positive,
-        irreducible_iff_exp_posDef_forall}
+        irreducible_iff_exp_posDef_forall_of_positive}
     \leanok
     \uses{def:positive_map, def:irreducible_cp}
     Let $E$ be a positive map on $\MN{D}$. Then $E$ is
@@ -61,8 +57,7 @@
     lies in the same corner. If $P\neq0$, then at $t=1$ the assumed positive
     definiteness is impossible unless $P=\Id$, because a positive definite
     matrix cannot be supported on a proper corner. Thus every invariant
-    projection is $0$ or $\Id$, so $E$ is irreducible. The former completely
-    positive declaration is retained as a direct specialization.
+    projection is $0$ or $\Id$, so $E$ is irreducible.
 \end{proof}
 
 \begin{theorem}[Irreducible positive maps]
@@ -138,8 +133,7 @@
 
 \begin{theorem}[Zero-indexed Ces\`aro convergence]
     \label{thm:channel_cesaro_irred}
-    \lean{IsPositiveMap.cesaroMean_tendsto_of_irreducible,
-        IsChannel.cesaroMean_tendsto_of_irreducible}
+    \lean{IsPositiveMap.cesaroMean_tendsto_of_irreducible}
     \leanok
     \uses{def:positive_map, def:trace_preserving, def:irreducible_cp,
         def:cesaro_mean}
@@ -148,8 +142,7 @@
     Then the Ces\`aro means (\ref{eq:channel_cesaro_mean}) converge to the
     unique positive definite stationary density matrix of~$T$.
     This is the zero-indexed companion of the one-indexed average in
-    \cite[Equation~(6.35)]{Wolf2012Quantum}. The quantum-channel statement is
-    retained as a specialization.
+    \cite[Equation~(6.35)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -381,25 +374,6 @@
     eigenvector at $r$ is proportional to $\rho$.
 \end{definition}
 
-\begin{theorem}[Irreducibility gives the restricted CP spectral properties]
-    \label{thm:has_spectral_properties_irred}
-    \lean{hasSpectralProperties_of_irreducible_cp}
-    \leanok
-    \uses{def:has_spectral_properties, def:irreducible_cp}
-    Every nonzero irreducible completely positive map on $\MN{D}$ has the
-    restricted CP spectral properties of Definition~\ref{def:has_spectral_properties}.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:pf_eigenvector_existence, thm:psd_eigenvector_unique_irred,
-        thm:spectral_radius_pf_irred}
-    Combine Perron--Frobenius existence for the map and its adjoint with the
-    uniqueness theorem for positive semidefinite Perron eigenvectors and the
-    spectral-radius identity of
-    Theorem~\ref{thm:spectral_radius_pf_irred}.
-\end{proof}
-
 \begin{theorem}[Restricted CP spectral properties imply irreducibility]
     \label{thm:irred_from_spectral_properties}
     \lean{isIrreducibleMap_of_hasSpectralProperties}
@@ -419,25 +393,4 @@
     in its corner algebra, a second positive semidefinite fixed point not
     proportional to the Perron vector, contradicting the uniqueness clause in
     Definition~\ref{def:has_spectral_properties}.
-\end{proof}
-
-\begin{theorem}[Irreducibility iff the restricted CP spectral properties hold]
-    \label{thm:irred_iff_spectral_properties}
-    \lean{isIrreducibleMap_iff_spectral_properties}
-    \leanok
-    \uses{def:has_spectral_properties, def:irreducible_cp}
-    Let $E$ be a nonzero completely positive map on $\MN{D}$.
-    Then $E$ is irreducible if and only if it has the restricted CP spectral properties of
-    Definition~\ref{def:has_spectral_properties}. This is a CP-map variant of
-    \cite[Theorem~6.4]{Wolf2012Quantum}: uniqueness is required only among
-    positive semidefinite Perron eigenvectors, not on the full eigenspace.
-    Those restricted properties are nevertheless sufficient for the
-    irreducibility equivalence.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:has_spectral_properties_irred, thm:irred_from_spectral_properties}
-    Combine Theorems~\ref{thm:has_spectral_properties_irred}
-    and~\ref{thm:irred_from_spectral_properties}.
 \end{proof}
