@@ -36,7 +36,7 @@ cross-repo compatibility aliases (`Kraus.fixedPoints_starSubalgebra` and
      - `Matrix.linearMap_trace_rectangularKrausMap` → `Kraus.linearMap_trace_mapLM`
    - Renamed helper theorems whose statements now refer to `Kraus.mapLM`:
      - `Matrix.rectangularKrausMap_preparationKraus_eq` → `Matrix.mapLM_preparationKraus_eq` (`KrausCPTP.lean`)
-     - `Matrix.isChannel_rectangularKrausMap_finCast` → `Matrix.isChannel_mapLM_finCast` (`RectangularChain.lean`)
+     - `Matrix.isChannel_rectangularKrausMap_finCast` → `Kraus.isChannel_mapLM_finCast` (`RectangularChain.lean`)
      - `Kraus.Chain.rectangularKrausMap_eval` → `Kraus.Chain.mapLM_eval` (`RectangularChain.lean`)
      - `MarkovDilation.partialTraceRight_rectangularKrausMap_eq_slices` → `MarkovDilation.partialTraceRight_mapLM_eq_slices` (`MarkovDilation/Basic.lean`)
      - `MarkovDilation.pureAncillaRecovery_eq_rectangularKrausMap_on_support` → `MarkovDilation.pureAncillaRecovery_eq_mapLM_on_support` (`MarkovDilation/Basic.lean`)

@@ -24,7 +24,7 @@ The transfer of the product equals the composition of the successive site transf
 open Matrix
 open scoped BigOperators
 
-namespace Matrix
+namespace Kraus
 
 /-- Relabeling the input and output of a rectangular Kraus family by equal dimensions
 preserves its channel property. No ambient-space extension is involved. -/
@@ -37,10 +37,6 @@ theorem isChannel_mapLM_finCast {d a b a' b' : ℕ}
   subst a'
   subst b'
   exact hA
-
-end Matrix
-
-namespace Kraus
 
 namespace Chain
 
