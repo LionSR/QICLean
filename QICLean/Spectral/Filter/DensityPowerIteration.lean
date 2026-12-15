@@ -7,7 +7,7 @@ import Mathlib.Analysis.InnerProductSpace.Rayleigh
 import QICLean.Analysis.Projection.DetectabilityLemma
 import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
-import QICLean.Analysis.Projection.PerpendicularShrinking
+import QICLean.Analysis.Projection.ProductOverlapReplacement
 import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!

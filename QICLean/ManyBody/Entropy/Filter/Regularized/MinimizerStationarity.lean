@@ -8,7 +8,6 @@ import QICLean.Analysis.FunctionalCalculus.ShiftedDensityCommutation
 import QICLean.ManyBody.Entropy.Filter.Regularized.RadiusDerivative
 import QICLean.Entropy.VonNeumann.SpectralTail
 import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
-import QICLean.Analysis.Real.MinimumEnvelope
 
 /-!
 # Stationarity of the original indexed patch minimum

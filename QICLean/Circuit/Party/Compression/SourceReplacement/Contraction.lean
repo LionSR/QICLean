@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 import QICLean.Circuit.Party.Compression.SourceReplacement.PreparedMatrix
 import QICLean.Analysis.TraceNorm.SourceContraction
-import QICLean.Algebra.Module.MultilinearSelectedSum
 import QICLean.Algebra.Kronecker.KroneckerSandwich
+import Mathlib.LinearAlgebra.Multilinear.Basic
+import Mathlib.Basic.Complex.Basic
 
 /-!
 # Source contractions of prepared densities
@@ -30,6 +31,7 @@ allowedness or positivity condition is needed.
 
 ## Main results
 
+* `MultilinearMap.map_piecewise_sum_smul`.
 * `QuantumCircuit.Party.Word.sourceContraction_preparedDensityCoefficient`,
   `QuantumCircuit.Party.Word.sourceContraction_preparedDensityCoefficient_single`.
 * `QuantumCircuit.Party.Word.sourceOperatorDensity_sub`,
@@ -50,6 +52,32 @@ Adapted from TNLean, `TNLean/Lattice/Compression/PreparedSourceContraction.lean`
 bases are the coordinates of the slot bases; an endpoint frame is a family of vectors read as the
 matrix of its coordinates.
 -/
+
+section MultilinearSelectedSum
+
+namespace MultilinearMap
+
+/-- Expand a finite family of selected arguments of a multilinear map.
+The unselected arguments are left at their recorded values. -/
+theorem map_piecewise_sum_smul {I : Type} [DecidableEq I]
+    {V : I → Type} [∀ i, AddCommMonoid (V i)] [∀ i, Module ℂ (V i)]
+    {K : I → Type} [∀ i, Fintype (K i)]
+    {M : Type} [AddCommMonoid M] [Module ℂ M]
+    (F : MultilinearMap (RingHom.id ℂ) V M) (S : Finset I)
+    (c : ∀ i, K i → ℂ) (v : ∀ i, K i → V i) (X : ∀ i, V i) :
+    F (S.piecewise (fun i ↦ ∑ j, c i j • v i j) X) =
+      ∑ z : ∀ i : S, K i, (∏ i : S, c i (z i)) •
+        F (fun i ↦ if h : i ∈ S then v i (z ⟨i, h⟩) else X i) := by
+  classical
+  let G := F.domDomRestrict (fun i ↦ i ∈ S) (fun i ↦ X i)
+  change G (fun i ↦ ∑ j, c i j • v i j) = _
+  rw [G.map_sum]
+  simp_rw [G.map_smul_univ, RingHom.id_apply]
+  rfl
+
+end MultilinearMap
+
+end MultilinearSelectedSum
 
 open Matrix ManyBody
 open scoped ComplexConjugate

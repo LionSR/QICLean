@@ -127,10 +127,12 @@ theorem measurable_familySupportProj_mul (F : ι → Matrix m n ℂ) :
     Measurable (fun P : Matrix n n ℂ ↦ familySupportProj (fun i ↦ F i * P)) := by
   let : DecidableEq ι := Classical.decEq ι
   let : DecidableEq n := Classical.decEq n
-  have hfamily : Continuous (fun P : Matrix n n ℂ ↦ fun i ↦ F i * P) := by fun_prop
+  have hfamily : Measurable (fun P : Matrix n n ℂ ↦ fun i ↦ F i * P) :=
+    Measurable.of_eval fun i ↦
+      (show Continuous (fun P : Matrix n n ℂ ↦ F i * P) by fun_prop).measurable
   have hproj : Measurable (familySupportProj : (ι → Matrix m n ℂ) → Matrix m m ℂ) :=
     measurable_familySupportProj
-  exact hproj.comp hfamily.measurable
+  exact hproj.comp hfamily
 
 omit [DecidableEq ι] [DecidableEq n] in
 /-- The same existing support of the products represents precisely the
@@ -210,12 +212,13 @@ theorem measurable_projectionMatrix_span_range [Finite ι] :
       (toEuclideanCLM (n := m) (𝕜 := ℂ)).symm
         (Submodule.span ℂ (Set.range u)).starProjection) := by
   let : Fintype ι := Fintype.ofFinite ι
-  have hcolumns : Continuous (fun u : ι → EuclideanSpace ℂ m ↦
-      fun i ↦ replicateCol Unit (WithLp.ofLp (u i))) := by
-    unfold replicateCol
-    fun_prop
+  have hcolumns : Measurable (fun u : ι → EuclideanSpace ℂ m ↦
+      fun i ↦ replicateCol Unit (WithLp.ofLp (u i))) :=
+    Measurable.of_eval fun i ↦
+      (show Continuous (fun u : ι → EuclideanSpace ℂ m ↦ replicateCol Unit (WithLp.ofLp (u i))) by
+        unfold replicateCol; fun_prop).measurable
   simpa only [projectionMatrix_span_range_eq_familySupportProj, Function.comp_def] using
-    (measurable_familySupportProj (ι := ι) (m := m) (n := Unit)).comp hcolumns.measurable
+    (measurable_familySupportProj (ι := ι) (m := m) (n := Unit)).comp hcolumns
 
 end Matrix
 

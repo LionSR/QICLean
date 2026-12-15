@@ -6,7 +6,6 @@ Authors: QICLean contributors
 import QICLean.Representation.SchurWeyl.HighLabelWindow
 import QICLean.Representation.Bell.UniformBellLabel
 import QICLean.Representation.Replica.Defect
-import QICLean.Representation.SchurWeyl.SchurSectorMass
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 import QICLean.Entropy.Typical.BellPinPowers
 

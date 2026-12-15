@@ -27,4 +27,3 @@ import QICLean.Spectral.Filter.SoftTruncationHardResidual
 import QICLean.Spectral.Filter.SoftTruncationHeatExpansion
 import QICLean.Spectral.Filter.SoftTruncationHighProjection
 import QICLean.Spectral.Filter.SoftTruncationRemainder
-import QICLean.Spectral.Filter.UntrimmedTensorFamilyPowers

@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Entropy.Renyi.Defs
+import QICLean.Entropy.Renyi.VonNeumannBound
 
 /-!
 # Entropies of a density operator with flat spectrum

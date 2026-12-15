@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
-import QICLean.Analysis.Real.SublinearRemainder
+import QICLean.Representation.Bell.LabelDimensionRemainder
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 import QICLean.Representation.Bell.ReplicaPrevector
 import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection

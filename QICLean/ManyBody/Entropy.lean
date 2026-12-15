@@ -26,7 +26,6 @@ import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 import QICLean.ManyBody.Entropy.RegionPurificationSplitting
 import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
 import QICLean.ManyBody.Entropy.RegionalReset
-import QICLean.ManyBody.Entropy.ReplicaSwap
 import QICLean.ManyBody.Entropy.SumSitesProduct
 import QICLean.ManyBody.Entropy.SupportedMarginalTails
 import QICLean.ManyBody.Entropy.Template

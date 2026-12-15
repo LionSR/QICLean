@@ -967,7 +967,7 @@ rank/trace comparison, range-of-composition, and scalar real-power bounds.
   and completeness to obtain a nonempty set of total mass one, and apply
   `Finset.exists_le_of_sum_le` with a bound on the number of projections.
 - **Seen:** `TensorPower.exists_labelProj_trace_mass_ge` in
-  `QICLean/Representation/SchurWeyl/SchurSectorMass.lean`; one mathematical consumer.
+  `QICLean/Representation/SchurWeyl/HighLabelWindow.lean`; one mathematical consumer.
 - **Abstraction:** Reuse the existing finite-sum comparison theorem. The
   projected-vector result applies this trace result to the actual reduced
   state and uses the trace-pairing and Hermitian-idempotent norm identities.
@@ -2478,7 +2478,7 @@ unitary norm arguments.
   its private recovery calculation is removed.
 - **Remaining candidates:** Direct matrix calculations occur in
   `QICLean/Algebra/Hermitian/CornerCompression.lean` (`hcollapse`) and
-  `QICLean/Spectral/Eigenvalue/KrausStateEffectCoupling.lean` (`hPrepared`).
+  `QICLean/Spectral/Eigenvalue/SupportCompressionNorming.lean` (`hPrepared`).
   These two legacy calculations stay below the promotion threshold.
   Prefer the existing automorphism API for another unitary caller.
 

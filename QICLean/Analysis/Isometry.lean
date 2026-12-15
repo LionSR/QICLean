@@ -13,7 +13,6 @@ import QICLean.Analysis.Isometry.CompressedPartialSwap
 import QICLean.Analysis.Isometry.ConjugationCovariantGauge
 import QICLean.Analysis.Isometry.ConjugationDeterminant
 import QICLean.Analysis.Isometry.FiniteCStarIsometry
-import QICLean.Analysis.Isometry.FiniteOrbit
 import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.Isometry.IsometricCompression
 import QICLean.Analysis.Isometry.IsometricDomainExtension

@@ -18,4 +18,3 @@ import QICLean.Spectral.Jordan.FittingRange
 import QICLean.Spectral.Jordan.JordanBasis
 import QICLean.Spectral.Jordan.JordanUniqueness
 import QICLean.Spectral.Jordan.Similarity
-import QICLean.Spectral.Jordan.UnitarySchurTriangularization
