@@ -173,8 +173,12 @@ theorem eigenvalue_norm_le_one_mixedMapLM_of_isTP
     rw [(fromBlocksUpperRightLM (D₁ := D₁) (D₂ := D₂)).map_smul]
     exact (sumFinReindexAlgEquiv (D₁ := D₁) (D₂ := D₂)).toLinearMap.map_smul μ
       (fromBlocksUpperRightLM X)
-  exact eigenvalue_norm_le_one_of_isTP (blockDiagonalFamily A B)
-    (blockDiagonalFamily_isTP A B hA hB) μ
+  have : NeZero (D₁ + D₂) := ⟨fun h0 ↦ by
+    have h1 : D₁ = 0 := by omega
+    subst h1
+    exact hX.2 (Subsingleton.elim X 0)⟩
+  exact (isPositiveMap_mapLM (blockDiagonalFamily A B)).eigenvalue_norm_le_one_of_tracePreserving
+    (isTracePreservingMap_mapLM_of_isTP _ (blockDiagonalFamily_isTP A B hA hB)) μ
     (Module.End.hasEigenvalue_of_hasEigenvector hLift)
 
 /-- The mixed map of two trace-preserving finite matrix families has spectral radius at most one. -/

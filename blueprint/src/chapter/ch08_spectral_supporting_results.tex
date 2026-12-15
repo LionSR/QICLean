@@ -142,20 +142,6 @@ peripheral eigenvector to a unitary, forming its discrete Fourier (cyclic)
 spectral projections, and tracking how the channel shifts the resulting
 corners.
 
-\begin{lemma}[Scalar fixed points for irreducible unital maps]
-    \label{lem:irreducible_unital_fixed_points_scalar}
-    \lean{Kraus.fixed_eq_scalar_of_irreducible_unital}
-    \leanok
-    If $E$ is an irreducible unital Kraus map, then every fixed point of $E$ is a
-    scalar multiple of $\Id$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:schwarz_scalar_fixed_points}
-    A Kraus map is positive. Apply the scalar fixed-point theorem for
-    irreducible unital positive maps.
-\end{proof}
-
 \begin{lemma}[Cyclic projections from a peripheral unitary]
     \label{lem:cyclic_projections_from_peripheral_unitary}
     \lean{exists_cyclic_projections_of_peripheral_unitary}
@@ -344,12 +330,11 @@ them.
 
 \subsection{Group structure and multiplicity one}
 
-Theorem~\ref{thm:peripheral_multiplicity_one} follows directly from the
-abstract Schwarz-map multiplicity-one theorem
-(Theorem~\ref{thm:schwarz_peripheral_simple}): given a peripheral
-unitary eigenvector $U$ for $\gamma$
-(Theorem~\ref{thm:schwarz_peripheral_unitary}), the multiplicative-domain
-identity gives $E(XU^\dagger)=XU^\dagger$ for any $\gamma$-eigenvector $X$,
-so the scalar fixed-point lemma for irreducible unital maps
-(Lemma~\ref{lem:irreducible_unital_fixed_points_scalar}) gives
+Simplicity of every peripheral eigenspace
+(Theorem~\ref{thm:schwarz_peripheral_simple}) follows from the same
+multiplicative-domain argument: given a peripheral unitary eigenvector $U$
+for $\gamma$ (Theorem~\ref{thm:schwarz_peripheral_unitary}), the
+multiplicative-domain identity gives $T(XU^\dagger)=XU^\dagger$ for any
+$\gamma$-eigenvector $X$, so the scalar fixed-point theorem for irreducible
+unital positive maps (Theorem~\ref{thm:schwarz_scalar_fixed_points}) gives
 $XU^\dagger=c\Id$, hence $X=cU$ and the eigenspace is one-dimensional.

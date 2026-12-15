@@ -245,7 +245,13 @@ theorem forall_hasOneShotZeroErrorBit_or_isNormal [NeZero D] {ι : Type*} [Finty
         have := hρ'pd.trace_pos; rw [h, trace_zero] at this; exact lt_irrefl _ this
       exact ⟨hasEigenvalue_of_eigenvector_eq E 1 ρ' (by simp [hρ'fix]) hne', by simp⟩
     obtain ⟨μ, hμ, hμ1⟩ := hper
-    obtain ⟨p, hp, hμp⟩ := peripheral_isRootOfUnity_of_irreducible_channel E hCh hIrr μ hμ
+    have hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap E) := by
+      dsimp only [E]
+      rw [Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose]
+      exact Kraus.mapLM_isSchwarzMap _ (Kraus.isUnital_conjTranspose hTP)
+    obtain ⟨p, hp, hμp⟩ :=
+      hCh.pos.peripheral_isRootOfUnity_of_irreducible_of_traceAdjoint_schwarz
+        hCh.tp hIrr hSchwarz μ hμ
     obtain ⟨X, hX⟩ := hμ.1.exists_hasEigenvector
     have hEX : E X = μ • X := hX.apply_eq_smul
     have hpowX : (E ^ p) X = X := by

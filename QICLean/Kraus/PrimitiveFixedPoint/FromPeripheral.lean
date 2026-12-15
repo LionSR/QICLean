@@ -48,8 +48,8 @@ theorem mapLM_fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible
     (hXfix : mapLM K X = X)
     (htrX : Matrix.trace X = 0) :
     X = 0 :=
-  fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible_channel
-    (isChannel_mapLM K hTP)
+  (isPositiveMap_mapLM K).fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible
+    (isTracePreservingMap_mapLM_of_isTP K hTP)
     (isIrreducibleMap_mapLM_of_isIrreducibleFamily K hIrr) X hXfix htrX
 
 /-- For an injective trace-preserving finite Kraus family, every traceless fixed point of

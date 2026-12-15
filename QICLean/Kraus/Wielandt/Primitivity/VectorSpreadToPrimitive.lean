@@ -245,8 +245,13 @@ theorem isPrimitive_mapLM_of_isTP_of_vectorSpreadSpan_eq_top [Fintype ι] [NeZer
   by_contra hμ_ne
   obtain ⟨X, hX⟩ := hμ_eig.exists_hasEigenvector
   have hEig : E X = μ • X := Module.End.mem_eigenspace_iff.mp hX.1
+  have hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap E) := by
+    dsimp only [E]
+    rw [Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose]
+    exact Kraus.mapLM_isSchwarzMap _ (Kraus.isUnital_conjTranspose hTP)
   obtain ⟨p, hp, hroot⟩ :=
-    peripheral_isRootOfUnity_of_irreducible_channel E hCh hIrr μ ⟨hμ_eig, hμ_norm⟩
+    hCh.pos.peripheral_isRootOfUnity_of_irreducible_of_traceAdjoint_schwarz
+      hCh.tp hIrr hSchwarz μ ⟨hμ_eig, hμ_norm⟩
   obtain ⟨H, hH_herm, hH_ne, hH_trace, hH_fix⟩ :=
     exists_hermitian_ne_zero_trace_zero_pow_fixedPoint E hCh hEig hX.2 hμ_ne hroot
   exact hH_ne (hermitian_pow_fixedPoint_eq_zero K hTP hq hH_herm hH_trace hp hH_fix)
