@@ -21,8 +21,7 @@ The results are stated for rectangular Kraus operators
 `Kⱼ : Matrix (Fin d') (Fin d) ℂ`, i.e. for maps `T : M_d(ℂ) → M_{d'}(ℂ)`
 between matrix algebras of possibly different dimensions, using the
 rectangular Choi matrix `ChoiRectangular.choiMatrix`; the square development
-is the specialization `d = d'` (where `ChoiRectangular.choiMatrix` is
-definitionally `ChoiRectangular.choiMatrix`).
+is the specialization `d = d'`.
 
 ## Main definitions
 

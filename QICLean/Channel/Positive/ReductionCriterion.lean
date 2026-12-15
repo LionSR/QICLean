@@ -178,8 +178,8 @@ variable {D D' : ℕ}
 /-- The trace of the `(i₂, j₂)`-slice of a bipartite matrix is the `(i₂, j₂)`
 entry of the partial trace over the first factor: `tr(ρ_{·,i₂,·,j₂}) = (ρ₂)_{i₂ j₂}`.
 
-This is an internal auxiliary fact relating `bipartiteSlice` and `traceLeft`,
-used only to prove `tensorMapId_tEta_eq` below. -/
+This is an internal auxiliary fact relating `bipartiteSlice` and
+`partialTraceLeft`, used only to prove `tensorMapId_tEta_eq` below. -/
 private theorem trace_bipartiteSlice (ρ : Matrix (Fin D × Fin D') (Fin D × Fin D') ℂ)
     (i₂ j₂ : Fin D') :
     Matrix.trace (bipartiteSlice ρ i₂ j₂) = partialTraceLeft ρ i₂ j₂ := by
