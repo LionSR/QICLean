@@ -58,18 +58,6 @@ theorem one_sub_supportProj_eq_spectralFun (hM : M.IsHermitian) :
   rw [supportProj_eq_spectralFun hM, ← spectralFun_add, ← spectralFun_one hM.eigenvectorUnitary]
   congr 1; funext k; by_cases h : hM.eigenvalues k = 0 <;> simp [h]
 
-theorem one_sub_supportProj_conjTranspose (hM : M.IsHermitian) :
-    (1 - hM.supportProj)ᴴ = 1 - hM.supportProj := by
-  rw [conjTranspose_sub, conjTranspose_one, hM.supportProj_isHermitian.eq]
-
-theorem one_sub_supportProj_mul_self (hM : M.IsHermitian) :
-    (1 - hM.supportProj) * (1 - hM.supportProj) = 1 - hM.supportProj := by
-  simp [Matrix.sub_mul, Matrix.mul_sub, hM.supportProj_idem]
-
-theorem one_sub_supportProj_mul_eq_zero (hM : M.IsHermitian) :
-    (1 - hM.supportProj) * M = 0 := by
-  rw [Matrix.sub_mul, Matrix.one_mul, hM.supportProj_mul_self, sub_self]
-
 /-- A Hermitian projection with `tr (ρ K) = 0` annihilates `√ρ`. -/
 theorem mul_cfc_sqrt_eq_zero_of_trace (hM : M.PosSemidef) {K : Matrix n n ℂ}
     (hK : Kᴴ = K) (hKK : K * K = K) (htr : (M * K).trace = 0) :
@@ -110,9 +98,9 @@ theorem one_kronecker_one_sub_supportProj_mul_cfc_sqrt {T : Type*} [Fintype T] [
     {ρ : Matrix (X × T) (X × T) ℂ} (hρ : ρ.PosSemidef) (hT : (partialTraceLeft ρ).IsHermitian) :
     ((1 : Matrix X X ℂ) ⊗ₖ (1 - hT.supportProj)) * cfc Real.sqrt ρ = 0 := by
   refine mul_cfc_sqrt_eq_zero_of_trace hρ ?_ ?_ ?_
-  · rw [conjTranspose_kronecker, conjTranspose_one, one_sub_supportProj_conjTranspose]
-  · rw [← mul_kronecker_mul, Matrix.one_mul, one_sub_supportProj_mul_self]
-  · rw [← trace_partialTraceLeft_mul, trace_mul_comm, one_sub_supportProj_mul_eq_zero, trace_zero]
+  · rw [conjTranspose_kronecker, conjTranspose_one, hT.one_sub_supportProj_isHermitian.eq]
+  · rw [← mul_kronecker_mul, Matrix.one_mul, hT.one_sub_supportProj_idem]
+  · rw [← trace_partialTraceLeft_mul, trace_mul_comm, hT.one_sub_supportProj_mul_self, trace_zero]
 
 omit [DecidableEq X] [DecidableEq U] [DecidableEq F] [Fintype X] [Fintype U] in
 variable [Finite X] [Finite U] in
@@ -131,12 +119,13 @@ lines 463–464. -/
 theorem embedF_one_sub_supportProj_mul_cfc_sqrt {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ}
     (hρ : ρ.PosSemidef) :
     embedF (1 - (posSemidef_marginalXU hρ).1.supportProj) * cfc Real.sqrt ρ = 0 := by
+  have hXU := (posSemidef_marginalXU hρ).isHermitian
   refine mul_cfc_sqrt_eq_zero_of_trace hρ ?_ ?_ ?_
-  · rw [conjTranspose_embedF, one_sub_supportProj_conjTranspose]
-  · rw [embedF_mul, one_sub_supportProj_mul_self]
+  · rw [conjTranspose_embedF, hXU.one_sub_supportProj_isHermitian.eq]
+  · rw [embedF_mul, hXU.one_sub_supportProj_idem]
   · rw [trace_mul_embedF, trace_mul_comm]
-    change ((1 - (posSemidef_marginalXU hρ).1.supportProj) * marginalXU ρ).trace = 0
-    rw [one_sub_supportProj_mul_eq_zero, trace_zero]
+    change ((1 - hXU.supportProj) * marginalXU ρ).trace = 0
+    rw [hXU.one_sub_supportProj_mul_self, trace_zero]
 
 /-- `((I_x ⊗ Π_{ker ρ_U}) ρ̂_{xU}^{iu} ⊗ I_F) √ρ = 0`.  Area-law manuscript,
 `04-conditional.tex`, lines 466–469. -/
