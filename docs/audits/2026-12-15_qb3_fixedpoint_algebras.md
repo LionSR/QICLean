@@ -11,8 +11,9 @@ downstream callers in QICLean or TNLean.
 1. **`QICLean/Channel/FixedPoint/Weighted/WeightedFixedPoints.lean` (deleted):**
    Superseded by the source-general `IsPositiveMap.weightedFixedPointsStarSubalgebra` in
    `QICLean/Channel/FixedPoint/Weighted/AbstractWeightedFixedPoints.lean`.
-   - `Kraus.rightCanonicalGauge`, `Kraus.map_rightCanonicalGauge_eq_conj`,
-     `Kraus.isUnital_rightCanonicalGauge`, `Kraus.adjointMap_rightCanonicalGauge_fixedPoint`,
+   - `Kraus.rightCanonicalGauge`, `Kraus.map_rightCanonicalGauge`,
+     `Kraus.map_rightCanonicalGauge_eq_iff`, `Kraus.isUnital_rightCanonicalGauge`,
+     `Kraus.adjointMap_rightCanonicalGauge_fixedPoint`,
      `Kraus.weightedFixedPointsStarSubalgebra`, `Kraus.mem_weightedFixedPointsStarSubalgebra_iff`.
 2. **`QICLean/Channel/FixedPoint/Weighted/WeightedCornerFixedPoints.lean` (deleted):**
    Superseded by `IsPositiveMap.weightedCornerFixedPointsStarSubalgebra` and
