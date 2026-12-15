@@ -65,7 +65,7 @@ theorem conjTranspose_mul_self_eq_smul_one {α : Type} [Fintype α]
     simp only [conjTranspose_apply, ← hAdef, hZ, star_zero] at h
     exact h.symm
   have hdiag : A 0 0 = A 1 1 := by
-    have h2 : invSqrtTwo ≠ 0 := invSqrt_ne_zero (by norm_num)
+    have h2 : invSqrtTwo ≠ 0 := invSqrtTwo_ne_zero
     rw [Qubit.hadamard_conjTranspose] at hX
     simp only [Matrix.mul_apply, Fin.sum_univ_two, Qubit.hadamard_apply,
       Fin.val_zero, Fin.val_one, mul_zero, mul_one, pow_zero, pow_one, hZ, h10] at hX
