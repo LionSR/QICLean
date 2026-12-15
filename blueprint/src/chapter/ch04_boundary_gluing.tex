@@ -23,8 +23,8 @@ $v$ of Schmidt rank $B$.
 \begin{theorem}[Gluing]
     \label{thm:boundary_gluing}
     \lean{Matrix.partialTraceRight_gluing, Matrix.partialTraceFirst_gluing,
-        Matrix.rectangularTraceNorm_partialTraceFirst_gluing_sub,
-        Matrix.norm_trace_mul_le_l2_opNorm_mul_rectangularTraceNorm,
+        Matrix.traceNorm_partialTraceFirst_gluing_sub,
+        Matrix.norm_trace_mul_le_l2_opNorm_mul_traceNorm,
         Matrix.re_trace_gluing_le}
     \leanok
     \uses{def:boundary_contraction}
@@ -226,7 +226,7 @@ $v$ of Schmidt rank $B$.
 
 \begin{theorem}[Closed trace-norm sublevel sets]
     \label{thm:trace_norm_sublevel_closed}
-    \lean{Matrix.isClosed_setOf_rectangularTraceNorm_le}
+    \lean{Matrix.isClosed_setOf_traceNorm_le}
     \leanok
     For finite-dimensional complex coordinate spaces and any $c\in\mathbb R$,
     the set of rectangular matrices $A$ satisfying $\lVert A\rVert_1\le c$
@@ -341,18 +341,17 @@ $v$ of Schmidt rank $B$.
     \lean{Matrix.matrixHermitianPart,
         Matrix.matrixHermitianPart_isHermitian,
         Matrix.eq_matrixHermitianPart_add_I_smul,
-        Matrix.rectangularTraceNorm_matrixHermitianPart_le,
-        Matrix.rectangularTraceNorm_sub_matrixHermitianPart_le,
-        Matrix.rectangularTraceNorm_eq_re_trace_of_posSemidef,
-        Matrix.rectangularTraceNorm_sub_le_two_of_density,
-        Matrix.rectangularTraceNorm_normalizePosSemidef_sub,
+        Matrix.traceNorm_matrixHermitianPart_le,
+        Matrix.traceNorm_sub_matrixHermitianPart_le,
+        Matrix.traceNorm_eq_re_trace_of_posSemidef,
+        Matrix.traceNorm_sub_le_two_of_posSemidef,
+        Matrix.traceNorm_normalizePosSemidef_sub,
         Matrix.compressedDensity_trace_energy_perturbation,
         Matrix.exists_normalizedPositiveMatrix_close_of_close,
-        Matrix.IsHermitian.rectangularTraceNorm_eq_re_trace_posPart_add_negPart,
-        Matrix.hermitian_rectangularTraceNorm_le_iff_exists_posSemidef_sub,
-        Matrix.rectangularTraceNorm_partialTraceFirst_le}
+        Matrix.hermitian_traceNorm_le_iff_exists_posSemidef_sub,
+        Matrix.traceNorm_partialTraceFirst_le}
     \leanok
-    \uses{def:boundary_contraction, thm:random_trace_duality}
+    \uses{def:boundary_contraction, thm:random_trace_duality, lem:trace_norm_jordan}
     For any square complex matrix $A$, its Hermitian part
     $A_{\mathrm H}=\tfrac12(A+A^\dagger)$ is Hermitian, satisfies
     $A=A_{\mathrm H}+i(-iA)_{\mathrm H}$, $\|A_{\mathrm H}\|_1\le\|A\|_1$,
@@ -367,12 +366,11 @@ $v$ of Schmidt rank $B$.
               expectations change by at most the operator norm times the
               trace-norm distance.
         \item For a Hermitian matrix $H$,
-              $\|H\|_1=\operatorname{Re}\operatorname{tr}(H_++H_-)$, and
               $\|H\|_1\le\eta$ if and only if there exist positive
               semidefinite matrices $P,N$ with $H=P-N$ and
               $\operatorname{Re}\operatorname{tr}(P+N)\le\eta$.
         \item The partial trace $\operatorname{tr}_{\mathcal A}$ over the
-              first factor is a contraction in the rectangular trace norm.
+              first factor is a contraction in the trace norm.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok

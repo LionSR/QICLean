@@ -286,13 +286,13 @@ theorem traceNorm_map_sub_le_projectiveDiameter
   exact traceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr
     (hA.isHermitian.sub hB.isHermitian) (by rw [trace_sub, htA, htB, sub_self])
 
-private theorem rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_hermitian
+private theorem traceNorm_map_le_projectiveDiameter_mul_of_traceless_hermitian
     {T : Mat[D] →ₗ[ℂ] Mat[D]} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) (H : Mat[D]) (hH : H.IsHermitian) (htH : H.trace = 0) :
-    rectangularTraceNorm (T H) ≤
+    traceNorm (T H) ≤
       (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter T hT)).toReal *
-        rectangularTraceNorm H := by
-  simpa only [rectangularTraceNorm_square, mul_comm] using
+        traceNorm H := by
+  simpa only [mul_comm] using
     traceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr hH htH
 
 /-- The modulus of every eigenvalue other than one is bounded by the
@@ -303,7 +303,7 @@ theorem norm_le_projectiveDiameter_of_ne_one_eigenvalue
     ‖z‖ ≤ (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter T hT)).toReal :=
   norm_le_of_ne_one_eigenvalue_of_traceNorm_contracts
     (fun _ hH => hT.map_isHermitian hH) htr ENNReal.toReal_nonneg
-    (rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr) hz heig
+    (traceNorm_map_le_projectiveDiameter_mul_of_traceless_hermitian hT htr) hz heig
 
 private theorem projectiveContractionFactor_toReal_lt_one {δ : ℝ≥0∞} (hδ : δ ≠ ⊤) :
     (ProperCone.projectiveContractionFactor δ).toReal < 1 := by
@@ -341,7 +341,7 @@ theorem fixedPoint_eq_trace_smul_of_projectiveDiameter_ne_top
       one_smul] using hW, hn⟩
     have h := norm_le_of_traceless_eigenvector_of_traceNorm_contracts
       (fun _ hH => hT.map_isHermitian hH) htr ENNReal.toReal_nonneg
-      (rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr) heig hWtr
+      (traceNorm_map_le_projectiveDiameter_mul_of_traceless_hermitian hT htr) heig hWtr
     rw [norm_one] at h
     exact (not_lt_of_ge h) (projectiveContractionFactor_toReal_lt_one hδ)
   exact sub_eq_zero.mp hW₀
@@ -358,11 +358,10 @@ theorem traceNorm_pow_map_sub_le_projectiveDiameter
         traceNorm (A - B) := by
   rw [← map_sub]
   have ht : (A - B).trace = 0 := by rw [trace_sub, htA, htB, sub_self]
-  simpa only [rectangularTraceNorm_square] using
-    rectangularTraceNorm_pow_apply_le_of_contracts_traceless_hermitian
-      (fun _ hH => hT.map_isHermitian hH) htr ENNReal.toReal_nonneg
-      (rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr)
-      k (hA.isHermitian.sub hB.isHermitian) ht
+  exact traceNorm_pow_apply_le_of_contracts_traceless_hermitian
+    (fun _ hH => hT.map_isHermitian hH) htr ENNReal.toReal_nonneg
+    (traceNorm_map_le_projectiveDiameter_mul_of_traceless_hermitian hT htr)
+    k (hA.isHermitian.sub hB.isHermitian) ht
 
 /-- Centering an arbitrary complex matrix at a trace-one fixed point
 gives the geometric trace-norm bound, with prefactor two. -/
@@ -379,10 +378,10 @@ theorem traceNorm_pow_apply_sub_trace_smul_le_projectiveDiameter
     | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, hσ]
   have ht : (X - X.trace • σ).trace = 0 := by
     rw [trace_sub, trace_smul, htσ, smul_eq_mul, mul_one, sub_self]
-  have h := rectangularTraceNorm_pow_apply_le_of_contracts_traceless
+  have h := traceNorm_pow_apply_le_of_contracts_traceless
     (fun _ hH => hT.map_isHermitian hH) htr ENNReal.toReal_nonneg
-    (rectangularTraceNorm_map_le_projectiveDiameter_of_traceless_hermitian hT htr) k ht
-  simpa only [rectangularTraceNorm_square, map_sub, map_smul, hσpow] using h
+    (traceNorm_map_le_projectiveDiameter_mul_of_traceless_hermitian hT htr) k ht
+  simpa only [map_sub, map_smul, hσpow] using h
 
 /-- There is no nontrivial length-two Jordan chain at eigenvalue one:
 if the first residual is fixed, it must be zero. -/

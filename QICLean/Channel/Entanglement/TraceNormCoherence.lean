@@ -31,16 +31,16 @@ open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker
 
 /-- The trace-norm block estimate specialized to a single positive matrix. -/
-theorem Matrix.rectangularTraceNorm_sandwich_le_sqrt_of_posSemidef
+theorem Matrix.traceNorm_sandwich_le_sqrt_of_posSemidef
     {β : Type*} [Fintype β] [DecidableEq β]
     {R : Matrix β β ℂ} (hR : R.PosSemidef) (A B : Matrix β β ℂ) :
-    rectangularTraceNorm (A * R * Bᴴ) ≤
+    traceNorm (A * R * Bᴴ) ≤
       Real.sqrt ((A * R * Aᴴ).trace.re * (B * R * Bᴴ).trace.re) := by
   have hblk : (Matrix.fromBlocks R R R R).PosSemidef := by
     convert hR.submatrix (Sum.elim id id) using 1
     ext p q
     cases p <;> cases q <;> rfl
-  exact Matrix.rectangularTraceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef hblk A B
+  exact Matrix.traceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef hblk A B
 
 
 private theorem trace_filter_split_re {n : Type*} [Fintype n]
@@ -58,30 +58,30 @@ private theorem traceNorm_four_branch_bound {n : Type*} [Fintype n] [DecidableEq
     {p00 p01 p10 p11 : ℝ}
     (h00 : (X * A * Xᴴ).trace.re ≤ p00) (h01 : (Y * A * Yᴴ).trace.re ≤ p01)
     (h10 : (X * B * Xᴴ).trace.re ≤ p10) (h11 : (Y * B * Yᴴ).trace.re ≤ p11) :
-    Matrix.rectangularTraceNorm (X * R * Yᴴ) ≤
+    Matrix.traceNorm (X * R * Yᴴ) ≤
       Real.sqrt (p00 * p01) + Real.sqrt (p10 * p11) + 2 * Real.sqrt (p01 * p10) := by
   have hnonneg (M F : Matrix n n ℂ) (hM : M.PosSemidef) : 0 ≤ (F * M * Fᴴ).trace.re :=
     (Complex.nonneg_iff.mp (hM.mul_mul_conjTranspose_same F).trace_nonneg).1
-  have h1 := (Matrix.rectangularTraceNorm_sandwich_le_sqrt_of_posSemidef hA X Y).trans
+  have h1 := (Matrix.traceNorm_sandwich_le_sqrt_of_posSemidef hA X Y).trans
     (Real.sqrt_le_sqrt (mul_le_mul h00 h01 (hnonneg A Y hA) ((hnonneg A X hA).trans h00)))
-  have h2 := (Matrix.rectangularTraceNorm_sandwich_le_sqrt_of_posSemidef hB X Y).trans
+  have h2 := (Matrix.traceNorm_sandwich_le_sqrt_of_posSemidef hB X Y).trans
     (Real.sqrt_le_sqrt (mul_le_mul h10 h11 (hnonneg B Y hB) ((hnonneg B X hB).trans h10)))
   have hCross : Real.sqrt ((X * B * Xᴴ).trace.re * (Y * A * Yᴴ).trace.re) ≤
       Real.sqrt (p01 * p10) := by
     rw [mul_comm p01 p10]
     exact Real.sqrt_le_sqrt (mul_le_mul h10 h01 (hnonneg A Y hA) ((hnonneg B X hB).trans h10))
-  have h3 := (Matrix.rectangularTraceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef hC X Y).trans
+  have h3 := (Matrix.traceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef hC X Y).trans
     hCross
-  have h4 := (Matrix.rectangularTraceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef hD X Y).trans
+  have h4 := (Matrix.traceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef hD X Y).trans
     hCross
   rw [hR, Matrix.mul_add, Matrix.mul_add, Matrix.mul_add,
     Matrix.add_mul, Matrix.add_mul, Matrix.add_mul]
   calc
-    _ ≤ Matrix.rectangularTraceNorm (X * A * Yᴴ) + Matrix.rectangularTraceNorm (X * B * Yᴴ) +
-        Matrix.rectangularTraceNorm (X * C * Yᴴ) + Matrix.rectangularTraceNorm (X * D * Yᴴ) := by
-      have ha := Matrix.rectangularTraceNorm_add_le (X * A * Yᴴ) (X * B * Yᴴ)
-      have hb := Matrix.rectangularTraceNorm_add_le (X * A * Yᴴ + X * B * Yᴴ) (X * C * Yᴴ)
-      have hc := Matrix.rectangularTraceNorm_add_le
+    _ ≤ Matrix.traceNorm (X * A * Yᴴ) + Matrix.traceNorm (X * B * Yᴴ) +
+        Matrix.traceNorm (X * C * Yᴴ) + Matrix.traceNorm (X * D * Yᴴ) := by
+      have ha := Matrix.traceNorm_add_le (X * A * Yᴴ) (X * B * Yᴴ)
+      have hb := Matrix.traceNorm_add_le (X * A * Yᴴ + X * B * Yᴴ) (X * C * Yᴴ)
+      have hc := Matrix.traceNorm_add_le
         (X * A * Yᴴ + X * B * Yᴴ + X * C * Yᴴ) (X * D * Yᴴ)
       linarith only [ha, hb, hc]
     _ ≤ _ := by linarith only [h1, h2, h3, h4]
@@ -146,7 +146,7 @@ private theorem traceNorm_four_term_of_split
     let p01 := ((a₀ ⊗ₖ b₁) * R_N * (a₀ ⊗ₖ b₁)ᴴ).trace.re
     let p10 := ((a₁ ⊗ₖ b₀) * R_N * (a₁ ⊗ₖ b₀)ᴴ).trace.re
     let p11 := ((a₁ ⊗ₖ b₁) * R_N * (a₁ ⊗ₖ b₁)ᴴ).trace.re
-    rectangularTraceNorm ((a₀ ⊗ₖ b₀) * R_N * (a₁ ⊗ₖ b₁)ᴴ) ≤
+    traceNorm ((a₀ ⊗ₖ b₀) * R_N * (a₁ ⊗ₖ b₁)ᴴ) ≤
       Real.sqrt (p00 * p01) + Real.sqrt (p10 * p11) + 2 * Real.sqrt (p01 * p10) := by
   intro p00 p01 p10 p11
   let E₀ : Matrix A A ℂ :=
@@ -319,7 +319,7 @@ theorem QuantumInfo.traceNorm_coherence_four_term_le
     let p01 := ((Matrix.kronecker a₀ b₁) * R_N * (Matrix.kronecker a₀ b₁)ᴴ).trace.re
     let p10 := ((Matrix.kronecker a₁ b₀) * R_N * (Matrix.kronecker a₁ b₀)ᴴ).trace.re
     let p11 := ((Matrix.kronecker a₁ b₁) * R_N * (Matrix.kronecker a₁ b₁)ᴴ).trace.re
-    Matrix.rectangularTraceNorm ((a₀ ⊗ₖ b₀) * R_N * (a₁ ⊗ₖ b₁)ᴴ) ≤
+    Matrix.traceNorm ((a₀ ⊗ₖ b₀) * R_N * (a₁ ⊗ₖ b₁)ᴴ) ≤
       Real.sqrt (p00 * p01) + Real.sqrt (p10 * p11) + 2 * Real.sqrt (p01 * p10) := by
   intro R_N p00 p01 p10 p11
   let L_N := Matrix.piTensorMap (fun _ : Fin N => L)
@@ -367,7 +367,7 @@ theorem QuantumInfo.traceNorm_coherence_pow_four_le
     let p01 := ((Matrix.kronecker a₀ b₁) * R_N * (Matrix.kronecker a₀ b₁)ᴴ).trace.re
     let p10 := ((Matrix.kronecker a₁ b₀) * R_N * (Matrix.kronecker a₁ b₀)ᴴ).trace.re
     let p11 := ((Matrix.kronecker a₁ b₁) * R_N * (Matrix.kronecker a₁ b₁)ᴴ).trace.re
-    Matrix.rectangularTraceNorm ((a₀ ⊗ₖ b₀) * R_N * (a₁ ⊗ₖ b₁)ᴴ) ^ 4 ≤
+    Matrix.traceNorm ((a₀ ⊗ₖ b₀) * R_N * (a₁ ⊗ₖ b₁)ᴴ) ^ 4 ≤
       p00 * p01 * p10 * p11 := by
   intro R_N p00 p01 p10 p11
   have hR : (C (Matrix.vecMulVec u (star u))).PosSemidef := by
@@ -385,7 +385,7 @@ theorem QuantumInfo.traceNorm_coherence_pow_four_le
       QuantumInfo.traceNorm_coherence_four_term_le hL hM hC hadd hsub hcop hu
         n a₀ a₁ b₀ b₁)
     N a₀ a₁ b₀ b₁
-    (Matrix.rectangularTraceNorm_sandwich_le_sqrt_of_posSemidef hRN
+    (Matrix.traceNorm_sandwich_le_sqrt_of_posSemidef hRN
       (a₀ ⊗ₖ b₀) (a₁ ⊗ₖ b₁))
 
 /-- The sharp bound is homogeneous in the input state, including the zero multiple. -/
@@ -413,7 +413,7 @@ theorem QuantumInfo.traceNorm_coherence_pow_four_le_of_smul
     let p01 := ((Matrix.kronecker a₀ b₁) * R_N * (Matrix.kronecker a₀ b₁)ᴴ).trace.re
     let p10 := ((Matrix.kronecker a₁ b₀) * R_N * (Matrix.kronecker a₁ b₀)ᴴ).trace.re
     let p11 := ((Matrix.kronecker a₁ b₁) * R_N * (Matrix.kronecker a₁ b₁)ᴴ).trace.re
-    Matrix.rectangularTraceNorm ((a₀ ⊗ₖ b₀) * R_N * (a₁ ⊗ₖ b₁)ᴴ) ^ 4 ≤
+    Matrix.traceNorm ((a₀ ⊗ₖ b₀) * R_N * (a₁ ⊗ₖ b₁)ᴴ) ^ 4 ≤
       p00 * p01 * p10 * p11 := by
   intro R_N p00 p01 p10 p11
   have hbase := QuantumInfo.traceNorm_coherence_pow_four_le hL hM hC hadd hsub hcop hu
@@ -422,9 +422,9 @@ theorem QuantumInfo.traceNorm_coherence_pow_four_le_of_smul
   let Q := QuantumInfo.bipartiteCopies N (C (Matrix.vecMulVec u (star u)))
   have hρN : R_N = ((c ^ N : ℝ) : ℂ) • Q := by
     simp only [R_N, hρ, QuantumInfo.bipartiteCopies_smul, Complex.ofReal_pow, Q]
-  have hk : Matrix.rectangularTraceNorm ((a₀ ⊗ₖ b₀) * R_N * (a₁ ⊗ₖ b₁)ᴴ) =
-      c ^ N * Matrix.rectangularTraceNorm ((a₀ ⊗ₖ b₀) * Q * (a₁ ⊗ₖ b₁)ᴴ) := by
-    rw [hρN, Matrix.mul_smul, Matrix.smul_mul, Matrix.rectangularTraceNorm_smul,
+  have hk : Matrix.traceNorm ((a₀ ⊗ₖ b₀) * R_N * (a₁ ⊗ₖ b₁)ᴴ) =
+      c ^ N * Matrix.traceNorm ((a₀ ⊗ₖ b₀) * Q * (a₁ ⊗ₖ b₁)ᴴ) := by
+    rw [hρN, Matrix.mul_smul, Matrix.smul_mul, Matrix.traceNorm_smul,
       Complex.norm_real, Real.norm_of_nonneg (pow_nonneg hc N)]
   have hp : ∀ x : Matrix ((Fin N → A_out) × (Fin N → B_out))
       ((Fin N → A_out) × (Fin N → B_out)) ℂ,
@@ -473,7 +473,7 @@ theorem QuantumInfo.psdFilter_traceNorm_coherence_pow_four_le
     let p01 := ((X₀ ⊗ₖ Y₁) * R_N).trace.re
     let p10 := ((X₁ ⊗ₖ Y₀) * R_N).trace.re
     let p11 := ((X₁ ⊗ₖ Y₁) * R_N).trace.re
-    Matrix.rectangularTraceNorm (CFC.sqrt (X₀ ⊗ₖ Y₀) * R_N * CFC.sqrt (X₁ ⊗ₖ Y₁)) ^ 4 ≤
+    Matrix.traceNorm (CFC.sqrt (X₀ ⊗ₖ Y₀) * R_N * CFC.sqrt (X₁ ⊗ₖ Y₁)) ^ 4 ≤
       p00 * p01 * p10 * p11 := by
   intro R_N p00 p01 p10 p11
   have h := QuantumInfo.traceNorm_coherence_pow_four_le_of_smul
@@ -519,14 +519,14 @@ theorem QuantumInfo.psdFilter_traceNorm_coherence_le
     let p01 := ((X₀ ⊗ₖ Y₁) * R_N).trace.re
     let p10 := ((X₁ ⊗ₖ Y₀) * R_N).trace.re
     let p11 := ((X₁ ⊗ₖ Y₁) * R_N).trace.re
-    Matrix.rectangularTraceNorm (CFC.sqrt (X₀ ⊗ₖ Y₀) * R_N * CFC.sqrt (X₁ ⊗ₖ Y₁)) ≤
+    Matrix.traceNorm (CFC.sqrt (X₀ ⊗ₖ Y₀) * R_N * CFC.sqrt (X₁ ⊗ₖ Y₁)) ≤
       Real.sqrt (Real.sqrt (p00 * p01 * p10 * p11)) := by
   intro R_N p00 p01 p10 p11
   have h := QuantumInfo.psdFilter_traceNorm_coherence_pow_four_le
     hL hM hC hadd hsub hcop hu hc hρ N hX₀ hX₁ hY₀ hY₁
   dsimp only at h
   have hp : 0 ≤ p00 * p01 * p10 * p11 :=
-    le_trans (pow_nonneg (Matrix.rectangularTraceNorm_nonneg _) 4) h
-  apply (Real.le_sqrt (Matrix.rectangularTraceNorm_nonneg _) (Real.sqrt_nonneg _)).mpr
+    le_trans (pow_nonneg (Matrix.traceNorm_nonneg _) 4) h
+  apply (Real.le_sqrt (Matrix.traceNorm_nonneg _) (Real.sqrt_nonneg _)).mpr
   apply (Real.le_sqrt (sq_nonneg _) hp).mpr
   simpa only [← pow_mul] using h

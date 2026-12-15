@@ -543,27 +543,27 @@ theorem re_trace_add_le_of_entry_rounding
 /-- Scaling the unit-ball grid gives a finite trace-norm net for a ball of arbitrary
 positive radius.  This is the bounded search region needed for the auxiliary variables
 of the compressed semidefinite program. -/
-theorem exists_finset_rectangularTraceNorm_ball_net
+theorem exists_finset_traceNorm_ball_net
     {ι : Type*} [Fintype ι] [DecidableEq ι] {R δ : ℝ} (hR : 0 < R) (hδ : 0 < δ) :
     ∃ N : Finset (Matrix ι ι ℂ),
       N.card ≤
         (2 * ⌈(Fintype.card ι : ℝ) ^ 2 / (δ / R)⌉₊ + 1) ^
           (2 * Fintype.card ι ^ 2) ∧
-      ∀ Y : Matrix ι ι ℂ, rectangularTraceNorm Y ≤ R →
-        ∃ X ∈ N, rectangularTraceNorm (Y - X) ≤ δ := by
+      ∀ Y : Matrix ι ι ℂ, traceNorm Y ≤ R →
+        ∃ X ∈ N, traceNorm (Y - X) ≤ δ := by
   classical
   have hδR : 0 < δ / R := div_pos hδ hR
   obtain ⟨N, hcard, hcover⟩ :=
-    Matrix.exists_finset_rectangularTraceNorm_net (n := ι) (η := δ / R) hδR
+    Matrix.exists_finset_traceNorm_net (n := ι) (η := δ / R) hδR
   let scale : Matrix ι ι ℂ → Matrix ι ι ℂ := fun X ↦ (R : ℂ) • X
   refine ⟨N.image scale, Finset.card_image_le.trans hcard, ?_⟩
   intro Y hY
   have hRne : (R : ℂ) ≠ 0 := by exact_mod_cast hR.ne'
-  have hscaled : rectangularTraceNorm ((R : ℂ)⁻¹ • Y) ≤ 1 := by
-    rw [rectangularTraceNorm_smul, norm_inv, Complex.norm_real,
+  have hscaled : traceNorm ((R : ℂ)⁻¹ • Y) ≤ 1 := by
+    rw [traceNorm_smul, norm_inv, Complex.norm_real,
       Real.norm_eq_abs, abs_of_pos hR]
     calc
-      R⁻¹ * rectangularTraceNorm Y ≤ R⁻¹ * R :=
+      R⁻¹ * traceNorm Y ≤ R⁻¹ * R :=
         mul_le_mul_of_nonneg_left hY (inv_nonneg.mpr hR.le)
       _ = 1 := inv_mul_cancel₀ hR.ne'
   obtain ⟨X, hXN, hclose⟩ := hcover ((R : ℂ)⁻¹ • Y) hscaled
@@ -571,9 +571,9 @@ theorem exists_finset_rectangularTraceNorm_ball_net
   have heq : Y - scale X = (R : ℂ) • ((R : ℂ)⁻¹ • Y - X) := by
     dsimp only [scale]
     rw [smul_sub, smul_smul, mul_inv_cancel₀ hRne, one_smul]
-  rw [heq, rectangularTraceNorm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hR]
+  rw [heq, traceNorm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hR]
   calc
-    R * rectangularTraceNorm ((R : ℂ)⁻¹ • Y - X) ≤ R * (δ / R) :=
+    R * traceNorm ((R : ℂ)⁻¹ • Y - X) ≤ R * (δ / R) :=
       mul_le_mul_of_nonneg_left hclose hR.le
     _ = δ := by field_simp
 
@@ -597,17 +597,17 @@ theorem exists_finset_bounded_gram_factor_net
   have hradius : 0 < (Fintype.card ι : ℝ) ^ 2 * √C :=
     mul_pos (sq_pos_of_pos hcard) (Real.sqrt_pos.2 hC)
   obtain ⟨N, hNcard, hNcover⟩ :=
-    exists_finset_rectangularTraceNorm_ball_net (ι := ι)
+    exists_finset_traceNorm_ball_net (ι := ι)
       (R := (Fintype.card ι : ℝ) ^ 2 * √C) (δ := δ) hradius hδ
   refine ⟨N, hNcard, ?_⟩
   intro R hR
   have hentry : ∀ i j, ‖R i j‖ ≤ √C := by
     intro i j
     nlinarith [hR i j, Real.sq_sqrt hC.le, norm_nonneg (R i j), Real.sqrt_nonneg C]
-  have hRnorm : rectangularTraceNorm R ≤ (Fintype.card ι : ℝ) ^ 2 * √C :=
-    rectangularTraceNorm_le_card_sq_mul_of_entry_norm_le R hentry
+  have hRnorm : traceNorm R ≤ (Fintype.card ι : ℝ) ^ 2 * √C :=
+    traceNorm_le_card_sq_mul_of_entry_norm_le R hentry
   obtain ⟨Q, hQN, hclose⟩ := hNcover R hRnorm
-  exact ⟨Q, hQN, fun i j ↦ (norm_apply_le_rectangularTraceNorm (R - Q) i j).trans hclose⟩
+  exact ⟨Q, hQN, fun i j ↦ (norm_apply_le_traceNorm (R - Q) i j).trans hclose⟩
 
 /-- The bounded factor net induces a finite net of approximate Gram certificates.
 For a factor with squared entries bounded by `C`, a grid spacing `δ` produces

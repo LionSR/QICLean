@@ -606,7 +606,7 @@ private theorem bellState_approx_bound_of_cutRank {N W B d : ℕ} [NeZero W] [Ne
     (hΦ' : IsUnitaryDilation Γ D d T Φ')
     (a : ∀ i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
     (b : ∀ i, Fin B ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i) {ε : ℝ}
-    (herr : rectangularTraceNorm
+    (herr : traceNorm
       (Φ' (portEncodedPure a (Pi.single 0 1)) - portEncodedPure b (bellState N B hN)) ≤ ε)
     {R : ℕ}
     (hcut : ∀ {E F : Fin N × Fin W → Type} [∀ s, Fintype (E s)] [∀ s, DecidableEq (E s)]
@@ -634,10 +634,10 @@ private theorem bellState_approx_bound_of_cutRank {N W B d : ℕ} [NeZero W] [Ne
     WithLp.toLp 2 (basisInclusion embA *ᵥ WithLp.ofLp ψ₀)
   let φ' : EuclideanSpace ℂ (Config (Qudits (Fin N × Fin W) d)) :=
     WithLp.toLp 2 (basisInclusion embB *ᵥ WithLp.ofLp φ₀)
-  have herr' : rectangularTraceNorm (Φ' (vecMulVec (WithLp.ofLp ψ') (star (WithLp.ofLp ψ'))) -
+  have herr' : traceNorm (Φ' (vecMulVec (WithLp.ofLp ψ') (star (WithLp.ofLp ψ'))) -
       vecMulVec (WithLp.ofLp φ') (star (WithLp.ofLp φ'))) ≤ ε := by
     rwa [portEncodedPure_eq, portEncodedPure_eq] at herr
-  have hε : 0 ≤ ε := (rectangularTraceNorm_nonneg _).trans herr'
+  have hε : 0 ≤ ε := (traceNorm_nonneg _).trans herr'
   obtain ⟨E, F, _, _, _, _, e₀, c, -, hB', hu, -, hd, -, hη_all⟩ :=
     hΦ'.exists_unit_product_approx ψ' φ'
       ((norm_toLp_mulVec_of_isometry _ (basisInclusion_isIsometry _) ψ₀).trans hψ₀)
@@ -692,7 +692,7 @@ theorem IsUnitaryDilation.bellState_approx_bound_portRing {N W B d T : ℕ}
     (hΦ' : IsUnitaryDilation (Geometry.portRing N W) D d T Φ')
     (a : ∀ i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
     (b : ∀ i, Fin B ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i) {ε : ℝ}
-    (herr : rectangularTraceNorm
+    (herr : traceNorm
       (Φ' (portEncodedPure a (Pi.single 0 1)) - portEncodedPure b (bellState N B hN)) ≤ ε) :
     (1 - 2 * ε) * (B : ℝ) ≤ (d : ℝ) ^ (4 * T) := by
   exact_mod_cast bellState_approx_bound_of_cutRank hN hΦ' a b herr (R := d ^ (4 * T))
@@ -710,7 +710,7 @@ theorem IsUnitaryDilation.bellState_approx_bound_portChain {N W B d T : ℕ}
     (hΦ' : IsUnitaryDilation (Geometry.portChain N W) D d T Φ')
     (a : ∀ i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
     (b : ∀ i, Fin B ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i) {ε : ℝ}
-    (herr : rectangularTraceNorm
+    (herr : traceNorm
       (Φ' (portEncodedPure a (Pi.single 0 1)) - portEncodedPure b (bellState N B hN)) ≤ ε) :
     (1 - 2 * ε) * (B : ℝ) ≤ (d : ℝ) ^ (2 * T) := by
   exact_mod_cast bellState_approx_bound_of_cutRank hN hΦ' a b herr (R := d ^ (2 * T))
@@ -741,7 +741,7 @@ theorem IsUnitaryDilation.bellState_depth_lower_bound_portRing {N W B d T : ℕ}
     (hexact : Φ' (portEncodedPure a (Pi.single 0 1)) = portEncodedPure b (bellState N B hN)) :
     B ≤ d ^ (4 * T) ∧ (2 ≤ d → Real.log (B : ℝ) / (4 * Real.log (d : ℝ)) ≤ (T : ℝ)) := by
   have hreal := hΦ'.bellState_approx_bound_portRing hN hD a b
-    (by rw [hexact, sub_self, rectangularTraceNorm_zero])
+    (by rw [hexact, sub_self, traceNorm_zero])
   simpa using depth_lower_bound_of_pow (c := 4) (by omega) (by simpa using hreal)
 
 /-- **Exact depth lower bound on `portChain` (tightness of `2 ⌈log_d B⌉`).** -/
@@ -756,7 +756,7 @@ theorem IsUnitaryDilation.bellState_depth_lower_bound_portChain {N W B d T : ℕ
     (hexact : Φ' (portEncodedPure a (Pi.single 0 1)) = portEncodedPure b (bellState N B hN)) :
     B ≤ d ^ (2 * T) ∧ (2 ≤ d → Real.log (B : ℝ) / (2 * Real.log (d : ℝ)) ≤ (T : ℝ)) := by
   have hreal := hΦ'.bellState_approx_bound_portChain hN hD a b
-    (by rw [hexact, sub_self, rectangularTraceNorm_zero])
+    (by rw [hexact, sub_self, traceNorm_zero])
   simpa using depth_lower_bound_of_pow (c := 2) (by omega) (by simpa using hreal)
 
 end DepthLowerBound
@@ -807,7 +807,7 @@ theorem isAsymptoticConversion_bellState_unbounded_ring {d : ℕ} [NeZero d] :
   filter_upwards [eventually_ge_atTop 2] with N hN
   obtain ⟨Φ, hΦ, hmap⟩ := isBoundedProtocol_bellState_ring (N := N) (B := d ^ N) (d := d) hN
   refine ⟨1, by simp, Φ, hΦ.isProtocol, ?_⟩
-  rw [dite_eq_left hN, hmap, sub_self, rectangularTraceNorm_zero]
+  rw [dite_eq_left hN, hmap, sub_self, traceNorm_zero]
 
 /-- **Asymptotic separation on `portRing` for unbounded `B(N) = d ^ N`.** No `O(polylog N)`-depth
 family of fixed-physical-qudit unitary dilations on `portRing` with arbitrary local ancillas can
@@ -821,13 +821,13 @@ theorem not_polylog_portRing_bellState_unbounded {d : ℕ} [NeZero d] (hd : 2 �
       ∀ᶠ N : ℕ in atTop, ∀ (hN : 2 ≤ N), ∃ (T : ℕ) (Φ' : _),
         (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
         IsUnitaryDilation (Geometry.portRing N (W N)) (D N) d T Φ' ∧
-        rectangularTraceNorm
+        traceNorm
           (Φ' (portEncodedPure (a N) (Pi.single 0 1)) -
             portEncodedPure (b N) (bellState N (d ^ N) hN)) ≤ ε N := by
   rintro ⟨p, C, ε, hC, hε, hev⟩
   exact not_polylog_of_approx_bound hd (c := 4) (by omega)
     (P := fun N hN T δ ↦ ∃ Φ', IsUnitaryDilation (Geometry.portRing N (W N)) (D N) d T Φ' ∧
-      rectangularTraceNorm
+      traceNorm
         (Φ' (portEncodedPure (a N) (Pi.single 0 1)) -
           portEncodedPure (b N) (bellState N (d ^ N) hN)) ≤ δ)
     (fun N hN T δ ⟨Φ', hΦ', herr⟩ ↦
@@ -845,14 +845,14 @@ theorem not_polylog_portChain_bellState_unbounded {d : ℕ} [NeZero d] (hd : 2 �
       ∀ᶠ N : ℕ in atTop, ∀ (hN : 2 ≤ N), ∃ (T : ℕ) (Φ' : _),
         (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
         IsUnitaryDilation (Geometry.portChain N (W N)) (D N) d T Φ' ∧
-        rectangularTraceNorm
+        traceNorm
           (Φ' (portEncodedPure (a N) (Pi.single 0 1)) -
             portEncodedPure (b N) (bellState N (d ^ N) hN)) ≤ ε N := by
   rintro ⟨p, C, ε, hC, hε, hev⟩
   exact not_polylog_of_approx_bound hd (c := 2) (by omega)
     (P := fun N hN T δ ↦ ∃ Φ',
       IsUnitaryDilation (Geometry.portChain N (W N)) (D N) d T Φ' ∧
-      rectangularTraceNorm
+      traceNorm
         (Φ' (portEncodedPure (a N) (Pi.single 0 1)) -
           portEncodedPure (b N) (bellState N (d ^ N) hN)) ≤ δ)
     (fun N hN T δ ⟨Φ', hΦ', herr⟩ ↦

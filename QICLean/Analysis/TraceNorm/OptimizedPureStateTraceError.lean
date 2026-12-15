@@ -26,7 +26,7 @@ the minimum over all coefficients also includes the saturated branch.
 For a possibly subnormalized density `ρ` within `η` of a pure density and an approximation `σ`
 of `ρ` with absolute trace-norm error `κ`, the error of `σ` against the pure density is at most
 `κ + η` and the trace of `ρ` is within `η` of one
-(`Matrix.rectangularTraceNorm_sub_pure_le_of_retained_density`; OpenAI, *Polynomial PEPS
+(`Matrix.traceNorm_sub_pure_le_of_retained_density`; OpenAI, *Polynomial PEPS
 approximation of gapped square-grid ground states* (September 24, 2026), Remark 5.3,
 `04-compression.tex:600–611`).
 -/
@@ -178,51 +178,51 @@ private theorem isLeast_re_trace_abs_pure_density_sub_nonneg
 /-- The full trace norm of a weighted difference of unit pure-state densities.
 This is the weighted calculation underlying Schuch--Wolf--Verstraete--Cirac,
 arXiv:0705.0292v2, `paper_v2.tex`, lines 139 and 160–173. -/
-theorem rectangularTraceNorm_vecMulVec_sub_smul_eq [DecidableEq n]
+theorem traceNorm_vecMulVec_sub_smul_eq [DecidableEq n]
     (ψ φ : EuclideanSpace ℂ n) (hψ : ‖ψ‖ = 1) (hφ : ‖φ‖ = 1)
     (t : ℝ) (ht : 0 ≤ t) :
-    rectangularTraceNorm (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) -
+    traceNorm (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) -
       t • vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) =
         Real.sqrt ((1 - t) ^ 2 + 4 * (t * (1 - ‖⟪ψ, φ⟫_ℂ‖ ^ 2))) := by
-  rw [rectangularTraceNorm_eq_re_trace_abs]
+  rw [traceNorm_eq_re_trace_abs]
   exact re_trace_abs_vecMulVec_sub_smul_eq ψ φ hψ hφ t ht
 
-private theorem isLeast_rectangularTraceNorm_pure_density_sub_nonneg [DecidableEq n]
+private theorem isLeast_traceNorm_pure_density_sub_nonneg [DecidableEq n]
     (ψ φ : EuclideanSpace ℂ n) (hψ : ψ ≠ 0) (hφ : φ ≠ 0) :
     let f := ‖⟪ψ, φ⟫_ℂ‖ ^ 2 / (‖ψ‖ ^ 2 * ‖φ‖ ^ 2)
     IsLeast {r : ℝ | ∃ s : ℝ, 0 ≤ s ∧
-      rectangularTraceNorm (euclideanOuterProduct ψ ψ - s • euclideanOuterProduct φ φ) /
-        rectangularTraceNorm (euclideanOuterProduct ψ ψ) = r}
+      traceNorm (euclideanOuterProduct ψ ψ - s • euclideanOuterProduct φ φ) /
+        traceNorm (euclideanOuterProduct ψ ψ) = r}
       (Real.optimizedPureTraceError f) := by
-  simpa only [rectangularTraceNorm_eq_re_trace_abs, euclideanOuterProduct,
+  simpa only [traceNorm_eq_re_trace_abs, euclideanOuterProduct,
     Real.optimizedPureTraceError] using
       isLeast_re_trace_abs_pure_density_sub_nonneg ψ φ hψ hφ
 
-private theorem rectangularTraceNorm_sub_re_smul_le [DecidableEq n]
+private theorem traceNorm_sub_re_smul_le [DecidableEq n]
     (P Q : Matrix n n ℂ) (hP : P.IsHermitian) (hQ : Q.IsHermitian) (z : ℂ) :
-    rectangularTraceNorm (P - (z.re : ℂ) • Q) ≤ rectangularTraceNorm (P - z • Q) := by
+    traceNorm (P - (z.re : ℂ) • Q) ≤ traceNorm (P - z • Q) := by
   have hre : (z.re : ℂ) = (z + star z) / 2 := RCLike.re_eq_add_conj z
   have hid : matrixHermitianPart (P - z • Q) = P - (z.re : ℂ) • Q := by
     simp only [matrixHermitianPart, conjTranspose_sub, conjTranspose_smul, hP.eq, hQ.eq]
     rw [hre]
     module
-  simpa only [hid] using rectangularTraceNorm_matrixHermitianPart_le (P - z • Q)
+  simpa only [hid] using traceNorm_matrixHermitianPart_le (P - z • Q)
 
 open scoped Matrix.Norms.L2Operator in
 /-- The modulus of the trace of a square matrix is at most its trace norm. -/
-theorem norm_trace_le_rectangularTraceNorm [DecidableEq n] (A : Matrix n n ℂ) :
-    ‖A.trace‖ ≤ rectangularTraceNorm A := by
+theorem norm_trace_le_traceNorm [DecidableEq n] (A : Matrix n n ℂ) :
+    ‖A.trace‖ ≤ traceNorm A := by
   have h1 : ‖(1 : Matrix n n ℂ)‖ ≤ 1 := l2_opNorm_unitary_le_one (by simp)
   simpa only [mul_one, trace_conjTranspose, norm_star] using
-    norm_trace_conjTranspose_mul_le_rectangularTraceNorm A 1 h1
+    norm_trace_conjTranspose_mul_le_traceNorm A 1 h1
 
 /-- The full trace norm of a pure density is the squared norm of its vector.
 Wolf, Chapter 8, Section 8.1; Schuch--Wolf--Verstraete--Cirac,
 arXiv:0705.0292v2, lines 139 and 169. -/
-theorem rectangularTraceNorm_euclideanOuterProduct_self [DecidableEq n]
+theorem traceNorm_euclideanOuterProduct_self [DecidableEq n]
     (ψ : EuclideanSpace ℂ n) :
-    rectangularTraceNorm (euclideanOuterProduct ψ ψ) = ‖ψ‖ ^ 2 := by
-  simp only [rectangularTraceNorm_eq_re_trace_abs, euclideanOuterProduct,
+    traceNorm (euclideanOuterProduct ψ ψ) = ‖ψ‖ ^ 2 := by
+  simp only [traceNorm_eq_re_trace_abs, euclideanOuterProduct,
     re_trace_abs_pure_density_self]
 
 /-- Optimizing the full relative trace-norm error over complex density
@@ -233,13 +233,13 @@ lines 139 and 160–173. -/
 theorem isLeast_optimizedPureTraceError [DecidableEq n]
     (ψ φ : EuclideanSpace ℂ n) (hψ : ψ ≠ 0) (hφ : φ ≠ 0) :
     IsLeast {r : ℝ | ∃ z : ℂ,
-      rectangularTraceNorm (euclideanOuterProduct ψ ψ - z • euclideanOuterProduct φ φ) /
-        rectangularTraceNorm (euclideanOuterProduct ψ ψ) = r}
+      traceNorm (euclideanOuterProduct ψ ψ - z • euclideanOuterProduct φ φ) /
+        traceNorm (euclideanOuterProduct ψ ψ) = r}
       (Real.optimizedPureTraceError
         (‖⟪ψ, φ⟫_ℂ‖ ^ 2 / (‖ψ‖ ^ 2 * ‖φ‖ ^ 2))) := by
-  have hreal := isLeast_rectangularTraceNorm_pure_density_sub_nonneg ψ φ hψ hφ
-  have hden : 0 < rectangularTraceNorm (euclideanOuterProduct ψ ψ) := by
-    simpa only [rectangularTraceNorm_euclideanOuterProduct_self] using
+  have hreal := isLeast_traceNorm_pure_density_sub_nonneg ψ φ hψ hφ
+  have hden : 0 < traceNorm (euclideanOuterProduct ψ ψ) := by
+    simpa only [traceNorm_euclideanOuterProduct_self] using
       pow_pos (norm_pos_iff.mpr hψ) 2
   refine ⟨?attained, ?lower⟩
   case lower =>
@@ -255,19 +255,19 @@ theorem isLeast_optimizedPureTraceError [DecidableEq n]
           Complex.ofReal_im, mul_zero, sub_zero]
       have hbound := le_trans (Complex.re_le_norm
         (euclideanOuterProduct ψ ψ - z • euclideanOuterProduct φ φ).trace)
-          (norm_trace_le_rectangularTraceNorm
+          (norm_trace_le_traceNorm
             (euclideanOuterProduct ψ ψ - z • euclideanOuterProduct φ φ))
-      have hone : 1 ≤ rectangularTraceNorm
+      have hone : 1 ≤ traceNorm
           (euclideanOuterProduct ψ ψ - z • euclideanOuterProduct φ φ) /
-            rectangularTraceNorm (euclideanOuterProduct ψ ψ) := by
+            traceNorm (euclideanOuterProduct ψ ψ) := by
         apply (one_le_div hden).mpr
-        rw [rectangularTraceNorm_euclideanOuterProduct_self]
+        rw [traceNorm_euclideanOuterProduct_self]
         nlinarith only [hbound, hre, mul_nonpos_of_nonpos_of_nonneg hz.le (sq_nonneg ‖φ‖)]
       have hzero := hreal.2 ⟨0, le_rfl, rfl⟩
       simp only [zero_smul, sub_zero, div_self hden.ne'] at hzero
       exact hzero.trans hone
     · have hmin := hreal.2 ⟨z.re, le_of_not_gt hz, rfl⟩
-      have hcontract := rectangularTraceNorm_sub_re_smul_le
+      have hcontract := traceNorm_sub_re_smul_le
         (euclideanOuterProduct ψ ψ) (euclideanOuterProduct φ φ)
         (posSemidef_vecMulVec_self_star (WithLp.ofLp ψ)).isHermitian
         (posSemidef_vecMulVec_self_star (WithLp.ofLp φ)).isHermitian z
@@ -284,33 +284,33 @@ is renormalized, and `σ` need be neither positive nor Hermitian.
 
 OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states* (September 24,
 2026), Remark 5.3 (`rem:compression-retained-norm`), `04-compression.tex:600–611`. -/
-theorem rectangularTraceNorm_sub_pure_le_of_retained_density [DecidableEq n]
+theorem traceNorm_sub_pure_le_of_retained_density [DecidableEq n]
     (σ ρ : Matrix n n ℂ) (Ω : EuclideanSpace ℂ n) (hΩ : ‖Ω‖ = 1) {κ η : ℝ}
-    (hcompression : rectangularTraceNorm (σ - ρ) ≤ κ)
-    (hpure : rectangularTraceNorm (ρ - euclideanOuterProduct Ω Ω) ≤ η) :
-    rectangularTraceNorm (σ - euclideanOuterProduct Ω Ω) ≤ κ + η ∧ ‖ρ.trace - 1‖ ≤ η := by
+    (hcompression : traceNorm (σ - ρ) ≤ κ)
+    (hpure : traceNorm (ρ - euclideanOuterProduct Ω Ω) ≤ η) :
+    traceNorm (σ - euclideanOuterProduct Ω Ω) ≤ κ + η ∧ ‖ρ.trace - 1‖ ≤ η := by
   refine ⟨?_, ?_⟩
   · rw [← sub_add_sub_cancel σ ρ]
-    exact (rectangularTraceNorm_add_le _ _).trans (add_le_add hcompression hpure)
+    exact (traceNorm_add_le _ _).trans (add_le_add hcompression hpure)
   · have htrace : (euclideanOuterProduct Ω Ω).trace = 1 := by
       rw [trace_euclideanOuterProduct_self, hΩ]
       norm_num
     calc
       ‖ρ.trace - 1‖ = ‖(ρ - euclideanOuterProduct Ω Ω).trace‖ := by
         rw [trace_sub, htrace]
-      _ ≤ η := (norm_trace_le_rectangularTraceNorm _).trans hpure
+      _ ≤ η := (norm_trace_le_traceNorm _).trans hpure
 
 /-- The optimized scalar error is bounded by the actual full density error, with only the target
 vector assumed to be a unit vector. -/
 theorem optimizedError_le_actualError [DecidableEq n] (η ψ : EuclideanSpace ℂ n)
     (hη : ‖η‖ = 1) (hψ : ψ ≠ 0) :
     Real.optimizedPureTraceError (‖⟪η, (‖ψ‖⁻¹ : ℂ) • ψ⟫_ℂ‖ ^ 2) ≤
-      rectangularTraceNorm
+      traceNorm
         (euclideanOuterProduct η η - euclideanOuterProduct ψ ψ) := by
   have hη0 : η ≠ 0 := norm_ne_zero_iff.mp (by
     simpa only [hη] using (one_ne_zero : (1 : ℝ) ≠ 0))
   have hmin := (isLeast_optimizedPureTraceError η ψ hη0 hψ).2 ⟨1, rfl⟩
-  simp only [one_smul, rectangularTraceNorm_euclideanOuterProduct_self,
+  simp only [one_smul, traceNorm_euclideanOuterProduct_self,
     hη, one_pow, one_mul, div_one] at hmin
   simpa only [inner_smul_right, norm_mul, norm_inv, Complex.norm_real,
     Real.norm_eq_abs, abs_of_nonneg (norm_nonneg ψ), mul_pow, inv_pow,
@@ -319,14 +319,14 @@ theorem optimizedError_le_actualError [DecidableEq n] (η ψ : EuclideanSpace �
 /-- A trace-norm error strictly below one from a unit target excludes the zero approximant. -/
 theorem approximant_ne_zero_of_actualError_lt_one [DecidableEq n] (η ψ : EuclideanSpace ℂ n)
     (hη : ‖η‖ = 1)
-    (herror : rectangularTraceNorm
+    (herror : traceNorm
       (euclideanOuterProduct η η - euclideanOuterProduct ψ ψ) < 1) :
     ψ ≠ 0 := by
   intro hψ
   have hzero : euclideanOuterProduct ψ ψ = 0 := by
     simp [hψ, euclideanOuterProduct]
-  have hone : rectangularTraceNorm (euclideanOuterProduct η η) = 1 := by
-    simp only [rectangularTraceNorm_euclideanOuterProduct_self, hη, one_pow]
+  have hone : traceNorm (euclideanOuterProduct η η) = 1 := by
+    simp only [traceNorm_euclideanOuterProduct_self, hη, one_pow]
   simp only [hzero, sub_zero, hone, lt_self_iff_false] at herror
 
 end Matrix

@@ -63,20 +63,20 @@ overlap, even for an unnormalized approximant. This follows from the optimized
 pure-state formula of SWVC08, arXiv:0705.0292v2, lines 160–173. -/
 theorem one_sub_normalized_overlap_le_half_pure_trace_error {n : Type*} [Fintype n] [DecidableEq n]
     (ψ φ : EuclideanSpace ℂ n) (hψ : ‖ψ‖ = 1) {δ : ℝ} (hδ : δ < 1)
-    (herror : rectangularTraceNorm (euclideanOuterProduct ψ ψ - euclideanOuterProduct φ φ) ≤ δ) :
+    (herror : traceNorm (euclideanOuterProduct ψ ψ - euclideanOuterProduct φ φ) ≤ δ) :
     1 - ‖⟪ψ, φ⟫_ℂ‖ ^ 2 / ‖φ‖ ^ 2 ≤ δ / 2 := by
-  have hden : rectangularTraceNorm (euclideanOuterProduct ψ ψ) = 1 := by
-    simp only [rectangularTraceNorm_euclideanOuterProduct_self, hψ, one_pow]
+  have hden : traceNorm (euclideanOuterProduct ψ ψ) = 1 := by
+    simp only [traceNorm_euclideanOuterProduct_self, hψ, one_pow]
   have hψ0 : ψ ≠ 0 := by intro h; simp [h] at hψ
   have hφ0 : φ ≠ 0 := by
     intro h
-    have he : rectangularTraceNorm (euclideanOuterProduct ψ ψ) ≤ δ := by
+    have he : traceNorm (euclideanOuterProduct ψ ψ) ≤ δ := by
       simpa [h, euclideanOuterProduct] using herror
     rw [hden] at he
     linarith
   have hopt := (isLeast_optimizedPureTraceError ψ φ hψ0 hφ0).2
-    (show rectangularTraceNorm (euclideanOuterProduct ψ ψ - euclideanOuterProduct φ φ) /
-      rectangularTraceNorm (euclideanOuterProduct ψ ψ) ∈ _ from ⟨1, by simp⟩)
+    (show traceNorm (euclideanOuterProduct ψ ψ - euclideanOuterProduct φ φ) /
+      traceNorm (euclideanOuterProduct ψ ψ) ∈ _ from ⟨1, by simp⟩)
   simp only [hψ, one_pow, one_mul, hden, div_one] at hopt
   have hf : ‖⟪ψ, φ⟫_ℂ‖ ^ 2 / ‖φ‖ ^ 2 ≤ 1 := by
     apply (div_le_one (pow_pos (norm_pos_iff.mpr hφ0) 2)).mpr
@@ -94,7 +94,7 @@ theorem sum_descEigenvalue_tail_le_half_pure_trace_error {m n : Type*}
     (ψ φ : EuclideanSpace ℂ (m × n)) (hψ : ‖ψ‖ = 1)
     {D : ℕ} (hrank : (partialTraceRight (euclideanOuterProduct φ φ)).rank ≤ D)
     {δ : ℝ} (hδ : δ < 1)
-    (herror : rectangularTraceNorm
+    (herror : traceNorm
       (euclideanOuterProduct ψ ψ - euclideanOuterProduct φ φ) ≤ δ) :
     ∑ i ∈ Finset.Ico D (Fintype.card m),
       (posSemidef_vecMulVec_self_star

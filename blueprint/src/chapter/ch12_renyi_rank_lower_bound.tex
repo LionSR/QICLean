@@ -4,7 +4,7 @@
 \begin{theorem}[Rényi lower bound for trace-norm approximation]
   \label{thm:renyi_rank_lower_bound}
   \lean{Matrix.PosSemidef.renyiEntropy_add_log_error_le_log_rank,
-    Matrix.PosSemidef.renyiEntropy_add_log_error_le_log_rank_of_rectangularTraceNorm}
+    Matrix.PosSemidef.renyiEntropy_add_log_error_le_log_rank_of_traceNorm}
   \leanok
   Let $\rho$ be a positive semidefinite matrix of trace one on a finite
   Hilbert space, and let $\sigma$ be Hermitian with
@@ -42,7 +42,7 @@
 
 \begin{theorem}[Regional trace-norm contraction]
   \label{thm:regional_pure_trace_norm_contraction}
-  \lean{Entropy.rectangularTraceNorm_regionState_sub_le}
+  \lean{Entropy.traceNorm_regionState_sub_le}
   \leanok
   For arbitrary vectors $\psi,\phi$ in a finite tensor product and a region $R$,
   \begin{align}

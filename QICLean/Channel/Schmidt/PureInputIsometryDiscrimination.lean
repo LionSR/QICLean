@@ -139,10 +139,10 @@ theorem sandwichOutputTraceDistance_le_of_pure_bound [DecidableEq m]
     simp only [D, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul,
       Finset.sum_sub_distrib, smul_sub]
   have hform (Y : Matrix n n ℂ) :
-      sandwichOutputTraceDistance V W Y = rectangularTraceNorm (D Y) / 2 := by
-    rw [sandwichOutputTraceDistance, traceDistance, rectangularTraceNorm_eq_re_trace_abs]
+      sandwichOutputTraceDistance V W Y = traceNorm (D Y) / 2 := by
+    rw [sandwichOutputTraceDistance, traceDistance, traceNorm_eq_re_trace_abs]
   rw [hform, div_le_iff₀ (by norm_num : (0 : ℝ) < 2), hD]
-  refine (rectangularTraceNorm_sum_smul_le _ _ _).trans ?_
+  refine (traceNorm_sum_smul_le _ _ _).trans ?_
   calc
     _ ≤ ∑ i, p i * (C * 2) := by
       apply Finset.sum_le_sum

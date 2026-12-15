@@ -210,13 +210,13 @@ theorem norm_trace_conjTranspose_mul_sq_le_frobeniusNormSq
 /-- The independent two-weight rectangular trace/Hilbert--Schmidt estimate.
 Theorem 5.2, `eq:compression-quarter-powers`: trace-one nonnegative diagonal
 weights, arbitrary rectangular complex matrix, zeros allowed, no rank factor. -/
-theorem rectangularTraceNorm_halfWeighted_le
+theorem traceNorm_halfWeighted_le
     (p : m → ℝ) (q : n → ℝ) (W : Matrix m n ℂ)
     (hp : ∀ i, 0 ≤ p i) (hq : ∀ j, 0 ≤ q j)
     (hpsum : ∑ i, p i = 1) (hqsum : ∑ j, q j = 1) :
-    rectangularTraceNorm (halfWeighted p q W) ≤
+    traceNorm (halfWeighted p q W) ≤
       Real.sqrt (frobeniusNormSq (quarterWeighted p q W)) := by
-  apply rectangularTraceNorm_le_of_forall_contraction
+  apply traceNorm_le_of_forall_contraction
   intro U hU
   rw [trace_halfWeighted_conjTranspose_mul]
   have hcs := norm_trace_conjTranspose_mul_sq_le_frobeniusNormSq

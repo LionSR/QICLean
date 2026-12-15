@@ -17,7 +17,7 @@ registers and the output (`EffectCircuit.referenceOp`). The source-only replacem
 (`norm_replacement_sub_reference_le`, `eq:compression-effect-circuit-error`). Discarding the
 normalized auxiliary vector does not change the physical density of the original circuit, so
 the physical density of the replacement is within `4 δ N` of it in trace norm
-(`rectangularTraceNorm_replacement_density_sub_le`).
+(`traceNorm_replacement_density_sub_le`).
 
 ## Main definitions
 
@@ -32,7 +32,7 @@ the physical density of the replacement is within `4 δ N` of it in trace norm
 * `QuantumCircuit.Party.EffectCircuit.referenceOp_gate`, `norm_gate_sub_reference_le` — one
   replaced gate.
 * `QuantumCircuit.Party.EffectCircuit.norm_replacement_sub_reference_le` — the operator error.
-* `QuantumCircuit.Party.EffectCircuit.rectangularTraceNorm_replacement_density_sub_le` — the
+* `QuantumCircuit.Party.EffectCircuit.traceNorm_replacement_density_sub_le` — the
   density error.
 
 ## References
@@ -388,12 +388,12 @@ def replacementPhysicalDensity {r : ℕ} {S δ : ℝ} (hδ : 0 < δ) (c : Effect
 /-- **The physical density error of the replacement** is at most `4 δ N` in trace norm, `N` the
 number of gates. The circuit, the auxiliary vector and the readout are explicit. Source:
 `eq:compression-effect-circuit-error`, `04-compression.tex`, lines 199–229. -/
-theorem rectangularTraceNorm_replacement_density_sub_le [DecidableEq Phys]
+theorem traceNorm_replacement_density_sub_le [DecidableEq Phys]
     {r : ℕ} {S δ : ℝ} (hδ : 0 < δ) (c : EffectCircuit X Y)
     (hw : c.IsAllowed WeightedGate.ev WeightedGate.IsAllowed) (hb : IsExpansionBounded r S c)
     (K : Matrix (Phys × Env) (Config Y) ℂ) (hK : ‖K‖ ≤ 1) (x : EuclideanSpace ℂ (Config X))
     (hx : ‖x‖ ≤ 1) :
-    rectangularTraceNorm (c.replacementPhysicalDensity hδ hw hb K x -
+    traceNorm (c.replacementPhysicalDensity hδ hw hb K x -
       c.originalPhysicalDensity K x) ≤ 4 * δ * c.numGates := by
   set m := stackLength r S δ
   set R := (c.replacement hδ hw hb).op
@@ -423,7 +423,7 @@ theorem rectangularTraceNorm_replacement_density_sub_le [DecidableEq Phys]
         ((norm_toEuclideanLin_apply_le _ x).trans ?_))
     exact (mul_le_of_le_one_right (norm_nonneg _) hx).trans
       (norm_replacement_sub_reference_le hδ c hw hb)
-  have h := Matrix.rectangularTraceNorm_appendAuxiliaryVector_error_le_two
+  have h := Matrix.traceNorm_appendAuxiliaryVector_error_le_two
     (Matrix.toEuclideanLin K v) (c.auxiliaryVector m) _ (norm_auxiliaryVector c hw m) hv hu
   refine h.trans ?_
   linarith

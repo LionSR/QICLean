@@ -17,9 +17,9 @@ matrices form a set of at most `(2M + 1)^(2c²)` elements.
 
 ## Main results
 
-* `Matrix.norm_apply_le_rectangularTraceNorm`: `|Y i j| ≤ ‖Y‖₁`.
-* `Matrix.rectangularTraceNorm_le_sum_norm_apply`: `‖Z‖₁ ≤ ∑ i j, |Z i j|`.
-* `Matrix.exists_finset_rectangularTraceNorm_net`: a finite `η`-net for the trace-norm unit
+* `Matrix.norm_apply_le_traceNorm`: `|Y i j| ≤ ‖Y‖₁`.
+* `Matrix.traceNorm_le_sum_norm_apply`: `‖Z‖₁ ≤ ∑ i j, |Z i j|`.
+* `Matrix.exists_finset_traceNorm_net`: a finite `η`-net for the trace-norm unit
   ball with at most `(2 ⌈c²/η⌉ + 1)^(2c²)` elements.
 
 This is Lemma `l:constantbondapprox` of Landau, Vazirani and Vidick, for matrices on
@@ -46,18 +46,18 @@ namespace Matrix
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- An entry of a complex square matrix has modulus at most its trace norm. -/
-theorem norm_apply_le_rectangularTraceNorm (Y : Matrix n n ℂ) (i j : n) :
-    ‖Y i j‖ ≤ rectangularTraceNorm Y := by
-  have h := norm_trace_conjTranspose_mul_le_rectangularTraceNorm Y (single i j 1)
+theorem norm_apply_le_traceNorm (Y : Matrix n n ℂ) (i j : n) :
+    ‖Y i j‖ ≤ traceNorm Y := by
+  have h := norm_trace_conjTranspose_mul_le_traceNorm Y (single i j 1)
     (l2_opNorm_single_one i j).le
   have htr : (Yᴴ * single i j 1).trace = star (Y i j) := by
     simp [trace_mul_single, conjTranspose_apply]
   rwa [htr, norm_star] at h
 
 /-- A matrix unit has trace norm at most one. -/
-theorem rectangularTraceNorm_single_one_le (i j : n) :
-    rectangularTraceNorm (single i j (1 : ℂ)) ≤ 1 := by
-  refine rectangularTraceNorm_le_of_forall_contraction _ 1 fun U hU ↦ ?_
+theorem traceNorm_single_one_le (i j : n) :
+    traceNorm (single i j (1 : ℂ)) ≤ 1 := by
+  refine traceNorm_le_of_forall_contraction _ 1 fun U hU ↦ ?_
   have htr : ((single i j (1 : ℂ))ᴴ * U).trace = U i j := by
     simp [conjTranspose_single, trace_single_mul]
   rw [htr]
@@ -65,15 +65,15 @@ theorem rectangularTraceNorm_single_one_le (i j : n) :
 
 /-- The trace norm of a complex square matrix is at most the sum of the moduli of its
 entries. -/
-theorem rectangularTraceNorm_le_sum_norm_apply (Z : Matrix n n ℂ) :
-    rectangularTraceNorm Z ≤ ∑ i, ∑ j, ‖Z i j‖ := by
+theorem traceNorm_le_sum_norm_apply (Z : Matrix n n ℂ) :
+    traceNorm Z ≤ ∑ i, ∑ j, ‖Z i j‖ := by
   conv_lhs => rw [matrix_eq_sum_single Z]
-  refine (rectangularTraceNorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
-  refine (rectangularTraceNorm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
+  refine (traceNorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+  refine (traceNorm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
   have h : single i j (Z i j) = Z i j • single i j (1 : ℂ) := by
     rw [smul_single, smul_eq_mul, mul_one]
-  rw [h, rectangularTraceNorm_smul]
-  exact (mul_le_of_le_one_right (norm_nonneg _) (rectangularTraceNorm_single_one_le i j))
+  rw [h, traceNorm_smul]
+  exact (mul_le_of_le_one_right (norm_nonneg _) (traceNorm_single_one_le i j))
 
 /-- Rounding `t ∈ [-1, 1]` to the grid `{-1 + k/M : 0 ≤ k ≤ 2M}` moves it by at most
 `1/(2M)`. -/
@@ -106,11 +106,11 @@ arXiv:1307.5143v1, `algo53.tex`, lines 451–460, with the corrections of the mo
 docstring). For `η > 0` there is a finite set `N` of `c × c` complex matrices, `c` the size of
 the index type, with at most `(2 ⌈c²/η⌉ + 1)^(2c²)` elements, such that every matrix of trace
 norm at most `1` is within trace-norm distance `η` of an element of `N`. -/
-theorem exists_finset_rectangularTraceNorm_net {η : ℝ} (hη : 0 < η) :
+theorem exists_finset_traceNorm_net {η : ℝ} (hη : 0 < η) :
     ∃ N : Finset (Matrix n n ℂ),
       N.card ≤ (2 * ⌈(Fintype.card n : ℝ) ^ 2 / η⌉₊ + 1) ^ (2 * Fintype.card n ^ 2) ∧
-      ∀ Y : Matrix n n ℂ, rectangularTraceNorm Y ≤ 1 →
-        ∃ X ∈ N, rectangularTraceNorm (Y - X) ≤ η := by
+      ∀ Y : Matrix n n ℂ, traceNorm Y ≤ 1 →
+        ∃ X ∈ N, traceNorm (Y - X) ≤ η := by
   classical
   set c := Fintype.card n
   set M := ⌈(c : ℝ) ^ 2 / η⌉₊ with hMdef
@@ -118,7 +118,7 @@ theorem exists_finset_rectangularTraceNorm_net {η : ℝ} (hη : 0 < η) :
   · -- No entries: every matrix is `0`.
     have : IsEmpty n := Fintype.card_eq_zero_iff.mp hc
     refine ⟨{0}, by simp [hc], fun Y _ ↦ ⟨0, Finset.mem_singleton_self _, ?_⟩⟩
-    rw [Subsingleton.elim (Y - 0) 0, rectangularTraceNorm_zero]
+    rw [Subsingleton.elim (Y - 0) 0, traceNorm_zero]
     exact hη.le
   have hc' : (0 : ℝ) < c := by exact_mod_cast hc
   have hMpos : 0 < M := Nat.ceil_pos.mpr (by positivity)
@@ -136,7 +136,7 @@ theorem exists_finset_rectangularTraceNorm_net {η : ℝ} (hη : 0 < η) :
           Nat.pow_le_pow_left (Nat.mul_le_mul hG hG) _
       _ = (2 * M + 1) ^ (2 * c ^ 2) := by rw [← sq, ← pow_mul, sq c]
   · intro Y hY
-    have hentry (i j : n) : ‖Y i j‖ ≤ 1 := (norm_apply_le_rectangularTraceNorm Y i j).trans hY
+    have hentry (i j : n) : ‖Y i j‖ ≤ 1 := (norm_apply_le_traceNorm Y i j).trans hY
     have hround (t : ℝ) (ht : |t| ≤ 1) : ∃ g ∈ G, |t - g| ≤ 1 / (2 * M) := by
       obtain ⟨k, hk, hb⟩ := exists_grid_le hMpos ht
       exact ⟨p k, Finset.mem_image_of_mem p hk, hb⟩
@@ -154,8 +154,8 @@ theorem exists_finset_rectangularTraceNorm_net {η : ℝ} (hη : 0 < η) :
       calc |(Y i j).re - rnd (Y i j).re| + |(Y i j).im - rnd (Y i j).im|
           ≤ 1 / (2 * M) + 1 / (2 * M) := add_le_add h1 h2
         _ = 1 / M := by field_simp; ring
-    calc rectangularTraceNorm (Y - toMat f) ≤ ∑ i, ∑ j, ‖(Y - toMat f) i j‖ :=
-          rectangularTraceNorm_le_sum_norm_apply _
+    calc traceNorm (Y - toMat f) ≤ ∑ i, ∑ j, ‖(Y - toMat f) i j‖ :=
+          traceNorm_le_sum_norm_apply _
       _ ≤ ∑ _i : n, ∑ _j : n, 1 / (M : ℝ) :=
           Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ herr i j
       _ = (c : ℝ) ^ 2 / M := by simp [Finset.sum_const, c]; ring
@@ -167,25 +167,25 @@ theorem exists_finset_rectangularTraceNorm_net {η : ℝ} (hη : 0 < η) :
 /-- A chosen trace-norm `η`-net on the unit ball of `n × n` complex matrices for positive `η`,
 and empty otherwise. Landau, Vazirani and Vidick, arXiv:1307.5143v1, Lemma 2.4, `algo53.tex`,
 lines 451–460. -/
-noncomputable def rectangularTraceNormNet (n : Type*) [Fintype n] [DecidableEq n] (η : ℝ) :
+noncomputable def traceNormNet (n : Type*) [Fintype n] [DecidableEq n] (η : ℝ) :
     Finset (Matrix n n ℂ) :=
   if hη : 0 < η then
-    Classical.choose (exists_finset_rectangularTraceNorm_net (n := n) hη)
+    Classical.choose (exists_finset_traceNorm_net (n := n) hη)
   else ∅
 
-/-- The cardinality bound of `rectangularTraceNormNet`. -/
-theorem card_rectangularTraceNormNet_le {η : ℝ} (hη : 0 < η) :
-    (rectangularTraceNormNet n η).card ≤
+/-- The cardinality bound of `traceNormNet`. -/
+theorem card_traceNormNet_le {η : ℝ} (hη : 0 < η) :
+    (traceNormNet n η).card ≤
       (2 * ⌈(Fintype.card n : ℝ) ^ 2 / η⌉₊ + 1) ^ (2 * Fintype.card n ^ 2) := by
-  simp only [rectangularTraceNormNet, hη, ↓reduceDIte]
-  exact (Classical.choose_spec (exists_finset_rectangularTraceNorm_net (n := n) hη)).1
+  simp only [traceNormNet, hη, ↓reduceDIte]
+  exact (Classical.choose_spec (exists_finset_traceNorm_net (n := n) hη)).1
 
 /-- Every matrix of trace norm at most one is within `η` of a point of
-`rectangularTraceNormNet`. -/
-theorem exists_mem_rectangularTraceNormNet {η : ℝ} (hη : 0 < η)
-    (Y : Matrix n n ℂ) (hY : rectangularTraceNorm Y ≤ 1) :
-    ∃ X ∈ rectangularTraceNormNet n η, rectangularTraceNorm (Y - X) ≤ η := by
-  simp only [rectangularTraceNormNet, hη, ↓reduceDIte]
-  exact (Classical.choose_spec (exists_finset_rectangularTraceNorm_net (n := n) hη)).2 Y hY
+`traceNormNet`. -/
+theorem exists_mem_traceNormNet {η : ℝ} (hη : 0 < η)
+    (Y : Matrix n n ℂ) (hY : traceNorm Y ≤ 1) :
+    ∃ X ∈ traceNormNet n η, traceNorm (Y - X) ≤ η := by
+  simp only [traceNormNet, hη, ↓reduceDIte]
+  exact (Classical.choose_spec (exists_finset_traceNorm_net (n := n) hη)).2 Y hY
 
 end Matrix

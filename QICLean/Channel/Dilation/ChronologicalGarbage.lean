@@ -407,16 +407,16 @@ theorem norm_appendAuxiliaryVector [Fintype Phys] (v : EuclideanSpace ℂ (Phys 
 /-- **Absolute physical density error for an approximate extended vector**, without division by
 the norm of the original vector.
 Source: `eq:compression-effect-circuit-error`, `04-compression.tex`, lines 218–229. -/
-theorem rectangularTraceNorm_appendAuxiliaryVector_error_le_two [Fintype Phys] [DecidableEq Phys]
+theorem traceNorm_appendAuxiliaryVector_error_le_two [Fintype Phys] [DecidableEq Phys]
     (v : EuclideanSpace ℂ (Phys × Env)) (γ : EuclideanSpace ℂ Aux)
     (w' : EuclideanSpace ℂ (Phys × (Env × Aux))) (hγ : ‖γ‖ = 1) (hv : ‖v‖ ≤ 1)
     (hw' : ‖w'‖ ≤ 1) :
-    rectangularTraceNorm
+    traceNorm
       (partialTraceRight (euclideanOuterProduct w' w') -
         partialTraceRight (euclideanOuterProduct v v)) ≤
       2 * ‖w' - appendAuxiliaryVector v γ‖ := by
   rw [← partialTraceRight_appendAuxiliaryVector v γ hγ]
-  apply rectangularTraceNorm_partialTraceRight_pure_density_sub_le_two _ _ hw'
+  apply traceNorm_partialTraceRight_pure_density_sub_le_two _ _ hw'
   simpa only [norm_appendAuxiliaryVector, hγ, mul_one] using hv
 
 end Matrix

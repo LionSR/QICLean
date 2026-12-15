@@ -189,7 +189,7 @@ theorem exists_finset_bounded_gram_certificate_net_at_error
 density matrices.  It is obtained by retaining the unit-ball grid cells which meet the
 density matrices and choosing one density representative in each retained cell.  The
 covering radius is doubled, while the ambient grid cardinality is unchanged. -/
-theorem exists_finset_density_rectangularTraceNorm_net
+theorem exists_finset_density_traceNorm_net
     {ι : Type*} [Fintype ι] [DecidableEq ι] {δ : ℝ} (hδ : 0 < δ) :
     ∃ N : Finset (Matrix ι ι ℂ),
       N.card ≤
@@ -197,13 +197,13 @@ theorem exists_finset_density_rectangularTraceNorm_net
           (2 * Fintype.card ι ^ 2) ∧
       (∀ ρ ∈ N, ρ.PosSemidef ∧ ρ.trace = 1) ∧
       ∀ σ : Matrix ι ι ℂ, σ.PosSemidef → σ.trace = 1 →
-        ∃ ρ ∈ N, rectangularTraceNorm (σ - ρ) ≤ 2 * δ := by
+        ∃ ρ ∈ N, traceNorm (σ - ρ) ≤ 2 * δ := by
   classical
   obtain ⟨G, hGcard, hGcover⟩ :=
-    Matrix.exists_finset_rectangularTraceNorm_net (n := ι) (η := δ) hδ
+    Matrix.exists_finset_traceNorm_net (n := ι) (η := δ) hδ
   let Good : Matrix ι ι ℂ → Prop := fun X ↦
     ∃ ρ : Matrix ι ι ℂ,
-      ρ.PosSemidef ∧ ρ.trace = 1 ∧ rectangularTraceNorm (ρ - X) ≤ δ
+      ρ.PosSemidef ∧ ρ.trace = 1 ∧ traceNorm (ρ - X) ≤ δ
   let rep : Matrix ι ι ℂ → Matrix ι ι ℂ := fun X ↦
     if h : Good X then Classical.choose h else 0
   let N := (G.filter Good).image rep
@@ -217,8 +217,8 @@ theorem exists_finset_density_rectangularTraceNorm_net
     rw [dite_eq_left hgood]
     exact ⟨(Classical.choose_spec hgood).1, (Classical.choose_spec hgood).2.1⟩
   · intro σ hσ hσtrace
-    have hσnorm : rectangularTraceNorm σ ≤ 1 := by
-      rw [rectangularTraceNorm_eq_re_trace_of_posSemidef hσ, hσtrace]
+    have hσnorm : traceNorm σ ≤ 1 := by
+      rw [traceNorm_eq_re_trace_of_posSemidef hσ, hσtrace]
       norm_num
     obtain ⟨X, hXG, hσX⟩ := hGcover σ hσnorm
     have hgood : Good X := ⟨σ, hσ, hσtrace, hσX⟩
@@ -228,18 +228,18 @@ theorem exists_finset_density_rectangularTraceNorm_net
     have hrepdef : rep X = Classical.choose hgood := by
       dsimp only [rep]
       rw [dite_eq_left hgood]
-    have hrev : rectangularTraceNorm (X - rep X) ≤ δ := by
+    have hrev : traceNorm (X - rep X) ≤ δ := by
       rw [hrepdef]
       have heq : X - Classical.choose hgood =
           (-1 : ℂ) • (Classical.choose hgood - X) := by module
-      rw [heq, rectangularTraceNorm_smul]
+      rw [heq, traceNorm_smul]
       norm_num
       exact hrep
     calc
-      rectangularTraceNorm (σ - rep X) =
-          rectangularTraceNorm ((σ - X) + (X - rep X)) := by congr 1; abel
-      _ ≤ rectangularTraceNorm (σ - X) + rectangularTraceNorm (X - rep X) :=
-        rectangularTraceNorm_add_le _ _
+      traceNorm (σ - rep X) =
+          traceNorm ((σ - X) + (X - rep X)) := by congr 1; abel
+      _ ≤ traceNorm (σ - X) + traceNorm (X - rep X) :=
+        traceNorm_add_le _ _
       _ ≤ 2 * δ := by linarith
 
 /-- The number of real scalar coordinates needed to specify the three Hermitian matrix
@@ -285,7 +285,7 @@ theorem exists_compressed_boundary_density_iff_exists_sdp_feasible_at_energy
     (hX : X.IsHermitian) (η E : ℝ) :
     (∃ σ : Matrix (Fin n) (Fin n) ℂ,
       σ.PosSemidef ∧ σ.trace = 1 ∧
-      rectangularTraceNorm (compressedBoundaryLM Z σ - X) ≤ η ∧
+      traceNorm (compressedBoundaryLM Z σ - X) ≤ η ∧
       (σ * K).trace.re ≤ E) ↔
     ∃ σ : Matrix (Fin n) (Fin n) ℂ,
       ∃ P N : Matrix (s × b) (s × b) ℂ,
@@ -293,12 +293,12 @@ theorem exists_compressed_boundary_density_iff_exists_sdp_feasible_at_energy
   constructor
   · rintro ⟨σ, hσ, htrace, hboundary, henergy⟩
     obtain ⟨P, N, hP, hN, hsub, htraces⟩ :=
-      (compressedBoundary_rectangularTraceNorm_le_iff_exists_posSemidef_sub
+      (compressedBoundary_traceNorm_le_iff_exists_posSemidef_sub
         Z hσ.isHermitian X hX η).mp hboundary
     exact ⟨σ, P, N, hσ, htrace, hP, hN, hsub, htraces, henergy⟩
   · rintro ⟨σ, P, N, hσ, htrace, hP, hN, hsub, htraces, henergy⟩
     refine ⟨σ, hσ, htrace, ?_, henergy⟩
-    exact (compressedBoundary_rectangularTraceNorm_le_iff_exists_posSemidef_sub
+    exact (compressedBoundary_traceNorm_le_iff_exists_posSemidef_sub
       Z hσ.isHermitian X hX η).mpr ⟨P, N, hP, hN, hsub, htraces⟩
 
 /-- A nonempty compressed LVV boundary problem attains its minimum energy, and the
@@ -313,22 +313,22 @@ theorem exists_compressed_boundary_sdp_minimizer_of_nonempty
     (hX : X.IsHermitian) (η : ℝ)
     (hne : ∃ τ : Matrix (Fin n) (Fin n) ℂ,
       τ.PosSemidef ∧ τ.trace = 1 ∧
-        rectangularTraceNorm (compressedBoundaryLM Z τ - X) ≤ η) :
+        traceNorm (compressedBoundaryLM Z τ - X) ≤ η) :
     ∃ σ : Matrix (Fin n) (Fin n) ℂ,
       ∃ P N : Matrix (s × b) (s × b) ℂ,
         IsCompressedBoundarySDPFeasibleAtEnergy Z K X η
           (σ * K).trace.re σ P N ∧
         ∀ τ : Matrix (Fin n) (Fin n) ℂ,
           τ.PosSemidef → τ.trace = 1 →
-          rectangularTraceNorm (compressedBoundaryLM Z τ - X) ≤ η →
+          traceNorm (compressedBoundaryLM Z τ - X) ≤ η →
           (σ * K).trace.re ≤ (τ * K).trace.re := by
   classical
   let F := {τ : Matrix (Fin n) (Fin n) ℂ |
     τ.PosSemidef ∧ τ.trace = 1 ∧
-      rectangularTraceNorm (compressedBoundaryLM Z τ - X) ≤ η}
+      traceNorm (compressedBoundaryLM Z τ - X) ≤ η}
   have hboundary : IsClosed {τ : Matrix (Fin n) (Fin n) ℂ |
-      rectangularTraceNorm (compressedBoundaryLM Z τ - X) ≤ η} :=
-    (Matrix.isClosed_setOf_rectangularTraceNorm_le η).preimage
+      traceNorm (compressedBoundaryLM Z τ - X) ≤ η} :=
+    (Matrix.isClosed_setOf_traceNorm_le η).preimage
       ((compressedBoundaryLM Z).continuous_of_finiteDimensional.sub continuous_const)
   have hcompact : IsCompact F := by
     simpa only [F, Set.ofPred_and, Set.inter_assoc] using
@@ -337,7 +337,7 @@ theorem exists_compressed_boundary_sdp_minimizer_of_nonempty
     Complex.continuous_re.comp ((continuous_id.mul continuous_const).matrix_trace)
   obtain ⟨σ, hσ, hmin⟩ := hcompact.exists_isMinOn hne henergy.continuousOn
   obtain ⟨P, N, hP, hN, hsub, htraces⟩ :=
-    (compressedBoundary_rectangularTraceNorm_le_iff_exists_posSemidef_sub
+    (compressedBoundary_traceNorm_le_iff_exists_posSemidef_sub
       Z hσ.1.isHermitian X hX η).mp hσ.2.2
   refine ⟨σ, P, N, ⟨hσ.1, hσ.2.1, hP, hN, hsub, htraces, le_rfl⟩, ?_⟩
   intro τ hτ hτtrace hτboundary
@@ -355,44 +355,44 @@ theorem exists_finset_approx_compressed_boundary_minimizer
     (hX : X.IsHermitian) (η : ℝ) {δ : ℝ} (hδ : 0 < δ)
     (hne : ∃ τ : Matrix (Fin n) (Fin n) ℂ,
       τ.PosSemidef ∧ τ.trace = 1 ∧
-        rectangularTraceNorm (compressedBoundaryLM Z τ - X) ≤ η) :
+        traceNorm (compressedBoundaryLM Z τ - X) ≤ η) :
     ∃ N : Finset (Matrix (Fin n) (Fin n) ℂ),
       N.card ≤ (2 * ⌈(n : ℝ) ^ 2 / δ⌉₊ + 1) ^ (2 * n ^ 2) ∧
       (∀ ρ ∈ N, ρ.PosSemidef ∧ ρ.trace = 1) ∧
       ∃ ρ ∈ N,
-        rectangularTraceNorm (compressedBoundaryLM Z ρ - X) ≤ η + 2 * δ ∧
+        traceNorm (compressedBoundaryLM Z ρ - X) ≤ η + 2 * δ ∧
         ∀ τ : Matrix (Fin n) (Fin n) ℂ,
           τ.PosSemidef → τ.trace = 1 →
-          rectangularTraceNorm (compressedBoundaryLM Z τ - X) ≤ η →
+          traceNorm (compressedBoundaryLM Z τ - X) ≤ η →
           (ρ * K).trace.re ≤ (τ * K).trace.re + ‖K‖ * (2 * δ) := by
   classical
   obtain ⟨N, hNcard, hNdensity, hNcover⟩ :=
-    exists_finset_density_rectangularTraceNorm_net (ι := Fin n) hδ
+    exists_finset_density_traceNorm_net (ι := Fin n) hδ
   obtain ⟨σ, _P, _Q, hσ, hmin⟩ :=
     exists_compressed_boundary_sdp_minimizer_of_nonempty Z K X hX η hne
-  have hσboundary : rectangularTraceNorm (compressedBoundaryLM Z σ - X) ≤ η :=
-    (compressedBoundary_rectangularTraceNorm_le_iff_exists_posSemidef_sub
+  have hσboundary : traceNorm (compressedBoundaryLM Z σ - X) ≤ η :=
+    (compressedBoundary_traceNorm_le_iff_exists_posSemidef_sub
       Z hσ.1.isHermitian X hX η).mpr
         ⟨_P, _Q, hσ.2.2.1, hσ.2.2.2.1, hσ.2.2.2.2.1, hσ.2.2.2.2.2.1⟩
   obtain ⟨ρ, hρN, hσρ⟩ := hNcover σ hσ.1 hσ.2.1
-  have hρσ : rectangularTraceNorm (ρ - σ) ≤ 2 * δ := by
+  have hρσ : traceNorm (ρ - σ) ≤ 2 * δ := by
     have heq : ρ - σ = (-1 : ℂ) • (σ - ρ) := by module
-    rw [heq, rectangularTraceNorm_smul]
+    rw [heq, traceNorm_smul]
     norm_num
     exact hσρ
-  have hmap : rectangularTraceNorm
+  have hmap : traceNorm
       (compressedBoundaryLM Z ρ - compressedBoundaryLM Z σ) ≤ 2 * δ :=
     (compressedBoundaryLM_distance_le Z hZ σ ρ).trans hρσ
-  have hρboundary : rectangularTraceNorm (compressedBoundaryLM Z ρ - X) ≤
+  have hρboundary : traceNorm (compressedBoundaryLM Z ρ - X) ≤
       η + 2 * δ := by
     calc
-      rectangularTraceNorm (compressedBoundaryLM Z ρ - X) = rectangularTraceNorm
+      traceNorm (compressedBoundaryLM Z ρ - X) = traceNorm
           ((compressedBoundaryLM Z ρ - compressedBoundaryLM Z σ) +
             (compressedBoundaryLM Z σ - X)) := by congr 1; abel
-      _ ≤ rectangularTraceNorm
+      _ ≤ traceNorm
           (compressedBoundaryLM Z ρ - compressedBoundaryLM Z σ) +
-            rectangularTraceNorm (compressedBoundaryLM Z σ - X) :=
-        rectangularTraceNorm_add_le _ _
+            traceNorm (compressedBoundaryLM Z σ - X) :=
+        traceNorm_add_le _ _
       _ ≤ η + 2 * δ := by linarith
   have henergy := (compressedDensity_trace_energy_perturbation σ ρ K (2 * δ) hρσ).2
   refine ⟨N, ?_, hNdensity, ρ, hρN, hρboundary, ?_⟩
@@ -413,13 +413,13 @@ theorem exists_finset_approx_compressed_boundary_solution_at_energy
     (hX : X.IsHermitian) {η E : ℝ} {δ : ℝ} (hδ : 0 < δ)
     {τ₀ : Matrix (Fin n) (Fin n) ℂ} (hτ₀ : τ₀.PosSemidef)
     (hτ₀trace : τ₀.trace = 1)
-    (hτ₀boundary : rectangularTraceNorm (compressedBoundaryLM Z τ₀ - X) ≤ η)
+    (hτ₀boundary : traceNorm (compressedBoundaryLM Z τ₀ - X) ≤ η)
     (hτ₀energy : (τ₀ * K).trace.re ≤ E) :
     ∃ N : Finset (Matrix (Fin n) (Fin n) ℂ),
       N.card ≤ (2 * ⌈(n : ℝ) ^ 2 / δ⌉₊ + 1) ^ (2 * n ^ 2) ∧
       (∀ ρ ∈ N, ρ.PosSemidef ∧ ρ.trace = 1) ∧
       ∃ ρ ∈ N,
-        rectangularTraceNorm (compressedBoundaryLM Z ρ - X) ≤ η + 2 * δ ∧
+        traceNorm (compressedBoundaryLM Z ρ - X) ≤ η + 2 * δ ∧
         (ρ * K).trace.re ≤ E + ‖K‖ * (2 * δ) := by
   obtain ⟨N, hNcard, hNdensity, ρ, hρN, hρboundary, hρenergy⟩ :=
     exists_finset_approx_compressed_boundary_minimizer Z hZ K X hX η hδ
@@ -442,23 +442,23 @@ theorem exists_finset_minimizing_approx_compressed_boundary_solution_at_energy
     (hX : X.IsHermitian) {η E : ℝ} {δ : ℝ} (hδ : 0 < δ)
     {τ₀ : Matrix (Fin n) (Fin n) ℂ} (hτ₀ : τ₀.PosSemidef)
     (hτ₀trace : τ₀.trace = 1)
-    (hτ₀boundary : rectangularTraceNorm (compressedBoundaryLM Z τ₀ - X) ≤ η)
+    (hτ₀boundary : traceNorm (compressedBoundaryLM Z τ₀ - X) ≤ η)
     (hτ₀energy : (τ₀ * K).trace.re ≤ E) :
     ∃ N : Finset (Matrix (Fin n) (Fin n) ℂ),
       N.card ≤ (2 * ⌈(n : ℝ) ^ 2 / δ⌉₊ + 1) ^ (2 * n ^ 2) ∧
       (∀ ρ ∈ N, ρ.PosSemidef ∧ ρ.trace = 1) ∧
       ∃ ρ ∈ N,
-        rectangularTraceNorm (compressedBoundaryLM Z ρ - X) ≤ η + 2 * δ ∧
+        traceNorm (compressedBoundaryLM Z ρ - X) ≤ η + 2 * δ ∧
         (ρ * K).trace.re ≤ E + ‖K‖ * (2 * δ) ∧
         ∀ σ ∈ N,
-          rectangularTraceNorm (compressedBoundaryLM Z σ - X) ≤ η + 2 * δ →
+          traceNorm (compressedBoundaryLM Z σ - X) ≤ η + 2 * δ →
           (ρ * K).trace.re ≤ (σ * K).trace.re := by
   classical
   obtain ⟨N, hNcard, hNdensity, ρ, hρN, hρboundary, hρenergy⟩ :=
     exists_finset_approx_compressed_boundary_solution_at_energy
       Z hZ K X hX hδ hτ₀ hτ₀trace hτ₀boundary hτ₀energy
   let F := N.filter fun σ ↦
-    rectangularTraceNorm (compressedBoundaryLM Z σ - X) ≤ η + 2 * δ
+    traceNorm (compressedBoundaryLM Z σ - X) ≤ η + 2 * δ
   have hρF : ρ ∈ F := Finset.mem_filter.mpr ⟨hρN, hρboundary⟩
   obtain ⟨σ, hσF, hσmin⟩ := Finset.exists_min_image F
     (fun ω ↦ (ω * K).trace.re) ⟨ρ, hρF⟩
@@ -484,7 +484,7 @@ theorem exists_compressed_boundary_sdp_minimizer_of_feasible
         IsCompressedBoundarySDPFeasibleAtEnergy Z K X η E σ P N ∧
         ∀ τ : Matrix (Fin n) (Fin n) ℂ,
           τ.PosSemidef → τ.trace = 1 →
-          rectangularTraceNorm (compressedBoundaryLM Z τ - X) ≤ η →
+          traceNorm (compressedBoundaryLM Z τ - X) ≤ η →
           (σ * K).trace.re ≤ (τ * K).trace.re := by
   obtain ⟨τ₁, hτ₁, hτ₁trace, hτ₁boundary, hτ₁energy⟩ :=
     (exists_compressed_boundary_density_iff_exists_sdp_feasible_at_energy
@@ -499,31 +499,31 @@ theorem exists_compressed_boundary_sdp_minimizer_of_feasible
 
 /-- The trace norm of a difference of positive-semidefinite matrices is at most the sum
 of their traces. -/
-theorem rectangularTraceNorm_sub_le_re_trace_add_of_posSemidef
+theorem traceNorm_sub_le_re_trace_add_of_posSemidef
     {n : Type*} [Fintype n] [DecidableEq n] {P N : Matrix n n ℂ}
     (hP : P.PosSemidef) (hN : N.PosSemidef) :
-    rectangularTraceNorm (P - N) ≤ P.trace.re + N.trace.re :=
-  (hermitian_rectangularTraceNorm_le_iff_exists_posSemidef_sub
+    traceNorm (P - N) ≤ P.trace.re + N.trace.re :=
+  (hermitian_traceNorm_le_iff_exists_posSemidef_sub
     (hP.isHermitian.sub hN.isHermitian) (P.trace.re + N.trace.re)).mpr
       ⟨P, N, hP, hN, rfl, le_rfl⟩
 
 /-- If a matrix is within trace-norm distance `δ` of `P - N`, for positive
 semidefinite `P`, `N` of total trace at most `η`, then its trace norm is at most
 `η + δ`. -/
-theorem rectangularTraceNorm_le_add_of_approx_posSemidef_sub
+theorem traceNorm_le_add_of_approx_posSemidef_sub
     {n : Type*} [Fintype n] [DecidableEq n]
     (H : Matrix n n ℂ) {P N : Matrix n n ℂ} {η δ : ℝ}
     (hP : P.PosSemidef) (hN : N.PosSemidef)
-    (hresidual : rectangularTraceNorm (H - (P - N)) ≤ δ)
+    (hresidual : traceNorm (H - (P - N)) ≤ δ)
     (htraces : P.trace.re + N.trace.re ≤ η) :
-    rectangularTraceNorm H ≤ η + δ := by
-  have hsub := rectangularTraceNorm_sub_le_re_trace_add_of_posSemidef hP hN
+    traceNorm H ≤ η + δ := by
+  have hsub := traceNorm_sub_le_re_trace_add_of_posSemidef hP hN
   calc
-    rectangularTraceNorm H = rectangularTraceNorm ((H - (P - N)) + (P - N)) := by
+    traceNorm H = traceNorm ((H - (P - N)) + (P - N)) := by
       congr 1
       abel
-    _ ≤ rectangularTraceNorm (H - (P - N)) + rectangularTraceNorm (P - N) :=
-      rectangularTraceNorm_add_le _ _
+    _ ≤ traceNorm (H - (P - N)) + traceNorm (P - N) :=
+      traceNorm_add_le _ _
     _ ≤ η + δ := by linarith
 
 /-- An approximate semidefinite certificate for the compressed LVV boundary problem.
@@ -539,7 +539,7 @@ def IsApproxCompressedBoundarySDPFeasibleAtEnergy
     (P N : Matrix (s × b) (s × b) ℂ) : Prop :=
   σ.PosSemidef ∧ σ.trace = 1 ∧
     P.PosSemidef ∧ N.PosSemidef ∧
-    rectangularTraceNorm ((compressedBoundaryLM Z σ - X) - (P - N)) ≤ δ ∧
+    traceNorm ((compressedBoundaryLM Z σ - X) - (P - N)) ≤ δ ∧
     P.trace.re + N.trace.re ≤ η ∧
     (σ * K).trace.re ≤ E
 
@@ -554,11 +554,11 @@ theorem compressed_boundary_density_of_approx_sdp_feasible_at_energy
     {P N : Matrix (s × b) (s × b) ℂ}
     (h : IsApproxCompressedBoundarySDPFeasibleAtEnergy Z K X η E δ σ P N) :
     σ.PosSemidef ∧ σ.trace = 1 ∧
-      rectangularTraceNorm (compressedBoundaryLM Z σ - X) ≤ η + δ ∧
+      traceNorm (compressedBoundaryLM Z σ - X) ≤ η + δ ∧
       (σ * K).trace.re ≤ E := by
   rcases h with ⟨hσ, htrace, hP, hN, hresidual, htraces, henergy⟩
   exact ⟨hσ, htrace,
-    rectangularTraceNorm_le_add_of_approx_posSemidef_sub
+    traceNorm_le_add_of_approx_posSemidef_sub
       (compressedBoundaryLM Z σ - X) hP hN hresidual htraces,
     henergy⟩
 
@@ -646,13 +646,13 @@ theorem Matrix.IsHermitian.neg_le_minEigenvalue_iff_exists_gram_factor
 /-- Repairing a Hermitian trace-one matrix whose least eigenvalue is at least `-ε`
 produces an exact density matrix within trace-norm distance `2 n ε`.  The dimension
 factor is the trace cost of shifting every eigenvalue by `ε`. -/
-theorem exists_density_rectangularTraceNorm_sub_le_of_neg_le_minEigenvalue
+theorem exists_density_traceNorm_sub_le_of_neg_le_minEigenvalue
     {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
     {A : Matrix n n ℂ} (hA : A.IsHermitian) (htrace : A.trace = 1)
     {ε : ℝ} (hε : 0 ≤ ε) (hmin : -ε ≤ minEigenvalue hA) :
     ∃ A₀ : Matrix n n ℂ,
       A₀.PosSemidef ∧ A₀.trace = 1 ∧
-      rectangularTraceNorm (A₀ - A) ≤ 2 * Fintype.card n * ε := by
+      traceNorm (A₀ - A) ≤ 2 * Fintype.card n * ε := by
   classical
   let x₀ : n := Classical.choice (Matrix.nonempty_of_trace_eq_one A htrace)
   let B := A + (ε : ℂ) • (1 : Matrix n n ℂ)
@@ -666,38 +666,38 @@ theorem exists_density_rectangularTraceNorm_sub_le_of_neg_le_minEigenvalue
     ring
   have hshift : ((ε : ℂ) • (1 : Matrix n n ℂ)).PosSemidef :=
     Matrix.PosSemidef.one.smul (by exact_mod_cast hε)
-  have hBA : rectangularTraceNorm (B - A) = Fintype.card n * ε := by
+  have hBA : traceNorm (B - A) = Fintype.card n * ε := by
     rw [show B - A = (ε : ℂ) • (1 : Matrix n n ℂ) by simp [B]]
-    rw [rectangularTraceNorm_eq_re_trace_of_posSemidef hshift,
+    rw [traceNorm_eq_re_trace_of_posSemidef hshift,
       Matrix.trace_smul, Matrix.trace_one]
     norm_num
     ring
-  have hA₀B : rectangularTraceNorm (A₀ - B) = Fintype.card n * ε := by
+  have hA₀B : traceNorm (A₀ - B) = Fintype.card n * ε := by
     rw [show A₀ = Matrix.normalizePosSemidef x₀ B by rfl,
-      rectangularTraceNorm_normalizePosSemidef_sub x₀ hB, hBtrace]
+      traceNorm_normalizePosSemidef_sub x₀ hB, hBtrace]
     rw [abs_of_nonpos]
     · ring
     · apply sub_nonpos.mpr
       nlinarith [mul_nonneg (Nat.cast_nonneg (Fintype.card n)) hε]
   refine ⟨A₀, hA₀, hA₀trace, ?_⟩
   calc
-    rectangularTraceNorm (A₀ - A) =
-        rectangularTraceNorm ((A₀ - B) + (B - A)) := by congr 1; abel
-    _ ≤ rectangularTraceNorm (A₀ - B) + rectangularTraceNorm (B - A) :=
-      rectangularTraceNorm_add_le _ _
+    traceNorm (A₀ - A) =
+        traceNorm ((A₀ - B) + (B - A)) := by congr 1; abel
+    _ ≤ traceNorm (A₀ - B) + traceNorm (B - A) :=
+      traceNorm_add_le _ _
     _ ≤ 2 * Fintype.card n * ε := by rw [hA₀B, hBA]; nlinarith
 
 /-- A Hermitian matrix with trace defect at most `κ` and least eigenvalue at least
 `-ε` can be repaired to an exact density within trace-norm distance
 `κ + 2 n ε`. -/
-theorem exists_density_rectangularTraceNorm_sub_le_of_trace_defect_of_minEigenvalue
+theorem exists_density_traceNorm_sub_le_of_trace_defect_of_minEigenvalue
     {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
     {A : Matrix n n ℂ} (hA : A.IsHermitian) {κ ε : ℝ}
     (htrace : |1 - A.trace.re| ≤ κ) (hε : 0 ≤ ε)
     (hmin : -ε ≤ minEigenvalue hA) :
     ∃ A₀ : Matrix n n ℂ,
       A₀.PosSemidef ∧ A₀.trace = 1 ∧
-      rectangularTraceNorm (A₀ - A) ≤ κ + 2 * Fintype.card n * ε := by
+      traceNorm (A₀ - A) ≤ κ + 2 * Fintype.card n * ε := by
   classical
   let x₀ : n := Classical.choice (inferInstance : Nonempty n)
   let B := A + (ε : ℂ) • (1 : Matrix n n ℂ)
@@ -711,9 +711,9 @@ theorem exists_density_rectangularTraceNorm_sub_le_of_trace_defect_of_minEigenva
     ring
   have hshift : ((ε : ℂ) • (1 : Matrix n n ℂ)).PosSemidef :=
     Matrix.PosSemidef.one.smul (by exact_mod_cast hε)
-  have hBA : rectangularTraceNorm (B - A) = Fintype.card n * ε := by
+  have hBA : traceNorm (B - A) = Fintype.card n * ε := by
     rw [show B - A = (ε : ℂ) • (1 : Matrix n n ℂ) by simp [B]]
-    rw [rectangularTraceNorm_eq_re_trace_of_posSemidef hshift,
+    rw [traceNorm_eq_re_trace_of_posSemidef hshift,
       Matrix.trace_smul, Matrix.trace_one]
     norm_num
     ring
@@ -727,16 +727,16 @@ theorem exists_density_rectangularTraceNorm_sub_le_of_trace_defect_of_minEigenva
         rw [abs_of_nonneg (mul_nonneg (Nat.cast_nonneg _) hε)]
         simpa only [add_comm] using
           add_le_add_right htrace (Fintype.card n * ε)
-  have hA₀B : rectangularTraceNorm (A₀ - B) ≤ κ + Fintype.card n * ε := by
+  have hA₀B : traceNorm (A₀ - B) ≤ κ + Fintype.card n * ε := by
     rw [show A₀ = Matrix.normalizePosSemidef x₀ B by rfl,
-      rectangularTraceNorm_normalizePosSemidef_sub x₀ hB]
+      traceNorm_normalizePosSemidef_sub x₀ hB]
     exact habs
   refine ⟨A₀, hA₀, hA₀trace, ?_⟩
   calc
-    rectangularTraceNorm (A₀ - A) =
-        rectangularTraceNorm ((A₀ - B) + (B - A)) := by congr 1; abel
-    _ ≤ rectangularTraceNorm (A₀ - B) + rectangularTraceNorm (B - A) :=
-      rectangularTraceNorm_add_le _ _
+    traceNorm (A₀ - A) =
+        traceNorm ((A₀ - B) + (B - A)) := by congr 1; abel
+    _ ≤ traceNorm (A₀ - B) + traceNorm (B - A) :=
+      traceNorm_add_le _ _
     _ ≤ κ + 2 * Fintype.card n * ε := by rw [hBA]; linarith
 
 /-- Approximate positivity can be repaired inside the compressed LVV program.  If a
@@ -750,17 +750,17 @@ theorem exists_density_program_of_neg_le_minEigenvalue
     (K : Matrix (Fin n) (Fin n) ℂ) (X : Matrix (s × b) (s × b) ℂ)
     {A : Matrix (Fin n) (Fin n) ℂ} (hA : A.IsHermitian) (htrace : A.trace = 1)
     {η E ε : ℝ} (hε : 0 ≤ ε) (hmin : -ε ≤ minEigenvalue hA)
-    (hboundary : rectangularTraceNorm (compressedBoundaryLM Z A - X) ≤ η)
+    (hboundary : traceNorm (compressedBoundaryLM Z A - X) ≤ η)
     (henergy : (A * K).trace.re ≤ E) :
     ∃ A₀ : Matrix (Fin n) (Fin n) ℂ,
       A₀.PosSemidef ∧ A₀.trace = 1 ∧
-      rectangularTraceNorm (A₀ - A) ≤ 2 * n * ε ∧
-      rectangularTraceNorm (compressedBoundaryLM Z A₀ - X) ≤ η + 2 * n * ε ∧
+      traceNorm (A₀ - A) ≤ 2 * n * ε ∧
+      traceNorm (compressedBoundaryLM Z A₀ - X) ≤ η + 2 * n * ε ∧
       (A₀ * K).trace.re ≤ E + ‖K‖ * (2 * n * ε) := by
   obtain ⟨A₀, hA₀, hA₀trace, hclose⟩ :=
-    exists_density_rectangularTraceNorm_sub_le_of_neg_le_minEigenvalue
+    exists_density_traceNorm_sub_le_of_neg_le_minEigenvalue
       hA htrace hε hmin
-  have hclose' : rectangularTraceNorm (A₀ - A) ≤ 2 * n * ε := by
+  have hclose' : traceNorm (A₀ - A) ≤ 2 * n * ε := by
     simpa using hclose
   obtain ⟨_htraceClose, henergyClose, hboundaryClose⟩ :=
     compressedDensity_program_perturbation Z hZ A A₀ K X η (2 * n * ε) hclose' hboundary
@@ -779,18 +779,18 @@ theorem exists_density_program_of_trace_defect_of_minEigenvalue
     {A : Matrix (Fin n) (Fin n) ℂ} (hA : A.IsHermitian)
     {η E κ ε : ℝ} (htrace : |1 - A.trace.re| ≤ κ)
     (hε : 0 ≤ ε) (hmin : -ε ≤ minEigenvalue hA)
-    (hboundary : rectangularTraceNorm (compressedBoundaryLM Z A - X) ≤ η)
+    (hboundary : traceNorm (compressedBoundaryLM Z A - X) ≤ η)
     (henergy : (A * K).trace.re ≤ E) :
     ∃ A₀ : Matrix (Fin n) (Fin n) ℂ,
       A₀.PosSemidef ∧ A₀.trace = 1 ∧
-      rectangularTraceNorm (A₀ - A) ≤ κ + 2 * n * ε ∧
-      rectangularTraceNorm (compressedBoundaryLM Z A₀ - X) ≤
+      traceNorm (A₀ - A) ≤ κ + 2 * n * ε ∧
+      traceNorm (compressedBoundaryLM Z A₀ - X) ≤
         η + (κ + 2 * n * ε) ∧
       (A₀ * K).trace.re ≤ E + ‖K‖ * (κ + 2 * n * ε) := by
   obtain ⟨A₀, hA₀, hA₀trace, hclose⟩ :=
-    exists_density_rectangularTraceNorm_sub_le_of_trace_defect_of_minEigenvalue
+    exists_density_traceNorm_sub_le_of_trace_defect_of_minEigenvalue
       hA htrace hε hmin
-  have hclose' : rectangularTraceNorm (A₀ - A) ≤ κ + 2 * n * ε := by
+  have hclose' : traceNorm (A₀ - A) ≤ κ + 2 * n * ε := by
     simpa using hclose
   obtain ⟨_htraceClose, henergyClose, hboundaryClose⟩ :=
     compressedDensity_program_perturbation Z hZ A A₀ K X η
@@ -811,18 +811,18 @@ theorem exists_density_of_spectral_approx_sdp_certificate
     {A : Matrix (Fin n) (Fin n) ℂ} (hA : A.IsHermitian) (htrace : A.trace = 1)
     {P N : Matrix (s × b) (s × b) ℂ} (hP : P.PosSemidef) (hN : N.PosSemidef)
     {η E δ ε : ℝ} (hε : 0 ≤ ε) (hmin : -ε ≤ minEigenvalue hA)
-    (hresidual : rectangularTraceNorm
+    (hresidual : traceNorm
       ((compressedBoundaryLM Z A - X) - (P - N)) ≤ δ)
     (htraces : P.trace.re + N.trace.re ≤ η)
     (henergy : (A * K).trace.re ≤ E) :
     ∃ A₀ : Matrix (Fin n) (Fin n) ℂ,
       A₀.PosSemidef ∧ A₀.trace = 1 ∧
-      rectangularTraceNorm (A₀ - A) ≤ 2 * n * ε ∧
-      rectangularTraceNorm (compressedBoundaryLM Z A₀ - X) ≤
+      traceNorm (A₀ - A) ≤ 2 * n * ε ∧
+      traceNorm (compressedBoundaryLM Z A₀ - X) ≤
         η + δ + 2 * n * ε ∧
       (A₀ * K).trace.re ≤ E + ‖K‖ * (2 * n * ε) := by
-  have hboundary : rectangularTraceNorm (compressedBoundaryLM Z A - X) ≤ η + δ :=
-    rectangularTraceNorm_le_add_of_approx_posSemidef_sub
+  have hboundary : traceNorm (compressedBoundaryLM Z A - X) ≤ η + δ :=
+    traceNorm_le_add_of_approx_posSemidef_sub
       (compressedBoundaryLM Z A - X) hP hN hresidual htraces
   exact exists_density_program_of_neg_le_minEigenvalue
     Z hZ K X hA htrace hε hmin hboundary henergy
@@ -839,18 +839,18 @@ theorem exists_density_of_fully_approx_sdp_certificate
     {P N : Matrix (s × b) (s × b) ℂ} (hP : P.PosSemidef) (hN : N.PosSemidef)
     {η E δ κ ε : ℝ} (htrace : |1 - A.trace.re| ≤ κ)
     (hε : 0 ≤ ε) (hmin : -ε ≤ minEigenvalue hA)
-    (hresidual : rectangularTraceNorm
+    (hresidual : traceNorm
       ((compressedBoundaryLM Z A - X) - (P - N)) ≤ δ)
     (htraces : P.trace.re + N.trace.re ≤ η)
     (henergy : (A * K).trace.re ≤ E) :
     ∃ A₀ : Matrix (Fin n) (Fin n) ℂ,
       A₀.PosSemidef ∧ A₀.trace = 1 ∧
-      rectangularTraceNorm (A₀ - A) ≤ κ + 2 * n * ε ∧
-      rectangularTraceNorm (compressedBoundaryLM Z A₀ - X) ≤
+      traceNorm (A₀ - A) ≤ κ + 2 * n * ε ∧
+      traceNorm (compressedBoundaryLM Z A₀ - X) ≤
         η + δ + (κ + 2 * n * ε) ∧
       (A₀ * K).trace.re ≤ E + ‖K‖ * (κ + 2 * n * ε) := by
-  have hboundary : rectangularTraceNorm (compressedBoundaryLM Z A - X) ≤ η + δ :=
-    rectangularTraceNorm_le_add_of_approx_posSemidef_sub
+  have hboundary : traceNorm (compressedBoundaryLM Z A - X) ≤ η + δ :=
+    traceNorm_le_add_of_approx_posSemidef_sub
       (compressedBoundaryLM Z A - X) hP hN hresidual htraces
   exact exists_density_program_of_trace_defect_of_minEigenvalue
     Z hZ K X hA htrace hε hmin hboundary henergy

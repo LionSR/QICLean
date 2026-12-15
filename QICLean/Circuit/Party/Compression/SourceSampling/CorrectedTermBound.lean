@@ -22,7 +22,7 @@ private register through `e p : Y p ≃ Fin (d p) × G p`, and then in arbitrary
 coordinates of the physical and of the discarded factor: the readout is
 `(U ⊗ₖ V) * partyReadout e` for isometries `U`, `V`. The estimate is proved in the coordinates
 adapted to the endpoints of `S` and transferred by
-`SourceCircuit.rectangularTraceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul`.
+`SourceCircuit.traceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul`.
 
 The Schmidt frames `E s ξ`, `F s ξ` of the sources are matrices whose rows are indexed by the
 bases `w.leftBasis s`, `w.rightBasis s` of the two registers of the source slot `s` and whose
@@ -90,7 +90,7 @@ theorem integral_actualCorrectedSourceTerm_le (w : SourceCircuit X Y)
     (V : Matrix Env (Config G) ℂ) (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1) :
     let A := correctedMask w S
     let ψ : EuclideanSpace ℂ (Config X) := Matrix.toEuclideanLin p₀.op (WithLp.toLp 2 fun _ ↦ 1)
-    (∫ ω, rectangularTraceNorm (physicalCorrectedSourceTerm w S
+    (∫ ω, traceNorm (physicalCorrectedSourceTerm w S
       (sourceGaussianCorrection w k lam E F ω) ((U ⊗ₖ V) * partyReadout e)
         (euclideanOuterProduct ψ ψ)) ∂sourceGaussianLaw w k) ≤
       ((∑ ξ : Choices A w, ∑ ζ : Choices A w,
@@ -100,20 +100,20 @@ theorem integral_actualCorrectedSourceTerm_le (w : SourceCircuit X Y)
   intro A ψ
   set K := regionalPartyReadout (correctedParties w.endpoints S) e with hKdef
   have hinv (ω : SourceGaussianSamples w k) :
-      rectangularTraceNorm (physicalCorrectedSourceTerm w S
+      traceNorm (physicalCorrectedSourceTerm w S
         (sourceGaussianCorrection w k lam E F ω) ((U ⊗ₖ V) * partyReadout e)
           (euclideanOuterProduct ψ ψ)) =
-      rectangularTraceNorm (readoutTraceLinearMap K (correctedSourceTerm w S
+      traceNorm (readoutTraceLinearMap K (correctedSourceTerm w S
         (sourceGaussianCorrection w k lam E F ω) (euclideanOuterProduct ψ ψ))) :=
-    (rectangularTraceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul w S _
+    (traceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul w S _
       (partyReadout e) U V hU hV _).trans
-      (rectangularTraceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul w S _
+      (traceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul w S _
         (partyReadout e) _ _ (conjTranspose_cutMatrix_mul_self _ _)
         (conjTranspose_cutMatrix_mul_self _ _) _).symm
   simp_rw [hinv]
   have hS : ∀ s ∈ S, A (w.endpoints s).1 = true ∨ A (w.endpoints s).2 = true := fun s hs ↦
     Or.inl (decide_eq_true ((mem_correctedParties _ _ _).2 ⟨s, hs, Or.inl rfl⟩))
-  refine (integral_rectangularTraceNorm_map_correctedSourceTerm_gaussian_le_sum A w S k hk lam
+  refine (integral_traceNorm_map_correctedSourceTerm_gaussian_le_sum A w S k hk lam
     E F hS hnonneg hsource ψ ψ (readoutTraceLinearMap K)).trans ?_
   calc
     _ ≤ ∑ ξ : Choices A w, ∑ ζ : Choices A w,
@@ -154,7 +154,7 @@ theorem integral_actualCorrectedSourceTerm_le_lifetime (e : ∀ p, Y p ≃ Fin (
     (U : Matrix Phys (Config fun p ↦ Fin (d p)) ℂ) (V : Matrix Env (Config G) ℂ)
     (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1) :
     let ψ : EuclideanSpace ℂ (Config X) := Matrix.toEuclideanLin p₀.op (WithLp.toLp 2 fun _ ↦ 1)
-    (∫ ω, rectangularTraceNorm (physicalCorrectedSourceTerm w S
+    (∫ ω, traceNorm (physicalCorrectedSourceTerm w S
       (sourceGaussianCorrection w k lam E F ω) ((U ⊗ₖ V) * partyReadout e)
         (euclideanOuterProduct ψ ψ)) ∂sourceGaussianLaw w k) ≤
       ((B : ℝ) ^ (4 * lifetime) * (D : ℝ) ^ 4) ^ S.card * (k : ℝ) ^ (-(S.card : ℝ) / 2) := by
@@ -171,6 +171,6 @@ theorem integral_actualCorrectedSourceTerm_le_lifetime (e : ∀ p, Y p ≃ Fin (
     fun p _ ↦ hphysical p
   · exact hlifetime p
   · apply NNReal.coe_le_coe.mp
-    simpa only [NNReal.coe_sum, coe_nnnorm] using hcoeff j
+    simpa only [NNReal.coe_sum, coe_nnNorm] using hcoeff j
 
 end QuantumCircuit.Party.SourceCircuit

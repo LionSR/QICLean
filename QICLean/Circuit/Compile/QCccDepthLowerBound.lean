@@ -538,7 +538,7 @@ private theorem bellState_approx_bound_of_circuit {N W B d R : ℕ} [NeZero W] [
     (hcTP : c.Forall KrausGate.ev KrausFamily.IsTP)
     (a : ∀ i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
     (b : ∀ i, Fin B ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i) {ε : ℝ}
-    (herr : rectangularTraceNorm
+    (herr : traceNorm
       (c.map KrausGate.ev (portEncodedPure a (Pi.single 0 1)) -
         portEncodedPure b (bellState N B hN)) ≤ ε)
     (hcut : ∀ p : c.Index,
@@ -570,7 +570,7 @@ private theorem bellState_approx_bound_of_circuit {N W B d R : ℕ} [NeZero W] [
     (norm_toLp_mulVec_of_isometry (basisInclusion_isIsometry embB) _).trans (norm_bellState hN)
   let ρ_out := c.map KrausGate.ev (vecMulVec ψ' (star ψ'))
   let σ := vecMulVec φ' (star φ')
-  have herr' : rectangularTraceNorm (ρ_out - σ) ≤ ε := by
+  have herr' : traceNorm (ρ_out - σ) ≤ ε := by
     rwa [portEncodedPure_eq, portEncodedPure_eq] at herr
   have hρ_sum : ρ_out = ∑ p : c.Index,
       vecMulVec (c.kraus KrausGate.ev p *ᵥ ψ') (star (c.kraus KrausGate.ev p *ᵥ ψ')) :=
@@ -605,9 +605,9 @@ private theorem bellState_approx_bound_of_circuit {N W B d R : ℕ} [NeZero W] [
     calc
       |F - 1| = ‖((F - 1 : ℝ) : ℂ)‖ := by rw [Complex.norm_real, Real.norm_eq_abs]
       _ = ‖((ρ_out - σ) * σ).trace‖ := by rw [hdiff]
-      _ ≤ ‖σ‖ * rectangularTraceNorm (ρ_out - σ) :=
-          norm_trace_mul_le_l2_opNorm_mul_rectangularTraceNorm (ρ_out - σ) σ
-      _ ≤ 1 * ε := mul_le_mul hσ_proj.norm_le herr' (rectangularTraceNorm_nonneg _) zero_le_one
+      _ ≤ ‖σ‖ * traceNorm (ρ_out - σ) :=
+          norm_trace_mul_le_l2_opNorm_mul_traceNorm (ρ_out - σ) σ
+      _ ≤ 1 * ε := mul_le_mul hσ_proj.norm_le herr' (traceNorm_nonneg _) zero_le_one
       _ = ε := one_mul ε
   have hF_le : F ≤ (R : ℝ) / (B : ℝ) := by
     calc
@@ -654,7 +654,7 @@ theorem IsQCccProtocol.bellState_approx_bound_portRing {N W B d k ℓ : ℕ}
     (hΦ' : IsQCccProtocol (Geometry.portRing N W) D d k ℓ Φ')
     (a : ∀ i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
     (b : ∀ i, Fin B ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i) {ε : ℝ}
-    (herr : rectangularTraceNorm
+    (herr : traceNorm
       (Φ' (portEncodedPure a (Pi.single 0 1)) - portEncodedPure b (bellState N B hN)) ≤ ε) :
     (1 - ε) * (B : ℝ) ≤ (d : ℝ) ^ (4 * k * ℓ) := by
   obtain ⟨c, hcTP, hdim, hdepth, rfl⟩ :=
@@ -687,7 +687,7 @@ theorem IsQCccProtocol.bellState_approx_bound_portChain {N W B d k ℓ : ℕ}
     (hΦ' : IsQCccProtocol (Geometry.portChain N W) D d k ℓ Φ')
     (a : ∀ i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
     (b : ∀ i, Fin B ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i) {ε : ℝ}
-    (herr : rectangularTraceNorm
+    (herr : traceNorm
       (Φ' (portEncodedPure a (Pi.single 0 1)) - portEncodedPure b (bellState N B hN)) ≤ ε) :
     (1 - ε) * (B : ℝ) ≤ (d : ℝ) ^ (2 * k * ℓ) := by
   obtain ⟨c, hcTP, hdim, hdepth, rfl⟩ :=
@@ -732,7 +732,7 @@ theorem IsQCccProtocol.bellState_depth_lower_bound_portRing {N W B d k ℓ : ℕ
     B ≤ d ^ (4 * k * ℓ) ∧
       (2 ≤ d → 1 ≤ k → Real.log (B : ℝ) / (4 * (k : ℝ) * Real.log (d : ℝ)) ≤ (ℓ : ℝ)) := by
   have hreal := hΦ'.bellState_approx_bound_portRing hN hD a b
-    (by rw [hexact, sub_self, rectangularTraceNorm_zero])
+    (by rw [hexact, sub_self, traceNorm_zero])
   simpa using qccc_depth_lower_bound_of_pow (c := 4) (by omega) (by simpa using hreal)
 
 /-- **Exact multi-block `QCcc` depth lower bound on `portChain`:**
@@ -749,7 +749,7 @@ theorem IsQCccProtocol.bellState_depth_lower_bound_portChain {N W B d k ℓ : �
     B ≤ d ^ (2 * k * ℓ) ∧
       (2 ≤ d → 1 ≤ k → Real.log (B : ℝ) / (2 * (k : ℝ) * Real.log (d : ℝ)) ≤ (ℓ : ℝ)) := by
   have hreal := hΦ'.bellState_approx_bound_portChain hN hD a b
-    (by rw [hexact, sub_self, rectangularTraceNorm_zero])
+    (by rw [hexact, sub_self, traceNorm_zero])
   simpa using qccc_depth_lower_bound_of_pow (c := 2) (by omega) (by simpa using hreal)
 
 end QCccDepthBounds
@@ -765,7 +765,7 @@ private theorem not_isQCccAsymptoticConversion_of_approx_bound {d c : ℕ} [NeZe
     (b : ∀ N i, Fin (d ^ N) ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (W N)) d) i)
     (hbound : ∀ N (hN : 2 ≤ N) k ℓ ε Φ',
       IsQCccProtocol (G N) (D N) d k ℓ Φ' →
-      rectangularTraceNorm
+      traceNorm
         (Φ' (portEncodedPure (a N) (Pi.single 0 1)) -
           portEncodedPure (b N) (bellState N (d ^ N) hN)) ≤ ε →
       (1 - ε) * ((d ^ N : ℕ) : ℝ) ≤ (d : ℝ) ^ (c * k * ℓ)) :

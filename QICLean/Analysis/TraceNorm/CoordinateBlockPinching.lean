@@ -93,9 +93,9 @@ private theorem partialPinch_insert (g : ι → κ) (k : κ) (s : Finset κ)
         true_and, false_or, Pi.star_apply, star_one, mul_one, one_mul]
       split_ifs <;> ring
 
-private theorem rectangularTraceNorm_partialPinch_le (g : ι → κ) (s : Finset κ)
+private theorem traceNorm_partialPinch_le (g : ι → κ) (s : Finset κ)
     (A : Matrix ι ι ℂ) :
-    rectangularTraceNorm (partialPinch g s A) ≤ rectangularTraceNorm A := by
+    traceNorm (partialPinch g s A) ≤ traceNorm A := by
   classical
   induction s using Finset.induction_on with
   | empty =>
@@ -104,43 +104,43 @@ private theorem rectangularTraceNorm_partialPinch_le (g : ι → κ) (s : Finset
       simp [partialPinch]
     rw [he]
   | insert k s _ ih =>
-    rw [partialPinch_insert, rectangularTraceNorm_smul]
-    have h := rectangularTraceNorm_add_le (partialPinch g s A)
+    rw [partialPinch_insert, traceNorm_smul]
+    have h := traceNorm_add_le (partialPinch g s A)
       (diagonal (groupSign g k) * partialPinch g s A * (diagonal (groupSign g k))ᴴ)
-    rw [rectangularTraceNorm_isometry_sandwich _ _ _ (groupSign_isometry g k)
+    rw [traceNorm_isometry_sandwich _ _ _ (groupSign_isometry g k)
       (groupSign_isometry g k)] at h
     rw [show ‖(2⁻¹ : ℂ)‖ = (2⁻¹ : ℝ) by norm_num]
     linarith
 
 /-- Coordinate block pinching contracts the trace norm, even for complex
 matrices that are not Hermitian. The grouping need not be surjective. -/
-theorem rectangularTraceNorm_coordinateBlockPinch_le (g : ι → κ) (A : Matrix ι ι ℂ) :
-    rectangularTraceNorm (coordinateBlockPinch g A) ≤ rectangularTraceNorm A := by
+theorem traceNorm_coordinateBlockPinch_le (g : ι → κ) (A : Matrix ι ι ℂ) :
+    traceNorm (coordinateBlockPinch g A) ≤ traceNorm A := by
   have he : partialPinch g (Finset.univ.image g) A = coordinateBlockPinch g A := by
     ext i j
     have hi : g i ∈ Finset.univ.image g := Finset.mem_image_of_mem g (Finset.mem_univ i)
     simp [partialPinch, coordinateBlockPinch, hi]
   rw [← he]
-  exact rectangularTraceNorm_partialPinch_le g _ A
+  exact traceNorm_partialPinch_le g _ A
 
 /-- Projecting the second matrix to the Hermitian part of its diagonal
 blocks cannot increase its distance from a Hermitian block-diagonal target. -/
-theorem rectangularTraceNorm_sub_hermitian_coordinateBlockPinch_le
+theorem traceNorm_sub_hermitian_coordinateBlockPinch_le
     (g : ι → κ) {H : Matrix ι ι ℂ} (hH : H.IsHermitian)
     (hblock : coordinateBlockPinch g H = H) (A : Matrix ι ι ℂ) :
-    rectangularTraceNorm (H -
+    traceNorm (H -
       (2⁻¹ : ℂ) • (coordinateBlockPinch g A + (coordinateBlockPinch g A)ᴴ)) ≤
-      rectangularTraceNorm (H - A) := by
+      traceNorm (H - A) := by
   have hpart : (2⁻¹ : ℂ) • (coordinateBlockPinch g A + (coordinateBlockPinch g A)ᴴ) =
       matrixHermitianPart (coordinateBlockPinch g A) := by
     simp [matrixHermitianPart]
   calc
-    _ = rectangularTraceNorm (H - matrixHermitianPart (coordinateBlockPinch g A)) := by
+    _ = traceNorm (H - matrixHermitianPart (coordinateBlockPinch g A)) := by
       rw [hpart]
-    _ ≤ rectangularTraceNorm (H - coordinateBlockPinch g A) :=
-      rectangularTraceNorm_sub_matrixHermitianPart_le H (coordinateBlockPinch g A) hH
-    _ = rectangularTraceNorm (coordinateBlockPinch g (H - A)) := by
+    _ ≤ traceNorm (H - coordinateBlockPinch g A) :=
+      traceNorm_sub_matrixHermitianPart_le H (coordinateBlockPinch g A) hH
+    _ = traceNorm (coordinateBlockPinch g (H - A)) := by
       rw [coordinateBlockPinch_sub, hblock]
-    _ ≤ rectangularTraceNorm (H - A) := rectangularTraceNorm_coordinateBlockPinch_le g _
+    _ ≤ traceNorm (H - A) := traceNorm_coordinateBlockPinch_le g _
 
 end Matrix

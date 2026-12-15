@@ -81,13 +81,13 @@ theorem trace_kronecker_diagonal_mul_eq_sum_slices (A : Matrix a a ℂ) (v : r �
 
 /-- The trace norm of a square matrix is attained by a left unitary test,
 even when the matrix is singular. -/
-theorem exists_unitary_norm_trace_mul_eq_rectangularTraceNorm (B : Matrix r r ℂ) :
-    ∃ V ∈ unitaryGroup r ℂ, ‖(V * B).trace‖ = rectangularTraceNorm B := by
+theorem exists_unitary_norm_trace_mul_eq_traceNorm (B : Matrix r r ℂ) :
+    ∃ V ∈ unitaryGroup r ℂ, ‖(V * B).trace‖ = traceNorm B := by
   obtain ⟨U, hU, h⟩ := exists_mem_unitaryGroup_trace_conjTranspose_mul_eq_trace_sqrt B
   refine ⟨Uᴴ, Unitary.star_mem hU, ?_⟩
   have heq : (Uᴴ * B).trace = star ((Bᴴ * U).trace) := by
     rw [← trace_conjTranspose, conjTranspose_mul, conjTranspose_conjTranspose]
-  rw [heq, norm_star, h, rectangularTraceNorm_eq_re_trace_sqrt_gram]
+  rw [heq, norm_star, h, traceNorm_eq_re_trace_sqrt_gram]
   exact congrArg Complex.re (Complex.norm_of_nonneg'
     (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg (Bᴴ * B))).trace_nonneg)
 
@@ -170,18 +170,18 @@ theorem norm_trace_mul_le_mul_trace_of_density_bound [Nonempty a]
 
 /-- Any ordinary density-input bound for a scalar functional holds at every
 finite reference, without an adjoint-preserving hypothesis. -/
-theorem rectangularTraceNorm_tensorMapId_scalarTraceFunctional_le_of_density_bound
+theorem traceNorm_tensorMapId_scalarTraceFunctional_le_of_density_bound
     [Nonempty a] (A : Matrix a a ℂ) {c : ℝ}
     (h : ∀ Q : Matrix a a ℂ, Q.PosSemidef → Q.trace = 1 → ‖(A * Q).trace‖ ≤ c)
     {P : Matrix (a × r) (a × r) ℂ} (hp : P.PosSemidef) :
-    rectangularTraceNorm (tensorMapId (scalarTraceFunctional A) P) ≤ c * P.trace.re := by
+    traceNorm (tensorMapId (scalarTraceFunctional A) P) ≤ c * P.trace.re := by
   classical
   let B := partialTraceLeft ((A ⊗ₖ (1 : Matrix r r ℂ)) * P)
-  have hB : rectangularTraceNorm (tensorMapId (scalarTraceFunctional A) P) =
-      rectangularTraceNorm B := by
-    change _ = rectangularTraceNorm (partialTraceLeft ((A ⊗ₖ (1 : Matrix r r ℂ)) * P))
-    rw [← reindex_tensorMapId_scalarTraceFunctional, rectangularTraceNorm_reindex]
-  obtain ⟨V, hV, hVmax⟩ := exists_unitary_norm_trace_mul_eq_rectangularTraceNorm B
+  have hB : traceNorm (tensorMapId (scalarTraceFunctional A) P) =
+      traceNorm B := by
+    change _ = traceNorm (partialTraceLeft ((A ⊗ₖ (1 : Matrix r r ℂ)) * P))
+    rw [← reindex_tensorMapId_scalarTraceFunctional, traceNorm_reindex]
+  obtain ⟨V, hV, hVmax⟩ := exists_unitary_norm_trace_mul_eq_traceNorm B
   obtain ⟨W, z, hW, hW', hVz, hz⟩ := exists_unitary_diagonal_phases hV
   let L : Matrix (a × r) (a × r) ℂ := (1 : Matrix a a ℂ) ⊗ₖ W
   let P' := Lᴴ * P * L
@@ -220,7 +220,7 @@ reference basis state preserves the modulus of the ordinary trace pairing. -/
 theorem exists_scalarTraceFunctional_product_witness [Nonempty r]
     (A Q : Matrix a a ℂ) (hQ : Q.PosSemidef) (ht : Q.trace = 1) :
     ∃ P : Matrix (a × r) (a × r) ℂ, P.PosSemidef ∧ P.trace = 1 ∧
-      rectangularTraceNorm (tensorMapId (scalarTraceFunctional A) P) = ‖(A * Q).trace‖ := by
+      traceNorm (tensorMapId (scalarTraceFunctional A) P) = ‖(A * Q).trace‖ := by
   classical
   let i : r := Classical.choice inferInstance
   let R : Matrix r r ℂ := diagonal (fun j ↦ if j = i then 1 else 0)
@@ -228,17 +228,17 @@ theorem exists_scalarTraceFunctional_product_witness [Nonempty r]
     by_cases h : j = i <;> simp [h])
   have htR : R.trace = 1 := by simp [R, trace_diagonal]
   refine ⟨Q ⊗ₖ R, hQ.kronecker hR, by simp [trace_kronecker, ht, htR], ?_⟩
-  rw [← rectangularTraceNorm_reindex (Equiv.uniqueProd r Unit) (Equiv.uniqueProd r Unit),
+  rw [← traceNorm_reindex (Equiv.uniqueProd r Unit) (Equiv.uniqueProd r Unit),
     reindex_tensorMapId_scalarTraceFunctional, ← mul_kronecker_mul, Matrix.one_mul,
-    partialTraceLeft_kronecker, rectangularTraceNorm_smul,
-    rectangularTraceNorm_eq_re_trace_of_posSemidef hR, htR, Complex.one_re, mul_one]
+    partialTraceLeft_kronecker, traceNorm_smul,
+    traceNorm_eq_re_trace_of_posSemidef hR, htR, Complex.one_re, mul_one]
 
 /-- At each nonempty finite reference, the optimal density bound is
 exactly the unamplified one. -/
 theorem tensorMapId_scalarTraceFunctional_density_bound_iff
     [Nonempty a] [Nonempty r] (A : Matrix a a ℂ) (c : ℝ) :
     (∀ P : Matrix (a × r) (a × r) ℂ, P.PosSemidef → P.trace = 1 →
-      rectangularTraceNorm (tensorMapId (scalarTraceFunctional A) P) ≤ c) ↔
+      traceNorm (tensorMapId (scalarTraceFunctional A) P) ≤ c) ↔
       ∀ Q : Matrix a a ℂ, Q.PosSemidef → Q.trace = 1 → ‖(A * Q).trace‖ ≤ c := by
   constructor
   · intro h Q hQ ht
@@ -246,7 +246,7 @@ theorem tensorMapId_scalarTraceFunctional_density_bound_iff
     simpa only [hv] using h P hp hpt
   · intro h P hp ht
     simpa only [ht, Complex.one_re, mul_one] using
-      rectangularTraceNorm_tensorMapId_scalarTraceFunctional_le_of_density_bound A h hp
+      traceNorm_tensorMapId_scalarTraceFunctional_le_of_density_bound A h hp
 
 /-- Pairing an observable with a pure-state projector is its vector
 expectation value, without any Hermiticity assumption. -/
@@ -300,7 +300,7 @@ theorem exists_pure_isGreatest_tensorMapId_scalarTraceFunctional {d : ℕ}
       ∀ (k : ℕ), 0 < k →
         IsGreatest {x : ℝ | ∃ P : Matrix (Fin d × Fin k) (Fin d × Fin k) ℂ,
           P.PosSemidef ∧ P.trace = 1 ∧
-            x = rectangularTraceNorm (tensorMapId (scalarTraceFunctional A) P)}
+            x = traceNorm (tensorMapId (scalarTraceFunctional A) P)}
           ‖(A * pureStateProj ψ).trace‖ := by
   obtain ⟨ψ, hψ, hmax⟩ := exists_pure_max_norm_trace_mul hd A
   refine ⟨ψ, hψ, fun k hk ↦ ?_⟩

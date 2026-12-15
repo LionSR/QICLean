@@ -11,7 +11,7 @@ import Mathlib.Analysis.Matrix.Normed
 /-!
 # Hölder's bound and low-rank truncation for the rectangular trace norm
 
-For a finite rectangular complex matrix `M`, `Matrix.rectangularTraceNorm M` is the sum of its
+For a finite rectangular complex matrix `M`, `Matrix.traceNorm M` is the sum of its
 singular values, and the Hilbert--Schmidt norm is Mathlib's Frobenius norm `‖M‖` (under
 `open scoped Matrix.Norms.Frobenius`). This file proves two dimension-free estimates:
 
@@ -29,7 +29,7 @@ are the lengths of its images under `M`.
 
 ## Main statements
 
-* `Matrix.rectangularTraceNorm_mul_transpose_le`: `‖A Bᵀ‖₁ ≤ ‖A‖₂ ‖B‖₂`.
+* `Matrix.traceNorm_mul_transpose_le`: `‖A Bᵀ‖₁ ≤ ‖A‖₂ ‖B‖₂`.
 * `Matrix.exists_orthonormal_truncation`: a rank-at-most-`k` right projection with squared
   Hilbert--Schmidt error at most `‖M‖₁² / (k + 1)`.
 
@@ -151,9 +151,9 @@ theorem singularValues_toEuclideanLin_eq_norm (M : Matrix α β ℂ) (i : Fin (F
 
 /-- The rectangular trace norm is the sum of the lengths of the images of the right singular
 basis. -/
-theorem rectangularTraceNorm_eq_sum_norm (M : Matrix α β ℂ) :
-    rectangularTraceNorm M = ∑ i, ‖toEuclideanLin M (rightSingularBasis M i)‖ := by
-  rw [rectangularTraceNorm_eq_sum_fin]
+theorem traceNorm_eq_sum_norm (M : Matrix α β ℂ) :
+    traceNorm M = ∑ i, ‖toEuclideanLin M (rightSingularBasis M i)‖ := by
+  rw [traceNorm_eq_sum_fin]
   exact Finset.sum_congr rfl fun i _ ↦ singularValues_toEuclideanLin_eq_norm M i
 
 /-! ### Hölder's bound -/
@@ -162,8 +162,8 @@ theorem rectangularTraceNorm_eq_sum_norm (M : Matrix α β ℂ) :
 
 *Polynomial PEPS approximation of gapped square-grid ground states*, Lemma 6.2
 `lem:group-tensor`, equation `eq:group-nuclear`, `05-frames.tex:157–164`. -/
-theorem rectangularTraceNorm_mul_transpose_le (A : Matrix α γ ℂ) (B : Matrix β γ ℂ) :
-    rectangularTraceNorm (A * Bᵀ) ≤ ‖A‖ * ‖B‖ := by
+theorem traceNorm_mul_transpose_le (A : Matrix α γ ℂ) (B : Matrix β γ ℂ) :
+    traceNorm (A * Bᵀ) ≤ ‖A‖ * ‖B‖ := by
   classical
   set M := A * Bᵀ with hM
   set T := toEuclideanLin M
@@ -227,7 +227,7 @@ theorem rectangularTraceNorm_mul_transpose_le (A : Matrix α γ ℂ) (B : Matrix
     exact sum_norm_sq_toEuclideanLin_le Finset.univ Aᴴ (u := fun i : s ↦ u i) horth
   have hsumB : ∑ i, ‖toEuclideanLin Bᵀ (w i)‖ ^ 2 = ‖B‖ ^ 2 := by
     rw [sum_norm_sq_toEuclideanLin_basis, frobenius_norm_transpose]
-  rw [rectangularTraceNorm_eq_sum_norm]
+  rw [traceNorm_eq_sum_norm]
   calc ∑ i, t i ≤ ∑ i, ‖toEuclideanLin Aᴴ (u i)‖ * ‖toEuclideanLin Bᵀ (w i)‖ :=
         Finset.sum_le_sum fun i _ ↦ hpt i
     _ ≤ √(∑ i, ‖toEuclideanLin Aᴴ (u i)‖ ^ 2) * √(∑ i, ‖toEuclideanLin Bᵀ (w i)‖ ^ 2) :=
@@ -331,7 +331,7 @@ space has dimension at most `k`, the error vanishes. No dimension enters the est
 `lem:group-tensor`, `05-frames.tex:166–174`. -/
 theorem exists_orthonormal_truncation (M : Matrix α β ℂ) (k : ℕ) :
     ∃ r ≤ k, ∃ f : Fin r → EuclideanSpace ℂ β, Orthonormal ℂ f ∧
-      (k + 1) * ‖M - M * orthonormalProjector f‖ ^ 2 ≤ rectangularTraceNorm M ^ 2 ∧
+      (k + 1) * ‖M - M * orthonormalProjector f‖ ^ 2 ≤ traceNorm M ^ 2 ∧
       (Fintype.card β ≤ k → M - M * orthonormalProjector f = 0) := by
   classical
   set n := Fintype.card β
@@ -375,7 +375,7 @@ theorem exists_orthonormal_truncation (M : Matrix α β ℂ) (k : ℕ) :
     · simp [hj, Nat.le_of_not_lt hj]
       rfl
   refine ⟨min k n, min_le_left k n, f, hforth, ?_, ?_⟩
-  · rw [herr, rectangularTraceNorm_eq_sum_fin, ← Finset.sum_range fun i ↦ T.singularValues i]
+  · rw [herr, traceNorm_eq_sum_fin, ← Finset.sum_range fun i ↦ T.singularValues i]
     exact tail_sq_sum_le _ (LinearMap.singularValues_antitone _)
       (LinearMap.singularValues_nonneg _) n k
   · intro hnk
@@ -393,11 +393,11 @@ open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius
 namespace Matrix
 
 /-- The off-diagonal block of a positive block matrix obeys a dimension-free trace bound. -/
-theorem rectangularTraceNorm_le_sqrt_trace_of_fromBlocks_posSemidef
+theorem traceNorm_le_sqrt_trace_of_fromBlocks_posSemidef
     {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     {A : Matrix m m ℂ} {B : Matrix m n ℂ} {C : Matrix n n ℂ}
     (h : (fromBlocks A B Bᴴ C).PosSemidef) :
-    rectangularTraceNorm B ≤ Real.sqrt A.trace.re * Real.sqrt C.trace.re := by
+    traceNorm B ≤ Real.sqrt A.trace.re * Real.sqrt C.trace.re := by
   classical
   let M := fromBlocks A B Bᴴ C
   let S : Matrix (m ⊕ n) (m ⊕ n) ℂ := CFC.sqrt M
@@ -423,7 +423,7 @@ theorem rectangularTraceNorm_le_sqrt_trace_of_fromBlocks_posSemidef
   have hr : Real.sqrt C.trace.re = ‖R‖ := by
     rw [← hR, trace_mul_comm, trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq,
       Real.sqrt_sq (norm_nonneg _)]
-  have hnorm := rectangularTraceNorm_mul_transpose_le L (Rᴴ)ᵀ
+  have hnorm := traceNorm_mul_transpose_le L (Rᴴ)ᵀ
   rw [Matrix.transpose_transpose, hB, frobenius_norm_transpose,
     frobenius_norm_conjTranspose] at hnorm
   simpa only [hl, hr] using hnorm

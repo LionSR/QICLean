@@ -19,7 +19,7 @@ a compression contracts the trace norm.
 
 ## Main results
 
-* `KrausFamily.IsTP.rectangularTraceNorm_map_le` — `‖K.map X‖₁ ≤ ‖X‖₁`.
+* `KrausFamily.IsTP.traceNorm_map_le` — `‖K.map X‖₁ ≤ ‖X‖₁`.
 -/
 
 open Matrix
@@ -30,13 +30,13 @@ namespace KrausFamily
 variable {α β : Type} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
 
 /-- A trace-preserving finite Kraus family contracts the trace norm of every matrix. -/
-theorem IsTP.rectangularTraceNorm_map_le {K : KrausFamily α β} (hK : K.IsTP)
-    (X : Matrix α α ℂ) : rectangularTraceNorm (K.map X) ≤ rectangularTraceNorm X := by
+theorem IsTP.traceNorm_map_le {K : KrausFamily α β} (hK : K.IsTP)
+    (X : Matrix α α ℂ) : traceNorm (K.map X) ≤ traceNorm X := by
   classical
   have hB : ‖stinespringV K.op‖ ≤ 1 :=
     l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one
       ((stinespringV_conjTranspose_mul K).trans hK)
   rw [map_eq_partialTraceRight]
-  exact rectangularTraceNorm_partialTraceRight_mul_conjTranspose_le X _ _ hB hB
+  exact traceNorm_partialTraceRight_mul_conjTranspose_le X _ _ hB hB
 
 end KrausFamily

@@ -46,24 +46,24 @@ theorem tensorMapId_entrySelector (i j : a) (X : Matrix (a × r) (a × r) ℂ) :
   rfl
 
 /-- A coordinate selector is a trace-norm contraction at every reference size. -/
-theorem rectangularTraceNorm_tensorMapId_entrySelector_le
+theorem traceNorm_tensorMapId_entrySelector_le
     [Fintype a] [Fintype r] [DecidableEq a] [DecidableEq r]
     (i j : a) (X : Matrix (a × r) (a × r) ℂ) :
-    rectangularTraceNorm (tensorMapId (entrySelector i j) X) ≤ rectangularTraceNorm X := by
+    traceNorm (tensorMapId (entrySelector i j) X) ≤ traceNorm X := by
   rw [tensorMapId_entrySelector]
-  refine rectangularTraceNorm_submatrix_le_of_injective _ _ _ ?_ ?_ <;>
+  refine traceNorm_submatrix_le_of_injective _ _ _ ?_ ?_ <;>
     intro ⟨x₀, x⟩ ⟨y₀, y⟩ h <;>
     exact Prod.ext (Subsingleton.elim x₀ y₀) (congrArg (@Prod.snd a r) h)
 
 /-- Distinct system blocks of a positive matrix have nuclear norm at most half
 the total trace. No trace normalization or rank assumption is needed. -/
-theorem rectangularTraceNorm_tensorMapId_entrySelector_le_half_trace
+theorem traceNorm_tensorMapId_entrySelector_le_half_trace
     [Fintype a] [Fintype r] [DecidableEq r]
     {i j : a} (hij : i ≠ j) {P : Matrix (a × r) (a × r) ℂ} (hP : P.PosSemidef) :
-    rectangularTraceNorm (tensorMapId (entrySelector i j) P) ≤ P.trace.re / 2 := by
+    traceNorm (tensorMapId (entrySelector i j) P) ≤ P.trace.re / 2 := by
   classical
   rw [tensorMapId_entrySelector]
-  refine (rectangularTraceNorm_submatrix_le_half_trace_sum hP _ _).trans ?_
+  refine (traceNorm_submatrix_le_half_trace_sum hP _ _).trans ?_
   apply div_le_div_of_nonneg_right _ (by norm_num)
   simp only [Matrix.trace, Matrix.diag, Matrix.submatrix_apply, Complex.re_sum,
     Fintype.sum_prod_type, Fintype.sum_unique]
@@ -77,8 +77,8 @@ theorem rectangularTraceNorm_tensorMapId_entrySelector_le_half_trace
 reference coordinate. -/
 theorem exists_entrySelector_unit_traceNorm_attainment
     [Fintype a] [Fintype r] [DecidableEq a] [DecidableEq r] [Nonempty r] (i j : a) :
-    ∃ X : Matrix (a × r) (a × r) ℂ, rectangularTraceNorm X = 1 ∧
-      rectangularTraceNorm (tensorMapId (entrySelector i j) X) = 1 := by
+    ∃ X : Matrix (a × r) (a × r) ℂ, traceNorm X = 1 ∧
+      traceNorm (tensorMapId (entrySelector i j) X) = 1 := by
   let x : r := Classical.choice inferInstance
   let X := single (i, x) (j, x) (1 : ℂ)
   have heq : tensorMapId (entrySelector i j) X = single ((), x) ((), x) 1 := by
@@ -87,15 +87,15 @@ theorem exists_entrySelector_unit_traceNorm_attainment
     cases u₀
     cases v₀
     simp [X, Matrix.single_apply]
-  refine ⟨X, rectangularTraceNorm_single_one_eq_one _ _, ?_⟩
-  rw [heq, rectangularTraceNorm_single_one_eq_one]
+  refine ⟨X, traceNorm_single_one_eq_one _ _, ?_⟩
+  rw [heq, traceNorm_single_one_eq_one]
 
 /-- A qubit in an equal superposition tensored with a reference basis state
 attains the density-input bound at every nonempty finite reference. -/
 theorem exists_qubit_entrySelector_density_attainment
     [Fintype r] [DecidableEq r] [Nonempty r] :
     ∃ P : Matrix (Fin 2 × r) (Fin 2 × r) ℂ, P.PosSemidef ∧ P.trace = 1 ∧
-      rectangularTraceNorm (tensorMapId (entrySelector (0 : Fin 2) 1) P) = 1 / 2 := by
+      traceNorm (tensorMapId (entrySelector (0 : Fin 2) 1) P) = 1 / 2 := by
   let x : r := Classical.choice inferInstance
   let z : Fin 2 × r → ℂ := fun u ↦ if u.2 = x then 1 else 0
   let P := (1 / 2 : ℝ) • vecMulVec z (star z)
@@ -112,7 +112,7 @@ theorem exists_qubit_entrySelector_density_attainment
     by_cases hu : u = x <;> by_cases hv : v = x <;>
       simp [P, z, hu, hv, Matrix.single_apply, Matrix.vecMulVec_apply, Complex.real_smul] <;> aesop
   refine ⟨P, hp, htrace, ?_⟩
-  rw [heq, rectangularTraceNorm_smul, rectangularTraceNorm_single_one_eq_one, mul_one]
+  rw [heq, traceNorm_smul, traceNorm_single_one_eq_one, mul_one]
   rw [show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by norm_num, Complex.norm_real]
   norm_num
 
@@ -123,29 +123,29 @@ theorem tensorMapId_entrySelector_bound_iff
     [Fintype a] [Fintype r] [DecidableEq a] [DecidableEq r] [Nonempty r]
     (i j : a) (c : ℝ) :
     (∀ X : Matrix (a × r) (a × r) ℂ,
-      rectangularTraceNorm (tensorMapId (entrySelector i j) X) ≤
-        c * rectangularTraceNorm X) ↔ 1 ≤ c := by
+      traceNorm (tensorMapId (entrySelector i j) X) ≤
+        c * traceNorm X) ↔ 1 ≤ c := by
   constructor
   · intro h
     obtain ⟨X, hX, hTX⟩ := exists_entrySelector_unit_traceNorm_attainment (r := r) i j
     simpa only [hX, hTX, mul_one] using h X
   · intro hc X
-    exact (rectangularTraceNorm_tensorMapId_entrySelector_le i j X).trans
-      (le_mul_of_one_le_left (rectangularTraceNorm_nonneg X) hc)
+    exact (traceNorm_tensorMapId_entrySelector_le i j X).trans
+      (le_mul_of_one_le_left (traceNorm_nonneg X) hc)
 
 /-- The least density-input bound for the same qubit selector is one half,
 even with a nonempty finite reference of any size. -/
 theorem tensorMapId_qubit_entrySelector_density_bound_iff
     [Fintype r] [DecidableEq r] [Nonempty r] (c : ℝ) :
     (∀ P : Matrix (Fin 2 × r) (Fin 2 × r) ℂ, P.PosSemidef → P.trace = 1 →
-      rectangularTraceNorm (tensorMapId (entrySelector (0 : Fin 2) 1) P) ≤ c) ↔
+      traceNorm (tensorMapId (entrySelector (0 : Fin 2) 1) P) ≤ c) ↔
       1 / 2 ≤ c := by
   constructor
   · intro h
     obtain ⟨P, hp, ht, hval⟩ := exists_qubit_entrySelector_density_attainment (r := r)
     simpa only [hval] using h P hp ht
   · intro hc P hp ht
-    have h := rectangularTraceNorm_tensorMapId_entrySelector_le_half_trace
+    have h := traceNorm_tensorMapId_entrySelector_le_half_trace
       (i := (0 : Fin 2)) (j := 1) (by decide) hp
     rw [ht, Complex.one_re] at h
     exact h.trans hc

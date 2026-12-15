@@ -102,21 +102,21 @@ real diagonal cannot increase the error. This uses one center projection
 independent of the state and the reference dimension. -/
 theorem referenceReplacement_realDiagonalCenter_le (E : POVM d n)
     (ζ : Mat n) {ρ : Joint d k} (hρ : ρ.PosSemidef) :
-    rectangularTraceNorm (tensorMapId (effectReadoutMap E.ops) ρ -
+    traceNorm (tensorMapId (effectReadoutMap E.ops) ρ -
       tensorMapId (tracePrepareMap (α := Fin d) (realDiagonalCenter ζ)) ρ) ≤
-    rectangularTraceNorm (tensorMapId (effectReadoutMap E.ops) ρ -
+    traceNorm (tensorMapId (effectReadoutMap E.ops) ρ -
       tensorMapId (tracePrepareMap (α := Fin d) ζ) ρ) := by
   have hT := effectReadoutMap_isKrausCPTP_of_POVM E
   have hH : (tensorMapId (effectReadoutMap E.ops) ρ).IsHermitian := by
     exact ((tensorMapIdLM_isKrausCPTP hT).map_posSemidef hρ).isHermitian
   rw [tensorMapId_tracePrepareMap_realDiagonalCenter ζ hρ.isHermitian]
-  exact rectangularTraceNorm_sub_hermitian_coordinateBlockPinch_le Prod.fst hH
+  exact traceNorm_sub_hermitian_coordinateBlockPinch_le Prod.fst hH
     (coordinateBlockPinch_tensorMapId_effectReadoutMap E.ops ρ) _
 
 /-- A replacement bound uniform in the reference register and joint density input. -/
 def FiniteReferenceReadoutBound (E : POVM d n) (ζ : Mat n) (C : ℝ) : Prop :=
   ∀ (k : ℕ) (ρ : Joint d k), ρ.PosSemidef → ρ.trace = 1 →
-    rectangularTraceNorm (tensorMapId (effectReadoutMap E.ops) ρ -
+    traceNorm (tensorMapId (effectReadoutMap E.ops) ρ -
       tensorMapId (tracePrepareMap (α := Fin d) ζ) ρ) ≤ C
 
 /-- A finite-reference bound survives projection of the center to its

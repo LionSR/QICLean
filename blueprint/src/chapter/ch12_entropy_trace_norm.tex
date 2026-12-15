@@ -3,20 +3,24 @@
 \begin{definition}[Trace norm (Schatten one-norm)]\label{def:trace_norm}
     \lean{Matrix.traceNorm}
     \leanok
-    For a matrix $A\in\MN{D}$, the singular values $s_0(A),s_1(A),\ldots$ form
-    a finitely supported family: only finitely many are nonzero. The trace norm
-    (Schatten one-norm) of $A$ is their sum, that is, the sum of the finitely
-    many nonzero singular values:
+    For any finite rectangular complex matrix $A\in\C^{m\times n}$ indexed by
+    finite row and column sets of cardinalities $m$ and $n$ (in particular, a
+    square matrix $A\in\MN{D}$ when $m=n=D$), the singular values
+    $s_0(A),s_1(A),\ldots$ form a finitely supported family: only finitely many
+    are nonzero. The trace norm (Schatten one-norm, also called the nuclear
+    norm) of $A$ is their sum, that is, the sum of the finitely many nonzero
+    singular values:
     \begin{align}
         \lVert A\rVert_{\tr}
          & =\lVert A\rVert_1
         =\sum_{i\,:\,s_i(A)\neq 0}s_i(A).
         \label{eq:entropy_trace_norm}
     \end{align}
-    This is the $p=1$ case of the Schatten $p$-norm
+    For square matrices this is the $p=1$ case of the Schatten $p$-norm
     \cite[Chapter~8, Section~8.1]{Wolf2012Quantum}. The equivalent closed
-    formula $\lVert A\rVert_{\tr}=\sum_{i=0}^{D-1}s_i(A)$, summing over all $D$
-    singular values including trailing zeros, is part of
+    formula $\lVert A\rVert_{\tr}=\sum_{i=0}^{n-1}s_i(A)$, summing over all $n$
+    singular values including trailing zeros (specializing to
+    $\sum_{i=0}^{D-1}s_i(A)$ for $A\in\MN{D}$), is part of
     Theorem~\ref{thm:trace_norm_elementary}.
 \end{definition}
 
@@ -50,10 +54,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.traceNorm_pos_iff}
     \leanok
     \uses{def:trace_norm, thm:trace_norm_singular_values}
-    For every $A\in\MN{D}$,
+    For every finite rectangular complex matrix $A\in\C^{m\times n}$ (in
+    particular every $A\in\MN{D}$ with $n=D$),
     \begin{align}
         \lVert A\rVert_{\tr}
-         & =\sum_{i=0}^{D-1}s_i(A),
+         & =\sum_{i=0}^{n-1}s_i(A),
         \label{eq:entropy_trace_norm_fin} \\
         \lVert A\rVert_{\tr}
          & \geq 0.
@@ -72,13 +77,12 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Trace norm as trace of the absolute value]
     \label{thm:trace_norm_abs}
-    \lean{Matrix.traceNorm_eq_re_trace_abs,
-        Matrix.rectangularTraceNorm_eq_re_trace_abs}
+    \lean{Matrix.traceNorm_eq_re_trace_abs}
     \leanok
     \uses{def:trace_norm}
-    For every $A\in\MN{D}$, with
-    $\lvert A\rvert=\sqrt{A^\dagger A}$ the positive-semidefinite square root
-    of $A^\dagger A$,
+    For every square complex matrix $A$ on a finite index set (in particular
+    every $A\in\MN{D}$), with $\lvert A\rvert=\sqrt{A^\dagger A}$ the
+    positive-semidefinite square root of $A^\dagger A$,
     \begin{align}
         \lVert A\rVert_{\tr}
          & =\re(\tr\lvert A\rvert).
@@ -91,16 +95,15 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{proof}\leanok
     \uses{lem:trace_norm_sqrt_eigenvalues}
-    The map $T^\dagger T$, for $T$ the linear map on $\C^D$ represented by
-    $A$, is represented by $A^\dagger A$, so the singular values of $A$ are
-    $s_i(A)=\sqrt{\lambda_i}$ with $\lambda_0,\ldots,\lambda_{D-1}$ the
-    eigenvalues of $A^\dagger A$. Diagonalizing
-    $A^\dagger A=U\diag(\lambda_i)U^\dagger$ gives
+    The map $T^\dagger T$, for $T$ the linear map represented by $A$, is
+    represented by $A^\dagger A$, so the singular values of $A$ are
+    $s_i(A)=\sqrt{\lambda_i}$ with $\lambda_i$ the eigenvalues of $A^\dagger A$.
+    Diagonalizing $A^\dagger A=U\diag(\lambda_i)U^\dagger$ gives
     $\lvert A\rvert=U\diag(\sqrt{\lambda_i})U^\dagger$, hence
     \begin{align}
         \lVert A\rVert_{\tr}
-         & =\sum_{i=0}^{D-1}s_i(A)
-        =\sum_{i=0}^{D-1}\sqrt{\lambda_i}
+         & =\sum_i s_i(A)
+        =\sum_i\sqrt{\lambda_i}
         =\tr\lvert A\rvert
         =\re(\tr\lvert A\rvert),
         \notag
@@ -114,7 +117,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.traceNorm_smul}
     \leanok
     \uses{def:trace_norm}
-    For every $c\in\C$ and $A\in\MN{D}$,
+    For every $c\in\C$ and every finite rectangular complex matrix
+    $A\in\C^{m\times n}$,
     $\lVert cA\rVert_{\tr}
         =\lvert c\rvert\,\lVert A\rVert_{\tr}$.
     This is the homogeneity axiom for matrix norms
@@ -122,14 +126,14 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:trace_norm_abs}
+    \uses{lem:trace_norm_sqrt_matrix_eigenvalues}
     From $(cA)^\dagger(cA)=\lvert c\rvert^2\,A^\dagger A$ and uniqueness of
     the positive-semidefinite square root,
-    $\lvert cA\rvert=\lvert c\rvert\,\lvert A\rvert$. Linearity of the trace
-    gives
-    $\tr\lvert cA\rvert
-        =\lvert c\rvert\,\tr\lvert A\rvert$, and the claim follows
-    from Theorem~\ref{thm:trace_norm_abs}.
+    $\sqrt{(cA)^\dagger(cA)}=\lvert c\rvert\,\sqrt{A^\dagger A}$. Linearity of
+    the trace gives
+    $\re\tr\sqrt{(cA)^\dagger(cA)}
+        =\lvert c\rvert\,\re\tr\sqrt{A^\dagger A}$, and the claim follows
+    from $\lVert A\rVert_{\tr}=\re\tr\sqrt{A^\dagger A}$.
 \end{proof}
 
 \begin{theorem}[Trace-norm unitary invariance]
@@ -139,7 +143,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.traceNorm_unitary_mul_unitary}
     \leanok
     \uses{def:trace_norm}
-    For all unitaries $U,V\in\MN{D}$ and every $A\in\MN{D}$,
+    For every finite rectangular complex matrix $A\in\C^{m\times n}$ and all
+    unitaries $U\in\MN{m}$ and $V\in\MN{n}$,
     \begin{align}
         \lVert UA\rVert_{\tr}
          & =\lVert AV\rVert_{\tr}
@@ -152,23 +157,17 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:trace_norm_abs}
-    From $(UA)^\dagger(UA)=A^\dagger U^\dagger UA=A^\dagger A$ the absolute
-    values agree: $\lvert UA\rvert=\lvert A\rvert$. For the right factor,
-    $(AV)^\dagger(AV)=V^\dagger(A^\dagger A)V$, and since
-    $V^\dagger\lvert A\rvert V$ is positive semidefinite with
-    \begin{align}
-        (V^\dagger\lvert A\rvert V)^2
-         & =V^\dagger\lvert A\rvert\,VV^\dagger\,\lvert A\rvert V
-        =V^\dagger(A^\dagger A)V,
-        \notag
-    \end{align}
-    uniqueness of the positive-semidefinite square root gives
-    $\lvert AV\rvert=V^\dagger\lvert A\rvert V$. Cyclicity of the trace then
-    yields
-    $\tr\lvert AV\rvert
-        =\tr(\lvert A\rvert\,VV^\dagger)
-        =\tr\lvert A\rvert$. For the two-sided case,
+    \uses{lem:trace_norm_sqrt_matrix_eigenvalues}
+    From $(UA)^\dagger(UA)=A^\dagger U^\dagger UA=A^\dagger A$ the positive
+    Gram square roots agree, giving $\lVert UA\rVert_{\tr}=\lVert A\rVert_{\tr}$.
+    For the right factor, $(AV)^\dagger(AV)=V^\dagger(A^\dagger A)V$, and since
+    $V^\dagger\sqrt{A^\dagger A}\,V$ is positive semidefinite with square
+    $V^\dagger(A^\dagger A)V$, uniqueness of the positive-semidefinite square
+    root gives $\sqrt{(AV)^\dagger(AV)}=V^\dagger\sqrt{A^\dagger A}\,V$.
+    Cyclicity of the trace then yields
+    $\tr\sqrt{(AV)^\dagger(AV)}
+        =\tr(\sqrt{A^\dagger A}\,VV^\dagger)
+        =\tr\sqrt{A^\dagger A}$. For the two-sided case,
     $\lVert UAV\rVert_{\tr}
         =\lVert UA\rVert_{\tr}
         =\lVert A\rVert_{\tr}$
@@ -191,8 +190,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[Trace norm of a rectangular sandwich]
     \label{lem:hermitian_sandwich_absolute_bound}
-    \lean{Matrix.rectangularTraceNorm_sandwich_le_trace_abs,
-        Matrix.sum_rectangularTraceNorm_sandwich_le_of_sum_abs_scalar}
+    \lean{Matrix.traceNorm_sandwich_le_trace_abs,
+        Matrix.sum_traceNorm_sandwich_le_of_sum_abs_scalar}
     \leanok
     If $A$ is Hermitian and $B$ has compatible rectangular shape, then
     $\|BAB^\dagger\|_{\tr}\leq\tr(B|A|B^\dagger)$.
@@ -213,7 +212,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.normalized_identity_sandwich_optimal_iff,
         Matrix.exists_hermitian_sandwich_strictly_above_identity,
         Matrix.exists_normalized_hermitian_sandwich_strictly_above_identity,
-        Matrix.sum_rectangularTraceNorm_normalized_identity}
+        Matrix.sum_traceNorm_normalized_identity}
     \leanok
     Let $(A_i)_i$ be a finite Hermitian family in dimension $d>0$, and put
     $S=\sum_i|A_i|$. The bound
@@ -252,11 +251,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.traceNorm_eq_sum_sqrt_eigenvalues_adjoint_comp_self}
     \leanok
     \uses{def:trace_norm}
-    For every $A\in\MN{D}$, the trace norm is the sum of the square roots of
-    the eigenvalues of the positive operator $A^\dagger A$:
+    For every finite rectangular complex matrix $A\in\C^{m\times n}$, the trace
+    norm is the sum of the square roots of the $n$ eigenvalues of the positive
+    operator $A^\dagger A$:
     \begin{align}
         \lVert A\rVert_{\tr}
-         & =\sum_{i=0}^{D-1}\sqrt{\lambda_i(A^\dagger A)}.
+         & =\sum_{i=0}^{n-1}\sqrt{\lambda_i(A^\dagger A)}.
         \notag
     \end{align}
 \end{lemma}
@@ -268,8 +268,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     (\ref{eq:entropy_trace_norm_fin}) gives
     \begin{align}
         \lVert A\rVert_{\tr}
-         & =\sum_{i=0}^{D-1}s_i(A)
-        =\sum_{i=0}^{D-1}\sqrt{\lambda_i(A^\dagger A)}.
+         & =\sum_{i=0}^{n-1}s_i(A)
+        =\sum_{i=0}^{n-1}\sqrt{\lambda_i(A^\dagger A)}.
         \notag
     \end{align}
 \end{proof}
@@ -279,18 +279,18 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.traceNorm_eq_sum_sqrt_eigenvalues}
     \leanok
     \uses{def:trace_norm}
-    For every $A\in\MN{D}$, with $\lambda_0,\ldots,\lambda_{D-1}$ the
-    eigenvalues of the matrix $A^\dagger A$,
+    For every finite rectangular complex matrix $A\in\C^{m\times n}$, with
+    $\lambda_i$ the eigenvalues of the Gram matrix $A^\dagger A$,
     $\lVert A\rVert_{\tr}
-        =\sum_{i=0}^{D-1}\sqrt{\lambda_i}$.
+        =\sum_i\sqrt{\lambda_i}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:trace_norm_abs}
-    Diagonalizing $A^\dagger A=V\diag(\lambda_i)V^\dagger$ gives
-    $\lvert A\rvert=V\diag(\sqrt{\lambda_i})V^\dagger$, so
-    $\tr\lvert A\rvert=\sum_{i=0}^{D-1}\sqrt{\lambda_i}$,
-    and the claim follows from Theorem~\ref{thm:trace_norm_abs}.
+    \uses{lem:trace_norm_sqrt_eigenvalues}
+    The symmetric linear map $T^\dagger T$ represented by $A^\dagger A$ has the
+    same eigenvalues as the Hermitian matrix $A^\dagger A$, so summing
+    $\sqrt{\lambda_i}$ over the column index set agrees with
+    Lemma~\ref{lem:trace_norm_sqrt_eigenvalues}.
 \end{proof}
 
 \begin{theorem}[Trace norm and Hilbert--Schmidt norm comparison]
@@ -299,7 +299,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.traceNorm_le_sqrt_dim_mul_frobenius_norm}
     \leanok
     \uses{lem:trace_norm_sqrt_matrix_eigenvalues}
-    For every $A\in\MN{D}$,
+    For every finite rectangular complex matrix $A$,
+    $\lVert A\rVert_2\leq\lVert A\rVert_1$, and for every $A\in\MN{D}$,
     \begin{align}
         \lVert A\rVert_2
          & \leq \lVert A\rVert_1
@@ -313,12 +314,11 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 
 \begin{proof}\leanok
-    Write $s_0,\ldots,s_{D-1}\geq0$ for the singular values of $A$.
+    Write $s_i\geq0$ for the singular values of $A$.
     Then $\lVert A\rVert_2^2=\sum_i s_i^2$ and
     $\lVert A\rVert_1=\sum_i s_i$. The first inequality follows by expanding
-    $(\sum_i s_i)^2$ and using nonnegativity. The second is the
-    Cauchy--Schwarz bound
-    $(\sum_i s_i)^2\leq D\sum_i s_i^2$.
+    $(\sum_i s_i)^2$ and using nonnegativity. For $A\in\MN{D}$, the second is
+    the Cauchy--Schwarz bound $(\sum_i s_i)^2\leq D\sum_i s_i^2$.
 \end{proof}
 
 \begin{theorem}[Variational unitary formula for the trace norm]
@@ -329,7 +329,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.traceNorm_eq_sSup_norm_trace_conjTranspose_mul_unitary}
     \leanok
     \uses{def:trace_norm}
-    For every $A\in\MN{D}$,
+    For every square complex matrix $A$ on a finite index set,
     \begin{align}
         \lVert A\rVert_{\tr}
          & =\max\left\{\bigl|\tr[A^\dagger U]\bigr|
@@ -342,21 +342,10 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:trace_norm_sqrt_matrix_eigenvalues, thm:unitary_polar_correction}
-    For the upper bound, let $v_0,\ldots,v_{D-1}$ be an orthonormal
-    eigenbasis of $A^\dagger A$ with eigenvalues $\lambda_i$, and let $U$ be
-    unitary. Expanding the trace in this basis and applying the
-    Cauchy--Schwarz inequality,
-    \begin{align}
-        \bigl|\tr[A^\dagger U]\bigr|
-         & =\Bigl|\sum_i\langle Av_i,\,Uv_i\rangle\Bigr|
-        \leq\sum_i\lVert Av_i\rVert\,\lVert Uv_i\rVert
-        =\sum_i\sqrt{\lambda_i}
-        =\lVert A\rVert_{\tr},
-        \notag
-    \end{align}
-    since $\lVert Av_i\rVert^2=\langle v_i,\,A^\dagger A\,v_i\rangle
-        =\lambda_i$ and $\lVert Uv_i\rVert=1$.
+    \uses{lem:trace_norm_sqrt_matrix_eigenvalues, thm:unitary_polar_correction, thm:random_trace_duality}
+    Every unitary matrix is an operator-norm contraction, so the upper bound
+    follows directly from contraction duality
+    (Theorem~\ref{thm:random_trace_duality}).
 
     For attainment, the polar decomposition
     (Theorem~\ref{thm:unitary_polar_correction}) writes
@@ -377,8 +366,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     Let $A$ be a square complex matrix indexed by any finite set. Some unitary
     $U$ satisfies $\tr[A^\dagger U]=\tr\sqrt{A^\dagger A}$. Consequently, if
     $\bigl|\tr(OA)\bigr|\leq\epsilon$ for every matrix $O$ of operator
-    norm at most one, then $\tr\sqrt{A^\dagger A}\leq\epsilon$. For
-    $A\in\MN{D}$, $\tr\sqrt{A^\dagger A}=\lVert A\rVert_{\tr}$.
+    norm at most one, then $\tr\sqrt{A^\dagger A}\leq\epsilon$. For every
+    finite rectangular complex matrix $A$,
+    $\tr\sqrt{A^\dagger A}=\lVert A\rVert_{\tr}$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -427,7 +417,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[Unitary tests for a scalar functional]
     \label{lem:scalar_trace_functional_unitary_test}
-    \lean{Matrix.exists_unitary_norm_trace_mul_eq_rectangularTraceNorm,
+    \lean{Matrix.exists_unitary_norm_trace_mul_eq_traceNorm,
         Matrix.exists_unitary_diagonal_phases,
         Matrix.posSemidef_bipartiteSlice_diagonal_and_sum_trace,
         Matrix.norm_trace_mul_le_mul_trace_of_density_bound}
@@ -452,7 +442,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[No reference advantage for scalar density tests]
     \label{thm:scalar_trace_functional_density_no_reference_gain}
-    \lean{Matrix.rectangularTraceNorm_tensorMapId_scalarTraceFunctional_le_of_density_bound,
+    \lean{Matrix.traceNorm_tensorMapId_scalarTraceFunctional_le_of_density_bound,
         Matrix.exists_scalarTraceFunctional_product_witness,
         Matrix.tensorMapId_scalarTraceFunctional_density_bound_iff,
         Matrix.trace_mul_pureStateProj_eq_dotProduct,Matrix.exists_pure_max_norm_trace_mul,
@@ -496,7 +486,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.traceNorm_add_le}
     \leanok
     \uses{def:trace_norm}
-    For all $A,B\in\MN{D}$,
+    For all finite rectangular complex matrices $A,B\in\C^{m\times n}$,
     $\lVert A+B\rVert_{\tr}
         \leq\lVert A\rVert_{\tr}+\lVert B\rVert_{\tr}$.
     Together with homogeneity (Theorem~\ref{thm:trace_norm_homogeneous}) and
@@ -506,20 +496,17 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:trace_norm_variational}
-    Choose by Theorem~\ref{thm:trace_norm_variational} a unitary $U$ with
-    $\tr[(A+B)^\dagger U]=\lVert A+B\rVert_{\tr}$.
-    Splitting the trace and applying the upper-bound half of the same
-    theorem to $A$ and to $B$ separately,
+    \uses{thm:random_trace_duality}
+    By contraction duality (Theorem~\ref{thm:random_trace_duality}), for every
+    contraction $U\in\C^{m\times n}$ with $\lVert U\rVert\leq 1$,
     \begin{align}
-        \lVert A+B\rVert_{\tr}
-         & =\bigl|\tr[A^\dagger U]
-        +\tr[B^\dagger U]\bigr|
-        \leq\bigl|\tr[A^\dagger U]\bigr|
-        +\bigl|\tr[B^\dagger U]\bigr|
-        \leq\lVert A\rVert_{\tr}+\lVert B\rVert_{\tr}.
+        \bigl|\tr[(A+B)^\dagger U]\bigr|
+         & =\bigl|\tr[A^\dagger U]+\tr[B^\dagger U]\bigr|
+        \leq\bigl|\tr[A^\dagger U]\bigr|+\bigl|\tr[B^\dagger U]\bigr|
+        \leq\lVert A\rVert_{\tr}+\lVert B\rVert_{\tr},
         \notag
     \end{align}
+    and taking the attaining contraction for $A+B$ gives the claim.
 \end{proof}
 
 \begin{lemma}[Jordan trace-norm formula]
@@ -527,9 +514,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.IsHermitian.traceNorm_eq_re_trace_posPart_add_negPart}
     \leanok
     \uses{def:trace_norm}
-    Let $H\in\MN{D}$ be Hermitian with Jordan decomposition $H=H^+-H^-$
-    into orthogonal positive parts, $H^\pm\geq0$ and $H^+H^-=0$. Then
-    $\lVert H\rVert_{\tr}=\tr[H^+]+\tr[H^-]$.
+    Let $H$ be a Hermitian matrix on a finite index set with Jordan
+    decomposition $H=H^+-H^-$ into orthogonal positive parts, $H^\pm\geq0$ and
+    $H^+H^-=0$. Then $\lVert H\rVert_{\tr}=\tr[H^+]+\tr[H^-]$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1132,8 +1119,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Complex powers from traceless Hermitian contraction]
     \label{thm:trace_norm_powers_traceless_hermitian}
-    \lean{Matrix.rectangularTraceNorm_pow_apply_le_of_contracts_traceless_hermitian,
-        Matrix.rectangularTraceNorm_pow_apply_le_of_contracts_traceless}
+    \lean{Matrix.traceNorm_pow_apply_le_of_contracts_traceless_hermitian,
+        Matrix.traceNorm_pow_apply_le_of_contracts_traceless}
     \leanok
     Let $T$ be a trace-preserving and Hermiticity-preserving
     complex-linear endomorphism of a finite matrix algebra. Suppose
@@ -1220,7 +1207,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{lem:trace_norm_off_diagonal_hermitian_double}
     \lean{Matrix.hermitianDouble, Matrix.isHermitian_hermitianDouble,
         Matrix.hermitianDouble_mul_self, Matrix.sqrt_gram_hermitianDouble,
-        Matrix.rectangularTraceNorm_hermitianDouble}
+        Matrix.traceNorm_hermitianDouble}
     \leanok
     For any rectangular complex matrix $X$, put
     $\mathcal H(X)=\begin{psmallmatrix}0&X\\X^*&0\end{psmallmatrix}$.
@@ -1238,8 +1225,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[From density bounds to Hermitian inputs]
     \label{lem:density_bound_implies_hermitian_bound}
-    \lean{Matrix.rectangularTraceNorm_map_le_of_density_bound_posSemidef,
-        Matrix.rectangularTraceNorm_map_le_mul_of_density_bound_isHermitian}
+    \lean{Matrix.traceNorm_map_le_of_density_bound_posSemidef,
+        Matrix.traceNorm_map_le_mul_of_density_bound_isHermitian}
     \leanok
     For any complex-linear map $T$ of square matrix spaces, suppose
     $\lVert T(\rho)\rVert_1\le c$ for every density matrix $\rho$.
@@ -1257,7 +1244,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{theorem}[Uniform amplified bounds can be tested on densities]
     \label{thm:all_reference_density_trace_norm_test}
     \lean{Matrix.referenceHermitianDouble, Matrix.isHermitian_referenceHermitianDouble,
-        Matrix.rectangularTraceNorm_referenceHermitianDouble,
+        Matrix.traceNorm_referenceHermitianDouble,
         Matrix.tensorMapId_reference_reindex, Matrix.tensorMapId_conjTranspose_of_preserves_adjoint,
         Matrix.tensorMapId_referenceHermitianDouble,
         Matrix.tensorMapId_bound_of_doubleReference_density_bound,
@@ -1567,8 +1554,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Trace-norm contraction of pinching and Hermitian projection]
     \label{thm:coordinate_block_pinching_trace_norm}
-    \lean{Matrix.rectangularTraceNorm_coordinateBlockPinch_le,
-        Matrix.rectangularTraceNorm_sub_hermitian_coordinateBlockPinch_le}
+    \lean{Matrix.traceNorm_coordinateBlockPinch_le,
+        Matrix.traceNorm_sub_hermitian_coordinateBlockPinch_le}
     \leanok
     \uses{def:coordinate_block_pinching,thm:random_trace_duality}
     For every complex matrix $A$, the coordinate block pinching $\Pi_g$
@@ -4451,10 +4438,10 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[Signed slices with a reference]
     \label{lem:povm_signed_readout_reference_blocks}
-    \lean{Matrix.rectangularTraceNorm_conditionalSlice_le_trace_abs,
+    \lean{Matrix.traceNorm_conditionalSlice_le_trace_abs,
         Matrix.conditionalSlice_vecMulVec_coefficients,Matrix.conditionalSlice_omegaProj,
         Matrix.tensorMapId_effectReadoutMap_eq_blockDiagonal,
-        Matrix.rectangularTraceNorm_tensorMapId_effectReadoutMap,
+        Matrix.traceNorm_tensorMapId_effectReadoutMap,
         Matrix.tensorMapId_effectReadoutMap_sub_diagonal}
     \leanok
     \uses{def:positive_effect_readout,lem:rectangular_trace_norm_block_diagonal,
@@ -4487,9 +4474,9 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Finite-reference bounds and a sharp scalar case]
     \label{thm:povm_signed_readout_reference_bounds}
-    \lean{Matrix.rectangularTraceNorm_effectReadoutMap_reference_le,
-        Matrix.rectangularTraceNorm_effectReadoutMap_reference_le_maxEigenvalue,
-        Matrix.rectangularTraceNorm_effectReadoutMap_omegaProj,
+    \lean{Matrix.traceNorm_effectReadoutMap_reference_le,
+        Matrix.traceNorm_effectReadoutMap_reference_le_maxEigenvalue,
+        Matrix.traceNorm_effectReadoutMap_omegaProj,
         Matrix.effectReadoutMap_reference_scalar_bound,
         Matrix.effectReadoutMap_reference_fixed_diagonal_isGreatest}
     \leanok
@@ -4683,7 +4670,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{lemma}[Trace norm of a conditional slice]
     \label{lem:conditional_slice_order_trace_norm}
     \lean{Matrix.conditionalSlice_eq_trace_mul_bipartiteSlice,
-        Matrix.rectangularTraceNorm_conditionalSlice_le_of_order}
+        Matrix.traceNorm_conditionalSlice_le_of_order}
     \leanok
     \uses{def:hjpw_finite_separating_effects}
     Let $\rho$ be a positive operator on an input and a finite reference.
@@ -5252,8 +5239,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{lemma}[Reference lift of a trace-and-prepare map]
     \label{lem:replacement_reference_center_norm}
     \lean{Matrix.tensorMapId_tracePrepareMap_eq_kronecker_partialTraceLeft,
-        Matrix.rectangularTraceNorm_tensorMapId_tracePrepareMap,
-        Matrix.rectangularTraceNorm_tensorMapId_tracePrepareMap_sub}
+        Matrix.traceNorm_tensorMapId_tracePrepareMap,
+        Matrix.traceNorm_tensorMapId_tracePrepareMap_sub}
     \leanok
     \uses{def:partial_trace,lem:rectangular_trace_norm_kronecker}
     For every matrix $C$, the replacement $R_C(X)=\tr(X)C$ acts on a
@@ -5383,7 +5370,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{lem:trace_norm_singular_dyads}
     \lean{Matrix.toEuclideanLin_euclideanOuterProduct, Matrix.euclideanOuterProduct_smul_left,
         Matrix.eq_sum_euclideanOuterProduct_orthonormalBasis, Matrix.exists_weighted_unit_dyads,
-        Matrix.rectangularTraceNorm_euclideanOuterProduct_of_unit}
+        Matrix.traceNorm_euclideanOuterProduct_of_unit}
     \leanok
     For every rectangular $A$ there are nonnegative weights $s_i$ and dyads
     $u_i v_i^*$ with $A=\sum_i s_i u_i v_i^*$ and $\sum_i s_i=\lVert A\rVert_1$.
@@ -5401,8 +5388,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Trace-norm unit ball as the convex hull of dyads]
     \label{thm:trace_norm_unit_dyad_hull}
-    \lean{Matrix.convex_rectangularTraceNorm_unitBall,
-        Matrix.convexHull_unit_dyads_eq_rectangularTraceNorm_unitBall}
+    \lean{Matrix.convex_traceNorm_unitBall,
+        Matrix.convexHull_unit_dyads_eq_traceNorm_unitBall}
     \leanok
     \uses{lem:trace_norm_singular_dyads}
     For positive row and column dimensions, the real convex hull of the
@@ -5418,9 +5405,9 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Unit-dyad tests attain the induced trace norm]
     \label{thm:induced_trace_norm_unit_dyads}
-    \lean{Matrix.rectangularTraceNorm_map_le_mul_iff_unit_dyads,
-        Matrix.lipschitzWith_rectangularTraceNorm_frobenius,
-        Matrix.exists_unit_dyad_isMaxOn_rectangularTraceNorm,
+    \lean{Matrix.traceNorm_map_le_mul_iff_unit_dyads,
+        Matrix.lipschitzWith_traceNorm_frobenius,
+        Matrix.exists_unit_dyad_isMaxOn_traceNorm,
         Matrix.exists_unit_dyad_traceNorm_bound, Matrix.exists_unit_dyad_inducedTraceNorm_eq}
     \leanok
     \uses{lem:trace_norm_singular_dyads, lem:trace_memory_induced_norm_bound}
@@ -7437,9 +7424,9 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[Continuity of the rectangular trace norm]
     \label{lem:rectangular_trace_norm_coordinate_continuity}
-    \lean{Matrix.abs_rectangularTraceNorm_sub_le,
-        Matrix.rectangularTraceNorm_le_weighted_sum_entries,
-        Matrix.continuous_rectangularTraceNorm}
+    \lean{Matrix.abs_traceNorm_sub_le,
+        Matrix.traceNorm_le_weighted_sum_entries,
+        Matrix.continuous_traceNorm}
     \leanok
     The rectangular trace norm is continuous in the matrix entries.
 \end{lemma}
@@ -7457,7 +7444,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.bipartiteSlice_reference_sandwich,
         Matrix.tensorMapId_reference_sandwich,
         Matrix.one_kronecker_reference_isometry,
-        Matrix.rectangularTraceNorm_tensorMapId_reference_isometry}
+        Matrix.traceNorm_tensorMapId_reference_isometry}
     \leanok
     \uses{def:tensor_map_id}
     A linear map acting on the system commutes with the reference sandwich
@@ -7476,7 +7463,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Input-sized references suffice for trace-norm tests on states]
     \label{thm:input_sized_reference_trace_norm_states}
-    \lean{Matrix.rectangularTraceNorm_density_le_iff_unit_outerProduct,
+    \lean{Matrix.traceNorm_density_le_iff_unit_outerProduct,
         Matrix.exists_unit_outerProduct_reference_schmidt,
         Matrix.tensorMapId_density_bound_of_le,
         Matrix.tensorMapId_density_bound_iff_min,
@@ -7613,8 +7600,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[Trace norm of block diagonals and transposed observables]
     \label{lem:rectangular_trace_norm_block_diagonal}
-    \lean{Matrix.sqrt_blockDiagonal,Matrix.rectangularTraceNorm_blockDiagonal,
-        Matrix.IsHermitian.rectangularTraceNorm_transpose}
+    \lean{Matrix.sqrt_blockDiagonal,Matrix.traceNorm_blockDiagonal,
+        Matrix.IsHermitian.traceNorm_transpose}
     \leanok
     \uses{lem:rectangular_trace_norm_kronecker}
     For a finite family of rectangular blocks $A_i$, the trace norm of
@@ -7634,8 +7621,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[Kronecker product of rectangular matrices]
     \label{lem:rectangular_trace_norm_kronecker}
-    \lean{Matrix.rectangularTraceNorm_eq_re_trace_sqrt_gram,
-        Matrix.sqrt_kronecker,Matrix.rectangularTraceNorm_kronecker}
+    \lean{Matrix.traceNorm_eq_re_trace_sqrt_gram,
+        Matrix.sqrt_kronecker,Matrix.traceNorm_kronecker}
     \leanok
     For any two finite rectangular complex matrices $A$ and $B$,
     $\|A\otimes B\|_{\tr}=\|A\|_{\tr}\|B\|_{\tr}$, where the norm
@@ -7651,10 +7638,10 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{lemma}[Trace norms of coordinate corners]
     \label{lem:coordinate_corner_trace_norm}
     \lean{Matrix.submatrix_one_adjoint_mul_of_injective,
-        Matrix.rectangularTraceNorm_submatrix_le_of_injective,
-        Matrix.rectangularTraceNorm_submatrix_le_sqrt_trace,
-        Matrix.rectangularTraceNorm_submatrix_le_half_trace_sum,
-        Matrix.rectangularTraceNorm_single_one_eq_one}
+        Matrix.traceNorm_submatrix_le_of_injective,
+        Matrix.traceNorm_submatrix_le_sqrt_trace,
+        Matrix.traceNorm_submatrix_le_half_trace_sum,
+        Matrix.traceNorm_single_one_eq_one}
     \leanok
     Given row and column selections $f,g$, write $X_{fg}$ for the corner
     submatrix with entries $(X_{fg})_{a,b}:=X_{f(a),g(b)}$. For independent
@@ -7688,8 +7675,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Density inputs need not attain the amplified trace norm]
     \label{thm:trace_norm_coordinate_selector_gap}
-    \lean{Matrix.rectangularTraceNorm_tensorMapId_entrySelector_le,
-        Matrix.rectangularTraceNorm_tensorMapId_entrySelector_le_half_trace,
+    \lean{Matrix.traceNorm_tensorMapId_entrySelector_le,
+        Matrix.traceNorm_tensorMapId_entrySelector_le_half_trace,
         Matrix.exists_entrySelector_unit_traceNorm_attainment,
         Matrix.exists_qubit_entrySelector_density_attainment,
         Matrix.tensorMapId_entrySelector_bound_iff,
@@ -7747,7 +7734,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[Centering a family in trace norm]
     \label{lem:pointwise_trace_norm_mean_centering}
-    \lean{Matrix.sum_rectangularTraceNorm_sub_mean_le}
+    \lean{Matrix.sum_traceNorm_sub_mean_le}
     \leanok
     For $n\ge1$ rectangular matrices $H_i$ of a common size, let
     $\bar H=n^{-1}\sum_j H_j$. Then
@@ -7765,7 +7752,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{lemma}[Clipping a signed trace-one center]
     \label{lem:pointwise_trace_one_center_clip}
     \lean{Matrix.clipNormalize,Matrix.clipNormalize_is_probability,
-        Matrix.sum_rectangularTraceNorm_sub_clipNormalize_le}
+        Matrix.sum_traceNorm_sub_clipNormalize_le}
     \leanok
     Let $p_i$ be real with $\sum_i p_i=1$ and let $q_i$ be its positive part
     divided by the sum of its positive parts. For positive matrices $A_i$
@@ -7786,7 +7773,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{thm:pointwise_positive_block_trace_repair}
     \lean{Matrix.uniformMassCorrection,Matrix.sum_uniformMassCorrection,
         Matrix.simplexTraceRepair,Matrix.simplexTraceRepair_is_probability,
-        Matrix.sum_rectangularTraceNorm_sub_simplexTraceRepair_le,
+        Matrix.sum_traceNorm_sub_simplexTraceRepair_le,
         Matrix.exists_pure_slot_trace_repair_lower_bound}
     \leanok
     For any real center $p$ on $n\ge1$ outcomes, first shift each coordinate
@@ -7841,7 +7828,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Exact reference-extended error for a fixed center]
     \label{thm:basis_measure_prepare_reference_replacement}
-    \lean{Matrix.rectangularTraceNorm_basisMeasurePrepare_replacement_le,
+    \lean{Matrix.traceNorm_basisMeasurePrepare_replacement_le,
         Matrix.basisMeasurePrepare_replacement_on_basis_input,
         Matrix.basisMeasurePrepare_reference_replacement_le_iff,
         Matrix.basisMeasurePrepare_reference_replacement_isGreatest}
@@ -7961,7 +7948,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{thm:basis_measure_prepare_sharp_mean_bound}
     \lean{Matrix.basisPreparationMean,Matrix.basisPreparationMean_mem_densityMatrices,
         Matrix.traceNorm_sub_basisPreparationMean_le,
-        Matrix.rectangularTraceNorm_basisMeasurePrepare_mean_replacement_le,
+        Matrix.traceNorm_basisMeasurePrepare_mean_replacement_le,
         Matrix.basisMeasurePrepare_orthogonal_replacement_lower,
         Matrix.traceMemoryCoefficient_basisMeasurePrepare_orthogonal,
         Matrix.isLeast_basisMeasurePrepare_orthogonal_replacement}
@@ -8051,7 +8038,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.spikeBasisPreparation,Matrix.uniformTraceCenter,Matrix.trace_uniformTraceCenter,
         Matrix.uniformTraceCenter_posSemidef,Matrix.uniformTraceCenter_one_mem_densityMatrices,
         Matrix.traceNorm_spikeBasisPreparation_sub_uniform,
-        Matrix.rectangularTraceNorm_spikeBasis_replacement_uniform_le,
+        Matrix.traceNorm_spikeBasis_replacement_uniform_le,
         Matrix.spikeBasis_replacement_lower_of_real_trace,
         Matrix.isLeast_spikeBasis_replacement_of_real_trace}
     \leanok

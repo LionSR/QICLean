@@ -42,7 +42,7 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of_entrywise_re
     IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy
       Z K X η E κ ε εb δ A P N := by
   exact ⟨hA, hP, hN, htrace, hε, hmin, hεb, hPmin, hNmin,
-    rectangularTraceNorm_le_of_entry_norm_le _ hresidual hscale, htraces, henergy⟩
+    traceNorm_le_of_entry_norm_le _ hresidual hscale, htraces, henergy⟩
 
 /-- Gershgorin row inequalities for all three cone variables, together with entrywise
 control of the boundary residual, certify the complete unified feasibility predicate.

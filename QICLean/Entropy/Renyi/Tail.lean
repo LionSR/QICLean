@@ -26,7 +26,7 @@ It also contains the following results.
 * `Entropy.log_card_bound_of_renyi_mass`, `Entropy.renyi_mass_sub_error_le_log_card`: Rényi entropy
   and concentration on a finite set.
 * `Matrix.PosSemidef.renyiEntropy_add_log_error_le_log_rank`,
-  `Matrix.PosSemidef.renyiEntropy_add_log_error_le_log_rank_of_rectangularTraceNorm`: Rényi lower
+  `Matrix.PosSemidef.renyiEntropy_add_log_error_le_log_rank_of_traceNorm`: Rényi lower
   bounds for low-rank approximation.
 -/
 
@@ -355,17 +355,17 @@ theorem PosSemidef.renyiEntropy_add_log_error_le_log_rank
 /-- The Rényi rank lower bound for an arbitrary finite index set, measured in
 full trace norm. Source: SWVC08, arXiv:0705.0292v2, Eq. (eps-lower) and
 lines 333–345, with the corrected sign of the error term. -/
-theorem PosSemidef.renyiEntropy_add_log_error_le_log_rank_of_rectangularTraceNorm
+theorem PosSemidef.renyiEntropy_add_log_error_le_log_rank_of_traceNorm
     {ι : Type*} [Fintype ι] [DecidableEq ι] {D : ℕ} {ρ σ : Matrix ι ι ℂ}
     (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ : σ.IsHermitian)
     (hrank : σ.rank ≤ D) {α δ : ℝ} (hα : 1 < α) (hδ : δ < 1)
-    (herror : rectangularTraceNorm (ρ - σ) ≤ δ) :
+    (herror : traceNorm (ρ - σ) ≤ δ) :
     renyiEntropy ρ hρ.isHermitian α + α / (α - 1) * Real.log (1 - δ) ≤ Real.log D := by
   let e := Fintype.equivFin ι
   have hr := hρ.submatrix e.symm
   have he : traceNorm (ρ.submatrix e.symm e.symm - σ.submatrix e.symm e.symm) ≤ δ := by
-    change rectangularTraceNorm (reindex e e (ρ - σ)) ≤ δ
-    simpa only [rectangularTraceNorm_reindex] using herror
+    change traceNorm (reindex e e (ρ - σ)) ≤ δ
+    simpa only [traceNorm_reindex] using herror
   have hb := hr.renyiEntropy_add_log_error_le_log_rank
     (by simpa only [trace_submatrix_equiv] using hρ1) (hσ.submatrix e.symm)
     (by simpa only [rank_submatrix] using hrank) hα hδ he

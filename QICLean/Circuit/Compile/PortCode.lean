@@ -346,7 +346,7 @@ theorem IsBoundedProtocol.exists_portRing_unit_product_approx {X Z : Fin N → T
     (D : Finset (Fin N × Fin (2 * k + 1))) (hD : ∀ i, ∃ w, (i, w) ∈ D)
     (ψ : EuclideanSpace ℂ (Config X)) (φ : EuclideanSpace ℂ (Config Z)) (hψ : ‖ψ‖ = 1)
     (hφ : ‖φ‖ = 1) {ε : ℝ}
-    (herror : rectangularTraceNorm
+    (herror : traceNorm
       (Φ (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) -
         vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) ≤ ε) :
     ∃ (E F : Fin N × Fin (2 * k + 1) → Type) (_ : ∀ s, Fintype (E s))
@@ -400,11 +400,11 @@ theorem IsBoundedProtocol.exists_portRing_unit_product_approx {X Z : Fin N → T
     simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at h₁
     rw [reindex_map_encodeCircuit, reindex_map_encodeCircuit, hvec] at h₁
     exact h₁
-  have herror' : rectangularTraceNorm (Φ' (vecMulVec (WithLp.ofLp ψ') (star (WithLp.ofLp ψ'))) -
+  have herror' : traceNorm (Φ' (vecMulVec (WithLp.ofLp ψ') (star (WithLp.ofLp ψ'))) -
       vecMulVec (WithLp.ofLp φ') (star (WithLp.ofLp φ'))) ≤ ε := by
     rw [hout, show vecMulVec (WithLp.ofLp φ') (star (WithLp.ofLp φ')) =
         Jb * vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)) * Jbᴴ from (hvec Jb _).symm,
-      ← Matrix.sub_mul, ← Matrix.mul_sub, rectangularTraceNorm_isometry_sandwich _ _ _ hJb hJb]
+      ← Matrix.sub_mul, ← Matrix.mul_sub, traceNorm_isometry_sandwich _ _ _ hJb hJb]
     exact herror
   obtain ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd, hΦc, hη⟩ :=
     hΦ'.exists_unit_product_approx ψ' φ' (norm_toLp_mulVec_of_isometry Ja hJa ψ ▸ hψ)
@@ -458,10 +458,10 @@ theorem IsBoundedProtocol.exists_portRing_unit_product_exact {X Z : Fin N → Ty
             (basisInclusion ((Function.Embedding.piCongrRight b).trans
               (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding) *ᵥ
                 WithLp.ofLp φ) (fun s ↦ (w s).1) * η (fun s ↦ (w s).2) := by
-  have herror : rectangularTraceNorm
+  have herror : traceNorm
       (Φ (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) -
         vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) ≤ 0 := by
-    rw [hexact, sub_self, rectangularTraceNorm_zero]
+    rw [hexact, sub_self, traceNorm_zero]
   obtain ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd, hΦc, hη⟩ :=
     h.exists_portRing_unit_product_approx hN hB a b D hD ψ φ hψ hφ herror
   refine ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd, hΦc, fun p ↦ ?_⟩
@@ -519,7 +519,7 @@ theorem IsBoundedAsymptoticConversion.exists_portRing {d : ℕ} [NeZero d] (hd :
         (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
         IsUnitaryDilation (Geometry.portRing N (2 * Nat.clog d B + 1))
           (nonPortWires N (2 * Nat.clog d B + 1)) d (2 * Nat.clog d B * T) Φ' ∧
-        rectangularTraceNorm
+        traceNorm
           (Φ' ((reindexAlgEquiv ℂ ℂ
               (blockConfigEquiv Prod.fst
                 (Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d)))
@@ -543,7 +543,7 @@ theorem IsBoundedAsymptoticConversion.exists_portRing {d : ℕ} [NeZero d] (hd :
   have hact := LinearMap.congr_fun hm (ρ N)
   simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at hact
   rw [hact, reindex_map_encodeCircuit, reindex_map_encodeCircuit, ← Matrix.sub_mul,
-    ← Matrix.mul_sub, rectangularTraceNorm_isometry_sandwich _ _ _
+    ← Matrix.mul_sub, traceNorm_isometry_sandwich _ _ _
       (basisInclusion_isIsometry _) (basisInclusion_isIsometry _)]
   exact herr
 

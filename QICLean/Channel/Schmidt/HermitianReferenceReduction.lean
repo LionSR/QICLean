@@ -44,11 +44,11 @@ theorem isHermitian_referenceHermitianDouble (X : Matrix (a × r) (a × r) ℂ) 
   (isHermitian_hermitianDouble X).reindex (Equiv.prodSumDistrib a r r).symm
 
 /-- The factor-of-two identity persists in system-reference coordinates. -/
-theorem rectangularTraceNorm_referenceHermitianDouble
+theorem traceNorm_referenceHermitianDouble
     [Fintype a] [Fintype r] [DecidableEq a] [DecidableEq r]
     (X : Matrix (a × r) (a × r) ℂ) :
-    rectangularTraceNorm X.referenceHermitianDouble = 2 * rectangularTraceNorm X := by
-  rw [referenceHermitianDouble, rectangularTraceNorm_reindex, rectangularTraceNorm_hermitianDouble]
+    traceNorm X.referenceHermitianDouble = 2 * traceNorm X := by
+  rw [referenceHermitianDouble, traceNorm_reindex, traceNorm_hermitianDouble]
 
 /-- Changing only the reference labels commutes with the amplified linear map. -/
 theorem tensorMapId_reference_reindex
@@ -102,13 +102,13 @@ inputs on the original reference, after scaling by the input trace norm. -/
 theorem tensorMapId_bound_of_doubleReference_density_bound [Fintype r] [DecidableEq r]
     (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ) (hT : ∀ A, T Aᴴ = (T A)ᴴ) {c : ℝ}
     (h : ∀ Y : Matrix (a × (r ⊕ r)) (a × (r ⊕ r)) ℂ, Y.PosSemidef → Y.trace = 1 →
-      rectangularTraceNorm (tensorMapId T Y) ≤ c)
+      traceNorm (tensorMapId T Y) ≤ c)
     (X : Matrix (a × r) (a × r) ℂ) :
-    rectangularTraceNorm (tensorMapId T X) ≤ c * rectangularTraceNorm X := by
-  have hk := rectangularTraceNorm_map_le_mul_of_density_bound_isHermitian (tensorMapIdLM T)
+    traceNorm (tensorMapId T X) ≤ c * traceNorm X := by
+  have hk := traceNorm_map_le_mul_of_density_bound_isHermitian (tensorMapIdLM T)
     h (isHermitian_referenceHermitianDouble X)
   rw [tensorMapIdLM_apply, tensorMapId_referenceHermitianDouble T hT,
-    rectangularTraceNorm_referenceHermitianDouble, rectangularTraceNorm_referenceHermitianDouble]
+    traceNorm_referenceHermitianDouble, traceNorm_referenceHermitianDouble]
     at hk
   linarith
 
@@ -118,12 +118,12 @@ doubled reference used in the proof is reindexed as a finite ordinal. -/
 theorem tensorMapId_bound_iff_allReference_density
     (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ) (hT : ∀ A, T Aᴴ = (T A)ᴴ) (c : ℝ) :
     (∀ (d : ℕ) (X : Matrix (a × Fin d) (a × Fin d) ℂ),
-      rectangularTraceNorm (tensorMapId T X) ≤ c * rectangularTraceNorm X) ↔
+      traceNorm (tensorMapId T X) ≤ c * traceNorm X) ↔
     (∀ (d : ℕ) (Y : Matrix (a × Fin d) (a × Fin d) ℂ), Y.PosSemidef → Y.trace = 1 →
-      rectangularTraceNorm (tensorMapId T Y) ≤ c) := by
+      traceNorm (tensorMapId T Y) ≤ c) := by
   constructor
   · intro h d Y hY ht
-    simpa only [rectangularTraceNorm_eq_re_trace_of_posSemidef hY, ht, Complex.one_re, mul_one]
+    simpa only [traceNorm_eq_re_trace_of_posSemidef hY, ht, Complex.one_re, mul_one]
       using h d Y
   · intro h d X
     apply tensorMapId_bound_of_doubleReference_density_bound T hT _ X
@@ -134,7 +134,7 @@ theorem tensorMapId_bound_iff_allReference_density
     have hY' : (reindex ea ea Y).PosSemidef := hY.submatrix ea.symm
     have ht' : (reindex ea ea Y).trace = 1 := by rwa [trace_reindex]
     have hb := h (d + d) (reindex ea ea Y) hY' ht'
-    rw [tensorMapId_reference_reindex, rectangularTraceNorm_reindex] at hb
+    rw [tensorMapId_reference_reindex, traceNorm_reindex] at hb
     exact hb
 
 end Matrix

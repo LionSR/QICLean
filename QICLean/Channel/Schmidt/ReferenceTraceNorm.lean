@@ -82,14 +82,14 @@ theorem one_kronecker_reference_isometry (V : Matrix s r ℂ) (hV : Vᴴ * V = 1
 
 /-- Embedding the reference by an isometry preserves the amplified output
 trace norm, on any matrix input. -/
-theorem rectangularTraceNorm_tensorMapId_reference_isometry
+theorem traceNorm_tensorMapId_reference_isometry
     (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ) (V : Matrix s r ℂ)
     (hV : Vᴴ * V = 1) (X : Matrix (a × r) (a × r) ℂ) :
-    rectangularTraceNorm (tensorMapId T
+    traceNorm (tensorMapId T
       (((1 : Matrix a a ℂ) ⊗ₖ V) * X * ((1 : Matrix a a ℂ) ⊗ₖ V)ᴴ)) =
-      rectangularTraceNorm (tensorMapId T X) := by
+      traceNorm (tensorMapId T X) := by
   rw [tensorMapId_reference_sandwich]
-  exact rectangularTraceNorm_isometry_sandwich _ _ _
+  exact traceNorm_isometry_sandwich _ _ _
     (one_kronecker_reference_isometry V hV) (one_kronecker_reference_isometry V hV)
 
 end ReferenceSandwich
@@ -101,12 +101,12 @@ variable {a b : Type*} [Fintype a] [Fintype b] [DecidableEq b]
 /-- A bound for the trace norm of a linear map on every unit-vector projector
 implies the same bound on all density matrices. No positivity or adjoint
 preservation is imposed on the map. -/
-theorem rectangularTraceNorm_density_le_iff_unit_outerProduct
+theorem traceNorm_density_le_iff_unit_outerProduct
     (S : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ) (c : ℝ) :
     (∀ X : Matrix a a ℂ, X.PosSemidef → X.trace = 1 →
-      rectangularTraceNorm (S X) ≤ c) ↔
+      traceNorm (S X) ≤ c) ↔
     (∀ v : a → ℂ, star v ⬝ᵥ v = 1 →
-      rectangularTraceNorm (S (vecMulVec v (star v))) ≤ c) := by
+      traceNorm (S (vecMulVec v (star v))) ≤ c) := by
   classical
   constructor
   · intro h v hv
@@ -128,8 +128,8 @@ theorem rectangularTraceNorm_density_le_iff_unit_outerProduct
     conv_lhs => rw [hdecomp]
     simp only [map_sum, map_smul]
     calc
-      _ ≤ ∑ i, ‖(l i : ℂ)‖ * rectangularTraceNorm (S (vecMulVec (w i) (star (w i)))) :=
-        rectangularTraceNorm_sum_smul_le _ _ _
+      _ ≤ ∑ i, ‖(l i : ℂ)‖ * traceNorm (S (vecMulVec (w i) (star (w i)))) :=
+        traceNorm_sum_smul_le _ _ _
       _ ≤ ∑ i, l i * c := by
         apply Finset.sum_le_sum
         intro i _
@@ -194,9 +194,9 @@ theorem tensorMapId_density_bound_of_le
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin b) (Fin b) ℂ)
     {r s : ℕ} (hrs : r ≤ s) {c : ℝ}
     (h : ∀ X : Matrix (Fin d × Fin s) (Fin d × Fin s) ℂ,
-      X.PosSemidef → X.trace = 1 → rectangularTraceNorm (tensorMapId T X) ≤ c) :
+      X.PosSemidef → X.trace = 1 → traceNorm (tensorMapId T X) ≤ c) :
     ∀ X : Matrix (Fin d × Fin r) (Fin d × Fin r) ℂ,
-      X.PosSemidef → X.trace = 1 → rectangularTraceNorm (tensorMapId T X) ≤ c := by
+      X.PosSemidef → X.trace = 1 → traceNorm (tensorMapId T X) ≤ c := by
   intro X hX ht
   obtain ⟨V, hV⟩ := exists_reference_isometry hrs
   let K := (1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ V
@@ -204,7 +204,7 @@ theorem tensorMapId_density_bound_of_le
   have hp : (K * X * Kᴴ).PosSemidef := hX.mul_mul_conjTranspose_same K
   have htrace : (K * X * Kᴴ).trace = 1 := by
     rw [trace_mul_comm, ← Matrix.mul_assoc, hK, one_mul, ht]
-  rw [← rectangularTraceNorm_tensorMapId_reference_isometry T V hV X]
+  rw [← traceNorm_tensorMapId_reference_isometry T V hV X]
   exact h _ hp htrace
 
 /-- A reference of dimension `min d k` suffices to test the output trace-norm
@@ -213,14 +213,14 @@ system inputs. No Hermiticity-preserving assumption is required. -/
 theorem tensorMapId_density_bound_iff_min
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin b) (Fin b) ℂ) (c : ℝ) :
     (∀ X : Matrix (Fin d × Fin k) (Fin d × Fin k) ℂ,
-      X.PosSemidef → X.trace = 1 → rectangularTraceNorm (tensorMapId T X) ≤ c) ↔
+      X.PosSemidef → X.trace = 1 → traceNorm (tensorMapId T X) ≤ c) ↔
     (∀ X : Matrix (Fin d × Fin (min d k)) (Fin d × Fin (min d k)) ℂ,
-      X.PosSemidef → X.trace = 1 → rectangularTraceNorm (tensorMapId T X) ≤ c) := by
+      X.PosSemidef → X.trace = 1 → traceNorm (tensorMapId T X) ≤ c) := by
   refine ⟨tensorMapId_density_bound_of_le T (min_le_right _ _), ?_⟩
   intro h
   change ∀ X : Matrix (Fin d × Fin k) (Fin d × Fin k) ℂ, X.PosSemidef → X.trace = 1 →
-    rectangularTraceNorm (tensorMapIdLM T X) ≤ c
-  rw [rectangularTraceNorm_density_le_iff_unit_outerProduct]
+    traceNorm (tensorMapIdLM T X) ≤ c
+  rw [traceNorm_density_le_iff_unit_outerProduct]
   intro v hv
   have hex : ∃ (V : Matrix (Fin k) (Fin (min d k)) ℂ) (w : Fin d × Fin (min d k) → ℂ),
       Vᴴ * V = 1 ∧ star w ⬝ᵥ w = 1 ∧
@@ -231,7 +231,7 @@ theorem tensorMapId_density_bound_iff_min
     rw [← hc]
     exact exists_unit_outerProduct_reference_schmidt v hv
   obtain ⟨V, w, hV, hw, hrepr⟩ := hex
-  rw [tensorMapIdLM_apply, hrepr, rectangularTraceNorm_tensorMapId_reference_isometry T V hV]
+  rw [tensorMapIdLM_apply, hrepr, traceNorm_tensorMapId_reference_isometry T V hV]
   exact h _ (posSemidef_vecMulVec_self_star w) (by rwa [trace_vecMulVec, dotProduct_comm])
 
 /-- Tests on density matrices with arbitrary finite reference dimension are
@@ -240,9 +240,9 @@ the result with the diamond norm of a map that is not Hermitian-preserving. -/
 theorem tensorMapId_density_bound_iff_input_dimension
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin b) (Fin b) ℂ) (c : ℝ) :
     (∀ r : ℕ, ∀ X : Matrix (Fin d × Fin r) (Fin d × Fin r) ℂ,
-      X.PosSemidef → X.trace = 1 → rectangularTraceNorm (tensorMapId T X) ≤ c) ↔
+      X.PosSemidef → X.trace = 1 → traceNorm (tensorMapId T X) ≤ c) ↔
     (∀ X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ,
-      X.PosSemidef → X.trace = 1 → rectangularTraceNorm (tensorMapId T X) ≤ c) := by
+      X.PosSemidef → X.trace = 1 → traceNorm (tensorMapId T X) ≤ c) := by
   refine ⟨fun h ↦ h d, fun h r ↦ ?_⟩
   exact (tensorMapId_density_bound_iff_min (k := r) T c).2
     (tensorMapId_density_bound_of_le T (min_le_left _ _) h)
@@ -254,15 +254,15 @@ theorem exists_pure_tensorMapId_density_max [NeZero d]
     ∃ v : Fin d × Fin d → ℂ, star v ⬝ᵥ v = 1 ∧
       ∀ (r : ℕ) (X : Matrix (Fin d × Fin r) (Fin d × Fin r) ℂ),
         X.PosSemidef → X.trace = 1 →
-          rectangularTraceNorm (tensorMapId T X) ≤
-            rectangularTraceNorm (tensorMapId T (vecMulVec v (star v))) := by
+          traceNorm (tensorMapId T X) ≤
+            traceNorm (tensorMapId T (vecMulVec v (star v))) := by
   let P (v : EuclideanSpace ℂ (Fin d × Fin d)) := vecMulVec v.ofLp (star v.ofLp)
   let f : EuclideanSpace ℂ (Fin d × Fin d) → ℝ :=
-    fun v ↦ rectangularTraceNorm (tensorMapIdLM T (P v))
+    fun v ↦ traceNorm (tensorMapIdLM T (P v))
   have hP : Continuous P := by
     refine continuous_matrix fun i j ↦ ?_
     exact (PiLp.continuous_apply 2 _ i).mul (PiLp.continuous_apply 2 _ j).star
-  have hf : Continuous f := continuous_rectangularTraceNorm.comp
+  have hf : Continuous f := continuous_traceNorm.comp
     ((tensorMapIdLM T).continuous_of_finiteDimensional.comp hP)
   have he (v : EuclideanSpace ℂ (Fin d × Fin d)) : (P v).trace = 1 ↔ ‖v‖ = 1 := by
     change (vecMulVec v.ofLp (star v.ofLp)).trace = 1 ↔ ‖v‖ = 1
@@ -282,8 +282,8 @@ theorem exists_pure_tensorMapId_density_max [NeZero d]
   · simpa only [P, trace_vecMulVec, dotProduct_comm v.ofLp] using hvtrace
   · apply (tensorMapId_density_bound_iff_input_dimension T (f v)).2
     change ∀ X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ,
-      X.PosSemidef → X.trace = 1 → rectangularTraceNorm (tensorMapIdLM T X) ≤ f v
-    rw [rectangularTraceNorm_density_le_iff_unit_outerProduct]
+      X.PosSemidef → X.trace = 1 → traceNorm (tensorMapIdLM T X) ≤ f v
+    rw [traceNorm_density_le_iff_unit_outerProduct]
     intro w hw
     let w₂ : EuclideanSpace ℂ (Fin d × Fin d) := WithLp.toLp 2 w
     have hwtrace : (P w₂).trace = 1 := by
@@ -299,9 +299,9 @@ non-Hermitian replacement matrix. -/
 theorem tensorMapId_density_difference_bound_iff_input_dimension
     (T S : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin b) (Fin b) ℂ) (c : ℝ) :
     (∀ (r : ℕ) (X : Matrix (Fin d × Fin r) (Fin d × Fin r) ℂ), X.PosSemidef →
-      X.trace = 1 → rectangularTraceNorm (tensorMapId T X - tensorMapId S X) ≤ c) ↔
+      X.trace = 1 → traceNorm (tensorMapId T X - tensorMapId S X) ≤ c) ↔
     (∀ X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ, X.PosSemidef →
-      X.trace = 1 → rectangularTraceNorm (tensorMapId T X - tensorMapId S X) ≤ c) := by
+      X.trace = 1 → traceNorm (tensorMapId T X - tensorMapId S X) ≤ c) := by
   have h {r : ℕ} (X : Matrix (Fin d × Fin r) (Fin d × Fin r) ℂ) :
       tensorMapId (T - S) X = tensorMapId T X - tensorMapId S X := by
     ext ⟨i, u⟩ ⟨j, v⟩

@@ -71,8 +71,8 @@ theorem isometricDensityExpansion_boundary_distance {a s b : Type*}
     (ρ : Matrix ((a × s) × b) ((a × s) × b) ℂ)
     (τ : Matrix (Fin n) (Fin n) ℂ) (hρ : ρ = Z * τ * Zᴴ)
     (X : Matrix (s × b) (s × b) ℂ) :
-    rectangularTraceNorm (partialTraceFirst ρ - X) =
-      rectangularTraceNorm (compressedBoundaryLM Z τ - X) := by
+    traceNorm (partialTraceFirst ρ - X) =
+      traceNorm (compressedBoundaryLM Z τ - X) := by
   classical
   rw [hρ, compressedBoundaryLM_apply]
 
@@ -81,8 +81,8 @@ theorem compressedBoundaryLM_distance_le {a s b : Type*} [Fintype a] [Fintype s]
     [Fintype b] [DecidableEq s] [DecidableEq b]
     {n : ℕ} (Z : Matrix ((a × s) × b) (Fin n) ℂ) (hZ : Zᴴ * Z = 1)
     (τ σ : Matrix (Fin n) (Fin n) ℂ) :
-    rectangularTraceNorm (compressedBoundaryLM Z σ - compressedBoundaryLM Z τ) ≤
-      rectangularTraceNorm (σ - τ) := by
+    traceNorm (compressedBoundaryLM Z σ - compressedBoundaryLM Z τ) ≤
+      traceNorm (σ - τ) := by
   classical
   rw [compressedBoundaryLM_apply, compressedBoundaryLM_apply]
   have heq : Z * σ * Zᴴ - Z * τ * Zᴴ = Z * (σ - τ) * Zᴴ := by
@@ -96,8 +96,8 @@ theorem compressedBoundaryLM_distance_le {a s b : Type*} [Fintype a] [Fintype s]
     rw [← Finset.sum_sub_distrib]
     rfl
   rw [hpartial, heq]
-  refine (rectangularTraceNorm_partialTraceFirst_le _).trans ?_
-  exact rectangularTraceNorm_mul_conjTranspose_le (σ - τ) Z Z
+  refine (traceNorm_partialTraceFirst_le _).trans ?_
+  exact traceNorm_mul_conjTranspose_le (σ - τ) Z Z
     (l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hZ)
     (l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hZ)
 
@@ -109,16 +109,16 @@ theorem compressedDensity_program_perturbation {a s b : Type*} [Fintype a] [Fint
     {n : ℕ} (Z : Matrix ((a × s) × b) (Fin n) ℂ) (hZ : Zᴴ * Z = 1)
     (τ σ K : Matrix (Fin n) (Fin n) ℂ)
     (X : Matrix (s × b) (s × b) ℂ) (η ε : ℝ)
-    (hclose : rectangularTraceNorm (σ - τ) ≤ ε)
-    (hboundary : rectangularTraceNorm (compressedBoundaryLM Z τ - X) ≤ η) :
+    (hclose : traceNorm (σ - τ) ≤ ε)
+    (hboundary : traceNorm (compressedBoundaryLM Z τ - X) ≤ η) :
     ‖σ.trace - τ.trace‖ ≤ ε ∧
       |(σ * K).trace.re - (τ * K).trace.re| ≤ ‖K‖ * ε ∧
-      rectangularTraceNorm (compressedBoundaryLM Z σ - X) ≤ η + ε := by
+      traceNorm (compressedBoundaryLM Z σ - X) ≤ η + ε := by
   classical
   obtain ⟨htrace, henergy⟩ := compressedDensity_trace_energy_perturbation τ σ K ε hclose
   refine ⟨htrace, henergy, ?_⟩
   have hmap := compressedBoundaryLM_distance_le Z hZ τ σ
-  have hsum := rectangularTraceNorm_add_le
+  have hsum := traceNorm_add_le
     (compressedBoundaryLM Z σ - compressedBoundaryLM Z τ)
     (compressedBoundaryLM Z τ - X)
   have heq : compressedBoundaryLM Z σ - X =
@@ -137,12 +137,12 @@ theorem exists_normalizedPositiveMatrix_approximate_program
     (τ σ K : Matrix (Fin n) (Fin n) ℂ)
     (X : Matrix (s × b) (s × b) ℂ) (E η ε : ℝ)
     (hτtrace : τ.trace = 1) (hσpsd : σ.PosSemidef)
-    (hclose : rectangularTraceNorm (σ - τ) ≤ ε)
+    (hclose : traceNorm (σ - τ) ≤ ε)
     (henergy : (τ * K).trace.re ≤ E)
-    (hboundary : rectangularTraceNorm (compressedBoundaryLM Z τ - X) ≤ η) :
+    (hboundary : traceNorm (compressedBoundaryLM Z τ - X) ≤ η) :
     ∃ σ₀ : Matrix (Fin n) (Fin n) ℂ, σ₀.PosSemidef ∧ σ₀.trace = 1 ∧
       (σ₀ * K).trace.re ≤ E + 2 * ‖K‖ * ε ∧
-      rectangularTraceNorm (compressedBoundaryLM Z σ₀ - X) ≤ η + 2 * ε := by
+      traceNorm (compressedBoundaryLM Z σ₀ - X) ≤ η + 2 * ε := by
   classical
   obtain ⟨σ₀, hσ₀psd, hσ₀trace, hσ₀close⟩ :=
     exists_normalizedPositiveMatrix_close_of_close x₀ τ σ ε hτtrace hσpsd hclose
@@ -162,13 +162,13 @@ theorem isometricDensityExpansion_program_perturbation {a s b : Type*}
     (H : Matrix ((a × s) × b) ((a × s) × b) ℂ)
     (X : Matrix (s × b) (s × b) ℂ) (η ε : ℝ)
     (hσpsd : σ.PosSemidef) (hσtrace : σ.trace = 1)
-    (hclose : rectangularTraceNorm (σ - τ) ≤ ε)
-    (hboundary : rectangularTraceNorm (compressedBoundaryLM Z τ - X) ≤ η) :
+    (hclose : traceNorm (σ - τ) ≤ ε)
+    (hboundary : traceNorm (compressedBoundaryLM Z τ - X) ≤ η) :
     let ρτ := Z * τ * Zᴴ
     let ρσ := Z * σ * Zᴴ
     ρσ.PosSemidef ∧ ρσ.trace = 1 ∧
       |(ρσ * H).trace.re - (ρτ * H).trace.re| ≤ ‖Zᴴ * H * Z‖ * ε ∧
-      rectangularTraceNorm (partialTraceFirst ρσ - X) ≤ η + ε := by
+      traceNorm (partialTraceFirst ρσ - X) ≤ η + ε := by
   classical
   intro ρτ ρσ
   let K := Zᴴ * H * Z
@@ -194,14 +194,14 @@ theorem exists_normalized_isometricDensityExpansion_program_perturbation
     (H : Matrix ((a × s) × b) ((a × s) × b) ℂ)
     (X : Matrix (s × b) (s × b) ℂ) (η ε : ℝ)
     (hτtrace : τ.trace = 1) (hσpsd : σ.PosSemidef)
-    (hclose : rectangularTraceNorm (σ - τ) ≤ ε)
-    (hboundary : rectangularTraceNorm (compressedBoundaryLM Z τ - X) ≤ η) :
+    (hclose : traceNorm (σ - τ) ≤ ε)
+    (hboundary : traceNorm (compressedBoundaryLM Z τ - X) ≤ η) :
     ∃ σ₀ : Matrix (Fin n) (Fin n) ℂ, σ₀.PosSemidef ∧ σ₀.trace = 1 ∧
       let ρτ := Z * τ * Zᴴ
       let ρσ := Z * σ₀ * Zᴴ
       ρσ.PosSemidef ∧ ρσ.trace = 1 ∧
         |(ρσ * H).trace.re - (ρτ * H).trace.re| ≤ ‖Zᴴ * H * Z‖ * (2 * ε) ∧
-        rectangularTraceNorm (partialTraceFirst ρσ - X) ≤ η + 2 * ε := by
+        traceNorm (partialTraceFirst ρσ - X) ≤ η + 2 * ε := by
   obtain ⟨σ₀, hσ₀psd, hσ₀trace, hσ₀close⟩ :=
     exists_normalizedPositiveMatrix_close_of_close x₀ τ σ ε hτtrace hσpsd hclose
   refine ⟨σ₀, hσ₀psd, hσ₀trace, ?_⟩

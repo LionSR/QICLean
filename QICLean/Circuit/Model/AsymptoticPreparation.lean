@@ -28,7 +28,7 @@ states.
 
 Moved from TNLean, `TNLean/Circuit/Measurement/Asymptotic.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: the trace norm of `|ψ_N⟩⟨ψ_N| - |φ_N⟩⟨φ_N|` is
-`Matrix.rectangularTraceNorm` of the difference, the trace norm of
+`Matrix.traceNorm` of the difference, the trace norm of
 `QuantumCircuit.IsApproxConversion`, instead of TNLean's `traceNormPureSub`.
 
 ## Main definitions
@@ -71,7 +71,7 @@ def IsAsymptoticallyPreparedWithMeasurementsInDepth (f : ℕ → ℝ)
       ∃ T : ℕ, (T : ℝ) ≤ f N ∧ ∃ T₁ T₂ : ℕ, T₁ + T₂ ≤ T ∧ ∃ v : Fin N → Fin d → ℂ,
         IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s))
           (fun s => ψ N s)) ∧
-    Tendsto (fun N => rectangularTraceNorm
+    Tendsto (fun N => traceNorm
       (vecMulVec (WithLp.ofLp (ψ N)) (star (WithLp.ofLp (ψ N))) -
         vecMulVec (WithLp.ofLp (φ N)) (star (WithLp.ofLp (φ N))))) atTop (𝓝 0)
 
@@ -80,7 +80,7 @@ eventually unit vectors, and for all large `N` some unit vector `ψ` with
 `1 - |⟨ψ|φ_N⟩| ≤ ε N` is converted from a product vector by one round of measurements followed
 by a unitary circuit, in total depth at most `f N`, where
 `ε N → 0`, then `φ` is asymptotically prepared with measurements in depth `f`: by
-`Matrix.rectangularTraceNorm_vecMulVec_sub_le`, `‖|ψ⟩⟨ψ| - |φ_N⟩⟨φ_N|‖₁ ≤ 2 √(2 ε N)`.
+`Matrix.traceNorm_vecMulVec_sub_le`, `‖|ψ⟩⟨ψ| - |φ_N⟩⟨φ_N|‖₁ ≤ 2 √(2 ε N)`.
 
 Source: arXiv:2103.13367, paragraph "Phases of matter" (the trace-norm convergence). -/
 theorem isAsymptoticallyPreparedWithMeasurementsInDepth_of_one_sub_norm_inner_le {f : ℕ → ℝ}
@@ -115,12 +115,12 @@ theorem isAsymptoticallyPreparedWithMeasurementsInDepth_of_one_sub_norm_inner_le
   -- The trace-norm bound `2 √(2 ε N)`.
   have hlim : Tendsto (fun N => 2 * Real.sqrt (2 * ε N)) atTop (𝓝 0) := by
     simpa using ((hε.const_mul 2).sqrt).const_mul 2
-  refine squeeze_zero' (Eventually.of_forall fun N => rectangularTraceNorm_nonneg _) ?_ hlim
+  refine squeeze_zero' (Eventually.of_forall fun N => traceNorm_nonneg _) ?_ hlim
   filter_upwards [hev, hφ, eventually_ge_atTop 1] with N hN hφN hN1
   have : NeZero N := ⟨by omega⟩
   obtain ⟨hψ1, -, herr⟩ := hN
   calc _ ≤ 2 * Real.sqrt (2 * (1 - ‖⟪ψ N, φ N⟫_ℂ‖)) :=
-        rectangularTraceNorm_vecMulVec_sub_le hψ1 hφN
+        traceNorm_vecMulVec_sub_le hψ1 hφN
     _ ≤ 2 * Real.sqrt (2 * ε N) := by gcongr
 
 end QuantumCircuit

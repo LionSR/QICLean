@@ -266,14 +266,14 @@ theorem PosSemidef.vonNeumannEntropy_le_log_rank_add_traceNorm
     {ι : Type*} [Fintype ι] [DecidableEq ι] {ρ σ : Matrix ι ι ℂ}
     (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ : σ.IsHermitian)
     {D : ℕ} (hrank : σ.rank ≤ D) {δ : ℝ}
-    (herror : rectangularTraceNorm (ρ - σ) ≤ δ) :
+    (herror : traceNorm (ρ - σ) ≤ δ) :
     vonNeumannEntropy ρ hρ.isHermitian ≤ Real.log D +
       δ * Real.log (Fintype.card ι) + Real.log 2 := by
   let e := Fintype.equivFin ι
   have hr := hρ.submatrix e.symm
   have he : traceNorm (ρ.submatrix e.symm e.symm - σ.submatrix e.symm e.symm) ≤ δ := by
-    change rectangularTraceNorm (reindex e e (ρ - σ)) ≤ δ
-    simpa only [rectangularTraceNorm_reindex] using herror
+    change traceNorm (reindex e e (ρ - σ)) ≤ δ
+    simpa only [traceNorm_reindex] using herror
   have ht := (hr.sum_descEigenvalue_tail_le_traceNorm (hσ.submatrix e.symm)
     (by simpa only [rank_submatrix] using hrank)).trans he
   have hb := hr.vonNeumannEntropy_le_log_rank_add_tail

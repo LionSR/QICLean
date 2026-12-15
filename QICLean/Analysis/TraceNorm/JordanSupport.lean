@@ -155,7 +155,8 @@ $\|H\|_1 = \operatorname{tr}|H|$ through $|H| = H^+ + H^-$.
 Wolf Ch. 8, Theorem 8.16 (printed numbering);
 Notes/WolfNoteTexSource/ch08_distance_measures.tex lines 906-911. -/
 lemma IsHermitian.traceNorm_eq_re_trace_posPart_add_negPart
-    {H : Matrix (Fin D) (Fin D) ℂ} (hH : H.IsHermitian) :
+    {n : Type*} [Fintype n] [DecidableEq n]
+    {H : Matrix n n ℂ} (hH : H.IsHermitian) :
     traceNorm H = ((H⁺).trace).re + ((H⁻).trace).re := by
   rw [traceNorm_eq_re_trace_abs,
     ← CFC.posPart_add_negPart H (isSelfAdjoint_iff.mpr hH), trace_add,

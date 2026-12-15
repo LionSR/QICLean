@@ -223,7 +223,7 @@ private theorem exists_portRing_isQCccAsymptoticConversion_of_ordered_uniform
       simp only [enc, emb, LinearMap.comp_apply, AlgEquiv.toLinearMap_apply,
         reindex_map_encodeCircuit, KrausFamily.map_embed_apply]
     rw [henc_eq]
-    exact ((KrausFamily.isTP_embed emb).rectangularTraceNorm_map_le _).trans herr
+    exact ((KrausFamily.isTP_embed emb).traceNorm_map_le _).trans herr
 
 /-- **Fixed-order bounded adaptive asymptotic conversion embeds into constant-block physical-port
 `QCcc` asymptotic conversion.** Taking `m = Nat.clog d B ≥ 1`, the `portWireEmbedding`-encoded

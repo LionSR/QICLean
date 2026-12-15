@@ -364,7 +364,7 @@ private theorem exists_hashingCircuit_traceNorm_le {m r : ℕ}
         (bipartiteBasis (Fin (m + r) → Fin 2) (Fin (m + r) → Fin 2))
         (bipartiteBasis (Fin m → Fin 2) (Fin m → Fin 2))),
       C.Forall KrausGate.ev KrausFamily.IsTP ∧
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
           ((C.toSeparableOperation KrausGate.ev).map
               (∑ x : Fin (m + r) → BellBit, (w x : ℂ) • bellTensorProj x) -
             bellPairTarget m) ≤
@@ -424,15 +424,15 @@ private theorem exists_hashingCircuit_traceNorm_le {m r : ℕ}
     symm
     exact Finset.sum_subset (Finset.subset_univ _) fun x _ hx ↦ hzero_good x hx
   rw [hsum_restrict]
-  have hnorm_le := Matrix.rectangularTraceNorm_sum_smul_le ((Finset.univ \ T) ∪ badT)
+  have hnorm_le := Matrix.traceNorm_sum_smul_le ((Finset.univ \ T) ∪ badT)
     (fun x ↦ (w x : ℂ)) (fun x ↦ out x - bellPairTarget m)
   have hterm : ∀ x : Fin (m + r) → BellBit,
-      ‖(w x : ℂ)‖ * Matrix.rectangularTraceNorm (out x - bellPairTarget m) ≤ 2 * w x := by
+      ‖(w x : ℂ)‖ * Matrix.traceNorm (out x - bellPairTarget m) ≤ 2 * w x := by
     intro x
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hw_nonneg x)]
-    have h2 : Matrix.rectangularTraceNorm (out x - bellPairTarget m) ≤ 2 := by
+    have h2 : Matrix.traceNorm (out x - bellPairTarget m) ≤ 2 := by
       rw [← bellTensorProj_zero m]
-      exact rectangularTraceNorm_sub_le_two_of_density
+      exact traceNorm_sub_le_two_of_posSemidef
         (bellTensorProj_posSemidef _) (bellTensorProj_posSemidef _)
         (trace_bellTensorProj _) (trace_bellTensorProj _)
     nlinarith [hw_nonneg x]
@@ -440,10 +440,10 @@ private theorem exists_hashingCircuit_traceNorm_le {m r : ℕ}
     rw [Finset.disjoint_left]
     intro x hx1 hx2
     exact (Finset.mem_sdiff.mp hx1).2 (Finset.mem_filter.mp hx2).1
-  calc Matrix.rectangularTraceNorm
+  calc Matrix.traceNorm
         (∑ x ∈ (Finset.univ \ T) ∪ badT, (w x : ℂ) • (out x - bellPairTarget m))
       ≤ ∑ x ∈ (Finset.univ \ T) ∪ badT,
-          ‖(w x : ℂ)‖ * Matrix.rectangularTraceNorm (out x - bellPairTarget m) := hnorm_le
+          ‖(w x : ℂ)‖ * Matrix.traceNorm (out x - bellPairTarget m) := hnorm_le
     _ ≤ ∑ x ∈ (Finset.univ \ T) ∪ badT, (2 * w x) :=
           Finset.sum_le_sum fun x _ ↦ hterm x
     _ = 2 * ((∑ x ∈ Finset.univ \ T, w x) + ∑ x ∈ badT, w x) := by
@@ -811,7 +811,7 @@ theorem isAchievableDistillationRate_half_of_maxEntangledOverlap_ge
   obtain ⟨Λ, hΛP, hΛerr⟩ := isAchievableDistillationRate_half_isotropicState2 hov hf_le
   rw [isAchievableDistillationRate_iff_tendsto_minDistillationError]
   have htend_iso :
-      Tendsto (fun n : ℕ ↦ ENNReal.ofReal (Matrix.rectangularTraceNorm
+      Tendsto (fun n : ℕ ↦ ENNReal.ofReal (Matrix.traceNorm
         (Λ n (bipartiteCopies n (isotropicState2 f)) -
           bellPairTarget (Nat.floor (((1 / 2 : ℝ≥0) : ℝ) * (n : ℝ)))))) atTop (𝓝 0) := by
     have hcomp := (ENNReal.continuous_ofReal.tendsto 0).comp hΛerr

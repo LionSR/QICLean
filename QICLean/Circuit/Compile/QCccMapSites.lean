@@ -745,7 +745,7 @@ theorem IsQCccApproxConversion.portRing_of_ring {N W d B k ℓ : ℕ} [NeZero W]
   refine ⟨Φ', hΦ', ?_⟩
   rw [show Φ' (portZeroEncode N W d ρ) = portZeroEncode N W d (Φ ρ) from
       LinearMap.congr_fun hcomm ρ, ← map_sub, portZeroEncode]
-  exact ((KrausFamily.isTP_embed (portZeroEmbedding N W d)).rectangularTraceNorm_map_le _).trans
+  exact ((KrausFamily.isTP_embed (portZeroEmbedding N W d)).traceNorm_map_le _).trans
     herr
 
 /-- **Zero-overhead `ring` to `portRing` lift for asymptotic `QCcc` conversion.** Preserves

@@ -395,7 +395,7 @@ theorem isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
   have herr_sum :
       Tendsto (fun n : ℕ ↦
         ENNReal.ofReal
-          (Matrix.rectangularTraceNorm
+          (Matrix.traceNorm
             (Λ (mOf n) (bipartiteCopies (mOf n) (bipartiteTensor ρ σ)) -
               bellPairTarget (Nat.floor ((r : ℝ) * (mOf n)))) +
           (3 / 8 : ℝ) / (((n / 2 : ℕ) : ℝ) * (1 / 4 - c) ^ 2)))
@@ -666,7 +666,7 @@ theorem isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
       Nat.cast_le.mpr (Finset.card_le_card hsub)
     exact (div_le_div_of_nonneg_right hcard_le (by positivity)).trans
       (uniform_flag01_tail_le hMpos hc_lt)
-  have hzero_dist : Matrix.rectangularTraceNorm (zeroBell - bellPairTarget k) ≤ 2 := by
+  have hzero_dist : Matrix.traceNorm (zeroBell - bellPairTarget k) ≤ 2 := by
     have hzb_psd : zeroBell.PosSemidef := by
       have hvec : zeroBell =
           Matrix.vecMulVec (Pi.single (fun _ ↦ (0 : Fin 2), fun _ ↦ (0 : Fin 2)) (1 : ℂ))
@@ -675,27 +675,27 @@ theorem isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
         by_cases hp : p = (fun _ ↦ 0, fun _ ↦ 0) <;> by_cases hq : q = (fun _ ↦ 0, fun _ ↦ 0) <;>
           simp [zeroBell, Matrix.vecMulVec_apply, hp, hq, eq_comm]
       rw [hvec]; exact Matrix.posSemidef_vecMulVec_self_star _
-    have hzb_norm : Matrix.rectangularTraceNorm zeroBell = 1 := by
-      rw [Matrix.rectangularTraceNorm_eq_re_trace_of_posSemidef hzb_psd]
+    have hzb_norm : Matrix.traceNorm zeroBell = 1 := by
+      rw [Matrix.traceNorm_eq_re_trace_of_posSemidef hzb_psd]
       simp [zeroBell]
-    have hbt_norm : Matrix.rectangularTraceNorm (bellPairTarget k) = 1 := by
+    have hbt_norm : Matrix.traceNorm (bellPairTarget k) = 1 := by
       dsimp only [bellPairTarget]
-      rw [Matrix.rectangularTraceNorm_eq_re_trace_of_posSemidef
+      rw [Matrix.traceNorm_eq_re_trace_of_posSemidef
         (bipartiteCopies_posSemidef k (Matrix.omegaProj_posSemidef 2)),
         trace_bipartiteCopies_eq_one k (Matrix.trace_omegaProj (d := 2) (by decide)),
         Complex.one_re]
-    have hneg_norm : Matrix.rectangularTraceNorm (-bellPairTarget k) =
-        Matrix.rectangularTraceNorm (bellPairTarget k) := by
-      rw [← neg_one_smul ℂ, Matrix.rectangularTraceNorm_smul]
+    have hneg_norm : Matrix.traceNorm (-bellPairTarget k) =
+        Matrix.traceNorm (bellPairTarget k) := by
+      rw [← neg_one_smul ℂ, Matrix.traceNorm_smul]
       simp
-    calc Matrix.rectangularTraceNorm (zeroBell - bellPairTarget k)
-        = Matrix.rectangularTraceNorm (zeroBell + (-bellPairTarget k)) := by rw [sub_eq_add_neg]
-      _ ≤ Matrix.rectangularTraceNorm zeroBell + Matrix.rectangularTraceNorm (-bellPairTarget k) :=
-        Matrix.rectangularTraceNorm_add_le _ _
+    calc Matrix.traceNorm (zeroBell - bellPairTarget k)
+        = Matrix.traceNorm (zeroBell + (-bellPairTarget k)) := by rw [sub_eq_add_neg]
+      _ ≤ Matrix.traceNorm zeroBell + Matrix.traceNorm (-bellPairTarget k) :=
+        Matrix.traceNorm_add_le _ _
       _ = 2 := by rw [hneg_norm, hzb_norm, hbt_norm]; norm_num
   have hgood_dist :
-      Matrix.rectangularTraceNorm (outGood - bellPairTarget k) ≤
-        Matrix.rectangularTraceNorm
+      Matrix.traceNorm (outGood - bellPairTarget k) ≤
+        Matrix.traceNorm
           (Λ m (bipartiteCopies m (bipartiteTensor ρ σ)) - bellPairTarget km) := by
     have hkeep_bell :
         (cKeepBell.toSeparableOperation KrausGate.ev).map (bellPairTarget km) =
@@ -705,35 +705,35 @@ theorem isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
     dsimp only [outGood]
     rw [← hkeep_bell, ← map_sub]
     exact (cKeepBell.isTP_toSeparableOperation KrausGate.ev
-      (forall_isTP_keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le_km)).rectangularTraceNorm_map_le _
+      (forall_isTP_keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le_km)).traceNorm_map_le _
   have htotal_dist :
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
           ((cFull.toSeparableOperation KrausGate.ev).map (bipartiteCopies n (flaggedHalf ρ σ)) -
             bellPairTarget k) ≤
-        Matrix.rectangularTraceNorm
+        Matrix.traceNorm
           (Λ m (bipartiteCopies m (bipartiteTensor ρ σ)) - bellPairTarget km) +
         (3 / 8 : ℝ) / ((M : ℝ) * (1 / 4 - c) ^ 2) := by
     rw [hdiff]
-    calc Matrix.rectangularTraceNorm
+    calc Matrix.traceNorm
             ((((goodSet.card : ℂ) / (4 : ℂ) ^ M) • (outGood - bellPairTarget k)) +
               (((badSet.card : ℂ) / (4 : ℂ) ^ M) • (zeroBell - bellPairTarget k)))
-        ≤ Matrix.rectangularTraceNorm
+        ≤ Matrix.traceNorm
             (((goodSet.card : ℂ) / (4 : ℂ) ^ M) • (outGood - bellPairTarget k)) +
-          Matrix.rectangularTraceNorm
+          Matrix.traceNorm
             (((badSet.card : ℂ) / (4 : ℂ) ^ M) • (zeroBell - bellPairTarget k)) :=
-          Matrix.rectangularTraceNorm_add_le _ _
+          Matrix.traceNorm_add_le _ _
       _ = ‖(goodSet.card : ℂ) / (4 : ℂ) ^ M‖ *
-            Matrix.rectangularTraceNorm (outGood - bellPairTarget k) +
+            Matrix.traceNorm (outGood - bellPairTarget k) +
           ‖(badSet.card : ℂ) / (4 : ℂ) ^ M‖ *
-            Matrix.rectangularTraceNorm (zeroBell - bellPairTarget k) := by
-          rw [Matrix.rectangularTraceNorm_smul, Matrix.rectangularTraceNorm_smul]
-      _ ≤ 1 * Matrix.rectangularTraceNorm
+            Matrix.traceNorm (zeroBell - bellPairTarget k) := by
+          rw [Matrix.traceNorm_smul, Matrix.traceNorm_smul]
+      _ ≤ 1 * Matrix.traceNorm
             (Λ m (bipartiteCopies m (bipartiteTensor ρ σ)) - bellPairTarget km) +
           ((3 / 16 : ℝ) / ((M : ℝ) * (1 / 4 - c) ^ 2)) * 2 := by
           refine add_le_add ?_ ?_
-          · exact mul_le_mul hpgood_le hgood_dist (Matrix.rectangularTraceNorm_nonneg _) zero_le_one
+          · exact mul_le_mul hpgood_le hgood_dist (Matrix.traceNorm_nonneg _) zero_le_one
           · rw [hpbad_eq]
-            exact mul_le_mul hbad_le hzero_dist (Matrix.rectangularTraceNorm_nonneg _)
+            exact mul_le_mul hbad_le hzero_dist (Matrix.traceNorm_nonneg _)
               (by positivity)
       _ = _ := by ring
   have hmin := minDistillationError_le_of_mem IsBipartiteFiniteRoundLOCC (flaggedHalf ρ σ)

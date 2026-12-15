@@ -27,15 +27,15 @@ trace distance of two pure states, `√(1 - |⟨ψ|φ⟩|²)` (`Matrix.traceDist
 
 Moved from TNLean, `TNLean/Algebra/PureStateTraceNorm.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: TNLean's `traceNormPureSub`, the trace norm of `|ψ⟩⟨ψ| - |φ⟩⟨φ|` after
-enumerating the index type, is replaced by `Matrix.rectangularTraceNorm` of the difference, and
-its bound `traceNormPureSub_le` by `Matrix.rectangularTraceNorm_vecMulVec_sub_le`.
+enumerating the index type, is replaced by `Matrix.traceNorm` of the difference, and
+its bound `traceNormPureSub_le` by `Matrix.traceNorm_vecMulVec_sub_le`.
 
 ## Main results
 
 * `Matrix.traceNorm_vecMulVec_le` — `‖|u⟩⟨v|‖₁ ≤ ‖u‖ ‖v‖`.
 * `Matrix.traceNorm_pureStateProj_sub_le` — `‖|ψ⟩⟨ψ| - |φ⟩⟨φ|‖₁ ≤ 2 √(2 (1 - |⟨ψ|φ⟩|))`
   for unit vectors.
-* `Matrix.rectangularTraceNorm_vecMulVec_sub_le` — the same bound for vectors of an arbitrary
+* `Matrix.traceNorm_vecMulVec_sub_le` — the same bound for vectors of an arbitrary
   finite Euclidean space.
 
 ## References
@@ -131,15 +131,14 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 Source: arXiv:2103.13367, paragraph "Phases of matter", the trace norm
 `‖σ_M - |φ_M⟩⟨φ_M|‖₁` at a pure state `σ_M = |ψ_M⟩⟨ψ_M|`. -/
-theorem rectangularTraceNorm_vecMulVec_sub_le {ψ φ : EuclideanSpace ℂ ι} (hψ : ‖ψ‖ = 1)
+theorem traceNorm_vecMulVec_sub_le {ψ φ : EuclideanSpace ℂ ι} (hψ : ‖ψ‖ = 1)
     (hφ : ‖φ‖ = 1) :
-    rectangularTraceNorm (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) -
+    traceNorm (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) -
         vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) ≤
       2 * Real.sqrt (2 * (1 - ‖⟪ψ, φ⟫_ℂ‖)) := by
-  have hherm (v : EuclideanSpace ℂ ι) :
-      (vecMulVec (WithLp.ofLp v) (star (WithLp.ofLp v))).IsHermitian := by
-    rw [IsHermitian, conjTranspose_vecMulVec, star_star]
-  have h := traceDistance_eq_rectangularTraceNorm (hherm ψ) (hherm φ)
+  have h := traceDistance_eq_traceNorm
+    (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)))
+    (vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)))
   rw [traceDistance_vecMulVec_eq hψ hφ] at h
   have hz : ‖⟪ψ, φ⟫_ℂ‖ ≤ 1 := by
     simpa [hψ, hφ] using norm_inner_le_norm (𝕜 := ℂ) ψ φ

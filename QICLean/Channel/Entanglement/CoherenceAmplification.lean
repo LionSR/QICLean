@@ -35,11 +35,11 @@ private theorem filteredCopies_smul (R : Matrix (A × B) (A × B) ℂ) (n : ℕ)
     Complex.ofReal_mul, mul_comm (c : ℂ) (d : ℂ)]
 
 /-- The trace norm of bipartite copies is the corresponding power. -/
-theorem rectangularTraceNorm_bipartiteCopies (n : ℕ) (X : Matrix (A × B) (A × B) ℂ) :
-    rectangularTraceNorm (bipartiteCopies n X) = rectangularTraceNorm X ^ n := by
+theorem traceNorm_bipartiteCopies (n : ℕ) (X : Matrix (A × B) (A × B) ℂ) :
+    traceNorm (bipartiteCopies n X) = traceNorm X ^ n := by
   let e := Equiv.arrowProdEquivProdArrow (Fin n) (fun _ ↦ A) (fun _ ↦ B)
-  change rectangularTraceNorm (Matrix.reindex e e (Matrix.piKronecker (fun _ : Fin n ↦ X))) = _
-  rw [Matrix.rectangularTraceNorm_reindex, Matrix.rectangularTraceNorm_piKronecker]
+  change traceNorm (Matrix.reindex e e (Matrix.piKronecker (fun _ : Fin n ↦ X))) = _
+  rw [Matrix.traceNorm_reindex, Matrix.traceNorm_piKronecker]
   simp
 
 /-- Any dimension-free four-term trace-norm bound on copies sharpens to a
@@ -53,21 +53,21 @@ theorem traceNorm_pow_four_le_of_four_term_on_copies (R : Matrix (A × B) (A × 
       let p01 := (filteredCopies R n a₀ a₀ b₁ b₁).trace.re
       let p10 := (filteredCopies R n a₁ a₁ b₀ b₀).trace.re
       let p11 := (filteredCopies R n a₁ a₁ b₁ b₁).trace.re
-      rectangularTraceNorm (filteredCopies R n a₀ a₁ b₀ b₁) ≤
+      traceNorm (filteredCopies R n a₀ a₁ b₀ b₁) ≤
         Real.sqrt (p00 * p01) + Real.sqrt (p10 * p11) + 2 * Real.sqrt (p01 * p10))
     (n : ℕ) (a₀ a₁ : Matrix (Fin n → A) (Fin n → A) ℂ)
     (b₀ b₁ : Matrix (Fin n → B) (Fin n → B) ℂ)
-    (hdiag : rectangularTraceNorm (filteredCopies R n a₀ a₁ b₀ b₁) ≤
+    (hdiag : traceNorm (filteredCopies R n a₀ a₁ b₀ b₁) ≤
       Real.sqrt ((filteredCopies R n a₀ a₀ b₀ b₀).trace.re *
         (filteredCopies R n a₁ a₁ b₁ b₁).trace.re)) :
-    rectangularTraceNorm (filteredCopies R n a₀ a₁ b₀ b₁) ^ 4 ≤
+    traceNorm (filteredCopies R n a₀ a₁ b₀ b₁) ^ 4 ≤
       (filteredCopies R n a₀ a₀ b₀ b₀).trace.re * (filteredCopies R n a₀ a₀ b₁ b₁).trace.re *
       (filteredCopies R n a₁ a₁ b₀ b₀).trace.re * (filteredCopies R n a₁ a₁ b₁ b₁).trace.re := by
   have hpos a b : (filteredCopies R n a a b b).PosSemidef :=
     (bipartiteCopies_posSemidef n hR).mul_mul_conjTranspose_same (a ⊗ₖ b)
   have hp a b : 0 ≤ (filteredCopies R n a a b b).trace.re :=
     (Complex.nonneg_iff.mp (hpos a b).trace_nonneg).1
-  refine Real.pow_four_le_of_rescaled_four_term_bound (rectangularTraceNorm_nonneg _)
+  refine Real.pow_four_le_of_rescaled_four_term_bound (traceNorm_nonneg _)
     (hp a₀ b₀) (hp a₀ b₁) (hp a₁ b₀) (hp a₁ b₁) hdiag fun t _ lam hlam ↦ ?_
   let s := Real.sqrt lam
   have hs : s * s = lam := Real.mul_self_sqrt hlam.le
@@ -91,12 +91,12 @@ theorem traceNorm_pow_four_le_of_four_term_on_copies (R : Matrix (A × B) (A × 
       (β b) (β b)).trace.re = (c * c) * (filteredCopies R n a a b b).trace.re ^ t := by
     rw [filteredCopies_smul, ht, Matrix.trace_smul, Matrix.trace_submatrix_equiv,
       trace_bipartiteCopies, smul_eq_mul, Complex.re_ofReal_mul, hre]
-  have hk : rectangularTraceNorm
+  have hk : traceNorm
       (filteredCopies R (t * n) ((s : ℂ) • α a₀) (((s⁻¹ : ℝ) : ℂ) • α a₁) (β b₀) (β b₁)) =
-      rectangularTraceNorm (filteredCopies R n a₀ a₁ b₀ b₁) ^ t := by
+      traceNorm (filteredCopies R n a₀ a₁ b₀ b₁) ^ t := by
     rw [filteredCopies_smul, hsinv_mul, Complex.ofReal_one, one_smul, ht]
-    change rectangularTraceNorm (Matrix.reindex e.symm e.symm _) = _
-    rw [Matrix.rectangularTraceNorm_reindex, rectangularTraceNorm_bipartiteCopies]
+    change traceNorm (Matrix.reindex e.symm e.symm _) = _
+    rw [Matrix.traceNorm_reindex, traceNorm_bipartiteCopies]
   have hw := hweak (t * n) ((s : ℂ) • α a₀) (((s⁻¹ : ℝ) : ℂ) • α a₁) (β b₀) (β b₁)
   dsimp only at hw
   rw [hk, hpop, hpop, hpop, hpop, hs, hsinv] at hw

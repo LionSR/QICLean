@@ -406,7 +406,7 @@ theorem
   have hcQN : c.2.2.2.2.2.decode = QN := by
     simpa [RationalCertificateCode.decode] using hdecodeQN
   have hδ : 0 ≤ δ := by
-    exact_mod_cast (rectangularTraceNorm_nonneg _).trans h.hresidual
+    exact_mod_cast (traceNorm_nonneg _).trans h.hresidual
   have hε : 0 ≤ ε := by exact_mod_cast h.hε
   have hεb : 0 ≤ εb := by exact_mod_cast h.hεb
   have hθA : (θA : ℝ) = uniformCertificateRoundingMesh n (ω : ℝ) := by
@@ -453,7 +453,7 @@ theorem
   · exact hrBudget
   · intro i j
     rw [hcA, hcP, hcN]
-    exact_mod_cast (norm_apply_le_rectangularTraceNorm _ i j).trans hrounded.hresidual
+    exact_mod_cast (norm_apply_le_traceNorm _ i j).trans hrounded.hresidual
   · exact le_rfl
   · rw [hcP, hcN]
     exact_mod_cast hrounded.htraces
@@ -549,7 +549,7 @@ theorem exists_accepted_rational_code_of_grid_certificate
   apply c.testValues_accepts_of_bounds Z K X gridε gridεb
   · exact_mod_cast hcert.hε
   · exact_mod_cast hcert.hεb
-  · exact_mod_cast (rectangularTraceNorm_nonneg _).trans hcert.hresidual
+  · exact_mod_cast (traceNorm_nonneg _).trans hcert.hresidual
   · dsimp only [θA, rationalUniformCertificateRoundingMesh]
     positivity
   · dsimp only [θb, rationalUniformCertificateRoundingMesh]
@@ -572,7 +572,7 @@ theorem exists_accepted_rational_code_of_grid_certificate
   · exact hrBudget
   · intro i j
     rw [hcA, hcP, hcN]
-    exact_mod_cast (norm_apply_le_rectangularTraceNorm _ i j).trans hcert.hresidual
+    exact_mod_cast (norm_apply_le_traceNorm _ i j).trans hcert.hresidual
   · exact le_rfl
   · rw [hcP, hcN]
     exact_mod_cast hcert.htraces

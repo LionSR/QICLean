@@ -84,7 +84,7 @@ omit [DecidableEq E] in
 private theorem one_sub_environment_mass_le
     (Ω : EuclideanSpace ℂ (S × E)) (φ : EuclideanSpace ℂ S)
     (hΩ : ‖Ω‖ = 1) (hφ : ‖φ‖ = 1) {ε : ℝ}
-    (herror : rectangularTraceNorm
+    (herror : traceNorm
       (partialTraceRight (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) -
         vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) ≤ ε) :
     1 - ‖(WithLp.toLp 2 (star (WithLp.ofLp φ) ᵥ*
@@ -113,13 +113,13 @@ private theorem one_sub_environment_mass_le
       norm_num))
   have hpair := re_trace_mul_sub_le_traceDistance hP.isHermitian hρ.isHermitian
     (hPtr.trans hρtr.symm) hP.nonneg hPle
-  have hδ : traceDistance P ρ = rectangularTraceNorm (ρ - P) / 2 := by
-    rw [traceDistance_comm, traceDistance, rectangularTraceNorm_eq_re_trace_abs]
+  have hδ : traceDistance P ρ = traceNorm (ρ - P) / 2 := by
+    rw [traceDistance_comm, traceDistance, traceNorm_eq_re_trace_abs]
   have hmass := norm_sq_environment_row_eq Ω φ
   change _ = ((P * ρ).trace).re at hmass
-  change rectangularTraceNorm (ρ - P) ≤ ε at herror
+  change traceNorm (ρ - P) ≤ ε at herror
   rw [hPP, hPtr, Complex.one_re, hδ] at hpair
-  have hnn := rectangularTraceNorm_nonneg (ρ - P)
+  have hnn := traceNorm_nonneg (ρ - P)
   linarith
 
 omit [DecidableEq E] in
@@ -133,7 +133,7 @@ such as arXiv:2103.13367v3, paragraph "Phases of matter". -/
 theorem exists_unit_product_approx_of_pure_marginal
     (Ω : EuclideanSpace ℂ (S × E)) (φ : EuclideanSpace ℂ S)
     (hΩ : ‖Ω‖ = 1) (hφ : ‖φ‖ = 1) {ε : ℝ}
-    (herror : rectangularTraceNorm
+    (herror : traceNorm
       (partialTraceRight (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) -
         vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) ≤ ε) :
     ∃ η : EuclideanSpace ℂ E, ‖η‖ = 1 ∧

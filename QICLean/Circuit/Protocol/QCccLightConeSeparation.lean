@@ -66,11 +66,11 @@ private theorem vecMulVec_piSingle_eq_single {α : Type*} [DecidableEq α] (x : 
   · subst ha; by_cases hb : b = a <;> simp [hb, Ne.symm]
   · simp [ha, Ne.symm ha]
 
-private theorem rectangularTraceNorm_single_diag {α : Type*} [Fintype α] [DecidableEq α]
-    (x : α) : rectangularTraceNorm (Matrix.single x x (1 : ℂ)) = 1 := by
+private theorem traceNorm_single_diag {α : Type*} [Fintype α] [DecidableEq α]
+    (x : α) : traceNorm (Matrix.single x x (1 : ℂ)) = 1 := by
   have hpsd : (Matrix.single x x (1 : ℂ)).PosSemidef := by
     rw [← vecMulVec_piSingle_eq_single]; exact Matrix.posSemidef_vecMulVec_self_star _
-  rw [rectangularTraceNorm_eq_re_trace_of_posSemidef hpsd, Matrix.trace_single_eq_same,
+  rw [traceNorm_eq_re_trace_of_posSemidef hpsd, Matrix.trace_single_eq_same,
     Complex.one_re]
 
 private theorem place_singleton_single_zero_eq_diagonal {S : Type} [Fintype S] [DecidableEq S]
@@ -499,7 +499,7 @@ theorem exists_isQCccAsymptoticConversion_not_tendsto_connectedCorrelation_portR
   refine ⟨ρ, σ, A, B, fun _ ↦ rfl,
     ⟨1, 0, 0, fun _ ↦ 0, le_rfl, tendsto_const_nhds,
       (eventually_ge_atTop 2).mono fun N hN ↦ ⟨0, by simp, (hex N hN).choose,
-        (hex N hN).choose_spec.1.isQCccProtocol, by simp [σ, hN, rectangularTraceNorm_zero]⟩⟩,
+        (hex N hN).choose_spec.1.isQCccProtocol, by simp [σ, hN, traceNorm_zero]⟩⟩,
     hdata, ?_, ?_⟩
   · intro ht
     obtain ⟨N, hN2, hNlt⟩ := ((eventually_ge_atTop 2).and
@@ -518,9 +518,9 @@ theorem exists_isQCccAsymptoticConversion_not_tendsto_connectedCorrelation_portR
       (fun _ ↦ Matrix.trace_single_eq_same _ _) hconv
       (fun x hx y hy ↦ lt_of_le_of_lt (Nat.cast_le.mpr (by omega : 2 * T ≤ N / 2 - 1))
         (hsep x hx y hy)) hA hB
-    rw [hcorr, piKronecker_single_zero, rectangularTraceNorm_single_diag] at hbd
+    rw [hcorr, piKronecker_single_zero, traceNorm_single_diag] at hbd
     have hε0 : 0 ≤ ε N := by
-      obtain ⟨_, -, herr⟩ := hconv; exact (rectangularTraceNorm_nonneg _).trans herr
+      obtain ⟨_, -, herr⟩ := hconv; exact (traceNorm_nonneg _).trans herr
     exact absurd_quarter_le_approx_bound hε0 hεN hAn (norm_nonneg _) hBn
       ((by norm_num : (1 : ℝ) / 4 = ‖(1 : ℂ) / 4‖).trans_le hbd)
 
@@ -740,7 +740,7 @@ theorem isQCccPhaseEquivalent_zero_withZeroAncillas_ghzState :
       (eventually_ge_atTop 1).mono fun M hM ↦ ?_⟩⟩
   · have : NeZero M := ⟨by omega⟩
     obtain ⟨Φ, hΦ, hmap⟩ := exists_isQCccBlock_withZeroAncillas_ghzState (M := M)
-    exact ⟨2, by simp, Φ, hΦ.isQCccProtocol, by rw [hmap, sub_self, rectangularTraceNorm_zero]⟩
+    exact ⟨2, by simp, Φ, hΦ.isQCccProtocol, by rw [hmap, sub_self, traceNorm_zero]⟩
   · have : NeZero M := ⟨by omega⟩
     obtain ⟨Φ, hΦ, hreset⟩ :=
       exists_isQCccBlock_depth_zero_reset (Geometry.ring (M * 2)) ∅ (B := 2) (d := 2) le_rfl
@@ -753,7 +753,7 @@ theorem isQCccPhaseEquivalent_zero_withZeroAncillas_ghzState :
         rw [inner_self_eq_norm_sq_to_K, norm_withZeroAncillas_ghzState]; norm_num
       simpa only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Pi.star_apply, mul_comm, v]
         using hinner
-    rw [hreset, htr, one_smul, sub_self, rectangularTraceNorm_zero]
+    rw [hreset, htr, one_smul, sub_self, traceNorm_zero]
 
 /-- **Strict `QCcc` vs. non-adaptive phase separation: no non-adaptive asymptotic conversion from
 `|0…0⟩` to `|GHZ⟩` on `Geometry.ring (M * 2)`.**
@@ -781,9 +781,9 @@ theorem not_isAsymptoticConversion_zero_withZeroAncillas_ghzState :
     (fun _ ↦ Matrix.trace_single_eq_same _ _) hconv
     (fun x hx y hy ↦ lt_of_le_of_lt (Nat.cast_le.mpr (by omega : 2 * T ≤ 2 * (M / 2) - 1))
       (hsep x hx y hy)) hA hB
-  rw [hcorr, piKronecker_single_zero, rectangularTraceNorm_single_diag] at hbd
+  rw [hcorr, piKronecker_single_zero, traceNorm_single_diag] at hbd
   have hε0 : 0 ≤ ε M := by
-    obtain ⟨_, -, herr⟩ := hconv; exact (rectangularTraceNorm_nonneg _).trans herr
+    obtain ⟨_, -, herr⟩ := hconv; exact (traceNorm_nonneg _).trans herr
   exact absurd_quarter_le_approx_bound hε0 hεM hAn (norm_nonneg _) hBn
     ((by norm_num : (1 : ℝ) / 4 = ‖(1 : ℂ) / 4‖).trans_le hbd)
 

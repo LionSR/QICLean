@@ -61,27 +61,27 @@ theorem exists_boundary_density_minimizer_of_nonempty
     (P HL : Matrix (a × s) (a × s) ℂ) (X : Matrix (s × b) (s × b) ℂ) (η : ℝ)
     (hne : Set.Nonempty {ρ : Matrix ((a × s) × b) ((a × s) × b) ℂ |
       ρ.PosSemidef ∧ ρ.trace = 1 ∧ (P ⊗ₖ (1 : Matrix b b ℂ)) * ρ = ρ ∧
-      rectangularTraceNorm (partialTraceFirst ρ - X) ≤ η}) :
+      traceNorm (partialTraceFirst ρ - X) ≤ η}) :
     ∃ σ : Matrix ((a × s) × b) ((a × s) × b) ℂ,
       σ.PosSemidef ∧ σ.trace = 1 ∧ (P ⊗ₖ (1 : Matrix b b ℂ)) * σ = σ ∧
-      rectangularTraceNorm (partialTraceFirst σ - X) ≤ η ∧
+      traceNorm (partialTraceFirst σ - X) ≤ η ∧
       (∀ ρ : Matrix ((a × s) × b) ((a × s) × b) ℂ,
         ρ.PosSemidef → ρ.trace = 1 → (P ⊗ₖ (1 : Matrix b b ℂ)) * ρ = ρ →
-        rectangularTraceNorm (partialTraceFirst ρ - X) ≤ η →
+        traceNorm (partialTraceFirst ρ - X) ≤ η →
         (σ * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re ≤
           (ρ * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re) := by
   let Q := P ⊗ₖ (1 : Matrix b b ℂ)
   let F := {ρ : Matrix ((a × s) × b) ((a × s) × b) ℂ |
     ρ.PosSemidef ∧ ρ.trace = 1 ∧ Q * ρ = ρ ∧
-      rectangularTraceNorm (partialTraceFirst ρ - X) ≤ η}
+      traceNorm (partialTraceFirst ρ - X) ≤ η}
   have hsupport : IsClosed {ρ : Matrix ((a × s) × b) ((a × s) × b) ℂ | Q * ρ = ρ} :=
     isClosed_eq (continuous_const.mul continuous_id) continuous_id
   have hboundary : IsClosed {ρ : Matrix ((a × s) × b) ((a × s) × b) ℂ |
-      rectangularTraceNorm (partialTraceFirst ρ - X) ≤ η} := by
+      traceNorm (partialTraceFirst ρ - X) ≤ η} := by
     let e := (Equiv.prodAssoc a s b).trans (Equiv.prodComm a (s × b))
     let T := (partialTraceRightLM (α := s × b) (β := a)).comp
       (reindexLinearEquiv ℂ ℂ e e).toLinearMap
-    exact (isClosed_setOf_rectangularTraceNorm_le η).preimage
+    exact (isClosed_setOf_traceNorm_le η).preimage
       (T.continuous_of_finiteDimensional.sub continuous_const)
   have hcompact : IsCompact F := by
     simpa only [F, Set.ofPred_and, Set.inter_assoc] using
@@ -103,20 +103,20 @@ theorem exists_boundary_density_minimizer
     (P HL : Matrix (a × s) (a × s) ℂ) (X : Matrix (s × b) (s × b) ℂ) (η : ℝ)
     (x : EuclideanSpace ℂ ((a × s) × b)) (hx : ‖x‖ = 1)
     (hPx : (P ⊗ₖ (1 : Matrix b b ℂ)) *ᵥ WithLp.ofLp x = WithLp.ofLp x)
-    (hX : rectangularTraceNorm
+    (hX : traceNorm
       (partialTraceFirst (vecMulVec (WithLp.ofLp x) (star (WithLp.ofLp x))) - X) ≤ η) :
     ∃ σ : Matrix ((a × s) × b) ((a × s) × b) ℂ,
       σ.PosSemidef ∧ σ.trace = 1 ∧ (P ⊗ₖ (1 : Matrix b b ℂ)) * σ = σ ∧
-      rectangularTraceNorm (partialTraceFirst σ - X) ≤ η ∧
+      traceNorm (partialTraceFirst σ - X) ≤ η ∧
       (∀ ρ : Matrix ((a × s) × b) ((a × s) × b) ℂ,
         ρ.PosSemidef → ρ.trace = 1 → (P ⊗ₖ (1 : Matrix b b ℂ)) * ρ = ρ →
-        rectangularTraceNorm (partialTraceFirst ρ - X) ≤ η →
+        traceNorm (partialTraceFirst ρ - X) ≤ η →
         (σ * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re ≤
           (ρ * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re) ∧
       (σ * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re ≤
         (vecMulVec (WithLp.ofLp x) (star (WithLp.ofLp x)) *
           (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re ∧
-      rectangularTraceNorm (partialTraceFirst σ -
+      traceNorm (partialTraceFirst σ -
         partialTraceFirst (vecMulVec (WithLp.ofLp x) (star (WithLp.ofLp x)))) ≤ 2 * η := by
   let Q := P ⊗ₖ (1 : Matrix b b ℂ)
   let ρx := vecMulVec (WithLp.ofLp x) (star (WithLp.ofLp x))
@@ -132,17 +132,17 @@ theorem exists_boundary_density_minimizer
   obtain ⟨σ, hσ, htr, hσP, hσX, hmin⟩ :=
     exists_boundary_density_minimizer_of_nonempty P HL X η ⟨ρx, hρxp, hρxt, hρxP, hX⟩
   refine ⟨σ, hσ, htr, hσP, hσX, hmin, hmin ρx hρxp hρxt hρxP hX, ?_⟩
-  · have hneg : rectangularTraceNorm (X - partialTraceFirst ρx) =
-        rectangularTraceNorm (partialTraceFirst ρx - X) := by
+  · have hneg : traceNorm (X - partialTraceFirst ρx) =
+        traceNorm (partialTraceFirst ρx - X) := by
       rw [show X - partialTraceFirst ρx = (-1 : ℂ) • (partialTraceFirst ρx - X) by
-        simp, rectangularTraceNorm_smul]
+        simp, traceNorm_smul]
       norm_num
     calc
-      rectangularTraceNorm (partialTraceFirst σ - partialTraceFirst ρx) =
-          rectangularTraceNorm ((partialTraceFirst σ - X) + (X - partialTraceFirst ρx)) := by
+      traceNorm (partialTraceFirst σ - partialTraceFirst ρx) =
+          traceNorm ((partialTraceFirst σ - X) + (X - partialTraceFirst ρx)) := by
             rw [sub_add_sub_cancel]
-      _ ≤ rectangularTraceNorm (partialTraceFirst σ - X) +
-          rectangularTraceNorm (X - partialTraceFirst ρx) := rectangularTraceNorm_add_le _ _
+      _ ≤ traceNorm (partialTraceFirst σ - X) +
+          traceNorm (X - partialTraceFirst ρx) := traceNorm_add_le _ _
       _ ≤ 2 * η := by rw [hneg]; linarith [hσX]
 
 end BoundaryDensityMinimizer
@@ -159,14 +159,14 @@ theorem exists_boundary_density_minimizer_max_eigenvector
     (P HL : Matrix (a × s) (a × s) ℂ) (X : Matrix (s × b) (s × b) ℂ) (η : ℝ)
     (hne : Set.Nonempty {ρ : Matrix ((a × s) × b) ((a × s) × b) ℂ |
       ρ.PosSemidef ∧ ρ.trace = 1 ∧ (P ⊗ₖ (1 : Matrix b b ℂ)) * ρ = ρ ∧
-      rectangularTraceNorm (partialTraceFirst ρ - X) ≤ η}) :
+      traceNorm (partialTraceFirst ρ - X) ≤ η}) :
     ∃ (σ : Matrix ((a × s) × b) ((a × s) × b) ℂ)
       (u : EuclideanSpace ℂ ((a × s) × b)) (μ : ℝ),
       σ.PosSemidef ∧ σ.trace = 1 ∧ (P ⊗ₖ (1 : Matrix b b ℂ)) * σ = σ ∧
-      rectangularTraceNorm (partialTraceFirst σ - X) ≤ η ∧
+      traceNorm (partialTraceFirst σ - X) ≤ η ∧
       (∀ ρ : Matrix ((a × s) × b) ((a × s) × b) ℂ,
         ρ.PosSemidef → ρ.trace = 1 → (P ⊗ₖ (1 : Matrix b b ℂ)) * ρ = ρ →
-        rectangularTraceNorm (partialTraceFirst ρ - X) ≤ η →
+        traceNorm (partialTraceFirst ρ - X) ≤ η →
         (σ * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re ≤
           (ρ * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re) ∧
       ‖u‖ = 1 ∧ 0 < μ ∧ σ *ᵥ WithLp.ofLp u = (μ : ℂ) • WithLp.ofLp u ∧

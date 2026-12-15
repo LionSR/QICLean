@@ -25,17 +25,17 @@ The argument has three steps.
 * Normalization: `w = v / ⟨Ω|z⟩` obeys `‖w - Ω‖ ≤ η`, hence `w ≠ 0` and
   `‖w / ‖w‖ - Ω‖ ≤ 2η`; the phase of `⟨Ω|z⟩` transfers this to `v / ‖v‖`.
 
-The trace norm is `Matrix.rectangularTraceNorm` on the index type itself, so no enumeration
+The trace norm is `Matrix.traceNorm` on the index type itself, so no enumeration
 of `ι` is needed.
 
 ## Main results
 
-* `Matrix.sum_norm_sq_le_rectangularTraceNorm_sq`: the squared moduli of the entries sum to at
+* `Matrix.sum_norm_sq_le_traceNorm_sq`: the squared moduli of the entries sum to at
   most the squared trace norm.
 * `exists_ne_zero_norm_sq_le_of_sum`: selection of one index from two square sums.
 * `normalize_sub_le_two_mul`, `exists_phase_normalize_sub_le`: the normalization step in a
   complex normed space.
-* `Matrix.exists_column_ne_zero_of_rectangularTraceNorm_sub_pure_le`: the vector part of
+* `Matrix.exists_column_ne_zero_of_traceNorm_sub_pure_le`: the vector part of
   Lemma 8.1.
 
 ## References
@@ -56,19 +56,14 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- The squared moduli of all entries of a square matrix sum to at most the squared trace
 norm: `∑_z ‖E|z⟩‖² = ‖E‖₂² ≤ ‖E‖₁²`. Lemma 8.1 (`lem:columns`), `07-assembly.tex`,
 lines 80–85. -/
-theorem Matrix.sum_norm_sq_le_rectangularTraceNorm_sq (E : Matrix ι ι ℂ) :
-    ∑ z, ∑ x, ‖E x z‖ ^ 2 ≤ Matrix.rectangularTraceNorm E ^ 2 := by
-  set e := Fintype.equivFin ι
-  set B : Matrix (Fin (Fintype.card ι)) (Fin (Fintype.card ι)) ℂ := Matrix.reindex e e E
-  have hB : ‖B‖ ^ 2 = ∑ z, ∑ x, ‖E x z‖ ^ 2 := by
-    change ‖WithLp.toLp 2 fun i ↦ WithLp.toLp 2 fun j ↦ B i j‖ ^ 2 = _
-    simp only [PiLp.norm_sq_eq_of_L2, B, Matrix.reindex_apply, Matrix.submatrix_apply]
-    rw [Finset.sum_comm, ← e.sum_comp]
-    refine Finset.sum_congr rfl fun z _ ↦ ?_
-    rw [← e.sum_comp]
-    simp
-  rw [← hB, ← Matrix.rectangularTraceNorm_reindex e e E, Matrix.rectangularTraceNorm_square]
-  exact pow_le_pow_left₀ (norm_nonneg _) (Matrix.frobenius_norm_le_traceNorm B) 2
+theorem Matrix.sum_norm_sq_le_traceNorm_sq (E : Matrix ι ι ℂ) :
+    ∑ z, ∑ x, ‖E x z‖ ^ 2 ≤ Matrix.traceNorm E ^ 2 := by
+  have hE : ‖E‖ ^ 2 = ∑ z, ∑ x, ‖E x z‖ ^ 2 := by
+    change ‖WithLp.toLp 2 fun i ↦ WithLp.toLp 2 fun j ↦ E i j‖ ^ 2 = _
+    simp only [PiLp.norm_sq_eq_of_L2]
+    rw [Finset.sum_comm]
+  rw [← hE]
+  exact pow_le_pow_left₀ (norm_nonneg _) (Matrix.frobenius_norm_le_traceNorm E) 2
 
 end Frobenius
 
@@ -179,23 +174,23 @@ need be neither positive nor Hermitian.
 
 OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states* (September 24,
 2026), Lemma 8.1 (`lem:columns`), `07-assembly.tex`, lines 67–94. -/
-theorem Matrix.exists_column_ne_zero_of_rectangularTraceNorm_sub_pure_le
+theorem Matrix.exists_column_ne_zero_of_traceNorm_sub_pure_le
     (σ : Matrix ι ι ℂ) (Ω : EuclideanSpace ℂ ι) (hΩ : ‖Ω‖ = 1) {η : ℝ}
-    (hσ : Matrix.rectangularTraceNorm (σ - Matrix.vecMulVec (⇑Ω) (star ⇑Ω)) ≤ η)
+    (hσ : Matrix.traceNorm (σ - Matrix.vecMulVec (⇑Ω) (star ⇑Ω)) ≤ η)
     (hη : η < 1) :
     ∃ z : ι, Matrix.toEuclideanLin σ (EuclideanSpace.single z 1) ≠ 0 ∧ ∃ θ : ℝ,
       ‖((‖Matrix.toEuclideanLin σ (EuclideanSpace.single z 1)‖ : ℂ)⁻¹) •
           Matrix.toEuclideanLin σ (EuclideanSpace.single z 1) -
         Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * η := by
   set E : Matrix ι ι ℂ := σ - Matrix.vecMulVec (⇑Ω) (star ⇑Ω)
-  have hη0 : 0 ≤ η := (Matrix.rectangularTraceNorm_nonneg _).trans hσ
+  have hη0 : 0 ≤ η := (Matrix.traceNorm_nonneg _).trans hσ
   set f : ι → EuclideanSpace ℂ ι := fun z ↦ WithLp.toLp 2 fun x ↦ E x z
   set a : ι → ℂ := fun z ↦ star (Ω z)
   have hf : ∑ z, ‖f z‖ ^ 2 ≤ η ^ 2 := by
-    have h2 : Matrix.rectangularTraceNorm E ^ 2 ≤ η ^ 2 :=
-      pow_le_pow_left₀ (Matrix.rectangularTraceNorm_nonneg _) hσ 2
+    have h2 : Matrix.traceNorm E ^ 2 ≤ η ^ 2 :=
+      pow_le_pow_left₀ (Matrix.traceNorm_nonneg _) hσ 2
     simpa only [f, EuclideanSpace.norm_sq_eq] using
-      (Matrix.sum_norm_sq_le_rectangularTraceNorm_sq E).trans h2
+      (Matrix.sum_norm_sq_le_traceNorm_sq E).trans h2
   have ha : ∑ z, ‖a z‖ ^ 2 = 1 := by
     simp only [a, norm_star, ← EuclideanSpace.norm_sq_eq, hΩ, one_pow]
   obtain ⟨z, haz, hfz⟩ := exists_ne_zero_norm_sq_le_of_sum f a hf ha
@@ -209,15 +204,15 @@ theorem Matrix.exists_column_ne_zero_of_rectangularTraceNorm_sub_pure_le
 /-- **Lemma 8.1, vector part, for a family equal to the columns.** If `ψ z` is the column
 `σ|z⟩` for every `z`, then some `ψ z` is nonzero and within `2η` of `Ω` after normalization,
 up to a phase. Lemma 8.1 (`lem:columns`), `07-assembly.tex`, lines 67–94. -/
-theorem Matrix.exists_eq_column_ne_zero_of_rectangularTraceNorm_sub_pure_le
+theorem Matrix.exists_eq_column_ne_zero_of_traceNorm_sub_pure_le
     {σ : Matrix ι ι ℂ} (Ω : EuclideanSpace ℂ ι) (hΩ : ‖Ω‖ = 1) {η : ℝ}
-    (hσ : Matrix.rectangularTraceNorm (σ - Matrix.vecMulVec (⇑Ω) (star ⇑Ω)) ≤ η)
+    (hσ : Matrix.traceNorm (σ - Matrix.vecMulVec (⇑Ω) (star ⇑Ω)) ≤ η)
     (hη : η < 1) {ψ : ι → EuclideanSpace ℂ ι}
     (hψ : ∀ z, ψ z = Matrix.toEuclideanLin σ (EuclideanSpace.single z 1)) :
     ∃ z : ι, ψ z = Matrix.toEuclideanLin σ (EuclideanSpace.single z 1) ∧ ψ z ≠ 0 ∧
       ∃ θ : ℝ, ‖((‖ψ z‖ : ℂ)⁻¹) • ψ z - Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * η := by
   obtain ⟨z, hz, θ, hθ⟩ :=
-    Matrix.exists_column_ne_zero_of_rectangularTraceNorm_sub_pure_le σ Ω hΩ hσ hη
+    Matrix.exists_column_ne_zero_of_traceNorm_sub_pure_le σ Ω hΩ hσ hη
   rw [← hψ] at hz hθ
   exact ⟨z, hψ z, hz, θ, hθ⟩
 

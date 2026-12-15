@@ -192,7 +192,7 @@ open Classical in
 /-- The actual corrected-source trace error remains integrable on the global branch law.
 Source: Theorem 5.2, `eq:compression-one-choice`, `04-compression.tex:533--561`.
 No separate coefficient measurability or sampled norm bound is assumed. -/
-theorem integrable_rectangularTraceNorm_selectedBranchSourceError (k : ℕ) (S : Finset P)
+theorem integrable_traceNorm_selectedBranchSourceError (k : ℕ) (S : Finset P)
     (σ : (p : S) → B p)
     (lam : (p : S) → A p (σ p) → ℝ) (mu : (p : S) → C p (σ p) → ℝ)
     (tau : T → ℝ) (tau' : U → ℝ)
@@ -200,12 +200,12 @@ theorem integrable_rectangularTraceNorm_selectedBranchSourceError (k : ℕ) (S :
       (((p : S) → A p (σ p) × A p (σ p)) × T) ℂ)
     (htau : ∀ t, 0 ≤ tau t) (htau' : ∀ u, 0 ≤ tau' u)
     (htausum : ∑ t, tau t = 1) (htau'sum : ∑ u, tau' u = 1) :
-    Integrable (fun ω ↦ Matrix.rectangularTraceNorm
+    Integrable (fun ω ↦ Matrix.traceNorm
       (Matrix.halfWeightedBlockCombination tau tau' O
         (fun b ↦ selectedBranchDensityCoefficient k S σ lam mu b.1 b.2 ω)))
       (globalBranchLaw k A C) :=
   (measurePreserving_selectedBranchSamples k S σ).integrable_comp_of_integrable
-    (integrable_rectangularTraceNorm_gaussianSourceError k lam mu tau tau' O
+    (integrable_traceNorm_gaussianSourceError k lam mu tau tau' O
       htau htau' htausum htau'sum)
 
 open Classical in
@@ -213,7 +213,7 @@ open Classical in
 Source: Theorem 5.2, `eq:compression-one-choice`, `04-compression.tex:533--561`.
 The exponent is the number of corrected positions. Branch labels are fixed coordinates;
 all normalized supports may differ and include zero weights. The transpose is ordinary. -/
-theorem integral_rectangularTraceNorm_selectedBranchSourceError_le (k : ℕ) (hk : 0 < k)
+theorem integral_traceNorm_selectedBranchSourceError_le (k : ℕ) (hk : 0 < k)
     (S : Finset P) (σ : (p : S) → B p)
     (lam : (p : S) → A p (σ p) → ℝ) (mu : (p : S) → C p (σ p) → ℝ)
     (hlam : ∀ p a, 0 ≤ lam p a) (hmu : ∀ p c, 0 ≤ mu p c)
@@ -223,18 +223,18 @@ theorem integral_rectangularTraceNorm_selectedBranchSourceError_le (k : ℕ) (hk
       (((p : S) → A p (σ p) × A p (σ p)) × T) ℂ)
     (htau : ∀ t, 0 ≤ tau t) (htau' : ∀ u, 0 ≤ tau' u)
     (htausum : ∑ t, tau t = 1) (htau'sum : ∑ u, tau' u = 1) (hO : ‖O‖ ≤ 1) :
-    (∫ ω, Matrix.rectangularTraceNorm
+    (∫ ω, Matrix.traceNorm
       (Matrix.halfWeightedBlockCombination tau tau' O
         (fun b ↦ selectedBranchDensityCoefficient k S σ lam mu b.1 b.2 ω))
       ∂globalBranchLaw k A C) ≤ (k : ℝ) ^ (-(S.card : ℝ) / 2) := by
   simp only [selectedBranchDensityCoefficient]
   rw [integral_projection_of_integrable (measurePreserving_selectedBranchSamples k S σ)
-    (fun ω ↦ Matrix.rectangularTraceNorm (Matrix.halfWeightedBlockCombination tau tau' O
+    (fun ω ↦ Matrix.traceNorm (Matrix.halfWeightedBlockCombination tau tau' O
       (fun b ↦ independentDensityCoefficient k lam mu b.1 b.2 ω)))
-    (integrable_rectangularTraceNorm_gaussianSourceError k lam mu tau tau' O
+    (integrable_traceNorm_gaussianSourceError k lam mu tau tau' O
       htau htau' htausum htau'sum)]
   simpa only [Fintype.card_coe] using
-    integral_rectangularTraceNorm_gaussianSourceError_le k hk lam mu hlam hmu hlamsum hmusum
+    integral_traceNorm_gaussianSourceError_le k hk lam mu hlam hmu hlamsum hmusum
       tau tau' O htau htau' htausum htau'sum hO
 
 end QICLean.ComplexGaussian

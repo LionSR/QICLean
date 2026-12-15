@@ -26,28 +26,28 @@ variable {ι m n : Type*} [Fintype ι] [Fintype m] [Fintype n] [DecidableEq n]
 
 /-- Subtracting the uniform mean from a family of matrices increases its
 sum of nuclear norms by at most twice one minus the reciprocal cardinality. -/
-theorem sum_rectangularTraceNorm_sub_mean_le [Nonempty ι]
+theorem sum_traceNorm_sub_mean_le [Nonempty ι]
     (H : ι → Matrix m n ℂ) :
-    (∑ i, rectangularTraceNorm
+    (∑ i, traceNorm
       (H i - ((Fintype.card ι : ℝ)⁻¹ : ℂ) • ∑ j, H j)) ≤
-      (2 * (1 - (Fintype.card ι : ℝ)⁻¹)) * ∑ i, rectangularTraceNorm (H i) := by
+      (2 * (1 - (Fintype.card ι : ℝ)⁻¹)) * ∑ i, traceNorm (H i) := by
   classical
   let d : ℝ := Fintype.card ι
   have hd : 0 < d := by
     change (0 : ℝ) < (Fintype.card ι : ℝ)
     exact_mod_cast (Fintype.card_pos (α := ι))
-  let t (i : ι) := rectangularTraceNorm (H i)
+  let t (i : ι) := traceNorm (H i)
   have hpoint (i : ι) :
-      rectangularTraceNorm (H i - (d⁻¹ : ℂ) • ∑ j, H j) ≤
+      traceNorm (H i - (d⁻¹ : ℂ) • ∑ j, H j) ≤
         d⁻¹ * (d * t i + ∑ j, t j - 2 * t i) := by
     have hmean : H i - (d⁻¹ : ℂ) • ∑ j, H j = (d⁻¹ : ℂ) • ∑ j, (H i - H j) := by
       have hscale : (d⁻¹ : ℂ) * (Fintype.card ι : ℂ) = 1 := by
         exact_mod_cast inv_mul_cancel₀ hd.ne'
       rw [sum_sub_distrib, sum_const, card_univ, smul_sub, ← Nat.cast_smul_eq_nsmul ℂ,
         smul_smul, hscale, one_smul]
-    rw [hmean, rectangularTraceNorm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg hd.le]
+    rw [hmean, traceNorm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg hd.le]
     apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr hd.le)
-    refine (rectangularTraceNorm_sum_le univ _).trans ?_
+    refine (traceNorm_sum_le univ _).trans ?_
     calc
       _ ≤ ∑ j, (t i + t j - if j = i then 2 * t i else 0) := by
         apply sum_le_sum
@@ -56,12 +56,12 @@ theorem sum_rectangularTraceNorm_sub_mean_le [Nonempty ι]
         · subst j
           simp [two_mul]
         · rw [ite_eq_right hij, sub_zero, sub_eq_add_neg]
-          have hneg : rectangularTraceNorm (-H j) = t j := by
-            rw [← neg_one_smul ℂ, rectangularTraceNorm_smul, norm_neg, norm_one, one_mul]
-          simpa only [hneg, t] using rectangularTraceNorm_add_le (H i) (-H j)
+          have hneg : traceNorm (-H j) = t j := by
+            rw [← neg_one_smul ℂ, traceNorm_smul, norm_neg, norm_one, one_mul]
+          simpa only [hneg, t] using traceNorm_add_le (H i) (-H j)
       _ = _ := by
         simp [sum_sub_distrib, sum_add_distrib, d]
-  change (∑ i, rectangularTraceNorm (H i - (d⁻¹ : ℂ) • ∑ j, H j)) ≤
+  change (∑ i, traceNorm (H i - (d⁻¹ : ℂ) • ∑ j, H j)) ≤
     (2 * (1 - d⁻¹)) * ∑ i, t i
   refine (sum_le_sum fun i _ ↦ hpoint i).trans_eq ?_
   rw [← mul_sum, sum_sub_distrib, sum_add_distrib, ← mul_sum, ← mul_sum, sum_const, card_univ]
@@ -102,18 +102,18 @@ theorem clipNormalize_is_probability {p : ι → ℝ} (hp : ∑ i, p i = 1) :
 /-- For positive blocks and a positive common reference matrix, clipping
 and normalization of a trace-one center cannot increase the sum of errors.
 The blocks need not sum to the common reference for this step. -/
-theorem sum_rectangularTraceNorm_sub_clipNormalize_le
+theorem sum_traceNorm_sub_clipNormalize_le
     {p : ι → ℝ} (hp : ∑ i, p i = 1) {A : ι → Matrix n n ℂ}
     (hA : ∀ i, (A i).PosSemidef) {R : Matrix n n ℂ} (hR : R.PosSemidef) :
-    (∑ i, rectangularTraceNorm (A i - (clipNormalize p i : ℂ) • R)) ≤
-      ∑ i, rectangularTraceNorm (A i - (p i : ℂ) • R) := by
+    (∑ i, traceNorm (A i - (clipNormalize p i : ℂ) • R)) ≤
+      ∑ i, traceNorm (A i - (p i : ℂ) • R) := by
   have hs := one_le_positive_mass hp
-  have hr := rectangularTraceNorm_eq_re_trace_of_posSemidef hR
+  have hr := traceNorm_eq_re_trace_of_posSemidef hR
   let q := clipNormalize p
   have hq : ∑ i, q i = 1 := (clipNormalize_is_probability hp).2
-  change (∑ i, rectangularTraceNorm (A i - (q i : ℂ) • R)) ≤ _
+  change (∑ i, traceNorm (A i - (q i : ℂ) • R)) ≤ _
   calc
-    _ ≤ ∑ i, (rectangularTraceNorm (A i - (p i : ℂ) • R) + (p i - q i) * R.trace.re) := by
+    _ ≤ ∑ i, (traceNorm (A i - (p i : ℂ) • R) + (p i - q i) * R.trace.re) := by
       refine sum_le_sum fun i _ ↦ ?_
       by_cases hi : 0 ≤ p i
       · have hqi : q i ≤ p i := by
@@ -125,8 +125,8 @@ theorem sum_rectangularTraceNorm_sub_clipNormalize_le
           rw [sub_smul]
           abel
         rw [heq]
-        exact (rectangularTraceNorm_add_le _ _).trans_eq (by
-          rw [rectangularTraceNorm_smul, Complex.norm_real,
+        exact (traceNorm_add_le _ _).trans_eq (by
+          rw [traceNorm_smul, Complex.norm_real,
             Real.norm_of_nonneg (sub_nonneg.mpr hqi), hr])
       · have hqi : q i = 0 := by simp [q, clipNormalize, max_eq_left (le_of_not_ge hi)]
         have hAi : (A i - (p i : ℂ) • R).PosSemidef := by
@@ -138,8 +138,8 @@ theorem sum_rectangularTraceNorm_sub_clipNormalize_le
           rw [sub_eq_add_neg, ← neg_smul, ← Complex.ofReal_neg, ← hsmul]
           exact hps
         rw [hqi, Complex.ofReal_zero, zero_smul, sub_zero,
-          rectangularTraceNorm_eq_re_trace_of_posSemidef (hA i),
-          rectangularTraceNorm_eq_re_trace_of_posSemidef hAi]
+          traceNorm_eq_re_trace_of_posSemidef (hA i),
+          traceNorm_eq_re_trace_of_posSemidef hAi]
         simp only [Matrix.trace_sub, Matrix.trace_smul, Complex.sub_re, smul_eq_mul,
           Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
         linarith
@@ -159,14 +159,14 @@ theorem simplexTraceRepair_is_probability [Nonempty ι] (p : ι → ℝ) :
 /-- The deterministic probability center simultaneously repairs any family of
 positive blocks with their common marginal, at a cost of at most
 `2(1 - 1/n)` times the error of the original real center. -/
-theorem sum_rectangularTraceNorm_sub_simplexTraceRepair_le [Nonempty ι]
+theorem sum_traceNorm_sub_simplexTraceRepair_le [Nonempty ι]
     (p : ι → ℝ) {R : Matrix n n ℂ} (hR : R.PosSemidef)
     (A : ι → Matrix n n ℂ) (hA : ∀ i, (A i).PosSemidef) (htotal : (∑ i, A i) = R) :
-    (∑ i, rectangularTraceNorm (A i - (simplexTraceRepair p i : ℂ) • R)) ≤
-      (2 * (1 - (Fintype.card ι : ℝ)⁻¹)) * ∑ i, rectangularTraceNorm (A i - (p i : ℂ) • R) := by
+    (∑ i, traceNorm (A i - (simplexTraceRepair p i : ℂ) • R)) ≤
+      (2 * (1 - (Fintype.card ι : ℝ)⁻¹)) * ∑ i, traceNorm (A i - (p i : ℂ) • R) := by
   let p' := uniformMassCorrection p
   have hp' : ∑ i, p' i = 1 := sum_uniformMassCorrection p
-  refine (sum_rectangularTraceNorm_sub_clipNormalize_le hp' hA hR).trans ?_
+  refine (sum_traceNorm_sub_clipNormalize_le hp' hA hR).trans ?_
   let H (i : ι) := A i - (p i : ℂ) • R
   have hsum : (∑ i, H i) = ((1 - ∑ i, p i : ℝ) : ℂ) • R := by
     simp only [H, sum_sub_distrib, ← sum_smul, ← Complex.ofReal_sum, htotal, Complex.ofReal_sub,
@@ -178,7 +178,7 @@ theorem sum_rectangularTraceNorm_sub_simplexTraceRepair_le [Nonempty ι]
       Complex.ofReal_inv, add_smul, H]
     rw [mul_comm ((Fintype.card ι : ℝ) : ℂ)⁻¹]
     abel
-  simpa only [← hid, H] using sum_rectangularTraceNorm_sub_mean_le H
+  simpa only [← hid, H] using sum_traceNorm_sub_mean_le H
 
 /-- For any probability center, concentrating a positive marginal in a
 least-weighted slot gives an error at least the universal repair factor
@@ -187,9 +187,9 @@ theorem exists_pure_slot_trace_repair_lower_bound [Nonempty ι]
     {q : ι → ℝ} (hq : ∀ i, 0 ≤ q i) (hs : ∑ i, q i = 1)
     {R : Matrix n n ℂ} (hR : R.PosSemidef) :
     ∃ A : ι → Matrix n n ℂ, (∀ i, (A i).PosSemidef) ∧ (∑ i, A i) = R ∧
-      (∑ i, rectangularTraceNorm (A i)) = rectangularTraceNorm R ∧
-      (2 * (1 - (Fintype.card ι : ℝ)⁻¹)) * rectangularTraceNorm R ≤
-        ∑ i, rectangularTraceNorm (A i - (q i : ℂ) • R) := by
+      (∑ i, traceNorm (A i)) = traceNorm R ∧
+      (2 * (1 - (Fintype.card ι : ℝ)⁻¹)) * traceNorm R ≤
+        ∑ i, traceNorm (A i - (q i : ℂ) • R) := by
   classical
   have hd : (Fintype.card ι : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   have hi : ∃ i, q i ≤ (Fintype.card ι : ℝ)⁻¹ := by
@@ -202,25 +202,25 @@ theorem exists_pure_slot_trace_repair_lower_bound [Nonempty ι]
     intro j
     by_cases h : j = i <;> simp [A, h, hR, PosSemidef.zero]
   have hsum : ∑ j, A j = R := by simp [A]
-  have hnorm : (∑ j, rectangularTraceNorm (A j)) = rectangularTraceNorm R := by
-    simp only [A, apply_ite, rectangularTraceNorm_zero, sum_ite_eq', mem_univ, ite_true]
+  have hnorm : (∑ j, traceNorm (A j)) = traceNorm R := by
+    simp only [A, apply_ite, traceNorm_zero, sum_ite_eq', mem_univ, ite_true]
   refine ⟨A, hAi, hsum, hnorm, ?_⟩
   have hqi : q i ≤ 1 := hs ▸ single_le_sum (fun j _ ↦ hq j) (mem_univ i)
-  have heq (j : ι) : rectangularTraceNorm (A j - (q j : ℂ) • R) =
-      (q j + if j = i then 1 - 2 * q i else 0) * rectangularTraceNorm R := by
+  have heq (j : ι) : traceNorm (A j - (q j : ℂ) • R) =
+      (q j + if j = i then 1 - 2 * q i else 0) * traceNorm R := by
     by_cases h : j = i
     · subst j
       have hh : A i - (q i : ℂ) • R = ((1 - q i : ℝ) : ℂ) • R := by
         simp [A, Complex.ofReal_sub, sub_smul]
-      rw [hh, rectangularTraceNorm_smul, Complex.norm_real,
+      rw [hh, traceNorm_smul, Complex.norm_real,
         Real.norm_of_nonneg (sub_nonneg.mpr hqi), ite_eq_left rfl]
       ring
-    · rw [show A j = 0 by simp [A, h], zero_sub, ← neg_smul, rectangularTraceNorm_smul,
+    · rw [show A j = 0 by simp [A, h], zero_sub, ← neg_smul, traceNorm_smul,
         norm_neg, Complex.norm_real, Real.norm_of_nonneg (hq j), ite_eq_right h, add_zero]
   simp_rw [heq]
   rw [← sum_mul, sum_add_distrib, hs]
   simp only [sum_ite_eq', mem_univ, ite_true]
-  apply mul_le_mul_of_nonneg_right _ (rectangularTraceNorm_nonneg R)
+  apply mul_le_mul_of_nonneg_right _ (traceNorm_nonneg R)
   linarith
 
 end Matrix

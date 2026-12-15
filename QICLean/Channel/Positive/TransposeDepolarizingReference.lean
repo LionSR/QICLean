@@ -73,8 +73,8 @@ private theorem tensorMapId_combo {r : ℕ} (a b : ℂ) (S T : Mat d →ₗ[ℂ]
 
 private theorem endpoint_reference_difference_le_two (hd : 2 ≤ d) {r : ℕ}
     (ρ : BiMat d r) (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
-    rectangularTraceNorm (tensorMapId T₊ ρ - tensorMapId T₋ ρ) ≤ 2 ∧
-    rectangularTraceNorm (tensorMapId T₋ ρ - tensorMapId T₊ ρ) ≤ 2 := by
+    traceNorm (tensorMapId T₊ ρ - tensorMapId T₋ ρ) ≤ 2 ∧
+    traceNorm (tensorMapId T₋ ρ - tensorMapId T₊ ρ) ≤ 2 := by
   have : NeZero d := ⟨by omega⟩
   have hp := tensorMapIdLM_isKrausCPTP (δ := Fin r)
     (symmetricTransposeDepolarizing_isKrausCPTP (d := d))
@@ -82,9 +82,9 @@ private theorem endpoint_reference_difference_le_two (hd : 2 ≤ d) {r : ℕ}
     (antisymmetricTransposeDepolarizing_isKrausCPTP hd)
   have htPlus := (hp.trace_map ρ).trans htr
   have htMinus := (hm.trace_map ρ).trans htr
-  exact ⟨rectangularTraceNorm_sub_le_two_of_density (hp.map_posSemidef hρ) (hm.map_posSemidef hρ)
+  exact ⟨traceNorm_sub_le_two_of_posSemidef (hp.map_posSemidef hρ) (hm.map_posSemidef hρ)
       htPlus htMinus,
-    rectangularTraceNorm_sub_le_two_of_density (hm.map_posSemidef hρ) (hp.map_posSemidef hρ)
+    traceNorm_sub_le_two_of_posSemidef (hm.map_posSemidef hρ) (hp.map_posSemidef hρ)
       htMinus htPlus⟩
 
 private theorem endpoint_weights (hd : 2 ≤ d) :
@@ -102,8 +102,8 @@ private theorem endpoint_weights (hd : 2 ≤ d) :
 hold on every bipartite density input, with any finite reference dimension. -/
 theorem transposeDepolarizing_reference_replacement_upper (hd : 2 ≤ d) {r : ℕ}
     (ρ : BiMat d r) (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
-    rectangularTraceNorm (tensorMapId T₊ ρ - tensorMapId D₀ ρ) ≤ 1 - 1 / (d : ℝ) ∧
-    rectangularTraceNorm (tensorMapId T₋ ρ - tensorMapId D₀ ρ) ≤ 1 + 1 / (d : ℝ) := by
+    traceNorm (tensorMapId T₊ ρ - tensorMapId D₀ ρ) ≤ 1 - 1 / (d : ℝ) ∧
+    traceNorm (tensorMapId T₋ ρ - tensorMapId D₀ ρ) ≤ 1 + 1 / (d : ℝ) := by
   obtain ⟨hp, hm, hp₂, hm₂⟩ := endpoint_weights hd
   obtain ⟨hplus, hminus⟩ := endpoint_reference_difference_le_two hd ρ hρ htr
   rw [tracePrepareMap_maximallyMixed_eq_transposeDepolarizing_combo hd, tensorMapId_combo]
@@ -118,10 +118,10 @@ theorem transposeDepolarizing_reference_replacement_upper (hd : 2 ≤ d) {r : �
     push_cast
     module
   constructor
-  · rw [ePlus, rectangularTraceNorm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hm,
+  · rw [ePlus, traceNorm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hm,
       ← hm₂, mul_comm 2 (1 - p)]
     exact mul_le_mul_of_nonneg_left hplus hm
-  · rw [eMinus, rectangularTraceNorm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp,
+  · rw [eMinus, traceNorm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp,
       ← hp₂, mul_comm 2 p]
     exact mul_le_mul_of_nonneg_left hminus hp
 
@@ -132,11 +132,11 @@ private theorem swapExpectation_sub (A B : BiMat d d) :
     swapExpectation (A - B) = swapExpectation A - swapExpectation B := by
   simp [swapExpectation, mul_sub, trace_sub]
 
-private theorem abs_swapExpectation_le_rectangularTraceNorm {A : BiMat d d}
-    (hA : A.IsHermitian) : |swapExpectation A| ≤ rectangularTraceNorm A := by
+private theorem abs_swapExpectation_le_traceNorm {A : BiMat d d}
+    (hA : A.IsHermitian) : |swapExpectation A| ≤ traceNorm A := by
   apply (Complex.abs_re_le_norm _).trans
   rw [trace_mul_comm]
-  simpa only [hA.eq] using norm_trace_conjTranspose_mul_le_rectangularTraceNorm A
+  simpa only [hA.eq] using norm_trace_conjTranspose_mul_le_traceNorm A
     (swapMatrix d) (l2_opNorm_unitary_le_one swapMatrix_mem_unitaryGroup)
 
 private theorem swapExpectation_replacement_choi (σ : Mat d) (hσ : σ.trace = 1) :
@@ -189,9 +189,9 @@ private theorem swapExpectation_antisymmetric_choi (hd : 2 ≤ d) :
 claimed distance from every replacement state, not just the mixed one. -/
 theorem transposeDepolarizing_reference_replacement_lower (hd : 2 ≤ d)
     (σ : Mat d) (hσ : σ ∈ densityMatrices d) :
-    1 - 1 / (d : ℝ) ≤ rectangularTraceNorm (tensorMapId T₊ (omegaProj d) -
+    1 - 1 / (d : ℝ) ≤ traceNorm (tensorMapId T₊ (omegaProj d) -
       tensorMapId (tracePrepareMap (α := Fin d) σ) (omegaProj d)) ∧
-    1 + 1 / (d : ℝ) ≤ rectangularTraceNorm (tensorMapId T₋ (omegaProj d) -
+    1 + 1 / (d : ℝ) ≤ traceNorm (tensorMapId T₋ (omegaProj d) -
       tensorMapId (tracePrepareMap (α := Fin d) σ) (omegaProj d)) := by
   have : NeZero d := ⟨by omega⟩
   let C := ChoiRectangular.choiMatrix (tracePrepareMap (α := Fin d) σ)
@@ -206,14 +206,14 @@ theorem transposeDepolarizing_reference_replacement_lower (hd : 2 ≤ d)
     symmetricTransposeDepolarizing_isKrausCPTP).1.isHermitian
   have hm := (choi_endpoint_density T₋ (by omega)
     (antisymmetricTransposeDepolarizing_isKrausCPTP hd)).1.isHermitian
-  change _ ≤ rectangularTraceNorm (ChoiRectangular.choiMatrix T₊ - C) ∧
-    _ ≤ rectangularTraceNorm (ChoiRectangular.choiMatrix T₋ - C)
+  change _ ≤ traceNorm (ChoiRectangular.choiMatrix T₊ - C) ∧
+    _ ≤ traceNorm (ChoiRectangular.choiMatrix T₋ - C)
   constructor
-  · have h := abs_swapExpectation_le_rectangularTraceNorm (hp.sub hC)
+  · have h := abs_swapExpectation_le_traceNorm (hp.sub hC)
     rw [swapExpectation_sub, swapExpectation_symmetric_choi hd, show swapExpectation C = _ from hσF]
       at h
     exact (le_abs_self _).trans h
-  · have h := abs_swapExpectation_le_rectangularTraceNorm (hm.sub hC)
+  · have h := abs_swapExpectation_le_traceNorm (hm.sub hC)
     rw [swapExpectation_sub, swapExpectation_antisymmetric_choi hd,
       show swapExpectation C = _ from hσF] at h
     linarith [(neg_le_abs (-1 - 1 / (d : ℝ))).trans h]
@@ -222,7 +222,7 @@ theorem transposeDepolarizing_reference_replacement_lower (hd : 2 ≤ d)
 state achieves that bound on all density inputs with any finite reference. -/
 def IsReferenceReplacementBound (T : Mat d →ₗ[ℂ] Mat d) (c : ℝ) : Prop :=
   ∃ σ ∈ densityMatrices d, ∀ (r : ℕ) (ρ : BiMat d r), ρ.PosSemidef → ρ.trace = 1 →
-    rectangularTraceNorm (tensorMapId T ρ - tensorMapId (tracePrepareMap (α := Fin d) σ) ρ) ≤ c
+    traceNorm (tensorMapId T ρ - tensorMapId (tracePrepareMap (α := Fin d) σ) ρ) ≤ c
 
 /-- The exact optimal replacement bounds, in trace-norm units. The lower
 bound uses only a reference of dimension `d`; the upper bound works for

@@ -134,14 +134,4 @@ theorem IsHermitian.sum_descEigenvalue_tail_le_add_half_traceNorm
   simpa only [Fintype.card_fin, traceDistance_eq_traceNorm] using
     hρ.sum_descEigenvalue_tail_le_add_traceDistance hσ htrace k
 
-/-- Trace distance is half the full nuclear norm, independently of coordinates. -/
-theorem traceDistance_eq_rectangularTraceNorm
-    {ι : Type*} [Fintype ι] [DecidableEq ι] {ρ σ : Matrix ι ι ℂ}
-    (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) :
-    traceDistance ρ σ = rectangularTraceNorm (ρ - σ) / 2 := by
-  have h := traceDistance_submatrix_equiv (Fintype.equivFin ι).symm hρ hσ
-  rw [← h, traceDistance_eq_traceNorm, ← rectangularTraceNorm_square]
-  exact congrArg (fun x : ℝ ↦ x / 2)
-    (rectangularTraceNorm_reindex (Fintype.equivFin ι) (Fintype.equivFin ι) (ρ - σ))
-
 end Matrix
