@@ -149,11 +149,6 @@ theorem conditionalEntropy_eq_re_trace_cfc (ρ : Matrix (m × n) (m × n) ℂ)
     vonNeumannEntropy_eq_re_trace_cfc]
 
 omit [DecidableEq m] [DecidableEq n] [Fintype n] in
-theorem partialTraceLeft_real_smul (t : ℝ) (X : Matrix (m × n) (m × n) ℂ) :
-    partialTraceLeft (t • X) = t • partialTraceLeft X := by
-  ext; simp [Finset.smul_sum]
-
-omit [DecidableEq m] [DecidableEq n] [Fintype n] in
 theorem partialTraceLeft_sum {ι : Type*} (s : Finset ι) (X : ι → Matrix (m × n) (m × n) ℂ) :
     partialTraceLeft (∑ j ∈ s, X j) = ∑ j ∈ s, partialTraceLeft (X j) := by
   ext; simp only [partialTraceLeft_apply, Matrix.sum_apply]; exact Finset.sum_comm

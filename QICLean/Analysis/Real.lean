@@ -27,7 +27,6 @@ import QICLean.Analysis.Real.ChebyshevFilter
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Analysis.Real.CycleLaplacianFourier
 import QICLean.Analysis.Real.Dirichlet
-import QICLean.Analysis.Real.EnergyWeightedPowerDecay
 import QICLean.Analysis.Real.EulerAngles
 import QICLean.Analysis.Real.ExcitationSubsetCounts
 import QICLean.Analysis.Real.ExplicitThresholds

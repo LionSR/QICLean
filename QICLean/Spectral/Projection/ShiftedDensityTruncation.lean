@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Analysis.Logarithm.LogCompression
 
 /-!
 # Spectral truncation of shifted positive powers
@@ -316,6 +317,37 @@ theorem PosSemidef.spectralCutoff_mass_ge (hA : A.PosSemidef) {b : ℝ} (hb : 0 
       (cfc (fun t : ℝ ↦ if t ≤ b then 1 else 0) A *ᵥ v)).re ≤
       (star v ⬝ᵥ (A *ᵥ v)).re / b := (le_div_iff₀ hb).mpr (by nlinarith)
   linarith
+
+/-- The closed nonnegative spectral projection of a positive matrix is the
+identity, including a nontrivial kernel and empty coordinate sets. Auxiliary
+spectral fact for OpenAI, `07-comparators.tex`, lines 515–522. -/
+theorem PosSemidef.spectralProjectionGE_zero
+    {n : Type*} [Fintype n] [DecidableEq n] {B : Matrix n n ℂ} (hB : B.PosSemidef) :
+    spectralProjectionGE B 0 = 1 := by
+  rw [spectralProjectionGE]
+  calc cfc (fun t : ℝ => if 0 ≤ t then 1 else 0) B = cfc (fun _ : ℝ => 1) B := by
+        apply cfc_congr
+        intro x hx
+        rw [hB.isHermitian.spectrum_real_eq_range_eigenvalues] at hx
+        obtain ⟨i, rfl⟩ := hx
+        simp [hB.eigenvalues_nonneg i]
+    _ = 1 := by rw [cfc_const (1 : ℝ) B hB.isHermitian.isSelfAdjoint]; simp
+
+/-- A Hermitian left action intertwined with a positive right action has only
+nonnegative spectrum on the intertwiner's range. The intertwiner may be
+rectangular, noninjective or zero. Auxiliary spectral fact for OpenAI,
+`07-comparators.tex`, lines 515–522; a physical application must derive the
+intertwining identity from its actual label actions. -/
+theorem spectralProjectionGE_zero_mul_of_intertwine
+    {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
+    {A : Matrix m m ℂ} {B : Matrix n n ℂ} (hA : A.IsHermitian)
+    (hB : B.PosSemidef) (V : Matrix m n ℂ) (hV : A * V = V * B) :
+    spectralProjectionGE A 0 * V = V := by
+  classical
+  have h := ConditionalMovement.QuantumSSA.cfc_intertwine hA hB.isHermitian V hV
+    (fun t : ℝ => if 0 ≤ t then 1 else 0)
+  change spectralProjectionGE A 0 * V = V * spectralProjectionGE B 0 at h
+  simpa [hB.spectralProjectionGE_zero] using h
 
 end Matrix
 end

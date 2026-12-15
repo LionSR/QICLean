@@ -8,7 +8,7 @@ import QICLean.Analysis.OperatorMean.FiniteTree
 import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
 import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
 import Mathlib.Data.List.Forall2
-import QICLean.ManyBody.Replica.Metric.CutoffNorm
+import QICLean.ManyBody.Replica.Metric.Similarity
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import Mathlib.Algebra.BigOperators.Group.List.Lemmas
 import QICLean.Analysis.OperatorMean.MeanTreeUniformExpectation

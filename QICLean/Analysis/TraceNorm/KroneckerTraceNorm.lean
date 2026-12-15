@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
@@ -23,24 +24,13 @@ namespace Matrix
 
 variable {m n p q : Type*} [Fintype m] [Fintype n] [Fintype p] [Fintype q]
 
-open Classical in
-/-- Positive square roots commute with binary Kronecker products. -/
-theorem sqrt_kronecker {A : Matrix n n ℂ} {B : Matrix q q ℂ}
-    (hA : A.PosSemidef) (hB : B.PosSemidef) :
-    CFC.sqrt (A ⊗ₖ B) = CFC.sqrt A ⊗ₖ CFC.sqrt B := by
-  apply CFC.sqrt_unique
-  · rw [← mul_kronecker_mul, CFC.sqrt_mul_sqrt_self A hA.nonneg,
-      CFC.sqrt_mul_sqrt_self B hB.nonneg]
-  · exact ((nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg A)).kronecker
-      (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg B))).nonneg
-
 /-- Trace norms multiply under Kronecker products of arbitrary rectangular matrices. -/
 theorem traceNorm_kronecker [DecidableEq n] [DecidableEq q]
     (A : Matrix m n ℂ) (B : Matrix p q ℂ) :
     traceNorm (A ⊗ₖ B) = traceNorm A * traceNorm B := by
   rw [traceNorm_eq_re_trace_sqrt_gram,
     conjTranspose_kronecker, ← mul_kronecker_mul,
-    sqrt_kronecker (posSemidef_conjTranspose_mul_self A)
+    (posSemidef_conjTranspose_mul_self A).sqrt_kronecker
       (posSemidef_conjTranspose_mul_self B), trace_kronecker,
     traceNorm_eq_re_trace_sqrt_gram A,
     traceNorm_eq_re_trace_sqrt_gram B, Complex.mul_re]

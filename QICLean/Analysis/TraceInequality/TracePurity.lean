@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
-import QICLean.Analysis.Order.HermitianTracePower
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Analysis.Projection.PosSemidefSupport
 

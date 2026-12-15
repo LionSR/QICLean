@@ -7,7 +7,7 @@ import QICLean.Representation.YoungSubgroup.GroupedCopies
 import QICLean.Representation.Permutation.MergeExponential
 import QICLean.ManyBody.Replica.Metric.Similarity
 import QICLean.Representation.Permutation.TrivialLabel
-import QICLean.Spectral.Projection.ProjectionIntertwiner
+import QICLean.Spectral.Projection.ShiftedDensityTruncation
 
 /-!
 # Signed subgroup labels on the simultaneous symmetric subspace

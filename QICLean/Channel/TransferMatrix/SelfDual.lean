@@ -187,21 +187,6 @@ theorem traceAdjointMap_of_kraus {r : ℕ} (K : Fin r → Matrix (Fin D) (Fin D)
     simp [Matrix.mul_assoc]
   rw [hleft, hright, Matrix.trace_mul_comm]
 
-/-- A map with a Kraus representation preserves Hermiticity. -/
-theorem map_conjTranspose_of_kraus {r : ℕ} (K : Fin r → Matrix (Fin D) (Fin D) ℂ)
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (hK : ∀ X, T X = ∑ i : Fin r, K i * X * (K i)ᴴ)
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    T Xᴴ = (T X)ᴴ := by
-  simp [hK, Matrix.conjTranspose_sum, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-
-/-- A completely positive map preserves Hermiticity. -/
-theorem IsCPMap.map_conjTranspose
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsCPMap T) (X : Matrix (Fin D) (Fin D) ℂ) : T Xᴴ = (T X)ᴴ := by
-  obtain ⟨r, K, hK⟩ := hT
-  exact map_conjTranspose_of_kraus K T hK X
-
 /-- **Wolf Proposition 2.6, direction \(1 \to 3\)**: a map with the two Kraus
 representations \(T(X) = \sum_j K_j X K_j^\dagger\) and
 \(T(X) = \sum_j K_j^\dagger X K_j\) is written as
@@ -316,6 +301,13 @@ theorem exists_hermitian_kraus_of_self_dual {r : ℕ}
 
 /-! ### The self-dual channel proposition -/
 
+private theorem map_conjTranspose_of_isCPMap
+    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+    (hT : IsCPMap T) (X : Matrix (Fin D) (Fin D) ℂ) : T Xᴴ = (T X)ᴴ := by
+  obtain ⟨r, K, hK⟩ := hT
+  rw [hK, hK]
+  simp [Matrix.conjTranspose_sum, Matrix.conjTranspose_mul, Matrix.mul_assoc]
+
 /-- **Wolf Proposition 2.6 (self-dual channels)**: for a completely positive map
 $T : M_d(\mathbb C) \to M_d(\mathbb C)$ the following are equivalent.
 
@@ -337,7 +329,7 @@ theorem self_dual_tfae {ι : Type*} [Finite ι] [DecidableEq ι]
         (∀ j, (K j)ᴴ = K j) ∧ ∀ X, T X = ∑ j : Fin r, K j * X * (K j)ᴴ
     ] := by
   tfae_have h21 : 2 ↔ 1 :=
-    transferMatrixOfBasis_isHermitian_iff hσ hT.map_conjTranspose
+    transferMatrixOfBasis_isHermitian_iff hσ (map_conjTranspose_of_isCPMap hT)
   tfae_have h31 : 3 → 1 := by
     rintro ⟨r, K, hherm, hK⟩
     refine LinearMap.ext fun X => ?_
@@ -377,5 +369,5 @@ theorem transferMatrix_isHermitian_iff_traceAdjointMap_eq_self
     (hT : IsCPMap T) :
     (transferMatrix T).IsHermitian ↔ Matrix.traceAdjointMap T = T := by
   change (transferMatrix T)ᴴ = transferMatrix T ↔ _
-  rw [transferMatrix_conjTranspose_eq_traceAdjointMap T hT.map_conjTranspose]
+  rw [transferMatrix_conjTranspose_eq_traceAdjointMap T (map_conjTranspose_of_isCPMap hT)]
   exact ⟨fun h => transferMatrix_injective h, fun h => by rw [h]⟩

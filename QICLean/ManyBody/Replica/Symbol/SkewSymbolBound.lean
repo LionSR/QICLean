@@ -6,7 +6,7 @@ Authors: QICLean contributors
 import QICLean.ManyBody.Entropy.Cut.RegionSplit
 import QICLean.Entropy.Conditional.SkewPhase
 import QICLean.ManyBody.Replica.Symbol.MarkedSimilaritySymbol
-import QICLean.Entropy.VonNeumann.EntropyContinuity
+import QICLean.Entropy.VonNeumann.EntropySubadditivity
 
 /-!
 # The skew bound of Lemma 6.4
