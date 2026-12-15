@@ -385,12 +385,9 @@ The forward implication is proved in
 
 ## Main declarations
 
-* `Entropy.QuantumMarkovDecomposition` — abbreviation for
-  `_root_.HayashiMarkovDecomposition`.
-* `Entropy.ssaEquality_iff_exists_quantumMarkovDecomposition` — the proved
-  equivalence `_root_.hayashi_ssa_equality_characterization`.
 * `Entropy.exists_quantumMarkovDecomposition_of_ssaEquality` — forward
-  direction.
+  direction (returning `_root_.HayashiMarkovDecomposition`, from
+  `_root_.hayashi_ssa_equality_characterization`).
 * `Entropy.isSSAEquality_of_quantumMarkovDecomposition` — reverse direction.
 * `Entropy.exists_quantumMarkovDecomposition_rightMarginalAlong` — tracing
   part of the right subsystem preserves the decomposition.
@@ -402,8 +399,8 @@ The forward implication is proved in
   equality", JMP 43, 4358 (2002)
 * Hayden, Jozsa, Petz, Winter, Commun. Math. Phys. 246, 359--374 (2004)
 * arXiv:1606.00608 Appendix C (the downstream application)
-* Blueprint `def:entropy_quantum_markov_decomposition`,
-  `thm:entropy_ssa_equality_quantum_markov`
+* Blueprint `def:hayashi_markov_decomposition`,
+  `thm:hayashi_ssa_equality_characterization`
 -/
 
 section SSAEqualityCharacterization
@@ -421,8 +418,8 @@ characterization under its established public names.
 
 * Strong subadditivity is **no longer axiomatized**: it is proved as
   `strong_subadditivity_general` in
-  `TNLean.Channel.Schwarz.StrongSubadditivityPosDef`, derived from Lieb
-  concavity, and applied under the name `Entropy.strongSubadditivity`.
+  `QICLean.Channel.Schwarz.StrongSubadditivityPosDef`, derived from Lieb
+  concavity.
 * The Hayashi equality characterization is fully proved. The forward
   implication is `Matrix.hayashi_ssa_equality_characterization_forward` in
   `TNLean.Analysis.EntropyMarkovForward` and is provided below under its

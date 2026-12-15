@@ -19,11 +19,9 @@ SSA is the statement that for any tripartite density matrix
 `S(ρ_ABC) + S(ρ_B) ≤ S(ρ_AB) + S(ρ_BC)`.
 This is a deep theorem of Lieb–Ruskai (1973). The full Lean proof is
 supplied by `strong_subadditivity_general` in
-`TNLean.Channel.Schwarz.StrongSubadditivityPosDef`, derived from Lieb
-concavity; the theorem `Entropy.strongSubadditivity` stated here
-applies that result, so the inequality is available in the
-`Entropy` namespace under the name used by the downstream entropy
-results.
+`QICLean.Channel.Schwarz.StrongSubadditivityPosDef`, derived from Lieb
+concavity; the rearrangements and corollaries below build directly on
+`strong_subadditivity_general`.
 
 ## Main declarations
 

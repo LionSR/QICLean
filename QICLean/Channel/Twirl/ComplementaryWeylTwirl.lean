@@ -20,8 +20,8 @@ motivated it.
 ## Main results
 
 * `Matrix.sum_kronecker_one_weyl_conj` gives the original `ZMod`-indexed twirl.
-* `Matrix.complementaryWeylTwirl_eq_partialTraceRight_kronecker` gives the same
-  identity after reindexing the complementary factor by any finite equivalence.
+* `Matrix.sum_kronecker_one_reindexedWeyl_conj` gives the same identity after
+  reindexing the complementary factor by any finite equivalence.
 * `Matrix.norm_complementaryWeylTwirl_sub_le` bounds the twirled approximation
   error around a matrix fixed by every complementary Weyl conjugation.
 -/

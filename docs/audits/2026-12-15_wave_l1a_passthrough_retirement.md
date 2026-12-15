@@ -68,5 +68,5 @@ references are migrated in the coordinated companion TNLean PR.
 | `def:protocols_cut_schmidt_rank` | `def:sites_cut_matrix` |
 | `thm:entropy_strong_subadditivity` | `thm:strong_subadditivity` |
 | `def:entropy_quantum_markov_decomposition` | `def:hayashi_markov_decomposition` |
-| `thm:entropy_ssa_equality_quantum_markov` | `thm:hayashi_ssa_equality` |
+| `thm:entropy_ssa_equality_quantum_markov` | `thm:hayashi_ssa_equality_characterization` |
 | `thm:transfer_cp` | `thm:kraus_map_cp` |
