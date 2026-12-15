@@ -866,15 +866,15 @@ private theorem isFiniteCopyUndistillable_flagLeft {A B C D : Type}
     rwa [hmul]
   exact (isNUndistillable_iff_not_isNDistillable K ρ).mp (hundist K) hdistK
 
-private theorem partialTransposeFst_flagRight_posSemidef {A B C D : Type}
+private theorem partialTransposeLeft_flagRight_posSemidef {A B C D : Type}
     [Finite A] [Finite B] [Finite C] [Finite D]
-    {σ : Matrix (C × D) (C × D) ℂ} (hppt : (Matrix.partialTransposeFst σ).PosSemidef) :
-    (Matrix.partialTransposeFst (flagRight (A := A) (B := B) σ)).PosSemidef := by
-  have heq : Matrix.partialTransposeFst (flagRight (A := A) (B := B) σ) =
-      flagRight (A := A) (B := B) (Matrix.partialTransposeFst σ) := by
+    {σ : Matrix (C × D) (C × D) ℂ} (hppt : (Matrix.partialTransposeLeft σ).PosSemidef) :
+    (Matrix.partialTransposeLeft (flagRight (A := A) (B := B) σ)).PosSemidef := by
+  have heq : Matrix.partialTransposeLeft (flagRight (A := A) (B := B) σ) =
+      flagRight (A := A) (B := B) (Matrix.partialTransposeLeft σ) := by
     ext ⟨x, y⟩ ⟨x', y'⟩
     cases x <;> cases y <;> cases x' <;> cases y' <;>
-      simp [Matrix.partialTransposeFst_apply, flagRight]
+      simp [Matrix.partialTransposeLeft_apply, flagRight]
   rw [heq]
   exact flagRight_posSemidef hppt
 
@@ -945,9 +945,9 @@ theorem exists_ppt_flagSelection_superadditive_and_nonconvex_of_npt_undistillabl
   have h0_right :
       distillableEntanglement P
         (flagRight (A := Fin N → Fin dA) (B := Fin N → Fin dB) σ) = 0 :=
-    distillableEntanglement_eq_zero_of_partialTransposeFst_posSemidef hhi
+    distillableEntanglement_eq_zero_of_partialTransposeLeft_posSemidef hhi
       (flagRight_posSemidef hσpsd) (by rw [trace_flagRight, hσtr])
-      (partialTransposeFst_flagRight_posSemidef hσppt)
+      (partialTransposeLeft_flagRight_posSemidef hσppt)
   have hflag_pos : 0 < distillableEntanglement P (flaggedHalf (bipartiteCopies N ρ) σ) := by
     have hr16 : (0 : ℝ≥0) < r / 16 := div_pos hrpos (by norm_num)
     have hach_flag_P :

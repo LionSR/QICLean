@@ -114,10 +114,10 @@ theorem trace_bipartiteTensor {A B C D : Type*} [Fintype A] [Fintype B] [Fintype
   rw [bipartiteTensor_eq_submatrix_kronecker,
     Matrix.trace_submatrix_equiv (bipartiteTensorEquiv A B C D), Matrix.trace_kronecker]
 
-theorem partialTransposeFst_bipartiteTensor {A B C D : Type*}
+theorem partialTransposeLeft_bipartiteTensor {A B C D : Type*}
     (O : Matrix (A × B) (A × B) ℂ) (X : Matrix (C × D) (C × D) ℂ) :
-    Matrix.partialTransposeFst (bipartiteTensor O X) =
-      bipartiteTensor (Matrix.partialTransposeFst O) (Matrix.partialTransposeFst X) := by
+    Matrix.partialTransposeLeft (bipartiteTensor O X) =
+      bipartiteTensor (Matrix.partialTransposeLeft O) (Matrix.partialTransposeLeft X) := by
   ext ⟨⟨a, c⟩, ⟨b, d⟩⟩ ⟨⟨a', c'⟩, ⟨b', d'⟩⟩
   rfl
 

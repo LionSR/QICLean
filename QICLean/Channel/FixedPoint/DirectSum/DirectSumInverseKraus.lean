@@ -34,18 +34,6 @@ variable {n : ι → Type*} {m : κ → Type*}
 variable [∀ i, Fintype (n i)] [∀ i, DecidableEq (n i)]
 variable [∀ j, Fintype (m j)] [∀ j, DecidableEq (m j)]
 
-/-- A map between two finite direct sums satisfies the Schwarz inequality
-when the inequality holds in every output summand.
-
-This is the heterogeneous direct-sum form of the Schwarz condition in
-Wolf--Perez-Garcia, arXiv:1005.4545, source line 306. -/
-def IsSchwarzBetweenDirectSums
-    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
-      (∀ j, Matrix (m j) (m j) ℂ)) : Prop :=
-  ∀ A j,
-    (T (fun i ↦ (A i)ᴴ * A i) j -
-      T (fun i ↦ (A i)ᴴ) j * T A j).PosSemidef
-
 /-- A completely positive map between finite matrix direct sums preserves
 the adjoint operation.
 
@@ -71,11 +59,11 @@ satisfies the Schwarz inequality in each output summand.
 
 This is the Schwarz input for the algebraic argument preceding
 arXiv:1606.00608, Appendix C.4, line 1997. -/
-theorem IsKrausDirectSumMap.isSchwarzBetweenDirectSums
+theorem IsKrausDirectSumMap.isSchwarzDirectSumMap
     {T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
       (∀ j, Matrix (m j) (m j) ℂ)}
     (hT : IsKrausDirectSumMap T) (hOne : T 1 = 1) :
-    IsSchwarzBetweenDirectSums T := by
+    IsSchwarzDirectSumMap T := by
   have hCompressionOne :
       directSumDiagonalCompression
           (1 : Matrix ((i : ι) × n i) ((i : ι) × n i) ℂ) = 1 := by
@@ -121,7 +109,7 @@ theorem schwarz_equality_of_mutual_inverse_kraus_direct_sum_maps
   have hΔ (i : ι) : (Δ i).PosSemidef := by
     simpa only [Δ, Pi.sub_apply,
       congrFun (hF.map_conjTranspose_between A) i] using
-        hF.isSchwarzBetweenDirectSums hFOne A i
+        hF.isSchwarzDirectSumMap hFOne A i
   have hGΔ (j : κ) : (G Δ j).PosSemidef :=
     hG.map_posSemidef hΔ j
   have hGFA : G (F A) = A := by
@@ -130,7 +118,7 @@ theorem schwarz_equality_of_mutual_inverse_kraus_direct_sum_maps
       G (F (fun j ↦ (A j)ᴴ * A j)) = fun j ↦ (A j)ᴴ * A j := by
     exact LinearMap.congr_fun hGF _
   have hNegGΔ (j : κ) : (-G Δ j).PosSemidef := by
-    have hSchwarz := hG.isSchwarzBetweenDirectSums hGOne (F A) j
+    have hSchwarz := hG.isSchwarzDirectSumMap hGOne (F A) j
     have hIdentity :
         -G Δ j =
           G (fun i ↦ (F A i)ᴴ * F A i) j -
@@ -292,23 +280,23 @@ inverse law.
 This reversed adjoint law is auxiliary to the alternative algebraic route to
 the classification in arXiv:1606.00608, Appendix C.4, lines 1995--2003; it is
 not asserted explicitly in that passage. -/
-theorem directSumTraceAdjointMapBetween_comp_eq_id_of_comp_eq_id
+theorem directSumTraceAdjointMap_comp_eq_id_of_comp_eq_id
     (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
       (∀ j, Matrix (m j) (m j) ℂ))
     (S : (∀ j, Matrix (m j) (m j) ℂ) →ₗ[ℂ]
       (∀ i, Matrix (n i) (n i) ℂ))
     (hST : S.comp T = LinearMap.id) :
-    (directSumTraceAdjointMapBetween T).comp
-        (directSumTraceAdjointMapBetween S) = LinearMap.id := by
-  rw [← directSumTraceAdjointMapBetween_comp, hST,
-    directSumTraceAdjointMapBetween_id]
+    (directSumTraceAdjointMap T).comp
+        (directSumTraceAdjointMap S) = LinearMap.id := by
+  rw [← directSumTraceAdjointMap_comp, hST,
+    directSumTraceAdjointMap_id]
 
 /-- The rectangular trace adjoint of either member of a mutually inverse
 CPTP pair preserves multiplication.
 
 This gives the multiplicativity used immediately before the block
 relabeling in arXiv:1606.00608, Appendix C.4, line 1997. -/
-theorem directSumTraceAdjointMapBetween_map_mul_of_mutual_inverse
+theorem directSumTraceAdjointMap_map_mul_of_mutual_inverse
     {T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
       (∀ j, Matrix (m j) (m j) ℂ)}
     {S : (∀ j, Matrix (m j) (m j) ℂ) →ₗ[ℂ]
@@ -318,16 +306,16 @@ theorem directSumTraceAdjointMapBetween_map_mul_of_mutual_inverse
     (hSTP : IsTracePreservingBetweenDirectSums S)
     (hST : S.comp T = LinearMap.id) (hTS : T.comp S = LinearMap.id)
     (A B : ∀ j, Matrix (m j) (m j) ℂ) :
-    directSumTraceAdjointMapBetween T (A * B) =
-      directSumTraceAdjointMapBetween T A *
-        directSumTraceAdjointMapBetween T B := by
+    directSumTraceAdjointMap T (A * B) =
+      directSumTraceAdjointMap T A *
+        directSumTraceAdjointMap T B := by
   exact map_mul_of_mutual_inverse_kraus_direct_sum_maps
-    hT.directSumTraceAdjointMapBetween
-    hS.directSumTraceAdjointMapBetween
-    hTTP.directSumTraceAdjointMapBetween_one
-    hSTP.directSumTraceAdjointMapBetween_one
-    (directSumTraceAdjointMapBetween_comp_eq_id_of_comp_eq_id T S hST)
-    (directSumTraceAdjointMapBetween_comp_eq_id_of_comp_eq_id S T hTS) A B
+    hT.directSumTraceAdjointMap
+    hS.directSumTraceAdjointMap
+    hTTP.directSumTraceAdjointMap_one
+    hSTP.directSumTraceAdjointMap_one
+    (directSumTraceAdjointMap_comp_eq_id_of_comp_eq_id T S hST)
+    (directSumTraceAdjointMap_comp_eq_id_of_comp_eq_id S T hTS) A B
 
 /-- The rectangular trace adjoints of mutually inverse CPTP maps between
 finite matrix direct sums form a star-algebra equivalence.
@@ -345,19 +333,19 @@ noncomputable def directSumTraceAdjointStarAlgEquiv
     (hST : S.comp T = LinearMap.id) (hTS : T.comp S = LinearMap.id) :
     (∀ j, Matrix (m j) (m j) ℂ) ≃⋆ₐ[ℂ]
       (∀ i, Matrix (n i) (n i) ℂ) := by
-  let F := directSumTraceAdjointMapBetween T
-  let G := directSumTraceAdjointMapBetween S
+  let F := directSumTraceAdjointMap T
+  let G := directSumTraceAdjointMap S
   have hFG : F.comp G = LinearMap.id := by
     dsimp only [F, G]
-    exact directSumTraceAdjointMapBetween_comp_eq_id_of_comp_eq_id T S hST
+    exact directSumTraceAdjointMap_comp_eq_id_of_comp_eq_id T S hST
   have hGF : G.comp F = LinearMap.id := by
     dsimp only [F, G]
-    exact directSumTraceAdjointMapBetween_comp_eq_id_of_comp_eq_id S T hTS
+    exact directSumTraceAdjointMap_comp_eq_id_of_comp_eq_id S T hTS
   exact starAlgEquivOfMutualInverseKrausDirectSumMaps F G
-    hT.directSumTraceAdjointMapBetween
-    hS.directSumTraceAdjointMapBetween
-    hTTP.directSumTraceAdjointMapBetween_one
-    hSTP.directSumTraceAdjointMapBetween_one hFG hGF
+    hT.directSumTraceAdjointMap
+    hS.directSumTraceAdjointMap
+    hTTP.directSumTraceAdjointMap_one
+    hSTP.directSumTraceAdjointMap_one hFG hGF
 
 /-- The forward map of the trace-adjoint star-algebra equivalence is the
 rectangular trace adjoint of the first CPTP map.
@@ -377,7 +365,7 @@ theorem directSumTraceAdjointStarAlgEquiv_apply
     (A : ∀ j, Matrix (m j) (m j) ℂ) :
     directSumTraceAdjointStarAlgEquiv
       T S hT hS hTTP hSTP hST hTS A =
-        directSumTraceAdjointMapBetween T A :=
+        directSumTraceAdjointMap T A :=
   rfl
 
 /-- The inverse map of the trace-adjoint star-algebra equivalence is the
@@ -398,7 +386,7 @@ theorem directSumTraceAdjointStarAlgEquiv_symm_apply
     (A : ∀ i, Matrix (n i) (n i) ℂ) :
     (directSumTraceAdjointStarAlgEquiv
       T S hT hS hTTP hSTP hST hTS).symm A =
-        directSumTraceAdjointMapBetween S A :=
+        directSumTraceAdjointMap S A :=
   rfl
 
 end Matrix

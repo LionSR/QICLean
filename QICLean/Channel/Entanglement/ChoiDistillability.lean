@@ -24,7 +24,7 @@ structure ChoiWitness {ι ο : Type*} [Fintype ι] [Fintype ο] [DecidableEq ο]
     (J Q : Matrix (ι × ο) (ι × ο) ℂ) (u : ι → ℂ) : Prop where
   add_pos : (J + Q).PosSemidef
   sub_pos : (J - Q).PosSemidef
-  partialTranspose_pos : (partialTransposeFst Q).PosSemidef
+  partialTranspose_pos : (partialTransposeLeft Q).PosSemidef
   kernel : (J - Q) * conjVecTensorId ο u = 0
 
 section ProductPreparation

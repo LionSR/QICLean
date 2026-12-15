@@ -86,14 +86,6 @@ theorem convex_setOf_isDecomposableWitness :
 
 /-! ## The normalized compact base -/
 
-/-- Partial transpose commutes with complex scalar multiplication. -/
-@[simp]
-theorem partialTransposeLeft_smul (c : ℂ)
-    (X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
-    partialTransposeLeft (c • X) = c • partialTransposeLeft X := by
-  ext p q
-  simp [partialTransposeLeft_apply]
-
 /-- First-factor partial transpose is continuous on the finite-dimensional
 matrix space. -/
 theorem continuous_partialTransposeLeft :

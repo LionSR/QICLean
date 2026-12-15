@@ -282,14 +282,14 @@ theorem exists_blockEquiv_dim_eq_unitary_forward_of_mutual_inverse_kraus_direct_
     isTracePreservingBetweenDirectSums_of_unitary_block_implementers
       E sigma hsigma hDim U hU
   have hElinear : E.toAlgEquiv.toLinearEquiv.toLinearMap =
-      directSumTraceAdjointMapBetween S := by
+      directSumTraceAdjointMap S := by
     apply LinearMap.ext
     intro A
     exact directSumTraceAdjointStarAlgEquiv_symm_apply
       T S hT hS hTTP hSTP hST hTS A
   have hEsymm : E.symm.toAlgEquiv.toLinearEquiv.toLinearMap = S := by
-    rw [← directSumTraceAdjointMapBetween_starAlgEquiv_eq_symm E hETP,
-      hElinear, directSumTraceAdjointMapBetween_involutive]
+    rw [← directSumTraceAdjointMap_starAlgEquiv_eq_symm E hETP,
+      hElinear, directSumTraceAdjointMap_involutive]
   have hSinjective : Function.Injective S := by
     have hLeft : Function.LeftInverse T S := fun X ↦
       LinearMap.congr_fun hTS X

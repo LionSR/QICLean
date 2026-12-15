@@ -364,7 +364,7 @@ theorem not_isNDistillable_and_not_isNActivable_iff_isDecomposableWitness_klcWit
     have hppt : Matrix.IsPPT ρ :=
       (klcWitnessCopies_posSemidef_iff_isPPT hN hρ (by rw [hρtr]; norm_num)).mp hpsd
     exact ⟨(isNUndistillable_iff_not_isNDistillable N ρ).mp
-      (isNUndistillable_of_partialTransposeFst_posSemidef N hppt), hdec⟩
+      (isNUndistillable_of_partialTransposeLeft_posSemidef N hppt), hdec⟩
 
 /-- **KLC Sec. IV.A / Eggeling–Vollbrecht–Werner–Wolf (PRL 87, 257902, 2001):**
 Every bipartite NPT density matrix `ρ` is either `N`-distillable or `N`-activable

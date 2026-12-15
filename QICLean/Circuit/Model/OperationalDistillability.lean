@@ -881,7 +881,7 @@ theorem not_isOperationallyDistillable_isSeparableTPChannelClosure_of_isPPT
     (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1) (hppt : Matrix.IsPPT ρ) :
     ¬ IsOperationallyDistillable IsSeparableTPChannelClosure ρ :=
   not_isOperationallyDistillable_of_isFiniteCopyUndistillable (fun h ↦ h) hρ hρtr
-    (isFiniteCopyUndistillable_of_partialTransposeFst_posSemidef hppt)
+    (isFiniteCopyUndistillable_of_partialTransposeLeft_posSemidef hppt)
 
 /-- Every PPT density matrix is operationally undistillable under `IsBipartiteLOCCClosure`. -/
 theorem not_isOperationallyDistillable_isBipartiteLOCCClosure_of_isPPT
@@ -890,7 +890,7 @@ theorem not_isOperationallyDistillable_isBipartiteLOCCClosure_of_isPPT
     ¬ IsOperationallyDistillable IsBipartiteLOCCClosure ρ :=
   not_isOperationallyDistillable_of_isFiniteCopyUndistillable
     classLe_isBipartiteLOCCClosure_isSeparableTPChannelClosure hρ hρtr
-    (isFiniteCopyUndistillable_of_partialTransposeFst_posSemidef hppt)
+    (isFiniteCopyUndistillable_of_partialTransposeLeft_posSemidef hppt)
 
 /-- Finite-copy undistillability implies zero asymptotic distillation rate under any protocol
 class contained in `IsSeparableTPChannelClosure`. -/
