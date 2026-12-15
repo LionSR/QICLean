@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Channel.KrausMap.KrausRepresentation
 import QICLean.Channel.KrausMap.KrausAction
 
@@ -27,6 +28,8 @@ $E(X) = \sum_i K_i X K_i^\dagger$ with positivity, complete positivity, and trac
   Kraus operator is nonzero.
 * `Kraus.trace_mul_mapLM_adjoint`: the trace-adjoint identity for a linear map
   presented as a finite Kraus map.
+* `Kraus.traceAdjointMap_mapLM`: the trace-pairing adjoint of a finite Kraus map is
+  its Heisenberg adjoint `Kraus.adjointMapLM`.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
@@ -113,5 +116,16 @@ theorem trace_mul_mapLM_adjoint
   simpa only [mapLM_apply, map_apply, adjointMap_apply,
     Matrix.conjTranspose_conjTranspose] using
     (trace_mul_map_eq_trace_adjointMap_mul (K := K) ρ X)
+
+/-- The trace-pairing adjoint of a finite Kraus family's Schrödinger action is its
+Heisenberg adjoint `adjointMapLM K`. -/
+theorem traceAdjointMap_mapLM (K : ι → Mat) :
+    Matrix.traceAdjointMap (mapLM K) = adjointMapLM K := by
+  apply LinearMap.ext
+  intro ρ
+  refine (Matrix.ext_iff_trace_mul_right
+    (A := Matrix.traceAdjointMap (mapLM K) ρ) (B := adjointMapLM K ρ)).2 fun X => ?_
+  rw [Matrix.trace_traceAdjointMap_mul, mapLM_apply, adjointMapLM_apply,
+    trace_mul_map_eq_trace_adjointMap_mul]
 
 end Kraus

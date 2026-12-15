@@ -3,43 +3,29 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.Algebra.Algebra
-import QICLean.Channel.FixedPoint.Weighted.CornerAlgebra
 import QICLean.Channel.FixedPoint.Stationary.StationaryProjection
 import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
 import QICLean.Channel.KrausMap.KrausCornerCompression
-import QICLean.Analysis.Support.Compression
 
 /-!
-# Corner-restricted fixed points for finite Kraus maps
+# Corner compression for finite Kraus maps
 
-This file proves the completely positive finite-Kraus specialization of Wolf
-Corollary 6.6. Wolf assumes an abstract unital Schwarz map, whereas the Kraus
-presentation here imposes complete positivity. Write
-\(T(X) = ∑ᵢ Kᵢ X Kᵢ†\) and \(T^*(Y) = ∑ᵢ Kᵢ† Y Kᵢ\). Within the finite-Kraus setting,
-the result strengthens the maximum-rank-fixed-point case by allowing any positive
-semidefinite fixed point \(ρ\) of \(T\). If \(Q\) is the support projection of \(ρ\), then
-\(\{Y ∈ Q M_D(ℂ) Q \mid Q T^*(Y) Q = Y\}\)
-is a \(*\)-subalgebra of the corner algebra \(Q M_D(ℂ) Q\). At maximum rank this is
-the completely positive finite-Kraus specialization of Wolf Corollary 6.6.
+This file defines the compressed Kraus family $Q K_i Q$ attached to an orthogonal
+projection $Q$ and records its basic corner-compression and support-invariance
+identities used by `QICLean.Channel.FixedPoint.Weighted.CornerBlockForm`.
 
-The proof follows Wolf's support-compression argument. The stated set is the
-fixed-point set of the compressed adjoint map on the support sector. The
-compressed Kraus family is trace-preserving on the sector and the compressed
-Schrödinger map has a positive-definite fixed point, so Wolf Theorem 6.12
-applies. The \(*\)-algebra structure is then carried back to the ambient corner
-along the compression isomorphism \(φ : M_n(ℂ) ≃ Q M_D(ℂ) Q\).
+The source-general support-corner fixed-point $*$-subalgebra (Wolf Corollary 6.6)
+lives in `QICLean.Channel.FixedPoint.Weighted.AbstractCornerFixedPoints`
+(`IsPositiveMap.stationaryCornerAdjointFixedPointsStarSubalgebra`).
 
 ## Main declarations
 
 * `Kraus.cornerCompressionKraus`: the compressed Kraus family `Q Kᵢ Q`.
-* `Kraus.cornerFixedPointsStarSubalgebra`: the finite-Kraus support-corner fixed
-  points form a `StarSubalgebra` of the corner algebra.
-
-The block representation of this corner algebra, in the sense of Equation (1.39) of
-*Quantum Channels & Operations* (Wolf 2012) with the zero block on the complement of the
-support sector, is `Kraus.cornerFixedPoints_blockDiagonal_iff` in
-`QICLean.Channel.FixedPoint.Weighted.CornerBlockForm`.
+* `Kraus.cornerCompressionKraus_supported`, `Kraus.cornerCompressionKraus_isTP`,
+  `Kraus.adjointMap_cornerCompressionKraus_eq`, `Kraus.map_cornerCompressionKraus_eq`:
+  support, trace-preservation, and corner action identities for `Q Kᵢ Q`.
+* `Kraus.stationaryProj_lowerZero`: the lower-triangular support-invariance identity
+  `(1 - Q) Kᵢ Q = 0` for a positive semidefinite fixed point.
 
 ## References
 
@@ -151,226 +137,6 @@ theorem stationaryProj_lowerZero (K : Fin d → Mat) {ρ : Mat} (hρ_psd : ρ.Po
     (hρ_fix : map K ρ = ρ) :
     ∀ i : Fin d, (1 - stationaryProj hρ_psd) * K i * stationaryProj hρ_psd = 0 := by
   exact (lowerZero_of_posSemidef_fixedPoint K ρ hρ_psd hρ_fix).2
-
-/-- `Q * adjointMap K Q * Q = Q`, i.e. the corner unit `Q` is fixed by the
-corner-restricted map. -/
-theorem cornerFixed_one
-    (K : Fin d → Mat) (h_tp : IsTP K) {ρ : Mat} (hρ_psd : ρ.PosSemidef)
-    (hρ_fix : map K ρ = ρ) :
-    stationaryProj hρ_psd * adjointMap K (stationaryProj hρ_psd) *
-      stationaryProj hρ_psd = stationaryProj hρ_psd := by
-  set Q : Mat := stationaryProj hρ_psd with hQdef
-  have hQproj : IsOrthogonalProjection Q := isOrthogonalProjection_stationaryProj hρ_psd
-  have hQidem : Q * Q = Q := hQproj.2
-  have hInv : ∀ i : Fin d, (1 - Q) * K i * Q = 0 :=
-    stationaryProj_lowerZero K hρ_psd hρ_fix
-  -- `adjointMap A Q = ∑ Aᵢ† Aᵢ = Q`, and on the corner `adjointMap A Q = Q (adjointMap K Q) Q`.
-  have hAtp : ∑ i : Fin d, (cornerCompressionKraus K Q i)ᴴ * cornerCompressionKraus K Q i = Q :=
-    cornerCompressionKraus_isTP K h_tp hQproj hInv
-  have hQQQ : Q * Q * Q = Q := by rw [hQidem, hQidem]
-  have hcorner := adjointMap_cornerCompressionKraus_eq K hQproj (Z := Q) hQQQ
-  have hAQ : adjointMap (cornerCompressionKraus K Q) Q = Q := by
-    have hQA : ∀ i : Fin d, Q * cornerCompressionKraus K Q i = cornerCompressionKraus K Q i := by
-      intro i
-      simp only [cornerCompressionKraus]
-      rw [show Q * (Q * K i * Q) = (Q * Q) * K i * Q by simp [Matrix.mul_assoc], hQidem]
-    calc
-      adjointMap (cornerCompressionKraus K Q) Q
-          = ∑ i : Fin d, (cornerCompressionKraus K Q i)ᴴ * (Q * cornerCompressionKraus K Q i) := by
-            simp only [adjointMap, Matrix.mul_assoc]
-      _ = ∑ i : Fin d, (cornerCompressionKraus K Q i)ᴴ * cornerCompressionKraus K Q i := by
-            refine Finset.sum_congr rfl (fun i _ => ?_)
-            rw [hQA i]
-      _ = Q := hAtp
-  rw [← hcorner, hAQ]
-
-/-- Multiplication closure of the corner-restricted fixed-point set: if `Y₁, Y₂`
-lie in the corner and satisfy `Q (adjointMap K Yⱼ) Q = Yⱼ`, then so does `Y₁ Y₂`.
-This is the load-bearing `*`-algebra step, proved by compressing to the support
-sector and invoking Wolf Theorem 6.12 there. -/
-theorem cornerFixed_mul
-    (K : Fin d → Mat) (h_tp : IsTP K) {ρ : Mat} (hρ_psd : ρ.PosSemidef)
-    (hρ_fix : map K ρ = ρ) {Y₁ Y₂ : Mat}
-    (hY₁mem : stationaryProj hρ_psd * Y₁ * stationaryProj hρ_psd = Y₁)
-    (hY₂mem : stationaryProj hρ_psd * Y₂ * stationaryProj hρ_psd = Y₂)
-    (hY₁fix : stationaryProj hρ_psd * adjointMap K Y₁ * stationaryProj hρ_psd = Y₁)
-    (hY₂fix : stationaryProj hρ_psd * adjointMap K Y₂ * stationaryProj hρ_psd = Y₂) :
-    stationaryProj hρ_psd * adjointMap K (Y₁ * Y₂) * stationaryProj hρ_psd = Y₁ * Y₂ := by
-  classical
-  set Q : Mat := stationaryProj hρ_psd with hQdef
-  have hQproj : IsOrthogonalProjection Q := isOrthogonalProjection_stationaryProj hρ_psd
-  have hQidem : Q * Q = Q := hQproj.2
-  have hQherm : Qᴴ = Q := hQproj.1.eq
-  have hInv : ∀ i : Fin d, (1 - Q) * K i * Q = 0 :=
-    stationaryProj_lowerZero K hρ_psd hρ_fix
-  have hQρ : Q * ρ = ρ := stationaryProj_mul hρ_psd
-  have hρQ : ρ * Q = ρ := mul_stationaryProj hρ_psd
-  have hQρQ : Q * ρ * Q = ρ := by rw [hQρ, hρQ]
-  set A : Fin d → Mat := cornerCompressionKraus K Q with hAdef
-  have hAsupp : ∀ i : Fin d, Q * A i * Q = A i :=
-    cornerCompressionKraus_supported K hQproj
-  have hAtp : ∑ i : Fin d, (A i)ᴴ * A i = Q :=
-    cornerCompressionKraus_isTP K h_tp hQproj hInv
-  obtain ⟨n, C, φ, V, _hdim, hCtp, hIntertw, hMul, _hStar, hLetter, hCi,
-    hVtV, hVVt, hφV⟩ :=
-    exists_corner_compression_of_supported_projection
-      A Q hQproj hAsupp hAtp
-  have hCtp' : IsTP C := hCtp
-  set σ : Matrix (Fin n) (Fin n) ℂ := Vᴴ * ρ * V with hσdef
-  have hσpd : σ.PosDef := by
-    have := Matrix.PosSemidef.compression_on_support_posDef (D := D) (ρ := ρ) hρ_psd
-      (k := n) (V := Vᴴ) (by simpa [Matrix.conjTranspose_conjTranspose] using hVtV)
-      (by simpa [hQdef, stationaryProj, Matrix.conjTranspose_conjTranspose] using hVVt)
-    simpa [hσdef, Matrix.conjTranspose_conjTranspose] using this
-  have hσfix : map C σ = σ := by
-    have hmapA : map A ρ = ρ := by
-      have heq : map A ρ = Q * map K ρ * Q := by
-        rw [hAdef]
-        exact map_cornerCompressionKraus_eq K hQproj (Z := ρ) hQρQ
-      rw [heq, hρ_fix, hQρQ]
-    rw [hσdef]
-    exact map_compressed_fixedPoint A C V Q ρ hCi hVVt hQρQ hmapA
-  -- Membership equivalence between the compressed and ambient fixed-point conditions.
-  have hcorr : ∀ X : Matrix (Fin n) (Fin n) ℂ,
-      Q * adjointMap K (φ X).1 * Q = (φ X).1 ↔ adjointMap C X = X := by
-    intro X
-    have hφmem : Q * (φ X).1 * Q = (φ X).1 := (φ X).2
-    have hintertw' : (φ (adjointMap C X)).1 = Q * adjointMap K (φ X).1 * Q := by
-      rw [hIntertw X]
-      rw [hAdef]
-      exact adjointMap_cornerCompressionKraus_eq K hQproj hφmem
-    constructor
-    · intro hfix
-      have hval : (φ (adjointMap C X)).1 = (φ X).1 := by rw [hintertw', hfix]
-      exact φ.injective (Subtype.ext hval)
-    · intro hfix
-      rw [← hintertw', hfix]
-  -- Pull `Y₁, Y₂` back to the support sector via `φ`.
-  set X₁ : Matrix (Fin n) (Fin n) ℂ := φ.symm ⟨Y₁, hY₁mem⟩ with hX₁def
-  set X₂ : Matrix (Fin n) (Fin n) ℂ := φ.symm ⟨Y₂, hY₂mem⟩ with hX₂def
-  have hφX₁ : (φ X₁).1 = Y₁ := by rw [hX₁def, LinearEquiv.apply_symm_apply]
-  have hφX₂ : (φ X₂).1 = Y₂ := by rw [hX₂def, LinearEquiv.apply_symm_apply]
-  -- `X₁, X₂` are fixed by `adjointMap C`.
-  have hX₁fix : adjointMap C X₁ = X₁ := (hcorr X₁).mp (by rw [hφX₁]; exact hY₁fix)
-  have hX₂fix : adjointMap C X₂ = X₂ := (hcorr X₂).mp (by rw [hφX₂]; exact hY₂fix)
-  -- The compressed fixed points form a `*`-algebra (Wolf Theorem 6.12), so their
-  -- product is again a fixed point.
-  let S : StarSubalgebra ℂ (Matrix (Fin n) (Fin n) ℂ) :=
-    adjointFixedPointsStarSubalgebra (K := C) hCtp' hσpd hσfix
-  have hX₁memS : X₁ ∈ S :=
-    (mem_adjointFixedPointsStarSubalgebra (K := C) hCtp' hσpd hσfix X₁).2 hX₁fix
-  have hX₂memS : X₂ ∈ S :=
-    (mem_adjointFixedPointsStarSubalgebra (K := C) hCtp' hσpd hσfix X₂).2 hX₂fix
-  have hX₁₂memS : X₁ * X₂ ∈ S := S.mul_mem hX₁memS hX₂memS
-  have hX₁₂fix : adjointMap C (X₁ * X₂) = X₁ * X₂ :=
-    (mem_adjointFixedPointsStarSubalgebra (K := C) hCtp' hσpd hσfix (X₁ * X₂)).1 hX₁₂memS
-  -- Transport back: `φ (X₁ * X₂) = Y₁ * Y₂` and it is corner-fixed.
-  have hφX₁₂ : (φ (X₁ * X₂)).1 = Y₁ * Y₂ := by
-    rw [hMul X₁ X₂, hφX₁, hφX₂]
-  have hfinal : Q * adjointMap K (φ (X₁ * X₂)).1 * Q = (φ (X₁ * X₂)).1 :=
-    (hcorr (X₁ * X₂)).mpr hX₁₂fix
-  rw [hφX₁₂] at hfinal
-  exact hfinal
-
-/-- **Support-corner fixed points for finite Kraus maps.**
-
-Let \(T^*(Y) = ∑ᵢ Kᵢ† Y Kᵢ\), represented by `adjointMap K`, be the adjoint of a
-trace-preserving finite Kraus map. Let \(ρ\) be a PSD fixed point of the
-Schrödinger map \(T\), represented by `map K`, with support projection \(Q\),
-represented by `stationaryProj`. Then the corner-restricted fixed-point set
-\(\{Y ∈ Q M_D(ℂ) Q \mid Q T^*(Y) Q = Y\}\)
-is a `StarSubalgebra` of the corner algebra \(Q M_D(ℂ) Q\). Within the
-finite-Kraus setting, this strengthens the maximum-rank-fixed-point case by
-allowing an arbitrary PSD fixed point. At maximum rank it gives the completely
-positive finite-Kraus specialization of Wolf Corollary 6.6.
-
-**Scope restriction (finite Kraus family):** Wolf Corollary 6.6 assumes an
-abstract unital Schwarz map, while a finite Kraus representation imposes
-complete positivity. See
-`docs/paper-gaps/wolf_cor66_kraus_hypothesis_restriction.tex`.
-
-The carrier consists of the corner elements `Y : hQ.Corner` satisfying \(QYQ=Y\) and
-\(Q\,T^*(Y)\,Q=Y\). -/
-noncomputable def cornerFixedPointsStarSubalgebra
-    (K : Fin d → Mat) (h_tp : IsTP K) {ρ : Mat} (hρ_psd : ρ.PosSemidef)
-    (hρ_fix : map K ρ = ρ) :
-    letI hQ : IsIdempotentElem (stationaryProj hρ_psd) :=
-      (isOrthogonalProjection_stationaryProj hρ_psd).2
-    letI : Semiring hQ.Corner := instSemiringCorner _ hQ
-    letI : Algebra ℂ hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
-    letI : Star hQ.Corner := MatrixCorner.cornerStar hQ
-      (isOrthogonalProjection_stationaryProj hρ_psd).1.eq
-    letI : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-      (isOrthogonalProjection_stationaryProj hρ_psd).1.eq
-    letI : StarModule ℂ hQ.Corner := MatrixCorner.cornerStarModuleComplex hQ
-      (isOrthogonalProjection_stationaryProj hρ_psd).1.eq
-    StarSubalgebra ℂ hQ.Corner :=
-  letI hQ : IsIdempotentElem (stationaryProj hρ_psd) :=
-    (isOrthogonalProjection_stationaryProj hρ_psd).2
-  letI : Semiring hQ.Corner := instSemiringCorner _ hQ
-  letI : Algebra ℂ hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
-  letI : Star hQ.Corner := MatrixCorner.cornerStar hQ
-    (isOrthogonalProjection_stationaryProj hρ_psd).1.eq
-  letI : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-    (isOrthogonalProjection_stationaryProj hρ_psd).1.eq
-  letI : StarModule ℂ hQ.Corner := MatrixCorner.cornerStarModuleComplex hQ
-    (isOrthogonalProjection_stationaryProj hρ_psd).1.eq
-  let Q : Mat := stationaryProj hρ_psd
-  have hQproj : IsOrthogonalProjection Q := isOrthogonalProjection_stationaryProj hρ_psd
-  have hQherm : Qᴴ = Q := hQproj.1.eq
-  { carrier := {Y : hQ.Corner | Q * adjointMap K Y.1 * Q = Y.1}
-    zero_mem' := by
-      change Q * adjointMap K (0 : Mat) * Q = (0 : Mat)
-      simp [adjointMap]
-    add_mem' := by
-      intro X Y hX hY
-      change Q * adjointMap K (X.1 + Y.1) * Q = X.1 + Y.1
-      rw [adjointMap_add, Matrix.mul_add, Matrix.add_mul, hX, hY]
-    one_mem' := by
-      change Q * adjointMap K Q * Q = Q
-      exact cornerFixed_one K h_tp hρ_psd hρ_fix
-    mul_mem' := by
-      intro X Y hX hY
-      change Q * adjointMap K (X.1 * Y.1) * Q = X.1 * Y.1
-      have hXmem : Q * X.1 * Q = X.1 := by
-        obtain ⟨hL, hR⟩ := (Subsemigroup.mem_corner_iff hQ).mp X.2
-        rw [Matrix.mul_assoc, hR, hL]
-      have hYmem : Q * Y.1 * Q = Y.1 := by
-        obtain ⟨hL, hR⟩ := (Subsemigroup.mem_corner_iff hQ).mp Y.2
-        rw [Matrix.mul_assoc, hR, hL]
-      exact cornerFixed_mul K h_tp hρ_psd hρ_fix hXmem hYmem hX hY
-    algebraMap_mem' := by
-      intro c
-      change Q * adjointMap K (c • Q) * Q = c • Q
-      rw [adjointMap_smul, Matrix.mul_smul, Matrix.smul_mul,
-        cornerFixed_one K h_tp hρ_psd hρ_fix]
-    star_mem' := by
-      intro X hX
-      change Q * adjointMap K X.1ᴴ * Q = X.1ᴴ
-      rw [adjointMap_conjTranspose]
-      have h := congrArg Matrix.conjTranspose hX
-      simpa [Matrix.conjTranspose_mul, hQherm, Matrix.mul_assoc] using h }
-
-/-- Membership in the corner fixed-point `*`-algebra of Wolf Corollary 6.6: a
-corner element `Y` lies in it exactly when `Q (adjointMap K Y) Q = Y`, i.e. `Y`
-is fixed by the corner-restricted map. -/
-@[simp] theorem mem_cornerFixedPointsStarSubalgebra
-    (K : Fin d → Mat) (h_tp : IsTP K) {ρ : Mat} (hρ_psd : ρ.PosSemidef)
-    (hρ_fix : map K ρ = ρ)
-    (hQ : IsIdempotentElem (stationaryProj hρ_psd) :=
-      (isOrthogonalProjection_stationaryProj hρ_psd).2)
-    (Y : hQ.Corner) :
-    letI : Semiring hQ.Corner := instSemiringCorner _ hQ
-    letI : Algebra ℂ hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
-    letI : Star hQ.Corner := MatrixCorner.cornerStar hQ
-      (isOrthogonalProjection_stationaryProj hρ_psd).1.eq
-    letI : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-      (isOrthogonalProjection_stationaryProj hρ_psd).1.eq
-    letI : StarModule ℂ hQ.Corner := MatrixCorner.cornerStarModuleComplex hQ
-      (isOrthogonalProjection_stationaryProj hρ_psd).1.eq
-    Y ∈ cornerFixedPointsStarSubalgebra K h_tp hρ_psd hρ_fix ↔
-      stationaryProj hρ_psd * adjointMap K Y.1 * stationaryProj hρ_psd = Y.1 :=
-  Iff.rfl
 
 end CornerFixedPoints
 

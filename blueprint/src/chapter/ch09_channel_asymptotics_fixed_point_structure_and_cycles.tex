@@ -293,41 +293,6 @@
     above, so this is Wolf's route rather than a separate Kraus argument.
 \end{proof}
 
-\begin{theorem}[Conjugation by the square root at a fixed point of maximal support]%
-    \label{thm:maximalSupport_weightedCorner}
-    \lean{Kraus.exists_maximalSupport_weightedCorner_sqrt_eq}
-    \leanok
-    \uses{def:tp_kraus, def:support_proj}
-    Let $T(X)=\sum_iK_iXK_i^\dagger$ be trace-preserving. There is a
-    positive semidefinite fixed point $\rho_0$ of $T$ such that every fixed
-    point $X$ of $T$ arises as
-    $X=\sqrt{\rho_0}\,Y\sqrt{\rho_0}$ for a corner-supported $Y$ with
-    $\sqrt{\rho_0}\,Y\sqrt{\rho_0}$ fixed by $T$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:maximalSupport_fixedPoint, thm:weightedCorner_sqrt_surjective}
-    Take the fixed point $\rho_0$ of
-    Theorem~\ref{thm:maximalSupport_fixedPoint}. Every fixed point $X$ of
-    $T$ satisfies $Q_0XQ_0=X$ for the support projection $Q_0$ of
-    $\rho_0$, so Theorem~\ref{thm:weightedCorner_sqrt_surjective} applies
-    to $X$ and produces the corner-supported $Y$.
-\end{proof}
-
-At the fixed point $\rho_0$, with the inverse square root taken on the
-support of $\rho_0$, the carrier of the $*$-subalgebra of
-Theorem~\ref{thm:weightedCornerFixedPointsStarSubalgebra} therefore realizes
-\begin{align}
-    \rho_0^{-1/2}
-    \{X\in\MN{D}\mid T(X)=X\}
-    \rho_0^{-1/2},
-    \notag
-\end{align}
-the conjugated fixed-point set of Corollary~6.7 of~\cite{Wolf2012Quantum}
-at a fixed point of maximal support, without a support restriction on the
-fixed points.
-
 The corollary in~\cite{Wolf2012Quantum} quantifies over an arbitrary
 maximum-rank fixed-point density matrix. The transfer from the constructed
 witness to every fixed point of maximum rank goes through the rank of the
@@ -387,8 +352,7 @@ support projection.
 \begin{theorem}[The support of a fixed point of maximum rank carries every fixed
         point]%
     \label{thm:maximalSupport_of_maximalRank}
-    \lean{IsPositiveMap.maximalSupport_of_maximalRank,
-        Kraus.maximalSupport_of_maximalRank}
+    \lean{IsPositiveMap.maximalSupport_of_maximalRank}
     \leanok
     \uses{def:support_proj}
     Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, and let
@@ -450,8 +414,7 @@ support projection.
 
 \begin{theorem}[Conjugation by the square root at every fixed point of maximum rank]%
     \label{thm:weightedCorner_sqrt_eq_of_maximalRank}
-    \lean{IsPositiveMap.exists_weightedCorner_sqrt_eq_of_maximalRank,
-        Kraus.exists_weightedCorner_sqrt_eq_of_maximalRank}
+    \lean{IsPositiveMap.exists_weightedCorner_sqrt_eq_of_maximalRank}
     \leanok
     \uses{def:support_proj}
     Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, and let
@@ -463,16 +426,35 @@ support projection.
 
 \begin{proof}
     \leanok
-    \uses{thm:maximalSupport_of_maximalRank, thm:weightedCorner_sqrt_surjective}
+    \uses{thm:maximalSupport_of_maximalRank, def:support_inverse_square_root,
+        thm:support_inverse_square_root_tensor_product}
     By Theorem~\ref{thm:maximalSupport_of_maximalRank}, every fixed point
-    $X$ of $T$ satisfies $QXQ=X$ for the support projection $Q$ of $\rho$,
-    so Theorem~\ref{thm:weightedCorner_sqrt_surjective} applies to $X$ and
-    produces the corner-supported $Y$.
+    $X$ of $T$ is supported on the corner $Q\MN{D}Q$, i.e., $QXQ=X$ where
+    $Q$ is the support projection of $\rho$. Let
+    $\rho^{-1/2}_{\mathrm{supp}}$ be the support inverse square root of
+    $\rho$ (Definition~\ref{def:support_inverse_square_root}), which is
+    corner-supported ($Q\rho^{-1/2}_{\mathrm{supp}}=\rho^{-1/2}_{\mathrm{supp}}
+    =\rho^{-1/2}_{\mathrm{supp}}Q$) and satisfies the cancellation identity
+    (\ref{eq:entropy_support_sqrt_cancellation}),
+    $\sqrt{\rho}\,\rho^{-1/2}_{\mathrm{supp}}
+    =\rho^{-1/2}_{\mathrm{supp}}\sqrt{\rho}=Q$. Setting
+    \begin{align}
+        Y & = \rho^{-1/2}_{\mathrm{supp}}\,X\,\rho^{-1/2}_{\mathrm{supp}}
+        \notag
+    \end{align}
+    directly in $\MN{D}$ gives a corner-supported matrix ($QYQ=Y$) with
+    \begin{align}
+        \sqrt{\rho}\,Y\,\sqrt{\rho}
+          & = (\sqrt{\rho}\,\rho^{-1/2}_{\mathrm{supp}})\,X\,
+              (\rho^{-1/2}_{\mathrm{supp}}\sqrt{\rho})
+          = QXQ = X.
+        \notag
+    \end{align}
 \end{proof}
 
 At every fixed point $\rho$ of maximum rank, with the inverse square root
 taken on the support of $\rho$, the carrier of the $*$-subalgebra of
-Theorem~\ref{thm:weightedCornerFixedPointsStarSubalgebra} therefore realizes
+Theorem~\ref{thm:abstract_weighted_corner_fixed_points} therefore realizes
 the conjugated fixed-point set
 \begin{align}
     \rho^{-1/2}
@@ -481,12 +463,6 @@ the conjugated fixed-point set
     \notag
 \end{align}
 of Corollary~6.7 of~\cite{Wolf2012Quantum}.
-
-The declarations \texttt{Kraus.maximalSupport\_of\_maximalRank} and
-\texttt{Kraus.exists\_weightedCorner\_sqrt\_eq\_of\_maximalRank} retain the
-former finite-Kraus interfaces as compatibility wrappers around the two
-source-general results above; they do not introduce a second proof route or
-stronger source-facing hypotheses.
 
 \section{Further irreducibility and primitivity equivalences}
 

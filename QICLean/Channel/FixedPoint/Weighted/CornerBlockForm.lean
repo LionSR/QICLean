@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Analysis.Support.Compression
 import QICLean.Channel.FixedPoint.Weighted.CornerFixedPoints
 import QICLean.Channel.FixedPoint.Algebra.BlockForm
 
@@ -123,16 +124,16 @@ theorem cornerFixedPoints_blockDiagonal_iff
     exact map_compressed_fixedPoint A C V Q ρ hCi hVVt hQρQ hmapA
   -- The corner fixed-point condition corresponds to the compressed one along `φ`.
   have hcorr : ∀ X : Matrix (Fin r) (Fin r) ℂ,
-      Q * adjointMap K (φ X).1 * Q = (φ X).1 ↔ adjointMap C X = X := by
+      Q * adjointMap K (φ X).val * Q = (φ X).val ↔ adjointMap C X = X := by
     intro X
-    have hφmem : Q * (φ X).1 * Q = (φ X).1 := (φ X).2
-    have hintertw' : (φ (adjointMap C X)).1 = Q * adjointMap K (φ X).1 * Q := by
+    have hφmem : Q * (φ X).val * Q = (φ X).val := (φ X).property
+    have hintertw' : (φ (adjointMap C X)).val = Q * adjointMap K (φ X).val * Q := by
       rw [hIntertw X]
       rw [hAdef]
       exact adjointMap_cornerCompressionKraus_eq K hQproj hφmem
     constructor
     · intro hfix
-      have hval : (φ (adjointMap C X)).1 = (φ X).1 := by rw [hintertw', hfix]
+      have hval : (φ (adjointMap C X)).val = (φ X).val := by rw [hintertw', hfix]
       exact φ.injective (Subtype.ext hval)
     · intro hfix
       rw [← hintertw', hfix]
@@ -170,7 +171,7 @@ theorem cornerFixedPoints_blockDiagonal_iff
   · rintro ⟨hYmem, hYfix⟩
     -- Pull `Y` back to the sector, apply the block form there, and push forward.
     set X : Matrix (Fin r) (Fin r) ℂ := φ.symm ⟨Y, hYmem⟩ with hXdef
-    have hφX : (φ X).1 = Y := by rw [hXdef, LinearEquiv.apply_symm_apply]
+    have hφX : (φ X).val = Y := by rw [hXdef, LinearEquiv.apply_symm_apply]
     have hXfix : adjointMap C X = X := (hcorr X).mp (by rw [hφX]; exact hYfix)
     obtain ⟨B, hB⟩ := (hUiff X).mp hXfix
     refine ⟨B, ?_⟩
@@ -208,7 +209,7 @@ theorem cornerFixedPoints_blockDiagonal_iff
       simp [Matrix.mul_assoc]
     have hYmem : Q * Y * Q = Y := by
       rw [hYX, ← hφV X]
-      exact (φ X).2
+      exact (φ X).property
     refine ⟨hYmem, ?_⟩
     have hfix := (hcorr X).mpr hXfix
     rwa [hφV X, ← hYX] at hfix
