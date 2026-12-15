@@ -88,7 +88,7 @@ theorem spectralRadius_compl_lt_one_of_peripheralPrimitive_of_irreducible
   have hIrrMap : IsIrreducibleMap (mapLM K) :=
     isIrreducibleMap_mapLM_of_isIrreducibleFamily K hIrr
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
-    hCh.exists_posSemidef_fixedPoint (E := mapLM K) (NeZero.pos D)
+    IsPositiveMap.exists_posSemidef_fixedPoint (mapLM K) hCh.pos hCh.tp (NeZero.pos D)
   obtain ⟨htr, hgap⟩ :=
     spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel
       (mapLM K) hCh hIrrMap hPrim ρ hρ_psd hρ_ne hρ_fix

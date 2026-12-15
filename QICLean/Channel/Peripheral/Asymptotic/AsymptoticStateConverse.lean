@@ -206,7 +206,7 @@ private theorem traceNormAsymptoticDistance_pow_eq_traceNorm_sub_apply
   have hWpow : T.peripheralWeightedProjection ^ n = T ^ n * T.peripheralProjection := by
     rw [Module.End.peripheralWeightedProjection, ← Module.End.mul_eq_comp, hcomm.mul_pow,
       hP.pow_eq hn.ne']
-  rw [traceNormAsymptoticDistance_pow_eq, LinearMap.sub_apply, hWpow, Module.End.mul_apply,
+  rw [traceNormAsymptoticDistance_pow_eq, LinearMap.sub_apply, hWpow, mul_apply_eq_comp,
     map_sub]
 
 /-- **Wolf Equation (8.113), bound form.** Let `0 < d`. If `c` bounds `Δ_T(Tⁿρ)` for every
@@ -249,7 +249,7 @@ theorem hilbertSchmidtOperatorNorm_pow_sub_le_of_forall_traceNormAsymptoticDista
       have ht : 0 < traceNorm P := (traceNorm_pos_iff P).mpr hP0
       have htle : traceNorm P ≤ Real.sqrt D :=
         (traceNorm_le_sqrt_dim_mul_frobenius_norm P).trans
-          (by simpa only [mul_one] using mul_le_mul_of_nonneg_left hP1 hsqrt.le)
+          (by simpa only [Fintype.card_fin, mul_one] using mul_le_mul_of_nonneg_left hP1 hsqrt.le)
       let ρ : Mat := ((traceNorm P : ℝ)⁻¹ : ℂ) • P
       have hρ : ρ ∈ densityMatrices D := by
         refine ⟨hP.smul (by

@@ -199,15 +199,6 @@ theorem exists_stationaryState_of_linear [NeZero D]
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ, ρ ∈ densityMatrices D ∧ E ρ = ρ :=
   exists_stationaryState (fun X => E X) (of_linear E hPos hTP)
 
-/-- Wolf Theorem 6.11 for a quantum channel (linear CPTP map).  This recovers
-the existence result already proved by Cesàro means in `Cesaro.lean`, but now via
-Brouwer's fixed point theorem (the route taken by Wolf). -/
-theorem exists_stationaryState_of_channel [NeZero D]
-    (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (hE : IsChannel E) :
-    ∃ ρ : Matrix (Fin D) (Fin D) ℂ, ρ ∈ densityMatrices D ∧ E ρ = ρ :=
-  exists_stationaryState_of_linear E hE.pos hE.tp
-
 /-- A positive trace-preserving map of finite projective diameter has a
 unique stationary density matrix. It need not be positive definite. -/
 theorem existsUnique_stationaryState_of_projectiveDiameter_ne_top [NeZero D]

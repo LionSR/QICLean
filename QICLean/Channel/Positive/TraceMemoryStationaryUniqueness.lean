@@ -55,7 +55,8 @@ private theorem continuous_traceNorm_frobenius :
       traceNorm A = traceNorm (B + (A - B)) := by rw [add_comm, sub_add_cancel]
       _ ≤ traceNorm B + traceNorm (A - B) := traceNorm_add_le _ _
       _ ≤ traceNorm B + Real.sqrt d * ‖A - B‖ :=
-        add_le_add (le_refl (traceNorm B)) (traceNorm_le_sqrt_dim_mul_frobenius_norm (A - B))
+        add_le_add (le_refl (traceNorm B))
+          (by simpa only [Fintype.card_fin] using traceNorm_le_sqrt_dim_mul_frobenius_norm (A - B))
   refine abs_le.2 ⟨?_, ?_⟩
   · have hh := h Y X
     rw [norm_sub_rev] at hh

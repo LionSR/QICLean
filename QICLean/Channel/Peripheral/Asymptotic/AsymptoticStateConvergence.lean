@@ -93,8 +93,9 @@ lemma sSup_orthogonalPureStateTraceNorms_le_hilbertSchmidtOperatorNorm
     rintro r ⟨ψ, φ, hψ, hφ, horth, rfl⟩
     calc
       traceNorm (S (pureStateProj ψ - pureStateProj φ)) ≤
-          Real.sqrt D * ‖S (pureStateProj ψ - pureStateProj φ)‖ :=
-        traceNorm_le_sqrt_dim_mul_frobenius_norm _
+          Real.sqrt D * ‖S (pureStateProj ψ - pureStateProj φ)‖ := by
+        simpa only [Fintype.card_fin] using
+          traceNorm_le_sqrt_dim_mul_frobenius_norm (S (pureStateProj ψ - pureStateProj φ))
       _ ≤ Real.sqrt D *
           (hilbertSchmidtOperatorNorm S * ‖pureStateProj ψ - pureStateProj φ‖) :=
         mul_le_mul_of_nonneg_left

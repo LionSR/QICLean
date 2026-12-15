@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
-import QICLean.Channel.Irreducible.FixedPointUniqueness
+import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 import QICLean.Channel.Semigroup.CPClosure
@@ -184,7 +184,7 @@ theorem hermitian_pow_fixedPoint_eq_zero [Fintype ι] [NeZero D]
     IsPositiveMap.posSemidef_parts_of_hermitian_fixedPoint
       (E := E ^ p) hCh_pow.pos hCh_pow.tp hH_herm hH_fix
   obtain ⟨ρ, hρ, hρ_ne, hρ_fix⟩ :=
-    hCh.exists_posSemidef_fixedPoint (E := E) (NeZero.pos D)
+    IsPositiveMap.exists_posSemidef_fixedPoint E hCh.pos hCh.tp (NeZero.pos D)
   have hρ_pow_fix : (E ^ p) ρ = ρ := by
     rw [pow_apply_eq_iterate]
     exact Function.IsFixedPt.iterate hρ_fix p
@@ -223,7 +223,7 @@ theorem exists_posDef_fixedPoint_of_isTP_of_vectorSpreadSpan_eq_top [Fintype ι]
     ∃ ρ : Mat, ρ.PosDef ∧ mapLM K ρ = ρ := by
   have hCh := isChannel_mapLM K hTP
   obtain ⟨ρ, hρ, hρ_ne, hρ_fix⟩ :=
-    hCh.exists_posSemidef_fixedPoint (E := mapLM K) (NeZero.pos D)
+    IsPositiveMap.exists_posSemidef_fixedPoint (mapLM K) hCh.pos hCh.tp (NeZero.pos D)
   exact ⟨ρ, posDef_fixedPoint_of_vectorSpreadSpan_eq_top K hq hρ hρ_ne hρ_fix, hρ_fix⟩
 
 /-- A trace-preserving finite Kraus family with a fixed-length full vector
@@ -239,7 +239,7 @@ theorem isPrimitive_mapLM_of_isTP_of_vectorSpreadSpan_eq_top [Fintype ι] [NeZer
   have hIrr : IsIrreducibleMap E :=
     isIrreducibleMap_mapLM_of_vectorSpreadSpan_eq_top K hq
   obtain ⟨ρ, hρ, hρ_ne, hρ_fix⟩ :=
-    hCh.exists_posSemidef_fixedPoint (E := E) (NeZero.pos D)
+    IsPositiveMap.exists_posSemidef_fixedPoint E hCh.pos hCh.tp (NeZero.pos D)
   apply isPrimitive_of_unique_norm_one E ρ hρ_fix hρ_ne
   intro μ hμ_eig hμ_norm
   by_contra hμ_ne

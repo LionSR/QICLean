@@ -6,7 +6,7 @@ Authors: QICLean contributors
 import QICLean.Kraus.Wielandt.QuantumWielandt
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 import QICLean.Channel.FixedPoint.Algebra.FullRankFixedPointAlgebra
-import QICLean.Channel.Irreducible.FromSpectral
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 
@@ -224,7 +224,8 @@ theorem forall_hasOneShotZeroErrorBit_or_isNormal [NeZero D] {ι : Type*} [Finty
     exact Or.inl (hshift 1 one_pos τ₀ hτ₀ τ₁ hτ₁ (by simpa using f₀) (by simpa using f₁) horth)
   push Not at hmult
   have hIrr : IsIrreducibleMap E :=
-    isIrreducibleMap_of_channel_posDef_fixedPoint_unique E hCh ρ' hρ'pd hρ'fix
+    isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique E hPos hCh.tp ρ' hρ'pd
+      hρ'fix
       (fun σ hσ hσfix ↦ by
         by_contra h
         push Not at h

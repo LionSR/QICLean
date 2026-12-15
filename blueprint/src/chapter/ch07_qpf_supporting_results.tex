@@ -374,59 +374,6 @@ outer square-root factors yields
     $P \in \{0,\Id\}$, so the Kraus map of $\{K_i^\dagger\}$ is irreducible.
 \end{proof}
 
-\begin{theorem}[Positive-definite adjoint eigenvector for irreducible Kraus families]%
-    \label{thm:kraus_posdef_adjoint_eigenvector}
-    \lean{Kraus.exists_posDef_adjoint_eigenvector}
-    \leanok
-    \uses{def:kraus_map, def:irreducible_cp}
-    Let $\{K_i\}_{i=0}^{d-1}$ be a family with $D > 0$ and some
-    $K_i \neq 0$, whose Kraus map $\mathcal K_K$ is irreducible. Then there
-    exist a positive definite matrix~$\sigma$ and a positive real $r > 0$
-    such that
-    \begin{align}
-        \sum_i K_i^\dagger \sigma K_i
-         & = r\sigma.
-        \notag
-    \end{align}
-
-    This combines the eigenvector-existence part of
-    \cite[Theorem~6.5]{Wolf2012Quantum} with the irreducible upgrade to
-    positive definiteness (\cite[Theorem~6.3(2)]{Wolf2012Quantum}).
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:pf_eigenvector_existence, thm:adjoint_transfer_ne_zero,
-        thm:psd_eigenvector_pd_irred, thm:kraus_conjTranspose_irreducible,
-        thm:kraus_map_cp}
-    The conjugate-transposed family $\{K_i^\dagger\}$ has the same Kraus map
-    as the adjoint of $\mathcal K_K$, so it is completely positive
-    (Theorem~\ref{thm:kraus_map_cp}), and by
-    Theorem~\ref{thm:adjoint_transfer_ne_zero} it is nonzero. By
-    Theorem~\ref{thm:kraus_conjTranspose_irreducible}, its Kraus map is
-    irreducible, so it does not annihilate any nonzero positive semidefinite
-    matrix, and
-    Theorem~\ref{thm:pf_eigenvector_existence} applies, giving
-    $\sigma \ge 0$, $\sigma \neq 0$, and $r > 0$ with
-    $\sum_i K_i^\dagger \sigma K_i = r\sigma$.
-    Theorem~\ref{thm:psd_eigenvector_pd_irred} then gives that $\sigma$ is
-    positive definite.
-\end{proof}
-
-\begin{theorem}[Real spectral-radius identity]
-    \label{thm:spectral_radius_real_pf_irred}
-    \lean{spectralRadius_toReal_eq_of_posDef_eigenvector_of_irreducible_cp}
-    \leanok
-    \uses{thm:spectral_radius_pf_irred}
-    Under the hypotheses of Theorem~\ref{thm:spectral_radius_pf_irred}, the
-    real-valued spectral radius of $E$ is also equal to~$r$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    This is the real-valued reformulation of
-    Theorem~\ref{thm:spectral_radius_pf_irred}.
-\end{proof}
-
 \section{Exponential truncation and scalar reformulations}
 \label{sec:app_qpf_exponential}
 

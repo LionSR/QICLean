@@ -52,7 +52,6 @@ import QICLean.Channel.POVM
 import QICLean.Channel.PSDConeAutomorphism
 import QICLean.Channel.PartialTrace
 import QICLean.Channel.Peripheral
-import QICLean.Channel.PerronFrobenius
 import QICLean.Channel.Positive
 import QICLean.Channel.Recovery
 import QICLean.Channel.Schmidt

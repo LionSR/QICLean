@@ -5,8 +5,8 @@ Authors: QICLean contributors
 -/
 import QICLean.Kraus.PrimitiveFixedPoint.Basic
 import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.Irreducible.FixedPointUniqueness
-import QICLean.Channel.Irreducible.FromSpectral
+import QICLean.Channel.Irreducible.Growth.KernelDescent
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 import QICLean.Channel.Irreducible.InvariantProjection
 
 /-!
@@ -46,15 +46,16 @@ theorem HasComplementaryFixedPointGap.posDef_of_isIrreducibleMap
     (hP : HasComplementaryFixedPointGap K ρ)
     (hIrr : IsIrreducibleMap (mapLM K)) :
     ρ.PosDef :=
-  posDef_of_posSemidef_fixedPoint_irreducible_cp
-    (mapLM K) (isCPMap_mapLM K) hIrr ρ hP.fixedPoint_psd hP.fixedPoint_ne_zero
-    hP.fixedPoint_is_fixed
+  posDef_of_posSemidef_eigenvector_irreducible
+    (mapLM K) (isPositiveMap_mapLM K) hIrr ρ 1 hP.fixedPoint_psd hP.fixedPoint_ne_zero
+    (by simpa using hP.fixedPoint_is_fixed)
 
 /-- If the distinguished fixed point in complementary-gap data is positive definite,
 then the finite Kraus map is irreducible.
 
-The complementary gap gives uniqueness of every fixed point, while the channel-level
-fixed-point criterion turns positive definiteness and uniqueness into irreducibility. -/
+The complementary gap gives uniqueness of every fixed point, while the positive
+trace-preserving fixed-point criterion turns positive definiteness and uniqueness into
+irreducibility. -/
 theorem HasComplementaryFixedPointGap.isIrreducibleMap_of_posDef
     (hP : HasComplementaryFixedPointGap K ρ) (hρ_pd : ρ.PosDef) :
     IsIrreducibleMap (mapLM K) := by
@@ -62,8 +63,9 @@ theorem HasComplementaryFixedPointGap.isIrreducibleMap_of_posDef
       σ.PosSemidef → mapLM K σ = σ → ∃ c : ℂ, σ = c • ρ := by
     intro σ _ hσ
     exact ⟨trace σ / trace ρ, hP.fixedPoint_unique σ hσ⟩
-  exact isIrreducibleMap_of_channel_posDef_fixedPoint_unique
-    (mapLM K) (isChannel_mapLM K hP.norm) ρ hρ_pd hP.fixedPoint_is_fixed huniq
+  exact isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique
+    (mapLM K) (isPositiveMap_mapLM K) (isTracePreservingMap_mapLM_of_isTP K hP.norm)
+    ρ hρ_pd hP.fixedPoint_is_fixed huniq
 
 /-- If the Kraus family is irreducible, the fixed point in complementary-gap data is
 positive definite. -/

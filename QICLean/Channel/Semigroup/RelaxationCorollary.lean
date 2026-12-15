@@ -43,9 +43,10 @@ theorem not_isReducibleQDS_iff_exists_irreducible_time
     by_cases hP_one : P = 1
     · exact Or.inr hP_one
     exfalso
+    have hCh := hGKSL t₀ ht₀.le
     obtain ⟨ρ, hρ_density, hρ_corner, hρ_fixed⟩ :=
-      IsChannel.exists_fixed_density_of_preserves_compression
-        (E := expSemigroup L t₀) (hGKSL t₀ ht₀.le) hP hP_zero hP_pres
+      IsPositiveMap.exists_fixed_density_of_preserves_compression
+        (expSemigroup L t₀) hCh.pos hCh.tp hP hP_zero hP_pres
     have hKernel : HasRankDeficientKernelElement L :=
       ⟨ρ, hρ_density, ⟨P, ⟨hP, hP_zero, hP_one⟩, hρ_corner⟩,
         (hfixed ρ).1 hρ_fixed⟩

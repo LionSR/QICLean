@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.Weighted.CanonicalGauge
+import QICLean.Channel.KrausMap.KrausGauge
 import QICLean.Channel.Schwarz.Basic
 import QICLean.Kraus.MixedMap.Basic
 
@@ -118,11 +118,13 @@ theorem gauged_intertwining_of_mixedMapLM_eigenvector
   let B' : ι → Matrix (Fin D₂) (Fin D₂) ℂ := gaugeFamily SB B
   let X' : Matrix (Fin D₁) (Fin D₂) ℂ := gaugeMixedEigenvector SA SB X
   have hA'unital : ∑ i : ι, A' i * (A' i)ᴴ = 1 := by
-    simpa [A', gaugeFamily] using
-      gauged_unital A SA ρA hSA_det hSA_mul (by simpa only [mapLM_apply] using hρA_fix)
+    simpa [A', gaugeFamily, IsUnital] using
+      gauged_isUnital_of_map_fixedPoint A SA ρA hSA_u hSA_mul
+        (by simpa only [mapLM_apply] using hρA_fix)
   have hB'unital : ∑ i : ι, B' i * (B' i)ᴴ = 1 := by
-    simpa [B', gaugeFamily] using
-      gauged_unital B SB ρB hSB_det hSB_mul (by simpa only [mapLM_apply] using hρB_fix)
+    simpa [B', gaugeFamily, IsUnital] using
+      gauged_isUnital_of_map_fixedPoint B SB ρB hSB_u hSB_mul
+        (by simpa only [mapLM_apply] using hρB_fix)
   have hX'ne : X' ≠ 0 := by
     intro h0
     apply hX

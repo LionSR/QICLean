@@ -469,8 +469,7 @@ theorem isNormal_of_isIrreducibleMap_of_isPrimitive [Fintype ι] [NeZero D]
     simpa [E] using isChannel_mapLM K hTP
   have hIrrE : IsIrreducibleMap E := by simpa [E] using hIrr
   obtain ⟨ρ, hρ_mem, hρPD, hρ_fix, _⟩ :=
-    IsChannel.exists_unique_density_fixedPoint_of_irreducible
-      (E := E) hE hIrrE (Nat.pos_of_ne_zero (NeZero.ne D))
+    IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible E hE.pos hE.tp hIrrE
   have htr_ne : Matrix.trace ρ ≠ 0 := by simp [hρ_mem.2]
   set Pρ := fixedPointProj (D := D) ρ htr_ne with hPρ_def
   set N := E - Pρ with hN_def

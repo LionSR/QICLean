@@ -80,6 +80,30 @@ theorem gauged_isTP_of_map_conjTranspose_fixedPoint
   rw [← Finset.sum_mul, ← Finset.mul_sum, h_sum_eq, ← hStS]
   simp [Matrix.mul_assoc, hStinv_mul, hSmul_inv]
 
+/-- **Unital normalisation from a Kraus-map fixed point, general gauge.**
+
+If `S` is invertible with `S * Sᴴ = ρ` and `ρ` is fixed by the Kraus map
+`X ↦ ∑ i, K i * X * (K i)ᴴ`, then the gauged family `i ↦ S⁻¹ * K i * S` is
+unital. This is the right-canonical analogue of
+`gauged_isTP_of_map_conjTranspose_fixedPoint`. -/
+theorem gauged_isUnital_of_map_fixedPoint
+    (K : ι → Matrix n n ℂ) (S ρ : Matrix n n ℂ)
+    (hS_det : IsUnit S.det)
+    (hSS : S * Sᴴ = ρ)
+    (hfix : map K ρ = ρ) :
+    IsUnital (fun i => S⁻¹ * K i * S) := by
+  have hSh_det : IsUnit (Sᴴ).det := by
+    simpa only [Matrix.det_conjTranspose] using IsUnit.star hS_det
+  have htp := gauged_isTP_of_map_conjTranspose_fixedPoint (fun i => (K i)ᴴ) Sᴴ ρ hSh_det
+    (by simpa only [Matrix.conjTranspose_conjTranspose] using hSS)
+    (by simpa only [Matrix.conjTranspose_conjTranspose] using hfix)
+  have hterm : ∀ i : ι,
+      (Sᴴ * (K i)ᴴ * (Sᴴ)⁻¹)ᴴ * (Sᴴ * (K i)ᴴ * (Sᴴ)⁻¹) =
+        (S⁻¹ * K i * S) * (S⁻¹ * K i * S)ᴴ := fun i => by
+    simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_nonsing_inv,
+      Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+  simpa only [IsTP, IsUnital, hterm] using htp
+
 end Kraus
 
 end GaugeConjugation

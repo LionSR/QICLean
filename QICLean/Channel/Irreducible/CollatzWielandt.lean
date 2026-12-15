@@ -3,7 +3,8 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Irreducible.FixedPointUniqueness
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Channel.Irreducible.Growth
 import QICLean.Channel.Irreducible.AdjointFamily
 
@@ -554,6 +555,87 @@ theorem exists_posDef_eigenvector_of_irreducible_positive_of_ne_zero [NeZero D]
   exact ⟨X, r, hX, hrpos, hXpd, hEig, hmax⟩
 
 /-! ## Wolf Equation (6.32): one-dimensional Perron eigenspace -/
+
+/-- **Critical scalar lemma for Perron–Frobenius uniqueness**:
+Given two PosDef matrices `ρ` and `σ`, there exists a positive scalar `c₀` such that
+`σ - c₀ • ρ` is PSD but **not** PosDef. This is the key linear-algebraic ingredient
+for proving uniqueness of PSD eigenvectors under irreducibility. -/
+lemma exists_critical_scalar [Nonempty (Fin D)]
+    {ρ σ : Mat}
+    (hρ_pd : ρ.PosDef) (hσ_pd : σ.PosDef) :
+    ∃ c₀ : ℝ, 0 < c₀ ∧ (σ - (↑c₀ : ℂ) • ρ).PosSemidef ∧
+      ¬(σ - (↑c₀ : ℂ) • ρ).PosDef := by
+  classical
+  let S : Mat := CFC.sqrt ρ
+  let B : Mat := S⁻¹
+  have hS_herm : Sᴴ = S := Matrix.conjTranspose_cfc_sqrt ρ
+  have hS_sq : S * S = ρ := CFC.sqrt_mul_sqrt_self ρ hρ_pd.posSemidef.nonneg
+  have hS_unit : IsUnit S :=
+    (CFC.isUnit_sqrt_iff ρ hρ_pd.posSemidef.nonneg).2 hρ_pd.isUnit
+  have hS_det : IsUnit S.det := (Matrix.isUnit_iff_isUnit_det S).1 hS_unit
+  have hSB : S * B = 1 := Matrix.mul_nonsing_inv S hS_det
+  have hBS : B * S = 1 := Matrix.nonsing_inv_mul S hS_det
+  have hB_herm : Bᴴ = B := by
+    simpa [B, hS_herm] using Matrix.conjTranspose_nonsing_inv S
+  have hB_unit : IsUnit B := by
+    rw [Matrix.isUnit_iff_isUnit_det]
+    exact IsUnit.of_mul_eq_one S.det (by rw [← Matrix.det_mul, hBS, Matrix.det_one])
+  set H : Mat := B * σ * B with hH_def
+  have hH_pd : H.PosDef := by
+    rw [show H = star B * σ * B by simp [hH_def, Matrix.star_eq_conjTranspose, hB_herm]]
+    exact (Matrix.IsUnit.posDef_star_left_conjugate_iff hB_unit).mpr hσ_pd
+  have hH_herm : H.IsHermitian := hH_pd.isHermitian
+  set c₀ := minEigenvalue hH_herm
+  set V : Mat := ↑hH_herm.eigenvectorUnitary
+  have hV_unit : IsUnit V := by
+    rw [Matrix.isUnit_iff_isUnit_det]
+    simpa [V] using Matrix.UnitaryGroup.det_isUnit hH_herm.eigenvectorUnitary
+  have hHc_psd : (H - (↑c₀ : ℂ) • 1).PosSemidef :=
+    sub_minEigenvalue_smul_one_posSemidef hH_herm
+  have hHc_not_pd : ¬(H - (↑c₀ : ℂ) • 1).PosDef := by
+    rw [hermitian_sub_scalar_spectral hH_herm c₀]
+    intro h_pd
+    have h_pd' := (Matrix.IsUnit.posDef_star_right_conjugate_iff hV_unit).mp
+      (by simpa [V, Matrix.star_eq_conjTranspose] using h_pd)
+    rw [Matrix.posDef_diagonal_iff] at h_pd'
+    obtain ⟨i₀, hi₀⟩ := minEigenvalue_achieved hH_herm
+    have := h_pd' i₀
+    simp [c₀, hi₀] at this
+  have h_key : σ - (↑c₀ : ℂ) • ρ = S * (H - (↑c₀ : ℂ) • 1) * star S := by
+    rw [Matrix.star_eq_conjTranspose, hS_herm, Matrix.mul_sub, Matrix.sub_mul,
+      Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hS_sq]
+    congr 1
+    calc
+      σ = (S * B) * σ * (B * S) := by rw [hSB, hBS, Matrix.one_mul, Matrix.mul_one]
+      _ = S * H * S := by simp [H, Matrix.mul_assoc]
+  refine ⟨c₀, minEigenvalue_pos_of_posDef hH_herm hH_pd, ?_, ?_⟩
+  · rw [h_key]
+    exact (Matrix.IsUnit.posSemidef_star_right_conjugate_iff hS_unit).mpr hHc_psd
+  · rw [h_key]
+    intro h_pd
+    exact hHc_not_pd ((Matrix.IsUnit.posDef_star_right_conjugate_iff hS_unit).mp h_pd)
+
+/-- Two positive-definite fixed points are proportional if every nonzero
+positive-semidefinite fixed point is positive definite. -/
+theorem exists_smul_eq_of_posDef_fixedPoints_of_fixedPoint_posDef
+    (E : Mat →ₗ[ℂ] Mat)
+    (ρ σ : Mat)
+    (hρ_pd : ρ.PosDef) (hσ_pd : σ.PosDef)
+    (hρ_fix : E ρ = ρ) (hσ_fix : E σ = σ)
+    (hfixed_posDef : ∀ {τ : Mat},
+      τ.PosSemidef → τ ≠ 0 → E τ = τ → τ.PosDef) :
+    ∃ c : ℂ, σ = c • ρ := by
+  classical
+  by_cases hD : D = 0
+  · exact ⟨1, by ext i; exact Fin.elim0 (hD ▸ i)⟩
+  · have : Nonempty (Fin D) := ⟨⟨0, Nat.pos_of_ne_zero hD⟩⟩
+    obtain ⟨c, _, hτ_psd, hτ_not_pd⟩ := exists_critical_scalar hρ_pd hσ_pd
+    let τ := σ - (↑c : ℂ) • ρ
+    have hτ_fix : E τ = τ := by
+      simp only [τ, map_sub, LinearMap.map_smul, hρ_fix, hσ_fix]
+    by_cases hτ_zero : τ = 0
+    · exact ⟨↑c, sub_eq_zero.mp hτ_zero⟩
+    · exact absurd (hfixed_posDef hτ_psd hτ_zero hτ_fix) hτ_not_pd
 
 /-- A Hermitian eigenvector at the nonnegative Perron value is proportional to a
 positive-definite Perron eigenvector.

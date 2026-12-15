@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import QICLean.Channel.Semigroup.Basic
 import QICLean.Channel.Semigroup.Kernel
 import QICLean.Channel.Irreducible.Basic
-import QICLean.Channel.Irreducible.FromSpectral
 import QICLean.Channel.Peripheral.Spectrum.Spectrum
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro

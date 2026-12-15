@@ -16,8 +16,7 @@ This file proves that every positive trace-preserving linear map on `M_D(ℂ)`
 has a nonzero PSD fixed point, using the Cesàro mean / Markov-Kakutani argument.
 It also proves the positive fixed-point decomposition of Wolf Proposition 6.8.
 
-All Cesàro existence theorems use only positivity and trace preservation. Their
-earlier channel declarations are retained as direct specializations.
+All Cesàro existence theorems use only positivity and trace preservation.
 
 ## Main results
 
@@ -27,7 +26,6 @@ earlier channel declarations are retained as direct specializations.
   for a positive trace-preserving map
 * `IsPositiveMap.exists_fixed_density_of_preserves_compression`: existence of a
   stationary density matrix in an invariant compression
-* the corresponding `IsChannel` declarations: channel specializations
 * `IsPositiveMap.posPart_negPart_fixed_of_fixedPoint`: Wolf Proposition 6.8 for
   positive trace-preserving maps, using the four canonical positive parts.
 * `IsPositiveMap.exists_posSemidef_fixedPoints_decomposition`: existential form of
@@ -461,12 +459,6 @@ theorem IsPositiveMap.exists_posSemidef_fixedPoint
     exact zero_ne_one htr
   exact ⟨ρ, hρ_lim.1.1, hρ_ne, hρ_lim.2⟩
 
-/-- Channel specialization of `IsPositiveMap.exists_posSemidef_fixedPoint`. -/
-theorem IsChannel.exists_posSemidef_fixedPoint
-    (hE : IsChannel E) (hD : 0 < D) :
-    ∃ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosSemidef ∧ ρ ≠ 0 ∧ E ρ = ρ :=
-  IsPositiveMap.exists_posSemidef_fixedPoint (E := E) hE.pos hE.tp hD
-
 /-- A positive trace-preserving map preserving the compression `P M_D(ℂ) P`
 has a stationary density matrix supported in that compression. -/
 theorem IsPositiveMap.exists_fixed_density_of_preserves_compression
@@ -530,17 +522,5 @@ theorem IsPositiveMap.exists_fixed_density_of_preserves_compression
     IsPositiveMap.cesaroMean_subseq_limit_fixedPoint (E := E) hE hTP hρ₀_mem
       hφ_mono.tendsto_atTop hρ_tendsto
   exact ⟨ρ, hρ_lim.1, hρ_corner, hρ_lim.2⟩
-
-/-- Channel specialization of
-`IsPositiveMap.exists_fixed_density_of_preserves_compression`. -/
-theorem IsChannel.exists_fixed_density_of_preserves_compression
-    (hE : IsChannel E) {P : Matrix (Fin D) (Fin D) ℂ}
-    (hP : IsOrthogonalProjection P) (hP_ne : P ≠ 0)
-    (hE_pres : ∀ X : Matrix (Fin D) (Fin D) ℂ,
-      P * E (P * X * P) * P = E (P * X * P)) :
-    ∃ ρ : Matrix (Fin D) (Fin D) ℂ, ρ ∈ densityMatrices D ∧
-      P * ρ * P = ρ ∧ E ρ = ρ :=
-  IsPositiveMap.exists_fixed_density_of_preserves_compression
-    (E := E) hE.pos hE.tp hP hP_ne hE_pres
 
 end CesaroMean

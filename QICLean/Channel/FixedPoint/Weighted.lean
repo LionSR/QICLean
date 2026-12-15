@@ -10,5 +10,4 @@ Authors: QICLean contributors
 
 import QICLean.Channel.FixedPoint.Weighted.AbstractCornerFixedPoints
 import QICLean.Channel.FixedPoint.Weighted.AbstractWeightedFixedPoints
-import QICLean.Channel.FixedPoint.Weighted.CanonicalGauge
 import QICLean.Channel.FixedPoint.Weighted.CornerAlgebra
