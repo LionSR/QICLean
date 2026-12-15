@@ -4,16 +4,18 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Algebra.PartialTrace
+import QICLean.Analysis.FunctionalCalculus.CfcComplex
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.Projection.PosSemidefSupport
 import QICLean.Channel.PartialTrace.MarginalPhaseSetup
-import QICLean.Analysis.FunctionalCalculus.SpectralFunUnique
 
 /-!
 # Kernel-completed phases and support inclusions
 
 For a Hermitian matrix `M` with eigenbasis `U` and eigenvalues `λ`, the kernel-completed
-phase is `M̂^{iu} = ∑_{λ>0} λ^{iu} Π_λ + Π_{ker M}`, written here as
-`spectralFun U (λ ↦ if λ = 0 then 1 else λ^{iu})`; the kernel and support projections
-are `spectralFun U 1_{λ = 0}` and `spectralFun U 1_{λ ≠ 0}`.
+phase is `M̂^{iu} = ∑_{λ>0} λ^{iu} Π_λ + Π_{ker M}`, expressed through the complex functional
+calculus as `cfcC M (hatFun u)`; the support and kernel projections are `hM.supportProj` and
+`1 - hM.supportProj`, and the square root is `cfc Real.sqrt M`.
 
 For a positive semidefinite `ρ` on `x (U F)` this file proves the support inclusions
 used in the singular case of the marginal-phase comparison:
@@ -22,7 +24,7 @@ used in the singular case of the marginal-phase comparison:
 
 ## Main definitions
 
-* `Matrix.hatPhase`, `Matrix.kerProj`, `Matrix.suppProj`, `Matrix.sqrtSpec`.
+* `Matrix.hatFun` — the kernel-completed imaginary power function `t ↦ if t = 0 then 1 else t^{iu}`.
 
 ## References
 
@@ -38,75 +40,44 @@ namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n] {M : Matrix n n ℂ}
 
-/-- The kernel-completed phase `M̂^{iu}`.  Area-law manuscript, `04-conditional.tex`,
-lines 14–25. -/
-def hatPhase (hM : M.IsHermitian) (u : ℝ) : Matrix n n ℂ :=
-  spectralFun hM.eigenvectorUnitary
-    (fun k => if hM.eigenvalues k = 0 then 1 else
-      ((hM.eigenvalues k : ℝ) : ℂ) ^ ((u : ℂ) * Complex.I))
+/-- The kernel-completed phase function `t ↦ t^{iu}` for `t ≠ 0` and `1` at `0`.
+Area-law manuscript, `04-conditional.tex`, lines 14–25. -/
+def hatFun (u : ℝ) (t : ℝ) : ℂ :=
+  if t = 0 then 1 else ((t : ℝ) : ℂ) ^ ((u : ℂ) * Complex.I)
 
-/-- The kernel projection `Π_{ker M}` in the eigenbasis of `M`. -/
-def kerProj (hM : M.IsHermitian) : Matrix n n ℂ :=
-  spectralFun hM.eigenvectorUnitary (fun k => if hM.eigenvalues k = 0 then 1 else 0)
+theorem supportProj_eq_spectralFun (hM : M.IsHermitian) :
+    hM.supportProj =
+      spectralFun hM.eigenvectorUnitary (fun k => if hM.eigenvalues k = 0 then 0 else 1) := by
+  unfold Matrix.IsHermitian.supportProj spectralFun
+  congr 2; funext k; by_cases h : hM.eigenvalues k = 0 <;> simp
 
-/-- The support projection `Π_{supp M}` in the eigenbasis of `M`. -/
-def suppProj (hM : M.IsHermitian) : Matrix n n ℂ :=
-  spectralFun hM.eigenvectorUnitary (fun k => if hM.eigenvalues k = 0 then 0 else 1)
-
-/-- The square root `√M` in the eigenbasis of `M`. -/
-def sqrtSpec (hM : M.IsHermitian) : Matrix n n ℂ :=
-  spectralFun hM.eigenvectorUnitary (fun k => ((Real.sqrt (hM.eigenvalues k) : ℝ) : ℂ))
-
-theorem sqrtSpec_eq_cfc (hM : M.IsHermitian) : sqrtSpec hM = cfc Real.sqrt M :=
-  (hM.cfc_eq_spectralFun Real.sqrt).symm
-
-theorem kerProj_isHermitian (hM : M.IsHermitian) : (kerProj hM)ᴴ = kerProj hM := by
-  rw [kerProj, conjTranspose_spectralFun]
+theorem one_sub_supportProj_eq_spectralFun (hM : M.IsHermitian) :
+    1 - hM.supportProj =
+      spectralFun hM.eigenvectorUnitary (fun k => if hM.eigenvalues k = 0 then 1 else 0) := by
+  refine sub_eq_iff_eq_add.2 ?_
+  rw [supportProj_eq_spectralFun hM, ← spectralFun_add, ← spectralFun_one hM.eigenvectorUnitary]
   congr 1; funext k; by_cases h : hM.eigenvalues k = 0 <;> simp [h]
-
-theorem kerProj_mul_self (hM : M.IsHermitian) : kerProj hM * kerProj hM = kerProj hM := by
-  rw [kerProj, spectralFun_mul]
-  congr 1; funext k; by_cases h : hM.eigenvalues k = 0 <;> simp [h]
-
-theorem kerProj_mul_eq_zero (hM : M.IsHermitian) : kerProj hM * M = 0 := by
-  calc kerProj hM * M = kerProj hM *
-      spectralFun hM.eigenvectorUnitary (fun k => ((hM.eigenvalues k : ℝ) : ℂ)) := by
-        rw [hM.spectralFun_eigenvectorUnitary]
-    _ = 0 := by
-        rw [kerProj, spectralFun_mul, ← zero_smul ℂ (1 : Matrix n n ℂ),
-          ← spectralFun_const hM.eigenvectorUnitary 0]
-        congr 1
-        funext k
-        by_cases h : hM.eigenvalues k = 0 <;> simp [h]
-
-theorem sqrtSpec_conjTranspose (hM : M.IsHermitian) : (sqrtSpec hM)ᴴ = sqrtSpec hM := by
-  rw [sqrtSpec, conjTranspose_spectralFun]
-  congr 1; funext k; simp
-
-theorem sqrtSpec_mul_self (hM : M.PosSemidef) : sqrtSpec hM.1 * sqrtSpec hM.1 = M := by
-  conv_rhs => rw [← hM.1.spectralFun_eigenvectorUnitary]
-  rw [sqrtSpec, spectralFun_mul]
-  congr 1; funext k
-  simp only [Pi.mul_apply, ← Complex.ofReal_mul]
-  rw [Real.mul_self_sqrt (hM.eigenvalues_nonneg k)]
 
 /-- A Hermitian projection with `tr (ρ K) = 0` annihilates `√ρ`. -/
-theorem mul_sqrtSpec_eq_zero_of_trace (hM : M.PosSemidef) {K : Matrix n n ℂ}
-    (hK : Kᴴ = K) (hKK : K * K = K) (htr : (M * K).trace = 0) : K * sqrtSpec hM.1 = 0 := by
-  rw [← trace_mul_conjTranspose_self_eq_zero_iff, conjTranspose_mul, sqrtSpec_conjTranspose, hK,
-    Matrix.mul_assoc, ← Matrix.mul_assoc (sqrtSpec hM.1), sqrtSpec_mul_self hM, trace_mul_comm,
-    Matrix.mul_assoc, hKK, htr]
+theorem mul_cfc_sqrt_eq_zero_of_trace (hM : M.PosSemidef) {K : Matrix n n ℂ}
+    (hK : Kᴴ = K) (hKK : K * K = K) (htr : (M * K).trace = 0) :
+    K * cfc Real.sqrt M = 0 := by
+  rw [← trace_mul_conjTranspose_self_eq_zero_iff, conjTranspose_mul, hM.isHermitian.cfc_eq,
+    hM.cfc_sqrt_isHermitian.eq, hK, Matrix.mul_assoc,
+    ← Matrix.mul_assoc (hM.isHermitian.cfc Real.sqrt), hM.cfc_sqrt_mul_self,
+    trace_mul_comm, Matrix.mul_assoc, hKK, htr]
 
-theorem hatPhase_eq (hM : M.IsHermitian) (u : ℝ) :
-    hatPhase hM u = suppProj hM * hatPhase hM u + kerProj hM := by
-  rw [hatPhase, suppProj, kerProj, spectralFun_mul, ← spectralFun_add]
-  congr 1; funext k; by_cases h : hM.eigenvalues k = 0 <;> simp [h]
+theorem cfcC_hatFun_eq (hM : M.IsHermitian) (u : ℝ) :
+    cfcC M (hatFun u) = hM.supportProj * cfcC M (hatFun u) + (1 - hM.supportProj) := by
+  rw [cfcC_eq_spectralFun hM, one_sub_supportProj_eq_spectralFun hM,
+    supportProj_eq_spectralFun hM, spectralFun_mul, ← spectralFun_add]
+  congr 1; funext k; unfold hatFun; by_cases h : hM.eigenvalues k = 0 <;> simp [h]
 
-theorem suppProj_eq_sqrtSpec_mul (hM : M.PosSemidef) :
-    suppProj hM.1 = sqrtSpec hM.1 *
+theorem supportProj_eq_cfc_sqrt_mul (hM : M.PosSemidef) :
+    hM.1.supportProj = cfc Real.sqrt M *
       spectralFun hM.1.eigenvectorUnitary (fun k => if hM.1.eigenvalues k = 0 then 0 else
         (((Real.sqrt (hM.1.eigenvalues k))⁻¹ : ℝ) : ℂ)) := by
-  rw [suppProj, sqrtSpec, spectralFun_mul]
+  rw [supportProj_eq_spectralFun hM.1, hM.1.cfc_eq_spectralFun, spectralFun_mul]
   congr 1; funext k
   by_cases h : hM.1.eigenvalues k = 0
   · simp [h]
@@ -123,13 +94,13 @@ open Matrix
 variable {X U F : Type*} [Fintype X] [DecidableEq X] [Fintype U] [DecidableEq U]
   [Fintype F] [DecidableEq F]
 
-theorem one_kronecker_kerProj_mul_sqrtSpec {T : Type*} [Fintype T] [DecidableEq T]
+theorem one_kronecker_one_sub_supportProj_mul_cfc_sqrt {T : Type*} [Fintype T] [DecidableEq T]
     {ρ : Matrix (X × T) (X × T) ℂ} (hρ : ρ.PosSemidef) (hT : (partialTraceLeft ρ).IsHermitian) :
-    ((1 : Matrix X X ℂ) ⊗ₖ kerProj hT) * sqrtSpec hρ.1 = 0 := by
-  refine mul_sqrtSpec_eq_zero_of_trace hρ ?_ ?_ ?_
-  · rw [conjTranspose_kronecker, conjTranspose_one, kerProj_isHermitian]
-  · rw [← mul_kronecker_mul, Matrix.one_mul, kerProj_mul_self]
-  · rw [← trace_partialTraceLeft_mul, trace_mul_comm, kerProj_mul_eq_zero, trace_zero]
+    ((1 : Matrix X X ℂ) ⊗ₖ (1 - hT.supportProj)) * cfc Real.sqrt ρ = 0 := by
+  refine mul_cfc_sqrt_eq_zero_of_trace hρ ?_ ?_ ?_
+  · rw [conjTranspose_kronecker, conjTranspose_one, hT.one_sub_supportProj_isHermitian.eq]
+  · rw [← mul_kronecker_mul, Matrix.one_mul, hT.one_sub_supportProj_idem]
+  · rw [← trace_partialTraceLeft_mul, trace_mul_comm, hT.one_sub_supportProj_mul_self, trace_zero]
 
 omit [DecidableEq X] [DecidableEq U] [DecidableEq F] [Fintype X] [Fintype U] in
 variable [Finite X] [Finite U] in
@@ -145,31 +116,33 @@ theorem posSemidef_marginalU {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ} (
 
 /-- `(Π_{ker ρ_{xU}} ⊗ I_F) √ρ = 0`.  Area-law manuscript, `04-conditional.tex`,
 lines 463–464. -/
-theorem embedF_kerProj_mul_sqrtSpec {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ}
+theorem embedF_one_sub_supportProj_mul_cfc_sqrt {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ}
     (hρ : ρ.PosSemidef) :
-    embedF (kerProj (posSemidef_marginalXU hρ).1) * sqrtSpec hρ.1 = 0 := by
-  refine mul_sqrtSpec_eq_zero_of_trace hρ ?_ ?_ ?_
-  · rw [conjTranspose_embedF, kerProj_isHermitian]
-  · rw [embedF_mul, kerProj_mul_self]
+    embedF (1 - (posSemidef_marginalXU hρ).1.supportProj) * cfc Real.sqrt ρ = 0 := by
+  have hXU := (posSemidef_marginalXU hρ).isHermitian
+  refine mul_cfc_sqrt_eq_zero_of_trace hρ ?_ ?_ ?_
+  · rw [conjTranspose_embedF, hXU.one_sub_supportProj_isHermitian.eq]
+  · rw [embedF_mul, hXU.one_sub_supportProj_idem]
   · rw [trace_mul_embedF, trace_mul_comm]
-    change (kerProj (posSemidef_marginalXU hρ).1 * marginalXU ρ).trace = 0
-    rw [kerProj_mul_eq_zero, trace_zero]
+    change ((1 - hXU.supportProj) * marginalXU ρ).trace = 0
+    rw [hXU.one_sub_supportProj_mul_self, trace_zero]
 
 /-- `((I_x ⊗ Π_{ker ρ_U}) ρ̂_{xU}^{iu} ⊗ I_F) √ρ = 0`.  Area-law manuscript,
 `04-conditional.tex`, lines 466–469. -/
-theorem embedF_kerProj_hatPhase_mul_sqrtSpec {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ}
+theorem embedF_one_sub_supportProj_hatFun_mul_cfc_sqrt {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ}
     (hρ : ρ.PosSemidef) (u : ℝ) :
-    embedF (((1 : Matrix X X ℂ) ⊗ₖ kerProj (posSemidef_marginalU hρ).1) *
-      hatPhase (posSemidef_marginalXU hρ).1 u) * sqrtSpec hρ.1 = 0 := by
+    embedF (((1 : Matrix X X ℂ) ⊗ₖ (1 - (posSemidef_marginalU hρ).1.supportProj)) *
+      cfcC (marginalXU ρ) (hatFun u)) * cfc Real.sqrt ρ = 0 := by
   set hs := posSemidef_marginalXU hρ
-  have h1 : ((1 : Matrix X X ℂ) ⊗ₖ kerProj (posSemidef_marginalU hρ).1) * suppProj hs.1 = 0 := by
-    have h0 : ((1 : Matrix X X ℂ) ⊗ₖ kerProj (posSemidef_marginalU hρ).1) *
-        sqrtSpec hs.1 = 0 :=
-      one_kronecker_kerProj_mul_sqrtSpec (X := X) (T := U) (ρ := marginalXU ρ)
+  have h1 : ((1 : Matrix X X ℂ) ⊗ₖ (1 - (posSemidef_marginalU hρ).1.supportProj)) *
+      hs.1.supportProj = 0 := by
+    have h0 : ((1 : Matrix X X ℂ) ⊗ₖ (1 - (posSemidef_marginalU hρ).1.supportProj)) *
+        cfc Real.sqrt (marginalXU ρ) = 0 :=
+      one_kronecker_one_sub_supportProj_mul_cfc_sqrt (X := X) (T := U) (ρ := marginalXU ρ)
         hs (posSemidef_marginalU hρ).1
-    rw [suppProj_eq_sqrtSpec_mul hs, ← Matrix.mul_assoc, h0, Matrix.zero_mul]
-  rw [hatPhase_eq hs.1 u, Matrix.mul_add, ← Matrix.mul_assoc, h1, Matrix.zero_mul, zero_add,
-    ← embedF_mul, Matrix.mul_assoc, embedF_kerProj_mul_sqrtSpec hρ, Matrix.mul_zero]
+    rw [supportProj_eq_cfc_sqrt_mul hs, ← Matrix.mul_assoc, h0, Matrix.zero_mul]
+  rw [cfcC_hatFun_eq hs.1 u, Matrix.mul_add, ← Matrix.mul_assoc, h1, Matrix.zero_mul, zero_add,
+    ← embedF_mul, Matrix.mul_assoc, embedF_one_sub_supportProj_mul_cfc_sqrt hρ, Matrix.mul_zero]
 
 end Entropy.MarginalPhase
 
