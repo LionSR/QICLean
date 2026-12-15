@@ -28,11 +28,11 @@ namespace Matrix
 
 /-- Relabeling the input and output of a rectangular Kraus family by equal dimensions
 preserves its channel property. No ambient-space extension is involved. -/
-theorem isKrausCPTP_rectangularKrausMap_finCast {d a b a' b' : ℕ}
+theorem isChannel_rectangularKrausMap_finCast {d a b a' b' : ℕ}
     (ha : a = a') (hb : b = b')
     (A : Fin d → Matrix (Fin a') (Fin b') ℂ)
-    (hA : IsKrausCPTP (rectangularKrausMap A)) :
-    IsKrausCPTP (rectangularKrausMap
+    (hA : IsChannel (rectangularKrausMap A)) :
+    IsChannel (rectangularKrausMap
       (fun i => (A i).submatrix (Fin.cast ha) (Fin.cast hb))) := by
   subst a'
   subst b'

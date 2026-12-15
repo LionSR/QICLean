@@ -36,7 +36,7 @@ in the proofs of `ManyBody.regionExpectation_one` and `ManyBody.trace_regionExpe
 ## Main results
 
 * `ManyBody.regionExpectation_apply` — the entries of the region expectation.
-* `ManyBody.regionExpectationLM_isKrausCPTP` — it is a trace-preserving completely positive map.
+* `ManyBody.regionExpectationLM_isChannel` — it is a trace-preserving completely positive map.
 * `ManyBody.norm_sub_regionExpectation_le_two_mul_norm_sub` — `‖A - E_D A‖ ≤ 2 ‖A - A₀‖` for
   `A₀` supported on `D`.
 * `ManyBody.regionExpectation_mem_supportedOperators` — its values are supported on the
@@ -340,9 +340,10 @@ theorem norm_sub_regionExpectation_le_two_mul_norm_sub (D : Finset V)
 /-- **The region expectation is a trace-preserving completely positive map.** Its Kraus
 operators are the adjoints of the operators `c^{-1/2} (1 ⊗ |y⟩⟨y'|)` of the conjugation formula,
 for the configurations `y, y'` outside the region. -/
-theorem regionExpectationLM_isKrausCPTP (D : Finset V) :
-    IsKrausCPTP (regionExpectationLM (X := X) D) := by
+theorem regionExpectationLM_isChannel (D : Finset V) :
+    IsChannel (regionExpectationLM (X := X) D) := by
   classical
+  rw [isChannel_iff_exists_kraus_normalized]
   let e := Fintype.equivFin (ComplConfig X D × ComplConfig X D)
   refine ⟨Fintype.card (ComplConfig X D × ComplConfig X D), fun i ↦ (conjOp D (e.symm i))ᴴ,
     fun A ↦ ?_, ?_⟩

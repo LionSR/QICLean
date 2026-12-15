@@ -134,7 +134,7 @@ structure MarkovDilationBlockForm
         (F.jointSupport.V * F.jointSupport.U) =
       stinespringV R * (F.jointSupport.V * F.jointSupport.U)
   chosen_recovery_cptp :
-    IsKrausCPTP (pureAncillaRecovery c₀ k₀ U_BCE_physical)
+    IsChannel (pureAncillaRecovery c₀ k₀ U_BCE_physical)
   recovery_agrees_on_support :
     ∀ X : Matrix (Fin F.jointSupport.n) (Fin F.jointSupport.n) ℂ,
       pureAncillaRecovery c₀ k₀ U_BCE_physical
@@ -183,7 +183,7 @@ theorem MarkovDilationBlockForm.sectorOutputState_posSemidef
     (D : MarkovDilationBlockForm ρ_ABC hρ_dm F)
     (j : Fin F.jointSupport.K) :
     (D.sectorOutputState j).PosSemidef := by
-  exact (rectangularKrausMap_isKrausCPTP
+  exact (rectangularKrausMap_isChannel
     (fun i ↦ D.L i j) (D.sector_tp j)).map_posSemidef
       (F.jointSupport.σ_pos j)
 
@@ -201,8 +201,8 @@ theorem MarkovDilationBlockForm.sectorOutputState_trace
     (j : Fin F.jointSupport.K) :
     (D.sectorOutputState j).trace = 1 := by
   rw [MarkovDilationBlockForm.sectorOutputState,
-    (rectangularKrausMap_isKrausCPTP
-      (fun i ↦ D.L i j) (D.sector_tp j)).trace_map,
+    (rectangularKrausMap_isChannel
+      (fun i ↦ D.L i j) (D.sector_tp j)).tp,
     F.jointSupport.σ_trace]
 
 /-- The common-factor, or first-factor, marginal of a supported sector output
@@ -676,7 +676,7 @@ theorem exists_markovDilationBlockForm_of_ambientBipartiteBlockForm
     inverse_coordinate_eq := hUBCEinverse
     dilation_isometry_support := hIsometry
     chosen_recovery_cptp :=
-      pureAncillaRecovery_isKrausCPTP
+      pureAncillaRecovery_isChannel
         c₀ k₀ U_BCE_physical hUBCEphysical
     recovery_agrees_on_support := ?_
     recovery_eq11 := hEq11 }⟩

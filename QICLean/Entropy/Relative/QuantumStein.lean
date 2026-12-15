@@ -167,9 +167,9 @@ theorem exists_quantumSteinError_le_exp {ρ σ : Matrix m m ℂ}
   have hρm : ρm.PosSemidef := piKronecker_posSemidef (fun _ : Fin block ↦ ρ) (fun _ ↦ hρ)
   have hσm : σm.PosSemidef := piKronecker_posSemidef (fun _ : Fin block ↦ σ) (fun _ ↦ hσ)
   let ρT : Matrix α α ℂ := spectralPinch hσm.isHermitian ρm
-  have hρT_psd : ρT.PosSemidef := (spectralPinch_isKrausCPTP hσm.isHermitian).map_posSemidef hρm
+  have hρT_psd : ρT.PosSemidef := (spectralPinch_isChannel hσm.isHermitian).map_posSemidef hρm
   have hρT_tr : ρT.trace = 1 := by
-    rw [(spectralPinch_isKrausCPTP hσm.isHermitian).trace_map]
+    rw [(spectralPinch_isChannel hσm.isHermitian).tp]
     dsimp only [ρm]
     rw [trace_piKronecker]
     simp [hρ1]

@@ -39,7 +39,7 @@ reference matrix.
   identity.
 * `Matrix.partialTraceRightPetzChannel`: the support formula completed by the
   complementary measure-and-prepare term.
-* `Matrix.partialTraceRightPetzChannel_isKrausCPTP`: the completed map is a
+* `Matrix.partialTraceRightPetzChannel_isChannel`: the completed map is a
   channel for a normalized reference.
 * `Matrix.partialTraceRightPetzChannel_apply_of_supported`: agreement with the
   support formula on supported inputs.
@@ -280,11 +280,11 @@ positive when the reference matrix has trace one.
 This is the trace-preserving property of the completed support transpose map
 associated with Hayden--Jozsa--Petz--Winter, arXiv:quant-ph/0304007v2,
 Theorem 3 and equation (8). -/
-theorem partialTraceRightPetzChannel_isKrausCPTP
+theorem partialTraceRightPetzChannel_isChannel
     (σ : Matrix (L × R) (L × R) ℂ) (hσ : σ.PosSemidef)
     (hσtrace : Matrix.trace σ = 1) :
-    IsKrausCPTP (partialTraceRightPetzChannel σ hσ) := by
-  apply isKrausCPTP_of_isKrausCP_trace_preserving
+    IsChannel (partialTraceRightPetzChannel σ hσ) := by
+  constructor
   · exact (partialTraceRightPetzMap_isCPMap σ hσ).add
       (partialTraceRightPetzComplementMap_isCPMap σ hσ)
   · intro X

@@ -740,8 +740,8 @@ theorem IsOneRoundConversion.exists_isQCccProtocol {D : Finset S} {B T₁ T₂ :
   choose z hz using hbranch
   have hsum_z : (∑ p : cTot.Index, z p * star (z p)) = 1 := by
     have htr_lhs : (Φ (vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)))).trace = 1 := by
-      have htp : IsKrausCPTP Φ := hΦ_prot.isKrausCPTP
-      rw [htp.trace_map, Matrix.trace_vecMulVec]
+      have htp : IsChannel Φ := hΦ_prot.isChannel
+      rw [htp.tp, Matrix.trace_vecMulVec]
       have hinner : @inner ℂ _ _ φ φ = 1 := by
         rw [inner_self_eq_norm_sq_to_K, hφ]; norm_num
       simpa only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Pi.star_apply, mul_comm]

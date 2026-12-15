@@ -238,7 +238,7 @@ channel.
     \label{thm:stinespring_rectangular}
     \lean{ChoiRectangular.exists_stinespringV_of_isCPMap,
         ChoiRectangular.exists_stinespringV_schrodinger_of_isCPMap,
-        ChoiRectangular.exists_stinespringV_schrodinger_of_isKrausCPTP,
+        ChoiRectangular.exists_stinespringV_schrodinger_of_isChannel,
         ChoiRectangular.exists_stinespringV_choiRank_of_isCPMap,
         ChoiRectangular.exists_stinespringV_pairing_of_isCPMap,
         ChoiRectangular.exists_stinespringV_pairing_choiRank_of_isCPMap}
@@ -922,11 +922,10 @@ a common dilation space.
     \lean{Channel.openSystemInputEmbedding,
         Channel.openSystemInput,
         Channel.openSystemInput_eq_embedding,
-        Channel.output_dimension_pos_of_isKrausCPTP,
-        Channel.IsKrausCPTP.exists_openSystem_unitary}
+        Channel.output_dimension_pos_of_isChannel,
+        Channel.IsChannel.exists_openSystem_unitary}
     \leanok
-    \uses{def:is_kraus_cptp, def:partial_trace, thm:stinespring_rectangular,
-        thm:kraus_rect_rank_minimal, lem:exists_unitary_mul_eq_of_gram_eq}
+    \uses{def:channel, def:partial_trace, thm:stinespring_rectangular, thm:kraus_rect_rank_minimal, lem:exists_unitary_mul_eq_of_gram_eq}
     Let $d\geq1$ and let $T:\MN{d}\to\MN{d'}$ be completely positive and
     trace-preserving. Then $d'\geq1$, and there are a normalized vector
     $\varphi\in\C^{d'}\otimes\C^{d'}$ and a unitary $U$ on
@@ -1070,7 +1069,7 @@ a common dilation space.
     \lean{Matrix.exists_bounded_freshEnvironment_unitary,
         Matrix.exists_freshEnvironment_unitary_of_equiv}
     \leanok
-    \uses{def:is_kraus_cptp, def:pure_environment_initialization}
+    \uses{def:channel, def:pure_environment_initialization}
     Let $T:\MN{D}\to\MN{D}$ be completely positive and trace preserving.
     Choose an environment dimension $R\geq D^2$ and a basis index
     $a\in\{0,\ldots,R-1\}$. There is a unitary $U$ on

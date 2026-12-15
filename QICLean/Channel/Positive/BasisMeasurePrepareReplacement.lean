@@ -78,9 +78,9 @@ theorem tensorMapId_basisMeasurePrepare (σ : Fin a → Mat b) (X : BiMat a r) :
     Matrix.submatrix_apply, mul_comm]
 
 /-- With density preparations the map is a trace-preserving Kraus channel. -/
-theorem basisMeasurePrepare_isKrausCPTP [NeZero a] (σ : Fin a → Mat b)
-    (hσ : ∀ i, σ i ∈ densityMatrices b) : IsKrausCPTP (basisMeasurePrepare σ) := by
-  apply isKrausCPTP_of_isKrausCP_trace_preserving
+theorem basisMeasurePrepare_isChannel [NeZero a] (σ : Fin a → Mat b)
+    (hσ : ∀ i, σ i ∈ densityMatrices b) : IsChannel (basisMeasurePrepare σ) := by
+  constructor
   · apply (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).2
     rw [ChoiRectangular.choiMatrix, tensorMapId_basisMeasurePrepare]
     exact posSemidef_sum _ fun i _ =>
@@ -330,9 +330,9 @@ theorem traceMemoryCoefficient_basisMeasurePrepare_orthogonal (ha : 2 ≤ a) :
   let σ : Fin a → Mat a := fun i => single i i 1
   have hσ (i : Fin a) : σ i ∈ densityMatrices a :=
     single_mem_densityMatrices i
-  have hK := basisMeasurePrepare_isKrausCPTP σ hσ
+  have hK := basisMeasurePrepare_isChannel σ hσ
   refine le_antisymm (traceMemoryCoefficient_le_one (fun _ hP => hK.map_posSemidef hP)
-    hK.trace_map) ?_
+    hK.tp) ?_
   let i : Fin a := ⟨0, by omega⟩
   let j : Fin a := ⟨1, by omega⟩
   have hne : j ≠ i := by

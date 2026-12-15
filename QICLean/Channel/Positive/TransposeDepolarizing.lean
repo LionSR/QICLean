@@ -79,9 +79,9 @@ theorem choiMatrix_symmetricTransposeDepolarizing [NeZero d] :
   ring
 
 /-- The normalized symmetric endpoint is a quantum channel. -/
-theorem symmetricTransposeDepolarizing_isKrausCPTP [NeZero d] :
-    IsKrausCPTP (symmetricTransposeDepolarizing d) := by
-  apply isKrausCPTP_of_isKrausCP_trace_preserving
+theorem symmetricTransposeDepolarizing_isChannel [NeZero d] :
+    IsChannel (symmetricTransposeDepolarizing d) := by
+  constructor
   · apply (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).2
     rw [choiMatrix_symmetricTransposeDepolarizing]
     exact (one_add_swapMatrix_posSemidef d).smul (by positivity)
@@ -162,7 +162,7 @@ theorem stateMinorizationMass_symmetricTransposeDepolarizing (hd : 2 ≤ d) :
     symmetricTransposeMinorant_mem_stateMinorants
   rw [trace_symmetricTransposeMinorant] at hle
   have hup := traceMemoryCoefficient_le_one_sub_stateMinorizationMass
-    (symmetricTransposeDepolarizing_isKrausCPTP (d := d)).isKrausCP.isPositiveMap
+    (symmetricTransposeDepolarizing_isChannel (d := d)).cp.isPositiveMap
     trace_symmetricTransposeDepolarizing hτ
   rw [traceMemoryCoefficient_symmetricTransposeDepolarizing hd] at hup
   exact le_antisymm (by linarith [one_sub_dimension_mul_inv (d := d)]) hle

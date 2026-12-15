@@ -127,11 +127,11 @@ private theorem tracePrepareMap_comp_mulLeft_isCPMap {E : Mat a} {A : Mat b}
   exact (tracePrepareMap_isCPMap _ hA).comp (singleKrausMap_isCPMap _)
 
 /-- A positive effect bounded by the identity and two density preparations define a channel. -/
-theorem binaryMeasurePrepare_isKrausCPTP {E : Mat a} {A B : Mat b}
+theorem binaryMeasurePrepare_isChannel {E : Mat a} {A B : Mat b}
     (hE : E.PosSemidef) (hEc : (1 - E).PosSemidef)
     (hA : A ∈ densityMatrices b) (hB : B ∈ densityMatrices b) :
-    IsKrausCPTP (binaryMeasurePrepare E A B) :=
-  isKrausCPTP_of_isKrausCP_trace_preserving
+    IsChannel (binaryMeasurePrepare E A B) :=
+  IsChannel.mk
     ((tracePrepareMap_comp_mulLeft_isCPMap hEc hA.1).add
       (tracePrepareMap_comp_mulLeft_isCPMap hE hB.1)) (trace_binaryMeasurePrepare E hA.2 hB.2)
 

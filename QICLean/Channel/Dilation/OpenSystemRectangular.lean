@@ -166,12 +166,12 @@ private theorem openSystemAncillaVector_normalized (d' : ℕ) (hd' : 0 < d') :
 
 /-- A rectangular CPTP map with nonzero input dimension has nonzero output
 dimension. -/
-theorem output_dimension_pos_of_isKrausCPTP [NeZero d]
+theorem output_dimension_pos_of_isChannel [NeZero d]
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hT : IsKrausCPTP T) : 0 < d' := by
+    (hT : IsChannel T) : 0 < d' := by
   by_contra hd'
   have hd'0 : d' = 0 := Nat.eq_zero_of_not_pos hd'
-  have htrace := hT.trace_map (1 : Matrix (Fin d) (Fin d) ℂ)
+  have htrace := hT.tp (1 : Matrix (Fin d) (Fin d) ℂ)
   have hzero : T (1 : Matrix (Fin d) (Fin d) ℂ) = 0 := by
     ext i j
     exact (Nat.not_lt_zero i.val (by simpa [hd'0] using i.isLt)).elim
@@ -193,9 +193,9 @@ are a unitary `U ∈ M_{d(d')^2}(ℂ)`, acting on
 
 where `tr_E` traces the first two factors, of total dimension `d * d'`, and
 retains the final `d'`-dimensional output factor. -/
-theorem IsKrausCPTP.exists_openSystem_unitary [NeZero d]
+theorem IsChannel.exists_openSystem_unitary [NeZero d]
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hT : IsKrausCPTP T) :
+    (hT : IsChannel T) :
     ∃ (U : Matrix.unitaryGroup (Fin d × (Fin d' × Fin d')) ℂ)
       (φ : Fin d' × Fin d' → ℂ),
       (∑ x, star (φ x) * φ x = 1) ∧
@@ -205,9 +205,9 @@ theorem IsKrausCPTP.exists_openSystem_unitary [NeZero d]
             (Fin d × (Fin d' × Fin d')) ℂ) *
             openSystemInput φ ρ * Uᴴ)) := by
   classical
-  have hd' : 0 < d' := output_dimension_pos_of_isKrausCPTP hT
+  have hd' : 0 < d' := output_dimension_pos_of_isChannel hT
   obtain ⟨V, hViso, hV⟩ :=
-    ChoiRectangular.exists_stinespringV_schrodinger_of_isKrausCPTP hT
+    ChoiRectangular.exists_stinespringV_schrodinger_of_isChannel hT
       (ChoiRectangular.choiRank_le_mul T)
   let V' := openSystemReindexStinespring V
   have hV'iso : V'ᴴ * V' = 1 := by

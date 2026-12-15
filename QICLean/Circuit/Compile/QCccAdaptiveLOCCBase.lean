@@ -89,24 +89,23 @@ theorem singleKrausMap_vecMulVec {α β : Type} [Fintype α]
     Finset.sum_mul, Finset.mul_sum, Pi.star_apply, star_sum, star_mul']
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
 
-theorem isKrausCPTP_vecMulVec_diag {α β : Type} [Fintype α] [DecidableEq α]
-    [Fintype β] [DecidableEq β]
-    {Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hΦ : IsKrausCPTP Φ) (u : α → ℂ) (z : β) :
+theorem isChannel_vecMulVec_diag {α β : Type} [Fintype α] [Fintype β]
+    {Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hΦ : IsChannel Φ) (u : α → ℂ) (z : β) :
     ∃ r : ℝ, 0 ≤ r ∧ Φ (vecMulVec u (star u)) z z = (r : ℂ) := by
-  obtain ⟨k, A, hA, -⟩ := hΦ
+  obtain ⟨k, A, hA⟩ := hΦ.cp
   refine ⟨∑ a : Fin k, Complex.normSq ((A a *ᵥ u) z),
     Finset.sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _, ?_⟩
   rw [hA, Matrix.sum_apply, Complex.ofReal_sum]
   refine Finset.sum_congr rfl fun a _ ↦ ?_
   rw [singleKrausMap_vecMulVec, vecMulVec_apply, Pi.star_apply, Complex.star_def, Complex.mul_conj]
 
-theorem eq_zero_of_sum_isKrausCPTP_vecMulVec_diag {ι α β : Type} [Fintype ι]
-    [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    {Φ : ι → Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hΦ : ∀ i, IsKrausCPTP (Φ i))
+theorem eq_zero_of_sum_isChannel_vecMulVec_diag {ι α β : Type} [Fintype ι]
+    [Fintype α] [Fintype β]
+    {Φ : ι → Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hΦ : ∀ i, IsChannel (Φ i))
     (u : ι → α → ℂ) (z : β)
     (hsum : (∑ i : ι, Φ i (vecMulVec (u i) (star (u i)))) z z = 0) (i : ι) :
     Φ i (vecMulVec (u i) (star (u i))) z z = 0 := by
-  choose r hr hEq using fun j ↦ isKrausCPTP_vecMulVec_diag (hΦ j) (u j) z
+  choose r hr hEq using fun j ↦ isChannel_vecMulVec_diag (hΦ j) (u j) z
   have hsumR : ∑ j : ι, r j = 0 := by
     have hC : ((∑ j : ι, r j : ℝ) : ℂ) = 0 := by
       rw [Complex.ofReal_sum, ← hsum, Matrix.sum_apply]
@@ -116,16 +115,16 @@ theorem eq_zero_of_sum_isKrausCPTP_vecMulVec_diag {ι α β : Type} [Fintype ι]
     (Finset.mem_univ i)
   rw [hEq i, hri, Complex.ofReal_zero]
 
-/-- **Orthogonal-support criterion:** if a Kraus-CPTP map sends pure states `u₀` and `u₁` to outputs
-with disjoint diagonal supports (`S` vs `¬ S`), then `⟨u₀, u₁⟩ = 0`. -/
-theorem dotProduct_eq_zero_of_disjoint_support {α β : Type} [Fintype α] [DecidableEq α]
-    [Fintype β] [DecidableEq β]
-    {Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hΦ : IsKrausCPTP Φ)
+/-- **Orthogonal-support criterion:** if a quantum channel sends pure states `u₀` and `u₁` to
+outputs with disjoint diagonal supports (`S` vs `¬ S`), then `⟨u₀, u₁⟩ = 0`. -/
+theorem dotProduct_eq_zero_of_disjoint_support {α β : Type} [Fintype α] [Fintype β]
+    {Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hΦ : IsChannel Φ)
     (S : β → Prop) (u₀ u₁ : α → ℂ)
     (h0 : ∀ z, ¬ S z → Φ (vecMulVec u₀ (star u₀)) z z = 0)
     (h1 : ∀ z, S z → Φ (vecMulVec u₁ (star u₁)) z z = 0) :
     star u₀ ⬝ᵥ u₁ = 0 := by
-  obtain ⟨k, A, hA, hTP⟩ := hΦ
+  classical
+  obtain ⟨k, A, hA, hTP⟩ := hΦ.exists_kraus_normalized
   have hdiag : ∀ (u : α → ℂ) (z : β),
       Φ (vecMulVec u (star u)) z z = ((∑ a : Fin k, Complex.normSq ((A a *ᵥ u) z) : ℝ) : ℂ) :=
     fun u z ↦ by
@@ -239,14 +238,6 @@ theorem isTP_prodKraus {N : ℕ} {Y Y' : Fin N → Type}
     obtain ⟨s, hs⟩ := Function.ne_iff.mp hxy
     exact Finset.prod_eq_zero (Finset.mem_univ s) (ite_eq_right hs)
 
-private theorem isKrausCPTP_of_krausFamily {α β : Type} [Fintype α] [DecidableEq α]
-    [Fintype β] [DecidableEq β] (K : KrausFamily α β) (hK : K.IsTP) :
-    IsKrausCPTP K.map := by
-  let e := Fintype.equivFin K.Index
-  refine ⟨Fintype.card K.Index, fun i ↦ K.op (e.symm i), fun X ↦ ?_, ?_⟩
-  · rw [KrausFamily.map_apply]; exact Fintype.sum_equiv e _ _ fun i ↦ by simp
-  · rw [← hK]; exact (Fintype.sum_equiv e _ _ fun i ↦ by simp).symm
-
 /-- Fixed-order sitewise product-LOCC channels along a site measurement list `seq : List (Fin N)`:
 arbitrary sitewise product TP channels (`onsite`) interleaved with sequential single-site TP
 instruments (`measure`) whose classical outcomes branch along the fixed order `seq`.
@@ -277,45 +268,18 @@ inductive IsSiteProductLOCC (N : ℕ) : List (Fin N) →
       IsSiteProductLOCC N (s₀ :: rest)
         (∑ idx : M.Index, Ψ idx ∘ₗ singleKrausMap (placeSingleSite s₀ (M.op idx)))
 
-theorem IsSiteProductLOCC.isKrausCPTP {N : ℕ} {seq : List (Fin N)}
+theorem IsSiteProductLOCC.isChannel {N : ℕ} {seq : List (Fin N)}
     {Y Z : Fin N → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
     {Φ : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsSiteProductLOCC N seq Φ) : IsKrausCPTP Φ := by
+    (h : IsSiteProductLOCC N seq Φ) : IsChannel Φ := by
   induction h with
-  | id => exact ⟨1, fun _ ↦ 1, fun X ↦ by simp, by simp⟩
+  | id => exact isChannel_id
   | onsite K hK _ ih =>
-    obtain ⟨r₁, A₁, hA₁, hTP₁⟩ := isKrausCPTP_of_krausFamily _ (isTP_prodKraus K hK)
-    obtain ⟨r₂, A₂, hA₂, hTP₂⟩ := ih
-    let e := Fintype.equivFin (Fin r₂ × Fin r₁)
-    refine ⟨Fintype.card (Fin r₂ × Fin r₁), fun p ↦ A₂ (e.symm p).1 * A₁ (e.symm p).2,
-      fun X ↦ ?_, ?_⟩
-    · simp only [LinearMap.comp_apply, prodChannel, hA₁, hA₂]
-      simp_rw [Matrix.mul_sum, Matrix.sum_mul]
-      calc
-        ∑ x : Fin r₂, ∑ a : Fin r₁, A₂ x * (A₁ a * X * (A₁ a)ᴴ) * (A₂ x)ᴴ
-          = ∑ p : Fin r₂ × Fin r₁, A₂ p.1 * (A₁ p.2 * X * (A₁ p.2)ᴴ) * (A₂ p.1)ᴴ :=
-            (Fintype.sum_prod_type fun p : Fin r₂ × Fin r₁ ↦
-              A₂ p.1 * (A₁ p.2 * X * (A₁ p.2)ᴴ) * (A₂ p.1)ᴴ).symm
-        _ = _ := Fintype.sum_equiv e _ _ fun p ↦ by
-            simp only [Equiv.symm_apply_apply, conjTranspose_mul, Matrix.mul_assoc]
-    · rw [← hTP₁]
-      symm
-      calc
-        ∑ j : Fin r₁, (A₁ j)ᴴ * A₁ j
-          = ∑ j : Fin r₁, (A₁ j)ᴴ * (∑ i : Fin r₂, (A₂ i)ᴴ * A₂ i) * A₁ j :=
-              Finset.sum_congr rfl fun j _ ↦ by rw [hTP₂, Matrix.mul_one]
-        _ = ∑ j : Fin r₁, ∑ i : Fin r₂, (A₂ i * A₁ j)ᴴ * (A₂ i * A₁ j) :=
-              Finset.sum_congr rfl fun j _ ↦ by
-                rw [Matrix.mul_sum, Matrix.sum_mul]
-                exact Finset.sum_congr rfl fun i _ ↦ by
-                  simp only [conjTranspose_mul, Matrix.mul_assoc]
-        _ = ∑ p : Fin r₂ × Fin r₁, (A₂ p.1 * A₁ p.2)ᴴ * (A₂ p.1 * A₁ p.2) :=
-              (Fintype.sum_prod_type_right fun p : Fin r₂ × Fin r₁ ↦
-                (A₂ p.1 * A₁ p.2)ᴴ * (A₂ p.1 * A₁ p.2)).symm
-        _ = _ := Fintype.sum_equiv e _ _ fun p ↦ by simp
+    exact isChannel_comp (KrausFamily.isChannel_map (isTP_prodKraus K hK)) ih
   | measure s₀ M hM Ψ _ ih =>
-    choose r A hA hTP using ih
+    rw [isChannel_iff_exists_kraus_normalized]
+    choose r A hA hTP using fun idx ↦ (ih idx).exists_kraus_normalized
     let e := Fintype.equivFin (Σ idx : M.Index, Fin (r idx))
     refine ⟨Fintype.card (Σ idx : M.Index, Fin (r idx)),
       fun p ↦ A (e.symm p).1 (e.symm p).2 * placeSingleSite s₀ (M.op (e.symm p).1),
@@ -486,7 +450,7 @@ theorem tail_kraus_is_scaled_isometry {N : ℕ} {Y Y' Z : Fin N → Type}
     [∀ s, Fintype (Y s)] [∀ s, Fintype (Y' s)] [∀ s, DecidableEq (Y' s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
     {Ψ : Matrix (Config Y') (Config Y') ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (hΨ : IsKrausCPTP Ψ)
+    (hΨ : IsChannel Ψ)
     {zbit : ∀ s, Fin 2 → Z s} (hzbit : ∀ s, zbit s 0 ≠ zbit s 1)
     {s₀ : Fin N} (K₀ : Matrix (Y' s₀) (Y s₀) ℂ)
     (LZ LX : ∀ s, Matrix (Y' s) (Y s) ℂ) (hLZ0 : LZ s₀ = K₀) (hLX0 : LX s₀ = K₀)

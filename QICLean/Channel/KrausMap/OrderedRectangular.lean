@@ -82,7 +82,7 @@ theorem channelInterval_isCPMap {a b : ℕ} (h : a ≤ b)
   induction h with
   | refl =>
     intro _
-    simpa using (isKrausCPTP_id (α := Fin (D a))).isKrausCP
+    simpa using (isChannel_id (α := Fin (D a))).cp
   | @step b h ih =>
     intro hE
     rw [channelInterval_succ E h]
@@ -90,18 +90,18 @@ theorem channelInterval_isCPMap {a b : ℕ} (h : a ≤ b)
       (hE b h (Nat.lt_succ_self b))
 
 /-- Trace preservation and complete positivity hold on every actual interval. -/
-theorem channelInterval_isKrausCPTP {a b : ℕ} (h : a ≤ b)
-    (hE : ∀ i, a ≤ i → i < b → IsKrausCPTP (E i)) :
-    IsKrausCPTP (channelInterval E a b h) := by
+theorem channelInterval_isChannel {a b : ℕ} (h : a ≤ b)
+    (hE : ∀ i, a ≤ i → i < b → IsChannel (E i)) :
+    IsChannel (channelInterval E a b h) := by
   revert hE
   induction h with
   | refl =>
     intro _
-    simpa using (isKrausCPTP_id (α := Fin (D a)))
+    simpa using (isChannel_id (α := Fin (D a)))
   | @step b h ih =>
     intro hE
     rw [channelInterval_succ E h]
-    exact isKrausCPTP_comp (hE b h (Nat.lt_succ_self b))
+    exact isChannel_comp (hE b h (Nat.lt_succ_self b))
       (ih fun i hai hib => hE i hai (Nat.lt_succ_of_lt hib))
 
 end Matrix

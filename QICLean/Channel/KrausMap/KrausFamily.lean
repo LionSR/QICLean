@@ -35,8 +35,8 @@ family.
 
 ## Main results
 
-* `KrausFamily.isKrausCPTP_map` — a trace-preserving family gives a quantum channel in the
-  sense of `IsKrausCPTP` (Wolf, Thm. 2.1 and §2.1).
+* `KrausFamily.isChannel_map` — a trace-preserving family gives a quantum channel in the
+  sense of `IsChannel` (Wolf, Thm. 2.1 and §2.1).
 * `KrausFamily.trace_map` — a trace-preserving family preserves the trace.
 * `KrausFamily.trace_map_le` — a trace-nonincreasing family decreases the trace of
   positive semidefinite inputs.
@@ -160,9 +160,9 @@ theorem isUnitary_single {V : Matrix α α ℂ} (hV : V ∈ Matrix.unitaryGroup 
     ⟨Matrix.mem_unitaryGroup_iff'.mp hV, Matrix.mem_unitaryGroup_iff.mp hV⟩⟩
 
 /-- A trace-preserving Kraus family is a quantum channel. -/
-theorem isKrausCPTP_map [DecidableEq β] {K : KrausFamily α β} (h : K.IsTP) :
-    IsKrausCPTP K.map :=
-  Matrix.rectangularKrausMap_isKrausCPTP K.op h
+theorem isChannel_map {K : KrausFamily α β} (h : K.IsTP) :
+    IsChannel K.map :=
+  Matrix.rectangularKrausMap_isChannel K.op h
 
 omit [DecidableEq α] in
 /-- The map of a family and the map of its adjoint family are dual for the trace pairing:

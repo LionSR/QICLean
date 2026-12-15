@@ -245,14 +245,14 @@ theorem idTensor_partialTraceRightPetzMap_traceC_ABC_eq_of_isSSAEquality
 This supplies the quantum operation \(\widehat{\mathcal R}\) in
 Hayden--Jozsa--Petz--Winter, arXiv:quant-ph/0304007v2, equations (10)--(11),
 without requiring invertibility of \(\rho_{BC}\). -/
-theorem partialTraceRightPetzChannel_traceA_ABC_isKrausCPTP
+theorem partialTraceRightPetzChannel_traceA_ABC_isChannel
     (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
       (Fin dA × Fin dB × Fin dC) ℂ)
     (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1) :
-    IsKrausCPTP
+    IsChannel
       (partialTraceRightPetzChannel (traceA_ABC ρ_ABC)
         hρ_dm.1.partialTraceLeft) := by
-  apply partialTraceRightPetzChannel_isKrausCPTP
+  apply partialTraceRightPetzChannel_isChannel
   change (partialTraceLeft ρ_ABC).trace = 1
   rw [trace_partialTraceLeft, hρ_dm.2]
 

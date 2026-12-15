@@ -22,11 +22,11 @@ subadditivity.
 
 ## Main results
 
-* `IsKrausCPTP.mutualInformation_tensorMapId_le`: mutual-information data
+* `IsChannel.mutualInformation_tensorMapId_le`: mutual-information data
   processing for a local rectangular channel on the first tensor factor.
-* `IsKrausCPTP.mutualInformation_idTensorMap_le`: mutual-information data
+* `IsChannel.mutualInformation_idTensorMap_le`: mutual-information data
   processing for a local rectangular channel on the second tensor factor.
-* `IsKrausCPTP.mutualInformation_tensorMapBoth_le`: mutual-information data
+* `IsChannel.mutualInformation_tensorMapBoth_le`: mutual-information data
   processing for independent local rectangular channels on both factors.
 * `Entropy.mutualInformation_ssa_trivial_B_nonneg`, `Entropy.mutualInformation_monotone_tripartite`:
   mutual information from strong subadditivity.
@@ -363,23 +363,23 @@ unchanged. -/
 private theorem traceLeft_tensorMapId
     {dIn dOut dR : ℕ}
     {S : Matrix (Fin dIn) (Fin dIn) ℂ →ₗ[ℂ]
-      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsKrausCPTP S)
+      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsChannel S)
     (ρ : Matrix (Fin dIn × Fin dR) (Fin dIn × Fin dR) ℂ) :
     Matrix.partialTraceLeft (Matrix.tensorMapId S ρ) = Matrix.partialTraceLeft ρ := by
   ext x y
-  have htrace := hS.trace_map (Matrix.bipartiteSlice ρ x y)
+  have htrace := hS.tp (Matrix.bipartiteSlice ρ x y)
   simpa only [Matrix.partialTraceLeft_apply, Matrix.tensorMapId_apply, Matrix.trace,
     Matrix.diag, Matrix.bipartiteSlice_apply] using htrace
 
 /-- A completely positive map on the first factor preserves positive
 semidefiniteness of a bipartite matrix. -/
-theorem IsKrausCPTP.tensorMapId_posSemidef
+theorem IsChannel.tensorMapId_posSemidef
     {dIn dOut dR : ℕ}
     {S : Matrix (Fin dIn) (Fin dIn) ℂ →ₗ[ℂ]
-      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsKrausCPTP S)
+      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsChannel S)
     {ρ : Matrix (Fin dIn × Fin dR) (Fin dIn × Fin dR) ℂ}
     (hρ : ρ.PosSemidef) : (Matrix.tensorMapId S ρ).PosSemidef :=
-  (Matrix.tensorMapIdLM_isKrausCPTP hS).map_posSemidef hρ
+  (Matrix.tensorMapIdLM_isChannel hS).map_posSemidef hρ
 
 /-- Swapping the tensor factors exchanges the right and left partial traces. -/
 private theorem traceRight_submatrix_swap
@@ -465,17 +465,17 @@ bipartite density matrix cannot increase its mutual information.
 
 This is the local-channel inequality used in arXiv:1606.00608, Appendix C,
 lines 1338--1340. -/
-theorem IsKrausCPTP.mutualInformation_tensorMapId_le
+theorem IsChannel.mutualInformation_tensorMapId_le
     {dIn dOut dR : ℕ}
     {S : Matrix (Fin dIn) (Fin dIn) ℂ →ₗ[ℂ]
-      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsKrausCPTP S)
+      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsChannel S)
     (ρ : Matrix (Fin dIn × Fin dR) (Fin dIn × Fin dR) ℂ)
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
     Entropy.mutualInformation (Matrix.tensorMapId S ρ)
         (hS.tensorMapId_posSemidef hρ).isHermitian ≤
       Entropy.mutualInformation ρ hρ.isHermitian := by
   have hS' := hS
-  obtain ⟨r, A, hA, hAres⟩ := hS
+  obtain ⟨r, A, hA, hAres⟩ := hS.exists_kraus_normalized
   let V : Matrix (Fin dOut × Fin r) (Fin dIn) ℂ := stinespringV A
   have hV : Vᴴ * V = 1 := by
     change (stinespringV A)ᴴ * stinespringV A = 1
@@ -638,10 +638,10 @@ end Matrix
 
 /-- A completely positive map on the second factor preserves positive
 semidefiniteness of a bipartite matrix. -/
-theorem IsKrausCPTP.idTensorMap_posSemidef
+theorem IsChannel.idTensorMap_posSemidef
     {dL dIn dOut : ℕ}
     {S : Matrix (Fin dIn) (Fin dIn) ℂ →ₗ[ℂ]
-      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsKrausCPTP S)
+      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsChannel S)
     {ρ : Matrix (Fin dL × Fin dIn) (Fin dL × Fin dIn) ℂ}
     (hρ : ρ.PosSemidef) : (Matrix.idTensorMap S ρ).PosSemidef := by
   have h := (hS.tensorMapId_posSemidef
@@ -656,23 +656,23 @@ theorem IsKrausCPTP.idTensorMap_posSemidef
 
 /-- Applying completely positive maps to both factors preserves positive
 semidefiniteness. -/
-theorem IsKrausCPTP.tensorMapBoth_posSemidef
+theorem IsChannel.tensorMapBoth_posSemidef
     {dA dA' dB dB' : ℕ}
     {S : Matrix (Fin dA) (Fin dA) ℂ →ₗ[ℂ]
       Matrix (Fin dA') (Fin dA') ℂ}
     {T : Matrix (Fin dB) (Fin dB) ℂ →ₗ[ℂ]
       Matrix (Fin dB') (Fin dB') ℂ}
-    (hS : IsKrausCPTP S) (hT : IsKrausCPTP T)
+    (hS : IsChannel S) (hT : IsChannel T)
     {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
     (hρ : ρ.PosSemidef) : (Matrix.tensorMapBoth S T ρ).PosSemidef :=
   hT.idTensorMap_posSemidef (hS.tensorMapId_posSemidef hρ)
 
 /-- Data processing for a rectangular trace-preserving completely positive
 map acting on the second factor of a bipartite density matrix. -/
-theorem IsKrausCPTP.mutualInformation_idTensorMap_le
+theorem IsChannel.mutualInformation_idTensorMap_le
     {dL dIn dOut : ℕ}
     {S : Matrix (Fin dIn) (Fin dIn) ℂ →ₗ[ℂ]
-      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsKrausCPTP S)
+      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsChannel S)
     (ρ : Matrix (Fin dL × Fin dIn) (Fin dL × Fin dIn) ℂ)
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
     Entropy.mutualInformation (Matrix.idTensorMap S ρ)
@@ -708,13 +708,13 @@ theorem IsKrausCPTP.mutualInformation_idTensorMap_le
 positive maps acting on the two factors of a bipartite density matrix.  This
 is the two-channel form used in arXiv:1606.00608, Appendix C, lines
 1338--1340. -/
-theorem IsKrausCPTP.mutualInformation_tensorMapBoth_le
+theorem IsChannel.mutualInformation_tensorMapBoth_le
     {dA dA' dB dB' : ℕ}
     {S : Matrix (Fin dA) (Fin dA) ℂ →ₗ[ℂ]
       Matrix (Fin dA') (Fin dA') ℂ}
     {T : Matrix (Fin dB) (Fin dB) ℂ →ₗ[ℂ]
       Matrix (Fin dB') (Fin dB') ℂ}
-    (hS : IsKrausCPTP S) (hT : IsKrausCPTP T)
+    (hS : IsChannel S) (hT : IsChannel T)
     (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
     Entropy.mutualInformation (Matrix.tensorMapBoth S T ρ)
@@ -725,7 +725,7 @@ theorem IsKrausCPTP.mutualInformation_tensorMapBoth_le
   have hσtr : (Matrix.tensorMapId S ρ).trace = 1 := by
     calc
       (Matrix.tensorMapId S ρ).trace = ρ.trace :=
-        (Matrix.tensorMapIdLM_isKrausCPTP hS).trace_map ρ
+        (Matrix.tensorMapIdLM_isChannel hS).tp ρ
       _ = 1 := htr
   calc
     Entropy.mutualInformation (Matrix.tensorMapBoth S T ρ)

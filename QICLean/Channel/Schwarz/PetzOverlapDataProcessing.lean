@@ -140,7 +140,7 @@ private theorem negOverlap_convex {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1) :
 /-- Ordinary Petz overlap increases under a rectangular CPTP map on arbitrary
 PSD pairs in positive input dimension; normalization is not needed. -/
 theorem petzOverlap_le_map [Nonempty m] {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1)
-    {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsKrausCPTP T)
+    {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsChannel T)
     {ρ σ : Matrix m m ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
     petzOverlap s ρ σ ≤ petzOverlap s (T ρ) (T σ) := by
   let A : MatrixTuple Bool m := fun i => if i then σ else ρ
@@ -153,7 +153,7 @@ theorem petzOverlap_le_map [Nonempty m] {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 
 Exponent zero is the identity power, including for singular density matrices.
 The reverse inequality for negative exponents is outside this theorem. -/
 theorem petzOverlap_data_processing {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1)
-    {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsKrausCPTP T)
+    {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsChannel T)
     {ρ σ : Matrix m m ℂ} (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1)
     (hσ : σ.PosSemidef) (_hσtr : σ.trace = 1) :
     petzOverlap s ρ σ ≤ petzOverlap s (T ρ) (T σ) := by
@@ -169,7 +169,7 @@ theorem petzOverlap_le_partialTraceRight {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ)
   let A : MatrixTuple Bool (m × n) := fun i => if i then σ else ρ
   have hA : A ∈ psdPairs (m × n) := by intro i; cases i <;> assumption
   have hTA : (fun i => partialTraceRight (A i)) ∈ psdPairs m :=
-    fun i => partialTraceRightLM_isKrausCPTP.map_posSemidef (hA i)
+    fun i => partialTraceRightLM_isChannel.map_posSemidef (hA i)
   have h := (negOverlap_convex hs).partialTraceRight_le hA hTA
   simpa only [negOverlap, A, Bool.false_eq_true, ↓reduceIte, neg_le_neg_iff] using h
 

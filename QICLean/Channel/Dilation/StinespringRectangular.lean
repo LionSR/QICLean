@@ -141,16 +141,16 @@ theorem exists_stinespringV_schrodinger_of_isCPMap
     exact (kraus_tp_iff_sum_conjTranspose_mul K T hK).symm
 
 /-- **Rectangular isometric Stinespring representation for CPTP maps.** -/
-theorem exists_stinespringV_schrodinger_of_isKrausCPTP
+theorem exists_stinespringV_schrodinger_of_isChannel
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hT : IsKrausCPTP T) {r : ℕ} (hr : Channel.choiRank T ≤ r) :
+    (hT : IsChannel T) {r : ℕ} (hr : Channel.choiRank T ≤ r) :
     ∃ V : Matrix (Fin d' × Fin r) (Fin d) ℂ,
       Vᴴ * V = 1 ∧
       ∀ X : Matrix (Fin d) (Fin d) ℂ,
         T X = Matrix.partialTraceRight (V * X * Vᴴ) := by
   obtain ⟨V, hschrodinger, hV⟩ :=
-    exists_stinespringV_schrodinger_of_isCPMap hT.isKrausCP hr
-  exact ⟨V, hV.mpr hT.trace_map, hschrodinger⟩
+    exists_stinespringV_schrodinger_of_isCPMap hT.cp hr
+  exact ⟨V, hV.mpr hT.tp, hschrodinger⟩
 
 /-- **Stinespring dilation at the Choi-rank ancilla dimension** (Wolf,
 Chapter 2, Theorem 2.2): the case \(r = \operatorname{rank}(\tau)\) of

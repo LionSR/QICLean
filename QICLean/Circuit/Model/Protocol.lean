@@ -35,7 +35,7 @@ blocks of a map of sites, read on the sites.
   `QuantumCircuit.IsBoundedProtocol.comp` — composition, with additive depth.
 * `QuantumCircuit.IsAdaptiveProtocol.step` — classical feedforward: a layer followed by
   adaptive protocols depending on its outcome.
-* `QuantumCircuit.IsAdaptiveProtocol.isKrausCPTP`, `QuantumCircuit.IsProtocol.isKrausCPTP` —
+* `QuantumCircuit.IsAdaptiveProtocol.isChannel`, `QuantumCircuit.IsProtocol.isChannel` —
   protocols realise channels.
 * `QuantumCircuit.IsConversion.trans`, `QuantumCircuit.IsConversion.density`,
   `QuantumCircuit.IsAdaptiveConversion.trans`, `QuantumCircuit.IsAdaptiveConversion.density` —
@@ -218,17 +218,17 @@ theorem IsAdaptiveProtocol.step {T : ℕ}
     simp [Circuit.map_step, hm]
 
 /-- An adaptive protocol is trace-preserving and completely positive. -/
-theorem IsAdaptiveProtocol.isKrausCPTP [∀ s, DecidableEq (Z s)] {T : ℕ}
+theorem IsAdaptiveProtocol.isChannel {T : ℕ}
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsAdaptiveProtocol Γ T Φ) : IsKrausCPTP Φ := by
+    (h : IsAdaptiveProtocol Γ T Φ) : IsChannel Φ := by
   obtain ⟨c, hTP, -, rfl⟩ := h
-  exact c.isKrausCPTP_map _ hTP
+  exact c.isChannel_map _ hTP
 
 /-- A protocol is trace-preserving and completely positive. -/
-theorem IsProtocol.isKrausCPTP [∀ s, DecidableEq (Z s)] {T : ℕ}
+theorem IsProtocol.isChannel {T : ℕ}
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsProtocol Γ T Φ) : IsKrausCPTP Φ :=
-  h.adaptive.isKrausCPTP
+    (h : IsProtocol Γ T Φ) : IsChannel Φ :=
+  h.adaptive.isChannel
 
 /-! ### Conversions -/
 
@@ -269,7 +269,7 @@ theorem IsAdaptiveConversion.density {T : ℕ}
     σ.PosSemidef ∧ σ.trace = 1 := by
   classical
   obtain ⟨Φ, hΦ, rfl⟩ := h
-  exact ⟨hΦ.isKrausCPTP.map_posSemidef hρ.1, (hΦ.isKrausCPTP.trace_map ρ).trans hρ.2⟩
+  exact ⟨hΦ.isChannel.map_posSemidef hρ.1, (hΦ.isChannel.tp ρ).trans hρ.2⟩
 
 /-- A conversion maps density matrices to density matrices. -/
 theorem IsConversion.density {T : ℕ}

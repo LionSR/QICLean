@@ -31,7 +31,7 @@ left state, and interchange the factors back.
 ## Main results
 
 * `Matrix.rightFactorConditionalExpectation_apply`: the explicit evaluation formula.
-* `Matrix.rightFactorConditionalExpectation_isKrausCPTP`: the map is trace-preserving
+* `Matrix.rightFactorConditionalExpectation_isChannel`: the map is trace-preserving
   and completely positive.
 * `Matrix.rightFactorConditionalExpectation_fixes`: the map fixes the right factor.
 * `Matrix.rightFactorConditionalExpectation_range_subset`: its range lies in the
@@ -40,7 +40,7 @@ left state, and interchange the factors back.
 * `Matrix.rightFactorConditionalExpectation_unital`: the map is unital.
 * `Matrix.rightFactorConditionalExpectation_isConditionalExpectation`: the map is a
   conditional expectation in the sense of `Kraus.IsConditionalExpectation`.
-* `Matrix.rightFactorConditionalExpectation_isKrausCPTP_and_isConditionalExpectation`:
+* `Matrix.rightFactorConditionalExpectation_isChannel_and_isConditionalExpectation`:
   the combined interface used by the operator-system extension argument.
 
 ## References
@@ -94,24 +94,24 @@ theorem rightFactorConditionalExpectation_apply
 /-- The normalized partial-trace expectation is trace-preserving and completely
 positive. The proof composes the existing CPTP reindexing and partial-trace
 maps with preparation of the maximally mixed state. -/
-theorem rightFactorConditionalExpectation_isKrausCPTP [NeZero m] :
-    IsKrausCPTP (rightFactorConditionalExpectation (m := m) (d := d)) := by
+theorem rightFactorConditionalExpectation_isChannel [NeZero m] :
+    IsChannel (rightFactorConditionalExpectation (m := m) (d := d)) := by
   have hReindexIn :=
-    equivReindexMap_isKrausCPTP (Equiv.prodComm (Fin m) (Fin d))
-  have hTrace := partialTraceRightLM_isKrausCPTP (α := Fin d) (β := Fin m)
-  have hTraceReindex := isKrausCPTP_comp hReindexIn hTrace
-  have hPrepare := preparationMap_isKrausCPTP (α := Fin d)
+    equivReindexMap_isChannel (Equiv.prodComm (Fin m) (Fin d))
+  have hTrace := partialTraceRightLM_isChannel (α := Fin d) (β := Fin m)
+  have hTraceReindex := isChannel_comp hReindexIn hTrace
+  have hPrepare := preparationMap_isChannel (α := Fin d)
     (maximallyMixedOn (dA := m)) maximallyMixedOn_posSemidef
     maximallyMixedOn_trace
-  have hPrepareTrace := isKrausCPTP_comp hTraceReindex hPrepare
+  have hPrepareTrace := isChannel_comp hTraceReindex hPrepare
   have hReindexOut :=
-    equivReindexMap_isKrausCPTP (Equiv.prodComm (Fin d) (Fin m))
-  exact isKrausCPTP_comp hPrepareTrace hReindexOut
+    equivReindexMap_isChannel (Equiv.prodComm (Fin d) (Fin m))
+  exact isChannel_comp hPrepareTrace hReindexOut
 
 /-- The normalized partial-trace expectation is completely positive. -/
 theorem rightFactorConditionalExpectation_isCPMap [NeZero m] :
     IsCPMap (rightFactorConditionalExpectation (m := m) (d := d)) :=
-  rightFactorConditionalExpectation_isKrausCPTP.isKrausCP
+  rightFactorConditionalExpectation_isChannel.cp
 
 /-- The unital star subalgebra `1_m ⊗ M_d(ℂ)` inside
 `M_m(ℂ) ⊗ M_d(ℂ)`. -/
@@ -190,13 +190,13 @@ theorem rightFactorConditionalExpectation_isConditionalExpectation [NeZero m] :
 positive and a conditional expectation onto the right-factor star subalgebra.
 This is the full one-block interface used by the operator-system extension
 argument. -/
-theorem rightFactorConditionalExpectation_isKrausCPTP_and_isConditionalExpectation
+theorem rightFactorConditionalExpectation_isChannel_and_isConditionalExpectation
     [NeZero m] :
-    IsKrausCPTP (rightFactorConditionalExpectation (m := m) (d := d)) ∧
+    IsChannel (rightFactorConditionalExpectation (m := m) (d := d)) ∧
       Kraus.IsConditionalExpectation
         (rightFactorConditionalExpectation (m := m) (d := d))
         (rightFactorStarSubalgebra (m := m) (d := d)) :=
-  ⟨rightFactorConditionalExpectation_isKrausCPTP,
+  ⟨rightFactorConditionalExpectation_isChannel,
     rightFactorConditionalExpectation_isConditionalExpectation⟩
 
 end Matrix

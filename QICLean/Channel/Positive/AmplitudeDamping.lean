@@ -43,9 +43,9 @@ private theorem amplitudeDamping_cast_sq {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤
 
 /-- The Kraus family resolves the identity, so damping is trace-preserving
 and completely positive. -/
-theorem amplitudeDamping_isKrausCPTP {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) :
-    IsKrausCPTP (amplitudeDamping r) := by
-  apply rectangularKrausMap_isKrausCPTP
+theorem amplitudeDamping_isChannel {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) :
+    IsChannel (amplitudeDamping r) := by
+  apply rectangularKrausMap_isChannel
   have hs := amplitudeDamping_cast_sq hr hr₁
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -304,7 +304,7 @@ theorem tendsto_traceNorm_amplitudeDamping_pow_sub_groundState {r : ℝ}
 /-- Amplitude damping maps positive semidefinite matrices to positive semidefinite matrices. -/
 theorem amplitudeDamping_posSemidef {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) (X : M₂)
     (hX : X.PosSemidef) : (amplitudeDamping r X).PosSemidef :=
-  (amplitudeDamping_isKrausCPTP hr hr₁).map_posSemidef hX
+  (amplitudeDamping_isChannel hr hr₁).map_posSemidef hX
 
 private theorem dampingGroundState_mulVec_excited :
     dampingGroundState *ᵥ (![0, 1] : Fin 2 → ℂ) = 0 := by
@@ -319,7 +319,7 @@ theorem positiveMapProjectiveDiameter_amplitudeDamping_eq_top {r : ℝ}
       (amplitudeDamping_posSemidef hr.le hr₁) = ⊤ := by
   by_contra hd
   have heq := kernel_eq_of_positiveMapProjectiveDiameter_ne_top
-    (amplitudeDamping_posSemidef hr.le hr₁) (amplitudeDamping_isKrausCPTP hr.le hr₁).trace_map hd
+    (amplitudeDamping_posSemidef hr.le hr₁) (amplitudeDamping_isChannel hr.le hr₁).tp hd
     dampingGroundState_mem_densityMatrices dampingExcitedState_mem_densityMatrices
     (![0, 1] : Fin 2 → ℂ)
   rw [amplitudeDamping_groundState hr.le hr₁, amplitudeDamping_excitedState hr.le hr₁] at heq

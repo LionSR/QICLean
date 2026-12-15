@@ -29,13 +29,13 @@ probabilities is needed. When the continuation ignores the outcome, the map is `
 * `KrausFamily.map_attach`, `KrausFamily.isTP_attach`,
   `KrausFamily.map_traceRight_map_attach` — the map of an attachment, its normalization, and
   the discard after an attachment.
-* `KrausFamily.IsTP.isKrausCPTP_sum_comp` — classical feedforward after an instrument gives a
+* `KrausFamily.IsTP.isChannel_sum_comp` — classical feedforward after an instrument gives a
   channel.
 * `KrausFamily.sum_comp_singleKrausMap_const` — a continuation that ignores the outcome.
 
 The declarations restate the ancilla attachment of `TNLean/Circuit/Channel/Conversion.lean`
 (`OnsiteChannel.attach`, `attach_siteMap_apply`, `discard_siteMap_attach_siteMap`) and the
-feedforward of `TNLean/Circuit/Channel/Feedforward.lean` (`feedforwardMap_isKrausCPTP`,
+feedforward of `TNLean/Circuit/Channel/Feedforward.lean` (`feedforwardMap_isChannel`,
 `feedforwardMap_const`) at commit `414a18fb882d1b8c41c8d28d4b0c66d0d6ef2a2e` (Apache-2.0).
 The changes: one site with any finite bases instead of the product over a chain with the pair
 `(x, b)` encoded in `Fin (d * a)`; the instrument is any trace-preserving Kraus family.
@@ -139,6 +139,7 @@ section Feedforward
 variable {α β γ : Type} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β] [Fintype γ]
   [DecidableEq γ]
 
+omit [DecidableEq β] [DecidableEq γ] in
 /-- **Classical feedforward after an instrument.** For a trace-preserving Kraus family `K`,
 read as an instrument with outcome `i`, and channels `Sᵢ` chosen by the outcome, the map
 `ρ ↦ ∑ᵢ Sᵢ(Kᵢ ρ Kᵢᴴ)` is a channel. Its Kraus operators are the products `Aᵢⱼ Kᵢ` with `Aᵢⱼ`
@@ -147,10 +148,11 @@ Kraus operators of `Sᵢ`.
 Source: arXiv:2103.13367, main text, paragraphs "Quantum circuits and LOCC" and "State
 transformations with QC and LOCC" (later operations conditioned on earlier measurement
 outcomes). -/
-theorem IsTP.isKrausCPTP_sum_comp {K : KrausFamily α β} (hK : K.IsTP)
-    {S : K.Index → Matrix β β ℂ →ₗ[ℂ] Matrix γ γ ℂ} (hS : ∀ i, IsKrausCPTP (S i)) :
-    IsKrausCPTP (∑ i, S i ∘ₗ singleKrausMap (K.op i)) := by
-  choose r A hA hnorm using hS
+theorem IsTP.isChannel_sum_comp {K : KrausFamily α β} (hK : K.IsTP)
+    {S : K.Index → Matrix β β ℂ →ₗ[ℂ] Matrix γ γ ℂ} (hS : ∀ i, IsChannel (S i)) :
+    IsChannel (∑ i, S i ∘ₗ singleKrausMap (K.op i)) := by
+  classical
+  choose r A hA hnorm using fun i ↦ (hS i).exists_kraus_normalized
   let B (p : Σ i : K.Index, Fin (r i)) : Matrix γ α ℂ := A p.1 p.2 * K.op p.1
   have hmap : ∑ i, S i ∘ₗ singleKrausMap (K.op i) = rectangularKrausMap B := by
     refine LinearMap.ext fun ρ ↦ ?_
@@ -158,7 +160,7 @@ theorem IsTP.isKrausCPTP_sum_comp {K : KrausFamily α β} (hK : K.IsTP)
     change ∑ i, S i (K.op i * ρ * (K.op i)ᴴ) = ∑ p, B p * ρ * (B p)ᴴ
     simp only [hA, Fintype.sum_sigma, B, conjTranspose_mul, Matrix.mul_assoc]
   rw [hmap]
-  refine rectangularKrausMap_isKrausCPTP B ?_
+  refine rectangularKrausMap_isChannel B ?_
   calc ∑ p, (B p)ᴴ * B p = ∑ i, (K.op i)ᴴ * (∑ j, (A i j)ᴴ * A i j) * K.op i := by
         simp only [B, Fintype.sum_sigma, conjTranspose_mul, Matrix.mul_sum, Matrix.sum_mul,
           Matrix.mul_assoc]

@@ -43,7 +43,7 @@ is not asserted here.
   the operator-Schmidt reshaping.
 * `Matrix.finrank_range_supportedMarginalMap`: its linear rank is the
   operator-Schmidt rank of the bipartite operator.
-* `Matrix.supportedMarginalMap_isKrausCPTP`: positivity and a faithful right
+* `Matrix.supportedMarginalMap_isChannel`: positivity and a faithful right
   partial trace make the supported-marginal map a quantum channel.
 * `Matrix.supportedMarginalReconstruction_eq`: applying this channel to the
   canonical purification reconstructs the original bipartite operator.
@@ -284,14 +284,15 @@ theorem supportedMarginalMap_isCPMap
   intro i _
   ac_rfl
 
+omit [DecidableEq β] in
 /-- A positive bipartite operator whose first marginal is faithful and
-diagonal determines a trace-preserving completely positive map. -/
-theorem supportedMarginalMap_isKrausCPTP
+diagonal determines a quantum channel. -/
+theorem supportedMarginalMap_isChannel
     (ρ : Matrix (α × β) (α × β) ℂ) (p : α → ℝ)
     (hρ : ρ.PosSemidef) (hp : ∀ i, 0 < p i)
     (hmargin : partialTraceRight ρ = Matrix.diagonal fun i ↦ (p i : ℂ)) :
-    IsKrausCPTP (supportedMarginalMap ρ p) := by
-  apply isKrausCPTP_of_isKrausCP_trace_preserving
+    IsChannel (supportedMarginalMap ρ p) := by
+  constructor
   · exact supportedMarginalMap_isCPMap ρ p hρ
   · exact supportedMarginalMap_trace ρ p hp hmargin
 

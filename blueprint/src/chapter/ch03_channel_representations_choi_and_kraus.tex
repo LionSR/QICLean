@@ -245,8 +245,7 @@ partial traces.
     \lean{Matrix.weightedHilbertSchmidtMap_norm_le,
         Matrix.weightedHilbertSchmidtMap_isHilbertSchmidtContraction}
     \leanok
-    \uses{def:is_kraus_cptp,
-        def:weighted_hilbert_schmidt_map}
+    \uses{def:channel, def:weighted_hilbert_schmidt_map}
     Let $I$ and $J$ be finite index sets, let
     $\Phi:\mathbb C^{I\times I}\to\mathbb C^{J\times J}$ be completely
     positive and trace preserving, and let $\sigma$ and $\tau$ be positive
@@ -336,11 +335,11 @@ partial traces.
 
 \begin{theorem}[Channel outputs from a faithful input lie in its image support]
     \label{thm:channel_output_support_from_faithful_input}
-    \lean{Matrix.IsKrausCPTP.supportProj_mul_map,
-        Matrix.IsKrausCPTP.map_mul_supportProj,
-        Matrix.outputSupportCompressedMap_isKrausCPTP}
+    \lean{Matrix.IsChannel.supportProj_mul_map,
+        Matrix.IsChannel.map_mul_supportProj,
+        Matrix.outputSupportCompressedMap_isChannel}
     \leanok
-    \uses{def:is_kraus_cptp, def:output_support_compressed_map}
+    \uses{def:channel, def:output_support_compressed_map}
     Let $\Phi$ be completely positive and trace preserving, let $\sigma>0$,
     set $\tau=\Phi(\sigma)$, and let $P$ be the support projection of $\tau$.
     Then every matrix $X$ satisfies
@@ -380,8 +379,7 @@ partial traces.
     \lean{Matrix.supportedWeightedHilbertSchmidtMap_norm_le,
         Matrix.supportedWeightedHilbertSchmidtMap_isHilbertSchmidtContraction}
     \leanok
-    \uses{def:is_kraus_cptp,
-        def:supported_weighted_hilbert_schmidt_map}
+    \uses{def:channel, def:supported_weighted_hilbert_schmidt_map}
     Let $\Phi:\mathbb C^{I\times I}\to\mathbb C^{J\times J}$ be completely
     positive and trace preserving, let $\sigma>0$, and set
     $\tau=\Phi(\sigma)$.  Then, for every $X$,

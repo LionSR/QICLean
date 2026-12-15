@@ -399,9 +399,9 @@ algebra is a single full matrix algebra $\MN{m}$; see
 \begin{theorem}[Normalized partial-trace conditional expectation]
     \label{thm:right_factor_conditional_expectation}
     \lean{Matrix.rightFactorConditionalExpectation_apply}
-    \lean{Matrix.rightFactorConditionalExpectation_isKrausCPTP_and_isConditionalExpectation}
+    \lean{Matrix.rightFactorConditionalExpectation_isChannel_and_isConditionalExpectation}
     \leanok
-    \uses{def:is_kraus_cptp, def:is_conditional_expectation}
+    \uses{def:channel, def:is_conditional_expectation}
     Let $m\geq1$. The linear map
     $E:\MN{m}\otimes\MN{d}\to\MN{m}\otimes\MN{d}$ defined by
     \begin{align}
@@ -457,15 +457,15 @@ algebra is a single full matrix algebra $\MN{m}$; see
     \label{thm:coordinate_direct_sum_conditional_expectation}
     \lean{Matrix.coordinateDirectSumConditionalExpectation_apply}
     \lean{Matrix.coordinateDirectSumConditionalExpectation_offDiagonal}
-    \lean{Matrix.coordinateDirectSumConditionalExpectation_isKrausCPTP}
+    \lean{Matrix.coordinateDirectSumConditionalExpectation_isChannel}
     \lean{Matrix.coordinateDirectSumConditionalExpectation_range_subset}
     \lean{Matrix.coordinateDirectSumConditionalExpectation_fixes}
     \lean{Matrix.coordinateDirectSumConditionalExpectation_idempotent}
     \lean{Matrix.coordinateDirectSumConditionalExpectation_unital}
     \lean{Matrix.coordinateDirectSumConditionalExpectation_isConditionalExpectation}
-    \lean{Matrix.coordinateDirectSumConditionalExpectation_isKrausCPTP_and_isConditionalExpectation}
+    \lean{Matrix.coordinateDirectSumConditionalExpectation_isChannel_and_isConditionalExpectation}
     \leanok
-    \uses{def:is_kraus_cptp, def:is_conditional_expectation}
+    \uses{def:channel, def:is_conditional_expectation}
     Let $K$ be finite, let $m_k\geq1$, and set
     \begin{align}
         \mathcal H
@@ -505,14 +505,7 @@ algebra is a single full matrix algebra $\MN{m}$; see
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:right_factor_conditional_expectation,
-      lem:direct_sum_kraus_composition_schwarz,
-      thm:direct_sum_full_matrix_extension_compatibility,
-      thm:direct_sum_extension_embedding_fixed,
-      thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving,
-      thm:is_kraus_cptp_trace_map,
-      lem:is_kraus_cp_basic,
-      thm:cp_is_positive}
+    \uses{thm:right_factor_conditional_expectation, lem:direct_sum_kraus_composition_schwarz, thm:direct_sum_full_matrix_extension_compatibility, thm:direct_sum_extension_embedding_fixed, def:channel, lem:is_kraus_cp_basic, thm:cp_is_positive}
     Compress $A$ to the family $(A_{kk})_{k\in K}$ and apply the normalized
     partial-trace expectation from
     Theorem~\ref{thm:right_factor_conditional_expectation} in each coordinate.
@@ -555,10 +548,10 @@ algebra is a single full matrix algebra $\MN{m}$; see
 
 \begin{theorem}[Unitary block-coordinate channels]
     \label{thm:unitary_reindex_channels}
-    \lean{Matrix.unitaryReindexLinearEquiv_toLinearMap_isKrausCPTP}
-    \lean{Matrix.unitaryReindexLinearEquiv_symm_toLinearMap_isKrausCPTP}
+    \lean{Matrix.unitaryReindexLinearEquiv_toLinearMap_isChannel}
+    \lean{Matrix.unitaryReindexLinearEquiv_symm_toLinearMap_isChannel}
     \leanok
-    \uses{def:is_kraus_cptp}
+    \uses{def:channel}
     Let $e:H\simeq I$ be an equivalence of finite index sets and let
     $U$ be a unitary matrix indexed by $I$. Define
     \begin{align}
@@ -588,9 +581,9 @@ algebra is a single full matrix algebra $\MN{m}$; see
 % the conditional expectations (1.40), and the two building blocks named at line 577.
 \begin{theorem}[Trace-preserving conditional expectation onto a matrix subalgebra]
     \label{thm:matrix_star_subalgebra_cptp_conditional_expectation}
-    \lean{StarSubalgebra.exists_krausCPTP_conditionalExpectation}
+    \lean{StarSubalgebra.exists_channel_conditionalExpectation}
     \leanok
-    \uses{def:is_kraus_cptp, def:is_conditional_expectation}
+    \uses{def:channel, def:is_conditional_expectation}
     For every unital $*$-subalgebra $\mathcal B\subseteq\MN{n}$, there is a
     trace-preserving completely positive map $E:\MN{n}\to\MN{n}$ that is
     a conditional expectation onto $\mathcal B$: it is unital and
@@ -912,7 +905,7 @@ $M_M(\C)$, $M=\sum_kd_k$.
     \label{thm:kraus_cp_tensor_id}
     \lean{Matrix.tensorMapIdLM_isCPMap}
     \lean{Matrix.tensorMapId_posSemidef_of_isCPMap}
-    \lean{Matrix.tensorMapIdLM_isKrausCPTP,Matrix.idTensorMapLM_isKrausCPTP}
+    \lean{Matrix.tensorMapIdLM_isChannel,Matrix.idTensorMapLM_isChannel}
     \leanok
     If $\Phi(X)=\sum_iA_iXA_i^\dagger$ is a rectangular Kraus completely
     positive map, then $\Phi\otimes\id_j$ is Kraus completely positive with
@@ -924,7 +917,7 @@ $M_M(\C)$, $M=\sum_kd_k$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{def:cp_map, def:is_kraus_cptp, lem:is_kraus_cp_basic,thm:mpdo_equiv_reindex_cptp,lem:is_kraus_cptp_comp}
+    \uses{def:cp_map, def:channel, lem:is_kraus_cp_basic, thm:mpdo_equiv_reindex_cptp, lem:is_kraus_cptp_comp}
     Expanding matrix entries gives
     \begin{align}
         (\Phi\otimes\id_j)(X)
@@ -1111,9 +1104,9 @@ them across the chapter boundary.
 
 \begin{lemma}[Identity map is trace-preserving completely positive]
     \label{lem:is_kraus_cptp_id}
-    \lean{isKrausCPTP_id}
+    \lean{isChannel_id}
     \leanok
-    \uses{def:is_kraus_cptp}
+    \uses{def:channel}
     The identity map $\id(X)=X$ is trace-preserving completely positive,
     with single Kraus operator $A_0=I$.
 \end{lemma}
@@ -1125,9 +1118,9 @@ them across the chapter boundary.
 
 \begin{theorem}[Conjugation by an isometry is trace-preserving completely positive]
     \label{thm:mpdo_single_kraus_isometry_cptp}
-    \lean{isKrausCPTP_of_singleKraus}
+    \lean{isChannel_of_singleKraus}
     \leanok
-    \uses{def:is_kraus_cptp}
+    \uses{def:channel}
     Let $H$ and $K$ be finite-dimensional complex vector spaces, and let
     $V:H\to K$ satisfy $V^\dagger V=I_H$. Then the map
     \begin{align}
@@ -1171,7 +1164,7 @@ them across the chapter boundary.
 
 \begin{theorem}[The single-Kraus map of an isometry is a channel]
     \label{thm:mpdo_single_kraus_map_cptp}
-    \lean{singleKrausMap_isKrausCPTP}
+    \lean{singleKrausMap_isChannel}
     \leanok
     \uses{def:mpdo_single_kraus_map, thm:mpdo_single_kraus_isometry_cptp}
     If $V^\dagger V=I_H$, then $\Phi_V$ is trace-preserving and completely
@@ -1212,7 +1205,7 @@ them across the chapter boundary.
 
 \begin{theorem}[Equivalence reindexing is trace-preserving completely positive]
     \label{thm:mpdo_equiv_reindex_cptp}
-    \lean{Matrix.equivReindexMap_isKrausCPTP}
+    \lean{Matrix.equivReindexMap_isChannel}
     \leanok
     \uses{def:mpdo_equiv_reindex_map, thm:mpdo_single_kraus_isometry_cptp}
     For every equivalence $e:I\simeq J$ between finite index sets, the
@@ -1230,9 +1223,9 @@ them across the chapter boundary.
 
 \begin{lemma}[Composition of trace-preserving completely positive maps]
     \label{lem:is_kraus_cptp_comp}
-    \lean{isKrausCPTP_comp}
+    \lean{isChannel_comp}
     \leanok
-    \uses{def:is_kraus_cptp}
+    \uses{def:channel}
     The composition of two trace-preserving completely positive maps is again
     trace-preserving completely positive. If $\mathcal{S}$ has Kraus operators
     $A_i$ and $\mathcal{T}$ has Kraus operators $B_j$, then
@@ -1335,11 +1328,11 @@ them across the chapter boundary.
 
 \begin{lemma}[A trace-preserving Kraus family is a channel]
     \label{lem:kraus_family_channel}
-    \lean{KrausFamily.isKrausCPTP_map, KrausFamily.trace_map,
+    \lean{KrausFamily.isChannel_map, KrausFamily.trace_map,
         KrausFamily.IsTP.isTraceNonincreasing, KrausFamily.IsUnitary.isTP,
         KrausFamily.map_matrixUnit_apply, KrausFamily.IsTP.map_apply_of_subsingleton}
     \leanok
-    \uses{def:kraus_family, def:is_kraus_cptp}
+    \uses{def:kraus_family, def:channel}
     The map of a trace-preserving finite Kraus family is completely positive and
     trace-preserving. A trace-preserving family is trace-nonincreasing, and a
     unitary family is trace-preserving. On a matrix unit the map has the entries
@@ -1406,9 +1399,9 @@ them across the chapter boundary.
 
 \begin{theorem}[Rectangular Kraus resolution]
     \label{thm:mpdo_rectangular_kraus_map_cptp}
-    \lean{Matrix.rectangularKrausMap_isKrausCPTP}
+    \lean{Matrix.rectangularKrausMap_isChannel}
     \leanok
-    \uses{def:is_kraus_cptp, def:mpdo_rectangular_kraus_map}
+    \uses{def:channel, def:mpdo_rectangular_kraus_map}
     Let $(A_a:H\to K)_a$ be a finite family of rectangular operators. If
     $\sum_a A_a^\dagger A_a=I_H$, then
     $X\mapsto\sum_a A_aXA_a^\dagger$ is trace-preserving and completely
@@ -1506,10 +1499,9 @@ them across the chapter boundary.
 
 \begin{theorem}[Orthogonal control preserves trace-preserving complete positivity]
     \label{thm:mpdo_controlled_kraus_map_cptp}
-    \lean{Matrix.controlledKrausMap_isKrausCPTP}
+    \lean{Matrix.controlledKrausMap_isChannel}
     \leanok
-    \uses{def:mpdo_controlled_kraus_map,
-        def:is_kraus_cptp}
+    \uses{def:mpdo_controlled_kraus_map, def:channel}
     Suppose that for every $k$ the sectorwise Kraus family resolves the
     identity, $\sum_a A_{k,a}^\dagger A_{k,a}=I_{H_k}$. Then the
     orthogonally controlled map $\mathcal C$ is trace-preserving and completely
@@ -1535,10 +1527,9 @@ them across the chapter boundary.
 % there in this general form.
 \begin{theorem}[Projective-resolution control preserves channels]
     \label{thm:mpdo_projective_resolution_channel_cptp}
-    \lean{isKrausCPTP_sum_comp_singleKrausMap_of_projectiveResolution}
+    \lean{isChannel_sum_comp_singleKrausMap_of_projectiveResolution}
     \leanok
-    \uses{def:orthogonal_projection_channel, def:is_kraus_cptp,
-        def:mpdo_single_kraus_map}
+    \uses{def:orthogonal_projection_channel, def:channel, def:mpdo_single_kraus_map}
     Let $(P_s)_{s\in I}$ be a finite family of orthogonal projections on
     $H$ such that $\sum_sP_s=I_H$. For each $s$, let
     $\Phi_s:\End_{\C}(H)\to\End_{\C}(K)$ be trace-preserving and completely
@@ -1598,10 +1589,9 @@ them across the chapter boundary.
 
 \begin{lemma}[The right partial trace is trace-preserving completely positive]
     \label{lem:mpdo_right_partial_trace_cptp}
-    \lean{Matrix.partialTraceRightLM_isKrausCPTP}
+    \lean{Matrix.partialTraceRightLM_isChannel}
     \leanok
-    \uses{def:mpdo_right_partial_trace_map,
-        def:is_kraus_cptp}
+    \uses{def:mpdo_right_partial_trace_map, def:channel}
     The map $\tr_B$ is trace-preserving and completely positive for arbitrary
     finite-dimensional spaces $A$ and $B$.
 \end{lemma}
@@ -1694,11 +1684,9 @@ Definition~\ref{def:mpdo_state_preparation_map} above.
 
 \begin{lemma}[State preparation is trace-preserving completely positive]
     \label{lem:mpdo_state_preparation_cptp}
-    \lean{Matrix.preparationMap_isKrausCPTP}
+    \lean{Matrix.preparationMap_isChannel}
     \leanok
-    \uses{def:mpdo_state_preparation_map,
-      def:mpdo_state_preparation_kraus,
-      def:is_kraus_cptp}
+    \uses{def:mpdo_state_preparation_map, def:mpdo_state_preparation_kraus, def:channel}
     If $\rho\geq0$ and $\tr(\rho)=1$, then
     $\mathcal P_\rho:X\mapsto X\otimes\rho$ is trace-preserving completely
     positive.
