@@ -351,12 +351,12 @@ theorem isDecomposablePositiveMap_iff_choiMatrix_traceAdjointMap_isDecomposableW
   constructor
   · rintro ⟨T₁, Tccp, hT₁, hTccp, hT⟩
     have hT₂ :
-        IsKrausCP (Tccp.comp (Matrix.transposeLinearMapComplex (Fin d))) := hTccp
+        IsCPMap (Tccp.comp (Matrix.transposeLinearMapComplex (Fin d))) := hTccp
     refine ⟨choiMatrix (Matrix.traceAdjointMap T₁),
       choiMatrix (Matrix.traceAdjointMap
         (Tccp.comp (Matrix.transposeLinearMapComplex (Fin d)))),
-      (isKrausCP_iff_choiMatrix_posSemidef _).mp hT₁.traceAdjointMap,
-      (isKrausCP_iff_choiMatrix_posSemidef _).mp hT₂.traceAdjointMap, ?_⟩
+      (isCPMap_iff_choiMatrix_posSemidef _).mp hT₁.traceAdjointMap,
+      (isCPMap_iff_choiMatrix_posSemidef _).mp hT₂.traceAdjointMap, ?_⟩
     have hccpAdj :
         Matrix.traceAdjointMap Tccp =
           (Matrix.transposeLinearMapComplex (Fin d)).comp
@@ -378,9 +378,9 @@ theorem isDecomposablePositiveMap_iff_choiMatrix_traceAdjointMap_isDecomposableW
               rw [hccpAdj, choiMatrix_transposeLinearMapComplex_comp]
   · rintro ⟨P₁, P₂, hP₁, hP₂, hW⟩
     obtain ⟨Q₁, hQ₁, hQ₁choi⟩ :=
-      exists_isKrausCP_of_posSemidef (d := d') (d' := d) hP₁
+      exists_isCPMap_of_posSemidef (d := d') (d' := d) hP₁
     obtain ⟨Q₂, hQ₂, hQ₂choi⟩ :=
-      exists_isKrausCP_of_posSemidef (d := d') (d' := d) hP₂
+      exists_isCPMap_of_posSemidef (d := d') (d' := d) hP₂
     have hadjChoi :
         choiMatrix (Matrix.traceAdjointMap T) =
           choiMatrix (Q₁ + (Matrix.transposeLinearMapComplex (Fin d)).comp Q₂) := by

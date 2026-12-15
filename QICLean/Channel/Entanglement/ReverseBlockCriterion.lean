@@ -20,10 +20,10 @@ The development separates cleanly into three layers:
 1. **Generic CP pure-input vanishing and 2×2 block lifting (map-level, no Choi):**
    * `Matrix.mul_vecMulVec_mul_conjTranspose`: conjugation of a rank-one outer product
      `|z⟩⟨u|` by a rectangular matrix `A` yields `|A z⟩⟨A u|`.
-   * `IsKrausCP.map_vecMulVec_right_eq_zero`, `IsKrausCP.map_vecMulVec_left_eq_zero`:
+   * `IsCPMap.map_vecMulVec_right_eq_zero`, `IsCPMap.map_vecMulVec_left_eq_zero`:
      if `D` is completely positive and `D(|u⟩⟨u|) = 0`, then `D(|z⟩⟨u|) = D(|u⟩⟨z|) = 0`
      for every complex vector `z`.
-   * `IsKrausCP.fromBlocks_posSemidef`: rectangular Kraus-CP maps preserve positive
+   * `IsCPMap.fromBlocks_posSemidef`: rectangular Kraus-CP maps preserve positive
      semidefiniteness of `2 × 2` block matrices.
    * `IsCompletelyCopositiveMap.reverseBlock_vecMulVec_posSemidef`: a completely
      copositive map `S` satisfies `[[S(|u⟩⟨u|), S(|z⟩⟨u|)], [S(|u⟩⟨z|), S(|z⟩⟨z|)]] ≥ 0`
@@ -31,7 +31,7 @@ The development separates cleanly into three layers:
 
 2. **One-copy reverse-block criterion (minimal hypotheses, no Choi):**
    * `reverseBlock_posSemidef`: for arbitrary finite rectangular linear maps
-     `C, S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ`, if `IsKrausCP (C - S)`,
+     `C, S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ`, if `IsCPMap (C - S)`,
      `IsCompletelyCopositiveMap S`, and `C (|u⟩⟨u|) = S (|u⟩⟨u|)`, then for all
      complex vectors `v, w` with `v + w = u`, the reverse-block matrix
      `[[C(|w⟩⟨w|), C(|v⟩⟨w|)], [C(|w⟩⟨v|), C(|v⟩⟨v|)]]` is positive semidefinite.
@@ -39,10 +39,10 @@ The development separates cleanly into three layers:
 
 3. **Finite tensor-product extension under two-sided CP domination:**
    * `Matrix.piTensorMap`: the finite tensor product `⊗ₖ Φₖ` of rectangular linear maps.
-   * `Matrix.isKrausCP_iff_rectangularChoi_posSemidef`: unnormalized rectangular Choi
-     characterization of `IsKrausCP` for arbitrary finite (possibly empty) spaces.
-   * `Matrix.isKrausCP_piTensorMap_add_sub`: stability of two-sided CP domination
-     (`IsKrausCP (Cᵢ + Sᵢ)` and `IsKrausCP (Cᵢ - Sᵢ)`) under finite tensor products,
+   * `Matrix.isCPMap_iff_rectangularChoi_posSemidef`: unnormalized rectangular Choi
+     characterization of `IsCPMap` for arbitrary finite (possibly empty) spaces.
+   * `Matrix.isCPMap_piTensorMap_add_sub`: stability of two-sided CP domination
+     (`IsCPMap (Cᵢ + Sᵢ)` and `IsCPMap (Cᵢ - Sᵢ)`) under finite tensor products,
      via `Matrix.piKronecker_add_sub_posSemidef`.
    * `piTensorMap_reverseBlock_posSemidef` and `piTensorMap_const_reverseBlock_posSemidef`:
      heterogeneous and homogeneous `N`-copy reverse-block criteria for arbitrary finite
@@ -77,7 +77,7 @@ theorem Matrix.mul_vecMulVec_mul_conjTranspose
 
 /-- If a finite rectangular Kraus family maps `|u⟩⟨u|` to zero, then every Kraus operator
 annihilates `u`. -/
-theorem IsKrausCP.mulVec_eq_zero_of_map_vecMulVec_eq_zero
+theorem IsCPMap.mulVec_eq_zero_of_map_vecMulVec_eq_zero
     {D : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} {r : ℕ} {A : Fin r → Matrix β α ℂ}
     (hA : ∀ X, D X = ∑ i : Fin r, A i * X * (A i)ᴴ)
     {u : α → ℂ} (hu : D (Matrix.vecMulVec u (star u)) = 0) :
@@ -102,13 +102,12 @@ theorem IsKrausCP.mulVec_eq_zero_of_map_vecMulVec_eq_zero
 
 /-- **CP pure-input right vanishing.** If `D` is a rectangular completely positive map with
 `D(|u⟩⟨u|) = 0`, then `D(|z⟩⟨u|) = 0` for every complex vector `z`. -/
-theorem IsKrausCP.map_vecMulVec_right_eq_zero
-    [DecidableEq α] [Fintype β] [DecidableEq β]
-    {D : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hD : IsKrausCP D)
+theorem IsCPMap.map_vecMulVec_right_eq_zero
+    {D : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hD : IsCPMap D)
     {u : α → ℂ} (hu : D (Matrix.vecMulVec u (star u)) = 0) (z : α → ℂ) :
     D (Matrix.vecMulVec z (star u)) = 0 := by
   obtain ⟨r, A, hA⟩ := hD
-  have hzero := IsKrausCP.mulVec_eq_zero_of_map_vecMulVec_eq_zero hA hu
+  have hzero := IsCPMap.mulVec_eq_zero_of_map_vecMulVec_eq_zero hA hu
   rw [hA]
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [Matrix.mul_vecMulVec_mul_conjTranspose, hzero i]
@@ -117,13 +116,12 @@ theorem IsKrausCP.map_vecMulVec_right_eq_zero
 
 /-- **CP pure-input left vanishing.** If `D` is a rectangular completely positive map with
 `D(|u⟩⟨u|) = 0`, then `D(|u⟩⟨z|) = 0` for every complex vector `z`. -/
-theorem IsKrausCP.map_vecMulVec_left_eq_zero
-    [DecidableEq α] [Fintype β] [DecidableEq β]
-    {D : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hD : IsKrausCP D)
+theorem IsCPMap.map_vecMulVec_left_eq_zero
+    {D : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hD : IsCPMap D)
     {u : α → ℂ} (hu : D (Matrix.vecMulVec u (star u)) = 0) (z : α → ℂ) :
     D (Matrix.vecMulVec u (star z)) = 0 := by
   obtain ⟨r, A, hA⟩ := hD
-  have hzero := IsKrausCP.mulVec_eq_zero_of_map_vecMulVec_eq_zero hA hu
+  have hzero := IsCPMap.mulVec_eq_zero_of_map_vecMulVec_eq_zero hA hu
   rw [hA]
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [Matrix.mul_vecMulVec_mul_conjTranspose, hzero i]
@@ -133,10 +131,9 @@ theorem IsKrausCP.map_vecMulVec_left_eq_zero
 /-- **Off-diagonal agreement from pure-input equality.** If `C - S` is completely positive
 and `C(|u⟩⟨u|) = S(|u⟩⟨u|)`, then `C` and `S` agree on `|z⟩⟨u|` and `|u⟩⟨z|` for every
 complex vector `z`. -/
-theorem IsKrausCP.map_vecMulVec_eq_of_sub_isKrausCP
-    [DecidableEq α] [Fintype β] [DecidableEq β]
+theorem IsCPMap.map_vecMulVec_eq_of_sub_isCPMap
     {C S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ}
-    (hCS : IsKrausCP (C - S))
+    (hCS : IsCPMap (C - S))
     {u : α → ℂ} (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
     (z : α → ℂ) :
     C (Matrix.vecMulVec z (star u)) = S (Matrix.vecMulVec z (star u)) ∧
@@ -153,12 +150,12 @@ end PureInputVanishing
 
 section BlockLifting
 
-variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+variable {α β : Type*} [Fintype α]
 
 /-- A rectangular completely positive map acts blockwise on `2 × 2` positive semidefinite
 block matrices to produce a positive semidefinite `2 × 2` block matrix. -/
-theorem IsKrausCP.fromBlocks_posSemidef
-    {Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hΦ : IsKrausCP Φ)
+theorem IsCPMap.fromBlocks_posSemidef
+    {Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hΦ : IsCPMap Φ)
     {M₁₁ M₁₂ M₂₁ M₂₂ : Matrix α α ℂ}
     (hM : (Matrix.fromBlocks M₁₁ M₁₂ M₂₁ M₂₂).PosSemidef) :
     (Matrix.fromBlocks (Φ M₁₁) (Φ M₁₂) (Φ M₂₁) (Φ M₂₂)).PosSemidef := by
@@ -207,7 +204,7 @@ theorem IsCompletelyCopositiveMap.reverseBlock_vecMulVec_posSemidef
         (Matrix.vecMulVec u (star z))ᵀ
         (Matrix.vecMulVec z (star z))ᵀ).PosSemidef := by
     simpa only [Matrix.fromBlocks_transpose] using hvec.transpose
-  have hlift := IsKrausCP.fromBlocks_posSemidef hS htrans
+  have hlift := IsCPMap.fromBlocks_posSemidef hS htrans
   have hcancel : ∀ X : Matrix α α ℂ,
       (S.comp (Matrix.transposeLinearMapComplex α)) Xᵀ = S X := by
     intro X
@@ -221,12 +218,12 @@ end BlockLifting
 
 section OneCopyReverseBlock
 
-variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+variable {α β : Type*} [Fintype α] [Finite β]
 
-omit [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β] in
+omit [Fintype α] in
 /-- Embedding a positive semidefinite matrix into the lower-right block preserves positive
 semidefiniteness. -/
-private theorem fromBlocks_zero_lowerRight_posSemidef [Finite β]
+private theorem fromBlocks_zero_lowerRight_posSemidef
     {B : Matrix β β ℂ} (hB : B.PosSemidef) :
     (Matrix.fromBlocks (0 : Matrix β β ℂ) 0 0 B).PosSemidef := by
   classical
@@ -248,7 +245,7 @@ every complex vector `z`,
 Complete positivity of `C + S` (or of `C`) is not needed. -/
 theorem reverseBlock_vecMulVec_posSemidef
     {C S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ}
-    (hCS : IsKrausCP (C - S))
+    (hCS : IsCPMap (C - S))
     (hS : IsCompletelyCopositiveMap S)
     {u : α → ℂ} (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
     (z : α → ℂ) :
@@ -258,7 +255,7 @@ theorem reverseBlock_vecMulVec_posSemidef
       (C (Matrix.vecMulVec u (star z)))
       (C (Matrix.vecMulVec z (star z)))).PosSemidef := by
   have hSblk := hS.reverseBlock_vecMulVec_posSemidef u z
-  have ⟨hzu, huz⟩ := IsKrausCP.map_vecMulVec_eq_of_sub_isKrausCP hCS hu z
+  have ⟨hzu, huz⟩ := IsCPMap.map_vecMulVec_eq_of_sub_isCPMap hCS hu z
   have hdiff : ((C - S) (Matrix.vecMulVec z (star z))).PosSemidef :=
     hCS.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star z)
   have hcorner :
@@ -278,7 +275,7 @@ completely positive, `S` is completely copositive, and `C(|u⟩⟨u|) = S(|u⟩�
 `[[C(|w⟩⟨w|), C(|v⟩⟨w|)], [C(|w⟩⟨v|), C(|v⟩⟨v|)]] ≥ 0`. -/
 theorem reverseBlock_posSemidef
     {C S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ}
-    (hCS : IsKrausCP (C - S))
+    (hCS : IsCPMap (C - S))
     (hS : IsCompletelyCopositiveMap S)
     {u v w : α → ℂ} (hvw : v + w = u)
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u))) :
@@ -287,6 +284,8 @@ theorem reverseBlock_posSemidef
       (C (Matrix.vecMulVec v (star w)))
       (C (Matrix.vecMulVec w (star v)))
       (C (Matrix.vecMulVec v (star v)))).PosSemidef := by
+  classical
+  have : Fintype β := Fintype.ofFinite β
   have hbase := reverseBlock_vecMulVec_posSemidef hCS hS hu v
   let E : Matrix (β ⊕ β) (β ⊕ β) ℂ := Matrix.fromBlocks 1 (-1) 0 1
   have hconj := hbase.mul_mul_conjTranspose_same E
@@ -342,7 +341,7 @@ end OneCopyReverseBlock
 
 section RectangularChoiCharacterization
 
-variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
 
 /-- Every matrix is the linear combination of matrix units `Matrix.single i j 1`. -/
 private theorem eq_sum_smul_single (X : Matrix α α ℂ) :
@@ -350,11 +349,12 @@ private theorem eq_sum_smul_single (X : Matrix α α ℂ) :
   ext a b
   simp [Matrix.sum_apply, Matrix.single_apply, ite_and]
 
-/-- Unnormalized rectangular Choi positivity characterizes `IsKrausCP` on arbitrary finite
+/-- Unnormalized rectangular Choi positivity characterizes `IsCPMap` on arbitrary finite
 matrix algebras, including empty input or output spaces. -/
-theorem Matrix.isKrausCP_iff_rectangularChoi_posSemidef
+theorem Matrix.isCPMap_iff_rectangularChoi_posSemidef
     (Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) :
-    IsKrausCP Φ ↔ (Matrix.rectangularChoi Φ).PosSemidef := by
+    IsCPMap Φ ↔ (Matrix.rectangularChoi Φ).PosSemidef := by
+  classical
   constructor
   · rintro ⟨r, A, hA⟩
     have hchoi :
@@ -412,7 +412,6 @@ theorem Matrix.isKrausCP_iff_rectangularChoi_posSemidef
       _ = ∑ k : Fin (Fintype.card (α × β)), K k * X * (K k)ᴴ := by
         rw [← eq_sum_smul_single X]
 
-omit [DecidableEq β] in
 /-- `Matrix.rectangularChoi` is additive. -/
 @[simp]
 theorem Matrix.rectangularChoi_add
@@ -421,7 +420,6 @@ theorem Matrix.rectangularChoi_add
   ext ⟨i, a⟩ ⟨j, b⟩
   simp [Matrix.rectangularChoi_apply]
 
-omit [DecidableEq β] in
 /-- `Matrix.rectangularChoi` commutes with subtraction. -/
 @[simp]
 theorem Matrix.rectangularChoi_sub
@@ -540,17 +538,19 @@ theorem Matrix.rectangularChoi_piTensorMap
     Matrix.rectangularChoi_apply]
 
 /-- A finite tensor product of rectangular completely positive maps is completely positive. -/
-theorem Matrix.isKrausCP_piTensorMap
-    [∀ k, Fintype (β k)] [∀ k, DecidableEq (β k)]
+theorem Matrix.isCPMap_piTensorMap
+    [∀ k, Finite (β k)]
     {Φ : (k : ν) → Matrix (α k) (α k) ℂ →ₗ[ℂ] Matrix (β k) (β k) ℂ}
-    (hΦ : ∀ k, IsKrausCP (Φ k)) :
-    IsKrausCP (Matrix.piTensorMap Φ) := by
-  rw [Matrix.isKrausCP_iff_rectangularChoi_posSemidef, Matrix.rectangularChoi_piTensorMap]
+    (hΦ : ∀ k, IsCPMap (Φ k)) :
+    IsCPMap (Matrix.piTensorMap Φ) := by
+  classical
+  have : ∀ k, Fintype (β k) := fun k => Fintype.ofFinite (β k)
+  rw [Matrix.isCPMap_iff_rectangularChoi_posSemidef, Matrix.rectangularChoi_piTensorMap]
   let e : Fin (Fintype.card ν) ≃ ν := (Fintype.equivFin ν).symm
   have hfin : (Matrix.piKronecker fun i : Fin (Fintype.card ν) =>
       Matrix.rectangularChoi (Φ (e i))).PosSemidef :=
     Matrix.piKronecker_posSemidef _ fun i =>
-      (Matrix.isKrausCP_iff_rectangularChoi_posSemidef (Φ (e i))).mp (hΦ (e i))
+      (Matrix.isCPMap_iff_rectangularChoi_posSemidef (Φ (e i))).mp (hΦ (e i))
   let g : (((k : ν) → α k) × ((k : ν) → β k)) → ((i : Fin (Fintype.card ν)) → α (e i) × β (e i)) :=
     fun p i => (p.1 (e i), p.2 (e i))
   convert hfin.submatrix g using 1
@@ -561,46 +561,48 @@ theorem Matrix.isKrausCP_piTensorMap
 
 /-- A finite tensor product of completely copositive maps is completely copositive. -/
 theorem Matrix.isCompletelyCopositiveMap_piTensorMap
-    [∀ k, Fintype (β k)] [∀ k, DecidableEq (β k)]
+    [∀ k, Finite (β k)]
     {S : (k : ν) → Matrix (α k) (α k) ℂ →ₗ[ℂ] Matrix (β k) (β k) ℂ}
     (hS : ∀ k, IsCompletelyCopositiveMap (S k)) :
     IsCompletelyCopositiveMap (Matrix.piTensorMap S) := by
   unfold IsCompletelyCopositiveMap
   rw [Matrix.piTensorMap_comp_transpose]
-  exact Matrix.isKrausCP_piTensorMap hS
+  exact Matrix.isCPMap_piTensorMap hS
 
 /-- **Stability of two-sided CP domination under finite tensor products.**
 If `Cᵢ + Sᵢ` and `Cᵢ - Sᵢ` are completely positive for every `i : Fin N`, then both
 `(⊗ᵢ Cᵢ) + (⊗ᵢ Sᵢ)` and `(⊗ᵢ Cᵢ) - (⊗ᵢ Sᵢ)` are completely positive.
 Neither `Sᵢ` nor `-Sᵢ` needs to be completely positive. -/
-theorem Matrix.isKrausCP_piTensorMap_add_sub
+theorem Matrix.isCPMap_piTensorMap_add_sub
     {N : ℕ} {α β : Fin N → Type*}
     [∀ i, Fintype (α i)] [∀ i, DecidableEq (α i)]
-    [∀ i, Fintype (β i)] [∀ i, DecidableEq (β i)]
+    [∀ i, Finite (β i)]
     (C S : (i : Fin N) → Matrix (α i) (α i) ℂ →ₗ[ℂ] Matrix (β i) (β i) ℂ)
-    (hadd : ∀ i, IsKrausCP (C i + S i))
-    (hsub : ∀ i, IsKrausCP (C i - S i)) :
-    IsKrausCP (Matrix.piTensorMap C + Matrix.piTensorMap S) ∧
-      IsKrausCP (Matrix.piTensorMap C - Matrix.piTensorMap S) := by
+    (hadd : ∀ i, IsCPMap (C i + S i))
+    (hsub : ∀ i, IsCPMap (C i - S i)) :
+    IsCPMap (Matrix.piTensorMap C + Matrix.piTensorMap S) ∧
+      IsCPMap (Matrix.piTensorMap C - Matrix.piTensorMap S) := by
+  classical
+  have : ∀ i, Fintype (β i) := fun i => Fintype.ofFinite (β i)
   have hJadd : ∀ i, (Matrix.rectangularChoi (C i) + Matrix.rectangularChoi (S i)).PosSemidef :=
     fun i => by
       rw [← Matrix.rectangularChoi_add]
-      exact (Matrix.isKrausCP_iff_rectangularChoi_posSemidef _).mp (hadd i)
+      exact (Matrix.isCPMap_iff_rectangularChoi_posSemidef _).mp (hadd i)
   have hJsub : ∀ i, (Matrix.rectangularChoi (C i) - Matrix.rectangularChoi (S i)).PosSemidef :=
     fun i => by
       rw [← Matrix.rectangularChoi_sub]
-      exact (Matrix.isKrausCP_iff_rectangularChoi_posSemidef _).mp (hsub i)
+      exact (Matrix.isCPMap_iff_rectangularChoi_posSemidef _).mp (hsub i)
   obtain ⟨hPadd, hPsub⟩ := Matrix.piKronecker_add_sub_posSemidef
     (fun i => Matrix.rectangularChoi (C i))
     (fun i => Matrix.rectangularChoi (S i))
     hJadd hJsub
   constructor
-  · rw [Matrix.isKrausCP_iff_rectangularChoi_posSemidef, Matrix.rectangularChoi_add,
+  · rw [Matrix.isCPMap_iff_rectangularChoi_posSemidef, Matrix.rectangularChoi_add,
       Matrix.rectangularChoi_piTensorMap, Matrix.rectangularChoi_piTensorMap]
     convert hPadd.submatrix (Equiv.arrowProdEquivProdArrow (Fin N) α β).symm using 1
     ext ⟨x, a⟩ ⟨y, b⟩
     rfl
-  · rw [Matrix.isKrausCP_iff_rectangularChoi_posSemidef, Matrix.rectangularChoi_sub,
+  · rw [Matrix.isCPMap_iff_rectangularChoi_posSemidef, Matrix.rectangularChoi_sub,
       Matrix.rectangularChoi_piTensorMap, Matrix.rectangularChoi_piTensorMap]
     convert hPsub.submatrix (Equiv.arrowProdEquivProdArrow (Fin N) α β).symm using 1
     ext ⟨x, a⟩ ⟨y, b⟩
@@ -626,10 +628,10 @@ the `N`-copy reverse-block matrix is positive semidefinite. -/
 theorem piTensorMap_reverseBlock_posSemidef
     {N : ℕ} {α β : Fin N → Type*}
     [∀ i, Fintype (α i)] [∀ i, DecidableEq (α i)]
-    [∀ i, Fintype (β i)] [∀ i, DecidableEq (β i)]
+    [∀ i, Finite (β i)]
     (C S : (i : Fin N) → Matrix (α i) (α i) ℂ →ₗ[ℂ] Matrix (β i) (β i) ℂ)
-    (hadd : ∀ i, IsKrausCP (C i + S i))
-    (hsub : ∀ i, IsKrausCP (C i - S i))
+    (hadd : ∀ i, IsCPMap (C i + S i))
+    (hsub : ∀ i, IsCPMap (C i - S i))
     (hcop : ∀ i, IsCompletelyCopositiveMap (S i))
     {u : (i : Fin N) → α i → ℂ}
     (hu : ∀ i, C i (Matrix.vecMulVec (u i) (star (u i))) =
@@ -641,7 +643,7 @@ theorem piTensorMap_reverseBlock_posSemidef
       (Matrix.piTensorMap C (Matrix.vecMulVec v (star w)))
       (Matrix.piTensorMap C (Matrix.vecMulVec w (star v)))
       (Matrix.piTensorMap C (Matrix.vecMulVec v (star v)))).PosSemidef := by
-  have hCS := (Matrix.isKrausCP_piTensorMap_add_sub C S hadd hsub).2
+  have hCS := (Matrix.isCPMap_piTensorMap_add_sub C S hadd hsub).2
   have hScop := Matrix.isCompletelyCopositiveMap_piTensorMap hcop
   have huProd :
       Matrix.piTensorMap C (Matrix.vecMulVec (fun x => ∏ i, u i (x i))
@@ -660,10 +662,10 @@ positive, `S` is completely copositive, and `C(|u⟩⟨u|) = S(|u⟩⟨u|)`, the
 complex vectors `v, w : (Fin N → α) → ℂ` with `v + w = fun x => ∏ i, u (x i)`,
 the `N`-copy reverse-block matrix for `C^{⊗ N}` is positive semidefinite. -/
 theorem piTensorMap_const_reverseBlock_posSemidef
-    {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+    {α β : Type*} [Fintype α] [DecidableEq α] [Finite β]
     (N : ℕ) {C S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ}
-    (hadd : IsKrausCP (C + S))
-    (hsub : IsKrausCP (C - S))
+    (hadd : IsCPMap (C + S))
+    (hsub : IsCPMap (C - S))
     (hcop : IsCompletelyCopositiveMap S)
     {u : α → ℂ}
     (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))

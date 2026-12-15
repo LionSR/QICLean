@@ -423,7 +423,6 @@ algebra is a single full matrix algebra $\MN{m}$; see
       lem:mpdo_state_preparation_cptp,
       lem:is_kraus_cptp_comp,
       lem:is_kraus_cp_basic,
-      lem:is_kraus_cp_iff_is_cp_map,
       thm:cp_is_positive,
       thm:mpdo_left_partial_trace_kronecker}
     Interchange the two tensor factors, trace out the new right factor,
@@ -510,7 +509,6 @@ algebra is a single full matrix algebra $\MN{m}$; see
       thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving,
       thm:is_kraus_cptp_trace_map,
       lem:is_kraus_cp_basic,
-      lem:is_kraus_cp_iff_is_cp_map,
       thm:cp_is_positive}
     Compress $A$ to the family $(A_{kk})_{k\in K}$ and apply the normalized
     partial-trace expectation from
@@ -605,7 +603,6 @@ algebra is a single full matrix algebra $\MN{m}$; see
       thm:unitary_reindex_channels,
       lem:is_kraus_cptp_comp,
       lem:is_kraus_cp_basic,
-      lem:is_kraus_cp_iff_is_cp_map,
       thm:cp_is_positive}
     By the finite-dimensional block form, choose unitary coordinates in
     which
@@ -795,7 +792,7 @@ dimension $n$.
     \label{thm:extend_cp_operator_system}
     \lean{Matrix.exists_cp_extension_of_operatorSystem}
     \leanok
-    \uses{def:operator_system, def:cp_on_operator_system, def:is_kraus_cp,
+    \uses{def:operator_system, def:cp_on_operator_system, def:cp_map,
       lem:tau_extension, lem:tau_nonneg, lem:riesz_psd,
       lem:reconstructed_kraus, lem:tau_inversion}
     Let $m,n\ge1$, let $S\subseteq\MN{m}$ be an operator system, and let
@@ -878,7 +875,7 @@ $M_M(\C)$, $M=\sum_kd_k$.
     where the $(a,b)$ slice of $(T\otimes\id_j)(X)$ is $T$ applied to the
     family of $(a,b)$ slices of the matrices $X_k$. This is the direct-sum
     analogue of rectangular Kraus complete positivity
-    (Definition~\ref{def:is_kraus_cp}).
+    (Definition~\ref{def:cp_map}).
 \end{definition}
 
 \begin{theorem}[Block-diagonal transport at every matrix level]
@@ -910,8 +907,8 @@ $M_M(\C)$, $M=\sum_kd_k$.
 
 \begin{theorem}[Complete positivity and trace preservation after tensoring with the identity]
     \label{thm:kraus_cp_tensor_id}
-    \lean{Matrix.tensorMapIdLM_isKrausCP}
-    \lean{Matrix.tensorMapId_posSemidef_of_isKrausCP}
+    \lean{Matrix.tensorMapIdLM_isCPMap}
+    \lean{Matrix.tensorMapId_posSemidef_of_isCPMap}
     \lean{Matrix.tensorMapIdLM_isKrausCPTP,Matrix.idTensorMapLM_isKrausCPTP}
     \leanok
     If $\Phi(X)=\sum_iA_iXA_i^\dagger$ is a rectangular Kraus completely
@@ -924,7 +921,7 @@ $M_M(\C)$, $M=\sum_kd_k$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{def:is_kraus_cp, def:is_kraus_cptp, lem:is_kraus_cp_basic,thm:mpdo_equiv_reindex_cptp,lem:is_kraus_cptp_comp}
+    \uses{def:cp_map, def:is_kraus_cptp, lem:is_kraus_cp_basic,thm:mpdo_equiv_reindex_cptp,lem:is_kraus_cptp_comp}
     Expanding matrix entries gives
     \begin{align}
         (\Phi\otimes\id_j)(X)
@@ -1017,9 +1014,9 @@ $M_M(\C)$, $M=\sum_kd_k$.
 % Wolf Chapter 1, lines 616--626: matrix-realized finite-dimensional codomain.
 \begin{theorem}[Postcomposition with a Kraus completely positive map]
     \label{thm:cp_direct_sum_postcomp_kraus}
-    \lean{Matrix.IsCPMapDirectSum.comp_isKrausCP}
+    \lean{Matrix.IsCPMapDirectSum.comp_isCPMap}
     \leanok
-    \uses{def:cp_map_direct_sum, def:is_kraus_cp}
+    \uses{def:cp_map_direct_sum, def:cp_map}
     Let $F:\bigoplus_{k<r}M_{d_k}(\C)\to\MN{p}$ be completely positive and
     let $E:\MN{p}\to\MN{q}$ have a Kraus representation. Then $E\circ F$ is
     completely positive.
@@ -1185,9 +1182,9 @@ them across the chapter boundary.
 
 \begin{lemma}[A single-Kraus map is completely positive]
     \label{lem:mpdo_single_kraus_map_cp}
-    \lean{singleKrausMap_isKrausCP}
+    \lean{singleKrausMap_isCPMap}
     \leanok
-    \uses{def:is_kraus_cp, def:mpdo_single_kraus_map}
+    \uses{def:cp_map, def:mpdo_single_kraus_map}
     For every rectangular operator $V:H\to K$, the map
     $X\mapsto VXV^\dagger$ is completely positive.
 \end{lemma}
@@ -1252,14 +1249,14 @@ them across the chapter boundary.
     \end{align}
 \end{proof}
 
-\begin{lemma}[Composition of completely positive rectangular Kraus maps]
+\begin{lemma}[Composition of completely positive maps]
     \label{lem:is_kraus_cp_comp}
-    \lean{isKrausCP_comp}
+    \lean{IsCPMap.comp}
     \leanok
-    \uses{def:is_kraus_cp}
-    The composition of two completely positive rectangular Kraus maps is
-    completely positive. If the two families are $(A_i)_i$ and $(B_j)_j$,
-    the composite family is $(A_iB_j)_{i,j}$.
+    \uses{def:cp_map}
+    The composition of two completely positive maps is completely positive. If
+    the two Kraus families are $(A_i)_i$ and $(B_j)_j$, the composite family is
+    $(A_iB_j)_{i,j}$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1421,9 +1418,9 @@ them across the chapter boundary.
 
 \begin{lemma}[A rectangular Kraus family is completely positive]
     \label{lem:mpdo_rectangular_kraus_map_cp}
-    \lean{Matrix.rectangularKrausMap_isKrausCP}
+    \lean{Matrix.rectangularKrausMap_isCPMap}
     \leanok
-    \uses{def:is_kraus_cp, def:mpdo_rectangular_kraus_map}
+    \uses{def:cp_map, def:mpdo_rectangular_kraus_map}
     Every finite rectangular Kraus family defines a completely positive map,
     without a resolution-of-identity assumption.
 \end{lemma}
@@ -1678,9 +1675,9 @@ Definition~\ref{def:mpdo_state_preparation_map} above.
 
 \begin{lemma}[Positive state preparation is completely positive]
     \label{lem:mpdo_state_preparation_cp}
-    \lean{Matrix.preparationMap_isKrausCP}
+    \lean{Matrix.preparationMap_isCPMap}
     \leanok
-    \uses{def:is_kraus_cp, def:mpdo_state_preparation_map,
+    \uses{def:cp_map, def:mpdo_state_preparation_map,
       thm:mpdo_state_preparation_kraus_action}
     If $\rho\geq0$, then the map $X\mapsto X\otimes\rho$ is completely
     positive. No trace normalization is required.

@@ -232,13 +232,16 @@ theorem supportedMarginalMap_diagonal
     simp [Ne.symm hji]
   · simp
 
+omit [DecidableEq α] [Fintype β] [DecidableEq β] in
 /-- Positivity of the bipartite operator gives a rectangular Kraus
 representation of its supported-marginal map. -/
-theorem supportedMarginalMap_isKrausCP
+theorem supportedMarginalMap_isCPMap
+    [Finite β]
     (ρ : Matrix (α × β) (α × β) ℂ) (p : α → ℝ)
     (hρ : ρ.PosSemidef) :
-    IsKrausCP (supportedMarginalMap ρ p) := by
+    IsCPMap (supportedMarginalMap ρ p) := by
   classical
+  let := Fintype.ofFinite β
   obtain ⟨r, v, hρeq⟩ := (Matrix.posSemidef_iff_eq_sum_vecMulVec).mp hρ
   refine ⟨r, fun t b i ↦ marginalInvSqrt p i * v t (i, b), ?_⟩
   intro X
@@ -289,7 +292,7 @@ theorem supportedMarginalMap_isKrausCPTP
     (hmargin : partialTraceRight ρ = Matrix.diagonal fun i ↦ (p i : ℂ)) :
     IsKrausCPTP (supportedMarginalMap ρ p) := by
   apply isKrausCPTP_of_isKrausCP_trace_preserving
-  · exact supportedMarginalMap_isKrausCP ρ p hρ
+  · exact supportedMarginalMap_isCPMap ρ p hρ
   · exact supportedMarginalMap_trace ρ p hp hmargin
 
 /-- The canonical purification vector of a diagonal marginal with eigenvalues

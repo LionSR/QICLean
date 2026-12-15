@@ -83,7 +83,7 @@ private theorem isDecomposablePositiveMap_zero :
     IsDecomposablePositiveMap
       (0 : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) := by
   have hzeroCP :
-      IsKrausCP
+      IsCPMap
         (0 : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) := by
     refine ⟨0, fun i ↦ Fin.elim0 i, ?_⟩
     intro X

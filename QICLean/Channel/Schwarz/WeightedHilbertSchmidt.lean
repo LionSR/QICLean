@@ -58,10 +58,11 @@ Kraus map is its trace-pairing adjoint.
 This is the adjoint identity used in the direct `p = 2` proof of Beigi,
 arXiv:1306.5920, Theorem 6, equation (18). -/
 theorem adjoint_frobeniusEuclideanMap_eq
-    {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    (E : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) (hE : IsKrausCP E) :
+    {α β : Type*} [Fintype α] [Fintype β]
+    (E : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) (hE : IsCPMap E) :
     (frobeniusEuclideanMap E).adjoint =
       frobeniusEuclideanMap (traceAdjointMap E) := by
+  classical
   symm
   apply (LinearMap.eq_adjoint_iff _ _).2
   intro X Y
@@ -178,12 +179,10 @@ theorem weightedHilbertSchmidtMap_norm_le
       _ = 1 := mul_one 1
   let E := (traceAdjointMap Φ).comp
     ((singleKrausMap sτ⁻¹).comp (Φ.comp (singleKrausMap sσ)))
-  have hEcp : IsKrausCP E := by
-    exact isKrausCP_comp
-      (isKrausCP_comp
-        (isKrausCP_comp (singleKrausMap_isKrausCP sσ) hΦ.isKrausCP)
-        (singleKrausMap_isKrausCP sτ⁻¹))
-      hΦ.isKrausCP.traceAdjointMap
+  have hEcp : IsCPMap E :=
+    hΦ.isKrausCP.traceAdjointMap.comp
+      ((singleKrausMap_isCPMap sτ⁻¹).comp
+        (hΦ.isKrausCP.comp (singleKrausMap_isCPMap sσ)))
   have hEone : E 1 = 1 := by
     simp only [E, LinearMap.comp_apply, hsigma_one, hmap, htau_inv]
     exact hΦ.traceAdjointMap_one
@@ -229,10 +228,9 @@ theorem weightedHilbertSchmidtMap_norm_le
       noncomm_ring
     rw [hInput, hOutput]
     rw [hsτ_inv_star]
-  have hLcp : IsKrausCP L := by
-    exact isKrausCP_comp
-      (isKrausCP_comp (singleKrausMap_isKrausCP qσ) hΦ.isKrausCP)
-      (singleKrausMap_isKrausCP qτ⁻¹)
+  have hLcp : IsCPMap L :=
+    (singleKrausMap_isCPMap qτ⁻¹).comp
+      (hΦ.isKrausCP.comp (singleKrausMap_isCPMap qσ))
   let A := frobeniusEuclideanMap L
   let T := frobeniusEuclideanLinearEquiv S
   have hGramFrob : A.adjoint.comp A = T.conj (frobeniusEuclideanMap E) := by
@@ -383,7 +381,7 @@ theorem outputSupportCompressedMap_isKrausCPTP
     (hVVt : V * Vᴴ = (hΦ.map_posSemidef hσ.posSemidef).supportProj) :
     IsKrausCPTP (outputSupportCompressedMap Φ V) := by
   apply isKrausCPTP_of_isKrausCP_trace_preserving
-  · exact isKrausCP_comp hΦ.isKrausCP (singleKrausMap_isKrausCP Vᴴ)
+  · exact (singleKrausMap_isCPMap Vᴴ).comp hΦ.isKrausCP
   · intro X
     rw [outputSupportCompressedMap, LinearMap.comp_apply, singleKrausMap_apply,
       Matrix.conjTranspose_conjTranspose]

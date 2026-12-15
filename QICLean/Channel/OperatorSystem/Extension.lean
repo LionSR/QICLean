@@ -956,7 +956,7 @@ full matrix algebra `M_m(ℂ)`, see
 
 The dimension hypotheses `[NeZero m] [NeZero n]` are the same standing
 finite-dimensionality convention already used for the rectangular
-Choi–Jamiolkowski reconstruction (`ChoiRectangular.exists_isKrausCP_of_posSemidef`):
+Choi–Jamiolkowski reconstruction (`ChoiRectangular.exists_isCPMap_of_posSemidef`):
 a `0`-dimensional matrix
 algebra is a degenerate case outside the scope of a finite-dimensional
 `C^*`-algebra as Wolf uses the term, and `Matrix.induction_on` (used to build
@@ -966,7 +966,7 @@ theorem exists_cp_extension_of_operatorSystem [NeZero m] [NeZero n]
     {S : Submodule ℂ (Matrix (Fin m) (Fin m) ℂ)} (hS : IsOperatorSystem S)
     {T : ↥S →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ} (hT : IsCPOnOperatorSystem T) :
     ∃ T' : Matrix (Fin m) (Fin m) ℂ →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ,
-      IsKrausCP T' ∧ ∀ x : ↥S, T' x = T x := by
+      IsCPMap T' ∧ ∀ x : ↥S, T' x = T x := by
   obtain ⟨g, hg_agree, hg_le⟩ := exists_tau_extension hS hT
   have hone_herm : (1 : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ) ∈
       hermitianTensorSubmodule S n :=

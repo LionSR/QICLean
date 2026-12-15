@@ -71,8 +71,10 @@ canonical full-matrix extension admits a Kraus representation. -/
 def IsKrausDirectSumMap
     (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
       (∀ j, Matrix (m j) (m j) ℂ)) : Prop :=
-  IsKrausCP (directSumExtension T)
+  IsCPMap (directSumExtension T)
 
+omit [DecidableEq ι] [Fintype κ] [(i : ι) → DecidableEq (n i)]
+    [(j : κ) → Fintype (m j)] [(j : κ) → DecidableEq (m j)] in
 /-- A completely positive map between finite sums of full matrix algebras
 sends every positive-semidefinite family to a positive-semidefinite family. -/
 theorem IsKrausDirectSumMap.map_posSemidef
@@ -82,13 +84,17 @@ theorem IsKrausDirectSumMap.map_posSemidef
     {A : ∀ i, Matrix (n i) (n i) ℂ}
     (hA : ∀ i, (A i).PosSemidef) (j : κ) :
     (T A j).PosSemidef := by
+  classical
   have hExt :
       (directSumExtension T (directSumDiagonalEmbedding A)).PosSemidef :=
-    IsKrausCP.map_posSemidef hT (directSumDiagonalEmbedding_posSemidef hA)
+    IsCPMap.map_posSemidef hT (directSumDiagonalEmbedding_posSemidef hA)
   have hj := directSumDiagonalCompression_posSemidef hExt j
   simpa only [directSumExtension_apply,
     directSumDiagonalCompression_embedding] using hj
 
+omit [DecidableEq ι] [Fintype τ] [(i : ι) → DecidableEq (n i)]
+    [(j : κ) → DecidableEq (m j)] [(l : τ) → Fintype (p l)]
+    [(l : τ) → DecidableEq (p l)] in
 /-- Composition preserves complete positivity for maps between finite sums of
 full matrix algebras. -/
 theorem IsKrausDirectSumMap.comp
@@ -99,22 +105,23 @@ theorem IsKrausDirectSumMap.comp
     (hT : IsKrausDirectSumMap T) (hS : IsKrausDirectSumMap S) :
     IsKrausDirectSumMap (S.comp T) := by
   rw [IsKrausDirectSumMap, directSumExtension_comp]
-  exact isKrausCP_comp hT hS
+  exact IsCPMap.comp hS hT
 
 section PiMap
 
 variable {q : ι → Type*}
 variable [∀ i, Fintype (q i)] [∀ i, DecidableEq (q i)]
 
+omit [(i : ι) → DecidableEq (n i)] [(i : ι) → Fintype (q i)] [(i : ι) → DecidableEq (q i)] in
 /-- A coordinatewise family of completely positive maps determines a completely positive map
 between the corresponding finite sums of matrix algebras. -/
 theorem isKrausDirectSumMap_piMap
     (T : ∀ i, Matrix (n i) (n i) ℂ →ₗ[ℂ] Matrix (q i) (q i) ℂ)
-    (hT : ∀ i, IsKrausCP (T i)) :
+    (hT : ∀ i, IsCPMap (T i)) :
     IsKrausDirectSumMap (LinearMap.piMap T) := by
   classical
   choose r A hA using hT
-  change IsKrausCP (directSumExtension (LinearMap.piMap T))
+  change IsCPMap (directSumExtension (LinearMap.piMap T))
   rw [show directSumExtension (LinearMap.piMap T) = controlledKrausMap r A by
     apply LinearMap.ext
     intro X
@@ -127,7 +134,7 @@ theorem isKrausDirectSumMap_piMap
     · rw [directSumExtension_apply, directSumDiagonalEmbedding_apply,
         Matrix.blockDiagonal'_apply_ne _ _ _ hij,
         controlledKrausMap_apply_of_ne _ _ _ hij]]
-  exact rectangularKrausMap_isKrausCP _
+  exact rectangularKrausMap_isCPMap _
 
 end PiMap
 
@@ -157,6 +164,7 @@ theorem isSchwarzDirectSumMap_of_directSumExtension_isSchwarzMap
   simpa only [directSumDiagonalCompression_embedding, Pi.sub_apply,
     Pi.mul_apply] using hi
 
+omit [(i : ι) → DecidableEq (n i)] in
 /-- The trace adjoint of a trace-preserving completely positive endomorphism
 of a finite sum of matrix algebras satisfies the Schwarz inequality in every
 summand.
@@ -169,6 +177,7 @@ theorem IsKrausDirectSumMap.directSumTraceAdjointMap_isSchwarz
     (hT : IsKrausDirectSumMap T)
     (hTP : IsTracePreservingDirectSumMap T) :
     IsSchwarzDirectSumMap (directSumTraceAdjointMap T) := by
+  classical
   have hCP : IsCPMap (directSumExtension T) := hT
   have h2 : Is2PositiveMap
       (Matrix.traceAdjointMap (directSumExtension T)) :=

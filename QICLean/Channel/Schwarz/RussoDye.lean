@@ -49,9 +49,9 @@ $\|\cdot\|_\infty$), not the Frobenius norm or Mathlib's row-sum norm.
 * `eigenvalue_one_of_map_one_eq_one`,
   `IsPositiveMap.eigenvalue_norm_le_one_of_map_one_eq_one`, and
   `IsPositiveMap.spectralRadius_eq_one_of_map_one_eq_one`: the unital case.
-* `IsKrausCP.norm_apply_le_of_map_one_eq_one`: operator-norm contractivity of a unital Kraus map.
-* `IsKrausCP.eigenvalue_norm_le_one_of_map_one_eq_one`: the spectral bound for a unital Kraus map.
-* `IsKrausCP.spectralRadius_frobeniusEuclideanMap_le_one_of_map_one_eq_one`:
+* `IsCPMap.norm_apply_le_of_map_one_eq_one`: operator-norm contractivity of a unital Kraus map.
+* `IsCPMap.eigenvalue_norm_le_one_of_map_one_eq_one`: the spectral bound for a unital Kraus map.
+* `IsCPMap.spectralRadius_frobeniusEuclideanMap_le_one_of_map_one_eq_one`:
   the corresponding bound after Frobenius vectorization.
 
 ## References
@@ -287,10 +287,10 @@ attribute [local instance 1001]
 
 /-- A unital Kraus completely positive endomorphism is a contraction for the matrix operator norm.
 -/
-theorem IsKrausCP.norm_apply_le_of_map_one_eq_one
+theorem IsCPMap.norm_apply_le_of_map_one_eq_one
     {α : Type*} [Fintype α] [DecidableEq α]
     {E : Matrix α α ℂ →ₗ[ℂ] Matrix α α ℂ}
-    (hE : IsKrausCP E) (hOne : E 1 = 1) (X : Matrix α α ℂ) :
+    (hE : IsCPMap E) (hOne : E 1 = 1) (X : Matrix α α ℂ) :
     ‖E X‖ ≤ ‖X‖ := by
   have hPos : IsPositiveMap E := fun _ hA ↦ hE.map_posSemidef hA
   have hXX :
@@ -321,10 +321,10 @@ theorem IsKrausCP.norm_apply_le_of_map_one_eq_one
 /-- Every eigenvalue of a unital Kraus completely positive endomorphism has modulus at most one.
 
 This is the unital form of the spectral bound in Wolf, Proposition 6.1. -/
-theorem IsKrausCP.eigenvalue_norm_le_one_of_map_one_eq_one
+theorem IsCPMap.eigenvalue_norm_le_one_of_map_one_eq_one
     {α : Type*} [Fintype α] [DecidableEq α]
     {E : Matrix α α ℂ →ₗ[ℂ] Matrix α α ℂ}
-    (hE : IsKrausCP E) (hOne : E 1 = 1)
+    (hE : IsCPMap E) (hOne : E 1 = 1)
     (μ : ℂ) (hμ : Module.End.HasEigenvalue E μ) :
     ‖μ‖ ≤ 1 := by
   obtain ⟨X, hXmem, hXne⟩ := hμ.exists_hasEigenvector
@@ -338,10 +338,10 @@ open scoped Matrix.Norms.Frobenius in
 /-- The Frobenius-vectorized form of a unital Kraus completely positive
 endomorphism has spectral radius at most one. This statement also covers the
 zero-dimensional matrix algebra. -/
-theorem IsKrausCP.spectralRadius_frobeniusEuclideanMap_le_one_of_map_one_eq_one
+theorem IsCPMap.spectralRadius_frobeniusEuclideanMap_le_one_of_map_one_eq_one
     {α : Type*} [Fintype α] [DecidableEq α]
     {E : Matrix α α ℂ →ₗ[ℂ] Matrix α α ℂ}
-    (hE : IsKrausCP E) (hOne : E 1 = 1) :
+    (hE : IsCPMap E) (hOne : E 1 = 1) :
     spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (EuclideanSpace ℂ (α × α)))
         (Matrix.frobeniusEuclideanMap E)) ≤ 1 := by

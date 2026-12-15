@@ -236,14 +236,14 @@ channel.
 
 \begin{theorem}[Stinespring representation, rectangular form]
     \label{thm:stinespring_rectangular}
-    \lean{ChoiRectangular.exists_stinespringV_of_isKrausCP,
-        ChoiRectangular.exists_stinespringV_schrodinger_of_isKrausCP,
+    \lean{ChoiRectangular.exists_stinespringV_of_isCPMap,
+        ChoiRectangular.exists_stinespringV_schrodinger_of_isCPMap,
         ChoiRectangular.exists_stinespringV_schrodinger_of_isKrausCPTP,
-        ChoiRectangular.exists_stinespringV_choiRank_of_isKrausCP,
-        ChoiRectangular.exists_stinespringV_pairing_of_isKrausCP,
-        ChoiRectangular.exists_stinespringV_pairing_choiRank_of_isKrausCP}
+        ChoiRectangular.exists_stinespringV_choiRank_of_isCPMap,
+        ChoiRectangular.exists_stinespringV_pairing_of_isCPMap,
+        ChoiRectangular.exists_stinespringV_pairing_choiRank_of_isCPMap}
     \leanok
-    \uses{def:is_kraus_cp, def:trace_pairing_adjoint, def:kraus_rank_rect}
+    \uses{def:cp_map, def:trace_pairing_adjoint, def:kraus_rank_rect}
     Let $T:\MN{d}\to\MN{d'}$ be completely positive with Choi matrix $\tau$ and
     dual $T^*$. Then for every $r\geq\rank(\tau)$ there is a
     $V:\C^{d}\to\C^{d'}\otimes\C^{r}$ such that, for all $A\in\MN{d'}$,
@@ -342,7 +342,7 @@ a common dilation space.
 \begin{definition}[CP partial order]\label{def:cp_dominates}
     \lean{CPDominates, CPDominates.refl}
     \leanok
-    \uses{def:is_kraus_cp}
+    \uses{def:cp_map}
     For linear maps $S,T:\MN{d_{\rm in}}\to\MN{d_{\rm out}}$, write
     $T\le S$ (in the CP order) when $S-T$ is completely positive.
 \end{definition}
@@ -706,9 +706,9 @@ a common dilation space.
 
 \begin{theorem}[Radon--Nikodym theorem for quantum instruments]
     \label{thm:cp_radon_nikodym_of_stinespring}
-    \lean{IsKrausCP.radon_nikodym_of_stinespring}
+    \lean{IsCPMap.radon_nikodym_of_stinespring}
     \leanok
-    \uses{def:is_kraus_cp, def:stinespring_v,
+    \uses{def:cp_map, def:stinespring_v,
         thm:cp_dominates_stinespring_contraction}
     Let $I$ be a nonempty finite set, and let
     $T_i,T:\MN{d'}\to\MN{d}$ be completely positive linear maps such that

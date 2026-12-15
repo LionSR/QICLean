@@ -383,8 +383,8 @@ CDKL Property (iii), Rains 2001, and KLC Appendix B (p3)) if both `Φ` and
 def IsCompletelyPPTPreserving {dA dB dAout dBout : ℕ}
     (Φ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ →ₗ[ℂ]
       Matrix (Fin dAout × Fin dBout) (Fin dAout × Fin dBout) ℂ) : Prop :=
-  IsKrausCP Φ ∧
-    IsKrausCP ((partialTransposeLeftLM dAout dBout) ∘ₗ Φ ∘ₗ (partialTransposeLeftLM dA dB))
+  IsCPMap Φ ∧
+    IsCPMap ((partialTransposeLeftLM dAout dBout) ∘ₗ Φ ∘ₗ (partialTransposeLeftLM dA dB))
 
 /-- Conjugating `Φ` by Alice partial transposes takes the Alice partial transpose of
 `bipartiteChoiFin Φ`. -/
@@ -416,8 +416,8 @@ theorem isCompletelyPPTPreserving_iff_posSemidef_and_isPPT_bipartiteChoiFin {dA 
       Matrix (Fin dAout × Fin dBout) (Fin dAout × Fin dBout) ℂ) :
     IsCompletelyPPTPreserving Φ ↔
       (bipartiteChoiFin Φ).PosSemidef ∧ Matrix.IsPPT (bipartiteChoiFin Φ) := by
-  rw [IsCompletelyPPTPreserving, ← bipartiteChoiFin_posSemidef_iff_isKrausCP,
-    ← bipartiteChoiFin_posSemidef_iff_isKrausCP, bipartiteChoiFin_partialTransposeLeft_conj,
+  rw [IsCompletelyPPTPreserving, ← bipartiteChoiFin_posSemidef_iff_isCPMap,
+    ← bipartiteChoiFin_posSemidef_iff_isCPMap, bipartiteChoiFin_partialTransposeLeft_conj,
     Matrix.IsPPT]
 
 /-- Every completely PPT-preserving map preserves the PPT property (CDKL Property (iii)). -/

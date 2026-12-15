@@ -85,13 +85,13 @@ theorem IsDecomposablePositiveMap.tensorMapId_posSemidef_of_isPPT
     simp [Matrix.tensorMapId_apply, LinearMap.add_apply, Matrix.add_apply]
   rw [hsum]
   have h1 : (Matrix.tensorMapId Ecp ρ).PosSemidef :=
-    Matrix.tensorMapId_posSemidef_of_isKrausCP hcp hρ
+    Matrix.tensorMapId_posSemidef_of_isCPMap hcp hρ
   have heq : Matrix.tensorMapId (Eccp.comp (Matrix.transposeLinearMapComplex (Fin d)))
       (Matrix.partialTransposeLeft ρ) = Matrix.tensorMapId Eccp ρ := by
     rw [Matrix.tensorMapId_comp_transposeLinearMapComplex Eccp (Matrix.partialTransposeLeft ρ),
       Matrix.partialTransposeLeft_partialTransposeLeft]
   have h2 : (Matrix.tensorMapId Eccp ρ).PosSemidef :=
-    heq ▸ Matrix.tensorMapId_posSemidef_of_isKrausCP hccp hPPT
+    heq ▸ Matrix.tensorMapId_posSemidef_of_isCPMap hccp hPPT
   exact h1.add h2
 
 /-- **Witness criterion for indecomposability (Wolf Ch. 3).** A PPT state on

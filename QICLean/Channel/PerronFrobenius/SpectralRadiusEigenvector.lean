@@ -135,7 +135,7 @@ private theorem positiveTraceRegularization_isPositive
     IsPositiveMap (positiveTraceRegularization T ε) := by
   have hprepare : IsPositiveMap
       (Matrix.tracePrepareMap (Matrix.maximallyMixedOn (dA := D)) : Mat →ₗ[ℂ] Mat) :=
-    (Matrix.tracePrepareMap_isKrausCP
+    (Matrix.tracePrepareMap_isCPMap
       Matrix.maximallyMixedOn Matrix.maximallyMixedOn_posSemidef).isPositiveMap
   intro X hX
   exact (hT X hX).add ((hprepare X hX).smul (by exact_mod_cast hε))

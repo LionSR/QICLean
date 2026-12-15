@@ -140,9 +140,9 @@ theorem choiRank_le_comp_of_injective {D : ℕ}
     simp [choiRank, hleft, hright]
   let _ : NeZero D := ⟨hD⟩
   have hGchoi : (ChoiRectangular.choiMatrix G).PosSemidef :=
-    (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef (T := G)).mp hG
+    (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef (T := G)).mp hG
   have hLift : IsPositiveMap (Matrix.tensorMapIdLM (δ := Fin D) F) :=
-    (Matrix.tensorMapIdLM_isKrausCP hF).isPositiveMap
+    (Matrix.tensorMapIdLM_isCPMap hF).isPositiveMap
   have hRank := Matrix.rank_le_rank_map_of_injective_positive_fintype
     hLift (tensorMapIdLM_injective hInjective) hGchoi
   have hChoi :

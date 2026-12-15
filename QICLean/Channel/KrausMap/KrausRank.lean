@@ -240,7 +240,7 @@ exactly the rank of its Choi matrix (Wolf, Theorem 2.1, proof: "equality can be
 achieved", using the spectral decomposition of `τ ≥ 0`). -/
 theorem hasKrausCard_choiRank_of_cp
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hT : IsKrausCP T) :
+    (hT : IsCPMap T) :
     HasKrausCard T (choiRank T) := by
   classical
   by_cases hd : d = 0
@@ -257,7 +257,7 @@ theorem hasKrausCard_choiRank_of_cp
     rw [hrank]; exact h0
   · have : NeZero d := ⟨hd⟩
     have hτpsd : (ChoiRectangular.choiMatrix T).PosSemidef :=
-      (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef (T := T)).mp hT
+      (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef (T := T)).mp hT
     let hτ : (ChoiRectangular.choiMatrix T).IsHermitian := hτpsd.1
     let v : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0} → (Fin d' × Fin d) → ℂ :=
       fun i p => ((Real.sqrt (hτ.eigenvalues i.val) : ℂ)) * hτ.eigenvectorUnitary p i.val
@@ -288,7 +288,7 @@ theorem hasKrausCard_choiRank_of_cp
 rank. -/
 theorem hasKrausRankLE_choiRank_of_cp
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hT : IsKrausCP T) :
+    (hT : IsCPMap T) :
     HasKrausRankLE T (choiRank T) :=
   hasKrausRankLE_of_hasKrausCard (hasKrausCard_choiRank_of_cp hT)
 

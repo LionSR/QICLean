@@ -437,7 +437,7 @@ theorem exists_instrument_of_isConvexDecomposition (hρ : ρ.PosSemidef) (_hρtr
   have hsqrtEsq : ∀ i, sqrtE i * sqrtE i = E i := fun i => (hEpsd i).cfc_sqrt_mul_self
   set T : Fin n → Matrix (Fin dB) (Fin dB) ℂ →ₗ[ℂ] Matrix (Fin dB) (Fin dB) ℂ :=
     fun i => singleKrausMap (sqrtE i) with hTdef
-  have hTcp : ∀ i, IsCPMap (T i) := fun i => isKrausCP_iff_isCPMap.mp (singleKrausMap_isKrausCP _)
+  have hTcp : ∀ i, IsCPMap (T i) := fun i => singleKrausMap_isCPMap _
   have hTadj : ∀ i, Matrix.traceAdjointMap (T i) 1 = E i := by
     intro i
     rw [hTdef, traceAdjointMap_singleKrausMap_one, (hsqrtEherm i).eq, hsqrtEsq]

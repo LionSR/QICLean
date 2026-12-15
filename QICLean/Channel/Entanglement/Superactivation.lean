@@ -73,9 +73,9 @@ private noncomputable def tensorRightLM {dA dB dC dD : ℕ}
     ext ⟨k, l⟩ ⟨k', l'⟩
     simp [bipartiteTensorFin, bipartiteTensor, mul_assoc]
 
-private theorem isKrausCP_tensorRightLM {dA dB dC dD : ℕ}
+private theorem isCPMap_tensorRightLM {dA dB dC dD : ℕ}
     {σ : Matrix (Fin dC × Fin dD) (Fin dC × Fin dD) ℂ} (hσ : σ.PosSemidef) :
-    IsKrausCP (tensorRightLM (dA := dA) (dB := dB) σ) := by
+    IsCPMap (tensorRightLM (dA := dA) (dB := dB) σ) := by
   obtain ⟨m, u, rfl⟩ := Matrix.posSemidef_iff_eq_sum_vecMulVec.mp hσ
   refine ⟨m, fun r => Matrix.of fun p q =>
       let pA := finProdFinEquiv.symm p.1
@@ -122,7 +122,7 @@ private theorem isCompletelyPPTPreserving_filterTensorRightLM {dA dB dC dD dAout
       (R : Matrix (Fin dBout) (Fin (dB * dD)) ℂ)
       {Φ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ →ₗ[ℂ]
         Matrix (Fin (dA * dC) × Fin (dB * dD)) (Fin (dA * dC) × Fin (dB * dD)) ℂ},
-      IsKrausCP Φ → IsKrausCP ((SeparableOperation.single L R).map ∘ₗ Φ) := by
+      IsCPMap Φ → IsCPMap ((SeparableOperation.single L R).map ∘ₗ Φ) := by
     intro L R Φ ⟨r, A, hΦ⟩
     refine ⟨r, fun i => (L ⊗ₖ R) * A i, fun X => ?_⟩
     simp only [LinearMap.comp_apply, SeparableOperation.map_single, hΦ X,
@@ -131,7 +131,7 @@ private theorem isCompletelyPPTPreserving_filterTensorRightLM {dA dB dC dD dAout
     rw [Matrix.conjTranspose_mul]
     simp only [Matrix.mul_assoc]
   constructor
-  · exact hcomp_single K_A K_B (isKrausCP_tensorRightLM hσ)
+  · exact hcomp_single K_A K_B (isCPMap_tensorRightLM hσ)
   · have hconj :
         (partialTransposeLeftLM dAout dBout) ∘ₗ filterTensorRightLM σ K_A K_B ∘ₗ
             (partialTransposeLeftLM dA dB) =
@@ -143,7 +143,7 @@ private theorem isCompletelyPPTPreserving_filterTensorRightLM {dA dB dC dD dAout
       rw [Matrix.partialTransposeLeft_product_sandwich, partialTransposeLeft_bipartiteTensorFin,
         partialTransposeLeft_partialTransposeLeft]
     rw [hconj]
-    exact hcomp_single (K_A.map star) K_B (isKrausCP_tensorRightLM hσppt)
+    exact hcomp_single (K_A.map star) K_B (isCPMap_tensorRightLM hσppt)
 
 /-- Helper equivalence identifying `((Fin N → Fin d) × Fin dC)` with `Fin (d ^ N * dC)`. -/
 private noncomputable def copiesTensorFinEquiv (N d dC : ℕ) :

@@ -74,8 +74,7 @@ theorem map_eq_unitaryConjLM {D : ℕ} (Phi : InvertibleFilter D) :
 
 /-- Every invertible filtering operation is completely positive. -/
 theorem cp {D : ℕ} (Phi : InvertibleFilter D) : IsCPMap Phi.map := by
-  exact isKrausCP_iff_isCPMap.mp
-    (singleKrausMap_isKrausCP (Phi.X : Matrix (Fin D) (Fin D) ℂ))
+  exact singleKrausMap_isCPMap (Phi.X : Matrix (Fin D) (Fin D) ℂ)
 
 /-- The identity filtering operation. -/
 def id (D : ℕ) : InvertibleFilter D where
@@ -164,8 +163,7 @@ theorem choiRank_eq_one {D : ℕ} [NeZero D] (Phi : InvertibleFilter D) :
     Channel.choiRank_le_of_hasKrausCard Phi.hasKrausCard_one
   have hne : Channel.choiRank Phi.map ≠ 0 := by
     intro hzero
-    have hcard := Channel.hasKrausCard_choiRank_of_cp
-      (isKrausCP_iff_isCPMap.mpr Phi.cp)
+    have hcard := Channel.hasKrausCard_choiRank_of_cp Phi.cp
     rw [hzero] at hcard
     rcases hcard with ⟨K, hK⟩
     have heqzero : Phi.map = 0 := by

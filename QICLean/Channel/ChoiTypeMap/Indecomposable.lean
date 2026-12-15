@@ -56,10 +56,10 @@ theorem choiTypeMapFin_not_isDecomposablePositiveMap
   exact (not_lt_of_ge (Complex.nonneg_iff.mp hscaled).1)
     (choiTypeMapFin_haAGamma_omegaVec_quadraticForm_re_neg hd hn₁ hn₂ hγ₀ hγ₁)
 
-private theorem isKrausCP_reindex {I J : Type*}
-    [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
-    (e : I ≃ J) {E : Matrix J J ℂ →ₗ[ℂ] Matrix J J ℂ} (hE : IsKrausCP E) :
-    IsKrausCP ((reindexLinearEquiv ℂ ℂ e e).symm.toLinearMap ∘ₗ E ∘ₗ
+private theorem isCPMap_reindex {I J : Type*}
+    [Fintype I] [Fintype J]
+    (e : I ≃ J) {E : Matrix J J ℂ →ₗ[ℂ] Matrix J J ℂ} (hE : IsCPMap E) :
+    IsCPMap ((reindexLinearEquiv ℂ ℂ e e).symm.toLinearMap ∘ₗ E ∘ₗ
       (reindexLinearEquiv ℂ ℂ e e).toLinearMap) := by
   obtain ⟨r, K, hK⟩ := hE
   refine ⟨r, fun i ↦ reindex e.symm e.symm (K i), fun X ↦ ?_⟩
@@ -94,16 +94,16 @@ theorem choiTypeMap_not_isDecomposablePositiveMap
   apply choiTypeMapFin_not_isDecomposablePositiveMap hd hn₁ hn₂
   refine ⟨R.symm.toLinearMap ∘ₗ Ecp ∘ₗ R.toLinearMap,
     R.symm.toLinearMap ∘ₗ Eccp ∘ₗ R.toLinearMap,
-    isKrausCP_reindex e hcp, ?_, ?_⟩
+    isCPMap_reindex e hcp, ?_, ?_⟩
   · have hcomm : (R.symm.toLinearMap ∘ₗ Eccp ∘ₗ R.toLinearMap).comp
         (transposeLinearMapComplex (Fin d)) =
         R.symm.toLinearMap ∘ₗ (Eccp.comp (transposeLinearMapComplex (ZMod d))) ∘ₗ
           R.toLinearMap := by
       ext X i j
       rfl
-    change IsKrausCP _
+    change IsCPMap _
     rw [hcomm]
-    exact isKrausCP_reindex e hccp
+    exact isCPMap_reindex e hccp
   · ext X i j
     simp [choiTypeMapFin, hsum, R, e]
 

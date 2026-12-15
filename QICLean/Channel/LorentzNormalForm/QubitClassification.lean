@@ -172,7 +172,7 @@ private theorem quad_choi_nonneg {T : QubitMap} (hCP : IsCPMap T)
     (v : Fin 2 × Fin 2 → ℂ) :
     0 ≤ (star v ⬝ᵥ (ChoiRectangular.choiMatrix T *ᵥ v)).re := by
   have hpsd : (ChoiRectangular.choiMatrix T).PosSemidef :=
-    (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef T).mp hCP
+    (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef T).mp hCP
   exact (Complex.nonneg_iff.mp (hpsd.dotProduct_mulVec_nonneg v)).1
 
 private theorem diagonalBellWeight_nonneg_of_isCPMap {T : QubitMap} (hCP : IsCPMap T)

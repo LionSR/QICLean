@@ -40,7 +40,7 @@ variable {A B D E : Type}
 
 /-- An input-first Choi witness for a product preparation gives the all-copy Bell bound. -/
 theorem bellOverlap_separableOperation_le_of_choiWitness
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
     (hc : 0 ≤ c) (hρ : ρ = (c : ℂ) • C (vecMulVec u (star u)))
     (hQ : ChoiWitness (rectangularChoi C) Q u)
@@ -53,7 +53,7 @@ theorem bellOverlap_separableOperation_le_of_choiWitness
 
 /-- The uniform cap from a Choi witness rules out finite-copy distillation via recurrence. -/
 theorem finiteCopyUndistillable_of_choiWitness
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
     (hc : 0 ≤ c) (hρ : ρ = (c : ℂ) • C (vecMulVec u (star u)))
     (hQ : ChoiWitness (rectangularChoi C) Q u) (hpos : ρ.PosSemidef) :

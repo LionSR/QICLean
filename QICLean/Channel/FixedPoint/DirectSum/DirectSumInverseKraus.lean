@@ -34,18 +34,24 @@ variable {n : ι → Type*} {m : κ → Type*}
 variable [∀ i, Fintype (n i)] [∀ i, DecidableEq (n i)]
 variable [∀ j, Fintype (m j)] [∀ j, DecidableEq (m j)]
 
+omit [DecidableEq ι] [Fintype κ] [(i : ι) → DecidableEq (n i)]
+    [(j : κ) → Fintype (m j)] [(j : κ) → DecidableEq (m j)] in
 /-- A completely positive map between finite matrix direct sums preserves
 the adjoint operation.
 
 This is the adjoint-preservation input for the algebraic argument preceding
 arXiv:1606.00608, Appendix C.4, line 1997. -/
 theorem IsKrausDirectSumMap.map_conjTranspose_between
+    [Finite κ] [∀ j, Finite (m j)]
     {T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
       (∀ j, Matrix (m j) (m j) ℂ)}
     (hT : IsKrausDirectSumMap T) (A : ∀ i, Matrix (n i) (n i) ℂ) :
     T (fun i ↦ (A i)ᴴ) = fun j ↦ (T A j)ᴴ := by
+  classical
+  have : Fintype κ := Fintype.ofFinite κ
+  have : ∀ j, Fintype (m j) := fun j => Fintype.ofFinite (m j)
   have hPositive : IsPositiveMap (directSumExtension T) :=
-    fun X hX ↦ IsKrausCP.map_posSemidef hT hX
+    fun X hX ↦ IsCPMap.map_posSemidef hT hX
   have hStar := hPositive.map_conjTranspose (directSumDiagonalEmbedding A)
   rw [← directSumDiagonalEmbedding_conjTranspose] at hStar
   simp only [directSumExtension_apply,
@@ -54,16 +60,20 @@ theorem IsKrausDirectSumMap.map_conjTranspose_between
   apply_fun directSumDiagonalCompression at hStar
   simpa only [directSumDiagonalCompression_embedding] using hStar
 
+omit [DecidableEq ι] [Fintype κ] in
 /-- A unital completely positive map between finite matrix direct sums
 satisfies the Schwarz inequality in each output summand.
 
 This is the Schwarz input for the algebraic argument preceding
 arXiv:1606.00608, Appendix C.4, line 1997. -/
 theorem IsKrausDirectSumMap.isSchwarzDirectSumMap
+    [Finite κ]
     {T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
       (∀ j, Matrix (m j) (m j) ℂ)}
     (hT : IsKrausDirectSumMap T) (hOne : T 1 = 1) :
     IsSchwarzDirectSumMap T := by
+  classical
+  have : Fintype κ := Fintype.ofFinite κ
   have hCompressionOne :
       directSumDiagonalCompression
           (1 : Matrix ((i : ι) × n i) ((i : ι) × n i) ℂ) = 1 := by
@@ -73,7 +83,7 @@ theorem IsKrausDirectSumMap.isSchwarzDirectSumMap
     rw [directSumExtension_apply, hCompressionOne, hOne]
     exact Matrix.blockDiagonal'_one
   intro A j
-  have h := IsKrausCP.kadison_schwarz_of_map_one_eq_one
+  have h := IsCPMap.kadison_schwarz_of_map_one_eq_one
     hT hExtensionOne (directSumDiagonalEmbedding A)
   rw [← directSumDiagonalEmbedding_conjTranspose,
     ← directSumDiagonalEmbedding_mul] at h
@@ -291,6 +301,7 @@ theorem directSumTraceAdjointMap_comp_eq_id_of_comp_eq_id
   rw [← directSumTraceAdjointMap_comp, hST,
     directSumTraceAdjointMap_id]
 
+omit [(i : ι) → DecidableEq (n i)] [(j : κ) → DecidableEq (m j)] in
 /-- The rectangular trace adjoint of either member of a mutually inverse
 CPTP pair preserves multiplication.
 
@@ -309,6 +320,7 @@ theorem directSumTraceAdjointMap_map_mul_of_mutual_inverse
     directSumTraceAdjointMap T (A * B) =
       directSumTraceAdjointMap T A *
         directSumTraceAdjointMap T B := by
+  classical
   exact map_mul_of_mutual_inverse_kraus_direct_sum_maps
     hT.directSumTraceAdjointMap
     hS.directSumTraceAdjointMap

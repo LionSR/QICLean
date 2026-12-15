@@ -82,7 +82,7 @@ theorem choiMatrix_symmetricTransposeDepolarizing [NeZero d] :
 theorem symmetricTransposeDepolarizing_isKrausCPTP [NeZero d] :
     IsKrausCPTP (symmetricTransposeDepolarizing d) := by
   apply isKrausCPTP_of_isKrausCP_trace_preserving
-  · apply (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef _).2
+  · apply (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).2
     rw [choiMatrix_symmetricTransposeDepolarizing]
     exact (one_add_swapMatrix_posSemidef d).smul (by positivity)
   · exact trace_symmetricTransposeDepolarizing
@@ -178,15 +178,15 @@ theorem trace_one_sub_swapMatrix_mul_kronecker_one (B : Mat) :
 /-- No nonzero positive matrix can be subtracted as a completely positive
 trace-and-prepare minorant. The antisymmetric witness annihilates the channel
 Choi matrix, but detects every nonzero positive output matrix. -/
-theorem eq_zero_of_symmetricTransposeDepolarizing_isKrausCP_residual
+theorem eq_zero_of_symmetricTransposeDepolarizing_isCPMap_residual
     (hd : 2 ≤ d) {B : Mat} (hB : B.PosSemidef)
-    (hCP : IsKrausCP (symmetricTransposeDepolarizing d - tracePrepareMap (α := Fin d) B)) :
+    (hCP : IsCPMap (symmetricTransposeDepolarizing d - tracePrepareMap (α := Fin d) B)) :
     B = 0 := by
   have : NeZero d := ⟨by omega⟩
   let F := swapMatrix d
   let C := ChoiRectangular.choiMatrix
     (symmetricTransposeDepolarizing d - tracePrepareMap (α := Fin d) B)
-  have hc : C.PosSemidef := (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef _).1 hCP
+  have hc : C.PosSemidef := (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).1 hCP
   have hC : C = (((q : ℝ) : ℂ) * (d : ℂ)⁻¹) • (1 + F) -
       (d : ℂ)⁻¹ • (B ⊗ₖ (1 : Mat)) := by
     change ChoiRectangular.choiMatrixLinearMap
@@ -222,13 +222,13 @@ theorem eq_zero_of_symmetricTransposeDepolarizing_isKrausCP_residual
 
 /-- The state-level and CP-order conditions differ on the same explicit
 channel: a strictly positive optimal state minorant is not CP-admissible. -/
-theorem symmetricTransposeMinorant_not_isKrausCP_residual (hd : 2 ≤ d) :
-    ¬ IsKrausCP (symmetricTransposeDepolarizing d -
+theorem symmetricTransposeMinorant_not_isCPMap_residual (hd : 2 ≤ d) :
+    ¬ IsCPMap (symmetricTransposeDepolarizing d -
       tracePrepareMap (α := Fin d) (symmetricTransposeMinorant d)) := by
   intro hCP
   have hB : (symmetricTransposeMinorant d).PosSemidef := PosSemidef.one.smul (by positivity)
   have hz :=
-    eq_zero_of_symmetricTransposeDepolarizing_isKrausCP_residual hd hB hCP
+    eq_zero_of_symmetricTransposeDepolarizing_isCPMap_residual hd hB hCP
   have ht := trace_symmetricTransposeMinorant (d := d)
   rw [hz, trace_zero, Complex.zero_re] at ht
   have hdpos : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)

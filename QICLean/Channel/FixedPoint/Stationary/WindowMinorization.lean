@@ -79,7 +79,7 @@ theorem exists_channelInterval_residual_of_window_domination
     (a b : ℕ) (hab : a ≤ b) (hb : b ≤ N) :
     ∃ Q : Matrix (Fin (D b)) (Fin (D b)) ℂ →ₗ[ℂ]
         Matrix (Fin (D a)) (Fin (D a)) ℂ,
-      IsKrausCP Q ∧
+      IsCPMap Q ∧
       (∀ X, (Q X).trace = (((1 - η) ^ ((b - a) / s) : ℝ) : ℂ) * X.trace) ∧
       ∀ X, X.trace = 0 → Q X = channelInterval E a b hab X := by
   have hF (a b : ℕ) (hab : a ≤ b) (hb : b ≤ N) :
@@ -88,7 +88,7 @@ theorem exists_channelInterval_residual_of_window_domination
   suffices ∀ n a b (hab : a ≤ b) (hb : b ≤ N), b - a = n →
       ∃ Q : Matrix (Fin (D b)) (Fin (D b)) ℂ →ₗ[ℂ]
           Matrix (Fin (D a)) (Fin (D a)) ℂ,
-        IsKrausCP Q ∧
+        IsCPMap Q ∧
         (∀ X, (Q X).trace = (((1 - η) ^ (n / s) : ℝ) : ℂ) * X.trace) ∧
         ∀ X, X.trace = 0 → Q X = channelInterval E a b hab X by
     exact this (b - a) a b hab hb rfl
@@ -121,14 +121,14 @@ theorem exists_channelInterval_residual_of_window_domination
       let : NeZero (D b) := ⟨Nat.ne_of_gt (hD b hb)⟩
       let R := channelInterval E c b hcb -
         (η : ℂ) • tracePrepareMap (α := Fin (D b)) τ
-      have hR : IsKrausCP R :=
-        isKrausCP_sub_smul_tracePrepareMap_of_choi_domination _ τ η hchoi
+      have hR : IsCPMap R :=
+        isCPMap_sub_smul_tracePrepareMap_of_choi_domination _ τ η hchoi
       have hRtr (X : Matrix (Fin (D b)) (Fin (D b)) ℂ) :
           (R X).trace = ((1 - η : ℝ) : ℂ) * X.trace :=
         trace_sub_smul_tracePrepareMap _ (hF c b hcb hb).trace_map τ hτtr η X
       have hnDiv : n / s = (c - a) / s + 1 := by
         rw [show n = (c - a) + s by omega, Nat.add_div_right _ hs]
-      refine ⟨Q.comp R, isKrausCP_comp hR hQ, ?_, ?_⟩
+      refine ⟨Q.comp R, hQ.comp hR, ?_, ?_⟩
       · intro X
         rw [LinearMap.comp_apply, hQtr, hRtr, hnDiv, pow_succ]
         push_cast

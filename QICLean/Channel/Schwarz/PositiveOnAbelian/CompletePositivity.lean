@@ -655,7 +655,7 @@ the source statement). -/
 theorem isCPMap_of_isPositiveMap_of_hasCommutingRange [NeZero D]
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsPositiveMap T) (hcomm : HasCommutingRange T) : IsCPMap T := by
-  refine (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef T).mpr ?_
+  refine (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef T).mpr ?_
   refine Matrix.posSemidef_of_dotProduct_mulVec_nonneg_complex fun φ => ?_
   rw [choiMatrix_dotProduct_mulVec_eq_blockQuadraticForm]
   exact quadraticForm_nonneg_of_isPositiveMap_of_commuting_images hT

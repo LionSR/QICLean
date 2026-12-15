@@ -37,43 +37,14 @@
     =\tr\bigl(A\,E(P_e^{-1}(N))\bigr)$ for every $N$.
 \end{proof}
 
-\begin{definition}[Completely positive map in rectangular Kraus form]
-    \label{def:is_kraus_cp}
-    \lean{IsKrausCP}
-    \leanok
-    A linear map $\mathcal S$ between matrix algebras is \emph{completely
-    positive in rectangular Kraus form} if there are finitely many operators
-    $A_i:H\to K$ such that
-    \begin{align}
-        \mathcal S(X)&=\sum_i A_iXA_i^\dagger.
-        \notag
-    \end{align}
-    No trace-preservation normalization is imposed.
-\end{definition}
-
-\begin{lemma}[Agreement with square-map complete positivity]
-    \label{lem:is_kraus_cp_iff_is_cp_map}
-    \lean{isKrausCP_iff_isCPMap}
-    \leanok
-    \uses{def:is_kraus_cp, def:cp_map}
-    When the input and output matrix algebras agree, rectangular Kraus complete
-    positivity is equivalent to the square-map notion of complete positivity.
-\end{lemma}
-
-\begin{proof}\leanok
-    With equal input and output spaces, both definitions ask for the same
-    family of square Kraus matrices and the same Kraus sum.
-\end{proof}
-
-\begin{lemma}[Basic properties of rectangular Kraus complete positivity]
+\begin{lemma}[Basic properties of completely positive maps]
     \label{lem:is_kraus_cp_basic}
-    \lean{IsKrausCP.map_posSemidef, IsKrausCP.map_le_map, IsKrausCPTP.isKrausCP}
+    \lean{IsCPMap.map_posSemidef, IsCPMap.map_le_map, IsKrausCPTP.isKrausCP}
     \leanok
-    \uses{def:is_kraus_cp, def:is_kraus_cptp}
-    A map in rectangular Kraus form sends positive semidefinite matrices to
+    \uses{def:cp_map, def:is_kraus_cptp}
+    Every completely positive map sends positive semidefinite matrices to
     positive semidefinite matrices and preserves the L\"owner order. Every
-    trace-preserving completely positive Kraus map is a completely positive
-    Kraus map.
+    trace-preserving completely positive Kraus map is completely positive.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -83,13 +54,12 @@
     from a trace-preserving Kraus family leaves a Kraus representation.
 \end{proof}
 
-\begin{lemma}[Sum of rectangular Kraus maps]
+\begin{lemma}[Sum of completely positive maps]
     \label{lem:is_kraus_cp_add}
-    \lean{IsKrausCP.add}
+    \lean{IsCPMap.add}
     \leanok
-    \uses{def:is_kraus_cp}
-    The sum of two completely positive maps in rectangular Kraus form is
-    completely positive in rectangular Kraus form.
+    \uses{def:cp_map}
+    The sum of two completely positive maps is completely positive.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -97,11 +67,11 @@
     their sum.
 \end{proof}
 
-\begin{lemma}[Nonnegative scaling of rectangular Kraus maps]
+\begin{lemma}[Nonnegative scaling of completely positive maps]
     \label{lem:is_kraus_cp_nonnegative_smul}
-    \lean{IsKrausCP.nonneg_smul}
+    \lean{IsCPMap.smul_nonneg}
     \leanok
-    \uses{def:is_kraus_cp}
+    \uses{def:cp_map}
     If $T$ is completely positive and $c\ge0$, then $cT$ is completely positive.
 \end{lemma}
 \begin{proof}\leanok
@@ -126,7 +96,7 @@
     \label{thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving}
     \lean{isKrausCPTP_of_isKrausCP_trace_preserving}
     \leanok
-    \uses{def:is_kraus_cp, def:is_kraus_cptp}
+    \uses{def:cp_map, def:is_kraus_cptp}
     A completely positive map in rectangular Kraus form that preserves the
     matrix trace is trace-preserving completely positive.
 \end{theorem}
@@ -440,13 +410,13 @@ the input factor is written $\tr_B$.
 
 \begin{theorem}[Complete positivity]
     \label{thm:choi_rect_cp}
-    \lean{ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef,
-        ChoiRectangular.exists_isKrausCP_of_posSemidef,
+    \lean{ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef,
+        ChoiRectangular.exists_isCPMap_of_posSemidef,
         ChoiRectangular.choiMatrix_of_kraus_posSemidef,
         ChoiRectangular.krausOfChoiDecomp, ChoiRectangular.krausOfChoiDecomp_spec,
         ChoiRectangular.exists_kraus_of_choiMatrix_eq_sum_vecMulVec}
     \leanok
-    \uses{def:choi_matrix_rect, def:is_kraus_cp}
+    \uses{def:choi_matrix_rect, def:cp_map}
     The map $T$ is completely positive, in the sense that it admits a Kraus
     representation $T(X)=\sum_{j}K_jXK_j^\dagger$ with
     $K_j\in M_{d'\times d}(\C)$, if and only if $\tau\geq0$. This is the
@@ -547,12 +517,12 @@ the input factor is written $\tr_B$.
 
 \begin{theorem}[Decomposition into completely positive maps]
     \label{thm:choi_rect_cp_decomposition}
-    \lean{ChoiRectangular.exists_four_isKrausCP_complexCombination,
-        ChoiRectangular.exists_two_isKrausCP_realCombination_of_hermiticityPreserving,
+    \lean{ChoiRectangular.exists_four_isCPMap_complexCombination,
+        ChoiRectangular.exists_two_isCPMap_realCombination_of_hermiticityPreserving,
         Matrix.exists_isHermitian_eq_add_smul_I,
         Matrix.IsHermitian.exists_eq_sub_posSemidef}
     \leanok
-    \uses{def:is_kraus_cp}
+    \uses{def:cp_map}
     Every linear map $T:\MN{d}\to\MN{d'}$ is a complex linear combination of
     four completely positive maps. If $T$ is Hermitian, that is
     $T(B^\dagger)=T(B)^\dagger$ for every $B\in\MN{d}$, then $T$ is a real
@@ -596,7 +566,7 @@ the input factor is written $\tr_B$.
     \lean{ChoiRectangular.kraus_tp_iff_sum_conjTranspose_mul,
         ChoiRectangular.kraus_unital_iff_sum_mul_conjTranspose}
     \leanok
-    \uses{def:is_kraus_cp}
+    \uses{def:cp_map}
     Let $T(X)=\sum_{j=1}^{r}K_jXK_j^\dagger$ with
     $K_j\in M_{d'\times d}(\C)$. Then $T$ is trace preserving if and only
     if $\sum_j K_j^\dagger K_j=\Id_d$, and unital if and only if
@@ -618,7 +588,7 @@ the input factor is written $\tr_B$.
     \lean{Channel.HasKrausCard, Channel.HasKrausRankLE,
         Channel.choiRank, Channel.hasKrausCard_mono}
     \leanok
-    \uses{def:is_kraus_cp, def:choi_matrix_rect}
+    \uses{def:cp_map, def:choi_matrix_rect}
     A map $T:\MN{d}\to\MN{d'}$ has \emph{Kraus cardinality} $r$ if it has an
     exact $r$-operator Kraus representation. Its \emph{Kraus rank} (Choi
     rank) is the rank of its Choi matrix, $r=\operatorname{rank}(\tau)$;
@@ -630,7 +600,7 @@ the input factor is written $\tr_B$.
     \label{thm:kraus_rect_rank_minimal}
     \lean{Channel.hasKrausCard_choiRank_of_cp,
         Channel.choiRank_le_of_hasKrausCard,
-        ChoiRectangular.choiRank_isLeast_hasKrausCard_of_isKrausCP,
+        ChoiRectangular.choiRank_isLeast_hasKrausCard_of_isCPMap,
         ChoiRectangular.choiRank_le_mul}
     \leanok
     \uses{def:kraus_rank_rect, thm:choi_rect_cp}
@@ -655,7 +625,7 @@ the input factor is written $\tr_B$.
 
 \begin{theorem}[Orthogonal minimal Kraus family]
     \label{thm:kraus_rect_orthogonal}
-    \lean{ChoiRectangular.exists_kraus_orthogonal_of_isKrausCP}
+    \lean{ChoiRectangular.exists_kraus_orthogonal_of_isCPMap}
     \leanok
     \uses{def:kraus_rank_rect, thm:kraus_rect_rank_minimal}
     Every completely positive map $T:\MN{d}\to\MN{d'}$ admits a Kraus
@@ -682,7 +652,7 @@ the input factor is written $\tr_B$.
         Kraus.zeroPad_castLE,
         Kraus.sum_zeroPad}
     \leanok
-    \uses{def:is_kraus_cp}
+    \uses{def:cp_map}
     Two sets of Kraus operators $\{K_j\}$ and $\{\widetilde{K}_\ell\}$
     represent the same completely positive map if and only if there is a
     unitary $U$ with $K_j=\sum_\ell U_{j\ell}\widetilde{K}_\ell$, where the
@@ -779,7 +749,7 @@ the input factor is written $\tr_B$.
     \label{lem:kraus_flagged_operations}
     \lean{Matrix.flaggedOperations_blocks, Matrix.flaggedOperations_isKrausCPTP}
     \leanok
-    \uses{def:kraus_flagged_operations, def:is_kraus_cp, def:is_kraus_cptp}
+    \uses{def:kraus_flagged_operations, def:cp_map, def:is_kraus_cptp}
     For every $X$, $\Phi_{S,F}(X)[1]=S(X)$ and $\Phi_{S,F}(X)[0]=F(X)$.
     If $S,F$ are completely positive and
     $\tr(S(X))+\tr(F(X))=\tr(X)$ for every $X$, then $\Phi_{S,F}$ is
@@ -815,7 +785,7 @@ the input factor is written $\tr_B$.
     \label{thm:kraus_flagged_defect_completion}
     \lean{Matrix.flaggedDefectCompletion_spec, Matrix.flaggedDefectSquare_isKrausCPTP}
     \leanok
-    \uses{def:kraus_flagged_defect_completion, def:is_kraus_cp, def:is_kraus_cptp}
+    \uses{def:kraus_flagged_defect_completion, def:cp_map, def:is_kraus_cptp}
     Suppose $S$ is completely positive and $S^*(I)\le I$. For any output
     density matrix $\tau$, the rectangular completion is completely positive
     and trace-preserving with $\Phi(X)[1]=S(X)$. If the input and output
@@ -841,11 +811,11 @@ the input factor is written $\tr_B$.
 
 \begin{theorem}[Probabilistic realization of prescribed state transformations]
     \label{thm:kraus_flagged_probabilistic_realization}
-    \lean{Matrix.flaggedChannel_square_of_isKrausCP,
-        Matrix.exists_flaggedChannel_of_isKrausCP,
-        Matrix.exists_flaggedChannel_of_isKrausCP_family}
+    \lean{Matrix.flaggedChannel_square_of_isCPMap,
+        Matrix.exists_flaggedChannel_of_isCPMap,
+        Matrix.exists_flaggedChannel_of_isCPMap_family}
     \leanok
-    \uses{def:kraus_flagged_defect_completion, def:is_kraus_cp, def:is_kraus_cptp}
+    \uses{def:kraus_flagged_defect_completion, def:cp_map, def:is_kraus_cptp}
     Let $T$ be completely positive and let $E=T^*(I)\ne0$.
     With $c=\|E\|_\infty^{-1}$, the square completion with $S=cT$ is
     completely positive and trace-preserving. For arbitrary input and output

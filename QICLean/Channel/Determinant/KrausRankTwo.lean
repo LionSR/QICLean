@@ -315,9 +315,9 @@ theorem channelDet_nonneg_of_hasKrausRankLE_two
 completely positive map has Kraus rank (equivalently, Choi rank) at most two,
 then its determinant is nonnegative.  This includes Kraus ranks zero and one
 and does not assume trace preservation. -/
-theorem IsKrausCP.channelDet_nonneg_of_choiRank_le_two
+theorem IsCPMap.channelDet_nonneg_of_choiRank_le_two
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hCP : IsKrausCP T) (hRank : Channel.choiRank T ≤ 2) :
+    (hCP : IsCPMap T) (hRank : Channel.choiRank T ≤ 2) :
     0 ≤ channelDet T := by
   exact channelDet_nonneg_of_hasKrausRankLE_two T
     ⟨Channel.choiRank T, hRank, Channel.hasKrausCard_choiRank_of_cp hCP⟩

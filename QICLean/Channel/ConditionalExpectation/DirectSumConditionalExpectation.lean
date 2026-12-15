@@ -200,7 +200,7 @@ theorem coordinateDirectSumConditionalExpectation_isKrausCPTP
   let (k : κ) : NeZero (m k) := ⟨Nat.ne_of_gt (hm k)⟩
   apply isKrausCPTP_of_isKrausCP_trace_preserving
   · exact isKrausDirectSumMap_piMap _ fun k ↦
-      rightFactorConditionalExpectation_isKrausCP
+      rightFactorConditionalExpectation_isCPMap
   · intro A
     apply (IsTracePreservingDirectSumMap.directSumExtension_isTracePreservingMap
       (T := LinearMap.piMap fun k ↦
@@ -275,8 +275,7 @@ theorem coordinateDirectSumConditionalExpectation_isConditionalExpectation
       (coordinateDirectSumConditionalExpectation (m := m) (d := d))
       (coordinateRightFactorStarSubalgebra (m := m) (d := d)) where
   positive :=
-    (isKrausCP_iff_isCPMap.mp
-      (coordinateDirectSumConditionalExpectation_isKrausCPTP hm).isKrausCP).isPositiveMap
+    (coordinateDirectSumConditionalExpectation_isKrausCPTP hm).isKrausCP.isPositiveMap
   idempotent := coordinateDirectSumConditionalExpectation_idempotent hm
   unital := coordinateDirectSumConditionalExpectation_unital hm
   range_subset := coordinateDirectSumConditionalExpectation_range_subset
@@ -370,7 +369,7 @@ theorem exists_krausCPTP_conditionalExpectation
   let hE₀' : Kraus.IsConditionalExpectation E₀
       (Matrix.coordinateRightFactorStarSubalgebra (m := m) (d := d)) := hE₀
   exact {
-    positive := (isKrausCP_iff_isCPMap.mp hECPTP.isKrausCP).isPositiveMap
+    positive := hECPTP.isKrausCP.isPositiveMap
     idempotent := by
       intro A
       change Φ.symm (E₀ (Φ (Φ.symm (E₀ (Φ A))))) = Φ.symm (E₀ (Φ A))

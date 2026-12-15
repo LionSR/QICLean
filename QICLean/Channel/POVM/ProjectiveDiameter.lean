@@ -299,8 +299,8 @@ theorem effectReadoutMap_isKrausCPTP_of_POVM (E : POVM d n) :
     · simp [diagonal_apply_ne _ hjk]
   apply isKrausCPTP_of_isKrausCP_trace_preserving
   · rw [heq]
-    exact isKrausCP_sum_comp_singleKrausMap E.naimarkKraus S fun i ↦
-      tracePrepareMap_isKrausCP (P i) (coordinate_probe_posSemidef i)
+    exact isCPMap_sum_comp_singleKrausMap E.naimarkKraus S fun i ↦
+      tracePrepareMap_isCPMap (P i) (coordinate_probe_posSemidef i)
   · exact trace_effectReadoutMap_of_sum_eq_one E.ops E.sum_eq_one
 
 end Matrix

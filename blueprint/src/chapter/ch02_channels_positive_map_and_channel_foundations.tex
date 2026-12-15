@@ -61,18 +61,21 @@
 \begin{definition}[Completely positive map]\label{def:cp_map}
     \lean{IsCPMap}
     \leanok
-    A linear map $E : \MN{D} \to \MN{D}$ is \emph{completely positive} (CP)
-    if it admits a \emph{Kraus representation}: there exist operators
-    $\{K_i\}_{i=0}^{r-1}$ with $K_i \in \MN{D}$ such that, for every
-    $X \in \MN{D}$,
+    A linear map $E : \MN{n} \to \MN{m}$ between finite matrix algebras of
+    possibly different dimensions is \emph{completely positive} (CP) if it
+    admits a \emph{Kraus representation}: there exist finitely many matrices
+    $\{K_i\}_{i=0}^{r-1}$ with $K_i \in \mathbb{C}^{m \times n}$ such that,
+    for every $X \in \MN{n}$,
     \begin{align}
         E(X)
          & = \sum_{i=0}^{r-1} K_i X K_i^\dagger.
         \label{eq:channel_kraus_representation}
     \end{align}
-    The Kraus representation also gives entrywise positivity on every positive
-    block matrix by Theorem~\ref{thm:cp_map_entrywise_complete_positive}, and hence
-    the associated completely positive map between matrix $C^*$-algebras in
+    No trace-preservation normalization is imposed. In the square case
+    $n = m = D$, the Kraus representation also gives entrywise positivity on
+    every positive block matrix by
+    Theorem~\ref{thm:cp_map_entrywise_complete_positive}, and hence the
+    associated completely positive map between matrix $C^*$-algebras in
     Theorem~\ref{thm:cp_map_to_abstract_completely_positive}.
 \end{definition}
 
@@ -126,11 +129,10 @@ consequences cited there: entrywise complete positivity and the associated
 abstract completely positive map.
 
 \begin{theorem}[CP maps are positive]\label{thm:cp_is_positive}
-    \lean{IsKrausCP.isPositiveMap, IsCPMap.isPositiveMap}
+    \lean{IsCPMap.isPositiveMap}
     \leanok
     \uses{def:cp_map, def:positive_map}
-    Every rectangular Kraus completely positive map is positive. In particular,
-    every square completely positive map is positive.
+    Every completely positive map is positive.
 \end{theorem}
 
 \begin{proof}\leanok

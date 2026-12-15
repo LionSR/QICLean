@@ -45,7 +45,7 @@ theorem ReferenceReplacementBound.comp_krausCPTP
   let Y : Joint a r := tensorMapId S X
   have hSY := tensorMapIdLM_isKrausCPTP (δ := Fin r) hS
   have hy : Y.PosSemidef :=
-    tensorMapId_posSemidef_of_isKrausCP hS.isKrausCP hX
+    tensorMapId_posSemidef_of_isCPMap hS.isKrausCP hX
   have hyt : Y.trace = 1 := (hSY.trace_map X).trans htr
   have hrep : (tracePrepareMap (α := Fin a) ζ).comp S =
       tracePrepareMap (α := Fin d) ζ := by

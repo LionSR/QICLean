@@ -95,7 +95,7 @@ theorem exists_nonneg_smul_id_of_isCPMap_of_sum_eq_id [NeZero D]
     ∃ c : ℝ, 0 ≤ c ∧ T α = (c : ℂ) • LinearMap.id := by
   classical
   have hpsd : ∀ β, (ChoiRectangular.choiMatrix (T β)).PosSemidef := fun β =>
-    (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef (T β)).mp (hCP β)
+    (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef (T β)).mp (hCP β)
   have hchoisum : ∑ β, ChoiRectangular.choiMatrix (T β) = Matrix.omegaProj D := by
     have hmap : ChoiRectangular.choiMatrix (∑ β, T β) =
         ∑ β, ChoiRectangular.choiMatrix (T β) :=

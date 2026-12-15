@@ -65,7 +65,7 @@ theorem antisymmetricTransposeDepolarizing_isKrausCPTP (hd : 2 ≤ d) :
   have hcp : IsCPMap ((reductionMap d 1).comp (transposeLinearMapComplex (Fin d))) :=
     reductionMap_one_isCompletelyCopositiveMap
   exact isKrausCPTP_of_isKrausCP_trace_preserving
-    ((isKrausCP_iff_isCPMap.mpr hcp).nonneg_smul (inv_dimension_sub_one_nonneg hd))
+    (hcp.smul_nonneg (inv_dimension_sub_one_nonneg hd))
     (trace_antisymmetricTransposeDepolarizing hd)
 
 private theorem transpose_isometry_on_density_differences {P Q : Mat}
@@ -223,8 +223,8 @@ private theorem inv_dimension_sub_one_le_one (hd : 2 ≤ d) : q ≤ 1 := by
 
 /-- The replacement term in the two-step formula is a CP minorant:
 the residual is the identity channel times a nonnegative scalar. -/
-theorem isKrausCP_antisymmetricTransposeDepolarizing_sq_residual (hd : 2 ≤ d) :
-    IsKrausCP ((antisymmetricTransposeDepolarizing d) ^ 2 -
+theorem isCPMap_antisymmetricTransposeDepolarizing_sq_residual (hd : 2 ≤ d) :
+    IsCPMap ((antisymmetricTransposeDepolarizing d) ^ 2 -
       tracePrepareMap (α := Fin d) (((1 - q ^ 2 : ℝ) : ℂ) • (maximallyMixedOn : Mat))) := by
   have he : (antisymmetricTransposeDepolarizing d) ^ 2 -
       tracePrepareMap (α := Fin d) (((1 - q ^ 2 : ℝ) : ℂ) • (maximallyMixedOn : Mat)) =
@@ -232,7 +232,7 @@ theorem isKrausCP_antisymmetricTransposeDepolarizing_sq_residual (hd : 2 ≤ d) 
     ext A
     simp [antisymmetricTransposeDepolarizing_sq_apply hd, tracePrepareMap_apply]
   rw [he]
-  exact isKrausCPTP_id.isKrausCP.nonneg_smul (sq_nonneg _)
+  exact isKrausCPTP_id.isKrausCP.smul_nonneg (sq_nonneg _)
 
 /-- The two-step minorant is optimal even among all state minorants.
 For `d ≥ 3` this shows that one step has zero minorization mass but two
@@ -250,8 +250,8 @@ theorem stateMinorizationMass_antisymmetricTransposeDepolarizing_sq (hd : 2 ≤ 
   have hB : B.PosSemidef := maximallyMixedOn_posSemidef.smul
     (by exact_mod_cast sub_nonneg.mpr hq)
   have hminor : B ∈ stateMinorants (T ^ 2) :=
-    mem_stateMinorants_of_isKrausCP_residual hB
-      (isKrausCP_antisymmetricTransposeDepolarizing_sq_residual hd)
+    mem_stateMinorants_of_isCPMap_residual hB
+      (isCPMap_antisymmetricTransposeDepolarizing_sq_residual hd)
   have htr (A : Mat) : ((T ^ 2) A).trace = A.trace := by
     rw [pow_two]
     change (T (T A)).trace = A.trace

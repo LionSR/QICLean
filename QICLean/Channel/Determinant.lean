@@ -58,7 +58,7 @@ The division follows the same organization as the earlier `Full/` and
   exact determinant of ordinary transposition in Wolf Theorem 6.1(3).
 * `channelDet_norm_eq_one_iff_exists_unitaryChannel` — Wolf Theorem 6.1(2)
   for CPTP maps.
-* `IsKrausCP.channelDet_nonneg_of_choiRank_le_two` — nonnegativity for
+* `IsCPMap.channelDet_nonneg_of_choiRank_le_two` — nonnegativity for
   completely positive maps of Kraus rank at most two.
 * `norm_channelDet_le_choiPurity_rpow` — Wolf Eq. (6.27), the Choi bound
   `|det T| ≤ tr[τ† τ]^{d²/2}` for an arbitrary linear map.

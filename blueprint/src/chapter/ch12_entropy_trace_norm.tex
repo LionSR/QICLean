@@ -1188,7 +1188,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.subperipheralModulus_le_one_sub_sq_mul_min_eigenvalue}
     \leanok
     \uses{def:wolf_subperipheral_modulus, def:choi_matrix_rect,
-        def:is_kraus_cp}
+        def:cp_map}
     Let $T:\MN{D}\to\MN{D}$ be completely positive and trace-preserving
     with Jamio{\l}kowski state $\tau$. Let $\mu$ be the largest modulus of
     an eigenvalue of $T$ strictly inside the unit disc, with $\mu=0$ when
@@ -1319,10 +1319,10 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Completely positive interpolation and the condition number]
     \label{thm:cp_unital_interpolation_condition_number}
-    \lean{Matrix.exists_isKrausCP_unital_map_smul_iff_conditionNumber_le,
+    \lean{Matrix.exists_isCPMap_unital_map_smul_iff_conditionNumber_le,
         Matrix.conditionNumber_le_of_positive_unital_map_smul}
     \leanok
-    \uses{def:condition_number, def:is_kraus_cp}
+    \uses{def:condition_number, def:cp_map}
     Let $P\in\MN{d}$ and $P'\in\MN{d'}$ be positive definite. There is a
     completely positive unital linear map $T:\MN{d}\to\MN{d'}$ with
     $T(P)=\lambda P'$ for some $\lambda>0$ if and only if
@@ -2837,9 +2837,9 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[Complete positivity of support normalization]
     \label{lem:projective_pair_normalization_cp}
-    \lean{Matrix.projectivePairNormalize_isKrausCP}
+    \lean{Matrix.projectivePairNormalize_isCPMap}
     \leanok
-    \uses{def:projective_pair_normalization,def:is_kraus_cp}
+    \uses{def:projective_pair_normalization,def:cp_map}
     For $A\ge0$, $F_A$ is completely positive.
 \end{lemma}
 \begin{proof}\leanok
@@ -2943,9 +2943,9 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Completely positive interpolation of two states]
     \label{thm:cp_two_state_projective_interpolation}
-    \lean{Matrix.exists_isKrausCP_map_pair_smul_iff_projectiveEDist_le}
+    \lean{Matrix.exists_isCPMap_map_pair_smul_iff_projectiveEDist_le}
     \leanok
-    \uses{def:psd_matrix_extended_projective_distance,def:density_matrices,def:is_kraus_cp}
+    \uses{def:psd_matrix_extended_projective_distance,def:density_matrices,def:cp_map}
     Let $A,B\in\MN{d}$ and $A',B'\in\MN{d'}$ be density matrices, with
     $\ker A=\ker B$. There is a completely positive linear map $T$
     with $T(A)=aA'$ and $T(B)=bB'$ for some $a,b>0$ if and only if
@@ -4152,10 +4152,10 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{theorem}[No positive one-step minorization for amplitude damping]
     \label{thm:qubit_amplitude_damping_no_minorization}
     \lean{Matrix.eq_zero_of_le_all_amplitudeDamping_density_outputs,
-        Matrix.not_isKrausCP_amplitudeDamping_sub_tracePrepare}
+        Matrix.not_isCPMap_amplitudeDamping_sub_tracePrepare}
     \leanok
     \uses{def:qubit_amplitude_damping,def:density_matrices,def:trace_prepare_map,
-        def:is_kraus_cp}
+        def:cp_map}
     If $0<r\le1$, a positive semidefinite matrix $B$ dominated by
     $\mathcal A_r(\rho)$ for every density input must be zero.
     Thus $\mathcal A_r$ does not dominate any nonzero positive
@@ -6687,9 +6687,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{lem:state_minorant_positive_residual}
     \lean{Matrix.mem_stateMinorants_iff_positive_residual,
         Matrix.mem_stateMinorants_iff_le_density_outputs,
-        Matrix.zero_mem_stateMinorants,Matrix.mem_stateMinorants_of_isKrausCP_residual}
+        Matrix.zero_mem_stateMinorants,Matrix.mem_stateMinorants_of_isCPMap_residual}
     \leanok
-    \uses{def:state_minorization_mass,def:trace_prepare_map,def:is_kraus_cp}
+    \uses{def:state_minorization_mass,def:trace_prepare_map,def:cp_map}
     For $B\ge0$, feasibility is equivalent to $B\le T(\rho)$ for every
     input density matrix $\rho$. It is also equivalent to positivity of
     $T-R_B$, where $R_B(X)=\tr[X]B$. In particular, complete positivity of
@@ -6967,8 +6967,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proposition}[Antisymmetric witness rules out CP minorization]
     \label{prop:symmetric_transpose_depolarizing_no_cp_minorization}
     \lean{Matrix.trace_one_sub_swapMatrix_mul_kronecker_one,
-        Matrix.eq_zero_of_symmetricTransposeDepolarizing_isKrausCP_residual,
-        Matrix.symmetricTransposeMinorant_not_isKrausCP_residual}
+        Matrix.eq_zero_of_symmetricTransposeDepolarizing_isCPMap_residual,
+        Matrix.symmetricTransposeMinorant_not_isCPMap_residual}
     \leanok
     \uses{lem:symmetric_transpose_depolarizing_choi,
         prop:symmetric_transpose_depolarizing_state_minorization,thm:choi_rect_cp,
@@ -7077,7 +7077,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proposition}[Optimal CP minorant after two steps]
     \label{prop:antisymmetric_transpose_depolarizing_square_minorant}
     \lean{Matrix.antisymmetricTransposeDepolarizing_sq_apply,
-        Matrix.isKrausCP_antisymmetricTransposeDepolarizing_sq_residual,
+        Matrix.isCPMap_antisymmetricTransposeDepolarizing_sq_residual,
         Matrix.stateMinorizationMass_antisymmetricTransposeDepolarizing_sq}
     \leanok
     \uses{prop:antisymmetric_transpose_depolarizing_contraction,

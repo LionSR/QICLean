@@ -75,9 +75,9 @@ theorem channelInterval_shift (k : ℕ) {a b : ℕ} (h : a ≤ b) :
     exact (channelInterval_succ E (Nat.add_le_add_left h k)).symm
 
 /-- Complete positivity is preserved through an interval of changing matrix spaces. -/
-theorem channelInterval_isKrausCP {a b : ℕ} (h : a ≤ b)
-    (hE : ∀ i, a ≤ i → i < b → IsKrausCP (E i)) :
-    IsKrausCP (channelInterval E a b h) := by
+theorem channelInterval_isCPMap {a b : ℕ} (h : a ≤ b)
+    (hE : ∀ i, a ≤ i → i < b → IsCPMap (E i)) :
+    IsCPMap (channelInterval E a b h) := by
   revert hE
   induction h with
   | refl =>
@@ -86,8 +86,8 @@ theorem channelInterval_isKrausCP {a b : ℕ} (h : a ≤ b)
   | @step b h ih =>
     intro hE
     rw [channelInterval_succ E h]
-    exact isKrausCP_comp (hE b h (Nat.lt_succ_self b))
-      (ih fun i hai hib => hE i hai (Nat.lt_succ_of_lt hib))
+    exact (ih fun i hai hib => hE i hai (Nat.lt_succ_of_lt hib)).comp
+      (hE b h (Nat.lt_succ_self b))
 
 /-- Trace preservation and complete positivity hold on every actual interval. -/
 theorem channelInterval_isKrausCPTP {a b : ℕ} (h : a ≤ b)

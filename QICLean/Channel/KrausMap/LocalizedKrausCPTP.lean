@@ -15,7 +15,7 @@ identity map on a finite matrix factor.
 
 ## Main results
 
-* `Matrix.tensorMapIdLM_isKrausCP`: tensoring a Kraus-form completely positive map with the
+* `Matrix.tensorMapIdLM_isCPMap`: tensoring a Kraus-form completely positive map with the
   identity preserves complete positivity.
 * `Matrix.tensorMapIdLM_isKrausCPTP`: tensoring a Kraus-form channel with the
   identity on the second factor preserves its Kraus-form channel structure.
@@ -56,25 +56,26 @@ private theorem tensorMapId_krausForm
     Matrix.kroneckerMap_apply, Matrix.one_apply, star_mul']
   simp [bipartiteSlice]
 
+omit [DecidableEq α] [Fintype β] [DecidableEq β] [DecidableEq δ] in
 /-- Tensoring a completely positive matrix map with the identity on a finite matrix factor
 preserves complete positivity. Its Kraus operators are $A_i \otimes I$. -/
-theorem tensorMapIdLM_isKrausCP
-    {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsKrausCP S) :
-    IsKrausCP (tensorMapIdLM (δ := δ) S) := by
+theorem tensorMapIdLM_isCPMap
+    {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsCPMap S) :
+    IsCPMap (tensorMapIdLM (δ := δ) S) := by
+  classical
   obtain ⟨r, A, hAform⟩ := hS
   exact ⟨r, fun i => Matrix.kroneckerMap (· * ·) (A i) 1,
     tensorMapId_krausForm A hAform⟩
 
 /-- Tensoring a Kraus completely positive map with the identity on a finite matrix factor
 preserves positive semidefiniteness. -/
-theorem tensorMapId_posSemidef_of_isKrausCP {α β δ : Type*} [Fintype α] [DecidableEq α]
-    [Fintype β] [DecidableEq β] [Finite δ]
-    {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsKrausCP S)
+theorem tensorMapId_posSemidef_of_isCPMap {α β δ : Type*} [Fintype α] [Finite δ]
+    {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsCPMap S)
     {X : Matrix (α × δ) (α × δ) ℂ} (hX : X.PosSemidef) :
     (Matrix.tensorMapId S X).PosSemidef := by
   classical
   let := Fintype.ofFinite δ
-  have hkraus := (tensorMapIdLM_isKrausCP (δ := δ) hS).map_posSemidef hX
+  have hkraus := (tensorMapIdLM_isCPMap (δ := δ) hS).map_posSemidef hX
   rwa [Matrix.tensorMapIdLM_apply] at hkraus
 
 /-- Tensoring a trace-preserving completely positive matrix map with the

@@ -49,13 +49,11 @@ variable {α β : Type*} [Fintype α] [DecidableEq α]
 
 /-- Trace-and-prepare is completely positive when the prepared matrix is
 positive semidefinite. -/
-theorem tracePrepareMap_isKrausCP (ρ : Matrix β β ℂ) (hρ : ρ.PosSemidef) :
-    IsKrausCP (tracePrepareMap (α := α) ρ) := by
-  apply isKrausCP_comp
-  · apply isKrausCP_comp
-    · exact preparationMap_isKrausCP ρ hρ
-    · exact (equivReindexMap_isKrausCPTP (Equiv.prodComm α β)).isKrausCP
-  · exact (partialTraceRightLM_isKrausCPTP (α := β) (β := α)).isKrausCP
+theorem tracePrepareMap_isCPMap (ρ : Matrix β β ℂ) (hρ : ρ.PosSemidef) :
+    IsCPMap (tracePrepareMap (α := α) ρ) :=
+  (partialTraceRightLM_isKrausCPTP (α := β) (β := α)).isKrausCP.comp
+    ((equivReindexMap_isKrausCPTP (Equiv.prodComm α β)).isKrausCP.comp
+      (preparationMap_isCPMap ρ hρ))
 
 /-- Trace-and-prepare is trace-preserving and completely positive when the
 prepared matrix is positive semidefinite with trace one. -/
@@ -86,12 +84,10 @@ theorem supportComplementMap_apply
 
 /-- The complementary map is completely positive when the prepared matrix
 is positive semidefinite. -/
-theorem supportComplementMap_isKrausCP
+theorem supportComplementMap_isCPMap
     (P : Matrix α α ℂ) (ρ : Matrix β β ℂ) (hρ : ρ.PosSemidef) :
-    IsKrausCP (supportComplementMap P ρ) := by
-  apply isKrausCP_comp
-  · exact singleKrausMap_isKrausCP (1 - P)
-  · exact tracePrepareMap_isKrausCP ρ hρ
+    IsCPMap (supportComplementMap P ρ) :=
+  (tracePrepareMap_isCPMap ρ hρ).comp (singleKrausMap_isCPMap (1 - P))
 
 /-- If `P` is a Hermitian projection and `ρ` has trace one, the
 complementary term contributes precisely the trace outside `P`. -/
@@ -137,12 +133,12 @@ theorem supportCompletion_apply
 
 /-- The support completion is completely positive when the original map is
 completely positive and the prepared matrix is positive semidefinite. -/
-theorem supportCompletion_isKrausCP
+theorem supportCompletion_isCPMap
     (E : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ)
     (P : Matrix α α ℂ) (ρ : Matrix β β ℂ)
-    (hE : IsKrausCP E) (hρ : ρ.PosSemidef) :
-    IsKrausCP (supportCompletion E P ρ) := by
-  exact hE.add (supportComplementMap_isKrausCP P ρ hρ)
+    (hE : IsCPMap E) (hρ : ρ.PosSemidef) :
+    IsCPMap (supportCompletion E P ρ) := by
+  exact hE.add (supportComplementMap_isCPMap P ρ hρ)
 
 /-- If `E` preserves the trace on the `P`-part, its support completion
 preserves the full trace. -/
@@ -166,12 +162,12 @@ a Hermitian projection extends to a channel by the complementary construction. -
 theorem supportCompletion_isKrausCPTP
     (E : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ)
     (P : Matrix α α ℂ) (ρ : Matrix β β ℂ)
-    (hE : IsKrausCP E) (hPherm : P.IsHermitian) (hPidem : P * P = P)
+    (hE : IsCPMap E) (hPherm : P.IsHermitian) (hPidem : P * P = P)
     (hEtrace : ∀ X, Matrix.trace (E X) = Matrix.trace (P * X))
     (hρ : ρ.PosSemidef) (hρtrace : Matrix.trace ρ = 1) :
     IsKrausCPTP (supportCompletion E P ρ) := by
   apply isKrausCPTP_of_isKrausCP_trace_preserving
-  · exact supportCompletion_isKrausCP E P ρ hE hρ
+  · exact supportCompletion_isCPMap E P ρ hE hρ
   · exact supportCompletion_trace E P ρ hPherm hPidem hEtrace hρtrace
 
 /-- The support completion agrees with the original map on matrices supported

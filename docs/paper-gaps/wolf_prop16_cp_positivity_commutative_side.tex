@@ -48,7 +48,8 @@ from an operator system into a commutative $C^*$-algebra
 
 The ambient objects used for this proposition in Lean are linear
 endomorphisms of $M_D(\mathbb C)$. The predicates \leanid{IsPositiveMap} and
-\leanid{IsCPMap} in \path{QICLean/Channel/Basic.lean} both fix
+\leanid{IsCPMap} in \path{QICLean/Channel/Basic.lean} act on full matrix
+algebras, and this proposition specializes to endomorphisms with
 \begin{align}
     \mathcal A
         =\mathcal B
