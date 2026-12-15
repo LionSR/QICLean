@@ -80,7 +80,7 @@ namespace QuantumInfo
 
 /-! ## Section 1: Generic `partialTransposeLeft` identities and rank-one positivity -/
 
-section PartialTransposeFstAux
+section PartialTransposeLeftAux
 
 variable {X Y X' Y' : Type*}
 
@@ -235,7 +235,7 @@ theorem schmidtRank_eq_two_of_neg_partialTransposeLeft
     linarith
   omega
 
-end PartialTransposeFstAux
+end PartialTransposeLeftAux
 
 /-! ## Section 2: DCLB Eq. (3) orthonormal two-term Schmidt form -/
 

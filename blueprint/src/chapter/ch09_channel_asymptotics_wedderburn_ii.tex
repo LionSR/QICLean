@@ -713,6 +713,7 @@ present result.
     \lean{Matrix.directSumTraceAdjointMap_id}
     \lean{Matrix.directSumTraceAdjointMap_comp}
     \lean{Matrix.IsTracePreservingBetweenDirectSums.directSumTraceAdjointMap_one}
+    \lean{Matrix.traceAdjointMap_directSumExtension}
     \lean{IsKrausCP.traceAdjointMap}
     \lean{Matrix.IsKrausDirectSumMap.map_posSemidef}
     \lean{Matrix.IsKrausDirectSumMap.directSumTraceAdjointMap}
@@ -789,11 +790,10 @@ present result.
     \lean{Matrix.IsPositiveDirectSumMap.directSumExtension_isPositiveMap}
     \lean{Matrix.IsSchwarzDirectSumMap.directSumExtension_isSchwarzMap}
     \lean{Matrix.IsTracePreservingDirectSumMap.directSumExtension_isTracePreservingMap}
-    \lean{Matrix.traceAdjointMap_directSumExtension}
     \lean{Matrix.IsSchwarzDirectSumMap.traceAdjointMap_directSumExtension_isSchwarzMap}
     \lean{Matrix.directSumExtension_apply_eq_self_iff}
     \leanok
-    \uses{def:direct_sum_full_matrix_extension}
+    \uses{def:direct_sum_full_matrix_extension,lem:direct_sum_rectangular_trace_adjoint}
     In the endomorphic case $\mathcal B=\mathcal A$, write
     $\mathcal H=\mathcal H_A=\mathcal H_B$ and
     $\iota=\iota_A=\iota_B$. If $T$ is positive and satisfies the Schwarz
@@ -821,7 +821,7 @@ present result.
 
 \begin{proof}
     \leanok
-    \uses{def:direct_sum_full_matrix_extension}
+    \uses{def:direct_sum_full_matrix_extension,lem:direct_sum_rectangular_trace_adjoint}
     For the matrix $R_k$ formed from the column blocks of $A$ outside the
     $k$-th diagonal block, diagonal compression satisfies
     \begin{align}
