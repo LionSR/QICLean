@@ -39,7 +39,7 @@ by the abstract positive-map simplicity theorem (Wolf Theorem 6.6). -/
 theorem fixed_eq_scalar_of_irreducible_unital
     {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (hIrr : IsIrreducibleMap (mapLM K))
     (X : MatrixAlg D)
     (hfix : mapLM K X = X) :
@@ -56,7 +56,7 @@ the faithful stationary weight is now derived internally. -/
 theorem exists_peripheral_unitary_of_irreducible_schwarz
     {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (ρ : MatrixAlg D) (hρ : ρ.PosDef)
     (hρfix : Kraus.adjointMap K ρ = ρ)
     (hIrr : IsIrreducibleMap (mapLM K))
@@ -69,14 +69,14 @@ theorem exists_peripheral_unitary_of_irreducible_schwarz
   exact SchwarzMap.exists_peripheral_unitary (mapLM K)
     (isPositiveMap_mapLM K)
     (by simpa only [mapLM_apply] using map_one_of_isUnital K hUnital)
-    (KadisonSchwarz.krausMap_isSchwarzMap K hUnital) hIrr hγ
+    (KadisonSchwarz.mapLM_isSchwarzMap K hUnital) hIrr hγ
 
 /-- Powers of a peripheral unitary remain eigenvectors, by the abstract
 multiplicative-domain theorem (Wolf Theorem 6.6(3)). -/
 theorem map_powers_of_peripheral_unitary
     {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (ρ : MatrixAlg D) (hρ : ρ.PosDef)
     (hρfix : Kraus.adjointMap K ρ = ρ)
     {γ : ℂ}
@@ -91,14 +91,14 @@ theorem map_powers_of_peripheral_unitary
   exact SchwarzMap.map_powers_of_peripheral_unitary (mapLM K)
     (isPositiveMap_mapLM K)
     (by simpa only [mapLM_apply] using map_one_of_isUnital K hUnital)
-    (KadisonSchwarz.krausMap_isSchwarzMap K hUnital) hγ.2 U hU
+    (KadisonSchwarz.mapLM_isSchwarzMap K hUnital) hγ.2 U hU
 
 /-- A peripheral generator can be normalized to have `m`-th power one,
 by the abstract Schwarz theorem (Wolf Theorem 6.6(4)). -/
 theorem exists_normalized_peripheral_unitary_of_irreducible_schwarz
     {ι : Type*} [Fintype ι] {D m : ℕ} [NeZero D] [NeZero m]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (ρ : MatrixAlg D) (hρ : ρ.PosDef)
     (hρfix : Kraus.adjointMap K ρ = ρ)
     (hIrr : IsIrreducibleMap (mapLM K))
@@ -112,7 +112,7 @@ theorem exists_normalized_peripheral_unitary_of_irreducible_schwarz
   exact SchwarzMap.exists_normalized_peripheral_unitary (mapLM K)
     (isPositiveMap_mapLM K)
     (by simpa only [mapLM_apply] using map_one_of_isUnital K hUnital)
-    (KadisonSchwarz.krausMap_isSchwarzMap K hUnital) hIrr hγprim hγ
+    (KadisonSchwarz.mapLM_isSchwarzMap K hUnital) hIrr hγprim hγ
 
 end PeripheralUnitary
 
@@ -149,7 +149,7 @@ with a positive-definite adjoint fixed point assumed explicitly. See
 theorem exists_cyclic_decomposition_of_irreducible_schwarz
     {ι : Type*} [Fintype ι] {D m : ℕ} [NeZero D] [NeZero m]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (ρ : MatrixAlg D) (hρ : ρ.PosDef)
     (hρfix : Kraus.adjointMap K ρ = ρ)
     (hIrr : IsIrreducibleMap (Kraus.mapLM K))

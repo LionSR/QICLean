@@ -116,7 +116,7 @@ theorem IsNormal.block {A : ι → Matrix n n ℂ}
 /-- The transfer map of the family blocked at length `L` is the `L`-th power of the
 transfer map. -/
 theorem transferMap_block [Fintype ι] (A : ι → Matrix n n ℂ) (L : ℕ) :
-    transferMap (block A L) = transferMap A ^ L := by
+    mapLM (block A L) = mapLM A ^ L := by
   classical
   induction L with
   | zero =>

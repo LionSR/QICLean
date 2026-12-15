@@ -61,10 +61,6 @@ section AuxiliaryLemmas
     adjointMap K (μ • X) = μ • adjointMap K X := by
   simp [adjointMap, Finset.smul_sum, Matrix.mul_assoc]
 
-@[simp] theorem adjointMap_conjTranspose (K : ι → Mat) (X : Mat) :
-    adjointMap K Xᴴ = (adjointMap K X)ᴴ := by
-  simp [adjointMap, Matrix.conjTranspose_sum, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-
 @[simp] theorem adjointMap_one_of_isTP (K : ι → Mat) (h_tp : IsTP K) :
     adjointMap K (1 : Mat) = 1 := by
   simpa [adjointMap, IsTP, Matrix.mul_one] using h_tp
@@ -112,9 +108,9 @@ theorem mem_multiplicativeDomain_of_mem_fixedPoints
     {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : adjointMap K ρ = ρ)
     {X : Mat} (hX : X ∈ fixedPoints K) :
     X ∈ SchwarzMap.multiplicativeDomain (mapLM K) := by
-  let h_unitalKS : KadisonSchwarz.IsUnitalKraus K :=
-    by simpa [IsUnital, KadisonSchwarz.IsUnitalKraus] using h_unital
-  have hS : IsSchwarzMap (mapLM K) := KadisonSchwarz.krausMap_isSchwarzMap K h_unitalKS
+  let h_unitalKS : Kraus.IsUnital K :=
+    by simpa [IsUnital, Kraus.IsUnital] using h_unital
+  have hS : IsSchwarzMap (mapLM K) := KadisonSchwarz.mapLM_isSchwarzMap K h_unitalKS
   rw [SchwarzMap.mem_multiplicativeDomain_iff (mapLM K) hS X]
   have hXeq : map K X = X := hX
   have hXstar : Xᴴ ∈ fixedPoints K := conjTranspose_mem_fixedPoints (K := K) hX

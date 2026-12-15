@@ -89,10 +89,10 @@ only positivity, whereas a transfer map is completely positive. See
 `docs/paper-gaps/wolf_thm6_3_positive_map_cp_scope.tex`. -/
 theorem posSemidef_fixedPoint_isPosDef_of_irreducible
     (A : ι → Matrix (Fin D) (Fin D) ℂ)
-    (hIrr : IsIrreducibleMap (transferMap A))
+    (hIrr : IsIrreducibleMap (mapLM A))
     (ρ : Matrix (Fin D) (Fin D) ℂ)
     (hρ_psd : ρ.PosSemidef) (hρ_ne : ρ ≠ 0)
-    (hρ_fix : transferMap A ρ = ρ) :
+    (hρ_fix : mapLM A ρ = ρ) :
     ρ.PosDef :=
   posDef_of_posSemidef_fixedPoint_irreducible_cp _ (isCPMap_mapLM A)
     hIrr ρ hρ_psd hρ_ne hρ_fix
@@ -108,7 +108,7 @@ theorem posSemidef_fixedPoint_isPosDef
     (A : ι → Matrix (Fin D) (Fin D) ℂ) (hA : IsInjective A)
     (ρ : Matrix (Fin D) (Fin D) ℂ)
     (hρ_psd : ρ.PosSemidef) (hρ_ne : ρ ≠ 0)
-    (hρ_fix : transferMap A ρ = ρ) :
+    (hρ_fix : mapLM A ρ = ρ) :
     ρ.PosDef :=
   posSemidef_fixedPoint_isPosDef_of_irreducible A
     (injective_implies_irreducibleCP A hA) ρ hρ_psd hρ_ne hρ_fix
@@ -159,12 +159,12 @@ section Uniqueness
 of an irreducible transfer map is proportional to a fixed nonzero PSD fixed point. -/
 theorem posSemidef_fixedPoint_unique_of_irreducible
     (A : ι → Matrix (Fin D) (Fin D) ℂ)
-    (hIrr : IsIrreducibleMap (transferMap A))
+    (hIrr : IsIrreducibleMap (mapLM A))
     (ρ σ : Matrix (Fin D) (Fin D) ℂ)
     (hρ_psd : ρ.PosSemidef) (hρ_ne : ρ ≠ 0)
     (hσ_psd : σ.PosSemidef)
-    (hρ_fix : transferMap A ρ = ρ)
-    (hσ_fix : transferMap A σ = σ) :
+    (hρ_fix : mapLM A ρ = ρ)
+    (hσ_fix : mapLM A σ = σ) :
     ∃ c : ℂ, σ = c • ρ :=
   posSemidef_fixedPoint_unique_of_irreducible_cp _ (isCPMap_mapLM A) hIrr
     ρ σ hρ_psd hρ_ne hσ_psd hρ_fix hσ_fix
@@ -176,8 +176,8 @@ theorem posSemidef_fixedPoint_unique
     (ρ σ : Matrix (Fin D) (Fin D) ℂ)
     (hρ_psd : ρ.PosSemidef) (hρ_ne : ρ ≠ 0)
     (hσ_psd : σ.PosSemidef)
-    (hρ_fix : transferMap A ρ = ρ)
-    (hσ_fix : transferMap A σ = σ) :
+    (hρ_fix : mapLM A ρ = ρ)
+    (hσ_fix : mapLM A σ = σ) :
     ∃ c : ℂ, σ = c • ρ := by
   exact posSemidef_fixedPoint_unique_of_irreducible A
     (injective_implies_irreducibleCP A hA) ρ σ hρ_psd hρ_ne hσ_psd hρ_fix hσ_fix
@@ -201,9 +201,9 @@ section Existence
 /-- Existence of a PSD fixed point for the transfer map of a normalized
 MPS tensor.
 
-**Mathematical content**: If `∑ Aᵢ† Aᵢ = 1`, then `transferMap A` is a
+**Mathematical content**: If `∑ Aᵢ† Aᵢ = 1`, then `mapLM A` is a
 trace-preserving channel. Applying `IsChannel.exists_posSemidef_fixedPoint`
-produces a nonzero PSD matrix `ρ` with `transferMap A ρ = ρ`.
+produces a nonzero PSD matrix `ρ` with `mapLM A ρ = ρ`.
 
 **Proof method**: The channel fixed-point theorem used here is proved via the
 Cesàro averages of iterates of a density matrix, so in the normalized case this
@@ -219,9 +219,9 @@ theorem exists_posSemidef_fixedPoint
     (hNorm : ∑ i : ι, (A i)ᴴ * A i = 1)
     (hD : 0 < D) :
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosSemidef ∧ ρ ≠ 0 ∧
-      transferMap A ρ = ρ :=
+      mapLM A ρ = ρ :=
   (isChannel_mapLM A hNorm).exists_posSemidef_fixedPoint
-    (E := transferMap A) hD
+    (E := mapLM A) hD
 
 end Existence
 
@@ -239,7 +239,7 @@ theorem quantum_perron_frobenius [DecidableEq (Fin D)]
     (hNorm : ∑ i : ι, (A i)ᴴ * A i = 1)
     (hD : 0 < D) :
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ,
-      HasUniqueFixedPoint (transferMap A) ρ := by
+      HasUniqueFixedPoint (mapLM A) ρ := by
   have hIrr := injective_implies_irreducibleCP A hA
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ := exists_posSemidef_fixedPoint A (by convert hNorm) hD
   exact ⟨ρ, {
@@ -260,7 +260,7 @@ theorem injective_transfer_unique_fixed_point' [DecidableEq (Fin D)]
     (A : ι → Matrix (Fin D) (Fin D) ℂ) (hA : IsInjective A)
     (hNorm : ∑ i : ι, (A i)ᴴ * A i = 1) :
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ,
-      HasUniqueFixedPoint (transferMap A) ρ := by
+      HasUniqueFixedPoint (mapLM A) ρ := by
   by_cases hD : 0 < D
   · exact quantum_perron_frobenius A hA hNorm hD
   · push Not at hD
@@ -283,7 +283,7 @@ section Primitive
 
 This file weakens the hypothesis of the quantum Perron–Frobenius theorem from
 `IsInjective A` (Kraus operators span the full algebra) to
-`IsIrreducibleMap (transferMap A)` (the transfer map has no nontrivial
+`IsIrreducibleMap (mapLM A)` (the transfer map has no nontrivial
 invariant projections).
 
 ## Main results
@@ -296,12 +296,12 @@ invariant projections).
 The standard QPF theorem in Wolf (Theorem 6.3) is stated for **irreducible**
 positive maps, not specifically for injective MPS tensors. The existing
 `quantum_perron_frobenius` in `Assembly.lean` uses `IsInjective A` because
-that implies `IsIrreducibleMap (transferMap A)` via
+that implies `IsIrreducibleMap (mapLM A)` via
 `injective_implies_irreducibleCP`. This file provides the direct
 irreducibility-based version.
 
 **Hierarchy of hypotheses** (each implies the next):
-  `IsInjective A` → `IsPrimitive (transferMap A)` → `IsIrreducibleMap (transferMap A)`
+  `IsInjective A` → `IsPrimitive (mapLM A)` → `IsIrreducibleMap (mapLM A)`
 
 Note: Injectivity implies primitivity (by Wolf Corollary 6.5 / the Wielandt bound),
 and primitivity (1 is the only peripheral eigenvalue) implies irreducibility.
@@ -341,11 +341,11 @@ may not span), but the transfer map can still be irreducible.
 existence and uniqueness under irreducibility applies directly. -/
 theorem quantum_perron_frobenius_irreducible [DecidableEq (Fin D)]
     (A : ι → Matrix (Fin D) (Fin D) ℂ)
-    (hIrr : IsIrreducibleMap (transferMap A))
+    (hIrr : IsIrreducibleMap (mapLM A))
     (hNorm : ∑ i : ι, (A i)ᴴ * A i = 1)
     (hD : 0 < D) :
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ,
-      HasUniqueFixedPoint (transferMap A) ρ := by
+      HasUniqueFixedPoint (mapLM A) ρ := by
   exact IsChannel.exists_hasUniqueFixedPoint_of_irreducible
     (isChannel_mapLM A (by unfold IsTP; convert hNorm)) hIrr hD
 

@@ -149,8 +149,8 @@ private lemma period_dvd_dim_of_cyclic_projections
   have htrace_pres :
       ∀ X : MatrixAlg D, Matrix.trace (E X) = Matrix.trace X := by
     intro X
-    simpa [E, Kraus.mapLM_apply, Kraus.map_apply, KadisonSchwarz.krausMap] using
-      (KadisonSchwarz.trace_krausMap_of_tp (D := D) K hTP X)
+    simpa [E, Kraus.mapLM_apply, Kraus.map_apply] using
+      (Kraus.trace_map_of_isTP (n := Fin D) K hTP X)
   have htrace_step : ∀ k : Fin m, Matrix.trace (P k) = Matrix.trace (P (k + 1)) := by
     intro k
     calc Matrix.trace (P k)
@@ -187,7 +187,7 @@ gives `E(U_α U_β) = E(U_α) E(U_β) = αβ · U_α U_β`. -/
 theorem peripheral_eigenvalues_closed_under_mul
     {ι : Type*} [Fintype ι] [NeZero D]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (ρ : MatrixAlg D) (hρ : ρ.PosDef)
     (hρfix : Kraus.adjointMap K ρ = ρ)
     (hIrr : IsIrreducibleMap (Kraus.mapLM K))
@@ -204,37 +204,37 @@ theorem peripheral_eigenvalues_closed_under_mul
   · -- HasEigenvalue for α * β: product of unitaries is nonzero, and
     -- E(U_α U_β) = α β · U_α U_β by the multiplicative domain.
     have hUnital' : Kraus.IsUnital K := by
-      simpa [Kraus.IsUnital, KadisonSchwarz.IsUnitalKraus] using hUnital
+      simpa [Kraus.IsUnital] using hUnital
     -- Convert eigenvector eq for Uβ to Kraus.map, then get KS equality
     have hUβ_map : Kraus.map K (Uβ : MatrixAlg D) = β • (Uβ : MatrixAlg D) := by
       simpa [Kraus.map, Kraus.mapLM_apply, Kraus.map_apply] using hUβ
     have hKSβ_map :=
       Kraus.ks_equality_of_peripheral_eigenvector_of_fixedPoint
         K hUnital' hρ hρfix _ β hUβ_map hβ.2
-    have hKSβ : KadisonSchwarz.krausMap K ((Uβ : MatrixAlg D)ᴴ * (Uβ : MatrixAlg D)) =
-        (KadisonSchwarz.krausMap K (Uβ : MatrixAlg D))ᴴ *
-          KadisonSchwarz.krausMap K (Uβ : MatrixAlg D) := by
-      simpa [Kraus.map, KadisonSchwarz.krausMap] using hKSβ_map
+    have hKSβ : Kraus.map K ((Uβ : MatrixAlg D)ᴴ * (Uβ : MatrixAlg D)) =
+        (Kraus.map K (Uβ : MatrixAlg D))ᴴ *
+          Kraus.map K (Uβ : MatrixAlg D) := by
+      simpa [Kraus.map] using hKSβ_map
     -- multiplicative_domain_right: E(Uα · Uβ) = E(Uα) · E(Uβ)
-    have hprod_kraus : KadisonSchwarz.krausMap K ((Uα : MatrixAlg D) * (Uβ : MatrixAlg D)) =
-        KadisonSchwarz.krausMap K (Uα : MatrixAlg D) *
-          KadisonSchwarz.krausMap K (Uβ : MatrixAlg D) :=
+    have hprod_kraus : Kraus.map K ((Uα : MatrixAlg D) * (Uβ : MatrixAlg D)) =
+        Kraus.map K (Uα : MatrixAlg D) *
+          Kraus.map K (Uβ : MatrixAlg D) :=
       KadisonSchwarz.multiplicative_domain_right K hUnital
         (Uβ : MatrixAlg D) hKSβ (Uα : MatrixAlg D)
     -- Compute: E(Uα) · E(Uβ) = (α · Uα)(β · Uβ) = αβ · (Uα · Uβ)
-    have hUα_kraus : KadisonSchwarz.krausMap K (Uα : MatrixAlg D) =
+    have hUα_kraus : Kraus.map K (Uα : MatrixAlg D) =
         α • (Uα : MatrixAlg D) := by
-      simpa [KadisonSchwarz.krausMap, Kraus.mapLM_apply, Kraus.map_apply] using hUα
-    have hUβ_kraus : KadisonSchwarz.krausMap K (Uβ : MatrixAlg D) =
+      simpa [Kraus.mapLM_apply, Kraus.map_apply] using hUα
+    have hUβ_kraus : Kraus.map K (Uβ : MatrixAlg D) =
         β • (Uβ : MatrixAlg D) := by
-      simpa [KadisonSchwarz.krausMap, Kraus.mapLM_apply, Kraus.map_apply] using hUβ
+      simpa [Kraus.mapLM_apply, Kraus.map_apply] using hUβ
     have hprod_transfer : Kraus.mapLM K
         ((Uα : MatrixAlg D) * (Uβ : MatrixAlg D)) =
         (α * β) • ((Uα : MatrixAlg D) * (Uβ : MatrixAlg D)) := by
-      have : KadisonSchwarz.krausMap K ((Uα : MatrixAlg D) * (Uβ : MatrixAlg D)) =
+      have : Kraus.map K ((Uα : MatrixAlg D) * (Uβ : MatrixAlg D)) =
           (α * β) • ((Uα : MatrixAlg D) * (Uβ : MatrixAlg D)) := by
         rw [hprod_kraus, hUα_kraus, hUβ_kraus, smul_mul_assoc, mul_smul_comm, smul_smul]
-      simpa [KadisonSchwarz.krausMap, Kraus.mapLM_apply, Kraus.map_apply] using this
+      simpa [Kraus.mapLM_apply, Kraus.map_apply] using this
     -- Product of unitaries is nonzero (left-cancel by Uα†)
     have hprod_ne : (Uα : MatrixAlg D) * (Uβ : MatrixAlg D) ≠ 0 := by
       intro h
@@ -262,7 +262,7 @@ For `|α| = 1`, we have `α⁻¹ = α'`, and `U_α†` is the eigenvector. -/
 theorem peripheral_eigenvalues_closed_under_inv
     {ι : Type*} [Fintype ι] [NeZero D]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (ρ : MatrixAlg D) (hρ : ρ.PosDef)
     (hρfix : Kraus.adjointMap K ρ = ρ)
     (hIrr : IsIrreducibleMap (Kraus.mapLM K))
@@ -324,7 +324,7 @@ order bound. See `docs/paper-gaps/wolf_thm6_6_kraus_scope.tex`. -/
 theorem peripheral_eigenvalues_cyclic_structure
     {ι : Type*} [Fintype ι] [NeZero D]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (ρ : MatrixAlg D) (hρ : ρ.PosDef)
     (hρfix : Kraus.adjointMap K ρ = ρ)
     (hIrr : IsIrreducibleMap (Kraus.mapLM K)) :
@@ -338,7 +338,7 @@ theorem peripheral_eigenvalues_cyclic_structure
   -- E is unital: E(1) = 1
   have hE_unital : E 1 = 1 := by
     simp only [hE_def, Kraus.mapLM_apply, Kraus.map_apply]
-    exact KadisonSchwarz.krausMap_one_of_unital K hUnital
+    exact Kraus.map_one_of_isUnital K hUnital
   -- 1 is a peripheral eigenvalue (since E(1) = 1 and 1 ≠ 0)
   have hone_mem : (1 : ℂ) ∈ peripheralEigenvalues E :=
     one_mem_peripheralEigenvalues E 1 hE_unital one_ne_zero
@@ -463,7 +463,7 @@ positive-definite fixed point of the adjoint. See
 theorem peripheral_eigenvalues_form_cyclic_group
     {ι : Type*} [Fintype ι] [NeZero D]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (hTP : Kraus.IsTP K)
     (ρ : MatrixAlg D) (hρ : ρ.PosDef)
     (hρfix : Kraus.adjointMap K ρ = ρ)
@@ -511,7 +511,7 @@ its adjoint. See `docs/paper-gaps/wolf_thm6_6_kraus_scope.tex`. -/
 theorem peripheral_eigenvalue_multiplicity_one
     {ι : Type*} [Fintype ι] [NeZero D]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (ρ : MatrixAlg D) (hρ : ρ.PosDef)
     (hρfix : Kraus.adjointMap K ρ = ρ)
     (hIrr : IsIrreducibleMap (Kraus.mapLM K))
@@ -543,7 +543,7 @@ theorem peripheral_eigenvalue_multiplicity_one
     have hγinv_norm : ‖γ⁻¹‖ = 1 := by
       rw [norm_inv, hγ.2, inv_one]
     have hUnital' : Kraus.IsUnital K := by
-      simpa [Kraus.IsUnital, KadisonSchwarz.IsUnitalKraus] using hUnital
+      simpa [Kraus.IsUnital] using hUnital
     have hKS_Ustar_map :
         Kraus.map K (((U : MatrixAlg D)ᴴ)ᴴ * (U : MatrixAlg D)ᴴ) =
           (Kraus.map K ((U : MatrixAlg D)ᴴ))ᴴ *
@@ -551,14 +551,14 @@ theorem peripheral_eigenvalue_multiplicity_one
       Kraus.ks_equality_of_peripheral_eigenvector_of_fixedPoint
         K hUnital' hρ hρfix ((U : MatrixAlg D)ᴴ) (γ⁻¹) hUstar_map hγinv_norm
     have hKS_Ustar :
-        KadisonSchwarz.krausMap K (((U : MatrixAlg D)ᴴ)ᴴ * (U : MatrixAlg D)ᴴ) =
-          (KadisonSchwarz.krausMap K ((U : MatrixAlg D)ᴴ))ᴴ *
-            KadisonSchwarz.krausMap K ((U : MatrixAlg D)ᴴ) := by
-      simpa [Kraus.map, KadisonSchwarz.krausMap] using hKS_Ustar_map
+        Kraus.map K (((U : MatrixAlg D)ᴴ)ᴴ * (U : MatrixAlg D)ᴴ) =
+          (Kraus.map K ((U : MatrixAlg D)ᴴ))ᴴ *
+            Kraus.map K ((U : MatrixAlg D)ᴴ) := by
+      simpa [Kraus.map] using hKS_Ustar_map
     have hmul_map :
-        KadisonSchwarz.krausMap K (X * (U : MatrixAlg D)ᴴ) =
-          KadisonSchwarz.krausMap K X *
-            KadisonSchwarz.krausMap K ((U : MatrixAlg D)ᴴ) :=
+        Kraus.map K (X * (U : MatrixAlg D)ᴴ) =
+          Kraus.map K X *
+            Kraus.map K ((U : MatrixAlg D)ᴴ) :=
       KadisonSchwarz.multiplicative_domain_right K hUnital
         ((U : MatrixAlg D)ᴴ) hKS_Ustar X
     have hUstar_eig : E ((U : MatrixAlg D)ᴴ) = γ⁻¹ • ((U : MatrixAlg D)ᴴ) := by
@@ -567,7 +567,7 @@ theorem peripheral_eigenvalue_multiplicity_one
       calc
         E (X * (U : MatrixAlg D)ᴴ)
             = E X * E ((U : MatrixAlg D)ᴴ) := by
-                simpa [E, Kraus.mapLM_apply, Kraus.map_apply, KadisonSchwarz.krausMap]
+                simpa [E, Kraus.mapLM_apply, Kraus.map_apply]
                   using hmul_map
         _ = (γ • X) * (γ⁻¹ • ((U : MatrixAlg D)ᴴ)) := by rw [hX_eig, hUstar_eig]
         _ = ((γ * γ⁻¹ : ℂ)) • (X * (U : MatrixAlg D)ᴴ) := by
@@ -614,7 +614,7 @@ to `I` force each to have rank `D/m`. -/
 theorem channel_period_divides_dim
     {ι : Type*} [Fintype ι] [NeZero D]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (hTP : Kraus.IsTP K)
     (ρ : MatrixAlg D) (hρ : ρ.PosDef)
     (hρfix : Kraus.adjointMap K ρ = ρ)

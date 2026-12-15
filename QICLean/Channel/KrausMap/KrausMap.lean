@@ -17,6 +17,7 @@ $E(X) = \sum_i K_i X K_i^\dagger$ with positivity, complete positivity, and trac
 
 * `Kraus.isCPMap_mapLM`: a finite Kraus action is completely positive.
 * `Kraus.isPositiveMap_mapLM`: a finite Kraus action is positive.
+* `Kraus.isPositiveMap_adjointMapLM`: a finite adjoint Kraus action is positive.
 * `Kraus.isTracePreservingMap_mapLM_of_isTP`: the Kraus normalization implies trace
   preservation.
 * `Kraus.isChannel_mapLM`: a trace-preserving finite Kraus family defines a channel.
@@ -60,6 +61,17 @@ theorem isCPMap_mapLM (K : ι → Mat) : IsCPMap (mapLM K) :=
 /-- A finite Kraus family's Schrödinger action is positive. -/
 theorem isPositiveMap_mapLM (K : ι → Mat) : IsPositiveMap (mapLM K) :=
   (isCPMap_mapLM K).isPositiveMap
+
+/-- A finite Kraus family's adjoint (Heisenberg) action is positive. -/
+theorem isPositiveMap_adjointMapLM {n : Type*} [Fintype n] [DecidableEq n]
+    (K : ι → Matrix n n ℂ) : IsPositiveMap (adjointMapLM K) := by
+  intro X hX
+  classical
+  change (∑ i, (K i)ᴴ * X * K i).PosSemidef
+  exact Matrix.posSemidef_sum (s := Finset.univ) (x := fun i => (K i)ᴴ * X * K i)
+    (fun i _ => by
+      simpa only [Matrix.conjTranspose_conjTranspose] using
+        hX.mul_mul_conjTranspose_same (B := (K i)ᴴ))
 
 /-- A trace-preserving finite Kraus family's Schrödinger action preserves the trace. -/
 theorem isTracePreservingMap_mapLM_of_isTP (K : ι → Mat) (h_tp : IsTP K) :

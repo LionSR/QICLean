@@ -1221,26 +1221,25 @@ them across the chapter boundary.
 % The concrete dependent-sum equivalences for T_0, S_0, T_2, and S_2 are
 % stated in ch21_mpdo_rfp_simple_local_normalized_preparations.tex after the eta preparations.
 
-\begin{lemma}[Composition of trace-preserving completely positive maps]
+\begin{lemma}[Composition of quantum channels]
     \label{lem:is_kraus_cptp_comp}
     \lean{isChannel_comp}
     \leanok
     \uses{def:channel}
-    The composition of two trace-preserving completely positive maps is again
-    trace-preserving completely positive. If $\mathcal{S}$ has Kraus operators
-    $A_i$ and $\mathcal{T}$ has Kraus operators $B_j$, then
-    $\mathcal{S}\circ\mathcal{T}$ has Kraus operators $A_iB_j$.
+    The composition $\mathcal{S}\circ\mathcal{T}$ of two quantum channels
+    $\mathcal{T}:\MN{n}\to\MN{m}$ and $\mathcal{S}:\MN{m}\to\MN{k}$ is again
+    a quantum channel.
 \end{lemma}
 \begin{proof}
     \leanok
-    The Kraus form of the composite and its resolution of the identity are
+    \uses{lem:is_kraus_cp_comp}
+    Complete positivity of $\mathcal{S}\circ\mathcal{T}$ follows from
+    Lemma~\ref{lem:is_kraus_cp_comp}, and trace preservation holds by
     \begin{align}
-        (\mathcal{S}\circ\mathcal{T})(X)
-        &=\sum_{i,j}(A_iB_j)X(A_iB_j)^\dagger,
-        \notag\\
-        \sum_{i,j}(A_iB_j)^\dagger(A_iB_j)
-        &=\sum_j B_j^\dagger\left(\sum_i A_i^\dagger A_i\right)B_j
-          =\sum_j B_j^\dagger B_j=I.
+        \tr\bigl((\mathcal{S}\circ\mathcal{T})(X)\bigr)
+        &= \tr\bigl(\mathcal{S}(\mathcal{T}(X))\bigr)
+        = \tr\bigl(\mathcal{T}(X)\bigr)
+        = \tr(X).
         \notag
     \end{align}
 \end{proof}

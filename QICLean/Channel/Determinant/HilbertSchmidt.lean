@@ -335,10 +335,10 @@ private theorem heisenberg_dual_ks_eq_stdBasis [NeZero d]
         (Td (Matrix.stdBasis ℂ (Fin d) (Fin d) ij))ᴴ := by
   let e : Fin d × Fin d → MatrixAlg d := Matrix.stdBasis ℂ (Fin d) (Fin d)
   set L : Fin r → MatrixAlg d := fun i => (K i)ᴴ with hL_def
-  have hTd_kraus : ∀ X, Td X = KadisonSchwarz.krausMap L X := by
+  have hTd_kraus : ∀ X, Td X = Kraus.map L X := by
     intro X
-    simp only [KadisonSchwarz.krausMap, hL_def, hTd, conjTranspose_conjTranspose]
-  have hL_unital : KadisonSchwarz.IsUnitalKraus L := by
+    simp only [Kraus.map, hL_def, hTd, conjTranspose_conjTranspose]
+  have hL_unital : Kraus.IsUnital L := by
     change ∑ i, (K i)ᴴ * ((K i)ᴴ)ᴴ = 1
     simp only [conjTranspose_conjTranspose, hK_tp]
   have hdet_Td : ‖channelDet Td‖ = 1 :=
@@ -347,7 +347,7 @@ private theorem heisenberg_dual_ks_eq_stdBasis [NeZero d]
       (Td (e ij * (e ij)ᴴ) - Td (e ij) * (Td (e ij))ᴴ).PosSemidef := by
     intro ij
     have h := KadisonSchwarz.kadison_schwarz L hL_unital (e ij)ᴴ
-    simp only [conjTranspose_conjTranspose, KadisonSchwarz.krausMap_conjTranspose] at h
+    simp only [conjTranspose_conjTranspose, ← Kraus.map_conjTranspose] at h
     simpa only [hTd_kraus] using h
   have hgap_trace_nonneg : ∀ ij : Fin d × Fin d,
       0 ≤ (Matrix.trace (Td (e ij * (e ij)ᴴ) - Td (e ij) * (Td (e ij))ᴴ)).re := by
@@ -423,10 +423,10 @@ private theorem heisenberg_dual_basis_commute [NeZero d]
   -- TODO(reorganize/513): factor out the shared `L`/`hTd_kraus`/`hL_unital` setup
   -- instead of reconstructing it here and in `heisenberg_dual_ks_eq_stdBasis`.
   set L : Fin r → MatrixAlg d := fun i => (K i)ᴴ with hL_def
-  have hTd_kraus : ∀ X, Td X = KadisonSchwarz.krausMap L X := by
+  have hTd_kraus : ∀ X, Td X = Kraus.map L X := by
     intro X
-    simp only [KadisonSchwarz.krausMap, hL_def, hTd, conjTranspose_conjTranspose]
-  have hL_unital : KadisonSchwarz.IsUnitalKraus L := by
+    simp only [Kraus.map, hL_def, hTd, conjTranspose_conjTranspose]
+  have hL_unital : Kraus.IsUnital L := by
     change ∑ i, (K i)ᴴ * ((K i)ᴴ)ᴴ = 1
     simp only [conjTranspose_conjTranspose, hK_tp]
   intro ij
@@ -436,8 +436,8 @@ private theorem heisenberg_dual_basis_commute [NeZero d]
     (stdBasis_conjTranspose_eq_swap (d := d) ij.1 ij.2).symm
   have hTd_es : Td es = (Td e)ᴴ := by
     calc
-      Td es = KadisonSchwarz.krausMap L es := hTd_kraus es
-      _ = (KadisonSchwarz.krausMap L e)ᴴ := by rw [hes, KadisonSchwarz.krausMap_conjTranspose]
+      Td es = Kraus.map L es := hTd_kraus es
+      _ = (Kraus.map L e)ᴴ := by rw [hes, ← Kraus.map_conjTranspose]
       _ = (Td e)ᴴ := by rw [hTd_kraus]
   have hks_basis : Td (eᴴ * e) = (Td e)ᴴ * Td e := by
     calc
@@ -448,8 +448,8 @@ private theorem heisenberg_dual_basis_commute [NeZero d]
       _ = (Td e)ᴴ * Td e := by
         rw [hTd_es]
         simp only [conjTranspose_conjTranspose]
-  have hkseq_kraus : KadisonSchwarz.krausMap L (eᴴ * e) =
-      (KadisonSchwarz.krausMap L e)ᴴ * KadisonSchwarz.krausMap L e := by
+  have hkseq_kraus : Kraus.map L (eᴴ * e) =
+      (Kraus.map L e)ᴴ * Kraus.map L e := by
     simpa only [hTd_kraus] using hks_basis
   have h := KadisonSchwarz.kraus_commute_of_ks_equality
     (K := L) hL_unital (X := e) hkseq_kraus
