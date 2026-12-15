@@ -22,10 +22,10 @@ map agrees with the original map on matrices supported by the projection.
 
 ## Main results
 
-* `Matrix.tracePrepareMap_isKrausCPTP`: discarding a matrix and preparing a
+* `Matrix.tracePrepareMap_isChannel`: discarding a matrix and preparing a
   density matrix is trace-preserving and completely positive; the map
   `Matrix.tracePrepareMap` itself is defined in `QICLean.Algebra.PartialTrace`.
-* `Matrix.supportCompletion_isKrausCPTP`: the completed map is trace-preserving
+* `Matrix.supportCompletion_isChannel`: the completed map is trace-preserving
   and completely positive.
 * `Matrix.supportCompletion_apply_of_supported`: the completed map agrees with
   the original map on matrices supported by the projection.
@@ -51,20 +51,20 @@ variable {α β : Type*} [Fintype α] [DecidableEq α]
 positive semidefinite. -/
 theorem tracePrepareMap_isCPMap (ρ : Matrix β β ℂ) (hρ : ρ.PosSemidef) :
     IsCPMap (tracePrepareMap (α := α) ρ) :=
-  (partialTraceRightLM_isKrausCPTP (α := β) (β := α)).isKrausCP.comp
-    ((equivReindexMap_isKrausCPTP (Equiv.prodComm α β)).isKrausCP.comp
+  (partialTraceRightLM_isChannel (α := β) (β := α)).cp.comp
+    ((equivReindexMap_isChannel (Equiv.prodComm α β)).cp.comp
       (preparationMap_isCPMap ρ hρ))
 
 /-- Trace-and-prepare is trace-preserving and completely positive when the
 prepared matrix is positive semidefinite with trace one. -/
-theorem tracePrepareMap_isKrausCPTP
+theorem tracePrepareMap_isChannel
     (ρ : Matrix β β ℂ) (hρ : ρ.PosSemidef) (hρtrace : Matrix.trace ρ = 1) :
-    IsKrausCPTP (tracePrepareMap (α := α) ρ) := by
-  apply isKrausCPTP_comp
-  · apply isKrausCPTP_comp
-    · exact preparationMap_isKrausCPTP ρ hρ hρtrace
-    · exact equivReindexMap_isKrausCPTP (Equiv.prodComm α β)
-  · exact partialTraceRightLM_isKrausCPTP (α := β) (β := α)
+    IsChannel (tracePrepareMap (α := α) ρ) := by
+  apply isChannel_comp
+  · apply isChannel_comp
+    · exact preparationMap_isChannel ρ hρ hρtrace
+    · exact equivReindexMap_isChannel (Equiv.prodComm α β)
+  · exact partialTraceRightLM_isChannel (α := β) (β := α)
 
 /-- The complementary map first applies the single Kraus operator `1 - P`,
 then discards the resulting matrix and prepares `ρ`. -/
@@ -159,14 +159,14 @@ theorem supportCompletion_trace
 
 /-- A completely positive map that preserves the trace on the part selected by
 a Hermitian projection extends to a channel by the complementary construction. -/
-theorem supportCompletion_isKrausCPTP
+theorem supportCompletion_isChannel
     (E : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ)
     (P : Matrix α α ℂ) (ρ : Matrix β β ℂ)
     (hE : IsCPMap E) (hPherm : P.IsHermitian) (hPidem : P * P = P)
     (hEtrace : ∀ X, Matrix.trace (E X) = Matrix.trace (P * X))
     (hρ : ρ.PosSemidef) (hρtrace : Matrix.trace ρ = 1) :
-    IsKrausCPTP (supportCompletion E P ρ) := by
-  apply isKrausCPTP_of_isKrausCP_trace_preserving
+    IsChannel (supportCompletion E P ρ) := by
+  constructor
   · exact supportCompletion_isCPMap E P ρ hE hρ
   · exact supportCompletion_trace E P ρ hPherm hPidem hEtrace hρtrace
 

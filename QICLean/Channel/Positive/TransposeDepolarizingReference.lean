@@ -76,12 +76,12 @@ private theorem endpoint_reference_difference_le_two (hd : 2 ≤ d) {r : ℕ}
     traceNorm (tensorMapId T₊ ρ - tensorMapId T₋ ρ) ≤ 2 ∧
     traceNorm (tensorMapId T₋ ρ - tensorMapId T₊ ρ) ≤ 2 := by
   have : NeZero d := ⟨by omega⟩
-  have hp := tensorMapIdLM_isKrausCPTP (δ := Fin r)
-    (symmetricTransposeDepolarizing_isKrausCPTP (d := d))
-  have hm := tensorMapIdLM_isKrausCPTP (δ := Fin r)
-    (antisymmetricTransposeDepolarizing_isKrausCPTP hd)
-  have htPlus := (hp.trace_map ρ).trans htr
-  have htMinus := (hm.trace_map ρ).trans htr
+  have hp := tensorMapIdLM_isChannel (δ := Fin r)
+    (symmetricTransposeDepolarizing_isChannel (d := d))
+  have hm := tensorMapIdLM_isChannel (δ := Fin r)
+    (antisymmetricTransposeDepolarizing_isChannel hd)
+  have htPlus := (hp.tp ρ).trans htr
+  have htMinus := (hm.tp ρ).trans htr
   exact ⟨traceNorm_sub_le_two_of_posSemidef (hp.map_posSemidef hρ) (hm.map_posSemidef hρ)
       htPlus htMinus,
     traceNorm_sub_le_two_of_posSemidef (hm.map_posSemidef hρ) (hp.map_posSemidef hρ)
@@ -147,17 +147,17 @@ private theorem swapExpectation_replacement_choi (σ : Mat d) (hσ : σ.trace = 
   rw [← Complex.ofReal_natCast, ← Complex.ofReal_one, ← Complex.ofReal_div, Complex.ofReal_re]
 
 private theorem choi_endpoint_density (T : Mat d →ₗ[ℂ] Mat d) (hd : 0 < d)
-    (hT : IsKrausCPTP T) :
+    (hT : IsChannel T) :
     (ChoiRectangular.choiMatrix T).PosSemidef ∧ (ChoiRectangular.choiMatrix T).trace = 1 := by
-  have h := tensorMapIdLM_isKrausCPTP (δ := Fin d) hT
+  have h := tensorMapIdLM_isChannel (δ := Fin d) hT
   exact ⟨h.map_posSemidef (posSemidef_vecMulVec_self_star (omegaVec d)),
-    (h.trace_map _).trans (trace_omegaProj hd)⟩
+    (h.tp _).trans (trace_omegaProj hd)⟩
 
 private theorem swapExpectation_symmetric_choi (hd : 2 ≤ d) :
     swapExpectation (ChoiRectangular.choiMatrix T₊) = 1 := by
   have : NeZero d := ⟨by omega⟩
   have ht := (choi_endpoint_density T₊ (by omega)
-    symmetricTransposeDepolarizing_isKrausCPTP).2
+    symmetricTransposeDepolarizing_isChannel).2
   have hmul : swapMatrix d * ChoiRectangular.choiMatrix T₊ =
       ChoiRectangular.choiMatrix T₊ := by
     rw [choiMatrix_symmetricTransposeDepolarizing, Matrix.mul_smul, mul_add, mul_one,
@@ -203,9 +203,9 @@ theorem transposeDepolarizing_reference_replacement_lower (hd : 2 ≤ d)
     exact hpos.isHermitian
   have hσF := swapExpectation_replacement_choi σ hσ.2
   have hp := (choi_endpoint_density T₊ (by omega)
-    symmetricTransposeDepolarizing_isKrausCPTP).1.isHermitian
+    symmetricTransposeDepolarizing_isChannel).1.isHermitian
   have hm := (choi_endpoint_density T₋ (by omega)
-    (antisymmetricTransposeDepolarizing_isKrausCPTP hd)).1.isHermitian
+    (antisymmetricTransposeDepolarizing_isChannel hd)).1.isHermitian
   change _ ≤ traceNorm (ChoiRectangular.choiMatrix T₊ - C) ∧
     _ ≤ traceNorm (ChoiRectangular.choiMatrix T₋ - C)
   constructor

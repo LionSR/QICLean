@@ -627,10 +627,10 @@ and each Kraus operator is a product of local entries over the blocks.
 \begin{theorem}[Trace preservation of a circuit]
     \label{thm:circuits_tp}
     \lean{QuantumCircuit.Circuit.dual_one_of_forall,
-        QuantumCircuit.Circuit.isTP_krausFamily, QuantumCircuit.Circuit.isKrausCPTP_map,
+        QuantumCircuit.Circuit.isTP_krausFamily, QuantumCircuit.Circuit.isChannel_map,
         QuantumCircuit.Circuit.trace_map}
     \leanok
-    \uses{def:circuits_local, def:kraus_family, def:is_kraus_cptp}
+    \uses{def:circuits_local, def:kraus_family, def:channel}
     A circuit whose gates and onsite families are trace-preserving is
     trace-preserving, hence a quantum channel, whether or not it branches.
 \end{theorem}

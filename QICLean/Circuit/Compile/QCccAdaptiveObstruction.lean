@@ -250,7 +250,7 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
   induction hΦ generalizing sHead tail with
   | id => exact not_realizesChain_id hR
   | @onsite Y Y' Z _ _ _ _ _ _ seq K hK Ψ hΨ ih =>
-    have hΨ_cptp := hΨ.isKrausCPTP
+    have hΨ_cptp := hΨ.isChannel
     have hterm_out : ∀ (u : Config Y → ℂ) (s : Fin N) (target : Z s) (f : ∀ t, (K t).Index),
         OutputsAt (Ψ ∘ₗ prodChannel K) u s target →
         OutputsAt Ψ (piKronecker (fun t ↦ (K t).op (f t)) *ᵥ u) s target :=
@@ -262,7 +262,7 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
           simp only [LinearMap.comp_apply, prodChannel, KrausFamily.map_apply, map_sum,
             singleKrausMap_vecMulVec] at h0
           exact h0
-        exact eq_zero_of_sum_isKrausCPTP_vecMulVec_diag (fun _ ↦ hΨ_cptp) _ z hsum f
+        exact eq_zero_of_sum_isChannel_vecMulVec_diag (fun _ ↦ hΨ_cptp) _ z hsum f
     have hbg_ex : ∀ s : Fin N, ∃ (k : (K s).Index) (c : ℝ),
         (s ∉ sHead :: tail → 0 < c ∧
           star ((K s).op k *ᵥ hR.φ_bg s) ⬝ᵥ ((K s).op k *ᵥ hR.φ_bg s) = (c : ℂ)) := fun s ↦ by
@@ -417,7 +417,7 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
           simp only [LinearMap.sum_apply, LinearMap.comp_apply, singleKrausMap_apply,
             singleKrausMap_vecMulVec] at h0
           exact h0
-        exact eq_zero_of_sum_isKrausCPTP_vecMulVec_diag (fun i ↦ (hΨ i).isKrausCPTP) _ z hsum idx
+        exact eq_zero_of_sum_isChannel_vecMulVec_diag (fun i ↦ (hΨ i).isChannel) _ z hsum idx
     by_cases hs0_head : s₀ = sHead
     · subst hs0_head
       have hnot_tail : ¬ List.Sublist tail rest := fun h ↦ hsub (List.Sublist.cons_cons s₀ h)
@@ -540,7 +540,7 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
                   hR.V t *ᵥ (if t = tail[j.val - 1]'(by omega)
                     then Pi.single 1 1 else Pi.single 0 1)
                 else hR.φ_bg t
-            exact tail_kraus_is_scaled_isometry (hΨ idx).isKrausCPTP hR.hzbit (M.op idx) L L
+            exact tail_kraus_is_scaled_isometry (hΨ idx).isChannel hR.hzbit (M.op idx) L L
               (by simp [L]) (by simp [L]) (hR.V tail[j]) wZ wX
               (fun t ht ↦ by
                 have hLt : L t = 1 := dite_eq_right ht

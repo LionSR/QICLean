@@ -317,7 +317,7 @@ same dimension `|α| |β| |K.Index|`, and the environments are given by the fami
 This is the Stinespring construction used in the proof of Wolf, *Quantum Channels &
 Operations*, Thm. 2.5, not that theorem's statement: Wolf's theorem fixes an environment of
 dimension `d (d')²`, independent of the Kraus representation, at the price of a general normalized
-vector instead of a basis vector (`Channel.IsKrausCPTP.exists_openSystem_unitary`). Here the
+vector instead of a basis vector (`Channel.IsChannel.exists_openSystem_unitary`). Here the
 environment depends on the family and its initial state is a basis vector, which is what a
 circuit of local gates needs; `Matrix.exists_rectangular_unitary_dilation` is the same
 construction for a channel on `Fin`-indexed spaces with an unspecified Kraus rank.

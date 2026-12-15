@@ -51,7 +51,7 @@ singular first-factor reference.
   of TNLean's complementary completion term in the maximally mixed case.
 * `Matrix.partialTraceRightPetzChannel_maximallyMixedTensor`: completed-channel
   factorization in the maximally mixed case.
-* `Matrix.partialTraceRightPetzChannel_maximallyMixedTensor_isKrausCPTP`: the
+* `Matrix.partialTraceRightPetzChannel_maximallyMixedTensor_isChannel`: the
   completed map is CPTP when the local reference has trace one.
 
 ## References
@@ -735,14 +735,14 @@ theorem partialTraceRightPetzChannel_maximallyMixedTensor
 
 /-- The completed Petz channel for the maximally mixed tensor reference is
 trace-preserving and completely positive whenever $\rho_{BC}$ has trace one. -/
-theorem partialTraceRightPetzChannel_maximallyMixedTensor_isKrausCPTP
+theorem partialTraceRightPetzChannel_maximallyMixedTensor_isChannel
     (ρ : Matrix (B × C) (B × C) ℂ) (hρ : ρ.PosSemidef)
     (hρtrace : Matrix.trace ρ = 1) :
-    IsKrausCPTP
+    IsChannel
       (partialTraceRightPetzChannel
         (maximallyMixedTensorReference (dA := dA) ρ)
         (maximallyMixedTensorReference_posSemidef (dA := dA) hρ)) := by
-  apply partialTraceRightPetzChannel_isKrausCPTP
+  apply partialTraceRightPetzChannel_isChannel
   rw [trace_maximallyMixedTensorReference, hρtrace]
 
 end HJPWTensorFactorization

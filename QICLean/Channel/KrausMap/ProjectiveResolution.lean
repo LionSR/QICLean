@@ -15,8 +15,8 @@ identity.
 
 ## Main declaration
 
-* `isKrausCPTP_sum_comp_singleKrausMap_of_starProjectionResolution`
-* `isKrausCPTP_sum_comp_singleKrausMap_of_projectiveResolution`
+* `isChannel_sum_comp_singleKrausMap_of_starProjectionResolution`
+* `isChannel_sum_comp_singleKrausMap_of_projectiveResolution`
 * `isCPMap_sum_comp_singleKrausMap`
 * `trace_sum_comp_singleKrausMap_of_starProjections`
 -/
@@ -57,12 +57,11 @@ theorem isCPMap_sum_comp_singleKrausMap
 preserves precisely the trace selected by the sum of the projections. The
 projections need not resolve the identity. -/
 theorem trace_sum_comp_singleKrausMap_of_starProjections
-    {ι α β : Type*} [Fintype ι] [Fintype α] [DecidableEq α]
-    [Fintype β] [DecidableEq β]
+    {ι α β : Type*} [Fintype ι] [Fintype α] [Fintype β]
     (P : ι → Matrix α α ℂ)
     (S : ι → Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ)
     (hP : ∀ i, IsStarProjection (P i))
-    (hS : ∀ i, IsKrausCPTP (S i)) (X : Matrix α α ℂ) :
+    (hS : ∀ i, IsChannel (S i)) (X : Matrix α α ℂ) :
     Matrix.trace ((∑ i, S i ∘ₗ singleKrausMap (P i)) X) =
       Matrix.trace ((∑ i, P i) * X) := by
   classical
@@ -72,7 +71,7 @@ theorem trace_sum_comp_singleKrausMap_of_starProjections
         ∑ i, Matrix.trace (singleKrausMap (P i) X) := by
       apply Finset.sum_congr rfl
       intro i _
-      exact (hS i).trace_map _
+      exact (hS i).tp _
     _ = ∑ i, Matrix.trace (P i * X) := by
       apply Finset.sum_congr rfl
       intro i _
@@ -100,17 +99,16 @@ positive.
 This type-generic form permits matrix coordinates such as products of finite
 index sets. It is the projective-measurement assembly used in
 arXiv:1606.00608, Appendix C.2, lines 1810--1817. -/
-theorem isKrausCPTP_sum_comp_singleKrausMap_of_starProjectionResolution
-    {ι α β : Type*} [Fintype ι] [Fintype α] [DecidableEq α]
-    [Fintype β] [DecidableEq β]
+theorem isChannel_sum_comp_singleKrausMap_of_starProjectionResolution
+    {ι α β : Type*} [Fintype ι] [Fintype α] [DecidableEq α] [Fintype β]
     (P : ι → Matrix α α ℂ)
     (S : ι → Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ)
     (hP : ∀ i, IsStarProjection (P i))
     (hPsum : ∑ i, P i = (1 : Matrix α α ℂ))
-    (hS : ∀ i, IsKrausCPTP (S i)) :
-    IsKrausCPTP (∑ i, S i ∘ₗ singleKrausMap (P i)) := by
-  refine isKrausCPTP_of_isKrausCP_trace_preserving
-    (isCPMap_sum_comp_singleKrausMap P S fun i ↦ (hS i).isKrausCP) fun X ↦ ?_
+    (hS : ∀ i, IsChannel (S i)) :
+    IsChannel (∑ i, S i ∘ₗ singleKrausMap (P i)) := by
+  refine IsChannel.mk
+    (isCPMap_sum_comp_singleKrausMap P S fun i ↦ (hS i).cp) fun X ↦ ?_
   rw [trace_sum_comp_singleKrausMap_of_starProjections P S hP hS X, hPsum,
     Matrix.one_mul]
 
@@ -127,14 +125,14 @@ resolution directly.
 
 This theorem is a project-derived abstraction of the channel-assembly step in
 arXiv:1606.00608, Appendix C.2, lines 1810--1817. -/
-theorem isKrausCPTP_sum_comp_singleKrausMap_of_projectiveResolution
+theorem isChannel_sum_comp_singleKrausMap_of_projectiveResolution
     {ι : Type*} [Fintype ι] {D : ℕ}
-    {β : Type*} [Fintype β] [DecidableEq β]
+    {β : Type*} [Fintype β]
     (P : ι → Matrix (Fin D) (Fin D) ℂ)
     (S : ι → Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix β β ℂ)
     (hP : ∀ i, IsOrthogonalProjection (P i))
     (hPsum : ∑ i, P i = (1 : Matrix (Fin D) (Fin D) ℂ))
-    (hS : ∀ i, IsKrausCPTP (S i)) :
-    IsKrausCPTP (∑ i, S i ∘ₗ singleKrausMap (P i)) :=
-  isKrausCPTP_sum_comp_singleKrausMap_of_starProjectionResolution
+    (hS : ∀ i, IsChannel (S i)) :
+    IsChannel (∑ i, S i ∘ₗ singleKrausMap (P i)) :=
+  isChannel_sum_comp_singleKrausMap_of_starProjectionResolution
     P S (fun i ↦ (hP i).isStarProjection) hPsum hS

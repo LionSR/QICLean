@@ -81,9 +81,9 @@ theorem stateMinorizationMass_pos_of_projectiveDiameter_ne_top [NeZero a]
 every nonzero survival amplitude. -/
 theorem stateMinorizationMass_amplitudeDamping_eq_zero {r : ℝ} (hr : 0 < r) (hr₁ : r ≤ 1) :
     stateMinorizationMass (amplitudeDamping r) = 0 := by
-  have hT := amplitudeDamping_isKrausCPTP hr.le hr₁
+  have hT := amplitudeDamping_isChannel hr.le hr₁
   obtain ⟨B, hB, hmass⟩ := exists_stateMinorant_trace_eq_mass
-    hT.isKrausCP.isPositiveMap hT.trace_map dampingGroundState_mem_densityMatrices
+    hT.cp.isPositiveMap hT.tp dampingGroundState_mem_densityMatrices
   obtain ⟨hBpos, hBle⟩ := mem_stateMinorants_iff_le_density_outputs.1 hB
   have hz := eq_zero_of_le_all_amplitudeDamping_density_outputs hr hr₁ hBpos hBle
   simpa [hz] using hmass.symm
@@ -91,9 +91,9 @@ theorem stateMinorizationMass_amplitudeDamping_eq_zero {r : ℝ} (hr : 0 < r) (h
 /-- Complete damping is a reset and has state-minorization mass one. -/
 theorem stateMinorizationMass_amplitudeDamping_zero_eq_one :
     stateMinorizationMass (amplitudeDamping 0) = 1 := by
-  have hT := amplitudeDamping_isKrausCPTP (r := 0) le_rfl zero_le_one
-  apply (stateMinorizationMass_eq_one_iff_eq_tracePrepare hT.isKrausCP.isPositiveMap
-    hT.trace_map dampingGroundState_mem_densityMatrices).2
+  have hT := amplitudeDamping_isChannel (r := 0) le_rfl zero_le_one
+  apply (stateMinorizationMass_eq_one_iff_eq_tracePrepare hT.cp.isPositiveMap
+    hT.tp dampingGroundState_mem_densityMatrices).2
   rw [amplitudeDamping_groundState le_rfl zero_le_one]
   apply LinearMap.ext
   intro X

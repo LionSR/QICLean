@@ -466,7 +466,7 @@ theorem IsOneRoundConversion.exists_isBoundedAdaptiveProtocol {N B T₁ T₂ : �
       _ = _ := by
         rw [mul_vecMulVec, vecMulVec_mul, ← star_mulVec, hz m, star_smul, smul_vecMulVec,
           vecMulVec_smul, smul_smul]
-  have htr := hΦ.isAdaptiveProtocol.isKrausCPTP.trace_map (vecMulVec φ (star φ))
+  have htr := hΦ.isAdaptiveProtocol.isChannel.tp (vecMulVec φ (star φ))
   rw [hmap, trace_smul, hψ, hφ, smul_eq_mul, mul_one] at htr; rw [hmap, htr, one_smul]
 
 end OneRoundBridge

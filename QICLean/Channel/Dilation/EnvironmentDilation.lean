@@ -109,14 +109,14 @@ theorem exists_freshEnvironment_unitary_map
 /-- Choose the environment from the Choi-rank bound instead of the size of a supplied
 Kraus representation. The retained system remains the first factor. -/
 theorem exists_bounded_freshEnvironment_unitary {D R : ℕ}
-    (Φ : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (hΦ : IsKrausCPTP Φ)
+    (Φ : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (hΦ : IsChannel Φ)
     (hR : D * D ≤ R) (a : Fin R) :
     ∃ U : Matrix.unitaryGroup (Fin D × Fin R) ℂ,
       partialTraceRightLM ∘ₗ
         singleKrausMap (U : Matrix (Fin D × Fin R) (Fin D × Fin R) ℂ) ∘ₗ
         freshEnvironmentInput a = Φ := by
   obtain ⟨V, hV, hΦV⟩ :=
-    ChoiRectangular.exists_stinespringV_schrodinger_of_isKrausCPTP hΦ
+    ChoiRectangular.exists_stinespringV_schrodinger_of_isChannel hΦ
       ((ChoiRectangular.choiRank_le_mul Φ).trans hR)
   let E := fixedEnvEmbedding (S := Fin D) a
   obtain ⟨U, hU⟩ := exists_unitary_mul_fixedEnvEmbedding_eq a V hV
@@ -148,16 +148,16 @@ any environment of the chosen size. This includes qudit-word environments initia
 in their all-zero word. -/
 theorem exists_freshEnvironment_unitary_of_equiv {η : Type*}
     [Fintype η] [DecidableEq η] {D R : ℕ} (e : α ≃ Fin D) (f : η ≃ Fin R)
-    (Φ : Module.End ℂ (Matrix α α ℂ)) (hΦ : IsKrausCPTP Φ)
+    (Φ : Module.End ℂ (Matrix α α ℂ)) (hΦ : IsChannel Φ)
     (hR : D * D ≤ R) (a : η) :
     ∃ U : Matrix.unitaryGroup (α × η) ℂ,
       ∀ X : Matrix α α ℂ,
         Φ X = partialTraceRight
           ((U : Matrix (α × η) (α × η) ℂ) * freshEnvironmentInput a X * Uᴴ) := by
   let Φ' := equivReindexMap e ∘ₗ Φ ∘ₗ equivReindexMap e.symm
-  have hΦ' : IsKrausCPTP Φ' := isKrausCPTP_comp
-    (isKrausCPTP_comp (equivReindexMap_isKrausCPTP e.symm) hΦ)
-    (equivReindexMap_isKrausCPTP e)
+  have hΦ' : IsChannel Φ' := isChannel_comp
+    (isChannel_comp (equivReindexMap_isChannel e.symm) hΦ)
+    (equivReindexMap_isChannel e)
   obtain ⟨U, hU⟩ := exists_bounded_freshEnvironment_unitary Φ' hΦ' hR (f a)
   let Rα := Matrix.reindexAlgEquiv ℂ ℂ e.symm
   let Rp := Matrix.reindexAlgEquiv ℂ ℂ (e.prodCongr f).symm

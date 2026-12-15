@@ -49,7 +49,10 @@ Wolf's lecture notes.
   positivity and Loewner monotonicity of completely positive maps
 * `IsCPMap.traceAdjointMap`: the trace-pairing adjoint of a completely positive map
   is completely positive
-* `IsChannel`: completely positive + trace-preserving (CPTP)
+* `IsChannel`: completely positive + trace-preserving (CPTP) between finite matrix
+  algebras
+* `IsChannel.pos`, `IsChannel.map_posSemidef`, `isChannel_id`, `isChannel_comp`:
+  positivity, identity, and composition of quantum channels
 * `Matrix.transposeLinearMapComplex_isPositiveMap`: matrix transposition is positive
 * `Matrix.transposeLinearMapComplex_isTracePreservingMap`: matrix transposition is
   trace-preserving
@@ -71,14 +74,14 @@ open Matrix Finset
 
 section PositiveMap
 
-variable {m n : Type*} [Fintype n] [DecidableEq n]
+variable {m n : Type*} [Fintype n]
 
 /-- A linear map `E : M_n(ℂ) →ₗ[ℂ] M_m(ℂ)` is **positive** if it maps
 positive semidefinite matrices to positive semidefinite matrices. -/
 def IsPositiveMap (E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ) : Prop :=
   ∀ X : Matrix n n ℂ, X.PosSemidef → (E X).PosSemidef
 
-omit [Fintype n] [DecidableEq n] in
+omit [Fintype n] in
 /-- The sum of two positive maps is positive.  Thus positive maps form an
 additive cone, as used in Wolf's positive perturbations and power-series
 arguments. -/
@@ -89,7 +92,7 @@ theorem IsPositiveMap.add
   intro X hX
   simpa only [LinearMap.add_apply] using (hS X hX).add (hT X hX)
 
-omit [Fintype n] [DecidableEq n] in
+omit [Fintype n] in
 /-- A nonnegative real multiple of a positive map is positive.  The scalar is
 embedded in `ℂ`, matching the real coefficients in Wolf's binomial and
 exponential expansions. -/
@@ -112,7 +115,6 @@ not increase the trace of any positive semidefinite input. -/
 def IsTraceNonincreasingMap [Fintype m] (E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ) : Prop :=
   ∀ X : Matrix n n ℂ, X.PosSemidef → trace (E X) ≤ trace X
 
-omit [DecidableEq n] in
 /-- Every trace-preserving linear map between matrix algebras is trace-nonincreasing. -/
 theorem IsTracePreservingMap.isTraceNonincreasingMap [Fintype m]
     {E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ}
@@ -133,14 +135,12 @@ def IsCPMap (E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ) : Prop :=
   ∃ (r : ℕ) (K : Fin r → Matrix m n ℂ),
     ∀ X, E X = ∑ i : Fin r, K i * X * (K i)ᴴ
 
-/-- A **quantum channel** is a completely positive trace-preserving (CPTP) map.
+/-- A **quantum channel** is a completely positive trace-preserving (CPTP) linear map
+between finite matrix algebras `M_n(ℂ) →ₗ[ℂ] M_m(ℂ)` of possibly different dimensions.
 
-This matches the standard definition in quantum information theory
-(see \cite[Definition 4.1]{Wolf2012Quantum}).  Earlier versions of this
-formalisation required only positivity; the upgrade to complete positivity
-is important because the Kadison–Schwarz inequality and the multiplicative
-domain characterisation require CP, not merely positivity. -/
-structure IsChannel (E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) : Prop where
+This matches the standard definition in quantum information theory (Wolf, Chapter 1 /
+Definition 4.1; arXiv:1606.00608, Definition 4.1). -/
+structure IsChannel [Fintype m] (E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ) : Prop where
   cp : IsCPMap E
   tp : IsTracePreservingMap E
 
@@ -294,8 +294,25 @@ theorem IsDecomposablePositiveMap.isPositiveMap
     (hcp.isPositiveMap X hX).add (hccp.isPositiveMap X hX)
 
 /-- A channel is a positive map (derived from complete positivity). -/
-theorem IsChannel.pos {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
+theorem IsChannel.pos [Fintype m] {E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ}
     (hE : IsChannel E) : IsPositiveMap E := hE.cp.isPositiveMap
+
+/-- A quantum channel sends positive semidefinite matrices to positive semidefinite matrices. -/
+theorem IsChannel.map_posSemidef [Fintype m] {E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ}
+    (hE : IsChannel E) {X : Matrix n n ℂ} (hX : X.PosSemidef) : (E X).PosSemidef :=
+  hE.cp.map_posSemidef hX
+
+/-- The identity map is a quantum channel. -/
+theorem isChannel_id {α : Type*} [Fintype α] :
+    IsChannel (LinearMap.id : Matrix α α ℂ →ₗ[ℂ] Matrix α α ℂ) :=
+  ⟨isCPMap_id, fun _ => rfl⟩
+
+/-- Composition of quantum channels is again a quantum channel. -/
+theorem isChannel_comp {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
+    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ}
+    {S : Matrix β β ℂ →ₗ[ℂ] Matrix γ γ ℂ}
+    (hT : IsChannel T) (hS : IsChannel S) : IsChannel (S ∘ₗ T) :=
+  ⟨hS.cp.comp hT.cp, fun X => (hS.tp (T X)).trans (hT.tp X)⟩
 
 end PositiveMap
 

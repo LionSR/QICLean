@@ -69,11 +69,11 @@ For a rectangular CPTP map `T : M_m(ℂ) → M_n(ℂ)` with nonempty input space
 positive semidefinite `ρ, σ` with `ker σ ⊆ ker ρ`,
 `quantumRelativeEntropy (T ρ) (T σ) ≤ quantumRelativeEntropy ρ σ`. -/
 theorem quantumRelativeEntropy_map_le_of_ker_le [Nonempty m]
-    {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsKrausCPTP T)
+    {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsChannel T)
     {ρ σ : Matrix m m ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
     (hsupp : ∀ v : m → ℂ, σ *ᵥ v = 0 → ρ *ᵥ v = 0) :
     quantumRelativeEntropy (T ρ) (T σ) ≤ quantumRelativeEntropy ρ σ := by
-  obtain ⟨r, K, hK, hnorm⟩ := hT
+  obtain ⟨r, K, hK, hnorm⟩ := hT.exists_kraus_normalized
   let V := stinespringV K
   have hV : Vᴴ * V = 1 := by rw [stinespringV_conjTranspose_mul, hnorm]
   have hr : Nonempty (Fin r) := by

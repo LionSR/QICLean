@@ -127,15 +127,15 @@ private theorem parallel_apply (X : Joint) :
   rfl
 
 /-- The parallel product is a completely positive trace-preserving map. -/
-theorem parallelSymmetricTransposeDepolarizing_isKrausCPTP [NeZero a] [NeZero b] :
-    IsKrausCPTP P := by
+theorem parallelSymmetricTransposeDepolarizing_isChannel [NeZero a] [NeZero b] :
+    IsChannel P := by
   let e : Fin a × Fin b ≃ Fin (a * b) := finProdFinEquiv
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp
-      (isKrausCPTP_comp (equivReindexMap_isKrausCPTP e.symm)
-        (tensorMapIdLM_isKrausCPTP symmetricTransposeDepolarizing_isKrausCPTP))
-      (idTensorMapLM_isKrausCPTP symmetricTransposeDepolarizing_isKrausCPTP))
-    (equivReindexMap_isKrausCPTP e)
+  exact isChannel_comp
+    (isChannel_comp
+      (isChannel_comp (equivReindexMap_isChannel e.symm)
+        (tensorMapIdLM_isChannel symmetricTransposeDepolarizing_isChannel))
+      (idTensorMapLM_isChannel symmetricTransposeDepolarizing_isChannel))
+    (equivReindexMap_isChannel e)
 
 /-- The order bounds for the parallel channel in the enumerated product basis. -/
 theorem parallelSymmetricTransposeDepolarizing_density_order [NeZero a] [NeZero b]
@@ -191,7 +191,7 @@ theorem positiveMapProjectiveDiameter_parallelSymmetricTransposeDepolarizing
   let : NeZero b := ⟨by omega⟩
   let : NeZero (a * b) := ⟨Nat.mul_ne_zero (by omega) (by omega)⟩
   let e : Fin a × Fin b ≃ Fin (a * b) := finProdFinEquiv
-  have ht := (parallelSymmetricTransposeDepolarizing_isKrausCPTP (a := a) (b := b)).trace_map
+  have ht := (parallelSymmetricTransposeDepolarizing_isChannel (a := a) (b := b)).tp
   have hub := positiveMapProjectiveDiameter_le_of_uniform_output_order hT ht
     (c := 1 / 4) (by norm_num) (fun A hA B hB ↦ by
       apply Matrix.le_iff.mpr

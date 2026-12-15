@@ -394,12 +394,12 @@ theorem IsQCccProtocol.isAdaptiveProtocol {B k ℓ : ℕ} {X Z : S → Type}
     exact hcomp
 
 /-- Every `QCcc` protocol is completely positive and trace-preserving. -/
-theorem IsQCccProtocol.isKrausCPTP {B k ℓ : ℕ} {X Z : S → Type}
+theorem IsQCccProtocol.isChannel {B k ℓ : ℕ} {X Z : S → Type}
     [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsQCccProtocol Γ D B k ℓ Φ) : IsKrausCPTP Φ :=
-  h.isAdaptiveProtocol.isKrausCPTP
+    (h : IsQCccProtocol Γ D B k ℓ Φ) : IsChannel Φ :=
+  h.isAdaptiveProtocol.isChannel
 
 /-- Every `QCcc` protocol contracts the trace norm of every matrix. -/
 theorem IsQCccProtocol.traceNorm_map_le {B k ℓ : ℕ} {X Z : S → Type}

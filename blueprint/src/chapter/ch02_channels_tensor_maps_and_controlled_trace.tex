@@ -66,7 +66,7 @@
 
 \begin{lemma}[Positivity under a map on the first tensor factor]
     \label{lem:tensor_map_id_pos}
-    \lean{IsKrausCPTP.tensorMapId_posSemidef}
+    \lean{IsChannel.tensorMapId_posSemidef}
     \leanok
     If $\Phi_A$ is trace-preserving completely positive and
     $\rho_{AB}\geq0$, then
@@ -80,7 +80,7 @@
 
 \begin{lemma}[Positivity under a map on the second tensor factor]
     \label{lem:id_tensor_map_pos}
-    \lean{IsKrausCPTP.idTensorMap_posSemidef}
+    \lean{IsChannel.idTensorMap_posSemidef}
     \leanok
     \uses{def:id_tensor_map, lem:tensor_map_id_pos}
     If $\Psi_B$ is trace-preserving completely positive and
@@ -95,7 +95,7 @@
 
 \begin{lemma}[Positivity under independent maps]
     \label{lem:tensor_map_both_pos}
-    \lean{IsKrausCPTP.tensorMapBoth_posSemidef}
+    \lean{IsChannel.tensorMapBoth_posSemidef}
     \leanok
     \uses{def:tensor_map_both, lem:tensor_map_id_pos, lem:id_tensor_map_pos}
     If $\Phi_A$ and $\Psi_B$ are trace-preserving completely positive and
@@ -143,7 +143,7 @@
 \begin{theorem}[The controlled dependent partial trace is trace-preserving
         completely positive]
     \label{thm:controlled_dependent_partial_trace_cptp}
-    \lean{Matrix.controlledPartialTraceRightLM_isKrausCPTP}
+    \lean{Matrix.controlledPartialTraceRightLM_isChannel}
     \leanok
     \uses{def:controlled_dependent_partial_trace}
     The controlled dependent partial trace is trace-preserving and completely

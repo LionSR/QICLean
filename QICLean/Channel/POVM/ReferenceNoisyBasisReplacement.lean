@@ -159,9 +159,9 @@ theorem noisyBasisReadout_eq_effectReadoutMap (s : ℝ) :
 
 /-- The noisy coordinate readout is trace preserving and completely
 positive for retention probabilities between zero and one. -/
-theorem isKrausCPTP_noisyBasisReadout [NeZero d] {s : ℝ} (hs : 0 ≤ s) (hs1 : s ≤ 1) :
-    IsKrausCPTP (noisyBasisReadout d s) := by
-  apply basisMeasurePrepare_isKrausCPTP
+theorem isChannel_noisyBasisReadout [NeZero d] {s : ℝ} (hs : 0 ≤ s) (hs1 : s ≤ 1) :
+    IsChannel (noisyBasisReadout d s) := by
+  apply basisMeasurePrepare_isChannel
   intro i
   let b := (1 - s) / (d : ℝ)
   have hb : 0 ≤ b := div_nonneg (sub_nonneg.mpr hs1) (Nat.cast_nonneg d)

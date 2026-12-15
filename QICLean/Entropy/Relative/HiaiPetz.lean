@@ -46,7 +46,7 @@ Equation (8.46) reads `+∞ ≤ +∞ ≤ +∞`). All relative-entropy statements
 
 ## Main results
 
-* `Matrix.spectralPinch_isKrausCPTP`, `Matrix.spectralPinch_self`,
+* `Matrix.spectralPinch_isChannel`, `Matrix.spectralPinch_self`,
   `Matrix.spectralPinch_commute_self`, `Matrix.spectralPinch_pinching_le`,
   `Matrix.card_eigenvalueSet_piKronecker_le` — structural and combinatorial
   properties of `spectralPinch`.
@@ -87,9 +87,10 @@ def spectralPinch {A : Matrix m m ℂ} (hA : A.IsHermitian) :
   map_smul' c X := by
     simp only [Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum, RingHom.id_apply]
 
-/-- The spectral pinching map is a Kraus CPTP channel. -/
-theorem spectralPinch_isKrausCPTP {A : Matrix m m ℂ} (hA : A.IsHermitian) :
-    IsKrausCPTP (spectralPinch hA) := by
+/-- The spectral pinching map is a quantum channel. -/
+theorem spectralPinch_isChannel {A : Matrix m m ℂ} (hA : A.IsHermitian) :
+    IsChannel (spectralPinch hA) := by
+  rw [isChannel_iff_exists_kraus_normalized]
   let e : (hA.eigenvalueSet) ≃ Fin hA.eigenvalueSet.card :=
     (Fintype.equivFin _).trans (finCongr (Fintype.card_coe _))
   let K : Fin hA.eigenvalueSet.card → Matrix m m ℂ :=
@@ -435,7 +436,7 @@ theorem quantumRelativeEntropy_spectralPinch_le [Nonempty m]
     (hsupp : ∀ v : m → ℂ, A *ᵥ v = 0 → ρ *ᵥ v = 0) :
     quantumRelativeEntropy (spectralPinch hA.isHermitian ρ) A ≤
       quantumRelativeEntropy ρ A := by
-  have hdp := quantumRelativeEntropy_map_le_of_ker_le (spectralPinch_isKrausCPTP hA.isHermitian)
+  have hdp := quantumRelativeEntropy_map_le_of_ker_le (spectralPinch_isChannel hA.isHermitian)
     hρ hA hsupp
   rwa [spectralPinch_self hA.isHermitian] at hdp
 
@@ -516,7 +517,7 @@ theorem quantumRelativeEntropy_le_spectralPinch_add_log [Nonempty m]
   let k : ℕ := hA.eigenvalueSet.card
   have hk_pos : 0 < k := Finset.card_pos.mpr (Finset.univ_nonempty.image _)
   have hk_ge_one : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk_pos
-  have hTρ_psd : (T ρ).PosSemidef := (spectralPinch_isKrausCPTP hA).map_posSemidef hρ
+  have hTρ_psd : (T ρ).PosSemidef := (spectralPinch_isChannel hA).map_posSemidef hρ
   have hε_bound : ∀ ε : ℝ, 0 < ε →
       (ρ * CFC.log (ρ + ε • (1 : Matrix m m ℂ))).trace.re ≤
         (T ρ * CFC.log (T ρ + ε • (1 : Matrix m m ℂ))).trace.re +

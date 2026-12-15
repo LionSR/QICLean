@@ -154,7 +154,7 @@ factors. The permutations specify all tensor orders. This is Wolf's
 Theorem 2.5 in the rectangular form needed for Theorem 5.16. -/
 theorem exists_rectangular_unitary_dilation {α β : Type}
     [Fintype α] [DecidableEq α] [Nonempty α] [Fintype β] [DecidableEq β]
-    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsKrausCPTP T) :
+    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsChannel T) :
     ∃ (r : ℕ), Nonempty (Fin r) ∧
       ∃ (τ : Matrix (β × Fin r) (β × Fin r) ℂ), τ.PosSemidef ∧ τ.trace = 1 ∧
         ∃ U : unitaryGroup ((β × Fin r) × α) ℂ,
@@ -165,7 +165,7 @@ theorem exists_rectangular_unitary_dilation {α β : Type}
                   reindex (Equiv.prodComm α (β × Fin r))
                     (Equiv.prodComm α (β × Fin r)) (X ⊗ₖ τ) * Uᴴ)) := by
   classical
-  obtain ⟨r, K, hK, hnorm⟩ := hT
+  obtain ⟨r, K, hK, hnorm⟩ := hT.exists_kraus_normalized
   let V := stinespringV K
   have hV : Vᴴ * V = 1 := by rw [stinespringV_conjTranspose_mul, hnorm]
   have hC : Nonempty (β × Fin r) := by
@@ -233,7 +233,7 @@ the necessary positive-input boundary are documented in
 `docs/paper-gaps/wolf_ch5_monotonicity_domains.tex`. -/
 theorem map_le (hF : ConvexMatrixFunctional D F) {α β : Type}
     [Fintype α] [DecidableEq α] [Nonempty α] [Fintype β] [DecidableEq β]
-    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsKrausCPTP T)
+    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsChannel T)
     {A : MatrixTuple ι α} (hA : A ∈ D α) (hTA : (fun i => T (A i)) ∈ D β) :
     F β (fun i => T (A i)) ≤ F α A := by
   obtain ⟨r, hr, τ, hτ, htr, U, hU⟩ := exists_rectangular_unitary_dilation hT
@@ -258,7 +258,7 @@ theorem map_le (hF : ConvexMatrixFunctional D F) {α β : Type}
 theorem map_le_univ {F : MatrixTupleFunctional ι}
     (hF : ConvexMatrixFunctional (fun _ => Set.univ) F) {α β : Type}
     [Fintype α] [DecidableEq α] [Nonempty α] [Fintype β] [DecidableEq β]
-    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsKrausCPTP T)
+    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsChannel T)
     (A : MatrixTuple ι α) : F β (fun i => T (A i)) ≤ F α A :=
   hF.map_le hT (Set.mem_univ A) (Set.mem_univ _)
 

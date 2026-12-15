@@ -106,9 +106,9 @@ theorem referenceReplacement_realDiagonalCenter_le (E : POVM d n)
       tensorMapId (tracePrepareMap (α := Fin d) (realDiagonalCenter ζ)) ρ) ≤
     traceNorm (tensorMapId (effectReadoutMap E.ops) ρ -
       tensorMapId (tracePrepareMap (α := Fin d) ζ) ρ) := by
-  have hT := effectReadoutMap_isKrausCPTP_of_POVM E
+  have hT := effectReadoutMap_isChannel_of_POVM E
   have hH : (tensorMapId (effectReadoutMap E.ops) ρ).IsHermitian := by
-    exact ((tensorMapIdLM_isKrausCPTP hT).map_posSemidef hρ).isHermitian
+    exact ((tensorMapIdLM_isChannel hT).map_posSemidef hρ).isHermitian
   rw [tensorMapId_tracePrepareMap_realDiagonalCenter ζ hρ.isHermitian]
   exact traceNorm_sub_hermitian_coordinateBlockPinch_le Prod.fst hH
     (coordinateBlockPinch_tensorMapId_effectReadoutMap E.ops ρ) _

@@ -3090,7 +3090,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{lemma}[Positivity and normalization of the readout]
     \label{lem:positive_effect_readout_channel}
     \lean{Matrix.effectReadoutMap_positive,Matrix.trace_effectReadoutMap_of_sum_eq_one,
-        Matrix.effectReadoutMap_isKrausCPTP_of_POVM}
+        Matrix.effectReadoutMap_isChannel_of_POVM}
     \leanok
     \uses{def:positive_effect_readout}
     The readout is positive for positive semidefinite effects and trace
@@ -3098,7 +3098,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     is a channel in rectangular Kraus form.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:naimark_kraus,thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving}
+    \uses{def:naimark_kraus, def:channel}
     Positivity follows by pairing each effect with a positive input.
     Trace preservation follows by summing the effects. For complete
     positivity, sum the operations that apply the Kraus square root of
@@ -4044,10 +4044,10 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[Action and composition of amplitude damping]
     \label{lem:qubit_amplitude_damping_action}
-    \lean{Matrix.amplitudeDamping_isKrausCPTP,Matrix.amplitudeDamping_apply,
+    \lean{Matrix.amplitudeDamping_isChannel,Matrix.amplitudeDamping_apply,
         Matrix.amplitudeDamping_comp,Matrix.amplitudeDamping_pow}
     \leanok
-    \uses{def:qubit_amplitude_damping,def:is_kraus_cptp}
+    \uses{def:qubit_amplitude_damping, def:channel}
     For $r,s\in[0,1]$ the map $\mathcal A_r$ is CPTP. Its action,
     composition, and finite powers satisfy
     \begin{align}
@@ -4541,7 +4541,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{lemma}[Channel property and exact output segment]
     \label{lem:binary_measure_prepare_output_segment}
     \lean{Matrix.binaryMeasurePrepare_apply,Matrix.trace_binaryMeasurePrepare,
-        Matrix.binaryMeasurePrepare_isKrausCPTP,Matrix.binaryMeasurePrepare_apply_density,
+        Matrix.binaryMeasurePrepare_isChannel,Matrix.binaryMeasurePrepare_apply_density,
         Matrix.image_binaryMeasurePrepare_densityMatrices}
     \leanok
     \uses{def:binary_measure_prepare}
@@ -4554,8 +4554,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     channel hypotheses.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:hermitian_state_expectation_interval,
-        thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving}
+    \uses{lem:hermitian_state_expectation_interval, def:channel}
     The trace sums the two weights. For either positive semidefinite
     effect $F$, its weight is the trace after applying the single Kraus
     operator $\sqrt F$, by cyclicity. Composing with trace-and-prepare
@@ -6853,7 +6852,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{lem:symmetric_transpose_depolarizing_choi}
     \lean{Matrix.choiMatrix_symmetricTransposeDepolarizing,
         Matrix.trace_symmetricTransposeDepolarizing,
-        Matrix.symmetricTransposeDepolarizing_isKrausCPTP}
+        Matrix.symmetricTransposeDepolarizing_isChannel}
     \leanok
     \uses{def:symmetric_transpose_depolarizing,def:choi_matrix_rect,thm:choi_rect_cp}
     With $F$ denoting swap, the normalized Choi matrix of $T_+$ is
@@ -6884,7 +6883,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.symmetricTransposeDepolarizing_tensor_apply,
         Matrix.symmetricTransposeDepolarizing_tensor_order,
         Matrix.parallelSymmetricTransposeDepolarizing_density_order,
-        Matrix.parallelSymmetricTransposeDepolarizing_isKrausCPTP}
+        Matrix.parallelSymmetricTransposeDepolarizing_isChannel}
     \leanok
     \uses{def:parallel_symmetric_transpose_depolarizing}
     For positive dimensions $a,b$, the product map $P$ is completely
@@ -7008,7 +7007,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proposition}[Channel property and exact contraction]
     \label{prop:antisymmetric_transpose_depolarizing_contraction}
     \lean{Matrix.trace_antisymmetricTransposeDepolarizing,
-        Matrix.antisymmetricTransposeDepolarizing_isKrausCPTP,
+        Matrix.antisymmetricTransposeDepolarizing_isChannel,
         Matrix.traceNorm_sub_antisymmetricTransposeDepolarizing,
         Matrix.traceNorm_sub_antisymmetricTransposeDepolarizing_pow,
         Matrix.traceMemoryCoefficient_antisymmetricTransposeDepolarizing_pow,
@@ -7130,8 +7129,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.transposeDepolarizing_apply,Matrix.trace_transposeDepolarizing,
         Matrix.transposeDepolarizing_upperEndpoint,Matrix.transposeDepolarizing_lowerEndpoint,
         Matrix.choiMatrix_transposeDepolarizing_sub_tracePrepare,
-        Matrix.transposeDepolarizing_isKrausCPTP_iff,
-        Matrix.transposeDepolarizing_isKrausCPTP_iff_mem_interval,
+        Matrix.transposeDepolarizing_isChannel_iff,
+        Matrix.transposeDepolarizing_isChannel_iff_mem_interval,
         Matrix.transposeDepolarizing_isGreatest_cp_minorant_trace}
     \leanok
     \uses{def:transpose_depolarizing_line,def:trace_prepare_map,
@@ -7144,11 +7143,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     The scalar matrix $(a-|t|)I$ attains the maximum.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:choi_matrix_trace_prepare,thm:choi_transpose_flip,
-        thm:choi_rect_cp,lem:matrix_trace_swap_kronecker,
-        prop:symmetric_transpose_depolarizing_no_cp_minorization,
-        thm:reduction_map_one_completely_copositive,lem:transpose_depolarizing_swap_trace,
-        thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving}
+    \uses{lem:choi_matrix_trace_prepare, thm:choi_transpose_flip, thm:choi_rect_cp, lem:matrix_trace_swap_kronecker, prop:symmetric_transpose_depolarizing_no_cp_minorization, thm:reduction_map_one_completely_copositive, lem:transpose_depolarizing_swap_trace, def:channel}
     Substituting each endpoint in the affine formula gives the
     corresponding Werner--Holevo map.
     The trace is preserved because $da+t=1$. The normalized Choi
@@ -7559,15 +7554,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     against every replacement state, so both constants are optimal.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{def:flip_operator,lem:qft_gates_unitary,thm:maximally_mixed_pos,
-        thm:maximally_mixed_trace,lem:choi_rect_linear,
-        lem:symmetric_transpose_depolarizing_choi,
-        prop:antisymmetric_transpose_depolarizing_contraction,
-        thm:source_branch_sum,lem:boundary_trace_norm_algebra,
-        thm:trace_norm_duality_any_index,thm:random_trace_duality,
-        lem:choi_matrix_trace_prepare,lem:matrix_trace_swap_kronecker,
-        thm:kraus_cp_tensor_id,thm:is_kraus_cptp_trace_map,
-        lem:is_kraus_cptp_map_pos}
+    \uses{def:flip_operator, lem:qft_gates_unitary, thm:maximally_mixed_pos, thm:maximally_mixed_trace, lem:choi_rect_linear, lem:symmetric_transpose_depolarizing_choi, prop:antisymmetric_transpose_depolarizing_contraction, thm:source_branch_sum, lem:boundary_trace_norm_algebra, thm:trace_norm_duality_any_index, thm:random_trace_duality, lem:choi_matrix_trace_prepare, lem:matrix_trace_swap_kronecker, thm:kraus_cp_tensor_id, def:channel, lem:is_kraus_cptp_map_pos}
     Substituting $T_\pm(X)=(\tr(X)I\pm X^{\mathsf T})/(d\pm1)$
     into the mixture cancels transposition. Thus the amplified differences
     from $R_{I/d}$ are $(1-p)$ and $p$ times the differences between the two
@@ -7809,7 +7796,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{lemma}[Basis measurement on a joint input]
     \label{lem:basis_measure_prepare_reference_blocks}
     \lean{Matrix.basisReferenceBlock_posSemidef,Matrix.sum_trace_basisReferenceBlock,
-        Matrix.tensorMapId_basisMeasurePrepare,Matrix.basisMeasurePrepare_isKrausCPTP,
+        Matrix.tensorMapId_basisMeasurePrepare,Matrix.basisMeasurePrepare_isChannel,
         Matrix.tensorMapId_basisMeasurePrepare_sub_replacement}
     \leanok
     \uses{def:basis_measure_prepare,def:tensor_map_id,def:trace_prepare_map}
@@ -7827,7 +7814,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     trace-preserving Kraus channel.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:choi_rect_cp,thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving}
+    \uses{thm:choi_rect_cp, def:channel}
     Each block is a principal submatrix. The diagonal block entries
     partition the full diagonal. Entrywise evaluation of
     $T_\sigma\otimes\operatorname{id}$ gives the first identity. A replacement
@@ -8087,7 +8074,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{theorem}[Exact noisy basis replacement radii]
     \label{thm:noisy_basis_exact_replacement_radii}
     \lean{Matrix.noisyBasisReadout,Matrix.noisyBasisReadout_eq_effectReadoutMap,
-        Matrix.isKrausCPTP_noisyBasisReadout,Matrix.traceMemoryCoefficient_smul_add_tracePrepareMap,
+        Matrix.isChannel_noisyBasisReadout,Matrix.traceMemoryCoefficient_smul_add_tracePrepareMap,
         Matrix.noisyBasisReadout_eq_smul_add_tracePrepareMap,Matrix.traceMemoryCoefficient_noisyBasisReadout,
         Matrix.isLeast_noisyBasisReadout_replacement_of_real_trace,
         Matrix.isLeast_noisyBasisReadout_density_replacement,
@@ -8182,9 +8169,9 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[Binary pinching as a quantum channel]
     \label{lem:trace_memory_binary_pinching_properties}
-    \lean{Matrix.binaryPinchMap_apply, Matrix.binaryPinchMap_isKrausCPTP,
+    \lean{Matrix.binaryPinchMap_apply, Matrix.binaryPinchMap_isChannel,
         Matrix.binaryPinchMap_fixes_projections, Matrix.binaryPinchMap_apply_one,
-        Matrix.qubitZDephasing_isKrausCPTP, Matrix.qubitXDephasing_isKrausCPTP}
+        Matrix.qubitZDephasing_isChannel, Matrix.qubitXDephasing_isChannel}
     \leanok
     \uses{def:trace_memory_binary_pinching}
     The binary pinching acts by $A\mapsto DAD+(I-D)A(I-D)$.
@@ -8295,7 +8282,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{proposition}[A unique fixed state without trace-memory decay]
     \label{prop:trace_memory_dephased_flip}
-    \lean{Matrix.qubitDephasedFlip_isKrausCPTP,
+    \lean{Matrix.qubitDephasedFlip_isChannel,
         Matrix.qubitDephasedFlip_apply,Matrix.qubitDephasedFlip_fixed_iff,
         Matrix.traceMemoryCoefficient_qubitDephasedFlip_pow}
     \leanok
@@ -8337,7 +8324,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{proposition}[Exact two-step replacement with a moving center]
     \label{prop:trace_memory_periodic_reset_flip}
-    \lean{Matrix.qubitResetFlip_isKrausCPTP,Matrix.qubitResetFlipState_mem_densityMatrices,
+    \lean{Matrix.qubitResetFlip_isChannel,Matrix.qubitResetFlipState_mem_densityMatrices,
         Matrix.qubitResetFlipState_stationary,Matrix.qubitResetFlip_two,
         Matrix.exists_qubitResetFlip_phase,Matrix.channelTimeWindow_qubitResetFlip_eq_tracePrepare,
         Matrix.channelPullbackWindow_qubitResetFlip_eq_tracePrepare,

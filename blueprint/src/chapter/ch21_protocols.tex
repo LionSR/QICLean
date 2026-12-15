@@ -84,15 +84,14 @@ an alphabet of $q$ letters at every site.
 
 \begin{lemma}[Conversions]
     \label{lem:protocols_conversion}
-    \lean{QuantumCircuit.IsAdaptiveProtocol.isKrausCPTP, QuantumCircuit.IsProtocol.isKrausCPTP,
+    \lean{QuantumCircuit.IsAdaptiveProtocol.isChannel, QuantumCircuit.IsProtocol.isChannel,
         QuantumCircuit.IsConversion.refl, QuantumCircuit.IsConversion.mono,
         QuantumCircuit.IsConversion.trans, QuantumCircuit.IsConversion.density,
         QuantumCircuit.IsConversion.adaptive, QuantumCircuit.IsAdaptiveConversion.refl,
         QuantumCircuit.IsAdaptiveConversion.mono, QuantumCircuit.IsAdaptiveConversion.trans,
         QuantumCircuit.IsAdaptiveConversion.density}
     \leanok
-    \uses{def:protocols_protocol, thm:protocols_comp, thm:circuits_tp,
-        lem:is_kraus_cptp_map_pos, thm:is_kraus_cptp_trace_map}
+    \uses{def:protocols_protocol, thm:protocols_comp, thm:circuits_tp, lem:is_kraus_cptp_map_pos, def:channel}
     The map of an adaptive protocol is completely positive and trace-preserving. Every matrix
     is converted into itself in depth $0$; a conversion in depth $T$ is one in every depth
     $T'\ge T$; converting $\rho$ into $\sigma$ in depth $T_1$ and $\sigma$ into $\tau$ in
@@ -167,7 +166,7 @@ measurement of an instrument followed by channels chosen by its outcome is a cha
 
 \begin{lemma}[Feedforward after an instrument]
     \label{lem:protocols_instrument_feedforward}
-    \lean{KrausFamily.IsTP.isKrausCPTP_sum_comp, KrausFamily.sum_comp_singleKrausMap_const}
+    \lean{KrausFamily.IsTP.isChannel_sum_comp, KrausFamily.sum_comp_singleKrausMap_const}
     \leanok
     \uses{def:kraus_family, def:mpdo_single_kraus_map}
     Let $(K_i)_i$ be a trace-preserving Kraus family, read as an instrument with outcome $i$,

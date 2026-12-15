@@ -260,7 +260,7 @@ private lemma petzOverlap_partialTraceRight_le_posDef [Nonempty n]
       ∑ p, w p * petzOverlap α (P p).1 (P p).2 := by
     simpa only [smul_eq_mul] using hJ
   have hσ_marg : (partialTraceRight σ).PosSemidef :=
-    partialTraceRightLM_isKrausCPTP.map_posSemidef hσ
+    partialTraceRightLM_isChannel.map_posSemidef hσ
   rw [havg1, havg2,
     petzOverlap_tensor_posDef α hρ.partialTraceRight.posSemidef
     hσ_marg hτ_pd hτ_tr] at hJ'
@@ -393,8 +393,8 @@ theorem petzOverlap_partialTraceRight_le_of_ker_le [Nonempty n]
       ∀ w : m → ℂ, partialTraceRight ρ *ᵥ w = 0 → partialTraceRight σ *ᵥ w = 0 :=
     fun _ hw ↦ partialTraceRight_ker_le hρ hsupp hw
   have hlhs_raw := tendsto_petzOverlap_add_smul_one hα
-    (partialTraceRightLM_isKrausCPTP.map_posSemidef hρ)
-    (partialTraceRightLM_isKrausCPTP.map_posSemidef hσ) hmarg_supp
+    (partialTraceRightLM_isChannel.map_posSemidef hρ)
+    (partialTraceRightLM_isChannel.map_posSemidef hσ) hmarg_supp
   have hscale : Tendsto (fun ε : ℝ ↦ (Fintype.card n : ℝ) * ε) (𝓝[>] 0) (𝓝[>] 0) := by
     refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
     · have h0 : Tendsto (fun ε : ℝ ↦ (Fintype.card n : ℝ) * ε) (𝓝 (0 : ℝ))
@@ -464,25 +464,14 @@ positive semidefinite `ρ, σ` with `ker ρ ⊆ ker σ`,
 Wolf, Theorem "Monotonicity of quasi-relative entropies", Equation (8.35),
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 480–486. -/
 theorem petzOverlap_map_le_of_ker_le [Nonempty m] {α : ℝ} (hα : α ∈ Set.Icc (-1 : ℝ) 0)
-    {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsKrausCPTP T)
+    {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsChannel T)
     {ρ σ : Matrix m m ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
     (hsupp : ∀ v : m → ℂ, ρ *ᵥ v = 0 → σ *ᵥ v = 0) :
     petzOverlap α (T ρ) (T σ) ≤ petzOverlap α ρ σ := by
   rcases hα.2.eq_or_lt with rfl | hαlt
   · rw [petzOverlap_zero (hT.map_posSemidef hρ) (hT.map_posSemidef hσ),
-      petzOverlap_zero hρ hσ]
-    obtain ⟨r, K, hK, hnorm⟩ := hT
-    have htr : (T σ).trace = σ.trace := by
-      rw [hK σ, trace_sum]
-      calc ∑ i, (K i * σ * (K i)ᴴ).trace
-          = ∑ i, ((K i)ᴴ * K i * σ).trace := by
-            refine Finset.sum_congr rfl fun i _ ↦ ?_
-            rw [trace_mul_cycle, Matrix.mul_assoc]
-        _ = ((∑ i, (K i)ᴴ * K i) * σ).trace := by
-            rw [Finset.sum_mul, trace_sum]
-        _ = σ.trace := by rw [hnorm, Matrix.one_mul]
-    rw [htr]
-  obtain ⟨r, K, hK, hnorm⟩ := hT
+      petzOverlap_zero hρ hσ, hT.tp]
+  obtain ⟨r, K, hK, hnorm⟩ := hT.exists_kraus_normalized
   let V := stinespringV K
   have hV : Vᴴ * V = 1 := by rw [stinespringV_conjTranspose_mul, hnorm]
   have hr : Nonempty (Fin r) := by
@@ -517,7 +506,7 @@ matrices `ρ, σ` with `ker ρ ⊆ ker σ`, a rectangular CPTP map `T`, and
 Wolf, Theorem "Monotonicity of quasi-relative entropies", Equation (8.35),
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 480–486. -/
 theorem petzOverlap_data_processing_nonpos {α : ℝ} (hα : α ∈ Set.Icc (-1 : ℝ) 0)
-    {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsKrausCPTP T)
+    {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsChannel T)
     {ρ σ : Matrix m m ℂ} (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1)
     (hσ : σ.PosSemidef) (_hσtr : σ.trace = 1)
     (hsupp : ∀ v : m → ℂ, ρ *ᵥ v = 0 → σ *ᵥ v = 0) :
@@ -530,7 +519,7 @@ theorem petzOverlap_data_processing_nonpos {α : ℝ} (hα : α ∈ Set.Icc (-1 
 `Re tr[T(A)^(1 + s) T(B)^(-s)] ≤ Re tr[A^(1 + s) B^(-s)]`. -/
 theorem re_trace_rpow_one_add_mul_rpow_neg_map_le
     {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1)
-    {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsKrausCPTP T)
+    {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsChannel T)
     {A B : Matrix m m ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
     (hsupp : ∀ v : m → ℂ, B *ᵥ v = 0 → A *ᵥ v = 0) :
     (T A ^ (1 + s) * T B ^ (-s)).trace.re ≤ (A ^ (1 + s) * B ^ (-s)).trace.re := by
@@ -601,7 +590,8 @@ theorem re_trace_posPart_le_rpow_mul_rpow_neg {A B : Matrix m m ℂ}
       map_add' := fun X Y ↦ by simp only [Matrix.mul_add, Matrix.add_mul, Finset.sum_add_distrib]
       map_smul' := fun c X ↦ by
         simp only [Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum, RingHom.id_apply] }
-  have hT_cptp : IsKrausCPTP T := by
+  have hT_cptp : IsChannel T := by
+    rw [isChannel_iff_exists_kraus_normalized]
     refine ⟨Fintype.card m, K, fun _ ↦ rfl, ?_⟩
     have hK_sq : ∀ k, (K k)ᴴ * K k = K k := fun k ↦ by
       simp only [K, conjTranspose_mul, conjTranspose_conjTranspose, conjTranspose_single,

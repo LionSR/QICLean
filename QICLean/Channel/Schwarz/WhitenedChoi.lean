@@ -377,7 +377,7 @@ theorem supportedMarginalWhitenedState_frobenius_sq_le_operatorSchmidtRank
     exact_mod_cast hp i
   have hmap := supportedMarginalMap_diagonal ρ p hp
   have hcontraction := weightedHilbertSchmidtMap_isHilbertSchmidtContraction
-    (supportedMarginalMap_isKrausCPTP ρ p hρ hp hA) hdiag hB hmap
+    (supportedMarginalMap_isChannel ρ p hρ hp hA) hdiag hB hmap
   rw [supportedMarginalWhitenedState_eq_rectangularChoi ρ p _ hp]
   calc
     ‖rectangularChoi

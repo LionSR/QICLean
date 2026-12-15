@@ -2,7 +2,7 @@
 
 \begin{theorem}[Data processing on the first tensor factor]
     \label{thm:mutual_information_data_processing_left}
-    \lean{IsKrausCPTP.mutualInformation_tensorMapId_le}
+    \lean{IsChannel.mutualInformation_tensorMapId_le}
     \leanok
     Let $\rho_{AB}$ be a bipartite density operator and let $\Phi_A$ be a
     trace-preserving completely positive map whose input and output matrix
@@ -38,7 +38,7 @@
 
 \begin{theorem}[Data processing on the second tensor factor]
     \label{thm:mutual_information_data_processing_right}
-    \lean{IsKrausCPTP.mutualInformation_idTensorMap_le}
+    \lean{IsChannel.mutualInformation_idTensorMap_le}
     \leanok
     \uses{def:id_tensor_map}
     Let $\rho_{AB}$ be a bipartite density operator and let $\Psi_B$ be a
@@ -55,7 +55,7 @@
 
 \begin{theorem}[Data processing for bipartite mutual information]
     \label{thm:mutual_information_data_processing}
-    \lean{IsKrausCPTP.mutualInformation_tensorMapBoth_le}
+    \lean{IsChannel.mutualInformation_tensorMapBoth_le}
     \leanok
     \uses{def:tensor_map_both}
     Let $\rho_{AB}$ be a bipartite density operator and let $\Phi_A$ and

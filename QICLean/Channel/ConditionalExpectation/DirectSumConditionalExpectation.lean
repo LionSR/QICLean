@@ -194,11 +194,11 @@ theorem coordinateDirectSumConditionalExpectation_offDiagonal
     Matrix.blockDiagonal'_apply_ne _ _ _ hkl]
 
 /-- Positivity and trace preservation of the coordinate direct-sum expectation. -/
-theorem coordinateDirectSumConditionalExpectation_isKrausCPTP
+theorem coordinateDirectSumConditionalExpectation_isChannel
     (hm : ∀ k, 0 < m k) :
-    IsKrausCPTP (coordinateDirectSumConditionalExpectation (m := m) (d := d)) := by
+    IsChannel (coordinateDirectSumConditionalExpectation (m := m) (d := d)) := by
   let (k : κ) : NeZero (m k) := ⟨Nat.ne_of_gt (hm k)⟩
-  apply isKrausCPTP_of_isKrausCP_trace_preserving
+  constructor
   · exact isKrausDirectSumMap_piMap _ fun k ↦
       rightFactorConditionalExpectation_isCPMap
   · intro A
@@ -208,7 +208,7 @@ theorem coordinateDirectSumConditionalExpectation_isKrausCPTP
     intro B
     apply Finset.sum_congr rfl
     intro k _
-    exact rightFactorConditionalExpectation_isKrausCPTP.trace_map (B k)
+    exact rightFactorConditionalExpectation_isChannel.tp (B k)
 
 /-- The coordinate direct-sum expectation takes values in the coordinate
 right-factor star subalgebra. -/
@@ -275,7 +275,7 @@ theorem coordinateDirectSumConditionalExpectation_isConditionalExpectation
       (coordinateDirectSumConditionalExpectation (m := m) (d := d))
       (coordinateRightFactorStarSubalgebra (m := m) (d := d)) where
   positive :=
-    (coordinateDirectSumConditionalExpectation_isKrausCPTP hm).isKrausCP.isPositiveMap
+    (coordinateDirectSumConditionalExpectation_isChannel hm).cp.isPositiveMap
   idempotent := coordinateDirectSumConditionalExpectation_idempotent hm
   unital := coordinateDirectSumConditionalExpectation_unital hm
   range_subset := coordinateDirectSumConditionalExpectation_range_subset
@@ -286,13 +286,13 @@ theorem coordinateDirectSumConditionalExpectation_isConditionalExpectation
 
 /-- The coordinate direct-sum map is simultaneously CPTP and a conditional
 expectation onto `⊕ k, (1_{mₖ} ⊗ M_{dₖ}(ℂ))`. -/
-theorem coordinateDirectSumConditionalExpectation_isKrausCPTP_and_isConditionalExpectation
+theorem coordinateDirectSumConditionalExpectation_isChannel_and_isConditionalExpectation
     (hm : ∀ k, 0 < m k) :
-    IsKrausCPTP (coordinateDirectSumConditionalExpectation (m := m) (d := d)) ∧
+    IsChannel (coordinateDirectSumConditionalExpectation (m := m) (d := d)) ∧
       Kraus.IsConditionalExpectation
         (coordinateDirectSumConditionalExpectation (m := m) (d := d))
         (coordinateRightFactorStarSubalgebra (m := m) (d := d)) :=
-  ⟨coordinateDirectSumConditionalExpectation_isKrausCPTP hm,
+  ⟨coordinateDirectSumConditionalExpectation_isChannel hm,
     coordinateDirectSumConditionalExpectation_isConditionalExpectation hm⟩
 
 end Matrix
@@ -339,7 +339,7 @@ theorem exists_krausCPTP_conditionalExpectation
     {n : Type*} [Fintype n] [DecidableEq n]
     (S : StarSubalgebra ℂ (Matrix n n ℂ)) :
     ∃ E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ,
-      IsKrausCPTP E ∧ Kraus.IsConditionalExpectation E S := by
+      IsChannel E ∧ Kraus.IsConditionalExpectation E S := by
   classical
   obtain ⟨K, d, m, e, U, hU, hd, hm, hBlock⟩ :=
     S.exists_unitary_conj_blockDiagonal_iff
@@ -347,14 +347,14 @@ theorem exists_krausCPTP_conditionalExpectation
   let E₀ := Matrix.coordinateDirectSumConditionalExpectation (m := m) (d := d)
   let E := Φ.symm.toLinearMap ∘ₗ E₀ ∘ₗ Φ.toLinearMap
   obtain ⟨hE₀CPTP, hE₀⟩ :=
-    Matrix.coordinateDirectSumConditionalExpectation_isKrausCPTP_and_isConditionalExpectation
+    Matrix.coordinateDirectSumConditionalExpectation_isChannel_and_isConditionalExpectation
       hm
-  have hΦCPTP : IsKrausCPTP Φ.toLinearMap :=
-    Matrix.unitaryReindexLinearEquiv_toLinearMap_isKrausCPTP e U hU
-  have hΦsymmCPTP : IsKrausCPTP Φ.symm.toLinearMap :=
-    Matrix.unitaryReindexLinearEquiv_symm_toLinearMap_isKrausCPTP e U hU
-  have hECPTP : IsKrausCPTP E :=
-    isKrausCPTP_comp (isKrausCPTP_comp hΦCPTP hE₀CPTP) hΦsymmCPTP
+  have hΦCPTP : IsChannel Φ.toLinearMap :=
+    Matrix.unitaryReindexLinearEquiv_toLinearMap_isChannel e U hU
+  have hΦsymmCPTP : IsChannel Φ.symm.toLinearMap :=
+    Matrix.unitaryReindexLinearEquiv_symm_toLinearMap_isChannel e U hU
+  have hECPTP : IsChannel E :=
+    isChannel_comp (isChannel_comp hΦCPTP hE₀CPTP) hΦsymmCPTP
   have hSymmConj (A : Matrix ((k : Fin K) × (Fin (m k) × Fin (d k)))
       ((k : Fin K) × (Fin (m k) × Fin (d k))) ℂ) :
       star U * Φ.symm A * U = Matrix.reindex e e A := by
@@ -369,7 +369,7 @@ theorem exists_krausCPTP_conditionalExpectation
   let hE₀' : Kraus.IsConditionalExpectation E₀
       (Matrix.coordinateRightFactorStarSubalgebra (m := m) (d := d)) := hE₀
   exact {
-    positive := hECPTP.isKrausCP.isPositiveMap
+    positive := hECPTP.cp.isPositiveMap
     idempotent := by
       intro A
       change Φ.symm (E₀ (Φ (Φ.symm (E₀ (Φ A))))) = Φ.symm (E₀ (Φ A))

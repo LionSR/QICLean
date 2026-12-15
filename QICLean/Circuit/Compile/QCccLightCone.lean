@@ -757,7 +757,7 @@ theorem IsOneRoundConversion.exists_isQCccBlock_of_depth_zero
     have hinner : @inner ℂ _ _ v v = 1 := by rw [inner_self_eq_norm_sq_to_K, hv]; norm_num
     simpa only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Pi.star_apply, mul_comm]
       using hinner
-  have htp := hΦ.isQCccProtocol.isKrausCPTP.trace_map ρ
+  have htp := hΦ.isQCccProtocol.isChannel.tp ρ
   rw [hΦ_eq, Matrix.trace_smul, htr_vec ψ hψ, htr_vec φ hφ, smul_eq_mul, mul_one] at htp
   rw [hΦ_eq, htp, one_smul]
 
@@ -852,7 +852,7 @@ theorem exists_isQCccBlock_depth_zero_reset {S : Type} [Fintype S] [DecidableEq 
     simp only [Φ, LinearMap.comp_apply, Circuit.map_done, LinearMap.id_apply, ρ', hc_eq, map_smul]
     rw [map_qcccTrace_unit_single Γ cfg0]
   have hscalar : (∑ p : cLocc.Index, ρ' (m p) (m p)) = ρ.trace := by
-    have htp := hΦ.isQCccProtocol.isKrausCPTP.trace_map ρ
+    have htp := hΦ.isQCccProtocol.isChannel.tp ρ
     rw [hΦ_smul, Matrix.trace_smul, Matrix.trace_single_eq_same, smul_eq_mul, mul_one] at htp
     exact htp
   rw [hΦ_smul, hscalar, piKronecker_single_zero]

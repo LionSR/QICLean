@@ -78,7 +78,7 @@ theorem exists_cp_extension_of_operatorSystem_directSum_starSubalgebra_range
       IsCPMapDirectSum T' ∧ (∀ A, T' A ∈ B) ∧ ∀ x : ↥S, T' x.val = T x := by
   obtain ⟨F, hFcp, hFext⟩ := exists_cp_extension_of_operatorSystem_directSum hS hT
   obtain ⟨E, hEcptp, hE⟩ := B.exists_krausCPTP_conditionalExpectation
-  refine ⟨E ∘ₗ F, hFcp.comp_isCPMap hEcptp.isKrausCP, ?_, ?_⟩
+  refine ⟨E ∘ₗ F, hFcp.comp_isCPMap hEcptp.cp, ?_, ?_⟩
   · exact fun A ↦ hE.range_subset (F A)
   · intro x
     rw [LinearMap.comp_apply, hFext x]

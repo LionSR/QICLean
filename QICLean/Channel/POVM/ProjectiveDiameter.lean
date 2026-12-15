@@ -283,8 +283,8 @@ theorem positiveMapProjectiveDiameter_effectReadoutMap_ne_top_iff_of_sum_eq_one
     exact (hz hi).trans (hz hj).symm
 
 /-- The diagonal readout associated to a normalized POVM is a rectangular quantum channel. -/
-theorem effectReadoutMap_isKrausCPTP_of_POVM (E : POVM d n) :
-    IsKrausCPTP (effectReadoutMap E.ops) := by
+theorem effectReadoutMap_isChannel_of_POVM (E : POVM d n) :
+    IsChannel (effectReadoutMap E.ops) := by
   let P (i : Fin n) := diagonal (Pi.single i (1 : ℂ))
   let S (i : Fin n) : Mat d →ₗ[ℂ] Mat n := tracePrepareMap (P i)
   have heq : effectReadoutMap E.ops =
@@ -297,7 +297,7 @@ theorem effectReadoutMap_isKrausCPTP_of_POVM (E : POVM d n) :
     · subst k
       simp [Pi.single_apply]
     · simp [diagonal_apply_ne _ hjk]
-  apply isKrausCPTP_of_isKrausCP_trace_preserving
+  constructor
   · rw [heq]
     exact isCPMap_sum_comp_singleKrausMap E.naimarkKraus S fun i ↦
       tracePrepareMap_isCPMap (P i) (coordinate_probe_posSemidef i)

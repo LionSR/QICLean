@@ -441,7 +441,7 @@ $N$ in asymptotic phase equivalence.
     \lean{QuantumCircuit.IsQCccBlock.mono, QuantumCircuit.IsQCccBlock.isAdaptiveProtocol,
         QuantumCircuit.IsQCccBlock.isQCccProtocol, QuantumCircuit.IsQCccProtocol.mono,
         QuantumCircuit.IsQCccProtocol.comp, QuantumCircuit.IsQCccProtocol.isAdaptiveProtocol,
-        QuantumCircuit.IsQCccProtocol.isKrausCPTP,
+        QuantumCircuit.IsQCccProtocol.isChannel,
         QuantumCircuit.IsQCccProtocol.traceNorm_map_le}
     \leanok
     \uses{def:qccc_protocol, lem:qccc_sequential_locc, def:protocols_protocol,
@@ -1405,14 +1405,14 @@ $N$ in asymptotic phase equivalence.
     \label{lem:qccc_locc_no_info_gain_and_properties}
     \lean{QuantumCircuit.Qubit.hadamard_conjTranspose, QuantumCircuit.Qubit.hadamard_mul_self,
         QuantumCircuit.star_mulVec_dotProduct, QuantumCircuit.conjTranspose_mul_self_eq_smul_one,
-        QuantumCircuit.singleKrausMap_vecMulVec, QuantumCircuit.isKrausCPTP_vecMulVec_diag,
-        QuantumCircuit.eq_zero_of_sum_isKrausCPTP_vecMulVec_diag,
+        QuantumCircuit.singleKrausMap_vecMulVec, QuantumCircuit.isChannel_vecMulVec_diag,
+        QuantumCircuit.eq_zero_of_sum_isChannel_vecMulVec_diag,
         QuantumCircuit.dotProduct_eq_zero_of_disjoint_support,
         QuantumCircuit.vecMulVec_productVector, QuantumCircuit.star_productVector_dotProduct,
         QuantumCircuit.placeSingleSite_mulVec_productVector,
         QuantumCircuit.isometry_mulVec_norm, QuantumCircuit.exists_kraus_apply_pos,
         QuantumCircuit.star_invSqrt_smul_dotProduct,
-        QuantumCircuit.IsSiteProductLOCC.isKrausCPTP, QuantumCircuit.IsSiteProductLOCC.comp,
+        QuantumCircuit.IsSiteProductLOCC.isChannel, QuantumCircuit.IsSiteProductLOCC.comp,
         QuantumCircuit.OutputsAt.of_smul, QuantumCircuit.tail_kraus_is_scaled_isometry,
         QuantumCircuit.exists_pos_scaled_isometry_of_tp, QuantumCircuit.invSqrt_scaled_isometry}
     \leanok

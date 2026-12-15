@@ -54,13 +54,15 @@ theorem flaggedOperations_blocks
   constructor <;> ext i j <;>
     simp [flaggedOperations, flagBlock, preparationMap]
 
+omit [DecidableEq α] in
 /-- Flagging two completely positive operations is trace preserving if the two
 outcome traces add up to the input trace. -/
-theorem flaggedOperations_isKrausCPTP
+theorem flaggedOperations_isChannel
     {S F : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsCPMap S)
     (hF : IsCPMap F) (htr : ∀ X, (S X).trace + (F X).trace = X.trace) :
-    IsKrausCPTP (flaggedOperations S F) := by
-  apply isKrausCPTP_of_isKrausCP_trace_preserving
+    IsChannel (flaggedOperations S F) := by
+  classical
+  constructor
   · exact ((preparationMap_isCPMap _ (flagProjector_posSemidef 1)).comp hS).add
       ((preparationMap_isCPMap _ (flagProjector_posSemidef 0)).comp hF)
   · intro X
@@ -86,12 +88,12 @@ private theorem trace_defect_kraus_add
 
 /-- In equal dimensions the failure block is the single-Kraus operation of
 Wolf Eq. (8.97), with Kraus operator the positive square root of the defect. -/
-theorem flaggedDefectSquare_isKrausCPTP
+theorem flaggedDefectSquare_isChannel
     {S : Matrix α α ℂ →ₗ[ℂ] Matrix α α ℂ} (hS : IsCPMap S)
     (hle : traceAdjointMap S 1 ≤ 1) :
-    IsKrausCPTP (flaggedOperations S
+    IsChannel (flaggedOperations S
       (singleKrausMap (CFC.sqrt (1 - traceAdjointMap S 1)))) :=
-  flaggedOperations_isKrausCPTP hS (singleKrausMap_isCPMap _)
+  flaggedOperations_isChannel hS (singleKrausMap_isCPMap _)
     (trace_defect_kraus_add S hle)
 
 /-- A failure outcome in a rectangular operation has the same trace as the
@@ -108,9 +110,9 @@ theorem flaggedDefectCompletion_spec
     {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsCPMap S)
     (hle : traceAdjointMap S 1 ≤ 1)
     {τ : Matrix β β ℂ} (hτ : τ.PosSemidef) (hτtr : τ.trace = 1) :
-    IsKrausCPTP (flaggedDefectCompletion S τ) ∧
+    IsChannel (flaggedDefectCompletion S τ) ∧
       ∀ X, flagBlock 1 (flaggedDefectCompletion S τ X) = S X := by
-  refine ⟨flaggedOperations_isKrausCPTP hS
+  refine ⟨flaggedOperations_isChannel hS
     ((tracePrepareMap_isCPMap τ hτ).comp (singleKrausMap_isCPMap _)) ?_,
     fun X => (flaggedOperations_blocks S _ X).1⟩
   intro X
@@ -139,9 +141,9 @@ theorem flaggedChannel_square_of_isCPMap
     (hE : traceAdjointMap T 1 ≠ 0) :
     let c : ℝ := ‖traceAdjointMap T 1‖⁻¹
     let S := (c : ℂ) • T
-    IsKrausCPTP (flaggedOperations S
+    IsChannel (flaggedOperations S
       (singleKrausMap (CFC.sqrt (1 - traceAdjointMap S 1)))) :=
-  flaggedDefectSquare_isKrausCPTP (hT.smul_nonneg (inv_nonneg.mpr (norm_nonneg _)))
+  flaggedDefectSquare_isChannel (hT.smul_nonneg (inv_nonneg.mpr (norm_nonneg _)))
     (norm_inv_smul_trace_effect_le_one hT hE)
 
 /-- Wolf Eq. (8.97) for rectangular maps: every specified transformation with
@@ -152,7 +154,7 @@ theorem exists_flaggedChannel_of_isCPMap
     (hE : traceAdjointMap T 1 ≠ 0)
     {τ : Matrix β β ℂ} (hτ : τ.PosSemidef) (hτtr : τ.trace = 1) :
     ∃ (U : Matrix α α ℂ →ₗ[ℂ] Matrix (β × Fin 2) (β × Fin 2) ℂ),
-      IsKrausCPTP U ∧ ∀ (X : Matrix α α ℂ) (Y : Matrix β β ℂ) (r : ℝ),
+      IsChannel U ∧ ∀ (X : Matrix α α ℂ) (Y : Matrix β β ℂ) (r : ℝ),
         0 < r → T X = (r : ℂ) • Y → Y.trace = 1 →
         let p : ℝ := ‖traceAdjointMap T 1‖⁻¹ * r
         0 < p ∧ flagBlock 1 (U X) = (p : ℂ) • Y ∧
@@ -179,7 +181,7 @@ theorem exists_flaggedChannel_of_isCPMap_family
     (hr : ∀ i, 0 < r i) (hXY : ∀ i, T (X i) = (r i : ℂ) • Y i)
     (hYpsd : ∀ i, (Y i).PosSemidef) (hY : ∀ i, (Y i).trace = 1) :
     ∃ (U : Matrix α α ℂ →ₗ[ℂ] Matrix (β × Fin 2) (β × Fin 2) ℂ),
-      IsKrausCPTP U ∧ ∀ i,
+      IsChannel U ∧ ∀ i,
         let p : ℝ := ‖traceAdjointMap T 1‖⁻¹ * r i
         0 < p ∧ flagBlock 1 (U (X i)) = (p : ℂ) • Y i ∧
           (flagBlock 1 (U (X i))).trace = (p : ℂ) := by

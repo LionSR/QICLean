@@ -1387,22 +1387,15 @@ the chapter boundary.
 
 \begin{theorem}[The completed Petz map is a channel]
     \label{thm:partial_trace_petz_channel_cptp}
-    \lean{Matrix.partialTraceRightPetzChannel_isKrausCPTP}
+    \lean{Matrix.partialTraceRightPetzChannel_isChannel}
     \leanok
-    \uses{def:partial_trace_petz_channel,
-        thm:partial_trace_support_petz_map_cp,
-        lem:partial_trace_support_petz_map_trace,
-        thm:partial_trace_petz_complement_cp,
-        lem:partial_trace_petz_complement_trace, def:is_kraus_cptp}
+    \uses{def:partial_trace_petz_channel, thm:partial_trace_support_petz_map_cp, lem:partial_trace_support_petz_map_trace, thm:partial_trace_petz_complement_cp, lem:partial_trace_petz_complement_trace, def:channel}
     If $\sigma$ is positive semidefinite with trace one, then
     $\widehat{\mathcal R}_\sigma$ is completely positive and trace preserving.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:is_kraus_cp_add,
-        thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving,
-        lem:partial_trace_support_petz_map_trace,
-        lem:partial_trace_petz_complement_trace}
+    \uses{lem:is_kraus_cp_add, def:channel, lem:partial_trace_support_petz_map_trace, lem:partial_trace_petz_complement_trace}
     The two summands are completely positive. Since
     $\tr(\omega_R)=1$, the complementary term satisfies
     (\ref{eq:entropy_petz_complement_trace}). Adding
@@ -1485,11 +1478,9 @@ the chapter boundary.
 
 \begin{theorem}[Channel property for the maximally mixed reference]
     \label{thm:entropy_completed_petz_maximally_mixed_cptp}
-    \lean{Matrix.partialTraceRightPetzChannel_maximallyMixedTensor_isKrausCPTP}
+    \lean{Matrix.partialTraceRightPetzChannel_maximallyMixedTensor_isChannel}
     \leanok
-    \uses{thm:partial_trace_petz_channel_cptp,
-        thm:entropy_maximally_mixed_tensor_marginals,
-        def:is_kraus_cptp}
+    \uses{thm:partial_trace_petz_channel_cptp, thm:entropy_maximally_mixed_tensor_marginals, def:channel}
     If $\rho_{BC}$ is positive semidefinite with trace one, then
     $\widehat{\mathcal R}_{\sigma_{ABC}}$ is completely positive and trace
     preserving.

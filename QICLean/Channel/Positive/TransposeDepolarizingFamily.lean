@@ -192,8 +192,8 @@ private theorem transposeDepolarizing_cp_scalar_minorant [NeZero d]
 
 /-- Complete positivity holds precisely when the isotropic part dominates
 the absolute transpose weight. -/
-theorem transposeDepolarizing_isKrausCPTP_iff (hd : 2 ≤ d) (t : ℝ) :
-    IsKrausCPTP (transposeDepolarizing d t) ↔ |t| ≤ a t := by
+theorem transposeDepolarizing_isChannel_iff (hd : 2 ≤ d) (t : ℝ) :
+    IsChannel (transposeDepolarizing d t) ↔ |t| ≤ a t := by
   let : NeZero d := ⟨by omega⟩
   have hzero : tracePrepareMap (α := Fin d) (0 : Mat) = 0 := by
     ext X i j
@@ -201,7 +201,7 @@ theorem transposeDepolarizing_isKrausCPTP_iff (hd : 2 ≤ d) (t : ℝ) :
   constructor
   · intro h
     have hCP : IsCPMap (transposeDepolarizing d t - tracePrepareMap (0 : Mat)) := by
-      simpa [hzero] using h.isKrausCP
+      simpa [hzero] using h.cp
     obtain ⟨hp, hm⟩ := transposeDepolarizing_cp_trace_caps hd t 0 hCP
     simp only [trace_zero, Complex.zero_re] at hp hm
     have hdR : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
@@ -210,19 +210,19 @@ theorem transposeDepolarizing_isKrausCPTP_iff (hd : 2 ≤ d) (t : ℝ) :
     · linarith only [nonneg_of_mul_nonneg_right hp hdR]
     · linarith only [nonneg_of_mul_nonneg_right hm hdR]
   · intro h
-    apply isKrausCPTP_of_isKrausCP_trace_preserving _ (trace_transposeDepolarizing t)
+    refine ⟨?_, trace_transposeDepolarizing t⟩
     have hCP := transposeDepolarizing_cp_scalar_minorant (d := d) t 0 (sub_nonneg.mpr h)
     simpa [hzero] using hCP
 
 /-- The allowed parameter interval in the usual affine coordinates. -/
-theorem transposeDepolarizing_isKrausCPTP_iff_mem_interval (hd : 2 ≤ d) (t : ℝ) :
-    IsKrausCPTP (transposeDepolarizing d t) ↔
+theorem transposeDepolarizing_isChannel_iff_mem_interval (hd : 2 ≤ d) (t : ℝ) :
+    IsChannel (transposeDepolarizing d t) ↔
       t ∈ Set.Icc (-(1 / ((d : ℝ) - 1))) (1 / ((d : ℝ) + 1)) := by
   have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have h0 : (0 : ℝ) < d := by linarith
   have hm : (0 : ℝ) < d - 1 := by linarith
   have hp : (0 : ℝ) < d + 1 := by linarith
-  rw [transposeDepolarizing_isKrausCPTP_iff hd, abs_le, Set.mem_Icc,
+  rw [transposeDepolarizing_isChannel_iff hd, abs_le, Set.mem_Icc,
     ← neg_div ((d : ℝ) - 1) (1 : ℝ), div_le_iff₀ hm, le_div_iff₀ hp]
   constructor
   · rintro ⟨hl, hu⟩
@@ -328,7 +328,7 @@ theorem stateMinorizationMass_transposeDepolarizing (hd : 2 ≤ d) (t : ℝ) (ht
   have hτ : (maximallyMixedOn : Mat) ∈ densityMatrices d :=
     ⟨maximallyMixedOn_posSemidef, maximallyMixedOn_trace⟩
   let T := transposeDepolarizing d t
-  have hT := (transposeDepolarizing_isKrausCPTP_iff hd t).2 ht
+  have hT := (transposeDepolarizing_isChannel_iff hd t).2 ht
   have hLT : (Complex.ofReal L • (1 : Mat)) ∈ stateMinorants T :=
     mem_stateMinorants_iff_le_density_outputs.2
       ⟨PosSemidef.one.smul (Complex.zero_le_real.mpr hL),
@@ -337,7 +337,7 @@ theorem stateMinorizationMass_transposeDepolarizing (hd : 2 ≤ d) (t : ℝ) (ht
   rw [trace_smul, trace_one, Fintype.card_fin, smul_eq_mul, Complex.re_ofReal_mul,
     Complex.natCast_re, mul_comm] at hlo
   apply le_antisymm _ hlo
-  obtain ⟨B, hB, htr⟩ := exists_stateMinorant_trace_eq_mass hT.isKrausCP.isPositiveMap
+  obtain ⟨B, hB, htr⟩ := exists_stateMinorant_trace_eq_mass hT.cp.isPositiveMap
     (trace_transposeDepolarizing t) hτ
   obtain ⟨_, hB⟩ := mem_stateMinorants_iff_le_density_outputs.1 hB
   have hdiag (j : Fin d) : (B j j).re ≤ L := by

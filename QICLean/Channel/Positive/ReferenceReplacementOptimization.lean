@@ -88,17 +88,17 @@ theorem jointReplacementError_le_add_traceNorm_sub
   exact traceNorm_add_le _ _
 
 private theorem traceNorm_tensorMapId_channel (T : Mat a →ₗ[ℂ] Mat b)
-    (hT : IsKrausCPTP T) {ρ : Joint a k} (hρ : ρ.PosSemidef) (ht : ρ.trace = 1) :
+    (hT : IsChannel T) {ρ : Joint a k} (hρ : ρ.PosSemidef) (ht : ρ.trace = 1) :
     traceNorm (tensorMapId T ρ) = 1 := by
-  have hL : IsKrausCPTP (tensorMapIdLM (δ := Fin k) T) := tensorMapIdLM_isKrausCPTP hT
+  have hL : IsChannel (tensorMapIdLM (δ := Fin k) T) := tensorMapIdLM_isChannel hT
   exact (traceNorm_eq_re_trace_of_posSemidef (hL.map_posSemidef hρ)).trans
-    (by rw [hL.trace_map, ht, Complex.one_re])
+    (by rw [hL.tp, ht, Complex.one_re])
 
 /-- For a channel all joint replacement errors lie between the norm of
 the center minus one and the norm of the center plus one. Neither
 positivity nor normalization of the center is assumed. -/
 theorem jointReplacementError_bounds (T : Mat a →ₗ[ℂ] Mat b)
-    (hT : IsKrausCPTP T) (ζ : Mat b) {ρ : Joint a k}
+    (hT : IsChannel T) (ζ : Mat b) {ρ : Joint a k}
     (hρ : ρ.PosSemidef) (ht : ρ.trace = 1) :
     traceNorm ζ - 1 ≤ jointReplacementError T ζ ρ ∧
       jointReplacementError T ζ ρ ≤ 1 + traceNorm ζ := by
@@ -160,7 +160,7 @@ private theorem finiteReferenceReplacementErrors_nonempty (ha : 0 < a)
   exact ⟨_, 1, P ⊗ₖ R, hP.1.kronecker hR.1, by rw [trace_kronecker, hP.2, hR.2, one_mul], rfl⟩
 
 private theorem finiteReferenceReplacementErrors_bddAbove
-    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsKrausCPTP T) (ζ : Mat b) :
+    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsChannel T) (ζ : Mat b) :
     BddAbove (finiteReferenceReplacementErrors T ζ) := by
   refine ⟨1 + traceNorm ζ, ?_⟩
   rintro x ⟨k, ρ, hρ, ht, rfl⟩
@@ -168,14 +168,14 @@ private theorem finiteReferenceReplacementErrors_bddAbove
 
 /-- The supremum bounds every finite-reference error. -/
 theorem jointReplacementError_le_finiteReferenceReplacementRadius
-    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsKrausCPTP T) (ζ : Mat b) {ρ : Joint a k}
+    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsChannel T) (ζ : Mat b) {ρ : Joint a k}
     (hρ : ρ.PosSemidef) (ht : ρ.trace = 1) :
     jointReplacementError T ζ ρ ≤ finiteReferenceReplacementRadius T ζ :=
   le_csSup (finiteReferenceReplacementErrors_bddAbove T hT ζ) ⟨k, ρ, hρ, ht, rfl⟩
 
 /-- The radius is exactly the least uniform bound on joint density inputs. -/
 theorem finiteReferenceReplacementRadius_le_iff (ha : 0 < a)
-    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsKrausCPTP T) (ζ : Mat b) (C : ℝ) :
+    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsChannel T) (ζ : Mat b) (C : ℝ) :
     finiteReferenceReplacementRadius T ζ ≤ C ↔
       ∀ (k : ℕ) (ρ : Joint a k), ρ.PosSemidef → ρ.trace = 1 → jointReplacementError T ζ ρ ≤ C := by
   constructor
@@ -189,7 +189,7 @@ theorem finiteReferenceReplacementRadius_le_iff (ha : 0 < a)
 /-- The worst-case reference-assisted objective is coercive in the
 center's trace norm and finite everywhere. -/
 theorem finiteReferenceReplacementRadius_bounds (ha : 0 < a)
-    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsKrausCPTP T) (ζ : Mat b) :
+    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsChannel T) (ζ : Mat b) :
     traceNorm ζ - 1 ≤ finiteReferenceReplacementRadius T ζ ∧
       finiteReferenceReplacementRadius T ζ ≤ 1 + traceNorm ζ := by
   obtain ⟨x, ⟨k, ρ, hρ, ht, rfl⟩⟩ := finiteReferenceReplacementErrors_nonempty ha T ζ
@@ -201,7 +201,7 @@ theorem finiteReferenceReplacementRadius_bounds (ha : 0 < a)
 /-- The reference-assisted objective is one-Lipschitz in the center's
 trace norm, with arbitrary positive input dimension. -/
 theorem abs_finiteReferenceReplacementRadius_sub_le (ha : 0 < a)
-    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsKrausCPTP T) (ζ η : Mat b) :
+    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsChannel T) (ζ η : Mat b) :
     |finiteReferenceReplacementRadius T ζ - finiteReferenceReplacementRadius T η| ≤
       traceNorm (ζ - η) := by
   have h (A B : Mat b) :
@@ -221,7 +221,7 @@ theorem abs_finiteReferenceReplacementRadius_sub_le (ha : 0 < a)
 /-- Taking the supremum over finite references preserves convexity in
 the center. -/
 theorem finiteReferenceReplacementRadius_convexOn (ha : 0 < a)
-    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsKrausCPTP T) :
+    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsChannel T) :
     ConvexOn ℝ univ (finiteReferenceReplacementRadius T) := by
   refine ⟨convex_univ, ?_⟩
   intro ζ _ η _ s t hs ht hst
@@ -241,7 +241,7 @@ theorem finiteReferenceReplacementRadius_convexOn (ha : 0 < a)
 topology; the Frobenius Lipschitz bound is the square root of the output
 dimension. -/
 theorem lipschitzWith_finiteReferenceReplacementRadius (ha : 0 < a)
-    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsKrausCPTP T) :
+    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsChannel T) :
     LipschitzWith ⟨Real.sqrt b, Real.sqrt_nonneg _⟩ (finiteReferenceReplacementRadius T) := by
   apply LipschitzWith.of_dist_le_mul
   intro ζ η
@@ -251,7 +251,7 @@ theorem lipschitzWith_finiteReferenceReplacementRadius (ha : 0 < a)
 
 /-- The sublevel sets of the replacement objective are compact and convex. -/
 theorem finiteReferenceReplacementRadius_sublevel (ha : 0 < a)
-    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsKrausCPTP T) (C : ℝ) :
+    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsChannel T) (C : ℝ) :
     IsCompact {ζ : Mat b | finiteReferenceReplacementRadius T ζ ≤ C} ∧
       Convex ℝ {ζ : Mat b | finiteReferenceReplacementRadius T ζ ≤ C} := by
   let : ProperSpace (Mat b) := FiniteDimensional.proper_rclike ℂ _
@@ -272,7 +272,7 @@ theorem finiteReferenceReplacementRadius_sublevel (ha : 0 < a)
 /-- Every nonempty closed center class has a minimizer for the
 finite-reference replacement objective, even if the class is unbounded. -/
 theorem exists_isMinOn_finiteReferenceReplacementRadius (ha : 0 < a)
-    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsKrausCPTP T)
+    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsChannel T)
     {K : Set (Mat b)} (hK : IsClosed K) (hne : K.Nonempty) :
     ∃ ζ ∈ K, IsMinOn (finiteReferenceReplacementRadius T) K ζ := by
   obtain ⟨η, hη⟩ := hne
@@ -292,7 +292,7 @@ theorem exists_isMinOn_finiteReferenceReplacementRadius (ha : 0 < a)
 /-- In particular, when the output dimension is nonzero, a density
 matrix attains the best reference-assisted replacement error. -/
 theorem exists_density_isMinOn_finiteReferenceReplacementRadius (ha : 0 < a) (hb : 0 < b)
-    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsKrausCPTP T) :
+    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsChannel T) :
     ∃ ζ ∈ densityMatrices b,
       IsMinOn (finiteReferenceReplacementRadius T) (densityMatrices b) ζ :=
   exists_isMinOn_finiteReferenceReplacementRadius ha T hT
@@ -300,7 +300,7 @@ theorem exists_density_isMinOn_finiteReferenceReplacementRadius (ha : 0 < a) (hb
 
 /-- An optimal arbitrary complex center exists without a trace constraint. -/
 theorem exists_isMin_finiteReferenceReplacementRadius (ha : 0 < a)
-    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsKrausCPTP T) :
+    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsChannel T) :
     ∃ ζ : Mat b, ∀ η : Mat b,
       finiteReferenceReplacementRadius T ζ ≤ finiteReferenceReplacementRadius T η := by
   obtain ⟨ζ, _, hζ⟩ := exists_isMinOn_finiteReferenceReplacementRadius ha T hT
@@ -310,7 +310,7 @@ theorem exists_isMin_finiteReferenceReplacementRadius (ha : 0 < a)
 /-- A best center also exists at every prescribed real trace when the
 output dimension is nonzero. The center is not required to be positive. -/
 theorem exists_trace_isMinOn_finiteReferenceReplacementRadius (ha : 0 < a) (hb : 0 < b)
-    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsKrausCPTP T) (t : ℝ) :
+    (T : Mat a →ₗ[ℂ] Mat b) (hT : IsChannel T) (t : ℝ) :
     ∃ ζ : Mat b, ζ.trace = (t : ℂ) ∧ ∀ η : Mat b, η.trace = (t : ℂ) →
       finiteReferenceReplacementRadius T ζ ≤ finiteReferenceReplacementRadius T η := by
   let K : Set (Mat b) := {ζ | ζ.trace = (t : ℂ)}
@@ -328,8 +328,8 @@ In particular the center Lipschitz coefficient one can be attained. -/
 theorem finiteReferenceReplacementRadius_tracePrepareMap (ha : 0 < a)
     (σ ζ : Mat b) (hσ : σ ∈ densityMatrices b) :
     finiteReferenceReplacementRadius (tracePrepareMap (α := Fin a) σ) ζ = traceNorm (σ - ζ) := by
-  have hT : IsKrausCPTP (tracePrepareMap (α := Fin a) σ) :=
-    tracePrepareMap_isKrausCPTP σ hσ.1 hσ.2
+  have hT : IsChannel (tracePrepareMap (α := Fin a) σ) :=
+    tracePrepareMap_isChannel σ hσ.1 hσ.2
   obtain ⟨x, ⟨k, ρ, hρ, ht, rfl⟩⟩ :=
     finiteReferenceReplacementErrors_nonempty ha (tracePrepareMap (α := Fin a) σ) ζ
   apply le_antisymm

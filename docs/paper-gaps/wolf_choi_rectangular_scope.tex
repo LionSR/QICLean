@@ -185,20 +185,19 @@ The former square-only definition \leanid{ChoiJamiolkowski.choiMatrix} and bridg
 favor of \leanid{ChoiRectangular.choiMatrix} (along with the former square-only
 correspondence and compression wrappers).
 
+The former square-only predicates \leanid{IsCPMap} and \leanid{IsChannel} have
+been generalized to rectangular maps $\MN{d}\to\MN{d'}$ alongside
+\leanid{IsTracePreservingMap}, and the former rectangular duplicates
+\leanid{IsKrausCP} and \leanid{IsKrausCPTP} have been retired.
+
 The following declarations remain square-only. They are specializations of
 rectangular or dimension-generic results, not independent scope gaps.
 \begin{itemize}
-    \item \leanid{IsTracePreservingMap} is now rectangular (for maps
-        $\MN{d}\to\MN{d'}$), while \leanid{IsChannel} remains stated for
-        endomorphisms of one matrix algebra and \leanid{IsKrausCPTP}
-        represents rectangular complete positivity together with trace
-        preservation.
-
     \item \leanid{Channel.hasKrausRankLE_choiRank_of_cptp} and
         \leanid{kraus_transition_unitary_of_hs_orthonormal} have no
-        rectangular counterparts. The first uses the square-only
-        \leanid{IsChannel} structure. The second is a square linear-algebraic
-        core lemma with square-only call sites.
+        rectangular counterparts. The first specializes \leanid{IsChannel} to
+        endomorphisms of one matrix algebra. The second is a square
+        linear-algebraic core lemma with square-only call sites.
 \end{itemize}
 
 \section{Conclusion}

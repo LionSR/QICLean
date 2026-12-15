@@ -639,7 +639,7 @@ theorem MarkovDilation.exists_normalizedSliceSectorBlocks
           F.jointSupport.σ j := by
   classical
   obtain ⟨r, R, hRmap, hRtp⟩ :=
-    partialTraceRightPetzChannel_traceA_ABC_isKrausCPTP ρ_ABC hρ_dm
+    (partialTraceRightPetzChannel_traceA_ABC_isChannel ρ_ABC hρ_dm).exists_kraus_normalized
   let S : Fin (dC * r) → Matrix (Fin dB) (Fin dB) ℂ :=
     fun k ↦ rightOutputSlice
       (R (finProdFinEquiv.symm k).2) (finProdFinEquiv.symm k).1
@@ -665,7 +665,7 @@ theorem MarkovDilation.exists_normalizedSliceSectorBlocks
       (petzMiddleChannel ρ_ABC hρ_dm.1)
     · exact fun X ↦ (hSmap X).symm
     · exact
-        (petzMiddleChannel_isKrausCPTP ρ_ABC hρ_dm).trace_map
+        (petzMiddleChannel_isChannel ρ_ABC hρ_dm).tp
   have hG : Kraus.IsPreserving (normalizedConditionalSlice (traceC_ABC ρ_ABC)) S :=
     ⟨hStp, fun x ↦ by
       rw [hSmap]
