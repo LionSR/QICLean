@@ -14,4 +14,3 @@ import QICLean.Channel.FixedPoint.Algebra.BlockForm
 import QICLean.Channel.FixedPoint.Algebra.ChoiEffros
 import QICLean.Channel.FixedPoint.Algebra.ConditionalExpectation
 import QICLean.Channel.FixedPoint.Algebra.FullRankFixedPointAlgebra
-import QICLean.Channel.FixedPoint.Algebra.WedderburnDecomp

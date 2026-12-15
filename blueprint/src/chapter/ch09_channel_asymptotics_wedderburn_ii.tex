@@ -421,99 +421,16 @@ equals the block algebra $\bigoplus_k\Id_{m_k}\otimes\MN{d_k}$.
     the blocks $(B_k)_k$. Hence $A=T\in S$.
 \end{proof}
 
-\begin{theorem}[Fixed-point algebra is semisimple]%
-    \label{thm:fixedPointAlgebra_isSemisimpleRing}
-    \lean{Kraus.fixedPointAlgebra_isSemisimpleRing}
-    \leanok
-    \uses{thm:adjointFixedPointsStarSubalgebra}
-    The adjoint-fixed-point $*$-subalgebra of a trace-preserving Kraus map
-    on $\MN{D}$ is a semisimple ring.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:adjointFixedPointsStarSubalgebra}
-    The subalgebra is finite-dimensional as a subalgebra of $\MN{D}$, hence
-    Artinian. Following~\cite[Theorem~6.14]{Wolf2012Quantum}, it suffices to
-    show that the Jacobson radical $J$ vanishes. If $x\in J$, then
-    $x^*x\in J$ by left-ideal closure. The radical of an Artinian ring is
-    nilpotent, so $x^*x$ is nilpotent. A self-adjoint nilpotent matrix
-    satisfies
-    $\lVert x^*x\rVert^{2^k}=\lVert(x^*x)^{2^k}\rVert=0$, hence
-    $x^*x=0$, and the $C^*$-identity gives $x=0$.
-\end{proof}
-
-\begin{theorem}[Abstract Wedderburn--Artin decomposition]%
-    \label{thm:fixedPointAlgebra_wedderburnArtin}
-    \lean{Kraus.fixedPointAlgebra_wedderburnArtin}
-    \leanok
-    \uses{thm:fixedPointAlgebra_isSemisimpleRing}
-    There exist $n\in\N$ and dimensions $d_1,\ldots,d_n\geq1$ such that
-    the adjoint-fixed-point $*$-subalgebra is $\C$-algebra isomorphic to
-    $\prod_{k=1}^{n}\MN{d_k}$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:fixedPointAlgebra_isSemisimpleRing}
-    Combine semisimplicity
-    (Theorem~\ref{thm:fixedPointAlgebra_isSemisimpleRing}) with the
-    Wedderburn--Artin structure theorem for finite-dimensional semisimple
-    algebras over an algebraically closed field.
-\end{proof}
-
-\begin{theorem}[Wedderburn--Artin decomposition of the unital fixed-point algebra]%
-    \label{thm:fixedPointsStarSubalgebra_exists_algEquiv_pi_matrix}
-    \lean{Kraus.fixedPointsStarSubalgebra_exists_algEquiv_pi_matrix}
-    \leanok
-    \uses{thm:starSubalgebra_wedderburnArtin, thm:fixedPointsStarSubalgebra}
-    Let $E$ be a unital Kraus map on $\MN{D}$ whose adjoint map $E^*$ has a
-    positive definite fixed point $\rho>0$. There exist $n\in\N$ and
-    dimensions $d_1,\ldots,d_n\geq1$ such that the fixed-point
-    $*$-subalgebra is $\C$-algebra isomorphic to
-    $\Fix(E)\cong\prod_{k=1}^{n}\MN{d_k}$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:starSubalgebra_wedderburnArtin, thm:fixedPointsStarSubalgebra}
-    By Theorem~\ref{thm:fixedPointsStarSubalgebra}, the fixed-point set
-    $\Fix(E)$ is a $*$-subalgebra of $\MN{D}$. Applying
-    Theorem~\ref{thm:starSubalgebra_wedderburnArtin} gives the asserted
-    product decomposition with each block size $d_k\geq1$.
-\end{proof}
-
-\begin{theorem}[Fixed-point algebra decomposition with multiplicities]%
-    \label{thm:adjointFixedPoints_wedderburnDecomp}
-    \lean{Kraus.adjointFixedPoints_wedderburnDecomp}
-    \leanok
-    \uses{thm:fixedPointAlgebra_wedderburnArtin}
-    There exist integers $n$, block sizes $d_1,\ldots,d_n\geq1$,
-    multiplicities $m_1,\ldots,m_n\geq1$, and a $\C$-algebra isomorphism
-    from the adjoint-fixed-point $*$-subalgebra to
-    $\prod_{k=1}^{n}\MN{d_k}$ such that
-    $\sum_{k=1}^{n}d_km_k\leq D$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:fixedPointAlgebra_wedderburnArtin}
-    Apply the abstract Wedderburn decomposition
-    (Theorem~\ref{thm:fixedPointAlgebra_wedderburnArtin}). Since the
-    adjoint-fixed-point algebra is realized as a subalgebra of $\MN{D}$,
-    this realization also yields multiplicities $m_k$ and the bound
-    $\sum_kd_km_k\leq D$.
-\end{proof}
-
 \begin{remark}[Block form of the fixed-point algebra]
-    Wolf's block form identifies the adjoint-fixed-point algebra, up to a
-    unitary change of basis, with
-    $0\oplus\bigoplus_k\MN{d_k}\otimes\Id_{m_k}$, together with the
-    density-block form $\MN{d_k}\otimes\rho_k$.
-    Theorem~\ref{thm:adjointFixedPoints_wedderburnDecomp} gives the product
-    decomposition, multiplicities, and dimension bound from this block
-    form; the unitary conjugation identity itself, in the unital case, is
-    Theorem~\ref{thm:adjointFixedPoints_block_form}.
+    By Theorem~\ref{thm:starSubalgebra_wedderburnArtin}, every finite-dimensional
+    $*$-subalgebra of $\MN{D}$---in particular the fixed-point $*$-subalgebras of
+    Theorems~\ref{thm:fixedPointsStarSubalgebra}
+    and~\ref{thm:adjointFixedPointsStarSubalgebra}---is $\C$-algebra isomorphic to a
+    finite product $\prod_k\MN{d_k}$. Wolf's unitary block form identifies the
+    adjoint-fixed-point algebra, up to a unitary change of basis, with
+    $0\oplus\bigoplus_k\MN{d_k}\otimes\Id_{m_k}$, together with the density-block form
+    $\MN{d_k}\otimes\rho_k$; the unitary conjugation identity itself, in the unital case,
+    is Theorem~\ref{thm:adjointFixedPoints_block_form}.
 \end{remark}
 
 \begin{theorem}[Unitary block form of the Heisenberg-picture fixed points]%
