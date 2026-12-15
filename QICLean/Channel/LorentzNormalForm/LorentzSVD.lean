@@ -278,7 +278,8 @@ private theorem lorentz_singular_gram_reduction {A : Matrix (Fin 4) (Fin 4) ℝ}
     simp only [Matrix.nonDiagonalGramBlock, Matrix.of_apply, Matrix.cons_val_zero, zero_add]
     have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
     nlinarith only [h2]
-  have hu₀q : Wolf.minkowskiQuadratic u₀ = 1 := by rw [wolf_minkowskiQuadratic_eq]; exact hu₀
+  have hu₀q : Wolf.minkowskiQuadratic u₀ = 1 := by
+    rw [minkowskiQuadratic_eq_minkowskiForm_self]; exact hu₀
   have hu₀_pos : 0 < u₀ 0 := mul_pos (Real.sqrt_pos.mpr (by norm_num)) hr0_0_pos
   let B : Matrix (Fin 4) (Fin 4) ℝ := lorentzBoost u₀
   have hB : IsSpecialOrthochronousLorentz B :=
@@ -580,8 +581,7 @@ theorem exists_lorentz_transfer_normal_form_of_isChannel {T : QubitMap} (hT : Is
   obtain ⟨L, hLdet, hLM, hL00, hcases⟩ :=
     Matrix.exists_lorentz_gram_normal_form_of_cone_nonneg
       (pauliTransferMatrixReal_gram_cone_nonneg hPos)
-  have hL : IsSpecialOrthochronousLorentz L :=
-    isSpecialOrthochronousLorentz_iff_matrix.mpr ⟨hLdet, hLM, hL00⟩
+  have hL : IsSpecialOrthochronousLorentz L := ⟨hLdet, hLM, hL00⟩
   have hLinv : IsSpecialOrthochronousLorentz L⁻¹ := hL.inv
   have hRe0 : InFutureCone (pauliTransferMatrixReal T *ᵥ Pi.single 0 1) := by
     have hHerm : ∀ M : QubitMatrix, M.IsHermitian → (T M).IsHermitian :=
@@ -597,10 +597,9 @@ theorem exists_lorentz_transfer_normal_form_of_isChannel {T : QubitMap} (hT : Is
       InFutureCone ((L⁻¹ * pauliTransferMatrixReal T)ᵀ *ᵥ v) := by
     intro v hv
     have hLv : InFutureCone ((L⁻¹)ᵀ *ᵥ v) := by
-      have hLinvT : IsSpecialOrthochronousLorentz (L⁻¹)ᵀ := by
-        rw [isSpecialOrthochronousLorentz_iff_matrix]
-        refine ⟨by rw [Matrix.det_transpose, hLinv.1], ?_, hLinv.2.2⟩
-        simpa [wolf_minkowskiMetric_eq] using hLinv.transpose_mul_metric_mul
+      have hLinvT : IsSpecialOrthochronousLorentz (L⁻¹)ᵀ :=
+        ⟨by rw [Matrix.det_transpose, hLinv.1], by simpa using hLinv.transpose_mul_metric_mul,
+          hLinv.2.2⟩
       obtain ⟨X, hX⟩ := exists_sl2_spinorMatrix_eq hLinvT
       rw [← hX]
       exact (spinorMatrix_mem_futureCone_iff X v).mpr hv

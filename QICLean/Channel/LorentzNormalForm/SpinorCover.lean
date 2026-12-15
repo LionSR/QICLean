@@ -59,11 +59,6 @@ namespace Wolf
 
 /-! ### The special orthochronous Lorentz group `SO⁺(1,3)` -/
 
-
-@[simp] theorem minkowskiMetric_transpose : minkowskiMetricᵀ = minkowskiMetric := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
-
 theorem IsSpecialOrthochronousLorentz.transpose_mul_metric_mul
     {L : Matrix (Fin 4) (Fin 4) ℝ} (h : IsSpecialOrthochronousLorentz L) :
     Lᵀ * minkowskiMetric * L = minkowskiMetric := by
@@ -127,10 +122,7 @@ theorem IsSpecialOrthochronousLorentz.inv {L : Matrix (Fin 4) (Fin 4) ℝ}
     rw [hcancelt, hcancelt] at h2
     exact h2
   · rw [hLinv]
-    simp only [minkowskiMetric, Fin.isValue, Matrix.mul_apply, Matrix.diagonal_apply,
-      reduceIte, Matrix.transpose_apply, ite_mul, one_mul, zero_mul, sum_ite_eq,
-      mem_univ, mul_ite, mul_one, mul_neg, mul_zero, sum_ite_eq']
-    exact h00
+    simpa [minkowskiMetric, Matrix.mul_apply, Matrix.diagonal_apply] using h00
 
 /-- The time-row Minkowski norm identity from `L η Lᵀ = η`. -/
 theorem row_norm_of_lorentz {L : Matrix (Fin 4) (Fin 4) ℝ}
@@ -221,9 +213,9 @@ theorem mem_specialOrthochronousLorentzGroup_iff {L : Matrix (Fin 4) (Fin 4) ℝ
   Iff.rfl
 
 instance : Group specialOrthochronousLorentzGroup where
-  inv := fun L ↦ ⟨L.1⁻¹, L.2.inv⟩
-  inv_mul_cancel L := Subtype.ext (Matrix.nonsing_inv_mul L.1 (by
-    rw [L.2.1]; exact isUnit_one))
+  inv := fun L ↦ ⟨L.val⁻¹, L.property.inv⟩
+  inv_mul_cancel L := Subtype.ext (Matrix.nonsing_inv_mul L.val (by
+    rw [L.property.1]; exact isUnit_one))
 
 /-- The spinor map as a bundled homomorphism from `SL(2,ℂ)` onto the special
 orthochronous Lorentz group `SO⁺(1,3)` of Wolf, Equation (2.42). -/
@@ -331,7 +323,8 @@ theorem exists_so3_block_of_fixes_time {L : Matrix (Fin 4) (Fin 4) ℝ}
     rw [Matrix.row_apply, h]
     cases j using Fin.cases with
     | zero => simp [minkowskiMetric]
-    | succ j => simp [minkowskiMetric, (Ne.symm (Fin.succ_ne_zero _))]
+    | succ j =>
+      simp [minkowskiMetric, Matrix.diagonal_apply_ne _ (Ne.symm (Fin.succ_ne_zero _))]
   have h00 : L 0 0 = 1 := by
     have h := congrFun hcol 0
     rwa [Matrix.col_apply, Pi.single_eq_same] at h
@@ -352,7 +345,7 @@ theorem exists_so3_block_of_fixes_time {L : Matrix (Fin 4) (Fin 4) ℝ}
       rw [transpose_mul_metric_mul_apply] at h
       rw [hrs i, zero_mul, zero_sub] at h
       have hη : minkowskiMetric i.succ j.succ = if i = j then -1 else 0 := by
-        simp [minkowskiMetric, Matrix.diagonal_apply, Fin.succ_inj]
+        fin_cases i <;> fin_cases j <;> simp [minkowskiMetric]
       rw [hη] at h
       have hR : ((L.submatrix Fin.succ Fin.succ)ᵀ * L.submatrix Fin.succ Fin.succ) i j =
           L 1 i.succ * L 1 j.succ + L 2 i.succ * L 2 j.succ + L 3 i.succ * L 3 j.succ := by
@@ -399,7 +392,7 @@ def su2ToSL2 (U : Matrix (Fin 2) (Fin 2) ℂ)
 
 @[simp] theorem su2ToSL2_coe (U : Matrix (Fin 2) (Fin 2) ℂ)
     (hU : U ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ) :
-    (su2ToSL2 U hU).1 = U := rfl
+    (su2ToSL2 U hU).val = U := rfl
 
 /-- The spinor matrix entries of a special unitary, in terms of `U` itself. -/
 theorem spinorMatrix_su2ToSL2_apply (U : Matrix (Fin 2) (Fin 2) ℂ)
@@ -577,7 +570,7 @@ theorem pauliMatrixOfMinkowski_mul_self (u : MinkowskiSpace) :
       Matrix.cons_val', Matrix.empty_val', Matrix.cons_val_fin_one, Fin.isValue,
       Fin.mk_zero, Fin.mk_one, Fin.reduceEq, ite_true, ite_false,
       minkowskiQuadratic, Complex.ofReal_sub, Complex.ofReal_pow] <;>
-    ring_nf <;> try (simp only [Complex.I_sq]); ring_nf
+    ring_nf <;> simp only [Complex.I_sq] <;> ring_nf
 
 /-- The anticommutator of two Pauli coordinate matrices, expressed through
 the spatial dot product.  A polynomial identity. -/
@@ -594,7 +587,7 @@ theorem pauliMatrixOfMinkowski_anticomm (u x : MinkowskiSpace) :
       Matrix.cons_val', Matrix.empty_val', Matrix.cons_val_fin_one, Fin.isValue,
       Fin.mk_zero, Fin.mk_one, Fin.reduceEq, ite_true, ite_false,
       spatialDot_eq, Complex.ofReal_mul, Complex.ofReal_add] <;>
-    ring_nf <;> try (simp only [Complex.I_sq]); ring_nf
+    ring_nf <;> simp only [Complex.I_sq] <;> ring_nf
 
 /-- The closed-form boost spinor `P = (M(u) + I)/√(2(1+u₀))`: the positive
 determinant-one square root of `M(u)` for `u` on the unit hyperboloid with
@@ -661,7 +654,7 @@ noncomputable def boostSpinorSL2 (u : MinkowskiSpace) (hu : minkowskiQuadratic u
 
 @[simp] theorem boostSpinorSL2_coe (u : MinkowskiSpace) (hu : minkowskiQuadratic u = 1)
     (hu0 : 0 < u 0) :
-    (boostSpinorSL2 u hu hu0).1 = boostSpinor u := rfl
+    (boostSpinorSL2 u hu hu0).val = boostSpinor u := rfl
 
 /-- The boost spinor squares to `M(u)`: `P_u² = u·σ`. -/
 theorem boostSpinor_sq (u : MinkowskiSpace) (hu : minkowskiQuadratic u = 1)
@@ -911,7 +904,7 @@ Wolf's spinor map of Equation (2.42) is an epimorphism onto the special
 orthochronous Lorentz group. -/
 theorem spinorCoverHom_surjective : Function.Surjective spinorCoverHom := by
   intro L
-  obtain ⟨X, hX⟩ := exists_sl2_spinorMatrix_eq L.2
+  obtain ⟨X, hX⟩ := exists_sl2_spinorMatrix_eq L.property
   exact ⟨X, Subtype.ext hX⟩
 
 /-- The fibres of the spinor cover have exactly two points: together with

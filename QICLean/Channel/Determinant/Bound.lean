@@ -42,9 +42,6 @@ variable {d : ℕ}
 
 section WolfStatements
 
-local notation "MatrixAlg" => ChannelDeterminant.Internal.MatrixAlg
-local notation "MatrixEnd" => ChannelDeterminant.Internal.MatrixEnd
-
 variable {T : MatrixEnd d}
 
 private theorem trace_zero_hermitian_eq_smul_density_sub_density [NeZero d]
@@ -111,7 +108,7 @@ private theorem positiveTracePreserving_bounded_orbit_of_trace_zero_hermitian [N
     induction n with
     | zero =>
         intro ρ hρ
-        simpa only [pow_zero, Module.End.one_apply, mem_densityMatrices] using hρ
+        simpa only [pow_zero, one_apply_eq_self, mem_densityMatrices] using hρ
     | succ n ih =>
         intro ρ hρ
         rw [pow_succ']
@@ -206,7 +203,7 @@ theorem IsPositiveMap.eigenvalue_norm_le_one_of_tracePreserving [NeZero d]
     have hz_pow : ∀ n : ℕ, (T ^ n) z = μ ^ n • z := by
       intro n
       induction n with
-      | zero => simp only [pow_zero, Module.End.one_apply, one_smul]
+      | zero => simp only [pow_zero, one_apply_eq_self, one_smul]
       | succ n ih =>
           rw [pow_succ']
           change T ((T ^ n) z) = μ ^ (n + 1) • z
@@ -251,7 +248,7 @@ most `1`. -/
 lemma norm_prod_le_one_of_forall_mem'
     (s : Multiset ℂ) (hs : ∀ μ ∈ s, ‖μ‖ ≤ 1) :
     ‖s.prod‖ ≤ 1 := by
-  rw [← coe_nnnorm, Multiset.nnnorm_prod, ← NNReal.coe_one, NNReal.coe_le_coe]
+  rw [← coe_nnNorm, Multiset.nnNorm_prod, ← NNReal.coe_one, NNReal.coe_le_coe]
   refine (Multiset.prod_le_pow_card _ 1 fun _ h ↦ ?_).trans_eq (one_pow _)
   obtain ⟨μ, hμ, rfl⟩ := Multiset.mem_map.mp h
   exact_mod_cast hs μ hμ

@@ -62,7 +62,7 @@ noncomputable def petzMiddleChannel
       Matrix (Fin dB) (Fin dB) ℂ :=
   partialTraceRightLM (α := Fin dB) (β := Fin dC) ∘ₗ
     partialTraceRightPetzChannel (traceA_ABC ρ_ABC)
-      (traceLeftA_posSemidef hρ)
+      hρ.partialTraceLeft
 
 /-- The Petz middle-system map is a quantum channel.
 

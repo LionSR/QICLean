@@ -32,7 +32,7 @@ has component $d^{-1/2}X_{a,p}$ at $(a,p)$.
 
 ## Main results
 
-* `ChoiJamiolkowski.nPositiveAmpliation_rankOne_eq_rightCompression`: the
+* `ChoiJamiolkowski.tensorMapIdLM_rankOne_eq_rightCompression`: the
   ampliation of the associated rank-one matrix is exactly that compression.
 * `ChoiJamiolkowski.rightTensorMatrix_mul_choiMatrix_mul_conjTranspose_rectangular`: the
   same compression is the sandwich by the right tensor factor.
@@ -583,10 +583,10 @@ theorem hasSchmidtRankLE_iff_exists_rank_le_compressedOmegaVector [NeZero D]
 /-- For the vector `compressedOmegaVector X`, the `k`-fold ampliation of the
 rank-one matrix $|\psi\rangle\langle\psi|$ by `T` is the right-factor Choi
 compression by `X`. -/
-theorem nPositiveAmpliation_rankOne_eq_rightCompression
+theorem tensorMapIdLM_rankOne_eq_rightCompression
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
     (X : Matrix (Fin d) (Fin k) ℂ) :
-    nPositiveAmpliation k T
+    Matrix.tensorMapIdLM (δ := Fin k) T
         (Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))) =
       rightCompression T X := by
   classical
@@ -613,7 +613,7 @@ theorem nPositiveAmpliation_rankOne_eq_rightCompression
             simp [MaximallyEntangled.omegaSlice_eq_single, c, Matrix.smul_single,
               smul_eq_mul]
   calc
-    nPositiveAmpliation k T
+    Matrix.tensorMapIdLM (δ := Fin k) T
         (Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X)))
         (i, p) (j, q)
         = T (Matrix.of fun a b =>
@@ -647,7 +647,7 @@ theorem isNPositiveMap_iff_forall_rightCompression_posSemidef [NeZero d]
       ∀ X : Matrix (Fin d) (Fin k) ℂ, (rightCompression T X).PosSemidef := by
   constructor
   · intro hT X
-    rw [← nPositiveAmpliation_rankOne_eq_rightCompression (T := T) (X := X)]
+    rw [← tensorMapIdLM_rankOne_eq_rightCompression (T := T) (X := X)]
     exact (isNPositiveMap_iff_forall_ampliation_rank_one_posSemidef k T).mp hT
       (compressedOmegaVector X)
   · intro hX
@@ -665,7 +665,7 @@ theorem isNPositiveMap_iff_forall_rightCompression_posSemidef [NeZero d]
       simp only [compressedOmegaVector, X]
       field_simp [hsqrt_ne]
     rw [← hvec]
-    rw [nPositiveAmpliation_rankOne_eq_rightCompression]
+    rw [tensorMapIdLM_rankOne_eq_rightCompression]
     exact hX X
 
 /-- Converse Schmidt-rank test for Wolf's Choi criterion. If all vectors of

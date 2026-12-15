@@ -52,8 +52,6 @@ section HilbertSchmidt
 
 section WolfStatements
 
-local notation "MatrixEnd" => ChannelDeterminant.Internal.MatrixEnd
-
 variable {T : MatrixEnd d}
 
 /-! ### Auxiliary lemmas for the forward direction of Wolf Theorem 6.1(2) -/
@@ -259,8 +257,6 @@ quantum channel, Heisenberg dual, Kadison-Schwarz, multiplicative domain
 -/
 
 section WolfStatements
-
-local notation "MatrixEnd" => ChannelDeterminant.Internal.MatrixEnd
 
 variable {T : MatrixEnd d}
 

@@ -1400,10 +1400,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 
 \begin{theorem}[Future-cone Gram positivity and Lorentz frame assembly]
     \label{thm:lorentz_frame_and_cone_positivity}
-    \lean{Wolf.wolf_minkowskiMetric_eq, Wolf.wolf_minkowskiBilinear_eq,
-        Wolf.wolf_minkowskiQuadratic_eq,
-        Wolf.isSpecialOrthochronousLorentz_iff_matrix,
-        Wolf.lorentz_conj_metric_isSpecialOrthochronousLorentz,
+    \lean{Wolf.lorentz_conj_metric_isSpecialOrthochronousLorentz,
         Wolf.lorentzFlipYZ, Wolf.lorentzFlipYZ_isSpecialOrthochronousLorentz,
         Wolf.lorentzFlipXY, Wolf.lorentzFlipXY_isSpecialOrthochronousLorentz,
         Wolf.lorentzZBoost, Wolf.lorentzZBoost_isSpecialOrthochronousLorentz,
@@ -1565,12 +1562,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         Wolf.trace_pauliMatrices_mul_pauliMatrices,
         Wolf.pauliMatrixOfMinkowski,
         Wolf.pauliMatrixOfMinkowski_isHermitian,
-        Wolf.minkowskiQuadratic, Wolf.minkowskiBilinear,
-        Wolf.minkowskiMetric,
-        Wolf.minkowskiQuadratic_eq_bilinear_self,
-        Wolf.minkowskiBilinear_eq_dotProduct_metric_mulVec,
-        Wolf.minkowskiBilinear_polarization,
-        Wolf.minkowskiMetric_mul_self,
+        Wolf.minkowskiQuadratic,
+        Wolf.minkowskiQuadratic_eq_minkowskiForm_self,
+        Wolf.minkowskiForm_polarization,
         Wolf.trace_pauliMatrixOfMinkowski, Wolf.InFutureCone,
         Wolf.trace_mul_eq_ofReal_re_of_isHermitian,
         Wolf.pauliMinkowskiCoordinate,
@@ -1583,6 +1577,8 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         Wolf.pauliMinkowskiEquiv_apply,
         Wolf.pauliMinkowskiEquiv_symm_apply}
     \leanok
+    \uses{def:four_dimensional_minkowski_selfadjoint,
+        def:minkowski_form_and_canonical_data}
     Every Hermitian matrix $M\in M_2^\dagger(\C)$ has unique real Pauli
     coordinates $x=(x_0,x_1,x_2,x_3)$ such that
     \begin{align}
@@ -1666,7 +1662,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \lean{Wolf.spinorMatrix_zero_zero,
         Wolf.spinorMatrix_zero_zero_pos,
         Wolf.spinorMatrix_preserves_minkowskiQuadratic,
-        Wolf.spinorMatrix_preserves_minkowskiBilinear,
+        Wolf.spinorMatrix_preserves_minkowskiForm,
         Wolf.spinorMatrix_transpose_mul_metric_mul,
         Wolf.spinorMatrix_mem_futureCone_iff,
         Wolf.spinorLinearEquiv_mul_apply, Wolf.spinorMatrix_mul,

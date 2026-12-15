@@ -244,15 +244,14 @@ theorem exists_normal_form_generic
         Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]
     rw [hsplit, traceRight_kron_one_conj]
-  have hM₁pd : (Matrix.traceLeft ρ₂).PosDef := by
-    rw [traceLeft_eq_traceLeftA]; exact traceLeftA_posDef hρ₂pd
-  have hM₂pd : (Matrix.traceRight ρ₁).PosDef := Matrix.traceRight_posDef hρ₁pd
+  have hM₁pd : (Matrix.traceLeft ρ₂).PosDef := Matrix.PosDef.partialTraceLeft hρ₂pd
+  have hM₂pd : (Matrix.traceRight ρ₁).PosDef := Matrix.PosDef.partialTraceRight hρ₁pd
   refine ⟨Φ₁, Φ₂, ?_, ?_⟩
   · -- Clause 1: (Φ₂ ∘ T ∘ Φ₁)(1) ∝ 1.
     have hN₂ : ∃ κ : ℂ,
         Matrix.traceRight (choiMatrix (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map)) = κ • 1 := by
       apply posDef_orbit_min_isScalar hM₂pd
-      · rw [hC]; exact Matrix.traceRight_posSemidef
+      · rw [hC]; exact Matrix.PosSemidef.partialTraceRight
           (_hFullRank.posSemidef.mul_mul_conjTranspose_same _)
       · rw [hC, hY S₂, Matrix.det_mul, Matrix.det_mul, hS₂det, Matrix.det_conjTranspose,
           hS₂det]; simp

@@ -64,9 +64,6 @@ open Matrix
 
 variable {d : ℕ}
 
-local notation "MatrixAlg" => ChannelDeterminant.Internal.MatrixAlg
-local notation "MatrixEnd" => ChannelDeterminant.Internal.MatrixEnd
-
 namespace Module.End
 
 /-- If every eigenvalue of a finite-dimensional complex endomorphism has
@@ -92,7 +89,7 @@ theorem peripheralProjection_eq_one_of_all_eigenvalues_norm_one
     T.peripheralProjection = 1 := by
   apply LinearMap.ext
   intro X
-  simpa only [Module.End.one_apply] using T.peripheralProjection_apply_of_mem
+  simpa only [one_apply_eq_self] using T.peripheralProjection_apply_of_mem
     (show X ∈ T.peripheralSubspace by
       rw [T.peripheralSubspace_eq_top_of_all_eigenvalues_norm_one h]
       exact Submodule.mem_top)
@@ -143,12 +140,12 @@ theorem mapsPSDConeOnto_of_channelDet_norm_eq_one [NeZero d]
   obtain ⟨n, hnmono, hn0, hn⟩ :=
     hPos.exists_strictMono_tendsto_pow_peripheralProjection hTP
   have hlim : Filter.Tendsto (fun i : ℕ ↦ (T ^ n i) X) Filter.atTop (nhds X) := by
-    simpa only [hprojection, Module.End.one_apply] using hn X
-  exact Matrix.posSemidef_is_closed.mem_of_tendsto hlim
+    simpa only [hprojection, one_apply_eq_self] using hn X
+  exact isClosed_setOfPred_posSemidef.mem_of_tendsto hlim
     (Filter.Eventually.of_forall fun i ↦ by
       have hni : 0 < n i := lt_of_lt_of_le hn0 (hnmono.monotone (Nat.zero_le i))
       obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hni.ne'
-      rw [hk, pow_succ, Module.End.mul_apply, hTX]
+      rw [hk, pow_succ, mul_apply_eq_comp, hTX]
       exact pow_posSemidef_of_isPositiveMap hPos hA k)
 
 private theorem conjTranspose_mul_self_eq_one_of_tracePreserving_conj

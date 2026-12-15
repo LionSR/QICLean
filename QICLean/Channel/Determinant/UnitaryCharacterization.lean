@@ -44,9 +44,6 @@ variable {d : ℕ}
 
 section WolfStatements
 
-local notation "MatrixAlg" => ChannelDeterminant.Internal.MatrixAlg
-local notation "MatrixEnd" => ChannelDeterminant.Internal.MatrixEnd
-
 variable {T : MatrixEnd d}
 
 /-- Extract a unitary from the Skolem–Noether inner form plus star-preservation.
@@ -274,7 +271,7 @@ theorem channelDet_unitary_eq_one (U : Matrix.unitaryGroup (Fin d) ℂ) :
   let M : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
     ((U : MatrixAlg d).map star) ⊗ₖ (U : MatrixAlg d)
   have hvec : ∀ X : MatrixAlg d,
-      e (unitaryChannel U X) = Matrix.toLin' M (e X) := by
+      e (unitaryChannel U X) = Matrix.mulVecLin M (e X) := by
     intro X
     -- The equivalence `e` is the column-stacking vectorization used by `Matrix.vec`.
     change Matrix.vec (((U : MatrixAlg d) * X * (U : MatrixAlg d)ᴴ) : MatrixAlg d) =
@@ -287,12 +284,12 @@ theorem channelDet_unitary_eq_one (U : Matrix.unitaryGroup (Fin d) ℂ) :
       ((e : MatrixAlg d →ₗ[ℂ] (Fin d × Fin d → ℂ)) ∘ₗ unitaryChannel U ∘ₗ
           ((e.symm : (Fin d × Fin d → ℂ) ≃ₗ[ℂ] MatrixAlg d) :
             (Fin d × Fin d → ℂ) →ₗ[ℂ] MatrixAlg d)) =
-        Matrix.toLin' M := by
+        Matrix.mulVecLin M := by
     apply LinearMap.ext
     intro w
     ext ij
-    simpa only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
-      toLin'_apply, LinearEquiv.apply_symm_apply] using congrFun (hvec (e.symm w)) ij
+    simpa only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
+      mulVecLin_apply, LinearEquiv.apply_symm_apply] using congrFun (hvec (e.symm w)) ij
   have hdet_map_star :
       ((U : MatrixAlg d).map star).det = star (Matrix.det (U : MatrixAlg d)) := by
     simpa only [RCLike.star_def, RingHom.mapMatrix_apply] using
@@ -311,8 +308,8 @@ theorem channelDet_unitary_eq_one (U : Matrix.unitaryGroup (Fin d) ℂ) :
             ((e.symm : (Fin d × Fin d → ℂ) ≃ₗ[ℂ] MatrixAlg d) :
               (Fin d × Fin d → ℂ) →ₗ[ℂ] MatrixAlg d))) :=
         (LinearMap.det_conj (f := unitaryChannel U) (e := e)).symm
-    _ = LinearMap.det (Matrix.toLin' M) := by rw [hconj]
-    _ = Matrix.det M := by rw [LinearMap.det_toLin']
+    _ = LinearMap.det (Matrix.mulVecLin M) := by rw [hconj]
+    _ = Matrix.det M := by rw [Matrix.det_mulVecLin]
     _ = ((U : MatrixAlg d).map star).det ^ d * Matrix.det (U : MatrixAlg d) ^ d := by
           simpa only [RCLike.star_def, Fintype.card_fin, M] using
             (Matrix.det_kronecker (A := (U : MatrixAlg d).map star)

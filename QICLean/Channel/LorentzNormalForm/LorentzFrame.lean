@@ -14,12 +14,10 @@ This module provides the geometric and group-theoretic building blocks for the L
 value decomposition of qubit Pauli transfer matrices
 (`QICLean.Channel.LorentzNormalForm.LorentzSVD`):
 
-1. Bridges between `Wolf.minkowskiMetric` / `Wolf.minkowskiBilinear` and `Matrix.minkowskiMetric` /
-   `Matrix.minkowskiForm`.
-2. Explicit elements of `SO⁺(1, 3)` (`lorentzFlipYZ`, `lorentzFlipXY`, `lorentzZBoost`, and metric
+1. Explicit elements of `SO⁺(1, 3)` (`lorentzFlipYZ`, `lorentzFlipXY`, `lorentzZBoost`, and metric
    conjugation `M * L * M`) together with strict future-cone preservation.
-3. Future-cone positivity of the Minkowski Gram matrix `T̂ M T̂ᵀ` for any positive qubit map `T`.
-4. Three-dimensional `SO(3)` completion of pairwise orthogonal vectors and four-dimensional
+2. Future-cone positivity of the Minkowski Gram matrix `T̂ M T̂ᵀ` for any positive qubit map `T`.
+3. Three-dimensional `SO(3)` completion of pairwise orthogonal vectors and four-dimensional
    `SO⁺(1, 3)` Lorentz frame assembly via `lorentzBoost` and `lorentzRotationBlock`.
 
 ## Main definitions
@@ -52,30 +50,11 @@ namespace Wolf
 private abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
 private abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
 
-/-! ### Metric bridges and explicit `SO⁺(1, 3)` elements -/
-
-theorem wolf_minkowskiMetric_eq : Wolf.minkowskiMetric = Matrix.minkowskiMetric := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Wolf.minkowskiMetric, Matrix.minkowskiMetric]
-
-theorem wolf_minkowskiBilinear_eq (u v : Fin 4 → ℝ) :
-    Wolf.minkowskiBilinear u v = Matrix.minkowskiForm u v := by
-  rw [Wolf.minkowskiBilinear, Matrix.minkowskiForm_eq]
-
-theorem wolf_minkowskiQuadratic_eq (u : Fin 4 → ℝ) :
-    Wolf.minkowskiQuadratic u = Matrix.minkowskiForm u u := by
-  rw [Wolf.minkowskiQuadratic_eq_bilinear_self, wolf_minkowskiBilinear_eq]
-
-theorem isSpecialOrthochronousLorentz_iff_matrix {L : Matrix (Fin 4) (Fin 4) ℝ} :
-    IsSpecialOrthochronousLorentz L ↔
-      L.det = 1 ∧ L * Matrix.minkowskiMetric * Lᵀ = Matrix.minkowskiMetric ∧ 0 < L 0 0 := by
-  simp only [IsSpecialOrthochronousLorentz, wolf_minkowskiMetric_eq]
+/-! ### Explicit `SO⁺(1, 3)` elements -/
 
 theorem lorentz_conj_metric_isSpecialOrthochronousLorentz {L : Matrix (Fin 4) (Fin 4) ℝ}
     (hL : IsSpecialOrthochronousLorentz L) :
     IsSpecialOrthochronousLorentz (Matrix.minkowskiMetric * L * Matrix.minkowskiMetric) := by
-  rw [isSpecialOrthochronousLorentz_iff_matrix] at hL ⊢
   obtain ⟨hdet, hM, h00⟩ := hL
   have hMdet : (Matrix.minkowskiMetric : Matrix (Fin 4) (Fin 4) ℝ).det = -1 := by
     simp [Matrix.minkowskiMetric, Matrix.det_diagonal, Fin.prod_univ_four]
@@ -98,7 +77,6 @@ def lorentzFlipYZ : Matrix (Fin 4) (Fin 4) ℝ :=
 
 theorem lorentzFlipYZ_isSpecialOrthochronousLorentz :
     IsSpecialOrthochronousLorentz lorentzFlipYZ := by
-  rw [isSpecialOrthochronousLorentz_iff_matrix]
   refine ⟨by simp [lorentzFlipYZ, Matrix.det_diagonal, Fin.prod_univ_four], ?_, by
     simp [lorentzFlipYZ]⟩
   ext i j; fin_cases i <;> fin_cases j <;>
@@ -110,7 +88,6 @@ def lorentzFlipXY : Matrix (Fin 4) (Fin 4) ℝ :=
 
 theorem lorentzFlipXY_isSpecialOrthochronousLorentz :
     IsSpecialOrthochronousLorentz lorentzFlipXY := by
-  rw [isSpecialOrthochronousLorentz_iff_matrix]
   refine ⟨by simp [lorentzFlipXY, Matrix.det_diagonal, Fin.prod_univ_four], ?_, by
     simp [lorentzFlipXY]⟩
   ext i j; fin_cases i <;> fin_cases j <;>
@@ -126,7 +103,6 @@ def lorentzZBoost (t : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
 
 theorem lorentzZBoost_isSpecialOrthochronousLorentz {t : ℝ} (ht : 0 < t) :
     IsSpecialOrthochronousLorentz (lorentzZBoost t) := by
-  rw [isSpecialOrthochronousLorentz_iff_matrix]
   have hsq : ((t + t⁻¹) / 2) ^ 2 - ((t - t⁻¹) / 2) ^ 2 = 1 := by
     field_simp [ht.ne']; ring
   refine ⟨?_, ?_, ?_⟩
@@ -287,12 +263,12 @@ theorem pauliTransferMatrixReal_gram_cone_nonneg {T : QubitMap} (hPos : IsPositi
       0 ≤ dotProduct v ((pauliTransferMatrixReal T * Matrix.minkowskiMetric *
         (pauliTransferMatrixReal T)ᵀ) *ᵥ v) := by
   intro v hv0 hvq
-  have hv : InFutureCone v := ⟨hv0, by rwa [wolf_minkowskiQuadratic_eq]⟩
+  have hv : InFutureCone v := ⟨hv0, by rwa [minkowskiQuadratic_eq_minkowskiForm_self]⟩
   have hw : InFutureCone ((pauliTransferMatrixReal T)ᵀ *ᵥ v) :=
     inFutureCone_pauliTransferMatrixReal_transpose_mulVec hPos hv
   have hwq : 0 ≤ Matrix.minkowskiForm ((pauliTransferMatrixReal T)ᵀ *ᵥ v)
       ((pauliTransferMatrixReal T)ᵀ *ᵥ v) := by
-    rw [← wolf_minkowskiQuadratic_eq]; exact hw.2
+    rw [← minkowskiQuadratic_eq_minkowskiForm_self]; exact hw.2
   have heq : Matrix.minkowskiForm ((pauliTransferMatrixReal T)ᵀ *ᵥ v)
       ((pauliTransferMatrixReal T)ᵀ *ᵥ v) =
       dotProduct v ((pauliTransferMatrixReal T * Matrix.minkowskiMetric *
@@ -559,26 +535,29 @@ theorem lorentzRotationBlock_isSpecialOrthochronousLorentz
   cases i using Fin.cases with
   | zero =>
     cases j using Fin.cases with
-    | zero => simp [Wolf.minkowskiMetric, Matrix.mul_apply, Fin.sum_univ_succ]
+    | zero => simp [Matrix.minkowskiMetric, Matrix.mul_apply, Fin.sum_univ_succ]
     | succ j =>
-      simp [Wolf.minkowskiMetric, Matrix.mul_apply, Fin.sum_univ_succ,
+      simp [Matrix.minkowskiMetric, Matrix.mul_apply, Fin.sum_univ_succ,
         Matrix.diagonal_apply_ne _ (Ne.symm (Fin.succ_ne_zero j))]
   | succ i =>
     cases j using Fin.cases with
-    | zero => simp [Wolf.minkowskiMetric, Matrix.mul_apply, Fin.sum_univ_succ]
+    | zero => simp [Matrix.minkowskiMetric, Matrix.mul_apply, Fin.sum_univ_succ]
     | succ j =>
       have hij := congrFun (congrFun hRRT i) j
-      simp only [Wolf.minkowskiMetric, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_succ,
-        Fin.succ_ne_zero, ↓reduceIte, lorentzRotationBlock_succ_zero,
+      have hη : ∀ a b : Fin 3,
+          Matrix.minkowskiMetric a.succ b.succ = if a = b then -1 else 0 := by
+        intro a b; fin_cases a <;> fin_cases b <;> simp [Matrix.minkowskiMetric]
+      simp only [Matrix.mul_apply, Fin.sum_univ_succ, lorentzRotationBlock_succ_zero,
         lorentzRotationBlock_succ_succ, zero_mul, mul_zero, zero_add, Matrix.transpose_apply,
-        mul_neg, mul_one, Fin.succ_inj, Matrix.one_apply] at hij ⊢
+        hη, mul_ite, mul_neg, mul_one, ↓reduceIte,
+        Matrix.one_apply] at hij ⊢
       by_cases h : i = j <;> simp [h] at hij ⊢ <;> linarith
 
 theorem lorentz_preserves_minkowskiForm {L : Matrix (Fin 4) (Fin 4) ℝ}
     (hL : IsSpecialOrthochronousLorentz L) (u v : Fin 4 → ℝ) :
     Matrix.minkowskiForm (L *ᵥ u) (L *ᵥ v) = Matrix.minkowskiForm u v := by
-  have hTM : Lᵀ * Matrix.minkowskiMetric * L = Matrix.minkowskiMetric := by
-    simpa [wolf_minkowskiMetric_eq] using hL.transpose_mul_metric_mul
+  have hTM : Lᵀ * Matrix.minkowskiMetric * L = Matrix.minkowskiMetric :=
+    hL.transpose_mul_metric_mul
   unfold Matrix.minkowskiForm
   calc (L *ᵥ u) ⬝ᵥ (Matrix.minkowskiMetric *ᵥ (L *ᵥ v))
       = (Matrix.minkowskiMetric *ᵥ (L *ᵥ v)) ⬝ᵥ (L *ᵥ u) := dotProduct_comm _ _
@@ -643,7 +622,8 @@ theorem lorentz_frame_of_boost_and_spatial {u₀ : Fin 4 → ℝ}
       v 0 = (σ₀ * Real.sqrt (d 0)) • (L *ᵥ Pi.single 1 1) ∧
       v 1 = (σ₁ * Real.sqrt (d 1)) • (L *ᵥ Pi.single 2 1) ∧
       v 2 = Real.sqrt (d 2) • (L *ᵥ Pi.single 3 1) := by
-  have hu₀q : Wolf.minkowskiQuadratic u₀ = 1 := by rw [wolf_minkowskiQuadratic_eq]; exact hu₀
+  have hu₀q : Wolf.minkowskiQuadratic u₀ = 1 := by
+    rw [minkowskiQuadratic_eq_minkowskiForm_self]; exact hu₀
   let B : Matrix (Fin 4) (Fin 4) ℝ := lorentzBoost u₀
   have hB : IsSpecialOrthochronousLorentz B :=
     lorentzBoost_isSpecialOrthochronousLorentz u₀ hu₀q hu₀_pos

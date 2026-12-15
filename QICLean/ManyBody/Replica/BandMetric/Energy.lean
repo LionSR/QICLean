@@ -437,8 +437,9 @@ theorem exists_trace_skewSquare_le_of_splitSkewBoundAt {c Csym esym : ℝ}
         mul_skewSquare_symBandMetric (D.isPartition_leafPart hD j g) (by linarith)
           (fun s => commute_copyPerm_copyMean k _ s) hρ.isHermitian hsymρ, hfun]
       refine hb.trans (add_le_add ?_ le_rfl)
-      have hI := realCoherentIntegral_nonneg (base n) hρ (f := fun θ => splitBandEta n
-        (D.leafPart j g) (E.support i) ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ))
+      have hI := TensorPower.realCoherentIntegral_nonneg (base n) hρ
+        (f := fun θ => splitBandEta n
+          (D.leafPart j g) (E.support i) ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ))
         fun θ => rpow_one_div_eight_nonneg _
       rw [show 2 * (a / 2) = a by ring]
       have hp1 : logDim n (E.support i) ^ esym ≤ ℓ ^ max esym 0 :=
@@ -696,9 +697,6 @@ theorem exists_energy_le_of_splitSkewBound (hskew : SplitSkewBound.{u}) :
   exact ⟨_, _, _, lt_min hc (by norm_num), exists_energy_le_of_splitSkewBoundAt h⟩
 
 end TransportData
-
-@[deprecated TensorPower.realCoherentIntegral_nonneg (since := "2026-11-29")]
-alias realCoherentIntegral_nonneg := TensorPower.realCoherentIntegral_nonneg
 
 end TensorPower.ReplicaTransport
 

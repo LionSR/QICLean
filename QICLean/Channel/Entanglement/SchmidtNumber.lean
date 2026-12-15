@@ -323,18 +323,6 @@ theorem hasSchmidtNumberLE_one_iff_isSeparable
 
 /-! ## The forward reduction step -/
 
-/-- The full `id`-ampliation `tensorMapId T` on `M_d ⊗ M_k` coincides with the
-`k`-fold blockwise ampliation `nPositiveAmpliation k T`: both apply `T` to the
-`(i₂, j₂)` block and read off the `(i₁, j₁)` entry. -/
-theorem tensorMapId_eq_nPositiveAmpliation
-    (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
-    (X : Matrix (Fin d × Fin D) (Fin d × Fin D) ℂ) :
-    tensorMapId T X = nPositiveAmpliation D T X := by
-  -- Both sides unfold to `T` applied entrywise to the second tensor block while the
-  -- first block index is carried through, so the two ampliations are definitionally
-  -- the same matrix and the equality holds by `rfl`.
-  rfl
-
 /-- A sharper Schmidt-rank bound for the pull-back through the adjoint right tensor
 factor: the pulled-back vector has Schmidt rank at most the rank of the right-factor
 matrix `X` (not merely at most the number of its columns). -/
@@ -376,8 +364,8 @@ theorem tensorMapId_posSemidef_of_hasSchmidtRankLE [NeZero d] {n : ℕ}
   -- The ampliation of the pure state is the right-factor Choi compression.
   have hcomp :
       tensorMapId T (vecMulVec ψ (star ψ)) = ChoiJamiolkowski.rightCompression T X := by
-    rw [tensorMapId_eq_nPositiveAmpliation, ← hXvec,
-      ChoiJamiolkowski.nPositiveAmpliation_rankOne_eq_rightCompression]
+    rw [← hXvec]
+    exact ChoiJamiolkowski.tensorMapIdLM_rankOne_eq_rightCompression T X
   rw [hcomp]
   -- Positivity via the Choi quadratic form on Schmidt-rank-≤n vectors.
   refine posSemidef_of_dotProduct_mulVec_nonneg_complex ?_

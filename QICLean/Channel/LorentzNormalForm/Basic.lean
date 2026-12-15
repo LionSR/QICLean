@@ -274,10 +274,6 @@ lemma choiMatrix_comp_unitaryConj (B : Matrix (Fin D) (Fin D) ℂ)
     Matrix.transpose_apply]
   ring
 
-/-- `Matrix.traceLeft` agrees with `Matrix.traceLeftA`. -/
-lemma traceLeft_eq_traceLeftA (ρ : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) :
-    Matrix.traceLeft ρ = Matrix.traceLeftA ρ := rfl
-
 /-- The full trace equals the trace of the right partial trace: `tr(X) = tr(tr_B(X))`. -/
 lemma trace_eq_trace_traceRight {dOut dIn : ℕ}
     (X : Matrix (Fin dOut × Fin dIn) (Fin dOut × Fin dIn) ℂ) :

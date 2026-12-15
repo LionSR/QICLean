@@ -25,7 +25,6 @@ the existing result which is restricted to completely positive maps.
 
 * `IsNPositiveMap` — a linear map `E` is n-positive if `E ⊗ id_n` is positive
 * `Is2PositiveMap` — 2-positive maps (the case n = 2)
-* `nPositiveAmpliation` — the explicit blockwise ampliation `E ⊗ id_k`
 
 ## Main results
 
@@ -145,32 +144,12 @@ def IsNPositiveMap (k : ℕ) (E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ) :
 def Is2PositiveMap (E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ) : Prop :=
   IsNPositiveMap 2 E
 
-/-- The explicit blockwise ampliation `E ⊗ id_k` used in the definition of
-`k`-positivity from Wolf, *Quantum Channels & Operations*, Chapter 3,
-Section 3.1. -/
-def nPositiveAmpliation (k : ℕ) (E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ) :
-    Matrix (n × Fin k) (n × Fin k) ℂ →ₗ[ℂ]
-      Matrix (n' × Fin k) (n' × Fin k) ℂ where
-  toFun X := Matrix.of fun (ip : n' × Fin k) (jq : n' × Fin k) =>
-    (E (Matrix.of fun i j => X (i, ip.2) (j, jq.2))) ip.1 jq.1
-  map_add' X Y := by
-    ext ip jq
-    change E ((Matrix.of fun i j => X (i, ip.2) (j, jq.2)) +
-        (Matrix.of fun i j => Y (i, ip.2) (j, jq.2))) ip.1 jq.1 =
-      (E (Matrix.of fun i j => X (i, ip.2) (j, jq.2)) +
-        E (Matrix.of fun i j => Y (i, ip.2) (j, jq.2))) ip.1 jq.1
-    rw [map_add]
-  map_smul' c X := by
-    ext ip jq
-    change E (c • (Matrix.of fun i j => X (i, ip.2) (j, jq.2))) ip.1 jq.1 =
-      (c • E (Matrix.of fun i j => X (i, ip.2) (j, jq.2))) ip.1 jq.1
-    rw [map_smul]
-
 omit [Fintype n] [DecidableEq n] in
-/-- The definition of `k`-positivity is positivity of the blockwise ampliation. -/
-theorem isNPositiveMap_iff_isPositiveMap_nPositiveAmpliation
+/-- The definition of `k`-positivity is positivity of the tensor ampliation
+`Matrix.tensorMapIdLM (δ := Fin k) E`. -/
+theorem isNPositiveMap_iff_isPositiveMap_tensorMapIdLM
     (k : ℕ) (E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ) :
-    IsNPositiveMap k E ↔ IsPositiveMap (nPositiveAmpliation k E) := by
+    IsNPositiveMap k E ↔ IsPositiveMap (Matrix.tensorMapIdLM (δ := Fin k) E) := by
   rfl
 
 omit [Fintype n] [DecidableEq n] in
@@ -182,19 +161,20 @@ theorem isNPositiveMap_iff_forall_ampliation_rank_one_posSemidef
     (k : ℕ) (E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ) :
     IsNPositiveMap k E ↔
       ∀ φ : n × Fin k → ℂ,
-        (nPositiveAmpliation k E (Matrix.vecMulVec φ (star φ))).PosSemidef := by
+        (Matrix.tensorMapIdLM (δ := Fin k) E (Matrix.vecMulVec φ (star φ))).PosSemidef := by
   let := Fintype.ofFinite n
   constructor
   · intro hE φ
     exact hE _ (Matrix.posSemidef_vecMulVec_self_star φ)
   · intro hE
-    rw [isNPositiveMap_iff_isPositiveMap_nPositiveAmpliation]
+    rw [isNPositiveMap_iff_isPositiveMap_tensorMapIdLM]
     intro X hX
     classical
     obtain ⟨r, v, hXeq⟩ := (Matrix.posSemidef_iff_eq_sum_vecMulVec).mp hX
     have hmap :
-        nPositiveAmpliation k E X =
-          ∑ i : Fin r, nPositiveAmpliation k E (Matrix.vecMulVec (v i) (star (v i))) := by
+        Matrix.tensorMapIdLM (δ := Fin k) E X =
+          ∑ i : Fin r,
+            Matrix.tensorMapIdLM (δ := Fin k) E (Matrix.vecMulVec (v i) (star (v i))) := by
       rw [hXeq, map_sum]
     rw [hmap]
     exact Matrix.posSemidef_sum _ fun i _ => hE (v i)
@@ -219,7 +199,7 @@ theorem isNPositiveMap_one_iff_isPositiveMap
     simp only [emb, X', Matrix.submatrix_apply, Matrix.of_apply]
     rw [show (Matrix.of fun i j => X i j) = X by ext i j; rfl]
   · intro hE
-    rw [isNPositiveMap_iff_isPositiveMap_nPositiveAmpliation]
+    rw [isNPositiveMap_iff_isPositiveMap_tensorMapIdLM]
     intro X hX
     let eIn : n × Fin 1 ≃ n := Equiv.prodUnique n (Fin 1)
     let eOut : n' × Fin 1 ≃ n' := Equiv.prodUnique n' (Fin 1)
@@ -234,10 +214,11 @@ theorem isNPositiveMap_one_iff_isPositiveMap
       ext ip jq
       simp [eOut]
     convert hY using 1
-    ext ip jq
-    have hip : ip.2 = 0 := Subsingleton.elim ip.2 0
-    have hjq : jq.2 = 0 := Subsingleton.elim jq.2 0
-    simp [nPositiveAmpliation, hip, hjq]
+    ext ⟨i, p⟩ ⟨j, q⟩
+    have hp : p = 0 := Subsingleton.elim p 0
+    have hq : q = 0 := Subsingleton.elim q 0
+    subst hp; subst hq
+    rfl
 
 omit [Fintype n] [DecidableEq n] in
 private theorem traceAdjointMap_map_isHermitian_of_isPositiveMap
@@ -337,17 +318,17 @@ omit [Fintype n] [DecidableEq n] in
 This is the rectangular ampliation identity underlying Wolf, *Quantum
 Channels & Operations*, Theorem 5.3; see
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 180--193. -/
-theorem nPositiveAmpliation_traceAdjointMap
+theorem tensorMapIdLM_traceAdjointMap
     [Finite n] [Fintype n'] (k : ℕ) (E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ) :
-    nPositiveAmpliation k (Matrix.traceAdjointMap E) =
-      Matrix.traceAdjointMap (nPositiveAmpliation k E) := by
+    Matrix.tensorMapIdLM (δ := Fin k) (Matrix.traceAdjointMap E) =
+      Matrix.traceAdjointMap (Matrix.tensorMapIdLM (δ := Fin k) E) := by
   let := Fintype.ofFinite n
   classical
   apply LinearMap.ext
   intro ρ
   refine (Matrix.ext_iff_trace_mul_right
-    (A := nPositiveAmpliation k (Matrix.traceAdjointMap E) ρ)
-    (B := Matrix.traceAdjointMap (nPositiveAmpliation k E) ρ)).2 ?_
+    (A := Matrix.tensorMapIdLM (δ := Fin k) (Matrix.traceAdjointMap E) ρ)
+    (B := Matrix.traceAdjointMap (Matrix.tensorMapIdLM (δ := Fin k) E) ρ)).2 ?_
   intro X
   rw [Matrix.trace_traceAdjointMap_mul]
   rw [trace_mul_eq_sum_trace_blocks, trace_mul_eq_sum_trace_blocks]
@@ -355,7 +336,7 @@ theorem nPositiveAmpliation_traceAdjointMap
   ext p
   congr 1
   ext q
-  simp only [nPositiveAmpliation, Matrix.of_apply, LinearMap.coe_mk, AddHom.coe_mk]
+  simp only [Matrix.tensorMapIdLM_apply, Matrix.tensorMapId_apply]
   change Matrix.trace
       (Matrix.traceAdjointMap E (Matrix.of fun i j => ρ (i, p) (j, q)) *
         (Matrix.of fun i j => X (i, q) (j, p))) =
@@ -375,8 +356,8 @@ theorem IsNPositiveMap.traceAdjointMap
     [Finite n] [Fintype n'] {k : ℕ} {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ}
     (hE : IsNPositiveMap k E) : IsNPositiveMap k (Matrix.traceAdjointMap E) := by
   let := Fintype.ofFinite n
-  rw [isNPositiveMap_iff_isPositiveMap_nPositiveAmpliation] at hE ⊢
-  rw [nPositiveAmpliation_traceAdjointMap]
+  rw [isNPositiveMap_iff_isPositiveMap_tensorMapIdLM] at hE ⊢
+  rw [tensorMapIdLM_traceAdjointMap]
   exact hE.traceAdjointMap
 
 omit [Fintype n] [DecidableEq n] in

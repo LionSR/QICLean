@@ -69,9 +69,6 @@ open Matrix
 
 variable {d : ℕ}
 
-local notation "MatrixAlg" => ChannelDeterminant.Internal.MatrixAlg
-local notation "MatrixEnd" => ChannelDeterminant.Internal.MatrixEnd
-
 namespace ChannelDeterminant
 
 namespace Internal
@@ -103,7 +100,7 @@ private theorem card_fixedPoints_matrixBasisTransposePerm :
   classical
   let e : Fin d ≃ Function.fixedPoints (matrixBasisTransposePerm d) :=
     { toFun := fun i ↦ ⟨(i, i, ()), by rfl⟩
-      invFun := fun x ↦ x.1.1
+      invFun := fun x ↦ x.val.1
       left_inv := fun i ↦ rfl
       right_inv := by
         rintro ⟨⟨i, j, u⟩, h⟩
@@ -427,7 +424,7 @@ theorem inverseOfBijective_unitaryChannel
   apply hU.1
   rw [apply_inverseOfBijective]
   symm
-  simpa only [LinearMap.comp_apply, Module.End.one_apply] using
+  simpa only [LinearMap.comp_apply, one_apply_eq_self] using
     LinearMap.congr_fun (unitaryChannel_comp_inv U) X
 
 /-- The inverse of `Ad U` after ordinary transposition is ordinary
@@ -448,7 +445,7 @@ theorem inverseOfBijective_unitaryChannel_comp_transpose
   change unitaryChannel U
     (((unitaryChannel U⁻¹ X)ᵀ)ᵀ) = X
   simpa only [Matrix.transpose_transpose, LinearMap.comp_apply,
-    Module.End.one_apply] using hInv
+    one_apply_eq_self] using hInv
 
 /-- The inverse of a unitary conjugation is positive.  The proof uses the
 explicit inverse standard form. -/

@@ -88,31 +88,18 @@ rank-$k$ projection forms of the same condition.
     $E(X^\dagger X)-E(X)^\dagger E(X)\ge0$.
 \end{proof}
 
-\begin{definition}[Blockwise ampliation]\label{def:blockwise_ampliation}
-    \lean{nPositiveAmpliation}
-    \leanok
-    For a linear map
-    $E : \MN{D_{\rm in}}\to\MN{D_{\rm out}}$, its $k$-fold ampliation acts
-    between the corresponding block-matrix algebras by
-    \begin{align}
-        E^{(k)}(X)_{(i,p),(j,q)}
-         & =E((X_{(a,p),(b,q)})_{a,b})_{i,j},
-        \qquad i,j<D_{\rm out},\quad a,b<D_{\rm in}.
-        \label{eq:schwarz_blockwise_ampliation}
-    \end{align}
-\end{definition}
-
 \begin{theorem}[$k$-positivity as positivity of the ampliation]
-    \lean{isNPositiveMap_iff_isPositiveMap_nPositiveAmpliation}
+    \lean{isNPositiveMap_iff_isPositiveMap_tensorMapIdLM}
     \leanok
-    \uses{def:k_positive_map, def:blockwise_ampliation}
-    A linear map is $k$-positive if and only if its blockwise ampliation is
-    positive on $\MN{D}\otimes\MN{k}$.
+    \uses{def:k_positive_map, def:tensor_map_id}
+    A linear map is $k$-positive if and only if its $k$-fold tensor extension
+    $E\otimes\id_k$ is positive on $\MN{D}\otimes\MN{k}$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    This is precisely the preceding definition of the ampliation.
+    This is precisely the definition of the tensor extension
+    Definition~\ref{def:tensor_map_id}.
 \end{proof}
 
 \begin{definition}[Schmidt rank]\label{def:schmidt_rank}
@@ -962,7 +949,7 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
 \begin{theorem}[Rank-one test for $k$-positivity]\label{thm:k_positive_rank_one_test}
     \lean{isNPositiveMap_iff_forall_ampliation_rank_one_posSemidef}
     \leanok
-    \uses{def:k_positive_map, def:blockwise_ampliation}
+    \uses{def:k_positive_map, def:tensor_map_id}
     A linear map $E:\MN{d}\to\MN{d'}$ is $k$-positive if and only if, for
     every vector $\phi\in\C^d\otimes\C^k$,
     $E^{(k)}(\ketbra{\phi}{\phi})\ge0$.
@@ -1001,7 +988,7 @@ $k$; the source wording is analyzed in
         ChoiJamiolkowski.rightCompression_apply,
         ChoiJamiolkowski.compressedOmegaVector}
     \leanok
-    \uses{def:blockwise_ampliation}
+    \uses{def:tensor_map_id}
     Let $T:\MN{d}\to\MN{d'}$ have Choi matrix $\tau$ on
     $\C^{d'}\otimes\C^d$. For $X\in M_{d\times k}(\C)$, the right-factor
     compression is the matrix on $\C^{d'}\otimes\C^k$ with entries
@@ -1229,9 +1216,9 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
 
 \begin{theorem}[Trace-pairing adjoint of an ampliation]
     \label{thm:trace_pairing_adjoint_ampliation}
-    \lean{nPositiveAmpliation_traceAdjointMap}
+    \lean{tensorMapIdLM_traceAdjointMap}
     \leanok
-    \uses{def:blockwise_ampliation, def:trace_pairing_adjoint,
+    \uses{def:tensor_map_id, def:trace_pairing_adjoint,
         thm:trace_pairing_adjoint_identity}
     For every linear map $E : \MN{D}\to\MN{D}$, the trace-pairing adjoint
     commutes with ampliation:
