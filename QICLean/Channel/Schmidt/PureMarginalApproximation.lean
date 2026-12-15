@@ -114,7 +114,7 @@ private theorem one_sub_environment_mass_le
   have hpair := re_trace_mul_sub_le_traceDistance hP.isHermitian hρ.isHermitian
     (hPtr.trans hρtr.symm) hP.nonneg hPle
   have hδ : traceDistance P ρ = traceNorm (ρ - P) / 2 := by
-    rw [traceDistance_comm, traceDistance, traceNorm_eq_re_trace_abs]
+    rw [traceDistance_comm, traceDistance]
   have hmass := norm_sq_environment_row_eq Ω φ
   change _ = ((P * ρ).trace).re at hmass
   change traceNorm (ρ - P) ≤ ε at herror

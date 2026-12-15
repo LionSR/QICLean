@@ -34,199 +34,48 @@ attribute [local instance 1001]
 
 noncomputable section
 
-private noncomputable def entryL2Norm
-    {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℂ) : ℝ :=
-  √(∑ i, ∑ j, ‖A i j‖ ^ (2 : ℕ))
-
-private theorem norm_frobeniusEquivEuclidean_eq_entryL2Norm
-    {n : Type*} [Fintype n] (X : Matrix n n ℂ) :
-    ‖frobeniusEquivEuclidean n n X‖ = entryL2Norm X := by
-  rw [PiLp.norm_eq_of_L2, entryL2Norm]
-  change √(∑ p : n × n, ‖X p.2 p.1‖ ^ (2 : ℕ)) =
-    √(∑ i, ∑ j, ‖X i j‖ ^ (2 : ℕ))
-  rw [Fintype.sum_prod_type, Finset.sum_comm]
-
-private theorem entryL2Norm_eq_frobenius_norm
-    {n : Type*} [Fintype n] (X : Matrix n n ℂ) :
-    entryL2Norm X = ‖X‖ := by
-  rw [← norm_frobeniusEquivEuclidean_eq_entryL2Norm]
-  exact (frobeniusEquivEuclidean n n).norm_map X
-
-private noncomputable def weightedLinearEquiv
-    {n : Type*} [Fintype n] [DecidableEq n]
-    (ρ : Matrix n n ℂ) (hρ : ρ.PosDef) :
-    Matrix n n ℂ ≃ₗ[ℂ] Matrix n n ℂ :=
-  let s := CFC.sqrt ρ
-  {
-    toFun X := X * s
-    invFun X := X * s⁻¹
-    map_add' X Y := Matrix.add_mul X Y s
-    map_smul' c X := by
-      rw [Matrix.smul_mul]
-      rfl
-    left_inv X := by
-      change (X * s) * s⁻¹ = X
-      rw [Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hρ.isUnit_det_cfc_sqrt,
-        Matrix.mul_one]
-    right_inv X := by
-      change (X * s⁻¹) * s = X
-      rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hρ.isUnit_det_cfc_sqrt,
-        Matrix.mul_one]
-  }
-
-private noncomputable def weightedEquivEuclidean
-    {n : Type*} [Fintype n] [DecidableEq n]
-    (ρ : Matrix n n ℂ) (hρ : ρ.PosDef) :
-    letI : NormedAddCommGroup (Matrix n n ℂ) :=
-      Matrix.toMatrixNormedAddCommGroup n ρ hρ
-    letI : SeminormedAddCommGroup (Matrix n n ℂ) :=
-      (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toSeminormedAddCommGroup
-    letI : InnerProductSpace ℂ (Matrix n n ℂ) :=
-      Matrix.toMatrixInnerProductSpace n ρ hρ.posSemidef
-    letI : Norm (Matrix n n ℂ) :=
-      (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toNorm
-    Matrix n n ℂ ≃ₗᵢ[ℂ] EuclideanSpace ℂ (n × n) := by
-  let e := (frobeniusEquivEuclidean n n).toLinearEquiv
-  letI : NormedAddCommGroup (Matrix n n ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup n ρ hρ
-  letI : SeminormedAddCommGroup (Matrix n n ℂ) :=
-    (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toSeminormedAddCommGroup
-  letI : InnerProductSpace ℂ (Matrix n n ℂ) :=
-    Matrix.toMatrixInnerProductSpace n ρ hρ.posSemidef
-  letI : Norm (Matrix n n ℂ) :=
-    (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toNorm
-  let s := CFC.sqrt ρ
-  exact {
-    toFun X := e (X * s)
-    invFun x := e.symm x * s⁻¹
-    map_add' X Y := by
-      rw [Matrix.add_mul, map_add]
-    map_smul' c X := by
-      rw [Matrix.smul_mul, map_smul]
-      rfl
-    left_inv X := by
-      change e.symm (e (X * s)) * s⁻¹ = X
-      rw [e.symm_apply_apply, Matrix.mul_assoc,
-        Matrix.mul_nonsing_inv _ hρ.isUnit_det_cfc_sqrt, Matrix.mul_one]
-    right_inv x := by
-      change e ((e.symm x * s⁻¹) * s) = x
-      rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hρ.isUnit_det_cfc_sqrt,
-        Matrix.mul_one, e.apply_symm_apply]
-    norm_map' X := by
-      have hsquare : ‖e (X * s)‖ ^ 2 = ‖X‖ ^ 2 := by
-        calc
-          ‖e (X * s)‖ ^ 2 = (inner ℂ (e (X * s)) (e (X * s))).re :=
-            (inner_self_eq_norm_sq (𝕜 := ℂ) _).symm
-          _ = (inner ℂ X X).re := by
-            change (inner ℂ (frobeniusEquivEuclidean n n (X * s))
-              (frobeniusEquivEuclidean n n (X * s))).re = _
-            rw [inner_frobeniusEquivEuclidean]
-            change (Matrix.trace ((X * s)ᴴ * (X * s))).re =
-              (Matrix.trace (X * ρ * Xᴴ)).re
-            rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_cfc_sqrt]
-            congr 1
-            calc
-              Matrix.trace (s * Xᴴ * (X * s)) =
-                  Matrix.trace (s * (Xᴴ * X) * s) := by
-                simp only [Matrix.mul_assoc]
-              _ = Matrix.trace (s * s * (Xᴴ * X)) :=
-                Matrix.trace_mul_cycle s (Xᴴ * X) s
-              _ = Matrix.trace (ρ * Xᴴ * X) := by
-                rw [CFC.sqrt_mul_sqrt_self ρ hρ.posSemidef.nonneg]
-                simp only [Matrix.mul_assoc]
-              _ = Matrix.trace (X * ρ * Xᴴ) := Matrix.trace_mul_cycle ρ Xᴴ X
-          _ = ‖X‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) X
-      change ‖e (X * s)‖ = ‖X‖
-      nlinarith [norm_nonneg (e (X * s)), norm_nonneg X]
-  }
-
-open scoped Classical in
-private theorem entryL2Norm_mul_sqrt_eq_weighted_norm
-    {n : Type*} [Fintype n]
-    (ρ : Matrix n n ℂ) (hρ : ρ.PosDef) (X : Matrix n n ℂ) :
-    letI : NormedAddCommGroup (Matrix n n ℂ) :=
-      Matrix.toMatrixNormedAddCommGroup n ρ hρ
-    letI : SeminormedAddCommGroup (Matrix n n ℂ) :=
-      (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toSeminormedAddCommGroup
-    letI : InnerProductSpace ℂ (Matrix n n ℂ) :=
-      Matrix.toMatrixInnerProductSpace n ρ hρ.posSemidef
-    letI : Norm (Matrix n n ℂ) :=
-      (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toNorm
-    entryL2Norm (X * CFC.sqrt ρ) = ‖X‖ := by
-  classical
-  let : NormedAddCommGroup (Matrix n n ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup n ρ hρ
-  let : SeminormedAddCommGroup (Matrix n n ℂ) :=
-    (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toSeminormedAddCommGroup
-  let : InnerProductSpace ℂ (Matrix n n ℂ) :=
-    Matrix.toMatrixInnerProductSpace n ρ hρ.posSemidef
-  let : Norm (Matrix n n ℂ) :=
-    (Matrix.toMatrixNormedAddCommGroup n ρ hρ).toNorm
-  have h := (weightedEquivEuclidean ρ hρ).norm_map X
-  change ‖frobeniusEquivEuclidean n n (X * CFC.sqrt ρ)‖ = ‖X‖ at h
-  rwa [norm_frobeniusEquivEuclidean_eq_entryL2Norm] at h
-
-private theorem entryL2Norm_inv_sqrt_sq
-    {n : Type*} [Fintype n] [DecidableEq n]
-    (ρ : Matrix n n ℂ) (hρ : ρ.PosDef) :
-    entryL2Norm (CFC.sqrt ρ)⁻¹ ^ (2 : ℕ) = (Matrix.trace ρ⁻¹).re := by
-  let s := CFC.sqrt ρ
-  rw [entryL2Norm_eq_frobenius_norm,
-    ← Matrix.trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq]
-  congr 2
-  calc
-    s⁻¹ᴴ * s⁻¹ = s⁻¹ * s⁻¹ := by
-      rw [Matrix.conjTranspose_nonsing_inv, Matrix.conjTranspose_cfc_sqrt]
-    _ = (s * s)⁻¹ := (Matrix.mul_inv_rev s s).symm
-    _ = ρ⁻¹ := by rw [CFC.sqrt_mul_sqrt_self ρ hρ.posSemidef.nonneg]
-
-private theorem norm_trace_conjTranspose_mul_le_entryL2Norm
-    {m n : Type*} [Fintype m] [Fintype n]
-    (P Q : Matrix m n ℂ) :
-    ‖Matrix.trace (Pᴴ * Q)‖ ≤ entryL2Norm P * entryL2Norm Q := by
-  let S := ∑ p : m × n, ‖P p.1 p.2‖ * ‖Q p.1 p.2‖
-  have hnorm : ‖Matrix.trace (Pᴴ * Q)‖ ≤ S := by
-    calc
-      ‖Matrix.trace (Pᴴ * Q)‖ =
-          ‖∑ j : n, ∑ i : m, star (P i j) * Q i j‖ := by
-        simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply,
-          Matrix.conjTranspose_apply]
-      _ ≤ ∑ j : n, ∑ i : m, ‖star (P i j) * Q i j‖ :=
-        (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ norm_sum_le _ _)
-      _ = ∑ j : n, ∑ i : m, ‖P i j‖ * ‖Q i j‖ := by
-        simp only [norm_mul, norm_star]
-      _ = S := by
-        dsimp only [S]
-        rw [Fintype.sum_prod_type, Finset.sum_comm]
-  have hSnonneg : 0 ≤ S := Finset.sum_nonneg fun _ _ ↦
-    mul_nonneg (norm_nonneg _) (norm_nonneg _)
-  have hPnonneg : 0 ≤ ∑ i, ∑ j, ‖P i j‖ ^ (2 : ℕ) :=
-    Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-  have hQnonneg : 0 ≤ ∑ i, ∑ j, ‖Q i j‖ ^ (2 : ℕ) :=
-    Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-  have hSsq : S ^ (2 : ℕ) ≤
-      (∑ i, ∑ j, ‖P i j‖ ^ (2 : ℕ)) *
-        ∑ i, ∑ j, ‖Q i j‖ ^ (2 : ℕ) := by
-    dsimp only [S]
-    have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
-      (fun p : m × n ↦ ‖P p.1 p.2‖) (fun p : m × n ↦ ‖Q p.1 p.2‖)
-    simpa only [Finset.mem_univ, ↓reduceIte, Fintype.sum_prod_type] using h
-  calc
-    ‖Matrix.trace (Pᴴ * Q)‖ ≤ S := hnorm
-    _ ≤ entryL2Norm P * entryL2Norm Q := by
-      rw [entryL2Norm, entryL2Norm,
-        ← sq_le_sq₀ hSnonneg
-          (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)), mul_pow,
-        Real.sq_sqrt hPnonneg, Real.sq_sqrt hQnonneg]
-      exact hSsq
-
-private theorem entryL2Norm_transpose
+private theorem frobenius_norm_eq_sqrt_sum_sq
     {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℂ) :
-    entryL2Norm Aᵀ = entryL2Norm A := by
-  rw [entryL2Norm, entryL2Norm]
-  congr 1
-  simp only [Matrix.transpose_apply]
-  exact Finset.sum_comm
+    ‖frobeniusEquivEuclidean m n A‖ = √(∑ i, ∑ j, ‖A i j‖ ^ (2 : ℕ)) := by
+  rw [(frobeniusEquivEuclidean m n).norm_map, ← Real.sqrt_sq (norm_nonneg A),
+    ← frobeniusNormSq, frobeniusNormSq_eq_sum_norm_sq]
+
+private theorem frobenius_norm_inv_sqrt_sq
+    {n : Type*} [Fintype n] [DecidableEq n]
+    (ρ : Matrix n n ℂ) (hρ : ρ.PosDef) :
+    ‖frobeniusEquivEuclidean n n (CFC.sqrt ρ)⁻¹‖ ^ (2 : ℕ) = (Matrix.trace ρ⁻¹).re := by
+  rw [(frobeniusEquivEuclidean n n).norm_map,
+    ← Matrix.trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq,
+    Matrix.conjTranspose_nonsing_inv, Matrix.conjTranspose_cfc_sqrt,
+    ← Matrix.mul_inv_rev, CFC.sqrt_mul_sqrt_self ρ hρ.posSemidef.nonneg]
+
+private theorem norm_trace_conjTranspose_mul_le_frobenius
+    {m n : Type*} [Fintype m] [Fintype n] (P Q : Matrix m n ℂ) :
+    ‖Matrix.trace (Pᴴ * Q)‖ ≤
+      ‖frobeniusEquivEuclidean m n P‖ * ‖frobeniusEquivEuclidean m n Q‖ := by
+  rw [← inner_frobeniusEquivEuclidean]
+  exact norm_inner_le_norm _ _
+
+private theorem frobeniusEquiv_norm_transpose
+    {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℂ) :
+    ‖frobeniusEquivEuclidean n m Aᵀ‖ = ‖frobeniusEquivEuclidean m n A‖ := by
+  rw [(frobeniusEquivEuclidean n m).norm_map, (frobeniusEquivEuclidean m n).norm_map,
+    frobenius_norm_transpose]
+
+private noncomputable def weightedRightMulEquiv
+    {n : Type*} [Fintype n] [DecidableEq n]
+    (ρ : Matrix n n ℂ) (hρ : ρ.PosDef) :
+    Matrix n n ℂ ≃ₗ[ℂ] Matrix n n ℂ where
+  toFun X := X * CFC.sqrt ρ
+  invFun X := X * (CFC.sqrt ρ)⁻¹
+  map_add' X Y := Matrix.add_mul X Y (CFC.sqrt ρ)
+  map_smul' c X := by rw [Matrix.smul_mul]; rfl
+  left_inv X := by
+    change (X * CFC.sqrt ρ) * (CFC.sqrt ρ)⁻¹ = X
+    rw [Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hρ.isUnit_det_cfc_sqrt, Matrix.mul_one]
+  right_inv X := by
+    change (X * (CFC.sqrt ρ)⁻¹) * CFC.sqrt ρ = X
+    rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hρ.isUnit_det_cfc_sqrt, Matrix.mul_one]
 
 private def twoSidedTraceLeftFactor
     {D : ℕ} (P E : Matrix (Fin D) (Fin D) ℂ) (a d : Fin D) :
@@ -265,13 +114,13 @@ private noncomputable def rowL2Norm
     {m n : Type*} [Fintype n] (A : Matrix m n ℂ) (i : m) : ℝ :=
   √(∑ j, ‖A i j‖ ^ (2 : ℕ))
 
-private theorem entryL2Norm_twoSidedTraceLeftFactor
+private theorem frobenius_twoSidedTraceLeftFactor
     {D : ℕ} (P E : Matrix (Fin D) (Fin D) ℂ) (a d : Fin D) :
-    entryL2Norm (twoSidedTraceLeftFactor P E a d) =
+    ‖frobeniusEquivEuclidean (Fin D) (Fin D) (twoSidedTraceLeftFactor P E a d)‖ =
       columnL2Norm P a * rowL2Norm E d := by
   have hP : 0 ≤ ∑ i, ‖P i a‖ ^ (2 : ℕ) :=
     Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-  rw [entryL2Norm, columnL2Norm, rowL2Norm]
+  rw [frobenius_norm_eq_sqrt_sum_sq, columnL2Norm, rowL2Norm]
   have hmass :
       (∑ i, ∑ j, ‖twoSidedTraceLeftFactor P E a d i j‖ ^ (2 : ℕ)) =
         (∑ i, ‖P i a‖ ^ (2 : ℕ)) * ∑ j, ‖E d j‖ ^ (2 : ℕ) := by
@@ -280,13 +129,13 @@ private theorem entryL2Norm_twoSidedTraceLeftFactor
     simp only [Finset.sum_mul]
   rw [hmass, Real.sqrt_mul hP]
 
-private theorem entryL2Norm_twoSidedTraceRightFactor
+private theorem frobenius_twoSidedTraceRightFactor
     {D : ℕ} (P A : Matrix (Fin D) (Fin D) ℂ) (a d : Fin D) :
-    entryL2Norm (twoSidedTraceRightFactor P A a d) =
+    ‖frobeniusEquivEuclidean (Fin D) (Fin D) (twoSidedTraceRightFactor P A a d)‖ =
       columnL2Norm A a * columnL2Norm P d := by
   have hA : 0 ≤ ∑ i, ‖A i a‖ ^ (2 : ℕ) :=
     Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-  rw [entryL2Norm, columnL2Norm, columnL2Norm]
+  rw [frobenius_norm_eq_sqrt_sum_sq, columnL2Norm, columnL2Norm]
   have hmass :
       (∑ i, ∑ j, ‖twoSidedTraceRightFactor P A a d i j‖ ^ (2 : ℕ)) =
         (∑ i, ‖A i a‖ ^ (2 : ℕ)) * ∑ j, ‖P j d‖ ^ (2 : ℕ) := by
@@ -314,7 +163,7 @@ private theorem sum_mul_le_sqrt_sum_sq_mul_sqrt_sum_sq
 private theorem sum_columnL2Norm_mul_columnL2Norm_le
     {m n : Type*} [Fintype m] [Fintype n] (A B : Matrix m n ℂ) :
     ∑ j, columnL2Norm A j * columnL2Norm B j ≤
-      entryL2Norm A * entryL2Norm B := by
+      ‖frobeniusEquivEuclidean m n A‖ * ‖frobeniusEquivEuclidean m n B‖ := by
   have h := sum_mul_le_sqrt_sum_sq_mul_sqrt_sum_sq
     (fun j ↦ columnL2Norm A j) (fun j ↦ columnL2Norm B j)
     (fun _ ↦ Real.sqrt_nonneg _) (fun _ ↦ Real.sqrt_nonneg _)
@@ -340,14 +189,14 @@ private theorem sum_columnL2Norm_mul_columnL2Norm_le
         intro j _
         exact Real.sq_sqrt (hB j)
       _ = ∑ i, ∑ j, ‖B i j‖ ^ (2 : ℕ) := Finset.sum_comm
-  rw [hAsq, hBsq] at h
+  rw [hAsq, hBsq, ← frobenius_norm_eq_sqrt_sum_sq, ← frobenius_norm_eq_sqrt_sum_sq] at h
   exact h
 
 private theorem sum_rowL2Norm_mul_columnL2Norm_le
     {n : Type*} [Fintype n] (A B : Matrix n n ℂ) :
     ∑ i, rowL2Norm A i * columnL2Norm B i ≤
-      entryL2Norm A * entryL2Norm B := by
-  rw [← entryL2Norm_transpose A]
+      ‖frobeniusEquivEuclidean n n A‖ * ‖frobeniusEquivEuclidean n n B‖ := by
+  rw [← frobeniusEquiv_norm_transpose A]
   simpa only [rowL2Norm, columnL2Norm, Matrix.transpose_apply] using
     sum_columnL2Norm_mul_columnL2Norm_le Aᵀ B
 
@@ -376,14 +225,14 @@ private theorem trace_comp_twoSided_factorization
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   ring
 
-private theorem weightedLinearEquiv_conj_twoSidedMul
+private theorem weightedRightMulEquiv_conj_twoSidedMul
     {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (B C : Matrix (Fin D) (Fin D) ℂ) :
     let s := CFC.sqrt ρ
     let P := s⁻¹
     let A := B * s
     let E := C * s
-    (weightedLinearEquiv ρ hρ).conj
+    (weightedRightMulEquiv ρ hρ).conj
         ((LinearMap.mulLeft ℂ Bᴴ).comp (LinearMap.mulRight ℂ C)) =
       (LinearMap.mulLeft ℂ (P * Aᴴ)).comp (LinearMap.mulRight ℂ (P * E)) := by
   dsimp only
@@ -400,12 +249,16 @@ private theorem weightedLinearEquiv_conj_twoSidedMul
 private theorem norm_trace_comp_twoSided_le
     {D : ℕ} (F : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (P A E : Matrix (Fin D) (Fin D) ℂ) (K : ℝ)
-    (hK : 0 ≤ K) (hF : ∀ X, entryL2Norm (F X) ≤ K * entryL2Norm X) :
+    (hK : 0 ≤ K)
+    (hF : ∀ X, ‖frobeniusEquivEuclidean (Fin D) (Fin D) (F X)‖ ≤
+      K * ‖frobeniusEquivEuclidean (Fin D) (Fin D) X‖) :
     ‖LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
         (F.comp ((LinearMap.mulLeft ℂ (P * Aᴴ)).comp
           (LinearMap.mulRight ℂ (P * E))))‖ ≤
-      K * (entryL2Norm P * entryL2Norm A) *
-        (entryL2Norm E * entryL2Norm P) := by
+      K * (‖frobeniusEquivEuclidean (Fin D) (Fin D) P‖ *
+            ‖frobeniusEquivEuclidean (Fin D) (Fin D) A‖) *
+        (‖frobeniusEquivEuclidean (Fin D) (Fin D) E‖ *
+          ‖frobeniusEquivEuclidean (Fin D) (Fin D) P‖) := by
   rw [trace_comp_twoSided_factorization]
   calc
     ‖∑ a, ∑ d, Matrix.trace
@@ -425,16 +278,20 @@ private theorem norm_trace_comp_twoSided_le
       calc
         ‖Matrix.trace ((twoSidedTraceRightFactor P A a d)ᴴ *
             F (twoSidedTraceLeftFactor P E a d))‖ ≤
-            entryL2Norm (twoSidedTraceRightFactor P A a d) *
-              entryL2Norm (F (twoSidedTraceLeftFactor P E a d)) :=
-          norm_trace_conjTranspose_mul_le_entryL2Norm _ _
-        _ ≤ entryL2Norm (twoSidedTraceRightFactor P A a d) *
-            (K * entryL2Norm (twoSidedTraceLeftFactor P E a d)) :=
-          mul_le_mul_of_nonneg_left (hF _) (Real.sqrt_nonneg _)
+            ‖frobeniusEquivEuclidean (Fin D) (Fin D)
+                (twoSidedTraceRightFactor P A a d)‖ *
+              ‖frobeniusEquivEuclidean (Fin D) (Fin D)
+                (F (twoSidedTraceLeftFactor P E a d))‖ :=
+          norm_trace_conjTranspose_mul_le_frobenius _ _
+        _ ≤ ‖frobeniusEquivEuclidean (Fin D) (Fin D)
+              (twoSidedTraceRightFactor P A a d)‖ *
+            (K * ‖frobeniusEquivEuclidean (Fin D) (Fin D)
+              (twoSidedTraceLeftFactor P E a d)‖) :=
+          mul_le_mul_of_nonneg_left (hF _) (norm_nonneg _)
         _ = K * (columnL2Norm P a * columnL2Norm A a) *
             (rowL2Norm E d * columnL2Norm P d) := by
-          rw [entryL2Norm_twoSidedTraceRightFactor,
-            entryL2Norm_twoSidedTraceLeftFactor]
+          rw [frobenius_twoSidedTraceRightFactor,
+            frobenius_twoSidedTraceLeftFactor]
           ring
     _ = K * (∑ a, columnL2Norm P a * columnL2Norm A a) *
         ∑ d, rowL2Norm E d * columnL2Norm P d := by
@@ -456,8 +313,10 @@ private theorem norm_trace_comp_twoSided_le
           apply Finset.sum_congr rfl
           intro d _
           ring
-    _ ≤ K * (entryL2Norm P * entryL2Norm A) *
-        (entryL2Norm E * entryL2Norm P) := by
+    _ ≤ K * (‖frobeniusEquivEuclidean (Fin D) (Fin D) P‖ *
+          ‖frobeniusEquivEuclidean (Fin D) (Fin D) A‖) *
+        (‖frobeniusEquivEuclidean (Fin D) (Fin D) E‖ *
+          ‖frobeniusEquivEuclidean (Fin D) (Fin D) P‖) := by
       have hleft := sum_columnL2Norm_mul_columnL2Norm_le P A
       have hright := sum_rowL2Norm_mul_columnL2Norm_le E P
       have hright_nonneg : 0 ≤ ∑ d, rowL2Norm E d * columnL2Norm P d :=
@@ -466,14 +325,17 @@ private theorem norm_trace_comp_twoSided_le
       calc
         K * (∑ a, columnL2Norm P a * columnL2Norm A a) *
             (∑ d, rowL2Norm E d * columnL2Norm P d) ≤
-            K * (entryL2Norm P * entryL2Norm A) *
+            K * (‖frobeniusEquivEuclidean (Fin D) (Fin D) P‖ *
+              ‖frobeniusEquivEuclidean (Fin D) (Fin D) A‖) *
               (∑ d, rowL2Norm E d * columnL2Norm P d) :=
           mul_le_mul_of_nonneg_right
             (mul_le_mul_of_nonneg_left hleft hK) hright_nonneg
-        _ ≤ K * (entryL2Norm P * entryL2Norm A) *
-            (entryL2Norm E * entryL2Norm P) :=
+        _ ≤ K * (‖frobeniusEquivEuclidean (Fin D) (Fin D) P‖ *
+              ‖frobeniusEquivEuclidean (Fin D) (Fin D) A‖) *
+            (‖frobeniusEquivEuclidean (Fin D) (Fin D) E‖ *
+              ‖frobeniusEquivEuclidean (Fin D) (Fin D) P‖) :=
           mul_le_mul_of_nonneg_left hright
-            (mul_nonneg hK (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)))
+            (mul_nonneg hK (mul_nonneg (norm_nonneg _) (norm_nonneg _)))
 
 end
 
@@ -485,38 +347,28 @@ theorem norm_trace_comp_two_sided_mul_le_weighted
     {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (F : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (B C : Matrix (Fin D) (Fin D) ℂ) :
-    letI : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-      Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
-    letI : SeminormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-      (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toSeminormedAddCommGroup
-    letI : InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-      Matrix.toMatrixInnerProductSpace (Fin D) ρ hρ.posSemidef
-    letI : Norm (Matrix (Fin D) (Fin D) ℂ) :=
-      (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toNorm
+    weighted_matrix_norm_instances (Fin D) ρ hρ in
     ‖LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
         (F.comp ((LinearMap.mulLeft ℂ Bᴴ).comp (LinearMap.mulRight ℂ C)))‖ ≤
       (Matrix.trace ρ⁻¹).re *
         ‖(Module.End.toContinuousLinearMap (𝕜 := ℂ)
           (Matrix (Fin D) (Fin D) ℂ)) F‖ * ‖B‖ * ‖C‖ := by
-  let : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
-  let : SeminormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toSeminormedAddCommGroup
-  let : InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixInnerProductSpace (Fin D) ρ hρ.posSemidef
-  let : Norm (Matrix (Fin D) (Fin D) ℂ) :=
-    (Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ).toNorm
+  weighted_matrix_norm_instances (Fin D) ρ hρ
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ)
     (Matrix (Fin D) (Fin D) ℂ)
   let s := CFC.sqrt ρ
   let P := s⁻¹
   let A := B * s
   let E := C * s
-  let e := weightedLinearEquiv ρ hρ
+  let e := weightedRightMulEquiv ρ hρ
   let G := e.conj F
   let K := ‖Φ F‖
   have hK : 0 ≤ K := norm_nonneg _
-  have hG : ∀ X, entryL2Norm (G X) ≤ K * entryL2Norm X := by
+  have hnorm_eq : ∀ X : Matrix (Fin D) (Fin D) ℂ,
+      ‖frobeniusEquivEuclidean (Fin D) (Fin D) (X * s)‖ = ‖X‖ :=
+    fun X ↦ (rhoWeightedEquivEuclidean ρ hρ).norm_map X
+  have hG : ∀ X, ‖frobeniusEquivEuclidean (Fin D) (Fin D) (G X)‖ ≤
+      K * ‖frobeniusEquivEuclidean (Fin D) (Fin D) X‖ := by
     intro X
     have hop := (Φ F).le_opNorm (e.symm X)
     have hinv : (e.symm X) * s = X := by
@@ -524,19 +376,18 @@ theorem norm_trace_comp_two_sided_mul_le_weighted
       rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hρ.isUnit_det_cfc_sqrt,
         Matrix.mul_one]
     calc
-      entryL2Norm (G X) = ‖F (e.symm X)‖ := by
-        change entryL2Norm (F (e.symm X) * s) = ‖F (e.symm X)‖
-        exact entryL2Norm_mul_sqrt_eq_weighted_norm ρ hρ _
+      ‖frobeniusEquivEuclidean (Fin D) (Fin D) (G X)‖ = ‖F (e.symm X)‖ :=
+        hnorm_eq (F (e.symm X))
       _ ≤ K * ‖e.symm X‖ := hop
-      _ = K * entryL2Norm X := by
-        rw [← entryL2Norm_mul_sqrt_eq_weighted_norm ρ hρ (e.symm X), hinv]
+      _ = K * ‖frobeniusEquivEuclidean (Fin D) (Fin D) X‖ := by
+        rw [← hnorm_eq (e.symm X), hinv]
   have htrace :
       LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
           (F.comp ((LinearMap.mulLeft ℂ Bᴴ).comp (LinearMap.mulRight ℂ C))) =
         LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
           (G.comp ((LinearMap.mulLeft ℂ (P * Aᴴ)).comp
             (LinearMap.mulRight ℂ (P * E)))) := by
-    rw [← weightedLinearEquiv_conj_twoSidedMul ρ hρ B C]
+    rw [← weightedRightMulEquiv_conj_twoSidedMul ρ hρ B C]
     have hcomp :
         G.comp (e.conj ((LinearMap.mulLeft ℂ Bᴴ).comp
           (LinearMap.mulRight ℂ C))) =
@@ -556,19 +407,21 @@ theorem norm_trace_comp_two_sided_mul_le_weighted
     ‖LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
         (G.comp ((LinearMap.mulLeft ℂ (P * Aᴴ)).comp
           (LinearMap.mulRight ℂ (P * E))))‖ ≤
-        K * (entryL2Norm P * entryL2Norm A) *
-          (entryL2Norm E * entryL2Norm P) := hbound
+        K * (‖frobeniusEquivEuclidean (Fin D) (Fin D) P‖ *
+              ‖frobeniusEquivEuclidean (Fin D) (Fin D) A‖) *
+          (‖frobeniusEquivEuclidean (Fin D) (Fin D) E‖ *
+            ‖frobeniusEquivEuclidean (Fin D) (Fin D) P‖) := hbound
     _ = (Matrix.trace ρ⁻¹).re * K * ‖B‖ * ‖C‖ := by
-      have hA : entryL2Norm A = ‖B‖ := by
-        exact entryL2Norm_mul_sqrt_eq_weighted_norm ρ hρ B
-      have hE : entryL2Norm E = ‖C‖ := by
-        exact entryL2Norm_mul_sqrt_eq_weighted_norm ρ hρ C
-      have hP : entryL2Norm P ^ (2 : ℕ) = (Matrix.trace ρ⁻¹).re :=
-        entryL2Norm_inv_sqrt_sq ρ hρ
+      have hA : ‖frobeniusEquivEuclidean (Fin D) (Fin D) A‖ = ‖B‖ := hnorm_eq B
+      have hE : ‖frobeniusEquivEuclidean (Fin D) (Fin D) E‖ = ‖C‖ := hnorm_eq C
+      have hP : ‖frobeniusEquivEuclidean (Fin D) (Fin D) P‖ ^ (2 : ℕ) =
+          (Matrix.trace ρ⁻¹).re := frobenius_norm_inv_sqrt_sq ρ hρ
       rw [hA, hE]
       calc
-        K * (entryL2Norm P * ‖B‖) * (‖C‖ * entryL2Norm P) =
-            K * ‖B‖ * ‖C‖ * entryL2Norm P ^ (2 : ℕ) := by ring
+        K * (‖frobeniusEquivEuclidean (Fin D) (Fin D) P‖ * ‖B‖) *
+            (‖C‖ * ‖frobeniusEquivEuclidean (Fin D) (Fin D) P‖) =
+            K * ‖B‖ * ‖C‖ *
+              ‖frobeniusEquivEuclidean (Fin D) (Fin D) P‖ ^ (2 : ℕ) := by ring
         _ = K * ‖B‖ * ‖C‖ * (Matrix.trace ρ⁻¹).re := by rw [hP]
         _ = (Matrix.trace ρ⁻¹).re * K * ‖B‖ * ‖C‖ := by ring
 

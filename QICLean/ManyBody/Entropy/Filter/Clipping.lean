@@ -123,7 +123,7 @@ theorem toEuclideanLin_liftProd_localLift_mul {φ : EuclideanSpace ℂ (∀ v, F
     toEuclideanLin (liftProd outer * ManyBody.place D (G * K) * C) w =
       toEuclideanLin (liftProd outer * ManyBody.place D G * liftProdInv outer)
         (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) := by
-  rw [ManyBody.place_mul, ← toEuclideanLin_mul_apply', show liftProd outer * ManyBody.place D G *
+  rw [ManyBody.place_mul, ← toEuclideanLin_mul_apply, show liftProd outer * ManyBody.place D G *
       liftProdInv outer *
           (liftProd outer * ManyBody.place D K * C) = liftProd outer * ManyBody.place D G *
       (liftProdInv outer * liftProd outer) * ManyBody.place D K * C by
@@ -173,9 +173,9 @@ theorem ratio_le_of_diagonal_max {D : Finset V}
   set K := U * diagonal (fun i ↦ ((x i ^ (a / 2) : ℝ) : ℂ)) * Uᴴ
   set ψ := toEuclideanLin (A * ManyBody.place D K * C) w
   set v : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) → ℝ := Pi.single k 1 - Pi.single i 1
-  set Φ := (LinearMap.mulRight ℂ C) ∘ₗ localLiftₗ (n := n) D
+  set Φ := (LinearMap.mulRight ℂ C) ∘ₗ (ManyBody.placeHom (X := fun v ↦ Fin (n v)) D).toLinearMap
   have hΦ : ∀ M, A * Φ M = A * ManyBody.place D M * C := fun M ↦ by
-    simp [Φ, localLiftₗ, Matrix.mul_assoc]
+    simp [Φ, Matrix.mul_assoc]
   have hcurve := hasDerivAt_conj_diagonal_rpow U hxpos v a
   have hle : ∀ t ∈ Set.Ioo (0 : ℝ) (x i - f),
       ‖toEuclideanLin (A * Φ (U * diagonal (fun j ↦ (((x j + t * v j) ^ (a / 2) : ℝ) : ℂ)) *

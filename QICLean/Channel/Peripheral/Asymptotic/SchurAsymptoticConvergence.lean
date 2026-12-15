@@ -243,8 +243,8 @@ private theorem frobenius_norm_map_le_sqrt_dim_of_isHermitian
       Matrix.frobenius_norm_le_traceNorm (T H)
     _ ≤ Matrix.traceNorm H :=
       Matrix.traceNorm_map_le_of_positive_of_tracePreserving hPos hTP hH
-    _ ≤ Real.sqrt D * ‖H‖ :=
-      Matrix.traceNorm_le_sqrt_dim_mul_frobenius_norm H
+    _ ≤ Real.sqrt D * ‖H‖ := by
+      simpa only [Fintype.card_fin] using Matrix.traceNorm_le_sqrt_dim_mul_frobenius_norm H
 
 /-- A positive trace-preserving map on `D × D` matrices has induced
 Hilbert--Schmidt norm at most `√D`.

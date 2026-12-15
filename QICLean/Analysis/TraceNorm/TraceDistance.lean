@@ -11,10 +11,8 @@ import QICLean.Algebra.PartialTrace
 # Trace distance of matrices on arbitrary finite index types
 
 The trace distance of two matrices is half the trace norm of their difference,
-`δ(ρ, σ) = ½ ‖ρ - σ‖₁ = ½ Re tr |ρ - σ|`. The trace norm `Matrix.traceNorm` of
-`QICLean/Analysis/Norm/SchattenNorm.lean` is stated on `Fin D`; this file defines
-the trace distance through the absolute value `CFC.abs`, which needs no
-ordering of the index type, and identifies the two on `Fin D`.
+`δ(ρ, σ) = ½ ‖ρ - σ‖₁ = ½ Re tr |ρ - σ|`, defined directly on top of
+`Matrix.traceNorm` for arbitrary finite index types.
 
 For Hermitian matrices of equal trace the Jordan parts of the difference both
 have trace `δ`. This gives `δ ≤ 1` for states and the contraction of the trace
@@ -84,22 +82,23 @@ namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- **Trace distance** `δ(ρ, σ) = ½ Re tr |ρ - σ|`, half the trace norm of the
+/-- **Trace distance** `δ(ρ, σ) = ½ ‖ρ - σ‖₁`, half the trace norm of the
 difference. Area-law preprint, `01-preliminaries.tex`, lines 27–28. -/
 def traceDistance (ρ σ : Matrix n n ℂ) : ℝ :=
-  (CFC.abs (ρ - σ)).trace.re / 2
+  traceNorm (ρ - σ) / 2
 
 theorem traceDistance_nonneg (ρ σ : Matrix n n ℂ) : 0 ≤ traceDistance ρ σ :=
-  div_nonneg (RCLike.nonneg_iff.mp (abs_posSemidef (ρ - σ)).trace_nonneg).1 (by norm_num)
+  div_nonneg (traceNorm_nonneg _) (by norm_num)
 
 /-- The trace distance is half the trace norm of the difference, for square
 matrices on any finite index set. -/
 theorem traceDistance_eq_traceNorm (ρ σ : Matrix n n ℂ) :
-    traceDistance ρ σ = traceNorm (ρ - σ) / 2 := by
-  rw [traceDistance, traceNorm_eq_re_trace_abs]
+    traceDistance ρ σ = traceNorm (ρ - σ) / 2 :=
+  rfl
 
 theorem traceDistance_comm (ρ σ : Matrix n n ℂ) : traceDistance ρ σ = traceDistance σ ρ := by
-  rw [traceDistance, traceDistance, ← neg_sub, CFC.abs_neg]
+  rw [traceDistance, traceDistance, traceNorm_eq_re_trace_abs, traceNorm_eq_re_trace_abs,
+    ← neg_sub, CFC.abs_neg]
 
 /-- The trace distance is invariant under a simultaneous reindexing. -/
 theorem traceDistance_submatrix_equiv {m : Type*} [Fintype m] [DecidableEq m] (e : m ≃ n)
@@ -115,7 +114,8 @@ theorem traceDistance_submatrix_equiv {m : Type*} [Fintype m] [DecidableEq m] (e
     rw [CFC.abs_eq_cfcₙ_norm _ ((isHermitian_submatrix_equiv e).mpr hX), cfcₙ_eq_cfc]
     simp only [Real.norm_eq_abs]
   have hsub : ρ.submatrix e e - σ.submatrix e e = (ρ - σ).submatrix e e := rfl
-  rw [traceDistance, traceDistance, hsub, habs', habs _ hX,
+  rw [traceDistance, traceDistance, traceNorm_eq_re_trace_abs, traceNorm_eq_re_trace_abs,
+    hsub, habs', habs _ hX,
     show (ρ - σ).submatrix e e = (ρ - σ).submatrix e.symm.symm e.symm.symm from rfl,
     cfc_submatrix_equiv hX _ e.symm, trace_submatrix_equiv]
 
@@ -130,7 +130,7 @@ theorem re_trace_posPart_eq_traceDistance {ρ σ : Matrix n n ℂ} (hρ : ρ.IsH
   have h₂ := congrArg (fun C : Matrix n n ℂ ↦ C.trace.re) hd
   simp only [trace_add, Complex.add_re] at h₁
   simp only [trace_sub, Complex.sub_re, ht, sub_self, Complex.zero_re] at h₂
-  rw [traceDistance]
+  rw [traceDistance, traceNorm_eq_re_trace_abs]
   constructor <;> linarith
 
 /-- Any fixed effect has expectation difference at most the half-trace-norm

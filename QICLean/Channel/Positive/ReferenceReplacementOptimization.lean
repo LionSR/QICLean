@@ -246,8 +246,9 @@ theorem lipschitzWith_finiteReferenceReplacementRadius (ha : 0 < a)
   apply LipschitzWith.of_dist_le_mul
   intro ζ η
   rw [Real.dist_eq, dist_eq_norm]
-  exact (abs_finiteReferenceReplacementRadius_sub_le ha T hT ζ η).trans
-    (traceNorm_le_sqrt_dim_mul_frobenius_norm _)
+  refine (abs_finiteReferenceReplacementRadius_sub_le ha T hT ζ η).trans ?_
+  change (ζ - η).traceNorm ≤ Real.sqrt b * ‖ζ - η‖
+  simpa only [Fintype.card_fin] using traceNorm_le_sqrt_dim_mul_frobenius_norm (ζ - η)
 
 /-- The sublevel sets of the replacement objective are compact and convex. -/
 theorem finiteReferenceReplacementRadius_sublevel (ha : 0 < a)

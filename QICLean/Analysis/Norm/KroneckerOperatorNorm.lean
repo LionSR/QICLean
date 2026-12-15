@@ -22,21 +22,18 @@ Kronecker star-algebra homomorphism and Mathlib's isometry theorem for injective
 complex C-star-algebra homomorphisms, instead of extracting an isometric corner.
 
 For rectangular matrices, tensoring with an identity on either side does not increase the
-operator norm, and the operator norm is submultiplicative for Kronecker products, with no
-nonemptiness hypothesis. `Matrix.l2_opNorm_one_kronecker_le` and
-`Matrix.l2_opNorm_kronecker_le` are taken from TNLean,
-`TNLean/Algebra/MatrixKroneckerContraction.lean` at commit `868d2c9`, where they are
-`l2_opNorm_one_kronecker_rect_le` and `l2_opNorm_kronecker_le`. Changes: the first is renamed
-and replaces QICLean's square `l2_opNorm_one_kronecker_le` (from
-`QICLean/Analysis/TraceInequality/TraceMulBound.lean`); the second replaces QICLean's square
-statement with `Nonempty` hypotheses.
+operator norm, and the operator norm is multiplicative for Kronecker products, with no
+nonemptiness hypothesis. `Matrix.l2_opNorm_one_kronecker_le` is taken from TNLean,
+`TNLean/Algebra/MatrixKroneckerContraction.lean` at commit `868d2c9`, where it is
+`l2_opNorm_one_kronecker_rect_le`.
 
 ## Main results
 
 * `Matrix.l2_opNorm_one_kronecker`, `Matrix.l2_opNorm_kronecker_one` — equality for a square
   matrix and a nonempty identity.
 * `Matrix.l2_opNorm_one_kronecker_le` — `‖1 ⊗ B‖ ≤ ‖B‖`.
-* `Matrix.l2_opNorm_kronecker_le` — `‖A ⊗ B‖ ≤ ‖A‖ ‖B‖`.
+* `Matrix.exists_unit_toEuclideanLin_norm_eq_l2_opNorm` — attainment on a unit vector.
+* `Matrix.l2_opNorm_kronecker` — `‖A ⊗ B‖ = ‖A‖ ‖B‖`.
 -/
 
 open scoped Kronecker Matrix.Norms.L2Operator
@@ -88,16 +85,70 @@ theorem l2_opNorm_one_kronecker_le {m n κ : Type*} [Fintype m] [Fintype n] [Fin
   rw [h]
   exact (l2_opNorm_reindex_le _ _ _).trans (l2_opNorm_kronecker_one_le B)
 
-/-- Submultiplicativity of the operator norm for a tensor product of rectangular matrices. -/
-theorem l2_opNorm_kronecker_le {m n m' n' : Type*} [Fintype m] [Fintype n] [Fintype m']
-    [Fintype n'] [DecidableEq m] [DecidableEq n] (A : Matrix m' m ℂ) (B : Matrix n' n ℂ) :
-    ‖A ⊗ₖ B‖ ≤ ‖A‖ * ‖B‖ := by
-  classical
-  have h : A ⊗ₖ B = (A ⊗ₖ (1 : Matrix n' n' ℂ)) * ((1 : Matrix m m ℂ) ⊗ₖ B) := by
-    rw [← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
-  rw [h]
-  exact (l2_opNorm_mul _ _).trans (mul_le_mul (l2_opNorm_kronecker_one_le A)
-    (l2_opNorm_one_kronecker_le B) (norm_nonneg _) (norm_nonneg _))
+/-- Every rectangular matrix with a nonempty input space attains its Euclidean
+operator norm at a unit vector, even if the matrix or output space is zero. -/
+theorem exists_unit_toEuclideanLin_norm_eq_l2_opNorm {m n : Type*} [Fintype m] [Fintype n]
+    [DecidableEq n] [Nonempty n] (A : Matrix m n ℂ) :
+    ∃ x : EuclideanSpace ℂ n, ‖x‖ = 1 ∧ ‖toEuclideanLin A x‖ = ‖A‖ := by
+  let T := toEuclideanLin.trans LinearMap.toContinuousLinearMap A
+  have hs : (Metric.sphere (0 : EuclideanSpace ℂ n) 1).Nonempty := by
+    obtain ⟨i⟩ := ‹Nonempty n›
+    exact ⟨EuclideanSpace.single i 1, by simp⟩
+  obtain ⟨x, hx, hmax⟩ := (isCompact_sphere _ _).exists_isMaxOn hs
+    (T.continuous.norm.continuousOn)
+  rw [Metric.mem_sphere, dist_zero_right] at hx
+  refine ⟨x, hx, le_antisymm ?_ ?_⟩
+  · change ‖T x‖ ≤ ‖T‖
+    simpa only [hx, mul_one] using T.le_opNorm x
+  · change ‖T‖ ≤ ‖T x‖
+    apply ContinuousLinearMap.opNorm_le_of_unit_norm (norm_nonneg _)
+    intro y hy
+    exact hmax (by simpa only [Metric.mem_sphere, dist_zero_right] using hy)
+
+private theorem norm_toLp_prod {α β : Type*} [Fintype α] [Fintype β]
+    (u : EuclideanSpace ℂ α) (v : EuclideanSpace ℂ β) :
+    ‖(WithLp.toLp 2 fun r : α × β ↦ u r.1 * v r.2 : EuclideanSpace ℂ (α × β))‖ = ‖u‖ * ‖v‖ := by
+  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq, EuclideanSpace.norm_eq, ← Real.sqrt_mul
+    (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)]
+  congr 1
+  simp only [Fintype.sum_prod_type, norm_mul, mul_pow, Finset.sum_mul_sum]
+
+/-- The Euclidean operator norm is multiplicative for rectangular Kronecker
+products, with no restriction on any of the four dimensions. -/
+theorem l2_opNorm_kronecker {m n p q : Type*} [Fintype m] [Fintype n] [Fintype p] [Fintype q]
+    [DecidableEq n] [DecidableEq q] (A : Matrix m n ℂ) (B : Matrix p q ℂ) :
+    ‖A ⊗ₖ B‖ = ‖A‖ * ‖B‖ := by
+  rcases isEmpty_or_nonempty n with hn | hn
+  · have hA : A = 0 := Subsingleton.elim _ _
+    simp [hA]
+  rcases isEmpty_or_nonempty q with hq | hq
+  · have hB : B = 0 := Subsingleton.elim _ _
+    simp [hB]
+  have hle : ‖A ⊗ₖ B‖ ≤ ‖A‖ * ‖B‖ := by
+    classical
+    have h : A ⊗ₖ B = (A ⊗ₖ (1 : Matrix p p ℂ)) * ((1 : Matrix n n ℂ) ⊗ₖ B) := by
+      rw [← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
+    rw [h]
+    exact (l2_opNorm_mul _ _).trans (mul_le_mul (l2_opNorm_kronecker_one_le A)
+      (l2_opNorm_one_kronecker_le B) (norm_nonneg _) (norm_nonneg _))
+  obtain ⟨x, hx, hxA⟩ := exists_unit_toEuclideanLin_norm_eq_l2_opNorm A
+  obtain ⟨y, hy, hyB⟩ := exists_unit_toEuclideanLin_norm_eq_l2_opNorm B
+  let xy : EuclideanSpace ℂ (n × q) := WithLp.toLp 2 fun r ↦ x r.1 * y r.2
+  have hxy : ‖xy‖ = 1 := by
+    simpa only [xy, hx, hy, one_mul] using norm_toLp_prod x y
+  have happly : toEuclideanLin (A ⊗ₖ B) xy =
+      WithLp.toLp 2 fun r : m × p ↦ toEuclideanLin A x r.1 * toEuclideanLin B y r.2 := by
+    ext ⟨i, j⟩
+    simp only [toLpLin_apply, PiLp.toLp_apply, xy, mulVec, dotProduct, kroneckerMap_apply,
+      Fintype.sum_prod_type, Finset.sum_mul_sum]
+    refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
+    ring
+  apply le_antisymm hle
+  have h := (toEuclideanLin.trans LinearMap.toContinuousLinearMap (A ⊗ₖ B)).le_opNorm xy
+  change ‖toEuclideanLin (A ⊗ₖ B) xy‖ ≤ ‖A ⊗ₖ B‖ * ‖xy‖ at h
+  rw [happly, norm_toLp_prod (toEuclideanLin A x) (toEuclideanLin B y), hxA, hyB, hxy,
+    mul_one] at h
+  exact h
 
 end Matrix
 

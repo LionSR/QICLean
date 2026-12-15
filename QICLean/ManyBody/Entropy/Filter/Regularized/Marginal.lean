@@ -46,15 +46,15 @@ variable {m : ℕ} (regions : Fin m → Finset V)
 regularized patch minimum problem. Source: OpenAI `03-patches.tex`, lines 68–99. -/
 noncomputable def normalizedRegularizedPatchMarginal (a : Fin m → ℝ) (b : ℝ)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)
-    (R : Finset V) : Matrix ((v : R) → Out v.1) ((v : R) → Out v.1) ℂ :=
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
+    (R : Finset V) : Matrix ((v : R) → Out v.val) ((v : R) → Out v.val) ℂ :=
   ManyBody.regionState
     ((normalizedRegularizedPatchOutput regions a b Ω x)) R
 
 /-- Canonical regularized patch marginals are positive semidefinite. -/
 theorem normalizedRegularizedPatchMarginal_posSemidef (a : Fin m → ℝ) (b : ℝ)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
     (R : Finset V) :
     (normalizedRegularizedPatchMarginal regions a b Ω x R).PosSemidef :=
   ManyBody.regionState_posSemidef R _
@@ -64,7 +64,7 @@ including the marginal on the empty region. -/
 theorem trace_normalizedRegularizedPatchMarginal (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j)
     {b : ℝ} (hb : 0 < b)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v)) (hΩ : ‖Ω‖ = 1)
-    {x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ}
+    {x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ}
     (hx : x ∈ regularizedPatchDomain regions) (R : Finset V) :
     (normalizedRegularizedPatchMarginal regions a b Ω x R).trace = 1 := by
   apply ManyBody.trace_regionState_eq_one
@@ -74,8 +74,8 @@ theorem trace_normalizedRegularizedPatchMarginal (a : Fin m → ℝ) (ha : ∀ j
 the complex trace pairings with its canonical reduced state. -/
 theorem inner_normalizedRegularizedPatchOutput_lift_eq_trace (a : Fin m → ℝ) (b : ℝ)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)
-    (R : Finset V) (K : Matrix ((v : R) → Out v.1) ((v : R) → Out v.1) ℂ) :
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
+    (R : Finset V) (K : Matrix ((v : R) → Out v.val) ((v : R) → Out v.val) ℂ) :
     inner ℂ (normalizedRegularizedPatchOutput regions a b Ω x)
         (WithLp.toLp 2 (ManyBody.place R K *ᵥ
           normalizedRegularizedPatchOutput regions a b Ω x)) =
@@ -88,7 +88,7 @@ hypothesis is involved. -/
 theorem reindex_normalizedRegularizedPatchMarginal {n : V → ℕ}
     (e : ∀ v, Out v ≃ Fin (n v)) (a : Fin m → ℝ) (b : ℝ)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
     (R : Finset V) :
     Matrix.reindex (dependentRegionFinEquiv e R) (dependentRegionFinEquiv e R)
         (normalizedRegularizedPatchMarginal regions a b Ω x R) =
@@ -141,12 +141,12 @@ The identity holds for arbitrary input vectors and real weights. -/
 theorem inner_regularizedPatchInsertion_eq_trace_of_outer_commute
     (hnested : Monotone regions) (a : Fin m → ℝ) {b : ℝ} (hb : 0 < b)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (x : ∀ k, Matrix ((v : regions k) → Out v.1) ((v : regions k) → Out v.1) ℂ)
+    (x : ∀ k, Matrix ((v : regions k) → Out v.val) ((v : regions k) → Out v.val) ℂ)
     (hx : ∀ k, (x k).PosSemidef) (j : Fin m)
     (houter : ∀ k : Fin m, j < k →
       Commute ((x k + b • 1) ^ (-(a k) / 2))
         (normalizedRegularizedPatchMarginal regions a b Ω x (regions k)))
-    (H : Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ) :
+    (H : Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ) :
     inner ℂ (regularizedPatchOutput regions a b Ω x)
         (regularizedPatchInsertion regions a b Ω x j H) =
       (regularizedPatchObjective regions a b Ω x : ℂ) ^ 2 *
@@ -158,7 +158,7 @@ theorem inner_regularizedPatchInsertion_eq_trace_of_outer_commute
   have hp : ell.idxOf j < ell.length := List.idxOf_lt_length_of_mem hj
   have hnodup : ell.Nodup := List.nodup_reverse.mpr (List.nodup_finRange m)
   let L := regularizedPatchFilter regions a b x
-  have hins (K : Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ) :
+  have hins (K : Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ) :
       regularizedPatchInsertion regions a b Ω x j K = WithLp.toLp 2
         ((((ell.take (ell.idxOf j)).map L).prod *
           ManyBody.place (regions j) K *
@@ -216,7 +216,7 @@ theorem inner_regularizedPatchInsertion_eq_trace_of_outer_commute
       regularizedPatchFilter, Matrix.coe_reindexAlgEquiv,
       reindex_place, F] using
       map_list_prod (Matrix.reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight e)) (t.map L)
-  have hinsU (K : Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ) :
+  have hinsU (K : Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ) :
       dependentGlobalFinIsometry e (regularizedPatchInsertion regions a b Ω x j K) =
         Matrix.toEuclideanLin
           (Entropy.liftProd ((ell.take (ell.idxOf j)).map F) *
@@ -245,7 +245,7 @@ theorem inner_regularizedPatchInsertion_eq_trace_of_outer_commute
                 (H * ((x j + b • 1) ^ (-(a j) / 2))⁻¹)) *
             Entropy.liftProdInv ((ell.take (ell.idxOf j)).map F))
           (dependentGlobalFinIsometry e (regularizedPatchOutput regions a b Ω x)) := by
-    rw [hinsU, houtU, ← Entropy.toEuclideanLin_mul_apply']
+    rw [hinsU, houtU, ← Entropy.toEuclideanLin_mul_apply]
     apply congrArg (fun M ↦ Matrix.toEuclideanLin M (dependentGlobalFinIsometry e Ω))
     simp only [Matrix.mul_assoc]
     rw [← Matrix.mul_assoc

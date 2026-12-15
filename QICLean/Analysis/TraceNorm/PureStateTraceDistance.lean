@@ -312,7 +312,7 @@ theorem traceDistance_vecMulVec_eq {ψ φ : EuclideanSpace ℂ n} (hψ : ‖ψ�
       Real.sqrt (1 - ‖⟪ψ, φ⟫_ℂ‖ ^ 2) := by
   have h := re_trace_abs_vecMulVec_sub_smul_eq ψ φ hψ hφ 1 zero_le_one
   simp only [one_smul, sub_self, zero_pow two_ne_zero, zero_add, one_mul] at h
-  rw [traceDistance, h, Real.sqrt_mul (by positivity : 0 ≤ (4 : ℝ)),
+  rw [traceDistance, traceNorm_eq_re_trace_abs, h, Real.sqrt_mul (by positivity : 0 ≤ (4 : ℝ)),
     show (4 : ℝ) = (2 : ℝ) ^ 2 by norm_num, Real.sqrt_sq (by positivity)]
   exact mul_div_cancel_left₀ _ (by positivity : (2 : ℝ) ≠ 0)
 
@@ -415,7 +415,7 @@ theorem traceDistance_gram_squared {m n : Type*} [Fintype m] [Fintype n] [Decida
     have habs : CFC.abs (A - B) = cfc (fun x : ℝ => |x|) (A - B) := by
       rw [CFC.abs_eq_cfcₙ_norm (A - B) hD, cfcₙ_eq_cfc]
       simp only [Real.norm_eq_abs]
-    rw [traceDistance, habs, hD.re_trace_cfc]
+    rw [traceDistance, traceNorm_eq_re_trace_abs, habs, hD.re_trace_cfc]
     ring
   change (traceDistance A B) ^ 2 ≤ _
   simp only [Fintype.sum_prod_type] at hsquare

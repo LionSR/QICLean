@@ -265,7 +265,8 @@ theorem exists_max_feasible_chain_zero_floor_energy (D : ℕ → Finset V)
         ((((List.finRange m).filter fun _ ↦ decide True).reverse).map
           fun j : Fin m ↦ ManyBody.place (D j) (K j)).prod :=
       continuous_list_prod _ fun j _ ↦
-        ((localLiftₗ (D j)).continuous_of_finiteDimensional).comp (continuous_apply j)
+        ((ManyBody.placeHom (X := fun v ↦ Fin (n v))
+          (D j)).toLinearMap.continuous_of_finiteDimensional).comp (continuous_apply j)
     simp only [toLpLin_apply]
     exact (PiLp.continuous_toLp 2 _).comp (hp.matrix_mulVec continuous_const)
   let T := {K | (⟪Ψ K, toEuclideanLin (∑ i, h i) (Ψ K)⟫_ℂ).re -
@@ -437,7 +438,8 @@ theorem exists_max_feasible_chain_zero_floor_abs_energy_sharp (D : ℕ → Finse
         ((((List.finRange m).filter fun _ ↦ decide True).reverse).map
           fun j : Fin m ↦ ManyBody.place (D j) (K j)).prod :=
       continuous_list_prod _ fun j _ ↦
-        ((localLiftₗ (D j)).continuous_of_finiteDimensional).comp (continuous_apply j)
+        ((ManyBody.placeHom (X := fun v ↦ Fin (n v))
+          (D j)).toLinearMap.continuous_of_finiteDimensional).comp (continuous_apply j)
     simp only [toLpLin_apply]
     exact (PiLp.continuous_toLp 2 _).comp (hp.matrix_mulVec continuous_const)
   let T := {K | |(⟪Ψ K, toEuclideanLin (∑ i, h i) (Ψ K)⟫_ℂ).re -

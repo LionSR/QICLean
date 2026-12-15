@@ -307,7 +307,7 @@ theorem inner_mulLocalLift_eq_trace {D : Finset V}
   have hvec : toEuclideanLin (liftProd outer * ManyBody.place D M * C) w =
       toEuclideanLin (liftProd outer * ManyBody.place D (M * L⁻¹) * liftProdInv outer)
         (toEuclideanLin (liftProd outer * ManyBody.place D L * C) w) := by
-    rw [hM, ← toEuclideanLin_mul_apply', show liftProd outer * ManyBody.place D (M * L⁻¹) *
+    rw [hM, ← toEuclideanLin_mul_apply, show liftProd outer * ManyBody.place D (M * L⁻¹) *
         liftProdInv outer * (liftProd outer * ManyBody.place D L * C) =
         liftProd outer * ManyBody.place D (M * L⁻¹) * (liftProdInv outer * liftProd outer) *
           ManyBody.place D L * C by simp only [Matrix.mul_assoc],
@@ -407,9 +407,9 @@ theorem re_trace_variation_le_of_patch_min {D : Finset V}
   have hh : h.IsHermitian := hy.isHermitian.sub hx.isHermitian
   have hxh : x * h = h * x := by rw [hhdef, Matrix.mul_sub, Matrix.sub_mul, hxy.eq]
   have hg := hx.hasDerivAt_add_smul_add_smul_one_rpow_of_commute hh hxh hb r
-  set Φ := (LinearMap.mulRight ℂ C) ∘ₗ localLiftₗ (n := n) D
+  set Φ := (LinearMap.mulRight ℂ C) ∘ₗ (ManyBody.placeHom (X := fun v ↦ Fin (n v)) D).toLinearMap
   have hΦ : ∀ M, liftProd outer * Φ M = liftProd outer * ManyBody.place D M * C := fun M ↦ by
-    simp [Φ, localLiftₗ, Matrix.mul_assoc]
+    simp [Φ, Matrix.mul_assoc]
   have hF := hasDerivAt_norm_sq_mulApply Φ (liftProd outer) w hg
   simp only [zero_smul, add_zero, hΦ] at hF
   -- the segment toward `y` stays among density matrices

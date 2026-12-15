@@ -17,8 +17,6 @@ space is allowed.
 
 ## Main results
 
-* `Matrix.exists_unit_toEuclideanLin_norm_eq_l2_opNorm`: attainment on a unit vector.
-* `Matrix.l2_opNorm_kronecker`: exact norm formula.
 * `Matrix.exists_product_unit_attains_kronecker`: product maximizers.
 * `Matrix.norm_kronecker_apply_vecKron_eq_iff`: characterization of maximizing
   product unit vectors for nonzero factors.
@@ -36,24 +34,6 @@ namespace Matrix
 variable {m n p q : Type*} [Fintype m] [Fintype n] [Fintype p] [Fintype q]
   [DecidableEq n] [DecidableEq q]
 
-/-- Every rectangular matrix with a nonempty input space attains its Euclidean
-operator norm at a unit vector, even if the matrix or output space is zero. -/
-theorem exists_unit_toEuclideanLin_norm_eq_l2_opNorm [Nonempty n] (A : Matrix m n ℂ) :
-    ∃ x : EuclideanSpace ℂ n, ‖x‖ = 1 ∧ ‖toEuclideanLin A x‖ = ‖A‖ := by
-  let T := toEuclideanLin.trans LinearMap.toContinuousLinearMap A
-  have hs : (Metric.sphere (0 : EuclideanSpace ℂ n) 1).Nonempty := by
-    obtain ⟨i⟩ := ‹Nonempty n›
-    exact ⟨EuclideanSpace.single i 1, by simp⟩
-  obtain ⟨x, hx, hmax⟩ := (isCompact_sphere _ _).exists_isMaxOn hs
-    (T.continuous.norm.continuousOn)
-  rw [Metric.mem_sphere, dist_zero_right] at hx
-  refine ⟨x, hx, le_antisymm ?_ ?_⟩
-  · simpa only [hx, mul_one] using norm_toEuclideanLin_apply_le A x
-  · change ‖T‖ ≤ ‖T x‖
-    apply ContinuousLinearMap.opNorm_le_of_unit_norm (norm_nonneg _)
-    intro y hy
-    exact hmax (by simpa only [Metric.mem_sphere, dist_zero_right] using hy)
-
 /-- If two vectors attain the norms of the factors, their product vector
 attains the product of the two norms. -/
 theorem norm_kronecker_apply_vecKron_of_attains (A : Matrix m n ℂ) (B : Matrix p q ℂ)
@@ -61,23 +41,6 @@ theorem norm_kronecker_apply_vecKron_of_attains (A : Matrix m n ℂ) (B : Matrix
     (hA : ‖toEuclideanLin A x‖ = ‖A‖) (hB : ‖toEuclideanLin B y‖ = ‖B‖) :
     ‖toEuclideanLin (A ⊗ₖ B) (EuclideanSpace.vecKron x y)‖ = ‖A‖ * ‖B‖ := by
   rw [toEuclideanLin_kronecker_vecKron, EuclideanSpace.norm_vecKron, hA, hB]
-
-/-- The Euclidean operator norm is multiplicative for rectangular Kronecker
-products, with no restriction on any of the four dimensions. -/
-theorem l2_opNorm_kronecker (A : Matrix m n ℂ) (B : Matrix p q ℂ) :
-    ‖A ⊗ₖ B‖ = ‖A‖ * ‖B‖ := by
-  rcases isEmpty_or_nonempty n with hn | hn
-  · have hA : A = 0 := Subsingleton.elim _ _
-    simp [hA]
-  rcases isEmpty_or_nonempty q with hq | hq
-  · have hB : B = 0 := Subsingleton.elim _ _
-    simp [hB]
-  obtain ⟨x, hx, hxA⟩ := exists_unit_toEuclideanLin_norm_eq_l2_opNorm A
-  obtain ⟨y, hy, hyB⟩ := exists_unit_toEuclideanLin_norm_eq_l2_opNorm B
-  apply le_antisymm (l2_opNorm_kronecker_le A B)
-  have h := norm_toEuclideanLin_apply_le (A ⊗ₖ B) (EuclideanSpace.vecKron x y)
-  rwa [norm_kronecker_apply_vecKron_of_attains A B hxA hyB,
-    EuclideanSpace.norm_vecKron, hx, hy, one_mul, mul_one] at h
 
 /-- A maximizing vector for a rectangular Kronecker product may be chosen
 to be the product of maximizing unit vectors for the two factors. -/

@@ -10,7 +10,6 @@ Authors: QICLean contributors
 
 import QICLean.Circuit.Party.Source.Combination
 import QICLean.Circuit.Party.Source.Common
-import QICLean.Circuit.Party.Source.GroupedElimination
 import QICLean.Circuit.Party.Source.Inventory
 import QICLean.Circuit.Party.Source.InventoryExpansion
 import QICLean.Circuit.Party.Source.LocalPart
@@ -21,4 +20,3 @@ import QICLean.Circuit.Party.Source.PartyMaps
 import QICLean.Circuit.Party.Source.Preparation
 import QICLean.Circuit.Party.Source.PreparedGate
 import QICLean.Circuit.Party.Source.PreparedSourceGate
-import QICLean.Circuit.Party.Source.ZeroPartyGate

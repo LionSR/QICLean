@@ -168,7 +168,8 @@ theorem continuous_norm_liftProd_chainList (D : ℕ → Finset V) (P : Fin k →
       ((((List.finRange k).filter fun i ↦ decide (P i)).reverse).map
         fun i : Fin k ↦ ManyBody.place (D i) (K i)).prod :=
     continuous_list_prod _ fun i _ ↦
-      ((localLiftₗ (D i)).continuous_of_finiteDimensional).comp (continuous_apply i)
+      ((ManyBody.placeHom (X := fun v ↦ Fin (n v))
+        (D i)).toLinearMap.continuous_of_finiteDimensional).comp (continuous_apply i)
   refine continuous_norm.comp ?_
   simp only [toLpLin_apply]
   exact (PiLp.continuous_toLp 2 _).comp (hprod.matrix_mulVec continuous_const)

@@ -130,7 +130,7 @@ theorem sandwichOutputTraceDistance_le_of_pure_bound [DecidableEq m]
       Finset.sum_sub_distrib, smul_sub]
   have hform (Y : Matrix n n ℂ) :
       sandwichOutputTraceDistance V W Y = traceNorm (D Y) / 2 := by
-    rw [sandwichOutputTraceDistance, traceDistance, traceNorm_eq_re_trace_abs]
+    rw [sandwichOutputTraceDistance, traceDistance]
   rw [hform, div_le_iff₀ (by norm_num : (0 : ℝ) < 2), hD]
   refine (traceNorm_sum_smul_le _ _ _).trans ?_
   calc

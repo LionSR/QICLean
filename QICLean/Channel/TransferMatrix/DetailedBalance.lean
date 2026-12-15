@@ -318,11 +318,11 @@ theorem conditionFactor_transferMatrix_sigmaSandwich_le
   change ‖transferMatrix (singleKrausMap R)‖ *
     ‖(transferMatrix (singleKrausMap R))⁻¹‖ ≤ _
   rw [hrep, Matrix.inv_kronecker, ← Matrix.transpose_nonsing_inv]
+  refine le_of_eq ?_
   calc
-    ‖Rᵀ ⊗ₖ R‖ * ‖(R⁻¹)ᵀ ⊗ₖ R⁻¹‖ ≤
-        (‖Rᵀ‖ * ‖R‖) * (‖(R⁻¹)ᵀ‖ * ‖R⁻¹‖) :=
-      mul_le_mul (Matrix.l2_opNorm_kronecker_le _ _) (Matrix.l2_opNorm_kronecker_le _ _)
-        (norm_nonneg _) (by positivity)
+    ‖Rᵀ ⊗ₖ R‖ * ‖(R⁻¹)ᵀ ⊗ₖ R⁻¹‖ =
+        (‖Rᵀ‖ * ‖R‖) * (‖(R⁻¹)ᵀ‖ * ‖R⁻¹‖) := by
+      rw [Matrix.l2_opNorm_kronecker, Matrix.l2_opNorm_kronecker]
     _ = ‖sigma‖ * ‖sigma⁻¹‖ := by rw [Matrix.l2_opNorm_transpose,
         Matrix.l2_opNorm_transpose, hR, hRi]
 
