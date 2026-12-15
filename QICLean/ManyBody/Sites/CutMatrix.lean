@@ -300,4 +300,30 @@ theorem cutRank_mulVec_le_of_mem_supportedOperators {S : Finset V}
     ext a b
     simp
 
+omit [∀ v, Fintype (X v)] in
+/-- A computational-basis vector has cut rank at most one across every region. -/
+theorem cutRank_single_le_one [∀ v, Finite (X v)]
+    (A : Finset V) (w₀ : Config X) :
+    cutRank A (fun w ↦ if w = w₀ then (1 : ℂ) else 0) ≤ 1 := by
+  let _ (v : V) : Fintype (X v) := Fintype.ofFinite (X v)
+  let p₀ := cutEquiv X A w₀
+  let u : RegionConfig X A → ℂ := fun σ ↦ if σ = p₀.1 then 1 else 0
+  have hsub : LinearMap.range
+      (cutMatrix A (fun w ↦ if w = w₀ then (1 : ℂ) else 0)).mulVecLin ≤ Submodule.span ℂ {u} := by
+    rintro _ ⟨v, rfl⟩; rw [Submodule.mem_span_singleton]
+    refine ⟨v p₀.2, funext fun σ ↦ ?_⟩
+    simp only [Matrix.mulVecLin_apply, mulVec, dotProduct, cutMatrix_apply, Pi.smul_apply,
+      smul_eq_mul, u]
+    rw [Finset.sum_eq_single p₀.2]
+    · by_cases hσ : σ = p₀.1
+      · rw [ite_eq_left hσ, ite_eq_left (by rw [hσ]; exact (cutEquiv X A).symm_apply_apply w₀)]
+        ring
+      · rw [ite_eq_right hσ, ite_eq_right fun hc ↦
+          hσ (congrArg Prod.fst ((Equiv.symm_apply_eq _).mp hc))]; ring
+    · intro τ _ hτ
+      rw [ite_eq_right fun hc ↦ hτ (congrArg Prod.snd ((Equiv.symm_apply_eq _).mp hc)), zero_mul]
+    · intro h; exact (h (Finset.mem_univ _)).elim
+  rw [cutRank, ← Matrix.finrank_range_mulVecLin]
+  exact (Submodule.finrank_mono hsub).trans ((finrank_span_le_card ({u} : Set _)).trans (by simp))
+
 end ManyBody

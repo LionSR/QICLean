@@ -182,9 +182,7 @@ theorem IsKrausDirectSumMap.directSumTraceAdjointMap_isSchwarz
   have h2 : Is2PositiveMap
       (Matrix.traceAdjointMap (directSumExtension T)) :=
     (hCP.isNPositiveMap 2).traceAdjointMap
-  have hUnital : KadisonSchwarz.IsUnitalMap
-      (Matrix.traceAdjointMap (directSumExtension T)) := by
-    change Matrix.traceAdjointMap (directSumExtension T) 1 = 1
+  have hUnital : Matrix.traceAdjointMap (directSumExtension T) 1 = 1 := by
     refine sub_eq_zero.mp ((Matrix.trace_mul_right_eq_zero_iff
       (M := Matrix.traceAdjointMap (directSumExtension T) 1 - 1)).1 ?_)
     intro X

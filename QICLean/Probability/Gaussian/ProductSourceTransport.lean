@@ -5,6 +5,7 @@ These constructions and proofs are independently written from the manuscript
 and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 The imported Gaussian foundation retains its own source and modification notices.
 -/
+import QICLean.Channel.Schmidt.Decomposition
 import QICLean.Probability.Gaussian.ProductSource
 
 /-!
@@ -22,7 +23,7 @@ are `ProductSource.ambientSampledSource` and `ProductSource.ambientSourceCorrect
 -/
 
 open MeasureTheory Matrix
-open scoped BigOperators ComplexConjugate Kronecker Matrix.Norms.Elementwise
+open scoped BigOperators ComplexConjugate InnerProductSpace Kronecker Matrix.Norms.Elementwise
 
 namespace QICLean.ComplexGaussian
 
@@ -71,7 +72,7 @@ private theorem integrable_matrix_of_entries {Ω m n : Type*} [MeasurableSpace �
   have hMatrix : AEStronglyMeasurable f μ :=
     (show Continuous (Matrix.of (m := m) (n := n) (α := ℂ)) from
       continuous_id.matrixOf).comp_aestronglyMeasurable hpi.aestronglyMeasurable
-  exact hpi.congr'_enorm hMatrix (Filter.Eventually.of_forall fun _ ↦ rfl)
+  exact hpi.congr'_eNorm hMatrix (Filter.Eventually.of_forall fun _ ↦ rfl)
 
 omit [Fintype X] [Fintype Z] [DecidableEq A] [DecidableEq C] in
 theorem integrable_ambientSourceU (k : ℕ) (lam : A → ℝ) (mu : C → ℝ)
@@ -168,6 +169,42 @@ theorem integral_ambientSourceCorrection (k : ℕ) (hk : 0 < k)
   rw [integral_sub (integrable_ambientSampledSource k hk lam mu hlam hmu E F Et Ft)
     (integrable_const _), integral_ambientSampledSource k hk lam mu hlam hmu]
   simp
+
+/-- The Gaussian source replacement of two actual bipartite vectors, with its
+Schmidt weights and local isometries obtained from the genuine Schmidt theorem.
+The ket and bra endpoint dimensions may differ. Source:
+`eq:compression-random-source`, `04-compression.tex:279–309`. -/
+theorem exists_schmidtSourceReplacement {L R Lt Rt : Type*}
+    [Fintype L] [Fintype R] [Fintype Lt] [Fintype Rt]
+    (ψ : EuclideanSpace ℂ (L × R)) (φ : EuclideanSpace ℂ (Lt × Rt))
+    (k : ℕ) (hk : 0 < k) :
+    ∃ (lam : Fin (min (Fintype.card L) (Fintype.card R)) → ℝ)
+      (mu : Fin (min (Fintype.card Lt) (Fintype.card Rt)) → ℝ)
+      (E : Matrix L (Fin (min (Fintype.card L) (Fintype.card R))) ℂ)
+      (F : Matrix R (Fin (min (Fintype.card L) (Fintype.card R))) ℂ)
+      (Et : Matrix Lt (Fin (min (Fintype.card Lt) (Fintype.card Rt))) ℂ)
+      (Ft : Matrix Rt (Fin (min (Fintype.card Lt) (Fintype.card Rt))) ℂ),
+      (∀ a, 0 ≤ lam a) ∧ (∀ c, 0 ≤ mu c) ∧
+        ∑ a, lam a = ‖ψ‖ ^ 2 ∧ ∑ c, mu c = ‖φ‖ ^ 2 ∧
+        E.conjTranspose * E = 1 ∧ F.conjTranspose * F = 1 ∧
+        Et.conjTranspose * Et = 1 ∧ Ft.conjTranspose * Ft = 1 ∧
+        Matrix.schmidtFrameOuterProduct lam mu E F Et Ft =
+          Matrix.vecMulVec ψ.ofLp (fun q ↦ conj (φ.ofLp q)) ∧
+        Integrable (ambientSampledSource k lam mu E F Et Ft)
+          (law (Fin k × (Fin (min (Fintype.card L) (Fintype.card R)) ×
+            Fin (min (Fintype.card Lt) (Fintype.card Rt))))) ∧
+        (∫ x, ambientSampledSource k lam mu E F Et Ft x
+          ∂law (Fin k × (Fin (min (Fintype.card L) (Fintype.card R)) ×
+            Fin (min (Fintype.card Lt) (Fintype.card Rt))))) =
+          Matrix.vecMulVec ψ.ofLp (fun q ↦ conj (φ.ofLp q)) := by
+  obtain ⟨lam, E, F, hlam, hE, hF, hψ, hmass⟩ := Matrix.exists_schmidtFrames ψ
+  obtain ⟨mu, Et, Ft, hmu, hEt, hFt, hφ, hmass'⟩ := Matrix.exists_schmidtFrames φ
+  have hsource : Matrix.schmidtFrameOuterProduct lam mu E F Et Ft =
+      Matrix.vecMulVec ψ.ofLp (fun q ↦ conj (φ.ofLp q)) := by
+    rw [Matrix.schmidtFrameOuterProduct, hψ, hφ]
+  refine ⟨lam, mu, E, F, Et, Ft, hlam, hmu, hmass, hmass', hE, hF, hEt, hFt,
+    hsource, integrable_ambientSampledSource k hk lam mu hlam hmu E F Et Ft, ?_⟩
+  rw [integral_ambientSampledSource k hk lam mu hlam hmu E F Et Ft, hsource]
 
 end
 

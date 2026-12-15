@@ -354,7 +354,10 @@ private lemma blockForm_nonneg_of_scalarPSD_of_commuting {n D : ℕ}
     | inr ij =>
         rcases ij with ⟨i, j⟩
         simpa only [T] using (Matrix.isSymmetric_toEuclideanLin_iff (A := K i j)).mpr (hK i j)
-  have hEuclMul := Internal.toEuclideanLin_mul (D := D)
+  have hEuclMul (A B : Matrix (Fin D) (Fin D) ℂ) :
+      (Matrix.toEuclideanLin A : EuclideanSpace ℂ (Fin D) →ₗ[ℂ] EuclideanSpace ℂ (Fin D)) *
+        Matrix.toEuclideanLin B = Matrix.toEuclideanLin (A * B) := by
+    simpa only [Module.End.mul_eq_comp] using (Matrix.toEuclideanLin_mul A B).symm
   have htoEuclComm {A B : Matrix (Fin D) (Fin D) ℂ} (hAB : Commute A B) :
       Commute (Matrix.toEuclideanLin A : EuclideanSpace ℂ (Fin D) →ₗ[ℂ] EuclideanSpace ℂ (Fin D))
         (Matrix.toEuclideanLin B) :=

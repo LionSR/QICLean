@@ -259,19 +259,6 @@ private theorem isOperatorConvexOn_opConvexKernel {s : ℝ} (hs : 0 ≤ s) :
 
 /-! ### Hansen--Pedersen division lemma on `[0, ∞)` -/
 
-private theorem contraction_mul_conjTranspose_le_one {n : Type*} [Fintype n] [DecidableEq n]
-    (X : Matrix n n ℂ) (hX : Xᴴ * X ≤ 1) : X * Xᴴ ≤ 1 := by
-  change X * star X ≤ 1
-  have h' : star X * X ≤ 1 := by simpa [Matrix.star_eq_conjTranspose] using hX
-  have h_norm_sq : ‖X‖₊ * ‖X‖₊ ≤ 1 := by
-    simpa only [mul_self_le_one_iff, CStarRing.nnNorm_star_mul_self] using
-      (CStarAlgebra.nnNorm_le_one_iff_of_nonneg _ (star_mul_self_nonneg X)).2 h'
-  have h_norm_mul_star : ‖X * star X‖₊ ≤ 1 := by
-    rw [show X * star X = star (star X) * star X from by rw [star_star],
-      CStarRing.nnNorm_star_mul_self]
-    simpa only [nnNorm_star, mul_self_le_one_iff] using h_norm_sq
-  exact (CStarAlgebra.nnNorm_le_one_iff_of_nonneg _ (mul_star_self_nonneg X)).1 h_norm_mul_star
-
 private theorem posDef_rpow_neg_half_conj_cfc {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ}
     (hM : M.PosDef) (g : ℝ → ℝ) :
     M ^ (-(1 / 2 : ℝ)) * cfc g M * M ^ (-(1 / 2 : ℝ)) = cfc (fun x ↦ g x / x) M := by

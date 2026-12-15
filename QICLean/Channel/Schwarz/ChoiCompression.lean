@@ -159,7 +159,7 @@ theorem exists_mul_conjTranspose_of_isHermitian_idempotent_rank
   have hp : p.IsSymmetricProjection := by
     constructor
     · change Matrix.toEuclideanLin P * Matrix.toEuclideanLin P = Matrix.toEuclideanLin P
-      rw [PositiveOnAbelian.Internal.toEuclideanLin_mul, hP_idem]
+      rw [Module.End.mul_eq_comp, ← Matrix.toEuclideanLin_mul, hP_idem]
     · exact (Matrix.isSymmetric_toEuclideanLin_iff (A := P)).mpr hP
   obtain ⟨horth, hp_eq⟩ :=
     LinearMap.isSymmetricProjection_iff_eq_coe_starProjection_range.mp hp

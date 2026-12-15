@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Circuit.Compile.Dilation
 import QICLean.Circuit.Compile.PermGate
+import QICLean.Circuit.Compile.UnblockPortRouting
 import QICLean.Circuit.Geometry.Port
 import QICLean.Circuit.Geometry.Ring
 import QICLean.ManyBody.Sites.Relabel
@@ -50,32 +51,16 @@ open Matrix ManyBody
 
 namespace QuantumCircuit
 
+open UnblockPort (dataWire scratchWire dataWire_ne_zero scratchWire_ne_zero
+  dataWire_ne_scratchWire dataWire_inj scratchWire_inj inlCell inrCell
+  cost_inlCell cost_inrCell mem_cell_inlCell mem_cell_inrCell
+  pairwiseDisjoint_inl pairwiseDisjoint_inr ring_finRotate_notMem)
+
 /-! ### The routing circuit -/
 
 section Routing
 
 variable {N k : ℕ}
-
-/-- The data wire `t` of a site: wire `1 + t`. -/
-private def dataWire (t : Fin k) : Fin (2 * k + 1) := ⟨1 + t, by omega⟩
-
-/-- The scratch wire `t` of a site: wire `1 + k + t`. -/
-private def scratchWire (t : Fin k) : Fin (2 * k + 1) := ⟨1 + k + t, by omega⟩
-
-private theorem dataWire_ne_zero (t : Fin k) : dataWire t ≠ 0 := by simp [dataWire, Fin.ext_iff]
-
-private theorem scratchWire_ne_zero (t : Fin k) : scratchWire t ≠ 0 := by
-  simp [scratchWire, Fin.ext_iff]
-
-private theorem dataWire_ne_scratchWire (t s : Fin k) : dataWire t ≠ scratchWire s := by
-  simp [dataWire, scratchWire, Fin.ext_iff]
-  omega
-
-private theorem dataWire_inj {t s : Fin k} : dataWire t = dataWire s ↔ t = s := by
-  simp [dataWire, Fin.ext_iff]
-
-private theorem scratchWire_inj {t s : Fin k} : scratchWire t = scratchWire s ↔ t = s := by
-  simp [scratchWire, Fin.ext_iff]
 
 /-- The data wire carried by a wire of a site, if any. -/
 private def dataIndex (u : Fin (2 * k + 1)) : Option (Fin k) :=
@@ -148,61 +133,10 @@ private def portPerm (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C
 private theorem portPerm_apply (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C)
     (w : Fin N × Fin (2 * k + 1)) : portPerm C hC w = portShift C w := rfl
 
-/-- Neighbouring cells of a layer on a ring of at least two sites are not both used: the
-two cells share a site and are distinct. -/
-private theorem finRotate_notMem (hN : 2 ≤ N) {C : Finset (Fin N)}
-    (hring : (C : Set (Fin N)).PairwiseDisjoint (Geometry.ring N).cell) :
-    ∀ j ∈ C, finRotate N j ∉ C := by
-  intro j hj hj'
-  have hne : j ≠ finRotate N j := by
-    obtain ⟨n, rfl⟩ : ∃ n, N = n + 2 := ⟨N - 2, by omega⟩
-    rw [finRotate_apply]
-    intro h
-    simpa using congrArg (· - j) h
-  exact Finset.disjoint_left.mp (hring hj hj' hne)
-    (Finset.mem_insert_of_mem (Finset.mem_singleton_self _)) (Finset.mem_insert_self _ _)
-
 variable (d : ℕ)
 
-/-- The cell of all the wires of a site. -/
-private def inlCell : Fin N ↪ (Geometry.portRing N (2 * k + 1)).Cell :=
-  ⟨Sum.inl, Sum.inl_injective⟩
-
-/-- The cell of the ports of a site and the next. -/
-private def inrCell : Fin N ↪ (Geometry.portRing N (2 * k + 1)).Cell :=
-  ⟨Sum.inr, Sum.inr_injective⟩
-
-private theorem cell_inlCell (i : Fin N) :
-    (Geometry.portRing N (2 * k + 1)).cell (inlCell i) = {i} ×ˢ Finset.univ := rfl
-
-private theorem cell_inrCell (i : Fin N) :
-    (Geometry.portRing N (2 * k + 1)).cell (inrCell i) = {(i, 0), (finRotate N i, 0)} := rfl
-
-private theorem cost_inlCell (i : Fin N) : (Geometry.portRing N (2 * k + 1)).cost (inlCell i) = 0 :=
-  rfl
-
-private theorem cost_inrCell (i : Fin N) :
-    (Geometry.portRing N (2 * k + 1)).cost (inrCell i) = 1 :=
-  rfl
-
-private theorem mem_cell_inlCell {i : Fin N} {w : Fin N × Fin (2 * k + 1)} :
-    w ∈ (Geometry.portRing N (2 * k + 1)).cell (inlCell i) ↔ w.1 = i := by
-  rw [cell_inlCell, Finset.mem_product]
-  simp
-
-private theorem pairwiseDisjoint_inl (D : Finset (Fin N)) :
-    Set.PairwiseDisjoint (D.map (inlCell (k := k)) : Set (Geometry.portRing N (2 * k + 1)).Cell)
-      (Geometry.portRing N (2 * k + 1)).cell := by
-  intro b hb b' hb' hne
-  simp only [Finset.coe_map, Set.mem_image, Finset.mem_coe] at hb hb'
-  obtain ⟨i, -, rfl⟩ := hb
-  obtain ⟨i', -, rfl⟩ := hb'
-  refine Finset.disjoint_left.mpr fun w hw hw' ↦ hne ?_
-  rw [mem_cell_inlCell] at hw hw'
-  rw [← hw, ← hw']
-
 private theorem sitewisePerm_mem (D : Finset (Fin N)) (σ : Equiv.Perm (Fin (2 * k + 1))) :
-    ∀ b ∈ D.map (inlCell (k := k)),
+    ∀ b ∈ D.map (inlCell (q := k)),
       ∀ v ∈ (Geometry.portRing N (2 * k + 1)).cell b,
         sitewisePerm D σ v ∈ (Geometry.portRing N (2 * k + 1)).cell b := by
   intro b hb v hv
@@ -212,7 +146,7 @@ private theorem sitewisePerm_mem (D : Finset (Fin N)) (σ : Equiv.Perm (Fin (2 *
   exact hv
 
 private theorem sitewisePerm_fix (D : Finset (Fin N)) (σ : Equiv.Perm (Fin (2 * k + 1))) :
-    ∀ v, v ∉ (D.map (inlCell (k := k))).biUnion
+    ∀ v, v ∉ (D.map (inlCell (q := k))).biUnion
       (Geometry.portRing N (2 * k + 1)).cell → sitewisePerm D σ v = v := by
   intro v hv
   have h : v.1 ∉ D := fun h ↦ hv (Finset.mem_biUnion.mpr
@@ -236,31 +170,8 @@ private theorem depth_siteLayer (D : Finset (Fin N)) (σ : Equiv.Perm (Fin (2 * 
     (siteLayer d D σ).depth = 0 := by
   simp [Layer.depth, siteLayer, Layer.ofCells, Finset.filter_map, cost_inlCell]
 
-private theorem mem_cell_inrCell {j : Fin N} {w : Fin N × Fin (2 * k + 1)} :
-    w ∈ (Geometry.portRing N (2 * k + 1)).cell (inrCell j) ↔
-      w = (j, 0) ∨ w = (finRotate N j, 0) := by
-  rw [cell_inrCell, Finset.mem_insert, Finset.mem_singleton]
-
-private theorem pairwiseDisjoint_inr {C : Finset (Fin N)}
-    (hring : (C : Set (Fin N)).PairwiseDisjoint (Geometry.ring N).cell) :
-    Set.PairwiseDisjoint (C.map (inrCell (k := k)) : Set (Geometry.portRing N (2 * k + 1)).Cell)
-      (Geometry.portRing N (2 * k + 1)).cell := by
-  intro b hb b' hb' hne
-  simp only [Finset.coe_map, Set.mem_image, Finset.mem_coe] at hb hb'
-  obtain ⟨j, hj, rfl⟩ := hb
-  obtain ⟨j', hj', rfl⟩ := hb'
-  have hjj : j ≠ j' := fun h ↦ hne (h ▸ rfl)
-  have key : ∀ {w : Fin N × Fin (2 * k + 1)} {j : Fin N},
-      w ∈ (Geometry.portRing N (2 * k + 1)).cell (inrCell j) → w.1 ∈ (Geometry.ring N).cell j := by
-    intro w j hw
-    rcases mem_cell_inrCell.mp hw with rfl | rfl
-    · exact Finset.mem_insert_self _ _
-    · exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-  exact Finset.disjoint_left.mpr fun w hw hw' ↦
-    Finset.disjoint_left.mp (hring hj hj' hjj) (key hw) (key hw')
-
 private theorem portPerm_mem (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C) :
-    ∀ b ∈ C.map (inrCell (k := k)), ∀ v ∈ (Geometry.portRing N (2 * k + 1)).cell b,
+    ∀ b ∈ C.map (inrCell (q := k)), ∀ v ∈ (Geometry.portRing N (2 * k + 1)).cell b,
       portPerm C hC v ∈ (Geometry.portRing N (2 * k + 1)).cell b := by
   intro b hb v hv
   obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hb
@@ -272,7 +183,7 @@ private theorem portPerm_mem (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N
       Equiv.symm_apply_apply]
 
 private theorem portPerm_fix (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C) :
-    ∀ v, v ∉ (C.map (inrCell (k := k))).biUnion (Geometry.portRing N (2 * k + 1)).cell →
+    ∀ v, v ∉ (C.map (inrCell (q := k))).biUnion (Geometry.portRing N (2 * k + 1)).cell →
       portPerm C hC v = v := by
   rintro ⟨i, u⟩ hv
   have hmem : ∀ j ∈ C, (i, u) ∉ (Geometry.portRing N (2 * k + 1)).cell (inrCell j) :=
@@ -903,7 +814,7 @@ theorem Layer.exists_portRing (hN : 2 ≤ N)
           (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
           (encodeCircuit (Geometry.ring N) (portDataEmbedding N k d)).map KrausGate.ev ∘ₗ
             (Circuit.ofLayer L).map KrausGate.ev := by
-  have hC := finRotate_notMem hN L.pairwiseDisjoint
+  have hC := ring_finRotate_notMem hN L.pairwiseDisjoint
   have hτ := routeTotal_dataWire_fst (k := k) L.cells hC
   have hcover : ∀ b ∈ L.cells, ((Geometry.ring N).cell b).image (host L.cells) ⊆
       (Geometry.sites (Fin N)).cell (finRotate N b) := by

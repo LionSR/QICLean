@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Circuit.Compile.Encoding
 import QICLean.Circuit.Core.Coarsen
-import QICLean.Circuit.Core.Substitute
+import QICLean.Circuit.Core.Map
 import QICLean.Circuit.Geometry.Hom
 import QICLean.Circuit.Geometry.Ring
 

@@ -261,18 +261,6 @@ open UnblockPort
 section SingleGate
 variable {M q d : ℕ} [NeZero d]
 
-private theorem map_ofLayer_single {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S}
-    {W : S → Type} [∀ s, Fintype (W s)] [∀ s, DecidableEq (W s)] (c₀ : Γ.Cell)
-    (K : KrausGate (Γ.cell c₀) W W) :
-    (Circuit.ofLayer (Layer.single c₀ K)).map KrausGate.ev =
-      (Layer.placeFamily (Γ.cell c₀) K).map := LinearMap.ext fun ρ ↦ by
-  rw [Circuit.map_ofLayer, KrausFamily.map_apply, KrausFamily.map_apply]
-  refine Fintype.sum_equiv (⟨fun i ↦ i.1 ⟨c₀, Finset.mem_singleton_self _⟩,
-    fun k ↦ (fun ⟨_, h⟩ ↦ cast (by cases Finset.mem_singleton.mp h; rfl) k, fun _ ↦ ()),
-    fun _ ↦ Prod.ext (funext fun ⟨_, h⟩ ↦ by cases Finset.mem_singleton.mp h; rfl) rfl,
-    fun _ ↦ rfl⟩ : (Layer.single c₀ K).Index ≃ K.Index) _ _ fun i ↦
-    congrArg (fun M ↦ M * ρ * Mᴴ) (Layer.kraus_single KrausGate.ev c₀ K i)
-
 private theorem exists_unblock_single_region {dep gc : ℕ}
     {τ : Equiv.Perm (Fin (M * q) × Fin (2 * q + 1))} (r : PermCirc (M * q) q d dep gc τ)
     (p : Fin (M * q)) (R : Finset (Fin M))
@@ -583,7 +571,7 @@ theorem exists_unblock_portRing_twoBlock_gate (hM : 2 ≤ M) (hq : 1 ≤ q) (b :
   have hd : 2 * (q * (q - 1) / 2 + q) = q * (q - 1) + 2 * q := by
     rw [Nat.mul_add, two_mul_half_mul_pred]
   have hg' : 2 * (q * (q - 1) + q) = 2 * q ^ 2 := by zify [hq]; ring
-  rw [hd] at hdep; rw [hg'] at hgc; rw [map_ofLayer_single]
+  rw [hd] at hdep; rw [hg'] at hgc; rw [Circuit.map_ofLayer_single]
   have hpe : portZeroEncode (M * q) (2 * q + 1) d =
       (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (QWire M q d))).toLinearMap ∘ₗ
         (encodeCircuit (Geometry.ring (M * q))

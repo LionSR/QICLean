@@ -335,38 +335,6 @@ end BellState
 
 section DepthLowerBound
 
-private theorem cutRank_single_le_one {S : Type*} [Fintype S] [DecidableEq S]
-    {X : S → Type*} [∀ s, Finite (X s)] [∀ s, DecidableEq (X s)]
-    (A : Finset S) (w₀ : Config X) :
-    cutRank A (fun w ↦ if w = w₀ then (1 : ℂ) else 0) ≤ 1 := by
-  let instFintype (s : S) := Fintype.ofFinite (X s)
-  let p₀ := cutEquiv X A w₀
-  let u : RegionConfig X A → ℂ := fun σ ↦ if σ = p₀.1 then 1 else 0
-  have hsub : LinearMap.range
-      (cutMatrix A (fun w ↦ if w = w₀ then (1 : ℂ) else 0)).mulVecLin ≤ Submodule.span ℂ {u} := by
-    rintro _ ⟨v, rfl⟩; rw [Submodule.mem_span_singleton]
-    refine ⟨v p₀.2, funext fun σ ↦ ?_⟩
-    simp only [Matrix.mulVecLin_apply, mulVec, dotProduct, cutMatrix_apply, Pi.smul_apply,
-      smul_eq_mul, u]
-    rw [Finset.sum_eq_single p₀.2]
-    · by_cases hσ : σ = p₀.1
-      · rw [ite_eq_left hσ, ite_eq_left (by rw [hσ]; exact (cutEquiv X A).symm_apply_apply w₀)]
-        ring
-      · rw [ite_eq_right hσ, ite_eq_right fun hc ↦
-          hσ (congrArg Prod.fst ((Equiv.symm_apply_eq _).mp hc))]; ring
-    · intro τ _ hτ
-      rw [ite_eq_right fun hc ↦ hτ (congrArg Prod.snd ((Equiv.symm_apply_eq _).mp hc)), zero_mul]
-    · intro h; exact (h (Finset.mem_univ _)).elim
-  rw [cutRank, ← Matrix.finrank_range_mulVecLin]
-  exact (Submodule.finrank_mono hsub).trans ((finrank_span_le_card ({u} : Set _)).trans (by simp))
-
-private theorem sum_comp_le_of_embedding {ι κ : Type*} [Fintype ι] [Fintype κ]
-    (e : ι ↪ κ) (f : κ → ℝ) (hf : ∀ y, 0 ≤ f y) :
-    ∑ x : ι, f (e x) ≤ ∑ y : κ, f y := by
-  classical
-  rw [← Finset.sum_image (g := e) fun _ _ _ _ h ↦ e.injective h]
-  exact Finset.sum_le_univ_sum_of_nonneg hf
-
 private theorem bell_rank_approx_lower_bound {B : ℕ} [NeZero B]
     {α β : Type*} [Fintype α] [Fintype β] {N_sub : Matrix (Fin B × α) (Fin B × β) ℂ}
     {η : α × β → ℂ} (hη : ∑ x : α × β, ‖η x‖ ^ 2 = 1)
@@ -487,7 +455,8 @@ private theorem bell_rank_approx_lower_bound {B : ℕ} [NeZero B]
     mul_le_mul_of_nonneg_right (by linarith) hBpos.le
   rwa [mul_assoc, inv_mul_cancel₀ hBpos.ne', mul_one] at h2
 
-private theorem portEncodedPure_eq {N W d : ℕ} {α : Fin N → Type} [∀ i, Fintype (α i)]
+/-- `portEncodedPure e v` is the pure state `|J_e v⟩⟨J_e v|` for the sitewise basis inclusion. -/
+theorem portEncodedPure_eq {N W d : ℕ} {α : Fin N → Type} [∀ i, Fintype (α i)]
     [∀ i, DecidableEq (α i)]
     (e : ∀ i, α i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
     (v : Config α → ℂ) :
@@ -595,8 +564,11 @@ private theorem bell_approx_rank_of_vec {N W B d R : ℕ} [NeZero W] [NeZero B] 
         ‖Ω (pairMap p) - φ' (fun s ↦ (pairMap p s).1) * η (fun s ↦ (pairMap p s).2)‖ ^ 2 := by
       rw [← htarget p]; rfl
     simp_rw [hterm]
-    exact sum_comp_le_of_embedding pairMap
-      (fun w ↦ ‖Ω w - φ' (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)‖ ^ 2) fun _ ↦ sq_nonneg _
+    classical
+    rw [← Finset.sum_image
+      (f := fun w ↦ ‖Ω w - φ' (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)‖ ^ 2)
+      (g := pairMap) fun _ _ _ _ h ↦ pairMap.injective h]
+    exact Finset.sum_le_univ_sum_of_nonneg fun _ ↦ sq_nonneg _
   exact bell_rank_approx_lower_bound hη_sq ((Matrix.rank_submatrix_le _ _ _).trans hΩ_rank) hfrob
 
 private theorem bellState_approx_bound_of_cutRank {N W B d : ℕ} [NeZero W] [NeZero B] [NeZero d]

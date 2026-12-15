@@ -98,7 +98,8 @@ private lemma spectrum_subset_Iic_zero_iff_neg_posSemidef {n : Type*} [Fintype n
   · intro h y hy
     exact neg_nonneg.mp (show 0 ≤ -y from h (Set.mem_image_of_mem Neg.neg hy))
 
-private lemma contraction_mul_conjTranspose_le_one {n : Type*} [Fintype n] [DecidableEq n]
+/-- If `Xᴴ * X ≤ 1` in the Loewner order, then `X * Xᴴ ≤ 1`. -/
+lemma contraction_mul_conjTranspose_le_one {n : Type*} [Fintype n] [DecidableEq n]
     (X : Matrix n n ℂ) (hX : Xᴴ * X ≤ 1) : X * Xᴴ ≤ 1 := by
   change X * star X ≤ 1
   have h' : star X * X ≤ 1 := by simpa [Matrix.star_eq_conjTranspose] using hX

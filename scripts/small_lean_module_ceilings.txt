@@ -4,10 +4,9 @@
 # directory not listed here has ceiling 0.  The ceilings may only fall: lower
 # them with `python3 scripts/check_small_lean_modules.py --write`, and when a
 # small module moves to another directory, move its ceiling with it.
-Algebra              14
-Analysis             20
+Algebra              13
+Analysis             19
 Channel              16
-Circuit/Core         1
 Circuit/Model        1
 Circuit/Party        14
 Entropy              6
@@ -18,6 +17,5 @@ ManyBody/Hamiltonian 2
 ManyBody/Replica     4
 ManyBody/Sites       1
 ManyBody/Subspace    1
-Probability          1
 Representation       2
 Spectral             10

@@ -8,7 +8,6 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Algebra.Polynomial
 
-import QICLean.Algebra.Polynomial.CommutingPolynomialGaps
 import QICLean.Algebra.Polynomial.ConstantPowerSums
 import QICLean.Algebra.Polynomial.FiniteMonomialInterpolation
 import QICLean.Algebra.Polynomial.IntegerGridInterpolation

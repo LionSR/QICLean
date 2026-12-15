@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Analysis.Convexity.ConvexHullCompact
 import QICLean.Analysis.CyclicInequality.SingularBoundary
 import QICLean.Analysis.CyclicInequality.ForwardMatrix
 import QICLean.Analysis.CyclicInequality.CyclicReciprocal
@@ -152,21 +153,6 @@ private theorem functional_card_le_one_of_has_zero
       simpa [hcast] using hrecurrence
     _ ≤ 1 := hind (deleteLastCoordinate N y) hdeleted
 
-/-- The probability vectors on a finite type form a closed set. -/
-private theorem isClosed_setOf_nonneg_sum_eq_one {ι : Type*} [Fintype ι] :
-    IsClosed {w : ι → ℝ | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1} := by
-  simp only [Set.ofPred_and, Set.ofPred_forall]
-  exact (isClosed_iInter fun i ↦ isClosed_le continuous_const (continuous_apply i)).inter
-    (isClosed_eq (by fun_prop) continuous_const)
-
-/-- The probability vectors on a finite type form a compact set. -/
-private theorem isCompact_setOf_nonneg_sum_eq_one {ι : Type*} [Fintype ι] :
-    IsCompact {w : ι → ℝ | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1} := by
-  refine (isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)).of_isClosed_subset
-    isClosed_setOf_nonneg_sum_eq_one ?_
-  rintro w ⟨h0, h1⟩
-  exact ⟨h0, fun i ↦ (Finset.single_le_sum (fun j _ ↦ h0 j) (Finset.mem_univ i)).trans_eq h1⟩
-
 private theorem functional_card_le_one_of_positive
     (N m : ℕ) [NeZero N] (hN : 3 ≤ N) (hm₁ : 1 ≤ m)
     (hm₂ : m ≤ N - 2) (x : ZMod N → ℝ) (hx : ∀ i, 0 < x i)
@@ -194,9 +180,9 @@ private theorem functional_card_le_one_of_positive
     exact ⟨hx₀Simplex, hx₀Positive, hx₀Value.ge⟩
   have hKNonempty : K.Nonempty := ⟨x₀, subset_closure hx₀A⟩
   have hKSimplex : K ⊆ {y : ZMod N → ℝ | (∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1} := by
-    exact closure_minimal (fun y hy ↦ hy.1) isClosed_setOf_nonneg_sum_eq_one
+    exact closure_minimal (fun y hy ↦ hy.1) TNLean.isClosed_setOf_nonneg_sum_eq_one
   have hKCompact : IsCompact K :=
-    isCompact_setOf_nonneg_sum_eq_one.of_isClosed_subset
+    TNLean.isCompact_setOf_nonneg_sum_eq_one.of_isClosed_subset
       isClosed_closure hKSimplex
   have hmN : m < N := by omega
   have hmNR : (m : ℝ) < (N : ℝ) := by exact_mod_cast hmN

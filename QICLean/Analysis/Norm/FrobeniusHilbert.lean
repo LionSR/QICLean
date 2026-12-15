@@ -312,10 +312,6 @@ namespace Matrix
 
 noncomputable section
 
-private noncomputable def frobeniusLinearEquiv (D : ℕ) :
-    Matrix (Fin D) (Fin D) ℂ ≃ₗ[ℂ] EuclideanSpace ℂ (Fin D × Fin D) :=
-  (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).toLinearEquiv
-
 /-- Mathlib's weighted matrix inner product agrees, by cyclicity of the trace,
 with the convention \(\operatorname{Tr}(\rho X^\dagger Y)\) in FNW 1992, equation (5.6). -/
 theorem rhoWeighted_inner {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ)
@@ -341,13 +337,10 @@ private theorem inner_rightMul_cfcSqrt
     {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (X Y : Matrix (Fin D) (Fin D) ℂ) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
-    inner ℂ (frobeniusLinearEquiv D (X * CFC.sqrt ρ))
-        (frobeniusLinearEquiv D (Y * CFC.sqrt ρ)) = inner ℂ X Y := by
+    inner ℂ (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) (X * CFC.sqrt ρ))
+        (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) (Y * CFC.sqrt ρ)) = inner ℂ X Y := by
   weighted_matrix_norm_instances (Fin D) ρ hρ
-  rw [show inner ℂ (frobeniusLinearEquiv D (X * CFC.sqrt ρ))
-      (frobeniusLinearEquiv D (Y * CFC.sqrt ρ)) =
-        Matrix.trace ((X * CFC.sqrt ρ)ᴴ * (Y * CFC.sqrt ρ)) from
-      Matrix.inner_frobeniusEquivEuclidean _ _, rhoWeighted_inner ρ hρ]
+  rw [Matrix.inner_frobeniusEquivEuclidean, rhoWeighted_inner ρ hρ]
   rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_cfc_sqrt]
   calc
     Matrix.trace (CFC.sqrt ρ * Xᴴ * (Y * CFC.sqrt ρ)) =
@@ -366,38 +359,35 @@ noncomputable def rhoWeightedEquivEuclidean
     {D : ℕ} (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
     Matrix (Fin D) (Fin D) ℂ ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin D × Fin D) := by
+  let e := (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).toLinearEquiv
   weighted_matrix_norm_instances (Fin D) ρ hρ
   exact {
-    toFun X := frobeniusLinearEquiv D (X * CFC.sqrt ρ)
-    invFun x := (frobeniusLinearEquiv D).symm x * (CFC.sqrt ρ)⁻¹
+    toFun X := e (X * CFC.sqrt ρ)
+    invFun x := e.symm x * (CFC.sqrt ρ)⁻¹
     map_add' X Y := by
       rw [Matrix.add_mul, map_add]
     map_smul' c X := by
       rw [Matrix.smul_mul, map_smul]
       rfl
     left_inv X := by
-      change (frobeniusLinearEquiv D).symm
-          (frobeniusLinearEquiv D (X * CFC.sqrt ρ)) * (CFC.sqrt ρ)⁻¹ = X
-      rw [(frobeniusLinearEquiv D).symm_apply_apply, Matrix.mul_assoc,
+      change e.symm (e (X * CFC.sqrt ρ)) * (CFC.sqrt ρ)⁻¹ = X
+      rw [e.symm_apply_apply, Matrix.mul_assoc,
         Matrix.mul_nonsing_inv _ hρ.isUnit_det_cfc_sqrt, Matrix.mul_one]
     right_inv x := by
-      change frobeniusLinearEquiv D
-          (((frobeniusLinearEquiv D).symm x * (CFC.sqrt ρ)⁻¹) * CFC.sqrt ρ) = x
+      change e ((e.symm x * (CFC.sqrt ρ)⁻¹) * CFC.sqrt ρ) = x
       rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hρ.isUnit_det_cfc_sqrt, Matrix.mul_one,
-        (frobeniusLinearEquiv D).apply_symm_apply]
+        e.apply_symm_apply]
     norm_map' X := by
-      have hsquare : ‖frobeniusLinearEquiv D (X * CFC.sqrt ρ)‖ ^ 2 = ‖X‖ ^ 2 := by
+      have hsquare : ‖e (X * CFC.sqrt ρ)‖ ^ 2 = ‖X‖ ^ 2 := by
         calc
-          ‖frobeniusLinearEquiv D (X * CFC.sqrt ρ)‖ ^ 2 =
-              (inner ℂ (frobeniusLinearEquiv D (X * CFC.sqrt ρ))
-                (frobeniusLinearEquiv D (X * CFC.sqrt ρ))).re :=
-            (inner_self_eq_norm_sq (𝕜 := ℂ)
-              (frobeniusLinearEquiv D (X * CFC.sqrt ρ))).symm
+          ‖e (X * CFC.sqrt ρ)‖ ^ 2 =
+              (inner ℂ (e (X * CFC.sqrt ρ)) (e (X * CFC.sqrt ρ))).re :=
+            (inner_self_eq_norm_sq (𝕜 := ℂ) _).symm
           _ = (inner ℂ X X).re :=
             congrArg Complex.re (inner_rightMul_cfcSqrt ρ hρ X X)
           _ = ‖X‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) X
-      change ‖frobeniusLinearEquiv D (X * CFC.sqrt ρ)‖ = ‖X‖
-      nlinarith [norm_nonneg (frobeniusLinearEquiv D (X * CFC.sqrt ρ)), norm_nonneg X]
+      change ‖e (X * CFC.sqrt ρ)‖ = ‖X‖
+      nlinarith [norm_nonneg (e (X * CFC.sqrt ρ)), norm_nonneg X]
   }
 
 /-- The weighted Euclidean equivalence sends \(X\) to the Frobenius vectorization

@@ -7,7 +7,6 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import QICLean.Algebra.OperatorSchmidt.Basic
 import Mathlib.LinearAlgebra.Matrix.Rank
-import QICLean.Algebra.Polynomial.CommutingPolynomialGaps
 import QICLean.Algebra.Matrix.KroneckerEmbed
 import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Algebra.Polynomial.Coeff

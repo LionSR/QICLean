@@ -56,25 +56,28 @@ def dataWire (r : Fin q) : Fin (2 * q + 1) := ⟨1 + r.val, by omega⟩
 /-- Scratch wire `1 + q + r` inside a site of width `2 * q + 1`. -/
 def scratchWire (r : Fin q) : Fin (2 * q + 1) := ⟨1 + q + r.val, by omega⟩
 
-private theorem dataWire_ne_zero (r : Fin q) : dataWire r ≠ 0 := by
+/-- Data wire `1 + r` is never the port wire `0`. -/
+theorem dataWire_ne_zero (r : Fin q) : dataWire r ≠ 0 := by
   simp [dataWire, Fin.ext_iff]
 
-private theorem scratchWire_ne_zero (r : Fin q) : scratchWire r ≠ 0 := by
+/-- Scratch wire `1 + q + r` is never the port wire `0`. -/
+theorem scratchWire_ne_zero (r : Fin q) : scratchWire r ≠ 0 := by
   simp [scratchWire, Fin.ext_iff]
 
-private theorem dataWire_ne_scratchWire (r s : Fin q) : dataWire r ≠ scratchWire s := by
+/-- Data wires and scratch wires occupy disjoint indices. -/
+theorem dataWire_ne_scratchWire (r s : Fin q) : dataWire r ≠ scratchWire s := by
   simp only [ne_eq, dataWire, scratchWire, Fin.ext_iff]; omega
 
-private theorem dataWire_inj {r s : Fin q} : dataWire r = dataWire s ↔ r = s := by
+/-- `dataWire` is injective. -/
+theorem dataWire_inj {r s : Fin q} : dataWire r = dataWire s ↔ r = s := by
   simp [dataWire, Fin.ext_iff]
 
-private theorem scratchWire_inj {r s : Fin q} : scratchWire r = scratchWire s ↔ r = s := by
+/-- `scratchWire` is injective. -/
+theorem scratchWire_inj {r s : Fin q} : scratchWire r = scratchWire s ↔ r = s := by
   simp [scratchWire, Fin.ext_iff]
 
-private theorem cost_inrCell (i : Fin N) :
-    (Geometry.portRing N (2 * q + 1)).cost (inrCell i) = 1 := rfl
-
-private theorem pairwiseDisjoint_inr {C : Finset (Fin N)}
+/-- Disjoint ring cells lift to pairwise disjoint adjacent-port cells on the port ring. -/
+theorem pairwiseDisjoint_inr {C : Finset (Fin N)}
     (hring : (C : Set (Fin N)).PairwiseDisjoint (Geometry.ring N).cell) :
     Set.PairwiseDisjoint (C.map (inrCell (q := q)) : Set (Geometry.portRing N (2 * q + 1)).Cell)
       (Geometry.portRing N (2 * q + 1)).cell := by
@@ -194,7 +197,9 @@ theorem blockSite_divNat_mod (hq : 1 ≤ q) (s : Fin (M * q)) :
     blockSite M q (Fin.divNat s) ⟨s.val % q, Nat.mod_lt _ (by omega)⟩ = s := Fin.ext <| by
   change (s.val / q) * q + s.val % q = s.val; rw [mul_comm, Nat.div_add_mod]
 
-private def flipFin (q : ℕ) (hq : 1 ≤ q) (dir : Bool) (k : ℕ) : Fin q :=
+/-- Clamped intra-block offset `min k (q - 1)`, counted from the left (`dir = true`) or from the
+right (`dir = false`). -/
+def flipFin (q : ℕ) (hq : 1 ≤ q) (dir : Bool) (k : ℕ) : Fin q :=
   if dir then ⟨min k (q - 1), by omega⟩ else ⟨q - 1 - min k (q - 1), by omega⟩
 
 private theorem flipFin_inj (hq : 1 ≤ q) (dir : Bool) {k₁ k₂ : ℕ} (h₁ : k₁ < q) (h₂ : k₂ < q) :
@@ -226,7 +231,13 @@ theorem anchor_injective (hq : 1 ≤ q) (dir : Fin M → Bool) :
     Function.Injective (anchor M q hq dir) := fun _ _ h ↦ by
   simpa [divNat_anchor] using congrArg Fin.divNat h
 
-private theorem finRotate_blockSite_of_lt (j : Fin M) {r : ℕ} (hr : r + 1 < q) :
+/-- The `M`-block system `U` parked at the anchor sites `anchor M q hq dir` of `Fin (M * q)`. -/
+abbrev Anchored (hq : 1 ≤ q) (dir : Fin M → Bool) (U : Fin M → Type) :=
+  blockSystem (anchor M q hq dir) U
+
+/-- Stepping clockwise along the ring from an interior site of block `j` advances the intra-block
+offset by one. -/
+theorem finRotate_blockSite_of_lt (j : Fin M) {r : ℕ} (hr : r + 1 < q) :
     finRotate (M * q) (blockSite M q j ⟨r, by omega⟩) = blockSite M q j ⟨r + 1, hr⟩ := by
   have hMq : 1 < M * q := by nlinarith [Fin.pos j]
   have : NeZero (M * q) := ⟨by omega⟩; rw [finRotate_apply]; apply Fin.ext

@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Channel.Schmidt.PureMarginalApproximation
 import QICLean.Circuit.Compile.Dilation
 
@@ -44,19 +45,6 @@ private theorem norm_toLp_comp_equiv {α β : Type} [Fintype α] [Fintype β] (�
   rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
   congr 1
   exact Equiv.sum_comp σ (fun b ↦ ‖g b‖ ^ 2)
-
-/-- An isometry `Kᴴ K = 1` preserves the Euclidean norm. -/
-private theorem norm_toLp_mulVec_of_isometry {ι κ : Type} [Fintype ι] [DecidableEq ι]
-    [Fintype κ] {K : Matrix κ ι ℂ} (hK : Kᴴ * K = 1) (v : ι → ℂ) :
-    ‖(WithLp.toLp 2 (K *ᵥ v) : EuclideanSpace ℂ κ)‖ =
-      ‖(WithLp.toLp 2 v : EuclideanSpace ℂ ι)‖ := by
-  have key : ∀ {n : Type} [Fintype n] (w : n → ℂ),
-      ‖(WithLp.toLp 2 w : EuclideanSpace ℂ n)‖ ^ 2 = (star w ⬝ᵥ w).re := by
-    intro n _ w
-    rw [@norm_sq_eq_re_inner ℂ, EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
-    rfl
-  refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-  rw [key, key, star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, hK, one_mulVec]
 
 variable {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S}
   {X Z E F : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
@@ -137,7 +125,8 @@ theorem Circuit.exists_unit_product_approx (e₀ : ∀ s, E s)
     rw [map_traceCircuit_apply]
     rfl
   have hΩ : ‖Ω‖ = 1 := by
-    rw [norm_toLp_comp_equiv, norm_toLp_mulVec_of_isometry hUU, hv, norm_prepared, hψ]
+    rw [norm_toLp_comp_equiv, Matrix.norm_toLp_mulVec_of_isometry U hUU (WithLp.toLp 2 v),
+      hv, norm_prepared, hψ]
   obtain ⟨η, hη, hb⟩ :=
     exists_unit_product_approx_of_pure_marginal Ω φ hΩ hφ (htrace ▸ herror)
   refine ⟨η, hη, le_of_eq_of_le ?_ hb⟩

@@ -52,17 +52,6 @@ section Basic
 
 variable {D : ℕ}
 
-namespace Internal
-
-/-- Multiplicativity of `Matrix.toEuclideanLin`: lifting matrix multiplication to
-the Euclidean linear map level. -/
-lemma toEuclideanLin_mul (A B : Matrix (Fin D) (Fin D) ℂ) :
-    (Matrix.toEuclideanLin A : EuclideanSpace ℂ (Fin D) →ₗ[ℂ] EuclideanSpace ℂ (Fin D)) *
-      Matrix.toEuclideanLin B = Matrix.toEuclideanLin (A * B) := by
-  simpa only [Module.End.mul_eq_comp] using (Matrix.toEuclideanLin_mul A B).symm
-
-end Internal
-
 /-- Quadratic-form positivity for a block matrix with matrix entries.
 
 This is the concrete finite-dimensional formulation of positivity used in the
@@ -448,7 +437,10 @@ private lemma exists_diagonal_family_of_normal
     simpa only using ((Matrix.isSymmetric_toEuclideanLin_iff (A := H)).mpr hH)
   have hKlin : Klin.IsSymmetric := by
     simpa only using ((Matrix.isSymmetric_toEuclideanLin_iff (A := K)).mpr hK)
-  have hEuclMul := Internal.toEuclideanLin_mul (D := D)
+  have hEuclMul (X Y : Mat) :
+      (Matrix.toEuclideanLin X : E →ₗ[ℂ] E) * Matrix.toEuclideanLin Y =
+        Matrix.toEuclideanLin (X * Y) := by
+    simpa only [Module.End.mul_eq_comp] using (Matrix.toEuclideanLin_mul X Y).symm
   have hHKlin : Commute Hlin Klin :=
     hEuclMul H K |>.trans (congrArg Matrix.toEuclideanLin hHKmat.eq) |>.trans (hEuclMul K H).symm
   -- Factor out the eigenspace-invariance proof for Klin once, then use it for
@@ -490,7 +482,7 @@ private lemma exists_diagonal_family_of_normal
       (hHlin.direct_sum_isInternal.collectedBasis_coe (fun i => (bFamily i).toBasis)) a
   have hHb (a : s) : Hlin (b a) = (a.1 : ℂ) • b a := by
     rw [hb_eq a]
-    exact (Module.End.mem_eigenspace_iff).mp ((bFamily a.1 a.2).2)
+    exact (Module.End.mem_eigenspace_iff).mp (bFamily a.1 a.2).property
   have hKb (a : s) : Klin (b a) = ν a • b a := by
     have hv_eq : Krestr a.1 ((bFamily a.1) a.2) =
         (↑((hKrestr a.1).eigenvalues rfl a.2) : ℂ) • (bFamily a.1) a.2 :=
@@ -549,21 +541,10 @@ private lemma exists_diagonal_family_of_normal
           simp only [sub_eq_add_neg, add_smul, smul_smul, neg_smul]
       _ = star (eig a) • b a := by
           simp only [star_add, star_mul', RCLike.star_def, hνreal, hμreal, conj_I, neg_mul, eig]
-  have hAb_ofLp (a : s) : A.mulVec (b a).ofLp = eig a • (b a).ofLp := by
-    simpa only [Matrix.ofLp_toLpLin (p := 2) (q := 2), Matrix.toLin'_apply,
-      WithLp.ofLp_smul]
-      using congrArg WithLp.ofLp (hAb a)
-  have hAstarb_ofLp (a : s) : Aᴴ.mulVec (b a).ofLp = star (eig a) • (b a).ofLp := by
-    simpa only [Matrix.ofLp_toLpLin (p := 2) (q := 2), Matrix.toLin'_apply,
-      WithLp.ofLp_smul]
-      using congrArg WithLp.ofLp (hAstarb a)
   have hAstarAb (a : s) : Matrix.toEuclideanLin (Aᴴ * A) (b a) =
       (star (eig a) * eig a) • b a := by
-    apply (WithLp.ofLp_injective 2)
-    change (Aᴴ * A).mulVec (b a).ofLp =
-      ((star (eig a) * eig a) • b a).ofLp
-    rw [← Matrix.mulVec_mulVec, hAb_ofLp a, Matrix.mulVec_smul, hAstarb_ofLp a]
-    rw [WithLp.ofLp_smul, smul_smul, mul_comm]
+    rw [Matrix.toEuclideanLin_mul, LinearMap.comp_apply, hAb a, map_smul, hAstarb a,
+      smul_smul, mul_comm]
   have hAstarA_matrix : Aᴴ * A = ∑ i, (star (eig i) * eig i) • P i := by
     apply Matrix.toEuclideanLin.injective
     simpa only [P, map_sum, map_smul, LinearEquiv.apply_symm_apply] using

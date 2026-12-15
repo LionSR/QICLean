@@ -501,6 +501,18 @@ theorem map_ofLayer_ofOnsite_single (ev : Interpretation G) (V : ∀ s, Matrix (
     Layer.kraus_ofOnsite]
   rfl
 
+/-- The channel of a single-cell layer equals the channel of the placed gate family. -/
+theorem map_ofLayer_single {W : S → Type} [∀ s, Fintype (W s)] [∀ s, DecidableEq (W s)]
+    (c₀ : Γ.Cell) (K : KrausGate (Γ.cell c₀) W W) :
+    (ofLayer (Layer.single c₀ K)).map KrausGate.ev =
+      (Layer.placeFamily (Γ.cell c₀) K).map := LinearMap.ext fun ρ ↦ by
+  rw [map_ofLayer, KrausFamily.map_apply, KrausFamily.map_apply]
+  refine Fintype.sum_equiv (⟨fun i ↦ i.1 ⟨c₀, Finset.mem_singleton_self _⟩,
+    fun k ↦ (fun ⟨_, h⟩ ↦ cast (by cases Finset.mem_singleton.mp h; rfl) k, fun _ ↦ ()),
+    fun _ ↦ Prod.ext (funext fun ⟨_, h⟩ ↦ by cases Finset.mem_singleton.mp h; rfl) rfl,
+    fun _ ↦ rfl⟩ : (Layer.single c₀ K).Index ≃ K.Index) _ _ fun i ↦
+    congrArg (fun M ↦ M * ρ * Mᴴ) (Layer.kraus_single KrausGate.ev c₀ K i)
+
 end Circuit
 
 end QuantumCircuit

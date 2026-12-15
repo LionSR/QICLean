@@ -649,21 +649,9 @@ theorem Is2PositiveMap.isPositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n
 
 /-! ## Kadison–Schwarz for 2-positive maps -/
 
-/-- A linear map is **unital** if `E(I) = I`.
-
-This is intentionally separate from `Kraus.IsUnital` (which
-requires `∑ Kᵢ Kᵢ† = I` for a Kraus family): `IsUnitalMap` applies to any
-linear map without requiring a Kraus decomposition, which is the right
-generality for 2-positive maps that may not be CP.
-
-Note: placed in the `KadisonSchwarz` namespace to avoid clashes with other
-unitality notions in the codebase. -/
-def KadisonSchwarz.IsUnitalMap (E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) : Prop :=
-  E 1 = 1
-
 /-- **Kadison–Schwarz inequality for unital 2-positive maps.**
 
-For any **unital 2-positive** map `E`, we have
+For any **unital 2-positive** map `E` (`E 1 = 1`), we have
 `E(X† X) - E(X)† E(X) ≥ 0` (positive semidefinite).
 
 This generalizes `Kraus.kadison_schwarz` (which requires a Kraus
@@ -678,7 +666,7 @@ is PSD. The Schur complement of the (2,2)-block `I` gives the result. -/
 theorem kadison_schwarz_2positive
     (E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ)
     (h2pos : Is2PositiveMap E)
-    (h_unital : KadisonSchwarz.IsUnitalMap E)
+    (h_unital : E 1 = 1)
     (X : Matrix n n ℂ) :
     (E (Xᴴ * X) - (E X)ᴴ * E X).PosSemidef := by
   let e : n × Fin 2 ≃ n ⊕ n := finTwoSumEquiv n
@@ -714,7 +702,7 @@ theorem kadison_schwarz_2positive
     · simpa using congrArg E (hP'Block 0 0)
     · exact (congrArg E (hP'Block 0 1)).trans (IsPositiveMap.map_conjTranspose hPos X)
     · exact (congrArg E (hP'Block 1 0)).trans (by simp)
-    · exact (congrArg E (hP'Block 1 1)).trans (by simpa [KadisonSchwarz.IsUnitalMap] using h_unital)
+    · exact (congrArg E (hP'Block 1 1)).trans h_unital
   have hBlock :
       Matrix.reindex e e
         (Matrix.of fun (ip : n × Fin 2) (jq : n × Fin 2) =>

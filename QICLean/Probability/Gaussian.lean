@@ -16,5 +16,4 @@ import QICLean.Probability.Gaussian.IndependentSlots
 import QICLean.Probability.Gaussian.ProductSource
 import QICLean.Probability.Gaussian.ProductSourceTransport
 import QICLean.Probability.Gaussian.RatioTail
-import QICLean.Probability.Gaussian.SchmidtSource
 import QICLean.Probability.Gaussian.SourceError

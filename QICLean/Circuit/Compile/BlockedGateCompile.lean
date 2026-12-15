@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Circuit.Compile.PortCode
+import QICLean.Circuit.Compile.UnblockPortRouting
 import QICLean.Circuit.Core.Coarsen
 import QICLean.Circuit.Geometry.Ring
 
@@ -23,6 +24,8 @@ open Matrix ManyBody
 open scoped Kronecker
 
 namespace QuantumCircuit
+
+open UnblockPort
 
 /-! ### Arithmetic bounds -/
 
@@ -83,9 +86,6 @@ private theorem card_blockSystem_of_injective {V : Type} [Fintype V] {W : V → 
     have : Unique (blockSystem f W s) := Pi.uniqueOfIsEmpty _
     rw [Nat.card_unique]; exact ⟨Nat.one_pos, hB1⟩
 variable [Fintype S] {Γ : Geometry S}
-private theorem gateCount_ofLayer {X Y : S → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    (L : Layer Γ KrausGate X Y) : (Circuit.ofLayer L).gateCount = L.gateCount :=
-  (congrArg (L.gateCount + ·) ((Finset.sup_eq_bot_iff _ _).mpr fun _ _ ↦ rfl)).trans (add_zero _)
 private structure UnitaryCirc (Γ : Geometry S) (X Y : S → Type) [∀ s, Fintype (X s)]
     [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
     (d g : ℕ) (P : ℕ → Prop) (φ : Config X ≃ Config Y) where
@@ -209,15 +209,7 @@ end Reblock
 /-! ### Block-site indexing, gather/scatter, and shuttle circuits -/
 section RingRouting
 variable {M q : ℕ}
-private def blockSite (M q : ℕ) (j : Fin M) (r : Fin q) : Fin (M * q) :=
-  ⟨j.val * q + r.val, by nlinarith [j.isLt, r.isLt]⟩
 private def flipIdx (q : ℕ) (dir : Bool) (r : ℕ) : ℕ := if dir then r else q - 1 - r
-private def flipFin (q : ℕ) (hq : 1 ≤ q) (dir : Bool) (r : ℕ) : Fin q :=
-  if dir then ⟨min r (q - 1), by omega⟩ else ⟨q - 1 - min r (q - 1), by omega⟩
-private abbrev leftSite (M q : ℕ) (hq : 1 ≤ q) (j : Fin M) := blockSite M q j ⟨0, by omega⟩
-private abbrev rightSite (M q : ℕ) (hq : 1 ≤ q) (j : Fin M) := blockSite M q j ⟨q - 1, by omega⟩
-private def anchor (M q : ℕ) (hq : 1 ≤ q) (dir : Fin M → Bool) (j : Fin M) : Fin (M * q) :=
-  if dir j then rightSite M q hq j else leftSite M q hq j
 private def gatherCell (dir : Fin M → Bool) (t : ℕ) (ht : t + 1 < q) (j : Fin M) : Fin (M * q) :=
   blockSite M q j ⟨if dir j then t else q - 2 - t, by split_ifs <;> omega⟩
 private def gatherOwner (hq : 1 ≤ q) (A : Finset (Fin M)) (dir : Fin M → Bool) (t : ℕ)
@@ -226,40 +218,6 @@ private def gatherOwner (hq : 1 ≤ q) (A : Finset (Fin M)) (dir : Fin M → Boo
     (max (flipIdx q (dir (Fin.divNat u)) (u.val % q)) t)) else u
 private def shuttlePos (hq : 1 ≤ q) (dir₁ dir₂ : Fin M → Bool) (t : ℕ) (j : Fin M) : Fin (M * q) :=
   if dir₁ j = dir₂ j then anchor M q hq dir₁ j else blockSite M q j (flipFin q hq (dir₂ j) t)
-private theorem divNat_blockSite (j : Fin M) (r : Fin q) : Fin.divNat (blockSite M q j r) = j :=
-  Fin.ext <| by
-    rw [Fin.coe_divNat]; change (j.val * q + r.val) / q = j.val
-    rw [mul_comm j.val q, Nat.mul_add_div (Fin.pos r), Nat.div_eq_of_lt r.isLt, add_zero]
-private theorem divNat_anchor (hq : 1 ≤ q) (d : Fin M → Bool) (j : Fin M) :
-    Fin.divNat (anchor M q hq d j) = j := by unfold anchor; split_ifs <;> exact divNat_blockSite _ _
-private theorem anchor_injective (hq : 1 ≤ q) (d : Fin M → Bool) :
-    Function.Injective (anchor M q hq d) := fun _ _ h ↦ by
-  have := congrArg Fin.divNat h; rwa [divNat_anchor, divNat_anchor] at this
-private theorem finRotate_blockSite_of_lt (j : Fin M) {r : ℕ} (hr : r + 1 < q) :
-    finRotate (M * q) (blockSite M q j ⟨r, by omega⟩) = blockSite M q j ⟨r + 1, hr⟩ := by
-  have hMq : 1 < M * q := by nlinarith [Fin.pos j]
-  have : NeZero (M * q) := ⟨by omega⟩; rw [finRotate_apply]; apply Fin.ext
-  change (j.val * q + r + 1 % (M * q)) % (M * q) = j.val * q + (r + 1)
-  rw [Nat.mod_eq_of_lt hMq, Nat.mod_eq_of_lt (by nlinarith [j.isLt])]; ring
-private theorem cell_rightSite (hM : 2 ≤ M) (hq : 1 ≤ q) (j : Fin M) :
-    (Geometry.ring (M * q)).cell (rightSite M q hq j) =
-      {rightSite M q hq j, leftSite M q hq (finRotate M j)} := by
-  have : NeZero M := ⟨by omega⟩; have : NeZero (M * q) := ⟨by nlinarith⟩
-  have hrot : finRotate (M * q) (rightSite M q hq j) = leftSite M q hq (finRotate M j) := by
-    rw [finRotate_apply, finRotate_apply]; apply Fin.ext
-    change (j.val * q + (q - 1) + 1 % (M * q)) % (M * q) = (j.val + 1 % M) % M * q + 0
-    rw [Nat.mod_eq_of_lt (by omega : 1 < M), Nat.mod_eq_of_lt (by nlinarith : 1 < M * q), add_zero,
-      show j.val * q + (q - 1) + 1 = (j.val + 1) * q by nlinarith [Nat.sub_add_cancel hq],
-      Nat.mul_mod_mul_right]
-  change ({rightSite M q hq j, finRotate (M * q) (rightSite M q hq j)} : Finset _) = _; rw [hrot]
-private theorem ring_finRotate_ne (hM : 2 ≤ M) (j : Fin M) : j ≠ finRotate M j := by
-  obtain ⟨n, rfl⟩ : ∃ n, M = n + 2 := ⟨M - 2, by omega⟩
-  rw [finRotate_apply]; intro h; simpa using congrArg (· - j) h
-private theorem ring_finRotate_notMem (hM : 2 ≤ M) {C : Finset (Fin M)}
-    (hring : (C : Set (Fin M)).PairwiseDisjoint (Geometry.ring M).cell) :
-    ∀ j ∈ C, finRotate M j ∉ C := fun j hj hj' ↦
-  Finset.disjoint_left.mp (hring hj hj' (ring_finRotate_ne hM j))
-    (Finset.mem_insert_of_mem (Finset.mem_singleton_self _)) (Finset.mem_insert_self _ _)
 private theorem card_pos_of_card_blockSystem_pos {X : Fin (M * q) → Type} [∀ s, Finite (X s)]
     (hX : ∀ j : Fin M, 0 < Nat.card (blockSystem Fin.divNat X j)) (s : Fin (M * q)) :
     0 < Nat.card (X s) := Nat.card_pos_iff.mpr
@@ -305,7 +263,7 @@ private theorem divNat_gatherOwner (hq : 1 ≤ q) (A : Finset (Fin M)) (d : Fin 
 private theorem gatherOwner_last_of_mem (hq : 1 ≤ q) (A : Finset (Fin M)) (d : Fin M → Bool)
     {u : Fin (M * q)} (hu : Fin.divNat u ∈ A) :
     gatherOwner hq A d (q - 1) u = anchor M q hq d (Fin.divNat u) := by
-  unfold gatherOwner anchor; rw [ite_eq_left hu]
+  unfold gatherOwner; rw [ite_eq_left hu, anchor_eq_ite]
   cases d (Fin.divNat u) <;> exact congrArg _ (Fin.ext (by simp [flipFin]))
 private theorem isDimBounded_gatherOwner {B : ℕ} (hq : 1 ≤ q) (A : Finset (Fin M))
     (d : Fin M → Bool) (t : ℕ) {X : Fin (M * q) → Type} [∀ s, Finite (X s)]
@@ -357,9 +315,13 @@ private noncomputable def shuttleCirc (hq : 1 ≤ q) (d₁ d₂ : Fin M → Bool
   · subst h; exact (UnitaryCirc.done _ (Equiv.self_trans_symm _)).weaken (by simp) le_rfl
       (fun _ hB ↦ card_blockSystem_of_injective hB.1 hB.2 (anchor_injective hq d₁)) rfl
   · have h0 : shuttlePos hq d₁ d₂ 0 = anchor M q hq d₁ := funext fun j ↦ by
-      unfold shuttlePos anchor flipFin; cases d₁ j <;> cases d₂ j <;> simp
+      unfold shuttlePos
+      cases h1 : d₁ j <;> cases h2 : d₂ j <;>
+        simp [anchor_eq_ite, flipFin, rightSite, leftSite, h1]
     have hL : shuttlePos hq d₁ d₂ (q - 1) = anchor M q hq d₂ := funext fun j ↦ by
-      unfold shuttlePos anchor flipFin; cases d₁ j <;> cases d₂ j <;> simp
+      unfold shuttlePos
+      cases h1 : d₁ j <;> cases h2 : d₂ j <;>
+        simp [anchor_eq_ite, flipFin, rightSite, leftSite, h1, h2]
     have hd (t j) : Fin.divNat (shuttlePos hq d₁ d₂ t j) = j := by
       unfold shuttlePos; split_ifs <;> simp [divNat_anchor, divNat_blockSite]
     have hinj (t) : Function.Injective (shuttlePos hq d₁ d₂ t) := fun _ _ e ↦ by
@@ -379,17 +341,6 @@ end RingRouting
 
 /-! ### Single one-block and two-block gates -/
 section SingleGate
-private theorem map_ofLayer_single {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S}
-    {W : S → Type} [∀ s, Fintype (W s)] [∀ s, DecidableEq (W s)] (c₀ : Γ.Cell)
-    (K : KrausGate (Γ.cell c₀) W W) :
-    (Circuit.ofLayer (Layer.single c₀ K)).map KrausGate.ev =
-      (Layer.placeFamily (Γ.cell c₀) K).map := LinearMap.ext fun ρ ↦ by
-  rw [Circuit.map_ofLayer, KrausFamily.map_apply, KrausFamily.map_apply]
-  refine Fintype.sum_equiv (⟨fun i ↦ i.1 ⟨c₀, Finset.mem_singleton_self _⟩,
-    fun k ↦ (fun ⟨_, h⟩ ↦ cast (by cases Finset.mem_singleton.mp h; rfl) k, fun _ ↦ ()),
-    fun _ ↦ Prod.ext (funext fun ⟨_, h⟩ ↦ by cases Finset.mem_singleton.mp h; rfl) rfl,
-    fun _ ↦ rfl⟩ : (Layer.single c₀ K).Index ≃ K.Index) _ _ fun i ↦ ?_
-  exact congrArg (fun M ↦ M * ρ * Mᴴ) (Layer.kraus_single KrausGate.ev c₀ K i)
 variable {M q : ℕ} {X : Fin (M * q) → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
 
 /-- **Compiling a single two-block gate to the original ring.** For `2 ≤ M` and `1 ≤ q`, a
@@ -420,10 +371,11 @@ theorem exists_unblock_ring_twoBlock_gate (hM : 2 ≤ M) (hq : 1 ≤ q) (b : Fin
       (fun h ↦ Finset.mem_insert.mpr <| Or.inr <| Finset.mem_singleton.mpr <| by
         simpa [f, divNat_gatherOwner, divNat_blockSite] using congrArg Fin.divNat h), fun hu ↦ ?_⟩
     have h1 := gatherOwner_last_of_mem hq A dir hu
-    exact (Finset.mem_insert.mp hu).imp (fun hb' ↦ by simpa [f, dir, anchor, hb'] using h1)
+    exact (Finset.mem_insert.mp hu).imp (fun hb' ↦ by
+      simpa [f, dir, anchor_eq_ite, hb'] using h1)
       fun hb' ↦ by
         rw [Finset.mem_singleton.mp hb'] at h1
-        simpa only [f, dir, anchor, decide_eq_false (ring_finRotate_ne hM b).symm,
+        simpa only [f, dir, anchor_eq_ite, decide_eq_false (ring_finRotate_ne hM b).symm,
           Bool.false_eq_true, ↓reduceIte] using h1
   let e_cell := (blockRegionConfigEquiv f X D).trans ((Equiv.piCongrLeft' _
     (Equiv.subtypeEquivRight fun _ ↦ by rw [hpre])).trans
@@ -451,8 +403,8 @@ theorem exists_unblock_ring_twoBlock_gate (hM : 2 ≤ M) (hq : 1 ≤ q) (b : Fin
     fun B hX ↦ (rG.dimBounded B hX).comp ((Circuit.isDimBounded_ofLayer Lmid
       (fun p _ ↦ isDimBounded_gatherOwner hq A dir (q - 1) hX p)
       (fun p _ ↦ isDimBounded_gatherOwner hq A dir (q - 1) hX p)).comp (rS.dimBounded B hX)), ?_⟩
-  rw [Circuit.map_comp, Circuit.map_comp, rG.map_eq, rS.map_eq, map_ofLayer_single,
-    map_ofLayer_single, ← LinearMap.comp_assoc]
+  rw [Circuit.map_comp, Circuit.map_comp, rG.map_eq, rS.map_eq, Circuit.map_ofLayer_single,
+    Circuit.map_ofLayer_single, ← LinearMap.comp_assoc]
   let σ := (blockConfigEquiv f X).trans (blockConfigEquiv Fin.divNat X).symm
   have hk (i) : place D ((g.reindex e_cell e_cell).op i) = (place A (g.op i)).submatrix σ σ := by
     ext y x
@@ -524,7 +476,7 @@ theorem exists_unblock_ring_oneBlock_gate (hM : 2 ≤ M) (hq : 1 ≤ q) (b : Fin
   obtain ⟨c, hu, hTP, hU, hd, hgC, hB, hm⟩ :=
     exists_unblock_ring_twoBlock_gate hM hq b g₂ (hTP₁.reindex e e)
   refine ⟨c, hu, hTP, fun hgu ↦ hU ((hU₁ hgu).reindex e e), hd, hgC, hB, ?_⟩
-  rw [hm, map_ofLayer_single, show Layer.placeFamily ((Geometry.ring M).cell b) g₂ =
+  rw [hm, Circuit.map_ofLayer_single, show Layer.placeFamily ((Geometry.ring M).cell b) g₂ =
     Layer.placeFamily {b} K_b from congrArg (KrausFamily.mk g.Index) (funext fun i ↦ by
       have h1 := place_union_kronecker hdis (K_b.op i) I; rw [place_one, Matrix.mul_one] at h1
       have hc (D) (hD : ({b} ∪ {finRotate M b} : Finset (Fin M)) = D) :
@@ -540,8 +492,6 @@ end SingleGate
 section UnblockProtocol
 variable {M q : ℕ}
 private abbrev Blk (W : Fin (M * q) → Type) := blockSystem Fin.divNat W
-private abbrev Anchored (hq : 1 ≤ q) (dir : Fin M → Bool) (U : Fin M → Type) :=
-  blockSystem (anchor M q hq dir) U
 private abbrev parkEq (hq : 1 ≤ q) (d : Fin M → Bool) (W : Fin (M * q) → Type) :=
   (blockConfigEquiv Fin.divNat W).symm.trans (blockConfigEquiv (anchor M q hq d) (Blk W)).symm
 private theorem exists_parked_layer (hM : 2 ≤ M) (hq : 1 ≤ q) {U V : Fin M → Type}
@@ -561,8 +511,8 @@ private theorem exists_parked_layer (hM : 2 ≤ M) (hq : 1 ≤ q) {U V : Fin M �
       obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hv
       rw [cell_rightSite hM hq b, Finset.mem_insert, Finset.mem_singleton]
       rcases Finset.mem_insert.mp hu with h | h
-      · left; rw [h]; unfold anchor; rw [(hd b hb).1]; rfl
-      · right; rw [Finset.mem_singleton.mp h]; unfold anchor; rw [(hd b hb).2]; rfl)
+      · left; rw [h, anchor_eq_ite, (hd b hb).1]; rfl
+      · right; rw [Finset.mem_singleton.mp h, anchor_eq_ite, (hd b hb).2]; rfl)
     (fun b₁ hb₁ b₂ hb₂ hne ↦ by
       have hm (b) {v} (hv : v ∈ (Geometry.ring (M * q)).cell (rightSite M q hq b)) :
           Fin.divNat v ∈ (Geometry.ring M).cell b := by

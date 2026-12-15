@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Channel.Schmidt.MaximalOverlap
 import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 import QICLean.Analysis.TraceNorm.PureStateTraceDistance
@@ -39,17 +40,6 @@ private theorem inner_mulVec_pair (V W : Matrix m n ℂ) (u : EuclideanSpace ℂ
     vecMul_vecMul, euclideanOuterProduct, mul_vecMulVec, trace_vecMulVec, ← dotProduct_mulVec,
     dotProduct_comm (star u.ofLp)]
 
-private theorem norm_toLp_mulVec_isIsometry [DecidableEq n]
-    {V : Matrix m n ℂ} (hV : V.IsIsometry) (u : EuclideanSpace ℂ n) :
-    ‖WithLp.toLp 2 (V *ᵥ u.ofLp)‖ = ‖u‖ := by
-  have hh := inner_mulVec_pair V V u
-  rw [IsIsometry] at hV
-  rw [hV, one_mul, euclideanOuterProduct, trace_vecMulVec,
-    ← EuclideanSpace.inner_eq_star_dotProduct u u] at hh
-  have hr := congrArg (RCLike.re (K := ℂ)) hh
-  simp only [← @norm_sq_eq_re_inner ℂ] at hr
-  nlinarith [norm_nonneg u, norm_nonneg (WithLp.toLp 2 (V *ᵥ u.ofLp))]
-
 omit [Fintype m] in
 private theorem sandwich_euclideanOuterProduct_self
     (V : Matrix m n ℂ) (u : EuclideanSpace ℂ n) :
@@ -66,8 +56,8 @@ theorem sandwichOutputTraceDistance_pure [DecidableEq m] [DecidableEq n]
   rw [sandwichOutputTraceDistance, sandwich_euclideanOuterProduct_self,
     sandwich_euclideanOuterProduct_self]
   rw [euclideanOuterProduct, euclideanOuterProduct, traceDistance_vecMulVec_eq
-    ((norm_toLp_mulVec_isIsometry hV u).trans hu)
-    ((norm_toLp_mulVec_isIsometry hW u).trans hu), inner_mulVec_pair]
+    ((Matrix.norm_toLp_mulVec_of_isometry V hV u).trans hu)
+    ((Matrix.norm_toLp_mulVec_of_isometry W hW u).trans hu), inner_mulVec_pair]
 
 omit [Fintype n] in
 private theorem isIsometry_kronecker_identity [DecidableEq n] [DecidableEq r]
