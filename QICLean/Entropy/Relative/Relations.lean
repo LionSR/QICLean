@@ -49,7 +49,6 @@ and `docs/paper-gaps/wolf_ch8_tsallis_negative_exponent_footnote.tex`.
 ## Main results
 
 * `Matrix.tsallisRelativeEntropy`: Wolf's `S⁽ᵅ⁾` in Equation (8.38).
-* `Matrix.re_trace_cfc_mul_cfc_eq_double_sum`: Equations (8.36)–(8.37).
 * `Matrix.tsallisRelativeEntropy_le_quantumRelativeEntropy`: left half of
   Equation (8.38).
 * `Matrix.quantumRelativeEntropy_le_tsallisRelativeEntropy`: right half of
@@ -73,39 +72,6 @@ Wolf, Theorem "Relation among relative entropies",
 `ch08_distance_measures.tex`, lines 503–504. -/
 def tsallisRelativeEntropy (α : ℝ) (ρ σ : Matrix n n ℂ) : ℝ :=
   (ρ - ρ ^ α * σ ^ (1 - α)).trace.re / (1 - α)
-
-/-- **Equations (8.36)–(8.37).** For Hermitian `ρ, σ` and real functions
-`f, g`, `Re tr[f(ρ) g(σ)] = ∑ᵢⱼ f(λᵢ) g(μⱼ) |⟨xᵢ|yⱼ⟩|²`, where `λ, x` and
-`μ, y` are the eigenvalues and eigenvectors of `ρ` and `σ`.
-
-Wolf, `ch08_distance_measures.tex`, lines 491–498. -/
-theorem re_trace_cfc_mul_cfc_eq_double_sum {ρ σ : Matrix n n ℂ}
-    (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) (f g : ℝ → ℝ) :
-    (hρ.cfc f * hσ.cfc g).trace.re =
-      ∑ i, ∑ j, f (hρ.eigenvalues i) * g (hσ.eigenvalues j) *
-        Complex.normSq (((star (hρ.eigenvectorUnitary : Matrix n n ℂ)) *
-          (hσ.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
-  set Vρ : Matrix n n ℂ := (hρ.eigenvectorUnitary : Matrix n n ℂ)
-  set Vσ : Matrix n n ℂ := (hσ.eigenvectorUnitary : Matrix n n ℂ)
-  set dp : n → ℂ := fun i => ((f (hρ.eigenvalues i) : ℝ) : ℂ)
-  set dm : n → ℂ := fun j => ((g (hσ.eigenvalues j) : ℝ) : ℂ)
-  set W : Matrix n n ℂ := star Vρ * Vσ with hW
-  have hstarW : star W = star Vσ * Vρ := by rw [hW, star_mul, star_star]
-  have htr : (hρ.cfc f * hσ.cfc g).trace = trace (diagonal dp * W * diagonal dm * star W) := by
-    rw [hρ.cfc_form f, hσ.cfc_form g, hstarW,
-      show Vρ * diagonal dp * star Vρ * (Vσ * diagonal dm * star Vσ)
-          = Vρ * (diagonal dp * (star Vρ * Vσ) * diagonal dm * star Vσ) by
-        simp only [Matrix.mul_assoc],
-      Matrix.trace_mul_comm Vρ _, ← hW]
-    simp only [Matrix.mul_assoc]
-  rw [htr, TNLean.Klein.trace_diag_conj, Complex.re_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Complex.re_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  have hnsq : W i j * star (W i j) = ((Complex.normSq (W i j) : ℝ) : ℂ) := by
-    rw [Complex.star_def, mul_comm]
-    exact Complex.normSq_eq_conj_mul_self.symm
-  rw [hnsq, ← Complex.ofReal_mul, ← Complex.ofReal_mul, Complex.ofReal_re]
 
 /-- Under `ker σ ⊆ ker ρ`, every eigenvector of `σ` with eigenvalue zero is
 orthogonal to every eigenvector of `ρ` with nonzero eigenvalue. -/

@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Algebra.Hermitian.CornerCompression
 import QICLean.Channel.Basic
+import QICLean.Channel.KrausMap.KrausCPTP
 import Mathlib.LinearAlgebra.Determinant
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -27,7 +28,6 @@ interface used in Wolf's determinant-rigidity argument.
   framework for the standard matrix basis.
 * `channelMatrix`, `channelDet` — the matrix representation of a channel and its
   determinant.
-* `unitaryChannel` — conjugation by a unitary matrix.
 
 ## Main statements
 
@@ -121,41 +121,3 @@ theorem channelDet_id :
   simp only [channelDet_eq_linearMap_det, map_one]
 
 end Determinant
-
-section Unitary
-
-/-- The unitary channel `X ↦ U X U†`. -/
-noncomputable def unitaryChannel (U : Matrix.unitaryGroup (Fin d) ℂ) : MatrixEnd d where
-  toFun X := (U : MatrixAlg d) * X * (U : MatrixAlg d)ᴴ
-  map_add' X Y := by simp only [mul_add, add_mul]
-  map_smul' a X := by simp only [mul_smul_comm, smul_mul_assoc, RingHom.id_apply]
-
-/-- Unitary conjugation is positive. -/
-theorem unitaryChannel_isPositiveMap (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    IsPositiveMap (unitaryChannel U) := by
-  intro X hX
-  simpa only [unitaryChannel, Matrix.mul_assoc, LinearMap.coe_mk, AddHom.coe_mk] using
-    hX.mul_mul_conjTranspose_same (B := (U : MatrixAlg d))
-
-/-- Unitary conjugation is completely positive, with a single Kraus operator. -/
-theorem unitaryChannel_isCPMap (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    IsCPMap (unitaryChannel U) := by
-  refine ⟨1, fun _ => (U : MatrixAlg d), ?_⟩
-  intro X
-  simp only [unitaryChannel, Fin.sum_univ_one, LinearMap.coe_mk, AddHom.coe_mk]
-
-/-- Unitary conjugation is trace-preserving. -/
-theorem unitaryChannel_isTracePreserving (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    IsTracePreservingMap (unitaryChannel U) := by
-  intro X
-  have hU : (U : MatrixAlg d)ᴴ * (U : MatrixAlg d) = 1 := by
-    simpa only [Matrix.star_eq_conjTranspose] using Matrix.UnitaryGroup.star_mul_self U
-  simpa only [unitaryChannel, Matrix.mul_assoc, LinearMap.coe_mk, AddHom.coe_mk, hU, one_mul] using
-    (Matrix.trace_mul_cycle (U : MatrixAlg d) X ((U : MatrixAlg d)ᴴ))
-
-/-- Unitary conjugation is a quantum channel. -/
-theorem unitaryChannel_isChannel (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    IsChannel (unitaryChannel U) :=
-  ⟨unitaryChannel_isCPMap U, unitaryChannel_isTracePreserving U⟩
-
-end Unitary

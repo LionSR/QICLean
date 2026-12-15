@@ -175,15 +175,15 @@ theorem IsPositiveMap.exists_isUnit_det_conj_or_transpose_of_preserves_hermitian
   have hRS : R * S = 1 := by
     rw [hR]
     exact S.nonsing_inv_mul hSdet
-  let T₀ := (unitaryConjLM R).comp T
+  let T₀ := (singleKrausMap R).comp T
   have hT₀_apply (X : Matrix (Fin d) (Fin d) ℂ) :
       T₀ X = R * T X * R := by
-    simp only [T₀, LinearMap.comp_apply, unitaryConjLM_apply, hRHerm]
+    simp only [T₀, LinearMap.comp_apply, singleKrausMap_apply, hRHerm]
   have hT₀pos : IsPositiveMap T₀ := by
     intro X hX
     rw [hT₀_apply]
-    simpa only [unitaryConjLM_apply, hRHerm] using
-      (unitaryConjLM_isPositiveMap R (T X) (hT X hX))
+    simpa only [singleKrausMap_apply, hRHerm] using
+      ((singleKrausMap_isCPMap R).isPositiveMap (T X) (hT X hX))
   have hT₀one : T₀ 1 = 1 := by
     rw [hT₀_apply, ← hA]
     have hnorm :=

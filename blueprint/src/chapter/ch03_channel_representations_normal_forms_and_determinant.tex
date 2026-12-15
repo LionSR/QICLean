@@ -802,7 +802,6 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \lean{Wolf.InvertibleFilter,
         Wolf.InvertibleFilter.map,
         Wolf.InvertibleFilter.map_apply,
-        Wolf.InvertibleFilter.map_eq_unitaryConjLM,
         Wolf.InvertibleFilter.cp,
         Wolf.InvertibleFilter.id,
         Wolf.InvertibleFilter.map_id,
@@ -1897,18 +1896,11 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     endomorphism $T : \MN{D} \to \MN{D}$.
 \end{remark}
 
-\begin{definition}[Unitary channel]\label{def:unitary_channel}
-    \lean{unitaryChannel, unitaryChannel_isChannel}\leanok
-    For a unitary matrix $U \in \mc{U}(D)$, the
-    \emph{unitary channel} is $T(\rho)=U\rho U^\dagger$.
-    It is automatically a quantum channel.
-\end{definition}
-
 \begin{theorem}[Unitary channels have determinant one]
     \label{thm:channel_det_unitary_eq_one}
     \lean{channelDet_unitary_eq_one, channelDet_norm_eq_one_of_unitaryChannel}
     \leanok
-    \uses{def:channel_det, def:unitary_channel}
+    \uses{def:channel_det, def:mpdo_single_kraus_map}
     If $T(\rho)=U\rho U^\dagger$ is a unitary channel, then
     $\det T=1$ and hence $|\det T|=1$.
 \end{theorem}
@@ -1980,7 +1972,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         ChannelDeterminant.Internal.channelDet_norm_eq_one_of_unitaryChannel_comp_transpose,
         ChannelDeterminant.Internal.channelDet_norm_eq_one_iff_exists_unitary_or_transpose_of_positive_tracePreserving}\leanok
     \uses{def:channel_det, def:positive_map, def:trace_preserving,
-        def:unitary_channel}
+        def:mpdo_single_kraus_map}
     Let $D>0$ and let $T:\MN{D}\to\MN{D}$ be positive and
     trace-preserving.  Then
     \begin{align}
@@ -2148,7 +2140,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         ChannelDeterminant.Internal.inverseOfBijective_unitaryChannel_isPositiveMap,
         ChannelDeterminant.Internal.inverseOfBijective_unitaryChannel_comp_transpose_isPositiveMap}
     \leanok
-    \uses{def:inverse_of_bijective_matrix_endomorphism, def:unitary_channel,
+    \uses{def:inverse_of_bijective_matrix_endomorphism, def:mpdo_single_kraus_map,
         def:positive_map}
     For a unitary $U$, the inverse of $A\mapsto UAU^\dagger$ is conjugation
     by $U^{-1}$.  The inverse of
@@ -2169,7 +2161,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \lean{ChannelDeterminant.Internal.wolfPositiveInvertibleMaps}
     \leanok
     \uses{def:inverse_of_bijective_matrix_endomorphism,
-        def:positive_map, def:trace_preserving, def:unitary_channel}
+        def:positive_map, def:trace_preserving, def:mpdo_single_kraus_map}
     Let $D>0$, and let $T:\MN{D}\to\MN{D}$ be positive, trace preserving,
     and bijective.  Then $T^{-1}$ is positive if and only if there is a
     unitary $U$ for which
@@ -2196,7 +2188,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \begin{theorem}[Determinant one iff the channel is unitary]
     \label{thm:channelDet_norm_eq_one_iff_unitary}
     \lean{channelDet_norm_eq_one_iff_exists_unitaryChannel}\leanok
-    \uses{def:channel, def:channel_det, def:unitary_channel}
+    \uses{def:channel, def:channel_det, def:mpdo_single_kraus_map}
     For a CPTP map $T : \MN{D} \to \MN{D}$,
     \begin{align}
         |\det T|=1

@@ -15,29 +15,6 @@ Lemma~\ref{lem:making_positive_maps_trace_preserving}. Here $T^*$ denotes the
 adjoint for the trace pairing, $\Id$ is the identity matrix, and $A^{-1/2}$
 denotes the inverse of the positive square root of a positive definite matrix.
 
-\begin{theorem}[Conjugation filters preserve positivity]
-    \label{thm:conjugation_filters_preserve_positivity}
-    \lean{unitaryConjLM_isCPMap, unitaryConjLM_isPositiveMap,
-        IsPositiveMap.comp_unitaryConjLM, unitaryConjLM_isTP_of_unitary,
-        unitaryConjLM_isChannel_of_unitary}
-    \leanok
-    \uses{def:cp_map, def:positive_map, def:trace_preserving, def:channel}
-    For every $X\in\MN{D}$, the conjugation filter
-    $\rho\mapsto X\rho X^\dagger$ is completely positive, hence positive.
-    Therefore, if $T:\MN{D}\to\MN{D}$ is positive, then
-    $\rho\mapsto T(X\rho X^\dagger)$ is positive. If in addition
-    $X^\dagger X=\Id$, then the conjugation filter is trace-preserving and
-    hence is a quantum channel.
-\end{theorem}
-
-\begin{proof}\leanok
-    Complete positivity follows from the Kraus representation
-    (\ref{eq:channel_kraus_representation}) with the single Kraus operator
-    $X$. Positivity follows immediately. If $X^\dagger X=\Id$, cyclicity of
-    the trace gives
-    $\tr(X\rho X^\dagger)=\tr(X^\dagger X\rho)=\tr(\rho)$.
-\end{proof}
-
 \begin{lemma}[Trace-normalization criterion, trace-preservation component]
     \label{lem:trace_normalization_criterion_trace}
     \lean{trace_comp_unitaryConjLM_of_conj_traceAdjointMap_one}
@@ -69,7 +46,7 @@ denotes the inverse of the positive square root of a positive definite matrix.
     \leanok
     \uses{def:positive_map, def:trace_preserving,
         def:trace_pairing_adjoint, lem:trace_normalization_criterion_trace,
-        thm:conjugation_filters_preserve_positivity}
+        lem:mpdo_single_kraus_map_cp}
     Let $T:\MN{D}\to\MN{D'}$ be a positive map between matrix algebras of
     possibly different dimensions, and let $X\in\MN{D}$ satisfy
     $X^\dagger T^*(\Id)X=\Id$, where $T^*$ is the trace-pairing adjoint.
@@ -82,8 +59,8 @@ denotes the inverse of the positive square root of a positive definite matrix.
 \end{theorem}
 
 \begin{proof}\leanok
-    By Theorem~\ref{thm:conjugation_filters_preserve_positivity},
-    $X\rho X^\dagger$ is positive whenever $\rho$ is positive; positivity
+    By Lemma~\ref{lem:mpdo_single_kraus_map_cp},
+    $X\rho X^\dagger$ is completely positive, hence positive whenever $\rho$ is positive; positivity
     of $T$ therefore makes the filtered map positive. For trace preservation, the
     trace-pairing adjoint identity and cyclicity of the trace give
     \begin{align}

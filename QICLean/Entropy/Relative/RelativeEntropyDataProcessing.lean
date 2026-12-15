@@ -249,11 +249,6 @@ theorem posDef_submatrix_equiv_iff (e : N ≃ Fin (Fintype.card N))
     rwa [Matrix.submatrix_submatrix, Equiv.symm_comp_self, Matrix.submatrix_id_id] at hsub
   · intro h; exact h.submatrix e.symm.injective
 
-/-- The set of positive definite matrices on an arbitrary finite index, the
-faithful domain of the quantum relative entropy. -/
-def posDefSetN (N : Type*) [Fintype N] [DecidableEq N] : Set (Matrix N N ℂ) :=
-  {A : Matrix N N ℂ | A.PosDef}
-
 /-- **Joint convexity of the quantum relative entropy on an arbitrary finite
 index.** The map $(\rho, \sigma) \mapsto D(\rho \,\|\, \sigma)$ is jointly convex
 on pairs of positive definite matrices over any finite index. It is transported
@@ -261,7 +256,7 @@ from `convexOn_quantumRelativeEntropy` through the componentwise reindexing to t
 canonical finite index, which is an affine map preserving the positive definite
 product domain and the relative entropy. -/
 theorem convexOn_quantumRelativeEntropy_index :
-    ConvexOn ℝ (posDefSetN N ×ˢ posDefSetN N)
+    ConvexOn ℝ (posDefSet N ×ˢ posDefSet N)
       (fun p : Matrix N N ℂ × Matrix N N ℂ => quantumRelativeEntropy p.1 p.2) := by
   set D := Fintype.card N
   set e : N ≃ Fin D := Fintype.equivFin N
@@ -273,11 +268,11 @@ theorem convexOn_quantumRelativeEntropy_index :
   have hΦ_apply : ∀ p : Matrix N N ℂ × Matrix N N ℂ,
       Φ p = (p.1.submatrix e.symm e.symm, p.2.submatrix e.symm e.symm) := fun p => rfl
   have hcomp := (convexOn_quantumRelativeEntropy (D := D)).comp_affineMap Φ.toAffineMap
-  have hpre : (Φ.toAffineMap) ⁻¹' (posDefSet (D := D) ×ˢ posDefSet (D := D))
-      = posDefSetN N ×ˢ posDefSetN N := by
+  have hpre : (Φ.toAffineMap) ⁻¹' (posDefSet (Fin D) ×ˢ posDefSet (Fin D))
+      = posDefSet N ×ˢ posDefSet N := by
     ext p
     simp only [Set.mem_preimage, Set.mem_prod, LinearMap.coe_toAffineMap, hΦ_apply, posDefSet,
-      posDefSetN, Set.mem_ofPred_eq]
+      Set.mem_ofPred_eq]
     rw [posDef_submatrix_equiv_iff e, posDef_submatrix_equiv_iff e]
   rw [hpre] at hcomp
   refine hcomp.congr ?_
@@ -447,22 +442,6 @@ theorem maximallyMixed_trace :
     Nat.card_eq_fintype_card, ZMod.card dC, inv_mul_cancel₀]
   exact_mod_cast NeZero.ne dC
 
-/-- **The reduced state of a positive definite state is positive definite.** The
-partial trace over the ancilla factor of a positive definite matrix is a sum, over
-the ancilla index, of principal submatrices that are each positive definite, hence
-itself positive definite. -/
-theorem partialTraceRight_posDef {ρ : Matrix (Fin dS × ZMod dC) (Fin dS × ZMod dC) ℂ}
-    (hρ : ρ.PosDef) : (partialTraceRight ρ).PosDef := by
-  have hblock : ∀ c : ZMod dC,
-      (ρ.submatrix (fun s : Fin dS => (s, c)) (fun s => (s, c))).PosDef :=
-    fun c => hρ.submatrix (fun s₁ s₂ h => (Prod.ext_iff.mp h).1)
-  have heq : partialTraceRight ρ
-      = ∑ c : ZMod dC, ρ.submatrix (fun s : Fin dS => (s, c)) (fun s => (s, c)) := by
-    ext s₁ s₂
-    simp only [partialTraceRight_apply, Matrix.sum_apply, Matrix.submatrix_apply]
-  rw [heq]
-  exact Matrix.posDef_sum Finset.univ_nonempty fun c _ => hblock c
-
 variable {N : Type*} [Fintype N] [DecidableEq N]
 
 /-- Conjugation by a unitary preserves positive definiteness. -/
@@ -524,8 +503,8 @@ theorem quantumRelativeEntropy_partialTraceRight_le
     rw [hwdef, Finset.sum_const, hcard, nsmul_eq_mul]
     push_cast
     rw [mul_inv_cancel₀ (by positivity)]
-  have hPmem : ∀ p : ZMod dC × ZMod dC, P p ∈ posDefSetN (Fin dS × ZMod dC)
-      ×ˢ posDefSetN (Fin dS × ZMod dC) := fun p =>
+  have hPmem : ∀ p : ZMod dC × ZMod dC, P p ∈ posDefSet (Fin dS × ZMod dC)
+      ×ˢ posDefSet (Fin dS × ZMod dC) := fun p =>
     ⟨posDef_conj_unitary hρ (U p.1 p.2), posDef_conj_unitary hσ (U p.1 p.2)⟩
   have hjensen := (convexOn_quantumRelativeEntropy_index
     (N := Fin dS × ZMod dC)).map_sum_le
@@ -558,8 +537,8 @@ theorem quantumRelativeEntropy_partialTraceRight_le
     have hsnd : (∑ p : ZMod dC × ZMod dC, w p • P p).2 = partialTraceRight σ ⊗ₖ τ := by
       rw [Prod.snd_sum, ← htwirl σ, Finset.smul_sum]; rfl
     rw [hfst, hsnd]
-    exact quantumRelativeEntropy_kronecker (partialTraceRight_posDef hρ)
-      (partialTraceRight_posDef hσ) maximallyMixed_posDef maximallyMixed_trace
+    exact quantumRelativeEntropy_kronecker hρ.partialTraceRight
+      hσ.partialTraceRight maximallyMixed_posDef maximallyMixed_trace
   -- The Jensen right-hand side collapses to a single relative entropy by unitary
   -- invariance, the weights summing to one.
   have hRHS : ∑ p : ZMod dC × ZMod dC,

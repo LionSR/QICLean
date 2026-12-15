@@ -536,7 +536,7 @@ theorem DirectSumFacePermutation.exists_reindexedUnitaryBlockAction
       F.dimension_eq (F.blockEquiv.symm k)
   have hUnitary : ∀ i, ∃ W : Matrix.unitaryGroup (Fin (d i)) ℂ,
       F.matchedBlockEndomorphism i =
-        unitaryChannel W := by
+        singleKrausMap (W : MatrixAlg (d i)) := by
     intro i
     let hBij := F.matchedBlockEndomorphism_bijective i
     exact ChannelDeterminant.Internal.wolfPositiveInvertibleSchwarzMaps hBij
@@ -568,7 +568,7 @@ theorem DirectSumFacePermutation.exists_reindexedUnitaryBlockAction
         F.matchedBlockEndomorphism i (X i) =
           (W i : Matrix (Fin (d i)) (Fin (d i)) ℂ) * X i *
             (W i : Matrix (Fin (d i)) (Fin (d i)) ℂ)ᴴ := by
-      simpa only [unitaryChannel, LinearMap.coe_mk, AddHom.coe_mk] using
+      simpa only [singleKrausMap_apply] using
         LinearMap.congr_fun (hW i) (X i)
     have hRawAtEquiv :
         Matrix.directSumBlockMap Tbar i (F.blockEquiv i) (X i) =

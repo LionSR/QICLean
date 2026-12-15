@@ -60,7 +60,7 @@ private theorem extract_unitary_from_inner_form [NeZero d]
     (hP_star_comm : ∀ Y : MatrixAlg d,
         (↑P : MatrixAlg d)ᴴ * (↑P : MatrixAlg d) * Y =
           Y * ((↑P : MatrixAlg d)ᴴ * (↑P : MatrixAlg d))) :
-    ∃ U : Matrix.unitaryGroup (Fin d) ℂ, T = unitaryChannel U := by
+    ∃ U : Matrix.unitaryGroup (Fin d) ℂ, T = singleKrausMap (U : MatrixAlg d) := by
   -- GL identities
   have hPinvP : (↑(P⁻¹ : GL (Fin d) ℂ) : MatrixAlg d) * (↑P : MatrixAlg d) = 1 :=
     congrArg Units.val (inv_mul_cancel P)
@@ -154,7 +154,6 @@ private theorem extract_unitary_from_inner_form [NeZero d]
       _ = Vᴴ * ((↑r : ℂ)⁻¹ • (1 : MatrixAlg d)) := by rw [hVPinv]
       _ = (↑r : ℂ)⁻¹ • Vᴴ := by rw [mul_smul_comm, mul_one]
   refine ⟨U, LinearMap.ext fun A => ?_⟩
-  simp only [unitaryChannel, LinearMap.coe_mk, AddHom.coe_mk]
   change T A = Vᴴ * A * (Vᴴ)ᴴ
   rw [conjTranspose_conjTranspose, hT_inner A, hPinvm_eq, hPm_eq,
     smul_mul_assoc, smul_mul_assoc, mul_smul_comm, smul_smul,
@@ -163,7 +162,7 @@ private theorem extract_unitary_from_inner_form [NeZero d]
 /-- **Wolf Theorem 6.1(2), forward direction.** -/
 private theorem forward_det_one_implies_unitaryChannel [NeZero d]
     (hT : IsChannel T) (hdet : ‖channelDet T‖ = 1) :
-    ∃ U : Matrix.unitaryGroup (Fin d) ℂ, T = unitaryChannel U := by
+    ∃ U : Matrix.unitaryGroup (Fin d) ℂ, T = singleKrausMap (U : MatrixAlg d) := by
   classical
   have hall := ChannelDeterminant.Internal.channel_all_eigenvalues_norm_one (d := d) hT hdet
   obtain ⟨r, K, hK⟩ := hT.cp
@@ -261,7 +260,7 @@ private theorem forward_det_one_implies_unitaryChannel [NeZero d]
 
 /-- The determinant of a unitary channel equals `1`. -/
 theorem channelDet_unitary_eq_one (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    channelDet (unitaryChannel U) = 1 := by
+    channelDet (singleKrausMap (U : MatrixAlg d)) = 1 := by
   let e : MatrixAlg d ≃ₗ[ℂ] (Fin d × Fin d → ℂ) :=
     LinearEquiv.ofBijective
       { toFun := Matrix.vec
@@ -271,7 +270,7 @@ theorem channelDet_unitary_eq_one (U : Matrix.unitaryGroup (Fin d) ℂ) :
   let M : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
     ((U : MatrixAlg d).map star) ⊗ₖ (U : MatrixAlg d)
   have hvec : ∀ X : MatrixAlg d,
-      e (unitaryChannel U X) = Matrix.mulVecLin M (e X) := by
+      e (singleKrausMap (U : MatrixAlg d) X) = Matrix.mulVecLin M (e X) := by
     intro X
     -- The equivalence `e` is the column-stacking vectorization used by `Matrix.vec`.
     change Matrix.vec (((U : MatrixAlg d) * X * (U : MatrixAlg d)ᴴ) : MatrixAlg d) =
@@ -281,7 +280,7 @@ theorem channelDet_unitary_eq_one (U : Matrix.unitaryGroup (Fin d) ℂ) :
       (Matrix.kronecker_mulVec_vec (A := (U : MatrixAlg d)) (X := X)
         (B := (U : MatrixAlg d).map star))
   have hconj :
-      ((e : MatrixAlg d →ₗ[ℂ] (Fin d × Fin d → ℂ)) ∘ₗ unitaryChannel U ∘ₗ
+      ((e : MatrixAlg d →ₗ[ℂ] (Fin d × Fin d → ℂ)) ∘ₗ singleKrausMap (U : MatrixAlg d) ∘ₗ
           ((e.symm : (Fin d × Fin d → ℂ) ≃ₗ[ℂ] MatrixAlg d) :
             (Fin d × Fin d → ℂ) →ₗ[ℂ] MatrixAlg d)) =
         Matrix.mulVecLin M := by
@@ -301,13 +300,14 @@ theorem channelDet_unitary_eq_one (U : Matrix.unitaryGroup (Fin d) ℂ) :
     have h := congrArg Matrix.det hU
     simpa only [RCLike.star_def, det_mul, det_conjTranspose, det_one] using h
   calc
-    channelDet (unitaryChannel U) = LinearMap.det (unitaryChannel U) :=
-      channelDet_eq_linearMap_det (T := unitaryChannel U)
+    channelDet (singleKrausMap (U : MatrixAlg d)) =
+        LinearMap.det (singleKrausMap (U : MatrixAlg d)) :=
+      channelDet_eq_linearMap_det (T := singleKrausMap (U : MatrixAlg d))
     _ = LinearMap.det
-          (((e : MatrixAlg d →ₗ[ℂ] (Fin d × Fin d → ℂ)) ∘ₗ unitaryChannel U ∘ₗ
+          (((e : MatrixAlg d →ₗ[ℂ] (Fin d × Fin d → ℂ)) ∘ₗ singleKrausMap (U : MatrixAlg d) ∘ₗ
             ((e.symm : (Fin d × Fin d → ℂ) ≃ₗ[ℂ] MatrixAlg d) :
               (Fin d × Fin d → ℂ) →ₗ[ℂ] MatrixAlg d))) :=
-        (LinearMap.det_conj (f := unitaryChannel U) (e := e)).symm
+        (LinearMap.det_conj (f := singleKrausMap (U : MatrixAlg d)) (e := e)).symm
     _ = LinearMap.det (Matrix.mulVecLin M) := by rw [hconj]
     _ = Matrix.det M := by rw [Matrix.det_mulVecLin]
     _ = ((U : MatrixAlg d).map star).det ^ d * Matrix.det (U : MatrixAlg d) ^ d := by
@@ -320,16 +320,17 @@ theorem channelDet_unitary_eq_one (U : Matrix.unitaryGroup (Fin d) ℂ) :
 
 /-- Every unitary channel has determinant of modulus `1`. -/
 theorem channelDet_norm_eq_one_of_unitaryChannel (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    ‖channelDet (unitaryChannel U)‖ = 1 := by
+    ‖channelDet (singleKrausMap (U : MatrixAlg d))‖ = 1 := by
   simp only [channelDet_unitary_eq_one, one_mem, CStarRing.norm_of_mem_unitary]
 
-/-- Wolf Theorem 6.1(2) restricted to CPTP maps: `‖det T‖ = 1 ↔ ∃ U, T = unitaryChannel U`.
+/-- Wolf Theorem 6.1(2) restricted to CPTP maps: `‖det T‖ = 1 ↔ ∃ U, T = singleKrausMap U`.
 
 The transposition branch from Wolf's general Theorem 6.1(2) for positive TP maps does not
 appear for CPTP maps since the transpose map is not completely positive. -/
 theorem channelDet_norm_eq_one_iff_exists_unitaryChannel
     (hT : IsChannel T) :
-    ‖channelDet T‖ = 1 ↔ ∃ U : Matrix.unitaryGroup (Fin d) ℂ, T = unitaryChannel U := by
+    ‖channelDet T‖ = 1 ↔
+      ∃ U : Matrix.unitaryGroup (Fin d) ℂ, T = singleKrausMap (U : MatrixAlg d) := by
   constructor
   · intro h
     by_cases hd : d = 0
